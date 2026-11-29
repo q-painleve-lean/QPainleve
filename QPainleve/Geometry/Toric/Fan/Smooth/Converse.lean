@@ -9,6 +9,7 @@ public import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
 
 import QPainleve.Algebra.MonoidAlgebra.GradedCotangent
 import QPainleve.Geometry.Toric.Cone.Regularity
+import QPainleve.Geometry.Toric.BaseChange.Fan.Dimension
 import QPainleve.Geometry.Toric.BaseChange.FunctionField
 import QPainleve.Geometry.Toric.RegularChart
 import TauCeti.AlgebraicGeometry.Morphisms.Smooth.RelativeDimension
@@ -42,18 +43,6 @@ variable (k : Type u) [Field k] {N : Type u} {V : Type*}
   {i : N →+ V}
 
 namespace Fan
-
-private theorem topologicalKrullDim_finiteFanScheme (Φ : Fan i) [Nonempty Φ.cones] :
-    topologicalKrullDim (Φ.finiteFanScheme k) = finrank ℤ N := by
-  let f := Φ.finiteFanSchemeToSpec k
-  let hbot := Φ.bot_mem (inferInstance : Nonempty Φ.cones).some.property
-  let j := Φ.affineChartι k ⟨⊥, hbot⟩
-  have hdim : SmoothOfRelativeDimension (finrank ℤ N) (j ≫ f) := by
-    change SmoothOfRelativeDimension _ (Φ.affineChartι k ⟨⊥, hbot⟩ ≫ Φ.finiteFanSchemeToSpec k)
-    rw [Φ.affineChartι_finiteFanSchemeToSpec k ⟨⊥, hbot⟩]
-    exact (isRegularCone_bot Φ.lattice).smoothOfRelativeDimension_affineChart (R := k) Φ.lattice
-  rw [← topologicalKrullDim_eq_of_isOpenEmbedding_of_locallyOfFiniteType f j.isOpenEmbedding]
-  exact topologicalKrullDim_eq_of_smoothOfRelativeDimension (j ≫ f)
 
 private theorem isRegularCone_of_smooth_of_span_eq_top (Φ : Fan i) (σ : Φ.cones)
     [Smooth (Φ.finiteFanSchemeToSpec k)] (hspan : span ℝ (σ.val : Set V) = ⊤) :
