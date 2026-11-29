@@ -12,10 +12,12 @@ import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
 
 /-!
-# Reduced closed subsets under closed immersions
+# Vanishing ideals of closed subsets
 
 The reduced subscheme on a closed subset of a closed subscheme is also reduced
 when viewed as a closed subscheme of the ambient scheme.
+The reduced closure of a point is preserved by an automorphism precisely when
+the point is fixed. On an affine spectrum the closure is cut out by its prime ideal.
 -/
 
 public section
@@ -25,6 +27,43 @@ open CategoryTheory TopologicalSpace
 namespace AlgebraicGeometry.Scheme.IdealSheafData
 
 universe u
+
+/-- A scheme automorphism preserves the vanishing ideal of a point closure exactly when
+it fixes the point. -/
+@[simp]
+theorem comap_vanishingIdeal_closure_singleton_eq_iff {X : Scheme.{u}} (e : X ≅ X)
+    (x : X) :
+    (vanishingIdeal ⟨closure {x}, isClosed_closure⟩).comap e.hom =
+      vanishingIdeal ⟨closure {x}, isClosed_closure⟩ ↔ e.hom x = x := by
+  constructor
+  · intro h
+    have hs := congrArg (fun I : X.IdealSheafData ↦ Set.image e.hom (I.support : Set X)) h
+    rw [support_comap, Closeds.coe_preimage, coe_support_vanishingIdeal,
+      Set.image_preimage_eq _ e.hom.surjective] at hs
+    change closure {x} = e.hom '' closure {x} at hs
+    have hg := (isGenericPoint_closure (x := x)).image e.hom.continuous
+    rw [← hs, closure_closure] at hg
+    exact hg.eq isGenericPoint_closure
+  · intro h
+    simpa only [h] using comap_vanishingIdeal_closure_singleton_apply e.hom x
+
+/-- On an affine spectrum, the reduced closure of a point is cut out by its prime ideal. -/
+@[simp]
+theorem vanishingIdeal_closure_singleton_Spec {A : CommRingCat.{u}} (p : PrimeSpectrum A) :
+    vanishingIdeal (X := Spec A) ⟨closure {p}, isClosed_closure⟩ =
+      ofIdealTop (p.asIdeal.map (Scheme.ΓSpecIso A).inv.hom) := by
+  let x : Spec A := p
+  change vanishingIdeal ⟨closure {x}, isClosed_closure⟩ = _
+  rw [← equivOfIsAffine_symm_apply]
+  refine equivOfIsAffine.injective (Eq.trans ?_ (OrderRingIso.apply_symm_apply _ _).symm)
+  change equivOfIsAffine (vanishingIdeal ⟨closure {x}, isClosed_closure⟩) = _
+  rw [equivOfIsAffine_apply, vanishingIdeal_ideal, IsAffineOpen.fromSpec_top,
+    Scheme.isoSpec_Spec_inv]
+  let f := (Scheme.ΓSpecIso A).inv.hom
+  change PrimeSpectrum.vanishingIdeal (PrimeSpectrum.comap f ⁻¹' closure {p}) = p.asIdeal.map f
+  rw [PrimeSpectrum.closure_singleton, PrimeSpectrum.preimage_comap_zeroLocus,
+    ← PrimeSpectrum.zeroLocus_span, ← Ideal.map, PrimeSpectrum.vanishingIdeal_zeroLocus_eq_radical]
+  exact (Ideal.map_isPrime_of_equiv (Scheme.ΓSpecIso A).symm.commRingCatIsoToRingEquiv).radical
 
 /-- The reduced inverse image depends only on the reduced closed subscheme. -/
 @[simp]

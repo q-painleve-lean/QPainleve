@@ -15,6 +15,7 @@ public import TauCeti.AlgebraicGeometry.Scheme.Regular.Scheme
 
 import QPainleve.AlgebraicGeometry.CartierDivisor.Support
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Stalk
+import QPainleve.AlgebraicGeometry.IdealSheaf.VanishingIdeal
 import QPainleve.Geometry.Toric.Fan.Picard.Basic
 import QPainleve.Geometry.Toric.Fan.Smooth
 import TauCeti.AlgebraicGeometry.Morphisms.Smooth.Regular
@@ -114,21 +115,8 @@ theorem comap_rayBoundaryIdeal_eq_iff (e : Φ.algebraicRealization ≅ Φ.algebr
     (ρ : Φ.Ray) :
     (Φ.rayBoundaryIdeal hΦ ρ).comap e.hom = Φ.rayBoundaryIdeal hΦ ρ ↔
       e.hom (Φ.rayBoundaryPoint hΦ ρ).val = (Φ.rayBoundaryPoint hΦ ρ).val := by
-  let x := (Φ.rayBoundaryPoint hΦ ρ).val
-  constructor
-  · intro he
-    have h := congrArg (fun J : Φ.algebraicRealization.IdealSheafData ↦
-      (J.support : Set Φ.algebraicRealization)) he
-    rw [Scheme.IdealSheafData.support_comap, TopologicalSpace.Closeds.coe_preimage,
-      Φ.coe_support_rayBoundaryIdeal] at h
-    have himage := congrArg (Set.image e.hom) h
-    rw [Set.image_preimage_eq _ (fun y ↦ ⟨e.inv y, by simp [← Scheme.Hom.comp_apply]⟩)] at himage
-    have h' := (isGenericPoint_closure (x := x)).image e.hom.continuous
-    rw [← himage, closure_closure] at h'
-    exact h'.eq isGenericPoint_closure
-  · intro he
-    simpa only [x, he, Φ.rayBoundaryIdeal_def] using
-      Scheme.IdealSheafData.comap_vanishingIdeal_closure_singleton_apply e.hom x
+  simpa only [rayBoundaryIdeal_def] using
+    comap_vanishingIdeal_closure_singleton_eq_iff e (Φ.rayBoundaryPoint hΦ ρ).val
 
 /-- On a chart not containing the ray, the boundary ideal is the unit ideal. -/
 @[simp]
@@ -153,25 +141,13 @@ theorem comap_rayBoundaryIdeal_eq_ofIdealTop (ρ : Φ.Ray) (σ : Φ.cones) (h : 
   let x : Φ.affineToricChart σ := p
   have hp : (Φ.rayBoundaryPoint hΦ ρ).val = Φ.affineToricChartι σ x := by
     rw [← hr, Φ.rayBoundaryPoint_ofToricRay]
-  have hl : (Φ.rayBoundaryIdeal hΦ ρ).comap (Φ.affineToricChartι σ) =
-      vanishingIdeal ⟨closure {x}, isClosed_closure⟩ := by
-    simpa only [rayBoundaryIdeal, hp] using
-      comap_vanishingIdeal_closure_singleton_apply (Φ.affineToricChartι σ) x
-  rw [hl, ← equivOfIsAffine_symm_apply]
-  refine equivOfIsAffine.injective (Eq.trans ?_ (OrderRingIso.apply_symm_apply _ _).symm)
-  -- The order-ring isomorphism computes the ideal using top sections.
-  change equivOfIsAffine (vanishingIdeal ⟨closure {x}, isClosed_closure⟩) = _
-  rw [equivOfIsAffine_apply, vanishingIdeal_ideal, IsAffineOpen.fromSpec_top,
-    Scheme.isoSpec_Spec_inv]
-  let f := (Scheme.ΓSpecIso (.of (affineCoordinateRing Φ.lattice σ.val))).inv.hom
-  -- Read the map of affine schemes as the contraction of primes.
-  change PrimeSpectrum.vanishingIdeal (PrimeSpectrum.comap f ⁻¹' closure {p}) =
-    (rayIdeal Φ.lattice (Φ.isToricCone σ.property) r).map f
-  rw [PrimeSpectrum.closure_singleton, PrimeSpectrum.preimage_comap_zeroLocus,
-    ← PrimeSpectrum.zeroLocus_span, ← Ideal.map, PrimeSpectrum.vanishingIdeal_zeroLocus_eq_radical,
-    hreg.rayPoint_asIdeal]
-  have := isPrime_rayIdeal Φ.lattice (Φ.isToricCone σ.property) r
-  exact (Ideal.map_isPrime_of_equiv (Scheme.ΓSpecIso _).symm.commRingCatIsoToRingEquiv).radical
+  rw [rayBoundaryIdeal_def, hp, comap_vanishingIdeal_closure_singleton_apply]
+  have hpIdeal : p.asIdeal = rayIdeal Φ.lattice (Φ.isToricCone σ.property) r :=
+    hreg.rayPoint_asIdeal Φ.lattice (Φ.isToricCone σ.property) r
+  have hI := vanishingIdeal_closure_singleton_Spec
+    (A := .of (affineCoordinateRing Φ.lattice σ.val)) p
+  rw [hpIdeal] at hI
+  exact hI
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {Φ : Fan i} (hΦ : Φ.IsRegular) (ρ : Φ.Ray)
