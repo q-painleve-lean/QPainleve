@@ -10,14 +10,18 @@ public import QPainleve.Geometry.Toric.BaseChange.FunctionField
 public import QPainleve.Geometry.Toric.BaseChange.Point
 public import QPainleve.Geometry.Toric.Fan.Boundary.Ray.GenericPoint
 public import TauCeti.AlgebraicGeometry.Blowup.StrictTransform
-public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Factorial
+public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Basic
 public import TauCeti.AlgebraicGeometry.IdealSheaf.VanishingIdeal
 
+import Mathlib.Algebra.BigOperators.Associated
 import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Reduced
-import QPainleve.AlgebraicGeometry.CartierDivisor.Support
+import QPainleve.AlgebraicGeometry.IdealSheaf.Restriction
 import QPainleve.AlgebraicGeometry.IdealSheaf.VanishingIdeal
 import QPainleve.Geometry.Toric.BaseChange.Subfan
-import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
+import TauCeti.Algebra.Regular.SMul
+import TauCeti.AlgebraicGeometry.IdealSheaf.Comap
+import TauCeti.AlgebraicGeometry.IdealSheaf.Locality
+import TauCeti.AlgebraicGeometry.IdealSheaf.Product
 
 /-!
 # Boundary ideals of toric schemes
@@ -85,39 +89,6 @@ instance isIntegral_rayDivisor (ρ : Φ.Ray) :
   rw [Φ.rayDivisorIdeal_def R]
   infer_instance
 
-/-- The boundary ideal of a ray in a regular fan defines an effective Cartier divisor. -/
-theorem isEffectiveCartier_rayDivisorIdeal [UniqueFactorizationMonoid R] (ρ : Φ.Ray) :
-    (Φ.rayDivisorIdeal R hΦ ρ).IsEffectiveCartier := by
-  have : Nonempty Φ.cones := ⟨ρ.toCone⟩
-  have := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := R) hΦ
-  rw [rayDivisorIdeal_def]
-  exact isEffectiveCartier_vanishingIdeal_closure_singleton
-    (Φ.rayBoundaryChartPoint (R := R) hΦ ρ).property
-
-/-- When the reduced toric boundary is effective Cartier, its ideal is the
-product of the prime ray ideals. -/
-theorem toricBoundaryIdeal_eq_prod_rayDivisorIdeal [UniqueFactorizationMonoid R]
-    [Nonempty Φ.cones] [Fintype Φ.Ray]
-    (hD : (Φ.toricBoundaryIdeal R inferInstance).IsEffectiveCartier) :
-    Φ.toricBoundaryIdeal R inferInstance = ∏ ρ : Φ.Ray, Φ.rayDivisorIdeal R hΦ ρ := by
-  let X := (Φ.finiteFanScheme R)
-  let D := Φ.toricBoundaryIdeal R inferInstance
-  have := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := R) hΦ
-  let p := (⟨Φ.rayBoundaryChartPoint (R := R) hΦ, Φ.rayBoundaryChartPoint_injective (R := R) hΦ⟩ :
-    Φ.Ray ↪ TauCeti.AlgebraicGeometry.CodimensionOnePoint X)
-  let T := Finset.univ.map p
-  have hT (x : TauCeti.AlgebraicGeometry.CodimensionOnePoint X) :
-      x ∈ T ↔ (x : X) ∈ D.support := by
-    -- Express support as a set to use the description by the torus complement.
-    change x ∈ T ↔ (x : X) ∈ ((Φ.toricBoundaryIdeal R inferInstance).support : Set X)
-    rw [support_toricBoundaryIdeal R Φ]
-    simpa only [T, p, Finset.mem_map, Finset.mem_univ, true_and, Function.Embedding.coeFn_mk,
-      Set.mem_compl_iff, Set.mem_range, Set.mem_ofPred_eq] using
-      Set.ext_iff.mp (Φ.range_rayBoundaryChartPoint (R := R) hΦ
-        (Φ.bot_mem (inferInstance : Nonempty Φ.cones).some.property)) x
-  simpa only [T, Finset.prod_map, p, Function.Embedding.coeFn_mk, ← rayDivisorIdeal_def R] using
-    hD.eq_prod_vanishingIdeal_of_isReduced T hT
-
 /-- The support of the ray divisor is the closure of its generic point. -/
 @[simp]
 theorem coe_support_rayDivisorIdeal (ρ : Φ.Ray) :
@@ -172,6 +143,120 @@ theorem comap_rayDivisorIdeal_eq_ofIdealTop (ρ : Φ.Ray) (σ : Φ.cones) (h : �
     (A := .of (affineChartRing R Φ.lattice σ.val)) p
   rw [hpIdeal] at hI
   exact hI
+
+/-- The boundary ideal of a ray in a regular fan defines an effective Cartier divisor. -/
+theorem isEffectiveCartier_rayDivisorIdeal (ρ : Φ.Ray) :
+    (Φ.rayDivisorIdeal R hΦ ρ).IsEffectiveCartier := by
+  classical
+  apply (isEffectiveCartier_iff_exists_isOpenImmersion _).mpr
+  intro x
+  obtain ⟨σ, y, hy⟩ := Φ.exists_affineChartι_apply_eq R x
+  refine ⟨_, inferInstance, Φ.affineChartι R σ, inferInstance, ⟨y, hy⟩, ?_⟩
+  by_cases h : ρ.toCone ≤ σ
+  · let hσ := Φ.isToricCone σ.property
+    obtain ⟨l, b, hb⟩ := (isRegular_iff.mp hΦ _ σ.property).exists_basis_sum
+    let a := AddMonoidAlgebra.single
+      (dualSemigroupCoord Φ.lattice hσ hb (Sum.inl (ρ.toToricRay Φ σ h))) (1 : R)
+    let e := (Scheme.ΓSpecIso (.of (affineChartRing R Φ.lattice σ.val))).symm
+      |>.commRingCatIsoToRingEquiv
+    have : IsDomain (affineChartRing R Φ.lattice σ.val) := inferInstance
+    refine ⟨e a, (TauCeti.isSMulRegular_map_iff e a).mpr
+      (IsRegular.of_ne_zero (AddMonoidAlgebra.single_ne_zero.mpr one_ne_zero)).isSMulRegular, ?_⟩
+    rw [Φ.comap_rayDivisorIdeal_eq_ofIdealTop R hΦ ρ σ h,
+      rayChartIdeal_eq_span_rayCoordinate _ _ _ _ hb, Ideal.map_span, Set.image_singleton]
+    rfl
+  · exact ⟨1, IsSMulRegular.one _, by
+      rw [Φ.comap_rayDivisorIdeal_eq_top R hΦ ρ σ h, Ideal.span_singleton_one]
+      simpa only [one_eq_top, Ideal.one_eq_top, equivOfIsAffine_symm_apply] using
+        (map_one (equivOfIsAffine (X := affineChart R Φ.lattice σ.val)).symm).symm⟩
+
+private theorem radical_comap_prod_rayDivisorIdeal [Fintype Φ.Ray] (σ : Φ.cones) :
+    let J := (∏ ρ : Φ.Ray, Φ.rayDivisorIdeal R hΦ ρ).comap (Φ.affineChartι R σ)
+    J.radical = J := by
+  classical
+  let j := Φ.affineChartι R σ
+  let hσ := Φ.isToricCone σ.property
+  obtain ⟨l, b, hb⟩ := (isRegular_iff.mp hΦ _ σ.property).exists_basis_sum
+  let g := (Scheme.ΓSpecIso (.of (affineChartRing R Φ.lattice σ.val))).commRingCatIsoToRingEquiv
+  let e := g.trans (affineChartRingEquivMvPolynomial Φ.lattice hσ hb R).toRingEquiv
+  let : Fintype (ToricRay σ.val) := Fintype.ofEquiv _ (Φ.rayEquiv σ)
+  let a := ∏ r : ToricRay σ.val, _root_.MvPolynomial.X
+    (R := AddMonoidAlgebra R (Fin l →₀ ℤ)) r
+  let E := (equivOfIsAffine (X := affineChart R Φ.lattice σ.val)).toRingEquiv
+  let I (ρ : Φ.Ray) := (Φ.rayDivisorIdeal R hΦ ρ).comap j
+  have hprod : ∏ ρ, I ρ = ofIdealTop (Ideal.span {e.symm a}) := by
+    have hfilter := Finset.prod_filter_of_ne (s := Finset.univ) (f := I)
+      (p := fun ρ : Φ.Ray ↦ ρ.toCone ≤ σ)
+      (fun ρ _ hne ↦ not_not.mp fun h ↦ hne (Φ.comap_rayDivisorIdeal_eq_top R hΦ ρ σ h))
+    rw [← hfilter]
+    rw [Finset.prod_subtype (p := fun ρ : Φ.Ray ↦ ρ.toCone ≤ σ) (F := inferInstance) _ (by simp)]
+    apply E.injective
+    change E _ = E (E.symm _)
+    rw [map_prod, E.apply_symm_apply]
+    simp only [a, map_prod, ← Ideal.prod_span_singleton]
+    refine Fintype.prod_equiv (Φ.rayEquiv σ) _ _ fun ρ ↦ ?_
+    rw [show I ρ = _ from Φ.comap_rayDivisorIdeal_eq_ofIdealTop R hΦ ρ σ ρ.property,
+      rayChartIdeal_eq_span_rayCoordinate _ _ _ _ hb, Ideal.map_span, Set.image_singleton]
+    change E (E.symm _) = _
+    rw [E.apply_symm_apply]
+    congr 2
+    apply e.injective
+    rw [RingEquiv.apply_symm_apply]
+    change affineChartRingEquivMvPolynomial Φ.lattice hσ hb R (g (g.symm _)) =
+      _root_.MvPolynomial.X (Φ.rayEquiv σ ρ)
+    rw [g.apply_symm_apply, affineChartRingEquivMvPolynomial_rayCoord, rayEquiv_apply]
+  change ((∏ ρ, Φ.rayDivisorIdeal R hΦ ρ).comap j).radical = _
+  rw [comap_prod, hprod]
+  apply Scheme.IdealSheafData.ext_of_isAffine
+  rw [radical_ideal]
+  change (E (E.symm _)).radical = E (E.symm _)
+  rw [E.apply_symm_apply]
+  -- Each variable dividing a power already divides the base. Pass to associates
+  -- to combine these divisibilities for the distinct prime variables.
+  have hrad : IsRadical a := by
+    intro n g hg
+    let X (r : ToricRay σ.val) := _root_.MvPolynomial.X
+      (R := AddMonoidAlgebra R (Fin l →₀ ℤ)) r
+    let v : ToricRay σ.val ↪ Associates _ :=
+      ⟨fun r ↦ Associates.mk (X r), fun _ _ h ↦
+        (_root_.MvPolynomial.X_dvd_X (R := AddMonoidAlgebra R (Fin l →₀ ℤ))).mp
+          (Associates.mk_eq_mk_iff_associated.mp h).dvd⟩
+    apply Associates.mk_dvd_mk.mp
+    change Associates.mkMonoidHom a ∣ Associates.mk g
+    rw [show a = ∏ r, X r from rfl, map_prod]
+    change (∏ r, id (v r)) ∣ Associates.mk g
+    rw [← Finset.prod_map Finset.univ v id]
+    apply Finset.prod_primes_dvd
+    · intro p hp
+      obtain ⟨r, -, rfl⟩ := Finset.mem_map.mp hp
+      exact Associates.prime_mk.mpr _root_.MvPolynomial.prime_X
+    · intro p hp
+      obtain ⟨r, -, rfl⟩ := Finset.mem_map.mp hp
+      exact Associates.mk_dvd_mk.mpr (_root_.MvPolynomial.prime_X.dvd_of_dvd_pow
+        ((Finset.dvd_prod_of_mem X (Finset.mem_univ r)).trans hg))
+  apply (isRadical_iff_span_singleton.mp ?_).radical
+  intro n f hf
+  apply (map_dvd_iff e).mp
+  rw [e.apply_symm_apply]
+  exact hrad n (e f) (by simpa only [map_pow, e.apply_symm_apply] using map_dvd e hf)
+
+/-- The reduced toric boundary of a regular fan is the product of its prime ray ideals. -/
+theorem toricBoundaryIdeal_eq_prod_rayDivisorIdeal [Nonempty Φ.cones] [Fintype Φ.Ray] :
+    Φ.toricBoundaryIdeal R inferInstance = ∏ ρ : Φ.Ray, Φ.rayDivisorIdeal R hΦ ρ := by
+  let J := ∏ ρ : Φ.Ray, Φ.rayDivisorIdeal R hΦ ρ
+  have hrad : J.radical = J := by
+    apply ext_of_comap_openCover (Φ.affineChartOpenCover R)
+    intro (σ : Φ.cones)
+    exact (radical_comap_of_isOpenImmersion J (Φ.affineChartι R σ)).symm.trans
+      (Φ.radical_comap_prod_rayDivisorIdeal R hΦ σ)
+  have hs : (Φ.toricBoundaryIdeal R inferInstance).support = J.support := by
+    apply SetLike.coe_injective
+    rw [Φ.support_toricBoundaryIdeal_eq_iUnion_closure R hΦ,
+      coe_support_prod]
+    simp only [coe_support_rayDivisorIdeal]
+  change _ = J
+  rw [← hrad, ← vanishingIdeal_support, ← hs, vanishingIdeal_support]
+  exact ((isReduced_subscheme_iff_radical_eq _).mp inferInstance).symm
 
 end TauCeti.Toric.Fan
 
