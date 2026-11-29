@@ -170,7 +170,7 @@ theorem comap_rayBoundaryIdeal_eq_ofIdealTop (ρ : Φ.Ray) (σ : Φ.cones) (h : 
   rw [PrimeSpectrum.closure_singleton, PrimeSpectrum.preimage_comap_zeroLocus,
     ← PrimeSpectrum.zeroLocus_span, ← Ideal.map, PrimeSpectrum.vanishingIdeal_zeroLocus_eq_radical,
     hreg.rayPoint_asIdeal]
-  have := hreg.isPrime_rayIdeal Φ.lattice (Φ.isToricCone σ.property) r
+  have := isPrime_rayIdeal Φ.lattice (Φ.isToricCone σ.property) r
   exact (Ideal.map_isPrime_of_equiv (Scheme.ΓSpecIso _).symm.commRingCatIsoToRingEquiv).radical
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]

@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
+public import QPainleve.Geometry.Toric.BaseChange.Point
 public import QPainleve.Geometry.Toric.Fan.Scheme
 public import TauCeti.Geometry.Toric.Algebraic.Fan.Over
 public import TauCeti.Geometry.Toric.Analytic.Cone.Orbit.Basic
@@ -28,6 +29,21 @@ open AlgebraicGeometry.Scheme.IdealSheafData
 
 namespace TauCeti.Toric
 
+/-- The complex distinguished point agrees with face evaluation after changing exponent notation. -/
+@[simp]
+theorem distinguishedPoint_comp_toMultiplicativeAlgEquiv
+    {N V : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
+    {i : N →+ V} {σ : PointedCone ℝ V} (hi : IsIntegralLattice i) (F : σ.Face) :
+    (distinguishedPoint hi F).comp
+        (AddMonoidAlgebra.toMultiplicativeAlgEquiv ℂ ℂ (dualSemigroup hi σ)).toAlgHom =
+      facePointAlgebraHom hi F ℂ := by
+  apply AddMonoidAlgebra.algHom_ext
+  · intro m
+    rw [AlgHom.comp_apply, AlgEquiv.coe_toAlgHom,
+      AddMonoidAlgebra.toMultiplicativeAlgEquiv_single, distinguishedPoint_apply_single,
+      facePointAlgebraHom_single]
+  · exact Subsingleton.elim _ _
+
 /-- The distinguished point of a cone kills monomials positive on one of its rays. -/
 theorem distinguishedPoint_top_single_eq_zero_of_pos
     {N V : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
@@ -36,15 +52,9 @@ theorem distinguishedPoint_top_single_eq_zero_of_pos
     (m : dualSemigroup hi σ)
     (hm : 0 < (m : N →+ ℤ) (primitiveGenerator hi hσ r)) :
     distinguishedPoint hi (⊤ : σ.Face) (MonoidAlgebra.single (ofAdd m) 1) = 0 := by
-  rw [distinguishedPoint_apply_single]
-  split_ifs with h
-  · exfalso
-    have hx : i (primitiveGenerator hi hσ r) ∈ (⊤ : σ.Face) :=
-      r.val.isFaceOf.le (primitiveGenerator_mem hi hσ r)
-    have hz := h _ hx
-    rw [hi.realCharacter_apply] at hz
-    exact hm.ne' (Int.cast_eq_zero.mp hz)
-  · rfl
+  simpa only [← distinguishedPoint_comp_toMultiplicativeAlgEquiv hi (⊤ : σ.Face),
+    AlgHom.comp_apply, AlgEquiv.coe_toAlgHom, AddMonoidAlgebra.toMultiplicativeAlgEquiv_single]
+    using facePointAlgebraHom_top_single_eq_zero_of_pos ℂ hi hσ r m 1 hm
 
 end TauCeti.Toric
 

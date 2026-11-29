@@ -15,7 +15,6 @@ public import TauCeti.AlgebraicGeometry.IdealSheaf.VanishingIdeal
 
 import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Reduced
 import QPainleve.AlgebraicGeometry.CartierDivisor.Support
-import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Stalk
 import QPainleve.Geometry.Toric.BaseChange.Subfan
 import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
 

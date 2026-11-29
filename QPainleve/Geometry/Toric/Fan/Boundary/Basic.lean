@@ -98,10 +98,10 @@ theorem rayIdeal_eq_span (ρ : ToricRay σ) :
     hi hσ ρ ℂ hb, Ideal.map_span, Set.image_singleton]
   simp [MonoidAlgebra.of_apply]
 
-/-- A character belongs to the ray ideal on a regular chart exactly when its pairing with the
+/-- A character belongs to the ray ideal exactly when its pairing with the
 primitive generator is positive. -/
 @[simp]
-theorem monomial_mem_rayIdeal_iff (_hreg : IsRegularCone i σ) (ρ : ToricRay σ)
+theorem monomial_mem_rayIdeal_iff (ρ : ToricRay σ)
     (m : dualSemigroup hi σ) :
     MonoidAlgebra.single (ofAdd m) (1 : ℂ) ∈ rayIdeal hi hσ ρ ↔
       0 < (m : N →+ ℤ) (primitiveGenerator hi hσ ρ) := by
@@ -114,7 +114,7 @@ theorem monomial_mem_rayIdeal_iff (_hreg : IsRegularCone i σ) (ρ : ToricRay σ
 
 /-- At an exponent of weight zero, the coefficient of every element of the ray ideal vanishes. -/
 theorem coeff_eq_zero_of_mem_rayIdeal (hi : IsIntegralLattice i) (hσ : IsToricCone i σ)
-    (_hreg : IsRegularCone i σ) (ρ : ToricRay σ) {f : affineCoordinateRing hi σ}
+    (ρ : ToricRay σ) {f : affineCoordinateRing hi σ}
     (hf : f ∈ rayIdeal hi hσ ρ) (m : dualSemigroup hi σ)
     (hm : (m : N →+ ℤ) (primitiveGenerator hi hσ ρ) = 0) : f.coeff (ofAdd m) = 0 := by
   let e := AddMonoidAlgebra.toMultiplicativeAlgEquiv ℂ ℂ (dualSemigroup hi σ)
@@ -137,8 +137,8 @@ theorem IsRegularCone.isRegularRing_quotient_rayIdeal {N V : Type} [AddCommGroup
   exact IsRegularRing.of_ringEquiv
     (Ideal.quotientEquiv _ _ e.toRingEquiv (rayChartIdeal_map_toMultiplicative hi hσ ρ).symm)
 
-/-- Ray ideals in regular cones are prime. -/
-theorem IsRegularCone.isPrime_rayIdeal (_hreg : IsRegularCone i σ) (ρ : ToricRay σ) :
+/-- Ray ideals in toric cones are prime. -/
+theorem isPrime_rayIdeal (ρ : ToricRay σ) :
     (rayIdeal hi hσ ρ).IsPrime := by
   rw [← rayChartIdeal_map_toMultiplicative hi hσ ρ]
   have := isPrime_rayChartIdeal hi hσ ρ ℂ
@@ -155,7 +155,7 @@ theorem IsRegularCone.height_rayIdeal (hreg : IsRegularCone i σ) (ρ : ToricRay
 def IsRegularCone.rayPoint (hreg : IsRegularCone i σ) (ρ : ToricRay σ) :
     CodimensionOnePoint (affineToricScheme hi σ) :=
   let x : PrimeSpectrum (affineCoordinateRing hi σ) :=
-    ⟨rayIdeal hi hσ ρ, hreg.isPrime_rayIdeal hi hσ ρ⟩
+    ⟨rayIdeal hi hσ ρ, isPrime_rayIdeal hi hσ ρ⟩
   ⟨x, (idealHeight_eq_coheight (.of (affineCoordinateRing hi σ)) x).symm.trans
     (hreg.height_rayIdeal hi hσ ρ)⟩
 

@@ -54,35 +54,16 @@ theorem iSup_rayIdeal_eq_ker_distinguishedPoint (hi : IsIntegralLattice i)
     (hfull : Nat.card (ToricRay σ) = Module.finrank ℤ N) :
     (⨆ r : ToricRay σ, rayIdeal hi hσ r) =
       RingHom.ker (distinguishedPoint hi (⊤ : σ.Face)).toRingHom := by
-  classical
-  let J := ⨆ r : ToricRay σ, rayIdeal hi hσ r
-  let d := distinguishedPoint hi (⊤ : σ.Face)
-  let q := Ideal.Quotient.mkₐ ℂ J
-  have hcomp : q = (Algebra.ofId ℂ _).comp d := by
-    apply MonoidAlgebra.algHom_ext
-    · intro m
-      let a := m.toAdd
-      by_cases ha : a = 0
-      · have hm : m = 1 := toAdd.injective ha
-        rw [hm, ← MonoidAlgebra.one_def]
-        simp
-      · obtain ⟨r, hr⟩ := exists_pos_primitiveGenerator_of_ne_zero hi hσ hreg hfull ha
-        have hmem : MonoidAlgebra.single m (1 : ℂ) ∈ J :=
-          le_iSup (rayIdeal hi hσ) r (monomial_mem_rayIdeal hi hσ r a hr)
-        have hd : d (MonoidAlgebra.single m 1) = 0 := by
-          simpa only [d, a, ofAdd_toAdd] using
-            distinguishedPoint_top_single_eq_zero_of_pos hi hσ r a hr
-        rw [AlgHom.comp_apply, hd, map_zero]
-        exact Ideal.Quotient.eq_zero_iff_mem.mpr hmem
-    · ext
-  refine le_antisymm (iSup_le fun r ↦ (rayIdeal_le_iff hi hσ r _).mpr ?_) ?_
-  · intro m hm
-    rw [MonoidAlgebra.of_apply, RingHom.mem_ker]
-    exact distinguishedPoint_top_single_eq_zero_of_pos hi hσ r m hm
-  · intro x hx
-    have hd : d x = 0 := RingHom.mem_ker.mp hx
-    have hq : q x = 0 := by rw [hcomp, AlgHom.comp_apply, hd, map_zero]
-    exact Ideal.Quotient.eq_zero_iff_mem.mp hq
+  let e := AddMonoidAlgebra.toMultiplicativeAlgEquiv ℂ ℂ (dualSemigroup hi σ)
+  have hcomp := congrArg AlgHom.toRingHom
+    (distinguishedPoint_comp_toMultiplicativeAlgEquiv hi (⊤ : σ.Face))
+  change (distinguishedPoint hi (⊤ : σ.Face)).toRingHom.comp e.toRingEquiv.toRingHom =
+    (facePointAlgebraHom hi (⊤ : σ.Face) ℂ).toRingHom at hcomp
+  simp only [← rayChartIdeal_map_toMultiplicative hi hσ]
+  change (⨆ r, (rayChartIdeal hi hσ r ℂ).map e.toRingEquiv.toRingHom) = _
+  rw [← Ideal.map_iSup, iSup_rayChartIdeal_eq_ker_facePointAlgebraHom ℂ hi hσ hreg hfull,
+    ← hcomp, ← RingHom.comap_ker]
+  exact Ideal.map_comap_of_surjective e.toRingEquiv.toRingHom e.surjective _
 
 namespace Fan
 
