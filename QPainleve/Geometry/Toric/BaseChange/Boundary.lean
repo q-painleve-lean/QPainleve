@@ -17,7 +17,6 @@ import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Reduced
 import QPainleve.AlgebraicGeometry.CartierDivisor.Support
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Stalk
 import QPainleve.Geometry.Toric.BaseChange.Subfan
-import QPainleve.Geometry.Toric.Cone.Regularity
 import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
 
 /-!
@@ -131,14 +130,8 @@ theorem coe_support_rayDivisorIdeal (ρ : Φ.Ray) :
 theorem support_toricBoundaryIdeal_eq_iUnion_closure (h₀ : Nonempty Φ.cones) :
     ((Φ.toricBoundaryIdeal R h₀).support : Set (Φ.finiteFanScheme R)) =
       ⋃ ρ : Φ.Ray, closure {(Φ.rayBoundaryChartPoint (R := R) hΦ ρ).val} := by
-  let hbot := Φ.bot_mem h₀.some.property
   rw [support_toricBoundaryIdeal]
-  refine Set.Subset.antisymm (fun x hx ↦ ?_) (Set.iUnion_subset fun ρ ↦ ?_)
-  · obtain ⟨ρ, hρ⟩ := Φ.exists_rayBoundaryChartPoint_specializes (R := R) hΦ hbot hx
-    exact Set.mem_iUnion.mpr ⟨ρ, specializes_iff_mem_closure.mp hρ⟩
-  · exact closure_minimal
-      (Set.singleton_subset_iff.mpr (Φ.rayBoundaryChartPoint_notMem_zeroChart (R := R) hΦ ρ hbot))
-      (Φ.affineChartι R ⟨⊥, hbot⟩).isOpenEmbedding.isOpen_range.isClosed_compl
+  exact Φ.compl_range_zeroChart_eq_iUnion_closure hΦ (Φ.bot_mem h₀.some.property)
 
 /-- An automorphism preserves a ray divisor exactly when it fixes its generic point. -/
 theorem comap_rayDivisorIdeal_eq_iff (e : (Φ.finiteFanScheme R) ≅ (Φ.finiteFanScheme R))
@@ -208,59 +201,6 @@ theorem comap_rayDivisorIdeal_eq_ofIdealTop (ρ : Φ.Ray) (σ : Φ.cones) (h : �
 end TauCeti.Toric.Fan
 
 namespace TauCeti.Toric
-
-open _root_.AddMonoidAlgebra
-
-variable {N V : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
-  {i : N →+ V} {σ : PointedCone ℝ V}
-
-/-- A monomial of positive order on a ray vanishes at the distinguished section. -/
-theorem facePointAlgebraHom_top_single_eq_zero_of_pos (R : Type*) [CommRing R]
-    (hi : IsIntegralLattice i) (hσ : IsToricCone i σ) (ρ : ToricRay σ)
-    (m : dualSemigroup hi σ) (r : R) (hm : 0 < m.val (primitiveGenerator hi hσ ρ)) :
-    facePointAlgebraHom hi (⊤ : σ.Face) R (single m r) = 0 := by
-  rw [facePointAlgebraHom_single]
-  refine ite_eq_right fun h ↦ ?_
-  have hzero := h (i (primitiveGenerator hi hσ ρ))
-    (ρ.val.isFaceOf.le (primitiveGenerator_mem hi hσ ρ))
-  rw [hi.realCharacter_apply] at hzero
-  exact hm.ne' (Int.cast_eq_zero.mp hzero)
-
-/-- In a full-rank regular cone the ray ideals cut out the distinguished section. -/
-theorem iSup_rayChartIdeal_eq_ker_facePointAlgebraHom (R : Type*) [CommRing R]
-    (hi : IsIntegralLattice i) (hσ : IsToricCone i σ) (hreg : IsRegularCone i σ)
-    (hfull : Nat.card (ToricRay σ) = Module.finrank ℤ N) :
-    (⨆ r : ToricRay σ, rayChartIdeal hi hσ r R) =
-      RingHom.ker (facePointAlgebraHom hi (⊤ : σ.Face) R).toRingHom := by
-  classical
-  let J := ⨆ r : ToricRay σ, rayChartIdeal hi hσ r R
-  let d := facePointAlgebraHom hi (⊤ : σ.Face) R
-  let q := Ideal.Quotient.mkₐ R J
-  have heval (r : ToricRay σ) (m : dualSemigroup hi σ)
-      (hm : 0 < m.val (primitiveGenerator hi hσ r)) : d (single m 1) = 0 :=
-    facePointAlgebraHom_top_single_eq_zero_of_pos R hi hσ r m 1 hm
-  have hcomp : q = (Algebra.ofId R _).comp d := by
-    apply AddMonoidAlgebra.algHom_ext
-    · intro m
-      by_cases hm : m = 0
-      · subst m
-        change q 1 = ((Algebra.ofId R _).comp d) 1
-        simp
-      · obtain ⟨r, hr⟩ := exists_pos_primitiveGenerator_of_ne_zero hi hσ hreg hfull hm
-        have hmJ : single m (1 : R) ∈ J :=
-          le_iSup (fun r ↦ rayChartIdeal hi hσ r R) r
-            ((single_mem_rayChartIdeal_iff hi hσ r R m 1).mpr (Or.inr hr))
-        rw [AlgHom.comp_apply, heval r m hr, map_zero]
-        exact Ideal.Quotient.eq_zero_iff_mem.mpr hmJ
-    · exact Subsingleton.elim _ _
-  refine le_antisymm (iSup_le fun r ↦ (rayChartIdeal_le_iff hi hσ r R _).mpr ?_) ?_
-  · intro m hm
-    exact heval r m hm
-  · intro x hx
-    have hx' : d x = 0 := hx
-    apply Ideal.Quotient.eq_zero_iff_mem.mp
-    change q x = 0
-    rw [hcomp, AlgHom.comp_apply, hx', map_zero]
 
 namespace Fan.IsSubdivision
 

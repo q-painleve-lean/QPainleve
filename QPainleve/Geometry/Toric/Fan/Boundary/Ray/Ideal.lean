@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.Geometry.Toric.BaseChange.Point
 public import TauCeti.Algebra.MonoidAlgebra.Face
 public import TauCeti.Geometry.Toric.Algebraic.BaseChange.AffineChart
 public import TauCeti.Geometry.Toric.Algebraic.DualSemigroup.Regular
@@ -16,6 +17,7 @@ import Mathlib.Algebra.MvPolynomial.Equiv
 import QPainleve.Algebra.MonoidAlgebra.Smooth
 import Mathlib.RingTheory.Ideal.KrullsHeightTheorem
 import QPainleve.Geometry.Toric.BaseChange.FiniteType
+import QPainleve.Geometry.Toric.Cone.Regularity
 import QPainleve.Geometry.Toric.RegularChart
 import TauCeti.Algebra.Group.UniqueProds.Submonoid
 import TauCeti.Algebra.Group.UniqueProds.TorsionFree
@@ -109,6 +111,7 @@ theorem mem_rayChartIdeal_iff (f : affineChartRing R hi σ) :
     fun h m ↦ h m.val ((mem_rayCharacterFace hi hσ ρ m.val).mp m.property)⟩
 
 /-- A monomial is in the ray ideal precisely when it is zero or its order on the ray is positive. -/
+@[simp]
 theorem single_mem_rayChartIdeal_iff (m : dualSemigroup hi σ) (r : R) :
     single m r ∈ rayChartIdeal hi hσ ρ R ↔
       r = 0 ∨ 0 < m.val (primitiveGenerator hi hσ ρ) := by
@@ -246,5 +249,41 @@ theorem exists_rayChartIdeal_le_of_single_mem (A : Type*) [CommRing A]
   change e (single _ 1) ∈ J
   rwa [show e (single (dualSemigroupCoord hi hσ hb (Sum.inl ρ)) 1) = MvPolynomial.X ρ
     from affineChartRingEquivMvPolynomial_rayCoord hi hσ hb A ρ]
+
+/-- In a full-rank regular cone the ray ideals cut out the distinguished section. -/
+theorem iSup_rayChartIdeal_eq_ker_facePointAlgebraHom (R : Type*) [CommRing R]
+    (hi : IsIntegralLattice i) (hσ : IsToricCone i σ) (hreg : IsRegularCone i σ)
+    (hfull : Nat.card (ToricRay σ) = Module.finrank ℤ N) :
+    (⨆ r : ToricRay σ, rayChartIdeal hi hσ r R) =
+      RingHom.ker (facePointAlgebraHom hi (⊤ : σ.Face) R).toRingHom := by
+  classical
+  let J := ⨆ r : ToricRay σ, rayChartIdeal hi hσ r R
+  let d := facePointAlgebraHom hi (⊤ : σ.Face) R
+  let q := Ideal.Quotient.mkₐ R J
+  have heval (r : ToricRay σ) (m : dualSemigroup hi σ)
+      (hm : 0 < m.val (primitiveGenerator hi hσ r)) : d (single m 1) = 0 :=
+    facePointAlgebraHom_top_single_eq_zero_of_pos R hi hσ r m 1 hm
+  have hcomp : q = (Algebra.ofId R _).comp d := by
+    apply AddMonoidAlgebra.algHom_ext
+    · intro m
+      by_cases hm : m = 0
+      · subst m
+        change q 1 = ((Algebra.ofId R _).comp d) 1
+        simp
+      · obtain ⟨r, hr⟩ := exists_pos_primitiveGenerator_of_ne_zero hi hσ hreg hfull hm
+        have hmJ : single m (1 : R) ∈ J :=
+          le_iSup (fun r ↦ rayChartIdeal hi hσ r R) r
+            ((single_mem_rayChartIdeal_iff hi hσ r R m 1).mpr (Or.inr hr))
+        rw [AlgHom.comp_apply, heval r m hr, map_zero]
+        exact Ideal.Quotient.eq_zero_iff_mem.mpr hmJ
+    · exact Subsingleton.elim _ _
+  refine le_antisymm (iSup_le fun r ↦ (rayChartIdeal_le_iff hi hσ r R _).mpr ?_) ?_
+  · intro m hm
+    exact heval r m hm
+  · intro x hx
+    have hx' : d x = 0 := hx
+    apply Ideal.Quotient.eq_zero_iff_mem.mp
+    change q x = 0
+    rw [hcomp, AlgHom.comp_apply, hx', map_zero]
 
 end TauCeti.Toric

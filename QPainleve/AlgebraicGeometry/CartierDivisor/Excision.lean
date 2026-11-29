@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import Mathlib.Algebra.Exact.Basic
 public import TauCeti.AlgebraicGeometry.CartierDivisor.Excision
 import Mathlib.Algebra.Group.Subgroup.Finsupp
 import Mathlib.LinearAlgebra.Isomorphisms
@@ -190,7 +191,9 @@ end AlgebraicGeometry.Scheme.Hom
 namespace TauCeti.AlgebraicGeometry.LineBundleClass
 
 open _root_.AlgebraicGeometry CategoryTheory
+open TauCeti.AlgebraicGeometry.Scheme (ord_functionFieldMap)
 open TauCeti.AlgebraicGeometry.Scheme.CartierDivisor
+open TauCeti.AlgebraicGeometry.SchemeWeilDivisor (orderAt_apply)
 
 universe u
 
@@ -249,5 +252,49 @@ theorem surjective_weilToLineBundleClassHom_of_complement
   refine ⟨a, Additive.toMul.injective ?_⟩
   rw [hg, toMul_sum]
   simpa using ha.symm
+
+/-- Relations among the classes of complementary prime divisors are exact if principal
+divisors supported in the complement have precisely the prescribed coefficient vectors. -/
+theorem exact_weilToLineBundleClassHom_of_complement
+    {ι M : Type*} [Finite ι] [IsIntegral U] [IsLocallyNoetherian U]
+    (j : U ⟶ X) [IsOpenImmersion j] (η : ι → CodimensionOnePoint X)
+    (hinj : Function.Injective η) (hη : Set.range η = {x | x.val ∉ Set.range j})
+    (v : M → (ι → ℤ))
+    (hprincipal : ∀ m, (WeilDivisor.pushforward η
+      ((Finsupp.linearEquivFunOnFinite ℤ ℤ ι).symm (v m))) ∈
+        (WeilDivisor.OrderSystem.ofScheme X).principalSubgroup)
+    (hcoeff : ∀ f : X.functionFieldˣ,
+      (∀ y : CodimensionOnePoint U, U.ord (j.functionFieldMap (f : X.functionField)) y.val = 0) →
+        ∃ m, ∀ i, X.ord (f : X.functionField) (η i).val = v m i) :
+    Function.Exact v ((weilToLineBundleClassHom X).comp
+      ((WeilDivisor.pushforward η).comp
+        (Finsupp.linearEquivFunOnFinite ℤ ℤ ι).symm.toLinearMap.toAddMonoidHom)) := by
+  intro a
+  let D := WeilDivisor.pushforward η ((Finsupp.linearEquivFunOnFinite ℤ ℤ ι).symm a)
+  change weilToLineBundleClassHom X D = 0 ↔ _
+  rw [← AddMonoidHom.mem_ker, ker_weilToLineBundleClassHom]
+  constructor
+  · intro ha
+    rw [WeilDivisor.OrderSystem.mem_principalSubgroup] at ha
+    obtain ⟨f, hf⟩ := ha
+    have hzero (y : CodimensionOnePoint U) :
+        U.ord (j.functionFieldMap (f.toMul : X.functionField)) y.val = 0 := by
+      rw [ord_functionFieldMap j, ← CodimensionOnePoint.coe_mapOfIsOpenImmersion j,
+        ← orderAt_apply, ← WeilDivisor.OrderSystem.ofScheme_ord,
+        ← WeilDivisor.OrderSystem.coeff_principalDivisor, hf]
+      have hout : CodimensionOnePoint.mapOfIsOpenImmersion j y ∉ Set.range η := by
+        rw [hη]
+        exact fun h ↦ h ⟨y, (CodimensionOnePoint.coe_mapOfIsOpenImmersion j y).symm⟩
+      simpa only [D, WeilDivisor.pushforward_apply, WeilDivisor.coeff] using
+        Finsupp.mapDomain_of_notMem_range ((Finsupp.linearEquivFunOnFinite ℤ ℤ ι).symm a)
+          _ hout
+    obtain ⟨m, hm⟩ := hcoeff f.toMul hzero
+    refine ⟨m, funext fun i ↦ (hm i).symm.trans ?_⟩
+    rw [← orderAt_apply, ← WeilDivisor.OrderSystem.ofScheme_ord,
+      ← WeilDivisor.OrderSystem.coeff_principalDivisor, hf]
+    simpa [D, WeilDivisor.pushforward_apply, WeilDivisor.coeff] using
+      Finsupp.mapDomain_apply_of_injective hinj ((Finsupp.linearEquivFunOnFinite ℤ ℤ ι).symm a) i
+  · rintro ⟨m, rfl⟩
+    exact hprincipal m
 
 end TauCeti.AlgebraicGeometry.LineBundleClass

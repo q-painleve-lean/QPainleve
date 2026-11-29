@@ -9,9 +9,7 @@ public import Mathlib.Algebra.Exact.Basic
 public import QPainleve.Geometry.Toric.Fan.Boundary.Basic
 public import QPainleve.Geometry.Toric.Fan.Picard.Basic
 public import QPainleve.Geometry.Toric.Fan.Ray
-public import TauCeti.AlgebraicGeometry.CartierDivisor.Excision
-
-import Mathlib.Algebra.Group.Subgroup.Finsupp
+public import QPainleve.AlgebraicGeometry.CartierDivisor.Excision
 
 /-!
 # The Picard presentation of a regular toric fan
@@ -29,7 +27,6 @@ public noncomputable section
 
 open AlgebraicGeometry CategoryTheory Multiplicative
 open TauCeti.AlgebraicGeometry (CodimensionOnePoint LineBundleClass SchemeWeilDivisor WeilDivisor)
-open TauCeti.AlgebraicGeometry.Scheme (ord_functionFieldMap)
 open TauCeti.AlgebraicGeometry.Scheme.CartierDivisor
 open TauCeti.AlgebraicGeometry.SchemeWeilDivisor (orderAt_apply)
 
@@ -90,41 +87,14 @@ theorem rayDivisorToPicard_apply (hΦ : Φ.IsRegular) [Fintype Φ.Ray] (a : Φ.R
     Φ.rayDivisorToPicard hΦ a =
       ∑ ρ, a ρ • Additive.ofMul (LineBundleClass.primeDivisorClass (Φ.rayBoundaryPoint hΦ ρ)) := by
   have := Φ.uniqueFactorizationMonoid_stalk_algebraicRealization hΦ
-  classical
-  calc
-    Φ.rayDivisorToPicard hΦ a = Φ.rayDivisorToPicard hΦ (∑ ρ, Pi.single ρ (a ρ)) := by
-      rw [Finset.univ_sum_single]
-    _ = _ := by simp
+  exact LineBundleClass.weilToLineBundleClassHom_pushforward_apply (Φ.rayBoundaryPoint hΦ) a
 
 /-- The boundary divisor classes generate the Picard group of a nonempty regular fan. -/
 theorem rayDivisorToPicard_surjective (hΦ : Φ.IsRegular) :
     Function.Surjective (Φ.rayDivisorToPicard hΦ) := by
   have := Φ.uniqueFactorizationMonoid_stalk_algebraicRealization hΦ
-  let := Fintype.ofFinite Φ.Ray
-  intro L
-  let j := Φ.denseTorusι inferInstance
-  have htrivial : LineBundleClass.pullback j L.toMul = 1 := Subsingleton.elim _ _
-  have hpoints (x : CodimensionOnePoint Φ.algebraicRealization) :
-      x.val ∉ Set.range j ↔ x ∈ Set.range (Φ.rayBoundaryPoint hΦ) := by
-    rw [Φ.range_rayBoundaryPoint hΦ inferInstance]
-    rfl
-  have hset : {LineBundleClass.primeDivisorClass x |
-      (x : CodimensionOnePoint Φ.algebraicRealization)
-      (_ : x.val ∉ Set.range j)} =
-      Set.range (fun ρ : Φ.Ray ↦ LineBundleClass.primeDivisorClass (Φ.rayBoundaryPoint hΦ ρ)) := by
-    ext b
-    constructor
-    · rintro ⟨x, hx, rfl⟩
-      obtain ⟨ρ, rfl⟩ := (hpoints x).1 hx
-      exact ⟨ρ, rfl⟩
-    · rintro ⟨ρ, rfl⟩
-      exact ⟨Φ.rayBoundaryPoint hΦ ρ, (hpoints _).2 (Set.mem_range_self ρ), rfl⟩
-  have hmem := (LineBundleClass.pullback_eq_one_iff_mem_closure_of_isOpenImmersion j).1 htrivial
-  rw [hset, Subgroup.mem_closure_range_iff_of_fintype] at hmem
-  obtain ⟨a, ha⟩ := hmem
-  refine ⟨a, Additive.toMul.injective ?_⟩
-  rw [Φ.rayDivisorToPicard_apply hΦ a, toMul_sum]
-  simpa using ha.symm
+  exact LineBundleClass.surjective_weilToLineBundleClassHom_of_complement
+    (Φ.denseTorusι inferInstance) (Φ.rayBoundaryPoint hΦ) (Φ.range_rayBoundaryPoint hΦ _)
 
 section Principal
 
@@ -155,30 +125,17 @@ theorem rayDivisorToWeilDivisor_characterToRayDivisor (hΦ : Φ.IsRegular) (m : 
 theorem exact_characterToRayDivisor_rayDivisorToPicard (hΦ : Φ.IsRegular) :
     Function.Exact Φ.characterToRayDivisor (Φ.rayDivisorToPicard hΦ) := by
   have := Φ.uniqueFactorizationMonoid_stalk_algebraicRealization hΦ
-  let j := Φ.denseTorusι inferInstance
-  intro a
-  rw [rayDivisorToPicard, AddMonoidHom.comp_apply, ← AddMonoidHom.mem_ker,
-    ker_weilToLineBundleClassHom, WeilDivisor.OrderSystem.mem_principalSubgroup]
-  constructor
-  · rintro ⟨f, hf⟩
-    have hzero (y : CodimensionOnePoint 𝕋) :
-        (𝕋).ord (j.functionFieldMap (f.toMul : (𝒳).functionField)) y.val = 0 := by
-      rw [ord_functionFieldMap j, ← CodimensionOnePoint.coe_mapOfIsOpenImmersion j,
-        ← orderAt_apply, ← WeilDivisor.OrderSystem.ofScheme_ord,
-        ← WeilDivisor.OrderSystem.coeff_principalDivisor, hf]
-      apply Φ.coeff_rayDivisorToWeilDivisor_of_notMem_range hΦ
-      rw [Φ.range_rayBoundaryPoint hΦ inferInstance]
-      exact fun hy ↦ hy ⟨y, CodimensionOnePoint.coe_mapOfIsOpenImmersion j y |>.symm⟩
-    obtain ⟨c, m, hfm⟩ := Φ.exists_eq_const_mul_character f.toMul hzero
-    refine ⟨m, funext fun ρ ↦ ?_⟩
-    have hρ := congrArg (fun D ↦ WeilDivisor.coeff D (Φ.rayBoundaryPoint hΦ ρ)) hf
-    rw [WeilDivisor.OrderSystem.coeff_principalDivisor, WeilDivisor.OrderSystem.ofScheme_ord,
-      orderAt_apply, Φ.coeff_rayDivisorToWeilDivisor,
-      hfm, Φ.ord_rayBoundaryPoint_mul_character hΦ ρ c m] at hρ
-    simpa only [characterToRayDivisor_apply] using hρ
-  · rintro ⟨m, rfl⟩
+  refine LineBundleClass.exact_weilToLineBundleClassHom_of_complement
+    (Φ.denseTorusι inferInstance) (Φ.rayBoundaryPoint hΦ) (Φ.rayBoundaryPoint_injective hΦ)
+    (Φ.range_rayBoundaryPoint hΦ _) Φ.characterToRayDivisor ?_ ?_
+  · intro m
+    rw [WeilDivisor.OrderSystem.mem_principalSubgroup]
     exact ⟨Additive.ofMul (Φ.character.toHomUnits (ofAdd m)),
-      (Φ.rayDivisorToWeilDivisor_characterToRayDivisor hΦ m).symm⟩
+        (Φ.rayDivisorToWeilDivisor_characterToRayDivisor hΦ m).symm⟩
+  · intro f hzero
+    obtain ⟨c, m, hfm⟩ := Φ.exists_eq_const_mul_character f hzero
+    exact ⟨m, fun ρ ↦ by
+      rw [hfm, Φ.ord_rayBoundaryPoint_mul_character hΦ, Φ.characterToRayDivisor_apply]⟩
 
 end Principal
 
