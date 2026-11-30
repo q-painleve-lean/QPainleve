@@ -247,12 +247,8 @@ private theorem comap_ker_distinguishedPointHom :
     apply congrArg AlgHom.toRingHom
     rw [← distinguishedPoint_comp_toMultiplicativeAlgEquiv Φ.lattice (⊤ : σ.val.Face)]
     simp only [AlgHom.comp_assoc, e, AlgEquiv.comp_symm, AlgHom.comp_id]
-  have hrange : Set.range (Φ.distinguishedPointHom σ) ⊆ Set.range j := by
-    rw [← hcomp, Scheme.Hom.comp_base, TopCat.coe_comp]
-    exact Set.range_comp_subset_range _ _
-  have hp : IsPullback p (𝟙 _) j (Φ.distinguishedPointHom σ) := by
-    rw [IsOpenImmersion.lift_uniq j _ hrange p hcomp]
-    exact IsOpenImmersion.isPullback_lift_id _ j hrange
+  have hp : IsPullback p (𝟙 _) j (Φ.distinguishedPointHom σ) :=
+    IsPullback.of_vert_isIso_mono ⟨by simpa using hcomp⟩
   have hclosed := Φ.isClosedImmersion_distinguishedPointHom σ
   rw [← ker_eq_comap_of_isPullback _ hp, Scheme.Hom.ker_Spec_map]
   rfl
