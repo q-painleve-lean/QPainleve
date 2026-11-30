@@ -15,8 +15,6 @@ import QPainleve.Geometry.Toric.BaseChange.Subfan
 import QPainleve.Geometry.Toric.Fan.Chart
 import QPainleve.Geometry.Toric.Fan.DenseTorus
 import QPainleve.Geometry.Toric.Fan.TwoDimensional
-import TauCeti.Algebra.Bialgebra.MonoidAlgebra.Equiv
-import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 import TauCeti.Geometry.Toric.Algebraic.Fan.SubfanScheme
 import QPainleve.AlgebraicGeometry.Blowup.Affine
 import QPainleve.AlgebraicGeometry.Blowup.Point.Fiber
@@ -39,7 +37,7 @@ universal property.
 
 public noncomputable section
 
-open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Multiplicative
+open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 open AlgebraicGeometry.Scheme.IdealSheafData
 open TauCeti.AlgebraicGeometry
 
@@ -47,39 +45,6 @@ namespace TauCeti.Toric.Fan
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} (Φ : Fan i)
-
-private theorem complexIso_inv_comp_subdivisionMap {A B : Fan i} (f : FanHom A B) :
-    A.finiteFanSchemeComplexIso.inv ≫ f.finiteFanSchemeHom ℂ =
-      f.algebraicMap ≫ B.finiteFanSchemeComplexIso.inv := by
-  apply A.algebraicRealization_hom_ext
-  intro σ
-  let τ : B.cones := ⟨f.leastCone σ.property, f.leastCone_mem σ.property⟩
-  have hm : Set.MapsTo f.realMap (σ.val : Set V) (τ.val : Set V) :=
-    fun x hx ↦ f.map_le_leastCone σ.property ⟨x, hx, rfl⟩
-  rw [Fan.affineToricChartι_finiteFanSchemeComplexIso_inv_assoc,
-    f.affineChartι_comp_finiteFanSchemeHom ℂ σ τ hm, ← Category.assoc _ f.algebraicMap,
-    f.affineToricChartι_comp_algebraicMap_of_mapsTo σ τ hm, Category.assoc,
-    Fan.affineToricChartι_finiteFanSchemeComplexIso_inv]
-  simp only [← Category.assoc, affineToricSchemeIsoAddMonoidAlgebraSpec_hom_left,
-    affineChartMap_def, affineToricSchemeMap_def, ← Spec.map_comp, ← CommRingCat.ofHom_comp]
-  congr 2
-  apply CommRingCat.hom_ext
-  let eσ := AddMonoidAlgebra.toMultiplicativeAlgEquiv ℂ ℂ (dualSemigroup A.lattice σ.val)
-  let eτ := AddMonoidAlgebra.toMultiplicativeAlgEquiv ℂ ℂ (dualSemigroup B.lattice τ.val)
-  have h :
-      eσ.toAlgHom.comp
-          (AddMonoidAlgebra.mapDomainAlgHom ℂ ℂ
-            (dualSemigroupMap A.lattice B.lattice f.latticeMap f.realMap f.map_lattice hm)) =
-        (affineCoordinateRingMap A.lattice B.lattice f.latticeMap f.realMap f.map_lattice hm).comp
-          eτ.toAlgHom := by
-    apply AddMonoidAlgebra.algHom_ext
-    · intro m
-      simp only [AlgHom.coe_comp, AlgEquiv.coe_toAlgHom, Function.comp_apply, eσ, eτ,
-        AddMonoidAlgebra.mapDomainAlgHom_apply, AddMonoidAlgebra.mapDomain_single,
-        AddMonoidAlgebra.toMultiplicativeAlgEquiv_single,
-        affineCoordinateRingMap_single]
-    · exact Subsingleton.elim _ _
-  exact congrArg AlgHom.toRingHom h
 
 variable {Φ} (hΦ : Φ.IsRegular) (σ : Φ.cones)
   (hN : Module.finrank ℤ N = 2) (hc : Nat.card (ToricRay σ.val) = 2)
@@ -238,8 +203,8 @@ private theorem exists_isPullback_starSubdivisionAlong_rees :
           Q.finiteFanSchemeComplexIso.hom := by
           simp only [d, Iso.trans_hom, Iso.symm_hom, η, Category.assoc]
       _ = _ := by
-        rw [he', ← Category.assoc, complexIso_inv_comp_subdivisionMap, Category.assoc,
-          Iso.inv_hom_id, Category.comp_id]
+        rw [he', ← Category.assoc, v.finiteFanSchemeComplexIso_inv_comp_finiteFanSchemeHom,
+          Category.assoc, Iso.inv_hom_id, Category.comp_id]
   refine ⟨d.inv ≫ a.algebraicMap, hp.of_iso d (Iso.refl _) (asIso η).symm
     (Iso.refl _) (by simp only [Iso.refl_hom, Category.comp_id, Iso.hom_inv_id_assoc]) ?_
     (by simp only [Iso.refl_hom, Category.comp_id, Category.id_comp]) ?_⟩
@@ -280,13 +245,8 @@ private theorem comap_ker_distinguishedPointHom :
     change ((facePointAlgebraHom Φ.lattice (⊤ : σ.val.Face) ℂ).comp e.symm.toAlgHom).toRingHom =
       (distinguishedPoint Φ.lattice (⊤ : σ.val.Face)).toRingHom
     apply congrArg AlgHom.toRingHom
-    apply MonoidAlgebra.algHom_ext
-    · intro m
-      obtain ⟨m, rfl⟩ := Multiplicative.ofAdd.surjective m
-      simp only [AlgHom.coe_comp, AlgEquiv.coe_toAlgHom, Function.comp_apply, e,
-        AddMonoidAlgebra.toMultiplicativeAlgEquiv_symm_single, toAdd_ofAdd,
-        facePointAlgebraHom_single, distinguishedPoint_apply_single]
-    · exact Subsingleton.elim _ _
+    rw [← distinguishedPoint_comp_toMultiplicativeAlgEquiv Φ.lattice (⊤ : σ.val.Face)]
+    simp only [AlgHom.comp_assoc, e, AlgEquiv.comp_symm, AlgHom.comp_id]
   have hrange : Set.range (Φ.distinguishedPointHom σ) ⊆ Set.range j := by
     rw [← hcomp, Scheme.Hom.comp_base, TopCat.coe_comp]
     exact Set.range_comp_subset_range _ _
