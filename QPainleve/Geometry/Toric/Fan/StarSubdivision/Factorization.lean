@@ -11,7 +11,7 @@ import Mathlib.Data.Set.Card
 import QPainleve.Geometry.Toric.Cone.Coordinates
 import QPainleve.Geometry.Toric.Fan.Adjacency
 import QPainleve.Geometry.Toric.Fan.TwoDimensional
-import Mathlib.LinearAlgebra.Transvection.Basic
+import QPainleve.LinearAlgebra.Basis.Transvection
 
 /-!
 # Factorization of subdivisions of regular surface fans
@@ -481,15 +481,6 @@ private lemma exists_coarsening_at_basis_sum (hΦ : Φ.IsRegular) (hc : Φ.IsCom
       simp [LinearMap.sub_apply, Basis.coord_apply] at hm
     · exact hn le_rfl
 
-private lemma exists_basis_of_sum_eq (a : Basis (Fin 2) ℤ N) :
-    ∃ b : Basis (Fin 2) ℤ N, b 0 = a 0 ∧ b 0 + b 1 = a 1 := by
-  have hzero : (-(a.coord 1)) (a 0) = 0 := by simp
-  let b := a.map (LinearEquiv.transvection hzero)
-  have h₀ : b 0 = a 0 := by simp [b, LinearMap.transvection.apply, hzero]
-  have h₁ : b 1 = a 1 - a 0 := by
-    simp [b, LinearMap.transvection.apply, sub_eq_add_neg]
-  exact ⟨b, h₀, by rw [h₀, h₁]; abel⟩
-
 private lemma le_or_le_of_ray_neighbors (hΦ : Φ.IsRegular)
     (hN : Module.finrank ℤ N = 2) {p r q : Φ.Ray}
     (hn : ∀ t : Φ.Ray, (r ≠ t ∧ ∃ C : Φ.cones, r.toCone ≤ C ∧ t.toCone ≤ C) ↔
@@ -533,9 +524,12 @@ theorem exists_star_subdivision_of_ray_eq_sum
   have hN : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
   obtain ⟨a, ha₀, ha₁⟩ := exists_basis_of_ray_ne_of_le
     ((isRegular_iff.mp hΦ) _ C.property) hN hp.symm hpC hrC
-  obtain ⟨c, hc₀, hcr⟩ := exists_basis_of_sum_eq a
-  rw [ha₀] at hc₀
-  rw [ha₁] at hcr
+  obtain ⟨c, hupdate⟩ := a.exists_eq_update_add_smul (i := 0) (j := 1) (by decide) (-1)
+  have hc₀' : c 0 = a 0 := by simpa using congrFun hupdate 0
+  have hc₀ : c 0 = p.primitiveGenerator := hc₀'.trans ha₀
+  have hcr : c 0 + c 1 = r.primitiveGenerator := by
+    rw [hc₀', show c 1 = a 1 + (-1 : ℤ) • a 0 by simpa using congrFun hupdate 1, ← ha₁]
+    abel
   have hc₁ : c 1 = q.primitiveGenerator := add_left_cancel (hc₀ ▸ hcr.trans hsum'.symm)
   have hr : hull ℝ {i (c 0 + c 1)} = r.toCone.val := by
     rw [hcr, Ray.toCone_eq_hull_primitiveGenerator]
