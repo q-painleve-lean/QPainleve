@@ -148,7 +148,8 @@ theorem exact_characterToRayDivisor_rayChartDivisorToPicard (hΦ : Φ.IsRegular)
   · intro f hzero
     obtain ⟨c, m, hfm⟩ := Φ.exists_eq_unit_mul_functionFieldCharacter R f hzero
     exact ⟨m, fun ρ ↦ by
-      rw [hfm, Φ.ord_rayBoundaryChartPoint_mul_character R hΦ, Φ.characterToRayDivisor_apply]⟩
+      rw [hfm, Φ.ord_rayBoundaryChartPoint_mul_character R hΦ ρ c c.ne_zero,
+        Φ.characterToRayDivisor_apply]⟩
 
 end Principal
 
