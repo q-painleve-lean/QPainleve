@@ -164,17 +164,13 @@ def rayDivisorQuotientEquivPicard (hΦ : Φ.IsRegular) :
       Φ.exact_characterToRayDivisor_rayChartDivisorToPicard R hΦ
   have hg : Function.Surjective g := by
     simpa only [g, AddMonoidHom.coe_toIntLinearMap] using Φ.rayChartDivisorToPicard_surjective R hΦ
-  have hker : Φ.characterToRayDivisor.range.toIntSubmodule = g.ker :=
-    (AddMonoidHom.coe_toIntLinearMap_range Φ.characterToRayDivisor).symm.trans
-      (LinearMap.exact_iff.mp hex).symm
-  exact (Submodule.quotEquivOfEq _ _ hker).trans (g.quotKerEquivOfSurjective hg)
+  exact hex.linearEquivOfSurjective hg
 
 /-- A ray coefficient vector represents the class of its boundary divisor. -/
 @[simp]
 theorem rayDivisorQuotientEquivPicard_mk (hΦ : Φ.IsRegular) (a : Φ.Ray → ℤ) :
     Φ.rayDivisorQuotientEquivPicard R hΦ (Submodule.Quotient.mk a) =
       Φ.rayChartDivisorToPicard R hΦ a := by
-  rw [rayDivisorQuotientEquivPicard, LinearEquiv.trans_apply, Submodule.quotEquivOfEq_mk]
-  exact LinearMap.quotKerEquivOfSurjective_apply_mk _ _ a
+  rfl
 
 end TauCeti.Toric.Fan
