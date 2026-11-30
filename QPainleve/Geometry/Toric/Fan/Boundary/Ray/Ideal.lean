@@ -251,7 +251,7 @@ theorem exists_rayChartIdeal_le_of_single_mem (A : Type*) [CommSemiring A]
     from affineChartRingEquivMvPolynomial_rayCoord hi hσ hb A ρ]
 
 /-- In a full-rank regular cone the ray ideals cut out the distinguished section. -/
-theorem iSup_rayChartIdeal_eq_ker_facePointAlgebraHom (R : Type*) [CommRing R]
+theorem iSup_rayChartIdeal_eq_ker_facePointAlgebraHom (R : Type*) [CommSemiring R]
     (hi : IsIntegralLattice i) (hσ : IsToricCone i σ) (hreg : IsRegularCone i σ)
     (hfull : Nat.card (ToricRay σ) = Module.finrank ℤ N) :
     (⨆ r : ToricRay σ, rayChartIdeal hi hσ r R) =
@@ -259,31 +259,29 @@ theorem iSup_rayChartIdeal_eq_ker_facePointAlgebraHom (R : Type*) [CommRing R]
   classical
   let J := ⨆ r : ToricRay σ, rayChartIdeal hi hσ r R
   let d := facePointAlgebraHom hi (⊤ : σ.Face) R
-  let q := Ideal.Quotient.mkₐ R J
-  have heval (r : ToricRay σ) (m : dualSemigroup hi σ)
-      (hm : 0 < m.val (primitiveGenerator hi hσ r)) : d (single m 1) = 0 :=
-    facePointAlgebraHom_top_single_eq_zero_of_pos R hi hσ r m 1 hm
-  have hcomp : q = (Algebra.ofId R _).comp d := by
-    apply AddMonoidAlgebra.algHom_ext
-    · intro m
-      by_cases hm : m = 0
-      · subst m
-        change q 1 = ((Algebra.ofId R _).comp d) 1
-        simp
-      · obtain ⟨r, hr⟩ := exists_pos_primitiveGenerator_of_ne_zero hi hσ hreg hfull hm
-        have hmJ : single m (1 : R) ∈ J :=
-          le_iSup (fun r ↦ rayChartIdeal hi hσ r R) r
-            ((single_mem_rayChartIdeal_iff hi hσ r R m 1).mpr (Or.inr hr))
-        rw [AlgHom.comp_apply, heval r m hr, map_zero]
-        exact Ideal.Quotient.eq_zero_iff_mem.mpr hmJ
-    · exact Subsingleton.elim _ _
   refine le_antisymm (iSup_le fun r ↦ (rayChartIdeal_le_iff hi hσ r R _).mpr ?_) ?_
   · intro m hm
-    exact heval r m hm
+    exact facePointAlgebraHom_top_single_eq_zero_of_pos R hi hσ r m 1 hm
   · intro x hx
-    have hx' : d x = 0 := hx
-    apply Ideal.Quotient.eq_zero_iff_mem.mp
-    change q x = 0
-    rw [hcomp, AlgHom.comp_apply, hx', map_zero]
+    have hcoeff : d x = x.coeff 0 := by
+      calc
+        d x = ∑ m ∈ x.coeff.support, d (single m (x.coeff m)) := by
+          rw [← map_sum, ← Finsupp.sum, sum_coeff_single]
+        _ = x.coeff 0 := by
+          rw [Finset.sum_eq_single 0]
+          · simp [d]
+          · intro m _ hm
+            obtain ⟨r, hr⟩ := exists_pos_primitiveGenerator_of_ne_zero hi hσ hreg hfull hm
+            exact facePointAlgebraHom_top_single_eq_zero_of_pos R hi hσ r m _ hr
+          · intro h
+            simp [Finsupp.notMem_support_iff.mp h]
+    have hzero : x.coeff 0 = 0 := hcoeff.symm.trans hx
+    change x ∈ J
+    rw [← sum_coeff_single x, Finsupp.sum]
+    refine J.sum_mem fun m hm ↦ ?_
+    have hne : m ≠ 0 := fun h ↦ (Finsupp.mem_support_iff.mp hm) (h ▸ hzero)
+    obtain ⟨r, hr⟩ := exists_pos_primitiveGenerator_of_ne_zero hi hσ hreg hfull hne
+    exact le_iSup (fun r ↦ rayChartIdeal hi hσ r R) r
+      ((single_mem_rayChartIdeal_iff hi hσ r R m _).mpr (Or.inr hr))
 
 end TauCeti.Toric
