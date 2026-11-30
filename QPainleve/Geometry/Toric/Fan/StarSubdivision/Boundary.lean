@@ -137,7 +137,7 @@ private theorem algebraicMap_rayBoundaryPoint_starSubdivisionAlong
   -- has the same value at the new primitive generator.
   have hchar := pos_on_newRay_of_pos_on_ray hΦ σ h₀ m t hm
   rw [hsingle, show x.asIdeal = _ from hreg.rayPoint_asIdeal (Ψ).lattice hC r,
-    monomial_mem_rayIdeal_iff _ _ hreg]
+    monomial_mem_rayIdeal_iff]
   have hprim : primitiveGenerator (Ψ).lattice hC r = (ρ).primitiveGenerator :=
     (ρ).primitiveGenerator_def.symm
   simpa only [m', coe_dualSemigroupMap, IsSubdivision.toFanHom_latticeMap,

@@ -36,7 +36,7 @@ theorem IsRegularCone.rayPoint_mem_basicOpen_binomial {σ : PointedCone ℝ V}
       (MonoidAlgebra.single 1 a + MonoidAlgebra.single (ofAdd m) c) := by
   intro hf
   rw [hreg.rayPoint_asIdeal] at hf
-  have hcoeff := coeff_eq_zero_of_mem_rayIdeal hi hσ hreg ρ hf 0 (by simp)
+  have hcoeff := coeff_eq_zero_of_mem_rayIdeal hi hσ ρ hf 0 (by simp)
   have hm' : ofAdd m ≠ (1 : Multiplicative (dualSemigroup hi σ)) := hm
   exact ha (by simpa [hm'] using hcoeff)
 

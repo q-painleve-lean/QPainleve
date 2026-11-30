@@ -65,6 +65,18 @@ theorem facePointAlgebraHom_single (m : dualSemigroup hi σ) (r : R) :
   change r • (if ∀ y ∈ F, hi.realCharacter m.val y = 0 then (1 : R) else 0) = _
   split_ifs <;> simp
 
+/-- A monomial of positive order on a ray vanishes at the distinguished section. -/
+theorem facePointAlgebraHom_top_single_eq_zero_of_pos (R : Type*) [CommSemiring R]
+    (hi : IsIntegralLattice i) (hσ : IsToricCone i σ) (ρ : ToricRay σ)
+    (m : dualSemigroup hi σ) (r : R) (hm : 0 < m.val (primitiveGenerator hi hσ ρ)) :
+    facePointAlgebraHom hi (⊤ : σ.Face) R (single m r) = 0 := by
+  rw [facePointAlgebraHom_single]
+  refine ite_eq_right fun h ↦ ?_
+  have hzero := h (i (primitiveGenerator hi hσ ρ))
+    (ρ.val.isFaceOf.le (primitiveGenerator_mem hi hσ ρ))
+  rw [hi.realCharacter_apply] at hzero
+  exact hm.ne' (Int.cast_eq_zero.mp hzero)
+
 namespace Fan
 
 universe u
