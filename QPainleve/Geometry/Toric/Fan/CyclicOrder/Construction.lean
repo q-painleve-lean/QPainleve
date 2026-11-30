@@ -8,9 +8,8 @@ module
 public import Mathlib.Data.ZMod.Basic
 public import QPainleve.Geometry.Toric.Fan.Ray
 
-import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 import Mathlib.Order.Fin.Basic
-import QPainleve.Analysis.SpecialFunctions.Trigonometric.Basic
+import QPainleve.Analysis.SpecialFunctions.Trigonometric.PolarAngle
 import QPainleve.Geometry.Toric.Cone.TwoDimensional
 import QPainleve.Order.Sequence
 import TauCeti.Geometry.Toric.Algebraic.Ray.Face
@@ -24,141 +23,11 @@ horizontal axis crossings. Cutting the list at its unique crossing orders the
 arguments of the rays and shows that the cones cover the plane and meet in faces.
 -/
 
-open Module PointedCone
+open Module PointedCone QPainleve
 
 namespace TauCeti.Toric.Fan
 
-private noncomputable def asComplex : (Fin 2 → ℝ) ≃ₗ[ℝ] ℂ :=
-  (LinearEquiv.finTwoArrow ℝ ℝ).trans Complex.equivRealProdLm.symm
-
-private theorem asComplex_ne_zero {x : Fin 2 → ℝ} (hx : x ≠ 0) : asComplex x ≠ 0 :=
-  (map_ne_zero_iff _ asComplex.injective).mpr hx
-
-private noncomputable def polarAngle (x : Fin 2 → ℝ) : ℝ :=
-  (asComplex x).arg + if x 1 < 0 then 2 * Real.pi else 0
-
-private theorem polarAngle_bounds (x : Fin 2 → ℝ) :
-    0 ≤ polarAngle x ∧ polarAngle x < 2 * Real.pi := by
-  by_cases h : x 1 < 0
-  · have ha : (asComplex x).arg < 0 := Complex.arg_neg_iff.mpr h
-    simp only [polarAngle, ite_eq_left h]
-    constructor <;> linarith [Complex.neg_pi_lt_arg (asComplex x), Real.pi_pos]
-  · have ha : 0 ≤ (asComplex x).arg := Complex.arg_nonneg_iff.mpr (le_of_not_gt h)
-    simp only [polarAngle, ite_eq_right h, add_zero]
-    exact ⟨ha, by linarith [Complex.arg_le_pi (asComplex x), Real.pi_pos]⟩
-
-private theorem polarAngle_le_pi_iff (x : Fin 2 → ℝ) : polarAngle x ≤ Real.pi ↔ 0 ≤ x 1 := by
-  by_cases h : x 1 < 0
-  · have harg := Complex.neg_pi_lt_arg (asComplex x)
-    simp only [polarAngle, ite_eq_left h, not_le.mpr h, iff_false, not_le]
-    linarith
-  · simp [polarAngle, h, le_of_not_gt h, Complex.arg_le_pi]
-
-private theorem norm_mul_cos_polarAngle (x : Fin 2 → ℝ) :
-    ‖asComplex x‖ * Real.cos (polarAngle x) = x 0 := by
-  have hre : (asComplex x).re = x 0 := rfl
-  unfold polarAngle
-  split <;> simpa only [hre, Real.cos_add_two_pi, add_zero] using
-    (Complex.norm_mul_cos_arg (asComplex x) : _ = (asComplex x).re)
-
-private theorem norm_mul_sin_polarAngle (x : Fin 2 → ℝ) :
-    ‖asComplex x‖ * Real.sin (polarAngle x) = x 1 := by
-  have him : (asComplex x).im = x 1 := rfl
-  unfold polarAngle
-  split <;> simpa only [him, Real.sin_add_two_pi, add_zero] using
-    (Complex.norm_mul_sin_arg (asComplex x) : _ = (asComplex x).im)
-
-private theorem eq_pos_smul_of_polarAngle_eq {x y : Fin 2 → ℝ} (hy : y ≠ 0)
-    (hx : x ≠ 0) (h : polarAngle x = polarAngle y) :
-    ∃ c : ℝ, 0 < c ∧ x = c • y := by
-  have hhalf : x 1 < 0 ↔ y 1 < 0 := by
-    apply lt_iff_lt_of_le_iff_le
-    rw [← polarAngle_le_pi_iff, ← polarAngle_le_pi_iff, h]
-  have harg : (asComplex y).arg = (asComplex x).arg := by
-    symm
-    by_cases hx' : x 1 < 0
-    · simpa [polarAngle, hx', hhalf.mp hx'] using h
-    · have hy' : ¬ y 1 < 0 := fun hy' ↦ hx' (hhalf.mpr hy')
-      simpa [polarAngle, hx', hy'] using h
-  refine ⟨_, div_pos (norm_pos_iff.mpr (asComplex_ne_zero hx))
-    (norm_pos_iff.mpr (asComplex_ne_zero hy)), asComplex.injective ?_⟩
-  rw [map_smul, Complex.real_smul, Complex.ofReal_div, eq_comm]
-  exact (Complex.arg_eq_arg_iff (asComplex_ne_zero hy) (asComplex_ne_zero hx)).mp harg
-
 local notation "det₂" => Module.Basis.detDualEquiv (Pi.basisFun _ (Fin 2))
-
-private theorem det₂_eq_sin (x y : Fin 2 → ℝ) :
-    det₂ x y = (‖asComplex x‖ * ‖asComplex y‖) *
-      Real.sin (polarAngle y - polarAngle x) := by
-  rw [Real.sin_sub]
-  simp only [Basis.detDualEquiv_pi_basisFun]
-  rw [← norm_mul_cos_polarAngle x, ← norm_mul_sin_polarAngle x,
-    ← norm_mul_cos_polarAngle y, ← norm_mul_sin_polarAngle y]
-  ring
-
-private theorem polarAngle_step {x y : Fin 2 → ℝ} (hxy : 0 < det₂ x y) :
-    if x 1 < 0 ∧ 0 ≤ y 1 then
-      0 < polarAngle y + 2 * Real.pi - polarAngle x ∧
-        polarAngle y + 2 * Real.pi - polarAngle x < Real.pi
-    else
-      0 < polarAngle y - polarAngle x ∧ polarAngle y - polarAngle x < Real.pi := by
-  rw [det₂_eq_sin] at hxy
-  have hs := pos_of_mul_pos_right hxy (mul_nonneg (norm_nonneg _) (norm_nonneg _))
-  have hx := polarAngle_bounds x
-  have hy := polarAngle_bounds y
-  by_cases hyx : polarAngle y < polarAngle x
-  · have hsin : 0 < Real.sin (polarAngle y + 2 * Real.pi - polarAngle x) := by
-      rwa [add_sub_right_comm, Real.sin_add_two_pi]
-    have hgap :=
-      (Real.sin_pos_iff_of_nonneg_of_lt_two_pi (by linarith [hy.1]) (by linarith)).mp hsin
-    have h₁ : Real.pi < polarAngle x := by linarith [hy.1, hgap.2]
-    have h₂ : polarAngle y ≤ Real.pi := by linarith [hx.2, hgap.2]
-    have hx' : x 1 < 0 := lt_of_not_ge fun h ↦ h₁.not_ge ((polarAngle_le_pi_iff x).mpr h)
-    simp [hx', (polarAngle_le_pi_iff y).mp h₂, hgap]
-  · have hgap :=
-      (Real.sin_pos_iff_of_nonneg_of_lt_two_pi (by linarith) (by linarith [hx.1, hy.2])).mp hs
-    have hn : ¬ (x 1 < 0 ∧ 0 ≤ y 1) := fun ⟨hx', hy'⟩ ↦
-      ((polarAngle_le_pi_iff x).not.mpr hx'.not_ge)
-        ((le_of_not_gt hyx).trans ((polarAngle_le_pi_iff y).mpr hy'))
-    simp [hn, hgap]
-
-private theorem det₂_nonneg_iff_mem_angleInterval {x y v : Fin 2 → ℝ}
-    (hx : x ≠ 0) (hy : y ≠ 0) (hv : v ≠ 0) {a b : ℝ}
-    (ha : a = polarAngle x) (hb : b = polarAngle y ∨ b = polarAngle y + 2 * Real.pi)
-    (hab : 0 < b - a ∧ b - a < Real.pi) :
-    0 ≤ det₂ x v ∧ 0 ≤ det₂ v y ↔
-      ∃ t : ℝ, (t = polarAngle v ∨ t = polarAngle v + 2 * Real.pi) ∧ a ≤ t ∧ t ≤ b := by
-  have hn : ∀ w : Fin 2 → ℝ, w ≠ 0 → 0 < ‖asComplex w‖ :=
-    fun w hn ↦ norm_pos_iff.mpr (asComplex_ne_zero hn)
-  -- Lift the direction into the full turn starting at the first ray.
-  let t := if polarAngle v < a then polarAngle v + 2 * Real.pi else polarAngle v
-  have ht : t = polarAngle v ∨ t = polarAngle v + 2 * Real.pi := by
-    unfold t
-    split <;> simp
-  have hta : a ≤ t ∧ t < a + 2 * Real.pi := by
-    have hx' := polarAngle_bounds x
-    have hv' := polarAngle_bounds v
-    unfold t
-    split <;> constructor <;> linarith
-  have hsin₁ (s : ℝ) (hs : s = polarAngle v ∨ s = polarAngle v + 2 * Real.pi) :
-      Real.sin (s - a) = Real.sin (polarAngle v - polarAngle x) := by
-    rcases hs with rfl | rfl <;> simp [ha, add_sub_right_comm, Real.sin_add_two_pi]
-  have hsin₂ (s : ℝ) (hs : s = polarAngle v ∨ s = polarAngle v + 2 * Real.pi) :
-      Real.sin (b - s) = Real.sin (polarAngle y - polarAngle v) := by
-    rcases hb with rfl | rfl <;> rcases hs with rfl | rfl <;>
-      simp [add_sub_right_comm, sub_add_eq_sub_sub, Real.sin_add_two_pi, Real.sin_sub_two_pi]
-  rw [det₂_eq_sin, det₂_eq_sin, mul_nonneg_iff_of_pos_left (mul_pos (hn _ hx) (hn _ hv)),
-    mul_nonneg_iff_of_pos_left (mul_pos (hn _ hv) (hn _ hy))]
-  constructor
-  · rw [← hsin₁ t ht, ← hsin₂ t ht]
-    rintro ⟨hs, hs'⟩
-    have hπ := (Real.sin_nonneg_iff_of_nonneg_of_lt_two_pi (by linarith [hta.1])
-      (by linarith [hta.2])).mp hs
-    exact ⟨t, ht, hta.1, le_of_not_gt fun h ↦
-      (Real.sin_neg_of_neg_of_neg_pi_lt (by linarith) (by linarith [hab.1])).not_ge hs'⟩
-  · rintro ⟨s, hs, has, hsb⟩
-    rw [← hsin₁ s hs, ← hsin₂ s hs]
-    constructor <;> apply Real.sin_nonneg_of_nonneg_of_le_pi <;> linarith [hab.2]
 
 private abbrev latticeInclusion := AddMonoidHom.compLeft (Int.castAddHom ℝ) (Fin 2)
 
@@ -339,7 +208,7 @@ private theorem inf_adjacentCone_isFaceOf (j l : ZMod r) :
   have hind := linearIndependent_consecutive hdet j
   have hmem (a : Fin 2) (ha : w a ≠ 0) (he : polarAngle x = polarAngle (w a)) :
       x ∈ hull ℝ (w '' A) := by
-    obtain ⟨c, hc, hcx⟩ := eq_pos_smul_of_polarAngle_eq ha h₀ he
+    obtain ⟨c, hc, hcx⟩ := (polarAngle_eq_iff_eq_pos_smul h₀ ha).mp he
     have hw : w a ∈ D := by
       have hp := D.smul_mem (inv_nonneg.mpr hc.le) hx.2
       simpa [hcx, smul_smul, inv_mul_cancel₀ hc.ne'] using hp
