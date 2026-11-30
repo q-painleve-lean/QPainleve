@@ -70,25 +70,6 @@ local notation "centerEval(" hdim ", " hm ", " hprim ", " c ")" =>
   (AlgHom.comp (binomialCenterEval ρ ℂ hdim hm hprim c)
     (AlgEquiv.toAlgHom (AlgEquiv.symm chartEquiv)))
 
-private theorem map_rayChartIdeal (r : ToricRay ρ.toCone.val) :
-    (rayChartIdeal Φ.lattice (Φ.isToricCone ρ.toCone.property) r ℂ).map (chartEquiv).toRingEquiv =
-      rayIdeal Φ.lattice (Φ.isToricCone ρ.toCone.property) r := by
-  apply le_antisymm
-  · rw [rayChartIdeal_eq_span, Ideal.map_span, Ideal.span_le]
-    rintro _ ⟨_, ⟨a, ha, rfl⟩, rfl⟩
-    change (chartEquiv) (AddMonoidAlgebra.single a (1 : ℂ)) ∈
-      rayIdeal Φ.lattice (Φ.isToricCone ρ.toCone.property) r
-    simpa only [AddMonoidAlgebra.toMultiplicativeAlgEquiv_single, MonoidAlgebra.of_apply] using
-      monomial_mem_rayIdeal Φ.lattice (Φ.isToricCone ρ.toCone.property) r a ha
-  · rw [rayIdeal_le_iff]
-    intro a ha
-    have hmem : AddMonoidAlgebra.single a (1 : ℂ) ∈
-        rayChartIdeal Φ.lattice (Φ.isToricCone ρ.toCone.property) r ℂ :=
-      (single_mem_rayChartIdeal_iff _ _ _ _ _ _).mpr (Or.inr ha)
-    simpa only [RingEquiv.coe_toRingHom, AlgEquiv.coe_toRingEquiv,
-      AddMonoidAlgebra.toMultiplicativeAlgEquiv_single, MonoidAlgebra.of_apply] using
-      Ideal.mem_map_of_mem (chartEquiv).toRingEquiv hmem
-
 private theorem ker_binomialCenterEval_chart (hdim : Module.finrank ℤ N = 2)
     (hm : m v = 0) (hprim : Function.Surjective m) (c : ℂˣ) :
     RingHom.ker (centerEval(hdim, hm, hprim, c)) =
@@ -97,8 +78,8 @@ private theorem ker_binomialCenterEval_chart (hdim : Module.finrank ℤ N = 2)
       Ideal.span {1 + algebraMap ℂ R (c : ℂ) * χ (ofAdd (ρ.chartCharacter hm))} := by
   change Ideal.comap (chartEquiv).toRingEquiv.symm
     (RingHom.ker (ρ.binomialCenterEval ℂ hdim hm hprim c)) = _
-  rw [Ideal.comap_symm, ker_binomialCenterEval, Ideal.map_sup, map_rayChartIdeal,
-    Ideal.map_span, Set.image_singleton]
+  rw [Ideal.comap_symm, ker_binomialCenterEval, Ideal.map_sup,
+    rayChartIdeal_map_toMultiplicative, Ideal.map_span, Set.image_singleton]
   simp [MonoidAlgebra.of_apply]
 
 /-- The boundary point with parameter `c`, included into the entire fan scheme. -/
@@ -248,7 +229,7 @@ private theorem ker_orbitCoordinateMap_chart (hdim : Module.finrank ℤ N = 2)
         (Ray.toToricRay Φ ρ ρ.toCone le_rfl) := by
   change Ideal.comap (chartEquiv).toRingEquiv.symm
     (RingHom.ker (ρ.orbitCoordinateMap ℂ hdim hm hprim)) = _
-  rw [Ideal.comap_symm, ker_orbitCoordinateMap, map_rayChartIdeal]
+  rw [Ideal.comap_symm, ker_orbitCoordinateMap, rayChartIdeal_map_toMultiplicative]
 
 open Scheme.IdealSheafData in
 /-- The ray orbit immersion has the ideal sheaf of the ray ideal in its chart. -/
