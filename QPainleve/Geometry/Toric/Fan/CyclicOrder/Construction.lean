@@ -208,7 +208,7 @@ private theorem inf_adjacentCone_isFaceOf (j l : ZMod r) :
   have hind := linearIndependent_consecutive hdet j
   have hmem (a : Fin 2) (ha : w a ≠ 0) (he : polarAngle x = polarAngle (w a)) :
       x ∈ hull ℝ (w '' A) := by
-    obtain ⟨c, hc, hcx⟩ := eq_pos_smul_of_polarAngle_eq ha h₀ he
+    obtain ⟨c, hc, hcx⟩ := (polarAngle_eq_iff_eq_pos_smul h₀ ha).mp he
     have hw : w a ∈ D := by
       have hp := D.smul_mem (inv_nonneg.mpr hc.le) hx.2
       simpa [hcx, smul_smul, inv_mul_cancel₀ hc.ne'] using hp

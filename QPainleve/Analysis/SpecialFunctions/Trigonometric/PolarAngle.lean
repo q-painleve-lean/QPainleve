@@ -68,6 +68,13 @@ noncomputable def polarAngle (x : Fin 2 → ℝ) : ℝ :=
 theorem polarAngle_zero : polarAngle 0 = Real.pi / 2 := by
   simp [polarAngle, InnerProductGeometry.angle_zero_right]
 
+/-- Scaling a vector by a positive real number preserves its polar angle. -/
+@[simp]
+theorem polarAngle_smul_of_pos (x : Fin 2 → ℝ) {c : ℝ} (hc : 0 < c) :
+    polarAngle (c • x) = polarAngle x := by
+  simp only [polarAngle, Pi.smul_apply, smul_neg_iff_of_pos_left hc, WithLp.toLp_smul,
+    InnerProductGeometry.angle_smul_right_of_pos _ _ hc]
+
 /-- The polar angle lies in the first full turn. -/
 theorem polarAngle_bounds (x : Fin 2 → ℝ) :
     0 ≤ polarAngle x ∧ polarAngle x < 2 * Real.pi := by
@@ -102,19 +109,22 @@ theorem norm_mul_sin_polarAngle (x : Fin 2 → ℝ) :
   · rw [Real.sin_two_pi_sub, mul_neg, norm_mul_sin_upperAngle, abs_of_neg ‹_›, neg_neg]
   · rw [norm_mul_sin_upperAngle, abs_of_nonneg (le_of_not_gt ‹_›)]
 
-/-- Nonzero vectors with equal polar angles differ by a positive scalar. -/
-theorem eq_pos_smul_of_polarAngle_eq {x y : Fin 2 → ℝ} (hy : y ≠ 0)
-    (hx : x ≠ 0) (h : polarAngle x = polarAngle y) :
-    ∃ c : ℝ, 0 < c ∧ x = c • y := by
-  refine ⟨_, div_pos (norm_toLp_pos hx) (norm_toLp_pos hy), ?_⟩
-  funext j
-  fin_cases j
-  · change x 0 = (‖WithLp.toLp 2 x‖ / ‖WithLp.toLp 2 y‖) * y 0
-    rw [← norm_mul_cos_polarAngle x, ← norm_mul_cos_polarAngle y, h]
-    field_simp [(norm_toLp_pos hy).ne']
-  · change x 1 = (‖WithLp.toLp 2 x‖ / ‖WithLp.toLp 2 y‖) * y 1
-    rw [← norm_mul_sin_polarAngle x, ← norm_mul_sin_polarAngle y, h]
-    field_simp [(norm_toLp_pos hy).ne']
+/-- Nonzero vectors have equal polar angles exactly when they differ by a positive scalar. -/
+theorem polarAngle_eq_iff_eq_pos_smul {x y : Fin 2 → ℝ} (hx : x ≠ 0) (hy : y ≠ 0) :
+    polarAngle x = polarAngle y ↔ ∃ c : ℝ, 0 < c ∧ x = c • y := by
+  constructor
+  · intro h
+    refine ⟨_, div_pos (norm_toLp_pos hx) (norm_toLp_pos hy), ?_⟩
+    funext j
+    fin_cases j
+    · change x 0 = (‖WithLp.toLp 2 x‖ / ‖WithLp.toLp 2 y‖) * y 0
+      rw [← norm_mul_cos_polarAngle x, ← norm_mul_cos_polarAngle y, h]
+      field_simp [(norm_toLp_pos hy).ne']
+    · change x 1 = (‖WithLp.toLp 2 x‖ / ‖WithLp.toLp 2 y‖) * y 1
+      rw [← norm_mul_sin_polarAngle x, ← norm_mul_sin_polarAngle y, h]
+      field_simp [(norm_toLp_pos hy).ne']
+  · rintro ⟨c, hc, rfl⟩
+    exact polarAngle_smul_of_pos y hc
 
 local notation "det₂" => Module.Basis.detDualEquiv (Pi.basisFun _ (Fin 2))
 
