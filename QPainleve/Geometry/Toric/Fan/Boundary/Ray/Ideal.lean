@@ -224,7 +224,7 @@ theorem IsRegularCone.isRegularRing_quotient_rayChartIdeal (hreg : IsRegularCone
   exact IsRegularRing.of_ringEquiv E.symm
 
 /-- A prime ideal in a regular chart containing a coefficient-one monomial contains a ray ideal. -/
-theorem exists_rayChartIdeal_le_of_single_mem (A : Type*) [CommRing A]
+theorem exists_rayChartIdeal_le_of_single_mem (A : Type*) [CommSemiring A]
     (hreg : IsRegularCone i σ) (I : Ideal (affineChartRing A hi σ)) [I.IsPrime]
     (m : dualSemigroup hi σ) (hm : single m (1 : A) ∈ I) :
     ∃ ρ : ToricRay σ, rayChartIdeal hi hσ ρ A ≤ I := by

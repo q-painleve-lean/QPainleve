@@ -66,7 +66,7 @@ theorem facePointAlgebraHom_single (m : dualSemigroup hi σ) (r : R) :
   split_ifs <;> simp
 
 /-- A monomial of positive order on a ray vanishes at the distinguished section. -/
-theorem facePointAlgebraHom_top_single_eq_zero_of_pos (R : Type*) [CommRing R]
+theorem facePointAlgebraHom_top_single_eq_zero_of_pos (R : Type*) [CommSemiring R]
     (hi : IsIntegralLattice i) (hσ : IsToricCone i σ) (ρ : ToricRay σ)
     (m : dualSemigroup hi σ) (r : R) (hm : 0 < m.val (primitiveGenerator hi hσ ρ)) :
     facePointAlgebraHom hi (⊤ : σ.Face) R (single m r) = 0 := by
