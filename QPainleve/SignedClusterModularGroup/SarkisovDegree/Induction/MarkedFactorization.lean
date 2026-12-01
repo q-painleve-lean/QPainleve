@@ -108,14 +108,7 @@ private theorem sarkisov_step_of_positive_index
   intro hSmoothA x β
   let := hSmoothA
   let : A.fan.algebraicRealization.IsProjectiveOver ℂ :=
-    by
-      let : (A.fan.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
-        A.fan.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
-          A.isRegular A.isComplete b
-      let e := A.fan.finiteFanSchemeComplexIso
-      let : e.hom.IsOver (Spec (.of ℂ)) :=
-        ⟨A.fan.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
-      exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
+    A.fan.isProjectiveOver_algebraicRealization_of_isComplete A.isRegular A.isComplete b
   let high := Finset.univ.filter (fun j ↦ β < 2 * (-x.2 j))
   by_cases hhigh : high.Nonempty
   · have hlog := hirzebruch_marking_boundary_le_ramification b hT k hAh

@@ -228,23 +228,9 @@ theorem exists_iso_of_signed_boundary_period_of_toric_contractions
   let M := internalBlowupTower b₀ r₀ (fun j ↦ χ (ofAdd (Pi.single j 1)))
   let M' := internalBlowupTower b₁ r₁ (fun j ↦ χ' (ofAdd (Pi.single j 1)))
   let : Φ.algebraicRealization.IsProjectiveOver ℂ :=
-    by
-      let : (Φ.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
-        Φ.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
-          hΦ hc b₀
-      let e := Φ.finiteFanSchemeComplexIso
-      let : e.hom.IsOver (Spec (.of ℂ)) :=
-        ⟨Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
-      exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
+    Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b₀
   let : Ψ.algebraicRealization.IsProjectiveOver ℂ :=
-    by
-      let : (Ψ.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
-        Ψ.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
-          hΨ hc' b₁
-      let e := Ψ.finiteFanSchemeComplexIso
-      let : e.hom.IsOver (Spec (.of ℂ)) :=
-        ⟨Ψ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
-      exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
+    Ψ.isProjectiveOver_algebraicRealization_of_isComplete hΨ hc' b₁
   let : SmoothOfRelativeDimension 2 s(Φ.algebraicRealization) := by
     rw [algebraicRealization_over]
     exact ((Module.finrank_eq_card_basis b₀).trans (Fintype.card_fin 2)) ▸

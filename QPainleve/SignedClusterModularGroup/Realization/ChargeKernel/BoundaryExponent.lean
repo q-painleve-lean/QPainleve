@@ -194,22 +194,10 @@ theorem exponentEquiv_totalBoundaryExponent
   let := Q₁.prestable
   let := Q₀.neZero
   let := Q₁.neZero
-  let : Q₀.fan.algebraicRealization.IsProjectiveOver ℂ := by
-    let : (Q₀.fan.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
-      Q₀.fan.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
-        Q₀.regular Q₀.complete b₀
-    let e := Q₀.fan.finiteFanSchemeComplexIso
-    let : e.hom.IsOver (Spec (.of ℂ)) :=
-      ⟨Q₀.fan.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
-    exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
-  let : Q₁.fan.algebraicRealization.IsProjectiveOver ℂ := by
-    let : (Q₁.fan.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
-      Q₁.fan.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
-        Q₁.regular Q₁.complete b₁
-    let e := Q₁.fan.finiteFanSchemeComplexIso
-    let : e.hom.IsOver (Spec (.of ℂ)) :=
-      ⟨Q₁.fan.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
-    exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
+  let : Q₀.fan.algebraicRealization.IsProjectiveOver ℂ :=
+    Q₀.fan.isProjectiveOver_algebraicRealization_of_isComplete Q₀.regular Q₀.complete b₀
+  let : Q₁.fan.algebraicRealization.IsProjectiveOver ℂ :=
+    Q₁.fan.isProjectiveOver_algebraicRealization_of_isComplete Q₁.regular Q₁.complete b₁
   let := Q₀.smoothOfRelativeDimension_fan
   let := Q₁.smoothOfRelativeDimension_fan
   obtain ⟨c⟩ := nonempty_centerPoint C

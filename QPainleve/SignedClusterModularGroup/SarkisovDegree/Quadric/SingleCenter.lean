@@ -229,14 +229,8 @@ theorem exists_plane_resolution_of_quadric_mutation
   let := hnoeth
   let := hY
   let := hmod
-  let : (X).IsProjectiveOver ℂ := by
-    let : (Φ.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
-      Φ.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
-        hΦ hc b
-    let e := Φ.finiteFanSchemeComplexIso
-    let : e.hom.IsOver (Spec (.of ℂ)) :=
-      ⟨Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
-    exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
+  let : (X).IsProjectiveOver ℂ :=
+    Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
   obtain ⟨Z, U, hU, e, hmap, hg', hbir', _, _, hα, hβ, hfirst', htail⟩ :=
     hT.exists_hirzebruchOne_resolution_of_quadric_mutation b hΦ hc r hr g hg hbir c j hj hfirst
   obtain ⟨d, _, W, V₀, hV, k, hproj, hg'', hbir'', hdegree, hvertex, hrem, -, hstar⟩ :=
@@ -254,14 +248,7 @@ theorem exists_plane_resolution_of_quadric_mutation
   have hpos : 0 < degree y.1 := by
     rw [hdegree]
     let : (X').IsProjectiveOver ℂ :=
-      by
-        let : ((Ψ).finiteFanScheme ℂ).IsProjectiveOver ℂ :=
-          (Ψ).isProjectiveOver_finiteFanScheme_of_isComplete ℂ
-            hΨ hcΨ b
-        let e := (Ψ).finiteFanSchemeComplexIso
-        let : e.hom.IsOver (Spec (.of ℂ)) :=
-          ⟨(Ψ).finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
-        exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
+      (Ψ).isProjectiveOver_algebraicRealization_of_isComplete hΨ hcΨ b
     obtain ⟨hFiber, hSection, -⟩ :=
       hU.hirzebruch_resolution_degree_bounds b 1 hΨ hcΨ s hs (e.inv ≫ g) hg' hbir'
     exact hFiber.trans_le (by simpa only [Nat.cast_one, one_mul] using hSection)

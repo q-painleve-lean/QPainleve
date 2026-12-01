@@ -68,10 +68,8 @@ private theorem exists_star_path_to_coarsening
   let : IsModification (g ≫ π[K]) := hMod
   let C : LogarithmicProjection i D :=
     ⟨Ψ, hΨ, hcΨ, g ≫ π[K], inferInstance, inferInstance, hpole⟩
-  let : IsModification π[J] := by
-    have := J.isModification_finiteFanSchemeHom ℂ A.isRegular hΩ A.isComplete.nonempty_cones hN
-    rw [J.toFanHom.algebraicMap_eq_finiteFanSchemeHom]
-    infer_instance
+  let : IsModification π[J] :=
+    J.isModification_algebraicMap A.isRegular hΩ A.isComplete.nonempty_cones hN
   let : IsDominant (g ≫ π[J]) := he.symm ▸ A.isDominant
   let : IsDominant g := IsModification.isDominant_of_comp g π[J]
   obtain ⟨p, -, -⟩ :=

@@ -135,14 +135,7 @@ theorem existsUnique_exchangeKernelEquiv_of_presentation
     rw [← P.matrix_eq, hform, hcharge]
     exact Fan.ker_chargeExchangeMatrix_rayChargeMap b Q.rays hindex
   let : Q.fan.algebraicRealization.IsProjectiveOver ℂ :=
-    by
-      let : (Q.fan.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
-        Q.fan.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
-          Q.regular Q.complete b
-      let e := Q.fan.finiteFanSchemeComplexIso
-      let : e.hom.IsOver (Spec (.of ℂ)) :=
-        ⟨Q.fan.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
-      exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
+    Q.fan.isProjectiveOver_algebraicRealization_of_isComplete Q.regular Q.complete b
   let := Q.smoothOfRelativeDimension_fan
   let := Q.isPerfPair_auxiliaryPicardForm
   let e := href.chargeKernelEquiv (hD c₀) (funext (hmark c₀))

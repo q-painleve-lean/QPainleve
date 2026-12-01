@@ -56,22 +56,8 @@ theorem IsSubdivision.canonicalClass_boundaryIdeal_iff (H : Ψ.IsSubdivision Φ)
   let := hc.nonempty_cones
   let : Smooth s[Φ] := SmoothOfRelativeDimension.smooth 2 _
   let : IsNoetherian X[Φ] := isNoetherian_of_finiteType s[Φ]
-  obtain ⟨_, _, U, a, hn, ha, -, -⟩ :=
-    H.exists_toric_subdivision_blowup_tower ℂ hΦ hΨ hc.nonempty_cones hN
-  let eΦ := Φ.finiteFanSchemeComplexIso
-  let eΨ := Ψ.finiteFanSchemeComplexIso
-  rw [← Φ.comap_boundaryIdeal_finiteFanSchemeComplexIso hc.nonempty_cones] at hn
-  have hs : eΦ.inv ≫ Φ.finiteFanSchemeToSpec ℂ = Φ.algebraicRealizationStructureMap := by
-    rw [← Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap,
-      ← Category.assoc, Iso.inv_hom_id, Category.id_comp]
-  obtain ⟨Y, T, t, hT, hproj, -⟩ := hn.exists_transport_of_iso (k := eΦ.symm) hs
-  let e := eΨ.symm ≪≫ a ≪≫ t.symm
-  have he : e.hom ≫ T.toBase = H.toFanHom.algebraicMap := by
-    simp only [e, Iso.trans_hom, Iso.symm_hom, Category.assoc, hproj, Iso.inv_hom_id_assoc]
-    rw [← Category.assoc a.hom U.toBase, ha, ← Category.assoc eΨ.inv,
-      H.toFanHom.finiteFanSchemeComplexIso_inv_comp_finiteFanSchemeHom,
-      Iso.symm_inv]
-    simp only [eΦ, Category.assoc, Iso.inv_hom_id, Category.comp_id]
+  obtain ⟨_, Y, T, e, hT, he⟩ :=
+    H.exists_algebraicRealization_blowup_tower hΦ hΨ hc.nonempty_cones hN
   have hB := H.radical_comap_boundaryIdeal_of_iso
     (H.nonempty_cones_of_nonempty hc.nonempty_cones) hc.nonempty_cones T.toBase e he
   have ht : e.hom ≫ T.toBase ≫ s[Φ] = s[Ψ] := by
@@ -79,16 +65,7 @@ theorem IsSubdivision.canonicalClass_boundaryIdeal_iff (H : Ψ.IsSubdivision Φ)
       FanHom.algebraicMap_comp_algebraicRealizationStructureMap]
   have hNodal : AtWorstNodalOfRelativeDimensionOne ((D[Φ,hc]).subschemeι ≫ s[Φ]) := by
     rw [algebraicRealization_over]
-    exact (by
-      let e := Φ.finiteFanSchemeComplexIso
-      apply ((Φ.boundaryIdeal hc.nonempty_cones)
-        |>.atWorstNodalOfRelativeDimensionOne_comap_iff_of_isIso
-          Φ.algebraicRealizationStructureMap e.hom).mp
-      rw [Φ.comap_boundaryIdeal_finiteFanSchemeComplexIso hc.nonempty_cones,
-        Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap]
-      exact Φ.atWorstNodalOfRelativeDimensionOne_toricBoundary ℂ hΦ hc hN
-      : AtWorstNodalOfRelativeDimensionOne ((Φ.boundaryIdeal hc.nonempty_cones).subschemeι
-        ≫ Φ.algebraicRealizationStructureMap))
+    exact Φ.atWorstNodalOfRelativeDimensionOne_boundaryIdeal hΦ hc hN
   have hT' := Φ.algebraicRealization_over.symm ▸ hT
   exact hT'.canonicalClass_radical_comap_toBase_iff_of_iso hD hNodal e ht hE hB
 
@@ -113,14 +90,8 @@ theorem canonicalClass_boundaryIdeal (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
   let : SmoothOfRelativeDimension 2 s[Ω] := by
     rw [algebraicRealization_over]
     exact rankTwo ▸ Ω.smoothOfRelativeDimension_algebraicRealizationStructureMap hΩ
-  let hP := (P.comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv
-      cp.nonempty_cones ▸
-    (P.isEffectiveCartier_toricBoundaryIdeal ℂ hp).comap
-      P.finiteFanSchemeComplexIso.inv)
-  let hO := (Ω.comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv
-      co.nonempty_cones ▸
-    (Ω.isEffectiveCartier_toricBoundaryIdeal ℂ hΩ).comap
-      Ω.finiteFanSchemeComplexIso.inv)
+  let hP := P.isEffectiveCartier_boundaryIdeal hp cp.nonempty_cones
+  let hO := Ω.isEffectiveCartier_boundaryIdeal hΩ co.nonempty_cones
   exact (H.canonicalClass_boundaryIdeal_iff hΦ hΩ hc rankTwo hD hO).mp
     ((J.canonicalClass_boundaryIdeal_iff hp hΩ cp rankTwo hP hO).mpr
       (mk_toInvertibleSheaf_boundaryIdeal_projectivePlane b Φ.lattice hP))

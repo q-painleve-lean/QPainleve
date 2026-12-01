@@ -92,14 +92,7 @@ local instance (Q : CompleteToricPresentation i₂ b₂ 4 L Empty) :
 
 local instance (Q : CompleteToricPresentation i₂ b₂ 4 L Empty) :
     Q.fan.algebraicRealization.IsProjectiveOver ℂ :=
-  by
-    let : (Q.fan.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
-      Q.fan.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
-        Q.regular Q.complete b₂
-    let e := Q.fan.finiteFanSchemeComplexIso
-    let : e.hom.IsOver (Spec (.of ℂ)) :=
-      ⟨Q.fan.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
-    exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
+    Q.fan.isProjectiveOver_algebraicRealization_of_isComplete Q.regular Q.complete b₂
 
 local instance (Q : CompleteToricPresentation i₂ b₂ 4 L Empty) :
     SmoothOfRelativeDimension 2 (Q.fan.algebraicRealization ↘ S) := by
@@ -172,14 +165,7 @@ private theorem exists_markedPicardEquiv :
     exists_four_vertex_octagon_blowup
   let : Nonempty Φ.cones := hc.nonempty_cones
   let : Φ.algebraicRealization.IsProjectiveOver ℂ :=
-    by
-      let : (Φ.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
-        Φ.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
-          hΦ hc b₂
-      let e := Φ.finiteFanSchemeComplexIso
-      let : e.hom.IsOver (Spec (.of ℂ)) :=
-        ⟨Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
-      exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
+    Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b₂
   let : SmoothOfRelativeDimension 2 (Φ.algebraicRealization ↘ S) := by
     rw [Fan.algebraicRealization_over]
     simpa only [Module.finrank_pi, Fintype.card_fin] using

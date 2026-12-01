@@ -88,14 +88,7 @@ theorem exists_sarkisov_step_of_hirzebruch_corner_or_section_marking
   let : IsIntegral Y := hT.isIntegral fA
   let : IsNoetherian Y := T.isNoetherian
   let : A.fan.algebraicRealization.IsProjectiveOver ℂ :=
-    by
-      let : (A.fan.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
-        A.fan.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
-          A.isRegular A.isComplete b
-      let e := A.fan.finiteFanSchemeComplexIso
-      let : e.hom.IsOver (Spec (.of ℂ)) :=
-        ⟨A.fan.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
-      exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
+    A.fan.isProjectiveOver_algebraicRealization_of_isComplete A.isRegular A.isComplete b
   let : k.hom.IsOver S := ⟨(Category.assoc k.hom T.toBase fA).symm.trans
     (hAh ▸ comp_over A.hom S)⟩
   let : k.inv.IsOver S := inferInstance

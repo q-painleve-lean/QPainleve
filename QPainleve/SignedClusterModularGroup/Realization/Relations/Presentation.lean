@@ -113,14 +113,7 @@ theorem exists_realize_signed_loop_with_boundary_label
   obtain ⟨R, hη, -, hmodels⟩ := exists_realize_signed_loop w P Q hform hcharge M models hreference
     (fun c ↦ cartier(M c)) hnef hsq hprim boundaryClasses[M,c₀] hmark
   let : Q.fan.algebraicRealization.IsProjectiveOver ℂ :=
-    by
-      let : (Q.fan.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
-        Q.fan.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
-          Q.regular Q.complete b
-      let e := Q.fan.finiteFanSchemeComplexIso
-      let : e.hom.IsOver (Spec (.of ℂ)) :=
-        ⟨Q.fan.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
-      exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
+    Q.fan.isProjectiveOver_algebraicRealization_of_isComplete Q.regular Q.complete b
   let := Q.smoothOfRelativeDimension_fan
   let := Q.isPerfPair_auxiliaryPicardForm
   obtain ⟨x⟩ := nonempty_centerPoint (T₀ := Centers[r]) (T₁ := Centers[r]) (w.centerPartialMap ℂ P)

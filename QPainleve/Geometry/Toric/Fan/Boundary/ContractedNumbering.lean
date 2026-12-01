@@ -85,24 +85,15 @@ theorem exists_oriented_numbering_of_contracted_toric_boundary
       ∀ j : Fin n, π ((prime[a j]).val) = (A.boundaryPrimeEquiv hD (ZMod.finEquiv n j)).val := by
   let : (U).1.Over S := ⟨z⟩
   let : (π).IsOver S := ⟨he⟩
-  let : (Z).IsProjectiveOver ℂ := by
-    let : (Φ.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
-      Φ.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
-        hΦ hc b
-    let e := Φ.finiteFanSchemeComplexIso
-    let : e.hom.IsOver (Spec (.of ℂ)) :=
-      ⟨Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
-    exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
+  let : (Z).IsProjectiveOver ℂ :=
+    Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
   let : IsNoetherian (U).1 := (U).2.toTower.isNoetherian
   have hdim : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
   let : SmoothOfRelativeDimension 2 (Z ↘ S) := (algebraicRealization_over Φ).symm ▸
     (hdim ▸ Φ.smoothOfRelativeDimension_algebraicRealizationStructureMap hΦ)
   let hU := isClosedPointTower_internalBlowupTower b s c
   let : SmoothOfRelativeDimension 2 ((U).1 ↘ S) := hU.smoothOfRelativeDimension (Z ↘ S)
-  let hBase := (Φ.comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv
-      hc.nonempty_cones ▸
-    (Φ.isEffectiveCartier_toricBoundaryIdeal ℂ hΦ).comap
-      Φ.finiteFanSchemeComplexIso.inv)
+  let hBase := Φ.isEffectiveCartier_boundaryIdeal hΦ hc.nonempty_cones
   let hB := isEffectiveCartier_internalBlowupBoundary b s hΦ c hBase
   have hcan := canonicalClass_internalBlowupTower b s c hΦ hBase hB
     (Φ.canonicalClass_boundaryIdeal hΦ hc b hBase)

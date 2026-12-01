@@ -72,14 +72,7 @@ private theorem contraction_baseCenters_of_root_free (hΦ : Φ.IsRegular) (hc : 
   intro nΦ D M
   let := nΦ
   let : Φ.algebraicRealization.IsProjectiveOver ℂ :=
-    by
-      let : (Φ.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
-        Φ.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
-          hΦ hc b
-      let e := Φ.finiteFanSchemeComplexIso
-      let : e.hom.IsOver (Spec (.of ℂ)) :=
-        ⟨Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
-      exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
+    Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
   let : SmoothOfRelativeDimension 2 g(Φ.algebraicRealization) := by
     rw [algebraicRealization_over]
     exact ((Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)) ▸
@@ -169,16 +162,7 @@ theorem exists_toric_contraction_of_root_free_presentation
       let M := Fan.internalBlowupTower b s c
       let H := Fan.isClosedPointTower_internalBlowupTower b s c
       let : LocallyOfFinitePresentation (I.subschemeι ≫ Φ.algebraicRealizationStructureMap) :=
-        ((by
-          let e := Φ.finiteFanSchemeComplexIso
-          apply ((Φ.boundaryIdeal hc.nonempty_cones)
-            |>.atWorstNodalOfRelativeDimensionOne_comap_iff_of_isIso
-              Φ.algebraicRealizationStructureMap e.hom).mp
-          rw [Φ.comap_boundaryIdeal_finiteFanSchemeComplexIso hc.nonempty_cones,
-            Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap]
-          exact Φ.atWorstNodalOfRelativeDimensionOne_toricBoundary ℂ hΦ hc rankTwo
-          : AtWorstNodalOfRelativeDimensionOne ((Φ.boundaryIdeal hc.nonempty_cones).subschemeι
-            ≫ Φ.algebraicRealizationStructureMap))).syntomic
+        (Φ.atWorstNodalOfRelativeDimensionOne_boundaryIdeal hΦ hc rankTwo).syntomic
           |>.locallyOfFinitePresentation
       ∃ a : Y ≅ M.1,
         a.hom ≫ M.2.toTower.toBase ≫ Φ.algebraicRealizationStructureMap = T.toBase ≫ g(X) ∧
@@ -196,16 +180,7 @@ theorem exists_toric_contraction_of_root_free_presentation
   let : Smooth g(X) := SmoothOfRelativeDimension.smooth 2 _
   let : IsIntegral X := hRat.isIntegral_of_smooth
   let : LocallyOfFinitePresentation (I.subschemeι ≫ Φ.algebraicRealizationStructureMap) :=
-    ((by
-      let e := Φ.finiteFanSchemeComplexIso
-      apply ((Φ.boundaryIdeal hc.nonempty_cones)
-        |>.atWorstNodalOfRelativeDimensionOne_comap_iff_of_isIso
-          Φ.algebraicRealizationStructureMap e.hom).mp
-      rw [Φ.comap_boundaryIdeal_finiteFanSchemeComplexIso hc.nonempty_cones,
-        Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap]
-      exact Φ.atWorstNodalOfRelativeDimensionOne_toricBoundary ℂ hΦ hc rankTwo
-      : AtWorstNodalOfRelativeDimensionOne ((Φ.boundaryIdeal hc.nonempty_cones).subschemeι
-        ≫ Φ.algebraicRealizationStructureMap))).syntomic
+    (Φ.atWorstNodalOfRelativeDimensionOne_boundaryIdeal hΦ hc rankTwo).syntomic
       |>.locallyOfFinitePresentation
   have hrootX : RootFree(X, D) := by
     rw [← Chow.exists_realPrimeDivisorClass_self_eq_neg_two_iff ℂ hD hcan]

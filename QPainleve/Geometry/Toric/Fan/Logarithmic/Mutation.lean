@@ -63,10 +63,7 @@ theorem exists_toric_internal_mutation_factorization_of_pullbackTopFormDivisor
     letI : Nonempty Φ.cones := hc.nonempty_cones
     letI : SmoothOfRelativeDimension 2 (X[Φ] ↘ S) :=
       rankTwo ▸ Φ.smoothOfRelativeDimension_algebraicRealizationStructureMap hΦ
-    let hD := (Φ.comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv
-        hc.nonempty_cones ▸
-      (Φ.isEffectiveCartier_toricBoundaryIdeal ℂ hΦ).comap
-        Φ.finiteFanSchemeComplexIso.inv)
+    let hD := Φ.isEffectiveCartier_boundaryIdeal hΦ hc.nonempty_cones
     ∀ (ω : hD.toInvertibleSheaf ≅ canonicalBundle ℂ X[Φ] 2)
       (hTotal : ((D).comap f).IsEffectiveCartier)
       (hRam : letI := SmoothOfRelativeDimension.smooth 2 (Z ↘ S)

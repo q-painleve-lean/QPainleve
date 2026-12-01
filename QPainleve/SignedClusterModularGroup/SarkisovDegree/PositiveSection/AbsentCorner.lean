@@ -81,21 +81,7 @@ private theorem absent_corner_nodal_refinement
     IsNodalBoundaryTower D (T.toBase ≫ f[Φ]) (𝟙 Y)
       (.snoc .nil ((I[σ]).comap T.toBase)) := by
   have hcard := Φ.card_toricRay_eq_two_of_ray_ne_of_le hΦ rankTwo(b) hne hρ hτ
-  have hnode := (by
-    let e := Φ.finiteFanSchemeComplexIso
-    let x := Φ.distinguishedSection (R := ℂ) σ (IsLocalRing.closedPoint ℂ)
-    have hx : e.hom x = Φ.distinguishedPointHom σ (IsLocalRing.closedPoint ℂ) := by
-      change (Φ.distinguishedSection (R := ℂ) σ ≫ Φ.finiteFanSchemeComplexIso.hom)
-        (IsLocalRing.closedPoint ℂ) = _
-      rw [Φ.distinguishedSection_comp_finiteFanSchemeComplexIso_hom]
-    rw [← hx]
-    apply ((Φ.boundaryIdeal ⟨σ⟩).isNodeOfReducedBoundary_comap_iff_of_isOpenImmersion
-      Φ.algebraicRealizationStructureMap e.hom x).mp
-    rw [Φ.comap_boundaryIdeal_finiteFanSchemeComplexIso ⟨σ⟩,
-      Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap]
-    exact Φ.isNodeOfReducedBoundary_distinguishedSection ℂ hΦ σ rankTwo(b) hcard
-    : (Φ.boundaryIdeal ⟨σ⟩).IsNodeOfReducedBoundary Φ.algebraicRealizationStructureMap
-      (Φ.distinguishedPointHom σ (IsLocalRing.closedPoint ℂ)))
+  have hnode := Φ.isNodeOfReducedBoundary_distinguishedPoint hΦ σ rankTwo(b) hcard
   have h := hT.isNodeOfReducedBoundary_of_notMem_range_baseCenter hp hqp hnode hpole
   exact .snoc .nil q hq hI (by simpa only [toBase_nil, Category.id_comp, comap_id] using h)
 
@@ -265,10 +251,8 @@ theorem exists_sarkisov_path_of_absent_corner
       ← s.toFanHom.algebraicMap_comp_algebraicRealizationStructureMap,
       ← Category.assoc, hq₀, Category.assoc, ← Φ.algebraicRealization_over]
     rfl⟩
-  let : IsModification π[s] := by
-    have := s.isModification_finiteFanSchemeHom ℂ hΦ hF hcones rankTwo(b)
-    rw [s.toFanHom.algebraicMap_eq_finiteFanSchemeHom]
-    infer_instance
+  let : IsModification π[s] :=
+    s.isModification_algebraicMap hΦ hF hcones rankTwo(b)
   let : IsModification (q' ≫ π[s]) := hq₀ ▸ inferInstance
   let : IsModification q' := IsModification.of_comp_right q' π[s]
   have hRLog := hR.comap_eq_radical_mul_ramificationIdealSheaf_of_iso hD hNode

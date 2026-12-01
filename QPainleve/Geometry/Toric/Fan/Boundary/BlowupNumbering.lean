@@ -52,14 +52,8 @@ theorem exists_numbering_internalBlowup_of_cyclicRays
     let U := internalBlowupTower b s c
     let E := U.2.boundaryι.ker
     letI : U.1.Over S := ⟨U.2.toTower.toBase ≫ (Φ.algebraicRealization ↘ S)⟩
-    letI : Φ.algebraicRealization.IsProjectiveOver ℂ := by
-      let : (Φ.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
-        Φ.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
-          hΦ hc b
-      let e := Φ.finiteFanSchemeComplexIso
-      let : e.hom.IsOver (Spec (.of ℂ)) :=
-        ⟨Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
-      exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
+    letI : Φ.algebraicRealization.IsProjectiveOver ℂ :=
+      Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
     letI := U.2.toTower.isNoetherian
     ∀ (hE : E.IsEffectiveCartier),
       ∃ (_ : PrestableFamily (D ↘ S)) (_ : PrestableFamily (E.subscheme ↘ S))
@@ -71,14 +65,7 @@ theorem exists_numbering_internalBlowup_of_cyclicRays
           ∀ j, A.boundaryPrimeEquiv hE j = internalBlowupBoundaryPrimeEquiv hΦ b s c (v j) := by
   intro U E hE
   let : Φ.algebraicRealization.IsProjectiveOver ℂ :=
-    by
-      let : (Φ.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
-        Φ.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
-          hΦ hc b
-      let e := Φ.finiteFanSchemeComplexIso
-      let : e.hom.IsOver (Spec (.of ℂ)) :=
-        ⟨Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
-      exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
+    Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
   let : IsNoetherian U.1 := U.2.toTower.isNoetherian
   let : IsProper Φ.algebraicRealizationStructureMap := by
     rw [← Φ.algebraicRealization_over]

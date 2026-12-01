@@ -6,13 +6,13 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Basic
+public import QPainleve.Geometry.Toric.Fan.Boundary.Basic
 public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Boundary
 public import QPainleve.Geometry.Toric.Fan.Subdivision
 public import TauCeti.AlgebraicGeometry.Morphisms.Modification.Basic
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
-import QPainleve.Geometry.Toric.Fan.Boundary.Node
 import QPainleve.Geometry.Toric.BaseChange.FiniteType
 import QPainleve.Geometry.Toric.BaseChange.Point
 import QPainleve.Geometry.Toric.Fan.StarSubdivision.Factorization
@@ -36,6 +36,8 @@ open QPainleve.BlowupTower TauCeti.AlgebraicGeometry
 namespace TauCeti.Toric.Fan
 
 universe u
+
+section
 
 variable (k : Type u) [Field k] {N V : Type u}
   [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
@@ -156,5 +158,40 @@ theorem IsSubdivision.isModification_finiteFanSchemeHom (h : Ψ.IsSubdivision Φ
     hT.isClosedPointTower.isModification_of_smoothOfRelativeDimension_two s
   rw [← he]
   infer_instance
+
+end
+
+variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
+  {i : N →+ V} {Φ Ψ : Fan i}
+
+/-- The morphism of complex realizations induced by a subdivision of nonempty
+regular surface fans is a modification. -/
+theorem IsSubdivision.isModification_algebraicMap (h : Ψ.IsSubdivision Φ)
+    (hΦ : Φ.IsRegular) (hΨ : Ψ.IsRegular) (hΦ₀ : Nonempty Φ.cones)
+    (hN : Module.finrank ℤ N = 2) : IsModification h.toFanHom.algebraicMap := by
+  have := h.isModification_finiteFanSchemeHom ℂ hΦ hΨ hΦ₀ hN
+  rw [h.toFanHom.algebraicMap_eq_finiteFanSchemeHom]
+  infer_instance
+
+/-- A subdivision of nonempty regular surface fans realizes a nodal blowup
+tower over the complex toric surface, with projection the subdivision morphism. -/
+theorem IsSubdivision.exists_algebraicRealization_blowup_tower
+    (h : Ψ.IsSubdivision Φ) (hΦ : Φ.IsRegular) (hΨ : Ψ.IsRegular)
+    (hΦ₀ : Nonempty Φ.cones) (hN : Module.finrank ℤ N = 2) :
+    ∃ (n : ℕ) (Y : Scheme) (T : QPainleve.BlowupTower Φ.algebraicRealization n Y)
+      (e : Ψ.algebraicRealization ≅ Y),
+      IsNodalBoundaryTower (Φ.boundaryIdeal hΦ₀) Φ.algebraicRealizationStructureMap (𝟙 _) T ∧
+      e.hom ≫ T.toBase = h.toFanHom.algebraicMap := by
+  obtain ⟨n, _, U, a, hn, ha, -, -⟩ :=
+    h.exists_toric_subdivision_blowup_tower ℂ hΦ hΨ hΦ₀ hN
+  rw [← Φ.comap_boundaryIdeal_finiteFanSchemeComplexIso hΦ₀] at hn
+  obtain ⟨Y, T, e, hT, he⟩ :=
+    hn.exists_transport_of_iso_with_top (k := Φ.finiteFanSchemeComplexIso.symm)
+      (Φ.finiteFanSchemeComplexIso.inv_comp_eq.mpr
+        Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap.symm)
+      (Ψ.finiteFanSchemeComplexIso.symm ≪≫ a)
+  exact ⟨n, Y, T, e, hT, by
+    simpa only [Iso.trans_hom, Iso.symm_hom, Iso.symm_inv, Category.assoc, reassoc_of% ha,
+      ← h.toFanHom.algebraicMap_eq_finiteFanSchemeHom] using he⟩
 
 end TauCeti.Toric.Fan

@@ -153,10 +153,8 @@ private theorem liftRayCenter_mem_range_of_resolves (r : Z ⟶ X[M[Φ,ρ,hOpp]])
   let := hT.isIntegral s[Ω]
   let := hT.isModification_of_smoothOfRelativeDimension_two s[Ω]
   have : Surjective T.toBase := hT.surjective s[Ω]
-  have : IsProper (π[H]) := by
-    have := H.isModification_finiteFanSchemeHom ℂ hΦ hΩ inferInstance rankTwo
-    rw [H.toFanHom.algebraicMap_eq_finiteFanSchemeHom]
-    infer_instance
+  have : IsProper (π[H]) :=
+    (H.isModification_algebraicMap hΦ hΩ inferInstance rankTwo).toIsProper
   have hloc : p[Φ,ρ] ∈ (π[H]).isoLocus := H.range_binomialCenter_subset_isoLocus ρ rankTwo
     (b.detDualEquiv_self ρ.primitiveGenerator) (ρ.surjective_detCharacter b) c
     (Set.mem_range_self _)
