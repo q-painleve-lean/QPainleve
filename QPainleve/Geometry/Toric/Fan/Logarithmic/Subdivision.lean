@@ -66,21 +66,14 @@ theorem IsSubdivision.comap_boundaryIdeal_eq_mul_ramificationIdealSheaf
   let : IsNoetherian X[Φ] := isNoetherian_of_finiteType s[Φ]
   obtain ⟨_, _, U, a, hn, ha, -, -⟩ :=
     H.exists_toric_subdivision_blowup_tower ℂ hΦ hΩ hc.nonempty_cones hN
-  let eBase := Φ.finiteFanSchemeComplexIso
-  let eTop := Ω.finiteFanSchemeComplexIso
   rw [← Φ.comap_boundaryIdeal_finiteFanSchemeComplexIso hc.nonempty_cones] at hn
-  have hs : eBase.inv ≫ Φ.finiteFanSchemeToSpec ℂ =
-      Φ.algebraicRealizationStructureMap := by
-    rw [← Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap,
-      ← Category.assoc, Iso.inv_hom_id, Category.id_comp]
-  obtain ⟨_, T, t, hT, hproj, -⟩ := hn.exists_transport_of_iso (k := eBase.symm) hs
-  let e := eTop.symm ≪≫ a ≪≫ t.symm
-  have he : e.hom ≫ T.toBase = H.toFanHom.algebraicMap := by
-    simp only [e, Iso.trans_hom, Iso.symm_hom, Category.assoc, hproj, Iso.inv_hom_id_assoc]
-    rw [← Category.assoc a.hom U.toBase, ha, ← Category.assoc eTop.inv,
-      H.toFanHom.finiteFanSchemeComplexIso_inv_comp_finiteFanSchemeHom,
-      Iso.symm_inv]
-    simp only [eBase, Category.assoc, Iso.inv_hom_id, Category.comp_id]
+  obtain ⟨_, T, e, hT, he⟩ :=
+    hn.exists_transport_of_iso_with_top (k := Φ.finiteFanSchemeComplexIso.symm)
+      (Φ.finiteFanSchemeComplexIso.inv_comp_eq.mpr
+        Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap.symm)
+      (Ω.finiteFanSchemeComplexIso.symm ≪≫ a)
+  simp only [Iso.trans_hom, Iso.symm_hom, Iso.symm_inv, Category.assoc, reassoc_of% ha,
+    ← H.toFanHom.algebraicMap_eq_finiteFanSchemeHom] at he
   have h := hT.comap_eq_radical_mul_ramificationIdealSheaf_of_iso (k := ℂ)
     ((Φ.comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv
         hc.nonempty_cones ▸

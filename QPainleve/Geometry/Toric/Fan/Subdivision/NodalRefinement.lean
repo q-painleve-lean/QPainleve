@@ -73,21 +73,14 @@ theorem IsSubdivision.exists_nodal_refinement_internalBlowupTower
   have hrank := (Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)
   obtain ⟨m, _, U, a₀, hn, ha₀, -, -⟩ :=
     h.exists_toric_subdivision_blowup_tower ℂ hΨ hΦ hΨ₀ hrank
-  let eBase := Ψ.finiteFanSchemeComplexIso
-  let eTop := Φ.finiteFanSchemeComplexIso
   rw [← Ψ.comap_boundaryIdeal_finiteFanSchemeComplexIso hΨ₀] at hn
-  have hs : eBase.inv ≫ Ψ.finiteFanSchemeToSpec ℂ =
-      Ψ.algebraicRealizationStructureMap := by
-    rw [← Ψ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap,
-      ← Category.assoc, Iso.inv_hom_id, Category.id_comp]
-  obtain ⟨Y, R, t, hR, hproj, -⟩ := hn.exists_transport_of_iso (k := eBase.symm) hs
-  let a := eTop.symm ≪≫ a₀ ≪≫ t.symm
-  have ha : a.hom ≫ R.toBase = h.toFanHom.algebraicMap := by
-    simp only [a, Iso.trans_hom, Iso.symm_hom, Category.assoc, hproj, Iso.inv_hom_id_assoc]
-    rw [← Category.assoc a₀.hom U.toBase, ha₀, ← Category.assoc eTop.inv,
-      h.toFanHom.finiteFanSchemeComplexIso_inv_comp_finiteFanSchemeHom,
-      Iso.symm_inv]
-    simp only [eBase, Category.assoc, Iso.inv_hom_id, Category.comp_id]
+  obtain ⟨_, R, a, hR, ha⟩ :=
+    hn.exists_transport_of_iso_with_top (k := Ψ.finiteFanSchemeComplexIso.symm)
+      (Ψ.finiteFanSchemeComplexIso.inv_comp_eq.mpr
+        Ψ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap.symm)
+      (Φ.finiteFanSchemeComplexIso.symm ≪≫ a₀)
+  simp only [Iso.trans_hom, Iso.symm_hom, Iso.symm_inv, Category.assoc, reassoc_of% ha₀,
+    ← h.toFanHom.algebraicMap_eq_finiteFanSchemeHom] at ha
   obtain ⟨Z, T, g, hT, hg⟩ :=
     Ψ.exists_isPullback_nodalBoundaryTower_internalBlowupTower hR b ρ c
   obtain ⟨g', hg', hb, -⟩ := h.exists_isPullback_internalBlowupTower b ρ c
