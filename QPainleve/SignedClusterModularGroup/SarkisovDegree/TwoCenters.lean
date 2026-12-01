@@ -126,7 +126,8 @@ private theorem first_oppositeCenter_of_mutation
     rw [hl, ← hx]
     exact x.property
   obtain ⟨htarget, hfirst⟩ :=
-    (r 0).baseCenter_of_mutation_of_mem_complement b hop c hT hU j l hreverse hcenters hmem
+    (r 0).baseCenter_of_mutation_of_mem_complement b hop c
+      hT.baseCenter hU.baseCenter j l hreverse hcenters hmem
   have heq : (⟨hT.baseCenter (j.succAbove l), hmem⟩ : (compOpen[c]).toScheme) = x :=
     Subtype.ext (hl.trans hx.symm)
   have hImage := htarget.trans (heq.symm ▸ hx')
