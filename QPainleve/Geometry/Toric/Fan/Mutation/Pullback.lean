@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Fan.FunctionField
 public import QPainleve.Geometry.Toric.Fan.Mutation.Complement
 
 import Mathlib.AlgebraicGeometry.Group.Affine

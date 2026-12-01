@@ -18,7 +18,6 @@ import QPainleve.Geometry.Toric.Fan.Logarithmic.Isomorphism
 import QPainleve.Geometry.Toric.Fan.Logarithmic.Morphism
 import QPainleve.Geometry.Toric.Fan.Logarithmic.OrderedStarPath
 import QPainleve.Geometry.Toric.Fan.Logarithmic.ResolvedMutation
-import QPainleve.Geometry.Toric.Fan.Scheme
 import QPainleve.Geometry.Toric.Fan.Separated
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
 

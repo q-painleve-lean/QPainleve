@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-import Mathlib.Analysis.Complex.Polynomial.Basic
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Blowdown
 public import QPainleve.Geometry.Toric.Fan.Boundary.Prime
 
@@ -18,7 +17,6 @@ import QPainleve.Geometry.Toric.Fan.Logarithmic.InternalBlowup
 import QPainleve.Geometry.Toric.Fan.Picard.StrictTransform
 import QPainleve.Geometry.Toric.Fan.Rationality
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
-import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 
 /-!
 # Nodal contractions after moving internal centers

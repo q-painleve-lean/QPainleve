@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-import Mathlib.Analysis.Complex.Polynomial.Basic
 public import Mathlib.Basic.Complex.Basic
 public import QPainleve.SignedClusterModularGroup.Boundary.Restriction
 public import QPainleve.SignedClusterModularGroup.Examples.FourVertex.PicardAction
@@ -20,7 +19,6 @@ import QPainleve.SignedClusterModularGroup.Realization.PicardAction
 import QPainleve.SignedClusterModularGroup.Realization.Surjectivity.PicardAction
 import QPainleve.SignedClusterModularGroup.Realization.Surface.Numerics
 import TauCeti.AlgebraicGeometry.Curves.Prestable
-import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 
 /-!
 # The geometric Picard action of the four-vertex seed

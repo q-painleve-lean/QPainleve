@@ -12,7 +12,6 @@ public import QPainleve.Geometry.Toric.Fan.TorusAction.Translation
 
 import QPainleve.AlgebraicGeometry.OrderOfVanishing.IsoLocus
 import QPainleve.Geometry.Toric.Fan.Boundary.Automorphism
-import TauCeti.Geometry.Toric.Algebraic.Fan.Normal
 
 /-!
 # Boundary orders on contracted toric models

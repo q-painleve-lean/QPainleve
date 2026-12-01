@@ -7,15 +7,10 @@ module
 
 public import QPainleve.Geometry.Toric.Fan.Adjacency
 public import QPainleve.Geometry.Toric.Fan.Boundary.Intersection
-public import QPainleve.Geometry.Toric.Fan.Boundary.Ideal
 public import QPainleve.Geometry.Toric.Fan.Picard.Presentation
 
 import QPainleve.AlgebraicGeometry.Chow.Isomorphism
 import QPainleve.Geometry.Toric.Fan.Boundary.Equiv
-import QPainleve.Geometry.Toric.Fan.Equiv
-import QPainleve.Geometry.Toric.Fan.Scheme
-import TauCeti.AlgebraicGeometry.IdealSheaf.VanishingIdeal
-import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Pullback
 
 /-!
 # Boundary intersections and the self-intersection recurrence of a toric surface

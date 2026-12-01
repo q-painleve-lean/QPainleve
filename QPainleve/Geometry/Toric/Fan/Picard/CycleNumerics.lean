@@ -9,7 +9,6 @@ public import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Basic
 public import QPainleve.Geometry.Toric.Fan.Picard.Orthogonal
 public import TauCeti.Algebra.Module.Primitive
 
-import Mathlib.Analysis.Complex.Polynomial.Basic
 import QPainleve.LinearAlgebra.BilinearForm.QuotientDual
 import QPainleve.SignedClusterModularGroup.BoundaryCycle
 

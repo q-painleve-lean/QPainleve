@@ -17,7 +17,6 @@ import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 import QPainleve.SignedClusterModularGroup.SarkisovDegree.Pivots
 import QPainleve.SignedClusterModularGroup.SarkisovDegree.PositiveSection.Basic
 import QPainleve.SignedClusterModularGroup.SarkisovDegree.PositiveSection.PivotCount
-import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 
 /-!
 # Positive-section pivots when the high orders lie on open fibers

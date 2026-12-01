@@ -13,7 +13,6 @@ import QPainleve.AlgebraicGeometry.Modules.Differentials.PoleIdeal
 import QPainleve.Geometry.Toric.Fan.Logarithmic.Factorization.Iso
 import QPainleve.Geometry.Toric.Fan.Ruling.Hirzebruch.Marking
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
-import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 
 /-!
 # Marked toric corner pivots on a common resolving surface

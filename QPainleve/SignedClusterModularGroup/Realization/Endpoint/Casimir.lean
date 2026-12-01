@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-import Mathlib.Analysis.Complex.Polynomial.Basic
 public import QPainleve.SignedClusterModularGroup.Realization.ChargeKernel.Basic
 public import QPainleve.SignedClusterModularGroup.Realization.Endpoint.SelfRealization
 
@@ -17,7 +16,6 @@ import QPainleve.SignedClusterModularGroup.Realization.Anticanonical
 import QPainleve.SignedClusterModularGroup.Realization.NodalFiber
 import QPainleve.SignedClusterModularGroup.Realization.Orthogonal
 import QPainleve.SignedClusterModularGroup.Realization.Presentation.Boundary
-import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 
 /-!
 # Casimir action in a marked toric presentation

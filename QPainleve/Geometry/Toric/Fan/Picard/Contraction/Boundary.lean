@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.Analysis.Complex.Polynomial.Basic
 public import Mathlib.LinearAlgebra.Projection
 public import QPainleve.AlgebraicGeometry.Chow.Nef.Boundary
 public import QPainleve.Geometry.Toric.Fan.Boundary.Contraction

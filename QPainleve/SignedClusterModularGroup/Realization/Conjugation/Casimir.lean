@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-import Mathlib.Analysis.Complex.Polynomial.Basic
 public import QPainleve.Algebra.Cluster.Word.Center
 public import QPainleve.Algebra.Cluster.Word.RationalMap
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation
@@ -16,7 +15,6 @@ import QPainleve.SignedClusterModularGroup.Realization.ChargeKernel.Transport
 import QPainleve.SignedClusterModularGroup.Realization.NodalFiber
 import QPainleve.SignedClusterModularGroup.Realization.Orthogonal
 import QPainleve.SignedClusterModularGroup.Realization.Presentation.Boundary
-import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 
 /-!
 # Casimir coordinates for change of seed

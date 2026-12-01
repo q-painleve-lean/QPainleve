@@ -13,7 +13,6 @@ import Mathlib.Analysis.Complex.Polynomial.Basic
 import QPainleve.AlgebraicGeometry.Scheme.LocalDimension
 import QPainleve.Geometry.Toric.Fan.Boundary.Component
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
-import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 
 /-!
 # The positive section in a marked Hirzebruch-to-plane resolution

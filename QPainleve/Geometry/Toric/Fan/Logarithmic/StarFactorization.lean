@@ -12,7 +12,6 @@ public import QPainleve.Geometry.Toric.Fan.Birational
 public import QPainleve.Geometry.Toric.Fan.Logarithmic.Subdivision
 public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Factorization
 
-import QPainleve.Geometry.Toric.BaseChange.Fan.Map
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.Modules.Differentials.PoleIdeal
 import QPainleve.AlgebraicGeometry.Morphisms.Modification.Birational

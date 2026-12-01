@@ -8,7 +8,6 @@ module
 public import QPainleve.Geometry.Toric.Fan.Logarithmic.Comparison
 public import QPainleve.Geometry.Toric.Fan.Picard.Reindex
 
-import QPainleve.Geometry.Toric.BaseChange.Fan.Map
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Ramification
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField

@@ -16,7 +16,6 @@ import QPainleve.Geometry.Toric.Fan.Boundary.InternalCenter
 import QPainleve.Geometry.Toric.Fan.Boundary.ProjectiveLine
 import QPainleve.Geometry.Toric.Fan.Picard.Hirzebruch
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
-import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 
 /-!
 # Exceptional curves on Hirzebruch surfaces

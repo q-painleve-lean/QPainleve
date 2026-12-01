@@ -8,7 +8,6 @@ module
 public import QPainleve.Geometry.Toric.Fan.Picard.Mutation.ChargeKernel
 public import QPainleve.Geometry.Toric.Fan.Picard.Orthogonal
 
-import Mathlib.Analysis.Complex.Polynomial.Basic
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Numerical
 
 /-!

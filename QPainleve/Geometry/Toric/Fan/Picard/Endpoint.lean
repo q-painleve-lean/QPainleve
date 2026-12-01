@@ -11,7 +11,6 @@ public import QPainleve.Geometry.Toric.Fan.Picard.CycleNumerics
 public import QPainleve.LinearAlgebra.Determinant.Dual
 public import QPainleve.SignedClusterModularGroup.Boundary.Intersection
 
-import Mathlib.Analysis.Complex.Polynomial.Basic
 import QPainleve.AlgebraicGeometry.CartierDivisor.Support
 import QPainleve.SignedClusterModularGroup.Endpoint
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced

@@ -10,7 +10,6 @@ public import QPainleve.Geometry.Toric.Fan.Boundary.NodalPullback
 public import QPainleve.Geometry.Toric.Fan.Subdivision
 public import QPainleve.Geometry.Toric.Fan.Subdivision.InternalBlowup
 
-import QPainleve.Geometry.Toric.BaseChange.Fan.Map
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import QPainleve.AlgebraicGeometry.Blowup.Pullback
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField

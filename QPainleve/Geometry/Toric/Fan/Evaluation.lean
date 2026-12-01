@@ -8,7 +8,6 @@ module
 public import Mathlib.AlgebraicGeometry.Birational.Composition
 public import QPainleve.Geometry.Toric.CharacterTorus.Scheme
 public import QPainleve.Geometry.Toric.Fan.Charge
-public import QPainleve.Geometry.Toric.Fan.FunctionField
 public import QPainleve.Geometry.Toric.Fan.Scheme
 public import QPainleve.Geometry.Toric.Fan.TorusAction.Translation
 public import QPainleve.LinearAlgebra.Determinant.Dual

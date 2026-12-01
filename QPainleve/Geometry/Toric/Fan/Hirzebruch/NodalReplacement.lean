@@ -26,7 +26,6 @@ import QPainleve.Geometry.Toric.Fan.StarSubdivision.ClosedPoint
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
 import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
-import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 
 /-!
 # Replacing the internal center of a Hirzebruch-one bisection

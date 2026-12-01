@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Fan.TorusAction.Translation
-public import QPainleve.Geometry.Toric.Fan.DenseTorus
 
 import QPainleve.Geometry.Toric.Fan.Separated
 

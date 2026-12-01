@@ -11,7 +11,6 @@ public import QPainleve.Geometry.Toric.Fan.ProjectiveSpace.Plane
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Projective
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Smooth
-import QPainleve.Geometry.Toric.Fan.FunctionField
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
 
 /-!

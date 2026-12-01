@@ -10,7 +10,6 @@ public import QPainleve.Geometry.Toric.Fan.Picard.Hirzebruch
 public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Hirzebruch
 
 import Mathlib.Tactic.Module
-import QPainleve.Geometry.Toric.BaseChange.Fan.Map
 import QPainleve.Geometry.Toric.Fan.StarSubdivision.Picard
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Pullback
 

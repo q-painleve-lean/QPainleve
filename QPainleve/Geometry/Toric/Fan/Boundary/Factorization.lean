@@ -10,7 +10,6 @@ public import QPainleve.Geometry.Toric.Fan.Boundary.Equiv
 
 import QPainleve.Geometry.Toric.Fan.Equiv
 import QPainleve.Geometry.Toric.Fan.Picard.Rank
-import QPainleve.Geometry.Toric.Fan.Scheme
 import QPainleve.Geometry.Toric.Fan.TwoDimensional
 import Mathlib.LinearAlgebra.Dual.Defs
 

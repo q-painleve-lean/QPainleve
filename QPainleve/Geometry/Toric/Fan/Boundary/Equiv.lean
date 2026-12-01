@@ -9,11 +9,9 @@ public import QPainleve.Geometry.Toric.BaseChange.Boundary
 public import QPainleve.Geometry.Toric.BaseChange.DenseTorus
 public import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
 public import QPainleve.Geometry.Toric.BaseChange.Fan.Map
-public import QPainleve.Geometry.Toric.Fan.Boundary.Basic
 public import QPainleve.Geometry.Toric.Fan.Boundary.Center
 public import QPainleve.Geometry.Toric.Fan.Boundary.Ideal
 public import QPainleve.Geometry.Toric.Fan.Picard.Basic
-public import QPainleve.Geometry.Toric.Fan.Scheme
 public import TauCeti.AlgebraicGeometry.CartierDivisor.Excision
 
 import Mathlib.RingTheory.Spectrum.Prime.RingHom

@@ -13,8 +13,6 @@ public import QPainleve.Geometry.Toric.Fan.Smooth
 
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import QPainleve.Geometry.Toric.Fan.Boundary.InternalCenter
-import QPainleve.AlgebraicGeometry.Scheme.LocalDimension
-import TauCeti.AlgebraicGeometry.Curves.Basic
 
 /-!
 # First base orders on a toric boundary curve

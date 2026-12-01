@@ -12,7 +12,6 @@ public import QPainleve.Geometry.Toric.Fan.TorusAction.Translation
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.IdealSheaf.VanishingIdeal
 import QPainleve.AlgebraicGeometry.RationalMap.Composition.Basic
-import QPainleve.Geometry.Toric.Fan.Scheme
 import TauCeti.Combinatorics.Quiver.Prefunctor
 
 /-!

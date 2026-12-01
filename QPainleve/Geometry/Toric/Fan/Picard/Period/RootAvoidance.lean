@@ -10,8 +10,6 @@ public import QPainleve.Geometry.Toric.Fan.Picard.Period.Surjectivity
 
 import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Basic
 import QPainleve.AlgebraicGeometry.Curves.Node.Period.Roots
-import QPainleve.Geometry.Toric.Fan.Smooth
-import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 
 /-!
 # Center choices with root-avoiding periods

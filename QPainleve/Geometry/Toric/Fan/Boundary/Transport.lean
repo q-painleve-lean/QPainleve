@@ -7,7 +7,6 @@ module
 
 public import QPainleve.Geometry.Toric.Fan.Boundary.Equiv
 public import QPainleve.Geometry.Toric.Fan.InternalBlowup
-public import QPainleve.Geometry.Toric.Fan.Scheme
 public import QPainleve.Geometry.Toric.Fan.TorusAction.Center
 
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange

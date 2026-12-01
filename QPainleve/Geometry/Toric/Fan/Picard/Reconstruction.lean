@@ -8,9 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Isometry.Descent
 public import QPainleve.Geometry.Toric.Fan.Boundary.Reconstruction
 public import QPainleve.Geometry.Toric.Fan.Picard.StrictTransform
-public import QPainleve.Geometry.Toric.Fan.Smooth
 
-import Mathlib.Analysis.Complex.Polynomial.Basic
 import QPainleve.Geometry.Toric.Fan.Boundary.Equiv
 
 /-!

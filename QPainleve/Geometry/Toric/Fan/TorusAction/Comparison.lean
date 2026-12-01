@@ -10,7 +10,6 @@ public import QPainleve.Geometry.Toric.Fan.TorusAction.Contraction
 
 import QPainleve.AlgebraicGeometry.RationalMap.Composition.Basic
 import QPainleve.AlgebraicGeometry.RationalMap.FunctionField
-import TauCeti.Geometry.Toric.Algebraic.Fan.Normal
 
 /-!
 # Comparing fixed-center X evaluations on contracted toric models

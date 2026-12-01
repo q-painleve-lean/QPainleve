@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-import Mathlib.Analysis.Complex.Polynomial.Basic
 public import QPainleve.AlgebraicGeometry.Curves.Node.Conductor.Subdivision
 public import QPainleve.Geometry.Toric.Fan.Hirzebruch.HorizontalNodes
 public import QPainleve.Geometry.Toric.Fan.ProjectiveSpace.Recognition
@@ -17,10 +16,8 @@ import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Subdivision
 import QPainleve.AlgebraicGeometry.IdealSheaf.Boundary.Cycle
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Picard
 import QPainleve.Geometry.Toric.Fan.Hirzebruch.Corner
-import QPainleve.Geometry.Toric.Fan.Smooth
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 import TauCeti.AlgebraicGeometry.Noetherian
-import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 
 /-!
 # Reduction of numbered anticanonical plane boundaries

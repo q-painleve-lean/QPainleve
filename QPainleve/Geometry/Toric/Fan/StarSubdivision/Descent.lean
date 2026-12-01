@@ -8,7 +8,6 @@ module
 public import QPainleve.Geometry.Toric.Fan.Picard.Complexity
 public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Contraction
 
-import Mathlib.Analysis.Complex.Polynomial.Basic
 import QPainleve.AlgebraicGeometry.Blowup.Descent
 import QPainleve.AlgebraicGeometry.Blowup.Exceptional.FirstKind
 import QPainleve.AlgebraicGeometry.Blowup.Intersection

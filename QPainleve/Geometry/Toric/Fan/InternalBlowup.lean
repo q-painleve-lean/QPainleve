@@ -16,7 +16,6 @@ import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Split
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.Geometry.Toric.Fan.Smooth
-import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 
 /-!
 # Ordered internal blowups of a toric surface

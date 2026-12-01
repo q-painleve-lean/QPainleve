@@ -8,7 +8,6 @@ module
 public import QPainleve.Geometry.Toric.Fan.Boundary.Center
 public import QPainleve.Geometry.Toric.Fan.Ruling.Basic
 import TauCeti.Algebra.Bialgebra.MonoidAlgebra.Equiv
-import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 
 /-!
 # Binomial centers in ruling fibers

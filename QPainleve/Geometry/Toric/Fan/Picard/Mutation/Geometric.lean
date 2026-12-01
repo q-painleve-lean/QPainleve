@@ -13,7 +13,6 @@ import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Reduced
 import QPainleve.Geometry.Toric.Fan.InternalBlowup
 import QPainleve.Geometry.Toric.Fan.Picard.Mutation.Ruling
 import QPainleve.Geometry.Toric.Fan.Picard.StrictTransform
-import QPainleve.Geometry.Toric.Fan.Smooth
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.TensorProduct
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 

@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.Analysis.Complex.Polynomial.Basic
 public import QPainleve.AlgebraicGeometry.Chow.Nef.InternalContraction.Anticanonical
 public import QPainleve.Geometry.Toric.Fan.Picard.Complexity
 

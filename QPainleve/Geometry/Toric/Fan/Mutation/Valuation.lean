@@ -6,14 +6,12 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Cluster.Tropical.Basic
-public import QPainleve.Geometry.Toric.Fan.Boundary.Basic
 public import QPainleve.Geometry.Toric.Fan.Mutation.Pullback
 import QPainleve.AlgebraicGeometry.Scheme.FunctionField
 import QPainleve.Geometry.Toric.Fan.Boundary.Binomial
 import QPainleve.Geometry.Toric.Fan.Mutation.Charge
 import TauCeti.Algebra.Bialgebra.MonoidAlgebra.Equiv
 import TauCeti.AlgebraicGeometry.WeilDivisor.Scheme.Order
-import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 
 /-!
 # Boundary valuations under toric mutation

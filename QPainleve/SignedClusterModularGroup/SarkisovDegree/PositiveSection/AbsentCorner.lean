@@ -11,10 +11,8 @@ public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Picard
 public import QPainleve.Geometry.Toric.Fan.Logarithmic.Factorization
 public import QPainleve.Geometry.Toric.Fan.Picard.Hirzebruch
 public import QPainleve.Geometry.Toric.Fan.Ruling.Hirzebruch
-public import QPainleve.Geometry.Toric.Fan.Smooth
 public import TauCeti.AlgebraicGeometry.Noetherian
 
-import QPainleve.Geometry.Toric.BaseChange.Fan.Map
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Centres.First
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification

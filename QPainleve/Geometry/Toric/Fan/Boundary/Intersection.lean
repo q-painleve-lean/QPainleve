@@ -13,7 +13,6 @@ public import QPainleve.Geometry.Toric.Fan.Picard.FiniteFanScheme
 import Mathlib.Data.Set.Card
 import QPainleve.Geometry.Toric.Fan.Adjacency
 import QPainleve.Geometry.Toric.BaseChange.FiniteType
-import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 import TauCeti.AlgebraicGeometry.IdealSheaf.Extension
 import TauCeti.AlgebraicGeometry.IdealSheaf.Locality
 import TauCeti.AlgebraicGeometry.IdealSheaf.OfIdealTop

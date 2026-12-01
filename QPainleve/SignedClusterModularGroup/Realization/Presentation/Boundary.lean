@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-import Mathlib.Analysis.Complex.Polynomial.Basic
 public import QPainleve.SignedClusterModularGroup.Realization.NumberedRays
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation
 
@@ -13,7 +12,6 @@ import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 import QPainleve.LinearAlgebra.BilinearForm.Prod
 import QPainleve.SignedClusterModularGroup.Realization.NodalFiber
 import TauCeti.LinearAlgebra.Matrix.Dual
-import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 
 /-!
 # Constancy of the marked boundary in a toric presentation

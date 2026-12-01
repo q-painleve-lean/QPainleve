@@ -27,7 +27,6 @@ import QPainleve.Geometry.Toric.Fan.Presentation.Recognition
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
 import TauCeti.LinearAlgebra.BilinearForm.Isometry.Basic
-import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 
 /-!
 # Signed Torelli for root-free anticanonical pairs

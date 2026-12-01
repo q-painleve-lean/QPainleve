@@ -5,14 +5,12 @@ Authors: The QPainleve contributors
 -/
 module
 
-import Mathlib.Analysis.Complex.Polynomial.Basic
 public import QPainleve.Geometry.Toric.Fan.Picard.Contraction.Sequence
 public import QPainleve.Geometry.Toric.Fan.Picard.NumberedMarking
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Intersection
 import QPainleve.LinearAlgebra.BilinearForm.Isometry
 import TauCeti.LinearAlgebra.BilinearForm.Isometry.Basic
-import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 
 /-!
 # Numbered divisor coordinates after toric boundary contractions

@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-import Mathlib.Analysis.Complex.Polynomial.Basic
 public import QPainleve.Geometry.Toric.Fan.Picard.Contraction.Numbering
 public import QPainleve.Geometry.Toric.Fan.Picard.Period.ToricReconstruction
 
@@ -13,8 +12,6 @@ import QPainleve.AlgebraicGeometry.Chow.Isomorphism
 import QPainleve.Geometry.Toric.Fan.Picard.Orthogonal
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 import TauCeti.Algebra.Group.FreeAbelianCharacter
-import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
-import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 
 /-!
 # Signed period reconstruction from internal contractions

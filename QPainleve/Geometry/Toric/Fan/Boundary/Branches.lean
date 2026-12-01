@@ -8,7 +8,6 @@ module
 public import QPainleve.AlgebraicGeometry.Curves.Node.Conductor.Automorphism
 public import QPainleve.Geometry.Toric.Fan.Boundary.Normalization
 
-import Mathlib.Analysis.Complex.Polynomial.Basic
 import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus
 import QPainleve.Geometry.Toric.Fan.Boundary.Intersection
 import QPainleve.Geometry.Toric.Fan.Boundary.Node
