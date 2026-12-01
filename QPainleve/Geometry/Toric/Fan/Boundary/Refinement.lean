@@ -89,16 +89,8 @@ theorem IsSubdivision.exists_isOrientedCycleSubdivision_boundaryMap
       letI := hpre
       ∀ q : δ → (C[Ψ,hΨ₀] ↘ S).smoothLocus,
         ∃ U : Scheme.NodalCycleNumbering q l, (β).IsOrientedCycleSubdivision U A := by
-  obtain ⟨m, _, U, a, hn, ha, -, -⟩ :=
-    h.exists_toric_subdivision_blowup_tower ℂ hΦ hΨ hΦ₀ hN
-  rw [← Φ.comap_boundaryIdeal_finiteFanSchemeComplexIso hΦ₀] at hn
-  obtain ⟨Y, T, e, hT, he⟩ :=
-    hn.exists_transport_of_iso_with_top (k := Φ.finiteFanSchemeComplexIso.symm)
-      (Φ.finiteFanSchemeComplexIso.inv_comp_eq.mpr
-        Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap.symm)
-      (Ψ.finiteFanSchemeComplexIso.symm ≪≫ a)
-  simp only [Iso.trans_hom, Iso.symm_hom, Iso.symm_inv, Category.assoc, reassoc_of% ha,
-    ← h.toFanHom.algebraicMap_eq_finiteFanSchemeHom] at he
+  obtain ⟨m, Y, T, e, hT, he⟩ :=
+    h.exists_algebraicRealization_blowup_tower hΦ hΨ hΦ₀ hN
   have hD := h.radical_comap_boundaryIdeal_of_iso
     (h.nonempty_cones_of_nonempty hΦ₀) hΦ₀ T.toBase e he
   let D' := ((D[Φ,hΦ₀]).comap T.toBase).radical

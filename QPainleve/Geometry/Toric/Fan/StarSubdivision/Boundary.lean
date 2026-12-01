@@ -7,8 +7,8 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Exceptional.Class
 public import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Basic
-public import QPainleve.Geometry.Toric.BaseChange.Boundary
-public import QPainleve.Geometry.Toric.Fan.Boundary.Node
+public import QPainleve.Geometry.Toric.BaseChange.Boundary.Basic
+public import QPainleve.Geometry.Toric.BaseChange.Boundary.Node
 public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Global
 
 import QPainleve.AlgebraicGeometry.Blowup.Exceptional.FirstKind

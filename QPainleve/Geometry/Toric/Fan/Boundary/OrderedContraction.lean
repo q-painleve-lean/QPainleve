@@ -93,10 +93,7 @@ theorem exists_numbered_contraction_of_square_neg_one
   let : Scheme.IsRationalOver (Y ↘ S) := hU.isRationalOver (Z ↘ S)
   let : IsNoetherian Y := isNoetherian_of_finiteType (Y ↘ S)
   let := (Y ↘ S).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
-  have hZ := (Φ.comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv
-      hc.nonempty_cones ▸
-    (Φ.isEffectiveCartier_toricBoundaryIdeal ℂ hΦ).comap
-      Φ.finiteFanSchemeComplexIso.inv)
+  have hZ := Φ.isEffectiveCartier_boundaryIdeal hΦ hc.nonempty_cones
   have hY := Fan.isEffectiveCartier_internalBlowupBoundary b s hΦ c hZ
   have hcan := Fan.canonicalClass_internalBlowupTower b s c hΦ hZ hY
     (Φ.canonicalClass_boundaryIdeal hΦ hc b hZ)

@@ -64,21 +64,10 @@ theorem IsSubdivision.comap_boundaryIdeal_eq_mul_ramificationIdealSheaf
     hN ▸ Ω.smoothOfRelativeDimension_algebraicRealizationStructureMap hΩ
   let : Smooth s[Φ] := SmoothOfRelativeDimension.smooth 2 _
   let : IsNoetherian X[Φ] := isNoetherian_of_finiteType s[Φ]
-  obtain ⟨_, _, U, a, hn, ha, -, -⟩ :=
-    H.exists_toric_subdivision_blowup_tower ℂ hΦ hΩ hc.nonempty_cones hN
-  rw [← Φ.comap_boundaryIdeal_finiteFanSchemeComplexIso hc.nonempty_cones] at hn
-  obtain ⟨_, T, e, hT, he⟩ :=
-    hn.exists_transport_of_iso_with_top (k := Φ.finiteFanSchemeComplexIso.symm)
-      (Φ.finiteFanSchemeComplexIso.inv_comp_eq.mpr
-        Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap.symm)
-      (Ω.finiteFanSchemeComplexIso.symm ≪≫ a)
-  simp only [Iso.trans_hom, Iso.symm_hom, Iso.symm_inv, Category.assoc, reassoc_of% ha,
-    ← H.toFanHom.algebraicMap_eq_finiteFanSchemeHom] at he
+  obtain ⟨_, _, T, e, hT, he⟩ :=
+    H.exists_algebraicRealization_blowup_tower hΦ hΩ hc.nonempty_cones hN
   have h := hT.comap_eq_radical_mul_ramificationIdealSheaf_of_iso (k := ℂ)
-    ((Φ.comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv
-        hc.nonempty_cones ▸
-      (Φ.isEffectiveCartier_toricBoundaryIdeal ℂ hΦ).comap
-        Φ.finiteFanSchemeComplexIso.inv))
+    (Φ.isEffectiveCartier_boundaryIdeal hΦ hc.nonempty_cones)
     (Φ.atWorstNodalOfRelativeDimensionOne_boundaryIdeal hΦ hc hN) e π[H] he
   rwa [H.radical_comap_boundaryIdeal inferInstance inferInstance] at h
 
@@ -93,14 +82,8 @@ theorem IsSubdivision.isEffectiveCartier_ramificationIdealSheaf
   let : Nonempty Ω.cones := H.nonempty_cones_of_nonempty hc.nonempty_cones
   let : Smooth s[Ω] := (Ω.smoothOfRelativeDimension_algebraicRealizationStructureMap hΩ).smooth
   let hcΩ := H.isComplete_iff.mpr hc
-  have hD := (Ω.comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv
-      hcΩ.nonempty_cones ▸
-    (Ω.isEffectiveCartier_toricBoundaryIdeal ℂ hΩ).comap
-      Ω.finiteFanSchemeComplexIso.inv)
-  have hTotal := ((Φ.comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv
-      hc.nonempty_cones ▸
-    (Φ.isEffectiveCartier_toricBoundaryIdeal ℂ hΦ).comap
-      Φ.finiteFanSchemeComplexIso.inv)).comap_of_isDominant π[H]
+  have hD := Ω.isEffectiveCartier_boundaryIdeal hΩ hcΩ.nonempty_cones
+  have hTotal := (Φ.isEffectiveCartier_boundaryIdeal hΦ hc.nonempty_cones).comap_of_isDominant π[H]
   have h := H.comap_boundaryIdeal_eq_mul_ramificationIdealSheaf hΦ hΩ hc hN
   rw [h, mul_comm] at hTotal
   simpa only [hD.mul_colon_cancel_right] using

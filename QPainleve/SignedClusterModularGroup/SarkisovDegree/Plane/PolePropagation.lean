@@ -9,6 +9,7 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Canonical
 public import QPainleve.Geometry.Toric.Fan.Logarithmic.Subdivision
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.Plane.SmoothCenter
 
+import QPainleve.Geometry.Toric.Fan.Boundary.Node
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.PoleIdeal
 import QPainleve.Geometry.Toric.Fan.Mutation.Tower
 

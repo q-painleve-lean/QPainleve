@@ -56,16 +56,8 @@ theorem IsSubdivision.canonicalClass_boundaryIdeal_iff (H : Ψ.IsSubdivision Φ)
   let := hc.nonempty_cones
   let : Smooth s[Φ] := SmoothOfRelativeDimension.smooth 2 _
   let : IsNoetherian X[Φ] := isNoetherian_of_finiteType s[Φ]
-  obtain ⟨_, _, U, a, hn, ha, -, -⟩ :=
-    H.exists_toric_subdivision_blowup_tower ℂ hΦ hΨ hc.nonempty_cones hN
-  rw [← Φ.comap_boundaryIdeal_finiteFanSchemeComplexIso hc.nonempty_cones] at hn
-  obtain ⟨Y, T, e, hT, he⟩ :=
-    hn.exists_transport_of_iso_with_top (k := Φ.finiteFanSchemeComplexIso.symm)
-      (Φ.finiteFanSchemeComplexIso.inv_comp_eq.mpr
-        Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap.symm)
-      (Ψ.finiteFanSchemeComplexIso.symm ≪≫ a)
-  simp only [Iso.trans_hom, Iso.symm_hom, Iso.symm_inv, Category.assoc, reassoc_of% ha,
-    ← H.toFanHom.algebraicMap_eq_finiteFanSchemeHom] at he
+  obtain ⟨_, Y, T, e, hT, he⟩ :=
+    H.exists_algebraicRealization_blowup_tower hΦ hΨ hc.nonempty_cones hN
   have hB := H.radical_comap_boundaryIdeal_of_iso
     (H.nonempty_cones_of_nonempty hc.nonempty_cones) hc.nonempty_cones T.toBase e he
   have ht : e.hom ≫ T.toBase ≫ s[Φ] = s[Ψ] := by
@@ -98,14 +90,8 @@ theorem canonicalClass_boundaryIdeal (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
   let : SmoothOfRelativeDimension 2 s[Ω] := by
     rw [algebraicRealization_over]
     exact rankTwo ▸ Ω.smoothOfRelativeDimension_algebraicRealizationStructureMap hΩ
-  let hP := (P.comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv
-      cp.nonempty_cones ▸
-    (P.isEffectiveCartier_toricBoundaryIdeal ℂ hp).comap
-      P.finiteFanSchemeComplexIso.inv)
-  let hO := (Ω.comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv
-      co.nonempty_cones ▸
-    (Ω.isEffectiveCartier_toricBoundaryIdeal ℂ hΩ).comap
-      Ω.finiteFanSchemeComplexIso.inv)
+  let hP := P.isEffectiveCartier_boundaryIdeal hp cp.nonempty_cones
+  let hO := Ω.isEffectiveCartier_boundaryIdeal hΩ co.nonempty_cones
   exact (H.canonicalClass_boundaryIdeal_iff hΦ hΩ hc rankTwo hD hO).mp
     ((J.canonicalClass_boundaryIdeal_iff hp hΩ cp rankTwo hP hO).mpr
       (mk_toInvertibleSheaf_boundaryIdeal_projectivePlane b Φ.lattice hP))
