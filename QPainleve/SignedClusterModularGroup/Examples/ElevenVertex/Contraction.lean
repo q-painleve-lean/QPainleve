@@ -86,14 +86,7 @@ local instance : SmoothOfRelativeDimension 2 (Plane ↘ S) := by
   simpa using (Φ).smoothOfRelativeDimension_algebraicRealizationStructureMap hΦ
 
 local instance : (Plane).IsProjectiveOver ℂ :=
-  by
-    let : ((Φ).finiteFanScheme ℂ).IsProjectiveOver ℂ :=
-      (Φ).isProjectiveOver_finiteFanScheme_of_isComplete ℂ
-        hΦ hc b
-    let e := (Φ).finiteFanSchemeComplexIso
-    let : e.hom.IsOver (Spec (.of ℂ)) :=
-      ⟨(Φ).finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
-    exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
+    (Φ).isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
 
 /-- The structure map of the ordered blowup model factors through the plane. -/
 local instance modelOver (c : Fin 11 → ℂˣ) : (Y(c)).Over S :=

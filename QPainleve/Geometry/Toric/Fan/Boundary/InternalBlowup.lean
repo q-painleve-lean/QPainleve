@@ -71,15 +71,6 @@ theorem atWorstNodalOfRelativeDimensionOne_internalBlowupBoundary (c : Fin r →
     (P := @AtWorstNodalOfRelativeDimensionOne) e.hom _).mp
   have he : e.hom ≫ (B[c]).subschemeι = j := Scheme.Hom.toImage_imageι j
   rw [← Category.assoc, he, hj]
-  exact (by
-    let e := Φ.finiteFanSchemeComplexIso
-    apply ((Φ.boundaryIdeal hc.nonempty_cones)
-      |>.atWorstNodalOfRelativeDimensionOne_comap_iff_of_isIso
-        Φ.algebraicRealizationStructureMap e.hom).mp
-    rw [Φ.comap_boundaryIdeal_finiteFanSchemeComplexIso hc.nonempty_cones,
-      Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap]
-    exact Φ.atWorstNodalOfRelativeDimensionOne_toricBoundary ℂ hΦ hc rankTwo
-    : AtWorstNodalOfRelativeDimensionOne ((Φ.boundaryIdeal hc.nonempty_cones).subschemeι
-      ≫ Φ.algebraicRealizationStructureMap))
+  exact Φ.atWorstNodalOfRelativeDimensionOne_boundaryIdeal hΦ hc rankTwo
 
 end TauCeti.Toric.Fan

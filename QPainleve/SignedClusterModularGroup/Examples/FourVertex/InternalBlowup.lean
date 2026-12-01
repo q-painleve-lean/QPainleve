@@ -135,14 +135,8 @@ include hΦ hc in
 private theorem isProjectiveOver_model :
     letI : (Y).Over S := ⟨g⟩
     (Y).IsProjectiveOver ℂ := by
-  let : (X).IsProjectiveOver ℂ := by
-    let : (Φ.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
-      Φ.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
-        hΦ hc b₂
-    let e := Φ.finiteFanSchemeComplexIso
-    let : e.hom.IsOver (Spec (.of ℂ)) :=
-      ⟨Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
-    exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
+  let : (X).IsProjectiveOver ℂ :=
+    Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b₂
   exact (T).isProjectiveOver ℂ
 
 open Classical in
@@ -182,14 +176,8 @@ private theorem intersection_boundaryPrime (j k : ZMod 8) :
       (LineBundleClass.primeDivisorClass (prime k)) =
       (-2 : ℤ) * (if j = k then 1 else 0) + (if k = j - 1 then 1 else 0) +
         (if k = j + 1 then 1 else 0) := by
-  let : (X).IsProjectiveOver ℂ := by
-    let : (Φ.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
-      Φ.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
-        hΦ hc b₂
-    let e := Φ.finiteFanSchemeComplexIso
-    let : e.hom.IsOver (Spec (.of ℂ)) :=
-      ⟨Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
-    exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
+  let : (X).IsProjectiveOver ℂ :=
+    Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b₂
   let := smooth_base hΦ
   let : IsIntegral Y := Fan.isIntegral_internalBlowupTower b₂ s c hΦ
   let : IsNoetherian Y := (T).isNoetherian

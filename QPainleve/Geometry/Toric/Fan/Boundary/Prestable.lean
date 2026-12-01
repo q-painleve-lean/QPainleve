@@ -136,15 +136,7 @@ theorem prestableFamily_boundary (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
   exact {
     toIsProper := inferInstance
     toGeometricallyConnected := geometricallyConnected_boundary hΦ hc hdim
-    atWorstNodalOfRelativeDimensionOne := (by
-      let e := Φ.finiteFanSchemeComplexIso
-      apply ((Φ.boundaryIdeal hc.nonempty_cones)
-        |>.atWorstNodalOfRelativeDimensionOne_comap_iff_of_isIso
-          Φ.algebraicRealizationStructureMap e.hom).mp
-      rw [Φ.comap_boundaryIdeal_finiteFanSchemeComplexIso hc.nonempty_cones,
-        Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap]
-      exact Φ.atWorstNodalOfRelativeDimensionOne_toricBoundary ℂ hΦ hc hdim
-      : AtWorstNodalOfRelativeDimensionOne ((Φ.boundaryIdeal hc.nonempty_cones).subschemeι
-        ≫ Φ.algebraicRealizationStructureMap)) }
+    atWorstNodalOfRelativeDimensionOne :=
+      Φ.atWorstNodalOfRelativeDimensionOne_boundaryIdeal hΦ hc hdim }
 
 end TauCeti.Toric.Fan

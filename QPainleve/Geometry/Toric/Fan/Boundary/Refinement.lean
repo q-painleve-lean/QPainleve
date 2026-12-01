@@ -91,21 +91,14 @@ theorem IsSubdivision.exists_isOrientedCycleSubdivision_boundaryMap
         ∃ U : Scheme.NodalCycleNumbering q l, (β).IsOrientedCycleSubdivision U A := by
   obtain ⟨m, _, U, a, hn, ha, -, -⟩ :=
     h.exists_toric_subdivision_blowup_tower ℂ hΦ hΨ hΦ₀ hN
-  let eBase := Φ.finiteFanSchemeComplexIso
-  let eTop := Ψ.finiteFanSchemeComplexIso
   rw [← Φ.comap_boundaryIdeal_finiteFanSchemeComplexIso hΦ₀] at hn
-  have hs : eBase.inv ≫ Φ.finiteFanSchemeToSpec ℂ =
-      Φ.algebraicRealizationStructureMap := by
-    rw [← Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap,
-      ← Category.assoc, Iso.inv_hom_id, Category.id_comp]
-  obtain ⟨Y, T, t, hT, hproj, -⟩ := hn.exists_transport_of_iso (k := eBase.symm) hs
-  let e := eTop.symm ≪≫ a ≪≫ t.symm
-  have he : e.hom ≫ T.toBase = h.toFanHom.algebraicMap := by
-    simp only [e, Iso.trans_hom, Iso.symm_hom, Category.assoc, hproj, Iso.inv_hom_id_assoc]
-    rw [← Category.assoc a.hom U.toBase, ha, ← Category.assoc eTop.inv,
-      h.toFanHom.finiteFanSchemeComplexIso_inv_comp_finiteFanSchemeHom,
-      Iso.symm_inv]
-    simp only [eBase, Category.assoc, Iso.inv_hom_id, Category.comp_id]
+  obtain ⟨Y, T, e, hT, he⟩ :=
+    hn.exists_transport_of_iso_with_top (k := Φ.finiteFanSchemeComplexIso.symm)
+      (Φ.finiteFanSchemeComplexIso.inv_comp_eq.mpr
+        Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap.symm)
+      (Ψ.finiteFanSchemeComplexIso.symm ≪≫ a)
+  simp only [Iso.trans_hom, Iso.symm_hom, Iso.symm_inv, Category.assoc, reassoc_of% ha,
+    ← h.toFanHom.algebraicMap_eq_finiteFanSchemeHom] at he
   have hD := h.radical_comap_boundaryIdeal_of_iso
     (h.nonempty_cones_of_nonempty hΦ₀) hΦ₀ T.toBase e he
   let D' := ((D[Φ,hΦ₀]).comap T.toBase).radical

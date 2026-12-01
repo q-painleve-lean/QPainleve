@@ -7,6 +7,7 @@ module
 
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver
 public import QPainleve.Geometry.Toric.BaseChange.Fan.Map
+public import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 public import TauCeti.Geometry.Toric.Algebraic.Fan.Subdivision
 
 import QPainleve.AlgebraicGeometry.Blowup.Point.Projective
@@ -101,5 +102,23 @@ theorem isProjectiveOver_finiteFanScheme_of_isComplete (Φ : Fan i)
     Scheme.IsProjectiveOver.of_isClosedImmersion k (finiteFanSchemeToProjectiveSpace k b Φ.lattice)
   exact (hΩΦ.isProjectiveOver_iff k hΦ hΩ hN).mp
     ((hΩplane.isProjectiveOver_iff k hplane hΩ hN).mpr hp)
+
+end TauCeti.Toric.Fan
+
+namespace TauCeti.Toric.Fan
+
+variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
+  {i : N →+ V}
+
+/-- The complex realization of a complete regular surface fan is projective over `ℂ`. -/
+theorem isProjectiveOver_algebraicRealization_of_isComplete (Φ : Fan i)
+    (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : Basis (Fin 2) ℤ N) :
+    Φ.algebraicRealization.IsProjectiveOver ℂ := by
+  let : (Φ.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
+    Φ.isProjectiveOver_finiteFanScheme_of_isComplete ℂ hΦ hc b
+  let e := Φ.finiteFanSchemeComplexIso
+  let : e.hom.IsOver (Spec (.of ℂ)) :=
+    ⟨Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
+  exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
 
 end TauCeti.Toric.Fan

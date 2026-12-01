@@ -50,27 +50,8 @@ theorem mem_support_rayBoundaryIdeal_iff (ρ : Φ.Ray) {p : Φ.algebraicRealizat
   constructor
   · intro hmem
     by_cases hn : D.IsNodeOfReducedBoundary Φ.algebraicRealizationStructureMap p
-    · let eΦ := Φ.finiteFanSchemeComplexIso
-      let x := eΦ.inv p
-      have hx : eΦ.hom x = p := (Scheme.homeoOfIso eΦ).apply_symm_apply _
-      let boundary := Φ.boundaryIdeal hc.nonempty_cones
-      have hn' := (boundary.isNodeOfReducedBoundary_comap_iff_of_isOpenImmersion
-        Φ.algebraicRealizationStructureMap eΦ.hom x).mpr (hx.symm ▸ hn)
-      rw [Φ.comap_boundaryIdeal_finiteFanSchemeComplexIso hc.nonempty_cones,
-        Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap] at hn'
-      have hcone := (Φ.isNodeOfReducedBoundary_iff_existsUnique_twoRayCone ℂ hΦ hc rankTwo).mp hn'
-      have hpoint (σ : Φ.cones) :
-          Φ.distinguishedSection (R := ℂ) σ (IsLocalRing.closedPoint ℂ) = x ↔
-          Φ.distinguishedPointHom σ (IsLocalRing.closedPoint ℂ) = p := by
-        have heval : eΦ.hom (Φ.distinguishedSection (R := ℂ) σ (IsLocalRing.closedPoint ℂ)) =
-            Φ.distinguishedPointHom σ (IsLocalRing.closedPoint ℂ) := by
-          change (Φ.distinguishedSection (R := ℂ) σ ≫ Φ.finiteFanSchemeComplexIso.hom)
-            (IsLocalRing.closedPoint ℂ) = _
-          rw [Φ.distinguishedSection_comp_finiteFanSchemeComplexIso_hom]
-        exact eΦ.hom.isOpenEmbedding.injective.eq_iff.symm.trans (by
-          rw [heval, hx])
-      obtain ⟨σ, ⟨hσ, hσx⟩, -⟩ := hcone
-      have hpoint := (hpoint σ).mp hσx
+    · obtain ⟨σ, ⟨hσ, hpoint⟩, -⟩ :=
+        (Φ.isNodeOfReducedBoundary_boundaryIdeal_iff_existsUnique_twoRayCone hΦ hc rankTwo).mp hn
       exact Or.inr ⟨σ, hσ, (Φ.distinguishedPoint_mem_support_rayBoundaryIdeal_iff hΦ σ ρ).mp
         (hpoint.symm ▸ hmem), hpoint.symm⟩
     · have hD : p ∈ D.support :=

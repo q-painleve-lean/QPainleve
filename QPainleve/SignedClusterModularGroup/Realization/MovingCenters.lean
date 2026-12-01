@@ -102,14 +102,7 @@ private theorem exists_marking_of_same_contracted_rays
       ∀ a : L, (μ[d]).symm (Additive.ofMul (LineBundleClass.pullback proj (g a).toMul)) =
         Q.inclusion a := by
   let : Q.fan.algebraicRealization.IsProjectiveOver ℂ :=
-    by
-      let : (Q.fan.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
-        Q.fan.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
-          Q.regular Q.complete b
-      let e := Q.fan.finiteFanSchemeComplexIso
-      let : e.hom.IsOver (Spec (.of ℂ)) :=
-        ⟨Q.fan.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
-      exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
+    Q.fan.isProjectiveOver_algebraicRealization_of_isComplete Q.regular Q.complete b
   let : SmoothOfRelativeDimension 2 (M.surface ↘ SpecC) := M.smooth
   let : M.surface.IsProjectiveOver ℂ := M.projective
   have hc : a.symm.hom ≫ T.toBase ≫ (M.surface ↘ SpecC) =

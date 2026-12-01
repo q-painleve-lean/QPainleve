@@ -332,21 +332,14 @@ theorem exists_four_vertex_octagon_blowup :
   have h₂ : finrank ℤ L = 2 := (finrank_eq_card_basis b₂).trans (Fintype.card_fin 2)
   obtain ⟨n, _, U, a, hn, ha, -, -⟩ :=
     h.exists_toric_subdivision_blowup_tower ℂ hΦ hΨ hc.nonempty_cones h₂
-  let eBase := Φ.finiteFanSchemeComplexIso
-  let eTop := Ψ.finiteFanSchemeComplexIso
   rw [← Φ.comap_boundaryIdeal_finiteFanSchemeComplexIso hc.nonempty_cones] at hn
-  have hs : eBase.inv ≫ Φ.finiteFanSchemeToSpec ℂ =
-      Φ.algebraicRealizationStructureMap := by
-    rw [← Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap,
-      ← Category.assoc, Iso.inv_hom_id, Category.id_comp]
-  obtain ⟨Y, T, t, hT, hproj, -⟩ := hn.exists_transport_of_iso (k := eBase.symm) hs
-  let e := eTop.symm ≪≫ a ≪≫ t.symm
-  have he : e.hom ≫ T.toBase = h.toFanHom.algebraicMap := by
-    simp only [e, Iso.trans_hom, Iso.symm_hom, Category.assoc, hproj, Iso.inv_hom_id_assoc]
-    rw [← Category.assoc a.hom U.toBase, ha, ← Category.assoc eTop.inv,
-      h.toFanHom.finiteFanSchemeComplexIso_inv_comp_finiteFanSchemeHom,
-      Iso.symm_inv]
-    simp only [eBase, Category.assoc, Iso.inv_hom_id, Category.comp_id]
+  obtain ⟨Y, T, e, hT, he⟩ :=
+    hn.exists_transport_of_iso_with_top (k := Φ.finiteFanSchemeComplexIso.symm)
+      (Φ.finiteFanSchemeComplexIso.inv_comp_eq.mpr
+        Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap.symm)
+      (Ψ.finiteFanSchemeComplexIso.symm ≪≫ a)
+  simp only [Iso.trans_hom, Iso.symm_hom, Iso.symm_inv, Category.assoc, reassoc_of% ha,
+    ← h.toFanHom.algebraicMap_eq_finiteFanSchemeHom] at he
   have hboundary := h.radical_comap_boundaryIdeal_of_iso
     (h.nonempty_cones_of_nonempty hc.nonempty_cones) hc.nonempty_cones T.toBase e he
   have hn := octagon_tower_length hΦ hc r hΨ hcΨ v hT.isClosedPointTower e

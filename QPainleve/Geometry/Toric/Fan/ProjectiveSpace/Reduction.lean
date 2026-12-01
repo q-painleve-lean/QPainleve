@@ -140,14 +140,8 @@ theorem exists_toric_or_hirzebruch_one_of_numbered_plane_boundary
   obtain ⟨B, hBover, hB⟩ := hnumber (Empty.elim : Empty → (E.subscheme ↘ S).smoothLocus)
   let : PrestableFamily (E.subscheme ↘ S) := hpre
   let : Nonempty Φ.cones := hc.nonempty_cones
-  let : X[Φ].IsProjectiveOver ℂ := by
-    let : (Φ.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
-      Φ.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
-        hΦ hc d
-    let e := Φ.finiteFanSchemeComplexIso
-    let : e.hom.IsOver (Spec (.of ℂ)) :=
-      ⟨Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
-    exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
+  let : X[Φ].IsProjectiveOver ℂ :=
+    Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc d
   let : SmoothOfRelativeDimension 2 (X[Φ] ↘ S) := by
     rw [algebraicRealization_over]
     exact ((finrank_eq_card_basis d).trans (Fintype.card_fin 2)) ▸

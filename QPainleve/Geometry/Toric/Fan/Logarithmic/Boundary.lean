@@ -94,14 +94,7 @@ theorem prestableFamily_resolvingBoundary (U : OrderedToricModel A m) :
     PrestableFamily (D.subscheme ↘ S) := by
   have hc := U.subdivision.isComplete_iff.mpr A.isComplete
   let : U.fan.algebraicRealization.IsProjectiveOver ℂ :=
-    by
-      let : (U.fan.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
-        U.fan.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
-          U.regular hc U.basis
-      let e := U.fan.finiteFanSchemeComplexIso
-      let : e.hom.IsOver (Spec (.of ℂ)) :=
-        ⟨U.fan.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
-      exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
+    U.fan.isProjectiveOver_algebraicRealization_of_isComplete U.regular hc U.basis
   have hproper : IsProper U.fan.algebraicRealizationStructureMap := by
     rw [← U.fan.algebraicRealization_over]
     infer_instance

@@ -209,17 +209,6 @@ theorem pullback_blowupExceptionalClass_starSubdivisionAlong
     hE.pullback_mk_toInvertibleSheaf (hE.comap e.hom),
     LineBundleClass.mk_toInvertibleSheaf_congr _ _ hcompare]
 
-include h₀ in
-private theorem toricBoundaryIdeal_le_ker_distinguishedSection :
-    Φ.toricBoundaryIdeal k ⟨σ⟩ ≤ I := by
-  rw [(s).ker_eq_vanishingIdeal_support, ← le_support_iff_le_vanishingIdeal,
-    SetLike.coe_subset_coe.symm, Φ.support_toricBoundaryIdeal k,
-    (s).support_ker, (s).isClosedEmbedding.isClosed_range.closure_eq]
-  rintro _ ⟨x, rfl⟩ hx
-  have hle := (Φ.distinguishedSection_mem_range_affineChartι_iff (R := k) σ
-    ⟨⊥, Φ.bot_mem σ.property⟩ x).mp hx
-  exact h₀ (le_bot_iff.mp hle)
-
 /-- The reduced boundary on the star subdivision at a two-dimensional cone is the
 strict transform of the old boundary plus the exceptional divisor. The equality
 uses the scheme-theoretic strict transform on the native point blowup. -/
@@ -234,7 +223,7 @@ theorem comap_strictTransform_mul_exceptional_eq_toricBoundaryIdeal
   have : IsIntegral ((I).comap (I).blowupToBase).subscheme :=
     isIntegral_exceptional_distinguishedSection k hΦ σ hN
   have hrad := radical_comap_blowupToBase_eq_ker_blowupMap_subschemeι_mul I D
-    (toricBoundaryIdeal_le_ker_distinguishedSection k σ h₀)
+    (Φ.toricBoundaryIdeal_le_ker_distinguishedSection k σ h₀)
   have hcomp : (D.comap (I).blowupToBase).comap e.hom = D.comap π := by
     rw [← comap_comp, he]
   have hvan : ((D.comap (I).blowupToBase).radical).comap e.hom = (D.comap π).radical := by
