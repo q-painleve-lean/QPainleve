@@ -10,7 +10,7 @@ public import QPainleve.Geometry.Toric.Fan.Mutation.Chart
 public import QPainleve.Geometry.Toric.Fan.Ruling.Basic
 import QPainleve.AlgebraicGeometry.Gluing
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Basic
-import QPainleve.Geometry.Toric.BaseChange.Fan
+import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
 import TauCeti.Algebra.Group.UniqueProds.TorsionFree
 import TauCeti.AlgebraicGeometry.IdealSheaf.Comap
 import TauCeti.AlgebraicGeometry.IdealSheaf.VanishingIdeal

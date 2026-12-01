@@ -15,7 +15,7 @@ public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver
 
 import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Basic
 import QPainleve.AlgebraicGeometry.Curves.Node.NumberedPrime
-import QPainleve.Geometry.Toric.BaseChange.Fan
+import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
 
 /-!
 # The number of internal centers in a toric presentation

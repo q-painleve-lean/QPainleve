@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.ProjectedPoint
 public import QPainleve.Geometry.Toric.Fan.Boundary.InternalCenter
-public import QPainleve.Geometry.Toric.BaseChange.Fan
+public import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
 
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.Geometry.Toric.Fan.Boundary.Subdivision

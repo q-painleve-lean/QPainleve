@@ -29,7 +29,9 @@ open AddMonoidAlgebra Multiplicative
 
 namespace TauCeti.Toric.Fan
 
-variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V] {i : N →+ V}
+universe u
+
+variable {N : Type u} {V : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ V] {i : N →+ V}
 
 variable (Φ : Fan i) (b : Module.Basis (Fin 2) ℤ N) {v : N}
   (hv : v ≠ 0) (hpos : PointedCone.hull ℝ {i v} ∈ Φ.cones)
@@ -170,7 +172,7 @@ private theorem mutationChartExponentEquiv_pivot :
   rw [mutationChartExponentEquiv_apply]
   split_ifs <;> simp only [mutationChartCharacter_at_pivot, zero_mul, sub_zero]
 
-variable {k : Type*} (c : k)
+variable {k : Type u} (c : k)
 
 local notation "R(" κ ")" => AddMonoidAlgebra k (dualSemigroup (lattice Φ) κ)
 local notation "constant" => (cond side c 1)

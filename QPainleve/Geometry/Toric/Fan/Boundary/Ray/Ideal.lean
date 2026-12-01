@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.Geometry.Toric.BaseChange.Point
 public import TauCeti.Algebra.MonoidAlgebra.Face
 public import TauCeti.Geometry.Toric.Algebraic.BaseChange.AffineChart
 public import TauCeti.Geometry.Toric.Algebraic.DualSemigroup.Regular
@@ -16,6 +17,7 @@ import Mathlib.Algebra.MvPolynomial.Equiv
 import QPainleve.Algebra.MonoidAlgebra.Smooth
 import Mathlib.RingTheory.Ideal.KrullsHeightTheorem
 import QPainleve.Geometry.Toric.BaseChange.FiniteType
+import QPainleve.Geometry.Toric.Cone.Regularity
 import QPainleve.Geometry.Toric.RegularChart
 import TauCeti.Algebra.Group.UniqueProds.Submonoid
 import TauCeti.Algebra.Group.UniqueProds.TorsionFree
@@ -109,6 +111,7 @@ theorem mem_rayChartIdeal_iff (f : affineChartRing R hi σ) :
     fun h m ↦ h m.val ((mem_rayCharacterFace hi hσ ρ m.val).mp m.property)⟩
 
 /-- A monomial is in the ray ideal precisely when it is zero or its order on the ray is positive. -/
+@[simp]
 theorem single_mem_rayChartIdeal_iff (m : dualSemigroup hi σ) (r : R) :
     single m r ∈ rayChartIdeal hi hσ ρ R ↔
       r = 0 ∨ 0 < m.val (primitiveGenerator hi hσ ρ) := by
@@ -221,7 +224,7 @@ theorem IsRegularCone.isRegularRing_quotient_rayChartIdeal (hreg : IsRegularCone
   exact IsRegularRing.of_ringEquiv E.symm
 
 /-- A prime ideal in a regular chart containing a coefficient-one monomial contains a ray ideal. -/
-theorem exists_rayChartIdeal_le_of_single_mem (A : Type*) [CommRing A]
+theorem exists_rayChartIdeal_le_of_single_mem (A : Type*) [CommSemiring A]
     (hreg : IsRegularCone i σ) (I : Ideal (affineChartRing A hi σ)) [I.IsPrime]
     (m : dualSemigroup hi σ) (hm : single m (1 : A) ∈ I) :
     ∃ ρ : ToricRay σ, rayChartIdeal hi hσ ρ A ≤ I := by
@@ -246,5 +249,39 @@ theorem exists_rayChartIdeal_le_of_single_mem (A : Type*) [CommRing A]
   change e (single _ 1) ∈ J
   rwa [show e (single (dualSemigroupCoord hi hσ hb (Sum.inl ρ)) 1) = MvPolynomial.X ρ
     from affineChartRingEquivMvPolynomial_rayCoord hi hσ hb A ρ]
+
+/-- In a full-rank regular cone the ray ideals cut out the distinguished section. -/
+theorem iSup_rayChartIdeal_eq_ker_facePointAlgebraHom (R : Type*) [CommSemiring R]
+    (hi : IsIntegralLattice i) (hσ : IsToricCone i σ) (hreg : IsRegularCone i σ)
+    (hfull : Nat.card (ToricRay σ) = Module.finrank ℤ N) :
+    (⨆ r : ToricRay σ, rayChartIdeal hi hσ r R) =
+      RingHom.ker (facePointAlgebraHom hi (⊤ : σ.Face) R).toRingHom := by
+  classical
+  let J := ⨆ r : ToricRay σ, rayChartIdeal hi hσ r R
+  let d := facePointAlgebraHom hi (⊤ : σ.Face) R
+  refine le_antisymm (iSup_le fun r ↦ (rayChartIdeal_le_iff hi hσ r R _).mpr ?_) ?_
+  · intro m hm
+    exact facePointAlgebraHom_top_single_eq_zero_of_pos R hi hσ r m 1 hm
+  · intro x hx
+    have hcoeff : d x = x.coeff 0 := by
+      calc
+        d x = ∑ m ∈ x.coeff.support, d (single m (x.coeff m)) := by
+          rw [← map_sum, ← Finsupp.sum, sum_coeff_single]
+        _ = x.coeff 0 := by
+          rw [Finset.sum_eq_single 0]
+          · simp [d]
+          · intro m _ hm
+            obtain ⟨r, hr⟩ := exists_pos_primitiveGenerator_of_ne_zero hi hσ hreg hfull hm
+            exact facePointAlgebraHom_top_single_eq_zero_of_pos R hi hσ r m _ hr
+          · intro h
+            simp [Finsupp.notMem_support_iff.mp h]
+    have hzero : x.coeff 0 = 0 := hcoeff.symm.trans hx
+    change x ∈ J
+    rw [← sum_coeff_single x, Finsupp.sum]
+    refine J.sum_mem fun m hm ↦ ?_
+    have hne : m ≠ 0 := fun h ↦ (Finsupp.mem_support_iff.mp hm) (h ▸ hzero)
+    obtain ⟨r, hr⟩ := exists_pos_primitiveGenerator_of_ne_zero hi hσ hreg hfull hne
+    exact le_iSup (fun r ↦ rayChartIdeal hi hσ r R) r
+      ((single_mem_rayChartIdeal_iff hi hσ r R m _).mpr (Or.inr hr))
 
 end TauCeti.Toric

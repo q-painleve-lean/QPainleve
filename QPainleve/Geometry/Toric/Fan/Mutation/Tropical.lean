@@ -154,6 +154,7 @@ theorem rayBoundaryOrders_eq_tropical_of_comp_contractedXEvaluation
       l hl hl' j,
     ord_contracted_toric_boundary k₀ hΦ b s (center c) p hp, hg,
     xEval_X, ord_rayBoundaryChartPoint_chargeCharacter]
+  exact Units.ne_zero _
 
 include hcΦ hB hp hq in
 /-- For finite-index target charges, searching the numbered target boundary with

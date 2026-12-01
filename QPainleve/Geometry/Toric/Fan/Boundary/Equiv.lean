@@ -8,8 +8,8 @@ module
 public import QPainleve.Geometry.Toric.Fan.Boundary.Center
 public import QPainleve.Geometry.Toric.BaseChange.Boundary
 public import QPainleve.Geometry.Toric.BaseChange.DenseTorus
-public import QPainleve.Geometry.Toric.BaseChange.Fan
-public import QPainleve.Geometry.Toric.BaseChange.FanMap
+public import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
+public import QPainleve.Geometry.Toric.BaseChange.Fan.Map
 public import TauCeti.AlgebraicGeometry.CartierDivisor.Excision
 
 import Mathlib.RingTheory.Spectrum.Prime.RingHom

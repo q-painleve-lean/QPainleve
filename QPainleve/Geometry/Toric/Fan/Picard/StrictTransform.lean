@@ -11,7 +11,7 @@ public import QPainleve.Geometry.Toric.Fan.Boundary.Component
 public import QPainleve.Geometry.Toric.Fan.Boundary.NumberedPrime
 public import QPainleve.Geometry.Toric.Fan.Boundary.Prime
 public import QPainleve.Geometry.Toric.Fan.Picard.BoundaryQuotient
-public import QPainleve.Geometry.Toric.BaseChange.Fan
+public import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
 
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.Geometry.Toric.Fan.Boundary.StrictTransform

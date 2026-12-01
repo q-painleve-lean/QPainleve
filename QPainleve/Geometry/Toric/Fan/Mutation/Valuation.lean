@@ -8,6 +8,7 @@ module
 public import QPainleve.Algebra.Cluster.Tropical.Basic
 public import QPainleve.Geometry.Toric.Fan.Mutation.Pullback
 import QPainleve.Geometry.Toric.Fan.Boundary.Binomial
+import QPainleve.Geometry.Toric.Fan.Mutation.Charge
 import TauCeti.AlgebraicGeometry.WeilDivisor.Scheme.Order
 
 /-!
@@ -101,7 +102,7 @@ private theorem ord_mutationComplementPullback_character (hΦ : Φ.IsRegular) (�
   let : Nonempty (Ψ).cones := ⟨Φ.mutationFanConeEquiv b hv hpos hneg ⟨_, hpos⟩⟩
   have hm : mutationChartCharacter b (v := v) false ≠ 0 := by simpa only
     [ne_eq, mutationChartCharacter_eq_zero_iff] using hv
-  obtain ⟨hne, ho⟩ := Φ.ord_rayBoundaryChartPoint_one_add_mul_character K hΦ ρ c
+  obtain ⟨hne, ho⟩ := Φ.ord_rayBoundaryChartPoint_one_add_mul_character K hΦ ρ c c.ne_zero
     (by simpa only [mutationChartCharacter_false] using hm)
   have ha := ((Group.isUnit (ofAdd a)).map (Φ.functionFieldCharacter K)).ne_zero
   rw [mutationComplementPullback_character, Scheme.ord_mul ha (zpow_ne_zero _ hne),
@@ -187,31 +188,6 @@ local notation "s'" => Φ.mutationFanCenterRays b s k hOpp
 local notation "ρ'(" ρ ")" => Φ.mutationFanRayEquiv b hvₖ h₊ hOpp ρ
 local notation "d" => b.detDualEquiv
 
-/-- The integer valuation row of the center characters at the sheared ray
-is the tropical mutation of the original row. Only the pivot column of the
-exchange matrix enters this calculation. -/
-theorem tropical_mutate_eq_rayPairing_mutationFanRayEquiv (B : SkewExchangeMatrix ι)
-    (hB : ∀ j, B.matrix j k = d v(j) v(k)) (ρ : Φ.Ray) :
-    (Generator.mutate k).tropical B (fun j ↦ d v(j) ρ.primitiveGenerator) =
-      fun j ↦ d ((s') j).primitiveGenerator (ρ'(ρ)).primitiveGenerator := by
-  funext j
-  by_cases hj : j = k
-  · subst j
-    rw [Generator.tropical_mutate_self, mutationFanCenterRays_primitiveGenerator_self,
-      mutationFanRayEquiv_primitiveGenerator, map_neg, LinearMap.neg_apply, map_add, map_zsmul,
-      b.detDualEquiv_self, smul_zero, add_zero]
-  · rw [Generator.tropical_mutate_of_ne B _ hj, hB, mutationFanCenterRays_primitiveGenerator_of_ne
-      Φ b s k hOpp hj, mutationFanRayEquiv_primitiveGenerator]
-    have hmin : min 0 (d v(k) ρ.primitiveGenerator) =
-        -max (b.det ![ρ.primitiveGenerator, v(k)]) 0 := by
-      rw [b.detDualEquiv_swap v(k) ρ.primitiveGenerator, b.detDualEquiv_apply]
-      simpa only [neg_zero, max_comm] using
-        min_neg_neg (0 : ℤ) (b.det ![ρ.primitiveGenerator, v(k)])
-    rw [hmin]
-    simp only [posPart_def, ← b.detDualEquiv_apply, map_add, map_zsmul, LinearMap.add_apply,
-      LinearMap.smul_apply, smul_eq_mul, b.detDualEquiv_self, mul_zero, add_zero]
-    ring
-
 /-- Pulling back the mutated center characters gives the tropical update of the
 source boundary valuation row. The target center parameters can be any nonzero
 scalars, since constants have order zero along every boundary ray. -/
@@ -229,7 +205,8 @@ theorem ord_mutationComplementPullback_centerCharacter (B : SkewExchangeMatrix �
   let : Nonempty Φ.cones := ⟨(s k).toCone⟩
   let : Nonempty (Φ').cones := ⟨(ρ'(ρ)).toCone⟩
   intro j
-  rw [ord_mutationComplementPullback_rayBoundaryPoint, ord_rayBoundaryChartPoint_mul_character K,
+  rw [ord_mutationComplementPullback_rayBoundaryPoint,
+    ord_rayBoundaryChartPoint_mul_character K _ _ _ (a j) (a j).ne_zero,
     tropical_mutate_eq_rayPairing_mutationFanRayEquiv Φ b s k hOpp B hB ρ]
   rfl
 

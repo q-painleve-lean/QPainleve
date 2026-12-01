@@ -9,7 +9,7 @@ public import QPainleve.Geometry.Toric.Fan.Boundary.Ideal
 public import QPainleve.Geometry.Toric.Fan.Ruling.Hirzebruch.Trivialization
 
 import QPainleve.Geometry.Toric.Fan.Hirzebruch.CoordinateBoundary
-import QPainleve.Geometry.Toric.BaseChange.Fan
+import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 
 /-!

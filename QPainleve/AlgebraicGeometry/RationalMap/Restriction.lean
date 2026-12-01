@@ -28,23 +28,34 @@ universe u
 
 /-- Restricting the rational map represented by `p` to its domain gives the rational
 map of its defining morphism. -/
-theorem hom_toRationalMap_eq_comp {X Z : Scheme.{u}} [IsIntegral X] (p : X.PartialMap Z) :
+theorem hom_toRationalMap_eq_comp {X Z : Scheme.{u}} [IrreducibleSpace X] (p : X.PartialMap Z) :
     letI : Nonempty p.domain := Set.nonempty_coe_sort.mpr p.dense_domain.nonempty
+    letI : PreirreducibleSpace p.domain.toScheme := p.domain.ι.isOpenEmbedding.preirreducibleSpace
     letI := Opens.isDominant_ι p.dense_domain
     p.hom.toRationalMap = p.domain.ι.toRationalMap.comp p.toRationalMap := by
   let : Nonempty p.domain := Set.nonempty_coe_sort.mpr p.dense_domain.nonempty
+  let : PreirreducibleSpace p.domain.toScheme := p.domain.ι.isOpenEmbedding.preirreducibleSpace
   let := Opens.isDominant_ι p.dense_domain
-  have hη : genericPoint X ∈ p.domain :=
-    (genericPoint_specializes _).mem_open p.domain.isOpen p.dense_domain.nonempty.choose_spec
-  have h : Spec.map p.domain.ι.functionFieldMap ≫ p.domain.fromSpecStalkOfMem _ hη =
-      p.domain.toScheme.fromSpecStalk (genericPoint p.domain.toScheme) := by
+  simp only [Hom.toRationalMap, RationalMap.toRationalMap_comp]
+  congr 1
+  let t := p.domain.ι.toPartialMap
+  have hthom : t.hom = t.domain.ι ≫ p.domain.ι := rfl
+  have ht : t.hom ⁻¹ᵁ p.domain = ⊤ := by
+    rw [hthom, Hom.comp_preimage, Opens.ι_preimage_self, Hom.preimage_top]
+  have hd : t.domain.ι ''ᵁ (t.hom ⁻¹ᵁ p.domain) = ⊤ := by
+    rw [ht, Hom.image_top_eq_opensRange]
+    exact (Opens.opensRange_ι _)
+  have hm : (⊤ : p.domain.toScheme.Opens).ι =
+      (p.domain.toScheme.isoOfEq hd.symm).hom ≫
+        (t.domain.ι.isoImage (t.hom ⁻¹ᵁ p.domain)).inv ≫ t.hom ∣_ p.domain := by
     apply (cancel_mono p.domain.ι).mp
-    simp [Category.assoc]
-  apply RationalMap.eq_of_fromFunctionField_eq
-  rw [RationalMap.fromFunctionField_comp, Hom.functionFieldMap_toRationalMap]
-  simp only [Hom.toRationalMap, RationalMap.fromFunctionField_toRationalMap,
-    PartialMap.fromFunctionField, PartialMap.fromSpecStalkOfMem_toPartialMap]
-  rw [PartialMap.fromSpecStalkOfMem, ← Category.assoc, h]
+    simp only [Category.assoc, morphismRestrict_ι, hthom, Hom.isoImage_inv_ι_assoc]
+    rw [← Category.assoc, isoOfEq_hom_ι]
+  apply PartialMap.ext _ _ hd.symm
+  change (⊤ : p.domain.toScheme.Opens).ι ≫ p.hom =
+    (p.domain.toScheme.isoOfEq hd.symm).hom ≫
+      (t.domain.ι.isoImage (t.hom ⁻¹ᵁ p.domain)).inv ≫ t.hom ∣_ p.domain ≫ p.hom
+  simpa only [Category.assoc] using congrArg (· ≫ p.hom) hm
 
 /-- A morphism factoring through a representative also factors through the maximal domain,
 with the same value under the rational map. -/

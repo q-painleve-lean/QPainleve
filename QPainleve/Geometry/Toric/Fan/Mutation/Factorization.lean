@@ -9,7 +9,7 @@ public import QPainleve.Geometry.Toric.Fan.Mutation.Indeterminacy
 public import QPainleve.Geometry.Toric.Fan.Mutation.OrderedBlowup
 
 import QPainleve.AlgebraicGeometry.RationalMap.Composition.Basic
-import QPainleve.Geometry.Toric.BaseChange.Fan
+import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
 
 /-!
 # Extracting the pivot of a specified toric mutation

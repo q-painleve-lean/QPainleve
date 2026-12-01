@@ -95,16 +95,14 @@ variable (hdim : Module.finrank ℤ N = 2) {m : N →+ ℤ}
 omit [Nonempty Φ.cones] in
 private theorem comap_rayBoundaryIdeal_eq_ker_orbitToRayChart :
     (Φ.rayDivisorIdeal k hΦ ρ).comap (Φ.affineChartι k ρ.toCone) =
-      (ρ.orbitToRayChart k hdim hm hprim).ker := by
-  rw [Φ.comap_rayDivisorIdeal_eq_ofIdealTop k hΦ ρ ρ.toCone le_rfl, Ray.orbitToRayChart_def,
-    Scheme.Hom.ker_Spec_map, CommRingCat.hom_ofHom, AlgHom.toRingHom_eq_coe,
-    ← AlgHom.ker_coe, Ray.ker_orbitCoordinateMap]
+      (ρ.orbitToRayChart (k := k) hdim hm hprim).ker := by
+  rw [Φ.comap_rayDivisorIdeal_eq_ofIdealTop k hΦ ρ ρ.toCone le_rfl, Ray.ker_orbitToRayChart]
 
 /-- The ray orbit as an open subscheme of its reduced ray divisor. -/
 def Ray.orbitToComponent :
     Spec (.of (LaurentPolynomial k)) ⟶ (Φ.rayDivisorIdeal k hΦ ρ).subscheme :=
   IsClosedImmersion.lift (Φ.rayDivisorIdeal k hΦ ρ).subschemeι
-    (ρ.orbitToRayChart k hdim hm hprim ≫ Φ.affineChartι k ρ.toCone) (by
+    (ρ.orbitToRayChart (k := k) hdim hm hprim ≫ Φ.affineChartι k ρ.toCone) (by
       rw [ker_subschemeι, Scheme.Hom.ker_comp,
         ← comap_rayBoundaryIdeal_eq_ker_orbitToRayChart k ρ hΦ hdim hm hprim]
       exact le_map_comap _ _)
@@ -114,13 +112,13 @@ omit [Nonempty Φ.cones] in
 @[reassoc (attr := simp)]
 theorem Ray.orbitToComponent_subschemeι :
     ρ.orbitToComponent k hΦ hdim hm hprim ≫ (Φ.rayDivisorIdeal k hΦ ρ).subschemeι =
-      ρ.orbitToRayChart k hdim hm hprim ≫ Φ.affineChartι k ρ.toCone :=
+      ρ.orbitToRayChart (k := k) hdim hm hprim ≫ Φ.affineChartι k ρ.toCone :=
   IsClosedImmersion.lift_fac _ _ _
 
 instance Ray.isOpenImmersion_orbitToComponent :
     IsOpenImmersion (ρ.orbitToComponent k hΦ hdim hm hprim) :=
   MorphismProperty.of_isPullback
-    (isPullback_of_isClosedImmersion (ρ.orbitToRayChart k hdim hm hprim)
+    (isPullback_of_isClosedImmersion (ρ.orbitToRayChart (k := k) hdim hm hprim)
       (Φ.rayDivisorIdeal k hΦ ρ).subschemeι _ (Φ.affineChartι k ρ.toCone)
       (ρ.orbitToComponent_subschemeι k hΦ hdim hm hprim).symm
       (by rw [ker_subschemeι, comap_rayBoundaryIdeal_eq_ker_orbitToRayChart k ρ hΦ hdim hm hprim]))

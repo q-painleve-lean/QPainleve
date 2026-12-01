@@ -331,8 +331,9 @@ theorem SarkisovStep.exists_word [Z.IsProjectiveOver k₀] (e : SarkisovStep A B
     apply Scheme.Hom.toRationalMap_injective
     have hh := congrArg (fun g ↦ g.compHom π[H.isSubdivision]) he
     rw [← Scheme.RationalMap.comp_toRationalMap, Scheme.RationalMap.comp_assoc,
-      H.isSubdivision.toRationalMap_finiteFanSchemeHom k₀, denseTorusPartialIso_toRationalMap_comp,
-      denseTorusPartialIso_self_toRationalMap, Scheme.RationalMap.comp_id,
+      H.isSubdivision.toRationalMap_finiteFanSchemeHom k₀,
+        Scheme.PartialIso.ofDenseOpenImmersions_toRationalMap_comp,
+      Scheme.PartialIso.ofDenseOpenImmersions_toRationalMap_self, Scheme.RationalMap.comp_id,
       Scheme.Hom.toRationalMap_compHom] at hh
     exact hh.symm
   | blowdown H =>

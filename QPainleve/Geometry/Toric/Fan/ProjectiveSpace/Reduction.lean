@@ -16,7 +16,7 @@ import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Subdivision
 import QPainleve.AlgebraicGeometry.IdealSheaf.Boundary.Cycle
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Picard
 import QPainleve.Geometry.Toric.Fan.Hirzebruch.Corner
-import QPainleve.Geometry.Toric.BaseChange.Fan
+import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 import TauCeti.AlgebraicGeometry.Noetherian
 

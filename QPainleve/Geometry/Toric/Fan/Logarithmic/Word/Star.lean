@@ -41,7 +41,8 @@ variable {Z : Scheme} [Z.Over (Spec (.of k₀))] [SmoothOfRelativeDimension 2 (Z
 
 omit [IsAlgClosed k₀] in
 private theorem comp_xEvaluation_denseTorusPartialIso (U : OrderedToricModel A m) :
-    A.hom.toRationalMap.comp ((A.fan.denseTorusPartialIso k₀ U.fan).toRationalMap.comp
+    A.hom.toRationalMap.comp ((Scheme.PartialIso.ofDenseOpenImmersions
+      (Fan.zeroConeChartι k₀ A.fan) (Fan.zeroConeChartι k₀ U.fan)).toRationalMap.comp
       (U.fan.xEvaluation k₀ U.basis U.rays (centerCharacter U.parameters))) =
     U.xEvaluation := by
   have h := U.subdivision.comp_denseTorusPartialIso k₀ (.refl U.fan) U.hom
@@ -62,8 +63,10 @@ theorem exists_word_of_resolved_star_path [Z.IsProjectiveOver k₀]
         ⟨U.fan, U.regular, K, U.basis, U.rays, U.parameters, U.iso, hK, U.pole_eq⟩
       let x := U.fan.xEvaluation k₀ U.basis U.rays (centerCharacter U.parameters)
       let x' := W.fan.xEvaluation k₀ W.basis W.rays (centerCharacter W.parameters)
-      let xA := (A.fan.denseTorusPartialIso k₀ U.fan).toRationalMap.comp x
-      let xB := (B.fan.denseTorusPartialIso k₀ W.fan).toRationalMap.comp x'
+      let xA := (Scheme.PartialIso.ofDenseOpenImmersions
+        (Fan.zeroConeChartι k₀ A.fan) (Fan.zeroConeChartι k₀ U.fan)).toRationalMap.comp x
+      let xB := (Scheme.PartialIso.ofDenseOpenImmersions
+        (Fan.zeroConeChartι k₀ B.fan) (Fan.zeroConeChartι k₀ W.fan)).toRationalMap.comp x'
       let w : Word U.exchangeMatrix W.exchangeMatrix := Quiver.Path.nil
       π[U.subdivision].toRationalMap.comp (pathRationalMap p) =
           π[W.subdivision].toRationalMap ∧
@@ -81,7 +84,8 @@ theorem exists_word_of_resolved_star_path [Z.IsProjectiveOver k₀]
   intro W x x' xA xB w
   have hpath : (pathRationalMap p).comp xB = xA := by
     simp only [xA, xB, x', W, x, ← Scheme.RationalMap.comp_assoc,
-      pathRationalMap_eq_denseTorusPartialIso, denseTorusPartialIso_toRationalMap_comp]
+      pathRationalMap_eq_denseTorusPartialIso,
+        Scheme.PartialIso.ofDenseOpenImmersions_toRationalMap_comp]
   have hA : A.hom.toRationalMap.comp xA = U.xEvaluation :=
     comp_xEvaluation_denseTorusPartialIso U
   have hB : B.hom.toRationalMap.comp xB = W.xEvaluation :=
@@ -89,7 +93,7 @@ theorem exists_word_of_resolved_star_path [Z.IsProjectiveOver k₀]
   refine ⟨?_, hpath, hA, hB, ?_⟩
   · simp only [IsSubdivision.toRationalMap_finiteFanSchemeHom,
     pathRationalMap_eq_denseTorusPartialIso,
-      denseTorusPartialIso_toRationalMap_comp, W]
+      Scheme.PartialIso.ofDenseOpenImmersions_toRationalMap_comp, W]
   have hEval : U.xEvaluation = W.xEvaluation := by
     calc
       _ = A.hom.toRationalMap.comp xA := hA.symm

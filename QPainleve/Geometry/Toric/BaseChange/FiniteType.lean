@@ -71,11 +71,7 @@ instance locallyOfFiniteType_finiteFanSchemeToSpec :
 /-- A toric scheme over a Noetherian coefficient ring is locally Noetherian. -/
 instance isLocallyNoetherian_finiteFanScheme [IsNoetherianRing R] :
     IsLocallyNoetherian (Φ.finiteFanScheme R) :=
-  (isLocallyNoetherian_iff_openCover (Φ.affineChartOpenCover R)).2 fun σ ↦ by
-    let cone : Φ.cones := σ
-    rw [Φ.affineChartOpenCover_X R cone]
-    exact isLocallyNoetherian_Spec.2
-      ((Φ.isToricCone cone.property).isNoetherianRing_affineChartRing R Φ.lattice)
+  LocallyOfFiniteType.isLocallyNoetherian (Φ.finiteFanSchemeToSpec R)
 
 /-- A toric scheme of a finite fan over a Noetherian coefficient ring is Noetherian. -/
 instance isNoetherian_finiteFanScheme [IsNoetherianRing R] :

@@ -143,9 +143,7 @@ theorem exists_hirzebruch_toric_boundary_sections_and_fibers (hc : Φ.IsComplete
     exact (Φ.isToricCone σ.property).salient _ hpos
       (fun hz ↦ b.ne_zero 0 (Φ.lattice.injective (hz.trans (map_zero i).symm))) hneg
   · let := Fintype.ofFinite Φ.Ray
-    have hdim : finrank ℤ N = 2 := (finrank_eq_card_basis b).trans (Fintype.card_fin 2)
-    rw [Φ.toricBoundaryIdeal_eq_prod_rayDivisorIdeal K hΦ
-        (Φ.isEffectiveCartier_boundaryIdeal K hΦ hc hdim),
+    rw [Φ.toricBoundaryIdeal_eq_prod_rayDivisorIdeal K hΦ,
       ← r.prod_comp, Fin.prod_univ_four, hs 0, hs 1,
       ← rayBoundaryIdeal_hirzebruch_eq_coordinateFiber K b e hΦ r hr 0,
       ← rayBoundaryIdeal_hirzebruch_eq_coordinateFiber K b e hΦ r hr 1]
@@ -154,7 +152,7 @@ theorem exists_hirzebruch_toric_boundary_sections_and_fibers (hc : Φ.IsComplete
 
 end Hirzebruch
 
-variable (b : Basis (Fin 2) ℤ N) (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
+variable (b : Basis (Fin 2) ℤ N) (hΦ : Φ.IsRegular)
   (r : Fin 4 ≃ Φ.Ray)
   (hr : (fun j ↦ (r j).primitiveGenerator) = ![b 0, b 1, -b 0, (0 : ℤ) • b 0 - b 1])
 
@@ -169,7 +167,7 @@ local notation "q₁" =>
     (nonneg_or_nonpos_hirzebruch_ruling_character b 0 r hr)
 
 omit [IsAlgClosed K] in
-include hΦ hc hr in
+include hΦ hr in
 /-- The toric boundary ideal on the quadric is the product of the two coordinate
 fiber ideals in each of its two rulings. -/
 theorem boundaryIdeal_eq_four_coordinate_fibers :
@@ -177,7 +175,6 @@ theorem boundaryIdeal_eq_four_coordinate_fibers :
       (p[0].ker.comap q₀) * (p[1].ker.comap q₀) *
         (p[0].ker.comap q₁) * (p[1].ker.comap q₁) := by
   let := Fintype.ofFinite Φ.Ray
-  have hdim : finrank ℤ N = 2 := (finrank_eq_card_basis b).trans (Fintype.card_fin 2)
   have h₀ := rayBoundaryIdeal_hirzebruch_eq_coordinateFiber K (b') 0 hΦ (r') (hr') 0
   have h₂ := rayBoundaryIdeal_hirzebruch_eq_coordinateFiber K (b') 0 hΦ (r') (hr') 1
   rw [characterRuling_quadric_swap K b r hr] at h₀ h₂
@@ -185,8 +182,7 @@ theorem boundaryIdeal_eq_four_coordinate_fibers :
   have hr₂ : r' (![1, 3] (1 : Fin 2)) = r 2 := congrArg r (by decide)
   rw [hr₀] at h₀
   rw [hr₂] at h₂
-  rw [Φ.toricBoundaryIdeal_eq_prod_rayDivisorIdeal K hΦ
-        (Φ.isEffectiveCartier_boundaryIdeal K hΦ hc hdim),
+  rw [Φ.toricBoundaryIdeal_eq_prod_rayDivisorIdeal K hΦ,
     ← r.prod_comp, Fin.prod_univ_four, ← h₀, ← h₂,
     ← rayBoundaryIdeal_hirzebruch_eq_coordinateFiber K b 0 hΦ r hr 0,
     ← rayBoundaryIdeal_hirzebruch_eq_coordinateFiber K b 0 hΦ r hr 1]

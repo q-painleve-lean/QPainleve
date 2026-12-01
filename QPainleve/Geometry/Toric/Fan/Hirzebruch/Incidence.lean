@@ -11,7 +11,7 @@ public import QPainleve.Geometry.Toric.Fan.Subdivision.StrictTransform
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Multiplicity
 import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.BaseMultiplicity
-import QPainleve.Geometry.Toric.BaseChange.Fan
+import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Pullback
 
 /-!

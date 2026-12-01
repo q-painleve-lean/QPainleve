@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.LineBundle.Affine.Picard
-public import QPainleve.Geometry.Toric.BaseChange.Fan
+public import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
 
 import QPainleve.Geometry.Toric.RegularChart
 

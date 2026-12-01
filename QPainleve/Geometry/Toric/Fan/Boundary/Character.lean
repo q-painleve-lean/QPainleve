@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.BaseChange.FunctionField
-public import QPainleve.Geometry.Toric.Fan.Boundary.RayGenericPoint
+public import QPainleve.Geometry.Toric.Fan.Boundary.Ray.GenericPoint
 public import Mathlib.AlgebraicGeometry.OrderOfVanishing.Basic
 
 import QPainleve.Geometry.Toric.RegularChart
@@ -165,14 +165,43 @@ theorem ord_rayBoundaryChartPoint_character (hΦ : Φ.IsRegular) (ρ : Φ.Ray) (
     rw [ofAdd_neg, map_inv, Scheme.ord_inv, AddMonoidHom.neg_apply] at hn
     exact neg_injective hn
 
-/-- Multiplying a character by a coefficient unit preserves its order along a boundary ray. -/
+/-- Multiplying a character by a nonzero coefficient preserves its order along a boundary ray. -/
 theorem ord_rayBoundaryChartPoint_mul_character (hΦ : Φ.IsRegular) (ρ : Φ.Ray)
-    (c : Rˣ) (m : N →+ ℤ) :
-    (X).ord (algebraMap R (X).functionField (c : R) * Φ.functionFieldCharacter R (ofAdd m))
+    (c : R) (hc : c ≠ 0) (m : N →+ ℤ) :
+    (X).ord (algebraMap R (X).functionField c * Φ.functionFieldCharacter R (ofAdd m))
         (Φ.rayBoundaryChartPoint (R := R) hΦ ρ).val = m ρ.primitiveGenerator := by
-  rw [Scheme.ord_mul (c.isUnit.map (algebraMap R (X).functionField)).ne_zero
+  let σ := ρ.toCone
+  let hσ := Φ.isToricCone σ.property
+  let hreg := isRegular_iff.mp hΦ _ σ.property
+  let p := (hreg.rayChartPoint Φ.lattice hσ (Ray.toToricRay Φ ρ σ le_rfl) R).val
+  let j := Φ.affineChartι R σ
+  let Y := Spec A[σ]
+  let : IsLocallyNoetherian Y :=
+    isLocallyNoetherian_Spec.mpr (hσ.isNoetherianRing_affineChartRing R Φ.lattice)
+  let : IsDominant j := isDominant_of_isOpenImmersion j
+  let a : A[σ] := algebraMap R A[σ] c
+  let f : Γ(Y, ⊤) := (Scheme.ΓSpecIso A[σ]).inv a
+  have hu : IsUnit (Y.presheaf.germ ⊤ p (TopologicalSpace.Opens.mem_top p) f) := by
+    rw [← Y.mem_basicOpen_top, basicOpen_eq_of_affine]
+    change a ∉ p.asIdeal
+    rw [hreg.rayChartPoint_asIdeal]
+    change AddMonoidAlgebra.single 0 c ∉ _
+    simp [single_mem_rayChartIdeal_iff, hc]
+  have hmap : j.functionFieldMap (algebraMap R (X).functionField c) =
+      algebraMap (Y.presheaf.stalk p) Y.functionField
+        (Y.presheaf.germ ⊤ p (TopologicalSpace.Opens.mem_top p) f) := by
+    rw [j.functionFieldMap_algebraMap R, Scheme.Spec.algebraMap_functionField_base]
+    exact (Y.algebraMap_germ_eq_germToFunctionField (TopologicalSpace.Opens.mem_top p) f).symm
+  have hne : algebraMap R (X).functionField c ≠ 0 := by
+    intro hz
+    rw [hz, map_zero] at hmap
+    exact (hu.map (algebraMap (Y.presheaf.stalk p) Y.functionField)).ne_zero hmap.symm
+  have hord : (X).ord (algebraMap R (X).functionField c)
+      (Φ.rayBoundaryChartPoint (R := R) hΦ ρ).val = 0 := by
+    rw [coe_rayBoundaryChartPoint, ← TauCeti.AlgebraicGeometry.Scheme.ord_functionFieldMap j, hmap]
+    exact Scheme.ord_algebraMap_eq_zero_of_isUnit hu
+  rw [Scheme.ord_mul hne
       ((Group.isUnit (ofAdd m)).map (Φ.functionFieldCharacter R)).ne_zero,
-    Scheme.ord_algebraMap_base_unit (X) c, zero_add,
-    ord_rayBoundaryChartPoint_character R Φ hΦ]
+    hord, zero_add, ord_rayBoundaryChartPoint_character R Φ hΦ]
 
 end TauCeti.Toric.Fan

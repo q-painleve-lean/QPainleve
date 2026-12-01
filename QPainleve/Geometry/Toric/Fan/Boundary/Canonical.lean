@@ -11,7 +11,7 @@ public import QPainleve.Geometry.Toric.Fan.Boundary.Node
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Canonical
 import QPainleve.Geometry.Toric.Fan.CommonRefinement
 import QPainleve.Geometry.Toric.Fan.ProjectiveSpace.Canonical
-import QPainleve.Geometry.Toric.BaseChange.Fan
+import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
 import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower
 import QPainleve.Geometry.Toric.BaseChange.FiniteType
 import TauCeti.AlgebraicGeometry.Noetherian

@@ -8,7 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Isometry.Descent
 public import QPainleve.Geometry.Toric.Fan.Boundary.Reconstruction
 public import QPainleve.Geometry.Toric.Fan.Picard.StrictTransform
-public import QPainleve.Geometry.Toric.BaseChange.Fan
+public import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
 
 import QPainleve.Geometry.Toric.Fan.Boundary.Equiv
 

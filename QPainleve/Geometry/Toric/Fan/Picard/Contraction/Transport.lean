@@ -9,7 +9,7 @@ public import QPainleve.AlgebraicGeometry.Chow.Nef.InternalContraction.Anticanon
 public import QPainleve.Geometry.Toric.Fan.Picard.Complexity
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.ExceptionalConfiguration
-import QPainleve.Geometry.Toric.BaseChange.Fan
+import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
 
 /-!
 # Transporting the internal contraction of a toric presentation

@@ -146,7 +146,8 @@ theorem exists_sarkisov_decrease_of_logarithmic_plane_vertex
         (X[Φ]).IsProjectiveOver k₀ ∧
         q ≫ π[hσ] ≫ (eP).hom = T.toBase ∧
         T.toBase.toRationalMap.comp
-          ((eP).inv.toRationalMap.comp ((Π).denseTorusPartialIso k₀ Φ).toRationalMap) =
+          ((eP).inv.toRationalMap.comp (Scheme.PartialIso.ofDenseOpenImmersions
+            (Fan.zeroConeChartι k₀ (Π)) (Fan.zeroConeChartι k₀ Φ)).toRationalMap) =
           q.toRationalMap ∧
         (B[Φ,hcΦ[hσ]]).comap q = D * ramificationIdealSheaf k₀ q ∧
         (B[Φ,hcΦ[hσ]]).comap U.toBase = D.comap k.inv * ramificationIdealSheaf k₀ U.toBase ∧

@@ -14,7 +14,7 @@ public import TauCeti.AlgebraicGeometry.Scheme.Normal
 
 import QPainleve.AlgebraicGeometry.Scheme.Factorial
 import QPainleve.AlgebraicGeometry.Scheme.FunctionField
-import QPainleve.Geometry.Toric.BaseChange.Fan
+import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
 import QPainleve.Geometry.Toric.RegularChart
 import QPainleve.LinearAlgebra.Determinant.Dual
 import TauCeti.Algebra.Group.UniqueProds.Submonoid
@@ -76,6 +76,18 @@ theorem isNormalScheme_finiteFanScheme [UniqueFactorizationMonoid R] (hreg : Φ.
     IsNormalScheme (Φ.finiteFanScheme R) := by
   let := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := R) hreg
   exact ⟨fun _ ↦ inferInstance, fun _ ↦ inferInstance⟩
+
+/-- The coefficient domain embeds into the function field of a nonempty toric fan. -/
+theorem algebraMap_finiteFanScheme_functionField_injective :
+    Function.Injective (algebraMap R (Φ.finiteFanScheme R).functionField) := by
+  let j : Spec B ⟶ Φ.finiteFanScheme R := torusChart
+  intro a b hab
+  have h := congrArg j.functionFieldMap hab
+  rw [j.functionFieldMap_algebraMap R, j.functionFieldMap_algebraMap R,
+    Scheme.Spec.algebraMap_functionField_base, Scheme.Spec.algebraMap_functionField_base] at h
+  exact FaithfulSMul.algebraMap_injective R B
+    ((Scheme.ΓSpecIso B).symm.commRingCatIsoToRingEquiv.injective
+      ((Spec B).germToFunctionField_injective ⊤ h))
 
 private def zeroChartExponent : (N →+ ℤ) →+ dualSemigroup Φ.lattice (⊥ : PointedCone ℝ V) where
   toFun m := ⟨m, by simp⟩

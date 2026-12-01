@@ -15,7 +15,7 @@ import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.Reorder
 import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.Transport
 import QPainleve.AlgebraicGeometry.Scheme.LocalDimension
 import QPainleve.Geometry.Toric.Fan.Mutation.Boundary
-import QPainleve.Geometry.Toric.BaseChange.Fan
+import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
 
 /-!
 # Transport of centers incident to a ray divisor through a mutation

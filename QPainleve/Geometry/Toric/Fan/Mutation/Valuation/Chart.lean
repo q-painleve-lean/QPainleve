@@ -12,9 +12,9 @@ public import QPainleve.Geometry.Toric.Fan.Boundary.Binomial
 /-!
 # Tropical mutation at toric boundary points
 
-When X coordinates are specialized to torus characters times nonzero constants, the
-orders of the mutated coordinates along a toric boundary ray are given by integer
-Y-seed mutation. The chart evaluation only inverts the pivot binomial. Its order
+When X coordinates are specialized to torus characters times nonzero coefficients in a
+Noetherian domain, the orders of the mutated coordinates along a toric boundary ray are
+given by integer Y-seed mutation. The chart evaluation only inverts the pivot binomial. Its order
 formula includes the case where the pivot character has order zero. This is the
 boundary tropicalization of the mutation in Gross, Hacking and Keel,
 *Birational geometry of cluster algebras*, (1.4).
@@ -26,7 +26,7 @@ open AlgebraicGeometry Multiplicative TauCeti.Toric
 
 namespace QPainleve.Cluster
 
-variable (F : Type) [Field F]
+variable (F : Type) [CommRing F] [IsDomain F] [IsNoetherianRing F]
 
 variable {N : Type} {V : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {ι : Type*} [DecidableEq ι]
@@ -38,28 +38,32 @@ local notation "K" => Scheme.functionField (Φ.finiteFanScheme F)
 The orders of the mutated coordinates are the tropical mutation of the character pairings
 with the ray generator. -/
 theorem existsUnique_xMutationChartEval_toric_ord (hΦ : Φ.IsRegular) (ρ : Φ.Ray)
-    (B : SkewExchangeMatrix ι) (p : ι) (c : ι → Fˣ) (m : ι → N →+ ℤ) (hm : m p ≠ 0) :
+    (B : SkewExchangeMatrix ι) (p : ι) (c : ι → F) (hc : ∀ j, c j ≠ 0)
+    (m : ι → N →+ ℤ) (hm : m p ≠ 0) :
     ∃! f : XMutationChart F p →ₐ[F] K,
       (∀ j, f (xMutationChartUnitX F p j : XMutationChart F p) =
-        algebraMap F K (c j : F) * (Φ.functionFieldCharacter F) (ofAdd (m j))) ∧
+        algebraMap F K (c j) * (Φ.functionFieldCharacter F) (ofAdd (m j))) ∧
       ∀ j, (Φ.finiteFanScheme F).ord
         (f (xMutationChartEquiv F p (fun j ↦ B.matrix j p)
           (xMutationChartUnitX F p j : XMutationChart F p)))
           (Φ.rayBoundaryChartPoint (R := F) hΦ ρ).val =
         (Generator.mutate p).tropical B (fun j ↦ m j ρ.primitiveGenerator) j := by
-  let x (j : ι) : Kˣ := Units.map (algebraMap F K).toMonoidHom (c j) *
+  have hcoeff (j : ι) : algebraMap F K (c j) ≠ 0 :=
+    (map_ne_zero_iff _ (Φ.algebraMap_finiteFanScheme_functionField_injective F)).2 (hc j)
+  let x (j : ι) : Kˣ := Units.mk0 (algebraMap F K (c j)) (hcoeff j) *
     (Φ.functionFieldCharacter F).toHomUnits (ofAdd (m j))
   have hx (j : ι) : (x j : K) =
-      algebraMap F K (c j : F) * (Φ.functionFieldCharacter F) (ofAdd (m j)) := by
+      algebraMap F K (c j) * (Φ.functionFieldCharacter F) (ofAdd (m j)) := by
     simp [x]
-  obtain ⟨hne, hbin⟩ := Φ.ord_rayBoundaryChartPoint_one_add_mul_character F hΦ ρ (c p) hm
+  obtain ⟨hne, hbin⟩ := Φ.ord_rayBoundaryChartPoint_one_add_mul_character F hΦ ρ (c p) (hc p) hm
   rw [← hx p] at hne hbin
   let f := xMutationChartEval (R := F) p x hne.isUnit
   have hf (j : ι) : f (xMutationChartUnitX F p j : XMutationChart F p) = x j :=
     by simp [f]
   have horder (j : ι) : (Φ.finiteFanScheme F).ord (x j : K)
       (Φ.rayBoundaryChartPoint (R := F) hΦ ρ).val = m j ρ.primitiveGenerator := by
-    rw [hx, Φ.ord_rayBoundaryChartPoint_mul_character F]
+    rw [hx]
+    exact Φ.ord_rayBoundaryChartPoint_mul_character F hΦ ρ (c j) (hc j) (m j)
   refine ⟨f, ⟨fun j ↦ (hf j).trans (hx j), ?_⟩, ?_⟩
   · intro j
     let toUnits := Units.map (f : XMutationChart F p →* K)

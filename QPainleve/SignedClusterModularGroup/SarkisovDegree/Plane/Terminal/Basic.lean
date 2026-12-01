@@ -11,7 +11,7 @@ public import QPainleve.SignedClusterModularGroup.SarkisovDegree.Plane.Isomorphi
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.IdealSheaf.Restriction
-import QPainleve.Geometry.Toric.BaseChange.Fan
+import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
 import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
 
 /-!

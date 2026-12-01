@@ -226,8 +226,8 @@ private theorem comp_vertexLink_eq {Y : Scheme} [PreirreducibleSpace Y]
     let : Nonempty (Φ).cones :=
       (((Ψ).starSubdivisionAlong_isSubdivision hΨ (σ).property hσ).isComplete_iff.mpr
         (Fan.isComplete_projectiveSpace d hi)).nonempty_cones
-    f.toRationalMap.comp ((D).inv.toRationalMap.comp ((Ψ).denseTorusPartialIso k₀
-      Φ).toRationalMap) =
+    f.toRationalMap.comp ((D).inv.toRationalMap.comp (Scheme.PartialIso.ofDenseOpenImmersions
+      (Fan.zeroConeChartι k₀ (Ψ)) (Fan.zeroConeChartι k₀ Φ)).toRationalMap) =
       q.toRationalMap := by
   intro hΨ₀ hΦ₀
   let := hΨ₀
@@ -236,7 +236,8 @@ private theorem comp_vertexLink_eq {Y : Scheme} [PreirreducibleSpace Y]
   have hf' : f ≫ (D).inv = q ≫ (s.toFanHom.finiteFanSchemeHom k₀) := by
     simp only [← hf, Category.assoc, Iso.hom_inv_id, Category.comp_id]
   calc
-    _ = (f ≫ (D).inv).toRationalMap.comp ((Ψ).denseTorusPartialIso k₀ Φ).toRationalMap := by
+    _ = (f ≫ (D).inv).toRationalMap.comp (Scheme.PartialIso.ofDenseOpenImmersions
+      (Fan.zeroConeChartι k₀ (Ψ)) (Fan.zeroConeChartι k₀ Φ)).toRationalMap := by
       simp only [← Scheme.RationalMap.comp_assoc, Scheme.RationalMap.comp_toRationalMap,
         Scheme.Hom.toRationalMap_compHom]
     _ = q.toRationalMap := ?_
@@ -272,7 +273,8 @@ theorem exists_sarkisov_decrease_of_plane_vertex {Y : Scheme} {n : ℕ}
       let : Nonempty (Φ).cones := hc.nonempty_cones
       q ≫ (s.toFanHom.finiteFanSchemeHom k₀) ≫ (D).hom = T.toBase ∧
       T.toBase.toRationalMap.comp
-        ((D).inv.toRationalMap.comp ((Ψ).denseTorusPartialIso k₀ Φ).toRationalMap) =
+        ((D).inv.toRationalMap.comp (Scheme.PartialIso.ofDenseOpenImmersions
+          (Fan.zeroConeChartι k₀ (Ψ)) (Fan.zeroConeChartι k₀ Φ)).toRationalMap) =
         q.toRationalMap ∧
       (k.inv ≫ g) ≫ fP = U.toBase ≫ fX ∧
       Scheme.BirationalOver (k.inv ≫ g) (𝟙 P) ∧

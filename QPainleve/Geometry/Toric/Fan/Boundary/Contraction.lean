@@ -155,7 +155,7 @@ theorem ord_contracted_toric_boundary_chargeCharacter (x : D.boundaryPrimes) (l 
       rayBoundaryOrders b s (ρₓ x) l := by
   intro _ _ _
   rw [ord_contracted_toric_boundary K hΦ b s c p hD,
-    ord_rayBoundaryChartPoint_chargeCharacter b s K]
+    ord_rayBoundaryChartPoint_chargeCharacter b s K hΦ (ρₓ x) (c l) (c l).ne_zero]
 
 /-- Searching the rays of a numbered contracted boundary recovers the index of a prime
 exactly when its scaled charge functions have the specified orders. The finite-index

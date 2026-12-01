@@ -57,7 +57,8 @@ private theorem centerEval_single_zsmul (d : Kˣ) (a : S(ρ.toCone)) (r : K) (n 
       smul_zero]
   have he : a = ρ.chartCharacter hz := Subtype.ext (by simpa only [Ray.coe_chartCharacter] using ha)
   rw [he]
-  exact ρ.binomialCenterEval_single_zsmul K rankTwo (b.detDualEquiv_self u)
+  simpa only [Units.val_zpow_eq_zpow_val, Units.val_mul, Units.val_neg, Units.val_one,
+    neg_mul, one_mul] using ρ.binomialCenterEval_single_zsmul K rankTwo (b.detDualEquiv_self u)
       (ρ.surjective_detCharacter b) d n r
 
 private theorem centerEval_toPoint (d : Kˣ) :

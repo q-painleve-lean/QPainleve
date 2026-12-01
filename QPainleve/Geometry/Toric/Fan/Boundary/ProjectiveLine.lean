@@ -135,7 +135,7 @@ variable {σ : Φ.cones} (hρ : ρ.toCone ≤ σ)
 
 local notation "A" => affineChartRing k Φ.lattice σ.val
 local notation "face" => Φ.isFaceOf_of_le σ.property ρ.toCone.property hρ
-local notation "q" => ρ.orbitToRayChart k hdim hm hprim
+local notation "q" => ρ.orbitToRayChart (k := k) hdim hm hprim
 
 omit hproper in
 private theorem orbitToRayChart_comp_face_comp_polynomialPoint

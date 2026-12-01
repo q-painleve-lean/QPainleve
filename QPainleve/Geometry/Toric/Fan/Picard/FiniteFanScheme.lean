@@ -8,7 +8,7 @@ module
 public import Mathlib.Algebra.Exact.Basic
 public import Mathlib.LinearAlgebra.Quotient.Basic
 public import QPainleve.AlgebraicGeometry.CartierDivisor.Excision
-public import QPainleve.Geometry.Toric.BaseChange.Fan
+public import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
 public import QPainleve.Geometry.Toric.Fan.Boundary.Character
 public import QPainleve.Geometry.Toric.Fan.Picard.Basic
 
@@ -25,7 +25,6 @@ public noncomputable section
 
 open AlgebraicGeometry CategoryTheory Multiplicative
 open TauCeti.AlgebraicGeometry (CodimensionOnePoint LineBundleClass SchemeWeilDivisor WeilDivisor)
-open TauCeti.AlgebraicGeometry.Scheme (ord_functionFieldMap)
 open TauCeti.AlgebraicGeometry.Scheme.CartierDivisor
 open TauCeti.AlgebraicGeometry.SchemeWeilDivisor (orderAt_apply)
 
@@ -75,6 +74,7 @@ theorem rayChartDivisorToPicard_def (hΦ : Φ.IsRegular) (a : Φ.Ray → ℤ) :
   (rfl)
 
 /-- A divisor supported on a single ray maps to a multiple of its prime class. -/
+@[simp]
 theorem rayChartDivisorToPicard_single (hΦ : Φ.IsRegular) [DecidableEq Φ.Ray]
     (ρ : Φ.Ray) (n : ℤ) :
     letI := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := R) hΦ
@@ -137,36 +137,25 @@ theorem rayChartDivisorToWeilDivisor_characterToRayDivisor (hΦ : Φ.IsRegular) 
 theorem exact_characterToRayDivisor_rayChartDivisorToPicard (hΦ : Φ.IsRegular) :
     Function.Exact Φ.characterToRayDivisor (Φ.rayChartDivisorToPicard R hΦ) := by
   have := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := R) hΦ
-  let j := zeroChart
-  intro a
-  rw [rayChartDivisorToPicard, AddMonoidHom.comp_apply, ← AddMonoidHom.mem_ker,
-    ker_weilToLineBundleClassHom, WeilDivisor.OrderSystem.mem_principalSubgroup]
-  constructor
-  · rintro ⟨f, hf⟩
-    have hzero (y : CodimensionOnePoint 𝕋) :
-        (𝕋).ord (j.functionFieldMap (f.toMul : (𝒳).functionField)) y.val = 0 := by
-      rw [ord_functionFieldMap j, ← CodimensionOnePoint.coe_mapOfIsOpenImmersion j,
-        ← orderAt_apply, ← WeilDivisor.OrderSystem.ofScheme_ord,
-        ← WeilDivisor.OrderSystem.coeff_principalDivisor, hf]
-      apply Φ.coeff_rayChartDivisorToWeilDivisor_of_notMem_range R hΦ
-      rw [Φ.range_rayBoundaryChartPoint (R := R) hΦ (Φ.bot_mem h₀.some.property)]
-      exact fun hy ↦ hy ⟨y, CodimensionOnePoint.coe_mapOfIsOpenImmersion j y |>.symm⟩
-    obtain ⟨c, m, hfm⟩ := Φ.exists_eq_unit_mul_functionFieldCharacter R f.toMul hzero
-    refine ⟨m, funext fun ρ ↦ ?_⟩
-    have hρ := congrArg (fun D ↦ WeilDivisor.coeff D (Φ.rayBoundaryChartPoint (R := R) hΦ ρ)) hf
-    rw [WeilDivisor.OrderSystem.coeff_principalDivisor, WeilDivisor.OrderSystem.ofScheme_ord,
-      orderAt_apply, Φ.coeff_rayChartDivisorToWeilDivisor R hΦ,
-      hfm, Φ.ord_rayBoundaryChartPoint_mul_character R hΦ ρ c m] at hρ
-    simpa only [characterToRayDivisor_apply] using hρ
-  · rintro ⟨m, rfl⟩
+  refine LineBundleClass.exact_weilToLineBundleClassHom_of_complement zeroChart
+    (Φ.rayBoundaryChartPoint (R := R) hΦ) (Φ.rayBoundaryChartPoint_injective (R := R) hΦ)
+    (Φ.range_rayBoundaryChartPoint (R := R) hΦ (Φ.bot_mem h₀.some.property))
+    Φ.characterToRayDivisor ?_ ?_
+  · intro m
+    rw [WeilDivisor.OrderSystem.mem_principalSubgroup]
     exact ⟨Additive.ofMul ((Φ.functionFieldCharacter R).toHomUnits (ofAdd m)),
-      (Φ.rayChartDivisorToWeilDivisor_characterToRayDivisor R hΦ m).symm⟩
+        (Φ.rayChartDivisorToWeilDivisor_characterToRayDivisor R hΦ m).symm⟩
+  · intro f hzero
+    obtain ⟨c, m, hfm⟩ := Φ.exists_eq_unit_mul_functionFieldCharacter R f hzero
+    exact ⟨m, fun ρ ↦ by
+      rw [hfm, Φ.ord_rayBoundaryChartPoint_mul_character R hΦ ρ c c.ne_zero,
+        Φ.characterToRayDivisor_apply]⟩
 
 end Principal
 
 /-- The Picard group is the quotient of the ray coefficients by principal character divisors. -/
 def rayDivisorQuotientEquivPicard (hΦ : Φ.IsRegular) :
-    ((Φ.Ray → ℤ) ⧸ Φ.characterToRayDivisor.toIntLinearMap.range) ≃ₗ[ℤ]
+    ((Φ.Ray → ℤ) ⧸ Φ.characterToRayDivisor.range.toIntSubmodule) ≃ₗ[ℤ]
       Additive (LineBundleClass (Φ.finiteFanScheme R)) := by
   let f := Φ.characterToRayDivisor.toIntLinearMap
   let g := (Φ.rayChartDivisorToPicard R hΦ).toIntLinearMap
@@ -175,14 +164,13 @@ def rayDivisorQuotientEquivPicard (hΦ : Φ.IsRegular) :
       Φ.exact_characterToRayDivisor_rayChartDivisorToPicard R hΦ
   have hg : Function.Surjective g := by
     simpa only [g, AddMonoidHom.coe_toIntLinearMap] using Φ.rayChartDivisorToPicard_surjective R hΦ
-  exact (Submodule.quotEquivOfEq _ _ (LinearMap.exact_iff.mp hex).symm).trans
-    (g.quotKerEquivOfSurjective hg)
+  exact hex.linearEquivOfSurjective hg
 
 /-- A ray coefficient vector represents the class of its boundary divisor. -/
+@[simp]
 theorem rayDivisorQuotientEquivPicard_mk (hΦ : Φ.IsRegular) (a : Φ.Ray → ℤ) :
     Φ.rayDivisorQuotientEquivPicard R hΦ (Submodule.Quotient.mk a) =
       Φ.rayChartDivisorToPicard R hΦ a := by
-  rw [rayDivisorQuotientEquivPicard, LinearEquiv.trans_apply, Submodule.quotEquivOfEq_mk]
-  exact LinearMap.quotKerEquivOfSurjective_apply_mk _ _ a
+  rfl
 
 end TauCeti.Toric.Fan

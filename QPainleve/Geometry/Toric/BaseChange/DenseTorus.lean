@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.AlgebraicGeometry.Morphisms.UnderlyingMap
-public import QPainleve.Geometry.Toric.BaseChange.FanMap
+public import QPainleve.Geometry.Toric.BaseChange.Fan.Map
 
 import TauCeti.RingTheory.Spectrum.Prime.Topology
 
@@ -70,6 +70,11 @@ instance Fan.isDominant_affineChartι_bot (Φ : Fan i)
   rw [← Set.range_comp, ← hcomp,
     Fan.faceAffineChartMap_comp_affineChartι R (τ := ⟨⊥, hbot⟩) (σ := σ) hface] at hclosure
   exact hclosure ⟨y, rfl⟩
+
+/-- The dense open immersion of the zero-cone chart into a nonempty fan scheme. -/
+noncomputable abbrev Fan.zeroConeChartι (Φ : Fan i) [Nonempty Φ.cones] :
+    affineChart R Φ.lattice (⊥ : PointedCone ℝ V) ⟶ Φ.finiteFanScheme R :=
+  Φ.affineChartι R ⟨⊥, Φ.bot_mem (Nonempty.some (α := Φ.cones) inferInstance).property⟩
 
 /-- A morphism from a nonempty fan is dominant if pullback is injective on the character
 lattice of the target. -/

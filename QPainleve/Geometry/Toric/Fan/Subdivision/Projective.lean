@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver
-public import QPainleve.Geometry.Toric.BaseChange.FanMap
+public import QPainleve.Geometry.Toric.BaseChange.Fan.Map
 public import TauCeti.Geometry.Toric.Algebraic.Fan.Subdivision
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Projective

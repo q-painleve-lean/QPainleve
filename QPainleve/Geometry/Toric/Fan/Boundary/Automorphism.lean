@@ -10,7 +10,7 @@ public import QPainleve.Geometry.Toric.BaseChange.Translation
 public import QPainleve.Geometry.Toric.Fan.Boundary.Character
 
 import QPainleve.AlgebraicGeometry.Scheme.FunctionField
-import QPainleve.Geometry.Toric.BaseChange.Fan
+import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
 import TauCeti.AlgebraicGeometry.WeilDivisor.Scheme.Order
 
 /-!
@@ -84,7 +84,7 @@ private theorem functionFieldMap_character_eq_const_mul (hΦ : Φ.IsRegular) (hc
   have hval (ρ : Φ.Ray) : m' ρ.primitiveGenerator = m ρ.primitiveGenerator := by
     have hρ := congrArg (fun f ↦ (X).ord f (Φ.rayBoundaryChartPoint (R := R) hΦ ρ).val) hpull
     rw [ord_functionFieldMap e.hom, he ρ, Φ.ord_rayBoundaryChartPoint_character R hΦ,
-      Φ.ord_rayBoundaryChartPoint_mul_character R hΦ] at hρ
+      Φ.ord_rayBoundaryChartPoint_mul_character R hΦ ρ c c.ne_zero] at hρ
     exact hρ.symm
   have hzero := Φ.character_eq_zero_of_nonneg_primitiveGenerator hc (m' - m)
     (fun ρ ↦ by simp [hval ρ])
@@ -166,7 +166,7 @@ private theorem torusTranslation_fixes_rayBoundaryPoint (hΦ : Φ.IsRegular)
     rw [← Φ.ord_rayBoundaryChartPoint_character R hΦ τ, hx, ← ord_functionFieldMap t]
     exact (congrArg (fun f ↦ (X).ord f (Φ.rayBoundaryChartPoint (R := R) hΦ ρ).val)
       (Φ.functionFieldMap_torusTranslationIso_character R χ m)).trans
-      (Φ.ord_rayBoundaryChartPoint_mul_character R hΦ ρ (χ (ofAdd m)) m)
+      (Φ.ord_rayBoundaryChartPoint_mul_character R hΦ ρ _ (χ (ofAdd m)).ne_zero m)
   have := Φ.lattice.free
   let b := Module.Free.chooseBasis ℤ N
   have hgen : τ.primitiveGenerator = ρ.primitiveGenerator :=

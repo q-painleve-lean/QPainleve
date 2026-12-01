@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Logarithmic.Centres
 public import QPainleve.Geometry.Toric.Fan.Boundary.SmoothPoint
-public import QPainleve.Geometry.Toric.BaseChange.Fan
+public import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
 
 import QPainleve.Geometry.Toric.Fan.Boundary.Node
 

@@ -42,7 +42,8 @@ variable (k : Type) [Field k] {N V : Type}
 local notation "S" => Spec (CommRingCat.of k)
 local notation "X[" Φ "]" => Fan.finiteFanScheme k Φ
 local notation "toricMap[" Φ "," Ψ "]" =>
-  Scheme.PartialIso.toRationalMap (Fan.denseTorusPartialIso k Φ Ψ)
+  Scheme.PartialIso.toRationalMap (Scheme.PartialIso.ofDenseOpenImmersions
+    (Fan.zeroConeChartι k Φ) (Fan.zeroConeChartι k Ψ))
 local notation "isoMap[" e "," c "]" =>
   Scheme.Hom.toRationalMap (FanHom.finiteFanSchemeHom k (FanEquiv.toFanHom e) ≫
     Iso.hom (Fan.torusTranslationIso k _ c))

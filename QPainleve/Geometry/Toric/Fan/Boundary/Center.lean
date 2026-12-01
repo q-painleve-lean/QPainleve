@@ -8,6 +8,7 @@ module
 public import Mathlib.Algebra.Polynomial.Laurent
 public import Mathlib.AlgebraicGeometry.Morphisms.Smooth
 public import QPainleve.Geometry.Toric.BaseChange.Boundary
+public import QPainleve.Geometry.Toric.Fan.Boundary.Ray.Scheme
 public import TauCeti.Algebra.Polynomial.Laurent.Basic
 public import TauCeti.AlgebraicGeometry.Curves.Prestable
 public import TauCeti.AlgebraicGeometry.Curves.SingularLocus.Basic
@@ -56,203 +57,24 @@ variable {N : Type u} {V : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ 
   {i : N →+ V} {Φ : Fan i} (ρ : Φ.Ray)
   (k : Type u) [Field k]
 
-local notation "S" => dualSemigroup Φ.lattice ρ.toCone.val
 local notation "R" => affineChartRing k Φ.lattice ρ.toCone.val
 local notation "v" => ρ.primitiveGenerator
 
-private def rayDualFace : AddSubmonoid S :=
-  AddMonoidHom.mker ((AddMonoidHom.eval v).comp (dualSemigroup Φ.lattice ρ.toCone.val).subtype)
-
-private theorem rayDualFace_saturated : (rayDualFace ρ).AddSaturated := by
-  intro a b hab
-  have ha := (mem_rayDualSemigroup_iff ρ _).mp a.property
-  have hb := (mem_rayDualSemigroup_iff ρ _).mp b.property
-  have hzero : (a : N →+ ℤ) v + (b : N →+ ℤ) v = 0 := hab
-  have ha0 : (a : N →+ ℤ) v = 0 := by omega
-  have hb0 : (b : N →+ ℤ) v = 0 := by omega
-  exact ⟨ha0, hb0⟩
-
-private theorem isRegularCone_toCone : IsRegularCone i ρ.toCone.val := by
-  rw [ρ.toCone_eq_hull_primitiveGenerator]
-  exact isRegularCone_hull_singleton Φ.lattice ρ.primitiveGenerator_isPrimitive
-
 variable {m : N →+ ℤ}
-
-/-- A character pairing to zero with a ray's primitive generator is regular on its affine chart. -/
-def chartCharacter (hm : m v = 0) : S :=
-  ⟨m, (mem_rayDualSemigroup_iff ρ m).2 hm.ge⟩
-
-/-- The regular character has the stated exponent in the ambient character lattice. -/
-@[simp]
-theorem coe_chartCharacter (hm : m v = 0) : (ρ.chartCharacter hm : N →+ ℤ) = m := (rfl)
-
-private def rayDualFaceHom (hm : m v = 0) : ℤ →+ rayDualFace ρ where
-  toFun n := ⟨ρ.chartCharacter (show (n • m) v = 0 by simp [hm]), by simp [rayDualFace, hm]⟩
-  map_zero' := by ext x; simp [chartCharacter]
-  map_add' a b := by ext x; simp [chartCharacter, add_zsmul]
-
-private theorem bijective_rayDualFaceHom (hdim : Module.finrank ℤ N = 2)
-    (hm : m v = 0) (hprim : Function.Surjective m) :
-    Function.Bijective (rayDualFaceHom ρ hm) := by
-  constructor
-  · intro a b hab
-    obtain ⟨x, hx⟩ := hprim 1
-    simpa [rayDualFaceHom, hx] using congrArg (fun f : rayDualFace ρ ↦
-      (f.val : N →+ ℤ) x) hab
-  · intro a
-    obtain ⟨n, hn⟩ := ρ.exists_zsmul_eq_of_apply_primitiveGenerator_eq_zero hdim hm hprim
-      (show (a.val : N →+ ℤ) v = 0 from a.property)
-    exact ⟨n, Subtype.ext (Subtype.ext hn)⟩
-
-private def rayDualFaceEquiv (hdim : Module.finrank ℤ N = 2)
-    (hm : m v = 0) (hprim : Function.Surjective m) : ℤ ≃+ rayDualFace ρ :=
-  AddEquiv.ofBijective (rayDualFaceHom ρ hm) (bijective_rayDualFaceHom ρ hdim hm hprim)
-
-/-- Restriction from the affine ray chart to its boundary torus, in the Laurent coordinate
-given by the primitive character `m`. -/
-def orbitCoordinateMap (hdim : Module.finrank ℤ N = 2)
-    (hm : m v = 0) (hprim : Function.Surjective m) : R →ₐ[k] LaurentPolynomial k :=
-  (AddMonoidAlgebra.domCongr k k (rayDualFaceEquiv ρ hdim hm hprim).symm).toAlgHom.comp
-    ((rayDualFace ρ).faceRestriction (rayDualFace_saturated ρ) k)
-
-/-- Every Laurent polynomial on the ray orbit extends to the ray chart. -/
-theorem orbitCoordinateMap_surjective (hdim : Module.finrank ℤ N = 2)
-    (hm : m v = 0) (hprim : Function.Surjective m) :
-    Function.Surjective (ρ.orbitCoordinateMap k hdim hm hprim) := by
-  unfold orbitCoordinateMap
-  exact (AddMonoidAlgebra.domCongr k k (rayDualFaceEquiv ρ hdim hm hprim).symm).surjective.comp
-    ((rayDualFace ρ).faceRestriction_surjective (rayDualFace_saturated ρ))
-
-/-- Restriction to the orbit kills precisely the ray ideal. -/
-@[simp]
-theorem ker_orbitCoordinateMap (hdim : Module.finrank ℤ N = 2)
-    (hm : m v = 0) (hprim : Function.Surjective m) :
-    RingHom.ker (ρ.orbitCoordinateMap k hdim hm hprim) =
-      rayChartIdeal Φ.lattice (Φ.isToricCone ρ.toCone.property)
-        (Ray.toToricRay Φ ρ ρ.toCone le_rfl) k := by
-  have hF : rayDualFace ρ = rayCharacterFace Φ.lattice (Φ.isToricCone ρ.toCone.property)
-      (Ray.toToricRay Φ ρ ρ.toCone le_rfl) := by
-    ext a
-    rw [mem_rayCharacterFace]
-    exact iff_of_eq (congrArg (fun w ↦ (a : N →+ ℤ) w = 0) ρ.primitiveGenerator_def)
-  rw [rayChartIdeal_def, ← hF, ← AddSubmonoid.ker_faceRestriction (hF := rayDualFace_saturated ρ)]
-  ext a
-  simp [orbitCoordinateMap, RingHom.mem_ker]
-
-/-- A multiple of the primitive character restricts to the corresponding Laurent monomial. -/
-@[simp]
-theorem orbitCoordinateMap_zsmul_chartCharacter (hdim : Module.finrank ℤ N = 2)
-    (hm : m v = 0) (hprim : Function.Surjective m) (n : ℤ) :
-    ρ.orbitCoordinateMap k hdim hm hprim
-      (single (ρ.chartCharacter (m := n • m) (by simp [hm])) 1) = T n := by
-  let a := rayDualFaceHom ρ hm n
-  have ha : a.val = ρ.chartCharacter (m := n • m) (by simp [hm]) := (rfl)
-  simp only [orbitCoordinateMap, AlgHom.comp_apply, AlgEquiv.coe_toAlgHom]
-  rw [← ha, AddSubmonoid.faceRestriction_single_mem, AddMonoidAlgebra.domCongr_single]
-  congr 1
-  exact (rayDualFaceEquiv ρ hdim hm hprim).symm_apply_apply n
-
-/-- The primitive annihilating character becomes the Laurent variable on restriction. -/
-@[simp]
-theorem orbitCoordinateMap_character (hdim : Module.finrank ℤ N = 2)
-    (hm : m v = 0) (hprim : Function.Surjective m) :
-    ρ.orbitCoordinateMap k hdim hm hprim
-      (single (ρ.chartCharacter hm) 1) = T 1 := by
-  simpa only [one_zsmul] using ρ.orbitCoordinateMap_zsmul_chartCharacter k hdim hm hprim 1
-
-/-- Evaluation on the ray chart at the boundary center with Laurent coordinate `-c⁻¹`. -/
-def binomialCenterEval (hdim : Module.finrank ℤ N = 2)
-    (hm : m v = 0) (hprim : Function.Surjective m) (c : kˣ) : R →ₐ[k] k :=
-  (laurentEval ((-1 : kˣ) * c⁻¹)).comp (ρ.orbitCoordinateMap k hdim hm hprim)
-
-/-- Binomial evaluation is Laurent evaluation after restricting to the ray orbit. -/
-theorem binomialCenterEval_def (hdim : Module.finrank ℤ N = 2)
-    (hm : m v = 0) (hprim : Function.Surjective m) (c : kˣ) :
-    ρ.binomialCenterEval k hdim hm hprim c =
-      (laurentEval ((-1 : kˣ) * c⁻¹)).comp (ρ.orbitCoordinateMap k hdim hm hprim) :=
-  (rfl)
-
-/-- Monomials of positive degree along the ray vanish at a binomial center. -/
-theorem binomialCenterEval_single_eq_zero (hdim : Module.finrank ℤ N = 2)
-    (hm : m v = 0) (hprim : Function.Surjective m) (c : kˣ) (a : S) (r : k)
-    (ha : (a : N →+ ℤ) v ≠ 0) :
-    ρ.binomialCenterEval k hdim hm hprim c (single a r) = 0 := by
-  have hn : a ∉ rayDualFace ρ := ha
-  simp [binomialCenterEval, orbitCoordinateMap, AddSubmonoid.faceRestriction_single_of_notMem, hn]
-
-/-- A monomial of exponent `n • m` evaluates to the corresponding Laurent power. -/
-theorem binomialCenterEval_single_zsmul (hdim : Module.finrank ℤ N = 2)
-    (hm : m v = 0) (hprim : Function.Surjective m) (c : kˣ) (n : ℤ) (r : k) :
-    ρ.binomialCenterEval k hdim hm hprim c
-      (single (ρ.chartCharacter (m := n • m) (by simp [hm])) r) =
-      r * (-(↑c⁻¹ : k)) ^ n := by
-  let a := rayDualFaceEquiv ρ hdim hm hprim n
-  have he : a.val = ρ.chartCharacter (m := n • m) (by simp [hm]) := (rfl)
-  simp only [← he, binomialCenterEval, orbitCoordinateMap, AlgHom.comp_apply,
-    AlgEquiv.coe_toAlgHom,
-    AddSubmonoid.faceRestriction_single_mem, AddMonoidAlgebra.domCongr_single]
-  rw [(rayDualFaceEquiv ρ hdim hm hprim).symm_apply_apply]
-  rw [single_eq_C_mul_T, map_mul, laurentEval_T, C_eq_algebraMap]
-  simp
-
-/-- The primitive character evaluates at the unique root of the boundary binomial. -/
-@[simp]
-theorem binomialCenterEval_character (hdim : Module.finrank ℤ N = 2)
-    (hm : m v = 0) (hprim : Function.Surjective m) (c : kˣ) :
-    ρ.binomialCenterEval k hdim hm hprim c
-      (single (ρ.chartCharacter hm) 1) = -(↑c⁻¹ : k) := by
-  simpa only [one_zsmul, zpow_one, one_mul] using
-    ρ.binomialCenterEval_single_zsmul k hdim hm hprim c 1 1
-
-/-- The center ideal on the ray chart is generated by the ray ideal and the binomial. -/
-theorem ker_binomialCenterEval (hdim : Module.finrank ℤ N = 2)
-    (hm : m v = 0) (hprim : Function.Surjective m) (c : kˣ) :
-    RingHom.ker (ρ.binomialCenterEval k hdim hm hprim c) =
-      rayChartIdeal Φ.lattice (Φ.isToricCone ρ.toCone.property)
-        (Ray.toToricRay Φ ρ ρ.toCone le_rfl) k ⊔
-      Ideal.span {1 + algebraMap k R (c : k) * single (ρ.chartCharacter hm) 1} := by
-  let f := ρ.orbitCoordinateMap k hdim hm hprim
-  let J : Ideal R :=
-    Ideal.span {1 + algebraMap k R (c : k) * single (ρ.chartCharacter hm) 1}
-  have hJ : Ideal.map f J = RingHom.ker (laurentEval ((-1 : kˣ) * c⁻¹)) := by
-    dsimp only [J]
-    rw [Ideal.map_span, Set.image_singleton, ker_laurentEval_neg_inv]
-    have hf : f (single (ρ.chartCharacter hm) 1) = T 1 :=
-      ρ.orbitCoordinateMap_character k hdim hm hprim
-    rw [map_add, map_one, map_mul, f.commutes, hf, ← C_eq_algebraMap]
-  calc
-    _ = Ideal.comap f (RingHom.ker (laurentEval ((-1 : kˣ) * c⁻¹))) := by
-      ext x
-      rfl
-    _ = J ⊔ RingHom.ker f := by
-      rw [← hJ, Ideal.comap_map_of_surjective _ (ρ.orbitCoordinateMap_surjective k hdim hm hprim),
-        RingHom.ker_eq_comap_bot]
-    _ = _ := by
-      dsimp only [f, J]
-      rw [ρ.ker_orbitCoordinateMap, sup_comm]
-
-/-- A character strictly positive on the ray vanishes at every binomial center on that ray. -/
-theorem binomialCenterEval_monomial_of_pos
-    (hdim : Module.finrank ℤ N = 2) (hmρ : m ρ.primitiveGenerator = 0)
-    (hsurj : Function.Surjective m) (c : kˣ)
-    (a : dualSemigroup Φ.lattice ρ.toCone.val)
-    (ha : 0 < (a : N →+ ℤ) ρ.primitiveGenerator) :
-    ρ.binomialCenterEval k hdim hmρ hsurj c (single a 1) = 0 :=
-  ρ.binomialCenterEval_single_eq_zero k hdim hmρ hsurj c a 1 ha.ne'
 
 /-- The boundary point with parameter `c`, included into the entire fan scheme. -/
 def binomialCenter (hdim : Module.finrank ℤ N = 2)
     (hm : m v = 0) (hprim : Function.Surjective m) (c : kˣ) :
     Spec (.of k) ⟶ (Φ.finiteFanScheme k) :=
-  Spec.map (CommRingCat.ofHom (ρ.binomialCenterEval k hdim hm hprim c).toRingHom) ≫
-    Φ.affineChartι k ρ.toCone
+  ρ.binomialCenterToRayChart hdim hm hprim c ≫ Φ.affineChartι k ρ.toCone
 
 /-- The center is the point of the ray chart defined by the binomial evaluation map. -/
 theorem binomialCenter_def (hdim : Module.finrank ℤ N = 2)
     (hm : m v = 0) (hprim : Function.Surjective m) (c : kˣ) :
     ρ.binomialCenter k hdim hm hprim c =
       Spec.map (CommRingCat.ofHom (ρ.binomialCenterEval k hdim hm hprim c).toRingHom) ≫
-        Φ.affineChartι k ρ.toCone := (rfl)
+        Φ.affineChartι k ρ.toCone := by
+  rw [binomialCenter, binomialCenterToRayChart_def]
 
 /-- Negating the primitive orbit character inverts the center parameter. The resulting
 sections coincide as morphisms from the coefficient field. -/
@@ -261,24 +83,8 @@ theorem binomialCenter_neg_inv (hdim : Module.finrank ℤ N = 2)
     ρ.binomialCenter k hdim (m := -m) (by simp [hm])
         (neg_involutive.surjective.comp hs) c⁻¹ =
       ρ.binomialCenter k hdim hm hs c := by
-  suffices h : ∀ hs' : Function.Surjective (-m),
-      ρ.binomialCenter k hdim (m := -m) (by simp [hm]) hs' c⁻¹ =
-        ρ.binomialCenter k hdim hm hs c from h (neg_involutive.surjective.comp hs)
-  intro hs'
-  rw [binomialCenter, binomialCenter]
-  congr 3
-  apply congrArg AlgHom.toRingHom
-  refine AddMonoidAlgebra.algHom_ext (fun a ↦ ?_) (Subsingleton.elim _ _)
-  by_cases ha : (a : N →+ ℤ) v = 0
-  · obtain ⟨n, hn⟩ := ρ.exists_zsmul_eq_of_apply_primitiveGenerator_eq_zero hdim hm hs ha
-    have h₁ : ρ.chartCharacter (m := n • m) (by simp [hm]) = a := Subtype.ext hn
-    have h₂ : ρ.chartCharacter (m := (-n) • (-m)) (by simp [hm]) = a :=
-      Subtype.ext (by simpa using hn)
-    rw [← h₂, binomialCenterEval_single_zsmul, h₂, ← h₁, binomialCenterEval_single_zsmul]
-    simp only [inv_inv, zpow_neg, Units.val_inv_eq_inv_val]
-    rw [← inv_zpow, inv_neg]
-  · rw [binomialCenterEval_single_eq_zero ρ k _ _ _ _ _ _ ha,
-      binomialCenterEval_single_eq_zero ρ k _ _ _ _ _ _ ha]
+  have h := ρ.binomialCenterToRayChart_neg_inv hdim hm hs c
+  simp only [binomialCenter, h]
 
 /-- A binomial center is a section of the structural morphism. -/
 @[reassoc, simp]
@@ -286,10 +92,7 @@ theorem binomialCenter_comp_structureMap (hdim : Module.finrank ℤ N = 2)
     (hm : m v = 0) (hprim : Function.Surjective m) (c : kˣ) :
     ρ.binomialCenter k hdim hm hprim c ≫ Φ.finiteFanSchemeToSpec k = 𝟙 _ := by
   rw [binomialCenter, Category.assoc, Φ.affineChartι_finiteFanSchemeToSpec k,
-    ← Spec.map_comp, ← Spec.map_id]
-  congr 1
-  ext a
-  exact (ρ.binomialCenterEval k hdim hm hprim c).commutes a
+    binomialCenterToRayChart_comp_specAlgebraMap]
 
 /-- A binomial center is a reduced closed point over the coefficient field of the fan scheme. -/
 instance isClosedImmersion_binomialCenter (hdim : Module.finrank ℤ N = 2)
@@ -310,7 +113,7 @@ theorem comap_ker_binomialCenter_rayChart (hdim : Module.finrank ℤ N = 2)
   let j := Φ.affineChartι k ρ.toCone
   let t := Spec.map (CommRingCat.ofHom (ρ.binomialCenterEval k hdim hm hprim c).toRingHom)
   let s := ρ.binomialCenter k hdim hm hprim c
-  have hcomp : t ≫ j = s := rfl
+  have hcomp : t ≫ j = s := (ρ.binomialCenter_def k hdim hm hprim c).symm
   have hrange : Set.range s ⊆ Set.range j := by
     rw [← hcomp, Scheme.Hom.comp_base, TopCat.coe_comp]
     exact Set.range_comp_subset_range _ _
@@ -327,96 +130,15 @@ theorem binomialCenter_injective (hdim : Module.finrank ℤ N = 2)
     (hm : m v = 0) (hprim : Function.Surjective m) :
     Function.Injective (ρ.binomialCenter k hdim hm hprim) := by
   intro c d h
-  rw [binomialCenter, binomialCenter, cancel_mono, Spec.map_injective.eq_iff] at h
-  have heq := congrArg (fun g : CommRingCat.of R ⟶ CommRingCat.of k ↦
-    g (single (ρ.chartCharacter hm) 1)) h
-  have heval : ρ.binomialCenterEval k hdim hm hprim c (single (ρ.chartCharacter hm) 1) =
-      ρ.binomialCenterEval k hdim hm hprim d (single (ρ.chartCharacter hm) 1) := heq
-  simp only [ρ.binomialCenterEval_character, neg_inj] at heval
-  exact inv_injective (Units.ext heval)
-
-private theorem exists_rayChartEquation :
-    ∃ q : S, (q : N →+ ℤ) v = 1 ∧
-      rayChartIdeal Φ.lattice (Φ.isToricCone ρ.toCone.property)
-          (Ray.toToricRay Φ ρ ρ.toCone le_rfl) k = Ideal.span {single q 1} := by
-  let r := Ray.toToricRay Φ ρ ρ.toCone le_rfl
-  let hσ := Φ.isToricCone ρ.toCone.property
-  obtain ⟨l, b, hb⟩ := (isRegularCone_toCone ρ).exists_basis_sum
-  let q := dualSemigroupCoord Φ.lattice hσ hb (Sum.inl r)
-  refine ⟨q, ?_, rayChartIdeal_eq_span_rayCoordinate Φ.lattice hσ r k hb⟩
-  rw [Ray.primitiveGenerator_def, ← (hb r).eq_primitiveGenerator Φ.lattice hσ]
-  simp [q]
-
-private theorem inf_ker_eq_bot_of_rayChartEquation (q : S) (hq : (q : N →+ ℤ) v = 1) :
-    ρ.toCone.val ⊓ PointedCone.ofSubmodule (LinearMap.ker (Φ.lattice.realCharacter q)) = ⊥ := by
-  apply eq_bot_iff.mpr
-  intro x hx
-  obtain ⟨hx, hxker⟩ := hx
-  rw [ρ.toCone_eq_hull_primitiveGenerator] at hx
-  obtain ⟨r, _, rfl⟩ := PointedCone.mem_hull_singleton.mp hx
-  have hzero := LinearMap.mem_ker.mp hxker
-  rw [map_smul, smul_eq_mul, Φ.lattice.realCharacter_apply, hq, Int.cast_one, mul_one] at hzero
-  simp [hzero]
-
-private theorem preimage_compl_range_zeroChart :
-    Φ.affineChartι k ρ.toCone ⁻¹' (Set.range (Φ.affineChartι k ⟨⊥, Φ.bot_mem ρ.toCone.property⟩))ᶜ =
-      PrimeSpectrum.zeroLocus (rayChartIdeal Φ.lattice (Φ.isToricCone ρ.toCone.property)
-        (Ray.toToricRay Φ ρ ρ.toCone le_rfl) k : Set R) := by
-  let j := Φ.affineChartι k ρ.toCone
-  obtain ⟨q, hq, heq⟩ := exists_rayChartEquation ρ k
-  let P (τ : PointedCone ℝ V) := ∀ h : τ.IsFaceOf ρ.toCone.val,
-    Set.range (faceAffineChartMap k Φ.lattice h) =
-      (PrimeSpectrum.basicOpen (single q (1 : k)) : Set (PrimeSpectrum R))
-  have hP : P (ρ.toCone.val ⊓
-      PointedCone.ofSubmodule (LinearMap.ker (Φ.lattice.realCharacter q))) :=
-    fun _ ↦ range_faceAffineChartMap k Φ.lattice (Φ.isToricCone ρ.toCone.property).fg q
-  rw [inf_ker_eq_bot_of_rayChartEquation ρ q hq] at hP
-  have hrange := hP (Φ.isToricCone ρ.toCone.property).salient.bot_isFaceOf
-  rw [← Φ.faceAffineChartMap_comp_affineChartι k
-      (τ := ⟨⊥, Φ.bot_mem ρ.toCone.property⟩) (σ := ρ.toCone)
-      (Φ.isToricCone ρ.toCone.property).salient.bot_isFaceOf,
-    Scheme.Hom.comp_base, TopCat.coe_comp, Set.range_comp,
-    Set.preimage_compl, j.isOpenEmbedding.injective.preimage_image, hrange, heq,
-    PrimeSpectrum.zeroLocus_span]
-  rw [PrimeSpectrum.basicOpen_eq_zeroLocus_compl]
-  exact compl_compl _
-
-/-- The affine ray orbit, parametrized by the primitive character, embeds as the closed
-boundary in the affine ray chart. -/
-def orbitToRayChart (hdim : Module.finrank ℤ N = 2)
-    (hm : m v = 0) (hprim : Function.Surjective m) :
-    Spec (.of (LaurentPolynomial k)) ⟶ affineChart k Φ.lattice ρ.toCone.val :=
-  Spec.map (CommRingCat.ofHom (ρ.orbitCoordinateMap k hdim hm hprim).toRingHom)
-
-/-- The ray orbit immersion is induced by restriction to Laurent coordinates. -/
-theorem orbitToRayChart_def (hdim : Module.finrank ℤ N = 2)
-    (hm : m v = 0) (hprim : Function.Surjective m) :
-    ρ.orbitToRayChart k hdim hm hprim =
-      Spec.map (CommRingCat.ofHom (ρ.orbitCoordinateMap k hdim hm hprim).toRingHom) :=
-  (rfl)
-
-/-- The orbit is a closed subscheme of the ray chart. -/
-instance isClosedImmersion_orbitToRayChart (hdim : Module.finrank ℤ N = 2)
-    (hm : m v = 0) (hprim : Function.Surjective m) :
-    IsClosedImmersion (ρ.orbitToRayChart k hdim hm hprim) :=
-  IsClosedImmersion.spec_of_surjective _ (ρ.orbitCoordinateMap_surjective k hdim hm hprim)
-
-private theorem range_orbitToRayChart (hdim : Module.finrank ℤ N = 2)
-    (hm : m v = 0) (hprim : Function.Surjective m) :
-    Set.range (ρ.orbitToRayChart k hdim hm hprim) =
-      Φ.affineChartι k ρ.toCone ⁻¹'
-        (Set.range (Φ.affineChartι k ⟨⊥, Φ.bot_mem ρ.toCone.property⟩))ᶜ := by
-  rw [orbitToRayChart, preimage_compl_range_zeroChart]
-  exact (range_comap_of_surjective _ _ (ρ.orbitCoordinateMap_surjective k
-    hdim hm hprim)).trans (congrArg (fun I : Ideal R ↦ PrimeSpectrum.zeroLocus (I : Set R))
-      (ρ.ker_orbitCoordinateMap k hdim hm hprim))
+  apply ρ.binomialCenterToRayChart_injective (k := k) hdim hm hprim
+  simpa only [binomialCenter, cancel_mono] using h
 
 open Scheme.IdealSheafData in
 private theorem boundaryIdeal_comap_rayChart (hdim : Module.finrank ℤ N = 2)
     (hm : m v = 0) (hprim : Function.Surjective m) :
     (Φ.toricBoundaryIdeal k ⟨ρ.toCone⟩).comap (Φ.affineChartι k ρ.toCone) =
-      (ρ.orbitToRayChart k hdim hm hprim).ker := by
-  let f := ρ.orbitToRayChart k hdim hm hprim
+      (ρ.orbitToRayChart (k := k) hdim hm hprim).ker := by
+  let f := ρ.orbitToRayChart (k := k) hdim hm hprim
   rw [toricBoundaryIdeal_def k, comap_vanishingIdeal_of_isOpenImmersion]
   let j := Φ.affineChartι k ⟨⊥, Φ.bot_mem ρ.toCone.property⟩
   have hclosed := j.isOpenEmbedding.isOpen_range.isClosed_compl.preimage
@@ -425,17 +147,19 @@ private theorem boundaryIdeal_comap_rayChart (hdim : Module.finrank ℤ N = 2)
       (Set.range j)ᶜ, hclosed⟩ : Closeds (affineChart k Φ.lattice ρ.toCone.val)) =
       f.ker.support := by
     ext1
-    rw [f.support_ker, f.isClosedEmbedding.isClosed_range.closure_eq, range_orbitToRayChart]
+    rw [f.support_ker, f.isClosedEmbedding.isClosed_range.closure_eq,
+      ρ.range_orbitToRayChart (k := k) hdim hm hprim]
     rfl
   exact (congrArg vanishingIdeal hZ).trans f.ker_eq_vanishingIdeal_support.symm
 
 private theorem boundaryIdeal_le_ker_orbit_comp (hdim : Module.finrank ℤ N = 2)
     (hm : m v = 0) (hprim : Function.Surjective m) :
     Φ.toricBoundaryIdeal k ⟨ρ.toCone⟩ ≤
-      (ρ.orbitToRayChart k hdim hm hprim ≫ Φ.affineChartι k ρ.toCone).ker := by
+      (ρ.orbitToRayChart (k := k) hdim hm hprim ≫ Φ.affineChartι k ρ.toCone).ker := by
   rw [toricBoundaryIdeal_def k]
   apply Scheme.IdealSheafData.vanishingIdeal_le_ker_of_range_subset
-  rw [Scheme.Hom.comp_base, TopCat.coe_comp, Set.range_comp, range_orbitToRayChart]
+  rw [Scheme.Hom.comp_base, TopCat.coe_comp, Set.range_comp,
+    ρ.range_orbitToRayChart (k := k) hdim hm hprim]
   exact Set.image_preimage_subset _ _
 
 /-- The orbit is a chart of the reduced boundary, obtained by restricting the affine ray chart. -/
@@ -443,7 +167,7 @@ def orbitToBoundary (hdim : Module.finrank ℤ N = 2)
     (hm : m v = 0) (hprim : Function.Surjective m) :
     Spec (.of (LaurentPolynomial k)) ⟶ (Φ.toricBoundaryIdeal k ⟨ρ.toCone⟩).subscheme :=
   IsClosedImmersion.lift (Φ.toricBoundaryIdeal k ⟨ρ.toCone⟩).subschemeι
-    (ρ.orbitToRayChart k hdim hm hprim ≫ Φ.affineChartι k ρ.toCone)
+    (ρ.orbitToRayChart (k := k) hdim hm hprim ≫ Φ.affineChartι k ρ.toCone)
     (by
       rw [Scheme.IdealSheafData.ker_subschemeι]
       exact boundaryIdeal_le_ker_orbit_comp ρ k hdim hm hprim)
@@ -453,7 +177,7 @@ def orbitToBoundary (hdim : Module.finrank ℤ N = 2)
 theorem orbitToBoundary_comp_subschemeι (hdim : Module.finrank ℤ N = 2)
     (hm : m v = 0) (hprim : Function.Surjective m) :
     ρ.orbitToBoundary k hdim hm hprim ≫ (Φ.toricBoundaryIdeal k ⟨ρ.toCone⟩).subschemeι =
-      ρ.orbitToRayChart k hdim hm hprim ≫ Φ.affineChartι k ρ.toCone :=
+      ρ.orbitToRayChart (k := k) hdim hm hprim ≫ Φ.affineChartι k ρ.toCone :=
   IsClosedImmersion.lift_fac _ _ _
 
 /-- The toric structure map on the ray orbit is the structure map of the Laurent ring. -/
@@ -463,17 +187,12 @@ theorem orbitToBoundary_comp_finiteFanSchemeToSpec
         Φ.finiteFanSchemeToSpec k =
       Spec.map (CommRingCat.ofHom (algebraMap k (LaurentPolynomial k))) := by
   rw [orbitToBoundary_comp_subschemeι_assoc,
-    Φ.affineChartι_finiteFanSchemeToSpec k, orbitToRayChart_def, ← Spec.map_comp]
-  apply congrArg Spec.map
-  apply CommRingCat.hom_ext
-  apply RingHom.ext
-  intro a
-  exact (ρ.orbitCoordinateMap k hdim hm hprim).commutes a
+    Φ.affineChartι_finiteFanSchemeToSpec k, orbitToRayChart_comp_specAlgebraMap]
 
 /-- The affine ray orbit is the scheme-theoretic restriction of the boundary to the ray chart. -/
 theorem isPullback_orbitToBoundary (hdim : Module.finrank ℤ N = 2)
     (hm : m v = 0) (hprim : Function.Surjective m) :
-    IsPullback (ρ.orbitToRayChart k hdim hm hprim) (ρ.orbitToBoundary k hdim hm hprim)
+    IsPullback (ρ.orbitToRayChart (k := k) hdim hm hprim) (ρ.orbitToBoundary k hdim hm hprim)
       (Φ.affineChartι k ρ.toCone) (Φ.toricBoundaryIdeal k ⟨ρ.toCone⟩).subschemeι := by
   apply isPullback_of_isClosedImmersion
   · exact (ρ.orbitToBoundary_comp_subschemeι k hdim hm hprim).symm
@@ -508,9 +227,9 @@ theorem binomialCenterOnBoundary_comp_subschemeι (hdim : Module.finrank ℤ N =
     (hm : m v = 0) (hprim : Function.Surjective m) (c : kˣ) :
     ρ.binomialCenterOnBoundary k hdim hm hprim c ≫ (Φ.toricBoundaryIdeal k ⟨ρ.toCone⟩).subschemeι =
       ρ.binomialCenter k hdim hm hprim c := by
-  rw [binomialCenterOnBoundary, Category.assoc, orbitToBoundary_comp_subschemeι, ← Category.assoc,
-    orbitToRayChart, ← Spec.map_comp, binomialCenter, binomialCenterEval]
-  rfl
+  rw [binomialCenterOnBoundary, Category.assoc, orbitToBoundary_comp_subschemeι,
+    binomialCenter, binomialCenterToRayChart_eq_comp]
+  simp only [Category.assoc]
 
 /-- Negating the orbit character and inverting the parameter leaves the section of the
 reduced boundary unchanged. -/

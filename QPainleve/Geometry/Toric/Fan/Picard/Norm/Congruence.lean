@@ -9,7 +9,7 @@ public import QPainleve.Geometry.Toric.Fan.Picard.Norm.Formula
 
 import Mathlib.Algebra.BigOperators.ModEq
 import QPainleve.Geometry.Toric.Fan.CyclicOrder.Basic
-import QPainleve.Geometry.Toric.BaseChange.Fan
+import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
 
 /-!
 # The norm congruence for toric blowup markings

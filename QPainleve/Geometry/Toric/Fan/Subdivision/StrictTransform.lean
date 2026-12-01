@@ -10,7 +10,7 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.Basic
 public import QPainleve.Geometry.Toric.Fan.Boundary.Subdivision
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.PointClosure
-import QPainleve.Geometry.Toric.BaseChange.Fan
+import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
 
 /-!
 # Strict transforms of shared rays on point resolutions

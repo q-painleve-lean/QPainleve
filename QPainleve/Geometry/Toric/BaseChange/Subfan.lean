@@ -5,11 +5,10 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.BaseChange.FanMap
+public import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
+public import QPainleve.Geometry.Toric.BaseChange.Fan.Map
 public import TauCeti.Geometry.Toric.Algebraic.Fan.Preimage
 public import TauCeti.Geometry.Toric.Algebraic.Fan.Subdivision
-
-import Mathlib.AlgebraicGeometry.Morphisms.IsIso
 
 /-!
 # Open subfans of toric schemes over a coefficient ring
@@ -92,37 +91,6 @@ instance isOpenImmersion_subfanInclusion_finiteFanSchemeHom :
 
 end TauCeti.Toric.Fan
 
-namespace TauCeti.Toric.Fan
-
-section Cone
-
-variable {N : Type u} {V : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
-  {i : N →+ V}
-
-/-- If every cone is a face of `σ`, its chart is the entire fan scheme. -/
-theorem isIso_affineChartι_of_forall_le (A : Type u) [CommRing A]
-    (Φ : Fan i) (σ : Φ.cones) (hσ : ∀ τ : Φ.cones, τ ≤ σ) :
-    IsIso (Φ.affineChartι A σ) := by
-  have hs : Function.Surjective (Φ.affineChartι A σ) := by
-    intro x
-    obtain ⟨τ, y, rfl⟩ := Φ.exists_affineChartι_apply_eq A x
-    let hτ := Φ.isFaceOf_of_le σ.property τ.property (hσ τ)
-    refine ⟨faceAffineChartMap A Φ.lattice hτ y, ?_⟩
-    rw [← Scheme.Hom.comp_apply, Φ.faceAffineChartMap_comp_affineChartι A
-      (τ := τ) (σ := σ) hτ]
-  exact (isIso_iff_isOpenImmersion_and_surjective _).2 ⟨inferInstance, ⟨hs⟩⟩
-
-/-- The chart of the maximal cone identifies the scheme of its face fan. -/
-theorem isIso_affineChartι_ofCone (A : Type u) [CommRing A] {σ : PointedCone ℝ V}
-    (hi : IsIntegralLattice i) (hσ : IsToricCone i σ) :
-    IsIso ((Fan.ofCone hi hσ).affineChartι A ⟨σ, (Fan.mem_ofCone_cones hi hσ).2 (.refl σ)⟩) :=
-  (Fan.ofCone hi hσ).isIso_affineChartι_of_forall_le A _ fun τ ↦
-    ((Fan.mem_ofCone_cones hi hσ).mp τ.property).le
-
-end Cone
-
-end TauCeti.Toric.Fan
-
 namespace TauCeti.Toric
 
 universe u
@@ -149,25 +117,6 @@ theorem preimage_range_faceAffineChartMap_inf_ker {σ : PointedCone ℝ V} {τ :
   rw [Ideal.mem_comap, CommRingCat.hom_ofHom, AlgHom.toRingHom_eq_coe, RingHom.coe_coe,
     mapDomainAlgHom_apply, mapDomain_single]
   rfl
-
-/-- The charts of two cones intersect in the chart of their common face. -/
-theorem Fan.range_affineChartι_inter (Φ : Fan i) (σ τ : Φ.cones) :
-    Set.range (Φ.affineChartι R σ) ∩ Set.range (Φ.affineChartι R τ) =
-      Set.range (Φ.affineChartι R (σ ⊓ τ)) := by
-  ext x
-  constructor
-  · rintro ⟨⟨y, rfl⟩, ⟨z, hz⟩⟩
-    obtain ⟨w, hw, -⟩ := (Φ.affineChartι_apply_eq_affineChartι_apply_iff R y z).mp hz.symm
-    exact ⟨w, by rw [← Φ.faceAffineChartMap_comp_affineChartι R
-      (Φ.inf_isFaceOf_left σ.property τ.property), Scheme.Hom.comp_apply, hw]⟩
-  · rintro ⟨w, rfl⟩
-    constructor
-    · rw [← Φ.faceAffineChartMap_comp_affineChartι R (τ := σ ⊓ τ) (σ := σ)
-        (Φ.inf_isFaceOf_left σ.property τ.property), Scheme.Hom.comp_apply]
-      exact Set.mem_range_self _
-    · rw [← Φ.faceAffineChartMap_comp_affineChartι R (τ := σ ⊓ τ) (σ := τ)
-        (Φ.inf_isFaceOf_right σ.property τ.property), Scheme.Hom.comp_apply]
-      exact Set.mem_range_self _
 
 namespace FanHom
 

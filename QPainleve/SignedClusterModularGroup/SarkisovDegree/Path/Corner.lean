@@ -227,7 +227,8 @@ theorem exists_sarkisov_path_of_toric_corner [X[k₀,Φ].IsProjectiveOver k₀]
       (Z : Scheme) (U : BlowupTower X[k₀,B.fan] (1 + n) Z)
       (hU : IsClosedPointTower X[k₀,B.fan] U) (k : Y ≅ Z),
       @Quiver.Path.length _ Fan.LogarithmicProjection.sarkisovQuiver A B path = 2 ∧
-      path.rationalMap = (A.fan.denseTorusPartialIso k₀ B.fan).toRationalMap ∧
+      path.rationalMap = (Scheme.PartialIso.ofDenseOpenImmersions
+        (Fan.zeroConeChartι k₀ A.fan) (Fan.zeroConeChartι k₀ B.fan)).toRationalMap ∧
       B.hom = k.hom ≫ U.toBase ∧ X[k₀,B.fan].IsProjectiveOver k₀ ∧
       (k.inv ≫ g) ≫ (P ↘ S) = U.toBase ≫ f[B.fan] ∧
       Scheme.BirationalOver (k.inv ≫ g) (𝟙 P) ∧

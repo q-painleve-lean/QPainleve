@@ -5,8 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Fan.Picard.Hirzebruch
-public import QPainleve.Geometry.Toric.Fan.StarSubdivision.ProjectivePlane
+public import QPainleve.Geometry.Toric.Fan.Hirzebruch.Corner
+public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Generators
 
 import QPainleve.Geometry.Toric.Fan.ProjectiveSpace.Ray
 

@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Ramification
 public import QPainleve.Geometry.Toric.BaseChange.Boundary
-public import QPainleve.Geometry.Toric.BaseChange.Fan
+public import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
 public import QPainleve.Geometry.Toric.Fan.Subdivision.FunctionField
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.PoleIdeal
