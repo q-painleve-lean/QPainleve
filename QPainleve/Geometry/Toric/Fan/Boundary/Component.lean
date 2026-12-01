@@ -109,11 +109,8 @@ private theorem comap_rayBoundaryIdeal_eq_ker_orbitToRayChart :
   let r := ρ.toToricRay Φ σ le_rfl
   let e := AddMonoidAlgebra.toMultiplicativeAlgEquiv ℂ ℂ (dualSemigroup Φ.lattice σ.val)
   have hmap : (rayChartIdeal Φ.lattice hσ r ℂ).map e.toRingEquiv =
-      rayIdeal Φ.lattice hσ r := by
-    obtain ⟨l, b, hb⟩ := (Fan.isRegular_iff.1 hΦ _ σ.property).exists_basis_sum
-    rw [rayChartIdeal_eq_span_rayCoordinate _ _ _ _ hb, rayIdeal_eq_span _ _ hb,
-      Ideal.map_span, Set.image_singleton]
-    simp [e, MonoidAlgebra.of_apply]
+      rayIdeal Φ.lattice hσ r :=
+    rayChartIdeal_map_toMultiplicative Φ.lattice hσ r
   let t := chartIso
   let f := ρ.orbitToRayChart (k := ℂ) hdim hm hprim
   have hpb : IsPullback (f ≫ t.hom) (𝟙 _) t.inv f :=

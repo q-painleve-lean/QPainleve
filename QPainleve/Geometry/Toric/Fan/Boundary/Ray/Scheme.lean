@@ -41,6 +41,16 @@ theorem orbitToRayChart_def :
       Spec.map (CommRingCat.ofHom (ρ.orbitCoordinateMap k hdim hm hp).toRingHom) :=
   (rfl)
 
+/-- The affine ray orbit morphism respects the structure maps to the coefficient spectrum. -/
+@[reassoc (attr := simp)]
+theorem orbitToRayChart_comp_specAlgebraMap :
+    ρ.orbitToRayChart (k := k) hdim hm hp ≫
+      Spec.algebraMap k (affineChartRing k Φ.lattice ρ.toCone.val) =
+        Spec.algebraMap k (LaurentPolynomial k) := by
+  rw [orbitToRayChart_def, ← Spec.map_comp, ← CommRingCat.ofHom_comp]
+  exact congrArg (fun f ↦ Spec.map (CommRingCat.ofHom f))
+    (ρ.orbitCoordinateMap k hdim hm hp).comp_algebraMap
+
 /-- The coordinate restriction is surjective, so the ray orbit is a closed subscheme. -/
 instance isClosedImmersion_orbitToRayChart :
     IsClosedImmersion (orbitToRayChart (k := k) ρ hdim hm hp) :=
@@ -129,6 +139,17 @@ theorem binomialCenterToRayChart_def (c : kˣ) :
     ρ.binomialCenterToRayChart hdim hm hp c =
       Spec.map (CommRingCat.ofHom (ρ.binomialCenterEval k hdim hm hp c).toRingHom) :=
   (rfl)
+
+/-- The binomial center is a section of the affine ray chart's structure map. -/
+@[reassoc (attr := simp)]
+theorem binomialCenterToRayChart_comp_specAlgebraMap (c : kˣ) :
+    ρ.binomialCenterToRayChart hdim hm hp c ≫
+      Spec.algebraMap k (affineChartRing k Φ.lattice ρ.toCone.val) = 𝟙 (Spec (.of k)) := by
+  rw [binomialCenterToRayChart_def, ← Spec.map_comp, ← CommRingCat.ofHom_comp]
+  simpa only [AlgHom.toRingHom_eq_coe, Algebra.algebraMap_self, CommRingCat.ofHom_id,
+    Spec.map_id] using
+    congrArg (fun f ↦ Spec.map (CommRingCat.ofHom f))
+      (ρ.binomialCenterEval k hdim hm hp c).comp_algebraMap
 
 /-- In the affine ray chart, the binomial section factors through the ray orbit. -/
 theorem binomialCenterToRayChart_eq_comp (c : kˣ) :
