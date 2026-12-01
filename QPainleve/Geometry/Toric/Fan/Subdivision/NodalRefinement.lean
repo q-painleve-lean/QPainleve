@@ -162,27 +162,8 @@ private theorem exists_pointBlowup_internalBlowupTower_of_node
   have hnode : (D).IsNodeOfReducedBoundary s[Φ] ((D).subschemeι q) :=
     (isNodeOfReducedBoundary_iff_of_isReduced _ _ _).mpr ⟨q, rfl, hq⟩
   have hdim := (Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)
-  let eΦ := Φ.finiteFanSchemeComplexIso
-  let x := eΦ.inv ((D).subschemeι q)
-  have heq : eΦ.hom x = ((D).subschemeι q) := (Scheme.homeoOfIso eΦ).apply_symm_apply _
-  let boundary := Φ.boundaryIdeal hc.nonempty_cones
-  have hn' := (boundary.isNodeOfReducedBoundary_comap_iff_of_isOpenImmersion
-    Φ.algebraicRealizationStructureMap eΦ.hom x).mpr (heq.symm ▸ hnode)
-  rw [Φ.comap_boundaryIdeal_finiteFanSchemeComplexIso hc.nonempty_cones,
-    Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap] at hn'
-  have hcone := (Φ.isNodeOfReducedBoundary_iff_existsUnique_twoRayCone ℂ hΦ hc hdim).mp hn'
-  have hpoint (σ : Φ.cones) :
-      Φ.distinguishedSection (R := ℂ) σ (IsLocalRing.closedPoint ℂ) = x ↔
-      Φ.distinguishedPointHom σ (IsLocalRing.closedPoint ℂ) = ((D).subschemeι q) := by
-    have heval : eΦ.hom (Φ.distinguishedSection (R := ℂ) σ (IsLocalRing.closedPoint ℂ)) =
-        Φ.distinguishedPointHom σ (IsLocalRing.closedPoint ℂ) := by
-      change (Φ.distinguishedSection (R := ℂ) σ ≫ Φ.finiteFanSchemeComplexIso.hom)
-        (IsLocalRing.closedPoint ℂ) = _
-      rw [Φ.distinguishedSection_comp_finiteFanSchemeComplexIso_hom]
-    exact eΦ.hom.isOpenEmbedding.injective.eq_iff.symm.trans (by
-      rw [heval, heq])
-  obtain ⟨σ, ⟨hσ, hσx⟩, -⟩ := hcone
-  have hx := (hpoint σ).mp hσx
+  obtain ⟨σ, ⟨hσ, hx⟩, -⟩ :=
+    (Φ.isNodeOfReducedBoundary_boundaryIdeal_iff_existsUnique_twoRayCone hΦ hc hdim).mp hnode
   let v := Φ.distinguishedPointHom σ
   let K := v.ker
   have hv : IsClosedImmersion v := Φ.isClosedImmersion_distinguishedPointHom σ
@@ -203,6 +184,7 @@ private theorem exists_pointBlowup_internalBlowupTower_of_node
   obtain ⟨h₀, d₀, -, hd₀, -⟩ := Φ.exists_iso_blowup_starSubdivisionAlong ℂ hΦ σ hdim hσ
   let Ψ := Φ.starSubdivisionAlong hΦ σ.property
   let H := Φ.starSubdivisionAlong_isSubdivision hΦ σ.property h₀
+  let eΦ := Φ.finiteFanSchemeComplexIso
   have hK : K.comap eΦ.hom = (Φ.distinguishedSection (R := ℂ) σ).ker := by
     change (Φ.distinguishedPointHom σ).ker.comap Φ.finiteFanSchemeComplexIso.hom = _
     rw [← Φ.distinguishedSection_comp_finiteFanSchemeComplexIso_hom σ,

@@ -212,14 +212,7 @@ theorem rayBoundarySelfIntersection_eq_of_octagon (hΦ : Φ.IsRegular) (hc : Φ.
     letI : Nonempty Φ.cones := hc.nonempty_cones
     Φ.rayBoundarySelfIntersection hΦ (v j) = if j.val % 2 = 0 then -2 else -1 := by
   let : Φ.algebraicRealization.IsProjectiveOver ℂ :=
-    by
-      let : (Φ.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
-        Φ.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
-          hΦ hc b₂
-      let e := Φ.finiteFanSchemeComplexIso
-      let : e.hom.IsOver (Spec (.of ℂ)) :=
-        ⟨Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
-      exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
+    Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b₂
   have hpair (a : ZMod 8) :
       Basis.detDualEquiv b₂ (v a).primitiveGenerator (v (a + 1)).primitiveGenerator = 1 ∧
         ∃ σ : Φ.cones, (v a).toCone ≤ σ ∧ (v (a + 1)).toCone ≤ σ :=

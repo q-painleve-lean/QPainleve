@@ -57,14 +57,7 @@ theorem HasToricPresentation.genus_blowupComponent_eq_zero
     rw [R.over_eq_subschemeι_comp]
     exact hT.prestableFamily_radical_comap_toBase hD
   let : Φ.algebraicRealization.IsProjectiveOver ℂ :=
-    by
-      let : (Φ.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
-        Φ.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
-          hΦ hc b
-      let e := Φ.finiteFanSchemeComplexIso
-      let : e.hom.IsOver (Spec (.of ℂ)) :=
-        ⟨Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
-      exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
+    Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
   let : IsProper Φ.algebraicRealizationStructureMap := by
     rw [← Φ.algebraicRealization_over]
     infer_instance

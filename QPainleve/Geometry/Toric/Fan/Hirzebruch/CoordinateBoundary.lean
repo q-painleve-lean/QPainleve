@@ -103,14 +103,7 @@ private theorem isIso_hirzebruch_ruling_invariant_section (hc : Φ.IsComplete) (
     IsIso (I[(![0, 2] : Fin 2 → Fin 4) k].subschemeι ≫ q) := by
   classical
   let : (X).IsProjectiveOver ℂ :=
-    by
-      let : (Φ.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
-        Φ.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
-          hΦ hc b
-      let e := Φ.finiteFanSchemeComplexIso
-      let : e.hom.IsOver (Spec (.of ℂ)) :=
-        ⟨Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
-      exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
+    Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
   have hdim : finrank ℤ N = 2 := (finrank_eq_card_basis b).trans (Fintype.card_fin 2)
   let : SmoothOfRelativeDimension 2 (X ↘ S) := by
     rw [algebraicRealization_over]

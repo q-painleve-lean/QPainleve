@@ -5,10 +5,14 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import Mathlib.AlgebraicGeometry.IdealSheaf.Functorial
 public import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
 public import QPainleve.Geometry.Toric.BaseChange.Fan.Map
 public import QPainleve.Geometry.Toric.Fan.Equiv
+public import TauCeti.Geometry.Toric.Algebraic.Fan.Subdivision
 
+import QPainleve.Geometry.Toric.Cone.TwoDimensional
+import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 import TauCeti.AlgebraicGeometry.IdealSheaf.Section
 import TauCeti.AlgebraicGeometry.RationalPoint.Basic
 
@@ -22,6 +26,7 @@ at one when their characters vanish on the face and at zero otherwise.
 public noncomputable section
 
 open AlgebraicGeometry CategoryTheory AddMonoidAlgebra Multiplicative
+open AlgebraicGeometry.Scheme.IdealSheafData
 open TauCeti.AlgebraicGeometry
 
 namespace TauCeti.Toric
@@ -161,6 +166,33 @@ theorem distinguishedSection_mem_range_affineChartι_iff (σ τ : Φ.cones) (x :
     rw [← Scheme.Hom.comp_apply, Φ.faceAffineChartMap_comp_affineChartι R (τ := σ) (σ := τ) hf,
       distinguishedSection_def, Scheme.Hom.comp_apply]
 
+/-- On its own chart, the kernel of a distinguished section is the ideal of
+the affine face evaluation. -/
+theorem comap_ker_distinguishedSection (σ : Φ.cones) :
+    (Φ.distinguishedSection (R := R) σ).ker.comap (Φ.affineChartι R σ) =
+      ofIdealTop ((RingHom.ker
+        (facePointAlgebraHom Φ.lattice (⊤ : σ.val.Face) R).toRingHom).map
+        (Scheme.ΓSpecIso (.of (affineChartRing R Φ.lattice σ.val))).inv.hom) := by
+  let p := Spec.map
+    (CommRingCat.ofHom (facePointAlgebraHom Φ.lattice (⊤ : σ.val.Face) R).toRingHom)
+  have hp : IsPullback p (𝟙 _) (Φ.affineChartι R σ) (Φ.distinguishedSection (R := R) σ) :=
+    IsPullback.of_vert_isIso_mono ⟨by simp [p, distinguishedSection_def]⟩
+  rw [← ker_eq_comap_of_isPullback _ hp, Scheme.Hom.ker_Spec_map]
+  rfl
+
+/-- The kernel of a distinguished section restricts to the unit ideal on a chart
+whose cone does not contain the section's cone. -/
+theorem comap_ker_distinguishedSection_otherChart (σ τ : Φ.cones)
+    (hστ : ¬ σ ≤ τ) :
+    (Φ.distinguishedSection (R := R) σ).ker.comap (Φ.affineChartι R τ) = ⊤ := by
+  rw [← support_eq_bot_iff]
+  apply SetLike.coe_injective
+  rw [support_comap, TopologicalSpace.Closeds.coe_preimage,
+    (Φ.distinguishedSection (R := R) σ).support_ker,
+    (Φ.distinguishedSection (R := R) σ).isClosedEmbedding.isClosed_range.closure_eq]
+  exact Set.eq_empty_iff_forall_notMem.mpr fun x ⟨y, hy⟩ ↦
+    hστ ((Φ.distinguishedSection_mem_range_affineChartι_iff σ τ y).1 ⟨x, hy.symm⟩)
+
 end Fan
 
 end TauCeti.Toric
@@ -224,6 +256,32 @@ theorem distinguishedSection_comp_finiteFanSchemeHom_of_span_eq (f : FanHom Φ �
   exact congrArg (fun g ↦ Spec.map (CommRingCat.ofHom g) ≫ Ψ.affineChartι R τ) hr
 
 end TauCeti.Toric.FanHom
+
+namespace TauCeti.Toric.Fan
+
+universe u
+
+variable (R : Type u) [CommRing R] {N : Type u} {V : Type*}
+  [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
+  {i : N →+ V} {Φ Ψ : Fan i}
+
+/-- The subdivision projection takes the distinguished point of a two-ray
+regular cone to the distinguished point of the cone containing it. -/
+@[reassoc]
+theorem IsSubdivision.distinguishedSection_comp_finiteFanSchemeHom_of_le_of_card_toricRay_eq_two
+    (h : Φ.IsSubdivision Ψ) (hΦ : Φ.IsRegular) (hN : Module.finrank ℤ N = 2)
+    {σ : Φ.cones} {τ : Ψ.cones} (hσ : Nat.card (ToricRay σ.val) = 2) (hle : σ.val ≤ τ.val) :
+    Φ.distinguishedSection (R := R) σ ≫ h.toFanHom.finiteFanSchemeHom R =
+      Ψ.distinguishedSection (R := R) τ := by
+  have hspan := ((isRegular_iff.mp hΦ) _ σ.property).span_eq_top_of_card_toricRay_eq_two
+    Φ.lattice hN hσ
+  apply h.toFanHom.distinguishedSection_comp_finiteFanSchemeHom_of_span_eq R σ τ
+  · rw [h.toFanHom_realMap, LinearMap.id_coe]
+    exact fun _ hx ↦ hle hx
+  · rw [h.toFanHom_realMap, LinearMap.id_coe, Set.image_id, hspan]
+    exact (top_unique (hspan ▸ Submodule.span_mono hle)).symm
+
+end TauCeti.Toric.Fan
 
 namespace TauCeti.Toric.FanEquiv
 

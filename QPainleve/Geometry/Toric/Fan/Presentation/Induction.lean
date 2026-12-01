@@ -86,14 +86,8 @@ private theorem exists_numbering_on_fan_model
           (PEmpty.elim : PEmpty.{1} → ((D.comap e.hom).subscheme ↘ S).smoothLocus) m) := by
   let : SmoothOfRelativeDimension 2 (X[Φ] ↘ S) := smoothOfRelativeDimension_two hΦ d
   let : Nonempty Φ.cones := hc.nonempty_cones
-  let : X[Φ].IsProjectiveOver ℂ := by
-    let : (Φ.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
-      Φ.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
-        hΦ hc d
-    let e := Φ.finiteFanSchemeComplexIso
-    let : e.hom.IsOver (Spec (.of ℂ)) :=
-      ⟨Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
-    exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
+  let : X[Φ].IsProjectiveOver ℂ :=
+    Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc d
   let : Smooth (X[Φ] ↘ S) := SmoothOfRelativeDimension.smooth 2 _
   have he' : e.inv ≫ X[Φ] ↘ S = X ↘ S := by
     rw [algebraicRealization_over, ← he, Iso.inv_hom_id_assoc]
@@ -123,14 +117,8 @@ private theorem hasToricPresentation_of_hirzebruch
   induction l using Nat.strong_induction_on generalizing Φ d k n ι with
   | ind l ih =>
     let : Nonempty Φ.cones := hc.nonempty_cones
-    let : X[Φ].IsProjectiveOver ℂ := by
-      let : (Φ.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
-        Φ.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
-          hΦ hc d
-      let e := Φ.finiteFanSchemeComplexIso
-      let : e.hom.IsOver (Spec (.of ℂ)) :=
-        ⟨Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
-      exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
+    let : X[Φ].IsProjectiveOver ℂ :=
+      Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc d
     let : Smooth (X[Φ] ↘ S) := SmoothOfRelativeDimension.smooth 2 _
     let : IsNoetherian X[Φ] := isNoetherian_of_finiteType (X[Φ] ↘ S)
     let hRat : Scheme.IsRationalOver (X[Φ] ↘ S) :=

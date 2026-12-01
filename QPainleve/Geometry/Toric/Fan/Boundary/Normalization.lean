@@ -65,21 +65,7 @@ private theorem comp_blowupToBase_mem_singularLocus_of_distinguishedPointHom
   have : IsReduced C := hn.isReduced
   obtain ⟨z, hz, hnz⟩ := ((D).isNodeOfReducedBoundary_iff_of_isReduced
     Φ.algebraicRealizationStructureMap _).mp
-    ((by
-      let e := Φ.finiteFanSchemeComplexIso
-      let x := Φ.distinguishedSection (R := ℂ) σ (IsLocalRing.closedPoint ℂ)
-      have hx : e.hom x = Φ.distinguishedPointHom σ (IsLocalRing.closedPoint ℂ) := by
-        change (Φ.distinguishedSection (R := ℂ) σ ≫ Φ.finiteFanSchemeComplexIso.hom)
-          (IsLocalRing.closedPoint ℂ) = _
-        rw [Φ.distinguishedSection_comp_finiteFanSchemeComplexIso_hom]
-      rw [← hx]
-      apply ((Φ.boundaryIdeal ⟨σ⟩).isNodeOfReducedBoundary_comap_iff_of_isOpenImmersion
-        Φ.algebraicRealizationStructureMap e.hom x).mp
-      rw [Φ.comap_boundaryIdeal_finiteFanSchemeComplexIso ⟨σ⟩,
-        Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap]
-      exact Φ.isNodeOfReducedBoundary_distinguishedSection ℂ hΦ σ hdim hc
-      : (Φ.boundaryIdeal ⟨σ⟩).IsNodeOfReducedBoundary Φ.algebraicRealizationStructureMap
-        (Φ.distinguishedPointHom σ (IsLocalRing.closedPoint ℂ))))
+    (Φ.isNodeOfReducedBoundary_distinguishedPoint hΦ σ hdim hc)
   have hx : (l ≫ ν) x = z := by
     apply (D).subschemeι.isClosedEmbedding.injective
     have he := congrArg (fun f : base ⟶ X ↦ f x)

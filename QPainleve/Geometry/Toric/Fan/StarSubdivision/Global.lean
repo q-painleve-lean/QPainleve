@@ -153,30 +153,6 @@ private theorem exists_isPullback_starSubdivisionAlong_otherChart
     Φ.mem_starSubdivisionAlong_cones_of_not_le hΦ σ.property τ.property hστ
   exact ⟨_, (F).isPullback_affineChartι k hτ τ.property⟩
 
-private theorem comap_ker_distinguishedSection :
-    (I).comap (Φ.affineChartι k σ) =
-      ofIdealTop ((J).map
-        (Scheme.ΓSpecIso (.of (affineChartRing k Φ.lattice σ.val))).inv.hom) := by
-  let p := Spec.map
-    (CommRingCat.ofHom (facePointAlgebraHom Φ.lattice (⊤ : σ.val.Face) k).toRingHom)
-  have hclosed := Φ.isClosedImmersion_distinguishedSection (R := k) σ
-  have hp : IsPullback p (𝟙 _) (Φ.affineChartι k σ) (Φ.distinguishedSection (R := k) σ) :=
-    IsPullback.of_vert_isIso_mono ⟨by simp [p, distinguishedSection_def]⟩
-  rw [← ker_eq_comap_of_isPullback _ hp, Scheme.Hom.ker_Spec_map]
-  rfl
-
-private theorem comap_ker_distinguishedSection_otherChart (τ : Φ.cones)
-    (hστ : ¬ σ ≤ τ) :
-    (I).comap (Φ.affineChartι k τ) = ⊤ := by
-  have hclosed := Φ.isClosedImmersion_distinguishedSection (R := k) σ
-  rw [← support_eq_bot_iff]
-  apply SetLike.coe_injective
-  rw [support_comap, TopologicalSpace.Closeds.coe_preimage,
-    (Φ.distinguishedSection (R := k) σ).support_ker,
-    (Φ.distinguishedSection (R := k) σ).isClosedEmbedding.isClosed_range.closure_eq]
-  exact Set.eq_empty_iff_forall_notMem.mpr fun x ⟨y, hy⟩ ↦
-    hστ ((Φ.distinguishedSection_mem_range_affineChartι_iff σ τ y).1 ⟨x, hy.symm⟩)
-
 include hΦ hN hc in
 private theorem exists_starSubdivisionAlong_localComparison (τ : Φ.cones) :
     ∃ (W : Scheme) (a : W ⟶ Fan.finiteFanScheme k Ψ) (b : W ⟶ (I).blowup)
@@ -186,13 +162,14 @@ private theorem exists_starSubdivisionAlong_localComparison (τ : Φ.cones) :
   · subst τ
     obtain ⟨a, ha⟩ := exists_isPullback_starSubdivisionAlong_rees k hΦ σ hN hc h₀
     obtain ⟨b, hb⟩ := (I).exists_isPullback_toSpecCoeff_reesAlgebra
-      (Φ.affineChartι k σ) (J) (comap_ker_distinguishedSection k σ)
+      (Φ.affineChartι k σ) (J) (Φ.comap_ker_distinguishedSection (R := k) σ)
     exact ⟨_, a, b, _, ha, hb⟩
   · have hστ : ¬ σ ≤ τ := fun h ↦ ht (eq_of_le_fullCone hΦ hN hc h)
     obtain ⟨a, ha⟩ := exists_isPullback_starSubdivisionAlong_otherChart k hΦ σ h₀ τ hστ
     let j := Φ.affineChartι k τ
     have : IsOpenImmersion j := Fan.isOpenImmersion_affineChartι k τ
-    have hjtop : (I).comap j = ⊤ := comap_ker_distinguishedSection_otherChart k σ τ hστ
+    have hjtop : (I).comap j = ⊤ :=
+      Φ.comap_ker_distinguishedSection_otherChart (R := k) σ τ hστ
     have hj : ((I).comap j).IsEffectiveCartier := by
       rw [hjtop]
       exact isEffectiveCartier_top _
@@ -257,7 +234,7 @@ private theorem isEffectiveCartier_comap_distinguishedSection_zeroChart :
     ((I).comap (Φ.affineChartι k ⟨⊥, Φ.bot_mem σ.property⟩)).IsEffectiveCartier := by
   let τ : Φ.cones := ⟨⊥, Φ.bot_mem σ.property⟩
   have hστ : ¬ σ ≤ τ := fun h ↦ ne_bot_of_card_toricRay_eq_two hc (le_bot_iff.mp h)
-  have hcomap := comap_ker_distinguishedSection_otherChart k σ τ hστ
+  have hcomap := Φ.comap_ker_distinguishedSection_otherChart (R := k) σ τ hστ
   rw [hcomap]
   exact isEffectiveCartier_top _
 

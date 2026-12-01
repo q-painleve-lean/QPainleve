@@ -50,16 +50,7 @@ theorem exists_internalCenter_eq_ker_fromSpecResidueField
   let := hc.nonempty_cones
   let D := Φ.boundaryIdeal hc.nonempty_cones
   let s := D.subschemeι ≫ Φ.algebraicRealizationStructureMap
-  have hnodal := (by
-    let e := Φ.finiteFanSchemeComplexIso
-    apply ((Φ.boundaryIdeal hc.nonempty_cones)
-      |>.atWorstNodalOfRelativeDimensionOne_comap_iff_of_isIso
-        Φ.algebraicRealizationStructureMap e.hom).mp
-    rw [Φ.comap_boundaryIdeal_finiteFanSchemeComplexIso hc.nonempty_cones,
-      Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap]
-    exact Φ.atWorstNodalOfRelativeDimensionOne_toricBoundary ℂ hΦ hc rankTwo
-    : AtWorstNodalOfRelativeDimensionOne ((Φ.boundaryIdeal hc.nonempty_cones).subschemeι
-      ≫ Φ.algebraicRealizationStructureMap))
+  have hnodal := Φ.atWorstNodalOfRelativeDimensionOne_boundaryIdeal hΦ hc rankTwo
   have := hnodal.syntomic
   have : IsReduced D.subscheme := by
     dsimp only [D]
@@ -118,16 +109,7 @@ theorem existsUnique_internalCenter_of_mem_boundary_of_not_isNode
   let : Nonempty Φ.cones := hc.nonempty_cones
   let D := Φ.boundaryIdeal hc.nonempty_cones
   have hn' : AtWorstNodalOfRelativeDimensionOne (D.subschemeι ≫ f) :=
-    (by
-      let e := Φ.finiteFanSchemeComplexIso
-      apply ((Φ.boundaryIdeal hc.nonempty_cones)
-        |>.atWorstNodalOfRelativeDimensionOne_comap_iff_of_isIso
-          Φ.algebraicRealizationStructureMap e.hom).mp
-      rw [Φ.comap_boundaryIdeal_finiteFanSchemeComplexIso hc.nonempty_cones,
-        Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap]
-      exact Φ.atWorstNodalOfRelativeDimensionOne_toricBoundary ℂ hΦ hc rankTwo
-      : AtWorstNodalOfRelativeDimensionOne ((Φ.boundaryIdeal hc.nonempty_cones).subschemeι
-        ≫ Φ.algebraicRealizationStructureMap))
+    (Φ.atWorstNodalOfRelativeDimensionOne_boundaryIdeal hΦ hc rankTwo)
   have : IsReduced D.subscheme := by
     dsimp only [D]
     rw [Φ.boundaryIdeal_def]

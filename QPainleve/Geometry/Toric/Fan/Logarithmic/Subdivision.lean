@@ -79,16 +79,7 @@ theorem IsSubdivision.comap_boundaryIdeal_eq_mul_ramificationIdealSheaf
         hc.nonempty_cones ▸
       (Φ.isEffectiveCartier_toricBoundaryIdeal ℂ hΦ).comap
         Φ.finiteFanSchemeComplexIso.inv))
-    ((by
-      let e := Φ.finiteFanSchemeComplexIso
-      apply ((Φ.boundaryIdeal hc.nonempty_cones)
-        |>.atWorstNodalOfRelativeDimensionOne_comap_iff_of_isIso
-          Φ.algebraicRealizationStructureMap e.hom).mp
-      rw [Φ.comap_boundaryIdeal_finiteFanSchemeComplexIso hc.nonempty_cones,
-        Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap]
-      exact Φ.atWorstNodalOfRelativeDimensionOne_toricBoundary ℂ hΦ hc hN
-      : AtWorstNodalOfRelativeDimensionOne ((Φ.boundaryIdeal hc.nonempty_cones).subschemeι
-        ≫ Φ.algebraicRealizationStructureMap))) e π[H] he
+    (Φ.atWorstNodalOfRelativeDimensionOne_boundaryIdeal hΦ hc hN) e π[H] he
   rwa [H.radical_comap_boundaryIdeal inferInstance inferInstance] at h
 
 /-- The ramification ideal of a regular toric surface subdivision is effective Cartier. -/

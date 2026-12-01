@@ -73,16 +73,7 @@ theorem IsSubdivision.canonicalClass_boundaryIdeal_iff (H : Ψ.IsSubdivision Φ)
       FanHom.algebraicMap_comp_algebraicRealizationStructureMap]
   have hNodal : AtWorstNodalOfRelativeDimensionOne ((D[Φ,hc]).subschemeι ≫ s[Φ]) := by
     rw [algebraicRealization_over]
-    exact (by
-      let e := Φ.finiteFanSchemeComplexIso
-      apply ((Φ.boundaryIdeal hc.nonempty_cones)
-        |>.atWorstNodalOfRelativeDimensionOne_comap_iff_of_isIso
-          Φ.algebraicRealizationStructureMap e.hom).mp
-      rw [Φ.comap_boundaryIdeal_finiteFanSchemeComplexIso hc.nonempty_cones,
-        Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap]
-      exact Φ.atWorstNodalOfRelativeDimensionOne_toricBoundary ℂ hΦ hc hN
-      : AtWorstNodalOfRelativeDimensionOne ((Φ.boundaryIdeal hc.nonempty_cones).subschemeι
-        ≫ Φ.algebraicRealizationStructureMap))
+    exact Φ.atWorstNodalOfRelativeDimensionOne_boundaryIdeal hΦ hc hN
   have hT' := Φ.algebraicRealization_over.symm ▸ hT
   exact hT'.canonicalClass_radical_comap_toBase_iff_of_iso hD hNodal e ht hE hB
 

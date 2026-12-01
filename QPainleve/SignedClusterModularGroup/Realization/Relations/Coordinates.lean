@@ -90,14 +90,7 @@ theorem rayBoundarySelfIntersection_eq_of_rayCoordinates
     (fun j ↦ Q.fan.rayBoundarySelfIntersection Q.regular (raysFromOrigin j)) =
       toricBoundarySelfIntersection (ray ∘ (ZMod.finEquiv Q.length).symm) := by
   let : Q.fan.algebraicRealization.IsProjectiveOver ℂ :=
-    by
-      let : (Q.fan.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
-        Q.fan.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
-          Q.regular Q.complete b
-      let e := Q.fan.finiteFanSchemeComplexIso
-      let : e.hom.IsOver (Spec (.of ℂ)) :=
-        ⟨Q.fan.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
-      exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
+    Q.fan.isProjectiveOver_algebraicRealization_of_isComplete Q.regular Q.complete b
   have hpositive (j : ZMod Q.length) :
       b.detDualEquiv (raysFromOrigin j).primitiveGenerator
         (raysFromOrigin (j + 1)).primitiveGenerator = 1 ∧

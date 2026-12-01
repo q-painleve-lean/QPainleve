@@ -148,14 +148,8 @@ theorem exists_positiveSection_preparation_of_high_fiber_centers
   let := hcones
   let := hsmooth
   let := hnoeth
-  let : (X).IsProjectiveOver ℂ := by
-    let : (Φ.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
-      Φ.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
-        hΦ hc b
-    let e := Φ.finiteFanSchemeComplexIso
-    let : e.hom.IsOver (Spec (.of ℂ)) :=
-      ⟨Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
-    exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
+  let : (X).IsProjectiveOver ℂ :=
+    Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
   obtain ⟨fiber, hfiber⟩ :=
     hT.exists_fiber_embedding_of_hirzebruch_high_base_orders b e hΦ hc r hr g hg
       (hsource.trans_le fun _ ↦ Ideal.mul_le_right) hcenters

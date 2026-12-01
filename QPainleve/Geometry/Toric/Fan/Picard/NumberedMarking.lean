@@ -217,14 +217,8 @@ open Classical in
 /-- In the numbered coordinates the intersection pairing has the cyclic toric
 wall matrix on the rays and an orthogonal negative identity on the centers. -/
 theorem numberedInternalBlowupPicardMap_intersection :
-    let : (Z).IsProjectiveOver ℂ := by
-      let : (Φ.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
-        Φ.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
-          hΦ hc b
-      let e := Φ.finiteFanSchemeComplexIso
-      let : e.hom.IsOver (Spec (.of ℂ)) :=
-        ⟨Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
-      exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
+    let : (Z).IsProjectiveOver ℂ :=
+      Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
     let : (Y).Over S := ⟨(T).toBase ≫ Z ↘ S⟩
     let : (Y).IsProjectiveOver ℂ := (T).isProjectiveOver ℂ
     let : IsIntegral Y := isIntegral_internalBlowupTower b (e ∘ ρ ∘ o) c hΦ
@@ -285,14 +279,8 @@ theorem numberedInternalBlowupPicardIsometry
     (hR : R = Submodule.span ℤ (Set.range fun a : Fin 2 ↦
       Sum.elim (fun j ↦ b.repr (e j).primitiveGenerator a) 0))
     (hQ : Q.compl₁₂ R.mkQ R.mkQ = Matrix.toBilin' G) :
-    let : (Z).IsProjectiveOver ℂ := by
-      let : (Φ.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
-        Φ.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
-          hΦ hc b
-      let e := Φ.finiteFanSchemeComplexIso
-      let : e.hom.IsOver (Spec (.of ℂ)) :=
-        ⟨Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
-      exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
+    let : (Z).IsProjectiveOver ℂ :=
+      Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
     let : (Y).Over S := ⟨(T).toBase ≫ Z ↘ S⟩
     let : (Y).IsProjectiveOver ℂ := (T).isProjectiveOver ℂ
     let : IsIntegral Y := isIntegral_internalBlowupTower b (e ∘ ρ ∘ o) c hΦ

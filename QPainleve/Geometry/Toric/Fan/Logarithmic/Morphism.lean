@@ -84,16 +84,7 @@ theorem exists_toric_internal_factorization_of_poleIdeal
         hc.nonempty_cones ▸
       (Φ.isEffectiveCartier_toricBoundaryIdeal ℂ hΦ).comap
         Φ.finiteFanSchemeComplexIso.inv)) hle
-    ((by
-      let e := Φ.finiteFanSchemeComplexIso
-      apply ((Φ.boundaryIdeal hc.nonempty_cones)
-        |>.atWorstNodalOfRelativeDimensionOne_comap_iff_of_isIso
-          Φ.algebraicRealizationStructureMap e.hom).mp
-      rw [Φ.comap_boundaryIdeal_finiteFanSchemeComplexIso hc.nonempty_cones,
-        Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap]
-      exact Φ.atWorstNodalOfRelativeDimensionOne_toricBoundary ℂ hΦ hc hdim
-      : AtWorstNodalOfRelativeDimensionOne ((Φ.boundaryIdeal hc.nonempty_cones).subschemeι
-        ≫ Φ.algebraicRealizationStructureMap)))
+    (Φ.atWorstNodalOfRelativeDimensionOne_boundaryIdeal hΦ hc hdim)
   obtain ⟨Ψ, hΨ, H, ρ, u, g, a, hbase, hboundary, ha, hcenter⟩ :=
     Φ.exists_toric_internal_factorization b hΦ hc ht
   refine ⟨m, c, ht, Ψ, hΨ, H, ρ, u, g ≪≫ e.symm, a, ?_, ?_, ha, hcenter⟩

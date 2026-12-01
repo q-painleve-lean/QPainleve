@@ -43,14 +43,7 @@ theorem rayBoundarySelfIntersection_projectivePlane (ρ : (Φ).Ray) :
   let e := projectivePlaneRayEquiv b hi
   let : Fintype (Φ).Ray := Fintype.ofEquiv _ e
   let : (Φ).algebraicRealization.IsProjectiveOver ℂ :=
-    by
-      let : ((Φ).finiteFanScheme ℂ).IsProjectiveOver ℂ :=
-        (Φ).isProjectiveOver_finiteFanScheme_of_isComplete ℂ
-          hΦ hc b
-      let e := (Φ).finiteFanSchemeComplexIso
-      let : e.hom.IsOver (Spec (.of ℂ)) :=
-        ⟨(Φ).finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
-      exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
+    (Φ).isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
   have hdim : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
   have h := (Φ).rayBoundaryPoint_selfIntersection_smul_add_sum_eq_zero hΦ hdim ρ
   have hall : ∑ τ : (Φ).Ray, τ.primitiveGenerator = 0 := by
@@ -77,14 +70,7 @@ theorem classIntersectionNumber_projectivePlane_rayBoundaryPoint (ρ τ : (Φ).R
   intro _ _
   classical
   let : (Φ).algebraicRealization.IsProjectiveOver ℂ :=
-    by
-      let : ((Φ).finiteFanScheme ℂ).IsProjectiveOver ℂ :=
-        (Φ).isProjectiveOver_finiteFanScheme_of_isComplete ℂ
-          hΦ hc b
-      let e := (Φ).finiteFanSchemeComplexIso
-      let : e.hom.IsOver (Spec (.of ℂ)) :=
-        ⟨(Φ).finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
-      exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
+    (Φ).isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
   by_cases h : ρ = τ
   · subst τ
     rw [← rayBoundarySelfIntersection_def, rayBoundarySelfIntersection_projectivePlane]

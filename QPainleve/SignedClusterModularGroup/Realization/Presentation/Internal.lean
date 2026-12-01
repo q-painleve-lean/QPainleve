@@ -62,14 +62,7 @@ local instance instPrestableInternalModelToricBoundary :
 
 local notation "X" => Q.fan.algebraicRealization
 local instance : (X).IsProjectiveOver ℂ :=
-  by
-    let : (Q.fan.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
-      Q.fan.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
-        Q.regular Q.complete b
-    let e := Q.fan.finiteFanSchemeComplexIso
-    let : e.hom.IsOver (Spec (.of ℂ)) :=
-      ⟨Q.fan.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
-    exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
+    Q.fan.isProjectiveOver_algebraicRealization_of_isComplete Q.regular Q.complete b
 
 local instance : SmoothOfRelativeDimension 2 (X ↘ S) :=
   (Fan.algebraicRealization_over Q.fan).symm ▸

@@ -70,14 +70,7 @@ local notation "Fiber[" c "," M "]" =>
     (pointsEquiv ℂ (Fin r → ℤ) (Subtype.mk (Over.Hom.left c) (Over.w c))) M
 
 local instance instProjectiveFan : Q.fan.algebraicRealization.IsProjectiveOver ℂ :=
-  by
-    let : (Q.fan.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
-      Q.fan.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
-        Q.regular Q.complete b
-    let e := Q.fan.finiteFanSchemeComplexIso
-    let : e.hom.IsOver (Spec (.of ℂ)) :=
-      ⟨Q.fan.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
-    exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
+    Q.fan.isProjectiveOver_algebraicRealization_of_isComplete Q.regular Q.complete b
 
 local instance instSmoothFan : SmoothOfRelativeDimension 2 (Q.fan.algebraicRealization ↘ S) :=
   Q.smoothOfRelativeDimension_fan

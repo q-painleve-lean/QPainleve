@@ -133,21 +133,7 @@ private theorem isNodeOfReducedBoundary_plane_vertex (σ : Δ.cones)
     (E).IsNodeOfReducedBoundary fP
       (eP.hom (Δ.distinguishedPointHom σ (IsLocalRing.closedPoint ℂ))) := by
   let : eP.inv.IsOver S := inferInstance
-  have hn := (by
-    let e := Δ.finiteFanSchemeComplexIso
-    let x := Δ.distinguishedSection (R := ℂ) σ (IsLocalRing.closedPoint ℂ)
-    have hx : e.hom x = Δ.distinguishedPointHom σ (IsLocalRing.closedPoint ℂ) := by
-      change (Δ.distinguishedSection (R := ℂ) σ ≫ Δ.finiteFanSchemeComplexIso.hom)
-        (IsLocalRing.closedPoint ℂ) = _
-      rw [Δ.distinguishedSection_comp_finiteFanSchemeComplexIso_hom]
-    rw [← hx]
-    apply ((Δ.boundaryIdeal ⟨σ⟩).isNodeOfReducedBoundary_comap_iff_of_isOpenImmersion
-      Δ.algebraicRealizationStructureMap e.hom x).mp
-    rw [Δ.comap_boundaryIdeal_finiteFanSchemeComplexIso ⟨σ⟩,
-      Δ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap]
-    exact Δ.isNodeOfReducedBoundary_distinguishedSection ℂ regΔ σ rankTwo hσ
-    : (Δ.boundaryIdeal ⟨σ⟩).IsNodeOfReducedBoundary Δ.algebraicRealizationStructureMap
-      (Δ.distinguishedPointHom σ (IsLocalRing.closedPoint ℂ)))
+  have hn := Δ.isNodeOfReducedBoundary_distinguishedPoint regΔ σ rankTwo hσ
   rw [← comp_over eP.inv S]
   have hx (x : X[Δ]) : eP.inv (eP.hom x) = x := by
     rw [← Scheme.Hom.comp_apply, eP.hom_inv_id]
