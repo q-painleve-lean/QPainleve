@@ -175,10 +175,10 @@ variable (ρ : Ψ.Ray) {m : N →+ ℤ} (hdim : Module.finrank ℤ N = 2)
 
 local notation "s" =>
   Ray.binomialCenter ρ hdim hm hp c ≫ Iso.hom (Fan.finiteFanSchemeComplexIso Ψ)
-local notation "s'" =>
+local notation "s₀" =>
   Ray.binomialCenter (liftRay h ρ) hdim (m := m)
-    (Eq.trans (congrArg m (primitiveGenerator_liftRay h ρ)) hm) hp c ≫
-      Iso.hom (Fan.finiteFanSchemeComplexIso Φ)
+    (Eq.trans (congrArg m (primitiveGenerator_liftRay h ρ)) hm) hp c
+local notation "s'" => s₀ ≫ Iso.hom (Fan.finiteFanSchemeComplexIso Φ)
 
 private theorem binomialCenterEval_liftRay :
     (h.liftRay ρ).binomialCenterEval ℂ hdim ((congrArg m (h.primitiveGenerator_liftRay ρ)).trans hm)
@@ -204,11 +204,12 @@ private theorem binomialCenterEval_liftRay :
 /-- The subdivision morphism agrees on old ray centers with the identification of their charts. -/
 @[reassoc (attr := simp)]
 theorem binomialCenter_comp_algebraicMap :
-    s' ≫ h.toFanHom.algebraicMap = s := by
+    s₀ ≫ Φ.finiteFanSchemeComplexIso.hom ≫ h.toFanHom.algebraicMap = s := by
   have hchart : Φ.affineToricChartι (h.liftRay ρ).toCone ≫ h.toFanHom.algebraicMap =
       Ψ.affineToricChartι ρ.toCone :=
     h.affineToricChartι_comp_algebraicMap (h.ray_mem ρ) ρ.toCone.property
   simp only [Ray.binomialCenter_def, Category.assoc,
+    Fan.affineChartι_finiteFanSchemeComplexIso_hom_assoc,
     Fan.affineChartι_finiteFanSchemeComplexIso_hom, hchart]
   rw [h.binomialCenterEval_liftRay ρ hdim hm hp c]
   rfl
@@ -227,7 +228,8 @@ the original section. -/
 theorem isPullback_binomialCenter :
     IsPullback s' (𝟙 _) h.toFanHom.algebraicMap s :=
   h.toFanHom.algebraicMap.isPullback_of_isIso_of_range_subset_isoLocus _ _ _
-    (by simpa only [Category.id_comp] using h.binomialCenter_comp_algebraicMap ρ hdim hm hp c)
+    (by simpa only [Category.assoc, Category.id_comp] using
+      h.binomialCenter_comp_algebraicMap ρ hdim hm hp c)
     (h.range_binomialCenter_subset_isoLocus ρ hdim hm hp c)
 
 /-- The comparison also identifies the centers as sections on the reduced boundaries. -/
