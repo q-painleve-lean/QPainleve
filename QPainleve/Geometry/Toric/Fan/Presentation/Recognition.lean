@@ -122,30 +122,10 @@ theorem exists_toric_iso_of_boundaryComplexity_zero
   let : PrestableFamily g((D.map f).subscheme) := hpre
   obtain ⟨Ω, hΩ, hcΩ, w, hw, hBw⟩ :=
     exists_toric_iso_of_hirzebruch_model b hΦ hc k r hr a ha hF hcanF hzeroF
-  let eBase := Ω.finiteFanSchemeComplexIso
-  let vBase := eBase ≪≫ w
-  have hBase : vBase.hom ≫ g(Y) = Ω.finiteFanSchemeToSpec ℂ := by
-    rw [Iso.trans_hom, Category.assoc, hw]
-    exact Ω.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap
-  have hIdeal := congrArg (fun I ↦ (I.comap eBase.hom).support) hBw
-  rw [← comap_comp, ← Iso.trans_hom,
-    Ω.comap_boundaryIdeal_finiteFanSchemeComplexIso hcΩ.nonempty_cones] at hIdeal
-  obtain ⟨Ψ, hΨ, hcΨ, H, vTop, hTop, hTopIdeal⟩ :=
-    Fan.exists_toric_subdivision_of_nodal_boundary_tower_of_iso ℂ hΩ hcΩ
-      ((Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)) hU vBase hBase hIdeal
-  let eTop := Ψ.finiteFanSchemeComplexIso
-  let v := eTop.symm ≪≫ vTop
-  have hv : v.hom ≫ T.toBase = H.toFanHom.algebraicMap ≫ w.hom := by
-    simp only [v, Iso.trans_hom, Iso.symm_hom, Category.assoc, hTop]
-    rw [← Category.assoc eTop.inv,
-      H.toFanHom.finiteFanSchemeComplexIso_inv_comp_finiteFanSchemeHom]
-    simp only [vBase, eBase, Iso.trans_hom, Category.assoc, Iso.inv_hom_id_assoc]
-  have hV : (((D.map f).comap T.toBase).radical).comap v.hom = Ψ.boundaryIdeal
-      hcΨ.nonempty_cones := by
-    rw [Iso.trans_hom, Iso.symm_hom, comap_comp, hTopIdeal,
-      ← Ψ.comap_boundaryIdeal_finiteFanSchemeComplexIso hcΨ.nonempty_cones,
-      ← comap_comp]
-    simp only [eTop, Iso.inv_hom_id, comap_id]
+  obtain ⟨Ψ, hΨ, hcΨ, H, v, hv, hV⟩ :=
+    Fan.exists_algebraicRealization_of_nodal_boundary_tower_of_iso hΩ hcΩ
+      ((Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)) hU w hw
+      (congrArg Scheme.IdealSheafData.support hBw)
   let u := v ≪≫ e.symm
   have hu : u.hom ≫ f = v.hom ≫ T.toBase := by
     simp only [u, Iso.trans_hom, Iso.symm_hom, f, Category.assoc, Iso.inv_hom_id_assoc]

@@ -410,10 +410,8 @@ theorem exists_quadric_resolution_of_corner_and_smooth_centers
     let : IsIntegral Y := hT.isIntegral (X[Φ] ↘ S)
     let : IsModification T.toBase := hT.isModification_of_smoothOfRelativeDimension_two (X[Φ] ↘ S)
     have : IsDominant (q ≫ π[s]) := hq ▸ inferInstanceAs (IsDominant T.toBase)
-    have : IsModification (π[s]) := by
-      have := s.isModification_finiteFanSchemeHom ℂ hΦ hF hcΦ.nonempty_cones dim(b)
-      rw [s.toFanHom.algebraicMap_eq_finiteFanSchemeHom]
-      infer_instance
+    have : IsModification (π[s]) :=
+      s.isModification_algebraicMap hΦ hF hcΦ.nonempty_cones dim(b)
     have : IsDominant q := IsModification.isDominant_of_comp q π[s]
     have hbase : D[Φ,hcΦ].comap (q ≫ π[s]) = D * R[q ≫ π[s]] :=
       (congrArg (D[Φ,hcΦ].comap ·) hq).trans

@@ -66,11 +66,9 @@ private theorem stalkOrder_boundary_binomialCenter (hΦ : Φ.IsRegular) (hc : Φ
   have := isRegularLocalRing_stalk_of_smooth Φ.algebraicRealizationStructureMap
     ((D).subschemeι (q z))
   rw [← hp]
-  exact (((Φ.comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv
-      hc.nonempty_cones ▸
-    (Φ.isEffectiveCartier_toricBoundaryIdeal ℂ hΦ).comap
-      Φ.finiteFanSchemeComplexIso.inv)).stalkOrder_eq_one_iff_isRegularLocalRing
-    (q z)).mpr (ρ.isRegularLocalRing_stalk_of_mem_support_internalCenter b c hq)
+  have hD := Φ.isEffectiveCartier_boundaryIdeal hΦ hc.nonempty_cones
+  exact (hD.stalkOrder_eq_one_iff_isRegularLocalRing (q z)).mpr
+    (ρ.isRegularLocalRing_stalk_of_mem_support_internalCenter b c hq)
 
 private theorem isClosed_binomialCenter :
     IsClosed ({(a) (IsLocalRing.closedPoint ℂ)} : Set X) :=
@@ -100,10 +98,7 @@ private theorem binomialCenter_boundary_transforms (hΦ : Φ.IsRegular) (hc : Φ
   have hdim := ((smoothOfRelativeDimension_iff_ringKrullDim_stalk_eq
     Φ.algebraicRealizationStructureMap 2).mp hSmooth).2 p hp
   rw [hI]
-  have hD := (Φ.comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv
-      hc.nonempty_cones ▸
-    (Φ.isEffectiveCartier_toricBoundaryIdeal ℂ hΦ).comap
-      Φ.finiteFanSchemeComplexIso.inv)
+  have hD := Φ.isEffectiveCartier_boundaryIdeal hΦ hc.nonempty_cones
   refine ⟨hD.strictTransform_pointBlowup hp hdim, ?_⟩
   simpa only [p, stalkOrder_boundary_binomialCenter b ρ c hΦ hc, ENat.toNat_one, pow_one] using
     hD.totalTransform_eq_strictTransform_mul_pow_closedPoint hp hdim

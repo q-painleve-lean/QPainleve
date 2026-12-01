@@ -10,6 +10,8 @@ public import QPainleve.Geometry.Toric.Fan.Boundary.NodalPullback
 public import QPainleve.Geometry.Toric.Fan.Subdivision
 public import QPainleve.Geometry.Toric.Fan.Subdivision.InternalBlowup
 
+import QPainleve.Geometry.Toric.Fan.Boundary.Node
+import QPainleve.Geometry.Toric.Fan.StarSubdivision.Complex
 import QPainleve.Geometry.Toric.BaseChange.Fan.Map
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import QPainleve.AlgebraicGeometry.Blowup.Pullback
@@ -71,16 +73,8 @@ theorem IsSubdivision.exists_nodal_refinement_internalBlowupTower
   let A := model (h.liftRay ∘ ρ) c
   let B := model ρ c
   have hrank := (Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)
-  obtain ⟨m, _, U, a₀, hn, ha₀, -, -⟩ :=
-    h.exists_toric_subdivision_blowup_tower ℂ hΨ hΦ hΨ₀ hrank
-  rw [← Ψ.comap_boundaryIdeal_finiteFanSchemeComplexIso hΨ₀] at hn
-  obtain ⟨_, R, a, hR, ha⟩ :=
-    hn.exists_transport_of_iso_with_top (k := Ψ.finiteFanSchemeComplexIso.symm)
-      (Ψ.finiteFanSchemeComplexIso.inv_comp_eq.mpr
-        Ψ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap.symm)
-      (Φ.finiteFanSchemeComplexIso.symm ≪≫ a₀)
-  simp only [Iso.trans_hom, Iso.symm_hom, Iso.symm_inv, Category.assoc, reassoc_of% ha₀,
-    ← h.toFanHom.algebraicMap_eq_finiteFanSchemeHom] at ha
+  obtain ⟨m, _, R, a, hR, ha⟩ :=
+    h.exists_algebraicRealization_blowup_tower hΨ hΦ hΨ₀ hrank
   obtain ⟨Z, T, g, hT, hg⟩ :=
     Ψ.exists_isPullback_nodalBoundaryTower_internalBlowupTower hR b ρ c
   obtain ⟨g', hg', hb, -⟩ := h.exists_isPullback_internalBlowupTower b ρ c
@@ -184,18 +178,7 @@ private theorem exists_pointBlowup_internalBlowupTower_of_node
   obtain ⟨h₀, d₀, -, hd₀, -⟩ := Φ.exists_iso_blowup_starSubdivisionAlong ℂ hΦ σ hdim hσ
   let Ψ := Φ.starSubdivisionAlong hΦ σ.property
   let H := Φ.starSubdivisionAlong_isSubdivision hΦ σ.property h₀
-  let eΦ := Φ.finiteFanSchemeComplexIso
-  have hK : K.comap eΦ.hom = (Φ.distinguishedSection (R := ℂ) σ).ker := by
-    change (Φ.distinguishedPointHom σ).ker.comap Φ.finiteFanSchemeComplexIso.hom = _
-    rw [← Φ.distinguishedSection_comp_finiteFanSchemeComplexIso_hom σ,
-      Scheme.Hom.comap_ker_comp_of_isClosedImmersion]
-  let eΨ := Ψ.finiteFanSchemeComplexIso
-  let d := eΨ.symm ≪≫ d₀ ≪≫ blowupIso eΦ hK.symm
-  have hd : d.hom ≫ K.blowupToBase = H.toFanHom.algebraicMap := by
-    simp only [d, Iso.trans_hom, Iso.symm_hom, Category.assoc, blowupIso_hom_blowupToBase]
-    rw [← Category.assoc d₀.hom, hd₀, ← Category.assoc eΨ.inv,
-      H.toFanHom.finiteFanSchemeComplexIso_inv_comp_finiteFanSchemeHom]
-    simp only [eΦ, Category.assoc, Iso.inv_hom_id, Category.comp_id]
+  obtain ⟨d, hd⟩ := H.toFanHom.exists_iso_blowup_distinguishedPointHom σ d₀ hd₀
   let : Nonempty Ψ.cones := H.nonempty_cones_of_nonempty hc.nonempty_cones
   let B := internalBlowupTower (h₀ := H.nonempty_cones_of_nonempty hc.nonempty_cones)
     b (H.liftRay ∘ ρ) c

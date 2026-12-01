@@ -62,10 +62,7 @@ theorem baseCenter_cases_of_totalTransform_le_ramification
   let : SmoothOfRelativeDimension 2 (X ↘ S) :=
     rankTwo ▸ Φ.smoothOfRelativeDimension_algebraicRealizationStructureMap hΦ
   have hp : IsClosed ({p} : Set X) := hT.isClosed_baseCenter j
-  have hD := (Φ.comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv
-      hc.nonempty_cones ▸
-    (Φ.isEffectiveCartier_toricBoundaryIdeal ℂ hΦ).comap
-      Φ.finiteFanSchemeComplexIso.inv)
+  have hD := Φ.isEffectiveCartier_boundaryIdeal hΦ hc.nonempty_cones
   have hmem : p ∈ D.support :=
     hT.range_baseCenter_subset_support_of_totalTransform_le_ramification ℂ hD h ⟨j, rfl⟩
   by_cases hn : D.IsNodeOfReducedBoundary f p

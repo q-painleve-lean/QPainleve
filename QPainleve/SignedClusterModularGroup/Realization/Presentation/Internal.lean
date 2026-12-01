@@ -195,10 +195,7 @@ theorem exists_nodal_model_of_internalBlowup
   have hN : Module.finrank ℤ N = 2 := (finrank_eq_card_basis b).trans (Fintype.card_fin 2)
   have hD : (D).IsEffectiveCartier :=
     Fan.isEffectiveCartier_internalBlowupBoundary b Q.rays Q.regular param[c]
-      ((Q.fan.comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv
-          Q.complete.nonempty_cones ▸
-        (Q.fan.isEffectiveCartier_toricBoundaryIdeal ℂ Q.regular).comap
-          Q.fan.finiteFanSchemeComplexIso.inv))
+      (Q.fan.isEffectiveCartier_boundaryIdeal Q.regular Q.complete.nonempty_cones)
   have hker : D[M] = D := MarkedSurface.ofBoundary_ker ..
   have hM : D[M].IsEffectiveCartier := hker.symm ▸ hD
   have htower : IsNodalBoundaryTower D[M] (M.surface ↘ S) (𝟙 M.surface)
