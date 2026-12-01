@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.Basic
+public import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Pullback
 public import QPainleve.Geometry.Toric.Fan.Boundary.Component
 public import QPainleve.Geometry.Toric.Fan.InternalBlowup
 
@@ -25,10 +26,24 @@ open Scheme.IdealSheafData
 namespace TauCeti.Toric.Fan
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
-  {i : N →+ V} {Φ : Fan i} [Nonempty Φ.cones] {n : ℕ}
+  {i : N →+ V} {Φ : Fan i} [h₀ : Nonempty Φ.cones] {n : ℕ}
   (hΦ : Φ.IsRegular)
 
-local notation "toricBoundary" => Φ.boundaryIdeal inferInstance
+local notation "toricBoundary" => Φ.boundaryIdeal h₀
+local notation "eD" => Φ.boundarySubschemeComplexIso h₀
+local notation "eR[" h "," ρ "]" => Φ.rayDivisorSubschemeComplexIso h ρ
+local notation "C[" h "," ρ "]" =>
+  Iso.inv (eR[h,ρ]) ≫ Ray.boundaryComponentι ℂ ρ h ≫ Iso.hom (eD)
+local notation "center[" ρ "," b "," a "]" =>
+  comapEffectiveCartier (Iso.inv (eD)) (Ray.internalCenter b ρ a)
+
+private theorem isEffectiveCartier_comap_center (hΦ : Φ.IsRegular)
+    (b : Module.Basis (Fin 2) ℤ N) (ρ τ : Φ.Ray) (a : ℂˣ) :
+    ((center[ρ,b,a]).val.comap C[hΦ,τ]).IsEffectiveCartier := by
+  rw [comapEffectiveCartier_val, ← comap_comp, Category.assoc, Category.assoc,
+    (eD).hom_inv_id, Category.comp_id, comap_comp]
+  exact (ρ.isEffectiveCartier_comap_internalCenter b a hΦ τ).comap (eR[hΦ,τ]).inv
+
 
 variable (J : Fin n →
   {K : (Φ.boundaryIdeal inferInstance).subscheme.IdealSheafData // K.IsEffectiveCartier})
@@ -41,34 +56,34 @@ local notation "strictIdeal" ρ:arg => strictTransform (Φ.rayBoundaryIdeal hΦ 
 defines its strict transform in the final surface if each center restricts to a Cartier
 ideal on that ray. -/
 theorem strictTransform_rayBoundaryIdeal_alongBoundary (ρ : Φ.Ray)
-    (hρ : ∀ j, ((J j).val.comap (ρ.boundaryComponentι hΦ)).IsEffectiveCartier) :
-    strictIdeal ρ = (ρ.boundaryComponentι hΦ ≫ (model).2.boundaryι).ker := by
-  simpa only [Ray.boundaryComponentι_subschemeι, ker_subschemeι] using
-    strictTransform_ker_comp_alongBoundary (toricBoundary).subschemeι (ρ.boundaryComponentι hΦ) J hρ
+    (hρ : ∀ j, ((J j).val.comap (C[hΦ,ρ])).IsEffectiveCartier) :
+    strictIdeal ρ = (C[hΦ,ρ] ≫ (model).2.boundaryι).ker := by
+  simpa only [Φ.boundaryComponentι_comp_subschemeι_complexComparison, ker_subschemeι] using
+    strictTransform_ker_comp_alongBoundary (toricBoundary).subschemeι (C[hΦ,ρ]) J hρ
 
 /-- Each strict transform of a toric ray divisor in the ordered blowup model is integral. -/
 theorem isIntegral_strictTransform_rayBoundaryIdeal (ρ : Φ.Ray)
-    (hρ : ∀ j, ((J j).val.comap (ρ.boundaryComponentι hΦ)).IsEffectiveCartier) :
+    (hρ : ∀ j, ((J j).val.comap (C[hΦ,ρ])).IsEffectiveCartier) :
     IsIntegral (strictIdeal ρ).subscheme := by
   have : IsIntegral (Φ.rayBoundaryIdeal hΦ ρ).subscheme := by
     rw [rayBoundaryIdeal_def]
     exact isIntegral_subscheme_vanishingIdeal (isIrreducible_singleton.closure)
   rw [strictTransform_rayBoundaryIdeal_alongBoundary hΦ J ρ hρ]
-  exact IsIntegral.of_isIso (ρ.boundaryComponentι hΦ ≫ (model).2.boundaryι).toImage
+  exact IsIntegral.of_isIso (C[hΦ,ρ] ≫ (model).2.boundaryι).toImage
 
 /-- The reduced boundary of the ordered model is supported on the union of its strict
 ray divisors. -/
 theorem support_ker_alongBoundary_boundaryι
-    (hJ : ∀ j (ρ : Φ.Ray), ((J j).val.comap (ρ.boundaryComponentι hΦ)).IsEffectiveCartier) :
+    (hJ : ∀ j (ρ : Φ.Ray), ((J j).val.comap (C[hΦ,ρ])).IsEffectiveCartier) :
     ((model).2.boundaryι.ker.support : Set (model).1) =
       ⋃ ρ : Φ.Ray, ((strictIdeal ρ).support : Set (model).1) := by
   let j := (model).2.boundaryι
   rw [j.support_ker, j.isClosedEmbedding.isClosed_range.closure_eq, ← Set.image_univ (f := j),
-    ← iUnion_range_boundaryComponentι hΦ, Set.image_iUnion]
+    ← Φ.iUnion_range_boundaryComponentι_complexComparison hΦ, Set.image_iUnion]
   refine Set.iUnion_congr fun ρ ↦ ?_
   rw [← Set.range_comp, ← TopCat.coe_comp, ← Scheme.Hom.comp_base,
     strictTransform_rayBoundaryIdeal_alongBoundary hΦ J ρ (fun j ↦ hJ j ρ)]
-  let k := ρ.boundaryComponentι hΦ ≫ j
+  let k := C[hΦ,ρ] ≫ j
   exact (k.support_ker.trans k.isClosedEmbedding.isClosed_range.closure_eq).symm
 
 /-- The ray component embedded through the fixed boundary is the strict transform of
@@ -76,16 +91,16 @@ the ray divisor in the ordered internal model. -/
 theorem ker_boundaryComponentι_internalBlowupTower
     (b : Module.Basis (Fin 2) ℤ N) (s : Fin n → Φ.Ray) (c : Fin n → ℂˣ)
     (hΦ : Φ.IsRegular) (ρ : Φ.Ray) :
-    (ρ.boundaryComponentι hΦ ≫ (internalBlowupTower b s c).2.boundaryι).ker =
+    (C[hΦ,ρ] ≫ (internalBlowupTower b s c).2.boundaryι).ker =
       strictTransform (Φ.rayBoundaryIdeal hΦ ρ) (internalBlowupTower b s c).2.toTower := by
   let D := (Φ.boundaryIdeal inferInstance).subschemeι
-  let J (k : Fin n) := (s k).internalCenter b (c k)
+  let J (k : Fin n) := center[s k,b,c k]
   let P (M : Σ Z, WithBoundary D n Z) :=
-    (ρ.boundaryComponentι hΦ ≫ M.2.boundaryι).ker =
+    (C[hΦ,ρ] ≫ M.2.boundaryι).ker =
       strictTransform (Φ.rayBoundaryIdeal hΦ ρ) M.2.toTower
   apply (congrArg P (internalBlowupTower_eq_alongBoundary b s c)).mpr
   exact (strictTransform_rayBoundaryIdeal_alongBoundary hΦ J ρ
-    (fun k ↦ (s k).isEffectiveCartier_comap_internalCenter b (c k) hΦ ρ)).symm
+    (fun k ↦ isEffectiveCartier_comap_center hΦ b (s k) ρ (c k))).symm
 
 /-- The boundary of the ordered internal model is supported on the union of the
 strict transforms of the ray divisors, also for repeated centers. -/
@@ -97,27 +112,25 @@ theorem support_ker_internalBlowupTower_boundaryι
         (internalBlowupTower b s c).2.toTower).support := by
   rw [internalBlowupTower_eq_alongBoundary]
   exact support_ker_alongBoundary_boundaryι hΦ _
-    (fun k ρ ↦ (s k).isEffectiveCartier_comap_internalCenter b (c k) hΦ ρ)
+    (fun k ρ ↦ isEffectiveCartier_comap_center hΦ b (s k) ρ (c k))
 
 /-- The ray component embedded through the lifted boundary of a single internal blowup
 defines the same ideal as its scheme-theoretic strict transform. -/
 theorem ker_comp_boundaryι_eq_blowupMap (b : Module.Basis (Fin 2) ℤ N)
     (hΦ : Φ.IsRegular) (u w : Φ.Ray) (d : ℂˣ)
     (I : Φ.algebraicRealization.IdealSheafData)
-    (hI : I = (u.internalCenter b d).val.map (Φ.boundaryIdeal inferInstance).subschemeι)
+    (hI : I = (center[u,b,d]).val.map (Φ.boundaryIdeal inferInstance).subschemeι)
     (j : (Φ.boundaryIdeal inferInstance).subscheme ⟶ I.blowup)
     (hj : j ≫ I.blowupToBase = (Φ.boundaryIdeal inferInstance).subschemeι) :
-    (w.boundaryComponentι hΦ ≫ j).ker =
+    (C[hΦ,w] ≫ j).ker =
       (I.blowupMap (Φ.rayBoundaryIdeal hΦ w).subschemeι).ker := by
-  have hproj : (w.boundaryComponentι hΦ ≫ j) ≫ I.blowupToBase =
+  have hproj : (C[hΦ,w] ≫ j) ≫ I.blowupToBase =
       (Φ.rayBoundaryIdeal hΦ w).subschemeι := by
-    simp only [Category.assoc, hj, Ray.boundaryComponentι_subschemeι]
+    rw [Category.assoc, hj, Φ.boundaryComponentι_comp_subschemeι_complexComparison]
   have hCartier : (I.comap (Φ.rayBoundaryIdeal hΦ w).subschemeι).IsEffectiveCartier := by
-    rw [hI, ← Ray.boundaryComponentι_subschemeι, comap_comp,
-      comap_map_of_isClosedImmersion, Ray.internalCenter_val]
-    exact u.isEffectiveCartier_comap_ker_binomialCenterOnBoundary hΦ
-      (by simpa using Module.finrank_eq_card_basis b) (b.detDualEquiv_self _)
-      (u.surjective_detCharacter b) d w
+    rw [hI, ← Φ.boundaryComponentι_comp_subschemeι_complexComparison hΦ w, comap_comp,
+      comap_map_of_isClosedImmersion]
+    exact isEffectiveCartier_comap_center hΦ b u w d
   rw [I.eq_blowupLift hCartier hproj, ker_blowupLift, ker_blowupMap]
 
 end TauCeti.Toric.Fan

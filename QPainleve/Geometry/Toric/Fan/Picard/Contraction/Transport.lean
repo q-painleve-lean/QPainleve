@@ -127,13 +127,12 @@ theorem exists_transported_toric_contraction_of_nefCone_isometry
   rw [internalBlowupTower_eq_alongBoundary]
   intro a ha hbound
   let Btor := Φ.boundaryIdeal ‹Nonempty Φ.cones›
-  let J (j : Fin n) := (s j).internalCenter b (c j)
+  let eB := Φ.boundarySubschemeComplexIso ‹Nonempty Φ.cones›
+  let J (j : Fin n) := comapEffectiveCartier eB.inv ((s j).internalCenter b (c j))
   have hJ (j : Fin n) : ∃ p : Btor.subscheme, IsClosed ({p} : Set Btor.subscheme) ∧
       (J j).val = (Btor.subscheme.fromSpecResidueField p).ker := by
-    dsimp only [J]
-    rw [Ray.internalCenter_val]
-    exact (s j).exists_closedPoint_ker_binomialCenterOnBoundary rankTwo
-      (b.detDualEquiv_self _) ((s j).surjective_detCharacter b) (c j)
+    rw [comapEffectiveCartier_val]
+    exact (s j).exists_closedPoint_internalCenter_of_iso b (c j) eB
   obtain ⟨hdis, hinternal, hex⟩ :=
     exceptional_configuration_alongBoundary_of_iso Btor.subschemeι J ℂ D a
       (by simpa only [algebraicRealization_over] using ha) hbound hJ hroot

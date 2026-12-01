@@ -11,6 +11,7 @@ public import QPainleve.Geometry.Toric.Fan.Logarithmic.Word.Star
 import QPainleve.Geometry.Toric.Fan.Logarithmic.Evaluation
 import QPainleve.Geometry.Toric.Fan.Mutation.CycleAction
 import QPainleve.Geometry.Toric.Fan.Mutation.ResolvedEvaluation
+import QPainleve.Geometry.Toric.Fan.Separated
 
 /-!
 # Cluster words along resolved Sarkisov paths
@@ -76,8 +77,8 @@ private theorem exists_reframe_of_det_eq (U : OrderedToricModel A m) (b : Basis 
     congr 1
     funext j
     apply Subtype.ext
-    simp only [Fan.Ray.internalCenter_val]
-    congr 2
+    simp only [Scheme.IdealSheafData.comapEffectiveCartier_val, Fan.Ray.internalCenter_val]
+    congr 3
     exact congrArg LinearMap.toAddMonoidHom (hdet _)
   obtain ⟨e, he, hP, hh, hm⟩ := U.exists_iso_of_tower_eq b U.parameters hTower
   let W : OrderedToricModel A m :=

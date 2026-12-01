@@ -10,6 +10,7 @@ public import QPainleve.Geometry.Toric.Fan.Picard.Orthogonal
 
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Numerical
+import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 
 /-!
 # Picard pullback for a descended toric mutation
@@ -28,6 +29,7 @@ public noncomputable section
 
 open AlgebraicGeometry CategoryTheory Module PointedCone
 open QPainleve QPainleve.BlowupTower TauCeti.AlgebraicGeometry LineBundleClass
+open Scheme.IdealSheafData
 
 namespace TauCeti.Toric.Fan
 
@@ -96,9 +98,11 @@ local notation "χ" t => (fun j ↦ LinearMap.toAddMonoidHom (b.detDualEquiv
 local notation "χzero" t => (fun j ↦ b.detDualEquiv_self (Ray.primitiveGenerator (t j)))
 local notation "χsurj" t => (fun j ↦ Ray.surjective_detCharacter (t j) b)
 local notation "J(" hn "," t "," c₀ ")" =>
-  (fun j ↦ Ray.internalCenter (h₀ := hn) b (t j) (c₀ j))
+  (fun j ↦ comapEffectiveCartier (Iso.inv (Fan.boundarySubschemeComplexIso _ hn))
+    (Ray.internalCenter (h₀ := hn) b (t j) (c₀ j)))
 local notation "hJ(" hn "," t "," c₀ ")" =>
-  (fun j ↦ Ray.internalCenter_val (h₀ := hn) b (t j) (c₀ j))
+  (fun j ↦ Ray.comapEffectiveCartier_internalCenter_val (h₀ := hn)
+    b (t j) (c₀ j) (Fan.boundarySubschemeComplexIso _ hn))
 -- This is the model in the domain of the boundary-orthogonal charge comparison.
 -- `internalBlowupTower_eq_alongBoundary` identifies it with the ordered internal blowups.
 local notation "A₀" =>

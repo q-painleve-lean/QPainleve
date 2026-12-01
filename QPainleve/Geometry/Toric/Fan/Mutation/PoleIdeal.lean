@@ -8,6 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Ramification
 public import QPainleve.Geometry.Toric.Fan.Mutation.Boundary
 
+import QPainleve.AlgebraicGeometry.IdealSheaf.Stalk
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Residual
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Stalk
@@ -47,35 +48,39 @@ local notation "n₂" => Eq.trans (Module.finrank_eq_card_basis b) (Fintype.card
 local notation "D" => Φ.boundaryIdeal (Nonempty.intro (Ray.toCone Φ ρ))
 local notation "a" =>
   Ray.binomialCenter ρ n₂ (Basis.detDualEquiv_self b ρ.primitiveGenerator)
-    (Ray.surjective_detCharacter ρ b) c
+    (Ray.surjective_detCharacter ρ b) c ≫ Iso.hom (Fan.finiteFanSchemeComplexIso Φ)
 
 private theorem stalkOrder_boundary_binomialCenter (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) :
     (D).stalkOrder ((a) (IsLocalRing.closedPoint ℂ)) = 1 := by
   let : Nonempty Φ.cones := ⟨ρ.toCone⟩
   let z : B := IsLocalRing.closedPoint ℂ
+  let E := Φ.toricBoundaryIdeal ℂ hc.nonempty_cones
+  let p := ρ.binomialCenter n₂ (b.detDualEquiv_self _) (ρ.surjective_detCharacter b) c
   let q := ρ.binomialCenterOnBoundary n₂ (b.detDualEquiv_self _) (ρ.surjective_detCharacter b) c
-  have hp : (D).subschemeι (q z) = (a) z := by
-    rw [← Scheme.Hom.comp_apply]
-    exact congrArg (fun f : B ⟶ X ↦ f z)
-      (ρ.binomialCenterOnBoundary_comp_subschemeι n₂ (b.detDualEquiv_self _)
-        (ρ.surjective_detCharacter b) c)
+  let e := Φ.finiteFanSchemeComplexIso
+  have hp : E.subschemeι (q z) = p z := by
+    exact congrArg (fun f : B ⟶ Φ.finiteFanScheme ℂ ↦ f z)
+      (ρ.binomialCenterOnBoundary_comp_subschemeι n₂
+        (b.detDualEquiv_self _) (ρ.surjective_detCharacter b) c)
   have hq : q z ∈ (ρ.internalCenter b c).val.support := by
     rw [Ray.internalCenter_val]
     exact q.range_subset_ker_support (Set.mem_range_self z)
-  have : Smooth Φ.algebraicRealizationStructureMap := Φ.smooth_algebraicRealizationStructureMap hΦ
-  have := isRegularLocalRing_stalk_of_smooth Φ.algebraicRealizationStructureMap
-    ((D).subschemeι (q z))
-  rw [← hp]
-  exact (((Φ.comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv
-      hc.nonempty_cones ▸
-    (Φ.isEffectiveCartier_toricBoundaryIdeal ℂ hΦ).comap
-      Φ.finiteFanSchemeComplexIso.inv)).stalkOrder_eq_one_iff_isRegularLocalRing
+  have : Smooth (Φ.finiteFanSchemeToSpec ℂ) :=
+    (Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec ℂ hΦ).smooth
+  have := isRegularLocalRing_stalk_of_smooth (Φ.finiteFanSchemeToSpec ℂ) (E.subschemeι (q z))
+  have : IsIso (e.hom.stalkMap (p z)) :=
+    (IsOpenImmersion.iff_isIso_stalkMap.mp (inferInstance : IsOpenImmersion e.hom)).2 _
+  change (D).stalkOrder (e.hom (p z)) = 1
+  rw [← stalkOrder_comap_of_isIso_stalkMap, Φ.comap_boundaryIdeal_finiteFanSchemeComplexIso, ← hp]
+  exact ((Φ.isEffectiveCartier_toricBoundaryIdeal ℂ hΦ).stalkOrder_eq_one_iff_isRegularLocalRing
     (q z)).mpr (ρ.isRegularLocalRing_stalk_of_mem_support_internalCenter b c hq)
 
 private theorem isClosed_binomialCenter :
     IsClosed ({(a) (IsLocalRing.closedPoint ℂ)} : Set X) :=
-  isClosed_singleton_of_section (ρ.binomialCenter_comp_structureMap n₂ (b.detDualEquiv_self _)
-    (ρ.surjective_detCharacter b) c)
+  isClosed_singleton_of_section (by
+    rw [Category.assoc, Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap]
+    exact ρ.binomialCenter_comp_structureMap n₂ (b.detDualEquiv_self _)
+      (ρ.surjective_detCharacter b) c)
 
 private theorem isClosedPointTower_binomialCenter :
     IsClosedPointTower X (.snoc .nil (a).ker) :=

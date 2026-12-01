@@ -418,8 +418,21 @@ theorem hirzebruchPicardBasis_intersection_canonical (j : Fin 2) :
     have hm : m ρ.primitiveGenerator = 0 := b.detDualEquiv_self _
     have hprim : Function.Surjective m :=
       b.surjective_detDualEquiv_of_isPrimitive ρ.isPrimitiveGenerator.isPrimitive
-    let a := ρ.boundaryIsoProjectiveLine hΦ hN (m := m.toAddMonoidHom) hm hprim
-    have : a.hom.IsOver S := ρ.isOver_boundaryIsoProjectiveLine_hom hΦ hN hm hprim
+    let : (Φ.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
+      Φ.isProjectiveOver_finiteFanScheme_of_isComplete ℂ hΦ hc b
+    let : IsProper (Φ.finiteFanSchemeToSpec ℂ) := by
+      rw [← Φ.finiteFanScheme_over ℂ]
+      infer_instance
+    let e := Φ.rayDivisorSubschemeComplexIso hΦ ρ
+    let : e.inv.IsOver S := ⟨by
+      rw [← comp_over e.hom S, Iso.inv_hom_id_assoc]⟩
+    let u := ρ.boundaryIsoProjectiveLine ℂ hΦ hN (m := m.toAddMonoidHom) hm hprim
+    let : u.hom.IsOver S :=
+      ρ.isOver_boundaryIsoProjectiveLine_hom ℂ hΦ hN (m := m.toAddMonoidHom) hm hprim
+    let a := e.symm ≪≫ u
+    have : a.hom.IsOver S := ⟨by
+      change (e.inv ≫ u.hom) ≫ (projectiveLine ℂ ↘ S) = Dρ.subscheme ↘ S
+      rw [Category.assoc, comp_over u.hom S, comp_over e.inv S]⟩
     have : Dρ.subscheme.IsProjectiveOver ℂ :=
       Scheme.IsProjectiveOver.of_isClosedImmersion ℂ Dρ.subschemeι
     have := Scheme.Modules.moduleFinite_cohomology_of_isProjectiveOver ℂ

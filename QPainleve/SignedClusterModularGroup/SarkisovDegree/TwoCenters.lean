@@ -71,7 +71,7 @@ local notation "rankTwo" => Eq.trans (finrank_eq_card_basis b) (Fintype.card_fin
 local notation "B[" Δ "," hcΔ "]" => Fan.boundaryIdeal Δ (Fan.IsComplete.nonempty_cones hcΔ)
 local notation "center[" u "," c "]" =>
   (Fan.Ray.binomialCenter u rankTwo (b.detDualEquiv_self (Fan.Ray.primitiveGenerator u))
-    (Fan.Ray.surjective_detCharacter u b) c)
+    (Fan.Ray.surjective_detCharacter u b) c ≫ Iso.hom (Fan.finiteFanSchemeComplexIso _))
 local notation "pt" => IsLocalRing.closedPoint ℂ
 local notation "I[" c "]" => Fan.Ray.mutationSourceCenterIdeal b (ρ) c
 local notation "J[" c "]" => Fan.Ray.mutationTargetCenterIdeal b (ρ) hop c
@@ -151,7 +151,8 @@ private theorem quadric_opposite_center_on_pivot_fiber (c : ℂˣ) :
     simp [hv₂, -Basis.detDualEquiv_apply, Basis.detDualEquiv_self]
   have hneg := (r 2).binomialCenter_neg_inv rankTwo hz ((r 0).surjective_detCharacter b) c
   have he : center[r 2,c⁻¹] = (r 2).binomialCenter rankTwo hz
-      ((r 0).surjective_detCharacter b) c := by
+      ((r 0).surjective_detCharacter b) c ≫ Φ.finiteFanSchemeComplexIso.hom := by
+    apply congrArg (· ≫ Φ.finiteFanSchemeComplexIso.hom)
     convert hneg using 1
     congr 1
   rw [he]
@@ -389,7 +390,8 @@ theorem exists_quadric_resolution_of_two_smooth_centers
     let : Smooth fX'' := hdim''.smooth
     have hτ : B[Ω,hcΩ].comap τ[a,ht] = B[Ω,hcΩ] * ramificationIdealSheaf ℂ τ[a,ht] := by
       rw [ramificationIdealSheaf_eq_top_of_isOpenImmersion ℂ (τ[a,ht]), mul_top]
-      exact (Fan.quadricRulingExchange a hΩ hcΩ t ht).comap_boundaryIdeal_algebraicMap _ _
+      exact FanEquiv.comap_boundaryIdeal_algebraicMap_complexComparison
+        (Fan.quadricRulingExchange a hΩ hcΩ t ht) _ _
     have hram : ramificationIdealSheaf ℂ p₃ = ramificationIdealSheaf ℂ (p₂ ≫ τ[a,ht]) :=
       ramificationIdealSheaf_congr ℂ hthird
     have h₃ : B[Ω,hcΩ].comap p₃ = D * ramificationIdealSheaf ℂ p₃ := by

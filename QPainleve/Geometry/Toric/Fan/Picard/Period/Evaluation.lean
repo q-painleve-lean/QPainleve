@@ -10,6 +10,7 @@ public import QPainleve.Geometry.Toric.Fan.TorusAction.MarkedEvaluation
 
 import QPainleve.Geometry.Toric.Fan.Picard.Period.Presentation
 import QPainleve.Geometry.Toric.Fan.Picard.Period.Surjectivity
+import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 
 /-!
 # Fixed-center X evaluation from marked pullbacks
@@ -41,8 +42,9 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 
 local notation "S" => Spec (CommRingCat.of ℂ)
 local notation "center" t:arg => (fun j : Fin r ↦ t (ofAdd (Pi.single j 1)))
-local notation "J[" t "]" =>
-  (fun j : Fin r ↦ Ray.internalCenter b (s j) (t (ofAdd (Pi.single j 1))))
+local notation "centerIso" => Φ.boundarySubschemeComplexIso inferInstance
+local notation "J[" t "]" => (fun j : Fin r ↦ comapEffectiveCartier (Iso.inv centerIso)
+  (Ray.internalCenter b (s j) (t (ofAdd (Pi.single j 1)))))
 local notation "M" t:arg => internalBlowupTower b s (center t)
 local notation "π" t:arg => toBase (WithBoundary.toTower (Sigma.snd (M t)))
 local notation "ι" t:arg => WithBoundary.boundaryι (Sigma.snd (M t))
@@ -138,7 +140,8 @@ theorem comp_contractedXEvaluation_eq_of_matching_markings
       (fun j ↦ (b.detDualEquiv (s j).primitiveGenerator).toAddMonoidHom)
       (fun j ↦ b.detDualEquiv_self (s j).primitiveGenerator)
       (fun j ↦ (s j).surjective_detCharacter b) (center c) (J[c])
-      (fun j ↦ (s j).internalCenter_val b (c (ofAdd (Pi.single j 1)))) hP eD heD
+      (fun j ↦ Ray.comapEffectiveCartier_internalCenter_val
+        b (s j) (c (ofAdd (Pi.single j 1))) centerIso) hP eD heD
   have hperiodD := markedBoundaryPeriod_eq_orderedBoundaryPeriod hΦ b s C hP eD heD hDs
     hCartierD gD A (hfD ▸ hfs)
   have hperiodE := markedBoundaryPeriod_eq_orderedBoundaryPeriod hΦ b s C hQ eE heE hEs

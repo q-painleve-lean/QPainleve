@@ -47,7 +47,10 @@ local notation "T" => WithBoundary.toTower (Sigma.snd (internalBlowupTower b s c
 local notation "j" => WithBoundary.boundaryι (Sigma.snd (internalBlowupTower b s c))
 local notation "p" => toBase T
 local notation "base" => Φ.algebraicRealizationStructureMap
-local notation "a" ρ:arg => (Ray.boundaryComponentι ρ hΦ ≫ j)
+local notation "component" ρ:arg =>
+  Iso.inv (Φ.rayDivisorSubschemeComplexIso hΦ ρ) ≫ Ray.boundaryComponentι ℂ ρ hΦ ≫
+    Iso.hom (Φ.boundarySubschemeComplexIso inferInstance)
+local notation "a" ρ:arg => ((component ρ) ≫ j)
 local notation "Chars" => (Multiplicative (N →+ ℤ) →* ℂˣ)
 local notation "m" k:arg => LinearMap.toAddMonoidHom (b.detDualEquiv (Ray.primitiveGenerator (s k)))
 
@@ -103,9 +106,8 @@ theorem mem_internalBlowupPicardBoundaryAut_iff_fixes_boundary_primes (g : Aut Y
     support_ker_internalBlowupTower_boundaryι b s c hΦ
   let (ρ : Φ.Ray) : IsIntegral (I ρ).subscheme := by
     dsimp only [I]
-    rw [internalBlowupTower_eq_alongBoundary]
-    exact isIntegral_strictTransform_rayBoundaryIdeal hΦ _ ρ
-      (fun k ↦ (s k).isEffectiveCartier_comap_internalCenter b (c k) hΦ ρ)
+    rw [← ker_boundaryComponentι_internalBlowupTower b s c hΦ ρ]
+    exact IsIntegral.of_isIso (a ρ).toImage
   rw [mem_internalBlowupPicardBoundaryAut]
   refine and_congr_right fun _ ↦ and_congr_right fun _ ↦ ?_
   constructor
@@ -131,8 +133,8 @@ theorem mem_internalBlowupPicardBoundaryAut_iff_fixes_boundary_primes (g : Aut Y
 
 private theorem map_ker_boundaryComponentι_toBase (ρ : Φ.Ray) :
     (a ρ).ker.map p = Φ.rayBoundaryIdeal hΦ ρ := by
-  rw [map_ker, Category.assoc, WithBoundary.boundaryι_toBase, Ray.boundaryComponentι_subschemeι,
-    ker_subschemeι]
+  rw [map_ker, Category.assoc, WithBoundary.boundaryι_toBase,
+    Φ.boundaryComponentι_comp_subschemeι_complexComparison hΦ, ker_subschemeι]
 
 private theorem comap_rayBoundaryIdeal_of_isLift {e : X ≅ X} {g : Y ≅ Y}
     (hg : IsLift e T T g) (ρ : Φ.Ray) (hD : (a ρ).ker.comap g.hom = (a ρ).ker) :
@@ -152,10 +154,10 @@ private theorem comap_ker_boundaryComponentι_of_translation {g : Y ≅ Y} (χ :
     (a ρ).ker.comap g.hom = (a ρ).ker := by
   let d := boundaryTranslation (Φ := Φ) χ
   let t := Φ.torusTranslation χ
-  let k := ρ.boundaryComponentι hΦ
+  let k := component ρ
   let I := Φ.rayBoundaryIdeal hΦ ρ
   let l := (Φ.boundaryIdeal inferInstance).subschemeι
-  have hk : k ≫ l = I.subschemeι := ρ.boundaryComponentι_subschemeι hΦ
+  have hk : k ≫ l = I.subschemeι := Φ.boundaryComponentι_comp_subschemeι_complexComparison hΦ ρ
   have ht : I.map t.hom = I := by
     calc
       _ = (I.comap t.hom).map t.hom :=
@@ -167,7 +169,9 @@ private theorem comap_ker_boundaryComponentι_of_translation {g : Y ≅ Y} (χ :
       exact ht
     simpa only [comap_map_of_isClosedImmersion] using congrArg (fun J ↦ J.comap l) h
   have hfix : (a ρ ≫ g.hom).ker = (a ρ).ker := by
-    rw [Category.assoc, hg, ← Category.assoc, ← map_ker, ← map_ker, ← map_ker, hmap]
+    change ((k ≫ j) ≫ g.hom).ker = (k ≫ j).ker
+    rw [Category.assoc, hg, ← Category.assoc, ← map_ker (k ≫ d.hom) j,
+      ← map_ker k d.hom, hmap, map_ker]
   exact (congrArg (fun I ↦ I.comap g.hom) hfix.symm).trans
     (Scheme.Hom.comap_ker_comp_of_isClosedImmersion _ _)
 

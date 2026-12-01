@@ -84,7 +84,15 @@ theorem exists_numbering_internalBlowup_of_cyclicRays
     rw [← Φ.algebraicRealization_over]
     infer_instance
   have hdim : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
-  let : PrestableFamily (D ↘ S) := Φ.prestableFamily_boundary hΦ hc hdim
+  let : PrestableFamily (D ↘ S) := (by
+    let d := Φ.boundarySubschemeComplexIso (hc).nonempty_cones
+    have : IsProper (Φ.finiteFanSchemeToSpec ℂ) := by
+      rw [← Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap]
+      infer_instance
+    apply (MorphismProperty.cancel_left_of_respectsIso (P := @PrestableFamily) d.hom _).mp
+    rw [CategoryTheory.comp_over d.hom (Spec (.of ℂ))]
+    exact Φ.prestableFamily_boundary ℂ hΦ hc hdim
+    : PrestableFamily ((Φ.boundaryIdeal (hc).nonempty_cones).subscheme ↘ Spec (.of ℂ)))
   let : U.1.Over S := ⟨U.2.toTower.toBase ≫ (Φ.algebraicRealization ↘ S)⟩
   let j := U.2.boundaryι
   let : j.IsOver S := ⟨by

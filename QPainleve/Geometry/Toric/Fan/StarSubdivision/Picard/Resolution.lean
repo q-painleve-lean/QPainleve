@@ -183,7 +183,8 @@ theorem exists_hirzebruch_toric_link_resolution_of_absent_corner
       ((finrank_eq_card_basis b).trans (Fintype.card_fin 2)) hΦ hΨ hF σ τ s t g g' hg hg'
       (r 0) (r' 0) hray hL hU R.iso R.isLift hq hA f hf hE hTail
     classical
-    rw [Ψ.stalkOrder_rayBoundaryIdeal_distinguishedPoint hΨ, ite_eq_right hOff] at hcoeff
+    rw [Ψ.stalkOrder_rayBoundaryIdeal_distinguishedPoint_complexComparison hΨ,
+      ite_eq_right hOff] at hcoeff
     ext j
     rw [mem_strictTransformCenterIndices, hcoeff]
     refine Fin.addCases (fun l ↦ ?_) (fun l ↦ ?_) j

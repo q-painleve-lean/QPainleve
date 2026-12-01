@@ -15,6 +15,7 @@ import QPainleve.Algebra.Polynomial.Laurent
 import QPainleve.AlgebraicGeometry.Blowup.Projective.Divisors
 import QPainleve.AlgebraicGeometry.Blowup.Projective.Sections
 import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Reduced
+import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.AlgebraicGeometry.IdealSheaf.Restriction
 import QPainleve.Geometry.Toric.Fan.Ruling.Boundary
 import QPainleve.Geometry.Toric.Fan.Separated
@@ -83,19 +84,21 @@ private theorem pivotCharacter_apply_opposite :
 
 /-- The binomial center ideal on the original pivot ray in the whole toric surface. -/
 def Ray.mutationSourceCenterIdeal : Φ.algebraicRealization.IdealSheafData :=
-  (ρ.binomialCenter hdim (b.detDualEquiv_self v) (ρ.surjective_detCharacter b) c).ker
+  (ρ.binomialCenter hdim (b.detDualEquiv_self v) (ρ.surjective_detCharacter b) c ≫
+    Φ.finiteFanSchemeComplexIso.hom).ker
 
 /-- The global source center is the kernel of the pivot's binomial point. -/
 theorem Ray.mutationSourceCenterIdeal_eq :
     ρ.mutationSourceCenterIdeal b c =
-      (ρ.binomialCenter hdim (b.detDualEquiv_self v) (ρ.surjective_detCharacter b) c).ker :=
+      (ρ.binomialCenter hdim (b.detDualEquiv_self v) (ρ.surjective_detCharacter b) c ≫
+    Φ.finiteFanSchemeComplexIso.hom).ker :=
   (rfl)
 
 /-- The center ideal on the opposite ray of the mutated fan, using the original ruling
 character. -/
 def Ray.mutationTargetCenterIdeal : (Ψ).algebraicRealization.IdealSheafData :=
   ((ρ').binomialCenter hdim (pivotCharacter_apply_opposite b ρ hOpp)
-    (ρ.surjective_detCharacter b) c).ker
+    (ρ.surjective_detCharacter b) c ≫ (Ψ).finiteFanSchemeComplexIso.hom).ker
 
 /-- The original pivot center ideal restricted to the ruling over the base torus. -/
 def Ray.mutationPivotSourceIdeal :
@@ -111,7 +114,8 @@ def Ray.mutationPivotTargetIdeal :
 character. -/
 theorem Ray.mutationPivotSourceIdeal_def :
     ρ.mutationPivotSourceIdeal b hOpp c =
-      (ρ.binomialCenter hdim (b.detDualEquiv_self v) (ρ.surjective_detCharacter b) c).ker.comap
+      (ρ.binomialCenter hdim (b.detDualEquiv_self v) (ρ.surjective_detCharacter b) c ≫
+    Φ.finiteFanSchemeComplexIso.hom).ker.comap
         (π₀) := (rfl)
 
 /-- In the opposite ray's own determinant character the transformed center has parameter
@@ -119,7 +123,7 @@ theorem Ray.mutationPivotSourceIdeal_def :
 theorem Ray.mutationTargetCenterIdeal_eq :
     ρ.mutationTargetCenterIdeal b hOpp c =
       ((ρ').binomialCenter hdim (b.detDualEquiv_self (ρ').primitiveGenerator)
-        ((ρ').surjective_detCharacter b) c⁻¹).ker := by
+        ((ρ').surjective_detCharacter b) c⁻¹ ≫ (Ψ).finiteFanSchemeComplexIso.hom).ker := by
   have hm : (b.detDualEquiv (ρ').primitiveGenerator).toAddMonoidHom = -m := by
     simp only [mutationFanCenterRays_primitiveGenerator_self, map_neg]
     rfl
@@ -134,7 +138,8 @@ with parameter `c⁻¹`. -/
 theorem Ray.mutationPivotTargetIdeal_def :
     ρ.mutationPivotTargetIdeal b hOpp c =
       ((ρ').binomialCenter hdim (b.detDualEquiv_self (ρ').primitiveGenerator)
-        ((ρ').surjective_detCharacter b) c⁻¹).ker.comap (π₁) := by
+        ((ρ').surjective_detCharacter b) c⁻¹ ≫ (Ψ).finiteFanSchemeComplexIso.hom).ker.comap
+          (π₁) := by
   rw [mutationPivotTargetIdeal, mutationTargetCenterIdeal_eq]
 
 section Boundary
@@ -152,18 +157,18 @@ local notation "I₁" => Ray.mutationTargetCenterIdeal b ρ hOpp c
 def Ray.mutationSourceBoundaryι : (D₀).subscheme ⟶ (I₀).blowup :=
   (I₀).blowupLift (D₀).subschemeι (by
     let : Nonempty Φ.cones := hΦ
-    rw [ρ.mutationSourceCenterIdeal_eq b c, ← ρ.map_internalCenter_subschemeι b c,
-      comap_map_of_isClosedImmersion]
-    exact (ρ.internalCenter b c).property)
+    rw [ρ.mutationSourceCenterIdeal_eq b c, ← ρ.map_internalCenter_subschemeι_complexComparison b c,
+      comap_map_of_isClosedImmersion, map_hom_eq_comap_inv]
+    exact (ρ.internalCenter b c).property.comap (Φ.boundarySubschemeComplexIso hΦ).inv)
 
 /-- The fixed toric boundary lifts to its strict transform in the target pivot blowup. -/
 def Ray.mutationTargetBoundaryι : (D₁).subscheme ⟶ (I₁).blowup :=
   (I₁).blowupLift (D₁).subschemeι (by
     let : Nonempty (Ψ).cones := hΨ
     rw [ρ.mutationTargetCenterIdeal_eq b hOpp c,
-      ← (ρ').map_internalCenter_subschemeι b c⁻¹,
-      comap_map_of_isClosedImmersion]
-    exact ((ρ').internalCenter b c⁻¹).property)
+      ← (ρ').map_internalCenter_subschemeι_complexComparison b c⁻¹,
+      comap_map_of_isClosedImmersion, map_hom_eq_comap_inv]
+    exact ((ρ').internalCenter b c⁻¹).property.comap ((Ψ).boundarySubschemeComplexIso hΨ).inv)
 
 instance Ray.isClosedImmersion_mutationSourceBoundaryι :
     IsClosedImmersion (ρ.mutationSourceBoundaryι b c) := by
@@ -332,7 +337,8 @@ transformation are distinct on the mutated surface over the ruling torus. -/
 theorem Ray.exists_lifts_mutationPivotSource :
     ∃ a a' : Spec (.of ℂ) ⟶ (I₀).blowup,
       a ≫ (I₀).blowupToBase ≫ π₀ =
-        ρ.binomialCenter hdim (b.detDualEquiv_self v) (ρ.surjective_detCharacter b) c ∧
+        ρ.binomialCenter hdim (b.detDualEquiv_self v) (ρ.surjective_detCharacter b) c ≫
+          Φ.finiteFanSchemeComplexIso.hom ∧
       a ≫ (I₀).blowupToBase = a' ≫ (I₀).blowupToBase ∧
       a ≫ (ρ.mutationPivotIso b hOpp c).hom ≫ (I₁).blowupToBase ≠
         a' ≫ (ρ.mutationPivotIso b hOpp c).hom ≫ (I₁).blowupToBase := by

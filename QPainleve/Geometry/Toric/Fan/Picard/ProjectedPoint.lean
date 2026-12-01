@@ -40,10 +40,10 @@ local notation "π[" H "]" => FanHom.algebraicMap (Fan.IsSubdivision.toFanHom H)
 local notation "S" => Spec (CommRingCat.of ℂ)
 local notation "f[" A "]" => (X[A] ↘ S)
 local notation "rankTwo(" b ")" => Eq.trans (Module.finrank_eq_card_basis b) (Fintype.card_fin 2)
-local notation "center(" b "," ρ "," c ")" => Fan.Ray.binomialCenter ρ rankTwo(b)
+local notation "center(" A "," b "," ρ "," c ")" => Fan.Ray.binomialCenter ρ rankTwo(b)
   (Module.Basis.detDualEquiv_self b (Fan.Ray.primitiveGenerator ρ))
-  (Fan.Ray.surjective_detCharacter ρ b) c
-local notation "pt(" b "," ρ "," c ")" => center(b,ρ,c) (IsLocalRing.closedPoint ℂ)
+  (Fan.Ray.surjective_detCharacter ρ b) c ≫ Iso.hom (Fan.finiteFanSchemeComplexIso A)
+local notation "pt(" A "," b "," ρ "," c ")" => (center(A,b,ρ,c)) (IsLocalRing.closedPoint ℂ)
 
 variable {Y W Z : Scheme} {n m r : ℕ}
   {T : BlowupTower X[Φ] n Y} {R : BlowupTower Y r W} {U : BlowupTower X[Ψ] m Z}
@@ -58,8 +58,8 @@ private theorem first_base_order_eq_of_common_subdivision
     (hg : g ≫ π[H] = T.toBase) (hg' : g ≫ π[K] = e.hom ≫ U.toBase)
     (b : Basis (Fin 2) ℤ N) (ρ : Φ.Ray) (τ : Ψ.Ray)
     (hρ : ρ.primitiveGenerator = τ.primitiveGenerator) (c : ℂˣ)
-    (j : Fin n) (hj : hT.baseCenter j = pt(b,ρ,c))
-    (hfirst : ∀ l < j, hT.baseCenter l ≠ pt(b,ρ,c)) (L : LineBundleClass Y) :
+    (j : Fin n) (hj : hT.baseCenter j = pt(Φ,b,ρ,c))
+    (hfirst : ∀ l < j, hT.baseCenter l ≠ pt(Φ,b,ρ,c)) (L : LineBundleClass Y) :
     let : SmoothOfRelativeDimension 2 f[Φ] :=
       rankTwo(b) ▸ Φ.smoothOfRelativeDimension_algebraicRealizationStructureMap hΦ
     let : SmoothOfRelativeDimension 2 f[Ψ] :=
@@ -68,7 +68,7 @@ private theorem first_base_order_eq_of_common_subdivision
     let : IsNoetherian X[Ψ] := isNoetherian_of_finiteType f[Ψ]
     let a := (T.picardMarking hT f[Φ]).symm (Additive.ofMul L)
     let a' := (U.picardMarking hU f[Ψ]).symm (Additive.ofMul (pullback e.inv L))
-    ∃ j' : Fin m, hU.baseCenter j' = pt(b,τ,c) ∧ (∀ l < j', hU.baseCenter l ≠ pt(b,τ,c)) ∧
+    ∃ j' : Fin m, hU.baseCenter j' = pt(Ψ,b,τ,c) ∧ (∀ l < j', hU.baseCenter l ≠ pt(Ψ,b,τ,c)) ∧
       T.exceptionalClass j = pullback e.hom (U.exceptionalClass j') ∧ -a.2 j = -a'.2 j' := by
   intro hdim hdim' hN hN' a a'
   let := hdim
@@ -76,30 +76,33 @@ private theorem first_base_order_eq_of_common_subdivision
   let := hN
   let := hN'
   have hker {A : Fan i} (J : Ω.IsSubdivision A) (r : A.Ray) :
-      (center(b,r,c)).ker.comap π[J] = (center(b,J.liftRay r,c)).ker := by
-    have hpb : IsPullback center(b,J.liftRay r,c) (𝟙 S) π[J] center(b,r,c) := by
+      (center(A,b,r,c)).ker.comap π[J] = (center(Ω,b,J.liftRay r,c)).ker := by
+    have hpb : IsPullback center(Ω,b,J.liftRay r,c) (𝟙 S) π[J] center(A,b,r,c) := by
       simpa only [J.primitiveGenerator_liftRay] using
         J.isPullback_binomialCenter r rankTwo(b)
           (m := (b.detDualEquiv r.primitiveGenerator).toAddMonoidHom)
           (b.detDualEquiv_self _) (r.surjective_detCharacter b) c
-    have := r.isClosedImmersion_binomialCenter rankTwo(b) (b.detDualEquiv_self _)
-      (r.surjective_detCharacter b) c
+    let : IsClosedImmersion (r.binomialCenter rankTwo(b) (b.detDualEquiv_self _)
+        (r.surjective_detCharacter b) c) :=
+      r.isClosedImmersion_binomialCenter rankTwo(b) (b.detDualEquiv_self _)
+        (r.surjective_detCharacter b) c
     exact (ker_eq_comap_of_isPullback _ hpb).symm
   have hray : H.liftRay ρ = K.liftRay τ := Fan.Ray.primitiveGenerator_injective
     ((H.primitiveGenerator_liftRay ρ).trans (hρ.trans (K.primitiveGenerator_liftRay τ).symm))
-  have hI : (center(b,ρ,c)).ker.comap T.toBase =
-      (center(b,τ,c)).ker.comap (e.hom ≫ U.toBase) := by
+  have hI : (center(Φ,b,ρ,c)).ker.comap T.toBase =
+      (center(Ψ,b,τ,c)).ker.comap (e.hom ≫ U.toBase) := by
     rw [← hg, ← hg', comap_comp, comap_comp, hker H ρ, hker K τ, hray]
-  rw [(center(b,ρ,c)).ker_eq_ker_fromSpecResidueField,
-    (center(b,τ,c)).ker_eq_ker_fromSpecResidueField] at hI
+  rw [(center(Φ,b,ρ,c)).ker_eq_ker_fromSpecResidueField,
+    (center(Ψ,b,τ,c)).ker_eq_ker_fromSpecResidueField] at hI
   have hOver : e.hom ≫ U.toBase ≫ f[Ψ] = T.toBase ≫ f[Φ] := by
     rw [Fan.algebraicRealization_over, Fan.algebraicRealization_over,
       ← hg, ← Category.assoc e.hom, ← hg', Category.assoc, Category.assoc,
       FanHom.algebraicMap_comp_algebraicRealizationStructureMap,
       FanHom.algebraicMap_comp_algebraicRealizationStructureMap]
-  have hClosed {A : Fan i} (r : A.Ray) : IsClosed ({pt(b,r,c)} : Set X[A]) :=
-    isClosed_singleton_of_section
-      (r.binomialCenter_comp_structureMap rankTwo(b) (b.detDualEquiv_self _)
+  have hClosed {A : Fan i} (r : A.Ray) : IsClosed ({pt(A,b,r,c)} : Set X[A]) :=
+    isClosed_singleton_of_section (by
+      rw [Category.assoc, A.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap]
+      exact r.binomialCenter_comp_structureMap rankTwo(b) (b.detDualEquiv_self _)
         (r.surjective_detCharacter b) c)
   exact hT.base_order_eq_of_comap_point_ideal_eq (k := ℂ) hU e hOver
     (hClosed ρ) (hClosed τ) hI j hj hfirst L
@@ -117,8 +120,8 @@ theorem base_order_eq_of_common_subdivision (hT : IsClosedPointTower X[Φ] T)
     (hg : g ≫ π[H] = R.toBase ≫ T.toBase) (hg' : g ≫ π[K] = e.hom ≫ U.toBase)
     (b : Basis (Fin 2) ℤ N) (ρ : Φ.Ray) (τ : Ψ.Ray)
     (hρ : ρ.primitiveGenerator = τ.primitiveGenerator) (c : ℂˣ)
-    (j : Fin n) (hj : hT.baseCenter j = pt(b,ρ,c))
-    (hfirst : ∀ l < j, hT.baseCenter l ≠ pt(b,ρ,c)) (L : LineBundleClass Y) :
+    (j : Fin n) (hj : hT.baseCenter j = pt(Φ,b,ρ,c))
+    (hfirst : ∀ l < j, hT.baseCenter l ≠ pt(Φ,b,ρ,c)) (L : LineBundleClass Y) :
     let : SmoothOfRelativeDimension 2 f[Φ] :=
       rankTwo(b) ▸ Φ.smoothOfRelativeDimension_algebraicRealizationStructureMap hΦ
     let : SmoothOfRelativeDimension 2 f[Ψ] :=
@@ -127,7 +130,7 @@ theorem base_order_eq_of_common_subdivision (hT : IsClosedPointTower X[Φ] T)
     let : IsNoetherian X[Ψ] := isNoetherian_of_finiteType f[Ψ]
     let a := (T.picardMarking hT f[Φ]).symm (Additive.ofMul L)
     let a' := (U.picardMarking hU f[Ψ]).symm (Additive.ofMul (pullback (e.inv ≫ R.toBase) L))
-    ∃ j' : Fin m, hU.baseCenter j' = pt(b,τ,c) ∧ (∀ l < j', hU.baseCenter l ≠ pt(b,τ,c)) ∧
+    ∃ j' : Fin m, hU.baseCenter j' = pt(Ψ,b,τ,c) ∧ (∀ l < j', hU.baseCenter l ≠ pt(Ψ,b,τ,c)) ∧
       pullback R.toBase (T.exceptionalClass j) = pullback e.hom (U.exceptionalClass j') ∧
       -a.2 j = -a'.2 j' := by
   intro hdim hdim' hN hN' a a'
@@ -137,7 +140,7 @@ theorem base_order_eq_of_common_subdivision (hT : IsClosedPointTower X[Φ] T)
   let := hN'
   have hj' := (baseCenter_append_castAdd hT hR j).trans hj
   have hfirst' (l : Fin (n + r)) (hl : l < j.castAdd r) :
-      (hT.append hR).baseCenter l ≠ pt(b,ρ,c) := by
+      (hT.append hR).baseCenter l ≠ pt(Φ,b,ρ,c) := by
     have hlN : l.val < n := (Fin.lt_def.mp hl).trans j.isLt
     rw [← Fin.castAdd_castLT r l hlN, baseCenter_append_castAdd hT hR]
     exact hfirst _ (Fin.lt_def.mpr (Fin.lt_def.mp hl))
@@ -160,8 +163,8 @@ theorem base_order_eq_zero_or_exists_of_common_subdivision (hT : IsClosedPointTo
     (hg : g ≫ π[H] = R.toBase ≫ T.toBase) (hg' : g ≫ π[K] = e.hom ≫ U.toBase)
     (b : Basis (Fin 2) ℤ N) (ρ : Φ.Ray) (τ : Ψ.Ray)
     (hρ : ρ.primitiveGenerator = τ.primitiveGenerator) (c : ℂˣ)
-    (j : Fin m) (hj : hU.baseCenter j = pt(b,τ,c))
-    (hfirst : ∀ l < j, hU.baseCenter l ≠ pt(b,τ,c)) (L : LineBundleClass Y) :
+    (j : Fin m) (hj : hU.baseCenter j = pt(Ψ,b,τ,c))
+    (hfirst : ∀ l < j, hU.baseCenter l ≠ pt(Ψ,b,τ,c)) (L : LineBundleClass Y) :
     let : SmoothOfRelativeDimension 2 f[Φ] :=
       rankTwo(b) ▸ Φ.smoothOfRelativeDimension_algebraicRealizationStructureMap hΦ
     let : SmoothOfRelativeDimension 2 f[Ψ] :=
@@ -171,7 +174,7 @@ theorem base_order_eq_zero_or_exists_of_common_subdivision (hT : IsClosedPointTo
     let a := (T.picardMarking hT f[Φ]).symm (Additive.ofMul L)
     let a' := (U.picardMarking hU f[Ψ]).symm (Additive.ofMul (pullback (e.inv ≫ R.toBase) L))
     a'.2 j = 0 ∨
-      ∃ l : Fin n, hT.baseCenter l = pt(b,ρ,c) ∧ (∀ k < l, hT.baseCenter k ≠ pt(b,ρ,c)) ∧
+      ∃ l : Fin n, hT.baseCenter l = pt(Φ,b,ρ,c) ∧ (∀ k < l, hT.baseCenter k ≠ pt(Φ,b,ρ,c)) ∧
         -a'.2 j = -a.2 l := by
   intro hdim hdim' hN hN' a a'
   let := hdim

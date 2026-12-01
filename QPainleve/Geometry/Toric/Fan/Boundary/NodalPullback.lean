@@ -26,6 +26,8 @@ public section
 open AlgebraicGeometry CategoryTheory Limits QPainleve QPainleve.BlowupTower
 open TauCeti.AlgebraicGeometry
 
+open Scheme.IdealSheafData
+
 namespace TauCeti.Toric.Fan
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
@@ -36,29 +38,42 @@ local notation "base" => Φ.algebraicRealizationStructureMap
 
 private theorem not_isNodeAt_mem_support_internalCenter (b : Module.Basis (Fin 2) ℤ N)
     (ρ : Φ.Ray) (c : ℂˣ) {x : (D₀).subscheme}
-    (hx : x ∈ (ρ.internalCenter b c).val.support) :
+    (hx : x ∈ (comapEffectiveCartier (Φ.boundarySubschemeComplexIso hΦ).inv
+      (ρ.internalCenter b c)).val.support) :
     ¬ ((D₀).subschemeι ≫ base).IsNodeAt x := by
+  let e := Φ.boundarySubschemeComplexIso hΦ
+  let E := Φ.toricBoundaryIdeal ℂ hΦ
+  let g := E.subschemeι ≫ Φ.finiteFanSchemeToSpec ℂ
+  let f := (D₀).subschemeι ≫ base
+  have he : e.hom ≫ f = g := by
+    rw [← Category.assoc, Φ.boundarySubschemeComplexIso_hom_subschemeι,
+      Category.assoc, Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap]
   have hdim := (Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)
   let χ := (b.detDualEquiv ρ.primitiveGenerator).toAddMonoidHom
   have hχ : χ ρ.primitiveGenerator = 0 := b.detDualEquiv_self _
   let hprim := ρ.surjective_detCharacter b
-  let a := ρ.binomialCenterOnBoundary hdim hχ hprim c
-  let j := ρ.orbitToBoundary hdim hχ hprim
-  have ha : (ρ.internalCenter b c).val = a.ker := Ray.internalCenter_val _ _ _
-  have hx' : x ∈ Set.range a := by
-    rwa [ha, ← SetLike.mem_coe, Scheme.Hom.support_ker,
+  let a : Spec (.of ℂ) ⟶ E.subscheme := ρ.binomialCenterOnBoundary hdim hχ hprim c
+  let j := ρ.orbitToBoundary (k := ℂ) hdim hχ hprim
+  let : IsClosedImmersion a := ρ.isClosedImmersion_binomialCenterOnBoundary hdim hχ hprim c
+  have hx' : e.inv x ∈ Set.range a := by
+    rw [comapEffectiveCartier_val, Scheme.IdealSheafData.support_comap] at hx
+    change e.inv x ∈ ((ρ.internalCenter b c).val.support : Set E.subscheme) at hx
+    rw [Ray.internalCenter_val, Scheme.Hom.support_ker,
       a.isClosedEmbedding.isClosed_range.closure_eq] at hx
-  have hxj : x ∈ Set.range j :=
+    exact hx
+  obtain ⟨p, hp⟩ :=
     ρ.range_binomialCenterOnBoundary_subset_range_orbitToBoundary hdim hχ hprim c hx'
-  obtain ⟨p, rfl⟩ := hxj
   intro hn
-  let f := (D₀).subschemeι ≫ base
-  have hsm : SmoothOfRelativeDimension 1 (j ≫ f) :=
-    ρ.smoothOfRelativeDimension_orbitToBoundary hdim hχ hprim
-  have hn' := (f.isNodeAt_comp_iff_of_isOpenImmersion j p).mpr hn
-  let : Smooth (j ≫ f) := hsm.smooth
-  apply (j ≫ f).not_isNodeAt_of_mem_smoothLocus _ hn'
-  rw [(j ≫ f).smoothLocus_eq_top]
+  have hnode : g.IsNodeAt (j p) := by
+    have hxp : e.hom (j p) = x := hp ▸ (Scheme.homeoOfIso e).apply_symm_apply x
+    rw [← he]
+    exact (f.isNodeAt_comp_iff_of_isOpenImmersion e.hom (j p)).mpr (hxp.symm ▸ hn)
+  have hsm : SmoothOfRelativeDimension 1 (j ≫ g) :=
+    ρ.smoothOfRelativeDimension_orbitToBoundary ℂ hdim hχ hprim
+  have hn' := (g.isNodeAt_comp_iff_of_isOpenImmersion j p).mpr hnode
+  let : Smooth (j ≫ g) := hsm.smooth
+  apply (j ≫ g).not_isNodeAt_of_mem_smoothLocus _ hn'
+  rw [(j ≫ g).smoothLocus_eq_top]
   trivial
 
 /-- The ordered internal blowup projection is an isomorphism over every node of

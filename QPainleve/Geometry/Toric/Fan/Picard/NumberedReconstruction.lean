@@ -43,6 +43,12 @@ local notation "s(" A ")" => (Fan.algebraicRealization A ↘ S)
 local notation "Pic(" X ")" => Additive (LineBundleClass X)
 local notation "B(" X ")" => Chow.intersectionBilinForm ℂ X
 local notation "rankTwo(" b ")" => Eq.trans (Module.finrank_eq_card_basis b) (Fintype.card_fin 2)
+local notation "boundary[" f "]" => (Iso.symm (Φ.boundarySubschemeComplexIso hΦ₀) ≪≫
+  FanEquiv.boundaryIso ℂ f hΦ₀ hΨ₀ ≪≫ Ψ.boundarySubschemeComplexIso hΨ₀)
+local instance (f : FanEquiv Φ Ψ) : (boundary[f]).hom.IsOver S := by
+  change ((Φ.boundarySubschemeComplexIso hΦ₀).inv ≫
+    (f.boundaryIso ℂ hΦ₀ hΨ₀).hom ≫ (Ψ.boundarySubschemeComplexIso hΨ₀).hom).IsOver S
+  infer_instance
 
 variable [PrestableFamily (C[Φ] ↘ S)] [PrestableFamily (C[Ψ] ↘ S)]
   {ι ι' : Type*} {p : ι → (C[Φ] ↘ S).smoothLocus} {q : ι' → (C[Ψ] ↘ S).smoothLocus}
@@ -81,7 +87,7 @@ theorem existsUnique_fanEquiv_of_numbered_strictRayBoundaryClasses
       e (strictRayBoundaryClass hΨ rankTwo(b') U hU (Ψ.rayEquivOfNodalCycleNumbering hΨ A' j)) =
         strictRayBoundaryClass hΦ rankTwo(b) T hT (Φ.rayEquivOfNodalCycleNumbering hΦ A j)) :
     ∃! f : FanEquiv Φ Ψ,
-      (f.boundaryIso hΦ₀ hΨ₀).boundaryCycleAction A A' = 1 ∧
+      (boundary[f]).boundaryCycleAction A A' = 1 ∧
       ∀ (a : Pic(Ψ.algebraicRealization)) (t : Fin n → ℤ),
         e (U.picardHom (a, t)) =
           T.picardHom (Additive.ofMul (pullback f.toFanHom.algebraicMap a.toMul), t) := by
@@ -105,7 +111,7 @@ theorem existsUnique_fanEquiv_of_numbered_strictRayBoundaryClasses
   -- The first two matched rays determine the determinant sign in the chosen bases.
   have hdet := f.detDualEquiv_of_matching_adjacent_rays d d' hΦ (hf 0) (hf (0 + 1))
     (hu 0) (hv 0) (hcone 0)
-  have haction : (f.boundaryIso hΦ₀ hΨ₀).boundaryCycleAction A A' = 1 := by
+  have haction : (boundary[f]).boundaryCycleAction A A' = 1 := by
     have h := f.boundaryIso_boundaryCycleAction hΦ hΨ A A' hA hA' d d' hu hv false
       (by simpa only [Bool.false_eq_true, ↓reduceIte] using hdet)
     simpa only [Bool.false_eq_true, ↓reduceIte, hf, Equiv.symm_apply_apply,

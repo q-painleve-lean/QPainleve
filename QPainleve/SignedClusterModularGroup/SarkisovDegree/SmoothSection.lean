@@ -71,12 +71,14 @@ open Scheme.IdealSheafData
 local notation "B" => Spec (CommRingCat.of ℂ)
 local notation "rankTwo" => Eq.trans (Module.finrank_eq_card_basis b) (Fintype.card_fin 2)
 local notation "center" =>
-  Ray.binomialCenter ρ rankTwo (b.detDualEquiv_self v) (Ray.surjective_detCharacter ρ b) c
+  (Ray.binomialCenter ρ rankTwo (b.detDualEquiv_self v) (Ray.surjective_detCharacter ρ b) c ≫
+    Iso.hom (Fan.finiteFanSchemeComplexIso Φ))
 local notation "reverseRay" => Φ.mutationFanCenterRays b (fun _ : Unit ↦ ρ) () hOpp ()
 local notation "reverseCenter" =>
-  Ray.binomialCenter (reverseRay) rankTwo
+  (Ray.binomialCenter (reverseRay) rankTwo
     (b.detDualEquiv_self (Ray.primitiveGenerator (reverseRay)))
-    (Ray.surjective_detCharacter (reverseRay) b) c⁻¹
+    (Ray.surjective_detCharacter (reverseRay) b) c⁻¹ ≫
+    Iso.hom (Fan.finiteFanSchemeComplexIso Ψ))
 local notation "μ" =>
   Scheme.PartialMap.toRationalMap (Φ.mutationPartialMap b (c : ℂ) hv hp hOpp)
 local notation "reorder(" j "," x ")" =>
@@ -86,15 +88,18 @@ local notation "sectionCenters(" h "," hreg "," τ ")" =>
 
 private theorem isClosed_mutationSourcePoint :
     IsClosed ({center (IsLocalRing.closedPoint ℂ)} : Set X) :=
-  isClosed_singleton_of_section
-    (ρ.binomialCenter_comp_structureMap rankTwo (b.detDualEquiv_self v)
+  isClosed_singleton_of_section (by
+    rw [Category.assoc, Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap]
+    exact ρ.binomialCenter_comp_structureMap rankTwo (b.detDualEquiv_self v)
       (ρ.surjective_detCharacter b) c)
 
 private theorem isClosed_reverseCenter :
     IsClosed ({reverseCenter (IsLocalRing.closedPoint ℂ)} : Set X') :=
-  isClosed_singleton_of_section ((reverseRay).binomialCenter_comp_structureMap rankTwo
-    (b.detDualEquiv_self (reverseRay).primitiveGenerator) ((reverseRay).surjective_detCharacter b)
-    c⁻¹)
+  isClosed_singleton_of_section (by
+    rw [Category.assoc, (Ψ).finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap]
+    exact (reverseRay).binomialCenter_comp_structureMap rankTwo
+      (b.detDualEquiv_self (reverseRay).primitiveGenerator)
+      ((reverseRay).surjective_detCharacter b) c⁻¹)
 
 private theorem mutationTargetCenterIdeal_eq_residueFieldKer :
     (I₁) = ((X').fromSpecResidueField (reverseCenter (IsLocalRing.closedPoint ℂ))).ker :=

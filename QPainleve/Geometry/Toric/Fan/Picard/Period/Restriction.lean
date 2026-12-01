@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Picard
 public import QPainleve.Geometry.Toric.Fan.Picard.Orthogonal
+import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 
 /-!
 # Boundary restriction of toric charge classes
@@ -94,7 +95,9 @@ variable [Φ.algebraicRealization.IsProjectiveOver ℂ]
   (s : Fin n → Φ.Ray) (m : Fin n → N →+ ℤ)
   (hm : ∀ j, m j (s j).primitiveGenerator = 0) (hprim : ∀ j, Function.Surjective (m j))
   (c : Fin n → ℂˣ)
-  (hJ : ∀ j, (J j).val = ((s j).binomialCenterOnBoundary hdim (hm j) (hprim j) (c j)).ker)
+  (hJ : ∀ j, (J j).val =
+    ((s j).binomialCenterOnBoundary (k := ℂ) hdim (hm j) (hprim j) (c j) ≫
+      (Φ.boundarySubschemeComplexIso inferInstance).hom).ker)
   [X.Over (Spec (.of ℂ))] [X.IsProjectiveOver ℂ] [IsIntegral X]
   [SmoothOfRelativeDimension 2 (X ↘ Spec (.of ℂ))]
   [LinearMap.IsPerfPair (Chow.intersectionBilinForm ℂ X)]
@@ -140,8 +143,12 @@ local notation "m" =>
   (fun j ↦ LinearMap.toAddMonoidHom (Module.Basis.detDualEquiv b (Ray.primitiveGenerator (s j))))
 local notation "hm" => (fun j ↦ Module.Basis.detDualEquiv_self b (Ray.primitiveGenerator (s j)))
 local notation "hprim" => (fun j ↦ Ray.surjective_detCharacter (s j) b)
-local notation "J[" c "]" => (fun j ↦ Ray.internalCenter b (s j) (c j))
-local notation "hJ[" c "]" => (fun j ↦ Ray.internalCenter_val b (s j) (c j))
+local notation "eD" => Φ.boundarySubschemeComplexIso inferInstance
+local notation "center[" ρ "," a "]" =>
+  comapEffectiveCartier (Iso.inv (eD)) (Ray.internalCenter b ρ a)
+local notation "J[" c "]" => (fun j ↦ center[s j,c j])
+local notation "hJ[" c "]" => (fun j ↦
+  Ray.comapEffectiveCartier_internalCenter_val b (s j) (c j) (eD))
 
 variable [Φ.algebraicRealization.IsProjectiveOver ℂ]
   {c₀ c₁ : Fin n → ℂˣ}
@@ -157,21 +164,27 @@ variable [Φ.algebraicRealization.IsProjectiveOver ℂ]
   (hT₀ : IsNodalBoundaryTower D₀ (X₀ ↘ S) (𝟙 X₀) T₀)
   (hT₁ : IsNodalBoundaryTower D₁ (X₁ ↘ S) (𝟙 X₁) T₁)
   (e₀ : Y₀ ≅ (alongBoundary (Φ.boundaryIdeal inferInstance).subschemeι
-      (fun j ↦ (s j).internalCenter b (c₀ j))).1)
+      (fun j ↦ comapEffectiveCartier (Φ.boundarySubschemeComplexIso inferInstance).inv
+        ((s j).internalCenter b (c₀ j)))).1)
   (e₁ : Y₁ ≅ (alongBoundary (Φ.boundaryIdeal inferInstance).subschemeι
-      (fun j ↦ (s j).internalCenter b (c₁ j))).1)
+      (fun j ↦ comapEffectiveCartier (Φ.boundarySubschemeComplexIso inferInstance).inv
+        ((s j).internalCenter b (c₁ j)))).1)
   (he₀ : e₀.inv ≫ T₀.toBase ≫ (X₀ ↘ S) =
     (alongBoundary (Φ.boundaryIdeal inferInstance).subschemeι
-      (fun j ↦ (s j).internalCenter b (c₀ j))).2.toTower.toBase ≫ (Φ.algebraicRealization ↘ S))
+      (fun j ↦ comapEffectiveCartier (Φ.boundarySubschemeComplexIso inferInstance).inv
+        ((s j).internalCenter b (c₀ j)))).2.toTower.toBase ≫ (Φ.algebraicRealization ↘ S))
   (he₁ : e₁.inv ≫ T₁.toBase ≫ (X₁ ↘ S) =
     (alongBoundary (Φ.boundaryIdeal inferInstance).subschemeι
-      (fun j ↦ (s j).internalCenter b (c₁ j))).2.toTower.toBase ≫ (Φ.algebraicRealization ↘ S))
+      (fun j ↦ comapEffectiveCartier (Φ.boundarySubschemeComplexIso inferInstance).inv
+        ((s j).internalCenter b (c₁ j)))).2.toTower.toBase ≫ (Φ.algebraicRealization ↘ S))
   (hD₀ : ((D₀.comap T₀.toBase).comap e₀.inv).support =
     (alongBoundary (Φ.boundaryIdeal inferInstance).subschemeι
-      (fun j ↦ (s j).internalCenter b (c₀ j))).2.boundaryι.ker.support)
+      (fun j ↦ comapEffectiveCartier (Φ.boundarySubschemeComplexIso inferInstance).inv
+        ((s j).internalCenter b (c₀ j)))).2.boundaryι.ker.support)
   (hD₁ : ((D₁.comap T₁.toBase).comap e₁.inv).support =
     (alongBoundary (Φ.boundaryIdeal inferInstance).subschemeι
-      (fun j ↦ (s j).internalCenter b (c₁ j))).2.boundaryι.ker.support)
+      (fun j ↦ comapEffectiveCartier (Φ.boundarySubschemeComplexIso inferInstance).inv
+        ((s j).internalCenter b (c₁ j)))).2.boundaryι.ker.support)
 
 local notation "g₀" => toricBoundaryToBase (J[c₀]) e₀ hD₀
 local notation "g₁" => toricBoundaryToBase (J[c₁]) e₁ hD₁
@@ -187,7 +200,7 @@ include hT₀ he₀ hD₀ hT₁ he₁ hD₁ in
 is the product of the center ideal quotients with exponents given by the charge relation. -/
 theorem pullback_toricBoundaryToBase_markedCharge_div (x : ChargeKernel) :
     let I (u : Fin n → ℂˣ) (j : Fin n) :=
-      LineBundleClass.mk ((s j).internalCenter b (u j)).property.toInvertibleSheaf
+      LineBundleClass.mk (center[s j,u j]).property.toInvertibleSheaf
     pullback g₀ (pullback D₀.subschemeι ((charge₀).symm x).val.toMul) /
       pullback g₁ (pullback D₁.subschemeι ((charge₁).symm x).val.toMul) =
         (∏ j, I c₀ j ^ (x : Fin n → ℤ) j) / (∏ j, I c₁ j ^ (x : Fin n → ℤ) j) := by

@@ -39,7 +39,9 @@ local notation "Dtor" => Φ.boundaryIdeal h₀
 
 variable (J : Fin n → {K : (Φ.boundaryIdeal h₀).subscheme.IdealSheafData //
     K.IsEffectiveCartier})
-  (hJ : ∀ j, (J j).val = ((s j).binomialCenterOnBoundary hdim (hm j) (hprim j) (c j)).ker)
+  (hJ : ∀ j, (J j).val =
+    ((s j).binomialCenterOnBoundary (k := ℂ) hdim (hm j) (hprim j) (c j) ≫
+      (Φ.boundarySubschemeComplexIso inferInstance).hom).ker)
 
 local notation "model" => alongBoundary (subschemeι Dtor) J
 local notation "U" => WithBoundary.toTower (Sigma.snd model)

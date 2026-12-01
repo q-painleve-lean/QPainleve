@@ -10,6 +10,7 @@ public import QPainleve.AlgebraicGeometry.Curves.Node.Period.Subdivision
 public import QPainleve.Geometry.Toric.Fan.Boundary.Period
 public import QPainleve.Geometry.Toric.Fan.Picard.Period.Restriction
 public import QPainleve.Geometry.Toric.Fan.TorusAction.ContractedAlignment
+import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 
 /-!
 # Center variation of marked boundary periods
@@ -49,8 +50,12 @@ local notation "m" =>
   (fun j ↦ LinearMap.toAddMonoidHom (Module.Basis.detDualEquiv b (Ray.primitiveGenerator (s j))))
 local notation "hm" => (fun j ↦ Module.Basis.detDualEquiv_self b (Ray.primitiveGenerator (s j)))
 local notation "hprim" => (fun j ↦ Ray.surjective_detCharacter (s j) b)
-local notation "J[" c "]" => (fun j ↦ Ray.internalCenter b (s j) (c j))
-local notation "hJ[" c "]" => (fun j ↦ Ray.internalCenter_val b (s j) (c j))
+local notation "eD" => Φ.boundarySubschemeComplexIso inferInstance
+local notation "center[" ρ "," a "]" =>
+  comapEffectiveCartier (Iso.inv (eD)) (Ray.internalCenter b ρ a)
+local notation "J[" c "]" => (fun j ↦ center[s j,c j])
+local notation "hJ[" c "]" => (fun j ↦
+  Ray.comapEffectiveCartier_internalCenter_val b (s j) (c j) (eD))
 local notation "ν[" W "]" => IdealSheafData.blowupToBase (Scheme.singularLocus ℂ W)
 local notation "P[" W "]" => MonoidHom.ker (LineBundleClass.pullbackHom ν[W])
 local notation "F[" W "]" => Scheme.branchSchemeToBlowup ℂ W
@@ -67,13 +72,16 @@ variable {c : Fin n → ℂˣ}
   {D : X.IdealSheafData} {d : ℕ} {T : QPainleve.BlowupTower X d Y}
   (hT : IsNodalBoundaryTower D (X ↘ S) (𝟙 X) T)
   (e : Y ≅ (alongBoundary (Φ.boundaryIdeal inferInstance).subschemeι
-      (fun j ↦ (s j).internalCenter b (c j))).1)
+      (fun j ↦ comapEffectiveCartier (Φ.boundarySubschemeComplexIso inferInstance).inv
+        ((s j).internalCenter b (c j)))).1)
   (he : e.inv ≫ T.toBase ≫ (X ↘ S) =
     (alongBoundary (Φ.boundaryIdeal inferInstance).subschemeι
-      (fun j ↦ (s j).internalCenter b (c j))).2.toTower.toBase ≫ (Φ.algebraicRealization ↘ S))
+      (fun j ↦ comapEffectiveCartier (Φ.boundarySubschemeComplexIso inferInstance).inv
+        ((s j).internalCenter b (c j)))).2.toTower.toBase ≫ (Φ.algebraicRealization ↘ S))
   (hD : ((D.comap T.toBase).comap e.inv).support =
     (alongBoundary (Φ.boundaryIdeal inferInstance).subschemeι
-      (fun j ↦ (s j).internalCenter b (c j))).2.boundaryι.ker.support)
+      (fun j ↦ comapEffectiveCartier (Φ.boundarySubschemeComplexIso inferInstance).inv
+        ((s j).internalCenter b (c j)))).2.boundaryι.ker.support)
 
 local notation "charge" =>
   picardBoundaryOrthogonalEquivChargeKernel hΦ rankTwo s m hm hprim c (J[c]) (hJ[c]) hT e he hD
@@ -159,21 +167,27 @@ variable {c₀ c₁ : Fin n → ℂˣ}
   (hT₀ : IsNodalBoundaryTower D₀ (X₀ ↘ S) (𝟙 X₀) T₀)
   (hT₁ : IsNodalBoundaryTower D₁ (X₁ ↘ S) (𝟙 X₁) T₁)
   (e₀ : Y₀ ≅ (alongBoundary (Φ.boundaryIdeal inferInstance).subschemeι
-      (fun j ↦ (s j).internalCenter b (c₀ j))).1)
+      (fun j ↦ comapEffectiveCartier (Φ.boundarySubschemeComplexIso inferInstance).inv
+        ((s j).internalCenter b (c₀ j)))).1)
   (e₁ : Y₁ ≅ (alongBoundary (Φ.boundaryIdeal inferInstance).subschemeι
-      (fun j ↦ (s j).internalCenter b (c₁ j))).1)
+      (fun j ↦ comapEffectiveCartier (Φ.boundarySubschemeComplexIso inferInstance).inv
+        ((s j).internalCenter b (c₁ j)))).1)
   (he₀ : e₀.inv ≫ T₀.toBase ≫ (X₀ ↘ S) =
     (alongBoundary (Φ.boundaryIdeal inferInstance).subschemeι
-      (fun j ↦ (s j).internalCenter b (c₀ j))).2.toTower.toBase ≫ (Φ.algebraicRealization ↘ S))
+      (fun j ↦ comapEffectiveCartier (Φ.boundarySubschemeComplexIso inferInstance).inv
+        ((s j).internalCenter b (c₀ j)))).2.toTower.toBase ≫ (Φ.algebraicRealization ↘ S))
   (he₁ : e₁.inv ≫ T₁.toBase ≫ (X₁ ↘ S) =
     (alongBoundary (Φ.boundaryIdeal inferInstance).subschemeι
-      (fun j ↦ (s j).internalCenter b (c₁ j))).2.toTower.toBase ≫ (Φ.algebraicRealization ↘ S))
+      (fun j ↦ comapEffectiveCartier (Φ.boundarySubschemeComplexIso inferInstance).inv
+        ((s j).internalCenter b (c₁ j)))).2.toTower.toBase ≫ (Φ.algebraicRealization ↘ S))
   (hD₀ : ((D₀.comap T₀.toBase).comap e₀.inv).support =
     (alongBoundary (Φ.boundaryIdeal inferInstance).subschemeι
-      (fun j ↦ (s j).internalCenter b (c₀ j))).2.boundaryι.ker.support)
+      (fun j ↦ comapEffectiveCartier (Φ.boundarySubschemeComplexIso inferInstance).inv
+        ((s j).internalCenter b (c₀ j)))).2.boundaryι.ker.support)
   (hD₁ : ((D₁.comap T₁.toBase).comap e₁.inv).support =
     (alongBoundary (Φ.boundaryIdeal inferInstance).subschemeι
-      (fun j ↦ (s j).internalCenter b (c₁ j))).2.boundaryι.ker.support)
+      (fun j ↦ comapEffectiveCartier (Φ.boundarySubschemeComplexIso inferInstance).inv
+        ((s j).internalCenter b (c₁ j)))).2.boundaryι.ker.support)
 
 variable [PrestableFamily (D₀.subscheme ↘ S)] [PrestableFamily (D₁.subscheme ↘ S)]
   (hCartier₀ : D₀.IsEffectiveCartier) (hCartier₁ : D₁.IsEffectiveCartier)
@@ -208,13 +222,21 @@ variable
     {gν₁ : (boundaryOf(Φ).singularLocus ℂ).blowup ⟶
       (D₁.subscheme.singularLocus ℂ).blowup}
     (hν₀ : CommSq ν[boundaryOf(Φ)] gν₀
-      (toricBoundaryToBase (fun j ↦ (s j).internalCenter b (c₀ j)) e₀ hD₀) ν[D₀.subscheme])
+      (toricBoundaryToBase
+        (fun j ↦ comapEffectiveCartier (Φ.boundarySubschemeComplexIso inferInstance).inv
+          ((s j).internalCenter b (c₀ j))) e₀ hD₀) ν[D₀.subscheme])
     (hν₁ : CommSq ν[boundaryOf(Φ)] gν₁
-      (toricBoundaryToBase (fun j ↦ (s j).internalCenter b (c₁ j)) e₁ hD₁) ν[D₁.subscheme])
-    (hnodes₀ : Set.MapsTo (toricBoundaryToBase (fun j ↦ (s j).internalCenter b (c₀ j)) e₀ hD₀)
+      (toricBoundaryToBase
+        (fun j ↦ comapEffectiveCartier (Φ.boundarySubschemeComplexIso inferInstance).inv
+          ((s j).internalCenter b (c₁ j))) e₁ hD₁) ν[D₁.subscheme])
+    (hnodes₀ : Set.MapsTo (toricBoundaryToBase
+        (fun j ↦ comapEffectiveCartier (Φ.boundarySubschemeComplexIso inferInstance).inv
+          ((s j).internalCenter b (c₀ j))) e₀ hD₀)
       (boundaryOf(Φ).singularLocus ℂ).support
       (D₀.subscheme.singularLocus ℂ).support)
-    (hnodes₁ : Set.MapsTo (toricBoundaryToBase (fun j ↦ (s j).internalCenter b (c₁ j)) e₁ hD₁)
+    (hnodes₁ : Set.MapsTo (toricBoundaryToBase
+        (fun j ↦ comapEffectiveCartier (Φ.boundarySubschemeComplexIso inferInstance).inv
+          ((s j).internalCenter b (c₁ j))) e₁ hD₁)
       (boundaryOf(Φ).singularLocus ℂ).support
       (D₁.subscheme.singularLocus ℂ).support)
     (keep₀ : nodes[D₀.subscheme] ↪ nodes[boundaryOf(Φ)])

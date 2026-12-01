@@ -382,7 +382,15 @@ private theorem exists_marked_reference_fibers :
       exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
     rw [← Φ.algebraicRealization_over]
     infer_instance
-  let := Φ.prestableFamily_boundary hΦ hc hdim
+  let := (by
+    let d := Φ.boundarySubschemeComplexIso (hc).nonempty_cones
+    have : IsProper (Φ.finiteFanSchemeToSpec ℂ) := by
+      rw [← Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap]
+      infer_instance
+    apply (MorphismProperty.cancel_left_of_respectsIso (P := @PrestableFamily) d.hom _).mp
+    rw [CategoryTheory.comp_over d.hom (Spec (.of ℂ))]
+    exact Φ.prestableFamily_boundary ℂ hΦ hc hdim
+    : PrestableFamily ((Φ.boundaryIdeal (hc).nonempty_cones).subscheme ↘ Spec (.of ℂ)))
   obtain ⟨c, hcparam⟩ : ∃ c : GeometricRealization.Point Centers[r], param[c] = u :=
     ⟨centerPoint u, centerPoint_parameters u⟩
   subst u

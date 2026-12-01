@@ -9,17 +9,10 @@ public import QPainleve.AlgebraicGeometry.Chow.ProperIntersection
 public import QPainleve.Geometry.Toric.BaseChange.Boundary
 public import QPainleve.Geometry.Toric.Fan.Boundary.Ideal
 public import QPainleve.Geometry.Toric.Fan.Picard.FiniteFanScheme
-public import QPainleve.Geometry.Toric.Fan.Picard.Basic
-public import TauCeti.Geometry.Toric.Analytic.Cone.Orbit.Basic
 
-import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.Data.Set.Card
 import QPainleve.Geometry.Toric.Fan.Adjacency
 import QPainleve.Geometry.Toric.BaseChange.FiniteType
-import QPainleve.Geometry.Toric.Cone.Regularity
-import QPainleve.Geometry.Toric.Fan.Picard.Presentation
-import QPainleve.Geometry.Toric.Fan.Point
-import QPainleve.Geometry.Toric.Fan.Smooth
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 import TauCeti.AlgebraicGeometry.IdealSheaf.Extension
 import TauCeti.AlgebraicGeometry.IdealSheaf.Locality

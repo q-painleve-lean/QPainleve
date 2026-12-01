@@ -70,7 +70,12 @@ local notation "base" => Spec (CommRingCat.of ℂ)
 local notation "D[" Φ "]" => Fan.boundaryIdeal Φ inferInstance
 local notation "C[" Φ "]" => Scheme.IdealSheafData.subscheme (D[Φ])
 local notation "ν[" Φ "]" => Scheme.IdealSheafData.blowupToBase (Scheme.singularLocus ℂ (C[Φ]))
-local notation "g" => e.boundaryIso hΦ₀ hΨ₀
+local notation "g" => (Iso.symm (Φ.boundarySubschemeComplexIso hΦ₀) ≪≫
+  e.boundaryIso ℂ hΦ₀ hΨ₀ ≪≫ Ψ.boundarySubschemeComplexIso hΨ₀)
+local instance : (g).hom.IsOver base := by
+  change ((Φ.boundarySubschemeComplexIso hΦ₀).inv ≫
+    (e.boundaryIso ℂ hΦ₀ hΨ₀).hom ≫ (Ψ.boundarySubschemeComplexIso hΨ₀).hom).IsOver base
+  infer_instance
 local notation "gν" => Iso.hom (Iso.singularLocusBlowupIso (R := ℂ) g)
 
 variable [PrestableFamily (C[Φ] ↘ base)] [PrestableFamily (C[Ψ] ↘ base)]

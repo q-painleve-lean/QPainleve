@@ -39,7 +39,6 @@ local notation "P" => internalBlowupTower b s c
 local notation "j" => WithBoundary.boundaryι (Sigma.snd P)
 local notation "π" => toBase (WithBoundary.toTower (Sigma.snd P))
 local notation "d" ρ:arg => Φ.rayBoundaryIdeal hΦ ρ
-local notation "e" ρ:arg => Ray.boundaryComponentι ρ hΦ ≫ j
 
 private theorem rayBoundaryIdeal_genericPoint (ρ : Φ.Ray) :
     (d ρ).subschemeι (genericPoint (d ρ).subscheme) = Φ.rayBoundaryPoint hΦ ρ := by
@@ -49,12 +48,18 @@ private theorem rayBoundaryIdeal_genericPoint (ρ : Φ.Ray) :
   rw [← SetLike.mem_coe, coe_support_rayBoundaryIdeal]
   exact subset_closure (Set.mem_singleton _)
 
-variable [Nonempty Φ.cones]
+variable [h₀ : Nonempty Φ.cones]
+
+local notation "eD" => Φ.boundarySubschemeComplexIso h₀
+local notation "eR" ρ:arg => Φ.rayDivisorSubschemeComplexIso hΦ ρ
+local notation "component" ρ:arg =>
+  Iso.inv (eR ρ) ≫ Ray.boundaryComponentι ℂ ρ hΦ ≫ Iso.hom (eD)
+local notation "e" ρ:arg => (component ρ) ≫ j
 
 private theorem toBase_rayComponent_genericPoint (ρ : Φ.Ray) :
     π ((e ρ) (genericPoint (d ρ).subscheme)) = Φ.rayBoundaryPoint hΦ ρ := by
   rw [← Scheme.Hom.comp_apply, Category.assoc, WithBoundary.boundaryι_toBase,
-    Ray.boundaryComponentι_subschemeι, rayBoundaryIdeal_genericPoint]
+    Φ.boundaryComponentι_comp_subschemeι_complexComparison, rayBoundaryIdeal_genericPoint]
 
 private def internalBlowupRayPoint (ρ : Φ.Ray) : CodimensionOnePoint (P).1 := by
   have := isIntegral_internalBlowupTower b s c hΦ
@@ -74,7 +79,7 @@ private theorem range_rayComponent_internalBlowupRayPoint (ρ : Φ.Ray) :
 private theorem support_internalBlowup_boundary : ((j).ker.support : Set (P).1) =
     ⋃ ρ : Φ.Ray, closure {(internalBlowupRayPoint hΦ b s c ρ : (P).1)} := by
   rw [(j).support_ker, (j).isClosedEmbedding.isClosed_range.closure_eq, ← Set.image_univ (f := j),
-    ← iUnion_range_boundaryComponentι hΦ, Set.image_iUnion]
+    ← Φ.iUnion_range_boundaryComponentι_complexComparison hΦ, Set.image_iUnion]
   refine Set.iUnion_congr fun ρ ↦ ?_
   rw [← Set.range_comp, ← TopCat.coe_comp, ← Scheme.Hom.comp_base]
   exact range_rayComponent_internalBlowupRayPoint hΦ b s c ρ

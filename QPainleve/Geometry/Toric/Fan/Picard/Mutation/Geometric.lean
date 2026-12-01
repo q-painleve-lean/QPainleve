@@ -15,6 +15,7 @@ import QPainleve.Geometry.Toric.Fan.Picard.Mutation.Ruling
 import QPainleve.Geometry.Toric.Fan.Picard.StrictTransform
 import QPainleve.Geometry.Toric.Fan.Smooth
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.TensorProduct
+import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 
 /-!
 # Geometric Picard pullback for toric mutation
@@ -58,19 +59,24 @@ private theorem exists_strictRayClass_blowup_binomialCenter [Nonempty Φ.cones]
       (LineBundleClass.mk h.toInvertibleSheaf)⁻¹ =
         ((P(I)).picardHom (markedBoundaryMap hΦ (fun _ : Fin 1 ↦ ρ) (Pi.single u 1))).toMul := by
   let d := Eq.trans (Module.finrank_eq_card_basis b) (Fintype.card_fin 2)
-  let J : Fin 1 → _ := fun _ ↦ ρ.internalCenter b c
+  let e := Φ.boundarySubschemeComplexIso inferInstance
+  let centers : Fin 1 → _ := fun _ ↦ comapEffectiveCartier e.inv (ρ.internalCenter b c)
+  have hc (j : Fin 1) : (centers j).val =
+      (ρ.binomialCenterOnBoundary d (b.detDualEquiv_self v)
+        (ρ.surjective_detCharacter b) c ≫ e.hom).ker :=
+    ρ.comapEffectiveCartier_internalCenter_val b c e
   let m : Fin 1 → N →+ ℤ := fun _ ↦ (b.detDualEquiv v).toAddMonoidHom
-  let T := alongBoundary (Φ.boundaryIdeal inferInstance).subschemeι J
+  let T := alongBoundary (Φ.boundaryIdeal inferInstance).subschemeι centers
   let hT := isClosedPointTower_alongBoundary_binomialCenters d (fun _ ↦ ρ) m
     (fun _ ↦ b.detDualEquiv_self v) (fun _ ↦ ρ.surjective_detCharacter b)
-    (fun _ ↦ c) J (fun _ ↦ ρ.internalCenter_val b c)
+    (fun _ ↦ c) centers hc
   have hdim : SmoothOfRelativeDimension 2 Φ.algebraicRealizationStructureMap :=
     d ▸ Φ.smoothOfRelativeDimension_algebraicRealizationStructureMap hΦ
   have hS := hT.isEffectiveCartier_strictTransform Φ.algebraicRealizationStructureMap
     (Φ.isEffectiveCartier_rayBoundaryIdeal hΦ u)
   have hmark := picardHom_markedBoundaryMap_single hΦ d (fun _ ↦ ρ) m
     (fun _ ↦ b.detDualEquiv_self v) (fun _ ↦ ρ.surjective_detCharacter b)
-    (fun _ ↦ c) J (fun _ ↦ ρ.internalCenter_val b c) hT u
+    (fun _ ↦ c) centers hc hT u
   rw [strictRayBoundaryClass_eq hΦ d T.2.toTower hT u hS] at hmark
   let D := (Φ.boundaryIdeal inferInstance).subschemeι
   let a := markedBoundaryMap hΦ (fun _ : Fin 1 ↦ ρ) (Pi.single u 1)
@@ -78,16 +84,17 @@ private theorem exists_strictRayClass_blowup_binomialCenter [Nonempty Φ.cones]
     ∃ h : (A.2.toTower.strictTransform (Φ.rayBoundaryIdeal hΦ u)).IsEffectiveCartier,
       (LineBundleClass.mk h.toInvertibleSheaf)⁻¹ = (A.2.toTower.picardHom a).toMul
   let extend (A : Σ Y, WithBoundary D 0 Y) : Σ Y, WithBoundary D 1 Y :=
-    ⟨_, A.2.snoc (J 0).val (J 0).property⟩
+    ⟨_, A.2.snoc (centers 0).val (centers 0).property⟩
   have hT' : T = extend ⟨_, WithBoundary.nil D⟩ :=
-    (alongBoundary_succ D J).trans (congrArg extend (alongBoundary_zero D _))
+    (alongBoundary_succ D centers).trans (congrArg extend (alongBoundary_zero D _))
   have hclass : statement T := ⟨hS, congrArg Additive.toMul hmark.symm⟩
   obtain ⟨hS', hclass'⟩ := (congrArg statement hT').mp hclass
-  let K := (J 0).val.map (WithBoundary.nil D).boundaryι
+  let K := (centers 0).val.map (WithBoundary.nil D).boundaryι
   have hmap : K = I := by
-    dsimp only [K]
-    rw [WithBoundary.boundaryι_nil, hI, Ray.mutationSourceCenterIdeal_eq]
-    exact ρ.map_internalCenter_subschemeι b c
+    dsimp only [K, centers]
+    rw [WithBoundary.boundaryι_nil, hI, Ray.mutationSourceCenterIdeal_eq,
+      comapEffectiveCartier_val, ← map_hom_eq_comap_inv]
+    exact ρ.map_internalCenter_subschemeι_complexComparison b c
   clear hI
   subst I
   have hTower : (extend ⟨_, WithBoundary.nil D⟩).2.toTower = P(K) := by

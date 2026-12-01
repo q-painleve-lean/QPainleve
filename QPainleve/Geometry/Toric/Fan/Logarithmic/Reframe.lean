@@ -64,7 +64,7 @@ def reframe : LogarithmicProjection i' D := by
   have hp : (Ψ.boundaryIdeal hc.nonempty_cones).comap k =
       (A.fan.boundaryIdeal A.isComplete.nonempty_cones) * ramificationIdealSheaf ℂ k := by
     rw [ramificationIdealSheaf_eq_top_of_isOpenImmersion, mul_top]
-    exact e.comap_boundaryIdeal_algebraicMap _ _
+    exact e.comap_boundaryIdeal_algebraicMap_complexComparison _ _
   exact ⟨Ψ, hreg, hc, A.hom ≫ k, inferInstance, inferInstance,
     comap_eq_mul_ramificationIdealSheaf_comp ℂ A.hom k 2 hp A.comap_boundaryIdeal⟩
 

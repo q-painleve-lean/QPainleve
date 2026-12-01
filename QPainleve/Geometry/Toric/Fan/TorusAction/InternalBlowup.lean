@@ -10,6 +10,7 @@ public import QPainleve.Geometry.Toric.Fan.Picard.BoundaryQuotient
 public import QPainleve.Geometry.Toric.Fan.TorusAction.Center
 
 import Mathlib.Analysis.Complex.Polynomial.Basic
+import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.Geometry.Toric.CharacterTorus.CenterAlignment
 import QPainleve.Geometry.Toric.Fan.Picard.Translation
 import TauCeti.Algebra.Group.FreeAbelianCharacter
@@ -31,7 +32,7 @@ charge kernel, via `CharacterTorus.exists_center_translation_iff`.
 public noncomputable section
 
 open AlgebraicGeometry CategoryTheory Multiplicative QPainleve.BlowupTower
-open TauCeti.AlgebraicGeometry
+open TauCeti.AlgebraicGeometry Scheme.IdealSheafData
 
 namespace TauCeti.Toric.Fan
 
@@ -62,21 +63,25 @@ theorem exists_isLift_internalBlowupTower_torusTranslation_iff (χ : Chars) :
   suffices Liftable (internalBlowupTower b s c) (internalBlowupTower b s d) ↔
       ∀ j, d j * χ (ofAdd (m j)) = c j from this
   rw [internalBlowupTower_eq_alongBoundary, internalBlowupTower_eq_alongBoundary]
+  let e := Φ.boundarySubschemeComplexIso h₀
+  let J (j : Fin n) (a : ℂˣ) := comapEffectiveCartier e.inv ((s j).internalCenter b a)
   have hcenter (j : Fin n) :
-      ((s j).internalCenter b (d j)).val.comap (boundaryTranslation χ).hom =
-        ((s j).internalCenter b (d j * χ (ofAdd (m j)))).val := by
-    simpa only [mul_div_cancel_right] using
+      (J j (d j)).val.comap (boundaryTranslation χ).hom =
+        (J j (d j * χ (ofAdd (m j)))).val := by
+    simpa only [J, comapEffectiveCartier_val, map_hom_eq_comap_inv, mul_div_cancel_right, e] using
       (s j).comap_internalCenter_boundaryTranslation_hom b χ (d j * χ (ofAdd (m j)))
   constructor
   · rintro ⟨g, hg⟩ j
     have h := (hg.alongBoundary (boundaryTranslation χ)
       (boundaryTranslation_hom_subschemeι χ).symm).1 j
     rw [hcenter j] at h
-    exact (s j).internalCenter_injective b h
+    apply (s j).internalCenter_injective b
+    have h' := congrArg (fun I : (boundary).subscheme.IdealSheafData ↦ I.comap e.hom) h
+    simpa only [J, comapEffectiveCartier_val, ← comap_comp, Iso.hom_inv_id, comap_id, e] using h'
   · intro h
     obtain ⟨g, hg, _⟩ := exists_isLift_alongBoundary (Φ.torusTranslation χ)
       (boundaryTranslation χ) (boundaryTranslation_hom_subschemeι χ).symm
-      (fun j ↦ (s j).internalCenter b (c j)) (fun j ↦ (s j).internalCenter b (d j))
+      (fun j ↦ J j (c j)) (fun j ↦ J j (d j))
       (fun j ↦ by rw [hcenter j, h j])
     exact ⟨g, hg⟩
 

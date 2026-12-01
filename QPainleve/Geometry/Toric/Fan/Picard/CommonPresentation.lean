@@ -111,7 +111,8 @@ theorem exists_common_toric_presentation_of_picard_isometry
       ∃ g : (model[b, s, d]).1 ≅ (model[b', s', d]).1,
         IsLift (asIso f.toFanHom.algebraicMap) (tower[b, s, d]) (tower[b', s', d]) g ∧
         (model[b, s, d]).2.boundaryι ≫ g.hom =
-          (f.boundaryIso h₀ h₁).hom ≫ (model[b', s', d]).2.boundaryι ∧
+          ((Φ.boundarySubschemeComplexIso h₀).symm ≪≫ f.boundaryIso ℂ h₀ h₁ ≪≫
+            Ψ.boundarySubschemeComplexIso h₁).hom ≫ (model[b', s', d]).2.boundaryι ∧
         ∀ L : LineBundleClass (model[b', s', d]).1,
           (mark[b, s, c, hΦ]).symm (e (Additive.ofMul L)) =
           (mark[b, s, d, hΦ]).symm (Additive.ofMul (pullback g.hom L)) := by

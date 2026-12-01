@@ -45,9 +45,10 @@ local notation "rankTwo[" b "]" => Eq.trans (finrank_eq_card_basis b) (Fintype.c
 local notation "fiberRay[" r "," t "]" => r ((![1, 3] : Fin 2 → Fin 4) t)
 local notation "coordPoint[" t "]" =>
   projectiveLine.polynomialPoint ℂ (RingHom.id ℂ) t 0 (IsLocalRing.closedPoint ℂ : S)
-local notation "center[" b "," ρ "," c "]" =>
-  Fan.Ray.binomialCenter ρ rankTwo[b] (Basis.detDualEquiv_self b (Fan.Ray.primitiveGenerator ρ))
-    (Fan.Ray.surjective_detCharacter ρ b) c (IsLocalRing.closedPoint ℂ)
+local notation "center[" F "," b "," ρ "," c "]" =>
+  (Fan.Ray.binomialCenter ρ rankTwo[b] (Basis.detDualEquiv_self b (Fan.Ray.primitiveGenerator ρ))
+    (Fan.Ray.surjective_detCharacter ρ b) c ≫ Iso.hom (Fan.finiteFanSchemeComplexIso F))
+    (IsLocalRing.closedPoint ℂ)
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {X Y : Scheme} [X.Over S] [SmoothOfRelativeDimension 2 (X ↘ S)]
@@ -85,7 +86,7 @@ theorem exists_positiveSection_selection_of_marked_high_fibers
     let high := Finset.univ.filter (fun j ↦ β < 2 * order j)
     let sectionCenters := hT.strictTransformCenterIndices J
     high.Nonempty →
-    (∀ j ∈ high, ∃ t : Fin 2, ∃ c : ℂˣ, hT.baseCenter j = center[b,fiberRay[r,t],c]) →
+    (∀ j ∈ high, ∃ t : Fin 2, ∃ c : ℂˣ, hT.baseCenter j = center[A.fan,b,fiberRay[r,t],c]) →
     (high.card = 1 ∨ high.card = 2) ∧
       (∃ fiber : (↑high : Type) ↪ Fin 2, ∀ j : high,
         order j ≤ β ∧ (∀ l < (j : Fin n), hT.baseCenter l ≠ hT.baseCenter j) ∧
@@ -136,8 +137,9 @@ theorem exists_positiveSection_selection_of_marked_high_fibers
     apply (A.fan.mem_support_rayBoundaryIdeal_hirzebruch_coordinateFiber_iff b e A.isRegular
       r hr (fiber j) _).mp
     rw [he]
-    exact ((fiberRay[r,fiber j]).binomialCenter_mem_support_rayBoundaryIdeal_iff A.isRegular
-      rankTwo[b] (b.detDualEquiv_self _) ((fiberRay[r,fiber j]).surjective_detCharacter b)
+    exact ((fiberRay[r,fiber j]).binomialCenter_mem_support_rayBoundaryIdeal_iff_complexComparison
+      A.isRegular rankTwo[b] (b.detDualEquiv_self _)
+      ((fiberRay[r,fiber j]).surjective_detCharacter b)
       c (fiberRay[r,fiber j])).mpr rfl
   · simpa only [Finset.sum_coe_sort, Fintype.card_coe] using (hbound order (fun _ _ ↦ le_rfl)).1
 

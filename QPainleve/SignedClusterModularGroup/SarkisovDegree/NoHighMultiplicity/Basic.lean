@@ -131,7 +131,8 @@ theorem exists_sarkisov_decrease_of_no_high_multiplicity (D : Y.IdealSheafData) 
     refine Or.inl ⟨hr, _, q.tower, hQ, q.iso, rfl, hproj, hg', hbir', ?_, hpos, fun M' ↦ ?_⟩
     · apply comap_eq_mul_ramificationIdealSheaf_comp ℂ T.toBase τ 2 _ hpole
       rw [ramificationIdealSheaf_eq_top_of_isOpenImmersion, mul_top]
-      exact (Fan.quadricRulingExchange b hΦ hc r hr).comap_boundaryIdeal_algebraicMap _ _
+      exact FanEquiv.comap_boundaryIdeal_algebraicMap_complexComparison
+        (Fan.quadricRulingExchange b hΦ hc r hr) _ _
     · have hswap := (hT.picardMarking_symm_rulingExchange b hΦ hc r hr (pullback g H)).1 1
       rw [pullback_comp, Equiv.swap_apply_right] at hswap
       rw [hswap, Prod.Lex.lt_iff, ofLex_hirzebruchSarkisovBidegree,

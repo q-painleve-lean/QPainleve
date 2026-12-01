@@ -69,7 +69,15 @@ theorem HasToricPresentation.genus_blowupComponent_eq_zero
     rw [← Φ.algebraicRealization_over]
     infer_instance
   have hrank : finrank ℤ N = 2 := (finrank_eq_card_basis b).trans (Fintype.card_fin 2)
-  let : PrestableFamily (B.subscheme ↘ S) := Φ.prestableFamily_boundary hΦ hc hrank
+  let : PrestableFamily (B.subscheme ↘ S) := (by
+    let d := Φ.boundarySubschemeComplexIso hc.nonempty_cones
+    have : IsProper (Φ.finiteFanSchemeToSpec ℂ) := by
+      rw [← Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap]
+      infer_instance
+    apply (MorphismProperty.cancel_left_of_respectsIso (P := @PrestableFamily) d.hom _).mp
+    rw [CategoryTheory.comp_over d.hom S]
+    exact Φ.prestableFamily_boundary ℂ hΦ hc hrank
+    : PrestableFamily ((Φ.boundaryIdeal hc.nonempty_cones).subscheme ↘ Spec (.of ℂ)))
   obtain ⟨d, hd⟩ := R.exists_iso_of_comap_eq_ker e A.2.boundaryι hB
   have hY : Y ↘ S = T.toBase ≫ X ↘ S := rfl
   have hover : d.hom ≫ R.subscheme ↘ S = B.subscheme ↘ S := by

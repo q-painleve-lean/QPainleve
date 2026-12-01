@@ -63,9 +63,9 @@ local notation "pt" => IsLocalRing.closedPoint ℂ
 local notation "dim(" b ")" =>
   Eq.trans (Module.finrank_eq_card_basis b) (Fintype.card_fin 2)
 local notation "p[" b "," ρ "," c "]" =>
-  Fan.Ray.binomialCenter ρ dim(b)
+  (Fan.Ray.binomialCenter ρ dim(b)
     (Module.Basis.detDualEquiv_self b (Fan.Ray.primitiveGenerator ρ))
-    (Fan.Ray.surjective_detCharacter ρ b) c
+    (Fan.Ray.surjective_detCharacter ρ b) c ≫ Iso.hom (Fan.finiteFanSchemeComplexIso _))
 
 section Quadric
 
@@ -445,7 +445,8 @@ theorem exists_quadric_resolution_of_corner_and_smooth_centers
         ramificationIdealSheaf_eq_top_of_isOpenImmersion, mul_top]
     have hexchange : D[Θ,hcΘ].comap τq = D[Θ,hcΘ] * R[τq] := by
       rw [ramificationIdealSheaf_eq_top_of_isOpenImmersion, mul_top]
-      exact (Fan.quadricRulingExchange b' hΘ hcΘ s' hs').comap_boundaryIdeal_algebraicMap _ _
+      exact FanEquiv.comap_boundaryIdeal_algebraicMap_complexComparison
+        (Fan.quadricRulingExchange b' hΘ hcΘ s' hs') _ _
     have hafter := comap_eq_mul_ramificationIdealSheaf_comp ℂ _ τq 2 hexchange hmut
     have hlast : D[Θ,hcΘ].comap (e.hom ≫ k₁.hom ≫ R.tower.toBase) =
         D * R[e.hom ≫ k₁.hom ≫ R.tower.toBase] :=

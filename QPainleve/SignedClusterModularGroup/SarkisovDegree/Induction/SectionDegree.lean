@@ -96,7 +96,10 @@ theorem section_order_sum_of_hirzebruch_plane
       let : e.hom.IsOver (Spec (.of ℂ)) :=
         ⟨Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
       exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
-  let : IsRegular (C).subscheme := Φ.isRegular_rayBoundary hΦ (r 2)
+  let := Φ.isRegular_rayBoundary ℂ hΦ (r 2)
+  let : IsRegular (C).subscheme :=
+    TauCeti.AlgebraicGeometry.IsRegular.of_isOpenImmersion
+      (Φ.rayDivisorSubschemeComplexIso hΦ (r 2)).inv
   have hdim : topologicalKrullDim (C).subscheme = 1 := by
     rw [Φ.rayBoundaryIdeal_def hΦ (r 2)]
     exact QPainleve.topologicalKrullDim_vanishingIdeal_subscheme ℂ
@@ -110,7 +113,7 @@ theorem section_order_sum_of_hirzebruch_plane
   have hbounds := hT.section_order_sum_of_triangle
     (Φ.isEffectiveCartier_rayBoundaryIdeal hΦ (r 2))
     hdim
-    (Fan.boundaryIdeal_le_rayBoundaryIdeal (r 2) hΦ) g hg hbir hpole
+    (Φ.boundaryIdeal_le_rayBoundaryIdeal_complexComparison hΦ (r 2)) g hg hbir hpole
     (le_sup_left.trans_eq hsupport.symm)
   let := Φ.uniqueFactorizationMonoid_stalk_algebraicRealization hΦ
   let basis := Φ.hirzebruchPicardBasis b e hΦ r hr

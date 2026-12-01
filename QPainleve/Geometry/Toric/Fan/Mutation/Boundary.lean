@@ -8,6 +8,7 @@ module
 public import QPainleve.Geometry.Toric.Fan.Boundary.Component
 public import QPainleve.Geometry.Toric.Fan.Mutation.Blowup
 
+import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Reduced
 import QPainleve.Geometry.Toric.Fan.Boundary.StrictTransform
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
@@ -125,20 +126,28 @@ instance Ray.isOver_mutationBoundaryIso_hom :
     ρ.mutationBoundaryIso_hom_comp_boundaryι_assoc,
     ρ.mutationBlowupIso_hom_comp_toBase, ρ.mutationSourceBoundaryι_blowupToBase_assoc]
 
+local notation "component[" A "," h "," R "," u "]" =>
+  Iso.inv (Fan.rayDivisorSubschemeComplexIso A R u) ≫ Ray.boundaryComponentι ℂ u R ≫
+    Iso.hom (Fan.boundarySubschemeComplexIso A h)
+local notation "center[" A "," h "," u "," d "]" =>
+  comapEffectiveCartier (Iso.inv (Fan.boundarySubschemeComplexIso A h)) (Ray.internalCenter b u d)
+
 /-- The boundary isomorphism pulls the closed subscheme of a sheared ray back to
 the closed subscheme of the original ray. -/
 theorem Ray.comap_ker_boundaryComponentι_mutationBoundaryIso (u : Φ.Ray) :
     letI : Nonempty Φ.cones := hΦ₀
     letI : Nonempty (Ψ).cones := hΨ₀
-    ((r u).boundaryComponentι (hΨ)).ker.comap (ρ.mutationBoundaryIso b hOpp c hΦ).hom =
-      (u.boundaryComponentι hΦ).ker := by
+    (component[Ψ,hΨ₀,hΨ,(r) u]).ker.comap (ρ.mutationBoundaryIso b hOpp c hΦ).hom =
+      (component[Φ,hΦ₀,hΦ,u]).ker := by
   let : Nonempty Φ.cones := hΦ₀
   let : Nonempty (Ψ).cones := hΨ₀
-  have hI₀ : (I₀) = (ρ.internalCenter b c).val.map (D₀).subschemeι := by
-    rw [Ray.mutationSourceCenterIdeal_eq, Ray.map_internalCenter_subschemeι]
+  have hI₀ : (I₀) = (center[Φ,hΦ₀,ρ,c]).val.map (D₀).subschemeι := by
+    rw [comapEffectiveCartier_val, ← map_hom_eq_comap_inv,
+      Ray.map_internalCenter_subschemeι_complexComparison, Ray.mutationSourceCenterIdeal_eq]
   let w := Φ.mutationFanCenterRays b (fun _ : Unit ↦ ρ) () hOpp ()
-  have hI₁ : (I₁) = (w.internalCenter b c⁻¹).val.map (D₁).subschemeι := by
-    rw [Ray.mutationTargetCenterIdeal_eq, Ray.map_internalCenter_subschemeι]
+  have hI₁ : (I₁) = (center[Ψ,hΨ₀,w,c⁻¹]).val.map (D₁).subschemeι := by
+    rw [comapEffectiveCartier_val, ← map_hom_eq_comap_inv,
+      Ray.map_internalCenter_subschemeι_complexComparison, Ray.mutationTargetCenterIdeal_eq]
   have h := ρ.comap_strictRayBoundary_mutationBlowupIso b hOpp c hΦ u
   rw [← ker_comp_boundaryι_eq_blowupMap b hΦ ρ u c (I₀) hI₀ (j₀)
     (ρ.mutationSourceBoundaryι_blowupToBase b c),

@@ -7,6 +7,7 @@ module
 
 public import QPainleve.Geometry.Toric.Fan.Presentation.Basic
 
+import Mathlib.Analysis.Complex.Polynomial.Basic
 import QPainleve.AlgebraicGeometry.Blowup.Pullback
 import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Basic
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.AlongBoundary
@@ -55,6 +56,9 @@ local notation "I" => Scheme.IdealSheafData.map J (Scheme.IdealSheafData.subsche
 local notation "E" =>
   Scheme.Hom.ker (Scheme.IdealSheafData.blowupMap I (Scheme.IdealSheafData.subschemeι D))
 local notation "sΦ" => Φ.algebraicRealizationStructureMap
+local notation "center[" r "," a "]" =>
+  comapEffectiveCartier (Iso.inv (Fan.boundarySubschemeComplexIso Φ h₀))
+    (Ray.internalCenter b r a)
 
 include hΦ hc in
 private theorem exists_center_of_internalBlowup
@@ -66,7 +70,7 @@ private theorem exists_center_of_internalBlowup
     (hiso : D.subschemeι p ∈ f.isoLocus) :
     ∃ (r : Φ.Ray) (a : ℂˣ) (d : (B).subscheme ⟶ D.subscheme),
       d ≫ D.subschemeι = (j) ≫ f ∧
-      (r.internalCenter b a).val.map (j) = (I).comap f := by
+      center[r,a].val.map (j) = (I).comap f := by
   let P := (D.comap f).radical
   let g := subschemeMap P D f (le_map_iff_comap_le.mpr (le_radical _))
   obtain ⟨e, he⟩ := P.exists_iso_of_comap_eq_ker (Iso.refl _) (j) (by simpa using hD)
@@ -94,11 +98,18 @@ private theorem exists_center_of_internalBlowup
   have hzs : (((B).subschemeι ≫ sΦ).stalkMap z).hom.FormallySmooth := by
     rw [← hstruct, Scheme.Hom.stalkMap_comp]
     exact (RingHom.FormallySmooth.respectsIso.cancel_right_isIso _ _).mpr (hz.symm ▸ hs)
-  obtain ⟨r, a, ha⟩ := exists_internalCenter_eq_ker_fromSpecResidueField b hΦ hc z hzclosed hzs
+  let e' := Φ.boundarySubschemeComplexIso hc.nonempty_cones
+  have he' : e'.hom ≫ ((B).subschemeι ≫ sΦ) =
+      (Φ.toricBoundaryIdeal ℂ hc.nonempty_cones).subschemeι ≫ Φ.finiteFanSchemeToSpec ℂ := by
+    rw [← Category.assoc, Φ.boundarySubschemeComplexIso_hom_subschemeι,
+      Category.assoc, Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap]
+  obtain ⟨r, a, ha⟩ :=
+    Φ.exists_internalCenter_eq_ker_fromSpecResidueField_of_iso ℂ b hΦ hc e' he' z hzclosed hzs
   have hclosed : IsClosed ({D.subschemeι p} : Set X) := by
     simpa only [Set.image_singleton] using D.subschemeι.isClosedEmbedding.isClosedMap _ hp
   refine ⟨r, a, d, hd, ?_⟩
-  rw [ha, (j).map_ker_fromSpecResidueField, D.subschemeι.map_ker_fromSpecResidueField]
+  rw [comapEffectiveCartier_val, ha, (j).map_ker_fromSpecResidueField,
+    D.subschemeι.map_ker_fromSpecResidueField]
   have hpoint : f ((j) z) = D.subschemeι p := by
     rw [← Scheme.Hom.comp_apply, ← hd, Scheme.Hom.comp_apply, hz]
   rw [← hpoint]
@@ -123,8 +134,8 @@ private theorem exists_isPullback_snoc_internalBlowupTower [IsReduced D.subschem
   have hρ : Fin.snoc ρ r ∘ Fin.castSucc = ρ := by funext k; simp
   have hc' : Fin.snoc c a ∘ Fin.castSucc = c := by funext k; simp
   rw [internalBlowupTower_succ b, Fin.snoc_last, Fin.snoc_last, hρ, hc']
-  let C := (r.internalCenter b a).val
-  let U := (A).2.snoc C (r.internalCenter b a).property
+  let C := center[r,a].val
+  let U := (A).2.snoc C center[r,a].property
   let e : (C.map (j)).blowup ≅ ((I).comap f).blowup :=
     blowupIso (Iso.refl _) (hcenter.trans (comap_id _).symm)
   let l := (C.map (j)).blowupToBase
@@ -149,7 +160,7 @@ private theorem exists_isPullback_snoc_internalBlowupTower [IsReduced D.subschem
     · rw [Category.assoc, hpb.w.symm, ← Category.assoc, hj'l, ← hd, Category.assoc, hj']
     · rw [Category.assoc, hpb.w.symm, ← Category.assoc, hj'l, comap_comp, ← hcenter,
         comap_map_of_isClosedImmersion]
-      exact (r.internalCenter b a).property
+      exact center[r,a].property
   have hker : j'.ker = (E) := by
     rw [ker_blowupLift, ker_blowupMap]
   have : IsClosedImmersion (j' ≫ (I).blowupToBase) := hj'.symm ▸ inferInstance

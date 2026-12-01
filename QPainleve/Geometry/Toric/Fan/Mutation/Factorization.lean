@@ -8,6 +8,7 @@ module
 public import QPainleve.Geometry.Toric.Fan.Mutation.Indeterminacy
 public import QPainleve.Geometry.Toric.Fan.Mutation.OrderedBlowup
 
+import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.AlgebraicGeometry.RationalMap.Composition.Basic
 import QPainleve.Geometry.Toric.Fan.Separated
 
@@ -32,6 +33,7 @@ public section
 open AlgebraicGeometry CategoryTheory
 open QPainleve.BlowupTower TauCeti.AlgebraicGeometry
 open LineBundleClass
+open Scheme.IdealSheafData
 
 namespace TauCeti.Toric.Fan
 
@@ -50,8 +52,10 @@ variable {n : ℕ} (s : Fin (n + 1) → Φ.Ray) (d : Fin (n + 1) → ℂˣ)
 local notation "M" => internalBlowupTower b s d
 local notation "F" => QPainleve.BlowupTower.toBase (WithBoundary.toTower (Sigma.snd M))
 local notation "P₀" => QPainleve.BlowupTower.nil.snoc (J₀)
+local notation "sourceCenter[" a "," c "]" =>
+  comapEffectiveCartier (Iso.inv (Φ.boundarySubschemeComplexIso hΦ)) (Ray.internalCenter b a c)
 local notation "tail(" k ")" => alongBoundary (ι₀)
-  (fun a ↦ Ray.internalCenter b (s (Fin.succAbove k a)) (d (Fin.succAbove k a)))
+  (fun a ↦ sourceCenter[s (Fin.succAbove k a), d (Fin.succAbove k a)])
 
 variable (hOpp : PointedCone.hull ℝ {i (-ρ.primitiveGenerator)} ∈ Φ.cones)
 
@@ -92,8 +96,9 @@ theorem Ray.exists_ordered_pivot_factorization_of_resolves
             (M.2.toTower.picardHom (a, x)).toMul := by
   obtain ⟨k, hk₀, hk₁, hfirst⟩ :=
     ρ.exists_first_internalBlowupTower_center_of_resolves b hOpp c s d r hr
-  have hI : ((s k).internalCenter b (d k)).val.map (Φ.boundaryIdeal hΦ).subschemeι = J₀ := by
-    rw [hk₀, hk₁, Ray.mutationSourceCenterIdeal_eq, Ray.map_internalCenter_subschemeι]
+  have hI : (sourceCenter[s k, d k]).val.map (Φ.boundaryIdeal hΦ).subschemeι = J₀ := by
+    rw [hk₀, hk₁, Ray.mutationSourceCenterIdeal_eq, comapEffectiveCartier_val,
+      ← map_hom_eq_comap_inv, Ray.map_internalCenter_subschemeι_complexComparison]
   obtain ⟨e, he, hb, hpic⟩ := exists_iso_internalBlowupTower_split_at b s d k
     (fun a ha h ↦ hfirst a ha (h.trans (Prod.ext hk₀ hk₁)))
     hI (ρ.mutationSourceBoundaryι_blowupToBase b c)
@@ -109,7 +114,8 @@ local notation "param(" a ")" =>
   d a * c ^ max (Module.Basis.det b ![Ray.primitiveGenerator (s a), v]) 0
 local notation "hΨ" => Nonempty.intro (Φ.mutationFanConeEquiv b hv hp hOpp (Subtype.mk _ hp))
 local notation "targetTail(" k ")" => alongBoundary (ρ.mutationTargetBoundaryι b hOpp c)
-  (fun a ↦ Ray.internalCenter (h₀ := hΨ) b (ray(Fin.succAbove k a)) (param(Fin.succAbove k a)))
+  (fun a ↦ comapEffectiveCartier (Iso.inv (Fan.boundarySubschemeComplexIso (Ψ) hΨ))
+    (Ray.internalCenter (h₀ := hΨ) b (ray(Fin.succAbove k a)) (param(Fin.succAbove k a))))
 
 /-- A specified morphism resolving the elementary transformation is the projection
 of the transported tower followed by the target pivot projection. The first

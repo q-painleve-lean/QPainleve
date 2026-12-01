@@ -93,24 +93,18 @@ theorem boundaryIso_trans_of_hom_comp (U : OrderedToricModel A m) (W : OrderedTo
 theorem prestableFamily_resolvingBoundary (U : OrderedToricModel A m) :
     PrestableFamily (D.subscheme ↘ S) := by
   have hc := U.subdivision.isComplete_iff.mpr A.isComplete
-  let : U.fan.algebraicRealization.IsProjectiveOver ℂ :=
-    by
-      let : (U.fan.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
-        U.fan.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
-          U.regular hc U.basis
-      let e := U.fan.finiteFanSchemeComplexIso
-      let : e.hom.IsOver (Spec (.of ℂ)) :=
-        ⟨U.fan.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
-      exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
-  have hproper : IsProper U.fan.algebraicRealizationStructureMap := by
-    rw [← U.fan.algebraicRealization_over]
+  let : (U.fan.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
+    U.fan.isProjectiveOver_finiteFanScheme_of_isComplete ℂ U.regular hc U.basis
+  have : IsProper (U.fan.finiteFanSchemeToSpec ℂ) := by
+    rw [← U.fan.finiteFanScheme_over ℂ]
     infer_instance
-  have hpre := U.fan.prestableFamily_boundary U.regular hc
+  have hpre := U.fan.prestableFamily_boundary ℂ U.regular hc
     ((Module.finrank_eq_card_basis U.basis).trans (Fintype.card_fin 2))
+  let e := U.fan.boundarySubschemeComplexIso inferInstance
+  have : e.hom.IsOver S := U.fan.isOver_boundarySubschemeComplexIso_hom _
   refine (MorphismProperty.cancel_left_of_respectsIso (P := @PrestableFamily)
-    U.boundaryIso.hom _).mp ?_
-  rw [comp_over]
-  exact hpre
+    (e.hom ≫ U.boundaryIso.hom) _).mp ?_
+  simpa only [Category.assoc, comp_over U.boundaryIso.hom S, comp_over e.hom S] using hpre
 
 variable [PrestableFamily (D.subscheme ↘ S)]
 
@@ -281,12 +275,17 @@ private theorem IsPositiveBoundaryNumbering.cycleOrientationSign_of_toricIso
   let _ := W.prestableFamily_boundary
   obtain ⟨P, u, rfl, hP, hu⟩ := hT
   obtain ⟨Q, v, rfl, hQ, hv⟩ := hT'
-  let g := f.boundaryIso inferInstance inferInstance
+  let e := U.fan.boundarySubschemeComplexIso inferInstance
+  let e' := W.fan.boundarySubschemeComplexIso inferInstance
+  let g₀ := f.boundaryIso ℂ inferInstance inferInstance
+  let g := e.symm ≪≫ g₀ ≪≫ e'
+  have : g.hom.IsOver S :=
+    inferInstanceAs ((e.inv ≫ g₀.hom ≫ e'.hom).IsOver S)
   let t := W.fan.boundaryTranslation χ
   have he : (g ≪≫ t) ≪≫ W.boundaryIso = U.boundaryIso := by
     apply U.boundaryIso_trans_of_hom_comp W (g ≪≫ t) hf
-    simp only [g, t, Iso.trans_hom, Category.assoc, Fan.boundaryTranslation_hom_subschemeι,
-      FanEquiv.boundaryIso_hom_subschemeι_assoc]
+    simp only [g, e, e', g₀, t, Iso.trans_hom, Iso.symm_hom, Category.assoc,
+      Fan.boundaryTranslation_hom_subschemeι, f.boundarySubschemeComplexIso_naturality_assoc]
   have ht : t.boundaryCycleAction Q Q = 1 :=
     W.fan.boundaryCycleAction_boundaryTranslation W.regular
       (W.subdivision.isComplete_iff.mpr B.isComplete)

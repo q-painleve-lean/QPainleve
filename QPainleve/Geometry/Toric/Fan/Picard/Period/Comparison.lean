@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Fan.Picard.Period.CenterVariation
+import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 
 /-!
 # Comparing periods in toric Picard markings
@@ -35,8 +36,12 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 
 local notation "S" => Spec (CommRingCat.of ℂ)
 local notation "dim" => (Eq.trans (Module.finrank_eq_card_basis b) (Fintype.card_fin 2))
-local notation "J[" c "]" => (fun j ↦ Ray.internalCenter b (s j) (c j))
-local notation "hJ[" c "]" => (fun j ↦ Ray.internalCenter_val b (s j) (c j))
+local notation "eD" => Φ.boundarySubschemeComplexIso inferInstance
+local notation "center[" ρ "," a "]" =>
+  comapEffectiveCartier (Iso.inv (eD)) (Ray.internalCenter b ρ a)
+local notation "J[" c "]" => (fun j ↦ center[s j,c j])
+local notation "hJ[" c "]" => (fun j ↦
+  Ray.comapEffectiveCartier_internalCenter_val b (s j) (c j) (eD))
 local notation "M[" c "]" =>
   alongBoundary (subschemeι (Fan.boundaryIdeal Φ inferInstance)) (J[c])
 local notation "U[" c "]" => WithBoundary.toTower (Sigma.snd (M[c]))
@@ -63,21 +68,27 @@ variable [Φ.algebraicRealization.IsProjectiveOver ℂ]
   (hP : IsNodalBoundaryTower D (X ↘ S) (𝟙 X) P)
   (hQ : IsNodalBoundaryTower E (Y ↘ S) (𝟙 Y) Q)
   (p : W ≅ (alongBoundary (Φ.boundaryIdeal inferInstance).subschemeι
-    (fun j ↦ (s j).internalCenter b (c j))).1)
+    (fun j ↦ comapEffectiveCartier (Φ.boundarySubschemeComplexIso inferInstance).inv
+      ((s j).internalCenter b (c j)))).1)
   (q : W' ≅ (alongBoundary (Φ.boundaryIdeal inferInstance).subschemeι
-    (fun j ↦ (s j).internalCenter b (d j))).1)
+    (fun j ↦ comapEffectiveCartier (Φ.boundarySubschemeComplexIso inferInstance).inv
+      ((s j).internalCenter b (d j)))).1)
   (hp : p.inv ≫ P.toBase ≫ (X ↘ S) =
     (alongBoundary (Φ.boundaryIdeal inferInstance).subschemeι
-      (fun j ↦ (s j).internalCenter b (c j))).2.toTower.toBase ≫ (Φ.algebraicRealization ↘ S))
+      (fun j ↦ comapEffectiveCartier (Φ.boundarySubschemeComplexIso inferInstance).inv
+        ((s j).internalCenter b (c j)))).2.toTower.toBase ≫ (Φ.algebraicRealization ↘ S))
   (hq : q.inv ≫ Q.toBase ≫ (Y ↘ S) =
     (alongBoundary (Φ.boundaryIdeal inferInstance).subschemeι
-      (fun j ↦ (s j).internalCenter b (d j))).2.toTower.toBase ≫ (Φ.algebraicRealization ↘ S))
+      (fun j ↦ comapEffectiveCartier (Φ.boundarySubschemeComplexIso inferInstance).inv
+        ((s j).internalCenter b (d j)))).2.toTower.toBase ≫ (Φ.algebraicRealization ↘ S))
   (hDs : ((D.comap P.toBase).comap p.inv).support =
     (alongBoundary (Φ.boundaryIdeal inferInstance).subschemeι
-      (fun j ↦ (s j).internalCenter b (c j))).2.boundaryι.ker.support)
+      (fun j ↦ comapEffectiveCartier (Φ.boundarySubschemeComplexIso inferInstance).inv
+        ((s j).internalCenter b (c j)))).2.boundaryι.ker.support)
   (hEs : ((E.comap Q.toBase).comap q.inv).support =
     (alongBoundary (Φ.boundaryIdeal inferInstance).subschemeι
-      (fun j ↦ (s j).internalCenter b (d j))).2.boundaryι.ker.support)
+      (fun j ↦ comapEffectiveCartier (Φ.boundarySubschemeComplexIso inferInstance).inv
+        ((s j).internalCenter b (d j)))).2.boundaryι.ker.support)
 
 local notation "a" => (Iso.inv p ≫ BlowupTower.toBase P)
 local notation "a'" => (Iso.inv q ≫ BlowupTower.toBase Q)

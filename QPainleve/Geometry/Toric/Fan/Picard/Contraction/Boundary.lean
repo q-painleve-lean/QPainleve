@@ -15,6 +15,7 @@ import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.Geometry.Toric.Fan.Boundary.StrictTransform
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
 import TauCeti.LinearAlgebra.BilinearForm.Isometry.Basic
+import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 
 /-!
 # The boundary in a contracted Picard marking
@@ -108,7 +109,9 @@ theorem markedExceptionalSpan_eq_span_compl_survivingRays :
     rw [internalBlowupTower_eq_alongBoundary]
     intro _ f hf
     exact markedExceptionalSpan_eq_span_contractedRays hΦ d₂ s m hm hprim c _
-      (fun j ↦ (s j).internalCenter_val b (c j)) hT f hf
+      (fun j ↦ by
+        rw [comapEffectiveCartier_val, ← map_hom_eq_comap_inv, Ray.internalCenter_val, map_ker])
+      hT f hf
   rw [hspan (hU c) e hD]
   congr 2
   ext ρ
@@ -129,11 +132,13 @@ theorem markedExceptionalSpan_eq_span_compl_survivingRays :
         («U» := (p).isoLocus) Set.Subset.rfl).mapsTo hyiso
       exact ⟨⟨_, hx.1⟩, (contractedBoundaryRayEmbedding_eq_iff hΦ b s c p hD _ ρ).mpr rfl⟩
   rw [Set.mem_compl_iff, hor, Scheme.Hom.isoLocus_comp_of_isIso e.hom T.toBase, Set.mem_ofPred_eq]
-  let j := ρ.boundaryComponentι hΦ ≫ (model c).2.boundaryι
-  rw [← ker_boundaryComponentι_internalBlowupTower b s c hΦ,
-    j.support_ker,
-    j.isClosedEmbedding.isClosed_range.closure_eq,
-    range_rayComponent_internalBlowupBoundaryPrimeEquiv hΦ b s c, Set.disjoint_left]
+  let j := (Φ.rayDivisorSubschemeComplexIso hΦ ρ).inv ≫ ρ.boundaryComponentι ℂ hΦ ≫
+    (Φ.boundarySubschemeComplexIso inferInstance).hom ≫ (model c).2.boundaryι
+  rw [← ker_boundaryComponentι_internalBlowupTower b s c hΦ]
+  change Disjoint (j.ker.support : Set (model c).1) _ ↔ _
+  have hr : Set.range j = closure {(y.val : (model c).1)} :=
+    range_rayComponent_internalBlowupBoundaryPrimeEquiv hΦ b s c ρ
+  rw [j.support_ker, j.isClosedEmbedding.isClosed_range.closure_eq, hr, Set.disjoint_left]
   refine ⟨fun h hρ ↦ h (subset_closure (Set.mem_singleton _)) ((p).mem_preimage.mpr hρ), ?_⟩
   intro h _ hx hV
   exact

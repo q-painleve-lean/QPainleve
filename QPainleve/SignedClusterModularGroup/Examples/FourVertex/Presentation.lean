@@ -118,7 +118,15 @@ theorem exists_four_vertex_marked_presentation
     rw [← Fan.algebraicRealization_over]
     infer_instance
   let D := Φ.boundaryIdeal hc.nonempty_cones
-  let : PrestableFamily (D.subscheme ↘ S) := Φ.prestableFamily_boundary hΦ hc hN
+  let : PrestableFamily (D.subscheme ↘ S) := (by
+    let d := Φ.boundarySubschemeComplexIso (hc).nonempty_cones
+    have : IsProper (Φ.finiteFanSchemeToSpec ℂ) := by
+      rw [← Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap]
+      infer_instance
+    apply (MorphismProperty.cancel_left_of_respectsIso (P := @PrestableFamily) d.hom _).mp
+    rw [CategoryTheory.comp_over d.hom (Spec (.of ℂ))]
+    exact Φ.prestableFamily_boundary ℂ hΦ hc hN
+    : PrestableFamily ((Φ.boundaryIdeal (hc).nonempty_cones).subscheme ↘ Spec (.of ℂ)))
   let marks : Empty → (D.subscheme ↘ S).smoothLocus := Empty.elim
   obtain ⟨edges, order, vertices, hend, hcomponent, hnodes⟩ :=
     Φ.exists_toric_boundary_dualGraph_cycle hΦ hc marks b₂ v hnext

@@ -38,6 +38,9 @@ local notation "S" => Spec (CommRingCat.of ℂ)
 local notation "B" => (Ψ.boundaryIdeal inferInstance)
 local notation "C" => Scheme.IdealSheafData.subscheme B
 local notation "ν[" Y "]" => Scheme.IdealSheafData.blowupToBase (Scheme.singularLocus ℂ Y)
+local notation "component[" h "," ρ "]" =>
+  Iso.inv (Ψ.rayDivisorSubschemeComplexIso h ρ) ≫ Ray.boundaryComponentι ℂ ρ h ≫
+    Iso.hom (Ψ.boundarySubschemeComplexIso inferInstance)
 
 variable [X.Over S] {P : X.IdealSheafData} [PrestableFamily (P.subscheme ↘ S)]
   {ι : Type*} (p : ι → (P.subscheme ↘ S).smoothLocus)
@@ -49,7 +52,7 @@ private theorem range_numberedComponent_of_boundaryIso
     (hw : W.component j = Ψ.boundaryNormalizationComponentEquiv hΨ r) :
     Set.range ((P.subscheme.blowupComponent ((d.mapNodalCycleNumbering W (q := p)).component j)).ι
       ≫ ν[P.subscheme] ≫ P.subschemeι) =
-      Set.range (r.boundaryComponentι hΨ ≫ d.hom ≫ P.subschemeι) := by
+      Set.range (component[hΨ,r] ≫ d.hom ≫ P.subschemeι) := by
   let g := (d.singularLocusBlowupIso (R := ℂ)).hom
   let g' := ν[P.subscheme] ≫ P.subschemeι
   have hg : g ≫ g' = ν[C] ≫ d.hom ≫ P.subschemeι := by simp [g, g']
@@ -67,8 +70,8 @@ private theorem range_numberedComponent_of_boundaryIso
         Set.image_comp, Scheme.Opens.range_ι, Scheme.coe_blowupComponent]
       rw [congrArg Subtype.val hw]
       have hr := Ψ.range_boundaryNormalizationComponentEquiv hΨ r
-      simpa only [Scheme.Hom.comp_base, TopCat.coe_comp, Set.range_comp, Scheme.Opens.range_ι,
-        Scheme.coe_blowupComponent] using
+      simpa only [Scheme.Hom.comp_base, TopCat.coe_comp, Set.range_comp, Set.image_comp,
+        Scheme.Opens.range_ι, Scheme.coe_blowupComponent] using
         congrArg (fun s : Set C ↦ P.subschemeι '' (d.hom '' s)) hr
 
 variable (b : Module.Basis (Fin 2) ℤ N) (hΨ : Ψ.IsRegular) (hc : Φ.IsComplete)

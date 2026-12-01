@@ -70,8 +70,8 @@ local notation "rayEquiv" => Fan.mutationFanRayEquiv Φ b (v := pivot) hv hp hOp
 local notation "r'" => r.trans rayEquiv
 local notation "e'" => (ite (onSection = true) ((e : ℤ) + 1) ((e : ℤ) - 1))
 local notation "center" =>
-  Fan.Ray.binomialCenter ρ rankTwo (b.detDualEquiv_self pivot)
-    (Fan.Ray.surjective_detCharacter ρ b) c
+  (Fan.Ray.binomialCenter ρ rankTwo (b.detDualEquiv_self pivot)
+    (Fan.Ray.surjective_detCharacter ρ b) c ≫ Iso.hom (Fan.finiteFanSchemeComplexIso Φ))
 local notation "sourceOpen" => Φ.mutationComplement b
   (Φ.detCharacter_nonneg_or_nonpos b hv hp hOpp) (c : ℂ)
 local notation "targetOpen" => Fan.mutationComplement Ψ b

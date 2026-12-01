@@ -75,7 +75,8 @@ local notation "planeIso[" d "]" =>
 local notation "rankTwo" => Eq.trans (finrank_eq_card_basis b) (Fintype.card_fin 2)
 local notation "pivotPoint[" c "]" =>
   (Fan.Ray.binomialCenter (r 0) rankTwo (b.detDualEquiv_self v)
-    (Fan.Ray.surjective_detCharacter (r 0) b) c) (IsLocalRing.closedPoint ℂ)
+    (Fan.Ray.surjective_detCharacter (r 0) b) c ≫
+    Iso.hom (Fan.finiteFanSchemeComplexIso Φ)) (IsLocalRing.closedPoint ℂ)
 local notation "mutationMap[" c "]" =>
   Scheme.PartialMap.toRationalMap (Φ.mutationPartialMap b (c : ℂ) hv hp hop)
 variable {n : ℕ} {Y : Scheme.{0}} {T : BlowupTower Φ.algebraicRealization (n + 1) Y}

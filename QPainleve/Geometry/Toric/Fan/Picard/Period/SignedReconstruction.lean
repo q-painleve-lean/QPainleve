@@ -9,6 +9,7 @@ public import QPainleve.Geometry.Toric.Fan.Picard.Period.Reconstruction
 
 import QPainleve.Geometry.Toric.Fan.Picard.Contraction.Surviving
 import QPainleve.Geometry.Toric.Fan.Picard.Period.Presentation
+import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 
 /-!
 # Reconstruction from signed boundary periods
@@ -75,8 +76,9 @@ variable [X.IsProjectiveOver ℂ] [Y.IsProjectiveOver ℂ]
   [LinearMap.IsPerfPair (Chow.intersectionBilinForm ℂ X)]
   [LinearMap.IsPerfPair (Chow.intersectionBilinForm ℂ Y)]
 
-local notation "J[" t "]" =>
-  (fun j : Fin r ↦ Ray.internalCenter b (s j) (t (ofAdd (Pi.single j 1))))
+local notation "centerIso" => Φ.boundarySubschemeComplexIso inferInstance
+local notation "J[" t "]" => (fun j : Fin r ↦ comapEffectiveCartier (Iso.inv centerIso)
+  (Ray.internalCenter b (s j) (t (ofAdd (Pi.single j 1)))))
 
 /-- Signed period compatibility on the original pairs, expressed in the marked
 Picard coordinates, gives equality of their positively numbered toric periods. -/

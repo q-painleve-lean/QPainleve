@@ -43,10 +43,11 @@ local notation "H" => mk (Proj.symmetricAlgebraTwistingBundle ℂ (Fin 3 → ℂ
 local notation "rankTwo" => Eq.trans (finrank_eq_card_basis b) (Fintype.card_fin 2)
 local notation "B[" Δ "," h "]" => Fan.boundaryIdeal Δ (Fan.IsComplete.nonempty_cones h)
 local notation "fiberRay[" t "]" => r ((![1, 3] : Fin 2 → Fin 4) t)
-local notation "center[" a "," ρ "," c "]" => Fan.Ray.binomialCenter ρ
-  (Eq.trans (finrank_eq_card_basis a) (Fintype.card_fin 2))
-  (Basis.detDualEquiv_self a (Fan.Ray.primitiveGenerator ρ)) (Fan.Ray.surjective_detCharacter ρ a)
-  c (IsLocalRing.closedPoint ℂ)
+local notation "center[" a "," ρ "," c "]" =>
+  (Fan.Ray.binomialCenter ρ (Eq.trans (finrank_eq_card_basis a) (Fintype.card_fin 2))
+    (Basis.detDualEquiv_self a (Fan.Ray.primitiveGenerator ρ))
+    (Fan.Ray.surjective_detCharacter ρ a) c ≫ Iso.hom (Fan.finiteFanSchemeComplexIso Φ))
+      (IsLocalRing.closedPoint ℂ)
 local notation "mark[" U "," hU "," f "," g "]" =>
   LinearEquiv.symm (BlowupTower.picardMarking U hU f) (Additive.ofMul (pullback g H))
 

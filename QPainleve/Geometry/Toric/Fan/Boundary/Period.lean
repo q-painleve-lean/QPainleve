@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Curves.Node.Period.DivisorRatio
+public import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 public import QPainleve.Geometry.Toric.Fan.Boundary.BranchCoordinates
 public import QPainleve.Geometry.Toric.Fan.Boundary.InternalCenter
 
@@ -47,17 +48,44 @@ variable [PrestableFamily ((Φ.boundaryIdeal inferInstance).subscheme ↘ Spec (
 
 local notation "U[" τ "]" =>
   Scheme.blowupComponent (K := ℂ) C (Φ.boundaryNormalizationComponentEquiv hΦ τ)
+local notation "eD" => Φ.boundarySubschemeComplexIso inferInstance
 local notation "P" =>
-  ρ.boundaryNormalizationComponentIso hΦ ≪≫ ρ.boundaryIsoProjectiveLine hΦ hdim hm hprim
+  ρ.boundaryNormalizationComponentIso hΦ ≪≫
+    Iso.symm (Φ.rayDivisorSubschemeComplexIso hΦ ρ) ≪≫
+    ρ.boundaryIsoProjectiveLine ℂ hΦ hdim hm hprim
 local notation "E" => Proj.symmetricAlgebraTwistingBundle ℂ (Fin 2 → ℂ) 1
 local notation "L" => Functor.obj (InvertibleSheaf.pullback (Iso.hom P)) E
 local notation "s[" a "]" =>
   Scheme.Hom.pullbackSections (Iso.hom P) (ObjectProperty.FullSubcategory.obj E) ⊤
     (projectiveLine.binomialSection ℂ (↑(a : ℂˣ)⁻¹ : ℂ))
 local notation "p[" b "]" => projectiveLine.polynomialPoint ℂ (RingHom.id ℂ) b 0 ≫ Iso.inv P
-local notation "J[" a "]" => Scheme.Hom.ker (ρ.binomialCenterOnBoundary hdim hm hprim a)
-local notation "cartier[" a "]" => ρ.isEffectiveCartier_ker_binomialCenterOnBoundary hdim hm hprim a
-local notation "avoids[" a "]" => ρ.comap_ker_binomialCenterOnBoundary_singularLocus hdim hm hprim a
+local notation "binomial[" a "]" => ρ.binomialCenterOnBoundary hdim hm hprim a
+local notation "J[" a "]" => Scheme.Hom.ker (binomial[a] ≫ Iso.hom (eD))
+
+local notation "cartier[" a "]" =>
+  Eq.mp (congrArg IsEffectiveCartier
+    (Eq.trans (Eq.symm (map_hom_eq_comap_inv (Scheme.Hom.ker (binomial[a])) (eD)))
+      (map_ker (binomial[a]) (Iso.hom (eD)))))
+    (IsEffectiveCartier.comap
+      (Ray.isEffectiveCartier_ker_binomialCenterOnBoundary ρ hdim hm hprim a) (Iso.inv (eD)))
+
+private theorem comap_center_singularLocus (a : ℂˣ) :
+    (J[a]).comap (I₀).subschemeι = ⊤ := by
+  let C' := (Φ.toricBoundaryIdeal ℂ inferInstance).subscheme
+  let : PrestableFamily (C' ↘ S) := by
+    rw [← comp_over (eD).hom S]
+    exact (MorphismProperty.cancel_left_of_respectsIso @PrestableFamily
+      (eD).hom _).2 inferInstance
+  let e := (eD).symm
+  let : e.hom.IsOver S := ⟨by
+    change (eD).inv ≫ (C' ↘ S) = (C ↘ S)
+    rw [← CategoryTheory.comp_over (eD).hom S, Iso.inv_hom_id_assoc]⟩
+  have h := e.singularLocusIso_hom_subschemeι (R := ℂ)
+  change _ ≫ (C'.singularLocus ℂ).subschemeι = (I₀).subschemeι ≫ (eD).inv at h
+  rw [← map_ker, map_hom_eq_comap_inv, ← comap_comp, ← h, comap_comp,
+    ρ.comap_ker_binomialCenterOnBoundary_singularLocus hdim hm hprim a, comap_top]
+
+local notation "avoids[" a "]" => comap_center_singularLocus ρ hdim hm hprim a
 
 private abbrev pullbackCenterInclusion {T : Scheme} (f : T ⟶ (I₀).blowup) (a : ℂˣ) :
     (pullback f).obj ((pullback ν).obj (J[a]).sheaf) ⟶ 𝟙_ T.Modules :=
@@ -67,6 +95,10 @@ private abbrev pullbackCenterInclusion {T : Scheme} (f : T ⟶ (I₀).blowup) (a
 local notation "inc[" f "," a "]" => pullbackCenterInclusion ρ hdim hm hprim f a
 
 attribute [local instance] Ray.isProper_boundaryComponent_of_prestableFamily
+
+local instance : IsProper ((Φ.rayDivisorIdeal ℂ hΦ ρ).subscheme ↘ S) := by
+  rw [← CategoryTheory.comp_over (Φ.rayDivisorSubschemeComplexIso hΦ ρ).hom S]
+  infer_instance
 
 private theorem rayCenter_comap_isEffectiveCartier (a : ℂˣ) (τ : Φ.Ray) :
     ((J[a]).comap ((U[τ]).ι ≫ ν)).IsEffectiveCartier := by
@@ -318,6 +350,8 @@ variable (b : Module.Basis (Fin 2) ℤ N)
 
 local notation "rankTwo" => (Eq.trans (Module.finrank_eq_card_basis b) (Fintype.card_fin 2))
 local notation "χ[" τ "]" => LinearMap.toAddMonoidHom (b.detDualEquiv (Ray.primitiveGenerator τ))
+local notation "center[" τ "," a "]" =>
+  comapEffectiveCartier (Iso.inv (eD)) (Ray.internalCenter b τ a)
 
 include hw hcomp in
 /-- In a positively numbered toric boundary, the quotient of the center ideal classes
@@ -329,8 +363,8 @@ theorem exists_internalCenterRatio_nodalPicardCycleMulEquiv
       (D).subschemeι ((C).dualGraphEdgeEquiv ps (e t)).val = Φ.distinguishedPointHom σ point)
     (ρ : Φ.Ray) (c d : ℂˣ) :
     ∃ x : (LineBundleClass.pullbackHom ν).ker,
-      x.val = LineBundleClass.mk (ρ.internalCenter b c).property.toInvertibleSheaf /
-        LineBundleClass.mk (ρ.internalCenter b d).property.toInvertibleSheaf ∧
+      x.val = LineBundleClass.mk (center[ρ,c]).property.toInvertibleSheaf /
+        LineBundleClass.mk (center[ρ,d]).property.toInvertibleSheaf ∧
       Scheme.nodalPicardCycleMulEquiv hw x = d / c := by
   let k := r.symm ρ
   have hk : r k = ρ := r.apply_symm_apply _
@@ -358,9 +392,12 @@ theorem exists_internalCenterRatio_nodalPicardCycleMulEquiv
     (b.detDualEquiv_self _) (ρ.surjective_detCharacter b) r hw hcomp c d 1 hout hin
   refine ⟨x, ?_, by simpa using hval⟩
   rw [hx]
-  exact congrArg₂ (· / ·)
-    (LineBundleClass.mk_toInvertibleSheaf_congr _ _ (ρ.internalCenter_val b c).symm)
-    (LineBundleClass.mk_toInvertibleSheaf_congr _ _ (ρ.internalCenter_val b d).symm)
+  have hcenter (a : ℂˣ) : (center[ρ,a]).val =
+      (ρ.binomialCenterOnBoundary rankTwo (b.detDualEquiv_self _)
+        (ρ.surjective_detCharacter b) a ≫ (eD).hom).ker := by
+    rw [comapEffectiveCartier_val, ← map_hom_eq_comap_inv, Ray.internalCenter_val, map_ker]
+  exact congrArg₂ (· / ·) (LineBundleClass.mk_toInvertibleSheaf_congr _ _ (hcenter c).symm)
+    (LineBundleClass.mk_toInvertibleSheaf_congr _ _ (hcenter d).symm)
 
 include hw hcomp in
 /-- A weighted product of center-ideal quotients belongs to the normalization kernel.
@@ -372,7 +409,7 @@ theorem exists_prod_internalCenterRatio_nodalPicardCycleMulEquiv
       (D).subschemeι ((C).dualGraphEdgeEquiv ps (e t)).val = Φ.distinguishedPointHom σ point)
     {κ : Type*} [Fintype κ] (s : κ → Φ.Ray) (c d : κ → ℂˣ) (x : κ → ℤ) :
     let I (u : κ → ℂˣ) (label : κ) :=
-      LineBundleClass.mk ((s label).internalCenter b (u label)).property.toInvertibleSheaf
+      LineBundleClass.mk (center[s label,u label]).property.toInvertibleSheaf
     ∃ ratios : (LineBundleClass.pullbackHom ν).ker,
       ratios.val = (∏ label, I c label ^ x label) / (∏ label, I d label ^ x label) ∧
       Scheme.nodalPicardCycleMulEquiv hw ratios = ∏ label, (d label / c label) ^ x label := by
@@ -402,8 +439,8 @@ theorem exists_toric_boundary_period_of_cyclicRayNumbering (hc : Φ.IsComplete)
         w ((TauCeti.DualGraph.cycle n).endpoint t a)),
       (∀ t, (C).dualGraphVertexEquiv ps (w t) = Φ.boundaryNormalizationComponentEquiv hΦ (r t)) ∧
       ∀ (ρ : Φ.Ray) (c d : ℂˣ), ∃ x : (LineBundleClass.pullbackHom ν).ker,
-        x.val = LineBundleClass.mk (ρ.internalCenter b c).property.toInvertibleSheaf /
-          LineBundleClass.mk (ρ.internalCenter b d).property.toInvertibleSheaf ∧
+        x.val = LineBundleClass.mk (center[ρ,c]).property.toInvertibleSheaf /
+          LineBundleClass.mk (center[ρ,d]).property.toInvertibleSheaf ∧
         Scheme.nodalPicardCycleMulEquiv hw x = d / c := by
   obtain ⟨e, o, v, hv, hcomp, hnodes⟩ := Φ.exists_toric_boundary_dualGraph_cycle hΦ hc ps b r hr
   refine ⟨e, o, v, hv, hcomp, fun ρ c d ↦

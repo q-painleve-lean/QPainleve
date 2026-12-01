@@ -9,8 +9,10 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.Logarithmic.Factorization
 public import QPainleve.Geometry.Toric.Fan.InternalBlowup
 public import QPainleve.Geometry.Toric.Fan.Subdivision
 
-import QPainleve.Geometry.Toric.BaseChange.Fan.Map
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
+import QPainleve.Geometry.Toric.BaseChange.Fan.Map
 import QPainleve.Geometry.Toric.Fan.Boundary.SmoothPoint
 import QPainleve.Geometry.Toric.Fan.StarSubdivision.Transport
 import TauCeti.AlgebraicGeometry.Morphisms.StalkMap
@@ -44,6 +46,8 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 local notation "X[" Δ "]" => algebraicRealization Δ
 local notation "s[" Δ "]" => algebraicRealizationStructureMap Δ
 local notation "rankTwo(" b ")" => (Eq.trans (Module.finrank_eq_card_basis b) (Fintype.card_fin 2))
+local notation "center[" Δ "," b "," ρ "," a "," h "]" =>
+  comapEffectiveCartier (Iso.inv (Fan.boundarySubschemeComplexIso Δ h)) (Ray.internalCenter b ρ a)
 
 private theorem exists_coordinates_of_orderedFactorization (b : Module.Basis (Fin 2) ℤ N)
     (hΨ : Ψ.IsRegular) (hc : Ψ.IsComplete)
@@ -56,10 +60,16 @@ private theorem exists_coordinates_of_orderedFactorization (b : Module.Basis (Fi
       (Ψ.boundaryIdeal hc.nonempty_cones).subschemeι ≫ s[Ψ]) :
     let := hc.nonempty_cones
     ∃ (ρ : Fin m → Ψ.Ray) (u : Fin m → ℂˣ),
-      ∀ j, ((ρ j).internalCenter b (u j)).val = (F.center j ≫ d.inv).ker := by
+      ∀ j, (center[Ψ,b,ρ j,u j,inferInstance]).val = (F.center j ≫ d.inv).ker := by
   let := hc.nonempty_cones
   let a (j : Fin m) := F.center j ≫ d.inv
-  have H (j : Fin m) : ∃ (ρ : Ψ.Ray) (u : ℂˣ), (ρ.internalCenter b u).val = (a j).ker := by
+  let e := Ψ.boundarySubschemeComplexIso hc.nonempty_cones
+  have he : e.hom ≫ ((Ψ.boundaryIdeal hc.nonempty_cones).subschemeι ≫ s[Ψ]) =
+      (Ψ.toricBoundaryIdeal ℂ hc.nonempty_cones).subschemeι ≫ Ψ.finiteFanSchemeToSpec ℂ := by
+    rw [← Category.assoc, Ψ.boundarySubschemeComplexIso_hom_subschemeι,
+      Category.assoc, Ψ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap]
+  have H (j : Fin m) : ∃ (ρ : Ψ.Ray) (u : ℂˣ),
+      (center[Ψ,b,ρ,u,inferInstance]).val = (a j).ker := by
     obtain ⟨hred, ⟨y⟩, hsingle⟩ := h.center_is_reduced_point j
     have := F.isClosedImmersion_center j
     have : IsClosedImmersion (a j) := inferInstanceAs (IsClosedImmersion (F.center j ≫ d.inv))
@@ -78,8 +88,9 @@ private theorem exists_coordinates_of_orderedFactorization (b : Module.Basis (Fi
       Set.range_eq_singleton fun x ↦ congrArg (a j) (hsingle.elim x y)
     have hp : IsClosed ({p} : Set _) := hrange ▸ (a j).isClosedEmbedding.isClosed_range
     obtain ⟨ρ, u, hu⟩ :=
-      Ψ.exists_internalCenter_eq_ker_fromSpecResidueField b hΨ hc p hp hs
-    refine ⟨ρ, u, hu.trans ?_⟩
+      Ψ.exists_internalCenter_eq_ker_fromSpecResidueField_of_iso ℂ b hΨ hc e he p hp hs
+    refine ⟨ρ, u, ?_⟩
+    rw [comapEffectiveCartier_val, hu]
     rw [(a j).ker_eq_vanishingIdeal_support, Scheme.ker_fromSpecResidueField_eq_vanishingIdeal]
     apply congrArg vanishingIdeal
     apply SetLike.coe_injective
@@ -106,7 +117,7 @@ theorem exists_toric_internal_factorization (b : Module.Basis (Fin 2) ℤ N)
           e.hom ≫ T.toBase = A.2.toTower.toBase ≫ H.toFanHom.algebraicMap ∧
           P.comap e.hom = A.2.boundaryι.ker ∧
           (∀ j, IsClosedImmersion (a j)) ∧
-          ∀ j, (a j).ker = ((ρ j).internalCenter b (u j)).val ∧
+          ∀ j, (a j).ker = (center[Ψ,b,ρ j,u j,inferInstance]).val ∧
             a j ≫ (Ψ.boundaryIdeal inferInstance).subschemeι ≫ H.toFanHom.algebraicMap =
               (c j).hom := by
   have : IsReduced (Φ.boundaryIdeal hc.nonempty_cones).subscheme := by
@@ -191,18 +202,25 @@ theorem exists_toric_internal_factorization_with_binomial_centers
         ∀ j, ∃ a : Spec (.of ℂ) ≅ (c j).left,
           (ρ j).binomialCenterOnBoundary rankTwo(b) (b.detDualEquiv_self _)
               ((ρ j).surjective_detCharacter b) (z j) ≫
-              (Ψ.boundaryIdeal inferInstance).subschemeι ≫ u.toFanHom.algebraicMap =
+              (Ψ.boundarySubschemeComplexIso inferInstance).hom ≫
+                (Ψ.boundaryIdeal inferInstance).subschemeι ≫ u.toFanHom.algebraicMap =
             a.hom ≫ (c j).hom := by
   obtain ⟨Ψ, hΨ, u, ρ, z, e, a, he, hP, ha, hcenter⟩ :=
     Φ.exists_toric_internal_factorization b hΦ hc hT
   let : Nonempty Ψ.cones := u.nonempty_cones_of_nonempty hc.nonempty_cones
   refine ⟨Ψ, hΨ, u, ρ, z, e, he, hP, fun j ↦ ?_⟩
-  let p := (ρ j).binomialCenterOnBoundary rankTwo(b) (b.detDualEquiv_self _)
-    ((ρ j).surjective_detCharacter b) (z j)
+  let p₀ : Spec (.of ℂ) ⟶ (Ψ.toricBoundaryIdeal ℂ inferInstance).subscheme :=
+    (ρ j).binomialCenterOnBoundary rankTwo(b) (b.detDualEquiv_self _)
+      ((ρ j).surjective_detCharacter b) (z j)
+  let p := p₀ ≫ (Ψ.boundarySubschemeComplexIso inferInstance).hom
   have : IsClosedImmersion (a j) := ha j
-  have : IsClosedImmersion p := (ρ j).isClosedImmersion_binomialCenterOnBoundary
+  let : IsClosedImmersion p₀ := (ρ j).isClosedImmersion_binomialCenterOnBoundary
     rankTwo(b) (b.detDualEquiv_self _) ((ρ j).surjective_detCharacter b) (z j)
-  have hk : (a j).ker = p.ker := (hcenter j).1.trans (Ray.internalCenter_val ..)
+  have : IsClosedImmersion p := inferInstanceAs
+    (IsClosedImmersion (p₀ ≫ (Ψ.boundarySubschemeComplexIso inferInstance).hom))
+  have hk : (a j).ker = p.ker := by
+    rw [(hcenter j).1, comapEffectiveCartier_val, ← map_hom_eq_comap_inv,
+      Ray.internalCenter_val, map_ker]
   have := IsClosedImmersion.isIso_lift (a j) p hk
   let d := asIso (IsClosedImmersion.lift (a j) p hk.le)
   have hd : d.hom ≫ a j = p := IsClosedImmersion.lift_fac _ _ _

@@ -11,6 +11,7 @@ public import QPainleve.Geometry.Toric.Fan.TorusAction.Translation
 import TauCeti.Algebra.Bialgebra.MonoidAlgebra.Equiv
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 import TauCeti.AlgebraicGeometry.IdealSheaf.VanishingIdeal
+import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 
 /-!
 # Translating toric boundary centers
@@ -198,34 +199,46 @@ point with parameter `c / χ(m)`. -/
 theorem binomialCenter_comp_torusTranslation_hom (χ : Chars)
     (hdim : Module.finrank ℤ N = 2) (hm : m ρ.primitiveGenerator = 0)
     (hprim : Function.Surjective m) (c : ℂˣ) :
-    ρ.binomialCenter hdim hm hprim c ≫ (Φ.torusTranslation χ).hom =
-      ρ.binomialCenter hdim hm hprim (c / χ (ofAdd m)) := by
+    ρ.binomialCenter hdim hm hprim c ≫ Φ.finiteFanSchemeComplexIso.hom ≫
+        (Φ.torusTranslation χ).hom =
+      ρ.binomialCenter hdim hm hprim (c / χ (ofAdd m)) ≫ Φ.finiteFanSchemeComplexIso.hom := by
   have heq := ρ.binomialCenterEval_comp_charTwist χ hdim hm hprim c
-  rw [binomialCenter_def, Category.assoc, Φ.affineToricChartι_comp_torusTranslation_hom,
-    ← Category.assoc, ← Spec.map_comp, ρ.binomialCenter_def]
+  simp only [binomialCenter_def, Φ.affineChartι_finiteFanSchemeComplexIso_hom_assoc,
+    Category.assoc, Φ.affineChartι_finiteFanSchemeComplexIso_hom,
+    affineToricSchemeIsoAddMonoidAlgebraSpec_inv_left]
+  rw [Φ.affineToricChartι_comp_torusTranslation_hom, ← Category.assoc,
+    ← Spec.map_comp, ← Category.assoc, ← Spec.map_comp, ← Spec.map_comp_assoc]
   congr 2
   exact CommRingCat.hom_ext (congrArg AlgHom.toRingHom heq)
 
-/-- The actual boundary ideal of an internal center pulls back along translation to the
-center with the original parameter. -/
+/-- Translation pulls the image center ideal back to the original center ideal. -/
 theorem comap_internalCenter_boundaryTranslation_hom (b : Module.Basis (Fin 2) ℤ N)
     (χ : Chars) (c : ℂˣ) :
-    (ρ.internalCenter b
-      (c / χ (ofAdd (b.detDualEquiv ρ.primitiveGenerator).toAddMonoidHom))).val.comap
-        (boundaryTranslation (Φ := Φ) χ).hom = (ρ.internalCenter b c).val := by
+    ((ρ.internalCenter b
+      (c / χ (ofAdd (b.detDualEquiv ρ.primitiveGenerator).toAddMonoidHom))).val.map
+        (Φ.boundarySubschemeComplexIso inferInstance).hom).comap
+          (boundaryTranslation (Φ := Φ) χ).hom =
+      (ρ.internalCenter b c).val.map (Φ.boundarySubschemeComplexIso inferInstance).hom := by
   let hdim := (Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)
   let m := (b.detDualEquiv ρ.primitiveGenerator).toAddMonoidHom
   have hm : m ρ.primitiveGenerator = 0 := b.detDualEquiv_self _
   let hprim := ρ.surjective_detCharacter b
   let d := c / χ (ofAdd (b.detDualEquiv ρ.primitiveGenerator).toAddMonoidHom)
-  have h : ρ.binomialCenterOnBoundary hdim hm hprim c ≫ (boundaryTranslation χ).hom =
-      ρ.binomialCenterOnBoundary hdim hm hprim d := by
+  let e := Φ.boundarySubschemeComplexIso inferInstance
+  let q (a : ℂˣ) : Spec (.of ℂ) ⟶ (Φ.toricBoundaryIdeal ℂ inferInstance).subscheme :=
+    ρ.binomialCenterOnBoundary hdim hm hprim a
+  have hsection (a : ℂˣ) :
+      q a ≫ e.hom ≫ (Φ.boundaryIdeal inferInstance).subschemeι =
+        ρ.binomialCenter hdim hm hprim a ≫ Φ.finiteFanSchemeComplexIso.hom := by
+    rw [Φ.boundarySubschemeComplexIso_hom_subschemeι, ← Category.assoc,
+      ρ.binomialCenterOnBoundary_comp_subschemeι hdim hm hprim a]
+  have h : (q c ≫ e.hom) ≫ (boundaryTranslation χ).hom = q d ≫ e.hom := by
     apply (cancel_mono (Φ.boundaryIdeal inferInstance).subschemeι).mp
     rw [Category.assoc, boundaryTranslation_hom_subschemeι, ← Category.assoc,
-      ρ.binomialCenterOnBoundary_comp_subschemeι hdim hm hprim c,
-      ρ.binomialCenterOnBoundary_comp_subschemeι hdim hm hprim d]
+      Category.assoc (q c) e.hom, Category.assoc (q d) e.hom, hsection c, hsection d,
+      Category.assoc]
     exact ρ.binomialCenter_comp_torusTranslation_hom χ hdim hm hprim c
-  rw [internalCenter_val, internalCenter_val]
+  rw [internalCenter_val, internalCenter_val, map_ker, map_ker]
   exact (congrArg (fun f ↦ f.ker.comap (boundaryTranslation χ).hom) h).symm.trans
     (Scheme.Hom.comap_ker_comp_of_isClosedImmersion _ _)
 

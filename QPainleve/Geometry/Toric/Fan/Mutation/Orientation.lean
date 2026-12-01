@@ -154,11 +154,9 @@ theorem mutationComplementIso_comp_distinguishedPointHom (hΦ : Φ.IsRegular)
     exact (Φ.mutationFanConeEquiv b hv hp hn).monotone hτ
   have hker : ((Ψ).distinguishedPointHom σ').ker.comap ((e).hom ≫ (U₁).ι) =
       (Φ.distinguishedPointHom σ).ker.comap (U₀).ι := by
-    rw [← (Ψ).sup_rayBoundaryIdeal_eq_ker_distinguishedPoint_complexComparison
-      hΨ hdim
+    rw [← (Ψ).sup_rayBoundaryIdeal_eq_ker_distinguishedPoint_complexComparison hΨ hdim
         ((r).injective.ne hne) σ' hρ' hτ',
-      ← Φ.sup_rayBoundaryIdeal_eq_ker_distinguishedPoint_complexComparison
-      hΦ hdim hne σ hρ hτ]
+      ← Φ.sup_rayBoundaryIdeal_eq_ker_distinguishedPoint_complexComparison hΦ hdim hne σ hρ hτ]
     rw [comap_sup, comap_sup, Φ.comap_rayBoundaryIdeal_mutationComplementIso b hv hp hn c hΦ ρ,
       Φ.comap_rayBoundaryIdeal_mutationComplementIso b hv hp hn c hΦ τ]
   let f := (e).hom ≫ (U₁).ι
@@ -314,12 +312,15 @@ variable [hN₀ : Nonempty Φ.cones]
 
 local notation "ν[" C "]" => Scheme.IdealSheafData.blowupToBase (Scheme.singularLocus ℂ C)
 local notation "j[" C "]" => Scheme.branchSchemeToBlowup ℂ C
+local notation "component[" A "," h "," u "]" =>
+  Iso.inv (Fan.rayDivisorSubschemeComplexIso A h u) ≫ Ray.boundaryComponentι ℂ u h ≫
+    Iso.hom (Fan.boundarySubschemeComplexIso A inferInstance)
 
 private theorem image_rayComponent_mutationBoundaryIso (u : Φ.Ray) :
-    (E).hom '' Set.range (u.boundaryComponentι hΦ) =
-      Set.range ((s u).boundaryComponentι (hΨ)) := by
-  let f := u.boundaryComponentι hΦ
-  let g := (s u).boundaryComponentι (hΨ)
+    (E).hom '' Set.range (component[Φ,hΦ,u]) =
+      Set.range (component[Sheared,hΨ,s u]) := by
+  let f := component[Φ,hΦ,u]
+  let g := component[Sheared,hΨ,s u]
   have hk : g.ker.comap (E).hom = f.ker :=
     pivot.comap_ker_boundaryComponentι_mutationBoundaryIso b hOpp c hΦ u
   have heq : (E).hom ⁻¹' Set.range g = Set.range f := by
@@ -362,11 +363,11 @@ theorem Ray.image_boundaryNormalizationComponent_mutationBoundaryIso (u : Φ.Ray
       _ = (E).hom '' (ν[C₀] '' (A : Set _)) := by
         rw [Set.image_image, Set.image_image]
         exact Set.image_congr (fun x _ ↦ hcomp x)
-      _ = (E).hom '' Set.range (u.boundaryComponentι hΦ) := by
+      _ = (E).hom '' Set.range (component[Φ,hΦ,u]) := by
         rw [← Φ.range_boundaryNormalizationComponentEquiv hΦ u]
         simp only [Scheme.Hom.comp_base, TopCat.coe_comp, Set.range_comp, Scheme.Opens.range_ι,
           Scheme.coe_blowupComponent, A]
-      _ = Set.range ((s u).boundaryComponentι (hΨ)) :=
+      _ = Set.range (component[Sheared,hΨ,s u]) :=
         image_rayComponent_mutationBoundaryIso b pivot hOpp c hΦ u
       _ = _ := ((Sheared).range_boundaryNormalizationComponentEquiv (hΨ) (s u)).symm
   exact congrArg Subtype.val ((C₁).eq_of_range_blowupComponent_subset (k := ℂ) h.le)

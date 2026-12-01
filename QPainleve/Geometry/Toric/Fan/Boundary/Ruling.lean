@@ -8,6 +8,7 @@ module
 public import QPainleve.Geometry.Toric.Fan.Boundary.Center
 public import QPainleve.Geometry.Toric.Fan.Ruling.Basic
 import TauCeti.Algebra.Bialgebra.MonoidAlgebra.Equiv
+import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 
 /-!
 # Binomial centers in ruling fibers
@@ -35,13 +36,16 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V] {i : N �
 theorem binomialCenter_comp_characterRuling (ρ : Φ.Ray)
     (hdim : Module.finrank ℤ N = 2)
     (hm : m ρ.primitiveGenerator = 0) (hprim : Function.Surjective m) (c : ℂˣ) :
-    ρ.binomialCenter hdim hm hprim c ≫ Φ.characterRuling m h =
+    ρ.binomialCenter hdim hm hprim c ≫ Φ.finiteFanSchemeComplexIso.hom ≫
+      Φ.characterRuling m h =
       projectiveLine.polynomialPoint ℂ (RingHom.id ℂ) 0 (-(↑c⁻¹ : ℂ)) := by
   have hm' : (if (0 : Fin 2) = 0 then m else -m) ∈
       dualSemigroup Φ.lattice ρ.toCone.val := by
     simpa only [ite_true, ρ.coe_chartCharacter] using (ρ.chartCharacter hm).property
-  rw [ρ.binomialCenter_def, Category.assoc, Φ.affineToricChartι_comp_characterRuling m h ρ.toCone
-    0 hm', projectiveLine.polynomialPoint_def, ← Spec.map_comp_assoc, ← CommRingCat.ofHom_comp]
+  rw [ρ.binomialCenter_def, Category.assoc, Φ.affineChartι_finiteFanSchemeComplexIso_hom_assoc,
+    affineToricSchemeIsoAddMonoidAlgebraSpec_inv_left, ← Spec.map_comp_assoc,
+    ← CommRingCat.ofHom_comp, Φ.affineToricChartι_comp_characterRuling m h ρ.toCone 0 hm',
+    projectiveLine.polynomialPoint_def, ← Spec.map_comp_assoc, ← CommRingCat.ofHom_comp]
   let e := (ρ.binomialCenterEval ℂ hdim hm hprim c).comp
     (AddMonoidAlgebra.toMultiplicativeAlgEquiv ℂ ℂ
       (dualSemigroup Φ.lattice ρ.toCone.val)).symm.toAlgHom

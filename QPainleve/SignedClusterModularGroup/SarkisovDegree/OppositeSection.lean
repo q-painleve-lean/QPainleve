@@ -57,7 +57,8 @@ local notation "C" => Fan.hirzebruchPicardBasis b 1 hΦ r hr
 local notation "rankTwo" => Eq.trans (finrank_eq_card_basis b) (Fintype.card_fin 2)
 local notation "pivot[" c "]" =>
   (Fan.Ray.binomialCenter (r 2) rankTwo (b.detDualEquiv_self v)
-    (Fan.Ray.surjective_detCharacter (r 2) b) c) (IsLocalRing.closedPoint ℂ)
+    (Fan.Ray.surjective_detCharacter (r 2) b) c ≫
+    Iso.hom (Fan.finiteFanSchemeComplexIso Φ)) (IsLocalRing.closedPoint ℂ)
 local notation "mutation[" c "]" =>
   Scheme.PartialMap.toRationalMap (Φ.mutationPartialMap b (c : ℂ) hv hp hop)
 

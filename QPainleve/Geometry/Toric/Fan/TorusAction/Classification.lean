@@ -16,6 +16,7 @@ import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.IdealSheaf.Restriction
 import QPainleve.Geometry.Toric.Fan.Boundary.Prestable
+import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 import QPainleve.Geometry.Toric.Fan.TorusAction.Branches
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
 import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
@@ -123,22 +124,16 @@ private theorem toricPresentationCharacterHom_fixes_branches (z : Chars)
     (IsProper ((P).subschemeι ≫ T.toBase ≫ f))
   have : IsProper (C ↘ base) :=
     (MorphismProperty.cancel_left_of_respectsIso @IsProper q.hom _).mp inferInstance
-  have hbase : C ↘ base = (Φ.boundaryIdeal h₀).subschemeι ≫ Φ.algebraicRealizationStructureMap :=
-    (over_eq_subschemeι_comp _).trans (congrArg (_ ≫ ·) Φ.algebraicRealization_over)
-  have : PrestableFamily (C ↘ base) := {
-    toIsProper := inferInstance
-    toGeometricallyConnected := hbase.symm ▸ Φ.geometricallyConnected_boundary hΦ hc hdim
-    atWorstNodalOfRelativeDimensionOne :=
-      hbase.symm ▸ (by
-        let e := Φ.finiteFanSchemeComplexIso
-        apply ((Φ.boundaryIdeal hc.nonempty_cones)
-          |>.atWorstNodalOfRelativeDimensionOne_comap_iff_of_isIso
-            Φ.algebraicRealizationStructureMap e.hom).mp
-        rw [Φ.comap_boundaryIdeal_finiteFanSchemeComplexIso hc.nonempty_cones,
-          Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap]
-        exact Φ.atWorstNodalOfRelativeDimensionOne_toricBoundary ℂ hΦ hc hdim
-        : AtWorstNodalOfRelativeDimensionOne ((Φ.boundaryIdeal hc.nonempty_cones).subschemeι
-          ≫ Φ.algebraicRealizationStructureMap)) }
+  have : PrestableFamily (C ↘ base) := by
+    let d := Φ.boundarySubschemeComplexIso h₀
+    let : (Φ.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
+      Φ.isProjectiveOver_finiteFanScheme_of_isComplete ℂ hΦ hc b
+    have : IsProper (Φ.finiteFanSchemeToSpec ℂ) := by
+      rw [← Φ.finiteFanScheme_over ℂ]
+      infer_instance
+    apply (MorphismProperty.cancel_left_of_respectsIso @PrestableFamily d.hom _).mp
+    rw [CategoryTheory.comp_over d.hom base]
+    exact Φ.prestableFamily_boundary ℂ hΦ hc hdim
   obtain ⟨a, ⟨haOver, ha, haBranch⟩, -⟩ :=
     existsUnique_boundaryIso_of_internalBlowupPicardBoundaryAut b s hΦ hc u
   have hge : g.hom ≫ e.hom = e.hom ≫ u.val.asIso.hom := by simp [g]

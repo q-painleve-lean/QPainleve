@@ -10,6 +10,7 @@ public import QPainleve.Geometry.Toric.Fan.Hirzebruch.CoordinateBoundary
 
 import QPainleve.Geometry.Toric.Fan.Boundary.Component
 import QPainleve.Geometry.Toric.Fan.Hirzebruch.Corner
+import Mathlib.Analysis.Complex.Polynomial.Basic
 
 /-!
 # Closed centers on invariant Hirzebruch fibers
@@ -44,8 +45,9 @@ local notation "fib[" j "]" => r ((![1, 3] : Fin 2 → Fin 4) j)
 local notation "I[" ρ "]" => Φ.rayBoundaryIdeal hΦ ρ
 local notation "rankTwo" => Eq.trans (finrank_eq_card_basis b) (Fintype.card_fin 2)
 local notation "center[" ρ "," c "]" =>
-  Fan.Ray.binomialCenter ρ rankTwo (b.detDualEquiv_self (Fan.Ray.primitiveGenerator ρ))
-    (Fan.Ray.surjective_detCharacter ρ b) c z
+  Iso.hom (Φ.finiteFanSchemeComplexIso)
+    (Fan.Ray.binomialCenter ρ rankTwo (b.detDualEquiv_self (Fan.Ray.primitiveGenerator ρ))
+      (Fan.Ray.surjective_detCharacter ρ b) c z)
 
 /-- A point lies on the invariant fiber ray divisor exactly when its ruling
 value is the corresponding coordinate point of the projective line. -/
@@ -67,7 +69,33 @@ theorem hirzebruch_ruling_eq_coordinatePoint_and_notMem_section_iff
   let : Nonempty Φ.cones := hc.nonempty_cones
   have hfib : x ∈ I[fib[j]].support ↔ q x = p[j] z :=
     mem_support_hirzebruch_fiber_iff b e hΦ r hr j x
-  have hclass := Φ.mem_support_rayBoundaryIdeal_iff b hΦ hc (fib[j]) hx
+  let E := Φ.finiteFanSchemeComplexIso
+  have hx' : IsClosed ({E.inv x} : Set (Φ.finiteFanScheme ℂ)) := by
+    simpa only [Set.image_singleton] using E.inv.isClosedMap _ hx
+  have hclass' := Φ.mem_support_rayBoundaryIdeal_iff ℂ b hΦ hc (fib[j]) hx'
+  have hInv : E.hom (E.inv x) = x := by
+    rw [← Scheme.Hom.comp_apply, E.inv_hom_id]
+    rfl
+  have hmem (ρ : Φ.Ray) :
+      E.inv x ∈ (Φ.rayDivisorIdeal ℂ hΦ ρ).support ↔ x ∈ I[ρ].support := by
+    rw [← Φ.comap_rayBoundaryIdeal_finiteFanSchemeComplexIso hΦ ρ, support_comap]
+    change E.hom (E.inv x) ∈ I[ρ].support ↔ _
+    rw [hInv]
+  have hEq {y : Φ.finiteFanScheme ℂ} : E.inv x = y ↔ x = E.hom y := by
+    exact ⟨fun h ↦ hInv.symm.trans (congrArg E.hom h),
+      fun h ↦ E.hom.injective (hInv.trans h)⟩
+  simp only [hmem, hEq] at hclass'
+  have hsection (σ : Φ.cones) :
+      E.hom (Φ.distinguishedSection (R := ℂ) σ z) = Φ.distinguishedPointHom σ z :=
+    congrArg (fun f : Spec (.of ℂ) ⟶ X ↦ f z)
+      (Φ.distinguishedSection_comp_finiteFanSchemeComplexIso_hom σ)
+  have hclass : x ∈ I[fib[j]].support ↔
+      (∃ c : ℂˣ, x = center[fib[j],c]) ∨
+      ∃ σ : Φ.cones, Nat.card (ToricRay σ.val) = 2 ∧
+        (fib[j]).toCone ≤ σ ∧ x = Φ.distinguishedPointHom σ z := by
+    simpa only [hsection] using hclass'
+  have hnode (σ : Φ.cones) (ρ : Φ.Ray) :=
+    Φ.distinguishedPoint_mem_support_rayBoundaryIdeal_iff_complexComparison hΦ σ ρ
   constructor
   · rintro ⟨hvalue, hoff⟩
     rcases hclass.mp (hfib.mpr hvalue) with hb | ⟨σ, hσ, hf, hp⟩
@@ -78,15 +106,16 @@ theorem hirzebruch_ruling_eq_coordinatePoint_and_notMem_section_iff
         intro he
         apply hoff
         rw [hp, ← he]
-        exact (Φ.distinguishedPoint_mem_support_rayBoundaryIdeal_iff hΦ σ (sec[a])).mpr ha
+        exact (hnode σ (sec[a])).mpr ha
       fin_cases a <;> fin_cases s <;> simp_all
     exact Or.inr ⟨σ, hσ, hf, has ▸ ha, hp⟩
   · intro h
     refine ⟨hfib.mp (hclass.mpr (h.imp id (fun ⟨σ, hσ, hf, _, hp⟩ ↦ ⟨σ, hσ, hf, hp⟩))), ?_⟩
     rcases h with ⟨c, rfl⟩ | ⟨σ, _, _, hs, rfl⟩
     · intro hmem
-      have he := ((fib[j]).binomialCenter_mem_support_rayBoundaryIdeal_iff hΦ rankTwo
-        (b.detDualEquiv_self _) ((fib[j]).surjective_detCharacter b) c (sec[s.rev])).mp hmem
+      have he := ((fib[j]).binomialCenter_mem_support_rayBoundaryIdeal_iff_complexComparison
+        hΦ rankTwo (b.detDualEquiv_self _) ((fib[j]).surjective_detCharacter b) c (sec[s.rev])).mp
+        hmem
       have he' := r.injective he
       fin_cases j <;> fin_cases s <;> contradiction
     · obtain ⟨f, _, hf, hdisj, _⟩ :=
@@ -99,7 +128,6 @@ theorem hirzebruch_ruling_eq_coordinatePoint_and_notMem_section_iff
       have hd' : Disjoint (I[sec[s]].support : Set X) I[sec[s.rev]].support := by
         rw [Set.disjoint_iff_inter_eq_empty, ← TopologicalSpace.Closeds.coe_inf,
           disjoint_iff.mp hd, TopologicalSpace.Closeds.coe_bot]
-      exact (Set.disjoint_left.mp hd') ((Φ.distinguishedPoint_mem_support_rayBoundaryIdeal_iff
-        hΦ σ (sec[s])).mpr hs)
+      exact (Set.disjoint_left.mp hd') ((hnode σ (sec[s])).mpr hs)
 
 end TauCeti.Toric.Fan
