@@ -68,48 +68,12 @@ theorem exists_boundaryDualGraphEdgeEquiv (p : ι → (C ↘ base).smoothLocus) 
     · rintro ⟨a, rfl⟩
       exact ⟨_, rfl, (hn _).mpr ((C).dualGraphEdgeEquiv p a).property⟩
   have hcorner (σ : Φ.cones) (hσ : Nat.card (ToricRay σ.val) = 2) :=
-    (by
-    let e := Φ.finiteFanSchemeComplexIso
-    let x := Φ.distinguishedSection (R := ℂ) σ (IsLocalRing.closedPoint ℂ)
-    have hx : e.hom x = Φ.distinguishedPointHom σ (IsLocalRing.closedPoint ℂ) := by
-      change (Φ.distinguishedSection (R := ℂ) σ ≫ Φ.finiteFanSchemeComplexIso.hom)
-        (IsLocalRing.closedPoint ℂ) = _
-      rw [Φ.distinguishedSection_comp_finiteFanSchemeComplexIso_hom]
-    rw [← hx]
-    apply ((Φ.boundaryIdeal ⟨σ⟩).isNodeOfReducedBoundary_comap_iff_of_isOpenImmersion
-      Φ.algebraicRealizationStructureMap e.hom x).mp
-    rw [Φ.comap_boundaryIdeal_finiteFanSchemeComplexIso ⟨σ⟩,
-      Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap]
-    exact Φ.isNodeOfReducedBoundary_distinguishedSection ℂ hΦ σ hdim hσ
-    : (Φ.boundaryIdeal ⟨σ⟩).IsNodeOfReducedBoundary Φ.algebraicRealizationStructureMap
-      (Φ.distinguishedPointHom σ (IsLocalRing.closedPoint ℂ)))
+    (Φ.isNodeOfReducedBoundary_distinguishedPoint hΦ σ hdim hσ)
   choose g hg using fun (σ : {σ : Φ.cones // Nat.card (ToricRay σ.val) = 2}) ↦
     (hnode _).mp (hcorner σ.val σ.property)
   have hcone (z : X) (hz : (D).IsNodeOfReducedBoundary Φ.algebraicRealizationStructureMap z) :
       ∃! σ : Φ.cones, Nat.card (ToricRay σ.val) = 2 ∧ Φ.distinguishedPointHom σ point = z := by
-    let eΦ := Φ.finiteFanSchemeComplexIso
-    let x := eΦ.inv z
-    have hx : eΦ.hom x = z := (Scheme.homeoOfIso eΦ).apply_symm_apply _
-    let boundary := Φ.boundaryIdeal hc.nonempty_cones
-    have hn' := (boundary.isNodeOfReducedBoundary_comap_iff_of_isOpenImmersion
-      Φ.algebraicRealizationStructureMap eΦ.hom x).mpr (hx.symm ▸ hz)
-    rw [Φ.comap_boundaryIdeal_finiteFanSchemeComplexIso hc.nonempty_cones,
-      Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap] at hn'
-    have hcone := (Φ.isNodeOfReducedBoundary_iff_existsUnique_twoRayCone ℂ hΦ hc hdim).mp hn'
-    have hpoint (σ : Φ.cones) :
-        Φ.distinguishedSection (R := ℂ) σ (IsLocalRing.closedPoint ℂ) = x ↔
-        Φ.distinguishedPointHom σ (IsLocalRing.closedPoint ℂ) = z := by
-      have heval : eΦ.hom (Φ.distinguishedSection (R := ℂ) σ (IsLocalRing.closedPoint ℂ)) =
-          Φ.distinguishedPointHom σ (IsLocalRing.closedPoint ℂ) := by
-        change (Φ.distinguishedSection (R := ℂ) σ ≫ Φ.finiteFanSchemeComplexIso.hom)
-          (IsLocalRing.closedPoint ℂ) = _
-        rw [Φ.distinguishedSection_comp_finiteFanSchemeComplexIso_hom]
-      exact eΦ.hom.isOpenEmbedding.injective.eq_iff.symm.trans (by
-        rw [heval, hx])
-    obtain ⟨σ, ⟨hσ, hσx⟩, huniq⟩ := hcone
-    refine ⟨σ, ⟨hσ, (hpoint σ).mp hσx⟩, ?_⟩
-    intro τ ⟨hτ, hτx⟩
-    exact huniq τ ⟨hτ, (hpoint τ).mpr hτx⟩
+    exact (Φ.isNodeOfReducedBoundary_boundaryIdeal_iff_existsUnique_twoRayCone hΦ hc hdim).mp hz
   refine ⟨Equiv.ofBijective g ⟨?_, ?_⟩, hg⟩
   · intro σ τ h
     have he : Φ.distinguishedPointHom τ.val point = Φ.distinguishedPointHom σ.val point :=

@@ -131,14 +131,7 @@ private theorem classIntersectionNumber_markedBoundaryMap_single_single
   let : Nonempty Φ.cones := hc.nonempty_cones
   let : Scheme.Over Y S := ⟨BlowupTower.toBase T ≫ f⟩
   let : Scheme.IsProjectiveOver (X := Base) ℂ :=
-    by
-      let : (Φ.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
-        Φ.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
-          hΦ hc b
-      let e := Φ.finiteFanSchemeComplexIso
-      let : e.hom.IsOver (Spec (.of ℂ)) :=
-        ⟨Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
-      exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
+    Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
   let : IsIntegral Base := inferInstance
   let : IsNoetherian Base := isNoetherian_of_finiteType f
   let : SmoothOfRelativeDimension 2 f := by

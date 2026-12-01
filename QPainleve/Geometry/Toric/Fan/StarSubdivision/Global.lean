@@ -44,58 +44,6 @@ variable (k : Type u) [CommRing k] {N V : Type u} [AddCommGroup N] [AddCommGroup
 variable {Φ} (hΦ : Φ.IsRegular) (σ : Φ.cones)
   (hN : Module.finrank ℤ N = 2) (hc : Nat.card (ToricRay σ.val) = 2)
 
-private theorem finiteFanSchemeHom_comp_eqToIso_hom {A B C : Fan i} (h : B = C)
-    (f : FanHom A B) (g : FanHom A C) (hfg : f.latticeMap = g.latticeMap) :
-    f.finiteFanSchemeHom k ≫ (eqToIso (congrArg (Fan.finiteFanScheme k) h)).hom =
-      g.finiteFanSchemeHom k := by
-  subst C
-  simpa using congrArg (FanHom.finiteFanSchemeHom k) (FanHom.ext hfg)
-
-private theorem eqToIso_hom_comp_finiteFanSchemeHom {A B C : Fan i} (h : A = B)
-    (f : FanHom B C) (g : FanHom A C) (hfg : f.latticeMap = g.latticeMap) :
-    (eqToIso (congrArg (Fan.finiteFanScheme k) h)).hom ≫ f.finiteFanSchemeHom k =
-      g.finiteFanSchemeHom k := by
-  subst B
-  simpa using congrArg (FanHom.finiteFanSchemeHom k) (FanHom.ext hfg)
-
-private theorem isPullback_subdivision_of_localFans {A B A' B' : Fan i}
-    (h : A.IsSubdivision B) (h' : A'.IsSubdivision B')
-    (S : Set (PointedCone ℝ V)) (hS : S ⊆ B.cones)
-    (hface : ∀ ⦃κ τ⦄, κ ∈ S → τ.IsFaceOf κ → τ ∈ S)
-    (ha : A'.cones = h.toFanHom.preimageCones S) (hb : B'.cones = S)
-    (a : FanHom A' A) (b : FanHom B' B)
-    (ha₀ : a.latticeMap = AddMonoidHom.id N) (hb₀ : b.latticeMap = AddMonoidHom.id N) :
-    IsPullback (a.finiteFanSchemeHom k) (h'.toFanHom.finiteFanSchemeHom k)
-      (h.toFanHom.finiteFanSchemeHom k) (b.finiteFanSchemeHom k) := by
-  let f := h.toFanHom
-  let ia := A.subfanInclusion (f.preimageCones S) (f.preimageCones_subset S)
-    (f.preimageCones_closedUnderFaces S hface)
-  let ib := B.subfanInclusion S hS hface
-  have ea : f.preimageSubfan S hface = A' := Fan.ext ((Fan.subfan_cones ..).trans ha.symm)
-  have eb : B.subfan S hS hface = B' := Fan.ext ((Fan.subfan_cones ..).trans hb.symm)
-  have h₁ : (eqToIso (congrArg (Fan.finiteFanScheme k) ea)).hom ≫ a.finiteFanSchemeHom k =
-      ia.finiteFanSchemeHom k := eqToIso_hom_comp_finiteFanSchemeHom k ea a ia (by
-    rw [ha₀, subfanInclusion_latticeMap])
-  have h₂ : (eqToIso (congrArg (Fan.finiteFanScheme k) eb)).hom ≫ b.finiteFanSchemeHom k =
-      ib.finiteFanSchemeHom k := eqToIso_hom_comp_finiteFanSchemeHom k eb b ib (by
-    rw [hb₀, subfanInclusion_latticeMap])
-  have h₃ := finiteFanSchemeHom_comp_eqToIso_hom k eb (f.restrictToPreimage S hS hface)
-    (h'.toFanHom.comp (ea.symm ▸ FanHom.id A')) (by
-      rw [FanHom.restrictToPreimage_latticeMap, FanHom.comp_latticeMap,
-        IsSubdivision.toFanHom_latticeMap, IsSubdivision.toFanHom_latticeMap]
-      cases ea
-      simp)
-  have h₄ : (ea.symm ▸ FanHom.id A' : FanHom (f.preimageSubfan S hface) A').finiteFanSchemeHom k =
-      (eqToIso (congrArg (Fan.finiteFanScheme k) ea)).hom := by
-    cases ea
-    simp [FanHom.finiteFanSchemeHom_id]
-  refine (f.isPullback_preimageSubfan_finiteFanSchemeHom k S hS hface).of_iso
-    (eqToIso (congrArg (Fan.finiteFanScheme k) ea)) (Iso.refl _)
-    (eqToIso (congrArg (Fan.finiteFanScheme k) eb)) (Iso.refl _) ?_ ?_ (by simp [f]) ?_
-  · simpa using h₁.symm
-  · rwa [FanHom.finiteFanSchemeHom_comp k, h₄] at h₃
-  · simpa using h₂.symm
-
 include hΦ hN hc in
 private theorem preimageCones_starSubdivisionAlong_faces :
     let hσ := isRegular_iff.1 hΦ _ σ.property
@@ -176,7 +124,7 @@ private theorem exists_isPullback_starSubdivisionAlong_rees :
     exact ⟨κ, (Φ.mem_starSubdivisionAlong_cones hΦ σ.property).2
       (Or.inr ⟨σ.val, σ.property, le_rfl, hκ⟩), le_rfl⟩
   let b := facesInclusion σ
-  have hp := isPullback_subdivision_of_localFans k F
+  have hp := IsSubdivision.isPullback_finiteFanSchemeHom_of_localFans k F
     (Fan.starSubdivision_isSubdivision Φ.lattice A hσ hA) {τ | τ.IsFaceOf σ.val}
     (Φ.isFaceOf_subset_cones σ.property) (fun _ _ ht hr ↦ hr.trans ht)
     (preimageCones_starSubdivisionAlong_faces hΦ σ hN hc).symm
@@ -205,30 +153,6 @@ private theorem exists_isPullback_starSubdivisionAlong_otherChart
     Φ.mem_starSubdivisionAlong_cones_of_not_le hΦ σ.property τ.property hστ
   exact ⟨_, (F).isPullback_affineChartι k hτ τ.property⟩
 
-private theorem comap_ker_distinguishedSection :
-    (I).comap (Φ.affineChartι k σ) =
-      ofIdealTop ((J).map
-        (Scheme.ΓSpecIso (.of (affineChartRing k Φ.lattice σ.val))).inv.hom) := by
-  let p := Spec.map
-    (CommRingCat.ofHom (facePointAlgebraHom Φ.lattice (⊤ : σ.val.Face) k).toRingHom)
-  have hclosed := Φ.isClosedImmersion_distinguishedSection (R := k) σ
-  have hp : IsPullback p (𝟙 _) (Φ.affineChartι k σ) (Φ.distinguishedSection (R := k) σ) :=
-    IsPullback.of_vert_isIso_mono ⟨by simp [p, distinguishedSection_def]⟩
-  rw [← ker_eq_comap_of_isPullback _ hp, Scheme.Hom.ker_Spec_map]
-  rfl
-
-private theorem comap_ker_distinguishedSection_otherChart (τ : Φ.cones)
-    (hστ : ¬ σ ≤ τ) :
-    (I).comap (Φ.affineChartι k τ) = ⊤ := by
-  have hclosed := Φ.isClosedImmersion_distinguishedSection (R := k) σ
-  rw [← support_eq_bot_iff]
-  apply SetLike.coe_injective
-  rw [support_comap, TopologicalSpace.Closeds.coe_preimage,
-    (Φ.distinguishedSection (R := k) σ).support_ker,
-    (Φ.distinguishedSection (R := k) σ).isClosedEmbedding.isClosed_range.closure_eq]
-  exact Set.eq_empty_iff_forall_notMem.mpr fun x ⟨y, hy⟩ ↦
-    hστ ((Φ.distinguishedSection_mem_range_affineChartι_iff σ τ y).1 ⟨x, hy.symm⟩)
-
 include hΦ hN hc in
 private theorem exists_starSubdivisionAlong_localComparison (τ : Φ.cones) :
     ∃ (W : Scheme) (a : W ⟶ Fan.finiteFanScheme k Ψ) (b : W ⟶ (I).blowup)
@@ -238,13 +162,14 @@ private theorem exists_starSubdivisionAlong_localComparison (τ : Φ.cones) :
   · subst τ
     obtain ⟨a, ha⟩ := exists_isPullback_starSubdivisionAlong_rees k hΦ σ hN hc h₀
     obtain ⟨b, hb⟩ := (I).exists_isPullback_toSpecCoeff_reesAlgebra
-      (Φ.affineChartι k σ) (J) (comap_ker_distinguishedSection k σ)
+      (Φ.affineChartι k σ) (J) (Φ.comap_ker_distinguishedSection (R := k) σ)
     exact ⟨_, a, b, _, ha, hb⟩
   · have hστ : ¬ σ ≤ τ := fun h ↦ ht (eq_of_le_fullCone hΦ hN hc h)
     obtain ⟨a, ha⟩ := exists_isPullback_starSubdivisionAlong_otherChart k hΦ σ h₀ τ hστ
     let j := Φ.affineChartι k τ
     have : IsOpenImmersion j := Fan.isOpenImmersion_affineChartι k τ
-    have hjtop : (I).comap j = ⊤ := comap_ker_distinguishedSection_otherChart k σ τ hστ
+    have hjtop : (I).comap j = ⊤ :=
+      Φ.comap_ker_distinguishedSection_otherChart (R := k) σ τ hστ
     have hj : ((I).comap j).IsEffectiveCartier := by
       rw [hjtop]
       exact isEffectiveCartier_top _
@@ -309,7 +234,7 @@ private theorem isEffectiveCartier_comap_distinguishedSection_zeroChart :
     ((I).comap (Φ.affineChartι k ⟨⊥, Φ.bot_mem σ.property⟩)).IsEffectiveCartier := by
   let τ : Φ.cones := ⟨⊥, Φ.bot_mem σ.property⟩
   have hστ : ¬ σ ≤ τ := fun h ↦ ne_bot_of_card_toricRay_eq_two hc (le_bot_iff.mp h)
-  have hcomap := comap_ker_distinguishedSection_otherChart k σ τ hστ
+  have hcomap := Φ.comap_ker_distinguishedSection_otherChart (R := k) σ τ hστ
   rw [hcomap]
   exact isEffectiveCartier_top _
 

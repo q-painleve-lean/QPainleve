@@ -298,6 +298,24 @@ theorem finiteFanSchemeHom_comp (g : FanHom Ψ Ω) (f : FanHom Φ Ψ) :
     affineChartι_comp_finiteFanSchemeHom R g τ υ hg, ← Category.assoc, affineChartMap_comp]
   simp only [FanHom.comp_latticeMap, FanHom.comp_realMap]
 
+/-- Composing with an equality of target fans gives the map with the same lattice map
+to the new target. -/
+theorem finiteFanSchemeHom_comp_eqToIso_hom {A : Fan i} {B C : Fan i'} (h : B = C)
+    (f : FanHom A B) (g : FanHom A C) (hfg : f.latticeMap = g.latticeMap) :
+    f.finiteFanSchemeHom R ≫ (eqToIso (congrArg (Fan.finiteFanScheme R) h)).hom =
+      g.finiteFanSchemeHom R := by
+  subst C
+  simpa using congrArg (FanHom.finiteFanSchemeHom R) (FanHom.ext hfg)
+
+/-- Precomposing with an equality of source fans gives the map with the same lattice map
+from the new source. -/
+theorem eqToIso_hom_comp_finiteFanSchemeHom {A B : Fan i} {C : Fan i'} (h : A = B)
+    (f : FanHom B C) (g : FanHom A C) (hfg : f.latticeMap = g.latticeMap) :
+    (eqToIso (congrArg (Fan.finiteFanScheme R) h)).hom ≫ f.finiteFanSchemeHom R =
+      g.finiteFanSchemeHom R := by
+  subst B
+  simpa using congrArg (FanHom.finiteFanSchemeHom R) (FanHom.ext hfg)
+
 /-- The induced toric morphisms commute with changing the coefficient ring. -/
 @[reassoc]
 theorem finiteFanSchemeHom_comp_finiteFanSchemeMap (f : FanHom Φ Ψ) :

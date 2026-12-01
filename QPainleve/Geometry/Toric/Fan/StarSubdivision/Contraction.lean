@@ -9,6 +9,7 @@ public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Factorization
 public import QPainleve.Geometry.Toric.Fan.Boundary.SelfIntersection
 public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Boundary
 
+import QPainleve.Geometry.Toric.Fan.StarSubdivision.Complex
 import QPainleve.Geometry.Toric.Cone.Coordinates
 import QPainleve.Geometry.Toric.Fan.Boundary.Subdivision
 import QPainleve.Geometry.Toric.Fan.StarSubdivision.TwoDimensional
@@ -90,35 +91,11 @@ theorem exists_iso_blowup_of_ray_self_intersection_neg_one
   obtain ⟨h₀, g, -, hg, -⟩ := exists_iso_blowup_starSubdivisionAlong ℂ hΨ σ hN hσ
   let hsub := Ψ.starSubdivisionAlong_isSubdivision hΨ σ.property h₀
   have hr' : Ψ.starSubdivisionAlongRay hΨ σ.property h₀ = r := Subtype.ext (Subtype.ext hr)
-  let Γ := Ψ.starSubdivisionAlong hΨ σ.property
-  let a := Γ.finiteFanSchemeComplexIso
-  let b := Ψ.finiteFanSchemeComplexIso
-  let K := (Ψ.distinguishedPointHom σ).ker
-  have hK : K.comap b.hom = (Ψ.distinguishedSection (R := ℂ) σ).ker := by
-    change (Ψ.distinguishedPointHom σ).ker.comap Ψ.finiteFanSchemeComplexIso.hom = _
-    rw [← Ψ.distinguishedSection_comp_finiteFanSchemeComplexIso_hom,
-      Scheme.Hom.comap_ker_comp_of_isClosedImmersion]
-  let e := a.symm ≪≫ g ≪≫ blowupIso b hK.symm
-  have he : e.hom ≫ K.blowupToBase = hsub.toFanHom.algebraicMap := by
-    simp only [e, Iso.trans_hom, Iso.symm_hom, Category.assoc, blowupIso_hom_blowupToBase]
-    rw [← Category.assoc g.hom, hg, ← Category.assoc a.inv,
-      hsub.toFanHom.finiteFanSchemeComplexIso_inv_comp_finiteFanSchemeHom]
-    simp only [b, Category.assoc, Iso.inv_hom_id, Category.comp_id]
+  obtain ⟨e, he⟩ := hsub.toFanHom.exists_iso_blowup_distinguishedPointHom σ g hg
   refine ⟨Ψ, hΨ, hΨc, σ, hσ, hsub, e, he, ?_,
     hsub.radical_comap_boundaryIdeal_of_iso hc.nonempty_cones hΨc.nonempty_cones _ e he⟩
   rw [← Scheme.IdealSheafData.comap_comp, he, ← hr']
-  have hmap : hsub.toFanHom.finiteFanSchemeHom ℂ ≫ b.hom =
-      a.hom ≫ hsub.toFanHom.algebraicMap := by
-    calc
-      _ = a.hom ≫ (a.inv ≫ hsub.toFanHom.finiteFanSchemeHom ℂ) ≫ b.hom := by simp
-      _ = _ := by
-        rw [hsub.toFanHom.finiteFanSchemeComplexIso_inv_comp_finiteFanSchemeHom]
-        simp only [b, Category.assoc, Iso.inv_hom_id, Category.comp_id]
-  have hExc := comap_ker_distinguishedSection_eq_rayDivisorIdeal ℂ hΨ σ h₀ hN hσ
-  rw [← hK, ← Γ.comap_rayBoundaryIdeal_finiteFanSchemeComplexIso, ← comap_comp, hmap,
-    comap_comp] at hExc
-  have h := congrArg (fun I : (Γ.finiteFanScheme ℂ).IdealSheafData ↦ I.comap a.inv) hExc
-  change ((K.comap hsub.toFanHom.algebraicMap).comap a.hom).comap a.inv = _ at h
-  simpa only [a, ← comap_comp, Iso.inv_hom_id_assoc, Iso.inv_hom_id, comap_id] using h
+  exact hsub.toFanHom.comap_ker_distinguishedPointHom_eq_rayBoundaryIdeal σ _ _
+    (comap_ker_distinguishedSection_eq_rayDivisorIdeal ℂ hΨ σ h₀ hN hσ)
 
 end TauCeti.Toric.Fan

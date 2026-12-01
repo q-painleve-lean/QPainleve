@@ -101,14 +101,8 @@ actual ideal sheaf of the curve. -/
 theorem isExceptionalCurveOfFirstKind_iff_of_hirzebruch (I : (X).IdealSheafData) :
     I.IsExceptionalCurveOfFirstKind ↔ n = 1 ∧ I = J := by
   let : Nonempty Φ.cones := hc.nonempty_cones
-  let : (X).IsProjectiveOver ℂ := by
-    let : (Φ.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
-      Φ.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
-        hΦ hc b
-    let e := Φ.finiteFanSchemeComplexIso
-    let : e.hom.IsOver (Spec (.of ℂ)) :=
-      ⟨Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
-    exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
+  let : (X).IsProjectiveOver ℂ :=
+    Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
   have hN : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
   let : SmoothOfRelativeDimension 2 (X ↘ S) :=
     hN ▸ Φ.smoothOfRelativeDimension_algebraicRealizationStructureMap hΦ

@@ -222,10 +222,7 @@ theorem exists_subdivision_family {C : Type*} (χ : C → Multiplicative (Fin r 
             IsNodalBoundaryTower Dₘ[P t] ((P t).surface ↘ S) (𝟙 _) R ∧
             q.projection = e.inv ≫ R.toBase ∧ q.boundaryMap = β ≫ (p t).boundaryMap := by
   have hN := (Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)
-  have hD := (Φ.comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv
-      hc.nonempty_cones ▸
-    (Φ.isEffectiveCartier_toricBoundaryIdeal ℂ hΦ).comap
-      Φ.finiteFanSchemeComplexIso.inv)
+  have hD := Φ.isEffectiveCartier_boundaryIdeal hΦ hc.nonempty_cones
   obtain ⟨hpre, l, hl, hnumbering⟩ :=
     h.exists_isOrientedCycleSubdivision_boundaryMap (δ := δ) T hΦ hΨ hD hN
   let : PrestableFamily (D[Ψ,hΨ₀] ↘ S) := hpre

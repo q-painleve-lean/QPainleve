@@ -159,14 +159,7 @@ theorem exists_hirzebruch_fiber_iso_with_degree (y : PL) (hy : IsClosed ({y} : S
   let : IsClosedImmersion p := p.isClosedImmersion_of_comp_eq_id hp
   let : IsClosedImmersion u := MorphismProperty.of_isPullback hu.flip inferInstance
   let : (Φ.algebraicRealization).IsProjectiveOver ℂ :=
-    by
-      let : (Φ.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
-        Φ.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
-          hΦ hc b
-      let e := Φ.finiteFanSchemeComplexIso
-      let : e.hom.IsOver (Spec (.of ℂ)) :=
-        ⟨Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
-      exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
+    Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
   let : SmoothOfRelativeDimension 2 (X ↘ S) :=
     (Eq.trans (finrank_eq_card_basis b) (Fintype.card_fin 2)) ▸
       Φ.smoothOfRelativeDimension_algebraicRealizationStructureMap hΦ

@@ -193,14 +193,7 @@ theorem exists_marked_positive_section_corner_pivot
   let := hnoeth
   let : Smooth f[A.fan] := SmoothOfRelativeDimension.smooth 2 _
   let : X[A.fan].IsProjectiveOver ℂ :=
-    by
-      let : (A.fan.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
-        A.fan.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
-          A.isRegular A.isComplete b
-      let e := A.fan.finiteFanSchemeComplexIso
-      let : e.hom.IsOver (Spec (.of ℂ)) :=
-        ⟨A.fan.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
-      exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
+    A.fan.isProjectiveOver_algebraicRealization_of_isComplete A.isRegular A.isComplete b
   let : Y.Over S := ⟨T.toBase ≫ f[A.fan]⟩
   let : T.toBase.IsOver S := ⟨rfl⟩
   let : SmoothOfRelativeDimension 2 (Y ↘ S) := hT.smoothOfRelativeDimension f[A.fan]

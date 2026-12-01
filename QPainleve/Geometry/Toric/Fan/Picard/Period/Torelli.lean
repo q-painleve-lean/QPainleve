@@ -148,14 +148,7 @@ theorem exists_pair_iso_of_root_free_signed_boundary_period_of_toric_presentatio
     D.exists_toric_contraction_of_root_free_presentation hpres hD hcanD hrootD
   let : Nonempty Φ.cones := hc.nonempty_cones
   let : Φ.algebraicRealization.IsProjectiveOver ℂ :=
-    by
-      let : (Φ.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
-        Φ.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
-          hΦ hc b
-      let e := Φ.finiteFanSchemeComplexIso
-      let : e.hom.IsOver (Spec (.of ℂ)) :=
-        ⟨Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
-      exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
+    Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
   have hfwd (j : ZMod n) : G.symm P(D,A.boundaryPrimeEquiv hD j) =
       P(E,C.boundaryPrimeEquiv hE (cycleVertexPerm act j)) :=
     (congrArg G.symm (hclass j).symm).trans (LinearMap.BilinForm.IsometryEquiv.symm_apply_apply G _)

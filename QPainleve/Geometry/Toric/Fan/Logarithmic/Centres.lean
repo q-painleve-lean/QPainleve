@@ -65,37 +65,12 @@ theorem baseCenter_cases_of_totalTransform_le_ramification
   let : SmoothOfRelativeDimension 2 (X ↘ S) :=
     rankTwo ▸ Φ.smoothOfRelativeDimension_algebraicRealizationStructureMap hΦ
   have hp : IsClosed ({p} : Set X) := hT.isClosed_baseCenter j
-  have hD := (Φ.comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv
-      hc.nonempty_cones ▸
-    (Φ.isEffectiveCartier_toricBoundaryIdeal ℂ hΦ).comap
-      Φ.finiteFanSchemeComplexIso.inv)
+  have hD := Φ.isEffectiveCartier_boundaryIdeal hΦ hc.nonempty_cones
   have hmem : p ∈ D.support :=
     hT.range_baseCenter_subset_support_of_totalTransform_le_ramification ℂ hD h ⟨j, rfl⟩
   by_cases hn : D.IsNodeOfReducedBoundary f p
-  · apply Or.inl
-    let eΦ := Φ.finiteFanSchemeComplexIso
-    let x := eΦ.inv p
-    have hx : eΦ.hom x = p := (Scheme.homeoOfIso eΦ).apply_symm_apply _
-    let boundary := Φ.boundaryIdeal hc.nonempty_cones
-    have hn' := (boundary.isNodeOfReducedBoundary_comap_iff_of_isOpenImmersion
-      Φ.algebraicRealizationStructureMap eΦ.hom x).mpr (hx.symm ▸ hn)
-    rw [Φ.comap_boundaryIdeal_finiteFanSchemeComplexIso hc.nonempty_cones,
-      Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap] at hn'
-    have hcone := (Φ.isNodeOfReducedBoundary_iff_existsUnique_twoRayCone ℂ hΦ hc rankTwo).mp hn'
-    have hpoint (σ : Φ.cones) :
-        Φ.distinguishedSection (R := ℂ) σ (IsLocalRing.closedPoint ℂ) = x ↔
-        Φ.distinguishedPointHom σ (IsLocalRing.closedPoint ℂ) = p := by
-      have heval : eΦ.hom (Φ.distinguishedSection (R := ℂ) σ (IsLocalRing.closedPoint ℂ)) =
-          Φ.distinguishedPointHom σ (IsLocalRing.closedPoint ℂ) := by
-        change (Φ.distinguishedSection (R := ℂ) σ ≫ Φ.finiteFanSchemeComplexIso.hom)
-          (IsLocalRing.closedPoint ℂ) = _
-        rw [Φ.distinguishedSection_comp_finiteFanSchemeComplexIso_hom]
-      exact eΦ.hom.isOpenEmbedding.injective.eq_iff.symm.trans (by
-        rw [heval, hx])
-    obtain ⟨σ, ⟨hσ, hσx⟩, huniq⟩ := hcone
-    refine ⟨σ, ⟨hσ, (hpoint σ).mp hσx⟩, ?_⟩
-    intro τ ⟨hτ, hτx⟩
-    exact huniq τ ⟨hτ, (hpoint τ).mpr hτx⟩
+  · exact Or.inl
+      ((Φ.isNodeOfReducedBoundary_boundaryIdeal_iff_existsUnique_twoRayCone hΦ hc rankTwo).mp hn)
   · refine Or.inr ⟨hn, ?_⟩
     rw [Φ.boundarySubschemeComplexIso_hom_subschemeι hc.nonempty_cones]
     exact Φ.existsUnique_internalCenter_of_mem_boundary_of_not_isNode_of_iso ℂ b hΦ hc

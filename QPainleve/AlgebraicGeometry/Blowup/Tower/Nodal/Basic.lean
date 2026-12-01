@@ -176,6 +176,18 @@ theorem IsNodalBoundaryTower.exists_transport_of_iso
   refine ⟨P.top, P.tower, P.iso.symm, hU.transport k hk (by simp [← comap_comp]), hproj, ?_⟩
   rw [hproj, comap_comp, comap_comp, radical_comap_of_isOpenImmersion, Iso.symm_hom]
 
+/-- Transport a nodal tower along a base isomorphism with a specified comparison
+to the old tower top. The new comparison commutes with the transported projection. -/
+theorem IsNodalBoundaryTower.exists_transport_of_iso_with_top
+    {D : X.IdealSheafData} {s : X ⟶ K} {t : Y ⟶ K} {U : BlowupTower Y n Z}
+    {k : X ≅ Y} (hU : IsNodalBoundaryTower (D.comap k.inv) t (𝟙 Y) U)
+    (hk : k.hom ≫ t = s) (a : S ≅ Z) :
+    ∃ (W : Scheme.{u}) (T : BlowupTower X n W) (e : S ≅ W),
+      IsNodalBoundaryTower D s (𝟙 X) T ∧ e.hom ≫ T.toBase = a.hom ≫ U.toBase ≫ k.inv := by
+  obtain ⟨W, T, e, hT, hproj, -⟩ := hU.exists_transport_of_iso hk
+  exact ⟨W, T, a ≪≫ e.symm, hT, by simp only [Iso.trans_hom, Iso.symm_hom, Category.assoc, hproj,
+    Iso.inv_hom_id_assoc]⟩
+
 /-- Two nodal boundary towers admit a common refinement through nodal centers.
 Each extension has length at most that of the opposite tower. The final isomorphism
 lies over the original scheme and matches the reduced total transforms of the boundary. -/
