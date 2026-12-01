@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+import Mathlib.Analysis.Complex.Polynomial.Basic
 public import QPainleve.SignedClusterModularGroup.Realization.ChargeKernel.Transport
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation
 
@@ -17,6 +18,7 @@ import QPainleve.SignedClusterModularGroup.Realization.Endpoint.ConnectingWord
 import QPainleve.SignedClusterModularGroup.Realization.NodalFiber
 import QPainleve.SignedClusterModularGroup.Realization.Orthogonal
 import QPainleve.SignedClusterModularGroup.Realization.Presentation.Boundary
+import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 
 /-!
 # Transport of the total boundary exponent
@@ -192,8 +194,22 @@ theorem exponentEquiv_totalBoundaryExponent
   let := Q₁.prestable
   let := Q₀.neZero
   let := Q₁.neZero
-  let := Q₀.fan.isProjectiveOver_algebraicRealization_of_isComplete Q₀.regular Q₀.complete b₀
-  let := Q₁.fan.isProjectiveOver_algebraicRealization_of_isComplete Q₁.regular Q₁.complete b₁
+  let := by
+    let : (Q₀.fan.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
+      Q₀.fan.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
+        Q₀.regular Q₀.complete b₀
+    let e := Q₀.fan.finiteFanSchemeComplexIso
+    let : e.hom.IsOver (Spec (.of ℂ)) :=
+      ⟨Q₀.fan.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
+    exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
+  let := by
+    let : (Q₁.fan.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
+      Q₁.fan.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
+        Q₁.regular Q₁.complete b₁
+    let e := Q₁.fan.finiteFanSchemeComplexIso
+    let : e.hom.IsOver (Spec (.of ℂ)) :=
+      ⟨Q₁.fan.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
+    exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
   let := Q₀.smoothOfRelativeDimension_fan
   let := Q₁.smoothOfRelativeDimension_fan
   obtain ⟨c⟩ := nonempty_centerPoint C

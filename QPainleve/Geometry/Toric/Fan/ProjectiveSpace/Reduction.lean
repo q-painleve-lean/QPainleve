@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+import Mathlib.Analysis.Complex.Polynomial.Basic
 public import QPainleve.AlgebraicGeometry.Curves.Node.Conductor.Subdivision
 public import QPainleve.Geometry.Toric.Fan.Hirzebruch.HorizontalNodes
 public import QPainleve.Geometry.Toric.Fan.ProjectiveSpace.Recognition
@@ -19,6 +20,7 @@ import QPainleve.Geometry.Toric.Fan.Hirzebruch.Corner
 import QPainleve.Geometry.Toric.Fan.Smooth
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 import TauCeti.AlgebraicGeometry.Noetherian
+import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 
 /-!
 # Reduction of numbered anticanonical plane boundaries
@@ -138,7 +140,14 @@ theorem exists_toric_or_hirzebruch_one_of_numbered_plane_boundary
   obtain ⟨B, hBover, hB⟩ := hnumber (Empty.elim : Empty → (E.subscheme ↘ S).smoothLocus)
   let : PrestableFamily (E.subscheme ↘ S) := hpre
   let : Nonempty Φ.cones := hc.nonempty_cones
-  let : X[Φ].IsProjectiveOver ℂ := Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc d
+  let : X[Φ].IsProjectiveOver ℂ := by
+    let : (Φ.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
+      Φ.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
+        hΦ hc d
+    let e := Φ.finiteFanSchemeComplexIso
+    let : e.hom.IsOver (Spec (.of ℂ)) :=
+      ⟨Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
+    exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
   let : SmoothOfRelativeDimension 2 (X[Φ] ↘ S) := by
     rw [algebraicRealization_over]
     exact ((finrank_eq_card_basis d).trans (Fintype.card_fin 2)) ▸

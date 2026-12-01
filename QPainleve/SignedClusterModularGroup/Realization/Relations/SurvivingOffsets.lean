@@ -5,12 +5,14 @@ Authors: The QPainleve contributors
 -/
 module
 
+import Mathlib.Analysis.Complex.Polynomial.Basic
 public import QPainleve.AlgebraicGeometry.LineBundle.Ample
 public import QPainleve.Geometry.Toric.Fan.Picard.Boundary.Degree
 public import QPainleve.SignedClusterModularGroup.Realization.NumberedRays
 
 import QPainleve.Geometry.Toric.Fan.Picard.Contraction.Polarization
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 
 /-!
 # Computing the offsets of surviving boundary rays
@@ -108,7 +110,14 @@ private theorem survivingRayOffsets_val_eq :
     survivingRayOffsets selfIntersection toricCoeff centerRay exceptionalCoeff =
       (p.survivingBoundaryRayOffsets hp.cartier).val := by
   let : Φ.algebraicRealization.IsProjectiveOver ℂ :=
-    Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
+    by
+      let : (Φ.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
+        Φ.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
+          hΦ hc b
+      let e := Φ.finiteFanSchemeComplexIso
+      let : e.hom.IsOver (Spec (.of ℂ)) :=
+        ⟨Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
+      exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
   let : SmoothOfRelativeDimension 2 (Φ.algebraicRealization ↘ S) :=
     ((finrank_eq_card_basis b).trans (Fintype.card_fin 2)) ▸
       Φ.smoothOfRelativeDimension_algebraicRealizationStructureMap hΦ

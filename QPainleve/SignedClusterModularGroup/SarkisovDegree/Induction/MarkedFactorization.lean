@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+import Mathlib.Analysis.Complex.Polynomial.Basic
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.Induction.Step
 
 import QPainleve.Geometry.Toric.Fan.Logarithmic.SarkisovReduction
@@ -12,6 +13,7 @@ import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 import QPainleve.SignedClusterModularGroup.SarkisovDegree.Induction.Hirzebruch
 import QPainleve.SignedClusterModularGroup.SarkisovDegree.Pivots
 import QPainleve.SignedClusterModularGroup.SarkisovDegree.PositiveSection.Descent
+import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 
 /-!
 # Marked factorization with a plane target
@@ -105,7 +107,14 @@ private theorem sarkisov_step_of_positive_index
   intro hSmoothA x β
   let := hSmoothA
   let : A.fan.algebraicRealization.IsProjectiveOver ℂ :=
-    A.fan.isProjectiveOver_algebraicRealization_of_isComplete A.isRegular A.isComplete b
+    by
+      let : (A.fan.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
+        A.fan.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
+          A.isRegular A.isComplete b
+      let e := A.fan.finiteFanSchemeComplexIso
+      let : e.hom.IsOver (Spec (.of ℂ)) :=
+        ⟨A.fan.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
+      exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
   let high := Finset.univ.filter (fun j ↦ β < 2 * (-x.2 j))
   by_cases hhigh : high.Nonempty
   · have hlog := hirzebruch_marking_boundary_le_ramification b hT k hAh

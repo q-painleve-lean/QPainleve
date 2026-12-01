@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+import Mathlib.Analysis.Complex.Polynomial.Basic
 public import Mathlib.AlgebraicGeometry.Birational.Birational
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Basic
 public import QPainleve.AlgebraicGeometry.Modules.Differentials.Canonical
@@ -31,6 +32,7 @@ import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
 import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
 import TauCeti.AlgebraicGeometry.Morphisms.Smooth.Regular
+import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 
 /-!
 # Nodal contraction towers after moving internal centers
@@ -107,7 +109,14 @@ include hc in
 private def centerSurface (c : Fin r → ℂˣ) : NodalAnticanonicalSurface := by
   let : SmoothOfRelativeDimension 2 Φ.algebraicRealizationStructureMap :=
       (rankTwo ▸ Φ.smoothOfRelativeDimension_algebraicRealizationStructureMap hΦ)
-  let : (Z).IsProjectiveOver ℂ := Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
+  let : (Z).IsProjectiveOver ℂ := by
+    let : (Φ.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
+      Φ.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
+        hΦ hc b
+    let e := Φ.finiteFanSchemeComplexIso
+    let : e.hom.IsOver (Spec (.of ℂ)) :=
+      ⟨Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
+    exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
   let : SmoothOfRelativeDimension 2 (Z ↘ S) :=
     (algebraicRealization_over Φ).symm ▸ inferInstance
   let : Y[c].Over S := ⟨(WithBoundary.toTower (Sigma.snd (Model[c]))).toBase ≫ Z ↘ S⟩
@@ -191,7 +200,14 @@ private theorem isExceptional_of_survivingRay {c d : Fin r → ℂˣ} {m n : ℕ
     (ρ : Φ.Ray) (hρ : P.projection (prime[c,ρ]).val ∈ A.boundary.boundaryPrimes)
     (hE : (I[P.projection (prime[c,ρ]).val]).IsExceptionalCurveOfFirstKind) :
     (I[U.projection (prime[d,ρ]).val]).IsExceptionalCurveOfFirstKind := by
-  let : (Z).IsProjectiveOver ℂ := Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
+  let : (Z).IsProjectiveOver ℂ := by
+    let : (Φ.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
+      Φ.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
+        hΦ hc b
+    let e := Φ.finiteFanSchemeComplexIso
+    let : e.hom.IsOver (Spec (.of ℂ)) :=
+      ⟨Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
+    exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
   let : IsNoetherian A.surface := isNoetherian_of_finiteType (A.surface ↘ S)
   let : IsNoetherian B.surface := isNoetherian_of_finiteType (B.surface ↘ S)
   let := (A.surface ↘ S).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two

@@ -26,6 +26,7 @@ import QPainleve.Geometry.Toric.Fan.StarSubdivision.ClosedPoint
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
 import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
+import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 
 /-!
 # Replacing the internal center of a Hirzebruch-one bisection
@@ -366,7 +367,14 @@ theorem exists_hirzebruch_one_nodal_replacement_of_bisection
         Nonempty (Scheme.NodalCycleNumbering (Empty.elim : Empty → (E.subscheme ↘ S).smoothLocus)
           (n + 1)) := by
   intro X x
-  let : X.IsProjectiveOver ℂ := Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
+  let : X.IsProjectiveOver ℂ := by
+    let : (Φ.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
+      Φ.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
+        hΦ hc b
+    let e := Φ.finiteFanSchemeComplexIso
+    let : e.hom.IsOver (Spec (.of ℂ)) :=
+      ⟨Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
+    exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
   have hN : AtWorstNodalOfRelativeDimensionOne (D.subschemeι ≫ X ↘ S) := by
     rw [← D.over_eq_subschemeι_comp]
     exact PrestableFamily.atWorstNodalOfRelativeDimensionOne

@@ -5,11 +5,13 @@ Authors: The QPainleve contributors
 -/
 module
 
+import Mathlib.Analysis.Complex.Polynomial.Basic
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.Induction.Step
 
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 import QPainleve.SignedClusterModularGroup.SarkisovDegree.Path.Corner
 import QPainleve.SignedClusterModularGroup.SarkisovDegree.SectionContraction
+import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 
 /-!
 # The plane exit at a quadric corner
@@ -97,7 +99,14 @@ theorem exists_sarkisov_path_of_quadric_corner
   let := hOver
   let := hSmooth
   let := hIntegral
-  let : X[Φ].IsProjectiveOver ℂ := Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
+  let : X[Φ].IsProjectiveOver ℂ := by
+    let : (Φ.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
+      Φ.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
+        hΦ hc b
+    let e := Φ.finiteFanSchemeComplexIso
+    let : e.hom.IsOver (Spec (.of ℂ)) :=
+      ⟨Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
+    exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
   let : Smooth (Y ↘ S) := SmoothOfRelativeDimension.smooth 2 _
   let : T.toBase.IsOver S := ⟨rfl⟩
   let : IsModification T.toBase := hT.isModification_of_smoothOfRelativeDimension_two f[Φ]

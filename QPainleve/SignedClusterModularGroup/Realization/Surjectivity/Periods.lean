@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+import Mathlib.Analysis.Complex.Polynomial.Basic
 public import QPainleve.Geometry.Toric.Fan.Picard.Period.Noncollision
 public import QPainleve.SignedClusterModularGroup.Boundary.Restriction
 public import QPainleve.SignedClusterModularGroup.Realization.Orthogonal
@@ -17,6 +18,7 @@ import QPainleve.SignedClusterModularGroup.Realization.Anticanonical
 import QPainleve.SignedClusterModularGroup.Realization.NodalFiber
 import QPainleve.SignedClusterModularGroup.Realization.Presentation.Boundary
 import TauCeti.AlgebraicGeometry.RationalPoint.Image
+import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 
 /-!
 # Root-free fibers with compatible periods
@@ -140,7 +142,14 @@ theorem exists_root_free_fibers_with_compatible_periods
                 (ofAdd ⟨y, hy⟩)) ^ (sign B d g : ℤ) := by
   classical
   let : Q.fan.algebraicRealization.IsProjectiveOver ℂ :=
-    Q.fan.isProjectiveOver_algebraicRealization_of_isComplete Q.regular Q.complete b
+    by
+      let : (Q.fan.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
+        Q.fan.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
+          Q.regular Q.complete b
+      let e := Q.fan.finiteFanSchemeComplexIso
+      let : e.hom.IsOver (Spec (.of ℂ)) :=
+        ⟨Q.fan.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
+      exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
   let := Q.smoothOfRelativeDimension_fan
   let U := (Path.nil : Word E E).centerOpen ℂ P
   obtain ⟨z, hz, hzU⟩ := U.isOpen.isLocallyClosed.exists_rationalPoint_mem

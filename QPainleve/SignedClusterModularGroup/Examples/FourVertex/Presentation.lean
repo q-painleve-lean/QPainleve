@@ -5,11 +5,13 @@ Authors: The QPainleve contributors
 -/
 module
 
+import Mathlib.Analysis.Complex.Polynomial.Basic
 public import QPainleve.SignedClusterModularGroup.Examples.FourVertex.InternalBlowup
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation.Internal
 
 import QPainleve.Geometry.Toric.Fan.Boundary.DualGraph
 import QPainleve.Geometry.Toric.Fan.Boundary.Prestable
+import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 
 /-!
 # Marked toric presentation of the four-vertex seed
@@ -55,7 +57,14 @@ theorem exists_four_vertex_marked_presentation
       ∃ σ : Φ.cones, (v j).toCone ≤ σ ∧ (v (j + 1)).toCone ≤ σ) :
     letI : Nonempty Φ.cones := hc.nonempty_cones
     letI : Φ.algebraicRealization.IsProjectiveOver ℂ :=
-      Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b₂
+      by
+        let : (Φ.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
+          Φ.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
+            hΦ hc b₂
+        let e := Φ.finiteFanSchemeComplexIso
+        let : e.hom.IsOver (Spec (.of ℂ)) :=
+          ⟨Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
+        exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
     letI : SmoothOfRelativeDimension 2 (Φ.algebraicRealization ↘ S) := by
       rw [Fan.algebraicRealization_over]
       simpa only [finrank_pi, Fintype.card_fin] using
@@ -97,7 +106,14 @@ theorem exists_four_vertex_marked_presentation
   have hN : Module.finrank ℤ N = 2 := by simp
   let : Nonempty Φ.cones := hc.nonempty_cones
   let : Φ.algebraicRealization.IsProjectiveOver ℂ :=
-    Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b₂
+    by
+      let : (Φ.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
+        Φ.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
+          hΦ hc b₂
+      let e := Φ.finiteFanSchemeComplexIso
+      let : e.hom.IsOver (Spec (.of ℂ)) :=
+        ⟨Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
+      exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
   let : IsProper Φ.algebraicRealizationStructureMap := by
     rw [← Fan.algebraicRealization_over]
     infer_instance

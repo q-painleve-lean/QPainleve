@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+import Mathlib.Analysis.Complex.Polynomial.Basic
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Inversion
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.PositiveSection.Corner
 
@@ -12,6 +13,7 @@ import QPainleve.AlgebraicGeometry.Modules.Differentials.PoleIdeal
 import QPainleve.Geometry.Toric.Fan.Logarithmic.Factorization.Iso
 import QPainleve.Geometry.Toric.Fan.Ruling.Hirzebruch.Marking
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 
 /-!
 # Marked toric corner pivots on a common resolving surface
@@ -192,7 +194,14 @@ theorem exists_marked_positive_section_corner_pivot
   let := hnoeth
   let : Smooth f[A.fan] := SmoothOfRelativeDimension.smooth 2 _
   let : X[A.fan].IsProjectiveOver ℂ :=
-    A.fan.isProjectiveOver_algebraicRealization_of_isComplete A.isRegular A.isComplete b
+    by
+      let : (A.fan.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
+        A.fan.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
+          A.isRegular A.isComplete b
+      let e := A.fan.finiteFanSchemeComplexIso
+      let : e.hom.IsOver (Spec (.of ℂ)) :=
+        ⟨A.fan.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
+      exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
   let : Y.Over S := ⟨T.toBase ≫ f[A.fan]⟩
   let : T.toBase.IsOver S := ⟨rfl⟩
   let : SmoothOfRelativeDimension 2 (Y ↘ S) := hT.smoothOfRelativeDimension f[A.fan]

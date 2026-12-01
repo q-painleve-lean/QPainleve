@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+import Mathlib.Analysis.Complex.Polynomial.Basic
 public import QPainleve.Algebra.Cluster.Word.Center
 public import QPainleve.Algebra.Cluster.Word.RationalMap
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation
@@ -15,6 +16,7 @@ import QPainleve.SignedClusterModularGroup.Realization.ChargeKernel.Transport
 import QPainleve.SignedClusterModularGroup.Realization.NodalFiber
 import QPainleve.SignedClusterModularGroup.Realization.Orthogonal
 import QPainleve.SignedClusterModularGroup.Realization.Presentation.Boundary
+import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 
 /-!
 # Casimir coordinates for change of seed
@@ -60,7 +62,14 @@ local instance instPrestableCasimirToricBoundary (Q : CompleteToricPresentation 
 
 local instance (Q : CompleteToricPresentation i b r L γ) :
     Q.fan.algebraicRealization.IsProjectiveOver ℂ :=
-  Q.fan.isProjectiveOver_algebraicRealization_of_isComplete Q.regular Q.complete b
+  by
+    let : (Q.fan.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
+      Q.fan.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
+        Q.regular Q.complete b
+    let e := Q.fan.finiteFanSchemeComplexIso
+    let : e.hom.IsOver (Spec (.of ℂ)) :=
+      ⟨Q.fan.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
+    exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
 
 local instance (Q : CompleteToricPresentation i b r L γ) :
     SmoothOfRelativeDimension 2 (Q.fan.algebraicRealization ↘ S) :=

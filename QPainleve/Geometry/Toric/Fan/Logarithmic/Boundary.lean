@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+import Mathlib.Analysis.Complex.Polynomial.Basic
 public import QPainleve.Geometry.Toric.Fan.Logarithmic.Presentation
 public import QPainleve.Geometry.Toric.Fan.Boundary.CycleAction
 
@@ -14,6 +15,7 @@ import QPainleve.Geometry.Toric.Fan.Boundary.Prestable
 import QPainleve.Geometry.Toric.Fan.Boundary.PositiveRefinement
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 import QPainleve.Geometry.Toric.Fan.TorusAction.Branches
+import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 
 /-!
 # Boundary orientation in ordered toric models
@@ -92,7 +94,14 @@ theorem prestableFamily_resolvingBoundary (U : OrderedToricModel A m) :
     PrestableFamily (D.subscheme ↘ S) := by
   have hc := U.subdivision.isComplete_iff.mpr A.isComplete
   let : U.fan.algebraicRealization.IsProjectiveOver ℂ :=
-    U.fan.isProjectiveOver_algebraicRealization_of_isComplete U.regular hc U.basis
+    by
+      let : (U.fan.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
+        U.fan.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
+          U.regular hc U.basis
+      let e := U.fan.finiteFanSchemeComplexIso
+      let : e.hom.IsOver (Spec (.of ℂ)) :=
+        ⟨U.fan.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
+      exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
   have hproper : IsProper U.fan.algebraicRealizationStructureMap := by
     rw [← U.fan.algebraicRealization_over]
     infer_instance

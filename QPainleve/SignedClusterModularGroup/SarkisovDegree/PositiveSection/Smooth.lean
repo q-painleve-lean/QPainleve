@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+import Mathlib.Analysis.Complex.Polynomial.Basic
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.Incidence
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Picard
 public import QPainleve.Geometry.Toric.Fan.Logarithmic.Factorization
@@ -15,6 +16,7 @@ import QPainleve.AlgebraicGeometry.Modules.Differentials.PoleIdeal
 import QPainleve.Geometry.Toric.Fan.Logarithmic.Factorization.Iso
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 import QPainleve.SignedClusterModularGroup.SarkisovDegree.ResolvedSection
+import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 
 /-!
 # Marked positive-section pivots at smooth centers
@@ -125,7 +127,14 @@ theorem exists_sarkisov_path_of_marked_positive_section_smooth_center
   let : Smooth (Y ↘ S) := SmoothOfRelativeDimension.smooth 2 _
   let : IsIntegral Y := hT.isIntegral f[A]
   let : A.fan.algebraicRealization.IsProjectiveOver ℂ :=
-    A.fan.isProjectiveOver_algebraicRealization_of_isComplete A.isRegular A.isComplete b
+    by
+      let : (A.fan.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
+        A.fan.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
+          A.isRegular A.isComplete b
+      let e := A.fan.finiteFanSchemeComplexIso
+      let : e.hom.IsOver (Spec (.of ℂ)) :=
+        ⟨A.fan.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
+      exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
   let : T.toBase.IsOver S := ⟨rfl⟩
   let : u.hom.IsOver S := ⟨(Category.assoc _ _ _).symm.trans (hA ▸ comp_over A.hom S)⟩
   let E := D.comap u.inv

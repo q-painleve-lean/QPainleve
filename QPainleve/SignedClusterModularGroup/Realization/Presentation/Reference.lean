@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+import Mathlib.Analysis.Complex.Polynomial.Basic
 public import QPainleve.Geometry.Toric.Fan.ExchangeMatrix
 public import QPainleve.Geometry.Toric.Fan.Presentation.Basic
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation
@@ -17,6 +18,7 @@ import QPainleve.Geometry.Toric.Fan.Boundary.Numbering
 import QPainleve.Geometry.Toric.Fan.Boundary.Prestable
 import QPainleve.Geometry.Toric.Fan.CyclicOrder.Basic
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 
 /-!
 # Reference fibers of complete toric presentations
@@ -370,7 +372,14 @@ private theorem exists_marked_reference_fibers :
   let := hc.nonempty_cones
   have hdim : Module.finrank ℤ N = 2 := (Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)
   let : IsProper Φ.algebraicRealizationStructureMap := by
-    have := Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
+    have := by
+      let : (Φ.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
+        Φ.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
+          hΦ hc b
+      let e := Φ.finiteFanSchemeComplexIso
+      let : e.hom.IsOver (Spec (.of ℂ)) :=
+        ⟨Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
+      exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
     rw [← Φ.algebraicRealization_over]
     infer_instance
   let := Φ.prestableFamily_boundary hΦ hc hdim

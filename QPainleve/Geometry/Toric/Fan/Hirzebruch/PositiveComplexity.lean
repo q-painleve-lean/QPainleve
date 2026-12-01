@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+import Mathlib.Analysis.Complex.Polynomial.Basic
 public import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Ruling.NodalCycle
 public import QPainleve.Geometry.Toric.Fan.Hirzebruch.HorizontalNodes
 public import QPainleve.Geometry.Toric.Fan.Hirzebruch.NodalReplacement
@@ -17,6 +18,7 @@ import QPainleve.AlgebraicGeometry.IdealSheaf.Restriction
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 import TauCeti.AlgebraicGeometry.Morphisms.Flat.Dominant
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
+import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 
 /-!
 # Reducing positive-complexity Hirzebruch boundaries
@@ -207,7 +209,14 @@ theorem exists_hirzebruch_positive_complexity_reduction (he : 0 ≤ e)
             Nonempty (Scheme.NodalCycleNumbering
               (Empty.elim : Empty → (E.subscheme ↘ S).smoothLocus) (n + 1)) := by
   let : (X).IsProjectiveOver ℂ :=
-    Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
+    by
+      let : (Φ.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
+        Φ.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
+          hΦ hc b
+      let e := Φ.finiteFanSchemeComplexIso
+      let : e.hom.IsOver (Spec (.of ℂ)) :=
+        ⟨Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
+      exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
   let : SmoothOfRelativeDimension 1 (P₁ ↘ S) := projectiveLine.smoothOfRelativeDimension ℂ
   let : Smooth (P₁ ↘ S) := SmoothOfRelativeDimension.smooth 1 _
   rcases exists_omitted_fiber_or_hirzebruch_one_bisection b hΦ hc r hr hD hK A he hpos with
@@ -251,7 +260,14 @@ theorem exists_hirzebruch_positive_complexity_reduction (he : 0 ≤ e)
     let : Nonempty Ψ.cones := hcΨ.nonempty_cones
     let Y := Ψ.algebraicRealization
     let hproj : Y.IsProjectiveOver ℂ :=
-      Ψ.isProjectiveOver_algebraicRealization_of_isComplete hΨ hcΨ b'
+      by
+        let : (Ψ.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
+          Ψ.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
+            hΨ hcΨ b'
+        let e := Ψ.finiteFanSchemeComplexIso
+        let : e.hom.IsOver (Spec (.of ℂ)) :=
+          ⟨Ψ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
+        exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
     let : SmoothOfRelativeDimension 2 (Y ↘ S) := by
       rw [algebraicRealization_over]
       exact ((finrank_eq_card_basis b').trans (Fintype.card_fin 2)) ▸

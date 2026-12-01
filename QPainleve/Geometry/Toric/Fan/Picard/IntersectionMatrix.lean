@@ -5,12 +5,14 @@ Authors: The QPainleve contributors
 -/
 module
 
+import Mathlib.Analysis.Complex.Polynomial.Basic
 public import QPainleve.Geometry.Toric.Fan.Picard.Boundary.Degree
 public import QPainleve.Geometry.Toric.Fan.Picard.StrictTransform
 public import QPainleve.AlgebraicGeometry.Chow.SurfaceIntersection
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Intersection
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 
 /-!
 # Boundary intersection matrices of internal toric blowups
@@ -131,7 +133,14 @@ private theorem classIntersectionNumber_markedBoundaryMap_single_single
   let : Nonempty Φ.cones := hc.nonempty_cones
   let : Scheme.Over Y S := ⟨BlowupTower.toBase T ≫ f⟩
   let : Scheme.IsProjectiveOver (X := Base) ℂ :=
-    Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
+    by
+      let : (Φ.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
+        Φ.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
+          hΦ hc b
+      let e := Φ.finiteFanSchemeComplexIso
+      let : e.hom.IsOver (Spec (.of ℂ)) :=
+        ⟨Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
+      exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
   let : IsIntegral Base := inferInstance
   let : IsNoetherian Base := isNoetherian_of_finiteType f
   let : SmoothOfRelativeDimension 2 f := by

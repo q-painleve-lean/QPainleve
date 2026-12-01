@@ -10,6 +10,7 @@ public import QPainleve.SignedClusterModularGroup.SarkisovDegree.Induction.Step
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 import QPainleve.SignedClusterModularGroup.SarkisovDegree.Path.SectionOrCorner
+import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 
 /-!
 # Marked Sarkisov steps at Hirzebruch corners and sections
@@ -86,7 +87,14 @@ theorem exists_sarkisov_step_of_hirzebruch_corner_or_section_marking
   let : IsIntegral Y := hT.isIntegral fA
   let : IsNoetherian Y := T.isNoetherian
   let : A.fan.algebraicRealization.IsProjectiveOver ℂ :=
-    A.fan.isProjectiveOver_algebraicRealization_of_isComplete A.isRegular A.isComplete b
+    by
+      let : (A.fan.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
+        A.fan.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
+          A.isRegular A.isComplete b
+      let e := A.fan.finiteFanSchemeComplexIso
+      let : e.hom.IsOver (Spec (.of ℂ)) :=
+        ⟨A.fan.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
+      exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
   let : k.hom.IsOver S := ⟨(Category.assoc k.hom T.toBase fA).symm.trans
     (hAh ▸ comp_over A.hom S)⟩
   let : k.inv.IsOver S := inferInstance

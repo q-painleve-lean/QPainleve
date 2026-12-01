@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+import Mathlib.Analysis.Complex.Polynomial.Basic
 public import QPainleve.AlgebraicGeometry.Curves.Node.NumberedPrime
 public import QPainleve.Geometry.Toric.Fan.Boundary.NumberedPrime
 public import QPainleve.Geometry.Toric.Fan.Boundary.Numbering
@@ -13,6 +14,7 @@ public import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Projective
 import QPainleve.AlgebraicGeometry.IdealSheaf.Image.Over
 import QPainleve.Geometry.Toric.Fan.Boundary.Prestable
+import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 
 /-!
 # Cyclic ray numberings on ordered internal blowups
@@ -50,7 +52,14 @@ theorem exists_numbering_internalBlowup_of_cyclicRays
     let U := internalBlowupTower b s c
     let E := U.2.boundaryι.ker
     letI : U.1.Over S := ⟨U.2.toTower.toBase ≫ (Φ.algebraicRealization ↘ S)⟩
-    letI := Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
+    letI := by
+      let : (Φ.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
+        Φ.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
+          hΦ hc b
+      let e := Φ.finiteFanSchemeComplexIso
+      let : e.hom.IsOver (Spec (.of ℂ)) :=
+        ⟨Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
+      exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
     letI := U.2.toTower.isNoetherian
     ∀ (hE : E.IsEffectiveCartier),
       ∃ (_ : PrestableFamily (D ↘ S)) (_ : PrestableFamily (E.subscheme ↘ S))
@@ -62,7 +71,14 @@ theorem exists_numbering_internalBlowup_of_cyclicRays
           ∀ j, A.boundaryPrimeEquiv hE j = internalBlowupBoundaryPrimeEquiv hΦ b s c (v j) := by
   intro U E hE
   let : Φ.algebraicRealization.IsProjectiveOver ℂ :=
-    Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
+    by
+      let : (Φ.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
+        Φ.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
+          hΦ hc b
+      let e := Φ.finiteFanSchemeComplexIso
+      let : e.hom.IsOver (Spec (.of ℂ)) :=
+        ⟨Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
+      exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
   let : IsNoetherian U.1 := U.2.toTower.isNoetherian
   let : IsProper Φ.algebraicRealizationStructureMap := by
     rw [← Φ.algebraicRealization_over]

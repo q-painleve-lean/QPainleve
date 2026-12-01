@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+import Mathlib.Analysis.Complex.Polynomial.Basic
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Numbering
 public import QPainleve.AlgebraicGeometry.Curves.GenusZero
 public import QPainleve.AlgebraicGeometry.IntersectionNumber.ExceptionalCurve.SmoothProjective
@@ -40,6 +41,7 @@ import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.TensorProduct
 import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
 import TauCeti.AlgebraicGeometry.SchemeTheoreticImage.Basic
+import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 
 /-!
 # Boundary contractions of the eleven-vertex model
@@ -84,7 +86,14 @@ local instance : SmoothOfRelativeDimension 2 (Plane ↘ S) := by
   simpa using (Φ).smoothOfRelativeDimension_algebraicRealizationStructureMap hΦ
 
 local instance : (Plane).IsProjectiveOver ℂ :=
-  (Φ).isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
+  by
+    let : ((Φ).finiteFanScheme ℂ).IsProjectiveOver ℂ :=
+      (Φ).isProjectiveOver_finiteFanScheme_of_isComplete ℂ
+        hΦ hc b
+    let e := (Φ).finiteFanSchemeComplexIso
+    let : e.hom.IsOver (Spec (.of ℂ)) :=
+      ⟨(Φ).finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
+    exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
 
 /-- The structure map of the ordered blowup model factors through the plane. -/
 local instance modelOver (c : Fin 11 → ℂˣ) : (Y(c)).Over S :=

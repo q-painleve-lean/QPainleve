@@ -5,12 +5,14 @@ Authors: The QPainleve contributors
 -/
 module
 
+import Mathlib.Analysis.Complex.Polynomial.Basic
 public import QPainleve.Geometry.Toric.Fan.Picard.Contraction.Sequence
 public import QPainleve.Geometry.Toric.Fan.Picard.NumberedMarking
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Intersection
 import QPainleve.LinearAlgebra.BilinearForm.Isometry
 import TauCeti.LinearAlgebra.BilinearForm.Isometry.Basic
+import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 
 /-!
 # Numbered divisor coordinates after toric boundary contractions
@@ -58,7 +60,14 @@ private theorem exists_numberedAuxIsometry (hv : (∀ j,
     (hR : R = Submodule.span ℤ (Set.range fun a : Fin 2 ↦
       Sum.elim (fun j ↦ b.repr (v j).primitiveGenerator a) 0))
     (hB : B.compl₁₂ R.mkQ R.mkQ = Matrix.toBilin' Gram) :
-    let : (Z).IsProjectiveOver ℂ := Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
+    let : (Z).IsProjectiveOver ℂ := by
+      let : (Φ.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
+        Φ.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
+          hΦ hc b
+      let e := Φ.finiteFanSchemeComplexIso
+      let : e.hom.IsOver (Spec (.of ℂ)) :=
+        ⟨Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
+      exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
     let : SmoothOfRelativeDimension 2 (Z ↘ S) :=
       (algebraicRealization_over Φ).symm ▸
         (((finrank_eq_card_basis b).trans (Fintype.card_fin 2)) ▸
@@ -109,7 +118,14 @@ theorem exists_numberedContractedPicardIsometry (hv : (∀ j,
       Sum.elim (fun j ↦ b.repr (v j).primitiveGenerator a) 0))
     (hB : B.compl₁₂ R.mkQ R.mkQ = Matrix.toBilin' Gram)
     (l : List (ZMod m)) :
-    let : (Z).IsProjectiveOver ℂ := Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
+    let : (Z).IsProjectiveOver ℂ := by
+      let : (Φ.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
+        Φ.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
+          hΦ hc b
+      let e := Φ.finiteFanSchemeComplexIso
+      let : e.hom.IsOver (Spec (.of ℂ)) :=
+        ⟨Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
+      exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
     let : IsModification p := isModification_orderedContraction hΦ b s c hT e
     let a := contractedBoundaryRayEmbedding hΦ b s c p hD
     let C := l.map fun j ↦ R.mkQ (strict j)

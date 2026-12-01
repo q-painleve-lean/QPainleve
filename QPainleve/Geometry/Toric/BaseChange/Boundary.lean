@@ -258,6 +258,15 @@ theorem toricBoundaryIdeal_eq_prod_rayDivisorIdeal [Nonempty Φ.cones] [Fintype 
   rw [← hrad, ← vanishingIdeal_support, ← hs, vanishingIdeal_support]
   exact ((isReduced_subscheme_iff_radical_eq _).mp inferInstance).symm
 
+include hΦ in
+/-- The reduced toric boundary of a nonempty regular fan is effective Cartier. -/
+theorem isEffectiveCartier_toricBoundaryIdeal [Nonempty Φ.cones] :
+    (Φ.toricBoundaryIdeal R inferInstance).IsEffectiveCartier := by
+  classical
+  let := Fintype.ofFinite Φ.Ray
+  rw [Φ.toricBoundaryIdeal_eq_prod_rayDivisorIdeal R hΦ]
+  exact TauCeti.isEffectiveCartier_prod fun ρ _ ↦ Φ.isEffectiveCartier_rayDivisorIdeal R hΦ ρ
+
 end TauCeti.Toric.Fan
 
 namespace TauCeti.Toric

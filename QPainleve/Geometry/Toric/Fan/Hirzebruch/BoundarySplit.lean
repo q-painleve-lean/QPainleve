@@ -12,6 +12,7 @@ import Mathlib.Analysis.Complex.Polynomial.Basic
 import QPainleve.Geometry.Toric.Fan.Ruling.Hirzebruch.Fiber
 import QPainleve.Geometry.Toric.Fan.Ruling.Hirzebruch.SplitBundle
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 
 /-!
 # Split presentations of complexity-zero Hirzebruch boundaries
@@ -91,7 +92,14 @@ theorem exists_split_relativeProj_of_hirzebruch_boundaryComplexity_zero (he : 0 
   intro hSmooth hK
   let := hc.nonempty_cones
   let := hSmooth
-  let : (X).IsProjectiveOver ℂ := Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
+  let : (X).IsProjectiveOver ℂ := by
+    let : (Φ.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
+      Φ.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
+        hΦ hc b
+    let e := Φ.finiteFanSchemeComplexIso
+    let : e.hom.IsOver (Spec (.of ℂ)) :=
+      ⟨Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
+    exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
   have hq := smoothOfRelativeDimension_hirzebruch_characterRuling b e hΦ hc r hr
   let : Smooth q := hq.smooth 1 _
   let C := Φ.hirzebruchPicardBasis b e hΦ r hr

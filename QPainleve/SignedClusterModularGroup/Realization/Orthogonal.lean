@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+import Mathlib.Analysis.Complex.Polynomial.Basic
 public import QPainleve.SignedClusterModularGroup.Realization.MarkedComparison
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation
 
@@ -12,6 +13,7 @@ import QPainleve.Geometry.Toric.Fan.Picard.Contraction.ChargeKernel
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 import QPainleve.SignedClusterModularGroup.Realization.NodalFiber
 import QPainleve.SignedClusterModularGroup.Realization.Presentation.Boundary
+import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 
 /-!
 # Charge coordinates in a fixed Picard marking
@@ -158,7 +160,14 @@ noncomputable def HasNodalModel.chargeKernelEquiv (h : Q.HasNodalModel c M)
     Orth[d] ≃ₗ[ℤ] (Fan.rayChargeMap Q.rays).ker := by
   let := Q.prestable
   let := Q.neZero
-  let := Q.fan.isProjectiveOver_algebraicRealization_of_isComplete Q.regular Q.complete b
+  let := by
+    let : (Q.fan.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
+      Q.fan.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
+        Q.regular Q.complete b
+    let e := Q.fan.finiteFanSchemeComplexIso
+    let : e.hom.IsOver (Spec (.of ℂ)) :=
+      ⟨Q.fan.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
+    exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
   let := Q.smoothOfRelativeDimension_fan
   let : M.surface.IsProjectiveOver ℂ := M.projective
   let : SmoothOfRelativeDimension 2 (M.surface ↘ S) := M.smooth

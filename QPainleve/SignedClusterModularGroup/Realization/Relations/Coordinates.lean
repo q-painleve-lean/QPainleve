@@ -5,12 +5,14 @@ Authors: The QPainleve contributors
 -/
 module
 
+import Mathlib.Analysis.Complex.Polynomial.Basic
 public import QPainleve.Algebra.Cluster.ChargeKernel.Coordinates
 public import QPainleve.SignedClusterModularGroup.Realization.Relations.RayOrders
 public import QPainleve.SignedClusterModularGroup.Realization.Relations.Reference
 public import QPainleve.SignedClusterModularGroup.Realization.Relations.SurvivingOffsets
 
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 
 /-!
 # Signed loop comparison from a toric ray table
@@ -88,7 +90,14 @@ theorem rayBoundarySelfIntersection_eq_of_rayCoordinates
     (fun j ↦ Q.fan.rayBoundarySelfIntersection Q.regular (raysFromOrigin j)) =
       toricBoundarySelfIntersection (ray ∘ (ZMod.finEquiv Q.length).symm) := by
   let : Q.fan.algebraicRealization.IsProjectiveOver ℂ :=
-    Q.fan.isProjectiveOver_algebraicRealization_of_isComplete Q.regular Q.complete b
+    by
+      let : (Q.fan.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
+        Q.fan.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
+          Q.regular Q.complete b
+      let e := Q.fan.finiteFanSchemeComplexIso
+      let : e.hom.IsOver (Spec (.of ℂ)) :=
+        ⟨Q.fan.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
+      exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
   have hpositive (j : ZMod Q.length) :
       b.detDualEquiv (raysFromOrigin j).primitiveGenerator
         (raysFromOrigin (j + 1)).primitiveGenerator = 1 ∧

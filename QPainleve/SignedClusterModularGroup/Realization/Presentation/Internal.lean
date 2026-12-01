@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+import Mathlib.Analysis.Complex.Polynomial.Basic
 public import QPainleve.Geometry.Toric.Fan.Picard.StrictTransform
 public import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation
@@ -21,6 +22,7 @@ import QPainleve.SignedClusterModularGroup.Realization.Anticanonical
 import QPainleve.SignedClusterModularGroup.Realization.Surface.Boundary
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Basic
+import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 
 /-!
 # Marked fibers without boundary contractions
@@ -60,7 +62,14 @@ local instance instPrestableInternalModelToricBoundary :
 
 local notation "X" => Q.fan.algebraicRealization
 local instance : (X).IsProjectiveOver ℂ :=
-  Q.fan.isProjectiveOver_algebraicRealization_of_isComplete Q.regular Q.complete b
+  by
+    let : (Q.fan.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
+      Q.fan.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
+        Q.regular Q.complete b
+    let e := Q.fan.finiteFanSchemeComplexIso
+    let : e.hom.IsOver (Spec (.of ℂ)) :=
+      ⟨Q.fan.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
+    exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
 
 local instance : SmoothOfRelativeDimension 2 (X ↘ S) :=
   (Fan.algebraicRealization_over Q.fan).symm ▸

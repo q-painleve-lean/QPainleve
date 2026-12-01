@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+import Mathlib.Analysis.Complex.Polynomial.Basic
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Genus
 public import QPainleve.Geometry.Toric.Fan.Presentation.Basic
 
@@ -13,6 +14,7 @@ import QPainleve.Geometry.Toric.Fan.Boundary.Normalization
 import QPainleve.Geometry.Toric.Fan.Boundary.Prestable
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 import TauCeti.AlgebraicGeometry.Curves.Node.DualGraph.Iso
+import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 
 /-!
 # Normalized boundary genera of toric presentations
@@ -55,7 +57,14 @@ theorem HasToricPresentation.genus_blowupComponent_eq_zero
     rw [R.over_eq_subschemeι_comp]
     exact hT.prestableFamily_radical_comap_toBase hD
   let : Φ.algebraicRealization.IsProjectiveOver ℂ :=
-    Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
+    by
+      let : (Φ.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
+        Φ.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
+          hΦ hc b
+      let e := Φ.finiteFanSchemeComplexIso
+      let : e.hom.IsOver (Spec (.of ℂ)) :=
+        ⟨Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
+      exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
   let : IsProper Φ.algebraicRealizationStructureMap := by
     rw [← Φ.algebraicRealization_over]
     infer_instance

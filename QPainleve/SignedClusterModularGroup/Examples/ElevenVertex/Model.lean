@@ -18,6 +18,7 @@ import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.Geometry.Toric.Fan.Boundary.ProjectiveLine
 import QPainleve.Geometry.Toric.Fan.Boundary.StrictTransform
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 
 /-!
 # The plane blowup for the eleven-vertex seed
@@ -97,7 +98,14 @@ private theorem projective_planeBlowup (c : Fin 11 → ℂˣ) :
     Scheme.IsProjectiveOver (X := Y(c)) ℂ := by
   intro _
   let : Scheme.IsProjectiveOver (X := P) ℂ :=
-    (Φ).isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
+    by
+      let : ((Φ).finiteFanScheme ℂ).IsProjectiveOver ℂ :=
+        (Φ).isProjectiveOver_finiteFanScheme_of_isComplete ℂ
+          hΦ hc b
+      let e := (Φ).finiteFanSchemeComplexIso
+      let : e.hom.IsOver (Spec (.of ℂ)) :=
+        ⟨(Φ).finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
+      exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
   exact (T(c)).isProjectiveOver ℂ
 
 private theorem smooth_planeBlowup (c : Fin 11 → ℂˣ) :
@@ -148,7 +156,14 @@ theorem classIntersectionNumber_planeBlowup_boundary (c : Fin 11 → ℂˣ) (j k
   classical
   intro _
   let : Scheme.IsProjectiveOver (X := P) ℂ :=
-    (Φ).isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
+    by
+      let : ((Φ).finiteFanScheme ℂ).IsProjectiveOver ℂ :=
+        (Φ).isProjectiveOver_finiteFanScheme_of_isComplete ℂ
+          hΦ hc b
+      let e := (Φ).finiteFanSchemeComplexIso
+      let : e.hom.IsOver (Spec (.of ℂ)) :=
+        ⟨(Φ).finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
+      exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
   let : SmoothOfRelativeDimension 2 (P ↘ S) := by
     rw [algebraicRealization_over]
     simpa using (Φ).smoothOfRelativeDimension_algebraicRealizationStructureMap hΦ
@@ -198,7 +213,14 @@ theorem exists_iso_projectiveLine_planeBlowup_boundary (c : Fin 11 → ℂˣ) (j
     rw [Scheme.IdealSheafData.over_eq_subschemeι_comp, ← Category.assoc, he, hπ,
       ← Scheme.IdealSheafData.over_eq_subschemeι_comp]⟩
   let : Scheme.IsProjectiveOver (X := P) ℂ :=
-    (Φ).isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
+    by
+      let : ((Φ).finiteFanScheme ℂ).IsProjectiveOver ℂ :=
+        (Φ).isProjectiveOver_finiteFanScheme_of_isComplete ℂ
+          hΦ hc b
+      let e := (Φ).finiteFanSchemeComplexIso
+      let : e.hom.IsOver (Spec (.of ℂ)) :=
+        ⟨(Φ).finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
+      exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
   let : IsProper (B.subscheme ↘ S) := by
     rw [Scheme.IdealSheafData.over_eq_subschemeι_comp]
     infer_instance
@@ -258,7 +280,14 @@ theorem classIntersectionNumber_weightedBoundaryClass_exceptionalClass
   classical
   intro _
   let : Scheme.IsProjectiveOver (X := P) ℂ :=
-    (Φ).isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
+    by
+      let : ((Φ).finiteFanScheme ℂ).IsProjectiveOver ℂ :=
+        (Φ).isProjectiveOver_finiteFanScheme_of_isComplete ℂ
+          hΦ hc b
+      let e := (Φ).finiteFanSchemeComplexIso
+      let : e.hom.IsOver (Spec (.of ℂ)) :=
+        ⟨(Φ).finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
+      exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
   let : SmoothOfRelativeDimension 2 (P ↘ S) := by
     rw [algebraicRealization_over]
     simpa using (Φ).smoothOfRelativeDimension_algebraicRealizationStructureMap hΦ
@@ -279,7 +308,14 @@ theorem internalBlowupPicardMarking_symm_weightedBoundaryClass_snd (c : Fin 11 �
     ((internalBlowupPicardMarking b planeCenterRay c hΦ).symm (weightedBoundaryClass c)).2 =
       -boundaryExponent := by
   let : Scheme.IsProjectiveOver (X := P) ℂ :=
-    (Φ).isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
+    by
+      let : ((Φ).finiteFanScheme ℂ).IsProjectiveOver ℂ :=
+        (Φ).isProjectiveOver_finiteFanScheme_of_isComplete ℂ
+          hΦ hc b
+      let e := (Φ).finiteFanSchemeComplexIso
+      let : e.hom.IsOver (Spec (.of ℂ)) :=
+        ⟨(Φ).finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
+      exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
   let : SmoothOfRelativeDimension 2 (P ↘ S) := by
     rw [algebraicRealization_over]
     simpa using (Φ).smoothOfRelativeDimension_algebraicRealizationStructureMap hΦ
