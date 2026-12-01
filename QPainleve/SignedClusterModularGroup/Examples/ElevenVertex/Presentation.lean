@@ -169,7 +169,7 @@ theorem exists_eleven_vertex_toric_presentation :
   have hB : B[c].IsEffectiveCartier :=
     isEffectiveCartier_internalBlowupBoundary b planeCenterRay hΦ c
       (((Φ).comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv
-          hc.nonempty_cones ▸
+          (hc).nonempty_cones ▸
         ((Φ).isEffectiveCartier_toricBoundaryIdeal ℂ hΦ).comap
           (Φ).finiteFanSchemeComplexIso.inv))
   have hcard := (Nat.card_congr (A.boundaryPrimeEquiv hB)).symm.trans (Nat.card_zmod 3)

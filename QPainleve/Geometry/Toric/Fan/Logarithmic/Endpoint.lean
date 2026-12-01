@@ -17,6 +17,7 @@ import QPainleve.AlgebraicGeometry.Scheme.FunctionField
 import QPainleve.Geometry.Toric.Fan.Separated
 import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower
 import QPainleve.Geometry.Toric.Fan.Subdivision.FunctionField
+import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
 
 /-!
 # Matching the ordered endpoints of a logarithmic factorization

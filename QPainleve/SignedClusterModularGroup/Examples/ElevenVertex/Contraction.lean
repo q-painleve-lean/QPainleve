@@ -125,7 +125,7 @@ ordered plane blowup. -/
 theorem mk_toInvertibleSheaf_planeBlowup_boundary (c : Fin 11 → ℂˣ)
     (hB : (B(c)).IsEffectiveCartier) : LineBundleClass.mk hB.toInvertibleSheaf = K(Y(c)) := by
   let hD := ((Φ).comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv
-      hc.nonempty_cones ▸
+      (hc).nonempty_cones ▸
     ((Φ).isEffectiveCartier_toricBoundaryIdeal ℂ hΦ).comap
       (Φ).finiteFanSchemeComplexIso.inv)
   let : IsNoetherian Plane := isNoetherian_of_finiteType (Plane ↘ S)
@@ -245,7 +245,7 @@ theorem exists_first_boundary_contraction (c : Fin 11 → ℂˣ) :
   let hB : (B(c)).IsEffectiveCartier :=
     Fan.isEffectiveCartier_internalBlowupBoundary b planeCenterRay hΦ c
       (((Φ).comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv
-          hc.nonempty_cones ▸
+          (hc).nonempty_cones ▸
         ((Φ).isEffectiveCartier_toricBoundaryIdeal ℂ hΦ).comap
           (Φ).finiteFanSchemeComplexIso.inv))
   let hPre := prestableFamily_planeBlowup_boundary c
@@ -341,7 +341,7 @@ private theorem classIntersectionNumber_second_canonical (c : Fin 11 → ℂˣ)
   let hB : (B(c)).IsEffectiveCartier :=
     Fan.isEffectiveCartier_internalBlowupBoundary b planeCenterRay hΦ c
       (((Φ).comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv
-          hc.nonempty_cones ▸
+          (hc).nonempty_cones ▸
         ((Φ).isEffectiveCartier_toricBoundaryIdeal ℂ hΦ).comap
           (Φ).finiteFanSchemeComplexIso.inv))
   let F := Chow.intersectionBilinForm ℂ (Y(c))
@@ -571,7 +571,7 @@ private theorem pullback_final_boundary_class
   let hB : (B(c)).IsEffectiveCartier :=
     Fan.isEffectiveCartier_internalBlowupBoundary b planeCenterRay hΦ c
       (((Φ).comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv
-          hc.nonempty_cones ▸
+          (hc).nonempty_cones ▸
         ((Φ).isEffectiveCartier_toricBoundaryIdeal ℂ hΦ).comap
           (Φ).finiteFanSchemeComplexIso.inv))
   have hProd := TauCeti.isEffectiveCartier_mul hD hE

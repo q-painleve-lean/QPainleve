@@ -15,6 +15,7 @@ import QPainleve.AlgebraicGeometry.Blowup.Tower.Projective
 import QPainleve.AlgebraicGeometry.Morphisms.Modification.Birational
 import QPainleve.Geometry.Toric.Fan.Logarithmic.CommonResolution
 import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower
+import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
 
 /-!
 # Plane reduction of resolved Sarkisov factorizations
