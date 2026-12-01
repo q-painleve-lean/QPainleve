@@ -125,6 +125,7 @@ private theorem eq_of_square_zero_of_orthogonal_of_canonical_degree_eq
   exact hza.trans ((Int.cast_inj.mp hz).trans hzb.symm)
 
 omit hRat in
+omit [IsAlgClosed k] in
 private theorem exists_prime_component_of_canonical_degree_neg
     [IsIntegral X] [IsNoetherian X] [∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x)]
     (hX : topologicalKrullDim X = 2) {W : SchemeWeilDivisor X} (hW : 0 ≤ W)

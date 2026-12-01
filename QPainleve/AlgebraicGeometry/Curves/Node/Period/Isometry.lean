@@ -28,7 +28,7 @@ universe u v w
 
 namespace AlgebraicGeometry.Scheme.NodalCycleNumbering
 
-variable {k : Type u} [Field k] [IsSepClosed k] [Infinite k]
+variable {k : Type u} [Field k] [IsSepClosed k]
   {X Y : Scheme.{u}} [X.Over (Spec (.of k))] [Y.Over (Spec (.of k))]
   [X.IsProjectiveOver k] [Y.IsProjectiveOver k] [IsIntegral X] [IsIntegral Y]
   [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]

@@ -242,7 +242,7 @@ private theorem rayBoundarySelfIntersection_mutation (hc : Φ.IsComplete)
 
 local notation "Pic[" Ξ "]" => Additive (LineBundleClass (Fan.algebraicRealization Ξ))
 local notation "A[" Ξ "," hΞ "," hProjective "]" =>
-  (@intersectionBilinForm ℂ _ _ (Fan.algebraicRealization Ξ)
+  (@intersectionBilinForm ℂ _ (Fan.algebraicRealization Ξ)
     (Fan.algebraicRealizationOver Ξ) hProjective _
     (Eq.mpr (congrArg (SmoothOfRelativeDimension 2) (Fan.algebraicRealization_over Ξ))
       (Eq.mp (congrArg

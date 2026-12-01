@@ -89,6 +89,7 @@ private theorem exists_iso_strictTransform_fiber
   rwa [Scheme.ker_fromSpecResidueField_eq_vanishingIdeal] at h
 
 omit [C.Over S] in
+omit [IsAlgClosed k] in
 private theorem fiber_self_intersection
     (f : X ⟶ C) {y : C} (hy : IsClosed ({y} : Set C))
     (hJ : (J[y]).IsEffectiveCartier) (hF : (F[f,y]).IsEffectiveCartier)

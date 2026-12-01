@@ -66,7 +66,7 @@ local notation "smoothZ" =>
   cast (congrArg (fun d ↦ SmoothOfRelativeDimension d fZ) hdim)
     (Φ.smoothOfRelativeDimension_algebraicRealizationStructureMap hΦ)
 local notation "A₁" =>
-  (@Chow.intersectionBilinForm ℂ _ _ Z inferInstance inferInstance inferInstance smoothZ)
+  (@Chow.intersectionBilinForm ℂ _ Z inferInstance inferInstance inferInstance smoothZ)
 local notation "S₁" => LinearMap.range (markedBoundaryMap hΦ s)
 
 variable {X Y : Scheme} [X.Over (Spec (.of ℂ))] [X.IsProjectiveOver ℂ] [IsIntegral X]
