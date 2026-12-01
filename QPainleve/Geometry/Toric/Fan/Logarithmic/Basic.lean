@@ -9,9 +9,10 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.Logarithmic.Factorization
 public import QPainleve.Geometry.Toric.Fan.InternalBlowup
 public import QPainleve.Geometry.Toric.Fan.Subdivision
 
+import QPainleve.Geometry.Toric.BaseChange.Fan.Map
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.Geometry.Toric.Fan.Boundary.SmoothPoint
-import QPainleve.Geometry.Toric.Fan.StarSubdivision.NodalTower
+import QPainleve.Geometry.Toric.Fan.StarSubdivision.Transport
 import TauCeti.AlgebraicGeometry.Morphisms.StalkMap
 
 /-!
@@ -112,9 +113,25 @@ theorem exists_toric_internal_factorization (b : Module.Basis (Fin 2) ℤ N)
     rw [Φ.boundaryIdeal_def]
     infer_instance
   obtain ⟨F⟩ := h.nonempty_orderedFactorization
-  obtain ⟨Ψ, hΨ, H, g, hg, hB, -⟩ := Φ.exists_toric_subdivision_of_nodal_boundary_tower hΦ hc
-    ((Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)) F.isNodal
-  have hc' := H.isComplete_iff.mpr hc
+  let eΦ := Φ.finiteFanSchemeComplexIso
+  have hs : eΦ.hom ≫ s[Φ] = Φ.finiteFanSchemeToSpec ℂ :=
+    Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap
+  have hD := congrArg Scheme.IdealSheafData.support
+    (Φ.comap_boundaryIdeal_finiteFanSchemeComplexIso hc.nonempty_cones)
+  obtain ⟨Ψ, hΨ, hc', H, t, ht, htD⟩ :=
+    Φ.exists_toric_subdivision_of_nodal_boundary_tower_of_iso ℂ hΦ hc
+      ((Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)) F.isNodal eΦ hs hD
+  let eΨ := Ψ.finiteFanSchemeComplexIso
+  let g := eΨ.symm ≪≫ t
+  have hg : g.hom ≫ F.tower.toBase = H.toFanHom.algebraicMap := by
+    simp only [g, Iso.trans_hom, Iso.symm_hom, Category.assoc, ht]
+    rw [← Category.assoc eΨ.inv, H.toFanHom.finiteFanSchemeComplexIso_inv_comp_finiteFanSchemeHom]
+    simp only [eΦ, Category.assoc, Iso.inv_hom_id, Category.comp_id]
+  have hB : (((Φ.boundaryIdeal hc.nonempty_cones).comap F.tower.toBase).radical).comap g.hom =
+      Ψ.boundaryIdeal hc'.nonempty_cones := by
+    rw [Iso.trans_hom, Iso.symm_hom, comap_comp, htD,
+      ← Ψ.comap_boundaryIdeal_finiteFanSchemeComplexIso hc'.nonempty_cones, ← comap_comp]
+    simp only [eΨ, Iso.inv_hom_id, comap_id]
   let := hc'.nonempty_cones
   let B := Ψ.boundaryIdeal hc'.nonempty_cones
   have hB' : F.boundary.comap g.hom = B := F.boundary_eq ▸ hB

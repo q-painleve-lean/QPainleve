@@ -239,7 +239,10 @@ private theorem exists_descended_numbering [PrestableFamily (E.subscheme ↘ Spe
     rw [← radical_comap_of_isOpenImmersion (E.comap U.toBase) e.hom, ← comap_comp, hrad]
   let : IsNoetherian X := isNoetherian_of_finiteType (X ↘ SpecC)
   let hF : R[d].IsEffectiveCartier := hR ▸ (hU.radical_comap_toBase hCart hN).1.comap e.hom
-  let hI := Q.fan.isEffectiveCartier_boundaryIdeal Q.regular Q.complete hrank
+  let hI := (Q.fan.comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv
+      Q.complete.nonempty_cones ▸
+    (Q.fan.isEffectiveCartier_toricBoundaryIdeal ℂ Q.regular).comap
+      Q.fan.finiteFanSchemeComplexIso.inv)
   have hK := Fan.canonicalClass_internalBlowupTower b Q.rays centers[d] Q.regular hI hF
     (Q.fan.canonicalClass_boundaryIdeal Q.regular Q.complete b hI)
   let C₀ := isoB.mapNodalCycleNumbering Q.cycle

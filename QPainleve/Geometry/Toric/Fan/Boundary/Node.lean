@@ -341,7 +341,8 @@ variable [Nonempty Φ.cones]
 local notation "D" => Φ.toricBoundaryIdeal k inferInstance
 local notation "boundaryMap" => subschemeι D ≫ (Φ.finiteFanSchemeToSpec k)
 
-private theorem atWorstNodalOfRelativeDimensionOne_toricBoundary
+/-- The reduced boundary of a complete regular surface fan is nodal over the coefficient field. -/
+theorem atWorstNodalOfRelativeDimensionOne_toricBoundary
     (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
     (hdim : Module.finrank ℤ N = 2) : AtWorstNodalOfRelativeDimensionOne boundaryMap := by
   classical
@@ -404,85 +405,3 @@ theorem isNodeOfReducedBoundary_iff_existsUnique_twoRayCone (hΦ : Φ.IsRegular)
 end Fan
 
 end TauCeti.Toric
-
-namespace TauCeti.Toric.Fan
-
-variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
-  {i : N →+ V} (Φ : Fan i) (h₀ : Nonempty Φ.cones)
-
-private theorem comap_boundaryIdeal_finiteFanSchemeComplexIso :
-    (Φ.boundaryIdeal h₀).comap Φ.finiteFanSchemeComplexIso.hom =
-    Φ.toricBoundaryIdeal ℂ h₀ := by
-  let σ : Φ.cones := ⟨⊥, Φ.bot_mem h₀.some.property⟩
-  let e := Φ.finiteFanSchemeComplexIso
-  have hrange : Set.range (Φ.affineChartι ℂ σ ≫ e.hom) = Set.range (Φ.denseTorusι h₀) := by
-    rw [Φ.affineChartι_finiteFanSchemeComplexIso_hom,
-      Φ.denseTorusι_eq_affineToricChartι h₀ (Φ.bot_mem h₀.some.property),
-      Scheme.Hom.comp_base, TopCat.coe_comp]
-    let a := asIso ((affineToricSchemeIsoAddMonoidAlgebraSpec Φ.lattice σ).inv.left)
-    exact (Scheme.homeoOfIso a).surjective.range_comp _
-  rw [Φ.boundaryIdeal_def, comap_vanishingIdeal_of_isOpenImmersion, Φ.toricBoundaryIdeal_def ℂ h₀]
-  congr 1
-  apply SetLike.coe_injective
-  change (e.hom ⁻¹' Set.range (Φ.denseTorusι h₀))ᶜ = _
-  rw [← hrange, Scheme.Hom.comp_base, TopCat.coe_comp, Set.range_comp,
-    Set.preimage_image_eq _ e.hom.isOpenEmbedding.injective]
-  rfl
-
-variable {Φ} [Nonempty Φ.cones]
-
-omit [Nonempty Φ.cones] in
-/-- The distinguished point of a two-ray cone is a node of the reduced boundary. -/
-theorem isNodeOfReducedBoundary_distinguishedPointHom (hΦ : Φ.IsRegular) (σ : Φ.cones)
-    (hN : Module.finrank ℤ N = 2) (hc : Nat.card (ToricRay σ.val) = 2) :
-    (Φ.boundaryIdeal ⟨σ⟩).IsNodeOfReducedBoundary Φ.algebraicRealizationStructureMap
-      (Φ.distinguishedPointHom σ (IsLocalRing.closedPoint ℂ)) := by
-  let e := Φ.finiteFanSchemeComplexIso
-  have hp : Φ.distinguishedPointHom σ ≫ e.inv = Φ.distinguishedSection (R := ℂ) σ := by
-    have h := congrArg AlgHom.toRingHom
-      (distinguishedPoint_comp_toMultiplicativeAlgEquiv Φ.lattice (⊤ : σ.val.Face))
-    rw [Φ.distinguishedPointHom_def, Category.assoc,
-      Φ.affineToricChartι_finiteFanSchemeComplexIso_inv, ← Category.assoc,
-      affineToricSchemeIsoAddMonoidAlgebraSpec_hom_left, ← Spec.map_comp,
-      ← CommRingCat.ofHom_comp, Φ.distinguishedSection_def]
-    exact congrArg (fun f : affineChartRing ℂ Φ.lattice σ.val →+* ℂ ↦
-      Spec.map (CommRingCat.ofHom f) ≫ Φ.affineChartι ℂ σ) h
-  let x := (Φ.distinguishedSection (R := ℂ) σ) (IsLocalRing.closedPoint ℂ)
-  have hx : e.hom x = (Φ.distinguishedPointHom σ) (IsLocalRing.closedPoint ℂ) := by
-    change (Φ.distinguishedSection (R := ℂ) σ ≫ e.hom) (IsLocalRing.closedPoint ℂ) = _
-    rw [← hp, Category.assoc, Iso.inv_hom_id, Category.comp_id]
-  rw [← hx]
-  apply ((Φ.boundaryIdeal ⟨σ⟩).isNodeOfReducedBoundary_comap_iff_of_isOpenImmersion
-    Φ.algebraicRealizationStructureMap e.hom x).mp
-  rw [Φ.comap_boundaryIdeal_finiteFanSchemeComplexIso ⟨σ⟩,
-    Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap]
-  exact Φ.isNodeOfReducedBoundary_distinguishedSection ℂ hΦ σ hN hc
-
-/-- The reduced boundary of a complete regular rank-two fan is effective Cartier. -/
-theorem isEffectiveCartier_boundaryIdeal (hΦ : Φ.IsRegular) (_hc : Φ.IsComplete)
-    (_hdim : Module.finrank ℤ N = 2) : (Φ.boundaryIdeal inferInstance).IsEffectiveCartier := by
-  have h := (Φ.isEffectiveCartier_toricBoundaryIdeal ℂ hΦ).comap Φ.finiteFanSchemeComplexIso.inv
-  rwa [← Φ.comap_boundaryIdeal_finiteFanSchemeComplexIso inferInstance, ← comap_comp,
-    Iso.inv_hom_id, comap_id] at h
-
-/-- The reduced boundary of a complete regular rank-two fan is nodal. -/
-theorem atWorstNodalOfRelativeDimensionOne_boundary (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
-    (hdim : Module.finrank ℤ N = 2) :
-    AtWorstNodalOfRelativeDimensionOne
-      ((Φ.boundaryIdeal inferInstance).subschemeι ≫ Φ.algebraicRealizationStructureMap) := by
-  let e := Φ.finiteFanSchemeComplexIso
-  let I := Φ.toricBoundaryIdeal ℂ inferInstance
-  let J := Φ.boundaryIdeal inferInstance
-  have h : J.comap e.hom = I := Φ.comap_boundaryIdeal_finiteFanSchemeComplexIso inferInstance
-  let g := subschemeMap I J e.hom (le_map_iff_comap_le.mpr h.le)
-  have hg : g ≫ J.subschemeι = I.subschemeι ≫ e.hom := subschemeMap_subschemeι _ _ _ _
-  have hpb : IsPullback I.subschemeι g e.hom J.subschemeι :=
-    isPullback_of_isClosedImmersion _ _ _ _ hg.symm (by simpa only [ker_subschemeι] using h)
-  have : IsIso g := hpb.isIso_snd_of_isIso
-  apply (MorphismProperty.cancel_left_of_respectsIso
-    (P := @AtWorstNodalOfRelativeDimensionOne) g _).mp
-  rw [← Category.assoc, hg, Category.assoc,
-    Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap]
-  exact Φ.atWorstNodalOfRelativeDimensionOne_toricBoundary ℂ hΦ hc hdim
-
-end TauCeti.Toric.Fan

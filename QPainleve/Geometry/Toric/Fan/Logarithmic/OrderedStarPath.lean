@@ -10,6 +10,7 @@ public import QPainleve.Geometry.Toric.Fan.InternalBlowup
 public import QPainleve.Geometry.Toric.Fan.Logarithmic.StarFactorization
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver
 
+import QPainleve.Geometry.Toric.BaseChange.Fan.Map
 import QPainleve.AlgebraicGeometry.Morphisms.Modification.Birational
 import QPainleve.Geometry.Toric.Fan.Logarithmic.Comparison
 import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower
@@ -62,8 +63,10 @@ theorem exists_subdivisions_of_toric_internal_factorization (p : Quiver.Path A B
   have hA : IsModification A.hom := by
     let : Nonempty Θ.cones := J.nonempty_cones_of_nonempty A.isComplete.nonempty_cones
     let : IsModification T.2.toTower.toBase := Θ.isModification_internalBlowupTower_toBase b r c hΘ
-    let : IsModification π[J] :=
-      J.isModification_algebraicMap A.isRegular hΘ A.isComplete.nonempty_cones hN
+    let : IsModification π[J] := by
+      have := J.isModification_finiteFanSchemeHom ℂ A.isRegular hΘ A.isComplete.nonempty_cones hN
+      rw [J.toFanHom.algebraicMap_eq_finiteFanSchemeHom]
+      infer_instance
     have h : A.hom = e.inv ≫ T.2.toTower.toBase ≫ π[J] := by
       rw [← he, Iso.inv_hom_id_assoc]
     rw [h]

@@ -10,7 +10,6 @@ public import TauCeti.AlgebraicGeometry.Blowup.UniversalProperty
 public import TauCeti.AlgebraicGeometry.Morphisms.IsoLocus
 
 import QPainleve.AlgebraicGeometry.Blowup.Affine
-import QPainleve.AlgebraicGeometry.Blowup.Point.Fiber
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus
 import QPainleve.Geometry.Toric.BaseChange.FiniteType
@@ -338,51 +337,5 @@ theorem exists_iso_blowup_starSubdivisionAlong :
   rw [Category.assoc, he, IsSubdivision.affineChartι_comp_finiteFanSchemeHom k]
 
 end LocalComparison
-
-section ClosedPoint
-
-variable (k : Type u) [Field k] {N V : Type u} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
-  {i : N →+ V} (Φ : Fan i)
-
-local notation "pt" => IsLocalRing.closedPoint k
-
-/-- The blowup at the distinguished point of a regular toric surface has that point as center. -/
-theorem centre_eq_singleton_distinguishedSection_of_blowup
-    (hΦ : Φ.IsRegular) (hN : Module.finrank ℤ N = 2) (σ : Φ.cones)
-    {Y : Scheme.{u}} (f : Y ⟶ Φ.finiteFanScheme k)
-    (w : Y ≅ (Φ.distinguishedSection (R := k) σ).ker.blowup)
-    (hw : w.hom ≫ (Φ.distinguishedSection (R := k) σ).ker.blowupToBase = f) :
-    f.centre = {Φ.distinguishedSection (R := k) σ pt} := by
-  let s := Φ.finiteFanSchemeToSpec k
-  let q := Φ.distinguishedSection (R := k) σ
-  let : SmoothOfRelativeDimension 2 s :=
-    hN ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec (R := k) hΦ
-  have : Smooth s := SmoothOfRelativeDimension.smooth 2 s
-  have hr : Set.range q = {q pt} :=
-    Set.range_eq_singleton fun x ↦ congrArg q (Subsingleton.elim x _)
-  have hclosed : IsClosed ({q pt} : Set (Φ.finiteFanScheme k)) :=
-    hr ▸ q.isClosedEmbedding.isClosed_range
-  have := isRegularLocalRing_stalk_of_smooth s (q pt)
-  have hdim := ((smoothOfRelativeDimension_iff_ringKrullDim_stalk_eq s 2).mp
-    inferInstance).2 _ hclosed
-  rw [← hw, Scheme.Hom.centre_def, Scheme.Hom.isoLocus_comp_of_isIso, ← Scheme.Hom.centre_def,
-    (Φ.distinguishedSection (R := k) σ).ker_eq_ker_fromSpecResidueField,
-    Scheme.ker_fromSpecResidueField_eq_vanishingIdeal]
-  exact centre_blowupToBase_closed_point hclosed hdim
-
-/-- The blowup at the distinguished point fails to be an isomorphism at that point. -/
-theorem notMem_isoLocus_distinguishedSection_of_blowup
-    (hΦ : Φ.IsRegular) (hN : Module.finrank ℤ N = 2) (σ : Φ.cones)
-    {Y : Scheme.{u}} (f : Y ⟶ Φ.finiteFanScheme k)
-    (w : Y ≅ (Φ.distinguishedSection (R := k) σ).ker.blowup)
-    (hw : w.hom ≫ (Φ.distinguishedSection (R := k) σ).ker.blowupToBase = f) :
-    Φ.distinguishedSection (R := k) σ pt ∉ f.isoLocus := by
-  have hcentre := Φ.centre_eq_singleton_distinguishedSection_of_blowup k hΦ hN σ f w hw
-  have hmem : Φ.distinguishedSection (R := k) σ pt ∈ f.centre := by
-    rw [hcentre]
-    exact Set.mem_singleton _
-  simpa only [Scheme.Hom.centre_def, Set.mem_compl_iff, SetLike.mem_coe] using hmem
-
-end ClosedPoint
 
 end TauCeti.Toric.Fan

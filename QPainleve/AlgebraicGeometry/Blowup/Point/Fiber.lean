@@ -7,11 +7,14 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Descent
 public import TauCeti.AlgebraicGeometry.Morphisms.IsoLocus
+public import TauCeti.AlgebraicGeometry.Morphisms.Smooth.RelativeDimension
 import QPainleve.AlgebraicGeometry.Blowup.Smooth
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Dimension
+import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus
 import TauCeti.AlgebraicGeometry.Blowup.ExceptionalDivisor
 import TauCeti.AlgebraicGeometry.Blowup.Restriction
+import TauCeti.AlgebraicGeometry.Morphisms.Smooth.Regular
 
 /-!
 # Connected fibers of a point blowup
@@ -95,3 +98,27 @@ theorem isConnected_preimage_singleton_blowup_closed_point (hp : IsClosed ({p} :
     exact isConnected_singleton
 
 end AlgebraicGeometry.Scheme.IdealSheafData
+
+namespace AlgebraicGeometry.Scheme.Hom
+
+/-- A blowup of a closed rational point of a smooth surface has that point as its
+non-isomorphism locus. -/
+theorem centre_eq_singleton_of_blowup_at_rational_point
+    {k : Type u} [Field k] {X Y : Scheme.{u}} (s : X ⟶ Spec (.of k))
+    [SmoothOfRelativeDimension 2 s] (p : Spec (.of k) ⟶ X) [IsClosedImmersion p]
+    (e : Y ≅ p.ker.blowup) {f : Y ⟶ X} (he : e.hom ≫ p.ker.blowupToBase = f) :
+    f.centre = {p (IsLocalRing.closedPoint k)} := by
+  let x := p (IsLocalRing.closedPoint k)
+  have hr : Set.range p = {x} :=
+    Set.range_eq_singleton fun y ↦ congrArg p (Subsingleton.elim y _)
+  have hx : IsClosed ({x} : Set X) := hr ▸ p.isClosedEmbedding.isClosed_range
+  have : Smooth s := SmoothOfRelativeDimension.smooth 2 s
+  have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian s
+  have := isRegularLocalRing_stalk_of_smooth s x
+  have hdim := ((smoothOfRelativeDimension_iff_ringKrullDim_stalk_eq s 2).mp
+    inferInstance).2 _ hx
+  rw [← he, Hom.centre_def, Hom.isoLocus_comp_of_isIso, ← Hom.centre_def,
+    p.ker_eq_ker_fromSpecResidueField, ker_fromSpecResidueField_eq_vanishingIdeal]
+  exact IdealSheafData.centre_blowupToBase_closed_point hx hdim
+
+end AlgebraicGeometry.Scheme.Hom

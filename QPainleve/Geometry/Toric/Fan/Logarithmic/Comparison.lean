@@ -7,12 +7,14 @@ module
 
 public import QPainleve.Geometry.Toric.Fan.Logarithmic.Morphism
 
+import QPainleve.Geometry.Toric.BaseChange.Fan.Map
 import QPainleve.AlgebraicGeometry.Morphisms.Modification.Birational
 import QPainleve.AlgebraicGeometry.Morphisms.Modification.IsoLocus
 import QPainleve.Geometry.Toric.Fan.Logarithmic.Subdivision
 import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower
 import QPainleve.Geometry.Toric.Fan.Subdivision.FunctionField
 import QPainleve.Geometry.Toric.Fan.TwoDimensional
+import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
 
 /-!
 # Ordered logarithmic models over a toric subdivision
@@ -115,7 +117,10 @@ theorem IsSubdivision.exists_common_toric_internal_factorization
   let : Nonempty Ψ.cones := hc'.nonempty_cones
   have hN : Module.finrank ℤ N = 2 :=
     (Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)
-  let : IsModification π[H] := H.isModification_algebraicMap hΦ hΨ hc.nonempty_cones hN
+  let : IsModification π[H] := by
+    have := H.isModification_finiteFanSchemeHom ℂ hΦ hΨ hc.nonempty_cones hN
+    rw [H.toFanHom.algebraicMap_eq_finiteFanSchemeHom]
+    infer_instance
   let : IsModification g := IsModification.of_comp_right g π[H]
   let : g.IsOver S := ⟨by
     rw [Ψ.algebraicRealization_over,
@@ -158,7 +163,10 @@ theorem IsSubdivision.exists_lift_of_toric_internal_factorization
   subst Ω
   have hN : Module.finrank ℤ N = 2 :=
     (Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)
-  let : IsModification π[H] := H.isModification_algebraicMap hΦ hΨ hc.nonempty_cones hN
+  let : IsModification π[H] := by
+    have := H.isModification_finiteFanSchemeHom ℂ hΦ hΨ hc.nonempty_cones hN
+    rw [H.toFanHom.algebraicMap_eq_finiteFanSchemeHom]
+    infer_instance
   let : IsModification (g ≫ π[H]) := hfg.symm ▸ ‹IsModification f›
   let : IsModification g := IsModification.of_comp_right g π[H]
   let : IsIntegral A.1 := Θ.isIntegral_internalBlowupTower b r c hΘ

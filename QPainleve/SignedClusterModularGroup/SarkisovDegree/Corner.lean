@@ -14,6 +14,7 @@ public import QPainleve.Geometry.Toric.Fan.Ruling.Basic
 public import QPainleve.Geometry.Toric.Fan.Smooth
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.ToricLink
 
+import QPainleve.AlgebraicGeometry.Blowup.Point.Fiber
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus
 import QPainleve.AlgebraicGeometry.Morphisms.Modification.Birational
@@ -288,9 +289,25 @@ theorem exists_sarkisov_decrease_of_toric_corner
   have hshared : (r 3).primitiveGenerator = (r' 3).primitiveGenerator := by
     simp [congrFun hr 3, congrFun hr' 3, hd₀, hd₁, add_zsmul]
     abel
+  let sΦ := Φ.algebraicRealizationStructureMap
+  let sΨ := Ψ.algebraicRealizationStructureMap
+  let : SmoothOfRelativeDimension 2 sΦ :=
+    rankTwo(b) ▸ Φ.smoothOfRelativeDimension_algebraicRealizationStructureMap hΦ
+  let : SmoothOfRelativeDimension 2 sΨ :=
+    rankTwo(d) ▸ Ψ.smoothOfRelativeDimension_algebraicRealizationStructureMap hΨ
+  let : IsClosedImmersion (Φ.distinguishedPointHom σ) :=
+    Φ.isClosedImmersion_distinguishedPointHom σ
+  let : IsClosedImmersion (Ψ.distinguishedPointHom τ) :=
+    Ψ.isClosedImmersion_distinguishedPointHom τ
+  have hsrc := Scheme.Hom.centre_eq_singleton_of_blowup_at_rational_point
+    sΦ (Φ.distinguishedPointHom σ) v hv
+  have htgt := Scheme.Hom.centre_eq_singleton_of_blowup_at_rational_point
+    sΨ (Ψ.distinguishedPointHom τ) v' hv'
   have hreverse : hU.baseCenter (Fin.castAdd n (0 : Fin 1)) ∉ (π[t]).isoLocus := by
     rw [hhead]
-    exact Ψ.notMem_isoLocus_distinguishedPoint_of_blowup hΨ rankTwo(d) τ π[t] v' hv'
+    have hmem : Ψ.distinguishedPointHom τ (IsLocalRing.closedPoint ℂ) ∈ (π[t]).centre :=
+      htgt ▸ Set.mem_singleton _
+    simpa only [Scheme.Hom.centre_def, Set.mem_compl_iff, SetLike.mem_coe] using hmem
   have hstay (l : Fin n) (c : ℂˣ) (hl : hT.baseCenter (j.succAbove l) = center[b,r 3,c]) :
       ∃ c' : ℂˣ, hU.baseCenter (l.natAdd 1) = center[d,r' 3,c'] ∧
         ((∀ m < j.succAbove l, hT.baseCenter m ≠ hT.baseCenter (j.succAbove l)) →
@@ -307,8 +324,6 @@ theorem exists_sarkisov_decrease_of_toric_corner
     intro m hm
     rw [hcenters, hs, ← hl]
     exact hfirst'' _ ((Fin.strictMono_succAbove j) hm)
-  have hsrc := Φ.centre_eq_singleton_distinguishedPoint_of_blowup hΦ rankTwo(b) σ π[s] v hv
-  have htgt := Ψ.centre_eq_singleton_distinguishedPoint_of_blowup hΨ rankTwo(d) τ π[t] v' hv'
   rw [← hj] at hsrc
   rw [← hhead] at htgt
   refine ⟨Ψ, F, hΨ, hF, hc', hcF, d, τ, s, t, v, v', q, r, r', hr, hr', Z, U, hU, k',

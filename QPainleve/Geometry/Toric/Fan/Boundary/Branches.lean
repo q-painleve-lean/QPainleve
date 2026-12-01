@@ -127,8 +127,27 @@ private theorem branchSchemeIso_apply_eq_self_of_comap_rayBoundaryIdeal_eq
     rw [← Φ.algebraicRealization_over, ← over_eq_subschemeι_comp]
     exact ((C ↘ base).isNodeAt_iff_notMem_smoothLocus hnodal z).mpr
       (((C).mem_support_singularLocus_iff_notMem_smoothLocus z).mp hz)
-  obtain ⟨σ, ⟨hσ, hpoint⟩, -⟩ :=
-    (Φ.isNodeOfReducedBoundary_iff_existsUnique_twoRayCone hΦ hc hdim).mp hznode
+  let eΦ := Φ.finiteFanSchemeComplexIso
+  let nativePoint := eΦ.inv ((D).subschemeι z)
+  have hx : eΦ.hom nativePoint = ((D).subschemeι z) := (Scheme.homeoOfIso eΦ).apply_symm_apply _
+  let boundary := Φ.boundaryIdeal hc.nonempty_cones
+  have hn' := (boundary.isNodeOfReducedBoundary_comap_iff_of_isOpenImmersion
+    Φ.algebraicRealizationStructureMap eΦ.hom nativePoint).mpr (hx.symm ▸ hznode)
+  rw [Φ.comap_boundaryIdeal_finiteFanSchemeComplexIso hc.nonempty_cones,
+    Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap] at hn'
+  have hcone := (Φ.isNodeOfReducedBoundary_iff_existsUnique_twoRayCone ℂ hΦ hc hdim).mp hn'
+  have hpoint (σ : Φ.cones) :
+      Φ.distinguishedSection (R := ℂ) σ (IsLocalRing.closedPoint ℂ) = nativePoint ↔
+      Φ.distinguishedPointHom σ (IsLocalRing.closedPoint ℂ) = ((D).subschemeι z) := by
+    have heval : eΦ.hom (Φ.distinguishedSection (R := ℂ) σ (IsLocalRing.closedPoint ℂ)) =
+        Φ.distinguishedPointHom σ (IsLocalRing.closedPoint ℂ) := by
+      change (Φ.distinguishedSection (R := ℂ) σ ≫ Φ.finiteFanSchemeComplexIso.hom)
+        (IsLocalRing.closedPoint ℂ) = _
+      rw [Φ.distinguishedSection_comp_finiteFanSchemeComplexIso_hom]
+    exact eΦ.hom.isOpenEmbedding.injective.eq_iff.symm.trans (by
+      rw [heval, hx])
+  obtain ⟨σ, ⟨hσ, hσx⟩, -⟩ := hcone
+  have hpoint := (hpoint σ).mp hσx
   have hfix : d.hom z = z := by
     apply (D).subschemeι.injective
     rw [← Scheme.Hom.comp_apply, hd, Scheme.Hom.comp_apply, ← hpoint]

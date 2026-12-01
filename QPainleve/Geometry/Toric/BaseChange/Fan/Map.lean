@@ -229,6 +229,19 @@ theorem finiteFanSchemeComplexIso_inv_comp_finiteFanSchemeHom
     · exact Subsingleton.elim _ _
   exact congrArg AlgHom.toRingHom h
 
+/-- The two comparison isomorphisms conjugate the maps of fan schemes. -/
+theorem algebraicMap_eq_finiteFanSchemeHom
+    {L L' W W' : Type} [AddCommGroup L] [AddCommGroup L']
+    [AddCommGroup W] [AddCommGroup W'] [Module ℝ W] [Module ℝ W']
+    {j : L →+ W} {j' : L' →+ W'} {Φ : Fan j} {Ψ : Fan j'} (f : FanHom Φ Ψ) :
+    f.algebraicMap =
+      Φ.finiteFanSchemeComplexIso.inv ≫ f.finiteFanSchemeHom ℂ ≫
+        Ψ.finiteFanSchemeComplexIso.hom := by
+  calc
+    _ = (f.algebraicMap ≫ Ψ.finiteFanSchemeComplexIso.inv) ≫ Ψ.finiteFanSchemeComplexIso.hom := by
+      simp
+    _ = _ := by rw [← f.finiteFanSchemeComplexIso_inv_comp_finiteFanSchemeHom, Category.assoc]
+
 /-- The induced map of toric schemes respects the structure morphisms to `Spec R`. -/
 @[reassoc (attr := simp)]
 theorem finiteFanSchemeHom_comp_finiteFanSchemeToSpec (f : FanHom Φ Ψ) :

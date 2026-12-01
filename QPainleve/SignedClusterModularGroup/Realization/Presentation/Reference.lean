@@ -372,7 +372,7 @@ private theorem exists_marked_reference_fibers :
   let := hc.nonempty_cones
   have hdim : Module.finrank ℤ N = 2 := (Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)
   let : IsProper Φ.algebraicRealizationStructureMap := by
-    have := by
+    let : Φ.algebraicRealization.IsProjectiveOver ℂ := by
       let : (Φ.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
         Φ.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
           hΦ hc b

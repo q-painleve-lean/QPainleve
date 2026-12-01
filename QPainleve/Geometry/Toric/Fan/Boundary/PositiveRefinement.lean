@@ -154,7 +154,10 @@ theorem IsSubdivision.exists_positive_boundary_subdivision_numbering (ρ : Φ.Ra
   have hAA' : (𝟙 C[Φ] : C[Φ] ⟶ C[Φ]).IsOrientedCycleSubdivision A' A :=
     (Iso.refl C[Φ]).isOrientedCycleSubdivision_of_cycleOrientationSign_eq_one A' A hsign
   obtain ⟨hpre, m, hm, hW⟩ := h.exists_isOrientedCycleSubdivision_boundaryMap
-    (δ := δ) A' hΦ hΨ (Φ.isEffectiveCartier_boundaryIdeal hΦ hc rankTwo) rankTwo
+    (δ := δ) A' hΦ hΨ ((Φ.comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv
+        hc.nonempty_cones ▸
+      (Φ.isEffectiveCartier_toricBoundaryIdeal ℂ hΦ).comap
+        Φ.finiteFanSchemeComplexIso.inv)) rankTwo
   let : PrestableFamily (C[Ψ] ↘ S) := hpre
   let : Nonempty Ψ.Ray := ⟨h.liftRay ρ⟩
   let : NeZero (Nat.card Ψ.Ray) := ⟨Nat.card_pos.ne'⟩

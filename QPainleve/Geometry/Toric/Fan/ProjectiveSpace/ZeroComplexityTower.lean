@@ -9,6 +9,7 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.ZeroComplexity
 public import QPainleve.Geometry.Toric.Fan.ProjectiveSpace.Recognition
 public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Transport
 
+import QPainleve.Geometry.Toric.BaseChange.Fan.Map
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.SymmetricAlgebra
 import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
 
@@ -90,10 +91,31 @@ theorem exists_toric_of_projectivePlane_tower_boundaryComplexity_zero
   let hc := isComplete_projectiveSpace b hi
   obtain ⟨q, hq, hBq⟩ := exists_toric_of_projectivePlane_boundaryComplexity_zero
     b hi d.symm (B.map f).over_eq_subschemeι_comp C hD hcanD hzeroD
-  have hsupport := congrArg Scheme.IdealSheafData.support hBq
-  obtain ⟨Ψ, hreg, hc', H, t, ht, htD⟩ :=
-    exists_toric_subdivision_of_nodal_boundary_tower_of_iso (isRegular_projectiveSpace b hi) hc
-      ((finrank_eq_card_basis b).trans (Fintype.card_fin 2)) hU q hq hsupport
+  let eBase := Φ.finiteFanSchemeComplexIso
+  let vBase := eBase ≪≫ q
+  have hBase : vBase.hom ≫ (X ↘ S) = Φ.finiteFanSchemeToSpec ℂ := by
+    rw [Iso.trans_hom, Category.assoc, hq]
+    exact Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap
+  have hIdeal := congrArg (fun I ↦ (I.comap eBase.hom).support) hBq
+  rw [← comap_comp, ← Iso.trans_hom,
+    Φ.comap_boundaryIdeal_finiteFanSchemeComplexIso hc.nonempty_cones] at hIdeal
+  obtain ⟨Ψ, hreg, hc', H, vTop, hTop, hTopIdeal⟩ :=
+    Fan.exists_toric_subdivision_of_nodal_boundary_tower_of_iso ℂ
+      (isRegular_projectiveSpace b hi) hc
+      ((finrank_eq_card_basis b).trans (Fintype.card_fin 2)) hU vBase hBase hIdeal
+  let eTop := Ψ.finiteFanSchemeComplexIso
+  let t := eTop.symm ≪≫ vTop
+  have ht : t.hom ≫ T.toBase = H.toFanHom.algebraicMap ≫ q.hom := by
+    simp only [t, Iso.trans_hom, Iso.symm_hom, Category.assoc, hTop]
+    rw [← Category.assoc eTop.inv,
+      H.toFanHom.finiteFanSchemeComplexIso_inv_comp_finiteFanSchemeHom]
+    simp only [vBase, eBase, Φ, Iso.trans_hom, Category.assoc, Iso.inv_hom_id_assoc]
+  have htD : (((B.map f).comap T.toBase).radical).comap t.hom = Ψ.boundaryIdeal
+      hc'.nonempty_cones := by
+    rw [Iso.trans_hom, Iso.symm_hom, comap_comp, hTopIdeal,
+      ← Ψ.comap_boundaryIdeal_finiteFanSchemeComplexIso hc'.nonempty_cones,
+      ← comap_comp]
+    simp only [eTop, Iso.inv_hom_id, comap_id]
   let r := t ≪≫ e.symm
   have hr : r.hom ≫ f = t.hom ≫ T.toBase := by
     simp only [r, Iso.trans_hom, Iso.symm_hom, ← he, Category.assoc, Iso.inv_hom_id_assoc]

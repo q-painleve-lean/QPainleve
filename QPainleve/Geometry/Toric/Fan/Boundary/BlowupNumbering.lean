@@ -52,7 +52,7 @@ theorem exists_numbering_internalBlowup_of_cyclicRays
     let U := internalBlowupTower b s c
     let E := U.2.boundaryι.ker
     letI : U.1.Over S := ⟨U.2.toTower.toBase ≫ (Φ.algebraicRealization ↘ S)⟩
-    letI := by
+    letI : Φ.algebraicRealization.IsProjectiveOver ℂ := by
       let : (Φ.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
         Φ.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
           hΦ hc b

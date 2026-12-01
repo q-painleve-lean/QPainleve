@@ -68,7 +68,16 @@ private theorem exists_totalBoundaryIso :
       q.hom ≫ ι = (P).subschemeι ≫ e.hom ∧
       q.hom ≫ (C ↘ base) = (P).subschemeι ≫ T.toBase ≫ f := by
   have hdim := (Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)
-  have hnodal := Φ.atWorstNodalOfRelativeDimensionOne_boundary hΦ hc hdim
+  have hnodal := (by
+    let e := Φ.finiteFanSchemeComplexIso
+    apply ((Φ.boundaryIdeal hc.nonempty_cones)
+      |>.atWorstNodalOfRelativeDimensionOne_comap_iff_of_isIso
+        Φ.algebraicRealizationStructureMap e.hom).mp
+    rw [Φ.comap_boundaryIdeal_finiteFanSchemeComplexIso hc.nonempty_cones,
+      Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap]
+    exact Φ.atWorstNodalOfRelativeDimensionOne_toricBoundary ℂ hΦ hc hdim
+    : AtWorstNodalOfRelativeDimensionOne ((Φ.boundaryIdeal hc.nonempty_cones).subschemeι
+      ≫ Φ.algebraicRealizationStructureMap))
   have : IsReduced C := hnodal.isReduced
   let j := ι ≫ e.inv
   have hj : j.ker = (ι).ker.comap e.hom :=
@@ -120,7 +129,16 @@ private theorem toricPresentationCharacterHom_fixes_branches (z : Chars)
     toIsProper := inferInstance
     toGeometricallyConnected := hbase.symm ▸ Φ.geometricallyConnected_boundary hΦ hc hdim
     atWorstNodalOfRelativeDimensionOne :=
-      hbase.symm ▸ Φ.atWorstNodalOfRelativeDimensionOne_boundary hΦ hc hdim }
+      hbase.symm ▸ (by
+        let e := Φ.finiteFanSchemeComplexIso
+        apply ((Φ.boundaryIdeal hc.nonempty_cones)
+          |>.atWorstNodalOfRelativeDimensionOne_comap_iff_of_isIso
+            Φ.algebraicRealizationStructureMap e.hom).mp
+        rw [Φ.comap_boundaryIdeal_finiteFanSchemeComplexIso hc.nonempty_cones,
+          Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap]
+        exact Φ.atWorstNodalOfRelativeDimensionOne_toricBoundary ℂ hΦ hc hdim
+        : AtWorstNodalOfRelativeDimensionOne ((Φ.boundaryIdeal hc.nonempty_cones).subschemeι
+          ≫ Φ.algebraicRealizationStructureMap)) }
   obtain ⟨a, ⟨haOver, ha, haBranch⟩, -⟩ :=
     existsUnique_boundaryIso_of_internalBlowupPicardBoundaryAut b s hΦ hc u
   have hge : g.hom ≫ e.hom = e.hom ≫ u.val.asIso.hom := by simp [g]

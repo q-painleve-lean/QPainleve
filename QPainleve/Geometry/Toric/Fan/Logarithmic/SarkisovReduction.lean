@@ -10,6 +10,7 @@ public import QPainleve.Geometry.Toric.Fan.ProjectiveSpace.Plane
 public import TauCeti.AlgebraicGeometry.Noetherian
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver
 
+import QPainleve.Geometry.Toric.BaseChange.Fan.Map
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Projective
 import QPainleve.AlgebraicGeometry.Morphisms.Modification.Birational
 import QPainleve.Geometry.Toric.Fan.Logarithmic.CommonResolution
@@ -66,8 +67,10 @@ private theorem exists_star_path_to_coarsening
   let : IsModification (g ≫ π[K]) := hMod
   let C : LogarithmicProjection i D :=
     ⟨Ψ, hΨ, hcΨ, g ≫ π[K], inferInstance, inferInstance, hpole⟩
-  let : IsModification π[J] :=
-    J.isModification_algebraicMap A.isRegular hΩ A.isComplete.nonempty_cones hN
+  let : IsModification π[J] := by
+    have := J.isModification_finiteFanSchemeHom ℂ A.isRegular hΩ A.isComplete.nonempty_cones hN
+    rw [J.toFanHom.algebraicMap_eq_finiteFanSchemeHom]
+    infer_instance
   let : IsDominant (g ≫ π[J]) := he.symm ▸ A.isDominant
   let : IsDominant g := IsModification.isDominant_of_comp g π[J]
   obtain ⟨p, -, -⟩ :=

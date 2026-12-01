@@ -8,6 +8,7 @@ module
 public import QPainleve.Geometry.Toric.Fan.Mutation.Tower
 public import QPainleve.Geometry.Toric.Fan.Subdivision.FunctionField
 
+import QPainleve.Geometry.Toric.BaseChange.Fan.Map
 import QPainleve.AlgebraicGeometry.Blowup.Tower.IsoLocus
 import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus
 import QPainleve.AlgebraicGeometry.RationalMap.Composition.Basic
@@ -151,10 +152,10 @@ private theorem liftRayCenter_mem_range_of_resolves (r : Z ⟶ X[M[Φ,ρ,hOpp]])
   let := hT.isIntegral s[Ω]
   let := hT.isModification_of_smoothOfRelativeDimension_two s[Ω]
   have : Surjective T.toBase := hT.surjective s[Ω]
-  obtain ⟨_, _, U, e, _, he, -, -⟩ :=
-    H.exists_toric_subdivision_blowup_tower hΦ hΩ inferInstance rankTwo
-  have : IsProper U.toBase := U.isProper_toBase
-  have : IsProper (π[H]) := he ▸ inferInstanceAs (IsProper (e.hom ≫ U.toBase))
+  have : IsProper (π[H]) := by
+    have := H.isModification_finiteFanSchemeHom ℂ hΦ hΩ inferInstance rankTwo
+    rw [H.toFanHom.algebraicMap_eq_finiteFanSchemeHom]
+    infer_instance
   have hloc : p[ρ] ∈ (π[H]).isoLocus := H.range_binomialCenter_subset_isoLocus ρ rankTwo
     (b.detDualEquiv_self ρ.primitiveGenerator) (ρ.surjective_detCharacter b) c
     (Set.mem_range_self _)

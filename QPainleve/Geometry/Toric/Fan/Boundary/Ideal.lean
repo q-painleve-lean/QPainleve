@@ -262,3 +262,38 @@ theorem stalkOrder_rayBoundaryIdeal_distinguishedPoint
   · exact (J.stalkOrder_eq_zero_iff p).mpr (h ∘ hm.mp)
 
 end TauCeti.Toric.Fan
+
+namespace TauCeti.Toric.Fan
+
+variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
+  {i : N →+ V} (Φ : Fan i)
+
+/-- The comparison isomorphism identifies the reduced closures of the two ray points. -/
+theorem comap_rayBoundaryIdeal_finiteFanSchemeComplexIso (hΦ : Φ.IsRegular) (ρ : Φ.Ray) :
+    (Φ.rayBoundaryIdeal hΦ ρ).comap Φ.finiteFanSchemeComplexIso.hom =
+      Φ.rayDivisorIdeal ℂ hΦ ρ := by
+  let e := Φ.finiteFanSchemeComplexIso
+  let σ := ρ.toCone
+  let r := Ray.toToricRay Φ ρ σ le_rfl
+  have hσ := isRegular_iff.mp hΦ σ.val σ.property
+  have hpoint : e.inv (Φ.rayBoundaryPoint hΦ ρ).val =
+      (Φ.rayBoundaryChartPoint (R := ℂ) hΦ ρ).val := by
+    rw [Φ.coe_rayBoundaryPoint]
+    change (Φ.affineToricChartι σ ≫ Φ.finiteFanSchemeComplexIso.inv) _ = _
+    rw [Φ.affineToricChartι_finiteFanSchemeComplexIso_inv, Scheme.Hom.comp_apply,
+      affineToricSchemeIsoAddMonoidAlgebraSpec_hom_left,
+      hσ.rayPoint_toMultiplicative Φ.lattice (Φ.isToricCone σ.property) r]
+    rw [Φ.coe_rayBoundaryChartPoint (R := ℂ)]
+  have he : e.hom (Φ.rayBoundaryChartPoint (R := ℂ) hΦ ρ).val =
+      (Φ.rayBoundaryPoint hΦ ρ).val :=
+    hpoint ▸ (Scheme.homeoOfIso e).apply_symm_apply _
+  rw [Φ.rayBoundaryIdeal_def, comap_vanishingIdeal_of_isOpenImmersion,
+    Φ.rayDivisorIdeal_def ℂ]
+  congr 1
+  apply SetLike.coe_injective
+  change e.hom ⁻¹' closure {(Φ.rayBoundaryPoint hΦ ρ).val} = _
+  rw [e.hom.isOpenEmbedding.isOpenMap.preimage_closure_eq_closure_preimage e.hom.continuous,
+    ← he, ← Set.image_singleton, Set.preimage_image_eq _ e.hom.isOpenEmbedding.injective]
+  rfl
+
+end TauCeti.Toric.Fan

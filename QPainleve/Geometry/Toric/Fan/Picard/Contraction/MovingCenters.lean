@@ -182,7 +182,10 @@ theorem exists_matching_nodal_boundary_blowdown
   let : IsIntegral Y[d] := isIntegral_internalBlowupTower b s d hΦ
   let : Y[d].IsProjectiveOver ℂ := (T[d]).isProjectiveOver ℂ
   let : SmoothOfRelativeDimension 2 (Y[d] ↘ S) := (hT[d]).smoothOfRelativeDimension (Z ↘ S)
-  let hBase := Φ.isEffectiveCartier_boundaryIdeal hΦ hc rankTwo
+  let hBase := (Φ.comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv
+      hc.nonempty_cones ▸
+    (Φ.isEffectiveCartier_toricBoundaryIdeal ℂ hΦ).comap
+      Φ.finiteFanSchemeComplexIso.inv)
   let hB := isEffectiveCartier_internalBlowupBoundary b s hΦ d hBase
   have hcan : LineBundleClass.mk hB.toInvertibleSheaf = K[Y[d]] :=
     canonicalClass_internalBlowupTower b s d hΦ hBase hB

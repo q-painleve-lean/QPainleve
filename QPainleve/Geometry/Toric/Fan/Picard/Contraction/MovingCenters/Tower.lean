@@ -123,7 +123,10 @@ private def centerSurface (c : Fin r → ℂˣ) : NodalAnticanonicalSurface := b
   let hT := isClosedPointTower_internalBlowupTower b s c
   let : SmoothOfRelativeDimension 2 (Y[c] ↘ S) := hT.smoothOfRelativeDimension (Z ↘ S)
   let : Scheme.IsRationalOver (Z ↘ S) := Φ.isRationalOver_of_isComplete hΦ hc b
-  let hBase := Φ.isEffectiveCartier_boundaryIdeal hΦ hc rankTwo
+  let hBase := (Φ.comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv
+      hc.nonempty_cones ▸
+    (Φ.isEffectiveCartier_toricBoundaryIdeal ℂ hΦ).comap
+      Φ.finiteFanSchemeComplexIso.inv)
   let hB := isEffectiveCartier_internalBlowupBoundary b s hΦ c hBase
   exact
     { surface := Y[c]

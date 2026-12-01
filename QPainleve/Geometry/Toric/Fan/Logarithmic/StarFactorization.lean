@@ -12,6 +12,7 @@ public import QPainleve.Geometry.Toric.Fan.Birational
 public import QPainleve.Geometry.Toric.Fan.Logarithmic.Subdivision
 public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Factorization
 
+import QPainleve.Geometry.Toric.BaseChange.Fan.Map
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.Modules.Differentials.PoleIdeal
 import QPainleve.AlgebraicGeometry.Morphisms.Modification.Birational
@@ -104,15 +105,21 @@ theorem StarStep.isModification_target (step : StarStep A B)
   cases step with
   | blowup h comm =>
     let H := h.isSubdivision
-    let : IsModification π[H] :=
-      H.isModification_algebraicMap A.isRegular B.isRegular A.isComplete.nonempty_cones hN
+    let : IsModification π[H] := by
+      have := H.isModification_finiteFanSchemeHom ℂ A.isRegular B.isRegular
+        A.isComplete.nonempty_cones hN
+      rw [H.toFanHom.algebraicMap_eq_finiteFanSchemeHom]
+      infer_instance
     let : IsModification (B.hom ≫ π[H]) := comm.symm ▸ hA
     exact IsModification.of_comp_right B.hom π[H]
   | blowdown h comm =>
     let H := h.isSubdivision
     let : IsModification A.hom := hA
-    let : IsModification π[H] :=
-      H.isModification_algebraicMap B.isRegular A.isRegular B.isComplete.nonempty_cones hN
+    let : IsModification π[H] := by
+      have := H.isModification_finiteFanSchemeHom ℂ B.isRegular A.isRegular
+        B.isComplete.nonempty_cones hN
+      rw [H.toFanHom.algebraicMap_eq_finiteFanSchemeHom]
+      infer_instance
     rw [← comm]
     infer_instance
 

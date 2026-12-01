@@ -8,6 +8,7 @@ module
 public import QPainleve.Geometry.Toric.Fan.Logarithmic.Comparison
 public import QPainleve.Geometry.Toric.Fan.Picard.Reindex
 
+import QPainleve.Geometry.Toric.BaseChange.Fan.Map
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Ramification
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.Morphisms.Modification.IsoLocus
@@ -258,7 +259,10 @@ theorem exists_reindex_of_toric_internal_factorizations_with_xEvaluation
       using congrArg (pullback e.hom) (hp a (x ∘ σ.symm))
   · let : IsModification proj[A] := Θ.isModification_internalBlowupTower_toBase b r c₀ hΘ
     let : IsModification proj[B] := Θ.isModification_internalBlowupTower_toBase b s d₀ hΩ
-    let : IsModification π[J] := J.isModification_algebraicMap hΦ hΘ hc.nonempty_cones rankTwo
+    let : IsModification π[J] := by
+      have := J.isModification_finiteFanSchemeHom ℂ hΦ hΘ hc.nonempty_cones rankTwo
+      rw [J.toFanHom.algebraicMap_eq_finiteFanSchemeHom]
+      infer_instance
     have hπ : e'.inv ≫ proj[B] = e.inv ≫ proj[A] := by
       apply (π[J]).eq_of_comp_eq_of_isModification
       simp only [Category.assoc, ← he', ← he, Iso.inv_hom_id_assoc]

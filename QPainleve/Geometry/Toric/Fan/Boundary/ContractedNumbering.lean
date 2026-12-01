@@ -99,7 +99,10 @@ theorem exists_oriented_numbering_of_contracted_toric_boundary
     (hdim ▸ Φ.smoothOfRelativeDimension_algebraicRealizationStructureMap hΦ)
   let hU := isClosedPointTower_internalBlowupTower b s c
   let : SmoothOfRelativeDimension 2 ((U).1 ↘ S) := hU.smoothOfRelativeDimension (Z ↘ S)
-  let hBase := Φ.isEffectiveCartier_boundaryIdeal hΦ hc hdim
+  let hBase := (Φ.comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv
+      hc.nonempty_cones ▸
+    (Φ.isEffectiveCartier_toricBoundaryIdeal ℂ hΦ).comap
+      Φ.finiteFanSchemeComplexIso.inv)
   let hB := isEffectiveCartier_internalBlowupBoundary b s hΦ c hBase
   have hcan := canonicalClass_internalBlowupTower b s c hΦ hBase hB
     (Φ.canonicalClass_boundaryIdeal hΦ hc b hBase)

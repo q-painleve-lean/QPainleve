@@ -8,6 +8,7 @@ module
 public import QPainleve.Geometry.Toric.Fan.Logarithmic.Factorization
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.MixedQuadric.Basic
 
+import QPainleve.Geometry.Toric.BaseChange.Fan.Map
 import QPainleve.AlgebraicGeometry.Morphisms.Modification.Birational
 import QPainleve.AlgebraicGeometry.RationalMap.Composition.Basic
 import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower
@@ -224,7 +225,10 @@ theorem exists_sarkisov_path_of_quadric_corner_and_smooth_centers
     ⟨Θ, hΘ, hcΘ, p', by simpa only [p', e', Iso.trans_hom, Category.assoc] using hBOver,
       inferInstance, by simpa only [p', e', Iso.trans_hom, Category.assoc] using hBpole⟩
   let : Nonempty F.cones := (s.isComplete_iff.mpr hc).nonempty_cones
-  let : IsModification π[s] := s.isModification_algebraicMap hΦ hF hc.nonempty_cones dim(b)
+  let : IsModification π[s] := by
+    have := s.isModification_finiteFanSchemeHom ℂ hΦ hF hc.nonempty_cones dim(b)
+    rw [s.toFanHom.algebraicMap_eq_finiteFanSchemeHom]
+    infer_instance
   let : IsDominant (q ≫ π[s]) := hq.symm ▸ hfDom
   let : IsDominant q := IsModification.isDominant_of_comp q π[s]
   have hμ' : (q ≫ π[t]).toRationalMap.comp

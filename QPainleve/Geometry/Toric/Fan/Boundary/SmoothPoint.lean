@@ -50,7 +50,16 @@ theorem exists_internalCenter_eq_ker_fromSpecResidueField
   let := hc.nonempty_cones
   let D := Φ.boundaryIdeal hc.nonempty_cones
   let s := D.subschemeι ≫ Φ.algebraicRealizationStructureMap
-  have hnodal := Φ.atWorstNodalOfRelativeDimensionOne_boundary hΦ hc rankTwo
+  have hnodal := (by
+    let e := Φ.finiteFanSchemeComplexIso
+    apply ((Φ.boundaryIdeal hc.nonempty_cones)
+      |>.atWorstNodalOfRelativeDimensionOne_comap_iff_of_isIso
+        Φ.algebraicRealizationStructureMap e.hom).mp
+    rw [Φ.comap_boundaryIdeal_finiteFanSchemeComplexIso hc.nonempty_cones,
+      Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap]
+    exact Φ.atWorstNodalOfRelativeDimensionOne_toricBoundary ℂ hΦ hc rankTwo
+    : AtWorstNodalOfRelativeDimensionOne ((Φ.boundaryIdeal hc.nonempty_cones).subschemeι
+      ≫ Φ.algebraicRealizationStructureMap))
   have := hnodal.syntomic
   have : IsReduced D.subscheme := by
     dsimp only [D]
@@ -60,7 +69,26 @@ theorem exists_internalCenter_eq_ker_fromSpecResidueField
     rw [D.isNodeOfReducedBoundary_iff_of_isReduced]
     rintro ⟨z, hz, hn⟩
     exact hn.not_formallySmooth_stalkMap ((D.subschemeι.isClosedEmbedding.injective hz).symm ▸ hs)
-  obtain ⟨ρ, hρ⟩ := Φ.exists_rayChart_of_not_isNodeOfReducedBoundary hΦ hc rankTwo hnot
+  let eΦ := Φ.finiteFanSchemeComplexIso
+  let x := eΦ.inv (D.subschemeι p)
+  have hx : eΦ.hom x = D.subschemeι p := (Scheme.homeoOfIso eΦ).apply_symm_apply _
+  have hn := not_congr (D.isNodeOfReducedBoundary_comap_iff_of_isOpenImmersion
+    Φ.algebraicRealizationStructureMap eΦ.hom x)
+  change ¬ (Φ.boundaryIdeal hc.nonempty_cones).IsNodeOfReducedBoundary
+    Φ.algebraicRealizationStructureMap _ at hnot
+  have hn' := hn.mpr (hx.symm ▸ hnot)
+  change ¬ ((Φ.boundaryIdeal hc.nonempty_cones).comap eΦ.hom).IsNodeOfReducedBoundary
+    (eΦ.hom ≫ Φ.algebraicRealizationStructureMap) x at hn'
+  rw [Φ.comap_boundaryIdeal_finiteFanSchemeComplexIso hc.nonempty_cones,
+    Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap] at hn'
+  obtain ⟨ρ, y, hy⟩ := Φ.exists_rayChart_of_not_isNodeOfReducedBoundary ℂ hΦ hc rankTwo hn'
+  let a := (affineToricSchemeIsoAddMonoidAlgebraSpec Φ.lattice ρ.toCone).inv.left
+  have hρ : D.subschemeι p ∈ Set.range (Φ.affineToricChartι ρ.toCone) := by
+    refine ⟨a y, ?_⟩
+    rw [← hx, ← hy]
+    change (a ≫ Φ.affineToricChartι ρ.toCone) y =
+      (Φ.affineChartι ℂ ρ.toCone ≫ eΦ.hom) y
+    rw [Φ.affineChartι_finiteFanSchemeComplexIso_hom]
   have hm : χ(ρ) ρ.primitiveGenerator = 0 := b.detDualEquiv_self _
   let f := pointOfClosedPoint s p hp
   have hf : D.subschemeι (f (IsLocalRing.closedPoint ℂ)) ∈
@@ -90,7 +118,16 @@ theorem existsUnique_internalCenter_of_mem_boundary_of_not_isNode
   let : Nonempty Φ.cones := hc.nonempty_cones
   let D := Φ.boundaryIdeal hc.nonempty_cones
   have hn' : AtWorstNodalOfRelativeDimensionOne (D.subschemeι ≫ f) :=
-    Φ.atWorstNodalOfRelativeDimensionOne_boundary hΦ hc rankTwo
+    (by
+      let e := Φ.finiteFanSchemeComplexIso
+      apply ((Φ.boundaryIdeal hc.nonempty_cones)
+        |>.atWorstNodalOfRelativeDimensionOne_comap_iff_of_isIso
+          Φ.algebraicRealizationStructureMap e.hom).mp
+      rw [Φ.comap_boundaryIdeal_finiteFanSchemeComplexIso hc.nonempty_cones,
+        Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap]
+      exact Φ.atWorstNodalOfRelativeDimensionOne_toricBoundary ℂ hΦ hc rankTwo
+      : AtWorstNodalOfRelativeDimensionOne ((Φ.boundaryIdeal hc.nonempty_cones).subschemeι
+        ≫ Φ.algebraicRealizationStructureMap))
   have : IsReduced D.subscheme := by
     dsimp only [D]
     rw [Φ.boundaryIdeal_def]

@@ -8,6 +8,7 @@ module
 public import QPainleve.Geometry.Toric.Fan.StarSubdivision.DistinguishedPoint
 public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Global
 
+import QPainleve.AlgebraicGeometry.Blowup.Point.Fiber
 import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus
 import QPainleve.Geometry.Toric.Fan.TwoDimensional
 
@@ -74,9 +75,19 @@ theorem retained_corner_of_toric_link
     ((t.le_leastCone υ.property).trans hleast)
   have htgt : π[t] z = node[Ψ,ω'] :=
     congrArg (fun f : Spec (.of k) ⟶ X[Ψ] ↦ f (IsLocalRing.closedPoint k)) hcomp
+  let sΦ := Φ.finiteFanSchemeToSpec k
+  let sΨ := Ψ.finiteFanSchemeToSpec k
+  let : SmoothOfRelativeDimension 2 sΦ :=
+    hN ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec (R := k) hΦ
+  let : SmoothOfRelativeDimension 2 sΨ :=
+    hN ▸ Ψ.smoothOfRelativeDimension_finiteFanSchemeToSpec (R := k) hΨ
+  have hcentreΦ := Scheme.Hom.centre_eq_singleton_of_blowup_at_rational_point
+    sΦ (Φ.distinguishedSection (R := k) σ) v hv
+  have hcentreΨ := Scheme.Hom.centre_eq_singleton_of_blowup_at_rational_point
+    sΨ (Ψ.distinguishedSection (R := k) τ) w hw
   have hoff : π[s] z ∈ π[s].isoLocus := by
     have hnon : π[s] z ∉ π[s].centre := by
-      rw [hsrc, Φ.centre_eq_singleton_distinguishedSection_of_blowup k hΦ hN σ _ v hv]
+      rw [hsrc, hcentreΦ]
       exact fun h ↦ hne (Set.mem_singleton_iff.mp h)
     simpa only [Scheme.Hom.centre_def, Set.mem_compl_iff, not_not, SetLike.mem_coe] using hnon
   refine ⟨ω', hω', ?_⟩
@@ -89,12 +100,13 @@ theorem retained_corner_of_toric_link
     exact (Nat.not_lt_zero _ ha).elim
   · have htarget : π[t] z ∈ π[t].isoLocus := by
       have hnon : π[t] z ∉ π[t].centre := by
-        rw [htgt, Ψ.centre_eq_singleton_distinguishedSection_of_blowup k hΨ hN τ _ w hw]
+        rw [htgt, hcentreΨ]
         exact fun h ↦ he (Set.mem_singleton_iff.mp h)
       simpa only [Scheme.Hom.centre_def, Set.mem_compl_iff, not_not, SetLike.mem_coe] using hnon
     have hheadOff : targetCenters (Fin.castAdd n (0 : Fin 1)) ∉ π[t].isoLocus := by
       rw [hhead]
-      exact Ψ.notMem_isoLocus_distinguishedSection_of_blowup k hΨ hN τ _ w hw
+      have hmem : node[Ψ,τ] ∈ π[t].centre := hcentreΨ ▸ Set.mem_singleton _
+      simpa only [Scheme.Hom.centre_def, Set.mem_compl_iff, SetLike.mem_coe] using hmem
     obtain ⟨himage, hf⟩ := (π[s]).first_occurrence_of_projected_points (π[t])
       hheadOff hretained hoff htarget l (hl.trans hsrc.symm)
     exact ⟨himage.trans htgt, _, Or.inr rfl, himage.trans htgt,

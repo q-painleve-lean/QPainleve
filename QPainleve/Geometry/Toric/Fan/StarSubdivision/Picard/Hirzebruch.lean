@@ -10,6 +10,7 @@ public import QPainleve.Geometry.Toric.Fan.Picard.Hirzebruch
 public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Hirzebruch
 
 import Mathlib.Tactic.Module
+import QPainleve.Geometry.Toric.BaseChange.Fan.Map
 import QPainleve.Geometry.Toric.Fan.StarSubdivision.Picard
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Pullback
 
@@ -166,11 +167,39 @@ theorem exists_hirzebruch_toric_elementary_transform_picard_coordinates
         pullback g.hom ((tower[I[σ]]).picardHom (a • C 0 + b₀ • C 1, fun _ ↦ c)).toMul =
           pullback g'.hom ((tower[I[τ]]).picardHom
             ((a + b₀ + c) • C' 0 + b₀ • C' 1, fun _ ↦ -b₀ - c)).toMul := by
-  obtain ⟨Ψ, F, hΨ, hF, hc', hcF, d, σ', τ, s, t, g, g', a, f,
-    hσ', hd₀, hd₁, hrays', ha, hf, hg, hg', hE, hE', -, -, -, hstar, hstar', hτ⟩ :=
-    exists_blowup_span_hirzebruch_toric_elementary_transformation b hΦ hc e hrays
+  obtain ⟨Ψ, F, hΨ, hF, hc', hcF, d, σ', τ, s, t, g₀, g₀', a, f,
+    hσ', hd₀, hd₁, hrays', ha, hf, hg₀, hg₀', hE₀, hE₀', -, -, -, hstar, hstar', hτ⟩ :=
+    exists_blowup_span_hirzebruch_toric_elementary_transformation ℂ b hΦ hc e hrays
   have hsame : σ' = σ := Subtype.ext (hσ'.trans hσ.symm)
   subst σ'
+  let eF := F.finiteFanSchemeComplexIso
+  have compare {Δ : Fan i} (v : Δ.cones) (u : F.IsSubdivision Δ) (r : F.Ray)
+      (g : F.finiteFanScheme ℂ ≅ (Δ.distinguishedSection (R := ℂ) v).ker.blowup)
+      (hg : g.hom ≫ (Δ.distinguishedSection (R := ℂ) v).ker.blowupToBase =
+        u.toFanHom.finiteFanSchemeHom ℂ)
+      (hE : (Δ.distinguishedSection (R := ℂ) v).ker.comap (u.toFanHom.finiteFanSchemeHom ℂ) =
+        F.rayDivisorIdeal ℂ hF r) :
+      ∃ (g' : X[F] ≅ (I[v]).blowup),
+        g'.hom ≫ (I[v]).blowupToBase = u.toFanHom.algebraicMap ∧
+        (I[v]).comap u.toFanHom.algebraicMap = F.rayBoundaryIdeal hF r := by
+    let eΔ := Δ.finiteFanSchemeComplexIso
+    have hK : (I[v]).comap eΔ.hom = (Δ.distinguishedSection (R := ℂ) v).ker := by
+      change (Δ.distinguishedPointHom v).ker.comap Δ.finiteFanSchemeComplexIso.hom = _
+      rw [← Δ.distinguishedSection_comp_finiteFanSchemeComplexIso_hom,
+        Scheme.Hom.comap_ker_comp_of_isClosedImmersion]
+    let g' := eF.symm ≪≫ g ≪≫ blowupIso eΔ hK.symm
+    have hmap := u.toFanHom.finiteFanSchemeComplexIso_inv_comp_finiteFanSchemeHom
+    refine ⟨g', ?_, ?_⟩
+    · simp only [g', Iso.trans_hom, Iso.symm_hom, Category.assoc, blowupIso_hom_blowupToBase]
+      rw [← Category.assoc g.hom, hg, ← Category.assoc eF.inv, hmap]
+      simp only [eΔ, Category.assoc, Iso.inv_hom_id, Category.comp_id]
+    · rw [← hK, ← F.comap_rayBoundaryIdeal_finiteFanSchemeComplexIso] at hE
+      have h := congrArg (fun I : (F.finiteFanScheme ℂ).IdealSheafData ↦ I.comap eF.inv) hE
+      change (((I[v]).comap eΔ.hom).comap _).comap eF.inv = _ at h
+      rw [← comap_comp, ← comap_comp, hmap, Category.assoc, Iso.inv_hom_id, Category.comp_id] at h
+      simpa only [eF, ← comap_comp, Iso.inv_hom_id, comap_id] using h
+  obtain ⟨g, hg, hE⟩ := compare σ s a g₀ hg₀ hE₀
+  obtain ⟨g', hg', hE'⟩ := compare τ t (s.liftRay f) g₀' hg₀' hE₀'
   obtain ⟨r, hr⟩ := exists_rayEquiv_of_hirzebruch_ray_generators b e hrays
   obtain ⟨r', hr'⟩ := exists_rayEquiv_of_hirzebruch_ray_generators d (e + 1) hrays'
   let := hc.nonempty_cones

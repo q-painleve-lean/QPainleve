@@ -146,8 +146,9 @@ theorem exists_hirzebruch_toric_boundary_sections_and_fibers (hc : Φ.IsComplete
     exact (Φ.isToricCone σ.property).salient _ hpos
       (fun hz ↦ b.ne_zero 0 (Φ.lattice.injective (hz.trans (map_zero i).symm))) hneg
   · let := Fintype.ofFinite Φ.Ray
-    have hdim : finrank ℤ N = 2 := (finrank_eq_card_basis b).trans (Fintype.card_fin 2)
-    rw [Φ.boundaryIdeal_eq_prod_rayBoundaryIdeal hΦ (Φ.isEffectiveCartier_boundaryIdeal hΦ hc hdim),
+    have hD := Φ.comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv hc.nonempty_cones ▸
+      (Φ.isEffectiveCartier_toricBoundaryIdeal ℂ hΦ).comap Φ.finiteFanSchemeComplexIso.inv
+    rw [Φ.boundaryIdeal_eq_prod_rayBoundaryIdeal hΦ hD,
       ← r.prod_comp, Fin.prod_univ_four, hs 0, hs 1,
       ← rayBoundaryIdeal_hirzebruch_eq_coordinateFiber b e hΦ r hr 0,
       ← rayBoundaryIdeal_hirzebruch_eq_coordinateFiber b e hΦ r hr 1]
@@ -186,7 +187,9 @@ theorem boundaryIdeal_eq_four_coordinate_fibers :
   have hr₂ : r' (![1, 3] (1 : Fin 2)) = r 2 := congrArg r (by decide)
   rw [hr₀] at h₀
   rw [hr₂] at h₂
-  rw [Φ.boundaryIdeal_eq_prod_rayBoundaryIdeal hΦ (Φ.isEffectiveCartier_boundaryIdeal hΦ hc hdim),
+  have hD := Φ.comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv hc.nonempty_cones ▸
+    (Φ.isEffectiveCartier_toricBoundaryIdeal ℂ hΦ).comap Φ.finiteFanSchemeComplexIso.inv
+  rw [Φ.boundaryIdeal_eq_prod_rayBoundaryIdeal hΦ hD,
     ← r.prod_comp, Fin.prod_univ_four, ← h₀, ← h₂,
     ← rayBoundaryIdeal_hirzebruch_eq_coordinateFiber b 0 hΦ r hr 0,
     ← rayBoundaryIdeal_hirzebruch_eq_coordinateFiber b 0 hΦ r hr 1]

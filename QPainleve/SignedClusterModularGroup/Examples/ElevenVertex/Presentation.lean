@@ -168,7 +168,10 @@ theorem exists_eleven_vertex_toric_presentation :
   let : PrestableFamily ((((B[c]).map f).map g).subscheme ↘ S) := hpre
   have hB : B[c].IsEffectiveCartier :=
     isEffectiveCartier_internalBlowupBoundary b planeCenterRay hΦ c
-      ((Φ).isEffectiveCartier_boundaryIdeal hΦ hc (by simp))
+      (((Φ).comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv
+          hc.nonempty_cones ▸
+        ((Φ).isEffectiveCartier_toricBoundaryIdeal ℂ hΦ).comap
+          (Φ).finiteFanSchemeComplexIso.inv))
   have hcard := (Nat.card_congr (A.boundaryPrimeEquiv hB)).symm.trans (Nat.card_zmod 3)
   have hcard' := (Nat.card_congr (A'.boundaryPrimeEquiv hD)).symm.trans (Nat.card_zmod 1)
   rw [Nat.card_coe_set_eq] at hcard hcard'
