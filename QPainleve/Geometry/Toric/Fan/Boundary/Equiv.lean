@@ -147,7 +147,7 @@ end Boundary
 
 section AlgebraicRealization
 
-variable {N N' : Type} {V V' : Type*} [AddCommGroup N] [AddCommGroup N']
+variable {N N' : Type u} {V V' : Type*} [AddCommGroup N] [AddCommGroup N']
   [AddCommGroup V] [AddCommGroup V'] [Module ℝ V] [Module ℝ V']
   {i : N →+ V} {i' : N' →+ V'} {Φ : Fan i} {Ψ : Fan i'} (e : FanEquiv Φ Ψ)
 
