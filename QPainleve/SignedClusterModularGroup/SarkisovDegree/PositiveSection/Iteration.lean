@@ -456,14 +456,7 @@ private theorem exists_positive_section_pivot_of_smooth [PreirreducibleSpace X]
   let : M.top.Over S := ⟨M.tower.toBase ≫ f[A]⟩
   let : SmoothOfRelativeDimension 2 (M.top ↘ S) := M.closed.smoothOfRelativeDimension f[A]
   let : A.fan.algebraicRealization.IsProjectiveOver ℂ :=
-    by
-      let : (A.fan.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
-        A.fan.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
-          A.isRegular A.isComplete M.basis
-      let e := A.fan.finiteFanSchemeComplexIso
-      let : e.hom.IsOver (Spec (.of ℂ)) :=
-        ⟨A.fan.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
-      exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
+    A.fan.isProjectiveOver_algebraicRealization_of_isComplete A.isRegular A.isComplete M.basis
   obtain ⟨_, Z, T, hT, u, d, r, hr, hg, hbir, _, ⟨L, R, p, hL, hhL, hR, hhR, -, -⟩,
       hmark, -, -, hinc, hRuling, hcoef, hdeg, horders, _⟩ :=
     M.closed.exists_sarkisov_path_of_smooth_section M.basis (e + 1) A.isRegular A.isComplete
@@ -543,14 +536,7 @@ private theorem exists_positive_section_pivot_of_corner [PreirreducibleSpace X]
   let : SmoothOfRelativeDimension 2 (M.top ↘ S) := M.closed.smoothOfRelativeDimension f[A]
   let : Smooth (M.top ↘ S) := SmoothOfRelativeDimension.smooth 2 _
   let : A.fan.algebraicRealization.IsProjectiveOver ℂ :=
-    by
-      let : (A.fan.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
-        A.fan.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
-          A.isRegular A.isComplete M.basis
-      let e := A.fan.finiteFanSchemeComplexIso
-      let : e.hom.IsOver (Spec (.of ℂ)) :=
-        ⟨A.fan.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
-      exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
+    A.fan.isProjectiveOver_algebraicRealization_of_isComplete A.isRegular A.isComplete M.basis
   obtain ⟨t, b, r, hr, hcone, _, _, hpos, hpic, hruling⟩ :=
     A.fan.exists_hirzebruch_section_corner_picardBasis_ruling M.basis (e + 1 : ℕ) M.rays M.rays_eq
       A.isRegular A.isComplete σ hσ hsec

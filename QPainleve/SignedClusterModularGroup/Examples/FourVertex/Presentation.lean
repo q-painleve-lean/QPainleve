@@ -55,14 +55,7 @@ theorem exists_four_vertex_marked_presentation
       ∃ σ : Φ.cones, (v j).toCone ≤ σ ∧ (v (j + 1)).toCone ≤ σ) :
     letI : Nonempty Φ.cones := hc.nonempty_cones
     letI : Φ.algebraicRealization.IsProjectiveOver ℂ :=
-      by
-        let : (Φ.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
-          Φ.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
-            hΦ hc b₂
-        let e := Φ.finiteFanSchemeComplexIso
-        let : e.hom.IsOver (Spec (.of ℂ)) :=
-          ⟨Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
-        exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
+      Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b₂
     letI : SmoothOfRelativeDimension 2 (Φ.algebraicRealization ↘ S) := by
       rw [Fan.algebraicRealization_over]
       simpa only [finrank_pi, Fintype.card_fin] using
@@ -104,14 +97,7 @@ theorem exists_four_vertex_marked_presentation
   have hN : Module.finrank ℤ N = 2 := by simp
   let : Nonempty Φ.cones := hc.nonempty_cones
   let : Φ.algebraicRealization.IsProjectiveOver ℂ :=
-    by
-      let : (Φ.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
-        Φ.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
-          hΦ hc b₂
-      let e := Φ.finiteFanSchemeComplexIso
-      let : e.hom.IsOver (Spec (.of ℂ)) :=
-        ⟨Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
-      exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
+    Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b₂
   let : IsProper Φ.algebraicRealizationStructureMap := by
     rw [← Fan.algebraicRealization_over]
     infer_instance

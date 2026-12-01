@@ -12,6 +12,7 @@ public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Boundary
 public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Factorization
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver
 
+import QPainleve.Geometry.Toric.Fan.StarSubdivision.Complex
 import QPainleve.AlgebraicGeometry.Blowup.Isomorphism
 import QPainleve.AlgebraicGeometry.Blowup.Projective.Global
 import QPainleve.Geometry.Toric.Fan.Boundary.Subdivision
@@ -77,30 +78,12 @@ theorem exists_blowup_projectivePlane_vertex_hirzebruchOne
   have hdim : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis d
   obtain ⟨hcard, b, hnew, hrays, hb⟩ := projectivePlane_vertex_starSubdivision_rays d hi k
   obtain ⟨hσ, g, -, hg, -⟩ := Ψ.exists_iso_blowup_starSubdivisionAlong ℂ hΨ σ hdim hcard
-  let a := Γ.finiteFanSchemeComplexIso
-  let p := Ψ.finiteFanSchemeComplexIso
   let H := Ψ.starSubdivisionAlong_isSubdivision hΨ σ.property hσ
-  have hJ : J.comap p.hom = (Ψ.distinguishedSection (R := ℂ) σ).ker := by
-    change (Ψ.distinguishedPointHom σ).ker.comap Ψ.finiteFanSchemeComplexIso.hom = _
-    rw [← Ψ.distinguishedSection_comp_finiteFanSchemeComplexIso_hom,
-      Scheme.Hom.comap_ker_comp_of_isClosedImmersion]
-  let e := a.symm ≪≫ g ≪≫ blowupIso p hJ.symm
-  have hproj : e.hom ≫ J.blowupToBase = H.toFanHom.algebraicMap := by
-    simp only [e, Iso.trans_hom, Iso.symm_hom, Category.assoc, blowupIso_hom_blowupToBase]
-    rw [← Category.assoc g.hom, hg, ← Category.assoc a.inv,
-      H.toFanHom.finiteFanSchemeComplexIso_inv_comp_finiteFanSchemeHom]
-    simp only [p, Category.assoc, Iso.inv_hom_id, Category.comp_id]
+  obtain ⟨e, hproj⟩ := H.toFanHom.exists_iso_blowup_distinguishedPointHom σ g hg
   refine ⟨hσ, b, e, hrays, hnew, hproj, ?_, hb⟩
-  have hmap : H.toFanHom.algebraicMap ≫ p.inv =
-      a.inv ≫ H.toFanHom.finiteFanSchemeHom ℂ :=
-    H.toFanHom.finiteFanSchemeComplexIso_inv_comp_finiteFanSchemeHom.symm
-  have hE := Ψ.comap_ker_distinguishedSection_eq_rayDivisorIdeal ℂ hΨ σ hσ hdim hcard
-  rw [← hJ, ← Γ.comap_rayBoundaryIdeal_finiteFanSchemeComplexIso] at hE
-  have h := congrArg (fun I : (Γ.finiteFanScheme ℂ).IdealSheafData ↦ I.comap a.inv) hE
-  change (((J.comap p.hom).comap (H.toFanHom.finiteFanSchemeHom ℂ)).comap a.inv) = _ at h
-  rw [← comap_comp, ← comap_comp, ← hmap, Category.assoc,
-    Iso.inv_hom_id, Category.comp_id] at h
-  simpa only [hproj, a, ← comap_comp, Iso.inv_hom_id, comap_id] using h
+  rw [show e.hom ≫ J.blowupToBase = H.toFanHom.algebraicMap from hproj]
+  exact H.toFanHom.comap_ker_distinguishedPointHom_eq_rayBoundaryIdeal σ _ _
+    (Ψ.comap_ker_distinguishedSection_eq_rayDivisorIdeal ℂ hΨ σ hσ hdim hcard)
 
 /-- The complete regular fan of `𝔽₁` realizes the blowup of the polynomial projective
 plane at its vertex `[1 : 0 : 0]`. The projection is the toric contraction followed

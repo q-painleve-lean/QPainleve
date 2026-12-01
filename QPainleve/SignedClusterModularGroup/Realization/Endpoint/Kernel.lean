@@ -215,14 +215,7 @@ theorem existsUnique_faithful_signedPicardHom_of_presentation
       rw [← funext (hmark c₀)]
       exact (M c₀).boundaryClass_injective_of_nef_square_zero (hD c₀) hnef hsq
     let : Q.fan.algebraicRealization.IsProjectiveOver ℂ :=
-      by
-        let : (Q.fan.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
-          Q.fan.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
-            Q.regular Q.complete b
-        let e := Q.fan.finiteFanSchemeComplexIso
-        let : e.hom.IsOver (Spec (.of ℂ)) :=
-          ⟨Q.fan.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
-        exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
+      Q.fan.isProjectiveOver_algebraicRealization_of_isComplete Q.regular Q.complete b
     let : SmoothOfRelativeDimension 2 (Q.fan.algebraicRealization ↘ S) := smooth_fan Q
     let : H.IsPerfPair := (M c₀).isPerfPair_of_isRationalOver
     obtain ⟨c⟩ := nonempty_centerPoint (T₀ := Centers[r]) (T₁ := Centers[r]) Cnil[P]
