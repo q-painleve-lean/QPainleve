@@ -53,8 +53,9 @@ private theorem range_boundaryComponentι_inter_nonempty (hΦ : Φ.IsRegular)
     (Set.range (ρ.boundaryComponentι hΦ) ∩ Set.range (τ.boundaryComponentι hΦ)).Nonempty := by
   let p := Φ.distinguishedPointHom σ (IsLocalRing.closedPoint ℂ)
   have hp : p ∈ (Φ.rayBoundaryIdeal hΦ ρ ⊔ Φ.rayBoundaryIdeal hΦ τ).support := by
-    rw [Φ.sup_rayBoundaryIdeal_eq_ker_distinguishedPoint hΦ hdim hne σ hρ hτ,
-      ← Φ.distinguishedPointHom_def, ← SetLike.mem_coe, Scheme.Hom.support_ker]
+    rw [Φ.sup_rayBoundaryIdeal_eq_ker_distinguishedPoint_complexComparison
+      hΦ hdim hne σ hρ hτ,
+      ← SetLike.mem_coe, Scheme.Hom.support_ker]
     exact subset_closure (Set.mem_range_self _)
   rw [← SetLike.mem_coe, support_sup, Closeds.coe_inf] at hp
   obtain ⟨x, hx⟩ := (range_subschemeι (Φ.rayBoundaryIdeal hΦ ρ)).symm ▸ hp.1

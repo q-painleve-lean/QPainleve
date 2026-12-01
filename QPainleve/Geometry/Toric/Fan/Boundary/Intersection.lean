@@ -9,22 +9,22 @@ public import QPainleve.AlgebraicGeometry.Chow.ProperIntersection
 public import QPainleve.Geometry.Toric.BaseChange.Boundary
 public import QPainleve.Geometry.Toric.Fan.Boundary.Ideal
 public import QPainleve.Geometry.Toric.Fan.Picard.FiniteFanScheme
+public import QPainleve.Geometry.Toric.Fan.Picard.Basic
+public import TauCeti.Geometry.Toric.Analytic.Cone.Orbit.Basic
 
+import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.Data.Set.Card
 import QPainleve.Geometry.Toric.Fan.Adjacency
 import QPainleve.Geometry.Toric.BaseChange.FiniteType
+import QPainleve.Geometry.Toric.Cone.Regularity
+import QPainleve.Geometry.Toric.Fan.Picard.Presentation
+import QPainleve.Geometry.Toric.Fan.Point
+import QPainleve.Geometry.Toric.Fan.Smooth
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 import TauCeti.AlgebraicGeometry.IdealSheaf.Extension
 import TauCeti.AlgebraicGeometry.IdealSheaf.Locality
 import TauCeti.AlgebraicGeometry.IdealSheaf.OfIdealTop
 import TauCeti.AlgebraicGeometry.Morphisms.Smooth.RelativeDimension
-public import QPainleve.Geometry.Toric.Fan.Picard.Basic
-public import TauCeti.Geometry.Toric.Analytic.Cone.Orbit.Basic
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import QPainleve.Geometry.Toric.Cone.Regularity
-import QPainleve.Geometry.Toric.Fan.Picard.Presentation
-import QPainleve.Geometry.Toric.Fan.Point
-import QPainleve.Geometry.Toric.Fan.Smooth
 
 /-!
 # Intersections of toric boundary divisors
@@ -40,126 +40,10 @@ See Fulton, *Introduction to Toric Varieties*, §§3.1 and 5.1.
 
 public noncomputable section
 
-open AlgebraicGeometry CategoryTheory Multiplicative TopologicalSpace
+open AlgebraicGeometry CategoryTheory TopologicalSpace
 open AlgebraicGeometry.Scheme.IdealSheafData
 open TauCeti.AlgebraicGeometry (LineBundleClass)
 open TauCeti.AlgebraicGeometry.Chow
-
-namespace TauCeti.Toric
-
-variable {N V : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
-  {i : N →+ V} {σ : PointedCone ℝ V}
-
-/-- In a full-rank regular cone the sum of the ray ideals is the kernel of evaluation
-at the distinguished point of the cone. -/
-theorem iSup_rayIdeal_eq_ker_distinguishedPoint (hi : IsIntegralLattice i)
-    (hσ : IsToricCone i σ) (hreg : IsRegularCone i σ)
-    (hfull : Nat.card (ToricRay σ) = Module.finrank ℤ N) :
-    (⨆ r : ToricRay σ, rayIdeal hi hσ r) =
-      RingHom.ker (distinguishedPoint hi (⊤ : σ.Face)).toRingHom := by
-  let e := AddMonoidAlgebra.toMultiplicativeAlgEquiv ℂ ℂ (dualSemigroup hi σ)
-  have hcomp := congrArg AlgHom.toRingHom
-    (distinguishedPoint_comp_toMultiplicativeAlgEquiv hi (⊤ : σ.Face))
-  change (distinguishedPoint hi (⊤ : σ.Face)).toRingHom.comp e.toRingEquiv.toRingHom =
-    (facePointAlgebraHom hi (⊤ : σ.Face) ℂ).toRingHom at hcomp
-  simp only [← rayChartIdeal_map_toMultiplicative hi hσ]
-  change (⨆ r, (rayChartIdeal hi hσ r ℂ).map e.toRingEquiv.toRingHom) = _
-  rw [← Ideal.map_iSup, iSup_rayChartIdeal_eq_ker_facePointAlgebraHom ℂ hi hσ hreg hfull,
-    ← hcomp, ← RingHom.comap_ker]
-  exact Ideal.map_comap_of_surjective e.toRingEquiv.toRingHom e.surjective _
-
-namespace Fan
-
-private theorem eq_cone_of_two_rays {M W : Type*} [AddCommGroup M] [AddCommGroup W]
-    [Module ℝ W] {j : M →+ W} (Φ : Fan j) (hΦ : Φ.IsRegular)
-    (hN : Module.finrank ℤ M = 2) {ρ τ : Φ.Ray} (hne : ρ ≠ τ) {σ σ' : Φ.cones}
-    (hρ : ρ.toCone ≤ σ) (hτ : τ.toCone ≤ σ)
-    (hρ' : ρ.toCone ≤ σ') (hτ' : τ.toCone ≤ σ') : σ = σ' := by
-  exact Subtype.ext ((cone_eq_sup_of_ray_ne_of_le hΦ hN hne hρ hτ).trans
-    (cone_eq_sup_of_ray_ne_of_le hΦ hN hne hρ' hτ').symm)
-
-section Disjoint
-
-variable (Φ : Fan i) (hΦ : Φ.IsRegular) {ρ τ : Φ.Ray}
-
-private theorem comap_sup_eq_top_of_not_contains (σ : Φ.cones)
-    (h : ¬ (ρ.toCone ≤ σ ∧ τ.toCone ≤ σ)) :
-    (Φ.rayBoundaryIdeal hΦ ρ ⊔ Φ.rayBoundaryIdeal hΦ τ).comap (Φ.affineToricChartι σ) = ⊤ := by
-  rcases not_and_or.mp h with hρ | hτ
-  · simp [Φ.comap_rayBoundaryIdeal_eq_top hΦ ρ σ hρ]
-  · simp [Φ.comap_rayBoundaryIdeal_eq_top hΦ τ σ hτ]
-
-/-- If two ray divisors have no common cone, their scheme-theoretic intersection is empty. -/
-theorem sup_rayBoundaryIdeal_eq_top (h : ¬ ∃ σ : Φ.cones, ρ.toCone ≤ σ ∧ τ.toCone ≤ σ) :
-    Φ.rayBoundaryIdeal hΦ ρ ⊔ Φ.rayBoundaryIdeal hΦ τ = ⊤ := by
-  apply ext_of_comap_openCover Φ.affineToricOpenCover
-  intro σ
-  rw [comap_top]
-  exact comap_sup_eq_top_of_not_contains Φ hΦ σ (fun hh ↦ h ⟨σ, hh⟩)
-
-end Disjoint
-
-variable {N : Type} [AddCommGroup N] {i : N →+ V}
-  (Φ : Fan i) (hΦ : Φ.IsRegular) (hN : Module.finrank ℤ N = 2) {ρ τ : Φ.Ray}
-
-include hN in
-private theorem comap_sup_rayBoundaryIdeal_eq_ker (hne : ρ ≠ τ) (σ : Φ.cones)
-    (hρ : ρ.toCone ≤ σ) (hτ : τ.toCone ≤ σ) :
-    (Φ.rayBoundaryIdeal hΦ ρ ⊔ Φ.rayBoundaryIdeal hΦ τ).comap (Φ.affineToricChartι σ) =
-      (Spec.map (CommRingCat.ofHom (distinguishedPoint Φ.lattice
-        (⊤ : σ.val.Face)).toRingHom)).ker := by
-  classical
-  let r := ρ.toToricRay Φ σ hρ
-  let t := τ.toToricRay Φ σ hτ
-  have hpair : ({r, t} : Set (ToricRay σ.val)) = Set.univ :=
-    Φ.toricRays_eq_pair ((isRegular_iff.1 hΦ) _ σ.property) hN hne hρ hτ
-  have hcard : Nat.card (ToricRay σ.val) = Module.finrank ℤ N :=
-    (Φ.card_toricRay_eq_two_of_ray_ne_of_le hΦ hN hne hρ hτ).trans hN.symm
-  let I := rayIdeal Φ.lattice (Φ.isToricCone σ.property)
-  have hsup : (⨆ u, I u) = I r ⊔ I t := by
-    rw [← iSup_pair, hpair]
-    simp
-  rw [comap_sup, Φ.comap_rayBoundaryIdeal_eq_ofIdealTop hΦ ρ σ hρ,
-    Φ.comap_rayBoundaryIdeal_eq_ofIdealTop hΦ τ σ hτ, Scheme.Hom.ker_Spec_map]
-  let f := (Scheme.ΓSpecIso (.of (affineCoordinateRing Φ.lattice σ.val))).inv.hom
-  let e := (equivOfIsAffine (X := Φ.affineToricChart σ)).symm.toOrderIso
-  -- On the affine chart, ideals of global sections compute ideal sheaves and their sup.
-  change e ((I r).map f) ⊔ e ((I t).map f) =
-    e ((RingHom.ker (distinguishedPoint Φ.lattice (⊤ : σ.val.Face)).toRingHom).map f)
-  rw [← e.map_sup, ← Ideal.map_sup, ← hsup,
-    iSup_rayIdeal_eq_ker_distinguishedPoint Φ.lattice _ (isRegular_iff.1 hΦ _ σ.property) hcard]
-
-include hN in
-/-- The scheme-theoretic intersection of distinct ray divisors in a common cone is the
-reduced distinguished point of that cone. -/
-theorem sup_rayBoundaryIdeal_eq_ker_distinguishedPoint (hne : ρ ≠ τ) (σ : Φ.cones)
-    (hρ : ρ.toCone ≤ σ) (hτ : τ.toCone ≤ σ) :
-    Φ.rayBoundaryIdeal hΦ ρ ⊔ Φ.rayBoundaryIdeal hΦ τ =
-      (Spec.map (CommRingCat.ofHom (distinguishedPoint Φ.lattice (⊤ : σ.val.Face)).toRingHom) ≫
-        Φ.affineToricChartι σ).ker := by
-  let J := Φ.rayBoundaryIdeal hΦ ρ ⊔ Φ.rayBoundaryIdeal hΦ τ
-  let j := Φ.affineToricChartι σ
-  have hsupport : (J.support : Set Φ.algebraicRealization) ⊆ Set.range j := by
-    intro x hx
-    obtain ⟨σ', y, rfl⟩ := Φ.exists_affineToricChartι_apply_eq x
-    suffices σ' = σ by subst σ'; exact ⟨y, rfl⟩
-    have hy : y ∈ ((J.comap (Φ.affineToricChartι σ')).support : Set (Φ.affineToricChart σ')) := by
-      rwa [support_comap]
-    by_contra hne'
-    have ht := comap_sup_eq_top_of_not_contains Φ hΦ σ' (ρ := ρ) (τ := τ)
-      (fun hh ↦ hne' (eq_cone_of_two_rays Φ hΦ hN hne hh.1 hh.2 hρ hτ))
-    rw [ht, support_top] at hy
-    exact hy
-  let f := IsOpenImmersion.lift j J.subschemeι (by rwa [range_subschemeι])
-  have hf : f ≫ j = J.subschemeι := IsOpenImmersion.lift_fac _ _ _
-  have hj : J = (J.comap j).map j := by
-    rw [← J.ker_subschemeι, ← hf, Scheme.Hom.ker_comp, comap_map_of_isOpenImmersion]
-  refine hj.trans ?_
-  rw [comap_sup_rayBoundaryIdeal_eq_ker Φ hΦ hN hne σ hρ hτ, map_ker]
-
-end Fan
-
-end TauCeti.Toric
 
 namespace TauCeti.Toric.Fan
 
@@ -172,7 +56,7 @@ section Disjoint
 
 variable (Φ : Fan i) (hΦ : Φ.IsRegular) {ρ τ : Φ.Ray}
 
-private theorem comap_sup_rayDivisorIdeal_eq_top (σ : Φ.cones)
+private theorem comap_sup_eq_top_of_not_contains (σ : Φ.cones)
     (h : ¬ (ρ.toCone ≤ σ ∧ τ.toCone ≤ σ)) :
     (Φ.rayDivisorIdeal k hΦ ρ ⊔ Φ.rayDivisorIdeal k hΦ τ).comap (Φ.affineChartι k σ) = ⊤ := by
   rcases not_and_or.mp h with hρ | hτ
@@ -180,19 +64,26 @@ private theorem comap_sup_rayDivisorIdeal_eq_top (σ : Φ.cones)
   · simp [Φ.comap_rayDivisorIdeal_eq_top k hΦ τ σ hτ]
 
 /-- If two ray divisors have no common cone, their scheme-theoretic intersection is empty. -/
-private theorem sup_rayDivisorIdeal_eq_top (h : ¬ ∃ σ : Φ.cones, ρ.toCone ≤ σ ∧ τ.toCone ≤ σ) :
+theorem sup_rayBoundaryIdeal_eq_top (h : ¬ ∃ σ : Φ.cones, ρ.toCone ≤ σ ∧ τ.toCone ≤ σ) :
     Φ.rayDivisorIdeal k hΦ ρ ⊔ Φ.rayDivisorIdeal k hΦ τ = ⊤ := by
   apply ext_of_comap_openCover (Φ.affineChartOpenCover k)
   intro σ
   rw [comap_top]
-  exact comap_sup_rayDivisorIdeal_eq_top k Φ hΦ σ (fun hh ↦ h ⟨σ, hh⟩)
+  exact comap_sup_eq_top_of_not_contains k Φ hΦ σ (fun hh ↦ h ⟨σ, hh⟩)
 
 end Disjoint
 
 variable (Φ : Fan i) (hΦ : Φ.IsRegular) (hN : Module.finrank ℤ N = 2) {ρ τ : Φ.Ray}
 
+include hΦ hN in
+private theorem eq_cone_of_two_rays (hne : ρ ≠ τ) {σ σ' : Φ.cones}
+    (hρ : ρ.toCone ≤ σ) (hτ : τ.toCone ≤ σ)
+    (hρ' : ρ.toCone ≤ σ') (hτ' : τ.toCone ≤ σ') : σ = σ' := by
+  exact Subtype.ext ((cone_eq_sup_of_ray_ne_of_le hΦ hN hne hρ hτ).trans
+    (cone_eq_sup_of_ray_ne_of_le hΦ hN hne hρ' hτ').symm)
+
 include hN in
-private theorem comap_sup_rayDivisorIdeal_eq_ker (hne : ρ ≠ τ) (σ : Φ.cones)
+private theorem comap_sup_rayBoundaryIdeal_eq_ker (hne : ρ ≠ τ) (σ : Φ.cones)
     (hρ : ρ.toCone ≤ σ) (hτ : τ.toCone ≤ σ) :
     (Φ.rayDivisorIdeal k hΦ ρ ⊔ Φ.rayDivisorIdeal k hΦ τ).comap (Φ.affineChartι k σ) =
       (Spec.map (CommRingCat.ofHom
@@ -222,7 +113,7 @@ private theorem comap_sup_rayDivisorIdeal_eq_ker (hne : ρ ≠ τ) (σ : Φ.cone
 include hN in
 /-- The scheme-theoretic intersection of distinct ray divisors in a common cone is the
 reduced distinguished point of that cone. -/
-private theorem sup_rayDivisorIdeal_eq_ker_distinguishedSection (hne : ρ ≠ τ) (σ : Φ.cones)
+theorem sup_rayBoundaryIdeal_eq_ker_distinguishedPoint (hne : ρ ≠ τ) (σ : Φ.cones)
     (hρ : ρ.toCone ≤ σ) (hτ : τ.toCone ≤ σ) :
     Φ.rayDivisorIdeal k hΦ ρ ⊔ Φ.rayDivisorIdeal k hΦ τ =
       (Φ.distinguishedSection (R := k) σ).ker := by
@@ -236,7 +127,7 @@ private theorem sup_rayDivisorIdeal_eq_ker_distinguishedSection (hne : ρ ≠ τ
     have hy : y ∈ (J.comap (Φ.affineChartι k σ')).support := by
       rwa [support_comap]
     by_contra hne'
-    have ht := comap_sup_rayDivisorIdeal_eq_top k Φ hΦ σ' (ρ := ρ) (τ := τ)
+    have ht := comap_sup_eq_top_of_not_contains k Φ hΦ σ' (ρ := ρ) (τ := τ)
       (fun hh ↦ hne' (eq_cone_of_two_rays Φ hΦ hN hne hh.1 hh.2 hρ hτ))
     rw [ht, support_top] at hy
     exact hy
@@ -245,7 +136,7 @@ private theorem sup_rayDivisorIdeal_eq_ker_distinguishedSection (hne : ρ ≠ τ
   have hj : J = (J.comap j).map j := by
     rw [← J.ker_subschemeι, ← hf, Scheme.Hom.ker_comp, comap_map_of_isOpenImmersion]
   refine hj.trans ?_
-  rw [comap_sup_rayDivisorIdeal_eq_ker k Φ hΦ hN hne σ hρ hτ, map_ker]
+  rw [comap_sup_rayBoundaryIdeal_eq_ker k Φ hΦ hN hne σ hρ hτ, map_ker]
 
 private theorem isIso_comp_structureMap_of_ker_eq_distinguishedPoint
     {Z : Scheme.{u}} (g : Z ⟶ (Φ.finiteFanScheme k)) [IsClosedImmersion g] (σ : Φ.cones)
@@ -292,7 +183,7 @@ theorem classIntersectionNumber_rayBoundaryPoint [(Φ.finiteFanScheme k).IsProje
     have hg : g.ker = I ⊔ J := by simp [g, K, Scheme.Hom.ker_comp]
     have hg' := hg.trans (by
       simpa only [rayDivisorIdeal_def k] using
-        Φ.sup_rayDivisorIdeal_eq_ker_distinguishedSection k hΦ hN hne σ hρ hτ)
+        Φ.sup_rayBoundaryIdeal_eq_ker_distinguishedPoint k hΦ hN hne σ hρ hτ)
     have : IsIso (K.subscheme ↘ Spec (.of k)) := by
       rw [over_eq_subschemeι_comp, over_eq_subschemeι_comp, Fan.finiteFanScheme_over k,
         ← Category.assoc]
@@ -308,7 +199,7 @@ theorem classIntersectionNumber_rayBoundaryPoint [(Φ.finiteFanScheme k).IsProje
     have hr : (K.subscheme ↘ Spec (.of k)).finrank default = 1 := congrFun hrank _
     rw [hr, Nat.cast_one]
   · have htop : I ⊔ J = ⊤ := by
-      simpa only [rayDivisorIdeal_def k] using Φ.sup_rayDivisorIdeal_eq_top k hΦ h
+      simpa only [rayDivisorIdeal_def k] using Φ.sup_rayBoundaryIdeal_eq_top k hΦ h
     let hI := isEffectiveCartier_vanishingIdeal_closure_singleton
       (Φ.rayBoundaryChartPoint (R := k) hΦ ρ).property
     let hJ := isEffectiveCartier_vanishingIdeal_closure_singleton
@@ -373,5 +264,41 @@ theorem rayBoundaryPoint_selfIntersection_smul_add_sum_eq_zero
     have hne : ρ ≠ τ := Ne.symm (Finset.mem_erase.mp hτ).1
     rw [Φ.classIntersectionNumber_rayBoundaryPoint k hΦ hN hne]
     by_cases h : ∃ σ : Φ.cones, ρ.toCone ≤ σ ∧ τ.toCone ≤ σ <;> simp [h, hne, m]
+
+section ComplexComparison
+
+variable {L W : Type} [AddCommGroup L] [AddCommGroup W] [Module ℝ W]
+  {j : L →+ W} (Δ : Fan j) (hΔ : Δ.IsRegular) {α β : Δ.Ray}
+
+/-- In the scheme comparison, nonincident ray divisors remain disjoint. -/
+theorem sup_rayBoundaryIdeal_eq_top_complexComparison
+    (h : ¬ ∃ σ : Δ.cones, α.toCone ≤ σ ∧ β.toCone ≤ σ) :
+    Δ.rayBoundaryIdeal hΔ α ⊔ Δ.rayBoundaryIdeal hΔ β = ⊤ := by
+  let e := Δ.finiteFanSchemeComplexIso
+  have hh : (Δ.rayBoundaryIdeal hΔ α ⊔ Δ.rayBoundaryIdeal hΔ β).comap e.hom =
+      (⊤ : Δ.algebraicRealization.IdealSheafData).comap e.hom := by
+    rw [comap_sup, comap_top, Δ.comap_rayBoundaryIdeal_finiteFanSchemeComplexIso,
+      Δ.comap_rayBoundaryIdeal_finiteFanSchemeComplexIso]
+    exact Δ.sup_rayBoundaryIdeal_eq_top ℂ hΔ h
+  simpa only [← comap_comp, Iso.inv_hom_id, comap_id] using
+    congrArg (fun I : (Δ.finiteFanScheme ℂ).IdealSheafData ↦ I.comap e.inv) hh
+
+/-- The intersection of incident ray divisors is preserved by the fan scheme comparison. -/
+theorem sup_rayBoundaryIdeal_eq_ker_distinguishedPoint_complexComparison
+    (hN : Module.finrank ℤ L = 2) (hne : α ≠ β) (σ : Δ.cones)
+    (hα : α.toCone ≤ σ) (hβ : β.toCone ≤ σ) :
+    Δ.rayBoundaryIdeal hΔ α ⊔ Δ.rayBoundaryIdeal hΔ β = (Δ.distinguishedPointHom σ).ker := by
+  let e := Δ.finiteFanSchemeComplexIso
+  have hh : (Δ.rayBoundaryIdeal hΔ α ⊔ Δ.rayBoundaryIdeal hΔ β).comap e.hom =
+      (Δ.distinguishedPointHom σ).ker.comap e.hom := by
+    rw [comap_sup, Δ.comap_rayBoundaryIdeal_finiteFanSchemeComplexIso,
+      Δ.comap_rayBoundaryIdeal_finiteFanSchemeComplexIso,
+      ← Δ.distinguishedSection_comp_finiteFanSchemeComplexIso_hom,
+      Scheme.Hom.comap_ker_comp_of_isClosedImmersion]
+    exact Δ.sup_rayBoundaryIdeal_eq_ker_distinguishedPoint ℂ hΔ hN hne σ hα hβ
+  simpa only [← comap_comp, Iso.inv_hom_id, comap_id] using
+    congrArg (fun I : (Δ.finiteFanScheme ℂ).IdealSheafData ↦ I.comap e.inv) hh
+
+end ComplexComparison
 
 end TauCeti.Toric.Fan

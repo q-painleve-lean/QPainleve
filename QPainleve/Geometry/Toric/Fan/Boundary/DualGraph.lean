@@ -135,8 +135,9 @@ private theorem exists_endpoint_of_distinguishedPoint (p : ι → (C ↘ base).s
   let U := (C).blowupComponent (K := ℂ) v
   have hp : Φ.distinguishedPointHom σ point ∈
       ((Φ.rayBoundaryIdeal hΦ ρ ⊔ Φ.rayBoundaryIdeal hΦ τ).support : Set X) := by
-    rw [Φ.sup_rayBoundaryIdeal_eq_ker_distinguishedPoint hΦ hdim hne σ hρ hτ,
-      ← Φ.distinguishedPointHom_def, Scheme.Hom.support_ker]
+    rw [Φ.sup_rayBoundaryIdeal_eq_ker_distinguishedPoint_complexComparison
+      hΦ hdim hne σ hρ hτ,
+      Scheme.Hom.support_ker]
     exact subset_closure (Set.mem_range_self _)
   rw [support_sup, Closeds.coe_inf] at hp
   have hz : z ∈ Set.range (ρ.boundaryComponentι hΦ) := by

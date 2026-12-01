@@ -244,8 +244,8 @@ private theorem polynomialPoint_comp_boundaryIsoProjectiveLine_inv_subschemeι
     exact hs
   let w := Spec.map (CommRingCat.ofHom d.toRingHom)
   have hk : D ≤ (Φ.distinguishedPointHom σ).ker := by
-    rw [Φ.distinguishedPointHom_def]
-    exact le_sup_left.trans_eq (Φ.sup_rayBoundaryIdeal_eq_ker_distinguishedPoint hΦ hdim
+    exact le_sup_left.trans_eq (Φ.sup_rayBoundaryIdeal_eq_ker_distinguishedPoint_complexComparison
+      hΦ hdim
       hne σ hρ hτ)
   let p := IsClosedImmersion.lift (D).subschemeι (Φ.distinguishedPointHom σ)
     (by rwa [ker_subschemeι])
