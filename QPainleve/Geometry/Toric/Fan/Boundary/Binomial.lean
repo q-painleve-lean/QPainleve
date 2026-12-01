@@ -88,13 +88,7 @@ private theorem one_add_mul_character_nonneg (hΦ : Φ.IsRegular) (ρ : Φ.Ray)
     simp only [s, f, map_add, map_mul, map_one, ConcreteCategory.comp_apply]
     rfl
   constructor
-  · intro hz
-    have hj : j.functionFieldMap (1 + C c * Φ.functionFieldCharacter A (ofAdd m)) = 0 :=
-      hz ▸ map_zero _
-    have hx : s = 0 := (X.germToFunctionField_injective ⊤)
-      (hpull.symm.trans (hj.trans (map_zero _).symm))
-    exact hf ((map_eq_zero_iff _ (Scheme.ΓSpecIso R).symm.commRingCatIsoToRingEquiv.injective).mp
-      hx ▸ x.val.asIdeal.zero_mem)
+  · exact Φ.one_add_mul_functionFieldCharacter_ne_zero A c hm
   · have := hσ.isNoetherianRing_affineChartRing A Φ.lattice
     rw [coe_rayBoundaryChartPoint, ← TauCeti.AlgebraicGeometry.Scheme.ord_functionFieldMap, hpull]
     have hmem : x.val ∈ X.basicOpen s := by

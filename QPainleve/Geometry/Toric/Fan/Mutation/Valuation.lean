@@ -40,43 +40,20 @@ namespace TauCeti.Toric.Fan
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V] {i : N →+ V}
   (Φ : Fan i) (b : Module.Basis (Fin 2) ℤ N) {v : N} (c : ℂˣ)
 
-private theorem rayChartPoint_eq (ρ : Φ.Ray) (hΦ : Φ.IsRegular) :
-    let σ := ρ.toCone
-    let hσ := Φ.isToricCone σ.property
-    let hreg := (isRegular_iff.1 hΦ) _ σ.property
-    let r := ρ.toToricRay Φ σ le_rfl
-    let e := toMultiplicativeAlgEquiv ℂ ℂ (dualSemigroup Φ.lattice σ.val)
-    Spec.map (CommRingCat.ofHom ↑e) (hreg.rayPoint Φ.lattice hσ r).val =
-      (hreg.rayChartPoint Φ.lattice hσ r ℂ).val := by
-  dsimp only
+private theorem rayBoundaryChartPoint_apply (hΦ : Φ.IsRegular) (ρ : Φ.Ray) :
+    Φ.finiteFanSchemeComplexIso.hom (Φ.rayBoundaryChartPoint (R := ℂ) hΦ ρ).val =
+      (Φ.rayBoundaryPoint hΦ ρ).val := by
   let σ := ρ.toCone
   let hσ := Φ.isToricCone σ.property
   let hreg := (isRegular_iff.1 hΦ) _ σ.property
   let r := ρ.toToricRay Φ σ le_rfl
-  let e := toMultiplicativeAlgEquiv ℂ ℂ (dualSemigroup Φ.lattice σ.val)
-  apply PrimeSpectrum.ext
-  change Ideal.comap e.toRingEquiv ((hreg.rayPoint Φ.lattice hσ r).val.asIdeal) = _
-  rw [hreg.rayPoint_asIdeal, hreg.rayChartPoint_asIdeal]
-  trans (rayIdeal Φ.lattice hσ r).map e.toRingEquiv.symm
-  · exact Ideal.comap_symm e.toRingEquiv.symm
-  obtain ⟨l, basis, hbase⟩ := hreg.exists_basis_sum
-  rw [rayChartIdeal_eq_span_rayCoordinate _ _ _ _ hbase, rayIdeal_eq_span _ _ hbase,
-    Ideal.map_span, Set.image_singleton]
-  simp only [← AlgEquiv.symm_toRingEquiv, AlgEquiv.coe_toRingEquiv, e,
-    toMultiplicativeAlgEquiv_symm_single, toAdd_ofAdd, MonoidAlgebra.of_apply]
-  rfl
-
-private theorem rayBoundaryChartPoint_apply (hΦ : Φ.IsRegular) (ρ : Φ.Ray) :
-    Φ.finiteFanSchemeComplexIso.hom (Φ.rayBoundaryChartPoint (R := ℂ) hΦ ρ).val =
-      (Φ.rayBoundaryPoint hΦ ρ).val := by
   rw [coe_rayBoundaryChartPoint, coe_rayBoundaryPoint, ← Scheme.Hom.comp_apply,
     Φ.affineChartι_finiteFanSchemeComplexIso_hom,
     affineToricSchemeIsoAddMonoidAlgebraSpec_inv_left, Scheme.Hom.comp_apply,
-    ← rayChartPoint_eq Φ ρ hΦ]
-  have h := Φ.specMap_toMultiplicativeAlgEquiv_comp_additiveAffineToricChartι ρ.toCone
-  simpa only [Φ.additiveAffineToricChartι_def, Scheme.Hom.comp_apply]
-    using congrArg (fun f ↦ f ((isRegular_iff.1 hΦ _ ρ.toCone.property).rayPoint Φ.lattice
-      (Φ.isToricCone ρ.toCone.property) (ρ.toToricRay Φ ρ.toCone le_rfl)).val) h
+    ← hreg.rayPoint_toMultiplicative Φ.lattice hσ r]
+  have h := Φ.specMap_toMultiplicativeAlgEquiv_comp_additiveAffineToricChartι σ
+  simpa only [Φ.additiveAffineToricChartι_def, Scheme.Hom.comp_apply] using!
+    congrArg (fun f ↦ f (hreg.rayPoint Φ.lattice hσ r).val) h
 
 private theorem functionFieldMap_finiteFanSchemeComplexIso_character
     [Nonempty Φ.cones] (m : N →+ ℤ) :
@@ -115,7 +92,8 @@ theorem rayBoundaryPoint_mem_mutationComplement (hv : v ≠ 0)
   let y : PrimeSpectrum (AddMonoidAlgebra ℂ (dualSemigroup Φ.lattice σ.val)) :=
     Spec.map (CommRingCat.ofHom ↑A) p.val
   have hy : y ∈ PrimeSpectrum.basicOpen (Φ.mutationChartBinomial side (c : ℂ) q) := by
-    rw [show y = (hreg.rayChartPoint Φ.lattice hσ r ℂ).val from rayChartPoint_eq Φ ρ hΦ,
+    rw [show y = (hreg.rayChartPoint Φ.lattice hσ r ℂ).val from
+      hreg.rayPoint_toMultiplicative Φ.lattice hσ r,
       mutationChartBinomial]
     exact hreg.rayChartPoint_mem_basicOpen_binomial ℂ Φ.lattice hσ r hq ha
       (cond side 1 (c : ℂ))
