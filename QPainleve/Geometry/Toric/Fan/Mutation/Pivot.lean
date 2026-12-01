@@ -12,7 +12,6 @@ public import QPainleve.Geometry.Toric.Fan.Boundary.InternalCenter
 public import TauCeti.AlgebraicGeometry.Blowup.Pullback
 
 import QPainleve.Algebra.Polynomial.Laurent
-import QPainleve.AlgebraicGeometry.Blowup.Isomorphism
 import QPainleve.AlgebraicGeometry.Blowup.Projective.Divisors
 import QPainleve.AlgebraicGeometry.Blowup.Projective.Sections
 import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Reduced
