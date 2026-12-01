@@ -9,7 +9,6 @@ public import QPainleve.AlgebraicGeometry.RationalMap.PartialIso.DenseOpen
 public import QPainleve.Geometry.Toric.Fan.Subdivision.FunctionField
 
 import QPainleve.AlgebraicGeometry.RationalMap.Composition.Basic
-import QPainleve.AlgebraicGeometry.RationalMap.Restriction
 
 /-!
 # Birational changes between toric fans on the same lattice
