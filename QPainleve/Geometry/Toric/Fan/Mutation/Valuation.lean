@@ -114,7 +114,7 @@ private theorem ord_mutationComplementPullback_character (hΦ : Φ.IsRegular) (�
     [ne_eq, mutationChartCharacter_eq_zero_iff] using hv
   let m := (b.detDualEquiv v).toAddMonoidHom
   have hm' : m ≠ 0 := by simpa only [m, mutationChartCharacter_false] using hm
-  obtain ⟨hne, ho⟩ := Φ.ord_rayBoundaryChartPoint_one_add_mul_character ℂ hΦ ρ c hm'
+  obtain ⟨hne, ho⟩ := Φ.ord_rayBoundaryChartPoint_one_add_mul_character ℂ hΦ ρ c c.ne_zero hm'
   let E := Φ.finiteFanSchemeComplexIso.hom
   let : E.IsOver (Spec (.of ℂ)) := ⟨by
     rw [Fan.finiteFanScheme_over, Fan.algebraicRealization_over]
