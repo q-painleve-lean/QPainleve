@@ -8,11 +8,13 @@ module
 public import Mathlib.AlgebraicGeometry.Noetherian
 public import Mathlib.AlgebraicGeometry.OrderOfVanishing.Basic
 public import QPainleve.AlgebraicGeometry.OrderOfVanishing.Base
+public import QPainleve.Geometry.Toric.BaseChange.FunctionField
 public import QPainleve.Geometry.Toric.Fan.Chart
 public import QPainleve.Geometry.Toric.Fan.DenseTorus
 public import QPainleve.LinearAlgebra.Determinant.Dual
 public import TauCeti.AlgebraicGeometry.Morphisms.Dominant
 public import TauCeti.AlgebraicGeometry.Scheme.CodimensionOnePoint
+public import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 public import TauCeti.Geometry.Toric.Algebraic.Fan.Normal
 public import TauCeti.Geometry.Toric.Algebraic.Fan.Over
 
@@ -217,6 +219,29 @@ end Fan
 end
 
 namespace Fan
+
+section ComplexComparison
+
+variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
+  {i : N →+ V} (Φ : Fan i) [Nonempty Φ.cones]
+
+/-- Pullback along the complex fan scheme comparison identifies the two rational characters. -/
+theorem functionFieldMap_finiteFanSchemeComplexIso_character (m : N →+ ℤ) :
+    Φ.finiteFanSchemeComplexIso.hom.functionFieldMap (Φ.character (ofAdd m)) =
+      Φ.functionFieldCharacter ℂ (ofAdd m) := by
+  let σ : Φ.cones := ⟨⊥, Φ.bot_mem (Nonempty.some inferInstance : Φ.cones).property⟩
+  let a : dualSemigroup Φ.lattice σ.val := ⟨m, by simp [σ]⟩
+  have hchart : Φ.affineChartι ℂ σ ≫ Φ.finiteFanSchemeComplexIso.hom =
+      Φ.additiveAffineToricChartι σ := by
+    rw [Φ.affineChartι_finiteFanSchemeComplexIso_hom,
+      affineToricSchemeIsoAddMonoidAlgebraSpec_inv_left, Φ.additiveAffineToricChartι_def]
+  apply (Φ.affineChartι ℂ σ).functionFieldMap.hom.injective
+  rw [← CommRingCat.comp_apply, ← Scheme.Hom.functionFieldMap_comp,
+    Scheme.Hom.functionFieldMap_congr hchart,
+    Φ.functionFieldMap_affineChartι_character ℂ σ a]
+  exact Φ.functionFieldMap_additiveAffineToricChartι_character σ a
+
+end ComplexComparison
 
 variable {N : Type} {V : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} (Φ : Fan i) [Nonempty Φ.cones]

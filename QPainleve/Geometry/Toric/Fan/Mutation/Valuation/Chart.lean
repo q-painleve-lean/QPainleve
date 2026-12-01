@@ -12,8 +12,8 @@ public import QPainleve.Geometry.Toric.Fan.Boundary.Binomial
 /-!
 # Tropical mutation at toric boundary points
 
-When X coordinates are specialized to torus characters times nonzero constants, the
-orders of the mutated coordinates along a toric boundary ray are given by integer
+When X coordinates are specialized to torus characters times units in a Noetherian domain,
+the orders of the mutated coordinates along a toric boundary ray are given by integer
 Y-seed mutation. The chart evaluation only inverts the pivot binomial. Its order
 formula includes the case where the pivot character has order zero. This is the
 boundary tropicalization of the mutation in Gross, Hacking and Keel,
@@ -26,7 +26,7 @@ open AlgebraicGeometry Multiplicative TauCeti.Toric
 
 namespace QPainleve.Cluster
 
-variable (F : Type) [Field F]
+variable (F : Type) [CommRing F] [IsDomain F] [IsNoetherianRing F]
 
 variable {N : Type} {V : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {ι : Type*} [DecidableEq ι]

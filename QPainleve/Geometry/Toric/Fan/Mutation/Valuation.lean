@@ -40,37 +40,6 @@ namespace TauCeti.Toric.Fan
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V] {i : N →+ V}
   (Φ : Fan i) (b : Module.Basis (Fin 2) ℤ N) {v : N} (c : ℂˣ)
 
-private theorem rayBoundaryChartPoint_apply (hΦ : Φ.IsRegular) (ρ : Φ.Ray) :
-    Φ.finiteFanSchemeComplexIso.hom (Φ.rayBoundaryChartPoint (R := ℂ) hΦ ρ).val =
-      (Φ.rayBoundaryPoint hΦ ρ).val := by
-  let σ := ρ.toCone
-  let hσ := Φ.isToricCone σ.property
-  let hreg := (isRegular_iff.1 hΦ) _ σ.property
-  let r := ρ.toToricRay Φ σ le_rfl
-  rw [coe_rayBoundaryChartPoint, coe_rayBoundaryPoint, ← Scheme.Hom.comp_apply,
-    Φ.affineChartι_finiteFanSchemeComplexIso_hom,
-    affineToricSchemeIsoAddMonoidAlgebraSpec_inv_left, Scheme.Hom.comp_apply,
-    ← hreg.rayPoint_toMultiplicative Φ.lattice hσ r]
-  have h := Φ.specMap_toMultiplicativeAlgEquiv_comp_additiveAffineToricChartι σ
-  simpa only [Φ.additiveAffineToricChartι_def, Scheme.Hom.comp_apply] using!
-    congrArg (fun f ↦ f (hreg.rayPoint Φ.lattice hσ r).val) h
-
-private theorem functionFieldMap_finiteFanSchemeComplexIso_character
-    [Nonempty Φ.cones] (m : N →+ ℤ) :
-    Φ.finiteFanSchemeComplexIso.hom.functionFieldMap (Φ.character (ofAdd m)) =
-      Φ.functionFieldCharacter ℂ (ofAdd m) := by
-  let σ : Φ.cones := ⟨⊥, Φ.bot_mem (Nonempty.some inferInstance : Φ.cones).property⟩
-  let a : dualSemigroup Φ.lattice σ.val := ⟨m, by simp [σ]⟩
-  have hchart : Φ.affineChartι ℂ σ ≫ Φ.finiteFanSchemeComplexIso.hom =
-      Φ.additiveAffineToricChartι σ := by
-    rw [Φ.affineChartι_finiteFanSchemeComplexIso_hom,
-      affineToricSchemeIsoAddMonoidAlgebraSpec_inv_left, Φ.additiveAffineToricChartι_def]
-  apply (Φ.affineChartι ℂ σ).functionFieldMap.hom.injective
-  rw [← CommRingCat.comp_apply, ← Scheme.Hom.functionFieldMap_comp,
-    Scheme.Hom.functionFieldMap_congr hchart,
-    Φ.functionFieldMap_affineChartι_character ℂ σ a]
-  exact Φ.functionFieldMap_additiveAffineToricChartι_character σ a
-
 /-- Every toric boundary prime lies in the open complement of the pivot fiber. -/
 theorem rayBoundaryPoint_mem_mutationComplement (hv : v ≠ 0)
     (h : ∀ σ : Φ.cones,
@@ -161,7 +130,7 @@ private theorem ord_mutationComplementPullback_character (hΦ : Φ.IsRegular) (�
   have hne : z ≠ 0 := fun hz ↦ hne (he.symm ▸ (hz ▸ map_zero _))
   have ho : Φ.algebraicRealization.ord z (Φ.rayBoundaryPoint hΦ ρ).val =
       min 0 (m ρ.primitiveGenerator) := by
-    rw [← rayBoundaryChartPoint_apply Φ hΦ ρ, ← ord_functionFieldMap E, he]
+    rw [← finiteFanSchemeComplexIso_hom_rayBoundaryChartPoint Φ hΦ ρ, ← ord_functionFieldMap E, he]
     exact ho
   rw [mutationComplementPullback_character,
     Scheme.ord_mul ((Group.isUnit (ofAdd a)).map Φ.character).ne_zero (zpow_ne_zero _ hne),
