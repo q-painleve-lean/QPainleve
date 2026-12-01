@@ -58,9 +58,10 @@ local notation "sourceSmooth[" A "," b "]" =>
   Eq.mp (congrArg (fun d ↦ SmoothOfRelativeDimension d sourceMap[A]) rank[b])
     (Fan.smoothOfRelativeDimension_algebraicRealizationStructureMap
       (LogarithmicProjection.fan A) (LogarithmicProjection.isRegular A))
-local notation "center[" b "," ρ "," c "]" => Fan.Ray.binomialCenter ρ rank[b]
-  (Basis.detDualEquiv_self b (Fan.Ray.primitiveGenerator ρ))
-  (Fan.Ray.surjective_detCharacter ρ b) c (IsLocalRing.closedPoint ℂ)
+local notation "center[" b "," ρ "," c "]" =>
+  (Fan.Ray.binomialCenter ρ rank[b] (Basis.detDualEquiv_self b (Fan.Ray.primitiveGenerator ρ))
+    (Fan.Ray.surjective_detCharacter ρ b) c ≫ Iso.hom (Fan.finiteFanSchemeComplexIso _))
+      (IsLocalRing.closedPoint ℂ)
 local notation "degree[" β "," x "]" =>
   hirzebruchSarkisovBidegree (Int.toNat β)
     (Int.toNat (sarkisovSecondaryDegree ℂ (Additive.toMul (Prod.fst x))))
