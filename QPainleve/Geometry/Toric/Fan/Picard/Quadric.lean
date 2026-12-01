@@ -15,8 +15,7 @@ import Mathlib.Analysis.Complex.Polynomial.Basic
 import QPainleve.AlgebraicGeometry.Curves.Degree.Ample
 import QPainleve.AlgebraicGeometry.IntersectionNumber.Nef.Pullback
 import QPainleve.Geometry.Toric.Fan.Picard.FiberDegree
-import QPainleve.Geometry.Toric.Fan.Picard.Ruling
-import QPainleve.Geometry.Toric.Fan.Ruling.Torus
+import QPainleve.Geometry.Toric.Fan.Ruling.Hirzebruch.Fiber
 import TauCeti.AlgebraicGeometry.Curves.ProjectiveLine
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 import TauCeti.AlgebraicGeometry.Morphisms.Smooth.Regular
@@ -209,7 +208,8 @@ theorem picardMarking_symm_rulingExchange (L : LineBundleClass Y) :
   have hτ : (asIso τ).inv = τ := by
     apply (cancel_mono τ).mp
     exact (by simpa only [asIso_hom] using (asIso τ).inv_hom_id :
-      (asIso τ).inv ≫ τ = 𝟙 X).trans (Fan.quadricRulingExchange_algebraicMap_comp ..).symm
+      (asIso τ).inv ≫ τ = 𝟙 X).trans (by
+        simpa only [Fan.quadricRulingExchange_symm] using (E).algebraicMap_comp_symm.symm)
   have hv : (T.picardHom v).toMul = L := by
     rw [← picardMarking_apply T hT f, LinearEquiv.apply_symm_apply, toMul_ofMul]
   have hw : w = (Additive.ofMul (pullback τ v.1.toMul), v.2) := by
@@ -261,7 +261,7 @@ local notation "m" => LinearMap.toAddMonoidHom (Basis.coord b 0)
 local notation "p(" t ")" => projectiveLine.polynomialPoint ℂ (RingHom.id ℂ) 0 (t : ℂ)
 
 local notation "h" => Fan.nonneg_or_nonpos_quadric_transverse_character b r hr
-local notation "ruling" => Φ.characterRuling m h
+local notation "ruling" => (Φ.finiteFanSchemeComplexIso.inv ≫ Φ.characterRuling ℂ m h)
 
 omit [Nonempty Φ.cones] [Φ.algebraicRealization.IsProjectiveOver ℂ] in
 include hr in
@@ -290,61 +290,36 @@ private theorem quadric_intersection_section (L : Additive (LineBundleClass X)) 
         Int.zsmul_eq_mul, Fan.hirzebruchPicardBasis_intersection b 0 hΦ r hr hc]
       norm_num
 
+omit [Φ.algebraicRealization.IsProjectiveOver ℂ] in
 include hc in
 private theorem exists_quadric_transverse_fiber (t : ℂˣ) :
     ∃ j : P ⟶ X, IsClosedImmersion j ∧ j ≫ (X ↘ S) = P ↘ S ∧
       Set.range j = ruling ⁻¹' Set.range (p(t)) ∧
       ∀ L : Additive (LineBundleClass X), intersectionNumber ℂ j L.toMul = (C).repr L 0 := by
-  classical
-  obtain ⟨hp, hn⟩ := Fan.quadric_transverse_ruling_rays b r hr
-  have hcoord : m = ((d).coord 1).toAddMonoidHom := by
-    ext x
-    simp [Basis.coord_apply]
-  let e := Φ.characterRulingNonzeroFiberIso m h d hcoord
-    (by simpa using hp) (by simpa using hn) t
-  let j := e.inv ≫ pullback.fst ruling (p(t))
+  let y := p(t) (IsLocalRing.closedPoint ℂ)
   have ht : p(t) ≫ (P ↘ S) = 𝟙 S := by simp [projectiveLine.polynomialPoint_over]
-  have : IsClosedImmersion (p(t)) := (p(t)).isClosedImmersion_of_comp_eq_id ht
-  have hj : IsClosedImmersion j := inferInstance
-  have he := Φ.characterRulingNonzeroFiberIso_hom_comp_over m h d hcoord
-    (by simpa using hp) (by simpa using hn) t
-  have hver : e.inv ≫ pullback.snd ruling (p(t)) = P ↘ S := by
-    rw [← he, Iso.inv_hom_id_assoc]
-  have hbase : j ≫ (X ↘ S) = P ↘ S := by
-    dsimp only [j]
-    rw [← comp_over ruling S, Category.assoc, pullback.condition_assoc,
-      ← Category.assoc e.inv, hver, ht, Category.comp_id]
-  refine ⟨j, hj, hbase, ?_, fun L ↦ ?_⟩
-  · rw [range_eq_range_of_surjective j (pullback.fst ruling (p(t))) e.inv rfl,
-      Scheme.Pullback.range_fst]
-  have hm : m ≠ 0 := by
-    intro hz
-    have hd : m (b 0) = 1 := by simp
-    rw [hz, AddMonoidHom.zero_apply] at hd
-    norm_num at hd
-  have hker : j.ker = (p(t)).ker.comap ruling := by
-    dsimp only [j]
-    rw [Scheme.Hom.ker_comp_of_isIso]
-    exact Scheme.IdealSheafData.ker_eq_comap_of_isPullback (p(t))
-      (IsPullback.of_hasPullback ruling (p(t)))
-  let hcart := Φ.isEffectiveCartier_characterRuling_fiber m h hm (p(t)) ht
-  have hclass := Φ.toLineBundleClass_characterRuling_fiber m h hm (p(t)) ht hΦ
-  simp only [Scheme.IdealSheafData.IsEffectiveCartier.toLineBundleClass_toCartierDivisor,
-    quadric_transverse_ruling_positive_part b r hr] at hclass
-  rw [← Fan.hirzebruchPicardBasis_apply_one b 0 hΦ r hr] at hclass
-  have hdim : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
-  have : SmoothOfRelativeDimension 2 (X ↘ S) :=
-    hdim ▸ Φ.smoothOfRelativeDimension_algebraicRealizationStructureMap hΦ
-  have : j.IsOver S := ⟨hbase⟩
-  have hjcart : j.ker.IsEffectiveCartier := hker.symm ▸ hcart
-  rw [← classIntersectionNumber_eq_intersectionNumber_of_isEffectiveCartier_ker ℂ
-    (topologicalKrullDim_eq_of_smoothOfRelativeDimension (X ↘ S) (n := 2)).le j
-    (Scheme.IsCurveOver.topologicalKrullDim_eq_one ℂ) hjcart L.toMul]
-  have heq := mk_toInvertibleSheaf_congr hjcart hcart hker
-  have hpic := congrArg Additive.toMul hclass
-  rw [toMul_ofMul] at hpic
-  rw [heq, hpic, quadric_intersection_section b hΦ hc r hr L]
+  let : IsClosedImmersion (p(t)) := (p(t)).isClosedImmersion_of_comp_eq_id ht
+  have hrange : Set.range (p(t)) = {y} :=
+    Set.range_eq_singleton fun x ↦ congrArg (p(t)) (Subsingleton.elim x _)
+  have hy : IsClosed ({y} : Set P) := hrange ▸ (p(t)).isClosedEmbedding.isClosed_range
+  let s := ((Equiv.swap (0 : Fin 4) 1).trans (Equiv.swap 2 3)).trans r
+  let hs := Fan.quadric_swapped_generators b r hr
+  have hFiber := Fan.exists_hirzebruch_fiber_iso_with_degree (d) 0 hΦ hc s hs y hy
+  rw [Fan.characterRuling_quadric_swap ℂ b r hr] at hFiber
+  obtain ⟨a, hover, hdeg⟩ := hFiber
+  let : IsClosedImmersion (Scheme.fromSpecResidueField P y) :=
+    isClosed_singleton_iff_isClosedImmersion.mp hy
+  let j := a.hom ≫ Scheme.Hom.fiberι ruling y
+  let : IsClosedImmersion (Scheme.Hom.fiberι ruling y) := by
+    change IsClosedImmersion (pullback.fst ruling (Scheme.fromSpecResidueField P y))
+    infer_instance
+  refine ⟨j, inferInstance, hover, ?_, fun L ↦ ?_⟩
+  · rw [range_eq_range_of_surjective j (Scheme.Hom.fiberι ruling y) a.hom rfl,
+      Scheme.Hom.range_fiberι, hrange]
+  · rw [hdeg, Fan.hirzebruchPicardBasis_quadric_swap b hΦ r hr, Basis.repr_reindex_apply]
+    rfl
 
+omit [Φ.algebraicRealization.IsProjectiveOver ℂ] in
 include hc in
 /-- The orders of selected first centers on a fiber of the exchanged quadric ruling
 over a point of the base torus sum to at most the original degree on that fiber. -/

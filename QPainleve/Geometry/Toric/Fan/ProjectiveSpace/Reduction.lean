@@ -82,8 +82,9 @@ theorem exists_toric_or_hirzebruch_one_of_numbered_plane_boundary
         letI : NeZero (n + 1) := ⟨Nat.succ_ne_zero n⟩
         let π := f.hom ≫ I.blowupToBase
         let E := (D.comap π).radical
-        let q := Φ.characterRuling (LinearMap.toAddMonoidHom (d.coord 1))
-          (nonneg_or_nonpos_hirzebruch_ruling_character d 1 r hr)
+        let q := Φ.finiteFanSchemeComplexIso.inv ≫
+          Φ.characterRuling ℂ (LinearMap.toAddMonoidHom (d.coord 1))
+            (nonneg_or_nonpos_hirzebruch_ruling_character d 1 r hr)
         π.IsOver S ∧ I.comap π = Φ.rayBoundaryIdeal hΦ (r 0) ∧
         E ≤ Φ.rayBoundaryIdeal hΦ (r 0) ∧ E.boundaryComplexity = D.boundaryComplexity ∧
         ∃ (hE : E.IsEffectiveCartier) (hpre : PrestableFamily (E.subscheme ↘ S)),

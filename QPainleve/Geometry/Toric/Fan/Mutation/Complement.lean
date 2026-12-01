@@ -6,14 +6,18 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Fan.Boundary.Basic
+public import QPainleve.Geometry.Toric.Fan.Chart
 public import QPainleve.Geometry.Toric.Fan.Mutation.Chart
 public import QPainleve.Geometry.Toric.Fan.Ruling.Basic
 import QPainleve.AlgebraicGeometry.Gluing
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Basic
+import QPainleve.Geometry.Toric.Fan.DenseTorus
 import QPainleve.Geometry.Toric.Fan.Separated
 import TauCeti.Algebra.Bialgebra.MonoidAlgebra.Equiv
 import TauCeti.AlgebraicGeometry.IdealSheaf.Comap
 import TauCeti.AlgebraicGeometry.IdealSheaf.VanishingIdeal
+import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
+import TauCeti.Geometry.Toric.Algebraic.Fan.Normal
 
 /-!
 # Toric mutation on the complement of the pivot fiber
@@ -60,27 +64,31 @@ variable (Φ : Fan i) (b : Module.Basis (Fin 2) ℤ N) {v : N}
 
 local notation "m" => (LinearMap.toAddMonoidHom (Module.Basis.detDualEquiv b v))
 
+local notation "ruling[" h "]" =>
+  (CategoryTheory.CategoryStruct.comp (CategoryTheory.Iso.inv (Fan.finiteFanSchemeComplexIso Φ))
+    (Fan.characterRuling ℂ Φ m h))
+
 /-- The open of a fan realization lying over the complement of the pivot fiber
 on the projective line. The defining linear form is `X₀ + c X₁`. -/
 def mutationComplement
     (h : ∀ σ : Φ.cones, (∀ x ∈ σ.val, 0 ≤ Φ.lattice.realCharacter m x) ∨
       ∀ x ∈ σ.val, Φ.lattice.realCharacter m x ≤ 0) (c : ℂ) :
     Φ.algebraicRealization.Opens :=
-  Φ.characterRuling m h ⁻¹ᵁ mutationRulingComplement c
+  ruling[h] ⁻¹ᵁ mutationRulingComplement c
 
 /-- Restriction of the character ruling to the complement of the pivot fiber. -/
 def mutationComplementToRuling
     (h : ∀ σ : Φ.cones, (∀ x ∈ σ.val, 0 ≤ Φ.lattice.realCharacter m x) ∨
       ∀ x ∈ σ.val, Φ.lattice.realCharacter m x ≤ 0) (c : ℂ) :
     (Φ.mutationComplement b h c).toScheme ⟶ (mutationRulingComplement c).toScheme :=
-  Φ.characterRuling m h ∣_ mutationRulingComplement c
+  ruling[h] ∣_ mutationRulingComplement c
 
 /-- The ruling on the fiber complement is the pullback along the base open inclusion. -/
 theorem isPullback_mutationComplementToRuling
     (h : ∀ σ : Φ.cones, (∀ x ∈ σ.val, 0 ≤ Φ.lattice.realCharacter m x) ∨
       ∀ x ∈ σ.val, Φ.lattice.realCharacter m x ≤ 0) (c : ℂ) :
     IsPullback (Φ.mutationComplementToRuling b h c) (Φ.mutationComplement b h c).ι
-      (mutationRulingComplement c).ι (Φ.characterRuling m h) :=
+      (mutationRulingComplement c).ι (ruling[h]) :=
   isPullback_morphismRestrict _ _
 
 /-- The mutation complement is the inverse image of the indicated projective basic open. -/
@@ -88,7 +96,7 @@ theorem mutationComplement_eq
     (h : ∀ σ : Φ.cones, (∀ x ∈ σ.val, 0 ≤ Φ.lattice.realCharacter m x) ∨
       ∀ x ∈ σ.val, Φ.lattice.realCharacter m x ≤ 0) (c : ℂ) :
     Φ.mutationComplement b h c =
-      Φ.characterRuling m h ⁻¹ᵁ
+      ruling[h] ⁻¹ᵁ
         Proj.basicOpen 𝒜 (projectiveLine.coord ℂ 0 + c • projectiveLine.coord ℂ 1) :=
   (rfl)
 
@@ -99,7 +107,7 @@ theorem mutationComplement_eq_compl_support
       ∀ x ∈ σ.val, Φ.lattice.realCharacter m x ≤ 0) (c : ℂˣ) :
     Φ.mutationComplement b h (c : ℂ) =
       (((projectiveLine.polynomialPoint ℂ (RingHom.id ℂ) 0 (-(↑c⁻¹ : ℂ))).ker.comap
-        (Φ.characterRuling m h)).support.compl) := by
+        (ruling[h])).support.compl) := by
   unfold mutationComplement
   rw [mutationRulingComplement_eq_compl_support, Scheme.IdealSheafData.compl_support_comap]
 
@@ -128,37 +136,37 @@ theorem additiveAffineToricChartι_preimage_mutationComplement
       mutationChartCharacter b (v := v) side := by
     cases side <;> simp [sideIndex]
   let j := sideIndex side
-  rw [mutationComplement, mutationRulingComplement, additiveAffineToricChartι_def,
-    Scheme.Hom.comp_preimage,
-    ← Scheme.Hom.comp_preimage (Φ.affineToricChartι σ),
-    affineToricChartι_comp_characterRuling Φ m h σ j (hm.symm ▸ hs),
+  have hchart : Φ.additiveAffineToricChartι σ ≫ Φ.finiteFanSchemeComplexIso.inv =
+      Φ.affineChartι ℂ σ := by
+    rw [additiveAffineToricChartι_def, Category.assoc,
+      Φ.affineToricChartι_finiteFanSchemeComplexIso_inv]
+    rw [← affineToricSchemeIsoAddMonoidAlgebraSpec_inv_left, ← Category.assoc,
+      ← Over.comp_left, Iso.inv_hom_id, Over.id_left]
+    exact Category.id_comp _
+  rw [mutationComplement, mutationRulingComplement,
+    ← Scheme.Hom.comp_preimage, ← Category.assoc, hchart,
+    Φ.affineToricChartι_comp_characterRuling ℂ m h σ j (hm.symm ▸ hs),
     Scheme.Hom.comp_preimage,
     projectiveLine.polynomialChartι_preimage_basicOpen_of_mem
       (pivotForm_mem c), SpecMap_preimage_basicOpen]
-  rw [SpecMap_preimage_basicOpen]
   congr 1
   have ha : (⟨_, hm.symm ▸ hs⟩ : dualSemigroup Φ.lattice σ.val) = q := Subtype.ext hm
-  -- Read the categorical coordinate maps as algebra maps on the chart rings.
-  change (e(σ)).symm
-    (Polynomial.aeval (MonoidAlgebra.of ℂ _ (ofAdd ⟨_, hm.symm ▸ hs⟩))
-      (projectiveLine.dehomogenize ℂ j (pivotForm c))) = _
-  rw [ha, MonoidAlgebra.of_apply]
-  have hχ : (e(σ)).symm (MonoidAlgebra.single (ofAdd q) 1) =
-      single q 1 := by
-    simp
+  change Polynomial.aeval (single (⟨_, hm.symm ▸ hs⟩ : dualSemigroup Φ.lattice σ.val) (1 : ℂ))
+      (projectiveLine.dehomogenize ℂ j (pivotForm c)) = _
+  rw [ha]
   have hscalar (a : dualSemigroup Φ.lattice σ.val) :
       algebraMap ℂ (R(σ.val)) c * single a 1 = single a c := by
     rw [← Algebra.smul_def]
     simp
   cases side
-  · simp only [j, sideIndex, Bool.false_eq_true, ↓reduceIte, pivotForm,
-      projectiveLine.dehomogenize_coord_zero_add_smul]
+  · simp only [j, sideIndex, Bool.false_eq_true, ↓reduceIte, pivotForm]
+    rw [projectiveLine.dehomogenize_coord_zero_add_smul]
     simp only [map_add, map_mul, map_one, Polynomial.aeval_X, Polynomial.aeval_C,
-      AlgEquiv.commutes, hχ, mutationChartBinomial_eq, Bool.cond_false]
+      mutationChartBinomial_eq, Bool.cond_false]
     exact congrArg (1 + ·) (hscalar _)
-  · simp only [j, sideIndex, ↓reduceIte, pivotForm,
-      projectiveLine.dehomogenize_coord_one_add_smul]
-    simp only [map_add, Polynomial.aeval_X, Polynomial.aeval_C, AlgEquiv.commutes, hχ,
+  · simp only [j, sideIndex, ↓reduceIte, pivotForm]
+    rw [projectiveLine.dehomogenize_coord_one_add_smul]
+    simp only [map_add, Polynomial.aeval_X, Polynomial.aeval_C,
       mutationChartBinomial_eq, Bool.cond_true, add_comm]
 
 variable (h : ∀ τ : Φ.cones,

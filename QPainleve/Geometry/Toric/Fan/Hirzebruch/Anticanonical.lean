@@ -229,7 +229,8 @@ theorem exists_boundaryPrimes_of_hirzebruch_boundaryComplexity_zero (he : 0 ≤ 
 
 local notation "m" => LinearMap.toAddMonoidHom (b.coord 1)
 local notation "q" =>
-  Φ.characterRuling m (nonneg_or_nonpos_hirzebruch_ruling_character b e r hr)
+  (Iso.inv (Fan.finiteFanSchemeComplexIso Φ) ≫
+    Fan.characterRuling ℂ Φ m (nonneg_or_nonpos_hirzebruch_ruling_character b e r hr))
 local notation "I[" p "]" => vanishingIdeal (Closeds.mk (closure {(p : X)}) isClosed_closure)
 local notation "g[" p "]" => Scheme.IdealSheafData.subschemeι (I[p]) ≫ q
 

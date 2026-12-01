@@ -85,8 +85,9 @@ local notation "coordinatePoint[" t "]" =>
     (IsLocalRing.closedPoint ℂ : S)
 
 local notation "ruling[" Δ "," b "," a "," r "," hr "]" =>
-  Fan.characterRuling Δ (LinearMap.toAddMonoidHom (Basis.coord b 1))
-    (Fan.nonneg_or_nonpos_hirzebruch_ruling_character b a r hr)
+  (Iso.inv (Fan.finiteFanSchemeComplexIso Δ) ≫
+    Fan.characterRuling ℂ Δ (LinearMap.toAddMonoidHom (Basis.coord b 1))
+      (Fan.nonneg_or_nonpos_hirzebruch_ruling_character b a r hr))
 
 include hr in
 private theorem rulingCharacter_eq_or_eq_neg (hρ : ρ = r (pivotIndex)) :

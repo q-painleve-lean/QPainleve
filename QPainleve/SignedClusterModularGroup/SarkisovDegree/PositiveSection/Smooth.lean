@@ -52,8 +52,9 @@ local notation "obj[" F "," A "]" => @Prefunctor.obj _ sarkisovQuiver _ sarkisov
 local notation "coords[" T "," hT "," f "," g "]" =>
   LinearEquiv.symm (BlowupTower.picardMarking T hT f) (Additive.ofMul (pullback g H))
 local notation "ruling[" A "," b "," e "," r "," hr "]" =>
-  Fan.characterRuling (LogarithmicProjection.fan A) (LinearMap.toAddMonoidHom (Basis.coord b 1))
-    (Fan.nonneg_or_nonpos_hirzebruch_ruling_character b e r hr)
+  (Iso.inv (Fan.finiteFanSchemeComplexIso (LogarithmicProjection.fan A)) ≫
+    Fan.characterRuling ℂ (LogarithmicProjection.fan A) (LinearMap.toAddMonoidHom (Basis.coord b 1))
+      (Fan.nonneg_or_nonpos_hirzebruch_ruling_character b e r hr))
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {X Y : Scheme} [X.Over S] [SmoothOfRelativeDimension 2 (X ↘ S)]

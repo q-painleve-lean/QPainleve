@@ -359,7 +359,9 @@ theorem exists_quadric_resolution_of_corner_and_smooth_centers
   have hz₁' : (C[b',0,hΘ,s',hs']).repr z.1 1 = β + a - m j - m l := by
     simpa only [z, k₁, τq, R, ← pullback_comp, Category.assoc, Fan.algebraicRealization_over,
       ha, hm, m, sub_neg_eq_add, add_comm a β] using hz₁
-  let : X[Θ].IsProjectiveOver ℂ := Θ.isProjectiveOver_quadric b' hΘ hcΘ s' hs'
+  let := Θ.isProjectiveOver_quadric ℂ b' hΘ hcΘ s' hs'
+  let : X[Θ].IsProjectiveOver ℂ :=
+    Scheme.IsProjectiveOver.of_isClosedImmersion ℂ Θ.finiteFanSchemeComplexIso.inv
   have hpos : 0 < (C[b',0,hΘ,s',hs']).repr z.1 1 :=
     ((R.isLift.isClosedPointTower hV₀).hirzebruch_resolution_degree_bounds
       b' 0 hΘ hcΘ s' hs' (k₁.inv ≫ e.inv ≫ g)

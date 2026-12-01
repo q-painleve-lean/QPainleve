@@ -76,8 +76,9 @@ local notation "coordinatePoint[" t "]" =>
     (IsLocalRing.closedPoint ℂ : S)
 
 local notation "ruling[" Δ "," b "," a "," r "," hr "]" =>
-  Fan.characterRuling Δ (LinearMap.toAddMonoidHom (Basis.coord b 1))
-    (Fan.nonneg_or_nonpos_hirzebruch_ruling_character b a r hr)
+  (Iso.inv (Fan.finiteFanSchemeComplexIso Δ) ≫
+    Fan.characterRuling ℂ Δ (LinearMap.toAddMonoidHom (Basis.coord b 1))
+      (Fan.nonneg_or_nonpos_hirzebruch_ruling_character b a r hr))
 local notation "e'" => ite (onSection = true) ((e : ℤ) + 1) ((e : ℤ) - 1)
 
 variable {n : ℕ} {Y : Scheme} {T : BlowupTower X[Φ] (n + 1) Y}

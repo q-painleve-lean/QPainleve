@@ -41,8 +41,10 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 local notation "X" => Fan.algebraicRealization Φ
 local notation "S" => Spec (CommRingCat.of ℂ)
 local notation "P" => projectiveLine ℂ
-local notation "q" => Fan.characterRuling Φ (LinearMap.toAddMonoidHom (Basis.coord b 1))
+local notation "eΦ" => Fan.finiteFanSchemeComplexIso Φ
+local notation "q₀" => Fan.characterRuling ℂ Φ (LinearMap.toAddMonoidHom (Basis.coord b 1))
   (nonneg_or_nonpos_hirzebruch_ruling_character b e r hr)
+local notation "q" => (Iso.inv eΦ ≫ q₀)
 local notation "L[" a "]" => Functor.obj (InvertibleSheaf.toFixedRankOne P)
   (Proj.symmetricAlgebraTwistingBundle ℂ (Fin 2 → ℂ) a)
 local notation "F[" a "," b "]" => Functor.obj (FiniteLocallyFreeSheaf.toQuasicoherent P)
@@ -99,8 +101,9 @@ theorem exists_split_relativeProj_of_hirzebruch_boundaryComplexity_zero (he : 0 
     let : e.hom.IsOver (Spec (.of ℂ)) :=
       ⟨Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
     exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
-  have hq := smoothOfRelativeDimension_hirzebruch_characterRuling b e hΦ hc r hr
-  let : Smooth q := hq.smooth 1 _
+  have hq := smoothOfRelativeDimension_hirzebruch_characterRuling ℂ b e hΦ hc r hr
+  let : Smooth q₀ := hq.smooth 1 _
+  let : Smooth q := inferInstanceAs (Smooth (Iso.inv eΦ ≫ q₀))
   let C := Φ.hirzebruchPicardBasis b e hΦ r hr
   obtain ⟨M, hM⟩ := LineBundleClass.mk_surjective (C 1).toMul
   have hf (y : P) (hy : IsClosed ({y} : Set P)) :
@@ -141,14 +144,18 @@ theorem exists_toric_of_hirzebruch_boundaryComplexity_zero (he : 0 ≤ e)
   obtain ⟨a, d, g, u, hg, hu, hDu⟩ :=
     exists_split_relativeProj_of_hirzebruch_boundaryComplexity_zero b e hΦ hc r hr he hD hzero hK
   obtain ⟨Ψ, hΨ, hΨc, _, _, v, hv, hDv⟩ :=
-    exists_hirzebruch_model_of_split_twisting b Φ.lattice a d
+    exists_hirzebruch_model_of_split_twisting ℂ b Φ.lattice a d
   have hfield : u.inv ≫ X ↘ S = π[a,d] ≫ P ↘ S := by
     apply (cancel_epi u.hom).mp
     rw [Iso.hom_inv_id_assoc, ← Category.assoc, hu, Category.assoc, hg, comp_over (q) S]
-  refine ⟨Ψ, hΨ, hΨc, v ≪≫ u.symm, ?_, ?_⟩
-  · rw [Iso.trans_hom, Iso.symm_hom, Category.assoc, hfield, ← Category.assoc, hv, comp_over]
-  · rw [← hDu, Iso.trans_hom, Iso.symm_hom, ← comap_comp, Category.assoc, Iso.inv_hom_id,
-      Category.comp_id]
-    exact hDv
+  let eΨ := Ψ.finiteFanSchemeComplexIso
+  refine ⟨Ψ, hΨ, hΨc, eΨ.symm ≪≫ v ≪≫ u.symm, ?_, ?_⟩
+  · simp only [Iso.trans_hom, Iso.symm_hom, Category.assoc]
+    rw [hfield, ← Category.assoc v.hom, hv, comp_over, comp_over]
+  · rw [← hDu]
+    simp only [Iso.trans_hom, Iso.symm_hom, ← comap_comp, Category.assoc,
+      Iso.inv_hom_id, Category.comp_id]
+    rw [comap_comp, hDv,
+      Ψ.comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv]
 
 end TauCeti.Toric.Fan

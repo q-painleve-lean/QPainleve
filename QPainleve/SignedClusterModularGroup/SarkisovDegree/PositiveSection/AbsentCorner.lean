@@ -63,8 +63,9 @@ local notation "pt" => IsLocalRing.closedPoint ℂ
 local notation "length" p:arg =>
   @Quiver.Path.length _ Fan.LogarithmicProjection.sarkisovQuiver _ _ p
 local notation "ruling[" b "," e "," r "," h "]" =>
-  Fan.characterRuling _ (LinearMap.toAddMonoidHom (Basis.coord b 1))
-    (Fan.nonneg_or_nonpos_hirzebruch_ruling_character b e r h)
+  (Iso.inv (Fan.finiteFanSchemeComplexIso _) ≫
+    Fan.characterRuling ℂ _ (LinearMap.toAddMonoidHom (Basis.coord b 1))
+      (Fan.nonneg_or_nonpos_hirzebruch_ruling_character b e r h))
 
 private theorem absent_corner_nodal_refinement
     (b : Basis (Fin 2) ℤ N) (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)

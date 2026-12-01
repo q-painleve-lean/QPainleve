@@ -62,7 +62,8 @@ local notation "P[" p "]" => Additive.ofMul
   (@primeDivisorClass X _ _ (Φ.uniqueFactorizationMonoid_stalk_algebraicRealization hΦ) p)
 local notation "χ[" b "]" => LinearMap.toAddMonoidHom (Basis.coord b 1)
 local notation "f[" b "," e "," r "," hr "]" =>
-  Φ.characterRuling χ[b] (nonneg_or_nonpos_hirzebruch_ruling_character b e r hr)
+  (Φ.finiteFanSchemeComplexIso.inv ≫
+    Φ.characterRuling ℂ χ[b] (nonneg_or_nonpos_hirzebruch_ruling_character b e r hr))
 
 private theorem characterRuling_closed_fibers (b : Basis (Fin 2) ℤ N) (e : ℤ)
     (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (r : Fin 4 ≃ Φ.Ray)
@@ -74,7 +75,9 @@ private theorem characterRuling_closed_fibers (b : Basis (Fin 2) ℤ N) (e : ℤ
   have hχ : χ[b] ≠ 0 := by
     intro hh
     simpa [Basis.coord_apply] using DFunLike.congr_fun hh (b 1)
-  refine ⟨Φ.isDominant_characterRuling _ _ hχ, fun z hz ↦ ?_⟩
+  let := Φ.isDominant_characterRuling ℂ χ[b]
+    (nonneg_or_nonpos_hirzebruch_ruling_character b e r hr) hχ
+  refine ⟨inferInstanceAs (IsDominant f[b, e, r, hr]), fun z hz ↦ ?_⟩
   obtain ⟨a, ha, -⟩ := exists_hirzebruch_fiber_iso_with_degree b e hΦ hc r hr z hz
   exact ⟨a, ha⟩
 
@@ -109,12 +112,10 @@ private theorem exists_omitted_fiber_of_quadric_bisection (he : e = 0) (hn : n =
     exact fun h ↦ hone (add_eq_left.mp h.symm)
   have hsections := quadric_bisection_transverse_sections b hΦ hc r hr hD hK hs
     ((A.boundaryPrimeEquiv hD).injective.ne hst)
-  have hq : f[b', 0, r', hr'] = Φ.characterRuling (b.coord 0).toAddMonoidHom
-      (nonneg_or_nonpos_quadric_transverse_character b r hr) := by
-    have hχ : χ[b'] = (b.coord 0).toAddMonoidHom := by
-      ext x
-      simp [b', Basis.coord_apply]
-    congr
+  have hq : f[b', 0, r', hr'] = Φ.finiteFanSchemeComplexIso.inv ≫
+      Φ.characterRuling ℂ (b.coord 0).toAddMonoidHom
+        (nonneg_or_nonpos_quadric_transverse_character b r hr) :=
+    congrArg (Φ.finiteFanSchemeComplexIso.inv ≫ ·) (characterRuling_quadric_swap ℂ b r hr)
   have hdegree (j : ZMod n)
       (h : IsIso (J[prime[j].val].subschemeι ≫ f[b', 0, r', hr'])) :
       (Φ.hirzebruchPicardBasis b' 0 hΦ r' hr').repr P[prime[j]] 1 = 1 := by
@@ -272,10 +273,9 @@ theorem exists_hirzebruch_positive_complexity_reduction (he : 0 ≤ e)
         Ψ.smoothOfRelativeDimension_algebraicRealizationStructureMap hΨ
     have hr₁ : (fun j ↦ (r' j).primitiveGenerator) =
         ![b' 0, b' 1, -b' 0, (1 : ℤ) • b' 0 - b' 1] := by simpa only [one_zsmul] using hr'
-    let f := Ψ.characterRuling χ[b'] (nonneg_or_nonpos_hirzebruch_ruling_character b' 1 r' hr₁)
-    have hf : f.IsOver S :=
-      inferInstanceAs ((Ψ.characterRuling χ[b']
-        (nonneg_or_nonpos_hirzebruch_ruling_character b' 1 r' hr₁)).IsOver S)
+    let f := Ψ.finiteFanSchemeComplexIso.inv ≫
+      Ψ.characterRuling ℂ χ[b'] (nonneg_or_nonpos_hirzebruch_ruling_character b' 1 r' hr₁)
+    have hf : f.IsOver S := by dsimp only [f]; infer_instance
     obtain ⟨hfdom, hfiber⟩ := characterRuling_closed_fibers b' 1 hΨ hcΨ r' hr₁
     let : IsDominant f := hfdom
     have hFlat : Flat f := f.flat_of_isDominant_of_smooth (P₁ ↘ S)

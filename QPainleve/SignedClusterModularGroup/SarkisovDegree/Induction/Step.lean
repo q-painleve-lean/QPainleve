@@ -332,8 +332,9 @@ private theorem exists_path_with_smaller_marking_of_quadric
   let := hY
   let := hSmooth
   let := hInt
+  let := A.fan.isProjectiveOver_quadric ℂ b A.isRegular A.isComplete r hr
   let : A.fan.algebraicRealization.IsProjectiveOver ℂ :=
-    A.fan.isProjectiveOver_quadric b A.isRegular A.isComplete r hr
+    Scheme.IsProjectiveOver.of_isClosedImmersion ℂ A.fan.finiteFanSchemeComplexIso.inv
   have hpole : (A.fan.boundaryIdeal A.isComplete.nonempty_cones).comap T.toBase =
       J * hT.ramificationIdealSheafToBase ℂ := by
     rcases L with ⟨Φ, hreg, hc, l, hl, hdom, hpole⟩

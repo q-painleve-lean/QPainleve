@@ -42,6 +42,8 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {Φ : Fan i}
 
 local notation "X[" Δ "]" => Fan.algebraicRealization Δ
+local notation "ruling[" Δ "," m "," h "]" =>
+  (CategoryStruct.comp (Iso.inv (Fan.finiteFanSchemeComplexIso Δ)) (Fan.characterRuling ℂ Δ m h))
 local notation "I[" σ "]" => Scheme.Hom.ker (Fan.distinguishedPointHom _ σ)
 local notation "tower[" I "]" => BlowupTower.snoc BlowupTower.nil I
 local notation "rays[" Δ "]" => Set.range (Fan.Ray.primitiveGenerator (Phi := Δ))
@@ -102,16 +104,16 @@ theorem exists_hirzebruch_toric_link_resolution_of_absent_corner
         (h₁ : ∀ γ : Ψ.cones, (∀ x ∈ γ.val, 0 ≤ Ψ.lattice.realCharacter
           (b.coord 1).toAddMonoidHom x) ∨ ∀ x ∈ γ.val,
             Ψ.lattice.realCharacter (b.coord 1).toAddMonoidHom x ≤ 0),
-        Ψ.characterRuling (b.coord 1).toAddMonoidHom h₁
+        ruling[Ψ,(b.coord 1).toAddMonoidHom,h₁]
             (hU'.baseCenter (Fin.castAdd n (0 : Fin 1))) =
-          Φ.characterRuling (b.coord 1).toAddMonoidHom h₀ p) ∧
+          ruling[Φ,(b.coord 1).toAddMonoidHom,h₀] p) ∧
       (∀ (m : N →+ ℤ)
         (h₀ : ∀ γ : Φ.cones, (∀ x ∈ γ.val, 0 ≤ Φ.lattice.realCharacter m x) ∨
           ∀ x ∈ γ.val, Φ.lattice.realCharacter m x ≤ 0)
         (h₁ : ∀ γ : Ψ.cones, (∀ x ∈ γ.val, 0 ≤ Ψ.lattice.realCharacter m x) ∨
           ∀ x ∈ γ.val, Ψ.lattice.realCharacter m x ≤ 0) (j : Fin n),
-        Ψ.characterRuling m h₁ (hU'.baseCenter (j.natAdd 1)) =
-          Φ.characterRuling m h₀ (hT.baseCenter j)) ∧
+        ruling[Ψ,m,h₁] (hU'.baseCenter (j.natAdd 1)) =
+          ruling[Φ,m,h₀] (hT.baseCenter j)) ∧
       hU'.strictTransformCenterIndices (Ψ.rayBoundaryIdeal hΨ (r' 0)) =
         (hT.strictTransformCenterIndices (Φ.rayBoundaryIdeal hΦ (r 0))).map
           (Fin.natAddEmb 1) ∧
@@ -171,11 +173,20 @@ theorem exists_hirzebruch_toric_link_resolution_of_absent_corner
   · simp only [toBase_append, toBase_snoc, toBase_nil, Category.comp_id, htarget]
   · intro h₀ h₁
     rw [hfirst]
-    exact (Fan.characterRuling_distinguishedPointHom_eq_of_hirzebruch_link
+    change (Ψ.distinguishedPointHom τ ≫ ruling[Ψ,(b.coord 1).toAddMonoidHom,h₁]) _ =
+      (Φ.distinguishedPointHom σ ≫ ruling[Φ,(b.coord 1).toAddMonoidHom,h₀]) _
+    rw [Ψ.distinguishedPointHom_comp_finiteFanSchemeComplexIso_inv_assoc,
+      Φ.distinguishedPointHom_comp_finiteFanSchemeComplexIso_inv_assoc]
+    exact (Fan.characterRuling_distinguishedPointHom_eq_of_hirzebruch_link ℂ
       b d hd₀ hd₁ σ τ hσ hτ h₀ h₁ (IsLocalRing.closedPoint ℂ)).symm
   · intro m h₀ h₁ j
-    have hpoint := congrArg (fun f : X[F] ⟶ projectiveLine ℂ ↦ f (g'.inv (hU.baseCenter j)))
-      (s.comp_characterRuling_eq t m h₀ h₁)
+    have hrule : s.toFanHom.algebraicMap ≫ ruling[Φ,m,h₀] =
+        t.toFanHom.algebraicMap ≫ ruling[Ψ,m,h₁] := by
+      simpa only [Category.assoc,
+        s.toFanHom.finiteFanSchemeComplexIso_inv_comp_finiteFanSchemeHom_assoc,
+        t.toFanHom.finiteFanSchemeComplexIso_inv_comp_finiteFanSchemeHom_assoc] using
+        congrArg (F.finiteFanSchemeComplexIso.inv ≫ ·) (s.comp_characterRuling_eq ℂ t m h₀ h₁)
+    have hpoint := congrArg (fun f : X[F] ⟶ projectiveLine ℂ ↦ f (g'.inv (hU.baseCenter j))) hrule
     simpa only [Scheme.Hom.comp_apply, hpts j, htail j] using hpoint.symm
   · have hray : (r 0).primitiveGenerator = (r' 0).primitiveGenerator :=
       (congrFun hr 0).trans (hd₀.symm.trans (congrFun hr' 0).symm)

@@ -56,7 +56,8 @@ variable [(Φ.algebraicRealization).IsProjectiveOver ℂ]
 
 local notation "m" => LinearMap.toAddMonoidHom (b.coord 1)
 local notation "q" =>
-  Φ.characterRuling m (nonneg_or_nonpos_hirzebruch_ruling_character b e r hr)
+  (Φ.finiteFanSchemeComplexIso.inv ≫
+    Φ.characterRuling ℂ m (nonneg_or_nonpos_hirzebruch_ruling_character b e r hr))
 local notation "H" => Additive.toMul (AddEquiv.symm (projectiveLine.picardDegreeEquiv ℂ) 1)
 local notation "I[" p "]" => vanishingIdeal (Closeds.mk (closure {(p : X)}) isClosed_closure)
 local notation "g[" p "]" => Scheme.IdealSheafData.subschemeι (I[p]) ≫ q
@@ -209,20 +210,8 @@ theorem hirzebruch_ruling_fiber_of_degree_zero
     P p = C 0 ∧ I[p] = y.ker.comap q := by
   let := Φ.uniqueFactorizationMonoid_stalk_algebraicRealization hΦ
   have hdim := topologicalKrullDim_eq_of_smoothOfRelativeDimension (X ↘ S) (n := 2)
-  have hm := hirzebruch_ruling_character_ne_zero b
-  let hI := Φ.isEffectiveCartier_characterRuling_fiber m
-    (nonneg_or_nonpos_hirzebruch_ruling_character b e r hr) hm y hy
-  have hyC := (Scheme.Hom.isRelativeEffectiveCartier_ker_of_smoothOfRelativeDimension y hy)
-    |>.isEffectiveCartier
-  have hyH : (LineBundleClass.mk hyC.toInvertibleSheaf)⁻¹ = H := by
-    apply Additive.ofMul.injective
-    apply (projectiveLine.picardDegreeEquiv ℂ).injective
-    rw [projectiveLine.picardDegreeEquiv_apply, toMul_ofMul, projectiveLine.eulerDegree_inv,
-      LineBundleClass.eulerDegree_mk, y.eulerDegree_ker_of_smooth hy]
-    simp only [ofMul_toMul, AddEquiv.apply_symm_apply, neg_neg]
-  have hclass : (LineBundleClass.mk hI.toInvertibleSheaf)⁻¹ = (Additive.toMul (C 0)) := by
-    rw [Φ.hirzebruchPicardBasis_zero_eq_pullback_characterRuling b e hΦ r hr, ← hyH, pullback_inv,
-      hyC.pullback_mk_toInvertibleSheaf hI]
+  obtain ⟨hI, hclass⟩ :=
+    Φ.toLineBundleClass_hirzebruch_characterRuling_fiber b e hΦ r hr y hy
   let W := hI.toCartierDivisor.toWeilDivisor
   let cl := Scheme.CartierDivisor.weilToLineBundleClassHom X
   have hW : 0 ≤ W :=
@@ -233,7 +222,8 @@ theorem hirzebruch_ruling_fiber_of_degree_zero
   have hle := WeilDivisor.single_one_le_of_coeff_pos hW hpW
   have hcl : cl W = C 0 := by
     rw [Scheme.CartierDivisor.weilToLineBundleClassHom_toWeilDivisor,
-      hI.toLineBundleClass_toCartierDivisor, hclass, ofMul_toMul]
+      hI.toLineBundleClass_toCartierDivisor]
+    exact hclass
   have hprime := primeClass_eq_fiber_of_le b e hΦ r hr p hp W hle hcl
   have hzero : cl (W - Finsupp.single p 1) = 0 := by
     rw [map_sub, Scheme.CartierDivisor.weilToLineBundleClassHom_single, one_smul,

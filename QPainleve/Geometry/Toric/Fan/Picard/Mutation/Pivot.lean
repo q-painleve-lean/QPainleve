@@ -9,6 +9,7 @@ public import QPainleve.AlgebraicGeometry.Blowup.Exceptional.Class
 public import QPainleve.Geometry.Toric.Fan.Mutation.Blowup
 public import QPainleve.Geometry.Toric.Fan.Picard.Mutation.Basic
 
+import QPainleve.Geometry.Toric.Fan.Boundary.SelfIntersection
 import QPainleve.Geometry.Toric.Fan.Picard.Ruling
 import QPainleve.LinearAlgebra.Determinant.Dual
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.TensorProduct
@@ -40,8 +41,9 @@ local notation "v" => Ray.primitiveGenerator ρ
 local notation "m" => LinearMap.toAddMonoidHom (Basis.detDualEquiv b v)
 local notation "hs" => detCharacter_nonneg_or_nonpos Φ b
   (Ray.primitiveGenerator_ne_zero ρ) (Ray.hull_primitiveGenerator_mem ρ) hOpp
-local notation "r" => Φ.characterRuling m hs
-local notation "j" => pullback.fst r projectiveLineTorusι
+local notation "e" => Φ.finiteFanSchemeComplexIso
+local notation "r" => (Iso.inv e ≫ Φ.characterRuling ℂ m hs)
+local notation "j" => pullback.fst r (projectiveLineTorusι ℂ)
 local notation "I₀" => Ray.mutationPivotSourceIdeal b ρ hOpp c
 local notation "I₁" => Ray.mutationPivotTargetIdeal b ρ hOpp c
 local notation "π" => IdealSheafData.blowupToBase I₀ ≫ j
@@ -62,17 +64,18 @@ private theorem pivotPoint_over :
 
 local notation "F" => IdealSheafData.comap (Scheme.Hom.ker p) r
 
-local notation "hF" => Φ.isEffectiveCartier_characterRuling_fiber m hs
-  (pivotCharacter_ne_zero b ρ) p (pivotPoint_over c)
-
 /-- The ray-divisor class in the marked mutation formula is the class of the actual
 scheme fiber over the pivot point of the ruling. -/
 theorem Ray.exists_mutationFiberClass_eq_pivotFiber (hΦ : Φ.IsRegular) :
     ∃ hCartier : (F).IsEffectiveCartier,
       (Φ.mutationFiberClass b ρ hΦ).toMul = (LineBundleClass.mk hCartier.toInvertibleSheaf)⁻¹ := by
   let : Nonempty Φ.cones := ⟨ρ.toCone⟩
-  refine ⟨hF, ?_⟩
-  have hclass := Φ.toLineBundleClass_characterRuling_fiber m hs
+  let hI := Φ.isEffectiveCartier_characterRuling_fiber ℂ m hs
+    (pivotCharacter_ne_zero b ρ) p (pivotPoint_over c)
+  let hJ := hI.comap (Iso.inv e)
+  let he := comap_comp (Scheme.Hom.ker p) (Iso.inv e) (Φ.characterRuling ℂ m hs)
+  refine ⟨he.symm ▸ hJ, ?_⟩
+  have hclass := Φ.toLineBundleClass_characterRuling_fiber ℂ m hs
     (pivotCharacter_ne_zero b ρ) p (pivotPoint_over c) hΦ
   dsimp only at hclass
   rw [IsEffectiveCartier.toLineBundleClass_toCartierDivisor] at hclass
@@ -86,14 +89,20 @@ theorem Ray.exists_mutationFiberClass_eq_pivotFiber (hΦ : Φ.IsRegular) :
         Φ.characterToRayDivisor m := by
     funext u
     simp only [Pi.sub_apply, hcoeff, characterToRayDivisor_apply, max_zero_sub_max_neg_zero_eq_self]
-  have hmarked : Φ.mutationFiberClass b ρ hΦ =
-      Additive.ofMul (LineBundleClass.mk (hF).toInvertibleSheaf)⁻¹ := by
-    rw [mutationFiberClass_eq, hclass]
-    symm
+  let a := fun u : Φ.Ray ↦ max (b.det ![u.primitiveGenerator, v]) 0
+  have hcoeffs : Φ.rayChartDivisorToPicard ℂ hΦ (fun u ↦ max (m u.primitiveGenerator) 0) =
+      Φ.rayChartDivisorToPicard ℂ hΦ a := by
     apply sub_eq_zero.mp
     rw [← map_sub, hsub]
-    exact (Φ.exact_characterToRayDivisor_rayDivisorToPicard hΦ).apply_apply_eq_zero m
-  exact congrArg Additive.toMul hmarked
+    exact (Φ.exact_characterToRayDivisor_rayChartDivisorToPicard ℂ hΦ).apply_apply_eq_zero m
+  have hL : (LineBundleClass.mk hI.toInvertibleSheaf)⁻¹ =
+      (Φ.rayChartDivisorToPicard ℂ hΦ a).toMul := by
+    simpa only [toMul_ofMul] using congrArg Additive.toMul (hclass.trans hcoeffs)
+  have hRay := Φ.pullback_rayDivisorToPicard_of_rayPoints hΦ e
+    (Φ.finiteFanSchemeComplexIso_hom_rayBoundaryChartPoint hΦ) a
+  rw [mutationFiberClass_eq, mk_toInvertibleSheaf_congr _ hJ he,
+    ← hI.pullback_mk_toInvertibleSheaf hJ, ← pullback_inv, hL, ← hRay, pullback_comp,
+    Iso.inv_hom_id, pullback_id]
 
 private theorem pullback_blowupExceptionalClass_eq_div_mutationFiber
     (hΦ : Φ.IsRegular) {X Y : Scheme} (I : X.IdealSheafData) (J : Y.IdealSheafData)

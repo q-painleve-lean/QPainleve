@@ -37,11 +37,11 @@ namespace TauCeti.Toric.Fan
 private abbrev RulingBase := projectiveLine ℂ
 
 private abbrev rulingOpen (c : ℂ) : Bool → Scheme
-  | false => projectiveLineTorusFan.algebraicRealization
+  | false => (projectiveLineTorusFan.finiteFanScheme ℂ)
   | true => (mutationRulingComplement c).toScheme
 
 private abbrev rulingOpenι (c : ℂ) : (j : Bool) → rulingOpen c j ⟶ RulingBase
-  | false => projectiveLineTorusι
+  | false => (projectiveLineTorusι ℂ)
   | true => (mutationRulingComplement c).ι
 
 private theorem rulingOpen_covers (c : ℂˣ) (x : RulingBase) :
@@ -59,15 +59,15 @@ private theorem rulingOpen_covers (c : ℂˣ) (x : RulingBase) :
       p.support_ker.trans p.isClosedEmbedding.isClosed_range.closure_eq
     rw [hsupport] at hp
     obtain ⟨y, rfl⟩ := hp
-    have hpoint : projectiveLineTorusPoint (-c⁻¹) ≫ projectiveLineTorusι = p := by
+    have hpoint : projectiveLineTorusPoint ℂ (-c⁻¹) ≫ (projectiveLineTorusι ℂ) = p := by
       rw [projectiveLineTorusPoint_comp_projectiveLineTorusι, Units.val_neg]
-    exact ⟨false, projectiveLineTorusPoint (-c⁻¹) y, by
+    exact ⟨false, projectiveLineTorusPoint ℂ (-c⁻¹) y, by
       simpa only [rulingOpenι, Scheme.Hom.comp_apply] using
         congrArg (fun (g : Spec (CommRingCat.of ℂ) ⟶ RulingBase) ↦ g y) hpoint⟩
 
 private instance (c : ℂ) (j : Bool) : IsOpenImmersion (rulingOpenι c j) := by
   cases j
-  · exact inferInstanceAs (IsOpenImmersion projectiveLineTorusι)
+  · exact inferInstanceAs (IsOpenImmersion (projectiveLineTorusι ℂ))
   · exact inferInstanceAs (IsOpenImmersion (mutationRulingComplement c).ι)
 
 private structure RulingChart {X : Scheme} (r : X ⟶ RulingBase) (c : ℂ) (j : Bool) where
@@ -109,8 +109,8 @@ private abbrev complementBlowupChart {r : X ⟶ RulingBase} {U : X.Opens}
 
 private abbrev torusBlowupChart {r : X ⟶ RulingBase} {T Y : Scheme} {g : T ⟶ X}
     {a : Y ⟶ T} {ι : Y ⟶ I.blowup} (h : IsPullback a ι g I.blowupToBase)
-    {t : T ⟶ projectiveLineTorusFan.algebraicRealization}
-    (ht : IsPullback t g projectiveLineTorusι r) :
+    {t : T ⟶ (projectiveLineTorusFan.finiteFanScheme ℂ)}
+    (ht : IsPullback t g (projectiveLineTorusι ℂ) r) :
     RulingChart (I.blowupToBase ≫ r) c false :=
   ⟨Y, ι, a ≫ t, (h.paste_horiz ht).flip⟩
 
@@ -127,14 +127,16 @@ local notation "Ψ" => Φ.mutationFan b hv hp hOpp
 local notation "m" => LinearMap.toAddMonoidHom (Basis.detDualEquiv b v)
 local notation "h₀" => detCharacter_nonneg_or_nonpos Φ b hv hp hOpp
 local notation "h₁" => mutationDetCharacter_nonneg_or_nonpos Φ b hv hp hOpp
-local notation "r₀" => Φ.characterRuling m h₀
-local notation "r₁" => characterRuling Ψ m h₁
+local notation "r₀" => (Φ.finiteFanSchemeComplexIso.inv ≫ Φ.characterRuling ℂ m h₀)
+local notation "r₁" => (Iso.inv (Fan.finiteFanSchemeComplexIso Ψ) ≫ characterRuling ℂ Ψ m h₁)
 local notation "J₀" => Ray.mutationSourceCenterIdeal b ρ c
 local notation "J₁" => Ray.mutationTargetCenterIdeal b ρ hOpp c
 local notation "I₀" => Ray.mutationPivotSourceIdeal b ρ hOpp c
 local notation "I₁" => Ray.mutationPivotTargetIdeal b ρ hOpp c
-local notation "P₀" => Scheme.IdealSheafData.blowupToBase I₀ ≫ pullback.fst r₀ projectiveLineTorusι
-local notation "P₁" => Scheme.IdealSheafData.blowupToBase I₁ ≫ pullback.fst r₁ projectiveLineTorusι
+local notation "P₀" =>
+  Scheme.IdealSheafData.blowupToBase I₀ ≫ pullback.fst r₀ (projectiveLineTorusι ℂ)
+local notation "P₁" =>
+  Scheme.IdealSheafData.blowupToBase I₁ ≫ pullback.fst r₁ (projectiveLineTorusι ℂ)
 local notation "U₀" => mutationComplement Φ b h₀ (c : ℂ)
 local notation "U₁" => mutationComplement Ψ b h₁ (c : ℂ)
 local notation "R₀" => Scheme.IdealSheafData.blowupToBase J₀ ≫ r₀
@@ -154,13 +156,13 @@ private theorem targetCenter_comap_complement_isEffectiveCartier :
 
 private abbrev mutationSourceChart : (j : Bool) → RulingChart R₀ (c : ℂ) j
   | false => torusBlowupChart J₀ (ρ.isPullback_mutationPivotSourceBlowupι b hOpp c)
-      ((IsPullback.of_hasPullback r₀ projectiveLineTorusι).flip)
+      ((IsPullback.of_hasPullback r₀ (projectiveLineTorusι ℂ)).flip)
   | true => complementBlowupChart J₀ (Φ.isPullback_mutationComplementToRuling b h₀ (c : ℂ))
       (sourceCenter_comap_complement_isEffectiveCartier b ρ hOpp c)
 
 private abbrev mutationTargetChart : (j : Bool) → RulingChart R₁ (c : ℂ) j
   | false => torusBlowupChart J₁ (ρ.isPullback_mutationPivotTargetBlowupι b hOpp c)
-      ((IsPullback.of_hasPullback r₁ projectiveLineTorusι).flip)
+      ((IsPullback.of_hasPullback r₁ (projectiveLineTorusι ℂ)).flip)
   | true => complementBlowupChart J₁ ((Ψ).isPullback_mutationComplementToRuling b h₁ (c : ℂ))
       (targetCenter_comap_complement_isEffectiveCartier b ρ hOpp c)
 
@@ -199,7 +201,12 @@ private theorem mutationBlowupHom_agrees_on_overlap :
   have hq : (S true).ι ≫ (J₀).blowupToBase = (U₀).ι :=
     Scheme.IdealSheafData.blowupLift_blowupToBase _ _ _
   have hcompare : p ≫ P₀ = q ≫ (U₀).ι := by
-    rw [← hsource, ← hq, ← Category.assoc, ← Category.assoc, pullback.condition]
+    calc
+      _ = (p ≫ (S false).ι) ≫ (J₀).blowupToBase :=
+        (congrArg (p ≫ ·) hsource.symm).trans (Category.assoc _ _ _).symm
+      _ = (q ≫ (S true).ι) ≫ (J₀).blowupToBase :=
+        congrArg (· ≫ (J₀).blowupToBase) pullback.condition
+      _ = _ := (Category.assoc _ _ _).trans (congrArg (q ≫ ·) hq)
   let l := pullback.lift p q hcompare
   let f := p ≫ (E false).hom ≫ (T false).ι
   let g := q ≫ (E true).hom
@@ -245,8 +252,13 @@ private theorem mutationBlowupHom_comp_ruling : M ≫ R₁ = R₀ := by
   have H := mutationChart_ι_mutationBlowupHom b ρ hOpp c j
   -- The cover uses the two chosen representatives of the ruling pullbacks.
   change (S j).ι ≫ M ≫ R₁ = (S j).ι ≫ R₀
-  rw [← Category.assoc, H, Category.assoc, (T j).isPullback.w, ← Category.assoc,
-    mutationBlowupChartIso_hom_toRuling, ← (S j).isPullback.w]
+  calc
+    _ = (E j).hom ≫ (T j).ι ≫ R₁ := (reassoc_of% H) R₁
+    _ = (E j).hom ≫ (T j).toRuling ≫ rulingOpenι (c : ℂ) j :=
+      congrArg ((E j).hom ≫ ·) (T j).isPullback.w
+    _ = (S j).toRuling ≫ rulingOpenι (c : ℂ) j :=
+      (reassoc_of% mutationBlowupChartIso_hom_toRuling b ρ hOpp c j) _
+    _ = _ := (S j).isPullback.w.symm
 
 private theorem isIso_mutationBlowupHom : IsIso M := by
   rw [← MorphismProperty.isomorphisms.iff]
@@ -340,8 +352,9 @@ theorem Ray.mutationBlowupIso_projected_eq_iff (ρ : Φ.Ray) (b : Basis (Fin 2) 
   let W := mutationComplement targetFan b hTarget (c : ℂ)
   let complementIso := Φ.mutationComplementIso b (c : ℂ) nonzero memCone hOpp
   let character := LinearMap.toAddMonoidHom (b.detDualEquiv ρ.primitiveGenerator)
-  let f := Φ.characterRuling character hSource
-  let g := characterRuling targetFan character hTarget
+  let f := Φ.finiteFanSchemeComplexIso.inv ≫ Φ.characterRuling ℂ character hSource
+  let g := targetFan.finiteFanSchemeComplexIso.inv ≫
+    characterRuling ℂ targetFan character hTarget
   let y : U.toScheme := ⟨I.blowupToBase q, hq⟩
   have hqy := ρ.mutationBlowupIso_apply_over_complement b hOpp c q y rfl
   have hr (z : I.blowup) : g (J.blowupToBase (G.hom z)) = f (I.blowupToBase z) :=
@@ -372,9 +385,9 @@ local notation "ex" I:arg => comap I (blowupToBase I)
 private theorem comap_pivotFiber_exceptional_at_torus :
     ((p).ker.comap R₀).comap (S false).ι =
       (ex(J₀) * (ex(J₁)).comap (G).hom).comap (S false).ι := by
-  rw [comap_mul, ← comap_comp (ex(J₁)),
-    ← comap_comp (p).ker, ← Category.assoc,
-    ρ.mutationPivotSourceBlowupι_blowupToBase,
+  have hprojection := congrArg (· ≫ r₀) (ρ.mutationPivotSourceBlowupι_blowupToBase b hOpp c)
+  rw [comap_mul, ← comap_comp (ex(J₁)), ← comap_comp (p).ker,
+    ← Category.assoc (S false).ι, hprojection,
     ρ.mutationPivotSourceBlowupι_comp_mutationBlowupIso_hom, comap_comp (ex(J₁))]
   have hSourceExc : (ex(J₀)).comap (S false).ι = ex(I₀) :=
     ρ.comap_exceptionalIdeal_mutationPivotSourceBlowupι b hOpp c

@@ -53,8 +53,9 @@ local notation "rankTwo[" b "]" => Eq.trans (finrank_eq_card_basis b) (Fintype.c
 local notation "X[" Φ "]" => Fan.algebraicRealization Φ
 local notation "f[" Φ "]" => (X[Φ] ↘ S)
 local notation "ruling[" Φ "," b "," e "," r "," hr "]" =>
-  Fan.characterRuling Φ (LinearMap.toAddMonoidHom (Basis.coord b 1))
-    (Fan.nonneg_or_nonpos_hirzebruch_ruling_character b e r hr)
+  (Iso.inv (Fan.finiteFanSchemeComplexIso Φ) ≫
+    Fan.characterRuling ℂ Φ (LinearMap.toAddMonoidHom (Basis.coord b 1))
+      (Fan.nonneg_or_nonpos_hirzebruch_ruling_character b e r hr))
 local notation "line[" T "," hT "," f "," g "]" =>
   LinearEquiv.symm (BlowupTower.picardMarking T hT f) (Additive.ofMul (pullback g H))
 

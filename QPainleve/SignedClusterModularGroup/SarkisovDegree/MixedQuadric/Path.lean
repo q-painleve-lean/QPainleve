@@ -243,8 +243,11 @@ theorem exists_sarkisov_path_of_quadric_corner_and_smooth_centers
   obtain ⟨path⟩ := exists_mixed_quadric_path A hF s t q hq d ρ c' hOpp hcΨ L rfl
     (heq_of_eq hq'.symm) M B rfl rfl τ p HEq.rfl hμ' (heq_of_eq hp')
   -- The transported marking computes the degree at exactly the last vertex.
+  let := Θ.isProjectiveOver_quadric ℂ b' hΘ hcΘ r₂ hr₂
+  have hP : (Θ.algebraicRealization).IsProjectiveOver ℂ :=
+    Scheme.IsProjectiveOver.of_isClosedImmersion ℂ Θ.finiteFanSchemeComplexIso.inv
   refine ⟨B, path, b', r₂, hr₂, W, U', hU', e', l', hidx, rfl,
-    Θ.isProjectiveOver_quadric b' hΘ hcΘ r₂ hr₂, ?_⟩
+    hP, ?_⟩
   simpa only [e', Iso.trans_inv, Category.assoc, Fan.algebraicRealization_over] using
     And.intro hg' (And.intro hbir' (And.intro hUpole ⟨ha', hβ', horders, hpos⟩))
 

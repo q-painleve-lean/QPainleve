@@ -33,8 +33,9 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 
 local notation "fiber[" t "]" => (![1, 3] : Fin 2 → Fin 4) t
 local notation "ruling[" b "," r "," h "]" =>
-  Φ.characterRuling (LinearMap.toAddMonoidHom (Basis.coord b 1))
-    (nonneg_or_nonpos_hirzebruch_ruling_character b e r h)
+  (Φ.finiteFanSchemeComplexIso.inv ≫
+    Φ.characterRuling ℂ (LinearMap.toAddMonoidHom (Basis.coord b 1))
+      (nonneg_or_nonpos_hirzebruch_ruling_character b e r h))
 local notation "baseMap[" t "]" =>
   ite (t = (0 : Fin 2)) (𝟙 (projectiveLine ℂ)) (Iso.hom (projectiveLine.coordinateSwap ℂ))
 
@@ -69,10 +70,11 @@ theorem exists_hirzebruch_picardBasis_ruling_of_fiber [Nonempty Φ.cones]
     ext x
     simp [hcoord]
   have hsign := hneg ▸ nonneg_or_nonpos_hirzebruch_ruling_character d e s hs
-  have heq : ruling[d,s,hs] = Φ.characterRuling (-(b.coord 1).toAddMonoidHom) hsign := by
-    congr 1
-  rw [heq, Φ.characterRuling_neg _ (nonneg_or_nonpos_hirzebruch_ruling_character b e r hr) hsign]
-  simp
+  have heq : ruling[d,s,hs] = Φ.finiteFanSchemeComplexIso.inv ≫
+      Φ.characterRuling ℂ (-(b.coord 1).toAddMonoidHom) hsign :=
+    congrArg (Φ.finiteFanSchemeComplexIso.inv ≫ ·) (by congr 1)
+  rw [heq, Φ.characterRuling_neg ℂ _ (nonneg_or_nonpos_hirzebruch_ruling_character b e r hr) hsign]
+  simp [Category.assoc]
 
 include hr in
 /-- A corner on the section numbered two admits a marking with that corner on the

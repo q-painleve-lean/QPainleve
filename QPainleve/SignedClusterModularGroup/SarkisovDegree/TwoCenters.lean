@@ -135,9 +135,15 @@ private theorem first_oppositeCenter_of_mutation
 
 local notation "m" => LinearMap.toAddMonoidHom (b.detDualEquiv v)
 local notation "hru" => Φ.detCharacter_nonneg_or_nonpos b hv hp hop
-local notation "f" => Φ.characterRuling m hru
+local notation "f" => (Φ.finiteFanSchemeComplexIso.inv ≫ Φ.characterRuling ℂ m hru)
 local notation "rulingPoint[" c "]" =>
   projectiveLine.polynomialPoint ℂ (RingHom.id ℂ) 0 (-(↑c⁻¹ : ℂ))
+
+private theorem quadric_source_center_on_pivot_fiber (c : ℂˣ) :
+    center[r 0,c] ≫ f = rulingPoint[c] := by
+  simp only [Category.assoc, Iso.hom_inv_id_assoc]
+  exact (r 0).binomialCenter_comp_characterRuling ℂ hru rankTwo
+    (b.detDualEquiv_self v) ((r 0).surjective_detCharacter b) c
 
 include hr in
 private theorem quadric_opposite_center_on_pivot_fiber (c : ℂˣ) :
@@ -155,8 +161,8 @@ private theorem quadric_opposite_center_on_pivot_fiber (c : ℂˣ) :
     apply congrArg (· ≫ Φ.finiteFanSchemeComplexIso.hom)
     convert hneg using 1
     congr 1
-  rw [he]
-  exact (r 2).binomialCenter_comp_characterRuling hru rankTwo hz
+  rw [he, Category.assoc, Iso.hom_inv_id_assoc]
+  exact (r 2).binomialCenter_comp_characterRuling ℂ hru rankTwo hz
     ((r 0).surjective_detCharacter b) c
 
 local notation "swappedBasis" => b.reindex (Equiv.swap 0 1)
@@ -198,19 +204,21 @@ private theorem quadric_mutationRuling_ne_of_lt_sum_first_base_orders
     fin_cases k <;>
       simp [bs, hv₀, Basis.coord_apply,
         -Basis.detDualEquiv_apply, Basis.detDualEquiv_self, Basis.detDualEquiv_apply_basis_zero_one]
-  have hf : Φ.characterRuling (bs.coord 0).toAddMonoidHom
-      (Φ.nonneg_or_nonpos_quadric_transverse_character bs rs hrs) = f := by congr
-  have ht : Φ.characterRuling (bs.coord 0).toAddMonoidHom
-      (Φ.nonneg_or_nonpos_quadric_transverse_character bs rs hrs) (hT.baseCenter j) ∈
+  let q := Φ.finiteFanSchemeComplexIso.inv ≫ Φ.characterRuling ℂ (bs.coord 0).toAddMonoidHom
+    (Φ.nonneg_or_nonpos_quadric_transverse_character bs rs hrs)
+  have hf : q = f := by dsimp only [q]; congr
+  have ht : q (hT.baseCenter j) ∈
         Set.range (rulingPoint[c]) := by
     rw [hf, hj]
-    exact ⟨pt, (congrArg (fun k : Spec (.of ℂ) ⟶ projectiveLine ℂ ↦ k pt)
-      ((r 0).binomialCenter_comp_characterRuling hru rankTwo
-        (b.detDualEquiv_self v) ((r 0).surjective_detCharacter b) c)).symm⟩
+    refine ⟨pt, ?_⟩
+    exact (congrArg (fun k : S ⟶ projectiveLine ℂ ↦ k pt)
+      (quadric_source_center_on_pivot_fiber b r hr c).symm).trans
+      (Scheme.Hom.comp_apply center[r 0,c] f pt)
   have hne := hT.ne_quadric_transverse_ruling_of_lt_sum_first_base_orders
     bs hΦ hc rs hrs g hg hjl hjfirst hlfirst (-c⁻¹)
       (by simpa only [Units.val_neg] using ht)
   dsimp only at hne
+  change _ → q _ ≠ q _ at hne
   rw [hα, hf] at hne
   exact hne hsum
 
@@ -334,10 +342,11 @@ theorem exists_quadric_resolution_of_two_smooth_centers
     have hd := mul_eq_one_iff_eq_inv.mp hdc
     apply hne
     rw [hj, hl, hd]
-    exact congrArg (fun a : Spec (.of ℂ) ⟶ projectiveLine ℂ ↦ a pt)
-      (((r 0).binomialCenter_comp_characterRuling hru rankTwo
-        (b.detDualEquiv_self v) ((r 0).surjective_detCharacter b) c).trans
-        (quadric_opposite_center_on_pivot_fiber b r hr c).symm)
+    exact (Scheme.Hom.comp_apply center[r 0,c] f pt).symm.trans
+      ((congrArg (fun a : S ⟶ projectiveLine ℂ ↦ a pt)
+        ((quadric_source_center_on_pivot_fiber b r hr c).trans
+          (quadric_opposite_center_on_pivot_fiber b r hr c).symm)).trans
+        (Scheme.Hom.comp_apply center[r 2,c⁻¹] f pt))
   obtain ⟨Z, U, hU, e, hmap, hg₁, hbir₁, hrev, hcenters, ha, hb, hm, hmrest⟩ :=
     hT.exists_hirzebruchOne_resolution_of_quadric_mutation b hΦ hc r hr g hg hbir c j hj hjfirst
   obtain ⟨hL, hLfirst⟩ :=

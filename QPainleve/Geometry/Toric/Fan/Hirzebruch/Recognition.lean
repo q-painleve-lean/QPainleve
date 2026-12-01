@@ -40,15 +40,16 @@ local notation "X" => Fan.algebraicRealization Φ
 local notation "S" => Spec (CommRingCat.of ℂ)
 local notation "L" => projectiveLine ℂ
 local notation "p[" k "]" => projectiveLine.polynomialPoint ℂ (RingHom.id ℂ) k 0
+local notation "eΦ" => Fan.finiteFanSchemeComplexIso Φ
 local notation "b'" => b.reindex (Equiv.swap 0 1)
 local notation "r'" => Equiv.trans (Equiv.trans (Equiv.swap (0 : Fin 4) 1) (Equiv.swap 2 3)) r
 local notation "hr'" => quadric_swapped_generators b r hr
 local notation "q₀" =>
-  Fan.characterRuling Φ (LinearMap.toAddMonoidHom (Basis.coord b 0))
-    (nonneg_or_nonpos_quadric_transverse_character b r hr)
+  (Iso.inv eΦ ≫ Fan.characterRuling ℂ Φ (LinearMap.toAddMonoidHom (Basis.coord b 0))
+    (nonneg_or_nonpos_quadric_transverse_character b r hr))
 local notation "q₁" =>
-  Fan.characterRuling Φ (LinearMap.toAddMonoidHom (Basis.coord b 1))
-    (nonneg_or_nonpos_hirzebruch_ruling_character b 0 r hr)
+  (Iso.inv eΦ ≫ Fan.characterRuling ℂ Φ (LinearMap.toAddMonoidHom (Basis.coord b 1))
+    (nonneg_or_nonpos_hirzebruch_ruling_character b 0 r hr))
 
 variable {D : Φ.algebraicRealization.IdealSheafData} [AlgebraicGeometry.IsReduced D.subscheme]
   (hD : D.IsEffectiveCartier)
@@ -81,7 +82,7 @@ private theorem exists_eq_four_ruling_fibers [Φ.algebraicRealization.IsProjecti
     (D.boundaryPrimeEmbedding t) (hdeg t (by simpa only [zero_smul, zero_add] using ht))
   obtain ⟨c, d, hcd, hc', hd, hD'⟩ :=
     exists_ruling_fiber_pair_of_hirzebruch_boundary b 0 hΦ hc r hr hD hzero hst hf
-  rw [characterRuling_quadric_swap b r hr] at hA hA'
+  rw [characterRuling_quadric_swap ℂ b r hr] at hA hA'
   have haa' : a ≠ a' := by
     intro he
     have h := congrArg (fun J : (X).IdealSheafData ↦ (J.support : Set X))
@@ -105,7 +106,9 @@ theorem exists_toric_of_quadric_boundary_complexity_zero (hzero : D.boundaryComp
     ∃ e : X ≅ X, e.hom ≫ (X ↘ S) = (X ↘ S) ∧ (Φ.boundaryIdeal inferInstance).comap e.hom = D := by
   intro hSmooth hK
   let := hSmooth
-  let : (Φ.algebraicRealization).IsProjectiveOver ℂ := isProjectiveOver_quadric b hΦ hc r hr
+  let : (Φ.finiteFanScheme ℂ).IsProjectiveOver ℂ := isProjectiveOver_quadric ℂ b hΦ hc r hr
+  let : (Φ.algebraicRealization).IsProjectiveOver ℂ :=
+    Scheme.IsProjectiveOver.of_isClosedImmersion ℂ (Iso.inv eΦ)
   obtain ⟨a, a', c, c', ha, hc', ha₀, ha₁, hc₀, hc₁, hD'⟩ :=
     exists_eq_four_ruling_fibers b hΦ hc r hr hD hzero hK
   obtain ⟨g, hg₀, hg₁⟩ := projectiveLine.exists_linearEquiv_comp_eq_coordinatePoints ha₀ ha₁ ha
@@ -115,7 +118,10 @@ theorem exists_toric_of_quadric_boundary_complexity_zero (hzero : D.boundaryComp
   have over (m : (Fin 2 → ℂ) ≃ₗ[ℂ] (Fin 2 → ℂ)) :
       (Proj.symmetricAlgebraMapIso ℂ m).hom ≫ (L ↘ S) = (L ↘ S) := by
     rw [SymmetricAlgebra.over_eq_projToSpec, Proj.symmetricAlgebraMapIso_hom_projToSpec]
-  have hp := isPullback_quadric_characterRulings b hΦ hc r hr
+  have hp : IsPullback q₀ q₁ (L ↘ S) (L ↘ S) :=
+    (isPullback_quadric_characterRulings ℂ b hΦ hc r hr).of_iso'
+      (Iso.symm eΦ) (Iso.refl _) (Iso.refl _) (Iso.refl _)
+      (by simp) (by simp) (by simp) (by simp)
   have hp' : IsPullback (q₀ ≫ u.hom) (q₁ ≫ v.hom) (L ↘ S) (L ↘ S) :=
     hp.of_iso' (Iso.refl _) u.symm v.symm (Iso.refl _)
       (by simp) (by simp) (by simpa using u.inv_comp_eq.mpr (over g).symm)
@@ -126,8 +132,12 @@ theorem exists_toric_of_quadric_boundary_complexity_zero (hzero : D.boundaryComp
   have hker {y z : S ⟶ L} (f : L ≅ L) (hf : y ≫ f.hom = z) :
       z.ker.comap f.hom = y.ker := hf ▸ Scheme.Hom.comap_ker_comp_of_isClosedImmersion y f.hom
   refine ⟨e, ?_, ?_⟩
-  · rw [← comp_over q₀ S, reassoc_of% e₀, over g]
-  · rw [boundaryIdeal_eq_four_coordinate_fibers b hΦ hc r hr, hD']
+  · rw [← comp_over q₀ S, ← Category.assoc e.hom, e₀, Category.assoc, over g]
+  · have hFour := congrArg (fun I ↦ I.comap (Iso.inv eΦ))
+      (boundaryIdeal_eq_four_coordinate_fibers ℂ b hΦ r hr)
+    simp only [Φ.comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv,
+      comap_mul, ← comap_comp] at hFour
+    rw [hFour, hD']
     simp only [comap_mul, ← comap_comp, e₀, e₁]
     simp only [comap_comp, hker u hg₀, hker u hg₁, hker v hk₀, hker v hk₁]
 
