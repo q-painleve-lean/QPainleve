@@ -15,6 +15,7 @@ public import TauCeti.AlgebraicGeometry.IdealSheaf.VanishingIdeal
 
 import Mathlib.Algebra.BigOperators.Associated
 import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Reduced
+import QPainleve.AlgebraicGeometry.IdealSheaf.ClosedImmersion
 import QPainleve.AlgebraicGeometry.IdealSheaf.Restriction
 import QPainleve.AlgebraicGeometry.IdealSheaf.VanishingIdeal
 import QPainleve.Geometry.Toric.BaseChange.Subfan
@@ -70,6 +71,19 @@ instance isReduced_toricBoundary (h₀ : Nonempty Φ.cones) :
   rw [toricBoundaryIdeal]
   dsimp only
   infer_instance
+
+/-- A nonzero cone's distinguished section over a field lies in the toric boundary. -/
+theorem toricBoundaryIdeal_le_ker_distinguishedSection (k : Type u) [Field k]
+    (σ : Φ.cones) (h₀ : σ.val ≠ ⊥) :
+    Φ.toricBoundaryIdeal k ⟨σ⟩ ≤ (Φ.distinguishedSection (R := k) σ).ker := by
+  let s := Φ.distinguishedSection (R := k) σ
+  rw [s.ker_eq_vanishingIdeal_support, ← le_support_iff_le_vanishingIdeal,
+    SetLike.coe_subset_coe.symm, Φ.support_toricBoundaryIdeal k,
+    s.support_ker, s.isClosedEmbedding.isClosed_range.closure_eq]
+  rintro _ ⟨x, rfl⟩ hx
+  have hle := (Φ.distinguishedSection_mem_range_affineChartι_iff (R := k) σ
+    ⟨⊥, Φ.bot_mem σ.property⟩ x).mp hx
+  exact h₀ (le_bot_iff.mp hle)
 
 variable [IsDomain R] [IsNoetherianRing R] (hΦ : Φ.IsRegular)
 

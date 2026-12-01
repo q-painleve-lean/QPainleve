@@ -116,10 +116,8 @@ theorem IsSubdivision.exists_common_toric_internal_factorization
   let : Nonempty Ψ.cones := hc'.nonempty_cones
   have hN : Module.finrank ℤ N = 2 :=
     (Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)
-  let : IsModification π[H] := by
-    have := H.isModification_finiteFanSchemeHom ℂ hΦ hΨ hc.nonempty_cones hN
-    rw [H.toFanHom.algebraicMap_eq_finiteFanSchemeHom]
-    infer_instance
+  let : IsModification π[H] :=
+    H.isModification_algebraicMap hΦ hΨ hc.nonempty_cones hN
   let : IsModification g := IsModification.of_comp_right g π[H]
   let : g.IsOver S := ⟨by
     rw [Ψ.algebraicRealization_over,
@@ -162,10 +160,8 @@ theorem IsSubdivision.exists_lift_of_toric_internal_factorization
   subst Ω
   have hN : Module.finrank ℤ N = 2 :=
     (Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)
-  let : IsModification π[H] := by
-    have := H.isModification_finiteFanSchemeHom ℂ hΦ hΨ hc.nonempty_cones hN
-    rw [H.toFanHom.algebraicMap_eq_finiteFanSchemeHom]
-    infer_instance
+  let : IsModification π[H] :=
+    H.isModification_algebraicMap hΦ hΨ hc.nonempty_cones hN
   let : IsModification (g ≫ π[H]) := hfg.symm ▸ ‹IsModification f›
   let : IsModification g := IsModification.of_comp_right g π[H]
   let : IsIntegral A.1 := Θ.isIntegral_internalBlowupTower b r c hΘ

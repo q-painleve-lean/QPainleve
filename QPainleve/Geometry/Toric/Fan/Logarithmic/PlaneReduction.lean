@@ -117,10 +117,7 @@ theorem exists_common_nodal_plane_reduction
       letI : SmoothOfRelativeDimension 2 (X[Φ j] ↘ S) :=
         hRank ▸ (Φ j).smoothOfRelativeDimension_algebraicRealizationStructureMap (hΦ j)
       letI : Nonempty (Φ j).cones := (hcΦ j).nonempty_cones
-      let hB := ((Φ j).comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv
-          (hcΦ j).nonempty_cones ▸
-        ((Φ j).isEffectiveCartier_toricBoundaryIdeal ℂ (hΦ j)).comap
-          (Φ j).finiteFanSchemeComplexIso.inv)
+      let hB := (Φ j).isEffectiveCartier_boundaryIdeal (hΦ j) (hcΦ j).nonempty_cones
       ∃ (ω : hB.toInvertibleSheaf ≅ canonicalBundle ℂ X[Φ j] 2)
         (hTotal : ((B[Φ j,hcΦ j]).comap (f j)).IsEffectiveCartier)
         (hRam : letI := SmoothOfRelativeDimension.smooth 2 (X ↘ S)

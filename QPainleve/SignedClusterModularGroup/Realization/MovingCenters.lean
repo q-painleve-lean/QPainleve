@@ -100,14 +100,7 @@ private theorem exists_marking_of_same_contracted_rays
       ∀ a : L, (μ[d]).symm (Additive.ofMul (LineBundleClass.pullback proj (g a).toMul)) =
         Q.inclusion a := by
   let : Q.fan.algebraicRealization.IsProjectiveOver ℂ :=
-    by
-      let : (Q.fan.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
-        Q.fan.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
-          Q.regular Q.complete b
-      let e := Q.fan.finiteFanSchemeComplexIso
-      let : e.hom.IsOver (Spec (.of ℂ)) :=
-        ⟨Q.fan.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
-      exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
+    Q.fan.isProjectiveOver_algebraicRealization_of_isComplete Q.regular Q.complete b
   let : SmoothOfRelativeDimension 2 (M.surface ↘ SpecC) := M.smooth
   let : M.surface.IsProjectiveOver ℂ := M.projective
   have hc : a.symm.hom ≫ T.toBase ≫ (M.surface ↘ SpecC) =
@@ -237,10 +230,7 @@ private theorem exists_descended_numbering [PrestableFamily (E.subscheme ↘ Spe
     rw [← radical_comap_of_isOpenImmersion (E.comap U.toBase) e.hom, ← comap_comp, hrad]
   let : IsNoetherian X := isNoetherian_of_finiteType (X ↘ SpecC)
   let hF : R[d].IsEffectiveCartier := hR ▸ (hU.radical_comap_toBase hCart hN).1.comap e.hom
-  let hI := (Q.fan.comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv
-      Q.complete.nonempty_cones ▸
-    (Q.fan.isEffectiveCartier_toricBoundaryIdeal ℂ Q.regular).comap
-      Q.fan.finiteFanSchemeComplexIso.inv)
+  let hI := Q.fan.isEffectiveCartier_boundaryIdeal Q.regular Q.complete.nonempty_cones
   have hK := Fan.canonicalClass_internalBlowupTower b Q.rays centers[d] Q.regular hI hF
     (Q.fan.canonicalClass_boundaryIdeal Q.regular Q.complete b hI)
   let C₀ := isoB.mapNodalCycleNumbering Q.cycle

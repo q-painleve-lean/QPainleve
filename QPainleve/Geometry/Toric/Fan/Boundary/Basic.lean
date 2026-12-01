@@ -8,7 +8,7 @@ module
 public import Mathlib.AlgebraicGeometry.IdealSheaf.Functorial
 public import Mathlib.RingTheory.RegularLocalRing.Defs
 public import QPainleve.AlgebraicGeometry.OrderOfVanishing.Base
-public import QPainleve.Geometry.Toric.BaseChange.Boundary
+public import QPainleve.Geometry.Toric.BaseChange.Boundary.Basic
 public import QPainleve.Geometry.Toric.Fan.FunctionField
 public import QPainleve.Geometry.Toric.Fan.Boundary.Ray.GenericPoint
 public import QPainleve.Geometry.Toric.Fan.Ray
@@ -559,6 +559,13 @@ theorem comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv
     (Φ.toricBoundaryIdeal ℂ h₀).comap Φ.finiteFanSchemeComplexIso.inv = Φ.boundaryIdeal h₀ := by
   rw [← Φ.comap_boundaryIdeal_finiteFanSchemeComplexIso h₀, ← Scheme.IdealSheafData.comap_comp,
     Iso.inv_hom_id, Scheme.IdealSheafData.comap_id]
+
+/-- The reduced boundary of a nonempty regular fan in its complex realization is Cartier. -/
+theorem isEffectiveCartier_boundaryIdeal (Φ : Fan i) (hΦ : Φ.IsRegular)
+    (h₀ : Nonempty Φ.cones) : (Φ.boundaryIdeal h₀).IsEffectiveCartier := by
+  let : Nonempty Φ.cones := h₀
+  rw [← Φ.comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv h₀]
+  exact (Φ.isEffectiveCartier_toricBoundaryIdeal ℂ hΦ).comap Φ.finiteFanSchemeComplexIso.inv
 
 private theorem exists_boundarySubschemeComplexIso (Φ : Fan i) (h₀ : Nonempty Φ.cones) :
     ∃ e : (Φ.toricBoundaryIdeal ℂ h₀).subscheme ≅ (Φ.boundaryIdeal h₀).subscheme,

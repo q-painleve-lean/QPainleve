@@ -65,14 +65,8 @@ theorem isExceptionalCurveOfFirstKind_internalBlowupRay_iff
   let : SmoothOfRelativeDimension 2 (Z ↘ S) :=
     (algebraicRealization_over Φ).symm ▸
       (rankTwo ▸ Φ.smoothOfRelativeDimension_algebraicRealizationStructureMap hΦ)
-  let : (Z).IsProjectiveOver ℂ := by
-    let : (Φ.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
-      Φ.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
-        hΦ hc b
-    let e := Φ.finiteFanSchemeComplexIso
-    let : e.hom.IsOver (Spec (.of ℂ)) :=
-      ⟨Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
-    exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
+  let : (Z).IsProjectiveOver ℂ :=
+    Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
   let : IsIntegral Z := inferInstance
   let : Y[c].Over S := ⟨(T[c]).toBase ≫ Z ↘ S⟩
   let : Y[d].Over S := ⟨(T[d]).toBase ≫ Z ↘ S⟩
@@ -169,21 +163,12 @@ theorem exists_matching_nodal_boundary_blowdown
   let : SmoothOfRelativeDimension 2 (Z ↘ S) :=
     (algebraicRealization_over Φ).symm ▸
       (rankTwo ▸ Φ.smoothOfRelativeDimension_algebraicRealizationStructureMap hΦ)
-  let : (Z).IsProjectiveOver ℂ := by
-    let : (Φ.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
-      Φ.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
-        hΦ hc b
-    let e := Φ.finiteFanSchemeComplexIso
-    let : e.hom.IsOver (Spec (.of ℂ)) :=
-      ⟨Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
-    exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
+  let : (Z).IsProjectiveOver ℂ :=
+    Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
   let : IsIntegral Y[d] := isIntegral_internalBlowupTower b s d hΦ
   let : Y[d].IsProjectiveOver ℂ := (T[d]).isProjectiveOver ℂ
   let : SmoothOfRelativeDimension 2 (Y[d] ↘ S) := (hT[d]).smoothOfRelativeDimension (Z ↘ S)
-  let hBase := (Φ.comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv
-      hc.nonempty_cones ▸
-    (Φ.isEffectiveCartier_toricBoundaryIdeal ℂ hΦ).comap
-      Φ.finiteFanSchemeComplexIso.inv)
+  let hBase := Φ.isEffectiveCartier_boundaryIdeal hΦ hc.nonempty_cones
   let hB := isEffectiveCartier_internalBlowupBoundary b s hΦ d hBase
   have hcan : LineBundleClass.mk hB.toInvertibleSheaf = K[Y[d]] :=
     canonicalClass_internalBlowupTower b s d hΦ hBase hB

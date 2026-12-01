@@ -60,14 +60,7 @@ local instance instPrestableCasimirToricBoundary (Q : CompleteToricPresentation 
 
 local instance (Q : CompleteToricPresentation i b r L γ) :
     Q.fan.algebraicRealization.IsProjectiveOver ℂ :=
-  by
-    let : (Q.fan.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
-      Q.fan.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
-        Q.regular Q.complete b
-    let e := Q.fan.finiteFanSchemeComplexIso
-    let : e.hom.IsOver (Spec (.of ℂ)) :=
-      ⟨Q.fan.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
-    exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
+    Q.fan.isProjectiveOver_algebraicRealization_of_isComplete Q.regular Q.complete b
 
 local instance (Q : CompleteToricPresentation i b r L γ) :
     SmoothOfRelativeDimension 2 (Q.fan.algebraicRealization ↘ S) :=

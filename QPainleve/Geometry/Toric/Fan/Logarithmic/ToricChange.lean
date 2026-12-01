@@ -192,13 +192,8 @@ theorem exists_nodal_resolution_of_toric_change_of_boundary_comap_eq
       H.toFanHom.algebraicMap_comp_algebraicRealizationStructureMap]
   let hcΞ := H.isComplete_iff.mpr hcΦ
   let DΞ := Ξ.boundaryIdeal hcΞ.nonempty_cones
-  have hNΞ : AtWorstNodalOfRelativeDimensionOne (DΞ.subschemeι ≫ s[Ξ]) := by
-    let e := Ξ.finiteFanSchemeComplexIso
-    apply (DΞ.atWorstNodalOfRelativeDimensionOne_comap_iff_of_isIso s[Ξ] e.hom).mp
-    rw [show DΞ.comap e.hom = Ξ.toricBoundaryIdeal ℂ hcΞ.nonempty_cones from
-      Ξ.comap_boundaryIdeal_finiteFanSchemeComplexIso hcΞ.nonempty_cones,
-      Ξ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap]
-    exact Ξ.atWorstNodalOfRelativeDimensionOne_toricBoundary ℂ hΞ hcΞ hN
+  have hNΞ : AtWorstNodalOfRelativeDimensionOne (DΞ.subschemeι ≫ s[Ξ]) :=
+    Ξ.atWorstNodalOfRelativeDimensionOne_boundaryIdeal hΞ hcΞ hN
   have hND := hNΞ.comp_of_etale d.inv
   rw [← hdOver, Iso.inv_hom_id_assoc] at hND
   let : SmoothOfRelativeDimension 2 s(X[Φ]) :=
