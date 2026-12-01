@@ -77,6 +77,18 @@ theorem isNormalScheme_finiteFanScheme [UniqueFactorizationMonoid R] (hreg : Φ.
   let := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := R) hreg
   exact ⟨fun _ ↦ inferInstance, fun _ ↦ inferInstance⟩
 
+/-- The coefficient domain embeds into the function field of a nonempty toric fan. -/
+theorem algebraMap_finiteFanScheme_functionField_injective :
+    Function.Injective (algebraMap R (Φ.finiteFanScheme R).functionField) := by
+  let j : Spec B ⟶ Φ.finiteFanScheme R := torusChart
+  intro a b hab
+  have h := congrArg j.functionFieldMap hab
+  rw [j.functionFieldMap_algebraMap R, j.functionFieldMap_algebraMap R,
+    Scheme.Spec.algebraMap_functionField_base, Scheme.Spec.algebraMap_functionField_base] at h
+  exact FaithfulSMul.algebraMap_injective R B
+    ((Scheme.ΓSpecIso B).symm.commRingCatIsoToRingEquiv.injective
+      ((Spec B).germToFunctionField_injective ⊤ h))
+
 private def zeroChartExponent : (N →+ ℤ) →+ dualSemigroup Φ.lattice (⊥ : PointedCone ℝ V) where
   toFun m := ⟨m, by simp⟩
   map_zero' := rfl

@@ -12,6 +12,7 @@ public import QPainleve.Geometry.Toric.Fan.FunctionField
 public import QPainleve.Geometry.Toric.Fan.Boundary.Ray.GenericPoint
 public import QPainleve.Geometry.Toric.Fan.Ray
 public import TauCeti.AlgebraicGeometry.Scheme.CodimensionOnePoint
+public import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 public import TauCeti.Geometry.Toric.Algebraic.Fan.Over
 
 import QPainleve.AlgebraicGeometry.Scheme.FunctionField
@@ -448,6 +449,29 @@ theorem ord_rayBoundaryPoint_character (hΦ : Φ.IsRegular) (ρ : Φ.Ray) (m : N
     exact neg_injective hn
 
 end Character
+
+section ComplexComparison
+
+variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
+  {i : N →+ V} (Φ : Fan i)
+
+/-- The complex fan scheme comparison sends a ray chart point to its boundary point. -/
+theorem finiteFanSchemeComplexIso_hom_rayBoundaryChartPoint (hΦ : Φ.IsRegular) (ρ : Φ.Ray) :
+    Φ.finiteFanSchemeComplexIso.hom (Φ.rayBoundaryChartPoint (R := ℂ) hΦ ρ).val =
+      (Φ.rayBoundaryPoint hΦ ρ).val := by
+  let σ := ρ.toCone
+  let hσ := Φ.isToricCone σ.property
+  let hreg := (isRegular_iff.1 hΦ) _ σ.property
+  let r := ρ.toToricRay Φ σ le_rfl
+  rw [coe_rayBoundaryChartPoint, coe_rayBoundaryPoint, ← Scheme.Hom.comp_apply,
+    Φ.affineChartι_finiteFanSchemeComplexIso_hom,
+    affineToricSchemeIsoAddMonoidAlgebraSpec_inv_left, Scheme.Hom.comp_apply,
+    ← hreg.rayPoint_toMultiplicative Φ.lattice hσ r]
+  have h := Φ.specMap_toMultiplicativeAlgEquiv_comp_additiveAffineToricChartι σ
+  simpa only [Φ.additiveAffineToricChartι_def, Scheme.Hom.comp_apply] using!
+    congrArg (fun f ↦ f (hreg.rayPoint Φ.lattice hσ r).val) h
+
+end ComplexComparison
 
 section Complex
 
