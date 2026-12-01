@@ -255,13 +255,23 @@ theorem numberedInternalBlowupPicardMap_intersection :
     rw [← Chow.intersectionBilinForm_apply]
     simp only [Pi.single_apply, Sum.inl.injEq, reduceCtorEq, ite_false,
       mul_zero, Finset.sum_const_zero, sub_zero]
-    have hpair := Φ.intersectionBilinForm_rayDivisorToPicard_single hΦ b hc
+    let : (Φ.finiteFanScheme ℂ).IsProjectiveOver ℂ := by
+      obtain ⟨iso, _, -⟩ := Φ.exists_rankTwo_fanSchemeComplexIso hΦ b
+      exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ iso.hom
+    let : SmoothOfRelativeDimension 2 ((Φ.finiteFanScheme ℂ) ↘ Spec (.of ℂ)) :=
+      ((Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)) ▸
+        Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec ℂ hΦ
+    have hpairNative := Φ.intersectionBilinForm_rayChartDivisorToPicard_single ℂ hΦ b hc
       (Pi.single k 1 ∘ e.symm) hp (he j)
+    have hpair := by
+      simpa only [Chow.intersectionBilinForm_apply,
+        Φ.classIntersectionNumber_rayDivisors_finiteFanSchemeComplexIso hΦ b] using hpairNative
     have hs := Pi.single_comp_equiv e.symm j (1 : ℤ)
     rw [Equiv.symm_symm] at hs
     rw [← hs] at hpair
     simp only [Function.comp_def, Pi.single_apply, Equiv.symm_apply_apply] at hpair
-    rw [hpair, congrFun (rayBoundarySelfIntersection_eq_of_positiveRayCoordinates hΦ hc b e he) j]
+    rw [Chow.intersectionBilinForm_apply,
+      hpair, congrFun (rayBoundarySelfIntersection_eq_of_positiveRayCoordinates ℂ hΦ hc b e he) j]
     simp only [eq_comm (a := j), eq_comm (a := j - 1), eq_comm (a := j + 1)]
     split_ifs <;> ring
   · simp only [Pi.single_apply, reduceCtorEq, ite_false, zero_mul, Finset.sum_const_zero, sub_zero]

@@ -148,7 +148,10 @@ private theorem classIntersectionNumber_markedBoundaryMap_single_single
     rw [algebraicRealization_over, ← hdim]
     exact Φ.smoothOfRelativeDimension_algebraicRealizationStructureMap hΦ
   let l := ZMod.finEquiv m d
-  have hself := Φ.rayBoundarySelfIntersection_eq_of_positiveRayCoordinates hΦ hc b e he
+  let : (Φ.finiteFanScheme ℂ).IsProjectiveOver ℂ := by
+    obtain ⟨iso, _, -⟩ := Φ.exists_rankTwo_fanSchemeComplexIso hΦ b
+    exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ iso.hom
+  have hself := Φ.rayBoundarySelfIntersection_eq_of_positiveRayCoordinates ℂ hΦ hc b e he
   have hpair := Φ.markedBoundaryMap_single_pairing_eq_strictBoundaryRayDegree
     hΦ hc b e s ((ZMod.finEquiv m).symm ∘ e.symm ∘ s) (by simp) he
     (Pi.single l 1) (fun k ↦ -((Pi.single l 1 : ZMod m → ℤ) (e.symm (s k)))) a
