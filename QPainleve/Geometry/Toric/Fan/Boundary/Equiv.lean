@@ -145,6 +145,97 @@ theorem finiteFanSchemeHom_rayBoundaryChartPoint (hΦ : Φ.IsRegular) (hΨ : Ψ.
 
 end Boundary
 
+section AlgebraicRealization
+
+variable {N N' : Type} {V V' : Type*} [AddCommGroup N] [AddCommGroup N']
+  [AddCommGroup V] [AddCommGroup V'] [Module ℝ V] [Module ℝ V']
+  {i : N →+ V} {i' : N' →+ V'} {Φ : Fan i} {Ψ : Fan i'} (e : FanEquiv Φ Ψ)
+
+-- In the chart of one ray, the boundary generic point belongs to that ray.
+private theorem rayBoundaryPoint_specializes_of_mem_rayChart
+    (hΨ : Ψ.IsRegular) (ρ : Ψ.Ray) {x : Ψ.algebraicRealization}
+    (hx : x ∈ Set.range (Ψ.affineToricChartι ρ.toCone))
+    (ht : x ∉ Set.range (Ψ.denseTorusι ⟨ρ.toCone⟩)) :
+    (Ψ.rayBoundaryPoint hΨ ρ).val ⤳ x := by
+  have h := ht
+  rw [← Set.mem_compl_iff, ← Ψ.support_boundaryIdeal ⟨ρ.toCone⟩,
+    Ψ.support_boundaryIdeal_eq_iUnion_closure hΨ] at h
+  obtain ⟨τ, hτ⟩ := Set.mem_iUnion.mp h
+  have hspec : (Ψ.rayBoundaryPoint hΨ τ).val ⤳ x := specializes_iff_mem_closure.mpr hτ
+  have hm := (Ψ.affineToricChartι ρ.toCone).isOpenEmbedding.isOpen_range
+    |>.stableUnderGeneralization hspec hx
+  have hle := (Ψ.rayBoundaryPoint_mem_range_affineToricChartι_iff hΨ τ ρ.toCone).mp hm
+  let a := (τ).toToricRay Ψ ρ.toCone hle
+  let b := ρ.toToricRay Ψ ρ.toCone le_rfl
+  have hab : a = b := by
+    apply ToricRay.eq_of_toPointedCone_le (Ψ.isToricCone ρ.toCone.property).salient
+    rw [Fan.Ray.toPointedCone_toToricRay, Fan.Ray.toPointedCone_toToricRay]
+    exact hle
+  have heq : τ = ρ := by
+    apply Subtype.ext
+    apply Subtype.ext
+    simpa only [a, b, Fan.Ray.toPointedCone_toToricRay] using congrArg ToricRay.toPointedCone hab
+  exact heq ▸ hspec
+
+private theorem rayBoundaryPoint_specializes_algebraicMap (hΦ : Φ.IsRegular) (hΨ : Ψ.IsRegular)
+    (ρ : Φ.Ray) :
+    (Ψ.rayBoundaryPoint hΨ (e.rayEquiv ρ)).val ⤳
+      e.toFanHom.algebraicMap (Φ.rayBoundaryPoint hΦ ρ).val := by
+  apply rayBoundaryPoint_specializes_of_mem_rayChart hΨ (e.rayEquiv ρ)
+  · rw [toCone_rayEquiv]
+    exact e.mapsTo_affineToricChartι ρ.toCone
+      ((Φ.rayBoundaryPoint_mem_range_affineToricChartι_iff hΦ ρ ρ.toCone).mpr le_rfl)
+  · have h := Φ.rayBoundaryPoint_notMem_range_denseTorusι hΦ ρ
+    intro hm
+    apply h
+    rw [← e.preimage_range_denseTorusι ⟨ρ.toCone⟩ ⟨(e.rayEquiv ρ).toCone⟩]
+    exact hm
+
+/-- The toric morphism carries each ray divisor's generic point to the generic point
+of its image ray divisor. -/
+theorem algebraicMap_rayBoundaryPoint (hΦ : Φ.IsRegular) (hΨ : Ψ.IsRegular) (ρ : Φ.Ray) :
+    e.toFanHom.algebraicMap (Φ.rayBoundaryPoint hΦ ρ).val =
+      (Ψ.rayBoundaryPoint hΨ (e.rayEquiv ρ)).val := by
+  have h := e.rayBoundaryPoint_specializes_algebraicMap hΦ hΨ ρ
+  have hinv := e.symm.rayBoundaryPoint_specializes_algebraicMap hΨ hΦ (e.rayEquiv ρ)
+  rw [← rayEquiv_symm, Equiv.symm_apply_apply] at hinv
+  have hcomp : e.symm.toFanHom.algebraicMap ≫ e.toFanHom.algebraicMap =
+      𝟙 Ψ.algebraicRealization := by
+    simpa only [symm_symm] using e.symm.algebraicMap_comp_symm
+  have hinv' := hinv.map e.toFanHom.algebraicMap.continuous
+  have hinv'' : e.toFanHom.algebraicMap (Φ.rayBoundaryPoint hΦ ρ).val ⤳
+      (Ψ.rayBoundaryPoint hΨ (e.rayEquiv ρ)).val := by
+    simpa only [← Scheme.Hom.comp_apply, hcomp, Scheme.Hom.id_base, TopCat.coe_id, id_eq]
+      using hinv'
+  exact (hinv''.antisymm h).eq
+
+/-- Pullback along a fan equivalence carries the class of the image ray divisor to the
+class of the original ray divisor. -/
+theorem pullback_primeDivisorClass_rayBoundaryPoint (hΦ : Φ.IsRegular) (hΨ : Ψ.IsRegular)
+    (ρ : Φ.Ray) :
+    letI : Nonempty Φ.cones := ⟨ρ.toCone⟩
+    letI : Nonempty Ψ.cones := ⟨(e.rayEquiv ρ).toCone⟩
+    letI := Φ.uniqueFactorizationMonoid_stalk_algebraicRealization hΦ
+    letI := Ψ.uniqueFactorizationMonoid_stalk_algebraicRealization hΨ
+    LineBundleClass.pullback e.toFanHom.algebraicMap
+      (LineBundleClass.primeDivisorClass (Ψ.rayBoundaryPoint hΨ (e.rayEquiv ρ))) =
+      LineBundleClass.primeDivisorClass (Φ.rayBoundaryPoint hΦ ρ) := by
+  let : Nonempty Φ.cones := ⟨ρ.toCone⟩
+  let : Nonempty Ψ.cones := ⟨(e.rayEquiv ρ).toCone⟩
+  let := Φ.uniqueFactorizationMonoid_stalk_algebraicRealization hΦ
+  let := Ψ.uniqueFactorizationMonoid_stalk_algebraicRealization hΨ
+  have h := LineBundleClass.pullback_primeDivisorClass_mapOfIsOpenImmersion
+    e.toFanHom.algebraicMap (Φ.rayBoundaryPoint hΦ ρ)
+  have he :
+      AlgebraicGeometry.CodimensionOnePoint.mapOfIsOpenImmersion e.toFanHom.algebraicMap
+        (Φ.rayBoundaryPoint hΦ ρ) = Ψ.rayBoundaryPoint hΨ (e.rayEquiv ρ) := by
+    apply Subtype.ext
+    rw [AlgebraicGeometry.CodimensionOnePoint.coe_mapOfIsOpenImmersion,
+      e.algebraicMap_rayBoundaryPoint hΦ hΨ ρ]
+  simpa only [he] using h
+
+end AlgebraicRealization
+
 section Over
 
 variable (R : Type u) [CommRing R]
@@ -288,46 +379,6 @@ theorem comap_boundaryIdeal_algebraicMap_complexComparison :
         rw [← e.boundarySubschemeComplexIso_naturality h₀ h₁, Scheme.Hom.ker_comp_of_isIso,
           Scheme.Hom.ker_comp_of_isIso, Scheme.Hom.ker_comp_of_isIso, ker_subschemeι]
   rw [← hm, comap_map_of_isClosedImmersion]
-
-/-- Naturality of the toric scheme comparison at the ray generic point. -/
-theorem algebraicMap_rayBoundaryPoint_complexComparison (hΦ : Φ.IsRegular)
-    (hΨ : Ψ.IsRegular) (ρ : Φ.Ray) :
-    e.toFanHom.algebraicMap (Φ.rayBoundaryPoint hΦ ρ).val =
-      (Ψ.rayBoundaryPoint hΨ (e.rayEquiv ρ)).val := by
-  let x := Φ.rayBoundaryChartPoint (R := ℂ) hΦ ρ
-  rw [← Φ.finiteFanSchemeComplexIso_hom_apply_rayBoundaryChartPoint hΦ ρ,
-    e.toFanHom.algebraicMap_eq_finiteFanSchemeHom, Scheme.Hom.comp_apply,
-    Scheme.Hom.comp_apply]
-  change _ =
-    (Ψ.rayBoundaryPoint hΨ (e.rayEquiv ρ)).val
-  rw [show Φ.finiteFanSchemeComplexIso.inv (Φ.finiteFanSchemeComplexIso.hom x.val) = x.val from
-      (Scheme.homeoOfIso Φ.finiteFanSchemeComplexIso).symm_apply_apply _,
-    e.finiteFanSchemeHom_rayBoundaryChartPoint ℂ hΦ hΨ,
-    Ψ.finiteFanSchemeComplexIso_hom_apply_rayBoundaryChartPoint]
-
-/-- Pullback of a ray class commutes with the fan scheme comparison. -/
-theorem pullback_primeDivisorClass_rayBoundaryPoint_complexComparison
-    (hΦ : Φ.IsRegular) (hΨ : Ψ.IsRegular) (ρ : Φ.Ray) :
-    letI : Nonempty Φ.cones := ⟨ρ.toCone⟩
-    letI : Nonempty Ψ.cones := ⟨(e.rayEquiv ρ).toCone⟩
-    letI := Φ.uniqueFactorizationMonoid_stalk_algebraicRealization hΦ
-    letI := Ψ.uniqueFactorizationMonoid_stalk_algebraicRealization hΨ
-    LineBundleClass.pullback e.toFanHom.algebraicMap
-      (LineBundleClass.primeDivisorClass (Ψ.rayBoundaryPoint hΨ (e.rayEquiv ρ))) =
-        LineBundleClass.primeDivisorClass (Φ.rayBoundaryPoint hΦ ρ) := by
-  let : Nonempty Φ.cones := ⟨ρ.toCone⟩
-  let : Nonempty Ψ.cones := ⟨(e.rayEquiv ρ).toCone⟩
-  let := Φ.uniqueFactorizationMonoid_stalk_algebraicRealization hΦ
-  let := Ψ.uniqueFactorizationMonoid_stalk_algebraicRealization hΨ
-  have h := LineBundleClass.pullback_primeDivisorClass_mapOfIsOpenImmersion
-    e.toFanHom.algebraicMap (Φ.rayBoundaryPoint hΦ ρ)
-  have he : AlgebraicGeometry.CodimensionOnePoint.mapOfIsOpenImmersion
-      e.toFanHom.algebraicMap (Φ.rayBoundaryPoint hΦ ρ) =
-        Ψ.rayBoundaryPoint hΨ (e.rayEquiv ρ) := by
-    apply Subtype.ext
-    rw [AlgebraicGeometry.CodimensionOnePoint.coe_mapOfIsOpenImmersion,
-      e.algebraicMap_rayBoundaryPoint_complexComparison hΦ hΨ]
-  simpa only [he] using h
 
 end Comparison
 

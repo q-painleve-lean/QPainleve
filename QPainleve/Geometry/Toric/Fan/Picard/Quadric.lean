@@ -149,8 +149,8 @@ theorem hirzebruchPicardBasis_repr_pullback_quadricRulingExchange
     (C).repr (Additive.ofMul (pullback τ L.toMul)) j = (C).repr L (Equiv.swap 0 1 j) := by
   let P := (pullbackHom τ).toAdditive.toIntLinearMap
   have hP (k : Fin 2) : P (C k) = C (Equiv.swap 0 1 k) := by
-    have h₀ := (E).pullback_primeDivisorClass_rayBoundaryPoint_complexComparison hΦ hΦ (r 0)
-    have h₁ := (E).pullback_primeDivisorClass_rayBoundaryPoint_complexComparison hΦ hΦ (r 1)
+    have h₀ := (E).pullback_primeDivisorClass_rayBoundaryPoint hΦ hΦ (r 0)
+    have h₁ := (E).pullback_primeDivisorClass_rayBoundaryPoint hΦ hΦ (r 1)
     simp only [quadricRulingExchange_rayEquiv, sub_zero, sub_self] at h₀ h₁
     fin_cases k
     · simpa [P, rayDivisorToPicard_single] using congrArg Additive.ofMul h₀

@@ -72,7 +72,7 @@ private theorem pullback_eq_of_rayClasses [Nonempty Ψ.cones] (hΦ : Φ.IsRegula
     rw [he₀ s]
     simpa only [p, MonoidHom.toAdditive_apply_apply, pullbackHom_apply, toMul_ofMul] using
       congrArg Additive.ofMul
-        (f.pullback_primeDivisorClass_rayBoundaryPoint_complexComparison hΦ hΨ s).symm
+        (f.pullback_primeDivisorClass_rayBoundaryPoint hΦ hΨ s).symm
   calc
     e₀ (Ψ.rayDivisorToPicard hΨ x) = p (Ψ.rayDivisorToPicard hΨ x) := by
       simp only [Ψ.rayDivisorToPicard_apply hΨ, map_sum, map_zsmul, hp]

@@ -31,6 +31,7 @@ public section
 open AlgebraicGeometry CategoryTheory Multiplicative TopologicalSpace
 open QPainleve QPainleve.BlowupTower TauCeti TauCeti.AlgebraicGeometry LineBundleClass
 open Scheme (NodalCycleNumbering IdealSheafData)
+open Scheme.IdealSheafData (comapEffectiveCartier)
 
 namespace TauCeti.Toric.Fan
 

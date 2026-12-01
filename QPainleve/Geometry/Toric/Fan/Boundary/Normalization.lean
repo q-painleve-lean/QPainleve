@@ -389,7 +389,7 @@ theorem image_singularLocusBlowupIso_boundaryNormalizationComponent (ρ : Φ.Ray
       ← Set.image_image, hG]
     rw [← e.toFanHom.algebraicMap.isClosedMap.closure_image_eq_of_continuous
       e.toFanHom.algebraicMap.continuous, Set.image_singleton]
-    rw [e.algebraicMap_rayBoundaryPoint_complexComparison hΦ hΨ]
+    rw [e.algebraicMap_rayBoundaryPoint hΦ hΨ]
   have hw' : w' = U[Ψ,hΨ,e.rayEquiv ρ] := by
     apply (C[Ψ]).eq_of_range_blowupComponent_subset (k := ℂ)
     rw [← Set.image_subset_image_iff (D[Ψ]).subschemeι.isClosedEmbedding.injective,

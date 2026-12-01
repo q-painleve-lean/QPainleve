@@ -216,27 +216,6 @@ theorem existsUnique_toric_factorization_of_boundary_iso
   obtain ⟨f, hfr⟩ := exists_fanEquiv_of_boundary_image hΦ hΨ hc hc' hN' e r hr
   let a := asIso f.toFanHom.algebraicMap
   let t := a.symm ≪≫ e
-  have imageOfRay (g : FanEquiv Φ Ψ) (ρ : Φ.Ray) :
-      g.toFanHom.algebraicMap (p[Φ,hΦ,ρ]).val = (p[Ψ,hΨ,g.rayEquiv ρ]).val := by
-    let a := asIso g.toFanHom.algebraicMap
-    have hD : (D[Ψ,inferInstance]).comap a.hom = D[Φ,inferInstance] := by
-      rw [Fan.boundaryIdeal_def, Fan.boundaryIdeal_def, comap_vanishingIdeal_of_isOpenImmersion]
-      congr 1
-      apply SetLike.coe_injective
-      simp only [TopologicalSpace.Closeds.coe_mk, Set.preimage_compl]
-      exact congrArg (·ᶜ) (g.preimage_range_denseTorusι _ _)
-    obtain ⟨τ, hτ⟩ := exists_rayBoundaryPoint_image hΦ hΨ a hD ρ
-    have hm := g.mapsTo_affineToricChartι ρ.toCone
-      ((Φ.rayBoundaryPoint_mem_range_affineToricChartι_iff hΦ ρ ρ.toCone).mpr le_rfl)
-    change a.hom (p[Φ,hΦ,ρ]).val ∈ Set.range (Ψ.affineToricChartι (g.coneEquiv ρ.toCone)) at hm
-    rw [← FanEquiv.toCone_rayEquiv, hτ] at hm
-    have ht := (Ψ.rayBoundaryPoint_mem_range_affineToricChartι_iff hΨ τ
-      (g.rayEquiv ρ).toCone).mp hm
-    have hEq : τ = g.rayEquiv ρ := Ray.primitiveGenerator_injective
-      (τ.primitiveGenerator_eq_of_toCone_le_hull
-        (g.rayEquiv ρ).toCone_eq_hull_primitiveGenerator
-        (g.rayEquiv ρ).primitiveGenerator_isPrimitive ht)
-    exact hτ.trans (congrArg (fun r : Ψ.Ray ↦ (p[Ψ,hΨ,r]).val) hEq)
   have : a.hom.IsOver (Spec (.of ℂ)) :=
     inferInstanceAs (f.toFanHom.algebraicMap.IsOver (Spec (.of ℂ)))
   have : t.hom.IsOver (Spec (.of ℂ)) :=
@@ -245,7 +224,7 @@ theorem existsUnique_toric_factorization_of_boundary_iso
     apply (Ψ.comap_rayBoundaryIdeal_eq_iff hΨ t ρ).mpr
     obtain ⟨τ, rfl⟩ := f.rayEquiv.surjective ρ
     have hτ : a.hom (p[Φ,hΦ,τ]).val = (p[Ψ,hΨ,f.rayEquiv τ]).val :=
-      imageOfRay f τ
+      f.algebraicMap_rayBoundaryPoint hΦ hΨ τ
     dsimp only [t]
     rw [Iso.trans_hom, Iso.symm_hom, Scheme.Hom.comp_apply, ← hτ,
       ← Scheme.Hom.comp_apply a.hom a.inv, a.hom_inv_id]
@@ -264,7 +243,7 @@ theorem existsUnique_toric_factorization_of_boundary_iso
       apply Ψ.rayBoundaryPoint_injective hΨ
       apply Subtype.ext
       have hp := congrArg (fun (m : X[Φ] ⟶ X[Ψ]) ↦ m (p[Φ,hΦ,ρ]).val) hψ
-      rw [Scheme.Hom.comp_apply, imageOfRay g ρ, hr] at hp
+      rw [Scheme.Hom.comp_apply, g.algebraicMap_rayBoundaryPoint hΦ hΨ ρ, hr] at hp
       rw [← hp]
       exact ((Ψ.comap_rayBoundaryIdeal_eq_iff hΨ (Ψ.torusTranslation ψ) (g.rayEquiv ρ)).mp
         (Ψ.comap_rayBoundaryIdeal_torusTranslation_hom hΨ ψ (g.rayEquiv ρ))).symm
