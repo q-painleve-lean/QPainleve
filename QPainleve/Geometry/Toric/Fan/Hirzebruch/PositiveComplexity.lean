@@ -208,14 +208,7 @@ theorem exists_hirzebruch_positive_complexity_reduction (he : 0 ≤ e)
             Nonempty (Scheme.NodalCycleNumbering
               (Empty.elim : Empty → (E.subscheme ↘ S).smoothLocus) (n + 1)) := by
   let : (X).IsProjectiveOver ℂ :=
-    by
-      let : (Φ.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
-        Φ.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
-          hΦ hc b
-      let e := Φ.finiteFanSchemeComplexIso
-      let : e.hom.IsOver (Spec (.of ℂ)) :=
-        ⟨Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
-      exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
+    Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
   let : SmoothOfRelativeDimension 1 (P₁ ↘ S) := projectiveLine.smoothOfRelativeDimension ℂ
   let : Smooth (P₁ ↘ S) := SmoothOfRelativeDimension.smooth 1 _
   rcases exists_omitted_fiber_or_hirzebruch_one_bisection b hΦ hc r hr hD hK A he hpos with
@@ -259,14 +252,7 @@ theorem exists_hirzebruch_positive_complexity_reduction (he : 0 ≤ e)
     let : Nonempty Ψ.cones := hcΨ.nonempty_cones
     let Y := Ψ.algebraicRealization
     let hproj : Y.IsProjectiveOver ℂ :=
-      by
-        let : (Ψ.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
-          Ψ.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
-            hΨ hcΨ b'
-        let e := Ψ.finiteFanSchemeComplexIso
-        let : e.hom.IsOver (Spec (.of ℂ)) :=
-          ⟨Ψ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
-        exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
+      Ψ.isProjectiveOver_algebraicRealization_of_isComplete hΨ hcΨ b'
     let : SmoothOfRelativeDimension 2 (Y ↘ S) := by
       rw [algebraicRealization_over]
       exact ((finrank_eq_card_basis b').trans (Fintype.card_fin 2)) ▸

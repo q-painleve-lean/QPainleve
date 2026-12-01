@@ -135,10 +135,7 @@ theorem exists_oriented_boundary_of_pullbackTopFormDivisor
       ((Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)) ▸
         Φ.smoothOfRelativeDimension_algebraicRealizationStructureMap hΦ
     let _ : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian (X ↘ S)
-    let hD := (Φ.comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv
-        hc.nonempty_cones ▸
-      (Φ.isEffectiveCartier_toricBoundaryIdeal ℂ hΦ).comap
-        Φ.finiteFanSchemeComplexIso.inv)
+    let hD := Φ.isEffectiveCartier_boundaryIdeal hΦ hc.nonempty_cones
     ∀ (ω : hD.toInvertibleSheaf ≅ canonicalBundle ℂ Φ.algebraicRealization 2)
       (hTotal : ((Φ.boundaryIdeal inferInstance).comap f).IsEffectiveCartier)
       (hRam : let _ := SmoothOfRelativeDimension.smooth 2 (X ↘ S)

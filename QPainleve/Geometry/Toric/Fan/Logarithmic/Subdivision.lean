@@ -63,38 +63,11 @@ theorem IsSubdivision.comap_boundaryIdeal_eq_mul_ramificationIdealSheaf
     hN ▸ Ω.smoothOfRelativeDimension_algebraicRealizationStructureMap hΩ
   let : Smooth s[Φ] := SmoothOfRelativeDimension.smooth 2 _
   let : IsNoetherian X[Φ] := isNoetherian_of_finiteType s[Φ]
-  obtain ⟨_, _, U, a, hn, ha, -, -⟩ :=
-    H.exists_toric_subdivision_blowup_tower ℂ hΦ hΩ hc.nonempty_cones hN
-  let eBase := Φ.finiteFanSchemeComplexIso
-  let eTop := Ω.finiteFanSchemeComplexIso
-  rw [← Φ.comap_boundaryIdeal_finiteFanSchemeComplexIso hc.nonempty_cones] at hn
-  have hs : eBase.inv ≫ Φ.finiteFanSchemeToSpec ℂ =
-      Φ.algebraicRealizationStructureMap := by
-    rw [← Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap,
-      ← Category.assoc, Iso.inv_hom_id, Category.id_comp]
-  obtain ⟨_, T, t, hT, hproj, -⟩ := hn.exists_transport_of_iso (k := eBase.symm) hs
-  let e := eTop.symm ≪≫ a ≪≫ t.symm
-  have he : e.hom ≫ T.toBase = H.toFanHom.algebraicMap := by
-    simp only [e, Iso.trans_hom, Iso.symm_hom, Category.assoc, hproj, Iso.inv_hom_id_assoc]
-    rw [← Category.assoc a.hom U.toBase, ha, ← Category.assoc eTop.inv,
-      H.toFanHom.finiteFanSchemeComplexIso_inv_comp_finiteFanSchemeHom,
-      Iso.symm_inv]
-    simp only [eBase, Category.assoc, Iso.inv_hom_id, Category.comp_id]
+  obtain ⟨_, _, T, e, hT, he⟩ :=
+    H.exists_algebraicRealization_blowup_tower hΦ hΩ hc.nonempty_cones hN
   have h := hT.comap_eq_radical_mul_ramificationIdealSheaf_of_iso (k := ℂ)
-    ((Φ.comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv
-        hc.nonempty_cones ▸
-      (Φ.isEffectiveCartier_toricBoundaryIdeal ℂ hΦ).comap
-        Φ.finiteFanSchemeComplexIso.inv))
-    ((by
-      let e := Φ.finiteFanSchemeComplexIso
-      apply ((Φ.boundaryIdeal hc.nonempty_cones)
-        |>.atWorstNodalOfRelativeDimensionOne_comap_iff_of_isIso
-          Φ.algebraicRealizationStructureMap e.hom).mp
-      rw [Φ.comap_boundaryIdeal_finiteFanSchemeComplexIso hc.nonempty_cones,
-        Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap]
-      exact Φ.atWorstNodalOfRelativeDimensionOne_toricBoundary ℂ hΦ hc hN
-      : AtWorstNodalOfRelativeDimensionOne ((Φ.boundaryIdeal hc.nonempty_cones).subschemeι
-        ≫ Φ.algebraicRealizationStructureMap))) e π[H] he
+    (Φ.isEffectiveCartier_boundaryIdeal hΦ hc.nonempty_cones)
+    (Φ.atWorstNodalOfRelativeDimensionOne_boundaryIdeal hΦ hc hN) e π[H] he
   rwa [H.radical_comap_boundaryIdeal inferInstance inferInstance] at h
 
 /-- The ramification ideal of a regular toric surface subdivision is effective Cartier. -/
@@ -108,14 +81,8 @@ theorem IsSubdivision.isEffectiveCartier_ramificationIdealSheaf
   let : Nonempty Ω.cones := H.nonempty_cones_of_nonempty hc.nonempty_cones
   let : Smooth s[Ω] := (Ω.smoothOfRelativeDimension_algebraicRealizationStructureMap hΩ).smooth
   let hcΩ := H.isComplete_iff.mpr hc
-  have hD := (Ω.comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv
-      hcΩ.nonempty_cones ▸
-    (Ω.isEffectiveCartier_toricBoundaryIdeal ℂ hΩ).comap
-      Ω.finiteFanSchemeComplexIso.inv)
-  have hTotal := ((Φ.comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv
-      hc.nonempty_cones ▸
-    (Φ.isEffectiveCartier_toricBoundaryIdeal ℂ hΦ).comap
-      Φ.finiteFanSchemeComplexIso.inv)).comap_of_isDominant π[H]
+  have hD := Ω.isEffectiveCartier_boundaryIdeal hΩ hcΩ.nonempty_cones
+  have hTotal := (Φ.isEffectiveCartier_boundaryIdeal hΦ hc.nonempty_cones).comap_of_isDominant π[H]
   have h := H.comap_boundaryIdeal_eq_mul_ramificationIdealSheaf hΦ hΩ hc hN
   rw [h, mul_comm] at hTotal
   simpa only [hD.mul_colon_cancel_right] using

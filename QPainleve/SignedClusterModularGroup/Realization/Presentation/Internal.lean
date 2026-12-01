@@ -60,14 +60,7 @@ local instance instPrestableInternalModelToricBoundary :
 
 local notation "X" => Q.fan.algebraicRealization
 local instance : (X).IsProjectiveOver ℂ :=
-  by
-    let : (Q.fan.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
-      Q.fan.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
-        Q.regular Q.complete b
-    let e := Q.fan.finiteFanSchemeComplexIso
-    let : e.hom.IsOver (Spec (.of ℂ)) :=
-      ⟨Q.fan.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
-    exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
+    Q.fan.isProjectiveOver_algebraicRealization_of_isComplete Q.regular Q.complete b
 
 local instance : SmoothOfRelativeDimension 2 (X ↘ S) :=
   (Fan.algebraicRealization_over Q.fan).symm ▸
@@ -200,10 +193,7 @@ theorem exists_nodal_model_of_internalBlowup
   have hN : Module.finrank ℤ N = 2 := (finrank_eq_card_basis b).trans (Fintype.card_fin 2)
   have hD : (D).IsEffectiveCartier :=
     Fan.isEffectiveCartier_internalBlowupBoundary b Q.rays Q.regular param[c]
-      ((Q.fan.comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv
-          Q.complete.nonempty_cones ▸
-        (Q.fan.isEffectiveCartier_toricBoundaryIdeal ℂ Q.regular).comap
-          Q.fan.finiteFanSchemeComplexIso.inv))
+      (Q.fan.isEffectiveCartier_boundaryIdeal Q.regular Q.complete.nonempty_cones)
   have hker : D[M] = D := MarkedSurface.ofBoundary_ker ..
   have hM : D[M].IsEffectiveCartier := hker.symm ▸ hD
   have htower : IsNodalBoundaryTower D[M] (M.surface ↘ S) (𝟙 M.surface)
