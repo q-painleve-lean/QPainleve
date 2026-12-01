@@ -15,8 +15,8 @@ import QPainleve.AlgebraicGeometry.Blowup.Projective.Global
 # Projectivity along blowup towers
 
 A finite tower of blowups over a projective scheme is projective over the
-same Noetherian coefficient ring. For a smooth integral surface over an
-algebraically closed field, projectivity also descends through a tower of
+same Noetherian coefficient ring. For a smooth integral surface over a
+perfect field, projectivity also descends through a tower of
 closed point blowups by `Scheme.IsProjectiveOver.of_pointBlowup`.
 -/
 
@@ -48,8 +48,8 @@ theorem isProjectiveOver {X Y : Scheme.{u}} {n : ℕ} (T : BlowupTower X n Y)
     exact I.isProjectiveOver_blowup_of_isNoetherianRing R
 
 /-- The base of a tower of closed point blowups of a smooth integral surface
-over an algebraically closed field is projective if the last surface is projective. -/
-theorem IsClosedPointTower.isProjectiveOver_base {k : Type u} [Field k] [IsAlgClosed k]
+over a perfect field is projective if the last surface is projective. -/
+theorem IsClosedPointTower.isProjectiveOver_base {k : Type u} [Field k] [PerfectField k]
     {X Y : Scheme.{u}} {n : ℕ} {T : BlowupTower X n Y} (hT : IsClosedPointTower X T)
     [X.Over (Spec (.of k))] [IsIntegral X] [IsNoetherian X]
     [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))] :

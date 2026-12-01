@@ -9,11 +9,15 @@ public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver
 public import QPainleve.Geometry.Toric.BaseChange.Fan.Map
 public import TauCeti.Geometry.Toric.Algebraic.Fan.Subdivision
 
-import QPainleve.AlgebraicGeometry.Blowup.Tower.Projective
-import QPainleve.Geometry.Toric.Fan.CommonRefinement
+import QPainleve.AlgebraicGeometry.Blowup.Point.Projective
+import QPainleve.AlgebraicGeometry.Blowup.Projective.Global
+import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.Geometry.Toric.BaseChange.FiniteType
+import QPainleve.Geometry.Toric.BaseChange.FunctionField
 import QPainleve.Geometry.Toric.BaseChange.ProjectiveSpace
-import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower
+import QPainleve.Geometry.Toric.Fan.CommonRefinement
+import QPainleve.Geometry.Toric.Fan.StarSubdivision.Factorization
+import QPainleve.Geometry.Toric.Fan.StarSubdivision.Global
 import TauCeti.AlgebraicGeometry.Noetherian
 
 /-!
@@ -27,46 +31,61 @@ regular surface fans.
 
 public section
 
-open AlgebraicGeometry CategoryTheory Module QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory Module
 open TauCeti.AlgebraicGeometry
 
 namespace TauCeti.Toric.Fan
 
 universe u
 
-variable (k : Type u) [Field k] [IsAlgClosed k] {N V : Type u}
+variable (k : Type u) [Field k] {N V : Type u}
   [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V}
   {Φ Ψ : Fan i}
 
 local notation "S" => Spec (CommRingCat.of k)
 
-/-- A regular subdivision of a nonempty regular surface fan realizes a projective
-scheme over the coefficient field exactly when the original fan does. -/
+/-- A regular subdivision of a regular surface fan preserves and reflects
+projectivity of its scheme over the coefficient field. -/
 theorem IsSubdivision.isProjectiveOver_iff (h : Ψ.IsSubdivision Φ)
-    (hΦ : Φ.IsRegular) (hΨ : Ψ.IsRegular) (hΦ₀ : Nonempty Φ.cones) (hN : finrank ℤ N = 2) :
+    (hΦ : Φ.IsRegular) (hΨ : Ψ.IsRegular) (hN : finrank ℤ N = 2) :
     (Ψ.finiteFanScheme k).IsProjectiveOver k ↔ (Φ.finiteFanScheme k).IsProjectiveOver k := by
-  obtain ⟨n, Y, T, e, hT, he, -, -⟩ := h.exists_toric_subdivision_blowup_tower k hΦ hΨ hΦ₀ hN
-  let : Nonempty Φ.cones := hΦ₀
-  let : Y.Over S := ⟨T.toBase ≫ ((Φ.finiteFanScheme k) ↘ S)⟩
-  let : e.hom.IsOver S := ⟨by
-    change e.hom ≫ T.toBase ≫ Φ.finiteFanSchemeToSpec k = Ψ.finiteFanSchemeToSpec k
-    rw [← Category.assoc, he, h.toFanHom.finiteFanSchemeHom_comp_finiteFanSchemeToSpec k]⟩
-  constructor
-  · intro hproj
-    let : (Ψ.finiteFanScheme k).IsProjectiveOver k := hproj
-    let : e.inv.IsOver S := inferInstance
-    let : SmoothOfRelativeDimension 2 ((Φ.finiteFanScheme k) ↘ S) :=
-      hN ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k hΦ
-    let : Smooth ((Φ.finiteFanScheme k) ↘ S) := SmoothOfRelativeDimension.smooth 2 _
-    let : IsNoetherian (Φ.finiteFanScheme k) :=
-      isNoetherian_of_finiteType ((Φ.finiteFanScheme k) ↘ S)
-    have hY : Y.IsProjectiveOver k := Scheme.IsProjectiveOver.of_isClosedImmersion k e.inv
-    exact hT.isClosedPointTower.isProjectiveOver_base hY
-  · intro hproj
-    let : (Φ.finiteFanScheme k).IsProjectiveOver k := hproj
-    let : Y.IsProjectiveOver k := T.isProjectiveOver k
-    exact Scheme.IsProjectiveOver.of_isClosedImmersion k e.hom
+  have hchain := h.exists_starSubdivision_factorization hΦ hΨ hN
+  clear h hΨ
+  induction hchain with
+  | refl => exact Iff.rfl
+  | @tail Δ Ψ hpre hstep ih =>
+    obtain ⟨hΔ, σ, hc⟩ := hstep
+    obtain ⟨h₀, e, -, he, -⟩ := Δ.exists_iso_blowup_starSubdivisionAlong k hΔ σ hN hc
+    let H := Δ.starSubdivisionAlong_isSubdivision hΔ σ.property h₀
+    let q := Δ.distinguishedSection (R := k) σ
+    let I := q.ker
+    let X := Δ.finiteFanScheme k
+    let : I.blowup.Over S := ⟨I.blowupToBase ≫ (X ↘ S)⟩
+    let : e.hom.IsOver S := ⟨by
+      change e.hom ≫ I.blowupToBase ≫ Δ.finiteFanSchemeToSpec k =
+        (Δ.starSubdivisionAlong hΔ σ.property).finiteFanSchemeToSpec k
+      rw [← Category.assoc, he, H.toFanHom.finiteFanSchemeHom_comp_finiteFanSchemeToSpec k]⟩
+    have hover : e.inv.IsOver S := inferInstance
+    refine Iff.trans ⟨?_, ?_⟩ ih
+    · intro hproj
+      let := hproj
+      have hB : I.blowup.IsProjectiveOver k := Scheme.IsProjectiveOver.of_isClosedImmersion k e.inv
+      let : Nonempty Δ.cones := ⟨σ⟩
+      let : SmoothOfRelativeDimension 2 (X ↘ S) :=
+        hN ▸ Δ.smoothOfRelativeDimension_finiteFanSchemeToSpec k hΔ
+      let : Smooth (X ↘ S) := SmoothOfRelativeDimension.smooth 2 _
+      let : IsNoetherian X := isNoetherian_of_finiteType (X ↘ S)
+      let x : X := q (IsLocalRing.closedPoint k)
+      have hr : Set.range q = {x} :=
+        Set.range_eq_singleton fun y ↦ congrArg q (Subsingleton.elim y _)
+      have hx : IsClosed ({x} : Set X) := hr ▸ q.isClosedEmbedding.isClosed_range
+      have hi : I = (X.fromSpecResidueField x).ker := q.ker_eq_ker_fromSpecResidueField
+      exact Scheme.IsProjectiveOver.of_pointBlowup x hx (hi ▸ hB)
+    · intro hproj
+      let : X.IsProjectiveOver k := hproj
+      let : I.blowup.IsProjectiveOver k := I.isProjectiveOver_blowup_of_isNoetherianRing k
+      exact Scheme.IsProjectiveOver.of_isClosedImmersion k e.hom
 
 /-- The scheme of a complete regular rank-two fan is projective over the coefficient field. -/
 theorem isProjectiveOver_finiteFanScheme_of_isComplete (Φ : Fan i)
@@ -80,7 +99,7 @@ theorem isProjectiveOver_finiteFanScheme_of_isComplete (Φ : Fan i)
     (FanEquiv.refl plane).exists_common_regular_subdivision_of_complete hΦ hplane hc hcplane b
   have hp : (plane.finiteFanScheme k).IsProjectiveOver k :=
     Scheme.IsProjectiveOver.of_isClosedImmersion k (finiteFanSchemeToProjectiveSpace k b Φ.lattice)
-  exact (hΩΦ.isProjectiveOver_iff k hΦ hΩ hc.nonempty_cones hN).mp
-    ((hΩplane.isProjectiveOver_iff k hplane hΩ hcplane.nonempty_cones hN).mpr hp)
+  exact (hΩΦ.isProjectiveOver_iff k hΦ hΩ hN).mp
+    ((hΩplane.isProjectiveOver_iff k hplane hΩ hN).mpr hp)
 
 end TauCeti.Toric.Fan

@@ -160,7 +160,7 @@ noncomputable def HasNodalModel.chargeKernelEquiv (h : Q.HasNodalModel c M)
     Orth[d] ≃ₗ[ℤ] (Fan.rayChargeMap Q.rays).ker := by
   let := Q.prestable
   let := Q.neZero
-  let := by
+  let : Q.fan.algebraicRealization.IsProjectiveOver ℂ := by
     let : (Q.fan.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
       Q.fan.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
         Q.regular Q.complete b

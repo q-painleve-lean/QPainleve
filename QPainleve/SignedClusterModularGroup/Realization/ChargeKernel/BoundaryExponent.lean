@@ -194,7 +194,7 @@ theorem exponentEquiv_totalBoundaryExponent
   let := Q₁.prestable
   let := Q₀.neZero
   let := Q₁.neZero
-  let := by
+  let : Q₀.fan.algebraicRealization.IsProjectiveOver ℂ := by
     let : (Q₀.fan.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
       Q₀.fan.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
         Q₀.regular Q₀.complete b₀
@@ -202,7 +202,7 @@ theorem exponentEquiv_totalBoundaryExponent
     let : e.hom.IsOver (Spec (.of ℂ)) :=
       ⟨Q₀.fan.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap⟩
     exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.inv
-  let := by
+  let : Q₁.fan.algebraicRealization.IsProjectiveOver ℂ := by
     let : (Q₁.fan.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
       Q₁.fan.isProjectiveOver_finiteFanScheme_of_isComplete ℂ
         Q₁.regular Q₁.complete b₁
