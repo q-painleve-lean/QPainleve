@@ -9,7 +9,7 @@ public import Mathlib.AlgebraicGeometry.Birational.Composition
 public import QPainleve.Geometry.Toric.CharacterTorus.Scheme
 public import QPainleve.Geometry.Toric.Fan.Charge
 public import QPainleve.Geometry.Toric.Fan.Scheme
-public import QPainleve.Geometry.Toric.Fan.TorusAction.Translation
+public import QPainleve.Geometry.Toric.Fan.TorusAction.FunctionField
 public import QPainleve.LinearAlgebra.Determinant.Dual
 public import TauCeti.Algebra.MvPolynomial.Laurent.Basic
 
@@ -30,6 +30,11 @@ public noncomputable section
 
 open AlgebraicGeometry CategoryTheory Multiplicative
 open TauCeti.LaurentRing
+
+local notation "translation[" F "," χ "]" =>
+  (CategoryTheory.Iso.symm (TauCeti.Toric.Fan.finiteFanSchemeComplexIso F) ≪≫
+    TauCeti.Toric.Fan.torusTranslationIso ℂ F χ ≪≫
+    TauCeti.Toric.Fan.finiteFanSchemeComplexIso F)
 
 namespace TauCeti.Toric.Fan
 
@@ -199,7 +204,7 @@ theorem torusTranslation_comp_xEvaluation (b : Module.Basis (Fin 2) ℤ N)
     (s : ι → Φ.Ray) (c : Multiplicative (ι → ℤ) →* ℂˣ) (t : Multiplicative (N →+ ℤ) →* ℂˣ) :
     let charge := ((addMonoidHomLequivInt ℤ).symm.toLinearMap.comp
       (b.detDualEquiv.toLinearMap.comp (rayChargeMap s))).toAddMonoidHom
-    (Φ.torusTranslation t).hom.toRationalMap.comp
+    (translation[Φ,t]).hom.toRationalMap.comp
       (Φ.xEvaluation b s (c / t.comp charge.toMultiplicative)) = Φ.xEvaluation b s c := by
   intro charge
   rw [xEvaluation, xEvaluation, Scheme.RationalMap.comp_ofAffineAlgHom]
@@ -211,7 +216,7 @@ theorem torusTranslation_comp_xEvaluation (b : Module.Basis (Fin 2) ℤ N)
     LinearMap.toAddMonoidHom_coe, LinearMap.comp_apply,
     rayChargeMap_single, LinearEquiv.coe_coe, Scheme.Hom.functionFieldAlgHom_apply,
     addMonoidHomLequivInt_symm_apply, charge]
-  exact functionFieldMap_torusTranslation_mul_character t _ _
+  exact Φ.functionFieldMap_conjugate_torusTranslation_mul_character t _ _
 
 end Fan
 

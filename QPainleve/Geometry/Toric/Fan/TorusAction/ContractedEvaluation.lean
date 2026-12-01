@@ -32,6 +32,11 @@ public noncomputable section
 
 open AlgebraicGeometry CategoryTheory Multiplicative QPainleve.BlowupTower TauCeti.AlgebraicGeometry
 
+local notation "translation[" F "," χ "]" =>
+  (CategoryTheory.Iso.symm (TauCeti.Toric.Fan.finiteFanSchemeComplexIso F) ≪≫
+    TauCeti.Toric.Fan.torusTranslationIso ℂ F χ ≪≫
+    TauCeti.Toric.Fan.finiteFanSchemeComplexIso F)
+
 namespace TauCeti.Toric.Fan
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
@@ -58,7 +63,7 @@ the target evaluation along the lower map recovers the source evaluation. The
 upper lift can match repeated centers and the charge image can have any rank. -/
 theorem comp_contractedXEvaluation_of_isLift_torusTranslation
     {χ : Multiplicative (N →+ ℤ) →* ℂˣ} {t : Y c ≅ Y d}
-    (ht : IsLift (Φ.torusTranslation χ) (T c) (T d) t)
+    (ht : IsLift (translation[Φ,χ]) (T c) (T d) t)
     {f : X ⟶ X'} (hf : p ≫ f = t.hom ≫ q) :
     let : IsDominant f := IsDominant.of_comp p f (H := hf.symm ▸ inferInstance)
     f.toRationalMap.comp (contractedXEvaluation b s d hΦ q) =
@@ -78,7 +83,7 @@ theorem comp_contractedXEvaluation_of_isLift_torusTranslation
       Function.comp_apply, toAdd_ofAdd, LinearMap.toAddMonoidHom_coe, LinearMap.comp_apply,
       rayChargeMap_single, LinearEquiv.coe_coe, addMonoidHomLequivInt_symm_apply, charge]
       using congrArg Additive.ofMul (eq_div_iff_mul_eq'.mpr (hcenter j))
-  have heval : (Φ.torusTranslation χ).hom.toRationalMap.comp (Φ.xEvaluation b s d) =
+  have heval : (translation[Φ,χ]).hom.toRationalMap.comp (Φ.xEvaluation b s d) =
       Φ.xEvaluation b s c := by
     rw [hd]
     exact Φ.torusTranslation_comp_xEvaluation b s c χ

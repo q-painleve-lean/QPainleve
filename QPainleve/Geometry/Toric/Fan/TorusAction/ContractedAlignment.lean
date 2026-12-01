@@ -24,6 +24,11 @@ public section
 open AlgebraicGeometry CategoryTheory Multiplicative QPainleve QPainleve.BlowupTower
 open TauCeti.AlgebraicGeometry LineBundleClass
 
+local notation "translation[" F "," χ "]" =>
+  (CategoryTheory.Iso.symm (TauCeti.Toric.Fan.finiteFanSchemeComplexIso F) ≪≫
+    TauCeti.Toric.Fan.torusTranslationIso ℂ F χ ≪≫
+    TauCeti.Toric.Fan.finiteFanSchemeComplexIso F)
+
 namespace TauCeti.Toric.Fan
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
@@ -57,7 +62,7 @@ theorem existsUnique_iso_of_translation_of_nef_square_zero_boundary
     (hD : ((D.comap P.toBase).comap e.inv).support = (ι c).ker.support)
     (hD' : ((D'.comap Q.toBase).comap e'.inv).support = (ι d).ker.support)
     {χ : Multiplicative (N →+ ℤ) →* ℂˣ} {g : Y c ≅ Y d}
-    (hg : IsLift (Φ.torusTranslation χ) (T c) (T d) g)
+    (hg : IsLift (translation[Φ,χ]) (T c) (T d) g)
     (hC : D.IsEffectiveCartier) (hC' : D'.IsEffectiveCartier)
     (hnodal : AtWorstNodalOfRelativeDimensionOne (D.subschemeι ≫ (X ↘ S)))
     (hnodal' : AtWorstNodalOfRelativeDimensionOne (D'.subschemeι ≫ (X' ↘ S)))

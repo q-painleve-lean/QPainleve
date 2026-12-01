@@ -31,6 +31,11 @@ open AlgebraicGeometry CategoryTheory Module Multiplicative TauCeti.Toric
 open TauCeti.AlgebraicGeometry LineBundleClass TauCeti.SymmetricAlgebra
 open Scheme.IdealSheafData
 
+local notation "translation[" F "," χ "]" =>
+  (CategoryTheory.Iso.symm (TauCeti.Toric.Fan.finiteFanSchemeComplexIso F) ≪≫
+    TauCeti.Toric.Fan.torusTranslationIso ℂ F χ ≪≫
+    TauCeti.Toric.Fan.finiteFanSchemeComplexIso F)
+
 namespace QPainleve.BlowupTower.IsClosedPointTower
 
 attribute [local instance] MvPolynomial.gradedAlgebra
@@ -76,7 +81,7 @@ theorem existsUnique_toric_factorization_of_plane_degree_one
     letI : Nonempty Ψ.cones := (Fan.isComplete_projectiveSpace b' hi').nonempty_cones
     ∃! q : FanEquiv (Fan.projectiveSpace b hi) Ψ × (Multiplicative (N' →+ ℤ) →* ℂˣ),
       T.toBase ≫ (planeIso(b,hi)).inv ≫ q.1.toFanHom.algebraicMap ≫
-        (Ψ.torusTranslation q.2).hom ≫ (planeIso(b',hi')).hom = g := by
+        (translation[Ψ,q.2]).hom ≫ (planeIso(b',hi')).hom = g := by
   intro _ _ _ hd hD hE Ψ
   let := (Fan.isComplete_projectiveSpace b hi).nonempty_cones
   let := (Fan.isComplete_projectiveSpace b' hi').nonempty_cones
@@ -100,16 +105,50 @@ theorem existsUnique_toric_factorization_of_plane_degree_one
     simpa only [e, Iso.trans_hom, Iso.symm_hom, radical_comap_of_isOpenImmersion,
       ← comap_comp, ← Category.assoc, Iso.hom_inv_id_assoc, Iso.hom_inv_id, comap_id,
       hrad₀, hrad₁] using h
-  obtain ⟨q, hq, huniq⟩ := Fan.existsUnique_toric_factorization_of_boundary_iso
+  let Φ := Fan.projectiveSpace b hi
+  let a := Φ.finiteFanSchemeComplexIso
+  let d := Ψ.finiteFanSchemeComplexIso
+  let e' := a ≪≫ e ≪≫ d.symm
+  have : e'.hom.IsOver S :=
+    inferInstanceAs ((a.hom ≫ e.hom ≫ d.inv).IsOver S)
+  have he' : (Ψ.toricBoundaryIdeal ℂ inferInstance).comap e'.hom =
+      Φ.toricBoundaryIdeal ℂ inferInstance := by
+    change (Ψ.toricBoundaryIdeal ℂ inferInstance).comap (a.hom ≫ e.hom ≫ d.inv) = _
+    rw [← Ψ.comap_boundaryIdeal_finiteFanSchemeComplexIso,
+      ← Φ.comap_boundaryIdeal_finiteFanSchemeComplexIso]
+    change (D(b',hi').comap d.hom).comap (a.hom ≫ e.hom ≫ d.inv) = D(b,hi).comap a.hom
+    simp only [← comap_comp, Category.assoc, Iso.inv_hom_id, Category.comp_id]
+    rw [comap_comp, he]
+  obtain ⟨q, hq, huniq⟩ := Fan.existsUnique_toric_factorization_of_boundary_iso ℂ
     (Fan.isRegular_projectiveSpace b hi) (Fan.isRegular_projectiveSpace b' hi')
     (Fan.isComplete_projectiveSpace b hi) (Fan.isComplete_projectiveSpace b' hi')
     ((Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2))
-    ((Module.finrank_eq_card_basis b').trans (Fintype.card_fin 2)) e he
+    ((Module.finrank_eq_card_basis b').trans (Fintype.card_fin 2)) e' he'
+  have compare (q : FanEquiv Φ Ψ × (Multiplicative (N' →+ ℤ) →* ℂˣ)) :
+      q.1.toFanHom.finiteFanSchemeHom ℂ ≫ (Ψ.torusTranslationIso ℂ q.2).hom = e'.hom ↔
+        q.1.toFanHom.algebraicMap ≫ (translation[Ψ,q.2]).hom = e.hom := by
+    have hπ : a.inv ≫ e'.hom ≫ d.hom = e.hom := by
+      simp only [e', Iso.trans_hom, Iso.symm_hom, Category.assoc,
+        Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id]
+    have hq₀ : q.1.toFanHom.algebraicMap ≫ (translation[Ψ,q.2]).hom =
+        a.inv ≫ (q.1.toFanHom.finiteFanSchemeHom ℂ ≫ (Ψ.torusTranslationIso ℂ q.2).hom) ≫
+          d.hom := by
+      simp only [q.1.toFanHom.algebraicMap_eq_finiteFanSchemeHom, a, d, Iso.trans_hom,
+        Iso.symm_hom, Category.assoc, Iso.hom_inv_id_assoc]
+    rw [hq₀]
+    constructor
+    · intro h
+      rw [h, hπ]
+    · intro h
+      apply (cancel_epi a.inv).mp
+      apply (cancel_mono d.hom).mp
+      simpa only [Category.assoc] using h.trans hπ.symm
+  have hq' := (compare q).mp hq
   have hproj : T.toBase ≫ e₀.inv ≫ e.hom ≫ e₁.hom = g := by
     simpa only [e, Iso.trans_hom, Iso.symm_hom, Category.assoc, Iso.inv_hom_id_assoc,
       Iso.inv_hom_id, Category.comp_id] using hf
-  refine ⟨q, ?_, fun r hr ↦ huniq r ?_⟩
-  · simpa only [Ψ, Category.assoc, reassoc_of% hq] using hproj
+  refine ⟨q, ?_, fun r hr ↦ huniq r ((compare r).mpr ?_)⟩
+  · simpa only [Ψ, Category.assoc, reassoc_of% hq'] using hproj
   · have := hT.isModification_of_smoothOfRelativeDimension_two s
     have : IsDominant (T.toBase ≫ e₀.inv) := inferInstance
     have := Ψ.isSeparated_algebraicRealization

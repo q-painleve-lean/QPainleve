@@ -34,6 +34,11 @@ open AlgebraicGeometry CategoryTheory QPainleve.BlowupTower TopologicalSpace
 open TauCeti.AlgebraicGeometry LineBundleClass Scheme.IdealSheafData
 open Scheme (IdealSheafData NodalCycleNumbering)
 
+local notation "translation[" F "," χ "]" =>
+  (CategoryTheory.Iso.symm (TauCeti.Toric.Fan.finiteFanSchemeComplexIso F) ≪≫
+    TauCeti.Toric.Fan.torusTranslationIso ℂ F χ ≪≫
+    TauCeti.Toric.Fan.finiteFanSchemeComplexIso F)
+
 namespace TauCeti.Toric.Fan
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
@@ -283,7 +288,7 @@ local notation "Chars" => (Multiplicative (N →+ ℤ) →* ℂˣ)
 the labeled centers and lifts to the ordered blowups. The lift permits repeated centers. -/
 theorem exists_translation_lift_of_eq_markedBoundaryPeriod (hperiod : period₀ = period₁) :
     ∃ (χ : Chars) (g : (M c₀).1 ≅ (M c₁).1),
-      IsLift (Φ.torusTranslation χ) (T c₀) (T c₁) g := by
+      IsLift (translation[Φ,χ]) (T c₀) (T c₁) g := by
   apply (exists_translation_lift_internalBlowupTower_iff b s c₀ c₁).mpr
   intro x hx
   have hr := markedBoundaryPeriod_div hΦ b s hT₀ hT₁ e₀ e₁ he₀ he₁ hD₀ hD₁
@@ -311,7 +316,7 @@ theorem exists_iso_of_eq_markedBoundaryPeriod
     let a₀ := presentationIso(e₀, c₀)
     let a₁ := presentationIso(e₁, c₁)
     ∃ (χ : Chars) (g : (M c₀).1 ≅ (M c₁).1) (f : X₀ ≅ X₁),
-      IsLift (Φ.torusTranslation χ) (T c₀) (T c₁) g ∧
+      IsLift (translation[Φ,χ]) (T c₀) (T c₁) g ∧
       T₀.toBase ≫ f.hom = a₀.hom ≫ g.hom ≫ a₁.inv ≫ T₁.toBase ∧
       f.hom ≫ (X₁ ↘ S) = (X₀ ↘ S) ∧ D₁.comap f.hom = D₀ ∧
       ∀ L : LineBundleClass X₁,

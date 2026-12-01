@@ -111,7 +111,8 @@ private theorem exists_two_smooth_center_path
   let e₁ : SarkisovStep A A₁ := ⟨μ₀[c], .mutation b (r 0) c opp₀, h₁⟩
   let e₂ : SarkisovStep A₁ A₂ := ⟨μ₁[d], .mutation b (s 2) d opp₁, h₂⟩
   have hτ : Fan.IsSarkisovLink τ.toFanHom.algebraicMap.toRationalMap := by
-    simpa only [Fan.torusTranslation_one, Iso.refl_hom, Category.comp_id] using
+    simpa only [Fan.torusTranslationIso_one, Iso.refl_trans, Iso.symm_self_id,
+      Iso.refl_hom, Category.comp_id] using
       Fan.IsSarkisovLink.toricIso τ 1
   have hComp : p₂.toRationalMap.comp τ.toFanHom.algebraicMap.toRationalMap = p₃.toRationalMap := by
     rw [Scheme.RationalMap.comp_toRationalMap, Scheme.Hom.toRationalMap_compHom, h₃]

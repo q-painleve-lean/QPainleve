@@ -11,6 +11,7 @@ public import QPainleve.Geometry.Toric.Fan.TorusAction.Center
 
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
+import QPainleve.Geometry.Toric.BaseChange.Fan.Map
 import QPainleve.Geometry.Toric.CharacterTorus.CenterAlignment
 import QPainleve.Geometry.Toric.Fan.Picard.Translation
 import TauCeti.Algebra.Group.FreeAbelianCharacter
@@ -41,6 +42,10 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 
 local notation "Chars" => (Multiplicative (N →+ ℤ) →* ℂˣ)
 local notation "boundary" => Φ.boundaryIdeal h₀
+local notation "eX" => Fan.finiteFanSchemeComplexIso Φ
+local notation "eD" => Fan.boundarySubschemeComplexIso Φ h₀
+local notation "tX" χ:arg => (Iso.symm eX ≪≫ Fan.torusTranslationIso ℂ Φ χ ≪≫ eX)
+local notation "tD" χ:arg => (Iso.symm eD ≪≫ boundaryTranslation ℂ χ ≪≫ eD)
 
 variable {n : ℕ} (b : Module.Basis (Fin 2) ℤ N) (s : Fin n → Φ.Ray)
 
@@ -56,31 +61,32 @@ variable (c d : Fin n → ℂˣ)
 /-- A prescribed translation lifts through the ordered internal blowups exactly when
 its character values transport every labeled parameter. -/
 theorem exists_isLift_internalBlowupTower_torusTranslation_iff (χ : Chars) :
-    (∃ g : Y c ≅ Y d, IsLift (Φ.torusTranslation χ) (T c) (T d) g) ↔
+    (∃ g : Y c ≅ Y d, IsLift (tX χ) (T c) (T d) g) ↔
       ∀ j, d j * χ (ofAdd (m j)) = c j := by
   let Liftable (L R : Σ Z, WithBoundary (boundary).subschemeι n Z) :=
-    ∃ g : L.1 ≅ R.1, IsLift (Φ.torusTranslation χ) L.2.toTower R.2.toTower g
+    ∃ g : L.1 ≅ R.1, IsLift (tX χ) L.2.toTower R.2.toTower g
   suffices Liftable (internalBlowupTower b s c) (internalBlowupTower b s d) ↔
       ∀ j, d j * χ (ofAdd (m j)) = c j from this
   rw [internalBlowupTower_eq_alongBoundary, internalBlowupTower_eq_alongBoundary]
   let e := Φ.boundarySubschemeComplexIso h₀
   let J (j : Fin n) (a : ℂˣ) := comapEffectiveCartier e.inv ((s j).internalCenter b a)
   have hcenter (j : Fin n) :
-      (J j (d j)).val.comap (boundaryTranslation χ).hom =
+      (J j (d j)).val.comap (tD χ).hom =
         (J j (d j * χ (ofAdd (m j)))).val := by
-    simpa only [J, comapEffectiveCartier_val, map_hom_eq_comap_inv, mul_div_cancel_right, e] using
-      (s j).comap_internalCenter_boundaryTranslation_hom b χ (d j * χ (ofAdd (m j)))
+    simpa only [J, e, mul_div_cancel_right] using
+      (s j).comap_internalCenter_boundaryTranslation_complexComparison b χ
+        (d j * χ (ofAdd (m j)))
   constructor
   · rintro ⟨g, hg⟩ j
-    have h := (hg.alongBoundary (boundaryTranslation χ)
-      (boundaryTranslation_hom_subschemeι χ).symm).1 j
+    have h := (hg.alongBoundary (tD χ)
+      (boundarySubschemeComplexIso_translation_comp_subschemeι χ).symm).1 j
     rw [hcenter j] at h
     apply (s j).internalCenter_injective b
     have h' := congrArg (fun I : (boundary).subscheme.IdealSheafData ↦ I.comap e.hom) h
     simpa only [J, comapEffectiveCartier_val, ← comap_comp, Iso.hom_inv_id, comap_id, e] using h'
   · intro h
-    obtain ⟨g, hg, _⟩ := exists_isLift_alongBoundary (Φ.torusTranslation χ)
-      (boundaryTranslation χ) (boundaryTranslation_hom_subschemeι χ).symm
+    obtain ⟨g, hg, _⟩ := exists_isLift_alongBoundary (tX χ)
+      (tD χ) (boundarySubschemeComplexIso_translation_comp_subschemeι χ).symm
       (fun j ↦ J j (c j)) (fun j ↦ J j (d j))
       (fun j ↦ by rw [hcenter j, h j])
     exact ⟨g, hg⟩
@@ -89,44 +95,47 @@ theorem exists_isLift_internalBlowupTower_torusTranslation_iff (χ : Chars) :
 translation under the canonical embeddings. -/
 @[reassoc]
 theorem boundaryι_comp_of_isLift_internalBlowupTower_torusTranslation (χ : Chars)
-    {g : Y c ≅ Y d} (hg : IsLift (Φ.torusTranslation χ) (T c) (T d) g) :
-    ι c ≫ g.hom = (boundaryTranslation χ).hom ≫ ι d := by
+    {g : Y c ≅ Y d} (hg : IsLift (tX χ) (T c) (T d) g) :
+    ι c ≫ g.hom = (tD χ).hom ≫ ι d := by
   let Preserves (L R : Σ Z, WithBoundary (boundary).subschemeι n Z) :=
-    ∀ (g : L.1 ≅ R.1), IsLift (Φ.torusTranslation χ) L.2.toTower R.2.toTower g →
-      L.2.boundaryι ≫ g.hom = (boundaryTranslation χ).hom ≫ R.2.boundaryι
+    ∀ (g : L.1 ≅ R.1), IsLift (tX χ) L.2.toTower R.2.toTower g →
+      L.2.boundaryι ≫ g.hom = (tD χ).hom ≫ R.2.boundaryι
   suffices Preserves (internalBlowupTower b s c) (internalBlowupTower b s d) from
     this g hg
   rw [internalBlowupTower_eq_alongBoundary, internalBlowupTower_eq_alongBoundary]
   intro g hg
-  exact (hg.alongBoundary (boundaryTranslation χ) (boundaryTranslation_hom_subschemeι χ).symm).2
+  exact (hg.alongBoundary (tD χ) (boundarySubschemeComplexIso_translation_comp_subschemeι χ).symm).2
 
 /-- A translating lift of ordered internal blowups is an isomorphism over the complex base. -/
 theorem hom_comp_internalBlowupTower_structureMap_of_isLift_torusTranslation (χ : Chars)
-    {g : Y c ≅ Y d} (hg : IsLift (Φ.torusTranslation χ) (T c) (T d) g) :
+    {g : Y c ≅ Y d} (hg : IsLift (tX χ) (T c) (T d) g) :
     g.hom ≫ (T d).toBase ≫ Φ.algebraicRealizationStructureMap =
       (T c).toBase ≫ Φ.algebraicRealizationStructureMap := by
+  have : (tX χ).hom.IsOver (Spec (.of ℂ)) :=
+    inferInstanceAs ((Iso.inv eX ≫ (Φ.torusTranslationIso ℂ χ).hom ≫ Iso.hom eX).IsOver _)
   rw [hg.hom_toBase_assoc]
   exact Category.assoc _ _ _ |>.trans
     (congrArg ((T c).toBase ≫ ·)
-      (HomIsOver.comp_over (f := (Φ.torusTranslation χ).hom) (S := Spec (.of ℂ))))
+      (HomIsOver.comp_over (f := (tX χ).hom) (S := Spec (.of ℂ))))
 
 /-- The pullback by a translating lift sends each marked class to the class with
 the same toric and total exceptional coordinates. -/
 theorem pullback_internalBlowupPicardMarking_of_isLift_torusTranslation
     (hΦ : Φ.IsRegular) (χ : Chars)
-    {g : Y c ≅ Y d} (hg : IsLift (Φ.torusTranslation χ) (T c) (T d) g)
+    {g : Y c ≅ Y d} (hg : IsLift (tX χ) (T c) (T d) g)
     (a : Additive (LineBundleClass Φ.algebraicRealization) × (Fin n → ℤ)) :
     LineBundleClass.pullback g.hom (internalBlowupPicardMarking b s d hΦ a).toMul =
       (internalBlowupPicardMarking b s c hΦ a).toMul := by
   obtain ⟨a, z⟩ := a
-  simpa only [internalBlowupPicardMarking_apply, Φ.pullback_torusTranslation_hom hΦ,
-    ofMul_toMul] using hg.pullback_picardHom a z
+  simpa only [internalBlowupPicardMarking_apply,
+    Φ.pullback_conjugate_torusTranslation_hom ℂ hΦ χ eX, ofMul_toMul]
+    using hg.pullback_picardHom a z
 
 /-- Two ordered center tuples admit a translating lift exactly when they define
 the same character on the integral charge kernel. -/
 theorem exists_translation_lift_internalBlowupTower_iff :
     (∃ (χ : Chars) (g : Y c ≅ Y d),
-      IsLift (Φ.torusTranslation χ) (T c) (T d) g) ↔
+      IsLift (tX χ) (T c) (T d) g) ↔
       ∀ x ∈ (rayChargeMap s).ker, (∏ j, c j ^ x j) = ∏ j, d j ^ x j := by
   let e := Finsupp.linearEquivFunOnFinite ℤ ℤ (α := Fin n)
   let v := ((rayChargeMap s).comp e.toLinearMap).toAddMonoidHom
@@ -165,8 +174,8 @@ ordered internal blowups. The lift matches the strict-transform boundary embeddi
 fixes both coordinates of the Picard markings. -/
 theorem exists_unique_internal_blowup_torus_translation (hΦ : Φ.IsRegular)
     (χ : Chars) (c d : Fin n → ℂˣ) (hd : ∀ i, d i = c i / χ (ofAdd (m i))) :
-    ∃! g : Y c ≅ Y d, IsLift (Φ.torusTranslation χ) (T c) (T d) g ∧
-      ι c ≫ g.hom = (boundaryTranslation χ).hom ≫ ι d ∧
+    ∃! g : Y c ≅ Y d, IsLift (tX χ) (T c) (T d) g ∧
+      ι c ≫ g.hom = (tD χ).hom ≫ ι d ∧
       ∀ a, LineBundleClass.pullback g.hom (internalBlowupPicardMarking b s d hΦ a).toMul =
         (internalBlowupPicardMarking b s c hΦ a).toMul := by
   obtain ⟨g, hg⟩ := (exists_isLift_internalBlowupTower_torusTranslation_iff b s c d χ).mpr
@@ -184,8 +193,8 @@ theorem exists_internalBlowup_torusTranslation_of_eq_on_chargeKernel (hΦ : Φ.I
     let c' (i : Fin n) := c (ofAdd (Pi.single i 1))
     let d' (i : Fin n) := d (ofAdd (Pi.single i 1))
     ∃ χ : Chars, (∀ i, d' i = c' i / χ (ofAdd (m i))) ∧
-      ∃! g : Y c' ≅ Y d', IsLift (Φ.torusTranslation χ) (T c') (T d') g ∧
-        ι c' ≫ g.hom = (boundaryTranslation χ).hom ≫ ι d' ∧
+      ∃! g : Y c' ≅ Y d', IsLift (tX χ) (T c') (T d') g ∧
+        ι c' ≫ g.hom = (tD χ).hom ≫ ι d' ∧
         ∀ a, LineBundleClass.pullback g.hom (internalBlowupPicardMarking b s d' hΦ a).toMul =
           (internalBlowupPicardMarking b s c' hΦ a).toMul := by
   obtain ⟨z, hz⟩ := (QPainleve.CharacterTorus.exists_center_translation_iff

@@ -37,6 +37,11 @@ open AlgebraicGeometry CategoryTheory Module PointedCone
 open TauCeti.AlgebraicGeometry LineBundleClass TauCeti.SymmetricAlgebra TauCeti.Toric
 open Scheme.IdealSheafData
 
+local notation "translation[" F "," χ "]" =>
+  (CategoryTheory.Iso.symm (TauCeti.Toric.Fan.finiteFanSchemeComplexIso F) ≪≫
+    TauCeti.Toric.Fan.torusTranslationIso ℂ F χ ≪≫
+    TauCeti.Toric.Fan.finiteFanSchemeComplexIso F)
+
 namespace QPainleve.BlowupTower.IsClosedPointTower
 
 attribute [local instance] MvPolynomial.gradedAlgebra
@@ -526,7 +531,7 @@ theorem exists_toric_factorization_or_sarkisov_decrease_of_logarithmic_plane
      let : Nonempty Ψ.cones := (Fan.isComplete_projectiveSpace d' hi').nonempty_cones
      ∃! a : FanEquiv Π Ψ × (Multiplicative (N' →+ ℤ) →* ℂˣ),
        T.toBase ≫ (eP).inv ≫ a.1.toFanHom.algebraicMap ≫
-         (Ψ.torusTranslation a.2).hom ≫ (eP[d',hi']).hom = g) ∨
+         (translation[Ψ,a.2]).hom ≫ (eP[d',hi']).hom = g) ∨
     (∃ R : PlaneSarkisovDecrease d hi hT g D,
       let : Nonempty R.fan.cones := R.complete.nonempty_cones
       let : SmoothOfRelativeDimension 2 f[R.fan] :=

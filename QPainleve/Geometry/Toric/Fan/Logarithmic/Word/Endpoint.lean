@@ -30,6 +30,11 @@ open QPainleve.Cluster TauCeti TauCeti.AlgebraicGeometry TauCeti.LaurentRing
 open QPainleve.CharacterTorus (centerCharacter)
 open scoped Sarkisov
 
+local notation "translation[" F "," χ "]" =>
+  (CategoryTheory.Iso.symm (TauCeti.Toric.Fan.finiteFanSchemeComplexIso F) ≪≫
+    TauCeti.Toric.Fan.torusTranslationIso ℂ F χ ≪≫
+    TauCeti.Toric.Fan.finiteFanSchemeComplexIso F)
+
 namespace TauCeti.Toric.Fan.LogarithmicProjection
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V] {i : N →+ V}
@@ -68,12 +73,13 @@ private theorem compare_relabel {U T : OrderedToricModel B m}
           b.detDualEquiv x y := by
         simp only [F, FanEquiv.refl_latticeEquiv, AddEquiv.refl_apply]
       have hh : T.hom = U.hom := eq_of_heq (LogarithmicProjection.ext_iff.mp href).2
-      have hf : U.hom ≫ F.toFanHom.algebraicMap ≫ (Φ.torusTranslation 1).hom = T.hom := by
-        simp only [F, FanEquiv.toFanHom_refl, FanHom.algebraicMap_id, Fan.torusTranslation_one,
+      have hf : U.hom ≫ F.toFanHom.algebraicMap ≫ (translation[Φ,1]).hom = T.hom := by
+        simp only [F, FanEquiv.toFanHom_refl, FanHom.algebraicMap_id,
+          Fan.torusTranslationIso_one, Iso.refl_trans, Iso.symm_self_id,
           Iso.refl_hom]
         exact (Category.comp_id U.hom).trans hh.symm
       have hcomp : U.hom.toRationalMap.comp
-          (F.toFanHom.algebraicMap ≫ (Φ.torusTranslation 1).hom).toRationalMap =
+          (F.toFanHom.algebraicMap ≫ (translation[Φ,1]).hom).toRationalMap =
             T.hom.toRationalMap := by
         rw [Scheme.RationalMap.comp_toRationalMap, Scheme.Hom.toRationalMap_compHom, hf]
       obtain ⟨hm, hx⟩ := F.comp_xEvaluation_of_resolved_toric_iso b b r s σ

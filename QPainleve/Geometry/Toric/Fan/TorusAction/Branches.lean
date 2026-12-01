@@ -26,6 +26,16 @@ public section
 open AlgebraicGeometry CategoryTheory DihedralGroup Multiplicative
 open TauCeti.AlgebraicGeometry Scheme.IdealSheafData QPainleve.BlowupTower
 
+local notation "translation[" F "," χ "]" =>
+  (CategoryTheory.Iso.symm (TauCeti.Toric.Fan.finiteFanSchemeComplexIso F) ≪≫
+    TauCeti.Toric.Fan.torusTranslationIso ℂ F χ ≪≫
+    TauCeti.Toric.Fan.finiteFanSchemeComplexIso F)
+
+local notation "boundaryTranslationAt[" F "," χ "]" =>
+  (CategoryTheory.Iso.symm (TauCeti.Toric.Fan.boundarySubschemeComplexIso F inferInstance) ≪≫
+    TauCeti.Toric.Fan.boundaryTranslation (Φ := F) ℂ χ ≪≫
+    TauCeti.Toric.Fan.boundarySubschemeComplexIso F inferInstance)
+
 namespace TauCeti.Toric.Fan
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
@@ -42,11 +52,11 @@ local notation "Chars" => (Multiplicative (N →+ ℤ) →* ℂˣ)
 reduced boundary of a complete regular toric surface. -/
 theorem branchSchemeIso_boundaryTranslation (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
     (hdim : Module.finrank ℤ N = 2) (χ : Chars) :
-    (boundaryTranslation (Φ := Φ) χ).branchSchemeIso (R := ℂ) =
+    (boundaryTranslationAt[Φ,χ]).branchSchemeIso (R := ℂ) =
       Iso.refl (Scheme.branchScheme ℂ C) :=
-  branchSchemeIso_eq_refl_of_comap_rayBoundaryIdeal_eq hΦ (Φ.torusTranslation χ)
-    (boundaryTranslation χ) (boundaryTranslation_hom_subschemeι χ)
-    (Φ.comap_rayBoundaryIdeal_torusTranslation_hom hΦ χ) hc hdim
+  branchSchemeIso_eq_refl_of_comap_rayBoundaryIdeal_eq hΦ (translation[Φ,χ])
+    (boundaryTranslationAt[Φ,χ]) (boundarySubschemeComplexIso_translation_comp_subschemeι χ)
+    (Φ.comap_rayBoundaryIdeal_conjugate_torusTranslation_hom hΦ χ) hc hdim
 
 /-- Torus translation induces the identity on any numbering of the toric boundary cycle. -/
 theorem boundaryCycleAction_boundaryTranslation
@@ -54,7 +64,7 @@ theorem boundaryCycleAction_boundaryTranslation
     (hc : Φ.IsComplete) (hdim : Module.finrank ℤ N = 2)
     {m : ℕ} [NeZero m] {γ : Type*} {a : γ → (C ↘ base).smoothLocus}
     (T : Scheme.NodalCycleNumbering a m) (χ : Chars) :
-    (boundaryTranslation (Φ := Φ) χ).boundaryCycleAction T T = 1 := by
+    (boundaryTranslationAt[Φ,χ]).boundaryCycleAction T T = 1 := by
   apply cycleBranchPerm_injective m
   apply Equiv.ext
   rintro ⟨j, l⟩
@@ -74,11 +84,11 @@ branches under the canonical identifications of the two strict boundaries with t
 original toric boundary. This holds for repeated and infinitely near centers. -/
 theorem branchSchemeIso_eq_refl_of_isLift_internalBlowupTower_torusTranslation
     (hreg : Φ.IsRegular) (hc : Φ.IsComplete) (χ : Chars) {g : Y c ≅ Y c'}
-    (hg : IsLift (Φ.torusTranslation χ) (T c) (T c') g)
+    (hg : IsLift (translation[Φ,χ]) (T c) (T c') g)
     {a : C ≅ C} [a.hom.IsOver base] (ha : ι c ≫ g.hom = a.hom ≫ ι c') :
     a.branchSchemeIso (R := ℂ) = Iso.refl (Scheme.branchScheme ℂ C) := by
   have h := boundaryι_comp_of_isLift_internalBlowupTower_torusTranslation b s c c' χ hg
-  have hEq : a = boundaryTranslation χ :=
+  have hEq : a = boundaryTranslationAt[Φ,χ] :=
     Iso.ext ((cancel_mono (ι c')).mp (ha.symm.trans h))
   subst a
   exact branchSchemeIso_boundaryTranslation hreg hc

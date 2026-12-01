@@ -141,6 +141,14 @@ instance isOver_affineChartι (σ : Φ.cones) : (Φ.affineChartι R σ).IsOver (
     rw [finiteFanScheme_over, affineChartι_finiteFanSchemeToSpec]
     rfl
 
+/-- The comparison of fan schemes respects their common base. -/
+instance isOver_finiteFanSchemeComplexIso_hom
+    {L W : Type} [AddCommGroup L] [AddCommGroup W] [Module ℝ W]
+    {j : L →+ W} (Δ : Fan j) : Δ.finiteFanSchemeComplexIso.hom.IsOver (Spec (.of ℂ)) where
+  comp_over := by
+    rw [Δ.algebraicRealization_over, Δ.finiteFanScheme_over ℂ,
+      Δ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap]
+
 end Fan
 
 namespace FanHom

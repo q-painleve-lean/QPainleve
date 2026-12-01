@@ -23,6 +23,11 @@ public section
 open AlgebraicGeometry CategoryTheory Module Multiplicative
 open TauCeti.LaurentRing
 
+local notation "translation[" F "," χ "]" =>
+  (CategoryTheory.Iso.symm (TauCeti.Toric.Fan.finiteFanSchemeComplexIso F) ≪≫
+    TauCeti.Toric.Fan.torusTranslationIso ℂ F χ ≪≫
+    TauCeti.Toric.Fan.finiteFanSchemeComplexIso F)
+
 namespace TauCeti.Toric.FanEquiv
 
 variable {N N' V V' : Type} [AddCommGroup N] [AddCommGroup N']
@@ -44,7 +49,7 @@ theorem comp_xEvaluation_of_toric_iso (f : FanEquiv Φ Ψ)
     (hc : ∀ j, d (ofAdd (Pi.single j 1)) *
       χ (ofAdd (b'.detDualEquiv (t j).primitiveGenerator).toAddMonoidHom) =
         c (ofAdd (Pi.single (e j) 1))) :
-    (f.toFanHom.algebraicMap ≫ (Ψ.torusTranslation χ).hom).toRationalMap.comp
+    (f.toFanHom.algebraicMap ≫ (translation[Ψ,χ]).hom).toRationalMap.comp
       (Ψ.xEvaluation b' t d) =
       (Φ.xEvaluation b s c).compHom
         (Spec.map (CommRingCat.ofHom (rename (R := ℂ) e).toRingHom)) := by
@@ -58,7 +63,7 @@ theorem comp_xEvaluation_of_toric_iso (f : FanEquiv Φ Ψ)
   dsimp only at htranslate
   rw [hd] at htranslate
   have hcomp :
-      (f.toFanHom.algebraicMap ≫ (Ψ.torusTranslation χ).hom).toRationalMap.comp
+      (f.toFanHom.algebraicMap ≫ (translation[Ψ,χ]).hom).toRationalMap.comp
         (Ψ.xEvaluation b' t d) =
       f.toFanHom.algebraicMap.toRationalMap.comp (Ψ.xEvaluation b' t d₀) := by
     simp only [← htranslate, ← Scheme.RationalMap.comp_assoc, Scheme.RationalMap.comp_toRationalMap,

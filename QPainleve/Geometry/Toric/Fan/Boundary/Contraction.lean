@@ -6,9 +6,9 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Morphisms.Modification.IsoLocus
+public import QPainleve.Geometry.Toric.BaseChange.Translation
 public import QPainleve.Geometry.Toric.Fan.Boundary.Prime
 public import QPainleve.Geometry.Toric.Fan.Boundary.Valuation
-public import QPainleve.Geometry.Toric.Fan.TorusAction.Translation
 
 import QPainleve.AlgebraicGeometry.OrderOfVanishing.IsoLocus
 import QPainleve.Geometry.Toric.Fan.Boundary.Automorphism
@@ -27,6 +27,11 @@ public noncomputable section
 
 open AlgebraicGeometry CategoryTheory Multiplicative QPainleve.BlowupTower
 open TauCeti.AlgebraicGeometry Scheme.IdealSheafData
+
+local notation "translation[" F "," χ "]" =>
+  (CategoryTheory.Iso.symm (TauCeti.Toric.Fan.finiteFanSchemeComplexIso F) ≪≫
+    TauCeti.Toric.Fan.torusTranslationIso ℂ F χ ≪≫
+    TauCeti.Toric.Fan.finiteFanSchemeComplexIso F)
 
 namespace TauCeti.Toric.Fan
 
@@ -189,15 +194,15 @@ local notation "π₁" => toBase (WithBoundary.toTower (Sigma.snd (M a')))
 by a ray to the strict prime indexed by that same ray. -/
 theorem apply_internalBlowupBoundaryPrimeEquiv_of_isLift_torusTranslation
     {χ : Multiplicative (N →+ ℤ) →* ℂˣ} {t : (M a).1 ≅ (M a').1}
-    (ht : IsLift (Φ.torusTranslation χ) ((M a).2.toTower) ((M a').2.toTower) t) (ρ : Φ.Ray) :
+    (ht : IsLift (translation[Φ,χ]) ((M a).2.toTower) ((M a').2.toTower) t) (ρ : Φ.Ray) :
     t.hom (internalBlowupBoundaryPrimeEquiv hΦ b s a ρ).val =
       (internalBlowupBoundaryPrimeEquiv hΦ b s a' ρ).val := by
   have := isIntegral_internalBlowupTower b s a' hΦ
   have := isModification_internalBlowupTower_toBase b s a' hΦ
   let x := (internalBlowupBoundaryPrimeEquiv hΦ b s a ρ).val
   let y := (internalBlowupBoundaryPrimeEquiv hΦ b s a' ρ).val
-  have hfix := (Φ.comap_rayBoundaryIdeal_eq_iff hΦ (Φ.torusTranslation χ) ρ).mp
-    (Φ.comap_rayBoundaryIdeal_torusTranslation_hom hΦ χ ρ)
+  have hfix := (Φ.comap_rayBoundaryIdeal_eq_iff hΦ (translation[Φ,χ]) ρ).mp
+    (Φ.comap_rayBoundaryIdeal_conjugate_torusTranslation_hom hΦ χ ρ)
   have hx : (π₁) (t.hom x) = (Φ.rayBoundaryPoint hΦ ρ).val := by
     have h := congrArg (fun f : (M a).1 ⟶ F ↦ f x) ht.hom_toBase
     simpa only [x, Scheme.Hom.comp_apply, toBase_internalBlowupBoundaryPrimeEquiv, hfix]
@@ -219,7 +224,7 @@ theorem apply_contractedBoundaryPrime_eq_iff_of_isLift_torusTranslation (e : X �
     (hD : (D.comap p₀).support = (M a).2.boundaryι.ker.support)
     (hD' : (D'.comap q₀).support = (M a').2.boundaryι.ker.support)
     {χ : Multiplicative (N →+ ℤ) →* ℂˣ} {t : (M a).1 ≅ (M a').1}
-    (ht : IsLift (Φ.torusTranslation χ) ((M a).2.toTower) ((M a').2.toTower) t)
+    (ht : IsLift (translation[Φ,χ]) ((M a).2.toTower) ((M a').2.toTower) t)
     (htq : p₀ ≫ e.hom = t.hom ≫ q₀) (x : D.boundaryPrimes) (y : D'.boundaryPrimes) :
     e.hom x.val = y.val ↔ contractedBoundaryRayEmbedding hΦ b s a p₀ hD x =
       contractedBoundaryRayEmbedding hΦ b s a' q₀ hD' y := by

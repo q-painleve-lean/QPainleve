@@ -81,7 +81,8 @@ theorem exists_mutation_rulingExchange_path (A : LogarithmicProjection i D)
       comap_eq_mul_ramificationIdealSheaf_comp ℂ p t 2 htPole hpole⟩
   let m : SarkisovStep A B := ⟨μ, .mutation b ρ c hOpp, hmap⟩
   have ht : Fan.IsSarkisovLink t.toRationalMap := by
-    simpa only [Fan.torusTranslation_one, Iso.refl_hom, Category.comp_id] using
+    simpa only [Fan.torusTranslationIso_one, Iso.refl_trans, Iso.symm_self_id,
+      Iso.refl_hom, Category.comp_id] using
       (Fan.IsSarkisovLink.toricIso τ 1)
   let e : SarkisovStep B C := ⟨t.toRationalMap, ht, by
     rw [Scheme.RationalMap.comp_toRationalMap, Scheme.Hom.toRationalMap_compHom]⟩

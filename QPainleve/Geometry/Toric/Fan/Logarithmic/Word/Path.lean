@@ -30,6 +30,11 @@ open QPainleve QPainleve.Cluster QPainleve.BlowupTower TauCeti TauCeti.Algebraic
 open QPainleve.CharacterTorus (centerCharacter)
 open scoped Sarkisov
 
+local notation "translation[" F "," χ "]" =>
+  (CategoryTheory.Iso.symm (TauCeti.Toric.Fan.finiteFanSchemeComplexIso F) ≪≫
+    TauCeti.Toric.Fan.torusTranslationIso ℂ F χ ≪≫
+    TauCeti.Toric.Fan.finiteFanSchemeComplexIso F)
+
 namespace TauCeti.Toric.Fan.LogarithmicProjection
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V] {i : N →+ V}
@@ -101,7 +106,8 @@ private theorem exists_reframe_of_det_eq (U : OrderedToricModel A m) (b : Basis 
     intro j
     simp only [Fan.xEval_X, W, hdet]
   · refine U.hasBoundarySign_of_toricIso W (FanEquiv.refl U.fan) 1 ?_ 1 ?_
-    · simpa only [FanEquiv.toFanHom_refl, FanHom.algebraicMap_id, Fan.torusTranslation_one,
+    · simpa only [FanEquiv.toFanHom_refl, FanHom.algebraicMap_id,
+      Fan.torusTranslationIso_one, Iso.refl_trans, Iso.symm_self_id,
         Iso.refl_hom, Category.comp_id] using hhom.symm
     · intro x y
       simp only [FanEquiv.refl_latticeEquiv, AddEquiv.refl_apply, Units.val_one, one_mul, W, hdet]
@@ -132,7 +138,8 @@ private theorem exists_reframe_swap (U : OrderedToricModel A m) :
     simp only [xEvaluation_def, hhom, W, b, hc, Fan.xEvaluation_reindex_swap,
       Scheme.RationalMap.comp_compHom]
   · refine U.hasBoundarySign_of_toricIso W (FanEquiv.refl U.fan) 1 ?_ (-1) ?_
-    · simpa only [FanEquiv.toFanHom_refl, FanHom.algebraicMap_id, Fan.torusTranslation_one,
+    · simpa only [FanEquiv.toFanHom_refl, FanHom.algebraicMap_id,
+      Fan.torusTranslationIso_one, Iso.refl_trans, Iso.symm_self_id,
         Iso.refl_hom, Category.comp_id] using hhom.symm
     · intro x y
       simp only [FanEquiv.refl_latticeEquiv, AddEquiv.refl_apply, Units.val_neg,
@@ -247,7 +254,8 @@ private theorem exists_word_of_star_step [Z.IsProjectiveOver ℂ]
     ⟨U.fan, U.regular, K, U.basis, U.rays, U.parameters, U.iso, hK, U.pole_eq⟩
   let f : X[U.fan] ⟶ X[U.fan] := 𝟙 _
   refine ⟨W, .nil, ⟨⟨f.toRationalMap, ?_, ?_⟩⟩, ?_, hp.2.2.2.2⟩
-  · simpa only [f, FanEquiv.toFanHom_refl, FanHom.algebraicMap_id, Fan.torusTranslation_one,
+  · simpa only [f, FanEquiv.toFanHom_refl, FanHom.algebraicMap_id,
+    Fan.torusTranslationIso_one, Iso.refl_trans, Iso.symm_self_id,
       Iso.refl_hom, Category.id_comp] using
         IsSarkisovLink.toricIso (FanEquiv.refl U.fan) 1
   · simp only [f, Scheme.RationalMap.comp_toRationalMap, Scheme.RationalMap.compHom_id,
@@ -258,7 +266,8 @@ private theorem exists_word_of_star_step [Z.IsProjectiveOver ℂ]
     refine (congrArg (fun k : ℕ ↦ (-1 : ℤˣ) ^ k) hInv).symm ▸ ?_
     rw [pow_zero]
     refine U.hasBoundarySign_of_toricIso W (FanEquiv.refl U.fan) 1 ?_ 1 ?_
-    · simp only [FanEquiv.toFanHom_refl, FanHom.algebraicMap_id, Fan.torusTranslation_one,
+    · simp only [FanEquiv.toFanHom_refl, FanHom.algebraicMap_id,
+      Fan.torusTranslationIso_one, Iso.refl_trans, Iso.symm_self_id,
         Iso.refl_hom, Category.comp_id, U.hom_def, W.hom_def]
       rfl
     · simp [W]
@@ -266,7 +275,7 @@ private theorem exists_word_of_star_step [Z.IsProjectiveOver ℂ]
 private theorem exists_word_of_toric_iso (U : OrderedToricModel A m)
     (f : FanEquiv A.fan B.fan) (χ : Multiplicative (N →+ ℤ) →* ℂˣ)
     (hf : A.hom.toRationalMap.comp
-      (f.toFanHom.algebraicMap ≫ (B.fan.torusTranslation χ).hom).toRationalMap =
+      (f.toFanHom.algebraicMap ≫ (translation[B.fan,χ]).hom).toRationalMap =
         B.hom.toRationalMap) :
     ∃ (W : OrderedToricModel B m) (w : Word U.exchangeMatrix W.exchangeMatrix),
       Nonempty (SarkisovStep U.refinedProjection W.refinedProjection) ∧

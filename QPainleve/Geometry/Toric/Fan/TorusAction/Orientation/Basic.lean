@@ -31,6 +31,16 @@ open AlgebraicGeometry CategoryTheory DihedralGroup Multiplicative
 open QPainleve.BlowupTower TauCeti.AlgebraicGeometry
 open Scheme (NodalCycleNumbering)
 
+local notation "translation[" F "," χ "]" =>
+  (CategoryTheory.Iso.symm (TauCeti.Toric.Fan.finiteFanSchemeComplexIso F) ≪≫
+    TauCeti.Toric.Fan.torusTranslationIso ℂ F χ ≪≫
+    TauCeti.Toric.Fan.finiteFanSchemeComplexIso F)
+
+local notation "boundaryTranslationAt[" F "," χ "]" =>
+  (CategoryTheory.Iso.symm (TauCeti.Toric.Fan.boundarySubschemeComplexIso F inferInstance) ≪≫
+    TauCeti.Toric.Fan.boundaryTranslation (Φ := F) ℂ χ ≪≫
+    TauCeti.Toric.Fan.boundarySubschemeComplexIso F inferInstance)
+
 namespace TauCeti.Toric.Fan
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
@@ -55,9 +65,9 @@ theorem commSq_boundaryTranslation_of_isLift
     (hf : f ≫ iU = ι c ≫ p) (hg : g ≫ iV = ι d ≫ q)
     (heB : eB ≫ iV = iU ≫ e)
     {χ : Multiplicative (N →+ ℤ) →* ℂˣ} {t : (M c).1 ≅ (M d).1}
-    (ht : IsLift (Φ.torusTranslation χ) (M c).2.toTower (M d).2.toTower t)
+    (ht : IsLift (translation[Φ,χ]) (M c).2.toTower (M d).2.toTower t)
     (htq : p ≫ e = t.hom ≫ q) :
-    CommSq (boundaryTranslation (Φ := Φ) χ).hom f g eB := by
+    CommSq (boundaryTranslationAt[Φ,χ]).hom f g eB := by
   constructor
   apply (cancel_mono iV).mp
   simp only [Category.assoc, hg, heB, reassoc_of% hf]
@@ -91,10 +101,10 @@ include hΦ hf hg hfs hgs heB in
 action preserves the orientation induced by the common numbered toric boundary. -/
 theorem cycleOrientationSign_eq_one_of_isLift_torusTranslation
     (hc : Φ.IsComplete) {χ : Multiplicative (N →+ ℤ) →* ℂˣ} {t : (M c).1 ≅ (M d).1}
-    (ht : IsLift (Φ.torusTranslation χ) ((M c).2.toTower) ((M d).2.toTower) t)
+    (ht : IsLift (translation[Φ,χ]) ((M c).2.toTower) ((M d).2.toTower) t)
     (htq : p ≫ e.hom = t.hom ≫ q) :
     cycleOrientationSign (eB.boundaryCycleAction A B) = 1 := by
-  let τ := boundaryTranslation (Φ := Φ) χ
+  let τ := boundaryTranslationAt[Φ,χ]
   have hτ := commSq_boundaryTranslation_of_isLift b s c d hf hg heB ht htq
   have hsign := eB.cycleOrientationSign_eq_of_orientedCycleSubdivisions A B T T τ hfs hgs hτ
   rw [hsign, boundaryCycleAction_boundaryTranslation hΦ hc
@@ -105,7 +115,7 @@ include hΦ hf hg hfs hgs heB in
 zero of the source and component `j` of the target under the boundary projections. -/
 theorem boundaryCycleAction_of_translation_of_common_ray
     (hc : Φ.IsComplete) {χ : Multiplicative (N →+ ℤ) →* ℂˣ} {t : (M c).1 ≅ (M d).1}
-    (ht : IsLift (Φ.torusTranslation χ) (M c).2.toTower (M d).2.toTower t)
+    (ht : IsLift (translation[Φ,χ]) (M c).2.toTower (M d).2.toTower t)
     (htq : p ≫ e.hom = t.hom ≫ q) (j : ZMod n) (ρ : Φ.Ray)
     (hρ : p (prime[c] ρ).val = D.subschemeι (A.componentGenericPoint 0))
     (hρ' : q (prime[d] ρ).val = E.subschemeι (B.componentGenericPoint j)) :
@@ -129,7 +139,7 @@ include hΦ hf hg hfs hgs heB in
 of the source and component `j` of the target represent the same surviving ray. -/
 theorem boundaryCycleAction_eq_r_iff_of_isLift_torusTranslation
     (hc : Φ.IsComplete) {χ : Multiplicative (N →+ ℤ) →* ℂˣ} {t : (M c).1 ≅ (M d).1}
-    (ht : IsLift (Φ.torusTranslation χ) ((M c).2.toTower) ((M d).2.toTower) t)
+    (ht : IsLift (translation[Φ,χ]) ((M c).2.toTower) ((M d).2.toTower) t)
     (htq : p ≫ e.hom = t.hom ≫ q)
     (hD : (D.comap p).support = (ι c).ker.support)
     (hE : (E.comap q).support = (ι d).ker.support)

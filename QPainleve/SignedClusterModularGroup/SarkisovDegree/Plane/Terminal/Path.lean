@@ -25,6 +25,11 @@ open AlgebraicGeometry CategoryTheory Module Multiplicative
 open TauCeti.AlgebraicGeometry LineBundleClass TauCeti.SymmetricAlgebra
 open TauCeti.Toric Fan.LogarithmicProjection Scheme.IdealSheafData
 
+local notation "translation[" F "," χ "]" =>
+  (CategoryTheory.Iso.symm (TauCeti.Toric.Fan.finiteFanSchemeComplexIso F) ≪≫
+    TauCeti.Toric.Fan.torusTranslationIso ℂ F χ ≪≫
+    TauCeti.Toric.Fan.finiteFanSchemeComplexIso F)
+
 namespace QPainleve.BlowupTower.IsClosedPointTower
 
 attribute [local instance] MvPolynomial.gradedAlgebra
@@ -64,7 +69,7 @@ theorem exists_sarkisov_path_of_plane_degree_one
         (p : SarkisovPath A B),
         @Quiver.Path.length _ sarkisovQuiver A B p = 1 ∧
         p.rationalMap =
-          (e.toFanHom.algebraicMap ≫ (B.fan.torusTranslation c).hom).toRationalMap := by
+          (e.toFanHom.algebraicMap ≫ (translation[B.fan,c]).hom).toRationalMap := by
   intro hNoeth hY hSmooth hInt x hd A B hA hB ha hb
   let := hNoeth
   let := hY
@@ -104,7 +109,7 @@ theorem exists_sarkisov_path_of_plane_degree_one
     ⟨_, hΨ, hcΨ, _, hqOver, hqDom, hqPole⟩
   let : Nonempty A.fan.cones := hcΦ.nonempty_cones
   let : Nonempty B.fan.cones := hcΨ.nonempty_cones
-  let f := e.toFanHom.algebraicMap ≫ (B.fan.torusTranslation c).hom
+  let f := e.toFanHom.algebraicMap ≫ (translation[B.fan,c]).hom
   have hEq : A.hom ≫ f = B.hom := by
     apply (cancel_mono (planeIso[b',hi]).hom).mp
     simpa only [A, B, f, Category.assoc, Iso.inv_hom_id, Category.comp_id] using hcomm
