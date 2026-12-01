@@ -59,7 +59,7 @@ local notation "center[" ρ "," c "]" =>
 local notation "J[" c "]" => (fun j ↦ center[s j,c j])
 local notation "model[" c "]" => alongBoundary (subschemeι D) (J[c])
 local notation "I[" ρ "," c "]" =>
-  LineBundleClass.mk (center[ρ,c]).property.toInvertibleSheaf
+  LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf (Subtype.property (center[ρ,c])))
 
 variable [PrestableFamily ((Φ.boundaryIdeal inferInstance).subscheme ↘ Spec (.of ℂ))]
 
@@ -121,7 +121,8 @@ private theorem orderedRestriction_mem_ker (c : Fin n → ℂˣ) (x : K) :
   let : R.IsCurveOver ℂ := Scheme.isCurveOver_iff.mpr ⟨inferInstance, inferInstance,
     ((Scheme.homeoOfIso E).symm.isHomeomorph.topologicalKrullDim_eq).trans
       (Scheme.IsCurveOver.topologicalKrullDim_eq_one (X := R') ℂ)⟩
-  let : TauCeti.AlgebraicGeometry.IsRegular R := Φ.isRegular_rayBoundary hΦ ρ
+  let := Φ.isRegular_rayBoundary ℂ hΦ ρ
+  let : TauCeti.AlgebraicGeometry.IsRegular R := .of_isOpenImmersion E.inv
   have : IsNoetherian R := Scheme.IsCurveOver.isNoetherian ℂ R
   have : R.IsProjectiveOver ℂ :=
     Scheme.IsProjectiveOver.of_isClosedImmersion ℂ (Φ.rayBoundaryIdeal hΦ ρ).subschemeι
@@ -156,15 +157,17 @@ private theorem orderedRestriction_mem_ker (c : Fin n → ℂˣ) (x : K) :
     let a := (s j).internalCenter b (c j)
     have hL : I[s j,c j] =
         pullback (eD).inv (LineBundleClass.mk a.property.toInvertibleSheaf) :=
-      (a.property.pullback_mk_toInvertibleSheaf (a.property.comap (eD).inv)).symm
+      (mk_toInvertibleSheaf_congr _ _ (comapEffectiveCartier_val (eD).inv a)).trans
+        (a.property.pullback_mk_toInvertibleSheaf (a.property.comap (eD).inv)).symm
     have hover : E.inv ≫ R' ↘ S = R ↘ S := by
       rw [← CategoryTheory.comp_over E.hom S, Iso.inv_hom_id_assoc]
     let : PrestableFamily ((Φ.toricBoundaryIdeal ℂ inferInstance).subscheme ↘ S) := by
       rw [← CategoryTheory.comp_over (eD).hom S]
       exact (MorphismProperty.cancel_left_of_respectsIso @PrestableFamily
         (eD).hom _).2 inferInstance
-    rw [hL, ← pullback_comp, Category.assoc, Category.assoc, Iso.hom_inv_id,
-      Category.comp_id, pullback_comp, eulerDegree_pullback_of_isIso E.inv hover]
+    have hcomp : component[ρ] ≫ (eD).inv = E.inv ≫ ρ.boundaryComponentι ℂ hΦ := by
+      simp only [E, Category.assoc, Iso.hom_inv_id, Category.comp_id]
+    rw [hL, pullback_comp, hcomp, ← pullback_comp, eulerDegree_pullback_of_isIso E.inv hover]
     exact (s j).eulerDegree_pullback_internalCenter ℂ hΦ b ρ (c j)
   simp only [pullbackHom_apply, pullback_zpow, ofMul_zpow, map_zsmul, hd, hdeg]
   rw [← Finset.sum_add_distrib]
@@ -410,8 +413,7 @@ theorem markedBoundaryPeriod_eq_orderedBoundaryPeriod
     orderedRestriction_apply]
   refine pullback_toricBoundaryToBase_picardBoundaryOrthogonalEquivChargeKernel_symm (J[c]) e hD
     hΦ hdim s m (fun j ↦ b.detDualEquiv_self _) (fun j ↦ (s j).surjective_detCharacter b)
-    c (fun j ↦ by
-      rw [comapEffectiveCartier_val, ← map_hom_eq_comap_inv, Ray.internalCenter_val, map_ker])
+    c (fun j ↦ (s j).comapEffectiveCartier_internalCenter_val b (c j) (eD))
     hT he x.toAdd (mark x.toAdd).val.1 ?_
   simpa only [Chow.intersectionBilinForm_apply] using
     boundaryOrthogonalEquivChargeKernel_symm_fst_pairing hΦ s A x.toAdd

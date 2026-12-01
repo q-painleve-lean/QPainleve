@@ -10,7 +10,6 @@ public import QPainleve.AlgebraicGeometry.Curves.Node.Period.Subdivision
 public import QPainleve.Geometry.Toric.Fan.Boundary.Period
 public import QPainleve.Geometry.Toric.Fan.Picard.Period.Restriction
 public import QPainleve.Geometry.Toric.Fan.TorusAction.ContractedAlignment
-import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 
 /-!
 # Center variation of marked boundary periods

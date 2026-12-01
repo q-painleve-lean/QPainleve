@@ -135,8 +135,9 @@ private theorem exists_quadric_section_decrease
     (hhigh : β < 2 * (-(mark[T,hT,f[Φ],g]).2 j))
     (s : Fin 2) (c : ℂˣ)
     (hj : let ρ := r ((![0, 2] : Fin 2 → Fin 4) s)
-      hT.baseCenter j = ρ.binomialCenter rankTwo (b.detDualEquiv_self ρ.primitiveGenerator)
-        (ρ.surjective_detCharacter b) c (IsLocalRing.closedPoint ℂ)) :
+      hT.baseCenter j = (ρ.binomialCenter rankTwo (b.detDualEquiv_self ρ.primitiveGenerator)
+        (ρ.surjective_detCharacter b) c ≫ Φ.finiteFanSchemeComplexIso.hom)
+          (IsLocalRing.closedPoint ℂ)) :
     let : Y.Over S := ⟨T.toBase ≫ f[Φ]⟩
     let : SmoothOfRelativeDimension 2 (Y ↘ S) := hT.smoothOfRelativeDimension f[Φ]
     let : IsIntegral Y := hT.isIntegral f[Φ]

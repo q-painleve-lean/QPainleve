@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Picard
-public import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Pullback
 public import QPainleve.Geometry.Toric.Fan.Boundary.InternalCenter
 public import TauCeti.AlgebraicGeometry.Morphisms.Modification.Basic
 
@@ -91,16 +90,12 @@ local notation "center[" d "," ρ "," a "]" =>
 local notation "Pic(" X ")" => Additive (LineBundleClass X)
 local notation "rankTwo" => (Eq.trans (Module.finrank_eq_card_basis b) (Fintype.card_fin 2))
 
-private theorem center_comap_eq_map (ρ : Φ.Ray) (a : ℂˣ) :
-    (center[b,ρ,a]).val = (ρ.internalCenter b a).val.map (comparison).hom := by
-  rw [comapEffectiveCartier_val, map_hom_eq_comap_inv]
-
 private theorem disjoint_centers (ρ τ : Φ.Ray) (a d : ℂˣ)
     (h : (ρ, a) ≠ (τ, d)) :
     Disjoint ((center[b,ρ,a]).val.support : Set (boundary).subscheme)
       ((center[b,τ,d]).val.support : Set (boundary).subscheme) := by
-  rw [center_comap_eq_map, center_comap_eq_map]
-  exact (disjoint_support_map_internalCenter_iff b (comparison).hom ρ τ a d).mpr h
+  simpa only [comapEffectiveCartier_val, map_hom_eq_comap_inv] using
+    (disjoint_support_map_internalCenter_iff b (comparison).hom ρ τ a d).mpr h
 
 variable {n : ℕ} (s : Fin n → Φ.Ray) (c : Fin n → ℂˣ)
 
@@ -121,23 +116,15 @@ infinitely near centers. -/
 theorem internalBlowupTower_reindex_swap :
     internalBlowupTower (b.reindex (Equiv.swap 0 1)) s c⁻¹ =
       internalBlowupTower b s c := by
-  rw [internalBlowupTower_eq_alongBoundary, internalBlowupTower_eq_alongBoundary]
-  congr 1
-  ext j : 2
-  simp only [comapEffectiveCartier_val]
-  change ((s j).internalCenter (b.reindex (Equiv.swap 0 1)) (c j)⁻¹).val.comap
-    (comparison).inv = ((s j).internalCenter b (c j)).val.comap (comparison).inv
-  rw [(s j).internalCenter_reindex_swap b]
+  simp only [internalBlowupTower_eq_alongBoundary, Pi.inv_apply, Ray.internalCenter_reindex_swap]
 
 /-- In any lattice basis the same ordered tower is obtained by reparametrizing its
 individual centers. Equality retains the intermediate blowups and the strict boundary. -/
 theorem exists_internalBlowupTower_eq_of_basis (d : Module.Basis (Fin 2) ℤ N) :
     ∃ a : Fin n → ℂˣ, internalBlowupTower d s a = internalBlowupTower b s c := by
   choose a ha using fun j ↦ (s j).exists_internalCenter_eq_of_basis d b (c j)
-  refine ⟨a, congrArg (alongBoundary (boundary).subschemeι) (funext fun j ↦ ?_)⟩
-  apply Subtype.ext
-  simpa only [comapEffectiveCartier_val] using
-    congrArg (fun J ↦ J.val.comap (comparison).inv) (ha j)
+  exact ⟨a, congrArg (alongBoundary (boundary).subschemeι)
+    (funext fun j ↦ congrArg (comapEffectiveCartier (comparison).inv) (ha j))⟩
 
 /-- The empty list of internal centers leaves the toric model unchanged. -/
 @[simp]
@@ -186,8 +173,8 @@ theorem isClosedPointTower_internalBlowupTower :
   exact isClosedPointTower_alongBoundary_binomialCenters rankTwo s
     (fun j ↦ (b.detDualEquiv (s j).primitiveGenerator).toAddMonoidHom)
     (fun j ↦ b.detDualEquiv_self (s j).primitiveGenerator)
-    (fun j ↦ (s j).surjective_detCharacter b) c _ (fun j ↦ by
-      rw [center_comap_eq_map, (s j).internalCenter_val b (c j), map_ker])
+    (fun j ↦ (s j).surjective_detCharacter b) c _
+    (fun j ↦ (s j).comapEffectiveCartier_internalCenter_val b (c j) (comparison))
 
 /-- Ordered internal blowups of a regular toric surface form a smooth surface. -/
 theorem smoothOfRelativeDimension_internalBlowupTower (hΦ : Φ.IsRegular) :

@@ -12,7 +12,6 @@ public import QPainleve.Geometry.Toric.BaseChange.Fan.Map
 
 import QPainleve.Geometry.Toric.Fan.Boundary.Component
 import QPainleve.Geometry.Toric.Fan.Boundary.InternalCenter
-import QPainleve.Geometry.Toric.Fan.Boundary.Intersection
 import QPainleve.Geometry.Toric.Fan.CyclicOrder.Basic
 import TauCeti.AlgebraicGeometry.Geometrically.Irreducible
 import TauCeti.AlgebraicGeometry.Morphisms.Dominant
@@ -50,18 +49,16 @@ variable [Nonempty Φ.cones]
 local notation "D" => Φ.toricBoundaryIdeal k inferInstance
 local notation "boundaryMap" => subschemeι D ≫ (Φ.finiteFanSchemeToSpec k)
 
-private theorem range_boundaryComponentι_inter_nonempty (hΦ : Φ.IsRegular)
-    (hdim : Module.finrank ℤ N = 2) {ρ τ : Φ.Ray} (hne : ρ ≠ τ)
+private theorem range_boundaryComponentι_inter_nonempty (hΦ : Φ.IsRegular) {ρ τ : Φ.Ray}
     (σ : Φ.cones) (hρ : ρ.toCone ≤ σ) (hτ : τ.toCone ≤ σ) :
     (Set.range (ρ.boundaryComponentι k hΦ) ∩ Set.range (τ.boundaryComponentι k hΦ)).Nonempty := by
   let p := Φ.distinguishedSection (R := k) σ (IsLocalRing.closedPoint k)
-  have hp : p ∈ (Φ.rayDivisorIdeal k hΦ ρ ⊔ Φ.rayDivisorIdeal k hΦ τ).support := by
-    rw [Φ.sup_rayBoundaryIdeal_eq_ker_distinguishedPoint k hΦ hdim hne σ hρ hτ,
-      ← SetLike.mem_coe, Scheme.Hom.support_ker]
-    exact subset_closure (Set.mem_range_self _)
-  rw [← SetLike.mem_coe, support_sup, Closeds.coe_inf] at hp
-  obtain ⟨x, hx⟩ := (range_subschemeι (Φ.rayDivisorIdeal k hΦ ρ)).symm ▸ hp.1
-  obtain ⟨y, hy⟩ := (range_subschemeι (Φ.rayDivisorIdeal k hΦ τ)).symm ▸ hp.2
+  have hp : p ∈ ((Φ.rayDivisorIdeal k hΦ ρ).support : Set (Φ.finiteFanScheme k)) :=
+    (Φ.distinguishedPoint_mem_support_rayBoundaryIdeal_iff k hΦ σ ρ).mpr hρ
+  have hq : p ∈ ((Φ.rayDivisorIdeal k hΦ τ).support : Set (Φ.finiteFanScheme k)) :=
+    (Φ.distinguishedPoint_mem_support_rayBoundaryIdeal_iff k hΦ σ τ).mpr hτ
+  obtain ⟨x, hx⟩ := (range_subschemeι (Φ.rayDivisorIdeal k hΦ ρ)).symm ▸ hp
+  obtain ⟨y, hy⟩ := (range_subschemeι (Φ.rayDivisorIdeal k hΦ τ)).symm ▸ hq
   refine ⟨ρ.boundaryComponentι k hΦ x, Set.mem_range_self _, y, ?_⟩
   apply (D).subschemeι.isClosedEmbedding.injective
   simpa only [← Scheme.Hom.comp_apply, Ray.boundaryComponentι_subschemeι] using hy.trans hx.symm
@@ -126,13 +123,9 @@ theorem geometricallyConnected_boundary (hΦ : Φ.IsRegular) (hc : Φ.IsComplete
   refine IsConnected.iUnion_of_reflTransGen
     (fun j ↦ isConnected_preimage_range_boundaryComponentι k hΦ hdim b (u j) p sq) ?_
   have hA (j : ZMod (Nat.card Φ.Ray)) : (A j ∩ A (j + 1)).Nonempty := by
-    obtain ⟨hdet, σ, h₀, h₁⟩ := hu j
-    have hne : u j ≠ u (j + 1) := by
-      intro he
-      rw [← he, b.detDualEquiv_self] at hdet
-      exact zero_ne_one hdet
+    obtain ⟨-, σ, h₀, h₁⟩ := hu j
     simp only [A, ← Set.preimage_inter]
-    exact (range_boundaryComponentι_inter_nonempty k hΦ hdim hne σ h₀ h₁).preimage g.surjective
+    exact (range_boundaryComponentι_inter_nonempty k hΦ σ h₀ h₁).preimage g.surjective
   -- Moving forward along the cycle connects any pair of ray components.
   intro j k
   obtain ⟨m, hm⟩ := ZMod.natCast_zmod_surjective (k - j)

@@ -10,7 +10,6 @@ public import QPainleve.Geometry.Toric.Fan.TorusAction.MarkedEvaluation
 
 import QPainleve.Geometry.Toric.Fan.Picard.Period.Presentation
 import QPainleve.Geometry.Toric.Fan.Picard.Period.Surjectivity
-import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 
 /-!
 # Fixed-center X evaluation from marked pullbacks

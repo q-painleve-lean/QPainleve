@@ -119,8 +119,7 @@ theorem exists_root_avoiding_ordered_boundary_periods
         (fun j ↦ b.detDualEquiv_self (s j).primitiveGenerator)
         (fun j ↦ (s j).surjective_detCharacter b) c
         (J[c])
-        (fun j ↦ by
-          rw [comapEffectiveCartier_val, ← map_hom_eq_comap_inv, Ray.internalCenter_val, map_ker])
+        (fun j ↦ (s j).comapEffectiveCartier_internalCenter_val b (c j) (eD))
         hT e he
     ∃ (v : D.boundaryOrthogonal ℂ) (c₀ c₁ : Fin n → ℂˣ), v.val = δ ∧
       Function.Injective (period c₀) ∧ Function.Injective (period c₁) ∧

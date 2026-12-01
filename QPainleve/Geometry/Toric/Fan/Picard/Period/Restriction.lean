@@ -7,7 +7,6 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Picard
 public import QPainleve.Geometry.Toric.Fan.Picard.Orthogonal
-import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 
 /-!
 # Boundary restriction of toric charge classes

@@ -227,16 +227,6 @@ theorem binomialCenter_comp_finiteFanSchemeHom
     e.toFanHom.affineChartι_comp_finiteFanSchemeHom k _ _ (mapsTo_rayCone e ρ),
     affineChartMap_def, ← Category.assoc, ← Spec.map_comp, ← CommRingCat.ofHom_comp, hf]
 
-/-- Under compatible orbit characters, the image binomial center pulls back to the
-original center as a closed subscheme. -/
-theorem comap_ker_binomialCenter_finiteFanSchemeHom
-    (hchar : m'.comp (e.latticeEquiv : N →+ N') = m) :
-    ((e.rayEquiv ρ).binomialCenter hdim' hm' hprim' c).ker.comap
-        (e.toFanHom.finiteFanSchemeHom k) =
-      (ρ.binomialCenter hdim hm hprim c).ker := by
-  rw [← e.binomialCenter_comp_finiteFanSchemeHom k ρ hdim hdim' hm hm' hprim hprim' c hchar,
-    Scheme.Hom.comap_ker_comp_of_isClosedImmersion]
-
 /-- The boundary restriction of a fan equivalence transports the binomial points
 for matching orbit characters. -/
 theorem binomialCenterOnBoundary_comp_boundaryIso

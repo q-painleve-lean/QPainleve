@@ -9,7 +9,6 @@ public import QPainleve.Geometry.Toric.Fan.Picard.Contraction.Marking
 public import QPainleve.Geometry.Toric.Fan.Picard.Orthogonal
 
 import QPainleve.AlgebraicGeometry.Morphisms.Smooth.Factorial
-import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 
 /-!
 # Charge relations in contracted Picard markings

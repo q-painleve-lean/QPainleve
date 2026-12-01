@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Fan.Picard.Period.CenterVariation
-import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 
 /-!
 # Comparing periods in toric Picard markings

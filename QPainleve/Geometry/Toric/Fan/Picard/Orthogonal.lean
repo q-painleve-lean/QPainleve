@@ -18,7 +18,6 @@ import QPainleve.AlgebraicGeometry.Blowup.Tower.Numerical
 import QPainleve.AlgebraicGeometry.Chow.Isomorphism
 import QPainleve.Geometry.Toric.Fan.Picard.Norm.Congruence
 import TauCeti.LinearAlgebra.Matrix.Dual
-import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 
 /-!
 # The boundary orthogonal lattice of a toric presentation

@@ -57,9 +57,10 @@ local notation "fA" => (A.fan.algebraicRealization ↘ S)
 local notation "hirzebruchSmooth" =>
   Eq.mp (congrArg (fun d ↦ SmoothOfRelativeDimension d fA) rankTwo)
     (A.fan.smoothOfRelativeDimension_algebraicRealizationStructureMap A.isRegular)
-local notation "center[" ρ "," c "]" => Fan.Ray.binomialCenter ρ rankTwo
-  (Basis.detDualEquiv_self b (Fan.Ray.primitiveGenerator ρ))
-  (Fan.Ray.surjective_detCharacter ρ b) c (IsLocalRing.closedPoint ℂ)
+local notation "center[" ρ "," c "]" =>
+  (Fan.Ray.binomialCenter ρ rankTwo (Basis.detDualEquiv_self b (Fan.Ray.primitiveGenerator ρ))
+    (Fan.Ray.surjective_detCharacter ρ b) c ≫ Iso.hom (Fan.finiteFanSchemeComplexIso _))
+      (IsLocalRing.closedPoint ℂ)
 
 /-- A marked Hirzebruch-to-plane resolution with a high order above a toric
 corner or a smooth point of an invariant section gives a decreasing block for

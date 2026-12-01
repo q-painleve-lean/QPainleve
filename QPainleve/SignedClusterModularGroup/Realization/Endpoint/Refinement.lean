@@ -149,8 +149,10 @@ theorem exists_realize_signed_word_with_oriented_refinement
             letI := hpre
             ∃ U : NodalCycleNumbering (Empty.elim : Empty → (Dtor[Δ,hΔ₀] ↘ S).smoothLocus) l,
               (hΔQ'.boundaryMap hΔ₀ hQ').IsOrientedCycleSubdivision U Q'.cycle ∧
-              (hΔΩ.boundaryMap hΔ₀ hΩ ≫ (g.boundaryIso hQ hΩ).inv).IsOrientedCycleSubdivision
-                U Q₁.cycle := by
+              (hΔΩ.boundaryMap hΔ₀ hΩ ≫ ((Q₁.fan.boundarySubschemeComplexIso hQ).symm ≪≫
+                g.boundaryIso ℂ hQ hΩ ≪≫
+                (Q₁.fan.mapEquiv Q'.fan.lattice e.symm).boundarySubschemeComplexIso hΩ).inv
+              ).IsOrientedCycleSubdivision U Q₁.cycle := by
   obtain ⟨γ', Q', M', R, hform', hc', hpic, hact, hmodels⟩ :=
     exists_realize_signed_word w P Q hform hcharge M models
   have hmat := P₁.matrix_eq.trans (w.chargeTarget P).matrix_eq.symm

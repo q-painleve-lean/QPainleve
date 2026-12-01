@@ -129,7 +129,7 @@ theorem exists_sarkisov_step_of_prepared_quadric_ruling_values
       b 0 A.isRegular A.isComplete r hr (fiber a) 0 (hT.isClosed_baseCenter (index a))).mp
       ⟨hvalue a, hnot⟩
     simpa only [a, hindex, targetFiber, Function.Embedding.trans_apply,
-      Equiv.toEmbedding_apply, Matrix.cons_val_zero] using h
+      Equiv.toEmbedding_apply, Matrix.cons_val_zero, Scheme.Hom.comp_apply] using h
   · -- Use the same marked coordinates to compare the sums under the two indexings.
     change 2 * (α - ∑ j ∈ J, order j) < (2 - (J.card : ℤ)) * β
     simpa only [hcard, hsum] using hbound

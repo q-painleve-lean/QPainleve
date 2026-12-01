@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Fan.Picard.Period.Restriction
-import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 
 /-!
 # Transporting the toric presentation for the boundary period

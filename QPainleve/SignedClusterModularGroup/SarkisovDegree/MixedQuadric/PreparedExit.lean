@@ -49,8 +49,8 @@ local notation "fiber[" r "," t "]" => r ((![1, 3] : Fin 2 → Fin 4) t)
 local notation "rankTwo[" b "]" => Eq.trans (finrank_eq_card_basis b) (Fintype.card_fin 2)
 local notation "pt" => IsLocalRing.closedPoint ℂ
 local notation "center[" b "," ρ "," c "]" =>
-  Fan.Ray.binomialCenter ρ rankTwo[b] (Basis.detDualEquiv_self b (Fan.Ray.primitiveGenerator ρ))
-    (Fan.Ray.surjective_detCharacter ρ b) c pt
+  (Fan.Ray.binomialCenter ρ rankTwo[b] (Basis.detDualEquiv_self b (Fan.Ray.primitiveGenerator ρ))
+    (Fan.Ray.surjective_detCharacter ρ b) c ≫ Iso.hom (Fan.finiteFanSchemeComplexIso _)) pt
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {X : Scheme} [X.Over S] [SmoothOfRelativeDimension 2 (X ↘ S)]
@@ -185,7 +185,8 @@ theorem open_fiber_centers_or_sarkisov_step_of_prepared_quadric
           (hq : hT.baseCenter q = A.fan.distinguishedPointHom θ pt)
           (hθ : (r 0).toCone ≤ θ) :
           hT.baseCenter q ∈ (A.fan.rayBoundaryIdeal A.isRegular (r 0)).support :=
-        hq ▸ (A.fan.distinguishedPoint_mem_support_rayBoundaryIdeal_iff A.isRegular θ (r 0)).mpr hθ
+        hq ▸ (A.fan.distinguishedPoint_mem_support_rayBoundaryIdeal_iff_complexComparison
+          A.isRegular θ (r 0)).mpr hθ
       exact (not_lt_of_ge (sum_first_orders_le_section_degree r hr hT g hg hjl
         (hmem hj hσsection) (hmem hl hτsection) hjfirst hlfirst) hsum).elim
 

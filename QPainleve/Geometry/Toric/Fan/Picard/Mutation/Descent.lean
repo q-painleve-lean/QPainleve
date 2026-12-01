@@ -10,7 +10,6 @@ public import QPainleve.Geometry.Toric.Fan.Picard.Orthogonal
 
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Numerical
-import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 
 /-!
 # Picard pullback for a descended toric mutation

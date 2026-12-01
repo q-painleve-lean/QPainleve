@@ -9,7 +9,6 @@ public import QPainleve.Geometry.Toric.Fan.Picard.Period.Reconstruction
 
 import QPainleve.Geometry.Toric.Fan.Picard.Contraction.Surviving
 import QPainleve.Geometry.Toric.Fan.Picard.Period.Presentation
-import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 
 /-!
 # Reconstruction from signed boundary periods

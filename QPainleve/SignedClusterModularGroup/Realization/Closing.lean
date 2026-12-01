@@ -104,7 +104,9 @@ local notation "hΩ" => Nonempty.map (FanEquiv.coneEquiv g) Q₀'
 local notation "hΔ₀" => Fan.IsSubdivision.nonempty_cones_of_nonempty hΔQ Q₀
 local notation "leftBoundary" => Fan.IsSubdivision.boundaryMap hΔQ hΔ₀ Q₀
 local notation "rightBoundary" =>
-  Fan.IsSubdivision.boundaryMap hΔQ' hΔ₀ hΩ ≫ Iso.inv (FanEquiv.boundaryIso g Q₀' hΩ)
+  Fan.IsSubdivision.boundaryMap hΔQ' hΔ₀ hΩ ≫ Iso.inv
+    (Iso.symm (Fan.boundarySubschemeComplexIso Q'.fan Q₀') ≪≫ FanEquiv.boundaryIso ℂ g Q₀' hΩ ≪≫
+      Fan.boundarySubschemeComplexIso (Fan.mapEquiv Q'.fan Q.fan.lattice e.symm) hΩ)
 
 private theorem rename_refl_toRationalMap :
     (Spec.map (CommRingCat.ofHom (LaurentRing.rename (R := ℂ)
