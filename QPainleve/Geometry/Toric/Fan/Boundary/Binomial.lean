@@ -130,7 +130,8 @@ theorem ord_rayBoundaryChartPoint_one_add_mul_character (hΦ : Φ.IsRegular) (ρ
       change 1 + C (c : A) * f = (C (c : A) * f) * (1 + C (↑c⁻¹ : A) * f⁻¹)
       rw [mul_add, mul_one, hunit, add_comm]
     change 1 + C (c : A) * f ≠ 0 ∧ (X₀).ord (1 + C (c : A) * f) _ = _
-    rw [heq, Scheme.ord_mul hc hne, ho, add_zero, Φ.ord_rayBoundaryChartPoint_mul_character A,
+    rw [heq, Scheme.ord_mul hc hne, ho, add_zero,
+      Φ.ord_rayBoundaryChartPoint_mul_character A hΦ ρ c c.ne_zero m,
       min_eq_right hneg.le]
     exact ⟨mul_ne_zero hc hne, rfl⟩
 

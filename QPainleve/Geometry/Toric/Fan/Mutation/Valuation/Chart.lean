@@ -59,7 +59,8 @@ theorem existsUnique_xMutationChartEval_toric_ord (hΦ : Φ.IsRegular) (ρ : Φ.
     by simp [f]
   have horder (j : ι) : (Φ.finiteFanScheme F).ord (x j : K)
       (Φ.rayBoundaryChartPoint (R := F) hΦ ρ).val = m j ρ.primitiveGenerator := by
-    rw [hx, Φ.ord_rayBoundaryChartPoint_mul_character F]
+    rw [hx]
+    exact Φ.ord_rayBoundaryChartPoint_mul_character F hΦ ρ (c j) (c j).ne_zero (m j)
   refine ⟨f, ⟨fun j ↦ (hf j).trans (hx j), ?_⟩, ?_⟩
   · intro j
     let toUnits := Units.map (f : XMutationChart F p →* K)
