@@ -60,11 +60,24 @@ local notation "r" => Φ.mutationFanRayEquiv b hv hp hOpp
 local notation "hΦ₀" => Nonempty.intro (Ray.toCone Φ (ρ))
 local notation "hΨ₀" => Nonempty.intro (Φ.mutationFanConeEquiv b hv hp hOpp (Subtype.mk _ hp))
 local notation "hΨ" => Iff.mpr (Φ.isRegular_mutationFan_iff b hv hp hOpp) hΦ
-local notation "I₀" => Ray.mutationSourceCenterIdeal b (ρ) (c)
-local notation "I₁" => Ray.mutationTargetCenterIdeal b (ρ) hOpp (c)
-local notation "j₀" => Ray.mutationSourceBoundaryι b (ρ) (c)
-local notation "j₁" => Ray.mutationTargetBoundaryι b (ρ) hOpp (c)
-local notation "G" => Ray.mutationBlowupIso b (ρ) hOpp (c)
+local notation "f₀" => Fan.finiteFanSchemeComplexIso Φ
+local notation "f₁" => Fan.finiteFanSchemeComplexIso (Ψ)
+local notation "d₀" => Fan.boundarySubschemeComplexIso Φ hΦ₀
+local notation "d₁" => Fan.boundarySubschemeComplexIso (Ψ) hΨ₀
+local notation "J₀" => Ray.mutationSourceCenterIdeal b (ρ) (c)
+local notation "J₁" => Ray.mutationTargetCenterIdeal b (ρ) hOpp (c)
+local notation "I₀" => comap J₀ (Iso.inv f₀)
+local notation "I₁" => comap J₁ (Iso.inv f₁)
+local notation "α" => blowupIso (Iso.symm f₀) (Eq.refl I₀)
+local notation "β" => blowupIso (Iso.symm f₁) (Eq.refl I₁)
+local notation "j₀n" => Ray.mutationSourceBoundaryι b (ρ) (c)
+local notation "j₁n" => Ray.mutationTargetBoundaryι b (ρ) hOpp (c)
+local notation "j₀" => Iso.inv d₀ ≫ j₀n ≫ Iso.inv α
+local notation "j₁" => Iso.inv d₁ ≫ j₁n ≫ Iso.inv β
+local notation "Gn" => Ray.mutationBlowupIso b (ρ) hOpp (c)
+local notation "G" => Iso.trans α (Iso.trans Gn (Iso.symm β))
+local notation "ub" =>
+  Iso.trans (Iso.symm d₀) (Iso.trans (Ray.mutationBoundaryIso b (ρ) hOpp (c) hΦ) d₁)
 local notation "t" => Φ.mutationFanCenterRays b s k hOpp
 local notation "d′" => fun j : Fin (n + 1) ↦ (χ′) (ofAdd (Pi.single j 1))
 local notation "A" => internalBlowupTower (h₀ := hΦ₀) b s (d)
@@ -87,9 +100,8 @@ private theorem mutated_parameter_of_ne {j : Fin (n + 1)} (hj : j ≠ k) :
 
 include hOpp in
 private theorem exists_iso_mutation_tail
-    (hsame : ∀ j, j ≠ k → (s j).primitiveGenerator = v → (d) j ≠ c)
-    (hopp : ∀ j, j ≠ k → (s j).primitiveGenerator = -v → (d) j * c ≠ 1) :
-    ∃ g : (A₁).1 ≅ (B₁).1, IsLift (G) (A₁).2.toTower (B₁).2.toTower g := by
+    : ∃ g : (A₁).1 ≅ (B₁).1, IsLift (G) (A₁).2.toTower (B₁).2.toTower g ∧
+      (A₁).2.boundaryι ≫ g.hom = (ub).hom ≫ (B₁).2.boundaryι := by
   have htail (l : Fin n) : k.succAbove l ≠ k := Fin.succAbove_ne _ _
   have ht : (fun l : Fin n ↦ targetCenter[t (k.succAbove l), d′ (k.succAbove l)]) =
       fun l ↦ targetCenter[r (s (k.succAbove l)), (d) (k.succAbove l) *
@@ -97,10 +109,26 @@ private theorem exists_iso_mutation_tail
     funext l
     rw [mutationFanCenterRays_of_ne _ _ _ _ _ (htail l), mutated_parameter_of_ne b s χ k (htail l)]
   rw [ht]
-  obtain ⟨g, hg, -⟩ := exists_iso_mutation_internal_blowup_tower b (ρ) hOpp (c)
-    (s ∘ k.succAbove) ((d) ∘ k.succAbove)
-    (fun l ↦ hsame _ (htail l)) (fun l ↦ hopp _ (htail l))
-  exact ⟨g, hg⟩
+  obtain ⟨g, hg, hgb⟩ := (ρ).exists_isLift_mutation_alongBoundary ℂ b hOpp (c)
+    (s ∘ k.succAbove) ((d) ∘ k.succAbove) hΦ
+  obtain ⟨e, he, hb₀⟩ := exists_isLift_alongBoundary (i := j₀) (i' := j₀n) (α) (d₀).symm
+    (by simp only [Iso.symm_hom, Category.assoc, Iso.inv_hom_id, Category.comp_id])
+    (fun l ↦ sourceCenter[s (k.succAbove l), (d) (k.succAbove l)])
+    (fun l ↦ (s (k.succAbove l)).internalCenter (h₀ := hΦ₀) b ((d) (k.succAbove l)))
+    (fun _ ↦ (comapEffectiveCartier_val _ _).symm)
+  obtain ⟨e', he', hb₁⟩ := exists_isLift_alongBoundary (i := j₁) (i' := j₁n) (β) (d₁).symm
+    (by simp only [Iso.symm_hom, Category.assoc, Iso.inv_hom_id, Category.comp_id])
+    (fun l ↦ targetCenter[r (s (k.succAbove l)), (d) (k.succAbove l) *
+      (c) ^ max (b.det ![(s (k.succAbove l)).primitiveGenerator, v]) 0])
+    _ (fun _ ↦ (comapEffectiveCartier_val _ _).symm)
+  have hr := congrArg (fun h ↦ (d₁).hom ≫ h ≫ e'.inv) hb₁.symm
+  simp only [Iso.symm_hom, Category.assoc, Iso.hom_inv_id_assoc,
+    Iso.hom_inv_id, Category.comp_id] at hr
+  refine ⟨e ≪≫ g ≪≫ e'.symm, he.trans (hg.trans he'.symm), ?_⟩
+  simp only [Iso.trans_hom, Iso.symm_hom, Category.assoc, reassoc_of% hb₀]
+  have h₀' := congrArg (fun h ↦ (d₀).inv ≫ h ≫ e'.inv) hgb
+  simp only [Category.assoc] at h₀'
+  exact h₀'.trans (congrArg ((d₀).inv ≫ (Ray.mutationBoundaryIso b (ρ) hOpp (c) hΦ).hom ≫ ·) hr)
 
 include hOpp in
 private theorem mutation_center_ne_pivot
@@ -121,7 +149,7 @@ private theorem mutation_target_center :
       (boundaryIdeal (Ψ) hΨ₀).subschemeι = I₁ := by
   simp only [centerMutation_character_apply_self, comapEffectiveCartier_val,
     ← map_hom_eq_comap_inv, Ray.map_internalCenter_subschemeι_complexComparison,
-    Ray.mutationTargetCenterIdeal_eq, mutationFanCenterRays_self]
+    Ray.mutationTargetCenterIdeal_eq, mutationFanCenterRays_self, Scheme.Hom.ker_comp]
 
 include hOpp in
 private theorem pullback_picardHom_mutation_tail {g : (A₁).1 ≅ (B₁).1}
@@ -141,6 +169,8 @@ private theorem pullback_picardHom_mutation_tail {g : (A₁).1 ≅ (B₁).1}
 
 local notation "πA" => QPainleve.BlowupTower.toBase (WithBoundary.toTower (Sigma.snd (A)))
 local notation "πB" => QPainleve.BlowupTower.toBase (WithBoundary.toTower (Sigma.snd (B)))
+local notation "πAn" => πA ≫ Iso.inv f₀
+local notation "πBn" => πB ≫ Iso.inv f₁
 local notation "M" => xMutationChartEquiv ℂ k (fun j ↦ ε j k)
 
 /-- The isomorphism over `ℂ` for mutation at a specified center pulls back the full marked
@@ -164,10 +194,11 @@ theorem exists_iso_ordered_mutation_picard_marking
         πA ≫ Φ.algebraicRealizationStructureMap ∧
       (∀ a, pullback e.hom (internalBlowupPicardMarking b (t) (d′) (hΨ) a).toMul =
         (internalBlowupPicardMarking b s (d) hΦ (mutationPicardEquiv b s k hOpp hΦ a)).toMul) ∧
-      (e.hom ≫ πB).toRationalMap.comp ((Ψ).xEvaluation b (t) (χ′)) =
-        (((πA).toRationalMap.comp (Φ.mutationChartEvaluation b s k χ)).compHom
+      (e.hom ≫ πBn).toRationalMap.comp ((Ψ).xEvaluation b (t) (χ′)) =
+        (((πAn).toRationalMap.comp (Φ.mutationChartEvaluation ℂ b s k χ)).compHom
           (Spec.map (CommRingCat.ofHom (M).toAlgHom.toRingHom))).compHom
-            (Spec.algebraMap (LaurentRing ℂ (Fin (n + 1))) (XMutationChart ℂ k)) := by
+            (Spec.algebraMap (LaurentRing ℂ (Fin (n + 1))) (XMutationChart ℂ k)) ∧
+      (A).2.boundaryι ≫ e.hom = (ub).hom ≫ (B).2.boundaryι := by
   let : Nonempty Φ.cones := hΦ₀
   let : Nonempty (Ψ).cones := hΨ₀
   let := isIntegral_internalBlowupTower b s (d) hΦ
@@ -179,32 +210,58 @@ theorem exists_iso_ordered_mutation_picard_marking
   have hI₀ : (sourceCenter[ρ,c]).val.map
       (boundaryIdeal Φ hΦ₀).subschemeι = I₀ := by
     rw [Ray.mutationSourceCenterIdeal_eq, comapEffectiveCartier_val,
-      ← map_hom_eq_comap_inv, Ray.map_internalCenter_subschemeι_complexComparison]
-  obtain ⟨e₀, hπ₀, -, hm₀⟩ := exists_iso_internalBlowupTower_split_at b s (d) k hsource hI₀
-    ((ρ).mutationSourceBoundaryι_blowupToBase b (c))
-  obtain ⟨e₁, hπ₁, -, hm₁⟩ := exists_iso_internalBlowupTower_split_at b (t) (d′) k
+      ← map_hom_eq_comap_inv, Ray.map_internalCenter_subschemeι_complexComparison,
+      Scheme.Hom.ker_comp, map_hom_eq_comap_inv]
+  have hj₀ : j₀ ≫ (I₀).blowupToBase = (Φ.boundaryIdeal hΦ₀).subschemeι := by
+    simp only [Category.assoc, blowupIso_inv_blowupToBase, Iso.symm_inv,
+      (ρ).mutationSourceBoundaryι_blowupToBase_assoc b (c),
+      ← Φ.boundarySubschemeComplexIso_hom_subschemeι, Iso.inv_hom_id_assoc]
+  have hj₁ : j₁ ≫ (I₁).blowupToBase = (boundaryIdeal (Ψ) hΨ₀).subschemeι := by
+    simp only [Category.assoc, blowupIso_inv_blowupToBase, Iso.symm_inv,
+      (ρ).mutationTargetBoundaryι_blowupToBase_assoc b hOpp (c),
+      ← (Ψ).boundarySubschemeComplexIso_hom_subschemeι, Iso.inv_hom_id_assoc]
+  obtain ⟨e₀, hπ₀, hb₀, hm₀⟩ := exists_iso_internalBlowupTower_split_at b s (d) k hsource hI₀
+    hj₀
+  obtain ⟨e₁, hπ₁, hb₁, hm₁⟩ := exists_iso_internalBlowupTower_split_at b (t) (d′) k
     (fun l hl ↦ mutation_center_ne_pivot b s χ k hOpp hopp hl.ne)
-    (mutation_target_center b s χ k hOpp) ((ρ).mutationTargetBoundaryι_blowupToBase b hOpp (c))
-  obtain ⟨g, hg⟩ := exists_iso_mutation_tail b s χ k hOpp hsame hopp
+    (mutation_target_center b s χ k hOpp) hj₁
+  obtain ⟨g, hg, hb⟩ := exists_iso_mutation_tail b hΦ s χ k hOpp
   let e := e₀ ≪≫ g ≪≫ e₁.symm
   let f := e₀.hom ≫ (A₁).2.toTower.toBase
   have hf : f ≫ (I₀).blowupToBase = πA := by simpa only [f, Category.assoc] using hπ₀
   have he : e.hom ≫ πB = f ≫ (G).hom ≫ (I₁).blowupToBase := by
     simp only [e, f, Iso.trans_hom, Iso.symm_hom, Category.assoc, ← hπ₁,
       Iso.inv_hom_id_assoc, hg.hom_toBase_assoc]
-  refine ⟨e, f, hf, he, ?_, ?_, ?_⟩
-  · rw [← Category.assoc, he]
-    simpa only [Category.assoc, ← hf] using
-      congrArg (f ≫ ·) ((ρ).mutationBlowupIso_hom_comp_toBase b hOpp (c))
+  have hfn : (f ≫ (α).hom) ≫ (J₀).blowupToBase = πAn := by
+    rw [Category.assoc, blowupIso_hom_blowupToBase, Iso.symm_hom, ← Category.assoc, hf]
+  have hen : (f ≫ (α).hom) ≫ (Gn).hom ≫ (J₁).blowupToBase = e.hom ≫ πBn := by
+    simpa only [Iso.trans_hom, Iso.symm_hom, Category.assoc, blowupIso_inv_blowupToBase_assoc,
+      Iso.symm_inv, Iso.hom_inv_id, Category.comp_id] using
+      congrArg (· ≫ (f₁).inv) he.symm
+  refine ⟨e, f, hf, he, ?_, ?_, ?_, ?_⟩
+  · have hs := congrArg ((f ≫ (α).hom) ≫ ·)
+      ((ρ).mutationBlowupIso_hom_comp_toBase b hOpp (c))
+    have hs₀ := congrArg (· ≫ Φ.finiteFanSchemeToSpec ℂ) hfn
+    have hs₁ := congrArg (· ≫ (Ψ).finiteFanSchemeToSpec ℂ) hen
+    simp only [Category.assoc] at hs hs₀ hs₁
+    simpa only [Category.assoc,
+      ← finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap,
+      Iso.inv_hom_id_assoc] using hs₁.symm.trans (hs.trans hs₀)
   · intro a
     simp only [internalBlowupPicardMarking_apply]
     rw [← hm₁ a.1 a.2, pullback_comp]
     simp only [e, Iso.trans_hom, Iso.symm_hom, Category.assoc, Iso.inv_hom_id, Category.comp_id]
     rw [← pullback_comp, pullback_picardHom_mutation_tail b hΦ s χ k hOpp hg, hm₀]
-  · have := (ρ).isModification_mutationSourceBlowupToBase b hOpp (c)
-    have : IsDominant (f ≫ (I₀).blowupToBase) := hf ▸ inferInstanceAs (IsDominant (πA))
-    have : IsDominant f := IsModification.isDominant_of_comp f (I₀).blowupToBase
-    simpa only [hf, ← he] using Φ.mutationBlowupIso_xEvaluation b s k χ hOpp f
+  · have := (ρ).isModification_mutationSourceBlowupToBase ℂ b hOpp (c)
+    have : IsDominant ((f ≫ (α).hom) ≫ (J₀).blowupToBase) :=
+      hfn ▸ inferInstanceAs (IsDominant (πAn))
+    have := IsModification.isDominant_of_comp (f ≫ (α).hom) (J₀).blowupToBase
+    simpa only [hfn, hen] using
+      Φ.mutationBlowupIso_xEvaluation ℂ b s k χ hOpp (f ≫ (α).hom)
+  · have hb' := congrArg (· ≫ e₁.inv) hb₁
+    simp only [Category.assoc, Iso.hom_inv_id, Category.comp_id] at hb'
+    simp only [e, Iso.trans_hom, Iso.symm_hom, Category.assoc, reassoc_of% hb₀,
+      reassoc_of% hb, ← hb']
 
 end Mutation
 

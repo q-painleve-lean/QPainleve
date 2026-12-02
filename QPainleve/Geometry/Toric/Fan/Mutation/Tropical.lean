@@ -44,7 +44,9 @@ variable {N V N' V' : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 local notation "center" a:arg => (fun j : Fin r ↦ a (ofAdd (Pi.single j 1)))
 local notation "π[" a "," s "," c "]" =>
   toBase (WithBoundary.toTower (Sigma.snd (internalBlowupTower a s (center c))))
-local notation "K(" Φ ")" => Scheme.functionField (Fan.algebraicRealization Φ)
+local notation "πn[" a "," s "," c "," Θ "]" =>
+  (π[a,s,c] ≫ Iso.inv (Fan.finiteFanSchemeComplexIso Θ))
+local notation "K(" Φ ")" => Scheme.functionField (Fan.finiteFanScheme ℂ Φ)
 local notation "trop" => Paths.lift (tropicalPrefunctor (A := ℤ) (Fin r))
 
 variable {X Y : Scheme} [IsIntegral X] [IsIntegral Y]
@@ -79,9 +81,9 @@ private theorem functionFieldMap_contracted_coordinate {Ω : Fan i} [Nonempty Ω
     let := p.isIso_functionFieldMap_of_isModification
     let := q.isIso_functionFieldMap_of_isModification
     e.hom.functionFieldMap (inv q.functionFieldMap
-      ((π[b',t,d]).functionFieldMap (Ψ.xEval b' t d (LaurentRing.X j)))) =
+      ((πn[b',t,d,Ψ]).functionFieldMap (Ψ.xEval b' t d (LaurentRing.X j)))) =
       inv p.functionFieldMap
-        ((π[b,s,c]).functionFieldMap (g (Ω.xEval bΩ u a (LaurentRing.X j)))) := by
+        ((πn[b,s,c,Φ]).functionFieldMap (g (Ω.xEval bΩ u a (LaurentRing.X j)))) := by
   have := isIntegral_internalBlowupTower b s (center c) hΦ
   have := isIntegral_internalBlowupTower b' t (center d) hΨ
   have := isModification_internalBlowupTower_toBase b s (center c) hΦ
@@ -89,7 +91,7 @@ private theorem functionFieldMap_contracted_coordinate {Ω : Fan i} [Nonempty Ω
   have := p.isIso_functionFieldMap_of_isModification
   have := q.isIso_functionFieldMap_of_isModification
   -- Transport the toric generic lift to the function field of the contracted source.
-  let m := (π[b,s,c]).functionFieldMap ≫ inv p.functionFieldMap
+  let m := (πn[b,s,c,Φ]).functionFieldMap ≫ inv p.functionFieldMap
   let lX := Spec.map m ≫ l
   have hlX : lX ≫ (wordMap).toPartialMap.domain.ι = (E₀).fromFunctionField := by
     simp only [lX, Category.assoc, hl, fromFunctionField_xEvaluation,
@@ -130,7 +132,7 @@ theorem rayBoundaryOrders_eq_tropical_of_comp_contractedXEvaluation
   let P := rayChargeSeed b s hB
   let bΩ := if Even w.inversionCount then b else b.reindex (Equiv.swap 0 1)
   obtain ⟨Ω, hΩ, hΩc, u, f, -, -, horders, hfield⟩ :=
-    exists_toric_boundary_valuation_transport b w P hΦ hcΦ s
+    exists_toric_boundary_valuation_transport ℂ b w P hΦ hcΦ s
       (rayChargeSeed_form _ _ _) (rayChargeSeed_charge _ _ _)
   let : Nonempty Ω.cones := hΩc.nonempty_cones
   obtain ⟨g, hg, he⟩ := hfield
@@ -143,16 +145,31 @@ theorem rayBoundaryOrders_eq_tropical_of_comp_contractedXEvaluation
   have := q.isIso_functionFieldMap_of_isModification
   rw [← horders]
   ext j
-  rw [← ord_contracted_toric_boundary_chargeCharacter hΨ b' t (center d) q hq,
-    ← hy, ← TauCeti.AlgebraicGeometry.Scheme.ord_functionFieldMap e.hom]
-  simp only [← xEval_X]
-  rw [functionFieldMap_contracted_coordinate b b' s t hΦ hΨ c d p q w e heval bΩ _ _ (g c)
-      l hl hl' j,
-    ord_contracted_toric_boundary hΦ b s (center c) p hp, hg,
-    xEval_X]
-  simp only [ord_rayBoundaryPoint_mul_character, rayBoundaryOrders_apply,
-    LinearMap.toAddMonoidHom_coe, Module.Basis.detDualEquiv_apply]
-  rfl
+  have ho {L W : Type} [AddCommGroup L] [AddCommGroup W] [Module ℝ W]
+      {l : L →+ W} {Θ : Fan l} [Nonempty Θ.cones] (hΘ : Θ.IsRegular) (r : Θ.Ray) (a : K(Θ)) :
+      Θ.algebraicRealization.ord (Θ.finiteFanSchemeComplexIso.inv.functionFieldMap a)
+          (Θ.rayBoundaryPoint hΘ r).val =
+        (Θ.finiteFanScheme ℂ).ord a (Θ.rayBoundaryChartPoint (R := ℂ) hΘ r).val := by
+    rw [TauCeti.AlgebraicGeometry.Scheme.ord_functionFieldMap,
+      ← Θ.finiteFanSchemeComplexIso_hom_rayBoundaryChartPoint hΘ r]
+    rw [← Scheme.Hom.comp_apply, Iso.hom_inv_id]
+    rfl
+  let a := Ψ.finiteFanSchemeComplexIso.inv.functionFieldMap (Ψ.xEval b' t d (LaurentRing.X j))
+  have htarget := ord_contracted_toric_boundary hΨ b' t (center d) q hq y
+    a
+  have htarget' := (TauCeti.AlgebraicGeometry.Scheme.ord_functionFieldMap e.hom
+    (inv q.functionFieldMap ((π[b',t,d]).functionFieldMap a)) x.val).trans
+      ((congrArg (Y.ord _) hy).trans htarget)
+  dsimp only [a] at htarget'
+  rw [ho hΨ, xEval_X,
+    ord_rayBoundaryChartPoint_chargeCharacter _ _ _ _ _ _ (Units.ne_zero _)] at htarget'
+  have hcoord := functionFieldMap_contracted_coordinate b b' s t hΦ hΨ c d p q w e heval bΩ _ _
+    (g c) l hl hl' j
+  simp only [Scheme.Hom.functionFieldMap_comp, CommRingCat.comp_apply, xEval_X] at hcoord
+  rw [← htarget', hcoord,
+    ord_contracted_toric_boundary hΦ b s (center c) p hp, ho hΦ, hg,
+    ord_rayBoundaryChartPoint_chargeCharacter]
+  exact Units.ne_zero _
 
 include hcΦ hB hp hq in
 /-- For finite-index target charges, searching the numbered target boundary with

@@ -12,6 +12,7 @@ public import QPainleve.Geometry.Toric.Fan.Picard.Mutation.Hirzebruch
 public import QPainleve.Geometry.Toric.Fan.Ruling.Hirzebruch
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.SmoothSection
 
+import QPainleve.Geometry.Toric.Fan.Mutation.Logarithmic
 import QPainleve.Geometry.Toric.Fan.Mutation.PointTower
 import QPainleve.Geometry.Toric.Fan.Mutation.Projective
 import QPainleve.Geometry.Toric.Fan.Mutation.Ruling
@@ -77,8 +78,12 @@ local notation "sourceOpen" => Φ.mutationComplement b
 local notation "targetOpen" => Fan.mutationComplement Ψ b
   (Φ.mutationDetCharacter_nonneg_or_nonpos b hv hp hOpp) (c : ℂ)
 local notation "complementIso" => Φ.mutationComplementIso b (c : ℂ) hv hp hOpp
+local notation "f₀" => Fan.finiteFanSchemeComplexIso Φ
+local notation "f₁" => Fan.finiteFanSchemeComplexIso Ψ
 local notation "μ" =>
-  Scheme.PartialMap.toRationalMap (Φ.mutationPartialMap b (c : ℂ) (v := pivot) hv hp hOpp)
+  Scheme.RationalMap.isoCongr
+    (Scheme.PartialMap.toRationalMap (Φ.mutationPartialMap ℂ b (c : ℂ) (v := pivot) hv hp hOpp))
+    (Fan.finiteFanSchemeComplexIso Φ) (Fan.finiteFanSchemeComplexIso Ψ)
 
 local notation "coordinatePoint[" t "]" =>
   TauCeti.AlgebraicGeometry.projectiveLine.polynomialPoint ℂ (RingHom.id ℂ) t 0
@@ -179,9 +184,9 @@ theorem exists_sarkisov_link_of_logarithmic_smooth_section
       (k.inv ≫ g) ≫ (P ↘ S) = U.toBase ≫ f[Ψ] ∧
       Scheme.BirationalOver (k.inv ≫ g) (𝟙 P) ∧
       B[Ψ,hcΨ].comap U.toBase = D.comap k.inv * hU.ramificationIdealSheafToBase ℂ ∧
-      (∀ (l : Fin n) (hl : hT.baseCenter (j.succAbove l) ∈ sourceOpen),
-        let z : (sourceOpen).toScheme := ⟨hT.baseCenter (j.succAbove l), hl⟩
-        hU.baseCenter (l.natAdd 1) = (targetOpen).ι ((complementIso).hom z) ∧
+      (∀ (l : Fin n) (hl : (f₀).inv (hT.baseCenter (j.succAbove l)) ∈ sourceOpen),
+        let z : (sourceOpen).toScheme := ⟨(f₀).inv (hT.baseCenter (j.succAbove l)), hl⟩
+        (f₁).inv (hU.baseCenter (l.natAdd 1)) = (targetOpen).ι ((complementIso).hom z) ∧
           ((∀ a < j.succAbove l, hT.baseCenter a ≠ hT.baseCenter (j.succAbove l)) →
             ∀ a < l.natAdd 1, hU.baseCenter a ≠ hU.baseCenter (l.natAdd 1))) ∧
       hU.strictTransformCenterIndices ((Ψ).rayBoundaryIdeal hΨ (rayEquiv ρ)) =
@@ -212,7 +217,10 @@ theorem exists_sarkisov_link_of_logarithmic_smooth_section
   let := hcones'
   let := hdim'
   let := hnoeth'
-  refine ⟨Fan.Ray.isProjectiveOver_mutationFan ρ b hOpp hΦ, ?_⟩
+  have : (Φ.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
+    Scheme.IsProjectiveOver.of_isClosedImmersion ℂ (f₀).hom
+  have := ρ.isProjectiveOver_mutationFan ℂ b hOpp hΦ
+  refine ⟨Scheme.IsProjectiveOver.of_isClosedImmersion ℂ (f₁).inv, ?_⟩
   obtain ⟨d, hd₀, hd₁, hr'⟩ :=
     Fan.Ray.mutationFan_hirzebruch_ray_generators ρ b hOpp e r hr onSection hρ
   obtain ⟨Z, U, k, hU, hk, hlink, hreverse, hcenters, hsection, hpic⟩ :=
@@ -222,11 +230,38 @@ theorem exists_sarkisov_link_of_logarithmic_smooth_section
   have hbir' : Scheme.BirationalOver (k.inv ≫ g) (𝟙 P) :=
     Scheme.BirationalOver.trans (sY := g)
       ⟨.ofIso k.symm, by simp [Scheme.PartialIso.IsOver, Scheme.PartialIso.ofIso]⟩ hbir
-  refine ⟨d, hr', Z, U, hU, k, hlink, hk, hg', hbir',
-    ρ.mutation_projection_poleIdeal b hOpp c hT hΦ hc hU k hlink D hD,
-    fun l ↦ ρ.baseCenter_of_mutation_of_mem_complement b hOpp c
-      hT.baseCenter hU.baseCenter j l hreverse hcenters,
-    hsection, ?ruling, ?_⟩
+  let p := k.hom ≫ U.toBase
+  obtain ⟨hrover, hP⟩ := ρ.mutation_resolution_poleIdeal_iff_of_baseIso ℂ b hOpp c hΦ
+    (f₀) (f₁) B[Φ,hc] B[Ψ,hcΨ]
+    (Φ.comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv hc.nonempty_cones)
+    ((Ψ).comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv (hcΨ).nonempty_cones)
+    hT p D hlink
+  let : Y.Over S := ⟨T.toBase ≫ f[Φ]⟩
+  let : p.IsOver S := hrover
+  let : SmoothOfRelativeDimension 2 (Y ↘ S) := hT.smoothOfRelativeDimension f[Φ]
+  let : Smooth (Y ↘ S) := SmoothOfRelativeDimension.smooth 2 _
+  have hram := hU.comap_ramificationIdealSheafToBase ℂ k (f := p) rfl
+  have hpole := congrArg (fun I : Y.IdealSheafData ↦ I.comap k.inv) (hP.mp hD)
+  simp only [hram.symm, p, Scheme.IdealSheafData.comap_mul, ← Scheme.IdealSheafData.comap_comp,
+    k.inv_hom_id_assoc, k.inv_hom_id, Scheme.IdealSheafData.comap_id] at hpole
+  let src : Fin (n + 1) → Φ.finiteFanScheme ℂ := (f₀).inv ∘ hT.baseCenter
+  let tgt : Fin (1 + n) → (Ψ).finiteFanScheme ℂ := (f₁).inv ∘ hU.baseCenter
+  let τ := Φ.mutationFanCenterRays b (fun _ : Unit ↦ ρ) () hOpp ()
+  let z := τ.binomialCenter rankTwo (b.detDualEquiv_self τ.primitiveGenerator)
+    (τ.surjective_detCharacter b) c⁻¹
+  have hrev : tgt (Fin.castAdd n (0 : Fin 1)) = z (IsLocalRing.closedPoint ℂ) := by
+    have h := congrArg (fun p ↦ (f₁).inv p) hreverse
+    exact h.trans (show ((z ≫ (f₁).hom) ≫ (f₁).inv) (IsLocalRing.closedPoint ℂ) = _ by
+      rw [Category.assoc, Iso.hom_inv_id, Category.comp_id])
+  have hmem (l : Fin n) (hl : src (j.succAbove l) ∈ sourceOpen) :=
+    ρ.baseCenter_of_mutation_of_mem_complement ℂ b hOpp c src tgt j l hrev hcenters hl
+  have hfirst' (l : Fin n) (hl : src (j.succAbove l) ∈ sourceOpen)
+      (h : ∀ a < j.succAbove l, hT.baseCenter a ≠ hT.baseCenter (j.succAbove l))
+      (w : Fin (1 + n)) (hw : w < l.natAdd 1) : hU.baseCenter w ≠ hU.baseCenter (l.natAdd 1) :=
+    fun he ↦ (hmem l hl).2 (fun a ha e ↦ h a ha ((f₀).inv.injective e)) w hw
+      (congrArg (fun a ↦ (f₁).inv a) he)
+  refine ⟨d, hr', Z, U, hU, k, hlink, hk, hg', hbir', hpole,
+    fun l hl ↦ ⟨(hmem l hl).1, hfirst' l hl⟩, hsection, ?ruling, ?_⟩
   case ruling =>
     intro q q' l t ht
     have hcoord : d.coord 1 = b.coord 1 := d.ext fun t ↦ by
@@ -237,11 +272,15 @@ theorem exists_sarkisov_link_of_logarithmic_smooth_section
     let hq := Fan.nonneg_or_nonpos_hirzebruch_ruling_character b e r hr
     let hq' := Fan.nonneg_or_nonpos_hirzebruch_ruling_character d e' r' hr'
     obtain ⟨z, hz, hz'⟩ := hcenters l
-    have hval := ρ.mutationBlowupIso_apply_ruling_eq_coordinatePoint b hOpp c
-      (b.coord 1).toAddMonoidHom hm hq (hd ▸ hq') z t (by simpa only [hz, q] using ht)
-    refine ⟨?_, (ρ.baseCenter_of_mutation_of_mem_complement b hOpp c
-      hT.baseCenter hU.baseCenter j l hreverse hcenters (hz ▸ hval.2)).2⟩
-    simpa only [q', hd, hz'] using hval.1
+    have hval := ρ.mutationBlowupIso_apply_ruling_eq_coordinatePoint ℂ b hOpp c
+      (b.coord 1).toAddMonoidHom hm hq (hd ▸ hq') z t
+      (by simpa only [hz, q, Scheme.Hom.comp_apply] using ht)
+    have hs : src (j.succAbove l) ∈ sourceOpen := by
+      change (f₀).inv (hT.baseCenter (j.succAbove l)) ∈ sourceOpen
+      rw [← hz]
+      exact hval.2
+    refine ⟨?_, hfirst' l hs⟩
+    simpa only [q', hd, hz', Scheme.Hom.comp_apply] using hval.1
   intro C' y
   obtain ⟨hF, hF'⟩ :=
     ρ.mutationFiberClasses_eq_hirzebruchPicardBasis_zero b hOpp e hΦ r hr

@@ -45,6 +45,11 @@ variable [hΦ₀ : Nonempty Φ.cones]
 
 local notation "C₀" => Scheme.IdealSheafData.subscheme (Φ.boundaryIdeal hΦ₀)
 local notation "C₁" => Scheme.IdealSheafData.subscheme (boundaryIdeal (Ψ) hΨ₀)
+local notation "boundaryIso[" a "]" =>
+  Iso.trans (Iso.symm (Fan.boundarySubschemeComplexIso Φ (Nonempty.intro (Ray.toCone Φ ρ))))
+    (Iso.trans (Ray.mutationBoundaryIso b ρ hOpp a hΦ)
+      (Fan.boundarySubschemeComplexIso Ψ
+        (Nonempty.intro (Φ.mutationFanConeEquiv b hv hp hOpp ρ.toCone))))
 
 variable [PrestableFamily ((Φ.boundaryIdeal hΦ₀).subscheme ↘ base)]
 
@@ -64,7 +69,7 @@ theorem Ray.exists_mutationBoundaryNumbering {l : ℕ} [NeZero l]
         (shear (r (j + 1))).primitiveGenerator = 1 ∧
         ∃ σ : (Ψ).cones, (shear (r j)).toCone ≤ σ ∧ (shear (r (j + 1))).toCone ≤ σ := by
   have hc' := (Φ.isComplete_mutationFan_iff b hv hp hOpp).mpr hc
-  let u := ρ.mutationBoundaryIso b hOpp (1 : ℂˣ) hΦ
+  let u := boundaryIso[(1 : ℂˣ)]
   have hpre : PrestableFamily (C₁ ↘ base) := by
     rw [← comp_over u.inv base]
     exact (MorphismProperty.cancel_left_of_respectsIso (P := @PrestableFamily)
@@ -88,7 +93,7 @@ theorem Ray.exists_mutationBoundaryNumbering {l : ℕ} [NeZero l]
     by simpa only [Scheme.NodalCycleNumbering.component_apply, T'] using hcomponent j
   exact ⟨hpre, T', hr', ht⟩
 
-local notation "e" => ρ.mutationBoundaryIso b hOpp c hΦ
+local notation "e" => boundaryIso[c]
 
 variable [PrestableFamily (((Φ.mutationFan b ρ.primitiveGenerator_ne_zero
     ρ.hull_primitiveGenerator_mem hOpp).boundaryIdeal hΨ₀).subscheme ↘ base)]

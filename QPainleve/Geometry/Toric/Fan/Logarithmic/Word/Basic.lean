@@ -20,7 +20,7 @@ parameters scale the torus characters before pullback to the resolving surface.
 
 public noncomputable section
 
-open AlgebraicGeometry Module
+open AlgebraicGeometry CategoryTheory Module
 open QPainleve.Cluster TauCeti TauCeti.AlgebraicGeometry
 open QPainleve.CharacterTorus (centerCharacter)
 
@@ -51,12 +51,14 @@ theorem exchangeMatrix_matrix (U : OrderedToricModel A m) :
 /-- The fixed-center rational evaluation on the common resolving surface. -/
 def xEvaluation (U : OrderedToricModel A m) :
     Z ⤏ Spec (.of (LaurentRing ℂ (Fin m))) :=
-  U.hom.toRationalMap.comp (U.fan.xEvaluation U.basis U.rays (centerCharacter U.parameters))
+  (U.hom ≫ U.fan.finiteFanSchemeComplexIso.inv).toRationalMap.comp
+    (U.fan.xEvaluation U.basis U.rays (centerCharacter U.parameters))
 
 /-- Evaluation pulls the scaled torus characters back along the ordered projection. -/
 theorem xEvaluation_def (U : OrderedToricModel A m) :
     U.xEvaluation =
-      U.hom.toRationalMap.comp (U.fan.xEvaluation U.basis U.rays (centerCharacter U.parameters)) :=
+      (U.hom ≫ U.fan.finiteFanSchemeComplexIso.inv).toRationalMap.comp
+        (U.fan.xEvaluation U.basis U.rays (centerCharacter U.parameters)) :=
   (rfl)
 
 /-- Successive words carrying one fixed-center evaluation to the next compose

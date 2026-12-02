@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.AlgebraicGeometry.IdealSheaf.Functorial
+public import QPainleve.Geometry.Toric.BaseChange.FiniteType
 public import QPainleve.Geometry.Toric.Fan.Boundary.InternalCenter
 public import QPainleve.Geometry.Toric.Fan.Boundary.Ideal
 public import QPainleve.Geometry.Toric.Fan.Subdivision.FunctionField
@@ -112,40 +113,47 @@ theorem algebraicMap_rayBoundaryPoint_liftRay (hΦ : Φ.IsRegular) (hΨ : Ψ.IsR
     h.finiteFanSchemeHom_rayBoundaryChartPoint_liftRay ℂ hΦ hΨ,
     Ψ.finiteFanSchemeComplexIso_hom_rayBoundaryChartPoint]
 
+end RayPoints
+
+section Valuation
+
+variable {N : Type u} {V : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
+  {i : N →+ V} {Φ Ψ : Fan i} (h : Φ.IsSubdivision Ψ)
+
 /-- Subdivision preserves the order of every rational function along each old boundary ray. -/
-theorem ord_functionFieldMap_liftRay [Nonempty Φ.cones] [Nonempty Ψ.cones]
+theorem ord_functionFieldMap_liftRay (k : Type u) [Field k] [Nonempty Φ.cones] [Nonempty Ψ.cones]
     (hΦ : Φ.IsRegular) (hΨ : Ψ.IsRegular) (ρ : Ψ.Ray)
-    (g : Ψ.algebraicRealization.functionField) :
-    Φ.algebraicRealization.ord (h.toFanHom.algebraicMap.functionFieldMap g)
-        (Φ.rayBoundaryPoint hΦ (h.liftRay ρ)).val =
-      Ψ.algebraicRealization.ord g (Ψ.rayBoundaryPoint hΨ ρ).val := by
-  let j := Φ.affineToricChartι (h.liftRay ρ).toCone
-  let k : Φ.affineToricChart (h.liftRay ρ).toCone ⟶ Ψ.algebraicRealization :=
-    Ψ.affineToricChartι ρ.toCone
-  have : IsOpenImmersion k := inferInstanceAs (IsOpenImmersion (Ψ.affineToricChartι ρ.toCone))
-  let x : AlgebraicGeometry.CodimensionOnePoint (Φ.affineToricChart (h.liftRay ρ).toCone) :=
-    (isRegular_iff.1 hΦ _ (h.ray_mem ρ)).rayPoint Φ.lattice
-      (Φ.isToricCone (h.ray_mem ρ)) ((h.liftRay ρ).toToricRay Φ (h.liftRay ρ).toCone le_rfl)
-  have hchart : j ≫ h.toFanHom.algebraicMap = k :=
-    h.affineToricChartι_comp_algebraicMap (h.ray_mem ρ) ρ.toCone.property
-  have hx : j x.val = (Φ.rayBoundaryPoint hΦ (h.liftRay ρ)).val :=
-    (Fan.coe_rayBoundaryPoint _ _ _).symm
-  have hy : k x.val = (Ψ.rayBoundaryPoint hΨ ρ).val := by
+    (g : (Ψ.finiteFanScheme k).functionField) :
+    (Φ.finiteFanScheme k).ord ((h.toFanHom.finiteFanSchemeHom k).functionFieldMap g)
+        (Φ.rayBoundaryChartPoint (R := k) hΦ (h.liftRay ρ)).val =
+      (Ψ.finiteFanScheme k).ord g (Ψ.rayBoundaryChartPoint (R := k) hΨ ρ).val := by
+  let j := Φ.affineChartι k (h.liftRay ρ).toCone
+  let j' : affineChart k Φ.lattice (h.liftRay ρ).toCone.val ⟶ (Ψ.finiteFanScheme k) :=
+    Ψ.affineChartι k ρ.toCone
+  have : IsOpenImmersion j' := inferInstanceAs (IsOpenImmersion (Ψ.affineChartι k ρ.toCone))
+  let X := affineChart k Φ.lattice (h.liftRay ρ).toCone.val
+  let x : AlgebraicGeometry.CodimensionOnePoint X :=
+    (isRegular_iff.1 hΦ _ (h.ray_mem ρ)).rayChartPoint Φ.lattice
+      (Φ.isToricCone (h.ray_mem ρ)) ((h.liftRay ρ).toToricRay Φ (h.liftRay ρ).toCone le_rfl) k
+  have hchart : j ≫ (h.toFanHom.finiteFanSchemeHom k) = j' :=
+    h.affineChartι_comp_finiteFanSchemeHom k (h.ray_mem ρ) ρ.toCone.property
+  have hx : j x.val = (Φ.rayBoundaryChartPoint (R := k) hΦ (h.liftRay ρ)).val :=
+    (Fan.coe_rayBoundaryChartPoint (R := k) _ _ _).symm
+  have hy : j' x.val = (Ψ.rayBoundaryChartPoint (R := k) hΨ ρ).val := by
     calc
-      k x.val = h.toFanHom.algebraicMap (j x.val) :=
+      j' x.val = (h.toFanHom.finiteFanSchemeHom k) (j x.val) :=
         (congrArg (fun f ↦ f x.val) hchart.symm).trans (Scheme.Hom.comp_apply _ _ _)
-      _ = _ := by rw [hx, h.algebraicMap_rayBoundaryPoint_liftRay hΦ hΨ]
-  have : Nonempty (Φ.affineToricChart (h.liftRay ρ).toCone) := ⟨x.val⟩
-  have : IsIntegral (Φ.affineToricChart (h.liftRay ρ).toCone) := isIntegral_of_isOpenImmersion j
-  have : IsLocallyNoetherian (Φ.affineToricChart (h.liftRay ρ).toCone) :=
-    isLocallyNoetherian_of_isOpenImmersion j
+      _ = _ := by rw [hx, h.finiteFanSchemeHom_rayBoundaryChartPoint_liftRay k hΦ hΨ]
+  have : Nonempty X := ⟨x.val⟩
+  have : IsIntegral X := isIntegral_of_isOpenImmersion j
+  have : IsLocallyNoetherian X := isLocallyNoetherian_of_isOpenImmersion j
   rw [← hx, ← hy, ← TauCeti.AlgebraicGeometry.Scheme.ord_functionFieldMap j _ x.val,
-    ← TauCeti.AlgebraicGeometry.Scheme.ord_functionFieldMap k _ x.val]
-  exact congrArg (fun a ↦ (Φ.affineToricChart (h.liftRay ρ).toCone).ord a x.val)
+    ← TauCeti.AlgebraicGeometry.Scheme.ord_functionFieldMap j' _ x.val]
+  exact congrArg (fun a ↦ (affineChart k Φ.lattice (h.liftRay ρ).toCone.val).ord a x.val)
     (ConcreteCategory.congr_hom ((Scheme.Hom.functionFieldMap_comp j _).symm.trans
       (Scheme.Hom.functionFieldMap_congr hchart)) g)
 
-end RayPoints
+end Valuation
 
 section NativeCenters
 

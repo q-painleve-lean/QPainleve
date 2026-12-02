@@ -64,8 +64,11 @@ variable [Z.Over S] [SmoothOfRelativeDimension 2 (Z ↘ S)] {P : Z.IdealSheafDat
   (hOpp : hull ℝ {i (-ρ.primitiveGenerator)} ∈ A.fan.cones) (c : ℂˣ)
 
 local notation "μ[" Δ "," r "," h "]" =>
-  Scheme.PartialMap.toRationalMap (Fan.mutationPartialMap Δ b (c : ℂ)
-    (Ray.primitiveGenerator_ne_zero r) (Ray.hull_primitiveGenerator_mem r) h)
+  Scheme.RationalMap.isoCongr
+    (Scheme.PartialMap.toRationalMap (Fan.mutationPartialMap ℂ Δ b (c : ℂ)
+    (Ray.primitiveGenerator_ne_zero r) (Ray.hull_primitiveGenerator_mem r) h))
+    (Fan.finiteFanSchemeComplexIso Δ) (Fan.finiteFanSchemeComplexIso M[Δ,b,r,h])
+
 local notation "liftRay(" H ")" => IsSubdivision.liftRay H ρ
 local notation "oppositeRayMem(" H ")" =>
   IsSubdivision.hull_neg_primitiveGenerator_liftRay_mem H ρ hOpp
@@ -115,18 +118,22 @@ theorem exists_word_of_resolved_mutation
           g.inv ≫ e.hom ≫ r = base[W] ≫ π[mutationSubdivision(H)] ∧
           P.comap (g.inv ≫ e.hom) = W.2.boundaryι.ker ∧
           (base[U]).toRationalMap.comp μ[Ω,σ,opp] = (g.hom ≫ base[W]).toRationalMap ∧
-          U.2.boundaryι ≫ g.hom = (σ.mutationBoundaryIso b opp c hΩ).hom ≫ W.2.boundaryι ∧
+          U.2.boundaryι ≫ g.hom = (Ω.boundarySubschemeComplexIso inferInstance).inv ≫
+            (σ.mutationBoundaryIso b opp c hΩ).hom ≫
+            (Ψ.boundarySubschemeComplexIso inferInstance).hom ≫ W.2.boundaryι ∧
           (∀ d z x,
             let y := mutationPicardEquiv b (fun _ : Fin 1 ↦ σ) 0 opp hΩ (d, fun _ ↦ z)
             pullback g.hom (W.2.toTower.picardHom (d, Fin.cons z x)).toMul =
               (U.2.toTower.picardHom (y.1, k.insertNth (y.2 0) x ∘ ι.symm)).toMul) ∧
           B[b,a₁] = (Generator.permute σ[k]).target ((Generator.mutate k).target B) ∧
           c₁ = χ[u₁] ∧
-          let ev := (e.inv ≫ base[U]).toRationalMap.comp (Ω.xEvaluation b a₀ c₀)
+          let ev := (e.inv ≫ base[U] ≫ Ω.finiteFanSchemeComplexIso.inv).toRationalMap.comp
+            (Ω.xEvaluation b a₀ c₀)
           ∃ hdom : ev.fromFunctionField (IsLocalRing.closedPoint Z.functionField) ∈
               (w.xRationalMap ℂ).domain,
             ev.compOfDefined (w.xRationalMap ℂ) hdom =
-              (e.inv ≫ g.hom ≫ base[W]).toRationalMap.comp (Ψ.xEvaluation b a₁ χ[u₁]) := by
+              (e.inv ≫ g.hom ≫ base[W] ≫ Ψ.finiteFanSchemeComplexIso.inv).toRationalMap.comp
+                (Ψ.xEvaluation b a₁ χ[u₁]) := by
   let : Nonempty Ω.cones := H.nonempty_cones_of_nonempty A.isComplete.nonempty_cones
   intro U e he hP σ opp Ψ
   let : Nonempty Ψ.cones := ⟨Ω.mutationFanConeEquiv b σ.primitiveGenerator_ne_zero
@@ -150,6 +157,8 @@ theorem exists_word_of_resolved_mutation
         rw [Scheme.RationalMap.comp_assoc, hrat, Scheme.RationalMap.comp_toRationalMap,
           Scheme.Hom.toRationalMap_compHom]
         rfl
-  exact Ω.compare_ordered_mutation b a₀ (u ∘ ι) k σ opp c hk.symm hc.symm _ _ hrat'
+  have hrn := (Scheme.RationalMap.comp_isoCongr_eq_toRationalMap_iff _
+    Ω.finiteFanSchemeComplexIso Ψ.finiteFanSchemeComplexIso _ _).mp hrat'
+  exact Ω.compare_ordered_mutation ℂ b a₀ (u ∘ ι) k σ opp c hk.symm hc.symm _ _ hrn
 
 end TauCeti.Toric.Fan.LogarithmicProjection

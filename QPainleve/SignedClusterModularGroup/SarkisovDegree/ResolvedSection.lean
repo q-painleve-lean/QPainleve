@@ -56,7 +56,9 @@ local notation "hp" => Fan.Ray.hull_primitiveGenerator_mem ρ
 
 local notation "Ψ[" h "]" => Φ.mutationFan b (v := pivot) hv hp h
 local notation "μ[" c "," h "]" =>
-  Scheme.PartialMap.toRationalMap (Φ.mutationPartialMap b (c : ℂ) (v := pivot) hv hp h)
+  Scheme.RationalMap.isoCongr
+    (Scheme.PartialMap.toRationalMap (Φ.mutationPartialMap ℂ b (c : ℂ) (v := pivot) hv hp h))
+    (Fan.finiteFanSchemeComplexIso Φ) (Fan.finiteFanSchemeComplexIso Ψ[h])
 local notation "reg[" h "]" => Iff.mpr (Φ.isRegular_mutationFan_iff b (v := pivot) hv hp h) hΦ
 local notation "comp[" h "]" => Iff.mpr (Φ.isComplete_mutationFan_iff b (v := pivot) hv hp h) hc
 local notation "sourceOpen[" c "," h "]" => Φ.mutationComplement b
@@ -253,6 +255,11 @@ theorem exists_sarkisov_path_of_smooth_section
       ρ hOpp c g hg hbir hρ j hj (by simpa only [← hj] using hfirst) D hD
   obtain ⟨d, t, ht, -, hmark, hcoord, hfiber⟩ :=
     Fan.exists_hirzebruchPicardBasis_natAbs d₀ e' (reg[hOpp]) _ ht₀
+  let pt := IsLocalRing.closedPoint ℂ
+  have comparePoint {A B : Scheme} (f : A ≅ B) (p : S ⟶ A) :
+      f.inv ((p ≫ f.hom) pt) = p pt := by
+    change ((p ≫ f.hom) ≫ f.inv) pt = p pt
+    rw [Category.assoc, Iso.hom_inv_id, Category.comp_id]
   refine ⟨hproj, Z, U, hU, k, d, t, ht, hg', hbir', hPole, ?_,
     fun he ↦ (hmark he).1, ?_, ?_, hsection, ?_, ?_⟩
   · exact exists_sarkisov_path_of_resolved_section b hΦ hc r s hT c hOpp hU k hOver D hD hPole hlink
@@ -262,29 +269,38 @@ theorem exists_sarkisov_path_of_smooth_section
     obtain ⟨hne, hneg⟩ := invariant_fiber_ne_section_rays b e r hr s l hρ
     obtain ⟨p, hp₀, hp₁⟩ := Φ.exists_binomialCenter_mutationComplementIso b τ hv hp hOpp c a
       (Fan.Ray.primitiveGenerator_isPrimitive ρ) (fun h ↦ (hne h).elim) (fun h ↦ (hneg h).elim)
-    let pt := IsLocalRing.closedPoint ℂ
-    have hsrc : (sourceOpen[c,hOpp]).ι (p pt) = hT.baseCenter (j.succAbove m) :=
-      (congrArg (fun f : S ⟶ X[Φ] ↦ f pt) hp₀).trans hm.symm
-    have hmem : hT.baseCenter (j.succAbove m) ∈ sourceOpen[c,hOpp] :=
-      hsrc ▸ (p pt).property
+    let src := Φ.finiteFanSchemeComplexIso.inv (hT.baseCenter (j.succAbove m))
+    have hsrc : (sourceOpen[c,hOpp]).ι (p pt) = src := by
+      change (p ≫ (sourceOpen[c,hOpp]).ι) pt = _
+      rw [hp₀, show src = _ from (congrArg Φ.finiteFanSchemeComplexIso.inv hm).trans
+        (comparePoint Φ.finiteFanSchemeComplexIso _)]
+    have hmem : src ∈ sourceOpen[c,hOpp] := hsrc ▸ (p pt).property
     obtain ⟨himage, hfirst'⟩ := hcenters m hmem
-    have hz : (⟨hT.baseCenter (j.succAbove m), hmem⟩ : (sourceOpen[c,hOpp]).toScheme) = p pt :=
-      Subtype.ext hsrc.symm
+    have hz : (⟨src, hmem⟩ : (sourceOpen[c,hOpp]).toScheme) = p pt := Subtype.ext hsrc.symm
     rw [hz] at himage
     obtain ⟨a', ha'⟩ := τ'.exists_binomialCenter_eq_of_basis (k := ℂ) d b _
     rw [(hmark he).1]
-    refine ⟨a', himage.trans ?_, hfirst'⟩
-    exact congrArg (fun f : S ⟶ X[Ψ] ↦ f pt)
-      (hp₁.trans (congrArg (· ≫ (Ψ).finiteFanSchemeComplexIso.hom) ha'.symm))
+    refine ⟨a', (Ψ).finiteFanSchemeComplexIso.inv.injective (himage.trans ?_), hfirst'⟩
+    change (p ≫ (complementIso[c,hOpp]).hom ≫ (targetOpen[c,hOpp]).ι) pt = _
+    rw [comparePoint (Ψ).finiteFanSchemeComplexIso]
+    exact congrArg (fun f : S ⟶ Fan.finiteFanScheme ℂ Ψ ↦ f pt) (hp₁.trans ha'.symm)
   · intro σ m hσ hm σ'
     obtain ⟨hmem, hcard, himage⟩ := Φ.mutationComplementIso_apply_distinguishedPointHom
-      b hv hp hOpp c hΦ hσ (IsLocalRing.closedPoint ℂ)
-    obtain ⟨hcenter, hfirst'⟩ := hcenters m (hm.symm ▸ hmem)
-    have hlift : (⟨hT.baseCenter (j.succAbove m), hm.symm ▸ hmem⟩ :
-        (sourceOpen[c,hOpp]).toScheme) = ⟨node[Φ,σ], hmem⟩ := Subtype.ext hm
+      b hv hp hOpp c hΦ hσ pt
+    let src := Φ.finiteFanSchemeComplexIso.inv (hT.baseCenter (j.succAbove m))
+    have hs : src = Φ.distinguishedSection σ pt := by
+      dsimp only [src]
+      rw [hm]
+      exact congrArg (· pt) (Φ.distinguishedPointHom_comp_finiteFanSchemeComplexIso_inv σ)
+    have hsMem : src ∈ sourceOpen[c,hOpp] := hs.symm ▸ hmem
+    obtain ⟨hcenter, hfirst'⟩ := hcenters m hsMem
+    have hlift : (⟨src, hsMem⟩ : (sourceOpen[c,hOpp]).toScheme) =
+        ⟨Φ.distinguishedSection σ pt, hmem⟩ := Subtype.ext hs
     rw [hlift] at hcenter
-    refine ⟨hcard, hcenter.trans himage, fun u ↦ ?_, hfirst'⟩
-    rw [Fan.mutationFanRayEquiv_toCone, OrderIso.le_iff_le]
+    refine ⟨hcard, (Ψ).finiteFanSchemeComplexIso.inv.injective
+      (hcenter.trans (himage.trans ?_)), fun u ↦ ?_, hfirst'⟩
+    · exact (congrArg (· pt) ((Ψ).distinguishedPointHom_comp_finiteFanSchemeComplexIso_inv σ')).symm
+    · rw [Fan.mutationFanRayEquiv_toCone, OrderIso.le_iff_le]
   · intro q q'
     have hχ := congrArg LinearMap.toAddMonoidHom hcoord
     simpa only [q, q', hχ] using hRuling

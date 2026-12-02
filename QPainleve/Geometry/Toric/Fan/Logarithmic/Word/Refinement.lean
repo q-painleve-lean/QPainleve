@@ -141,16 +141,26 @@ theorem exists_refinement_on_nodalTower (hD : D.IsEffectiveCartier)
   have hEval : V.xEvaluation = T.toBase.toRationalMap.comp U.xEvaluation := by
     let : IsDominant V.hom := V.refinedProjection.isDominant
     let x := U.fan.xEvaluation U.basis U.rays (centerCharacter U.parameters)
-    have hx := H.comp_xEvaluation U.basis U.rays (centerCharacter U.parameters)
-    have hmaps : T.toBase.toRationalMap.comp U.hom.toRationalMap =
-        V.hom.toRationalMap.comp (π[H]).toRationalMap := by
-      simp only [Scheme.RationalMap.comp_toRationalMap, Scheme.Hom.toRationalMap_compHom, hf]
+    let p := U.hom ≫ U.fan.finiteFanSchemeComplexIso.inv
+    let q := V.hom ≫ V.fan.finiteFanSchemeComplexIso.inv
+    let g := H.toFanHom.finiteFanSchemeHom ℂ
+    have hx := H.comp_xEvaluation ℂ U.basis U.rays (centerCharacter U.parameters)
+    have hmaps : T.toBase.toRationalMap.comp p.toRationalMap =
+        q.toRationalMap.comp g.toRationalMap := by
+      have h := congrArg (· ≫ U.fan.finiteFanSchemeComplexIso.inv) hf
+      have h' : T.toBase ≫ p = q ≫ g := by
+        change T.toBase ≫ (U.hom ≫ U.fan.finiteFanSchemeComplexIso.inv) =
+          (V.hom ≫ Ψ.finiteFanSchemeComplexIso.inv) ≫ H.toFanHom.finiteFanSchemeHom ℂ
+        simpa only [Category.assoc,
+          H.toFanHom.finiteFanSchemeComplexIso_inv_comp_finiteFanSchemeHom] using! h
+      simp only [Scheme.RationalMap.comp_toRationalMap, Scheme.Hom.toRationalMap_compHom, h']
     calc
-      V.xEvaluation = V.hom.toRationalMap.comp ((π[H]).toRationalMap.comp x) :=
-        V.xEvaluation_def.trans (congrArg (V.hom.toRationalMap.comp ·) hx.symm)
-      _ = _ := by
-        simp only [U.xEvaluation_def, ← Scheme.RationalMap.comp_assoc, hmaps]
-        rfl
+      V.xEvaluation = q.toRationalMap.comp (g.toRationalMap.comp x) :=
+        V.xEvaluation_def.trans (congrArg (q.toRationalMap.comp ·) hx.symm)
+      _ = T.toBase.toRationalMap.comp (p.toRationalMap.comp x) := by
+        simp only [← Scheme.RationalMap.comp_assoc, hmaps]
+      _ = T.toBase.toRationalMap.comp U.xEvaluation :=
+        congrArg (T.toBase.toRationalMap.comp ·) U.xEvaluation_def.symm
   have hPic (L : LineBundleClass X[U.fan]) (x : Fin m → ℤ) :
       V.picardMarking (Additive.ofMul (pullback π[H] L), x) =
         Additive.ofMul (pullback T.toBase (U.picardMarking (Additive.ofMul L, x)).toMul) := by

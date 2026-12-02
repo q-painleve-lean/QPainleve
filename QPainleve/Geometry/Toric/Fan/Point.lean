@@ -45,18 +45,6 @@ theorem distinguishedPoint_comp_toMultiplicativeAlgEquiv
       facePointAlgebraHom_single]
   · exact Subsingleton.elim _ _
 
-/-- The distinguished point of a cone kills monomials positive on one of its rays. -/
-theorem distinguishedPoint_top_single_eq_zero_of_pos
-    {N V : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
-    {i : N →+ V} {σ : PointedCone ℝ V}
-    (hi : IsIntegralLattice i) (hσ : IsToricCone i σ) (r : ToricRay σ)
-    (m : dualSemigroup hi σ)
-    (hm : 0 < (m : N →+ ℤ) (primitiveGenerator hi hσ r)) :
-    distinguishedPoint hi (⊤ : σ.Face) (MonoidAlgebra.single (ofAdd m) 1) = 0 := by
-  simpa only [← distinguishedPoint_comp_toMultiplicativeAlgEquiv hi (⊤ : σ.Face),
-    AlgHom.comp_apply, AlgEquiv.coe_toAlgHom, AddMonoidAlgebra.toMultiplicativeAlgEquiv_single]
-    using facePointAlgebraHom_top_single_eq_zero_of_pos ℂ hi hσ r m 1 hm
-
 end TauCeti.Toric
 
 namespace TauCeti.Toric.Fan

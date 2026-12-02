@@ -48,21 +48,6 @@ instance isDominant_denseTorusι (Φ : Fan i) (hΦ : Nonempty Φ.cones) :
   rw [← Set.range_comp, ← hcomp, ← Φ.denseTorusι_face σ] at hclosure
   exact hclosure ⟨y, rfl⟩
 
-/-- The subfan consisting of the zero cone has image the dense torus. -/
-theorem range_subfanInclusion_algebraicMap_of_eq_singleton_bot
-    (A : Fan i) (hA : Nonempty A.cones) {T : Set (PointedCone ℝ V)}
-    (hT : T ⊆ A.cones) (hface : ∀ ⦃σ τ⦄, σ ∈ T → τ.IsFaceOf σ → τ ∈ T)
-    (heq : T = {⊥}) :
-    Set.range (A.subfanInclusion T hT hface).algebraicMap = Set.range (A.denseTorusι hA) := by
-  have hbot : (⊥ : PointedCone ℝ V) ∈ T := heq.symm ▸ Set.mem_singleton _
-  rw [A.range_subfanInclusion_algebraicMap T hT hface,
-    A.denseTorusι_eq_affineToricChartι hA (hT hbot)]
-  refine le_antisymm (iSup_le fun σ ↦ ?_) (le_iSup_of_le ⟨⊥, ?_⟩ le_rfl)
-  · have hσ : σ.val ∈ T := by simpa only [subfan_cones] using σ.property
-    exact le_of_eq (congrArg (fun τ : A.cones ↦ Set.range (A.affineToricChartι τ))
-      (Subtype.ext (Set.mem_singleton_iff.mp (heq ▸ hσ))))
-  · simpa only [subfan_cones] using hbot
-
 end TauCeti.Toric.Fan
 
 namespace TauCeti.Toric.FanHom
@@ -70,41 +55,6 @@ namespace TauCeti.Toric.FanHom
 variable {N N' : Type u} {V V' : Type*} [AddCommGroup N] [AddCommGroup N']
   [AddCommGroup V] [AddCommGroup V'] [Module ℝ V] [Module ℝ V']
   {i : N →+ V} {i' : N' →+ V'} {Φ : Fan i} {Ψ : Fan i'}
-
-/-- A toric morphism out of a nonempty fan is dominant if pullback is injective on
-the character lattice of the target. -/
-theorem isDominant_algebraicMap_of_injective_dualMap (f : FanHom Φ Ψ) (hΦ : Nonempty Φ.cones)
-    (hf : Function.Injective fun m : N' →+ ℤ ↦ m.comp f.latticeMap) :
-    IsDominant f.algebraicMap := by
-  let hbot : Set.MapsTo f.realMap (⊥ : PointedCone ℝ V) (⊥ : PointedCone ℝ V') :=
-    by simp [Set.MapsTo]
-  let d := dualSemigroupMap Φ.lattice Ψ.lattice f.latticeMap f.realMap f.map_lattice hbot
-  let q := affineToricSchemeMap Φ.lattice Ψ.lattice f.latticeMap f.realMap f.map_lattice hbot
-  have hq : IsDominant q := by
-    dsimp only [q]
-    rw [affineToricSchemeMap_def]
-    refine ⟨RingHom.denseRange_comap_of_injective _ ?_⟩
-    have he : affineCoordinateRingMap Φ.lattice Ψ.lattice f.latticeMap f.realMap
-        f.map_lattice hbot = MonoidAlgebra.mapDomainAlgHom ℂ ℂ d.toMultiplicative := by
-      apply MonoidAlgebra.algHom_ext
-      · intro m
-        rw [← ofAdd_toAdd m, affineCoordinateRingMap_single]
-        simp [d]
-      · ext
-    rw [he]
-    apply MonoidAlgebra.mapDomain_injective
-    intro m n hmn
-    apply Multiplicative.toAdd.injective
-    apply Subtype.ext
-    apply hf
-    simpa only [AddMonoidHom.coe_toMultiplicative, Function.comp_apply, toAdd_ofAdd,
-      coe_dualSemigroupMap, d] using
-      congrArg (fun x : Multiplicative (dualSemigroup Φ.lattice ⊥) ↦
-        (x.toAdd : N →+ ℤ)) hmn
-  have : IsDominant (Φ.denseTorusι hΦ ≫ f.algebraicMap) := by
-    rw [f.denseTorusι_comp_algebraicMap hΦ]
-    exact inferInstanceAs (IsDominant (q ≫ Ψ.denseTorusι _))
-  exact IsDominant.of_comp (Φ.denseTorusι hΦ) _
 
 end TauCeti.Toric.FanHom
 

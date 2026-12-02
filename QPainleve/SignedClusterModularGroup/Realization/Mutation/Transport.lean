@@ -70,7 +70,8 @@ local notation "ιA" => WithBoundary.boundaryι (Sigma.snd A)
 local notation "ιB" => WithBoundary.boundaryι (Sigma.snd B)
 local notation "πA" => BlowupTower.toBase (WithBoundary.toTower (Sigma.snd A))
 local notation "πB" => BlowupTower.toBase (WithBoundary.toTower (Sigma.snd B))
-local notation "u" => Ray.mutationBoundaryIso b ρ hOpp c hΦ
+local notation "u" => Iso.trans (Iso.symm (Fan.boundarySubschemeComplexIso Φ hΦ₀))
+  (Iso.trans (Ray.mutationBoundaryIso b ρ hOpp c hΦ) (Fan.boundarySubschemeComplexIso (Ψ) hΨ₀))
 local notation "I" => mutationPicardEquiv b s k hOpp hΦ
 
 variable {m l : ℕ} [NeZero m] [NeZero l] {L : Type} [AddCommGroup L]
@@ -189,10 +190,8 @@ theorem ContractedToricFiber.exists_target_contraction_of_ordered_mutation
         ∃ R : FiberRealization M target
             (((Generator.mutate k).toStep E).toPath.xRationalMap ℂ) (.refl H) 1,
           R.iso = Iso.refl M.pair := by
-  obtain ⟨e, f, hf, he, hover, hmark, -⟩ :=
+  obtain ⟨e, f, hf, he, hover, hmark, -, hboundary⟩ :=
     exists_iso_ordered_mutation_picard_marking b hΦ s χ k hOpp hsame hopp
-  have hboundary :=
-    boundaryι_comp_of_ordered_mutation b ρ hOpp c s (d) (t) (d′) hΦ hf he
   have hsign := (ρ).cycleOrientationSign_mutationBoundaryIso b hOpp c hΦ T₀ T₁
     hr₀ hr₁ hAdjacent hPositive
   have horigin := congrArg r₁.symm

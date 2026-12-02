@@ -99,19 +99,6 @@ def character : Multiplicative (N →+ ℤ) →* Φ.algebraicRealization.functio
       Φ.denseTorus.germToFunctionField ⊤).hom.toMonoidHom.comp (MonoidAlgebra.of ℂ _)).comp
         (denseTorusDualEquiv Φ.lattice).symm.toMultiplicative.toMonoidHom)
 
-/-- Each determinant character becomes its reciprocal when the basis orientation is
-reversed. This comparison uses the same function field of the fan. -/
-theorem character_detDualEquiv_reindex_swap {N V : Type} [AddCommGroup N] [AddCommGroup V]
-    [Module ℝ V] {l : N →+ V} {Φ : Fan l} (b : Module.Basis (Fin 2) ℤ N)
-    [Nonempty Φ.cones] (v : N) :
-    Φ.character (ofAdd ((b.reindex (Equiv.swap 0 1)).detDualEquiv v).toAddMonoidHom) =
-      (Φ.character (ofAdd (b.detDualEquiv v).toAddMonoidHom))⁻¹ := by
-  have h : ((b.reindex (Equiv.swap 0 1)).detDualEquiv v).toAddMonoidHom =
-      -(b.detDualEquiv v).toAddMonoidHom := by
-    ext x
-    simp
-  rw [h, ofAdd_neg, map_inv]
-
 /-- Pulling a rational character back to the dense torus gives the corresponding monomial. -/
 @[simp]
 theorem functionFieldMap_character (m : Multiplicative (N →+ ℤ)) :
@@ -275,30 +262,6 @@ theorem denseTorusι_comp_structureMap :
 /-- The dense torus inclusion is a morphism over the complex base. -/
 instance isOver_denseTorusι : (Φ.denseTorusι inferInstance).IsOver (Spec (.of ℂ)) :=
   ⟨Φ.denseTorusι_comp_structureMap⟩
-
-/-- The binomial with constant term one and a nontrivial rational character is nonzero. -/
-theorem one_add_mul_character_ne_zero (c : ℂ) {m : N →+ ℤ} (hm : m ≠ 0) :
-    1 + algebraMap ℂ (𝒳).functionField c * Φ.character (ofAdd m) ≠ 0 := by
-  let j := Φ.denseTorusι inferInstance
-  let g := ((Scheme.ΓSpecIso (.of R)).inv ≫ (𝕋).germToFunctionField ⊤).hom
-  let a := ofAdd ((denseTorusDualEquiv Φ.lattice).symm m)
-  have ha : a ≠ 1 := by
-    intro h
-    have hn := (denseTorusDualEquiv Φ.lattice).symm.injective.ne hm
-    exact hn ((congrArg Multiplicative.toAdd h).trans (map_zero _).symm)
-  have hg : algebraMap ℂ (𝕋).functionField c = g (algebraMap ℂ R c) := by
-    rw [Scheme.Spec.algebraMap_functionField_base]
-  have hchar : j.functionFieldMap (Φ.character (ofAdd m)) = g (MonoidAlgebra.of ℂ _ a) :=
-    Φ.functionFieldMap_character _
-  intro h
-  have he := congrArg j.functionFieldMap h
-  rw [map_add, map_one, map_mul, j.functionFieldMap_algebraMap ℂ,
-    hchar, map_zero, hg, ← map_mul, ← map_one g, ← map_add, ← map_zero g] at he
-  have hR : Function.Injective g :=
-    ((𝕋).germToFunctionField_injective ⊤).comp
-      (Scheme.ΓSpecIso (.of R)).symm.commRingCatIsoToRingEquiv.injective
-  have hcoeff := congrArg (fun r : R ↦ r.coeff 1) (hR he)
-  simp [MonoidAlgebra.of_apply, ha] at hcoeff
 
 /-- Maps from the function field of a toric fan over the base are determined by their
 values on rational characters. -/

@@ -60,7 +60,9 @@ local notation "pivot[" c "]" =>
     (Fan.Ray.surjective_detCharacter (r 2) b) c ≫
     Iso.hom (Fan.finiteFanSchemeComplexIso Φ)) (IsLocalRing.closedPoint ℂ)
 local notation "mutation[" c "]" =>
-  Scheme.PartialMap.toRationalMap (Φ.mutationPartialMap b (c : ℂ) hv hp hop)
+  Scheme.RationalMap.isoCongr
+    (Scheme.PartialMap.toRationalMap (Φ.mutationPartialMap ℂ b (c : ℂ) hv hp hop))
+    (Fan.finiteFanSchemeComplexIso Φ) (Fan.finiteFanSchemeComplexIso Ψ)
 
 local notation "C'[" d "," hs "]" => Fan.hirzebruchPicardBasis d 0 hΨ s hs
 

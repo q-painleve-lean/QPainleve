@@ -53,7 +53,8 @@ theorem exists_orderedToricModel_of_internalBlowupTower
       A.fan = Φ ∧ A.hom ≍ e.hom ≫ π ∧ IsModification A.hom ∧
       U.exchangeMatrix.matrix = QPainleve.Cluster.chargeExchangeMatrix
         b.detDualEquiv.toLinearMap (rayChargeMap r) ∧
-      U.xEvaluation = (e.hom ≫ π).toRationalMap.comp (Φ.xEvaluation b r c) := by
+      U.xEvaluation = (e.hom ≫ π ≫ Φ.finiteFanSchemeComplexIso.inv).toRationalMap.comp
+        (Φ.xEvaluation b r c) := by
   let : Nonempty Φ.cones := hc.nonempty_cones
   have hD' := radical_eq_comap_internalBlowupBoundary_of_support_eq b r c₀ e hD
   obtain ⟨A, hf, hA, hmod⟩ := exists_internalBlowupLogarithmicProjection b r c₀ hΦ hc e he hD
@@ -71,6 +72,7 @@ theorem exists_orderedToricModel_of_internalBlowupTower
   have hf : U.hom = e.hom ≫ (U.tower).2.toTower.toBase := U.hom_def
   simp only [U.xEvaluation_def, U, centerCharacter_of_pi_single]
   congr 1
-  exact congrArg Scheme.Hom.toRationalMap hf
+  exact congrArg Scheme.Hom.toRationalMap
+    ((congrArg (· ≫ A.fan.finiteFanSchemeComplexIso.inv) hf).trans (Category.assoc _ _ _))
 
 end TauCeti.Toric.Fan

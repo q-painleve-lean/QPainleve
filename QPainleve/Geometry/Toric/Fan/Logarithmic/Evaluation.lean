@@ -47,6 +47,8 @@ variable {N N' V V' : Type} [AddCommGroup N] [AddCommGroup N']
 
 local notation "dΦ" => Φ.boundarySubschemeComplexIso hΦ₀
 local notation "dΨ" => Ψ.boundarySubschemeComplexIso hΨ₀
+local notation "eΦ" => Fan.finiteFanSchemeComplexIso Φ
+local notation "eΨ" => Fan.finiteFanSchemeComplexIso Ψ
 local notation "center[" E "," b "," r "," a "]" =>
   Subtype.val (comapEffectiveCartier (Iso.inv E) (Ray.internalCenter b r a))
 
@@ -73,13 +75,13 @@ theorem comp_xEvaluation_of_resolved_toric_iso (e : FanEquiv Φ Ψ)
     (hB : B.matrix = chargeExchangeMatrix b.detDualEquiv.toLinearMap (rayChargeMap s)) :
     letI : q.toRationalMap.IsDominant := hpq ▸ inferInstance
     let w := ((Generator.permute σ).toStep B).toPath
-    let a := p.toRationalMap.comp (Φ.xEvaluation b s c)
+    let a := (p ≫ Iso.inv eΦ).toRationalMap.comp (Φ.xEvaluation b s c)
     ((Generator.permute σ).target B).matrix =
       chargeExchangeMatrix b'.detDualEquiv.toLinearMap (rayChargeMap t) ∧
     ∃ hdom : a.fromFunctionField (IsLocalRing.closedPoint Z.functionField) ∈
         (w.xRationalMap ℂ).domain,
       a.compOfDefined (w.xRationalMap ℂ) hdom =
-        q.toRationalMap.comp (Ψ.xEvaluation b' t d) := by
+        q.toRationalMap.comp ((Iso.inv eΨ).toRationalMap.comp (Ψ.xEvaluation b' t d)) := by
   intro w a
   refine ⟨?_, ?_⟩
   · ext j k
@@ -99,7 +101,16 @@ theorem comp_xEvaluation_of_resolved_toric_iso (e : FanEquiv Φ Ψ)
     have hj := hc j
     rw [← hray j] at hj ⊢
     exact (e.comap_internalCenter_toricIso_eq_iff b b' hdet (s (σ j)) χ _ _).mp hj
-  rw [← e.comp_xEvaluation_of_toric_iso b b' s t σ c d χ hray hdet hparam]
-  simp only [← comp_assoc, hpq]
+  rw [← e.comp_xEvaluation_of_toric_iso ℂ b b' s t σ c d χ hray hdet hparam]
+  have hcomparison : Iso.inv eΦ ≫ e.toFanHom.finiteFanSchemeHom ℂ ≫
+      (Ψ.torusTranslationIso ℂ χ).hom =
+      e.toFanHom.algebraicMap ≫ (translation[Ψ,χ]).hom ≫ Iso.inv eΨ := by
+    simp only [← Category.assoc (Iso.inv eΦ),
+      e.toFanHom.finiteFanSchemeComplexIso_inv_comp_finiteFanSchemeHom,
+      Iso.trans_hom, Iso.symm_hom, Category.assoc, Iso.hom_inv_id, Category.comp_id]
+  have hq := congrArg (fun f ↦ f.compHom (Iso.inv eΨ)) hpq
+  simp only [comp_toRationalMap, Scheme.Hom.toRationalMap_compHom, Category.assoc] at hq
+  simp only [← comp_assoc, comp_toRationalMap, Scheme.Hom.toRationalMap_compHom,
+    Category.assoc, hcomparison, hq]
 
 end TauCeti.Toric.FanEquiv

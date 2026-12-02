@@ -64,9 +64,11 @@ theorem contractedXEvaluation_reindex_swap
       (hfg : eqToHom (congrArg Sigma.fst h) ≫ f = g)
       (v : X ⤏ Xtor)
       (hv : f.toRationalMap.comp v =
-        V.2.toTower.toBase.toRationalMap.comp (Φ.xEvaluation b s c)) :
+        (V.2.toTower.toBase ≫ Φ.finiteFanSchemeComplexIso.inv).toRationalMap.comp
+          (Φ.xEvaluation b s c)) :
       g.toRationalMap.comp v =
-        U.2.toTower.toBase.toRationalMap.comp (Φ.xEvaluation b s c) := by
+        (U.2.toTower.toBase ≫ Φ.finiteFanSchemeComplexIso.inv).toRationalMap.comp
+          (Φ.xEvaluation b s c) := by
     subst V
     have he : f = g := by simpa only [eqToHom_refl, Category.id_comp] using hfg
     subst g
@@ -75,7 +77,8 @@ theorem contractedXEvaluation_reindex_swap
   have he := transfer Tᵣ T h p q hq _ (comp_contractedXEvaluation b s c hΦ p)
   apply Scheme.RationalMap.comp_left_injective q.toRationalMap
   calc
-    _ = Tᵣ.2.toTower.toBase.toRationalMap.comp (Φ.xEvaluation bᵣ s c⁻¹) :=
+    _ = (Tᵣ.2.toTower.toBase ≫ Φ.finiteFanSchemeComplexIso.inv).toRationalMap.comp
+        (Φ.xEvaluation bᵣ s c⁻¹) :=
       comp_contractedXEvaluation bᵣ s c⁻¹ hΦ q
     _ = _ := by
       simpa only [xEvaluation_reindex_swap, Scheme.RationalMap.comp_compHom] using

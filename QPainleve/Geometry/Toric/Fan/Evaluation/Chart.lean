@@ -38,7 +38,7 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 local notation "L" => LaurentRing ℂ (Fin n)
 local notation "R" => affineCoordinateRing Φ.lattice (⊥ : PointedCone ℝ V)
 local notation "T" => Φ.denseTorus
-local notation "d" => Φ.denseTorusι inferInstance
+local notation "d" => (Φ.denseTorusι inferInstance ≫ Φ.finiteFanSchemeComplexIso.inv)
 local notation "e" => denseTorusCoordinateRingEquivDet ℂ Φ.lattice b
 local notation "reprEquiv" => Finsupp.linearEquivFunOnFinite ℤ ℤ (Fin n)
 
@@ -70,8 +70,10 @@ private theorem denseTorusι_comp_xEvaluation :
     apply algHom_ext
     intro j
     simp only [AlgHom.comp_apply, xEval_X, map_mul, AlgHom.commutes,
-      Scheme.Hom.functionFieldAlgHom_apply, functionFieldMap_character,
-      scaledCharge_X, AlgEquiv.toAlgHom_apply, denseTorusCoordinateRingEquivDet_single]
+      Scheme.Hom.functionFieldAlgHom_apply, Scheme.Hom.functionFieldMap_comp,
+      CommRingCat.comp_apply, functionFieldMap_finiteFanSchemeComplexIso_inv_character,
+      functionFieldMap_character, scaledCharge_X, AlgEquiv.toAlgHom_apply,
+      denseTorusCoordinateRingEquivDet_single]
     rw [← hgerm, IsScalarTower.algebraMap_apply ℂ R, ← map_mul]
     exact congrArg (algebraMap R (T).functionField)
       (MonoidAlgebra.single_eq_algebraMap_mul_of _ _).symm
@@ -110,10 +112,12 @@ private theorem exists_dominant_chart (hΦ : Φ.IsRegular)
         (Spec.map (CommRingCat.ofHom (scaledCharge s c).toRingHom)).toRationalMap := by
   let : Module.Free ℤ N := .of_basis b
   let Y := (internalBlowupTower b s (fun j ↦ c (ofAdd (Pi.single j 1)))).1
-  let π : Y ⟶ Φ.algebraicRealization :=
-    (internalBlowupTower b s (fun j ↦ c (ofAdd (Pi.single j 1)))).2.toTower.toBase
+  let π : Y ⟶ Φ.finiteFanScheme ℂ :=
+    (internalBlowupTower b s (fun j ↦ c (ofAdd (Pi.single j 1)))).2.toTower.toBase ≫
+      Φ.finiteFanSchemeComplexIso.inv
   let : IsIntegral Y := isIntegral_internalBlowupTower b s _ hΦ
-  let : IsModification π := isModification_internalBlowupTower_toBase b s _ hΦ
+  let := isModification_internalBlowupTower_toBase b s (fun j ↦ c (ofAdd (Pi.single j 1))) hΦ
+  let : IsModification π := inferInstanceAs (IsModification (_ ≫ Φ.finiteFanSchemeComplexIso.inv))
   let η := (IsModification.birationalOver π).partialIso.symm
   let ψ := η.toRationalMap
   let : ψ.IsDominant := η.toPartialMap.isDominant_toRationalMap_iff.mpr inferInstance

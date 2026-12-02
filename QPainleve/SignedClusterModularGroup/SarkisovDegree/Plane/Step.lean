@@ -150,9 +150,10 @@ inductive ResolvesPlaneSarkisovLink : ℕ → (Ψ : Fan i) → (A ⟶ X[Ψ]) →
       (hr : (fun l ↦ (r l).primitiveGenerator) = ![b' 0, b' 1, -b' 0, (0 : ℤ) • b' 0 - b' 1])
       (p : A ⟶ X[mut[b,ρ,hOpp]]) (pOver : p.IsOver S)
       (hmap : letI : Nonempty Φ.cones := ⟨ρ.toCone⟩
-        let μ := Φ.mutationPartialMap b (c : ℂ) ρ.primitiveGenerator_ne_zero
-          ρ.hull_primitiveGenerator_mem hOpp
-        a.toRationalMap.comp μ.toRationalMap = p.toRationalMap)
+        let μ := (Φ.mutationPartialMap ℂ b (c : ℂ) ρ.primitiveGenerator_ne_zero
+          ρ.hull_primitiveGenerator_mem hOpp).toRationalMap.isoCongr
+          Φ.finiteFanSchemeComplexIso (mut[b,ρ,hOpp]).finiteFanSchemeComplexIso
+        a.toRationalMap.comp μ = p.toRationalMap)
       (hpole : letI := pOver
         (B[mut[b,ρ,hOpp],hcΨ]).comap p = J * ramificationIdealSheaf ℂ p) :
       ResolvesPlaneSarkisovLink 0 (mut[b,ρ,hOpp])
@@ -388,6 +389,9 @@ private theorem plane_edge_decrease (v : Option (Fin 2)) (hσ : (σ(v)).val ≠ 
   let : Smooth (A ↘ S) := hA.smooth
   let : IsIntegral A := hI
   let : IsDominant a := hdom
+  have : ((Φ(v)).finiteFanScheme ℂ).IsProjectiveOver ℂ :=
+    Scheme.IsProjectiveOver.of_isClosedImmersion ℂ (Φ(v)).finiteFanSchemeComplexIso.hom
+  have := ρ.isProjectiveOver_mutationFan ℂ b hOpp (regΦ(v))
   refine ⟨{
     vertexIndex := v
     vertexCone_ne_bot := hσ
@@ -409,7 +413,7 @@ private theorem plane_edge_decrease (v : Option (Fin 2)) (hσ : (σ(v)).val ≠ 
     fan := Ψ
     regular := regΨ
     complete := hcΨ
-    projective := ρ.isProjectiveOver_mutationFan b hOpp (regΦ(v))
+    projective := Scheme.IsProjectiveOver.of_isClosedImmersion ℂ Ψ.finiteFanSchemeComplexIso.inv
     index := 0
     basis := d'
     rays := s'

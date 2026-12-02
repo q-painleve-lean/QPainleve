@@ -72,12 +72,17 @@ private theorem evaluation_eq_subdivision (hΨ : Ψ.IsRegular) (g : (A').1 ⟶ (
   have : IsIntegral (A').1 := isIntegral_internalBlowupTower b (h.liftRay ∘ s) (centers c) hΨ
   have : IsModification π' :=
     isModification_internalBlowupTower_toBase b (h.liftRay ∘ s) (centers c) hΨ
+  have hproj : g ≫ π ≫ Φ.finiteFanSchemeComplexIso.inv =
+      π' ≫ Ψ.finiteFanSchemeComplexIso.inv ≫ h.toFanHom.finiteFanSchemeHom ℂ := by
+    rw [← Category.assoc, hg, Category.assoc,
+      ← h.toFanHom.finiteFanSchemeComplexIso_inv_comp_finiteFanSchemeHom]
   rw [p.evaluation_eq]
   simpa only [id_comp, compHom_id] using
     (comp_contractedXEvaluation_of_common_model b s c hΦ p.projection b (h.liftRay ∘ s)
       c hΨ (g ≫ p.projection) g (𝟙 _) (𝟙 _) (by simp) (𝟙 _) (by
-        simp only [Category.id_comp, compHom_id, hg, ← Scheme.Hom.toRationalMap_compHom,
-          ← comp_toRationalMap, comp_assoc, h.comp_xEvaluation])).symm
+        simp only [Category.id_comp, compHom_id, hproj,
+          ← Scheme.Hom.toRationalMap_compHom, ← comp_toRationalMap, comp_assoc,
+          h.comp_xEvaluation ℂ])).symm
 
 private theorem marked_pullback_subdivision (hΨ : Ψ.IsRegular) (g : (A').1 ⟶ (A).1)
     (hg : g ≫ π = π' ≫ f) (x : L) :

@@ -241,8 +241,10 @@ theorem exists_reindex_of_toric_internal_factorizations_with_xEvaluation
           pullback (e.hom ≫ e'.inv) (Ω.internalBlowupPicardMarking b s d₀ hΩ
             (Additive.ofMul (pullback (eqToHom (congrArg Fan.algebraicRealization h)) a.toMul),
               x)).toMul = (Θ.internalBlowupPicardMarking b r c₀ hΘ (a, x ∘ σ.symm)).toMul) ∧
-        (e'.inv ≫ proj[B]).toRationalMap.comp (Ω.xEvaluation b s d) =
-          ((e.inv ≫ proj[A]).toRationalMap.comp (Θ.xEvaluation b r c)).compHom
+        (e'.inv ≫ proj[B] ≫ Ω.finiteFanSchemeComplexIso.inv).toRationalMap.comp
+            (Ω.xEvaluation b s d) =
+          ((e.inv ≫ proj[A] ≫ Θ.finiteFanSchemeComplexIso.inv).toRationalMap.comp
+            (Θ.xEvaluation b r c)).compHom
             (Spec.map (CommRingCat.ofHom (rename (R := ℂ) σ).toRingHom)) := by
   intro c₀ d₀
   let : Nonempty Φ.cones := hc.nonempty_cones
@@ -267,19 +269,21 @@ theorem exists_reindex_of_toric_internal_factorizations_with_xEvaluation
     have hπ : e'.inv ≫ proj[B] = e.inv ≫ proj[A] := by
       apply (π[J]).eq_of_comp_eq_of_isModification
       simp only [Category.assoc, ← he', ← he, Iso.inv_hom_id_assoc]
-    have hdom : IsDominant (FanHom.id Θ).algebraicMap := by
-      rw [FanHom.algebraicMap_id]
+    have hdom : IsDominant ((FanHom.id Θ).finiteFanSchemeHom ℂ) := by
+      rw [FanHom.finiteFanSchemeHom_id]
       infer_instance
-    have hev := (FanHom.id Θ).comp_xEvaluation b b r s σ c d
+    have hev := (FanHom.id Θ).comp_xEvaluation ℂ b b r s σ c d
       (fun j ↦ (congrFun hd j).symm) (fun j ↦ by
         rw [← hr j, FanHom.id_latticeMap, AddMonoidHom.comp_id])
     have hev' : Θ.xEvaluation b s d =
         (Θ.xEvaluation b r c).compHom
           (Spec.map (CommRingCat.ofHom (rename (R := ℂ) σ).toRingHom)) := by
-      simpa only [FanHom.algebraicMap_id, Scheme.Hom.toRationalMap, Scheme.RationalMap.id_comp,
-        Scheme.PartialMap.id] using hev
+      simpa only [FanHom.finiteFanSchemeHom_id, Scheme.Hom.toRationalMap,
+        Scheme.RationalMap.id_comp, Scheme.PartialMap.id] using hev
     rw [hev', Scheme.RationalMap.comp_compHom]
+    have hπ' := congrArg (· ≫ Θ.finiteFanSchemeComplexIso.inv) hπ
+    rw [Category.assoc, Category.assoc] at hπ'
     congr 2
-    exact congrArg Scheme.Hom.toRationalMap hπ
+    exact congrArg Scheme.Hom.toRationalMap hπ'
 
 end TauCeti.Toric.Fan

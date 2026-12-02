@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.AlgebraicGeometry.Blowup.Boundary
 public import QPainleve.Geometry.Toric.Fan.InternalBlowup
 public import QPainleve.Geometry.Toric.Fan.Mutation.Center
 
@@ -35,11 +36,11 @@ open QPainleve.BlowupTower
 
 namespace TauCeti.Toric.Fan
 
-variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
+variable (K : Type) [Field K] {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {Φ : Fan i}
   (b : Module.Basis (Fin 2) ℤ N) {v : N} (hv : v ≠ 0)
   (hpos : PointedCone.hull ℝ {i v} ∈ Φ.cones) (hneg : PointedCone.hull ℝ {i (-v)} ∈ Φ.cones)
-  (c : ℂˣ)
+  (c : Kˣ)
 
 local notation "Ψ" => Φ.mutationFan b hv hpos hneg
 local notation "U₀" =>
@@ -50,24 +51,22 @@ local notation "e" => Φ.mutationComplementIso b (Units.val c) hv hpos hneg
 local notation "f₀" => Scheme.Opens.ι (U₀)
 local notation "f₁" => Iso.hom (e) ≫ Scheme.Opens.ι (U₁)
 
-local notation "S" => Spec (CommRingCat.of ℂ)
+local notation "S" => Spec (CommRingCat.of K)
 local notation "rankTwo" => (Eq.trans (Module.finrank_eq_card_basis b) (Fintype.card_fin 2))
 local notation "χ(" ρ ")" => LinearMap.toAddMonoidHom (b.detDualEquiv (Ray.primitiveGenerator ρ))
 local notation "hχ(" ρ ")" => Eq.trans
   (congrFun (LinearMap.toAddMonoidHom_coe (b.detDualEquiv (Ray.primitiveGenerator ρ)))
     (Ray.primitiveGenerator ρ)) (Module.Basis.detDualEquiv_self b (Ray.primitiveGenerator ρ))
 
-local notation "q(" ρ ", " a ")" =>
+local notation "center(" ρ ", " a ")" =>
   Ray.binomialCenterOnBoundary ρ rankTwo (m := χ(ρ)) hχ(ρ) (Ray.surjective_detCharacter ρ b) a
-local notation "center[" A "," h "," ρ "," a "]" =>
-  q(ρ, a) ≫ Iso.hom (Fan.boundarySubschemeComplexIso A h)
 
 variable [hΦ : Nonempty Φ.cones]
 local notation "hΨ" =>
   Nonempty.intro (Φ.mutationFanConeEquiv b hv hpos hneg (Subtype.mk _ hpos))
 
-local notation "J₀" => Φ.boundaryIdeal hΦ
-local notation "J₁" => boundaryIdeal (Ψ) hΨ
+local notation "J₀" => Φ.toricBoundaryIdeal K hΦ
+local notation "J₁" => toricBoundaryIdeal K (Ψ) hΨ
 local notation "J" => comap (J₀) (f₀)
 local notation "boundaryToSource" => subschemeMap (J) (J₀) (f₀) (le_map_comap (J₀) (f₀))
 local notation "boundaryToTarget" => subschemeMap (J) (J₁) (f₁) (le_map_iff_comap_le.mpr
@@ -79,14 +78,14 @@ private theorem isPullback_boundary_to_mutationTarget :
     (by simpa only [ker_subschemeι] using
       comap_boundaryIdeal_mutationComplementIso b hv hpos hneg c hΦ hΨ)
 
-variable {n : ℕ} (s : Fin n → Φ.Ray) (d : Fin n → ℂˣ)
+variable {n : ℕ} (s : Fin n → Φ.Ray) (d : Fin n → Kˣ)
 
 local notation "r" => Φ.mutationFanRayEquiv b hv hpos hneg
 local notation "d₁" =>
   fun j ↦ d j * c ^ max (Module.Basis.det b ![Ray.primitiveGenerator (s j), v]) 0
 
-local notation "s₀" => fun j ↦ center[Φ,hΦ,s j,d j]
-local notation "s₁" => fun j ↦ center[Ψ,hΨ,(r) (s j),(d₁) j]
+local notation "s₀" => fun j ↦ center(s j, d j)
+local notation "s₁" => fun j ↦ center((r) (s j), (d₁) j)
 
 private theorem exists_common_boundaryCenter
     {j₀ : (J).subscheme ⟶ (J₀).subscheme} {j₁ : (J).subscheme ⟶ (J₁).subscheme}
@@ -99,12 +98,10 @@ private theorem exists_common_boundaryCenter
   obtain ⟨p, hp₀, hp₁⟩ :=
     exists_binomialCenter_mutationComplementIso b (s j) hv hpos hneg c (d j) hprim hsame hopp
   have hp : p ≫ f₀ = (s₀) j ≫ (J₀).subschemeι := by
-    simpa only [Category.assoc, Fan.boundarySubschemeComplexIso_hom_subschemeι,
-      Ray.binomialCenterOnBoundary_comp_subschemeι_assoc] using hp₀
+    simpa only [Ray.binomialCenterOnBoundary_comp_subschemeι] using hp₀
   refine ⟨h₀.lift p ((s₀) j) hp, h₀.lift_snd _ _ _, (cancel_mono (J₁).subschemeι).mp ?_⟩
   rw [Category.assoc, ← h₁.w, ← Category.assoc, h₀.lift_fst]
-  simpa only [Category.assoc, Fan.boundarySubschemeComplexIso_hom_subschemeι,
-      Ray.binomialCenterOnBoundary_comp_subschemeι_assoc] using hp₁
+  simpa only [Ray.binomialCenterOnBoundary_comp_subschemeι] using hp₁
 
 /-- The centers away from the pivot fiber are represented by the same points of the
 common boundary open. Its two maps to the toric boundaries are the cartesian
@@ -120,9 +117,9 @@ theorem exists_common_boundaryCenters_mutationComplement (hprim : IsPrimitive v)
   have h₀ : IsPullback (J).subschemeι (boundaryToSource) (f₀) (J₀).subschemeι :=
     isPullback_of_isClosedImmersion _ _ _ _
       (subschemeMap_subschemeι _ _ _ _).symm (by simp)
-  have h₁ := isPullback_boundary_to_mutationTarget b hv hpos hneg c
+  have h₁ := isPullback_boundary_to_mutationTarget K b hv hpos hneg c
   choose t ht₀ ht₁ using fun j ↦
-    exists_common_boundaryCenter b hv hpos hneg c s d h₀ h₁ hprim j (hsame j) (hopp j)
+    exists_common_boundaryCenter K b hv hpos hneg c s d h₀ h₁ hprim j (hsame j) (hopp j)
   exact ⟨t, h₀, h₁, ht₀, ht₁⟩
 
 /-- The restrictions of the two ordered toric blowup models to the mutation fiber
@@ -132,8 +129,9 @@ each strict boundary. Only centers on the pivot fiber are excluded. -/
 theorem exists_common_internalBlowupTower_mutationComplement (hprim : IsPrimitive v)
     (hsame : ∀ j, (s j).primitiveGenerator = v → d j ≠ c)
     (hopp : ∀ j, (s j).primitiveGenerator = -v → d j * c ≠ 1) :
-    let A := internalBlowupTower b s d
-    let B := internalBlowupTower (Φ := Ψ) (h₀ := hΨ) b ((r) ∘ s) (d₁)
+    let A := alongBoundary (J₀).subschemeι (fun j ↦ (s j).internalCenter b (d j))
+    let B := alongBoundary (J₁).subschemeι
+      (fun j ↦ ((r) (s j)).internalCenter (h₀ := hΨ) b ((d₁) j))
     ∃ (Z : Scheme) (q : Z ⟶ (U₀).toScheme) (g₀ : Z ⟶ A.1) (g₁ : Z ⟶ B.1)
         (j : (J).subscheme ⟶ Z),
       IsPullback g₀ q A.2.toTower.toBase (f₀) ∧
@@ -143,24 +141,13 @@ theorem exists_common_internalBlowupTower_mutationComplement (hprim : IsPrimitiv
   classical
   let j₀ := boundaryToSource
   obtain ⟨s', h₀, h₁, hs₀, hs₁⟩ :=
-    exists_common_boundaryCenters_mutationComplement b hv hpos hneg c s d hprim hsame hopp
-  let e₀ := Φ.boundarySubschemeComplexIso hΦ
-  let e₁ := (Ψ).boundarySubschemeComplexIso hΨ
-  let C₀ (j : Fin n) := comapEffectiveCartier e₀.inv ((s j).internalCenter b (d j))
-  let C₁ (j : Fin n) := comapEffectiveCartier e₁.inv
-    (((r) (s j)).internalCenter (h₀ := hΨ) b ((d₁) j))
-  have he₀ (j : Fin n) : (C₀ j).val = ((s₀) j).ker :=
-    (s j).comapEffectiveCartier_internalCenter_val b (d j) e₀
-  have he₁ (j : Fin n) : (C₁ j).val = ((s₁) j).ker :=
-    ((r) (s j)).comapEffectiveCartier_internalCenter_val (h₀ := hΨ) b ((d₁) j) e₁
-  have hC₀ (j : Fin n) : ((s₀) j).ker.IsEffectiveCartier := he₀ j ▸ (C₀ j).property
-  have hC₁ (j : Fin n) : ((s₁) j).ker.IsEffectiveCartier := he₁ j ▸ (C₁ j).property
-  have hclosed₀ (j : Fin n) : IsClosedImmersion ((s₀) j) := by
-    dsimp only
-    infer_instance
-  have hclosed₁ (j : Fin n) : IsClosedImmersion ((s₁) j) := by
-    dsimp only
-    infer_instance
+    exists_common_boundaryCenters_mutationComplement K b hv hpos hneg c s d hprim hsame hopp
+  have hC₀ (k : Fin n) : ((s₀) k).ker.IsEffectiveCartier :=
+    (s k).isEffectiveCartier_ker_binomialCenterOnBoundary rankTwo hχ(s k)
+      ((s k).surjective_detCharacter b) (d k)
+  have hC₁ (k : Fin n) : ((s₁) k).ker.IsEffectiveCartier :=
+    ((r) (s k)).isEffectiveCartier_ker_binomialCenterOnBoundary rankTwo hχ((r) (s k))
+      (((r) (s k)).surjective_detCharacter b) ((d₁) k)
   have hs' (k : Fin n) : (s' k).ker.IsEffectiveCartier := by
     have hd : IsOpenImmersion j₀ := MorphismProperty.of_isPullback h₀ inferInstance
     have hsquare : IsPullback (s' k) (𝟙 _) j₀ ((s₀) k) :=
@@ -177,19 +164,11 @@ theorem exists_common_internalBlowupTower_mutationComplement (hprim : IsPrimitiv
   obtain ⟨g₀, hg₀, hb₀, -⟩ := exists_isPullback_alongBoundary h₀.w (s₀) s' hs₀ hC₀ hs' himage₀
   obtain ⟨g₁, hg₁, hb₁, -⟩ := exists_isPullback_alongBoundary h₁.w (s₁) s' hs₁ hC₁ hs' himage₁
   dsimp only at hg₀ hb₀ hg₁ hb₁ ⊢
-  rw [internalBlowupTower_eq_alongBoundary b s d,
-    internalBlowupTower_eq_alongBoundary (h₀ := hΨ) b ((r) ∘ s) (d₁)]
-  have hinput₀ : (fun j ↦ ⟨((s₀) j).ker, hC₀ j⟩) = C₀ :=
-    funext fun j ↦ Subtype.ext (he₀ j).symm
-  have hinput₁ : (fun j ↦ ⟨((s₁) j).ker, hC₁ j⟩) = C₁ :=
-    funext fun j ↦ Subtype.ext (he₁ j).symm
-  change (∃ (Z : Scheme) (q : Z ⟶ (U₀).toScheme) (g₀ : Z ⟶ _) (g₁ : Z ⟶ _)
-    (j : (J).subscheme ⟶ Z),
-    IsPullback g₀ q (alongBoundary (J₀).subschemeι C₀).2.toTower.toBase (f₀) ∧
-    IsPullback g₁ q (alongBoundary (J₁).subschemeι C₁).2.toTower.toBase (f₁) ∧
-    IsPullback j (subschemeMap _ _ (f₀) ((J₀).le_map_comap (f₀))) g₀
-      (alongBoundary (J₀).subschemeι C₀).2.boundaryι ∧
-    IsPullback j (boundaryToTarget) g₁ (alongBoundary (J₁).subschemeι C₁).2.boundaryι)
+  have hinput₀ : (fun j ↦ ⟨((s₀) j).ker, hC₀ j⟩) = fun j ↦ (s j).internalCenter b (d j) :=
+    funext fun j ↦ Subtype.ext ((s j).internalCenter_val b (d j)).symm
+  have hinput₁ : (fun j ↦ ⟨((s₁) j).ker, hC₁ j⟩) =
+      fun j ↦ ((r) (s j)).internalCenter (h₀ := hΨ) b ((d₁) j) :=
+    funext fun j ↦ Subtype.ext (((r) (s j)).internalCenter_val (h₀ := hΨ) b ((d₁) j)).symm
   rw [← hinput₀, ← hinput₁]
   exact ⟨_, _, g₀, g₁, _, hg₀, hg₁,
     WithBoundary.isPullback_boundaryι h₀ hg₀ hb₀,

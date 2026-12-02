@@ -40,12 +40,14 @@ private theorem comp_xEvaluation_denseTorusPartialIso (U : OrderedToricModel A m
     A.hom.toRationalMap.comp ((Scheme.PartialIso.ofDenseOpenImmersions
       (Fan.denseTorusι A.fan inferInstance)
       (Fan.denseTorusι U.fan inferInstance)).toRationalMap.comp
-      (U.fan.xEvaluation U.basis U.rays (centerCharacter U.parameters))) =
+      (U.fan.finiteFanSchemeComplexIso.inv.toRationalMap.comp
+        (U.fan.xEvaluation U.basis U.rays (centerCharacter U.parameters)))) =
     U.xEvaluation := by
   have h := U.subdivision.comp_denseTorusPartialIso (.refl U.fan) U.hom
   simp only [U.hom_comp_subdivision, IsSubdivision.toFanHom_refl, FanHom.algebraicMap_id,
     Category.comp_id] at h
   simp only [OrderedToricModel.xEvaluation_def, ← Scheme.RationalMap.comp_assoc, h]
+  simp only [Scheme.RationalMap.comp_toRationalMap, Scheme.Hom.toRationalMap_compHom]
 
 /-- A resolved toric star path transports a supplied ordered internal model to its
 specified endpoint, using the same fan, tower and resolving isomorphism. The
@@ -58,8 +60,10 @@ theorem exists_word_of_resolved_star_path [Z.IsProjectiveOver ℂ]
     ∃ (K : U.fan.IsSubdivision B.fan) (hK : U.iso.hom ≫ B.hom = base[U.tower] ≫ π[K]),
       let W : OrderedToricModel B m :=
         ⟨U.fan, U.regular, K, U.basis, U.rays, U.parameters, U.iso, hK, U.pole_eq⟩
-      let x := U.fan.xEvaluation U.basis U.rays (centerCharacter U.parameters)
-      let x' := W.fan.xEvaluation W.basis W.rays (centerCharacter W.parameters)
+      let x := U.fan.finiteFanSchemeComplexIso.inv.toRationalMap.comp
+        (U.fan.xEvaluation U.basis U.rays (centerCharacter U.parameters))
+      let x' := W.fan.finiteFanSchemeComplexIso.inv.toRationalMap.comp
+        (W.fan.xEvaluation W.basis W.rays (centerCharacter W.parameters))
       let xA := (Scheme.PartialIso.ofDenseOpenImmersions
         (Fan.denseTorusι A.fan inferInstance)
         (Fan.denseTorusι U.fan inferInstance)).toRationalMap.comp x

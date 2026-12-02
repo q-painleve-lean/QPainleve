@@ -69,20 +69,20 @@ private theorem evaluation_eq_reindex (hc : centers(d) = centers(c) ∘ σ)
     (M.compEvaluation (renameX(σ))).evaluation =
       contractedXEvaluation b (s ∘ σ) d hΦ (e.inv ≫ p.projection) := by
   have := isIntegral_internalBlowupTower b s (centers(c)) hΦ
-  have hid : (FanHom.id Φ).algebraicMap = 𝟙 Φ.algebraicRealization :=
-    FanHom.algebraicMap_id Φ
-  have : IsDominant (FanHom.id Φ).algebraicMap := hid.symm ▸ inferInstance
-  have htor := (FanHom.id Φ).comp_xEvaluation b b s (s ∘ σ) σ c d (congrFun hc)
+  have hid : (FanHom.id Φ).finiteFanSchemeHom ℂ = 𝟙 (Φ.finiteFanScheme ℂ) :=
+    FanHom.finiteFanSchemeHom_id ℂ Φ
+  have : IsDominant ((FanHom.id Φ).finiteFanSchemeHom ℂ) := hid.symm ▸ inferInstance
+  have htor := (FanHom.id Φ).comp_xEvaluation ℂ b b s (s ∘ σ) σ c d (congrFun hc)
     (by intro j; rw [FanHom.id_latticeMap, AddMonoidHom.comp_id]; rfl)
   have hidR (X : Scheme.{0}) : (𝟙 X : X ⟶ X).toRationalMap = Scheme.RationalMap.id X :=
     (id_compHom (𝟙 X)).symm.trans (compHom_id _)
-  simp only [FanHom.algebraicMap_id, id_comp] at htor
+  simp only [hid, hidR, id_comp] at htor
   dsimp only [MarkedSurface.compEvaluation, MarkedSurface.withEvaluation]
   rw [p.evaluation_eq]
   simpa only [hidR, id_comp] using
     (comp_contractedXEvaluation_of_common_model b s c hΦ p.projection b (s ∘ σ) d hΦ
       (e.inv ≫ p.projection) (𝟙 _) e.hom (𝟙 _) (by simp) (renameX(σ)) (by
-        simp only [he, Category.id_comp, htor, comp_compHom])).symm
+        simp only [← Category.assoc, he, Category.id_comp, htor, comp_compHom])).symm
 
 private theorem marked_pullback_reindex
     (e : (A).1 ≅ (A').1)

@@ -75,9 +75,13 @@ local notation "hΩ" => Iff.mpr (Fan.isRegular_mutationFan_iff (Ψ) b hw hwPos o
 local notation "hcΩ" => Iff.mpr (Fan.isComplete_mutationFan_iff (Ψ) b hw hwPos opp₁) hcΨ
 local notation "t" => Equiv.trans s (Fan.mutationFanRayEquiv (Ψ) b hw hwPos opp₁)
 local notation "μ₀[" c "]" =>
-  Scheme.PartialMap.toRationalMap (Φ.mutationPartialMap b (c : ℂ) hv hp opp₀)
+  Scheme.RationalMap.isoCongr
+    (Scheme.PartialMap.toRationalMap (Φ.mutationPartialMap ℂ b (c : ℂ) hv hp opp₀))
+    (Fan.finiteFanSchemeComplexIso Φ) (Fan.finiteFanSchemeComplexIso Ψ)
 local notation "μ₁[" d "]" =>
-  Scheme.PartialMap.toRationalMap (Fan.mutationPartialMap (Ψ) b (d : ℂ) hw hwPos opp₁)
+  Scheme.RationalMap.isoCongr
+    (Scheme.PartialMap.toRationalMap (Fan.mutationPartialMap ℂ (Ψ) b (d : ℂ) hw hwPos opp₁))
+    (Fan.finiteFanSchemeComplexIso (Ψ)) (Fan.finiteFanSchemeComplexIso (Ω))
 
 variable {Y : Scheme}
 
@@ -215,8 +219,12 @@ theorem exists_sarkisov_path_of_quadric_two_smooth_centers
   obtain ⟨A, A₁, A₂, C, path, hFan₀, hHom₀, hFan₃, hHom₃, hVertices, hFirst, hSecond, hMap⟩ :=
     exists_two_smooth_center_path b hΦ hc r hr c d τ T.toBase (e.hom ≫ U.toBase)
       (e.hom ≫ k.hom ≫ V₀.toBase) (E.hom ≫ q.tower.toBase) h₁ h₂ h₃ ⟨hpole, hp₁, hp₂, hp₃⟩
-  let : X[Ψ].IsProjectiveOver ℂ := (r 0).isProjectiveOver_mutationFan b opp₀ hΦ
-  have hProjective : X[Ω].IsProjectiveOver ℂ := (s 2).isProjectiveOver_mutationFan b opp₁ hΨ
+  have : (Φ.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
+    Scheme.IsProjectiveOver.of_isClosedImmersion ℂ Φ.finiteFanSchemeComplexIso.hom
+  have := (r 0).isProjectiveOver_mutationFan ℂ b opp₀ hΦ
+  have := (s 2).isProjectiveOver_mutationFan ℂ b opp₁ hΨ
+  have hProjective : X[Ω].IsProjectiveOver ℂ :=
+    Scheme.IsProjectiveOver.of_isClosedImmersion ℂ (Ω).finiteFanSchemeComplexIso.inv
   let y := (q.tower.picardMarking hQ f[Ω]).symm (Additive.ofMul (pullback (E.inv ≫ g) H))
   let β' := ((Ω).hirzebruchPicardBasis a 0 hΩ t ht).repr y.1 1
   have hpos : 0 < β' :=

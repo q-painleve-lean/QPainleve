@@ -66,7 +66,8 @@ local notation "ιB" => WithBoundary.boundaryι (Sigma.snd B)
 local notation "μA" => internalBlowupPicardMarking (h₀ := hΦ₀) b s (d) hΦ
 local notation "μB" => internalBlowupPicardMarking (h₀ := hΨ₀) b (t) (d′) (hΨ)
 local notation "I" => mutationPicardEquiv b s k hOpp hΦ
-local notation "u" => Ray.mutationBoundaryIso b ρ hOpp c hΦ
+local notation "u" => Iso.trans (Iso.symm (Fan.boundarySubschemeComplexIso Φ hΦ₀))
+  (Iso.trans (Ray.mutationBoundaryIso b ρ hOpp c hΦ) (Fan.boundarySubschemeComplexIso (Ψ) hΨ₀))
 
 variable {X X' Y Y' : Scheme} [IsIntegral X] [IsIntegral X']
   [X.Over (Spec (.of ℂ))] [X'.Over (Spec (.of ℂ))]
@@ -132,10 +133,8 @@ theorem exists_iso_ordered_nodal_mutation
   intro _ _ _ _ p q F a₀ a₁
   let : IsModification p := inferInstanceAs (IsModification (a.inv ≫ P.toBase))
   let : IsModification q := inferInstanceAs (IsModification (a'.inv ≫ Q.toBase))
-  obtain ⟨e, f, hf, he, hover, hmark, -⟩ :=
+  obtain ⟨e, f, hf, he, hover, hmark, -, hbdy⟩ :=
     exists_iso_ordered_mutation_picard_marking b hΦ s χ k hOpp hsame hopp
-  have hbdy : (ιA) ≫ e.hom = (u).hom ≫ (ιB) :=
-    boundaryι_comp_of_ordered_mutation b ρ hOpp c s (d) (t) (d′) hΦ hf he
   have hstrict : (ιB).ker.comap e.hom = (ιA).ker := by
     rw [← (ιA).comap_ker_comp_of_isClosedImmersion e.hom, hbdy, Scheme.Hom.ker_comp_of_isIso]
   let e' := a ≪≫ e ≪≫ a'.symm

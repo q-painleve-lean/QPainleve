@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.AlgebraicGeometry.Birational.Composition
+public import QPainleve.AlgebraicGeometry.RationalMap.FunctionField
 import TauCeti.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
 
 /-!
@@ -88,6 +89,33 @@ theorem comp_compHom {W : Scheme.{u}} [PreirreducibleSpace W] [Nonempty X]
   rw [← compHom_toRationalMap, comp_def, comp_def, ← compHom_toRationalMap]
   apply congrArg PartialMap.toRationalMap
   simp only [PartialMap.comp, PartialMap.compHom, Category.assoc]
+
+/-- Transport a rational map along isomorphisms of its source and target. -/
+noncomputable def isoCongr {X' Y' : Scheme} [Nonempty X] [PreirreducibleSpace X']
+    (f : X ⤏ Y) (e : X ≅ X') (d : Y ≅ Y') : X' ⤏ Y' :=
+  (e.inv.toRationalMap.comp f).compHom d.hom
+
+instance {X' Y' : Scheme} [Nonempty X] [Nonempty Y] [PreirreducibleSpace X']
+    (f : X ⤏ Y) [f.IsDominant] (e : X ≅ X') (d : Y ≅ Y') :
+    (f.isoCongr e d).IsDominant := by
+  rw [isoCongr, ← comp_toRationalMap]
+  infer_instance
+
+/-- A morphism resolves a transported rational map exactly when its source projection and
+the proposed resolution, expressed on the original schemes, resolve the original map. -/
+theorem comp_isoCongr_eq_toRationalMap_iff {X' Y' W : Scheme.{u}}
+    [IrreducibleSpace X] [IrreducibleSpace X'] [PreirreducibleSpace W]
+    (f : X ⤏ Y) (e : X ≅ X') (d : Y ≅ Y') (p : W ⟶ X') [IsDominant p] (r : W ⟶ Y') :
+    p.toRationalMap.comp (f.isoCongr e d) = r.toRationalMap ↔
+      (p ≫ e.inv).toRationalMap.comp f = (r ≫ d.inv).toRationalMap := by
+  simp only [isoCongr, comp_compHom, ← comp_assoc, comp_toRationalMap, Hom.toRationalMap_compHom]
+  constructor
+  · intro h
+    apply d.hom.rationalMap_compHom_injective
+    simpa only [Hom.toRationalMap_compHom, Category.assoc, Iso.inv_hom_id, Category.comp_id]
+      using h
+  · intro h
+    rw [h, Hom.toRationalMap_compHom, Category.assoc, Iso.inv_hom_id, Category.comp_id]
 
 variable (f : X ⤏ Y) (i : Y ⟶ Z)
 

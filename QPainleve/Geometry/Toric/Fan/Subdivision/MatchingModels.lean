@@ -47,11 +47,15 @@ private theorem evaluation_eq_on_common_subdivision
     (hρτ : ∀ j, (ρ j).primitiveGenerator = (τ j).primitiveGenerator)
     (c : Multiplicative (Fin n → ℤ) →* ℂˣ) {W : Scheme} [IsIntegral W]
     (a : W ⟶ Ω.algebraicRealization) [IsDominant a] :
-    (a ≫ hΩΦ.toFanHom.algebraicMap).toRationalMap.comp (Φ.xEvaluation b ρ c) =
-      (a ≫ hΩΨ.toFanHom.algebraicMap).toRationalMap.comp (Ψ.xEvaluation b τ c) := by
+    (a ≫ hΩΦ.toFanHom.algebraicMap ≫ Φ.finiteFanSchemeComplexIso.inv).toRationalMap.comp
+        (Φ.xEvaluation b ρ c) =
+      (a ≫ hΩΨ.toFanHom.algebraicMap ≫ Ψ.finiteFanSchemeComplexIso.inv).toRationalMap.comp
+        (Ψ.xEvaluation b τ c) := by
   open Scheme.RationalMap in
-    simp only [← Scheme.Hom.toRationalMap_compHom, ← comp_toRationalMap, comp_assoc,
-      hΩΦ.comp_xEvaluation, hΩΨ.comp_xEvaluation,
+    simp only [← hΩΦ.toFanHom.finiteFanSchemeComplexIso_inv_comp_finiteFanSchemeHom,
+      ← hΩΨ.toFanHom.finiteFanSchemeComplexIso_inv_comp_finiteFanSchemeHom, ← Category.assoc,
+      ← Scheme.Hom.toRationalMap_compHom, ← comp_toRationalMap, comp_assoc,
+      hΩΦ.comp_xEvaluation ℂ, hΩΨ.comp_xEvaluation ℂ,
       hΩΦ.liftRay_comp_eq_of_primitiveGenerator_eq hΩΨ ρ τ hρτ]
 
 private theorem pullback_coordinates (h : Ω.IsSubdivision Φ)
@@ -98,7 +102,7 @@ private theorem comp_contractedXEvaluation_of_common_subdivision
     comp_contractedXEvaluation_of_common_model b ρ c hΦ p b τ c hΨ q u v f.hom hf (𝟙 _) (by
       have := isModification_internalBlowupTower_toBase b ρ centers(c) hΦ
       have := isModification_internalBlowupTower_toBase b τ centers(c) hΨ
-      simpa only [hu, hv, Scheme.RationalMap.compHom_id] using
+      simpa only [← Category.assoc, hu, hv, Scheme.RationalMap.compHom_id] using
         (evaluation_eq_on_common_subdivision b hΩΦ hΩΨ ρ τ hρτ c
           (model (hΩΦ.liftRay ∘ ρ) centers(c)).2.toTower.toBase).symm)
 

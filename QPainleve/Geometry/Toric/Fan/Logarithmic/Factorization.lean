@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.AlgebraicGeometry.RationalMap.Composition.Basic
 public import QPainleve.Geometry.Toric.BaseChange.Translation
 public import QPainleve.Geometry.Toric.Fan.Logarithmic.StarFactorization
 public import QPainleve.Geometry.Toric.Fan.Mutation.Resolution
@@ -59,8 +60,14 @@ inductive IsSarkisovLink : {Φ Ψ : Fan i} → (X[Φ] ⤏ X[Ψ]) → Prop
   /-- An elementary transformation at a nonzero binomial center on a pivot ray. -/
   | mutation {Φ : Fan i} (b : Module.Basis (Fin 2) ℤ N) (ρ : Φ.Ray) (c : ℂˣ)
       (hneg : hull ℝ {i (-ρ.primitiveGenerator)} ∈ Φ.cones) :
-      IsSarkisovLink (Φ.mutationPartialMap b (c : ℂ) ρ.primitiveGenerator_ne_zero
-        ρ.hull_primitiveGenerator_mem hneg).toRationalMap
+      IsSarkisovLink (
+        let Ψ := Φ.mutationFan b ρ.primitiveGenerator_ne_zero ρ.hull_primitiveGenerator_mem hneg
+        letI : Nonempty Φ.cones := ⟨ρ.toCone⟩
+        letI : Nonempty Ψ.cones := ⟨Φ.mutationFanConeEquiv b ρ.primitiveGenerator_ne_zero
+          ρ.hull_primitiveGenerator_mem hneg ρ.toCone⟩
+        (Φ.mutationPartialMap ℂ b (c : ℂ) ρ.primitiveGenerator_ne_zero
+          ρ.hull_primitiveGenerator_mem hneg).toRationalMap.isoCongr
+          Φ.finiteFanSchemeComplexIso Ψ.finiteFanSchemeComplexIso)
   /-- A fan equivalence followed by a torus translation. -/
   | toricIso {Φ Ψ : Fan i} [Nonempty Ψ.cones]
       (e : FanEquiv Φ Ψ) (c : Multiplicative (N →+ ℤ) →* ℂˣ) :
@@ -69,7 +76,14 @@ inductive IsSarkisovLink : {Φ Ψ : Fan i} → (X[Φ] ⤏ X[Ψ]) → Prop
 /-- Every allowed link has dense image. -/
 theorem IsSarkisovLink.isDominant {Φ Ψ : Fan i} {f : X[Φ] ⤏ X[Ψ]}
     (hf : IsSarkisovLink f) : f.IsDominant := by
-  cases hf <;> infer_instance
+  cases hf
+  case mutation b ρ c hneg =>
+    dsimp only
+    let : Nonempty Φ.cones := ⟨ρ.toCone⟩
+    let : Nonempty (Φ.mutationFan b ρ.primitiveGenerator_ne_zero ρ.hull_primitiveGenerator_mem
+        hneg).cones := ⟨Φ.mutationFanConeEquiv b _ _ hneg ρ.toCone⟩
+    infer_instance
+  all_goals infer_instance
 
 namespace LogarithmicProjection
 

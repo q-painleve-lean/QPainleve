@@ -42,9 +42,81 @@ local notation "rankTwo" => Eq.trans (Module.finrank_eq_card_basis b) (Fintype.c
 local notation "D" => Φ.boundaryIdeal hc.nonempty_cones
 local notation "M[" Δ "," r "," h "]" =>
   Fan.mutationFan Δ b (Ray.primitiveGenerator_ne_zero r) (Ray.hull_primitiveGenerator_mem r) h
-local notation "μ[" Δ "," r "," h "]" =>
-  Scheme.PartialMap.toRationalMap (Fan.mutationPartialMap Δ b (c : ℂ)
+local notation "ν[" Δ "," r "," h "]" =>
+  Scheme.PartialMap.toRationalMap (Fan.mutationPartialMap ℂ Δ b (c : ℂ)
     (Ray.primitiveGenerator_ne_zero r) (Ray.hull_primitiveGenerator_mem r) h)
+local notation "μ[" Δ "," r "," h "]" =>
+  Scheme.RationalMap.isoCongr ν[Δ,r,h] (Fan.finiteFanSchemeComplexIso Δ)
+    (Fan.finiteFanSchemeComplexIso M[Δ,r,h])
+
+include hΦ in
+/-- A specified resolution on an ordered model over a subdivision lifts to a
+resolution of the mutation on the refined fan. The projections commute with the
+fan scheme comparisons and the first pivot keeps its label. -/
+theorem IsSubdivision.exists_internalBlowupTower_mutation_resolution
+    {Ω : Fan i} [Nonempty Φ.cones] [Nonempty Ω.cones] (H : Ω.IsSubdivision Φ)
+    (hΩ : Ω.IsRegular) {n : ℕ} (a : Fin n → Ω.Ray) (u : Fin n → ℂˣ)
+    (r : (Ω.internalBlowupTower b a u).1 ⟶ X[M[Φ,ρ,hOpp]]) :
+    let A := Ω.internalBlowupTower b a u
+    letI := isIntegral_internalBlowupTower b a u hΩ
+    letI := isModification_internalBlowupTower_toBase b a u hΩ
+    (A.2.toTower.toBase ≫ π[H]).toRationalMap.comp μ[Φ,ρ,hOpp] = r.toRationalMap →
+    let σ := H.liftRay ρ
+    let hOpp' := H.hull_neg_primitiveGenerator_liftRay_mem ρ hOpp
+    let Hμ := H.mutation b (H.primitiveGenerator_liftRay ρ)
+      ρ.primitiveGenerator_ne_zero σ.primitiveGenerator_ne_zero
+      ρ.hull_primitiveGenerator_mem hOpp σ.hull_primitiveGenerator_mem hOpp'
+    ∃ (q : A.1 ⟶ X[M[Ω,σ,hOpp']]),
+      A.2.toTower.toBase.toRationalMap.comp μ[Ω,σ,hOpp'] = q.toRationalMap ∧
+      q ≫ π[Hμ] = r ∧ ∃ k : Fin n, a k = σ ∧ u k = c ∧ ∀ j < k, (a j, u j) ≠ (σ, c) := by
+  intro A hres₀ σ hOpp' Hμ
+  let p := A.2.toTower.toBase
+  let := isIntegral_internalBlowupTower b a u hΩ
+  let := isModification_internalBlowupTower_toBase b a u hΩ
+  let M := alongBoundary (Ω.toricBoundaryIdeal ℂ inferInstance).subschemeι
+    (fun j ↦ (a j).internalCenter b (u j))
+  obtain ⟨g, hg, -⟩ := Ω.exists_isLift_internalBlowupTower_complexComparison b a u
+  have hgπ : g.hom ≫ p = M.2.toTower.toBase ≫ Ω.finiteFanSchemeComplexIso.hom := hg.hom_toBase
+  have hp : p = g.inv ≫ M.2.toTower.toBase ≫ Ω.finiteFanSchemeComplexIso.hom := by
+    simpa only [Iso.inv_hom_id_assoc, Category.assoc] using congrArg (g.inv ≫ ·) hgπ
+  let : Nonempty (M[Φ,ρ,hOpp]).cones := ⟨Φ.mutationFanConeEquiv b _ _ hOpp ρ.toCone⟩
+  let : Nonempty (M[Ω,σ,hOpp']).cones := ⟨Ω.mutationFanConeEquiv b _ _ hOpp' σ.toCone⟩
+  have : IsIntegral M.1 := Ω.isIntegral_alongBoundary_internalCenter b a u hΩ
+  have : IsModification M.2.toTower.toBase :=
+    Ω.isModification_toBase_alongBoundary_internalCenter b a u hΩ
+  have hres : (g.hom ≫ p ≫ π[H]).toRationalMap.comp μ[Φ,ρ,hOpp] =
+      (g.hom ≫ r).toRationalMap := by
+    have h := congrArg (g.hom.toRationalMap.comp ·) hres₀
+    simpa only [p, ← Scheme.RationalMap.comp_assoc, Scheme.RationalMap.comp_toRationalMap,
+      Scheme.Hom.toRationalMap_compHom] using h
+  have hresn := (Scheme.RationalMap.comp_isoCongr_eq_toRationalMap_iff
+    ν[Φ,ρ,hOpp] Φ.finiteFanSchemeComplexIso (M[Φ,ρ,hOpp]).finiteFanSchemeComplexIso
+    (g.hom ≫ p ≫ π[H]) (g.hom ≫ r)).mp hres
+  have hgπ' : (g.hom ≫ p ≫ π[H]) ≫ Φ.finiteFanSchemeComplexIso.inv =
+      M.2.toTower.toBase ≫ H.toFanHom.finiteFanSchemeHom ℂ := by
+    calc
+      _ = (g.hom ≫ p) ≫ π[H] ≫ Φ.finiteFanSchemeComplexIso.inv := by
+        simp only [Category.assoc]
+      _ = _ := by
+        rw [← H.toFanHom.finiteFanSchemeComplexIso_inv_comp_finiteFanSchemeHom, hgπ]
+        simp only [Category.assoc, Iso.hom_inv_id_assoc]
+  obtain ⟨q, ⟨hq, hproj⟩, -⟩ := H.existsUnique_mutation_resolution ℂ b ρ hOpp c
+    (Ω.isClosedPointTower_alongBoundary_internalCenter b a u) hΦ hΩ _ (by
+      simpa only [hgπ', Category.assoc] using hresn)
+  let q' := g.inv ≫ q ≫ (M[Ω,σ,hOpp']).finiteFanSchemeComplexIso.hom
+  have hproj' : q' ≫ π[Hμ] = r := by
+    apply (cancel_mono (M[Φ,ρ,hOpp]).finiteFanSchemeComplexIso.inv).mp
+    simpa only [q', Category.assoc,
+      ← Hμ.toFanHom.finiteFanSchemeComplexIso_inv_comp_finiteFanSchemeHom,
+      Iso.hom_inv_id_assoc, Iso.inv_hom_id_assoc] using congrArg (g.inv ≫ ·) hproj
+  have hq' := (Scheme.RationalMap.comp_isoCongr_eq_toRationalMap_iff ν[Ω,σ,hOpp']
+    Ω.finiteFanSchemeComplexIso (M[Ω,σ,hOpp']).finiteFanSchemeComplexIso p q').mpr (by
+      have h := congrArg (g.inv.toRationalMap.comp ·) hq
+      simpa only [hp, q', Category.assoc, Iso.hom_inv_id, Category.comp_id,
+        ← Scheme.RationalMap.comp_assoc, Scheme.RationalMap.comp_toRationalMap,
+        Scheme.Hom.toRationalMap_compHom] using h)
+  exact ⟨q', hq', hproj',
+    σ.exists_first_internalBlowupTower_center_of_resolves ℂ b hOpp' c a u q hq⟩
 
 variable {Z : Scheme} [Z.Over S] [IsIntegral Z] [Z.IsProjectiveOver ℂ]
   [SmoothOfRelativeDimension 2 (Z ↘ S)] {f : Z ⟶ X[Φ]} [f.IsOver S] [IsDominant f]
@@ -97,15 +169,15 @@ theorem exists_toric_internal_mutation_factorization_of_pullbackTopFormDivisor
   let hOpp' := H.hull_neg_primitiveGenerator_liftRay_mem ρ hOpp
   let : Nonempty Ω.cones := H.nonempty_cones_of_nonempty hc.nonempty_cones
   let A := Ω.internalBlowupTower b a u
-  let p := A.2.toTower.toBase
   let := isIntegral_internalBlowupTower b a u hΩ
   let := isModification_internalBlowupTower_toBase b a u hΩ
-  have hres : (p ≫ π[H]).toRationalMap.comp μ[Φ,ρ,hOpp] = (e.hom ≫ r).toRationalMap := by
-    simp only [p, A, ← he, ← Scheme.RationalMap.comp_toRationalMap,
+  have hres : (A.2.toTower.toBase ≫ π[H]).toRationalMap.comp μ[Φ,ρ,hOpp] =
+      (e.hom ≫ r).toRationalMap := by
+    simp only [A, ← he, ← Scheme.RationalMap.comp_toRationalMap,
       ← Scheme.Hom.toRationalMap_compHom, Scheme.RationalMap.comp_assoc, hr]
-  obtain ⟨q, ⟨hq, hproj⟩, -⟩ := H.existsUnique_mutation_resolution b ρ hOpp c
-    (isClosedPointTower_internalBlowupTower b a u) hΦ hΩ (e.hom ≫ r) hres
-  exact ⟨Ω, hΩ, H, n, a, u, e, q, he, hproj.symm, hboundary, hq,
-    σ.exists_first_internalBlowupTower_center_of_resolves b hOpp' c a u q hq⟩
+  obtain ⟨q, hq, hproj, hfirst⟩ :=
+    IsSubdivision.exists_internalBlowupTower_mutation_resolution b hΦ ρ hOpp c H hΩ a u
+      (e.hom ≫ r) hres
+  exact ⟨Ω, hΩ, H, n, a, u, e, q, he, hproj.symm, hboundary, hq, hfirst⟩
 
 end TauCeti.Toric.Fan

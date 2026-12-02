@@ -174,7 +174,9 @@ local notation "regΨ" => Iff.mpr (Fan.isRegular_mutationFan_iff Φ b hv hp hOpp
 local notation "hcΨ" => Iff.mpr (Fan.isComplete_mutationFan_iff Φ b hv hp hOpp) hcΦ
 local notation "s" => Equiv.trans r (Fan.mutationFanRayEquiv Φ b hv hp hOpp)
 local notation "μ" =>
-  Scheme.PartialMap.toRationalMap (Fan.mutationPartialMap Φ b (c : ℂ) hv hp hOpp)
+  Scheme.RationalMap.isoCongr
+    (Scheme.PartialMap.toRationalMap (Fan.mutationPartialMap ℂ Φ b (c : ℂ) hv hp hOpp))
+    (Fan.finiteFanSchemeComplexIso Φ) (Fan.finiteFanSchemeComplexIso Ψ)
 local notation "C" => Fan.hirzebruchPicardBasis b 1 regΦ r hr
 local notation "C'[" d' "," hd' "]" => Fan.hirzebruchPicardBasis d' 0 regΨ s hd'
 

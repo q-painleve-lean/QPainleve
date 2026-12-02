@@ -83,10 +83,11 @@ private theorem exists_ordered_model
   let := Fan.isIntegral_internalBlowupTower b s (fun j ↦ c (ofAdd (Pi.single j 1))) hΦ
   let := Fan.isModification_internalBlowupTower_toBase b s (fun j ↦ c (ofAdd (Pi.single j 1))) hΦ
   refine ⟨A, W, hfan, hhom, hmod, hmat, hx.trans ?_⟩
+  let q' := (q) ≫ Φ.finiteFanSchemeComplexIso.inv
   calc
-    _ = e.hom.toRationalMap.comp ((q).toRationalMap.comp (Φ.xEvaluation b s c)) := by
+    _ = e.hom.toRationalMap.comp (q'.toRationalMap.comp (Φ.xEvaluation b s c)) := by
       simp only [← Scheme.RationalMap.comp_assoc, Scheme.RationalMap.comp_toRationalMap,
-        Scheme.Hom.toRationalMap_compHom]
+        Scheme.Hom.toRationalMap_compHom, q']
     _ = e.hom.toRationalMap.comp (p.projection.toRationalMap.comp M.evaluation) := by
       rw [p.evaluation_eq, Fan.comp_contractedXEvaluation]
     _ = _ := by
