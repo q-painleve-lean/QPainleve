@@ -77,7 +77,7 @@ theorem exists_comp_pointBlowup_eq_of_mem_centre (f : X ⟶ Y) [IsModification f
     have hdense : Dense (J.support.compl : Set Y) := by
       rw [Closeds.coe_compl, hs]
       exact (IsModification.dense_isoLocus f).mono (Set.subset_compl_singleton_iff.mpr hqIso)
-    have : IsModification b := J.isModification_blowupToBase hdense
+    have : IsModification b := J.isModification_blowupToBase_of_dense_compl hdense
     have : IsModification (g ≫ b) := hg.symm ▸ ‹IsModification f›
     exact ⟨g, IsModification.of_comp_right g b, hg⟩
   · -- The target point stays in the centre after precomposing with the source tower.

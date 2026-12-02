@@ -195,7 +195,7 @@ private theorem overlapToSite_snd :
     Spec.map_preimage]
 
 @[reassoc]
-private theorem overlapToSite_comp_scaling [IsDomain K] (n : ℤ) :
+private theorem overlapToSite_comp_scaling (n : ℤ) :
     (hirzebruchRulingOverlapTransition K (-n)).hom ≫ (overlapToSite K) =
       (overlapToSite K) ≫ (scalingBy Γ[V]
         (affineCoordinateUnit K (torusSite_le K 0) (torusSite_le K 1) ^ n)).hom := by
@@ -261,7 +261,7 @@ end Restriction
 the projectivization of `𝒪(a) ⊞ 𝒪(b)` has the Hirzebruch transition of parameter
 `b - a`. The comparisons `v` preserve the projective-line and base projections,
 and the split twisting chart uses the standard frame on each affine open. -/
-theorem split_twisting_product_chart_overlap [IsDomain K] (a b : ℤ)
+theorem split_twisting_product_chart_overlap (a b : ℤ)
     (U : Fin 2 → (P).AffineZariskiSite) (hU : ∀ k, (U k).toOpens = B[k])
     (f : ∀ k, A[k] ⟶ Spec (.of Γ(P, (U k).toOpens)))
     (hf : ∀ k, f k ≫ (U k).property.fromSpec = j[k])

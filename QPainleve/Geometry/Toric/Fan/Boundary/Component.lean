@@ -172,10 +172,16 @@ theorem Ray.binomialCenterOnComponent_boundaryComponentι (c : kˣ) :
     Ray.orbitToRayChart_def, ← Spec.map_comp_assoc, Ray.binomialCenterEval_def]
   rfl
 
-private theorem boundaryComponentι_binomialCenterOnComponent_apply (c : kˣ) (z : Spec (.of k)) :
-    ρ.boundaryComponentι k hΦ (ρ.binomialCenterOnComponent k hΦ hdim hm hprim c z) =
-      ρ.binomialCenterOnBoundary hdim hm hprim c z := by
-  rw [← Scheme.Hom.comp_apply, Ray.binomialCenterOnComponent_boundaryComponentι]
+/-- The binomial point on its ray divisor is a section over the coefficient field. -/
+@[reassoc (attr := simp)]
+theorem Ray.binomialCenterOnComponent_comp_structureMap (c : kˣ) :
+    ρ.binomialCenterOnComponent k hΦ hdim hm hprim c ≫
+      ((Φ.rayDivisorIdeal k hΦ ρ).subscheme ↘ Spec (.of k)) = 𝟙 _ := by
+  change _ ≫ (Φ.rayDivisorIdeal k hΦ ρ).subschemeι ≫ Φ.finiteFanSchemeToSpec k = _
+  rw [← ρ.boundaryComponentι_subschemeι k hΦ, ← Category.assoc, ← Category.assoc,
+    ρ.binomialCenterOnComponent_boundaryComponentι k hΦ hdim hm hprim c,
+    ρ.binomialCenterOnBoundary_comp_subschemeι hdim hm hprim c,
+    ρ.binomialCenter_comp_structureMap hdim hm hprim c]
 
 private theorem smoothOfRelativeDimension_orbitToComponent :
     SmoothOfRelativeDimension 1
@@ -204,10 +210,7 @@ private theorem isEffectiveCartier_ker_binomialCenterOnComponent (c : kˣ) :
   let U := j.opensRange
   let t := ρ.binomialCenterOnComponent k hΦ hdim hm hprim c
   let f := (Φ.rayDivisorIdeal k hΦ ρ).subschemeι ≫ Φ.finiteFanSchemeToSpec k
-  have hf : t ≫ f = 𝟙 _ := by
-    simp only [t, f, ← ρ.boundaryComponentι_subschemeι k hΦ, ← Category.assoc,
-      Ray.binomialCenterOnComponent_boundaryComponentι,
-      Ray.binomialCenterOnBoundary_comp_subschemeι, Ray.binomialCenter_comp_structureMap]
+  have hf : t ≫ f = 𝟙 _ := ρ.binomialCenterOnComponent_comp_structureMap k hΦ hdim hm hprim c
   have : IsClosedImmersion (t ≫ ρ.boundaryComponentι k hΦ) := by
     simp only [t, Ray.binomialCenterOnComponent_boundaryComponentι]
     infer_instance
@@ -271,7 +274,10 @@ theorem Ray.binomialCenterOnBoundary_mem_range_boundaryComponentι_iff :
   refine ⟨fun h ↦ of_not_not (fun hn ↦
     binomialCenter_notMem_range_boundaryComponentι k ρ hΦ hdim hm hprim hn c h), ?_⟩
   rintro rfl
-  exact ⟨_, boundaryComponentι_binomialCenterOnComponent_apply k ρ hΦ hdim hm hprim c z⟩
+  refine ⟨ρ.binomialCenterOnComponent k hΦ hdim hm hprim c z, ?_⟩
+  rw [← Scheme.Hom.comp_apply (ρ.binomialCenterOnComponent k hΦ hdim hm hprim c)
+    (ρ.boundaryComponentι k hΦ) z,
+    ρ.binomialCenterOnComponent_boundaryComponentι k hΦ hdim hm hprim c]
 
 /-- In the ambient toric surface a binomial center belongs exactly to its own ray divisor. -/
 @[simp]
@@ -351,8 +357,11 @@ theorem Ray.isRegularLocalRing_stalk_of_boundaryComponentι_eq_binomialCenter
     (ρ.binomialCenterOnBoundary_mem_range_boundaryComponentι_iff k hΦ hdim hm hprim c τ).mp ⟨q, hq⟩
   subst τ
   let t := ρ.binomialCenterOnComponent k hΦ hdim hm hprim c
-  have hEq : q = t z := (ρ.boundaryComponentι k hΦ).isClosedEmbedding.injective
-    (hq.trans (boundaryComponentι_binomialCenterOnComponent_apply k ρ hΦ hdim hm hprim c z).symm)
+  have hEq : q = t z := by
+    apply (ρ.boundaryComponentι k hΦ).isClosedEmbedding.injective
+    rw [← Scheme.Hom.comp_apply t (ρ.boundaryComponentι k hΦ) z,
+      ρ.binomialCenterOnComponent_boundaryComponentι k hΦ hdim hm hprim c]
+    exact hq
   exact hEq ▸ isRegularLocalRing_stalk_binomialCenterOnComponent k ρ hΦ hdim hm hprim c
 
 end TauCeti.Toric.Fan
