@@ -10,6 +10,7 @@ public import TauCeti.AlgebraicGeometry.Blowup.UniversalProperty
 
 import QPainleve.AlgebraicGeometry.Blowup.Affine
 import QPainleve.AlgebraicGeometry.Blowup.Pullback
+import QPainleve.AlgebraicGeometry.Morphisms.IsIso
 import QPainleve.Geometry.Toric.BaseChange.Subfan
 import QPainleve.Geometry.Toric.Fan.TwoDimensional
 import TauCeti.AlgebraicGeometry.Blowup.BaseChange
@@ -188,16 +189,11 @@ private theorem exists_iso_blowup_starSubdivisionAlong_over :
     · rw [Category.assoc, hg, (ha τ).w, (hb τ).w]
     · rw [Category.assoc, hg, comap_comp]
       exact hcartier.comap _
-  have hgIso := (IsZariskiLocalAtTarget.iff_of_openCover (f := g)
-    (P := MorphismProperty.isomorphisms Scheme) 𝒰).2 (fun τ ↦ by
-      have h := (IsPullback.of_bot (by simpa only [Category.id_comp, hg] using ha τ)
-        (by simpa only [Category.id_comp] using hlocal τ) (hb τ) :
-          IsPullback (a τ) (𝟙 _) g (b τ))
-      apply (MorphismProperty.isomorphisms.iff _).2
-      change IsIso (pullback.snd g (b τ))
-      rw [← h.isoPullback_inv_snd, Category.comp_id]
-      exact h.isoPullback.isIso_inv)
-  have := (MorphismProperty.isomorphisms.iff g).1 hgIso
+  have : IsIso g := 𝒰.isIso_of_isPullback fun τ ↦ by
+    refine ⟨W τ, a τ, 𝟙 (W τ), ?_, (Iso.refl (W τ)).isIso_hom⟩
+    change IsPullback (a τ) (𝟙 (W τ)) g (b τ)
+    exact IsPullback.of_bot (by simpa only [Category.id_comp, hg] using ha τ)
+      (by simpa only [Category.id_comp] using hlocal τ) (hb τ)
   exact ⟨asIso g, hg⟩
 
 include hΦ hN hc in
