@@ -15,6 +15,7 @@ import QPainleve.AlgebraicGeometry.CartierDivisor.Pullback
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Pullback
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.IntersectionNumber.ClosedPoint
+import QPainleve.Geometry.Toric.Fan.Boundary.Normalization
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 import TauCeti.AlgebraicGeometry.RationalPoint.Basic
 
@@ -85,9 +86,7 @@ theorem Ray.eulerDegree_pullback_internalCenter (ρ : Φ.Ray)
       if ρ = τ then -1 else 0 := by
   classical
   have hdim : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
-  let : IsProper ((Φ.rayDivisorIdeal k hΦ τ).subscheme ↘ Spec (.of k)) := by
-    rw [← CategoryTheory.comp_over (τ.boundaryComponentι k hΦ) (Spec (.of k))]
-    infer_instance
+  let := τ.isProper_boundaryComponent_of_prestableFamily k hΦ
   have := τ.isCurveOver_boundaryComponent k hΦ hdim (b.detDualEquiv_self _)
     (τ.surjective_detCharacter b)
   by_cases h : ρ = τ

@@ -189,9 +189,21 @@ theorem exists_realize_signed_word_with_oriented_refinement
     have hg (x y : N₁) : (b.reindex (frameSwap ^ w.inversionCount)).detDualEquiv
         (g.latticeEquiv x) (g.latticeEquiv y) = b₁.detDualEquiv x y := by
       simpa only [g, Fan.mapEquivIso_latticeEquiv, LinearEquiv.coe_addEquiv_apply] using hdet x y
-    simpa only [LinearEquiv.symm_symm] using
-      g.exists_oriented_common_boundary_subdivision Q'.cycle Q₁.cycle Q'.regular Q₁.regular
-        Q'.complete Q₁.complete Q'.component_eq Q₁.component_eq _ b₁ hg Q'.positive Q₁.positive
+    let a := Q'.fan.boundarySubschemeComplexIso Q'.complete.nonempty_cones
+    let d := Q₁.fan.boundarySubschemeComplexIso Q₁.complete.nonempty_cones
+    obtain ⟨Δ, hΔQ', hΔΩ, hΔ, l, hl, hnumbering⟩ :=
+      g.exists_oriented_common_boundary_subdivisionOfIso ℂ a d Q'.cycle Q₁.cycle
+        Q'.regular Q₁.regular Q'.complete Q₁.complete Q'.component_eq Q₁.component_eq
+        _ b₁ hg Q'.positive Q₁.positive
+    let hΔ₀ := hΔQ'.nonempty_cones_of_nonempty Q'.complete.nonempty_cones
+    obtain ⟨hpre, U, hleft, hright⟩ := hnumbering (Δ.boundarySubschemeComplexIso hΔ₀)
+    let : NeZero l := hl
+    let : PrestableFamily (Dtor[Δ,hΔ₀] ↘ S) := hpre
+    rw [← hΔQ'.boundaryMap_eq_comp_toricBoundaryMap] at hleft
+    simp only [LinearEquiv.symm_symm]
+    refine ⟨Δ, hΔQ', hΔΩ, hΔ, hpre, l, hl, U, hleft, ?_⟩
+    simpa only [Fan.IsSubdivision.boundaryMap_eq_comp_toricBoundaryMap, Iso.trans_inv,
+      Iso.symm_inv, Category.assoc, Iso.hom_inv_id_assoc] using hright
 
 end GeometricRealization
 

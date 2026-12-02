@@ -98,8 +98,10 @@ theorem exists_marked_endpoint_comparison_of_equal_exchange_matrix
     [Scheme.IsRationalOver (M.surface ↘ S)]
     (hcΦ : Φ.IsComplete) (hcΨ : Ψ.IsComplete)
     (v : ZMod m ≃ Φ.Ray) (v' : ZMod m' ≃ Ψ.Ray)
-    (hv : ∀ j, T.component j = Φ.boundaryNormalizationComponentEquiv hΦ (v j))
-    (hv' : ∀ j, T'.component j = Ψ.boundaryNormalizationComponentEquiv hΨ (v' j))
+    (hv : ∀ j, T.component j = Φ.boundaryNormalizationComponentEquivOfIso ℂ hΦ
+      (Φ.boundarySubschemeComplexIso inferInstance) (v j))
+    (hv' : ∀ j, T'.component j = Ψ.boundaryNormalizationComponentEquivOfIso ℂ hΨ
+      (Ψ.boundarySubschemeComplexIso inferInstance) (v' j))
     (hpos : ∀ j, b.detDualEquiv (v j).primitiveGenerator (v (j + 1)).primitiveGenerator = 1 ∧
       ∃ σ : Φ.cones, (v j).toCone ≤ σ ∧ (v (j + 1)).toCone ≤ σ)
     (hpos' : ∀ j, b'.detDualEquiv (v' j).primitiveGenerator (v' (j + 1)).primitiveGenerator = 1 ∧
@@ -135,12 +137,20 @@ theorem exists_marked_endpoint_comparison_of_equal_exchange_matrix
       b'.detDualEquiv x y := by
     simpa only [g, Fan.mapEquivIso_latticeEquiv, LinearEquiv.coe_addEquiv_apply,
       LinearEquiv.apply_symm_apply] using (hdet (e.symm x) (e.symm y)).symm
-  obtain ⟨Δ, hΔΦ, hΔΩ, hΔ, hpre, k, hk, U, hleft, hright⟩ :=
-    g.exists_oriented_common_boundary_subdivision T T' hΦ hΨ hcΦ hcΨ hv hv' b b' hg hpos hpos'
+  let a := Φ.boundarySubschemeComplexIso hΦ₀
+  let d := Ψ.boundarySubschemeComplexIso hΨ₀
+  obtain ⟨Δ, hΔΦ, hΔΩ, hΔ, k, hk, hnumbering⟩ :=
+    g.exists_oriented_common_boundary_subdivisionOfIso ℂ a d T T'
+      hΦ hΨ hcΦ hcΨ hv hv' b b' hg hpos hpos'
+  let hΔ₀ := hΔΦ.nonempty_cones_of_nonempty hΦ₀
+  obtain ⟨hpre, U, hleft, hright⟩ := hnumbering (Δ.boundarySubschemeComplexIso hΔ₀)
   let : NeZero k := hk
-  let : PrestableFamily (Dtor[Δ,hΔΦ.nonempty_cones_of_nonempty hΦ₀] ↘ S) := hpre
-  exact ⟨e, hmatch, hdet, Δ, hΔΦ, hΔΩ,
+  let : PrestableFamily (Dtor[Δ,hΔ₀] ↘ S) := hpre
+  rw [← hΔΦ.boundaryMap_eq_comp_toricBoundaryMap] at hleft
+  refine ⟨e, hmatch, hdet, Δ, hΔΦ, hΔΩ,
     p.nonempty_markedToricEndpointComparison q e hΔΦ hΔΩ hΔ σ hc hmatch hdet horder hA hA'
-      u u' hu hu' hD hE hnefD hnefE hsqD hsqE U hleft hright⟩
+      u u' hu hu' hD hE hnefD hnefE hsqD hsqE U hleft ?_⟩
+  simpa only [Fan.IsSubdivision.boundaryMap_eq_comp_toricBoundaryMap, Iso.trans_inv,
+    Iso.symm_inv, Category.assoc, Iso.hom_inv_id_assoc] using hright
 
 end QPainleve.SignedClusterModularGroup.ContractedToricFiber

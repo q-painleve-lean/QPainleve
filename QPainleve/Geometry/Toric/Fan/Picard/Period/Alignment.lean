@@ -65,7 +65,8 @@ The centers can repeat, and the charge image can have any rank. -/
 theorem exists_iso_of_eq_orderedBoundaryPeriod
     (r : ZMod a ≃ Φ.Ray)
     (hcomp : ∀ j, (C).dualGraphVertexEquiv p₀ (A.vertex j) =
-      Φ.boundaryNormalizationComponentEquiv hΦ (r j))
+      Φ.boundaryNormalizationComponentEquivOfIso ℂ hΦ
+        (Φ.boundarySubschemeComplexIso inferInstance) (r j))
     (hdet : ∀ j, b.detDualEquiv (r j).primitiveGenerator (r (j + 1)).primitiveGenerator = 1)
     (hnodes : ∀ j, ∃ σ : Φ.cones, (r j).toCone ≤ σ ∧ (r (j + 1)).toCone ≤ σ ∧
       (Φ.boundaryIdeal inferInstance).subschemeι ((C).dualGraphEdgeEquiv p₀ (A.edge j)).val =

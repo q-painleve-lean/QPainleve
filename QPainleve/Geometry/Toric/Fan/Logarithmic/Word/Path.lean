@@ -240,14 +240,18 @@ private theorem exists_word_of_mutation_in_frame (U : OrderedToricModel A m)
     let pivotOpp := U.subdivision.hull_neg_primitiveGenerator_liftRay_mem ρ opp
     let : Nonempty W.fan.cones :=
       W.subdivision.nonempty_cones_of_nonempty B.isComplete.nonempty_cones
-    let e := (U.fan.boundarySubschemeComplexIso inferInstance).symm ≪≫
-      Ray.mutationBoundaryIso U.basis pivot pivotOpp c U.regular ≪≫
-      (W.fan.boundarySubschemeComplexIso inferInstance)
+    let eU := U.fan.boundarySubschemeComplexIso inferInstance
+    let eW := W.fan.boundarySubschemeComplexIso inferInstance
+    let g := Ray.mutationBoundaryIso U.basis pivot pivotOpp c U.regular
+    let e := eU.symm ≪≫ g ≪≫ eW
+    let : e.hom.IsOver S := by
+      change (eU.inv ≫ g.hom ≫ eW.hom).IsOver S
+      infer_instance
     apply U.hasBoundarySign_of_boundaryIso W e hBranch 1
     intro _ _ _ n hn P Q u v hP hQ hu hv
-    exact Ray.cycleOrientationSign_mutationBoundaryIso
+    exact Ray.cycleOrientationSign_mutationBoundaryIsoOfIso ℂ
       (hΨ₀ := W.subdivision.nonempty_cones_of_nonempty B.isComplete.nonempty_cones)
-      U.basis pivot pivotOpp c U.regular
+      U.basis pivot pivotOpp c U.regular eU eW
       P Q hP hQ (by simpa only [zero_add] using hu 0) hv
   · simp only [OrderedToricModel.xEvaluation_def]
     exact hEval

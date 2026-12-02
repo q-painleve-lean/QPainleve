@@ -5,6 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.FieldTheory.IsSepClosed
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.Basic
 public import QPainleve.AlgebraicGeometry.Curves.Node.NumberedPrime
 public import QPainleve.Geometry.Toric.Fan.Boundary.Component
@@ -345,7 +347,8 @@ theorem pullback_numbered_boundaryPrime_eq_strictRayBoundaryClass
     (hD : D.IsEffectiveCartier) (e : M.1 ≅ Y)
     (eB : (Dtor).subscheme ≅ D.subscheme) (heB : eB.hom ≫ D.subschemeι = (ι) ≫ e.hom)
     (ρ : Φ.Ray) (j : ZMod m) (j' : ZMod l)
-    (hρ : C.component j = Φ.boundaryNormalizationComponentEquiv hΦ ρ)
+    (hρ : C.component j = Φ.boundaryNormalizationComponentEquivOfIso ℂ hΦ
+      (Φ.boundarySubschemeComplexIso inferInstance) ρ)
     (hj : eB.hom (C.componentGenericPoint j) = A.componentGenericPoint j') :
     Additive.ofMul (pullback e.hom (primeDivisorClass (D.boundaryPrimeEmbedding
       (A.boundaryPrimeEquiv hD j')))) = strictRayBoundaryClass hΦ rankTwo J hJ ρ := by

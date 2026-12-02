@@ -84,17 +84,22 @@ theorem existsUnique_fanEquiv_of_numbered_strictRayBoundaryClasses
       B(W).IsometryEquiv B(Y))
     (he : ∀ j, e (Additive.ofMul (U.exceptionalClass j)) = Additive.ofMul (T.exceptionalClass j))
     (hD : ∀ j,
-      e (strictRayBoundaryClass hΨ rankTwo(b') U hU (Ψ.rayEquivOfNodalCycleNumbering hΨ A' j)) =
-        strictRayBoundaryClass hΦ rankTwo(b) T hT (Φ.rayEquivOfNodalCycleNumbering hΦ A j)) :
+      e (strictRayBoundaryClass hΨ rankTwo(b') U hU (Ψ.rayEquivOfNodalCycleNumberingOfIso ℂ hΨ
+        (Ψ.boundarySubschemeComplexIso inferInstance) A' j)) =
+        strictRayBoundaryClass hΦ rankTwo(b) T hT (Φ.rayEquivOfNodalCycleNumberingOfIso ℂ hΦ
+          (Φ.boundarySubschemeComplexIso inferInstance) A j)) :
     ∃! f : FanEquiv Φ Ψ,
       (boundary[f]).boundaryCycleAction A A' = 1 ∧
       ∀ (a : Pic(Ψ.algebraicRealization)) (t : Fin n → ℤ),
         e (U.picardHom (a, t)) =
           T.picardHom (Additive.ofMul (pullback f.toFanHom.algebraicMap a.toMul), t) := by
-  let u := Φ.rayEquivOfNodalCycleNumbering hΦ A
-  let v := Ψ.rayEquivOfNodalCycleNumbering hΨ A'
-  obtain ⟨d, -, hu, hnodes⟩ := Φ.exists_positive_ray_numbering_of_nodalCycleNumbering b hΦ hc A
-  obtain ⟨d', -, hv, hnodes'⟩ := Ψ.exists_positive_ray_numbering_of_nodalCycleNumbering b' hΨ hc' A'
+  let u := Φ.rayEquivOfNodalCycleNumberingOfIso ℂ hΦ (Φ.boundarySubschemeComplexIso inferInstance) A
+  let v := Ψ.rayEquivOfNodalCycleNumberingOfIso ℂ hΨ
+    (Ψ.boundarySubschemeComplexIso inferInstance) A'
+  obtain ⟨d, -, hu, hnodes⟩ := Φ.exists_positive_ray_numbering_of_boundaryIso ℂ hΦ
+    (Φ.boundarySubschemeComplexIso inferInstance) A b hc
+  obtain ⟨d', -, hv, hnodes'⟩ := Ψ.exists_positive_ray_numbering_of_boundaryIso ℂ hΨ
+    (Ψ.boundarySubschemeComplexIso inferInstance) A' b' hc'
   have hcone (j : ZMod m) : ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ := by
     obtain ⟨σ, h₀, h₁, -⟩ := hnodes j
     exact ⟨σ.val, h₀, h₁⟩
@@ -104,21 +109,29 @@ theorem existsUnique_fanEquiv_of_numbered_strictRayBoundaryClasses
   obtain ⟨f, ⟨hf, hpic⟩, huniq⟩ :=
     existsUnique_fanEquiv_of_strictRayBoundaryClasses d d' hΦ hΨ hc hc' u v
       (fun j ↦ ⟨hu j, hcone j⟩) (fun j ↦ ⟨hv j, hcone' j⟩) hT hU e he hD
-  have hA (j : ZMod m) : A.component j = Φ.boundaryNormalizationComponentEquiv hΦ (u j) :=
-    (boundaryNormalizationComponentEquiv_rayEquivOfNodalCycleNumbering hΦ A j).symm
-  have hA' (j : ZMod m) : A'.component j = Ψ.boundaryNormalizationComponentEquiv hΨ (v j) :=
-    (boundaryNormalizationComponentEquiv_rayEquivOfNodalCycleNumbering hΨ A' j).symm
+  have hA (j : ZMod m) : A.component j = Φ.boundaryNormalizationComponentEquivOfIso ℂ hΦ
+    (Φ.boundarySubschemeComplexIso inferInstance) (u j) :=
+    (boundaryNormalizationComponentEquivOfIso_rayEquivOfNodalCycleNumberingOfIso ℂ (Φ := Φ) hΦ
+      (Φ.boundarySubschemeComplexIso inferInstance) A j).symm
+  have hA' (j : ZMod m) : A'.component j = Ψ.boundaryNormalizationComponentEquivOfIso ℂ hΨ
+    (Ψ.boundarySubschemeComplexIso inferInstance) (v j) :=
+    (boundaryNormalizationComponentEquivOfIso_rayEquivOfNodalCycleNumberingOfIso ℂ (Φ := Ψ) hΨ
+      (Ψ.boundarySubschemeComplexIso inferInstance) A' j).symm
   -- The first two matched rays determine the determinant sign in the chosen bases.
   have hdet := f.detDualEquiv_of_matching_adjacent_rays d d' hΦ (hf 0) (hf (0 + 1))
     (hu 0) (hv 0) (hcone 0)
+  let eΦ := Φ.boundarySubschemeComplexIso inferInstance
+  let eΨ := Ψ.boundarySubschemeComplexIso inferInstance
   have haction : (boundary[f]).boundaryCycleAction A A' = 1 := by
-    have h := f.boundaryIso_boundaryCycleAction hΦ hΨ A A' hA hA' d d' hu hv false
+    have h := f.boundaryIso_boundaryCycleActionOfIso ℂ hΦ hΨ eΦ eΨ A A' hA hA' d d' hu hv false
       (by simpa only [Bool.false_eq_true, ↓reduceIte] using hdet)
     simpa only [Bool.false_eq_true, ↓reduceIte, hf, Equiv.symm_apply_apply,
       ← DihedralGroup.one_def] using h
   refine ⟨f, ⟨haction, hpic⟩, fun g hg ↦ huniq g ⟨?_, hg.2⟩⟩
   intro j
-  have h := g.boundaryIso_cycleVertexPerm hΦ hΨ A A' hA hA' j
+  have h := g.boundaryIso_cycleVertexPermOfIso ℂ hΦ hΨ eΦ eΨ A A' hA hA' j
+  change v (DihedralGroup.cycleVertexPerm ((boundary[g]).boundaryCycleAction A A') j) =
+    g.rayEquiv (u j) at h
   simpa only [hg.1, map_one, Equiv.Perm.one_apply] using h.symm
 
 end TauCeti.Toric.Fan

@@ -110,7 +110,8 @@ variable {N V ι : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
     (Empty.elim : Empty → ((Φ.boundaryIdeal h₀).subscheme ↘ S).smoothLocus) (n + d))
   (hD : D.IsEffectiveCartier) (o : Fin r ≃ ι) (ρ : ι → ZMod (n + d)) (u : Fin r → ℂˣ)
 
-local notation "v" => Φ.rayEquivOfNodalCycleNumbering hΦ C
+local notation "v" => Φ.rayEquivOfNodalCycleNumberingOfIso ℂ hΦ
+  (Φ.boundarySubschemeComplexIso inferInstance) C
 local notation "s" => (v ∘ ρ ∘ o)
 local notation "U" => Fan.internalBlowupTower b s u
 local notation "V₀" => (ZMod (n + d) ⊕ ι → ℤ)
@@ -168,7 +169,8 @@ coefficients. The returned boundary classes are the projected strict classes in
 the specified numbering. -/
 theorem exists_signedLoopSubstitutions_mulEquiv_of_numbered_contraction
     (hT : IsNodalBoundaryTower D (X ↘ S) (𝟙 X) T)
-    (e : (Fan.internalBlowupTower b (Φ.rayEquivOfNodalCycleNumbering hΦ C ∘ ρ ∘ o) u).1 ≅ W)
+    (e : (Fan.internalBlowupTower b (Φ.rayEquivOfNodalCycleNumberingOfIso ℂ hΦ
+      (Φ.boundarySubschemeComplexIso inferInstance) C ∘ ρ ∘ o) u).1 ≅ W)
     (he : e.hom ≫ T.toBase ≫ (X ↘ S) = (U).2.toTower.toBase ≫ Φ.algebraicRealizationStructureMap)
     (hker : ((D.comap T.toBase).radical).comap e.hom = (U).2.boundaryι.ker)
     (g : (Φ.boundaryIdeal h₀).subscheme ⟶ D.subscheme) [g.IsOver S]

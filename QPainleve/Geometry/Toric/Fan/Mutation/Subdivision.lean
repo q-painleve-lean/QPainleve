@@ -172,7 +172,7 @@ private theorem liftRayCenter_mem_range_of_resolves (r : Z ⟶ X[M[Φ,ρ,hOpp]])
     _ = ((center[σ]) ≫ π[H]) (IsLocalRing.closedPoint K) :=
       (Scheme.Hom.comp_apply (center[σ]) (π[H]) _).symm
     _ = p[ρ] := congrArg (fun f : Spec (.of K) ⟶ X[Φ] ↦ f (IsLocalRing.closedPoint K))
-      (H.binomialCenter_liftRay_comp_finiteFanSchemeHom ρ K b c)
+      (H.binomialCenter_liftRay_comp_finiteFanSchemeHom K ρ b c)
   intro hr
   have hcoarse := ρ.mutationSourceCenter_mem_centre_of_resolves K b hOpp c (T.toBase ≫ π[H]) r hr
   have hcoarse := Scheme.Hom.centre_comp_subset _ _ hcoarse

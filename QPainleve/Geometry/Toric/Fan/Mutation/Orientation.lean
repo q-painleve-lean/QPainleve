@@ -324,114 +324,31 @@ private theorem image_rayComponent_mutationBoundaryIso (u : Φ.Ray) :
     simpa only [Scheme.coe_homeoOfIso] using (Scheme.homeoOfIso E).surjective
   exact (congrArg (fun Z ↦ (E).hom '' Z) heq.symm).trans (Set.image_preimage_eq _ he)
 
-end Branches
 
-end PivotBlowup
-
-section NormalizedBoundary
-
-variable {Φ} (pivot : Φ.Ray)
-  (hOpp : hull ℝ {i (-pivot.primitiveGenerator)} ∈ Φ.cones) (c : ℂˣ)
-
-local notation "Sheared" => Φ.mutationFan b pivot.primitiveGenerator_ne_zero
-  pivot.hull_primitiveGenerator_mem hOpp
-local notation "coneEquiv" => Φ.mutationFanConeEquiv b pivot.primitiveGenerator_ne_zero
-  pivot.hull_primitiveGenerator_mem hOpp
-variable (hΦ : Φ.IsRegular)
-local notation "hΦ₀" => Nonempty.intro (Ray.toCone Φ pivot)
-local notation "hΨ₀" => Nonempty.intro ((coneEquiv)
-  (Subtype.mk _ (Ray.hull_primitiveGenerator_mem pivot)))
-local notation "D₀" => Φ.boundaryIdeal hΦ₀
-local notation "D₁" => boundaryIdeal (Sheared) hΨ₀
-local notation "C₀" => Scheme.IdealSheafData.subscheme (D₀)
-local notation "C₁" => Scheme.IdealSheafData.subscheme (D₁)
-local notation "e₀" => Fan.boundarySubschemeComplexIso Φ hΦ₀
-local notation "e₁" => Fan.boundarySubschemeComplexIso Sheared hΨ₀
-local notation "E" => Iso.trans (Iso.symm e₀)
-  (Iso.trans (Ray.mutationBoundaryIso b pivot hOpp c hΦ) e₁)
-local notation "hΨ" => Iff.mpr (Φ.isRegular_mutationFan_iff b
-  (Ray.primitiveGenerator_ne_zero pivot) (Ray.hull_primitiveGenerator_mem pivot) hOpp) hΦ
-local notation "s" => Φ.mutationFanRayEquiv b (Ray.primitiveGenerator_ne_zero pivot)
-  (Ray.hull_primitiveGenerator_mem pivot) hOpp
-
-variable [hN₀ : Nonempty Φ.cones]
-  [hN₁ : Nonempty (Φ.mutationFan b pivot.primitiveGenerator_ne_zero
-    pivot.hull_primitiveGenerator_mem hOpp).cones]
-
-local notation "ν[" C "]" => Scheme.IdealSheafData.blowupToBase (Scheme.singularLocus ℂ C)
-local notation "j[" C "]" => Scheme.branchSchemeToBlowup ℂ C
-local notation "component[" A "," h "," u "]" =>
-  Iso.inv (Fan.rayDivisorSubschemeComplexIso A h u) ≫ Ray.boundaryComponentι ℂ u h ≫
-    Iso.hom (Fan.boundarySubschemeComplexIso A inferInstance)
-
-private theorem range_comparedComponent (F : Fan i) [Nonempty F.cones]
-    (hF : F.IsRegular) (u : F.Ray) :
-    Set.range (component[F,hF,u]) =
-      (F.boundarySubschemeComplexIso inferInstance).hom ''
-        Set.range (u.boundaryComponentι ℂ hF) := by
-  simp only [Scheme.Hom.comp_base, TopCat.coe_comp, Set.range_comp]
-  rw [((F.rayDivisorSubschemeComplexIso hF u).inv.surjective).range_eq, Set.image_univ,
-    Set.range_comp]
-
-private theorem image_comparedComponent_mutationBoundaryIso (u : Φ.Ray) :
-    (E).hom '' Set.range (component[Φ,hΦ,u]) =
-      Set.range (component[Sheared,hΨ,s u]) := by
-  rw [range_comparedComponent, range_comparedComponent, Set.image_image,
-    ← image_rayComponent_mutationBoundaryIso b pivot hOpp c hΦ u, Set.image_image]
-  apply Set.image_congr
-  intro x _
-  have he : (e₀).hom ≫ (E).hom = (pivot.mutationBoundaryIso b hOpp c hΦ).hom ≫ (e₁).hom := by
-    simp only [Iso.trans_hom, Iso.symm_hom, Iso.hom_inv_id_assoc]
-  exact (Scheme.Hom.comp_apply _ _ x).symm.trans
-    ((congrArg (fun f ↦ f x) he).trans (Scheme.Hom.comp_apply _ _ x))
-
-omit hN₀ hN₁ in
-private theorem comparedBoundaryIso_comp_distinguishedPointHom
-    {σ : Φ.cones} {ρ τ : Φ.Ray} (hne : ρ ≠ τ) (hρ : ρ.toCone ≤ σ) (hτ : τ.toCone ≤ σ)
-    {p : Spec (.of ℂ) ⟶ C₀} (hp : p ≫ (D₀).subschemeι = Φ.distinguishedPointHom σ) :
-    p ≫ (E).hom ≫ (D₁).subschemeι = (Sheared).distinguishedPointHom ((coneEquiv) σ) := by
-  have hp' : (p ≫ (e₀).inv) ≫ (Φ.toricBoundaryIdeal ℂ hΦ₀).subschemeι =
-      Φ.distinguishedSection (R := ℂ) σ := by
-    apply (cancel_mono Φ.finiteFanSchemeComplexIso.hom).mp
-    simp only [Category.assoc, Φ.distinguishedSection_comp_finiteFanSchemeComplexIso_hom,
-      ← Φ.boundarySubschemeComplexIso_hom_subschemeι hΦ₀, Iso.inv_hom_id_assoc, hp]
-  have h := pivot.mutationBoundaryIso_comp_distinguishedPointHom b hOpp c hΦ hne hρ hτ hp'
-  have hh := congrArg (· ≫ (Sheared).finiteFanSchemeComplexIso.hom) h
-  simp only [Category.assoc, (Sheared).distinguishedSection_comp_finiteFanSchemeComplexIso_hom,
-    ← (Sheared).boundarySubschemeComplexIso_hom_subschemeι hΨ₀] at hh
-  simpa only [Iso.trans_hom, Iso.symm_hom, Category.assoc] using hh
-
-omit hN₀ hN₁ in
-/-- The boundary isomorphism transported along the fan-scheme comparisons respects the base. -/
-instance Ray.isOver_mutationBoundaryIso_complexComparison_hom :
-    (E).hom.IsOver (Spec (.of ℂ)) := by
-  change ((e₀).inv ≫ (pivot.mutationBoundaryIso b hOpp c hΦ).hom ≫ (e₁).hom).IsOver _
-  infer_instance
-
-variable [PrestableFamily ((Φ.boundaryIdeal hN₀).subscheme ↘ Spec (.of ℂ))]
+variable [PrestableFamily ((Φ.toricBoundaryIdeal K hN₀).subscheme ↘ Spec (.of K))]
   [PrestableFamily (((Φ.mutationFan b pivot.primitiveGenerator_ne_zero
-    pivot.hull_primitiveGenerator_mem hOpp).boundaryIdeal hN₁).subscheme ↘ Spec (.of ℂ))]
+    pivot.hull_primitiveGenerator_mem hOpp).toricBoundaryIdeal K hN₁).subscheme ↘ Spec (.of K))]
 
 /-- On the normalization, mutation maps the entire component of an original ray
 onto the component of the sheared ray. -/
 theorem Ray.image_boundaryNormalizationComponent_mutationBoundaryIso (u : Φ.Ray) :
-    ((E).singularLocusBlowupIso (R := ℂ)).hom ''
-      (Φ.boundaryNormalizationComponentEquiv hΦ u : Set (Scheme.singularLocus ℂ C₀).blowup) =
-      ((Sheared).boundaryNormalizationComponentEquiv (hΨ) (s u) :
-        Set (Scheme.singularLocus ℂ C₁).blowup) := by
-  let H := Scheme.homeoOfIso ((E).singularLocusBlowupIso (R := ℂ))
-  let A := Φ.boundaryNormalizationComponentEquiv hΦ u
-  let B := (Sheared).boundaryNormalizationComponentEquiv (hΨ) (s u)
+    ((E).singularLocusBlowupIso (R := K)).hom ''
+      (Φ.boundaryNormalizationComponentEquiv K hΦ u : Set (Scheme.singularLocus K C₀).blowup) =
+      ((Sheared).boundaryNormalizationComponentEquiv K (hΨ) (s u) :
+        Set (Scheme.singularLocus K C₁).blowup) := by
+  let H := Scheme.homeoOfIso ((E).singularLocusBlowupIso (R := K))
+  let A := Φ.boundaryNormalizationComponentEquiv K hΦ u
+  let B := (Sheared).boundaryNormalizationComponentEquiv K (hΨ) (s u)
   have hW := image_mem_irreducibleComponents_of_isPreirreducible_fiber H H.continuous H.isOpenMap
     (fun _ ↦ (Set.subsingleton_singleton.preimage H.injective).isPreirreducible)
     H.surjective A.property
   let W := (⟨H '' (A : Set _), hW⟩ : irreducibleComponents _)
-  have hcomp (x : (Scheme.singularLocus ℂ C₀).blowup) :
+  have hcomp (x : (Scheme.singularLocus K C₀).blowup) :
       ν[C₁] (H x) = (E).hom (ν[C₀] x) := by
     simpa only [Scheme.coe_homeoOfIso, Scheme.Hom.comp_apply, H] using
-      congrArg (fun f : _ ⟶ C₁ ↦ f x) ((E).singularLocusBlowupIso_hom_blowupToBase (R := ℂ))
-  have h : Set.range (((C₁).blowupComponent (K := ℂ) W).ι ≫ ν[C₁]) =
-      Set.range (((C₁).blowupComponent (K := ℂ) B).ι ≫ ν[C₁]) := by
+      congrArg (fun f : _ ⟶ C₁ ↦ f x) ((E).singularLocusBlowupIso_hom_blowupToBase (R := K))
+  have h : Set.range (((C₁).blowupComponent (K := K) W).ι ≫ ν[C₁]) =
+      Set.range (((C₁).blowupComponent (K := K) B).ι ≫ ν[C₁]) := by
     calc
       _ = ν[C₁] '' (H '' (A : Set _)) := by
         simp only [Scheme.Hom.comp_base, TopCat.coe_comp, Set.range_comp, Scheme.Opens.range_ι,
@@ -440,34 +357,35 @@ theorem Ray.image_boundaryNormalizationComponent_mutationBoundaryIso (u : Φ.Ray
       _ = (E).hom '' (ν[C₀] '' (A : Set _)) := by
         rw [Set.image_image, Set.image_image]
         exact Set.image_congr (fun x _ ↦ hcomp x)
-      _ = (E).hom '' Set.range (component[Φ,hΦ,u]) := by
-        rw [← Φ.range_boundaryNormalizationComponentEquiv hΦ u]
+      _ = (E).hom '' Set.range (u.boundaryComponentι K hΦ) := by
+        rw [← Φ.range_boundaryNormalizationComponentEquiv K hΦ u]
         simp only [Scheme.Hom.comp_base, TopCat.coe_comp, Set.range_comp, Scheme.Opens.range_ι,
           Scheme.coe_blowupComponent, A]
-      _ = Set.range (component[Sheared,hΨ,s u]) :=
-        image_comparedComponent_mutationBoundaryIso b pivot hOpp c hΦ u
-      _ = _ := ((Sheared).range_boundaryNormalizationComponentEquiv (hΨ) (s u)).symm
-  exact congrArg Subtype.val ((C₁).eq_of_range_blowupComponent_subset (k := ℂ) h.le)
+      _ = Set.range ((s u).boundaryComponentι K (hΨ)) :=
+        image_rayComponent_mutationBoundaryIso b pivot hOpp c hΦ u
+      _ = _ := ((Sheared).range_boundaryNormalizationComponentEquiv K (hΨ) (s u)).symm
+  exact congrArg Subtype.val ((C₁).eq_of_range_blowupComponent_subset (k := K) h.le)
 
 /-- An actual branch over a distinguished node, on a given normalized ray component,
 maps to the branch over the sheared node on the corresponding component. For two
 adjacent rays the determinant comparison preserves their ordering. -/
 theorem Ray.mutationBoundaryIso_maps_branch
     {σ : Φ.cones} {ρ τ : Φ.Ray} (hne : ρ ≠ τ) (hρ : ρ.toCone ≤ σ) (hτ : τ.toCone ≤ σ)
-    (u : Φ.Ray) (q : Spec (.of ℂ) ⟶ (C₀).branchScheme ℂ)
-    (hq : q ≫ j[C₀] ≫ ν[C₀] ≫ (D₀).subschemeι = Φ.distinguishedPointHom σ) :
-    let q' := q ≫ ((E).branchSchemeIso (R := ℂ)).hom
-    (q' ≫ j[C₁] ≫ ν[C₁] ≫ (D₁).subschemeι = (Sheared).distinguishedPointHom ((coneEquiv) σ)) ∧
-      ∀ x : Spec (.of ℂ),
+    (u : Φ.Ray) (q : Spec (.of K) ⟶ (C₀).branchScheme K)
+    (hq : q ≫ j[C₀] ≫ ν[C₀] ≫ (D₀).subschemeι = Φ.distinguishedSection (R := K) σ) :
+    let q' := q ≫ ((E).branchSchemeIso (R := K)).hom
+    (q' ≫ j[C₁] ≫ ν[C₁] ≫ (D₁).subschemeι =
+      (Sheared).distinguishedSection (R := K) ((coneEquiv) σ)) ∧
+      ∀ x : Spec (.of K),
         j[C₀] (q x) ∈
-          (Φ.boundaryNormalizationComponentEquiv hΦ u : Set (Scheme.singularLocus ℂ C₀).blowup) →
-        j[C₁] (q' x) ∈ ((Sheared).boundaryNormalizationComponentEquiv (hΨ) (s u) :
-          Set (Scheme.singularLocus ℂ C₁).blowup) := by
+          (Φ.boundaryNormalizationComponentEquiv K hΦ u : Set (Scheme.singularLocus K C₀).blowup) →
+        j[C₁] (q' x) ∈ ((Sheared).boundaryNormalizationComponentEquiv K (hΨ) (s u) :
+          Set (Scheme.singularLocus K C₁).blowup) := by
   dsimp only
   constructor
   · simp only [Category.assoc, Iso.branchSchemeIso_hom_branchSchemeToBlowup_assoc,
       Iso.singularLocusBlowupIso_hom_blowupToBase_assoc]
-    exact comparedBoundaryIso_comp_distinguishedPointHom b pivot hOpp c hΦ hne hρ hτ
+    exact pivot.mutationBoundaryIso_comp_distinguishedPointHom b hOpp c hΦ hne hρ hτ
       (p := q ≫ j[C₀] ≫ ν[C₀]) (by simpa only [Category.assoc] using hq)
   · intro x hx
     rw [← Scheme.Hom.comp_apply, Category.assoc, Iso.branchSchemeIso_hom_branchSchemeToBlowup,
@@ -479,28 +397,30 @@ theorem Ray.mutationBoundaryIso_maps_branch
 ray labels. The labels specify the branch itself on the normalization. -/
 theorem Ray.mutationBoundaryIso_branchSchemeIso_apply
     {σ : Φ.cones} {ρ τ : Φ.Ray} (hne : ρ ≠ τ) (hρ : ρ.toCone ≤ σ) (hτ : τ.toCone ≤ σ)
-    (u : Φ.Ray) (q : Spec (.of ℂ) ⟶ (C₀).branchScheme ℂ)
-    (q' : Spec (.of ℂ) ⟶ (C₁).branchScheme ℂ)
-    (hq : q ≫ j[C₀] ≫ ν[C₀] ≫ (D₀).subschemeι = Φ.distinguishedPointHom σ)
+    (u : Φ.Ray) (q : Spec (.of K) ⟶ (C₀).branchScheme K)
+    (q' : Spec (.of K) ⟶ (C₁).branchScheme K)
+    (hq : q ≫ j[C₀] ≫ ν[C₀] ≫ (D₀).subschemeι = Φ.distinguishedSection (R := K) σ)
     (hq' : q' ≫ j[C₁] ≫ ν[C₁] ≫ (D₁).subschemeι =
-      (Sheared).distinguishedPointHom ((coneEquiv) σ))
-    (x : Spec (.of ℂ))
+      (Sheared).distinguishedSection (R := K) ((coneEquiv) σ))
+    (x : Spec (.of K))
     (hu : j[C₀] (q x) ∈
-      (Φ.boundaryNormalizationComponentEquiv hΦ u : Set (Scheme.singularLocus ℂ C₀).blowup))
-    (hu' : j[C₁] (q' x) ∈ ((Sheared).boundaryNormalizationComponentEquiv (hΨ) (s u) :
-      Set (Scheme.singularLocus ℂ C₁).blowup)) :
-    ((E).branchSchemeIso (R := ℂ)).hom (q x) = q' x := by
+      (Φ.boundaryNormalizationComponentEquiv K hΦ u : Set (Scheme.singularLocus K C₀).blowup))
+    (hu' : j[C₁] (q' x) ∈ ((Sheared).boundaryNormalizationComponentEquiv K (hΨ) (s u) :
+      Set (Scheme.singularLocus K C₁).blowup)) :
+    ((E).branchSchemeIso (R := K)).hom (q x) = q' x := by
   obtain ⟨hnode, hray⟩ := pivot.mutationBoundaryIso_maps_branch b hOpp c hΦ hne hρ hτ u q hq
   have hj : IsClosedImmersion (j[C₁]) :=
-    MorphismProperty.of_isPullback ((C₁).isPullback_branchScheme ℂ) inferInstance
+    MorphismProperty.of_isPullback ((C₁).isPullback_branchScheme K) inferInstance
   apply (j[C₁]).injective
-  apply (s u).injOn_blowupToBase_boundaryNormalizationComponent (hΨ)
+  apply (s u).injOn_blowupToBase_boundaryNormalizationComponent K (hΨ)
   · simpa only [Scheme.Hom.comp_apply] using hray x hu
   · exact hu'
   · apply (D₁).subschemeι.injective
     simpa only [Scheme.Hom.comp_apply] using
-      congrArg (fun f : Spec (.of ℂ) ⟶ (Sheared).algebraicRealization ↦ f x) (hnode.trans hq'.symm)
+      congrArg (fun f : Spec (.of K) ⟶ ((Sheared).finiteFanScheme K) ↦ f x) (hnode.trans hq'.symm)
 
-end NormalizedBoundary
+end Branches
+
+end PivotBlowup
 
 end TauCeti.Toric.Fan

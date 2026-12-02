@@ -56,16 +56,19 @@ variable {c d : Multiplicative (Fin r → ℤ) →* ℂˣ} {P Q : MarkedSurface 
   (p : ContractedToricFiber b s hΦ T origin ι c P)
   (q : ContractedToricFiber b s hΦ T origin ι d Q)
 
-local notation "rayAt" => Φ.rayFinEquivOfNodalCycleNumbering hΦ T origin
+local notation "rayAt" => Φ.rayFinEquivOfNodalCycleNumberingOfIso ℂ hΦ
+  (Φ.boundarySubschemeComplexIso inferInstance) T origin
 
 private theorem strictMono_boundaryRayOffset (hP : D[P].IsEffectiveCartier) :
     StrictMono fun j : Fin n ↦ (rayAt).symm (p.numberedBoundaryRays hP (ZMod.finEquiv n j)) := by
   let : PrestableFamily (P.boundary ↘ S) := P.prestable
-  let e := Φ.rayEquivOfNodalCycleNumbering hΦ T
-  have he (j : ZMod m) : (Φ.boundaryNormalizationComponentEquiv hΦ).symm (T.component j) =
+  let e := Φ.rayEquivOfNodalCycleNumberingOfIso ℂ hΦ (Φ.boundarySubschemeComplexIso inferInstance) T
+  have he (j : ZMod m) : (Φ.boundaryNormalizationComponentEquivOfIso ℂ hΦ
+    (Φ.boundarySubschemeComplexIso inferInstance)).symm (T.component j) =
       e j :=
-    (Equiv.symm_apply_eq _).mpr (Φ.boundaryNormalizationComponentEquiv_rayEquivOfNodalCycleNumbering
-      hΦ T j).symm
+    (Equiv.symm_apply_eq _).mpr
+      (Φ.boundaryNormalizationComponentEquivOfIso_rayEquivOfNodalCycleNumberingOfIso
+        ℂ hΦ (Φ.boundarySubschemeComplexIso inferInstance) T j).symm
   let u := (p.numberedBoundaryRays hP).trans e.symm.toEmbedding
   have hzero : u 0 = origin := by
     simp only [u, Function.Embedding.trans_apply, Equiv.toEmbedding_apply,
@@ -77,7 +80,7 @@ private theorem strictMono_boundaryRayOffset (hP : D[P].IsEffectiveCartier) :
       Equiv.apply_symm_apply]
   intro j k hjk
   simpa only [Fin.lt_def,
-    Fan.rayFinEquivOfNodalCycleNumbering_symm_apply, ZMod.finEquiv_symm_apply_val,
+    Fan.rayFinEquivOfNodalCycleNumberingOfIso_symm_apply, ZMod.finEquiv_symm_apply_val,
     hzero, u, Function.Embedding.trans_apply, Equiv.toEmbedding_apply] using
     p.orientedSubdivision.strictMono_componentSection u hu hjk
 

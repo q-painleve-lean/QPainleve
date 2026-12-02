@@ -82,7 +82,8 @@ and two-component cycles. -/
 theorem exists_iso_of_eq_period_of_matching_picard_markings
     (hc : Φ.IsComplete) (u : ZMod m ≃ Φ.Ray)
     (hvertices : ∀ j, (Btor).dualGraphVertexEquiv aT (C.vertex j) =
-      Φ.boundaryNormalizationComponentEquiv hΦ (u j))
+      Φ.boundaryNormalizationComponentEquivOfIso ℂ hΦ
+        (Φ.boundarySubschemeComplexIso inferInstance) (u j))
     (hdet : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1)
     (hnodes : ∀ j, ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ ∧
       (Φ.boundaryIdeal h₀).subschemeι ((Btor).dualGraphEdgeEquiv aT (C.edge j)).val =

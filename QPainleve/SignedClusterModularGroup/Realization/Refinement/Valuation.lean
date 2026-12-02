@@ -8,6 +8,7 @@ module
 public import QPainleve.Geometry.Toric.Fan.Boundary.Refinement
 public import QPainleve.SignedClusterModularGroup.Realization.Tropical
 
+
 /-!
 # Boundary order search under marked toric refinements
 
@@ -54,12 +55,16 @@ theorem numberedBoundaryRays_subdivision (j : ZMod n) :
     q.numberedBoundaryRays hM j = h.liftRay (p.numberedBoundaryRays hM j) := by
   let : PrestableFamily (M.boundary ↘ S) := M.prestable
   let ρ := p.numberedBoundaryRays hM j
-  obtain ⟨k, hk⟩ := T.component.surjective (Φ.boundaryNormalizationComponentEquiv hΦ ρ)
+  obtain ⟨k, hk⟩ := T.component.surjective (Φ.boundaryNormalizationComponentEquivOfIso ℂ hΦ
+    (Φ.boundarySubschemeComplexIso inferInstance) ρ)
   obtain ⟨k', hk'⟩ :=
-    U.component.surjective (Ψ.boundaryNormalizationComponentEquiv hΨ (h.liftRay ρ))
+    U.component.surjective (Ψ.boundaryNormalizationComponentEquivOfIso ℂ hΨ
+      (Ψ.boundarySubschemeComplexIso inferInstance) (h.liftRay ρ))
   have hp := (p.numberedBoundaryRays_eq_iff hM j k).mp
     (by rw [hk, Equiv.symm_apply_apply])
-  have hpoint := h.boundaryMap_componentGenericPoint_of_liftRay T hΦ hΨ U hk hk'
+  have hpoint := h.boundaryMap_componentGenericPointOfIso_of_liftRay ℂ hΦ hΨ
+    (Φ.boundarySubschemeComplexIso hΦ₀) (Ψ.boundarySubschemeComplexIso hΨ₀) T U hk hk'
+  rw [← h.boundaryMap_eq_comp_toricBoundaryMap] at hpoint
   have hqpoint : q.boundaryMap (U.componentGenericPoint k') = M.cycle.componentGenericPoint j := by
     rw [hq, Scheme.Hom.comp_apply, hpoint, hp]
   simpa only [hk', Equiv.symm_apply_apply] using

@@ -66,8 +66,10 @@ variable {N V L : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V] [AddCom
   {M : MarkedSurface ℂ n B (Spec (CommRingCat.of (LaurentRing ℂ (Fin r))))}
   (p : ContractedToricFiber b s hΦ T origin μ c M)
 
-local notation "u" => Φ.rayEquivOfNodalCycleNumbering hΦ (T.rotate origin)
-local notation "rayAt" => Φ.rayFinEquivOfNodalCycleNumbering hΦ T origin
+local notation "u" => Φ.rayEquivOfNodalCycleNumberingOfIso ℂ hΦ
+  (Φ.boundarySubschemeComplexIso inferInstance) (T.rotate origin)
+local notation "rayAt" => Φ.rayFinEquivOfNodalCycleNumberingOfIso ℂ hΦ
+  (Φ.boundarySubschemeComplexIso inferInstance) T origin
 local notation "F" => LinearMap.BilinForm.prod
   (Chow.intersectionBilinForm ℂ Φ.algebraicRealization)
   (-(dotProductBilin ℤ ℤ : LinearMap.BilinForm ℤ (Fin r → ℤ)))
@@ -96,10 +98,13 @@ variable (hp : p.IsNodalContraction) (hc : Φ.IsComplete)
     (selfIntersection toricCoeff : ZMod m → ℤ) (centerRay : Fin r → Fin m)
     (exceptionalCoeff : Fin r → ℤ)
     (hself : ∀ j, selfIntersection j = Φ.rayBoundarySelfIntersection ℂ hΦ
-      (Φ.rayEquivOfNodalCycleNumbering hΦ (T.rotate origin) j))
-    (hcenter : ∀ t, Φ.rayFinEquivOfNodalCycleNumbering hΦ T origin (centerRay t) = s t)
+      (Φ.rayEquivOfNodalCycleNumberingOfIso ℂ hΦ
+        (Φ.boundarySubschemeComplexIso inferInstance) (T.rotate origin) j))
+    (hcenter : ∀ t, Φ.rayFinEquivOfNodalCycleNumberingOfIso ℂ hΦ
+      (Φ.boundarySubschemeComplexIso inferInstance) T origin (centerRay t) = s t)
     (hcoords : (Φ.rayDivisorToPicard hΦ
-        (toricCoeff ∘ (Φ.rayEquivOfNodalCycleNumbering hΦ (T.rotate origin)).symm),
+        (toricCoeff ∘ (Φ.rayEquivOfNodalCycleNumberingOfIso ℂ hΦ
+          (Φ.boundarySubschemeComplexIso inferInstance) (T.rotate origin)).symm),
       exceptionalCoeff) =
       μ (M.picardMarking.symm (Additive.ofMul H)))
 
@@ -113,7 +118,8 @@ private theorem survivingRayOffsets_val_eq :
     ((finrank_eq_card_basis b).trans (Fintype.card_fin 2)) ▸
       Φ.smoothOfRelativeDimension_algebraicRealizationStructureMap hΦ
   obtain ⟨b', -, hdet, hcone⟩ :=
-    Φ.exists_positive_ray_numbering_of_nodalCycleNumbering b hΦ hc (T.rotate origin)
+    Φ.exists_positive_ray_numbering_of_boundaryIso ℂ hΦ
+      (Φ.boundarySubschemeComplexIso inferInstance) (T.rotate origin) b hc
   have hnext (j : ZMod m) :
       b'.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
         ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ := by
@@ -122,7 +128,7 @@ private theorem survivingRayOffsets_val_eq :
   ext k
   let j := ZMod.finEquiv m k
   have hlabel (t : Fin r) : u (ZMod.finEquiv m (centerRay t)) = s t := by
-    simpa only [Fan.rayFinEquivOfNodalCycleNumbering_apply] using hcenter t
+    simpa only [Fan.rayFinEquivOfNodalCycleNumberingOfIso_apply] using hcenter t
   have hdegree :
       (F) (Fan.markedBoundaryMap hΦ s (Pi.single (u j) 1))
           (μ (M.picardMarking.symm (Additive.ofMul H))) =
@@ -130,7 +136,7 @@ private theorem survivingRayOffsets_val_eq :
     rw [← hcoords, Fan.markedBoundaryMap_single_pairing_eq_strictBoundaryRayDegree
       hΦ hc b' (u) s centerRay hlabel hnext, ← funext hself]
   rw [mem_survivingRayOffsets, ← hdegree, p.markedBoundaryMap_pairing_pos_iff_mem_range hp hH,
-    ← Fan.rayFinEquivOfNodalCycleNumbering_apply, Set.powersetCard.mem_coe_iff,
+    ← Fan.rayFinEquivOfNodalCycleNumberingOfIso_apply, Set.powersetCard.mem_coe_iff,
     p.mem_survivingBoundaryRayOffsets]
 
 include p hp hc hH hself hcenter hcoords in

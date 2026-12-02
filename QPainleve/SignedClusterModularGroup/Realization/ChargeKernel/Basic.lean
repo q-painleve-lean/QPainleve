@@ -66,7 +66,8 @@ local notation "aux" => (LinearEquiv.symm (Fan.boundaryOrthogonalEquivChargeKern
 
 variable (u : ZMod m ≃ Φ.Ray)
   (hvertices : ∀ j, Scheme.dualGraphVertexEquiv (Φ.boundaryIdeal h₀).subscheme a (T.vertex j) =
-    Φ.boundaryNormalizationComponentEquiv hΦ (u j))
+    Φ.boundaryNormalizationComponentEquivOfIso ℂ hΦ
+      (Φ.boundarySubschemeComplexIso inferInstance) (u j))
   (hdet : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1)
   (hnodes : ∀ j, ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ ∧
     (Φ.boundaryIdeal h₀).subschemeι

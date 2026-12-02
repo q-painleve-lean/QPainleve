@@ -10,6 +10,7 @@ public import QPainleve.Geometry.Toric.Fan.Picard.Period.CenterVariation
 public import TauCeti.LinearAlgebra.Basis.DiagonalTorus.Basic
 
 import QPainleve.AlgebraicGeometry.Cohomology.Projective
+import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.LinearAlgebra.Basis.DiagonalTorus
 import TauCeti.AlgebraicGeometry.LineBundle.BaseChange
 import TauCeti.AlgebraicGeometry.Scheme.DiscreteValuationStalk
@@ -102,21 +103,36 @@ private theorem orderedRestriction_mem_ker (c : Fin n → ℂˣ) (x : K) :
     orderedRestriction hΦ b s c (Multiplicative.ofAdd x) ∈ PicZero := by
   classical
   rw [MonoidHom.mem_ker, pullbackHom_apply, (C).pullback_blowupToBase_singularLocus_eq_one_iff
-      (boundaryNormalizationComponent_genus_eq_zero hΦ b), orderedRestriction_apply]
+      (Φ.boundaryNormalizationComponent_genus_eq_zero_of_boundaryIso ℂ hΦ (eD) b),
+    orderedRestriction_apply]
   intro v
-  obtain ⟨ρ, rfl⟩ := (Φ.boundaryNormalizationComponentEquiv hΦ).surjective v
-  let e := ρ.boundaryNormalizationComponentIso hΦ
-  let := ρ.isProper_boundaryComponent_of_prestableFamily hΦ
+  obtain ⟨ρ, rfl⟩ := (Φ.boundaryNormalizationComponentEquivOfIso ℂ hΦ (eD)).surjective v
   let E := eR[ρ]
-  let R' := (Φ.rayDivisorIdeal ℂ hΦ ρ).subscheme
-  let : IsProper (R' ↘ S) := by
-    rw [← CategoryTheory.comp_over E.hom S]
+  let a := ρ.boundaryNormalizationComponentIsoOfIso ℂ hΦ (eD)
+  let e := a ≪≫ E
+  let : e.hom.IsOver S := by
+    change (a.hom ≫ E.hom).IsOver S
+    let : a.hom.IsOver S :=
+      Ray.isOver_boundaryNormalizationComponentIsoOfIso_hom ℂ hΦ (eD) ρ
+    let : E.hom.IsOver S := inferInstanceAs ((eR[ρ]).hom.IsOver S)
     infer_instance
+  let R' := (Φ.rayDivisorIdeal ℂ hΦ ρ).subscheme
+  let : PrestableFamily ((Φ.toricBoundaryIdeal ℂ inferInstance).subscheme ↘ S) :=
+    Φ.prestableFamily_of_boundaryIso ℂ (eD)
+  let : IsProper (R' ↘ S) := ρ.isProper_boundaryComponent_of_prestableFamily ℂ hΦ
   let := ρ.isCurveOver_boundaryComponent ℂ hΦ hdim (b.detDualEquiv_self _)
     (ρ.surjective_detCharacter b)
-  rw [← ρ.boundaryNormalizationComponentIso_hom_boundaryComponentι hΦ,
-    ← pullback_comp, eulerDegree_pullback_of_isIso e.hom (comp_over e.hom S)]
+  have he : e.hom ≫ component[ρ] = ((C).blowupComponent
+      (Φ.boundaryNormalizationComponentEquivOfIso ℂ hΦ (eD) ρ)).ι ≫ ν := by
+    change ((ρ.boundaryNormalizationComponentIsoOfIso ℂ hΦ (eD)).hom ≫ E.hom) ≫
+      E.inv ≫ ρ.boundaryComponentι ℂ hΦ ≫ (eD).hom = _
+    rw [Category.assoc, Iso.hom_inv_id_assoc,
+      Ray.boundaryNormalizationComponentIsoOfIso_hom_boundaryComponentι]
+  rw [← he, ← pullback_comp, eulerDegree_pullback_of_isIso e.hom (comp_over e.hom S)]
   let R := (Φ.rayBoundaryIdeal hΦ ρ).subscheme
+  let : IsProper (R ↘ S) := by
+    rw [← CategoryTheory.comp_over E.inv S]
+    infer_instance
   let : R.IsCurveOver ℂ := Scheme.isCurveOver_iff.mpr ⟨inferInstance, inferInstance,
     ((Scheme.homeoOfIso E).symm.isHomeomorph.topologicalKrullDim_eq).trans
       (Scheme.IsCurveOver.topologicalKrullDim_eq_one (X := R') ℂ)⟩
@@ -160,10 +176,6 @@ private theorem orderedRestriction_mem_ker (c : Fin n → ℂˣ) (x : K) :
         (a.property.pullback_mk_toInvertibleSheaf (a.property.comap (eD).inv)).symm
     have hover : E.inv ≫ R' ↘ S = R ↘ S := by
       rw [← CategoryTheory.comp_over E.hom S, Iso.inv_hom_id_assoc]
-    let : PrestableFamily ((Φ.toricBoundaryIdeal ℂ inferInstance).subscheme ↘ S) := by
-      rw [← CategoryTheory.comp_over (eD).hom S]
-      exact (MorphismProperty.cancel_left_of_respectsIso @PrestableFamily
-        (eD).hom _).2 inferInstance
     have hcomp : component[ρ] ≫ (eD).inv = E.inv ≫ ρ.boundaryComponentι ℂ hΦ := by
       simp only [E, Category.assoc, Iso.hom_inv_id, Category.comp_id]
     rw [hL, pullback_comp, hcomp, ← pullback_comp, eulerDegree_pullback_of_isIso E.inv hover]
@@ -274,7 +286,8 @@ theorem pairwise_disjoint_internalCenters_of_orderedBoundaryPeriod_injective {c 
 
 variable (r : ZMod a ≃ Φ.Ray)
   (hcomp : ∀ j, (Φ.boundaryIdeal inferInstance).subscheme.dualGraphVertexEquiv p (B.vertex j) =
-    Φ.boundaryNormalizationComponentEquiv hΦ (r j))
+    Φ.boundaryNormalizationComponentEquivOfIso ℂ hΦ
+      (Φ.boundarySubschemeComplexIso inferInstance) (r j))
   (hdet : ∀ j, b.detDualEquiv (r j).primitiveGenerator (r (j + 1)).primitiveGenerator = 1)
   (hnodes : ∀ j, ∃ σ : Φ.cones, (r j).toCone ≤ σ ∧ (r (j + 1)).toCone ≤ σ ∧
     (Φ.boundaryIdeal inferInstance).subschemeι
@@ -288,8 +301,15 @@ theorem orderedBoundaryPeriod_div (c d : Fin n → ℂˣ) (x : K) :
     orderedBoundaryPeriod hΦ b s B c (Multiplicative.ofAdd x) /
       orderedBoundaryPeriod hΦ b s B d (Multiplicative.ofAdd x) =
         ∏ j, (d j / c j) ^ (x : Fin n → ℤ) j := by
-  obtain ⟨L, hL, hperiod⟩ := exists_prod_internalCenterRatio_nodalPicardCycleMulEquiv hΦ r
-    B.endpoint_eq hcomp b hdet hnodes s c d (x : Fin n → ℤ)
+  obtain ⟨L, hL, hperiod⟩ := exists_prod_internalCenterRatio_nodalPicardCycleMulEquivOfIso ℂ hΦ
+    Φ.finiteFanSchemeComplexIso (eD) (Φ.boundarySubschemeComplexIso_hom_subschemeι inferInstance)
+    B r (fun j ↦ (B.component_apply j).trans (hcomp j)) b hdet
+    (fun j ↦ by
+      obtain ⟨σ, h₀, h₁, hp⟩ := hnodes j
+      rw [← Φ.distinguishedSection_comp_finiteFanSchemeComplexIso_hom σ,
+        Scheme.Hom.comp_apply _ _ (show Spec (.of ℂ) from IsLocalRing.closedPoint ℂ)] at hp
+      exact ⟨σ, h₀, h₁, hp⟩)
+    s c d (x : Fin n → ℤ)
   have hratio : orderedBoundaryRestriction hΦ b s c (Multiplicative.ofAdd x) /
       orderedBoundaryRestriction hΦ b s d (Multiplicative.ofAdd x) = L := by
     apply Subtype.ext

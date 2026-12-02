@@ -77,7 +77,7 @@ theorem exists_oriented_numbering_of_contracted_toric_boundary
       (C : Scheme.NodalCycleNumbering (Empty.elim : Empty → (C₀ ↘ S).smoothLocus) m)
       (A : Scheme.NodalCycleNumbering (Empty.elim : Empty → (D.subscheme ↘ S).smoothLocus) n)
       (g : C₀ ⟶ D.subscheme),
-      Φ.rayEquivOfNodalCycleNumbering hΦ C = v ∧
+      Φ.rayEquivOfNodalCycleNumberingOfIso ℂ hΦ (Φ.boundarySubschemeComplexIso h₀) C = v ∧
       ((D.comap T.toBase).radical).comap e.hom = B ∧
       g ≫ D.subschemeι = J ≫ π ∧ g.IsOver S ∧ g.IsOrientedCycleSubdivision C A ∧
       ∀ j : Fin n, π ((prime[a j]).val) = (A.boundaryPrimeEquiv hD (ZMod.finEquiv n j)).val := by

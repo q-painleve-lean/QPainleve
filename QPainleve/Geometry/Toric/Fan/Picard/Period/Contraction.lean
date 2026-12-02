@@ -9,6 +9,7 @@ public import QPainleve.Geometry.Toric.Fan.Picard.Contraction.Numbering
 public import QPainleve.Geometry.Toric.Fan.Picard.Period.ToricReconstruction
 
 import QPainleve.AlgebraicGeometry.Chow.Isomorphism
+import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.Geometry.Toric.Fan.Picard.Orthogonal
 import QPainleve.Geometry.Toric.Fan.Projectivity
 import TauCeti.Algebra.Group.FreeAbelianCharacter
@@ -282,8 +283,10 @@ theorem exists_iso_of_signed_boundary_period_of_toric_contractions
   let := hperf e.symm (by simpa only [Iso.symm_inv] using hp₀)
   exact exists_iso_of_signed_boundary_period_of_toric_presentations hΦ hΨ b₀ b₁ r₀ r₁ χ χ' C₀ C₁
     (fun k ↦ ⟨hpos' k, by obtain ⟨σ, h₁, h₂, -⟩ := hnodes' k; exact ⟨σ.val, h₁, h₂⟩⟩)
-    (fun k ↦ (Φ.boundaryNormalizationComponentEquiv_rayEquivOfNodalCycleNumbering hΦ C₀ k).symm)
-    (fun k ↦ (Ψ.boundaryNormalizationComponentEquiv_rayEquivOfNodalCycleNumbering hΨ C₁ k).symm)
+    (fun k ↦ (Φ.boundaryNormalizationComponentEquivOfIso_rayEquivOfNodalCycleNumberingOfIso ℂ hΦ
+      (Φ.boundarySubschemeComplexIso inferInstance) C₀ k).symm)
+    (fun k ↦ (Ψ.boundaryNormalizationComponentEquivOfIso_rayEquivOfNodalCycleNumberingOfIso ℂ hΨ
+      (Ψ.boundarySubschemeComplexIso inferInstance) C₁ k).symm)
     e.symm e'.symm A A' hc hc' hpos
     (fun k ↦ by obtain ⟨σ, h₁, h₂, hn⟩ := hnodes k; exact ⟨σ.val, h₁, h₂, hn⟩) hT hT'
     (by simpa only [Iso.symm_inv, Category.assoc, algebraicRealization_over] using hp₀)

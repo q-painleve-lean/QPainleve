@@ -93,7 +93,8 @@ class. In each model the labeled centers have disjoint supports on the toric bou
 theorem exists_root_avoiding_ordered_boundary_periods
     (r : ZMod a ≃ Φ.Ray)
     (hr : ∀ j, (C).dualGraphVertexEquiv p (A.vertex j) =
-      Φ.boundaryNormalizationComponentEquiv hΦ (r j))
+      Φ.boundaryNormalizationComponentEquivOfIso ℂ hΦ
+        (Φ.boundarySubschemeComplexIso inferInstance) (r j))
     (hdet : ∀ j, b.detDualEquiv (r j).primitiveGenerator (r (j + 1)).primitiveGenerator = 1)
     (hnodes : ∀ j, ∃ σ : Φ.cones, (r j).toCone ≤ σ ∧ (r (j + 1)).toCone ≤ σ ∧
       (Φ.boundaryIdeal inferInstance).subschemeι ((C).dualGraphEdgeEquiv p (A.edge j)).val =

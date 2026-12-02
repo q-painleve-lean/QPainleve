@@ -71,7 +71,8 @@ structure CompleteToricPresentation (b : Basis (Fin 2) ℤ N) (r : ℕ)
   /-- The ray order agrees with the numbering of the normalized curve. -/
   component_eq (j : ZMod length) :
     letI := complete.nonempty_cones
-    cycle.component j = fan.boundaryNormalizationComponentEquiv regular (rayOrder j)
+    cycle.component j = fan.boundaryNormalizationComponentEquivOfIso ℂ regular
+      (fan.boundarySubschemeComplexIso inferInstance) (rayOrder j)
   /-- Consecutive rays in the positive order span regular two-dimensional cones. -/
   positive (j : ZMod length) :
     b.detDualEquiv (rayOrder j).primitiveGenerator (rayOrder (j + 1)).primitiveGenerator = 1 ∧
@@ -137,12 +138,15 @@ theorem rayEquivOfNodalCycleNumbering_eq_rayOrder
     letI := Q.complete.nonempty_cones
     letI := Q.prestable
     letI := Q.neZero
-    Q.fan.rayEquivOfNodalCycleNumbering Q.regular Q.cycle = Q.rayOrder := by
+    Q.fan.rayEquivOfNodalCycleNumberingOfIso ℂ Q.regular
+      (Q.fan.boundarySubschemeComplexIso inferInstance) Q.cycle = Q.rayOrder := by
   let := Q.complete.nonempty_cones
   let := Q.prestable
   let := Q.neZero
-  refine Equiv.ext fun j ↦ (Q.fan.boundaryNormalizationComponentEquiv Q.regular).injective ?_
-  rw [Fan.boundaryNormalizationComponentEquiv_rayEquivOfNodalCycleNumbering, Q.component_eq]
+  refine Equiv.ext fun j ↦ (Q.fan.boundaryNormalizationComponentEquivOfIso ℂ Q.regular
+    (Q.fan.boundarySubschemeComplexIso inferInstance)).injective ?_
+  rw [Fan.boundaryNormalizationComponentEquivOfIso_rayEquivOfNodalCycleNumberingOfIso,
+    Q.component_eq]
 
 /-- The numbered node is the toric fixed point of the cone between its consecutive rays. -/
 theorem exists_cone_of_numbered_node (Q : CompleteToricPresentation i b r L γ)
@@ -159,10 +163,19 @@ theorem exists_cone_of_numbered_node (Q : CompleteToricPresentation i b r L γ)
   let := Q.prestable
   let := Q.neZero
   obtain ⟨_, -, _, hnodes⟩ :=
-    Q.fan.exists_positive_ray_numbering_of_nodalCycleNumbering b Q.regular Q.complete Q.cycle
+    Q.fan.exists_positive_ray_numbering_of_boundaryIso ℂ Q.regular
+      (Q.fan.boundarySubschemeComplexIso inferInstance) Q.cycle b Q.complete
   rw [Q.rayEquivOfNodalCycleNumbering_eq_rayOrder] at hnodes
   obtain ⟨σ, h₀, h₁, hpoint⟩ := hnodes j
-  exact ⟨σ.val, h₀, h₁, hpoint⟩
+  refine ⟨σ.val, h₀, h₁, ?_⟩
+  let e := Q.fan.boundarySubschemeComplexIso Q.complete.nonempty_cones
+  have he (x : _) : e.hom (e.inv x) = x := (Scheme.homeoOfIso e).apply_symm_apply x
+  have hp := congrArg Q.fan.finiteFanSchemeComplexIso.hom hpoint
+  change ((Q.fan.toricBoundaryIdeal ℂ _).subschemeι ≫ Q.fan.finiteFanSchemeComplexIso.hom)
+      (e.inv _) = _ at hp
+  rw [← Q.fan.distinguishedSection_comp_finiteFanSchemeComplexIso_hom,
+    Scheme.Hom.comp_apply _ _ (show Spec (.of ℂ) from IsLocalRing.closedPoint ℂ)]
+  rwa [← Q.fan.boundarySubschemeComplexIso_hom_subschemeι, Scheme.Hom.comp_apply, he] at hp
 
 /-- A nodal contraction of a marked toric fiber supplies a nodal model at its center. -/
 theorem hasNodalModel_of_contraction (Q : CompleteToricPresentation i b r L γ)

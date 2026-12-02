@@ -227,14 +227,19 @@ theorem exists_subdivision_family {C : Type*} (χ : C → Multiplicative (Fin r 
             IsNodalBoundaryTower Dₘ[P t] ((P t).surface ↘ S) (𝟙 _) R ∧
             q.projection = e.inv ≫ R.toBase ∧ q.boundaryMap = β ≫ (p t).boundaryMap := by
   have hN := (Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)
-  have hD := Φ.isEffectiveCartier_boundaryIdeal hΦ hc.nonempty_cones
+  let : Nonempty Φ.cones := hc.nonempty_cones
+  have hD := Φ.isEffectiveCartier_toricBoundaryIdeal ℂ hΦ
+  let eΦ := Φ.boundarySubschemeComplexIso hΦ₀
+  let eΨ := Ψ.boundarySubschemeComplexIso hΨ₀
   obtain ⟨hpre, l, hl, hnumbering⟩ :=
-    h.exists_isOrientedCycleSubdivision_boundaryMap (δ := δ) T hΦ hΨ hD hN
+    h.exists_isOrientedCycleSubdivision_boundaryMapOfIso ℂ (δ := δ) hΦ hΨ eΦ eΨ T hD hN
   let : PrestableFamily (D[Ψ,hΨ₀] ↘ S) := hpre
   refine ⟨hpre, l, hl, ?_⟩
   intro a'
   obtain ⟨U, hU⟩ := hnumbering a'
-  obtain ⟨o', ho'⟩ := h.exists_componentGenericPoint_lift T hΦ hΨ U o
+  rw [← h.boundaryMap_eq_comp_toricBoundaryMap] at hU
+  obtain ⟨o', ho'⟩ := h.exists_componentGenericPointOfIso_lift ℂ hΦ hΨ eΦ eΨ T U o
+  rw [← h.boundaryMap_eq_comp_toricBoundaryMap] at ho'
   exact ⟨U, o', hU, ho',
     subdivision_family_of_orientedCycleSubdivision h χ P p hΨ hP U o' hU ho'⟩
 
@@ -251,14 +256,16 @@ theorem exists_positive_subdivision_family {C : Type*} (χ : C → Multiplicativ
       IsNodalBoundaryTower Dₘ[P t] ((P t).surface ↘ S) (𝟙 _) R ∧
         (p t).projection = e.inv ≫ R.toBase)
     (u : ZMod m ≃ Φ.Ray)
-    (hu : ∀ j, T.component j = Φ.boundaryNormalizationComponentEquiv hΦ (u j))
+    (hu : ∀ j, T.component j = Φ.boundaryNormalizationComponentEquivOfIso ℂ hΦ
+      (Φ.boundarySubschemeComplexIso inferInstance) (u j))
     (hpos : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
       ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ) :
     ∃ (hpre : PrestableFamily (D[Ψ,hΨ₀] ↘ S)) (l : ℕ) (_ : NeZero l),
       letI := hpre
       ∀ a' : δ → (D[Ψ,hΨ₀] ↘ S).smoothLocus,
         ∃ (U : Scheme.NodalCycleNumbering a' l) (o' : ZMod l) (v : ZMod l ≃ Ψ.Ray),
-          (∀ j, U.component j = Ψ.boundaryNormalizationComponentEquiv hΨ (v j)) ∧
+          (∀ j, U.component j = Ψ.boundaryNormalizationComponentEquivOfIso ℂ hΨ
+            (Ψ.boundarySubschemeComplexIso inferInstance) (v j)) ∧
           (∀ j, b.detDualEquiv (v j).primitiveGenerator (v (j + 1)).primitiveGenerator = 1 ∧
             ∃ σ : Ψ.cones, (v j).toCone ≤ σ ∧ (v (j + 1)).toCone ≤ σ) ∧
           (β).IsOrientedCycleSubdivision U T ∧
@@ -268,12 +275,16 @@ theorem exists_positive_subdivision_family {C : Type*} (χ : C → Multiplicativ
             (e : Y ≅ (internalBlowupTower b (h.liftRay ∘ s) (centers(χ t))).1),
             IsNodalBoundaryTower Dₘ[P t] ((P t).surface ↘ S) (𝟙 _) R ∧
             q.projection = e.inv ≫ R.toBase ∧ q.boundaryMap = β ≫ (p t).boundaryMap := by
-  obtain ⟨hpre, l, hl, hnumbering⟩ :=
-    h.exists_positive_boundary_subdivision_numbering b hΦ hΨ hc T u hu hpos (u o)
+  let eΦ := Φ.boundarySubschemeComplexIso hΦ₀
+  let eΨ := Ψ.boundarySubschemeComplexIso hΨ₀
+  obtain ⟨hpre, l, hl, hnumbering⟩ := h.exists_positive_boundary_subdivision_numberingOfIso ℂ
+    (δ := δ) hΦ hΨ eΦ eΨ T b hc u hu hpos (u o)
   let : PrestableFamily (D[Ψ,hΨ₀] ↘ S) := hpre
   refine ⟨hpre, l, hl, fun a' ↦ ?_⟩
   obtain ⟨U, v, hU, -, hv, hpos'⟩ := hnumbering a'
-  obtain ⟨o', ho'⟩ := h.exists_componentGenericPoint_lift T hΦ hΨ U o
+  rw [← h.boundaryMap_eq_comp_toricBoundaryMap] at hU
+  obtain ⟨o', ho'⟩ := h.exists_componentGenericPointOfIso_lift ℂ hΦ hΨ eΦ eΨ T U o
+  rw [← h.boundaryMap_eq_comp_toricBoundaryMap] at ho'
   exact ⟨U, o', v, hv, hpos', hU, ho',
     subdivision_family_of_orientedCycleSubdivision h χ P p hΨ hP U o' hU ho'⟩
 

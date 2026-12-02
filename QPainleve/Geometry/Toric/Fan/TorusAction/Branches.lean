@@ -9,6 +9,9 @@ public import QPainleve.AlgebraicGeometry.Curves.Node.CycleAction
 public import QPainleve.Geometry.Toric.Fan.Boundary.Branches
 public import QPainleve.Geometry.Toric.Fan.TorusAction.Automorphism
 
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.FieldTheory.IsSepClosed
+
 import QPainleve.Geometry.Toric.Fan.Boundary.Automorphism
 
 /-!
@@ -53,10 +56,27 @@ reduced boundary of a complete regular toric surface. -/
 theorem branchSchemeIso_boundaryTranslation (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
     (hdim : Module.finrank ℤ N = 2) (χ : Chars) :
     (boundaryTranslationAt[Φ,χ]).branchSchemeIso (R := ℂ) =
-      Iso.refl (Scheme.branchScheme ℂ C) :=
-  branchSchemeIso_eq_refl_of_comap_rayBoundaryIdeal_eq hΦ (translation[Φ,χ])
-    (boundaryTranslationAt[Φ,χ]) (boundarySubschemeComplexIso_translation_comp_subschemeι χ)
-    (Φ.comap_rayBoundaryIdeal_conjugate_torusTranslation_hom hΦ χ) hc hdim
+      Iso.refl (Scheme.branchScheme ℂ C) := by
+  let e := Φ.boundarySubschemeComplexIso h₀
+  let t := Φ.boundaryTranslation ℂ χ
+  let := Φ.prestableFamily_of_boundaryIso ℂ e
+  let : e.symm.hom.IsOver base := inferInstanceAs (e.inv.IsOver base)
+  let : (e.symm ≪≫ e).hom.IsOver base := by
+    rw [Iso.trans_hom]
+    infer_instance
+  have ht := branchSchemeIso_eq_refl_of_comap_rayBoundaryIdeal_eq ℂ hΦ
+    (Φ.torusTranslationIso ℂ χ) t (Φ.boundaryTranslation_hom_subschemeι ℂ χ)
+    (Φ.comap_rayBoundaryIdeal_torusTranslation_hom ℂ hΦ χ) hc hdim
+  have he (f : C ≅ C) [f.hom.IsOver base] (hf : f = Iso.refl C) :
+      f.branchSchemeIso (R := ℂ) = Iso.refl (Scheme.branchScheme ℂ C) := by
+    subst f
+    exact Iso.branchSchemeIso_refl
+  calc
+    _ = e.symm.branchSchemeIso (R := ℂ) ≪≫ t.branchSchemeIso ≪≫ e.branchSchemeIso := by
+      rw [← Iso.branchSchemeIso_trans, ← Iso.branchSchemeIso_trans]
+    _ = (e.symm ≪≫ e).branchSchemeIso (R := ℂ) := by
+      rw [ht, Iso.refl_trans, Iso.branchSchemeIso_trans]
+    _ = _ := he _ (Iso.symm_self_id e)
 
 /-- Torus translation induces the identity on any numbering of the toric boundary cycle. -/
 theorem boundaryCycleAction_boundaryTranslation

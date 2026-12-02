@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Fan.Picard.Presentation
+public import QPainleve.Geometry.Toric.Fan.Picard.FiniteFanScheme
 
 import Mathlib.LinearAlgebra.Dimension.RankNullity
 import TauCeti.LinearAlgebra.Dual.Basis
@@ -26,7 +27,9 @@ namespace TauCeti.Toric.Fan
 
 section Character
 
-variable {N V : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
+universe u
+
+variable {N : Type u} {V : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {Φ : Fan i}
 
 /-- On a complete fan, the coefficients of a character's divisor determine the character. -/
@@ -38,6 +41,35 @@ theorem characterToRayDivisor_injective (hc : Φ.IsComplete) :
   intro ρ
   exact le_of_eq (by simpa using (congrFun hm ρ).symm)
 
+private theorem finrank_add_finrank_eq_natCard_ray
+    {P : Type*} [AddCommGroup P] (hc : Φ.IsComplete)
+    (g : (Φ.Ray → ℤ) →ₗ[ℤ] P) (hg : Function.Surjective g)
+    (hex : Function.Exact Φ.characterToRayDivisor.toIntLinearMap g) :
+    Module.finrank ℤ P + Module.finrank ℤ N = Nat.card Φ.Ray := by
+  let := hc.nonempty_cones
+  let := Φ.lattice.free
+  let := Fintype.ofFinite Φ.Ray
+  let f := Φ.characterToRayDivisor.toIntLinearMap
+  have hf : Function.Injective f := characterToRayDivisor_injective hc
+  have h := g.ker.finrank_quotient_add_finrank
+  rw [(g.quotKerEquivOfSurjective hg).finrank_eq, LinearMap.exact_iff.mp hex,
+    ← (LinearEquiv.ofInjective f hf).finrank_eq,
+    (addMonoidHomLequivInt (A := N) (B := ℤ) ℤ).finrank_eq,
+    TauCeti.Module.dual_finrank_eq] at h
+  simpa [Nat.card_eq_fintype_card] using h
+
+variable (R : Type u) [CommRing R] [IsDomain R] [IsNoetherianRing R]
+  [UniqueFactorizationMonoid R] in
+/-- For a complete regular fan, Picard rank plus lattice rank is the number of rays. -/
+theorem finrank_picard_finiteFanScheme_add_finrank_eq_natCard_ray
+    (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) :
+    Module.finrank ℤ (Additive (LineBundleClass (Φ.finiteFanScheme R))) +
+      Module.finrank ℤ N = Nat.card Φ.Ray := by
+  let := hc.nonempty_cones
+  exact finrank_add_finrank_eq_natCard_ray hc (Φ.rayChartDivisorToPicard R hΦ).toIntLinearMap
+    (Φ.rayChartDivisorToPicard_surjective R hΦ)
+    (Φ.exact_characterToRayDivisor_rayChartDivisorToPicard R hΦ)
+
 end Character
 
 variable {N : Type} {V : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
@@ -48,19 +80,8 @@ theorem finrank_picard_add_finrank_eq_natCard_ray (hΦ : Φ.IsRegular) (hc : Φ.
     Module.finrank ℤ (Additive (LineBundleClass Φ.algebraicRealization)) +
       Module.finrank ℤ N = Nat.card Φ.Ray := by
   let := hc.nonempty_cones
-  let := Φ.lattice.free
-  let := Fintype.ofFinite Φ.Ray
-  let f := Φ.characterToRayDivisor.toIntLinearMap
-  let g := (Φ.rayDivisorToPicard hΦ).toIntLinearMap
-  have hf : Function.Injective f := characterToRayDivisor_injective hc
-  have hg : Function.Surjective g := Φ.rayDivisorToPicard_surjective hΦ
-  have hex : Function.Exact f g := Φ.exact_characterToRayDivisor_rayDivisorToPicard hΦ
-  have h := g.ker.finrank_quotient_add_finrank
-  rw [(g.quotKerEquivOfSurjective hg).finrank_eq, LinearMap.exact_iff.mp hex,
-    ← (LinearEquiv.ofInjective f hf).finrank_eq,
-    (addMonoidHomLequivInt (A := N) (B := ℤ) ℤ).finrank_eq,
-    TauCeti.Module.dual_finrank_eq] at h
-  simpa [Nat.card_eq_fintype_card] using h
+  exact finrank_add_finrank_eq_natCard_ray hc (Φ.rayDivisorToPicard hΦ).toIntLinearMap
+    (Φ.rayDivisorToPicard_surjective hΦ) (Φ.exact_characterToRayDivisor_rayDivisorToPicard hΦ)
 
 end TauCeti.Toric.Fan
 

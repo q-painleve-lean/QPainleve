@@ -70,7 +70,8 @@ theorem exists_numbered_toric_model_of_boundary_contraction
       ∃ (e : M.1 ≅ Y) (eB : C[hc] ≅ D.subscheme) (hover : eB.hom.IsOver S)
         (B : Scheme.NodalCycleNumbering (Empty.elim : Empty → (C[hc] ↘ S).smoothLocus) m),
         let := hover
-        let u := Φ.rayEquivOfNodalCycleNumbering hΦ B
+        let u := Φ.rayEquivOfNodalCycleNumberingOfIso ℂ hΦ
+          (Φ.boundarySubschemeComplexIso inferInstance) B
         (b' = b ∨ b' = b.reindex (Equiv.swap 0 1)) ∧
         (∀ j, b'.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1) ∧
         (∀ j, ∃ σ : {σ : Φ.cones // Nat.card (ToricRay σ.val) = 2},
@@ -112,7 +113,8 @@ theorem exists_numbered_toric_model_of_boundary_contraction
       using eB.symm.boundaryCycleAction_symm A B
   -- Read the centers in the frame oriented by the transported boundary numbering.
   obtain ⟨b', hb', hpos, hnodes⟩ :=
-    Φ.exists_positive_ray_numbering_of_nodalCycleNumbering b hΦ hc B
+    Φ.exists_positive_ray_numbering_of_boundaryIso ℂ hΦ
+      (Φ.boundarySubschemeComplexIso inferInstance) B b hc
   obtain ⟨s, c, e, eB', hLift, hbase, heB, heD, hexc⟩ :=
     exists_ordered_toric_model_of_boundary_contraction b' hΦ hc (X ↘ S)
       hT d a ha hB v hv hinj hcenters
@@ -131,12 +133,25 @@ theorem exists_numbered_toric_model_of_boundary_contraction
   have hOver : e.hom ≫ (Y ↘ S) = M.2.toTower.toBase ≫ Φ.algebraicRealizationStructureMap := by
     rw [← hbase, ← Category.assoc d.hom, comp_over (d.hom ≫ T.toBase) S]
   have hboundary : eB.hom ≫ D.subschemeι = M.2.boundaryι ≫ e.hom := heq ▸ heB
-  refine ⟨inferInstance, b', s, c, e, eB, inferInstance, B, hb', hpos, hnodes, hLift, hOver,
+  refine ⟨inferInstance, b', s, c, e, eB, inferInstance, B, hb', hpos, ?_, hLift, hOver,
     hboundary, heD, hact, hexc, fun j ↦ ?_⟩
-  have hj : eB.hom (B.componentGenericPoint j) = A.componentGenericPoint j := by
-    simpa only [hact, map_one, Equiv.Perm.one_apply] using eB.apply_componentGenericPoint B A j
-  have hcomponent := boundaryNormalizationComponentEquiv_rayEquivOfNodalCycleNumbering hΦ B j
-  exact pullback_numbered_boundaryPrime_eq_strictRayBoundaryClass b' hΦ s c B A hD e eB
-    hboundary _ j j hcomponent.symm hj
+  · intro j
+    obtain ⟨σ, h₀, h₁, hp⟩ := hnodes j
+    refine ⟨σ, h₀, h₁, ?_⟩
+    let d := Φ.boundarySubschemeComplexIso hc.nonempty_cones
+    have hd (x : C[hc]) : d.hom (d.inv x) = x := (Scheme.homeoOfIso d).apply_symm_apply x
+    have h := congrArg Φ.finiteFanSchemeComplexIso.hom hp
+    change ((Φ.toricBoundaryIdeal ℂ _).subschemeι ≫ Φ.finiteFanSchemeComplexIso.hom)
+        (d.inv _) = _ at h
+    rw [← Φ.distinguishedSection_comp_finiteFanSchemeComplexIso_hom,
+      Scheme.Hom.comp_apply _ _ (show Spec (.of ℂ) from IsLocalRing.closedPoint ℂ)]
+    rwa [← Φ.boundarySubschemeComplexIso_hom_subschemeι, Scheme.Hom.comp_apply, hd] at h
+  · have hj : eB.hom (B.componentGenericPoint j) = A.componentGenericPoint j := by
+      simpa only [hact, map_one, Equiv.Perm.one_apply] using eB.apply_componentGenericPoint B A j
+    have hcomponent :=
+      boundaryNormalizationComponentEquivOfIso_rayEquivOfNodalCycleNumberingOfIso ℂ (Φ := Φ) hΦ
+        (Φ.boundarySubschemeComplexIso inferInstance) B j
+    exact pullback_numbered_boundaryPrime_eq_strictRayBoundaryClass b' hΦ s c B A hD e eB
+      hboundary _ j j hcomponent.symm hj
 
 end TauCeti.Toric.Fan

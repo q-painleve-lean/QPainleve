@@ -145,8 +145,15 @@ geometric realization of the typed mutation step. The Picard pullback is the int
 mutation isometry. The action on numbered branches is rotation by the unique index
 whose boundary class pulls back to the class of source component zero. -/
 theorem exists_mutate
-    (hr₀ : ∀ j, T₀.component j = Φ.boundaryNormalizationComponentEquiv hΦ (r₀ j))
-    (hr₁ : ∀ j, T₁.component j = (Ψ).boundaryNormalizationComponentEquiv (hΨ) (r₁ j))
+    (hr₀ : ∀ j, T₀.component j = Φ.boundaryNormalizationComponentEquivOfIso ℂ hΦ
+      (Φ.boundarySubschemeComplexIso inferInstance) (r₀ j))
+    (hr₁ : ∀ j, T₁.component j = Fan.boundaryNormalizationComponentEquivOfIso ℂ
+      (Φ.mutationFan b (s k).primitiveGenerator_ne_zero
+        (s k).hull_primitiveGenerator_mem hOpp) (h₀ := hΨ₀)
+      ((Φ.isRegular_mutationFan_iff b (s k).primitiveGenerator_ne_zero
+        (s k).hull_primitiveGenerator_mem hOpp).mpr hΦ)
+      ((Φ.mutationFan b (s k).primitiveGenerator_ne_zero
+        (s k).hull_primitiveGenerator_mem hOpp).boundarySubschemeComplexIso hΨ₀) (r₁ j))
     (hAdjacent : b.detDualEquiv (r₀ 0).primitiveGenerator (r₀ 1).primitiveGenerator = 1 ∧
       ∃ σ : Φ.cones, (r₀ 0).toCone ≤ σ ∧ (r₀ 1).toCone ≤ σ)
     (hPositive : ∀ j, b.detDualEquiv (r₁ j).primitiveGenerator

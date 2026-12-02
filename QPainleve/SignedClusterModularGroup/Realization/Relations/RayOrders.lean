@@ -60,7 +60,8 @@ variable {N V L : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V] [AddCom
   {M : MarkedSurface ℂ n B (Spec (CommRingCat.of (LaurentRing ℂ (Fin r))))}
   (p : ContractedToricFiber b s hΦ T origin μ c M) (hD : D[M].IsEffectiveCartier)
 
-local notation "rayAt" => Φ.rayFinEquivOfNodalCycleNumbering hΦ T origin
+local notation "rayAt" => Φ.rayFinEquivOfNodalCycleNumberingOfIso ℂ hΦ
+  (Φ.boundarySubschemeComplexIso inferInstance) T origin
 
 /-- The determinant table computed from the surviving offsets and integer coordinates
 is the order table of the numbered components of the marked surface. -/

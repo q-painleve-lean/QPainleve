@@ -56,8 +56,10 @@ local instance instPrestableCoordinateRelationBoundary :
   Q.prestable
 
 local notation "raysFromOrigin" =>
-  Q.fan.rayEquivOfNodalCycleNumbering Q.regular (Q.cycle.rotate Q.origin)
-local notation "rayAt" => Q.fan.rayFinEquivOfNodalCycleNumbering Q.regular Q.cycle Q.origin
+  Q.fan.rayEquivOfNodalCycleNumberingOfIso ℂ Q.regular
+    (Q.fan.boundarySubschemeComplexIso inferInstance) (Q.cycle.rotate Q.origin)
+local notation "rayAt" => Q.fan.rayFinEquivOfNodalCycleNumberingOfIso ℂ Q.regular
+  (Q.fan.boundarySubschemeComplexIso inferInstance) Q.cycle Q.origin
 local notation "fiber[" M "," c "]" =>
   ContractedToricFiber b Q.rays Q.regular Q.cycle Q.origin Q.inclusion χ[c] M
 
@@ -94,13 +96,13 @@ theorem rayBoundarySelfIntersection_eq_of_rayCoordinates
         (raysFromOrigin (j + 1)).primitiveGenerator = 1 ∧
       ∃ σ : Q.fan.cones, (raysFromOrigin j).toCone ≤ σ ∧
         (raysFromOrigin (j + 1)).toCone ≤ σ := by
-    simpa only [Fan.rayEquivOfNodalCycleNumbering_rotate_apply,
+    simpa only [Fan.rayEquivOfNodalCycleNumberingOfIso_rotate_apply,
       Q.rayEquivOfNodalCycleNumbering_eq_rayOrder, add_right_comm j 1 Q.origin] using
       Q.positive (j + Q.origin)
   have hcoords : ray ∘ (ZMod.finEquiv Q.length).symm =
       fun j k ↦ b.repr (raysFromOrigin j).primitiveGenerator k := by
     funext j
-    simp only [Function.comp_apply, hray, Fan.rayFinEquivOfNodalCycleNumbering_apply,
+    simp only [Function.comp_apply, hray, Fan.rayFinEquivOfNodalCycleNumberingOfIso_apply,
       RingEquiv.apply_symm_apply]
   rw [hcoords]
   exact Q.fan.rayBoundarySelfIntersection_eq_of_positiveRayCoordinates
