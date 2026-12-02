@@ -14,6 +14,7 @@ import QPainleve.Geometry.Toric.Fan.Separated
 import TauCeti.Algebra.Bialgebra.MonoidAlgebra.Equiv
 import TauCeti.AlgebraicGeometry.IdealSheaf.Comap
 import TauCeti.AlgebraicGeometry.IdealSheaf.VanishingIdeal
+import TauCeti.Geometry.Toric.Algebraic.Fan.Normal
 
 /-!
 # Toric mutation on the complement of the pivot fiber

@@ -12,7 +12,6 @@ public import QPainleve.AlgebraicGeometry.Blowup.Projective.Line
 
 import TauCeti.AlgebraicGeometry.IdealSheaf.Locality
 import QPainleve.AlgebraicGeometry.IdealSheaf.Restriction
-import TauCeti.AlgebraicGeometry.IdealSheaf.VanishingIdeal
 import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
 import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Scaling
 
