@@ -11,7 +11,6 @@ public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Basic
 public import TauCeti.AlgebraicGeometry.IdealSheaf.VanishingIdeal
 
 import Mathlib.Algebra.BigOperators.Associated
-import QPainleve.AlgebraicGeometry.IdealSheaf.ClosedImmersion
 import QPainleve.AlgebraicGeometry.IdealSheaf.Restriction
 import QPainleve.AlgebraicGeometry.IdealSheaf.VanishingIdeal
 import TauCeti.Algebra.Regular.SMul
@@ -72,10 +71,8 @@ instance isReduced_toricBoundary (h₀ : Nonempty Φ.cones) :
 theorem toricBoundaryIdeal_le_ker_distinguishedSection (k : Type u) [Field k]
     (σ : Φ.cones) (h₀ : σ.val ≠ ⊥) :
     Φ.toricBoundaryIdeal k ⟨σ⟩ ≤ (Φ.distinguishedSection (R := k) σ).ker := by
-  let s := Φ.distinguishedSection (R := k) σ
-  rw [s.ker_eq_vanishingIdeal_support, ← le_support_iff_le_vanishingIdeal,
-    SetLike.coe_subset_coe.symm, Φ.support_toricBoundaryIdeal k,
-    s.support_ker, s.isClosedEmbedding.isClosed_range.closure_eq]
+  rw [toricBoundaryIdeal_def]
+  apply vanishingIdeal_le_ker_of_range_subset
   rintro _ ⟨x, rfl⟩ hx
   have hle := (Φ.distinguishedSection_mem_range_affineChartι_iff (R := k) σ
     ⟨⊥, Φ.bot_mem σ.property⟩ x).mp hx
