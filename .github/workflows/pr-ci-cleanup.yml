@@ -33,10 +33,10 @@ jobs:
           sparse-checkout: tauceti.toml
           sparse-checkout-cone-mode: false
           persist-credentials: false
-      - uses: q-painleve-lean/TauCetiTools/.github/actions/setup@90a51bf06d418608a2e17dd0d829dc1c5a178bf7
+      - uses: q-painleve-lean/TauCetiTools/.github/actions/setup@e6b6862afb2a934b24a99132bc37fcb0457640ea
         with:
           tools-repository: q-painleve-lean/TauCetiTools
-          tools-ref: 90a51bf06d418608a2e17dd0d829dc1c5a178bf7
+          tools-ref: e6b6862afb2a934b24a99132bc37fcb0457640ea
           project-directory: .
       - name: Cancel only builds whose live PR state makes them obsolete
         env:

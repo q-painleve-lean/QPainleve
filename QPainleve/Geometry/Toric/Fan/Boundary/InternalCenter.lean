@@ -12,6 +12,7 @@ public import QPainleve.LinearAlgebra.Determinant.Dual
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import TauCeti.AlgebraicGeometry.IdealSheaf.Section
+import TauCeti.AlgebraicGeometry.Morphisms.Smooth.Locus.Basic
 import TauCeti.AlgebraicGeometry.Morphisms.Smooth.Regular
 
 /-!
@@ -34,11 +35,6 @@ universe u
 
 variable {N : Type u} {V : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {Φ : Fan i}
-
-/-- The determinant character of a primitive ray generator takes every integral value. -/
-theorem Ray.surjective_detCharacter (ρ : Φ.Ray) (b : Module.Basis (Fin 2) ℤ N) :
-    Function.Surjective (b.detDualEquiv ρ.primitiveGenerator).toAddMonoidHom :=
-  b.surjective_detDualEquiv_of_isPrimitive ρ.primitiveGenerator_isPrimitive
 
 variable {k : Type u} [Field k] (b : Module.Basis (Fin 2) ℤ N)
 
@@ -117,10 +113,7 @@ theorem Ray.exists_closedPoint_formallySmooth_internalCenter (ρ : Φ.Ray) (c : 
       (ρ.internalCenter b c).val = ((boundary).subscheme.fromSpecResidueField p).ker := by
   let z := ρ.binomialCenterOnBoundary rankTwo (b.detDualEquiv_self ρ.primitiveGenerator)
     (ρ.surjective_detCharacter b) c
-  let j := ρ.orbitToBoundary k rankTwo (b.detDualEquiv_self ρ.primitiveGenerator)
-    (ρ.surjective_detCharacter b)
   have : IsClosedImmersion z := ρ.isClosedImmersion_binomialCenterOnBoundary rankTwo _ _ c
-  have : IsOpenImmersion j := ρ.isOpenImmersion_orbitToBoundary k rankTwo _ _
   obtain ⟨p, hp, hi⟩ := ρ.exists_closedPoint_ker_binomialCenterOnBoundary rankTwo
     (b.detDualEquiv_self _) (ρ.surjective_detCharacter b) c
   refine ⟨p, hp, ?_, (ρ.internalCenter_val b c).trans hi⟩
@@ -128,18 +121,10 @@ theorem Ray.exists_closedPoint_formallySmooth_internalCenter (ρ : Φ.Ray) (c : 
     rw [← z.isClosedEmbedding.isClosed_range.closure_eq, ← z.support_ker, hi,
       Scheme.support_ker_fromSpecResidueField_of_isClosed hp]
     exact Set.mem_singleton _
-  obtain ⟨q, rfl⟩ := ρ.range_binomialCenterOnBoundary_subset_range_orbitToBoundary rankTwo
+  have hs := ρ.range_binomialCenterOnBoundary_subset_smoothLocus (k := k) rankTwo
     (b.detDualEquiv_self _) (ρ.surjective_detCharacter b) c hzp
-  have : SmoothOfRelativeDimension 1 (j ≫ (boundary).subschemeι ≫
-      Φ.finiteFanSchemeToSpec k) :=
-    ρ.smoothOfRelativeDimension_orbitToBoundary k rankTwo _ _
-  have : Smooth (j ≫ (boundary).subschemeι ≫ Φ.finiteFanSchemeToSpec k) :=
-    SmoothOfRelativeDimension.smooth 1 _
-  apply (RingHom.FormallySmooth.respectsIso.cancel_right_isIso _ (j.stalkMap q)).mp
-  rw [← CommRingCat.hom_comp, ← Scheme.Hom.stalkMap_comp]
-  apply Scheme.Hom.mem_smoothLocus.mp
-  rw [Scheme.Hom.smoothLocus_eq_top]
-  exact TopologicalSpace.Opens.mem_top q
+  rw [← Φ.finiteFanScheme_over k, ← over_eq_subschemeι_comp]
+  exact Scheme.Hom.mem_smoothLocus.mp hs
 
 /-- The reduced toric boundary has a regular stalk at each binomial center. -/
 theorem Ray.isRegularLocalRing_stalk_of_mem_support_internalCenter (ρ : Φ.Ray) (c : kˣ)
@@ -147,23 +132,16 @@ theorem Ray.isRegularLocalRing_stalk_of_mem_support_internalCenter (ρ : Φ.Ray)
     IsRegularLocalRing ((boundary).subscheme.presheaf.stalk p) := by
   let z := ρ.binomialCenterOnBoundary rankTwo (b.detDualEquiv_self ρ.primitiveGenerator)
     (ρ.surjective_detCharacter b) c
-  let j := ρ.orbitToBoundary k rankTwo (b.detDualEquiv_self ρ.primitiveGenerator)
-    (ρ.surjective_detCharacter b)
   have : IsClosedImmersion z := ρ.isClosedImmersion_binomialCenterOnBoundary rankTwo _ _ c
-  have : IsOpenImmersion j := ρ.isOpenImmersion_orbitToBoundary k rankTwo _ _
   have hz : p ∈ Set.range z := by
     rwa [Ray.internalCenter_val, ← SetLike.mem_coe, Scheme.Hom.support_ker,
       z.isClosedEmbedding.isClosed_range.closure_eq] at hp
-  obtain ⟨q, rfl⟩ := ρ.range_binomialCenterOnBoundary_subset_range_orbitToBoundary rankTwo
-    (b.detDualEquiv_self ρ.primitiveGenerator) (ρ.surjective_detCharacter b) c hz
-  have : SmoothOfRelativeDimension 1 (j ≫ (boundary).subschemeι ≫
-      Φ.finiteFanSchemeToSpec k) :=
-    ρ.smoothOfRelativeDimension_orbitToBoundary k rankTwo _ _
-  have : Smooth (j ≫ (boundary).subschemeι ≫ Φ.finiteFanSchemeToSpec k) :=
-    SmoothOfRelativeDimension.smooth 1 _
-  exact (isRegularLocalRing_stalk_iff_of_isOpenImmersion j q).mpr
-    (isRegularLocalRing_stalk_of_smooth (j ≫ (boundary).subschemeι ≫
-      Φ.finiteFanSchemeToSpec k) q)
+  have hs := ρ.range_binomialCenterOnBoundary_subset_smoothLocus (k := k) rankTwo
+    (b.detDualEquiv_self _) (ρ.surjective_detCharacter b) c hz
+  let U := ((boundary).subscheme ↘ Spec (.of k)).smoothLocus
+  let q : U := ⟨p, hs⟩
+  exact (isRegularLocalRing_stalk_iff_of_isOpenImmersion U.ι q).mpr
+    (isRegularLocalRing_stalk_of_smooth (U.ι ≫ (boundary).subscheme ↘ Spec (.of k)) q)
 
 /-- An internal center restricts to an effective Cartier ideal on every ray divisor. -/
 theorem Ray.isEffectiveCartier_comap_internalCenter (ρ : Φ.Ray) (c : kˣ)

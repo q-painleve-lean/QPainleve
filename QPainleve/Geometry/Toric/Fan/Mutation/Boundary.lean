@@ -127,8 +127,7 @@ instance Ray.isOver_mutationBoundaryIso_hom :
     ρ.mutationBlowupIso_hom_comp_toBase, ρ.mutationSourceBoundaryι_blowupToBase_assoc]
 
 local notation "component[" A "," h "," R "," u "]" =>
-  Iso.inv (Fan.rayDivisorSubschemeComplexIso A R u) ≫ Ray.boundaryComponentι ℂ u R ≫
-    Iso.hom (Fan.boundarySubschemeComplexIso A h)
+  Fan.algebraicBoundaryComponentι (h₀ := h) A R u
 local notation "center[" A "," h "," u "," d "]" =>
   comapEffectiveCartier (Iso.inv (Fan.boundarySubschemeComplexIso A h)) (Ray.internalCenter b u d)
 

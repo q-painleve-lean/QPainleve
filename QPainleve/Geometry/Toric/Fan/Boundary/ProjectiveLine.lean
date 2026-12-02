@@ -7,11 +7,10 @@ module
 
 public import QPainleve.Geometry.Toric.Fan.Boundary.Component
 public import QPainleve.Geometry.Toric.BaseChange.Point.Basic
-public import QPainleve.Geometry.Toric.Fan.Point
 public import TauCeti.AlgebraicGeometry.Curves.Basic
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Scaling
 
-import QPainleve.Geometry.Toric.Fan.Boundary.InternalCenter
+import QPainleve.Geometry.Toric.Fan.Ray
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Basic
 import QPainleve.Geometry.Toric.Fan.Adjacency
 import QPainleve.Geometry.Toric.Fan.Boundary.Intersection
@@ -111,7 +110,7 @@ theorem Ray.orbitToComponent_comp_boundaryIsoProjectiveLine :
 
 /-- The binomial center with parameter `c` is the projective point with coordinates
 `[-c⁻¹ : 1]` in the projective coordinate extending its primitive character. -/
-@[reassoc]
+@[reassoc (attr := simp)]
 theorem Ray.binomialCenterOnComponent_comp_boundaryIsoProjectiveLine (c : kˣ) :
     ρ.binomialCenterOnComponent k hΦ hdim hm hprim c ≫
       (ρ.boundaryIsoProjectiveLine k hΦ hdim hm hprim).hom =
