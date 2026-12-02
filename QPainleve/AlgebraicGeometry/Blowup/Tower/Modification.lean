@@ -11,12 +11,10 @@ public import TauCeti.AlgebraicGeometry.Birational.Irreducible
 public import TauCeti.AlgebraicGeometry.Morphisms.Modification.Basic
 
 import QPainleve.AlgebraicGeometry.AffineSpace.Dimension
-import QPainleve.AlgebraicGeometry.Blowup.Integral
 import QPainleve.AlgebraicGeometry.Blowup.Modification
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.Morphisms.Modification.Birational
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
-import TauCeti.AlgebraicGeometry.Scheme.GenericPoint.Basic
 import TauCeti.Topology.KrullDimension.Irreducible
 
 /-!
@@ -80,20 +78,16 @@ theorem isModification_of_resolved_partialIso (hT : IsClosedPointTower X T)
 
 end
 
-private theorem nontrivial_of_smoothOfRelativeDimension_two
-    {k : Type u} [Field k] [IrreducibleSpace X] (f : X ⟶ Spec (.of k))
-    [SmoothOfRelativeDimension 2 f] : Nontrivial X := by
-  rw [← not_subsingleton_iff_nontrivial, ← TauCeti.topologicalKrullDim_eq_zero_iff_subsingleton,
-    topologicalKrullDim_eq_of_smoothOfRelativeDimension f (n := 2)]
-  decide
-
 /-- A closed point blowup tower over an irreducible smooth surface is a modification. -/
 theorem isModification_of_smoothOfRelativeDimension_two
     (hT : IsClosedPointTower X T) {k : Type u} [Field k] [IrreducibleSpace X]
     (f : X ⟶ Spec (.of k)) [SmoothOfRelativeDimension 2 f] : IsModification T.toBase := by
   have : Smooth f := SmoothOfRelativeDimension.smooth 2 f
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
-  have := nontrivial_of_smoothOfRelativeDimension_two f
+  have : Nontrivial X := by
+    rw [← not_subsingleton_iff_nontrivial, ← TauCeti.topologicalKrullDim_eq_zero_iff_subsingleton,
+      topologicalKrullDim_eq_of_smoothOfRelativeDimension f (n := 2)]
+    decide
   exact hT.isModification
 
 /-- Blowing up one more closed point on a tower over an integral Noetherian smooth
