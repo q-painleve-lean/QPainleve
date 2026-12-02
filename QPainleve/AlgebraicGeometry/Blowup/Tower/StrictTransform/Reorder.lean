@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.Basic
-public import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.Incidence
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Reorder
 import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.RegularCurve

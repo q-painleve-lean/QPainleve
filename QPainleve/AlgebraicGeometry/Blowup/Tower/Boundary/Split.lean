@@ -8,7 +8,6 @@ module
 public import QPainleve.AlgebraicGeometry.Blowup.Boundary
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Picard
 
-import QPainleve.AlgebraicGeometry.Blowup.Exceptional.Class
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Reorder
 
 /-!

@@ -5,16 +5,12 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.Data.Fin.Embedding
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.RegularCurve
 
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Stalk
 
 /-!
 # Strict-transform coefficients in a closed point blowup tower
-
-For any ideal sheaf, `strictTransformCenterIndices` selects the nonzero exceptional
-coefficients. The first two reindexing lemmas describe this finite set.
 
 For a regular irreducible Cartier curve on a smooth surface over a perfect field, the
 coefficient at each blowup is minus one if the center lies on the strict transform
@@ -26,64 +22,12 @@ public noncomputable section
 open AlgebraicGeometry CategoryTheory TopologicalSpace
 open TauCeti.AlgebraicGeometry
 
-universe u v
+universe u
 
 namespace QPainleve.BlowupTower.IsClosedPointTower
 
 variable {X Y : Scheme.{u}} {n : ℕ} {T : BlowupTower X n Y}
   {C : X.IdealSheafData}
-
-open Classical in
-/-- The indices at which the ideal sheaf has a nonzero strict-transform coefficient. -/
-def strictTransformCenterIndices (hT : IsClosedPointTower X T) (C : X.IdealSheafData) :
-    Finset (Fin n) :=
-  Finset.univ.filter fun j ↦ hT.strictTransformCoefficients C j ≠ 0
-
-@[simp]
-theorem mem_strictTransformCenterIndices (hT : IsClosedPointTower X T)
-    (C : X.IdealSheafData) (j : Fin n) :
-    j ∈ hT.strictTransformCenterIndices C ↔ hT.strictTransformCoefficients C j ≠ 0 := by
-  classical
-  simp [strictTransformCenterIndices]
-
-/-- If all head coefficients vanish and a tail coefficient is nonzero exactly when its
-`f`-indexed coefficient is nonzero, the selected indices are the corresponding tail indices. -/
-theorem strictTransformCenterIndices_eq_map_of_tail
-    {X' Y' : Scheme.{v}} {m k : ℕ} {U : BlowupTower X' (k + m) Y'}
-    {C' : X'.IdealSheafData} (hT : IsClosedPointTower X T) (hU : IsClosedPointTower X' U)
-    (f : Fin m → Fin n)
-    (hhead : ∀ a : Fin k, a.castAdd m ∉ hU.strictTransformCenterIndices C')
-    (htail : ∀ a : Fin m, a.natAdd k ∈ hU.strictTransformCenterIndices C' ↔
-      f a ∈ hT.strictTransformCenterIndices C) :
-    hU.strictTransformCenterIndices C' =
-      (Finset.univ.filter fun l ↦ f l ∈ hT.strictTransformCenterIndices C).map
-        (Fin.natAddEmb k) := by
-  ext l
-  refine Fin.addCases (fun a ↦ ?_) (fun a ↦ ?_) l
-  · rw [Finset.mem_map]
-    refine iff_of_false (hhead a) ?_
-    rintro ⟨b, _, hab⟩
-    have he := congrArg Fin.val hab
-    simp only [Fin.natAddEmb_apply, Fin.val_natAdd, Fin.val_castAdd] at he
-    omega
-  · rw [← Fin.natAddEmb_apply, Finset.mem_map']
-    simpa only [Fin.natAddEmb_apply, Finset.mem_filter, Finset.mem_univ, true_and] using htail a
-
-/-- Prepending zero coefficients to a reindexed coefficient function places its nonzero
-indices in the tail via `Fin.natAddEmb`. -/
-theorem strictTransformCenterIndices_eq_map_of_coefficients_eq_append_zero
-    {X' Y' : Scheme.{v}} {m k : ℕ} {U : BlowupTower X' (k + m) Y'}
-    {C' : X'.IdealSheafData} (hT : IsClosedPointTower X T) (hU : IsClosedPointTower X' U)
-    (f : Fin m → Fin n) (h : hU.strictTransformCoefficients C' =
-      Fin.append (0 : Fin k → ℤ) (hT.strictTransformCoefficients C ∘ f)) :
-    hU.strictTransformCenterIndices C' =
-      (Finset.univ.filter fun l ↦ f l ∈ hT.strictTransformCenterIndices C).map
-        (Fin.natAddEmb k) := by
-  apply hT.strictTransformCenterIndices_eq_map_of_tail hU f
-  · intro j
-    simp only [mem_strictTransformCenterIndices, h, Fin.append_left, Pi.zero_apply, not_not]
-  · intro j
-    simp only [mem_strictTransformCenterIndices, h, Fin.append_right, Function.comp_apply]
 
 variable {k : Type u} [Field k] [PerfectField k] [IsIntegral X] [IsNoetherian X]
   [IrreducibleSpace C.subscheme] [TauCeti.AlgebraicGeometry.IsRegular C.subscheme]

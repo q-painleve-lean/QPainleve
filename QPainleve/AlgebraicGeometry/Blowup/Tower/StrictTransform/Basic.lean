@@ -80,6 +80,19 @@ def strictTransformCoefficients (D : X.IdealSheafData) :
     Fin.lastCases (-(ENat.toNat ((T.strictTransform D).stalkOrder (lastCenter h).val) : ℤ))
       (strictTransformCoefficients D (snoc_iff.mp h).1)
 
+open Classical in
+/-- The indices at which the ideal sheaf has a nonzero strict-transform coefficient. -/
+def strictTransformCenterIndices (hT : IsClosedPointTower X T) (C : X.IdealSheafData) :
+    Finset (Fin n) :=
+  Finset.univ.filter fun j ↦ hT.strictTransformCoefficients C j ≠ 0
+
+@[simp]
+theorem mem_strictTransformCenterIndices (hT : IsClosedPointTower X T)
+    (C : X.IdealSheafData) (j : Fin n) :
+    j ∈ hT.strictTransformCenterIndices C ↔ hT.strictTransformCoefficients C j ≠ 0 := by
+  classical
+  simp [strictTransformCenterIndices]
+
 @[simp]
 theorem strictTransformCoefficients_snoc_castSucc (D : X.IdealSheafData)
     {I : Y.IdealSheafData} (h : IsClosedPointTower X (T.snoc I)) (j : Fin n) :
