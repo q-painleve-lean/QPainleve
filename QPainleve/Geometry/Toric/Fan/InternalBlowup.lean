@@ -348,7 +348,7 @@ theorem isClosedPointTower_alongBoundary_internalCenter :
   exact ⟨p, hp, hker⟩
 
 /-- The ordered blowups of a regular fan scheme at binomial centers are integral. -/
-theorem isIntegral_alongBoundary_internalCenter [PerfectField k] (hΦ : Φ.IsRegular) :
+theorem isIntegral_alongBoundary_internalCenter (hΦ : Φ.IsRegular) :
     IsIntegral (model).1 := by
   let f := Φ.finiteFanSchemeToSpec k
   have : SmoothOfRelativeDimension 2 f :=

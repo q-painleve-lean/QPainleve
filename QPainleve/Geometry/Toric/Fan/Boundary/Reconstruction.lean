@@ -36,7 +36,6 @@ variable (k : Type) [Field k] {n : ℕ}
 
 private theorem map_primitiveGenerator_of_selfIntersection_eq
     [NeZero n]
-    [(Φ.finiteFanScheme k).IsProjectiveOver k] [(Ψ.finiteFanScheme k).IsProjectiveOver k]
     (b : Module.Basis (Fin 2) ℤ N) (b' : Module.Basis (Fin 2) ℤ N')
     (hΦ : Φ.IsRegular) (hΨ : Ψ.IsRegular) (hc : Φ.IsComplete) (hc' : Ψ.IsComplete)
     (u : ZMod n ≃ Φ.Ray) (v : ZMod n ≃ Ψ.Ray)
@@ -82,12 +81,11 @@ private theorem exists_basis_of_first_two_rays (b : Module.Basis (Fin 2) ℤ N)
   exact exists_basis_of_ray_ne_of_le ((isRegular_iff.1 hΦ) _ σ.property)
     (by simpa using Module.finrank_eq_card_basis b) hne hρ hτ
 
-/-- If two complete regular rank-two fans with projective realizations have equal cyclically
+/-- If two complete regular rank-two fans have equal cyclically
 numbered boundary self-intersections, there is a unique fan equivalence matching the ray
 numberings. The determinant and cone conditions specify the two cyclic orders. -/
 theorem existsUnique_fanEquiv_of_boundarySelfIntersections
     [NeZero n]
-    [(Φ.finiteFanScheme k).IsProjectiveOver k] [(Ψ.finiteFanScheme k).IsProjectiveOver k]
     (b : Module.Basis (Fin 2) ℤ N) (b' : Module.Basis (Fin 2) ℤ N')
     (hΦ : Φ.IsRegular) (hΨ : Ψ.IsRegular) (hc : Φ.IsComplete) (hc' : Ψ.IsComplete)
     (u : ZMod n ≃ Φ.Ray) (v : ZMod n ≃ Ψ.Ray)
