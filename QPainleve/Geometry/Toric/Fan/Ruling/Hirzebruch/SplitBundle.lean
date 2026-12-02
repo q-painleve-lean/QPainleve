@@ -36,7 +36,7 @@ open TauCeti.AlgebraicGeometry
 
 namespace TauCeti.Toric.Fan
 
-variable (K : Type) [Field K]
+variable (K : Type)
 
 local notation "S" => Spec (CommRingCat.of K)
 local notation "P" => projectiveLine K
@@ -56,6 +56,14 @@ local notation "F[" a "," b "]" =>
 local notation "B[" a "," b "]" =>
   ObjectProperty.FullSubcategory.obj
     (Functor.obj (gradedSymmetricAlgebra (projectiveLine K)) F[a,b])
+
+local notation "d[" k "]" => projectiveLineTorusProductToAffine K k
+
+local notation "σ[" a "," b ";" l "]" => projectiveLine.relativeProjSplitTwistingSection K a b l
+
+section
+
+variable [CommRing K]
 
 private def affineSite (k : Fin 2) : (P).AffineZariskiSite :=
   ⟨(j[k]).opensRange, isAffineOpen_opensRange (j[k])⟩
@@ -126,7 +134,6 @@ def splitTwistingProductChart (a b : ℤ) (k : Fin 2) : Pₐ[k] ⟶ B[a,b].relat
   (affineProductIso K k).hom ≫ c[a,b;k]
 
 local notation "u[" a "," b ";" k "]" => splitTwistingProductChart K a b k
-local notation "σ[" a "," b ";" l "]" => projectiveLine.relativeProjSplitTwistingSection K a b l
 
 /-- The split product chart is the preimage of its affine toric base chart. -/
 theorem isPullback_splitTwistingProductChart (a b : ℤ) (k : Fin 2) :
@@ -192,6 +199,22 @@ theorem comap_ker_splitTwistingSection_productChart (a b : ℤ) (k l : Fin 2) :
     ← projectiveLine.ker_polynomialPoint_eq_comap_relativeProjSplitTwistingSection]
   exact ker_coordinatePoint_comap_affineProductIso K k l
 
+
+/-- The two standard split product charts glue by the Hirzebruch transition of
+parameter `b - a` on the base torus. -/
+theorem splitTwistingProductChart_overlap (a b : ℤ) :
+    d[0] ≫ u[a,b;0] = (hirzebruchRulingOverlapTransition K (b - a)).hom ≫ d[1] ≫ u[a,b;1] :=
+  split_twisting_product_chart_overlap K a b (affineSite K) (affineSite_toOpens K)
+    (fun k ↦ (affineSiteIso K k).hom) (affineSiteIso_hom_comp_fromSpec K)
+    (fun k ↦ (affineProductIso K k).hom)
+    (fun k ↦ (isPullback_affineSiteProduct K k).isoPullback_inv_fst)
+    (affineProductIso_hom_toBase K)
+
+end
+
+variable [Field K]
+
+
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {Φ : Fan i} (b : Basis (Fin 2) ℤ N) (e : ℤ) (r : Fin 4 ≃ Φ.Ray)
   (hr : (fun l ↦ (r l).primitiveGenerator) = ![b 0, b 1, -b 0, e • b 0 - b 1])
@@ -210,7 +233,8 @@ private def rulingCover : (X).OpenCover :=
 
 include hr in
 private theorem comap_ker_splitTwistingSection_of_chart_comparison (a b' : ℤ)
-    (f : X ⟶ B[a,b'].relativeProj) (hf : ∀ k, v[k] ≫ f = u[a,b';k]) (l : Fin 2) :
+    (f : X ⟶ B[a,b'].relativeProj)
+    (hf : ∀ k, v[k] ≫ f = splitTwistingProductChart K a b' k) (l : Fin 2) :
     (σ[a,b';l]).ker.comap f = I[l] := by
   refine ext_of_comap_openCover (rulingCover K b e r hr) fun (k : Fin 2) ↦ ?_
   -- The cover is pulled back along the ruling, with first projection on each chart.
@@ -222,18 +246,6 @@ private theorem comap_ker_splitTwistingSection_of_chart_comparison (a b' : ℤ)
   simpa only [← comap_comp, Iso.hom_inv_id_assoc] using
     congrArg (fun J ↦ Scheme.IdealSheafData.comap J (E[k]).hom) h
 
-local notation "d[" k "]" => projectiveLineTorusProductToAffine K k
-
-/-- The two standard split product charts glue by the Hirzebruch transition of
-parameter `b - a` on the base torus. -/
-theorem splitTwistingProductChart_overlap (a b : ℤ) :
-    d[0] ≫ u[a,b;0] = (hirzebruchRulingOverlapTransition K (b - a)).hom ≫ d[1] ≫ u[a,b;1] :=
-  split_twisting_product_chart_overlap K a b (affineSite K) (affineSite_toOpens K)
-    (fun k ↦ (affineSiteIso K k).hom) (affineSiteIso_hom_comp_fromSpec K)
-    (fun k ↦ (affineProductIso K k).hom)
-    (fun k ↦ (isPullback_affineSiteProduct K k).isoPullback_inv_fst)
-    (affineProductIso_hom_toBase K)
-
 include hr in
 /-- For summand degrees whose difference is the signed Hirzebruch parameter, the
 isomorphism over the base identifies the product charts, each horizontal ray with
@@ -241,14 +253,14 @@ its summand section, and the toric boundary with the two sections and coordinate
 theorem exists_hirzebruch_boundary_iso_of_split_twisting
     (a b' : ℤ) (he : e = b' - a) :
     ∃ f : X ≅ B[a,b'].relativeProj, f.hom ≫ B[a,b'].relativeProjToBase = q ∧
-      (∀ k : Fin 2, v[k] ≫ f.hom = u[a,b';k]) ∧
+      (∀ k : Fin 2, v[k] ≫ f.hom = (splitTwistingProductChart K a b' k)) ∧
       (∀ l : Fin 2, (σ[a,b';l]).ker.comap f.hom = I[l]) ∧
       let π := B[a,b'].relativeProjToBase
       let D := (σ[a,b';0]).ker * (σ[a,b';1]).ker * (p₀[0].ker.comap π) * (p₀[1].ker.comap π)
       D.comap f.hom = Φ.toricBoundaryIdeal K hc.nonempty_cones := by
   let := hc.nonempty_cones
   obtain ⟨f, ⟨hbase, hcharts⟩, -⟩ := existsUnique_hirzebruch_ruling_iso_of_overlap_transition
-    K B[a,b'].relativeProjToBase b e r hr hΦ hc (fun k ↦ u[a,b';k])
+    K B[a,b'].relativeProjToBase b e r hr hΦ hc (fun k ↦ (splitTwistingProductChart K a b' k))
     (isPullback_splitTwistingProductChart K a b')
     (by rw [he]; exact splitTwistingProductChart_overlap K a b')
   have hsec :=

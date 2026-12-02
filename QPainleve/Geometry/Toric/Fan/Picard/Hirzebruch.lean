@@ -310,8 +310,8 @@ local notation "K" => Additive.ofMul (LineBundleClass.mk (QPainleve.canonicalBun
 omit [Nonempty Φ.cones] [Φ.algebraicRealization.IsProjectiveOver ℂ] in
 include hc hr in
 private theorem hirzebruch_selfIntersection :
-    Φ.rayBoundarySelfIntersection ℂ hΦ (r 0) = -e ∧
-      Φ.rayBoundarySelfIntersection ℂ hΦ (r 1) = 0 := by
+    Φ.rayBoundarySelfIntersectionOfComplete ℂ hΦ hc b (r 0) = -e ∧
+      Φ.rayBoundarySelfIntersectionOfComplete ℂ hΦ hc b (r 1) = 0 := by
   let : (Φ.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
     Φ.isProjectiveOver_finiteFanScheme_of_isComplete ℂ hΦ hc b
   have h₀₁ := exists_cone_of_hirzebruch_section_fiber b e r hr hΦ hc 0 0
@@ -333,7 +333,7 @@ private theorem hirzebruch_selfIntersection :
     ⟨hd₀₁, h₀₁⟩ ⟨hd₁₂, h₂₁.imp (fun _ h ↦ h.symm)⟩
   have hsec := congrArg (b.coord 0) h₀
   have hfib := congrArg (b.coord 1) h₁
-  have hsec' : (e : ℤ) + Φ.rayBoundarySelfIntersection ℂ hΦ (r 0) = 0 := by
+  have hsec' : (e : ℤ) + Φ.rayBoundarySelfIntersectionOfComplete ℂ hΦ hc b (r 0) = 0 := by
     simpa [hcoord, Basis.coord_apply] using hsec
   refine ⟨by omega, ?_⟩
   simpa [hcoord, Basis.coord_apply] using hfib
@@ -359,7 +359,7 @@ theorem hirzebruchPicardBasis_intersection (j k : Fin 2) :
   let : SmoothOfRelativeDimension 2 ((Φ.finiteFanScheme ℂ) ↘ S) :=
     hN ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec ℂ hΦ
   have hpair (ρ τ : Φ.Ray) : B (R (Pi.single ρ 1)) (R (Pi.single τ 1)) =
-      if ρ = τ then Φ.rayBoundarySelfIntersection ℂ hΦ ρ else
+      if ρ = τ then Φ.rayBoundarySelfIntersectionOfComplete ℂ hΦ hc b ρ else
         if ∃ σ : Φ.cones, ρ.toCone ≤ σ ∧ τ.toCone ≤ σ then 1 else 0 := by
     have h := Φ.intersectionBilinForm_rayChartDivisorToPicard_single_single ℂ hΦ hN ρ τ
     simpa only [intersectionBilinForm_apply, Fan.rayDivisorToPicard_single,
@@ -411,7 +411,7 @@ theorem hirzebruchPicardBasis_intersection_canonical (j : Fin 2) :
     hN ▸ Φ.smoothOfRelativeDimension_algebraicRealizationStructureMap hΦ
   let := isRationalOver_of_hirzebruch b e hΦ r hr hc
   have hadj (ρ : Φ.Ray) :
-      B (R (Pi.single ρ 1)) K = -2 - Φ.rayBoundarySelfIntersection ℂ hΦ ρ := by
+      B (R (Pi.single ρ 1)) K = -2 - Φ.rayBoundarySelfIntersectionOfComplete ℂ hΦ hc b ρ := by
     let Dρ := Φ.rayBoundaryIdeal hΦ ρ
     let m := b.detDualEquiv ρ.primitiveGenerator
     have hm : m ρ.primitiveGenerator = 0 := b.detDualEquiv_self _
@@ -443,7 +443,7 @@ theorem hirzebruchPicardBasis_intersection_canonical (j : Fin 2) :
     rw [← Φ.rayBoundaryIdeal_def hΦ ρ] at h
     rw [hg, TauCeti.AlgebraicGeometry.projectiveLine.genus_eq_zero] at h
     rw [intersectionBilinForm_apply, rayDivisorToPicard_single, one_smul, toMul_ofMul,
-      rayBoundarySelfIntersection_def ℂ, toMul_ofMul,
+      rayBoundarySelfIntersectionOfComplete_def ℂ, toMul_ofMul,
       Φ.classIntersectionNumber_rayBoundaryPoint_finiteFanSchemeComplexIso hΦ b ρ ρ]
     omega
   obtain ⟨hsec, hfib⟩ := hirzebruch_selfIntersection b e hΦ r hr hc

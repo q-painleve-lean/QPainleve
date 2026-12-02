@@ -283,20 +283,13 @@ private theorem IsPositiveBoundaryNumbering.cycleOrientationSign_of_toricIso
   let _ := W.prestableFamily_boundary
   obtain ⟨P, u, rfl, hP, hu⟩ := hT
   obtain ⟨Q, v, rfl, hQ, hv⟩ := hT'
-  let e := U.fan.boundarySubschemeComplexIso inferInstance
-  let e' := W.fan.boundarySubschemeComplexIso inferInstance
-  let g₀ := f.boundaryIso ℂ inferInstance inferInstance
-  let g := e.symm ≪≫ g₀ ≪≫ e'
-  have : g.hom.IsOver S :=
-    inferInstanceAs ((e.inv ≫ g₀.hom ≫ e'.hom).IsOver S)
+  let g := f.algebraicBoundaryIso inferInstance inferInstance
   let t := boundaryTranslationAt[W.fan,χ]
   have he : (g ≪≫ t) ≪≫ W.boundaryIso = U.boundaryIso := by
     apply U.boundaryIso_trans_of_hom_comp W (g ≪≫ t) hf
     change (g.hom ≫ t.hom) ≫ (W.fan.boundaryIdeal inferInstance).subschemeι = _
     rw [Category.assoc, Fan.boundarySubschemeComplexIso_translation_comp_subschemeι]
-    simpa only [g, e, e', g₀, Iso.trans_hom, Iso.symm_hom, Category.assoc] using
-      f.boundarySubschemeComplexIso_naturality_assoc inferInstance inferInstance
-        (translation[W.fan,χ]).hom
+    exact f.algebraicBoundaryIso_hom_subschemeι_assoc _ _ _
   have ht : t.boundaryCycleAction Q Q = 1 :=
     W.fan.boundaryCycleAction_boundaryTranslation W.regular
       (W.subdivision.isComplete_iff.mpr B.isComplete)

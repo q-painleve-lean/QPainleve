@@ -297,11 +297,18 @@ def rayDivisorSubschemeComplexIso (hΦ : Φ.IsRegular) (ρ : Φ.Ray) :
   (Φ.exists_rayDivisorSubschemeComplexIso hΦ ρ).choose
 
 /-- The ray divisor comparison commutes with the embeddings into the two fan schemes. -/
-@[reassoc]
+@[reassoc (attr := simp)]
 theorem rayDivisorSubschemeComplexIso_hom_subschemeι (hΦ : Φ.IsRegular) (ρ : Φ.Ray) :
     (Φ.rayDivisorSubschemeComplexIso hΦ ρ).hom ≫ (Φ.rayBoundaryIdeal hΦ ρ).subschemeι =
       (Φ.rayDivisorIdeal ℂ hΦ ρ).subschemeι ≫ Φ.finiteFanSchemeComplexIso.hom :=
   (Φ.exists_rayDivisorSubschemeComplexIso hΦ ρ).choose_spec
+
+/-- The inverse comparison also commutes with the two closed embeddings. -/
+@[reassoc (attr := simp)]
+theorem rayDivisorSubschemeComplexIso_inv_subschemeι (hΦ : Φ.IsRegular) (ρ : Φ.Ray) :
+    (Φ.rayDivisorSubschemeComplexIso hΦ ρ).inv ≫ (Φ.rayDivisorIdeal ℂ hΦ ρ).subschemeι =
+      (Φ.rayBoundaryIdeal hΦ ρ).subschemeι ≫ Φ.finiteFanSchemeComplexIso.inv :=
+  (CommSq.mk (Φ.rayDivisorSubschemeComplexIso_hom_subschemeι hΦ ρ)).horiz_inv.w
 
 instance isOver_rayDivisorSubschemeComplexIso_hom (hΦ : Φ.IsRegular) (ρ : Φ.Ray) :
     (Φ.rayDivisorSubschemeComplexIso hΦ ρ).hom.IsOver (Spec (.of ℂ)) where

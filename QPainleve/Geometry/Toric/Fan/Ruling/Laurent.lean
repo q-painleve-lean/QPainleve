@@ -14,7 +14,7 @@ public import TauCeti.Algebra.Polynomial.Laurent.Basic
 The dense torus of the projective line is the spectrum of the Laurent polynomial ring,
 with coordinate the ratio of the second homogeneous coordinate to the first. Thus the
 product neighborhood of a toric ruling can be written as a projective line over this
-Laurent ring, with its nonzero fibers specified by Laurent evaluation.
+Laurent ring, with fibers over unit-valued sections specified by Laurent evaluation.
 -/
 
 public noncomputable section

@@ -392,10 +392,7 @@ theorem exists_internalCenterRatio_nodalPicardCycleMulEquiv
     (b.detDualEquiv_self _) (ρ.surjective_detCharacter b) r hw hcomp c d 1 hout hin
   refine ⟨x, ?_, by simpa using hval⟩
   rw [hx]
-  have hcenter (a : ℂˣ) : (center[ρ,a]).val =
-      (ρ.binomialCenterOnBoundary rankTwo (b.detDualEquiv_self _)
-        (ρ.surjective_detCharacter b) a ≫ (eD).hom).ker := by
-    rw [comapEffectiveCartier_val, ← map_hom_eq_comap_inv, Ray.internalCenter_val, map_ker]
+  have hcenter (a : ℂˣ) := ρ.comapEffectiveCartier_internalCenter_val b a (eD)
   exact congrArg₂ (· / ·) (LineBundleClass.mk_toInvertibleSheaf_congr _ _ (hcenter c).symm)
     (LineBundleClass.mk_toInvertibleSheaf_congr _ _ (hcenter d).symm)
 

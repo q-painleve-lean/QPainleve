@@ -538,11 +538,18 @@ def boundarySubschemeComplexIso (Φ : Fan i) (h₀ : Nonempty Φ.cones) :
   (Φ.exists_boundarySubschemeComplexIso h₀).choose
 
 /-- The comparison of boundaries commutes with the embeddings into their fan schemes. -/
-@[reassoc]
+@[reassoc (attr := simp)]
 theorem boundarySubschemeComplexIso_hom_subschemeι (Φ : Fan i) (h₀ : Nonempty Φ.cones) :
     (Φ.boundarySubschemeComplexIso h₀).hom ≫ (Φ.boundaryIdeal h₀).subschemeι =
       (Φ.toricBoundaryIdeal ℂ h₀).subschemeι ≫ Φ.finiteFanSchemeComplexIso.hom :=
   (Φ.exists_boundarySubschemeComplexIso h₀).choose_spec
+
+/-- The inverse comparison also commutes with the two closed embeddings. -/
+@[reassoc (attr := simp)]
+theorem boundarySubschemeComplexIso_inv_subschemeι (Φ : Fan i) (h₀ : Nonempty Φ.cones) :
+    (Φ.boundarySubschemeComplexIso h₀).inv ≫ (Φ.toricBoundaryIdeal ℂ h₀).subschemeι =
+      (Φ.boundaryIdeal h₀).subschemeι ≫ Φ.finiteFanSchemeComplexIso.inv :=
+  (CommSq.mk (Φ.boundarySubschemeComplexIso_hom_subschemeι h₀)).horiz_inv.w
 
 instance isOver_boundarySubschemeComplexIso_hom (Φ : Fan i) (h₀ : Nonempty Φ.cones) :
     (Φ.boundarySubschemeComplexIso h₀).hom.IsOver (Spec (.of ℂ)) where

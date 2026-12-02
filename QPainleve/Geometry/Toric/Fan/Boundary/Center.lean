@@ -23,7 +23,7 @@ import QPainleve.Geometry.Toric.RegularChart
 import TauCeti.Algebra.Bialgebra.MonoidAlgebra.Equiv
 import TauCeti.Algebra.MonoidAlgebra.Face
 import TauCeti.AlgebraicGeometry.Curves.SingularLocus.Smooth
-import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Section
+import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.ClosedImmersion
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 import TauCeti.AlgebraicGeometry.IdealSheaf.OfIdealTop
 import TauCeti.AlgebraicGeometry.IdealSheaf.VanishingIdeal
@@ -236,6 +236,15 @@ theorem binomialCenterOnBoundary_comp_subschemeι (hdim : Module.finrank ℤ N =
     binomialCenter, binomialCenterToRayChart_eq_comp]
   simp only [Category.assoc]
 
+/-- The binomial point on the boundary is a section over the coefficient field. -/
+@[reassoc (attr := simp)]
+theorem binomialCenterOnBoundary_comp_structureMap (hdim : Module.finrank ℤ N = 2)
+    (hm : m v = 0) (hprim : Function.Surjective m) (c : kˣ) :
+    ρ.binomialCenterOnBoundary hdim hm hprim c ≫
+      ((Φ.toricBoundaryIdeal k ⟨ρ.toCone⟩).subscheme ↘ Spec (.of k)) = 𝟙 _ := by
+  rw [Scheme.IdealSheafData.over_eq_subschemeι_comp, Φ.finiteFanScheme_over k, ← Category.assoc,
+    binomialCenterOnBoundary_comp_subschemeι, binomialCenter_comp_structureMap]
+
 /-- Negating the orbit character and inverting the parameter leaves the section of the
 reduced boundary unchanged. -/
 theorem binomialCenterOnBoundary_neg_inv (hdim : Module.finrank ℤ N = 2)
@@ -357,29 +366,14 @@ end SingularLocus
 theorem isEffectiveCartier_ker_binomialCenterOnBoundary (hdim : Module.finrank ℤ N = 2)
     (hm : m v = 0) (hprim : Function.Surjective m) (c : kˣ) :
     (ρ.binomialCenterOnBoundary hdim hm hprim c).ker.IsEffectiveCartier := by
-  let D := Φ.toricBoundaryIdeal k ⟨ρ.toCone⟩
-  let f := D.subschemeι ≫ Φ.finiteFanSchemeToSpec k
   let j := ρ.orbitToBoundary k hdim hm hprim
-  let U := j.opensRange
-  let s := ρ.binomialCenterOnBoundary hdim hm hprim c
-  have hs : s ≫ f = 𝟙 _ := by
-    dsimp only [s, f, D]
-    rw [← Category.assoc, binomialCenterOnBoundary_comp_subschemeι,
-      binomialCenter_comp_structureMap]
-  have hU : Set.range s ⊆ U := by
-    simpa only [U, Scheme.Hom.coe_opensRange] using
-      ρ.range_binomialCenterOnBoundary_subset_range_orbitToBoundary hdim hm hprim c
-  let e := IsOpenImmersion.isoOfRangeEq j U.ι U.range_ι.symm
-  have he : e.hom ≫ U.ι = j :=
-    IsOpenImmersion.isoOfRangeEq_hom_fac j U.ι U.range_ι.symm
-  have : MorphismProperty.RespectsIso (@SmoothOfRelativeDimension.{u} 1) :=
-    @MorphismProperty.IsStableUnderBaseChange.respectsIso _ _ _
-      (smoothOfRelativeDimension_isStableUnderBaseChange 1)
-  have : SmoothOfRelativeDimension 1 (U.ι ≫ f) := by
-    rw [← MorphismProperty.cancel_left_of_respectsIso (@SmoothOfRelativeDimension 1) e.hom,
-      ← Category.assoc, he]
-    exact smoothOfRelativeDimension_orbitToBoundary ρ k hdim hm hprim
-  exact Scheme.Hom.isEffectiveCartier_ker_of_comp_eq_id s hs U hU
+  have : SmoothOfRelativeDimension 1
+      (j ≫ (Φ.toricBoundaryIdeal k ⟨ρ.toCone⟩).subscheme ↘ Spec (.of k)) := by
+    rw [Scheme.IdealSheafData.over_eq_subschemeι_comp, Φ.finiteFanScheme_over k]
+    exact ρ.smoothOfRelativeDimension_orbitToBoundary k _ _ _
+  exact Scheme.Hom.isEffectiveCartier_ker_of_comp_eq_id_of_isOpenImmersion _
+    (ρ.binomialCenterOnBoundary_comp_structureMap hdim hm hprim c) j
+    (ρ.range_binomialCenterOnBoundary_subset_range_orbitToBoundary hdim hm hprim c)
 
 /-- The ideal of the boundary center is the residue-field ideal of its closed point. -/
 theorem exists_closedPoint_ker_binomialCenterOnBoundary (hdim : Module.finrank ℤ N = 2)

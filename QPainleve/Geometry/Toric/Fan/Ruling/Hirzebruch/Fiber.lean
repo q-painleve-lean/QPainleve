@@ -36,7 +36,7 @@ namespace TauCeti.Toric.Fan
 
 section Geometry
 
-variable (K : Type) [Field K]
+variable (K : Type)
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {Φ : Fan i} (b : Basis (Fin 2) ℤ N) (e : ℤ)
@@ -52,6 +52,10 @@ local notation "q" => Φ.characterRuling K m h
 local notation "U[" k "]" => Fan.finiteFanScheme K (projectiveLineAffineFan k)
 local notation "s[" k "]" => Fan.finiteFanSchemeToSpec K (projectiveLineAffineFan k)
 local notation "j[" k "]" => projectiveLineAffineFanι K k
+
+section
+
+variable [CommRing K]
 
 include hΦ hc in
 /-- The Hirzebruch ruling is smooth of relative dimension one. -/
@@ -118,6 +122,10 @@ theorem exists_hirzebruch_fiber_iso_projectiveLine (y : PL) :
   exact ⟨hbase.isoPullback ≪≫ hu.isoPullback, by
     rw [Iso.trans_hom, Category.assoc,
       hu.isoPullback_hom_snd, hbase.isoPullback_hom_snd]⟩
+
+end
+
+variable [Field K]
 
 include hΦ hc in
 private theorem exists_isPullback_hirzebruch_closedFiber [IsAlgClosed K] (y : PL)

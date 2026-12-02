@@ -244,8 +244,7 @@ theorem picardHom_markedBoundaryMap_single_internalBlowupTower [DecidableEq Φ.R
     rw [internalBlowupTower_eq_alongBoundary]
     intro hM
     exact picardHom_markedBoundaryMap_single hΦ d₂ s m hm hprim c _
-      (fun j ↦ by
-        rw [comapEffectiveCartier_val, ← map_hom_eq_comap_inv, Ray.internalCenter_val, map_ker])
+      (fun j ↦ (s j).comapEffectiveCartier_internalCenter_val b (c j) _)
       hM ρ
   exact hmark (hU c)
 

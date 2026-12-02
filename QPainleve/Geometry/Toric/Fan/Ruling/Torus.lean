@@ -18,7 +18,7 @@ If a rank-two fan contains both rays in the kernel of a primitive character, the
 of the associated ruling over the dense torus of the projective line is a product. The
 primitive ray and a choice of complementary lattice vector specify its trivialization.
 
-This is the neighborhood of the nonzero fibers used for elementary transformations in
+Elementary transformations use this neighborhood of the fibers over unit-valued sections in
 Gross, Hacking and Keel, *Birational geometry of cluster algebras*, §3.1. The comparison
 uses the pullback square for open subfans and the product formula for fan schemes.
 -/
@@ -127,7 +127,7 @@ theorem polynomialPoint_zero_notMem_range_projectiveLineTorusι (j : Fin 2)
   · exact fun h ↦ hother h.2
   · exact fun h ↦ hother h.1
 
-/-- The point `[1 : a]` lies in the torus for each nonzero scalar `a`. -/
+/-- The point `[1 : a]` lies in the torus for each unit `a`. -/
 private theorem range_polynomialPoint_subset_projectiveLineTorusι (a : Kˣ) :
     Set.range (projectiveLine.polynomialPoint K (RingHom.id K) 0 (a : K)) ⊆
       Set.range (projectiveLineTorusι K) := by
@@ -599,7 +599,7 @@ theorem characterRulingTorusIso_hom_snd :
   rw [Iso.symm_hom, Iso.inv_comp_eq]
   exact (Φ.isPullback_characterRulingTorusSubfan K m h).isoPullback_hom_snd.symm
 
-/-- The scheme fiber over `[1 : a]`, for `a ≠ 0`, is the projective line in the adapted
+/-- The scheme fiber over the unit-valued section `[1 : a]` is the projective line in the adapted
 coordinates. This is the fiber through a binomial center for `a = -c⁻¹`. -/
 def characterRulingNonzeroFiberIso (a : Kˣ) :
     pullback (Φ.characterRuling K m h) (projectiveLine.polynomialPoint K (RingHom.id K) 0 (a : K)) ≅

@@ -145,7 +145,7 @@ theorem isExceptionalCurveOfFirstKind_iff_of_hirzebruch (I : (X).IdealSheafData)
       rw [← CategoryTheory.comp_over eR.hom S]
       infer_instance
     let : (Φ.rayDivisorIdeal ℂ hΦ (r 0)).subscheme.IsCurveOver ℂ :=
-      (r 0).isCurveOver_boundaryComponent ℂ hΦ hN hm hsurj
+      (r 0).isCurveOver_boundaryComponent ℂ hΦ hN
     have : (J).subscheme.IsCurveOver ℂ := Scheme.isCurveOver_iff.mpr
       ⟨inferInstance, inferInstance, eR.inv.homeomorph.isHomeomorph.topologicalKrullDim_eq.trans
         (Scheme.IsCurveOver.topologicalKrullDim_eq_one ℂ)⟩
