@@ -9,7 +9,6 @@ public import QPainleve.Geometry.Toric.BaseChange.Translation
 public import QPainleve.Geometry.Toric.Fan.Boundary.InternalCenter
 
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
-import TauCeti.AlgebraicGeometry.IdealSheaf.VanishingIdeal
 
 /-!
 # Translating toric boundary centers
