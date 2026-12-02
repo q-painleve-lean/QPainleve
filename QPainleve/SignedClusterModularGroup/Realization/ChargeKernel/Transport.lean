@@ -84,7 +84,8 @@ local notation "period[" c "]" => Fan.orderedBoundaryPeriod hΦ b s T (center c)
 
 variable (u : ZMod m ≃ Φ.Ray)
   (hvertices : ∀ j, Scheme.dualGraphVertexEquiv (Φ.boundaryIdeal h₀).subscheme a (T.vertex j) =
-    Φ.boundaryNormalizationComponentEquiv hΦ (u j))
+    Φ.boundaryNormalizationComponentEquivOfIso ℂ hΦ
+      (Φ.boundarySubschemeComplexIso inferInstance) (u j))
   (hdet : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1)
   (hnodes : ∀ j, ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ ∧
     (Φ.boundaryIdeal h₀).subschemeι
@@ -219,7 +220,8 @@ theorem exponentEquiv_eq_signed_picard_pullback
     (u₀ : ZMod m₀ ≃ Φ₀.Ray)
     (hvertices₀ : ∀ j,
       (Φ₀.boundaryIdeal hNonempty₀).subscheme.dualGraphVertexEquiv a₀ (T₀.vertex j) =
-        Φ₀.boundaryNormalizationComponentEquiv hΦ₀ (u₀ j))
+        Φ₀.boundaryNormalizationComponentEquivOfIso ℂ hΦ₀
+          (Φ₀.boundarySubschemeComplexIso inferInstance) (u₀ j))
     (hdet₀ : ∀ j, b₀.detDualEquiv (u₀ j).primitiveGenerator (u₀ (j + 1)).primitiveGenerator = 1)
     (hnodes₀ : ∀ j, ∃ σ : Φ₀.cones, (u₀ j).toCone ≤ σ ∧ (u₀ (j + 1)).toCone ≤ σ ∧
       (Φ₀.boundaryIdeal hNonempty₀).subschemeι
@@ -228,7 +230,8 @@ theorem exponentEquiv_eq_signed_picard_pullback
     (u₁ : ZMod m₁ ≃ Φ₁.Ray)
     (hvertices₁ : ∀ j,
       (Φ₁.boundaryIdeal hNonempty₁).subscheme.dualGraphVertexEquiv a₁ (T₁.vertex j) =
-        Φ₁.boundaryNormalizationComponentEquiv hΦ₁ (u₁ j))
+        Φ₁.boundaryNormalizationComponentEquivOfIso ℂ hΦ₁
+          (Φ₁.boundarySubschemeComplexIso inferInstance) (u₁ j))
     (hdet₁ : ∀ j, b₁.detDualEquiv (u₁ j).primitiveGenerator (u₁ (j + 1)).primitiveGenerator = 1)
     (hnodes₁ : ∀ j, ∃ σ : Φ₁.cones, (u₁ j).toCone ≤ σ ∧ (u₁ (j + 1)).toCone ≤ σ ∧
       (Φ₁.boundaryIdeal hNonempty₁).subschemeι

@@ -142,3 +142,41 @@ theorem IsOrientedCycleSubdivision.id (A : NodalCycleNumbering pX n) :
     (Iso.refl X).isOrientedCycleSubdivision_of_cycleOrientationSign_eq_one A A (by simp)
 
 end AlgebraicGeometry.Scheme.Hom
+
+namespace AlgebraicGeometry.Scheme.Hom
+
+variable {K : Type u} [Field K] [IsSepClosed K] {W X Y Z : Scheme.{u}}
+  [W.Over (Spec (.of K))] [X.Over (Spec (.of K))]
+  [Y.Over (Spec (.of K))] [Z.Over (Spec (.of K))]
+  [PrestableFamily (W ↘ Spec (.of K))] [PrestableFamily (X ↘ Spec (.of K))]
+  [PrestableFamily (Y ↘ Spec (.of K))] [PrestableFamily (Z ↘ Spec (.of K))]
+  (a : Y ≅ Z) (d : W ≅ X) [a.hom.IsOver (Spec (.of K))] [d.hom.IsOver (Spec (.of K))]
+  {m n : ℕ} [NeZero m] [NeZero n] {α β γ : Type*}
+  {p : α → (Z ↘ Spec (.of K)).smoothLocus} {q : β → (W ↘ Spec (.of K)).smoothLocus}
+  {r : γ → (X ↘ Spec (.of K)).smoothLocus}
+  (A : NodalCycleNumbering (k := K) (X := Z) p m)
+  (B : NodalCycleNumbering (k := K) (X := W) q n)
+
+local notation "groundK" => Spec (CommRingCat.of K)
+local instance : a.symm.hom.IsOver groundK := inferInstanceAs (a.inv.IsOver groundK)
+local instance : d.symm.hom.IsOver groundK := inferInstanceAs (d.inv.IsOver groundK)
+
+/-- An oriented subdivision remains oriented after identifying its source and target
+with isomorphic curves and transporting the numberings. -/
+theorem IsOrientedCycleSubdivision.conjugate {f : W ⟶ Y}
+    (h : f.IsOrientedCycleSubdivision B
+      (a.symm.mapNodalCycleNumbering A (q := fun x : Empty ↦ x.elim))) :
+    (d.inv ≫ f ≫ a.hom).IsOrientedCycleSubdivision (d.mapNodalCycleNumbering B (q := r)) A := by
+  let A₀ := a.symm.mapNodalCycleNumbering A (q := fun x : Empty ↦ x.elim)
+  let B₀ := d.mapNodalCycleNumbering B (q := r)
+  have ha : a.boundaryCycleAction A₀ A = 1 := by
+    simpa only [Iso.symm_symm_eq] using
+      a.symm.boundaryCycleAction_symm_mapNodalCycleNumbering (q := fun x : Empty ↦ x.elim) A
+  have hd : d.symm.boundaryCycleAction B₀ B = 1 :=
+    d.boundaryCycleAction_symm_mapNodalCycleNumbering (q := r) B
+  exact (d.symm.isOrientedCycleSubdivision_of_cycleOrientationSign_eq_one B₀ B
+    (by rw [hd, map_one])).comp
+    (h.comp (a.isOrientedCycleSubdivision_of_cycleOrientationSign_eq_one A₀ A
+      (by rw [ha, map_one])))
+
+end AlgebraicGeometry.Scheme.Hom

@@ -72,6 +72,12 @@ local notation "πA" => BlowupTower.toBase (WithBoundary.toTower (Sigma.snd A))
 local notation "πB" => BlowupTower.toBase (WithBoundary.toTower (Sigma.snd B))
 local notation "u" => Iso.trans (Iso.symm (Fan.boundarySubschemeComplexIso Φ hΦ₀))
   (Iso.trans (Ray.mutationBoundaryIso b ρ hOpp c hΦ) (Fan.boundarySubschemeComplexIso (Ψ) hΨ₀))
+local instance : (u).hom.IsOver S := by
+  change ((Φ.boundarySubschemeComplexIso hΦ₀).inv ≫
+    (Ray.mutationBoundaryIso b ρ hOpp c hΦ).hom ≫
+    ((Ψ).boundarySubschemeComplexIso hΨ₀).hom).IsOver S
+  infer_instance
+
 local notation "I" => mutationPicardEquiv b s k hOpp hΦ
 
 variable {m l : ℕ} [NeZero m] [NeZero l] {L : Type} [AddCommGroup L]
@@ -172,8 +178,15 @@ isomorphism. The two ordered toric presentations intertwine the independent X mu
 The target auxiliary origin is the sheared ray above the original component zero. -/
 theorem ContractedToricFiber.exists_target_contraction_of_ordered_mutation
     (r₀ : ZMod l ≃ Φ.Ray) (r₁ : ZMod l ≃ (Ψ).Ray)
-    (hr₀ : ∀ j, T₀.component j = Φ.boundaryNormalizationComponentEquiv hΦ (r₀ j))
-    (hr₁ : ∀ j, T₁.component j = (Ψ).boundaryNormalizationComponentEquiv (hΨ) (r₁ j))
+    (hr₀ : ∀ j, T₀.component j = Φ.boundaryNormalizationComponentEquivOfIso ℂ hΦ
+      (Φ.boundarySubschemeComplexIso inferInstance) (r₀ j))
+    (hr₁ : ∀ j, T₁.component j = Fan.boundaryNormalizationComponentEquivOfIso ℂ
+      (Φ.mutationFan b (s k).primitiveGenerator_ne_zero
+        (s k).hull_primitiveGenerator_mem hOpp) (h₀ := hΨ₀)
+      ((Φ.isRegular_mutationFan_iff b (s k).primitiveGenerator_ne_zero
+        (s k).hull_primitiveGenerator_mem hOpp).mpr hΦ)
+      ((Φ.mutationFan b (s k).primitiveGenerator_ne_zero
+        (s k).hull_primitiveGenerator_mem hOpp).boundarySubschemeComplexIso hΨ₀) (r₁ j))
     (hAdjacent : b.detDualEquiv (r₀ 0).primitiveGenerator (r₀ 1).primitiveGenerator = 1 ∧
       ∃ σ : Φ.cones, (r₀ 0).toCone ≤ σ ∧ (r₀ 1).toCone ≤ σ)
     (hPositive : ∀ j, b.detDualEquiv (r₁ j).primitiveGenerator
@@ -192,10 +205,12 @@ theorem ContractedToricFiber.exists_target_contraction_of_ordered_mutation
           R.iso = Iso.refl M.pair := by
   obtain ⟨e, f, hf, he, hover, hmark, -, hboundary⟩ :=
     exists_iso_ordered_mutation_picard_marking b hΦ s χ k hOpp hsame hopp
-  have hsign := (ρ).cycleOrientationSign_mutationBoundaryIso b hOpp c hΦ T₀ T₁
+  let eΦ := Φ.boundarySubschemeComplexIso hΦ₀
+  let eΨ := (Ψ).boundarySubschemeComplexIso hΨ₀
+  have hsign := (ρ).cycleOrientationSign_mutationBoundaryIsoOfIso ℂ b hOpp c hΦ eΦ eΨ T₀ T₁
     hr₀ hr₁ hAdjacent hPositive
   have horigin := congrArg r₁.symm
-    ((ρ).mutationBoundaryIso_cycleVertexPerm b hOpp c hΦ T₀ T₁ hr₀ hr₁ o₀)
+    ((ρ).mutationBoundaryIso_cycleVertexPermOfIso ℂ b hOpp c hΦ eΦ eΨ T₀ T₁ hr₀ hr₁ o₀)
   rw [Equiv.symm_apply_apply] at horigin
   let q := transportMutation b s k hOpp hΦ χ p e hboundary hover hmark hsign horigin
   have hsquare : p.projection ≫ (Iso.refl M.surface).hom = e.hom ≫ qProj(e) := by

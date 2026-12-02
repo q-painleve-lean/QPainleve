@@ -335,9 +335,13 @@ variable {k N : Type u} [Field k] {V : Type*} [AddCommGroup N] [AddCommGroup V] 
   {i : N →+ V} {Φ : Fan i} [Nonempty Φ.cones]
   (b : Module.Basis (Fin 2) ℤ N) {n : ℕ} (s : Fin n → Φ.Ray) (c : Fin n → kˣ)
 
-local notation "model" => alongBoundary
-  (Scheme.IdealSheafData.subschemeι (Fan.toricBoundaryIdeal k Φ inferInstance))
-  (fun j ↦ Ray.internalCenter b (s j) (c j))
+/-- Blow up the ordered binomial centers on the current strict boundary of the fan scheme. -/
+abbrev internalBlowupModel :
+    Σ Y, WithBoundary (Φ.toricBoundaryIdeal k inferInstance).subschemeι n Y :=
+  alongBoundary (Φ.toricBoundaryIdeal k inferInstance).subschemeι
+    (fun j ↦ (s j).internalCenter b (c j))
+
+local notation "model" => internalBlowupModel b s c
 
 /-- The boundary tower at a sequence of binomial centers is a closed-point tower. -/
 theorem isClosedPointTower_alongBoundary_internalCenter :
@@ -348,13 +352,14 @@ theorem isClosedPointTower_alongBoundary_internalCenter :
   exact ⟨p, hp, hker⟩
 
 /-- The ordered blowups of a regular fan scheme at binomial centers are integral. -/
-theorem isIntegral_alongBoundary_internalCenter [PerfectField k] (hΦ : Φ.IsRegular) :
+theorem isIntegral_alongBoundary_internalCenter (hΦ : Φ.IsRegular) :
     IsIntegral (model).1 := by
   let f := Φ.finiteFanSchemeToSpec k
   have : SmoothOfRelativeDimension 2 f :=
     ((Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)) ▸
       Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k hΦ
-  exact (isClosedPointTower_alongBoundary_internalCenter b s c).isIntegral f
+  exact (isClosedPointTower_alongBoundary_internalCenter b s c)
+    |>.isIntegral_of_smoothOfRelativeDimension_two f
 
 /-- The projection of the ordered blowups at binomial centers is a modification. -/
 theorem isModification_toBase_alongBoundary_internalCenter (hΦ : Φ.IsRegular) :

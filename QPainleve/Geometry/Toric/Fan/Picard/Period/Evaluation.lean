@@ -89,7 +89,8 @@ theorem comp_contractedXEvaluation_eq_of_matching_markings
     (hE : ((E.comap Q.toBase).comap e'.inv).support = (ι d).ker.support)
     (u : ZMod m ≃ Φ.Ray)
     (hvertices : ∀ j, (Dtor).dualGraphVertexEquiv t (C.vertex j) =
-      Φ.boundaryNormalizationComponentEquiv hΦ (u j))
+      Φ.boundaryNormalizationComponentEquivOfIso ℂ hΦ
+        (Φ.boundarySubschemeComplexIso inferInstance) (u j))
     (hdet : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1)
     (hnodes : ∀ j, ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ ∧
       (Φ.boundaryIdeal h₀).subschemeι ((Dtor).dualGraphEdgeEquiv t (C.edge j)).val =

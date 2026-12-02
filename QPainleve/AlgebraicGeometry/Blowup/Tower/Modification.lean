@@ -11,9 +11,11 @@ public import TauCeti.AlgebraicGeometry.Birational.Irreducible
 public import TauCeti.AlgebraicGeometry.Morphisms.Modification.Basic
 
 import QPainleve.AlgebraicGeometry.AffineSpace.Dimension
+import QPainleve.AlgebraicGeometry.Blowup.Integral
 import QPainleve.AlgebraicGeometry.Blowup.Modification
 import QPainleve.AlgebraicGeometry.Morphisms.Modification.Birational
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
+import TauCeti.AlgebraicGeometry.Scheme.GenericPoint.Basic
 import TauCeti.Topology.KrullDimension.Irreducible
 
 /-!
@@ -79,17 +81,49 @@ theorem isModification_of_resolved_partialIso (hT : IsClosedPointTower X T)
 
 end
 
+private theorem nontrivial_of_smoothOfRelativeDimension_two
+    {k : Type u} [Field k] [IrreducibleSpace X] (f : X ⟶ Spec (.of k))
+    [SmoothOfRelativeDimension 2 f] : Nontrivial X := by
+  rw [← not_subsingleton_iff_nontrivial, ← TauCeti.topologicalKrullDim_eq_zero_iff_subsingleton,
+    topologicalKrullDim_eq_of_smoothOfRelativeDimension f (n := 2)]
+  decide
+
 /-- A closed point blowup tower over an irreducible smooth surface is a modification. -/
 theorem isModification_of_smoothOfRelativeDimension_two
     (hT : IsClosedPointTower X T) {k : Type u} [Field k] [IrreducibleSpace X]
     (f : X ⟶ Spec (.of k)) [SmoothOfRelativeDimension 2 f] : IsModification T.toBase := by
   have : Smooth f := SmoothOfRelativeDimension.smooth 2 f
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
-  have : Nontrivial X := by
-    rw [← not_subsingleton_iff_nontrivial, ← TauCeti.topologicalKrullDim_eq_zero_iff_subsingleton,
-      topologicalKrullDim_eq_of_smoothOfRelativeDimension f (n := 2)]
-    decide
+  have := nontrivial_of_smoothOfRelativeDimension_two f
   exact hT.isModification
+
+/-- A tower of closed point blowups over an integral Noetherian scheme with at least
+two points is integral. -/
+theorem isIntegral_of_nontrivial [IsIntegral X] [IsNoetherian X] [Nontrivial X]
+    (hT : IsClosedPointTower X T) : IsIntegral Y := by
+  induction hT with
+  | nil => infer_instance
+  | @snoc _ W U I hU p hp hI ih =>
+    let := ih
+    let := U.isNoetherian
+    let := hU.isModification
+    have : Nontrivial W := U.toBase.surjective.nontrivial
+    have hpg : p ≠ genericPoint W := by
+      intro heq
+      obtain ⟨q, hq⟩ := exists_ne p
+      have hspec : p ⤳ q := heq ▸ genericPoint_specializes q
+      rw [specializes_iff_mem_closure, hp.closure_eq, Set.mem_singleton_iff] at hspec
+      exact hq hspec
+    rw [hI]
+    exact W.isIntegral_pointBlowup p hpg
+
+/-- Closed point blowups of an integral Noetherian smooth surface are integral over
+any coefficient field. -/
+theorem isIntegral_of_smoothOfRelativeDimension_two
+    (hT : IsClosedPointTower X T) {k : Type u} [Field k] [IsIntegral X] [IsNoetherian X]
+    (f : X ⟶ Spec (.of k)) [SmoothOfRelativeDimension 2 f] : IsIntegral Y := by
+  have := nontrivial_of_smoothOfRelativeDimension_two f
+  exact hT.isIntegral_of_nontrivial
 
 /-- Blowing up one more closed point on a tower over an integral Noetherian smooth
 surface preserves birationality of a morphism from the final surface. -/

@@ -29,7 +29,7 @@ import QPainleve.AlgebraicGeometry.IdealSheaf.Integral
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.IntersectionNumber.ExceptionalCurve.Numerical
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Rationality
-import QPainleve.Geometry.Toric.Fan.Boundary.DualGraph
+import QPainleve.Geometry.Toric.Fan.Boundary.Numbering
 import QPainleve.Geometry.Toric.Fan.Boundary.InternalBlowup
 import QPainleve.Geometry.Toric.Fan.Boundary.Prestable
 import QPainleve.Geometry.Toric.Fan.Boundary.StrictTransform
@@ -177,11 +177,10 @@ private theorem exists_planeBlowup_boundary_numbering (c : Fin 11 → ℂˣ)
     exact ⟨u, hu⟩
   obtain ⟨v, hv⟩ := hr ((Nat.card_congr planeBoundaryRay.symm).trans (Nat.card_fin 3))
   let marks : PEmpty.{1} → ((D₀).subscheme ↘ S).smoothLocus := PEmpty.elim
-  obtain ⟨edge, order, vertex, hend, -, -⟩ :=
-    (Φ).exists_toric_boundary_dualGraph_cycle hΦ hc marks b v hv
+  let eT := (Φ).boundarySubschemeComplexIso (hc).nonempty_cones
+  obtain ⟨A, -⟩ := (Φ).exists_nodalCycleNumberingOfIso ℂ hΦ eT (p := marks) b hc v hv
   obtain ⟨e, he⟩ := subschemeIso_planeBlowup_boundary c
   let : e.hom.IsOver S := he
-  let A : Scheme.NodalCycleNumbering marks 3 := ⟨vertex, edge, order, hend⟩
   exact ⟨e.mapNodalCycleNumbering A (q := PEmpty.elim)⟩
 
 

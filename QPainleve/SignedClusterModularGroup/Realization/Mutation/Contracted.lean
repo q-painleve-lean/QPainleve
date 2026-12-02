@@ -100,8 +100,15 @@ variable [PrestableFamily (Dtor[Φ.mutationFan b (s k).primitiveGenerator_ne_zer
 
 include hform hcharge in
 private theorem exists_mutation_fiber
-    (hr : ∀ j, T.component j = Φ.boundaryNormalizationComponentEquiv hΦ (r j))
-    (hr' : ∀ j, T'.component j = (Ψ).boundaryNormalizationComponentEquiv (hΨ) (shear (r j)))
+    (hr : ∀ j, T.component j = Φ.boundaryNormalizationComponentEquivOfIso ℂ hΦ
+      (Φ.boundarySubschemeComplexIso inferInstance) (r j))
+    (hr' : ∀ j, T'.component j = (Φ.mutationFan b (s k).primitiveGenerator_ne_zero
+      (s k).hull_primitiveGenerator_mem hOpp).boundaryNormalizationComponentEquivOfIso ℂ
+      ((Φ.isRegular_mutationFan_iff b (s k).primitiveGenerator_ne_zero
+        (s k).hull_primitiveGenerator_mem hOpp).mpr hΦ)
+      ((Φ.mutationFan b (s k).primitiveGenerator_ne_zero
+        (s k).hull_primitiveGenerator_mem hOpp).boundarySubschemeComplexIso inferInstance)
+      (shear (r j)))
     (hAdjacent : b.detDualEquiv (r 0).primitiveGenerator (r 1).primitiveGenerator = 1 ∧
       ∃ σ : Φ.cones, (r 0).toCone ≤ σ ∧ (r 1).toCone ≤ σ)
     (hPositive : ∀ j, b.detDualEquiv (shear (r j)).primitiveGenerator
@@ -165,7 +172,8 @@ positive determinant on consecutive pairs. At corresponding centers the
 target uses the source pair, Picard marking and numbered branches. Its nodal
 contraction uses the inverse integral mutation on the auxiliary Picard inclusion. -/
 theorem exists_mutate_contracted (hc : Φ.IsComplete)
-    (hr : ∀ j, T.component j = Φ.boundaryNormalizationComponentEquiv hΦ (r j))
+    (hr : ∀ j, T.component j = Φ.boundaryNormalizationComponentEquivOfIso ℂ hΦ
+      (Φ.boundarySubschemeComplexIso inferInstance) (r j))
     (hpos : ∀ j, b.detDualEquiv (r j).primitiveGenerator (r (j + 1)).primitiveGenerator = 1 ∧
       ∃ σ : Φ.cones, (r j).toCone ≤ σ ∧ (r (j + 1)).toCone ≤ σ)
     (hmodel : ∀ c : CenterPoint (U := Centers) (V := Centers) C',
@@ -180,7 +188,8 @@ theorem exists_mutate_contracted (hc : Φ.IsComplete)
           (Empty.elim : Empty → (Dtor[Ψ,hΨ₀] ↘ S).smoothLocus) l)
         (M' : Point Centers → MarkedSurface ℂ m H XTor)
         (R : GeometricRealization (T₀ := Centers) (T₁ := Centers) M M' C' F),
-      (∀ j, T'.component j = (Ψ).boundaryNormalizationComponentEquiv (hΨ) (shear (r j))) ∧
+      (∀ j, T'.component j = (Ψ).boundaryNormalizationComponentEquivOfIso ℂ (hΨ)
+        ((Ψ).boundarySubschemeComplexIso inferInstance) (shear (r j))) ∧
       (∀ j, b.detDualEquiv (shear (r j)).primitiveGenerator
         (shear (r (j + 1))).primitiveGenerator = 1 ∧
         ∃ σ : (Ψ).cones, (shear (r j)).toCone ≤ σ ∧ (shear (r (j + 1))).toCone ≤ σ) ∧
@@ -195,7 +204,10 @@ theorem exists_mutate_contracted (hc : Φ.IsComplete)
         IsNodalBoundaryTower (M' (dst(c))).pair.hom.left.ker ((M' (dst(c))).surface ↘ S) (𝟙 _) W ∧
           p.projection = e.inv ≫ W.toBase := by
   classical
-  obtain ⟨hpre, T', hr', ht⟩ := (s k).exists_mutationBoundaryNumbering b hOpp hΦ r hc hpos
+  let : PrestableFamily ((Φ.toricBoundaryIdeal ℂ hΦ₀).subscheme ↘ S) :=
+    Φ.prestableFamily_of_boundaryIso ℂ (Φ.boundarySubschemeComplexIso hΦ₀)
+  obtain ⟨hpre, T', hr', ht⟩ := (s k).exists_mutationBoundaryNumberingOfIso ℂ b hOpp hΦ
+    ((Ψ).boundarySubschemeComplexIso hΨ₀) r hc hpos
   let _ := hpre
   have hcharge' : (Quiver.Path.chargeTarget w P).charge = rayChargeMap (t) := by
     rw [Quiver.Hom.toPath, Quiver.Path.chargeTarget_cons, Quiver.Path.chargeTarget_nil,

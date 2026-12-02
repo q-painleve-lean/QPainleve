@@ -51,7 +51,8 @@ variable [PrestableFamily ((Φ.boundaryIdeal inferInstance).subscheme ↘ S)]
   (A : NodalCycleNumbering p a)
   (r : ZMod a ≃ Φ.Ray)
   (hr : ∀ j, (Φ.boundaryIdeal inferInstance).subscheme.dualGraphVertexEquiv p (A.vertex j) =
-    Φ.boundaryNormalizationComponentEquiv hΦ (r j))
+    Φ.boundaryNormalizationComponentEquivOfIso ℂ hΦ
+      (Φ.boundarySubschemeComplexIso inferInstance) (r j))
   (hdet : ∀ j, b.detDualEquiv (r j).primitiveGenerator (r (j + 1)).primitiveGenerator = 1)
   (hnodes : ∀ j, ∃ σ : Φ.cones, (r j).toCone ≤ σ ∧ (r (j + 1)).toCone ≤ σ ∧
     (Φ.boundaryIdeal inferInstance).subschemeι

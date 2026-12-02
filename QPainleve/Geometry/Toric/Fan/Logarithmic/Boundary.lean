@@ -5,11 +5,13 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.FieldTheory.IsSepClosed
 public import QPainleve.Geometry.Toric.Fan.Logarithmic.Presentation
 public import QPainleve.Geometry.Toric.Fan.Boundary.CycleAction
 
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
-import QPainleve.Geometry.Toric.Fan.Boundary.DualGraph
+import QPainleve.Geometry.Toric.Fan.Boundary.Numbering
 import QPainleve.Geometry.Toric.Fan.Boundary.Prestable
 import QPainleve.Geometry.Toric.Fan.Boundary.PositiveRefinement
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
@@ -133,7 +135,8 @@ def IsPositiveBoundaryNumbering (U : OrderedToricModel A m) {n : ℕ} [NeZero n]
   let := U.prestableFamily_boundary
   ∃ (P : Cycle[C[U],n]) (u : ZMod n ≃ U.fan.Ray),
     T = U.boundaryIso.mapNodalCycleNumbering P ∧
-      (∀ j, P.component j = U.fan.boundaryNormalizationComponentEquiv U.regular (u j)) ∧
+      (∀ j, P.component j = U.fan.boundaryNormalizationComponentEquivOfIso ℂ U.regular
+          (U.fan.boundarySubschemeComplexIso inferInstance) (u j)) ∧
       ∀ j, U.basis.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
         ∃ σ : U.fan.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ
 
@@ -143,7 +146,8 @@ theorem isPositiveBoundaryNumbering_map_boundaryIso (U : OrderedToricModel A m)
     {n : ℕ} [NeZero n] :
     let := U.prestableFamily_boundary
     ∀ (P : Cycle[C[U],n]) (u : ZMod n ≃ U.fan.Ray),
-      (∀ j, P.component j = U.fan.boundaryNormalizationComponentEquiv U.regular (u j)) →
+      (∀ j, P.component j = U.fan.boundaryNormalizationComponentEquivOfIso ℂ U.regular
+          (U.fan.boundarySubschemeComplexIso inferInstance) (u j)) →
       (∀ j, U.basis.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
         ∃ σ : U.fan.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ) →
       U.IsPositiveBoundaryNumbering (U.boundaryIso.mapNodalCycleNumbering P) :=
@@ -160,13 +164,9 @@ theorem exists_isPositiveBoundaryNumbering (U : OrderedToricModel A m) :
   let : Nonempty U.fan.Ray := ⟨ρ⟩
   let : NeZero (Nat.card U.fan.Ray) := ⟨Nat.card_pos.ne'⟩
   obtain ⟨u, ⟨-, hu⟩, -⟩ := U.fan.existsUnique_cyclicRayNumbering U.basis U.regular hc ρ
-  obtain ⟨edge, order, vertex, hend, hcomp, -⟩ :=
-    U.fan.exists_toric_boundary_dualGraph_cycle U.regular hc Empty.elim U.basis u hu
-  let P : Cycle[C[U],Nat.card U.fan.Ray] := ⟨vertex, edge, order, hend⟩
-  have hP (j : ZMod (Nat.card U.fan.Ray)) :
-      P.component j = U.fan.boundaryNormalizationComponentEquiv U.regular (u j) := by
-    rw [P.component_apply]
-    exact hcomp j
+  let e := U.fan.boundarySubschemeComplexIso inferInstance
+  obtain ⟨P, hP⟩ := U.fan.exists_nodalCycleNumberingOfIso ℂ U.regular e
+    (p := Empty.elim) U.basis hc u hu
   exact ⟨_, inferInstance, _, U.isPositiveBoundaryNumbering_map_boundaryIso P u hP hu⟩
 
 section Subdivision
@@ -190,13 +190,15 @@ theorem exists_positiveBoundaryNumbering_of_subdivision
   obtain ⟨P₀, u, rfl, hu, hpos⟩ := hP
   let : PrestableFamily ((U.fan.boundaryIdeal inferInstance).subscheme ↘ S) :=
     U.prestableFamily_boundary
-  obtain ⟨_, j, hj, hLift⟩ := H.exists_positive_boundary_subdivision_numbering
-    (δ := Empty) U.basis U.regular V.regular (U.subdivision.isComplete_iff.mpr A.isComplete)
-    P₀ u hu hpos (u 0)
-  let : PrestableFamily ((V.fan.boundaryIdeal inferInstance).subscheme ↘ S) :=
-    V.prestableFamily_boundary
+  let eU := U.fan.boundarySubschemeComplexIso inferInstance
+  let eV := V.fan.boundarySubschemeComplexIso inferInstance
+  obtain ⟨hpre, j, hj, hLift⟩ := H.exists_positive_boundary_subdivision_numberingOfIso ℂ
+    (δ := Empty) U.regular V.regular eU eV P₀ U.basis
+    (U.subdivision.isComplete_iff.mpr A.isComplete) u hu hpos (u 0)
+  let : PrestableFamily ((V.fan.boundaryIdeal inferInstance).subscheme ↘ S) := hpre
   let : NeZero j := hj
   obtain ⟨Q₀, v, hQ₀, -, hv, hpos'⟩ := hLift Empty.elim
+  rw [← H.boundaryMap_eq_comp_toricBoundaryMap] at hQ₀
   let Q : Cycle[E.subscheme,j] := V.boundaryIso.mapNodalCycleNumbering Q₀
   have hQ : V.IsPositiveBoundaryNumbering Q :=
     V.isPositiveBoundaryNumbering_map_boundaryIso Q₀ v hv (by rwa [hb])
@@ -305,7 +307,8 @@ private theorem IsPositiveBoundaryNumbering.cycleOrientationSign_of_toricIso
   refine (congrArg cycleOrientationSign (U.boundaryCycleAction_map_boundaryIso W
     (g ≪≫ t) he P Q)).trans ?_
   rw [hgt, ht, one_mul]
-  have hs := f.cycleOrientationSign_boundaryIso U.regular W.regular P Q hP hQ U.basis W.basis
+  have hs := f.cycleOrientationSign_boundaryIsoOfIso ℂ U.regular W.regular e e'
+    P Q hP hQ U.basis W.basis
     (fun j ↦ (hu j).1) (fun j ↦ (hv j).1)
   rcases Int.units_eq_one_or η with rfl | rfl
   · exact hs false (by simpa only [Units.val_one, one_mul, Bool.false_eq_true, ↓reduceIte]
@@ -380,8 +383,10 @@ theorem hasBoundarySign_of_boundaryIso (U : OrderedToricModel A m) (W : OrderedT
       let := W.prestableFamily_boundary
       ∀ {n : ℕ} [NeZero n] (P : Cycle[C[U],n]) (Q : Cycle[C[W],n])
         (u : ZMod n ≃ U.fan.Ray) (v : ZMod n ≃ W.fan.Ray),
-        (∀ j, P.component j = U.fan.boundaryNormalizationComponentEquiv U.regular (u j)) →
-        (∀ j, Q.component j = W.fan.boundaryNormalizationComponentEquiv W.regular (v j)) →
+        (∀ j, P.component j = U.fan.boundaryNormalizationComponentEquivOfIso ℂ U.regular
+          (U.fan.boundarySubschemeComplexIso inferInstance) (u j)) →
+        (∀ j, Q.component j = W.fan.boundaryNormalizationComponentEquivOfIso ℂ W.regular
+          (W.fan.boundarySubschemeComplexIso inferInstance) (v j)) →
         (∀ j, U.basis.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
           ∃ σ : U.fan.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ) →
         (∀ j, W.basis.detDualEquiv (v j).primitiveGenerator (v (j + 1)).primitiveGenerator = 1) →

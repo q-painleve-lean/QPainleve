@@ -149,7 +149,9 @@ private theorem exists_endpoint_rotation (hΔ : Δ.IsRegular)
     have h := congrArg (fun f : Dtor[Δ,hΔ₀] ⟶ M'.boundary ↦ f x) hcomm
     rw [Scheme.Hom.comp_apply, Scheme.Hom.comp_apply, hx, p.component_zero] at h
     exact h.symm.trans (E.apply_componentGenericPoint M.cycle M'.cycle 0)
-  obtain ⟨l, hl⟩ := hΔΦ.exists_componentGenericPoint_lift T hΦ hΔ U o
+  obtain ⟨l, hl⟩ := hΔΦ.exists_componentGenericPointOfIso_lift ℂ hΦ hΔ
+    (Φ.boundarySubschemeComplexIso hΦ₀) (Δ.boundarySubschemeComplexIso hΔ₀) T U o
+  rw [← hΔΦ.boundaryMap_eq_comp_toricBoundaryMap] at hl
   have hzero : (leftBoundary ≫ p.boundaryMap) (U.componentGenericPoint l) =
       M.cycle.componentGenericPoint 0 := by
     rw [Scheme.Hom.comp_apply, hl, p.component_zero]

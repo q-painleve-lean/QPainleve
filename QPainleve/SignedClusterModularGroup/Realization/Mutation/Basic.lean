@@ -10,6 +10,8 @@ public import QPainleve.SignedClusterModularGroup.Realization.Agreement
 
 import QPainleve.Geometry.Toric.Fan.Mutation.CycleAction
 
+import QPainleve.Geometry.Toric.Fan.Boundary.Numbering
+
 /-!
 # Fixed-center realizations of a mutation
 
@@ -102,11 +104,15 @@ variable {m l : ℕ} [NeZero m] [NeZero l]
 variable {r₀ : ZMod l ≃ Φ.Ray}
   {r₁ : ZMod l ≃ (Φ.mutationFan b (s k).primitiveGenerator_ne_zero
     (s k).hull_primitiveGenerator_mem hOpp).Ray}
-  (hr₀ : ∀ j, T₀.component j = Φ.boundaryNormalizationComponentEquiv hΦ (r₀ j))
-  (hr₁ : ∀ j, T₁.component j = (Φ.mutationFan b (s k).primitiveGenerator_ne_zero
-    (s k).hull_primitiveGenerator_mem hOpp).boundaryNormalizationComponentEquiv
-      ((Φ.isRegular_mutationFan_iff b (s k).primitiveGenerator_ne_zero
-        (s k).hull_primitiveGenerator_mem hOpp).mpr hΦ) (r₁ j))
+  (hr₀ : ∀ j, T₀.component j = Φ.boundaryNormalizationComponentEquivOfIso ℂ hΦ
+    (Φ.boundarySubschemeComplexIso inferInstance) (r₀ j))
+  (hr₁ : ∀ j, T₁.component j = Fan.boundaryNormalizationComponentEquivOfIso ℂ
+    (Φ.mutationFan b (s k).primitiveGenerator_ne_zero
+      (s k).hull_primitiveGenerator_mem hOpp) (h₀ := hΨ₀)
+    ((Φ.isRegular_mutationFan_iff b (s k).primitiveGenerator_ne_zero
+      (s k).hull_primitiveGenerator_mem hOpp).mpr hΦ)
+    ((Φ.mutationFan b (s k).primitiveGenerator_ne_zero
+      (s k).hull_primitiveGenerator_mem hOpp).boundarySubschemeComplexIso hΨ₀) (r₁ j))
   (hAdjacent : b.detDualEquiv (r₀ 0).primitiveGenerator (r₀ 1).primitiveGenerator = 1 ∧
     ∃ σ : Φ.cones, (r₀ 0).toCone ≤ σ ∧ (r₀ 1).toCone ≤ σ)
   (hPositive : ∀ j, b.detDualEquiv (r₁ j).primitiveGenerator (r₁ (j + 1)).primitiveGenerator = 1)
@@ -128,11 +134,52 @@ private theorem mutation_boundaryAction (e : (A).1 ≅ (B).1) (g : M.pair ≅ N'
     apply (cancel_mono N'.pair.hom.left).mp
     simp only [Category.assoc, q.boundary_comp, MarkedSurface.boundaryIso_hom_comp,
       reassoc_of% p.boundary_comp, ← Category.assoc (u).hom, ← he, Category.assoc, hg]
-  have hsign := (ρ).cycleOrientationSign_of_mutationBoundaryIso_descends b hOpp c hΦ
-    T₀ T₁ hr₀ hr₁ hAdjacent hPositive M.cycle N'.cycle (boundaryIso g)
-    p.orientedSubdivision q.orientedSubdivision hsquare
+  let eΦ := Φ.boundarySubschemeComplexIso hΦ₀
+  let eΨ := (Ψ).boundarySubschemeComplexIso hΨ₀
+  let move := Ray.mutationBoundaryIso b ρ hOpp c hΦ
+  let : PrestableFamily ((Φ.toricBoundaryIdeal ℂ hΦ₀).subscheme ↘ S) :=
+    Φ.prestableFamily_of_boundaryIso ℂ eΦ
+  let : PrestableFamily (((Ψ).toricBoundaryIdeal ℂ hΨ₀).subscheme ↘ S) :=
+    (Ψ).prestableFamily_of_boundaryIso ℂ eΨ
+  let : eΦ.symm.hom.IsOver S := inferInstanceAs (eΦ.inv.IsOver S)
+  let : eΨ.symm.hom.IsOver S := inferInstanceAs (eΨ.inv.IsOver S)
+  let P := eΦ.symm.mapNodalCycleNumbering T₀ (q := fun x : Empty ↦ x.elim)
+  let Q := eΨ.symm.mapNodalCycleNumbering T₁ (q := fun x : Empty ↦ x.elim)
+  have hP (j : ZMod l) : P.component j = Φ.boundaryNormalizationComponentEquiv ℂ hΦ (r₀ j) :=
+    Φ.component_mapNodalCycleNumbering_symm_eq_of_ray ℂ hΦ eΦ T₀ j _ (hr₀ j)
+  have hQ (j : ZMod l) : Q.component j = (Ψ).boundaryNormalizationComponentEquiv ℂ hΨ (r₁ j) :=
+    (Ψ).component_mapNodalCycleNumbering_symm_eq_of_ray ℂ hΨ eΨ T₁ j _ (hr₁ j)
+  have hAaction : eΦ.boundaryCycleAction P T₀ = 1 := by
+    simpa only [Iso.symm_symm_eq] using
+      eΦ.symm.boundaryCycleAction_symm_mapNodalCycleNumbering (q := fun x : Empty ↦ x.elim) T₀
+  have hDaction : eΨ.boundaryCycleAction Q T₁ = 1 := by
+    simpa only [Iso.symm_symm_eq] using
+      eΨ.symm.boundaryCycleAction_symm_mapNodalCycleNumbering (q := fun x : Empty ↦ x.elim) T₁
+  have hPsub := (eΦ.isOrientedCycleSubdivision_of_cycleOrientationSign_eq_one P T₀
+    (by rw [hAaction, map_one])).comp p.orientedSubdivision
+  have hQsub := (eΨ.isOrientedCycleSubdivision_of_cycleOrientationSign_eq_one Q T₁
+    (by rw [hDaction, map_one])).comp q.orientedSubdivision
+  have ha : eΦ.hom ≫ (u).hom = move.hom ≫ eΨ.hom := by
+    simp only [eΦ, eΨ, move, Iso.trans_hom, Iso.symm_hom, Iso.hom_inv_id_assoc]
+  have hcomm : CommSq move.hom (eΦ.hom ≫ p.boundaryMap) (eΨ.hom ≫ q.boundaryMap)
+      (boundaryIso g).hom := ⟨by
+    rw [← Category.assoc, ← ha, Category.assoc, hsquare.w, Category.assoc]⟩
+  have hsign := (ρ).cycleOrientationSign_of_mutationBoundaryIso_descends ℂ b hOpp c hΦ
+    P Q hP hQ hAdjacent hPositive M.cycle N'.cycle (boundaryIso g) hPsub hQsub hcomm
   refine ⟨_, (eq_r_iff_cycleVertexPerm_zero_eq hsign).mpr rfl, ?_⟩
-  have hray := (ρ).mutationBoundaryIso_cycleVertexPerm b hOpp c hΦ T₀ T₁ hr₀ hr₁ o₀
+  let : (move ≪≫ eΨ).hom.IsOver S := by
+    rw [Iso.trans_hom]
+    infer_instance
+  let : (u).hom.IsOver S := by
+    change (eΦ.inv ≫ move.hom ≫ eΨ.hom).IsOver S
+    infer_instance
+  have hcycle : (u).boundaryCycleAction T₀ T₁ = move.boundaryCycleAction P Q := by
+    rw [Iso.boundaryCycleAction_trans _ T₀ P _ T₁, Iso.boundaryCycleAction_trans _ P Q _ T₁,
+      show eΦ.symm.boundaryCycleAction T₀ P = 1 from
+        eΦ.symm.boundaryCycleAction_mapNodalCycleNumbering T₀,
+      hDaction, one_mul, mul_one]
+  have hray := (ρ).mutationBoundaryIso_cycleVertexPerm ℂ b hOpp c hΦ P Q hP hQ o₀
+  rw [← hcycle] at hray
   have hlabel := congrArg r₁.symm hray
   rw [Equiv.symm_apply_apply] at hlabel
   rw [← (boundaryIso g).apply_componentGenericPoint M.cycle N'.cycle, ← p.component_zero,

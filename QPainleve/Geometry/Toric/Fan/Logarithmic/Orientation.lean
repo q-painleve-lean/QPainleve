@@ -11,7 +11,7 @@ public import QPainleve.AlgebraicGeometry.Modules.Differentials.Divisor
 public import QPainleve.Geometry.Toric.Fan.Logarithmic.Morphism
 
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
-import QPainleve.Geometry.Toric.Fan.Boundary.DualGraph
+import QPainleve.Geometry.Toric.Fan.Boundary.Numbering
 import QPainleve.Geometry.Toric.Fan.Subdivision.FunctionField
 
 /-!
@@ -49,7 +49,8 @@ private theorem range_numberedComponent_of_boundaryIso
     [PrestableFamily (C ↘ S)] (hΨ : Ψ.IsRegular) (d : C ≅ P.subscheme) [d.hom.IsOver S]
     {n : ℕ} [NeZero n] {ι' : Type*} {q : ι' → (C ↘ S).smoothLocus}
     (W : Scheme.NodalCycleNumbering q n) (j : ZMod n) (r : Ψ.Ray)
-    (hw : W.component j = Ψ.boundaryNormalizationComponentEquiv hΨ r) :
+    (hw : W.component j = Ψ.boundaryNormalizationComponentEquivOfIso ℂ hΨ
+      (Ψ.boundarySubschemeComplexIso inferInstance) r) :
     Set.range ((P.subscheme.blowupComponent ((d.mapNodalCycleNumbering W (q := p)).component j)).ι
       ≫ ν[P.subscheme] ≫ P.subschemeι) =
       Set.range (component[hΨ,r] ≫ d.hom ≫ P.subschemeι) := by
@@ -65,14 +66,14 @@ private theorem range_numberedComponent_of_boundaryIso
         ← (C).coe_blowupComponent, ← Scheme.Opens.range_ι, ← Set.range_comp, ← TopCat.coe_comp,
         ← Scheme.Hom.comp_base]
     _ = _ := by
+      let E := Ψ.boundarySubschemeComplexIso inferInstance
+      have hF : Set.range (Ψ.rayDivisorSubschemeComplexIso hΨ r).inv = Set.univ :=
+        (Scheme.homeoOfIso (Ψ.rayDivisorSubschemeComplexIso hΨ r)).symm.surjective.range_eq
+      have hr := Ψ.image_boundaryNormalizationComponentEquivOfIso ℂ hΨ E r
       rw [← Category.assoc ((C).blowupComponent _).ι (ν[C])]
       simp only [Scheme.Hom.comp_base, TopCat.coe_comp, Set.range_comp,
         Set.image_comp, Scheme.Opens.range_ι, Scheme.coe_blowupComponent]
-      rw [congrArg Subtype.val hw]
-      have hr := Ψ.range_boundaryNormalizationComponentEquiv hΨ r
-      simpa only [Scheme.Hom.comp_base, TopCat.coe_comp, Set.range_comp, Set.image_comp,
-        Scheme.Opens.range_ι, Scheme.coe_blowupComponent] using
-        congrArg (fun s : Set C ↦ P.subschemeι '' (d.hom '' s)) hr
+      rw [congrArg Subtype.val hw, hr, hF, Set.image_univ]
 
 variable (b : Module.Basis (Fin 2) ℤ N) (hΨ : Ψ.IsRegular) (hc : Φ.IsComplete)
   (H : Ψ.IsSubdivision Φ) {m : ℕ} (ρ : Fin m → Ψ.Ray) (u : Fin m → ℂˣ)
@@ -110,14 +111,12 @@ theorem exists_oriented_boundary_of_logarithmic_factorization
   let : NeZero (Nat.card Ψ.Ray) := ⟨Nat.card_pos.ne'⟩
   have hc' := H.isComplete_iff.mpr hc
   obtain ⟨v, ⟨hv₀, hv⟩, -⟩ := existsUnique_cyclicRayNumbering b hΨ hc' r₀
+  let E := Ψ.boundarySubschemeComplexIso inferInstance
   let q : Empty → (C ↘ S).smoothLocus := Empty.elim
-  obtain ⟨E, o, w, hw, hw', -⟩ := exists_toric_boundary_dualGraph_cycle hΨ hc' q b v hv
-  let W : Scheme.NodalCycleNumbering q (Nat.card Ψ.Ray) := ⟨w, E, o, hw⟩
+  obtain ⟨W, hW⟩ := Ψ.exists_nodalCycleNumberingOfIso ℂ hΨ E (p := q) b hc' v hv
   refine ⟨_, inferInstance, d.mapNodalCycleNumbering W, v, ?_, fun j ↦ ⟨(hv j).1, ?_⟩⟩
   · exact (congrArg R hv₀).trans (R.apply_symm_apply p₀)
-  · have hW : W.component j = Ψ.boundaryNormalizationComponentEquiv hΨ (v j) := by
-      simpa only [Scheme.NodalCycleNumbering.component_apply, W] using hw' j
-    rw [range_numberedComponent_of_boundaryIso p hΨ d W j (v j) hW, hd]
+  · rw [range_numberedComponent_of_boundaryIso p hΨ d W j (v j) (hW j), hd]
     simpa only [Category.assoc] using
       range_rayComponent_internalBlowupBoundaryPrimeEquivOfIso hΨ b ρ u e hs (v j)
 

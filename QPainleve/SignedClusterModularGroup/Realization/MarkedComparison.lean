@@ -78,7 +78,8 @@ theorem isOrientedCycleSubdivision_comp_boundaryImage :
 
 variable (u : ZMod m ≃ Φ.Ray)
   (hvertices : ∀ j, Dtor[Φ,h₀].dualGraphVertexEquiv a (T.vertex j) =
-    Φ.boundaryNormalizationComponentEquiv hΦ (u j))
+    Φ.boundaryNormalizationComponentEquivOfIso ℂ hΦ
+      (Φ.boundarySubschemeComplexIso inferInstance) (u j))
 
 include p hvertices in
 private theorem projection_prime_origin :
@@ -198,7 +199,8 @@ theorem GeometricRealization.xMap_eq_of_marked_actions_eq
           (QPainleve.CharacterTorus.evaluationAtCenter ℂ v t.left (Over.w t)).toRationalMap)
     (hc : Φ.IsComplete) (u : ZMod m ≃ Φ.Ray)
     (hvertices : ∀ j, Dtor[Φ,h₀].dualGraphVertexEquiv a (T.vertex j) =
-      Φ.boundaryNormalizationComponentEquiv hΦ (u j))
+      Φ.boundaryNormalizationComponentEquivOfIso ℂ hΦ
+        (Φ.boundarySubschemeComplexIso inferInstance) (u j))
     (hdet : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1)
     (hnodes : ∀ j, ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ ∧
       (Φ.boundaryIdeal h₀).subschemeι (Dtor[Φ,h₀].dualGraphEdgeEquiv a (T.edge j)).val =
@@ -338,7 +340,8 @@ theorem xMap_eq_of_marked_actions_on_center_domains
     [Φ.algebraicRealization.IsProjectiveOver ℂ] [B.IsPerfPair]
     (hcΦ : Φ.IsComplete) (u : ZMod m ≃ Φ.Ray)
     (hvertices : ∀ j, (Φ.boundaryIdeal hΦ₀).subscheme.dualGraphVertexEquiv a (τ.vertex j) =
-      Φ.boundaryNormalizationComponentEquiv hΦ (u j))
+      Φ.boundaryNormalizationComponentEquivOfIso ℂ hΦ
+        (Φ.boundarySubschemeComplexIso inferInstance) (u j))
     (hdet : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1)
     (hnodes : ∀ j, ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ ∧
       (Φ.boundaryIdeal hΦ₀).subschemeι

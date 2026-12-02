@@ -60,6 +60,15 @@ theorem singularLocusBlowupIso_hom_blowupToBase :
       (X.singularLocus R).blowupToBase ≫ e.hom := by
   simp [singularLocusBlowupIso]
 
+/-- The inverse curve isomorphism induces the inverse isomorphism of singular blowups. -/
+theorem singularLocusBlowupIso_symm :
+    letI : e.symm.hom.IsOver (Spec (.of R)) :=
+      inferInstanceAs (e.inv.IsOver (Spec (.of R)))
+    (e.symm.singularLocusBlowupIso (R := R)) = (e.singularLocusBlowupIso (R := R)).symm := by
+  let : e.symm.hom.IsOver (Spec (.of R)) := inferInstanceAs (e.inv.IsOver (Spec (.of R)))
+  exact Scheme.IdealSheafData.blowupIso_symm e
+    (Scheme.singularLocus_eq_comap_of_etale (R := R) e.hom)
+
 /-- An isomorphism of relative curves identifies their branch schemes. -/
 def branchSchemeIso : X.branchScheme R ≅ Y.branchScheme R :=
   (X.isPullback_branchScheme R).isoPullback ≪≫

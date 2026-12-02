@@ -67,8 +67,10 @@ variable [PrestableFamily (Btor Φ ↘ S)] [PrestableFamily (Btor Ψ ↘ S)]
   {u : ZMod m ≃ Φ.Ray} {v : ZMod m ≃ Ψ.Ray}
   (hv : ∀ j, b'.detDualEquiv (v j).primitiveGenerator (v (j + 1)).primitiveGenerator = 1 ∧
     ∃ σ : Ψ.cones, (v j).toCone ≤ σ ∧ (v (j + 1)).toCone ≤ σ)
-  (hC : ∀ j, C.component j = Φ.boundaryNormalizationComponentEquiv hΦ (u j))
-  (hC' : ∀ j, C'.component j = Ψ.boundaryNormalizationComponentEquiv hΨ (v j))
+  (hC : ∀ j, C.component j = Φ.boundaryNormalizationComponentEquivOfIso ℂ hΦ
+    (Φ.boundarySubschemeComplexIso inferInstance) (u j))
+  (hC' : ∀ j, C'.component j = Ψ.boundaryNormalizationComponentEquivOfIso ℂ hΨ
+    (Ψ.boundarySubschemeComplexIso inferInstance) (v j))
 
 variable {X Y W Z : Scheme} [X.Over S] [Y.Over S]
   [IsIntegral X] [IsIntegral Y] [X.IsProjectiveOver ℂ] [Y.IsProjectiveOver ℂ]
@@ -176,11 +178,14 @@ theorem exists_iso_of_signed_boundary_period_of_toric_presentations
     rw [heq, Category.assoc, hg, ← reassoc_of% htB]
   have hdetF := F.detDualEquiv_of_matching_adjacent_rays b b' hΦ (hF 0) (hF (0 + 1))
     (hdet 0) (hv 0).1 (hu 0).2
-  have hsign := F.cycleOrientationSign_boundaryIso hΦ hΨ C C' hC hC' b b'
+  let eΦ := Φ.boundarySubschemeComplexIso inferInstance
+  let eΨ := Ψ.boundarySubschemeComplexIso inferInstance
+  have hsign := F.cycleOrientationSign_boundaryIsoOfIso ℂ hΦ hΨ eΦ eΨ C C' hC hC' b b'
     hdet (fun j ↦ (hv j).1) false hdetF
   have hsub := boundaryIso.isOrientedCycleSubdivision_of_cycleOrientationSign_eq_one C C' hsign
   -- Read the same numbered component on both sides of the toric boundary isomorphism.
-  have hjF := v.injective ((F.boundaryIso_cycleVertexPerm hΦ hΨ C C' hC hC' j).trans (hF j))
+  have hjF := v.injective
+    ((F.boundaryIso_cycleVertexPermOfIso ℂ hΦ hΨ eΦ eΨ C C' hC hC' j).trans (hF j))
   have hjg : g' (C.componentGenericPoint j) =
       A'.componentGenericPoint (DihedralGroup.cycleVertexPerm act 0) := by
     dsimp only [g']

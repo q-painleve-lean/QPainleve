@@ -143,7 +143,8 @@ theorem xPullback_eq_iff_signedLoopInvariants_eq {k : Type*} [Field k]
     (hindex : (Fan.rayChargeMap s).range.toAddSubgroup.index ≠ 0)
     (u : ZMod m ≃ Φ.Ray)
     (hvertices : ∀ j, (Φ.boundaryIdeal hΦ₀).subscheme.dualGraphVertexEquiv a (τ.vertex j) =
-      Φ.boundaryNormalizationComponentEquiv hΦ (u j))
+      Φ.boundaryNormalizationComponentEquivOfIso ℂ hΦ
+        (Φ.boundarySubschemeComplexIso inferInstance) (u j))
     (hdet : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1)
     (hnodes : ∀ j, ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ ∧
       (Φ.boundaryIdeal hΦ₀).subschemeι

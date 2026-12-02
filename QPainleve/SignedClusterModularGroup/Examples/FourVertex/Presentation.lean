@@ -8,7 +8,7 @@ module
 public import QPainleve.SignedClusterModularGroup.Examples.FourVertex.InternalBlowup
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation.Internal
 
-import QPainleve.Geometry.Toric.Fan.Boundary.DualGraph
+import QPainleve.Geometry.Toric.Fan.Boundary.Numbering
 import QPainleve.Geometry.Toric.Fan.Boundary.Prestable
 
 /-!
@@ -112,9 +112,12 @@ theorem exists_four_vertex_marked_presentation
     exact Φ.prestableFamily_boundary ℂ hΦ hc hN
     : PrestableFamily ((Φ.boundaryIdeal (hc).nonempty_cones).subscheme ↘ Spec (.of ℂ)))
   let marks : Empty → (D.subscheme ↘ S).smoothLocus := Empty.elim
-  obtain ⟨edges, order, vertices, hend, hcomponent, hnodes⟩ :=
-    Φ.exists_toric_boundary_dualGraph_cycle hΦ hc marks b₂ v hnext
-  let C : Scheme.NodalCycleNumbering marks 8 := ⟨vertices, edges, order, hend⟩
+  let d := Φ.boundarySubschemeComplexIso hc.nonempty_cones
+  obtain ⟨C, hcomponent⟩ := Φ.exists_nodalCycleNumberingOfIso ℂ hΦ d (p := marks) b₂ hc v hnext
+  obtain ⟨_, _, _, hnodes⟩ := Φ.exists_positive_ray_numbering_of_boundaryIso ℂ hΦ d C b₂ hc
+  have hvC (j : ZMod 8) := (Φ.boundaryNormalizationComponentEquivOfIso ℂ hΦ d).injective
+    ((Φ.boundaryNormalizationComponentEquivOfIso_rayEquivOfNodalCycleNumberingOfIso
+      ℂ hΦ d C j).trans (hcomponent j))
   let Q : CompleteToricPresentation i₂ b₂ 4 L Empty :=
     { fan := Φ
       complete := hc
@@ -126,7 +129,7 @@ theorem exists_four_vertex_marked_presentation
       origin := 0
       inclusion := e.toLinearEquiv.toLinearMap
       rayOrder := v
-      component_eq := fun j ↦ (C.component_apply j).trans (hcomponent j)
+      component_eq := hcomponent
       positive := hnext }
   let P : ChargeSeed exchangeMatrix N :=
     { form := (b₂).detDualEquiv.toLinearMap
@@ -148,7 +151,13 @@ theorem exists_four_vertex_marked_presentation
       primitiveGenerator_diagonalRay v hv, hv, hj, boundaryOrders_apply, Matrix.det_fin_two_of]
   · intro j
     obtain ⟨σ, h₀, h₁, he⟩ := hnodes j
-    exact ⟨σ.val, h₀, h₁, he⟩
+    refine ⟨σ.val, hvC j ▸ h₀, hvC (j + 1) ▸ h₁, ?_⟩
+    have hd (x : D.subscheme) : d.hom (d.inv x) = x := (Scheme.homeoOfIso d).apply_symm_apply x
+    have h := congrArg Φ.finiteFanSchemeComplexIso.hom he
+    change ((Φ.toricBoundaryIdeal ℂ _).subschemeι ≫ Φ.finiteFanSchemeComplexIso.hom)
+        (d.inv _) = _ at h
+    rwa [← Φ.boundarySubschemeComplexIso_hom_subschemeι, Scheme.Hom.comp_apply, hd,
+      Φ.finiteFanSchemeComplexIso_hom_distinguishedSection] at h
   · intro c
     refine ⟨hmodel c, ⟨p c, hnodal c, fun j ↦ ?_⟩, fun j ↦ ?_⟩
     · simpa only [Q, add_zero, hcast] using (hclass c (ZMod.finEquiv 8 j)).1

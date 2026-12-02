@@ -492,4 +492,51 @@ theorem boundaryCycleAction_symm :
   simp only [Iso.self_symm_id, boundaryCycleAction_refl] at h
   exact eq_inv_of_mul_eq_one_left h.symm
 
+/-- The inverse of a numbering transport has trivial dihedral action on the transported cycle. -/
+theorem boundaryCycleAction_symm_mapNodalCycleNumbering :
+    f.symm.boundaryCycleAction (f.mapNodalCycleNumbering C (q := q)) C = 1 := by
+  rw [boundaryCycleAction_symm, boundaryCycleAction_mapNodalCycleNumbering, inv_one]
+
+end CategoryTheory.Iso
+namespace CategoryTheory.Iso
+
+open AlgebraicGeometry
+
+variable {K : Type u} [Field K] [IsSepClosed K] {W X Y Z : Scheme.{u}}
+  [W.Over (Spec (.of K))] [X.Over (Spec (.of K))]
+  [Y.Over (Spec (.of K))] [Z.Over (Spec (.of K))]
+  [PrestableFamily (W ↘ Spec (.of K))] [PrestableFamily (X ↘ Spec (.of K))]
+  [PrestableFamily (Y ↘ Spec (.of K))] [PrestableFamily (Z ↘ Spec (.of K))]
+  (a : W ≅ X) (g : W ≅ Y) (b : Y ≅ Z)
+  [a.hom.IsOver (Spec (.of K))] [g.hom.IsOver (Spec (.of K))] [b.hom.IsOver (Spec (.of K))]
+  {m : ℕ} [NeZero m] {α β : Type*}
+  {p : α → (X ↘ Spec (.of K)).smoothLocus} {q : β → (Z ↘ Spec (.of K)).smoothLocus}
+  (A : Scheme.NodalCycleNumbering (k := K) (X := X) p m)
+  (B : Scheme.NodalCycleNumbering (k := K) (X := Z) q m)
+
+local notation "ground" => Spec (CommRingCat.of K)
+local instance : a.symm.hom.IsOver ground := inferInstanceAs (a.inv.IsOver ground)
+local instance : b.symm.hom.IsOver ground := inferInstanceAs (b.inv.IsOver ground)
+local instance : (g ≪≫ b).hom.IsOver ground := by
+  rw [Iso.trans_hom]
+  infer_instance
+local instance : (a.symm ≪≫ g ≪≫ b).hom.IsOver ground := by
+  rw [Iso.trans_hom]
+  infer_instance
+
+/-- After transporting both numberings, conjugation preserves the dihedral action. -/
+theorem boundaryCycleAction_conj_mapNodalCycleNumbering :
+    (a.symm ≪≫ g ≪≫ b).boundaryCycleAction A B =
+      g.boundaryCycleAction (a.symm.mapNodalCycleNumbering A (q := fun x : Empty ↦ x.elim))
+        (b.symm.mapNodalCycleNumbering B (q := fun x : Empty ↦ x.elim)) := by
+  let A₀ := a.symm.mapNodalCycleNumbering A (q := fun x : Empty ↦ x.elim)
+  let B₀ := b.symm.mapNodalCycleNumbering B (q := fun x : Empty ↦ x.elim)
+  have ha : a.symm.boundaryCycleAction A A₀ = 1 :=
+    a.symm.boundaryCycleAction_mapNodalCycleNumbering A
+  have hb : b.boundaryCycleAction B₀ B = 1 := by
+    simpa only [Iso.symm_symm_eq] using
+      b.symm.boundaryCycleAction_symm_mapNodalCycleNumbering (q := fun x : Empty ↦ x.elim) B
+  rw [Iso.boundaryCycleAction_trans _ A A₀ _ B, Iso.boundaryCycleAction_trans _ A₀ B₀ _ B,
+    ha, hb, one_mul, mul_one]
+
 end CategoryTheory.Iso

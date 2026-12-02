@@ -83,7 +83,8 @@ when its generic point maps to that contracted component's generic point. -/
 theorem numberedBoundaryRays_eq_iff (hM : D[M].IsEffectiveCartier) (j : ZMod n) (k : ZMod m) :
     letI : PrestableFamily (M.boundary ↘ S) := M.prestable
     p.numberedBoundaryRays hM j =
-        (Φ.boundaryNormalizationComponentEquiv hΦ).symm (T.component k) ↔
+        (Φ.boundaryNormalizationComponentEquivOfIso ℂ hΦ
+          (Φ.boundarySubschemeComplexIso inferInstance)).symm (T.component k) ↔
       p.boundaryMap (T.componentGenericPoint k) = M.cycle.componentGenericPoint j := by
   let : PrestableFamily (M.boundary ↘ S) := M.prestable
   let : IsClosedImmersion M.pair.hom.left := M.closedImmersion
@@ -99,7 +100,8 @@ independently of the center parameters. -/
 @[simp]
 theorem numberedBoundaryRays_zero (hM : D[M].IsEffectiveCartier) :
     p.numberedBoundaryRays hM 0 =
-      (Φ.boundaryNormalizationComponentEquiv hΦ).symm (T.component o) :=
+      (Φ.boundaryNormalizationComponentEquivOfIso ℂ hΦ
+        (Φ.boundarySubschemeComplexIso inferInstance)).symm (T.component o) :=
   (p.numberedBoundaryRays_eq_iff hM 0 o).mpr p.component_zero
 
 /-- The orders of the independent X coordinates along the numbered boundary
@@ -119,7 +121,8 @@ theorem numberedBoundaryOrders_apply (hM : D[M].IsEffectiveCartier) (j : Fin n) 
 theorem numberedBoundaryOrders_zero (hM : D[M].IsEffectiveCartier) :
     p.numberedBoundaryOrders hM 0 =
       Fan.rayBoundaryOrders b s
-        ((Φ.boundaryNormalizationComponentEquiv hΦ).symm (T.component o)) := by
+        ((Φ.boundaryNormalizationComponentEquivOfIso ℂ hΦ
+          (Φ.boundarySubschemeComplexIso inferInstance)).symm (T.component o)) := by
   have hz : (ZMod.finEquiv n).toEquiv 0 = 0 := (ZMod.finEquiv n).map_zero
   simp only [numberedBoundaryOrders_apply, hz, numberedBoundaryRays_zero]
 
@@ -218,7 +221,8 @@ theorem boundaryRayOfOrders_eq_some_boundaryPerm
     Fan.boundaryRayOfOrders b' s'
       ((ZMod.finEquiv n).toEquiv.toEmbedding.trans (p₁.numberedBoundaryRays h₁))
       (trop[w] (Fan.rayBoundaryOrders b s
-        ((Φ.boundaryNormalizationComponentEquiv hΦ).symm (T.component o)))) =
+        ((Φ.boundaryNormalizationComponentEquivOfIso ℂ hΦ
+          (Φ.boundarySubschemeComplexIso inferInstance)).symm (T.component o)))) =
       some ((ZMod.finEquiv n).toEquiv.symm (R.boundaryPerm 0)) := by
   have h := (R.fiber x).boundaryRayOfOrders_eq_some_cycleVertexPerm
     (p := p₀) (q := p₁) h₀ h₁ hcΦ hE hindex 0

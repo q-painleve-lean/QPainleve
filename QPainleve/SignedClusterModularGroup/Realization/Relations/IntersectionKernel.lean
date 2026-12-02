@@ -177,16 +177,19 @@ local instance instPrestableIntersectionKernelBoundary :
   Q.prestable
 
 local notation "eFin" => ZMod.finEquiv Q.length
-local notation "u" => Q.fan.rayEquivOfNodalCycleNumbering Q.regular (Q.cycle.rotate Q.origin)
-local notation "rayAt" => Q.fan.rayFinEquivOfNodalCycleNumbering Q.regular Q.cycle Q.origin
+local notation "u" => Q.fan.rayEquivOfNodalCycleNumberingOfIso ℂ Q.regular
+  (Q.fan.boundarySubschemeComplexIso inferInstance) (Q.cycle.rotate Q.origin)
+local notation "rayAt" => Q.fan.rayFinEquivOfNodalCycleNumberingOfIso ℂ Q.regular
+  (Q.fan.boundarySubschemeComplexIso inferInstance) Q.cycle Q.origin
 local notation "fiber[" M "," c "]" =>
   ContractedToricFiber b Q.rays Q.regular Q.cycle Q.origin Q.inclusion χ[c] M
 
 private theorem rotatedRayOrder_positive (j : ZMod Q.length) :
     b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
       ∃ σ : Q.fan.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ := by
-  rw [Fan.rayEquivOfNodalCycleNumbering_rotate_apply,
-    Fan.rayEquivOfNodalCycleNumbering_rotate_apply, Q.rayEquivOfNodalCycleNumbering_eq_rayOrder]
+  rw [Fan.rayEquivOfNodalCycleNumberingOfIso_rotate_apply,
+    Fan.rayEquivOfNodalCycleNumberingOfIso_rotate_apply,
+    Q.rayEquivOfNodalCycleNumbering_eq_rayOrder]
   simpa only [add_right_comm j 1 Q.origin] using Q.positive (j + Q.origin)
 
 local notation "center[" c "]" => (fun j : Fin r ↦ χ[c] (ofAdd (Pi.single j 1)))
@@ -274,7 +277,7 @@ private theorem survivingRayOffsetsOfIntersectionMatrix_eq
   rw [hmatrix] at hkernel
   refine (survivingRayOffsetsOfIntersectionMatrix_eq_some_iff _ _).mpr ⟨_, hkernel, fun j ↦ ?_⟩
   rw [p₀.mem_survivingBoundaryRayOffsets, p₀.mem_range_numberedBoundaryRays_iff,
-    Fan.rayFinEquivOfNodalCycleNumbering_apply]
+    Fan.rayFinEquivOfNodalCycleNumberingOfIso_apply]
   simpa only [Function.comp_apply, enum, Equiv.trans_apply, RingEquiv.toEquiv_eq_coe,
     RingEquiv.coe_toEquiv, Fan.internalBlowupBoundaryPrimeEquivOfIso_apply_val, Iso.symm_hom,
     ← Scheme.Hom.comp_apply, he] using hsurvives j
@@ -294,12 +297,12 @@ theorem survivingRayOffsetsOfIntersectionMatrix_eq_some
       some (p₀.survivingBoundaryRayOffsets cartier[M₀]) := by
   have hcoord : ray ∘ (eFin).symm = fun j k ↦ b.repr (u j).primitiveGenerator k := by
     funext j k
-    simp only [Function.comp_apply, hray, Fan.rayFinEquivOfNodalCycleNumbering_apply,
+    simp only [Function.comp_apply, hray, Fan.rayFinEquivOfNodalCycleNumberingOfIso_apply,
       RingEquiv.apply_symm_apply]
   have hlabel : eFin ∘ centerRay = (u).symm ∘ Q.rays := by
     funext j
     simpa only [Function.comp_apply, Equiv.eq_symm_apply,
-      ← Fan.rayFinEquivOfNodalCycleNumbering_apply] using hcenter j
+      ← Fan.rayFinEquivOfNodalCycleNumberingOfIso_apply] using hcenter j
   rw [hcoord, hlabel]
   exact Q.survivingRayOffsetsOfIntersectionMatrix_eq p₀ hnodal₀ hnef hsq
 

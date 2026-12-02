@@ -54,7 +54,8 @@ variable [Smooth T[A].hom] [Φ.algebraicRealization.IsProjectiveOver ℂ] [B.IsP
 
 variable (hc : Φ.IsComplete) (u : ZMod m ≃ Φ.Ray)
   (hvertices : ∀ j, Dtor[Φ,hΦ₀].dualGraphVertexEquiv a (T.vertex j) =
-    Φ.boundaryNormalizationComponentEquiv hΦ (u j))
+    Φ.boundaryNormalizationComponentEquivOfIso ℂ hΦ
+      (Φ.boundarySubschemeComplexIso inferInstance) (u j))
   (hdet : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1)
   (hnodes : ∀ j, ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ ∧
     (Fan.boundaryIdeal Φ hΦ₀).subschemeι (Dtor[Φ,hΦ₀].dualGraphEdgeEquiv a (T.edge j)).val =

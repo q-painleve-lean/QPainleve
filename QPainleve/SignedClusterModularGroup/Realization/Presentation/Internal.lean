@@ -212,7 +212,8 @@ theorem exists_nodal_model_of_internalBlowup
     exact ⟨hM, hmodel.hasToricPresentation.genus_blowupComponent_eq_zero hM,
       0, Y, .nil, htower, Iso.refl _, hprojection.symm⟩
   refine ⟨M, p, hmodel, inferInstanceAs (IsIso (𝟙 Y)), hnodal, hM, fun j ↦ ⟨?_, ?_⟩⟩
-  · rw [← Equiv.symm_apply_apply (Q.fan.boundaryNormalizationComponentEquiv Q.regular)
+  · rw [← Equiv.symm_apply_apply (Q.fan.boundaryNormalizationComponentEquivOfIso ℂ Q.regular
+    (Q.fan.boundarySubschemeComplexIso inferInstance))
       (Q.rayOrder (j + Q.origin)), ← Q.component_eq]
     exact (p.numberedBoundaryRays_eq_iff hM j (j + Q.origin)).mpr (hgen j)
   · -- Compare the marked class with the strict ray prime on the same surface.

@@ -5,6 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.FieldTheory.IsSepClosed
 public import QPainleve.AlgebraicGeometry.Curves.Node.NumberedPrime
 public import QPainleve.Geometry.Toric.Fan.Boundary.NumberedPrime
 public import QPainleve.Geometry.Toric.Fan.Boundary.Numbering
@@ -32,6 +34,7 @@ namespace TauCeti.Toric.Fan
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {Φ : Fan i} [h₀ : Nonempty Φ.cones]
 
+local notation "D₀" => Scheme.IdealSheafData.subscheme (Fan.toricBoundaryIdeal ℂ Φ h₀)
 local notation "D" => Scheme.IdealSheafData.subscheme (Fan.boundaryIdeal Φ h₀)
 
 variable {r : ℕ}
@@ -58,7 +61,7 @@ theorem exists_numbering_internalBlowup_of_cyclicRays
         (C : Scheme.NodalCycleNumbering (Empty.elim : Empty → (D ↘ S).smoothLocus) m)
         (A : Scheme.NodalCycleNumbering (Empty.elim : Empty → (E.subscheme ↘ S).smoothLocus) m),
         let e : D ≅ E.subscheme := asIso U.2.boundaryι.toImage
-        Φ.rayEquivOfNodalCycleNumbering hΦ C = v ∧
+        Φ.rayEquivOfNodalCycleNumberingOfIso ℂ hΦ (Φ.boundarySubschemeComplexIso h₀) C = v ∧
         ∃ (_ : e.hom.IsOver S), e.boundaryCycleAction C A = 1 ∧
           ∀ j, A.boundaryPrimeEquiv hE j = internalBlowupBoundaryPrimeEquiv hΦ b s c (v j) := by
   intro U E hE
@@ -69,15 +72,15 @@ theorem exists_numbering_internalBlowup_of_cyclicRays
     rw [← Φ.algebraicRealization_over]
     infer_instance
   have hdim : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
-  let : PrestableFamily (D ↘ S) := (by
-    let d := Φ.boundarySubschemeComplexIso (hc).nonempty_cones
+  let d := Φ.boundarySubschemeComplexIso h₀
+  let : PrestableFamily (D₀ ↘ S) := by
     have : IsProper (Φ.finiteFanSchemeToSpec ℂ) := by
       rw [← Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap]
       infer_instance
-    apply (MorphismProperty.cancel_left_of_respectsIso (P := @PrestableFamily) d.hom _).mp
-    rw [CategoryTheory.comp_over d.hom (Spec (.of ℂ))]
     exact Φ.prestableFamily_boundary ℂ hΦ hc hdim
-    : PrestableFamily ((Φ.boundaryIdeal (hc).nonempty_cones).subscheme ↘ Spec (.of ℂ)))
+  let : PrestableFamily (D ↘ S) :=
+    (MorphismProperty.cancel_left_of_respectsIso (P := @PrestableFamily) d.hom _).mp
+      (by rw [comp_over]; infer_instance)
   let : U.1.Over S := ⟨U.2.toTower.toBase ≫ (Φ.algebraicRealization ↘ S)⟩
   let j := U.2.boundaryι
   let : j.IsOver S := ⟨by
@@ -89,19 +92,14 @@ theorem exists_numbering_internalBlowup_of_cyclicRays
     (MorphismProperty.cancel_left_of_respectsIso (P := @PrestableFamily) e.hom _).mp
       (by rw [comp_over]; infer_instance)
   let marks : Empty → (D ↘ S).smoothLocus := Empty.elim
-  obtain ⟨edge, order, vertex, hend, hcomp, -⟩ :=
-    Φ.exists_toric_boundary_dualGraph_cycle hΦ hc marks b v hv
-  let P : Scheme.NodalCycleNumbering marks m := ⟨vertex, edge, order, hend⟩
+  obtain ⟨P, hcomponent⟩ := Φ.exists_nodalCycleNumberingOfIso ℂ hΦ d (p := marks) b hc v hv
   let A := e.mapNodalCycleNumbering P (q := fun x : Empty ↦ x.elim)
-  have hcomponent (i : ZMod m) :
-      P.component i = Φ.boundaryNormalizationComponentEquiv hΦ (v i) :=
-    (P.component_apply i).trans (hcomp i)
   have hact : e.boundaryCycleAction P A = 1 := e.boundaryCycleAction_mapNodalCycleNumbering P
   refine ⟨inferInstance, inferInstance, P, A, ?_, inferInstance, hact, fun i ↦ Subtype.ext ?_⟩
   · apply Equiv.ext
     intro i
-    apply (Φ.boundaryNormalizationComponentEquiv hΦ).injective
-    rw [boundaryNormalizationComponentEquiv_rayEquivOfNodalCycleNumbering, hcomponent]
+    apply (Φ.boundaryNormalizationComponentEquivOfIso ℂ hΦ d).injective
+    rw [boundaryNormalizationComponentEquivOfIso_rayEquivOfNodalCycleNumberingOfIso, hcomponent]
   · have hgen := e.apply_componentGenericPoint P A i
     rw [hact, map_one, Equiv.Perm.one_apply] at hgen
     rw [Scheme.NodalCycleNumbering.boundaryPrimeEquiv_apply_val, ← hgen, ← Scheme.Hom.comp_apply,

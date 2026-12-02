@@ -11,6 +11,8 @@ public import QPainleve.Geometry.Toric.Fan.Boundary.Period
 public import QPainleve.Geometry.Toric.Fan.Picard.Period.Restriction
 public import QPainleve.Geometry.Toric.Fan.TorusAction.ContractedAlignment
 
+import QPainleve.Geometry.Toric.Fan.Boundary.Numbering
+
 /-!
 # Center variation of marked boundary periods
 
@@ -211,7 +213,8 @@ variable [PrestableFamily ((Φ.boundaryIdeal inferInstance).subscheme ↘ Spec (
   {k : ℕ} [NeZero k]
   (B : NodalCycleNumbering q k) (r : ZMod k ≃ Φ.Ray)
   (hcomp : ∀ j, (Φ.boundaryIdeal inferInstance).subscheme.dualGraphVertexEquiv q (B.vertex j) =
-    Φ.boundaryNormalizationComponentEquiv hΦ (r j))
+    Φ.boundaryNormalizationComponentEquivOfIso ℂ hΦ
+      (Φ.boundarySubschemeComplexIso inferInstance) (r j))
   (hdet : ∀ j, b.detDualEquiv (r j).primitiveGenerator (r (j + 1)).primitiveGenerator = 1)
   (hnodes : ∀ j, ∃ σ : Φ.cones, (r j).toCone ≤ σ ∧ (r (j + 1)).toCone ≤ σ ∧
     (Φ.boundaryIdeal inferInstance).subschemeι
@@ -271,9 +274,12 @@ theorem markedBoundaryPeriod_div
     hCartier₀ hgenus₀ A₀ B hν₀ hnodes₀ keep₀ hkeep₀ hcollapse₀ x
   obtain ⟨L₁, hL₁, hp₁⟩ := exists_pullback_markedBoundaryPeriod hΦ b s hT₁ e₁ he₁ hD₁
     hCartier₁ hgenus₁ A₁ B hν₁ hnodes₁ keep₁ hkeep₁ hcollapse₁ x
-  obtain ⟨L, hL, hp⟩ :=
-    exists_prod_internalCenterRatio_nodalPicardCycleMulEquiv hΦ r B.endpoint_eq hcomp b
-      hdet hnodes s c₀ c₁ (x : Fin n → ℤ)
+  let e := Φ.boundarySubschemeComplexIso inferInstance
+  obtain ⟨L, hL, hp⟩ := exists_prod_internalCenterRatio_nodalPicardCycleMulEquivOfIso ℂ hΦ
+    Φ.finiteFanSchemeComplexIso e (Φ.boundarySubschemeComplexIso_hom_subschemeι inferInstance)
+    B r (fun j ↦ (B.component_apply j).trans (hcomp j)) b hdet
+    (by simpa only [Φ.finiteFanSchemeComplexIso_hom_distinguishedSection] using hnodes)
+    s c₀ c₁ (x : Fin n → ℤ)
   have hratio : L₀ / L₁ = L := by
     apply Subtype.ext
     simpa only [Subgroup.coe_div, hL₀, hL₁, hL] using

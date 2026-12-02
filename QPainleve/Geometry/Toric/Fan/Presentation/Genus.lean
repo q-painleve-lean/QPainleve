@@ -8,10 +8,10 @@ module
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Genus
 public import QPainleve.Geometry.Toric.Fan.Presentation.Basic
 
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.FieldTheory.IsSepClosed
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.Geometry.Toric.Fan.Boundary.Normalization
-import QPainleve.Geometry.Toric.Fan.Boundary.Prestable
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 import TauCeti.AlgebraicGeometry.Curves.Node.DualGraph.Iso
 
 /-!
@@ -54,34 +54,27 @@ theorem HasToricPresentation.genus_blowupComponent_eq_zero
   let : PrestableFamily (R.subscheme ↘ S) := by
     rw [R.over_eq_subschemeι_comp]
     exact hT.prestableFamily_radical_comap_toBase hD
-  let : Φ.algebraicRealization.IsProjectiveOver ℂ :=
-    Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
-  let : IsProper Φ.algebraicRealizationStructureMap := by
-    rw [← Φ.algebraicRealization_over]
-    infer_instance
-  have hrank : finrank ℤ N = 2 := (finrank_eq_card_basis b).trans (Fintype.card_fin 2)
-  let : PrestableFamily (B.subscheme ↘ S) := (by
-    let d := Φ.boundarySubschemeComplexIso hc.nonempty_cones
-    have : IsProper (Φ.finiteFanSchemeToSpec ℂ) := by
-      rw [← Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap]
-      infer_instance
-    apply (MorphismProperty.cancel_left_of_respectsIso (P := @PrestableFamily) d.hom _).mp
-    rw [CategoryTheory.comp_over d.hom S]
-    exact Φ.prestableFamily_boundary ℂ hΦ hc hrank
-    : PrestableFamily ((Φ.boundaryIdeal hc.nonempty_cones).subscheme ↘ Spec (.of ℂ)))
   obtain ⟨d, hd⟩ := R.exists_iso_of_comap_eq_ker e A.2.boundaryι hB
   have hY : Y ↘ S = T.toBase ≫ X ↘ S := rfl
   have hover : d.hom ≫ R.subscheme ↘ S = B.subscheme ↘ S := by
     rw [R.over_eq_subschemeι_comp, B.over_eq_subschemeι_comp, Φ.algebraicRealization_over, hY,
       reassoc_of% hd, he, WithBoundary.boundaryι_toBase_assoc]
-  let p : PEmpty.{1} → (B.subscheme ↘ S).smoothLocus := PEmpty.elim
+  let d₀ := Φ.boundarySubschemeComplexIso hc.nonempty_cones
+  let g := d₀ ≪≫ d
+  let P := (Φ.toricBoundaryIdeal ℂ hc.nonempty_cones).subscheme
+  have hg : g.hom ≫ R.subscheme ↘ S = P ↘ S := by
+    rw [show g.hom = d₀.hom ≫ d.hom from rfl, Category.assoc, hover]
+    exact comp_over d₀.hom S
+  let : g.hom.IsOver S := ⟨hg⟩
+  let : PrestableFamily (P ↘ S) := Φ.prestableFamily_of_boundaryIso ℂ g
+  let p : PEmpty.{1} → (P ↘ S).smoothLocus := PEmpty.elim
   let q : PEmpty.{1} → (R.subscheme ↘ S).smoothLocus := PEmpty.elim
-  let a := Scheme.dualGraphIsoOfIso d hover p q (fun j ↦ j.elim)
+  let a := Scheme.dualGraphIsoOfIso g hg p q (fun j ↦ j.elim)
   refine (hT.forall_genus_blowupComponent_radical_comap_toBase_eq_zero_iff hD).mp ?_ v
   intro w
   obtain ⟨j, hj⟩ := a.vertexEquiv.surjective ((R.subscheme.dualGraphVertexEquiv q).symm w)
   have hgenus := a.genus_vertexEquiv j
   rw [Scheme.dualGraph_genus, hj, Equiv.apply_symm_apply, Scheme.dualGraph_genus] at hgenus
-  exact hgenus.trans (Φ.boundaryNormalizationComponent_genus_eq_zero hΦ b _)
+  exact hgenus.trans (Φ.boundaryNormalizationComponent_genus_eq_zero ℂ hΦ b _)
 
 end AlgebraicGeometry.Scheme.IdealSheafData
