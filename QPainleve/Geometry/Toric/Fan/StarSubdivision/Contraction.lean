@@ -9,7 +9,8 @@ public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Factorization
 public import QPainleve.Geometry.Toric.Fan.Boundary.SelfIntersection
 public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Boundary
 
-import QPainleve.Geometry.Toric.Fan.StarSubdivision.Complex
+import QPainleve.Geometry.Toric.Fan.Point.Blowup
+import QPainleve.Geometry.Toric.BaseChange.Fan.Map
 import QPainleve.Geometry.Toric.Cone.Coordinates
 import QPainleve.Geometry.Toric.Fan.Boundary.Subdivision
 import QPainleve.Geometry.Toric.Fan.StarSubdivision.TwoDimensional
