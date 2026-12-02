@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.BaseChange.Fan.Map
-public import QPainleve.Geometry.Toric.BaseChange.Point
+public import QPainleve.Geometry.Toric.BaseChange.Point.Basic
 public import QPainleve.Geometry.Toric.Fan.StarSubdivision.TwoDimensional
 public import TauCeti.AlgebraicGeometry.Blowup.AffineCharts
 
