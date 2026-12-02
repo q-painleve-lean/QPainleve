@@ -21,7 +21,7 @@ import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.PoleIdeal
 import QPainleve.AlgebraicGeometry.Morphisms.Modification.Birational
 import QPainleve.Geometry.Toric.Fan.Boundary.Node
 import QPainleve.Geometry.Toric.Fan.StarSubdivision.Picard.Resolution
-import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Complex
+import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Modification
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
 
 /-!

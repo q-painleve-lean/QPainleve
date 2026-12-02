@@ -21,7 +21,7 @@ import QPainleve.AlgebraicGeometry.Morphisms.Modification.Birational
 import QPainleve.AlgebraicGeometry.RationalMap.FunctionField
 import QPainleve.Geometry.Toric.Fan.Boundary.Subdivision
 import QPainleve.Geometry.Toric.Fan.Logarithmic.Subdivision
-import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Complex
+import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Modification
 import QPainleve.Geometry.Toric.Fan.Ruling.FixedPoint
 import QPainleve.Geometry.Toric.Fan.Ruling.Subdivision
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition

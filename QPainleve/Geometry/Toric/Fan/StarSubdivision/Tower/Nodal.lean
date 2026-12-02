@@ -6,16 +6,17 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Basic
-public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Step
+public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Basic
 public import QPainleve.Geometry.Toric.Fan.Subdivision
 
 import QPainleve.Geometry.Toric.BaseChange.Boundary.Subdivision
 import QPainleve.Geometry.Toric.Fan.StarSubdivision.Node
 
 /-!
-# Toric subdivisions from specified nodal blowup towers
+# Toric subdivisions and nodal blowup towers
 
-Each center in a nodal blowup tower over a complete regular toric surface determines
+Regular surface fan subdivisions give towers of blowups at boundary nodes.
+Conversely, each center in a nodal blowup tower over a complete regular toric surface determines
 the two-dimensional cone to subdivide at that step. The resulting toric projection
 agrees with the projection of the specified tower, and the comparison identifies its
 reduced boundary and ordered total exceptional classes. This is the toric part of the
@@ -40,6 +41,30 @@ variable (k : Type u) [Field k] {N V : Type u}
 
 local notation "X[" Δ "]" => (finiteFanScheme k Δ)
 local notation "s[" Δ "]" => (finiteFanSchemeToSpec k Δ)
+
+/-- The toric projection of a subdivision of regular surface fans is an ordered tower
+of blowups of boundary nodes. The isomorphism to the tower identifies the final
+reduced boundary. Each exceptional class is pulled back from the new ray divisor
+of a star subdivision between the base and final fans. -/
+theorem IsSubdivision.exists_toric_subdivision_blowup_tower
+    (h : Ψ.IsSubdivision Φ) (hΦ : Φ.IsRegular) (hΨ : Ψ.IsRegular)
+    (hΦ₀ : Nonempty Φ.cones) (hN : Module.finrank ℤ N = 2) :
+    ∃ (n : ℕ) (Y : Scheme) (T : QPainleve.BlowupTower (Φ.finiteFanScheme k) n Y)
+      (e : (Ψ.finiteFanScheme k) ≅ Y),
+      IsNodalBoundaryTower (Φ.toricBoundaryIdeal k hΦ₀) (Φ.finiteFanSchemeToSpec k)
+        (𝟙 _) T ∧
+      e.hom ≫ T.toBase = h.toFanHom.finiteFanSchemeHom k ∧
+      ((Φ.toricBoundaryIdeal k hΦ₀).comap T.toBase).radical.comap e.hom =
+        Ψ.toricBoundaryIdeal k (h.nonempty_cones_of_nonempty hΦ₀) ∧
+      HasToricExceptionalClasses k Φ Ψ T e.hom := by
+  obtain ⟨n, Y, T, e, hT, he, hmarks⟩ := h.exists_toric_subdivision_blowup_tower_with k hΦ hΨ hN
+    (𝟙 _) (fun {_} f p ↦ ((Φ.toricBoundaryIdeal k hΦ₀).comap f).IsNodeOfReducedBoundary
+      (f ≫ Φ.finiteFanSchemeToSpec k) p) (by
+        intro Δ H hΔ σ hc Y f e he
+        rw [Category.comp_id]
+        exact (H.isNodeOfReducedBoundary_iff_of_iso k hΦ₀ ⟨σ⟩ f e he _).mp
+          (Δ.isNodeOfReducedBoundary_distinguishedSection k hΔ σ hN hc))
+  exact ⟨n, Y, T, e, hT, he, h.radical_comap_toricBoundaryIdeal_of_iso k _ hΦ₀ _ _ he, hmarks⟩
 
 /-- Realize a specified nodal tower over a complete regular toric surface by a
 subdivision of its fan. The isomorphism to the tower commutes with the original

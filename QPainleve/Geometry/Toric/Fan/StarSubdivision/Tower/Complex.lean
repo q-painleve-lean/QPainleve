@@ -6,9 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Fan.Boundary.Basic
-public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Basic
-
-import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
+public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Nodal
 
 /-!
 # Nodal blowup towers in the complex toric realization
@@ -26,15 +24,6 @@ namespace TauCeti.Toric.Fan
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {Φ Ψ : Fan i}
-
-/-- The morphism of complex realizations induced by a subdivision of nonempty
-regular surface fans is a modification. -/
-theorem IsSubdivision.isModification_algebraicMap (h : Ψ.IsSubdivision Φ)
-    (hΦ : Φ.IsRegular) (hΨ : Ψ.IsRegular) (hΦ₀ : Nonempty Φ.cones)
-    (hN : Module.finrank ℤ N = 2) : IsModification h.toFanHom.algebraicMap := by
-  have := h.isModification_finiteFanSchemeHom ℂ hΦ hΨ hΦ₀ hN
-  rw [h.toFanHom.algebraicMap_eq_finiteFanSchemeHom]
-  infer_instance
 
 /-- A subdivision of nonempty regular surface fans realizes a nodal blowup
 tower over the complex toric surface, with projection the subdivision morphism. -/
