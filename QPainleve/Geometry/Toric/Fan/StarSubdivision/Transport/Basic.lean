@@ -8,6 +8,7 @@ module
 public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Nodal
 
 import QPainleve.AlgebraicGeometry.IdealSheaf.Restriction
+import QPainleve.AlgebraicGeometry.IdealSheaf.VanishingIdeal
 import QPainleve.Geometry.Toric.BaseChange.Boundary.Subdivision
 
 /-!

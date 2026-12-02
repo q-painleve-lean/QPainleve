@@ -19,6 +19,7 @@ import TauCeti.AlgebraicGeometry.Blowup.Pullback
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Pullback
 import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
 import TauCeti.AlgebraicGeometry.Noetherian
+import TauCeti.AlgebraicGeometry.RationalPoint.Basic
 
 /-!
 # Hirzebruch models of point blowups of the plane
@@ -64,11 +65,7 @@ private theorem exists_plane_iso_at_closed_point {X : Scheme} [X.Over S]
   have hz : z ≫ (_ ↘ S) = 𝟙 S := by
     simp only [z, Category.assoc, comp_over t.hom S, algebraicRealization_over,
       distinguishedPointHom_comp_algebraicRealizationStructureMap]
-  have : IsClosedImmersion z := isClosedImmersion_of_comp_eq_id _ _ hz
-  have hRange : Set.range z = {z o} :=
-    Set.range_eq_singleton (fun x ↦ congrArg z (Subsingleton.elim x _))
-  have hzclosed : IsClosed ({z o} : Set _) :=
-    hRange ▸ z.isClosedEmbedding.isClosed_range
+  have hzclosed : IsClosed ({z o} : Set _) := isClosed_singleton_of_section hz
   have hp' : IsClosed ({e₀.hom p} : Set _) := by
     simpa only [Set.image_singleton] using e₀.hom.isClosedMap _ hp
   obtain ⟨d, hd⟩ := Proj.exists_symmetricAlgebraMapIso_hom_apply_eq_of_isClosed

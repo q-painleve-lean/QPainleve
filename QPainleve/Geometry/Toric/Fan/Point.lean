@@ -10,8 +10,9 @@ public import QPainleve.Geometry.Toric.BaseChange.Point.Basic
 public import QPainleve.Geometry.Toric.Fan.Scheme
 public import TauCeti.Geometry.Toric.Algebraic.Fan.Over
 public import TauCeti.Geometry.Toric.Analytic.Cone.Orbit.Basic
-import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.AlgebraicGeometry.IdealSheaf.ClosedImmersion
+import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
+import TauCeti.AlgebraicGeometry.RationalPoint.Basic
 
 /-!
 # Distinguished points of fan schemes
@@ -137,10 +138,9 @@ theorem isClosedImmersion_distinguishedPointHom (σ : Φ.cones) :
 /-- The distinguished point of a cone is closed. -/
 theorem isClosed_singleton_distinguishedPoint (σ : Φ.cones) :
     IsClosed ({Φ.distinguishedPointHom σ (IsLocalRing.closedPoint ℂ)} :
-      Set Φ.algebraicRealization) := by
-  rw [← Φ.finiteFanSchemeComplexIso_hom_distinguishedSection, ← Set.image_singleton]
-  exact Φ.finiteFanSchemeComplexIso.hom.isClosedEmbedding.isClosedMap _
-    (Φ.isClosed_singleton_distinguishedSection ℂ σ)
+      Set Φ.algebraicRealization) :=
+  TauCeti.AlgebraicGeometry.isClosed_singleton_of_section
+    (Φ.distinguishedPointHom_comp_algebraicRealizationStructureMap σ)
 
 end TauCeti.Toric.Fan
 

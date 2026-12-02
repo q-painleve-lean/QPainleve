@@ -87,10 +87,8 @@ theorem retained_corner_of_toric_link
   have hcentreΨ := Scheme.Hom.centre_eq_singleton_of_blowup_at_rational_point
     sΨ (Ψ.distinguishedSection (R := k) τ) w hw
   have hoff : π[s] z ∈ π[s].isoLocus := by
-    have hnon : π[s] z ∉ π[s].centre := by
-      rw [hsrc, hcentreΦ]
-      exact fun h ↦ hne (Set.mem_singleton_iff.mp h)
-    simpa only [Scheme.Hom.centre_def, Set.mem_compl_iff, not_not, SetLike.mem_coe] using hnon
+    rw [← SetLike.mem_coe, ← (π[s]).compl_centre, hcentreΦ, hsrc]
+    exact hne
   refine ⟨ω', hω', ?_⟩
   by_cases he : node[Ψ,ω'] = node[Ψ,τ]
   · obtain ⟨u, hu, hu'⟩ := hretained l
@@ -100,14 +98,11 @@ theorem retained_corner_of_toric_link
     refine ⟨himage, _, Or.inl rfl, hhead.trans he.symm, fun a ha ↦ ?_⟩
     exact (Nat.not_lt_zero _ ha).elim
   · have htarget : π[t] z ∈ π[t].isoLocus := by
-      have hnon : π[t] z ∉ π[t].centre := by
-        rw [htgt, hcentreΨ]
-        exact fun h ↦ he (Set.mem_singleton_iff.mp h)
-      simpa only [Scheme.Hom.centre_def, Set.mem_compl_iff, not_not, SetLike.mem_coe] using hnon
+      rw [← SetLike.mem_coe, ← (π[t]).compl_centre, hcentreΨ, htgt]
+      exact he
     have hheadOff : targetCenters (Fin.castAdd n (0 : Fin 1)) ∉ π[t].isoLocus := by
-      rw [hhead]
-      simpa only [Scheme.Hom.centre_def, Set.mem_compl_iff, SetLike.mem_coe] using
-        (hcentreΨ.symm ▸ Set.mem_singleton _ : _ ∈ (π[t]).centre)
+      rw [hhead, ← SetLike.mem_coe, ← (π[t]).compl_centre, hcentreΨ]
+      simp
     obtain ⟨himage, hf⟩ := (π[s]).first_occurrence_of_projected_points (π[t])
       hheadOff hretained hoff htarget l (hl.trans hsrc.symm)
     exact ⟨himage.trans htgt, _, Or.inr rfl, himage.trans htgt,

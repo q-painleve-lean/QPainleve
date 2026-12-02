@@ -290,9 +290,8 @@ theorem exists_sarkisov_decrease_of_toric_corner
   have htgt := Scheme.Hom.centre_eq_singleton_of_blowup_at_rational_point
     sΨ (Ψ.distinguishedPointHom τ) v' hv'
   have hreverse : hU.baseCenter (Fin.castAdd n (0 : Fin 1)) ∉ (π[t]).isoLocus := by
-    rw [hhead]
-    simpa only [Scheme.Hom.centre_def, Set.mem_compl_iff, SetLike.mem_coe] using
-      (htgt.symm ▸ Set.mem_singleton _ : _ ∈ (π[t]).centre)
+    rw [hhead, ← SetLike.mem_coe, ← (π[t]).compl_centre, htgt]
+    simp
   have hstay (l : Fin n) (c : ℂˣ) (hl : hT.baseCenter (j.succAbove l) = center[b,r 3,c]) :
       ∃ c' : ℂˣ, hU.baseCenter (l.natAdd 1) = center[d,r' 3,c'] ∧
         ((∀ m < j.succAbove l, hT.baseCenter m ≠ hT.baseCenter (j.succAbove l)) →

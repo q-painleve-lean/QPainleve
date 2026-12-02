@@ -147,15 +147,14 @@ private theorem exists_hirzebruchOne_resolution_of_corner_with_smooth_center
   have hjl : l ≠ j := by
     intro hjl
     have hnot : Φ.distinguishedPointHom σ pt ∉ (π[s]).isoLocus := by
-      simpa only [Scheme.Hom.centre_def, Set.mem_compl_iff, SetLike.mem_coe] using
-        (hcentreΦ.symm ▸ Set.mem_singleton _ : _ ∈ (π[s]).centre)
+      rw [← SetLike.mem_coe, ← (π[s]).compl_centre, hcentreΦ]
+      simp
     exact hnot (by rwa [← hj, ← hjl, hl])
   obtain ⟨k, hk⟩ := Fin.exists_succAbove_eq hjl
   let U := (BlowupTower.nil.snoc (I[τ])).append B
   have hcorner' : hU.baseCenter (Fin.castAdd (n + 1) (0 : Fin 1)) ∉ (π[t]).isoLocus := by
-    rw [hcorner]
-    simpa only [Scheme.Hom.centre_def, Set.mem_compl_iff, SetLike.mem_coe] using
-      (hcentreΨ.symm ▸ Set.mem_singleton _ : _ ∈ (π[t]).centre)
+    rw [hcorner, ← SetLike.mem_coe, ← (π[t]).compl_centre, hcentreΨ]
+    simp
   obtain ⟨hcenter, hfirst'⟩ := hA.first_center_of_toric_link hU s t v hv hcorner' hretained
     (hsrc.symm ▸ hs) (htgt.symm ▸ ht) k (by rw [hcenters, hk, hl, hsrc])
   have hfirst'' : ∀ m < k, (I[σ]).blowupToBase (hA.baseCenter m) ≠ π[s] z := by

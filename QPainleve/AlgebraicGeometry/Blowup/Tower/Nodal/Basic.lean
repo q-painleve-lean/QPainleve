@@ -11,6 +11,7 @@ public import QPainleve.AlgebraicGeometry.Curves.Node.Locus
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import TauCeti.AlgebraicGeometry.Blowup.Restriction
 import QPainleve.AlgebraicGeometry.IdealSheaf.Restriction
+import QPainleve.AlgebraicGeometry.IdealSheaf.VanishingIdeal
 
 /-!
 # Common refinements of nodal boundary blowups

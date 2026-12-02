@@ -72,12 +72,17 @@ theorem radical_comap_vanishingIdeal {X Y : Scheme.{u}} (f : X ⟶ Y) (Z : Close
   exact congrArg (fun T : Closeds Y ↦ vanishingIdeal (T.preimage f.continuous))
     (SetLike.coe_injective (coe_support_vanishingIdeal Z))
 
+/-- Ideals with the same support have the same reduced inverse image along any morphism. -/
+theorem radical_comap_eq_of_support_eq {X Y : Scheme.{u}} {I J : X.IdealSheafData}
+    (f : Y ⟶ X) (h : I.support = J.support) : (I.comap f).radical = (J.comap f).radical := by
+  rw [← vanishingIdeal_support (I := I.comap f), ← vanishingIdeal_support (I := J.comap f),
+    support_comap, support_comap, h]
+
 /-- The reduced inverse image depends only on the reduced closed subscheme. -/
 @[simp]
 theorem radical_comap_radical {X Y : Scheme.{u}} (I : X.IdealSheafData) (f : Y ⟶ X) :
-    (I.radical.comap f).radical = (I.comap f).radical := by
-  rw [← vanishingIdeal_support, ← vanishingIdeal_support (I := I.comap f),
-    support_comap, support_comap, support_radical]
+    (I.radical.comap f).radical = (I.comap f).radical :=
+  radical_comap_eq_of_support_eq f (support_radical I)
 
 /-- Along a surjective morphism, a reduced closed subscheme supported on the inverse image of
 a reduced closed subscheme is its reduced inverse image and has it as its schematic image. -/
