@@ -8,6 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.OrderOfVanishing.Base
 public import QPainleve.Geometry.Toric.BaseChange.DenseTorus
 public import QPainleve.Geometry.Toric.BaseChange.FiniteType
+public import TauCeti.AlgebraicGeometry.Geometrically.Integral
 public import TauCeti.AlgebraicGeometry.Morphisms.Dominant
 public import TauCeti.AlgebraicGeometry.Scheme.CodimensionOnePoint
 public import TauCeti.AlgebraicGeometry.Scheme.Normal
@@ -22,7 +23,6 @@ import TauCeti.Algebra.Group.UniqueProds.TorsionFree
 import TauCeti.Algebra.Module.Torsion.Hom
 import TauCeti.Algebra.MonoidAlgebra.Units
 import TauCeti.AlgebraicGeometry.Geometrically.FunctionField
-import TauCeti.AlgebraicGeometry.Geometrically.Integral
 import TauCeti.AlgebraicGeometry.Scheme.Regular
 
 /-!
@@ -72,6 +72,13 @@ instance isIntegral_finiteFanScheme : IsIntegral (Φ.finiteFanScheme R) := by
   have hirr := ((IrreducibleSpace.isIrreducible_univ (Spec B)).image j
     j.continuous.continuousOn).closure
   rwa [Set.image_univ, hd.closure_range] at hirr
+
+/-- All geometric fibers of a nonempty fan scheme over a commutative ring are integral. -/
+instance geometricallyIntegral_finiteFanSchemeToSpec (A : Type u) [CommRing A] :
+    GeometricallyIntegral (Φ.finiteFanSchemeToSpec A) := by
+  rw [geometricallyIntegral_iff, geometrically_iff_of_commRing_of_isClosedUnderIsomorphisms]
+  intro K _ _
+  exact IsIntegral.of_isIso (Φ.isPullback_finiteFanSchemeMap A K).isoPullback.hom
 
 /-- A nonempty regular toric scheme over a factorial domain is normal. -/
 theorem isNormalScheme_finiteFanScheme [UniqueFactorizationMonoid R] (hreg : Φ.IsRegular) :
@@ -311,10 +318,8 @@ theorem isIntegrallyClosedIn_functionField_of_isIso_functionFieldMap
     [W.Over (Spec (.of k))] (f : W ⟶ Φ.finiteFanScheme k) [f.IsOver (Spec (.of k))]
     [IsDominant f] [IsIso f.functionFieldMap] : IsIntegrallyClosedIn k W.functionField := by
   have : GeometricallyIntegral ((Φ.finiteFanScheme k) ↘ Spec (.of k)) := by
-    rw [Φ.finiteFanScheme_over k, geometricallyIntegral_iff,
-      geometrically_iff_of_commRing_of_isClosedUnderIsomorphisms]
-    intro K _ _
-    exact IsIntegral.of_isIso (Φ.isPullback_finiteFanSchemeMap k K).isoPullback.hom
+    rw [Φ.finiteFanScheme_over k]
+    infer_instance
   exact (TauCeti.AlgebraicGeometry.isIntegrallyClosedIn_functionField_of_geometricallyIntegral
     (k := k) (X := Φ.finiteFanScheme k)).of_ringEquiv (RingEquiv.refl k)
       f.functionFieldEquiv (fun c ↦ by
