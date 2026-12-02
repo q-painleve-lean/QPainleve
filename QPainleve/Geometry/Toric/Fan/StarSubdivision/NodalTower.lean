@@ -6,8 +6,12 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Basic
+public import QPainleve.Geometry.Toric.BaseChange.Boundary.Node
 public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Boundary
 public import QPainleve.Geometry.Toric.Fan.Subdivision
+
+import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
+import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Step
 
 /-!
 # Toric subdivisions from specified nodal blowup towers
@@ -38,6 +42,43 @@ variable (k : Type u) [Field k] {N V : Type u}
 local notation "X[" Δ "]" => (finiteFanScheme k Δ)
 local notation "s[" Δ "]" => (finiteFanSchemeToSpec k Δ)
 local notation "classOf(" h ")" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
+
+/-- A closed node of the reduced boundary on a model of a subdivision determines a
+two-ray cone on that subdivision. Blowing up the actual center ideal is the star
+subdivision at this cone, with the new ray class equal to the exceptional class. -/
+theorem IsSubdivision.exists_iso_starSubdivision_of_isNodeOfReducedBoundary
+    (h : Ψ.IsSubdivision Φ) (hc : Φ.IsComplete)
+    (hΨ : Ψ.IsRegular) (hN : Module.finrank ℤ N = 2) {Y : Scheme}
+    (f : Y ⟶ X[Φ]) (e : X[Ψ] ≅ Y) (he : e.hom ≫ f = h.toFanHom.finiteFanSchemeHom k)
+    {p : Y} {I : Y.IdealSheafData} (hI : I = (Y.fromSpecResidueField p).ker)
+    (hp : ((Φ.toricBoundaryIdeal k hc.nonempty_cones).comap f).IsNodeOfReducedBoundary
+      (f ≫ s[Φ]) p) :
+    ∃ (σ : Ψ.cones) (hσ : Nat.card (ToricRay σ.val) = 2),
+      let Ω := Ψ.starSubdivisionAlong hΨ σ.property
+      let hΩ := Ψ.isRegular_starSubdivisionAlong hΨ σ.property
+      let h₀ := ne_bot_of_card_toricRay_eq_two hσ
+      let F := Ψ.starSubdivisionAlong_isSubdivision hΨ σ.property h₀
+      let ρ := Ψ.starSubdivisionAlongRay hΨ σ.property h₀
+      I.comap e.hom = (Ψ.distinguishedSection (R := k) σ).ker ∧
+      ∃ g : X[Ω] ≅ I.blowup,
+        g.hom ≫ I.blowupToBase = F.toFanHom.finiteFanSchemeHom k ≫ e.hom ∧
+        LineBundleClass.pullback g.hom I.blowupExceptionalClass =
+          classOf(Ω.isEffectiveCartier_rayDivisorIdeal k hΩ ρ) := by
+  let x := e.inv p
+  have hx : e.hom x = p := by simp [x]
+  let : Nonempty Ψ.cones := h.nonempty_cones_of_nonempty hc.nonempty_cones
+  have hnode : (Ψ.toricBoundaryIdeal k inferInstance).IsNodeOfReducedBoundary s[Ψ] x :=
+    (h.isNodeOfReducedBoundary_iff_of_iso k hc.nonempty_cones inferInstance f e he x).mpr
+      (hx.symm ▸ hp)
+  obtain ⟨σ, ⟨hσ, hpoint⟩, -⟩ :=
+    (Ψ.isNodeOfReducedBoundary_iff_existsUnique_twoRayCone k hΨ
+      (h.isComplete_iff.mpr hc) hN).mp hnode
+  let q := Ψ.distinguishedSection (R := k) σ
+  have hcenter : I.comap e.hom = q.ker := by
+    rw [hI, ← hx, e.hom.comap_ker_fromSpecResidueField_apply,
+      q.ker_eq_ker_fromSpecResidueField, hpoint]
+  exact ⟨σ, hσ, hcenter,
+    exists_iso_blowup_starSubdivisionAlong_of_comap_eq k hΨ σ hN hσ e I hcenter⟩
 
 /-- Realize a specified nodal tower over a complete regular toric surface by a
 subdivision of its fan. The isomorphism to the tower commutes with the original
@@ -77,21 +118,8 @@ theorem exists_toric_subdivision_of_nodal_boundary_tower
     let Ω := Δ.starSubdivisionAlong hΔ σ.property
     let F := Δ.starSubdivisionAlong_isSubdivision hΔ σ.property (ne_bot_of_card_toricRay_eq_two hσ)
     let h := F.trans H
-    have hbase : g.hom ≫ (T.snoc I).toBase = h.toFanHom.finiteFanSchemeHom k := by
-      rw [toBase_snoc, ← Category.assoc, hg, Category.assoc, he,
-        ← FanHom.finiteFanSchemeHom_comp, ← IsSubdivision.toFanHom_trans F H]
-    refine ⟨Ω, Δ.isRegular_starSubdivisionAlong hΔ σ.property, h, g, hbase, ?_, ?_⟩
-    · exact h.radical_comap_toricBoundaryIdeal_of_iso k _ _ _ _ hbase
-    · intro j
-      refine Fin.lastCases ?_ (fun j ↦ ?_) j
-      · refine ⟨Δ, hΔ, σ, hσ, H, IsSubdivision.refl _, ?_⟩
-        rw [exceptionalClass_snoc_last, ← blowupExceptionalClass_def, IsSubdivision.toFanHom_refl,
-          FanHom.finiteFanSchemeHom_id, LineBundleClass.pullback_id]
-        exact hlast
-      · obtain ⟨Γ, hΓ, τ, hτ, hΓΦ, hΔΩ, hclass⟩ := hclasses j
-        refine ⟨Γ, hΓ, τ, hτ, hΓΦ, F.trans hΔΩ, ?_⟩
-        rw [exceptionalClass_snoc_castSucc, LineBundleClass.pullback_comp, hg,
-          ← LineBundleClass.pullback_comp, hclass, LineBundleClass.pullback_comp,
-          IsSubdivision.toFanHom_trans F hΔΩ, FanHom.finiteFanSchemeHom_comp]
+    obtain ⟨hbase, hmarks⟩ := H.toric_blowup_tower_snoc k hΔ σ hσ T I e he g hg hlast hclasses
+    refine ⟨Ω, Δ.isRegular_starSubdivisionAlong hΔ σ.property, h, g, hbase, ?_, hmarks⟩
+    exact h.radical_comap_toricBoundaryIdeal_of_iso k _ _ _ _ hbase
 
 end TauCeti.Toric.Fan

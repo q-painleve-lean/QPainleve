@@ -11,8 +11,7 @@ public import QPainleve.Geometry.Toric.Fan.Scheme
 public import TauCeti.Geometry.Toric.Algebraic.Fan.Over
 public import TauCeti.Geometry.Toric.Analytic.Cone.Orbit.Basic
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
-import TauCeti.AlgebraicGeometry.IdealSheaf.VanishingIdeal
-import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
+import QPainleve.AlgebraicGeometry.IdealSheaf.ClosedImmersion
 
 /-!
 # Distinguished points of fan schemes
@@ -111,89 +110,44 @@ theorem comap_ker_distinguishedPointHom (σ : Φ.cones) :
   rw [← Φ.distinguishedSection_comp_finiteFanSchemeComplexIso_hom,
     Scheme.Hom.comap_ker_comp_of_isClosedImmersion]
 
-private theorem notMem_range_faceAffineToricSchemeMap_distinguishedPoint
-    {σ τ : PointedCone ℝ V} (hσ : IsToricCone i σ) (h : τ.IsFaceOf σ) (hne : τ ≠ σ)
-    (x : Spec (.of ℂ)) :
-    Spec.map (CommRingCat.ofHom (distinguishedPoint Φ.lattice (⊤ : σ.Face)).toRingHom) x ∉
-      Set.range (faceAffineToricSchemeMap Φ.lattice h) := by
-  obtain ⟨m, hm, he⟩ := hσ.rational.exists_mem_dualSemigroup_inf_ker_eq Φ.lattice h
-  have hmem : ¬ ∀ y, y ∈ (⊤ : σ.Face) → Φ.lattice.realCharacter m y = 0 := by
-    intro han
-    apply hne
-    rw [← he]
-    exact inf_eq_left.mpr fun y hy ↦ LinearMap.mem_ker.mpr (han y hy)
-  -- The face chart inverts a character that vanishes at the distinguished point.
-  have heval := distinguishedPoint_apply_single Φ.lattice (⊤ : σ.Face) ⟨m, hm⟩
-  simp only [hmem, ite_false] at heval
-  subst τ
-  rw [range_faceAffineToricSchemeMap Φ.lattice hσ.fg ⟨m, hm⟩]
-  intro hx
-  have hy := (PrimeSpectrum.mem_basicOpen _ _).mp hx
-  apply hy
-  rw [Spec.map_apply]
-  -- The comap on prime ideals uses the evaluation of the inverted monomial.
-  change distinguishedPoint Φ.lattice (⊤ : σ.Face) (MonoidAlgebra.single (ofAdd ⟨m, hm⟩) 1) ∈
-    x.asIdeal
-  rw [heval]
-  exact x.asIdeal.zero_mem
-
-private theorem notMem_chart_distinguishedPointHom (σ τ : Φ.cones)
-    (hστ : ¬ σ ≤ τ) (x : Spec (.of ℂ)) :
-    Φ.distinguishedPointHom σ x ∉ Set.range (Φ.affineToricChartι τ) := by
-  intro hx
-  let p := Spec.map
-    (CommRingCat.ofHom (distinguishedPoint Φ.lattice (⊤ : σ.val.Face)).toRingHom)
-  have hinter : Φ.affineToricChartι σ (p x) ∈ Set.range (Φ.affineToricChartι (σ ⊓ τ)) := by
-    rw [← Φ.range_affineToricChartι_inter_range_affineToricChartι]
-    exact ⟨⟨_, rfl⟩, by simpa only [distinguishedPointHom_def, Scheme.Hom.comp_apply] using hx⟩
-  let h := Φ.inf_isFaceOf_left σ.property τ.property
-  rw [← Φ.faceAffineToricSchemeMap_comp_affineToricChartι h] at hinter
-  obtain ⟨y, hy⟩ := hinter
-  have hne : σ.val ⊓ τ.val ≠ σ.val := fun he ↦ hστ ((inf_eq_left.mp he : σ.val ≤ τ.val))
-  exact Φ.notMem_range_faceAffineToricSchemeMap_distinguishedPoint
-    (Φ.isToricCone σ.property) h hne x
-      ⟨y, (Φ.affineToricChartι σ).isOpenEmbedding.injective (by
-        simpa only [Scheme.Hom.comp_apply] using hy)⟩
-
 /-- The distinguished point attached to `σ` belongs to the chart of `τ` exactly when
 `σ` is a face of `τ`. -/
 theorem distinguishedPointHom_mem_range_affineToricChartι_iff (σ τ : Φ.cones)
     (x : Spec (.of ℂ)) :
     Φ.distinguishedPointHom σ x ∈ Set.range (Φ.affineToricChartι τ) ↔ σ ≤ τ := by
-  refine ⟨fun hx ↦ by_contra fun hn ↦ Φ.notMem_chart_distinguishedPointHom σ τ hn x hx,
-    fun h ↦ ?_⟩
-  let hface := Φ.isFaceOf_of_le τ.property σ.property h
-  let p := Spec.map
-    (CommRingCat.ofHom (distinguishedPoint Φ.lattice (⊤ : σ.val.Face)).toRingHom)
-  refine ⟨faceAffineToricSchemeMap Φ.lattice hface (p x), ?_⟩
-  rw [← Scheme.Hom.comp_apply, Φ.faceAffineToricSchemeMap_comp_affineToricChartι hface,
-    distinguishedPointHom_def, Scheme.Hom.comp_apply]
+  let e := Φ.finiteFanSchemeComplexIso
+  have hchart : e.hom '' Set.range (Φ.affineChartι ℂ τ) =
+      Set.range (Φ.affineToricChartι τ) := by
+    rw [← Set.range_comp]
+    change Set.range (Φ.affineChartι ℂ τ ≫ e.hom) = _
+    rw [Φ.affineChartι_finiteFanSchemeComplexIso_hom]
+    rw [Scheme.Hom.comp_base, TopCat.coe_comp,
+      (affineToricSchemeIsoAddMonoidAlgebraSpec Φ.lattice τ).inv.left.surjective.range_comp]
+  rw [← Φ.distinguishedSection_comp_finiteFanSchemeComplexIso_hom, Scheme.Hom.comp_apply,
+    ← hchart, e.hom.isOpenEmbedding.injective.mem_set_image]
+  exact Φ.distinguishedSection_mem_range_affineChartι_iff σ τ x
 
 /-- The distinguished point is a section of the toric structure morphism. -/
 @[simp]
 theorem distinguishedPointHom_comp_algebraicRealizationStructureMap (σ : Φ.cones) :
     Φ.distinguishedPointHom σ ≫ Φ.algebraicRealizationStructureMap = 𝟙 _ := by
-  rw [Φ.distinguishedPointHom_def, Category.assoc,
-    Φ.affineToricChartι_comp_algebraicRealizationStructureMap, ← Spec.map_comp, ← Spec.map_id]
-  congr 1
-  ext a
-  exact (distinguishedPoint Φ.lattice (⊤ : σ.val.Face)).commutes a
+  rw [← Φ.distinguishedSection_comp_finiteFanSchemeComplexIso_hom, Category.assoc,
+    Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap,
+    Φ.distinguishedSection_comp_finiteFanSchemeToSpec]
 
 /-- The distinguished point of a cone is a closed subscheme with residue field `ℂ`. -/
 theorem isClosedImmersion_distinguishedPointHom (σ : Φ.cones) :
-    IsClosedImmersion (Φ.distinguishedPointHom σ) :=
-  isClosedImmersion_of_comp_eq_id Φ.algebraicRealizationStructureMap (Φ.distinguishedPointHom σ)
-    (Φ.distinguishedPointHom_comp_algebraicRealizationStructureMap σ)
+    IsClosedImmersion (Φ.distinguishedPointHom σ) := by
+  rw [← Φ.distinguishedSection_comp_finiteFanSchemeComplexIso_hom]
+  infer_instance
 
 /-- The distinguished point of a cone is closed. -/
 theorem isClosed_singleton_distinguishedPoint (σ : Φ.cones) :
     IsClosed ({Φ.distinguishedPointHom σ (IsLocalRing.closedPoint ℂ)} :
       Set Φ.algebraicRealization) := by
-  let q := Φ.distinguishedPointHom σ
-  have := Φ.isClosedImmersion_distinguishedPointHom σ
-  have hr : Set.range q = {q (IsLocalRing.closedPoint ℂ)} :=
-    Set.range_eq_singleton fun x ↦ congrArg q (Subsingleton.elim x _)
-  exact hr ▸ q.isClosedEmbedding.isClosed_range
+  rw [← Φ.finiteFanSchemeComplexIso_hom_distinguishedSection, ← Set.image_singleton]
+  exact Φ.finiteFanSchemeComplexIso.hom.isClosedEmbedding.isClosedMap _
+    (Φ.isClosed_singleton_distinguishedSection ℂ σ)
 
 /-- The closed immersion of a cone's distinguished point cuts out its reduced vanishing ideal. -/
 theorem ker_distinguishedPointHom_eq_vanishingIdeal (σ : Φ.cones) :
@@ -226,43 +180,11 @@ theorem distinguishedPointHom_comp_algebraicMap_of_span_eq (f : FanHom Φ Ψ)
     (hspan : Submodule.span ℝ (f.realMap '' (σ.val : Set V)) =
       Submodule.span ℝ (τ.val : Set V')) :
     Φ.distinguishedPointHom σ ≫ f.algebraicMap = Ψ.distinguishedPointHom τ := by
-  classical
-  let A := affineCoordinateRingMap Φ.lattice Ψ.lattice f.latticeMap f.realMap f.map_lattice hm
-  have h (m : dualSemigroup Ψ.lattice τ.val) :
-      (∀ x ∈ (⊤ : σ.val.Face), Φ.lattice.realCharacter
-        (dualSemigroupMap Φ.lattice Ψ.lattice f.latticeMap f.realMap f.map_lattice hm m) x = 0) ↔
-      (∀ y ∈ (⊤ : τ.val.Face), Ψ.lattice.realCharacter m y = 0) := by
-    simp only [coe_dualSemigroupMap, Φ.lattice.realCharacter_comp Ψ.lattice f.latticeMap
-      f.realMap f.map_lattice, LinearMap.comp_apply]
-    let χ := Ψ.lattice.realCharacter m
-    -- Top-face membership is cone membership on both sides.
-    change (∀ x ∈ (σ.val : Set V), χ (f.realMap x) = 0) ↔ ∀ y ∈ (τ.val : Set V'), χ y = 0
-    have hχ (s : Set V') : (∀ y ∈ s, χ y = 0) ↔ Submodule.span ℝ s ≤ LinearMap.ker χ := by
-      rw [Submodule.span_le]
-      exact ⟨fun h y hy ↦ LinearMap.mem_ker.mpr (h y hy),
-        fun h y hy ↦ LinearMap.mem_ker.mp (h hy)⟩
-    have himage : (∀ x ∈ (σ.val : Set V), χ (f.realMap x) = 0) ↔
-        ∀ y ∈ f.realMap '' (σ.val : Set V), χ y = 0 := by
-      constructor
-      · intro hz
-        exact Set.forall_mem_image.mpr fun x hx ↦ hz x hx
-      · intro hz x hx
-        exact Set.forall_mem_image.mp hz hx
-    rw [himage, hχ, hχ, hspan]
-  have he : (distinguishedPoint Φ.lattice (⊤ : σ.val.Face)).comp A =
-      distinguishedPoint Ψ.lattice (⊤ : τ.val.Face) := by
-    apply MonoidAlgebra.algHom_ext
-    · intro m
-      rw [← ofAdd_toAdd m, AlgHom.comp_apply, affineCoordinateRingMap_single,
-        distinguishedPoint_apply_single, distinguishedPoint_apply_single, h]
-    · exact Subsingleton.elim _ _
-  rw [Fan.distinguishedPointHom_def, Fan.distinguishedPointHom_def, Category.assoc,
-    f.affineToricChartι_comp_algebraicMap_of_mapsTo _ _ hm,
-    affineToricSchemeMap_def, ← Category.assoc, ← Spec.map_comp, ← CommRingCat.ofHom_comp]
-  have hr : (distinguishedPoint Φ.lattice (⊤ : σ.val.Face)).toRingHom.comp A.toRingHom =
-      (distinguishedPoint Ψ.lattice (⊤ : τ.val.Face)).toRingHom :=
-    congrArg AlgHom.toRingHom he
-  exact congrArg (fun g ↦ Spec.map (CommRingCat.ofHom g) ≫ Ψ.affineToricChartι τ) hr
+  rw [← Φ.distinguishedSection_comp_finiteFanSchemeComplexIso_hom,
+    ← Ψ.distinguishedSection_comp_finiteFanSchemeComplexIso_hom,
+    f.algebraicMap_eq_finiteFanSchemeHom,
+    Category.assoc, Iso.hom_inv_id_assoc,
+    ← Category.assoc, f.distinguishedSection_comp_finiteFanSchemeHom_of_span_eq ℂ σ τ hm hspan]
 
 end TauCeti.Toric.FanHom
 
@@ -278,7 +200,9 @@ to the distinguished point of the image cone. -/
 theorem distinguishedPointHom_comp_algebraicMap (σ : Φ.cones) :
     Φ.distinguishedPointHom σ ≫ e.toFanHom.algebraicMap =
       Ψ.distinguishedPointHom (e.coneEquiv σ) := by
-  apply e.toFanHom.distinguishedPointHom_comp_algebraicMap_of_span_eq σ _ (e.mapsTo_coneEquiv σ)
-  rw [e.coneEquiv_apply_coe, PointedCone.coe_map, toFanHom_realMap]
+  rw [← Φ.distinguishedSection_comp_finiteFanSchemeComplexIso_hom,
+    ← Ψ.distinguishedSection_comp_finiteFanSchemeComplexIso_hom,
+    e.toFanHom.algebraicMap_eq_finiteFanSchemeHom, Category.assoc, Iso.hom_inv_id_assoc,
+    ← Category.assoc, e.distinguishedSection_comp_finiteFanSchemeHom ℂ]
 
 end TauCeti.Toric.FanEquiv
