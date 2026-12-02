@@ -211,10 +211,12 @@ theorem existsUnique_isLift_of_eq_scaled_characters (hΦ : Φ.IsRegular)
     ∃! χ : Chars, IsLift (Φ.torusTranslationIso K χ) (T c) (T d) (e.symm.trans e') := by
   have := isModification_toBase_alongBoundary_internalCenter b s c hΦ
   have := isIntegral_alongBoundary_internalCenter b s c hΦ
+  let : W.Over S := ⟨e.hom ≫ π c ≫ Φ.finiteFanSchemeToSpec K⟩
+  have : (e.hom ≫ π c).IsOver S := ⟨by rw [Φ.finiteFanScheme_over K, Category.assoc]; rfl⟩
   have hconst := Φ.isIntegrallyClosedIn_functionField_of_isIso_functionFieldMap hΦ (e.hom ≫ π c)
   obtain ⟨χ, ⟨t, ht, he⟩, huniq⟩ :=
     existsUnique_isLift_of_eq_scaled_characters_of_dominant K b s hΦ c d hindex hover
-      (by simpa only [Category.assoc] using hconst) h
+      hconst h
   have het : e.symm.trans e' = t := by
     apply Iso.ext
     simp only [Iso.trans_hom, Iso.symm_hom, ← he, Iso.inv_hom_id_assoc]

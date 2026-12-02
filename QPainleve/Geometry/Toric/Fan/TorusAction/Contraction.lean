@@ -192,10 +192,12 @@ theorem existsUnique_contractedToricTranslation_of_eq_scaled_characters
     rw [← Scheme.Hom.functionFieldMap_comp, Scheme.Hom.functionFieldMap_congr hf]
     infer_instance
   have : IsIso f.functionFieldMap := IsIso.of_isIso_comp_left p.functionFieldMap _
+  let : (Spec X.functionField).Over S := ⟨f ≫ π c ≫ Φ.finiteFanSchemeToSpec K⟩
+  have : (f ≫ π c).IsOver S := ⟨by rw [Φ.finiteFanScheme_over K, Category.assoc]; rfl⟩
   have hconst := Φ.isIntegrallyClosedIn_functionField_of_isIso_functionFieldMap hΦ (f ≫ π c)
   obtain ⟨χ, ⟨t, ht, hfg⟩, huniq⟩ :=
     existsUnique_isLift_of_eq_scaled_characters_of_dominant K b s hΦ c d hindex hover
-      (by simpa only [Category.assoc] using hconst) hscaled
+      hconst hscaled
   have htq : p ≫ e.hom = t.hom ≫ q := by
     refine AlgebraicGeometry.ext_of_isDominant_of_isSeparated (X' ↘ S) ?_ f ?_
     · simp only [Category.assoc, he, hc, hd,

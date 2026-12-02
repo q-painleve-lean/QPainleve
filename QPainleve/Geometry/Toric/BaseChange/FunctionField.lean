@@ -309,11 +309,8 @@ end Orders
 algebraic constants. The distinguished section makes the smooth fan geometrically integral. -/
 theorem isIntegrallyClosedIn_functionField_of_isIso_functionFieldMap
     {k : Type u} [Field k] (hreg : Φ.IsRegular) {W : Scheme.{u}} [IsIntegral W]
-    (f : W ⟶ Φ.finiteFanScheme k) [IsDominant f] [IsIso f.functionFieldMap] :
-    letI : W.Over (Spec (.of k)) := ⟨f ≫ Φ.finiteFanSchemeToSpec k⟩
-    IsIntegrallyClosedIn k W.functionField := by
-  let : W.Over (Spec (.of k)) := ⟨f ≫ Φ.finiteFanSchemeToSpec k⟩
-  have : f.IsOver (Spec (.of k)) := ⟨by rw [Φ.finiteFanScheme_over k]; rfl⟩
+    [W.Over (Spec (.of k))] (f : W ⟶ Φ.finiteFanScheme k) [f.IsOver (Spec (.of k))]
+    [IsDominant f] [IsIso f.functionFieldMap] : IsIntegrallyClosedIn k W.functionField := by
   have : Smooth (Φ.finiteFanSchemeToSpec k) := Φ.smooth_finiteFanSchemeToSpec k hreg
   have : GeometricallyIntegral ((Φ.finiteFanScheme k) ↘ Spec (.of k)) := by
     rw [Φ.finiteFanScheme_over k]
