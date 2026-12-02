@@ -75,7 +75,9 @@ local notation "center[" ρ "," b "," a "]" =>
 private theorem isEffectiveCartier_comap_center (hΦ : Φ.IsRegular)
     (b : Module.Basis (Fin 2) ℤ N) (ρ τ : Φ.Ray) (a : ℂˣ) :
     ((center[ρ,b,a]).val.comap C[hΦ,τ]).IsEffectiveCartier := by
+  rw [comapEffectiveCartier_val]
   exact Φ.isEffectiveCartier_comap_algebraicBoundaryComponentι hΦ τ
+    (J := (ρ.internalCenter b a).val)
     (ρ.isEffectiveCartier_comap_internalCenter b a hΦ τ)
 
 
