@@ -173,12 +173,9 @@ theorem exists_hirzebruch_toric_link_resolution_of_absent_corner
   · simp only [toBase_append, toBase_snoc, toBase_nil, Category.comp_id, htarget]
   · intro h₀ h₁
     rw [hfirst]
-    change (Ψ.distinguishedPointHom τ ≫ ruling[Ψ,(b.coord 1).toAddMonoidHom,h₁]) _ =
-      (Φ.distinguishedPointHom σ ≫ ruling[Φ,(b.coord 1).toAddMonoidHom,h₀]) _
-    rw [Ψ.distinguishedPointHom_comp_finiteFanSchemeComplexIso_inv_assoc,
-      Φ.distinguishedPointHom_comp_finiteFanSchemeComplexIso_inv_assoc]
-    exact (Fan.characterRuling_distinguishedPointHom_eq_of_hirzebruch_link ℂ
-      b d hd₀ hd₁ σ τ hσ hτ h₀ h₁ (IsLocalRing.closedPoint ℂ)).symm
+    simpa only [Scheme.Hom.comp_apply, Fan.finiteFanSchemeComplexIso_inv_distinguishedPointHom]
+      using (Fan.characterRuling_distinguishedPointHom_eq_of_hirzebruch_link ℂ
+        b d hd₀ hd₁ σ τ hσ hτ h₀ h₁ (IsLocalRing.closedPoint ℂ)).symm
   · intro m h₀ h₁ j
     have hrule : s.toFanHom.algebraicMap ≫ ruling[Φ,m,h₀] =
         t.toFanHom.algebraicMap ≫ ruling[Ψ,m,h₁] := by
