@@ -189,19 +189,11 @@ theorem exists_rayChart_of_not_isNodeOfReducedBoundary
     rw [iSup_rayChartIdeal_eq_ker_facePointAlgebraHom k Φ.lattice (Φ.isToricCone σ.property)
       (isRegular_iff.mp hΦ _ σ.property) (hσ.trans hdim.symm)]
     intro h
-    let d := facePointAlgebraHom Φ.lattice (⊤ : σ.val.Face) k
-    let g : Spec (.of k) ⟶ affineChart k Φ.lattice σ.val := Spec.map (CommRingCat.ofHom d.toRingHom)
-    have hg : Set.range g = PrimeSpectrum.zeroLocus (RingHom.ker d.toRingHom : Set _) :=
-      range_comap_of_surjective _ _ (fun a ↦ ⟨algebraMap k _ a, d.commutes a⟩)
-    have hy' : y ∈ Set.range g := hg.symm ▸ (PrimeSpectrum.mem_zeroLocus y _).mpr h
-    obtain ⟨z, rfl⟩ := hy'
-    let o : Spec (.of k) := IsLocalRing.closedPoint k
-    have hz : z = o := Subsingleton.elim _ _
-    subst z
-    have ho : Φ.distinguishedSection (R := k) σ o = Φ.affineChartι k σ (g o) := by
-      rw [Φ.distinguishedSection_def (R := k)]
-      exact Scheme.Hom.comp_apply g (Φ.affineChartι k σ) o
-    exact hn (ho ▸ Φ.isNodeOfReducedBoundary_distinguishedSection k hΦ σ hdim hσ)
+    apply hn
+    rw [(ker_facePointAlgebraHom_le_iff Φ.lattice (⊤ : σ.val.Face) k y).mp h]
+    have hnσ := Φ.isNodeOfReducedBoundary_distinguishedSection k hΦ σ hdim hσ
+    rwa [distinguishedSection_def, Scheme.Hom.comp_apply _ _
+      (show Spec (.of k) from IsLocalRing.closedPoint k)] at hnσ
   obtain ⟨t, ht⟩ := not_forall.mp (fun h ↦ hnot (iSup_le h))
   obtain ⟨r, hrt, -⟩ := (Nat.card_eq_two_iff' t).mp hσ
   exact ⟨Ray.ofToricRay Φ σ r, Φ.mem_range_rayChart_of_not_mem_otherRayIdeal k σ hΦ hσ hrt y ht⟩

@@ -106,16 +106,8 @@ private theorem finiteFanSchemeHom_rayBoundaryChartPoint_starSubdivisionAlong
   let f := AddMonoidAlgebra.mapDomainAlgHom k k
     (dualSemigroupMap (Ψ).lattice Φ.lattice (F).toFanHom.latticeMap
       (F).toFanHom.realMap (F).toFanHom.map_lattice hmaps)
-  let d := facePointAlgebraHom Φ.lattice (⊤ : σ.val.Face) k
-  -- In the affine coordinate rings the two point maps contract prime ideals.
-  change PrimeSpectrum.comap f.toRingHom x = PrimeSpectrum.comap d.toRingHom
-    (IsLocalRing.closedPoint k)
-  rw [PrimeSpectrum.ext_iff, PrimeSpectrum.comap_asIdeal, PrimeSpectrum.comap_asIdeal]
-  simp only [IsLocalRing.closedPoint, IsLocalRing.maximalIdeal_eq_bot, ← RingHom.ker_eq_comap_bot]
-  have hd : Function.Surjective d.toRingHom := fun c ↦ ⟨algebraMap k _ c, d.commutes c⟩
-  have hmax := RingHom.ker_isMaximal_of_surjective d.toRingHom hd
-  refine (hmax.eq_of_le (PrimeSpectrum.comap f.toRingHom x).isPrime.ne_top ?_).symm
-  dsimp only [d]
+  apply (ker_facePointAlgebraHom_le_iff Φ.lattice (⊤ : σ.val.Face) k
+    (PrimeSpectrum.comap f.toRingHom x)).mp
   let hσ := Φ.isToricCone σ.property
   rw [← iSup_rayChartIdeal_eq_ker_facePointAlgebraHom k Φ.lattice hσ
     (isRegular_iff.1 hΦ _ σ.property) hfull]
