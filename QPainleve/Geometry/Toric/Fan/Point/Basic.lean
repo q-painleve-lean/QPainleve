@@ -154,44 +154,7 @@ theorem isClosed_singleton_distinguishedPoint (σ : Φ.cones) :
   exact Φ.finiteFanSchemeComplexIso.hom.isClosedEmbedding.isClosedMap _
     (Φ.isClosed_singleton_distinguishedSection ℂ σ)
 
-/-- The closed immersion of a cone's distinguished point cuts out its reduced vanishing ideal. -/
-theorem ker_distinguishedPointHom_eq_vanishingIdeal (σ : Φ.cones) :
-    let _ := Φ.isClosedImmersion_distinguishedPointHom σ
-    (Φ.distinguishedPointHom σ).ker =
-      vanishingIdeal ⟨_, (Φ.distinguishedPointHom σ).isClosedEmbedding.isClosed_range⟩ := by
-  dsimp only
-  let p := Φ.distinguishedPointHom σ
-  have := Φ.isClosedImmersion_distinguishedPointHom σ
-  have hs : (p.ker.support : Set Φ.algebraicRealization) = Set.range p :=
-    p.support_ker.trans p.isClosedEmbedding.isClosed_range.closure_eq
-  have he : p.ker.support = ⟨_, p.isClosedEmbedding.isClosed_range⟩ :=
-    SetLike.coe_injective hs
-  rw [← he]
-  exact p.ker_eq_vanishingIdeal_support
-
 end TauCeti.Toric.Fan
-
-namespace TauCeti.Toric.FanHom
-
-variable {N N' V V' : Type} [AddCommGroup N] [AddCommGroup N']
-  [AddCommGroup V] [AddCommGroup V'] [Module ℝ V] [Module ℝ V']
-  {i : N →+ V} {i' : N' →+ V'} {Φ : Fan i} {Ψ : Fan i'}
-
-/-- A toric morphism sends the distinguished point of a source cone to that of
-a target cone if the image of the source cone spans the same subspace. -/
-@[reassoc]
-theorem distinguishedPointHom_comp_algebraicMap_of_span_eq (f : FanHom Φ Ψ)
-    (σ : Φ.cones) (τ : Ψ.cones) (hm : Set.MapsTo f.realMap σ.val τ.val)
-    (hspan : Submodule.span ℝ (f.realMap '' (σ.val : Set V)) =
-      Submodule.span ℝ (τ.val : Set V')) :
-    Φ.distinguishedPointHom σ ≫ f.algebraicMap = Ψ.distinguishedPointHom τ := by
-  rw [← Φ.distinguishedSection_comp_finiteFanSchemeComplexIso_hom,
-    ← Ψ.distinguishedSection_comp_finiteFanSchemeComplexIso_hom,
-    f.algebraicMap_eq_finiteFanSchemeHom,
-    Category.assoc, Iso.hom_inv_id_assoc,
-    ← Category.assoc, f.distinguishedSection_comp_finiteFanSchemeHom_of_span_eq ℂ σ τ hm hspan]
-
-end TauCeti.Toric.FanHom
 
 namespace TauCeti.Toric.FanEquiv
 
