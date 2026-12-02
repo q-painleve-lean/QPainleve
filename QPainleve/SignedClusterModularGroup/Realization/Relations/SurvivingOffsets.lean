@@ -95,7 +95,7 @@ variable (hp : p.IsNodalContraction) (hc : Φ.IsComplete)
     {H : LineBundleClass M.surface} (hH : H.IsAmple)
     (selfIntersection toricCoeff : ZMod m → ℤ) (centerRay : Fin r → Fin m)
     (exceptionalCoeff : Fin r → ℤ)
-    (hself : ∀ j, selfIntersection j = Φ.rayBoundarySelfIntersection ℂ hΦ
+    (hself : ∀ j, selfIntersection j = Φ.rayBoundarySelfIntersection hΦ
       (Φ.rayEquivOfNodalCycleNumbering hΦ (T.rotate origin) j))
     (hcenter : ∀ t, Φ.rayFinEquivOfNodalCycleNumbering hΦ T origin (centerRay t) = s t)
     (hcoords : (Φ.rayDivisorToPicard hΦ

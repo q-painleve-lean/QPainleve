@@ -54,7 +54,7 @@ structure PicardLoopRealization {r n : ℕ} [NeZero n] {L : Type} [AddCommGroup 
 
 attribute [simp] PicardLoopRealization.picard_eq
 
-variable [IsSepClosed k]
+variable [IsSepClosed k] [Infinite k]
   {r n : ℕ} [NeZero n] {L N : Type} [AddCommGroup L] [AddCommGroup N]
   {B : LinearMap.BilinForm ℤ L} {d : ZMod n → L} {E : SkewExchangeMatrix (Fin r)}
 

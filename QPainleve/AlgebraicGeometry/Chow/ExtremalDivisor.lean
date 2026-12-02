@@ -56,7 +56,7 @@ section Factorial
 variable [IsNoetherian X]
   [∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x)]
 
-variable [TopologicalSpace V(X)] [IsTopologicalAddGroup V(X)]
+variable [Infinite k] [TopologicalSpace V(X)] [IsTopologicalAddGroup V(X)]
   [ContinuousSMul ℝ V(X)]
 
 private theorem exists_pos_smul_eq_realPrimeDivisorClass_of_mem_support
@@ -98,7 +98,7 @@ private theorem support_subsingleton_of_isEffective_of_extremalRay
 
 end Factorial
 
-variable [TopologicalSpace V(X)] [IsTopologicalAddGroup V(X)]
+variable [Infinite k] [TopologicalSpace V(X)] [IsTopologicalAddGroup V(X)]
   [ContinuousSMul ℝ V(X)]
 
 /-- An effective integral divisor of self-intersection `-1` whose real class generates
@@ -172,6 +172,7 @@ theorem existsUnique_primeDivisorClass_of_effective_extremalRay {a : LineBundleC
   omega
 
 open Scheme.IdealSheafData in
+omit [Infinite k] in
 /-- A class of square and canonical degree `-1` spanning an extremal ray of the
 closed curve cone is effective. A prime on the ray is a positive real multiple of
 the given class. Its integral canonical degree and arithmetic genus force the
@@ -224,6 +225,7 @@ theorem exists_effectiveWeilDivisor_of_exceptional_extremalRay [IsAlgClosed k]
     ← LineBundleClass.primeDivisorClass_def] using hc
 
 open Scheme.IdealSheafData in
+omit [Infinite k] in
 /-- An effective class of square `-1` and canonical degree `-1` on an extremal ray
 of a smooth projective rational surface is represented by a unique prime divisor,
 and its reduced closure is an exceptional curve of the first kind. -/

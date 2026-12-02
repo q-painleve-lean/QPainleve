@@ -203,22 +203,21 @@ private theorem octagonGenerator_relation (j : ZMod 8) :
 
 /-- The coordinate rays of the octagon have self-intersection `-2` and its
 diagonal rays have self-intersection `-1`. -/
-theorem rayBoundarySelfIntersection_eq_of_octagon (k : Type) [Field k]
-    (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
+theorem rayBoundarySelfIntersection_eq_of_octagon (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
     (v : ZMod 8 ≃ Φ.Ray) (hv : ∀ j, (v j).primitiveGenerator = octagonGenerator j)
     (hnext : ∀ j, ∃ σ : Φ.cones, (v j).toCone ≤ σ ∧ (v (j + 1)).toCone ≤ σ)
     (j : ZMod 8) :
     letI : Nonempty Φ.cones := hc.nonempty_cones
-    Φ.rayBoundarySelfIntersection k hΦ (v j) = if j.val % 2 = 0 then -2 else -1 := by
-  let : (Φ.finiteFanScheme k).IsProjectiveOver k :=
-    Φ.isProjectiveOver_finiteFanScheme_of_isComplete k hΦ hc b₂
+    Φ.rayBoundarySelfIntersection hΦ (v j) = if j.val % 2 = 0 then -2 else -1 := by
+  let : Φ.algebraicRealization.IsProjectiveOver ℂ :=
+    Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b₂
   have hpair (a : ZMod 8) :
       Basis.detDualEquiv b₂ (v a).primitiveGenerator (v (a + 1)).primitiveGenerator = 1 ∧
         ∃ σ : Φ.cones, (v a).toCone ≤ σ ∧ (v (a + 1)).toCone ≤ σ :=
     ⟨by simpa only [hv] using octagonGenerator_det a, hnext a⟩
   have hprev := hpair (j - 1)
   rw [sub_add_cancel] at hprev
-  have h := Φ.primitiveGenerator_add_selfIntersection_smul_add_eq_zero k b₂ hΦ hc hprev (hpair j)
+  have h := Φ.primitiveGenerator_add_selfIntersection_smul_add_eq_zero b₂ hΦ hc hprev (hpair j)
   simp only [hv] at h
   exact (smul_left_injective ℤ (octagonGenerator_ne_zero j))
     (add_left_cancel (add_right_cancel (h.trans (octagonGenerator_relation j).symm)))
@@ -248,22 +247,14 @@ theorem intersectionBilinForm_octagon_rayClasses (j k : ZMod 8) :
     B (R j) (R k) = (if j = k then if j.val % 2 = 0 then -2 else -1 else 0) +
       (if k = j - 1 ∨ k = j + 1 then 1 else 0) := by
   have h₂ : Module.finrank ℤ L = 2 := by simp
-  let : (Φ.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
-    Φ.isProjectiveOver_finiteFanScheme_of_isComplete ℂ hΦ hc b₂
-  let : SmoothOfRelativeDimension 2 ((Φ.finiteFanScheme ℂ) ↘ S) := by
-    rw [Φ.finiteFanScheme_over ℂ]
-    simpa only [h₂] using Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec ℂ hΦ
-  rw [Chow.intersectionBilinForm_apply,
-    ← Φ.classIntersectionNumber_rayDivisors_finiteFanSchemeComplexIso hΦ b₂,
-    ← Chow.intersectionBilinForm_apply,
-    Φ.intersectionBilinForm_rayChartDivisorToPicard_single_single ℂ hΦ h₂]
+  rw [Φ.intersectionBilinForm_rayDivisorToPicard_single_single hΦ h₂]
   by_cases hjk : j = k
   · subst k
     have hne : ¬ (j = j - 1 ∨ j = j + 1) := by
       revert j
       decide
     simp only [ite_eq_right hne, add_zero]
-    exact rayBoundarySelfIntersection_eq_of_octagon ℂ hΦ hc v hv (fun l ↦ (hnext l).2) j
+    exact rayBoundarySelfIntersection_eq_of_octagon hΦ hc v hv (fun l ↦ (hnext l).2) j
   · have hprev := hnext (j - 1)
     rw [sub_add_cancel] at hprev
     have h := Φ.ray_neighbors_iff_of_det b₂ hΦ hc hprev (hnext j) (v k)
@@ -321,7 +312,7 @@ theorem exists_four_vertex_octagon_blowup :
         (∀ j, Basis.detDualEquiv b₂ (v j).primitiveGenerator (v (j + 1)).primitiveGenerator = 1 ∧
           ∃ σ : Ψ.cones, (v j).toCone ≤ σ ∧ (v (j + 1)).toCone ≤ σ) ∧
         ∀ j, letI : Nonempty Ψ.cones := hcΨ.nonempty_cones
-          Ψ.rayBoundarySelfIntersection ℂ hΨ (v j) = if j.val % 2 = 0 then -2 else -1 := by
+          Ψ.rayBoundarySelfIntersection hΨ (v j) = if j.val % 2 = 0 then -2 else -1 := by
   obtain ⟨Φ, ⟨hΦ, hc, hrays⟩, -⟩ :=
     Fan.existsUnique_hirzebruch_fan b₂ (isIntegralLattice_intCast 2) 0
   obtain ⟨r, hr⟩ := Fan.exists_rayEquiv_of_hirzebruch_ray_generators b₂ 0 hrays
@@ -335,6 +326,6 @@ theorem exists_four_vertex_octagon_blowup :
   have hn := octagon_tower_length hΦ hc r hΨ hcΨ v hT.isClosedPointTower e
   subst n
   refine ⟨Φ, hΦ, hc, r, hr, Ψ, hΨ, hcΨ, v, h, Y, T, e, hT, he, hboundary, hv, hnext, ?_⟩
-  exact rayBoundarySelfIntersection_eq_of_octagon ℂ hΨ hcΨ v hv (fun j ↦ (hnext j).2)
+  exact rayBoundarySelfIntersection_eq_of_octagon hΨ hcΨ v hv (fun j ↦ (hnext j).2)
 
 end QPainleve.FourVertex

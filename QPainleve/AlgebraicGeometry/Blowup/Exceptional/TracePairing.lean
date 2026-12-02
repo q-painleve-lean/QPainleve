@@ -98,7 +98,6 @@ private theorem exists_iso_exceptional_trace_bundle
 
 variable [Infinite k] [X.IsProjectiveOver k]
 
-omit [Infinite k] in
 private theorem isPerfPair_exceptionalRestrictionTrace
     (hrat : IsIso (X.fromSpecResidueField p ≫ X ↘ S)) :
     let : (Y).Over S := ⟨π ≫ X ↘ S⟩
@@ -148,7 +147,6 @@ private theorem isPerfPair_exceptionalRestrictionTrace
   apply (A.isPerfPair_cohomologyTracePairing_iff_finrank k D hd.le _ htr).mpr
   exact hdim.trans (A.sectionsInternalHomLinearEquiv k D).finrank_eq.symm
 
-omit [Infinite k] in
 private theorem isPerfPair_next_exceptional_twist
     (hrat : IsIso (X.fromSpecResidueField p ≫ X ↘ S)) :
     let : (Y).Over S := ⟨π ≫ X ↘ S⟩
@@ -185,7 +183,6 @@ private theorem isPerfPair_next_exceptional_twist
 
 variable [IsIntegral X]
 
-omit [Infinite k] in
 /-- Top-degree perfection transfers to every integer exceptional twist once the canonical
 Cartier connecting map induces a nonzero trace on the exceptional line. The ambient trace is
 the pullback transport of the given trace on the base. -/

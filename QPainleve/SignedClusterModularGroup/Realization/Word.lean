@@ -29,7 +29,7 @@ universe u
 
 namespace QPainleve.SignedClusterModularGroup.GeometricRealization
 
-variable {k : Type u} [Field k] [IsSepClosed k]
+variable {k : Type u} [Field k] [IsSepClosed k] [Infinite k]
   {ι : Type u} [Fintype ι] [DecidableEq ι] {N : Type*} [AddCommGroup N]
   {n : ℕ} [NeZero n] {B : SkewExchangeMatrix ι}
 

@@ -7,7 +7,6 @@ module
 
 public import QPainleve.Geometry.Toric.Fan.Picard.BoundaryQuotient
 public import QPainleve.Geometry.Toric.Fan.Boundary.SelfIntersection
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 
 /-!
 # Degrees along the strict toric boundary
@@ -73,23 +72,14 @@ theorem markedBoundaryMap_single_pairing_eq_strictBoundaryRayDegree
         (-(dotProductBilin ℤ ℤ : LinearMap.BilinForm ℤ (ι → ℤ)))
         (markedBoundaryMap hΦ s (Pi.single (e (ZMod.finEquiv m k)) 1))
         (Φ.rayDivisorToPicard hΦ (toricCoeff ∘ e.symm), exceptionalCoeff) =
-      strictBoundaryRayDegree (fun j ↦ Φ.rayBoundarySelfIntersection ℂ hΦ (e j))
+      strictBoundaryRayDegree (fun j ↦ Φ.rayBoundarySelfIntersection hΦ (e j))
         toricCoeff centerRay exceptionalCoeff k := by
   let j := ZMod.finEquiv m k
-  have hN : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
-  let : (Φ.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
-    Φ.isProjectiveOver_finiteFanScheme_of_isComplete ℂ hΦ hc b
-  let : SmoothOfRelativeDimension 2 ((Φ.finiteFanScheme ℂ) ↘ Spec (.of ℂ)) :=
-    hN ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec ℂ hΦ
-  have hn := Φ.intersectionBilinForm_rayChartDivisorToPicard_single ℂ hΦ b hc
+  have htoric := Φ.intersectionBilinForm_rayDivisorToPicard_single hΦ b hc
     (toricCoeff ∘ e.symm) (by simpa only [sub_add_cancel] using he (j - 1)) (he j)
-  have htoric := by
-    simpa only [Chow.intersectionBilinForm_apply,
-      Φ.classIntersectionNumber_rayDivisors_finiteFanSchemeComplexIso hΦ b] using hn
   have hsum (t : ι) : (s t = e j) ↔ centerRay t = k := by
     rw [← hcenter t, e.injective.eq_iff, (ZMod.finEquiv m).injective.eq_iff]
-  rw [markedBoundaryMap_single_pairing, Chow.intersectionBilinForm_apply, htoric,
-    strictBoundaryRayDegree_apply]
+  rw [markedBoundaryMap_single_pairing, htoric, strictBoundaryRayDegree_apply]
   simp only [Function.comp_apply, Equiv.symm_apply_apply, hsum, j]
 
 end TauCeti.Toric.Fan

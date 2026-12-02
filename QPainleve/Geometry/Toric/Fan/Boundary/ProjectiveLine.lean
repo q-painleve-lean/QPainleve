@@ -13,7 +13,7 @@ public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Scalin
 
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Basic
 import QPainleve.Geometry.Toric.Fan.Adjacency
-import QPainleve.Geometry.Toric.Fan.Boundary.Intersection
+import TauCeti.AlgebraicGeometry.IdealSheaf.OfIdealTop
 import TauCeti.AlgebraicGeometry.Curves.ProjectiveLine
 
 /-!
@@ -227,9 +227,16 @@ private theorem polynomialPoint_comp_boundaryIsoProjectiveLine_inv_subschemeι
     rw [Ray.primitiveGenerator_toToricRay]
     exact hs
   let w := Spec.map (CommRingCat.ofHom d.toRingHom)
-  have hk : D ≤ (Φ.distinguishedSection (R := k) σ).ker :=
-    le_sup_left.trans_eq (Φ.sup_rayBoundaryIdeal_eq_ker_distinguishedPoint k hΦ hdim
-      hne σ hρ hτ)
+  have hk : D ≤ (Φ.distinguishedSection (R := k) σ).ker := by
+    rw [Φ.distinguishedSection_def (R := k) σ, Scheme.Hom.ker_comp]
+    apply le_map_iff_comap_le.mpr
+    rw [Φ.comap_rayDivisorIdeal_eq_ofIdealTop k hΦ ρ σ hρ, Ideal.ofIdealTop_le_ker_Spec_map_iff]
+    let I := fun υ ↦ rayChartIdeal Φ.lattice hσ υ k
+    change I (ρ.toToricRay Φ σ hρ) ≤ RingHom.ker d.toRingHom
+    have hcard := (Φ.card_toricRay_eq_two_of_ray_ne_of_le hΦ hdim hne hρ hτ).trans hdim.symm
+    rw [← iSup_rayChartIdeal_eq_ker_facePointAlgebraHom k Φ.lattice hσ
+      ((isRegular_iff.mp hΦ) _ σ.property) hcard]
+    exact le_iSup I (ρ.toToricRay Φ σ hρ)
   let p := IsClosedImmersion.lift (D).subschemeι (Φ.distinguishedSection (R := k) σ)
     (by rwa [ker_subschemeι])
   have hp : p ≫ (D).subschemeι = Φ.distinguishedSection (R := k) σ :=

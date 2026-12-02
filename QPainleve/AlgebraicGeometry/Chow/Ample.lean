@@ -53,7 +53,7 @@ theorem one_tmul_mem_ampleCone {X : Scheme.{u}} {a : LineBundleClass X} (ha : a.
     ι(a) ∈ ampleCone X :=
   ConvexCone.subset_hull ⟨a, ha, rfl⟩
 
-variable (k : Type u) [Field k] {X : Scheme.{u}}
+variable (k : Type u) [Field k] [Infinite k] {X : Scheme.{u}}
   [X.Over (Spec (.of k))] [X.IsProjectiveOver k] [IsIntegral X]
   [∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x)] {a b : LineBundleClass X}
 
@@ -100,7 +100,7 @@ end TauCeti.AlgebraicGeometry.Chow
 
 namespace TauCeti.AlgebraicGeometry.LineBundleClass
 
-variable {k : Type u} [Field k] {X : Scheme.{u}}
+variable {k : Type u} [Field k] [Infinite k] {X : Scheme.{u}}
   [X.Over (Spec (.of k))] [X.IsProjectiveOver k] [IsIntegral X]
   [∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x)] {a h : LineBundleClass X}
 

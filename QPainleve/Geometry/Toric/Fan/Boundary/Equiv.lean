@@ -80,68 +80,6 @@ theorem boundaryIso_hom_subschemeι (h₀ : Nonempty Φ.cones) (h₁ : Nonempty 
   subschemeMap_subschemeι _ _ _
     (le_map_iff_comap_le.mpr (e.comap_toricBoundaryIdeal_finiteFanSchemeHom R h₀ h₁).le)
 
-variable [IsDomain R] [IsNoetherianRing R]
-
--- In the chart of one ray, the boundary generic point belongs to that ray.
-private theorem rayBoundaryChartPoint_specializes_of_mem_rayChart
-    (hΨ : Ψ.IsRegular) (ρ : Ψ.Ray) {x : Ψ.finiteFanScheme R}
-    (hx : x ∈ Set.range (Ψ.affineChartι R ρ.toCone))
-    (ht : x ∉ Set.range (Ψ.affineChartι R ⟨⊥, Ψ.bot_mem ρ.toCone.property⟩)) :
-    (Ψ.rayBoundaryChartPoint (R := R) hΨ ρ).val ⤳ x := by
-  have h := ht
-  rw [← Set.mem_compl_iff, ← Ψ.support_toricBoundaryIdeal R ⟨ρ.toCone⟩,
-    Ψ.support_toricBoundaryIdeal_eq_iUnion_closure R hΨ ⟨ρ.toCone⟩] at h
-  obtain ⟨τ, hτ⟩ := Set.mem_iUnion.mp h
-  have hspec : (Ψ.rayBoundaryChartPoint (R := R) hΨ τ).val ⤳ x := specializes_iff_mem_closure.mpr hτ
-  have hm := (Ψ.affineChartι R ρ.toCone).isOpenEmbedding.isOpen_range
-    |>.stableUnderGeneralization hspec hx
-  have hle := (Ψ.rayBoundaryChartPoint_mem_range_affineChartι_iff hΨ τ ρ.toCone).mp hm
-  let a := (τ).toToricRay Ψ ρ.toCone hle
-  let b := ρ.toToricRay Ψ ρ.toCone le_rfl
-  have hab : a = b := by
-    apply ToricRay.eq_of_toPointedCone_le (Ψ.isToricCone ρ.toCone.property).salient
-    rw [Fan.Ray.toPointedCone_toToricRay, Fan.Ray.toPointedCone_toToricRay]
-    exact hle
-  have heq : τ = ρ := by
-    apply Subtype.ext
-    apply Subtype.ext
-    simpa only [a, b, Fan.Ray.toPointedCone_toToricRay] using congrArg ToricRay.toPointedCone hab
-  exact heq ▸ hspec
-
-private theorem rayBoundaryChartPoint_specializes_finiteFanSchemeHom
-    (hΦ : Φ.IsRegular) (hΨ : Ψ.IsRegular) (ρ : Φ.Ray) :
-    (Ψ.rayBoundaryChartPoint (R := R) hΨ (e.rayEquiv ρ)).val ⤳
-      e.toFanHom.finiteFanSchemeHom R (Φ.rayBoundaryChartPoint (R := R) hΦ ρ).val := by
-  apply rayBoundaryChartPoint_specializes_of_mem_rayChart R hΨ (e.rayEquiv ρ)
-  · rw [toCone_rayEquiv]
-    exact e.mapsTo_affineChartι R ρ.toCone
-      ((Φ.rayBoundaryChartPoint_mem_range_affineChartι_iff hΦ ρ ρ.toCone).mpr le_rfl)
-  · have h := Φ.rayBoundaryChartPoint_notMem_zeroChart (R := R) hΦ ρ
-      (Φ.bot_mem ρ.toCone.property)
-    intro hm
-    apply h
-    rw [← e.preimage_range_zeroChart R (Φ.bot_mem ρ.toCone.property)
-      (Ψ.bot_mem (e.rayEquiv ρ).toCone.property)]
-    exact hm
-
-/-- The toric morphism carries each ray divisor's generic point to the generic point
-of its image ray divisor. -/
-theorem finiteFanSchemeHom_rayBoundaryChartPoint (hΦ : Φ.IsRegular) (hΨ : Ψ.IsRegular) (ρ : Φ.Ray) :
-    e.toFanHom.finiteFanSchemeHom R (Φ.rayBoundaryChartPoint (R := R) hΦ ρ).val =
-      (Ψ.rayBoundaryChartPoint (R := R) hΨ (e.rayEquiv ρ)).val := by
-  have h := e.rayBoundaryChartPoint_specializes_finiteFanSchemeHom R hΦ hΨ ρ
-  have hinv := e.symm.rayBoundaryChartPoint_specializes_finiteFanSchemeHom R hΨ hΦ (e.rayEquiv ρ)
-  rw [← rayEquiv_symm, Equiv.symm_apply_apply] at hinv
-  have hcomp : e.symm.toFanHom.finiteFanSchemeHom R ≫ e.toFanHom.finiteFanSchemeHom R =
-      𝟙 (Ψ.finiteFanScheme R) := by
-    simpa only [symm_symm] using e.symm.finiteFanSchemeHom_comp_symm R
-  have hinv' := hinv.map (e.toFanHom.finiteFanSchemeHom R).continuous
-  have hinv'' : e.toFanHom.finiteFanSchemeHom R (Φ.rayBoundaryChartPoint (R := R) hΦ ρ).val ⤳
-      (Ψ.rayBoundaryChartPoint (R := R) hΨ (e.rayEquiv ρ)).val := by
-    simpa only [← Scheme.Hom.comp_apply, hcomp, Scheme.Hom.id_base, TopCat.coe_id, id_eq]
-      using hinv'
-  exact (hinv''.antisymm h).eq
-
 end Boundary
 
 section AlgebraicRealization

@@ -374,7 +374,6 @@ theorem anticanonical_mem_effectiveClasses (hK : 0 ≤ B K K) : -K ∈ E := by
 variable [∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x)]
 
 omit rational [∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x)] in
-omit algClosed in
 private theorem exists_positive_class_of_canonical_square_neg {h : Pic}
     (hh : 0 < B h h) (hd₀ : 0 ≤ B h K) (hn : B K K < 0) :
     ∃ y : Pic, 0 < B y y ∧ 0 < B h y ∧ B y K < 0 := by

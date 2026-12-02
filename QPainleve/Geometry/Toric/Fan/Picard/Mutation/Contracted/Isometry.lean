@@ -70,7 +70,7 @@ local notation "smooth" Ξ:arg h:arg =>
       (Fan.smoothOfRelativeDimension_algebraicRealizationStructureMap Ξ h))
 local notation "B[" Ξ "," h "," p "]" =>
   LinearMap.BilinForm.prod
-    (@intersectionBilinForm ℂ _ (Fan.algebraicRealization Ξ)
+    (@intersectionBilinForm ℂ _ _ (Fan.algebraicRealization Ξ)
       (Fan.algebraicRealizationOver Ξ) p _ (smooth Ξ h))
     (-(dotProductBilin ℤ ℤ : LinearMap.BilinForm ℤ (ι → ℤ)))
 

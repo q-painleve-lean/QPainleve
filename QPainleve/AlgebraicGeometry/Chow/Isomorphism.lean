@@ -53,7 +53,7 @@ theorem Chow.classIntersectionNumber_pullback_of_isIso (a b : LineBundleClass Y)
 
 namespace Chow
 
-variable [IsIntegral X] [IsIntegral Y] [X.IsProjectiveOver k] [Y.IsProjectiveOver k]
+variable [Infinite k] [IsIntegral X] [IsIntegral Y] [X.IsProjectiveOver k] [Y.IsProjectiveOver k]
   [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]
   [SmoothOfRelativeDimension 2 (Y ↘ Spec (.of k))]
   (e : X ≅ Y) [e.hom.IsOver (Spec (.of k))]
@@ -110,7 +110,7 @@ namespace AlgebraicGeometry.Scheme.IdealSheafData
 
 open TauCeti.AlgebraicGeometry LineBundleClass LinearMap.BilinForm
 
-variable {k : Type u} [Field k] {X Y : Scheme.{u}}
+variable {k : Type u} [Field k] [Infinite k] {X Y : Scheme.{u}}
   [IsIntegral X] [IsIntegral Y] [X.Over (Spec (.of k))] [Y.Over (Spec (.of k))]
   [X.IsProjectiveOver k] [Y.IsProjectiveOver k]
   [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]

@@ -33,7 +33,7 @@ universe u
 
 namespace QPainleve.SignedClusterModularGroup
 
-variable {k : Type u} [Field k] [IsSepClosed k]
+variable {k : Type u} [Field k] [IsSepClosed k] [Infinite k]
   {ι : Type u} {n : ℕ} [NeZero n] {L : Type u} [AddCommGroup L]
   {B : LinearMap.BilinForm ℤ L}
 
@@ -87,7 +87,7 @@ local instance (E : SkewExchangeMatrix ι) :
     (centerMap E).IsOver (Over.mk (structureMap k A)).hom (Over.mk (structureMap k A)).hom :=
   Hom.isOver_toPartialMap ((invertStep E).centerIso_hom_structureMap k)
 
-omit [IsSepClosed k] in
+omit [IsSepClosed k] [Infinite k] in
 private theorem domainTarget_comp_centerIsoOver_inv (E : SkewExchangeMatrix ι) :
     (centerMap E).domainTarget (X := Centers) (Y := Centers) ≫ (centerOver E).inv =
       (centerMap E).domainSource (X := Centers) (Y := Centers) := by

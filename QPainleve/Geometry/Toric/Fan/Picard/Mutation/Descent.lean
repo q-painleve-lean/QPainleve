@@ -148,8 +148,8 @@ theorem pullback_nodal_mutation_chargeKernel
     rankTwo ▸ Φ.smoothOfRelativeDimension_algebraicRealizationStructureMap hΦ
   let smooth₁ : SmoothOfRelativeDimension 2 ((Ψ).algebraicRealization ↘ S) :=
     rankTwo ▸ (Ψ).smoothOfRelativeDimension_algebraicRealizationStructureMap hΨ
-  let T₀ := @Chow.intersectionBilinForm ℂ _ Φ.algebraicRealization _ _ _ smooth₀
-  let T₁ := @Chow.intersectionBilinForm ℂ _ (Ψ).algebraicRealization _ _ _ smooth₁
+  let T₀ := @Chow.intersectionBilinForm ℂ _ _ Φ.algebraicRealization _ _ _ smooth₀
+  let T₁ := @Chow.intersectionBilinForm ℂ _ _ (Ψ).algebraicRealization _ _ _ smooth₁
   let negDot := -(dotProductBilin ℤ ℤ : LinearMap.BilinForm ℤ (Fin n → ℤ))
   let C₀ := T₀.prod negDot
   let C₁ := T₁.prod negDot

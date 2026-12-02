@@ -24,7 +24,7 @@ namespace QPainleve.SignedClusterModularGroup.MarkedSurface
 
 universe u
 
-variable {K : Type u} [Field K] [IsSepClosed K]
+variable {K : Type u} [Field K] [IsSepClosed K] [Infinite K]
 
 local notation "S" => Spec (CommRingCat.of K)
 

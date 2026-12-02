@@ -66,7 +66,6 @@ variable (e : LinearMap.BilinForm.IsometryEquiv (intersectionBilinForm k X)
   (intersectionBilinForm k Y))
 
 omit [Scheme.IsRationalOver (X ↘ S)] [Scheme.IsRationalOver (Y ↘ S)] in
-omit [IsAlgClosed k] in
 private theorem intersection_map (a b : LineBundleClass X) :
     B(Y) (e (Additive.ofMul a)).toMul (e (Additive.ofMul b)).toMul = B(X) a b := by
   simpa only [intersectionBilinForm_apply, toMul_ofMul] using
@@ -94,7 +93,6 @@ variable {ι : Type*} [Finite ι] [Nonempty ι]
 
 omit [Scheme.IsRationalOver (X ↘ S)] [Scheme.IsRationalOver (Y ↘ S)] [Nonempty ι] in
 include hD hE p q hp hq hclass in
-omit [IsAlgClosed k] in
 private theorem map_anticanonical
     (hK : mk hD.toInvertibleSheaf = K(X)) (hK' : mk hE.toInvertibleSheaf = K(Y)) :
     e (Additive.ofMul (K(X))⁻¹) = Additive.ofMul (K(Y))⁻¹ := by
@@ -105,7 +103,6 @@ private theorem map_anticanonical
 
 omit [Scheme.IsRationalOver (X ↘ Spec (.of k))] in
 include hD p hp in
-omit [IsAlgClosed k] in
 private theorem one_tmul_anticanonical_ne_zero (hK : mk hD.toInvertibleSheaf = K(X))
     {h : LineBundleClass X} (hh : h.IsAmple) : ι((K(X))⁻¹) ≠ 0 := by
   let : Fintype ι := Fintype.ofFinite ι

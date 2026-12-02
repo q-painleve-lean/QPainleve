@@ -86,7 +86,6 @@ theorem exists_iso_projectiveLine_of_isAmple_of_self_eq_one (hI : I.IsEffectiveC
   exact genus_eq_zero_iff_exists_iso_projectiveLine.mp (by omega)
 
 omit hRat in
-omit [IsAlgClosed k] in
 /-- The ample class of a square-one Cartier divisor restricts to degree one on
 any chosen projective-line identification of the divisor. -/
 private theorem intersectionNumber_dual_eq_one_of_iso_projectiveLine

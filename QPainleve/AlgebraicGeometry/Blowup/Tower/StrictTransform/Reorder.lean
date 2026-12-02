@@ -6,11 +6,9 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.Basic
-public import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.Incidence
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Reorder
 import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.RegularCurve
-import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.Transport
 
 /-!
 # Strict transforms under reordering of closed point blowups
@@ -97,34 +95,5 @@ theorem strictTransformCoefficients_tail_move_to_front
   have happend := strictTransformCoefficients_append_natAdd hI hV C l
   rw [strictTransform_snoc, strictTransform_nil] at happend
   exact happend.symm.trans ((congrFun h (l.natAdd 1)).trans (Fin.addCases_right l))
-
-include f in
-/-- When a first blowup is replaced and the remaining tower is transported across an
-isomorphism matching the two strict transforms, each remaining strict-transform center
-corresponds to its original label. -/
-theorem mem_strictTransformCenterIndices_tail_of_move_to_front {X' Z' : Scheme.{u}}
-    {I : X.IdealSheafData} {I' : X'.IdealSheafData} {C' : X'.IdealSheafData}
-    {T : BlowupTower X (n + 1) Y} {V : BlowupTower I.blowup n Z}
-    {V' : BlowupTower I'.blowup n Z'} {a : I.blowup ≅ I'.blowup} {g : Z ≅ Z'}
-    (hT : IsClosedPointTower X T)
-    (hI : IsClosedPointTower X (BlowupTower.nil.snoc I))
-    (hI' : IsClosedPointTower X' (BlowupTower.nil.snoc I'))
-    (hV : IsClosedPointTower I.blowup V) (hV' : IsClosedPointTower I'.blowup V')
-    (e : Y ≅ Z) (j : Fin (n + 1)) (hg : IsLift a V V' g)
-    (he : e.hom ≫ V.toBase ≫ I.blowupToBase = T.toBase)
-    (hE : pullback e.hom (pullback V.toBase I.blowupExceptionalClass) = T.exceptionalClass j)
-    (hTail : ∀ l, pullback e.hom (V.exceptionalClass l) = T.exceptionalClass (j.succAbove l))
-    (hC : C.IsEffectiveCartier) (hdim : topologicalKrullDim C.subscheme = 1)
-    (hstrict : (I'.blowupMap C'.subschemeι).ker.comap a.hom =
-      (I.blowupMap C.subschemeι).ker) (l : Fin n) :
-    l.natAdd 1 ∈ (hI'.append hV').strictTransformCenterIndices C' ↔
-      j.succAbove l ∈ hT.strictTransformCenterIndices C := by
-  have h := hT.strictTransformCoefficients_tail_move_to_front f hI hV e j he hE hTail hC hdim
-  have htransport := hg.strictTransformCoefficients_eq hV hV' (I'.blowupMap C'.subschemeι).ker
-  rw [hstrict, h] at htransport
-  have happend := strictTransformCoefficients_append_natAdd hI' hV' C' l
-  rw [strictTransform_snoc, strictTransform_nil] at happend
-  rw [mem_strictTransformCenterIndices, mem_strictTransformCenterIndices,
-    happend, ← htransport, Function.comp_apply]
 
 end QPainleve.BlowupTower.IsClosedPointTower

@@ -158,7 +158,6 @@ private theorem canonical_degree_neg_of_addIrreducible_anticanonical
     omega
 
 omit rational [IsNoetherian X] in
-omit [IsAlgClosed k] in
 private theorem exists_mem_effectiveClasses_canonical_neg_of_anticanonical_factor
     (hK : 0 < B K K) (hanti : -K ∈ E) {b c : E}
     (hb : ¬IsAddUnit b) (hc : ¬IsAddUnit c) (hbc : (⟨-K, hanti⟩ : E) = b + c) :

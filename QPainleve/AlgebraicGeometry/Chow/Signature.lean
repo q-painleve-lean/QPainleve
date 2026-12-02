@@ -41,7 +41,7 @@ local notation "Pic(" X ")" => Additive (LineBundleClass X)
 
 section RealForm
 
-variable (k : Type u) [Field k] (X : Scheme.{u}) [X.Over (Spec (.of k))]
+variable (k : Type u) [Field k] [Infinite k] (X : Scheme.{u}) [X.Over (Spec (.of k))]
   [X.IsProjectiveOver k] [IsIntegral X] [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]
 
 /-- The scalar extension of the surface intersection pairing to the real Picard space. -/
@@ -160,6 +160,7 @@ local notation "Plane(" K ")" => Proj (homogeneousSubmodule K (Fin 3 → K))
 local notation "degree(" K ")" => AddEquiv.toIntLinearEquiv
   (Module.Basis.picardTwistEquiv (Pi.basisFun K (Fin 3)))
 
+variable [Infinite k] in
 /-- The real Picard form of the projective plane is a single positive square,
 in the coordinate of the hyperplane class. -/
 theorem equivalent_realIntersectionBilinForm_projectivePlane :

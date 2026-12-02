@@ -87,7 +87,7 @@ local notation "smoothZ" =>
   Eq.mpr (congrArg (SmoothOfRelativeDimension 2) (Fan.algebraicRealization_over Φ))
     (Eq.mp (congrArg (fun d ↦ SmoothOfRelativeDimension d Φ.algebraicRealizationStructureMap) d₂)
       (Φ.smoothOfRelativeDimension_algebraicRealizationStructureMap hΦ))
-local notation "F" => LinearMap.BilinForm.prod (@intersectionBilinForm ℂ _ Z _ _ _ smoothZ)
+local notation "F" => LinearMap.BilinForm.prod (@intersectionBilinForm ℂ _ _ Z _ _ _ smoothZ)
   (-(dotProductBilin ℤ ℤ : BilinForm ℤ (Fin n → ℤ)))
 
 variable {X Y : Scheme} [X.Over S] [X.IsProjectiveOver ℂ] [IsIntegral X]

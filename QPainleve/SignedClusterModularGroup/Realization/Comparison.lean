@@ -30,7 +30,7 @@ open MarkedSurface (surfaceIso boundaryIso)
 
 section SourceChart
 
-variable {k : Type u} [Field k] [IsSepClosed k] {n : ℕ} [NeZero n]
+variable {k : Type u} [Field k] [IsSepClosed k] [Infinite k] {n : ℕ} [NeZero n]
   {L L' : Type u} [AddCommGroup L] [AddCommGroup L']
   {B : LinearMap.BilinForm ℤ L} {B' : LinearMap.BilinForm ℤ L'}
   {X X' W : Scheme.{u}} [IsIntegral X] [X.IsSeparated] [X'.IsSeparated] [IsIntegral W]
@@ -58,7 +58,7 @@ theorem exists_compOfDefined_eq_of_target_evaluation_eq
 
 end SourceChart
 
-variable {k : Type u} [Field k] [IsSepClosed k] {n : ℕ} [NeZero n]
+variable {k : Type u} [Field k] [IsSepClosed k] [Infinite k] {n : ℕ} [NeZero n]
   {L L' : Type u} [AddCommGroup L] [AddCommGroup L']
   {B : LinearMap.BilinForm ℤ L} {B' : LinearMap.BilinForm ℤ L'}
   {X X' : Scheme.{u}} [IsIntegral X] [X.IsSeparated] [X'.IsSeparated]

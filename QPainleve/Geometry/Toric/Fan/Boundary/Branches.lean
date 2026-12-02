@@ -53,8 +53,9 @@ private theorem fixes_distinguishedPointHom_of_comap_rayBoundaryIdeal_eq
   have hne : ρ.val ≠ τ.val := fun h ↦ hrt ((Φ.rayEquiv σ).symm.injective (Subtype.ext h))
   have hker : (Φ.distinguishedPointHom σ).ker.comap e.hom =
       (Φ.distinguishedPointHom σ).ker := by
-    rw [← Φ.sup_rayBoundaryIdeal_eq_ker_distinguishedPoint_complexComparison hΦ hdim hne σ
-      ρ.property τ.property, comap_sup, he, he]
+    rw [Φ.distinguishedPointHom_def,
+      ← Φ.sup_rayBoundaryIdeal_eq_ker_distinguishedPoint hΦ hdim hne σ
+        ρ.property τ.property, comap_sup, he, he]
   let f := Φ.distinguishedPointHom σ
   have : IsClosedImmersion f := Φ.isClosedImmersion_distinguishedPointHom σ
   have hs : (f.ker.support : Set X) = {f p} := by

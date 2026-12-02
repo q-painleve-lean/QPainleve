@@ -44,7 +44,7 @@ variable (k : Type u) [Field k] {X : Scheme.{u}}
 local notation "cl" => Scheme.CartierDivisor.weilToLineBundleClassHom X
 local notation "primeClass" => (LineBundleClass.primeDivisorClass (X := X))
 
-variable [X.IsProjectiveOver k]
+variable [Infinite k] [X.IsProjectiveOver k]
 
 private theorem intersection_mulVec_eq_zero (hX : topologicalKrullDim X = 2)
     (D E : SchemeWeilDivisor X) (hED : E.support ⊆ D.support)

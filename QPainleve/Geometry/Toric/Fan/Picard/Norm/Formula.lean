@@ -62,21 +62,11 @@ private theorem coneCharacter_sub (a : Φ.Ray → ℤ) {prev ρ next : Φ.Ray}
     (v : N) :
     coneCharacter b a ρ next v - coneCharacter b a prev ρ v =
       B (R (Pi.single ρ 1)) (R a) * det (gen ρ) v := by
-  have hN : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
-  obtain ⟨e, he, -⟩ := Φ.exists_rankTwo_fanSchemeComplexIso hΦ b
-  let : (Φ.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
-    Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.hom
-  let : SmoothOfRelativeDimension 2 ((Φ.finiteFanScheme ℂ) ↘ Spec (.of ℂ)) :=
-    hN ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec ℂ hΦ
-  have hw := primitiveGenerator_add_selfIntersection_smul_add_eq_zero ℂ b hΦ hc hprev hnext
+  have hw := primitiveGenerator_add_selfIntersection_smul_add_eq_zero b hΦ hc hprev hnext
   have h := congrArg (fun u ↦ det u v) hw
   simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, Int.zsmul_eq_mul,
     LinearMap.zero_apply, map_zero] at h
-  have hn := Φ.intersectionBilinForm_rayChartDivisorToPicard_single ℂ hΦ b hc a hprev hnext
-  have hpair := by
-    simpa only [intersectionBilinForm_apply,
-      Φ.classIntersectionNumber_rayDivisors_finiteFanSchemeComplexIso hΦ b] using hn
-  rw [intersectionBilinForm_apply, hpair]
+  rw [Φ.intersectionBilinForm_rayDivisorToPicard_single hΦ b hc a hprev hnext]
   simp only [coneCharacter, LinearMap.sub_apply, LinearMap.smul_apply, Int.zsmul_eq_mul]
   linear_combination -a ρ * h
 

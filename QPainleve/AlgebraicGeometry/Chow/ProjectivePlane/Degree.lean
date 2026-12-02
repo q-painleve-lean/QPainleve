@@ -78,7 +78,6 @@ private theorem classIntersectionNumber_polynomialTwistingBundle :
   norm_num
 
 variable {X : Scheme.{u}} [Infinite k] [X.Over (Spec (.of k))] [X.IsProjectiveOver k] in
-omit [Infinite k] in
 private theorem classIntersectionNumber_pullback_polynomialTwistingBundle_of_flat
     (f : X ⟶ P) [f.IsOver S] [IsFinite f] [Flat f] (p : P) :
     classIntersectionNumber k X (pullback f H) (pullback f H) = f.finrank p := by
@@ -102,7 +101,6 @@ private theorem classIntersectionNumber_pullback_polynomialTwistingBundle_of_fla
 variable {X : Scheme.{u}} [IsIntegral X] [IsNormalScheme X] [Infinite k]
   [X.Over (Spec (.of k))] [X.IsProjectiveOver k]
 
-omit [Infinite k] in
 /-- The square of the pulled-back hyperplane class of a finite map from a normal
 projective surface to the projective plane equals the degree of the map. -/
 theorem classIntersectionNumber_pullback_polynomialTwistingBundle
@@ -120,7 +118,6 @@ local notation "Q" => Proj 𝒬
 local notation "H₀" => LineBundleClass.mk
   (ObjectProperty.FullSubcategory.mk (Proj.twistingSheaf 𝒬 1) inferInstance : InvertibleSheaf Q)
 
-omit [Infinite k] in
 /-- The square of the pullback of `𝒪(1)` by a finite morphism from a normal projective
 surface to the plane is the degree, computed as the rank at any point of the plane.
 The coordinate index type can be any type equivalent to `Fin 3`. -/
@@ -154,7 +151,6 @@ theorem classIntersectionNumber_pullback_twistingSheaf_projectivePlane (f : X �
     g.classIntersectionNumber_pullback_polynomialTwistingBundle_of_flat (E.hom p)]
   exact_mod_cast f.finrank_comp_right_of_isIso E.hom p
 
-omit [Infinite k] in
 /-- A finite morphism from a normal projective surface to the projective plane is
 an isomorphism exactly when the pullback of the hyperplane class has square one. -/
 theorem isIso_iff_hyperplane_pullback_square_eq_one (f : X ⟶ Q)

@@ -322,7 +322,7 @@ theorem two_mul_eulerCharBelow_sub_pointBlowup_exceptional_twist [IsLocallyNoeth
       have h' := hpoly (-(m : ℤ))
       omega
 
-variable [X.IsProjectiveOver k]
+variable [Infinite k] [X.IsProjectiveOver k]
 
 private theorem lineBundle_cohomology_of_projective_surface (hX : topologicalKrullDim X ≤ 2)
     (L : InvertibleSheaf X) (q : ℕ) :
@@ -348,6 +348,7 @@ theorem eulerCharBelow_pointBlowup_exceptional_twist
   dsimp only at h ⊢
   omega
 
+omit [Infinite k] in
 /-- The exceptional twist formula for the blowup of any closed point on a smooth projective
 surface over an algebraically closed field. -/
 theorem eulerCharBelow_pointBlowup_exceptional_twist_of_smoothSurface
@@ -370,6 +371,7 @@ theorem eulerCharBelow_pointBlowup_exceptional_twist_of_smoothSurface
 local notation "Jₚ" =>
   vanishingIdeal (Closeds.mk (closure (Set.singleton p)) isClosed_closure)
 
+omit [Infinite k] in
 /-- The exceptional twist formula for the center given by the vanishing ideal of the
 closed point, in terms of the Picard class of its exceptional divisor. -/
 theorem eulerCharBelow_pointBlowup_exceptional_twist_vanishingIdeal
