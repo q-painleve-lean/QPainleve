@@ -91,25 +91,6 @@ local notation "I" => Scheme.Hom.ker (Φ.distinguishedSection (R := k) σ)
 local notation "J" => RingHom.ker
   (AlgHom.toRingHom (facePointAlgebraHom Φ.lattice (⊤ : σ.val.Face) k))
 
-private def facesInclusion (τ : Φ.cones) :
-    FanHom (Fan.ofCone Φ.lattice (Φ.isToricCone τ.property)) Φ :=
-  FanHom.ofLatticeMap _ _ (AddMonoidHom.id N) fun κ hκ ↦ by
-    rw [IsIntegralLattice.extend_id, PointedCone.map_id]
-    exact ⟨τ.val, τ.property, ((Fan.mem_ofCone_cones _ _).1 hκ).le⟩
-
-private theorem chartι_comp_facesInclusion (τ : Φ.cones) :
-    (Fan.ofCone Φ.lattice (Φ.isToricCone τ.property)).affineChartι k
-        ⟨τ.val, (Fan.mem_ofCone_cones _ _).2 (.refl _)⟩ ≫
-      (facesInclusion τ).finiteFanSchemeHom k = Φ.affineChartι k τ := by
-  have hmap : (facesInclusion τ).realMap = LinearMap.id := by
-    rw [facesInclusion, FanHom.ofLatticeMap_realMap, IsIntegralLattice.extend_id]
-  rw [(facesInclusion τ).affineChartι_comp_finiteFanSchemeHom k _ τ (by
-    rw [hmap]
-    exact Set.mapsTo_id (τ.val : Set V))]
-  have hlattice : (facesInclusion τ).latticeMap = AddMonoidHom.id N :=
-    FanHom.ofLatticeMap_latticeMap ..
-  simp only [hmap, hlattice, affineChartMap_id, Category.id_comp]
-
 include hΦ hN hc in
 private theorem exists_isPullback_starSubdivisionAlong_rees :
     ∃ j : Proj (reesAlgebra.grade J) ⟶ (Fan.finiteFanScheme k Ψ),
@@ -124,13 +105,27 @@ private theorem exists_isPullback_starSubdivisionAlong_rees :
     rw [IsIntegralLattice.extend_id, PointedCone.map_id]
     exact ⟨κ, (Φ.mem_starSubdivisionAlong_cones hΦ σ.property).2
       (Or.inr ⟨σ.val, σ.property, le_rfl, hκ⟩), le_rfl⟩
-  let b := facesInclusion σ
+  let S : Set (PointedCone ℝ V) := {τ | τ.IsFaceOf σ.val}
+  let hS := Φ.isFaceOf_subset_cones σ.property
+  let hface : ∀ ⦃κ τ⦄, κ ∈ S → τ.IsFaceOf κ → τ ∈ S := fun _ _ hκ hτ ↦ hτ.trans hκ
+  let Q' := Φ.subfan S hS hface
+  let b' := Φ.subfanInclusion S hS hface
+  have hQ : Q = Q' := Φ.ofCone_eq_subfan σ.property
+  let b : FanHom Q Φ := hQ.symm ▸ b'
+  have hb (B : Fan i) (hB : B = Q') (hσB : σ.val ∈ B.cones) :
+      let bB : FanHom B Φ := hB.symm ▸ b'
+      bB.latticeMap = AddMonoidHom.id N ∧
+        B.affineChartι k ⟨σ.val, hσB⟩ ≫ bB.finiteFanSchemeHom k =
+          Φ.affineChartι k σ := by
+    subst B
+    exact ⟨Φ.subfanInclusion_latticeMap S hS hface,
+      Φ.affineChartι_comp_subfanInclusion_finiteFanSchemeHom k S hS hface _⟩
+  obtain ⟨hb₀, hbσ⟩ := hb Q hQ q.property
   have hp := IsSubdivision.isPullback_finiteFanSchemeHom_of_localFans k F
-    (Fan.starSubdivision_isSubdivision Φ.lattice A hσ hA) {τ | τ.IsFaceOf σ.val}
-    (Φ.isFaceOf_subset_cones σ.property) (fun _ _ ht hr ↦ hr.trans ht)
+    (Fan.starSubdivision_isSubdivision Φ.lattice A hσ hA) S hS hface
     (preimageCones_starSubdivisionAlong_faces hΦ σ hN hc).symm
-    (Set.ext fun _ ↦ Fan.mem_ofCone_cones ..) a b
-    (FanHom.ofLatticeMap_latticeMap ..) (FanHom.ofLatticeMap_latticeMap ..)
+    (show Q.cones = S by rw [hQ, subfan_cones]) a b
+    (FanHom.ofLatticeMap_latticeMap ..) hb₀
   have he' : e.hom ≫ Proj.toSpecCoeff (reesAlgebra.grade J) ≫ Q.affineChartι k q =
       (Fan.starSubdivision_isSubdivision Φ.lattice A hσ hA).toFanHom.finiteFanSchemeHom k := by
     simpa only [toSpecCoeff_reesAlgebra, Category.assoc] using he
@@ -141,10 +136,9 @@ private theorem exists_isPullback_starSubdivisionAlong_rees :
   · apply (cancel_mono (Q.affineChartι k q)).mp
     simpa only [Category.assoc, Iso.symm_hom, asIso_inv, IsIso.inv_hom_id, Category.comp_id]
       using he'.symm
-  · have hb := chartι_comp_facesInclusion k σ
-    apply (cancel_epi (Q.affineChartι k q)).mp
+  · apply (cancel_epi (Q.affineChartι k q)).mp
     simpa only [Category.comp_id, Iso.refl_hom, Category.assoc, Iso.symm_hom, asIso_inv,
-      IsIso.hom_inv_id_assoc, b, Q, q] using hb
+      IsIso.hom_inv_id_assoc] using hbσ
 
 private theorem exists_isPullback_starSubdivisionAlong_otherChart
     (τ : Φ.cones) (hστ : ¬ σ ≤ τ) :
