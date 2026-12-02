@@ -129,7 +129,7 @@ private theorem exists_exceptional_ray_of_pointBlowup
     (hle : (((E).comap e.hom).support : Set Φ.algebraicRealization) ⊆
       (Φ.boundaryIdeal hc.nonempty_cones).support) :
     ∃ r : Φ.Ray, (E).comap e.hom = Φ.rayBoundaryIdeal hΦ r ∧
-      Φ.rayBoundarySelfIntersection ℂ hΦ r = -1 := by
+      Φ.rayBoundarySelfIntersectionOfComplete ℂ hΦ hc b r = -1 := by
   let : (I).blowup.Over S := ⟨π ≫ f⟩
   let : e.hom.IsOver S := ⟨he⟩
   have : Smooth f := SmoothOfRelativeDimension.smooth 2 f
@@ -143,12 +143,13 @@ private theorem exists_exceptional_ray_of_pointBlowup
     (hr.symm ▸ Φ.isEffectiveCartier_rayBoundaryIdeal hΦ r)
   rw [mk_toInvertibleSheaf_congr _ (Φ.isEffectiveCartier_rayBoundaryIdeal hΦ r) hr] at hclass
   have hproj : (I).blowup.IsProjectiveOver ℂ := (I).isProjectiveOver_blowup_of_isNoetherianRing ℂ
+  have := Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.hom
   refine ⟨r, hr, ?_⟩
   let K := (Φ.isEffectiveCartier_rayBoundaryIdeal hΦ r).toInvertibleSheaf
   have hprime : (LineBundleClass.mk K)⁻¹ = primeDivisorClass (Φ.rayBoundaryPoint hΦ r) := by
     dsimp only [K]
     rw [primeDivisorClass_def, mk_toInvertibleSheaf_congr _ _ (Φ.rayBoundaryIdeal_def hΦ r)]
-  rw [rayBoundarySelfIntersection_def ℂ,
+  rw [rayBoundarySelfIntersectionOfComplete_def ℂ,
     Φ.classIntersectionNumber_rayBoundaryPoint_finiteFanSchemeComplexIso hΦ b r r,
     ← hprime, ← hclass, ← pullback_inv,
     Chow.classIntersectionNumber_pullback_of_isIso ℂ e.hom]
@@ -190,7 +191,7 @@ private theorem exists_baseIso_of_exceptional_ray
     (hp : IsClosed ({p} : Set X)) (e : Φ.algebraicRealization ≅ (I).blowup)
     (hover : e.hom ≫ π ≫ f = s[Φ])
     (r : Φ.Ray) (hr : (E).comap e.hom = Φ.rayBoundaryIdeal hΦ r)
-    (hsq : Φ.rayBoundarySelfIntersection ℂ hΦ r = -1) :
+    (hsq : Φ.rayBoundarySelfIntersectionOfComplete ℂ hΦ hc b r = -1) :
     ∃ (Ψ : Fan i) (_ : Ψ.IsRegular) (_ : Ψ.IsComplete) (h : Φ.IsSubdivision Ψ)
       (g : X ≅ Ψ.algebraicRealization),
       e.hom ≫ π ≫ g.hom = h.toFanHom.algebraicMap ∧ g.hom ≫ s[Ψ] = f := by

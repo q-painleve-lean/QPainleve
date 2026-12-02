@@ -56,10 +56,6 @@ local notation "base[" U "]" => QPainleve.BlowupTower.toBase (WithBoundary.toTow
 variable {Z : Scheme} [Z.Over S] [SmoothOfRelativeDimension 2 (Z ↘ S)] [IsIntegral Z]
   {D : Z.IdealSheafData} {A B : LogarithmicProjection i D}
 
-local notation "boundaryIso[" F "," Δ "," Δ' "," h "," h' "]" =>
-  Iso.symm (Fan.boundarySubschemeComplexIso Δ h) ≪≫ FanEquiv.boundaryIso ℂ F h h' ≪≫
-    Fan.boundarySubschemeComplexIso Δ' h'
-
 /-- Transport a specified ordered model along a resolved toric isomorphism.
 The carried basis and translated parameters give the target model over the
 transported subdivision. Its projection recovers the specified regular
@@ -91,7 +87,7 @@ theorem exists_ordered_toric_iso_model
         (g.inv ≫ a.hom) ≫ B.hom = base[W] ≫ π[K] ∧
         D.comap (g.inv ≫ a.hom) = W.2.boundaryι.ker ∧
         U.2.boundaryι ≫ g.hom =
-          (boundaryIso[F,Δ,Δ',inferInstance,inferInstance] ≪≫ boundaryTranslationAt[Δ',χ]).hom ≫
+          (F.algebraicBoundaryIso inferInstance inferInstance ≪≫ boundaryTranslationAt[Δ',χ]).hom ≫
             W.2.boundaryι ∧
         ∀ (d : Additive (LineBundleClass Δ'.algebraicRealization)) (x : Fin n → ℤ),
           pullback g.hom (W.2.toTower.picardHom (d, x)).toMul =
@@ -108,7 +104,7 @@ theorem exists_ordered_toric_iso_model
   let g : U.1 ≅ W.1 := u ≪≫ v
   have hg := hu.trans hv
   have hB : U.2.boundaryι ≫ g.hom =
-      (boundaryIso[F,Δ,Δ',h₀,h₁] ≪≫ boundaryTranslationAt[Δ',χ]).hom ≫ W.2.boundaryι := by
+      (F.algebraicBoundaryIso h₀ h₁ ≪≫ boundaryTranslationAt[Δ',χ]).hom ≫ W.2.boundaryι := by
     dsimp only [g, U, W, r'] at huB hvB ⊢
     rw [Iso.trans_hom, Iso.trans_hom, reassoc_of% huB, hvB, Category.assoc]
   have hproj : A.hom ≫ f.toFanHom.algebraicMap ≫ (translation[B.fan,χ]).hom = B.hom := by
@@ -125,10 +121,7 @@ theorem exists_ordered_toric_iso_model
       hproj]
   refine ⟨g, hg, ?_, ?_, hB, ?_⟩
   · rw [Category.assoc, ← htarget, Iso.inv_hom_id_assoc]
-  · have hBinv : U.2.boundaryι =
-        ((boundaryIso[F,Δ,Δ',h₀,h₁] ≪≫ boundaryTranslationAt[Δ',χ]).hom ≫
-          W.2.boundaryι) ≫ g.inv := by
-      rw [← hB, Category.assoc, Iso.hom_inv_id, Category.comp_id]
+  · have hBinv := (Iso.eq_comp_inv g).mpr hB
     rw [comap_comp, hD, hBinv, Scheme.Hom.comap_ker_comp_of_isClosedImmersion,
       Scheme.Hom.ker_comp_of_isIso]
   · intro d x

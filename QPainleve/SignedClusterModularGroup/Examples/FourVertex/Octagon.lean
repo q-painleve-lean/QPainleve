@@ -209,7 +209,8 @@ theorem rayBoundarySelfIntersection_eq_of_octagon (k : Type) [Field k]
     (hnext : ∀ j, ∃ σ : Φ.cones, (v j).toCone ≤ σ ∧ (v (j + 1)).toCone ≤ σ)
     (j : ZMod 8) :
     letI : Nonempty Φ.cones := hc.nonempty_cones
-    Φ.rayBoundarySelfIntersection k hΦ (v j) = if j.val % 2 = 0 then -2 else -1 := by
+    Φ.rayBoundarySelfIntersectionOfComplete k hΦ hc b₂ (v j) =
+      if j.val % 2 = 0 then -2 else -1 := by
   let : (Φ.finiteFanScheme k).IsProjectiveOver k :=
     Φ.isProjectiveOver_finiteFanScheme_of_isComplete k hΦ hc b₂
   have hpair (a : ZMod 8) :
@@ -321,7 +322,8 @@ theorem exists_four_vertex_octagon_blowup :
         (∀ j, Basis.detDualEquiv b₂ (v j).primitiveGenerator (v (j + 1)).primitiveGenerator = 1 ∧
           ∃ σ : Ψ.cones, (v j).toCone ≤ σ ∧ (v (j + 1)).toCone ≤ σ) ∧
         ∀ j, letI : Nonempty Ψ.cones := hcΨ.nonempty_cones
-          Ψ.rayBoundarySelfIntersection ℂ hΨ (v j) = if j.val % 2 = 0 then -2 else -1 := by
+          Ψ.rayBoundarySelfIntersectionOfComplete ℂ hΨ hcΨ b₂ (v j) =
+            if j.val % 2 = 0 then -2 else -1 := by
   obtain ⟨Φ, ⟨hΦ, hc, hrays⟩, -⟩ :=
     Fan.existsUnique_hirzebruch_fan b₂ (isIntegralLattice_intCast 2) 0
   obtain ⟨r, hr⟩ := Fan.exists_rayEquiv_of_hirzebruch_ray_generators b₂ 0 hrays

@@ -37,12 +37,6 @@ local notation "S" => Spec (CommRingCat.of ℂ)
 local notation "D[" Φ "," h "]" => Scheme.IdealSheafData.subscheme (Fan.boundaryIdeal Φ h)
 local notation "comparison[" F "," h "]" => Fan.boundarySubschemeComplexIso F h
 
-local instance (e : FanEquiv Ψ Ω) (hΩ₀ : Nonempty Ω.cones) :
-    ((comparison[Ψ,hΨ₀]).symm ≪≫ e.boundaryIso ℂ hΨ₀ hΩ₀ ≪≫
-      comparison[Ω,hΩ₀]).hom.IsOver S := by
-  change ((comparison[Ψ,hΨ₀]).inv ≫ (e.boundaryIso ℂ hΨ₀ hΩ₀).hom ≫
-    (comparison[Ω,hΩ₀]).hom).IsOver S
-  infer_instance
 
 section Transport
 
@@ -55,8 +49,7 @@ variable [hΩ₀ : Nonempty Ω.cones]
   (e : FanEquiv Ψ Ω) (b : Basis (Fin 2) ℤ N) (b' : Basis (Fin 2) ℤ N')
   (hdet : ∀ x y, b.detDualEquiv (e.latticeEquiv x) (e.latticeEquiv y) = b'.detDualEquiv x y)
 
-local notation "g" => (Iso.symm (Fan.boundarySubschemeComplexIso Ψ hΨ₀) ≪≫
-  FanEquiv.boundaryIso ℂ e hΨ₀ hΩ₀ ≪≫ Fan.boundarySubschemeComplexIso Ω hΩ₀)
+local notation "g" => (FanEquiv.algebraicBoundaryIso e hΨ₀ hΩ₀)
 local notation "marks" => (Empty.elim : Empty → Scheme.Hom.smoothLocus (D[Ω,hΩ₀] ↘ S))
 local notation "B₀" => Iso.mapNodalCycleNumbering g B (q := marks)
 local notation "v₀" => v.trans e.rayEquiv
@@ -102,8 +95,7 @@ variable [PrestableFamily (D[Φ,hΦ₀] ↘ S)] [PrestableFamily (D[Ψ,hΨ₀] �
     ∃ σ : Ψ.cones, (v j).toCone ≤ σ ∧ (v (j + 1)).toCone ≤ σ)
 
 local notation "hΩ₀" => Nonempty.map (FanEquiv.coneEquiv e) hΨ₀
-local notation "g" => (Iso.symm (Fan.boundarySubschemeComplexIso Ψ hΨ₀) ≪≫
-  FanEquiv.boundaryIso ℂ e hΨ₀ hΩ₀ ≪≫ Fan.boundarySubschemeComplexIso Ω hΩ₀)
+local notation "g" => (FanEquiv.algebraicBoundaryIso e hΨ₀ hΩ₀)
 
 include hcΦ hcΨ hu hv hdet hpos hpos' in
 /-- A common regular refinement of two complete toric surfaces in identified oriented

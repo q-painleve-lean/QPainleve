@@ -148,11 +148,11 @@ theorem existsUnique_fanEquiv_of_strictRayBoundaryClasses
         (Ψ.isEffectiveCartier_rayBoundaryIdeal hΨ (v j))
         (Φ.isEffectiveCartier_rayBoundaryIdeal hΦ (u j))).mp h
     simpa only [rayClass_eq_cartierClass] using hr
-  have hs (j : ZMod m) : Φ.rayBoundarySelfIntersection ℂ hΦ (u j) =
-      Ψ.rayBoundarySelfIntersection ℂ hΨ (v j) := by
+  have hs (j : ZMod m) : Φ.rayBoundarySelfIntersectionOfComplete ℂ hΦ hc b (u j) =
+      Ψ.rayBoundarySelfIntersectionOfComplete ℂ hΨ hc' b' (v j) := by
     have h := e₀.map_app rayClass(Ψ, hΨ, v j) rayClass(Ψ, hΨ, v j)
     simpa only [hbase, Chow.intersectionBilinForm_apply, toMul_ofMul,
-      rayBoundarySelfIntersection_def ℂ,
+      rayBoundarySelfIntersectionOfComplete_def ℂ,
       Φ.classIntersectionNumber_rayBoundaryPoint_finiteFanSchemeComplexIso hΦ b,
       Ψ.classIntersectionNumber_rayBoundaryPoint_finiteFanSchemeComplexIso hΨ b'] using h
   let : (Φ.finiteFanScheme ℂ).IsProjectiveOver ℂ := by

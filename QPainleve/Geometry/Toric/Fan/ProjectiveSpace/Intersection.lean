@@ -39,7 +39,7 @@ local notation "hΦ" => isRegular_projectiveSpace b hi
 /-- Each ray divisor on the toric projective plane has self-intersection one. -/
 @[simp]
 theorem rayBoundarySelfIntersection_projectivePlane (ρ : (Φ).Ray) :
-    (Φ).rayBoundarySelfIntersection k hΦ ρ = 1 := by
+    (Φ).rayBoundarySelfIntersectionOfComplete k hΦ (isComplete_projectiveSpace b hi) b ρ = 1 := by
   classical
   let e := projectivePlaneRayEquiv b hi
   let : Fintype (Φ).Ray := Fintype.ofEquiv _ e
@@ -57,7 +57,7 @@ theorem rayBoundarySelfIntersection_projectivePlane (ρ : (Φ).Ray) :
     exact ⟨fun h ↦ h.1.symm, fun h ↦ ⟨h.symm, exists_cone_projectivePlane_of_ray_ne b hi h.symm⟩⟩
   dsimp only at h
   rw [hfilter, Finset.sum_erase_eq_sub (Finset.mem_univ ρ), hall, zero_sub,
-    ← rayBoundarySelfIntersection_def k, ← sub_eq_add_neg, sub_eq_zero] at h
+    ← rayBoundarySelfIntersection_def k hΦ hdim, ← sub_eq_add_neg, sub_eq_zero] at h
   exact ρ.isPrimitiveGenerator.isPrimitive.zsmul_left_injective (h.trans (one_zsmul _).symm)
 
 /-- Any two ray divisor classes on the toric projective plane have intersection one. -/
@@ -74,7 +74,8 @@ theorem classIntersectionNumber_projectivePlane_rayBoundaryPoint (ρ τ : (Φ).R
     Scheme.IsProjectiveOver.of_isClosedImmersion k (finiteFanSchemeToProjectiveSpace k b hi)
   by_cases h : ρ = τ
   · subst τ
-    rw [← rayBoundarySelfIntersection_def k, rayBoundarySelfIntersection_projectivePlane]
+    simpa only [rayBoundarySelfIntersectionOfComplete_def] using
+      rayBoundarySelfIntersection_projectivePlane k b hi ρ
   · have hdim : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
     rw [(Φ).classIntersectionNumber_rayBoundaryPoint k hΦ hdim h,
       ite_eq_left (exists_cone_projectivePlane_of_ray_ne b hi h)]

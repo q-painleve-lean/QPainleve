@@ -149,10 +149,10 @@ theorem exists_common_internalBlowupTower_mutationComplement (hprim : IsPrimitiv
   let C₀ (j : Fin n) := comapEffectiveCartier e₀.inv ((s j).internalCenter b (d j))
   let C₁ (j : Fin n) := comapEffectiveCartier e₁.inv
     (((r) (s j)).internalCenter (h₀ := hΨ) b ((d₁) j))
-  have he₀ (j : Fin n) : (C₀ j).val = ((s₀) j).ker := by
-    rw [comapEffectiveCartier_val, Ray.internalCenter_val, ← map_hom_eq_comap_inv, map_ker]
-  have he₁ (j : Fin n) : (C₁ j).val = ((s₁) j).ker := by
-    rw [comapEffectiveCartier_val, Ray.internalCenter_val, ← map_hom_eq_comap_inv, map_ker]
+  have he₀ (j : Fin n) : (C₀ j).val = ((s₀) j).ker :=
+    (s j).comapEffectiveCartier_internalCenter_val b (d j) e₀
+  have he₁ (j : Fin n) : (C₁ j).val = ((s₁) j).ker :=
+    ((r) (s j)).comapEffectiveCartier_internalCenter_val (h₀ := hΨ) b ((d₁) j) e₁
   have hC₀ (j : Fin n) : ((s₀) j).ker.IsEffectiveCartier := he₀ j ▸ (C₀ j).property
   have hC₁ (j : Fin n) : ((s₁) j).ker.IsEffectiveCartier := he₁ j ▸ (C₁ j).property
   have hclosed₀ (j : Fin n) : IsClosedImmersion ((s₀) j) := by

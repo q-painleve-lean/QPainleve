@@ -123,11 +123,12 @@ variable (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
   [hproj : Φ.algebraicRealization.IsProjectiveOver ℂ]
 
 local notation "hΨ" => Iff.mpr (Φ.isRegular_mutationFan_iff b hv hp hop) hΦ
-local notation "d" => Φ.rayBoundarySelfIntersection ℂ hΦ
-local notation "d'" => (Fan.rayBoundarySelfIntersection ℂ hΨ)
+local notation "d" => Φ.rayBoundarySelfIntersectionOfComplete ℂ hΦ hc b
+local notation "d'" => (Fan.rayBoundarySelfIntersectionOfComplete ℂ hΨ
+  (Iff.mpr (Φ.isComplete_mutationFan_iff b hv hp hop) hc) b)
 
 omit hproj in
-private theorem mutationWallRelation (hc : Φ.IsComplete) (ρ : Φ.Ray) :
+private theorem mutationWallRelation (ρ : Φ.Ray) :
     ∃ prev next : Φ.Ray,
       b.detDualEquiv ρ.primitiveGenerator prev.primitiveGenerator = -1 ∧
       b.detDualEquiv ρ.primitiveGenerator next.primitiveGenerator = 1 ∧
@@ -150,7 +151,7 @@ private theorem mutationWallRelation (hc : Φ.IsComplete) (ρ : Φ.Ray) :
     (ρ := r ρ) ((r).injective.ne hne) (fun τ ↦ by
       obtain ⟨τ, rfl⟩ := (r).surjective τ
       simpa only [Equiv.apply_eq_iff_eq, ne_eq, mutationRayEquiv_commonCone] using hneigh τ)
-  rw [← rayBoundarySelfIntersection_def ℂ] at hwall
+  rw [← rayBoundarySelfIntersectionOfComplete_def ℂ hΦ hc b] at hwall
   refine ⟨prev, next, hprev, hnext, hneigh, hwall, ?_⟩
   calc
     _ = (d' (r ρ) • (r ρ).primitiveGenerator +
@@ -166,13 +167,13 @@ local notation "δ[" ρ "," τ "]" => (ite (ρ = τ) (1 : ℤ) 0)
 
 omit hproj in
 open Classical in
-private theorem positiveCharacter_wall {prev ρ next : Φ.Ray}
+private theorem positiveCharacter_wall {prev ρ next : Φ.Ray} {a : ℤ}
     (hprev : b.detDualEquiv ρ.primitiveGenerator prev.primitiveGenerator = -1)
     (hnext : b.detDualEquiv ρ.primitiveGenerator next.primitiveGenerator = 1)
     (hcone₁ : ∃ σ : Φ.cones, ρ.toCone ≤ σ ∧ prev.toCone ≤ σ)
     (hcone₂ : ∃ σ : Φ.cones, ρ.toCone ≤ σ ∧ next.toCone ≤ σ)
-    (hwall : prev.primitiveGenerator + d ρ • ρ.primitiveGenerator + next.primitiveGenerator = 0) :
-    f prev + d ρ * f ρ + f next = δ[ρ,p] + δ[ρ,q] := by
+    (hwall : prev.primitiveGenerator + a • ρ.primitiveGenerator + next.primitiveGenerator = 0) :
+    f prev + a * f ρ + f next = δ[ρ,p] + δ[ρ,q] := by
   have hne := pivot_ne_opposite p hop
   have hzero : m v = 0 := by simp only [LinearMap.neg_apply, b.detDualEquiv_self, neg_zero]
   by_cases hρ : ρ = p
@@ -199,11 +200,11 @@ private theorem positiveCharacter_wall {prev ρ next : Φ.Ray}
 
 omit hproj in
 open Classical in
-private theorem rayBoundarySelfIntersection_mutation (hc : Φ.IsComplete) (ρ : Φ.Ray) :
+private theorem rayBoundarySelfIntersection_mutation (ρ : Φ.Ray) :
     d' (r ρ) = d ρ - δ[ρ,p] + δ[ρ,q] := by
   obtain ⟨prev, next, hprev, hnext, hneigh, hwall, hshift⟩ :=
     mutationWallRelation b p hop hΦ hc ρ
-  have hsum := positiveCharacter_wall b p hop hΦ hprev hnext
+  have hsum := positiveCharacter_wall b p hop hprev hnext
     ((hneigh prev).mpr (Or.inl rfl)).2 ((hneigh next).mpr (Or.inr rfl)).2 hwall
   have hz : m v = 0 := by simp only [LinearMap.neg_apply, b.detDualEquiv_self, neg_zero]
   have inject (τ : Φ.Ray) := τ.isPrimitiveGenerator.isPrimitive.zsmul_left_injective
@@ -256,7 +257,7 @@ private theorem intersection_mutationFiberClass_ray (ρ : Φ.Ray) :
   let : Nonempty Φ.cones := ⟨p.toCone⟩
   obtain ⟨prev, next, hprev, hnext, hneigh, hwall⟩ :=
     Φ.exists_rayBoundaryPoint_selfIntersection_relation ℂ b hΦ hc ρ
-  rw [← rayBoundarySelfIntersection_def ℂ] at hwall
+  rw [← rayBoundarySelfIntersectionOfComplete_def ℂ hΦ hc b] at hwall
   have hconePrev := ((hneigh prev).mpr (Or.inl rfl)).2
   have hconeNext := ((hneigh next).mpr (Or.inr rfl)).2
   have hprev' : b.detDualEquiv prev.primitiveGenerator ρ.primitiveGenerator = 1 := by
@@ -273,7 +274,7 @@ private theorem intersection_mutationFiberClass_ray (ρ : Φ.Ray) :
       Φ.classIntersectionNumber_rayDivisors_finiteFanSchemeComplexIso hΦ b] using hn
   dsimp only
   rw [mutationFiberClass_eq_positiveCharacter, intersectionBilinForm_apply, hpair]
-  exact positiveCharacter_wall b p hop hΦ hprev hnext hconePrev hconeNext hwall
+  exact positiveCharacter_wall b p hop hprev hnext hconePrev hconeNext hwall
 
 include hop hc hproj in
 open Classical in
@@ -304,12 +305,12 @@ private theorem intersection_mutationFiberClass_self :
 omit hproj in
 open Classical in
 private theorem ray_pairing {Ξ : Fan i} [Nonempty Ξ.cones] (hΞ : Ξ.IsRegular)
-    [hProjective : Ξ.algebraicRealization.IsProjectiveOver ℂ] (ρ τ : Ξ.Ray) :
+    [hProjective : Ξ.algebraicRealization.IsProjectiveOver ℂ]
+    [(Ξ.finiteFanScheme ℂ).IsProjectiveOver ℂ] (ρ τ : Ξ.Ray) :
     A[Ξ,hΞ,hProjective] D[hΞ,ρ] D[hΞ,τ] =
-      if ρ = τ then Ξ.rayBoundarySelfIntersection ℂ hΞ ρ else
+      if ρ = τ then Ξ.rayBoundarySelfIntersection ℂ hΞ
+        ((Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)) ρ else
         if ∃ σ : Ξ.cones, ρ.toCone ≤ σ ∧ τ.toCone ≤ σ then 1 else 0 := by
-  obtain ⟨e, he, -⟩ := Ξ.exists_rankTwo_fanSchemeComplexIso hΞ b
-  have := Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.hom
   have hN : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
   have ht := Ξ.intersectionBilinForm_rayChartDivisorToPicard_single_single ℂ
     (decEq := Classical.decEq _) hΞ hN ρ τ
@@ -328,6 +329,9 @@ private theorem intersection_rayDivisor_mutation (hc : Φ.IsComplete)
       A[Φ,hΦ,hproj] D[hΦ,ρ] D[hΦ,τ] - δ[ρ,p] * δ[τ,p] + δ[ρ,q] * δ[τ,q] := by
   let : Nonempty Φ.cones := ⟨p.toCone⟩
   let : Nonempty (Ψ).cones := ⟨(r p).toCone⟩
+  have := Φ.isProjectiveOver_finiteFanScheme_of_isComplete ℂ hΦ hc b
+  have := (Ψ).isProjectiveOver_finiteFanScheme_of_isComplete ℂ hΨ
+    ((Φ.isComplete_mutationFan_iff b hv hp hop).mpr hc) b
   have hN : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
   let : SmoothOfRelativeDimension 2 (Φ.algebraicRealization ↘ Spec (CommRingCat.of ℂ)) := by
     rw [Φ.algebraicRealization_over]
@@ -339,8 +343,10 @@ private theorem intersection_rayDivisor_mutation (hc : Φ.IsComplete)
   rw [ray_pairing b hΨ (r ρ) (r τ), ray_pairing b hΦ ρ τ]
   by_cases h : ρ = τ
   · subst τ
-    rw [ite_eq_left (rfl : (r ρ) = (r ρ)), ite_eq_left (rfl : ρ = ρ),
-      rayBoundarySelfIntersection_mutation b p hop hΦ hc]
+    rw [ite_eq_left (rfl : (r ρ) = (r ρ)), ite_eq_left (rfl : ρ = ρ)]
+    have hself := rayBoundarySelfIntersection_mutation b p hop hΦ hc ρ
+    unfold rayBoundarySelfIntersectionOfComplete at hself
+    rw [hself]
     split_ifs <;> ring
   · rw [ite_eq_right ((r).injective.ne h), ite_eq_right h, mutationRayEquiv_commonCone]
     have hp' : δ[ρ,p] * δ[τ,p] = 0 := by split_ifs <;> simp_all

@@ -73,7 +73,7 @@ theorem markedBoundaryMap_single_pairing_eq_strictBoundaryRayDegree
         (-(dotProductBilin ℤ ℤ : LinearMap.BilinForm ℤ (ι → ℤ)))
         (markedBoundaryMap hΦ s (Pi.single (e (ZMod.finEquiv m k)) 1))
         (Φ.rayDivisorToPicard hΦ (toricCoeff ∘ e.symm), exceptionalCoeff) =
-      strictBoundaryRayDegree (fun j ↦ Φ.rayBoundarySelfIntersection ℂ hΦ (e j))
+      strictBoundaryRayDegree (fun j ↦ Φ.rayBoundarySelfIntersectionOfComplete ℂ hΦ hc b (e j))
         toricCoeff centerRay exceptionalCoeff k := by
   let j := ZMod.finEquiv m k
   have hN : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b

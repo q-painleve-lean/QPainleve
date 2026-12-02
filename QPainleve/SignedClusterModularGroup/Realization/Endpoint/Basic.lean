@@ -70,9 +70,7 @@ local notation "g" => Fan.mapEquivIso Ψ (Fan.lattice Φ) (LinearEquiv.symm e)
 local notation "hΩ₀" => Nonempty.map (FanEquiv.coneEquiv g) hΨ₀
 local notation "hΔ₀" => Fan.IsSubdivision.nonempty_cones_of_nonempty hΔΦ hΦ₀
 local notation "leftBoundary" => Fan.IsSubdivision.boundaryMap hΔΦ hΔ₀ hΦ₀
-local notation "gD" => (Iso.symm (Fan.boundarySubschemeComplexIso Ψ hΨ₀) ≪≫
-  FanEquiv.boundaryIso ℂ g hΨ₀ hΩ₀ ≪≫
-    Fan.boundarySubschemeComplexIso (Fan.mapEquiv Ψ (Fan.lattice Φ) (LinearEquiv.symm e)) hΩ₀)
+local notation "gD" => (FanEquiv.algebraicBoundaryIso g hΨ₀ hΩ₀)
 local notation "rightBoundary" => Fan.IsSubdivision.boundaryMap hΔΩ hΔ₀ hΩ₀ ≫ Iso.inv gD
 
 /-- A comparison of two marked endpoints on a specified common toric subdivision.
@@ -153,9 +151,6 @@ private theorem exists_endpoint_rotation (hΔ : Δ.IsRegular)
   have hzero : (leftBoundary ≫ p.boundaryMap) (U.componentGenericPoint l) =
       M.cycle.componentGenericPoint 0 := by
     rw [Scheme.Hom.comp_apply, hl, p.component_zero]
-  have : (gD).inv.IsOver S := by
-    simp only [Iso.trans_inv, Iso.symm_inv]
-    infer_instance
   exact ⟨j, (E.boundaryCycleAction_eq_r_iff_of_common_subdivision M.cycle M'.cycle U
     (hleft.comp p.orientedSubdivision) (hright.comp q.orientedSubdivision) hcomm hzero j).mpr
     (hpoint _ hl), hpoint⟩
