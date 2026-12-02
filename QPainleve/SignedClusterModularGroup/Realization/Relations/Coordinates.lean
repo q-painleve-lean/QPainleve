@@ -85,8 +85,8 @@ order of the presentation. -/
 theorem rayBoundarySelfIntersection_eq_of_rayCoordinates
     (ray : Fin Q.length → Fin 2 → ℤ)
     (hray : ∀ j, ray j = b.repr (rayAt j).primitiveGenerator) :
-    (fun j ↦ Q.fan.rayBoundarySelfIntersection ℂ Q.regular (raysFromOrigin j)) =
-      toricBoundarySelfIntersection (ray ∘ (ZMod.finEquiv Q.length).symm) := by
+    (fun j ↦ Q.fan.rayBoundarySelfIntersectionOfComplete ℂ Q.regular Q.complete b
+        (raysFromOrigin j)) = toricBoundarySelfIntersection (ray ∘ (ZMod.finEquiv Q.length).symm) := by
   let : (Q.fan.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
     Q.fan.isProjectiveOver_finiteFanScheme_of_isComplete ℂ Q.regular Q.complete b
   have hpositive (j : ZMod Q.length) :
@@ -114,7 +114,8 @@ theorem isSignedLoopComparisonInput_of_polarization
     {H : LineBundleClass M₀.surface} (hH : H.IsAmple)
     (ray : Fin Q.length → Fin 2 → ℤ) (centerRay : Fin r → Fin Q.length)
     (selfIntersection toricCoeff : ZMod Q.length → ℤ) (exceptionalCoeff : Fin r → ℤ)
-    (hself : ∀ j, selfIntersection j = Q.fan.rayBoundarySelfIntersection ℂ Q.regular
+    (hself : ∀ j, selfIntersection j =
+      Q.fan.rayBoundarySelfIntersectionOfComplete ℂ Q.regular Q.complete b
       (raysFromOrigin j))
     (hcoords : (Q.fan.rayDivisorToPicard Q.regular (toricCoeff ∘ (raysFromOrigin).symm),
         exceptionalCoeff) = Q.inclusion (M₀.picardMarking.symm (Additive.ofMul H)))

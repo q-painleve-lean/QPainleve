@@ -62,19 +62,40 @@ variable (k : Type u) [Field k] {N : Type u} {V : Type*}
   {i : N →+ V} {Φ : Fan i}
 
 /-- The self-intersection of the prime boundary divisor associated to a ray. -/
-noncomputable def rayBoundarySelfIntersection (hΦ : Φ.IsRegular) (ρ : Φ.Ray) : ℤ :=
+noncomputable def rayBoundarySelfIntersection (hΦ : Φ.IsRegular)
+    (hdim : Module.finrank ℤ N = 2) [(Φ.finiteFanScheme k).IsProjectiveOver k] (ρ : Φ.Ray) : ℤ :=
   letI : Nonempty Φ.cones := ⟨ρ.toCone⟩
   letI := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := k) hΦ
+  letI : SmoothOfRelativeDimension 2 ((Φ.finiteFanScheme k) ↘ Spec (.of k)) :=
+    (Φ.finiteFanScheme_over k).symm ▸ hdim ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k hΦ
   let D := LineBundleClass.primeDivisorClass (Φ.rayBoundaryChartPoint (R := k) hΦ ρ)
-  classIntersectionNumber k (Φ.finiteFanScheme k) D D
+  intersectionBilinForm k (Φ.finiteFanScheme k) (Additive.ofMul D) (Additive.ofMul D)
 
 /-- The boundary self-intersection is computed in the native Picard intersection pairing. -/
-theorem rayBoundarySelfIntersection_def (hΦ : Φ.IsRegular) (ρ : Φ.Ray) :
+theorem rayBoundarySelfIntersection_def (hΦ : Φ.IsRegular) (hdim : Module.finrank ℤ N = 2)
+    [(Φ.finiteFanScheme k).IsProjectiveOver k] (ρ : Φ.Ray) :
     letI : Nonempty Φ.cones := ⟨ρ.toCone⟩
     letI := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := k) hΦ
     let D := LineBundleClass.primeDivisorClass (Φ.rayBoundaryChartPoint (R := k) hΦ ρ)
-    Φ.rayBoundarySelfIntersection k hΦ ρ = classIntersectionNumber k (Φ.finiteFanScheme k) D D :=
-  (rfl)
+    Φ.rayBoundarySelfIntersection k hΦ hdim ρ =
+      classIntersectionNumber k (Φ.finiteFanScheme k) D D := by
+  simp only [rayBoundarySelfIntersection, intersectionBilinForm_apply, toMul_ofMul]
+
+/-- A complete regular rank-two fan supplies the projective surface pairing for its rays. -/
+noncomputable abbrev rayBoundarySelfIntersectionOfComplete (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
+    (b : Module.Basis (Fin 2) ℤ N) (ρ : Φ.Ray) : ℤ :=
+  letI := Φ.isProjectiveOver_finiteFanScheme_of_isComplete k hΦ hc b
+  Φ.rayBoundarySelfIntersection k hΦ ((Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)) ρ
+
+/-- The complete-fan formula computes the square of the corresponding prime divisor class. -/
+theorem rayBoundarySelfIntersectionOfComplete_def (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
+    (b : Module.Basis (Fin 2) ℤ N) (ρ : Φ.Ray) :
+    letI : Nonempty Φ.cones := ⟨ρ.toCone⟩
+    letI := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := k) hΦ
+    let D := LineBundleClass.primeDivisorClass (Φ.rayBoundaryChartPoint (R := k) hΦ ρ)
+    Φ.rayBoundarySelfIntersectionOfComplete k hΦ hc b ρ =
+      classIntersectionNumber k (Φ.finiteFanScheme k) D D := by
+  simp only [rayBoundarySelfIntersectionOfComplete, rayBoundarySelfIntersection_def]
 
 section Pairing
 
@@ -93,7 +114,7 @@ theorem intersectionBilinForm_rayChartDivisorToPicard_single_single
     let _ : SmoothOfRelativeDimension 2 ((Φ.finiteFanScheme k) ↘ Spec (.of k)) :=
       (Φ.finiteFanScheme_over k).symm ▸ hN ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k hΦ
     B (R (Pi.single ρ 1)) (R (Pi.single τ 1)) =
-      if ρ = τ then Φ.rayBoundarySelfIntersection k hΦ ρ else
+      if ρ = τ then Φ.rayBoundarySelfIntersection k hΦ hN ρ else
         if ∃ σ : Φ.cones, ρ.toCone ≤ σ ∧ τ.toCone ≤ σ then 1 else 0 := by
   intro _
   simp only [intersectionBilinForm_apply, rayChartDivisorToPicard_single, one_smul, toMul_ofMul]
@@ -119,7 +140,7 @@ theorem intersectionBilinForm_rayChartDivisorToPicard_single
       ((Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)) ▸
       Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k hΦ
     B (R (Pi.single ρ 1)) (R a) =
-      a prev + Φ.rayBoundarySelfIntersection k hΦ ρ * a ρ + a next := by
+      a prev + Φ.rayBoundarySelfIntersectionOfComplete k hΦ hc b ρ * a ρ + a next := by
   intro _ _
   let := Fintype.ofFinite Φ.Ray
   have hN : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
@@ -158,7 +179,7 @@ theorem primitiveGenerator_wallRelation_of_neighbors [(Φ.finiteFanScheme k).IsP
     (hne : prev ≠ next)
     (hneighbors : ∀ τ : Φ.Ray, (ρ ≠ τ ∧ ∃ σ : Φ.cones, ρ.toCone ≤ σ ∧ τ.toCone ≤ σ) ↔
       τ = prev ∨ τ = next) :
-    prev.primitiveGenerator + Φ.rayBoundarySelfIntersection k hΦ ρ • ρ.primitiveGenerator +
+    prev.primitiveGenerator + Φ.rayBoundarySelfIntersection k hΦ hN ρ • ρ.primitiveGenerator +
       next.primitiveGenerator = 0 := by
   classical
   let := Fintype.ofFinite Φ.Ray
@@ -207,7 +228,8 @@ theorem primitiveGenerator_add_selfIntersection_smul_add_eq_zero
       ∃ σ : Φ.cones, prev.toCone ≤ σ ∧ ρ.toCone ≤ σ)
     (hnext : b.detDualEquiv ρ.primitiveGenerator next.primitiveGenerator = 1 ∧
       ∃ σ : Φ.cones, ρ.toCone ≤ σ ∧ next.toCone ≤ σ) :
-    prev.primitiveGenerator + Φ.rayBoundarySelfIntersection k hΦ ρ • ρ.primitiveGenerator +
+    prev.primitiveGenerator +
+      Φ.rayBoundarySelfIntersectionOfComplete k hΦ hc b ρ • ρ.primitiveGenerator +
       next.primitiveGenerator = 0 := by
   have hN : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
   have := Φ.isProjectiveOver_finiteFanScheme_of_isComplete k hΦ hc b
@@ -229,7 +251,7 @@ theorem rayBoundarySelfIntersection_eq_neg_det_of_neighbors
       ∃ σ : Φ.cones, prev.toCone ≤ σ ∧ ρ.toCone ≤ σ)
     (hnext : b.detDualEquiv ρ.primitiveGenerator next.primitiveGenerator = 1 ∧
       ∃ σ : Φ.cones, ρ.toCone ≤ σ ∧ next.toCone ≤ σ) :
-    Φ.rayBoundarySelfIntersection k hΦ ρ =
+    Φ.rayBoundarySelfIntersectionOfComplete k hΦ hc b ρ =
       -b.detDualEquiv prev.primitiveGenerator next.primitiveGenerator := by
   have h := congrArg (b.detDualEquiv prev.primitiveGenerator)
     (primitiveGenerator_add_selfIntersection_smul_add_eq_zero k b hΦ hc hprev hnext)
@@ -245,7 +267,7 @@ theorem rayBoundarySelfIntersection_eq_of_positiveRayCoordinates
     {m : ℕ} (e : ZMod m ≃ Φ.Ray)
     (he : ∀ j, b.detDualEquiv (e j).primitiveGenerator (e (j + 1)).primitiveGenerator = 1 ∧
       ∃ σ : Φ.cones, (e j).toCone ≤ σ ∧ (e (j + 1)).toCone ≤ σ) :
-    (fun j ↦ Φ.rayBoundarySelfIntersection k hΦ (e j)) =
+    (fun j ↦ Φ.rayBoundarySelfIntersectionOfComplete k hΦ hc b (e j)) =
       toricBoundarySelfIntersection (fun j ↦ b.repr (e j).primitiveGenerator) := by
   funext j
   have hp := he (j - 1)
@@ -359,6 +381,7 @@ private theorem pullback_primeDivisorClass_of_rayPoints (hΦ : Φ.IsRegular)
 
 /-- The intersection of corresponding ray divisors agrees in the two fan realizations. -/
 theorem classIntersectionNumber_rayBoundaryPoint_finiteFanSchemeComplexIso
+    [Φ.algebraicRealization.IsProjectiveOver ℂ]
     (hΦ : Φ.IsRegular) (b : Module.Basis (Fin 2) ℤ N) (ρ τ : Φ.Ray) :
     letI : Nonempty Φ.cones := ⟨ρ.toCone⟩
     letI := Φ.uniqueFactorizationMonoid_stalk_algebraicRealization hΦ
@@ -400,6 +423,7 @@ private theorem pullback_rayDivisorToPicard_of_rayPoints [Nonempty Φ.cones]
 
 /-- Intersection of ray-coefficient classes agrees under the comparison of fan schemes. -/
 theorem classIntersectionNumber_rayDivisors_finiteFanSchemeComplexIso [Nonempty Φ.cones]
+    [Φ.algebraicRealization.IsProjectiveOver ℂ]
     (hΦ : Φ.IsRegular) (d : Module.Basis (Fin 2) ℤ N) (a b : Φ.Ray → ℤ) :
     classIntersectionNumber ℂ (Φ.finiteFanScheme ℂ)
       (Φ.rayChartDivisorToPicard ℂ hΦ a).toMul

@@ -43,8 +43,8 @@ private theorem map_primitiveGenerator_of_selfIntersection_eq
       ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ)
     (hv : ∀ j, b'.detDualEquiv (v j).primitiveGenerator (v (j + 1)).primitiveGenerator = 1 ∧
       ∃ σ : Ψ.cones, (v j).toCone ≤ σ ∧ (v (j + 1)).toCone ≤ σ)
-    (hself : ∀ j, Φ.rayBoundarySelfIntersection k hΦ (u j) =
-      Ψ.rayBoundarySelfIntersection k hΨ (v j))
+    (hself : ∀ j, Φ.rayBoundarySelfIntersectionOfComplete k hΦ hc b (u j) =
+      Ψ.rayBoundarySelfIntersectionOfComplete k hΨ hc' b' (v j))
     (f : N ≃ₗ[ℤ] N') (h₀ : f (u 0).primitiveGenerator = (v 0).primitiveGenerator)
     (h₁ : f (u 1).primitiveGenerator = (v 1).primitiveGenerator) :
     ∀ j, f (u j).primitiveGenerator = (v j).primitiveGenerator := by
@@ -93,8 +93,8 @@ theorem existsUnique_fanEquiv_of_boundarySelfIntersections
       ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ)
     (hv : ∀ j, b'.detDualEquiv (v j).primitiveGenerator (v (j + 1)).primitiveGenerator = 1 ∧
       ∃ σ : Ψ.cones, (v j).toCone ≤ σ ∧ (v (j + 1)).toCone ≤ σ)
-    (hself : ∀ j, Φ.rayBoundarySelfIntersection k hΦ (u j) =
-      Ψ.rayBoundarySelfIntersection k hΨ (v j)) :
+    (hself : ∀ j, Φ.rayBoundarySelfIntersectionOfComplete k hΦ hc b (u j) =
+      Ψ.rayBoundarySelfIntersectionOfComplete k hΨ hc' b' (v j)) :
     ∃! e : FanEquiv Φ Ψ, ∀ j, e.rayEquiv (u j) = v j := by
   obtain ⟨a, ha₀, ha₁⟩ :=
     exists_basis_of_first_two_rays b hΦ (by simpa only [zero_add] using hu 0)
