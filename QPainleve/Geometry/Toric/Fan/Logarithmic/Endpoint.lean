@@ -15,7 +15,7 @@ import QPainleve.AlgebraicGeometry.Morphisms.Modification.IsoLocus
 import QPainleve.AlgebraicGeometry.RationalMap.Composition.Basic
 import QPainleve.AlgebraicGeometry.Scheme.FunctionField
 import QPainleve.Geometry.Toric.Fan.Separated
-import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower
+import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Complex
 import QPainleve.Geometry.Toric.Fan.Subdivision.FunctionField
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
 

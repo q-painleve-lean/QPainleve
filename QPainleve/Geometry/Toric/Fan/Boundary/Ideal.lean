@@ -20,6 +20,7 @@ import QPainleve.Geometry.Toric.Fan.Picard.Basic
 import QPainleve.Geometry.Toric.Fan.Smooth
 import TauCeti.AlgebraicGeometry.Morphisms.Smooth.Regular
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Factorial
+import TauCeti.AlgebraicGeometry.IdealSheaf.Comap
 import TauCeti.AlgebraicGeometry.IdealSheaf.VanishingIdeal
 
 /-!
@@ -75,32 +76,6 @@ theorem isEffectiveCartier_rayBoundaryIdeal (ρ : Φ.Ray) :
   have := Φ.uniqueFactorizationMonoid_stalk_algebraicRealization hΦ
   rw [rayBoundaryIdeal_def]
   exact isEffectiveCartier_vanishingIdeal_closure_singleton (Φ.rayBoundaryPoint hΦ ρ).property
-
-/-- When the reduced toric boundary is effective Cartier, its ideal is the
-product of the prime ray ideals. -/
-theorem boundaryIdeal_eq_prod_rayBoundaryIdeal [Nonempty Φ.cones] [Fintype Φ.Ray]
-    (hD : (Φ.boundaryIdeal inferInstance).IsEffectiveCartier) :
-    Φ.boundaryIdeal inferInstance = ∏ ρ : Φ.Ray, Φ.rayBoundaryIdeal hΦ ρ := by
-  let X := Φ.algebraicRealization
-  let D := Φ.boundaryIdeal inferInstance
-  have : IsReduced D.subscheme := by
-    dsimp only [D]
-    rw [boundaryIdeal_def]
-    infer_instance
-  have := Φ.uniqueFactorizationMonoid_stalk_algebraicRealization hΦ
-  let p := (⟨Φ.rayBoundaryPoint hΦ, Φ.rayBoundaryPoint_injective hΦ⟩ :
-    Φ.Ray ↪ TauCeti.AlgebraicGeometry.CodimensionOnePoint X)
-  let T := Finset.univ.map p
-  have hT (x : TauCeti.AlgebraicGeometry.CodimensionOnePoint X) :
-      x ∈ T ↔ (x : X) ∈ D.support := by
-    -- Express support as a set to use the description by the torus complement.
-    change x ∈ T ↔ (x : X) ∈ ((Φ.boundaryIdeal inferInstance).support : Set X)
-    rw [support_boundaryIdeal]
-    simpa only [T, p, Finset.mem_map, Finset.mem_univ, true_and, Function.Embedding.coeFn_mk,
-      Set.mem_compl_iff, Set.mem_range, Set.mem_ofPred_eq] using
-      Set.ext_iff.mp (Φ.range_rayBoundaryPoint hΦ inferInstance) x
-  simpa only [T, Finset.prod_map, p, Function.Embedding.coeFn_mk, ← rayBoundaryIdeal_def] using
-    hD.eq_prod_vanishingIdeal_of_isReduced T hT
 
 /-- The support of the ray divisor is the closure of its generic point. -/
 @[simp]
@@ -295,5 +270,16 @@ theorem comap_rayBoundaryIdeal_finiteFanSchemeComplexIso (hΦ : Φ.IsRegular) (�
   rw [e.hom.isOpenEmbedding.isOpenMap.preimage_closure_eq_closure_preimage e.hom.continuous,
     ← he, ← Set.image_singleton, Set.preimage_image_eq _ e.hom.isOpenEmbedding.injective]
   rfl
+
+/-- The reduced toric boundary of a regular fan is the product of its ray ideals. -/
+theorem boundaryIdeal_eq_prod_rayBoundaryIdeal (hΦ : Φ.IsRegular)
+    [Nonempty Φ.cones] [Fintype Φ.Ray] :
+    Φ.boundaryIdeal inferInstance = ∏ ρ : Φ.Ray, Φ.rayBoundaryIdeal hΦ ρ := by
+  rw [← Φ.comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv inferInstance,
+    Φ.toricBoundaryIdeal_eq_prod_rayDivisorIdeal ℂ hΦ, comap_prod]
+  apply Finset.prod_congr rfl
+  intro ρ _
+  rw [← Φ.comap_rayBoundaryIdeal_finiteFanSchemeComplexIso hΦ ρ, ← comap_comp,
+    Iso.inv_hom_id, comap_id]
 
 end TauCeti.Toric.Fan
