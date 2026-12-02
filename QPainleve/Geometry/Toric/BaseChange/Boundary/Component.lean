@@ -23,7 +23,8 @@ import TauCeti.AlgebraicGeometry.Morphisms.Smooth.Regular
 
 Over a Noetherian domain the reduced ray divisors cover the boundary. A distinguished
 section meets precisely the ray components of its cone at every point of the base.
-Over a regular domain these components are regular and have multiplicity one when they meet the section.
+Over a regular domain these components are regular and have multiplicity one whenever they
+meet the section.
 -/
 
 public noncomputable section
@@ -210,7 +211,8 @@ open Classical in
 distinguished section of a cone containing the ray, and multiplicity zero otherwise. -/
 theorem stalkOrder_rayDivisor_distinguishedPoint
     (σ : Φ.cones) (ρ : Φ.Ray) (z : Spec (.of R)) :
-    (Φ.rayDivisorIdeal R hΦ ρ).stalkOrder (Φ.distinguishedSection (R := R) σ z) = if ρ.toCone ≤ σ then 1 else 0 := by
+    (Φ.rayDivisorIdeal R hΦ ρ).stalkOrder (Φ.distinguishedSection (R := R) σ z) =
+      if ρ.toCone ≤ σ then 1 else 0 := by
   let p := Φ.distinguishedSection (R := R) σ z
   let J := Φ.rayDivisorIdeal R hΦ ρ
   have : SmoothOfRelativeDimension (Module.finrank ℤ N) (Φ.finiteFanSchemeToSpec R) :=
