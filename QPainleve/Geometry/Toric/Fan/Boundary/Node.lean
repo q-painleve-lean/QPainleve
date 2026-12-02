@@ -55,7 +55,8 @@ theorem isNodeOfReducedBoundary_distinguishedPoint (hΦ : Φ.IsRegular)
     (σ : Φ.cones) (hdim : Module.finrank ℤ N = 2) (hσ : Nat.card (ToricRay σ.val) = 2) :
     (Φ.boundaryIdeal ⟨σ⟩).IsNodeOfReducedBoundary Φ.algebraicRealizationStructureMap
       (Φ.distinguishedPointHom σ (IsLocalRing.closedPoint ℂ)) := by
-  rw [← Φ.finiteFanSchemeComplexIso_hom_distinguishedSection σ,
+  rw [← Φ.distinguishedSection_comp_finiteFanSchemeComplexIso_hom σ,
+    Scheme.Hom.comp_apply _ _ (show Spec (.of ℂ) from IsLocalRing.closedPoint ℂ),
     ← isNodeOfReducedBoundary_complexIso_iff ⟨σ⟩]
   exact Φ.isNodeOfReducedBoundary_distinguishedSection ℂ hΦ σ hdim hσ
 
@@ -76,8 +77,7 @@ theorem isNodeOfReducedBoundary_boundaryIdeal_iff_existsUnique_twoRayCone
   refine hn.symm.trans (hcone.trans ?_)
   refine existsUnique_congr fun σ ↦ and_congr_right fun _ ↦ ?_
   refine e.hom.isOpenEmbedding.injective.eq_iff.symm.trans ?_
-  rw [show e.hom (Φ.distinguishedSection (R := ℂ) σ (IsLocalRing.closedPoint ℂ)) =
-    Φ.distinguishedPointHom σ (IsLocalRing.closedPoint ℂ) from
-    Φ.finiteFanSchemeComplexIso_hom_distinguishedSection σ, hz]
+  rw [← Φ.distinguishedSection_comp_finiteFanSchemeComplexIso_hom σ,
+    Scheme.Hom.comp_apply _ _ (show Spec (.of ℂ) from IsLocalRing.closedPoint ℂ), hz]
 
 end TauCeti.Toric.Fan

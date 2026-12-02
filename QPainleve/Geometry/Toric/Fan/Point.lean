@@ -93,16 +93,6 @@ theorem distinguishedSection_comp_finiteFanSchemeComplexIso_hom (σ : Φ.cones) 
       Spec.map (CommRingCat.ofHom f) ≫ Φ.affineChartι ℂ σ) h
   rw [← hp, Category.assoc, Iso.inv_hom_id, Category.comp_id]
 
-/-- The comparison isomorphism sends the distinguished closed point of a cone chart
-to the corresponding point of the complex realization. -/
-theorem finiteFanSchemeComplexIso_hom_distinguishedSection (σ : Φ.cones) :
-    Φ.finiteFanSchemeComplexIso.hom
-        (Φ.distinguishedSection (R := ℂ) σ (IsLocalRing.closedPoint ℂ)) =
-      Φ.distinguishedPointHom σ (IsLocalRing.closedPoint ℂ) := by
-  change (Φ.distinguishedSection (R := ℂ) σ ≫ Φ.finiteFanSchemeComplexIso.hom)
-    (IsLocalRing.closedPoint ℂ) = _
-  rw [Φ.distinguishedSection_comp_finiteFanSchemeComplexIso_hom]
-
 /-- The comparison isomorphism pulls the distinguished point ideal back to the
 ideal of the distinguished section. -/
 theorem comap_ker_distinguishedPointHom (σ : Φ.cones) :
