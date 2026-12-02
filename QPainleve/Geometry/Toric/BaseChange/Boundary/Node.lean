@@ -95,37 +95,16 @@ private theorem comap_boundaryIdeal_eq_ker_nodeChart (hΦ : Φ.IsRegular) (σ : 
     let a := (NodeAlgebra.mk 0).comp e.toAlgHom
     (Φ.toricBoundaryIdeal k ⟨σ⟩).comap (Φ.affineChartι k σ) =
       (Spec.map (CommRingCat.ofHom a.toRingHom)).ker := by
+  classical
+  let : Nonempty Φ.cones := ⟨σ⟩
+  let : Fintype Φ.Ray := Fintype.ofFinite _
+  let : Fintype (ToricRay σ.val) := Fintype.ofEquiv _ r
   intro a
-  let j := Φ.affineChartι k σ
-  let q : Spec (.of (NodeAlgebra k 0)) ⟶ affineChart k Φ.lattice σ.val :=
-    Spec.map (CommRingCat.ofHom a.toRingHom)
-  have hsurj : Function.Surjective a := (NodeAlgebra.mk_surjective 0).comp e.surjective
-  have : IsClosedImmersion q := IsClosedImmersion.spec_of_surjective _ hsurj
-  -- Work with the named quotient morphism so that its affine range formula applies below.
-  change (Φ.toricBoundaryIdeal k ⟨σ⟩).comap j = q.ker
-  have hD : ((Φ.toricBoundaryIdeal k ⟨σ⟩).comap j).radical =
-      (Φ.toricBoundaryIdeal k ⟨σ⟩).comap j := by
-    rw [radical_comap_of_isOpenImmersion]
-    congr 1
-    apply (isReduced_subscheme_iff_radical_eq _).mp
-    infer_instance
-  rw [q.ker_eq_vanishingIdeal_support, ← hD, ← vanishingIdeal_support]
-  apply congrArg vanishingIdeal
-  ext x
-  rw [SetLike.mem_coe, SetLike.mem_coe, Φ.mem_boundaryIdeal_comap_chart_iff k hΦ,
-    ← SetLike.mem_coe, q.support_ker, q.isClosedEmbedding.isClosed_range.closure_eq]
-  have hqrange : Set.range q = PrimeSpectrum.zeroLocus (RingHom.ker a.toRingHom : Set _) :=
-    range_comap_of_surjective _ _ hsurj
-  rw [hqrange]
-  let p : PrimeSpectrum (affineChartRing k Φ.lattice σ.val) := x
-  -- The chart is affine, so the range condition is ideal containment at its prime.
-  change (∃ t : ToricRay σ.val, rayChartIdeal Φ.lattice (Φ.isToricCone σ.property) t k ≤
-    p.asIdeal) ↔ p ∈ PrimeSpectrum.zeroLocus _
-  rw [PrimeSpectrum.mem_zeroLocus, r.symm.exists_congr_left, Equiv.symm_symm,
-    Fin.exists_fin_two, hr, hr]
-  rw [NodeAlgebra.ker_mk_zero_comp_algEquiv e]
-  simp only [SetLike.coe_subset_coe, Ideal.span_singleton_le_iff_mem,
-    p.isPrime.mul_mem_iff_mem_or_mem]
+  rw [Φ.toricBoundaryIdeal_eq_prod_rayDivisorIdeal k hΦ,
+    Φ.comap_prod_rayDivisorIdeal k hΦ σ, Scheme.Hom.ker_Spec_map, CommRingCat.hom_ofHom]
+  rw [← Fintype.prod_equiv r _ _ (fun _ ↦ rfl), Fin.prod_univ_two, hr, hr,
+    ← ofIdealTop_mul, ← Ideal.map_mul, Ideal.span_singleton_mul_span_singleton]
+  rw [show RingHom.ker a.toRingHom = _ from NodeAlgebra.ker_mk_zero_comp_algEquiv e]
 
 /-- The reduced boundary on the chart of a two-ray cone is the split node. The
 comparison is a pullback of the ambient affine toric chart along the boundary inclusion. -/

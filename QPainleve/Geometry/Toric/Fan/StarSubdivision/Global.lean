@@ -7,7 +7,6 @@ module
 
 public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Affine
 public import TauCeti.AlgebraicGeometry.Blowup.UniversalProperty
-public import TauCeti.AlgebraicGeometry.Morphisms.IsoLocus
 
 import QPainleve.AlgebraicGeometry.Blowup.Affine
 import QPainleve.AlgebraicGeometry.Blowup.Pullback

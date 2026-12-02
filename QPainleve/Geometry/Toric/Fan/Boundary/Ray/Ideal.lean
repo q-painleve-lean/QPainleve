@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.BaseChange.Point
-public import TauCeti.Geometry.Toric.Algebraic.Fan.Ray
 public import TauCeti.Algebra.MonoidAlgebra.Face
 public import TauCeti.Geometry.Toric.Algebraic.BaseChange.AffineChart
 public import TauCeti.Geometry.Toric.Algebraic.DualSemigroup.Regular

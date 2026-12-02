@@ -11,6 +11,7 @@ public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Boundary
 public import QPainleve.Geometry.Toric.Fan.Subdivision
 
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
+import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Step
 
 /-!
 # Toric subdivisions from specified nodal blowup towers
@@ -63,20 +64,12 @@ theorem IsSubdivision.exists_iso_starSubdivision_of_isNodeOfReducedBoundary
         g.hom ≫ I.blowupToBase = F.toFanHom.finiteFanSchemeHom k ≫ e.hom ∧
         LineBundleClass.pullback g.hom I.blowupExceptionalClass =
           classOf(Ω.isEffectiveCartier_rayDivisorIdeal k hΩ ρ) := by
-  let D := (Φ.toricBoundaryIdeal k hc.nonempty_cones).comap f
   let x := e.inv p
   have hx : e.hom x = p := by simp [x]
-  have hs : e.hom ≫ f ≫ s[Φ] = s[Ψ] := by
-    rw [← Category.assoc, he, h.toFanHom.finiteFanSchemeHom_comp_finiteFanSchemeToSpec k]
   let : Nonempty Ψ.cones := h.nonempty_cones_of_nonempty hc.nonempty_cones
-  have hrad : (D.comap e.hom).radical = Ψ.toricBoundaryIdeal k inferInstance := by
-    rw [radical_comap_of_isOpenImmersion]
-    exact h.radical_comap_toricBoundaryIdeal_of_iso k inferInstance hc.nonempty_cones f e he
-  have hnode : (Ψ.toricBoundaryIdeal k inferInstance).IsNodeOfReducedBoundary s[Ψ] x := by
-    have hp' : D.IsNodeOfReducedBoundary (f ≫ s[Φ]) (e.hom x) := by simpa only [hx] using hp
-    have hn := (D.isNodeOfReducedBoundary_comap_iff_of_isOpenImmersion (f ≫ s[Φ]) e.hom x).mpr
-      hp'
-    rwa [← isNodeOfReducedBoundary_radical (D.comap e.hom), hrad, hs] at hn
+  have hnode : (Ψ.toricBoundaryIdeal k inferInstance).IsNodeOfReducedBoundary s[Ψ] x :=
+    (h.isNodeOfReducedBoundary_iff_of_iso k hc.nonempty_cones inferInstance f e he x).mpr
+      (hx.symm ▸ hp)
   obtain ⟨σ, ⟨hσ, hpoint⟩, -⟩ :=
     (Ψ.isNodeOfReducedBoundary_iff_existsUnique_twoRayCone k hΨ
       (h.isComplete_iff.mpr hc) hN).mp hnode
@@ -84,13 +77,8 @@ theorem IsSubdivision.exists_iso_starSubdivision_of_isNodeOfReducedBoundary
   have hcenter : I.comap e.hom = q.ker := by
     rw [hI, ← hx, e.hom.comap_ker_fromSpecResidueField_apply,
       q.ker_eq_ker_fromSpecResidueField, hpoint]
-  obtain ⟨_, d, _, hd, _⟩ := exists_iso_blowup_starSubdivisionAlong k hΨ σ hN hσ
-  let g := d ≪≫ blowupIso e hcenter.symm
-  refine ⟨σ, hσ, hcenter, g, ?_, ?_⟩
-  · rw [Iso.trans_hom, Category.assoc, blowupIso_hom_blowupToBase, ← Category.assoc, hd]
-  · rw [Iso.trans_hom, ← LineBundleClass.pullback_comp,
-      I.pullback_blowupExceptionalClass e hcenter]
-    exact pullback_blowupExceptionalClass_starSubdivisionAlong k hΨ σ _ hN hσ d hd
+  exact ⟨σ, hσ, hcenter,
+    exists_iso_blowup_starSubdivisionAlong_of_comap_eq k hΨ σ hN hσ e I hcenter⟩
 
 /-- Realize a specified nodal tower over a complete regular toric surface by a
 subdivision of its fan. The isomorphism to the tower commutes with the original
@@ -130,6 +118,7 @@ theorem exists_toric_subdivision_of_nodal_boundary_tower
     let Ω := Δ.starSubdivisionAlong hΔ σ.property
     let F := Δ.starSubdivisionAlong_isSubdivision hΔ σ.property (ne_bot_of_card_toricRay_eq_two hσ)
     let h := F.trans H
+    have hmarks := T.exceptionalClass_snoc_pullback I e.hom g.hom _ hg
     have hbase : g.hom ≫ (T.snoc I).toBase = h.toFanHom.finiteFanSchemeHom k := by
       rw [toBase_snoc, ← Category.assoc, hg, Category.assoc, he,
         ← FanHom.finiteFanSchemeHom_comp, ← IsSubdivision.toFanHom_trans F H]
@@ -138,13 +127,13 @@ theorem exists_toric_subdivision_of_nodal_boundary_tower
     · intro j
       refine Fin.lastCases ?_ (fun j ↦ ?_) j
       · refine ⟨Δ, hΔ, σ, hσ, H, IsSubdivision.refl _, ?_⟩
-        rw [exceptionalClass_snoc_last, ← blowupExceptionalClass_def, IsSubdivision.toFanHom_refl,
-          FanHom.finiteFanSchemeHom_id, LineBundleClass.pullback_id]
-        exact hlast
+        simpa only [IsSubdivision.toFanHom_refl, FanHom.finiteFanSchemeHom_id,
+          LineBundleClass.pullback_id, Fin.snoc_last, hlast] using congrFun hmarks (Fin.last n)
       · obtain ⟨Γ, hΓ, τ, hτ, hΓΦ, hΔΩ, hclass⟩ := hclasses j
         refine ⟨Γ, hΓ, τ, hτ, hΓΦ, F.trans hΔΩ, ?_⟩
-        rw [exceptionalClass_snoc_castSucc, LineBundleClass.pullback_comp, hg,
-          ← LineBundleClass.pullback_comp, hclass, LineBundleClass.pullback_comp,
-          IsSubdivision.toFanHom_trans F hΔΩ, FanHom.finiteFanSchemeHom_comp]
+        have hj := congrFun hmarks j.castSucc
+        simp only [Fin.snoc_castSucc] at hj
+        rwa [hclass, LineBundleClass.pullback_comp, ← FanHom.finiteFanSchemeHom_comp,
+          ← IsSubdivision.toFanHom_trans F hΔΩ] at hj
 
 end TauCeti.Toric.Fan

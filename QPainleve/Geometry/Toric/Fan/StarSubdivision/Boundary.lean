@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Exceptional.Class
 public import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Basic
-public import QPainleve.Geometry.Toric.BaseChange.Boundary.Basic
+public import QPainleve.Geometry.Toric.BaseChange.Boundary.Subdivision
 public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Global
 
 import QPainleve.AlgebraicGeometry.Blowup.Smooth
@@ -15,7 +15,6 @@ import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Reduced
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Integral
 import QPainleve.AlgebraicGeometry.IdealSheaf.Integral
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
-import QPainleve.Geometry.Toric.Fan.Subdivision
 
 /-!
 # Boundary divisors under a toric point blowup
