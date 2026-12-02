@@ -7,7 +7,6 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Exceptional.Class
 public import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Basic
-public import QPainleve.Geometry.Toric.BaseChange.Boundary.Basic
 public import QPainleve.Geometry.Toric.BaseChange.Boundary.Node
 public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Global
 
@@ -17,8 +16,6 @@ import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Integral
 import QPainleve.AlgebraicGeometry.IdealSheaf.Integral
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.IdealSheaf.Restriction
-import QPainleve.Geometry.Toric.BaseChange.FiniteType
-import QPainleve.Geometry.Toric.RegularChart
 import QPainleve.Geometry.Toric.Fan.Subdivision
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.TensorProduct
 import TauCeti.AlgebraicGeometry.Morphisms.Smooth.Regular
@@ -151,10 +148,8 @@ include hΦ in
 private theorem isIntegral_exceptional_distinguishedSection
     (hN : Module.finrank ℤ N = 2) : IsIntegral ((I).comap (I).blowupToBase).subscheme := by
   let p := s (IsLocalRing.closedPoint k)
-  have hr : Set.range s = {p} := Set.range_eq_singleton fun x ↦
-    congrArg s (Subsingleton.elim x (IsLocalRing.closedPoint k))
   have hp : IsClosed ({p} : Set (Φ.finiteFanScheme k)) :=
-    hr ▸ (s).isClosedEmbedding.isClosed_range
+    Φ.isClosed_singleton_distinguishedSection k σ
   let f := Φ.finiteFanSchemeToSpec k
   have hsmooth : SmoothOfRelativeDimension 2 f :=
     hN ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec (R := k) hΦ
@@ -267,10 +262,8 @@ theorem IsSubdivision.exists_iso_starSubdivision_of_isNodeOfReducedBoundary
     rw [← Category.assoc, he, h.toFanHom.finiteFanSchemeHom_comp_finiteFanSchemeToSpec k]
   let : Nonempty Ψ.cones := h.nonempty_cones_of_nonempty hc.nonempty_cones
   have hrad : (D.comap e.hom).radical = Ψ.toricBoundaryIdeal k inferInstance := by
-    change ((Φ.toricBoundaryIdeal k hc.nonempty_cones).comap f |>.comap e.hom).radical =
-      Ψ.toricBoundaryIdeal k inferInstance
-    rw [← comap_comp, he]
-    exact h.radical_comap_toricBoundaryIdeal k inferInstance hc.nonempty_cones
+    rw [radical_comap_of_isOpenImmersion]
+    exact h.radical_comap_toricBoundaryIdeal_of_iso k inferInstance hc.nonempty_cones f e he
   have hnode : (Ψ.toricBoundaryIdeal k inferInstance).IsNodeOfReducedBoundary s[Ψ] x := by
     have hp' : D.IsNodeOfReducedBoundary (f ≫ s[Φ]) (e.hom x) := by simpa only [hx] using hp
     have hn := (D.isNodeOfReducedBoundary_comap_iff_of_isOpenImmersion (f ≫ s[Φ]) e.hom x).mpr
