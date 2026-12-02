@@ -213,15 +213,9 @@ theorem atWorstNodalOfRelativeDimensionOne_comap_iff_of_isIso
     (D : Y.IdealSheafData) (g : Y ⟶ S) (f : X ⟶ Y) [IsIso f] :
     AtWorstNodalOfRelativeDimensionOne ((D.comap f).subschemeι ≫ f ≫ g) ↔
       AtWorstNodalOfRelativeDimensionOne (D.subschemeι ≫ g) := by
-  let I := D.comap f
-  let e := subschemeMap I D f (le_map_iff_comap_le.mpr le_rfl)
-  have he : e ≫ D.subschemeι = I.subschemeι ≫ f := subschemeMap_subschemeι _ _ _ _
-  have hpb : IsPullback I.subschemeι e f D.subschemeι :=
-    isPullback_of_isClosedImmersion _ _ _ _ he.symm (by rw [ker_subschemeι, ker_subschemeι])
-  have : IsIso e := hpb.isIso_snd_of_isIso
-  rw [← Category.assoc, ← he, Category.assoc]
+  rw [← D.comapIso_hom_fst_assoc, pullback.condition_assoc, ← Category.assoc]
   exact MorphismProperty.cancel_left_of_respectsIso (P := @AtWorstNodalOfRelativeDimensionOne)
-    e _
+    ((D.comapIso f).hom ≫ pullback.snd f D.subschemeι) _
 
 /-- A common open subscheme on which two closed subschemes agree provides a nodal
 neighborhood on one whenever the other is nodal over the same base. -/

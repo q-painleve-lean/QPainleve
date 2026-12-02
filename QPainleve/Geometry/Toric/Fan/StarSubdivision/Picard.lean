@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Fan.Picard.Presentation
-public import QPainleve.Geometry.Toric.Fan.Point
+public import QPainleve.Geometry.Toric.Fan.Point.Basic
 public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Boundary
 public import QPainleve.Geometry.Toric.Fan.Subdivision
 
