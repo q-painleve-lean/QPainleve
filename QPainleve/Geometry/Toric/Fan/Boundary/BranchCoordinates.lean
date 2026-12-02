@@ -79,8 +79,7 @@ private theorem comap_center_normalizationComponent (τ : Φ.Ray) (c : ℂˣ) :
           ((τ.boundaryNormalizationComponentIso hΦ).hom ≫ (eR τ).inv) := by
   rw [← τ.boundaryNormalizationComponentIso_hom_boundaryComponentι hΦ,
     ← map_ker, map_hom_eq_comap_inv, ← comap_comp, Category.assoc,
-    Category.assoc, Category.assoc, Iso.hom_inv_id, Category.comp_id,
-    ← comap_comp, Category.assoc]
+    Φ.algebraicBoundaryComponentι_comp_boundarySubschemeComplexIso_inv, ← comap_comp, Category.assoc]
 
 /-- On every other normalization component, the binomial center ideal restricts to
 the unit ideal. -/
