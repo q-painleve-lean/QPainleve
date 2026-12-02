@@ -76,7 +76,8 @@ private theorem isClosed_binomialCenter :
   isClosed_singleton_of_section (ρ.binomialCenter_comp_structureMap n₂ (b.detDualEquiv_self _)
     (ρ.surjective_detCharacter b) c)
 
-local instance {Z : Scheme} [Z.Over B] (I : Z.IdealSheafData) : I.blowup.Over B :=
+/-- The blowup is over the coefficient field by its projection to the original scheme. -/
+local instance blowupOverField {Z : Scheme} [Z.Over B] (I : Z.IdealSheafData) : I.blowup.Over B :=
   ⟨I.blowupToBase ≫ Z ↘ B⟩
 
 local instance {Z : Scheme} [Z.Over B] (I : Z.IdealSheafData) : I.blowupToBase.IsOver B := ⟨rfl⟩
