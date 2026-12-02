@@ -16,7 +16,8 @@ Postcomposition with a monomorphism of schemes is injective on both partial maps
 and rational maps. Postcomposition can enlarge the domain of definition. On a
 reduced source, the kernel of the postcomposing morphism is contained in the
 kernel of every representative of the composite. Postcomposition by a morphism
-commutes with precomposition by a dominant rational map.
+commutes with precomposition by a dominant rational map. Isomorphisms transport partial
+and rational maps by taking inverse images of their dense open domains.
 -/
 
 public section
@@ -72,6 +73,14 @@ theorem rationalMap_compHom_injective (i : Y ⟶ Z) [Mono i] :
 
 end Hom
 
+/-- Transport a partial map by inverse image of its dense open domain. -/
+@[expose, simps]
+noncomputable def PartialMap.isoCongr {X' Y' : Scheme.{u}}
+    (f : X.PartialMap Y) (e : X ≅ X') (d : Y ≅ Y') : X'.PartialMap Y' where
+  domain := e.inv ⁻¹ᵁ f.domain
+  dense_domain := f.dense_domain.preimage e.inv.isOpenEmbedding.isOpenMap
+  hom := e.inv ∣_ f.domain ≫ f.hom ≫ d.hom
+
 namespace RationalMap
 
 /-- Postcomposing with the identity morphism preserves a rational map. -/
@@ -91,24 +100,99 @@ theorem comp_compHom {W : Scheme.{u}} [PreirreducibleSpace W] [Nonempty X]
   simp only [PartialMap.comp, PartialMap.compHom, Category.assoc]
 
 /-- Transport a rational map along isomorphisms of its source and target. -/
-noncomputable def isoCongr {X' Y' : Scheme} [Nonempty X] [PreirreducibleSpace X']
-    (f : X ⤏ Y) (e : X ≅ X') (d : Y ≅ Y') : X' ⤏ Y' :=
-  (e.inv.toRationalMap.comp f).compHom d.hom
+@[expose]
+noncomputable def isoCongr {X' Y' : Scheme.{u}}
+    (f : X ⤏ Y) (e : X ≅ X') (d : Y ≅ Y') : X' ⤏ Y' := by
+  refine Quotient.map (PartialMap.isoCongr · e d) ?_ f
+  intro p q ⟨U, hU, hUp, hUq, h⟩
+  refine ⟨e.inv ⁻¹ᵁ U, hU.preimage e.inv.isOpenEmbedding.isOpenMap, e.inv.preimage_mono hUp,
+    e.inv.preimage_mono hUq, ?_⟩
+  change X.homOfLE hUp ≫ p.hom = X.homOfLE hUq ≫ q.hom at h
+  change X'.homOfLE _ ≫ (e.inv ∣_ _) ≫ p.hom ≫ d.hom =
+    X'.homOfLE _ ≫ (e.inv ∣_ _) ≫ q.hom ≫ d.hom
+  rw [← morphismRestrict_homOfLE_assoc _ _ _ hUp, ← morphismRestrict_homOfLE_assoc _ _ _ hUq,
+    reassoc_of% h]
 
-instance {X' Y' : Scheme} [Nonempty X] [Nonempty Y] [PreirreducibleSpace X']
-    (f : X ⤏ Y) [f.IsDominant] (e : X ≅ X') (d : Y ≅ Y') :
+@[simp]
+theorem isoCongr_toRationalMap {X' Y' : Scheme.{u}} (p : X.PartialMap Y)
+    (e : X ≅ X') (d : Y ≅ Y') :
+    (p.isoCongr e d).toRationalMap = p.toRationalMap.isoCongr e d := rfl
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Transporting a morphism as a rational map agrees with conjugating the morphism. -/
+@[simp]
+theorem isoCongr_hom_toRationalMap {X' Y' : Scheme.{u}} (p : X ⟶ Y)
+    (e : X ≅ X') (d : Y ≅ Y') :
+    p.toRationalMap.isoCongr e d = (e.inv ≫ p ≫ d.hom).toRationalMap := by
+  change p.toPartialMap.toRationalMap.isoCongr e d = (e.inv ≫ p ≫ d.hom).toPartialMap.toRationalMap
+  rw [← isoCongr_toRationalMap]
+  apply congrArg PartialMap.toRationalMap
+  ext1
+  · rfl
+  · change e.inv ∣_ ⊤ ≫ (X.topIso.hom ≫ p) ≫ d.hom =
+      (X'.isoOfEq rfl).hom ≫ X'.topIso.hom ≫ e.inv ≫ p ≫ d.hom
+    simp [Category.assoc, topIso_hom, morphismRestrict_ι_assoc]
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Identity isomorphisms act trivially on rational maps. -/
+@[simp]
+theorem isoCongr_refl (f : X ⤏ Y) : f.isoCongr (Iso.refl X) (Iso.refl Y) = f := by
+  obtain ⟨p, rfl⟩ := f.exists_rep
+  rw [← isoCongr_toRationalMap]
+  apply congrArg PartialMap.toRationalMap
+  ext1
+  · rfl
+  · change (𝟙 X ∣_ p.domain) ≫ p.hom ≫ 𝟙 Y = (X.isoOfEq rfl).hom ≫ p.hom
+    simp
+
+/-- Successive transports compose in the source and target. -/
+theorem isoCongr_trans {X' X'' Y' Y'' : Scheme.{u}} (f : X ⤏ Y)
+    (e : X ≅ X') (e' : X' ≅ X'') (d : Y ≅ Y') (d' : Y' ≅ Y'') :
+    (f.isoCongr e d).isoCongr e' d' = f.isoCongr (e ≪≫ e') (d ≪≫ d') := by
+  obtain ⟨p, rfl⟩ := f.exists_rep
+  simp only [← isoCongr_toRationalMap]
+  apply congrArg PartialMap.toRationalMap
+  ext1
+  · rfl
+  · change (e'.inv ∣_ e.inv ⁻¹ᵁ p.domain) ≫ ((e.inv ∣_ p.domain) ≫ p.hom ≫ d.hom) ≫ d'.hom =
+      (X''.isoOfEq rfl).hom ≫ ((e'.inv ≫ e.inv) ∣_ p.domain) ≫ p.hom ≫ d.hom ≫ d'.hom
+    simp [morphismRestrict_comp, Category.assoc]
+
+instance {X' Y' : Scheme.{u}} (f : X ⤏ Y) [f.IsDominant] (e : X ≅ X') (d : Y ≅ Y') :
     (f.isoCongr e d).IsDominant := by
-  rw [isoCongr, ← comp_toRationalMap]
+  rw [← f.toRationalMap_representative, ← isoCongr_toRationalMap,
+    PartialMap.isDominant_toRationalMap_iff]
+  change IsDominant (e.inv ∣_ f.representative.domain ≫ f.representative.hom ≫ d.hom)
   infer_instance
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Composing a projection with a transported rational map transports the projection
+by the source isomorphism and postcomposes the result by the target isomorphism. -/
+theorem comp_isoCongr {X' Y' W : Scheme.{u}} [Nonempty X] [Nonempty X'] [PreirreducibleSpace W]
+    (f : X ⤏ Y) (e : X ≅ X') (d : Y ≅ Y') (p : W ⟶ X') [IsDominant p] :
+    p.toRationalMap.comp (f.isoCongr e d) =
+      ((p ≫ e.inv).toRationalMap.comp f).compHom d.hom := by
+  obtain ⟨q, rfl⟩ := f.exists_rep
+  rw [← isoCongr_toRationalMap]
+  change p.toPartialMap.toRationalMap.comp _ =
+    ((p ≫ e.inv).toPartialMap.toRationalMap.comp _).compHom _
+  rw [toRationalMap_comp, toRationalMap_comp, ← compHom_toRationalMap]
+  apply congrArg PartialMap.toRationalMap
+  ext1
+  · rfl
+  · let j := ((⊤ : W.Opens).ι.isoImage ((W.topIso.hom ≫ p) ⁻¹ᵁ e.inv ⁻¹ᵁ q.domain)).inv
+    change j ≫ ((W.topIso.hom ≫ p) ∣_ _) ≫ e.inv ∣_ q.domain ≫ q.hom ≫ d.hom =
+      (W.isoOfEq rfl).hom ≫ (j ≫ ((W.topIso.hom ≫ p ≫ e.inv) ∣_ q.domain) ≫ q.hom) ≫ d.hom
+    simp [morphismRestrict_comp, Category.assoc]
 
 /-- A morphism resolves a transported rational map exactly when its source projection and
 the proposed resolution, expressed on the original schemes, resolve the original map. -/
 theorem comp_isoCongr_eq_toRationalMap_iff {X' Y' W : Scheme.{u}}
-    [IrreducibleSpace X] [IrreducibleSpace X'] [PreirreducibleSpace W]
+    [Nonempty X] [Nonempty X'] [PreirreducibleSpace W]
     (f : X ⤏ Y) (e : X ≅ X') (d : Y ≅ Y') (p : W ⟶ X') [IsDominant p] (r : W ⟶ Y') :
     p.toRationalMap.comp (f.isoCongr e d) = r.toRationalMap ↔
       (p ≫ e.inv).toRationalMap.comp f = (r ≫ d.inv).toRationalMap := by
-  simp only [isoCongr, comp_compHom, ← comp_assoc, comp_toRationalMap, Hom.toRationalMap_compHom]
+  rw [comp_isoCongr]
   constructor
   · intro h
     apply d.hom.rationalMap_compHom_injective
