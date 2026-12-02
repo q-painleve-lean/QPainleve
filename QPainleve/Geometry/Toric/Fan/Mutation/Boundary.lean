@@ -126,8 +126,6 @@ instance Ray.isOver_mutationBoundaryIso_hom :
     ρ.mutationBoundaryIso_hom_comp_boundaryι_assoc,
     ρ.mutationBlowupIso_hom_comp_toBase, ρ.mutationSourceBoundaryι_blowupToBase_assoc]
 
-local notation "component[" A "," h "," R "," u "]" =>
-  Fan.algebraicBoundaryComponentι (h₀ := h) A R u
 local notation "center[" A "," h "," u "," d "]" =>
   comapEffectiveCartier (Iso.inv (Fan.boundarySubschemeComplexIso A h)) (Ray.internalCenter b u d)
 
@@ -136,8 +134,8 @@ the closed subscheme of the original ray. -/
 theorem Ray.comap_ker_boundaryComponentι_mutationBoundaryIso (u : Φ.Ray) :
     letI : Nonempty Φ.cones := hΦ₀
     letI : Nonempty (Ψ).cones := hΨ₀
-    (component[Ψ,hΨ₀,hΨ,(r) u]).ker.comap (ρ.mutationBoundaryIso b hOpp c hΦ).hom =
-      (component[Φ,hΦ₀,hΦ,u]).ker := by
+    (Fan.algebraicBoundaryComponentι Ψ hΨ (r u)).ker.comap (ρ.mutationBoundaryIso b hOpp c hΦ).hom =
+      (Φ.algebraicBoundaryComponentι hΦ u).ker := by
   let : Nonempty Φ.cones := hΦ₀
   let : Nonempty (Ψ).cones := hΨ₀
   have hI₀ : (I₀) = (center[Φ,hΦ₀,ρ,c]).val.map (D₀).subschemeι := by
