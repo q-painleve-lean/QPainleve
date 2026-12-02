@@ -9,8 +9,6 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Basic
 public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Boundary
 public import QPainleve.Geometry.Toric.Fan.Subdivision
 
-import QPainleve.AlgebraicGeometry.IdealSheaf.Restriction
-
 /-!
 # Toric subdivisions from specified nodal blowup towers
 
@@ -68,8 +66,7 @@ theorem exists_toric_subdivision_of_nodal_boundary_tower
     have he : (Iso.refl X[Φ]).hom ≫ (nil (X := X[Φ])).toBase = h.toFanHom.finiteFanSchemeHom k := by
       simp
     refine ⟨Φ, hΦ, h, Iso.refl _, he, ?_, fun j ↦ j.elim0⟩
-    rw [← radical_comap_of_isOpenImmersion, ← comap_comp, he]
-    exact h.radical_comap_toricBoundaryIdeal k _ _
+    exact h.radical_comap_toricBoundaryIdeal_of_iso k _ _ _ _ he
   | @snoc n Y T I hT p hp hI hnode ih =>
     obtain ⟨Δ, hΔ, H, e, he, -, hclasses⟩ := ih
     let D := (Φ.toricBoundaryIdeal k hc.nonempty_cones).comap T.toBase
@@ -84,8 +81,7 @@ theorem exists_toric_subdivision_of_nodal_boundary_tower
       rw [toBase_snoc, ← Category.assoc, hg, Category.assoc, he,
         ← FanHom.finiteFanSchemeHom_comp, ← IsSubdivision.toFanHom_trans F H]
     refine ⟨Ω, Δ.isRegular_starSubdivisionAlong hΔ σ.property, h, g, hbase, ?_, ?_⟩
-    · rw [← radical_comap_of_isOpenImmersion, ← comap_comp, hbase]
-      exact h.radical_comap_toricBoundaryIdeal k _ _
+    · exact h.radical_comap_toricBoundaryIdeal_of_iso k _ _ _ _ hbase
     · intro j
       refine Fin.lastCases ?_ (fun j ↦ ?_) j
       · refine ⟨Δ, hΔ, σ, hσ, H, IsSubdivision.refl _, ?_⟩

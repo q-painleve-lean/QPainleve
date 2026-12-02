@@ -12,8 +12,6 @@ public import TauCeti.AlgebraicGeometry.Morphisms.Modification.Basic
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
-import QPainleve.Geometry.Toric.BaseChange.FiniteType
-import QPainleve.Geometry.Toric.BaseChange.Point
 import QPainleve.Geometry.Toric.Fan.StarSubdivision.Factorization
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
 
@@ -55,16 +53,15 @@ private theorem IsSubdivision.isNodalBoundaryTower_snoc (h : Ψ.IsSubdivision Φ
   let q := Ψ.distinguishedSection (R := k) σ
   let p := q ≫ e.hom
   let x : Spec (.of k) := IsLocalRing.closedPoint k
-  have : IsClosedImmersion q := Ψ.isClosedImmersion_distinguishedSection (R := k) σ
   have : IsClosedImmersion p := inferInstanceAs (IsClosedImmersion (q ≫ e.hom))
-  have hp : IsClosed ({p x} : Set Y) :=
-    (Set.range_eq_singleton (f := p) (fun y ↦ congrArg p (Subsingleton.elim y x))) ▸
-      p.isClosedEmbedding.isClosed_range
+  have hp : IsClosed ({p x} : Set Y) := by
+    change IsClosed ({(Scheme.homeoOfIso e) (q x)} : Set Y)
+    rw [← Set.image_singleton, (Scheme.homeoOfIso e).isClosed_image]
+    exact Ψ.isClosed_singleton_distinguishedSection k σ
   have hn : D.IsNodeOfReducedBoundary (T.toBase ≫ s) (e.hom (q x)) := by
     have hD : (D.comap e.hom).radical = Ψ.toricBoundaryIdeal k ⟨σ⟩ := by
-      change (((Φ.toricBoundaryIdeal k hΦ).comap T.toBase).comap e.hom).radical = _
-      rw [← comap_comp, he]
-      exact h.radical_comap_toricBoundaryIdeal k ⟨σ⟩ hΦ
+      rw [radical_comap_of_isOpenImmersion]
+      exact h.radical_comap_toricBoundaryIdeal_of_iso k ⟨σ⟩ hΦ T.toBase e he
     have hs : e.hom ≫ T.toBase ≫ s = (Ψ.finiteFanSchemeToSpec k) := by
       rw [← Category.assoc, he, h.toFanHom.finiteFanSchemeHom_comp_finiteFanSchemeToSpec k]
     apply (D.isNodeOfReducedBoundary_comap_iff_of_isOpenImmersion (T.toBase ≫ s) e.hom _).mp
@@ -106,8 +103,7 @@ theorem IsSubdivision.exists_toric_subdivision_blowup_tower
     have he : (Iso.refl (Φ.finiteFanScheme k)).hom ≫ (nil (X := (Φ.finiteFanScheme k))).toBase =
         h.toFanHom.finiteFanSchemeHom k := by simp
     refine ⟨0, _, .nil, Iso.refl _, .nil, he, ?_, fun j ↦ j.elim0⟩
-    rw [← radical_comap_of_isOpenImmersion, ← comap_comp, he]
-    exact h.radical_comap_toricBoundaryIdeal k _ hΦ₀
+    exact h.radical_comap_toricBoundaryIdeal_of_iso k _ hΦ₀ _ _ he
   | @tail Δ Ψ hpre hstep ih =>
     intro h
     have hΔΦ := isSubdivision_of_starSubdivision_chain hpre
@@ -127,8 +123,7 @@ theorem IsSubdivision.exists_toric_subdivision_blowup_tower
         ← FanHom.finiteFanSchemeHom_comp, ← IsSubdivision.toFanHom_trans F hΔΦ]
     have hnodal := hΔΦ.isNodalBoundaryTower_snoc k hΦ₀ hΔ σ hN hc e he hT
     refine ⟨n + 1, _, T.snoc J, g, hnodal, hbase, ?_, ?_⟩
-    · rw [← radical_comap_of_isOpenImmersion, ← comap_comp, hbase]
-      exact h.radical_comap_toricBoundaryIdeal k _ hΦ₀
+    · exact h.radical_comap_toricBoundaryIdeal_of_iso k _ hΦ₀ _ _ hbase
     · intro j
       refine Fin.lastCases ?_ (fun j ↦ ?_) j
       · refine ⟨Δ, hΔ, σ, h₀, hΔΦ, IsSubdivision.refl _, hc, ?_⟩
