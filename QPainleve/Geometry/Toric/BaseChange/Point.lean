@@ -10,6 +10,7 @@ public import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
 public import QPainleve.Geometry.Toric.BaseChange.Fan.Map
 public import QPainleve.Geometry.Toric.Fan.Equiv
 
+import QPainleve.Geometry.Toric.Cone.TwoDimensional
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 import TauCeti.AlgebraicGeometry.IdealSheaf.Section
 import TauCeti.AlgebraicGeometry.RationalPoint.Basic
@@ -254,6 +255,30 @@ theorem distinguishedSection_comp_finiteFanSchemeHom_of_span_eq (f : FanHom Φ �
   exact congrArg (fun g ↦ Spec.map (CommRingCat.ofHom g) ≫ Ψ.affineChartι R τ) hr
 
 end TauCeti.Toric.FanHom
+
+namespace TauCeti.Toric.Fan
+
+variable (R : Type u) [CommRing R] {N : Type u} {V : Type*}
+  [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
+  {i : N →+ V} {Φ Ψ : Fan i}
+
+/-- The subdivision projection takes the distinguished point of a two-ray
+regular cone to the distinguished point of the cone containing it. -/
+@[reassoc]
+theorem IsSubdivision.distinguishedSection_comp_finiteFanSchemeHom_of_le_of_card_toricRay_eq_two
+    (h : Φ.IsSubdivision Ψ) (hΦ : Φ.IsRegular) (hN : Module.finrank ℤ N = 2)
+    {σ : Φ.cones} {τ : Ψ.cones} (hσ : Nat.card (ToricRay σ.val) = 2) (hle : σ.val ≤ τ.val) :
+    Φ.distinguishedSection (R := R) σ ≫ h.toFanHom.finiteFanSchemeHom R =
+      Ψ.distinguishedSection (R := R) τ := by
+  have hspan := ((isRegular_iff.mp hΦ) _ σ.property).span_eq_top_of_card_toricRay_eq_two
+    Φ.lattice hN hσ
+  apply h.toFanHom.distinguishedSection_comp_finiteFanSchemeHom_of_span_eq R σ τ
+  · rw [h.toFanHom_realMap, LinearMap.id_coe]
+    exact fun _ hx ↦ hle hx
+  · rw [h.toFanHom_realMap, LinearMap.id_coe, Set.image_id, hspan]
+    exact (top_unique (hspan ▸ Submodule.span_mono hle)).symm
+
+end TauCeti.Toric.Fan
 
 namespace TauCeti.Toric.FanEquiv
 

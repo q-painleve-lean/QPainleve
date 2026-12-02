@@ -11,7 +11,6 @@ public import QPainleve.SignedClusterModularGroup.SarkisovDegree.Induction.Step
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 import QPainleve.SignedClusterModularGroup.SarkisovDegree.Path.Corner
 import QPainleve.SignedClusterModularGroup.SarkisovDegree.SectionContraction
-import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 
 /-!
 # The plane exit at a quadric corner

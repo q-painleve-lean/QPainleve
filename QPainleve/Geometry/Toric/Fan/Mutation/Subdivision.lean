@@ -8,7 +8,6 @@ module
 public import QPainleve.Geometry.Toric.Fan.Mutation.Tower
 public import QPainleve.Geometry.Toric.Fan.Subdivision.FunctionField
 
-import QPainleve.Geometry.Toric.BaseChange.Fan.Map
 import QPainleve.AlgebraicGeometry.Blowup.Tower.IsoLocus
 import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus
 import QPainleve.AlgebraicGeometry.RationalMap.Composition.Basic

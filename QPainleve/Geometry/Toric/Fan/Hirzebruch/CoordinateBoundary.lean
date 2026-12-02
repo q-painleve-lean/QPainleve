@@ -15,7 +15,6 @@ import QPainleve.Geometry.Toric.Fan.Boundary.Node
 import QPainleve.Geometry.Toric.Fan.Picard.Ruling
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 import TauCeti.AlgebraicGeometry.IdealSheaf.Product
-import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 
 /-!
 # Coordinate boundary of a Hirzebruch ruling

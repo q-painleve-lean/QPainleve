@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-import Mathlib.Analysis.Complex.Polynomial.Basic
 public import QPainleve.Geometry.Toric.Fan.Picard.Period.Noncollision
 public import QPainleve.SignedClusterModularGroup.Boundary.Restriction
 public import QPainleve.SignedClusterModularGroup.Realization.Orthogonal
@@ -18,7 +17,6 @@ import QPainleve.SignedClusterModularGroup.Realization.Anticanonical
 import QPainleve.SignedClusterModularGroup.Realization.NodalFiber
 import QPainleve.SignedClusterModularGroup.Realization.Presentation.Boundary
 import TauCeti.AlgebraicGeometry.RationalPoint.Image
-import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 
 /-!
 # Root-free fibers with compatible periods

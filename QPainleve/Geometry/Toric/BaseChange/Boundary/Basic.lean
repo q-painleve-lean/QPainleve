@@ -85,6 +85,57 @@ theorem toricBoundaryIdeal_le_ker_distinguishedSection (k : Type u) [Field k]
     ⟨⊥, Φ.bot_mem σ.property⟩ x).mp hx
   exact h₀ (le_bot_iff.mp hle)
 
+/-- On a regular two-ray chart, the complement of the other ray divisor lies in the
+chart of the first ray. -/
+theorem mem_range_rayChart_of_not_mem_otherRayIdeal (σ : Φ.cones)
+    (hΦ : Φ.IsRegular) (hc : Nat.card (ToricRay σ.val) = 2)
+    {r t : ToricRay σ.val} (hrt : r ≠ t) (y : affineChart R Φ.lattice σ.val)
+    (hy : ¬ rayChartIdeal Φ.lattice (Φ.isToricCone σ.property) t R ≤ y.asIdeal) :
+    Φ.affineChartι R σ y ∈ Set.range (Φ.affineChartι R (Ray.ofToricRay Φ σ r).toCone) := by
+  let hreg := isRegular_iff.mp hΦ σ.val σ.property
+  let hσ := hreg.toIsToricCone
+  obtain ⟨l, b, hb⟩ := hreg.exists_basis_sum
+  let m := dualSemigroupCoord Φ.lattice hσ hb (Sum.inl t)
+  let F : σ.val.Face := ⟨_, PointedCone.isFaceOf_inf_ker
+    ((mem_dualSemigroup Φ.lattice m).mp m.property)⟩
+  have : Finite (ToricRay σ.val) := ToricRay.finite_of_fg hσ.fg
+  have hall (u : ToricRay σ.val) : u = r ∨ u = t := by
+    have hpair : ({r, t} : Set (ToricRay σ.val)) = Set.univ :=
+      (Set.eq_univ_iff_ncard _).mpr ((Set.ncard_pair hrt).trans hc.symm)
+    simpa only [Set.mem_insert_iff, Set.mem_singleton_iff] using hpair.ge (Set.mem_univ u)
+  have hface : F = r.val := by
+    apply (hreg.faceOrderIso Φ.lattice).injective
+    rw [hreg.faceOrderIso_toricRay Φ.lattice]
+    ext u
+    rw [hreg.mem_faceOrderIso_iff, Set.mem_singleton_iff]
+    -- In the chosen dual coordinates the face consists of the generators where m vanishes.
+    change (i (primitiveGenerator Φ.lattice hσ u) ∈ σ.val ∧
+      i (primitiveGenerator Φ.lattice hσ u) ∈ LinearMap.ker (Φ.lattice.realCharacter m)) ↔ u = r
+    rw [and_iff_right (u.val.isFaceOf.le (primitiveGenerator_mem Φ.lattice hσ u)),
+      LinearMap.mem_ker, Φ.lattice.realCharacter_apply, Int.cast_eq_zero,
+      ← (hb u).eq_primitiveGenerator Φ.lattice hσ]
+    rcases hall u with rfl | rfl
+    · simp [m, hrt]
+    · simp [m, hrt.symm]
+  have hy' : y ∈ Set.range (faceAffineChartMap R Φ.lattice F.isFaceOf) := by
+    rw [range_faceAffineChartMap R Φ.lattice hσ.fg m]
+    let p : PrimeSpectrum (affineChartRing R Φ.lattice σ.val) := y
+    -- The spectrum's basic open is written on the affine chart's point carrier.
+    change p ∈ PrimeSpectrum.basicOpen (AddMonoidAlgebra.single m 1)
+    rw [PrimeSpectrum.mem_basicOpen]
+    simpa only [rayChartIdeal_eq_span_rayCoordinate Φ.lattice hσ t R hb,
+      Ideal.span_singleton_le_iff_mem, m] using hy
+  rw [hface] at hy'
+  let τ : Φ.cones := ⟨r.toPointedCone, Φ.mem_of_isFaceOf σ.property r.val.isFaceOf⟩
+  have hτ : (Ray.ofToricRay Φ σ r).toCone = τ :=
+    Subtype.ext (Ray.toCone_ofToricRay Φ σ r)
+  rw [hτ]
+  obtain ⟨z, hz⟩ := hy'
+  refine ⟨z, ?_⟩
+  rw [← hz, ← Scheme.Hom.comp_apply]
+  exact (congrArg (fun f : affineChart R Φ.lattice τ.val ⟶ (Φ.finiteFanScheme R) ↦ f z)
+    (Φ.faceAffineChartMap_comp_affineChartι R (τ := τ) (σ := σ) r.val.isFaceOf)).symm
+
 variable [IsDomain R] [IsNoetherianRing R] (hΦ : Φ.IsRegular)
 
 /-- The reduced closure of the codimension-one point belonging to a ray. -/
@@ -157,6 +208,50 @@ theorem comap_rayDivisorIdeal_eq_ofIdealTop (ρ : Φ.Ray) (σ : Φ.cones) (h : �
     (A := .of (affineChartRing R Φ.lattice σ.val)) p
   rw [hpIdeal] at hI
   exact hI
+
+/-- A point on a cone chart lies on the boundary exactly when its prime contains
+one of the chart's ray ideals. -/
+theorem mem_boundaryIdeal_comap_chart_iff (hΦ : Φ.IsRegular) (σ : Φ.cones)
+    (x : affineChart R Φ.lattice σ.val) :
+    x ∈ ((Φ.toricBoundaryIdeal R ⟨σ⟩).comap (Φ.affineChartι R σ)).support ↔
+      ∃ r : ToricRay σ.val, rayChartIdeal Φ.lattice (Φ.isToricCone σ.property) r R ≤ x.asIdeal := by
+  have hcomap (ρ : Φ.Ray) :
+      x ∈ ((Φ.rayDivisorIdeal R hΦ ρ).comap (Φ.affineChartι R σ)).support ↔
+        Φ.affineChartι R σ x ∈ (Φ.rayDivisorIdeal R hΦ ρ).support := by
+    rw [← SetLike.mem_coe, support_comap, Closeds.coe_preimage]
+    rfl
+  rw [← SetLike.mem_coe, support_comap, Closeds.coe_preimage, Set.mem_preimage,
+    Φ.support_toricBoundaryIdeal_eq_iUnion_closure R hΦ, Set.mem_iUnion]
+  simp only [← Φ.coe_support_rayDivisorIdeal R hΦ]
+  have hlocal (r : ToricRay σ.val) :
+      x ∈ ((Φ.rayDivisorIdeal R hΦ (Ray.ofToricRay Φ σ r)).comap
+          (Φ.affineChartι R σ)).support ↔
+        rayChartIdeal Φ.lattice (Φ.isToricCone σ.property) r R ≤ x.asIdeal := by
+    have hle := Ray.toCone_ofToricRay_le Φ σ r
+    rw [Φ.comap_rayDivisorIdeal_eq_ofIdealTop R hΦ _ σ hle,
+      ← SetLike.mem_coe, coe_support_ofIdealTop, Spec_zeroLocus]
+    let p : PrimeSpectrum (affineChartRing R Φ.lattice σ.val) := x
+    -- Use the prime spectrum carrier explicitly to apply the affine zero-locus API.
+    change p ∈ PrimeSpectrum.zeroLocus _ ↔ _ ≤ p.asIdeal
+    rw [PrimeSpectrum.mem_zeroLocus, ← Ideal.coe_comap,
+      Ideal.comap_map_of_bijective _ (ConcreteCategory.bijective_of_isIso (C := CommRingCat) _),
+      SetLike.coe_subset_coe]
+    simpa only [rayEquiv_apply, rayEquiv_symm_apply] using
+      iff_of_eq (congrArg
+        (fun t ↦ rayChartIdeal Φ.lattice (Φ.isToricCone σ.property) t R ≤ x.asIdeal)
+        ((Φ.rayEquiv σ).apply_symm_apply r))
+  constructor
+  · rintro ⟨ρ, hρ⟩
+    have hx := (hcomap ρ).mpr hρ
+    by_cases hle : ρ.toCone ≤ σ
+    · obtain ⟨r, hr⟩ := (Φ.rayEquiv σ).symm.surjective ⟨ρ, hle⟩
+      have he : Ray.ofToricRay Φ σ r = ρ := by
+        simpa only [rayEquiv_symm_apply] using congrArg Subtype.val hr
+      exact ⟨r, (hlocal r).mp (he.symm ▸ hx)⟩
+    · rw [Φ.comap_rayDivisorIdeal_eq_top R hΦ ρ σ hle, support_top] at hx
+      exact hx.elim
+  · rintro ⟨r, hr⟩
+    exact ⟨Ray.ofToricRay Φ σ r, (hcomap _).mp ((hlocal r).mpr hr)⟩
 
 /-- The boundary ideal of a ray in a regular fan defines an effective Cartier divisor. -/
 theorem isEffectiveCartier_rayDivisorIdeal (ρ : Φ.Ray) :
@@ -305,6 +400,15 @@ theorem radical_comap_toricBoundaryIdeal :
     Set.preimage_compl, h.preimage_range_affineChartι R
       (Φ.bot_mem hΦ.some.property) (Ψ.bot_mem hΨ.some.property)]
   rfl
+
+/-- An isomorphism over a subdivision identifies the reduced inverse image of the
+original toric boundary with the boundary of the subdividing fan. -/
+theorem radical_comap_toricBoundaryIdeal_of_iso {Y : Scheme.{u}}
+    (f : Y ⟶ Ψ.finiteFanScheme R) (e : Φ.finiteFanScheme R ≅ Y)
+    (he : e.hom ≫ f = h.toFanHom.finiteFanSchemeHom R) :
+    (((Ψ.toricBoundaryIdeal R hΨ).comap f).radical).comap e.hom = Φ.toricBoundaryIdeal R hΦ := by
+  rw [← radical_comap_of_isOpenImmersion, ← comap_comp, he,
+    h.radical_comap_toricBoundaryIdeal R hΦ hΨ]
 
 variable [IsDomain R] [IsNoetherianRing R]
 

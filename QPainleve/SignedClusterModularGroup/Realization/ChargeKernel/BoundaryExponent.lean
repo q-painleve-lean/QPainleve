@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-import Mathlib.Analysis.Complex.Polynomial.Basic
 public import QPainleve.SignedClusterModularGroup.Realization.ChargeKernel.Transport
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation
 
@@ -18,7 +17,6 @@ import QPainleve.SignedClusterModularGroup.Realization.Endpoint.ConnectingWord
 import QPainleve.SignedClusterModularGroup.Realization.NodalFiber
 import QPainleve.SignedClusterModularGroup.Realization.Orthogonal
 import QPainleve.SignedClusterModularGroup.Realization.Presentation.Boundary
-import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 
 /-!
 # Transport of the total boundary exponent

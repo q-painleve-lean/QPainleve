@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-import Mathlib.Analysis.Complex.Polynomial.Basic
 public import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Ruling.NodalCycle
 public import QPainleve.Geometry.Toric.Fan.Hirzebruch.HorizontalNodes
 public import QPainleve.Geometry.Toric.Fan.Hirzebruch.NodalReplacement
@@ -18,7 +17,6 @@ import QPainleve.AlgebraicGeometry.IdealSheaf.Restriction
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 import TauCeti.AlgebraicGeometry.Morphisms.Flat.Dominant
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
-import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 
 /-!
 # Reducing positive-complexity Hirzebruch boundaries

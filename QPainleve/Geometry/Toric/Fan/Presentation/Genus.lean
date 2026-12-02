@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-import Mathlib.Analysis.Complex.Polynomial.Basic
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Genus
 public import QPainleve.Geometry.Toric.Fan.Presentation.Basic
 
@@ -14,7 +13,6 @@ import QPainleve.Geometry.Toric.Fan.Boundary.Normalization
 import QPainleve.Geometry.Toric.Fan.Boundary.Prestable
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 import TauCeti.AlgebraicGeometry.Curves.Node.DualGraph.Iso
-import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 
 /-!
 # Normalized boundary genera of toric presentations
