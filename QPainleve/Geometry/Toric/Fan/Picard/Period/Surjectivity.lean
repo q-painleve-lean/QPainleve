@@ -304,8 +304,11 @@ theorem orderedBoundaryPeriod_div (c d : Fin n → ℂˣ) (x : K) :
   obtain ⟨L, hL, hperiod⟩ := exists_prod_internalCenterRatio_nodalPicardCycleMulEquivOfIso ℂ hΦ
     Φ.finiteFanSchemeComplexIso (eD) (Φ.boundarySubschemeComplexIso_hom_subschemeι inferInstance)
     B r (fun j ↦ (B.component_apply j).trans (hcomp j)) b hdet
-    (by simpa only [← Φ.distinguishedSection_comp_finiteFanSchemeComplexIso_hom,
-      Scheme.Hom.comp_apply] using hnodes)
+    (fun j ↦ by
+      obtain ⟨σ, h₀, h₁, hp⟩ := hnodes j
+      rw [← Φ.distinguishedSection_comp_finiteFanSchemeComplexIso_hom σ,
+        Scheme.Hom.comp_apply _ _ (show Spec (.of ℂ) from IsLocalRing.closedPoint ℂ)] at hp
+      exact ⟨σ, h₀, h₁, hp⟩)
     s c d (x : Fin n → ℤ)
   have hratio : orderedBoundaryRestriction hΦ b s c (Multiplicative.ofAdd x) /
       orderedBoundaryRestriction hΦ b s d (Multiplicative.ofAdd x) = L := by
