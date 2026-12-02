@@ -12,7 +12,6 @@ public import QPainleve.Geometry.Toric.Fan.Subdivision.InternalBlowup
 
 import QPainleve.Geometry.Toric.Fan.Boundary.Node
 import QPainleve.Geometry.Toric.Fan.Point.Blowup
-import QPainleve.Geometry.Toric.BaseChange.Fan.Map
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import QPainleve.AlgebraicGeometry.Blowup.Pullback
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
