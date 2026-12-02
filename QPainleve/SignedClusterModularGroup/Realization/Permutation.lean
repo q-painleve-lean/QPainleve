@@ -28,7 +28,7 @@ universe u
 
 namespace QPainleve.SignedClusterModularGroup.GeometricRealization
 
-variable {k : Type u} [Field k] [IsSepClosed k] [Infinite k]
+variable {k : Type u} [Field k] [IsSepClosed k]
   {ι : Type u} {n : ℕ} [NeZero n]
   {L : Type u} [AddCommGroup L] {B : LinearMap.BilinForm ℤ L}
 

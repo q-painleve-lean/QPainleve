@@ -178,7 +178,7 @@ theorem surjective_cohomologyMap_one_of_ne_zero [IsNoetherian X] (L K : Invertib
 
 end BaseRing
 
-variable (k : Type u) [Field k] [Infinite k] {X : Scheme.{u}}
+variable (k : Type u) [Field k] {X : Scheme.{u}}
   [IsIntegral X] [X.Over (Spec (.of k))] [X.IsProjectiveOver k] {q : ℕ}
 
 /-- A nonzero morphism of line bundles induces a surjection in degree `q` if the

@@ -37,6 +37,7 @@ variable {k : Type u} [Field k] [Infinite k] {X : Scheme.{u}}
   [X.Over (Spec (.of k))] [X.IsProjectiveOver k]
   {I : X.IdealSheafData} [I.subscheme.IsCurveOver k]
 
+omit [Infinite k] in
 /-- Arithmetic adjunction for the effective curve is equivalent to the doubled Riemann–Roch
 equation for its ideal line bundle. The arithmetic genus is computed on the given curve,
 including when it is singular. -/
