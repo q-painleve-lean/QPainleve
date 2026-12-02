@@ -79,6 +79,14 @@ theorem distinguishedPointHom_comp_finiteFanSchemeComplexIso_inv (σ : Φ.cones)
   exact congrArg (fun f : affineChartRing ℂ Φ.lattice σ.val →+* ℂ ↦
     Spec.map (CommRingCat.ofHom f) ≫ Φ.affineChartι ℂ σ) h
 
+/-- The inverse comparison sends each distinguished point to its native section. -/
+@[simp] theorem finiteFanSchemeComplexIso_inv_distinguishedPointHom (σ : Φ.cones)
+    (x : Spec (.of ℂ)) :
+    Φ.finiteFanSchemeComplexIso.inv (Φ.distinguishedPointHom σ x) =
+      Φ.distinguishedSection (R := ℂ) σ x :=
+  congrArg (fun f ↦ (f : Spec (.of ℂ) ⟶ Φ.finiteFanScheme ℂ) x)
+    (Φ.distinguishedPointHom_comp_finiteFanSchemeComplexIso_inv σ)
+
 /-- The comparison takes the native distinguished section to the distinguished point. -/
 theorem distinguishedSection_comp_finiteFanSchemeComplexIso_hom (σ : Φ.cones) :
     Φ.distinguishedSection (R := ℂ) σ ≫ Φ.finiteFanSchemeComplexIso.hom =
