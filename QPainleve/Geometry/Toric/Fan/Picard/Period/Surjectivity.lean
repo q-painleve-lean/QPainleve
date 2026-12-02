@@ -160,9 +160,8 @@ private theorem orderedRestriction_mem_ker (c : Fin n → ℂˣ) (x : K) :
         (a.property.pullback_mk_toInvertibleSheaf (a.property.comap (eD).inv)).symm
     have hover : E.inv ≫ R' ↘ S = R ↘ S := by
       rw [← CategoryTheory.comp_over E.hom S, Iso.inv_hom_id_assoc]
-    have hcomp : component[ρ] ≫ (eD).inv = E.inv ≫ ρ.boundaryComponentι ℂ hΦ := by
-      exact Φ.algebraicBoundaryComponentι_comp_boundarySubschemeComplexIso_inv hΦ ρ
-    rw [hL, pullback_comp, hcomp, ← pullback_comp, eulerDegree_pullback_of_isIso E.inv hover]
+    rw [hL, pullback_comp, Φ.algebraicBoundaryComponentι_comp_boundarySubschemeComplexIso_inv,
+      ← pullback_comp, eulerDegree_pullback_of_isIso E.inv hover]
     exact (s j).eulerDegree_pullback_internalCenter ℂ hΦ b ρ (c j)
   simp only [pullbackHom_apply, pullback_zpow, ofMul_zpow, map_zsmul, hd, hdeg]
   rw [← Finset.sum_add_distrib]
