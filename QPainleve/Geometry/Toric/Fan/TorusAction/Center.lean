@@ -10,7 +10,6 @@ public import QPainleve.Geometry.Toric.Fan.TorusAction.Translation
 
 import TauCeti.Algebra.Bialgebra.MonoidAlgebra.Equiv
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
-import TauCeti.AlgebraicGeometry.IdealSheaf.VanishingIdeal
 
 /-!
 # Translating toric boundary centers

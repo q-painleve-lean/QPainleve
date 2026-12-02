@@ -13,7 +13,6 @@ public import QPainleve.Geometry.Toric.Fan.Separated
 public import TauCeti.Algebra.Polynomial.Laurent.Basic
 public import TauCeti.AlgebraicGeometry.Curves.Prestable
 public import TauCeti.AlgebraicGeometry.Curves.SingularLocus.Basic
-public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Basic
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Over
 public import TauCeti.Geometry.Toric.Algebraic.IntegralModel
 import Mathlib.RingTheory.Spectrum.Prime.RingHom
