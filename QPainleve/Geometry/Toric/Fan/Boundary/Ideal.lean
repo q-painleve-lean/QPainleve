@@ -7,7 +7,7 @@ module
 
 public import Mathlib.AlgebraicGeometry.IdealSheaf.Functorial
 public import QPainleve.Geometry.Toric.Fan.Boundary.Basic
-public import QPainleve.Geometry.Toric.Fan.Point
+public import QPainleve.Geometry.Toric.Fan.Point.Basic
 public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Basic
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Over
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Stalk
@@ -23,6 +23,7 @@ import QPainleve.Geometry.Toric.Fan.Picard.Basic
 import QPainleve.Geometry.Toric.Fan.Smooth
 import TauCeti.AlgebraicGeometry.Morphisms.Smooth.Regular
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Factorial
+import TauCeti.AlgebraicGeometry.IdealSheaf.Comap
 import TauCeti.AlgebraicGeometry.IdealSheaf.VanishingIdeal
 
 /-!
@@ -78,32 +79,6 @@ theorem isEffectiveCartier_rayBoundaryIdeal (ρ : Φ.Ray) :
   have := Φ.uniqueFactorizationMonoid_stalk_algebraicRealization hΦ
   rw [rayBoundaryIdeal_def]
   exact isEffectiveCartier_vanishingIdeal_closure_singleton (Φ.rayBoundaryPoint hΦ ρ).property
-
-/-- When the reduced toric boundary is effective Cartier, its ideal is the
-product of the prime ray ideals. -/
-theorem boundaryIdeal_eq_prod_rayBoundaryIdeal [Nonempty Φ.cones] [Fintype Φ.Ray]
-    (hD : (Φ.boundaryIdeal inferInstance).IsEffectiveCartier) :
-    Φ.boundaryIdeal inferInstance = ∏ ρ : Φ.Ray, Φ.rayBoundaryIdeal hΦ ρ := by
-  let X := Φ.algebraicRealization
-  let D := Φ.boundaryIdeal inferInstance
-  have : IsReduced D.subscheme := by
-    dsimp only [D]
-    rw [boundaryIdeal_def]
-    infer_instance
-  have := Φ.uniqueFactorizationMonoid_stalk_algebraicRealization hΦ
-  let p := (⟨Φ.rayBoundaryPoint hΦ, Φ.rayBoundaryPoint_injective hΦ⟩ :
-    Φ.Ray ↪ TauCeti.AlgebraicGeometry.CodimensionOnePoint X)
-  let T := Finset.univ.map p
-  have hT (x : TauCeti.AlgebraicGeometry.CodimensionOnePoint X) :
-      x ∈ T ↔ (x : X) ∈ D.support := by
-    -- Express support as a set to use the description by the torus complement.
-    change x ∈ T ↔ (x : X) ∈ ((Φ.boundaryIdeal inferInstance).support : Set X)
-    rw [support_boundaryIdeal]
-    simpa only [T, p, Finset.mem_map, Finset.mem_univ, true_and, Function.Embedding.coeFn_mk,
-      Set.mem_compl_iff, Set.mem_range, Set.mem_ofPred_eq] using
-      Set.ext_iff.mp (Φ.range_rayBoundaryPoint hΦ inferInstance) x
-  simpa only [T, Finset.prod_map, p, Function.Embedding.coeFn_mk, ← rayBoundaryIdeal_def] using
-    hD.eq_prod_vanishingIdeal_of_isReduced T hT
 
 /-- The support of the ray divisor is the closure of its generic point. -/
 @[simp]
@@ -388,4 +363,34 @@ instance isOver_rayDivisorSubschemeComplexIso_hom (hΦ : Φ.IsRegular) (ρ : Φ.
       Φ.algebraicRealization_over, Φ.finiteFanScheme_over ℂ,
       Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap]
 
+/-- The reduced toric boundary of a regular fan is the product of its ray ideals. -/
+theorem boundaryIdeal_eq_prod_rayBoundaryIdeal (hΦ : Φ.IsRegular)
+    [Nonempty Φ.cones] [Fintype Φ.Ray] :
+    Φ.boundaryIdeal inferInstance = ∏ ρ : Φ.Ray, Φ.rayBoundaryIdeal hΦ ρ := by
+  rw [← Φ.comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv inferInstance,
+    Φ.toricBoundaryIdeal_eq_prod_rayDivisorIdeal ℂ hΦ, comap_prod]
+  apply Finset.prod_congr rfl
+  intro ρ _
+  rw [← Φ.comap_rayBoundaryIdeal_finiteFanSchemeComplexIso hΦ ρ, ← comap_comp,
+    Iso.inv_hom_id, comap_id]
+
 end TauCeti.Toric.Fan
+
+namespace TauCeti.Toric.FanHom
+
+variable {N N' V V' : Type} [AddCommGroup N] [AddCommGroup N']
+  [AddCommGroup V] [AddCommGroup V'] [Module ℝ V] [Module ℝ V']
+  {i : N →+ V} {i' : N' →+ V'} {Φ : Fan i} {Ψ : Fan i'}
+
+/-- If the pullback of a distinguished center is a ray divisor, the same
+identification holds on the complex realization. -/
+theorem comap_ker_distinguishedPointHom_eq_rayBoundaryIdeal
+    (f : FanHom Ψ Φ) (σ : Φ.cones) (hΨ : Ψ.IsRegular) (ρ : Ψ.Ray)
+    (h : (Φ.distinguishedSection (R := ℂ) σ).ker.comap (f.finiteFanSchemeHom ℂ) =
+      Ψ.rayDivisorIdeal ℂ hΨ ρ) :
+    (Φ.distinguishedPointHom σ).ker.comap f.algebraicMap = Ψ.rayBoundaryIdeal hΨ ρ := by
+  rw [f.algebraicMap_eq_finiteFanSchemeHom, comap_comp, comap_comp,
+    Φ.comap_ker_distinguishedPointHom, h, ← Ψ.comap_rayBoundaryIdeal_finiteFanSchemeComplexIso,
+    ← comap_comp, Iso.inv_hom_id, comap_id]
+
+end TauCeti.Toric.FanHom
