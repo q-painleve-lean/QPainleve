@@ -374,7 +374,7 @@ theorem isIntegral_alongBoundary_internalCenter (hΦ : Φ.IsRegular) :
     ((Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)) ▸
       Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k hΦ
   exact (isClosedPointTower_alongBoundary_internalCenter b s c)
-    |>.isIntegral_of_smoothOfRelativeDimension_two f
+    |>.isIntegral f
 
 /-- The projection of the ordered blowups at binomial centers is a modification. -/
 theorem isModification_toBase_alongBoundary_internalCenter (hΦ : Φ.IsRegular) :
