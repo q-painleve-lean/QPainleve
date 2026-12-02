@@ -63,15 +63,9 @@ theorem exists_internalCenter_eq_ker_fromSpecResidueField
   let eΦ := Φ.finiteFanSchemeComplexIso
   let x := eΦ.inv (D.subschemeι p)
   have hx : eΦ.hom x = D.subschemeι p := (Scheme.homeoOfIso eΦ).apply_symm_apply _
-  have hn := not_congr (D.isNodeOfReducedBoundary_comap_iff_of_isOpenImmersion
-    Φ.algebraicRealizationStructureMap eΦ.hom x)
-  change ¬ (Φ.boundaryIdeal hc.nonempty_cones).IsNodeOfReducedBoundary
-    Φ.algebraicRealizationStructureMap _ at hnot
-  have hn' := hn.mpr (hx.symm ▸ hnot)
-  change ¬ ((Φ.boundaryIdeal hc.nonempty_cones).comap eΦ.hom).IsNodeOfReducedBoundary
-    (eΦ.hom ≫ Φ.algebraicRealizationStructureMap) x at hn'
-  rw [Φ.comap_boundaryIdeal_finiteFanSchemeComplexIso hc.nonempty_cones,
-    Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap] at hn'
+  have hn := not_congr (isNodeOfReducedBoundary_complexIso_iff hc.nonempty_cones x)
+  rw [show Φ.finiteFanSchemeComplexIso.hom x = D.subschemeι p from hx] at hn
+  have hn' := hn.mpr hnot
   obtain ⟨ρ, y, hy⟩ := Φ.exists_rayChart_of_not_isNodeOfReducedBoundary ℂ hΦ hc rankTwo hn'
   let a := (affineToricSchemeIsoAddMonoidAlgebraSpec Φ.lattice ρ.toCone).inv.left
   have hρ : D.subschemeι p ∈ Set.range (Φ.affineToricChartι ρ.toCone) := by

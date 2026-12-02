@@ -14,7 +14,6 @@ import QPainleve.Geometry.Toric.BaseChange.Subfan
 import QPainleve.Geometry.Toric.Fan.TwoDimensional
 import TauCeti.AlgebraicGeometry.Blowup.BaseChange
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
-import TauCeti.AlgebraicGeometry.Pullback.Carrier
 
 /-!
 # Star subdivisions and blowups of distinguished sections
@@ -170,32 +169,28 @@ include hΦ hN hc in
 private theorem exists_iso_blowup_starSubdivisionAlong_over :
     ∃ e : Fan.finiteFanScheme k Ψ ≅ (I).blowup, e.hom ≫ (I).blowupToBase = π := by
   choose W a b q ha hb using exists_starSubdivisionAlong_localComparison k hΦ σ hN hc h₀
-  have haOpen (τ) : IsOpenImmersion (a τ) :=
-    MorphismProperty.of_isPullback (ha τ).flip inferInstance
-  have hbOpen (τ) : IsOpenImmersion (b τ) :=
-    MorphismProperty.of_isPullback (hb τ).flip inferInstance
-  have hrange {Z : Scheme} (g : Z ⟶ (Φ.finiteFanScheme k))
-      {j : ∀ τ, W τ ⟶ Z} (hj : ∀ τ, IsPullback (j τ) (q τ) g (Φ.affineChartι k τ))
-      (z : Z) : ∃ τ, z ∈ Set.range (j τ) := by
-    obtain ⟨τ, x, hx⟩ := Φ.exists_affineChartι_apply_eq k (g z)
-    refine ⟨τ, ?_⟩
-    rw [Scheme.Pullback.range_fst_of_isPullback (hj τ)]
-    exact ⟨x, hx⟩
+  let 𝒱 : (Fan.finiteFanScheme k Ψ).OpenCover :=
+    Scheme.Cover.copy ((Φ.affineChartOpenCover k).pullback₁ π) Φ.cones W a (Equiv.refl _)
+      (fun τ ↦ (ha τ).isoPullback) (fun τ ↦ (ha τ).isoPullback_hom_fst.symm)
+  let 𝒰 : (I).blowup.OpenCover :=
+    Scheme.Cover.copy ((Φ.affineChartOpenCover k).pullback₁ (I).blowupToBase)
+      Φ.cones W b (Equiv.refl _)
+      (fun τ ↦ (hb τ).isoPullback) (fun τ ↦ (hb τ).isoPullback_hom_fst.symm)
   have hcartier : ((I).comap π).IsEffectiveCartier := by
     refine isEffectiveCartier_of_forall_exists_isOpenImmersion _ fun z ↦ ?_
-    obtain ⟨τ, hz⟩ := hrange π ha z
-    refine ⟨W τ, a τ, haOpen τ, hz, ?_⟩
+    obtain ⟨τ, y, hy⟩ := 𝒱.exists_eq z
+    refine ⟨W τ, a τ, 𝒱.map_prop τ, ⟨y, hy⟩, ?_⟩
     rw [← comap_comp, (ha τ).w, ← (hb τ).w, comap_comp]
+    let : IsOpenImmersion (b τ) := 𝒰.map_prop τ
     exact (I).isEffectiveCartier_comap_blowupToBase.comap _
   let g := (I).blowupLift π hcartier
   have hg : g ≫ (I).blowupToBase = π := (I).blowupLift_blowupToBase _ _
   have hlocal (τ) : a τ ≫ g = b τ := by
+    let : IsOpenImmersion (a τ) := 𝒱.map_prop τ
     apply (I).blowup_hom_ext
     · rw [Category.assoc, hg, (ha τ).w, (hb τ).w]
     · rw [Category.assoc, hg, comap_comp]
       exact hcartier.comap _
-  let 𝒰 : (I).blowup.OpenCover := Scheme.Cover.mkOfCovers Φ.cones W b
-    (hrange (I).blowupToBase hb) hbOpen
   have hgIso := (IsZariskiLocalAtTarget.iff_of_openCover (f := g)
     (P := MorphismProperty.isomorphisms Scheme) 𝒰).2 (fun τ ↦ by
       have h := (IsPullback.of_bot (by simpa only [Category.id_comp, hg] using ha τ)
@@ -205,7 +200,7 @@ private theorem exists_iso_blowup_starSubdivisionAlong_over :
         rw [h.isoPullback_hom_snd]
         infer_instance
       apply (MorphismProperty.isomorphisms.iff _).2
-      -- The cover consists of the second pullback projections `b τ`.
+      -- The cover maps are the chosen projections `b τ`.
       change IsIso (pullback.snd g (b τ))
       exact IsIso.of_isIso_comp_left h.isoPullback.hom _)
   have := (MorphismProperty.isomorphisms.iff g).1 hgIso

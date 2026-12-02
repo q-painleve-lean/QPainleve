@@ -14,8 +14,8 @@ public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver
 
 import QPainleve.Geometry.Toric.Fan.Point.Blowup
 import QPainleve.AlgebraicGeometry.Blowup.Isomorphism
-import QPainleve.AlgebraicGeometry.Blowup.Projective.Global
 import QPainleve.Geometry.Toric.Fan.Boundary.Subdivision
+import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 import QPainleve.Geometry.Toric.Cone.TwoDimensional
 import QPainleve.Geometry.Toric.Fan.TwoDimensional
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
@@ -145,15 +145,10 @@ theorem isProjectiveOver_projectivePlane_vertex_starSubdivision
     let σ := projectiveSpaceMaximalCone d hi k
     (Ψ.starSubdivisionAlong hΨ σ.property).algebraicRealization.IsProjectiveOver ℂ := by
   intro Ψ hΨ σ
-  obtain ⟨hσ, _, e, -, -, he, -, -⟩ := exists_blowup_projectivePlane_vertex_hirzebruchOne d hi k
-  let J := (Ψ.distinguishedPointHom σ).ker
-  let : J.blowup.Over S := ⟨J.blowupToBase ≫ Ψ.algebraicRealization ↘ S⟩
-  let : Ψ.algebraicRealization.IsProjectiveOver ℂ :=
-    Scheme.IsProjectiveOver.of_isClosedImmersion ℂ (projectiveSpaceToProj d hi)
-  let : J.blowup.IsProjectiveOver ℂ := J.isProjectiveOver_blowup_of_isNoetherianRing ℂ
-  let π := (Ψ.starSubdivisionAlong_isSubdivision hΨ σ.property hσ).toFanHom.algebraicMap
-  let : e.hom.IsOver S :=
-    ⟨((reassoc_of% he) (Ψ.algebraicRealization ↘ S)).trans (comp_over π S)⟩
-  exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.hom
+  have hσ := ne_bot_of_card_toricRay_eq_two (card_toricRay_projectiveSpaceMaximalCone d hi k)
+  exact (Ψ.starSubdivisionAlong hΨ σ.property).isProjectiveOver_algebraicRealization_of_isComplete
+    (Ψ.isRegular_starSubdivisionAlong hΨ σ.property)
+    ((Ψ.starSubdivisionAlong_isSubdivision hΨ σ.property hσ).isComplete_iff.mpr
+      (isComplete_projectiveSpace d hi)) d
 
 end TauCeti.Toric.Fan

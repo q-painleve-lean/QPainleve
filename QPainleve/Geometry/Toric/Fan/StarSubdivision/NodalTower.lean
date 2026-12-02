@@ -118,22 +118,8 @@ theorem exists_toric_subdivision_of_nodal_boundary_tower
     let Ω := Δ.starSubdivisionAlong hΔ σ.property
     let F := Δ.starSubdivisionAlong_isSubdivision hΔ σ.property (ne_bot_of_card_toricRay_eq_two hσ)
     let h := F.trans H
-    have hmarks := T.exceptionalClass_snoc_pullback I e.hom g.hom _ hg
-    have hbase : g.hom ≫ (T.snoc I).toBase = h.toFanHom.finiteFanSchemeHom k := by
-      rw [toBase_snoc, ← Category.assoc, hg, Category.assoc, he,
-        ← FanHom.finiteFanSchemeHom_comp, ← IsSubdivision.toFanHom_trans F H]
-    refine ⟨Ω, Δ.isRegular_starSubdivisionAlong hΔ σ.property, h, g, hbase, ?_, ?_⟩
-    · exact h.radical_comap_toricBoundaryIdeal_of_iso k _ _ _ _ hbase
-    · intro j
-      refine Fin.lastCases ?_ (fun j ↦ ?_) j
-      · refine ⟨Δ, hΔ, σ, hσ, H, IsSubdivision.refl _, ?_⟩
-        simpa only [IsSubdivision.toFanHom_refl, FanHom.finiteFanSchemeHom_id,
-          LineBundleClass.pullback_id, Fin.snoc_last, hlast] using congrFun hmarks (Fin.last n)
-      · obtain ⟨Γ, hΓ, τ, hτ, hΓΦ, hΔΩ, hclass⟩ := hclasses j
-        refine ⟨Γ, hΓ, τ, hτ, hΓΦ, F.trans hΔΩ, ?_⟩
-        have hj := congrFun hmarks j.castSucc
-        simp only [Fin.snoc_castSucc] at hj
-        rwa [hclass, LineBundleClass.pullback_comp, ← FanHom.finiteFanSchemeHom_comp,
-          ← IsSubdivision.toFanHom_trans F hΔΩ] at hj
+    obtain ⟨hbase, hmarks⟩ := H.toric_blowup_tower_snoc k hΔ σ hσ T I e he g hg hlast hclasses
+    refine ⟨Ω, Δ.isRegular_starSubdivisionAlong hΔ σ.property, h, g, hbase, ?_, hmarks⟩
+    exact h.radical_comap_toricBoundaryIdeal_of_iso k _ _ _ _ hbase
 
 end TauCeti.Toric.Fan

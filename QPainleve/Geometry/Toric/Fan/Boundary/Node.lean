@@ -39,7 +39,8 @@ theorem atWorstNodalOfRelativeDimensionOne_boundaryIdeal (hΦ : Φ.IsRegular)
   let := hc.nonempty_cones
   exact Φ.atWorstNodalOfRelativeDimensionOne_toricBoundary ℂ hΦ hc hdim
 
-private theorem isNodeOfReducedBoundary_complexIso_iff (h₀ : Nonempty Φ.cones)
+/-- The complex fan isomorphism identifies the nodes of the two reduced boundary models. -/
+theorem isNodeOfReducedBoundary_complexIso_iff (h₀ : Nonempty Φ.cones)
     (x : Φ.finiteFanScheme ℂ) :
     (Φ.toricBoundaryIdeal ℂ h₀).IsNodeOfReducedBoundary (Φ.finiteFanSchemeToSpec ℂ) x ↔
       (Φ.boundaryIdeal h₀).IsNodeOfReducedBoundary Φ.algebraicRealizationStructureMap

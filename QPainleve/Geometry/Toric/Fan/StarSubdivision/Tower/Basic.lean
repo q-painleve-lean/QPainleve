@@ -104,32 +104,22 @@ theorem IsSubdivision.exists_toric_subdivision_blowup_tower
     have hΔΦ := isSubdivision_of_starSubdivision_chain hpre
     obtain ⟨hΔ, σ, hc⟩ := hstep
     obtain ⟨n, Y, T, e, hT, he, -, hclasses⟩ := ih hΔΦ
-    let h₀ := ne_bot_of_card_toricRay_eq_two hc
     let s := Δ.distinguishedSection (R := k) σ
     let p := s ≫ e.hom
     let J := p.ker
-    let F := Δ.starSubdivisionAlong_isSubdivision hΔ σ.property h₀
     have hJ : J.comap e.hom = s.ker := s.comap_ker_comp_of_isClosedImmersion e.hom
     obtain ⟨g, hg, hlast⟩ :=
       exists_iso_blowup_starSubdivisionAlong_of_comap_eq k hΔ σ hN hc e J hJ
-    have hmarks := T.exceptionalClass_snoc_pullback J e.hom g.hom _ hg
-    have hbase : g.hom ≫ (T.snoc J).toBase = h.toFanHom.finiteFanSchemeHom k := by
-      rw [toBase_snoc, ← Category.assoc, hg, Category.assoc, he,
-        ← FanHom.finiteFanSchemeHom_comp, ← IsSubdivision.toFanHom_trans F hΔΦ]
+    obtain ⟨hbase, hmarks⟩ :=
+      hΔΦ.toric_blowup_tower_snoc k hΔ σ hc T J e he g hg hlast fun j ↦ by
+        obtain ⟨Γ, hΓ, τ, _, hΓΦ, G, htwo, hclass⟩ := hclasses j
+        exact ⟨Γ, hΓ, τ, htwo, hΓΦ, G, hclass⟩
+    have hbase' : g.hom ≫ (T.snoc J).toBase = h.toFanHom.finiteFanSchemeHom k := hbase
     have hnodal := hΔΦ.isNodalBoundaryTower_snoc k hΦ₀ hΔ σ hN hc e he hT
-    refine ⟨n + 1, _, T.snoc J, g, hnodal, hbase, ?_, ?_⟩
-    · exact h.radical_comap_toricBoundaryIdeal_of_iso k _ hΦ₀ _ _ hbase
-    · intro j
-      refine Fin.lastCases ?_ (fun j ↦ ?_) j
-      · refine ⟨Δ, hΔ, σ, h₀, hΔΦ, IsSubdivision.refl _, hc, ?_⟩
-        simpa only [IsSubdivision.toFanHom_refl, FanHom.finiteFanSchemeHom_id,
-          LineBundleClass.pullback_id, Fin.snoc_last, hlast] using congrFun hmarks (Fin.last n)
-      · obtain ⟨Γ, hΓ, τ, hτ, hΓΦ, hΔΩ, htwo, hclass⟩ := hclasses j
-        refine ⟨Γ, hΓ, τ, hτ, hΓΦ, F.trans hΔΩ, htwo, ?_⟩
-        have hj := congrFun hmarks j.castSucc
-        simp only [Fin.snoc_castSucc] at hj
-        rwa [hclass, LineBundleClass.pullback_comp, ← FanHom.finiteFanSchemeHom_comp,
-          ← IsSubdivision.toFanHom_trans F hΔΩ] at hj
+    refine ⟨n + 1, _, T.snoc J, g, hnodal, hbase', ?_, fun j ↦ ?_⟩
+    · exact h.radical_comap_toricBoundaryIdeal_of_iso k _ hΦ₀ _ _ hbase'
+    · obtain ⟨Γ, hΓ, τ, hτ, hΓΦ, G, hclass⟩ := hmarks j
+      exact ⟨Γ, hΓ, τ, ne_bot_of_card_toricRay_eq_two hτ, hΓΦ, G, hτ, hclass⟩
 
 /-- The morphism induced by a subdivision of nonempty regular surface fans
 is proper and birational, since it factors into blowups of boundary nodes. -/
