@@ -9,18 +9,17 @@ public import QPainleve.AlgebraicGeometry.Blowup.Exceptional.Class
 public import QPainleve.Geometry.Toric.BaseChange.Boundary.Basic
 public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Global
 
-import QPainleve.AlgebraicGeometry.Blowup.Smooth
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Integral
 import QPainleve.AlgebraicGeometry.IdealSheaf.Integral
-import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
+import QPainleve.Geometry.Toric.BaseChange.Point.Blowup.Basic
 
 /-!
 # Boundary divisors under a toric point blowup
 
 The new ray of a star subdivision at a two-dimensional cone cuts out the
 exceptional Cartier divisor of the blowup at the cone's distinguished point.
-This identifies the new ray divisor and its line bundle class under
-`exists_iso_blowup_starSubdivisionAlong`.
+The exceptional ideal comparison and its consequence for line bundle classes
+extend `exists_iso_blowup_starSubdivisionAlong` to the boundary ideal sheaves.
 -/
 
 public noncomputable section
@@ -35,19 +34,6 @@ namespace TauCeti.Toric.Fan
 universe u
 
 variable (k : Type u) [Field k]
-
-/-- The exceptional subscheme over a distinguished point of a regular toric surface is integral. -/
-theorem isIntegral_exceptional_distinguishedSection {N : Type u} {V : Type*}
-    [AddCommGroup N] [AddCommGroup V] [Module ℝ V] {i : N →+ V}
-    (Φ : Fan i) (hΦ : Φ.IsRegular) (σ : Φ.cones) (hN : Module.finrank ℤ N = 2) :
-    let I := (Φ.distinguishedSection (R := k) σ).ker
-    IsIntegral (I.comap I.blowupToBase).subscheme := by
-  dsimp only
-  have : SmoothOfRelativeDimension 2 (Φ.finiteFanSchemeToSpec k) :=
-    hN ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec (R := k) hΦ
-  rw [(Φ.distinguishedSection (R := k) σ).ker_eq_ker_fromSpecResidueField]
-  exact (Φ.finiteFanSchemeToSpec k).isIntegral_exceptional_blowup_of_closedPoint
-    (Φ.isClosed_singleton_distinguishedSection k σ)
 
 variable {N V : Type u} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {Φ : Fan i}
@@ -120,16 +106,8 @@ private theorem finiteFanSchemeHom_rayBoundaryChartPoint_starSubdivisionAlong
   let f := AddMonoidAlgebra.mapDomainAlgHom k k
     (dualSemigroupMap (Ψ).lattice Φ.lattice (F).toFanHom.latticeMap
       (F).toFanHom.realMap (F).toFanHom.map_lattice hmaps)
-  let d := facePointAlgebraHom Φ.lattice (⊤ : σ.val.Face) k
-  -- In the affine coordinate rings the two point maps contract prime ideals.
-  change PrimeSpectrum.comap f.toRingHom x = PrimeSpectrum.comap d.toRingHom
-    (IsLocalRing.closedPoint k)
-  rw [PrimeSpectrum.ext_iff, PrimeSpectrum.comap_asIdeal, PrimeSpectrum.comap_asIdeal]
-  simp only [IsLocalRing.closedPoint, IsLocalRing.maximalIdeal_eq_bot, ← RingHom.ker_eq_comap_bot]
-  have hd : Function.Surjective d.toRingHom := fun c ↦ ⟨algebraMap k _ c, d.commutes c⟩
-  have hmax := RingHom.ker_isMaximal_of_surjective d.toRingHom hd
-  refine (hmax.eq_of_le (PrimeSpectrum.comap f.toRingHom x).isPrime.ne_top ?_).symm
-  dsimp only [d]
+  apply (ker_facePointAlgebraHom_le_iff Φ.lattice (⊤ : σ.val.Face) k
+    (PrimeSpectrum.comap f.toRingHom x)).mp
   let hσ := Φ.isToricCone σ.property
   rw [← iSup_rayChartIdeal_eq_ker_facePointAlgebraHom k Φ.lattice hσ
     (isRegular_iff.1 hΦ _ σ.property) hfull]
@@ -152,9 +130,9 @@ private theorem finiteFanSchemeHom_rayBoundaryChartPoint_starSubdivisionAlong
 /-- In a regular rank-two fan, the new ray divisor of a star subdivision at a
 two-dimensional cone is the schematic inverse image of the reduced distinguished point. -/
 theorem comap_ker_distinguishedSection_eq_rayDivisorIdeal
-    (hN : Module.finrank ℤ N = 2) (hc : Nat.card (ToricRay σ.val) = 2) :
+    (hN : Module.finrank ℤ N = 2) (hc : Nat.card (ToricRay σ.val) = 2)
+    (e : (Ψ).finiteFanScheme k ≅ (I).blowup) (he : e.hom ≫ (I).blowupToBase = π) :
     (I).comap π = (Ψ).rayDivisorIdeal k hΨ ρ := by
-  obtain ⟨_, e, _, he, _⟩ := exists_iso_blowup_starSubdivisionAlong k hΦ σ hN hc
   let E := (I).comap (I).blowupToBase
   let q := (Ψ).rayBoundaryChartPoint (R := k) hΨ ρ
   let q' := CodimensionOnePoint.mapOfIsOpenImmersion e.hom q
@@ -187,7 +165,7 @@ theorem pullback_blowupExceptionalClass_starSubdivisionAlong
   apply (I).pullback_blowupExceptionalClass_of_comap_eq e.hom
     ((Ψ).isEffectiveCartier_rayDivisorIdeal k hΨ ρ)
   rw [← comap_comp, he]
-  exact comap_ker_distinguishedSection_eq_rayDivisorIdeal k hΦ σ h₀ hN hc
+  exact comap_ker_distinguishedSection_eq_rayDivisorIdeal k hΦ σ h₀ hN hc e he
 
 end
 
@@ -207,7 +185,7 @@ theorem exists_iso_blowup_starSubdivisionAlong_of_comap_eq
       g.hom ≫ I.blowupToBase = F.toFanHom.finiteFanSchemeHom k ≫ e.hom ∧
       LineBundleClass.pullback g.hom I.blowupExceptionalClass =
         (LineBundleClass.mk (Ω.isEffectiveCartier_rayDivisorIdeal k hΩ ρ).toInvertibleSheaf)⁻¹ := by
-  obtain ⟨_, d, _, hd, _⟩ := exists_iso_blowup_starSubdivisionAlong k hΦ σ hN hσ
+  obtain ⟨_, d, hd⟩ := exists_iso_blowup_starSubdivisionAlong k hΦ σ hN hσ
   refine ⟨d ≪≫ blowupIso e hI.symm, ?_, ?_⟩
   · rw [Iso.trans_hom, Category.assoc, blowupIso_hom_blowupToBase, ← Category.assoc, hd]
   · rw [Iso.trans_hom, ← LineBundleClass.pullback_comp,

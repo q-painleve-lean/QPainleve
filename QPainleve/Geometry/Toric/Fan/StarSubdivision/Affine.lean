@@ -54,14 +54,8 @@ private theorem mem_dualSemigroup_blowupCone_iff (j : Fin 2) (m : N →+ ℤ) :
   simp
 
 private theorem blowupCone_le (i : N →+ V) (j : Fin 2) : blowupCone b i j ≤ basisCone b i := by
-  refine Submodule.span_le.2 ?_
-  rintro _ ⟨x, hx, rfl⟩
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
-  rcases hx with rfl | rfl
-  · rw [map_add]
-    exact add_mem (PointedCone.subset_hull ⟨_, ⟨0, rfl⟩, rfl⟩)
-      (PointedCone.subset_hull ⟨_, ⟨1, rfl⟩, rfl⟩)
-  · exact PointedCone.subset_hull ⟨_, ⟨_, rfl⟩, rfl⟩
+  simpa only [blowupCone, basisCone, Set.image_insert_eq, Set.image_singleton, Set.range_comp]
+    using (Fan.basisChart_le (i := i) b j.rev)
 
 private def basisChar (j : Fin 2) : dualSemigroup hi (basisCone b i) :=
   ⟨(b.coord j).toAddMonoidHom, (mem_dualSemigroup_basisCone_iff hi b _).2
@@ -558,12 +552,8 @@ private theorem exists_range_starSubdivisionChart {σ : PointedCone ℝ V}
     (x : (Fan.starSubdivision hi (allRays hσ) hσ).finiteFanScheme k) :
     ∃ j, x ∈ Set.range ((Fan.starSubdivision hi (allRays hσ) hσ).affineChartι k
       (starSubdivisionChart hi hσ e j)) := by
-  let F := Fan.starSubdivision hi (allRays hσ) hσ
-  obtain ⟨κ, y, rfl⟩ := F.exists_affineChartι_apply_eq k x
-  obtain ⟨j, hj⟩ := exists_le_starSubdivisionChart hi hσ e κ
-  let h := F.isFaceOf_of_le (starSubdivisionChart hi hσ e j).property κ.property hj
-  refine ⟨j, faceAffineChartMap k hi h y, ?_⟩
-  rw [← Scheme.Hom.comp_apply, Fan.faceAffineChartMap_comp_affineChartι k]
+  exact (Fan.starSubdivision hi (allRays hσ) hσ).exists_mem_range_affineChartι_of_forall_le k
+    (starSubdivisionChart hi hσ e) (exists_le_starSubdivisionChart hi hσ e) x
 
 private theorem iSup_opensRange_reesChartMap :
     (⨆ j, (reesChartMap hi b k j).opensRange) = ⊤ := by

@@ -16,7 +16,8 @@ import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Subdivision
 import QPainleve.AlgebraicGeometry.IdealSheaf.Boundary.Cycle
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Picard
 import QPainleve.Geometry.Toric.Fan.Hirzebruch.Corner
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Fan.Smooth
+import QPainleve.Geometry.Toric.Fan.Projectivity
 import TauCeti.AlgebraicGeometry.Noetherian
 
 /-!
@@ -137,8 +138,7 @@ theorem exists_toric_or_hirzebruch_one_of_numbered_plane_boundary
   obtain ⟨B, hBover, hB⟩ := hnumber (Empty.elim : Empty → (E.subscheme ↘ S).smoothLocus)
   let : PrestableFamily (E.subscheme ↘ S) := hpre
   let : Nonempty Φ.cones := hc.nonempty_cones
-  let : X[Φ].IsProjectiveOver ℂ :=
-    Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc d
+  let : X[Φ].IsProjectiveOver ℂ := Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc d
   let : SmoothOfRelativeDimension 2 (X[Φ] ↘ S) := by
     rw [algebraicRealization_over]
     exact ((finrank_eq_card_basis d).trans (Fintype.card_fin 2)) ▸

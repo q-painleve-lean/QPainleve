@@ -90,7 +90,7 @@ local instance (Q : CompleteToricPresentation i₂ b₂ 4 L Empty) :
 
 local instance (Q : CompleteToricPresentation i₂ b₂ 4 L Empty) :
     Q.fan.algebraicRealization.IsProjectiveOver ℂ :=
-    Q.fan.isProjectiveOver_algebraicRealization_of_isComplete Q.regular Q.complete b₂
+  Q.fan.isProjectiveOver_algebraicRealization_of_isComplete Q.regular Q.complete b₂
 
 local instance (Q : CompleteToricPresentation i₂ b₂ 4 L Empty) :
     SmoothOfRelativeDimension 2 (Q.fan.algebraicRealization ↘ S) := by

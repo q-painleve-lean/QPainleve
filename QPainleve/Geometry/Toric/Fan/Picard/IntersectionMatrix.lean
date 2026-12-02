@@ -10,7 +10,7 @@ public import QPainleve.Geometry.Toric.Fan.Picard.StrictTransform
 public import QPainleve.AlgebraicGeometry.Chow.SurfaceIntersection
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Intersection
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Fan.Projectivity
 
 /-!
 # Boundary intersection matrices of internal toric blowups

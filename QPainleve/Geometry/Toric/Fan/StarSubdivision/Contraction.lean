@@ -7,13 +7,12 @@ module
 
 public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Factorization
 public import QPainleve.Geometry.Toric.Fan.Boundary.SelfIntersection
-public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Boundary
+public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Complex
 
-import QPainleve.Geometry.Toric.Fan.Point.Blowup
 import QPainleve.Geometry.Toric.Cone.Coordinates
 import QPainleve.Geometry.Toric.Fan.Boundary.Subdivision
 import QPainleve.Geometry.Toric.Fan.StarSubdivision.TwoDimensional
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Fan.Projectivity
 import QPainleve.Geometry.Toric.Fan.TwoDimensional
 
 /-!
@@ -31,7 +30,7 @@ curve, as in Cox, Little and Schenck, *Toric Varieties*, §10.4.
 public noncomputable section
 
 open PointedCone Module
-open AlgebraicGeometry CategoryTheory TauCeti.AlgebraicGeometry Scheme.IdealSheafData
+open AlgebraicGeometry CategoryTheory TauCeti.AlgebraicGeometry
 
 namespace TauCeti.Toric.Fan
 
@@ -88,14 +87,13 @@ theorem exists_iso_blowup_of_ray_self_intersection_neg_one
     exists_star_subdivision_of_ray_self_intersection_neg_one b hΦ hc r hself
   subst Φ
   have hN : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
-  obtain ⟨h₀, g, -, hg, -⟩ := exists_iso_blowup_starSubdivisionAlong ℂ hΨ σ hN hσ
+  obtain ⟨h₀, e, he, hExc⟩ :=
+    Ψ.exists_iso_blowup_distinguishedPointHom_starSubdivisionAlong hΨ σ hN hσ
   let hsub := Ψ.starSubdivisionAlong_isSubdivision hΨ σ.property h₀
   have hr' : Ψ.starSubdivisionAlongRay hΨ σ.property h₀ = r := Subtype.ext (Subtype.ext hr)
-  obtain ⟨e, he⟩ := hsub.toFanHom.exists_iso_blowup_distinguishedPointHom σ g hg
   refine ⟨Ψ, hΨ, hΨc, σ, hσ, hsub, e, he, ?_,
     hsub.radical_comap_boundaryIdeal_of_iso hc.nonempty_cones hΨc.nonempty_cones _ e he⟩
   rw [← Scheme.IdealSheafData.comap_comp, he, ← hr']
-  exact hsub.toFanHom.comap_ker_distinguishedPointHom_eq_rayBoundaryIdeal σ _ _
-    (comap_ker_distinguishedSection_eq_rayDivisorIdeal ℂ hΨ σ h₀ hN hσ)
+  exact hExc
 
 end TauCeti.Toric.Fan

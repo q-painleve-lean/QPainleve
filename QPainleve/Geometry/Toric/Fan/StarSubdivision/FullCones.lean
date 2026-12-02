@@ -32,24 +32,12 @@ variable {N V : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 local notation "C[" b "]" => hull ℝ (Set.range (i ∘ ⇑b))
 local notation "C[" b "," j "]" => hull ℝ {i (b 0 + b 1), i (b j)}
 
-private theorem basisChart_le (b : Basis (Fin 2) ℤ N) (j : Fin 2) :
-    C[b,j] ≤ C[b] := by
-  apply Submodule.span_le.mpr
-  rw [Set.insert_subset_iff, Set.singleton_subset_iff, map_add]
-  exact ⟨add_mem (subset_hull (Set.mem_range_self 0)) (subset_hull (Set.mem_range_self 1)),
-    subset_hull (Set.mem_range_self j)⟩
-
-private theorem basisCone_card (hi : IsIntegralLattice i) (b : Basis (Fin 2) ℤ N) :
-    Nat.card (ToricRay C[b]) = 2 := by
-  let e := toricRayEquivOfLinearIndependent (i ∘ b) (hi.linearIndependent_basis b) rfl
-  rw [Nat.card_congr e, Nat.card_fin]
-
 private theorem basisCone_eq_of_le (hΦ : Φ.IsRegular) {b d : Basis (Fin 2) ℤ N}
     (hb : C[b] ∈ Φ.cones) (hd : C[d] ∈ Φ.cones) (hle : C[b] ≤ C[d]) :
     C[b] = C[d] := by
   have hdim : Module.finrank ℤ N = 2 := by rw [Module.finrank_eq_card_basis b, Fintype.card_fin]
   exact congrArg Subtype.val (Φ.eq_of_le_fullCone hΦ (σ := ⟨_, hb⟩) (τ := ⟨_, hd⟩)
-    hdim (basisCone_card Φ.lattice b) hle)
+    hdim (Φ.lattice.card_toricRay_hull_basis b) hle)
 
 /-- Successively subdividing distinct basis cones gives a regular fan whose rays are
 the old rays together with the pairwise sums from those cones. Both new chart cones
@@ -68,7 +56,7 @@ theorem exists_starSubdivisionAlong_basis_list (hΦ : Φ.IsRegular)
   | nil => exact ⟨Φ, hΦ, .refl, by simp⟩
   | cons b B ih =>
     have hb := hmem b List.mem_cons_self
-    have hcard := basisCone_card Φ.lattice b
+    have hcard := Φ.lattice.card_toricRay_hull_basis b
     have hrest (d) (hd : d ∈ B) : C[d] ∈ Φ.cones := hmem d (List.mem_cons_of_mem _ hd)
     have hne (d) (hd : d ∈ B) : C[b] ≠ C[d] := fun h ↦
       (List.nodup_cons.mp hB).1 (List.mem_map.mpr ⟨d, hd, h.symm⟩)

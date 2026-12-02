@@ -8,7 +8,7 @@ module
 public import QPainleve.SignedClusterModularGroup.Realization.NumberedRays
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation
 
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Fan.Projectivity
 import QPainleve.LinearAlgebra.BilinearForm.Prod
 import QPainleve.SignedClusterModularGroup.Realization.NodalFiber
 import TauCeti.LinearAlgebra.Matrix.Dual
@@ -68,7 +68,7 @@ local notation "Fiber[" c "," M "]" =>
     (pointsEquiv ℂ (Fin r → ℤ) (Subtype.mk (Over.Hom.left c) (Over.w c))) M
 
 local instance instProjectiveFan : Q.fan.algebraicRealization.IsProjectiveOver ℂ :=
-    Q.fan.isProjectiveOver_algebraicRealization_of_isComplete Q.regular Q.complete b
+  Q.fan.isProjectiveOver_algebraicRealization_of_isComplete Q.regular Q.complete b
 
 local instance instSmoothFan : SmoothOfRelativeDimension 2 (Q.fan.algebraicRealization ↘ S) :=
   Q.smoothOfRelativeDimension_fan
