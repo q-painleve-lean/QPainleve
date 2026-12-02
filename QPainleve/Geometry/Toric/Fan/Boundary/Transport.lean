@@ -7,7 +7,6 @@ module
 
 public import QPainleve.Geometry.Toric.Fan.Boundary.Equiv
 public import QPainleve.Geometry.Toric.Fan.InternalBlowup
-public import QPainleve.Geometry.Toric.Fan.Scheme
 public import QPainleve.Geometry.Toric.Fan.TorusAction.Center
 
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
@@ -26,6 +25,11 @@ public section
 
 open AlgebraicGeometry CategoryTheory Multiplicative QPainleve.BlowupTower
 open Scheme.IdealSheafData
+
+local notation "boundaryTranslationAt[" F "," χ "]" =>
+  (CategoryTheory.Iso.symm (TauCeti.Toric.Fan.boundarySubschemeComplexIso F inferInstance) ≪≫
+    TauCeti.Toric.Fan.boundaryTranslation (Φ := F) ℂ χ ≪≫
+    TauCeti.Toric.Fan.boundarySubschemeComplexIso F inferInstance)
 
 namespace TauCeti.Toric.FanEquiv
 
@@ -66,14 +70,14 @@ include hdet in
 exactly when the target parameter times the translating character equals the source one. -/
 theorem comap_internalCenter_toricIso_eq_iff (ρ : Φ.Ray)
     (χ : Multiplicative (N' →+ ℤ) →* ℂˣ) (c d : ℂˣ) :
-    center[d₁,b',e.rayEquiv ρ,d].val.comap ((fD).hom ≫ (Ψ.boundaryTranslation χ).hom) =
+    center[d₁,b',e.rayEquiv ρ,d].val.comap ((fD).hom ≫ (boundaryTranslationAt[Ψ,χ]).hom) =
         center[d₀,b,ρ,c].val ↔
       d * χ (ofAdd (b'.detDualEquiv (e.rayEquiv ρ).primitiveGenerator).toAddMonoidHom) = c := by
   let a := χ (ofAdd (b'.detDualEquiv (e.rayEquiv ρ).primitiveGenerator).toAddMonoidHom)
-  have ht : center[d₁,b',e.rayEquiv ρ,d].val.comap (Ψ.boundaryTranslation χ).hom =
+  have ht : center[d₁,b',e.rayEquiv ρ,d].val.comap (boundaryTranslationAt[Ψ,χ]).hom =
       center[d₁,b',e.rayEquiv ρ,d * a].val := by
-    simpa only [a, comapEffectiveCartier_val, map_hom_eq_comap_inv, mul_div_cancel_right] using
-      (e.rayEquiv ρ).comap_internalCenter_boundaryTranslation_hom b' χ (d * a)
+    simpa only [a, mul_div_cancel_right] using
+      (e.rayEquiv ρ).comap_internalCenter_boundaryTranslation_complexComparison b' χ (d * a)
   rw [comap_comp, ht, e.comap_internalCenter_boundaryIso b b' hdet]
   constructor
   · intro h

@@ -32,7 +32,7 @@ variable {n : ℕ} [NeZero n] {L₀ L₁ : Type} [AddCommGroup L₀] [AddCommGro
 
 section BoundaryMarking
 
-variable {k : Type} [Field k] [IsSepClosed k] [Infinite k]
+variable {k : Type} [Field k] [IsSepClosed k]
   {X Y : Scheme} [IsIntegral X] [X.IsSeparated] [Y.IsSeparated]
   {T₀ T₁ : Over (Spec (.of k))} [Nonempty T₀.left] [Smooth T₀.hom]
   {P₀ : Point T₀ → MarkedSurface k n B₀ X} {P₁ : Point T₁ → MarkedSurface k n B₁ Y}

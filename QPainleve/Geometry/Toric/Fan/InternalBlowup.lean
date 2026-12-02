@@ -16,7 +16,6 @@ import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Split
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.Geometry.Toric.Fan.Smooth
-import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 
 /-!
 # Ordered internal blowups of a toric surface
@@ -108,6 +107,20 @@ def internalBlowupTower : Σ Y, WithBoundary (boundary).subschemeι n Y :=
 theorem internalBlowupTower_eq_alongBoundary :
     internalBlowupTower b s c =
       alongBoundary (boundary).subschemeι (fun j ↦ center[b,s j,c j]) := (rfl)
+
+/-- The fan-scheme comparison identifies the two ordered towers and their strict boundaries. -/
+theorem exists_isLift_internalBlowupTower_complexComparison :
+    let M := alongBoundary (Φ.toricBoundaryIdeal ℂ h₀).subschemeι
+      (fun j ↦ (s j).internalCenter b (c j))
+    let T := internalBlowupTower b s c
+    ∃ e : M.1 ≅ T.1, IsLift Φ.finiteFanSchemeComplexIso M.2.toTower T.2.toTower e ∧
+      M.2.boundaryι ≫ e.hom = (comparison).hom ≫ T.2.boundaryι := by
+  dsimp only
+  rw [internalBlowupTower_eq_alongBoundary b s c]
+  apply exists_isLift_alongBoundary Φ.finiteFanSchemeComplexIso (comparison)
+    (Φ.boundarySubschemeComplexIso_hom_subschemeι h₀).symm
+  intro j
+  simp only [comapEffectiveCartier_val, ← comap_comp, Iso.hom_inv_id, comap_id]
 
 /-- Reversing the ordered basis and inverting the center parameters gives the same
 ordered tower with strict boundary. In particular the equality retains the order of
@@ -308,25 +321,51 @@ theorem exists_iso_internalBlowupTower_split_at
         pullback e.hom (B.2.toTower.picardHom
           ((nil.snoc I).picardHom (a, fun _ ↦ x k), x ∘ k.succAbove)).toMul =
           ((A).2.toTower.picardHom (a, x)).toMul := by
-  let σ := Fin.cons (α := fun _ ↦ Fin (n + 1)) k k.succAbove
-  let J := fun l ↦ center[b,s (k.succAbove l),c (k.succAbove l)]
-  let J₀ := center[b,s k,c k]
-  have hmodel : internalBlowupTower b (s ∘ σ) (c ∘ σ) =
-      alongBoundary (boundary).subschemeι (Fin.cons J₀ J) := by
-    rw [internalBlowupTower_eq_alongBoundary]
-    exact congrArg (alongBoundary (boundary).subschemeι)
-      (Fin.comp_cons (fun l ↦ center[b,s l,c l]) k k.succAbove)
-  have hmove := exists_iso_internalBlowupTower_move_to_front b s c k h
-  dsimp only at hmove
-  rw [hmodel] at hmove
-  obtain ⟨e, he, heb, hep⟩ := hmove
-  obtain ⟨f, hf, hfb, hfp⟩ := exists_iso_alongBoundary_cons J₀ hI j hj J
-  refine ⟨e ≪≫ f, ?_, ?_, ?_⟩
-  · rw [Iso.trans_hom, Category.assoc, hf, he]
-  · simpa only [Iso.trans_hom, ← Category.assoc, heb] using hfb
-  · intro a x
-    rw [Iso.trans_hom, ← pullback_comp, hfp, ← Fin.comp_cons, hep]
+  rw [internalBlowupTower_eq_alongBoundary b s c]
+  exact exists_iso_alongBoundary_split_at (fun l ↦ center[b,s l,c l]) k
+    (fun l hl ↦ disjoint_centers b (s l) (s k) (c l) (c k) (h l hl)) hI j hj
 
 end Split
+
+section FanScheme
+
+universe u
+
+variable {k N : Type u} [Field k] {V : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
+  {i : N →+ V} {Φ : Fan i} [Nonempty Φ.cones]
+  (b : Module.Basis (Fin 2) ℤ N) {n : ℕ} (s : Fin n → Φ.Ray) (c : Fin n → kˣ)
+
+local notation "model" => alongBoundary
+  (Scheme.IdealSheafData.subschemeι (Fan.toricBoundaryIdeal k Φ inferInstance))
+  (fun j ↦ Ray.internalCenter b (s j) (c j))
+
+/-- The boundary tower at a sequence of binomial centers is a closed-point tower. -/
+theorem isClosedPointTower_alongBoundary_internalCenter :
+    IsClosedPointTower (Φ.finiteFanScheme k) (model).2.toTower := by
+  apply isClosedPointTower_alongBoundary
+  intro j
+  obtain ⟨p, hp, _, hker⟩ := (s j).exists_closedPoint_formallySmooth_internalCenter b (c j)
+  exact ⟨p, hp, hker⟩
+
+/-- The ordered blowups of a regular fan scheme at binomial centers are integral. -/
+theorem isIntegral_alongBoundary_internalCenter (hΦ : Φ.IsRegular) :
+    IsIntegral (model).1 := by
+  let f := Φ.finiteFanSchemeToSpec k
+  have : SmoothOfRelativeDimension 2 f :=
+    ((Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)) ▸
+      Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k hΦ
+  exact (isClosedPointTower_alongBoundary_internalCenter b s c).isIntegral f
+
+/-- The projection of the ordered blowups at binomial centers is a modification. -/
+theorem isModification_toBase_alongBoundary_internalCenter (hΦ : Φ.IsRegular) :
+    IsModification (model).2.toTower.toBase := by
+  let f := Φ.finiteFanSchemeToSpec k
+  have : SmoothOfRelativeDimension 2 f :=
+    ((Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)) ▸
+      Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k hΦ
+  exact (isClosedPointTower_alongBoundary_internalCenter b s c)
+    |>.isModification_of_smoothOfRelativeDimension_two f
+
+end FanScheme
 
 end TauCeti.Toric.Fan

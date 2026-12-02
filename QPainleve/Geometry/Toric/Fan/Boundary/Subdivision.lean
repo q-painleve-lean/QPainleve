@@ -15,7 +15,6 @@ import QPainleve.AlgebraicGeometry.IdealSheaf.VanishingIdeal
 import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus
 import QPainleve.AlgebraicGeometry.Morphisms.Pullback.IsoLocus
 import QPainleve.AlgebraicGeometry.Scheme.FunctionField
-import QPainleve.Geometry.Toric.Fan.Subdivision.Basic
 import QPainleve.Geometry.Toric.BaseChange.Boundary.Subdivision
 import TauCeti.Algebra.Bialgebra.MonoidAlgebra.Equiv
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange

@@ -12,7 +12,6 @@ import QPainleve.Geometry.Toric.Fan.Boundary.Node
 import QPainleve.Geometry.Toric.Fan.Boundary.Period
 import QPainleve.Geometry.Toric.Fan.CyclicOrder.Basic
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Pullback
-import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 
 /-!
 # Positive boundary numberings under toric refinement

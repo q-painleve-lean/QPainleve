@@ -11,7 +11,6 @@ public import QPainleve.Geometry.Toric.Fan.InternalBlowup
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Integral
 import QPainleve.AlgebraicGeometry.Morphisms.Modification.IsoLocus
 import QPainleve.Geometry.Toric.Fan.Boundary.Component
-import TauCeti.Geometry.Toric.Algebraic.Fan.Normal
 
 /-!
 # Ray primes of ordered toric blowups

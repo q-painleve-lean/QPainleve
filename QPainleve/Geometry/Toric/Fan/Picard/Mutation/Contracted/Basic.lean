@@ -12,7 +12,6 @@ public import QPainleve.Geometry.Toric.Fan.Picard.Mutation.Descent
 public import QPainleve.Geometry.Toric.Fan.Picard.Mutation.Ordered
 public import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
 
-import Mathlib.Analysis.Complex.Polynomial.Basic
 
 /-!
 # The marked elementary transformation on contracted toric pairs

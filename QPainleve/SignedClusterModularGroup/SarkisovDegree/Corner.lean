@@ -11,7 +11,6 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.Reorder
 public import QPainleve.Geometry.Toric.Fan.Birational
 public import QPainleve.Geometry.Toric.Fan.Boundary.InternalCenter
 public import QPainleve.Geometry.Toric.Fan.Ruling.Basic
-public import QPainleve.Geometry.Toric.Fan.Smooth
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.ToricLink
 
 import QPainleve.AlgebraicGeometry.Blowup.Point.Fiber

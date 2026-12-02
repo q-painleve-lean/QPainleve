@@ -7,7 +7,6 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Marking
 public import QPainleve.Geometry.Toric.Fan.Picard.NodalDescent
-public import QPainleve.Geometry.Toric.Fan.Smooth
 
 import QPainleve.AlgebraicGeometry.Morphisms.Smooth.Factorial
 

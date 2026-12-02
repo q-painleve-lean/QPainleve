@@ -10,7 +10,6 @@ public import QPainleve.Geometry.Toric.Fan.ProjectiveSpace.Intersection
 public import QPainleve.SignedClusterModularGroup.Examples.ElevenVertex
 public import TauCeti.AlgebraicGeometry.IntersectionNumber.ExceptionalCurve.Basic
 
-import Mathlib.Analysis.Complex.Polynomial.Basic
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Intersection
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Projective
 import QPainleve.AlgebraicGeometry.IntersectionNumber.ExceptionalCurve.Numerical
@@ -167,8 +166,10 @@ theorem classIntersectionNumber_planeBlowup_boundary (c : Fin 11 → ℂˣ) (j k
     rw [apply_ite (fun a : ℤ ↦ -a), neg_zero]
   have hp : Chow.classIntersectionNumber ℂ P (a j).1.toMul (a k).1.toMul = 1 := by
     simpa only [a, markedBoundaryMap_apply, rayDivisorToPicard_single, one_smul, toMul_ofMul]
-      using classIntersectionNumber_projectivePlane_rayBoundaryPoint b hi
-        (planeBoundaryRay j) (planeBoundaryRay k)
+      using ((Φ).classIntersectionNumber_rayBoundaryPoint_finiteFanSchemeComplexIso hΦ b
+        (planeBoundaryRay j) (planeBoundaryRay k)).symm.trans
+        (classIntersectionNumber_projectivePlane_rayBoundaryPoint ℂ b hi
+          (planeBoundaryRay j) (planeBoundaryRay k))
   simp only [hp, ha, strictClass_dot]
   fin_cases j <;> fin_cases k <;> decide
 

@@ -13,7 +13,6 @@ public import QPainleve.Geometry.Toric.Fan.Picard.StrictTransform
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Integral
 import QPainleve.AlgebraicGeometry.IdealSheaf.Integral
 import QPainleve.AlgebraicGeometry.Morphisms.Smooth.Factorial
-import QPainleve.Geometry.Toric.Fan.Smooth
 import QPainleve.LinearAlgebra.Dual.Cokernel
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 

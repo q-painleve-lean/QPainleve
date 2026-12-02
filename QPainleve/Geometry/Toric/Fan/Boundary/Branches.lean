@@ -8,7 +8,6 @@ module
 public import QPainleve.AlgebraicGeometry.Curves.Node.Conductor.Automorphism
 public import QPainleve.Geometry.Toric.Fan.Boundary.Normalization
 
-import Mathlib.Analysis.Complex.Polynomial.Basic
 import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus
 import QPainleve.Geometry.Toric.Fan.Boundary.Intersection
 import QPainleve.Geometry.Toric.Fan.Boundary.Node
@@ -53,9 +52,8 @@ private theorem fixes_distinguishedPointHom_of_comap_rayBoundaryIdeal_eq
   have hne : ρ.val ≠ τ.val := fun h ↦ hrt ((Φ.rayEquiv σ).symm.injective (Subtype.ext h))
   have hker : (Φ.distinguishedPointHom σ).ker.comap e.hom =
       (Φ.distinguishedPointHom σ).ker := by
-    rw [Φ.distinguishedPointHom_def,
-      ← Φ.sup_rayBoundaryIdeal_eq_ker_distinguishedPoint hΦ hdim hne σ
-        ρ.property τ.property, comap_sup, he, he]
+    rw [← Φ.sup_rayBoundaryIdeal_eq_ker_distinguishedPoint_complexComparison hΦ hdim hne σ
+      ρ.property τ.property, comap_sup, he, he]
   let f := Φ.distinguishedPointHom σ
   have : IsClosedImmersion f := Φ.isClosedImmersion_distinguishedPointHom σ
   have hs : (f.ker.support : Set X) = {f p} := by

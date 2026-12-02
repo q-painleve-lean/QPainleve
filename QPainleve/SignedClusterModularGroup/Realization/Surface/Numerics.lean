@@ -31,7 +31,7 @@ namespace QPainleve.SignedClusterModularGroup.MarkedSurface
 
 universe u
 
-variable {k : Type u} [Field k] [IsSepClosed k] [Infinite k] {n : ℕ} [NeZero n]
+variable {k : Type u} [Field k] [IsSepClosed k] {n : ℕ} [NeZero n]
   {L : Type u} [AddCommGroup L] {B : LinearMap.BilinForm ℤ L} {X : Scheme.{u}}
   (M : MarkedSurface k n B X) (hD : M.pair.hom.left.ker.IsEffectiveCartier)
 

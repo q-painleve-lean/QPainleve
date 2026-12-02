@@ -43,6 +43,7 @@ the effective classes in both directions. -/
 def cremonaIsometryGroup : Subgroup (B).isometryGroup :=
   MulAction.stabilizer _ K ⊓ MulAction.stabilizer _ (X.effectiveClasses : Set Pic)
 
+omit [Infinite k] in
 /-- Membership in the Cremona isometry group tests preservation of the canonical class
 and the image of the effective-class monoid. -/
 theorem mem_cremonaIsometryGroup_iff {g : (B).isometryGroup} :

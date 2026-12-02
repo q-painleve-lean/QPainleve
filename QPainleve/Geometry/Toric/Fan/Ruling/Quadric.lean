@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Fan.Boundary.Basic
 public import QPainleve.Geometry.Toric.Fan.Boundary.Equiv
 public import QPainleve.Geometry.Toric.Fan.Ruling.Basic
 public import QPainleve.Geometry.Toric.Fan.Ruling.Hirzebruch
@@ -16,7 +15,6 @@ import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.SymmetricAlgebr
 import QPainleve.Geometry.Toric.Fan.CyclicOrder.Basic
 import QPainleve.Geometry.Toric.Fan.Equiv
 import QPainleve.Geometry.Toric.Fan.HalfPlane
-import QPainleve.Geometry.Toric.Fan.Scheme
 import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.Segre
 import TauCeti.Geometry.Toric.Algebraic.Fan.Product.Isomorphism
 

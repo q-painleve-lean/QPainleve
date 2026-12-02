@@ -241,6 +241,17 @@ theorem functionFieldMap_finiteFanSchemeComplexIso_character (m : N →+ ℤ) :
     Φ.functionFieldMap_affineChartι_character ℂ σ a]
   exact Φ.functionFieldMap_additiveAffineToricChartι_character σ a
 
+/-- The inverse comparison of fan schemes carries native characters to their
+corresponding rational characters on the algebraic realization. -/
+theorem functionFieldMap_finiteFanSchemeComplexIso_inv_character (m : N →+ ℤ) :
+    Φ.finiteFanSchemeComplexIso.inv.functionFieldMap (Φ.functionFieldCharacter ℂ (ofAdd m)) =
+      Φ.character (ofAdd m) := by
+  rw [← Φ.functionFieldMap_finiteFanSchemeComplexIso_character m, ← CommRingCat.comp_apply,
+    ← Scheme.Hom.functionFieldMap_comp,
+    Scheme.Hom.functionFieldMap_congr Φ.finiteFanSchemeComplexIso.inv_hom_id,
+    Scheme.Hom.functionFieldMap_id]
+  rfl
+
 end ComplexComparison
 
 variable {N : Type} {V : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]

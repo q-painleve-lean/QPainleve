@@ -24,7 +24,9 @@ open TauCeti.AlgebraicGeometry
 
 namespace TauCeti.Toric.Fan
 
-variable {N : Type} {V : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
+section Character
+
+variable {N V : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {Φ : Fan i}
 
 /-- On a complete fan, the coefficients of a character's divisor determine the character. -/
@@ -35,6 +37,11 @@ theorem characterToRayDivisor_injective (hc : Φ.IsComplete) :
   apply Φ.character_eq_zero_of_nonneg_primitiveGenerator hc
   intro ρ
   exact le_of_eq (by simpa using (congrFun hm ρ).symm)
+
+end Character
+
+variable {N : Type} {V : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
+  {i : N →+ V} {Φ : Fan i}
 
 /-- For a complete regular fan, Picard rank plus lattice rank is the number of rays. -/
 theorem finrank_picard_add_finrank_eq_natCard_ray (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) :
@@ -59,7 +66,7 @@ end TauCeti.Toric.Fan
 
 namespace TauCeti.Toric.FanEquiv
 
-variable {N : Type} {N' V V' : Type*} [AddCommGroup N] [AddCommGroup N']
+variable {N N' V V' : Type*} [AddCommGroup N] [AddCommGroup N']
   [AddCommGroup V] [AddCommGroup V'] [Module ℝ V] [Module ℝ V']
   {i : N →+ V} {i' : N' →+ V'} {Φ : Fan i} {Ψ : Fan i'}
 

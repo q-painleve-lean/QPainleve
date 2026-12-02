@@ -64,6 +64,7 @@ local notation "B" => classIntersectionBilinForm k dim₂
 local notation "W(" D ")" => weilToLineBundleClassHom X D
 
 omit rational in
+omit [IsAlgClosed k] in
 private theorem exists_canonical_negative_component {D : SchemeWeilDivisor X} (hD : 0 ≤ D)
     (hneg : N(K,(W(D)).toMul) < 0) :
     ∃ q : CodimensionOnePoint X, N(K,P(q)) < 0 ∧

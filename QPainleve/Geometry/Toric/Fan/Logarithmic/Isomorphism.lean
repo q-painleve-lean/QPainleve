@@ -35,6 +35,16 @@ open AlgebraicGeometry CategoryTheory Multiplicative Module
 open QPainleve.BlowupTower TauCeti.AlgebraicGeometry
 open Scheme.IdealSheafData LineBundleClass
 
+local notation "translation[" F "," χ "]" =>
+  (CategoryTheory.Iso.symm (TauCeti.Toric.Fan.finiteFanSchemeComplexIso F) ≪≫
+    TauCeti.Toric.Fan.torusTranslationIso ℂ F χ ≪≫
+    TauCeti.Toric.Fan.finiteFanSchemeComplexIso F)
+
+local notation "boundaryTranslationAt[" F "," χ "]" =>
+  (CategoryTheory.Iso.symm (TauCeti.Toric.Fan.boundarySubschemeComplexIso F inferInstance) ≪≫
+    TauCeti.Toric.Fan.boundaryTranslation (Φ := F) ℂ χ ≪≫
+    TauCeti.Toric.Fan.boundarySubschemeComplexIso F inferInstance)
+
 namespace TauCeti.Toric.Fan.LogarithmicProjection
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V] {i : N →+ V}
@@ -55,7 +65,7 @@ classes its pullback is that of the lattice equivalence. -/
 theorem exists_ordered_toric_iso_model
     (f : FanEquiv A.fan B.fan) (χ : Multiplicative (N →+ ℤ) →* ℂˣ)
     (hf : A.hom.toRationalMap.comp
-      (f.toFanHom.algebraicMap ≫ (B.fan.torusTranslation χ).hom).toRationalMap =
+      (f.toFanHom.algebraicMap ≫ (translation[B.fan,χ]).hom).toRationalMap =
         B.hom.toRationalMap)
     (b : Basis (Fin 2) ℤ N) {Δ : Fan i} (hΔ : Δ.IsRegular) (H : Δ.IsSubdivision A.fan)
     {n : ℕ} (r : Fin n → Δ.Ray) (c : Fin n → ℂˣ) :
@@ -72,12 +82,12 @@ theorem exists_ordered_toric_iso_model
     ∀ (a : U.1 ≅ Z), a.hom ≫ A.hom = base[U] ≫ π[H] →
       D.comap a.hom = U.2.boundaryι.ker →
       ∃ g : U.1 ≅ W.1,
-        IsLift (asIso F.toFanHom.algebraicMap ≪≫ Δ'.torusTranslation χ)
+        IsLift (asIso F.toFanHom.algebraicMap ≪≫ translation[Δ',χ])
           U.2.toTower W.2.toTower g ∧
         (g.inv ≫ a.hom) ≫ B.hom = base[W] ≫ π[K] ∧
         D.comap (g.inv ≫ a.hom) = W.2.boundaryι.ker ∧
         U.2.boundaryι ≫ g.hom =
-          (F.algebraicBoundaryIso inferInstance inferInstance ≪≫ Δ'.boundaryTranslation χ).hom ≫
+          (F.algebraicBoundaryIso inferInstance inferInstance ≪≫ boundaryTranslationAt[Δ',χ]).hom ≫
             W.2.boundaryι ∧
         ∀ (d : Additive (LineBundleClass Δ'.algebraicRealization)) (x : Fin n → ℤ),
           pullback g.hom (W.2.toTower.picardHom (d, x)).toMul =
@@ -94,10 +104,10 @@ theorem exists_ordered_toric_iso_model
   let g : U.1 ≅ W.1 := u ≪≫ v
   have hg := hu.trans hv
   have hB : U.2.boundaryι ≫ g.hom =
-      (F.algebraicBoundaryIso h₀ h₁ ≪≫ Δ'.boundaryTranslation χ).hom ≫ W.2.boundaryι := by
+      (F.algebraicBoundaryIso h₀ h₁ ≪≫ boundaryTranslationAt[Δ',χ]).hom ≫ W.2.boundaryι := by
     dsimp only [g, U, W, r'] at huB hvB ⊢
     rw [Iso.trans_hom, Iso.trans_hom, reassoc_of% huB, hvB, Category.assoc]
-  have hproj : A.hom ≫ f.toFanHom.algebraicMap ≫ (B.fan.torusTranslation χ).hom = B.hom := by
+  have hproj : A.hom ≫ f.toFanHom.algebraicMap ≫ (translation[B.fan,χ]).hom = B.hom := by
     let : B.fan.algebraicRealization.IsSeparated := B.fan.isSeparated_algebraicRealization
     apply Scheme.Hom.toRationalMap_injective
     simpa only [Scheme.RationalMap.comp_toRationalMap, Scheme.Hom.toRationalMap_compHom] using hf
@@ -106,8 +116,9 @@ theorem exists_ordered_toric_iso_model
     rw [← FanHom.algebraicMap_comp, ← FanHom.algebraicMap_comp, f.toFanHom_comp_subdivision H]
   have htarget : g.hom ≫ base[W] ≫ π[K] = a.hom ≫ B.hom := by
     rw [hg.hom_toBase_assoc]
-    simp only [Iso.trans_hom, asIso_hom, Category.assoc]
-    rw [K.torusTranslation_hom_comp_algebraicMap, reassoc_of% hsub, ← reassoc_of% ha, hproj]
+    change base[U] ≫ F.toFanHom.algebraicMap ≫ (translation[Δ',χ]).hom ≫ π[K] = _
+    rw [K.conjugate_torusTranslation_hom_comp_algebraicMap, reassoc_of% hsub, ← reassoc_of% ha,
+      hproj]
   refine ⟨g, hg, ?_, ?_, hB, ?_⟩
   · rw [Category.assoc, ← htarget, Iso.inv_hom_id_assoc]
   · have hBinv := (Iso.eq_comp_inv g).mpr hB
@@ -115,6 +126,6 @@ theorem exists_ordered_toric_iso_model
       Scheme.Hom.ker_comp_of_isIso]
   · intro d x
     rw [hg.pullback_picardHom, Iso.trans_hom, asIso_hom, ← pullback_comp,
-      Δ'.pullback_torusTranslation_hom hΔ']
+      Δ'.pullback_conjugate_torusTranslation_hom ℂ hΔ' χ Δ'.finiteFanSchemeComplexIso]
 
 end TauCeti.Toric.Fan.LogarithmicProjection

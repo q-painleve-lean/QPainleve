@@ -14,7 +14,6 @@ import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Recovery
 import QPainleve.AlgebraicGeometry.Blowup.Tower.DistinctCentres
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
-import QPainleve.Geometry.Toric.Fan.FunctionField
 
 /-!
 # Recovering ordered internal models over a toric surface

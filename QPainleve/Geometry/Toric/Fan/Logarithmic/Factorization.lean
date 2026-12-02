@@ -5,14 +5,13 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.Geometry.Toric.BaseChange.Translation
 public import QPainleve.Geometry.Toric.Fan.Logarithmic.StarFactorization
 public import QPainleve.Geometry.Toric.Fan.Mutation.Resolution
-public import QPainleve.Geometry.Toric.Fan.TorusAction.Translation
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.IdealSheaf.VanishingIdeal
 import QPainleve.AlgebraicGeometry.RationalMap.Composition.Basic
-import QPainleve.Geometry.Toric.Fan.Scheme
 import TauCeti.Combinatorics.Quiver.Prefunctor
 
 /-!
@@ -44,9 +43,10 @@ local notation "X[" Φ "]" => Fan.algebraicRealization Φ
 local notation "toricMap[" Φ "," Ψ "]" =>
   Scheme.PartialIso.toRationalMap (Scheme.PartialIso.ofDenseOpenImmersions
     (Fan.denseTorusι Φ inferInstance) (Fan.denseTorusι Ψ inferInstance))
-local notation "isoMap[" e "," c "]" =>
+local notation "isoMap[" Ψ "," e "," c "]" =>
   Scheme.Hom.toRationalMap (FanHom.algebraicMap (FanEquiv.toFanHom e) ≫
-    Iso.hom (Fan.torusTranslation _ c))
+    Iso.hom (Iso.symm (Fan.finiteFanSchemeComplexIso Ψ) ≪≫ Fan.torusTranslationIso ℂ Ψ c ≪≫
+      Fan.finiteFanSchemeComplexIso Ψ))
 
 /-- A single allowed link of the toric Sarkisov factorization on a fixed lattice. -/
 inductive IsSarkisovLink : {Φ Ψ : Fan i} → (X[Φ] ⤏ X[Ψ]) → Prop
@@ -64,7 +64,7 @@ inductive IsSarkisovLink : {Φ Ψ : Fan i} → (X[Φ] ⤏ X[Ψ]) → Prop
   /-- A fan equivalence followed by a torus translation. -/
   | toricIso {Φ Ψ : Fan i} [Nonempty Ψ.cones]
       (e : FanEquiv Φ Ψ) (c : Multiplicative (N →+ ℤ) →* ℂˣ) :
-      IsSarkisovLink isoMap[e,c]
+      IsSarkisovLink isoMap[Ψ,e,c]
 
 /-- Every allowed link has dense image. -/
 theorem IsSarkisovLink.isDominant {Φ Ψ : Fan i} {f : X[Φ] ⤏ X[Ψ]}

@@ -12,7 +12,6 @@ public import QPainleve.Geometry.Toric.Fan.Smooth
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.Geometry.Toric.Fan.Boundary.Node
-import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 
 /-!
 # Projected centers of logarithmic toric resolutions

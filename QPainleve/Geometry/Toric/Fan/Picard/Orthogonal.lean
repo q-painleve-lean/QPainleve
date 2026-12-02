@@ -8,10 +8,8 @@ module
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Orthogonal
 public import QPainleve.Geometry.Toric.Fan.Picard.ChargeKernel
 public import QPainleve.Geometry.Toric.Fan.Picard.NodalDescent
-public import QPainleve.Geometry.Toric.Fan.Smooth
 
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.Data.Fin.Tuple.Reflection
 import QPainleve.Algebra.Cluster.ChargeKernel.Index
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Numerical
@@ -68,7 +66,7 @@ local notation "smoothZ" =>
   cast (congrArg (fun d ↦ SmoothOfRelativeDimension d fZ) hdim)
     (Φ.smoothOfRelativeDimension_algebraicRealizationStructureMap hΦ)
 local notation "A₁" =>
-  (@Chow.intersectionBilinForm ℂ _ _ Z inferInstance inferInstance inferInstance smoothZ)
+  (@Chow.intersectionBilinForm ℂ _ Z inferInstance inferInstance inferInstance smoothZ)
 local notation "S₁" => LinearMap.range (markedBoundaryMap hΦ s)
 
 variable {X Y : Scheme} [X.Over (Spec (.of ℂ))] [X.IsProjectiveOver ℂ] [IsIntegral X]

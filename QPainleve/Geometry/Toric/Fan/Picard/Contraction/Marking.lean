@@ -39,7 +39,7 @@ local notation "smoothZ" =>
       (fun m ↦ SmoothOfRelativeDimension m (Fan.algebraicRealizationStructureMap Φ)) rankTwo)
       (Fan.smoothOfRelativeDimension_algebraicRealizationStructureMap Φ hΦ))
 local notation "F" =>
-  LinearMap.BilinForm.prod (@intersectionBilinForm ℂ _ _ Z _ _ _ smoothZ)
+  LinearMap.BilinForm.prod (@intersectionBilinForm ℂ _ Z _ _ _ smoothZ)
     (-(dotProductBilin ℤ ℤ : LinearMap.BilinForm ℤ (Fin n → ℤ)))
 local notation "P(" R ")" =>
   Submodule.span ℤ ((fun ρ ↦ markedBoundaryMap hΦ s (Pi.single ρ 1)) '' R)

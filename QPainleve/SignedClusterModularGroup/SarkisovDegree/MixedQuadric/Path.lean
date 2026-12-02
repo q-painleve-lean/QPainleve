@@ -100,7 +100,8 @@ private theorem exists_mixed_quadric_path {F Ψ : Fan i} (hF : F.IsRegular)
   let mutation : SarkisovStep L M :=
     ⟨_, .mutation d ρ c hOpp, eq_of_heq hμ⟩
   have hIso : Fan.IsSarkisovLink τ.toFanHom.algebraicMap.toRationalMap := by
-    simpa only [Fan.torusTranslation_one, Iso.refl_hom, Category.comp_id] using
+    simpa only [Fan.torusTranslationIso_one, Iso.refl_trans, Iso.symm_self_id,
+      Iso.refl_hom, Category.comp_id] using
       (Fan.IsSarkisovLink.toricIso τ 1)
   let exchange : SarkisovStep M B :=
     ⟨_, hIso, by

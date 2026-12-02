@@ -153,10 +153,9 @@ theorem mutationComplementIso_comp_distinguishedPointHom (hΦ : Φ.IsRegular)
     exact (Φ.mutationFanConeEquiv b hv hp hn).monotone hτ
   have hker : ((Ψ).distinguishedPointHom σ').ker.comap ((e).hom ≫ (U₁).ι) =
       (Φ.distinguishedPointHom σ).ker.comap (U₀).ι := by
-    rw [(Ψ).distinguishedPointHom_def, Φ.distinguishedPointHom_def,
-      ← (Ψ).sup_rayBoundaryIdeal_eq_ker_distinguishedPoint hΨ hdim
+    rw [← (Ψ).sup_rayBoundaryIdeal_eq_ker_distinguishedPoint_complexComparison hΨ hdim
         ((r).injective.ne hne) σ' hρ' hτ',
-      ← Φ.sup_rayBoundaryIdeal_eq_ker_distinguishedPoint hΦ hdim hne σ hρ hτ]
+      ← Φ.sup_rayBoundaryIdeal_eq_ker_distinguishedPoint_complexComparison hΦ hdim hne σ hρ hτ]
     rw [comap_sup, comap_sup, Φ.comap_rayBoundaryIdeal_mutationComplementIso b hv hp hn c hΦ ρ,
       Φ.comap_rayBoundaryIdeal_mutationComplementIso b hv hp hn c hΦ τ]
   let f := (e).hom ≫ (U₁).ι

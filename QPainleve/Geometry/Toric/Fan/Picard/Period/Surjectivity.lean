@@ -15,7 +15,6 @@ import TauCeti.AlgebraicGeometry.LineBundle.BaseChange
 import TauCeti.AlgebraicGeometry.Scheme.DiscreteValuationStalk
 import TauCeti.AlgebraicGeometry.WeilDivisor.Scheme.PicZero
 import TauCeti.LinearAlgebra.Submodule.Primitive
-import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 
 /-!
 # Surjectivity of periods of ordered toric blowups

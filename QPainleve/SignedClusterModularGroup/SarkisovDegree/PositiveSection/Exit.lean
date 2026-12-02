@@ -10,7 +10,6 @@ public import QPainleve.Geometry.Toric.Fan.Ruling.Hirzebruch.InvariantFiber
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.Quadric.PreparedExit
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.BaseMultiplicity
-import QPainleve.Geometry.Toric.Fan.Smooth
 
 /-!
 # Exiting positive-section preparation

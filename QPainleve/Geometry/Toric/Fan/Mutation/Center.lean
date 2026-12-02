@@ -7,7 +7,6 @@ module
 
 public import QPainleve.Geometry.Toric.Fan.Boundary.InternalCenter
 public import QPainleve.Geometry.Toric.Fan.Mutation.Complement
-import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 
 /-!

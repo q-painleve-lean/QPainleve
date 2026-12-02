@@ -9,7 +9,6 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.AlongBoundary
 public import QPainleve.Geometry.Toric.Fan.InternalBlowup
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Pullback
-import QPainleve.Geometry.Toric.Fan.FunctionField
 import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
 
 /-!

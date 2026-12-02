@@ -20,7 +20,6 @@ import QPainleve.Geometry.Toric.Fan.Projectivity
 import QPainleve.Geometry.Toric.Fan.TorusAction.Branches
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
 import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
-import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.GroupTheory.FiniteAbelian.Duality
 import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
 

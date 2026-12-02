@@ -24,7 +24,7 @@ namespace QPainleve.SignedClusterModularGroup
 
 universe u
 
-variable {k : Type u} [Field k] [IsSepClosed k] [Infinite k] {n : ℕ} [NeZero n]
+variable {k : Type u} [Field k] [IsSepClosed k] {n : ℕ} [NeZero n]
   {L₀ L₁ : Type u} [AddCommGroup L₀] [AddCommGroup L₁]
   {B₀ : LinearMap.BilinForm ℤ L₀} {B₁ : LinearMap.BilinForm ℤ L₁}
   {X' X Y : Scheme.{u}} [IsIntegral X'] [IsIntegral X]

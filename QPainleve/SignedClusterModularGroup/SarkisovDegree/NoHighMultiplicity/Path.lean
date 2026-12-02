@@ -122,7 +122,8 @@ theorem exists_sarkisov_path_decrease_of_no_high_multiplicity
     let link : SarkisovStep A B :=
       { rationalMap := (τ[hr₀]).toRationalMap
         isSarkisovLink := by
-          simpa only [Fan.torusTranslation_one, Iso.refl_hom, Category.comp_id] using
+          simpa only [Fan.torusTranslationIso_one, Iso.refl_trans, Iso.symm_self_id,
+            Iso.refl_hom, Category.comp_id] using
             (Fan.IsSarkisovLink.toricIso exchange[hr₀] 1)
         comp_rationalMap := by
           rw [Scheme.RationalMap.comp_toRationalMap, Scheme.Hom.toRationalMap_compHom] }

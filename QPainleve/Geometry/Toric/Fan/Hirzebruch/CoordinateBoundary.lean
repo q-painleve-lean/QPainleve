@@ -131,7 +131,7 @@ theorem exists_hirzebruch_toric_boundary_sections_and_fibers (hc : Φ.IsComplete
   refine ⟨s, fun k ↦ by simp [s], hs, ?_, ?_⟩
   · rw [hs 0, hs 1, ← sup_eq_top_iff_disjoint_support]
     change I[0] ⊔ I[2] = ⊤
-    apply Φ.sup_rayBoundaryIdeal_eq_top hΦ
+    apply Φ.sup_rayBoundaryIdeal_eq_top_complexComparison hΦ
     rintro ⟨σ, h₀, h₂⟩
     have hpos : i (b 0) ∈ σ.val := by simpa [congrFun hr 0] using h₀ (r 0).primitiveGenerator_mem
     have hneg : -i (b 0) ∈ σ.val := by simpa [congrFun hr 2] using h₂ (r 2).primitiveGenerator_mem

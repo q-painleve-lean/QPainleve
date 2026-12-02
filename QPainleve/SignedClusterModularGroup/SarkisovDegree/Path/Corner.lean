@@ -11,7 +11,6 @@ public import QPainleve.Geometry.Toric.Fan.Logarithmic.Factorization
 public import QPainleve.Geometry.Toric.Fan.Ruling.Hirzebruch
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.Corner
 
-import Mathlib.Analysis.Complex.Polynomial.Basic
 import QPainleve.AlgebraicGeometry.Blowup.Tower.PlaneResolution
 import QPainleve.Geometry.Toric.Fan.Hirzebruch.CoordinateBoundary
 import QPainleve.Geometry.Toric.Fan.Hirzebruch.Incidence

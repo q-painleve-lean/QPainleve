@@ -100,6 +100,7 @@ theorem nonempty_cohomologyZero_canonicalComplement_pointBlowup
 
 variable [Infinite k] [IsIntegral X] [X.IsProjectiveOver k]
 
+omit [Infinite k] in
 /-- For an exceptional twist with coefficient `m ≤ 1`, the top-degree trace pairing on
 the blowup is perfect exactly when the pairing on the base line bundle is perfect.
 The trace on the blowup is transported by pullback of top differential forms. -/

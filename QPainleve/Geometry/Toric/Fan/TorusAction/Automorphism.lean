@@ -11,6 +11,7 @@ public import QPainleve.Geometry.Toric.Fan.TorusAction.InternalBlowup
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Automorphism
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Component
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Integral
+import QPainleve.Geometry.Toric.BaseChange.Fan.Map
 import QPainleve.Geometry.Toric.CharacterTorus.CenterAlignment
 import QPainleve.Geometry.Toric.Fan.Boundary.Automorphism
 import QPainleve.Geometry.Toric.Fan.Picard.Translation
@@ -51,6 +52,10 @@ local notation "component" ρ:arg =>
   Φ.algebraicBoundaryComponentι hΦ ρ
 local notation "a" ρ:arg => ((component ρ) ≫ j)
 local notation "Chars" => (Multiplicative (N →+ ℤ) →* ℂˣ)
+local notation "eX" => Fan.finiteFanSchemeComplexIso Φ
+local notation "eD" => Fan.boundarySubschemeComplexIso Φ inferInstance
+local notation "tX" χ:arg => (Iso.symm eX ≪≫ Fan.torusTranslationIso ℂ Φ χ ≪≫ eX)
+local notation "tD" χ:arg => (Iso.symm eD ≪≫ boundaryTranslation ℂ χ ≪≫ eD)
 local notation "m" k:arg => LinearMap.toAddMonoidHom (b.detDualEquiv (Ray.primitiveGenerator (s k)))
 
 /-- Automorphisms over the complex base of the ordered internal toric model that act
@@ -149,22 +154,23 @@ private theorem comap_rayBoundaryIdeal_of_isLift {e : X ≅ X} {g : Y ≅ Y}
     (comap_map_of_isClosedImmersion _ _)
 
 private theorem comap_ker_boundaryComponentι_of_translation {g : Y ≅ Y} (χ : Chars)
-    (hg : j ≫ g.hom = (boundaryTranslation χ).hom ≫ j) (ρ : Φ.Ray) :
+    (hg : j ≫ g.hom = (tD χ).hom ≫ j) (ρ : Φ.Ray) :
     (a ρ).ker.comap g.hom = (a ρ).ker := by
-  let d := boundaryTranslation (Φ := Φ) χ
-  let t := Φ.torusTranslation χ
+  let d := tD χ
+  let t := tX χ
   let k := component ρ
   let I := Φ.rayBoundaryIdeal hΦ ρ
   let l := (Φ.boundaryIdeal inferInstance).subschemeι
   have hk : k ≫ l = I.subschemeι := Φ.boundaryComponentι_comp_subschemeι_complexComparison hΦ ρ
   have ht : I.map t.hom = I := by
     calc
-      _ = (I.comap t.hom).map t.hom :=
-        congrArg (fun J ↦ J.map t.hom) (Φ.comap_rayBoundaryIdeal_torusTranslation_hom hΦ χ ρ).symm
+      _ = (I.comap t.hom).map t.hom := congrArg (fun J ↦ J.map t.hom)
+        (Φ.comap_rayBoundaryIdeal_conjugate_torusTranslation_hom hΦ χ ρ).symm
       _ = _ := by rw [map_comap_of_isClosedImmersion, Scheme.Hom.ker_eq_bot_of_isIso, sup_bot_eq]
   have hmap : k.ker.map d.hom = k.ker := by
     have h : (k.ker.map d.hom).map l = k.ker.map l := by
-      rw [← map_comp, boundaryTranslation_hom_subschemeι, map_comp, map_ker, hk, ker_subschemeι]
+      rw [← map_comp, boundarySubschemeComplexIso_translation_comp_subschemeι,
+        map_comp, map_ker, hk, ker_subschemeι]
       exact ht
     simpa only [comap_map_of_isClosedImmersion] using congrArg (fun J ↦ J.comap l) h
   have hfix : (a ρ ≫ g.hom).ker = (a ρ).ker := by
@@ -176,7 +182,7 @@ private theorem comap_ker_boundaryComponentι_of_translation {g : Y ≅ Y} (χ :
 
 private theorem existsUnique_lift_fixed_centres (χ : Chars) (hχ : ∀ k, χ (ofAdd (m k)) = 1) :
     ∃! g : internalBlowupPicardBoundaryAut b s c hΦ,
-      IsLift (Φ.torusTranslation χ) T T (g : Aut Y).asIso := by
+      IsLift (tX χ) T T (g : Aut Y).asIso := by
   obtain ⟨g, ⟨hg, hb, hPic⟩, -⟩ := exists_unique_internal_blowup_torus_translation b s hΦ
     χ c c (fun k ↦ by simp [hχ k])
   have hOver : g.hom ≫ p ≫ base = p ≫ base := by
@@ -193,7 +199,7 @@ private theorem existsUnique_lift_fixed_centres (χ : Chars) (hχ : ∀ k, χ (o
 /-- An ordered lift of a torus translation from an internal blowup tower to itself
 acts trivially on Picard classes and fixes each strict ray divisor. -/
 theorem mem_internalBlowupPicardBoundaryAut_of_isLift_torusTranslation
-    {χ : Chars} {g : Aut Y} (hg : IsLift (Φ.torusTranslation χ) T T g.asIso) :
+    {χ : Chars} {g : Aut Y} (hg : IsLift (tX χ) T T g.asIso) :
     g ∈ internalBlowupPicardBoundaryAut b s c hΦ := by
   have hcentres := (exists_isLift_internalBlowupTower_torusTranslation_iff b s c c χ).mp
     ⟨g.asIso, hg⟩
@@ -205,7 +211,7 @@ theorem mem_internalBlowupPicardBoundaryAut_of_isLift_torusTranslation
 
 private theorem existsUnique_translation_of_internalBlowupAut (hc : Φ.IsComplete)
     (g : internalBlowupPicardBoundaryAut b s c hΦ) :
-    ∃! χ : Chars, IsLift (Φ.torusTranslation χ) T T (g : Aut Y).asIso ∧
+    ∃! χ : Chars, IsLift (tX χ) T T (g : Aut Y).asIso ∧
       ∀ k, χ (ofAdd (m k)) = 1 := by
   let H := isClosedPointTower_internalBlowupTower b s c
   have hN : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
@@ -214,7 +220,8 @@ private theorem existsUnique_translation_of_internalBlowupAut (hc : Φ.IsComplet
   obtain ⟨e, ⟨he, hePic, heOver⟩, heUnique⟩ :=
     H.existsUnique_isLift_over_of_picard_trivial base (g : Aut Y).asIso g.property.2.1 g.property.1
   have : e.hom.IsOver (Spec (.of ℂ)) := ⟨heOver⟩
-  obtain ⟨χ, rfl, hUniq⟩ := Φ.existsUnique_torusTranslation_of_comap_rayBoundaryIdeal_eq hΦ hc e
+  obtain ⟨χ, rfl, hUniq⟩ :=
+    Φ.existsUnique_torusTranslation_of_rayBoundaryIdeal_complexComparison hΦ hc e
     (fun ρ ↦ comap_rayBoundaryIdeal_of_isLift b s c hΦ he ρ (by
       simpa only [ker_boundaryComponentι_internalBlowupTower] using g.property.2.2 ρ))
   refine ⟨χ, ⟨he, fun k ↦ ?_⟩, ?_⟩
@@ -222,9 +229,11 @@ private theorem existsUnique_translation_of_internalBlowupAut (hc : Φ.IsComplet
       (exists_isLift_internalBlowupTower_torusTranslation_iff b s c c χ).mp ⟨_, he⟩ k
     exact mul_left_cancel (hparam.trans (mul_one (c k)).symm)
   · intro ψ hψ
-    exact hUniq ψ (heUnique _ ⟨hψ.1, Φ.pullback_torusTranslation_hom hΦ ψ, by
+    have : (tX ψ).hom.IsOver (Spec (.of ℂ)) :=
+      inferInstanceAs ((Iso.inv eX ≫ (Φ.torusTranslationIso ℂ ψ).hom ≫ Iso.hom eX).IsOver _)
+    exact hUniq ψ (heUnique _ ⟨hψ.1, Φ.pullback_conjugate_torusTranslation_hom ℂ hΦ ψ eX, by
       simpa only [algebraicRealization_over] using
-        (HomIsOver.comp_over (f := (Φ.torusTranslation ψ).hom) (S := Spec (.of ℂ)))⟩)
+        (HomIsOver.comp_over (f := (tX ψ).hom) (S := Spec (.of ℂ)))⟩)
 
 private def detCharacterEquiv : N ≃+ (N →+ ℤ) :=
   (b.detDualEquiv.trans (addMonoidHomLequivInt ℤ).symm).toAddEquiv
@@ -264,7 +273,7 @@ private theorem translate_mem_iff (z : Multiplicative N →* ℂˣ) :
 
 private theorem existsUnique_lift_translation (z : Stabilizer) :
     ∃! g : internalBlowupPicardBoundaryAut b s c hΦ,
-      IsLift (Φ.torusTranslation (translate z.val)) T T (g : Aut Y).asIso :=
+      IsLift (tX (translate z.val)) T T (g : Aut Y).asIso :=
   existsUnique_lift_fixed_centres b s c hΦ _ ((translate_mem_iff b s _).mp z.property)
 
 private def liftTranslation : Stabilizer →* internalBlowupPicardBoundaryAut b s c hΦ where
@@ -272,18 +281,23 @@ private def liftTranslation : Stabilizer →* internalBlowupPicardBoundaryAut b 
   map_one' := by
     apply (existsUnique_lift_translation b s c hΦ 1).unique
       (existsUnique_lift_translation b s c hΦ 1).exists.choose_spec
-    simpa only [Subgroup.coe_one, MonoidHom.one_comp, torusTranslation_one, Aut.one_asIso]
-      using IsLift.refl T
+    simpa only [Subgroup.coe_one, MonoidHom.one_comp, torusTranslationIso_one, Iso.refl_trans,
+      Iso.symm_self_id, Aut.one_asIso] using IsLift.refl T
   map_mul' z w := by
     apply (existsUnique_lift_translation b s c hΦ (z * w)).unique
       (existsUnique_lift_translation b s c hΦ (z * w)).exists.choose_spec
     simp only [Subgroup.coe_mul, Aut.mul_asIso, MonoidHom.mul_comp]
-    rw [mul_comm (translate z.val), ← torusTranslation_trans]
+    rw [mul_comm (translate z.val)]
+    have hcomp (χ ψ : Chars) : tX (χ * ψ) = tX χ ≪≫ tX ψ := by
+      apply Iso.ext
+      simp only [← Φ.torusTranslationIso_trans ℂ χ ψ, Iso.trans_hom, Iso.symm_hom,
+        Category.assoc, Iso.hom_inv_id_assoc]
+    rw [hcomp]
     exact (existsUnique_lift_translation b s c hΦ w).exists.choose_spec.trans
       (existsUnique_lift_translation b s c hΦ z).exists.choose_spec
 
 private theorem liftTranslation_isLift (z : Stabilizer) :
-    IsLift (Φ.torusTranslation (translate z.val)) T T
+    IsLift (tX (translate z.val)) T T
       ((liftTranslation b s c hΦ z : internalBlowupPicardBoundaryAut b s c hΦ) : Aut Y).asIso :=
   (existsUnique_lift_translation b s c hΦ z).exists.choose_spec
 
@@ -330,7 +344,7 @@ translation, using the determinant to identify lattice vectors with torus expone
 theorem internalBlowupPicardBoundaryAutMulEquiv_isLift (hc : Φ.IsComplete)
     (z : Multiplicative (N ⧸ (rayChargeMap s).range) →* ℂˣ) :
     IsLift
-      (Φ.torusTranslation
+      (tX
         (z.comp ((Submodule.mkQ (rayChargeMap s).range).toAddMonoidHom.toMultiplicative.comp
           (b.detDualEquiv.trans (addMonoidHomLequivInt ℤ).symm).symm.toAddEquiv.toMultiplicative)))
       T T ((internalBlowupPicardBoundaryAutMulEquiv b s c hΦ hc z :

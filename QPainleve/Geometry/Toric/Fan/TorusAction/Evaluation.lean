@@ -12,6 +12,7 @@ import QPainleve.AlgebraicGeometry.Morphisms.Modification.IsoLocus
 import QPainleve.Geometry.Toric.Fan.Separated
 import QPainleve.RingTheory.IntegralClosure.Units
 import TauCeti.RingTheory.IntegralClosure.IntegrallyClosed
+import QPainleve.Geometry.Toric.Fan.TorusAction.FunctionField
 
 /-!
 # Equality of scaled character evaluations
@@ -26,6 +27,11 @@ public noncomputable section
 
 open AlgebraicGeometry CategoryTheory Multiplicative QPainleve.BlowupTower
 open TauCeti.AlgebraicGeometry
+
+local notation "translation[" F "," χ "]" =>
+  (CategoryTheory.Iso.symm (TauCeti.Toric.Fan.finiteFanSchemeComplexIso F) ≪≫
+    TauCeti.Toric.Fan.torusTranslationIso ℂ F χ ≪≫
+    TauCeti.Toric.Fan.finiteFanSchemeComplexIso F)
 
 namespace TauCeti.Toric.Fan
 
@@ -102,14 +108,15 @@ private theorem existsUnique_character_scale_of_eq_scaled_characters
   exact ⟨χ, (hiff χ).mp hχ, fun ψ hψ ↦ huniq ψ ((hiff ψ).mpr hψ)⟩
 
 private theorem functionFieldMap_comp_torusTranslation_iff (χ : Chars) :
-    f = g ≫ (Φ.torusTranslation χ).hom ↔ ∀ a,
+    f = g ≫ (translation[Φ,χ]).hom ↔ ∀ a,
       f.functionFieldMap (Φ.character a) =
         algebraMap ℂ W.functionField (χ a : ℂ) * g.functionFieldMap (Φ.character a) := by
   have hp (a : Multiplicative (N →+ ℤ)) :
-      (g ≫ (Φ.torusTranslation χ).hom).functionFieldMap (Φ.character a) =
+      (g ≫ (translation[Φ,χ]).hom).functionFieldMap (Φ.character a) =
         algebraMap ℂ W.functionField (χ a : ℂ) * g.functionFieldMap (Φ.character a) := by
     rw [Scheme.Hom.functionFieldMap_comp, CommRingCat.comp_apply,
-      Φ.functionFieldMap_torusTranslation_character, map_mul, g.functionFieldMap_algebraMap ℂ]
+      Φ.functionFieldMap_conjugate_torusTranslation_character, map_mul,
+      g.functionFieldMap_algebraMap ℂ]
   constructor
   · rintro rfl
     exact hp
@@ -117,7 +124,7 @@ private theorem functionFieldMap_comp_torusTranslation_iff (χ : Chars) :
     apply Scheme.Hom.ext_of_functionFieldMap_eq S
     apply CommRingCat.hom_ext
     have he := Φ.functionFieldAlgHom_ext (f := f.functionFieldAlgHom ℂ)
-      (g := (g ≫ (Φ.torusTranslation χ).hom).functionFieldAlgHom ℂ) fun a ↦ by
+      (g := (g ≫ (translation[Φ,χ]).hom).functionFieldAlgHom ℂ) fun a ↦ by
         simpa only [Scheme.Hom.functionFieldAlgHom_apply] using (h a).trans (hp a).symm
     ext a
     simpa only [Scheme.Hom.functionFieldAlgHom_apply] using DFunLike.congr_fun he a
@@ -130,7 +137,7 @@ theorem existsUnique_comp_torusTranslation_of_eq_scaled_characters
     (c d : Fin n → ℂˣ)
     (h : ∀ j, f.functionFieldMap (C (d j : ℂ) * Φ.character (m j)) =
       g.functionFieldMap (C (c j : ℂ) * Φ.character (m j))) :
-    ∃! χ : Chars, f = g ≫ (Φ.torusTranslation χ).hom ∧ ∀ j, d j * χ (m j) = c j := by
+    ∃! χ : Chars, f = g ≫ (translation[Φ,χ]).hom ∧ ∀ j, d j * χ (m j) = c j := by
   obtain ⟨χ, hχ, huniq⟩ := existsUnique_character_scale_of_eq_scaled_characters b s hindex c d h
   refine ⟨χ, ⟨(functionFieldMap_comp_torusTranslation_iff χ).mpr hχ, ?_⟩,
     fun ψ hψ ↦ huniq ψ ((functionFieldMap_comp_torusTranslation_iff ψ).mp hψ.1)⟩
@@ -161,7 +168,7 @@ theorem existsUnique_isLift_of_eq_scaled_characters_of_dominant
              ∀ j, (g ≫ π d).functionFieldMap (C (d j : ℂ) * Φ.character (m j)) =
                (f ≫ π c).functionFieldMap (C (c j : ℂ) * Φ.character (m j))) :
     ∃! χ : Multiplicative (N →+ ℤ) →* ℂˣ, ∃ t : Y c ≅ Y d,
-      IsLift (Φ.torusTranslation χ) (T c) (T d) t ∧ f ≫ t.hom = g := by
+      IsLift (translation[Φ,χ]) (T c) (T d) t ∧ f ≫ t.hom = g := by
   have := isModification_internalBlowupTower_toBase b s c hΦ
   have := isModification_internalBlowupTower_toBase b s d hΦ
   let : W.Over S := ⟨f ≫ π c ≫ Φ.algebraicRealizationStructureMap⟩
@@ -171,8 +178,8 @@ theorem existsUnique_isLift_of_eq_scaled_characters_of_dominant
     existsUnique_comp_torusTranslation_of_eq_scaled_characters b s hindex c d heval
   obtain ⟨t, ht⟩ := (exists_isLift_internalBlowupTower_torusTranslation_iff b s c d χ).mpr hcenters
   have hproj {ψ : Multiplicative (N →+ ℤ) →* ℂˣ} {t' : Y c ≅ Y d}
-      (ht' : IsLift (Φ.torusTranslation ψ) (T c) (T d) t') :
-      (f ≫ t'.hom) ≫ π d = (f ≫ π c) ≫ (Φ.torusTranslation ψ).hom := by
+      (ht' : IsLift (translation[Φ,ψ]) (T c) (T d) t') :
+      (f ≫ t'.hom) ≫ π d = (f ≫ π c) ≫ (translation[Φ,ψ]).hom := by
     simp only [Category.assoc, ht'.hom_toBase]
   refine ⟨χ, ⟨t, ht, (π d).eq_of_comp_eq_of_isModification ((hproj ht).trans hχ.symm)⟩, ?_⟩
   rintro ψ ⟨t', ht', hfg⟩
@@ -195,7 +202,7 @@ theorem existsUnique_isLift_of_eq_scaled_characters (hΦ : Φ.IsRegular)
          have := isModification_internalBlowupTower_toBase b s d hΦ
          ∀ j, (e'.hom ≫ π d).functionFieldMap (C (d j : ℂ) * Φ.character (m j)) =
            (e.hom ≫ π c).functionFieldMap (C (c j : ℂ) * Φ.character (m j))) :
-    ∃! χ : Chars, IsLift (Φ.torusTranslation χ) (T c) (T d) (e.symm.trans e') := by
+    ∃! χ : Chars, IsLift (translation[Φ,χ]) (T c) (T d) (e.symm.trans e') := by
   obtain ⟨χ, ⟨t, ht, he⟩, huniq⟩ :=
     existsUnique_isLift_of_eq_scaled_characters_of_dominant b s hΦ c d hindex hover h
   have het : e.symm.trans e' = t := by

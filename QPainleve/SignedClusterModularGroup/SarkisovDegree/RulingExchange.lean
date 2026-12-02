@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Fan.FunctionField
 public import QPainleve.Geometry.Toric.Fan.Picard.Homaloidal
 public import QPainleve.Geometry.Toric.Fan.Picard.Quadric
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.ElementaryTransform

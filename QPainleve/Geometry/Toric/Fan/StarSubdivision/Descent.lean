@@ -8,7 +8,6 @@ module
 public import QPainleve.Geometry.Toric.Fan.Picard.Complexity
 public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Contraction
 
-import Mathlib.Analysis.Complex.Polynomial.Basic
 import QPainleve.AlgebraicGeometry.Blowup.Descent
 import QPainleve.AlgebraicGeometry.Blowup.Exceptional.FirstKind
 import QPainleve.AlgebraicGeometry.Blowup.Intersection
@@ -125,12 +124,12 @@ local notation "π" => blowupToBase I
 local notation "E" => Scheme.IdealSheafData.comap I π
 
 private theorem exists_exceptional_ray_of_pointBlowup
-    (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (hp : IsClosed ({p} : Set X))
+    (b : Basis (Fin 2) ℤ N) (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (hp : IsClosed ({p} : Set X))
     (e : Φ.algebraicRealization ≅ (I).blowup) (he : e.hom ≫ π ≫ f = s[Φ])
     (hle : (((E).comap e.hom).support : Set Φ.algebraicRealization) ⊆
       (Φ.boundaryIdeal hc.nonempty_cones).support) :
     ∃ r : Φ.Ray, (E).comap e.hom = Φ.rayBoundaryIdeal hΦ r ∧
-      Φ.rayBoundarySelfIntersection hΦ r = -1 := by
+      Φ.rayBoundarySelfIntersectionOfComplete ℂ hΦ hc b r = -1 := by
   let : (I).blowup.Over S := ⟨π ≫ f⟩
   let : e.hom.IsOver S := ⟨he⟩
   have : Smooth f := SmoothOfRelativeDimension.smooth 2 f
@@ -144,12 +143,15 @@ private theorem exists_exceptional_ray_of_pointBlowup
     (hr.symm ▸ Φ.isEffectiveCartier_rayBoundaryIdeal hΦ r)
   rw [mk_toInvertibleSheaf_congr _ (Φ.isEffectiveCartier_rayBoundaryIdeal hΦ r) hr] at hclass
   have hproj : (I).blowup.IsProjectiveOver ℂ := (I).isProjectiveOver_blowup_of_isNoetherianRing ℂ
+  have := Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.hom
   refine ⟨r, hr, ?_⟩
   let K := (Φ.isEffectiveCartier_rayBoundaryIdeal hΦ r).toInvertibleSheaf
   have hprime : (LineBundleClass.mk K)⁻¹ = primeDivisorClass (Φ.rayBoundaryPoint hΦ r) := by
     dsimp only [K]
     rw [primeDivisorClass_def, mk_toInvertibleSheaf_congr _ _ (Φ.rayBoundaryIdeal_def hΦ r)]
-  rw [rayBoundarySelfIntersection_def, ← hprime, ← hclass, ← pullback_inv,
+  rw [rayBoundarySelfIntersectionOfComplete_def ℂ,
+    Φ.classIntersectionNumber_rayBoundaryPoint_finiteFanSchemeComplexIso hΦ b r r,
+    ← hprime, ← hclass, ← pullback_inv,
     Chow.classIntersectionNumber_pullback_of_isIso ℂ e.hom]
   simpa only [blowupExceptionalClass_def, pullback_one, one_mul, zpow_one,
     Chow.classIntersectionNumber_one_left, zero_sub, mul_one] using
@@ -189,7 +191,7 @@ private theorem exists_baseIso_of_exceptional_ray
     (hp : IsClosed ({p} : Set X)) (e : Φ.algebraicRealization ≅ (I).blowup)
     (hover : e.hom ≫ π ≫ f = s[Φ])
     (r : Φ.Ray) (hr : (E).comap e.hom = Φ.rayBoundaryIdeal hΦ r)
-    (hsq : Φ.rayBoundarySelfIntersection hΦ r = -1) :
+    (hsq : Φ.rayBoundarySelfIntersectionOfComplete ℂ hΦ hc b r = -1) :
     ∃ (Ψ : Fan i) (_ : Ψ.IsRegular) (_ : Ψ.IsComplete) (h : Φ.IsSubdivision Ψ)
       (g : X ≅ Ψ.algebraicRealization),
       e.hom ≫ π ≫ g.hom = h.toFanHom.algebraicMap ∧ g.hom ≫ s[Ψ] = f := by
@@ -258,7 +260,7 @@ theorem exists_toric_base_of_pointBlowup (b : Basis (Fin 2) ℤ N)
       (Φ.boundaryIdeal hc.nonempty_cones).support := by
     rw [← hD, support_comap, support_comap, support_comap, support_comap]
     exact Set.preimage_mono (Set.preimage_mono hle)
-  obtain ⟨r, hr, hs⟩ := exists_exceptional_ray_of_pointBlowup hΦ hc hp e hover hE
+  obtain ⟨r, hr, hs⟩ := exists_exceptional_ray_of_pointBlowup b hΦ hc hp e hover hE
   obtain ⟨Ψ, hΨ, hc', h, g, hcomm, hg⟩ := exists_baseIso_of_exceptional_ray b hΦ hc hp e
     hover r hr hs
   have hg' : g.inv ≫ f = s[Ψ] := by rw [← hg, Iso.inv_hom_id_assoc]

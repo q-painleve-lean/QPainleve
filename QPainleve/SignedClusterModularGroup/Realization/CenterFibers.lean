@@ -47,6 +47,7 @@ variable {T : Over (Spec (CommRingCat.of k))} {Y : Scheme.{u}} [Y.IsSeparated]
 
 variable [Smooth D[k,A].X.hom]
 
+omit [Infinite k] in
 /-- Two realizations have equal independent X maps if their target evaluations pull back
 to the same rational map on the source surface at each rational center of a common
 nonempty open. The source charts need only be dominant rational maps, with evaluation

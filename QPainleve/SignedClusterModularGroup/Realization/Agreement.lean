@@ -26,6 +26,16 @@ public section
 open AlgebraicGeometry CategoryTheory DihedralGroup Multiplicative
 open TauCeti QPainleve.BlowupTower TauCeti.AlgebraicGeometry TauCeti.Toric
 
+local notation "translation[" F "," χ "]" =>
+  (CategoryTheory.Iso.symm (TauCeti.Toric.Fan.finiteFanSchemeComplexIso F) ≪≫
+    TauCeti.Toric.Fan.torusTranslationIso ℂ F χ ≪≫
+    TauCeti.Toric.Fan.finiteFanSchemeComplexIso F)
+
+local notation "boundaryTranslationAt[" F "," χ "]" =>
+  (CategoryTheory.Iso.symm (TauCeti.Toric.Fan.boundarySubschemeComplexIso F inferInstance) ≪≫
+    TauCeti.Toric.Fan.boundaryTranslation (Φ := F) ℂ χ ≪≫
+    TauCeti.Toric.Fan.boundarySubschemeComplexIso F inferInstance)
+
 namespace QPainleve.SignedClusterModularGroup
 
 open MarkedSurface (surfaceIso boundaryIso)
@@ -102,14 +112,14 @@ include p q in
 private theorem boundaryCycleAction_eq_one_of_translation
     (e : P.pair ≅ Q.pair) (hc : Φ.IsComplete)
     {χ : Multiplicative (N →+ ℤ) →* ℂˣ} {t : (Model[b,s,c]).1 ≅ (Model[b,s,d]).1}
-    (ht : IsLift (Φ.torusTranslation χ) (Model[b,s,c]).2.toTower (Model[b,s,d]).2.toTower t)
+    (ht : IsLift (translation[Φ,χ]) (Model[b,s,c]).2.toTower (Model[b,s,d]).2.toTower t)
     (he : p.projection ≫ (surfaceIso e).hom = t.hom ≫ q.projection) :
     letI : PrestableFamily (P.boundary ↘ S) := P.prestable
     letI : PrestableFamily (Q.boundary ↘ S) := Q.prestable
     (boundaryIso e).boundaryCycleAction P.cycle Q.cycle = 1 := by
   let : PrestableFamily (P.boundary ↘ S) := P.prestable
   let : PrestableFamily (Q.boundary ↘ S) := Q.prestable
-  let τ := Fan.boundaryTranslation (Φ := Φ) χ
+  let τ := boundaryTranslationAt[Φ,χ]
   have : IsClosedImmersion Q.pair.hom.left := Q.closedImmersion
   have hτ := Fan.commSq_boundaryTranslation_of_isLift b s c d p.boundary_comp q.boundary_comp
     (MarkedSurface.boundaryIso_hom_comp e) ht he

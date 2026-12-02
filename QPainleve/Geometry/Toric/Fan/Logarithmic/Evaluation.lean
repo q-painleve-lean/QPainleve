@@ -25,6 +25,16 @@ public section
 open AlgebraicGeometry CategoryTheory Module Multiplicative
 open QPainleve.Cluster TauCeti.LaurentRing
 
+local notation "translation[" F "," χ "]" =>
+  (CategoryTheory.Iso.symm (TauCeti.Toric.Fan.finiteFanSchemeComplexIso F) ≪≫
+    TauCeti.Toric.Fan.torusTranslationIso ℂ F χ ≪≫
+    TauCeti.Toric.Fan.finiteFanSchemeComplexIso F)
+
+local notation "boundaryTranslationAt[" F "," χ "]" =>
+  (CategoryTheory.Iso.symm (TauCeti.Toric.Fan.boundarySubschemeComplexIso F inferInstance) ≪≫
+    TauCeti.Toric.Fan.boundaryTranslation (Φ := F) ℂ χ ≪≫
+    TauCeti.Toric.Fan.boundarySubschemeComplexIso F inferInstance)
+
 namespace TauCeti.Toric.FanEquiv
 
 open Fan Scheme.RationalMap Scheme.IdealSheafData
@@ -52,13 +62,13 @@ theorem comp_xEvaluation_of_resolved_toric_iso (e : FanEquiv Φ Ψ)
     (hray : ∀ j, e.rayEquiv (s (σ j)) = t j)
     (hdet : ∀ x y, b'.detDualEquiv (e.latticeEquiv x) (e.latticeEquiv y) = b.detDualEquiv x y)
     (hc : ∀ j, (center[dΨ,b',t j,d (ofAdd (Pi.single j 1))]).comap
-      ((e.algebraicBoundaryIso hΦ₀ hΨ₀).hom ≫ (Ψ.boundaryTranslation χ).hom) =
+      ((e.algebraicBoundaryIso hΦ₀ hΨ₀).hom ≫ (boundaryTranslationAt[Ψ,χ]).hom) =
         center[dΦ,b,s (σ j),c (ofAdd (Pi.single (σ j) 1))])
     {Z : Scheme} [IsIntegral Z]
     (p : Z ⟶ Φ.algebraicRealization) [IsDominant p]
     (q : Z ⟶ Ψ.algebraicRealization)
     (hpq : p.toRationalMap.comp
-      (e.toFanHom.algebraicMap ≫ (Ψ.torusTranslation χ).hom).toRationalMap = q.toRationalMap)
+      (e.toFanHom.algebraicMap ≫ (translation[Ψ,χ]).hom).toRationalMap = q.toRationalMap)
     (B : SkewExchangeMatrix ι)
     (hB : B.matrix = chargeExchangeMatrix b.detDualEquiv.toLinearMap (rayChargeMap s)) :
     letI : q.toRationalMap.IsDominant := hpq ▸ inferInstance

@@ -18,7 +18,6 @@ import QPainleve.Geometry.Toric.Fan.Logarithmic.Isomorphism
 import QPainleve.Geometry.Toric.Fan.Logarithmic.Morphism
 import QPainleve.Geometry.Toric.Fan.Logarithmic.OrderedStarPath
 import QPainleve.Geometry.Toric.Fan.Logarithmic.ResolvedMutation
-import QPainleve.Geometry.Toric.Fan.Scheme
 import QPainleve.Geometry.Toric.Fan.Separated
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
 
@@ -38,6 +37,11 @@ public noncomputable section
 
 open AlgebraicGeometry CategoryTheory PointedCone
 open QPainleve.BlowupTower TauCeti.AlgebraicGeometry
+
+local notation "translation[" F "," χ "]" =>
+  (CategoryTheory.Iso.symm (TauCeti.Toric.Fan.finiteFanSchemeComplexIso F) ≪≫
+    TauCeti.Toric.Fan.torusTranslationIso ℂ F χ ≪≫
+    TauCeti.Toric.Fan.finiteFanSchemeComplexIso F)
 
 namespace TauCeti.Toric.Fan.LogarithmicProjection
 
@@ -168,7 +172,8 @@ private theorem exists_model_of_starStep [IsIntegral Z] [Z.IsProjectiveOver ℂ]
   let W : OrderedToricModel B m :=
     ⟨U.fan, U.regular, H, U.basis, U.rays, U.parameters, U.iso, hH, U.pole_eq⟩
   refine ⟨W, ⟨⟨(𝟙 X[U.fan] : X[U.fan] ⟶ X[U.fan]).toRationalMap, ?_, ?_⟩⟩⟩
-  · simpa only [FanEquiv.toFanHom_refl, FanHom.algebraicMap_id, Fan.torusTranslation_one,
+  · simpa only [FanEquiv.toFanHom_refl, FanHom.algebraicMap_id,
+    Fan.torusTranslationIso_one, Iso.refl_trans, Iso.symm_self_id,
       Iso.refl_hom, Category.id_comp] using
         IsSarkisovLink.toricIso (FanEquiv.refl U.fan) 1
   · simp only [Scheme.RationalMap.comp_toRationalMap, Scheme.Hom.toRationalMap_compHom,
@@ -279,7 +284,7 @@ theorem exists_model_of_iso [IsIntegral Z]
     (U : OrderedToricModel A m) (f : FanEquiv A.fan B.fan)
     (χ : Multiplicative (N →+ ℤ) →* ℂˣ)
     (h : A.hom.toRationalMap.comp
-      (f.toFanHom.algebraicMap ≫ (B.fan.torusTranslation χ).hom).toRationalMap =
+      (f.toFanHom.algebraicMap ≫ (translation[B.fan,χ]).hom).toRationalMap =
         B.hom.toRationalMap) :
     let Θ := U.fan.mapEquiv B.fan.lattice f.latticeEquiv
     let F := U.fan.mapEquivIso B.fan.lattice f.latticeEquiv
@@ -293,7 +298,7 @@ theorem exists_model_of_iso [IsIntegral Z]
       (hP : D.comap e.hom = T.2.boundaryι.ker),
       let W : OrderedToricModel B m := ⟨Θ, F.isRegular_iff.mpr U.regular, K, b, s, c, e, he, hP⟩
       letI : Nonempty Θ.cones := K.nonempty_cones_of_nonempty B.isComplete.nonempty_cones
-      let t := F.toFanHom.algebraicMap ≫ (Θ.torusTranslation χ).hom
+      let t := F.toFanHom.algebraicMap ≫ (translation[Θ,χ]).hom
       U.hom ≫ t = W.hom ∧ Nonempty (SarkisovStep U.refinedProjection W.refinedProjection) := by
   intro Θ F K b s c T
   obtain ⟨g, hg, hproj, hPole, -, -⟩ := exists_ordered_toric_iso_model f χ h

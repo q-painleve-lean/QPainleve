@@ -30,6 +30,11 @@ public noncomputable section
 open AlgebraicGeometry CategoryTheory Multiplicative QPainleve.BlowupTower
 open TauCeti.AlgebraicGeometry Scheme.IdealSheafData
 
+local notation "translation[" F "," χ "]" =>
+  (CategoryTheory.Iso.symm (TauCeti.Toric.Fan.finiteFanSchemeComplexIso F) ≪≫
+    TauCeti.Toric.Fan.torusTranslationIso ℂ F χ ≪≫
+    TauCeti.Toric.Fan.finiteFanSchemeComplexIso F)
+
 namespace TauCeti.Toric.Fan
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
@@ -61,7 +66,7 @@ structure ContractedToricTranslation
   /-- The isomorphism of the ordered blowup models. -/
   iso : Y c ≅ Y d
   /-- The isomorphism lifts the translation through the ordered towers. -/
-  isLift : IsLift (Φ.torusTranslation character) (T c) (T d) iso
+  isLift : IsLift (translation[Φ,character]) (T c) (T d) iso
   /-- The lift commutes with the projections to the contractions. -/
   commutes : p ≫ e.hom = iso.hom ≫ q
 
@@ -81,7 +86,7 @@ theorem ContractedToricTranslation.ext {e : X ≅ X'}
 /-- A translating lift identifies the reduced total boundary supports on the ordered models. -/
 theorem support_comap_contraction_of_translation
     {χ : Multiplicative (N →+ ℤ) →* ℂˣ} {t : Y c ≅ Y d}
-    (ht : IsLift (Φ.torusTranslation χ) (T c) (T d) t)
+    (ht : IsLift (translation[Φ,χ]) (T c) (T d) t)
     (hD : (D.comap p).support = (ι c).ker.support)
     (hD' : (D'.comap q).support = (ι d).ker.support) :
     (D.comap p).support = ((D'.comap q).comap t.hom).support := by

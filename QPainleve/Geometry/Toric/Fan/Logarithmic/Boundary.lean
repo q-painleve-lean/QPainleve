@@ -34,6 +34,16 @@ open AlgebraicGeometry CategoryTheory DihedralGroup Module Multiplicative QPainl
 open TauCeti.AlgebraicGeometry
 open Scheme.IdealSheafData
 
+local notation "translation[" F "," χ "]" =>
+  (CategoryTheory.Iso.symm (TauCeti.Toric.Fan.finiteFanSchemeComplexIso F) ≪≫
+    TauCeti.Toric.Fan.torusTranslationIso ℂ F χ ≪≫
+    TauCeti.Toric.Fan.finiteFanSchemeComplexIso F)
+
+local notation "boundaryTranslationAt[" F "," χ "]" =>
+  (CategoryTheory.Iso.symm (TauCeti.Toric.Fan.boundarySubschemeComplexIso F inferInstance) ≪≫
+    TauCeti.Toric.Fan.boundaryTranslation (Φ := F) ℂ χ ≪≫
+    TauCeti.Toric.Fan.boundarySubschemeComplexIso F inferInstance)
+
 namespace TauCeti.Toric.Fan.LogarithmicProjection.OrderedToricModel
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
@@ -256,7 +266,7 @@ on the actual numbered branches is the determinant in the two specified frames. 
 private theorem IsPositiveBoundaryNumbering.cycleOrientationSign_of_toricIso
     (hT : U.IsPositiveBoundaryNumbering T) (hT' : W.IsPositiveBoundaryNumbering T')
     (f : FanEquiv U.fan W.fan) (χ : Multiplicative (N →+ ℤ) →* ℂˣ)
-    (hf : U.hom ≫ f.toFanHom.algebraicMap ≫ (W.fan.torusTranslation χ).hom = W.hom)
+    (hf : U.hom ≫ f.toFanHom.algebraicMap ≫ (translation[W.fan,χ]).hom = W.hom)
     (η : ℤˣ)
     (hdet : ∀ x y, W.basis.detDualEquiv (f.latticeEquiv x) (f.latticeEquiv y) =
       (η : ℤ) * U.basis.detDualEquiv x y) :
@@ -266,11 +276,12 @@ private theorem IsPositiveBoundaryNumbering.cycleOrientationSign_of_toricIso
   obtain ⟨P, u, rfl, hP, hu⟩ := hT
   obtain ⟨Q, v, rfl, hQ, hv⟩ := hT'
   let g := f.algebraicBoundaryIso inferInstance inferInstance
-  let t := W.fan.boundaryTranslation χ
+  let t := boundaryTranslationAt[W.fan,χ]
   have he : (g ≪≫ t) ≪≫ W.boundaryIso = U.boundaryIso := by
     apply U.boundaryIso_trans_of_hom_comp W (g ≪≫ t) hf
-    simp only [g, t, Iso.trans_hom, Category.assoc,
-      Fan.boundaryTranslation_hom_subschemeι, f.algebraicBoundaryIso_hom_subschemeι_assoc]
+    change (g.hom ≫ t.hom) ≫ (W.fan.boundaryIdeal inferInstance).subschemeι = _
+    rw [Category.assoc, Fan.boundarySubschemeComplexIso_translation_comp_subschemeι]
+    exact f.algebraicBoundaryIso_hom_subschemeι_assoc _ _ _
   have ht : t.boundaryCycleAction Q Q = 1 :=
     W.fan.boundaryCycleAction_boundaryTranslation W.regular
       (W.subdivision.isComplete_iff.mpr B.isComplete)
@@ -378,7 +389,7 @@ omit [PrestableFamily (D.subscheme ↘ S)] in
 /-- A translated fan equivalence gives the sign of the determinant in the two frames. -/
 theorem hasBoundarySign_of_toricIso (U : OrderedToricModel A m) (W : OrderedToricModel B l)
     (f : FanEquiv U.fan W.fan) (χ : Multiplicative (N →+ ℤ) →* ℂˣ)
-    (hf : U.hom ≫ f.toFanHom.algebraicMap ≫ (W.fan.torusTranslation χ).hom = W.hom)
+    (hf : U.hom ≫ f.toFanHom.algebraicMap ≫ (translation[W.fan,χ]).hom = W.hom)
     (η : ℤˣ)
     (hdet : ∀ x y, W.basis.detDualEquiv (f.latticeEquiv x) (f.latticeEquiv y) =
       (η : ℤ) * U.basis.detDualEquiv x y) : U.HasBoundarySign W η := by
@@ -390,7 +401,8 @@ omit [PrestableFamily (D.subscheme ↘ S)] in
 /-- Reading the resolving boundary twice in the same frame preserves its orientation. -/
 theorem HasBoundarySign.refl (U : OrderedToricModel A m) : U.HasBoundarySign U 1 := by
   apply U.hasBoundarySign_of_toricIso U (FanEquiv.refl U.fan) 1
-  · simp only [FanEquiv.toFanHom_refl, FanHom.algebraicMap_id, Fan.torusTranslation_one,
+  · simp only [FanEquiv.toFanHom_refl, FanHom.algebraicMap_id,
+    Fan.torusTranslationIso_one, Iso.refl_trans, Iso.symm_self_id,
       Iso.refl_hom, Category.comp_id]
   · simp
 
