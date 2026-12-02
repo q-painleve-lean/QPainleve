@@ -48,7 +48,7 @@ local notation "laurentProduct" =>
 /-- The overlap automorphism is diagonal scaling on the projective line over the
 Laurent base. Its scaling factor uses the base coordinate `t = X₁ / X₀` of chart zero. -/
 @[reassoc]
-theorem hirzebruchRulingOverlapTransition_hom_comp_laurentProduct [IsDomain K] (e : ℤ) :
+theorem hirzebruchRulingOverlapTransition_hom_comp_laurentProduct (e : ℤ) :
     (hirzebruchRulingOverlapTransition K e).hom ≫ (laurentProduct).hom =
       (laurentProduct).hom ≫ (projectiveLine.scalingBy (LaurentPolynomial K)
         (LaurentPolynomial.isUnit_T (-e)).unit).hom := by

@@ -9,7 +9,7 @@ public import QPainleve.Geometry.Toric.Fan.Ruling.Laurent
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Scaling
 
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Basic
-import QPainleve.Geometry.Toric.BaseChange.FunctionField
+import QPainleve.Geometry.Toric.BaseChange.DenseTorus
 
 /-!
 # Toric shears as projective-line scalings
@@ -118,7 +118,7 @@ acts as `[X₀ : X₁] ↦ [t⁻ᵃ X₀ : X₁]` over the base with Laurent par
 In the chart with fiber coordinate `X₁ / X₀` it acts by multiplication by `tᵃ`. -/
 @[reassoc]
 theorem _root_.TauCeti.Toric.FanHom.finiteFanSchemeHom_comp_laurentProductIso_shear
-    [IsDomain K] (f : FanHom F F) (a : ℤ) (hf : ∀ x, f.latticeMap x = (x.1 + a • x.2, x.2)) :
+    (f : FanHom F F) (a : ℤ) (hf : ∀ x, f.latticeMap x = (x.1 + a • x.2, x.2)) :
     f.finiteFanSchemeHom K ≫ (E).hom =
       (E).hom ≫ (projectiveLine.scalingBy L (isUnit_T (-a)).unit).hom := by
   have hsnd : FanHom.comp sndF f = sndF := by
@@ -128,7 +128,7 @@ theorem _root_.TauCeti.Toric.FanHom.finiteFanSchemeHom_comp_laurentProductIso_sh
   have hfst : m(FanHom.comp fstF f) = m₀ + a • m₁ := by
     ext x
     simp [FanHom.comp_latticeMap, FanHom.fst_latticeMap, FanHom.snd_latticeMap, hf]
-  refine AlgebraicGeometry.ext_of_isDominant_of_isSeparated q ?_ d ?_
+  refine TauCeti.ext_of_isSchemeTheoreticallyDominant d q ?_ ?_
   · simp only [Category.assoc, projectiveLine.scalingBy_hom_over,
       projectiveLineTorusProductIsoLaurent_hom_toBase,
       ← reassoc_of% FanHom.finiteFanSchemeHom_comp K, hsnd]

@@ -23,7 +23,7 @@ open TauCeti.AlgebraicGeometry (projectiveLine)
 
 namespace TauCeti.Toric.Fan
 
-variable (K : Type) [CommRing K] [IsDomain K]
+variable (K : Type) [CommRing K]
 
 local notation "S" => Spec (CommRingCat.of K)
 local notation "P" => projectiveLine K
