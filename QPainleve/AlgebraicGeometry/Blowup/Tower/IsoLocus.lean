@@ -77,7 +77,7 @@ theorem centre_toBase_eq_range_baseCenter {k : Type u} [Field k] [PerfectField k
     have : IsProper U.toBase := U.isProper_toBase
     obtain ⟨hsurj, hc⟩ : Surjective I.blowupToBase ∧ I.blowupToBase.centre = {p} :=
       hI ▸ s.surjective_and_centre_blowupToBase_of_closedPoint hp
-    rw [toBase_snoc, Scheme.Hom.centre_comp, ih, hc, Set.image_singleton, range_baseCenter_snoc hU p hp hI,
-      Set.insert_eq, Set.union_comm]
+    rw [toBase_snoc, Scheme.Hom.centre_comp, ih, hc, Set.image_singleton,
+      range_baseCenter_snoc hU p hp hI, Set.insert_eq, Set.union_comm]
 
 end QPainleve.BlowupTower.IsClosedPointTower
