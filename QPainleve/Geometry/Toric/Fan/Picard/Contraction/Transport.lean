@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import Mathlib.Analysis.Complex.Polynomial.Basic
 public import QPainleve.AlgebraicGeometry.Chow.Nef.InternalContraction.Anticanonical
 public import QPainleve.Geometry.Toric.Fan.Picard.Complexity
 
@@ -117,10 +118,12 @@ theorem exists_transported_toric_contraction_of_nefCone_isometry
   let : SmoothOfRelativeDimension 2 (Φ.algebraicRealization ↘ S) := by
     rw [algebraicRealization_over]
     exact rankTwo ▸ Φ.smoothOfRelativeDimension_algebraicRealizationStructureMap hΦ
+  obtain ⟨v, hv⟩ := exists_internalBlowupModel_iso_internalBlowupTower b s c
   have hcomplex : D.boundaryComplexity = n := calc
     _ = (D.comap a.inv).boundaryComplexity := (boundaryComplexity_comap_iso a.symm D).symm
     _ = (ι).ker.boundaryComplexity := boundaryComplexity_eq_of_support_eq hbound
-    _ = _ := boundaryComplexity_internalBlowupTower hΦ b s c hc
+    _ = ((ι).ker.comap v.hom).boundaryComplexity := (boundaryComplexity_comap_iso v _).symm
+    _ = _ := by rw [hv, boundaryComplexity_internalBlowupTower ℂ hΦ b s c hc]
   -- The model identification and its boundary comparison depend on the tower.
   revert a ha hbound
   rw [internalBlowupTower_eq_alongBoundary]

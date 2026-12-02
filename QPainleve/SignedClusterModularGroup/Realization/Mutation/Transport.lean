@@ -94,7 +94,8 @@ variable {m l : ℕ} [NeZero m] [NeZero l] {L : Type} [AddCommGroup L]
 
 local notation "J′" => LinearMap.comp (LinearEquiv.toLinearMap (LinearEquiv.symm (I))) J
 local notation "qProj(" e ")" => Iso.inv e ≫ ContractedToricFiber.projection p
-local notation "eval′(" f ")" => Fan.contractedXEvaluation b (t) (χ′) (hΨ) f
+local notation "eval′(" f ")" => Fan.contractedXEvaluation b (t) (χ′) (hΨ)
+  (Iso.hom (internalBlowupTowerComplexIso (h₀ := hΨ₀) b (t) (d′)) ≫ f)
 
 omit [PrestableFamily (D[Ψ,hΨ₀] ↘ S)] in
 private theorem transported_marked_pullback (e : (A).1 ≅ (B).1)
@@ -215,7 +216,8 @@ theorem ContractedToricFiber.exists_target_contraction_of_ordered_mutation
   let q := transportMutation b s k hOpp hΦ χ p e hboundary hover hmark hsign horigin
   have hsquare : p.projection ≫ (Iso.refl M.surface).hom = e.hom ≫ qProj(e) := by
     simp only [Iso.refl_hom, Category.comp_id, Iso.hom_inv_id_assoc]
-  have heval := compOfDefined_contractedXEvaluation_mutate b s k χ hOpp hΦ f hf he hsquare E hE
+  have heval := compOfDefined_contractedXEvaluation_mutate_of_complexProjection
+    b s k χ hOpp hΦ f hf he hsquare E hE
   have hcomp : ∃ h, M.evaluation.compOfDefined
       (((Generator.mutate k).toStep E).toPath.xRationalMap ℂ) h = eval′(qProj(e)) := by
     rw [p.evaluation_eq]

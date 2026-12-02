@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import Mathlib.Analysis.Complex.Polynomial.Basic
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation.Identification
 
 import QPainleve.Geometry.Toric.Fan.Picard.Complexity
@@ -64,8 +65,11 @@ theorem exists_picardGroupEquivs_of_anticanonical_cycle
         Nonempty (PicardGroupIdentification R hD) := by
   obtain ⟨r, ⟨P⟩⟩ := (hasToricPresentation_iff ..).mp
     (D.hasToricPresentation_of_anticanonical_cycle b hi A hD hcan)
-  have hr := Fan.centerCount_eq_of_square_zero P.regular P.complete P.rays P.parameters
-    P.isNodal P.iso P.iso_boundary A hD hcan hsq
+  let : Nonempty P.fan.cones := P.complete.nonempty_cones
+  obtain ⟨v, hv⟩ := Fan.exists_internalBlowupModel_iso_internalBlowupTower b P.rays P.parameters
+  have hr := Fan.centerCount_eq_of_square_zero ℂ P.regular P.complete P.rays P.parameters
+    P.isNodal (v ≪≫ P.iso) (by rw [Iso.trans_hom, comap_comp, P.iso_boundary, hv])
+    A hD hcan hsq
   subst r
   obtain ⟨R, hR, hQ⟩ := exists_picardGroupEquivs_of_toric_presentation P A hD hprim hnef hsq
   exact ⟨R, hR.basis_parameters.imp And.left And.left, hQ⟩

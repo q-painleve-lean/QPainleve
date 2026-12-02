@@ -134,7 +134,8 @@ theorem exists_nodal_model_of_internalBlowup
       (by rw [comp_over]; exact Q.prestable)
   let marks : Empty → ((D).subscheme ↘ S).smoothLocus := Empty.elim
   let C := a.mapNodalCycleNumbering (Q.cycle.rotate Q.origin) (q := marks)
-  let f := Fan.contractedXEvaluation b Q.rays χ[c] Q.regular (𝟙 Y)
+  let f := Fan.contractedXEvaluation b Q.rays χ[c] Q.regular
+    ((Fan.internalBlowupTowerComplexIso b Q.rays (fun j ↦ χ[c] (ofAdd (Pi.single j 1)))).hom ≫ 𝟙 Y)
   let M := MarkedSurface.ofBoundary D C (Q.internalModelMarking c e) f
   let : (Iso.refl (Dtor).subscheme).hom.IsOver S := by
     rw [Iso.refl_hom]

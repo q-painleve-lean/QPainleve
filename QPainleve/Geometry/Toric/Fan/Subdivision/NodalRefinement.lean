@@ -87,43 +87,6 @@ theorem IsSubdivision.exists_nodal_refinement_internalBlowupTower
   rw [← radical_comap_of_isOpenImmersion, ← comap_comp, he]
   exact h.radical_comap_internalBlowupTower_boundary b ρ c g' hg' hb
 
-/-- For matching labelled generators and center parameters, the ordered model on a
-specified common regular subdivision projects to both original internal models by
-nodal blowup towers. Each projection is cartesian over the corresponding fan
-subdivision and identifies the reduced total boundary with the strict boundary. -/
-theorem exists_common_nodal_refinement_internalBlowupTower
-    {Ω : Fan i} [hΩ₀ : Nonempty Ω.cones]
-    (hΩΦ : Ω.IsSubdivision Φ) (hΩΨ : Ω.IsSubdivision Ψ)
-    (hΩ : Ω.IsRegular) (hΦ : Φ.IsRegular) (hΨ : Ψ.IsRegular)
-    (ρ : Fin n → Φ.Ray) (τ : Fin n → Ψ.Ray) (c : Fin n → ℂˣ)
-    (hρτ : ∀ j, (ρ j).primitiveGenerator = (τ j).primitiveGenerator) :
-    let B := model ρ c
-    let C := model τ c
-    let A := internalBlowupTower (h₀ := hΩ₀) b (hΩΦ.liftRay ∘ ρ) c
-    ∃ (m l : ℕ) (Y Z : Scheme) (T : BlowupTower B.1 m Y) (U : BlowupTower C.1 l Z)
-      (e : A.1 ≅ Y) (f : A.1 ≅ Z),
-      IsNodalBoundaryTower B.2.boundaryι.ker
-        (B.2.toTower.toBase ≫ Φ.algebraicRealizationStructureMap) (𝟙 B.1) T ∧
-      IsNodalBoundaryTower C.2.boundaryι.ker
-        (C.2.toTower.toBase ≫ Ψ.algebraicRealizationStructureMap) (𝟙 C.1) U ∧
-      IsPullback (e.hom ≫ T.toBase) A.2.toTower.toBase
-        B.2.toTower.toBase hΩΦ.toFanHom.algebraicMap ∧
-      IsPullback (f.hom ≫ U.toBase) A.2.toTower.toBase
-        C.2.toTower.toBase hΩΨ.toFanHom.algebraicMap ∧
-      ((B.2.boundaryι.ker.comap T.toBase).radical).comap e.hom = A.2.boundaryι.ker ∧
-      ((C.2.boundaryι.ker.comap U.toBase).radical).comap f.hom = A.2.boundaryι.ker ∧
-      A.2.boundaryι ≫ e.hom ≫ T.toBase = hΩΦ.boundaryMap hΩ₀ hΦ₀ ≫ B.2.boundaryι ∧
-      A.2.boundaryι ≫ f.hom ≫ U.toBase = hΩΨ.boundaryMap hΩ₀ hΨ₀ ≫ C.2.boundaryι := by
-  dsimp only
-  have hmatch := hΩΦ.liftRay_comp_eq_of_primitiveGenerator_eq hΩΨ ρ τ hρτ
-  obtain ⟨m, Y, T, e, hT, he, hD, hboundary⟩ :=
-    hΩΦ.exists_nodal_refinement_internalBlowupTower b hΩ hΦ ρ c
-  have hright := hΩΨ.exists_nodal_refinement_internalBlowupTower b hΩ hΨ τ c
-  dsimp only at hright
-  rw [← hmatch] at hright
-  obtain ⟨l, Z, U, f, hU, hf, hE, hboundary'⟩ := hright
-  exact ⟨m, l, Y, Z, T, U, e, f, hT, hU, he, hf, hD, hE, hboundary, hboundary'⟩
-
 end Subdivision
 
 section OrderedModel
@@ -262,5 +225,95 @@ theorem exists_subdivision_of_nodalBoundaryTower_internalBlowupTower
         comap_comp, radical_comap_of_isOpenImmersion]
 
 end OrderedModel
+
+end TauCeti.Toric.Fan
+
+namespace TauCeti.Toric.Fan
+
+universe u
+
+variable (k : Type u) [Field k] {N V : Type u}
+  [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
+  {i : N →+ V} {Φ Ψ : Fan i} (b : Module.Basis (Fin 2) ℤ N) {n : ℕ}
+
+section Subdivision
+
+variable [hΦ₀ : Nonempty Φ.cones] [hΨ₀ : Nonempty Ψ.cones]
+
+local notation "model" => internalBlowupModel b
+
+/-- A regular subdivision induces a nodal blowup projection of the ordered internal
+model. Its reduced total boundary is the strict boundary of the refined internal model,
+its restriction to the strict boundaries is the toric subdivision map, and the square
+of projections to the fan schemes is cartesian. -/
+theorem IsSubdivision.exists_nodal_refinement_internalBlowupModel
+    (h : Φ.IsSubdivision Ψ) (hΦ : Φ.IsRegular) (hΨ : Ψ.IsRegular)
+    (ρ : Fin n → Ψ.Ray) (c : Fin n → kˣ) :
+    let A := model (h.liftRay ∘ ρ) c
+    let B := model ρ c
+    ∃ (m : ℕ) (Z : Scheme.{u}) (T : BlowupTower B.1 m Z) (e : A.1 ≅ Z),
+      IsNodalBoundaryTower B.2.boundaryι.ker
+        (B.2.toTower.toBase ≫ Ψ.finiteFanSchemeToSpec k) (𝟙 B.1) T ∧
+      IsPullback (e.hom ≫ T.toBase) A.2.toTower.toBase
+        B.2.toTower.toBase (h.toFanHom.finiteFanSchemeHom k) ∧
+      ((B.2.boundaryι.ker.comap T.toBase).radical).comap e.hom = A.2.boundaryι.ker ∧
+      A.2.boundaryι ≫ e.hom ≫ T.toBase = h.toricBoundaryMap k hΦ₀ hΨ₀ ≫ B.2.boundaryι := by
+  dsimp only
+  let A := model (h.liftRay ∘ ρ) c
+  let B := model ρ c
+  have hrank := (Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)
+  obtain ⟨m, Y, R, a, hR, ha, -⟩ :=
+    h.exists_toric_subdivision_blowup_tower k hΨ hΦ hΨ₀ hrank
+  obtain ⟨Z, T, g, hT, hg⟩ :=
+    Ψ.exists_isPullback_nodalBoundaryTower_internalBlowupModel k hR b ρ c
+  obtain ⟨g', hg', hb, -⟩ := h.exists_isPullback_internalBlowupModel k b ρ c
+  have hpb : IsPullback T.toBase (g ≫ a.inv) B.2.toTower.toBase
+      (h.toFanHom.finiteFanSchemeHom k) := by
+    refine hg.flip.of_iso' (Iso.refl _) (Iso.refl _) a (Iso.refl _)
+      (by simp) (by simp) (by simp [B]) (by simpa using ha)
+  let e := hg'.isoIsPullback _ _ hpb
+  have he : e.hom ≫ T.toBase = g' := hg'.isoIsPullback_hom_fst _ _ hpb
+  refine ⟨m, Z, T, e, hT, he.symm ▸ hg', ?_, by rw [he, hb]⟩
+  rw [← radical_comap_of_isOpenImmersion, ← comap_comp, he]
+  exact h.radical_comap_internalBlowupModel_boundary k b ρ c g' hg' hb
+
+/-- For matching labelled generators and center parameters, the ordered model on a
+specified common regular subdivision projects to both original internal models by
+nodal blowup towers. Each projection is cartesian over the corresponding fan
+subdivision and identifies the reduced total boundary with the strict boundary. -/
+theorem exists_common_nodal_refinement_internalBlowupModel
+    {Ω : Fan i} [hΩ₀ : Nonempty Ω.cones]
+    (hΩΦ : Ω.IsSubdivision Φ) (hΩΨ : Ω.IsSubdivision Ψ)
+    (hΩ : Ω.IsRegular) (hΦ : Φ.IsRegular) (hΨ : Ψ.IsRegular)
+    (ρ : Fin n → Φ.Ray) (τ : Fin n → Ψ.Ray) (c : Fin n → kˣ)
+    (hρτ : ∀ j, (ρ j).primitiveGenerator = (τ j).primitiveGenerator) :
+    let B := model ρ c
+    let C := model τ c
+    let A := internalBlowupModel (h₀ := hΩ₀) b (hΩΦ.liftRay ∘ ρ) c
+    ∃ (m l : ℕ) (Y Z : Scheme) (T : BlowupTower B.1 m Y) (U : BlowupTower C.1 l Z)
+      (e : A.1 ≅ Y) (f : A.1 ≅ Z),
+      IsNodalBoundaryTower B.2.boundaryι.ker
+        (B.2.toTower.toBase ≫ Φ.finiteFanSchemeToSpec k) (𝟙 B.1) T ∧
+      IsNodalBoundaryTower C.2.boundaryι.ker
+        (C.2.toTower.toBase ≫ Ψ.finiteFanSchemeToSpec k) (𝟙 C.1) U ∧
+      IsPullback (e.hom ≫ T.toBase) A.2.toTower.toBase
+        B.2.toTower.toBase (hΩΦ.toFanHom.finiteFanSchemeHom k) ∧
+      IsPullback (f.hom ≫ U.toBase) A.2.toTower.toBase
+        C.2.toTower.toBase (hΩΨ.toFanHom.finiteFanSchemeHom k) ∧
+      ((B.2.boundaryι.ker.comap T.toBase).radical).comap e.hom = A.2.boundaryι.ker ∧
+      ((C.2.boundaryι.ker.comap U.toBase).radical).comap f.hom = A.2.boundaryι.ker ∧
+      A.2.boundaryι ≫ e.hom ≫ T.toBase = hΩΦ.toricBoundaryMap k hΩ₀ hΦ₀ ≫ B.2.boundaryι ∧
+      A.2.boundaryι ≫ f.hom ≫ U.toBase = hΩΨ.toricBoundaryMap k hΩ₀ hΨ₀ ≫ C.2.boundaryι := by
+  dsimp only
+  have hmatch := hΩΦ.liftRay_comp_eq_of_primitiveGenerator_eq hΩΨ ρ τ hρτ
+  obtain ⟨m, Y, T, e, hT, he, hD, hboundary⟩ :=
+    hΩΦ.exists_nodal_refinement_internalBlowupModel k b hΩ hΦ ρ c
+  have hright := hΩΨ.exists_nodal_refinement_internalBlowupModel k b hΩ hΨ τ c
+  dsimp only at hright
+  rw [← hmatch] at hright
+  obtain ⟨l, Z, U, f, hU, hf, hE, hboundary'⟩ := hright
+  exact ⟨m, l, Y, Z, T, U, e, f, hT, hU, he, hf, hD, hE, hboundary, hboundary'⟩
+
+end Subdivision
 
 end TauCeti.Toric.Fan

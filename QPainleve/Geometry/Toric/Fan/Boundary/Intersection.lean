@@ -257,27 +257,4 @@ theorem rayBoundaryPoint_selfIntersection_smul_add_sum_eq_zero
     rw [Φ.classIntersectionNumber_rayBoundaryPoint k hΦ hN hne]
     by_cases h : ∃ σ : Φ.cones, ρ.toCone ≤ σ ∧ τ.toCone ≤ σ <;> simp [h, hne, m]
 
-section ComplexComparison
-
-variable {L W : Type} [AddCommGroup L] [AddCommGroup W] [Module ℝ W]
-  {j : L →+ W} (Δ : Fan j) (hΔ : Δ.IsRegular) {α β : Δ.Ray}
-
-/-- The intersection of incident ray divisors is preserved by the fan scheme comparison. -/
-theorem sup_rayBoundaryIdeal_eq_ker_distinguishedPoint_complexComparison
-    (hN : Module.finrank ℤ L = 2) (hne : α ≠ β) (σ : Δ.cones)
-    (hα : α.toCone ≤ σ) (hβ : β.toCone ≤ σ) :
-    Δ.rayBoundaryIdeal hΔ α ⊔ Δ.rayBoundaryIdeal hΔ β = (Δ.distinguishedPointHom σ).ker := by
-  let e := Δ.finiteFanSchemeComplexIso
-  have hh : (Δ.rayBoundaryIdeal hΔ α ⊔ Δ.rayBoundaryIdeal hΔ β).comap e.hom =
-      (Δ.distinguishedPointHom σ).ker.comap e.hom := by
-    rw [comap_sup, Δ.comap_rayBoundaryIdeal_finiteFanSchemeComplexIso,
-      Δ.comap_rayBoundaryIdeal_finiteFanSchemeComplexIso,
-      ← Δ.distinguishedSection_comp_finiteFanSchemeComplexIso_hom,
-      Scheme.Hom.comap_ker_comp_of_isClosedImmersion]
-    exact Δ.sup_rayBoundaryIdeal_eq_ker_distinguishedPoint ℂ hΔ hN hne σ hα hβ
-  simpa only [← comap_comp, Iso.inv_hom_id, comap_id] using
-    congrArg (fun I : (Δ.finiteFanScheme ℂ).IdealSheafData ↦ I.comap e.inv) hh
-
-end ComplexComparison
-
 end TauCeti.Toric.Fan

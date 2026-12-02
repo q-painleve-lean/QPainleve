@@ -174,33 +174,26 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 
 local notation "P" => internalBlowupTower b s c
 local notation "Q" => internalBlowupModel b s c
-local notation "compare" =>
-  Exists.choose (exists_isLift_internalBlowupTower_complexComparison b s c)
-
-private theorem comap_strictBoundary_of_modelIso :
-    ((P).2.boundaryι.ker.comap (compare).hom) = (Q).2.boundaryι.ker := by
-  have h := (Q).2.boundaryι.comap_ker_comp_of_isClosedImmersion (compare).hom
-  have he := (exists_isLift_internalBlowupTower_complexComparison b s c).choose_spec.2
-  rw [he, Scheme.Hom.ker_comp_of_isIso] at h
-  exact h
+local notation "compare" => internalBlowupTowerComplexIso b s c
 
 /-- The strict prime on the comparison model comes from the same ray of the fan scheme. -/
 def internalBlowupBoundaryPrimeEquiv : Φ.Ray ≃ (P).2.boundaryι.ker.boundaryPrimes :=
   internalBlowupModelBoundaryPrimeEquivOfIso hΦ b s c (compare)
     (congrArg (fun I : (Q).1.IdealSheafData ↦ I.support)
-      (comap_strictBoundary_of_modelIso b s c))
+      (internalBlowupTowerComplexIso_comap_boundary b s c))
 
 /-- The transported strict prime projects to the corresponding ray on the comparison model. -/
 @[simp]
 theorem toBase_internalBlowupBoundaryPrimeEquiv (ρ : Φ.Ray) :
     (P).2.toTower.toBase (internalBlowupBoundaryPrimeEquiv hΦ b s c ρ).val =
       (Φ.rayBoundaryPoint hΦ ρ).val := by
-  have h := (exists_isLift_internalBlowupTower_complexComparison b s c).choose_spec.1.hom_toBase
+  have h := (internalBlowupTowerComplexIso_isLift b s c).hom_toBase
   rw [internalBlowupBoundaryPrimeEquiv, internalBlowupModelBoundaryPrimeEquivOfIso_apply_val,
     ← Scheme.Hom.comp_apply, h, Scheme.Hom.comp_apply, toBase_internalBlowupModelBoundaryPrimeEquiv]
   exact Φ.finiteFanSchemeComplexIso_hom_rayBoundaryChartPoint hΦ ρ
 
-private theorem comparison_internalBlowupBoundaryPrimeEquiv_apply_val (ρ : Φ.Ray) :
+/-- The model comparison sends the native strict prime to its corresponding prime. -/
+theorem comparison_internalBlowupBoundaryPrimeEquiv_apply_val (ρ : Φ.Ray) :
     (internalBlowupBoundaryPrimeEquiv hΦ b s c ρ).val =
       (compare).hom (internalBlowupModelBoundaryPrimeEquiv hΦ b s c ρ).val := by
   rw [internalBlowupBoundaryPrimeEquiv, internalBlowupModelBoundaryPrimeEquivOfIso_apply_val]
@@ -212,32 +205,17 @@ theorem range_rayComponent_internalBlowupBoundaryPrimeEquiv (ρ : Φ.Ray) :
       closure {((internalBlowupBoundaryPrimeEquiv hΦ b s c ρ).val : (P).1)} := by
   let r := Φ.rayDivisorSubschemeComplexIso hΦ ρ
   let a := ρ.boundaryComponentι ℂ hΦ ≫ (Q).2.boundaryι
-  have he := (exists_isLift_internalBlowupTower_complexComparison b s c).choose_spec.2
+  have he := internalBlowupTowerComplexIso_boundaryι b s c
   have hcomp : r.inv ≫ ρ.boundaryComponentι ℂ hΦ ≫
       (Φ.boundarySubschemeComplexIso h₀).hom ≫ (P).2.boundaryι = r.inv ≫ a ≫ (compare).hom := by
-    simp only [a, Category.assoc, he]
+    simp only [a, Category.assoc]
+    rw [he]
   rw [hcomp, Scheme.Hom.comp_base, TopCat.coe_comp, Set.range_comp,
     Set.range_eq_univ.mpr r.inv.surjective, Set.image_univ,
     Scheme.Hom.comp_base, TopCat.coe_comp, Set.range_comp,
     range_rayComponent_internalBlowupModelBoundaryPrimeEquiv hΦ b s c ρ,
     ← (compare).hom.isClosedEmbedding.closure_image_eq, Set.image_singleton,
     comparison_internalBlowupBoundaryPrimeEquiv_apply_val]
-
-/-- The union of the strict ray closures is the support of the comparison boundary. -/
-theorem coe_support_ker_boundaryι_eq_iUnion_closure :
-    (((P).2.boundaryι.ker).support : Set (P).1) =
-      ⋃ ρ : Φ.Ray, closure {((internalBlowupBoundaryPrimeEquiv hΦ b s c ρ).val : (P).1)} := by
-  let D := (P).2.boundaryι.ker
-  calc
-    _ = (compare).hom '' ((D.comap (compare).hom).support : Set (Q).1) := by
-      rw [support_comap, TopologicalSpace.Closeds.coe_preimage,
-        Set.image_preimage_eq _ (compare).hom.surjective]
-    _ = _ := by
-      rw [comap_strictBoundary_of_modelIso b s c,
-        support_internalBlowupModelBoundary_eq_iUnion_closure hΦ b s c, Set.image_iUnion]
-      refine Set.iUnion_congr fun ρ ↦ ?_
-      rw [← (compare).hom.isClosedEmbedding.closure_image_eq, Set.image_singleton,
-        comparison_internalBlowupBoundaryPrimeEquiv_apply_val]
 
 local notation "e" ρ:arg => Iso.inv (Φ.rayDivisorSubschemeComplexIso hΦ ρ) ≫
   Ray.boundaryComponentι ℂ ρ hΦ ≫ Iso.hom (Φ.boundarySubschemeComplexIso h₀) ≫

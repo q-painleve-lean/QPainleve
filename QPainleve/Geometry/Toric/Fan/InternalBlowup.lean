@@ -332,7 +332,7 @@ section FanScheme
 universe u
 
 variable {k N : Type u} [Field k] {V : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
-  {i : N →+ V} {Φ : Fan i} [Nonempty Φ.cones]
+  {i : N →+ V} {Φ : Fan i} [h₀ : Nonempty Φ.cones]
   (b : Module.Basis (Fin 2) ℤ N) {n : ℕ} (s : Fin n → Φ.Ray) (c : Fin n → kˣ)
 
 /-- Blow up the ordered binomial centers on the current strict boundary of the fan scheme. -/
@@ -340,6 +340,12 @@ abbrev internalBlowupModel :
     Σ Y, WithBoundary (Φ.toricBoundaryIdeal k inferInstance).subschemeι n Y :=
   alongBoundary (Φ.toricBoundaryIdeal k inferInstance).subschemeι
     (fun j ↦ (s j).internalCenter b (c j))
+
+/-- The ordered model uses the determinant-character center ideal at each labeled step. -/
+theorem internalBlowupModel_eq_alongBoundary :
+    internalBlowupModel b s c =
+      alongBoundary (Φ.toricBoundaryIdeal k inferInstance).subschemeι
+        (fun j ↦ (s j).internalCenter b (c j)) := rfl
 
 local notation "model" => internalBlowupModel b s c
 
@@ -350,6 +356,15 @@ theorem isClosedPointTower_alongBoundary_internalCenter :
   intro j
   obtain ⟨p, hp, _, hker⟩ := (s j).exists_closedPoint_formallySmooth_internalCenter b (c j)
   exact ⟨p, hp, hker⟩
+
+/-- The ordered internal blowups of a regular rank-two fan give a smooth surface. -/
+theorem smoothOfRelativeDimension_internalBlowupModel [PerfectField k] (hΦ : Φ.IsRegular) :
+    SmoothOfRelativeDimension 2 ((model).2.toTower.toBase ≫ Φ.finiteFanSchemeToSpec k) := by
+  let f := Φ.finiteFanSchemeToSpec k
+  have : SmoothOfRelativeDimension 2 f :=
+    ((Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)) ▸
+      Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k hΦ
+  exact (isClosedPointTower_alongBoundary_internalCenter b s c).smoothOfRelativeDimension f
 
 /-- The ordered blowups of a regular fan scheme at binomial centers are integral. -/
 theorem isIntegral_alongBoundary_internalCenter (hΦ : Φ.IsRegular) :
@@ -371,6 +386,138 @@ theorem isModification_toBase_alongBoundary_internalCenter (hΦ : Φ.IsRegular) 
   exact (isClosedPointTower_alongBoundary_internalCenter b s c)
     |>.isModification_of_smoothOfRelativeDimension_two f
 
+/-- The ordered model's Picard coordinates are the pullback of a toric class
+and one total exceptional class per center in order. -/
+def internalBlowupModelPicardMarking [PerfectField k] (hΦ : Φ.IsRegular) :
+    (Additive (LineBundleClass (Φ.finiteFanScheme k)) × (Fin n → ℤ)) ≃ₗ[ℤ]
+      Additive (LineBundleClass (model).1) := by
+  let f := Φ.finiteFanSchemeToSpec k
+  have : SmoothOfRelativeDimension 2 f :=
+    ((Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)) ▸
+      Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k hΦ
+  exact (model).2.toTower.picardMarking (isClosedPointTower_alongBoundary_internalCenter b s c) f
+
+/-- The Picard marking is given by the ordered tower's Picard homomorphism. -/
+@[simp]
+theorem internalBlowupModelPicardMarking_apply [PerfectField k] (hΦ : Φ.IsRegular)
+    (a : Additive (LineBundleClass (Φ.finiteFanScheme k)) × (Fin n → ℤ)) :
+    internalBlowupModelPicardMarking b s c hΦ a = (model).2.toTower.picardHom a := by
+  simp [internalBlowupModelPicardMarking]
+
 end FanScheme
+
+section BoundaryComparison
+
+variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
+  {i : N →+ V} {Φ : Fan i} [h₀ : Nonempty Φ.cones] {n : ℕ}
+  (b : Module.Basis (Fin 2) ℤ N) (s : Fin n → Φ.Ray) (c : Fin n → ℂˣ)
+
+/-- The canonical field-model comparison lifts the comparison of the base schemes. -/
+def internalBlowupTowerComplexIso : (internalBlowupModel b s c).1 ≅ (internalBlowupTower b s c).1 :=
+  (exists_isLift_internalBlowupTower_complexComparison b s c).choose
+
+theorem internalBlowupTowerComplexIso_isLift :
+    IsLift Φ.finiteFanSchemeComplexIso (internalBlowupModel b s c).2.toTower
+      (internalBlowupTower b s c).2.toTower (internalBlowupTowerComplexIso b s c) :=
+  (exists_isLift_internalBlowupTower_complexComparison b s c).choose_spec.1
+
+@[reassoc]
+theorem internalBlowupTowerComplexIso_boundaryι :
+    (internalBlowupModel b s c).2.boundaryι ≫ (internalBlowupTowerComplexIso b s c).hom =
+      (Φ.boundarySubschemeComplexIso inferInstance).hom ≫ (internalBlowupTower b s c).2.boundaryι :=
+  (exists_isLift_internalBlowupTower_complexComparison b s c).choose_spec.2
+
+/-- The comparison commutes with the maps to the coefficient field. -/
+@[reassoc]
+theorem internalBlowupTowerComplexIso_toSpec :
+    (internalBlowupTowerComplexIso b s c).hom ≫ (internalBlowupTower b s c).2.toTower.toBase ≫
+        Φ.algebraicRealizationStructureMap =
+      (internalBlowupModel b s c).2.toTower.toBase ≫ Φ.finiteFanSchemeToSpec ℂ := by
+  rw [(internalBlowupTowerComplexIso_isLift b s c).hom_toBase_assoc,
+    Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap]
+
+open LineBundleClass in
+/-- The comparison pulls back the toric coordinate and preserves every exceptional coordinate. -/
+theorem internalBlowupTowerComplexIso_marking_symm (hΦ : Φ.IsRegular)
+    (L : LineBundleClass (internalBlowupTower b s c).1) :
+    let x := (internalBlowupPicardMarking b s c hΦ).symm (Additive.ofMul L)
+    (internalBlowupModelPicardMarking b s c hΦ).symm
+        (Additive.ofMul (pullback (internalBlowupTowerComplexIso b s c).hom L)) =
+      (Additive.ofMul (pullback Φ.finiteFanSchemeComplexIso.hom x.1.toMul), x.2) := by
+  let x := (internalBlowupPicardMarking b s c hΦ).symm (Additive.ofMul L)
+  change _ = (Additive.ofMul (pullback Φ.finiteFanSchemeComplexIso.hom x.1.toMul), x.2)
+  apply (internalBlowupModelPicardMarking b s c hΦ).injective
+  rw [LinearEquiv.apply_symm_apply, internalBlowupModelPicardMarking_apply]
+  have hx : ((internalBlowupTower b s c).2.toTower.picardHom x).toMul = L := by
+    rw [← internalBlowupPicardMarking_apply b s c hΦ, show
+      internalBlowupPicardMarking b s c hΦ x = Additive.ofMul L from
+        (internalBlowupPicardMarking b s c hΦ).apply_symm_apply _, toMul_ofMul]
+  have h := (internalBlowupTowerComplexIso_isLift b s c).pullback_picardHom x.1 x.2
+  simpa only [Prod.mk.eta, hx, ofMul_toMul] using congrArg Additive.ofMul h
+
+/-- The comparison of the ordered blowup towers identifies their embedded reduced boundaries. -/
+theorem internalBlowupTowerComplexIso_comap_boundary :
+    (internalBlowupTower b s c).2.boundaryι.ker.comap (internalBlowupTowerComplexIso b s c).hom =
+      (internalBlowupModel b s c).2.boundaryι.ker := by
+  let e := internalBlowupTowerComplexIso b s c
+  let j := (internalBlowupModel b s c).2.boundaryι
+  have he := internalBlowupTowerComplexIso_boundaryι b s c
+  rw [← Scheme.Hom.ker_comp_of_isIso (Φ.boundarySubschemeComplexIso inferInstance).hom
+      (internalBlowupTower b s c).2.boundaryι, ← he]
+  exact j.comap_ker_comp_of_isClosedImmersion e.hom
+
+/-- The boundary kernels agree along the comparison of the ordered models. -/
+theorem exists_internalBlowupModel_iso_internalBlowupTower :
+    ∃ e : (internalBlowupModel b s c).1 ≅ (internalBlowupTower b s c).1,
+      (internalBlowupTower b s c).2.boundaryι.ker.comap e.hom =
+        (internalBlowupModel b s c).2.boundaryι.ker :=
+  ⟨internalBlowupTowerComplexIso b s c, internalBlowupTowerComplexIso_comap_boundary b s c⟩
+
+end BoundaryComparison
+
+section Order
+
+universe u
+
+variable {K N : Type u} [Field K] {V : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
+  {i : N →+ V} {Φ : Fan i} [Nonempty Φ.cones] (b : Module.Basis (Fin 2) ℤ N)
+
+local notation "Dk" => Fan.toricBoundaryIdeal K Φ inferInstance
+
+section
+
+variable {n : ℕ} (s : Fin n → Φ.Ray) (c : Fin n → Kˣ)
+
+/-- Reversing the ordered basis and inverting the center parameters gives the same
+ordered tower with strict boundary. In particular the equality retains the order of
+infinitely near centers. -/
+@[simp]
+theorem internalBlowupModel_reindex_swap :
+    internalBlowupModel (b.reindex (Equiv.swap 0 1)) s c⁻¹ =
+      internalBlowupModel b s c := by
+  simp [internalBlowupModel]
+
+/-- Reordering the same toric centers gives an isomorphism over the original fan scheme
+which identifies the strict boundaries. A repeated ray and parameter still specifies the
+same ordered chain of blowups above that point. -/
+theorem exists_iso_internalBlowupModel_reindex (σ : Equiv.Perm (Fin n)) :
+    let A := internalBlowupModel b s c
+    let B := internalBlowupModel b (s ∘ σ) (c ∘ σ)
+    ∃ e : A.1 ≅ B.1,
+      e.hom ≫ B.2.toTower.toBase = A.2.toTower.toBase ∧ A.2.boundaryι ≫ e.hom = B.2.boundaryι := by
+  let J (j : Fin n) := (s j).internalCenter b (c j)
+  have hd (a b' : Fin n) (hne : J a ≠ J b') :
+      Disjoint ((J a).val.support : Set (Dk).subscheme) ((J b').val.support : Set _) := by
+    have hpair : (s a, c a) ≠ (s b', c b') := by
+      intro h
+      apply hne
+      exact congrArg (fun p : Φ.Ray × Kˣ ↦ p.1.internalCenter b p.2) h
+    simpa only [Scheme.IdealSheafData.map_id] using
+      (disjoint_support_map_internalCenter_iff b (𝟙 _) (s a) (s b') (c a) (c b')).mpr hpair
+  exact exists_iso_alongBoundary_perm_of_disjoint J (J ∘ σ) (σ.ofFn_comp_perm J).symm hd
+
+end
+
+end Order
 
 end TauCeti.Toric.Fan

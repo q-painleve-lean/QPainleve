@@ -120,8 +120,10 @@ theorem exists_iso_ordered_nodal_mutation
     let F := ((Generator.mutate k).toStep E).toPath.xRationalMap ℂ
     letI : Nonempty Φ.cones := hΦ₀
     letI : Nonempty (Ψ).cones := hΨ₀
-    let a₀ := contractedXEvaluation b s χ hΦ p
-    let a₁ := contractedXEvaluation b (t) χ′ (hΨ) q
+    let a₀ := contractedXEvaluation b s χ hΦ
+      ((internalBlowupTowerComplexIso b s (d)).hom ≫ p)
+    let a₁ := contractedXEvaluation b (t) χ′ (hΨ)
+      ((internalBlowupTowerComplexIso b (t) (d′)).hom ≫ q)
     ∃ (e : (A).1 ≅ (B).1) (g : X ≅ X'),
       (ιA) ≫ e.hom = (u).hom ≫ (ιB) ∧
       p ≫ g.hom = e.hom ≫ q ∧ g.hom ≫ s₁ = s₀ ∧ D'.comap g.hom = D ∧
@@ -153,6 +155,7 @@ theorem exists_iso_ordered_nodal_mutation
   refine ⟨e, g, hbdy, hsquare, hgOver, hpair, ?_, ?_⟩
   · apply pullback_nodal_mutation_picard_marking b s k hOpp hΦ (d) (d′) hsquare.symm
     simpa only [internalBlowupPicardMarking_apply] using hmark
-  · exact compOfDefined_contractedXEvaluation_mutate b s k χ hOpp hΦ f hf he hsquare E hE
+  · exact compOfDefined_contractedXEvaluation_mutate_of_complexProjection
+      b s k χ hOpp hΦ f hf he hsquare E hE
 
 end TauCeti.Toric.Fan
