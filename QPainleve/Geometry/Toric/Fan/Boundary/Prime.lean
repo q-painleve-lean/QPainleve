@@ -49,10 +49,8 @@ private theorem rayBoundaryIdeal_genericPoint (ρ : Φ.Ray) :
 
 variable [h₀ : Nonempty Φ.cones]
 
-local notation "eD" => Φ.boundarySubschemeComplexIso h₀
-local notation "eR" ρ:arg => Φ.rayDivisorSubschemeComplexIso hΦ ρ
 local notation "component" ρ:arg =>
-  Iso.inv (eR ρ) ≫ Ray.boundaryComponentι ℂ ρ hΦ ≫ Iso.hom (eD)
+  Φ.algebraicBoundaryComponentι hΦ ρ
 local notation "e" ρ:arg => (component ρ) ≫ j
 
 private theorem toBase_rayComponent_genericPoint (ρ : Φ.Ray) :

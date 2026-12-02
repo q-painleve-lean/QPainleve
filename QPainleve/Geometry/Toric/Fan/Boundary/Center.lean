@@ -333,6 +333,27 @@ local notation "base" => Spec (CommRingCat.of k)
 local notation "C" => Scheme.IdealSheafData.subscheme (Φ.toricBoundaryIdeal k inferInstance)
 local notation "I" => Scheme.singularLocus k C
 
+/-- The reduced toric boundary is locally of finite presentation over its field. -/
+instance locallyOfFinitePresentation_toricBoundary : LocallyOfFinitePresentation (C ↘ base) := by
+  rw [over_eq_subschemeι_comp, Φ.finiteFanScheme_over k]
+  infer_instance
+
+/-- All points of a binomial center lie on the smooth open orbit of its ray. -/
+theorem range_binomialCenterOnBoundary_subset_smoothLocus
+    (hdim : Module.finrank ℤ N = 2) (hm : m v = 0) (hprim : Function.Surjective m) (c : kˣ) :
+    Set.range (ρ.binomialCenterOnBoundary hdim hm hprim c) ⊆ (C ↘ base).smoothLocus := by
+  let t := ρ.orbitToBoundary k hdim hm hprim
+  let f := C ↘ base
+  have : SmoothOfRelativeDimension 1 (t ≫ f) := by
+    simpa only [t, f, over_eq_subschemeι_comp, Φ.finiteFanScheme_over k] using
+      ρ.smoothOfRelativeDimension_orbitToBoundary k hdim hm hprim
+  have : Smooth (t ≫ f) := SmoothOfRelativeDimension.smooth 1 _
+  refine (ρ.range_binomialCenterOnBoundary_subset_range_orbitToBoundary hdim hm hprim c).trans ?_
+  rintro _ ⟨y, rfl⟩
+  apply (t.mem_preimage).mp
+  rw [t.preimage_smoothLocus_eq f, (t ≫ f).smoothLocus_eq_top]
+  exact TopologicalSpace.Opens.mem_top y
+
 variable [PrestableFamily ((Φ.toricBoundaryIdeal k inferInstance).subscheme ↘ Spec (.of k))]
 
 /-- A binomial center is away from the nodes, so its Cartier ideal restricts to
@@ -340,19 +361,8 @@ the unit ideal on the singular locus. -/
 theorem comap_ker_binomialCenterOnBoundary_singularLocus
     (hdim : Module.finrank ℤ N = 2) (hm : m v = 0) (hprim : Function.Surjective m) (c : kˣ) :
     (ρ.binomialCenterOnBoundary hdim hm hprim c).ker.comap (I).subschemeι = ⊤ := by
-  let t := ρ.orbitToBoundary k hdim hm hprim
-  let f := C ↘ base
   let p := ρ.binomialCenterOnBoundary hdim hm hprim c
-  have hsm := ρ.smoothOfRelativeDimension_orbitToBoundary k hdim hm hprim
-  have : SmoothOfRelativeDimension 1 (t ≫ f) := by
-    simpa only [t, f, over_eq_subschemeι_comp, Φ.finiteFanScheme_over k] using hsm
-  have : Smooth (t ≫ f) := SmoothOfRelativeDimension.smooth 1 _
-  have hdisj : Set.range p ⊆ f.smoothLocus := by
-    refine (ρ.range_binomialCenterOnBoundary_subset_range_orbitToBoundary hdim hm hprim c).trans ?_
-    rintro _ ⟨y, rfl⟩
-    apply (t.mem_preimage).mp
-    rw [t.preimage_smoothLocus_eq f, (t ≫ f).smoothLocus_eq_top]
-    exact TopologicalSpace.Opens.mem_top y
+  have hdisj := ρ.range_binomialCenterOnBoundary_subset_smoothLocus (k := k) hdim hm hprim c
   rw [comap_eq_top_iff, ← TopologicalSpace.Opens.coe_eq_univ, Scheme.Hom.coe_preimage,
     TopologicalSpace.Closeds.coe_compl, Scheme.Hom.support_ker,
     p.isClosedEmbedding.isClosed_range.closure_eq, Set.eq_univ_iff_forall]

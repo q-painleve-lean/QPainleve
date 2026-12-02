@@ -353,13 +353,19 @@ local notation "d₀" => Φ.boundarySubschemeComplexIso h₀
 local notation "d₁" => Ψ.boundarySubschemeComplexIso h₁
 
 /-- The boundary restriction on the complex algebraic realizations of the two fans. -/
-@[expose] noncomputable def algebraicBoundaryIso :
+noncomputable def algebraicBoundaryIso :
     (Φ.boundaryIdeal h₀).subscheme ≅ (Ψ.boundaryIdeal h₁).subscheme :=
   (d₀).symm ≪≫ e.boundaryIso ℂ h₀ h₁ ≪≫ d₁
 
 instance isOver_algebraicBoundaryIso_hom :
     (e.algebraicBoundaryIso h₀ h₁).hom.IsOver (Spec (.of ℂ)) := by
   exact inferInstanceAs (((d₀).inv ≫ (e.boundaryIso ℂ h₀ h₁).hom ≫ (d₁).hom).IsOver _)
+
+/-- The comparison of boundary models intertwines the fan equivalence in both models. -/
+@[reassoc (attr := simp)]
+theorem algebraicBoundaryIso_hom_boundarySubschemeComplexIso_inv :
+    (e.algebraicBoundaryIso h₀ h₁).hom ≫ (d₁).inv = (d₀).inv ≫ (e.boundaryIso ℂ h₀ h₁).hom := by
+  simp [algebraicBoundaryIso]
 
 /-- The boundary restriction commutes with the complex fan-scheme embeddings. -/
 @[reassoc (attr := simp)]

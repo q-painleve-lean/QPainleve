@@ -112,8 +112,7 @@ local notation "e₁" => Fan.boundarySubschemeComplexIso Ψ hΨ₀
 local notation "center[" E "," τ "," k "]" =>
   Ray.binomialCenterOnBoundary τ rankTwo (m := χ(τ)) hχ(τ) (Ray.surjective_detCharacter τ b) k ≫
     Iso.hom E
-local notation "component[" A "," E "," R "," u "]" =>
-  Iso.inv (Fan.rayDivisorSubschemeComplexIso A R u) ≫ Ray.boundaryComponentι ℂ u R ≫ Iso.hom E
+local notation "component[" A "," R "," u "]" => Fan.algebraicBoundaryComponentι A R u
 local notation "δ" =>
   d * c ^ max (b.det ![Ray.primitiveGenerator u, v]) 0
 
@@ -152,7 +151,7 @@ private theorem binomialCenterOnBoundary_comp_mutationBoundaryIso_of_horizontal
   let : Nonempty (Ψ).cones := hΨ₀
   let p := u.binomialCenterOnBoundary rankTwo hm₀ (ρ.surjective_detCharacter b) d ≫ (e₀).hom
   let q := (r u).binomialCenterOnBoundary rankTwo hm₁ (ρ.surjective_detCharacter b) d ≫ (e₁).hom
-  have hp' : (component[Φ,e₀,hΦ,u]).ker ≤ p.ker := by
+  have hp' : (component[Φ,hΦ,u]).ker ≤ p.ker := by
     let j := u.boundaryComponentι ℂ hΦ ≫ (e₀).hom
     let p₀ := u.binomialCenterOnComponent ℂ hΦ rankTwo hm₀ (ρ.surjective_detCharacter b) d
     have hpoint : p₀ ≫ j = p := by
@@ -161,7 +160,7 @@ private theorem binomialCenterOnBoundary_comp_mutationBoundaryIso_of_horizontal
     change ((Φ.rayDivisorSubschemeComplexIso hΦ u).inv ≫ j).ker ≤ p.ker
     rw [Scheme.Hom.ker_comp_of_isIso, ← hpoint]
     exact Scheme.Hom.le_ker_comp _ _
-  have hq' : (component[Ψ,e₁,hΨ,(r) u]).ker ≤ q.ker := by
+  have hq' : (component[Ψ,hΨ,(r) u]).ker ≤ q.ker := by
     let j := (r u).boundaryComponentι ℂ hΨ ≫ (e₁).hom
     let q₀ := (r u).binomialCenterOnComponent ℂ hΨ rankTwo hm₁ (ρ.surjective_detCharacter b) d
     have hq : q₀ ≫ j = q := by
@@ -170,7 +169,7 @@ private theorem binomialCenterOnBoundary_comp_mutationBoundaryIso_of_horizontal
     change (((Ψ).rayDivisorSubschemeComplexIso hΨ (r u)).inv ≫ j).ker ≤ q.ker
     rw [Scheme.Hom.ker_comp_of_isIso, ← hq]
     exact Scheme.Hom.le_ker_comp _ _
-  have htransport : (component[Ψ,e₁,hΨ,(r) u]).ker ≤ (p ≫ (a).hom).ker := by
+  have htransport : (component[Ψ,hΨ,(r) u]).ker ≤ (p ≫ (a).hom).ker := by
     rw [Scheme.Hom.ker_comp p (a).hom, le_map_iff_comap_le,
       ρ.comap_ker_boundaryComponentι_mutationBoundaryIso b hOpp c hΦ u]
     exact hp'

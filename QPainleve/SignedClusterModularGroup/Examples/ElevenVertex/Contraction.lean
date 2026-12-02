@@ -134,20 +134,9 @@ theorem mk_toInvertibleSheaf_planeBlowup_boundary (c : Fin 11 → ℂˣ)
 
 private theorem prestableFamily_planeBlowup_boundary (c : Fin 11 → ℂˣ) :
     PrestableFamily ((B(c)).subscheme ↘ S) := by
-  have : IsProper (Φ).algebraicRealizationStructureMap := by
-    rw [← algebraicRealization_over]
-    infer_instance
   obtain ⟨e, he⟩ := subschemeIso_planeBlowup_boundary c
   let : e.hom.IsOver S := he
-  have hpre := (by
-    let d := (Φ).boundarySubschemeComplexIso (hc).nonempty_cones
-    have : IsProper ((Φ).finiteFanSchemeToSpec ℂ) := by
-      rw [← (Φ).finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap]
-      infer_instance
-    apply (MorphismProperty.cancel_left_of_respectsIso (P := @PrestableFamily) d.hom _).mp
-    rw [CategoryTheory.comp_over d.hom (Spec (.of ℂ))]
-    exact (Φ).prestableFamily_boundary ℂ hΦ hc (by simp)
-    : PrestableFamily (((Φ).boundaryIdeal (hc).nonempty_cones).subscheme ↘ Spec (.of ℂ)))
+  have hpre := (Φ).prestableFamily_algebraicBoundary hΦ hc (by simp)
   rw [← comp_over e.hom S] at hpre
   exact (MorphismProperty.cancel_left_of_respectsIso (P := @PrestableFamily) e.hom _).mp hpre
 
@@ -155,18 +144,8 @@ private theorem exists_planeBlowup_boundary_numbering (c : Fin 11 → ℂˣ)
     [PrestableFamily ((B(c)).subscheme ↘ S)] :
     Nonempty (Scheme.NodalCycleNumbering
       (PEmpty.elim : PEmpty.{1} → ((B(c)).subscheme ↘ S).smoothLocus) 3) := by
-  have : IsProper (Φ).algebraicRealizationStructureMap := by
-    rw [← algebraicRealization_over]
-    infer_instance
-  let : PrestableFamily ((D₀).subscheme ↘ S) := (by
-    let d := (Φ).boundarySubschemeComplexIso (hc).nonempty_cones
-    have : IsProper ((Φ).finiteFanSchemeToSpec ℂ) := by
-      rw [← (Φ).finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap]
-      infer_instance
-    apply (MorphismProperty.cancel_left_of_respectsIso (P := @PrestableFamily) d.hom _).mp
-    rw [CategoryTheory.comp_over d.hom (Spec (.of ℂ))]
-    exact (Φ).prestableFamily_boundary ℂ hΦ hc (by simp)
-    : PrestableFamily (((Φ).boundaryIdeal (hc).nonempty_cones).subscheme ↘ Spec (.of ℂ)))
+  let : PrestableFamily ((D₀).subscheme ↘ S) :=
+    (Φ).prestableFamily_algebraicBoundary hΦ hc (by simp)
   have hr {n : ℕ} (hn : Nat.card (Φ).Ray = n) :
       ∃ v : ZMod n ≃ (Φ).Ray, ∀ j,
         (b).detDualEquiv (v j).primitiveGenerator (v (j + 1)).primitiveGenerator = 1 ∧

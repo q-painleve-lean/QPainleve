@@ -39,8 +39,7 @@ local notation "B" => (Ψ.boundaryIdeal inferInstance)
 local notation "C" => Scheme.IdealSheafData.subscheme B
 local notation "ν[" Y "]" => Scheme.IdealSheafData.blowupToBase (Scheme.singularLocus ℂ Y)
 local notation "component[" h "," ρ "]" =>
-  Iso.inv (Ψ.rayDivisorSubschemeComplexIso h ρ) ≫ Ray.boundaryComponentι ℂ ρ h ≫
-    Iso.hom (Ψ.boundarySubschemeComplexIso inferInstance)
+  Ψ.algebraicBoundaryComponentι h ρ
 
 variable [X.Over S] {P : X.IdealSheafData} [PrestableFamily (P.subscheme ↘ S)]
   {ι : Type*} (p : ι → (P.subscheme ↘ S).smoothLocus)

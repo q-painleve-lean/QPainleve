@@ -369,15 +369,42 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 local notation "toricBoundary" => Φ.boundaryIdeal h₀
 local notation "eD" => Φ.boundarySubschemeComplexIso h₀
 local notation "eR[" h "," ρ "]" => Φ.rayDivisorSubschemeComplexIso h ρ
-local notation "C[" h "," ρ "]" =>
-  Iso.inv (eR[h,ρ]) ≫ Ray.boundaryComponentι ℂ ρ h ≫ Iso.hom (eD)
+/-- The reduced ray divisor embeds in the boundary of the complex realization. -/
+def algebraicBoundaryComponentι (hΦ : Φ.IsRegular) (ρ : Φ.Ray) :
+    (Φ.rayBoundaryIdeal hΦ ρ).subscheme ⟶ (toricBoundary).subscheme :=
+  (eR[hΦ,ρ]).inv ≫ ρ.boundaryComponentι ℂ hΦ ≫ (eD).hom
+
+local notation "C[" h "," ρ "]" => Φ.algebraicBoundaryComponentι h ρ
+
+instance (hΦ : Φ.IsRegular) (ρ : Φ.Ray) : IsClosedImmersion C[hΦ,ρ] := by
+  unfold algebraicBoundaryComponentι
+  infer_instance
+
+instance (hΦ : Φ.IsRegular) (ρ : Φ.Ray) : (C[hΦ,ρ]).IsOver (Spec (.of ℂ)) := by
+  unfold algebraicBoundaryComponentι
+  infer_instance
+
+/-- Returning to the coefficient-field boundary recovers the native ray immersion. -/
+@[reassoc (attr := simp)]
+theorem algebraicBoundaryComponentι_comp_boundarySubschemeComplexIso_inv
+    (hΦ : Φ.IsRegular) (ρ : Φ.Ray) :
+    C[hΦ,ρ] ≫ (eD).inv = (eR[hΦ,ρ]).inv ≫ ρ.boundaryComponentι ℂ hΦ := by
+  simp [algebraicBoundaryComponentι]
+
+/-- Comparison with the complex boundary preserves a Cartier restriction to a ray. -/
+theorem isEffectiveCartier_comap_algebraicBoundaryComponentι (hΦ : Φ.IsRegular) (ρ : Φ.Ray)
+    {J : (Φ.toricBoundaryIdeal ℂ h₀).subscheme.IdealSheafData}
+    (hJ : (J.comap (ρ.boundaryComponentι ℂ hΦ)).IsEffectiveCartier) :
+    ((J.comap (eD).inv).comap C[hΦ,ρ]).IsEffectiveCartier := by
+  rw [← comap_comp, algebraicBoundaryComponentι_comp_boundarySubschemeComplexIso_inv, comap_comp]
+  exact hJ.comap (eR[hΦ,ρ]).inv
 
 /-- The closed ray immersion commutes with the comparisons of the two fan models. -/
 @[reassoc]
 theorem boundaryComponentι_comp_subschemeι_complexComparison (hΦ : Φ.IsRegular) (ρ : Φ.Ray) :
     C[hΦ,ρ] ≫ (toricBoundary).subschemeι = (Φ.rayBoundaryIdeal hΦ ρ).subschemeι := by
-  simp only [Category.assoc, Φ.boundarySubschemeComplexIso_hom_subschemeι,
-    Ray.boundaryComponentι_subschemeι_assoc]
+  simp only [algebraicBoundaryComponentι, Category.assoc,
+    Φ.boundarySubschemeComplexIso_hom_subschemeι, Ray.boundaryComponentι_subschemeι_assoc]
   rw [← Φ.rayDivisorSubschemeComplexIso_hom_subschemeι, Iso.inv_hom_id_assoc]
 
 /-- The transported ray component factors as a closed subscheme of the boundary. -/
@@ -424,15 +451,18 @@ theorem Ray.binomialCenter_mem_support_sdiff_colon_complexComparison
   rw [← hcolon, ← hJ, support_comap, support_comap] at hray
   exact hray
 
+/-- The range of a complex ray immersion is the image of its native range. -/
+theorem range_algebraicBoundaryComponentι (hΦ : Φ.IsRegular) (ρ : Φ.Ray) :
+    Set.range C[hΦ,ρ] = (eD).hom '' Set.range (ρ.boundaryComponentι ℂ hΦ) := by
+  simp only [algebraicBoundaryComponentι, Scheme.Hom.comp_base, TopCat.coe_comp,
+    Function.comp_assoc]
+  rw [Set.range_comp, ← Scheme.coe_homeoOfIso_symm, ← Scheme.homeoOfIso_symm,
+    (Scheme.homeoOfIso (eR[hΦ,ρ])).symm.surjective.range_comp]
+
 /-- The corresponding closed ray immersions still cover the reduced boundary. -/
 theorem iUnion_range_boundaryComponentι_complexComparison (hΦ : Φ.IsRegular) :
     ⋃ ρ : Φ.Ray, Set.range C[hΦ,ρ] = Set.univ := by
-  have he (ρ : Φ.Ray) : Set.range C[hΦ,ρ] =
-      (eD).hom '' Set.range (ρ.boundaryComponentι ℂ hΦ) := by
-    simp only [Scheme.Hom.comp_base, TopCat.coe_comp, Function.comp_assoc]
-    rw [Set.range_comp, ← Scheme.coe_homeoOfIso_symm, ← Scheme.homeoOfIso_symm,
-      (Scheme.homeoOfIso (eR[hΦ,ρ])).symm.surjective.range_comp]
-  simp_rw [he]
+  simp_rw [Φ.range_algebraicBoundaryComponentι hΦ]
   rw [← Set.image_iUnion, iUnion_range_boundaryComponentι ℂ hΦ, Set.image_univ]
   change Set.range (⇑(eD).hom) = Set.univ
   rw [← Scheme.coe_homeoOfIso, (Scheme.homeoOfIso (eD)).surjective.range_eq]

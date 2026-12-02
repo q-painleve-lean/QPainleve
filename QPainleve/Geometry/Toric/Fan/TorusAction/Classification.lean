@@ -114,16 +114,7 @@ private theorem toricPresentationCharacterHom_fixes_branches (z : Chars)
     (IsProper ((P).subschemeι ≫ T.toBase ≫ f))
   have : IsProper (C ↘ base) :=
     (MorphismProperty.cancel_left_of_respectsIso @IsProper q.hom _).mp inferInstance
-  have : PrestableFamily (C ↘ base) := by
-    let d := Φ.boundarySubschemeComplexIso h₀
-    let : (Φ.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
-      Φ.isProjectiveOver_finiteFanScheme_of_isComplete ℂ hΦ hc b
-    have : IsProper (Φ.finiteFanSchemeToSpec ℂ) := by
-      rw [← Φ.finiteFanScheme_over ℂ]
-      infer_instance
-    apply (MorphismProperty.cancel_left_of_respectsIso @PrestableFamily d.hom _).mp
-    rw [CategoryTheory.comp_over d.hom base]
-    exact Φ.prestableFamily_boundary ℂ hΦ hc hdim
+  have : PrestableFamily (C ↘ base) := Φ.prestableFamily_algebraicBoundary hΦ hc hdim
   obtain ⟨a, ⟨haOver, ha, haBranch⟩, -⟩ :=
     existsUnique_boundaryIso_of_internalBlowupPicardBoundaryAut b s hΦ hc u
   have hge : g.hom ≫ e.hom = e.hom ≫ u.val.asIso.hom := by simp [g]
