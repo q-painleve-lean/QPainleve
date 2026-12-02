@@ -126,7 +126,6 @@ local notation "hΨ" => Nonempty.intro (Φ.mutationFanConeEquiv b hv hp hOpp (Su
 local notation "targetTail(" k ")" => alongBoundary (ρ.mutationTargetBoundaryι b hOpp c)
   (fun a ↦ Ray.internalCenter (h₀ := hΨ) b (ray(Fin.succAbove k a)) (param(Fin.succAbove k a)))
 
-omit [PerfectField K] in
 /-- A specified morphism resolving the elementary transformation is the projection
 of the transported tower followed by the target pivot projection. The first
 source pivot is extracted and the remaining indices keep their relative order.
