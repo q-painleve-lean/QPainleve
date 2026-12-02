@@ -54,14 +54,8 @@ private theorem mem_dualSemigroup_blowupCone_iff (j : Fin 2) (m : N →+ ℤ) :
   simp
 
 private theorem blowupCone_le (i : N →+ V) (j : Fin 2) : blowupCone b i j ≤ basisCone b i := by
-  refine Submodule.span_le.2 ?_
-  rintro _ ⟨x, hx, rfl⟩
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
-  rcases hx with rfl | rfl
-  · rw [map_add]
-    exact add_mem (PointedCone.subset_hull ⟨_, ⟨0, rfl⟩, rfl⟩)
-      (PointedCone.subset_hull ⟨_, ⟨1, rfl⟩, rfl⟩)
-  · exact PointedCone.subset_hull ⟨_, ⟨_, rfl⟩, rfl⟩
+  simpa only [blowupCone, basisCone, Set.image_insert_eq, Set.image_singleton, Set.range_comp]
+    using (Fan.basisChart_le (i := i) b j.rev)
 
 private def basisChar (j : Fin 2) : dualSemigroup hi (basisCone b i) :=
   ⟨(b.coord j).toAddMonoidHom, (mem_dualSemigroup_basisCone_iff hi b _).2

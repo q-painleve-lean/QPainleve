@@ -247,9 +247,7 @@ private theorem IsSubdivision.exists_starSubdivisionAlong (h : Ψ.IsSubdivision 
     rw [show (c : Fin 2 → V) = i ∘ b by funext j; exact hcv j, Set.range_comp, hcone']
   have hray : ray = hull ℝ {c 0 + c 1} := by simp [ray, u, hcv]
   have hx : i u ∈ σ.val := by
-    have hu : i u = c 0 + c 1 := by simp [u, hcv]
-    rw [hu, ← hcone]
-    exact add_mem (subset_hull (Set.mem_range_self 0)) (subset_hull (Set.mem_range_self 1))
+    simpa only [← hcone', ← Set.range_comp] using (basisSum_mem (i := i) b)
   have hrayΨ : ray ∈ Ψ.cones := h.hull_sum_mem_of_notMem hΨ σ hmissing b hcone' hx
   have hσ₀ := ne_bot_of_card_toricRay_eq_two hc
   let S := Φ.starSubdivisionAlong hΦ σ.property
@@ -414,9 +412,8 @@ private lemma starSubdivisionAlong_eq_of_replace_basis_sum
   let R := hull ℝ {i (b 0 + b 1)}
   have hmid : R ≤ σ.val := by
     apply (Submodule.span_singleton_le_iff_mem _ _).mpr
-    rw [hσ, map_add]
-    exact Submodule.add_mem _ (subset_hull (Set.mem_range_self 0))
-      (subset_hull (Set.mem_range_self 1))
+    rw [hσ]
+    exact basisSum_mem b
   have hN : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
   have hreg := isRegular_iff.mp hΨ _ σ.property
   apply Fan.ext
@@ -459,7 +456,7 @@ private lemma exists_coarsening_at_basis_sum (hΦ : Φ.IsRegular) (hc : Φ.IsCom
   let σ : Ψ.cones := ⟨σ₀, (hcones σ₀).mpr (Or.inl .rfl)⟩
   have hreg := isRegular_iff.mp hΨ _ σ.property
   obtain ⟨e, he⟩ := hreg.exists_rayEquiv_of_basis Ψ.lattice b (by rfl)
-  have hcard : Nat.card (ToricRay σ.val) = 2 := by rw [← Nat.card_congr e, Nat.card_fin]
+  have hcard : Nat.card (ToricRay σ.val) = 2 := Ψ.lattice.card_toricRay_hull_basis b
   have hstar := starSubdivisionAlong_eq_of_replace_basis_sum hΨ b σ (by rfl) hcard
     hcones hcharts hcover
   have hΨc : Ψ.IsComplete :=
