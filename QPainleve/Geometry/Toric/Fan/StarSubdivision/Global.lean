@@ -143,12 +143,6 @@ private theorem exists_isPullback_starSubdivisionAlong_otherChart
     Φ.mem_starSubdivisionAlong_cones_of_not_le hΦ σ.property τ.property hστ
   exact ⟨_, (F).isPullback_affineChartι k hτ τ.property⟩
 
-private theorem isEffectiveCartier_comap_distinguishedSection_otherChart (τ : Φ.cones)
-    (hστ : ¬ σ ≤ τ) :
-    ((I).comap (Φ.affineChartι k τ)).IsEffectiveCartier := by
-  rw [Φ.comap_ker_distinguishedSection_otherChart (R := k) σ τ hστ]
-  exact isEffectiveCartier_top _
-
 include hΦ hN hc in
 private theorem exists_starSubdivisionAlong_localComparison (τ : Φ.cones) :
     ∃ (W : Scheme) (a : W ⟶ Fan.finiteFanScheme k Ψ) (b : W ⟶ (I).blowup)
@@ -164,7 +158,8 @@ private theorem exists_starSubdivisionAlong_localComparison (τ : Φ.cones) :
     obtain ⟨a, ha⟩ := exists_isPullback_starSubdivisionAlong_otherChart k hΦ σ h₀ τ hστ
     let j := Φ.affineChartι k τ
     have : IsOpenImmersion j := Fan.isOpenImmersion_affineChartι k τ
-    have hj := isEffectiveCartier_comap_distinguishedSection_otherChart k σ τ hστ
+    have hj : ((I).comap j).IsEffectiveCartier :=
+      (Φ.comap_ker_distinguishedSection_otherChart (R := k) σ τ hστ).symm ▸ isEffectiveCartier_top _
     exact ⟨_, a, (I).blowupLift j hj, 𝟙 _, ha, ((I).isPullback_blowupLift j hj).flip⟩
 
 include hΦ hN hc in
@@ -226,7 +221,8 @@ theorem exists_iso_blowup_starSubdivisionAlong :
   obtain ⟨e, he⟩ := exists_iso_blowup_starSubdivisionAlong_over k hΦ σ hN hc h₀
   let τ : Φ.cones := ⟨⊥, Φ.bot_mem σ.property⟩
   have hστ : ¬ σ ≤ τ := fun h ↦ h₀ (le_bot_iff.mp h)
-  have ht := isEffectiveCartier_comap_distinguishedSection_otherChart k σ τ hστ
+  have ht : ((I).comap (Φ.affineChartι k τ)).IsEffectiveCartier :=
+    (Φ.comap_ker_distinguishedSection_otherChart (R := k) σ τ hστ).symm ▸ isEffectiveCartier_top _
   refine ⟨h₀, e, ht, he, fun hn ↦ (I).eq_blowupLift ht ?_⟩
   rw [Category.assoc, he, IsSubdivision.affineChartι_comp_finiteFanSchemeHom k]
 
