@@ -152,7 +152,8 @@ theorem intersectionBilinForm_rayChartDivisorToPicard_single
 
 end Pairing
 
-private theorem relation_of_neighbors [(Φ.finiteFanScheme k).IsProjectiveOver k]
+/-- The two distinct neighbours in the link of a ray determine its wall relation. -/
+theorem primitiveGenerator_wallRelation_of_neighbors [(Φ.finiteFanScheme k).IsProjectiveOver k]
     (hΦ : Φ.IsRegular) (hN : Module.finrank ℤ N = 2) {prev ρ next : Φ.Ray}
     (hne : prev ≠ next)
     (hneighbors : ∀ τ : Φ.Ray, (ρ ≠ τ ∧ ∃ σ : Φ.cones, ρ.toCone ≤ σ ∧ τ.toCone ≤ σ) ↔
@@ -194,7 +195,8 @@ theorem exists_rayBoundaryPoint_selfIntersection_relation
     omega
   have hN : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
   refine ⟨prev, next, hprev, hnext, hneighbors, ?_⟩
-  simpa only [rayBoundarySelfIntersection_def k] using relation_of_neighbors k hΦ hN hne hneighbors
+  simpa only [rayBoundarySelfIntersection_def k] using
+    primitiveGenerator_wallRelation_of_neighbors k hΦ hN hne hneighbors
 
 /-- For a specified oriented pair of neighbours, the boundary self-intersection
 determines the next primitive generator from the preceding two. -/
@@ -215,7 +217,8 @@ theorem primitiveGenerator_add_selfIntersection_smul_add_eq_zero
     intro h
     rw [h, hnext.1] at hprevDet
     omega
-  exact relation_of_neighbors k hΦ hN hne (ray_neighbors_iff_of_det b hΦ hc hprev hnext)
+  exact primitiveGenerator_wallRelation_of_neighbors k hΦ hN hne
+    (ray_neighbors_iff_of_det b hΦ hc hprev hnext)
 
 /-- The self-intersection of a toric boundary ray in positive cyclic order is the
 negative determinant of its predecessor and successor. -/
