@@ -61,10 +61,9 @@ theorem comap_internalCenter_boundaryIso (ρ : Φ.Ray) (c : ℂˣ) :
     ((Module.finrank_eq_card_basis b').trans (Fintype.card_fin 2))
     (b.detDualEquiv_self _) (b'.detDualEquiv_self _) (ρ.surjective_detCharacter b)
     ((e.rayEquiv ρ).surjective_detCharacter b') c hchar
-  unfold FanEquiv.algebraicBoundaryIso
-  rw [comapEffectiveCartier_val, comapEffectiveCartier_val, Iso.trans_hom, Iso.symm_hom,
-    Iso.trans_hom, comap_comp, comap_comp, ← comap_comp _ (d₁).hom (d₁).inv, Iso.hom_inv_id,
-    comap_id, Fan.Ray.internalCenter_val, Fan.Ray.internalCenter_val, h]
+  rw [comapEffectiveCartier_val, comapEffectiveCartier_val, ← comap_comp,
+    e.algebraicBoundaryIso_hom_boundarySubschemeComplexIso_inv, comap_comp,
+    Fan.Ray.internalCenter_val, Fan.Ray.internalCenter_val, h]
 
 include hdet in
 /-- A fan equivalence followed by translation identifies the corresponding center ideals

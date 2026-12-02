@@ -67,18 +67,16 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 
 local notation "toricBoundary" => Φ.boundaryIdeal h₀
 local notation "eD" => Φ.boundarySubschemeComplexIso h₀
-local notation "eR[" h "," ρ "]" => Φ.rayDivisorSubschemeComplexIso h ρ
 local notation "C[" h "," ρ "]" =>
-  Iso.inv (eR[h,ρ]) ≫ Ray.boundaryComponentι ℂ ρ h ≫ Iso.hom (eD)
+  Φ.algebraicBoundaryComponentι h ρ
 local notation "center[" ρ "," b "," a "]" =>
   comapEffectiveCartier (Iso.inv (eD)) (Ray.internalCenter b ρ a)
 
 private theorem isEffectiveCartier_comap_center (hΦ : Φ.IsRegular)
     (b : Module.Basis (Fin 2) ℤ N) (ρ τ : Φ.Ray) (a : ℂˣ) :
     ((center[ρ,b,a]).val.comap C[hΦ,τ]).IsEffectiveCartier := by
-  rw [comapEffectiveCartier_val, ← comap_comp, Category.assoc, Category.assoc,
-    (eD).hom_inv_id, Category.comp_id, comap_comp]
-  exact (ρ.isEffectiveCartier_comap_internalCenter b a hΦ τ).comap (eR[hΦ,τ]).inv
+  exact Φ.isEffectiveCartier_comap_algebraicBoundaryComponentι hΦ τ
+    (ρ.isEffectiveCartier_comap_internalCenter b a hΦ τ)
 
 
 variable (J : Fin n →

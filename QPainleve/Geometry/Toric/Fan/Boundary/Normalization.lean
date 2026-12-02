@@ -45,8 +45,7 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {Φ : Fan i} [Nonempty Φ.cones] (hΦ : Φ.IsRegular)
 
 local notation "component" ρ:arg =>
-  Iso.inv (Φ.rayDivisorSubschemeComplexIso hΦ ρ) ≫ Ray.boundaryComponentι ℂ ρ hΦ ≫
-    Iso.hom (Φ.boundarySubschemeComplexIso inferInstance)
+  Φ.algebraicBoundaryComponentι hΦ ρ
 
 local notation "X" => Φ.algebraicRealization
 local notation "D" => Φ.boundaryIdeal inferInstance

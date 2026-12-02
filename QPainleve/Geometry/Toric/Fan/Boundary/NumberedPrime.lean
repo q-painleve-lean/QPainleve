@@ -41,8 +41,7 @@ theorem internalBlowupBoundaryPrime_val (hΦ : Φ.IsRegular) (b : Module.Basis (
   let jD := (internalBlowupTower b s c).2.boundaryι
   have hray := Φ.range_boundaryNormalizationComponentEquiv hΦ ρ
   have hr : Set.range (((D).blowupComponent (K := ℂ) v).ι ≫ ν ≫ jD) =
-      Set.range (((Φ.rayDivisorSubschemeComplexIso hΦ ρ).inv ≫
-        ρ.boundaryComponentι ℂ hΦ ≫ (Φ.boundarySubschemeComplexIso h₀).hom) ≫ jD) := by
+      Set.range ((Φ.algebraicBoundaryComponentι hΦ ρ) ≫ jD) := by
     simpa only [Scheme.Hom.comp_base, TopCat.coe_comp, Set.range_comp, Set.image_comp] using
       congrArg (fun Z ↦ jD '' Z) hray
   rw [(D).range_blowupComponent_comp (k := ℂ) v jD jD.isClosedMap,
