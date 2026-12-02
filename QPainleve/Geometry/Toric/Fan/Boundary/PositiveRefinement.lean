@@ -33,7 +33,7 @@ open Scheme.IdealSheafData
 
 namespace TauCeti.Toric.Fan
 
-variable (K : Type) [Field K] [IsAlgClosed K]
+variable (K : Type) [Field K]
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {Φ Ψ : Fan i} [hΦ₀ : Nonempty Φ.cones] [hΨ₀ : Nonempty Ψ.cones]
@@ -61,7 +61,7 @@ local instance (X : Scheme) [X.Over S] : (Iso.refl X).hom.IsOver S := by
 
 /-- The identity preserves orientation between any two determinant-positive
 numberings of the same toric boundary, even when their initial rays differ. -/
-theorem cycleOrientationSign_refl_of_positive_numberings
+theorem cycleOrientationSign_refl_of_positive_numberings [IsSepClosed K]
     (hΦ : Φ.IsRegular) {γ' : Type*} {p' : γ' → (C[Φ] ↘ S).smoothLocus}
     (A : NodalCycleNumbering p n) (A' : NodalCycleNumbering p' n)
     (r r' : ZMod n ≃ Φ.Ray)
@@ -79,6 +79,8 @@ theorem cycleOrientationSign_refl_of_positive_numberings
     (FanEquiv.refl Φ).cycleOrientationSign_boundaryIso K hΦ hΦ A A' hA hA' b b hpos hpos'
       false (fun _ _ ↦ by simp only [FanEquiv.refl_latticeEquiv, AddEquiv.refl_apply,
         Bool.false_eq_true, ↓reduceIte])
+
+variable [IsAlgClosed K]
 
 private theorem preserves_orientation_of_centerRatio
     [PrestableFamily (C[Ψ] ↘ S)] [(β).IsOver S]
