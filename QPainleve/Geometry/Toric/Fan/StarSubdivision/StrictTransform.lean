@@ -5,11 +5,13 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Basic
-public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Boundary
+public import QPainleve.Geometry.Toric.BaseChange.Boundary.Basic
+public import TauCeti.AlgebraicGeometry.Blowup.StrictTransform
+public import TauCeti.Geometry.Toric.Algebraic.Fan.StarSubdivision
 
 import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Reduced
 import QPainleve.Geometry.Toric.BaseChange.Boundary.Subdivision
+import QPainleve.Geometry.Toric.BaseChange.Point.Blowup
 
 /-!
 # Strict transforms of toric boundaries under point blowups

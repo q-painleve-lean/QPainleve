@@ -10,6 +10,7 @@ public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Boundary
 public import QPainleve.Geometry.Toric.Fan.Subdivision
 
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
+import QPainleve.Geometry.Toric.BaseChange.Boundary.Subdivision
 
 /-!
 # Star subdivisions at boundary nodes

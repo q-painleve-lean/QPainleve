@@ -54,15 +54,19 @@ theorem exists_toric_subdivision_of_nodal_boundary_tower
       (((Φ.toricBoundaryIdeal k hc.nonempty_cones).comap T.toBase).radical).comap e.hom =
         Ψ.toricBoundaryIdeal k (h.nonempty_cones_of_nonempty hc.nonempty_cones) ∧
       HasToricExceptionalClasses k Φ Ψ T e.hom := by
+  suffices ∃ (Ψ : Fan i) (_ : Ψ.IsRegular) (h : Ψ.IsSubdivision Φ) (e : X[Ψ] ≅ Y),
+      e.hom ≫ T.toBase = h.toFanHom.finiteFanSchemeHom k ∧
+      HasToricExceptionalClasses k Φ Ψ T e.hom by
+    obtain ⟨Ψ, hΨ, h, e, he, hmarks⟩ := this
+    exact ⟨Ψ, hΨ, h, e, he, h.radical_comap_toricBoundaryIdeal_of_iso k _ _ _ _ he, hmarks⟩
   induction hT with
   | nil =>
     let h := IsSubdivision.refl Φ
     have he : (Iso.refl X[Φ]).hom ≫ (nil (X := X[Φ])).toBase = h.toFanHom.finiteFanSchemeHom k := by
       simp
-    refine ⟨Φ, hΦ, h, Iso.refl _, he, ?_, fun j ↦ j.elim0⟩
-    exact h.radical_comap_toricBoundaryIdeal_of_iso k _ _ _ _ he
+    exact ⟨Φ, hΦ, h, Iso.refl _, he, fun j ↦ j.elim0⟩
   | @snoc n Y T I hT p hp hI hnode ih =>
-    obtain ⟨Δ, hΔ, H, e, he, -, hclasses⟩ := ih
+    obtain ⟨Δ, hΔ, H, e, he, hclasses⟩ := ih
     let D := (Φ.toricBoundaryIdeal k hc.nonempty_cones).comap T.toBase
     have hnode' : D.IsNodeOfReducedBoundary (T.toBase ≫ s[Φ]) p := by
       simpa only [Category.comp_id] using hnode
@@ -72,7 +76,6 @@ theorem exists_toric_subdivision_of_nodal_boundary_tower
     let F := Δ.starSubdivisionAlong_isSubdivision hΔ σ.property (ne_bot_of_card_toricRay_eq_two hσ)
     let h := F.trans H
     obtain ⟨hbase, hmarks⟩ := H.toric_blowup_tower_snoc k hΔ σ hσ T I e he g hg hlast hclasses
-    refine ⟨Ω, Δ.isRegular_starSubdivisionAlong hΔ σ.property, h, g, hbase, ?_, hmarks⟩
-    exact h.radical_comap_toricBoundaryIdeal_of_iso k _ _ _ _ hbase
+    exact ⟨Ω, Δ.isRegular_starSubdivisionAlong hΔ σ.property, h, g, hbase, hmarks⟩
 
 end TauCeti.Toric.Fan
