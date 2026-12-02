@@ -23,7 +23,6 @@ import QPainleve.Geometry.Toric.Fan.Boundary.Canonical
 import QPainleve.Geometry.Toric.Fan.Boundary.InternalBlowup
 import QPainleve.Geometry.Toric.Fan.Logarithmic.InternalBlowup
 import QPainleve.Geometry.Toric.Fan.Picard.Hirzebruch
-import QPainleve.Geometry.Toric.Fan.Projectivity
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
 
 /-!

@@ -9,7 +9,6 @@ public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver
 public import QPainleve.Geometry.Toric.BaseChange.Fan.Map
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Projective
-import QPainleve.Geometry.Toric.BaseChange.FunctionField
 import QPainleve.Geometry.Toric.BaseChange.ProjectiveSpace
 import QPainleve.Geometry.Toric.Fan.CommonRefinement
 import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Basic

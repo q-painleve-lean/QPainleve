@@ -9,7 +9,6 @@ public import QPainleve.Geometry.Toric.BaseChange.Fan.Map
 public import TauCeti.AlgebraicGeometry.Morphisms.Modification.Basic
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
-import QPainleve.Geometry.Toric.BaseChange.FunctionField
 import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Basic
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
 

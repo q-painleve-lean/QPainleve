@@ -55,36 +55,27 @@ local notation "vertex[" d "]" =>
 local notation "triangle" =>
   Scheme.IdealSheafData.radical (∏ j : Fin 3, coordinateHyperplaneIdeal (k := ℂ) (n := 2) j)
 
-/-- Blowing up any specified torus-fixed vertex of the plane is the star subdivision
-with Hirzebruch-one rays. The projection and the exceptional ideal agree with those
-of the actual blowup at the distinguished point. The first basis vector is opposite
-to the ray omitted by the vertex cone. -/
-theorem exists_blowup_projectivePlane_vertex_hirzebruchOne
+private theorem projectivePlane_vertex_blowup_comparison
     (d : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (k : Option (Fin 2)) :
     let Ψ := projectiveSpace d hi
     let hΨ := isRegular_projectiveSpace d hi
     let σ := projectiveSpaceMaximalCone d hi k
     let Γ := Ψ.starSubdivisionAlong hΨ σ.property
     let J := (Ψ.distinguishedPointHom σ).ker
-    ∃ (hσ : σ.val ≠ ⊥) (b : Basis (Fin 2) ℤ N) (e : Γ.algebraicRealization ≅ J.blowup),
-      Set.range (Ray.primitiveGenerator (Phi := Γ)) = {b 0, b 1, -b 0, b 0 - b 1} ∧
-      (Ψ.starSubdivisionAlongRay hΨ σ.property hσ).primitiveGenerator = b 0 ∧
-      e.hom ≫ J.blowupToBase =
-        (Ψ.starSubdivisionAlong_isSubdivision hΨ σ.property hσ).toFanHom.algebraicMap ∧
-      J.comap (e.hom ≫ J.blowupToBase) =
-        Γ.rayBoundaryIdeal (Ψ.isRegular_starSubdivisionAlong hΨ σ.property)
-          (Ψ.starSubdivisionAlongRay hΨ σ.property hσ) ∧
-      b 0 = -projectiveSpaceGenerator d k := by
+    ∃ (hσ : σ.val ≠ ⊥) (e : Γ.algebraicRealization ≅ J.blowup),
+      let H := Ψ.starSubdivisionAlong_isSubdivision hΨ σ.property hσ
+      e.hom ≫ J.blowupToBase = H.toFanHom.algebraicMap ∧
+        J.comap H.toFanHom.algebraicMap = Γ.rayBoundaryIdeal
+          (Ψ.isRegular_starSubdivisionAlong hΨ σ.property)
+          (Ψ.starSubdivisionAlongRay hΨ σ.property hσ) := by
   intro Ψ hΨ σ Γ J
-  have hdim : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis d
-  obtain ⟨hcard, b, hnew, hrays, hb⟩ := projectivePlane_vertex_starSubdivision_rays d hi k
-  obtain ⟨hσ, g, -, hg, -⟩ := Ψ.exists_iso_blowup_starSubdivisionAlong ℂ hΨ σ hdim hcard
+  have hN := (finrank_eq_card_basis d).trans (Fintype.card_fin 2)
+  have hc := card_toricRay_projectiveSpaceMaximalCone d hi k
+  obtain ⟨hσ, g, -, hg, -⟩ := Ψ.exists_iso_blowup_starSubdivisionAlong ℂ hΨ σ hN hc
   let H := Ψ.starSubdivisionAlong_isSubdivision hΨ σ.property hσ
-  obtain ⟨e, hproj⟩ := H.toFanHom.exists_iso_blowup_distinguishedPointHom σ g hg
-  refine ⟨hσ, b, e, hrays, hnew, hproj, ?_, hb⟩
-  rw [show e.hom ≫ J.blowupToBase = H.toFanHom.algebraicMap from hproj]
-  exact H.toFanHom.comap_ker_distinguishedPointHom_eq_rayBoundaryIdeal σ _ _
-    (Ψ.comap_ker_distinguishedSection_eq_rayDivisorIdeal ℂ hΨ σ hσ hdim hcard g hg)
+  obtain ⟨e, he⟩ := H.toFanHom.exists_iso_blowup_distinguishedPointHom σ g hg
+  exact ⟨hσ, e, he, H.toFanHom.comap_ker_distinguishedPointHom_eq_rayBoundaryIdeal σ _ _
+    (Ψ.comap_ker_distinguishedSection_eq_rayDivisorIdeal ℂ hΨ σ hσ hN hc g hg)⟩
 
 /-- The complete regular fan of `𝔽₁` realizes the blowup of the polynomial projective
 plane at its vertex `[1 : 0 : 0]`. The projection is the toric contraction followed
@@ -118,8 +109,7 @@ theorem exists_iso_blowup_projectivePlane_of_hirzebruchOne
   let z := Ψ.distinguishedPointHom σ
   let p := z ≫ g.hom
   have hcenter : p.ker.comap g.hom = z.ker := z.comap_ker_comp_of_isClosedImmersion g.hom
-  obtain ⟨h₀, _, f, -, -, hf, hExc, -⟩ :=
-    exists_blowup_projectivePlane_vertex_hirzebruchOne d hi none
+  obtain ⟨h₀, f, hf, hExc⟩ := projectivePlane_vertex_blowup_comparison d hi none
   let hstar := Ψ.starSubdivisionAlong_isSubdivision hΨ σ.property h₀
   let u := Ψ.starSubdivisionAlongRay hΨ σ.property h₀
   let e := f ≪≫ blowupIso g hcenter.symm
@@ -132,9 +122,34 @@ theorem exists_iso_blowup_projectivePlane_of_hirzebruchOne
     simpa only [Scheme.Hom.comp_apply, finSuccEquiv_zero, eq_comm] using
       projectivePlaneIso_distinguishedPointHom_mem_basicOpen_iff d hi 0 j x
   · rw [hproj, comap_comp, hcenter]
-    simpa only [hf] using hExc
+    exact hExc
   · rw [hproj, comap_comp, projectivePlaneIso_comap_coordinateTriangle d hi ⟨σ⟩]
     exact hstar.radical_comap_boundaryIdeal hc.nonempty_cones ⟨σ⟩
+
+/-- Blowing up any specified torus-fixed vertex of the plane is the star subdivision
+with Hirzebruch-one rays. The projection and the exceptional ideal agree with those
+of the actual blowup at the distinguished point. The first basis vector is opposite
+to the ray omitted by the vertex cone. -/
+theorem exists_blowup_projectivePlane_vertex_hirzebruchOne
+    (d : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (k : Option (Fin 2)) :
+    let Ψ := projectiveSpace d hi
+    let hΨ := isRegular_projectiveSpace d hi
+    let σ := projectiveSpaceMaximalCone d hi k
+    let Γ := Ψ.starSubdivisionAlong hΨ σ.property
+    let J := (Ψ.distinguishedPointHom σ).ker
+    ∃ (hσ : σ.val ≠ ⊥) (b : Basis (Fin 2) ℤ N) (e : Γ.algebraicRealization ≅ J.blowup),
+      Set.range (Ray.primitiveGenerator (Phi := Γ)) = {b 0, b 1, -b 0, b 0 - b 1} ∧
+      (Ψ.starSubdivisionAlongRay hΨ σ.property hσ).primitiveGenerator = b 0 ∧
+      e.hom ≫ J.blowupToBase =
+        (Ψ.starSubdivisionAlong_isSubdivision hΨ σ.property hσ).toFanHom.algebraicMap ∧
+      J.comap (e.hom ≫ J.blowupToBase) =
+        Γ.rayBoundaryIdeal (Ψ.isRegular_starSubdivisionAlong hΨ σ.property)
+          (Ψ.starSubdivisionAlongRay hΨ σ.property hσ) ∧
+      b 0 = -projectiveSpaceGenerator d k := by
+  intro Ψ hΨ σ Γ J
+  obtain ⟨hcard, b, hnew, hrays, hb⟩ := projectivePlane_vertex_starSubdivision_rays d hi k
+  obtain ⟨hσ, e, he, hExc⟩ := projectivePlane_vertex_blowup_comparison d hi k
+  exact ⟨hσ, b, e, hrays, hnew, he, he ▸ hExc, hb⟩
 
 /-- The star subdivision of the plane fan at any specified torus-fixed vertex
 has projective algebraic realization over `ℂ`. -/
