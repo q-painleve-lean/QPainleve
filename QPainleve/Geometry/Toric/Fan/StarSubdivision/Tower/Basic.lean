@@ -6,14 +6,14 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Basic
-public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Boundary
+public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Step
 public import QPainleve.Geometry.Toric.Fan.Subdivision
 public import TauCeti.AlgebraicGeometry.Morphisms.Modification.Basic
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
+import QPainleve.Geometry.Toric.BaseChange.Boundary.Node
 import QPainleve.Geometry.Toric.Fan.StarSubdivision.Factorization
-import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Step
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
 
 /-!
@@ -79,16 +79,7 @@ theorem IsSubdivision.exists_toric_subdivision_blowup_tower
       e.hom ≫ T.toBase = h.toFanHom.finiteFanSchemeHom k ∧
       ((Φ.toricBoundaryIdeal k hΦ₀).comap T.toBase).radical.comap e.hom =
         Ψ.toricBoundaryIdeal k (h.nonempty_cones_of_nonempty hΦ₀) ∧
-      ∀ j : Fin n, ∃ (Δ : Fan i) (hΔ : Δ.IsRegular) (σ : Δ.cones) (h₀ : σ.val ≠ ⊥),
-        let Ω := Δ.starSubdivisionAlong hΔ σ.property
-        let hΩ := Δ.isRegular_starSubdivisionAlong hΔ σ.property
-        let ρ := Δ.starSubdivisionAlongRay hΔ σ.property h₀
-        ∃ (_ : Δ.IsSubdivision Φ) (hstep : Ψ.IsSubdivision Ω),
-          Nat.card (ToricRay σ.val) = 2 ∧
-          LineBundleClass.pullback e.hom (T.exceptionalClass j) =
-            LineBundleClass.pullback (hstep.toFanHom.finiteFanSchemeHom k)
-              (LineBundleClass.mk
-                (Ω.isEffectiveCartier_rayDivisorIdeal k hΩ ρ).toInvertibleSheaf)⁻¹ := by
+      HasToricExceptionalClasses k Φ Ψ T e.hom := by
   have hchain := h.exists_starSubdivision_factorization hΦ hΨ hN
   clear hΦ hΨ
   revert h
@@ -111,15 +102,11 @@ theorem IsSubdivision.exists_toric_subdivision_blowup_tower
     obtain ⟨g, hg, hlast⟩ :=
       exists_iso_blowup_starSubdivisionAlong_of_comap_eq k hΔ σ hN hc e J hJ
     obtain ⟨hbase, hmarks⟩ :=
-      hΔΦ.toric_blowup_tower_snoc k hΔ σ hc T J e he g hg hlast fun j ↦ by
-        obtain ⟨Γ, hΓ, τ, _, hΓΦ, G, htwo, hclass⟩ := hclasses j
-        exact ⟨Γ, hΓ, τ, htwo, hΓΦ, G, hclass⟩
+      hΔΦ.toric_blowup_tower_snoc k hΔ σ hc T J e he g hg hlast hclasses
     have hbase' : g.hom ≫ (T.snoc J).toBase = h.toFanHom.finiteFanSchemeHom k := hbase
     have hnodal := hΔΦ.isNodalBoundaryTower_snoc k hΦ₀ hΔ σ hN hc e he hT
-    refine ⟨n + 1, _, T.snoc J, g, hnodal, hbase', ?_, fun j ↦ ?_⟩
-    · exact h.radical_comap_toricBoundaryIdeal_of_iso k _ hΦ₀ _ _ hbase'
-    · obtain ⟨Γ, hΓ, τ, hτ, hΓΦ, G, hclass⟩ := hmarks j
-      exact ⟨Γ, hΓ, τ, ne_bot_of_card_toricRay_eq_two hτ, hΓΦ, G, hτ, hclass⟩
+    refine ⟨n + 1, _, T.snoc J, g, hnodal, hbase', ?_, hmarks⟩
+    exact h.radical_comap_toricBoundaryIdeal_of_iso k _ hΦ₀ _ _ hbase'
 
 /-- The morphism induced by a subdivision of nonempty regular surface fans
 is proper and birational, since it factors into blowups of boundary nodes. -/
