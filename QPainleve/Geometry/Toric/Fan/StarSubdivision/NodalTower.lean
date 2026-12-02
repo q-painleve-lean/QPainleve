@@ -7,11 +7,10 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Basic
 public import QPainleve.Geometry.Toric.BaseChange.Boundary.Node
-public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Boundary
+public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Step
 public import QPainleve.Geometry.Toric.Fan.Subdivision
 
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
-import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Step
 
 /-!
 # Toric subdivisions from specified nodal blowup towers
@@ -92,15 +91,7 @@ theorem exists_toric_subdivision_of_nodal_boundary_tower
       e.hom ≫ T.toBase = h.toFanHom.finiteFanSchemeHom k ∧
       (((Φ.toricBoundaryIdeal k hc.nonempty_cones).comap T.toBase).radical).comap e.hom =
         Ψ.toricBoundaryIdeal k (h.nonempty_cones_of_nonempty hc.nonempty_cones) ∧
-      ∀ j : Fin n, ∃ (Δ : Fan i) (hΔ : Δ.IsRegular) (σ : Δ.cones)
-        (hσ : Nat.card (ToricRay σ.val) = 2),
-        let Ω := Δ.starSubdivisionAlong hΔ σ.property
-        let hΩ := Δ.isRegular_starSubdivisionAlong hΔ σ.property
-        let ρ := Δ.starSubdivisionAlongRay hΔ σ.property (ne_bot_of_card_toricRay_eq_two hσ)
-        ∃ (_ : Δ.IsSubdivision Φ) (hstep : Ψ.IsSubdivision Ω),
-          LineBundleClass.pullback e.hom (T.exceptionalClass j) =
-            LineBundleClass.pullback (hstep.toFanHom.finiteFanSchemeHom k)
-              classOf(Ω.isEffectiveCartier_rayDivisorIdeal k hΩ ρ) := by
+      HasToricExceptionalClasses k Φ Ψ T e.hom := by
   induction hT with
   | nil =>
     let h := IsSubdivision.refl Φ
