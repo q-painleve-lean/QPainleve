@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Centres
-public import QPainleve.Geometry.Toric.BaseChange.Point.Basic
 public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Step
 
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField

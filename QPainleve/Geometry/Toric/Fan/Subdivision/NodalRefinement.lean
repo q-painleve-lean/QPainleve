@@ -11,13 +11,12 @@ public import QPainleve.Geometry.Toric.Fan.Subdivision
 public import QPainleve.Geometry.Toric.Fan.Subdivision.InternalBlowup
 
 import QPainleve.Geometry.Toric.Fan.Boundary.Node
-import QPainleve.Geometry.Toric.BaseChange.Point.Blowup.Complex
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import QPainleve.AlgebraicGeometry.Blowup.Pullback
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.IdealSheaf.Restriction
 import QPainleve.AlgebraicGeometry.IdealSheaf.VanishingIdeal
-import QPainleve.Geometry.Toric.Fan.StarSubdivision.Global
+import QPainleve.Geometry.Toric.Fan.StarSubdivision.Complex
 import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Complex
 import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
 import TauCeti.AlgebraicGeometry.SchemeTheoreticImage.Basic
@@ -175,10 +174,10 @@ private theorem exists_pointBlowup_internalBlowupTower_of_node
     rw [v.ker_eq_ker_fromSpecResidueField, hx,
       Scheme.support_ker_fromSpecResidueField_of_isClosed hcq]
     exact Set.singleton_subset_iff.mpr hiso
-  obtain ⟨h₀, d₀, -, hd₀, -⟩ := Φ.exists_iso_blowup_starSubdivisionAlong ℂ hΦ σ hdim hσ
+  obtain ⟨h₀, d, hd, -⟩ :=
+    Φ.exists_iso_blowup_distinguishedPointHom_starSubdivisionAlong hΦ σ hdim hσ
   let Ψ := Φ.starSubdivisionAlong hΦ σ.property
   let H := Φ.starSubdivisionAlong_isSubdivision hΦ σ.property h₀
-  obtain ⟨d, hd⟩ := H.toFanHom.exists_iso_blowup_distinguishedPointHom σ d₀ hd₀
   let : Nonempty Ψ.cones := H.nonempty_cones_of_nonempty hc.nonempty_cones
   let B := internalBlowupTower (h₀ := H.nonempty_cones_of_nonempty hc.nonempty_cones)
     b (H.liftRay ∘ ρ) c
