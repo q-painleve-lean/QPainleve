@@ -179,6 +179,12 @@ theorem Ray.binomialCenterOnComponent_boundaryComponentι (c : kˣ) :
   rw [Ray.binomialCenterOnComponent_eq, Category.assoc, Ray.orbitToComponent_boundaryComponentι]
   exact (ρ.binomialCenterOnBoundary_def hdim hm hprim c).symm
 
+/-- The binomial center is a closed subscheme of its ray inside the toric boundary. -/
+theorem Ray.ker_boundaryComponentι_le_ker_binomialCenterOnBoundary (c : kˣ) :
+    (ρ.boundaryComponentι k hΦ).ker ≤ (ρ.binomialCenterOnBoundary hdim hm hprim c).ker := by
+  rw [← ρ.binomialCenterOnComponent_boundaryComponentι k hΦ hdim hm hprim c]
+  exact Scheme.Hom.le_ker_comp _ _
+
 /-- The binomial point on its ray divisor is a section over the coefficient field. -/
 @[reassoc (attr := simp)]
 theorem Ray.binomialCenterOnComponent_comp_structureMap (c : kˣ) :
@@ -383,6 +389,18 @@ instance (hΦ : Φ.IsRegular) (ρ : Φ.Ray) : IsClosedImmersion C[hΦ,ρ] := by
 instance (hΦ : Φ.IsRegular) (ρ : Φ.Ray) : (C[hΦ,ρ]).IsOver (Spec (.of ℂ)) := by
   unfold algebraicBoundaryComponentι
   infer_instance
+
+/-- The two ray immersions commute with the comparisons of the ray and boundary models. -/
+@[reassoc (attr := simp)]
+theorem rayDivisorSubschemeComplexIso_hom_algebraicBoundaryComponentι (hΦ : Φ.IsRegular)
+    (ρ : Φ.Ray) : (eR[hΦ,ρ]).hom ≫ C[hΦ,ρ] = ρ.boundaryComponentι ℂ hΦ ≫ (eD).hom := by
+  simp [algebraicBoundaryComponentι]
+
+/-- The ideal of a ray inside the complex boundary is the image of its native ideal. -/
+theorem ker_algebraicBoundaryComponentι (hΦ : Φ.IsRegular) (ρ : Φ.Ray) :
+    (C[hΦ,ρ]).ker = (ρ.boundaryComponentι ℂ hΦ).ker.map (eD).hom := by
+  rw [← Scheme.Hom.ker_comp_of_isIso (eR[hΦ,ρ]).hom C[hΦ,ρ],
+    rayDivisorSubschemeComplexIso_hom_algebraicBoundaryComponentι, map_ker]
 
 /-- Returning to the coefficient-field boundary recovers the native ray immersion. -/
 @[reassoc (attr := simp)]

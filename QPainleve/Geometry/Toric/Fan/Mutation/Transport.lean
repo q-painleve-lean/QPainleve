@@ -146,29 +146,17 @@ private theorem binomialCenterOnBoundary_comp_mutationBoundaryIso_of_horizontal
     let p := u.binomialCenterOnBoundary rankTwo hm₀ (ρ.surjective_detCharacter b) d ≫ (e₀).hom
     let q := (r u).binomialCenterOnBoundary rankTwo hm₁ (ρ.surjective_detCharacter b) d ≫ (e₁).hom
     p ≫ (a).hom = q := by
-  dsimp only
+  intro p q
   let : Nonempty Φ.cones := hΦ₀
   let : Nonempty (Ψ).cones := hΨ₀
-  let p := u.binomialCenterOnBoundary rankTwo hm₀ (ρ.surjective_detCharacter b) d ≫ (e₀).hom
-  let q := (r u).binomialCenterOnBoundary rankTwo hm₁ (ρ.surjective_detCharacter b) d ≫ (e₁).hom
   have hp' : (component[Φ,hΦ,u]).ker ≤ p.ker := by
-    let j := u.boundaryComponentι ℂ hΦ ≫ (e₀).hom
-    let p₀ := u.binomialCenterOnComponent ℂ hΦ rankTwo hm₀ (ρ.surjective_detCharacter b) d
-    have hpoint : p₀ ≫ j = p := by
-      dsimp only [p, j, p₀]
-      rw [← Category.assoc, u.binomialCenterOnComponent_boundaryComponentι ℂ hΦ]
-    change ((Φ.rayDivisorSubschemeComplexIso hΦ u).inv ≫ j).ker ≤ p.ker
-    rw [Scheme.Hom.ker_comp_of_isIso, ← hpoint]
-    exact Scheme.Hom.le_ker_comp _ _
+    simp only [p, Φ.ker_algebraicBoundaryComponentι, Scheme.Hom.ker_comp]
+    exact map_mono _ (u.ker_boundaryComponentι_le_ker_binomialCenterOnBoundary
+      ℂ hΦ rankTwo hm₀ (ρ.surjective_detCharacter b) d)
   have hq' : (component[Ψ,hΨ,(r) u]).ker ≤ q.ker := by
-    let j := (r u).boundaryComponentι ℂ hΨ ≫ (e₁).hom
-    let q₀ := (r u).binomialCenterOnComponent ℂ hΨ rankTwo hm₁ (ρ.surjective_detCharacter b) d
-    have hq : q₀ ≫ j = q := by
-      dsimp only [q, j, q₀]
-      rw [← Category.assoc, (r u).binomialCenterOnComponent_boundaryComponentι ℂ hΨ]
-    change (((Ψ).rayDivisorSubschemeComplexIso hΨ (r u)).inv ≫ j).ker ≤ q.ker
-    rw [Scheme.Hom.ker_comp_of_isIso, ← hq]
-    exact Scheme.Hom.le_ker_comp _ _
+    simp only [q, Fan.ker_algebraicBoundaryComponentι, Scheme.Hom.ker_comp]
+    exact map_mono _ ((r u).ker_boundaryComponentι_le_ker_binomialCenterOnBoundary
+      ℂ hΨ rankTwo hm₁ (ρ.surjective_detCharacter b) d)
   have htransport : (component[Ψ,hΨ,(r) u]).ker ≤ (p ≫ (a).hom).ker := by
     rw [Scheme.Hom.ker_comp p (a).hom, le_map_iff_comap_le,
       ρ.comap_ker_boundaryComponentι_mutationBoundaryIso b hOpp c hΦ u]
@@ -201,7 +189,7 @@ private theorem binomialCenterOnBoundary_comp_mutationBoundaryIso_of_horizontal
       Ray.binomialCenterOnBoundary_comp_subschemeι_assoc,
       Ray.binomialCenter_comp_characterRuling, projectiveLineTorusPoint_comp_projectiveLineTorusι]
     simp
-  · simp only [Category.assoc]
+  · simp only [q, Category.assoc]
     rw [Fan.boundarySubschemeComplexIso_hom_subschemeι_assoc,
       Ray.binomialCenterOnBoundary_comp_subschemeι_assoc, Ray.binomialCenter_comp_characterRuling,
       projectiveLineTorusPoint_comp_projectiveLineTorusι]

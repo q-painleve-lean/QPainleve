@@ -44,8 +44,6 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   (c : Fin n → ℂˣ)
 
 local notation "toricBoundary" => Φ.boundaryIdeal inferInstance
-local notation "component[" ρ "]" =>
-  Φ.algebraicBoundaryComponentι hΦ ρ
 
 variable (J : Fin n →
   {K : (Φ.boundaryIdeal inferInstance).subscheme.IdealSheafData // K.IsEffectiveCartier})
@@ -66,7 +64,7 @@ local notation "strictClass" => strictRayBoundaryClass hΦ hdim internalTower in
 
 include hJ in
 private theorem isEffectiveCartier_comap_center (j : Fin n) (ρ : Φ.Ray) :
-    ((J j).val.comap (component[ρ])).IsEffectiveCartier := by
+    ((J j).val.comap (Φ.algebraicBoundaryComponentι hΦ ρ)).IsEffectiveCartier := by
   rw [hJ j, ← map_ker, map_hom_eq_comap_inv]
   exact Φ.isEffectiveCartier_comap_algebraicBoundaryComponentι hΦ ρ
     ((s j).isEffectiveCartier_comap_ker_binomialCenterOnBoundary ℂ hΦ hdim (hm j) (hprim j) (c j) ρ)
