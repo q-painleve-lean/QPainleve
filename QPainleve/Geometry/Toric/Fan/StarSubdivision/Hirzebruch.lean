@@ -74,7 +74,7 @@ theorem exists_blowup_span_hirzebruch_toric_elementary_transformation
     exists_hirzebruch_toric_elementary_transformation b hΦ hc e hrays
   have hN : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
   let F := Φ.starSubdivisionAlong hΦ σ.property
-  obtain ⟨h₀, g, -, hg, -⟩ := Φ.exists_iso_blowup_starSubdivisionAlong k hΦ σ hN hσ
+  obtain ⟨h₀, g, hg⟩ := Φ.exists_iso_blowup_starSubdivisionAlong k hΦ σ hN hσ
   let s := Φ.starSubdivisionAlong_isSubdivision hΦ σ.property h₀
   let a := Φ.starSubdivisionAlongRay hΦ σ.property h₀
   have hF := Φ.isRegular_starSubdivisionAlong hΦ σ.property
@@ -86,7 +86,7 @@ theorem exists_blowup_span_hirzebruch_toric_elementary_transformation
   have htarget : TargetComparison F := by
     -- Transport the entire target-side comparison along equality of the common fans.
     rw [show F = Ψ.starSubdivisionAlong hΨ τ.property from hstar.symm]
-    obtain ⟨h₀', g', -, hg', -⟩ := Ψ.exists_iso_blowup_starSubdivisionAlong k hΨ τ hN hτ
+    obtain ⟨h₀', g', hg'⟩ := Ψ.exists_iso_blowup_starSubdivisionAlong k hΨ τ hN hτ
     exact ⟨_, _, g', _, hr, hg',
       Ψ.comap_ker_distinguishedSection_eq_rayDivisorIdeal k hΨ τ h₀' hN hτ g' hg'⟩
   obtain ⟨_, t, g', r', hr', hg', htarget⟩ := htarget

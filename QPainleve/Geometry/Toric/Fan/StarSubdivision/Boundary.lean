@@ -185,7 +185,7 @@ theorem exists_iso_blowup_starSubdivisionAlong_of_comap_eq
       g.hom ≫ I.blowupToBase = F.toFanHom.finiteFanSchemeHom k ≫ e.hom ∧
       LineBundleClass.pullback g.hom I.blowupExceptionalClass =
         (LineBundleClass.mk (Ω.isEffectiveCartier_rayDivisorIdeal k hΩ ρ).toInvertibleSheaf)⁻¹ := by
-  obtain ⟨_, d, _, hd, _⟩ := exists_iso_blowup_starSubdivisionAlong k hΦ σ hN hσ
+  obtain ⟨_, d, hd⟩ := exists_iso_blowup_starSubdivisionAlong k hΦ σ hN hσ
   refine ⟨d ≪≫ blowupIso e hI.symm, ?_, ?_⟩
   · rw [Iso.trans_hom, Category.assoc, blowupIso_hom_blowupToBase, ← Category.assoc, hd]
   · rw [Iso.trans_hom, ← LineBundleClass.pullback_comp,

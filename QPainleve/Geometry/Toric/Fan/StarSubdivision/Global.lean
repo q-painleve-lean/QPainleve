@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Affine
-public import TauCeti.AlgebraicGeometry.Blowup.UniversalProperty
+public import TauCeti.AlgebraicGeometry.Blowup.IdealSheaf
 
 import QPainleve.AlgebraicGeometry.Blowup.Affine
 import QPainleve.AlgebraicGeometry.Blowup.Pullback
@@ -136,14 +136,6 @@ private theorem exists_isPullback_starSubdivisionAlong_rees :
     simpa only [Category.comp_id, Iso.refl_hom, Category.assoc, Iso.symm_hom, asIso_inv,
       IsIso.hom_inv_id_assoc] using hbσ
 
-private theorem exists_isPullback_starSubdivisionAlong_otherChart
-    (τ : Φ.cones) (hστ : ¬ σ ≤ τ) :
-    ∃ j : affineChart k Φ.lattice τ.val ⟶ (Fan.finiteFanScheme k Ψ),
-      IsPullback j (𝟙 _) π (Φ.affineChartι k τ) := by
-  have hτ : τ.val ∈ Fan.cones Ψ :=
-    Φ.mem_starSubdivisionAlong_cones_of_not_le hΦ σ.property τ.property hστ
-  exact ⟨_, (F).isPullback_affineChartι k hτ τ.property⟩
-
 include hΦ hN hc in
 private theorem exists_starSubdivisionAlong_localComparison (τ : Φ.cones) :
     ∃ (W : Scheme) (a : W ⟶ Fan.finiteFanScheme k Ψ) (b : W ⟶ (I).blowup)
@@ -156,33 +148,43 @@ private theorem exists_starSubdivisionAlong_localComparison (τ : Φ.cones) :
       (Φ.affineChartι k σ) (J) (Φ.comap_ker_distinguishedSection (R := k) σ)
     exact ⟨_, a, b, _, ha, hb⟩
   · have hστ : ¬ σ ≤ τ := fun h ↦ ht (eq_of_le_fullCone hΦ hN hc h)
-    obtain ⟨a, ha⟩ := exists_isPullback_starSubdivisionAlong_otherChart k hΦ σ h₀ τ hστ
+    have hτ := Φ.mem_starSubdivisionAlong_cones_of_not_le hΦ σ.property τ.property hστ
     let j := Φ.affineChartι k τ
     have : IsOpenImmersion j := Fan.isOpenImmersion_affineChartι k τ
     have hj : ((I).comap j).IsEffectiveCartier :=
       (Φ.comap_ker_distinguishedSection_otherChart (R := k) σ τ hστ).symm ▸ isEffectiveCartier_top _
-    exact ⟨_, a, (I).blowupLift j hj, 𝟙 _, ha, ((I).isPullback_blowupLift j hj).flip⟩
+    exact ⟨_, _, (I).blowupLift j hj, 𝟙 _, (F).isPullback_affineChartι k hτ τ.property,
+      ((I).isPullback_blowupLift j hj).flip⟩
 
 include hΦ hN hc in
-private theorem exists_iso_blowup_starSubdivisionAlong_over :
-    ∃ e : Fan.finiteFanScheme k Ψ ≅ (I).blowup, e.hom ≫ (I).blowupToBase = π := by
+/-- The star subdivision of a regular rank-two fan at a two-dimensional cone is
+isomorphic to the blowup at the distinguished section of that cone over
+the original toric scheme. On the zero-cone chart the projection equation identifies
+the comparison with the canonical lift by uniqueness of the blowup lift. -/
+theorem exists_iso_blowup_starSubdivisionAlong :
+    ∃ (h₀ : σ.val ≠ ⊥)
+      (e : (Φ.starSubdivisionAlong hΦ σ.property).finiteFanScheme k ≅
+        (Φ.distinguishedSection (R := k) σ).ker.blowup),
+      e.hom ≫ (Φ.distinguishedSection (R := k) σ).ker.blowupToBase =
+        (Φ.starSubdivisionAlong_isSubdivision hΦ σ.property h₀).toFanHom.finiteFanSchemeHom k := by
+  let h₀ := ne_bot_of_card_toricRay_eq_two hc
+  let f := (Φ.starSubdivisionAlong_isSubdivision hΦ σ.property h₀).toFanHom.finiteFanSchemeHom k
   choose W a b q ha hb using exists_starSubdivisionAlong_localComparison k hΦ σ hN hc h₀
-  let 𝒱 : (Fan.finiteFanScheme k Ψ).OpenCover :=
-    Scheme.Cover.copy ((Φ.affineChartOpenCover k).pullback₁ π) Φ.cones W a (Equiv.refl _)
-      (fun τ ↦ (ha τ).isoPullback) (fun τ ↦ (ha τ).isoPullback_hom_fst.symm)
-  let 𝒰 : (I).blowup.OpenCover :=
-    Scheme.Cover.copy ((Φ.affineChartOpenCover k).pullback₁ (I).blowupToBase)
-      Φ.cones W b (Equiv.refl _)
-      (fun τ ↦ (hb τ).isoPullback) (fun τ ↦ (hb τ).isoPullback_hom_fst.symm)
-  have hcartier : ((I).comap π).IsEffectiveCartier := by
+  let cover {Z : Scheme} (p : Z ⟶ Φ.finiteFanScheme k) (j : ∀ τ, W τ ⟶ Z)
+      (h : ∀ τ, IsPullback (j τ) (q τ) p (Φ.affineChartι k τ)) : Z.OpenCover :=
+    ⟨⟨Φ.cones, W, j⟩, Precoverage.mem_coverings_of_isPullback _
+      (Φ.affineChartOpenCover k).mem₀ p j q h⟩
+  let 𝒱 := cover f a ha
+  let 𝒰 := cover (I).blowupToBase b hb
+  have hcartier : ((I).comap f).IsEffectiveCartier := by
     refine isEffectiveCartier_of_forall_exists_isOpenImmersion _ fun z ↦ ?_
     obtain ⟨τ, y, hy⟩ := 𝒱.exists_eq z
     refine ⟨W τ, a τ, 𝒱.map_prop τ, ⟨y, hy⟩, ?_⟩
     rw [← comap_comp, (ha τ).w, ← (hb τ).w, comap_comp]
     let : IsOpenImmersion (b τ) := 𝒰.map_prop τ
     exact (I).isEffectiveCartier_comap_blowupToBase.comap _
-  let g := (I).blowupLift π hcartier
-  have hg : g ≫ (I).blowupToBase = π := (I).blowupLift_blowupToBase _ _
+  let g := (I).blowupLift f hcartier
+  have hg : g ≫ (I).blowupToBase = f := (I).blowupLift_blowupToBase _ _
   have hlocal (τ) : a τ ≫ g = b τ := by
     let : IsOpenImmersion (a τ) := 𝒱.map_prop τ
     apply (I).blowup_hom_ext
@@ -194,33 +196,7 @@ private theorem exists_iso_blowup_starSubdivisionAlong_over :
     change IsPullback (a τ) (𝟙 (W τ)) g (b τ)
     exact IsPullback.of_bot (by simpa only [Category.id_comp, hg] using ha τ)
       (by simpa only [Category.id_comp] using hlocal τ) (hb τ)
-  exact ⟨asIso g, hg⟩
-
-include hΦ hN hc in
-/-- The star subdivision of a regular rank-two fan at a two-dimensional cone is
-isomorphic to the blowup at the distinguished section of that cone over
-the original toric scheme. The isomorphism identifies the zero-cone chart with its
-canonical lift to the blowup. -/
-theorem exists_iso_blowup_starSubdivisionAlong :
-    let t := Φ.affineChartι k ⟨⊥, Φ.bot_mem σ.property⟩
-    ∃ (h₀ : σ.val ≠ ⊥)
-      (e : (Φ.starSubdivisionAlong hΦ σ.property).finiteFanScheme k ≅
-        (Φ.distinguishedSection (R := k) σ).ker.blowup)
-      (ht : ((Φ.distinguishedSection (R := k) σ).ker.comap t).IsEffectiveCartier),
-      e.hom ≫ (Φ.distinguishedSection (R := k) σ).ker.blowupToBase =
-        (Φ.starSubdivisionAlong_isSubdivision hΦ σ.property h₀).toFanHom.finiteFanSchemeHom k ∧
-      ∀ hn : Nonempty (Φ.starSubdivisionAlong hΦ σ.property).cones,
-        (Φ.starSubdivisionAlong hΦ σ.property).affineChartι k
-          ⟨⊥, (Φ.starSubdivisionAlong hΦ σ.property).bot_mem hn.some.property⟩ ≫ e.hom =
-          (Φ.distinguishedSection (R := k) σ).ker.blowupLift t ht := by
-  let h₀ := ne_bot_of_card_toricRay_eq_two hc
-  obtain ⟨e, he⟩ := exists_iso_blowup_starSubdivisionAlong_over k hΦ σ hN hc h₀
-  let τ : Φ.cones := ⟨⊥, Φ.bot_mem σ.property⟩
-  have hστ : ¬ σ ≤ τ := fun h ↦ h₀ (le_bot_iff.mp h)
-  have ht : ((I).comap (Φ.affineChartι k τ)).IsEffectiveCartier :=
-    (Φ.comap_ker_distinguishedSection_otherChart (R := k) σ τ hστ).symm ▸ isEffectiveCartier_top _
-  refine ⟨h₀, e, ht, he, fun hn ↦ (I).eq_blowupLift ht ?_⟩
-  rw [Category.assoc, he, IsSubdivision.affineChartι_comp_finiteFanSchemeHom k]
+  exact ⟨h₀, asIso g, hg⟩
 
 end LocalComparison
 

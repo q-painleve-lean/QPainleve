@@ -41,7 +41,7 @@ theorem exists_iso_blowup_distinguishedPointHom_starSubdivisionAlong
           (Φ.isRegular_starSubdivisionAlong hΦ σ.property)
           (Φ.starSubdivisionAlongRay hΦ σ.property h₀) := by
   intro Ψ J
-  obtain ⟨h₀, g, -, hg, -⟩ := Φ.exists_iso_blowup_starSubdivisionAlong ℂ hΦ σ hN hc
+  obtain ⟨h₀, g, hg⟩ := Φ.exists_iso_blowup_starSubdivisionAlong ℂ hΦ σ hN hc
   let H := Φ.starSubdivisionAlong_isSubdivision hΦ σ.property h₀
   obtain ⟨e, he⟩ := H.toFanHom.exists_iso_blowup_distinguishedPointHom σ g hg
   exact ⟨h₀, e, he, H.toFanHom.comap_ker_distinguishedPointHom_eq_rayBoundaryIdeal σ _ _
