@@ -12,7 +12,7 @@ public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver
 
 import QPainleve.AlgebraicGeometry.Morphisms.Modification.Birational
 import QPainleve.Geometry.Toric.Fan.Logarithmic.Comparison
-import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower
+import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Complex
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
 
 /-!

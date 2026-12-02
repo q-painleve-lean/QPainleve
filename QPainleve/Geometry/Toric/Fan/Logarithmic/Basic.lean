@@ -13,7 +13,7 @@ import Mathlib.Analysis.Complex.Polynomial.Basic
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.Geometry.Toric.Fan.Boundary.SmoothPoint
-import QPainleve.Geometry.Toric.Fan.StarSubdivision.Transport
+import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Complex
 import TauCeti.AlgebraicGeometry.Morphisms.StalkMap
 
 /-!

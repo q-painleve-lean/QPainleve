@@ -11,6 +11,7 @@ public import QPainleve.Geometry.Toric.Fan.Scheme
 public import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 public import TauCeti.Geometry.Toric.Algebraic.Fan.Over
 public import TauCeti.Geometry.Toric.Analytic.Cone.Orbit.Basic
+import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 import TauCeti.AlgebraicGeometry.IdealSheaf.VanishingIdeal
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 
@@ -85,6 +86,14 @@ theorem distinguishedSection_comp_finiteFanSchemeComplexIso_hom (σ : Φ.cones) 
       Φ.distinguishedPointHom σ := by
   rw [← Φ.distinguishedPointHom_comp_finiteFanSchemeComplexIso_inv,
     Category.assoc, Iso.inv_hom_id, Category.comp_id]
+
+/-- The comparison isomorphism pulls the distinguished point ideal back to the
+ideal of the distinguished section. -/
+theorem comap_ker_distinguishedPointHom (σ : Φ.cones) :
+    (Φ.distinguishedPointHom σ).ker.comap Φ.finiteFanSchemeComplexIso.hom =
+      (Φ.distinguishedSection (R := ℂ) σ).ker := by
+  rw [← Φ.distinguishedSection_comp_finiteFanSchemeComplexIso_hom,
+    Scheme.Hom.comap_ker_comp_of_isClosedImmersion]
 
 private theorem notMem_range_faceAffineToricSchemeMap_distinguishedPoint
     {σ τ : PointedCone ℝ V} (hσ : IsToricCone i σ) (h : τ.IsFaceOf σ) (hne : τ ≠ σ)
