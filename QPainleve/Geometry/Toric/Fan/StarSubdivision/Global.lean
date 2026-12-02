@@ -196,13 +196,10 @@ private theorem exists_iso_blowup_starSubdivisionAlong_over :
       have h := (IsPullback.of_bot (by simpa only [Category.id_comp, hg] using ha τ)
         (by simpa only [Category.id_comp] using hlocal τ) (hb τ) :
           IsPullback (a τ) (𝟙 _) g (b τ))
-      have he : IsIso (h.isoPullback.hom ≫ pullback.snd g (b τ)) := by
-        rw [h.isoPullback_hom_snd]
-        infer_instance
       apply (MorphismProperty.isomorphisms.iff _).2
-      -- The cover maps are the chosen projections `b τ`.
       change IsIso (pullback.snd g (b τ))
-      exact IsIso.of_isIso_comp_left h.isoPullback.hom _)
+      rw [← h.isoPullback_inv_snd, Category.comp_id]
+      exact h.isoPullback.isIso_inv)
   have := (MorphismProperty.isomorphisms.iff g).1 hgIso
   exact ⟨asIso g, hg⟩
 

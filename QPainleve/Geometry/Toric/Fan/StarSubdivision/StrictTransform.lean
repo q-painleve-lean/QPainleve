@@ -11,7 +11,7 @@ public import TauCeti.Geometry.Toric.Algebraic.Fan.StarSubdivision
 
 import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Reduced
 import QPainleve.Geometry.Toric.BaseChange.Boundary.Subdivision
-import QPainleve.Geometry.Toric.BaseChange.Point.Blowup
+import QPainleve.Geometry.Toric.BaseChange.Point.Blowup.Basic
 
 /-!
 # Strict transforms of toric boundaries under point blowups

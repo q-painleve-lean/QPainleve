@@ -11,7 +11,7 @@ public import QPainleve.Geometry.Toric.Fan.Presentation.Basic
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.Geometry.Toric.Fan.Boundary.Normalization
 import QPainleve.Geometry.Toric.Fan.Boundary.Prestable
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Fan.Projectivity
 import TauCeti.AlgebraicGeometry.Curves.Node.DualGraph.Iso
 
 /-!

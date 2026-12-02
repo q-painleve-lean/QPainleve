@@ -11,7 +11,7 @@ public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Global
 
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Integral
 import QPainleve.AlgebraicGeometry.IdealSheaf.Integral
-import QPainleve.Geometry.Toric.BaseChange.Point.Blowup
+import QPainleve.Geometry.Toric.BaseChange.Point.Blowup.Basic
 
 /-!
 # Boundary divisors under a toric point blowup

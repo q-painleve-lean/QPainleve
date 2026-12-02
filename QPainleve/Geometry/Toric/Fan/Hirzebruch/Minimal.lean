@@ -15,7 +15,7 @@ import QPainleve.AlgebraicGeometry.IntersectionNumber.ExceptionalCurve.Numerical
 import QPainleve.Geometry.Toric.Fan.Boundary.InternalCenter
 import QPainleve.Geometry.Toric.Fan.Boundary.ProjectiveLine
 import QPainleve.Geometry.Toric.Fan.Picard.Hirzebruch
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Fan.Projectivity
 
 /-!
 # Exceptional curves on Hirzebruch surfaces
@@ -101,8 +101,7 @@ actual ideal sheaf of the curve. -/
 theorem isExceptionalCurveOfFirstKind_iff_of_hirzebruch (I : (X).IdealSheafData) :
     I.IsExceptionalCurveOfFirstKind ↔ n = 1 ∧ I = J := by
   let : Nonempty Φ.cones := hc.nonempty_cones
-  let : (X).IsProjectiveOver ℂ :=
-    Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
+  let : (X).IsProjectiveOver ℂ := Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
   have hN : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
   let : SmoothOfRelativeDimension 2 (X ↘ S) :=
     hN ▸ Φ.smoothOfRelativeDimension_algebraicRealizationStructureMap hΦ

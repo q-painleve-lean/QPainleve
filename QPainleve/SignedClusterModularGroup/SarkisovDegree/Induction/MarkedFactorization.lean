@@ -9,7 +9,7 @@ import Mathlib.Analysis.Complex.Polynomial.Basic
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.Induction.Step
 
 import QPainleve.Geometry.Toric.Fan.Logarithmic.SarkisovReduction
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Fan.Projectivity
 import QPainleve.SignedClusterModularGroup.SarkisovDegree.Induction.Hirzebruch
 import QPainleve.SignedClusterModularGroup.SarkisovDegree.Pivots
 import QPainleve.SignedClusterModularGroup.SarkisovDegree.PositiveSection.Descent

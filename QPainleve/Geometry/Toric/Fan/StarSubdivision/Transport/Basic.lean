@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Fan.StarSubdivision.NodalTower
+public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Nodal
 
 /-!
 # Toric realization of a nodal tower over an identified toric pair

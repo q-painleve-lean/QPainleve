@@ -7,7 +7,7 @@ module
 
 public import QPainleve.Geometry.Toric.BaseChange.Boundary.Node
 public import QPainleve.Geometry.Toric.Fan.Boundary.Basic
-public import QPainleve.Geometry.Toric.Fan.Point.Basic
+public import QPainleve.Geometry.Toric.Fan.Point
 
 /-!
 # Nodes in complex toric surface boundaries

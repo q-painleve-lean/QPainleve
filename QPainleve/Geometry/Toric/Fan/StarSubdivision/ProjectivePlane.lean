@@ -12,10 +12,10 @@ public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Boundary
 public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Factorization
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver
 
-import QPainleve.Geometry.Toric.Fan.Point.Blowup
+import QPainleve.Geometry.Toric.BaseChange.Point.Blowup.Complex
 import QPainleve.AlgebraicGeometry.Blowup.Isomorphism
 import QPainleve.Geometry.Toric.Fan.Boundary.Subdivision
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Fan.Projectivity
 import QPainleve.Geometry.Toric.Cone.TwoDimensional
 import QPainleve.Geometry.Toric.Fan.TwoDimensional
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange

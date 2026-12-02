@@ -11,7 +11,7 @@ public import QPainleve.SignedClusterModularGroup.Realization.Presentation
 import QPainleve.Algebra.Cluster.Word.Monomial
 import QPainleve.AlgebraicGeometry.Chow.Nef.Boundary
 import QPainleve.Geometry.Toric.Fan.Presentation.Genus
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Fan.Projectivity
 import QPainleve.SignedClusterModularGroup.Realization.Anticanonical
 import QPainleve.SignedClusterModularGroup.Realization.Endpoint.ConnectingWord
 import QPainleve.SignedClusterModularGroup.Realization.NodalFiber

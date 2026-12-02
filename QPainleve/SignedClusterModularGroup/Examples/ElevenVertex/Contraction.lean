@@ -35,7 +35,7 @@ import QPainleve.Geometry.Toric.Fan.Boundary.Prestable
 import QPainleve.Geometry.Toric.Fan.Boundary.StrictTransform
 import QPainleve.Geometry.Toric.Fan.Logarithmic.InternalBlowup
 import QPainleve.Geometry.Toric.Fan.ProjectiveSpace.Canonical
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Fan.Projectivity
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.TensorProduct
 import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
@@ -84,7 +84,7 @@ local instance : SmoothOfRelativeDimension 2 (Plane ↘ S) := by
   simpa using (Φ).smoothOfRelativeDimension_algebraicRealizationStructureMap hΦ
 
 local instance : (Plane).IsProjectiveOver ℂ :=
-    (Φ).isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
+  (Φ).isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
 
 /-- The structure map of the ordered blowup model factors through the plane. -/
 local instance modelOver (c : Fin 11 → ℂˣ) : (Y(c)).Over S :=

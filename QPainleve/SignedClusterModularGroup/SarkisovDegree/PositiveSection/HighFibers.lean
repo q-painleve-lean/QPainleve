@@ -13,7 +13,7 @@ public import QPainleve.SignedClusterModularGroup.SarkisovDegree.PositiveSection
 
 import QPainleve.Geometry.Toric.Fan.Boundary.PlanePivot
 import QPainleve.Geometry.Toric.Fan.Hirzebruch.Corner
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Fan.Projectivity
 import QPainleve.SignedClusterModularGroup.SarkisovDegree.Pivots
 import QPainleve.SignedClusterModularGroup.SarkisovDegree.PositiveSection.Basic
 import QPainleve.SignedClusterModularGroup.SarkisovDegree.PositiveSection.PivotCount
@@ -147,8 +147,7 @@ theorem exists_positiveSection_preparation_of_high_fiber_centers
   let := hcones
   let := hsmooth
   let := hnoeth
-  let : (X).IsProjectiveOver ℂ :=
-    Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
+  let : (X).IsProjectiveOver ℂ := Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
   obtain ⟨fiber, hfiber⟩ :=
     hT.exists_fiber_embedding_of_hirzebruch_high_base_orders b e hΦ hc r hr g hg
       (hsource.trans_le fun _ ↦ Ideal.mul_le_right) hcenters

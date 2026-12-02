@@ -9,14 +9,12 @@ public import Mathlib.AlgebraicGeometry.IdealSheaf.Functorial
 public import QPainleve.Geometry.Toric.Fan.Boundary.InternalCenter
 public import QPainleve.Geometry.Toric.Fan.Boundary.Ideal
 public import QPainleve.Geometry.Toric.Fan.Subdivision.FunctionField
-public import TauCeti.AlgebraicGeometry.Blowup.StrictTransform
 
-import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Basic
 import QPainleve.AlgebraicGeometry.IdealSheaf.Restriction
 import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus
 import QPainleve.AlgebraicGeometry.Morphisms.Pullback.IsoLocus
 import QPainleve.AlgebraicGeometry.Scheme.FunctionField
-import QPainleve.Geometry.Toric.BaseChange.Boundary.StrictTransform
+import QPainleve.Geometry.Toric.BaseChange.Boundary.Subdivision
 import TauCeti.Algebra.Bialgebra.MonoidAlgebra.Equiv
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 import TauCeti.AlgebraicGeometry.WeilDivisor.Scheme.Order
@@ -28,7 +26,6 @@ import TauCeti.RingTheory.LocalRing.Basic
 The inverse image of the dense torus under a subdivision is the dense torus.
 Consequently the reduced inverse image of the toric boundary is the toric
 boundary of the subdividing fan. Every old ray survives and its affine chart is unchanged.
-For subdivisions realized as blowups, the surviving ray divisors give the strict transforms.
 In particular, each binomial center on the old boundary pulls back to the center with
 the same primitive orbit character and parameter.
 -/
@@ -112,32 +109,6 @@ theorem algebraicMap_rayBoundaryPoint_liftRay (hΦ : Φ.IsRegular) (hΨ : Ψ.IsR
     Scheme.Hom.id_base, TopCat.coe_id, id_eq, Scheme.Hom.comp_apply,
     h.finiteFanSchemeHom_rayBoundaryChartPoint_liftRay ℂ hΦ hΨ,
     Ψ.finiteFanSchemeComplexIso_hom_rayBoundaryChartPoint]
-
-/-- When a subdivision is identified with a blowup, the strict transform of an old
-ray divisor whose generic point lies outside the center is the lifted ray divisor. -/
-theorem comap_ker_blowupMap_rayBoundaryIdeal (hΦ : Φ.IsRegular) (hΨ : Ψ.IsRegular)
-    {I : Ψ.algebraicRealization.IdealSheafData} (e : Φ.algebraicRealization ≅ I.blowup)
-    (he : e.hom ≫ I.blowupToBase = h.toFanHom.algebraicMap) (ρ : Ψ.Ray)
-    (hρ : (Ψ.rayBoundaryPoint hΨ ρ).val ∉ (I.support : Set Ψ.algebraicRealization)) :
-    (I.blowupMap (Ψ.rayBoundaryIdeal hΨ ρ).subschemeι).ker.comap e.hom =
-      Φ.rayBoundaryIdeal hΦ (h.liftRay ρ) := by
-  let J := I.comap Ψ.finiteFanSchemeComplexIso.hom
-  let b := blowupIso Ψ.finiteFanSchemeComplexIso (I := J) rfl
-  let g := Φ.finiteFanSchemeComplexIso ≪≫ e ≪≫ b.symm
-  have hg : g.hom ≫ J.blowupToBase = h.toFanHom.finiteFanSchemeHom ℂ := by
-    simp only [g, b, Iso.trans_hom, Iso.symm_hom, Category.assoc, blowupIso_inv_blowupToBase,
-      reassoc_of% he, h.toFanHom.algebraicMap_eq_finiteFanSchemeHom, Iso.hom_inv_id_assoc,
-      Iso.hom_inv_id, Category.comp_id]
-  have hout : (Ψ.rayBoundaryChartPoint (R := ℂ) hΨ ρ).val ∉ (J.support : Set _) := by
-    simpa only [J, support_comap, Closeds.coe_preimage, Set.mem_preimage,
-      Ψ.finiteFanSchemeComplexIso_hom_rayBoundaryChartPoint] using hρ
-  have hstrict := h.comap_ker_blowupMap_rayDivisorIdeal ℂ hΦ hΨ g hg ρ hout
-  rw [← Ψ.comap_rayBoundaryIdeal_finiteFanSchemeComplexIso,
-    ← I.comap_ker_blowupMap_subschemeι_blowupIso _ Ψ.finiteFanSchemeComplexIso (I := J) rfl,
-    ← comap_comp, ← Φ.comap_rayBoundaryIdeal_finiteFanSchemeComplexIso] at hstrict
-  simpa only [g, b, Iso.trans_hom, Iso.symm_hom, Category.assoc, Iso.inv_hom_id,
-    Category.comp_id, comap_comp, ← comap_comp _ Φ.finiteFanSchemeComplexIso.inv,
-    Iso.inv_hom_id, comap_id] using congrArg (comap · Φ.finiteFanSchemeComplexIso.inv) hstrict
 
 /-- Subdivision preserves the order of every rational function along each old boundary ray. -/
 theorem ord_functionFieldMap_liftRay [Nonempty Φ.cones] [Nonempty Ψ.cones]

@@ -21,7 +21,7 @@ import QPainleve.AlgebraicGeometry.Morphisms.Modification.Birational
 import QPainleve.AlgebraicGeometry.RationalMap.FunctionField
 import QPainleve.Geometry.Toric.Fan.Boundary.Subdivision
 import QPainleve.Geometry.Toric.Fan.Logarithmic.Subdivision
-import QPainleve.Geometry.Toric.Fan.StarSubdivision.Global
+import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Complex
 import QPainleve.Geometry.Toric.Fan.Ruling.FixedPoint
 import QPainleve.Geometry.Toric.Fan.Ruling.Subdivision
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
@@ -64,20 +64,6 @@ local notation "center[" b "," ρ "," c "]" =>
   Fan.Ray.binomialCenter ρ rankTwo(b)
     (Module.Basis.detDualEquiv_self b (Fan.Ray.primitiveGenerator ρ))
     (Fan.Ray.surjective_detCharacter ρ b) c pt
-
-private theorem isModification_corner_projection {F : Fan i} [Nonempty Φ.cones]
-    [SmoothOfRelativeDimension 2 f[Φ]] (σ : Φ.cones) (s : F.IsSubdivision Φ)
-    (v : X[F] ≅ (I[σ]).blowup)
-    (hv : v.hom ≫ (I[σ]).blowupToBase = π[s]) :
-    IsModification π[s] := by
-  have hσ : IsClosedPointTower X[Φ] (BlowupTower.nil.snoc (I[σ])) :=
-    .snoc .nil _ (Φ.isClosed_singleton_distinguishedPoint σ)
-      (Φ.distinguishedPointHom σ).ker_eq_ker_fromSpecResidueField
-  have : IsModification (I[σ]).blowupToBase := by
-    simpa only [toBase_snoc, toBase_nil, Category.comp_id] using
-      hσ.isModification_of_smoothOfRelativeDimension_two f[Φ]
-  rw [← hv]
-  infer_instance
 
 private theorem first_center_off_reverse_corner {F Ψ : Fan i}
     (s : F.IsSubdivision Φ) (t : F.IsSubdivision Ψ)
@@ -332,7 +318,7 @@ theorem exists_sarkisov_decrease_of_toric_corner
     first_center_off_reverse_corner s t hsrc htgt hpts, hover, hbir', ?_⟩
   -- Identify the rational partial composites and their poles on the same resolution.
   let : Nonempty Ψ.cones := hc'.nonempty_cones
-  have : IsModification π[s] := isModification_corner_projection σ s v hv
+  have : IsModification π[s] := s.isModification_algebraicMap hΦ hF hc.nonempty_cones rankTwo(b)
   have : IsModification (q ≫ π[s]) := hq ▸ inferInstance
   have hmodq : IsModification q := IsModification.of_comp_right q π[s]
   have hmiddle := s.comp_denseTorusPartialIso (Fan.IsSubdivision.refl F) q
