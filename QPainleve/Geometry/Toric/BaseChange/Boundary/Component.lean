@@ -23,10 +23,10 @@ import TauCeti.Topology.NoetherianSpace.Decomposition
 /-!
 # Ray components of the toric boundary
 
-Over a Noetherian domain the rays index the irreducible components of the reduced boundary. A distinguished
-section meets precisely the ray components of its cone at every point of the base.
-Over a regular domain these components are regular and have multiplicity one whenever they
-meet the section.
+Over a Noetherian domain the rays index the irreducible components of the reduced boundary.
+Two components meet exactly when their rays lie in a common cone. At every base point the
+distinguished section of a cone lies on precisely its ray components. Over a regular domain
+these components are regular and have multiplicity one along the section.
 -/
 
 public noncomputable section
