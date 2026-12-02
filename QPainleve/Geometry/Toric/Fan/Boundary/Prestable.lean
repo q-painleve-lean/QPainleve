@@ -13,9 +13,8 @@ public import QPainleve.Geometry.Toric.BaseChange.Fan.Map
 import QPainleve.Geometry.Toric.Fan.Boundary.Component
 import QPainleve.Geometry.Toric.Fan.Boundary.InternalCenter
 import QPainleve.Geometry.Toric.Fan.CyclicOrder.Basic
-import TauCeti.AlgebraicGeometry.Geometrically.Irreducible
+import QPainleve.AlgebraicGeometry.Geometrically.Irreducible
 import TauCeti.AlgebraicGeometry.Morphisms.Dominant
-import TauCeti.AlgebraicGeometry.MonoidAlgebra.BaseChange
 import TauCeti.AlgebraicGeometry.Pullback.Carrier
 
 /-!
@@ -48,31 +47,6 @@ variable [Nonempty Φ.cones]
 
 local notation "D" => Φ.toricBoundaryIdeal k inferInstance
 local notation "boundaryMap" => subschemeι D ≫ (Φ.finiteFanSchemeToSpec k)
-
-private theorem range_boundaryComponentι_inter_nonempty (hΦ : Φ.IsRegular) {ρ τ : Φ.Ray}
-    (σ : Φ.cones) (hρ : ρ.toCone ≤ σ) (hτ : τ.toCone ≤ σ) :
-    (Set.range (ρ.boundaryComponentι k hΦ) ∩ Set.range (τ.boundaryComponentι k hΦ)).Nonempty := by
-  let p := Φ.distinguishedSection (R := k) σ (IsLocalRing.closedPoint k)
-  have hp : p ∈ ((Φ.rayDivisorIdeal k hΦ ρ).support : Set (Φ.finiteFanScheme k)) :=
-    (Φ.distinguishedPoint_mem_support_rayBoundaryIdeal_iff k hΦ σ ρ).mpr hρ
-  have hq : p ∈ ((Φ.rayDivisorIdeal k hΦ τ).support : Set (Φ.finiteFanScheme k)) :=
-    (Φ.distinguishedPoint_mem_support_rayBoundaryIdeal_iff k hΦ σ τ).mpr hτ
-  obtain ⟨x, hx⟩ := (range_subschemeι (Φ.rayDivisorIdeal k hΦ ρ)).symm ▸ hp
-  obtain ⟨y, hy⟩ := (range_subschemeι (Φ.rayDivisorIdeal k hΦ τ)).symm ▸ hq
-  refine ⟨ρ.boundaryComponentι k hΦ x, Set.mem_range_self _, y, ?_⟩
-  apply (D).subschemeι.isClosedEmbedding.injective
-  simpa only [← Scheme.Hom.comp_apply, Ray.boundaryComponentι_subschemeι] using hy.trans hx.symm
-
-private theorem geometricallyIrreducible_laurentSpec :
-    GeometricallyIrreducible (Spec.algebraMap k (LaurentPolynomial k)) := by
-  rw [geometricallyIrreducible_iff, geometrically_iff_of_commRing_of_isClosedUnderIsomorphisms]
-  intro K _ _
-  let e : LaurentPolynomial k ⊗[k] K ≃+* LaurentPolynomial K :=
-    (Algebra.TensorProduct.comm k (LaurentPolynomial k) K).toRingEquiv.trans
-      (_root_.AddMonoidAlgebra.scalarTensorEquiv k K (M := ℤ)).toRingEquiv
-  have h : IrreducibleSpace (PrimeSpectrum (LaurentPolynomial k ⊗[k] K)) :=
-    (PrimeSpectrum.homeomorphOfRingEquiv e).irreducibleSpace_iff.mpr inferInstance
-  exact (pullbackSpecIso k (LaurentPolynomial k) K).inv.homeomorph.irreducibleSpace_iff.mp h
 
 private theorem isConnected_preimage_range_boundaryComponentι (hΦ : Φ.IsRegular)
     (hdim : Module.finrank ℤ N = 2) (b : Module.Basis (Fin 2) ℤ N) (ρ : Φ.Ray)

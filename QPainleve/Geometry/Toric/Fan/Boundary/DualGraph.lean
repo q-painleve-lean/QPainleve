@@ -182,12 +182,7 @@ variable [hΦ₀ : Nonempty Φ.cones] [hΨ₀ : Nonempty Ψ.cones]
 local notation "base" => Spec (CommRingCat.of ℂ)
 local notation "D[" Φ "]" => Fan.boundaryIdeal Φ inferInstance
 local notation "C[" Φ "]" => Scheme.IdealSheafData.subscheme (D[Φ])
-local notation "g" => (Iso.symm (Φ.boundarySubschemeComplexIso hΦ₀) ≪≫
-  e.boundaryIso ℂ hΦ₀ hΨ₀ ≪≫ Ψ.boundarySubschemeComplexIso hΨ₀)
-local instance : (g).hom.IsOver base := by
-  change ((Φ.boundarySubschemeComplexIso hΦ₀).inv ≫
-    (e.boundaryIso ℂ hΦ₀ hΨ₀).hom ≫ (Ψ.boundarySubschemeComplexIso hΨ₀).hom).IsOver base
-  infer_instance
+local notation "g" => (FanEquiv.algebraicBoundaryIso e hΦ₀ hΨ₀)
 
 variable [PrestableFamily (C[Φ] ↘ base)] [PrestableFamily (C[Ψ] ↘ base)]
 
@@ -211,8 +206,8 @@ theorem singularLocusIso_dualGraphNodeEquiv_of_distinguishedPoint
   let f := (Iso.singularLocusIso (R := ℂ) g).hom
   have h : f ≫ J.subschemeι ≫ (D[Ψ]).subschemeι =
       I.subschemeι ≫ (D[Φ]).subschemeι ≫ e.toFanHom.algebraicMap := by
-    simp only [f, I, J, Iso.singularLocusIso_hom_subschemeι_assoc, Iso.trans_hom,
-      Iso.symm_hom, Category.assoc, e.boundarySubschemeComplexIso_naturality hΦ₀ hΨ₀]
+    simp only [f, I, J, Iso.singularLocusIso_hom_subschemeι_assoc,
+      e.algebraicBoundaryIso_hom_subschemeι hΦ₀ hΨ₀]
   have hp := congrArg (fun k : I.subscheme ⟶ Ψ.algebraicRealization ↦
     k ((C[Φ]).dualGraphNodeEquiv p x)) h
   let z := IsLocalRing.closedPoint ℂ

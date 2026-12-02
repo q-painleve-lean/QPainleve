@@ -99,10 +99,7 @@ private theorem exists_center_of_internalBlowup
     rw [← hstruct, Scheme.Hom.stalkMap_comp]
     exact (RingHom.FormallySmooth.respectsIso.cancel_right_isIso _ _).mpr (hz.symm ▸ hs)
   let e' := Φ.boundarySubschemeComplexIso hc.nonempty_cones
-  have he' : e'.hom ≫ ((B).subschemeι ≫ sΦ) =
-      (Φ.toricBoundaryIdeal ℂ hc.nonempty_cones).subschemeι ≫ Φ.finiteFanSchemeToSpec ℂ := by
-    rw [← Category.assoc, Φ.boundarySubschemeComplexIso_hom_subschemeι,
-      Category.assoc, Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap]
+  have he' := comp_over e'.hom (Spec (.of ℂ))
   obtain ⟨r, a, ha⟩ :=
     Φ.exists_internalCenter_eq_ker_fromSpecResidueField_of_iso ℂ b hΦ hc e' he' z hzclosed hzs
   have hclosed : IsClosed ({D.subschemeι p} : Set X) := by

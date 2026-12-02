@@ -19,6 +19,8 @@ public import TauCeti.AlgebraicGeometry.CartierDivisor.Excision
 import Mathlib.RingTheory.Spectrum.Prime.RingHom
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 
+import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
+
 /-!
 # Toric boundaries under fan equivalence
 
@@ -58,27 +60,27 @@ theorem comap_toricBoundaryIdeal_finiteFanSchemeHom
   simp only [Closeds.coe_mk, Set.preimage_compl, e.preimage_range_zeroChart R
     (Φ.bot_mem h₀.some.property) (Ψ.bot_mem h₁.some.property)]
 
+private theorem exists_boundaryIso (h₀ : Nonempty Φ.cones) (h₁ : Nonempty Ψ.cones) :
+    ∃ d : (Φ.toricBoundaryIdeal R h₀).subscheme ≅ (Ψ.toricBoundaryIdeal R h₁).subscheme,
+      d.hom ≫ (Ψ.toricBoundaryIdeal R h₁).subschemeι =
+        (Φ.toricBoundaryIdeal R h₀).subschemeι ≫ e.toFanHom.finiteFanSchemeHom R := by
+  simpa only [FanEquiv.finiteFanSchemeIso_hom] using
+    (Ψ.toricBoundaryIdeal R h₁).exists_iso_of_comap_eq_ker (e.finiteFanSchemeIso R)
+      (Φ.toricBoundaryIdeal R h₀).subschemeι (by
+        rw [FanEquiv.finiteFanSchemeIso_hom, ker_subschemeι,
+          e.comap_toricBoundaryIdeal_finiteFanSchemeHom R])
+
 /-- The restriction of a toric isomorphism to the reduced closed boundary. -/
 noncomputable def boundaryIso (h₀ : Nonempty Φ.cones) (h₁ : Nonempty Ψ.cones) :
-    (Φ.toricBoundaryIdeal R h₀).subscheme ≅ (Ψ.toricBoundaryIdeal R h₁).subscheme := by
-  let I := Φ.toricBoundaryIdeal R h₀
-  let J := Ψ.toricBoundaryIdeal R h₁
-  have hJ : J.comap (e.toFanHom.finiteFanSchemeHom R) = I :=
-    e.comap_toricBoundaryIdeal_finiteFanSchemeHom R h₀ h₁
-  let f := subschemeMap I J (e.toFanHom.finiteFanSchemeHom R) (le_map_iff_comap_le.mpr hJ.le)
-  have hpb : IsPullback I.subschemeι f (e.toFanHom.finiteFanSchemeHom R) J.subschemeι :=
-    isPullback_of_isClosedImmersion _ _ _ _ (subschemeMap_subschemeι _ _ _ _).symm
-      (by simpa only [ker_subschemeι] using hJ)
-  letI := hpb.isIso_snd_of_isIso
-  exact asIso f
+    (Φ.toricBoundaryIdeal R h₀).subscheme ≅ (Ψ.toricBoundaryIdeal R h₁).subscheme :=
+  (e.exists_boundaryIso R h₀ h₁).choose
 
 /-- The boundary restriction intertwines the two boundary inclusions. -/
 @[reassoc (attr := simp)]
 theorem boundaryIso_hom_subschemeι (h₀ : Nonempty Φ.cones) (h₁ : Nonempty Ψ.cones) :
     (e.boundaryIso R h₀ h₁).hom ≫ (Ψ.toricBoundaryIdeal R h₁).subschemeι =
       (Φ.toricBoundaryIdeal R h₀).subschemeι ≫ e.toFanHom.finiteFanSchemeHom R :=
-  subschemeMap_subschemeι _ _ _
-    (le_map_iff_comap_le.mpr (e.comap_toricBoundaryIdeal_finiteFanSchemeHom R h₀ h₁).le)
+  (e.exists_boundaryIso R h₀ h₁).choose_spec
 
 end Boundary
 
@@ -290,32 +292,33 @@ variable {N N' V V' : Type} [AddCommGroup N] [AddCommGroup N']
 local notation "d₀" => Φ.boundarySubschemeComplexIso h₀
 local notation "d₁" => Ψ.boundarySubschemeComplexIso h₁
 
-/-- The boundary comparisons intertwine the restrictions of the two fan-scheme maps. -/
-@[reassoc]
-theorem boundarySubschemeComplexIso_naturality :
-    (d₀).inv ≫ (e.boundaryIso ℂ h₀ h₁).hom ≫ (d₁).hom ≫ (Ψ.boundaryIdeal h₁).subschemeι =
+/-- The boundary restriction on the complex algebraic realizations of the two fans. -/
+@[expose] noncomputable def algebraicBoundaryIso :
+    (Φ.boundaryIdeal h₀).subscheme ≅ (Ψ.boundaryIdeal h₁).subscheme :=
+  (d₀).symm ≪≫ e.boundaryIso ℂ h₀ h₁ ≪≫ d₁
+
+instance isOver_algebraicBoundaryIso_hom :
+    (e.algebraicBoundaryIso h₀ h₁).hom.IsOver (Spec (.of ℂ)) := by
+  exact inferInstanceAs (((d₀).inv ≫ (e.boundaryIso ℂ h₀ h₁).hom ≫ (d₁).hom).IsOver _)
+
+/-- The boundary restriction commutes with the complex fan-scheme embeddings. -/
+@[reassoc (attr := simp)]
+theorem algebraicBoundaryIso_hom_subschemeι :
+    (e.algebraicBoundaryIso h₀ h₁).hom ≫ (Ψ.boundaryIdeal h₁).subschemeι =
       (Φ.boundaryIdeal h₀).subschemeι ≫ e.toFanHom.algebraicMap := by
-  have h₀' : (d₀).inv ≫ (Φ.toricBoundaryIdeal ℂ h₀).subschemeι =
-      (Φ.boundaryIdeal h₀).subschemeι ≫ Φ.finiteFanSchemeComplexIso.inv := by
-    apply (cancel_mono Φ.finiteFanSchemeComplexIso.hom).mp
-    rw [Category.assoc, ← Φ.boundarySubschemeComplexIso_hom_subschemeι h₀,
-      Iso.inv_hom_id_assoc, Category.assoc, Iso.inv_hom_id, Category.comp_id]
-  rw [Ψ.boundarySubschemeComplexIso_hom_subschemeι h₁,
-    e.boundaryIso_hom_subschemeι_assoc ℂ, ← Category.assoc (d₀).inv, h₀',
-    e.toFanHom.algebraicMap_eq_finiteFanSchemeHom, Category.assoc]
+  simp only [algebraicBoundaryIso, Iso.trans_hom, Iso.symm_hom, Category.assoc,
+    Ψ.boundarySubschemeComplexIso_hom_subschemeι, e.boundaryIso_hom_subschemeι_assoc ℂ,
+    Φ.boundarySubschemeComplexIso_inv_subschemeι_assoc,
+    e.toFanHom.algebraicMap_eq_finiteFanSchemeHom]
 
 /-- In the complex scheme comparison, a fan equivalence identifies the two reduced
 boundary ideals. -/
 theorem comap_boundaryIdeal_algebraicMap_complexComparison :
     (Ψ.boundaryIdeal h₁).comap e.toFanHom.algebraicMap = Φ.boundaryIdeal h₀ := by
-  have hm : (Φ.boundaryIdeal h₀).map e.toFanHom.algebraicMap = Ψ.boundaryIdeal h₁ := by
-    calc
-      _ = ((Φ.boundaryIdeal h₀).subschemeι ≫ e.toFanHom.algebraicMap).ker := by
-        rw [← map_ker, ker_subschemeι]
-      _ = _ := by
-        rw [← e.boundarySubschemeComplexIso_naturality h₀ h₁, Scheme.Hom.ker_comp_of_isIso,
-          Scheme.Hom.ker_comp_of_isIso, Scheme.Hom.ker_comp_of_isIso, ker_subschemeι]
-  rw [← hm, comap_map_of_isClosedImmersion]
+  rw [e.toFanHom.algebraicMap_eq_finiteFanSchemeHom, comap_comp, comap_comp,
+    Ψ.comap_boundaryIdeal_finiteFanSchemeComplexIso,
+    e.comap_toricBoundaryIdeal_finiteFanSchemeHom ℂ,
+    Φ.comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv]
 
 end Comparison
 

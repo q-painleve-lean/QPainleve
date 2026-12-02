@@ -9,7 +9,7 @@ public import QPainleve.Geometry.Toric.Fan.Boundary.Center
 public import QPainleve.Geometry.Toric.Fan.Boundary.Ideal
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Colon
 
-import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Section
+import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.ClosedImmersion
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Subtraction
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 import TauCeti.AlgebraicGeometry.IdealSheaf.OfIdealTop
@@ -57,13 +57,12 @@ theorem boundaryIdeal_le_rayBoundaryIdeal : D ≤ Φ.rayDivisorIdeal k hΦ ρ :=
 
 /-- The closed immersion of a reduced ray component into the reduced toric boundary. -/
 def Ray.boundaryComponentι : (Φ.rayDivisorIdeal k hΦ ρ).subscheme ⟶ (D).subscheme :=
-  IsClosedImmersion.lift (D).subschemeι (Φ.rayDivisorIdeal k hΦ ρ).subschemeι
-    (by simpa only [ker_subschemeι] using boundaryIdeal_le_rayBoundaryIdeal k ρ hΦ)
+  inclusion (boundaryIdeal_le_rayBoundaryIdeal k ρ hΦ)
 
 @[reassoc (attr := simp)]
 theorem Ray.boundaryComponentι_subschemeι :
     ρ.boundaryComponentι k hΦ ≫ (D).subschemeι = (Φ.rayDivisorIdeal k hΦ ρ).subschemeι :=
-  IsClosedImmersion.lift_fac _ _ _
+  inclusion_subschemeι _
 
 instance Ray.isOver_boundaryComponentι :
     (ρ.boundaryComponentι k hΦ).IsOver (Spec (.of k)) where
@@ -72,11 +71,8 @@ instance Ray.isOver_boundaryComponentι :
       ← over_eq_subschemeι_comp]
 
 instance Ray.isClosedImmersion_boundaryComponentι :
-    IsClosedImmersion (ρ.boundaryComponentι k hΦ) := by
-  have : IsClosedImmersion (ρ.boundaryComponentι k hΦ ≫ (D).subschemeι) := by
-    rw [Ray.boundaryComponentι_subschemeι]
-    infer_instance
-  exact IsClosedImmersion.of_comp_isClosedImmersion _ (D).subschemeι
+    IsClosedImmersion (ρ.boundaryComponentι k hΦ) :=
+  inferInstanceAs (IsClosedImmersion (inclusion (boundaryIdeal_le_rayBoundaryIdeal k ρ hΦ)))
 
 /-- The closed ray components cover the reduced toric boundary. -/
 theorem iUnion_range_boundaryComponentι :
@@ -93,6 +89,21 @@ theorem iUnion_range_boundaryComponentι :
   apply Set.mem_iUnion.mpr
   refine ⟨ρ, y, (D).subschemeι.isClosedEmbedding.injective ?_⟩
   simpa only [← Scheme.Hom.comp_apply, Ray.boundaryComponentι_subschemeι] using hy
+
+/-- Ray components intersect when their rays lie in a common cone. -/
+theorem range_boundaryComponentι_inter_nonempty (hΦ : Φ.IsRegular) {ρ τ : Φ.Ray}
+    (σ : Φ.cones) (hρ : ρ.toCone ≤ σ) (hτ : τ.toCone ≤ σ) :
+    (Set.range (ρ.boundaryComponentι k hΦ) ∩ Set.range (τ.boundaryComponentι k hΦ)).Nonempty := by
+  let p := Φ.distinguishedSection (R := k) σ (IsLocalRing.closedPoint k)
+  have hp : p ∈ ((Φ.rayDivisorIdeal k hΦ ρ).support : Set (Φ.finiteFanScheme k)) :=
+    (Φ.distinguishedPoint_mem_support_rayBoundaryIdeal_iff k hΦ σ ρ).mpr hρ
+  have hq : p ∈ ((Φ.rayDivisorIdeal k hΦ τ).support : Set (Φ.finiteFanScheme k)) :=
+    (Φ.distinguishedPoint_mem_support_rayBoundaryIdeal_iff k hΦ σ τ).mpr hτ
+  obtain ⟨x, hx⟩ := (range_subschemeι (Φ.rayDivisorIdeal k hΦ ρ)).symm ▸ hp
+  obtain ⟨y, hy⟩ := (range_subschemeι (Φ.rayDivisorIdeal k hΦ τ)).symm ▸ hq
+  refine ⟨ρ.boundaryComponentι k hΦ x, Set.mem_range_self _, y, ?_⟩
+  apply (D).subschemeι.isClosedEmbedding.injective
+  simpa only [← Scheme.Hom.comp_apply, Ray.boundaryComponentι_subschemeι] using hy.trans hx.symm
 
 variable (hdim : Module.finrank ℤ N = 2) {m : N →+ ℤ}
   (hm : m ρ.primitiveGenerator = 0) (hprim : Function.Surjective m)
@@ -166,32 +177,24 @@ theorem Ray.binomialCenterOnComponent_boundaryComponentι (c : kˣ) :
     ρ.binomialCenterOnComponent k hΦ hdim hm hprim c ≫ ρ.boundaryComponentι k hΦ =
       ρ.binomialCenterOnBoundary hdim hm hprim c := by
   rw [Ray.binomialCenterOnComponent_eq, Category.assoc, Ray.orbitToComponent_boundaryComponentι]
-  apply (cancel_mono (D).subschemeι).mp
-  rw [Category.assoc, Ray.orbitToBoundary_comp_subschemeι,
-    Ray.binomialCenterOnBoundary_comp_subschemeι, Ray.binomialCenter_def,
-    Ray.orbitToRayChart_def, ← Spec.map_comp_assoc, Ray.binomialCenterEval_def]
-  rfl
+  exact (ρ.binomialCenterOnBoundary_def hdim hm hprim c).symm
 
 /-- The binomial point on its ray divisor is a section over the coefficient field. -/
 @[reassoc (attr := simp)]
 theorem Ray.binomialCenterOnComponent_comp_structureMap (c : kˣ) :
     ρ.binomialCenterOnComponent k hΦ hdim hm hprim c ≫
       ((Φ.rayDivisorIdeal k hΦ ρ).subscheme ↘ Spec (.of k)) = 𝟙 _ := by
-  change _ ≫ (Φ.rayDivisorIdeal k hΦ ρ).subschemeι ≫ Φ.finiteFanSchemeToSpec k = _
-  rw [← ρ.boundaryComponentι_subschemeι k hΦ, ← Category.assoc, ← Category.assoc,
-    ρ.binomialCenterOnComponent_boundaryComponentι k hΦ hdim hm hprim c,
-    ρ.binomialCenterOnBoundary_comp_subschemeι hdim hm hprim c,
-    ρ.binomialCenter_comp_structureMap hdim hm hprim c]
+  rw [← comp_over (ρ.boundaryComponentι k hΦ) (Spec (.of k)),
+    ρ.binomialCenterOnComponent_boundaryComponentι_assoc k,
+    ρ.binomialCenterOnBoundary_comp_structureMap (k := k)]
 
 private theorem smoothOfRelativeDimension_orbitToComponent :
     SmoothOfRelativeDimension 1
       (ρ.orbitToComponent k hΦ hdim hm hprim ≫
         (Φ.rayDivisorIdeal k hΦ ρ).subschemeι ≫ Φ.finiteFanSchemeToSpec k) := by
-  have h : ρ.orbitToComponent k hΦ hdim hm hprim ≫ (Φ.rayDivisorIdeal k hΦ ρ).subschemeι =
-      ρ.orbitToBoundary k hdim hm hprim ≫ (D).subschemeι := by
-    rw [← ρ.boundaryComponentι_subschemeι k hΦ, Ray.orbitToComponent_boundaryComponentι_assoc]
-  simpa only [← Category.assoc, h] using
-    ρ.smoothOfRelativeDimension_orbitToBoundary k hdim hm hprim
+  rw [← ρ.boundaryComponentι_subschemeι k hΦ, Category.assoc,
+    ρ.orbitToComponent_boundaryComponentι_assoc k hΦ hdim hm hprim]
+  exact ρ.smoothOfRelativeDimension_orbitToBoundary k hdim hm hprim
 
 private theorem isRegularLocalRing_stalk_binomialCenterOnComponent (c : kˣ) :
     IsRegularLocalRing ((Φ.rayDivisorIdeal k hΦ ρ).subscheme.presheaf.stalk
@@ -207,7 +210,6 @@ private theorem isRegularLocalRing_stalk_binomialCenterOnComponent (c : kˣ) :
 private theorem isEffectiveCartier_ker_binomialCenterOnComponent (c : kˣ) :
     (ρ.binomialCenterOnComponent k hΦ hdim hm hprim c).ker.IsEffectiveCartier := by
   let j := ρ.orbitToComponent k hΦ hdim hm hprim
-  let U := j.opensRange
   let t := ρ.binomialCenterOnComponent k hΦ hdim hm hprim c
   let f := (Φ.rayDivisorIdeal k hΦ ρ).subschemeι ≫ Φ.finiteFanSchemeToSpec k
   have hf : t ≫ f = 𝟙 _ := ρ.binomialCenterOnComponent_comp_structureMap k hΦ hdim hm hprim c
@@ -216,18 +218,11 @@ private theorem isEffectiveCartier_ker_binomialCenterOnComponent (c : kˣ) :
     infer_instance
   have : IsClosedImmersion t := IsClosedImmersion.of_comp_isClosedImmersion t
     (ρ.boundaryComponentι k hΦ)
-  have hU : Set.range t ⊆ U := by
-    simpa only [t, Ray.binomialCenterOnComponent, U, j, Scheme.Hom.coe_opensRange,
-      Scheme.Hom.comp_base, TopCat.coe_comp] using Set.range_comp_subset_range _ _
-  let a := IsOpenImmersion.isoOfRangeEq j U.ι U.range_ι.symm
-  have ha : a.hom ≫ U.ι = j := IsOpenImmersion.isoOfRangeEq_hom_fac j U.ι U.range_ι.symm
-  have : MorphismProperty.RespectsIso (@SmoothOfRelativeDimension.{u} 1) :=
-    (smoothOfRelativeDimension_isStableUnderBaseChange 1).respectsIso
-  have : SmoothOfRelativeDimension 1 (U.ι ≫ f) := by
-    rw [← MorphismProperty.cancel_left_of_respectsIso (@SmoothOfRelativeDimension 1) a.hom,
-      ← Category.assoc, ha]
-    exact smoothOfRelativeDimension_orbitToComponent k ρ hΦ hdim hm hprim
-  exact Scheme.Hom.isEffectiveCartier_ker_of_comp_eq_id t hf U hU
+  have : SmoothOfRelativeDimension 1 (j ≫ f) :=
+    smoothOfRelativeDimension_orbitToComponent k ρ hΦ hdim hm hprim
+  apply Scheme.Hom.isEffectiveCartier_ker_of_comp_eq_id_of_isOpenImmersion t hf j
+  simpa only [t, Ray.binomialCenterOnComponent, j, Scheme.Hom.comp_base, TopCat.coe_comp] using
+    Set.range_comp_subset_range _ _
 
 private theorem binomialCenter_notMem_range_boundaryComponentι {τ : Φ.Ray} (hne : ρ ≠ τ)
     (c : kˣ) :

@@ -38,7 +38,7 @@ variable {N N' V V' : Type} [AddCommGroup N] [AddCommGroup N']
 
 local notation "d₀" => Φ.boundarySubschemeComplexIso h₀
 local notation "d₁" => Ψ.boundarySubschemeComplexIso h₁
-local notation "fD" => (Iso.symm d₀ ≪≫ e.boundaryIso ℂ h₀ h₁ ≪≫ d₁)
+local notation "fD" => (FanEquiv.algebraicBoundaryIso e h₀ h₁)
 local notation "center[" d "," b "," ρ "," c "]" =>
   comapEffectiveCartier (Iso.inv d) (Fan.Ray.internalCenter b ρ c)
 
@@ -57,6 +57,7 @@ theorem comap_internalCenter_boundaryIso (ρ : Φ.Ray) (c : ℂˣ) :
     ((Module.finrank_eq_card_basis b').trans (Fintype.card_fin 2))
     (b.detDualEquiv_self _) (b'.detDualEquiv_self _) (ρ.surjective_detCharacter b)
     ((e.rayEquiv ρ).surjective_detCharacter b') c hchar
+  unfold FanEquiv.algebraicBoundaryIso
   rw [comapEffectiveCartier_val, comapEffectiveCartier_val, Iso.trans_hom, Iso.symm_hom,
     Iso.trans_hom, comap_comp, comap_comp, ← comap_comp _ (d₁).hom (d₁).inv, Iso.hom_inv_id,
     comap_id, Fan.Ray.internalCenter_val, Fan.Ray.internalCenter_val, h]
@@ -102,12 +103,9 @@ theorem existsUnique_isLift_internalBlowupTower :
       L.2.boundaryι ≫ g.hom = (fD).hom ≫ R.2.boundaryι
   suffices Matches (P) (P') from this
   rw [Fan.internalBlowupTower_eq_alongBoundary, Fan.internalBlowupTower_eq_alongBoundary]
-  have hD : (fD).hom ≫ (Ψ.boundaryIdeal h₁).subschemeι =
-      (Φ.boundaryIdeal h₀).subschemeι ≫ e.toFanHom.algebraicMap := by
-    simpa only [Iso.trans_hom, Iso.symm_hom, Category.assoc] using
-      e.boundarySubschemeComplexIso_naturality h₀ h₁
   obtain ⟨g, hg, hb⟩ :=
-    exists_isLift_alongBoundary (asIso e.toFanHom.algebraicMap) fD hD.symm
+    exists_isLift_alongBoundary (asIso e.toFanHom.algebraicMap) fD
+      (e.algebraicBoundaryIso_hom_subschemeι h₀ h₁).symm
       (fun j ↦ center[d₀,b,s j,c j]) (fun j ↦ center[d₁,b',e.rayEquiv (s j),c j])
       (fun j ↦ e.comap_internalCenter_boundaryIso b b' hdet (s j) (c j))
   exact ⟨g, ⟨hg, hb⟩, fun _ h ↦ h.1.unique hg⟩

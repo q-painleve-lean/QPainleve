@@ -84,7 +84,6 @@ theorem sum_base_orders_le_ray_degree {Y : Scheme} {n : ℕ} {T : BlowupTower X 
     rw [E.over_eq_subschemeι_comp, Φ.finiteFanScheme_over ℂ]
     infer_instance
   let : E.subscheme.IsCurveOver ℂ := ρ.isCurveOver_boundaryComponent ℂ hΦ d₂
-    (b.detDualEquiv_self ρ.primitiveGenerator) (ρ.surjective_detCharacter b)
   have hdim : topologicalKrullDim C.subscheme = 1 :=
     (Φ.rayDivisorSubschemeComplexIso hΦ ρ).inv.homeomorph.isHomeomorph.topologicalKrullDim_eq.trans
       (Scheme.IsCurveOver.topologicalKrullDim_eq_one ℂ)

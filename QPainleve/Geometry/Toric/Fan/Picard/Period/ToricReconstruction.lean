@@ -155,12 +155,7 @@ theorem exists_iso_of_signed_boundary_period_of_toric_presentations
       hΦ hΨ hc hc' u v hu hv Gaux hExc hStrict
   let e'' := e' ≪≫ t.symm
   let q' := e''.inv ≫ U.toBase
-  let e₀ := Φ.boundarySubschemeComplexIso h₀
-  let e₁ := Ψ.boundarySubschemeComplexIso h₁
-  let boundaryIso := e₀.symm ≪≫ F.boundaryIso ℂ h₀ h₁ ≪≫ e₁
-  have : boundaryIso.hom.IsOver S := by
-    change (e₀.inv ≫ (F.boundaryIso ℂ h₀ h₁).hom ≫ e₁.hom).IsOver S
-    infer_instance
+  let boundaryIso := F.algebraicBoundaryIso h₀ h₁
   let g' := boundaryIso.hom ≫ g
   have heq : q' = t.hom ≫ q := by simp only [e'', q', Iso.trans_inv, Iso.symm_inv, Category.assoc]
   have hq' : q' ≫ (Y ↘ S) = π d ≫ base Φ := by

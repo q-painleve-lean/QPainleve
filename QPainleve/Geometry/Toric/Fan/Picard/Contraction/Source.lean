@@ -80,9 +80,8 @@ private theorem contraction_baseCenters_of_root_free (hΦ : Φ.IsRegular) (hc : 
   let e := Φ.boundarySubschemeComplexIso hc.nonempty_cones
   let J (j : Fin r) := comapEffectiveCartier e.inv ((s j).internalCenter b (c j))
   have he : e.hom ≫ D.subschemeι ≫ Φ.algebraicRealizationStructureMap =
-      (Φ.toricBoundaryIdeal ℂ hc.nonempty_cones).subschemeι ≫ Φ.finiteFanSchemeToSpec ℂ := by
-    rw [← Category.assoc, Φ.boundarySubschemeComplexIso_hom_subschemeι, Category.assoc,
-      Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap]
+      (Φ.toricBoundaryIdeal ℂ hc.nonempty_cones).subschemeι ≫ Φ.finiteFanSchemeToSpec ℂ :=
+    comp_over e.hom (Spec (.of ℂ))
   have hp (j : Fin r) : ∃ q : D.subscheme, IsClosed ({q} : Set D.subscheme) ∧
       ((D.subschemeι ≫ Φ.algebraicRealizationStructureMap).stalkMap q).hom.FormallySmooth ∧
       (J j).val = (D.subscheme.fromSpecResidueField q).ker := by

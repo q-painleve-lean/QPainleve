@@ -52,7 +52,7 @@ theorem comp_xEvaluation_of_resolved_toric_iso (e : FanEquiv Φ Ψ)
     (hray : ∀ j, e.rayEquiv (s (σ j)) = t j)
     (hdet : ∀ x y, b'.detDualEquiv (e.latticeEquiv x) (e.latticeEquiv y) = b.detDualEquiv x y)
     (hc : ∀ j, (center[dΨ,b',t j,d (ofAdd (Pi.single j 1))]).comap
-      ((Iso.symm dΦ ≪≫ e.boundaryIso ℂ hΦ₀ hΨ₀ ≪≫ dΨ).hom ≫ (Ψ.boundaryTranslation χ).hom) =
+      ((e.algebraicBoundaryIso hΦ₀ hΨ₀).hom ≫ (Ψ.boundaryTranslation χ).hom) =
         center[dΦ,b,s (σ j),c (ofAdd (Pi.single (σ j) 1))])
     {Z : Scheme} [IsIntegral Z]
     (p : Z ⟶ Φ.algebraicRealization) [IsDominant p]

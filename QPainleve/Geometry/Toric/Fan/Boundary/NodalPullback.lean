@@ -45,9 +45,7 @@ private theorem not_isNodeAt_mem_support_internalCenter (b : Module.Basis (Fin 2
   let E := Φ.toricBoundaryIdeal ℂ hΦ
   let g := E.subschemeι ≫ Φ.finiteFanSchemeToSpec ℂ
   let f := (D₀).subschemeι ≫ base
-  have he : e.hom ≫ f = g := by
-    rw [← Category.assoc, Φ.boundarySubschemeComplexIso_hom_subschemeι,
-      Category.assoc, Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap]
+  have he : e.hom ≫ f = g := comp_over e.hom (Spec (.of ℂ))
   have hdim := (Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)
   let χ := (b.detDualEquiv ρ.primitiveGenerator).toAddMonoidHom
   have hχ : χ ρ.primitiveGenerator = 0 := b.detDualEquiv_self _

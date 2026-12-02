@@ -241,8 +241,7 @@ theorem chargeIndex_bounds_of_internal_anticanonical_cycle
     (fun _ ↦ b.detDualEquiv_self _) (fun j ↦ (s j).surjective_detCharacter b) c
     (fun j ↦ comapEffectiveCartier (Φ.boundarySubschemeComplexIso inferInstance).inv
       ((s j).internalCenter b (c j)))
-    (fun j ↦ by
-      rw [comapEffectiveCartier_val, ← map_hom_eq_comap_inv, Ray.internalCenter_val, map_ker])
+    (fun j ↦ (s j).comapEffectiveCartier_internalCenter_val b (c j) _)
     hT e he hD hc C hGram hspan hcan hδ
 
 /-- Equal exchange matrices in a common label order identify the labeled rays of a

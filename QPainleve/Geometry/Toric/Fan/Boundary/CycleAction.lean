@@ -35,12 +35,7 @@ variable {N N' V V' : Type} [AddCommGroup N] [AddCommGroup N']
 
 local notation "S" => Spec (CommRingCat.of ℂ)
 local notation "C[" Φ "]" => Scheme.IdealSheafData.subscheme (Fan.boundaryIdeal Φ inferInstance)
-local notation "g" => (Iso.symm (Φ.boundarySubschemeComplexIso hΦ₀) ≪≫
-  e.boundaryIso ℂ hΦ₀ hΨ₀ ≪≫ Ψ.boundarySubschemeComplexIso hΨ₀)
-local instance : (g).hom.IsOver S := by
-  change ((Φ.boundarySubschemeComplexIso hΦ₀).inv ≫
-    (e.boundaryIso ℂ hΦ₀ hΨ₀).hom ≫ (Ψ.boundarySubschemeComplexIso hΨ₀).hom).IsOver S
-  infer_instance
+local notation "g" => (FanEquiv.algebraicBoundaryIso e hΦ₀ hΨ₀)
 
 variable [PrestableFamily (C[Φ] ↘ S)] [PrestableFamily (C[Ψ] ↘ S)]
   {m : ℕ} [NeZero m] {ι ι' : Type*}

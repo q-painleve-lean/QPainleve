@@ -113,8 +113,7 @@ private theorem orderedRestriction_mem_ker (c : Fin n → ℂˣ) (x : K) :
   let : IsProper (R' ↘ S) := by
     rw [← CategoryTheory.comp_over E.hom S]
     infer_instance
-  let := ρ.isCurveOver_boundaryComponent ℂ hΦ hdim (b.detDualEquiv_self _)
-    (ρ.surjective_detCharacter b)
+  let := ρ.isCurveOver_boundaryComponent ℂ hΦ hdim
   rw [← ρ.boundaryNormalizationComponentIso_hom_boundaryComponentι hΦ,
     ← pullback_comp, eulerDegree_pullback_of_isIso e.hom (comp_over e.hom S)]
   let R := (Φ.rayBoundaryIdeal hΦ ρ).subscheme

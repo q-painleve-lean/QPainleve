@@ -70,9 +70,7 @@ local notation "g" => Fan.mapEquivIso Ψ (Fan.lattice Φ) (LinearEquiv.symm e)
 local notation "hΩ₀" => Nonempty.map (FanEquiv.coneEquiv g) hΨ₀
 local notation "hΔ₀" => Fan.IsSubdivision.nonempty_cones_of_nonempty hΔΦ hΦ₀
 local notation "leftBoundary" => Fan.IsSubdivision.boundaryMap hΔΦ hΔ₀ hΦ₀
-local notation "gD" => (Iso.symm (Fan.boundarySubschemeComplexIso Ψ hΨ₀) ≪≫
-  FanEquiv.boundaryIso ℂ g hΨ₀ hΩ₀ ≪≫
-    Fan.boundarySubschemeComplexIso (Fan.mapEquiv Ψ (Fan.lattice Φ) (LinearEquiv.symm e)) hΩ₀)
+local notation "gD" => (FanEquiv.algebraicBoundaryIso g hΨ₀ hΩ₀)
 local notation "rightBoundary" => Fan.IsSubdivision.boundaryMap hΔΩ hΔ₀ hΩ₀ ≫ Iso.inv gD
 
 /-- A comparison of two marked endpoints on a specified common toric subdivision.

@@ -69,17 +69,13 @@ theorem cycleOrientationSign_refl_of_positive_numberings
     (hpos : ∀ j, b.detDualEquiv (r j).primitiveGenerator (r (j + 1)).primitiveGenerator = 1)
     (hpos' : ∀ j, b.detDualEquiv (r' j).primitiveGenerator (r' (j + 1)).primitiveGenerator = 1) :
     cycleOrientationSign ((Iso.refl C[Φ]).boundaryCycleAction A A') = 1 := by
-  let g := (eD[Φ]).symm ≪≫ (FanEquiv.refl Φ).boundaryIso ℂ hΦ₀ hΦ₀ ≪≫ eD[Φ]
-  have : g.hom.IsOver S := by
-    change (Iso.inv (eD[Φ]) ≫ ((FanEquiv.refl Φ).boundaryIso ℂ hΦ₀ hΦ₀).hom ≫
-      Iso.hom (eD[Φ])).IsOver S
-    infer_instance
+  let g := (FanEquiv.refl Φ).algebraicBoundaryIso hΦ₀ hΦ₀
   have hrefl : g = Iso.refl C[Φ] := by
     apply Iso.ext
     apply (cancel_mono (D[Φ]).subschemeι).mp
-    simpa only [g, Iso.trans_hom, Iso.symm_hom, Category.assoc, FanEquiv.toFanHom_refl,
+    simpa only [g, FanEquiv.toFanHom_refl,
       FanHom.algebraicMap_id, Iso.refl_hom, Category.comp_id, Category.id_comp] using
-      (FanEquiv.refl Φ).boundarySubschemeComplexIso_naturality hΦ₀ hΦ₀
+      (FanEquiv.refl Φ).algebraicBoundaryIso_hom_subschemeι hΦ₀ hΦ₀
   have he := (FanEquiv.refl Φ).cycleOrientationSign_boundaryIso hΦ hΦ A A' hA hA' b b hpos hpos'
     false (fun _ _ ↦ by simp only [FanEquiv.refl_latticeEquiv, AddEquiv.refl_apply,
       Bool.false_eq_true, ↓reduceIte])

@@ -132,10 +132,9 @@ theorem exists_iso_mutation_internal_blowup_tower
   have : IsOpenImmersion (d₀) := MorphismProperty.of_isPullback h₀ inferInstance
   let s₀ := fun j ↦ center(s j, d j) ≫ (e₀).hom
   let s₁ := fun j ↦ center((r) (s j), δ j) ≫ (e₁).hom
-  have hker₀ (j : Fin n) : (sourceCenter[s j,d j]).val = (s₀ j).ker := by
-    rw [comapEffectiveCartier_val, ← map_hom_eq_comap_inv, Ray.internalCenter_val, map_ker]
-  have hker₁ (j : Fin n) : (targetCenter[(r) (s j),δ j]).val = (s₁ j).ker := by
-    rw [comapEffectiveCartier_val, ← map_hom_eq_comap_inv, Ray.internalCenter_val, map_ker]
+  have hker₀ (j : Fin n) := (s j).comapEffectiveCartier_internalCenter_val b (d j) (e₀)
+  have hker₁ (j : Fin n) := ((r) (s j)).comapEffectiveCartier_internalCenter_val
+    (h₀ := hΨ) b (δ j) (e₁)
   let hC₀ (j : Fin n) : (s₀ j).ker.IsEffectiveCartier :=
     hker₀ j ▸ (sourceCenter[s j,d j]).property
   let hC₁ (j : Fin n) : (s₁ j).ker.IsEffectiveCartier :=

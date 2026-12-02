@@ -11,6 +11,7 @@ public import QPainleve.Geometry.Toric.Fan.Point
 public import TauCeti.AlgebraicGeometry.Curves.Basic
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Scaling
 
+import QPainleve.Geometry.Toric.Fan.Boundary.InternalCenter
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Basic
 import QPainleve.Geometry.Toric.Fan.Adjacency
 import TauCeti.AlgebraicGeometry.IdealSheaf.OfIdealTop
@@ -81,10 +82,15 @@ instance Ray.isOver_boundaryIsoProjectiveLine_hom :
   unfold Ray.boundaryIsoProjectiveLine
   infer_instance
 
-include hdim hm hprim in
+include hdim in
 /-- A proper ray divisor of a regular toric surface is a curve over the coefficient field. -/
 theorem Ray.isCurveOver_boundaryComponent : (D).subscheme.IsCurveOver k := by
-  let p := ρ.boundaryIsoProjectiveLine k hΦ hdim hm hprim
+  have := Φ.lattice.free
+  have := Φ.lattice.finite
+  let b : Module.Basis (Fin 2) ℤ N := hdim ▸ Module.finBasis ℤ N
+  let p := ρ.boundaryIsoProjectiveLine k hΦ hdim
+    (m := (b.detDualEquiv ρ.primitiveGenerator).toAddMonoidHom) (b.detDualEquiv_self _)
+    (ρ.surjective_detCharacter b)
   have hp := p.hom.homeomorph.isHomeomorph.topologicalKrullDim_eq
   exact Scheme.isCurveOver_iff.mpr
     ⟨inferInstance, inferInstance, hp.trans (Scheme.IsCurveOver.topologicalKrullDim_eq_one k)⟩
