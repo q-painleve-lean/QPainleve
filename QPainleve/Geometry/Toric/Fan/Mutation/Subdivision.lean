@@ -108,7 +108,7 @@ end RationalMaps
 
 section Resolution
 
-variable (K : Type) [Field K] [PerfectField K] {N V : Type}
+variable (K : Type) [Field K] {N V : Type}
   [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {Φ Ω : Fan i} (H : Ω.IsSubdivision Φ)
   (b : Module.Basis (Fin 2) ℤ N) (ρ : Φ.Ray)
@@ -159,7 +159,6 @@ private theorem liftRayCenter_mem_range_of_resolves (r : Z ⟶ X[M[Φ,ρ,hOpp]])
     rankTwo ▸ Ω.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΩ
   let := hT.isIntegral s[Ω]
   let := hT.isModification_of_smoothOfRelativeDimension_two s[Ω]
-  have : Surjective T.toBase := hT.surjective s[Ω]
   have : IsProper (π[H]) :=
     (H.isModification_finiteFanSchemeHom K hΦ hΩ inferInstance rankTwo).toIsProper
   have hloc : p[ρ] ∈ (π[H]).isoLocus := by
@@ -176,14 +175,13 @@ private theorem liftRayCenter_mem_range_of_resolves (r : Z ⟶ X[M[Φ,ρ,hOpp]])
       (H.binomialCenter_liftRay_comp_finiteFanSchemeHom ρ K b c)
   intro hr
   have hcoarse := ρ.mutationSourceCenter_mem_centre_of_resolves K b hOpp c (T.toBase ≫ π[H]) r hr
-  rw [Scheme.Hom.centre_comp] at hcoarse
+  have hcoarse := Scheme.Hom.centre_comp_subset _ _ hcoarse
   obtain ⟨z, hz, hzρ⟩ := hcoarse.resolve_left (by simpa only [Scheme.Hom.centre_def,
     Set.mem_compl_iff, not_not, SetLike.mem_coe] using hloc)
   have hzσ : z = p[σ] := (π[H]).injOn_preimage_isoLocus
     (by simpa only [Set.mem_preimage, hzρ, SetLike.mem_coe] using hloc)
     (by simpa only [Set.mem_preimage, hp, SetLike.mem_coe] using hloc) (hzρ.trans hp.symm)
-  rw [← hT.centre_toBase_eq_range_baseCenter s[Ω], ← hzσ]
-  exact hz
+  exact hzσ ▸ hT.centre_toBase_subset_range_baseCenter hz
 
 include hΦ in
 /-- A specified point tower over a regular subdivision that resolves the coarse elementary

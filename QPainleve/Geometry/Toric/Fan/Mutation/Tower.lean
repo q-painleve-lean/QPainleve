@@ -87,24 +87,15 @@ private theorem exists_mutation_pivot_lift (h : p ∈ Set.range hT.baseCenter) :
     obtain ⟨_, L, e, _, he, -⟩ := hsplit
     exact ⟨e.hom ≫ L.toBase, (Category.assoc _ _ _).trans he⟩
 
-variable [PerfectField K]
-
-include hOpp in
-private theorem pivot_mem_range_baseCenter_of_resolves [Nonempty Φ.cones]
-    [SmoothOfRelativeDimension 2 s[Φ]] [IsIntegral W] [IsDominant T.toBase]
-    (r : W ⟶ X[Ψ]) (hr : T.toBase.toRationalMap.comp q = r.toRationalMap) :
-    p ∈ Set.range hT.baseCenter := by
-  rw [← hT.centre_toBase_eq_range_baseCenter s[Φ]]
-  exact ρ.mutationSourceCenter_mem_centre_of_resolves K b hOpp c T.toBase r hr
-
 include hOpp hT in
 private theorem exists_mutation_pivot_lift_of_resolves [Nonempty Φ.cones]
-    [SmoothOfRelativeDimension 2 s[Φ]] [IsIntegral W] [IsDominant T.toBase]
+    [IsIntegral W] [IsDominant T.toBase]
     (r : W ⟶ X[Ψ]) (hr : T.toBase.toRationalMap.comp q = r.toRationalMap) :
     ∃ f : W ⟶ (U).blowup, f ≫ π = T.toBase ∧ f ≫ π' = r := by
   let : Nonempty (Ψ).cones := hΨ₀
   let : Scheme.IsSeparated X[Ψ] := inferInstance
-  have hm := pivot_mem_range_baseCenter_of_resolves K b ρ hOpp c hT r hr
+  have hm := hT.centre_toBase_subset_range_baseCenter
+    (ρ.mutationSourceCenter_mem_centre_of_resolves K b hOpp c T.toBase r hr)
   obtain ⟨f, hf⟩ := exists_mutation_pivot_lift K b ρ c hT hm
   have hq := ρ.mutationPartialMap_resolved_of_comp_eq K b hOpp c f T.toBase hf
   exact ⟨f, hf, Scheme.Hom.toRationalMap_injective (hq.symm.trans hr)⟩
@@ -129,7 +120,8 @@ theorem Ray.existsUnique_mutation_resolution_of_closedPointTower_iff (hΦ : Φ.I
   have := hT.isModification_of_smoothOfRelativeDimension_two s[Φ]
   constructor
   · rintro ⟨r, hr, -⟩
-    exact pivot_mem_range_baseCenter_of_resolves K b ρ hOpp c hT r hr
+    exact hT.centre_toBase_subset_range_baseCenter
+      (ρ.mutationSourceCenter_mem_centre_of_resolves K b hOpp c T.toBase r hr)
   · intro hm
     obtain ⟨f, hf⟩ := exists_mutation_pivot_lift K b ρ c hT hm
     have he := ρ.mutationPartialMap_resolved_of_comp_eq K b hOpp c f T.toBase hf
@@ -137,6 +129,8 @@ theorem Ray.existsUnique_mutation_resolution_of_closedPointTower_iff (hΦ : Φ.I
     let : Nonempty (Ψ).cones := hΨ₀
     let : Scheme.IsSeparated X[Ψ] := inferInstance
     exact Scheme.Hom.toRationalMap_injective (hr.symm.trans he)
+
+variable [PerfectField K]
 
 include hOpp in
 /-- On any specified closed point tower resolving the mutation, the two projections to

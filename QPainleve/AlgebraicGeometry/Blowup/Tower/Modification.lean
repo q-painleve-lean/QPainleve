@@ -58,7 +58,7 @@ theorem isModification (hT : IsClosedPointTower X T) : IsModification T.toBase :
       obtain ⟨y, hy⟩ := exists_ne x
       exact ⟨y, hy⟩
     have : IsModification I.blowupToBase :=
-      I.isModification_blowupToBase (I.support.compl.is_open'.dense h)
+      I.isModification_blowupToBase_of_dense_compl (I.support.compl.is_open'.dense h)
     rw [toBase_snoc]
     infer_instance
 
