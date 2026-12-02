@@ -11,6 +11,7 @@ public import TauCeti.Geometry.Toric.Algebraic.BaseChange.Fan
 
 import Mathlib.AlgebraicGeometry.Morphisms.IsIso
 import QPainleve.AlgebraicGeometry.Scheme.Factorial
+import QPainleve.Geometry.Toric.Fan.TwoDimensional
 import TauCeti.AlgebraicGeometry.Morphisms.Separated
 
 /-!
@@ -38,6 +39,20 @@ open scoped TensorProduct
 namespace TauCeti.Toric.Fan
 
 universe u
+
+/-- The two-ray charts cover a complete regular fan of lattice rank two. -/
+theorem exists_twoRayChart_apply_eq (R : Type u) [CommRing R] {N : Type u} {V : Type*}
+    [AddCommGroup N] [AddCommGroup V] [Module ℝ V] {i : N →+ V} (Φ : Fan i)
+    (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
+    (hdim : Module.finrank ℤ N = 2) (x : Φ.finiteFanScheme R) :
+    ∃ (υ : Φ.cones) (_ : Nat.card (ToricRay υ.val) = 2)
+      (y : affineChart R Φ.lattice υ.val), Φ.affineChartι R υ y = x := by
+  obtain ⟨σ, y, hy⟩ := Φ.exists_affineChartι_apply_eq R x
+  obtain ⟨υ, hσυ, hυ⟩ := exists_le_cone_of_card_toricRay_eq_two hΦ hc hdim σ
+  let j := faceAffineChartMap R Φ.lattice (Φ.isFaceOf_of_le υ.property σ.property hσυ)
+  refine ⟨υ, hυ, j y, ?_⟩
+  rw [← Scheme.Hom.comp_apply, Φ.faceAffineChartMap_comp_affineChartι R]
+  exact hy
 
 /-- The charts of two cones intersect in the chart of their common face. -/
 theorem range_affineChartι_inter (R : Type u) [CommRing R] {N : Type u} {V : Type*}
