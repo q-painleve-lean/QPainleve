@@ -7,7 +7,7 @@ module
 
 public import Mathlib.AlgebraicGeometry.IdealSheaf.Functorial
 public import QPainleve.Geometry.Toric.Fan.Boundary.Basic
-public import QPainleve.Geometry.Toric.Fan.Point
+public import QPainleve.Geometry.Toric.Fan.Point.Basic
 public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Basic
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Over
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Stalk
@@ -283,3 +283,22 @@ theorem boundaryIdeal_eq_prod_rayBoundaryIdeal (hΦ : Φ.IsRegular)
     Iso.inv_hom_id, comap_id]
 
 end TauCeti.Toric.Fan
+
+namespace TauCeti.Toric.FanHom
+
+variable {N N' V V' : Type} [AddCommGroup N] [AddCommGroup N']
+  [AddCommGroup V] [AddCommGroup V'] [Module ℝ V] [Module ℝ V']
+  {i : N →+ V} {i' : N' →+ V'} {Φ : Fan i} {Ψ : Fan i'}
+
+/-- If the pullback of a distinguished center is a ray divisor, the same
+identification holds on the complex realization. -/
+theorem comap_ker_distinguishedPointHom_eq_rayBoundaryIdeal
+    (f : FanHom Ψ Φ) (σ : Φ.cones) (hΨ : Ψ.IsRegular) (ρ : Ψ.Ray)
+    (h : (Φ.distinguishedSection (R := ℂ) σ).ker.comap (f.finiteFanSchemeHom ℂ) =
+      Ψ.rayDivisorIdeal ℂ hΨ ρ) :
+    (Φ.distinguishedPointHom σ).ker.comap f.algebraicMap = Ψ.rayBoundaryIdeal hΨ ρ := by
+  rw [f.algebraicMap_eq_finiteFanSchemeHom, comap_comp, comap_comp,
+    Φ.comap_ker_distinguishedPointHom, h, ← Ψ.comap_rayBoundaryIdeal_finiteFanSchemeComplexIso,
+    ← comap_comp, Iso.inv_hom_id, comap_id]
+
+end TauCeti.Toric.FanHom

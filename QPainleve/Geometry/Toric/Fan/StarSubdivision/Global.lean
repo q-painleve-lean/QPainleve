@@ -18,6 +18,7 @@ import QPainleve.Geometry.Toric.Fan.TwoDimensional
 import TauCeti.AlgebraicGeometry.Blowup.BaseChange
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 import TauCeti.AlgebraicGeometry.Morphisms.Smooth.RelativeDimension
+import TauCeti.AlgebraicGeometry.Pullback.Carrier
 
 /-!
 # Star subdivisions and blowups of distinguished sections
@@ -193,12 +194,8 @@ private theorem exists_iso_blowup_starSubdivisionAlong_over :
       (z : Z) : ∃ τ, z ∈ Set.range (j τ) := by
     obtain ⟨τ, x, hx⟩ := Φ.exists_affineChartι_apply_eq k (g z)
     refine ⟨τ, ?_⟩
-    have hz : z ∈ Set.range (pullback.fst g (Φ.affineChartι k τ)) := by
-      rw [Scheme.Pullback.range_fst]
-      exact ⟨x, hx⟩
-    obtain ⟨y, hy⟩ := hz
-    exact ⟨(hj τ).isoPullback.inv y, by
-      rw [← Scheme.Hom.comp_apply, (hj τ).isoPullback_inv_fst, hy]⟩
+    rw [Scheme.Pullback.range_fst_of_isPullback (hj τ)]
+    exact ⟨x, hx⟩
   have hcartier : ((I).comap π).IsEffectiveCartier := by
     refine isEffectiveCartier_of_forall_exists_isOpenImmersion _ fun z ↦ ?_
     obtain ⟨τ, hz⟩ := hrange π ha z

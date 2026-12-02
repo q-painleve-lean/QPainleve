@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Fan.Boundary.Basic
-public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower
+public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Basic
 
 import QPainleve.Geometry.Toric.Fan.StarSubdivision.Transport
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
