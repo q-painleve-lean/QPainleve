@@ -156,8 +156,9 @@ theorem exists_four_vertex_marked_presentation
     have h := congrArg Φ.finiteFanSchemeComplexIso.hom he
     change ((Φ.toricBoundaryIdeal ℂ _).subschemeι ≫ Φ.finiteFanSchemeComplexIso.hom)
         (d.inv _) = _ at h
-    rwa [← Φ.boundarySubschemeComplexIso_hom_subschemeι, Scheme.Hom.comp_apply, hd,
-      Φ.finiteFanSchemeComplexIso_hom_distinguishedSection] at h
+    rw [← Φ.distinguishedSection_comp_finiteFanSchemeComplexIso_hom,
+      Scheme.Hom.comp_apply _ _ (show Spec (.of ℂ) from IsLocalRing.closedPoint ℂ)]
+    rwa [← Φ.boundarySubschemeComplexIso_hom_subschemeι, Scheme.Hom.comp_apply, hd] at h
   · intro c
     refine ⟨hmodel c, ⟨p c, hnodal c, fun j ↦ ?_⟩, fun j ↦ ?_⟩
     · simpa only [Q, add_zero, hcast] using (hclass c (ZMod.finEquiv 8 j)).1
