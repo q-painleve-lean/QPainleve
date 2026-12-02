@@ -19,6 +19,8 @@ import QPainleve.AlgebraicGeometry.IdealSheaf.ClosedImmersion
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.Geometry.Toric.Fan.Smooth
 import QPainleve.Geometry.Toric.Fan.Projectivity
+import TauCeti.AlgebraicGeometry.Morphisms.StalkMap
+import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 
 /-!
 # The ordered source contraction of a root-free toric presentation
@@ -75,8 +77,22 @@ private theorem contraction_baseCenters_of_root_free (hΦ : Φ.IsRegular) (hc : 
     rw [algebraicRealization_over]
     exact ((Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)) ▸
       Φ.smoothOfRelativeDimension_algebraicRealizationStructureMap hΦ
-  let J (j : Fin r) := (s j).internalCenter b (c j)
-  choose p hp hsm hpJ using fun j ↦ (s j).exists_closedPoint_formallySmooth_internalCenter b (c j)
+  let e := Φ.boundarySubschemeComplexIso hc.nonempty_cones
+  let J (j : Fin r) := comapEffectiveCartier e.inv ((s j).internalCenter b (c j))
+  have he : e.hom ≫ D.subschemeι ≫ Φ.algebraicRealizationStructureMap =
+      (Φ.toricBoundaryIdeal ℂ hc.nonempty_cones).subschemeι ≫ Φ.finiteFanSchemeToSpec ℂ :=
+    comp_over e.hom (Spec (.of ℂ))
+  have hp (j : Fin r) : ∃ q : D.subscheme, IsClosed ({q} : Set D.subscheme) ∧
+      ((D.subschemeι ≫ Φ.algebraicRealizationStructureMap).stalkMap q).hom.FormallySmooth ∧
+      (J j).val = (D.subscheme.fromSpecResidueField q).ker := by
+    obtain ⟨q, hq, hs, hI⟩ := (s j).exists_closedPoint_formallySmooth_internalCenter b (c j)
+    refine ⟨e.hom q, ?_, ?_, ?_⟩
+    · simpa only [Set.image_singleton] using e.hom.isClosedMap _ hq
+    · apply (RingHom.FormallySmooth.respectsIso.stalkMap_comp_isOpenImmersion_iff _ _ _).mp
+      rwa [he]
+    · rw [comapEffectiveCartier_val, ← map_hom_eq_comap_inv, hI,
+        Scheme.Hom.map_ker_fromSpecResidueField]
+  choose p hp hsm hpJ using hp
   have hJ (j : Fin r) : ∃ q : D.subscheme, IsClosed ({q} : Set D.subscheme) ∧
       (J j).val = (D.subscheme.fromSpecResidueField q).ker := ⟨p j, hp j, hpJ j⟩
   -- The ambient comparison and projected centers depend on the tower.

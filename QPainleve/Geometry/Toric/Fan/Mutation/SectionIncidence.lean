@@ -59,7 +59,7 @@ local notation "rankTwo" => Eq.trans (Module.finrank_eq_card_basis b) (Fintype.c
 local notation "reverseRay" => Φ.mutationFanCenterRays b (fun _ : Unit ↦ ρ) () hOpp ()
 local notation "reverseCenter" =>
   Ray.binomialCenter reverseRay rankTwo (b.detDualEquiv_self (Ray.primitiveGenerator reverseRay))
-    (Ray.surjective_detCharacter reverseRay b) c⁻¹
+    (Ray.surjective_detCharacter reverseRay b) c⁻¹ ≫ Iso.hom (Fan.finiteFanSchemeComplexIso Ψ)
 
 /-- In an elementary mutation link on a specified point resolution, a retained
 center belongs to the successive strict transform of the new ray divisor if
@@ -86,7 +86,10 @@ theorem Ray.mem_strictTransformCenterIndices_mutation_iff
       Φ.smoothOfRelativeDimension_algebraicRealizationStructureMap hΦ
   let : Smooth f := SmoothOfRelativeDimension.smooth 2 f
   let : IsNoetherian X := isNoetherian_of_finiteType f
-  let : TauCeti.AlgebraicGeometry.IsRegular (C₀).subscheme := Φ.isRegular_rayBoundary hΦ u
+  let := Φ.isRegular_rayBoundary ℂ hΦ u
+  let : TauCeti.AlgebraicGeometry.IsRegular (C₀).subscheme :=
+    TauCeti.AlgebraicGeometry.IsRegular.of_isOpenImmersion
+      (Φ.rayDivisorSubschemeComplexIso hΦ u).inv
   have hdim : topologicalKrullDim (C₀).subscheme = 1 := by
     rw [Φ.rayBoundaryIdeal_def hΦ u]
     exact QPainleve.topologicalKrullDim_vanishingIdeal_subscheme ℂ
@@ -135,7 +138,8 @@ theorem Ray.strictTransformCenterIndices_mutation_pivot
       ((h.mem_strictTransformCenterIndices _ k).mp hm)
     change (h₁.append hU').baseCenter (Fin.castAdd n (0 : Fin 1)) ∈ _ at hs
     rw [hreverse] at hs
-    have heq := ((reverseRay).binomialCenter_mem_support_rayBoundaryIdeal_iff hΨ rankTwo
+    have heq := ((reverseRay).binomialCenter_mem_support_rayBoundaryIdeal_iff_complexComparison
+      hΨ rankTwo
       (b.detDualEquiv_self (Ray.primitiveGenerator reverseRay))
       (Ray.surjective_detCharacter reverseRay b) c⁻¹ (r ρ)).mp hs
     rw [mutationFanCenterRays_self] at heq

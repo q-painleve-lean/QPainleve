@@ -35,7 +35,7 @@ variable {N N' V V' : Type} [AddCommGroup N] [AddCommGroup N']
 
 local notation "S" => Spec (CommRingCat.of ℂ)
 local notation "C[" Φ "]" => Scheme.IdealSheafData.subscheme (Fan.boundaryIdeal Φ inferInstance)
-local notation "g" => e.boundaryIso hΦ₀ hΨ₀
+local notation "g" => (FanEquiv.algebraicBoundaryIso e hΦ₀ hΨ₀)
 
 variable [PrestableFamily (C[Φ] ↘ S)] [PrestableFamily (C[Ψ] ↘ S)]
   {m : ℕ} [NeZero m] {ι ι' : Type*}

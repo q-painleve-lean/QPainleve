@@ -103,10 +103,10 @@ private theorem exists_endpoint_of_distinguishedPoint (p : ι → (C ↘ base).s
       ← Φ.distinguishedPointHom_def, Scheme.Hom.support_ker]
     exact subset_closure (Set.mem_range_self _)
   rw [support_sup, Closeds.coe_inf] at hp
-  have hz : z ∈ Set.range (ρ.boundaryComponentι hΦ) := by
+  have hz : z ∈ Set.range (Φ.algebraicBoundaryComponentι hΦ ρ) := by
     obtain ⟨x, hx⟩ := (range_subschemeι (Φ.rayBoundaryIdeal hΦ ρ)).symm ▸ hp.1
     refine ⟨x, (D).subschemeι.isClosedEmbedding.injective ?_⟩
-    rw [← Scheme.Hom.comp_apply, ρ.boundaryComponentι_subschemeι, he]
+    rw [← Scheme.Hom.comp_apply, Φ.boundaryComponentι_comp_subschemeι_complexComparison hΦ ρ, he]
     exact hx
   have hz' : z ∈ Set.range (U.ι ≫ ν) :=
     (Φ.range_boundaryNormalizationComponentEquiv hΦ ρ).symm ▸ hz
@@ -181,7 +181,7 @@ variable [hΦ₀ : Nonempty Φ.cones] [hΨ₀ : Nonempty Ψ.cones]
 local notation "base" => Spec (CommRingCat.of ℂ)
 local notation "D[" Φ "]" => Fan.boundaryIdeal Φ inferInstance
 local notation "C[" Φ "]" => Scheme.IdealSheafData.subscheme (D[Φ])
-local notation "g" => e.boundaryIso hΦ₀ hΨ₀
+local notation "g" => (FanEquiv.algebraicBoundaryIso e hΦ₀ hΨ₀)
 
 variable [PrestableFamily (C[Φ] ↘ base)] [PrestableFamily (C[Ψ] ↘ base)]
 
@@ -205,7 +205,8 @@ theorem singularLocusIso_dualGraphNodeEquiv_of_distinguishedPoint
   let f := (Iso.singularLocusIso (R := ℂ) g).hom
   have h : f ≫ J.subschemeι ≫ (D[Ψ]).subschemeι =
       I.subschemeι ≫ (D[Φ]).subschemeι ≫ e.toFanHom.algebraicMap := by
-    simp only [f, I, J, Iso.singularLocusIso_hom_subschemeι_assoc, boundaryIso_hom_subschemeι]
+    simp only [f, I, J, Iso.singularLocusIso_hom_subschemeι_assoc,
+      e.algebraicBoundaryIso_hom_subschemeι hΦ₀ hΨ₀]
   have hp := congrArg (fun k : I.subscheme ⟶ Ψ.algebraicRealization ↦
     k ((C[Φ]).dualGraphNodeEquiv p x)) h
   let z := IsLocalRing.closedPoint ℂ

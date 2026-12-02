@@ -13,7 +13,10 @@ public import TauCeti.AlgebraicGeometry.Scheme.Regular.Scheme
 
 import QPainleve.AlgebraicGeometry.CartierDivisor.Support
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Stalk
+import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
+import QPainleve.AlgebraicGeometry.IdealSheaf.Stalk
 import QPainleve.AlgebraicGeometry.IdealSheaf.VanishingIdeal
+import QPainleve.Geometry.Toric.BaseChange.FiniteType
 import QPainleve.Geometry.Toric.Fan.Picard.Basic
 import QPainleve.Geometry.Toric.Fan.Smooth
 import TauCeti.AlgebraicGeometry.Morphisms.Smooth.Regular
@@ -127,24 +130,42 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 
 local notation "D" => Φ.rayBoundaryIdeal hΦ ρ
 
+end TauCeti.Toric.Fan
+
+namespace TauCeti.Toric.Fan
+
+universe u
+
+variable (k : Type u) [Field k] {N : Type u} {V : Type*}
+  [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
+  {i : N →+ V} {Φ : Fan i} (hΦ : Φ.IsRegular) (ρ : Φ.Ray)
+
+/-- A ray divisor in a proper toric scheme is proper over the coefficient field. -/
+instance isProper_rayDivisor [IsProper (Φ.finiteFanSchemeToSpec k)] :
+    IsProper ((Φ.rayDivisorIdeal k hΦ ρ).subscheme ↘ Spec (.of k)) := by
+  rw [over_eq_subschemeι_comp, Φ.finiteFanScheme_over k]
+  infer_instance
+
+local notation "D" => Φ.rayDivisorIdeal k hΦ ρ
+
 private theorem isRegularLocalRing_stalk_rayBoundary (x : (D).subscheme) :
     IsRegularLocalRing ((D).subscheme.presheaf.stalk x) := by
-  obtain ⟨σ, y, hy⟩ := Φ.exists_affineToricChartι_apply_eq ((D).subschemeι x)
-  let j := Φ.affineToricChartι σ
-  have hyD : y ∈ (((D).comap j).support : Set (Φ.affineToricChart σ)) := by
+  obtain ⟨σ, y, hy⟩ := Φ.exists_affineChartι_apply_eq k ((D).subschemeι x)
+  let j := Φ.affineChartι k σ
+  have hyD : y ∈ (((D).comap j).support : Set (affineChart k Φ.lattice σ.val)) := by
     rw [support_comap, Closeds.coe_preimage, Set.mem_preimage, hy, ← (D).range_subschemeι]
     exact Set.mem_range_self x
   have hρ : ρ.toCone ≤ σ := by
     by_contra h
-    rw [Φ.comap_rayBoundaryIdeal_eq_top hΦ ρ σ h, support_top] at hyD
+    rw [Φ.comap_rayDivisorIdeal_eq_top k hΦ ρ σ h, support_top] at hyD
     exact hyD
   let hσ := Φ.isToricCone σ.property
-  let I := rayIdeal Φ.lattice hσ (ρ.toToricRay Φ σ hρ)
+  let I := rayChartIdeal Φ.lattice hσ (ρ.toToricRay Φ σ hρ) k
   let q := Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk I))
   have : IsClosedImmersion q := IsClosedImmersion.spec_of_surjective
     _ Ideal.Quotient.mk_surjective
   have hker : q.ker = (D).comap j := by
-    rw [Φ.comap_rayBoundaryIdeal_eq_ofIdealTop hΦ ρ σ hρ, Scheme.Hom.ker_Spec_map]
+    rw [Φ.comap_rayDivisorIdeal_eq_ofIdealTop k hΦ ρ σ hρ, Scheme.Hom.ker_Spec_map]
     simp [I]
   let g := IsClosedImmersion.lift (D).subschemeι (q ≫ j) (by
     rw [ker_subschemeι, Scheme.Hom.ker_comp, hker]
@@ -158,55 +179,56 @@ private theorem isRegularLocalRing_stalk_rayBoundary (x : (D).subscheme) :
   obtain ⟨z, hz⟩ := hyq
   have hx : g z = x := (D).subschemeι.isClosedEmbedding.injective (by
     rw [← Scheme.Hom.comp_apply, hg, Scheme.Hom.comp_apply, hz, hy])
-  have := ((isRegular_iff.mp hΦ) σ.val σ.property).isRegularRing_quotient_rayIdeal
-    Φ.lattice (ρ.toToricRay Φ σ hρ)
+  have := ((isRegular_iff.mp hΦ) σ.val σ.property).isRegularRing_quotient_rayChartIdeal
+    Φ.lattice hσ (ρ.toToricRay Φ σ hρ) k
   exact hx ▸ (isRegularLocalRing_stalk_iff_of_isOpenImmersion g z).mpr inferInstance
 
 /-- The reduced component belonging to a ray of a regular fan is a regular scheme. -/
 theorem isRegular_rayBoundary (Φ : Fan i) (hΦ : Φ.IsRegular) (ρ : Φ.Ray) :
-    TauCeti.AlgebraicGeometry.IsRegular (Φ.rayBoundaryIdeal hΦ ρ).subscheme := by
-  have := LocallyOfFiniteType.isLocallyNoetherian (Φ.rayBoundaryIdeal hΦ ρ).subschemeι
-  exact ⟨isRegularLocalRing_stalk_rayBoundary hΦ ρ⟩
+    TauCeti.AlgebraicGeometry.IsRegular (Φ.rayDivisorIdeal k hΦ ρ).subscheme := by
+  have := LocallyOfFiniteType.isLocallyNoetherian (Φ.rayDivisorIdeal k hΦ ρ).subschemeι
+  exact ⟨isRegularLocalRing_stalk_rayBoundary k hΦ ρ⟩
 
 local notation "p[" σ "]" =>
-  Fan.distinguishedPointHom _ σ (IsLocalRing.closedPoint ℂ : Spec (CommRingCat.of ℂ))
+  Fan.distinguishedSection (R := k) _ σ (IsLocalRing.closedPoint k : Spec (CommRingCat.of k))
 
 /-- A distinguished point lies on a ray divisor precisely when the ray is a face
 of its cone. -/
 theorem distinguishedPoint_mem_support_rayBoundaryIdeal_iff
     (σ : Φ.cones) (ρ : Φ.Ray) :
-    p[σ] ∈ (Φ.rayBoundaryIdeal hΦ ρ).support ↔ ρ.toCone ≤ σ := by
+    p[σ] ∈ (Φ.rayDivisorIdeal k hΦ ρ).support ↔ ρ.toCone ≤ σ := by
   classical
-  let j := Φ.affineToricChartι σ
-  let d := distinguishedPoint Φ.lattice (⊤ : σ.val.Face)
-  let x : Φ.affineToricChart σ := PrimeSpectrum.comap d.toRingHom (IsLocalRing.closedPoint ℂ)
-  let z : Spec (CommRingCat.of ℂ) := IsLocalRing.closedPoint ℂ
+  let j := Φ.affineChartι k σ
+  let d := facePointAlgebraHom Φ.lattice (⊤ : σ.val.Face) k
+  let x : affineChart k Φ.lattice σ.val :=
+    PrimeSpectrum.comap d.toRingHom (IsLocalRing.closedPoint k)
+  let z : Spec (CommRingCat.of k) := IsLocalRing.closedPoint k
   have hd : p[σ] = j x :=
-    congrArg (fun f : Spec (CommRingCat.of ℂ) ⟶ Φ.algebraicRealization ↦ f z)
-      (Φ.distinguishedPointHom_def σ)
-  have hx : x ∈ ((Φ.rayBoundaryIdeal hΦ ρ).comap j).support ↔
-      j x ∈ (Φ.rayBoundaryIdeal hΦ ρ).support := by
+    congrArg (fun f : Spec (CommRingCat.of k) ⟶ (Φ.finiteFanScheme k) ↦ f z)
+      (Φ.distinguishedSection_def (R := k) σ)
+  have hx : x ∈ ((Φ.rayDivisorIdeal k hΦ ρ).comap j).support ↔
+      j x ∈ (Φ.rayDivisorIdeal k hΦ ρ).support := by
     rw [← SetLike.mem_coe, support_comap, Closeds.coe_preimage]
     rfl
   rw [hd, ← hx]
   by_cases h : ρ.toCone ≤ σ
-  · rw [iff_true_intro h, Φ.comap_rayBoundaryIdeal_eq_ofIdealTop hΦ _ σ h]
+  · rw [iff_true_intro h, Φ.comap_rayDivisorIdeal_eq_ofIdealTop k hΦ _ σ h]
     rw [← SetLike.mem_coe, coe_support_ofIdealTop, Spec_zeroLocus]
-    let y : PrimeSpectrum (affineCoordinateRing Φ.lattice σ.val) := x
+    let y : PrimeSpectrum (affineChartRing k Φ.lattice σ.val) := x
     -- Affine membership here is membership of the contracted prime in the zero locus.
     change (y ∈ PrimeSpectrum.zeroLocus _) ↔ True
     rw [iff_true, PrimeSpectrum.mem_zeroLocus, ← Ideal.coe_comap,
       Ideal.comap_map_of_bijective _ (ConcreteCategory.bijective_of_isIso (C := CommRingCat) _),
       SetLike.coe_subset_coe]
     -- At the distinguished point the contracted prime comes from the zero ideal of the field.
-    change _ ≤ (PrimeSpectrum.comap d.toRingHom (IsLocalRing.closedPoint ℂ)).asIdeal
-    have hz : (IsLocalRing.closedPoint ℂ).asIdeal = ⊥ := IsLocalRing.maximalIdeal_eq_bot
+    change _ ≤ (PrimeSpectrum.comap d.toRingHom (IsLocalRing.closedPoint k)).asIdeal
+    have hz : (IsLocalRing.closedPoint k).asIdeal = ⊥ := IsLocalRing.maximalIdeal_eq_bot
     rw [PrimeSpectrum.comap_asIdeal, hz, ← RingHom.ker_eq_comap_bot]
-    apply (rayIdeal_le_iff _ _ _ _).mpr
+    apply (rayChartIdeal_le_iff _ _ _ k _).mpr
     intro m hm
-    rw [RingHom.mem_ker, AlgHom.toRingHom_eq_coe, MonoidAlgebra.of_apply]
-    exact distinguishedPoint_top_single_eq_zero_of_pos _ _ _ _ hm
-  · rw [iff_false_intro h, Φ.comap_rayBoundaryIdeal_eq_top hΦ ρ σ h, support_top]
+    rw [RingHom.mem_ker, AlgHom.toRingHom_eq_coe]
+    exact facePointAlgebraHom_top_single_eq_zero_of_pos k _ _ _ _ _ hm
+  · rw [iff_false_intro h, Φ.comap_rayDivisorIdeal_eq_top k hΦ ρ σ h, support_top]
     exact Iff.rfl
 
 open Classical in
@@ -214,22 +236,24 @@ open Classical in
 of the center cone and zero for any other ray. -/
 theorem stalkOrder_rayBoundaryIdeal_distinguishedPoint
     (σ : Φ.cones) (ρ : Φ.Ray) :
-    (Φ.rayBoundaryIdeal hΦ ρ).stalkOrder p[σ] = if ρ.toCone ≤ σ then 1 else 0 := by
+    (Φ.rayDivisorIdeal k hΦ ρ).stalkOrder p[σ] = if ρ.toCone ≤ σ then 1 else 0 := by
   let p := p[σ]
-  let J := Φ.rayBoundaryIdeal hΦ ρ
-  let : Smooth Φ.algebraicRealizationStructureMap :=
-    Φ.smooth_algebraicRealizationStructureMap hΦ
-  let : IsRegularLocalRing (Φ.algebraicRealization.presheaf.stalk p) :=
-    isRegularLocalRing_stalk_of_smooth Φ.algebraicRealizationStructureMap p
-  let : TauCeti.AlgebraicGeometry.IsRegular J.subscheme := Φ.isRegular_rayBoundary hΦ ρ
-  have hm := Φ.distinguishedPoint_mem_support_rayBoundaryIdeal_iff hΦ σ ρ
+  let J := Φ.rayDivisorIdeal k hΦ ρ
+  have : SmoothOfRelativeDimension (Module.finrank ℤ N) (Φ.finiteFanSchemeToSpec k) :=
+    Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k hΦ
+  have : Smooth (Φ.finiteFanSchemeToSpec k) :=
+    SmoothOfRelativeDimension.smooth (Module.finrank ℤ N) _
+  let : IsRegularLocalRing ((Φ.finiteFanScheme k).presheaf.stalk p) :=
+    isRegularLocalRing_stalk_of_smooth (Φ.finiteFanSchemeToSpec k) p
+  let : TauCeti.AlgebraicGeometry.IsRegular J.subscheme := Φ.isRegular_rayBoundary k hΦ ρ
+  have hm := Φ.distinguishedPoint_mem_support_rayBoundaryIdeal_iff k hΦ σ ρ
   split_ifs with h
-  · have hp : p ∈ (J.support : Set Φ.algebraicRealization) := hm.mpr h
+  · have hp : p ∈ (J.support : Set (Φ.finiteFanScheme k)) := hm.mpr h
     rw [← J.range_subschemeι] at hp
     obtain ⟨x, hx⟩ := hp
-    have : IsRegularLocalRing (Φ.algebraicRealization.presheaf.stalk (J.subschemeι x)) :=
-      hx.symm ▸ inferInstanceAs (IsRegularLocalRing (Φ.algebraicRealization.presheaf.stalk p))
-    have hD := Φ.isEffectiveCartier_rayBoundaryIdeal hΦ ρ
+    have : IsRegularLocalRing ((Φ.finiteFanScheme k).presheaf.stalk (J.subschemeι x)) :=
+      hx.symm ▸ inferInstanceAs (IsRegularLocalRing ((Φ.finiteFanScheme k).presheaf.stalk p))
+    have hD := Φ.isEffectiveCartier_rayDivisorIdeal k hΦ ρ
     have horder := (hD.stalkOrder_eq_one_iff_isRegularLocalRing x).mpr inferInstance
     exact (congrArg J.stalkOrder hx).symm.trans horder
   · exact (J.stalkOrder_eq_zero_iff p).mpr (h ∘ hm.mp)
@@ -248,6 +272,75 @@ theorem comap_rayBoundaryIdeal_finiteFanSchemeComplexIso (hΦ : Φ.IsRegular) (�
   rw [Φ.rayBoundaryIdeal_def, Φ.rayDivisorIdeal_def ℂ,
     ← Φ.finiteFanSchemeComplexIso_hom_rayBoundaryChartPoint hΦ ρ]
   exact comap_vanishingIdeal_closure_singleton_apply _ _
+
+open Classical in
+/-- The order of a ray divisor at a distinguished point is preserved by the fan
+scheme comparison. -/
+theorem stalkOrder_rayBoundaryIdeal_distinguishedPoint_complexComparison
+    (hΦ : Φ.IsRegular) (σ : Φ.cones) (ρ : Φ.Ray) :
+    (Φ.rayBoundaryIdeal hΦ ρ).stalkOrder (Φ.distinguishedPointHom σ (IsLocalRing.closedPoint ℂ)) =
+      if ρ.toCone ≤ σ then 1 else 0 := by
+  let x := Φ.distinguishedSection (R := ℂ) σ (IsLocalRing.closedPoint ℂ)
+  let e := Φ.finiteFanSchemeComplexIso
+  have hx : e.hom x = Φ.distinguishedPointHom σ (IsLocalRing.closedPoint ℂ) := by
+    change (Φ.distinguishedSection (R := ℂ) σ ≫ e.hom) (IsLocalRing.closedPoint ℂ) = _
+    rw [Φ.distinguishedSection_comp_finiteFanSchemeComplexIso_hom]
+  have : IsIso (e.hom.stalkMap x) :=
+    (IsOpenImmersion.iff_isIso_stalkMap.mp (inferInstance : IsOpenImmersion e.hom)).2 x
+  rw [← hx, ← stalkOrder_comap_of_isIso_stalkMap,
+    Φ.comap_rayBoundaryIdeal_finiteFanSchemeComplexIso]
+  exact Φ.stalkOrder_rayBoundaryIdeal_distinguishedPoint ℂ hΦ σ ρ
+
+/-- Incidence at a distinguished point is preserved by the fan scheme comparison. -/
+theorem distinguishedPoint_mem_support_rayBoundaryIdeal_iff_complexComparison
+    (hΦ : Φ.IsRegular) (σ : Φ.cones) (ρ : Φ.Ray) :
+    Φ.distinguishedPointHom σ (IsLocalRing.closedPoint ℂ) ∈ (Φ.rayBoundaryIdeal hΦ ρ).support ↔
+      ρ.toCone ≤ σ := by
+  have h := Φ.distinguishedPoint_mem_support_rayBoundaryIdeal_iff ℂ hΦ σ ρ
+  rw [← Φ.comap_rayBoundaryIdeal_finiteFanSchemeComplexIso hΦ ρ, ← SetLike.mem_coe,
+    support_comap, Closeds.coe_preimage, Set.mem_preimage] at h
+  have hx : Φ.finiteFanSchemeComplexIso.hom
+      (Φ.distinguishedSection (R := ℂ) σ (IsLocalRing.closedPoint ℂ)) =
+        Φ.distinguishedPointHom σ (IsLocalRing.closedPoint ℂ) := by
+    change (Φ.distinguishedSection (R := ℂ) σ ≫ Φ.finiteFanSchemeComplexIso.hom)
+      (IsLocalRing.closedPoint ℂ) = _
+    rw [Φ.distinguishedSection_comp_finiteFanSchemeComplexIso_hom]
+  rwa [hx] at h
+
+private theorem exists_rayDivisorSubschemeComplexIso (hΦ : Φ.IsRegular) (ρ : Φ.Ray) :
+    ∃ e : (Φ.rayDivisorIdeal ℂ hΦ ρ).subscheme ≅ (Φ.rayBoundaryIdeal hΦ ρ).subscheme,
+      e.hom ≫ (Φ.rayBoundaryIdeal hΦ ρ).subschemeι =
+        (Φ.rayDivisorIdeal ℂ hΦ ρ).subschemeι ≫ Φ.finiteFanSchemeComplexIso.hom :=
+  (Φ.rayBoundaryIdeal hΦ ρ).exists_iso_of_comap_eq_ker Φ.finiteFanSchemeComplexIso
+    (Φ.rayDivisorIdeal ℂ hΦ ρ).subschemeι (by
+      rw [Φ.comap_rayBoundaryIdeal_finiteFanSchemeComplexIso, ker_subschemeι])
+
+/-- The comparison of whole fan schemes restricts to the corresponding ray divisors. -/
+def rayDivisorSubschemeComplexIso (hΦ : Φ.IsRegular) (ρ : Φ.Ray) :
+    (Φ.rayDivisorIdeal ℂ hΦ ρ).subscheme ≅ (Φ.rayBoundaryIdeal hΦ ρ).subscheme :=
+  (Φ.exists_rayDivisorSubschemeComplexIso hΦ ρ).choose
+
+/-- The ray divisor comparison commutes with the embeddings into the two fan schemes. -/
+@[reassoc (attr := simp)]
+theorem rayDivisorSubschemeComplexIso_hom_subschemeι (hΦ : Φ.IsRegular) (ρ : Φ.Ray) :
+    (Φ.rayDivisorSubschemeComplexIso hΦ ρ).hom ≫ (Φ.rayBoundaryIdeal hΦ ρ).subschemeι =
+      (Φ.rayDivisorIdeal ℂ hΦ ρ).subschemeι ≫ Φ.finiteFanSchemeComplexIso.hom :=
+  (Φ.exists_rayDivisorSubschemeComplexIso hΦ ρ).choose_spec
+
+/-- The inverse comparison also commutes with the two closed embeddings. -/
+@[reassoc (attr := simp)]
+theorem rayDivisorSubschemeComplexIso_inv_subschemeι (hΦ : Φ.IsRegular) (ρ : Φ.Ray) :
+    (Φ.rayDivisorSubschemeComplexIso hΦ ρ).inv ≫ (Φ.rayDivisorIdeal ℂ hΦ ρ).subschemeι =
+      (Φ.rayBoundaryIdeal hΦ ρ).subschemeι ≫ Φ.finiteFanSchemeComplexIso.inv :=
+  (CommSq.mk (Φ.rayDivisorSubschemeComplexIso_hom_subschemeι hΦ ρ)).horiz_inv.w
+
+instance isOver_rayDivisorSubschemeComplexIso_hom (hΦ : Φ.IsRegular) (ρ : Φ.Ray) :
+    (Φ.rayDivisorSubschemeComplexIso hΦ ρ).hom.IsOver (Spec (.of ℂ)) where
+  comp_over := by
+    rw [over_eq_subschemeι_comp, over_eq_subschemeι_comp, ← Category.assoc,
+      Φ.rayDivisorSubschemeComplexIso_hom_subschemeι, Category.assoc,
+      Φ.algebraicRealization_over, Φ.finiteFanScheme_over ℂ,
+      Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap]
 
 /-- The reduced toric boundary of a regular fan is the product of its ray ideals. -/
 theorem boundaryIdeal_eq_prod_rayBoundaryIdeal (hΦ : Φ.IsRegular)

@@ -44,7 +44,8 @@ local notation "rankTwo" => (Eq.trans (finrank_eq_card_basis b) (Fintype.card_fi
 local notation "z" => (IsLocalRing.closedPoint ℂ : Spec (CommRingCat.of ℂ))
 local notation "p[" ρ "," c "]" =>
   (Ray.binomialCenter ρ rankTwo (b.detDualEquiv_self (Ray.primitiveGenerator ρ))
-    (Ray.surjective_detCharacter ρ b) c) z
+    (Ray.surjective_detCharacter ρ b) c ≫
+    Iso.hom (Fan.finiteFanSchemeComplexIso Φ)) z
 
 /-- In a plane resolution, the earliest maximal positive order on the
 successive strict transforms of a specified ray divisor determines a proper pivot.
@@ -78,9 +79,21 @@ theorem exists_first_max_base_order_on_ray (ρ : Φ.Ray) {Y : Scheme} {n : ℕ}
     hT.exists_first_max_base_order_on_strict_transform (Φ.isEffectiveCartier_rayBoundaryIdeal hΦ ρ)
       g hg hne
   refine ⟨a, ha, hpos, hmax, hleast, hfirst, ?_⟩
-  rcases (Φ.mem_support_rayBoundaryIdeal_iff b hΦ hc ρ (hT.isClosed_baseCenter a)).mp hmem with
+  let e := Φ.finiteFanSchemeComplexIso
+  let x := e.inv (hT.baseCenter a)
+  have hx : e.hom x = hT.baseCenter a := (Scheme.homeoOfIso e).apply_symm_apply _
+  have hclosed : IsClosed ({x} : Set (Φ.finiteFanScheme ℂ)) := by
+    rw [← Set.image_singleton]
+    exact (Scheme.homeoOfIso e).symm.isClosedMap _ (hT.isClosed_baseCenter a)
+  have hs : x ∈ (Φ.rayDivisorIdeal ℂ hΦ ρ).support := by
+    rw [← Φ.comap_rayBoundaryIdeal_finiteFanSchemeComplexIso hΦ ρ, ← SetLike.mem_coe,
+      support_comap, TopologicalSpace.Closeds.coe_preimage, Set.mem_preimage, hx]
+    exact hmem
+  rcases (Φ.mem_support_rayBoundaryIdeal_iff ℂ b hΦ hc ρ hclosed).mp hs with
     ⟨c, hp⟩ | ⟨σ, hσ, hρ, hp⟩
-  · exact Or.inr ⟨c, hp⟩
-  · exact Or.inl ⟨σ, hσ, hρ, hp.symm⟩
+  · exact Or.inr ⟨c, hx.symm.trans (congrArg e.hom hp)⟩
+  · refine Or.inl ⟨σ, hσ, hρ, ?_⟩
+    rw [← Φ.distinguishedSection_comp_finiteFanSchemeComplexIso_hom]
+    exact (congrArg e.hom hp.symm).trans hx
 
 end TauCeti.Toric.Fan

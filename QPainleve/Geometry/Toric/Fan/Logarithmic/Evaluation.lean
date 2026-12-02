@@ -27,13 +27,18 @@ open QPainleve.Cluster TauCeti.LaurentRing
 
 namespace TauCeti.Toric.FanEquiv
 
-open Fan Scheme.RationalMap
+open Fan Scheme.RationalMap Scheme.IdealSheafData
 
 variable {N N' V V' : Type} [AddCommGroup N] [AddCommGroup N']
   [AddCommGroup V] [AddCommGroup V'] [Module ℝ V] [Module ℝ V']
   {i : N →+ V} {i' : N' →+ V'} {Φ : Fan i} {Ψ : Fan i'}
   [hΦ₀ : Nonempty Φ.cones] [hΨ₀ : Nonempty Ψ.cones]
   {ι : Type} [Fintype ι] [DecidableEq ι]
+
+local notation "dΦ" => Φ.boundarySubschemeComplexIso hΦ₀
+local notation "dΨ" => Ψ.boundarySubschemeComplexIso hΨ₀
+local notation "center[" E "," b "," r "," a "]" =>
+  Subtype.val (comapEffectiveCartier (Iso.inv E) (Ray.internalCenter b r a))
 
 /-- For a resolved toric isomorphism with a translation, matching the center
 rays and the binomial center ideals gives the exchange matrix of the
@@ -46,9 +51,9 @@ theorem comp_xEvaluation_of_resolved_toric_iso (e : FanEquiv Φ Ψ)
     (χ : Multiplicative (N' →+ ℤ) →* ℂˣ)
     (hray : ∀ j, e.rayEquiv (s (σ j)) = t j)
     (hdet : ∀ x y, b'.detDualEquiv (e.latticeEquiv x) (e.latticeEquiv y) = b.detDualEquiv x y)
-    (hc : ∀ j, ((t j).internalCenter b' (d (ofAdd (Pi.single j 1)))).val.comap
-      ((e.boundaryIso hΦ₀ hΨ₀).hom ≫ (Ψ.boundaryTranslation χ).hom) =
-        ((s (σ j)).internalCenter b (c (ofAdd (Pi.single (σ j) 1)))).val)
+    (hc : ∀ j, (center[dΨ,b',t j,d (ofAdd (Pi.single j 1))]).comap
+      ((e.algebraicBoundaryIso hΦ₀ hΨ₀).hom ≫ (Ψ.boundaryTranslation χ).hom) =
+        center[dΦ,b,s (σ j),c (ofAdd (Pi.single (σ j) 1))])
     {Z : Scheme} [IsIntegral Z]
     (p : Z ⟶ Φ.algebraicRealization) [IsDominant p]
     (q : Z ⟶ Ψ.algebraicRealization)

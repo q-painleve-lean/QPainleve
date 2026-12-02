@@ -10,10 +10,12 @@ public import QPainleve.AlgebraicGeometry.OrderOfVanishing.Base
 public import QPainleve.Geometry.Toric.BaseChange.Boundary.Basic
 public import QPainleve.Geometry.Toric.Fan.FunctionField
 public import QPainleve.Geometry.Toric.Fan.Ray
+public import TauCeti.AlgebraicGeometry.IdealSheaf.Over
 public import TauCeti.AlgebraicGeometry.Scheme.CodimensionOnePoint
 public import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 public import TauCeti.Geometry.Toric.Algebraic.Fan.Over
 
+import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.AlgebraicGeometry.Scheme.FunctionField
 import QPainleve.Geometry.Toric.Fan.Boundary.Character
 import QPainleve.Geometry.Toric.RegularChart
@@ -555,5 +557,41 @@ theorem isEffectiveCartier_boundaryIdeal (Φ : Fan i) (hΦ : Φ.IsRegular)
   let : Nonempty Φ.cones := h₀
   rw [← Φ.comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv h₀]
   exact (Φ.isEffectiveCartier_toricBoundaryIdeal ℂ hΦ).comap Φ.finiteFanSchemeComplexIso.inv
+
+private theorem exists_boundarySubschemeComplexIso (Φ : Fan i) (h₀ : Nonempty Φ.cones) :
+    ∃ e : (Φ.toricBoundaryIdeal ℂ h₀).subscheme ≅ (Φ.boundaryIdeal h₀).subscheme,
+      e.hom ≫ (Φ.boundaryIdeal h₀).subschemeι =
+        (Φ.toricBoundaryIdeal ℂ h₀).subschemeι ≫ Φ.finiteFanSchemeComplexIso.hom :=
+  (Φ.boundaryIdeal h₀).exists_iso_of_comap_eq_ker Φ.finiteFanSchemeComplexIso
+    (Φ.toricBoundaryIdeal ℂ h₀).subschemeι (by
+      rw [Φ.comap_boundaryIdeal_finiteFanSchemeComplexIso, Scheme.IdealSheafData.ker_subschemeι])
+
+/-- The comparison of fan schemes restricts to their reduced boundaries. -/
+def boundarySubschemeComplexIso (Φ : Fan i) (h₀ : Nonempty Φ.cones) :
+    (Φ.toricBoundaryIdeal ℂ h₀).subscheme ≅ (Φ.boundaryIdeal h₀).subscheme :=
+  (Φ.exists_boundarySubschemeComplexIso h₀).choose
+
+/-- The comparison of boundaries commutes with the embeddings into their fan schemes. -/
+@[reassoc (attr := simp)]
+theorem boundarySubschemeComplexIso_hom_subschemeι (Φ : Fan i) (h₀ : Nonempty Φ.cones) :
+    (Φ.boundarySubschemeComplexIso h₀).hom ≫ (Φ.boundaryIdeal h₀).subschemeι =
+      (Φ.toricBoundaryIdeal ℂ h₀).subschemeι ≫ Φ.finiteFanSchemeComplexIso.hom :=
+  (Φ.exists_boundarySubschemeComplexIso h₀).choose_spec
+
+/-- The inverse comparison also commutes with the two closed embeddings. -/
+@[reassoc (attr := simp)]
+theorem boundarySubschemeComplexIso_inv_subschemeι (Φ : Fan i) (h₀ : Nonempty Φ.cones) :
+    (Φ.boundarySubschemeComplexIso h₀).inv ≫ (Φ.toricBoundaryIdeal ℂ h₀).subschemeι =
+      (Φ.boundaryIdeal h₀).subschemeι ≫ Φ.finiteFanSchemeComplexIso.inv :=
+  (CommSq.mk (Φ.boundarySubschemeComplexIso_hom_subschemeι h₀)).horiz_inv.w
+
+instance isOver_boundarySubschemeComplexIso_hom (Φ : Fan i) (h₀ : Nonempty Φ.cones) :
+    (Φ.boundarySubschemeComplexIso h₀).hom.IsOver (Spec (.of ℂ)) where
+  comp_over := by
+    rw [Scheme.IdealSheafData.over_eq_subschemeι_comp,
+      Scheme.IdealSheafData.over_eq_subschemeι_comp, ← Category.assoc,
+      Φ.boundarySubschemeComplexIso_hom_subschemeι, Category.assoc,
+      Φ.algebraicRealization_over, Φ.finiteFanScheme_over ℂ,
+      Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap]
 
 end TauCeti.Toric.Fan

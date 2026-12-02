@@ -16,6 +16,7 @@ import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.IdealSheaf.Restriction
 import QPainleve.Geometry.Toric.Fan.Boundary.Prestable
+import QPainleve.Geometry.Toric.Fan.Projectivity
 import QPainleve.Geometry.Toric.Fan.TorusAction.Branches
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
 import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
@@ -114,13 +115,7 @@ private theorem toricPresentationCharacterHom_fixes_branches (z : Chars)
     (IsProper ((P).subschemeι ≫ T.toBase ≫ f))
   have : IsProper (C ↘ base) :=
     (MorphismProperty.cancel_left_of_respectsIso @IsProper q.hom _).mp inferInstance
-  have hbase : C ↘ base = (Φ.boundaryIdeal h₀).subschemeι ≫ Φ.algebraicRealizationStructureMap :=
-    (over_eq_subschemeι_comp _).trans (congrArg (_ ≫ ·) Φ.algebraicRealization_over)
-  have : PrestableFamily (C ↘ base) := {
-    toIsProper := inferInstance
-    toGeometricallyConnected := hbase.symm ▸ Φ.geometricallyConnected_boundary hΦ hc hdim
-    atWorstNodalOfRelativeDimensionOne :=
-      hbase.symm ▸ (Φ.atWorstNodalOfRelativeDimensionOne_boundaryIdeal hΦ hc hdim) }
+  have : PrestableFamily (C ↘ base) := Φ.prestableFamily_algebraicBoundary hΦ hc hdim
   obtain ⟨a, ⟨haOver, ha, haBranch⟩, -⟩ :=
     existsUnique_boundaryIso_of_internalBlowupPicardBoundaryAut b s hΦ hc u
   have hge : g.hom ≫ e.hom = e.hom ≫ u.val.asIso.hom := by simp [g]

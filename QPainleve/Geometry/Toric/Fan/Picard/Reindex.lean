@@ -9,6 +9,7 @@ public import QPainleve.Geometry.Toric.Fan.Boundary.Transport
 public import QPainleve.Geometry.Toric.Fan.Evaluation
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Reorder
+import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.AlgebraicGeometry.Morphisms.Modification.IsoLocus
 import QPainleve.AlgebraicGeometry.RationalMap.Composition.Basic
 
@@ -25,6 +26,7 @@ public noncomputable section
 
 open AlgebraicGeometry CategoryTheory Module Multiplicative
 open QPainleve.BlowupTower TauCeti.AlgebraicGeometry TauCeti.LaurentRing LineBundleClass
+open Scheme.IdealSheafData
 
 namespace TauCeti.Toric.Fan
 
@@ -44,15 +46,17 @@ theorem exists_iso_internalBlowupPicardMarking_reindex (b : Basis (Fin 2) ℤ N)
       ∀ (a : Additive (LineBundleClass Φ.algebraicRealization)) (x : Fin n → ℤ),
         pullback e.hom (internalBlowupPicardMarking b (s ∘ σ) (c ∘ σ) hΦ (a, x ∘ σ)).toMul =
           (internalBlowupPicardMarking b s c hΦ (a, x)).toMul := by
-  let J (j : Fin n) := (s j).internalCenter b (c j)
+  let d := Φ.boundarySubschemeComplexIso h₀
+  let J (j : Fin n) := comapEffectiveCartier d.inv ((s j).internalCenter b (c j))
   have hd (a b : Fin n) (hab : a < b) (hba : σ b < σ a) :
       Disjoint ((J (σ a)).val.support : Set (Φ.boundaryIdeal h₀).subscheme)
         ((J (σ b)).val.support : Set _) := by
-    simpa only [J, Scheme.IdealSheafData.map_id] using
-      (disjoint_support_map_internalCenter_iff _ (𝟙 _) _ _ _ _).mpr (h a b hab hba)
+    simpa only [J, comapEffectiveCartier_val, map_hom_eq_comap_inv] using
+      (disjoint_support_map_internalCenter_iff _ d.hom _ _ _ _).mpr (h a b hab hba)
   have hm := exists_iso_alongBoundary_reindex_of_disjoint_inversions
     (i := (Φ.boundaryIdeal h₀).subschemeι) J σ hd
-  have hJ : J ∘ σ = (fun j ↦ ((s ∘ σ) j).internalCenter b ((c ∘ σ) j)) := rfl
+  have hJ : J ∘ σ =
+      (fun j ↦ comapEffectiveCartier d.inv (((s ∘ σ) j).internalCenter b ((c ∘ σ) j))) := rfl
   dsimp only at hm
   rw [hJ, ← internalBlowupTower_eq_alongBoundary b s c,
     ← internalBlowupTower_eq_alongBoundary b (s ∘ σ) (c ∘ σ)] at hm
@@ -70,6 +74,7 @@ variable {N N' V V' : Type} [AddCommGroup N] [AddCommGroup N']
 
 local notation "t" σ:arg => e.rayEquiv ∘ s ∘ σ
 local notation "φ" => e.toFanHom.algebraicMap
+local notation "dBoundary" h:arg => (FanEquiv.algebraicBoundaryIso e h₀ h)
 
 /-- A determinant-preserving fan equivalence and an order-preserving matching of
 coincident centers transport the strict boundary and all total exceptional coordinates. -/
@@ -84,7 +89,7 @@ theorem exists_iso_transport_internalBlowupPicardMarking
     let B := Fan.internalBlowupTower b' (t σ) (c ∘ σ)
     ∃ g : A.1 ≅ B.1,
       g.hom ≫ B.2.toTower.toBase = A.2.toTower.toBase ≫ φ ∧
-      A.2.boundaryι ≫ g.hom = (e.boundaryIso h₀ inferInstance).hom ≫ B.2.boundaryι ∧
+      A.2.boundaryι ≫ g.hom = (dBoundary inferInstance).hom ≫ B.2.boundaryι ∧
       ∀ (a : Additive (LineBundleClass Ψ.algebraicRealization)) (x : Fin n → ℤ),
         pullback g.hom (Fan.internalBlowupPicardMarking b' (t σ) (c ∘ σ) hΨ (a, x)).toMul =
           (Fan.internalBlowupPicardMarking b s c hΦ
@@ -169,7 +174,7 @@ theorem exists_iso_reindex_internalBlowupPicardMarking (hΦ : Φ.IsRegular)
     letI := Fan.isModification_internalBlowupTower_toBase (b′) (t σ) ((d) ∘ σ) hΨ
     ∃ g : (A).1 ≅ (B).1,
       g.hom ≫ πB = πA ≫ φ ∧
-      (A).2.boundaryι ≫ g.hom = (e.boundaryIso h₀ inferInstance).hom ≫ (B).2.boundaryι ∧
+      (A).2.boundaryι ≫ g.hom = (dBoundary inferInstance).hom ≫ (B).2.boundaryι ∧
       (∀ (a : Additive (LineBundleClass Ψ.algebraicRealization)) (x : Fin n → ℤ),
         pullback g.hom (Fan.internalBlowupPicardMarking (b′) (t σ) ((d) ∘ σ) hΨ (a, x)).toMul =
         (Fan.internalBlowupPicardMarking b s (d) hΦ

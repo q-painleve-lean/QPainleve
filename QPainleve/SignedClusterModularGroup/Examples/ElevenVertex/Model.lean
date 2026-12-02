@@ -110,11 +110,11 @@ private theorem smooth_planeBlowup (c : Fin 11 → ℂˣ) :
 
 /-- There are parameters for which all eleven binomial centers have disjoint supports. -/
 theorem exists_disjoint_planeBlowup_centers :
-    ∃ c : Fin 11 → ℂˣ, Pairwise fun j k ↦
-      Disjoint ((((planeCenterRay j).internalCenter b (c j)).val.map
-        ((Φ).boundaryIdeal inferInstance).subschemeι).support : Set P)
-        (((planeCenterRay k).internalCenter b (c k)).val.map
-          ((Φ).boundaryIdeal inferInstance).subschemeι).support := by
+    let e := (Φ).boundarySubschemeComplexIso inferInstance
+    let j := e.hom ≫ ((Φ).boundaryIdeal inferInstance).subschemeι
+    ∃ c : Fin 11 → ℂˣ, Pairwise fun a k ↦
+      Disjoint ((((planeCenterRay a).internalCenter b (c a)).val.map j).support : Set P)
+        (((planeCenterRay k).internalCenter b (c k)).val.map j).support := by
   let c (j : Fin 11) : ℂˣ :=
     Units.mk0 (↑(j.val + 1) : ℂ) (by exact_mod_cast Nat.succ_ne_zero j.val)
   have h : Function.Injective c := by
@@ -183,7 +183,11 @@ theorem exists_iso_projectiveLine_planeBlowup_boundary (c : Fin 11 → ℂˣ) (j
   intro _
   let ρ := planeBoundaryRay j
   let B := (Φ).rayBoundaryIdeal hΦ ρ
-  let g := ρ.boundaryComponentι hΦ ≫ ι(c)
+  let z := (Φ).rayDivisorSubschemeComplexIso hΦ ρ
+  let v := (Φ).algebraicBoundaryComponentι hΦ ρ
+  have hv : v ≫ ((Φ).boundaryIdeal inferInstance).subschemeι = B.subschemeι :=
+    (Φ).boundaryComponentι_comp_subschemeι_complexComparison hΦ ρ
+  let g := v ≫ ι(c)
   have hg : g.ker = D(c, j) :=
     ker_boundaryComponentι_internalBlowupTower b planeCenterRay c hΦ ρ
   obtain ⟨e, he⟩ := (D(c, j)).exists_iso_of_comap_eq_ker (Iso.refl _) g
@@ -193,7 +197,7 @@ theorem exists_iso_projectiveLine_planeBlowup_boundary (c : Fin 11 → ℂˣ) (j
   have hπ : g ≫ (Y(c) ↘ S) = B.subschemeι ≫ (P ↘ S) := by
     dsimp only [g]
     rw [hover, Category.assoc, WithBoundary.boundaryι_toBase_assoc,
-      Ray.boundaryComponentι_subschemeι_assoc]
+      reassoc_of% hv]
   have : e.hom.IsOver S := ⟨by
     rw [Scheme.IdealSheafData.over_eq_subschemeι_comp, ← Category.assoc, he, hπ,
       ← Scheme.IdealSheafData.over_eq_subschemeι_comp]⟩
@@ -202,13 +206,17 @@ theorem exists_iso_projectiveLine_planeBlowup_boundary (c : Fin 11 → ℂˣ) (j
   let : IsProper (B.subscheme ↘ S) := by
     rw [Scheme.IdealSheafData.over_eq_subschemeι_comp]
     infer_instance
-  let p := ρ.boundaryIsoProjectiveLine hΦ (by simp) (Basis.detDualEquiv_self b ρ.primitiveGenerator)
-    (ρ.surjective_detCharacter b)
+  let : IsProper (((Φ).rayDivisorIdeal ℂ hΦ ρ).subscheme ↘ S) := by
+    rw [← CategoryTheory.comp_over z.hom S]
+    infer_instance
+  let p := ρ.boundaryIsoProjectiveLine ℂ hΦ (by simp)
+    (Basis.detDualEquiv_self b ρ.primitiveGenerator) (ρ.surjective_detCharacter b)
   have : p.hom.IsOver S := by
     dsimp only [p]
     apply Ray.isOver_boundaryIsoProjectiveLine_hom
   have : e.inv.IsOver S := ⟨by rw [← comp_over e.hom S, Iso.inv_hom_id_assoc]⟩
-  exact ⟨e.symm ≪≫ p, inferInstanceAs ((e.inv ≫ p.hom).IsOver S)⟩
+  have : z.inv.IsOver S := ⟨by rw [← comp_over z.hom S, Iso.inv_hom_id_assoc]⟩
+  exact ⟨e.symm ≪≫ z.symm ≪≫ p, inferInstanceAs ((e.inv ≫ z.inv ≫ p.hom).IsOver S)⟩
 
 /-- The strict transform of the line carrying two internal centers is an
 exceptional curve of the first kind, so it admits a smooth projective contraction. -/

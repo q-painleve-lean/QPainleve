@@ -51,10 +51,10 @@ local notation "P" => Proj (homogeneousSubmodule ℂ (Fin 3 → ℂ))
 local notation "H" => mk (Proj.symmetricAlgebraTwistingBundle ℂ (Fin 3 → ℂ) 1)
 local notation "L[" D "]" => Fan.LogarithmicProjection i D
 local notation "pt" => IsLocalRing.closedPoint ℂ
-local notation "center[" b "," ρ "," c "]" =>
-  Fan.Ray.binomialCenter ρ rankTwo(b)
+local notation "center[" A "," b "," ρ "," c "]" =>
+  (Fan.Ray.binomialCenter ρ rankTwo(b)
     (Module.Basis.detDualEquiv_self b (Fan.Ray.primitiveGenerator ρ))
-    (Fan.Ray.surjective_detCharacter ρ b) c pt
+    (Fan.Ray.surjective_detCharacter ρ b) c ≫ Iso.hom (Fan.finiteFanSchemeComplexIso A)) pt
 local notation "coordinates(" U "," hU "," g "," s ")" =>
   LinearEquiv.symm (BlowupTower.picardMarking U hU s) (Additive.ofMul (pullback g H))
 
@@ -166,7 +166,7 @@ private theorem retained_orders_of_toric_corner_pivot
     simpa only [Fin.addCases_right, Function.comp_apply, f] using hRuling (l.natAdd 1)
   by_cases h : f (hT.baseCenter (j.succAbove l)) = f (hT.baseCenter j)
   · have hjF : hT.baseCenter j ∈ (Φ.rayBoundaryIdeal hΦ (r 1)).support := by
-      rw [hj, Φ.distinguishedPoint_mem_support_rayBoundaryIdeal_iff hΦ,
+      rw [hj, Φ.distinguishedPoint_mem_support_rayBoundaryIdeal_iff_complexComparison hΦ,
         (r 1).toCone_le_iff σ, hσ, congrFun hr 1]
       exact subset_hull ⟨1, rfl⟩
     have hFiber := Φ.mem_support_rayBoundaryIdeal_hirzebruch_coordinateFiber_iff b e hΦ r hr 0
@@ -238,10 +238,10 @@ theorem exists_sarkisov_path_of_toric_corner [X[Φ].IsProjectiveOver ℂ]
         D.comap k.inv * hU.ramificationIdealSheafToBase ℂ ∧
       (∃ τ : B.fan.cones, τ.val = hull ℝ {i (d 1), i (-d 0)} ∧
         hU.baseCenter (Fin.castAdd n (0 : Fin 1)) = B.fan.distinguishedPointHom τ pt) ∧
-      (∀ (l : Fin n) (c : ℂˣ), hT.baseCenter (j.succAbove l) = center[b,r 1,c] →
+      (∀ (l : Fin n) (c : ℂˣ), hT.baseCenter (j.succAbove l) = center[Φ,b,r 1,c] →
         hU.baseCenter (l.natAdd 1) = hU.baseCenter (Fin.castAdd n (0 : Fin 1))) ∧
-      (∀ (l : Fin n) (c : ℂˣ), hT.baseCenter (j.succAbove l) = center[b,r 3,c] →
-        ∃ c' : ℂˣ, hU.baseCenter (l.natAdd 1) = center[d,r' 3,c'] ∧
+      (∀ (l : Fin n) (c : ℂˣ), hT.baseCenter (j.succAbove l) = center[Φ,b,r 3,c] →
+        ∃ c' : ℂˣ, hU.baseCenter (l.natAdd 1) = center[B.fan,d,r' 3,c'] ∧
           ((∀ m < j.succAbove l, hT.baseCenter m ≠ hT.baseCenter (j.succAbove l)) →
             ∀ m < l.natAdd 1, hU.baseCenter m ≠ hU.baseCenter (l.natAdd 1))) ∧
       hU.strictTransformCoefficients (B.fan.rayBoundaryIdeal B.isRegular (r' 0)) =

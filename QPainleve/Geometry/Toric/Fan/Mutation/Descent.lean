@@ -57,9 +57,11 @@ local notation "r" => Φ.mutationFanRayEquiv b hv hp hOpp
 local notation "param′" j:arg =>
   params j * c ^ max (Module.Basis.det b ![Ray.primitiveGenerator (rays j), v]) 0
 local notation "A" => alongBoundary (j₀)
-  (fun j ↦ Ray.internalCenter (h₀ := hΦ₀) b (rays j) (params j))
+  (fun j ↦ comapEffectiveCartier (Iso.inv (Fan.boundarySubschemeComplexIso Φ hΦ₀))
+    (Ray.internalCenter (h₀ := hΦ₀) b (rays j) (params j)))
 local notation "B" => alongBoundary (j₁)
-  (fun j ↦ Ray.internalCenter (h₀ := hΨ₀) b ((r) (rays j)) (param′ j))
+  (fun j ↦ comapEffectiveCartier (Iso.inv (Fan.boundarySubschemeComplexIso (Ψ) hΨ₀))
+    (Ray.internalCenter (h₀ := hΨ₀) b ((r) (rays j)) (param′ j)))
 local notation "f₀" => toBase (WithBoundary.toTower (Sigma.snd (A))) ≫ (π₀) ≫
   Φ.algebraicRealizationStructureMap
 local notation "f₁" => toBase (WithBoundary.toTower (Sigma.snd (B))) ≫ (π₁) ≫

@@ -63,8 +63,9 @@ local notation "ρ" => (r 2 : Fan.Ray Φ)
 local notation "v" => Fan.Ray.primitiveGenerator ρ
 local notation "rankTwo" => Eq.trans (Module.finrank_eq_card_basis b) (Fintype.card_fin 2)
 local notation "center" =>
-  Fan.Ray.binomialCenter ρ (m := LinearMap.toAddMonoidHom (Basis.detDualEquiv b v))
-    rankTwo (b.detDualEquiv_self v) (Fan.Ray.surjective_detCharacter ρ b) c
+  (Fan.Ray.binomialCenter ρ (m := LinearMap.toAddMonoidHom (Basis.detDualEquiv b v))
+    rankTwo (b.detDualEquiv_self v) (Fan.Ray.surjective_detCharacter ρ b) c ≫
+    Iso.hom (Fan.finiteFanSchemeComplexIso Φ))
 local notation "u" => center (IsLocalRing.closedPoint ℂ)
 local notation "hOpp" =>
   Eq.mpr (congrArg (fun x : N ↦ hull ℝ {i x} ∈ Fan.cones Φ)
@@ -246,7 +247,7 @@ theorem exists_sarkisov_decrease_of_logarithmic_plane_edge
   have hτPole := comap_eq_mul_ramificationIdealSheaf_comp ℂ p τ 2 (D := B[Ψ,hcΨ])
     (P := B[Ψ,hcΨ]) (by
       rw [ramificationIdealSheaf_eq_top_of_isOpenImmersion, mul_top]
-      exact F.comap_boundaryIdeal_algebraicMap _ _) hpPole
+      exact F.comap_boundaryIdeal_algebraicMap_complexComparison _ _) hpPole
   have hUPole := congrArg (fun I : A.IdealSheafData ↦ I.comap e.inv) hτPole
   rw [comap_mul, ← hU.comap_ramificationIdealSheafToBase ℂ e hτ,
     ← comap_comp, ← hτ, e.inv_hom_id_assoc, ← comap_comp, e.inv_hom_id,

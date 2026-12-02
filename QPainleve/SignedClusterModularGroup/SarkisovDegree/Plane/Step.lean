@@ -83,7 +83,7 @@ private theorem plane_baseCenter_cases
         (r : Fin 4 ≃ (Φ(v)).Ray) (c : ℂˣ),
       let ρ := r 2
       let u := ρ.binomialCenter rankTwo (b.detDualEquiv_self ρ.primitiveGenerator)
-        (ρ.surjective_detCharacter b) c
+        (ρ.surjective_detCharacter b) c ≫ (Φ(v)).finiteFanSchemeComplexIso.hom
       (fun l ↦ (r l).primitiveGenerator) = ![b 0, b 1, -b 0, (1 : ℤ) • b 0 - b 1] ∧
       (Π).starSubdivisionAlongRay reg (Subtype.property (σ(v))) hσ = r 0 ∧
       (eP).hom (π(v,hσ) (u pt)) = hT.baseCenter j) := by
@@ -347,7 +347,7 @@ private theorem plane_edge_decrease (v : Option (Fin 2)) (hσ : (σ(v)).val ≠ 
     (hnew : (Π).starSubdivisionAlongRay reg (Subtype.property (σ(v))) hσ = r 0)
     (hj : let ρ := r 2
       let u := ρ.binomialCenter rankTwo (b.detDualEquiv_self ρ.primitiveGenerator)
-        (ρ.surjective_detCharacter b) c
+        (ρ.surjective_detCharacter b) c ≫ (Φ(v)).finiteFanSchemeComplexIso.hom
       (eP).hom (π(v,hσ) (u pt)) = hT.baseCenter j) :
     Nonempty (PlaneSarkisovDecrease d hi hT g D) := by
   let : (eP).hom.IsOver S := Fan.projectivePlaneIso_trans_polynomialProjIso_hom_isOver d hi coords

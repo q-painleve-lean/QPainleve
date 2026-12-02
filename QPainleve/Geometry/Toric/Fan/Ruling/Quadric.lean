@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.Geometry.Toric.Fan.Boundary.Basic
 public import QPainleve.Geometry.Toric.Fan.Boundary.Equiv
 public import QPainleve.Geometry.Toric.Fan.Ruling.Basic
 public import QPainleve.Geometry.Toric.Fan.Ruling.Hirzebruch
@@ -15,6 +16,7 @@ import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.SymmetricAlgebr
 import QPainleve.Geometry.Toric.Fan.CyclicOrder.Basic
 import QPainleve.Geometry.Toric.Fan.Equiv
 import QPainleve.Geometry.Toric.Fan.HalfPlane
+import QPainleve.Geometry.Toric.Fan.Scheme
 import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.Segre
 import TauCeti.Geometry.Toric.Algebraic.Fan.Product.Isomorphism
 
@@ -374,8 +376,12 @@ variable [Nonempty Φ.cones]
 /-- The ruling exchange preserves the reduced toric boundary as a closed subscheme. -/
 @[simp]
 theorem comap_boundaryIdeal_quadricRulingExchange :
-    (Φ.boundaryIdeal inferInstance).comap τ = Φ.boundaryIdeal inferInstance :=
-  (E).comap_boundaryIdeal_algebraicMap _ _
+    (Φ.boundaryIdeal inferInstance).comap τ = Φ.boundaryIdeal inferInstance := by
+  simp only [Fan.boundaryIdeal_def, Scheme.IdealSheafData.comap_vanishingIdeal_of_isOpenImmersion]
+  congr 1
+  apply SetLike.coe_injective
+  simp only [TopologicalSpace.Closeds.coe_mk, Set.preimage_compl,
+    (E).preimage_range_denseTorusι _ _]
 
 omit [Nonempty Φ.cones] in
 /-- On the cyclic ray indices, the ruling exchange reverses the cycle and sends

@@ -65,7 +65,7 @@ private theorem strictTransformCoefficients_section_of_corner
   rw [hT.strictTransformCoefficients_eq_neg_baseMultiplicities f[Φ]
     (Φ.isEffectiveCartier_rayBoundaryIdeal hΦ (r 0)),
     hT.baseMultiplicities_eq_stalkOrder_toNat_of_first (D[hΦ,r]) j hfirst, hj,
-    Φ.stalkOrder_rayBoundaryIdeal_distinguishedPoint hΦ, ite_eq_left hσ]
+    Φ.stalkOrder_rayBoundaryIdeal_distinguishedPoint_complexComparison hΦ, ite_eq_left hσ]
   rfl
 
 variable

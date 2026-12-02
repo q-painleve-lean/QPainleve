@@ -44,7 +44,7 @@ local notation "reverseRay" => Φ.mutationFanCenterRays b (fun _ : Unit ↦ ρ) 
 local notation "reverseCenter" =>
   Ray.binomialCenter (reverseRay) rankTwo
     (b.detDualEquiv_self (Ray.primitiveGenerator (reverseRay)))
-    (Ray.surjective_detCharacter (reverseRay) b) c⁻¹
+    (Ray.surjective_detCharacter (reverseRay) b) c⁻¹ ≫ Iso.hom (Fan.finiteFanSchemeComplexIso Ψ)
 
 local notation "sourceOpen" => Φ.mutationComplement b
   (Φ.detCharacter_nonneg_or_nonpos b hv hp hOpp) (c : ℂ)
@@ -60,7 +60,7 @@ theorem Ray.baseCenter_of_mutation_of_mem_complement {W Z : Scheme}
     {T : BlowupTower X (n + 1) W} {U : BlowupTower X' (1 + n) Z}
     (hT : IsClosedPointTower X T) (hU : IsClosedPointTower X' U)
     (j : Fin (n + 1)) (l : Fin n)
-    (hreverse : hU.baseCenter k = reverseCenter (IsLocalRing.closedPoint ℂ))
+    (hreverse : hU.baseCenter k = (reverseCenter) (IsLocalRing.closedPoint ℂ))
     (hcenters : ∀ a : Fin n, ∃ p : (I₀).blowup,
       (I₀).blowupToBase p = hT.baseCenter (j.succAbove a) ∧
       (I₁).blowupToBase ((E).hom p) = hU.baseCenter (a.natAdd 1))

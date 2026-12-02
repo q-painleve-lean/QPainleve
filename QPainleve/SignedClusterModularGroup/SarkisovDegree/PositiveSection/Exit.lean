@@ -128,8 +128,18 @@ theorem exists_sarkisov_step_of_prepared_quadric_ruling_values
     have h := (A.fan.hirzebruch_ruling_eq_coordinatePoint_and_notMem_section_iff
       b 0 A.isRegular A.isComplete r hr (fiber a) 0 (hT.isClosed_baseCenter (index a))).mp
       ⟨hvalue a, hnot⟩
-    simpa only [a, hindex, targetFiber, Function.Embedding.trans_apply,
-      Equiv.toEmbedding_apply, Matrix.cons_val_zero] using h
+    rcases h with ⟨c, hc⟩ | h
+    · refine Or.inl ⟨c, ?_⟩
+      let τ := r ((![1, 3] : Fin 2 → Fin 4) (targetFiber j))
+      let f : S ⟶ A.fan.finiteFanScheme ℂ :=
+        τ.binomialCenter rankTwo (b.detDualEquiv_self _) (τ.surjective_detCharacter b) c
+      have hh : hT.baseCenter j = A.fan.finiteFanSchemeComplexIso.hom
+          (f (IsLocalRing.closedPoint ℂ)) := by
+        simpa only [f, τ, a, hindex, targetFiber, Function.Embedding.trans_apply,
+          Equiv.toEmbedding_apply, Matrix.cons_val_zero] using hc
+      exact hh.trans (Scheme.Hom.comp_apply f A.fan.finiteFanSchemeComplexIso.hom _).symm
+    · exact Or.inr (by simpa only [a, hindex, targetFiber, Function.Embedding.trans_apply,
+        Equiv.toEmbedding_apply, Matrix.cons_val_zero] using h)
   · -- Use the same marked coordinates to compare the sums under the two indexings.
     change 2 * (α - ∑ j ∈ J, order j) < (2 - (J.card : ℤ)) * β
     simpa only [hcard, hsum] using hbound

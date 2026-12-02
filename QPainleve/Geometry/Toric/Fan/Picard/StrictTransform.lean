@@ -13,6 +13,7 @@ public import QPainleve.Geometry.Toric.Fan.Boundary.Prime
 public import QPainleve.Geometry.Toric.Fan.Picard.BoundaryQuotient
 public import QPainleve.Geometry.Toric.Fan.Smooth
 
+import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.Geometry.Toric.Fan.Boundary.StrictTransform
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.TensorProduct
@@ -42,7 +43,12 @@ open Scheme.IdealSheafData
 namespace TauCeti.Toric.Fan
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
-  {i : N →+ V} {Φ : Fan i} [Nonempty Φ.cones]
+  {i : N →+ V} {Φ : Fan i} [h₀ : Nonempty Φ.cones]
+
+local notation "eD" => Φ.boundarySubschemeComplexIso h₀
+local notation "eR[" h "," ρ "]" => Φ.rayDivisorSubschemeComplexIso h ρ
+local notation "component[" h "," ρ "]" =>
+  Φ.algebraicBoundaryComponentι h ρ
 
 section Marking
 
@@ -54,8 +60,10 @@ variable {n : ℕ} (hΦ : Φ.IsRegular) (hdim : Module.finrank ℤ N = 2)
 local notation "b" => subschemeι (Φ.boundaryIdeal inferInstance)
 local notation "f" => Φ.algebraicRealizationStructureMap
 local notation "Pic" Y => Additive (LineBundleClass Y)
-local notation "C" j:arg => Ray.binomialCenterOnBoundary (s j) hdim (hm j) (hprim j) (c j)
-local notation "p" j:arg => (C j) (IsLocalRing.closedPoint ℂ : Spec (CommRingCat.of ℂ))
+local notation "C₀" j:arg =>
+  Ray.binomialCenterOnBoundary (k := ℂ) (s j) hdim (hm j) (hprim j) (c j)
+local notation "C" j:arg => C₀ j ≫ Iso.hom (eD)
+local notation "p" j:arg => Iso.hom (eD) ((C₀ j) (IsLocalRing.closedPoint ℂ))
 
 omit [Nonempty Φ.cones] in
 include hΦ hdim in
@@ -79,7 +87,9 @@ theorem strictRayBoundaryClass_eq {Y : Scheme} (T : BlowupTower Φ.algebraicReal
 
 variable (J : Fin n → {I : (Φ.boundaryIdeal inferInstance).subscheme.IdealSheafData //
   I.IsEffectiveCartier})
-  (hJ : ∀ j, (J j).val = ((s j).binomialCenterOnBoundary hdim (hm j) (hprim j) (c j)).ker)
+  (hJ : ∀ j, (J j).val =
+    ((s j).binomialCenterOnBoundary (k := ℂ) hdim (hm j) (hprim j) (c j) ≫
+      (Φ.boundarySubschemeComplexIso h₀).hom).ker)
 
 local notation "tower" => alongBoundary b J
 local notation "T" => WithBoundary.toTower (Sigma.snd tower)
@@ -91,10 +101,10 @@ include hJ in
 private theorem strictTransformCoefficients_rayBoundaryIdeal [DecidableEq Φ.Ray] (ρ : Φ.Ray) :
     (hT).strictTransformCoefficients (Φ.rayBoundaryIdeal hΦ ρ) =
       fun j ↦ if s j = ρ then -1 else 0 := by
-  let : ∀ j : Fin n, Decidable (p j ∈ Set.range (ρ.boundaryComponentι hΦ)) :=
+  let : ∀ j : Fin n, Decidable (p j ∈ Set.range (component[hΦ,ρ])) :=
     fun _ ↦ Classical.propDecidable _
   let := smoothOfRelativeDimension_two hΦ hdim
-  obtain h := strictTransformCoefficients_alongBoundary b (ρ.boundaryComponentι hΦ) f
+  obtain h := strictTransformCoefficients_alongBoundary b (component[hΦ,ρ]) f
     J (fun j ↦ p j)
     (fun j ↦ by
       have hsingle : Set.range (C j) = {p j} :=
@@ -103,19 +113,33 @@ private theorem strictTransformCoefficients_rayBoundaryIdeal [DecidableEq Φ.Ray
       exact (C j).isClosedEmbedding.isClosed_range)
     (fun j ↦ (hJ j).trans (C j).ker_eq_ker_fromSpecResidueField)
     (fun j ↦ by
-      rw [hJ j]
-      exact (s j).isEffectiveCartier_comap_ker_binomialCenterOnBoundary hΦ hdim
-        (hm j) (hprim j) (c j) ρ)
-    (fun j ↦ (s j).isRegularLocalRing_stalk_of_boundaryComponentι_eq_binomialCenter hΦ hdim
-      (hm j) (hprim j) (c j) ρ)
-    (by simpa only [Ray.boundaryComponentι_subschemeι, ker_subschemeι] using
+      rw [hJ j, ← map_ker, map_hom_eq_comap_inv]
+      exact Φ.isEffectiveCartier_comap_algebraicBoundaryComponentι hΦ ρ
+        ((s j).isEffectiveCartier_comap_ker_binomialCenterOnBoundary ℂ hΦ hdim
+          (hm j) (hprim j) (c j) ρ))
+    (fun j q hq ↦ by
+      have hq' : ρ.boundaryComponentι ℂ hΦ ((eR[hΦ,ρ]).inv q) =
+          (C₀ j) (IsLocalRing.closedPoint ℂ) := by
+        rw [← Scheme.Hom.comp_apply,
+          ← Φ.algebraicBoundaryComponentι_comp_boundarySubschemeComplexIso_inv,
+          Scheme.Hom.comp_apply, hq]
+        simp only [← Scheme.Hom.comp_apply (eD).hom, Iso.hom_inv_id, Scheme.Hom.id_base,
+          TopCat.coe_id, id_eq]
+      have := (s j).isRegularLocalRing_stalk_of_boundaryComponentι_eq_binomialCenter ℂ hΦ hdim
+        (hm j) (hprim j) (c j) ρ ((eR[hΦ,ρ]).inv q) hq'
+      exact IsRegularLocalRing.of_ringEquiv
+        (asIso ((eR[hΦ,ρ]).inv.stalkMap q)).commRingCatIsoToRingEquiv)
+    (by simpa only [Φ.boundaryComponentι_comp_subschemeι_complexComparison, ker_subschemeι] using
       Φ.isEffectiveCartier_rayBoundaryIdeal hΦ ρ)
     (hT)
-  simp only [Ray.boundaryComponentι_subschemeι, ker_subschemeι] at h
+  simp only [Φ.boundaryComponentι_comp_subschemeι_complexComparison, ker_subschemeι] at h
   refine h.trans ?_
   funext j
-  have hmem := (s j).binomialCenterOnBoundary_mem_range_boundaryComponentι_iff hΦ hdim
-    (hm j) (hprim j) (c j) ρ
+  have hmem : p j ∈ Set.range (component[hΦ,ρ]) ↔ s j = ρ := by
+    rw [Φ.range_algebraicBoundaryComponentι]
+    exact (eD).hom.isClosedEmbedding.injective.mem_set_image.trans <|
+      (s j).binomialCenterOnBoundary_mem_range_boundaryComponentι_iff ℂ hΦ hdim
+        (hm j) (hprim j) (c j) ρ
   by_cases hs : s j = ρ
   · simp only [ite_eq_left hs,
       ite_eq_left (hmem.mpr hs)]
@@ -163,7 +187,7 @@ def binomialBoundaryQuotientEquivDualChargeCokernel :
     ((Pic (Sigma.fst tower)) ⧸ Submodule.span ℤ
       (Set.range (strictRayBoundaryClass hΦ hdim (T) (hT)))) ≃ₗ[ℤ]
       (Module.Dual ℤ (Fin n → ℤ) ⧸ (rayChargeMap s).dualMap.range) := by
-  letI := smoothOfRelativeDimension_two hΦ hdim
+  let := smoothOfRelativeDimension_two hΦ hdim
   let e := (T).picardMarking (hT) f
   have he : e.toLinearMap = (T).picardHom :=
     LinearMap.ext fun a ↦ picardMarking_apply (T) (hT) f a
@@ -218,7 +242,8 @@ theorem picardHom_markedBoundaryMap_single_internalBlowupTower [DecidableEq Φ.R
     rw [internalBlowupTower_eq_alongBoundary]
     intro hM
     exact picardHom_markedBoundaryMap_single hΦ d₂ s m hm hprim c _
-      (fun j ↦ (s j).internalCenter_val b (c j)) hM ρ
+      (fun j ↦ (s j).comapEffectiveCartier_internalCenter_val b (c j) _)
+      hM ρ
   exact hmark (hU c)
 
 /-- In the ordered Picard marking the actual boundary prime over a ray has the
@@ -235,7 +260,7 @@ theorem picardHom_markedBoundaryMap_single_eq_primeDivisorClass [DecidableEq Φ.
     (U c).picardHom (cl ρ) =
       Additive.ofMul (primeDivisorClass (prime(internalBlowupBoundaryPrimeEquiv hΦ b s c ρ))) := by
   intro _ _ _ _ _
-  let j := ρ.boundaryComponentι hΦ ≫ (model c).2.boundaryι
+  let j := component[hΦ,ρ] ≫ (model c).2.boundaryι
   have : IsIntegral (Φ.rayBoundaryIdeal hΦ ρ).subscheme := by
     rw [rayBoundaryIdeal_def]
     exact isIntegral_subscheme_vanishingIdeal isIrreducible_singleton.closure

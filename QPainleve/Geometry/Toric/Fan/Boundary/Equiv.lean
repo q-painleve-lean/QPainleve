@@ -5,16 +5,21 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.Geometry.Toric.BaseChange.Boundary.Basic
+public import QPainleve.Geometry.Toric.BaseChange.DenseTorus
+public import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
+public import QPainleve.Geometry.Toric.BaseChange.Fan.Map
+public import QPainleve.Geometry.Toric.Fan.Boundary.Basic
 public import QPainleve.Geometry.Toric.Fan.Boundary.Center
 public import QPainleve.Geometry.Toric.Fan.Boundary.Ideal
-public import QPainleve.Geometry.Toric.Fan.Scheme
-
 public import QPainleve.Geometry.Toric.Fan.Picard.Basic
+public import QPainleve.Geometry.Toric.Fan.Scheme
 public import TauCeti.AlgebraicGeometry.CartierDivisor.Excision
 
 import Mathlib.RingTheory.Spectrum.Prime.RingHom
-import TauCeti.Algebra.Bialgebra.MonoidAlgebra.Equiv
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
+
+import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 
 /-!
 # Toric boundaries under fan equivalence
@@ -24,13 +29,13 @@ prime divisor to the prime divisor of the corresponding ray. These are equalitie
 of pulled-back ideal sheaves on the toric schemes, so they can be used to transport
 boundary embeddings and centers on those boundaries.
 
-The comparison uses Tau Ceti's `FanHom.affineToricChartι_comp_algebraicMap_of_mapsTo`
+The comparison uses `FanHom.affineChartι_comp_finiteFanSchemeHom`
 for chart naturality and `Fan.Ray.ker_binomialCenterEval` for the center equation.
 -/
 
 public section
 
-open AlgebraicGeometry CategoryTheory TopologicalSpace Multiplicative
+open AlgebraicGeometry CategoryTheory TopologicalSpace AddMonoidAlgebra
 open TauCeti.AlgebraicGeometry (LineBundleClass)
 open AlgebraicGeometry.Scheme.IdealSheafData
 
@@ -38,38 +43,52 @@ namespace TauCeti.Toric.FanEquiv
 
 section Boundary
 
+variable (R : Type u) [CommRing R]
 variable {N N' : Type u} {V V' : Type*} [AddCommGroup N] [AddCommGroup N']
   [AddCommGroup V] [AddCommGroup V'] [Module ℝ V] [Module ℝ V']
   {i : N →+ V} {i' : N' →+ V'} {Φ : Fan i} {Ψ : Fan i'} (e : FanEquiv Φ Ψ)
 
 /-- The reduced boundary ideal pulls back to the reduced boundary ideal. -/
-theorem comap_boundaryIdeal_algebraicMap (h₀ : Nonempty Φ.cones) (h₁ : Nonempty Ψ.cones) :
-    (Ψ.boundaryIdeal h₁).comap e.toFanHom.algebraicMap = Φ.boundaryIdeal h₀ := by
-  rw [Fan.boundaryIdeal_def, Fan.boundaryIdeal_def, comap_vanishingIdeal_of_isOpenImmersion]
+theorem comap_toricBoundaryIdeal_finiteFanSchemeHom
+    (h₀ : Nonempty Φ.cones) (h₁ : Nonempty Ψ.cones) :
+    (Ψ.toricBoundaryIdeal R h₁).comap (e.toFanHom.finiteFanSchemeHom R) =
+      Φ.toricBoundaryIdeal R h₀ := by
+  rw [Fan.toricBoundaryIdeal_def, Fan.toricBoundaryIdeal_def,
+    comap_vanishingIdeal_of_isOpenImmersion]
   congr 1
   apply SetLike.coe_injective
-  simp only [Closeds.coe_mk, Set.preimage_compl, e.preimage_range_denseTorusι h₀ h₁]
+  simp only [Closeds.coe_mk, Set.preimage_compl, e.preimage_range_zeroChart R
+    (Φ.bot_mem h₀.some.property) (Ψ.bot_mem h₁.some.property)]
+
+private theorem exists_boundaryIso (h₀ : Nonempty Φ.cones) (h₁ : Nonempty Ψ.cones) :
+    ∃ d : (Φ.toricBoundaryIdeal R h₀).subscheme ≅ (Ψ.toricBoundaryIdeal R h₁).subscheme,
+      d.hom ≫ (Ψ.toricBoundaryIdeal R h₁).subschemeι =
+        (Φ.toricBoundaryIdeal R h₀).subschemeι ≫ e.toFanHom.finiteFanSchemeHom R := by
+  simpa only [FanEquiv.finiteFanSchemeIso_hom] using
+    (Ψ.toricBoundaryIdeal R h₁).exists_iso_of_comap_eq_ker (e.finiteFanSchemeIso R)
+      (Φ.toricBoundaryIdeal R h₀).subschemeι (by
+        rw [FanEquiv.finiteFanSchemeIso_hom, ker_subschemeι,
+          e.comap_toricBoundaryIdeal_finiteFanSchemeHom R])
 
 /-- The restriction of a toric isomorphism to the reduced closed boundary. -/
 noncomputable def boundaryIso (h₀ : Nonempty Φ.cones) (h₁ : Nonempty Ψ.cones) :
-    (Φ.boundaryIdeal h₀).subscheme ≅ (Ψ.boundaryIdeal h₁).subscheme := by
-  let I := Φ.boundaryIdeal h₀
-  let J := Ψ.boundaryIdeal h₁
-  have hJ : J.comap e.toFanHom.algebraicMap = I := e.comap_boundaryIdeal_algebraicMap h₀ h₁
-  let f := subschemeMap I J e.toFanHom.algebraicMap (le_map_iff_comap_le.mpr hJ.le)
-  have hpb : IsPullback I.subschemeι f e.toFanHom.algebraicMap J.subschemeι :=
-    isPullback_of_isClosedImmersion _ _ _ _ (subschemeMap_subschemeι _ _ _ _).symm
-      (by simpa only [ker_subschemeι] using hJ)
-  letI := hpb.isIso_snd_of_isIso
-  exact asIso f
+    (Φ.toricBoundaryIdeal R h₀).subscheme ≅ (Ψ.toricBoundaryIdeal R h₁).subscheme :=
+  (e.exists_boundaryIso R h₀ h₁).choose
 
 /-- The boundary restriction intertwines the two boundary inclusions. -/
 @[reassoc (attr := simp)]
 theorem boundaryIso_hom_subschemeι (h₀ : Nonempty Φ.cones) (h₁ : Nonempty Ψ.cones) :
-    (e.boundaryIso h₀ h₁).hom ≫ (Ψ.boundaryIdeal h₁).subschemeι =
-      (Φ.boundaryIdeal h₀).subschemeι ≫ e.toFanHom.algebraicMap :=
-  subschemeMap_subschemeι _ _ _
-    (le_map_iff_comap_le.mpr (e.comap_boundaryIdeal_algebraicMap h₀ h₁).le)
+    (e.boundaryIso R h₀ h₁).hom ≫ (Ψ.toricBoundaryIdeal R h₁).subschemeι =
+      (Φ.toricBoundaryIdeal R h₀).subschemeι ≫ e.toFanHom.finiteFanSchemeHom R :=
+  (e.exists_boundaryIso R h₀ h₁).choose_spec
+
+end Boundary
+
+section AlgebraicRealization
+
+variable {N N' : Type u} {V V' : Type*} [AddCommGroup N] [AddCommGroup N']
+  [AddCommGroup V] [AddCommGroup V'] [Module ℝ V] [Module ℝ V']
+  {i : N →+ V} {i' : N' →+ V'} {Φ : Fan i} {Ψ : Fan i'} (e : FanEquiv Φ Ψ)
 
 -- In the chart of one ray, the boundary generic point belongs to that ray.
 private theorem rayBoundaryPoint_specializes_of_mem_rayChart
@@ -129,15 +148,6 @@ theorem algebraicMap_rayBoundaryPoint (hΦ : Φ.IsRegular) (hΨ : Ψ.IsRegular) 
       using hinv'
   exact (hinv''.antisymm h).eq
 
-/-- A fan equivalence pulls the ideal of the image ray divisor back to the ideal
-of the original ray divisor. -/
-theorem comap_rayBoundaryIdeal_algebraicMap (hΦ : Φ.IsRegular) (hΨ : Ψ.IsRegular) (ρ : Φ.Ray) :
-    (Ψ.rayBoundaryIdeal hΨ (e.rayEquiv ρ)).comap e.toFanHom.algebraicMap =
-      Φ.rayBoundaryIdeal hΦ ρ := by
-  simpa only [e.algebraicMap_rayBoundaryPoint hΦ hΨ ρ, Fan.rayBoundaryIdeal_def] using
-    comap_vanishingIdeal_closure_singleton_apply e.toFanHom.algebraicMap
-      (Φ.rayBoundaryPoint hΦ ρ).val
-
 /-- Pullback along a fan equivalence carries the class of the image ray divisor to the
 class of the original ray divisor. -/
 theorem pullback_primeDivisorClass_rayBoundaryPoint (hΦ : Φ.IsRegular) (hΨ : Ψ.IsRegular)
@@ -163,27 +173,29 @@ theorem pullback_primeDivisorClass_rayBoundaryPoint (hΦ : Φ.IsRegular) (hΨ : 
       e.algebraicMap_rayBoundaryPoint hΦ hΨ ρ]
   simpa only [he] using h
 
-end Boundary
+end AlgebraicRealization
 
 section Over
 
-variable {N N' : Type} {V V' : Type*} [AddCommGroup N] [AddCommGroup N']
+variable (R : Type u) [CommRing R]
+variable {N N' : Type u} {V V' : Type*} [AddCommGroup N] [AddCommGroup N']
   [AddCommGroup V] [AddCommGroup V'] [Module ℝ V] [Module ℝ V']
   {i : N →+ V} {i' : N' →+ V'} {Φ : Fan i} {Ψ : Fan i'} (e : FanEquiv Φ Ψ)
 
-/-- The induced boundary isomorphism respects the complex-scheme structures. -/
+/-- The induced boundary isomorphism respects the structure morphisms. -/
 instance isOver_boundaryIso_hom (hΦ₀ : Nonempty Φ.cones) (hΨ₀ : Nonempty Ψ.cones) :
-    (e.boundaryIso hΦ₀ hΨ₀).hom.IsOver (Spec (.of ℂ)) := ⟨by
+    (e.boundaryIso R hΦ₀ hΨ₀).hom.IsOver (Spec (.of R)) := ⟨by
   rw [Scheme.IdealSheafData.over_eq_subschemeι_comp, ← Category.assoc,
-    boundaryIso_hom_subschemeι, Category.assoc, Ψ.algebraicRealization_over,
-    e.toFanHom.algebraicMap_comp_algebraicRealizationStructureMap,
-    ← Φ.algebraicRealization_over, ← Scheme.IdealSheafData.over_eq_subschemeι_comp]⟩
+    boundaryIso_hom_subschemeι R e, Category.assoc, Ψ.finiteFanScheme_over R,
+    e.toFanHom.finiteFanSchemeHom_comp_finiteFanSchemeToSpec R,
+    ← Φ.finiteFanScheme_over R, ← Scheme.IdealSheafData.over_eq_subschemeι_comp]⟩
 
 end Over
 
 section Centers
 
-variable {N N' V V' : Type} [AddCommGroup N] [AddCommGroup N']
+variable (k : Type u) [Field k]
+variable {N N' : Type u} {V V' : Type*} [AddCommGroup N] [AddCommGroup N']
   [AddCommGroup V] [AddCommGroup V'] [Module ℝ V] [Module ℝ V']
   {i : N →+ V} {i' : N' →+ V'} {Φ : Fan i} {Ψ : Fan i'} (e : FanEquiv Φ Ψ)
   (ρ : Φ.Ray)
@@ -193,36 +205,22 @@ private theorem mapsTo_rayCone :
       (ρ.toCone.val : Set V) ((e.rayEquiv ρ).toCone.val : Set V') := by
   simpa only [toCone_rayEquiv] using e.mapsTo_coneEquiv ρ.toCone
 
-local notation "F" => affineCoordinateRingMap Φ.lattice Ψ.lattice
-  e.toFanHom.latticeMap e.toFanHom.realMap e.toFanHom.map_lattice (mapsTo_rayCone e ρ)
-
+local notation "F" => mapDomainAlgHom k k (dualSemigroupMap Φ.lattice Ψ.lattice
+  e.toFanHom.latticeMap e.toFanHom.realMap e.toFanHom.map_lattice (mapsTo_rayCone e ρ))
 variable {m : N →+ ℤ} {m' : N' →+ ℤ}
   (hdim : Module.finrank ℤ N = 2) (hdim' : Module.finrank ℤ N' = 2)
   (hm : m ρ.primitiveGenerator = 0) (hm' : m' (e.rayEquiv ρ).primitiveGenerator = 0)
-  (hprim : Function.Surjective m) (hprim' : Function.Surjective m') (c : ℂˣ)
-
-local notation "chartEval(" P ", " ray ", " dim ", " vanishes ", " primitive ")" =>
-  (AlgHom.comp (Fan.Ray.binomialCenterEval ray ℂ dim vanishes primitive c)
-    (AlgEquiv.toAlgHom (AlgEquiv.symm (AddMonoidAlgebra.toMultiplicativeAlgEquiv ℂ ℂ
-      (dualSemigroup (Fan.lattice P) (Subtype.val (Fan.Ray.toCone P ray)))))))
+  (hprim : Function.Surjective m) (hprim' : Function.Surjective m') (c : kˣ)
 
 private theorem binomialCenterEval_comp
     (hchar : m'.comp (e.latticeEquiv : N →+ N') = m) :
-    (chartEval(Φ, ρ, hdim, hm, hprim)).comp F =
-      chartEval(Ψ, e.rayEquiv ρ, hdim', hm', hprim') := by
-  refine MonoidAlgebra.algHom_ext (fun x ↦ ?_) (Subsingleton.elim _ _)
-  let a := x.toAdd
-  have hx : ofAdd a = x := ofAdd_toAdd x
-  rw [← hx]
+    (ρ.binomialCenterEval k hdim hm hprim c).comp F =
+      (e.rayEquiv ρ).binomialCenterEval k hdim' hm' hprim' c := by
+  refine AddMonoidAlgebra.algHom_ext (fun a ↦ ?_) (Subsingleton.elim _ _)
   let a' := dualSemigroupMap Φ.lattice Ψ.lattice e.toFanHom.latticeMap
     e.toFanHom.realMap e.toFanHom.map_lattice (mapsTo_rayCone e ρ) a
-  change (chartEval(Φ, ρ, hdim, hm, hprim))
-      (F (MonoidAlgebra.single (ofAdd a) 1)) =
-    chartEval(Ψ, e.rayEquiv ρ, hdim', hm', hprim') (MonoidAlgebra.single (ofAdd a) 1)
-  rw [affineCoordinateRingMap_single]
-  change (chartEval(Φ, ρ, hdim, hm, hprim)) (MonoidAlgebra.single (ofAdd a') 1) = _
-  simp only [AlgHom.comp_apply, AlgEquiv.coe_toAlgHom,
-    AddMonoidAlgebra.toMultiplicativeAlgEquiv_symm_single, toAdd_ofAdd]
+  simp only [AlgHom.comp_apply, mapDomainAlgHom_apply, mapDomain_single]
+  change ρ.binomialCenterEval k hdim hm hprim c (single a' 1) = _
   have hv : (a' : N →+ ℤ) ρ.primitiveGenerator =
       (a : N' →+ ℤ) (e.rayEquiv ρ).primitiveGenerator := by
     simp only [a', coe_dualSemigroupMap, AddMonoidHom.comp_apply, toFanHom_latticeMap,
@@ -242,55 +240,92 @@ private theorem binomialCenterEval_comp
       Subtype.ext (by simpa only [Fan.Ray.coe_chartCharacter] using hn.symm)
     rw [hsrc, hdst, Fan.Ray.binomialCenterEval_single_zsmul,
       Fan.Ray.binomialCenterEval_single_zsmul]
-  · rw [Fan.Ray.binomialCenterEval_single_eq_zero _ _ _ _ _ _ _ _ (fun h ↦ ha (hv.symm.trans h)),
+  · rw [Fan.Ray.binomialCenterEval_single_eq_zero _ _ _ _ _ _ _ _ (ha ∘ hv.symm.trans),
       Fan.Ray.binomialCenterEval_single_eq_zero _ _ _ _ _ _ _ _ ha]
 
 /-- Matching primitive orbit characters give the same binomial parameter under a fan
-equivalence. This is an equality of complex sections in the ambient toric scheme. -/
-theorem binomialCenter_comp_algebraicMap
+equivalence. This is an equality of sections in the ambient toric scheme. -/
+theorem binomialCenter_comp_finiteFanSchemeHom
     (hchar : m'.comp (e.latticeEquiv : N →+ N') = m) :
-    ρ.binomialCenter hdim hm hprim c ≫ e.toFanHom.algebraicMap =
+    ρ.binomialCenter hdim hm hprim c ≫ e.toFanHom.finiteFanSchemeHom k =
       (e.rayEquiv ρ).binomialCenter hdim' hm' hprim' c := by
-  have h := binomialCenterEval_comp e ρ hdim hdim' hm hm' hprim hprim' c hchar
-  have hf : (chartEval(Φ, ρ, hdim, hm, hprim)).toRingHom.comp (F).toRingHom =
-      (chartEval(Ψ, e.rayEquiv ρ, hdim', hm', hprim')).toRingHom :=
+  have h := binomialCenterEval_comp (k := k) e ρ hdim hdim' hm hm' hprim hprim' c hchar
+  have hf : (ρ.binomialCenterEval k hdim hm hprim c).toRingHom.comp (F).toRingHom =
+      ((e.rayEquiv ρ).binomialCenterEval k hdim' hm' hprim' c).toRingHom :=
     congrArg AlgHom.toRingHom h
   rw [Fan.Ray.binomialCenter_def, Fan.Ray.binomialCenter_def, Category.assoc,
-    e.toFanHom.affineToricChartι_comp_algebraicMap_of_mapsTo _ _ (mapsTo_rayCone e ρ),
-    affineToricSchemeMap_def, ← Category.assoc, ← Spec.map_comp, ← CommRingCat.ofHom_comp, hf]
-
-/-- Under compatible orbit characters, the image binomial center pulls back to the
-original center as a closed subscheme. -/
-theorem comap_ker_binomialCenter_algebraicMap
-    (hchar : m'.comp (e.latticeEquiv : N →+ N') = m) :
-    ((e.rayEquiv ρ).binomialCenter hdim' hm' hprim' c).ker.comap e.toFanHom.algebraicMap =
-      (ρ.binomialCenter hdim hm hprim c).ker := by
-  rw [← e.binomialCenter_comp_algebraicMap ρ hdim hdim' hm hm' hprim hprim' c hchar,
-    Scheme.Hom.comap_ker_comp_of_isClosedImmersion]
+    e.toFanHom.affineChartι_comp_finiteFanSchemeHom k _ _ (mapsTo_rayCone e ρ),
+    affineChartMap_def, ← Category.assoc, ← Spec.map_comp, ← CommRingCat.ofHom_comp, hf]
 
 /-- The boundary restriction of a fan equivalence transports the binomial points
 for matching orbit characters. -/
 theorem binomialCenterOnBoundary_comp_boundaryIso
     (hchar : m'.comp (e.latticeEquiv : N →+ N') = m) :
     ρ.binomialCenterOnBoundary hdim hm hprim c ≫
-        (e.boundaryIso ⟨ρ.toCone⟩ ⟨(e.rayEquiv ρ).toCone⟩).hom =
+        (e.boundaryIso k ⟨ρ.toCone⟩ ⟨(e.rayEquiv ρ).toCone⟩).hom =
       (e.rayEquiv ρ).binomialCenterOnBoundary hdim' hm' hprim' c := by
-  apply (cancel_mono (Ψ.boundaryIdeal ⟨(e.rayEquiv ρ).toCone⟩).subschemeι).mp
-  rw [Category.assoc, e.boundaryIso_hom_subschemeι, ← Category.assoc,
-    Fan.Ray.binomialCenterOnBoundary_comp_subschemeι,
-    Fan.Ray.binomialCenterOnBoundary_comp_subschemeι]
-  exact e.binomialCenter_comp_algebraicMap ρ hdim hdim' hm hm' hprim hprim' c hchar
+  apply (cancel_mono (Ψ.toricBoundaryIdeal k ⟨(e.rayEquiv ρ).toCone⟩).subschemeι).mp
+  rw [Category.assoc, e.boundaryIso_hom_subschemeι k, ← Category.assoc,
+    Fan.Ray.binomialCenterOnBoundary_comp_subschemeι (k := k),
+    Fan.Ray.binomialCenterOnBoundary_comp_subschemeι (k := k)]
+  exact e.binomialCenter_comp_finiteFanSchemeHom k ρ hdim hdim' hm hm' hprim hprim' c hchar
 
 /-- The ideal of an internal center on the image boundary pulls back to the original
 center ideal under the compatibility of orbit characters. -/
 theorem comap_ker_binomialCenterOnBoundary_boundaryIso
     (hchar : m'.comp (e.latticeEquiv : N →+ N') = m) :
     ((e.rayEquiv ρ).binomialCenterOnBoundary hdim' hm' hprim' c).ker.comap
-        (e.boundaryIso ⟨ρ.toCone⟩ ⟨(e.rayEquiv ρ).toCone⟩).hom =
+        (e.boundaryIso k ⟨ρ.toCone⟩ ⟨(e.rayEquiv ρ).toCone⟩).hom =
       (ρ.binomialCenterOnBoundary hdim hm hprim c).ker := by
-  rw [← e.binomialCenterOnBoundary_comp_boundaryIso ρ hdim hdim' hm hm' hprim hprim' c hchar,
+  rw [← e.binomialCenterOnBoundary_comp_boundaryIso k ρ hdim hdim' hm hm' hprim hprim' c hchar,
     Scheme.Hom.comap_ker_comp_of_isClosedImmersion]
 
 end Centers
+
+section Comparison
+
+variable {N N' V V' : Type} [AddCommGroup N] [AddCommGroup N']
+  [AddCommGroup V] [AddCommGroup V'] [Module ℝ V] [Module ℝ V']
+  {i : N →+ V} {i' : N' →+ V'} {Φ : Fan i} {Ψ : Fan i'}
+  (e : FanEquiv Φ Ψ) (h₀ : Nonempty Φ.cones) (h₁ : Nonempty Ψ.cones)
+
+local notation "d₀" => Φ.boundarySubschemeComplexIso h₀
+local notation "d₁" => Ψ.boundarySubschemeComplexIso h₁
+
+/-- The boundary restriction on the complex algebraic realizations of the two fans. -/
+noncomputable def algebraicBoundaryIso :
+    (Φ.boundaryIdeal h₀).subscheme ≅ (Ψ.boundaryIdeal h₁).subscheme :=
+  (d₀).symm ≪≫ e.boundaryIso ℂ h₀ h₁ ≪≫ d₁
+
+instance isOver_algebraicBoundaryIso_hom :
+    (e.algebraicBoundaryIso h₀ h₁).hom.IsOver (Spec (.of ℂ)) := by
+  exact inferInstanceAs (((d₀).inv ≫ (e.boundaryIso ℂ h₀ h₁).hom ≫ (d₁).hom).IsOver _)
+
+/-- The comparison of boundary models intertwines the fan equivalence in both models. -/
+@[reassoc (attr := simp)]
+theorem algebraicBoundaryIso_hom_boundarySubschemeComplexIso_inv :
+    (e.algebraicBoundaryIso h₀ h₁).hom ≫ (d₁).inv = (d₀).inv ≫ (e.boundaryIso ℂ h₀ h₁).hom := by
+  simp [algebraicBoundaryIso]
+
+/-- The boundary restriction commutes with the complex fan-scheme embeddings. -/
+@[reassoc (attr := simp)]
+theorem algebraicBoundaryIso_hom_subschemeι :
+    (e.algebraicBoundaryIso h₀ h₁).hom ≫ (Ψ.boundaryIdeal h₁).subschemeι =
+      (Φ.boundaryIdeal h₀).subschemeι ≫ e.toFanHom.algebraicMap := by
+  simp only [algebraicBoundaryIso, Iso.trans_hom, Iso.symm_hom, Category.assoc,
+    Ψ.boundarySubschemeComplexIso_hom_subschemeι, e.boundaryIso_hom_subschemeι_assoc ℂ,
+    Φ.boundarySubschemeComplexIso_inv_subschemeι_assoc,
+    e.toFanHom.algebraicMap_eq_finiteFanSchemeHom]
+
+/-- In the complex scheme comparison, a fan equivalence identifies the two reduced
+boundary ideals. -/
+theorem comap_boundaryIdeal_algebraicMap_complexComparison :
+    (Ψ.boundaryIdeal h₁).comap e.toFanHom.algebraicMap = Φ.boundaryIdeal h₀ := by
+  rw [e.toFanHom.algebraicMap_eq_finiteFanSchemeHom, comap_comp, comap_comp,
+    Ψ.comap_boundaryIdeal_finiteFanSchemeComplexIso,
+    e.comap_toricBoundaryIdeal_finiteFanSchemeHom ℂ,
+    Φ.comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv]
+
+end Comparison
 
 end TauCeti.Toric.FanEquiv

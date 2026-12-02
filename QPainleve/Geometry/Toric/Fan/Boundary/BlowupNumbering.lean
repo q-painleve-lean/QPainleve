@@ -65,11 +65,8 @@ theorem exists_numbering_internalBlowup_of_cyclicRays
   let : Φ.algebraicRealization.IsProjectiveOver ℂ :=
     Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
   let : IsNoetherian U.1 := U.2.toTower.isNoetherian
-  let : IsProper Φ.algebraicRealizationStructureMap := by
-    rw [← Φ.algebraicRealization_over]
-    infer_instance
   have hdim : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
-  let : PrestableFamily (D ↘ S) := Φ.prestableFamily_boundary hΦ hc hdim
+  let : PrestableFamily (D ↘ S) := Φ.prestableFamily_algebraicBoundary hΦ hc hdim
   let : U.1.Over S := ⟨U.2.toTower.toBase ≫ (Φ.algebraicRealization ↘ S)⟩
   let j := U.2.boundaryι
   let : j.IsOver S := ⟨by

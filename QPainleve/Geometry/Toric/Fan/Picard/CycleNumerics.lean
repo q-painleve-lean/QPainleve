@@ -41,7 +41,9 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   (c : Fin n → ℂˣ)
   (J : Fin n →
     {I : (Φ.boundaryIdeal inferInstance).subscheme.IdealSheafData // I.IsEffectiveCartier})
-  (hJ : ∀ j, (J j).val = ((s j).binomialCenterOnBoundary hdim (hm j) (hprim j) (c j)).ker)
+  (hJ : ∀ j, (J j).val =
+    ((s j).binomialCenterOnBoundary (k := ℂ) hdim (hm j) (hprim j) (c j) ≫
+      (Φ.boundarySubschemeComplexIso inferInstance).hom).ker)
   {X Y : Scheme} [X.Over (Spec (.of ℂ))] [X.IsProjectiveOver ℂ]
   [SmoothOfRelativeDimension 2 (X ↘ Spec (.of ℂ))]
   {D : X.IdealSheafData} {d : ℕ} {T : QPainleve.BlowupTower X d Y}

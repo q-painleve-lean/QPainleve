@@ -45,9 +45,10 @@ local notation "H" => mk (Proj.symmetricAlgebraTwistingBundle ℂ (Fin 3 → ℂ
 local notation "coords[" T "," hT "," f "," g "]" =>
   LinearEquiv.symm (BlowupTower.picardMarking T hT f) (Additive.ofMul (pullback g H))
 local notation "dimTwo(" b ")" => Eq.trans (finrank_eq_card_basis b) (Fintype.card_fin 2)
-local notation "center[" b "," ρ "," c "]" => Fan.Ray.binomialCenter ρ dimTwo(b)
-  (Basis.detDualEquiv_self b (Fan.Ray.primitiveGenerator ρ))
-  (Fan.Ray.surjective_detCharacter ρ b) c (IsLocalRing.closedPoint ℂ)
+local notation "center[" b "," ρ "," c "]" =>
+  (Fan.Ray.binomialCenter ρ dimTwo(b) (Basis.detDualEquiv_self b (Fan.Ray.primitiveGenerator ρ))
+    (Fan.Ray.surjective_detCharacter ρ b) c ≫ Iso.hom (Fan.finiteFanSchemeComplexIso _))
+      (IsLocalRing.closedPoint ℂ)
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {Φ : Fan i} [X[Φ].IsProjectiveOver ℂ]

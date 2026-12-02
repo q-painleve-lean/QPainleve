@@ -15,6 +15,7 @@ import TauCeti.AlgebraicGeometry.LineBundle.BaseChange
 import TauCeti.AlgebraicGeometry.Scheme.DiscreteValuationStalk
 import TauCeti.AlgebraicGeometry.WeilDivisor.Scheme.PicZero
 import TauCeti.LinearAlgebra.Submodule.Primitive
+import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 
 /-!
 # Surjectivity of periods of ordered toric blowups
@@ -49,11 +50,16 @@ local notation "ν" => IdealSheafData.blowupToBase (Scheme.singularLocus ℂ C)
 local notation "K" => LinearMap.ker (rayChargeMap s)
 local notation "PicZero" => MonoidHom.ker (pullbackHom ν)
 local notation "hdim" => (Eq.trans (Module.finrank_eq_card_basis b) (Fintype.card_fin 2))
-local notation "J[" c "]" => (fun j ↦ Ray.internalCenter b (s j) (c j))
+local notation "eD" => Φ.boundarySubschemeComplexIso inferInstance
+local notation "eR[" ρ "]" => Φ.rayDivisorSubschemeComplexIso hΦ ρ
+local notation "component[" ρ "]" =>
+  Φ.algebraicBoundaryComponentι hΦ ρ
+local notation "center[" ρ "," c "]" =>
+  comapEffectiveCartier (Iso.inv (eD)) (Ray.internalCenter b ρ c)
+local notation "J[" c "]" => (fun j ↦ center[s j,c j])
 local notation "model[" c "]" => alongBoundary (subschemeι D) (J[c])
 local notation "I[" ρ "," c "]" =>
-  LineBundleClass.mk
-    (IsEffectiveCartier.toInvertibleSheaf (Subtype.property (Ray.internalCenter b ρ c)))
+  LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf (Subtype.property (center[ρ,c])))
 
 variable [PrestableFamily ((Φ.boundaryIdeal inferInstance).subscheme ↘ Spec (.of ℂ))]
 
@@ -102,12 +108,20 @@ private theorem orderedRestriction_mem_ker (c : Fin n → ℂˣ) (x : K) :
   obtain ⟨ρ, rfl⟩ := (Φ.boundaryNormalizationComponentEquiv hΦ).surjective v
   let e := ρ.boundaryNormalizationComponentIso hΦ
   let := ρ.isProper_boundaryComponent_of_prestableFamily hΦ
-  have := ρ.isCurveOver_boundaryComponent hΦ hdim (b.detDualEquiv_self _)
-    (ρ.surjective_detCharacter b)
+  let E := eR[ρ]
+  let R' := (Φ.rayDivisorIdeal ℂ hΦ ρ).subscheme
+  let : IsProper (R' ↘ S) := by
+    rw [← CategoryTheory.comp_over E.hom S]
+    infer_instance
+  let := ρ.isCurveOver_boundaryComponent ℂ hΦ hdim
   rw [← ρ.boundaryNormalizationComponentIso_hom_boundaryComponentι hΦ,
     ← pullback_comp, eulerDegree_pullback_of_isIso e.hom (comp_over e.hom S)]
   let R := (Φ.rayBoundaryIdeal hΦ ρ).subscheme
-  let : TauCeti.AlgebraicGeometry.IsRegular R := Φ.isRegular_rayBoundary hΦ ρ
+  let : R.IsCurveOver ℂ := Scheme.isCurveOver_iff.mpr ⟨inferInstance, inferInstance,
+    ((Scheme.homeoOfIso E).symm.isHomeomorph.topologicalKrullDim_eq).trans
+      (Scheme.IsCurveOver.topologicalKrullDim_eq_one (X := R') ℂ)⟩
+  let := Φ.isRegular_rayBoundary ℂ hΦ ρ
+  let : TauCeti.AlgebraicGeometry.IsRegular R := .of_isOpenImmersion E.inv
   have : IsNoetherian R := Scheme.IsCurveOver.isNoetherian ℂ R
   have : R.IsProjectiveOver ℂ :=
     Scheme.IsProjectiveOver.of_isClosedImmersion ℂ (Φ.rayBoundaryIdeal hΦ ρ).subschemeι
@@ -120,7 +134,7 @@ private theorem orderedRestriction_mem_ker (c : Fin n → ℂˣ) (x : K) :
   have hd (L : LineBundleClass (Φ.rayBoundaryIdeal hΦ ρ).subscheme) :
       d (Additive.ofMul L) = eulerDegree ℂ L := by
     rw [eulerDegreeHom_apply, toMul_ofMul]
-  have ht : d (Additive.ofMul (pullback (ρ.boundaryComponentι hΦ)
+  have ht : d (Additive.ofMul (pullback (component[ρ])
         (pullback (subschemeι D) ((mark x).val.1).toMul))) =
       ∑ j, (if s j = ρ then 1 else 0) * (x : Fin n → ℤ) j := by
     have h := boundaryOrthogonalEquivChargeKernel_symm_fst_pairing hΦ s A x (Pi.single ρ 1)
@@ -129,7 +143,7 @@ private theorem orderedRestriction_mem_ker (c : Fin n → ℂˣ) (x : K) :
     simp only [rayDivisorToPicard_single, one_smul, Chow.intersectionBilinForm_apply,
       toMul_ofMul, Pi.single_apply] at h
     rw [hd, pullback_comp,
-      ρ.boundaryComponentι_subschemeι, ← intersectionNumber_def,
+      Φ.boundaryComponentι_comp_subschemeι_complexComparison, ← intersectionNumber_def,
       Fan.rayBoundaryIdeal_def]
     rw [← Chow.classIntersectionNumber_primeDivisorClass_eq_intersectionNumber ℂ hZ,
       Chow.classIntersectionNumber_comm]
@@ -137,8 +151,19 @@ private theorem orderedRestriction_mem_ker (c : Fin n → ℂˣ) (x : K) :
   -- The degree homomorphism adds the degrees of the tensor factors.
   rw [← hd]
   rw [pullback_mul, ofMul_mul, map_add, ht, ← pullbackHom_apply, map_prod, ofMul_prod, map_sum]
-  simp only [pullbackHom_apply, pullback_zpow, ofMul_zpow, map_zsmul,
-    hd, Ray.eulerDegree_pullback_internalCenter]
+  have hdeg (j : Fin n) : eulerDegree ℂ (pullback (component[ρ]) I[s j,c j]) =
+      if s j = ρ then -1 else 0 := by
+    let a := (s j).internalCenter b (c j)
+    have hL : I[s j,c j] =
+        pullback (eD).inv (LineBundleClass.mk a.property.toInvertibleSheaf) :=
+      (mk_toInvertibleSheaf_congr _ _ (comapEffectiveCartier_val (eD).inv a)).trans
+        (a.property.pullback_mk_toInvertibleSheaf (a.property.comap (eD).inv)).symm
+    have hover : E.inv ≫ R' ↘ S = R ↘ S := by
+      rw [← CategoryTheory.comp_over E.hom S, Iso.inv_hom_id_assoc]
+    rw [hL, pullback_comp, Φ.algebraicBoundaryComponentι_comp_boundarySubschemeComplexIso_inv,
+      ← pullback_comp, eulerDegree_pullback_of_isIso E.inv hover]
+    exact (s j).eulerDegree_pullback_internalCenter ℂ hΦ b ρ (c j)
+  simp only [pullbackHom_apply, pullback_zpow, ofMul_zpow, map_zsmul, hd, hdeg]
   rw [← Finset.sum_add_distrib]
   apply Finset.sum_eq_zero
   intro j _
@@ -239,8 +264,8 @@ theorem pairwise_disjoint_internalCenters_of_orderedBoundaryPeriod_injective {c 
   have hpair : (s j, c j) ≠ (s l, c l) := fun h ↦
     ne_center_of_orderedBoundaryPeriod_injective hΦ b s B hc hjl (congrArg Prod.fst h)
       (congrArg Prod.snd h)
-  simpa only [Scheme.IdealSheafData.map_id] using
-    (disjoint_support_map_internalCenter_iff b (𝟙 C) (s j) (s l) (c j) (c l)).mpr hpair
+  simpa only [comapEffectiveCartier_val, map_hom_eq_comap_inv] using
+    (disjoint_support_map_internalCenter_iff b (eD).hom (s j) (s l) (c j) (c l)).mpr hpair
 
 variable (r : ZMod a ≃ Φ.Ray)
   (hcomp : ∀ j, (Φ.boundaryIdeal inferInstance).subscheme.dualGraphVertexEquiv p (B.vertex j) =
@@ -341,14 +366,17 @@ variable {c : Fin n → ℂˣ} {X Y : Scheme}
   {D₀ : X.IdealSheafData} {d : ℕ} {T : QPainleve.BlowupTower X d Y}
   (hT : IsNodalBoundaryTower D₀ (X ↘ Spec (.of ℂ)) (𝟙 X) T)
   (e : Y ≅ (alongBoundary (Φ.boundaryIdeal inferInstance).subschemeι
-    (fun j ↦ (s j).internalCenter b (c j))).1)
+    (fun j ↦ comapEffectiveCartier (Φ.boundarySubschemeComplexIso inferInstance).inv
+      ((s j).internalCenter b (c j)))).1)
   (he : e.inv ≫ T.toBase ≫ (X ↘ Spec (.of ℂ)) =
     (alongBoundary (Φ.boundaryIdeal inferInstance).subschemeι
-      (fun j ↦ (s j).internalCenter b (c j))).2.toTower.toBase ≫
+      (fun j ↦ comapEffectiveCartier (Φ.boundarySubschemeComplexIso inferInstance).inv
+        ((s j).internalCenter b (c j)))).2.toTower.toBase ≫
       (Φ.algebraicRealization ↘ Spec (.of ℂ)))
   (hD : ((D₀.comap T.toBase).comap e.inv).support =
     (alongBoundary (Φ.boundaryIdeal inferInstance).subschemeι
-      (fun j ↦ (s j).internalCenter b (c j))).2.boundaryι.ker.support)
+      (fun j ↦ comapEffectiveCartier (Φ.boundarySubschemeComplexIso inferInstance).inv
+        ((s j).internalCenter b (c j)))).2.boundaryι.ker.support)
   [PrestableFamily (D₀.subscheme ↘ Spec (.of ℂ))]
   (hCartier : D₀.IsEffectiveCartier)
   (hgenus : ∀ v : irreducibleComponents (D₀.subscheme.singularLocus ℂ).blowup,
@@ -379,7 +407,8 @@ theorem markedBoundaryPeriod_eq_orderedBoundaryPeriod
     orderedRestriction_apply]
   refine pullback_toricBoundaryToBase_picardBoundaryOrthogonalEquivChargeKernel_symm (J[c]) e hD
     hΦ hdim s m (fun j ↦ b.detDualEquiv_self _) (fun j ↦ (s j).surjective_detCharacter b)
-    c (fun j ↦ (s j).internalCenter_val b (c j)) hT he x.toAdd (mark x.toAdd).val.1 ?_
+    c (fun j ↦ (s j).comapEffectiveCartier_internalCenter_val b (c j) (eD))
+    hT he x.toAdd (mark x.toAdd).val.1 ?_
   simpa only [Chow.intersectionBilinForm_apply] using
     boundaryOrthogonalEquivChargeKernel_symm_fst_pairing hΦ s A x.toAdd
 

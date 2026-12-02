@@ -15,6 +15,7 @@ import Mathlib.Analysis.Complex.Polynomial.Basic
 import QPainleve.AlgebraicGeometry.CartierDivisor.Support
 import QPainleve.SignedClusterModularGroup.Endpoint
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
+import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 
 /-!
 # Endpoint charges of toric presentations
@@ -81,7 +82,9 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   (c : Fin n → ℂˣ)
   (J : Fin n →
     {I : (Φ.boundaryIdeal inferInstance).subscheme.IdealSheafData // I.IsEffectiveCartier})
-  (hJ : ∀ j, (J j).val = ((s j).binomialCenterOnBoundary hdim (hm j) (hprim j) (c j)).ker)
+  (hJ : ∀ j, (J j).val =
+    ((s j).binomialCenterOnBoundary (k := ℂ) hdim (hm j) (hprim j) (c j) ≫
+      (Φ.boundarySubschemeComplexIso inferInstance).hom).ker)
   {X Y : Scheme} [X.Over (Spec (.of ℂ))] [X.IsProjectiveOver ℂ]
   [SmoothOfRelativeDimension 2 (X ↘ Spec (.of ℂ))]
   [rational : Scheme.IsRationalOver (X ↘ Spec (.of ℂ))]
@@ -236,7 +239,9 @@ theorem chargeIndex_bounds_of_internal_anticanonical_cycle
   intro e he hD
   exact chargeIndex_bounds_of_anticanonical_cycle hΦ hrank s m
     (fun _ ↦ b.detDualEquiv_self _) (fun j ↦ (s j).surjective_detCharacter b) c
-    (fun j ↦ (s j).internalCenter b (c j)) (fun j ↦ (s j).internalCenter_val b (c j))
+    (fun j ↦ comapEffectiveCartier (Φ.boundarySubschemeComplexIso inferInstance).inv
+      ((s j).internalCenter b (c j)))
+    (fun j ↦ (s j).comapEffectiveCartier_internalCenter_val b (c j) _)
     hT e he hD hc C hGram hspan hcan hδ
 
 /-- Equal exchange matrices in a common label order identify the labeled rays of a

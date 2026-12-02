@@ -53,9 +53,9 @@ local notation "pt" => IsLocalRing.closedPoint ℂ
 local notation "dim(" b ")" =>
   Eq.trans (finrank_eq_card_basis b) (Fintype.card_fin 2)
 local notation "center[" b "," ρ "," c "]" =>
-  Fan.Ray.binomialCenter ρ dim(b)
+  (Fan.Ray.binomialCenter ρ dim(b)
     (Basis.detDualEquiv_self b (Fan.Ray.primitiveGenerator ρ))
-    (Fan.Ray.surjective_detCharacter ρ b) c pt
+    (Fan.Ray.surjective_detCharacter ρ b) c ≫ Iso.hom (Fan.finiteFanSchemeComplexIso _)) pt
 local notation "C[" b "," e "," h "," r "," hr "]" => Fan.hirzebruchPicardBasis b e h r hr
 
 section Path

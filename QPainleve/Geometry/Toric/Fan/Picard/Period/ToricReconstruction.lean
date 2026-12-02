@@ -155,7 +155,7 @@ theorem exists_iso_of_signed_boundary_period_of_toric_presentations
       hΦ hΨ hc hc' u v hu hv Gaux hExc hStrict
   let e'' := e' ≪≫ t.symm
   let q' := e''.inv ≫ U.toBase
-  let boundaryIso := F.boundaryIso h₀ h₁
+  let boundaryIso := F.algebraicBoundaryIso h₀ h₁
   let g' := boundaryIso.hom ≫ g
   have heq : q' = t.hom ≫ q := by simp only [e'', q', Iso.trans_inv, Iso.symm_inv, Category.assoc]
   have hq' : q' ≫ (Y ↘ S) = π d ≫ base Φ := by

@@ -13,7 +13,10 @@ import Mathlib.Data.List.FinRange
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Reorder
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Split
+import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
+import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.Geometry.Toric.Fan.Smooth
+import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 
 /-!
 # Ordered internal blowups of a toric surface
@@ -32,51 +35,79 @@ Definition 1.2. The construction uses `Ray.binomialCenterOnBoundary` and
 public noncomputable section
 
 open AlgebraicGeometry CategoryTheory QPainleve.BlowupTower TauCeti.AlgebraicGeometry
+open Scheme.IdealSheafData
 
 namespace TauCeti.Toric.Fan
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {Φ : Fan i}
 
+variable [h₀ : Nonempty Φ.cones]
+
+local notation "boundary" => Φ.boundaryIdeal h₀
+local notation "comparison" => Φ.boundarySubschemeComplexIso h₀
+
 section BinomialCenters
 
-variable [Nonempty Φ.cones] {n : ℕ} (hdim : Module.finrank ℤ N = 2)
+variable {n : ℕ} (hdim : Module.finrank ℤ N = 2)
   (s : Fin n → Φ.Ray) (m : Fin n → N →+ ℤ)
   (hm : ∀ j, m j (s j).primitiveGenerator = 0) (hprim : ∀ j, Function.Surjective (m j))
   (c : Fin n → ℂˣ)
   (J : Fin n →
     {K : (Φ.boundaryIdeal inferInstance).subscheme.IdealSheafData // K.IsEffectiveCartier})
-  (hJ : ∀ j, (J j).val = ((s j).binomialCenterOnBoundary hdim (hm j) (hprim j) (c j)).ker)
+  (hJ : ∀ j, let q : Spec (.of ℂ) ⟶ (Φ.toricBoundaryIdeal ℂ h₀).subscheme :=
+      (s j).binomialCenterOnBoundary hdim (hm j) (hprim j) (c j)
+    (J j).val = (q ≫ (Φ.boundarySubschemeComplexIso h₀).hom).ker)
 
 include hJ in
 /-- An ordered family of binomial centers gives a tower of reduced closed point blowups. -/
 theorem isClosedPointTower_alongBoundary_binomialCenters :
     IsClosedPointTower Φ.algebraicRealization
       (alongBoundary (Φ.boundaryIdeal inferInstance).subschemeι J).2.toTower := by
-  apply isClosedPointTower_alongBoundary
-  intro j
-  rw [hJ j]
-  exact (s j).exists_closedPoint_ker_binomialCenterOnBoundary hdim (hm j) (hprim j) (c j)
+  refine isClosedPointTower_alongBoundary _ J (fun j ↦ ?_)
+  let q : Spec (.of ℂ) ⟶ (Φ.toricBoundaryIdeal ℂ h₀).subscheme :=
+    (s j).binomialCenterOnBoundary hdim (hm j) (hprim j) (c j)
+  let f : Spec (.of ℂ) ⟶ (boundary).subscheme := q ≫ (Φ.boundarySubschemeComplexIso h₀).hom
+  let : IsClosedImmersion q :=
+    (s j).isClosedImmersion_binomialCenterOnBoundary hdim (hm j) (hprim j) (c j)
+  have : IsClosedImmersion f := inferInstanceAs (IsClosedImmersion (q ≫ (comparison).hom))
+  let p := f (IsLocalRing.closedPoint ℂ)
+  have hp : Set.range f = {p} :=
+    Set.range_eq_singleton fun x ↦ congrArg f (Subsingleton.elim x _)
+  have hclosed : IsClosed ({p} : Set (boundary).subscheme) :=
+    hp ▸ f.isClosedEmbedding.isClosed_range
+  have hf : f.ker = ((boundary).subscheme.fromSpecResidueField p).ker :=
+    Scheme.Hom.ker_eq_ker_fromSpecResidueField f
+  exact ⟨p, hclosed, (hJ j).trans hf⟩
 
 end BinomialCenters
 
-variable [h₀ : Nonempty Φ.cones] (b : Module.Basis (Fin 2) ℤ N)
+variable (b : Module.Basis (Fin 2) ℤ N)
 
-local notation "boundary" => Φ.boundaryIdeal h₀
+local notation "center[" d "," ρ "," a "]" =>
+  comapEffectiveCartier (Iso.inv (comparison)) (Ray.internalCenter d ρ a)
+
 local notation "Pic(" X ")" => Additive (LineBundleClass X)
 local notation "rankTwo" => (Eq.trans (Module.finrank_eq_card_basis b) (Fintype.card_fin 2))
+
+private theorem disjoint_centers (ρ τ : Φ.Ray) (a d : ℂˣ)
+    (h : (ρ, a) ≠ (τ, d)) :
+    Disjoint ((center[b,ρ,a]).val.support : Set (boundary).subscheme)
+      ((center[b,τ,d]).val.support : Set (boundary).subscheme) := by
+  simpa only [comapEffectiveCartier_val, map_hom_eq_comap_inv] using
+    (disjoint_support_map_internalCenter_iff b (comparison).hom ρ τ a d).mpr h
 
 variable {n : ℕ} (s : Fin n → Φ.Ray) (c : Fin n → ℂˣ)
 
 /-- The ordered internal blowups with the indicated boundary rays and parameters.
 At each stage the center is the image of the original binomial point in the current boundary. -/
 def internalBlowupTower : Σ Y, WithBoundary (boundary).subschemeι n Y :=
-  alongBoundary (boundary).subschemeι fun j ↦ (s j).internalCenter b (c j)
+  alongBoundary (boundary).subschemeι fun j ↦ center[b,s j,c j]
 
 /-- The ordered model uses the determinant-character center ideals in the boundary tower. -/
 theorem internalBlowupTower_eq_alongBoundary :
     internalBlowupTower b s c =
-      alongBoundary (boundary).subschemeι (fun j ↦ (s j).internalCenter b (c j)) := (rfl)
+      alongBoundary (boundary).subschemeι (fun j ↦ center[b,s j,c j]) := (rfl)
 
 /-- Reversing the ordered basis and inverting the center parameters gives the same
 ordered tower with strict boundary. In particular the equality retains the order of
@@ -85,14 +116,15 @@ infinitely near centers. -/
 theorem internalBlowupTower_reindex_swap :
     internalBlowupTower (b.reindex (Equiv.swap 0 1)) s c⁻¹ =
       internalBlowupTower b s c := by
-  simp [internalBlowupTower_eq_alongBoundary]
+  simp only [internalBlowupTower_eq_alongBoundary, Pi.inv_apply, Ray.internalCenter_reindex_swap]
 
 /-- In any lattice basis the same ordered tower is obtained by reparametrizing its
 individual centers. Equality retains the intermediate blowups and the strict boundary. -/
 theorem exists_internalBlowupTower_eq_of_basis (d : Module.Basis (Fin 2) ℤ N) :
     ∃ a : Fin n → ℂˣ, internalBlowupTower d s a = internalBlowupTower b s c := by
   choose a ha using fun j ↦ (s j).exists_internalCenter_eq_of_basis d b (c j)
-  exact ⟨a, congrArg (alongBoundary (boundary).subschemeι) (funext ha)⟩
+  exact ⟨a, congrArg (alongBoundary (boundary).subschemeι)
+    (funext fun j ↦ congrArg (comapEffectiveCartier (comparison).inv) (ha j))⟩
 
 /-- The empty list of internal centers leaves the toric model unchanged. -/
 @[simp]
@@ -105,7 +137,7 @@ theorem internalBlowupTower_zero (s : Fin 0 → Φ.Ray) (c : Fin 0 → ℂˣ) :
 theorem internalBlowupTower_succ (s : Fin (n + 1) → Φ.Ray) (c : Fin (n + 1) → ℂˣ) :
     internalBlowupTower b s c =
       let P := internalBlowupTower b (s ∘ Fin.castSucc) (c ∘ Fin.castSucc)
-      let J := (s (Fin.last n)).internalCenter b (c (Fin.last n))
+      let J := center[b,s (Fin.last n),c (Fin.last n)]
       ⟨_, P.2.snoc J.val J.property⟩ :=
   alongBoundary_succ _ _
 
@@ -117,15 +149,19 @@ theorem exists_iso_internalBlowupTower_reindex (σ : Equiv.Perm (Fin n)) :
     let B := internalBlowupTower b (s ∘ σ) (c ∘ σ)
     ∃ e : A.1 ≅ B.1,
       e.hom ≫ B.2.toTower.toBase = A.2.toTower.toBase ∧ A.2.boundaryι ≫ e.hom = B.2.boundaryι := by
-  let J (j : Fin n) := (s j).internalCenter b (c j)
+  let J (j : Fin n) := center[b,s j,c j]
   have hd (a b' : Fin n) (hne : J a ≠ J b') :
       Disjoint ((J a).val.support : Set (boundary).subscheme) ((J b').val.support : Set _) := by
     have hpair : (s a, c a) ≠ (s b', c b') := by
       intro h
       apply hne
-      exact congrArg (fun p : Φ.Ray × ℂˣ ↦ p.1.internalCenter b p.2) h
-    simpa only [Scheme.IdealSheafData.map_id] using
-      (disjoint_support_map_internalCenter_iff b (𝟙 _) (s a) (s b') (c a) (c b')).mpr hpair
+      have hs := congrArg Prod.fst h
+      have hc := congrArg Prod.snd h
+      change s a = s b' at hs
+      change c a = c b' at hc
+      dsimp only [J]
+      rw [hs, hc]
+    exact disjoint_centers b (s a) (s b') (c a) (c b') hpair
   dsimp only
   rw [internalBlowupTower_eq_alongBoundary, internalBlowupTower_eq_alongBoundary]
   exact exists_iso_alongBoundary_perm_of_disjoint J (J ∘ σ) (σ.ofFn_comp_perm J).symm hd
@@ -137,7 +173,8 @@ theorem isClosedPointTower_internalBlowupTower :
   exact isClosedPointTower_alongBoundary_binomialCenters rankTwo s
     (fun j ↦ (b.detDualEquiv (s j).primitiveGenerator).toAddMonoidHom)
     (fun j ↦ b.detDualEquiv_self (s j).primitiveGenerator)
-    (fun j ↦ (s j).surjective_detCharacter b) c _ (fun j ↦ (s j).internalCenter_val b (c j))
+    (fun j ↦ (s j).surjective_detCharacter b) c _
+    (fun j ↦ (s j).comapEffectiveCartier_internalCenter_val b (c j) (comparison))
 
 /-- Ordered internal blowups of a regular toric surface form a smooth surface. -/
 theorem smoothOfRelativeDimension_internalBlowupTower (hΦ : Φ.IsRegular) :
@@ -229,11 +266,10 @@ theorem exists_iso_internalBlowupTower_move_to_front
         pullback e.hom (B.2.toTower.picardHom (a, x ∘ σ)).toMul =
           (A.2.toTower.picardHom (a, x)).toMul := by
   let D := Φ.boundaryIdeal inferInstance
-  let J (j : Fin (n + 1)) := (s j).internalCenter b (c j)
+  let J (j : Fin (n + 1)) := center[b,s j,c j]
   have hd (j : Fin (n + 1)) (hj : j < k) :
       Disjoint ((J j).val.support : Set D.subscheme) ((J k).val.support : Set D.subscheme) := by
-    simpa only [J, Scheme.IdealSheafData.map_id] using
-      (disjoint_support_map_internalCenter_iff b (𝟙 _) (s j) (s k) (c j) (c k)).mpr (h j hj)
+    exact disjoint_centers b (s j) (s k) (c j) (c k) (h j hj)
   dsimp only
   -- The type of the isomorphism depends on the two ordered models.
   let P (A B : Σ Y, WithBoundary D.subschemeι (n + 1) Y) : Prop :=
@@ -261,10 +297,10 @@ The comparison preserves the projection and the full Picard marking. -/
 theorem exists_iso_internalBlowupTower_split_at
     (k : Fin n.succ) (h : ∀ j < k, (s j, c j) ≠ (s k, c k))
     {I : Φ.algebraicRealization.IdealSheafData}
-    (hI : ((s k).internalCenter b (c k)).val.map (boundary).subschemeι = I)
+    (hI : (center[b,s k,c k]).val.map (boundary).subschemeι = I)
     {j : (boundary).subscheme ⟶ I.blowup} [IsClosedImmersion j]
     (hj : j ≫ I.blowupToBase = (boundary).subschemeι) :
-    let B := alongBoundary j (fun l ↦ (s (k.succAbove l)).internalCenter b (c (k.succAbove l)))
+    let B := alongBoundary j (fun l ↦ center[b,s (k.succAbove l),c (k.succAbove l)])
     ∃ e : (A).1 ≅ B.1,
       e.hom ≫ B.2.toTower.toBase ≫ I.blowupToBase = (A).2.toTower.toBase ∧
       (A).2.boundaryι ≫ e.hom = B.2.boundaryι ∧
@@ -273,13 +309,13 @@ theorem exists_iso_internalBlowupTower_split_at
           ((nil.snoc I).picardHom (a, fun _ ↦ x k), x ∘ k.succAbove)).toMul =
           ((A).2.toTower.picardHom (a, x)).toMul := by
   let σ := Fin.cons (α := fun _ ↦ Fin (n + 1)) k k.succAbove
-  let J := fun l ↦ (s (k.succAbove l)).internalCenter b (c (k.succAbove l))
-  let J₀ := (s k).internalCenter b (c k)
+  let J := fun l ↦ center[b,s (k.succAbove l),c (k.succAbove l)]
+  let J₀ := center[b,s k,c k]
   have hmodel : internalBlowupTower b (s ∘ σ) (c ∘ σ) =
       alongBoundary (boundary).subschemeι (Fin.cons J₀ J) := by
     rw [internalBlowupTower_eq_alongBoundary]
     exact congrArg (alongBoundary (boundary).subschemeι)
-      (Fin.comp_cons (fun l ↦ (s l).internalCenter b (c l)) k k.succAbove)
+      (Fin.comp_cons (fun l ↦ center[b,s l,c l]) k k.succAbove)
   have hmove := exists_iso_internalBlowupTower_move_to_front b s c k h
   dsimp only at hmove
   rw [hmodel] at hmove

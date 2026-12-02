@@ -13,7 +13,8 @@ public import QPainleve.Geometry.Toric.Fan.Smooth
 
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import QPainleve.Geometry.Toric.Fan.Boundary.InternalCenter
-import QPainleve.Geometry.Toric.Fan.Boundary.ProjectiveLine
+import QPainleve.AlgebraicGeometry.Scheme.LocalDimension
+import TauCeti.AlgebraicGeometry.Curves.Basic
 
 /-!
 # First base orders on a toric boundary curve
@@ -58,9 +59,19 @@ theorem sum_first_base_orders_le_ray_degree {Y : Scheme} {n : ℕ} {T : BlowupTo
       intersectionBilinForm ℂ X a ((Φ.rayDivisorToPicard hΦ) (Pi.single ρ 1)) := by
   intro hdim
   let := hdim
-  let : TauCeti.AlgebraicGeometry.IsRegular (C).subscheme := Φ.isRegular_rayBoundary hΦ ρ
-  let : (C).subscheme.IsCurveOver ℂ := ρ.isCurveOver_boundaryComponent hΦ d₂
-    (b.detDualEquiv_self ρ.primitiveGenerator) (ρ.surjective_detCharacter b)
+  let := Φ.isRegular_rayBoundary ℂ hΦ ρ
+  let : TauCeti.AlgebraicGeometry.IsRegular (C).subscheme :=
+    TauCeti.AlgebraicGeometry.IsRegular.of_isOpenImmersion
+      (Φ.rayDivisorSubschemeComplexIso hΦ ρ).inv
+  have hdimC : topologicalKrullDim (C).subscheme = 1 := by
+    rw [Φ.rayBoundaryIdeal_def hΦ ρ]
+    exact topologicalKrullDim_vanishingIdeal_subscheme ℂ
+      (topologicalKrullDim_eq_of_smoothOfRelativeDimension (X ↘ S) (n := 2)) _
+  let : IsProper Φ.algebraicRealizationStructureMap := by
+    rw [← Φ.algebraicRealization_over]
+    infer_instance
+  let : (C).subscheme.IsCurveOver ℂ := Scheme.isCurveOver_iff.mpr
+    ⟨inferInstance, inferInstance, hdimC⟩
   have hC := Φ.isEffectiveCartier_rayBoundaryIdeal hΦ ρ
   let := Φ.uniqueFactorizationMonoid_stalk_algebraicRealization hΦ
   have hdimX := topologicalKrullDim_eq_of_smoothOfRelativeDimension (X ↘ S) (n := 2)

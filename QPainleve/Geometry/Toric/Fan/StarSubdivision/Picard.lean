@@ -111,7 +111,7 @@ theorem IsSubdivision.pullback_rayDivisorToPicard_single_of_pointBlowup
   have h := pullback_rayDivisorToPicard_single_of_closedPoint s hΦ hΨ hN
     (Φ.isClosed_singleton_distinguishedPoint σ) ρ hI e he
   dsimp only at h
-  rw [Φ.stalkOrder_rayBoundaryIdeal_distinguishedPoint hΦ] at h
+  rw [Φ.stalkOrder_rayBoundaryIdeal_distinguishedPoint_complexComparison hΦ] at h
   split_ifs at h ⊢ <;> simpa only [ENat.toNat_one, ENat.toNat_zero, one_nsmul, zero_nsmul,
     one_zsmul, zero_zsmul] using h
 

@@ -9,6 +9,7 @@ public import QPainleve.Geometry.Toric.Fan.Mutation.Factorization
 public import QPainleve.Geometry.Toric.Fan.Picard.Mutation.Pivot
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Split
+import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.Geometry.Toric.Fan.Picard.Mutation.Geometric
 
 /-!
@@ -30,6 +31,7 @@ public section
 open AlgebraicGeometry CategoryTheory PointedCone
 open QPainleve.BlowupTower TauCeti.AlgebraicGeometry
 open LineBundleClass
+open Scheme.IdealSheafData
 
 namespace TauCeti.Toric.Fan
 
@@ -53,8 +55,11 @@ variable {n : ℕ}
 
 local notation "targetModel(" t "," d ")" =>
   internalBlowupTower (h₀ := hΨ₀) b (Fin.cons reverseRay t) (Fin.cons c⁻¹ d)
+local notation "center[" τ "," a "]" =>
+  comapEffectiveCartier (Iso.inv (Fan.boundarySubschemeComplexIso (Ψ) hΨ₀))
+    (Ray.internalCenter (h₀ := hΨ₀) b τ a)
 local notation "targetTail(" t "," d ")" =>
-  alongBoundary (j₁) (fun l ↦ Ray.internalCenter (h₀ := hΨ₀) b (t l) (d l))
+  alongBoundary (j₁) (fun l ↦ center[t l,d l])
 
 omit hΦ₀ in
 private theorem exists_iso_targetModel_targetTail (t : Fin n → (Ψ).Ray) (d : Fin n → ℂˣ) :
@@ -66,12 +71,13 @@ private theorem exists_iso_targetModel_targetTail (t : Fin n → (Ψ).Ray) (d : 
         ((P₁).picardHom (a, fun _ ↦ z), x)).toMul =
           ((targetModel(t,d)).2.toTower.picardHom (a, Fin.cons z x)).toMul := by
   let : Nonempty (Ψ).cones := hΨ₀
-  let J := Ray.internalCenter (h₀ := hΨ₀) b (reverseRay) c⁻¹
+  let J := center[reverseRay,c⁻¹]
   have hJ : J.val.map ((Ψ).boundaryIdeal hΨ₀).subschemeι = I₁ := by
-    rw [Ray.mutationTargetCenterIdeal_eq]
-    exact Ray.map_internalCenter_subschemeι b _ _
+    dsimp only [J]
+    rw [Ray.mutationTargetCenterIdeal_eq, comapEffectiveCartier_val,
+      ← map_hom_eq_comap_inv, Ray.map_internalCenter_subschemeι_complexComparison]
   let D := (Ψ).boundaryIdeal hΨ₀
-  let K := fun l : Fin n ↦ Ray.internalCenter (h₀ := hΨ₀) b (t l) (d l)
+  let K := fun l : Fin n ↦ center[t l,d l]
   have hmodel : targetModel(t,d) = alongBoundary D.subschemeι (Fin.cons J K) := by
     rw [internalBlowupTower_eq_alongBoundary]
     congr 1

@@ -49,7 +49,8 @@ theorem HirzebruchQuadricPreparation.exists_binomialCenter_on_retained_fiber
       (∀ j, (ρ j).primitiveGenerator = b 1) ∧
       ∀ j, IsPullback x (𝟙 S) π[P.common_model j]
         ((ρ j).binomialCenter ((Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2))
-          (b.detDualEquiv_self _) ((ρ j).surjective_detCharacter b) c) := by
+          (b.detDualEquiv_self _) ((ρ j).surjective_detCharacter b) c ≫
+            (P.model j).finiteFanSchemeComplexIso.hom) := by
   classical
   have hr (j : Fin (e + 1)) :
       b 1 ∈ Set.range (Ray.primitiveGenerator (Phi := P.model j)) := by
@@ -58,8 +59,8 @@ theorem HirzebruchQuadricPreparation.exists_binomialCenter_on_retained_fiber
   choose ρ hρ using hr
   let τ := (P.common_model 0).liftRay (ρ 0)
   let hdim := (Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)
-  refine ⟨ρ, τ.binomialCenter hdim (b.detDualEquiv_self _) (τ.surjective_detCharacter b) c,
-    hρ, fun j ↦ ?_⟩
+  refine ⟨ρ, τ.binomialCenter hdim (b.detDualEquiv_self _) (τ.surjective_detCharacter b) c ≫
+    P.common.finiteFanSchemeComplexIso.hom, hρ, fun j ↦ ?_⟩
   have hτ : τ = (P.common_model j).liftRay (ρ j) := by
     apply Ray.primitiveGenerator_injective
     rw [(P.common_model 0).primitiveGenerator_liftRay,

@@ -28,8 +28,9 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 
 local notation "S" => Spec (CommRingCat.of ℂ)
 local notation "center" t:arg => (fun j : Fin r ↦ t (ofAdd (Pi.single j 1)))
-local notation "J[" t "]" =>
-  (fun j : Fin r ↦ Ray.internalCenter b (s j) (t (ofAdd (Pi.single j 1))))
+local notation "centerIso" => Φ.boundarySubschemeComplexIso inferInstance
+local notation "J[" t "]" => (fun j : Fin r ↦ comapEffectiveCartier (Iso.inv centerIso)
+  (Ray.internalCenter b (s j) (t (ofAdd (Pi.single j 1)))))
 local notation "M" t:arg => internalBlowupTower b s (center t)
 local notation "π" t:arg => toBase (WithBoundary.toTower (Sigma.snd (M t)))
 local notation "ι" t:arg => WithBoundary.boundaryι (Sigma.snd (M t))
@@ -46,7 +47,8 @@ local notation "hModel[" t "]" => isClosedPointTower_alongBoundary_binomialCente
   rankTwo s (fun j ↦ LinearMap.toAddMonoidHom (b.detDualEquiv (Ray.primitiveGenerator (s j))))
     (fun j ↦ b.detDualEquiv_self (Ray.primitiveGenerator (s j)))
     (fun j ↦ Ray.surjective_detCharacter (s j) b) (center t) (J[t])
-    (fun j ↦ Ray.internalCenter_val b (s j) (t (ofAdd (Pi.single j 1))))
+    (fun j ↦ Ray.comapEffectiveCartier_internalCenter_val
+      b (s j) (t (ofAdd (Pi.single j 1))) centerIso)
 
 /-- Transport the specified contraction and its Picard coordinates to the presentation
 used to define the marked boundary period. -/

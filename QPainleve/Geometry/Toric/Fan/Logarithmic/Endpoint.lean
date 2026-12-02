@@ -9,6 +9,7 @@ public import QPainleve.Geometry.Toric.Fan.Logarithmic.Comparison
 public import QPainleve.Geometry.Toric.Fan.Picard.Reindex
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Ramification
+import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.Morphisms.Modification.IsoLocus
 import QPainleve.AlgebraicGeometry.RationalMap.Composition.Basic
@@ -52,20 +53,25 @@ variable [h₀ : Nonempty Φ.cones]
 
 local notation "D" => Scheme.IdealSheafData.subscheme (Φ.boundaryIdeal h₀)
 
+local notation "eD" => Φ.boundarySubschemeComplexIso h₀
+local notation "center[" r "," c "]" =>
+  Subtype.val (comapEffectiveCartier (Iso.inv (eD)) (Ray.internalCenter b r c))
+
 private theorem center_eq_iff {r s : Φ.Ray} {c d : ℂˣ} {p q : D}
     (hp : IsClosed ({p} : Set D))
-    (hr : (r.internalCenter b c).val = ((D).fromSpecResidueField p).ker)
-    (hs : (s.internalCenter b d).val = ((D).fromSpecResidueField q).ker) :
+    (hr : center[r,c] = ((D).fromSpecResidueField p).ker)
+    (hs : center[s,d] = ((D).fromSpecResidueField q).ker) :
     p = q ↔ (r, c) = (s, d) := by
   constructor
   · rintro rfl
     by_contra h
-    have hdis := (disjoint_support_map_internalCenter_iff b (𝟙 D) r s c d).mpr h
-    simp only [map_id, hr, hs, (D).support_ker_fromSpecResidueField_of_isClosed hp] at hdis
+    have hdis := (disjoint_support_map_internalCenter_iff b (eD).hom r s c d).mpr h
+    simp only [map_hom_eq_comap_inv, ← comapEffectiveCartier_val, hr, hs,
+      (D).support_ker_fromSpecResidueField_of_isClosed hp] at hdis
     exact Set.disjoint_left.mp hdis (Set.mem_singleton p) (Set.mem_singleton p)
   · intro h
     apply Scheme.ker_fromSpecResidueField_inj.mp
-    exact hr.symm.trans ((congrArg (fun a : Φ.Ray × ℂˣ ↦ (a.1.internalCenter b a.2).val) h)
+    exact hr.symm.trans ((congrArg (fun a : Φ.Ray × ℂˣ ↦ center[a.1,a.2]) h)
       |>.trans hs)
 
 private theorem exists_reindex_centers_of_internalBlowupTower_iso (hΦ : Φ.IsRegular)
@@ -77,10 +83,8 @@ private theorem exists_reindex_centers_of_internalBlowupTower_iso (hΦ : Φ.IsRe
       (∀ j, (s j, d j) = (r (σ j), c (σ j))) ∧
       ∀ a b, a < b → (s a, d a) = (s b, d b) → σ a < σ b := by
   have hCenter (ρ : Φ.Ray) (t : ℂˣ) : ∃ p : D, IsClosed ({p} : Set D) ∧
-      (ρ.internalCenter b t).val = ((D).fromSpecResidueField p).ker := by
-    rw [Ray.internalCenter_val]
-    exact ρ.exists_closedPoint_ker_binomialCenterOnBoundary rankTwo (b.detDualEquiv_self _)
-      (ρ.surjective_detCharacter b) t
+      center[ρ,t] = ((D).fromSpecResidueField p).ker := by
+    simpa only [comapEffectiveCartier_val] using ρ.exists_closedPoint_internalCenter_of_iso b t (eD)
   choose p hp hJ using fun j ↦ hCenter (r j) (c j)
   choose q hq hK using fun j ↦ hCenter (s j) (d j)
   let : SmoothOfRelativeDimension 2 (X[Φ] ↘ S) :=

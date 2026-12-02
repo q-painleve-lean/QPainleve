@@ -7,6 +7,7 @@ module
 
 public import QPainleve.Geometry.Toric.Fan.Boundary.InternalCenter
 public import QPainleve.Geometry.Toric.Fan.Mutation.Complement
+import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 
 /-!
@@ -67,10 +68,9 @@ private theorem centerEval_toPoint (d : ℂˣ) :
         Φ.additiveAffineToricChartι ρ.toCone =
       ρ.binomialCenter rankTwo (m := χ(u))
         (by simpa only [LinearMap.toAddMonoidHom_coe] using b.detDualEquiv_self u)
-        (ρ.surjective_detCharacter b) d := by
-  rw [additiveAffineToricChartι_def, Ray.binomialCenter_def, ← Spec.map_comp_assoc,
-    ← CommRingCat.ofHom_comp]
-  rfl
+        (ρ.surjective_detCharacter b) d ≫ Φ.finiteFanSchemeComplexIso.hom := by
+  rw [Ray.binomialCenter_def, Category.assoc, Φ.affineChartι_finiteFanSchemeComplexIso_hom,
+    affineToricSchemeIsoAddMonoidAlgebraSpec_inv_left, additiveAffineToricChartι_def]
 
 private def centerEvalOnCone (d : ℂˣ) (σ : Φ.cones) (hσ : σ = ρ.toCone) :
     R(σ) →ₐ[ℂ] ℂ :=
@@ -87,7 +87,7 @@ private theorem centerEvalOnCone_toPoint (d : ℂˣ) (σ : Φ.cones) (hσ : σ =
     Spec.map (CommRingCat.ofHom (centerEvalOnCone b ρ d σ hσ).toRingHom) ≫
         Φ.additiveAffineToricChartι σ =
       ρ.binomialCenter rankTwo (b.detDualEquiv_self u)
-        (ρ.surjective_detCharacter b) d := by
+        (ρ.surjective_detCharacter b) d ≫ Φ.finiteFanSchemeComplexIso.hom := by
   subst σ
   exact centerEval_toPoint b ρ d
 
@@ -308,9 +308,9 @@ theorem exists_binomialCenter_mutationComplementIso (hprim : IsPrimitive v)
     (hsame : u = v → d ≠ c) (hopp : u = -v → d * c ≠ 1) :
     ∃ p : Spec (.of ℂ) ⟶ (U₀).toScheme,
       p ≫ (U₀).ι = ρ.binomialCenter rankTwo (m := χ(u)) (b.detDualEquiv_self u)
-        (ρ.surjective_detCharacter b) d ∧
+        (ρ.surjective_detCharacter b) d ≫ Φ.finiteFanSchemeComplexIso.hom ∧
       p ≫ (E).hom ≫ (U₁).ι = (τ).binomialCenter rankTwo (m := χ(u')) (b.detDualEquiv_self u')
-        ((τ).surjective_detCharacter b) movedParameter := by
+        ((τ).surjective_detCharacter b) movedParameter ≫ (Ψ).finiteFanSchemeComplexIso.hom := by
   have hf := centerEval_pivotBinomial_ne_zero b ρ c d hprim hsame hopp
   let f := localizedCenterEval b ρ c d hf
   refine ⟨Spec.map (CommRingCat.ofHom f.toRingHom) ≫
@@ -341,9 +341,11 @@ the points with ruling coordinate `-c⁻¹`. The formula applies to every other 
 noncollision assumption. -/
 theorem mutationComplementIso_transports_internal_centers (hprim : IsPrimitive v)
     (hsame : u = v → d ≠ c) (hopp : u = -v → d * c ≠ 1) :
-    (((τ).internalCenter (h₀ := hΨ) b movedParameter).val.map
-        ((Ψ).boundaryIdeal hΨ).subschemeι).comap ((E).hom ≫ (U₁).ι) =
-      ((ρ.internalCenter (h₀ := hΦ) b d).val.map (Φ.boundaryIdeal hΦ).subschemeι).comap (U₀).ι := by
+    ((((τ).internalCenter (h₀ := hΨ) b movedParameter).val.map
+        ((Ψ).toricBoundaryIdeal ℂ hΨ).subschemeι).map
+          (Ψ).finiteFanSchemeComplexIso.hom).comap ((E).hom ≫ (U₁).ι) =
+      (((ρ.internalCenter (h₀ := hΦ) b d).val.map (Φ.toricBoundaryIdeal ℂ hΦ).subschemeι).map
+        Φ.finiteFanSchemeComplexIso.hom).comap (U₀).ι := by
   obtain ⟨p, hp, hp'⟩ :=
     exists_binomialCenter_mutationComplementIso b ρ hv hpos hneg c d hprim hsame hopp
   let : Nonempty Φ.cones := hΦ
@@ -352,7 +354,8 @@ theorem mutationComplementIso_transports_internal_centers (hprim : IsPrimitive v
     (ρ.surjective_detCharacter b) d
   have := (τ).isClosedImmersion_binomialCenter rankTwo (b.detDualEquiv_self u')
     ((τ).surjective_detCharacter b) movedParameter
-  rw [Ray.map_internalCenter_subschemeι, Ray.map_internalCenter_subschemeι]
+  rw [Ray.map_internalCenter_subschemeι, Ray.map_internalCenter_subschemeι,
+    Scheme.IdealSheafData.map_ker, Scheme.IdealSheafData.map_ker]
   have sourceSquare := IsPullback.of_vert_isIso_mono
     (fst := p) (snd := 𝟙 _) (f := (U₀).ι) (g := _)
       ⟨by simpa only [Category.id_comp] using hp⟩

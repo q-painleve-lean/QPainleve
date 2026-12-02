@@ -54,7 +54,9 @@ local notation "hv" => Fan.Ray.primitiveGenerator_ne_zero ρ
 local notation "hp" => Fan.Ray.hull_primitiveGenerator_mem ρ
 local notation "rankTwo" => Eq.trans (Module.finrank_eq_card_basis b) (Fintype.card_fin 2)
 local notation "center" =>
-  Fan.Ray.binomialCenter ρ rankTwo (b.detDualEquiv_self v) (Fan.Ray.surjective_detCharacter ρ b) c
+  (Fan.Ray.binomialCenter ρ rankTwo (b.detDualEquiv_self v)
+    (Fan.Ray.surjective_detCharacter ρ b) c ≫
+    Iso.hom (Fan.finiteFanSchemeComplexIso Φ))
 local notation "C" => Fan.hirzebruchPicardBasis b 1 hΦ r hr
 
 variable (hρ : ρ = r 2)

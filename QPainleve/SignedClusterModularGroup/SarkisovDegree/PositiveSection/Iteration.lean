@@ -62,8 +62,8 @@ local notation "pt" => (IsLocalRing.closedPoint ℂ : S)
 local notation "coordPoint[" j "]" => projectiveLine.polynomialPoint ℂ (RingHom.id ℂ) j 0
 local notation "fiberRay[" r "," j "]" => r ((![1, 3] : Fin 2 → Fin 4) j)
 local notation "center[" b "," ρ "," c "]" =>
-  Fan.Ray.binomialCenter ρ rankTwo[b] (Basis.detDualEquiv_self b (Fan.Ray.primitiveGenerator ρ))
-    (Fan.Ray.surjective_detCharacter ρ b) c pt
+  (Fan.Ray.binomialCenter ρ rankTwo[b] (Basis.detDualEquiv_self b (Fan.Ray.primitiveGenerator ρ))
+    (Fan.Ray.surjective_detCharacter ρ b) c ≫ Iso.hom (Fan.finiteFanSchemeComplexIso _)) pt
 local notation "obj[" F "," A "]" => @Prefunctor.obj _ sarkisovQuiver _ sarkisovQuiver F A
 local notation "mapPath[" F "," p "]" =>
   @Prefunctor.mapPath _ sarkisovQuiver _ sarkisovQuiver F _ _ p

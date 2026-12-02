@@ -54,10 +54,11 @@ local notation "H" => mk (Proj.symmetricAlgebraTwistingBundle ℂ (Fin 3 → ℂ
 local notation "C" => Fan.hirzebruchPicardBasis b e hΦ r hr
 local notation "d₂" => Eq.trans (finrank_eq_card_basis b) (Fintype.card_fin 2)
 local notation "D" => Φ.boundaryIdeal hc.nonempty_cones
-local notation "p[" d "," ρ "," c "]" => Fan.Ray.binomialCenter ρ
+local notation "p[" d "," ρ "," c "]" => (Fan.Ray.binomialCenter ρ
   (Eq.trans (finrank_eq_card_basis d) (Fintype.card_fin 2))
   (Basis.detDualEquiv_self d (Fan.Ray.primitiveGenerator ρ))
-  (Fan.Ray.surjective_detCharacter ρ d) c (IsLocalRing.closedPoint ℂ)
+  (Fan.Ray.surjective_detCharacter ρ d) c ≫
+    Iso.hom (Fan.finiteFanSchemeComplexIso Φ)) (IsLocalRing.closedPoint ℂ)
 local notation "p[" ρ "," c "]" => p[b,ρ,c]
 local notation "fiberRay[" t "]" => r ((![1, 3] : Fin 2 → Fin 4) t)
 
@@ -103,7 +104,9 @@ private theorem baseCenter_hirzebruch_cases
     hcorner | ⟨_, a, ha, _⟩
   · exact Or.inl hcorner
   obtain ⟨k, hk⟩ := r.surjective a.1
-  rw [Fan.Ray.map_internalCenter_subschemeι, Scheme.Hom.ker_eq_ker_fromSpecResidueField,
+  let := hc.nonempty_cones
+  rw [Scheme.IdealSheafData.map_comp, Fan.Ray.map_internalCenter_subschemeι_complexComparison,
+    Scheme.Hom.ker_eq_ker_fromSpecResidueField,
     Scheme.ker_fromSpecResidueField_inj] at ha
   have hp := ha.symm
   rw [← hk] at hp
@@ -200,7 +203,7 @@ theorem eq_of_high_base_orders_on_hirzebruch_fiber :
   let ρ := fiberRay[t]
   have hjs : hT.baseCenter j ∈ (Φ.rayBoundaryIdeal hΦ ρ).support := by
     rw [hj]
-    exact (ρ.binomialCenter_mem_support_sdiff_colon hΦ d₂
+    exact (ρ.binomialCenter_mem_support_sdiff_colon_complexComparison hΦ d₂
       (b.detDualEquiv_self ρ.primitiveGenerator) (ρ.surjective_detCharacter b) c).1
   have hp := hT.baseCenter_eq_of_high_base_orders_on_hirzebruch_fiber b e hΦ hc r hr g hg
     t hjs hk hjhigh hkhigh
@@ -246,7 +249,8 @@ theorem opposite_hirzebruch_fiber_le_of_high_corner
     rw [(s 1).toCone_le_iff, hcone, congrFun hs (1 : Fin 4)]
     exact subset_hull ⟨1, rfl⟩
   rcases hfiber with he | he
-  · have hmem := (Φ.distinguishedPoint_mem_support_rayBoundaryIdeal_iff hΦ σ (r 1)).mpr
+  · have hmem := (Φ.distinguishedPoint_mem_support_rayBoundaryIdeal_iff_complexComparison
+      hΦ σ (r 1)).mpr
       (he ▸ hface)
     exact (hne (hT.eq_of_high_base_orders_on_hirzebruch_fiber b e hΦ hc r hr g hg
       hlog 0 c hj (hk.symm ▸ hmem) hjhigh hkhigh).symm).elim
@@ -282,7 +286,7 @@ theorem exists_first_high_baseCenter_of_high_base_order_on_hirzebruch_fiber :
   let := hnoeth
   obtain ⟨l, hl, hfirst, hle⟩ := hT.exists_first_baseCenter_ge_of_plane_resolution g hg k
   have hmem (a : ℂˣ) : p[r 1,a] ∈ (Φ.rayBoundaryIdeal hΦ (r 1)).support :=
-    ((r 1).binomialCenter_mem_support_sdiff_colon hΦ d₂
+    ((r 1).binomialCenter_mem_support_sdiff_colon_complexComparison hΦ d₂
       (b.detDualEquiv_self (r 1).primitiveGenerator) ((r 1).surjective_detCharacter b) a).1
   have havoid : hT.baseCenter l ∉ (Φ.rayBoundaryIdeal hΦ (r 1)).support := by
     intro h
@@ -329,7 +333,7 @@ theorem exists_fiber_embedding_of_hirzebruch_high_base_orders
   have hunique {j l : A} {a : ℂˣ} (h : hT.baseCenter l = p[fiberRay[t j],a]) : j = l := by
     let ρ := fiberRay[t j]
     have hs : hT.baseCenter l ∈ (Φ.rayBoundaryIdeal hΦ ρ).support := h.symm ▸
-      (ρ.binomialCenter_mem_support_sdiff_colon hΦ d₂
+      (ρ.binomialCenter_mem_support_sdiff_colon_complexComparison hΦ d₂
         (b.detDualEquiv_self ρ.primitiveGenerator) (ρ.surjective_detCharacter b) a).1
     exact Subtype.ext (hT.eq_of_high_base_orders_on_hirzebruch_fiber b e hΦ hc r hr g hg
       hlog (t j) (c j) (hp j) hs (hhigh j) (hhigh l))
@@ -415,6 +419,9 @@ theorem hirzebruch_high_baseCenter_cases :
     Fan.exists_hirzebruch_picardBasis_of_fiber b e r hr hΦ (fiber j)
   obtain ⟨a, ha⟩ := (s 1).exists_binomialCenter_eq_of_basis d b c
   refine ⟨hle, hfirst, ⟨c, hj⟩, d, s, hs, a, h₁, ?_, hpic⟩
-  rw [hj, ← h₁, ← ha]
+  have hh := congrArg (fun q : S ⟶ Φ.finiteFanScheme ℂ ↦
+    (q ≫ Φ.finiteFanSchemeComplexIso.hom) (IsLocalRing.closedPoint ℂ)) ha
+  rw [hj, ← h₁]
+  exact hh.symm
 
 end QPainleve.BlowupTower.IsClosedPointTower

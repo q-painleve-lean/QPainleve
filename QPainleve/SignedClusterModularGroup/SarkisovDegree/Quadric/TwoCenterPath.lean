@@ -53,7 +53,8 @@ local notation "H" => mk (Proj.symmetricAlgebraTwistingBundle ℂ (Fin 3 → ℂ
 local notation "rankTwo" => Eq.trans (finrank_eq_card_basis b) (Fintype.card_fin 2)
 local notation "center[" u "," c "]" =>
   (Fan.Ray.binomialCenter u rankTwo (b.detDualEquiv_self (Fan.Ray.primitiveGenerator u))
-    (Fan.Ray.surjective_detCharacter u b) c) (IsLocalRing.closedPoint ℂ)
+    (Fan.Ray.surjective_detCharacter u b) c ≫ Iso.hom (Fan.finiteFanSchemeComplexIso _))
+      (IsLocalRing.closedPoint ℂ)
 
 local notation "ρ" => r 0
 local notation "hv" => Fan.Ray.primitiveGenerator_ne_zero (ρ)

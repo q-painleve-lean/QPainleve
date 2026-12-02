@@ -127,9 +127,10 @@ local notation "μ[" Δ "," r "," h "]" =>
 local notation "Hμ" => H.mutation b (H.primitiveGenerator_liftRay ρ)
   ρ.primitiveGenerator_ne_zero (Ray.primitiveGenerator_ne_zero σ)
   ρ.hull_primitiveGenerator_mem hOpp (Ray.hull_primitiveGenerator_mem σ) hOpp'
-local notation "center[" r "]" => Ray.binomialCenter r rankTwo
-  (b.detDualEquiv_self (Ray.primitiveGenerator r)) (Ray.surjective_detCharacter r b) c
-local notation "p[" r "]" => (center[r]) (IsLocalRing.closedPoint ℂ)
+local notation "center[" Δ "," r "]" => Ray.binomialCenter r rankTwo
+  (b.detDualEquiv_self (Ray.primitiveGenerator r)) (Ray.surjective_detCharacter r b) c ≫
+    Iso.hom (Fan.finiteFanSchemeComplexIso Δ)
+local notation "p[" Δ "," r "]" => (center[Δ,r]) (IsLocalRing.closedPoint ℂ)
 
 variable {n : ℕ} {Z : Scheme} {T : BlowupTower X[Ω] n Z}
   (hT : IsClosedPointTower X[Ω] T) (hΦ : Φ.IsRegular) (hΩ : Ω.IsRegular)
@@ -143,7 +144,7 @@ private theorem liftRayCenter_mem_range_of_resolves (r : Z ⟶ X[M[Φ,ρ,hOpp]])
     letI : IsIntegral Z := hT.isIntegral s[Ω]
     letI : IsModification T.toBase := hT.isModification_of_smoothOfRelativeDimension_two s[Ω]
     (T.toBase ≫ π[H]).toRationalMap.comp μ[Φ,ρ,hOpp] = r.toRationalMap →
-      p[σ] ∈ Set.range hT.baseCenter := by
+      p[Ω,σ] ∈ Set.range hT.baseCenter := by
   let : Nonempty Ω.cones := ⟨(σ).toCone⟩
   let : Nonempty Φ.cones := ⟨ρ.toCone⟩
   let : SmoothOfRelativeDimension 2 s[Ω] :=
@@ -153,20 +154,20 @@ private theorem liftRayCenter_mem_range_of_resolves (r : Z ⟶ X[M[Φ,ρ,hOpp]])
   have : Surjective T.toBase := hT.surjective s[Ω]
   have : IsProper (π[H]) :=
     (H.isModification_algebraicMap hΦ hΩ inferInstance rankTwo).toIsProper
-  have hloc : p[ρ] ∈ (π[H]).isoLocus := H.range_binomialCenter_subset_isoLocus ρ rankTwo
+  have hloc : p[Φ,ρ] ∈ (π[H]).isoLocus := H.range_binomialCenter_subset_isoLocus ρ rankTwo
     (b.detDualEquiv_self ρ.primitiveGenerator) (ρ.surjective_detCharacter b) c
     (Set.mem_range_self _)
-  have hp : (π[H]) p[σ] = p[ρ] := calc
-    _ = ((center[σ]) ≫ π[H]) (IsLocalRing.closedPoint ℂ) :=
-      (Scheme.Hom.comp_apply (center[σ]) (π[H]) _).symm
-    _ = p[ρ] := congrArg (fun f : Spec (.of ℂ) ⟶ X[Φ] ↦ f (IsLocalRing.closedPoint ℂ))
+  have hp : (π[H]) p[Ω,σ] = p[Φ,ρ] := calc
+    _ = ((center[Ω,σ]) ≫ π[H]) (IsLocalRing.closedPoint ℂ) :=
+      (Scheme.Hom.comp_apply (center[Ω,σ]) (π[H]) _).symm
+    _ = p[Φ,ρ] := congrArg (fun f : Spec (.of ℂ) ⟶ X[Φ] ↦ f (IsLocalRing.closedPoint ℂ))
       (H.binomialCenter_liftRay_comp_algebraicMap ρ b c)
   intro hr
   have hcoarse := ρ.mutationSourceCenter_mem_centre_of_resolves b hOpp c (T.toBase ≫ π[H]) r hr
   rw [Scheme.Hom.centre_comp] at hcoarse
   obtain ⟨z, hz, hzρ⟩ := hcoarse.resolve_left (by simpa only [Scheme.Hom.centre_def,
     Set.mem_compl_iff, not_not, SetLike.mem_coe] using hloc)
-  have hzσ : z = p[σ] := (π[H]).injOn_preimage_isoLocus
+  have hzσ : z = p[Ω,σ] := (π[H]).injOn_preimage_isoLocus
     (by simpa only [Set.mem_preimage, hzρ, SetLike.mem_coe] using hloc)
     (by simpa only [Set.mem_preimage, hp, SetLike.mem_coe] using hloc) (hzρ.trans hp.symm)
   rw [← hT.centre_toBase_eq_range_baseCenter s[Ω], ← hzσ]

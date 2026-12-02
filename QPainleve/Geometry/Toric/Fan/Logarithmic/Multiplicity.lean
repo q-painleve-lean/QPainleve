@@ -43,7 +43,7 @@ local notation "S" => Spec (CommRingCat.of ℂ)
 local notation "D" => Φ.boundaryIdeal inferInstance
 local notation "d₂" => Eq.trans (finrank_eq_card_basis b) (Fintype.card_fin 2)
 local notation "p[" c "]" => ρ.binomialCenter d₂ (b.detDualEquiv_self ρ.primitiveGenerator)
-  (ρ.surjective_detCharacter b) c (IsLocalRing.closedPoint ℂ)
+  (ρ.surjective_detCharacter b) c ≫ Φ.finiteFanSchemeComplexIso.hom
 
 include hc in
 open Classical in
@@ -58,7 +58,7 @@ theorem sum_base_orders_le_ray_degree {Y : Scheme} {n : ℕ} {T : BlowupTower X 
     ∀ (a : Additive (LineBundleClass X)) (m : Fin n → ℤ) (s : Finset (Fin n)),
       (∀ j, 0 ≤ m j) →
       (T.picardHom (a, -m)).toMul.IsNef ℂ (T.toBase ≫ (X ↘ S)) →
-      (∀ j ∈ s, ∃ c : ℂˣ, hT.baseCenter j = p[c]) →
+      (∀ j ∈ s, ∃ c : ℂˣ, hT.baseCenter j = p[c] (IsLocalRing.closedPoint ℂ)) →
       ∑ j ∈ s, m j ≤
         intersectionBilinForm ℂ X a ((Φ.rayDivisorToPicard hΦ) (Pi.single ρ 1)) := by
   intro hlog a m s hm hnef hs
@@ -67,21 +67,35 @@ theorem sum_base_orders_le_ray_degree {Y : Scheme} {n : ℕ} {T : BlowupTower X 
   let C := Φ.rayBoundaryIdeal hΦ ρ
   let hC := Φ.isEffectiveCartier_rayBoundaryIdeal hΦ ρ
   let hD := Φ.isEffectiveCartier_boundaryIdeal hΦ hc.nonempty_cones
-  have hDC : D ≤ C := Φ.boundaryIdeal_le_rayBoundaryIdeal ρ hΦ
+  let e := Φ.finiteFanSchemeComplexIso
+  let E := Φ.rayDivisorIdeal ℂ hΦ ρ
+  have hDC : D ≤ C := Φ.boundaryIdeal_le_rayBoundaryIdeal_complexComparison hΦ ρ
   let : C.subscheme.IsProjectiveOver ℂ :=
     Scheme.IsProjectiveOver.of_isClosedImmersion ℂ C.subschemeι
-  let : TauCeti.AlgebraicGeometry.IsRegular C.subscheme := Φ.isRegular_rayBoundary hΦ ρ
-  let : C.subscheme.IsCurveOver ℂ := ρ.isCurveOver_boundaryComponent hΦ d₂
-    (b.detDualEquiv_self ρ.primitiveGenerator) (ρ.surjective_detCharacter b)
+  let := Φ.isRegular_rayBoundary ℂ hΦ ρ
+  let : TauCeti.AlgebraicGeometry.IsRegular C.subscheme :=
+    TauCeti.AlgebraicGeometry.IsRegular.of_isOpenImmersion
+      (Φ.rayDivisorSubschemeComplexIso hΦ ρ).inv
+  let : IsProper (Φ.finiteFanSchemeToSpec ℂ) := by
+    rw [← Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap,
+      ← Φ.algebraicRealization_over]
+    infer_instance
+  let : IsProper (E.subscheme ↘ S) := by
+    rw [E.over_eq_subschemeι_comp, Φ.finiteFanScheme_over ℂ]
+    infer_instance
+  let : E.subscheme.IsCurveOver ℂ := ρ.isCurveOver_boundaryComponent ℂ hΦ d₂
+  have hdim : topologicalKrullDim C.subscheme = 1 :=
+    (Φ.rayDivisorSubschemeComplexIso hΦ ρ).inv.homeomorph.isHomeomorph.topologicalKrullDim_eq.trans
+      (Scheme.IsCurveOver.topologicalKrullDim_eq_one ℂ)
   have h := hT.sum_base_orders_le_intersection_of_logarithmic_tower hD hC hDC
-    (Scheme.IsCurveOver.topologicalKrullDim_eq_one ℂ) hlog a.toMul m hm hnef
+    hdim hlog a.toMul m hm hnef
   have hsub : s ⊆ Finset.univ.filter
       (fun j ↦ hT.baseCenter j ∈ (C.support : Set X) \ ((D).colon C).support) := by
     intro j hj
     obtain ⟨c, hcenter⟩ := hs j hj
     rw [Finset.mem_filter, hcenter]
-    exact ⟨Finset.mem_univ _, ρ.binomialCenter_mem_support_sdiff_colon hΦ d₂
-      (b.detDualEquiv_self ρ.primitiveGenerator) (ρ.surjective_detCharacter b) c⟩
+    exact ⟨Finset.mem_univ _, ρ.binomialCenter_mem_support_sdiff_colon_complexComparison
+      hΦ d₂ (b.detDualEquiv_self ρ.primitiveGenerator) (ρ.surjective_detCharacter b) c⟩
   refine (Finset.sum_le_sum_of_subset_of_nonneg hsub (fun j _ _ ↦ hm j)).trans ?_
   have := Φ.uniqueFactorizationMonoid_stalk_algebraicRealization hΦ
   rw [intersectionBilinForm_apply, Fan.rayDivisorToPicard_single, one_zsmul, toMul_ofMul,

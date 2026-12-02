@@ -91,17 +91,10 @@ theorem boundaryIso_trans_of_hom_comp (U : OrderedToricModel A m) (W : OrderedTo
 theorem prestableFamily_resolvingBoundary (U : OrderedToricModel A m) :
     PrestableFamily (D.subscheme ↘ S) := by
   have hc := U.subdivision.isComplete_iff.mpr A.isComplete
-  let : U.fan.algebraicRealization.IsProjectiveOver ℂ :=
-    U.fan.isProjectiveOver_algebraicRealization_of_isComplete U.regular hc U.basis
-  have hproper : IsProper U.fan.algebraicRealizationStructureMap := by
-    rw [← U.fan.algebraicRealization_over]
-    infer_instance
-  have hpre := U.fan.prestableFamily_boundary U.regular hc
+  apply (MorphismProperty.cancel_left_of_respectsIso (P := @PrestableFamily) U.boundaryIso.hom _).mp
+  rw [comp_over U.boundaryIso.hom S]
+  exact U.fan.prestableFamily_algebraicBoundary U.regular hc
     ((Module.finrank_eq_card_basis U.basis).trans (Fintype.card_fin 2))
-  refine (MorphismProperty.cancel_left_of_respectsIso (P := @PrestableFamily)
-    U.boundaryIso.hom _).mp ?_
-  rw [comp_over]
-  exact hpre
 
 variable [PrestableFamily (D.subscheme ↘ S)]
 
@@ -272,12 +265,12 @@ private theorem IsPositiveBoundaryNumbering.cycleOrientationSign_of_toricIso
   let _ := W.prestableFamily_boundary
   obtain ⟨P, u, rfl, hP, hu⟩ := hT
   obtain ⟨Q, v, rfl, hQ, hv⟩ := hT'
-  let g := f.boundaryIso inferInstance inferInstance
+  let g := f.algebraicBoundaryIso inferInstance inferInstance
   let t := W.fan.boundaryTranslation χ
   have he : (g ≪≫ t) ≪≫ W.boundaryIso = U.boundaryIso := by
     apply U.boundaryIso_trans_of_hom_comp W (g ≪≫ t) hf
-    simp only [g, t, Iso.trans_hom, Category.assoc, Fan.boundaryTranslation_hom_subschemeι,
-      FanEquiv.boundaryIso_hom_subschemeι_assoc]
+    simp only [g, t, Iso.trans_hom, Category.assoc,
+      Fan.boundaryTranslation_hom_subschemeι, f.algebraicBoundaryIso_hom_subschemeι_assoc]
   have ht : t.boundaryCycleAction Q Q = 1 :=
     W.fan.boundaryCycleAction_boundaryTranslation W.regular
       (W.subdivision.isComplete_iff.mpr B.isComplete)

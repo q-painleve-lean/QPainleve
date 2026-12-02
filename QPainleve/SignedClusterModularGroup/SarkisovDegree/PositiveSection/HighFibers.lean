@@ -61,9 +61,9 @@ local notation "B" => Fan.hirzebruchPicardBasis b e hΦ r hr
 local notation "C" => Φ.rayBoundaryIdeal hΦ (r 2)
 local notation "fiberRay[" t "]" => r ((![1, 3] : Fin 2 → Fin 4) t)
 local notation "z" => (IsLocalRing.closedPoint ℂ : S)
-local notation "center[" ρ "," c "]" => Fan.Ray.binomialCenter ρ rankTwo
-  (Basis.detDualEquiv_self b (Fan.Ray.primitiveGenerator ρ))
-  (Fan.Ray.surjective_detCharacter ρ b) c z
+local notation "center[" ρ "," c "]" => Iso.hom (Φ.finiteFanSchemeComplexIso)
+  (Fan.Ray.binomialCenter ρ rankTwo (Basis.detDualEquiv_self b (Fan.Ray.primitiveGenerator ρ))
+    (Fan.Ray.surjective_detCharacter ρ b) c z)
 
 include hc in
 /-- Centers over open invariant fiber orbits are disjoint from the stages on
@@ -79,8 +79,8 @@ theorem disjoint_sectionCenters_of_fiberCenters
     ((hT.mem_strictTransformCenterIndices C j).mp hj)
   obtain ⟨t, c, hp⟩ := hJ j hk
   rw [hp] at hsec
-  have he := ((fiberRay[t]).binomialCenter_mem_support_rayBoundaryIdeal_iff hΦ rankTwo
-    (b.detDualEquiv_self _) ((fiberRay[t]).surjective_detCharacter b) c (r 2)).mp hsec
+  have he := ((fiberRay[t]).binomialCenter_mem_support_rayBoundaryIdeal_iff_complexComparison
+    hΦ rankTwo (b.detDualEquiv_self _) ((fiberRay[t]).surjective_detCharacter b) c (r 2)).mp hsec
   have he' := r.injective he
   fin_cases t <;> contradiction
 
@@ -186,7 +186,8 @@ theorem exists_positiveSection_preparation_of_high_fiber_centers
   obtain ⟨l, hl⟩ := Finset.card_pos.mp (hcount.symm ▸ he)
   obtain ⟨hlsec, hlpos⟩ := Finset.mem_filter.mp (hsub hl)
   obtain ⟨j, hj, -, hmax, hleast, hfirst, hp⟩ :=
-    Fan.exists_first_max_base_order_on_ray b hΦ hc (r 2) hT g hg ⟨l, (hcoeff l).mp hlsec, hlpos⟩
+    hT.exists_first_max_base_order_on_strict_transform
+      (Φ.isEffectiveCartier_rayBoundaryIdeal hΦ (r 2)) g hg ⟨l, (hcoeff l).mp hlsec, hlpos⟩
   have hjsec := (hcoeff j).mpr hj
   have hmem : j ∈ top := by
     by_contra hj'
@@ -196,10 +197,25 @@ theorem exists_positiveSection_preparation_of_high_fiber_centers
       (hmax l ((hcoeff l).mp hlsec)))
   refine ⟨j, hmem, fun l hl ↦ hmax l ((hcoeff l).mp hl),
     fun l hl hlj ↦ hleast l hlj ((hcoeff l).mp hl), hfirst, ?_⟩
-  refine hp.imp (fun ⟨σ, hσ, hle, hp⟩ ↦ ?_) id
+  let E := Φ.finiteFanSchemeComplexIso
+  let x := hT.baseCenter j
+  have hx : IsClosed ({E.inv x} : Set (Φ.finiteFanScheme ℂ)) := by
+    simpa only [Set.image_singleton] using E.inv.isClosedMap _ (hT.isClosed_baseCenter j)
+  have hInv : E.hom (E.inv x) = x :=
+    congrArg (fun m : X ⟶ X ↦ m x) E.inv_hom_id
+  have hmem' : E.inv x ∈ (Φ.rayDivisorIdeal ℂ hΦ (r 2)).support := by
+    rw [← Φ.comap_rayBoundaryIdeal_finiteFanSchemeComplexIso hΦ (r 2), support_comap]
+    change E.hom (E.inv x) ∈ (C).support
+    rwa [hInv]
+  rcases (Φ.mem_support_rayBoundaryIdeal_iff ℂ b hΦ hc (r 2) hx).mp hmem' with
+    ⟨c, hp⟩ | ⟨σ, hσ, hle, hp⟩
+  · exact Or.inr ⟨c, hInv.symm.trans (congrArg E.hom hp)⟩
+  apply Or.inl
   obtain ⟨t, ht⟩ := Φ.exists_hirzebruch_corner_eq_hull_of_section_le b e r hr hΦ hc σ hσ 1 hle
   have ht' : σ.val = hull ℝ {i (r 2).primitiveGenerator, i (fiberRay[t]).primitiveGenerator} := ht
   have hgen : (r 2).primitiveGenerator = -b 0 := congrFun hr 2
-  exact ⟨σ, t, hσ, hle, hgen ▸ ht', hp⟩
+  have hnode := congrArg (fun m : S ⟶ X ↦ m z)
+    (Φ.distinguishedSection_comp_finiteFanSchemeComplexIso_hom σ)
+  exact ⟨σ, t, hσ, hle, hgen ▸ ht', hnode.symm.trans ((congrArg E.hom hp).symm.trans hInv)⟩
 
 end QPainleve.BlowupTower.IsClosedPointTower

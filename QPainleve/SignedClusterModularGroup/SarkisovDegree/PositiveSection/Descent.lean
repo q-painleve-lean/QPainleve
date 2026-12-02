@@ -38,8 +38,9 @@ local notation "S" => Spec (CommRingCat.of ℂ)
 local notation "f[" A "]" => Fan.algebraicRealization (LogarithmicProjection.fan A) ↘ S
 local notation "rankTwo[" b "]" => Eq.trans (finrank_eq_card_basis b) (Fintype.card_fin 2)
 local notation "center[" b "," ρ "," c "]" =>
-  Fan.Ray.binomialCenter ρ rankTwo[b] (Basis.detDualEquiv_self b (Fan.Ray.primitiveGenerator ρ))
-    (Fan.Ray.surjective_detCharacter ρ b) c (IsLocalRing.closedPoint ℂ)
+  (Fan.Ray.binomialCenter ρ rankTwo[b] (Basis.detDualEquiv_self b (Fan.Ray.primitiveGenerator ρ))
+    (Fan.Ray.surjective_detCharacter ρ b) c ≫ Iso.hom (Fan.finiteFanSchemeComplexIso _))
+      (IsLocalRing.closedPoint ℂ)
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V] {i : N →+ V}
   {X : Scheme} [X.Over S] [SmoothOfRelativeDimension 2 (X ↘ S)] [IsIntegral X] [IsNoetherian X]

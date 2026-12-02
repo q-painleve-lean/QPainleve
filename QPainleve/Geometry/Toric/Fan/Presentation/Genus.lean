@@ -56,11 +56,8 @@ theorem HasToricPresentation.genus_blowupComponent_eq_zero
     exact hT.prestableFamily_radical_comap_toBase hD
   let : Φ.algebraicRealization.IsProjectiveOver ℂ :=
     Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
-  let : IsProper Φ.algebraicRealizationStructureMap := by
-    rw [← Φ.algebraicRealization_over]
-    infer_instance
   have hrank : finrank ℤ N = 2 := (finrank_eq_card_basis b).trans (Fintype.card_fin 2)
-  let : PrestableFamily (B.subscheme ↘ S) := Φ.prestableFamily_boundary hΦ hc hrank
+  let : PrestableFamily (B.subscheme ↘ S) := Φ.prestableFamily_algebraicBoundary hΦ hc hrank
   obtain ⟨d, hd⟩ := R.exists_iso_of_comap_eq_ker e A.2.boundaryι hB
   have hY : Y ↘ S = T.toBase ≫ X ↘ S := rfl
   have hover : d.hom ≫ R.subscheme ↘ S = B.subscheme ↘ S := by

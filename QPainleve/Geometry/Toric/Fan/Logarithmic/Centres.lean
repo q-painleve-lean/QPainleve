@@ -9,7 +9,10 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.Logarithmic.Centres
 public import QPainleve.Geometry.Toric.Fan.Boundary.SmoothPoint
 public import QPainleve.Geometry.Toric.Fan.Smooth
 
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.Geometry.Toric.Fan.Boundary.Node
+import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 
 /-!
 # Projected centers of logarithmic toric resolutions
@@ -55,8 +58,9 @@ theorem baseCenter_cases_of_totalTransform_le_ramification
       (∃! σ : Φ.cones, Nat.card (ToricRay σ.val) = 2 ∧
         Φ.distinguishedPointHom σ (IsLocalRing.closedPoint ℂ) = p) ∨
       (¬ D.IsNodeOfReducedBoundary f p ∧
-        ∃! a : Φ.Ray × ℂˣ, (a.1.internalCenter b a.2).val.map D.subschemeι =
-          (Scheme.fromSpecResidueField X p).ker) := by
+        ∃! a : Φ.Ray × ℂˣ, (a.1.internalCenter b a.2).val.map
+          ((Φ.boundarySubschemeComplexIso hc.nonempty_cones).hom ≫ D.subschemeι) =
+            (Scheme.fromSpecResidueField X p).ker) := by
   intro D h j p
   let : Nonempty Φ.cones := hc.nonempty_cones
   let : SmoothOfRelativeDimension 2 (X ↘ S) :=
@@ -68,7 +72,11 @@ theorem baseCenter_cases_of_totalTransform_le_ramification
   by_cases hn : D.IsNodeOfReducedBoundary f p
   · exact Or.inl
       ((Φ.isNodeOfReducedBoundary_boundaryIdeal_iff_existsUnique_twoRayCone hΦ hc rankTwo).mp hn)
-  · exact Or.inr
-      ⟨hn, Φ.existsUnique_internalCenter_of_mem_boundary_of_not_isNode b hΦ hc hp hmem hn⟩
+  · refine Or.inr ⟨hn, ?_⟩
+    rw [Φ.boundarySubschemeComplexIso_hom_subschemeι hc.nonempty_cones]
+    exact Φ.existsUnique_internalCenter_of_mem_boundary_of_not_isNode_of_iso ℂ b hΦ hc
+      Φ.finiteFanSchemeComplexIso
+      Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap D
+      (Φ.comap_boundaryIdeal_finiteFanSchemeComplexIso _) hp hmem hn
 
 end TauCeti.Toric.Fan

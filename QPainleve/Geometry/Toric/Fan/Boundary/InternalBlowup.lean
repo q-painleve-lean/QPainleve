@@ -49,7 +49,9 @@ theorem isEffectiveCartier_internalBlowupBoundary (c : Fin r → ℂˣ)
   let : SmoothOfRelativeDimension 2 (Z ↘ S) :=
     (algebraicRealization_over Φ).symm ▸
       (rankTwo ▸ Φ.smoothOfRelativeDimension_algebraicRealizationStructureMap hΦ)
-  let J (j : Fin r) := (s j).internalCenter b (c j)
+  let J (j : Fin r) :=
+    comapEffectiveCartier (Φ.boundarySubschemeComplexIso inferInstance).inv
+      ((s j).internalCenter b (c j))
   have h := strictTransform_ker_comp_alongBoundary (D).subschemeι (𝟙 (D).subscheme) J
     (fun j ↦ by simpa only [comap_id] using (J j).property)
   simp only [Category.id_comp, ker_subschemeι] at h

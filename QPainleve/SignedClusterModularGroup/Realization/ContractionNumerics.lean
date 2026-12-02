@@ -131,8 +131,10 @@ theorem chargeIndex_bounds_of_anticanonical_cycle
   exact Fan.chargeIndex_bounds_of_nodal_anticanonical_cycle hΦ hdim s
     (fun j ↦ (b.detDualEquiv (s j).primitiveGenerator).toAddMonoidHom)
     (fun _ ↦ b.detDualEquiv_self _) (fun j ↦ (s j).surjective_detCharacter b) centers(c)
-    (fun j ↦ (s j).internalCenter b (centers(c) j))
-    (fun j ↦ (s j).internalCenter_val b (centers(c) j)) hA u he hs hcΦ
+    (fun j ↦ comapEffectiveCartier (Φ.boundarySubschemeComplexIso hΦ₀).inv
+      ((s j).internalCenter b (centers(c) j)))
+    (fun j ↦ (s j).comapEffectiveCartier_internalCenter_val b (centers(c) j)
+      (Φ.boundarySubschemeComplexIso hΦ₀)) hA u he hs hcΦ
     hD hnodal hnefD hsqD hcan hδ P Q hp hinc
 
 end QPainleve.SignedClusterModularGroup.ContractedToricFiber

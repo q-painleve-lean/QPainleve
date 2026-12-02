@@ -369,12 +369,7 @@ private theorem exists_marked_reference_fibers :
         (∃ hfan : R.presentation.fan = Φ, hfan ▸ R.presentation.rays = s)) := by
   let := hc.nonempty_cones
   have hdim : Module.finrank ℤ N = 2 := (Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)
-  let : IsProper Φ.algebraicRealizationStructureMap := by
-    let : Φ.algebraicRealization.IsProjectiveOver ℂ :=
-      Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
-    rw [← Φ.algebraicRealization_over]
-    infer_instance
-  let := Φ.prestableFamily_boundary hΦ hc hdim
+  let := Φ.prestableFamily_algebraicBoundary hΦ hc hdim
   obtain ⟨c, hcparam⟩ : ∃ c : GeometricRealization.Point Centers[r], param[c] = u :=
     ⟨centerPoint u, centerPoint_parameters u⟩
   subst u

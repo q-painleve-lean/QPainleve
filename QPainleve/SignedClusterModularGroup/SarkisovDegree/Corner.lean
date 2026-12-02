@@ -60,10 +60,10 @@ local notation "B[" F "," hc "]" => Fan.boundaryIdeal F (Fan.IsComplete.nonempty
 local notation "rankTwo(" b ")" =>
   Eq.trans (Module.finrank_eq_card_basis b) (Fintype.card_fin 2)
 local notation "pt" => IsLocalRing.closedPoint ℂ
-local notation "center[" b "," ρ "," c "]" =>
-  Fan.Ray.binomialCenter ρ rankTwo(b)
+local notation "center[" A "," b "," ρ "," c "]" =>
+  (Fan.Ray.binomialCenter ρ rankTwo(b)
     (Module.Basis.detDualEquiv_self b (Fan.Ray.primitiveGenerator ρ))
-    (Fan.Ray.surjective_detCharacter ρ b) c pt
+    (Fan.Ray.surjective_detCharacter ρ b) c ≫ Iso.hom (Fan.finiteFanSchemeComplexIso A)) pt
 
 private theorem first_center_off_reverse_corner {F Ψ : Fan i}
     (s : F.IsSubdivision Φ) (t : F.IsSubdivision Ψ)
@@ -174,11 +174,11 @@ theorem exists_sarkisov_decrease_of_toric_corner
         t.toFanHom.algebraicMap z = hU.baseCenter (l.natAdd 1)) ∧
       hU.baseCenter (Fin.castAdd n (0 : Fin 1)) = Ψ.distinguishedPointHom τ pt ∧
       (∀ (l : Fin n) (c : ℂˣ),
-        hT.baseCenter (j.succAbove l) = center[b,r 1,c] →
+        hT.baseCenter (j.succAbove l) = center[Φ,b,r 1,c] →
         hU.baseCenter (l.natAdd 1) = hU.baseCenter (Fin.castAdd n (0 : Fin 1))) ∧
       (∀ (l : Fin n) (c : ℂˣ),
-        hT.baseCenter (j.succAbove l) = center[b,r 3,c] →
-        ∃ c' : ℂˣ, hU.baseCenter (l.natAdd 1) = center[d,r' 3,c'] ∧
+        hT.baseCenter (j.succAbove l) = center[Φ,b,r 3,c] →
+        ∃ c' : ℂˣ, hU.baseCenter (l.natAdd 1) = center[Ψ,d,r' 3,c'] ∧
           ((∀ m < j.succAbove l, hT.baseCenter m ≠ hT.baseCenter (j.succAbove l)) →
             ∀ m < l.natAdd 1, hU.baseCenter m ≠ hU.baseCenter (l.natAdd 1))) ∧
       (∀ (h₀ : ∀ γ : Φ.cones, (∀ x ∈ γ.val, 0 ≤ Φ.lattice.realCharacter
@@ -266,7 +266,8 @@ theorem exists_sarkisov_decrease_of_toric_corner
     refine ⟨v.inv (hA.baseCenter l), ?_, htarget l⟩
     rw [← Scheme.Hom.comp_apply, ← hv, Iso.inv_hom_id_assoc, hcenters]
   let : Nonempty F.cones := hcF.nonempty_cones
-  have hcoll (l : Fin n) (c : ℂˣ) (hl : hT.baseCenter (j.succAbove l) = center[b,r 1,c]) :
+  have hcoll (l : Fin n) (c : ℂˣ)
+      (hl : hT.baseCenter (j.succAbove l) = center[Φ,b,r 1,c]) :
       hU.baseCenter (l.natAdd 1) = hU.baseCenter (Fin.castAdd n (0 : Fin 1)) := by
     obtain ⟨z, hs, ht⟩ := hpts l
     rw [← ht, hhead]
@@ -292,8 +293,9 @@ theorem exists_sarkisov_decrease_of_toric_corner
   have hreverse : hU.baseCenter (Fin.castAdd n (0 : Fin 1)) ∉ (π[t]).isoLocus := by
     rw [hhead, ← SetLike.mem_coe, ← (π[t]).compl_centre, htgt]
     simp
-  have hstay (l : Fin n) (c : ℂˣ) (hl : hT.baseCenter (j.succAbove l) = center[b,r 3,c]) :
-      ∃ c' : ℂˣ, hU.baseCenter (l.natAdd 1) = center[d,r' 3,c'] ∧
+  have hstay (l : Fin n) (c : ℂˣ)
+      (hl : hT.baseCenter (j.succAbove l) = center[Φ,b,r 3,c]) :
+      ∃ c' : ℂˣ, hU.baseCenter (l.natAdd 1) = center[Ψ,d,r' 3,c'] ∧
         ((∀ m < j.succAbove l, hT.baseCenter m ≠ hT.baseCenter (j.succAbove l)) →
           ∀ m < l.natAdd 1, hU.baseCenter m ≠ hU.baseCenter (l.natAdd 1)) := by
     obtain ⟨c', z, hs, ht, hsi, hti⟩ := s.exists_binomialCenter_lift_of_shared_ray t

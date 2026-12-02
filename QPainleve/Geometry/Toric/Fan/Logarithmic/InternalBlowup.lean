@@ -9,6 +9,7 @@ public import QPainleve.Geometry.Toric.Fan.InternalBlowup
 public import QPainleve.Geometry.Toric.Fan.Logarithmic.StarFactorization
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.Ramification
+import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.AlgebraicGeometry.IdealSheaf.ClosedImmersion
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.Geometry.Toric.Fan.Boundary.Node
@@ -71,17 +72,25 @@ theorem comap_boundaryIdeal_internalBlowupTower
   refine (congrArg HasPoleFactorization (internalBlowupTower_eq_alongBoundary b s c)).mpr ?_
     (isClosedPointTower_internalBlowupTower b s c)
   intro hT
-  let J (j : Fin n) := (s j).internalCenter b (c j)
+  let e := Φ.boundarySubschemeComplexIso h₀
+  let J (j : Fin n) := comapEffectiveCartier e.inv ((s j).internalCenter b (c j))
   have hpoints (j : Fin n) : ∃ p : (D).subscheme, IsClosed ({p} : Set (D).subscheme) ∧
-      (J j).val = ((D).subscheme.fromSpecResidueField p).ker := by
-    simpa only [J, Ray.internalCenter_val] using
-      (s j).exists_closedPoint_ker_binomialCenterOnBoundary rankTwo
-        (b.detDualEquiv_self _) ((s j).surjective_detCharacter b) (c j)
-  choose p hp hJ using hpoints
-  have hreg (j : Fin n) : IsRegularLocalRing ((D).subscheme.presheaf.stalk (p j)) := by
-    apply (s j).isRegularLocalRing_stalk_of_mem_support_internalCenter b (c j)
-    rw [hJ, ← SetLike.mem_coe, Scheme.support_ker_fromSpecResidueField_of_isClosed (hp j)]
-    exact Set.mem_singleton _
+      (J j).val = ((D).subscheme.fromSpecResidueField p).ker ∧
+      IsRegularLocalRing ((D).subscheme.presheaf.stalk p) := by
+    obtain ⟨q, hq, -, hker⟩ := (s j).exists_closedPoint_formallySmooth_internalCenter b (c j)
+    have hq' : IsRegularLocalRing _ := (s j).isRegularLocalRing_stalk_of_mem_support_internalCenter
+      b (c j) (p := q) (by
+        rw [hker, ← SetLike.mem_coe, Scheme.support_ker_fromSpecResidueField_of_isClosed hq]
+        exact Set.mem_singleton _)
+    refine ⟨e.hom q, ?_, ?_, ?_⟩
+    · simpa only [Set.image_singleton] using e.hom.isClosedMap _ hq
+    · rw [comapEffectiveCartier_val, ← map_hom_eq_comap_inv, hker,
+        Scheme.Hom.map_ker_fromSpecResidueField]
+    · have : IsIso (e.hom.stalkMap q) :=
+        (IsOpenImmersion.iff_isIso_stalkMap.mp (inferInstance : IsOpenImmersion e.hom)).2 q
+      exact IsRegularLocalRing.of_ringEquiv
+        (asIso (e.hom.stalkMap q)).commRingCatIsoToRingEquiv.symm
+  choose p hp hJ hreg using hpoints
   have he (j : Fin n) : ((J j).val.comap (𝟙 (D).subscheme)).IsEffectiveCartier := by
     simpa only [comap_id] using (J j).property
   have hι : ((𝟙 (D).subscheme) ≫ (D).subschemeι).ker.IsEffectiveCartier := by

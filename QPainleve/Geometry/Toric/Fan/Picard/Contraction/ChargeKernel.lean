@@ -75,8 +75,10 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 local notation "S" => Spec (CommRingCat.of ℂ)
 local notation "Z" => Φ.algebraicRealization
 local notation "d₂" => Eq.trans (Module.finrank_eq_card_basis b) (Fintype.card_fin 2)
-local notation "J" => (fun j ↦ Ray.internalCenter (h₀ := h₀) b (s j) (c j))
-local notation "hJ" => (fun j ↦ Ray.internalCenter_val (h₀ := h₀) b (s j) (c j))
+local notation "J" => (fun j ↦ comapEffectiveCartier
+  (Iso.inv (Φ.boundarySubschemeComplexIso h₀)) (Ray.internalCenter (h₀ := h₀) b (s j) (c j)))
+local notation "hJ" => (fun j ↦ Ray.comapEffectiveCartier_internalCenter_val (h₀ := h₀)
+  b (s j) (c j) (Φ.boundarySubschemeComplexIso h₀))
 local notation "m" => (fun j ↦ LinearMap.toAddMonoidHom
   (Basis.detDualEquiv b (Ray.primitiveGenerator (s j))))
 local notation "hm" => (fun j ↦ Basis.detDualEquiv_self b (Ray.primitiveGenerator (s j)))

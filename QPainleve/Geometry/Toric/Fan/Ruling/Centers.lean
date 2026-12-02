@@ -48,6 +48,9 @@ variable (b : Basis (Fin 2) ℤ N) (hm : m = (b.coord 1).toAddMonoidHom)
 
 local notation "e" => Φ.characterRulingTorusIso m h b hm hpos hneg
 
+local notation "ambientCenter[" ρ "," d "," hm "," hp "," c "]" =>
+  Ray.binomialCenter ρ d hm hp c ≫ Iso.hom (Fan.finiteFanSchemeComplexIso Φ)
+
 local notation "chartEval(" ρ ", " hdim ", " hm ", " hp ", " c ")" =>
   (AlgHom.comp (Ray.binomialCenterEval ρ ℂ hdim hm hp c)
     (AlgEquiv.toAlgHom (AlgEquiv.symm (AddMonoidAlgebra.toMultiplicativeAlgEquiv ℂ ℂ
@@ -87,9 +90,9 @@ def Ray.binomialCenterInRulingTorus (ρ : Φ.Ray)
     (hdim : Module.finrank ℤ N = 2) (hmρ : m ρ.primitiveGenerator = 0)
     (hsurj : Function.Surjective m) (c : ℂˣ) :
     base ⟶ pullback (Φ.characterRuling m h) projectiveLineTorusι :=
-  pullback.lift (ρ.binomialCenter hdim hmρ hsurj c)
+  pullback.lift (ambientCenter[ρ,hdim,hmρ,hsurj,c])
     (projectiveLineTorusPoint ((-1 : ℂˣ) * c⁻¹)) (by
-      rw [ρ.binomialCenter_comp_characterRuling h hdim hmρ hsurj c,
+      rw [Category.assoc, ρ.binomialCenter_comp_characterRuling h hdim hmρ hsurj c,
         projectiveLineTorusPoint_comp_projectiveLineTorusι]
       simp)
 
@@ -99,7 +102,7 @@ theorem Ray.binomialCenterInRulingTorus_fst (ρ : Φ.Ray)
     (hdim : Module.finrank ℤ N = 2) (hmρ : m ρ.primitiveGenerator = 0)
     (hsurj : Function.Surjective m) (c : ℂˣ) :
     ρ.binomialCenterInRulingTorus h hdim hmρ hsurj c ≫ pullback.fst _ _ =
-      ρ.binomialCenter hdim hmρ hsurj c :=
+      ambientCenter[ρ,hdim,hmρ,hsurj,c] :=
   pullback.lift_fst _ _ _
 
 /-- The ruling projection is the torus point at the root of the binomial. -/
@@ -135,7 +138,10 @@ theorem Ray.binomialCenterInRulingTorus_comp_characterRulingTorusIso_fst (ρ : �
     apply (cancel_mono (pullback.fst (Φ.characterRuling m h) projectiveLineTorusι)).mp
     rw [Category.assoc, (p).isoPullback_hom_fst, Ray.binomialCenterInRulingTorus_fst,
       Ray.binomialCenter_def]
-    simp only [t, Category.assoc, Φ.affineToricChartι_comp_characterRulingTorusSubfanInclusion]
+    simp only [t, Category.assoc, Φ.affineToricChartι_comp_characterRulingTorusSubfanInclusion,
+      Φ.affineChartι_finiteFanSchemeComplexIso_hom,
+      affineToricSchemeIsoAddMonoidAlgebraSpec_inv_left,
+      ← Spec.map_comp_assoc, ← CommRingCat.ofHom_comp]
     rfl
   rw [← ht, Category.assoc]
   simpa only [t, Category.assoc] using
@@ -176,7 +182,7 @@ theorem Ray.comap_coordinateSectionCenter_characterRulingLaurentIso (ρ : Φ.Ray
     (j : Fin 2) (hρ : ρ.primitiveGenerator = if j = 0 then b 0 else -b 0)
     (hdim : Module.finrank ℤ N = 2) (hmρ : m ρ.primitiveGenerator = 0)
     (hsurj : Function.Surjective m) (c : ℂˣ) :
-    (center[j, c]).comap (eL).hom = (ρ.binomialCenter hdim hmρ hsurj c).ker.comap (ι) := by
+    (center[j, c]).comap (eL).hom = (ambientCenter[ρ,hdim,hmρ,hsurj,c]).ker.comap (ι) := by
   let ev : L →ₐ[ℂ] ℂ := laurentEval (root c)
   have hsurjEv : Function.Surjective ev.toRingHom :=
     fun a ↦ ⟨C a, ev.apply_laurentPolynomial_C_self a⟩
@@ -193,7 +199,7 @@ def Ray.characterRulingLaurentBlowupIso (ρ : Φ.Ray)
     (j : Fin 2) (hρ : ρ.primitiveGenerator = if j = 0 then b 0 else -b 0)
     (hdim : Module.finrank ℤ N = 2) (hmρ : m ρ.primitiveGenerator = 0)
     (hsurj : Function.Surjective m) (c : ℂˣ) :
-    ((ρ.binomialCenter hdim hmρ hsurj c).ker.comap (ι)).blowup ≅ (center[j, c]).blowup :=
+    ((ambientCenter[ρ,hdim,hmρ,hsurj,c]).ker.comap (ι)).blowup ≅ (center[j, c]).blowup :=
   blowupIso (eL) (ρ.comap_coordinateSectionCenter_characterRulingLaurentIso
     h b hm hpos hneg j hρ hdim hmρ hsurj c).symm
 
@@ -205,7 +211,7 @@ theorem Ray.characterRulingLaurentBlowupIso_hom_comp_blowupToBase (ρ : Φ.Ray)
     (hsurj : Function.Surjective m) (c : ℂˣ) :
     (ρ.characterRulingLaurentBlowupIso h b hm hpos hneg j hρ hdim hmρ hsurj c).hom ≫
         (center[j, c]).blowupToBase =
-      ((ρ.binomialCenter hdim hmρ hsurj c).ker.comap (ι)).blowupToBase ≫ (eL).hom :=
+      ((ambientCenter[ρ,hdim,hmρ,hsurj,c]).ker.comap (ι)).blowupToBase ≫ (eL).hom :=
   blowupIso_hom_blowupToBase _ _
 
 /-- The Laurent ruling comparison identifies the exceptional ideals of the two blowups. -/
@@ -213,7 +219,7 @@ theorem Ray.comap_exceptionalIdeal_characterRulingLaurentBlowupIso (ρ : Φ.Ray)
     (j : Fin 2) (hρ : ρ.primitiveGenerator = if j = 0 then b 0 else -b 0)
     (hdim : Module.finrank ℤ N = 2) (hmρ : m ρ.primitiveGenerator = 0)
     (hsurj : Function.Surjective m) (c : ℂˣ) :
-    let I := (ρ.binomialCenter hdim hmρ hsurj c).ker.comap (ι)
+    let I := (ambientCenter[ρ,hdim,hmρ,hsurj,c]).ker.comap (ι)
     let J := center[j, c]
     (J.comap J.blowupToBase).comap
         (ρ.characterRulingLaurentBlowupIso h b hm hpos hneg j hρ hdim hmρ hsurj c).hom =

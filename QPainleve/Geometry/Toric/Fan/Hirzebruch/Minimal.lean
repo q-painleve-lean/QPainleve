@@ -137,8 +137,21 @@ theorem isExceptionalCurveOfFirstKind_iff_of_hirzebruch (I : (X).IdealSheafData)
     let m := (b.detDualEquiv (r 0).primitiveGenerator).toAddMonoidHom
     have hm : m (r 0).primitiveGenerator = 0 := b.detDualEquiv_self _
     have hsurj := (r 0).surjective_detCharacter b
-    have : (J).subscheme.IsCurveOver ℂ := (r 0).isCurveOver_boundaryComponent hΦ hN hm hsurj
-    let e := (r 0).boundaryIsoProjectiveLine hΦ hN hm hsurj
+    let eR := Φ.rayDivisorSubschemeComplexIso hΦ (r 0)
+    let : IsProper ((J).subscheme ↘ S) := by
+      rw [over_eq_subschemeι_comp]
+      infer_instance
+    let : IsProper ((Φ.rayDivisorIdeal ℂ hΦ (r 0)).subscheme ↘ S) := by
+      rw [← CategoryTheory.comp_over eR.hom S]
+      infer_instance
+    let : (Φ.rayDivisorIdeal ℂ hΦ (r 0)).subscheme.IsCurveOver ℂ :=
+      (r 0).isCurveOver_boundaryComponent ℂ hΦ hN
+    have : (J).subscheme.IsCurveOver ℂ := Scheme.isCurveOver_iff.mpr
+      ⟨inferInstance, inferInstance, eR.inv.homeomorph.isHomeomorph.topologicalKrullDim_eq.trans
+        (Scheme.IsCurveOver.topologicalKrullDim_eq_one ℂ)⟩
+    let p := (r 0).boundaryIsoProjectiveLine ℂ hΦ hN hm hsurj
+    let e := eR.symm ≪≫ p
+    let : e.hom.IsOver S := inferInstanceAs ((eR.inv ≫ p.hom).IsOver S)
     have hgenus : (J).subscheme.genus ℂ = 0 :=
       Scheme.genus_eq_zero_iff_exists_iso_projectiveLine.mpr ⟨e, inferInstance⟩
     exact (hJ.isExceptionalCurveOfFirstKind_iff_genus_eq_zero_and_classIntersectionNumber

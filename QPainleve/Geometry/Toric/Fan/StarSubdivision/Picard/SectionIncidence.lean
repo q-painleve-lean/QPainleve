@@ -81,8 +81,9 @@ theorem strictTransformCoefficients_of_prepended_toric_link
     exact hN ▸ Φ.smoothOfRelativeDimension_algebraicRealizationStructureMap hΦ
   let : Smooth f := SmoothOfRelativeDimension.smooth 2 f
   let : IsNoetherian X[Φ] := isNoetherian_of_finiteType f
+  let := Φ.isRegular_rayBoundary ℂ hΦ ρ
   let : TauCeti.AlgebraicGeometry.IsRegular (Φ.rayBoundaryIdeal hΦ ρ).subscheme :=
-    Φ.isRegular_rayBoundary hΦ ρ
+    IsRegular.of_isOpenImmersion (Φ.rayDivisorSubschemeComplexIso hΦ ρ).inv
   have hdim : topologicalKrullDim (Φ.rayBoundaryIdeal hΦ ρ).subscheme = 1 := by
     rw [Φ.rayBoundaryIdeal_def hΦ ρ]
     exact QPainleve.topologicalKrullDim_vanishingIdeal_subscheme ℂ

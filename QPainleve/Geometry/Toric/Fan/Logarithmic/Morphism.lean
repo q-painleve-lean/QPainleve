@@ -74,7 +74,9 @@ theorem exists_toric_internal_factorization_of_poleIdeal
             g.hom ≫ f = A.2.toTower.toBase ≫ H.toFanHom.algebraicMap ∧
             P.comap g.hom = A.2.boundaryι.ker ∧
             (∀ j, IsClosedImmersion (a j)) ∧
-            ∀ j, (a j).ker = ((ρ j).internalCenter b (u j)).val ∧
+            ∀ j, (a j).ker = (comapEffectiveCartier
+              (Ψ.boundarySubschemeComplexIso inferInstance).inv
+              ((ρ j).internalCenter b (u j))).val ∧
               a j ≫ (Ψ.boundaryIdeal inferInstance).subschemeι ≫ H.toFanHom.algebraicMap =
                 (c j).hom := by
   intro _ _ hle hP

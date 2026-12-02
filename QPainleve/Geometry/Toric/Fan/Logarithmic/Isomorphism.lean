@@ -15,6 +15,8 @@ import QPainleve.Geometry.Toric.Fan.Boundary.Transport
 import QPainleve.Geometry.Toric.Fan.Picard.Translation
 import QPainleve.Geometry.Toric.Fan.TorusAction.Subdivision
 
+import QPainleve.Geometry.Toric.Fan.Separated
+
 /-!
 # Ordered models for a resolved toric isomorphism
 
@@ -75,7 +77,7 @@ theorem exists_ordered_toric_iso_model
         (g.inv ≫ a.hom) ≫ B.hom = base[W] ≫ π[K] ∧
         D.comap (g.inv ≫ a.hom) = W.2.boundaryι.ker ∧
         U.2.boundaryι ≫ g.hom =
-          (F.boundaryIso inferInstance inferInstance ≪≫ Δ'.boundaryTranslation χ).hom ≫
+          (F.algebraicBoundaryIso inferInstance inferInstance ≪≫ Δ'.boundaryTranslation χ).hom ≫
             W.2.boundaryι ∧
         ∀ (d : Additive (LineBundleClass Δ'.algebraicRealization)) (x : Fin n → ℤ),
           pullback g.hom (W.2.toTower.picardHom (d, x)).toMul =
@@ -92,7 +94,7 @@ theorem exists_ordered_toric_iso_model
   let g : U.1 ≅ W.1 := u ≪≫ v
   have hg := hu.trans hv
   have hB : U.2.boundaryι ≫ g.hom =
-      (F.boundaryIso h₀ h₁ ≪≫ Δ'.boundaryTranslation χ).hom ≫ W.2.boundaryι := by
+      (F.algebraicBoundaryIso h₀ h₁ ≪≫ Δ'.boundaryTranslation χ).hom ≫ W.2.boundaryι := by
     dsimp only [g, U, W, r'] at huB hvB ⊢
     rw [Iso.trans_hom, Iso.trans_hom, reassoc_of% huB, hvB, Category.assoc]
   have hproj : A.hom ≫ f.toFanHom.algebraicMap ≫ (B.fan.torusTranslation χ).hom = B.hom := by
@@ -108,9 +110,7 @@ theorem exists_ordered_toric_iso_model
     rw [K.torusTranslation_hom_comp_algebraicMap, reassoc_of% hsub, ← reassoc_of% ha, hproj]
   refine ⟨g, hg, ?_, ?_, hB, ?_⟩
   · rw [Category.assoc, ← htarget, Iso.inv_hom_id_assoc]
-  · have hBinv : U.2.boundaryι =
-        ((F.boundaryIso h₀ h₁ ≪≫ Δ'.boundaryTranslation χ).hom ≫ W.2.boundaryι) ≫ g.inv := by
-      rw [← hB, Category.assoc, Iso.hom_inv_id, Category.comp_id]
+  · have hBinv := (Iso.eq_comp_inv g).mpr hB
     rw [comap_comp, hD, hBinv, Scheme.Hom.comap_ker_comp_of_isClosedImmersion,
       Scheme.Hom.ker_comp_of_isIso]
   · intro d x

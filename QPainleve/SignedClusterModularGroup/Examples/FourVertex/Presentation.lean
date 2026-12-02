@@ -98,11 +98,8 @@ theorem exists_four_vertex_marked_presentation
   let : Nonempty Φ.cones := hc.nonempty_cones
   let : Φ.algebraicRealization.IsProjectiveOver ℂ :=
     Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b₂
-  let : IsProper Φ.algebraicRealizationStructureMap := by
-    rw [← Fan.algebraicRealization_over]
-    infer_instance
   let D := Φ.boundaryIdeal hc.nonempty_cones
-  let : PrestableFamily (D.subscheme ↘ S) := Φ.prestableFamily_boundary hΦ hc hN
+  let : PrestableFamily (D.subscheme ↘ S) := Φ.prestableFamily_algebraicBoundary hΦ hc hN
   let marks : Empty → (D.subscheme ↘ S).smoothLocus := Empty.elim
   obtain ⟨edges, order, vertices, hend, hcomponent, hnodes⟩ :=
     Φ.exists_toric_boundary_dualGraph_cycle hΦ hc marks b₂ v hnext

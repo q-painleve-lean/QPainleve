@@ -54,8 +54,8 @@ private theorem fixes_distinguishedPointHom_of_comap_rayBoundaryIdeal_eq
   have hker : (Φ.distinguishedPointHom σ).ker.comap e.hom =
       (Φ.distinguishedPointHom σ).ker := by
     rw [Φ.distinguishedPointHom_def,
-      ← Φ.sup_rayBoundaryIdeal_eq_ker_distinguishedPoint hΦ hdim hne σ ρ.property τ.property,
-      comap_sup, he, he]
+      ← Φ.sup_rayBoundaryIdeal_eq_ker_distinguishedPoint hΦ hdim hne σ
+        ρ.property τ.property, comap_sup, he, he]
   let f := Φ.distinguishedPointHom σ
   have : IsClosedImmersion f := Φ.isClosedImmersion_distinguishedPointHom σ
   have hs : (f.ker.support : Set X) = {f p} := by
@@ -87,10 +87,7 @@ private theorem mapsTo_normalizedRay_of_comap_rayBoundaryIdeal_eq (ρ : Φ.Ray) 
     refine IsGenericPoint.eq (S := closure {p}) ?_ isGenericPoint_closure
     rw [IsGenericPoint,
       ← (C).range_blowupComponent_comp (k := ℂ) v (D).subschemeι (D).subschemeι.isClosedMap,
-      ← ρ.boundaryNormalizationComponentIso_hom_boundaryComponentι_assoc,
-      ρ.boundaryComponentι_subschemeι, Scheme.Hom.comp_base, TopCat.coe_comp,
-      (ρ.boundaryNormalizationComponentIso hΦ).hom.surjective.range_comp,
-      range_subschemeι, Φ.coe_support_rayBoundaryIdeal]
+      range_normalizationComponent_to_toric hΦ ρ]
   have hcomm : l ≫ ν ≫ (D).subschemeι = ν ≫ (D).subschemeι ≫ e.hom := by
     rw [Iso.singularLocusBlowupIso_hom_blowupToBase_assoc, hd]
   have hfix : l x = x := by

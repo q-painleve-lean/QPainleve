@@ -67,7 +67,7 @@ theorem projectivePlane_baseCenter_cases_of_totalTransform_le_ramification
         let ρ := r 2
         let π := (subdiv(k,hσ)).toFanHom.algebraicMap
         let q := ρ.binomialCenter rankTwo (b.detDualEquiv_self ρ.primitiveGenerator)
-          (ρ.surjective_detCharacter b) c
+          (ρ.surjective_detCharacter b) c ≫ (Ψ(k)).finiteFanSchemeComplexIso.hom
         (fun l ↦ (r l).primitiveGenerator) = ![b 0, b 1, -b 0, (1 : ℤ) • b 0 - b 1] ∧
         (Φ).starSubdivisionAlongRay reg (Subtype.property (σ(k))) hσ = r 0 ∧
         π (q point) = p ∧ p ∈ π.isoLocus ∧
@@ -85,16 +85,19 @@ theorem projectivePlane_baseCenter_cases_of_totalTransform_le_ramification
   obtain ⟨k, hσ, b, r, hr, hρ, hnew⟩ :=
     exists_projectivePlane_starSubdivision_opposite_ray d hi ρ
   let u := ρ.binomialCenter rankTwo (d.detDualEquiv_self ρ.primitiveGenerator)
-    (ρ.surjective_detCharacter d) c
+    (ρ.surjective_detCharacter d) c ≫ (Φ).finiteFanSchemeComplexIso.hom
   let x : S := point
   have hu : u x = p := by
     apply Scheme.ker_fromSpecResidueField_inj.mp
-    rw [← u.ker_eq_ker_fromSpecResidueField, ← ρ.map_internalCenter_subschemeι d c]
+    rw [← u.ker_eq_ker_fromSpecResidueField]
+    rw [(Φ).boundarySubschemeComplexIso_hom_subschemeι, Scheme.IdealSheafData.map_comp,
+      ρ.map_internalCenter_subschemeι d c, Scheme.IdealSheafData.map_ker] at hI
     exact hI
-  obtain ⟨a, ha⟩ := ρ.exists_binomialCenter_eq_of_basis b d c
+  obtain ⟨a, ha₀⟩ := ρ.exists_binomialCenter_eq_of_basis b d c
+  have ha := congrArg (· ≫ (Φ).finiteFanSchemeComplexIso.hom) ha₀
   let π := (subdiv(k,hσ)).toFanHom.algebraicMap
   let v := (r 2).binomialCenter rankTwo (b.detDualEquiv_self (r 2).primitiveGenerator)
-    ((r 2).surjective_detCharacter b) a
+    ((r 2).surjective_detCharacter b) a ≫ (Ψ(k)).finiteFanSchemeComplexIso.hom
   have hcomp : v ≫ π = u := by
     refine Eq.trans ?_ ha
     dsimp only [v, π]
@@ -102,7 +105,7 @@ theorem projectivePlane_baseCenter_cases_of_totalTransform_le_ramification
     exact (subdiv(k,hσ)).binomialCenter_liftRay_comp_algebraicMap ρ b a
   have hloc : p ∈ π.isoLocus := by
     have hp : (ρ.binomialCenter rankTwo (b.detDualEquiv_self ρ.primitiveGenerator)
-        (ρ.surjective_detCharacter b) a) x = p :=
+        (ρ.surjective_detCharacter b) a ≫ (Φ).finiteFanSchemeComplexIso.hom) x = p :=
       (congrArg (fun g : S ⟶ X ↦ g x) ha).trans hu
     rw [← hp]
     exact (subdiv(k,hσ)).range_binomialCenter_subset_isoLocus ρ rankTwo

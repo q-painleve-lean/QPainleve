@@ -12,6 +12,7 @@ public import QPainleve.Geometry.Toric.Fan.Boundary.PointDivisor
 
 import Mathlib.AlgebraicGeometry.AlgClosed.Basic
 import QPainleve.AlgebraicGeometry.CartierDivisor.Pullback
+import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.Geometry.Toric.Fan.Adjacency
 import TauCeti.AlgebraicGeometry.IdealSheaf.Comap
 
@@ -48,8 +49,13 @@ local notation "ν" => Scheme.IdealSheafData.blowupToBase I
 variable [PrestableFamily ((Φ.boundaryIdeal inferInstance).subscheme ↘ Spec (.of ℂ))]
 
 local notation "U" => Scheme.blowupComponent (K := ℂ) C (Φ.boundaryNormalizationComponentEquiv hΦ ρ)
-local notation "e" =>
-  (ρ.boundaryNormalizationComponentIso hΦ ≪≫ ρ.boundaryIsoProjectiveLine hΦ hdim hm hprim)
+local notation "eD" => Φ.boundarySubschemeComplexIso inferInstance
+local notation "eR" τ:arg => Φ.rayDivisorSubschemeComplexIso hΦ τ
+local notation "projective" => ρ.boundaryIsoProjectiveLine ℂ hΦ hdim hm hprim
+local notation "e" => (ρ.boundaryNormalizationComponentIso hΦ ≪≫ Iso.symm (eR ρ) ≪≫ projective)
+local notation "center[" c "]" =>
+  Ray.binomialCenterOnBoundary ρ hdim hm hprim c ≫ Iso.hom (eD)
+
 local notation "p[" a "]" => projectiveLine.polynomialPoint ℂ (RingHom.id ℂ) a 0
 local notation "B" => Scheme.branchScheme ℂ C
 local notation "j" => Scheme.branchSchemeToBlowup ℂ C
@@ -59,32 +65,51 @@ local notation "q[" z "]" => Scheme.branchRationalPoint C nodal z
 local notation "L" => Proj.symmetricAlgebraTwistingBundle ℂ (Fin 2 → ℂ) 1
 local notation "s[" c "]" => projectiveLine.binomialSection ℂ (↑(c : ℂˣ)⁻¹ : ℂ)
 
+private theorem normalizationComponent_to_surface :
+    (U).ι ≫ ν ≫ (D).subschemeι =
+      (ρ.boundaryNormalizationComponentIso hΦ).hom ≫ (Φ.rayBoundaryIdeal hΦ ρ).subschemeι := by
+  rw [← Category.assoc, ← ρ.boundaryNormalizationComponentIso_hom_boundaryComponentι hΦ,
+    Category.assoc, Φ.boundaryComponentι_comp_subschemeι_complexComparison hΦ ρ]
+
+private theorem comap_center_normalizationComponent (τ : Φ.Ray) (c : ℂˣ) :
+    (center[c]).ker.comap
+      (((C).blowupComponent (K := ℂ) (Φ.boundaryNormalizationComponentEquiv hΦ τ)).ι ≫ ν) =
+      ((ρ.binomialCenterOnBoundary hdim hm hprim c).ker.comap
+        (τ.boundaryComponentι ℂ hΦ)).comap
+          ((τ.boundaryNormalizationComponentIso hΦ).hom ≫ (eR τ).inv) := by
+  rw [← τ.boundaryNormalizationComponentIso_hom_boundaryComponentι hΦ,
+    ← map_ker, map_hom_eq_comap_inv, ← comap_comp, Category.assoc,
+    Φ.algebraicBoundaryComponentι_comp_boundarySubschemeComplexIso_inv, ← comap_comp,
+    Category.assoc]
+
 /-- On every other normalization component, the binomial center ideal restricts to
 the unit ideal. -/
 theorem Ray.comap_ker_binomialCenterOnBoundary_normalizationComponent_eq_top_of_ne
     (τ : Φ.Ray) (h : ρ ≠ τ) (c : ℂˣ) :
-    (ρ.binomialCenterOnBoundary hdim hm hprim c).ker.comap
-      (((C).blowupComponent (K := ℂ) (Φ.boundaryNormalizationComponentEquiv hΦ τ)).ι ≫
-        ν) = ⊤ := by
-  rw [← τ.boundaryNormalizationComponentIso_hom_boundaryComponentι hΦ, comap_comp,
-    ρ.comap_ker_binomialCenterOnBoundary_eq_top_of_ne hΦ hdim hm hprim c τ h, comap_top]
+    (center[c]).ker.comap
+      (((C).blowupComponent (K := ℂ) (Φ.boundaryNormalizationComponentEquiv hΦ τ)).ι ≫ ν) = ⊤ := by
+  rw [comap_center_normalizationComponent hΦ ρ hdim hm hprim,
+    ρ.comap_ker_binomialCenterOnBoundary_eq_top_of_ne ℂ hΦ hdim hm hprim c τ h, comap_top]
 
-attribute [local instance] Ray.isProper_boundaryComponent_of_prestableFamily
+local instance : IsProper ((Φ.rayDivisorIdeal ℂ hΦ ρ).subscheme ↘ S) := by
+  rw [← CategoryTheory.comp_over (ρ.boundaryComponentι ℂ hΦ) S]
+  -- The existing prestable boundary is identified with the coefficient-field boundary.
+  let : IsProper ((Φ.toricBoundaryIdeal ℂ inferInstance).subscheme ↘ S) := by
+    rw [← CategoryTheory.comp_over (eD).hom S]
+    infer_instance
+  infer_instance
 
 /-- On the normalized component for the center's ray, the center ideal is the zero
 ideal of `X₀ + c⁻¹ X₁` in the projective coordinate of that component. -/
 theorem Ray.comap_ker_binomialCenterOnBoundary_normalizationComponent (c : ℂˣ) :
-    (ρ.binomialCenterOnBoundary hdim hm hprim c).ker.comap ((U).ι ≫ ν) =
+    (center[c]).ker.comap ((U).ι ≫ ν) =
       ((InvertibleSheaf.pullback (e).hom).obj L).zeroIdeal
         ((e).hom.pullbackSections (L).obj ⊤ s[c]) := by
-  calc
-    _ = ((ρ.binomialCenterOnBoundary hdim hm hprim c).ker.comap
-        (ρ.boundaryComponentι hΦ)).comap (ρ.boundaryNormalizationComponentIso hΦ).hom := by
-      rw [← comap_comp, ρ.boundaryNormalizationComponentIso_hom_boundaryComponentι]
-    _ = _ := by
-      rw [ρ.comap_ker_binomialCenterOnBoundary_eq_zeroIdeal hΦ hdim hm hprim c,
-        InvertibleSheaf.zeroIdeal_pullbackSections, ← comap_comp, ← Iso.trans_hom]
-      exact (InvertibleSheaf.zeroIdeal_pullbackSections L _ s[c]).symm
+  rw [comap_center_normalizationComponent hΦ ρ hdim hm hprim,
+    ρ.comap_ker_binomialCenterOnBoundary_eq_zeroIdeal ℂ hΦ hdim hm hprim c,
+    InvertibleSheaf.zeroIdeal_pullbackSections, ← comap_comp,
+    InvertibleSheaf.zeroIdeal_pullbackSections]
+  simp only [Iso.trans_hom, Iso.symm_hom, Category.assoc]
 
 variable {σ : Φ.cones} (hρ : ρ.toCone ≤ σ) (τ : Φ.Ray) (hτ : τ.toCone ≤ σ)
   (a : Fin 2) (ha : 0 < (if a = 1 then 1 else -1 : ℤ) * m τ.primitiveGenerator)
@@ -95,16 +120,20 @@ is the point over the distinguished node in this normalization component. -/
 @[reassoc]
 theorem Ray.polynomialPoint_comp_boundaryNormalizationComponent_subschemeι :
     p[a] ≫ (e).inv ≫ (U).ι ≫ ν ≫ (D).subschemeι = Φ.distinguishedPointHom σ := by
-  rw [Iso.trans_inv, Category.assoc,
-    ρ.boundaryNormalizationComponentIso_inv_ι_blowupToBase_assoc,
-    ρ.boundaryComponentι_subschemeι]
-  fin_cases a
-  · apply ρ.polynomialPoint_comp_boundaryIsoProjectiveLine_inv_subschemeι_of_neg hΦ hdim hm hprim
-      hρ τ hτ
-    simpa using ha
-  · apply ρ.polynomialPoint_comp_boundaryIsoProjectiveLine_inv_subschemeι_of_pos hΦ hdim hm hprim
-      hρ τ hτ
-    simpa using ha
+  have hp : p[a] ≫ (projective).inv ≫ (Φ.rayDivisorIdeal ℂ hΦ ρ).subschemeι =
+      Φ.distinguishedSection (R := ℂ) σ := by
+    fin_cases a
+    · apply ρ.polynomialPoint_comp_boundaryIsoProjectiveLine_inv_subschemeι_of_neg ℂ
+        hΦ hdim hm hprim hρ τ hτ
+      simpa using ha
+    · apply ρ.polynomialPoint_comp_boundaryIsoProjectiveLine_inv_subschemeι_of_pos ℂ
+        hΦ hdim hm hprim hρ τ hτ
+      simpa using ha
+  rw [normalizationComponent_to_surface hΦ ρ]
+  simp only [Iso.trans_inv, Iso.symm_inv, Category.assoc, Iso.inv_hom_id_assoc]
+  rw [Φ.rayDivisorSubschemeComplexIso_hom_subschemeι,
+    ← Category.assoc (projective).inv, ← Category.assoc (p[a]), hp,
+    Φ.distinguishedSection_comp_finiteFanSchemeComplexIso_hom]
 
 include hρ hτ ha in
 /-- The branch of the indicated ray at a two-ray cone has the given coordinate
@@ -162,8 +191,7 @@ theorem Ray.branchRationalPoint_comp_toBlowup_eq_normalizationEndpoint
   let f := (U).ι ≫ ν ≫ (D).subschemeι
   have hf : Function.Injective f := by
     dsimp only [f]
-    rw [← ρ.boundaryNormalizationComponentIso_hom_boundaryComponentι_assoc,
-      ρ.boundaryComponentι_subschemeι]
+    rw [normalizationComponent_to_surface hΦ ρ]
     exact ((Φ.rayBoundaryIdeal hΦ ρ).subschemeι).isClosedEmbedding.injective.comp
       (ρ.boundaryNormalizationComponentIso hΦ).hom.isClosedEmbedding.injective
   have hproj₀ : l₀ ≫ f = Φ.distinguishedPointHom σ := by

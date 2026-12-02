@@ -64,10 +64,13 @@ theorem Ray.isProjectiveOver_mutationFan [Φ.algebraicRealization.IsProjectiveOv
   let τ := Φ.mutationFanCenterRays b (fun _ : Unit ↦ ρ) () hOpp ()
   have hdim : finrank ℤ N = 2 := (finrank_eq_card_basis b).trans (Fintype.card_fin 2)
   let p := τ.binomialCenter hdim (b.detDualEquiv_self τ.primitiveGenerator)
-    (τ.surjective_detCharacter b) (1 : ℂˣ)⁻¹
+    (τ.surjective_detCharacter b) (1 : ℂˣ)⁻¹ ≫ (Ψ).finiteFanSchemeComplexIso.hom
   have hpClosed : IsClosed ({p (IsLocalRing.closedPoint ℂ)} : Set X') :=
-    isClosed_singleton_of_section (τ.binomialCenter_comp_structureMap hdim
-      (b.detDualEquiv_self τ.primitiveGenerator) (τ.surjective_detCharacter b) (1 : ℂˣ)⁻¹)
+    isClosed_singleton_of_section (by
+      dsimp only [p]
+      rw [Category.assoc, (Ψ).finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap]
+      exact τ.binomialCenter_comp_structureMap hdim (b.detDualEquiv_self τ.primitiveGenerator)
+        (τ.surjective_detCharacter b) (1 : ℂˣ)⁻¹)
   have hJp : J = ((X').fromSpecResidueField (p (IsLocalRing.closedPoint ℂ))).ker :=
     (ρ.mutationTargetCenterIdeal_eq b hOpp (1 : ℂˣ)).trans p.ker_eq_ker_fromSpecResidueField
   let : SmoothOfRelativeDimension 2 (X' ↘ S) :=

@@ -61,7 +61,7 @@ local notation "hΨ₀" => Nonempty.intro (Φ.mutationFanConeEquiv b hv hp hOpp 
 local notation "q" => Scheme.PartialMap.toRationalMap (Φ.mutationPartialMap b (c : ℂ) hv hp hOpp)
 local notation "rankTwo" => Eq.trans (Module.finrank_eq_card_basis b) (Fintype.card_fin 2)
 local notation "center" => ρ.binomialCenter rankTwo (b.detDualEquiv_self v)
-  (ρ.surjective_detCharacter b) c
+  (ρ.surjective_detCharacter b) c ≫ Iso.hom (Φ.finiteFanSchemeComplexIso)
 local notation "p" => (center) (IsLocalRing.closedPoint ℂ)
 
 variable {n : ℕ} {W : Scheme} {T : BlowupTower X[Φ] n W} (hT : IsClosedPointTower X[Φ] T)
@@ -75,8 +75,9 @@ private theorem exists_mutation_pivot_lift (h : p ∈ Set.range hT.baseCenter) :
   | @snoc n Z T J =>
     let A : Set (Fin (n + 1)) := {j | hT.baseCenter j = p}
     obtain ⟨j, hj, hjmin⟩ := Set.exists_min_image A id (Set.toFinite A) h
-    have hpClosed : IsClosed ({p} : Set X[Φ]) := isClosed_singleton_of_section
-      (ρ.binomialCenter_comp_structureMap rankTwo (b.detDualEquiv_self v)
+    have hpClosed : IsClosed ({p} : Set X[Φ]) := isClosed_singleton_of_section (by
+      rw [Category.assoc, Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap]
+      exact ρ.binomialCenter_comp_structureMap rankTwo (b.detDualEquiv_self v)
         (ρ.surjective_detCharacter b) c)
     have hI : U = (X[Φ].fromSpecResidueField p).ker :=
       (ρ.mutationSourceCenterIdeal_eq b c).trans (center).ker_eq_ker_fromSpecResidueField

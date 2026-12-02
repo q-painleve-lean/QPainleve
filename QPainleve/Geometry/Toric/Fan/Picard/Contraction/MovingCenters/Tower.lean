@@ -501,12 +501,14 @@ private theorem prestableFamily_contractedBoundary {d : Fin r → ℂˣ} {m : �
     {C : NodalAnticanonicalSurface} (W : CenterContraction b s d m C) :
     PrestableFamily (C.boundary.subscheme ↘ S) := by
   let j := WithBoundary.boundaryι (Sigma.snd (Model[d]))
-  let E := Φ.boundaryIdeal ‹Nonempty Φ.cones›
-  have : GeometricallyConnected (E.subschemeι ≫ Φ.algebraicRealizationStructureMap) :=
-    Φ.geometricallyConnected_boundary hΦ hc rankTwo
+  let e := Φ.boundarySubschemeComplexIso ‹Nonempty Φ.cones›
+  let E := Φ.toricBoundaryIdeal ℂ ‹Nonempty Φ.cones›
+  have : GeometricallyConnected (E.subschemeι ≫ Φ.finiteFanSchemeToSpec ℂ) :=
+    Φ.geometricallyConnected_boundary ℂ hΦ hc rankTwo
   have : ConnectedSpace E.subscheme :=
     GeometricallyConnected.connectedSpace_of_subsingleton (E.subschemeι ≫
-      Φ.algebraicRealizationStructureMap)
+      Φ.finiteFanSchemeToSpec ℂ)
+  have := (Scheme.homeoOfIso e).connectedSpace_iff.mp (inferInstance : ConnectedSpace E.subscheme)
   have hconn : _root_.IsConnected ((B[d]).support : Set Y[d]) := by
     rw [Scheme.Hom.support_ker]
     exact (isConnected_range j.continuous).closure

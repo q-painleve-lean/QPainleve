@@ -62,7 +62,8 @@ local notation "mutationMap[" c "]" =>
   Scheme.PartialMap.toRationalMap (Φ.mutationPartialMap b (c : ℂ) hv hp hop)
 local notation "pivotPoint[" c "]" =>
   (Fan.Ray.binomialCenter (r 0) rankTwo (b.detDualEquiv_self v)
-    (Fan.Ray.surjective_detCharacter (r 0) b) c) (IsLocalRing.closedPoint ℂ)
+    (Fan.Ray.surjective_detCharacter (r 0) b) c ≫
+    Iso.hom (Fan.finiteFanSchemeComplexIso Φ)) (IsLocalRing.closedPoint ℂ)
 local notation "H" => mk (Proj.symmetricAlgebraTwistingBundle ℂ (Fin 3 → ℂ) 1)
 local notation "degree" => Basis.picardTwistEquiv (Pi.basisFun ℂ (Fin 3))
 

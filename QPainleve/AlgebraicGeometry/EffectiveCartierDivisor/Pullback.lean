@@ -32,6 +32,18 @@ namespace AlgebraicGeometry.Scheme.IdealSheafData
 
 universe u
 
+/-- Inverse image of a packaged effective Cartier ideal along an open immersion. -/
+noncomputable def comapEffectiveCartier {X Y : Scheme.{u}} (f : X ⟶ Y)
+    [IsOpenImmersion f] (I : {J : Y.IdealSheafData // J.IsEffectiveCartier}) :
+    {J : X.IdealSheafData // J.IsEffectiveCartier} :=
+  ⟨I.val.comap f, I.property.comap f⟩
+
+@[simp]
+theorem comapEffectiveCartier_val {X Y : Scheme.{u}} (f : X ⟶ Y)
+    [IsOpenImmersion f] (I : {J : Y.IdealSheafData // J.IsEffectiveCartier}) :
+    (comapEffectiveCartier f I).val = I.val.comap f :=
+  (rfl)
+
 /-- Pullback preserves an effective Cartier divisor when the morphism is an isomorphism
 over its support. -/
 theorem IsEffectiveCartier.comap_of_support_subset_isoLocus {X Y : Scheme.{u}}

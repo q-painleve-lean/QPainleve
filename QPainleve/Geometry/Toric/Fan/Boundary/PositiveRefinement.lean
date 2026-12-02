@@ -12,6 +12,7 @@ import QPainleve.Geometry.Toric.Fan.Boundary.Node
 import QPainleve.Geometry.Toric.Fan.Boundary.Period
 import QPainleve.Geometry.Toric.Fan.CyclicOrder.Basic
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Pullback
+import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 
 /-!
 # Positive boundary numberings under toric refinement
@@ -40,6 +41,7 @@ local notation "D[" Φ "]" => Fan.boundaryIdeal Φ inferInstance
 local notation "C[" Φ "]" => Scheme.IdealSheafData.subscheme D[Φ]
 local notation "ν[" X "]" => Scheme.IdealSheafData.blowupToBase (Scheme.singularLocus ℂ X)
 local notation "P[" X "]" => MonoidHom.ker (LineBundleClass.pullbackHom ν[X])
+local notation "eD[" A "]" => Fan.boundarySubschemeComplexIso A inferInstance
 
 variable (b : Basis (Fin 2) ℤ N) (h : Ψ.IsSubdivision Φ)
 
@@ -67,15 +69,18 @@ theorem cycleOrientationSign_refl_of_positive_numberings
     (hpos : ∀ j, b.detDualEquiv (r j).primitiveGenerator (r (j + 1)).primitiveGenerator = 1)
     (hpos' : ∀ j, b.detDualEquiv (r' j).primitiveGenerator (r' (j + 1)).primitiveGenerator = 1) :
     cycleOrientationSign ((Iso.refl C[Φ]).boundaryCycleAction A A') = 1 := by
-  have hrefl : (FanEquiv.refl Φ).boundaryIso hΦ₀ hΦ₀ = Iso.refl C[Φ] := by
+  let g := (FanEquiv.refl Φ).algebraicBoundaryIso hΦ₀ hΦ₀
+  have hrefl : g = Iso.refl C[Φ] := by
     apply Iso.ext
     apply (cancel_mono (D[Φ]).subschemeι).mp
-    rw [FanEquiv.boundaryIso_hom_subschemeι, FanEquiv.toFanHom_refl, FanHom.algebraicMap_id,
-      Iso.refl_hom, Category.comp_id, Category.id_comp]
-  simpa only [hrefl, Bool.false_eq_true, ↓reduceIte] using
-    (FanEquiv.refl Φ).cycleOrientationSign_boundaryIso hΦ hΦ A A' hA hA' b b hpos hpos'
-      false (fun _ _ ↦ by simp only [FanEquiv.refl_latticeEquiv, AddEquiv.refl_apply,
-        Bool.false_eq_true, ↓reduceIte])
+    simpa only [g, FanEquiv.toFanHom_refl,
+      FanHom.algebraicMap_id, Iso.refl_hom, Category.comp_id, Category.id_comp] using
+      (FanEquiv.refl Φ).algebraicBoundaryIso_hom_subschemeι hΦ₀ hΦ₀
+  have he := (FanEquiv.refl Φ).cycleOrientationSign_boundaryIso hΦ hΦ A A' hA hA' b b hpos hpos'
+    false (fun _ _ ↦ by simp only [FanEquiv.refl_latticeEquiv, AddEquiv.refl_apply,
+      Bool.false_eq_true, ↓reduceIte])
+  change cycleOrientationSign (g.boundaryCycleAction A A') = _ at he
+  simpa only [hrefl, Bool.false_eq_true, ↓reduceIte] using he
 
 private def twoUnit : ℂˣ := Units.mk0 2 (by norm_num)
 
@@ -115,20 +120,26 @@ variable (hΦ : Φ.IsRegular) (hΨ : Ψ.IsRegular) (hc : Φ.IsComplete)
   (hr : ∀ j, b.detDualEquiv (r j).primitiveGenerator (r (j + 1)).primitiveGenerator = 1 ∧
     ∃ σ : Φ.cones, (r j).toCone ≤ σ ∧ (r (j + 1)).toCone ≤ σ)
 
+local notation "center[" A "," ρ "," a "]" =>
+  comapEffectiveCartier (Iso.inv (eD[A])) (Ray.internalCenter b ρ a)
+
 omit [PrestableFamily (C[Φ] ↘ S)] in
 private theorem pullback_centerRatio (ρ : Φ.Ray) (c d : ℂˣ) :
     LineBundleClass.pullback β
-      (LineBundleClass.mk (ρ.internalCenter b c).property.toInvertibleSheaf /
-        LineBundleClass.mk (ρ.internalCenter b d).property.toInvertibleSheaf) =
-      LineBundleClass.mk ((h.liftRay ρ).internalCenter b c).property.toInvertibleSheaf /
-        LineBundleClass.mk ((h.liftRay ρ).internalCenter b d).property.toInvertibleSheaf := by
+      (LineBundleClass.mk (center[Φ,ρ,c]).property.toInvertibleSheaf /
+        LineBundleClass.mk (center[Φ,ρ,d]).property.toInvertibleSheaf) =
+      LineBundleClass.mk (center[Ψ,h.liftRay ρ,c]).property.toInvertibleSheaf /
+        LineBundleClass.mk (center[Ψ,h.liftRay ρ,d]).property.toInvertibleSheaf := by
   have hp (a : ℂˣ) :
       LineBundleClass.pullback β
-        (LineBundleClass.mk (ρ.internalCenter b a).property.toInvertibleSheaf) =
-      LineBundleClass.mk ((h.liftRay ρ).internalCenter b a).property.toInvertibleSheaf :=
-    ((ρ.internalCenter b a).property.pullback_mk_toInvertibleSheaf
-      ((h.comap_internalCenter b ρ a).symm ▸ ((h.liftRay ρ).internalCenter b a).property)).trans
-        (LineBundleClass.mk_toInvertibleSheaf_congr _ _ (h.comap_internalCenter b ρ a))
+        (LineBundleClass.mk (center[Φ,ρ,a]).property.toInvertibleSheaf) =
+      LineBundleClass.mk (center[Ψ,h.liftRay ρ,a]).property.toInvertibleSheaf := by
+    have hc : (center[Φ,ρ,a]).val.comap β = (center[Ψ,h.liftRay ρ,a]).val := by
+      simpa only [comapEffectiveCartier_val, map_hom_eq_comap_inv] using
+        h.comap_internalCenter b ρ a
+    exact ((center[Φ,ρ,a]).property.pullback_mk_toInvertibleSheaf
+      (hc.symm ▸ (center[Ψ,h.liftRay ρ,a]).property)).trans
+        (LineBundleClass.mk_toInvertibleSheaf_congr _ _ hc)
   rw [← LineBundleClass.pullbackHom_apply, map_div, LineBundleClass.pullbackHom_apply,
     LineBundleClass.pullbackHom_apply, hp, hp]
 

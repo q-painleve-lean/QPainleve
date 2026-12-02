@@ -7,7 +7,10 @@ module
 
 public import QPainleve.Geometry.Toric.Fan.Boundary.Equiv
 public import QPainleve.Geometry.Toric.Fan.InternalBlowup
+public import QPainleve.Geometry.Toric.Fan.Scheme
 public import QPainleve.Geometry.Toric.Fan.TorusAction.Center
+
+import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 
 /-!
 # Transport of ordered internal blowups along fan equivalences
@@ -22,6 +25,7 @@ Combining transport with center reindexing compares the two orders over `ℂ`.
 public section
 
 open AlgebraicGeometry CategoryTheory Multiplicative QPainleve.BlowupTower
+open Scheme.IdealSheafData
 
 namespace TauCeti.Toric.FanEquiv
 
@@ -32,33 +36,52 @@ variable {N N' V V' : Type} [AddCommGroup N] [AddCommGroup N']
   (b : Module.Basis (Fin 2) ℤ N) (b' : Module.Basis (Fin 2) ℤ N')
   (hdet : ∀ x y, b'.detDualEquiv (e.latticeEquiv x) (e.latticeEquiv y) = b.detDualEquiv x y)
 
+local notation "d₀" => Φ.boundarySubschemeComplexIso h₀
+local notation "d₁" => Ψ.boundarySubschemeComplexIso h₁
+local notation "fD" => (FanEquiv.algebraicBoundaryIso e h₀ h₁)
+local notation "center[" d "," b "," ρ "," c "]" =>
+  comapEffectiveCartier (Iso.inv d) (Fan.Ray.internalCenter b ρ c)
+
 include hdet in
 /-- The ideals of corresponding determinant-coordinate centers have the same parameter
 under restriction of the toric isomorphism to the boundary. -/
 theorem comap_internalCenter_boundaryIso (ρ : Φ.Ray) (c : ℂˣ) :
-    ((e.rayEquiv ρ).internalCenter b' c).val.comap (e.boundaryIso h₀ h₁).hom =
-      (ρ.internalCenter b c).val := by
-  rw [Fan.Ray.internalCenter_val, Fan.Ray.internalCenter_val]
-  apply e.comap_ker_binomialCenterOnBoundary_boundaryIso ρ _ _ _ _ _ _ c
-  ext x
-  simpa only [AddMonoidHom.comp_apply, LinearMap.toAddMonoidHom_coe,
-    primitiveGenerator_rayEquiv, AddMonoidHom.coe_ofClass] using hdet ρ.primitiveGenerator x
+    center[d₁,b',e.rayEquiv ρ,c].val.comap (fD).hom = center[d₀,b,ρ,c].val := by
+  have hchar : (b'.detDualEquiv (e.rayEquiv ρ).primitiveGenerator).toAddMonoidHom.comp
+      (e.latticeEquiv : N →+ N') = (b.detDualEquiv ρ.primitiveGenerator).toAddMonoidHom := by
+    ext x
+    simpa only [AddMonoidHom.comp_apply, LinearMap.toAddMonoidHom_coe,
+      primitiveGenerator_rayEquiv, AddMonoidHom.coe_ofClass] using hdet ρ.primitiveGenerator x
+  have h := e.comap_ker_binomialCenterOnBoundary_boundaryIso ℂ ρ
+    ((Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2))
+    ((Module.finrank_eq_card_basis b').trans (Fintype.card_fin 2))
+    (b.detDualEquiv_self _) (b'.detDualEquiv_self _) (ρ.surjective_detCharacter b)
+    ((e.rayEquiv ρ).surjective_detCharacter b') c hchar
+  rw [comapEffectiveCartier_val, comapEffectiveCartier_val, ← comap_comp,
+    e.algebraicBoundaryIso_hom_boundarySubschemeComplexIso_inv, comap_comp,
+    Fan.Ray.internalCenter_val, Fan.Ray.internalCenter_val, h]
 
 include hdet in
 /-- A fan equivalence followed by translation identifies the corresponding center ideals
 exactly when the target parameter times the translating character equals the source one. -/
 theorem comap_internalCenter_toricIso_eq_iff (ρ : Φ.Ray)
     (χ : Multiplicative (N' →+ ℤ) →* ℂˣ) (c d : ℂˣ) :
-    ((e.rayEquiv ρ).internalCenter b' d).val.comap
-      ((e.boundaryIso h₀ h₁).hom ≫ (Ψ.boundaryTranslation χ).hom) =
-        (ρ.internalCenter b c).val ↔
+    center[d₁,b',e.rayEquiv ρ,d].val.comap ((fD).hom ≫ (Ψ.boundaryTranslation χ).hom) =
+        center[d₀,b,ρ,c].val ↔
       d * χ (ofAdd (b'.detDualEquiv (e.rayEquiv ρ).primitiveGenerator).toAddMonoidHom) = c := by
   let a := χ (ofAdd (b'.detDualEquiv (e.rayEquiv ρ).primitiveGenerator).toAddMonoidHom)
-  have ht := (e.rayEquiv ρ).comap_internalCenter_boundaryTranslation_hom b' χ (d * a)
-  have ha : d * a / a = d := mul_div_cancel_right _ _
-  rw [ha] at ht
-  rw [Scheme.IdealSheafData.comap_comp, ht, e.comap_internalCenter_boundaryIso b b' hdet]
-  exact (ρ.internalCenter_injective b).eq_iff
+  have ht : center[d₁,b',e.rayEquiv ρ,d].val.comap (Ψ.boundaryTranslation χ).hom =
+      center[d₁,b',e.rayEquiv ρ,d * a].val := by
+    simpa only [a, comapEffectiveCartier_val, map_hom_eq_comap_inv, mul_div_cancel_right] using
+      (e.rayEquiv ρ).comap_internalCenter_boundaryTranslation_hom b' χ (d * a)
+  rw [comap_comp, ht, e.comap_internalCenter_boundaryIso b b' hdet]
+  constructor
+  · intro h
+    apply (ρ.internalCenter_injective b)
+    simpa only [comapEffectiveCartier_val, ← comap_comp, Iso.hom_inv_id, comap_id] using
+      congrArg (fun I : (Φ.boundaryIdeal h₀).subscheme.IdealSheafData ↦ I.comap (d₀).hom) h
+  · intro h
+    rw [h]
 
 variable {n : ℕ} (s : Fin n → Φ.Ray) (c : Fin n → ℂˣ)
 
@@ -72,17 +95,17 @@ including when centers repeat. -/
 theorem existsUnique_isLift_internalBlowupTower :
     ∃! g : (P).1 ≅ (P').1,
       IsLift (asIso e.toFanHom.algebraicMap) (P).2.toTower (P').2.toTower g ∧
-        (P).2.boundaryι ≫ g.hom = (e.boundaryIso h₀ h₁).hom ≫ (P').2.boundaryι := by
+        (P).2.boundaryι ≫ g.hom = (fD).hom ≫ (P').2.boundaryι := by
   let Matches (L : Σ Z, WithBoundary (Φ.boundaryIdeal h₀).subschemeι n Z)
       (R : Σ Z, WithBoundary (Ψ.boundaryIdeal h₁).subschemeι n Z) : Prop :=
     ∃! g : L.1 ≅ R.1, IsLift (asIso e.toFanHom.algebraicMap) L.2.toTower R.2.toTower g ∧
-      L.2.boundaryι ≫ g.hom = (e.boundaryIso h₀ h₁).hom ≫ R.2.boundaryι
+      L.2.boundaryι ≫ g.hom = (fD).hom ≫ R.2.boundaryι
   suffices Matches (P) (P') from this
   rw [Fan.internalBlowupTower_eq_alongBoundary, Fan.internalBlowupTower_eq_alongBoundary]
   obtain ⟨g, hg, hb⟩ :=
-    exists_isLift_alongBoundary (asIso e.toFanHom.algebraicMap) (e.boundaryIso h₀ h₁)
-      (e.boundaryIso_hom_subschemeι h₀ h₁).symm
-      (fun j ↦ (s j).internalCenter b (c j)) (fun j ↦ (e.rayEquiv (s j)).internalCenter b' (c j))
+    exists_isLift_alongBoundary (asIso e.toFanHom.algebraicMap) fD
+      (e.algebraicBoundaryIso_hom_subschemeι h₀ h₁).symm
+      (fun j ↦ center[d₀,b,s j,c j]) (fun j ↦ center[d₁,b',e.rayEquiv (s j),c j])
       (fun j ↦ e.comap_internalCenter_boundaryIso b b' hdet (s j) (c j))
   exact ⟨g, ⟨hg, hb⟩, fun _ h ↦ h.1.unique hg⟩
 
@@ -97,14 +120,14 @@ theorem exists_iso_reindex_transport_internalBlowupTower
     ∃ f : A.1 ≅ B.1,
       f.hom ≫ B.2.toTower.toBase = A.2.toTower.toBase ≫ e.toFanHom.algebraicMap ∧
       B.2.boundaryι.ker.comap f.hom = A.2.boundaryι.ker ∧
-      A.2.boundaryι ≫ f.hom = (e.boundaryIso h₀ h₁).hom ≫ B.2.boundaryι := by
+      A.2.boundaryι ≫ f.hom = (fD).hom ≫ B.2.boundaryι := by
   dsimp only
   let A := Fan.internalBlowupTower b s c
   let B := Fan.internalBlowupTower b' (e.rayEquiv ∘ s ∘ σ) (c ∘ σ)
   obtain ⟨f, hf, hfB⟩ := Fan.exists_iso_internalBlowupTower_reindex b s c σ
   obtain ⟨f', ⟨hf', hf'B⟩, -⟩ :=
     e.existsUnique_isLift_internalBlowupTower b b' hdet (s ∘ σ) (c ∘ σ)
-  have hstrict : A.2.boundaryι ≫ (f ≪≫ f').hom = (e.boundaryIso h₀ h₁).hom ≫ B.2.boundaryι := by
+  have hstrict : A.2.boundaryι ≫ (f ≪≫ f').hom = (fD).hom ≫ B.2.boundaryι := by
     rw [Iso.trans_hom, ← Category.assoc, hfB, hf'B]
   refine ⟨f ≪≫ f', ?_, ?_, hstrict⟩
   · simpa only [← Category.assoc, hf, asIso_hom, Iso.trans_hom] using

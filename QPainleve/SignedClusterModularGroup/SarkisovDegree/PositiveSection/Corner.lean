@@ -43,10 +43,10 @@ local notation "rankTwo(" b ")" => Eq.trans (finrank_eq_card_basis b) (Fintype.c
 local notation "P" => Proj (homogeneousSubmodule ℂ (Fin 3 → ℂ))
 local notation "H" => mk (Proj.symmetricAlgebraTwistingBundle ℂ (Fin 3 → ℂ) 1)
 local notation "pt" => IsLocalRing.closedPoint ℂ
-local notation "center[" b "," ρ "," c "]" =>
-  Fan.Ray.binomialCenter ρ rankTwo(b)
+local notation "center[" A "," b "," ρ "," c "]" =>
+  (Fan.Ray.binomialCenter ρ rankTwo(b)
     (Module.Basis.detDualEquiv_self b (Fan.Ray.primitiveGenerator ρ))
-    (Fan.Ray.surjective_detCharacter ρ b) c pt
+    (Fan.Ray.surjective_detCharacter ρ b) c ≫ Iso.hom (Fan.finiteFanSchemeComplexIso A)) pt
 local notation "coordinates(" T "," hT "," g "," s ")" =>
   LinearEquiv.symm (BlowupTower.picardMarking T hT s) (Additive.ofMul (pullback g H))
 local notation "ruling[" b "," e "," r "," hr "]" =>
@@ -118,11 +118,11 @@ theorem exists_sarkisov_path_of_positive_corner [X[Φ].IsProjectiveOver ℂ]
       y.2 = Fin.append (fun _ : Fin 1 ↦ -C.repr x.1 1 - x.2 j) (x.2 ∘ j.succAbove) ∧
       (∃ τ : B.fan.cones, τ.val = hull ℝ {i (d 0), i (d 1)} ∧
         hU.baseCenter first = B.fan.distinguishedPointHom τ pt) ∧
-      (∀ (l : Fin n) (c : ℂˣ), hT.baseCenter (j.succAbove l) = center[b,r 1,c] →
+      (∀ (l : Fin n) (c : ℂˣ), hT.baseCenter (j.succAbove l) = center[Φ,b,r 1,c] →
         hU.baseCenter (l.natAdd 1) = hU.baseCenter first ∧
           -x.2 (j.succAbove l) ≤ -y.2 first) ∧
-      (∀ (l : Fin n) (c : ℂˣ), hT.baseCenter (j.succAbove l) = center[b,r 3,c] →
-        ∃ c' : ℂˣ, hU.baseCenter (l.natAdd 1) = center[d,s 3,c'] ∧
+      (∀ (l : Fin n) (c : ℂˣ), hT.baseCenter (j.succAbove l) = center[Φ,b,r 3,c] →
+        ∃ c' : ℂˣ, hU.baseCenter (l.natAdd 1) = center[B.fan,d,s 3,c'] ∧
           ((∀ m < j.succAbove l, hT.baseCenter m ≠ hT.baseCenter (j.succAbove l)) →
             ∀ m < l.natAdd 1, hU.baseCenter m ≠ hU.baseCenter (l.natAdd 1))) ∧
       hU.strictTransformCoefficients (B.fan.rayBoundaryIdeal B.isRegular (s 2)) =
@@ -180,7 +180,7 @@ theorem exists_sarkisov_path_of_positive_corner [X[Φ].IsProjectiveOver ℂ]
   refine ⟨by ring, rfl, horders', ⟨τ, by rw [hτ, hd₀, hd₁, Set.pair_comm], hhead⟩, ?_, ?_, ?_, ?_⟩
   · intro l c hl
     obtain ⟨c₀, hc₀⟩ := (r₀ 1).exists_binomialCenter_eq_of_basis b₀ b c
-    have hl' : hT.baseCenter (j.succAbove l) = center[b₀,r₀ 1,c₀] := by
+    have hl' : hT.baseCenter (j.succAbove l) = center[Φ,b₀,r₀ 1,c₀] := by
       rw [hc₀, h₁]
       exact hl
     have hsame := hcoll l c₀ hl'
@@ -195,7 +195,9 @@ theorem exists_sarkisov_path_of_positive_corner [X[Φ].IsProjectiveOver ℂ]
     exact ⟨hsame, by simpa only [horders', Fin.append_right, Function.comp_apply] using hle'⟩
   · intro l c hl
     obtain ⟨c₀, hc₀⟩ := (r₀ 3).exists_binomialCenter_eq_of_basis b₀ b c
-    have hl' : hT.baseCenter (j.succAbove l) = center[b₀,r₀ 3,c₀] := by rw [hc₀, h₃]; exact hl
+    have hl' : hT.baseCenter (j.succAbove l) = center[Φ,b₀,r₀ 3,c₀] := by
+      rw [hc₀, h₃]
+      exact hl
     obtain ⟨c', hc', hfirst'⟩ := hstay l c₀ hl'
     obtain ⟨c'', hc''⟩ := (s 3).exists_binomialCenter_eq_of_basis d d₀ c'
     refine ⟨c'', ?_, hfirst'⟩

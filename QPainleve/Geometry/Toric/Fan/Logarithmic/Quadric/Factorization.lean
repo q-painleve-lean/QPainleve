@@ -75,7 +75,7 @@ theorem exists_mutation_rulingExchange_path (A : LogarithmicProjection i D)
     exact Ψ.smoothOfRelativeDimension_algebraicRealizationStructureMap hΨ
   have htPole : B[Ψ,hcΨ].comap t = B[Ψ,hcΨ] * ramificationIdealSheaf ℂ t := by
     rw [ramificationIdealSheaf_eq_top_of_isOpenImmersion, mul_top]
-    exact τ.comap_boundaryIdeal_algebraicMap _ _
+    exact τ.comap_boundaryIdeal_algebraicMap_complexComparison _ _
   let C : LogarithmicProjection i D :=
     ⟨Ψ, hΨ, hcΨ, p ≫ t, inferInstance, inferInstance,
       comap_eq_mul_ramificationIdealSheaf_comp ℂ p t 2 htPole hpole⟩

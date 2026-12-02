@@ -9,6 +9,7 @@ public import QPainleve.Geometry.Toric.Fan.InternalBlowup
 public import QPainleve.Geometry.Toric.Fan.Mutation.Resolution
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.IsoLocus
+import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.AlgebraicGeometry.RationalMap.Restriction
 import QPainleve.Geometry.Toric.Fan.Separated
 import TauCeti.AlgebraicGeometry.Blowup.Restriction
@@ -52,7 +53,9 @@ local notation "π" => Scheme.IdealSheafData.blowupToBase J₀
 local notation "E" => Ray.mutationBlowupIso b ρ hOpp c
 local notation "g" => CategoryTheory.Iso.hom E ≫ Scheme.IdealSheafData.blowupToBase J₁
 local notation "hdim" => Eq.trans (Module.finrank_eq_card_basis b) (Fintype.card_fin 2)
-local notation "s" => ρ.binomialCenter hdim (b.detDualEquiv_self v) (ρ.surjective_detCharacter b) c
+local notation "s" =>
+  ρ.binomialCenter hdim (b.detDualEquiv_self v) (ρ.surjective_detCharacter b) c ≫
+    Iso.hom (Fan.finiteFanSchemeComplexIso Φ)
 local notation "p" => (s) (IsLocalRing.closedPoint ℂ)
 local notation "q" =>
   Scheme.PartialMap.toRationalMap (Fan.mutationPartialMap Φ b (c : ℂ) hv hp hOpp)
@@ -62,6 +65,12 @@ private theorem sourceCenter_range : Set.range (s) = {p} :=
 
 private theorem sourceCenter_support :
     ((J₀).support : Set X) = {p} := by
+  let z : Spec (.of ℂ) ⟶ Φ.finiteFanScheme ℂ :=
+    ρ.binomialCenter hdim (b.detDualEquiv_self v) (ρ.surjective_detCharacter b) c
+  let : IsClosedImmersion z := ρ.isClosedImmersion_binomialCenter hdim (b.detDualEquiv_self v)
+    (ρ.surjective_detCharacter b) c
+  have : IsClosedImmersion (s) :=
+    inferInstanceAs (IsClosedImmersion (z ≫ Φ.finiteFanSchemeComplexIso.hom))
   rw [Ray.mutationSourceCenterIdeal_eq, (s).support_ker,
     (s).isClosedEmbedding.isClosed_range.closure_eq]
   exact sourceCenter_range b ρ c
@@ -144,21 +153,22 @@ theorem Ray.exists_first_internalBlowupTower_center_of_resolves
     [IsIntegral (M).1] [IsDominant (F)] (r : (M).1 ⟶ Y)
     (hr : (F).toRationalMap.comp q = r.toRationalMap) :
     ∃ k, rays k = ρ ∧ parameters k = c ∧ ∀ j < k, (rays j, parameters j) ≠ (ρ, c) := by
-  let J (j : Fin n) := (rays j).internalCenter b (parameters j)
+  let e := Φ.boundarySubschemeComplexIso inferInstance
+  let J (j : Fin n) := comapEffectiveCartier e.inv ((rays j).internalCenter b (parameters j))
   have hp' := ρ.mutationSourceCenter_mem_centre_of_resolves b hOpp c (F) r hr
   rw [internalBlowupTower_eq_alongBoundary] at hp'
   obtain ⟨j, hj⟩ := Set.mem_iUnion.mp
     (centre_subset_iUnion_alongBoundary (D).subschemeι J hp')
-  have hcenter : p ∈ (((ρ.internalCenter b c).val.map (D).subschemeι).support : Set X) := by
-    rw [Ray.map_internalCenter_subschemeι, ← Ray.mutationSourceCenterIdeal_eq,
-      sourceCenter_support b ρ c]
+  rw [comapEffectiveCartier_val, ← map_hom_eq_comap_inv, ← map_comp] at hj
+  have hcenter : p ∈ ((ρ.internalCenter b c).val.map (e.hom ≫ (D).subschemeι)).support := by
+    rw [map_comp, Ray.map_internalCenter_subschemeι_complexComparison,
+      ← Ray.mutationSourceCenterIdeal_eq]
+    change p ∈ ((J₀).support : Set X)
+    rw [sourceCenter_support b ρ c]
     exact Set.mem_singleton _
-  have hnd : ¬ Disjoint (((J j).val.map (D).subschemeι).support : Set X)
-      (((ρ.internalCenter b c).val.map (D).subschemeι).support : Set X) :=
-    fun h ↦ Set.disjoint_left.mp h hj hcenter
-  have hdisjoint := disjoint_support_map_internalCenter_iff b (D).subschemeι
+  have hdisjoint := disjoint_support_map_internalCenter_iff b (e.hom ≫ (D).subschemeι)
     (rays j) ρ (parameters j) c
-  have he := not_ne_iff.mp (hdisjoint.not.mp hnd)
+  have he := not_ne_iff.mp (hdisjoint.not.mp (fun h ↦ Set.disjoint_left.mp h hj hcenter))
   let pivots : Set (Fin n) := {k | (rays k, parameters k) = (ρ, c)}
   obtain ⟨k, hk, hmin⟩ := Set.exists_min_image pivots id (Set.toFinite pivots) ⟨j, he⟩
   exact ⟨k, congrArg Prod.fst hk, congrArg Prod.snd hk,

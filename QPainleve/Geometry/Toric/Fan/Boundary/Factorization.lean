@@ -10,6 +10,7 @@ public import QPainleve.Geometry.Toric.Fan.Boundary.Equiv
 
 import QPainleve.Geometry.Toric.Fan.Equiv
 import QPainleve.Geometry.Toric.Fan.Picard.Rank
+import QPainleve.Geometry.Toric.Fan.Scheme
 import QPainleve.Geometry.Toric.Fan.TwoDimensional
 import Mathlib.LinearAlgebra.Dual.Defs
 
@@ -242,7 +243,7 @@ theorem existsUnique_toric_factorization_of_boundary_iso
       apply Ψ.rayBoundaryPoint_injective hΨ
       apply Subtype.ext
       have hp := congrArg (fun (m : X[Φ] ⟶ X[Ψ]) ↦ m (p[Φ,hΦ,ρ]).val) hψ
-      rw [Scheme.Hom.comp_apply, g.algebraicMap_rayBoundaryPoint hΦ hΨ, hr] at hp
+      rw [Scheme.Hom.comp_apply, g.algebraicMap_rayBoundaryPoint hΦ hΨ ρ, hr] at hp
       rw [← hp]
       exact ((Ψ.comap_rayBoundaryIdeal_eq_iff hΨ (Ψ.torusTranslation ψ) (g.rayEquiv ρ)).mp
         (Ψ.comap_rayBoundaryIdeal_torusTranslation_hom hΨ ψ (g.rayEquiv ρ))).symm

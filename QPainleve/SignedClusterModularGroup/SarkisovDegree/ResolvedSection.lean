@@ -68,8 +68,9 @@ local notation "node[" Δ "," σ "]" =>
   Fan.distinguishedPointHom Δ σ (IsLocalRing.closedPoint ℂ)
 local notation "fiber[" l "]" => ((![1, 3] : Fin 2 → Fin 4) l)
 local notation "center[" b "," τ "," c "]" =>
-  Fan.Ray.binomialCenter τ rankTwo (Basis.detDualEquiv_self b (Fan.Ray.primitiveGenerator τ))
-    (Fan.Ray.surjective_detCharacter τ b) c (IsLocalRing.closedPoint ℂ)
+  (Fan.Ray.binomialCenter τ rankTwo (Basis.detDualEquiv_self b (Fan.Ray.primitiveGenerator τ))
+    (Fan.Ray.surjective_detCharacter τ b) c ≫ Iso.hom (Fan.finiteFanSchemeComplexIso _))
+      (IsLocalRing.closedPoint ℂ)
 local notation "coordinatePoint[" t "]" =>
   TauCeti.AlgebraicGeometry.projectiveLine.polynomialPoint ℂ (RingHom.id ℂ) t 0
     (IsLocalRing.closedPoint ℂ : S)
@@ -166,8 +167,7 @@ occurrence. A pivot order greater than half the fiber degree strictly lowers
 the Sarkisov bidegree. -/
 theorem exists_sarkisov_path_of_smooth_section
     (c : ℂˣ) (j : Fin (n + 1))
-    (hj : hT.baseCenter j = Fan.Ray.binomialCenter ρ rankTwo (b.detDualEquiv_self pivot)
-      (Fan.Ray.surjective_detCharacter ρ b) c (IsLocalRing.closedPoint ℂ))
+    (hj : hT.baseCenter j = center[b,ρ,c])
     (hfirst : ∀ l < j, hT.baseCenter l ≠ hT.baseCenter j)
     (D : Y.IdealSheafData) :
     let : Nonempty Φ.cones := hc.nonempty_cones
@@ -270,10 +270,11 @@ theorem exists_sarkisov_path_of_smooth_section
     have hz : (⟨hT.baseCenter (j.succAbove m), hmem⟩ : (sourceOpen[c,hOpp]).toScheme) = p pt :=
       Subtype.ext hsrc.symm
     rw [hz] at himage
-    obtain ⟨a', ha'⟩ := τ'.exists_binomialCenter_eq_of_basis d b _
+    obtain ⟨a', ha'⟩ := τ'.exists_binomialCenter_eq_of_basis (k := ℂ) d b _
     rw [(hmark he).1]
     refine ⟨a', himage.trans ?_, hfirst'⟩
-    exact congrArg (fun f : S ⟶ X[Ψ] ↦ f pt) (hp₁.trans ha'.symm)
+    exact congrArg (fun f : S ⟶ X[Ψ] ↦ f pt)
+      (hp₁.trans (congrArg (· ≫ (Ψ).finiteFanSchemeComplexIso.hom) ha'.symm))
   · intro σ m hσ hm σ'
     obtain ⟨hmem, hcard, himage⟩ := Φ.mutationComplementIso_apply_distinguishedPointHom
       b hv hp hOpp c hΦ hσ (IsLocalRing.closedPoint ℂ)

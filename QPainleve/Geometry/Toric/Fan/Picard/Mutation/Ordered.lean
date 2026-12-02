@@ -10,6 +10,7 @@ public import QPainleve.Geometry.Toric.Fan.Mutation.Evaluation
 public import QPainleve.Geometry.Toric.Fan.Mutation.OrderedBlowup
 public import QPainleve.Geometry.Toric.Fan.Picard.Mutation.Basic
 
+import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.AlgebraicGeometry.Morphisms.Modification.Birational
 import QPainleve.Geometry.Toric.Fan.Picard.Mutation.Geometric
 
@@ -68,10 +69,14 @@ local notation "t" => Φ.mutationFanCenterRays b s k hOpp
 local notation "d′" => fun j : Fin (n + 1) ↦ (χ′) (ofAdd (Pi.single j 1))
 local notation "A" => internalBlowupTower (h₀ := hΦ₀) b s (d)
 local notation "B" => internalBlowupTower (h₀ := hΨ₀) b (t) (d′)
+local notation "sourceCenter[" a "," u "]" => comapEffectiveCartier
+  (Iso.inv (Fan.boundarySubschemeComplexIso Φ hΦ₀)) (Ray.internalCenter (h₀ := hΦ₀) b a u)
+local notation "targetCenter[" a "," u "]" => comapEffectiveCartier
+  (Iso.inv (Fan.boundarySubschemeComplexIso (Ψ) hΨ₀)) (Ray.internalCenter (h₀ := hΨ₀) b a u)
 local notation "A₁" => alongBoundary (j₀)
-  (fun l ↦ Ray.internalCenter (h₀ := hΦ₀) b (s (Fin.succAbove k l)) ((d) (Fin.succAbove k l)))
+  (fun l ↦ sourceCenter[s (Fin.succAbove k l), (d) (Fin.succAbove k l)])
 local notation "B₁" => alongBoundary (j₁)
-  (fun l ↦ Ray.internalCenter (h₀ := hΨ₀) b (t (Fin.succAbove k l)) (d′ (Fin.succAbove k l)))
+  (fun l ↦ targetCenter[t (Fin.succAbove k l), d′ (Fin.succAbove k l)])
 
 private theorem mutated_parameter_of_ne {j : Fin (n + 1)} (hj : j ≠ k) :
     d′ j = d j * c ^ max (b.det ![(s j).primitiveGenerator, v]) 0 := by
@@ -86,11 +91,9 @@ private theorem exists_iso_mutation_tail
     (hopp : ∀ j, j ≠ k → (s j).primitiveGenerator = -v → (d) j * c ≠ 1) :
     ∃ g : (A₁).1 ≅ (B₁).1, IsLift (G) (A₁).2.toTower (B₁).2.toTower g := by
   have htail (l : Fin n) : k.succAbove l ≠ k := Fin.succAbove_ne _ _
-  have ht : (fun l : Fin n ↦ (t (k.succAbove l)).internalCenter (h₀ := hΨ₀) b
-      (d′ (k.succAbove l))) =
-      fun l ↦ (r (s (k.succAbove l))).internalCenter (h₀ := hΨ₀) b
-        ((d) (k.succAbove l) *
-          (c) ^ max (b.det ![(s (k.succAbove l)).primitiveGenerator, v]) 0) := by
+  have ht : (fun l : Fin n ↦ targetCenter[t (k.succAbove l), d′ (k.succAbove l)]) =
+      fun l ↦ targetCenter[r (s (k.succAbove l)), (d) (k.succAbove l) *
+        (c) ^ max (b.det ![(s (k.succAbove l)).primitiveGenerator, v]) 0] := by
     funext l
     rw [mutationFanCenterRays_of_ne _ _ _ _ _ (htail l), mutated_parameter_of_ne b s χ k (htail l)]
   rw [ht]
@@ -114,11 +117,11 @@ private theorem mutation_center_ne_pivot
 
 include hOpp in
 private theorem mutation_target_center :
-    ((t k).internalCenter (h₀ := hΨ₀) b (d′ k)).val.map
+    (targetCenter[t k, d′ k]).val.map
       (boundaryIdeal (Ψ) hΨ₀).subschemeι = I₁ := by
-  simp only [centerMutation_character_apply_self, Ray.map_internalCenter_subschemeι,
-    Ray.mutationTargetCenterIdeal_eq,
-    mutationFanCenterRays_self]
+  simp only [centerMutation_character_apply_self, comapEffectiveCartier_val,
+    ← map_hom_eq_comap_inv, Ray.map_internalCenter_subschemeι_complexComparison,
+    Ray.mutationTargetCenterIdeal_eq, mutationFanCenterRays_self]
 
 include hOpp in
 private theorem pullback_picardHom_mutation_tail {g : (A₁).1 ≅ (B₁).1}
@@ -173,9 +176,10 @@ theorem exists_iso_ordered_mutation_picard_marking
   have hsource (l : Fin (n + 1)) (hl : l < k) : (s l, (d) l) ≠ (s k, c) := by
     intro h
     exact hsame l hl.ne (congrArg (Ray.primitiveGenerator ∘ Prod.fst) h) (congrArg Prod.snd h)
-  have hI₀ : ((ρ).internalCenter (h₀ := hΦ₀) b (c)).val.map
+  have hI₀ : (sourceCenter[ρ,c]).val.map
       (boundaryIdeal Φ hΦ₀).subschemeι = I₀ := by
-    rw [Ray.mutationSourceCenterIdeal_eq, Ray.map_internalCenter_subschemeι]
+    rw [Ray.mutationSourceCenterIdeal_eq, comapEffectiveCartier_val,
+      ← map_hom_eq_comap_inv, Ray.map_internalCenter_subschemeι_complexComparison]
   obtain ⟨e₀, hπ₀, -, hm₀⟩ := exists_iso_internalBlowupTower_split_at b s (d) k hsource hI₀
     ((ρ).mutationSourceBoundaryι_blowupToBase b (c))
   obtain ⟨e₁, hπ₁, -, hm₁⟩ := exists_iso_internalBlowupTower_split_at b (t) (d′) k

@@ -11,6 +11,7 @@ public import QPainleve.Geometry.Toric.Fan.Picard.Period.Surjectivity
 import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Basic
 import QPainleve.AlgebraicGeometry.Curves.Node.Period.Roots
 import QPainleve.Geometry.Toric.Fan.Smooth
+import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 
 /-!
 # Center choices with root-avoiding periods
@@ -30,6 +31,7 @@ public section
 open AlgebraicGeometry CategoryTheory Multiplicative TopologicalSpace
 open QPainleve QPainleve.BlowupTower TauCeti TauCeti.AlgebraicGeometry LineBundleClass
 open Scheme (NodalCycleNumbering IdealSheafData)
+open Scheme.IdealSheafData (comapEffectiveCartier)
 
 namespace TauCeti.Toric.Fan
 
@@ -40,6 +42,9 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 local notation "S" => Spec (CommRingCat.of ℂ)
 local notation "ChargeKernel" => LinearMap.ker (rayChargeMap s)
 local notation "C" => IdealSheafData.subscheme (Φ.boundaryIdeal inferInstance)
+local notation "eD" => Φ.boundarySubschemeComplexIso inferInstance
+local notation "J[" c "]" => (fun j ↦
+  comapEffectiveCartier (Iso.inv (eD)) (Ray.internalCenter b (s j) (c j)))
 
 variable [Φ.algebraicRealization.IsProjectiveOver ℂ]
   {c : Fin n → ℂˣ} {X Y : Scheme} [X.Over S] [X.IsProjectiveOver ℂ]
@@ -47,13 +52,16 @@ variable [Φ.algebraicRealization.IsProjectiveOver ℂ]
   {D : X.IdealSheafData} {d : ℕ} {T : BlowupTower X d Y}
   (hT : IsNodalBoundaryTower D (X ↘ S) (𝟙 X) T)
   (e : Y ≅ (alongBoundary (Φ.boundaryIdeal inferInstance).subschemeι
-    (fun j ↦ (s j).internalCenter b (c j))).1)
+    (fun j ↦ comapEffectiveCartier (Φ.boundarySubschemeComplexIso inferInstance).inv
+      ((s j).internalCenter b (c j)))).1)
   (he : e.inv ≫ T.toBase ≫ (X ↘ S) =
     (alongBoundary (Φ.boundaryIdeal inferInstance).subschemeι
-      (fun j ↦ (s j).internalCenter b (c j))).2.toTower.toBase ≫ (Φ.algebraicRealization ↘ S))
+      (fun j ↦ comapEffectiveCartier (Φ.boundarySubschemeComplexIso inferInstance).inv
+        ((s j).internalCenter b (c j)))).2.toTower.toBase ≫ (Φ.algebraicRealization ↘ S))
   (hD : ((D.comap T.toBase).comap e.inv).support =
     (alongBoundary (Φ.boundaryIdeal inferInstance).subschemeι
-      (fun j ↦ (s j).internalCenter b (c j))).2.boundaryι.ker.support)
+      (fun j ↦ comapEffectiveCartier (Φ.boundarySubschemeComplexIso inferInstance).inv
+        ((s j).internalCenter b (c j)))).2.boundaryι.ker.support)
   (hCartier : D.IsEffectiveCartier)
 
 variable [PrestableFamily ((Φ.boundaryIdeal inferInstance).subscheme ↘ S)]
@@ -64,7 +72,7 @@ variable [PrestableFamily ((Φ.boundaryIdeal inferInstance).subscheme ↘ S)]
 local notation "period" => orderedBoundaryPeriod hΦ b s A
 local notation "coord" => markedBoundaryChargeEquiv hΦ b s hT e he hD
 local notation "centerSupport[" c "," j "]" =>
-  (SetLike.coe (IdealSheafData.support (Subtype.val (Ray.internalCenter b (s j) (c j)))) : Set C)
+  (SetLike.coe (IdealSheafData.support (Subtype.val (J[c] j))) : Set C)
 local notation "δ" => (Additive.ofMul (LineBundleClass.mk hCartier.toInvertibleSheaf)⁻¹)
 local notation "B" => Chow.intersectionBilinForm ℂ X
 local notation "toricForm" => LinearMap.BilinForm.prod
@@ -111,8 +119,9 @@ theorem exists_root_avoiding_ordered_boundary_periods
         (fun j ↦ (b.detDualEquiv (s j).primitiveGenerator).toAddMonoidHom)
         (fun j ↦ b.detDualEquiv_self (s j).primitiveGenerator)
         (fun j ↦ (s j).surjective_detCharacter b) c
-        (fun j ↦ (s j).internalCenter b (c j))
-        (fun j ↦ (s j).internalCenter_val b (c j)) hT e he
+        (J[c])
+        (fun j ↦ (s j).comapEffectiveCartier_internalCenter_val b (c j) (eD))
+        hT e he
     ∃ (v : D.boundaryOrthogonal ℂ) (c₀ c₁ : Fin n → ℂˣ), v.val = δ ∧
       Function.Injective (period c₀) ∧ Function.Injective (period c₁) ∧
       (period c₀ (ofAdd (coord v)) : ℂ) = (2 : ℂ)⁻¹ ∧

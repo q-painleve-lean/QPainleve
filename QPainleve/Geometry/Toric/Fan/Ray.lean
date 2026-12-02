@@ -47,6 +47,11 @@ theorem Ray.primitiveGenerator_def (ρ : Φ.Ray) :
         (Ray.toToricRay Φ ρ ρ.toCone le_rfl) :=
   (ρ.primitiveGenerator_toToricRay ρ.toCone le_rfl).symm
 
+/-- The determinant character of a primitive ray generator takes every integral value. -/
+theorem Ray.surjective_detCharacter (ρ : Φ.Ray) (b : Module.Basis (Fin 2) ℤ N) :
+    Function.Surjective (b.detDualEquiv ρ.primitiveGenerator).toAddMonoidHom :=
+  b.surjective_detDualEquiv_of_isPrimitive ρ.primitiveGenerator_isPrimitive
+
 /-- A fan ray is the cone spanned by its primitive generator. -/
 theorem Ray.toCone_eq_hull_primitiveGenerator (ρ : Φ.Ray) :
     ρ.toCone.val = PointedCone.hull ℝ {i (Ray.primitiveGenerator ρ)} := by

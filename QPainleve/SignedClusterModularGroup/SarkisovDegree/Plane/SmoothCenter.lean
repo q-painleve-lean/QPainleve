@@ -158,8 +158,9 @@ local notation "ρ" => (r 2 : Fan.Ray Φ)
 local notation "v" => Fan.Ray.primitiveGenerator ρ
 local notation "rankTwo" => Eq.trans (Module.finrank_eq_card_basis b) (Fintype.card_fin 2)
 local notation "center" =>
-  Fan.Ray.binomialCenter ρ (m := LinearMap.toAddMonoidHom (Basis.detDualEquiv b v))
-    rankTwo (b.detDualEquiv_self v) (Fan.Ray.surjective_detCharacter ρ b) c
+  (Fan.Ray.binomialCenter ρ (m := LinearMap.toAddMonoidHom (Basis.detDualEquiv b v))
+    rankTwo (b.detDualEquiv_self v) (Fan.Ray.surjective_detCharacter ρ b) c ≫
+    Iso.hom (Fan.finiteFanSchemeComplexIso Φ))
 local notation "u" => center (IsLocalRing.closedPoint ℂ)
 local notation "hOpp" =>
   Eq.mpr (congrArg (fun x : N ↦ hull ℝ {i x} ∈ Fan.cones Φ)
@@ -185,24 +186,9 @@ private theorem edge_point_ne_vertex (hE : (J[p₀]).comap π = (Φ).rayBoundary
     rw [← SetLike.mem_coe, support_comap, Closeds.coe_preimage, Set.mem_preimage, heq,
       Scheme.support_ker_fromSpecResidueField_of_isClosed hp₀]
     exact Set.mem_singleton _
-  rw [hE, ← SetLike.mem_coe, ← (Φ.rayBoundaryIdeal regΦ (r 0)).range_subschemeι] at hm
-  obtain ⟨y, hy⟩ := hm
-  let : Nonempty Φ.cones := ⟨(r 0).toCone⟩
-  let B := Φ.boundaryIdeal (inferInstance : Nonempty Φ.cones)
-  let m := LinearMap.toAddMonoidHom (Basis.detDualEquiv b v)
-  have hm : m v = 0 := b.detDualEquiv_self v
-  have hs : Function.Surjective m := Fan.Ray.surjective_detCharacter ρ b
-  let z₀ := (ρ).binomialCenterOnBoundary (m := m) rankTwo hm hs c
-  let z := z₀ (IsLocalRing.closedPoint ℂ)
-  have h : (r 0).boundaryComponentι regΦ y = z := by
-    apply B.subschemeι.isClosedEmbedding.injective
-    have hz : B.subschemeι z = u := by
-      exact (Scheme.Hom.comp_apply z₀ B.subschemeι (IsLocalRing.closedPoint ℂ)).symm.trans
-        (congrArg (fun f : S ⟶ X[Φ] ↦ f (IsLocalRing.closedPoint ℂ))
-          ((ρ).binomialCenterOnBoundary_comp_subschemeι (m := m) rankTwo hm hs c))
-    rw [hz, ← Scheme.Hom.comp_apply, Fan.Ray.boundaryComponentι_subschemeι, hy]
-  have hray := ((ρ).binomialCenterOnBoundary_mem_range_boundaryComponentι_iff regΦ rankTwo
-    (b.detDualEquiv_self v) (Fan.Ray.surjective_detCharacter ρ b) c (r 0)).mp ⟨y, h⟩
+  rw [hE] at hm
+  have hray := ((ρ).binomialCenter_mem_support_rayBoundaryIdeal_iff_complexComparison regΦ
+    rankTwo (b.detDualEquiv_self v) (Fan.Ray.surjective_detCharacter ρ b) c (r 0)).mp hm
   exact (by decide : (2 : Fin 4) ≠ 0) (r.injective hray)
 
 include hp₀ in

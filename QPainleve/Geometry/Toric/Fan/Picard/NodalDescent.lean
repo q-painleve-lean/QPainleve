@@ -15,6 +15,7 @@ import QPainleve.AlgebraicGeometry.IdealSheaf.Integral
 import QPainleve.AlgebraicGeometry.Morphisms.Smooth.Factorial
 import QPainleve.Geometry.Toric.Fan.Smooth
 import QPainleve.LinearAlgebra.Dual.Cokernel
+import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 
 /-!
 # The Picard boundary quotient of a toric presentation
@@ -46,7 +47,9 @@ local notation "toricBoundary" => Φ.boundaryIdeal inferInstance
 
 variable (J : Fin n →
   {K : (Φ.boundaryIdeal inferInstance).subscheme.IdealSheafData // K.IsEffectiveCartier})
-  (hJ : ∀ j, (J j).val = ((s j).binomialCenterOnBoundary hdim (hm j) (hprim j) (c j)).ker)
+  (hJ : ∀ j, (J j).val =
+    ((s j).binomialCenterOnBoundary (k := ℂ) hdim (hm j) (hprim j) (c j) ≫
+      (Φ.boundarySubschemeComplexIso inferInstance).hom).ker)
 
 local notation "model" => alongBoundary (subschemeι toricBoundary) J
 local notation "internalTower" => WithBoundary.toTower (Sigma.snd model)
@@ -61,10 +64,10 @@ local notation "strictClass" => strictRayBoundaryClass hΦ hdim internalTower in
 
 include hJ in
 private theorem isEffectiveCartier_comap_center (j : Fin n) (ρ : Φ.Ray) :
-    ((J j).val.comap (ρ.boundaryComponentι hΦ)).IsEffectiveCartier := by
-  rw [hJ j]
-  exact (s j).isEffectiveCartier_comap_ker_binomialCenterOnBoundary hΦ
-    hdim (hm j) (hprim j) (c j) ρ
+    ((J j).val.comap (Φ.algebraicBoundaryComponentι hΦ ρ)).IsEffectiveCartier := by
+  rw [hJ j, ← map_ker, map_hom_eq_comap_inv]
+  exact Φ.isEffectiveCartier_comap_algebraicBoundaryComponentι hΦ ρ
+    ((s j).isEffectiveCartier_comap_ker_binomialCenterOnBoundary ℂ hΦ hdim (hm j) (hprim j) (c j) ρ)
 
 include hJ in
 /-- If the complement of an open is contained in the strict boundary, its prime-divisor

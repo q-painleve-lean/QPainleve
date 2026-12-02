@@ -50,41 +50,45 @@ theorem exists_isPullback_internalBlowupTower {n : ℕ} (ρ : Fin n → Ψ.Ray) 
       A'.2.boundaryι ≫ g = h.boundaryMap hΦ hΨ ≫ A.2.boundaryι ∧
       ∀ j, LineBundleClass.pullback g (A.2.toTower.exceptionalClass j) =
         A'.2.toTower.exceptionalClass j := by
-  let s (j : Fin n) : Spec (.of ℂ) ⟶ (Ψ.boundaryIdeal hΨ).subscheme :=
+  let e := Ψ.boundarySubschemeComplexIso hΨ
+  let e' := Φ.boundarySubschemeComplexIso hΦ
+  let q (j : Fin n) : Spec (.of ℂ) ⟶ (Ψ.toricBoundaryIdeal ℂ hΨ).subscheme :=
     (ρ j).binomialCenterOnBoundary rankTwo (m := χ(ρ j)) (b.detDualEquiv_self _)
       ((ρ j).surjective_detCharacter b) (c j)
-  let s' (j : Fin n) : Spec (.of ℂ) ⟶ (Φ.boundaryIdeal hΦ).subscheme :=
+  let q' (j : Fin n) : Spec (.of ℂ) ⟶ (Φ.toricBoundaryIdeal ℂ hΦ).subscheme :=
     (h.liftRay (ρ j)).binomialCenterOnBoundary rankTwo (m := χ(h.liftRay (ρ j)))
       (b.detDualEquiv_self _) ((h.liftRay (ρ j)).surjective_detCharacter b) (c j)
+  let s (j : Fin n) := q j ≫ e.hom
+  let s' (j : Fin n) := q' j ≫ e'.hom
   have hs (j : Fin n) : s' j ≫ h.boundaryMap hΦ hΨ = s j := by
-    dsimp only [s', s]
-    simpa only [primitiveGenerator_liftRay] using
+    simpa only [s, q, s', q', e, e', Category.assoc, primitiveGenerator_liftRay] using
       h.binomialCenterOnBoundary_comp_boundaryMap (ρ j) rankTwo (m := χ(ρ j))
         (b.detDualEquiv_self _) ((ρ j).surjective_detCharacter b) (c j)
-  have hC (j : Fin n) : (s j).ker.IsEffectiveCartier := by
-    simpa only [s, ← Ray.internalCenter_val] using ((ρ j).internalCenter b (c j)).property
-  have hC' (j : Fin n) : (s' j).ker.IsEffectiveCartier := by
-    simpa only [s', ← Ray.internalCenter_val] using
-      ((h.liftRay (ρ j)).internalCenter b (c j)).property
+  let C (j : Fin n) := comapEffectiveCartier e.inv ((ρ j).internalCenter b (c j))
+  let C' (j : Fin n) := comapEffectiveCartier e'.inv ((h.liftRay (ρ j)).internalCenter b (c j))
+  have he (j : Fin n) := (ρ j).comapEffectiveCartier_internalCenter_val b (c j) e
+  have he' (j : Fin n) := (h.liftRay (ρ j)).comapEffectiveCartier_internalCenter_val b (c j) e'
+  have hC (j : Fin n) : (s j).ker.IsEffectiveCartier := he j ▸ (C j).property
+  have hC' (j : Fin n) : (s' j).ker.IsEffectiveCartier := he' j ▸ (C' j).property
   have hi (j : Fin n) :
       Set.range (s j ≫ (Ψ.boundaryIdeal hΨ).subschemeι) ⊆ h.toFanHom.algebraicMap.isoLocus := by
-    have hcomp : s j ≫ (Ψ.boundaryIdeal hΨ).subschemeι =
-        (ρ j).binomialCenter rankTwo (m := χ(ρ j)) (b.detDualEquiv_self _)
-          ((ρ j).surjective_detCharacter b) (c j) :=
-      (ρ j).binomialCenterOnBoundary_comp_subschemeι rankTwo (b.detDualEquiv_self _)
-        ((ρ j).surjective_detCharacter b) (c j)
-    rw [hcomp]
+    have hq := (ρ j).binomialCenterOnBoundary_comp_subschemeι rankTwo (m := χ(ρ j))
+      (b.detDualEquiv_self _) ((ρ j).surjective_detCharacter b) (c j)
+    rw [show s j ≫ (Ψ.boundaryIdeal hΨ).subschemeι =
+        (q j ≫ (Ψ.toricBoundaryIdeal ℂ hΨ).subschemeι) ≫ Ψ.finiteFanSchemeComplexIso.hom by
+      simp only [s, e, Category.assoc, Ψ.boundarySubschemeComplexIso_hom_subschemeι],
+      show q j ≫ (Ψ.toricBoundaryIdeal ℂ hΨ).subschemeι = _ from hq]
     exact h.range_binomialCenter_subset_isoLocus (ρ j) rankTwo (b.detDualEquiv_self _)
       ((ρ j).surjective_detCharacter b) (c j)
   have (j : Fin n) : IsClosedImmersion (s j) := by
-    exact (ρ j).isClosedImmersion_binomialCenterOnBoundary rankTwo (b.detDualEquiv_self _)
-      ((ρ j).surjective_detCharacter b) (c j)
-  have hA : (fun j ↦ ⟨(s j).ker, hC j⟩) = fun j ↦ (ρ j).internalCenter b (c j) := by
-    funext j
-    exact Subtype.ext (Ray.internalCenter_val _ _ _).symm
-  have hA' : (fun j ↦ ⟨(s' j).ker, hC' j⟩) = fun j ↦ (h.liftRay (ρ j)).internalCenter b (c j) := by
-    funext j
-    exact Subtype.ext (Ray.internalCenter_val _ _ _).symm
+    have : IsClosedImmersion (q j) := (ρ j).isClosedImmersion_binomialCenterOnBoundary
+      rankTwo (b.detDualEquiv_self _) ((ρ j).surjective_detCharacter b) (c j)
+    dsimp only [s]
+    infer_instance
+  have hA : (fun j ↦ ⟨(s j).ker, hC j⟩) = C :=
+    funext fun j ↦ Subtype.ext (he j).symm
+  have hA' : (fun j ↦ ⟨(s' j).ker, hC' j⟩) = C' :=
+    funext fun j ↦ Subtype.ext (he' j).symm
   have hp := exists_isPullback_alongBoundary (h.boundaryMap_comp_subschemeι hΦ hΨ).symm
     s s' hs hC hC' hi
   dsimp only at hp ⊢
