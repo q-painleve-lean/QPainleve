@@ -17,6 +17,7 @@ import QPainleve.AlgebraicGeometry.Blowup.Pullback
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.IdealSheaf.Restriction
 import QPainleve.AlgebraicGeometry.IdealSheaf.VanishingIdeal
+import QPainleve.Geometry.Toric.Fan.StarSubdivision.Global
 import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Complex
 import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
 import TauCeti.AlgebraicGeometry.SchemeTheoreticImage.Basic
