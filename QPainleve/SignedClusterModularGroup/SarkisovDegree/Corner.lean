@@ -109,9 +109,10 @@ private theorem toric_corner_baseCenter_ruling {F Ψ : Fan i}
   induction l using Fin.addCases with
   | left l =>
     rw [Subsingleton.elim l (0 : Fin 1), Fin.addCases_left, hq, hp]
-    simpa only [Scheme.Hom.comp_apply, Fan.finiteFanSchemeComplexIso_inv_distinguishedPointHom]
-      using (Fan.characterRuling_distinguishedPointHom_eq_of_hirzebruch_link ℂ
-        b d hd₀ hd₁ σ τ hσ hτ h₀ h₁ (IsLocalRing.closedPoint ℂ)).symm
+    exact (congrArg _ (Ψ.finiteFanSchemeComplexIso_inv_distinguishedPointHom τ _)).trans
+      ((Fan.characterRuling_distinguishedPointHom_eq_of_hirzebruch_link ℂ
+        b d hd₀ hd₁ σ τ hσ hτ h₀ h₁ (IsLocalRing.closedPoint ℂ)).symm.trans
+        (congrArg _ (Φ.finiteFanSchemeComplexIso_inv_distinguishedPointHom σ _)).symm)
   | right l =>
     obtain ⟨z, hz, hz'⟩ := hpts l
     have hrule : s.toFanHom.algebraicMap ≫ ruling[Φ,(b.coord 1).toAddMonoidHom,h₀] =
