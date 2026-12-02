@@ -9,6 +9,7 @@ public import QPainleve.AlgebraicGeometry.Blowup.Boundary
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Picard
 
 import QPainleve.AlgebraicGeometry.Blowup.Exceptional.Class
+import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Reorder
 
 /-!
 # Splitting off the first blowup along a boundary
@@ -111,5 +112,35 @@ theorem exists_iso_alongBoundary_cons
         pullback_mul, pullback_zpow, hx]
       have hE := pullback_blowupExceptionalClass _ _ hcenter
       rw [pullback_comp, he', ← pullback_comp, hpic, hE]
+
+/-- A center disjoint from its predecessors can be split off as the first blowup.
+The remaining centers keep their original order, and the isomorphism preserves
+the projection, strict boundary and Picard marking. -/
+theorem exists_iso_alongBoundary_split_at {n : ℕ}
+    (J : Fin (n + 1) → {K : D.IdealSheafData // K.IsEffectiveCartier}) (k : Fin (n + 1))
+    (hd : ∀ l < k, Disjoint ((J l).val.support : Set D) ((J k).val.support : Set D))
+    {I : X.IdealSheafData} (hI : (J k).val.map i = I)
+    (j : D ⟶ I.blowup) [IsClosedImmersion j] (hj : j ≫ I.blowupToBase = i) :
+    let A := alongBoundary i J
+    let B := alongBoundary j (J ∘ k.succAbove)
+    ∃ e : A.1 ≅ B.1,
+      e.hom ≫ B.2.toTower.toBase ≫ I.blowupToBase = A.2.toTower.toBase ∧
+      A.2.boundaryι ≫ e.hom = B.2.boundaryι ∧
+      ∀ (a : Additive (LineBundleClass X)) (x : Fin (n + 1) → ℤ),
+        pullback e.hom (B.2.toTower.picardHom
+          ((nil.snoc I).picardHom (a, fun _ ↦ x k), x ∘ k.succAbove)).toMul =
+          (A.2.toTower.picardHom (a, x)).toMul := by
+  have hmove := exists_iso_alongBoundary_move_to_front (i := i) J k hd
+  dsimp only at hmove
+  rw [Fin.comp_cons J k k.succAbove] at hmove
+  obtain ⟨e, he, heb, hep⟩ := hmove
+  obtain ⟨f, hf, hfb, hfp⟩ := exists_iso_alongBoundary_cons (J k) hI j hj (J ∘ k.succAbove)
+  refine ⟨e ≪≫ f, ?_, ?_, ?_⟩
+  · rw [Iso.trans_hom, Category.assoc, hf, he]
+  · simpa only [Iso.trans_hom, ← Category.assoc, heb] using hfb
+  · intro a x
+    have hx : Fin.cons (x k) (x ∘ k.succAbove) = x ∘ Fin.cons k k.succAbove :=
+      (Fin.comp_cons x k k.succAbove).symm
+    rw [Iso.trans_hom, ← pullback_comp, hfp, hx, hep]
 
 end QPainleve.BlowupTower

@@ -56,19 +56,18 @@ local notation "complementIso" => Φ.mutationComplementIso b (c : ℂ) hv hp hOp
 projects to its image under the isomorphism of fiber complements. If this center
 was the first over its point in the original tower, it remains the first over
 its image in the new tower. -/
-theorem Ray.baseCenter_of_mutation_of_mem_complement {W Z : Scheme}
-    {T : BlowupTower X (n + 1) W} {U : BlowupTower X' (1 + n) Z}
-    (hT : IsClosedPointTower X T) (hU : IsClosedPointTower X' U)
+theorem Ray.baseCenter_of_mutation_of_mem_complement
+    (source : Fin (n + 1) → X) (target : Fin (1 + n) → X')
     (j : Fin (n + 1)) (l : Fin n)
-    (hreverse : hU.baseCenter k = (reverseCenter) (IsLocalRing.closedPoint ℂ))
+    (hreverse : target k = (reverseCenter) (IsLocalRing.closedPoint ℂ))
     (hcenters : ∀ a : Fin n, ∃ p : (I₀).blowup,
-      (I₀).blowupToBase p = hT.baseCenter (j.succAbove a) ∧
-      (I₁).blowupToBase ((E).hom p) = hU.baseCenter (a.natAdd 1))
-    (hl : hT.baseCenter (j.succAbove l) ∈ sourceOpen) :
-    let x : (sourceOpen).toScheme := ⟨hT.baseCenter (j.succAbove l), hl⟩
-    hU.baseCenter (l.natAdd 1) = (targetOpen).ι ((complementIso).hom x) ∧
-      ((∀ a < j.succAbove l, hT.baseCenter a ≠ hT.baseCenter (j.succAbove l)) →
-        ∀ a < l.natAdd 1, hU.baseCenter a ≠ hU.baseCenter (l.natAdd 1)) := by
+      (I₀).blowupToBase p = source (j.succAbove a) ∧
+      (I₁).blowupToBase ((E).hom p) = target (a.natAdd 1))
+    (hl : source (j.succAbove l) ∈ sourceOpen) :
+    let x : (sourceOpen).toScheme := ⟨source (j.succAbove l), hl⟩
+    target (l.natAdd 1) = (targetOpen).ι ((complementIso).hom x) ∧
+      ((∀ a < j.succAbove l, source a ≠ source (j.succAbove l)) →
+        ∀ a < l.natAdd 1, target a ≠ target (l.natAdd 1)) := by
   intro x
   obtain ⟨p, hp₀, hp₁⟩ := hcenters l
   have htarget := hp₁.symm.trans
