@@ -14,7 +14,7 @@ import QPainleve.Geometry.Toric.BaseChange.Fan.Map
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Projective
 import QPainleve.AlgebraicGeometry.Morphisms.Modification.Birational
 import QPainleve.Geometry.Toric.Fan.Logarithmic.CommonResolution
-import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower
+import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Complex
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
 
 /-!

@@ -10,7 +10,7 @@ public import QPainleve.Geometry.Toric.Fan.Logarithmic.Word.Path
 
 import QPainleve.Geometry.Toric.BaseChange.Fan.Map
 import QPainleve.Geometry.Toric.Fan.Logarithmic.Evaluation
-import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower
+import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Complex
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
 
 /-!

@@ -12,7 +12,7 @@ public import QPainleve.Geometry.Toric.Fan.Subdivision
 import QPainleve.Geometry.Toric.BaseChange.Fan.Map
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.Geometry.Toric.Fan.Boundary.SmoothPoint
-import QPainleve.Geometry.Toric.Fan.StarSubdivision.Transport
+import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Complex
 import TauCeti.AlgebraicGeometry.Morphisms.StalkMap
 
 /-!

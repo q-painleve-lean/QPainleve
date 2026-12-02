@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.ZeroComplexity
 public import QPainleve.Geometry.Toric.Fan.ProjectiveSpace.Recognition
-public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Transport
+public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Complex
 
 import QPainleve.Geometry.Toric.BaseChange.Fan.Map
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.SymmetricAlgebra
