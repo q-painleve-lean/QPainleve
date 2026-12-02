@@ -23,7 +23,7 @@ import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Picard
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Integral
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Smooth
 import QPainleve.Geometry.Toric.Fan.StarSubdivision.ClosedPoint
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Fan.Projectivity
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
 import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
 
@@ -366,8 +366,7 @@ theorem exists_hirzebruch_one_nodal_replacement_of_bisection
         Nonempty (Scheme.NodalCycleNumbering (Empty.elim : Empty → (E.subscheme ↘ S).smoothLocus)
           (n + 1)) := by
   intro X x
-  let : X.IsProjectiveOver ℂ :=
-    Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
+  let : X.IsProjectiveOver ℂ := Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
   have hN : AtWorstNodalOfRelativeDimensionOne (D.subschemeι ≫ X ↘ S) := by
     rw [← D.over_eq_subschemeι_comp]
     exact PrestableFamily.atWorstNodalOfRelativeDimensionOne

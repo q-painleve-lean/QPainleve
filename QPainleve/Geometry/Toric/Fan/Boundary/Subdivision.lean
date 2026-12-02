@@ -10,10 +10,9 @@ public import Mathlib.AlgebraicGeometry.IdealSheaf.Functorial
 public import QPainleve.Geometry.Toric.Fan.Boundary.InternalCenter
 public import QPainleve.Geometry.Toric.Fan.Boundary.Ideal
 public import QPainleve.Geometry.Toric.Fan.Subdivision.FunctionField
-public import TauCeti.AlgebraicGeometry.Blowup.StrictTransform
 
-import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Reduced
 import QPainleve.AlgebraicGeometry.IdealSheaf.Restriction
+import QPainleve.AlgebraicGeometry.IdealSheaf.VanishingIdeal
 import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus
 import QPainleve.AlgebraicGeometry.Morphisms.Pullback.IsoLocus
 import QPainleve.AlgebraicGeometry.Scheme.FunctionField
@@ -29,7 +28,6 @@ import TauCeti.RingTheory.LocalRing.Basic
 The inverse image of the dense torus under a subdivision is the dense torus.
 Consequently the reduced inverse image of the toric boundary is the toric
 boundary of the subdividing fan. Every old ray survives and its affine chart is unchanged.
-For subdivisions realized as blowups, the surviving ray divisors give the strict transforms.
 In particular, each binomial center on the old boundary pulls back to the center with
 the same primitive orbit character and parameter.
 -/

@@ -9,7 +9,7 @@ public import QPainleve.Geometry.Toric.Fan.Logarithmic.Endpoint
 public import QPainleve.Geometry.Toric.Fan.Logarithmic.Word.Path
 
 import QPainleve.Geometry.Toric.Fan.Logarithmic.Evaluation
-import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Complex
+import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Modification
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
 
 /-!
@@ -127,8 +127,8 @@ theorem exists_relabel (U T : OrderedToricModel B m) (hb : T.basis = U.basis) :
       let U : OrderedToricModel B m := ⟨Φ, hΦ, J, b, r, c, e, he, hp⟩
       let T : OrderedToricModel B m := ⟨Φ, hΨ, K, b, s, d, e', he', hp'⟩
       have hN := (Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)
-      let : IsModification π[J] :=
-        J.isModification_algebraicMap B.isRegular hΦ B.isComplete.nonempty_cones hN
+      let : IsModification π[J] := J.isModification_algebraicMap
+        B.isRegular hΦ B.isComplete.nonempty_cones hN
       have hh : T.hom = U.hom := π[J].eq_of_comp_eq_of_isModification
         (T.hom_comp_subdivision.trans U.hom_comp_subdivision.symm)
       have href : T.refinedProjection = U.refinedProjection :=

@@ -11,6 +11,7 @@ public import TauCeti.Geometry.Toric.Algebraic.BaseChange.AffineChart
 public import TauCeti.Geometry.Toric.Algebraic.DualSemigroup.Regular
 
 import QPainleve.Algebra.MvPolynomial.Laurent.Factorial
+import QPainleve.AlgebraicGeometry.Morphisms.Smooth.Affine
 import TauCeti.Algebra.Bialgebra.MonoidAlgebra.Equiv
 
 /-!
@@ -112,14 +113,7 @@ theorem IsRegularCone.smoothOfRelativeDimension_affineChart
     {i : N →+ V} {σ : PointedCone ℝ V} (hσ : IsRegularCone i σ) (hi : IsIntegralLattice i) :
     SmoothOfRelativeDimension (Module.finrank ℤ N)
       (Spec.algebraMap R (affineChartRing R hi σ)) := by
-  change SmoothOfRelativeDimension (Module.finrank ℤ N)
-    (Spec.map (CommRingCat.ofHom (algebraMap R (affineChartRing R hi σ))))
-  rw [HasRingHomProperty.Spec_iff (P := @SmoothOfRelativeDimension (Module.finrank ℤ N))
-    (Q := RingHom.Locally (@RingHom.IsStandardSmoothOfRelativeDimension (Module.finrank ℤ N))),
-    CommRingCat.hom_ofHom]
-  apply RingHom.locally_of (RingHom.isStandardSmoothOfRelativeDimension_respectsIso
-    (n := Module.finrank ℤ N))
-  rw [RingHom.isStandardSmoothOfRelativeDimension_algebraMap]
-  exact hσ.isStandardSmoothOfRelativeDimension_affineChartRing R hi
+  let := hσ.isStandardSmoothOfRelativeDimension_affineChartRing R hi
+  exact smoothOfRelativeDimension_spec_algebraMap _ _ _
 
 end TauCeti.Toric

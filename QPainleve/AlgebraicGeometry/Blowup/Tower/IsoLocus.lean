@@ -9,7 +9,6 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.Centres
 public import TauCeti.AlgebraicGeometry.Morphisms.Smooth.RelativeDimension
 
 import QPainleve.AlgebraicGeometry.Blowup.Point.Fiber
-import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus
 
 /-!
@@ -44,14 +43,10 @@ theorem centre_toBase_eq_range_baseCenter {k : Type u} [Field k] [PerfectField k
     have : SmoothOfRelativeDimension 2 s := hU.smoothOfRelativeDimension f
     have : Smooth s := SmoothOfRelativeDimension.smooth 2 s
     have : IsLocallyNoetherian W := LocallyOfFiniteType.isLocallyNoetherian s
-    have : IsRegularLocalRing (W.presheaf.stalk p) := isRegularLocalRing_stalk_of_smooth s p
     have : IsRegular W := IsRegular.of_smooth s
     have : IsProper U.toBase := U.isProper_toBase
-    have hpdim := ((smoothOfRelativeDimension_iff_ringKrullDim_stalk_eq s 2).mp
-      inferInstance).2 p hp
-    have hJ := hI.trans (W.ker_fromSpecResidueField_eq_vanishingIdeal p)
-    have : Surjective I.blowupToBase := hJ ▸ surjective_blowupToBase_point hp hpdim
-    have hc : I.blowupToBase.centre = {p} := hJ ▸ centre_blowupToBase_closed_point hp hpdim
+    obtain ⟨hsurj, hc⟩ : Surjective I.blowupToBase ∧ I.blowupToBase.centre = {p} :=
+      hI ▸ s.surjective_and_centre_blowupToBase_of_closedPoint hp
     have hcenters : (hU.snoc p hp hI).baseCenter = Fin.snoc hU.baseCenter (U.toBase p) := by
       funext j
       refine Fin.lastCases ?_ (fun l ↦ ?_) j

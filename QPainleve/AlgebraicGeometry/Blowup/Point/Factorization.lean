@@ -11,8 +11,8 @@ public import QPainleve.AlgebraicGeometry.Morphisms.Modification.ExceptionalDivi
 import QPainleve.AlgebraicGeometry.Blowup.Integral
 import QPainleve.AlgebraicGeometry.Blowup.Point.Fiber
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Dimension
+import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import TauCeti.AlgebraicGeometry.Blowup.ExceptionalDivisor
-import TauCeti.AlgebraicGeometry.Morphisms.Smooth.Regular
 
 /-!
 # Extracting a point blowup decreases the exceptional divisor count
@@ -58,25 +58,18 @@ theorem ncard_exceptional_divisors_lt_comp_pointBlowup [IsIntegral Y] [IsNoether
   have hE : (E.support : Set (Iₚ).blowup) = β ⁻¹' {p} := by
     dsimp only [E]
     rw [support_comap, Closeds.coe_preimage, hs]
-  have : Smooth π := SmoothOfRelativeDimension.smooth 2 π
-  let : IsRegularLocalRing (Y.presheaf.stalk p) :=
-    isRegularLocalRing_stalk_of_smooth π p
-  have hdim := ((smoothOfRelativeDimension_iff_ringKrullDim_stalk_eq π 2).mp
-    inferInstance).2 p hp
   have hclosure : (⟨closure (Set.singleton p), isClosed_closure⟩ : Closeds Y) =
       ⟨Set.singleton p, hp⟩ := SetLike.coe_injective hp.closure_eq
-  have hcentre : β.centre = {p} := by
+  have hI : (Y.fromSpecResidueField p).ker = Iₚ :=
+    (Y.ker_fromSpecResidueField_eq_vanishingIdeal p).trans (congrArg vanishingIdeal hclosure)
+  obtain ⟨hsurj, hcentre⟩ : Surjective β ∧ β.centre = {p} := by
     dsimp only [β]
-    rw [← hclosure]
-    exact centre_blowupToBase_closed_point hp hdim
+    rw [← hI]
+    exact π.surjective_and_centre_blowupToBase_of_closedPoint hp
   have : IsIntegral (Iₚ).blowup := by
     rw [← hclosure]
     exact isIntegral_blowup_closed_point π hp
   have : IsLocallyNoetherian (Iₚ).blowup := LocallyOfFiniteType.isLocallyNoetherian β
-  have : Surjective β := by
-    dsimp only [β]
-    rw [← hclosure]
-    exact surjective_blowupToBase_point hp hdim
   obtain ⟨x, hx⟩ := β.surjective p
   have hmem : x ∈ E.support := by
     rw [← SetLike.mem_coe, hE]

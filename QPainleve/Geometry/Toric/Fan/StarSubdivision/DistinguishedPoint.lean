@@ -9,6 +9,8 @@ public import QPainleve.Geometry.Toric.BaseChange.Point.Basic
 public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Factorization
 
 import QPainleve.Geometry.Toric.BaseChange.Point.Subdivision
+import QPainleve.Geometry.Toric.Cone.Coordinates
+import QPainleve.Geometry.Toric.Fan.StarSubdivision.TwoDimensional
 import QPainleve.Geometry.Toric.Fan.TwoDimensional
 
 /-!
@@ -49,21 +51,16 @@ theorem IsTwoRayStarSubdivision.exists_lift_distinguishedSection
           Φ.lattice hN hσ
         have hσshape := ((isRegular_iff.mp hΦ) _ σ.property).hull_eq_of_basis_primitiveGenerators
           Φ.lattice b e hb
-        obtain ⟨c, hc₀, hc₁, hc⟩ := Φ.exists_starSubdivisionAlong_basis hΦ σ.property b
-          (by simpa only [Set.range_comp] using hσshape.symm) 0
-        refine ⟨⟨_, hc⟩, ?_, Submodule.span_le.mpr ?_⟩
-        · let E := toricRayEquivOfLinearIndependent (i ∘ c)
-            (Φ.lattice.linearIndependent_basis c) rfl
-          rw [Nat.card_congr E, Nat.card_fin]
-        · have hm (j : Fin 2) : i (b j) ∈ σ.val := by
-            rw [hb]
-            exact (e j).val.isFaceOf.le (primitiveGenerator_mem Φ.lattice _ (e j))
-          have h0 : c 0 = b 0 + b 1 := hc₀
-          have h1 : c 1 = b 1 := hc₁
-          have hcj : ∀ j : Fin 2, i (c j) ∈ σ.val := Fin.forall_fin_two.mpr
-            ⟨by rw [h0, map_add]; exact add_mem (hm 0) (hm 1), by rw [h1]; exact hm 1⟩
-          rintro _ ⟨j, rfl⟩
-          exact hcj j
+        have hcone : σ.val = hull ℝ (Set.range (i ∘ b)) := by
+          simpa only [Set.range_comp] using hσshape.symm
+        obtain ⟨c, hc₀, hc₁, hc⟩ := Φ.exists_starSubdivisionAlong_basis hΦ σ.property b hcone 0
+        refine ⟨⟨_, hc⟩, Φ.lattice.card_toricRay_hull_basis c, ?_⟩
+        have h0 : c 0 = b 0 + b 1 := hc₀
+        have h1 : c 1 = b 1 := hc₁
+        change hull ℝ (Set.range (i ∘ c)) ≤ σ.val
+        rw [hcone]
+        simpa [Fin.range_fin_succ, Set.range_unique, Fin.tail, h0, h1] using
+          (basisChart_le (i := i) b 1)
       · have hnot : ¬ σ.val ≤ τ.val := fun hle ↦
           hτσ (Φ.eq_of_le_fullCone hΦ hN hσ hle).symm
         exact ⟨⟨_, Φ.mem_starSubdivisionAlong_cones_of_not_le hΦ σ.property τ.property hnot⟩,

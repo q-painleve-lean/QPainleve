@@ -83,8 +83,7 @@ theorem exists_oriented_numbering_of_contracted_toric_boundary
       ∀ j : Fin n, π ((prime[a j]).val) = (A.boundaryPrimeEquiv hD (ZMod.finEquiv n j)).val := by
   let : (U).1.Over S := ⟨z⟩
   let : (π).IsOver S := ⟨he⟩
-  let : (Z).IsProjectiveOver ℂ :=
-    Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
+  let : (Z).IsProjectiveOver ℂ := Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
   let : IsNoetherian (U).1 := (U).2.toTower.isNoetherian
   have hdim : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
   let : SmoothOfRelativeDimension 2 (Z ↘ S) := (algebraicRealization_over Φ).symm ▸

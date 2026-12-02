@@ -9,6 +9,7 @@ public import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Branches.Genus
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Boundary
 
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
+import QPainleve.AlgebraicGeometry.IdealSheaf.VanishingIdeal
 import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
 import TauCeti.AlgebraicGeometry.Noetherian
 
@@ -81,13 +82,7 @@ theorem forall_genus_blowupComponent_radical_comap_toBase_eq_zero_iff
     rw [Scheme.ker_fromSpecResidueField_eq_vanishingIdeal, toBase_snoc, Category.assoc, comap_comp]
     let J := vanishingIdeal ⟨closure ({(R[D,U]).subschemeι z} : Set Z), isClosed_closure⟩
     let g := J.blowupToBase
-    have hrad : (((D.comap U.toBase).radical).comap g).radical =
-        ((D.comap U.toBase).comap g).radical := by
-      have hs : (((D.comap U.toBase).radical).comap g).support =
-          ((D.comap U.toBase).comap g).support := by
-        simp only [support_comap, support_radical]
-      simpa only [vanishingIdeal_support] using congrArg vanishingIdeal hs
-    rw [← hrad]
+    rw [← radical_comap_radical (D.comap U.toBase) g]
     intro hpre
     let : J.blowup.Over S := ⟨g ≫ Z ↘ S⟩
     let : (((R[D,U]).comap g).radical.subscheme).Over S :=
