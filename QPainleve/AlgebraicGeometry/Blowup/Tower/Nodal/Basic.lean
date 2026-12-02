@@ -11,6 +11,7 @@ public import QPainleve.AlgebraicGeometry.Curves.Node.Locus
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import TauCeti.AlgebraicGeometry.Blowup.Restriction
 import QPainleve.AlgebraicGeometry.IdealSheaf.Restriction
+import QPainleve.AlgebraicGeometry.IdealSheaf.VanishingIdeal
 
 /-!
 # Common refinements of nodal boundary blowups
@@ -101,14 +102,25 @@ theorem IsNodalBoundaryTower.congr
   induction hT with
   | nil => exact .nil
   | @snoc n Y T I hT p hp hI hnode ih =>
-    have hsupport : (D.comap (T.toBase ≫ π)).support = (E.comap (T.toBase ≫ ρ)).support := by
-      rw [comap_comp, comap_comp, support_comap (D.comap π), support_comap (E.comap ρ), hD]
-    have hrad := congrArg (vanishingIdeal (X := Y)) hsupport
-    rw [vanishingIdeal_support, vanishingIdeal_support] at hrad
+    have hrad := radical_comap_eq_of_support_eq T.toBase hD
+    simp only [← comap_comp] at hrad
     have hnode' := (isNodeOfReducedBoundary_radical _ _ _).mpr hnode
     rw [hrad] at hnode'
     exact ih.snoc p hp hI (by simpa only [isNodeOfReducedBoundary_radical, Category.assoc, hs]
       using hnode')
+
+/-- Transport a nodal boundary tower along a base isomorphism identifying its
+structure morphisms and reduced boundaries. The transported tower retains the
+specified lift, so its ordered exceptional classes can be compared. -/
+theorem IsNodalBoundaryTower.transport
+    {D : X.IdealSheafData} {E : Y.IdealSheafData} {s : X ⟶ K} {t : Y ⟶ K}
+    {U : BlowupTower Y n Z} (hU : IsNodalBoundaryTower E t (𝟙 Y) U)
+    (e : X ≅ Y) (hs : e.hom ≫ t = s) (hD : (E.comap e.hom).support = D.support) :
+    IsNodalBoundaryTower D s (𝟙 X) (U.transport e.symm).tower := by
+  have h : IsNodalBoundaryTower E t e.hom (U.transport e.symm).tower :=
+    (U.transport e.symm).isLift.isPointTowerWith (isLocal_node E t) (by simp) hU
+  exact h.congr (by simpa only [Category.id_comp] using hs)
+    (by simpa only [comap_id] using hD)
 
 /-- Append a nodal boundary tower along an isomorphism to the top of the preceding
 tower. The boundary of the second base agrees with the reduced total boundary of
@@ -124,39 +136,19 @@ theorem IsNodalBoundaryTower.exists_append_of_iso
       V.toBase = f.hom ≫ U.toBase ≫ e.inv ≫ T.toBase ∧
       (D.comap V.toBase).radical = ((E.comap U.toBase).radical).comap f.hom := by
   let P := U.transport e.symm
-  have hP : IsNodalBoundaryTower E t e.hom P.tower :=
-    P.isLift.isPointTowerWith (isLocal_node E t) (by simp) hU
+  have hP := hU.transport e hs hD
   have hP' : IsNodalBoundaryTower D s (T.toBase ≫ 𝟙 X) P.tower :=
-    hP.congr (by simpa using hs) (by simpa using hD)
-  have hbase : P.tower.toBase = P.iso.inv ≫ U.toBase ≫ e.inv := by
-    have hcomm := P.isLift.hom_toBase
-    rw [Iso.symm_hom] at hcomm
-    rw [← hcomm, Iso.inv_hom_id_assoc]
+    hP.congr (by simp) (by simp)
+  have hbase : P.tower.toBase = P.iso.inv ≫ U.toBase ≫ e.inv :=
+    P.iso.eq_inv_comp.mpr P.isLift.hom_toBase
   refine ⟨P.top, T.append P.tower, P.iso.symm, hT.append hP', ?_, ?_⟩
   · rw [toBase_append, hbase]
     simp only [Iso.symm_hom, Category.assoc]
-  · have hD' : ((D.comap T.toBase).comap e.inv).support = E.support := by
-      rw [support_comap, ← hD, ← support_comap, ← comap_comp, Iso.inv_hom_id, comap_id]
-    rw [← radical_comap_of_isOpenImmersion, ← vanishingIdeal_support, toBase_append,
-      comap_comp, hbase, Iso.symm_hom, comap_comp, comap_comp,
-      ← vanishingIdeal_support (I := (E.comap U.toBase).comap P.iso.inv)]
-    congr 1
-    rw [support_comap (((D.comap T.toBase).comap e.inv).comap U.toBase),
-      support_comap ((D.comap T.toBase).comap e.inv), hD',
-      support_comap (E.comap U.toBase), support_comap E]
-
-/-- Transport a nodal boundary tower along a base isomorphism identifying its
-structure morphisms and reduced boundaries. The transported tower retains the
-specified lift, so its ordered exceptional classes can be compared. -/
-theorem IsNodalBoundaryTower.transport
-    {D : X.IdealSheafData} {E : Y.IdealSheafData} {s : X ⟶ K} {t : Y ⟶ K}
-    {U : BlowupTower Y n Z} (hU : IsNodalBoundaryTower E t (𝟙 Y) U)
-    (e : X ≅ Y) (hs : e.hom ≫ t = s) (hD : (E.comap e.hom).support = D.support) :
-    IsNodalBoundaryTower D s (𝟙 X) (U.transport e.symm).tower := by
-  have h : IsNodalBoundaryTower E t e.hom (U.transport e.symm).tower :=
-    (U.transport e.symm).isLift.isPointTowerWith (isLocal_node E t) (by simp) hU
-  exact h.congr (by simpa only [Category.id_comp] using hs)
-    (by simpa only [comap_id] using hD)
+  · have hrad := radical_comap_eq_of_support_eq P.tower.toBase hD
+    have hproj : P.iso.inv ≫ U.toBase = P.tower.toBase ≫ e.hom := P.isLift.symm.hom_toBase
+    rw [toBase_append, comap_comp, ← hrad, ← comap_comp, ← hproj, comap_comp,
+      radical_comap_of_isOpenImmersion]
+    rfl
 
 /-- Transport a nodal boundary tower along an isomorphism of bases, preserving its
 projection and identifying the reduced total boundary on the two tower tops. -/
@@ -169,12 +161,12 @@ theorem IsNodalBoundaryTower.exists_transport_of_iso
       T.toBase = e.hom ≫ U.toBase ≫ k.inv ∧
       (D.comap T.toBase).radical = (((D.comap k.inv).comap U.toBase).radical).comap e.hom := by
   let P := U.transport k.symm
-  have hbase := P.isLift.symm.hom_toBase
-  change P.iso.inv ≫ U.toBase = P.tower.toBase ≫ k.hom at hbase
-  have hproj : P.tower.toBase = P.iso.inv ≫ U.toBase ≫ k.inv := by
-    rw [← Category.assoc, hbase, Category.assoc, Iso.hom_inv_id, Category.comp_id]
-  refine ⟨P.top, P.tower, P.iso.symm, hU.transport k hk (by simp [← comap_comp]), hproj, ?_⟩
-  rw [hproj, comap_comp, comap_comp, radical_comap_of_isOpenImmersion, Iso.symm_hom]
+  have hsupport : ((D.comap k.inv).comap k.hom).support = D.support := by
+    simp [← comap_comp]
+  have hbase : P.tower.toBase = P.iso.inv ≫ U.toBase ≫ k.inv :=
+    P.iso.eq_inv_comp.mpr P.isLift.hom_toBase
+  refine ⟨P.top, P.tower, P.iso.symm, hU.transport k hk hsupport, hbase, ?_⟩
+  rw [hbase, comap_comp, comap_comp, radical_comap_of_isOpenImmersion, Iso.symm_hom]
 
 /-- Two nodal boundary towers admit a common refinement through nodal centers.
 Each extension has length at most that of the opposite tower. The final isomorphism
@@ -212,10 +204,8 @@ theorem IsNodalBoundaryTower.exists_common_refinement_of_pair_iso
   obtain ⟨a, b, A, B, L, R, g, ha, hb, hL, hR, hbase, -⟩ :=
     hT.exists_common_nodal_boundary_tower_refinement hPX
   let Q := R.transport P.iso.symm
-  have hPbase : P.tower.toBase ≫ e.hom = P.iso.inv ≫ U.toBase := by
-    have h := P.isLift.hom_toBase_assoc e.hom
-    simp only [Iso.symm_hom, Iso.inv_hom_id, Category.comp_id] at h
-    rw [← Iso.inv_hom_id_assoc P.iso (P.tower.toBase ≫ e.hom), h]
+  have hPbase : P.tower.toBase ≫ e.hom = P.iso.inv ≫ U.toBase :=
+    P.isLift.symm.hom_toBase.symm
   have hR' : IsNodalBoundaryTower E t (P.iso.inv ≫ U.toBase) R :=
     hR.congr (by rw [Category.comp_id, ← hPbase, Category.assoc, he])
       (by rw [Category.comp_id, ← hPbase, comap_comp, support_comap, support_comap, hE])

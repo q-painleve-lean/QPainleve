@@ -8,7 +8,7 @@ module
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.Induction.Step
 
 import Mathlib.Analysis.Complex.Polynomial.Basic
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Fan.Projectivity
 import QPainleve.SignedClusterModularGroup.SarkisovDegree.Path.SectionOrCorner
 
 /-!

@@ -11,7 +11,6 @@ public import TauCeti.RingTheory.Node.Branches
 
 import QPainleve.AlgebraicGeometry.Curves.Node.Split
 import QPainleve.AlgebraicGeometry.IdealSheaf.ClosedImmersion
-import QPainleve.Geometry.Toric.BaseChange.Boundary.Subdivision
 import QPainleve.Geometry.Toric.Cone.TwoDimensional
 import QPainleve.Geometry.Toric.Fan.TwoDimensional
 import QPainleve.RingTheory.Node.Basic
@@ -39,32 +38,6 @@ open TauCeti.AlgebraicGeometry
 namespace TauCeti.Toric
 
 universe u
-
-section
-
-variable {N : Type u} {V : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
-  {i : N →+ V}
-
-/-- The reduced boundary on a model over a subdivision has a node exactly where the
-subdividing fan has a boundary node. -/
-theorem Fan.IsSubdivision.isNodeOfReducedBoundary_iff_of_iso (k : Type u) [Field k]
-    {Φ Ψ : Fan i} (h : Ψ.IsSubdivision Φ)
-    (hΦ : Nonempty Φ.cones) (hΨ : Nonempty Ψ.cones) {Y : Scheme}
-    (f : Y ⟶ Φ.finiteFanScheme k) (e : Ψ.finiteFanScheme k ≅ Y)
-    (he : e.hom ≫ f = h.toFanHom.finiteFanSchemeHom k) (x : Ψ.finiteFanScheme k) :
-    (Ψ.toricBoundaryIdeal k hΨ).IsNodeOfReducedBoundary (Ψ.finiteFanSchemeToSpec k) x ↔
-      ((Φ.toricBoundaryIdeal k hΦ).comap f).IsNodeOfReducedBoundary
-        (f ≫ Φ.finiteFanSchemeToSpec k) (e.hom x) := by
-  let D := (Φ.toricBoundaryIdeal k hΦ).comap f
-  have hD : (D.comap e.hom).radical = Ψ.toricBoundaryIdeal k hΨ := by
-    rw [radical_comap_of_isOpenImmersion]
-    exact h.radical_comap_toricBoundaryIdeal_of_iso k hΨ hΦ f e he
-  have hs : e.hom ≫ f ≫ Φ.finiteFanSchemeToSpec k = Ψ.finiteFanSchemeToSpec k := by
-    rw [← Category.assoc, he, h.toFanHom.finiteFanSchemeHom_comp_finiteFanSchemeToSpec k]
-  rw [← hD, isNodeOfReducedBoundary_radical, ← hs]
-  exact D.isNodeOfReducedBoundary_comap_iff_of_isOpenImmersion _ e.hom x
-
-end
 
 variable (k : Type u) [Field k] {N : Type u} {V : Type*}
   [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
@@ -216,23 +189,13 @@ theorem exists_rayChart_of_not_isNodeOfReducedBoundary
     rw [iSup_rayChartIdeal_eq_ker_facePointAlgebraHom k Φ.lattice (Φ.isToricCone σ.property)
       (isRegular_iff.mp hΦ _ σ.property) (hσ.trans hdim.symm)]
     intro h
-    let d := facePointAlgebraHom Φ.lattice (⊤ : σ.val.Face) k
-    let g : Spec (.of k) ⟶ affineChart k Φ.lattice σ.val := Spec.map (CommRingCat.ofHom d.toRingHom)
-    have hg : Set.range g = PrimeSpectrum.zeroLocus (RingHom.ker d.toRingHom : Set _) :=
-      range_comap_of_surjective _ _ (fun a ↦ ⟨algebraMap k _ a, d.commutes a⟩)
-    have hy' : y ∈ Set.range g := hg.symm ▸ (PrimeSpectrum.mem_zeroLocus y _).mpr h
-    obtain ⟨z, rfl⟩ := hy'
-    let o : Spec (.of k) := IsLocalRing.closedPoint k
-    have hz : z = o := Subsingleton.elim _ _
-    subst z
-    have ho : Φ.distinguishedSection (R := k) σ o = Φ.affineChartι k σ (g o) := by
-      rw [Φ.distinguishedSection_def (R := k)]
-      exact Scheme.Hom.comp_apply g (Φ.affineChartι k σ) o
-    exact hn (ho ▸ Φ.isNodeOfReducedBoundary_distinguishedSection k hΦ σ hdim hσ)
+    apply hn
+    rw [(ker_facePointAlgebraHom_le_iff Φ.lattice (⊤ : σ.val.Face) k y).mp h]
+    have hnσ := Φ.isNodeOfReducedBoundary_distinguishedSection k hΦ σ hdim hσ
+    rwa [distinguishedSection_def, Scheme.Hom.comp_apply _ _
+      (show Spec (.of k) from IsLocalRing.closedPoint k)] at hnσ
   obtain ⟨t, ht⟩ := not_forall.mp (fun h ↦ hnot (iSup_le h))
-  have : Finite (ToricRay σ.val) := ToricRay.finite_of_fg (Φ.isToricCone σ.property).fg
-  have : Nontrivial (ToricRay σ.val) := Finite.one_lt_card_iff_nontrivial.mp (by rw [hσ]; decide)
-  obtain ⟨r, hrt⟩ := exists_ne t
+  obtain ⟨r, hrt, -⟩ := (Nat.card_eq_two_iff' t).mp hσ
   exact ⟨Ray.ofToricRay Φ σ r, Φ.mem_range_rayChart_of_not_mem_otherRayIdeal k σ hΦ hσ hrt y ht⟩
 
 variable [Nonempty Φ.cones]

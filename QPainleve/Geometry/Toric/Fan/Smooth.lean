@@ -7,6 +7,7 @@ module
 
 public import QPainleve.Geometry.Toric.RegularChart
 public import TauCeti.Geometry.Toric.Algebraic.Fan.Over
+import QPainleve.AlgebraicGeometry.Morphisms.Smooth.Affine
 import TauCeti.Algebra.Bialgebra.MonoidAlgebra.Equiv
 
 /-!
@@ -42,15 +43,11 @@ theorem smoothOfRelativeDimension_algebraicRealizationStructureMap (Φ : Fan i) 
   suffices SmoothOfRelativeDimension n
     (Φ.affineToricChartι cone ≫ Φ.algebraicRealizationStructureMap) from this
   rw [Φ.affineToricChartι_comp_algebraicRealizationStructureMap cone]
-  rw [HasRingHomProperty.Spec_iff (P := @SmoothOfRelativeDimension n)
-    (Q := RingHom.Locally (@RingHom.IsStandardSmoothOfRelativeDimension n)),
-    CommRingCat.hom_ofHom]
-  apply RingHom.locally_of (RingHom.isStandardSmoothOfRelativeDimension_respectsIso (n := n))
-  rw [RingHom.isStandardSmoothOfRelativeDimension_algebraMap]
   let := (isRegular_iff.mp hΦ cone.val cone.property)
     |>.isStandardSmoothOfRelativeDimension_affineChartRing ℂ Φ.lattice
-  exact Algebra.IsStandardSmoothOfRelativeDimension.of_algEquiv n
+  have := Algebra.IsStandardSmoothOfRelativeDimension.of_algEquiv n
     (AddMonoidAlgebra.toMultiplicativeAlgEquiv ℂ ℂ (dualSemigroup Φ.lattice cone.val))
+  exact smoothOfRelativeDimension_spec_algebraMap n ℂ _
 
 /-- The structure morphism of a regular toric fan scheme is smooth. -/
 theorem smooth_algebraicRealizationStructureMap (Φ : Fan i) (hΦ : Φ.IsRegular) :

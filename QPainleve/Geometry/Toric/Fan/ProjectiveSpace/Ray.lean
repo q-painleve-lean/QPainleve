@@ -7,6 +7,7 @@ module
 
 public import QPainleve.Geometry.Toric.Fan.Ray
 public import TauCeti.Geometry.Toric.Algebraic.Fan.ProjectiveSpace.Basic
+import QPainleve.Geometry.Toric.Cone.Coordinates
 import QPainleve.Geometry.Toric.Fan.TwoDimensional
 
 /-!
@@ -206,8 +207,8 @@ theorem card_toricRay_projectiveSpaceMaximalCone
     (d : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (k : Option (Fin 2)) :
     Nat.card (ToricRay (projectiveSpaceMaximalCone d hi k).val) = 2 := by
   obtain ⟨c, hc, -, -⟩ := projectivePlane_vertex_rays d hi k
-  let e := toricRayEquivOfLinearIndependent (i ∘ c) (hi.linearIndependent_basis c) hc
-  exact (Nat.card_congr e).trans (Nat.card_fin 2)
+  rw [hc]
+  exact hi.card_toricRay_hull_basis c
 
 /-- A two-ray cone of the plane fan is one of its three maximal cones. -/
 theorem exists_eq_projectiveSpaceMaximalCone_of_card_toricRay_eq_two

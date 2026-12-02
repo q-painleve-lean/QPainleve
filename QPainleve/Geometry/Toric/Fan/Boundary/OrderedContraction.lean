@@ -77,8 +77,7 @@ theorem exists_numbered_contraction_of_square_neg_one
             (List.ofFn fun k ↦ Additive.ofMul (pullback e.hom (T.exceptionalClass k))) =
               (((F₀).orthogonalizeNegOnes (l.map a₀)).map
                 (numberedInternalBlowupPicardMap b hΦ v o ρ c)).reverse := by
-  let : (Z).IsProjectiveOver ℂ :=
-    Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
+  let : (Z).IsProjectiveOver ℂ := Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
   have hdim : finrank ℤ N = 2 := (finrank_eq_card_basis b).trans (Fintype.card_fin 2)
   let : SmoothOfRelativeDimension 2 (Z ↘ S) := (Φ.algebraicRealization_over).symm ▸
     (hdim ▸ Φ.smoothOfRelativeDimension_algebraicRealizationStructureMap hΦ)

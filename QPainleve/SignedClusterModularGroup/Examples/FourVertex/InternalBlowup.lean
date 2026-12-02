@@ -23,7 +23,6 @@ import QPainleve.Geometry.Toric.Fan.Boundary.Canonical
 import QPainleve.Geometry.Toric.Fan.Boundary.InternalBlowup
 import QPainleve.Geometry.Toric.Fan.Logarithmic.InternalBlowup
 import QPainleve.Geometry.Toric.Fan.Picard.Hirzebruch
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
 
 /-!
@@ -133,8 +132,7 @@ include hΦ hc in
 private theorem isProjectiveOver_model :
     letI : (Y).Over S := ⟨g⟩
     (Y).IsProjectiveOver ℂ := by
-  let : (X).IsProjectiveOver ℂ :=
-    Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b₂
+  let : (X).IsProjectiveOver ℂ := Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b₂
   exact (T).isProjectiveOver ℂ
 
 open Classical in
@@ -174,8 +172,7 @@ private theorem intersection_boundaryPrime (j k : ZMod 8) :
       (LineBundleClass.primeDivisorClass (prime k)) =
       (-2 : ℤ) * (if j = k then 1 else 0) + (if k = j - 1 then 1 else 0) +
         (if k = j + 1 then 1 else 0) := by
-  let : (X).IsProjectiveOver ℂ :=
-    Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b₂
+  let : (X).IsProjectiveOver ℂ := Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b₂
   let := smooth_base hΦ
   let : IsIntegral Y := Fan.isIntegral_internalBlowupTower b₂ s c hΦ
   let : IsNoetherian Y := (T).isNoetherian

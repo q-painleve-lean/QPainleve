@@ -11,6 +11,7 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Boundary
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.IdealSheaf.Restriction
+import QPainleve.AlgebraicGeometry.IdealSheaf.VanishingIdeal
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
 import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
 import TauCeti.AlgebraicGeometry.Noetherian
@@ -108,9 +109,8 @@ private theorem hasSubdivision_blowup
       ((D.comap U.toBase).comap J.blowupToBase).radical (n + m + 1) := by
   intro J
   have hR : ((D.comap U.toBase).comap J.blowupToBase).radical =
-      ((R[U]).comap J.blowupToBase).radical := by
-    rw [← vanishingIdeal_support, ← vanishingIdeal_support (I := (R[U]).comap _),
-      support_comap (D.comap U.toBase), support_comap (R[U]), support_radical]
+      ((R[U]).comap J.blowupToBase).radical :=
+    (radical_comap_radical _ _).symm
   rw [hR]
   intro hmap hpre hlen ι' p'
   let : Z.Over (Spec (.of k)) := ⟨U.toBase ≫ X ↘ Spec (.of k)⟩

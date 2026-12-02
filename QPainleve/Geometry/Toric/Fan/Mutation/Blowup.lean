@@ -10,6 +10,7 @@ public import TauCeti.AlgebraicGeometry.Blowup.UniversalProperty
 
 import QPainleve.AlgebraicGeometry.Blowup.Pullback
 import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Basic
+import QPainleve.AlgebraicGeometry.Morphisms.IsIso
 import TauCeti.AlgebraicGeometry.IdealSheaf.Locality
 import TauCeti.AlgebraicGeometry.IdealSheaf.Comap
 
@@ -261,19 +262,13 @@ private theorem mutationBlowupHom_comp_ruling : M ≫ R₁ = R₀ := by
     _ = _ := (S j).isPullback.w.symm
 
 private theorem isIso_mutationBlowupHom : IsIso M := by
-  rw [← MorphismProperty.isomorphisms.iff]
-  refine IsZariskiLocalAtTarget.of_openCover (P := MorphismProperty.isomorphisms Scheme) 𝒱
-    fun (j : Bool) ↦ ?_
-  rw [MorphismProperty.isomorphisms.iff]
-  have htop : IsPullback (S j).ι (E j).hom M (T j).ι := by
-    refine IsPullback.of_bot ?_ (mutationChart_ι_mutationBlowupHom b ρ hOpp c j)
-      (T j).isPullback
-    rw [mutationBlowupHom_comp_ruling, mutationBlowupChartIso_hom_toRuling]
-    exact (S j).isPullback
-  have heq : (𝒱).pullbackHom M j = (htop.isoPullback.inv ≫ (E j).hom) := by
-    exact htop.isoPullback_inv_snd.symm
-  rw [heq]
-  exact IsIso.comp_isIso' htop.isoPullback.symm.isIso_hom (E j).isIso_hom
+  refine (𝒱).isIso_of_isPullback fun (j : Bool) ↦ ?_
+  refine ⟨_, (S j).ι, (E j).hom, ?_, (E j).isIso_hom⟩
+  change IsPullback (S j).ι (E j).hom M (T j).ι
+  refine IsPullback.of_bot ?_ (mutationChart_ι_mutationBlowupHom b ρ hOpp c j)
+    (T j).isPullback
+  rw [mutationBlowupHom_comp_ruling, mutationBlowupChartIso_hom_toRuling]
+  exact (S j).isPullback
 
 /-- The global isomorphism between the toric surfaces blown up at the original and mutated
 pivot centers. The two blowups present the elementary transform over the same ruling. -/

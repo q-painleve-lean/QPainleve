@@ -67,16 +67,9 @@ theorem IsClosedPointTower.pullback_exceptionalClass_eq_one_of_mapsTo_isoLocus
     have : IsProper S.toBase := S.isProper_toBase
     have : Smooth fV := SmoothOfRelativeDimension.smooth 2 fV
     have : IsRegular V := IsRegular.of_smooth fV
-    have : IsRegularLocalRing (V.presheaf.stalk p) := isRegularLocalRing_stalk_of_smooth fV p
-    have hdim := ((smoothOfRelativeDimension_iff_ringKrullDim_stalk_eq fV 2).mp
-      inferInstance).2 p hp
-    rw [V.ker_fromSpecResidueField_eq_vanishingIdeal] at hI
     subst I
-    let J := Scheme.IdealSheafData.vanishingIdeal ⟨closure {p}, isClosed_closure⟩
-    have : Surjective J.blowupToBase :=
-      Scheme.IdealSheafData.surjective_blowupToBase_point hp hdim
-    have hc : J.blowupToBase.centre = {p} :=
-      Scheme.IdealSheafData.centre_blowupToBase_closed_point hp hdim
+    let J := (V.fromSpecResidueField p).ker
+    obtain ⟨hsurj, hc⟩ := fV.surjective_and_centre_blowupToBase_of_closedPoint hp
     have hcomp := J.blowupToBase.centre_comp S.toBase
     rw [hc] at hcomp
     have hmiss (a : A) :
@@ -91,7 +84,7 @@ theorem IsClosedPointTower.pullback_exceptionalClass_eq_one_of_mapsTo_isoLocus
       intro a _
       apply (g ≫ J.blowupToBase).mem_preimage.mpr
       have hs : (J.support : Set V) = {p} :=
-        (Scheme.IdealSheafData.coe_support_vanishingIdeal _).trans hp.closure_eq
+        Scheme.support_ker_fromSpecResidueField_of_isClosed hp
       rw [← SetLike.mem_coe, Closeds.coe_compl, hs, Set.mem_compl_iff, Scheme.Hom.comp_apply]
       exact fun ha ↦ hmiss a (Or.inr ⟨_, ha, rfl⟩)
     · rw [exceptionalClass_snoc_castSucc, pullback_comp]

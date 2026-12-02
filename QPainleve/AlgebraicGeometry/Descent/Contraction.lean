@@ -8,6 +8,8 @@ module
 public import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus
 public import TauCeti.AlgebraicGeometry.Descent.Contraction
 
+import QPainleve.Data.Set.Function
+
 /-!
 # Descent along a contraction with singleton center
 
@@ -33,11 +35,8 @@ theorem existsUnique_comp_eq_of_centre_eq_singleton {X Y Z : Scheme.{u}}
     ∃! g : Y ⟶ Z, c ≫ g = h := by
   apply c.existsUnique_comp_eq_of_universallyClosed hΓ h
   intro x y heq
-  by_cases hx : c x = q
-  · exact (hq hx).trans (hq (heq.symm.trans hx)).symm
-  · have hmem {w : X} (hw : c w ≠ q) : c w ∈ c.isoLocus := by
-      rw [← SetLike.mem_coe, ← c.compl_centre, hc, Set.mem_compl_iff, Set.mem_singleton_iff]
-      exact hw
-    exact congrArg h (c.injOn_preimage_isoLocus (hmem hx) (hmem (heq ▸ hx)) heq)
+  have hinj := c.injOn_preimage_isoLocus
+  rw [← c.compl_centre, hc] at hinj
+  exact hinj.eq_of_apply_eq_of_mem_imp h heq fun hx ↦ (hq hx).trans (hq (heq.symm.trans hx)).symm
 
 end AlgebraicGeometry.Scheme.Hom
