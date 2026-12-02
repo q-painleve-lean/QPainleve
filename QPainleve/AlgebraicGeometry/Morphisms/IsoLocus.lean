@@ -49,23 +49,41 @@ theorem isoLocus_comp_of_isIso (f : X ⟶ Y) [IsIso f] (g : Y ⟶ Z) :
     exact IsIso.comp_isIso' (inferInstance : IsIso (f ∣_ g ⁻¹ᵁ g.isoLocus))
       (g.le_isoLocus_iff.mp le_rfl)
 
-/-- The non-isomorphism locus of a composite with a universally closed map lies
-in its centre and the image of the first centre. -/
-theorem centre_comp_subset (f : X ⟶ Y) (g : Y ⟶ Z) [UniversallyClosed g] :
+/-- The non-isomorphism locus of a composite lies in the union of the second centre
+and the image of the first centre. -/
+theorem centre_comp_subset (f : X ⟶ Y) (g : Y ⟶ Z) :
     (f ≫ g).centre ⊆ g.centre ∪ g '' f.centre := by
   apply Set.compl_subset_compl.mp
   rw [Set.compl_union, compl_centre, compl_centre]
   rintro z ⟨hz, hImage⟩
-  let W : Z.Opens := ⟨(g '' f.centre)ᶜ, (g.isClosedMap _ f.isClosed_centre).isOpen_compl⟩
-  let U := g.isoLocus ⊓ W
-  have hU : z ∈ U := ⟨hz, hImage⟩
+  let V := g.isoLocus
+  let r := g ∣_ V
+  have : IsIso r := g.le_isoLocus_iff.mp le_rfl
+  let e := Scheme.homeoOfIso (asIso r)
+  let W := (g ⁻¹ᵁ V).ι ⁻¹ᵁ f.isoLocus
+  let U := V.ι ''ᵁ r ''ᵁ W
+  have he (y : (g ⁻¹ᵁ V).toScheme) : V.ι (e y) = g ((g ⁻¹ᵁ V).ι y) :=
+    congrArg (· y) (morphismRestrict_ι g V)
+  have hU : z ∈ U := by
+    let a : V.toScheme := ⟨z, hz⟩
+    let y := e.symm a
+    have hy : V.ι (e y) = z := congrArg (V.ι ·) (e.apply_symm_apply a)
+    refine ⟨e y, ⟨y, ?_, rfl⟩, hy⟩
+    by_contra hn
+    have hc : (g ⁻¹ᵁ V).ι y ∈ f.centre := by
+      rw [centre_def]
+      exact hn
+    exact hImage ⟨(g ⁻¹ᵁ V).ι y, hc, (he y).symm.trans hy⟩
   have hV : g ⁻¹ᵁ U ≤ f.isoLocus := by
-    intro y hy
-    by_contra hnot
-    have hy' : y ∉ (f.isoLocus : Set Y) := hnot
-    have hyc : y ∈ f.centre := by simpa only [centre_def, Set.mem_compl_iff] using hy'
-    exact (g.mem_preimage.mp hy).2 ⟨y, hyc, rfl⟩
-  have hgIso : IsIso (g ∣_ U) := g.le_isoLocus_iff.mp inf_le_left
+    rw [show g ⁻¹ᵁ U = (g ⁻¹ᵁ V).ι ''ᵁ r ⁻¹ᵁ r ''ᵁ W from
+      (IsOpenImmersion.image_preimage_eq_preimage_image_of_isPullback
+        (isPullback_morphismRestrict g V) _).symm,
+      r.preimage_image_eq]
+    exact (g ⁻¹ᵁ V).ι.image_preimage_le _
+  have hUV : U ≤ V := by
+    rintro _ ⟨a, _, rfl⟩
+    exact a.property
+  have hgIso : IsIso (g ∣_ U) := g.le_isoLocus_iff.mp hUV
   have hfIso : IsIso (f ∣_ (g ⁻¹ᵁ U)) := f.le_isoLocus_iff.mp hV
   refine (f ≫ g).mem_isoLocus_iff.mpr ⟨U, hU, ?_⟩
   exact (morphismRestrict_comp f g U).symm ▸ IsIso.comp_isIso' hfIso hgIso

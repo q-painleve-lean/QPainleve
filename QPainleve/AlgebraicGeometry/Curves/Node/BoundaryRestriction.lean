@@ -98,7 +98,7 @@ section Surface
 variable [X.IsProjectiveOver k] [IsIntegral X] [IsLocallyNoetherian X]
   [∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x)]
 
-private theorem eulerDegree_pullback_blowupComponent_eq_zero_iff [Infinite k]
+private theorem eulerDegree_pullback_blowupComponent_eq_zero_iff
     (hX : topologicalKrullDim X = 2) (v : V) (p : CodimensionOnePoint X)
     (hrange : Set.range (((C).blowupComponent v).ι ≫ ν ≫ D.subschemeι) = closure {(p : X)})
     (a : LineBundleClass X) :

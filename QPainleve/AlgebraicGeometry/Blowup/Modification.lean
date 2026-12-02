@@ -11,7 +11,7 @@ public import TauCeti.AlgebraicGeometry.Blowup.Modification
 # Blowups that are modifications
 
 A blowup with nowhere dense center on a locally Noetherian scheme is a modification.
-Tau Ceti supplies the modification witness on the complement of the center.
+Every affine ideal is finitely generated, so the general blowup modification criterion applies.
 -/
 
 public section
@@ -27,8 +27,10 @@ variable {X : Scheme.{u}}
 /-- On a locally Noetherian scheme, the blowup of a center with dense complement is a
 modification. -/
 theorem isModification_blowupToBase_of_dense_compl [IsLocallyNoetherian X] (I : X.IdealSheafData)
-    (hI : Dense (I.support.compl : Set X)) : IsModification I.blowupToBase := by
-  exact IsModification.of_witness _ (witness_blowupToBase
-    (interior_eq_empty_iff_dense_compl.mpr hI))
+    (hI : Dense (I.support.compl : Set X)) : IsModification I.blowupToBase :=
+  I.isModification_blowupToBase (fun U ↦ by
+    let := IsLocallyNoetherian.component_noetherian U
+    exact (I.ideal U).fg_of_isNoetherianRing)
+    (interior_eq_empty_iff_dense_compl.mpr hI)
 
 end AlgebraicGeometry.Scheme.IdealSheafData

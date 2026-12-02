@@ -241,7 +241,7 @@ theorem signature_realIntersectionBilinForm_of_isRationalOver :
 variable {X} in
 /-- The real intersection pairing of a smooth projective rational surface over an
 algebraically closed field is a continuous perfect pairing. -/
-theorem isContPerfPair_realIntersectionBilinForm_of_isRationalOver [Infinite k] [IsIntegral X]
+theorem isContPerfPair_realIntersectionBilinForm_of_isRationalOver [IsIntegral X]
     [TopologicalSpace (ℝ ⊗[ℤ] Pic(X))] [IsTopologicalAddGroup (ℝ ⊗[ℤ] Pic(X))]
     [ContinuousSMul ℝ (ℝ ⊗[ℤ] Pic(X))] [T2Space (ℝ ⊗[ℤ] Pic(X))] :
     (realIntersectionBilinForm k X).IsContPerfPair := by
