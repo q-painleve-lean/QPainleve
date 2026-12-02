@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.BaseChange.Projective
-public import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 
 /-!
 # Projectivity of complex toric surfaces

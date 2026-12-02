@@ -49,20 +49,12 @@ private theorem isNodeOfReducedBoundary_complexIso_iff (h₀ : Nonempty Φ.cones
     (Φ.boundaryIdeal h₀).isNodeOfReducedBoundary_comap_iff_of_isOpenImmersion
       Φ.algebraicRealizationStructureMap Φ.finiteFanSchemeComplexIso.hom x
 
-private theorem finiteFanSchemeComplexIso_hom_distinguishedSection (σ : Φ.cones) :
-    Φ.finiteFanSchemeComplexIso.hom
-        (Φ.distinguishedSection (R := ℂ) σ (IsLocalRing.closedPoint ℂ)) =
-      Φ.distinguishedPointHom σ (IsLocalRing.closedPoint ℂ) := by
-  change (Φ.distinguishedSection (R := ℂ) σ ≫ Φ.finiteFanSchemeComplexIso.hom)
-    (IsLocalRing.closedPoint ℂ) = _
-  rw [Φ.distinguishedSection_comp_finiteFanSchemeComplexIso_hom]
-
 /-- The distinguished point of a two-ray cone is a node of the complex boundary. -/
 theorem isNodeOfReducedBoundary_distinguishedPoint (hΦ : Φ.IsRegular)
     (σ : Φ.cones) (hdim : Module.finrank ℤ N = 2) (hσ : Nat.card (ToricRay σ.val) = 2) :
     (Φ.boundaryIdeal ⟨σ⟩).IsNodeOfReducedBoundary Φ.algebraicRealizationStructureMap
       (Φ.distinguishedPointHom σ (IsLocalRing.closedPoint ℂ)) := by
-  rw [← finiteFanSchemeComplexIso_hom_distinguishedSection σ,
+  rw [← Φ.finiteFanSchemeComplexIso_hom_distinguishedSection σ,
     ← isNodeOfReducedBoundary_complexIso_iff ⟨σ⟩]
   exact Φ.isNodeOfReducedBoundary_distinguishedSection ℂ hΦ σ hdim hσ
 
@@ -85,6 +77,6 @@ theorem isNodeOfReducedBoundary_boundaryIdeal_iff_existsUnique_twoRayCone
   refine e.hom.isOpenEmbedding.injective.eq_iff.symm.trans ?_
   rw [show e.hom (Φ.distinguishedSection (R := ℂ) σ (IsLocalRing.closedPoint ℂ)) =
     Φ.distinguishedPointHom σ (IsLocalRing.closedPoint ℂ) from
-    finiteFanSchemeComplexIso_hom_distinguishedSection σ, hz]
+    Φ.finiteFanSchemeComplexIso_hom_distinguishedSection σ, hz]
 
 end TauCeti.Toric.Fan
