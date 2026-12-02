@@ -30,7 +30,7 @@ universe u
 
 namespace TauCeti.AlgebraicGeometry.Chow
 
-variable (k : Type u) [Field k] [Infinite k] (X : Scheme.{u})
+variable (k : Type u) [Field k] (X : Scheme.{u})
   [X.Over (Spec (.of k))] [X.IsProjectiveOver k] [IsIntegral X]
   [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]
 
@@ -43,7 +43,6 @@ the effective classes in both directions. -/
 def cremonaIsometryGroup : Subgroup (B).isometryGroup :=
   MulAction.stabilizer _ K ⊓ MulAction.stabilizer _ (X.effectiveClasses : Set Pic)
 
-omit [Infinite k] in
 /-- Membership in the Cremona isometry group tests preservation of the canonical class
 and the image of the effective-class monoid. -/
 theorem mem_cremonaIsometryGroup_iff {g : (B).isometryGroup} :

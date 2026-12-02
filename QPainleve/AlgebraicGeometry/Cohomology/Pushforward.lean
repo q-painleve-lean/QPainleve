@@ -176,15 +176,14 @@ private theorem affine_chart_pushforward (W : Y.Opens) (hW : IsAffineOpen W)
         exact congrArg (fun a : Γ(Z, ⊤) ↦ a • v) (hbase.trans happ) }
   exact ⟨e₀.trans (e₁.trans e.symm.toLinearEquiv)⟩
 
-variable {k : Type u} [Field k] [Infinite k]
+variable {k : Type u} [Field k]
   [hX : X.Over (Spec (.of k))] [hY : Y.Over (Spec (.of k))] [hf : f.IsOver (Spec (.of k))]
   [hsep : IsSeparated (Y ↘ Spec (.of k))] [hft : LocallyOfFiniteType (Y ↘ Spec (.of k))]
-  [hproj : X.IsProjectiveOver k] [Flat f]
+  [hproj : X.IsProjectiveOver k]
 
 include hX hY hf hsep hft hproj in
-omit [Infinite k] in
 private theorem finite_projective_on_two_affines
-    [IsProper f] (W : Y.Opens) (hW : IsAffineOpen W) (E : FiniteLocallyFreeSheaf X)
+    [Flat f] [IsProper f] (W : Y.Opens) (hW : IsAffineOpen W) (E : FiniteLocallyFreeSheaf X)
     (U V : (f ⁻¹ᵁ W).toScheme.Opens) (hU : IsAffineOpen U) (hV : IsAffineOpen V)
     (hUV : U ⊔ V = ⊤)
     (hvan : ∀ y : Y, IsClosed ({y} : Set Y) →
@@ -245,8 +244,9 @@ private theorem finite_projective_on_two_affines
     ((Module.rankAtStalk_eq (M := Cohomology N 0) (p : PrimeSpectrum R)).trans
       (h.symm.trans (f.affine_fiber_cohomology W hW E.obj p 0).2))
 
+variable [Infinite k]
+
 include hX hY hf hsep hft hproj in
-omit [Flat f] in
 private theorem iSup_affine_opens_with_two_affine_preimages
     (hdim : ∀ y : Y, IsClosed ({y} : Set Y) → topologicalKrullDim (f.fiber y) ≤ 1) :
     (⨆ i : {W : Y.Opens // IsAffineOpen W ∧
@@ -278,7 +278,7 @@ include hX hY hf hsep hft hproj in
 type over an infinite field, assume that the closed fibers have dimension at most one.
 If a vector bundle has vanishing first cohomology and an `r`-dimensional space of global
 sections on each closed fiber, its direct image is a vector bundle of rank `r`. -/
-theorem exists_fixedRank_pushforward (E : FiniteLocallyFreeSheaf X) (r : ℕ)
+theorem exists_fixedRank_pushforward [Flat f] (E : FiniteLocallyFreeSheaf X) (r : ℕ)
     (hdim : ∀ y : Y, IsClosed ({y} : Set Y) → topologicalKrullDim (f.fiber y) ≤ 1)
     (hvan : ∀ y : Y, IsClosed ({y} : Set Y) →
       Subsingleton (Cohomology ((Scheme.Modules.pullback (f.fiberι y)).obj E.obj) 1))
