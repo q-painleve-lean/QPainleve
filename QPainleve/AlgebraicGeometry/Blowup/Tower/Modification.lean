@@ -96,34 +96,6 @@ theorem isModification_of_smoothOfRelativeDimension_two
   have := nontrivial_of_smoothOfRelativeDimension_two f
   exact hT.isModification
 
-/-- A tower of closed point blowups over an integral Noetherian scheme with at least
-two points is integral. -/
-theorem isIntegral_of_nontrivial [IsIntegral X] [IsNoetherian X] [Nontrivial X]
-    (hT : IsClosedPointTower X T) : IsIntegral Y := by
-  induction hT with
-  | nil => infer_instance
-  | @snoc _ W U I hU p hp hI ih =>
-    let := ih
-    let := U.isNoetherian
-    let := hU.isModification
-    have : Nontrivial W := U.toBase.surjective.nontrivial
-    have hpg : p ≠ genericPoint W := by
-      intro heq
-      obtain ⟨q, hq⟩ := exists_ne p
-      have hspec : p ⤳ q := heq ▸ genericPoint_specializes q
-      rw [specializes_iff_mem_closure, hp.closure_eq, Set.mem_singleton_iff] at hspec
-      exact hq hspec
-    rw [hI]
-    exact W.isIntegral_pointBlowup p hpg
-
-/-- Closed point blowups of an integral Noetherian smooth surface are integral over
-any coefficient field. -/
-theorem isIntegral_of_smoothOfRelativeDimension_two
-    (hT : IsClosedPointTower X T) {k : Type u} [Field k] [IsIntegral X] [IsNoetherian X]
-    (f : X ⟶ Spec (.of k)) [SmoothOfRelativeDimension 2 f] : IsIntegral Y := by
-  have := nontrivial_of_smoothOfRelativeDimension_two f
-  exact hT.isIntegral_of_nontrivial
-
 /-- Blowing up one more closed point on a tower over an integral Noetherian smooth
 surface preserves birationality of a morphism from the final surface. -/
 theorem birationalOver_blowupToBase_comp {k : Type u} [Field k] [PerfectField k]
