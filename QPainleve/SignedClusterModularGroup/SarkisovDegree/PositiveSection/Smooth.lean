@@ -16,7 +16,6 @@ import QPainleve.AlgebraicGeometry.Modules.Differentials.PoleIdeal
 import QPainleve.Geometry.Toric.Fan.Logarithmic.Factorization.Iso
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 import QPainleve.SignedClusterModularGroup.SarkisovDegree.ResolvedSection
-import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 
 /-!
 # Marked positive-section pivots at smooth centers

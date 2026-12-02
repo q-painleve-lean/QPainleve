@@ -10,7 +10,6 @@ public import QPainleve.SignedClusterModularGroup.SarkisovDegree.Induction.Step
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 import QPainleve.SignedClusterModularGroup.SarkisovDegree.Path.SectionOrCorner
-import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 
 /-!
 # Marked Sarkisov steps at Hirzebruch corners and sections

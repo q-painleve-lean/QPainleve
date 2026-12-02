@@ -7,12 +7,10 @@ module
 
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver
 public import QPainleve.Geometry.Toric.BaseChange.Fan.Map
-public import TauCeti.Geometry.Toric.Algebraic.Fan.Subdivision
 
 import QPainleve.AlgebraicGeometry.Blowup.Point.Projective
 import QPainleve.AlgebraicGeometry.Blowup.Projective.Global
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
-import QPainleve.Geometry.Toric.BaseChange.FiniteType
 import QPainleve.Geometry.Toric.BaseChange.FunctionField
 import QPainleve.Geometry.Toric.BaseChange.ProjectiveSpace
 import QPainleve.Geometry.Toric.Fan.CommonRefinement
@@ -77,9 +75,7 @@ theorem IsSubdivision.isProjectiveOver_iff (h : Ψ.IsSubdivision Φ)
       let : Smooth (X ↘ S) := SmoothOfRelativeDimension.smooth 2 _
       let : IsNoetherian X := isNoetherian_of_finiteType (X ↘ S)
       let x : X := q (IsLocalRing.closedPoint k)
-      have hr : Set.range q = {x} :=
-        Set.range_eq_singleton fun y ↦ congrArg q (Subsingleton.elim y _)
-      have hx : IsClosed ({x} : Set X) := hr ▸ q.isClosedEmbedding.isClosed_range
+      have hx : IsClosed ({x} : Set X) := Δ.isClosed_singleton_distinguishedSection k σ
       have hi : I = (X.fromSpecResidueField x).ker := q.ker_eq_ker_fromSpecResidueField
       exact Scheme.IsProjectiveOver.of_pointBlowup x hx (hi ▸ hB)
     · intro hproj

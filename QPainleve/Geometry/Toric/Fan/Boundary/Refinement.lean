@@ -9,7 +9,6 @@ public import QPainleve.AlgebraicGeometry.Curves.Node.Conductor.Subdivision
 public import QPainleve.Geometry.Toric.Fan.Boundary.Normalization
 public import QPainleve.Geometry.Toric.Fan.Boundary.Subdivision
 
-import QPainleve.Geometry.Toric.BaseChange.Fan.Map
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Subdivision
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.Geometry.Toric.Fan.Smooth

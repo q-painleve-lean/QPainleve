@@ -7,7 +7,6 @@ module
 
 public import QPainleve.Geometry.Toric.Fan.Logarithmic.Morphism
 
-import QPainleve.Geometry.Toric.BaseChange.Fan.Map
 import QPainleve.AlgebraicGeometry.Morphisms.Modification.Birational
 import QPainleve.AlgebraicGeometry.Morphisms.Modification.IsoLocus
 import QPainleve.Geometry.Toric.Fan.Logarithmic.Subdivision

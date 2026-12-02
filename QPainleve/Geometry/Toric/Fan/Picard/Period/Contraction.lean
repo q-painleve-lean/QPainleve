@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-import Mathlib.Analysis.Complex.Polynomial.Basic
 public import QPainleve.Geometry.Toric.Fan.Picard.Contraction.Numbering
 public import QPainleve.Geometry.Toric.Fan.Picard.Period.ToricReconstruction
 

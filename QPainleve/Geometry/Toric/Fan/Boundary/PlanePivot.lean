@@ -11,7 +11,6 @@ public import QPainleve.Geometry.Toric.Fan.Boundary.RayPoint
 public import QPainleve.Geometry.Toric.Fan.Smooth
 
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
-import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 
 /-!
 # Greedy pivots on toric boundary components

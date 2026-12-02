@@ -25,7 +25,6 @@ import QPainleve.Geometry.Toric.Fan.Presentation.NodalReduction
 import QPainleve.Geometry.Toric.Fan.Presentation.PointTower
 import QPainleve.Geometry.Toric.Fan.ProjectiveSpace.Reduction
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
-import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 
 /-!
 # Induction for toric presentations of rational anticanonical pairs

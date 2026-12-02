@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-import Mathlib.Analysis.Complex.Polynomial.Basic
 public import QPainleve.Geometry.Toric.Fan.Logarithmic.Presentation
 public import QPainleve.Geometry.Toric.Fan.Boundary.CycleAction
 
@@ -15,7 +14,6 @@ import QPainleve.Geometry.Toric.Fan.Boundary.Prestable
 import QPainleve.Geometry.Toric.Fan.Boundary.PositiveRefinement
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 import QPainleve.Geometry.Toric.Fan.TorusAction.Branches
-import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 
 /-!
 # Boundary orientation in ordered toric models

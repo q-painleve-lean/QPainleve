@@ -8,11 +8,9 @@ module
 public import QPainleve.AlgebraicGeometry.Blowup.Smooth
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver
 
-import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
 import QPainleve.AlgebraicGeometry.Blowup.Descent
 import QPainleve.AlgebraicGeometry.Blowup.Exceptional.FirstKind
 import QPainleve.AlgebraicGeometry.Blowup.Integral
-import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.IntersectionNumber.ExceptionalCurve.NormalModel
 import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus
 import TauCeti.AlgebraicGeometry.Descent.Contraction
@@ -83,7 +81,8 @@ theorem of_pointBlowup (p : X) (hp : IsClosed ({p} : Set X)) :
     change E.subschemeι x ∈ f ⁻¹' {q}
     rw [hsame, ← hπ]
     exact Set.mem_range_self x
-  obtain ⟨a, ha, -⟩ := IdealSheafData.existsUnique_comp_eq_pointBlowup hp hdim f hconst
+  obtain ⟨a, ⟨ha, haOver⟩, -⟩ :=
+    IdealSheafData.existsUnique_comp_eq_pointBlowup_over hp hdim f hs hconst
   have hf : Function.FactorsThrough π f := by
     intro x y heq
     by_cases hx : f x = q
@@ -107,10 +106,7 @@ theorem of_pointBlowup (p : X) (hp : IsClosed ({p} : Set X)) :
   let e : X ≅ Z :=
     ⟨a, b, (cancel_epi π).mp (by rw [← Category.assoc, ha, hb, Category.comp_id]),
       (cancel_epi f).mp (by rw [← Category.assoc, hb, ha, Category.comp_id])⟩
-  have : e.hom.IsOver S := ⟨(cancel_epi π).mp (by
-    change π ≫ a ≫ t = π ≫ (X ↘ S)
-    rw [← Category.assoc, ha]
-    exact hs)⟩
+  have : e.hom.IsOver S := haOver
   have : IsIso e.hom := e.isIso_hom
   exact of_isClosedImmersion k e.hom
 

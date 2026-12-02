@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-import Mathlib.Analysis.Complex.Polynomial.Basic
 public import QPainleve.SignedClusterModularGroup.Realization.Endpoint.PicardAction
 
 import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Basic
@@ -17,7 +16,6 @@ import QPainleve.SignedClusterModularGroup.Realization.NumberedRays
 import QPainleve.SignedClusterModularGroup.Realization.PicardAction
 import QPainleve.SignedClusterModularGroup.Realization.Presentation.Boundary
 import QPainleve.SignedClusterModularGroup.SignExtension
-import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 
 /-!
 # The faithful signed Picard action of a toric presentation

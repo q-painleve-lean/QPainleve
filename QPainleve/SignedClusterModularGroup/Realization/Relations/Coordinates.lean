@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-import Mathlib.Analysis.Complex.Polynomial.Basic
 public import QPainleve.Algebra.Cluster.ChargeKernel.Coordinates
 public import QPainleve.SignedClusterModularGroup.Realization.Relations.RayOrders
 public import QPainleve.SignedClusterModularGroup.Realization.Relations.Reference

@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-import Mathlib.Analysis.Complex.Polynomial.Basic
 public import Mathlib.LinearAlgebra.BilinearForm.IsometryEquiv
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Projective
 public import QPainleve.Geometry.Toric.Fan.Boundary.SelfIntersection
@@ -13,7 +12,6 @@ public import QPainleve.Geometry.Toric.Fan.Picard.StrictTransform
 public import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Intersection
-import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 
 /-!
 # The numbered Picard marking of an internal toric blowup

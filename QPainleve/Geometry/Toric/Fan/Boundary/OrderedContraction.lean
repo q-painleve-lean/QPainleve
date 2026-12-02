@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-import Mathlib.Analysis.Complex.Polynomial.Basic
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.OrderedBlowdown
 public import QPainleve.Geometry.Toric.Fan.Picard.NumberedMarking
 
@@ -15,7 +14,6 @@ import QPainleve.Geometry.Toric.Fan.Boundary.Canonical
 import QPainleve.Geometry.Toric.Fan.Boundary.InternalBlowup
 import QPainleve.Geometry.Toric.Fan.Logarithmic.InternalBlowup
 import QPainleve.Geometry.Toric.Fan.Rationality
-import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 
 /-!
 # Ordered contractions from numbered toric intersection data
