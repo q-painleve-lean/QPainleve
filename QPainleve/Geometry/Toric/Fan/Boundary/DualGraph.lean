@@ -103,8 +103,7 @@ private theorem exists_endpoint_of_distinguishedPoint (p : ι → (C ↘ base).s
       ← Φ.distinguishedPointHom_def, Scheme.Hom.support_ker]
     exact subset_closure (Set.mem_range_self _)
   rw [support_sup, Closeds.coe_inf] at hp
-  have hz : z ∈ Set.range ((Φ.rayDivisorSubschemeComplexIso hΦ ρ).inv ≫
-      ρ.boundaryComponentι ℂ hΦ ≫ (Φ.boundarySubschemeComplexIso inferInstance).hom) := by
+  have hz : z ∈ Set.range (Φ.algebraicBoundaryComponentι hΦ ρ) := by
     obtain ⟨x, hx⟩ := (range_subschemeι (Φ.rayBoundaryIdeal hΦ ρ)).symm ▸ hp.1
     refine ⟨x, (D).subschemeι.isClosedEmbedding.injective ?_⟩
     rw [← Scheme.Hom.comp_apply, Φ.boundaryComponentι_comp_subschemeι_complexComparison hΦ ρ, he]

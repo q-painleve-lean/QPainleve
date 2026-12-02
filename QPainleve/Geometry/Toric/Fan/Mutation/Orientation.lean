@@ -313,8 +313,7 @@ variable [hN₀ : Nonempty Φ.cones]
 local notation "ν[" C "]" => Scheme.IdealSheafData.blowupToBase (Scheme.singularLocus ℂ C)
 local notation "j[" C "]" => Scheme.branchSchemeToBlowup ℂ C
 local notation "component[" A "," h "," u "]" =>
-  Iso.inv (Fan.rayDivisorSubschemeComplexIso A h u) ≫ Ray.boundaryComponentι ℂ u h ≫
-    Iso.hom (Fan.boundarySubschemeComplexIso A inferInstance)
+  Fan.algebraicBoundaryComponentι A h u
 
 private theorem image_rayComponent_mutationBoundaryIso (u : Φ.Ray) :
     (E).hom '' Set.range (component[Φ,hΦ,u]) =

@@ -131,8 +131,7 @@ theorem markedExceptionalSpan_eq_span_compl_survivingRays :
         («U» := (p).isoLocus) Set.Subset.rfl).mapsTo hyiso
       exact ⟨⟨_, hx.1⟩, (contractedBoundaryRayEmbedding_eq_iff hΦ b s c p hD _ ρ).mpr rfl⟩
   rw [Set.mem_compl_iff, hor, Scheme.Hom.isoLocus_comp_of_isIso e.hom T.toBase, Set.mem_ofPred_eq]
-  let j := (Φ.rayDivisorSubschemeComplexIso hΦ ρ).inv ≫ ρ.boundaryComponentι ℂ hΦ ≫
-    (Φ.boundarySubschemeComplexIso inferInstance).hom ≫ (model c).2.boundaryι
+  let j := Φ.algebraicBoundaryComponentι hΦ ρ ≫ (model c).2.boundaryι
   rw [← ker_boundaryComponentι_internalBlowupTower b s c hΦ]
   change Disjoint (j.ker.support : Set (model c).1) _ ↔ _
   have hr : Set.range j = closure {(y.val : (model c).1)} :=

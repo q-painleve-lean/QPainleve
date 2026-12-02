@@ -184,8 +184,7 @@ theorem exists_iso_projectiveLine_planeBlowup_boundary (c : Fin 11 → ℂˣ) (j
   let ρ := planeBoundaryRay j
   let B := (Φ).rayBoundaryIdeal hΦ ρ
   let z := (Φ).rayDivisorSubschemeComplexIso hΦ ρ
-  let eD := (Φ).boundarySubschemeComplexIso inferInstance
-  let v := z.inv ≫ ρ.boundaryComponentι ℂ hΦ ≫ eD.hom
+  let v := (Φ).algebraicBoundaryComponentι hΦ ρ
   have hv : v ≫ ((Φ).boundaryIdeal inferInstance).subschemeι = B.subschemeι :=
     (Φ).boundaryComponentι_comp_subschemeι_complexComparison hΦ ρ
   let g := v ≫ ι(c)

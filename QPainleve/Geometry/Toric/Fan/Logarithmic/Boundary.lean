@@ -91,18 +91,10 @@ theorem boundaryIso_trans_of_hom_comp (U : OrderedToricModel A m) (W : OrderedTo
 theorem prestableFamily_resolvingBoundary (U : OrderedToricModel A m) :
     PrestableFamily (D.subscheme ↘ S) := by
   have hc := U.subdivision.isComplete_iff.mpr A.isComplete
-  let : (U.fan.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
-    U.fan.isProjectiveOver_finiteFanScheme_of_isComplete ℂ U.regular hc U.basis
-  have : IsProper (U.fan.finiteFanSchemeToSpec ℂ) := by
-    rw [← U.fan.finiteFanScheme_over ℂ]
-    infer_instance
-  have hpre := U.fan.prestableFamily_boundary ℂ U.regular hc
+  apply (MorphismProperty.cancel_left_of_respectsIso (P := @PrestableFamily) U.boundaryIso.hom _).mp
+  rw [comp_over U.boundaryIso.hom S]
+  exact U.fan.prestableFamily_algebraicBoundary U.regular hc
     ((Module.finrank_eq_card_basis U.basis).trans (Fintype.card_fin 2))
-  let e := U.fan.boundarySubschemeComplexIso inferInstance
-  have : e.hom.IsOver S := U.fan.isOver_boundarySubschemeComplexIso_hom _
-  refine (MorphismProperty.cancel_left_of_respectsIso (P := @PrestableFamily)
-    (e.hom ≫ U.boundaryIso.hom) _).mp ?_
-  simpa only [Category.assoc, comp_over U.boundaryIso.hom S, comp_over e.hom S] using hpre
 
 variable [PrestableFamily (D.subscheme ↘ S)]
 

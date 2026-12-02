@@ -53,7 +53,7 @@ local notation "hdim" => (Eq.trans (Module.finrank_eq_card_basis b) (Fintype.car
 local notation "eD" => Φ.boundarySubschemeComplexIso inferInstance
 local notation "eR[" ρ "]" => Φ.rayDivisorSubschemeComplexIso hΦ ρ
 local notation "component[" ρ "]" =>
-  Iso.inv (eR[ρ]) ≫ Ray.boundaryComponentι ℂ ρ hΦ ≫ Iso.hom (eD)
+  Φ.algebraicBoundaryComponentι hΦ ρ
 local notation "center[" ρ "," c "]" =>
   comapEffectiveCartier (Iso.inv (eD)) (Ray.internalCenter b ρ c)
 local notation "J[" c "]" => (fun j ↦ center[s j,c j])
@@ -160,12 +160,8 @@ private theorem orderedRestriction_mem_ker (c : Fin n → ℂˣ) (x : K) :
         (a.property.pullback_mk_toInvertibleSheaf (a.property.comap (eD).inv)).symm
     have hover : E.inv ≫ R' ↘ S = R ↘ S := by
       rw [← CategoryTheory.comp_over E.hom S, Iso.inv_hom_id_assoc]
-    let : PrestableFamily ((Φ.toricBoundaryIdeal ℂ inferInstance).subscheme ↘ S) := by
-      rw [← CategoryTheory.comp_over (eD).hom S]
-      exact (MorphismProperty.cancel_left_of_respectsIso @PrestableFamily
-        (eD).hom _).2 inferInstance
     have hcomp : component[ρ] ≫ (eD).inv = E.inv ≫ ρ.boundaryComponentι ℂ hΦ := by
-      simp only [E, Category.assoc, Iso.hom_inv_id, Category.comp_id]
+      exact Φ.algebraicBoundaryComponentι_comp_boundarySubschemeComplexIso_inv hΦ ρ
     rw [hL, pullback_comp, hcomp, ← pullback_comp, eulerDegree_pullback_of_isIso E.inv hover]
     exact (s j).eulerDegree_pullback_internalCenter ℂ hΦ b ρ (c j)
   simp only [pullbackHom_apply, pullback_zpow, ofMul_zpow, map_zsmul, hd, hdeg]

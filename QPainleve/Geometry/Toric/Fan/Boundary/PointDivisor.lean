@@ -74,21 +74,16 @@ theorem Ray.comap_ker_binomialCenterOnBoundary_eq_zeroIdeal (c : kˣ) :
 
 end
 
-local notation "C" => Scheme.IdealSheafData.subscheme (Φ.toricBoundaryIdeal k inferInstance)
-
 /-- The internal center ideal has degree `-1` on its own ray divisor and degree
 `0` on every other ray divisor. -/
 theorem Ray.eulerDegree_pullback_internalCenter (ρ : Φ.Ray)
-    [PrestableFamily (C ↘ Spec (.of k))] (hΦ : Φ.IsRegular)
-    (b : Module.Basis (Fin 2) ℤ N) (τ : Φ.Ray) (c : kˣ) :
+    (hΦ : Φ.IsRegular) (b : Module.Basis (Fin 2) ℤ N) (τ : Φ.Ray) (c : kˣ)
+    [IsProper ((Φ.rayDivisorIdeal k hΦ τ).subscheme ↘ Spec (.of k))] :
     eulerDegree k (pullback (τ.boundaryComponentι k hΦ)
       (LineBundleClass.mk (ρ.internalCenter b c).property.toInvertibleSheaf)) =
       if ρ = τ then -1 else 0 := by
   classical
   have hdim : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
-  let : IsProper ((Φ.rayDivisorIdeal k hΦ τ).subscheme ↘ Spec (.of k)) := by
-    rw [← CategoryTheory.comp_over (τ.boundaryComponentι k hΦ) (Spec (.of k))]
-    infer_instance
   have := τ.isCurveOver_boundaryComponent k hΦ hdim
   by_cases h : ρ = τ
   · subst τ

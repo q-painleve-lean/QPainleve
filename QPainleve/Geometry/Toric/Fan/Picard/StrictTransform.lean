@@ -48,7 +48,7 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 local notation "eD" => Φ.boundarySubschemeComplexIso h₀
 local notation "eR[" h "," ρ "]" => Φ.rayDivisorSubschemeComplexIso h ρ
 local notation "component[" h "," ρ "]" =>
-  Iso.inv (eR[h,ρ]) ≫ Ray.boundaryComponentι ℂ ρ h ≫ Iso.hom (eD)
+  Φ.algebraicBoundaryComponentι h ρ
 
 section Marking
 
@@ -113,12 +113,10 @@ private theorem strictTransformCoefficients_rayBoundaryIdeal [DecidableEq Φ.Ray
       exact (C j).isClosedEmbedding.isClosed_range)
     (fun j ↦ (hJ j).trans (C j).ker_eq_ker_fromSpecResidueField)
     (fun j ↦ by
-      rw [hJ j]
-      rw [← map_ker, map_hom_eq_comap_inv, ← comap_comp,
-        Category.assoc, Category.assoc, (eD).hom_inv_id,
-        Category.comp_id, comap_comp]
-      exact ((s j).isEffectiveCartier_comap_ker_binomialCenterOnBoundary ℂ hΦ hdim
-        (hm j) (hprim j) (c j) ρ).comap (eR[hΦ,ρ]).inv)
+      rw [hJ j, ← map_ker, map_hom_eq_comap_inv]
+      exact Φ.isEffectiveCartier_comap_algebraicBoundaryComponentι hΦ ρ
+        ((s j).isEffectiveCartier_comap_ker_binomialCenterOnBoundary ℂ hΦ hdim
+          (hm j) (hprim j) (c j) ρ))
     (fun j q hq ↦ by
       have hq' : ρ.boundaryComponentι ℂ hΦ ((eR[hΦ,ρ]).inv q) =
           (C₀ j) (IsLocalRing.closedPoint ℂ) :=
@@ -134,14 +132,10 @@ private theorem strictTransformCoefficients_rayBoundaryIdeal [DecidableEq Φ.Ray
   refine h.trans ?_
   funext j
   have hmem : p j ∈ Set.range (component[hΦ,ρ]) ↔ s j = ρ := by
-    have hs : Function.Surjective (eR[hΦ,ρ]).inv :=
-      (Scheme.homeoOfIso (eR[hΦ,ρ]).symm).surjective
-    change (eD).hom ((C₀ j) (IsLocalRing.closedPoint ℂ)) ∈
-      Set.range ((eD).hom ∘ (ρ.boundaryComponentι ℂ hΦ) ∘ (eR[hΦ,ρ]).inv) ↔ _
-    rw [Set.range_comp, Set.range_comp, hs.range_eq, Set.image_univ,
-      (eD).hom.isClosedEmbedding.injective.mem_set_image]
-    exact (s j).binomialCenterOnBoundary_mem_range_boundaryComponentι_iff ℂ hΦ hdim
-      (hm j) (hprim j) (c j) ρ
+    rw [Φ.range_algebraicBoundaryComponentι]
+    exact (eD).hom.isClosedEmbedding.injective.mem_set_image.trans <|
+      (s j).binomialCenterOnBoundary_mem_range_boundaryComponentι_iff ℂ hΦ hdim
+        (hm j) (hprim j) (c j) ρ
   by_cases hs : s j = ρ
   · simp only [ite_eq_left hs,
       ite_eq_left (hmem.mpr hs)]

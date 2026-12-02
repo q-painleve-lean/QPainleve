@@ -44,10 +44,8 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   (c : Fin n → ℂˣ)
 
 local notation "toricBoundary" => Φ.boundaryIdeal inferInstance
-local notation "eD" => Φ.boundarySubschemeComplexIso inferInstance
-local notation "eR[" ρ "]" => Φ.rayDivisorSubschemeComplexIso hΦ ρ
 local notation "component[" ρ "]" =>
-  Iso.inv (eR[ρ]) ≫ Ray.boundaryComponentι ℂ ρ hΦ ≫ Iso.hom (eD)
+  Φ.algebraicBoundaryComponentι hΦ ρ
 
 variable (J : Fin n →
   {K : (Φ.boundaryIdeal inferInstance).subscheme.IdealSheafData // K.IsEffectiveCartier})
@@ -69,10 +67,9 @@ local notation "strictClass" => strictRayBoundaryClass hΦ hdim internalTower in
 include hJ in
 private theorem isEffectiveCartier_comap_center (j : Fin n) (ρ : Φ.Ray) :
     ((J j).val.comap (component[ρ])).IsEffectiveCartier := by
-  rw [hJ j, ← map_ker, map_hom_eq_comap_inv, ← comap_comp, Category.assoc, Category.assoc,
-    (eD).hom_inv_id, Category.comp_id, comap_comp]
-  exact ((s j).isEffectiveCartier_comap_ker_binomialCenterOnBoundary ℂ hΦ
-    hdim (hm j) (hprim j) (c j) ρ).comap (eR[ρ]).inv
+  rw [hJ j, ← map_ker, map_hom_eq_comap_inv]
+  exact Φ.isEffectiveCartier_comap_algebraicBoundaryComponentι hΦ ρ
+    ((s j).isEffectiveCartier_comap_ker_binomialCenterOnBoundary ℂ hΦ hdim (hm j) (hprim j) (c j) ρ)
 
 include hJ in
 /-- If the complement of an open is contained in the strict boundary, its prime-divisor

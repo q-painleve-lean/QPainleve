@@ -48,8 +48,7 @@ local notation "j" => WithBoundary.boundaryι (Sigma.snd (internalBlowupTower b 
 local notation "p" => toBase T
 local notation "base" => Φ.algebraicRealizationStructureMap
 local notation "component" ρ:arg =>
-  Iso.inv (Φ.rayDivisorSubschemeComplexIso hΦ ρ) ≫ Ray.boundaryComponentι ℂ ρ hΦ ≫
-    Iso.hom (Φ.boundarySubschemeComplexIso inferInstance)
+  Φ.algebraicBoundaryComponentι hΦ ρ
 local notation "a" ρ:arg => ((component ρ) ≫ j)
 local notation "Chars" => (Multiplicative (N →+ ℤ) →* ℂˣ)
 local notation "m" k:arg => LinearMap.toAddMonoidHom (b.detDualEquiv (Ray.primitiveGenerator (s k)))
