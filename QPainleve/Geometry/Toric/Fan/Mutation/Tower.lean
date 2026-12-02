@@ -187,13 +187,16 @@ theorem Ray.mutation_resolution_poleIdeal_iff (hΦ : Φ.IsRegular)
       (ρ.mutationBlowupIso b hOpp c).hom = ramificationIdealSheaf K π' :=
     hU'.comap_ramificationIdealSheafToBase K (ρ.mutationBlowupIso b hOpp c)
       (by simp only [toBase_snoc, toBase_nil, Category.comp_id])
+  have hramJ : hU'.ramificationIdealSheafToBase K = ramificationIdealSheaf K (U').blowupToBase := by
+    refine (hU'.ramificationIdealSheafToBase_def K).trans (ramificationIdealSheaf_congr K ?_)
+    simp only [toBase_snoc, toBase_nil, Category.comp_id]
   have := ρ.isModification_mutationSourceBlowupToBase K b hOpp c
   have := ρ.isIntegral_mutationSourceBlowup K b hOpp c
   have : IsDominant (f ≫ π) := hf ▸ inferInstanceAs (IsDominant T.toBase)
   have : IsDominant f := IsModification.isDominant_of_comp f π
   have hCart := (hU.isEffectiveCartier_ramificationIdealSheafToBase K).comap_of_isDominant f
-  rw [hram] at hD hCart
-  rw [hram'] at hD'
+  rw [hram] at hCart
+  rw [← hramJ, hram'] at hD'
   refine ⟨‹_›, ?_⟩
   have h₁ := comap_eq_mul_ramificationIdealSheaf_comp_iff K f π 2 hCart hD (Q := D)
   have h₂ := comap_eq_mul_ramificationIdealSheaf_comp_iff K f π' 2

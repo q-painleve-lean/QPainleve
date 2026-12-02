@@ -231,7 +231,7 @@ theorem exists_sarkisov_link_of_logarithmic_smooth_section
     Scheme.BirationalOver.trans (sY := g)
       ⟨.ofIso k.symm, by simp [Scheme.PartialIso.IsOver, Scheme.PartialIso.ofIso]⟩ hbir
   let p := k.hom ≫ U.toBase
-  obtain ⟨hrover, hP⟩ := ρ.mutation_resolution_poleIdeal_iff_of_baseIso ℂ b hOpp c hΦ hc
+  obtain ⟨hrover, hP⟩ := ρ.mutation_resolution_poleIdeal_iff_of_baseIso ℂ b hOpp c hΦ
     (f₀) (f₁) B[Φ,hc] B[Ψ,hcΨ]
     (Φ.comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv hc.nonempty_cones)
     ((Ψ).comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv (hcΨ).nonempty_cones)

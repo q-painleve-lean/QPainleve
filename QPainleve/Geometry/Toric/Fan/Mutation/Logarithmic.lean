@@ -38,7 +38,10 @@ local notation "s[" Δ "]" => (X[Δ] ↘ S)
 local notation "hv" => Ray.primitiveGenerator_ne_zero ρ
 local notation "hp" => Ray.hull_primitiveGenerator_mem ρ
 local notation "Ψ" => Φ.mutationFan b hv hp hOpp
-local notation "B[" Δ "," h "]" => Fan.toricBoundaryIdeal K Δ (IsComplete.nonempty_cones h)
+local notation "hΦ₀" => Nonempty.intro ρ.toCone
+local notation "hΨ₀" => Nonempty.intro (Φ.mutationFanConeEquiv b hv hp hOpp ρ.toCone)
+local notation "D₀" => Φ.toricBoundaryIdeal K hΦ₀
+local notation "D₁" => Fan.toricBoundaryIdeal K Ψ hΨ₀
 local notation "rankTwo" => Eq.trans (finrank_eq_card_basis b) (Fintype.card_fin 2)
 
 variable {Y W : Scheme} {n : ℕ} {T : BlowupTower (Φ.finiteFanScheme K) n W}
@@ -46,11 +49,11 @@ variable {Y W : Scheme} {n : ℕ} {T : BlowupTower (Φ.finiteFanScheme K) n W}
 /-- The pole factorization criterion for a resolved mutation, transported to an
 isomorphic resolving surface. The regular mutated projection respects the
 structure map determined by the original projection. -/
-theorem Ray.mutation_resolution_poleIdeal_iff_of_iso (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
+theorem Ray.mutation_resolution_poleIdeal_iff_of_iso (hΦ : Φ.IsRegular)
     (hT : IsClosedPointTower X[Φ] T) (e : Y ≅ W) [Y.Over S]
     (he : e.hom ≫ T.toBase ≫ s[Φ] = Y ↘ S)
     (r : W ⟶ X[Ψ]) (D : Y.IdealSheafData) :
-    letI : Nonempty Φ.cones := hc.nonempty_cones
+    letI : Nonempty Φ.cones := hΦ₀
     letI : SmoothOfRelativeDimension 2 s[Φ] :=
       (Φ.finiteFanScheme_over K).symm ▸
         (rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ)
@@ -65,11 +68,11 @@ theorem Ray.mutation_resolution_poleIdeal_iff_of_iso (hΦ : Φ.IsRegular) (hc : 
     letI : Smooth (Y ↘ S) := hdimY.smooth
     letI : (e.hom ≫ T.toBase).IsOver S := ⟨(Category.assoc _ _ _).trans he⟩
     ∃ hover : (e.hom ≫ r).IsOver S, letI := hover
-      B[Φ,hc].comap (e.hom ≫ T.toBase) = D * ramificationIdealSheaf K (e.hom ≫ T.toBase) ↔
-      B[Ψ, (Φ.isComplete_mutationFan_iff b hv hp hOpp).mpr hc].comap (e.hom ≫ r) =
+      D₀.comap (e.hom ≫ T.toBase) = D * ramificationIdealSheaf K (e.hom ≫ T.toBase) ↔
+      D₁.comap (e.hom ≫ r) =
         D * ramificationIdealSheaf K (e.hom ≫ r) := by
   intro hr hdimY
-  let : Nonempty Φ.cones := hc.nonempty_cones
+  let : Nonempty Φ.cones := hΦ₀
   let : SmoothOfRelativeDimension 2 s[Φ] :=
     (Φ.finiteFanScheme_over K).symm ▸
         (rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ)
@@ -84,7 +87,7 @@ theorem Ray.mutation_resolution_poleIdeal_iff_of_iso (hΦ : Φ.IsRegular) (hc : 
   let : Smooth (Y ↘ S) := hdimY.smooth
   let : (e.hom ≫ T.toBase).IsOver S := ⟨(Category.assoc _ _ _).trans he⟩
   let hΨ := (Φ.isRegular_mutationFan_iff b hv hp hOpp).mpr hΦ
-  let : Nonempty (Ψ).cones := ((Φ.isComplete_mutationFan_iff b hv hp hOpp).mpr hc).nonempty_cones
+  let : Nonempty (Ψ).cones := hΨ₀
   let : SmoothOfRelativeDimension 2 (X[Ψ] ↘ S) :=
     ((Ψ).finiteFanScheme_over K).symm ▸
       (rankTwo ▸ (Ψ).smoothOfRelativeDimension_finiteFanSchemeToSpec K hΨ)
@@ -94,9 +97,9 @@ theorem Ray.mutation_resolution_poleIdeal_iff_of_iso (hΦ : Φ.IsRegular) (hc : 
   let : (e.hom ≫ r).IsOver S := inferInstance
   refine ⟨‹_›, ?_⟩
   have hsource := comap_eq_mul_ramificationIdealSheaf_comp_iff_of_isIso K e.hom T.toBase 2
-    (D := B[Φ,hc]) (Q := D)
+    (D := D₀) (Q := D)
   have htarget := comap_eq_mul_ramificationIdealSheaf_comp_iff_of_isIso K e.hom r 2
-    (D := B[Ψ,(Φ.isComplete_mutationFan_iff b hv hp hOpp).mpr hc]) (Q := D)
+    (D := D₁) (Q := D)
   rw [IsIso.inv_eq_of_hom_inv_id e.hom_inv_id] at hsource htarget
   rw [hT.ramificationIdealSheafToBase_def K] at hpole
   exact hsource.trans (hpole.trans htarget.symm)
@@ -104,16 +107,16 @@ theorem Ray.mutation_resolution_poleIdeal_iff_of_iso (hΦ : Φ.IsRegular) (hc : 
 /-- The pole criterion is invariant under isomorphisms identifying the source and
 target bases with the toric mutation models and carrying their boundary ideals. -/
 theorem Ray.mutation_resolution_poleIdeal_iff_of_baseIso
-    (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) {X Y W : Scheme}
+    (hΦ : Φ.IsRegular) {X Y W : Scheme}
     [X.Over S] [Y.Over S] [SmoothOfRelativeDimension 2 (X ↘ S)]
     [SmoothOfRelativeDimension 2 (Y ↘ S)] (a : X[Φ] ≅ X) (d : X[Ψ] ≅ Y)
     [a.hom.IsOver S] [d.hom.IsOver S] [IsIntegral X] [AlgebraicGeometry.IsNoetherian X]
     (I : X.IdealSheafData) (J : Y.IdealSheafData)
-    (hI : (B[Φ,hc]).comap a.inv = I)
-    (hJ : (B[Ψ,(Φ.isComplete_mutationFan_iff b hv hp hOpp).mpr hc]).comap d.inv = J)
+    (hI : (D₀).comap a.inv = I)
+    (hJ : (D₁).comap d.inv = J)
     {n : ℕ} {T : BlowupTower X n W} (hT : IsClosedPointTower X T)
     (r : W ⟶ Y) (D : W.IdealSheafData) :
-    letI : Nonempty Φ.cones := hc.nonempty_cones
+    letI : Nonempty Φ.cones := hΦ₀
     letI : IsIntegral W := hT.isIntegral (X ↘ S)
     letI : IsModification T.toBase :=
       hT.isModification_of_smoothOfRelativeDimension_two (X ↘ S)
@@ -126,8 +129,8 @@ theorem Ray.mutation_resolution_poleIdeal_iff_of_baseIso
       I.comap T.toBase = D * hT.ramificationIdealSheafToBase K ↔
         J.comap r = D * ramificationIdealSheaf K r := by
   intro hr
-  let : Nonempty Φ.cones := hc.nonempty_cones
-  let : Nonempty (Ψ).cones := ((Φ.isComplete_mutationFan_iff b hv hp hOpp).mpr hc).nonempty_cones
+  let : Nonempty Φ.cones := hΦ₀
+  let : Nonempty (Ψ).cones := hΨ₀
   let : SmoothOfRelativeDimension 2 s[Φ] := by
     rw [Φ.finiteFanScheme_over K]
     exact rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ
@@ -163,7 +166,7 @@ theorem Ray.mutation_resolution_poleIdeal_iff_of_baseIso
   have he : U.iso.hom ≫ U.tower.toBase ≫ s[Φ] = W ↘ S :=
     ((reassoc_of% h₀) _).trans (comp_over (T.toBase ≫ a.inv) S)
   obtain ⟨hover, hPole⟩ := ρ.mutation_resolution_poleIdeal_iff_of_iso
-    K b hOpp c hΦ hc hU U.iso he q D hq
+    K b hOpp c hΦ hU U.iso he q D hq
   let : (U.iso.hom ≫ q).IsOver S := hover
   have hrOver : r.IsOver S := ⟨by
     have h := comp_over (U.iso.hom ≫ q) S

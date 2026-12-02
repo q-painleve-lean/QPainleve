@@ -407,7 +407,7 @@ theorem exists_quadric_resolution_of_two_smooth_centers
     let : T.toBase.IsOver S := ⟨rfl⟩
     let : SmoothOfRelativeDimension 2 (Y ↘ S) := hT.smoothOfRelativeDimension fX
     let : Smooth (Y ↘ S) := SmoothOfRelativeDimension.smooth 2 _
-    obtain ⟨hp₁, hpole₁⟩ := (r 0).mutation_resolution_poleIdeal_iff_of_baseIso ℂ b hop c hΦ hc
+    obtain ⟨hp₁, hpole₁⟩ := (r 0).mutation_resolution_poleIdeal_iff_of_baseIso ℂ b hop c hΦ
       (f₀) (f₁) B[Φ,hc] B[Ψ,hcΨ]
       (Φ.comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv _)
       ((Ψ).comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv _) hT p₁ D hmap
@@ -420,7 +420,7 @@ theorem exists_quadric_resolution_of_two_smooth_centers
     let : SmoothOfRelativeDimension 2 (Z ↘ S) := hU.smoothOfRelativeDimension fX'
     let p₂' := k.hom ≫ V₀.toBase
     obtain ⟨hsOver, hpole₂⟩ := (s 2).mutation_resolution_poleIdeal_iff_of_baseIso
-      ℂ b hwOpp d hΨ hcΨ (f₁) (Ω).finiteFanSchemeComplexIso B[Ψ,hcΨ] B[Ω,hcΩ]
+      ℂ b hwOpp d hΨ (f₁) (Ω).finiteFanSchemeComplexIso B[Ψ,hcΨ] B[Ω,hcΩ]
       ((Ψ).comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv _)
       ((Ω).comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv _)
       hU p₂' (D.comap e.inv) hnext

@@ -243,7 +243,7 @@ theorem exists_sarkisov_decrease_of_logarithmic_plane_edge
     ((hT.ramificationIdealSheafToBase_def ℂ) ▸ hpole) hqPole
   have habase' : a ≫ π[t] ≫ eP.hom = q ≫ T.toBase := hπ ▸ habase
   have haPole := plane_edge_vertex_pole regΦ hcΦ b regΔ hcΔ t eP a _ habase' D' hBasePole
-  obtain ⟨hp, hiff⟩ := (ρ).mutation_resolution_poleIdeal_iff_of_baseIso ℂ b hOpp c regΦ hcΦ
+  obtain ⟨hp, hiff⟩ := (ρ).mutation_resolution_poleIdeal_iff_of_baseIso ℂ b hOpp c regΦ
     Φ.finiteFanSchemeComplexIso (Ψ).finiteFanSchemeComplexIso B[Φ,hcΦ] B[Ψ,hcΨ]
     (Φ.comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv _)
     ((Ψ).comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv _) hR' p D' hmut

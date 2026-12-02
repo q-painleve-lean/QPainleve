@@ -129,7 +129,7 @@ private theorem quadric_mutation_poleIdeal (c : ℂˣ)
   let : SmoothOfRelativeDimension 2 (Plane[d].algebraicRealization ↘ S) := by
     simpa only [Fan.algebraicRealization_over, rankTwo] using
       (Plane[d]).smoothOfRelativeDimension_algebraicRealizationStructureMap hReg
-  obtain ⟨hp₁, hpole⟩ := (r 0).mutation_resolution_poleIdeal_iff_of_baseIso ℂ b hop c hΦ hc
+  obtain ⟨hp₁, hpole⟩ := (r 0).mutation_resolution_poleIdeal_iff_of_baseIso ℂ b hop c hΦ
     Φ.finiteFanSchemeComplexIso (Ψ).finiteFanSchemeComplexIso B[Φ,hc] B[Ψ,hcΨ]
     (Φ.comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv _)
     ((Ψ).comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv _) hT p₁ D hmap

@@ -146,9 +146,11 @@ private theorem binomialCenterOnBoundary_comp_mutationBoundaryIso_of_horizontal
   let : Nonempty Φ.cones := hΦ₀
   let : Nonempty (Ψ).cones := hΨ₀
   have hp' : (u.boundaryComponentι K hΦ).ker ≤ p.ker :=
-    u.ker_boundaryComponentι_le_ker_binomialCenterOnBoundary K hΦ rankTwo hm₀ (ρ.surjective_detCharacter b) d
+    u.ker_boundaryComponentι_le_ker_binomialCenterOnBoundary K hΦ rankTwo hm₀
+      (ρ.surjective_detCharacter b) d
   have hq' : ((r u).boundaryComponentι K hΨ).ker ≤ q.ker :=
-    (r u).ker_boundaryComponentι_le_ker_binomialCenterOnBoundary K hΨ rankTwo hm₁ (ρ.surjective_detCharacter b) d
+    (r u).ker_boundaryComponentι_le_ker_binomialCenterOnBoundary K hΨ rankTwo hm₁
+      (ρ.surjective_detCharacter b) d
   have htransport : ((r u).boundaryComponentι K hΨ).ker ≤ (p ≫ (a).hom).ker := by
     rw [Scheme.Hom.ker_comp, le_map_iff_comap_le,
       ρ.comap_ker_boundaryComponentι_mutationBoundaryIso b hOpp c hΦ u]

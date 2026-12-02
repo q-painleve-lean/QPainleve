@@ -432,7 +432,7 @@ theorem exists_quadric_resolution_of_corner_and_smooth_centers
       simpa only [comap_mul, ← comap_comp, Iso.inv_hom_id_assoc, Iso.inv_hom_id,
         Scheme.IdealSheafData.comap_id] using congrArg (·.comap e.inv) h
     obtain ⟨hOver, hiff⟩ := (r' 2).mutation_resolution_poleIdeal_iff_of_baseIso ℂ d opp[d,r',hr'] c'
-      hΨ hcΨ Ψ.finiteFanSchemeComplexIso Θ.finiteFanSchemeComplexIso D[Ψ,hcΨ] D[Θ,hcΘ]
+      hΨ Ψ.finiteFanSchemeComplexIso Θ.finiteFanSchemeComplexIso D[Ψ,hcΨ] D[Θ,hcΘ]
       (Ψ.comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv _)
       (Θ.comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv _)
       hU (k₀.hom ≫ V₀.toBase) (D.comap e.inv) hμ
