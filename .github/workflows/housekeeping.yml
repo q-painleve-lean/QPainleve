@@ -67,10 +67,10 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
 
       - name: Prepare pinned shared tools
-        uses: q-painleve-lean/TauCetiTools/.github/actions/setup@cfe582288443de04b8fb85998672991eeab25689
+        uses: q-painleve-lean/TauCetiTools/.github/actions/setup@90a51bf06d418608a2e17dd0d829dc1c5a178bf7
         with:
           tools-repository: q-painleve-lean/TauCetiTools
-          tools-ref: cfe582288443de04b8fb85998672991eeab25689
+          tools-ref: 90a51bf06d418608a2e17dd0d829dc1c5a178bf7
           project-directory: .
       - name: Abandon stuck PRs and close duplicates
         env:
