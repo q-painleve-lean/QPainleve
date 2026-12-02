@@ -54,12 +54,8 @@ in its centre and the image of the first centre. -/
 theorem centre_comp_subset (f : X ⟶ Y) (g : Y ⟶ Z) [UniversallyClosed g] :
     (f ≫ g).centre ⊆ g.centre ∪ g '' f.centre := by
   apply Set.compl_subset_compl.mp
-  intro z hz
-  simp only [Set.mem_compl_iff, Set.mem_union, not_or] at hz
-  rw [centre_def g] at hz
-  simp only [Set.mem_compl_iff, not_not, SetLike.mem_coe] at hz
-  obtain ⟨hz, hImage⟩ := hz
-  rw [centre_def, compl_compl, SetLike.mem_coe]
+  rw [Set.compl_union, compl_centre, compl_centre]
+  rintro z ⟨hz, hImage⟩
   let W : Z.Opens := ⟨(g '' f.centre)ᶜ, (g.isClosedMap _ f.isClosed_centre).isOpen_compl⟩
   let U := g.isoLocus ⊓ W
   have hU : z ∈ U := ⟨hz, hImage⟩
