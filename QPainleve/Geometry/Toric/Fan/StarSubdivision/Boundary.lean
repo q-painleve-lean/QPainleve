@@ -6,12 +6,10 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Exceptional.Class
-public import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Basic
-public import QPainleve.Geometry.Toric.BaseChange.Boundary.Subdivision
+public import QPainleve.Geometry.Toric.BaseChange.Boundary.Basic
 public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Global
 
 import QPainleve.AlgebraicGeometry.Blowup.Smooth
-import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Reduced
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Integral
 import QPainleve.AlgebraicGeometry.IdealSheaf.Integral
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
@@ -21,9 +19,8 @@ import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 
 The new ray of a star subdivision at a two-dimensional cone cuts out the
 exceptional Cartier divisor of the blowup at the cone's distinguished point.
-The comparison also identifies the reduced toric boundary with the sum of the
-scheme-theoretic strict transform and the exceptional divisor. These identifications
-extend `exists_iso_blowup_starSubdivisionAlong` to the boundary ideal sheaves.
+This identifies the new ray divisor and its line bundle class under
+`exists_iso_blowup_starSubdivisionAlong`.
 -/
 
 public noncomputable section
@@ -37,8 +34,22 @@ namespace TauCeti.Toric.Fan
 
 universe u
 
-variable (k : Type u) [Field k] {N V : Type u}
-  [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
+variable (k : Type u) [Field k]
+
+/-- The exceptional subscheme over a distinguished point of a regular toric surface is integral. -/
+theorem isIntegral_exceptional_distinguishedSection {N : Type u} {V : Type*}
+    [AddCommGroup N] [AddCommGroup V] [Module ℝ V] {i : N →+ V}
+    (Φ : Fan i) (hΦ : Φ.IsRegular) (σ : Φ.cones) (hN : Module.finrank ℤ N = 2) :
+    let I := (Φ.distinguishedSection (R := k) σ).ker
+    IsIntegral (I.comap I.blowupToBase).subscheme := by
+  dsimp only
+  have : SmoothOfRelativeDimension 2 (Φ.finiteFanSchemeToSpec k) :=
+    hN ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec (R := k) hΦ
+  rw [(Φ.distinguishedSection (R := k) σ).ker_eq_ker_fromSpecResidueField]
+  exact (Φ.finiteFanSchemeToSpec k).isIntegral_exceptional_blowup_of_closedPoint
+    (Φ.isClosed_singleton_distinguishedSection k σ)
+
+variable {N V : Type u} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {Φ : Fan i}
 
 section
@@ -147,13 +158,7 @@ theorem comap_ker_distinguishedSection_eq_rayDivisorIdeal
   let E := (I).comap (I).blowupToBase
   let q := (Ψ).rayBoundaryChartPoint (R := k) hΨ ρ
   let q' := CodimensionOnePoint.mapOfIsOpenImmersion e.hom q
-  have : SmoothOfRelativeDimension 2 (Φ.finiteFanSchemeToSpec k) :=
-    hN ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec (R := k) hΦ
-  have : IsIntegral E.subscheme := by
-    dsimp only [E]
-    rw [(s).ker_eq_ker_fromSpecResidueField]
-    exact (Φ.finiteFanSchemeToSpec k).isIntegral_exceptional_blowup_of_closedPoint
-      (Φ.isClosed_singleton_distinguishedSection k σ)
+  have : IsIntegral E.subscheme := Φ.isIntegral_exceptional_distinguishedSection k hΦ σ hN
   have : Nonempty Φ.cones := ⟨σ⟩
   have : IsLocallyNoetherian (I).blowup :=
     LocallyOfFiniteType.isLocallyNoetherian (I).blowupToBase
@@ -183,29 +188,6 @@ theorem pullback_blowupExceptionalClass_starSubdivisionAlong
     ((Ψ).isEffectiveCartier_rayDivisorIdeal k hΨ ρ)
   rw [← comap_comp, he]
   exact comap_ker_distinguishedSection_eq_rayDivisorIdeal k hΦ σ h₀ hN hc
-
-/-- The reduced boundary on the star subdivision at a two-dimensional cone is the
-strict transform of the old boundary plus the exceptional divisor. The equality
-uses the scheme-theoretic strict transform on the native point blowup. -/
-theorem comap_strictTransform_mul_exceptional_eq_toricBoundaryIdeal
-    (hN : Module.finrank ℤ N = 2) (hn : Nonempty (Ψ).cones)
-    (e : (Ψ).finiteFanScheme k ≅ (I).blowup) (he : e.hom ≫ (I).blowupToBase = π) :
-    let D := Φ.toricBoundaryIdeal k ⟨σ⟩
-    (((I).blowupMap D.subschemeι).ker * (I).comap (I).blowupToBase).comap e.hom =
-      (Ψ).toricBoundaryIdeal k hn := by
-  let D := Φ.toricBoundaryIdeal k ⟨σ⟩
-  have : IsReduced D.subscheme := Φ.isReduced_toricBoundary k ⟨σ⟩
-  have : SmoothOfRelativeDimension 2 (Φ.finiteFanSchemeToSpec k) :=
-    hN ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec (R := k) hΦ
-  have : IsIntegral ((I).comap (I).blowupToBase).subscheme := by
-    rw [(s).ker_eq_ker_fromSpecResidueField]
-    exact (Φ.finiteFanSchemeToSpec k).isIntegral_exceptional_blowup_of_closedPoint
-      (Φ.isClosed_singleton_distinguishedSection k σ)
-  have hrad := radical_comap_blowupToBase_eq_ker_blowupMap_subschemeι_mul I D
-    (Φ.toricBoundaryIdeal_le_ker_distinguishedSection k σ h₀)
-  change (((I).blowupMap D.subschemeι).ker * (I).comap (I).blowupToBase).comap e.hom = _
-  rw [← hrad]
-  exact (F).radical_comap_toricBoundaryIdeal_of_iso k hn ⟨σ⟩ (I).blowupToBase e he
 
 end
 

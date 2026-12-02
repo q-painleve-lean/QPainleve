@@ -8,6 +8,7 @@ module
 public import QPainleve.Geometry.Toric.Fan.Hirzebruch.Corner
 public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Boundary
 
+import QPainleve.Geometry.Toric.BaseChange.Boundary.StrictTransform
 
 /-!
 # Toric elementary transformations of Hirzebruch surfaces
