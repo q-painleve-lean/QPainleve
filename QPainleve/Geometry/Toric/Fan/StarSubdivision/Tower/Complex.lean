@@ -49,14 +49,14 @@ theorem IsSubdivision.exists_algebraicRealization_blowup_tower
   obtain ⟨n, _, U, a, hn, ha, -, -⟩ :=
     h.exists_toric_subdivision_blowup_tower ℂ hΦ hΨ hΦ₀ hN
   rw [← Φ.comap_boundaryIdeal_finiteFanSchemeComplexIso hΦ₀] at hn
-  obtain ⟨Y, T, e, hT, he⟩ :=
-    hn.exists_transport_of_iso_with_top (k := Φ.finiteFanSchemeComplexIso.symm)
+  obtain ⟨Y, T, e, hT, he, -⟩ :=
+    hn.exists_transport_of_iso (k := Φ.finiteFanSchemeComplexIso.symm)
       (Φ.finiteFanSchemeComplexIso.inv_comp_eq.mpr
         Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap.symm)
-      (Ψ.finiteFanSchemeComplexIso.symm ≪≫ a)
-  exact ⟨n, Y, T, e, hT, by
-    simpa only [Iso.trans_hom, Iso.symm_hom, Iso.symm_inv, Category.assoc, reassoc_of% ha,
-      ← h.toFanHom.algebraicMap_eq_finiteFanSchemeHom] using he⟩
+  refine ⟨n, Y, T, Ψ.finiteFanSchemeComplexIso.symm ≪≫ a ≪≫ e.symm, hT, ?_⟩
+  rw [Iso.trans_hom, Iso.trans_hom, Iso.symm_hom, Iso.symm_hom, he, Iso.symm_inv,
+    Category.assoc, Category.assoc, Iso.inv_hom_id_assoc, reassoc_of% ha,
+    ← h.toFanHom.algebraicMap_eq_finiteFanSchemeHom]
 
 /-- Realize a nodal blowup tower over a pair identified with a complete regular
 complex toric surface. The comparison at the top respects the projection and

@@ -7,13 +7,11 @@ module
 
 public import QPainleve.AlgebraicGeometry.Curves.Node.Locus
 public import QPainleve.Geometry.Toric.BaseChange.Boundary.Basic
-public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Basic
 public import TauCeti.RingTheory.Node.Branches
 
 import QPainleve.AlgebraicGeometry.Curves.Node.Split
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.Geometry.Toric.Cone.TwoDimensional
-import QPainleve.Geometry.Toric.RegularChart
 import QPainleve.Geometry.Toric.Fan.TwoDimensional
 import QPainleve.RingTheory.Node.Basic
 import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
@@ -89,48 +87,6 @@ namespace Fan
 
 variable {Φ : Fan i}
 
-private theorem mem_boundaryIdeal_comap_chart_iff (hΦ : Φ.IsRegular) (σ : Φ.cones)
-    (x : affineChart k Φ.lattice σ.val) :
-    x ∈ ((Φ.toricBoundaryIdeal k ⟨σ⟩).comap (Φ.affineChartι k σ)).support ↔
-      ∃ r : ToricRay σ.val, rayChartIdeal Φ.lattice (Φ.isToricCone σ.property) r k ≤ x.asIdeal := by
-  have hcomap (ρ : Φ.Ray) :
-      x ∈ ((Φ.rayDivisorIdeal k hΦ ρ).comap (Φ.affineChartι k σ)).support ↔
-        Φ.affineChartι k σ x ∈ (Φ.rayDivisorIdeal k hΦ ρ).support := by
-    rw [← SetLike.mem_coe, support_comap, Closeds.coe_preimage]
-    rfl
-  rw [← SetLike.mem_coe, support_comap, Closeds.coe_preimage, Set.mem_preimage,
-    Φ.support_toricBoundaryIdeal_eq_iUnion_closure k hΦ, Set.mem_iUnion]
-  simp only [← Φ.coe_support_rayDivisorIdeal k hΦ]
-  have hlocal (r : ToricRay σ.val) :
-      x ∈ ((Φ.rayDivisorIdeal k hΦ (Ray.ofToricRay Φ σ r)).comap
-          (Φ.affineChartι k σ)).support ↔
-        rayChartIdeal Φ.lattice (Φ.isToricCone σ.property) r k ≤ x.asIdeal := by
-    have hle := Ray.toCone_ofToricRay_le Φ σ r
-    rw [Φ.comap_rayDivisorIdeal_eq_ofIdealTop k hΦ _ σ hle,
-      ← SetLike.mem_coe, coe_support_ofIdealTop, Spec_zeroLocus]
-    let p : PrimeSpectrum (affineChartRing k Φ.lattice σ.val) := x
-    -- Use the prime spectrum carrier explicitly to apply the affine zero-locus API.
-    change p ∈ PrimeSpectrum.zeroLocus _ ↔ _ ≤ p.asIdeal
-    rw [PrimeSpectrum.mem_zeroLocus, ← Ideal.coe_comap,
-      Ideal.comap_map_of_bijective _ (ConcreteCategory.bijective_of_isIso (C := CommRingCat) _),
-      SetLike.coe_subset_coe]
-    simpa only [rayEquiv_apply, rayEquiv_symm_apply] using
-      iff_of_eq (congrArg
-        (fun t ↦ rayChartIdeal Φ.lattice (Φ.isToricCone σ.property) t k ≤ x.asIdeal)
-        ((Φ.rayEquiv σ).apply_symm_apply r))
-  constructor
-  · rintro ⟨ρ, hρ⟩
-    have hx := (hcomap ρ).mpr hρ
-    by_cases hle : ρ.toCone ≤ σ
-    · obtain ⟨r, hr⟩ := (Φ.rayEquiv σ).symm.surjective ⟨ρ, hle⟩
-      have he : Ray.ofToricRay Φ σ r = ρ := by
-        simpa only [rayEquiv_symm_apply] using congrArg Subtype.val hr
-      exact ⟨r, (hlocal r).mp (he.symm ▸ hx)⟩
-    · rw [Φ.comap_rayDivisorIdeal_eq_top k hΦ ρ σ hle, support_top] at hx
-      exact hx.elim
-  · rintro ⟨r, hr⟩
-    exact ⟨Ray.ofToricRay Φ σ r, (hcomap _).mp ((hlocal r).mpr hr)⟩
-
 private theorem comap_boundaryIdeal_eq_ker_nodeChart (hΦ : Φ.IsRegular) (σ : Φ.cones)
     (r : Fin 2 ≃ ToricRay σ.val)
     (e : affineChartRing k Φ.lattice σ.val ≃ₐ[k] MvPolynomial (Fin 2) k)
@@ -156,7 +112,7 @@ private theorem comap_boundaryIdeal_eq_ker_nodeChart (hΦ : Φ.IsRegular) (σ : 
   rw [q.ker_eq_vanishingIdeal_support, ← hD, ← vanishingIdeal_support]
   apply congrArg vanishingIdeal
   ext x
-  rw [SetLike.mem_coe, SetLike.mem_coe, mem_boundaryIdeal_comap_chart_iff k hΦ,
+  rw [SetLike.mem_coe, SetLike.mem_coe, Φ.mem_boundaryIdeal_comap_chart_iff k hΦ,
     ← SetLike.mem_coe, q.support_ker, q.isClosedEmbedding.isClosed_range.closure_eq]
   have hqrange : Set.range q = PrimeSpectrum.zeroLocus (RingHom.ker a.toRingHom : Set _) :=
     range_comap_of_surjective _ _ hsurj
@@ -239,66 +195,6 @@ theorem isNodeOfReducedBoundary_distinguishedSection (hΦ : Φ.IsRegular) (σ : 
     rw [hbase]
     exact (NodeAlgebra.isNodeAt_iff_mem_range_origin x).mpr ⟨IsLocalRing.closedPoint k, rfl⟩
 
-private theorem exists_twoRayChart_apply_eq (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
-    (hdim : Module.finrank ℤ N = 2) (x : (Φ.finiteFanScheme k)) :
-    ∃ (υ : Φ.cones) (_ : Nat.card (ToricRay υ.val) = 2)
-      (y : affineChart k Φ.lattice υ.val), Φ.affineChartι k υ y = x := by
-  obtain ⟨σ, y, hy⟩ := Φ.exists_affineChartι_apply_eq k x
-  obtain ⟨υ, hσυ, hυ⟩ := exists_le_cone_of_card_toricRay_eq_two hΦ hc hdim σ
-  let j := faceAffineChartMap k Φ.lattice (Φ.isFaceOf_of_le υ.property σ.property hσυ)
-  refine ⟨υ, hυ, j y, ?_⟩
-  rw [← Scheme.Hom.comp_apply, Φ.faceAffineChartMap_comp_affineChartι k]
-  exact hy
-
-private theorem mem_range_rayChart_of_not_mem_otherRayIdeal (σ : Φ.cones)
-    (hΦ : Φ.IsRegular) (hc : Nat.card (ToricRay σ.val) = 2)
-    {r t : ToricRay σ.val} (hrt : r ≠ t) (y : affineChart k Φ.lattice σ.val)
-    (hy : ¬ rayChartIdeal Φ.lattice (Φ.isToricCone σ.property) t k ≤ y.asIdeal) :
-    Φ.affineChartι k σ y ∈ Set.range (Φ.affineChartι k (Ray.ofToricRay Φ σ r).toCone) := by
-  let hreg := isRegular_iff.mp hΦ σ.val σ.property
-  let hσ := hreg.toIsToricCone
-  obtain ⟨l, b, hb⟩ := hreg.exists_basis_sum
-  let m := dualSemigroupCoord Φ.lattice hσ hb (Sum.inl t)
-  let F : σ.val.Face := ⟨_, PointedCone.isFaceOf_inf_ker
-    ((mem_dualSemigroup Φ.lattice m).mp m.property)⟩
-  have : Finite (ToricRay σ.val) := ToricRay.finite_of_fg hσ.fg
-  have hall (u : ToricRay σ.val) : u = r ∨ u = t := by
-    have hpair : ({r, t} : Set (ToricRay σ.val)) = Set.univ :=
-      (Set.eq_univ_iff_ncard _).mpr ((Set.ncard_pair hrt).trans hc.symm)
-    simpa only [Set.mem_insert_iff, Set.mem_singleton_iff] using hpair.ge (Set.mem_univ u)
-  have hface : F = r.val := by
-    apply (hreg.faceOrderIso Φ.lattice).injective
-    rw [hreg.faceOrderIso_toricRay Φ.lattice]
-    ext u
-    rw [hreg.mem_faceOrderIso_iff, Set.mem_singleton_iff]
-    -- In the chosen dual coordinates the face consists of the generators where m vanishes.
-    change (i (primitiveGenerator Φ.lattice hσ u) ∈ σ.val ∧
-      i (primitiveGenerator Φ.lattice hσ u) ∈ LinearMap.ker (Φ.lattice.realCharacter m)) ↔ u = r
-    rw [and_iff_right (u.val.isFaceOf.le (primitiveGenerator_mem Φ.lattice hσ u)),
-      LinearMap.mem_ker, Φ.lattice.realCharacter_apply, Int.cast_eq_zero,
-      ← (hb u).eq_primitiveGenerator Φ.lattice hσ]
-    rcases hall u with rfl | rfl
-    · simp [m, hrt]
-    · simp [m, hrt.symm]
-  have hy' : y ∈ Set.range (faceAffineChartMap k Φ.lattice F.isFaceOf) := by
-    rw [range_faceAffineChartMap k Φ.lattice hσ.fg m]
-    let p : PrimeSpectrum (affineChartRing k Φ.lattice σ.val) := y
-    -- The spectrum's basic open is written on the affine chart's point carrier.
-    change p ∈ PrimeSpectrum.basicOpen (AddMonoidAlgebra.single m 1)
-    rw [PrimeSpectrum.mem_basicOpen]
-    simpa only [rayChartIdeal_eq_span_rayCoordinate Φ.lattice hσ t k hb,
-      Ideal.span_singleton_le_iff_mem, m] using hy
-  rw [hface] at hy'
-  let τ : Φ.cones := ⟨r.toPointedCone, Φ.mem_of_isFaceOf σ.property r.val.isFaceOf⟩
-  have hτ : (Ray.ofToricRay Φ σ r).toCone = τ :=
-    Subtype.ext (Ray.toCone_ofToricRay Φ σ r)
-  rw [hτ]
-  obtain ⟨z, hz⟩ := hy'
-  refine ⟨z, ?_⟩
-  rw [← hz, ← Scheme.Hom.comp_apply]
-  exact (congrArg (fun f : affineChart k Φ.lattice τ.val ⟶ (Φ.finiteFanScheme k) ↦ f z)
-    (Φ.faceAffineChartMap_comp_affineChartι k (τ := τ) (σ := σ) r.val.isFaceOf)).symm
-
 /-- Every point of a complete regular toric surface outside the nodes of the reduced
 boundary belongs to a ray chart. -/
 theorem exists_rayChart_of_not_isNodeOfReducedBoundary
@@ -307,7 +203,7 @@ theorem exists_rayChart_of_not_isNodeOfReducedBoundary
     (hn : ¬ (Φ.toricBoundaryIdeal k hc.nonempty_cones).IsNodeOfReducedBoundary
       (Φ.finiteFanSchemeToSpec k) x) :
     ∃ ρ : Φ.Ray, x ∈ Set.range (Φ.affineChartι k ρ.toCone) := by
-  obtain ⟨σ, hσ, y, rfl⟩ := exists_twoRayChart_apply_eq k hΦ hc hdim x
+  obtain ⟨σ, hσ, y, rfl⟩ := Φ.exists_twoRayChart_apply_eq k hΦ hc hdim x
   classical
   have hnot : ¬ (⨆ t : ToricRay σ.val, rayChartIdeal Φ.lattice (Φ.isToricCone σ.property) t k) ≤
       y.asIdeal := by
@@ -331,7 +227,7 @@ theorem exists_rayChart_of_not_isNodeOfReducedBoundary
   have : Finite (ToricRay σ.val) := ToricRay.finite_of_fg (Φ.isToricCone σ.property).fg
   have : Nontrivial (ToricRay σ.val) := Finite.one_lt_card_iff_nontrivial.mp (by rw [hσ]; decide)
   obtain ⟨r, hrt⟩ := exists_ne t
-  exact ⟨Ray.ofToricRay Φ σ r, mem_range_rayChart_of_not_mem_otherRayIdeal k σ hΦ hσ hrt y ht⟩
+  exact ⟨Ray.ofToricRay Φ σ r, Φ.mem_range_rayChart_of_not_mem_otherRayIdeal k σ hΦ hσ hrt y ht⟩
 
 variable [Nonempty Φ.cones]
 
@@ -350,7 +246,7 @@ theorem atWorstNodalOfRelativeDimensionOne_toricBoundary
     MorphismProperty.of_isPullback (P := @IsOpenImmersion) (hpb σ) inferInstance
   let U : (D).subscheme.OpenCover := Scheme.Cover.mkOfCovers J _ b (by
     intro x
-    obtain ⟨σ, hσ, y, hy⟩ := exists_twoRayChart_apply_eq k hΦ hc hdim ((D).subschemeι x)
+    obtain ⟨σ, hσ, y, hy⟩ := Φ.exists_twoRayChart_apply_eq k hΦ hc hdim ((D).subschemeι x)
     refine ⟨⟨σ, hσ⟩, ?_⟩
     rw [← Set.mem_range, Scheme.Pullback.range_snd_of_isPullback (hpb ⟨σ, hσ⟩)]
     exact ⟨y, hy⟩)
@@ -372,7 +268,7 @@ theorem isNodeOfReducedBoundary_iff_existsUnique_twoRayCone (hΦ : Φ.IsRegular)
   constructor
   · rw [isNodeOfReducedBoundary_iff_of_isReduced]
     rintro ⟨z, rfl, hz⟩
-    obtain ⟨σ, hσ, y, hy⟩ := exists_twoRayChart_apply_eq k hΦ hc hdim ((D).subschemeι z)
+    obtain ⟨σ, hσ, y, hy⟩ := Φ.exists_twoRayChart_apply_eq k hΦ hc hdim ((D).subschemeι z)
     obtain ⟨q, b, hpb, hbase, ho⟩ := Φ.exists_isPullback_boundaryIdeal_splitNode k hΦ σ hdim hσ
     have : IsOpenImmersion b :=
       MorphismProperty.of_isPullback (P := @IsOpenImmersion) hpb inferInstance
