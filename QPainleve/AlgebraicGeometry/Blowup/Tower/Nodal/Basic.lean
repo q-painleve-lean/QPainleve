@@ -101,10 +101,8 @@ theorem IsNodalBoundaryTower.congr
   induction hT with
   | nil => exact .nil
   | @snoc n Y T I hT p hp hI hnode ih =>
-    have hsupport : (D.comap (T.toBase ≫ π)).support = (E.comap (T.toBase ≫ ρ)).support := by
-      rw [comap_comp, comap_comp, support_comap (D.comap π), support_comap (E.comap ρ), hD]
-    have hrad := congrArg (vanishingIdeal (X := Y)) hsupport
-    rw [vanishingIdeal_support, vanishingIdeal_support] at hrad
+    have hrad := radical_comap_eq_of_support_eq T.toBase hD
+    simp only [← comap_comp] at hrad
     have hnode' := (isNodeOfReducedBoundary_radical _ _ _).mpr hnode
     rw [hrad] at hnode'
     exact ih.snoc p hp hI (by simpa only [isNodeOfReducedBoundary_radical, Category.assoc, hs]
@@ -140,22 +138,16 @@ theorem IsNodalBoundaryTower.exists_append_of_iso
   have hP := hU.transport e hs hD
   have hP' : IsNodalBoundaryTower D s (T.toBase ≫ 𝟙 X) P.tower :=
     hP.congr (by simp) (by simp)
-  have hbase : P.tower.toBase = P.iso.inv ≫ U.toBase ≫ e.inv := by
-    have hcomm := P.isLift.hom_toBase
-    rw [Iso.symm_hom] at hcomm
-    rw [← hcomm, Iso.inv_hom_id_assoc]
+  have hbase : P.tower.toBase = P.iso.inv ≫ U.toBase ≫ e.inv :=
+    P.iso.eq_inv_comp.mpr P.isLift.hom_toBase
   refine ⟨P.top, T.append P.tower, P.iso.symm, hT.append hP', ?_, ?_⟩
   · rw [toBase_append, hbase]
     simp only [Iso.symm_hom, Category.assoc]
-  · have hD' : ((D.comap T.toBase).comap e.inv).support = E.support := by
-      rw [support_comap, ← hD, ← support_comap, ← comap_comp, Iso.inv_hom_id, comap_id]
-    rw [← radical_comap_of_isOpenImmersion, ← vanishingIdeal_support, toBase_append,
-      comap_comp, hbase, Iso.symm_hom, comap_comp, comap_comp,
-      ← vanishingIdeal_support (I := (E.comap U.toBase).comap P.iso.inv)]
-    congr 1
-    rw [support_comap (((D.comap T.toBase).comap e.inv).comap U.toBase),
-      support_comap ((D.comap T.toBase).comap e.inv), hD',
-      support_comap (E.comap U.toBase), support_comap E]
+  · have hrad := radical_comap_eq_of_support_eq P.tower.toBase hD
+    have hproj : P.iso.inv ≫ U.toBase = P.tower.toBase ≫ e.hom := P.isLift.symm.hom_toBase
+    rw [toBase_append, comap_comp, ← hrad, ← comap_comp, ← hproj, comap_comp,
+      radical_comap_of_isOpenImmersion]
+    rfl
 
 /-- Transport a nodal boundary tower along an isomorphism of bases, preserving its
 projection and identifying the reduced total boundary on the two tower tops. -/
@@ -211,10 +203,8 @@ theorem IsNodalBoundaryTower.exists_common_refinement_of_pair_iso
   obtain ⟨a, b, A, B, L, R, g, ha, hb, hL, hR, hbase, -⟩ :=
     hT.exists_common_nodal_boundary_tower_refinement hPX
   let Q := R.transport P.iso.symm
-  have hPbase : P.tower.toBase ≫ e.hom = P.iso.inv ≫ U.toBase := by
-    have h := P.isLift.hom_toBase_assoc e.hom
-    simp only [Iso.symm_hom, Iso.inv_hom_id, Category.comp_id] at h
-    rw [← Iso.inv_hom_id_assoc P.iso (P.tower.toBase ≫ e.hom), h]
+  have hPbase : P.tower.toBase ≫ e.hom = P.iso.inv ≫ U.toBase :=
+    P.isLift.symm.hom_toBase.symm
   have hR' : IsNodalBoundaryTower E t (P.iso.inv ≫ U.toBase) R :=
     hR.congr (by rw [Category.comp_id, ← hPbase, Category.assoc, he])
       (by rw [Category.comp_id, ← hPbase, comap_comp, support_comap, support_comap, hE])

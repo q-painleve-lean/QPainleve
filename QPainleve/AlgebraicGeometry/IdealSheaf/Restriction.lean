@@ -10,7 +10,7 @@ public import TauCeti.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
 
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import TauCeti.AlgebraicGeometry.IdealSheaf.Comap
-import TauCeti.AlgebraicGeometry.IdealSheaf.VanishingIdeal
+import QPainleve.AlgebraicGeometry.IdealSheaf.VanishingIdeal
 
 /-!
 # Scheme-theoretic images under open restriction
@@ -135,6 +135,13 @@ theorem radical_eq_of_support_comap_eq {X Y : Scheme.{u}}
     simpa only [support_comap, TopologicalSpace.Closeds.coe_preimage] using
       congrArg (fun Z : TopologicalSpace.Closeds X ↦ (Z : Set X)) h
   simpa only [vanishingIdeal_support] using congrArg vanishingIdeal hs
+
+/-- Ideals with the same support have the same reduced inverse image along any morphism. -/
+theorem radical_comap_eq_of_support_eq {X Y : Scheme.{u}} {I J : X.IdealSheafData}
+    (f : Y ⟶ X) (h : I.support = J.support) : (I.comap f).radical = (J.comap f).radical := by
+  have hrad : I.radical = J.radical :=
+    radical_eq_of_support_comap_eq (𝟙 X) (by simpa only [comap_id] using h)
+  rw [← radical_comap_radical I, hrad, radical_comap_radical]
 
 /-- The reduced inverse image of an invariant closed subscheme under an equivariant
 morphism is invariant under the source automorphism. -/
