@@ -126,28 +126,6 @@ theorem radical_comap_internalBlowupTower_boundary {n : ℕ}
   exact radical_comap_ker_eq_of_isPullback hg B.2.boundaryι A.2.boundaryι
     (h.boundaryMap hΦ hΨ) hb hbase
 
-/-- A specified common subdivision with matching labeled primitive generators gives one
-ordered internal model projecting cartesianly to both endpoint models. Both projections
-respect the strict boundary. -/
-theorem exists_common_internalBlowupTower {Ω : Fan i} [hΩ : Nonempty Ω.cones]
-    (h' : Φ.IsSubdivision Ω) {n : ℕ} (ρ : Fin n → Ψ.Ray) (τ : Fin n → Ω.Ray) (c : Fin n → ℂˣ)
-    (hρτ : ∀ j, (ρ j).primitiveGenerator = (τ j).primitiveGenerator) :
-    let A := internalBlowupTower b (h.liftRay ∘ ρ) c
-    let B := internalBlowupTower b ρ c
-    let C := internalBlowupTower b τ c
-    ∃ (g : A.1 ⟶ B.1) (g' : A.1 ⟶ C.1),
-      IsPullback g A.2.toTower.toBase B.2.toTower.toBase h.toFanHom.algebraicMap ∧
-      IsPullback g' A.2.toTower.toBase C.2.toTower.toBase h'.toFanHom.algebraicMap ∧
-      A.2.boundaryι ≫ g = h.boundaryMap hΦ hΨ ≫ B.2.boundaryι ∧
-      A.2.boundaryι ≫ g' = h'.boundaryMap hΦ hΩ ≫ C.2.boundaryι := by
-  have hmatch := h.liftRay_comp_eq_of_primitiveGenerator_eq h' ρ τ hρτ
-  obtain ⟨g, hg, hb, -⟩ := h.exists_isPullback_internalBlowupTower b ρ c
-  have hsecond := h'.exists_isPullback_internalBlowupTower b τ c
-  dsimp only at hsecond
-  rw [← hmatch] at hsecond
-  obtain ⟨g', hg', hb', -⟩ := hsecond
-  exact ⟨g, g', hg, hg', hb, hb'⟩
-
 end TauCeti.Toric.Fan.IsSubdivision
 
 namespace TauCeti.Toric.Fan.IsSubdivision

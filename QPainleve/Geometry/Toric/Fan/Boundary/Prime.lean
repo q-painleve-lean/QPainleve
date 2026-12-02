@@ -217,22 +217,6 @@ theorem range_rayComponent_internalBlowupBoundaryPrimeEquiv (ρ : Φ.Ray) :
     ← (compare).hom.isClosedEmbedding.closure_image_eq, Set.image_singleton,
     comparison_internalBlowupBoundaryPrimeEquiv_apply_val]
 
-/-- The union of the strict ray closures is the support of the comparison boundary. -/
-theorem coe_support_ker_boundaryι_eq_iUnion_closure :
-    (((P).2.boundaryι.ker).support : Set (P).1) =
-      ⋃ ρ : Φ.Ray, closure {((internalBlowupBoundaryPrimeEquiv hΦ b s c ρ).val : (P).1)} := by
-  let D := (P).2.boundaryι.ker
-  calc
-    _ = (compare).hom '' ((D.comap (compare).hom).support : Set (Q).1) := by
-      rw [support_comap, TopologicalSpace.Closeds.coe_preimage,
-        Set.image_preimage_eq _ (compare).hom.surjective]
-    _ = _ := by
-      rw [internalBlowupTowerComplexIso_comap_boundary b s c,
-        support_internalBlowupModelBoundary_eq_iUnion_closure hΦ b s c, Set.image_iUnion]
-      refine Set.iUnion_congr fun ρ ↦ ?_
-      rw [← (compare).hom.isClosedEmbedding.closure_image_eq, Set.image_singleton,
-        comparison_internalBlowupBoundaryPrimeEquiv_apply_val]
-
 local notation "e" ρ:arg => Iso.inv (Φ.rayDivisorSubschemeComplexIso hΦ ρ) ≫
   Ray.boundaryComponentι ℂ ρ hΦ ≫ Iso.hom (Φ.boundarySubschemeComplexIso h₀) ≫
     WithBoundary.boundaryι (Sigma.snd P)

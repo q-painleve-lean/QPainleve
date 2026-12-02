@@ -88,43 +88,6 @@ theorem IsSubdivision.exists_nodal_refinement_internalBlowupTower
   rw [← radical_comap_of_isOpenImmersion, ← comap_comp, he]
   exact h.radical_comap_internalBlowupTower_boundary b ρ c g' hg' hb
 
-/-- For matching labelled generators and center parameters, the ordered model on a
-specified common regular subdivision projects to both original internal models by
-nodal blowup towers. Each projection is cartesian over the corresponding fan
-subdivision and identifies the reduced total boundary with the strict boundary. -/
-theorem exists_common_nodal_refinement_internalBlowupTower
-    {Ω : Fan i} [hΩ₀ : Nonempty Ω.cones]
-    (hΩΦ : Ω.IsSubdivision Φ) (hΩΨ : Ω.IsSubdivision Ψ)
-    (hΩ : Ω.IsRegular) (hΦ : Φ.IsRegular) (hΨ : Ψ.IsRegular)
-    (ρ : Fin n → Φ.Ray) (τ : Fin n → Ψ.Ray) (c : Fin n → ℂˣ)
-    (hρτ : ∀ j, (ρ j).primitiveGenerator = (τ j).primitiveGenerator) :
-    let B := model ρ c
-    let C := model τ c
-    let A := internalBlowupTower (h₀ := hΩ₀) b (hΩΦ.liftRay ∘ ρ) c
-    ∃ (m l : ℕ) (Y Z : Scheme) (T : BlowupTower B.1 m Y) (U : BlowupTower C.1 l Z)
-      (e : A.1 ≅ Y) (f : A.1 ≅ Z),
-      IsNodalBoundaryTower B.2.boundaryι.ker
-        (B.2.toTower.toBase ≫ Φ.algebraicRealizationStructureMap) (𝟙 B.1) T ∧
-      IsNodalBoundaryTower C.2.boundaryι.ker
-        (C.2.toTower.toBase ≫ Ψ.algebraicRealizationStructureMap) (𝟙 C.1) U ∧
-      IsPullback (e.hom ≫ T.toBase) A.2.toTower.toBase
-        B.2.toTower.toBase hΩΦ.toFanHom.algebraicMap ∧
-      IsPullback (f.hom ≫ U.toBase) A.2.toTower.toBase
-        C.2.toTower.toBase hΩΨ.toFanHom.algebraicMap ∧
-      ((B.2.boundaryι.ker.comap T.toBase).radical).comap e.hom = A.2.boundaryι.ker ∧
-      ((C.2.boundaryι.ker.comap U.toBase).radical).comap f.hom = A.2.boundaryι.ker ∧
-      A.2.boundaryι ≫ e.hom ≫ T.toBase = hΩΦ.boundaryMap hΩ₀ hΦ₀ ≫ B.2.boundaryι ∧
-      A.2.boundaryι ≫ f.hom ≫ U.toBase = hΩΨ.boundaryMap hΩ₀ hΨ₀ ≫ C.2.boundaryι := by
-  dsimp only
-  have hmatch := hΩΦ.liftRay_comp_eq_of_primitiveGenerator_eq hΩΨ ρ τ hρτ
-  obtain ⟨m, Y, T, e, hT, he, hD, hboundary⟩ :=
-    hΩΦ.exists_nodal_refinement_internalBlowupTower b hΩ hΦ ρ c
-  have hright := hΩΨ.exists_nodal_refinement_internalBlowupTower b hΩ hΨ τ c
-  dsimp only at hright
-  rw [← hmatch] at hright
-  obtain ⟨l, Z, U, f, hU, hf, hE, hboundary'⟩ := hright
-  exact ⟨m, l, Y, Z, T, U, e, f, hT, hU, he, hf, hD, hE, hboundary, hboundary'⟩
-
 end Subdivision
 
 section OrderedModel
