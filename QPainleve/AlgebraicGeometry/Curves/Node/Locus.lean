@@ -11,6 +11,7 @@ public import TauCeti.AlgebraicGeometry.Morphisms.IsoLocus
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Stalk
 public import TauCeti.AlgebraicGeometry.Scheme.BaseAlgebra
 
+import QPainleve.AlgebraicGeometry.Curves.Node.Comap
 import QPainleve.AlgebraicGeometry.IdealSheaf.Boundary.Locus
 import QPainleve.AlgebraicGeometry.Scheme.Stalk
 import TauCeti.AlgebraicGeometry.Curves.SingularLocus.Etale
@@ -213,9 +214,9 @@ theorem atWorstNodalOfRelativeDimensionOne_comap_iff_of_isIso
     (D : Y.IdealSheafData) (g : Y ⟶ S) (f : X ⟶ Y) [IsIso f] :
     AtWorstNodalOfRelativeDimensionOne ((D.comap f).subschemeι ≫ f ≫ g) ↔
       AtWorstNodalOfRelativeDimensionOne (D.subschemeι ≫ g) := by
-  rw [← D.comapIso_hom_fst_assoc, pullback.condition_assoc, ← Category.assoc]
-  exact MorphismProperty.cancel_left_of_respectsIso (P := @AtWorstNodalOfRelativeDimensionOne)
-    ((D.comapIso f).hom ≫ pullback.snd f D.subschemeι) _
+  refine ⟨fun h ↦ ?_, fun h ↦ h.comap_of_etale f⟩
+  have h' := h.comap_of_etale (inv f)
+  rwa [← comap_comp, IsIso.inv_hom_id, comap_id, IsIso.inv_hom_id_assoc] at h'
 
 /-- A common open subscheme on which two closed subschemes agree provides a nodal
 neighborhood on one whenever the other is nodal over the same base. -/

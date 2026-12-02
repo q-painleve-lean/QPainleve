@@ -9,6 +9,7 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Canonical
 public import QPainleve.Geometry.Toric.Fan.StarSubdivision.ProjectivePlane
 
 import Mathlib.Analysis.Complex.Polynomial.Basic
+import QPainleve.AlgebraicGeometry.Curves.Node.Comap
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.Modules.Differentials.Restriction
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ClosedPoints
@@ -199,10 +200,6 @@ theorem exists_hirzebruch_one_model_of_plane_nodal_blowup {X : Scheme} [X.Over S
   refine ⟨hR.comap f.hom, ?_, ?_⟩
   · rw [← hR.pullback_mk_toInvertibleSheaf (hR.comap f.hom), hRcan, pullback_mk]
     exact mk_pullback_canonicalBundle ℂ f.hom 2
-  · let g := (R.comapIso f.hom).hom ≫ pullback.snd f.hom R.subschemeι
-    have hNodal : AtWorstNodalOfRelativeDimensionOne (g ≫ R.subschemeι ≫ T.toBase ≫ X ↘ S) :=
-      hRN.comp_of_etale g
-    simpa only [g, Category.assoc, ← pullback.condition_assoc, comapIso_hom_fst_assoc, hfOver]
-      using hNodal
+  · simpa only [hfOver] using hRN.comap_of_etale f.hom
 
 end TauCeti.Toric.Fan
