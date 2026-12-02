@@ -5,8 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.RegularChart
-public import TauCeti.AlgebraicGeometry.LineBundle.Affine.Picard
+public import QPainleve.Geometry.Toric.Fan.Picard.Affine
 public import TauCeti.Geometry.Toric.Algebraic.Fan.DenseTorus
 
 import QPainleve.AlgebraicGeometry.Scheme.Factorial
@@ -34,15 +33,6 @@ open TauCeti.AlgebraicGeometry (LineBundleClass)
 
 variable {N V : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {σ : PointedCone ℝ V}
-
-/-- A regular affine toric chart over a factorial domain has trivial Picard group. -/
-theorem IsRegularCone.subsingleton_lineBundleClass_affineChart
-    (hσ : IsRegularCone i σ) (hi : IsIntegralLattice i)
-    (R : Type*) [CommRing R] [IsDomain R] [UniqueFactorizationMonoid R] :
-    Subsingleton (LineBundleClass (Spec (.of (affineChartRing R hi σ)))) := by
-  have := hσ.uniqueFactorizationMonoid_affineChartRing R hi
-  have : IsDomain (affineChartRing R hi σ) := NoZeroDivisors.to_isDomain _
-  exact LineBundleClass.subsingleton_spec (affineChartRing R hi σ)
 
 /-- Every line bundle on a regular affine cone chart is trivial. -/
 theorem IsRegularCone.subsingleton_lineBundleClass_affineToricScheme (hσ : IsRegularCone i σ)
