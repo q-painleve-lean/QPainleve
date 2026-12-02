@@ -105,16 +105,14 @@ theorem StarStep.isModification_target (step : StarStep A B)
   | blowup h comm =>
     let H := h.isSubdivision
     let : IsModification π[H] :=
-      H.isModification_algebraicMap A.isRegular B.isRegular
-        A.isComplete.nonempty_cones hN
+      H.isModification_algebraicMap A.isRegular B.isRegular A.isComplete.nonempty_cones hN
     let : IsModification (B.hom ≫ π[H]) := comm.symm ▸ hA
     exact IsModification.of_comp_right B.hom π[H]
   | blowdown h comm =>
     let H := h.isSubdivision
     let : IsModification A.hom := hA
     let : IsModification π[H] :=
-      H.isModification_algebraicMap B.isRegular A.isRegular
-        B.isComplete.nonempty_cones hN
+      H.isModification_algebraicMap B.isRegular A.isRegular B.isComplete.nonempty_cones hN
     rw [← comm]
     infer_instance
 

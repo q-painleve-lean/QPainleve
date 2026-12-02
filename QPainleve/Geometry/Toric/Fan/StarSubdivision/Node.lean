@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.BaseChange.Boundary.Node
+public import QPainleve.Geometry.Toric.BaseChange.Boundary.Node.Basic
 public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Boundary
 public import QPainleve.Geometry.Toric.Fan.Subdivision
 

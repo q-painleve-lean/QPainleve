@@ -532,21 +532,14 @@ theorem comap_boundaryIdeal_finiteFanSchemeComplexIso
     (Φ : Fan i) (h₀ : Nonempty Φ.cones) :
     (Φ.boundaryIdeal h₀).comap Φ.finiteFanSchemeComplexIso.hom =
     Φ.toricBoundaryIdeal ℂ h₀ := by
-  let σ : Φ.cones := ⟨⊥, Φ.bot_mem h₀.some.property⟩
-  let e := Φ.finiteFanSchemeComplexIso
-  have hrange : Set.range (Φ.affineChartι ℂ σ ≫ e.hom) = Set.range (Φ.denseTorusι h₀) := by
-    rw [Φ.affineChartι_finiteFanSchemeComplexIso_hom,
-      Φ.denseTorusι_eq_affineToricChartι h₀ (Φ.bot_mem h₀.some.property),
-      Scheme.Hom.comp_base, TopCat.coe_comp]
-    let a := asIso ((affineToricSchemeIsoAddMonoidAlgebraSpec Φ.lattice σ).inv.left)
-    exact (Scheme.homeoOfIso a).surjective.range_comp _
   rw [Φ.boundaryIdeal_def, Scheme.IdealSheafData.comap_vanishingIdeal_of_isOpenImmersion,
     Φ.toricBoundaryIdeal_def ℂ h₀]
   congr 1
   apply SetLike.coe_injective
-  change (e.hom ⁻¹' Set.range (Φ.denseTorusι h₀))ᶜ = _
-  rw [← hrange, Scheme.Hom.comp_base, TopCat.coe_comp, Set.range_comp,
-    Set.preimage_image_eq _ e.hom.isOpenEmbedding.injective]
+  change (Φ.finiteFanSchemeComplexIso.hom ⁻¹' Set.range (Φ.denseTorusι h₀))ᶜ = _
+  rw [Φ.denseTorusι_eq_affineToricChartι h₀ (Φ.bot_mem h₀.some.property),
+    ← Φ.finiteFanSchemeComplexIso_hom_image_range_affineChartι,
+    Set.preimage_image_eq _ Φ.finiteFanSchemeComplexIso.hom.isOpenEmbedding.injective]
   rfl
 
 /-- The inverse fan comparison pulls back the reduced torus complement. -/

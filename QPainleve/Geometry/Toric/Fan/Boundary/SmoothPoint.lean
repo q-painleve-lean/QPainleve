@@ -67,13 +67,9 @@ theorem exists_internalCenter_eq_ker_fromSpecResidueField
   rw [show Φ.finiteFanSchemeComplexIso.hom x = D.subschemeι p from hx] at hn
   have hn' := hn.mpr hnot
   obtain ⟨ρ, y, hy⟩ := Φ.exists_rayChart_of_not_isNodeOfReducedBoundary ℂ hΦ hc rankTwo hn'
-  let a := (affineToricSchemeIsoAddMonoidAlgebraSpec Φ.lattice ρ.toCone).inv.left
   have hρ : D.subschemeι p ∈ Set.range (Φ.affineToricChartι ρ.toCone) := by
-    refine ⟨a y, ?_⟩
-    rw [← hx, ← hy]
-    change (a ≫ Φ.affineToricChartι ρ.toCone) y =
-      (Φ.affineChartι ℂ ρ.toCone ≫ eΦ.hom) y
-    rw [Φ.affineChartι_finiteFanSchemeComplexIso_hom]
+    rw [← Φ.finiteFanSchemeComplexIso_hom_image_range_affineChartι]
+    exact ⟨x, ⟨y, hy⟩, hx⟩
   have hm : χ(ρ) ρ.primitiveGenerator = 0 := b.detDualEquiv_self _
   let f := pointOfClosedPoint s p hp
   have hf : D.subschemeι (f (IsLocalRing.closedPoint ℂ)) ∈

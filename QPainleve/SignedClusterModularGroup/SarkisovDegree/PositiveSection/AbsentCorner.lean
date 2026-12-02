@@ -250,8 +250,7 @@ theorem exists_sarkisov_path_of_absent_corner
       ← s.toFanHom.algebraicMap_comp_algebraicRealizationStructureMap,
       ← Category.assoc, hq₀, Category.assoc, ← Φ.algebraicRealization_over]
     rfl⟩
-  let : IsModification π[s] :=
-    s.isModification_algebraicMap hΦ hF hcones rankTwo(b)
+  let : IsModification π[s] := s.isModification_algebraicMap hΦ hF hcones rankTwo(b)
   let : IsModification (q' ≫ π[s]) := hq₀ ▸ inferInstance
   let : IsModification q' := IsModification.of_comp_right q' π[s]
   have hRLog := hR.comap_eq_radical_mul_ramificationIdealSheaf_of_iso hD hNode

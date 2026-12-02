@@ -141,6 +141,18 @@ instance isOver_affineChartι (σ : Φ.cones) : (Φ.affineChartι R σ).IsOver (
     rw [finiteFanScheme_over, affineChartι_finiteFanSchemeToSpec]
     rfl
 
+/-- The complex fan comparison sends the image of each affine chart to the image of the
+corresponding chart in the algebraic realization. -/
+theorem finiteFanSchemeComplexIso_hom_image_range_affineChartι
+    {L W : Type} [AddCommGroup L] [AddCommGroup W] [Module ℝ W] {j : L →+ W}
+    (Φ : Fan j) (σ : Φ.cones) :
+    Φ.finiteFanSchemeComplexIso.hom '' Set.range (Φ.affineChartι ℂ σ) =
+      Set.range (Φ.affineToricChartι σ) := by
+  rw [← Set.range_comp]
+  change Set.range (Φ.affineChartι ℂ σ ≫ Φ.finiteFanSchemeComplexIso.hom) = _
+  rw [Φ.affineChartι_finiteFanSchemeComplexIso_hom, Scheme.Hom.comp_base, TopCat.coe_comp,
+    (affineToricSchemeIsoAddMonoidAlgebraSpec Φ.lattice σ).inv.left.surjective.range_comp]
+
 end Fan
 
 namespace FanHom

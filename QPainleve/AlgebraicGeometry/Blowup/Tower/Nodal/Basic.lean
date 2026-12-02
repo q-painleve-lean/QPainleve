@@ -167,16 +167,13 @@ theorem IsNodalBoundaryTower.exists_transport_of_iso
       IsNodalBoundaryTower D s (𝟙 X) T ∧
       T.toBase = e.hom ≫ U.toBase ≫ k.inv ∧
       (D.comap T.toBase).radical = (((D.comap k.inv).comap U.toBase).radical).comap e.hom := by
-  let hnil : IsNodalBoundaryTower D s (𝟙 X) (.nil : BlowupTower X 0 X) := .nil
-  have hsupport : ((D.comap k.inv).comap k.hom).support =
-      (D.comap (.nil : BlowupTower X 0 X).toBase).support := by
+  let P := U.transport k.symm
+  have hsupport : ((D.comap k.inv).comap k.hom).support = D.support := by
     simp [← comap_comp]
-  have h := hnil.exists_append_of_iso hU k
-    (by simpa only [toBase_nil, Category.id_comp] using hk) hsupport
-  generalize hlen : 0 + n = l at h
-  rw [Nat.zero_add] at hlen
-  subst l
-  simpa only [toBase_nil, Category.comp_id] using h
+  have hbase : P.tower.toBase = P.iso.inv ≫ U.toBase ≫ k.inv :=
+    P.iso.eq_inv_comp.mpr P.isLift.hom_toBase
+  refine ⟨P.top, P.tower, P.iso.symm, hU.transport k hk hsupport, hbase, ?_⟩
+  rw [hbase, comap_comp, comap_comp, radical_comap_of_isOpenImmersion, Iso.symm_hom]
 
 /-- Two nodal boundary towers admit a common refinement through nodal centers.
 Each extension has length at most that of the opposite tower. The final isomorphism

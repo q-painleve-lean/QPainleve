@@ -115,16 +115,9 @@ theorem comap_ker_distinguishedPointHom (σ : Φ.cones) :
 theorem distinguishedPointHom_mem_range_affineToricChartι_iff (σ τ : Φ.cones)
     (x : Spec (.of ℂ)) :
     Φ.distinguishedPointHom σ x ∈ Set.range (Φ.affineToricChartι τ) ↔ σ ≤ τ := by
-  let e := Φ.finiteFanSchemeComplexIso
-  have hchart : e.hom '' Set.range (Φ.affineChartι ℂ τ) =
-      Set.range (Φ.affineToricChartι τ) := by
-    rw [← Set.range_comp]
-    change Set.range (Φ.affineChartι ℂ τ ≫ e.hom) = _
-    rw [Φ.affineChartι_finiteFanSchemeComplexIso_hom]
-    rw [Scheme.Hom.comp_base, TopCat.coe_comp,
-      (affineToricSchemeIsoAddMonoidAlgebraSpec Φ.lattice τ).inv.left.surjective.range_comp]
   rw [← Φ.distinguishedSection_comp_finiteFanSchemeComplexIso_hom, Scheme.Hom.comp_apply,
-    ← hchart, e.hom.isOpenEmbedding.injective.mem_set_image]
+    ← Φ.finiteFanSchemeComplexIso_hom_image_range_affineChartι,
+    Φ.finiteFanSchemeComplexIso.hom.isOpenEmbedding.injective.mem_set_image]
   exact Φ.distinguishedSection_mem_range_affineChartι_iff σ τ x
 
 /-- The distinguished point is a section of the toric structure morphism. -/

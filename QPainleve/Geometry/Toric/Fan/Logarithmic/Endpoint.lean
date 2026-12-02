@@ -259,8 +259,7 @@ theorem exists_reindex_of_toric_internal_factorizations_with_xEvaluation
       using congrArg (pullback e.hom) (hp a (x ∘ σ.symm))
   · let : IsModification proj[A] := Θ.isModification_internalBlowupTower_toBase b r c₀ hΘ
     let : IsModification proj[B] := Θ.isModification_internalBlowupTower_toBase b s d₀ hΩ
-    let : IsModification π[J] :=
-      J.isModification_algebraicMap hΦ hΘ hc.nonempty_cones rankTwo
+    let : IsModification π[J] := J.isModification_algebraicMap hΦ hΘ hc.nonempty_cones rankTwo
     have hπ : e'.inv ≫ proj[B] = e.inv ≫ proj[A] := by
       apply (π[J]).eq_of_comp_eq_of_isModification
       simp only [Category.assoc, ← he', ← he, Iso.inv_hom_id_assoc]
