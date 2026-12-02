@@ -99,13 +99,8 @@ theorem Ray.eulerDegree_pullback_internalCenter (ρ : Φ.Ray)
     let x := t (IsLocalRing.closedPoint k)
     have hcomp := ρ.binomialCenterOnComponent_boundaryComponentι k hΦ hdim
       (b.detDualEquiv_self _) (ρ.surjective_detCharacter b) c
-    have ht : t ≫ ((Φ.rayDivisorIdeal k hΦ ρ).subscheme ↘ Spec (.of k)) = 𝟙 _ := by
-      change t ≫ (Φ.rayDivisorIdeal k hΦ ρ).subschemeι ≫ Φ.finiteFanSchemeToSpec k = _
-      rw [← ρ.boundaryComponentι_subschemeι k hΦ, ← Category.assoc, ← Category.assoc, hcomp,
-        ρ.binomialCenterOnBoundary_comp_subschemeι hdim (b.detDualEquiv_self _)
-          (ρ.surjective_detCharacter b) c]
-      exact ρ.binomialCenter_comp_structureMap hdim (b.detDualEquiv_self _)
-        (ρ.surjective_detCharacter b) c
+    have ht := ρ.binomialCenterOnComponent_comp_structureMap k hΦ hdim
+      (b.detDualEquiv_self _) (ρ.surjective_detCharacter b) c
     have heq : (ρ.internalCenter b c).val.comap (ρ.boundaryComponentι k hΦ) =
         ((Φ.rayDivisorIdeal k hΦ ρ).subscheme.fromSpecResidueField x).ker := by
       rw [Ray.internalCenter_val, ← hcomp, Scheme.Hom.comap_ker_comp_of_isClosedImmersion]
