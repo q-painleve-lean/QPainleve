@@ -9,7 +9,6 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.Basic
 public import QPainleve.AlgebraicGeometry.Curves.Node.Conductor.Isomorphism
 public import QPainleve.Geometry.Toric.Fan.Boundary.Normalization
 public import QPainleve.Geometry.Toric.Fan.Mutation.Boundary
-public import QPainleve.Geometry.Toric.Fan.Point.Basic
 import QPainleve.Geometry.Toric.Fan.Adjacency
 import QPainleve.Geometry.Toric.Fan.Boundary.Intersection
 import QPainleve.Geometry.Toric.Fan.Mutation.Valuation

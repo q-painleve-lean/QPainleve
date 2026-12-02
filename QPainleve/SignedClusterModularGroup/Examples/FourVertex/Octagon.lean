@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-import QPainleve.Geometry.Toric.BaseChange.Fan.Map
 import QPainleve.Geometry.Toric.Fan.Boundary.Subdivision
 import Mathlib.Analysis.Complex.Polynomial.Basic
 public import QPainleve.Geometry.Toric.Fan.Boundary.SelfIntersection
@@ -22,7 +21,6 @@ import QPainleve.Geometry.Toric.Fan.Picard.Rank
 import QPainleve.Geometry.Toric.Fan.Smooth
 import QPainleve.Geometry.Toric.Fan.StarSubdivision.FullCones
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
-import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 
 /-!
 # The four-corner subdivision of the quadric fan

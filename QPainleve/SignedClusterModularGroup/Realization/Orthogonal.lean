@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-import Mathlib.Analysis.Complex.Polynomial.Basic
 public import QPainleve.SignedClusterModularGroup.Realization.MarkedComparison
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation
 
@@ -13,7 +12,6 @@ import QPainleve.Geometry.Toric.Fan.Picard.Contraction.ChargeKernel
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 import QPainleve.SignedClusterModularGroup.Realization.NodalFiber
 import QPainleve.SignedClusterModularGroup.Realization.Presentation.Boundary
-import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 
 /-!
 # Charge coordinates in a fixed Picard marking

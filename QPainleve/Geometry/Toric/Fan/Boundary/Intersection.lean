@@ -18,7 +18,6 @@ import QPainleve.Geometry.Toric.Fan.Adjacency
 import QPainleve.Geometry.Toric.BaseChange.FiniteType
 import QPainleve.Geometry.Toric.Cone.Regularity
 import QPainleve.Geometry.Toric.Fan.Picard.Presentation
-import QPainleve.Geometry.Toric.Fan.Point.Basic
 import QPainleve.Geometry.Toric.Fan.Smooth
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 import TauCeti.AlgebraicGeometry.IdealSheaf.Extension

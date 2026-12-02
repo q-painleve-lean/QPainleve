@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-import Mathlib.Analysis.Complex.Polynomial.Basic
 public import QPainleve.Geometry.Toric.Fan.Picard.StrictTransform
 public import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation
@@ -22,7 +21,6 @@ import QPainleve.SignedClusterModularGroup.Realization.Anticanonical
 import QPainleve.SignedClusterModularGroup.Realization.Surface.Boundary
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Basic
-import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 
 /-!
 # Marked fibers without boundary contractions

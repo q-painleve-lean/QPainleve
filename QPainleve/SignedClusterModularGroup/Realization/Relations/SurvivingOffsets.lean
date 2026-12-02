@@ -5,14 +5,12 @@ Authors: The QPainleve contributors
 -/
 module
 
-import Mathlib.Analysis.Complex.Polynomial.Basic
 public import QPainleve.AlgebraicGeometry.LineBundle.Ample
 public import QPainleve.Geometry.Toric.Fan.Picard.Boundary.Degree
 public import QPainleve.SignedClusterModularGroup.Realization.NumberedRays
 
 import QPainleve.Geometry.Toric.Fan.Picard.Contraction.Polarization
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
-import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 
 /-!
 # Computing the offsets of surviving boundary rays

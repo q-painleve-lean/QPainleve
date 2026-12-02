@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-import Mathlib.Analysis.Complex.Polynomial.Basic
 public import Mathlib.AlgebraicGeometry.Birational.Birational
 public import QPainleve.AlgebraicGeometry.Chow.Nef.Boundary
 public import QPainleve.AlgebraicGeometry.Curves.Node.NumberedPrime
@@ -26,7 +25,6 @@ import QPainleve.Geometry.Toric.Fan.Logarithmic.InternalBlowup
 import QPainleve.Geometry.Toric.Fan.Picard.Hirzebruch
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
-import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 
 /-!
 # Internal blowups of the four-vertex octagon

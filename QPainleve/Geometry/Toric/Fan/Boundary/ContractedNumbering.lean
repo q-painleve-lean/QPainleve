@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-import Mathlib.Analysis.Complex.Polynomial.Basic
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Point
 public import QPainleve.Geometry.Toric.Fan.Boundary.BlowupNumbering
 
@@ -14,7 +13,6 @@ import QPainleve.AlgebraicGeometry.IdealSheaf.VanishingIdeal
 import QPainleve.Geometry.Toric.Fan.Boundary.Canonical
 import QPainleve.Geometry.Toric.Fan.Boundary.InternalBlowup
 import QPainleve.Geometry.Toric.Fan.Logarithmic.InternalBlowup
-import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 
 /-!
 # Numberings of contracted toric boundaries

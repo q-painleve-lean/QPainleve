@@ -5,13 +5,11 @@ Authors: The QPainleve contributors
 -/
 module
 
-import Mathlib.Analysis.Complex.Polynomial.Basic
 public import QPainleve.SignedClusterModularGroup.Examples.FourVertex.InternalBlowup
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation.Internal
 
 import QPainleve.Geometry.Toric.Fan.Boundary.DualGraph
 import QPainleve.Geometry.Toric.Fan.Boundary.Prestable
-import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
 
 /-!
 # Marked toric presentation of the four-vertex seed
