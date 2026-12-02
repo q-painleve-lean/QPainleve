@@ -57,6 +57,22 @@ theorem baseCenter_snoc_last {T : BlowupTower X n Y} {I : Y.IdealSheafData}
     hT.baseCenter (Fin.last n) = T.toBase hT.lastCenter.val := by
   simp [baseCenter]
 
+/-- The tuple of projected centers after appending one blowup. -/
+theorem baseCenter_snoc {T : BlowupTower X n Y} {I : Y.IdealSheafData}
+    (hT : IsClosedPointTower X (T.snoc I)) :
+    hT.baseCenter = Fin.snoc (snoc_iff.mp hT).1.baseCenter (T.toBase hT.lastCenter.val) := by
+  funext j
+  refine Fin.lastCases ?_ (fun l ↦ ?_) j
+  · rw [baseCenter_snoc_last, Fin.snoc_last]
+  · rw [baseCenter_snoc_castSucc, Fin.snoc_castSucc]
+
+/-- Appending one blowup inserts the image of its center in the range of projected centers. -/
+theorem range_baseCenter_snoc {T : BlowupTower X n Y} {I : Y.IdealSheafData}
+    (hT : IsClosedPointTower X (T.snoc I)) :
+    Set.range hT.baseCenter = insert (T.toBase hT.lastCenter.val)
+      (Set.range (snoc_iff.mp hT).1.baseCenter) := by
+  rw [hT.baseCenter_snoc, Fin.range_snoc]
+
 /-- The projected center of a one-step tower is its actual center. -/
 @[simp]
 theorem baseCenter_snoc_nil {I : X.IdealSheafData}

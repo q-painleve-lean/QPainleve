@@ -6,9 +6,10 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Boundary
-public import TauCeti.AlgebraicGeometry.Morphisms.IsoLocus
+public import QPainleve.AlgebraicGeometry.Blowup.Tower.IsoLocus
 
-import TauCeti.AlgebraicGeometry.Blowup.Restriction
+import Mathlib.Data.Fintype.Pi
+import QPainleve.AlgebraicGeometry.IdealSheaf.ClosedImmersion
 
 /-!
 # Isomorphism locus of an ordered boundary blowup
@@ -27,42 +28,24 @@ namespace QPainleve.BlowupTower
 
 universe u
 
-/-- Every open avoiding all the original centers is in the isomorphism locus of
-the ordered blowup projection. -/
-theorem isIso_morphismRestrict_alongBoundary {D X : Scheme.{u}} (i : D ⟶ X)
-    [IsClosedImmersion i] {n : ℕ}
-    (J : Fin n → {I : D.IdealSheafData // I.IsEffectiveCartier}) (U : X.Opens)
-    (hU : ∀ j, Disjoint (U : Set X) (((J j).val.map i).support : Set X)) :
-    IsIso ((alongBoundary i J).2.toTower.toBase ∣_ U) := by
+/-- The projected supports in an ordered boundary tower are the images of the original
+center supports in the base, including when a center is repeated. -/
+theorem projectedCenterSupports_alongBoundary {D X : Scheme.{u}} (i : D ⟶ X)
+    [IsClosedImmersion i] {n : ℕ} (J : Fin n → {I : D.IdealSheafData // I.IsEffectiveCartier}) :
+    (alongBoundary i J).2.toTower.projectedCenterSupports =
+      ⋃ j, (((J j).val.map i).support : Set X) := by
   induction n with
   | zero =>
-    rw [alongBoundary_zero i J]
-    rw [WithBoundary.toTower_nil, toBase_nil]
-    infer_instance
+    rw [alongBoundary_zero i J, WithBoundary.toTower_nil, projectedCenterSupports_nil]
+    simp
   | succ n ih =>
-    let A := alongBoundary i fun j : Fin n ↦ J j.castSucc
-    let T := A.2
-    let K := (J (Fin.last n)).val
-    have hprefix : IsIso (T.toTower.toBase ∣_ U) := ih _ (fun j ↦ hU j.castSucc)
-    have hd : Disjoint (↑(T.toTower.toBase ⁻¹ᵁ U) : Set A.1)
-        ((K.map T.boundaryι).support : Set A.1) := by
-      rw [support_map, Closeds.coe_closure,
-        (T.boundaryι.isClosedEmbedding.isClosedMap _ K.support.isClosed).closure_eq]
-      apply Set.disjoint_left.mpr
-      rintro _ hy ⟨z, hz, rfl⟩
-      have hzi : i z ∈ U := by
-        simpa only [← Scheme.Hom.comp_apply, T.boundaryι_toBase] using
-          T.toTower.toBase.mem_preimage.mp hy
-      apply Set.disjoint_left.mp (hU (Fin.last n)) hzi
-      rw [support_map, Closeds.coe_closure]
-      exact subset_closure ⟨z, hz, rfl⟩
-    have hlast := (K.map T.boundaryι).isIso_blowupToBase_restrict_of_disjoint_support hd
-    have hc : IsIso (((K.map T.boundaryι).blowupToBase ≫ T.toTower.toBase) ∣_ U) := by
-      rw [morphismRestrict_comp]
-      exact IsIso.comp_isIso' hlast hprefix
-    rw [alongBoundary_succ i J]
-    rw [WithBoundary.toTower_snoc, toBase_snoc]
-    exact hc
+    let T := (alongBoundary i fun j : Fin n ↦ J j.castSucc).2
+    rw [alongBoundary_succ i J, WithBoundary.toTower_snoc, projectedCenterSupports_snoc,
+      ih, Set.iUnion_fin_add_one_eq_iUnion_castSucc]
+    congr 1
+    rw [support_map_of_isClosedImmersion, support_map_of_isClosedImmersion, Set.image_image]
+    exact congrArg (· '' ((J (Fin.last n)).val.support : Set D))
+      (congrArg (fun f : D ⟶ X ↦ (f : D → X)) T.boundaryι_toBase)
 
 /-- The centre of the projection from an ordered boundary blowup is contained in
 the union of the original center supports. -/
@@ -70,18 +53,23 @@ theorem centre_subset_iUnion_alongBoundary {D X : Scheme.{u}} (i : D ⟶ X)
     [IsClosedImmersion i] {n : ℕ}
     (J : Fin n → {I : D.IdealSheafData // I.IsEffectiveCartier}) :
     (alongBoundary i J).2.toTower.toBase.centre ⊆
-      ⋃ j, (((J j).val.map i).support : Set X) := by
-  let V (j : Fin n) := (((J j).val.map i).support : Set X)
-  let U : X.Opens := ⟨(⋃ j, V j)ᶜ, (isClosed_iUnion_of_finite fun j ↦
-    ((J j).val.map i).support.isClosed).isOpen_compl⟩
-  have hU (j : Fin n) : Disjoint (U : Set X) (V j) :=
-    disjoint_compl_left.mono_right (Set.subset_iUnion V j)
-  have h := ((alongBoundary i J).2.toTower.toBase.le_isoLocus_iff).mpr
-    (isIso_morphismRestrict_alongBoundary i J U hU)
+      ⋃ j, (((J j).val.map i).support : Set X) :=
+  (alongBoundary i J).2.toTower.centre_toBase_subset_projectedCenterSupports.trans_eq
+    (projectedCenterSupports_alongBoundary i J)
+
+/-- Every open avoiding all the original centers is in the isomorphism locus of
+the ordered blowup projection. -/
+theorem isIso_morphismRestrict_alongBoundary {D X : Scheme.{u}} (i : D ⟶ X)
+    [IsClosedImmersion i] {n : ℕ}
+    (J : Fin n → {I : D.IdealSheafData // I.IsEffectiveCartier}) (U : X.Opens)
+    (hU : ∀ j, Disjoint (U : Set X) (((J j).val.map i).support : Set X)) :
+    IsIso ((alongBoundary i J).2.toTower.toBase ∣_ U) := by
+  apply ((alongBoundary i J).2.toTower.toBase.le_isoLocus_iff).mp
   intro x hx
-  rw [Scheme.Hom.centre_def, Set.mem_compl_iff, SetLike.mem_coe] at hx
-  by_contra hx'
-  have hxU : x ∈ U := hx'
-  exact hx (h hxU)
+  by_contra hn
+  have hc : x ∈ (alongBoundary i J).2.toTower.toBase.centre := by
+    simpa only [Scheme.Hom.centre_def, Set.mem_compl_iff, SetLike.mem_coe] using hn
+  obtain ⟨j, hj⟩ := Set.mem_iUnion.mp (centre_subset_iUnion_alongBoundary i J hc)
+  exact Set.disjoint_left.mp (hU j) hx hj
 
 end QPainleve.BlowupTower
