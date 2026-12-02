@@ -10,7 +10,7 @@ import Mathlib.Analysis.Complex.Polynomial.Basic
 public import QPainleve.Geometry.Toric.Fan.Boundary.SelfIntersection
 public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Factorization
 public import QPainleve.Geometry.Toric.Fan.Boundary.Ideal
-public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower
+public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Complex
 public import QPainleve.LinearAlgebra.Determinant.Dual
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Picard
