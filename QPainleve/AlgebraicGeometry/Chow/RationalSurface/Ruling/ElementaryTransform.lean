@@ -20,6 +20,7 @@ import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Nodality
 import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.RegularCurve
 import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Reduced
 import QPainleve.AlgebraicGeometry.CartierDivisor.Comparison
+import QPainleve.AlgebraicGeometry.Descent.Contraction
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Stalk
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.AlgebraicGeometry.IntersectionNumber.ExceptionalCurve.Numerical
@@ -27,8 +28,7 @@ import QPainleve.AlgebraicGeometry.IntersectionNumber.ExceptionalCurve.SmoothPro
 import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus
 import QPainleve.AlgebraicGeometry.Morphisms.Pullback.IsoLocus
 import TauCeti.AlgebraicGeometry.Blowup.Restriction
-import TauCeti.AlgebraicGeometry.Descent.Contraction
-import TauCeti.AlgebraicGeometry.Morphisms.Epi
+import TauCeti.AlgebraicGeometry.Morphisms.Contraction
 import TauCeti.AlgebraicGeometry.IdealSheaf.Comap
 
 /-!
@@ -223,19 +223,9 @@ private theorem exists_descended_ruling
     have hew := congrArg (fun h : _ ⟶ X ↦ h w) he
     simp only [Scheme.Hom.comp_apply] at hew
     simpa only [Scheme.Hom.comp_apply, hew] using hw
-  have hconst : Function.FactorsThrough (π[p] ≫ f) g := by
-    intro x z hxz
-    by_cases hx : g x = q
-    · exact (hpre hx).trans (hpre (hxz.symm.trans hx)).symm
-    · have hmem {w : B[p]} (hw : g w ≠ q) : g w ∈ g.isoLocus := by
-        rw [← SetLike.mem_coe, ← Scheme.Hom.compl_centre, hc, Set.mem_compl_iff,
-          Set.mem_singleton_iff]
-        exact hw
-      exact congrArg (π[p] ≫ f) (g.injOn_preimage_isoLocus (hmem hx) (hmem (hxz ▸ hx)) hxz)
-  obtain ⟨f', hf', -⟩ := g.existsUnique_comp_eq_of_universallyClosed hΓ _ hconst
-  have hEpi := g.epi_of_surjective_of_app_injective fun U ↦ by
-    have := hΓ U
-    exact (ConcreteCategory.bijective_of_isIso (g.app U)).1
+  obtain ⟨f', hf', -⟩ :=
+    g.existsUnique_comp_eq_of_centre_eq_singleton hc hΓ (π[p] ≫ f) (z := y) (fun {x} hx ↦ hpre hx)
+  have : IsContraction g := ⟨hΓ⟩
   refine ⟨f', ⟨(cancel_epi g).mp ?_⟩, hf', ?_⟩
   · rw [← Category.assoc, hf', Category.assoc, comp_over f, comp_over g]
     rfl
