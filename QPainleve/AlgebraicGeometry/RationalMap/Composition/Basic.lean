@@ -118,7 +118,6 @@ theorem isoCongr_toRationalMap {X' Y' : Scheme.{u}} (p : X.PartialMap Y)
     (e : X ≅ X') (d : Y ≅ Y') :
     (p.isoCongr e d).toRationalMap = p.toRationalMap.isoCongr e d := rfl
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Transporting a morphism as a rational map agrees with conjugating the morphism. -/
 @[simp]
 theorem isoCongr_hom_toRationalMap {X' Y' : Scheme.{u}} (p : X ⟶ Y)
@@ -131,9 +130,10 @@ theorem isoCongr_hom_toRationalMap {X' Y' : Scheme.{u}} (p : X ⟶ Y)
   · rfl
   · change e.inv ∣_ ⊤ ≫ (X.topIso.hom ≫ p) ≫ d.hom =
       (X'.isoOfEq rfl).hom ≫ X'.topIso.hom ≫ e.inv ≫ p ≫ d.hom
-    simp [Category.assoc, topIso_hom, morphismRestrict_ι_assoc]
+    simp only [Opens.map_top, topIso_hom, Category.assoc, isoOfEq_rfl, Iso.refl_hom,
+      Category.id_comp]
+    exact morphismRestrict_ι_assoc e.inv ⊤ (p ≫ d.hom)
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Identity isomorphisms act trivially on rational maps. -/
 @[simp]
 theorem isoCongr_refl (f : X ⤏ Y) : f.isoCongr (Iso.refl X) (Iso.refl Y) = f := by
@@ -143,7 +143,9 @@ theorem isoCongr_refl (f : X ⤏ Y) : f.isoCongr (Iso.refl X) (Iso.refl Y) = f :
   ext1
   · rfl
   · change (𝟙 X ∣_ p.domain) ≫ p.hom ≫ 𝟙 Y = (X.isoOfEq rfl).hom ≫ p.hom
-    simp
+    simp only [Hom.id_base, morphismRestrict_id, Category.comp_id, isoOfEq_rfl, Iso.refl_hom,
+      Category.id_comp]
+    exact Category.id_comp _
 
 /-- Successive transports compose in the source and target. -/
 theorem isoCongr_trans {X' X'' Y' Y'' : Scheme.{u}} (f : X ⤏ Y)
@@ -165,7 +167,6 @@ instance {X' Y' : Scheme.{u}} (f : X ⤏ Y) [f.IsDominant] (e : X ≅ X') (d : Y
   change IsDominant (e.inv ∣_ f.representative.domain ≫ f.representative.hom ≫ d.hom)
   infer_instance
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Composing a projection with a transported rational map transports the projection
 by the source isomorphism and postcomposes the result by the target isomorphism. -/
 theorem comp_isoCongr {X' Y' W : Scheme.{u}} [Nonempty X] [Nonempty X'] [PreirreducibleSpace W]
@@ -183,7 +184,10 @@ theorem comp_isoCongr {X' Y' W : Scheme.{u}} [Nonempty X] [Nonempty X'] [Preirre
   · let j := ((⊤ : W.Opens).ι.isoImage ((W.topIso.hom ≫ p) ⁻¹ᵁ e.inv ⁻¹ᵁ q.domain)).inv
     change j ≫ ((W.topIso.hom ≫ p) ∣_ _) ≫ e.inv ∣_ q.domain ≫ q.hom ≫ d.hom =
       (W.isoOfEq rfl).hom ≫ (j ≫ ((W.topIso.hom ≫ p ≫ e.inv) ∣_ q.domain) ≫ q.hom) ≫ d.hom
-    simp [morphismRestrict_comp, Category.assoc]
+    simp only [morphismRestrict_comp, Category.assoc, Hom.comp_base, Opens.map_comp_obj,
+      isoOfEq_rfl, Iso.refl_hom, Category.id_comp]
+    symm
+    exact Category.assoc _ _ _ |>.trans (by simp only [Category.assoc])
 
 /-- A morphism resolves a transported rational map exactly when its source projection and
 the proposed resolution, expressed on the original schemes, resolve the original map. -/
