@@ -13,6 +13,7 @@ public import TauCeti.AlgebraicGeometry.Morphisms.Modification.Basic
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.Geometry.Toric.BaseChange.Boundary.Node
+import QPainleve.Geometry.Toric.Fan.StarSubdivision.Boundary
 import QPainleve.Geometry.Toric.Fan.StarSubdivision.Factorization
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
 
