@@ -15,7 +15,6 @@ public import TauCeti.AlgebraicGeometry.Scheme.Normal
 import QPainleve.AlgebraicGeometry.Scheme.Factorial
 import QPainleve.AlgebraicGeometry.Scheme.FunctionField
 import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
-import QPainleve.Geometry.Toric.BaseChange.Point.Basic
 import QPainleve.Geometry.Toric.RegularChart
 import QPainleve.LinearAlgebra.Determinant.Dual
 import TauCeti.Algebra.Group.UniqueProds.Submonoid
@@ -23,7 +22,7 @@ import TauCeti.Algebra.Group.UniqueProds.TorsionFree
 import TauCeti.Algebra.Module.Torsion.Hom
 import TauCeti.Algebra.MonoidAlgebra.Units
 import TauCeti.AlgebraicGeometry.Geometrically.FunctionField
-import TauCeti.AlgebraicGeometry.Morphisms.Smooth.GeometricallyIntegral
+import TauCeti.AlgebraicGeometry.Geometrically.Integral
 import TauCeti.AlgebraicGeometry.Scheme.Regular
 
 /-!
@@ -305,17 +304,17 @@ theorem exists_eq_unit_mul_functionFieldCharacter (f : (𝒳).functionFieldˣ)
 
 end Orders
 
-/-- A scheme birational over the coefficient field to a regular fan has no new
-algebraic constants. The distinguished section makes the smooth fan geometrically integral. -/
+/-- A scheme birational over the coefficient field to a nonempty fan scheme has no new
+algebraic constants. Every scalar extension of the fan scheme to a field is integral. -/
 theorem isIntegrallyClosedIn_functionField_of_isIso_functionFieldMap
-    {k : Type u} [Field k] (hreg : Φ.IsRegular) {W : Scheme.{u}} [IsIntegral W]
+    {k : Type u} [Field k] {W : Scheme.{u}} [IsIntegral W]
     [W.Over (Spec (.of k))] (f : W ⟶ Φ.finiteFanScheme k) [f.IsOver (Spec (.of k))]
     [IsDominant f] [IsIso f.functionFieldMap] : IsIntegrallyClosedIn k W.functionField := by
-  have : Smooth (Φ.finiteFanSchemeToSpec k) := Φ.smooth_finiteFanSchemeToSpec k hreg
   have : GeometricallyIntegral ((Φ.finiteFanScheme k) ↘ Spec (.of k)) := by
-    rw [Φ.finiteFanScheme_over k]
-    exact TauCeti.AlgebraicGeometry.Smooth.geometricallyIntegral_of_section
-      (Φ.distinguishedSection_comp_finiteFanSchemeToSpec (R := k) hΦ.some)
+    rw [Φ.finiteFanScheme_over k, geometricallyIntegral_iff,
+      geometrically_iff_of_commRing_of_isClosedUnderIsomorphisms]
+    intro K _ _
+    exact IsIntegral.of_isIso (Φ.isPullback_finiteFanSchemeMap k K).isoPullback.hom
   exact (TauCeti.AlgebraicGeometry.isIntegrallyClosedIn_functionField_of_geometricallyIntegral
     (k := k) (X := Φ.finiteFanScheme k)).of_ringEquiv (RingEquiv.refl k)
       f.functionFieldEquiv (fun c ↦ by
