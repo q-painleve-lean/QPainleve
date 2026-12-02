@@ -12,6 +12,7 @@ public import QPainleve.Geometry.Toric.Fan.Picard.Presentation
 
 import QPainleve.AlgebraicGeometry.Chow.Isomorphism
 import QPainleve.Geometry.Toric.Fan.Boundary.Equiv
+import QPainleve.Geometry.Toric.Fan.Smooth
 
 /-!
 # Boundary intersections and the self-intersection recurrence of a toric surface
@@ -379,6 +380,23 @@ private theorem pullback_primeDivisorClass_of_rayPoints (hΦ : Φ.IsRegular)
   exact (hD.pullback_mk_toInvertibleSheaf hf).trans
     (LineBundleClass.mk_toInvertibleSheaf_congr hf hE heq)
 
+private theorem classIntersectionNumber_pullback_fanSurfaceIso [Nonempty Φ.cones]
+    [Φ.algebraicRealization.IsProjectiveOver ℂ] (hΦ : Φ.IsRegular)
+    (b : Module.Basis (Fin 2) ℤ N) (e : Φ.finiteFanScheme ℂ ≅ Φ.algebraicRealization)
+    [e.hom.IsOver (Spec (.of ℂ))] (L M : LineBundleClass Φ.algebraicRealization) :
+    classIntersectionNumber ℂ (Φ.finiteFanScheme ℂ)
+      (LineBundleClass.pullback e.hom L) (LineBundleClass.pullback e.hom M) =
+      classIntersectionNumber ℂ Φ.algebraicRealization L M := by
+  have hd := (Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)
+  let : (Φ.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
+    Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.hom
+  let : SmoothOfRelativeDimension 2 ((Φ.finiteFanScheme ℂ) ↘ Spec (.of ℂ)) :=
+    hd ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec ℂ hΦ
+  let : SmoothOfRelativeDimension 2 (Φ.algebraicRealization ↘ Spec (.of ℂ)) :=
+    hd ▸ Φ.smoothOfRelativeDimension_algebraicRealizationStructureMap hΦ
+  simpa only [picardPullbackIsometry_apply, intersectionBilinForm_apply, toMul_ofMul] using
+    (picardPullbackIsometry ℂ e).map_app (Additive.ofMul M) (Additive.ofMul L)
+
 /-- The intersection of corresponding ray divisors agrees in the two fan realizations. -/
 theorem classIntersectionNumber_rayBoundaryPoint_finiteFanSchemeComplexIso
     [Φ.algebraicRealization.IsProjectiveOver ℂ]
@@ -392,10 +410,11 @@ theorem classIntersectionNumber_rayBoundaryPoint_finiteFanSchemeComplexIso
     classIntersectionNumber ℂ Φ.algebraicRealization
       (LineBundleClass.primeDivisorClass (Φ.rayBoundaryPoint hΦ ρ))
       (LineBundleClass.primeDivisorClass (Φ.rayBoundaryPoint hΦ τ)) := by
+  let : Nonempty Φ.cones := ⟨ρ.toCone⟩
   obtain ⟨e, he, hpt⟩ := Φ.exists_rankTwo_fanSchemeComplexIso hΦ b
   rw [← Φ.pullback_primeDivisorClass_of_rayPoints hΦ e hpt ρ,
     ← Φ.pullback_primeDivisorClass_of_rayPoints hΦ e hpt τ]
-  exact classIntersectionNumber_pullback_of_isIso ℂ e.hom _ _
+  exact Φ.classIntersectionNumber_pullback_fanSurfaceIso hΦ b e _ _
 
 /-- The ray-coefficient presentations of the two Picard groups agree under pullback. -/
 private theorem pullback_rayDivisorToPicard_of_rayPoints [Nonempty Φ.cones]
@@ -433,6 +452,6 @@ theorem classIntersectionNumber_rayDivisors_finiteFanSchemeComplexIso [Nonempty 
   obtain ⟨e, he, hpt⟩ := Φ.exists_rankTwo_fanSchemeComplexIso hΦ d
   rw [← Φ.pullback_rayDivisorToPicard_of_rayPoints hΦ e hpt a,
     ← Φ.pullback_rayDivisorToPicard_of_rayPoints hΦ e hpt b]
-  exact classIntersectionNumber_pullback_of_isIso ℂ e.hom _ _
+  exact Φ.classIntersectionNumber_pullback_fanSurfaceIso hΦ d e _ _
 
 end TauCeti.Toric.Fan
