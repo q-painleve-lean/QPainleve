@@ -50,22 +50,6 @@ section NoetherianDomain
 
 variable [CommRing k] [IsDomain k] [IsNoetherianRing k]
 
-private theorem comap_sup_eq_top_of_not_contains (σ : Φ.cones)
-    (h : ¬ (ρ.toCone ≤ σ ∧ τ.toCone ≤ σ)) :
-    (Φ.rayDivisorIdeal k hΦ ρ ⊔ Φ.rayDivisorIdeal k hΦ τ).comap (Φ.affineChartι k σ) = ⊤ := by
-  rcases not_and_or.mp h with hρ | hτ
-  · simp [Φ.comap_rayDivisorIdeal_eq_top k hΦ ρ σ hρ]
-  · simp [Φ.comap_rayDivisorIdeal_eq_top k hΦ τ σ hτ]
-
-/-- If two ray divisors have no common cone, their scheme-theoretic intersection is empty. -/
-theorem sup_rayDivisorIdeal_eq_top (h : ¬ ∃ σ : Φ.cones, ρ.toCone ≤ σ ∧ τ.toCone ≤ σ) :
-    Φ.rayDivisorIdeal k hΦ ρ ⊔ Φ.rayDivisorIdeal k hΦ τ = ⊤ := by
-  apply ext_of_comap_openCover (Φ.affineChartOpenCover k)
-  intro σ
-  rw [comap_top]
-  exact comap_sup_eq_top_of_not_contains k Φ hΦ σ (fun hh ↦ h ⟨σ, hh⟩)
-
-
 include hΦ hN in
 private theorem eq_cone_of_two_rays (hne : ρ ≠ τ) {σ σ' : Φ.cones}
     (hρ : ρ.toCone ≤ σ) (hτ : τ.toCone ≤ σ)
@@ -118,7 +102,7 @@ theorem sup_rayDivisorIdeal_eq_ker_distinguishedSection (hne : ρ ≠ τ) (σ : 
     have hy : y ∈ (J.comap (Φ.affineChartι k σ')).support := by
       rwa [support_comap]
     by_contra hne'
-    have ht := comap_sup_eq_top_of_not_contains k Φ hΦ σ' (ρ := ρ) (τ := τ)
+    have ht := comap_sup_rayDivisorIdeal_eq_top_of_not_contains k Φ hΦ σ' (ρ := ρ) (τ := τ)
       (fun hh ↦ hne' (eq_cone_of_two_rays Φ hΦ hN hne hh.1 hh.2 hρ hτ))
     rw [ht, support_top] at hy
     exact hy
