@@ -143,8 +143,9 @@ theorem exists_numbered_toric_model_of_boundary_contraction
     have h := congrArg Φ.finiteFanSchemeComplexIso.hom hp
     change ((Φ.toricBoundaryIdeal ℂ _).subschemeι ≫ Φ.finiteFanSchemeComplexIso.hom)
         (d.inv _) = _ at h
-    rwa [← Φ.boundarySubschemeComplexIso_hom_subschemeι, Scheme.Hom.comp_apply, hd,
-      Φ.finiteFanSchemeComplexIso_hom_distinguishedSection] at h
+    rw [← Φ.distinguishedSection_comp_finiteFanSchemeComplexIso_hom,
+      Scheme.Hom.comp_apply _ _ (show Spec (.of ℂ) from IsLocalRing.closedPoint ℂ)]
+    rwa [← Φ.boundarySubschemeComplexIso_hom_subschemeι, Scheme.Hom.comp_apply, hd] at h
   · have hj : eB.hom (B.componentGenericPoint j) = A.componentGenericPoint j := by
       simpa only [hact, map_one, Equiv.Perm.one_apply] using eB.apply_componentGenericPoint B A j
     have hcomponent :=

@@ -278,7 +278,8 @@ theorem markedBoundaryPeriod_div
   obtain ⟨L, hL, hp⟩ := exists_prod_internalCenterRatio_nodalPicardCycleMulEquivOfIso ℂ hΦ
     Φ.finiteFanSchemeComplexIso e (Φ.boundarySubschemeComplexIso_hom_subschemeι inferInstance)
     B r (fun j ↦ (B.component_apply j).trans (hcomp j)) b hdet
-    (by simpa only [Φ.finiteFanSchemeComplexIso_hom_distinguishedSection] using hnodes)
+    (by simpa only [← Φ.distinguishedSection_comp_finiteFanSchemeComplexIso_hom,
+      Scheme.Hom.comp_apply] using hnodes)
     s c₀ c₁ (x : Fin n → ℤ)
   have hratio : L₀ / L₁ = L := by
     apply Subtype.ext

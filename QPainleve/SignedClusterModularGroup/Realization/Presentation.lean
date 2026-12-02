@@ -173,8 +173,9 @@ theorem exists_cone_of_numbered_node (Q : CompleteToricPresentation i b r L γ)
   have hp := congrArg Q.fan.finiteFanSchemeComplexIso.hom hpoint
   change ((Q.fan.toricBoundaryIdeal ℂ _).subschemeι ≫ Q.fan.finiteFanSchemeComplexIso.hom)
       (e.inv _) = _ at hp
-  rwa [← Q.fan.boundarySubschemeComplexIso_hom_subschemeι, Scheme.Hom.comp_apply, he,
-    Q.fan.finiteFanSchemeComplexIso_hom_distinguishedSection] at hp
+  rw [← Q.fan.distinguishedSection_comp_finiteFanSchemeComplexIso_hom,
+    Scheme.Hom.comp_apply _ _ (show Spec (.of ℂ) from IsLocalRing.closedPoint ℂ)]
+  rwa [← Q.fan.boundarySubschemeComplexIso_hom_subschemeι, Scheme.Hom.comp_apply, he] at hp
 
 /-- A nodal contraction of a marked toric fiber supplies a nodal model at its center. -/
 theorem hasNodalModel_of_contraction (Q : CompleteToricPresentation i b r L γ)
