@@ -96,8 +96,11 @@ theorem exists_iso_of_matching_toric_models_chargeKernel
     let κ' := markedBoundaryChargeEquiv hΨ b' τ hQ
       (a' ≪≫ eqToIso (congrArg Sigma.fst hdModel)) pd.1 pd.2
     ∃ f : X ≅ X', f.hom ≫ (X' ↘ S) = (X ↘ S) ∧ E.comap f.hom = D ∧
-      f.hom.toRationalMap.comp (contractedXEvaluation b' τ d hΨ (a'.inv ≫ Q.toBase)) =
-        (contractedXEvaluation b ρ c hΦ (a.inv ≫ P.toBase)).compHom (renameX(σ.symm)) ∧
+      f.hom.toRationalMap.comp (contractedXEvaluation b' τ d hΨ
+          ((internalBlowupTowerComplexIso b' τ centers(d)).hom ≫ a'.inv ≫ Q.toBase)) =
+        (contractedXEvaluation b ρ c hΦ
+          ((internalBlowupTowerComplexIso b ρ centers(c)).hom ≫ a.inv ≫ P.toBase)).compHom
+            (renameX(σ.symm)) ∧
       (∀ (L : LineBundleClass X) (L' : LineBundleClass X'),
         let x := (internalBlowupPicardMarking b ρ centers(c) hΦ).symm
           (Additive.ofMul (pullback (a.inv ≫ P.toBase) L))

@@ -67,8 +67,10 @@ open Scheme.RationalMap in
 private theorem evaluation_eq_reindex (hc : centers(d) = centers(c) ∘ σ)
     (e : (A).1 ≅ (A').1) (he : e.hom ≫ π' = π) :
     (M.compEvaluation (renameX(σ))).evaluation =
-      contractedXEvaluation b (s ∘ σ) d hΦ (e.inv ≫ p.projection) := by
-  have := isIntegral_internalBlowupTower b s (centers(c)) hΦ
+      contractedXEvaluation b (s ∘ σ) d hΦ
+        ((internalBlowupTowerComplexIso b (s ∘ σ) (centers(d))).hom ≫ e.inv ≫ p.projection) := by
+  have := isIntegral_internalBlowupTower b (s ∘ σ) (centers(d)) hΦ
+  have := isModification_internalBlowupTower_toBase b s (centers(c)) hΦ
   have hid : (FanHom.id Φ).finiteFanSchemeHom ℂ = 𝟙 (Φ.finiteFanScheme ℂ) :=
     FanHom.finiteFanSchemeHom_id ℂ Φ
   have : IsDominant ((FanHom.id Φ).finiteFanSchemeHom ℂ) := hid.symm ▸ inferInstance
@@ -79,10 +81,13 @@ private theorem evaluation_eq_reindex (hc : centers(d) = centers(c) ∘ σ)
   simp only [hid, hidR, id_comp] at htor
   dsimp only [MarkedSurface.compEvaluation, MarkedSurface.withEvaluation]
   rw [p.evaluation_eq]
-  simpa only [hidR, id_comp] using
-    (comp_contractedXEvaluation_of_common_model b s c hΦ p.projection b (s ∘ σ) d hΦ
-      (e.inv ≫ p.projection) (𝟙 _) e.hom (𝟙 _) (by simp) (renameX(σ)) (by
-        simp only [← Category.assoc, he, Category.id_comp, htor, comp_compHom])).symm
+  apply comp_left_injective (e.inv ≫ p.projection).toRationalMap
+  dsimp only
+  have he' : e.inv ≫ π ≫ Φ.finiteFanSchemeComplexIso.inv =
+      π' ≫ Φ.finiteFanSchemeComplexIso.inv := by rw [← he, Category.assoc, Iso.inv_hom_id_assoc]
+  rw [comp_contractedXEvaluation_of_complexProjection, comp_compHom,
+    comp_contractedXEvaluation_of_complexProjection_assoc]
+  simp only [he', htor, comp_compHom]
 
 private theorem marked_pullback_reindex
     (e : (A).1 ≅ (A').1)

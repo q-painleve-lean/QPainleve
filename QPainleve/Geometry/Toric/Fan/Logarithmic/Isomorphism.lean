@@ -103,14 +103,30 @@ theorem exists_ordered_toric_iso_model
   have hΔ' : Δ'.IsRegular := F.isRegular_iff.mpr hΔ
   obtain ⟨u, ⟨hu, huB⟩, -⟩ := F.existsUnique_isLift_internalBlowupTower b b'
     (b.detDualEquiv_map F.latticeEquiv.toIntLinearEquiv) r c
-  obtain ⟨v, ⟨hv, hvB, -⟩, -⟩ :=
-    exists_unique_internal_blowup_torus_translation b' r' hΔ' χ c c' (fun _ ↦ rfl)
+  obtain ⟨l₀, hl₀, hboundary₀⟩ := exists_isLift_internalBlowupTower_complexComparison b' r' c
+  obtain ⟨l₁, hl₁, hboundary₁⟩ := exists_isLift_internalBlowupTower_complexComparison b' r' c'
+  obtain ⟨t, ⟨ht, htB, -⟩, -⟩ :=
+    exists_unique_internal_blowup_torus_translation ℂ b' r' hΔ' χ c c' (fun _ ↦ rfl)
+  let v := l₀.symm ≪≫ t ≪≫ l₁
+  have hv := hl₀.symm.trans (ht.trans hl₁)
+  have hvB : (internalBlowupTower b' r' c).2.boundaryι ≫ v.hom =
+      (boundaryTranslationAt[Δ',χ]).hom ≫ (internalBlowupTower b' r' c').2.boundaryι := by
+    have hl' : (internalBlowupTower b' r' c).2.boundaryι ≫ l₀.inv =
+        (Δ'.boundarySubschemeComplexIso h₁).inv ≫ (internalBlowupModel b' r' c).2.boundaryι := by
+      apply (cancel_mono l₀.hom).mp
+      rw [Category.assoc, Iso.inv_hom_id, Category.comp_id, Category.assoc, hboundary₀,
+        Iso.inv_hom_id_assoc]
+    simp only [v, Iso.trans_hom, Iso.symm_hom, Category.assoc,
+      reassoc_of% hl', reassoc_of% htB, hboundary₁]
+    rfl
   let g : U.1 ≅ W.1 := u ≪≫ v
   have hg := hu.trans hv
   have hB : U.2.boundaryι ≫ g.hom =
       (boundaryIso[F,Δ,Δ',h₀,h₁] ≪≫ boundaryTranslationAt[Δ',χ]).hom ≫ W.2.boundaryι := by
-    dsimp only [g, U, W, r'] at huB hvB ⊢
-    rw [Iso.trans_hom, Iso.trans_hom, reassoc_of% huB, hvB, Category.assoc]
+    change U.2.boundaryι ≫ (u.hom ≫ v.hom) = _
+    rw [← Category.assoc, huB, Category.assoc, hvB]
+    simp only [Iso.trans_hom, Category.assoc]
+    rfl
   have hproj : A.hom ≫ f.toFanHom.algebraicMap ≫ (translation[B.fan,χ]).hom = B.hom := by
     let : B.fan.algebraicRealization.IsSeparated := B.fan.isSeparated_algebraicRealization
     apply Scheme.Hom.toRationalMap_injective

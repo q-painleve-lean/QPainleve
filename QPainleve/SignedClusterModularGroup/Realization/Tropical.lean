@@ -178,11 +178,17 @@ theorem rayBoundaryOrders_tropical (j : ZMod n) :
     simpa only [MarkedSurface.numberedBoundaryPrimes_apply_val,
       CodimensionOnePoint.coe_mapOfIsOpenImmersion] using
       congrArg Subtype.val hpoint
-  simpa only [ContractedToricFiber.numberedBoundaryRays_apply,
-    ContractedToricFiber.boundaryRayEmbedding_def] using
-    Fan.rayBoundaryOrders_eq_tropical_of_comp_contractedXEvaluation
-      b b' s s' hΦ hΨ c c' p.projection q.projection w (MarkedSurface.surfaceIso R.iso)
-      p.support_comap q.support_comap hcΦ hE heval _ _ himage
+  let u := Fan.internalBlowupTowerComplexIso b s (fun j ↦ c (ofAdd (Pi.single j 1)))
+  let v := Fan.internalBlowupTowerComplexIso b' s' (fun j ↦ c' (ofAdd (Pi.single j 1)))
+  have hp := Fan.contractedBoundarySupport_comp_complexIso b s _ p.projection p.support_comap
+  have hq := Fan.contractedBoundarySupport_comp_complexIso b' s' _ q.projection q.support_comap
+  simpa only [u, v, ContractedToricFiber.numberedBoundaryRays_apply,
+    ContractedToricFiber.boundaryRayEmbedding_def,
+    Fan.contractedBoundaryRayEmbedding_comp_complexIso b s _ p.projection p.support_comap hΦ,
+    Fan.contractedBoundaryRayEmbedding_comp_complexIso b' s' _ q.projection q.support_comap hΨ]
+    using Fan.rayBoundaryOrders_eq_tropical_of_comp_contractedXEvaluation ℂ
+      b b' s s' hΦ hΨ c c' (u.hom ≫ p.projection) (v.hom ≫ q.projection) w
+      (MarkedSurface.surfaceIso R.iso) hp hq hcΦ hE heval _ _ himage
 
 include R hcΦ hE in
 /-- Searching the surviving target rays at the tropical order vector returns the

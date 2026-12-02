@@ -202,6 +202,49 @@ theorem bijOn_boundaryPrimes_comap_of_subset_isoLocus (D : X.IdealSheafData) (π
       (π.coheight_eq_of_apply_mem_isoLocus (hU hyU)).symm.trans (hxy.symm ▸ hxc)⟩, hyU⟩, hxy⟩
     simpa only [← SetLike.mem_coe, support_comap, Closeds.coe_preimage, Set.mem_preimage] using hyD
 
+section Modification
+
+variable (D : X.IdealSheafData) (π : Y ⟶ X)
+  [IsIntegral X] [IsNormalScheme X] [IsLocallyNoetherian X] [IsReduced Y] [IsModification π]
+  {B : Y.IdealSheafData} (hB : (D.comap π).support = B.support)
+
+include hB in
+private theorem bijOn_strictBoundaryPrimes :
+    Set.BijOn π (B.boundaryPrimes ∩ π ⁻¹' (π.isoLocus : Set X)) D.boundaryPrimes := by
+  have hsub : D.boundaryPrimes ⊆ (π.isoLocus : Set X) :=
+    fun _ hx ↦ π.mem_isoLocus_of_coheight_eq_one (mem_boundaryPrimes.mp hx).2
+  rw [← boundaryPrimes_eq_of_support_eq hB]
+  simpa only [Set.inter_eq_left.mpr hsub] using
+    D.bijOn_boundaryPrimes_comap_of_subset_isoLocus π (U := π.isoLocus) Set.Subset.rfl
+
+local notation "E" => Set.BijOn.equiv π (D.bijOn_strictBoundaryPrimes π hB)
+
+/-- Taking a strict transform embeds the boundary primes downstairs into the
+codimension-one components of the inverse image upstairs. -/
+noncomputable def strictBoundaryPrimeEmbedding : D.boundaryPrimes ↪ B.boundaryPrimes :=
+  (E).symm.toEmbedding.trans
+    ⟨Set.inclusion Set.inter_subset_left, Set.inclusion_injective Set.inter_subset_left⟩
+
+@[simp]
+theorem strictBoundaryPrimeEmbedding_apply_comp (x : D.boundaryPrimes) :
+    π (D.strictBoundaryPrimeEmbedding π hB x).val = x.val :=
+  congrArg Subtype.val ((E).apply_symm_apply x)
+
+/-- A boundary prime upstairs is the strict transform precisely when it maps
+to the specified boundary prime downstairs. -/
+theorem strictBoundaryPrimeEmbedding_eq_iff (x : D.boundaryPrimes) (y : B.boundaryPrimes) :
+    D.strictBoundaryPrimeEmbedding π hB x = y ↔ π y.val = x.val := by
+  constructor
+  · rintro rfl
+    exact D.strictBoundaryPrimeEmbedding_apply_comp π hB x
+  · intro h
+    have hx := π.mem_isoLocus_of_coheight_eq_one (mem_boundaryPrimes.mp x.property).2
+    have h' := D.strictBoundaryPrimeEmbedding_apply_comp π hB x
+    exact Subtype.ext (π.injOn_preimage_isoLocus (Set.mem_preimage.mpr (h'.symm ▸ hx))
+      (Set.mem_preimage.mpr (h.symm ▸ hx)) (h'.trans h.symm))
+
+end Modification
+
 /-- A boundary prime of the inverse image under a modification projects to a
 boundary prime exactly when its image lies in the isomorphism locus. -/
 theorem mem_boundaryPrimes_iff_mem_isoLocus_of_mem_boundaryPrimes_comap

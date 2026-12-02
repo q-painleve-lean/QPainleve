@@ -154,7 +154,8 @@ private theorem exists_nodal_model_of_numbered_contraction
   let : IsModification proj := Fan.isModification_orderedContraction Q.regular b Q.rays
     centers[d] hU e
   obtain ⟨g, hg⟩ := exists_marking_of_same_contracted_rays Q hU e he hE p hT a hp hrays
-  let F : X ⤏ XTor[r] := Fan.contractedXEvaluation b Q.rays χ[d] Q.regular proj
+  let F : X ⤏ XTor[r] := Fan.contractedXEvaluation b Q.rays χ[d] Q.regular
+    ((Fan.internalBlowupTowerComplexIso b Q.rays centers[d]).hom ≫ proj)
   let P : MarkedSurface ℂ n H XTor[r] :=
     { pair := Pair
       closedImmersion := inferInstanceAs (IsClosedImmersion E.subschemeι)

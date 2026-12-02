@@ -12,6 +12,8 @@ public import QPainleve.Geometry.Toric.Fan.Picard.Period.Restriction
 public import QPainleve.Geometry.Toric.Fan.TorusAction.ContractedAlignment
 
 import QPainleve.Geometry.Toric.Fan.Boundary.Numbering
+import QPainleve.Geometry.Toric.Fan.Picard.Translation
+import TauCeti.FieldTheory.IsAlgClosed.Units
 
 /-!
 # Center variation of marked boundary periods
@@ -288,14 +290,16 @@ theorem markedBoundaryPeriod_div
 
 local notation "M" c:arg => internalBlowupTower b s c
 local notation "T" c:arg => WithBoundary.toTower (Sigma.snd (M c))
+local notation "modelOnFan" c:arg => internalBlowupModel b s c
+local notation "U" c:arg => WithBoundary.toTower (Sigma.snd (modelOnFan c))
 local notation "Chars" => (Multiplicative (N →+ ℤ) →* ℂˣ)
 
 /-- Equal marked boundary periods give a translation of the toric surface that aligns
 the labeled centers and lifts to the ordered blowups. The lift permits repeated centers. -/
 theorem exists_translation_lift_of_eq_markedBoundaryPeriod (hperiod : period₀ = period₁) :
-    ∃ (χ : Chars) (g : (M c₀).1 ≅ (M c₁).1),
-      IsLift (translation[Φ,χ]) (T c₀) (T c₁) g := by
-  apply (exists_translation_lift_internalBlowupTower_iff b s c₀ c₁).mpr
+    ∃ (χ : Chars) (g : (modelOnFan c₀).1 ≅ (modelOnFan c₁).1),
+      IsLift (Φ.torusTranslationIso ℂ χ) (U c₀) (U c₁) g := by
+  apply (exists_translation_lift_internalBlowupTower_iff ℂ b s c₀ c₁).mpr
   intro x hx
   have hr := markedBoundaryPeriod_div hΦ b s hT₀ hT₁ e₀ e₁ he₀ he₁ hD₀ hD₁
     hCartier₀ hCartier₁ hgenus₀ hgenus₁ A₀ A₁ B r hcomp hdet hnodes
@@ -331,10 +335,14 @@ theorem exists_iso_of_eq_markedBoundaryPeriod
         (internalBlowupPicardMarking b s c₁ hΦ).symm
           (Additive.ofMul (pullback (a₁.inv ≫ T₁.toBase) L)) := by
   dsimp only
-  obtain ⟨χ, g, hg⟩ := exists_translation_lift_of_eq_markedBoundaryPeriod hΦ b s
+  obtain ⟨χ, t, ht⟩ := exists_translation_lift_of_eq_markedBoundaryPeriod hΦ b s
     hT₀ hT₁ e₀ e₁ he₀ he₁ hD₀ hD₁ hCartier₀ hCartier₁ hgenus₀ hgenus₁ A₀ A₁ B r
     hcomp hdet hnodes hν₀ hν₁ hnodes₀ hnodes₁ keep₀ keep₁ hkeep₀ hkeep₁ hcollapse₀ hcollapse₁
     hperiod
+  obtain ⟨u₀, hu₀, huB₀⟩ := exists_isLift_internalBlowupTower_complexComparison b s c₀
+  obtain ⟨u₁, hu₁, huB₁⟩ := exists_isLift_internalBlowupTower_complexComparison b s c₁
+  let g := u₀.symm ≪≫ t ≪≫ u₁
+  have hg : IsLift (translation[Φ,χ]) (T c₀) (T c₁) g := hu₀.symm.trans (ht.trans hu₁)
   have hnodal₀ : AtWorstNodalOfRelativeDimensionOne (D₀.subschemeι ≫ (X₀ ↘ S)) := by
     rw [← D₀.over_eq_subschemeι_comp]
     exact PrestableFamily.atWorstNodalOfRelativeDimensionOne
@@ -349,10 +357,60 @@ theorem exists_iso_of_eq_markedBoundaryPeriod
     (internalBlowupTower_eq_alongBoundary b s c₀) e₀ he₀ hD₀
   obtain ⟨he₁', hD₁'⟩ := transport_boundaryPresentation
     (internalBlowupTower_eq_alongBoundary b s c₁) e₁ he₁ hD₁
-  obtain ⟨f, hf, -⟩ := existsUnique_iso_of_translation_of_nef_square_zero_boundary b s hΦ
-    hT₀ hT₁ presentationIso(e₀, c₀) presentationIso(e₁, c₁) he₀' he₁' hD₀' hD₁'
-    hg hCartier₀ hCartier₁ hnodal₀ hnodal₁ hconn hnef₀ hnef₁ hsq₀ hsq₁
-  exact ⟨χ, g, f, hg, hf⟩
+  let a₀ := presentationIso(e₀, c₀)
+  let a₁ := presentationIso(e₁, c₁)
+  let a₀' := a₀ ≪≫ u₀.symm
+  let a₁' := a₁ ≪≫ u₁.symm
+  have overComparison (c : Fin n → ℂˣ) {u : (modelOnFan c).1 ≅ (M c).1}
+      (hu : IsLift Φ.finiteFanSchemeComplexIso (U c) (T c) u) :
+      u.hom ≫ (T c).toBase ≫ Φ.algebraicRealizationStructureMap =
+        (U c).toBase ≫ Φ.finiteFanSchemeToSpec ℂ := by
+    rw [hu.hom_toBase_assoc, Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap]
+  have boundaryComparison (c : Fin n → ℂˣ) {u : (modelOnFan c).1 ≅ (M c).1}
+      (hu : (modelOnFan c).2.boundaryι ≫ u.hom =
+        (Φ.boundarySubschemeComplexIso inferInstance).hom ≫ (M c).2.boundaryι) :
+      ((M c).2.boundaryι.ker.comap u.hom).support = (modelOnFan c).2.boundaryι.ker.support := by
+    congr 1
+    rw [← Scheme.Hom.ker_comp_of_isIso (Φ.boundarySubschemeComplexIso inferInstance).hom,
+      ← hu, Scheme.Hom.comap_ker_comp_of_isClosedImmersion]
+  obtain ⟨f, ⟨hf, hfOver, hfD, -⟩, -⟩ :=
+    existsUnique_iso_of_translation_of_nef_square_zero_boundary ℂ b s hΦ
+      hT₀ hT₁ a₀' a₁'
+      (by
+        change (u₀.hom ≫ a₀.inv) ≫ T₀.toBase ≫ (X₀ ↘ S) = _
+        rw [Category.assoc, he₀', overComparison c₀ hu₀])
+      (by
+        change (u₁.hom ≫ a₁.inv) ≫ T₁.toBase ≫ (X₁ ↘ S) = _
+        rw [Category.assoc, he₁', overComparison c₁ hu₁])
+      (by
+        change ((D₀.comap T₀.toBase).comap (u₀.hom ≫ a₀.inv)).support = _
+        rw [comap_comp, support_comap, hD₀', ← support_comap, boundaryComparison c₀ huB₀])
+      (by
+        change ((D₁.comap T₁.toBase).comap (u₁.hom ≫ a₁.inv)).support = _
+        rw [comap_comp, support_comap, hD₁', ← support_comap, boundaryComparison c₁ huB₁])
+      ht hCartier₀ hCartier₁ hnodal₀ hnodal₁ hconn hnef₀ hnef₁ hsq₀ hsq₁
+  have hf' : T₀.toBase ≫ f.hom = a₀.hom ≫ g.hom ≫ a₁.inv ≫ T₁.toBase := by
+    simpa only [a₀', a₁', g, Iso.trans_hom, Iso.trans_inv, Iso.symm_hom, Iso.symm_inv,
+      Category.assoc] using hf
+  refine ⟨χ, g, f, hg, hf', hfOver, hfD, fun L ↦ ?_⟩
+  have hcomm : (a₀.inv ≫ T₀.toBase) ≫ f.hom = g.hom ≫ a₁.inv ≫ T₁.toBase := by
+    rw [Category.assoc, hf', Iso.inv_hom_id_assoc]
+  rw [pullback_comp, hcomm, ← pullback_comp]
+  let mark₀ := internalBlowupPicardMarking b s c₀ hΦ
+  let mark₁ := internalBlowupPicardMarking b s c₁ hΦ
+  let P := pullback (a₁.inv ≫ T₁.toBase) L
+  let z := mark₁.symm (Additive.ofMul P)
+  have hz : pullback g.hom (mark₁ z).toMul = (mark₀ z).toMul := by
+    change pullback g.hom ((internalBlowupPicardMarking b s c₁ hΦ) z).toMul =
+      ((internalBlowupPicardMarking b s c₀ hΦ) z).toMul
+    rw [internalBlowupPicardMarking_apply, internalBlowupPicardMarking_apply,
+      ← Prod.mk.eta (p := z)]
+    simpa only [Φ.pullback_conjugate_torusTranslation_hom ℂ hΦ χ Φ.finiteFanSchemeComplexIso,
+      ofMul_toMul] using hg.pullback_picardHom z.1 z.2
+  have hp : (mark₁ z).toMul = P := by simp only [z, LinearEquiv.apply_symm_apply, toMul_ofMul]
+  rw [hp] at hz
+  change mark₀.symm (Additive.ofMul (pullback g.hom P)) = z
+  rw [hz, ofMul_toMul, LinearEquiv.symm_apply_apply]
 
 end CenterRatio
 

@@ -115,10 +115,50 @@ theorem exists_numbered_toric_model_of_boundary_contraction
   obtain ⟨b', hb', hpos, hnodes⟩ :=
     Φ.exists_positive_ray_numbering_of_boundaryIso ℂ hΦ
       (Φ.boundarySubschemeComplexIso inferInstance) B b hc
-  obtain ⟨s, c, e, eB', hLift, hbase, heB, heD, hexc⟩ :=
-    exists_ordered_toric_model_of_boundary_contraction b' hΦ hc (X ↘ S)
-      hT d a ha hB v hv hinj hcenters
+  let u := Φ.finiteFanSchemeComplexIso
+  let w := Φ.boundarySubschemeComplexIso hc.nonempty_cones
+  let a₀ := a ≪≫ u.symm
+  have ha₀ : a₀.hom ≫ Φ.finiteFanSchemeToSpec ℂ = X ↘ S := by
+    change (a.hom ≫ u.inv) ≫ Φ.finiteFanSchemeToSpec ℂ = _
+    rw [← Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap,
+      Category.assoc, Iso.inv_hom_id_assoc, ha]
+  have hB₀ : (Φ.toricBoundaryIdeal ℂ hc.nonempty_cones).comap a₀.hom = E := by
+    change (Φ.toricBoundaryIdeal ℂ hc.nonempty_cones).comap (a.hom ≫ u.inv) = _
+    rw [← Φ.comap_boundaryIdeal_finiteFanSchemeComplexIso, comap_comp]
+    change (((I[hc]).comap u.hom).comap u.inv).comap a.hom = E
+    have h : ((I[hc]).comap u.hom).comap u.inv = I[hc] := by
+      rw [← comap_comp, u.inv_hom_id, comap_id]
+    rw [h, hB]
+  obtain ⟨s, c, e₀, eB₀, hLift₀, -, heB₀, -, hexc₀⟩ :=
+    exists_ordered_toric_model_of_boundary_contraction ℂ b' hΦ hc (X ↘ S)
+      hT d a₀ ha₀ hB₀ v hv hinj hcenters
   let M := internalBlowupTower b' s c
+  obtain ⟨g, hg, hgb⟩ := exists_isLift_internalBlowupTower_complexComparison b' s c
+  let e := g.symm ≪≫ e₀
+  let eB' := w.symm ≪≫ eB₀
+  have hau : a₀ ≪≫ Φ.finiteFanSchemeComplexIso = a := by
+    apply Iso.ext
+    simp [a₀, u]
+  have hLift : IsLift a T M.2.toTower (d.symm ≪≫ e.symm) := by
+    simpa only [hau, e, Iso.trans_symm, Iso.symm_symm_eq, Iso.trans_assoc] using hLift₀.trans hg
+  have hgb' : (internalBlowupModel b' s c).2.boundaryι ≫ g.hom = w.hom ≫ M.2.boundaryι := hgb
+  have hgbInv : w.inv ≫ (internalBlowupModel b' s c).2.boundaryι =
+      M.2.boundaryι ≫ g.inv := by
+    apply (cancel_mono g.hom).mp
+    rw [Category.assoc, hgb', Iso.inv_hom_id_assoc, Category.assoc, Iso.inv_hom_id,
+      Category.comp_id]
+  have heB : eB'.hom ≫ D.subschemeι = M.2.boundaryι ≫ e.hom := by
+    change (w.inv ≫ eB₀.hom) ≫ D.subschemeι = M.2.boundaryι ≫ g.inv ≫ e₀.hom
+    rw [Category.assoc, heB₀, ← Category.assoc, hgbInv, Category.assoc]
+  have heD : D.comap e.hom = M.2.boundaryι.ker := by
+    have hk : (M.2.boundaryι ≫ e.hom).ker = D := by
+      rw [← heB, Scheme.Hom.ker_comp_of_isIso, ker_subschemeι]
+    rw [← hk, Scheme.Hom.comap_ker_comp_of_isClosedImmersion]
+  have hexc (j : Fin n) : pullback e.hom (pullback d.hom (T.exceptionalClass j)) =
+      M.2.toTower.exceptionalClass j := by
+    change pullback (g.inv ≫ e₀.hom) _ = _
+    rw [← pullback_comp, hexc₀]
+    exact hg.symm.pullback_exceptionalClass j
   have hproj : e.hom ≫ d.hom ≫ T.toBase ≫ a.hom = M.2.toTower.toBase := by
     rw [← hLift.hom_toBase]
     simp only [M, Iso.trans_hom, Iso.symm_hom, Category.assoc, Iso.hom_inv_id_assoc]
@@ -131,7 +171,8 @@ theorem exists_numbered_toric_model_of_boundary_contraction
     apply (cancel_mono (D.subschemeι ≫ d.hom ≫ T.toBase ≫ a.hom)).mp
     rw [hBbase, reassoc_of% heB, hproj, WithBoundary.boundaryι_toBase]
   have hOver : e.hom ≫ (Y ↘ S) = M.2.toTower.toBase ≫ Φ.algebraicRealizationStructureMap := by
-    rw [← hbase, ← Category.assoc d.hom, comp_over (d.hom ≫ T.toBase) S]
+    rw [← comp_over (d.hom ≫ T.toBase) S, Category.assoc,
+      ← ha, reassoc_of% hproj]
   have hboundary : eB.hom ≫ D.subschemeι = M.2.boundaryι ≫ e.hom := heq ▸ heB
   refine ⟨inferInstance, b', s, c, e, eB, inferInstance, B, hb', hpos, ?_, hLift, hOver,
     hboundary, heD, hact, hexc, fun j ↦ ?_⟩

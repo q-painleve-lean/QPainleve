@@ -299,10 +299,16 @@ private theorem IsPositiveBoundaryNumbering.cycleOrientationSign_of_toricIso
     simpa only [g, e, e', g₀, Iso.trans_hom, Iso.symm_hom, Category.assoc] using
       f.boundarySubschemeComplexIso_naturality_assoc inferInstance inferInstance
         (translation[W.fan,χ]).hom
-  have ht : t.boundaryCycleAction Q Q = 1 :=
-    W.fan.boundaryCycleAction_boundaryTranslation W.regular
+  have ht : t.boundaryCycleAction Q Q = 1 := by
+    let : PrestableFamily ((W.fan.toricBoundaryIdeal ℂ inferInstance).subscheme ↘ S) :=
+      W.fan.prestableFamily_of_boundaryIso ℂ e'
+    let : e'.symm.hom.IsOver S := inferInstanceAs (e'.inv.IsOver S)
+    let Q₀ := e'.symm.mapNodalCycleNumbering Q (q := fun x : Empty ↦ x.elim)
+    change (e'.symm ≪≫ boundaryTranslation ℂ χ ≪≫ e').boundaryCycleAction Q Q = 1
+    rw [e'.boundaryCycleAction_conj_mapNodalCycleNumbering (boundaryTranslation ℂ χ) e' Q Q]
+    exact W.fan.boundaryCycleAction_boundaryTranslation ℂ W.regular
       (W.subdivision.isComplete_iff.mpr B.isComplete)
-      ((Module.finrank_eq_card_basis W.basis).trans (Fintype.card_fin 2)) Q χ
+      ((Module.finrank_eq_card_basis W.basis).trans (Fintype.card_fin 2)) Q₀ χ
   have hgt := g.boundaryCycleAction_trans P Q t Q
   refine (congrArg cycleOrientationSign (U.boundaryCycleAction_map_boundaryIso W
     (g ≪≫ t) he P Q)).trans ?_

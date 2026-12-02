@@ -9,6 +9,8 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.Basic
 public import QPainleve.Geometry.Toric.Fan.Boundary.Component
 public import QPainleve.Geometry.Toric.Fan.InternalBlowup
 
+import QPainleve.Geometry.Toric.Fan.Boundary.Prime
+
 /-!
 # Boundary components of ordered toric blowups
 
@@ -116,6 +118,47 @@ theorem support_ker_internalBlowupTower_boundaryι
 end TauCeti.Toric.Fan
 
 namespace TauCeti.Toric.Fan
+
+universe u
+
+section OrderedModel
+
+variable (k : Type u) [Field k] {N : Type u} {V : Type*} [AddCommGroup N] [AddCommGroup V]
+  [Module ℝ V] {i : N →+ V} {Φ : Fan i} [Nonempty Φ.cones] {n : ℕ}
+  (hΦ : Φ.IsRegular) (b : Module.Basis (Fin 2) ℤ N) (s : Fin n → Φ.Ray) (c : Fin n → kˣ)
+
+local notation "model" => internalBlowupModel b s c
+local notation "rayι" ρ:arg => Ray.boundaryComponentι k ρ hΦ ≫
+  WithBoundary.boundaryι (Sigma.snd model)
+local notation "strictIdeal" ρ:arg =>
+  strictTransform (Φ.rayDivisorIdeal k hΦ ρ) (WithBoundary.toTower (Sigma.snd model))
+
+/-- The strict transform of a ray divisor is its closed immersion through the fixed boundary. -/
+theorem ker_boundaryComponentι_internalBlowupModel (ρ : Φ.Ray) :
+    (rayι ρ).ker = strictIdeal ρ := by
+  let J (j : Fin n) := (s j).internalCenter b (c j)
+  simpa only [Ray.boundaryComponentι_subschemeι, ker_subschemeι] using
+    (strictTransform_ker_comp_alongBoundary (Φ.toricBoundaryIdeal k inferInstance).subschemeι
+      (ρ.boundaryComponentι k hΦ) J
+      (fun j ↦ (s j).isEffectiveCartier_comap_internalCenter b (c j) hΦ ρ)).symm
+
+/-- Each strict ray divisor in the ordered model is integral. -/
+theorem isIntegral_strictTransform_rayDivisorIdeal_internalBlowupModel (ρ : Φ.Ray) :
+    IsIntegral (strictIdeal ρ).subscheme := by
+  rw [← ker_boundaryComponentι_internalBlowupModel k hΦ b s c ρ]
+  exact IsIntegral.of_isIso (rayι ρ).toImage
+
+/-- The strict boundary is supported on the union of the strict ray divisors. -/
+theorem support_ker_internalBlowupModel_boundaryι :
+    ((model).2.boundaryι.ker.support : Set (model).1) =
+      ⋃ ρ : Φ.Ray, ((strictIdeal ρ).support : Set (model).1) := by
+  rw [support_internalBlowupModelBoundary_eq_iUnion_closure hΦ b s c]
+  refine Set.iUnion_congr fun ρ ↦ ?_
+  rw [← range_rayComponent_internalBlowupModelBoundaryPrimeEquiv hΦ b s c ρ,
+    ← ker_boundaryComponentι_internalBlowupModel k hΦ b s c ρ, (rayι ρ).support_ker,
+    (rayι ρ).isClosedEmbedding.isClosed_range.closure_eq]
+
+end OrderedModel
 
 variable (k : Type) [Field k] {N V : Type} [AddCommGroup N] [AddCommGroup V]
   [Module ℝ V] {i : N →+ V} {Φ : Fan i} [Nonempty Φ.cones]

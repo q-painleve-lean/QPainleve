@@ -68,7 +68,8 @@ local notation "J'" => h.internalBlowupPicardPullback.comp J
 open Scheme.RationalMap in
 private theorem evaluation_eq_subdivision (hΨ : Ψ.IsRegular) (g : (A').1 ⟶ (A).1)
     [IsModification g] (hg : g ≫ π = π' ≫ f) :
-    M.evaluation = contractedXEvaluation b (h.liftRay ∘ s) c hΨ (g ≫ p.projection) := by
+    M.evaluation = contractedXEvaluation b (h.liftRay ∘ s) c hΨ
+      ((internalBlowupTowerComplexIso b (h.liftRay ∘ s) (centers c)).hom ≫ g ≫ p.projection) := by
   have : IsIntegral (A').1 := isIntegral_internalBlowupTower b (h.liftRay ∘ s) (centers c) hΨ
   have : IsModification π' :=
     isModification_internalBlowupTower_toBase b (h.liftRay ∘ s) (centers c) hΨ
@@ -77,12 +78,13 @@ private theorem evaluation_eq_subdivision (hΨ : Ψ.IsRegular) (g : (A').1 ⟶ (
     rw [← Category.assoc, hg, Category.assoc,
       ← h.toFanHom.finiteFanSchemeComplexIso_inv_comp_finiteFanSchemeHom]
   rw [p.evaluation_eq]
-  simpa only [id_comp, compHom_id] using
-    (comp_contractedXEvaluation_of_common_model b s c hΦ p.projection b (h.liftRay ∘ s)
-      c hΨ (g ≫ p.projection) g (𝟙 _) (𝟙 _) (by simp) (𝟙 _) (by
-        simp only [Category.id_comp, compHom_id, hproj,
-          ← Scheme.Hom.toRationalMap_compHom, ← comp_toRationalMap, comp_assoc,
-          h.comp_xEvaluation ℂ])).symm
+  apply comp_left_injective (g ≫ p.projection).toRationalMap
+  dsimp only
+  rw [comp_contractedXEvaluation_of_complexProjection,
+    comp_contractedXEvaluation_of_complexProjection_assoc]
+  simp only [hproj]
+  simp only [← Scheme.Hom.toRationalMap_compHom, ← comp_toRationalMap, comp_assoc,
+    h.comp_xEvaluation ℂ]
 
 private theorem marked_pullback_subdivision (hΨ : Ψ.IsRegular) (g : (A').1 ⟶ (A).1)
     (hg : g ≫ π = π' ≫ f) (x : L) :

@@ -89,7 +89,7 @@ private theorem exists_ordered_model
       simp only [← Scheme.RationalMap.comp_assoc, Scheme.RationalMap.comp_toRationalMap,
         Scheme.Hom.toRationalMap_compHom, q']
     _ = e.hom.toRationalMap.comp (p.projection.toRationalMap.comp M.evaluation) := by
-      rw [p.evaluation_eq, Fan.comp_contractedXEvaluation]
+      rw [p.evaluation_eq, Fan.comp_contractedXEvaluation_of_complexProjection]
     _ = _ := by
       simp only [← Scheme.RationalMap.comp_assoc, Scheme.RationalMap.comp_toRationalMap,
         Scheme.Hom.toRationalMap_compHom, he]

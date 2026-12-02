@@ -258,7 +258,8 @@ theorem exists_marked_reference_fiber_of_numbered_model
       (Fan.boundaryNormalizationComponentEquivOfIso_rayEquivOfNodalCycleNumberingOfIso ℂ (Φ := Φ) hΦ
         (Φ.boundarySubschemeComplexIso inferInstance) C j).symm
     positive := hpos }
-  let f := Fan.contractedXEvaluation b s χ[c] hΦ π
+  let f := Fan.contractedXEvaluation b s χ[c] hΦ
+    ((Fan.internalBlowupTowerComplexIso b s (fun j ↦ χ[c] (ofAdd (Pi.single j 1)))).hom ≫ π)
   let M := MarkedSurface.ofBoundary D A μ f
   let p : ContractedToricFiber b s hΦ C o ι χ[c] M := {
     projection := π

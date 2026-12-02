@@ -51,6 +51,7 @@ local notation "mark" t:arg => internalBlowupPicardMarking b s (center t) hΦ
 local notation "prime" t:arg => internalBlowupBoundaryPrimeEquiv hΦ b s (center t)
 local notation "Dtor" => Scheme.IdealSheafData.subscheme (Φ.boundaryIdeal h₀)
 
+local notation "comparison[" t "]" => internalBlowupTowerComplexIso b s (center t)
 local notation "base" => Φ.algebraicRealizationStructureMap
 local notation "rankTwo" => (Eq.trans (Module.finrank_eq_card_basis b) (Fintype.card_fin 2))
 local notation "smoothBase" => cast (congrArg (fun n ↦ SmoothOfRelativeDimension n base) rankTwo)
@@ -71,7 +72,7 @@ variable {X Y W Z : Scheme} [X.Over S] [Y.Over S] [IsIntegral X] [IsIntegral Y]
   (e' : Z ≅ (internalBlowupTower b s (fun j : Fin r ↦ d (ofAdd (Pi.single j 1)))).1)
 
 local notation "p" => (Iso.inv e ≫ toBase P)
-local notation "q" => (Iso.inv e' ≫ toBase Q)
+local notation "q₀" => (Iso.inv e' ≫ toBase Q)
 
 variable {n m : ℕ} [NeZero n] [NeZero m] {α β γ : Type*}
   {a : α → (D.subscheme ↘ S).smoothLocus} {a' : β → (E.subscheme ↘ S).smoothLocus}
@@ -84,7 +85,7 @@ use the orientation induced by the same ordered toric boundary. The charge image
 any rank. -/
 theorem comp_contractedXEvaluation_eq_of_matching_markings
     (hc : Φ.IsComplete)
-    (hp : p ≫ (X ↘ S) = π c ≫ base) (hq : q ≫ (Y ↘ S) = π d ≫ base)
+    (hp : p ≫ (X ↘ S) = π c ≫ base) (hq : q₀ ≫ (Y ↘ S) = π d ≫ base)
     (hD : ((D.comap P.toBase).comap e.inv).support = (ι c).ker.support)
     (hE : ((E.comap Q.toBase).comap e'.inv).support = (ι d).ker.support)
     (u : ZMod m ≃ Φ.Ray)
@@ -101,26 +102,26 @@ theorem comp_contractedXEvaluation_eq_of_matching_markings
     (gE : ∀ v : irreducibleComponents (E.subscheme.singularLocus ℂ).blowup,
       (E.subscheme.blowupComponent (K := ℂ) v).toScheme.genus ℂ = 0)
     (f : Dtor ⟶ D.subscheme) (g : Dtor ⟶ E.subscheme) [f.IsOver S] [g.IsOver S]
-    (hf : f ≫ D.subschemeι = ι c ≫ p) (hg : g ≫ E.subschemeι = ι d ≫ q)
+    (hf : f ≫ D.subschemeι = ι c ≫ p) (hg : g ≫ E.subschemeι = ι d ≫ q₀)
     (hfs : f.IsOrientedCycleSubdivision C A) (hgs : g.IsOrientedCycleSubdivision C B)
     (hkeep : ∀ ρ : Φ.Ray, p ((prime c) ρ).val ∈ D.boundaryPrimes ↔
-      q ((prime d) ρ).val ∈ E.boundaryPrimes)
+      q₀ ((prime d) ρ).val ∈ E.boundaryPrimes)
     (v : X ≅ Y) [v.hom.IsOver S] (vB : D.subscheme ≅ E.subscheme) [vB.hom.IsOver S]
     (hv : vB.hom ≫ E.subschemeι = D.subschemeι ≫ v.hom)
     (hPic : ∀ L : LineBundleClass Y,
       (mark c).symm (Additive.ofMul (pullback p (pullback v.hom L))) =
-        (mark d).symm (Additive.ofMul (pullback q L)))
+        (mark d).symm (Additive.ofMul (pullback q₀ L)))
     (j : ZMod n) (hact : vB.boundaryCycleAction A B = DihedralGroup.r j)
     (x : D.boundaryPrimes) (y : E.boundaryPrimes)
     (hx : x.val = D.subschemeι (A.componentGenericPoint 0))
     (hy : y.val = E.subschemeι (B.componentGenericPoint j))
-    (ρ : Φ.Ray) (hxρ : p ((prime c) ρ).val = x.val) (hyρ : q ((prime d) ρ).val = y.val) :
+    (ρ : Φ.Ray) (hxρ : p ((prime c) ρ).val = x.val) (hyρ : q₀ ((prime d) ρ).val = y.val) :
     let : IsModification P.toBase :=
       hP.isClosedPointTower.isModification_of_smoothOfRelativeDimension_two (X ↘ S)
     let : IsModification Q.toBase :=
       hQ.isClosedPointTower.isModification_of_smoothOfRelativeDimension_two (Y ↘ S)
-    v.hom.toRationalMap.comp (contractedXEvaluation b s d hΦ q) =
-      contractedXEvaluation b s c hΦ p := by
+    v.hom.toRationalMap.comp (contractedXEvaluation b s d hΦ ((comparison[d]).hom ≫ q₀)) =
+      contractedXEvaluation b s c hΦ ((comparison[c]).hom ≫ p) := by
   let : IsModification P.toBase :=
     hP.isClosedPointTower.isModification_of_smoothOfRelativeDimension_two (X ↘ S)
   let : IsModification Q.toBase :=
@@ -153,8 +154,61 @@ theorem comp_contractedXEvaluation_eq_of_matching_markings
     rw [hact, DihedralGroup.cycleOrientationSign_r, ite_eq_right hsign, hperiodD, hperiodE] at hmark
     exact hmark
   have hcenters := (orderedBoundaryPeriod_eq_iff hΦ b s C u hvertices hdet hnodes _ _).mp hperiod
-  exact comp_contractedXEvaluation_eq_of_eq_center_character b s hΦ c d hc hCartierE
-    hP hQ e e' hp hq (by simpa only [comap_comp] using hD) (by simpa only [comap_comp] using hE)
-    hkeep hcenters A B C f g hf hg hfs hgs v vB hv hPic j hact x y hx hy ρ hxρ hyρ
+  let e₀ := e ≪≫ (comparison[c]).symm
+  let e₁ := e' ≪≫ (comparison[d]).symm
+  let d₀ := Φ.boundarySubschemeComplexIso h₀
+  let : PrestableFamily ((Φ.toricBoundaryIdeal ℂ h₀).subscheme ↘ Spec (.of ℂ)) :=
+    Φ.prestableFamily_of_boundaryIso ℂ d₀
+  let : d₀.symm.hom.IsOver (Spec (.of ℂ)) := inferInstanceAs (d₀.inv.IsOver _)
+  let C₀ := d₀.symm.mapNodalCycleNumbering C (q := fun x : Empty ↦ x.elim)
+  have hC₀ : d₀.hom.IsOrientedCycleSubdivision C₀ C := by
+    apply d₀.isOrientedCycleSubdivision_of_cycleOrientationSign_eq_one
+    have ht : d₀.boundaryCycleAction C₀ C = 1 := by
+      simpa only [Iso.symm_symm_eq] using
+        d₀.symm.boundaryCycleAction_symm_mapNodalCycleNumbering (q := fun x : Empty ↦ x.elim) C
+    rw [ht, map_one]
+  have hD₀ := contractedBoundarySupport_comp_complexIso b s (center c) p
+    (by simpa only [comap_comp] using hD)
+  have hE₀ := contractedBoundarySupport_comp_complexIso b s (center d) q₀
+    (by simpa only [comap_comp] using hE)
+  have hkeep₀ (ρ : Φ.Ray) :
+      ((comparison[c]).hom ≫ p) (internalBlowupModelBoundaryPrimeEquiv hΦ b s (center c) ρ).val ∈
+          D.boundaryPrimes ↔
+      ((comparison[d]).hom ≫ q₀) (internalBlowupModelBoundaryPrimeEquiv hΦ b s (center d) ρ).val ∈
+          E.boundaryPrimes := by
+    simpa only [Scheme.Hom.comp_apply, ← comparison_internalBlowupBoundaryPrimeEquiv_apply_val]
+      using hkeep ρ
+  exact comp_contractedXEvaluation_eq_of_eq_center_character ℂ b s hΦ c d hc hCartierE
+    hP hQ e₀ e₁
+    (by
+      change ((comparison[c]).hom ≫ p) ≫ (X ↘ S) = _
+      rw [Category.assoc, hp, internalBlowupTowerComplexIso_toSpec])
+    (by
+      change ((comparison[d]).hom ≫ q₀) ≫ (Y ↘ S) = _
+      rw [Category.assoc, hq, internalBlowupTowerComplexIso_toSpec])
+    hD₀ hE₀ hkeep₀ hcenters A B C₀ (d₀.hom ≫ f) (d₀.hom ≫ g)
+    (by rw [Category.assoc, hf, ← Category.assoc, ← internalBlowupTowerComplexIso_boundaryι,
+      Category.assoc]; rfl)
+    (by rw [Category.assoc, hg, ← Category.assoc, ← internalBlowupTowerComplexIso_boundaryι,
+      Category.assoc]; rfl)
+    (hC₀.comp hfs) (hC₀.comp hgs) v vB hv
+    (fun L ↦ by
+      change (internalBlowupModelPicardMarking b s (center c) hΦ).symm
+        (Additive.ofMul (pullback ((comparison[c]).hom ≫ p) (pullback v.hom L))) =
+        (internalBlowupModelPicardMarking b s (center d) hΦ).symm
+          (Additive.ofMul (pullback ((comparison[d]).hom ≫ q₀) L))
+      simp only [← pullback_comp (comparison[c]).hom,
+        ← pullback_comp (comparison[d]).hom,
+        internalBlowupTowerComplexIso_marking_symm]
+      rw [hPic])
+    j hact x y hx hy ρ
+    (by
+      change ((comparison[c]).hom ≫ p) _ = _
+      simpa only [Scheme.Hom.comp_apply, ← comparison_internalBlowupBoundaryPrimeEquiv_apply_val]
+        using hxρ)
+    (by
+      change ((comparison[d]).hom ≫ q₀) _ = _
+      simpa only [Scheme.Hom.comp_apply, ← comparison_internalBlowupBoundaryPrimeEquiv_apply_val]
+        using hyρ)
 
 end TauCeti.Toric.Fan

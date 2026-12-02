@@ -5,9 +5,11 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import Mathlib.Analysis.Complex.Polynomial.Basic
 public import QPainleve.SignedClusterModularGroup.Realization.Comparison
 public import QPainleve.Geometry.Toric.Fan.TorusAction.Orientation.Basic
 
+import QPainleve.Geometry.Toric.Fan.Picard.Translation
 import TauCeti.AlgebraicGeometry.Morphisms.Smooth.RationalPoint
 
 /-!
@@ -38,6 +40,7 @@ local notation "boundaryTranslationAt[" F "," χ "]" =>
 
 namespace QPainleve.SignedClusterModularGroup
 
+open LineBundleClass
 open MarkedSurface (surfaceIso boundaryIso)
 
 section ContractedToric
@@ -54,6 +57,8 @@ local notation "Xtor[" r "]" => Spec (CommRingCat.of (LaurentRing ℂ (Fin r)))
 local notation "Dtor[" Φ "," h "]" => Scheme.IdealSheafData.subscheme (Fan.boundaryIdeal Φ h)
 local notation "center" c:arg => (fun j ↦ c (ofAdd (Pi.single j 1)))
 local notation "Model[" b "," s "," c "]" => Fan.internalBlowupTower b s (center c)
+local notation "comparison[" b "," s "," c "]" =>
+  Fan.internalBlowupTowerComplexIso b s (center c)
 local notation "Pic[" Φ "," r "]" =>
   Additive (LineBundleClass (Fan.algebraicRealization Φ)) × (Fin r → ℤ)
 
@@ -98,7 +103,8 @@ structure ContractedToricFiber (c : Multiplicative (Fin r → ℤ) →* ℂˣ)
     (Fan.internalBlowupPicardMarking b s (center c) hΦ).symm
       (Additive.ofMul (LineBundleClass.pullback projection (P.picardMarking a).toMul)) = ι a
   /-- The surface evaluation is the fixed-center evaluation descended along the projection. -/
-  evaluation_eq : P.evaluation = Fan.contractedXEvaluation b s c hΦ projection
+  evaluation_eq : P.evaluation =
+    Fan.contractedXEvaluation b s c hΦ ((comparison[b,s,c]).hom ≫ projection)
 
 attribute [instance] ContractedToricFiber.modification ContractedToricFiber.boundary_over
 
@@ -121,17 +127,37 @@ private theorem boundaryCycleAction_eq_one_of_translation
   let : PrestableFamily (Q.boundary ↘ S) := Q.prestable
   let τ := boundaryTranslationAt[Φ,χ]
   have : IsClosedImmersion Q.pair.hom.left := Q.closedImmersion
-  have hτ := Fan.commSq_boundaryTranslation_of_isLift b s c d p.boundary_comp q.boundary_comp
-    (MarkedSurface.boundaryIso_hom_comp e) ht he
-  have hτaction : τ.boundaryCycleAction T T = 1 :=
-    Fan.boundaryCycleAction_boundaryTranslation hΦ hc
-      ((Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)) T χ
+  have htB : (Model[b,s,c]).2.boundaryι ≫ t.hom =
+      τ.hom ≫ (Model[b,s,d]).2.boundaryι := by
+    let Preserves (U V : Σ W, WithBoundary (Φ.boundaryIdeal h₀).subschemeι r W) :=
+      ∀ (g : U.1 ≅ V.1), IsLift (translation[Φ,χ]) U.2.toTower V.2.toTower g →
+        U.2.boundaryι ≫ g.hom = τ.hom ≫ V.2.boundaryι
+    suffices Preserves (Model[b,s,c]) (Model[b,s,d]) from this t ht
+    rw [Fan.internalBlowupTower_eq_alongBoundary, Fan.internalBlowupTower_eq_alongBoundary]
+    intro g hg
+    exact (hg.alongBoundary τ
+      (Fan.boundarySubschemeComplexIso_translation_comp_subschemeι χ).symm).2
+  have hτ : CommSq τ.hom p.boundaryMap q.boundaryMap (boundaryIso e).hom := by
+    constructor
+    apply (cancel_mono Q.pair.hom.left).mp
+    rw [Category.assoc, q.boundary_comp, Category.assoc, MarkedSurface.boundaryIso_hom_comp,
+      ← Category.assoc p.boundaryMap, p.boundary_comp, Category.assoc, he,
+      ← reassoc_of% htB]
+  have hτaction : τ.boundaryCycleAction T T = 1 := by
+    let d := Φ.boundarySubschemeComplexIso h₀
+    let : PrestableFamily ((Φ.toricBoundaryIdeal ℂ h₀).subscheme ↘ S) :=
+      Φ.prestableFamily_of_boundaryIso ℂ d
+    let : d.symm.hom.IsOver S := inferInstanceAs (d.inv.IsOver S)
+    let T₀ := d.symm.mapNodalCycleNumbering T (q := fun x : Empty ↦ x.elim)
+    change (d.symm ≪≫ Fan.boundaryTranslation ℂ χ ≪≫ d).boundaryCycleAction T T = 1
+    rw [d.boundaryCycleAction_conj_mapNodalCycleNumbering (Fan.boundaryTranslation ℂ χ) d T T]
+    exact Fan.boundaryCycleAction_boundaryTranslation ℂ hΦ hc
+      ((Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)) T₀ χ
   have hsign := (boundaryIso e).cycleOrientationSign_eq_of_orientedCycleSubdivisions
     P.cycle Q.cycle T T τ p.orientedSubdivision q.orientedSubdivision hτ
   rw [hτaction, map_one] at hsign
   have hfixed := τ.apply_componentGenericPoint T T origin
   rw [hτaction, map_one, Equiv.Perm.one_apply] at hfixed
-  dsimp only [τ] at hfixed
   have hzero := congrFun (congrArg (fun f : Dtor[Φ,h₀] ⟶ Q.boundary ↦ (f : Dtor[Φ,h₀] → Q.boundary))
     hτ.w) (T.componentGenericPoint origin)
   simp only [Scheme.Hom.comp_apply, hfixed, p.component_zero, q.component_zero] at hzero
@@ -155,12 +181,42 @@ theorem ContractedToricFiber.marked_actions_of_comp_evaluation_eq
      (boundaryIso e).boundaryCycleAction P.cycle Q.cycle = 1) := by
   have : Q.surface.IsProjectiveOver ℂ := Q.projective
   rw [p.evaluation_eq, q.evaluation_eq] at heval
+  let u := comparison[b,s,c]
+  let v := comparison[b,s,d]
   obtain ⟨lift⟩ :=
-    Fan.existsUnique_contractedToricTranslation_of_comp_contractedXEvaluation_eq b s c d hΦ
-      p.projection q.projection (surfaceIso e) hindex p.projection_over q.projection_over heval
+    Fan.existsUnique_contractedToricTranslation_of_comp_contractedXEvaluation_eq ℂ b s c d hΦ
+      (u.hom ≫ p.projection) (v.hom ≫ q.projection) (surfaceIso e) hindex
+      (by rw [Category.assoc, p.projection_over, Fan.internalBlowupTowerComplexIso_toSpec])
+      (by rw [Category.assoc, q.projection_over, Fan.internalBlowupTowerComplexIso_toSpec]) heval
   let t := lift.default
-  refine ⟨fun a ↦ ?_, boundaryCycleAction_eq_one_of_translation p q e hc t.isLift t.commutes⟩
-  have h := (t.pullback_marking hΦ (Q.picardMarking a).toMul).trans (q.marked_pullback a)
+  let g := u.symm ≪≫ t.iso ≪≫ v
+  have hg : IsLift (translation[Φ,t.character]) (Model[b,s,c]).2.toTower
+      (Model[b,s,d]).2.toTower g :=
+    (Fan.internalBlowupTowerComplexIso_isLift b s (center c)).symm.trans
+      (t.isLift.trans (Fan.internalBlowupTowerComplexIso_isLift b s (center d)))
+  have hcomm : p.projection ≫ (surfaceIso e).hom = g.hom ≫ q.projection := by
+    simpa only [g, Iso.trans_hom, Iso.symm_hom, Category.assoc, Iso.inv_hom_id_assoc]
+      using congrArg (u.inv ≫ ·) t.commutes
+  refine ⟨fun a ↦ ?_, boundaryCycleAction_eq_one_of_translation p q e hc hg hcomm⟩
+  let z := ι a
+  have hmark : pullback g.hom
+      (Fan.internalBlowupPicardMarking b s (center d) hΦ z).toMul =
+        (Fan.internalBlowupPicardMarking b s (center c) hΦ z).toMul := by
+    rw [Fan.internalBlowupPicardMarking_apply, Fan.internalBlowupPicardMarking_apply,
+      ← Prod.mk.eta (p := z)]
+    simpa only [Φ.pullback_conjugate_torusTranslation_hom ℂ hΦ t.character
+      Φ.finiteFanSchemeComplexIso, ofMul_toMul] using hg.pullback_picardHom z.1 z.2
+  have hq : (Fan.internalBlowupPicardMarking b s (center d) hΦ z).toMul =
+      pullback q.projection (Q.picardMarking a).toMul := by
+    dsimp only [z]
+    rw [← q.marked_pullback a, LinearEquiv.apply_symm_apply, toMul_ofMul]
+  have h :
+      (Fan.internalBlowupPicardMarking b s (center c) hΦ).symm
+        (Additive.ofMul
+          (pullback p.projection (pullback (surfaceIso e).hom (Q.picardMarking a).toMul))) =
+        ι a := by
+    rw [pullback_comp, hcomm, ← pullback_comp, ← hq, hmark,
+      ofMul_toMul, LinearEquiv.symm_apply_apply]
   obtain ⟨a', ha'⟩ := P.picardMarking.surjective
     (Additive.ofMul (LineBundleClass.pullback (surfaceIso e).hom (Q.picardMarking a).toMul))
   have hcoord := p.marked_pullback a'

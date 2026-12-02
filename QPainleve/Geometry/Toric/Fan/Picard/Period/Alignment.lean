@@ -7,6 +7,9 @@ module
 
 public import QPainleve.Geometry.Toric.Fan.Picard.Period.Surjectivity
 public import QPainleve.Geometry.Toric.Fan.TorusAction.Alignment
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import QPainleve.Geometry.Toric.Fan.Boundary.Contraction
+import TauCeti.FieldTheory.IsAlgClosed.Units
 
 /-!
 # Aligning contracted toric presentations by their periods
@@ -38,6 +41,7 @@ local notation "M" a:arg => internalBlowupTower b s (center a)
 local notation "π" a:arg => toBase (WithBoundary.toTower (Sigma.snd (M a)))
 local notation "strict[" a "]" => Scheme.Hom.ker (WithBoundary.boundaryι (Sigma.snd (M a)))
 local notation "prime[" a "]" => internalBlowupBoundaryPrimeEquiv hΦ b s (center a)
+local notation "comparison[" a "]" => internalBlowupTowerComplexIso b s (center a)
 local notation "base" => Φ.algebraicRealizationStructureMap
 
 variable [PrestableFamily ((Φ.boundaryIdeal inferInstance).subscheme ↘ Spec (.of ℂ))]
@@ -81,8 +85,32 @@ theorem exists_iso_of_eq_orderedBoundaryPeriod
     (hperiod : orderedBoundaryPeriod hΦ b s A (center c) =
       orderedBoundaryPeriod hΦ b s A (center d)) :
     ∃ j : X ≅ X', j.hom ≫ g = f ∧ D'.comap j.hom = D ∧
-      Nonempty (ContractedToricTranslation b s p[e] q[e'] j) := by
-  exact exists_iso_of_eq_center_character hΦ b s c d hT hU e e' hc hd hD hD' hkeep
-    ((orderedBoundaryPeriod_eq_iff hΦ b s A r hcomp hdet hnodes (center c) (center d)).mp hperiod)
+      Nonempty (ContractedToricTranslation ℂ b s
+        ((comparison[c]).hom ≫ p[e]) ((comparison[d]).hom ≫ q[e']) j) := by
+  let e₀ := e ≪≫ (comparison[c]).symm
+  let e₁ := e' ≪≫ (comparison[d]).symm
+  have hc₀ : (e₀.inv ≫ T.toBase) ≫ f =
+      (internalBlowupModel b s (center c)).2.toTower.toBase ≫ Φ.finiteFanSchemeToSpec ℂ := by
+    change ((comparison[c]).hom ≫ e.inv ≫ T.toBase) ≫ f = _
+    rw [Category.assoc, hc, internalBlowupTowerComplexIso_toSpec]
+  have hd₀ : (e₁.inv ≫ U.toBase) ≫ g =
+      (internalBlowupModel b s (center d)).2.toTower.toBase ≫ Φ.finiteFanSchemeToSpec ℂ := by
+    change ((comparison[d]).hom ≫ e'.inv ≫ U.toBase) ≫ g = _
+    rw [Category.assoc, hd, internalBlowupTowerComplexIso_toSpec]
+  have hkeep₀ (ρ : Φ.Ray) :
+      (e₀.inv ≫ T.toBase) (internalBlowupModelBoundaryPrimeEquiv hΦ b s (center c) ρ).val ∈
+          D.boundaryPrimes ↔
+      (e₁.inv ≫ U.toBase) (internalBlowupModelBoundaryPrimeEquiv hΦ b s (center d) ρ).val ∈
+          D'.boundaryPrimes := by
+    change ((comparison[c]).hom ≫ p[e]) _ ∈ D.boundaryPrimes ↔
+      ((comparison[d]).hom ≫ q[e']) _ ∈ D'.boundaryPrimes
+    simpa only [Scheme.Hom.comp_apply, ← comparison_internalBlowupBoundaryPrimeEquiv_apply_val]
+      using hkeep ρ
+  have hcenters := (orderedBoundaryPeriod_eq_iff hΦ b s A r hcomp hdet hnodes
+    (center c) (center d)).mp hperiod
+  exact exists_iso_of_eq_center_character ℂ hΦ b s c d hT hU e₀ e₁ hc₀ hd₀
+    (contractedBoundarySupport_comp_complexIso b s (center c) p[e] hD)
+    (contractedBoundarySupport_comp_complexIso b s (center d) q[e'] hD')
+    hkeep₀ hcenters
 
 end TauCeti.Toric.Fan

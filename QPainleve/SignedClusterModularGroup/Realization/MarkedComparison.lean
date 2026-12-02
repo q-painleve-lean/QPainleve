@@ -12,6 +12,7 @@ public import QPainleve.SignedClusterModularGroup.Realization.Models
 import QPainleve.Geometry.Toric.Fan.Boundary.NumberedPrime
 import QPainleve.Geometry.Toric.Fan.Evaluation.CenterFiber
 import QPainleve.SignedClusterModularGroup.Realization.Evaluation
+import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
 
 /-!
 # Independent X maps determined by marked actions
@@ -319,9 +320,12 @@ private theorem exists_precompCenter_chart
       (schemePointsMulEquiv_symm_comp_diagonalizableGroupSchemeIso ℂ (B := Cent) χ').symm
   let q : ContractedToricFiber b s hΦ τ origin ι χ' (P (c ≫ eOver)) :=
     hχ.symm ▸ hx ▸ pSource x
+  let φ := Fan.internalBlowupTowerComplexIso b s (fun j ↦ χ' (ofAdd (Pi.single j 1)))
+  have ha : IsModification (φ.hom ≫ q.projection) :=
+    IsModification.comp φ.hom q.projection (hg := q.modification)
   obtain ⟨j, hj, hchart⟩ := @Fan.exists_dominant_chart_comp_evaluationAtCenter
-    N V _ _ _ i Φ hΦ₀ l b s c.left (Over.w c) hΦ
-    (P (c ≫ eOver)).surface (P (c ≫ eOver)).integral q.projection q.modification
+    ℂ _ N V _ _ _ i Φ hΦ₀ l b s c.left (Over.w c) hΦ
+    (P (c ≫ eOver)).surface (P (c ≫ eOver)).integral (φ.hom ≫ q.projection) ha
   refine ⟨j, hj, ?_⟩
   let ev := evaluationAtCenter ℂ (Fan.rayChargeMap s).toAddMonoidHom c.left (Over.w c)
   have hchart' : j.comp (P (c ≫ eOver)).evaluation = (ev ≫ eX.hom).toRationalMap := by

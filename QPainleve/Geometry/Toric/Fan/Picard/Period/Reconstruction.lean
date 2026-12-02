@@ -48,6 +48,8 @@ local notation "ι" a:arg => WithBoundary.boundaryι (Sigma.snd (M a))
 local notation "mark" a:arg => internalBlowupPicardMarking b s (center a) hΦ
 local notation "prime[" a "]" => internalBlowupBoundaryPrimeEquiv hΦ b s (center a)
 local notation "base" => Φ.algebraicRealizationStructureMap
+local notation "comparison[" z "]" => internalBlowupTowerComplexIso b s (center z)
+local notation "model[" z "]" => internalBlowupModel b s (center z)
 
 variable {X Y W Z : Scheme} [X.Over S] [Y.Over S]
   {D : X.IdealSheafData} {E : Y.IdealSheafData}
@@ -56,7 +58,7 @@ variable {X Y W Z : Scheme} [X.Over S] [Y.Over S]
   (e' : Z ≅ (internalBlowupTower b s (fun j : Fin r ↦ d (ofAdd (Pi.single j 1)))).1)
 
 local notation "p" => (Iso.inv e ≫ toBase T)
-local notation "q" => (Iso.inv e' ≫ toBase U)
+local notation "q₀" => (Iso.inv e' ≫ toBase U)
 
 variable [PrestableFamily ((Φ.boundaryIdeal h₀).subscheme ↘ S)] [PrestableFamily (D.subscheme ↘ S)]
   [PrestableFamily (E.subscheme ↘ S)]
@@ -90,24 +92,24 @@ theorem exists_iso_of_eq_period_of_matching_picard_markings
         Φ.distinguishedPointHom σ (IsLocalRing.closedPoint ℂ))
     (hT : IsNodalBoundaryTower D (X ↘ S) (𝟙 X) T)
     (hU : IsNodalBoundaryTower E (Y ↘ S) (𝟙 Y) U)
-    (hp : p ≫ (X ↘ S) = π c ≫ base) (hq : q ≫ (Y ↘ S) = π d ≫ base)
+    (hp : p ≫ (X ↘ S) = π c ≫ base) (hq : q₀ ≫ (Y ↘ S) = π d ≫ base)
     (hD : (D.comap p).support = (ι c).ker.support)
-    (hE : (E.comap q).support = (ι d).ker.support)
+    (hE : (E.comap q₀).support = (ι d).ker.support)
     (hkeep : ∀ ρ : Φ.Ray, p (prime[c] ρ).val ∈ D.boundaryPrimes ↔
-      q (prime[d] ρ).val ∈ E.boundaryPrimes)
+      q₀ (prime[d] ρ).val ∈ E.boundaryPrimes)
     (hperiod : orderedBoundaryPeriod hΦ b s C (center c) =
       orderedBoundaryPeriod hΦ b s C (center d))
     (G : LineBundleClass Y → LineBundleClass X)
     (hPic : ∀ L : LineBundleClass Y, (mark c).symm (Additive.ofMul (pullback p (G L))) =
-      (mark d).symm (Additive.ofMul (pullback q L)))
+      (mark d).symm (Additive.ofMul (pullback q₀ L)))
     {f : Btor ⟶ D.subscheme} {g : Btor ⟶ E.subscheme} [f.IsOver S] [g.IsOver S]
-    (hf : f ≫ D.subschemeι = ι c ≫ p) (hg : g ≫ E.subschemeι = ι d ≫ q)
+    (hf : f ≫ D.subschemeι = ι c ≫ p) (hg : g ≫ E.subschemeι = ι d ≫ q₀)
     (hfs : f.IsOrientedCycleSubdivision C A) (act : DihedralGroup n)
     (hgs : g.IsOrientedCycleSubdivision C
       (if DihedralGroup.cycleOrientationSign act = -1 then B.reverse else B))
     (ρ : Φ.Ray)
     (hρ : p (prime[c] ρ).val = D.subschemeι (A.componentGenericPoint 0))
-    (hρ' : q (prime[d] ρ).val =
+    (hρ' : q₀ (prime[d] ρ).val =
       E.subschemeι (B.componentGenericPoint (DihedralGroup.cycleVertexPerm act 0))) :
     Nonempty (SignedTorelliPairIso (D := D) (E := E) A B G act) := by
   have : IsReduced D.subscheme :=
@@ -121,11 +123,15 @@ theorem exists_iso_of_eq_period_of_matching_picard_markings
     have : Smooth (X ↘ S) := SmoothOfRelativeDimension.smooth 2 _
     have : IsNoetherian X := isNoetherian_of_finiteType (X ↘ S)
     apply hT.isClosedPointTower.injective_pullback_toBase (X ↘ S)
-    apply (pullbackEquiv e.symm).injective
+    apply (pullbackEquiv (e ≪≫ (comparison[c]).symm).symm).injective
     apply Additive.ofMul.injective
-    apply (mark c).symm.injective
-    simpa only [pullbackEquiv_apply, Iso.symm_hom, pullback_comp, Category.assoc] using
-      (t.pullback_marking hΦ L).trans (hPic L).symm
+    apply (internalBlowupModelPicardMarking b s (center c) hΦ).symm.injective
+    have h := t.pullback_marking ℂ hΦ L
+    simp only [← pullback_comp (comparison[c]).hom, ← pullback_comp (comparison[d]).hom,
+      internalBlowupTowerComplexIso_marking_symm] at h
+    rw [← hPic L] at h
+    simpa only [pullbackEquiv_apply, Iso.symm_hom, Iso.trans_inv, Iso.symm_inv,
+      ← pullback_comp, Category.assoc, internalBlowupTowerComplexIso_marking_symm] using h
   obtain ⟨aB, haB⟩ := E.exists_iso_of_comap_eq_ker a D.subschemeι
     (haD.trans D.ker_subschemeι.symm)
   let : a.hom.IsOver S := ⟨haOver⟩
@@ -133,21 +139,48 @@ theorem exists_iso_of_eq_period_of_matching_picard_markings
     rw [E.over_eq_subschemeι_comp, reassoc_of% haB, haOver, D.over_eq_subschemeι_comp]⟩
   suffices hAction : aB.boundaryCycleAction A B = act from
     ⟨SignedTorelliPairIso.ofIsos a aB haB haPic hAction⟩
+  let d₀ := Φ.boundarySubschemeComplexIso h₀
+  let : PrestableFamily ((Φ.toricBoundaryIdeal ℂ h₀).subscheme ↘ S) :=
+    Φ.prestableFamily_of_boundaryIso ℂ d₀
+  let : d₀.symm.hom.IsOver S := inferInstanceAs (d₀.inv.IsOver S)
+  let C₀ := d₀.symm.mapNodalCycleNumbering C (q := fun x : Empty ↦ x.elim)
+  have hC₀ : d₀.hom.IsOrientedCycleSubdivision C₀ C := by
+    apply d₀.isOrientedCycleSubdivision_of_cycleOrientationSign_eq_one
+    have ht : d₀.boundaryCycleAction C₀ C = 1 := by
+      simpa only [Iso.symm_symm_eq] using
+        d₀.symm.boundaryCycleAction_symm_mapNodalCycleNumbering C (q := fun x : Empty ↦ x.elim)
+    rw [ht, map_one]
+  have hf₀ : (d₀.hom ≫ f) ≫ D.subschemeι = (model[c]).2.boundaryι ≫ (comparison[c]).hom ≫ p := by
+    rw [Category.assoc, hf, ← internalBlowupTowerComplexIso_boundaryι_assoc]
+  have hg₀ : (d₀.hom ≫ g) ≫ E.subschemeι = (model[d]).2.boundaryι ≫ (comparison[d]).hom ≫ q₀ := by
+    rw [Category.assoc, hg, ← internalBlowupTowerComplexIso_boundaryι_assoc]
+  have hρ₀ : ((comparison[c]).hom ≫ p)
+      (internalBlowupModelBoundaryPrimeEquiv hΦ b s (center c) ρ).val =
+      D.subschemeι (A.componentGenericPoint 0) := by
+    simpa only [Scheme.Hom.comp_apply, ← comparison_internalBlowupBoundaryPrimeEquiv_apply_val]
+      using hρ
+  have hρ₁ : ((comparison[d]).hom ≫ q₀)
+      (internalBlowupModelBoundaryPrimeEquiv hΦ b s (center d) ρ).val =
+      E.subschemeι (B.componentGenericPoint (DihedralGroup.cycleVertexPerm act 0)) := by
+    simpa only [Scheme.Hom.comp_apply, ← comparison_internalBlowupBoundaryPrimeEquiv_apply_val]
+      using hρ'
   cases act with
   | r j =>
     have hsign : (1 : ℤˣ) ≠ -1 := by decide
     simp only [DihedralGroup.cycleOrientationSign_r, ite_eq_right hsign] at hgs
-    simp only [DihedralGroup.cycleVertexPerm_r_apply, zero_add] at hρ'
-    exact boundaryCycleAction_of_translation_of_common_ray b s c d hΦ A B C
-      hf hg hfs hgs haB hc t.isLift t.commutes j ρ hρ hρ'
+    simp only [DihedralGroup.cycleVertexPerm_r_apply, zero_add] at hρ₁
+    exact boundaryCycleAction_of_translation_of_common_ray ℂ b s c d hΦ A B C₀
+      hf₀ hg₀ (hC₀.comp hfs) (hC₀.comp hgs) haB hc t.isLift t.commutes j ρ hρ₀ hρ₁
   | sr j =>
     simp only [DihedralGroup.cycleOrientationSign_sr, ite_true] at hgs
-    have hρ'' : q (prime[d] ρ).val = E.subschemeι (B.reverse.componentGenericPoint j) := by
+    have hρ'' : ((comparison[d]).hom ≫ q₀)
+        (internalBlowupModelBoundaryPrimeEquiv hΦ b s (center d) ρ).val =
+          E.subschemeι (B.reverse.componentGenericPoint j) := by
       simpa only [DihedralGroup.cycleVertexPerm_sr_apply, sub_zero,
         NodalCycleNumbering.componentGenericPoint_def, NodalCycleNumbering.reverse_component]
-        using hρ'
-    have h := boundaryCycleAction_of_translation_of_common_ray b s c d hΦ A B.reverse C
-      hf hg hfs hgs haB hc t.isLift t.commutes j ρ hρ hρ''
+        using hρ₁
+    have h := boundaryCycleAction_of_translation_of_common_ray ℂ b s c d hΦ A B.reverse C₀
+      hf₀ hg₀ (hC₀.comp hfs) (hC₀.comp hgs) haB hc t.isLift t.commutes j ρ hρ₀ hρ''
     have : (Iso.refl E.subscheme).hom.IsOver S := by
       rw [Iso.refl_hom]
       infer_instance

@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import Mathlib.Analysis.Complex.Polynomial.Basic
 public import QPainleve.Geometry.Toric.Fan.Picard.Complexity
 public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Contraction
 
@@ -346,7 +347,11 @@ theorem exists_toric_of_boundaryComplexity_zero [Nonempty Φ.cones]
       (Scheme.Hom.ker (internalBlowupTower b s c).2.boundaryι).support) :
     ∃ (Ψ : Fan i) (_ : Ψ.IsRegular) (hc' : Ψ.IsComplete) (g : Ψ.algebraicRealization ≅ X),
       g.hom ≫ X ↘ S = s[Ψ] ∧ (D.comap g.hom).radical = Ψ.boundaryIdeal hc'.nonempty_cones := by
-  have hlen := boundaryComplexity_eq_length_of_toricPresentation hΦ b s c hc hCartier hT e hD
+  obtain ⟨v, hv⟩ := exists_internalBlowupModel_iso_internalBlowupTower b s c
+  have hlen := boundaryComplexity_eq_length_of_toricPresentation ℂ hΦ b s c hc hCartier hT
+    (e ≪≫ v.symm) (by
+      simp only [Iso.trans_inv, Iso.symm_inv, comap_comp, support_comap, hD]
+      rw [← support_comap, hv])
   have hn : n = 0 := by omega
   subst n
   revert hD he e

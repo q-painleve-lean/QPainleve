@@ -127,8 +127,19 @@ def invert : ContractedToricFiber (h₀ := h₀) (opBasis b) s hΦ T.reverse (-o
     rw [MarkedSurface.invert_picardMarking]
     exact marked_pullback_invert p e (fun a ↦ hpic a) x
   · rw [MarkedSurface.invert_evaluation, p.evaluation_eq]
-    exact (contractedXEvaluation_reindex_swap b s c hΦ p.projection
-      (e.hom ≫ p.projection) rfl).symm
+    have := isIntegral_internalBlowupTower (opBasis b) s (centers(c⁻¹)) hΦ
+    have := isModification_internalBlowupTower_toBase b s (centers c) hΦ
+    let q := e.hom ≫ p.projection
+    change _ = contractedXEvaluation (opBasis b) s c⁻¹ hΦ
+      ((internalBlowupTowerComplexIso (opBasis b) s (centers(c⁻¹))).hom ≫ q)
+    apply Scheme.RationalMap.comp_left_injective q.toRationalMap
+    dsimp only
+    rw [comp_contractedXEvaluation_of_complexProjection, Scheme.RationalMap.comp_compHom]
+    have he : e.hom ≫ (tower(b,s,c)).2.toTower.toBase ≫ Φ.finiteFanSchemeComplexIso.inv =
+        (tower(opBasis b,s,c⁻¹)).2.toTower.toBase ≫ Φ.finiteFanSchemeComplexIso.inv := by
+      rw [← Category.assoc, hbase_forward]
+    simp only [q, comp_contractedXEvaluation_of_complexProjection_assoc, he,
+      xEvaluation_reindex_swap, Scheme.RationalMap.comp_compHom]
 
 /-- Inversion transports the contraction by the canonical identification of the
 ordered models. The marked surface itself is fixed. -/
