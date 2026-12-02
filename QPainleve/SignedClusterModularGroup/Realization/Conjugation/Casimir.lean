@@ -10,7 +10,7 @@ public import QPainleve.Algebra.Cluster.Word.RationalMap
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation
 
 import QPainleve.Algebra.Cluster.Word.Monomial
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Fan.Projectivity
 import QPainleve.SignedClusterModularGroup.Realization.ChargeKernel.Transport
 import QPainleve.SignedClusterModularGroup.Realization.NodalFiber
 import QPainleve.SignedClusterModularGroup.Realization.Orthogonal
@@ -60,7 +60,7 @@ local instance instPrestableCasimirToricBoundary (Q : CompleteToricPresentation 
 
 local instance (Q : CompleteToricPresentation i b r L γ) :
     Q.fan.algebraicRealization.IsProjectiveOver ℂ :=
-    Q.fan.isProjectiveOver_algebraicRealization_of_isComplete Q.regular Q.complete b
+  Q.fan.isProjectiveOver_algebraicRealization_of_isComplete Q.regular Q.complete b
 
 local instance (Q : CompleteToricPresentation i b r L γ) :
     SmoothOfRelativeDimension 2 (Q.fan.algebraicRealization ↘ S) :=

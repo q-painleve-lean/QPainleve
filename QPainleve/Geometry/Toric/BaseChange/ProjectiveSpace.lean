@@ -11,6 +11,7 @@ public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.SymmetricAlgebra
 public import TauCeti.Geometry.Toric.Algebraic.Fan.ProjectiveSpace.Coordinates
 public import TauCeti.LinearAlgebra.SymmetricAlgebra.Grading
 public import TauCeti.RingTheory.GradedAlgebra.HomogeneousLocalization.Basic
+import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
 import TauCeti.RingTheory.Localization.Away.Basic
 
 /-!
@@ -497,12 +498,9 @@ cone. -/
 private theorem exists_affineChartι_projectiveSpaceMaximalCone_apply_eq
     (x : (projectiveSpace b hi).finiteFanScheme R) :
     ∃ k y, (projectiveSpace b hi).affineChartι R (projectiveSpaceMaximalCone b hi k) y = x := by
-  obtain ⟨σ, y, rfl⟩ := (projectiveSpace b hi).exists_affineChartι_apply_eq R x
-  obtain ⟨k, hk⟩ := exists_le_projectiveSpaceCone_compl b hi σ.property
-  have hσk := (projectiveSpace b hi).isFaceOf_of_le (projectiveSpaceMaximalCone b hi k).property
-      σ.property hk
-  exact ⟨k, faceAffineChartMap R _ hσk y, by
-    rw [← Scheme.Hom.comp_apply, faceAffineChartMap_comp_affineChartι R]⟩
+  exact (projectiveSpace b hi).exists_mem_range_affineChartι_of_forall_le R
+    (projectiveSpaceMaximalCone b hi)
+    (fun σ ↦ exists_le_projectiveSpaceCone_compl b hi σ.property) x
 
 /-- A point of the chart of the maximal cone omitting `k` that lies over the standard open
 `D₊(X_l)` lies in the chart of the maximal cone omitting `l`: it lies in the chart of the

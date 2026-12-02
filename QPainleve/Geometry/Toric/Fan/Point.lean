@@ -10,8 +10,9 @@ public import QPainleve.Geometry.Toric.BaseChange.Point.Basic
 public import QPainleve.Geometry.Toric.Fan.Scheme
 public import TauCeti.Geometry.Toric.Algebraic.Fan.Over
 public import TauCeti.Geometry.Toric.Analytic.Cone.Orbit.Basic
-import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.AlgebraicGeometry.IdealSheaf.ClosedImmersion
+import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
+import TauCeti.AlgebraicGeometry.RationalPoint.Basic
 
 /-!
 # Distinguished points of fan schemes
@@ -85,16 +86,6 @@ theorem distinguishedSection_comp_finiteFanSchemeComplexIso_hom (σ : Φ.cones) 
   rw [← Φ.distinguishedPointHom_comp_finiteFanSchemeComplexIso_inv,
     Category.assoc, Iso.inv_hom_id, Category.comp_id]
 
-/-- The comparison isomorphism sends the distinguished closed point of a cone chart
-to the corresponding point of the complex realization. -/
-theorem finiteFanSchemeComplexIso_hom_distinguishedSection (σ : Φ.cones) :
-    Φ.finiteFanSchemeComplexIso.hom
-        (Φ.distinguishedSection (R := ℂ) σ (IsLocalRing.closedPoint ℂ)) =
-      Φ.distinguishedPointHom σ (IsLocalRing.closedPoint ℂ) := by
-  change (Φ.distinguishedSection (R := ℂ) σ ≫ Φ.finiteFanSchemeComplexIso.hom)
-    (IsLocalRing.closedPoint ℂ) = _
-  rw [Φ.distinguishedSection_comp_finiteFanSchemeComplexIso_hom]
-
 /-- The comparison isomorphism pulls the distinguished point ideal back to the
 ideal of the distinguished section. -/
 theorem comap_ker_distinguishedPointHom (σ : Φ.cones) :
@@ -108,16 +99,9 @@ theorem comap_ker_distinguishedPointHom (σ : Φ.cones) :
 theorem distinguishedPointHom_mem_range_affineToricChartι_iff (σ τ : Φ.cones)
     (x : Spec (.of ℂ)) :
     Φ.distinguishedPointHom σ x ∈ Set.range (Φ.affineToricChartι τ) ↔ σ ≤ τ := by
-  let e := Φ.finiteFanSchemeComplexIso
-  have hchart : e.hom '' Set.range (Φ.affineChartι ℂ τ) =
-      Set.range (Φ.affineToricChartι τ) := by
-    rw [← Set.range_comp]
-    change Set.range (Φ.affineChartι ℂ τ ≫ e.hom) = _
-    rw [Φ.affineChartι_finiteFanSchemeComplexIso_hom]
-    rw [Scheme.Hom.comp_base, TopCat.coe_comp,
-      (affineToricSchemeIsoAddMonoidAlgebraSpec Φ.lattice τ).inv.left.surjective.range_comp]
   rw [← Φ.distinguishedSection_comp_finiteFanSchemeComplexIso_hom, Scheme.Hom.comp_apply,
-    ← hchart, e.hom.isOpenEmbedding.injective.mem_set_image]
+    ← Φ.finiteFanSchemeComplexIso_hom_image_range_affineChartι,
+    Φ.finiteFanSchemeComplexIso.hom.isOpenEmbedding.injective.mem_set_image]
   exact Φ.distinguishedSection_mem_range_affineChartι_iff σ τ x
 
 /-- The distinguished point is a section of the toric structure morphism. -/
@@ -137,10 +121,9 @@ theorem isClosedImmersion_distinguishedPointHom (σ : Φ.cones) :
 /-- The distinguished point of a cone is closed. -/
 theorem isClosed_singleton_distinguishedPoint (σ : Φ.cones) :
     IsClosed ({Φ.distinguishedPointHom σ (IsLocalRing.closedPoint ℂ)} :
-      Set Φ.algebraicRealization) := by
-  rw [← Φ.finiteFanSchemeComplexIso_hom_distinguishedSection, ← Set.image_singleton]
-  exact Φ.finiteFanSchemeComplexIso.hom.isClosedEmbedding.isClosedMap _
-    (Φ.isClosed_singleton_distinguishedSection ℂ σ)
+      Set Φ.algebraicRealization) :=
+  TauCeti.AlgebraicGeometry.isClosed_singleton_of_section
+    (Φ.distinguishedPointHom_comp_algebraicRealizationStructureMap σ)
 
 end TauCeti.Toric.Fan
 

@@ -66,18 +66,16 @@ theorem IsSubdivision.toric_blowup_tower_snoc (H : Ψ.IsSubdivision Φ)
       g.hom ≫ (T.snoc I).toBase = (F.trans H).toFanHom.finiteFanSchemeHom k ∧
         HasToricExceptionalClasses k Φ Ω (T.snoc I) g.hom := by
   intro Ω h₀ F g hg hlast hclasses
-  have hmarks := T.exceptionalClass_snoc_pullback I e.hom g.hom _ hg
   refine ⟨?_, fun j ↦ Fin.lastCases ?_ (fun j ↦ ?_) j⟩
   · rw [toBase_snoc, ← Category.assoc, hg, Category.assoc, he,
       ← FanHom.finiteFanSchemeHom_comp, ← IsSubdivision.toFanHom_trans F H]
   · refine ⟨Ψ, hΨ, σ, hσ, H, IsSubdivision.refl _, ?_⟩
-    simpa only [IsSubdivision.toFanHom_refl, FanHom.finiteFanSchemeHom_id,
-      LineBundleClass.pullback_id, Fin.snoc_last, hlast] using congrFun hmarks (Fin.last n)
+    rwa [exceptionalClass_snoc_last, ← blowupExceptionalClass_def, IsSubdivision.toFanHom_refl,
+      FanHom.finiteFanSchemeHom_id, LineBundleClass.pullback_id]
   · obtain ⟨Δ, hΔ, τ, hτ, hΔΦ, G, hclass⟩ := hclasses j
     refine ⟨Δ, hΔ, τ, hτ, hΔΦ, F.trans G, ?_⟩
-    have hj := congrFun hmarks j.castSucc
-    simp only [Fin.snoc_castSucc] at hj
-    rwa [hclass, LineBundleClass.pullback_comp, ← FanHom.finiteFanSchemeHom_comp,
-      ← IsSubdivision.toFanHom_trans F G] at hj
+    rw [exceptionalClass_snoc_castSucc, LineBundleClass.pullback_comp, hg,
+      ← LineBundleClass.pullback_comp, hclass, LineBundleClass.pullback_comp,
+      ← FanHom.finiteFanSchemeHom_comp, ← IsSubdivision.toFanHom_trans F G]
 
 end TauCeti.Toric.Fan

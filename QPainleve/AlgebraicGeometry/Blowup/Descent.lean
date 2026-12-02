@@ -10,6 +10,7 @@ public import Mathlib.RingTheory.RegularLocalRing.Defs
 public import TauCeti.AlgebraicGeometry.Blowup.IdealSheaf
 import Mathlib.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
 import QPainleve.AlgebraicGeometry.Blowup.Point.Cohomology
+import QPainleve.Data.Set.Function
 import TauCeti.AlgebraicGeometry.Blowup.Restriction
 import TauCeti.AlgebraicGeometry.Descent.Contraction
 import TauCeti.AlgebraicGeometry.Morphisms.Epi
@@ -76,20 +77,14 @@ theorem factorsThrough_blowupToBase_point_iff (hp : IsClosed ({p} : Set X))
       exact hz
     exact hh ((hpoint x).trans (hpoint y).symm)
   · intro hh x y hxy
-    by_cases hx : πₚ x = p
-    · obtain ⟨x', rfl⟩ : x ∈ Set.range (Eₚ).subschemeι := hE.symm ▸ hx
-      obtain ⟨y', rfl⟩ : y ∈ Set.range (Eₚ).subschemeι := hE.symm ▸ (hxy.symm.trans hx)
-      simpa only [Scheme.Hom.comp_apply] using
-        hh (Set.mem_range_self x') (Set.mem_range_self y')
-    · have hs : ((Iₚ).support : Set X) = {p} := by
-        rw [coe_support_vanishingIdeal, Closeds.coe_mk]
-        exact hp.closure_eq
-      have hmem {z : (Iₚ).blowup} (hz : πₚ z ≠ p) :
-          z ∈ πₚ ⁻¹' ((Iₚ).support : Set X)ᶜ := by
-        rw [hs, Set.mem_preimage, Set.mem_compl_iff, Set.mem_singleton_iff]
-        exact hz
-      exact congrArg h ((Iₚ).injOn_blowupToBase_compl_support
-        (hmem hx) (hmem (hxy ▸ hx)) hxy)
+    have hinj := (Iₚ).injOn_blowupToBase_compl_support
+    have hs : ((Iₚ).support : Set X) = {p} := (coe_support_vanishingIdeal _).trans hp.closure_eq
+    rw [hs] at hinj
+    apply hinj.eq_of_apply_eq_of_mem_imp h hxy
+    intro hx
+    obtain ⟨x', rfl⟩ : x ∈ Set.range (Eₚ).subschemeι := hE.symm ▸ hx
+    obtain ⟨y', rfl⟩ : y ∈ Set.range (Eₚ).subschemeι := hE.symm ▸ (hxy.symm.trans hx)
+    simpa only [Scheme.Hom.comp_apply] using hh (Set.mem_range_self x') (Set.mem_range_self y')
 
 section RegularPoint
 

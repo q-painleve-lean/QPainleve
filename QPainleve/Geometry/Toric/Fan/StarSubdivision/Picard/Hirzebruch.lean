@@ -9,7 +9,7 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.Picard
 public import QPainleve.Geometry.Toric.Fan.Picard.Hirzebruch
 public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Hirzebruch
 
-import QPainleve.Geometry.Toric.Fan.Point.Blowup
+import QPainleve.Geometry.Toric.BaseChange.Point.Blowup.Complex
 import Mathlib.Tactic.Module
 import QPainleve.Geometry.Toric.Fan.StarSubdivision.Picard
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Pullback
@@ -168,7 +168,7 @@ theorem exists_hirzebruch_toric_elementary_transform_picard_coordinates
           pullback g'.hom ((tower[I[τ]]).picardHom
             ((a + b₀ + c) • C' 0 + b₀ • C' 1, fun _ ↦ -b₀ - c)).toMul := by
   obtain ⟨Ψ, F, hΨ, hF, hc', hcF, d, σ', τ, s, t, g₀, g₀', a, f,
-    hσ', hd₀, hd₁, hrays', ha, hf, hg₀, hg₀', hE₀, hE₀', -, -, -, hstar, hstar', hτ⟩ :=
+    hσ', hd₀, hd₁, hrays', ha, hf, hg₀, hg₀', hE₀, hE₀', -, hstar, hstar', hτ⟩ :=
     exists_blowup_span_hirzebruch_toric_elementary_transformation ℂ b hΦ hc e hrays
   have hsame : σ' = σ := Subtype.ext (hσ'.trans hσ.symm)
   subst σ'

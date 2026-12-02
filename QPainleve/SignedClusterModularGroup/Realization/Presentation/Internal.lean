@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Fan.Picard.StrictTransform
-public import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+public import QPainleve.Geometry.Toric.Fan.Projectivity
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation
 public import QPainleve.SignedClusterModularGroup.Realization.Tropical
 
@@ -60,7 +60,7 @@ local instance instPrestableInternalModelToricBoundary :
 
 local notation "X" => Q.fan.algebraicRealization
 local instance : (X).IsProjectiveOver ℂ :=
-    Q.fan.isProjectiveOver_algebraicRealization_of_isComplete Q.regular Q.complete b
+  Q.fan.isProjectiveOver_algebraicRealization_of_isComplete Q.regular Q.complete b
 
 local instance : SmoothOfRelativeDimension 2 (X ↘ S) :=
   (Fan.algebraicRealization_over Q.fan).symm ▸

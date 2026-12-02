@@ -8,7 +8,7 @@ module
 import Mathlib.Analysis.Complex.Polynomial.Basic
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.Induction.Step
 
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Fan.Projectivity
 import QPainleve.SignedClusterModularGroup.SarkisovDegree.Path.Corner
 import QPainleve.SignedClusterModularGroup.SarkisovDegree.SectionContraction
 
@@ -98,8 +98,7 @@ theorem exists_sarkisov_path_of_quadric_corner
   let := hOver
   let := hSmooth
   let := hIntegral
-  let : X[Φ].IsProjectiveOver ℂ :=
-    Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
+  let : X[Φ].IsProjectiveOver ℂ := Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
   let : Smooth (Y ↘ S) := SmoothOfRelativeDimension.smooth 2 _
   let : T.toBase.IsOver S := ⟨rfl⟩
   let : IsModification T.toBase := hT.isModification_of_smoothOfRelativeDimension_two f[Φ]
