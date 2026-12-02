@@ -151,9 +151,6 @@ private theorem exists_endpoint_rotation (hΔ : Δ.IsRegular)
   have hzero : (leftBoundary ≫ p.boundaryMap) (U.componentGenericPoint l) =
       M.cycle.componentGenericPoint 0 := by
     rw [Scheme.Hom.comp_apply, hl, p.component_zero]
-  have : (gD).inv.IsOver S := by
-    simp only [Iso.trans_inv, Iso.symm_inv]
-    infer_instance
   exact ⟨j, (E.boundaryCycleAction_eq_r_iff_of_common_subdivision M.cycle M'.cycle U
     (hleft.comp p.orientedSubdivision) (hright.comp q.orientedSubdivision) hcomm hzero j).mpr
     (hpoint _ hl), hpoint⟩
