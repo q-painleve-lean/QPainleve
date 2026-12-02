@@ -552,12 +552,8 @@ private theorem exists_range_starSubdivisionChart {σ : PointedCone ℝ V}
     (x : (Fan.starSubdivision hi (allRays hσ) hσ).finiteFanScheme k) :
     ∃ j, x ∈ Set.range ((Fan.starSubdivision hi (allRays hσ) hσ).affineChartι k
       (starSubdivisionChart hi hσ e j)) := by
-  let F := Fan.starSubdivision hi (allRays hσ) hσ
-  obtain ⟨κ, y, rfl⟩ := F.exists_affineChartι_apply_eq k x
-  obtain ⟨j, hj⟩ := exists_le_starSubdivisionChart hi hσ e κ
-  let h := F.isFaceOf_of_le (starSubdivisionChart hi hσ e j).property κ.property hj
-  refine ⟨j, faceAffineChartMap k hi h y, ?_⟩
-  rw [← Scheme.Hom.comp_apply, Fan.faceAffineChartMap_comp_affineChartι k]
+  exact (Fan.starSubdivision hi (allRays hσ) hσ).exists_mem_range_affineChartι_of_forall_le k
+    (starSubdivisionChart hi hσ e) (exists_le_starSubdivisionChart hi hσ e) x
 
 private theorem iSup_opensRange_reesChartMap :
     (⨆ j, (reesChartMap hi b k j).opensRange) = ⊤ := by

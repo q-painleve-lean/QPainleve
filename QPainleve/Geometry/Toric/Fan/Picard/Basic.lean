@@ -60,8 +60,7 @@ theorem uniqueFactorizationMonoid_stalk_algebraicRealization (Φ : Fan i) (hΦ :
     let e := AddMonoidAlgebra.toMultiplicativeAlgEquiv ℂ ℂ (dualSemigroup Φ.lattice σ.val)
     e.toMulEquiv.uniqueFactorizationMonoid
       ((isRegular_iff.1 hΦ σ.val σ.property).uniqueFactorizationMonoid_affineChartRing ℂ Φ.lattice)
-  exact (asIso ((Φ.affineToricChartι σ).stalkMap y)).commRingCatIsoToRingEquiv.toMulEquiv.symm
-    |>.uniqueFactorizationMonoid (uniqueFactorizationMonoid_stalk_Spec R y)
+  exact (Φ.affineToricChartι σ).uniqueFactorizationMonoid_stalk_of_affineChart y
 
 end Fan
 

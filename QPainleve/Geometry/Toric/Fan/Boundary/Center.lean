@@ -17,6 +17,7 @@ public import TauCeti.AlgebraicGeometry.IdealSheaf.Over
 public import TauCeti.Geometry.Toric.Algebraic.IntegralModel
 import Mathlib.RingTheory.Spectrum.Prime.RingHom
 import QPainleve.Algebra.MonoidAlgebra.Smooth
+import QPainleve.AlgebraicGeometry.Morphisms.Smooth.Affine
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import TauCeti.Algebra.Bialgebra.MonoidAlgebra.Equiv
 import TauCeti.AlgebraicGeometry.Curves.SingularLocus.Smooth
@@ -356,19 +357,14 @@ theorem smoothOfRelativeDimension_orbitToBoundary (hdim : Module.finrank ℤ N =
     SmoothOfRelativeDimension 1
       (ρ.orbitToBoundary hdim hm hprim ≫ (Φ.boundaryIdeal ⟨ρ.toCone⟩).subschemeι ≫
         Φ.algebraicRealizationStructureMap) := by
-  rw [orbitToBoundary_comp_algebraicRealizationStructureMap,
-    HasRingHomProperty.Spec_iff (P := @SmoothOfRelativeDimension 1)
-    (Q := RingHom.Locally (@RingHom.IsStandardSmoothOfRelativeDimension 1)),
-    CommRingCat.hom_ofHom]
-  apply RingHom.locally_of RingHom.isStandardSmoothOfRelativeDimension_respectsIso
-  rw [RingHom.isStandardSmoothOfRelativeDimension_algebraMap (n := 1)]
+  rw [orbitToBoundary_comp_algebraicRealizationStructureMap]
   have hSmooth := AddMonoidAlgebra.isStandardSmoothOfRelativeDimension_finsupp_int ℂ (Fin 1)
   rw [Nat.card_fin] at hSmooth
   let e : (Fin 1 →₀ ℤ) ≃+ ℤ := Finsupp.uniqueAddEquiv 0
   have hLaurent : Algebra.IsStandardSmoothOfRelativeDimension 1 ℂ (LaurentPolynomial ℂ) :=
     Algebra.IsStandardSmoothOfRelativeDimension.of_algEquiv 1
       (AddMonoidAlgebra.domCongr ℂ ℂ e)
-  exact hLaurent
+  exact smoothOfRelativeDimension_spec_algebraMap 1 ℂ (LaurentPolynomial ℂ)
 
 /-- The binomial point on the boundary lies in the open ray orbit. -/
 theorem range_binomialCenterOnBoundary_subset_range_orbitToBoundary
