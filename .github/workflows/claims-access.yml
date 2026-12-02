@@ -84,10 +84,10 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
 
       - name: Prepare pinned shared tools
-        uses: q-painleve-lean/TauCetiTools/.github/actions/setup@de4404a654c96696b8d2b4e84c2431979d8d7c59
+        uses: q-painleve-lean/TauCetiTools/.github/actions/setup@cfe582288443de04b8fb85998672991eeab25689
         with:
           tools-repository: q-painleve-lean/TauCetiTools
-          tools-ref: de4404a654c96696b8d2b4e84c2431979d8d7c59
+          tools-ref: cfe582288443de04b8fb85998672991eeab25689
           project-directory: .
           source-mirror-enabled: false
       - name: Reconcile access and sweep dead leases
