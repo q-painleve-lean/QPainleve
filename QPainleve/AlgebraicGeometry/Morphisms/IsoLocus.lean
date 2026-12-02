@@ -7,7 +7,6 @@ module
 
 public import Mathlib.AlgebraicGeometry.Morphisms.QuasiFinite
 public import Mathlib.AlgebraicGeometry.Morphisms.Separated
-public import Mathlib.AlgebraicGeometry.Morphisms.UniversallyClosed
 public import TauCeti.AlgebraicGeometry.Morphisms.IsoLocus
 public import TauCeti.AlgebraicGeometry.Scheme.Regular.Scheme
 
@@ -17,7 +16,7 @@ import QPainleve.AlgebraicGeometry.Morphisms.Separated
 /-!
 # Isomorphism loci of scheme morphisms
 
-For a surjective first map and a separated, universally closed second map with reduced
+For a surjective first map and a separated second map with reduced
 intermediate scheme, the centre of their composite is the union of the second centre and
 the image of the first. Over its isomorphism locus, a morphism is injective, induces
 isomorphisms on stalks, preserves codimension, and is quasi-finite. A regular source gives
@@ -88,11 +87,11 @@ theorem centre_comp_subset (f : X ⟶ Y) (g : Y ⟶ Z) :
   refine (f ≫ g).mem_isoLocus_iff.mpr ⟨U, hU, ?_⟩
   exact (morphismRestrict_comp f g U).symm ▸ IsIso.comp_isIso' hfIso hgIso
 
-/-- For a surjective first map and a separated, universally closed second map, the centre of
+/-- For a surjective first map and a separated second map, the centre of
 the composite is the union of the second centre and the image of the first, provided the
 intermediate scheme is reduced. -/
 theorem centre_comp (f : X ⟶ Y) (g : Y ⟶ Z) [Surjective f] [IsReduced Y]
-    [IsSeparated g] [UniversallyClosed g] :
+    [IsSeparated g] :
     (f ≫ g).centre = g.centre ∪ g '' f.centre := by
   refine Set.Subset.antisymm (centre_comp_subset f g) (Set.compl_subset_compl.mp ?_)
   intro z hz
