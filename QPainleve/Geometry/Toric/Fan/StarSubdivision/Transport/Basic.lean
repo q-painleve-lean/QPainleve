@@ -7,6 +7,8 @@ module
 
 public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Nodal
 
+import QPainleve.AlgebraicGeometry.IdealSheaf.Restriction
+import QPainleve.AlgebraicGeometry.IdealSheaf.VanishingIdeal
 import QPainleve.Geometry.Toric.BaseChange.Boundary.Subdivision
 
 /-!
@@ -50,15 +52,15 @@ theorem exists_toric_subdivision_of_nodal_boundary_tower_of_iso
   obtain ⟨Ψ, hreg, H, t, ht, -⟩ :=
     exists_toric_subdivision_of_nodal_boundary_tower k hΦ hc hN (hT.transport q hq hD)
   let r := t ≪≫ P.iso.symm
-  have hr : r.hom ≫ T.toBase = H.toFanHom.finiteFanSchemeHom k ≫ q.hom := by
+  have hr : r.hom ≫ T.toBase ≫ q.inv = H.toFanHom.finiteFanSchemeHom k := by
     have hbase : P.tower.toBase = P.iso.inv ≫ T.toBase ≫ q.inv :=
       P.iso.eq_inv_comp.mpr P.isLift.hom_toBase
-    apply (cancel_mono q.inv).mp
-    simpa only [r, Iso.trans_hom, Iso.symm_hom, Category.assoc, Iso.hom_inv_id,
-      Category.comp_id, ← hbase] using ht
-  refine ⟨Ψ, hreg, H.isComplete_iff.mpr hc, H, r, hr, ?_⟩
-  rw [← radical_comap_of_isOpenImmersion, ← comap_comp, hr, comap_comp,
-    ← vanishingIdeal_support, support_comap, hD, ← support_comap, vanishingIdeal_support,
-    H.radical_comap_toricBoundaryIdeal k _ hc.nonempty_cones]
+    simpa only [r, Iso.trans_hom, Iso.symm_hom, Category.assoc, ← hbase] using ht
+  refine ⟨Ψ, hreg, H.isComplete_iff.mpr hc, H, r, q.comp_inv_eq.mp (by rwa [Category.assoc]), ?_⟩
+  have hrad : D.radical = ((Φ.toricBoundaryIdeal k hc.nonempty_cones).comap q.inv).radical :=
+    radical_eq_of_support_comap_eq q.hom (by
+      simpa only [← comap_comp, Iso.hom_inv_id, comap_id] using hD)
+  rw [← radical_comap_radical D, hrad, radical_comap_radical, ← comap_comp]
+  exact H.radical_comap_toricBoundaryIdeal_of_iso k _ hc.nonempty_cones _ r hr
 
 end TauCeti.Toric.Fan
