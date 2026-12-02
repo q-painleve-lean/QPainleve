@@ -108,8 +108,7 @@ theorem markedExceptionalSpan_eq_span_compl_survivingRays :
     rw [internalBlowupTower_eq_alongBoundary]
     intro _ f hf
     exact markedExceptionalSpan_eq_span_contractedRays hΦ d₂ s m hm hprim c _
-      (fun j ↦ by
-        rw [comapEffectiveCartier_val, ← map_hom_eq_comap_inv, Ray.internalCenter_val, map_ker])
+      (fun j ↦ (s j).comapEffectiveCartier_internalCenter_val b (c j) _)
       hT f hf
   rw [hspan (hU c) e hD]
   congr 2

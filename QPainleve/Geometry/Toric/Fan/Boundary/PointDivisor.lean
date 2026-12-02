@@ -88,8 +88,7 @@ theorem Ray.eulerDegree_pullback_internalCenter (ρ : Φ.Ray)
   let : IsProper ((Φ.rayDivisorIdeal k hΦ τ).subscheme ↘ Spec (.of k)) := by
     rw [← CategoryTheory.comp_over (τ.boundaryComponentι k hΦ) (Spec (.of k))]
     infer_instance
-  have := τ.isCurveOver_boundaryComponent k hΦ hdim (b.detDualEquiv_self _)
-    (τ.surjective_detCharacter b)
+  have := τ.isCurveOver_boundaryComponent k hΦ hdim
   by_cases h : ρ = τ
   · subst τ
     rw [ite_eq_left rfl]

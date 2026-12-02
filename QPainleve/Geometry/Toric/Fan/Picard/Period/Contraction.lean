@@ -276,8 +276,7 @@ theorem exists_iso_of_signed_boundary_period_of_toric_contractions
       (fun j ↦ b₀.detDualEquiv_self _) (fun j ↦ (r₀ j).surjective_detCharacter b₀) c₀
       (fun j ↦ comapEffectiveCartier (Φ.boundarySubschemeComplexIso inferInstance).inv
         ((r₀ j).internalCenter b₀ (c₀ j)))
-      (fun j ↦ by
-        rw [comapEffectiveCartier_val, ← map_hom_eq_comap_inv, Ray.internalCenter_val, map_ker])
+      (fun j ↦ (r₀ j).comapEffectiveCartier_internalCenter_val b₀ (c₀ j) _)
       hT a ha
   let := hperf e.symm (by simpa only [Iso.symm_inv] using hp₀)
   exact exists_iso_of_signed_boundary_period_of_toric_presentations hΦ hΨ b₀ b₁ r₀ r₁ χ χ' C₀ C₁

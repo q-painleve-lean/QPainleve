@@ -74,8 +74,7 @@ variable {N N' V V' : Type} [AddCommGroup N] [AddCommGroup N']
 
 local notation "t" σ:arg => e.rayEquiv ∘ s ∘ σ
 local notation "φ" => e.toFanHom.algebraicMap
-local notation "dBoundary" h:arg => (Iso.symm (Φ.boundarySubschemeComplexIso h₀) ≪≫
-  e.boundaryIso ℂ h₀ h ≪≫ Ψ.boundarySubschemeComplexIso h)
+local notation "dBoundary" h:arg => (FanEquiv.algebraicBoundaryIso e h₀ h)
 
 /-- A determinant-preserving fan equivalence and an order-preserving matching of
 coincident centers transport the strict boundary and all total exceptional coordinates. -/

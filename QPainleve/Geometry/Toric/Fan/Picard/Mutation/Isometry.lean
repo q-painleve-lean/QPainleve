@@ -167,13 +167,13 @@ local notation "δ[" ρ "," τ "]" => (ite (ρ = τ) (1 : ℤ) 0)
 
 omit hproj in
 open Classical in
-private theorem positiveCharacter_wall {prev ρ next : Φ.Ray}
+private theorem positiveCharacter_wall {prev ρ next : Φ.Ray} {a : ℤ}
     (hprev : b.detDualEquiv ρ.primitiveGenerator prev.primitiveGenerator = -1)
     (hnext : b.detDualEquiv ρ.primitiveGenerator next.primitiveGenerator = 1)
     (hcone₁ : ∃ σ : Φ.cones, ρ.toCone ≤ σ ∧ prev.toCone ≤ σ)
     (hcone₂ : ∃ σ : Φ.cones, ρ.toCone ≤ σ ∧ next.toCone ≤ σ)
-    (hwall : prev.primitiveGenerator + d ρ • ρ.primitiveGenerator + next.primitiveGenerator = 0) :
-    f prev + d ρ * f ρ + f next = δ[ρ,p] + δ[ρ,q] := by
+    (hwall : prev.primitiveGenerator + a • ρ.primitiveGenerator + next.primitiveGenerator = 0) :
+    f prev + a * f ρ + f next = δ[ρ,p] + δ[ρ,q] := by
   have hne := pivot_ne_opposite p hop
   have hzero : m v = 0 := by simp only [LinearMap.neg_apply, b.detDualEquiv_self, neg_zero]
   by_cases hρ : ρ = p
@@ -204,7 +204,7 @@ private theorem rayBoundarySelfIntersection_mutation (ρ : Φ.Ray) :
     d' (r ρ) = d ρ - δ[ρ,p] + δ[ρ,q] := by
   obtain ⟨prev, next, hprev, hnext, hneigh, hwall, hshift⟩ :=
     mutationWallRelation b p hop hΦ hc ρ
-  have hsum := positiveCharacter_wall b p hop hΦ hc hprev hnext
+  have hsum := positiveCharacter_wall b p hop hprev hnext
     ((hneigh prev).mpr (Or.inl rfl)).2 ((hneigh next).mpr (Or.inr rfl)).2 hwall
   have hz : m v = 0 := by simp only [LinearMap.neg_apply, b.detDualEquiv_self, neg_zero]
   have inject (τ : Φ.Ray) := τ.isPrimitiveGenerator.isPrimitive.zsmul_left_injective
@@ -274,7 +274,7 @@ private theorem intersection_mutationFiberClass_ray (ρ : Φ.Ray) :
       Φ.classIntersectionNumber_rayDivisors_finiteFanSchemeComplexIso hΦ b] using hn
   dsimp only
   rw [mutationFiberClass_eq_positiveCharacter, intersectionBilinForm_apply, hpair]
-  exact positiveCharacter_wall b p hop hΦ hc hprev hnext hconePrev hconeNext hwall
+  exact positiveCharacter_wall b p hop hprev hnext hconePrev hconeNext hwall
 
 include hop hc hproj in
 open Classical in

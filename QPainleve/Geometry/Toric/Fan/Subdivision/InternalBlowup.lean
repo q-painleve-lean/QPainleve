@@ -66,10 +66,8 @@ theorem exists_isPullback_internalBlowupTower {n : ℕ} (ρ : Fin n → Ψ.Ray) 
         (b.detDualEquiv_self _) ((ρ j).surjective_detCharacter b) (c j)
   let C (j : Fin n) := comapEffectiveCartier e.inv ((ρ j).internalCenter b (c j))
   let C' (j : Fin n) := comapEffectiveCartier e'.inv ((h.liftRay (ρ j)).internalCenter b (c j))
-  have he (j : Fin n) : (C j).val = (s j).ker := by
-    rw [comapEffectiveCartier_val, Ray.internalCenter_val, ← map_hom_eq_comap_inv, map_ker]
-  have he' (j : Fin n) : (C' j).val = (s' j).ker := by
-    rw [comapEffectiveCartier_val, Ray.internalCenter_val, ← map_hom_eq_comap_inv, map_ker]
+  have he (j : Fin n) := (ρ j).comapEffectiveCartier_internalCenter_val b (c j) e
+  have he' (j : Fin n) := (h.liftRay (ρ j)).comapEffectiveCartier_internalCenter_val b (c j) e'
   have hC (j : Fin n) : (s j).ker.IsEffectiveCartier := he j ▸ (C j).property
   have hC' (j : Fin n) : (s' j).ker.IsEffectiveCartier := he' j ▸ (C' j).property
   have hi (j : Fin n) :

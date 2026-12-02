@@ -63,10 +63,7 @@ private theorem exists_coordinates_of_orderedFactorization (b : Module.Basis (Fi
   let := hc.nonempty_cones
   let a (j : Fin m) := F.center j ≫ d.inv
   let e := Ψ.boundarySubschemeComplexIso hc.nonempty_cones
-  have he : e.hom ≫ ((Ψ.boundaryIdeal hc.nonempty_cones).subschemeι ≫ s[Ψ]) =
-      (Ψ.toricBoundaryIdeal ℂ hc.nonempty_cones).subschemeι ≫ Ψ.finiteFanSchemeToSpec ℂ := by
-    rw [← Category.assoc, Ψ.boundarySubschemeComplexIso_hom_subschemeι,
-      Category.assoc, Ψ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap]
+  have he := comp_over e.hom (Spec (.of ℂ))
   have H (j : Fin m) : ∃ (ρ : Ψ.Ray) (u : ℂˣ),
       (center[Ψ,b,ρ,u,inferInstance]).val = (a j).ker := by
     obtain ⟨hred, ⟨y⟩, hsingle⟩ := h.center_is_reduced_point j
@@ -204,8 +201,8 @@ theorem exists_toric_internal_factorization_with_binomial_centers
   have : IsClosedImmersion p := inferInstanceAs
     (IsClosedImmersion (p₀ ≫ (Ψ.boundarySubschemeComplexIso inferInstance).hom))
   have hk : (a j).ker = p.ker := by
-    rw [(hcenter j).1, comapEffectiveCartier_val, ← map_hom_eq_comap_inv,
-      Ray.internalCenter_val, map_ker]
+    rw [(hcenter j).1]
+    exact (ρ j).comapEffectiveCartier_internalCenter_val b (z j) _
   have := IsClosedImmersion.isIso_lift (a j) p hk
   let d := asIso (IsClosedImmersion.lift (a j) p hk.le)
   have hd : d.hom ≫ a j = p := IsClosedImmersion.lift_fac _ _ _

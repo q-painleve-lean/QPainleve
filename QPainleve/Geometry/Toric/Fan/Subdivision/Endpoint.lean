@@ -99,8 +99,7 @@ theorem exists_iso_of_matching_toric_models_of_latticeEquiv
       (hΔΦ.boundaryMap inferInstance hΦ₀ ≫ (internalBlowupTower b ρ centers(c)).2.boundaryι ≫
         a.inv ≫ P.toBase) ≫ f.hom =
           hΔΩ.boundaryMap inferInstance inferInstance ≫
-            ((Ψ.boundarySubschemeComplexIso hΨ₀).symm ≪≫ g.boundaryIso ℂ hΨ₀ inferInstance ≪≫
-              Ω.boundarySubschemeComplexIso inferInstance).inv ≫
+            (g.algebraicBoundaryIso hΨ₀ inferInstance).inv ≫
             (internalBlowupTower b' τ centers(d)).2.boundaryι ≫ a'.inv ≫ Q.toBase ∧
       f.hom.toRationalMap.comp (contractedXEvaluation b' τ d hΨ (a'.inv ≫ Q.toBase)) =
         (contractedXEvaluation b ρ c hΦ (a.inv ≫ P.toBase)).compHom (renameX(σ.symm)) ∧
@@ -148,8 +147,7 @@ theorem exists_iso_of_matching_toric_models_of_latticeEquiv
       hsqD hsqE
   have htransport := g.contractedXEvaluation_eq_of_reindex_transport b' b hΨ hΩ τ d c σ hc hdet'
     (a'.inv ≫ Q.toBase) f hf
-  let gD := (Ψ.boundarySubschemeComplexIso hΨ₀).symm ≪≫
-    g.boundaryIso ℂ hΨ₀ hΩ₀ ≪≫ Ω.boundarySubschemeComplexIso hΩ₀
+  let gD := g.algebraicBoundaryIso hΨ₀ hΩ₀
   have hstrictSquare : CommSq (internalBlowupTower b' τ centers(d)).2.boundaryι
       gD.hom f.hom B.2.boundaryι := ⟨hstrict⟩
   refine ⟨iso, hover, hpair, ?_, ?_, ?_⟩

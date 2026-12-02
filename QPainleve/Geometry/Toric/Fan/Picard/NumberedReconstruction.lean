@@ -43,12 +43,7 @@ local notation "s(" A ")" => (Fan.algebraicRealization A ↘ S)
 local notation "Pic(" X ")" => Additive (LineBundleClass X)
 local notation "B(" X ")" => Chow.intersectionBilinForm ℂ X
 local notation "rankTwo(" b ")" => Eq.trans (Module.finrank_eq_card_basis b) (Fintype.card_fin 2)
-local notation "boundary[" f "]" => (Iso.symm (Φ.boundarySubschemeComplexIso hΦ₀) ≪≫
-  FanEquiv.boundaryIso ℂ f hΦ₀ hΨ₀ ≪≫ Ψ.boundarySubschemeComplexIso hΨ₀)
-local instance (f : FanEquiv Φ Ψ) : (boundary[f]).hom.IsOver S := by
-  change ((Φ.boundarySubschemeComplexIso hΦ₀).inv ≫
-    (f.boundaryIso ℂ hΦ₀ hΨ₀).hom ≫ (Ψ.boundarySubschemeComplexIso hΨ₀).hom).IsOver S
-  infer_instance
+local notation "boundary[" f "]" => (FanEquiv.algebraicBoundaryIso f hΦ₀ hΨ₀)
 
 variable [PrestableFamily (C[Φ] ↘ S)] [PrestableFamily (C[Ψ] ↘ S)]
   {ι ι' : Type*} {p : ι → (C[Φ] ↘ S).smoothLocus} {q : ι' → (C[Ψ] ↘ S).smoothLocus}
