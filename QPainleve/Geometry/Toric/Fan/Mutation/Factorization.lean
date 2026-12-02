@@ -39,7 +39,7 @@ open LineBundleClass
 
 namespace TauCeti.Toric.Fan
 
-variable (K : Type) [Field K] [PerfectField K]
+variable (K : Type) [Field K]
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {Φ : Fan i} [hΦ : Nonempty Φ.cones]
@@ -69,7 +69,6 @@ local notation "E" => Ray.mutationBlowupIso b ρ hOpp c
 local notation "q" =>
   Scheme.PartialMap.toRationalMap (Fan.mutationPartialMap K Φ b (c : K) hv hp hOpp)
 
-omit [PerfectField K] in
 include hOpp in
 private theorem comp_mutationBlowupIso_eq_of_resolves
     {W : Scheme} [IsIntegral W] (p : W ⟶ (J₀).blowup)
@@ -81,7 +80,6 @@ private theorem comp_mutationBlowupIso_eq_of_resolves
   apply Scheme.Hom.toRationalMap_injective
   exact (ρ.mutationPartialMap_resolved_of_comp_eq K b hOpp c p _ rfl).symm.trans hr
 
-omit [PerfectField K] in
 include hOpp in
 /-- A specified morphism resolving a toric elementary transformation factors through the
 first occurrence of the pivot. The remaining centers retain their original order, including
