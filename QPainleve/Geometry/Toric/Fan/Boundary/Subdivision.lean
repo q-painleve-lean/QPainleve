@@ -364,24 +364,6 @@ theorem algebraicMap_rayBoundaryPoint_liftRay (hΦ : Φ.IsRegular) (hΨ : Ψ.IsR
       rw [hcomp, Scheme.Hom.comp_apply, h.finiteFanSchemeHom_rayBoundaryChartPoint_liftRay ℂ hΦ hΨ,
         Ψ.finiteFanSchemeComplexIso_hom_rayBoundaryChartPoint]
 
-/-- When a subdivision is identified with a blowup, the strict transform of an old
-ray divisor whose generic point lies outside the center is the lifted ray divisor. -/
-theorem comap_ker_blowupMap_rayBoundaryIdeal (hΦ : Φ.IsRegular) (hΨ : Ψ.IsRegular)
-    {I : Ψ.algebraicRealization.IdealSheafData} (e : Φ.algebraicRealization ≅ I.blowup)
-    (he : e.hom ≫ I.blowupToBase = h.toFanHom.algebraicMap) (ρ : Ψ.Ray)
-    (hρ : (Ψ.rayBoundaryPoint hΨ ρ).val ∉ (I.support : Set Ψ.algebraicRealization)) :
-    (I.blowupMap (Ψ.rayBoundaryIdeal hΨ ρ).subschemeι).ker.comap e.hom =
-      Φ.rayBoundaryIdeal hΦ (h.liftRay ρ) := by
-  let x := (Φ.rayBoundaryPoint hΦ (h.liftRay ρ)).val
-  have hx : I.blowupToBase (e.hom x) = (Ψ.rayBoundaryPoint hΨ ρ).val := by
-    rw [← Scheme.Hom.comp_apply, he]
-    exact h.algebraicMap_rayBoundaryPoint_liftRay hΦ hΨ ρ
-  have houtside : e.hom x ∉ ((I.comap I.blowupToBase).support : Set I.blowup) := by
-    rwa [support_comap, Closeds.coe_preimage, Set.mem_preimage, hx]
-  rw [Ψ.rayBoundaryIdeal_def, ← hx, I.ker_blowupMap_vanishingIdeal_closure_singleton _ houtside,
-    comap_vanishingIdeal_closure_singleton_apply, Φ.rayBoundaryIdeal_def]
-
-
 end RayComparison
 
 section CenterComparison
