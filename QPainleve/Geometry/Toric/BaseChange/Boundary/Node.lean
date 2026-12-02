@@ -11,6 +11,7 @@ public import TauCeti.RingTheory.Node.Branches
 
 import QPainleve.AlgebraicGeometry.Curves.Node.Split
 import QPainleve.AlgebraicGeometry.IdealSheaf.ClosedImmersion
+import QPainleve.Geometry.Toric.BaseChange.Boundary.Subdivision
 import QPainleve.Geometry.Toric.Cone.TwoDimensional
 import QPainleve.Geometry.Toric.Fan.TwoDimensional
 import QPainleve.RingTheory.Node.Basic
@@ -52,6 +53,32 @@ theorem Fan.exists_twoRayChart_apply_eq (R : Type u) [CommRing R] {N : Type u} {
   refine ⟨υ, hυ, j y, ?_⟩
   rw [← Scheme.Hom.comp_apply, Φ.faceAffineChartMap_comp_affineChartι R]
   exact hy
+
+section
+
+variable {N : Type u} {V : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
+  {i : N →+ V}
+
+/-- The reduced boundary on a model over a subdivision has a node exactly where the
+subdividing fan has a boundary node. -/
+theorem Fan.IsSubdivision.isNodeOfReducedBoundary_iff_of_iso (k : Type u) [Field k]
+    {Φ Ψ : Fan i} (h : Ψ.IsSubdivision Φ)
+    (hΦ : Nonempty Φ.cones) (hΨ : Nonempty Ψ.cones) {Y : Scheme}
+    (f : Y ⟶ Φ.finiteFanScheme k) (e : Ψ.finiteFanScheme k ≅ Y)
+    (he : e.hom ≫ f = h.toFanHom.finiteFanSchemeHom k) (x : Ψ.finiteFanScheme k) :
+    (Ψ.toricBoundaryIdeal k hΨ).IsNodeOfReducedBoundary (Ψ.finiteFanSchemeToSpec k) x ↔
+      ((Φ.toricBoundaryIdeal k hΦ).comap f).IsNodeOfReducedBoundary
+        (f ≫ Φ.finiteFanSchemeToSpec k) (e.hom x) := by
+  let D := (Φ.toricBoundaryIdeal k hΦ).comap f
+  have hD : (D.comap e.hom).radical = Ψ.toricBoundaryIdeal k hΨ := by
+    rw [radical_comap_of_isOpenImmersion]
+    exact h.radical_comap_toricBoundaryIdeal_of_iso k hΨ hΦ f e he
+  have hs : e.hom ≫ f ≫ Φ.finiteFanSchemeToSpec k = Ψ.finiteFanSchemeToSpec k := by
+    rw [← Category.assoc, he, h.toFanHom.finiteFanSchemeHom_comp_finiteFanSchemeToSpec k]
+  rw [← hD, isNodeOfReducedBoundary_radical, ← hs]
+  exact D.isNodeOfReducedBoundary_comap_iff_of_isOpenImmersion _ e.hom x
+
+end
 
 variable (k : Type u) [Field k] {N : Type u} {V : Type*}
   [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
