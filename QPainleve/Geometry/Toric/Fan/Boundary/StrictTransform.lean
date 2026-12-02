@@ -9,7 +9,6 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.Basic
 public import QPainleve.Geometry.Toric.Fan.Boundary.Component
 public import QPainleve.Geometry.Toric.Fan.InternalBlowup
 
-import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Basic
 import QPainleve.Geometry.Toric.BaseChange.Boundary.StrictTransform
 
 /-!
@@ -17,9 +16,9 @@ import QPainleve.Geometry.Toric.BaseChange.Boundary.StrictTransform
 
 Each ray divisor embeds into the final surface through the fixed reduced boundary.
 Its image is the scheme-theoretic strict transform, and these images cover the
-final boundary. This includes repeated centers on the same ray. For subdivisions
-realized as blowups, the lifted ray divisor is the strict transform whenever the original
-generic point lies outside the center.
+final boundary. This includes repeated centers on the same ray.
+For subdivisions realized as blowups, the lifted ray divisor is the strict transform
+whenever the original generic point lies outside the center.
 -/
 
 public noncomputable section

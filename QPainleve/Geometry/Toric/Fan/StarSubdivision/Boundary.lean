@@ -18,8 +18,8 @@ import QPainleve.Geometry.Toric.BaseChange.Point.Blowup.Basic
 
 The new ray of a star subdivision at a two-dimensional cone cuts out the
 exceptional Cartier divisor of the blowup at the cone's distinguished point.
-This identifies the new ray divisor and its line bundle class under
-`exists_iso_blowup_starSubdivisionAlong`.
+The exceptional ideal comparison and its consequence for line bundle classes
+extend `exists_iso_blowup_starSubdivisionAlong` to the boundary ideal sheaves.
 -/
 
 public noncomputable section
@@ -138,9 +138,9 @@ private theorem finiteFanSchemeHom_rayBoundaryChartPoint_starSubdivisionAlong
 /-- In a regular rank-two fan, the new ray divisor of a star subdivision at a
 two-dimensional cone is the schematic inverse image of the reduced distinguished point. -/
 theorem comap_ker_distinguishedSection_eq_rayDivisorIdeal
-    (hN : Module.finrank ℤ N = 2) (hc : Nat.card (ToricRay σ.val) = 2) :
+    (hN : Module.finrank ℤ N = 2) (hc : Nat.card (ToricRay σ.val) = 2)
+    (e : (Ψ).finiteFanScheme k ≅ (I).blowup) (he : e.hom ≫ (I).blowupToBase = π) :
     (I).comap π = (Ψ).rayDivisorIdeal k hΨ ρ := by
-  obtain ⟨_, e, _, he, _⟩ := exists_iso_blowup_starSubdivisionAlong k hΦ σ hN hc
   let E := (I).comap (I).blowupToBase
   let q := (Ψ).rayBoundaryChartPoint (R := k) hΨ ρ
   let q' := CodimensionOnePoint.mapOfIsOpenImmersion e.hom q
@@ -173,7 +173,7 @@ theorem pullback_blowupExceptionalClass_starSubdivisionAlong
   apply (I).pullback_blowupExceptionalClass_of_comap_eq e.hom
     ((Ψ).isEffectiveCartier_rayDivisorIdeal k hΨ ρ)
   rw [← comap_comp, he]
-  exact comap_ker_distinguishedSection_eq_rayDivisorIdeal k hΦ σ h₀ hN hc
+  exact comap_ker_distinguishedSection_eq_rayDivisorIdeal k hΦ σ h₀ hN hc e he
 
 end
 

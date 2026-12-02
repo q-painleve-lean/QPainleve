@@ -65,6 +65,13 @@ theorem vanishingIdeal_closure_singleton_Spec {A : CommRingCat.{u}} (p : PrimeSp
     ← PrimeSpectrum.zeroLocus_span, ← Ideal.map, PrimeSpectrum.vanishingIdeal_zeroLocus_eq_radical]
   exact (Ideal.map_isPrime_of_equiv (Scheme.ΓSpecIso A).symm.commRingCatIsoToRingEquiv).radical
 
+/-- The reduced inverse image of a closed set is cut out by the vanishing ideal of its preimage. -/
+theorem radical_comap_vanishingIdeal {X Y : Scheme.{u}} (f : X ⟶ Y) (Z : Closeds Y) :
+    ((vanishingIdeal Z).comap f).radical = vanishingIdeal (Z.preimage f.continuous) := by
+  rw [← vanishingIdeal_support, support_comap]
+  exact congrArg (fun T : Closeds Y ↦ vanishingIdeal (T.preimage f.continuous))
+    (SetLike.coe_injective (coe_support_vanishingIdeal Z))
+
 /-- The reduced inverse image depends only on the reduced closed subscheme. -/
 @[simp]
 theorem radical_comap_radical {X Y : Scheme.{u}} (I : X.IdealSheafData) (f : Y ⟶ X) :

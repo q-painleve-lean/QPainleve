@@ -84,7 +84,7 @@ theorem exists_blowup_projectivePlane_vertex_hirzebruchOne
   refine ⟨hσ, b, e, hrays, hnew, hproj, ?_, hb⟩
   rw [show e.hom ≫ J.blowupToBase = H.toFanHom.algebraicMap from hproj]
   exact H.toFanHom.comap_ker_distinguishedPointHom_eq_rayBoundaryIdeal σ _ _
-    (Ψ.comap_ker_distinguishedSection_eq_rayDivisorIdeal ℂ hΨ σ hσ hdim hcard)
+    (Ψ.comap_ker_distinguishedSection_eq_rayDivisorIdeal ℂ hΨ σ hσ hdim hcard g hg)
 
 /-- The complete regular fan of `𝔽₁` realizes the blowup of the polynomial projective
 plane at its vertex `[1 : 0 : 0]`. The projection is the toric contraction followed

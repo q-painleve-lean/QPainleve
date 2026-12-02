@@ -30,7 +30,7 @@ curve, as in Cox, Little and Schenck, *Toric Varieties*, §10.4.
 public noncomputable section
 
 open PointedCone Module
-open AlgebraicGeometry CategoryTheory TauCeti.AlgebraicGeometry Scheme.IdealSheafData
+open AlgebraicGeometry CategoryTheory TauCeti.AlgebraicGeometry
 
 namespace TauCeti.Toric.Fan
 
@@ -95,6 +95,6 @@ theorem exists_iso_blowup_of_ray_self_intersection_neg_one
     hsub.radical_comap_boundaryIdeal_of_iso hc.nonempty_cones hΨc.nonempty_cones _ e he⟩
   rw [← Scheme.IdealSheafData.comap_comp, he, ← hr']
   exact hsub.toFanHom.comap_ker_distinguishedPointHom_eq_rayBoundaryIdeal σ _ _
-    (comap_ker_distinguishedSection_eq_rayDivisorIdeal ℂ hΨ σ h₀ hN hσ)
+    (comap_ker_distinguishedSection_eq_rayDivisorIdeal ℂ hΨ σ h₀ hN hσ g hg)
 
 end TauCeti.Toric.Fan

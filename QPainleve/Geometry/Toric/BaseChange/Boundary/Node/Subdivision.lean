@@ -8,8 +8,6 @@ module
 public import QPainleve.AlgebraicGeometry.Curves.Node.Locus
 public import QPainleve.Geometry.Toric.BaseChange.Boundary.Subdivision
 
-import QPainleve.AlgebraicGeometry.IdealSheaf.Restriction
-
 /-!
 # Boundary nodes under toric subdivision
 

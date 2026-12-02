@@ -11,6 +11,7 @@ public import QPainleve.Geometry.Toric.Fan.Boundary.Ideal
 public import QPainleve.Geometry.Toric.Fan.Subdivision.FunctionField
 
 import QPainleve.AlgebraicGeometry.IdealSheaf.Restriction
+import QPainleve.AlgebraicGeometry.IdealSheaf.VanishingIdeal
 import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus
 import QPainleve.AlgebraicGeometry.Morphisms.Pullback.IsoLocus
 import QPainleve.AlgebraicGeometry.Scheme.FunctionField
@@ -48,10 +49,10 @@ variable {N V : Type u} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 /-- The reduced inverse image of the toric boundary is the boundary of the subdivision. -/
 theorem radical_comap_boundaryIdeal :
     ((Ψ.boundaryIdeal hΨ).comap h.toFanHom.algebraicMap).radical = Φ.boundaryIdeal hΦ := by
-  rw [← vanishingIdeal_support, Φ.boundaryIdeal_def]
+  rw [Ψ.boundaryIdeal_def, Φ.boundaryIdeal_def, radical_comap_vanishingIdeal]
   congr 1
   apply SetLike.coe_injective
-  rw [support_comap, Closeds.coe_preimage, Ψ.support_boundaryIdeal,
+  rw [Closeds.coe_preimage, Closeds.coe_mk,
     Set.preimage_compl, h.preimage_range_denseTorusι hΦ hΨ]
   rfl
 

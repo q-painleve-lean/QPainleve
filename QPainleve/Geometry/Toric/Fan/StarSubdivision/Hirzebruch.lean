@@ -88,12 +88,12 @@ theorem exists_blowup_span_hirzebruch_toric_elementary_transformation
     rw [show F = Ψ.starSubdivisionAlong hΨ τ.property from hstar.symm]
     obtain ⟨h₀', g', -, hg', -⟩ := Ψ.exists_iso_blowup_starSubdivisionAlong k hΨ τ hN hτ
     exact ⟨_, _, g', _, hr, hg',
-      Ψ.comap_ker_distinguishedSection_eq_rayDivisorIdeal k hΨ τ h₀' hN hτ⟩
+      Ψ.comap_ker_distinguishedSection_eq_rayDivisorIdeal k hΨ τ h₀' hN hτ g' hg'⟩
   obtain ⟨_, t, g', r', hr', hg', htarget⟩ := htarget
   obtain ⟨r, hgen⟩ : b 1 ∈ rays[Φ] := by rw [hrays]; simp
   have hLift : s.liftRay r = r' := Ray.primitiveGenerator_injective
     ((s.primitiveGenerator_liftRay r).trans (hgen.trans hr'.symm))
-  have hsource := Φ.comap_ker_distinguishedSection_eq_rayDivisorIdeal k hΦ σ h₀ hN hσ
+  have hsource := Φ.comap_ker_distinguishedSection_eq_rayDivisorIdeal k hΦ σ h₀ hN hσ g hg
   have hnot : (Φ.rayBoundaryChartPoint (R := k) hΦ r).val ∉ ((I[σ]).support : Set X[Φ]) := by
     rw [← s.finiteFanSchemeHom_rayBoundaryChartPoint_liftRay k hF hΦ r, ← Set.mem_preimage,
       ← Closeds.coe_preimage _ (s.toFanHom.finiteFanSchemeHom k).continuous,
