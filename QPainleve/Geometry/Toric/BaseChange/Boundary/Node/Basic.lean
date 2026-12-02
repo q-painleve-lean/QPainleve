@@ -203,9 +203,7 @@ theorem exists_rayChart_of_not_isNodeOfReducedBoundary
       exact Scheme.Hom.comp_apply g (Φ.affineChartι k σ) o
     exact hn (ho ▸ Φ.isNodeOfReducedBoundary_distinguishedSection k hΦ σ hdim hσ)
   obtain ⟨t, ht⟩ := not_forall.mp (fun h ↦ hnot (iSup_le h))
-  have : Finite (ToricRay σ.val) := ToricRay.finite_of_fg (Φ.isToricCone σ.property).fg
-  have : Nontrivial (ToricRay σ.val) := Finite.one_lt_card_iff_nontrivial.mp (by rw [hσ]; decide)
-  obtain ⟨r, hrt⟩ := exists_ne t
+  obtain ⟨r, hrt, -⟩ := (Nat.card_eq_two_iff' t).mp hσ
   exact ⟨Ray.ofToricRay Φ σ r, Φ.mem_range_rayChart_of_not_mem_otherRayIdeal k σ hΦ hσ hrt y ht⟩
 
 variable [Nonempty Φ.cones]

@@ -195,11 +195,6 @@ theorem mem_range_rayChart_of_not_mem_otherRayIdeal (σ : Φ.cones)
   let m := dualSemigroupCoord Φ.lattice hσ hb (Sum.inl t)
   let F : σ.val.Face := ⟨_, PointedCone.isFaceOf_inf_ker
     ((mem_dualSemigroup Φ.lattice m).mp m.property)⟩
-  have : Finite (ToricRay σ.val) := ToricRay.finite_of_fg hσ.fg
-  have hall (u : ToricRay σ.val) : u = r ∨ u = t := by
-    have hpair : ({r, t} : Set (ToricRay σ.val)) = Set.univ :=
-      (Set.eq_univ_iff_ncard _).mpr ((Set.ncard_pair hrt).trans hc.symm)
-    simpa only [Set.mem_insert_iff, Set.mem_singleton_iff] using hpair.ge (Set.mem_univ u)
   have hface : F = r.val := by
     apply (hreg.faceOrderIso Φ.lattice).injective
     rw [hreg.faceOrderIso_toricRay Φ.lattice]
@@ -211,9 +206,10 @@ theorem mem_range_rayChart_of_not_mem_otherRayIdeal (σ : Φ.cones)
     rw [and_iff_right (u.val.isFaceOf.le (primitiveGenerator_mem Φ.lattice hσ u)),
       LinearMap.mem_ker, Φ.lattice.realCharacter_apply, Int.cast_eq_zero,
       ← (hb u).eq_primitiveGenerator Φ.lattice hσ]
-    rcases hall u with rfl | rfl
+    rcases eq_or_ne u r with rfl | hu
     · simp [m, hrt]
-    · simp [m, hrt.symm]
+    · obtain rfl := ((Nat.card_eq_two_iff' r).mp hc).unique hu hrt.symm
+      simp [m, hrt.symm]
   have hy' : y ∈ Set.range (faceAffineChartMap R Φ.lattice F.isFaceOf) := by
     rw [range_faceAffineChartMap R Φ.lattice hσ.fg m]
     let p : PrimeSpectrum (affineChartRing R Φ.lattice σ.val) := y
