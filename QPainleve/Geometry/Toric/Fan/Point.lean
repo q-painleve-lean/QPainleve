@@ -45,18 +45,6 @@ theorem distinguishedPoint_comp_toMultiplicativeAlgEquiv
       facePointAlgebraHom_single]
   · exact Subsingleton.elim _ _
 
-/-- The distinguished point of a cone kills monomials positive on one of its rays. -/
-theorem distinguishedPoint_top_single_eq_zero_of_pos
-    {N V : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
-    {i : N →+ V} {σ : PointedCone ℝ V}
-    (hi : IsIntegralLattice i) (hσ : IsToricCone i σ) (r : ToricRay σ)
-    (m : dualSemigroup hi σ)
-    (hm : 0 < (m : N →+ ℤ) (primitiveGenerator hi hσ r)) :
-    distinguishedPoint hi (⊤ : σ.Face) (MonoidAlgebra.single (ofAdd m) 1) = 0 := by
-  simpa only [← distinguishedPoint_comp_toMultiplicativeAlgEquiv hi (⊤ : σ.Face),
-    AlgHom.comp_apply, AlgEquiv.coe_toAlgHom, AddMonoidAlgebra.toMultiplicativeAlgEquiv_single]
-    using facePointAlgebraHom_top_single_eq_zero_of_pos ℂ hi hσ r m 1 hm
-
 end TauCeti.Toric
 
 namespace TauCeti.Toric.Fan
@@ -181,21 +169,6 @@ theorem isClosed_singleton_distinguishedPoint (σ : Φ.cones) :
   have hr : Set.range q = {q (IsLocalRing.closedPoint ℂ)} :=
     Set.range_eq_singleton fun x ↦ congrArg q (Subsingleton.elim x _)
   exact hr ▸ q.isClosedEmbedding.isClosed_range
-
-/-- The closed immersion of a cone's distinguished point cuts out its reduced vanishing ideal. -/
-theorem ker_distinguishedPointHom_eq_vanishingIdeal (σ : Φ.cones) :
-    let _ := Φ.isClosedImmersion_distinguishedPointHom σ
-    (Φ.distinguishedPointHom σ).ker =
-      vanishingIdeal ⟨_, (Φ.distinguishedPointHom σ).isClosedEmbedding.isClosed_range⟩ := by
-  dsimp only
-  let p := Φ.distinguishedPointHom σ
-  have := Φ.isClosedImmersion_distinguishedPointHom σ
-  have hs : (p.ker.support : Set Φ.algebraicRealization) = Set.range p :=
-    p.support_ker.trans p.isClosedEmbedding.isClosed_range.closure_eq
-  have he : p.ker.support = ⟨_, p.isClosedEmbedding.isClosed_range⟩ :=
-    SetLike.coe_injective hs
-  rw [← he]
-  exact p.ker_eq_vanishingIdeal_support
 
 end TauCeti.Toric.Fan
 

@@ -50,14 +50,4 @@ theorem functionFieldMap_conjugate_torusTranslation_character (χ : Chars)
     map_mul, Scheme.Hom.functionFieldMap_algebraMap ℂ,
     Φ.functionFieldMap_finiteFanSchemeComplexIso_inv_character a]
 
-/-- Pullback carries the weighted rational character to the original parameter
-when the new parameter is divided by the translating character value. -/
-theorem functionFieldMap_conjugate_torusTranslation_mul_character (χ : Chars)
-    (m : Multiplicative (N →+ ℤ)) (c : ℂˣ) :
-    (t χ).hom.functionFieldMap (C (↑(c / χ m) : ℂ) * Φ.character m) =
-      C (c : ℂ) * Φ.character m := by
-  rw [map_mul, Scheme.Hom.functionFieldMap_algebraMap ℂ,
-    Φ.functionFieldMap_conjugate_torusTranslation_character, ← _root_.mul_assoc,
-    ← map_mul, ← Units.val_mul, div_mul_cancel]
-
 end TauCeti.Toric.Fan

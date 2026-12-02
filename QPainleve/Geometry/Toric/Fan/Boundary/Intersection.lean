@@ -262,19 +262,6 @@ section ComplexComparison
 variable {L W : Type} [AddCommGroup L] [AddCommGroup W] [Module ℝ W]
   {j : L →+ W} (Δ : Fan j) (hΔ : Δ.IsRegular) {α β : Δ.Ray}
 
-/-- In the scheme comparison, nonincident ray divisors remain disjoint. -/
-theorem sup_rayBoundaryIdeal_eq_top_complexComparison
-    (h : ¬ ∃ σ : Δ.cones, α.toCone ≤ σ ∧ β.toCone ≤ σ) :
-    Δ.rayBoundaryIdeal hΔ α ⊔ Δ.rayBoundaryIdeal hΔ β = ⊤ := by
-  let e := Δ.finiteFanSchemeComplexIso
-  have hh : (Δ.rayBoundaryIdeal hΔ α ⊔ Δ.rayBoundaryIdeal hΔ β).comap e.hom =
-      (⊤ : Δ.algebraicRealization.IdealSheafData).comap e.hom := by
-    rw [comap_sup, comap_top, Δ.comap_rayBoundaryIdeal_finiteFanSchemeComplexIso,
-      Δ.comap_rayBoundaryIdeal_finiteFanSchemeComplexIso]
-    exact Δ.sup_rayBoundaryIdeal_eq_top ℂ hΔ h
-  simpa only [← comap_comp, Iso.inv_hom_id, comap_id] using
-    congrArg (fun I : (Δ.finiteFanScheme ℂ).IdealSheafData ↦ I.comap e.inv) hh
-
 /-- The intersection of incident ray divisors is preserved by the fan scheme comparison. -/
 theorem sup_rayBoundaryIdeal_eq_ker_distinguishedPoint_complexComparison
     (hN : Module.finrank ℤ L = 2) (hne : α ≠ β) (σ : Δ.cones)

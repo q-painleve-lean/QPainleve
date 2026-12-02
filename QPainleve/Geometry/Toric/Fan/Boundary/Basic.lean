@@ -83,15 +83,6 @@ theorem monomial_mem_rayIdeal (ρ : ToricRay σ) (m : dualSemigroup hi σ)
     χ (ofAdd m) ∈ rayIdeal hi hσ ρ :=
   (rayIdeal_le_iff hi hσ ρ _).mp le_rfl m hm
 
-/-- On the chart of a single ray, any character of order one generates the ray ideal. -/
-theorem rayIdeal_eq_span_of_apply_eq_one (ρ : ToricRay σ)
-    (hcone : σ = PointedCone.hull ℝ {i (primitiveGenerator hi hσ ρ)})
-    (a : dualSemigroup hi σ) (ha : (a : N →+ ℤ) (primitiveGenerator hi hσ ρ) = 1) :
-    rayIdeal hi hσ ρ = Ideal.span {MonoidAlgebra.of ℂ _ (ofAdd a)} := by
-  rw [← rayChartIdeal_map_toMultiplicative hi hσ ρ, rayChartIdeal_eq_span_of_apply_eq_one
-    hi hσ ρ ℂ hcone a ha, Ideal.map_span, Set.image_singleton]
-  simp [MonoidAlgebra.of_apply]
-
 variable {b : Module.Basis (ToricRay σ ⊕ ι) ℤ N}
   (hb : ∀ ρ, IsPrimitiveGenerator i ρ (b (Sum.inl ρ)))
 
@@ -115,31 +106,6 @@ theorem monomial_mem_rayIdeal_iff (ρ : ToricRay σ)
     (AddMonoidAlgebra.toMultiplicativeAlgEquiv_single (R := ℂ) m 1).symm,
     Ideal.apply_mem_of_equiv_iff]
   simp only [single_mem_rayChartIdeal_iff, one_ne_zero, false_or]
-
-/-- At an exponent of weight zero, the coefficient of every element of the ray ideal vanishes. -/
-theorem coeff_eq_zero_of_mem_rayIdeal (hi : IsIntegralLattice i) (hσ : IsToricCone i σ)
-    (ρ : ToricRay σ) {f : affineCoordinateRing hi σ}
-    (hf : f ∈ rayIdeal hi hσ ρ) (m : dualSemigroup hi σ)
-    (hm : (m : N →+ ℤ) (primitiveGenerator hi hσ ρ) = 0) : f.coeff (ofAdd m) = 0 := by
-  let e := AddMonoidAlgebra.toMultiplicativeAlgEquiv ℂ ℂ (dualSemigroup hi σ)
-  have hf' : e.symm f ∈ rayChartIdeal hi hσ ρ ℂ := by
-    rw [← rayChartIdeal_map_toMultiplicative hi hσ ρ] at hf
-    exact Ideal.symm_apply_mem_of_equiv_iff.mpr hf
-  have hz := (mem_rayChartIdeal_iff hi hσ ρ ℂ (e.symm f)).mp hf' m hm
-  apply Eq.trans _ hz
-  change f.coeff (ofAdd m) = ((AddMonoidAlgebra.toMultiplicative ℂ _).symm f).coeff m
-  simp
-
-/-- The coordinate ring of a ray divisor in a regular affine toric chart is regular. -/
-theorem IsRegularCone.isRegularRing_quotient_rayIdeal {N V : Type} [AddCommGroup N]
-    [AddCommGroup V] [Module ℝ V] {i : N →+ V} {σ : PointedCone ℝ V}
-    (hreg : IsRegularCone i σ) (hi : IsIntegralLattice i) (ρ : ToricRay σ) :
-    IsRegularRing (affineCoordinateRing hi σ ⧸ rayIdeal hi hreg.toIsToricCone ρ) := by
-  let hσ := hreg.toIsToricCone
-  let e := AddMonoidAlgebra.toMultiplicativeAlgEquiv ℂ ℂ (dualSemigroup hi σ)
-  have := hreg.isRegularRing_quotient_rayChartIdeal hi hσ ρ ℂ
-  exact IsRegularRing.of_ringEquiv
-    (Ideal.quotientEquiv _ _ e.toRingEquiv (rayChartIdeal_map_toMultiplicative hi hσ ρ).symm)
 
 /-- Ray ideals in toric cones are prime. -/
 theorem isPrime_rayIdeal (ρ : ToricRay σ) :
