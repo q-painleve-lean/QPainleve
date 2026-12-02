@@ -86,7 +86,8 @@ theorem rayBoundarySelfIntersection_eq_of_rayCoordinates
     (ray : Fin Q.length → Fin 2 → ℤ)
     (hray : ∀ j, ray j = b.repr (rayAt j).primitiveGenerator) :
     (fun j ↦ Q.fan.rayBoundarySelfIntersectionOfComplete ℂ Q.regular Q.complete b
-        (raysFromOrigin j)) = toricBoundarySelfIntersection (ray ∘ (ZMod.finEquiv Q.length).symm) := by
+        (raysFromOrigin j)) =
+      toricBoundarySelfIntersection (ray ∘ (ZMod.finEquiv Q.length).symm) := by
   let : (Q.fan.finiteFanScheme ℂ).IsProjectiveOver ℂ :=
     Q.fan.isProjectiveOver_finiteFanScheme_of_isComplete ℂ Q.regular Q.complete b
   have hpositive (j : ZMod Q.length) :
