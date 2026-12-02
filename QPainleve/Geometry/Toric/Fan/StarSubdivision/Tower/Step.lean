@@ -6,7 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Basic
-public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Boundary
+public import QPainleve.Geometry.Toric.BaseChange.Boundary.Basic
+public import QPainleve.Geometry.Toric.Fan.StarSubdivision.TwoDimensional
 
 /-!
 # Comparisons for a toric nodal blowup step
