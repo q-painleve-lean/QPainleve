@@ -213,6 +213,7 @@ theorem affineChartι_comp_finiteFanSchemeHom (f : FanHom Φ Ψ) (σ : Φ.cones)
 
 /-- The inverse of the complex comparison isomorphism commutes with the maps induced by
 a fan morphism. -/
+@[reassoc]
 theorem finiteFanSchemeComplexIso_inv_comp_finiteFanSchemeHom
     {L L' W W' : Type} [AddCommGroup L] [AddCommGroup L']
     [AddCommGroup W] [AddCommGroup W'] [Module ℝ W] [Module ℝ W']

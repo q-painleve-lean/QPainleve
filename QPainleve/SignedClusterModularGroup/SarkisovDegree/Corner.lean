@@ -50,6 +50,8 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {Φ : Fan i} {n : ℕ} {Y P : Scheme}
 
 local notation "X[" Δ "]" => Fan.algebraicRealization Δ
+local notation "ruling[" Δ "," m "," h "]" =>
+  (CategoryStruct.comp (Iso.inv (Fan.finiteFanSchemeComplexIso Δ)) (Fan.characterRuling ℂ Δ m h))
 local notation "f[" Δ "]" => Fan.algebraicRealizationStructureMap Δ
 local notation "rays[" Δ "]" => Set.range (Fan.Ray.primitiveGenerator (Phi := Δ))
 local notation "I[" σ "]" => Scheme.Hom.ker (Fan.distinguishedPointHom _ σ)
@@ -101,19 +103,27 @@ private theorem toric_corner_baseCenter_ruling {F Ψ : Fan i}
       (b.coord 1).toAddMonoidHom x) ∨ ∀ x ∈ γ.val,
         Ψ.lattice.realCharacter (b.coord 1).toAddMonoidHom x ≤ 0)
     (l : Fin (1 + n)) :
-    Ψ.characterRuling (b.coord 1).toAddMonoidHom h₁ (q l) =
-      Φ.characterRuling (b.coord 1).toAddMonoidHom h₀
+    ruling[Ψ,(b.coord 1).toAddMonoidHom,h₁] (q l) =
+      ruling[Φ,(b.coord 1).toAddMonoidHom,h₀]
         (Fin.addCases (fun _ : Fin 1 ↦ p j) (p ∘ j.succAbove) l) := by
   induction l using Fin.addCases with
   | left l =>
     rw [Subsingleton.elim l (0 : Fin 1), Fin.addCases_left, hq, hp]
-    exact (Fan.characterRuling_distinguishedPointHom_eq_of_hirzebruch_link
-      b d hd₀ hd₁ σ τ hσ hτ h₀ h₁ (IsLocalRing.closedPoint ℂ)).symm
+    exact (congrArg _ (Ψ.finiteFanSchemeComplexIso_inv_distinguishedPointHom τ _)).trans
+      ((Fan.characterRuling_distinguishedPointHom_eq_of_hirzebruch_link ℂ
+        b d hd₀ hd₁ σ τ hσ hτ h₀ h₁ (IsLocalRing.closedPoint ℂ)).symm.trans
+        (congrArg _ (Φ.finiteFanSchemeComplexIso_inv_distinguishedPointHom σ _)).symm)
   | right l =>
     obtain ⟨z, hz, hz'⟩ := hpts l
-    have h := s.comp_characterRuling_eq t (b.coord 1).toAddMonoidHom h₀ h₁
+    have hrule : s.toFanHom.algebraicMap ≫ ruling[Φ,(b.coord 1).toAddMonoidHom,h₀] =
+        t.toFanHom.algebraicMap ≫ ruling[Ψ,(b.coord 1).toAddMonoidHom,h₁] := by
+      simpa only [Category.assoc,
+        s.toFanHom.finiteFanSchemeComplexIso_inv_comp_finiteFanSchemeHom_assoc,
+        t.toFanHom.finiteFanSchemeComplexIso_inv_comp_finiteFanSchemeHom_assoc] using
+        congrArg (F.finiteFanSchemeComplexIso.inv ≫ ·)
+          (s.comp_characterRuling_eq ℂ t (b.coord 1).toAddMonoidHom h₀ h₁)
     simpa only [Fin.addCases_right, Function.comp_apply, Scheme.Hom.comp_apply, hz, hz'] using
-      congrArg (fun f ↦ f z) h.symm
+      congrArg (fun f ↦ f z) hrule.symm
 
 /-- Perform the toric elementary link at the first center over the selected
 corner of a specified Hirzebruch resolution. The two projections from the
@@ -186,8 +196,8 @@ theorem exists_sarkisov_decrease_of_toric_corner
         (h₁ : ∀ γ : Ψ.cones, (∀ x ∈ γ.val, 0 ≤ Ψ.lattice.realCharacter
           (b.coord 1).toAddMonoidHom x) ∨ ∀ x ∈ γ.val,
             Ψ.lattice.realCharacter (b.coord 1).toAddMonoidHom x ≤ 0) (l : Fin (1 + n)),
-        Ψ.characterRuling (b.coord 1).toAddMonoidHom h₁ (hU.baseCenter l) =
-          Φ.characterRuling (b.coord 1).toAddMonoidHom h₀
+        ruling[Ψ,(b.coord 1).toAddMonoidHom,h₁] (hU.baseCenter l) =
+          ruling[Φ,(b.coord 1).toAddMonoidHom,h₀]
             (Fin.addCases (fun _ : Fin 1 ↦ hT.baseCenter j) (hT.baseCenter ∘ j.succAbove) l)) ∧
       (∀ l : Fin n, hT.baseCenter (j.succAbove l) ≠ hT.baseCenter j →
         hU.baseCenter (l.natAdd 1) ≠ hU.baseCenter 0 →

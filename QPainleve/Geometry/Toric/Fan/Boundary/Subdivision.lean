@@ -16,6 +16,7 @@ import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus
 import QPainleve.AlgebraicGeometry.Morphisms.Pullback.IsoLocus
 import QPainleve.AlgebraicGeometry.Scheme.FunctionField
 import QPainleve.Geometry.Toric.BaseChange.Boundary.Subdivision
+import QPainleve.Geometry.Toric.BaseChange.Subfan
 import TauCeti.Algebra.Bialgebra.MonoidAlgebra.Equiv
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 import TauCeti.AlgebraicGeometry.WeilDivisor.Scheme.Order
@@ -146,6 +147,83 @@ theorem ord_functionFieldMap_liftRay [Nonempty Φ.cones] [Nonempty Ψ.cones]
 
 end RayPoints
 
+section NativeCenters
+
+variable (k : Type u) [Field k]
+
+variable {N : Type u} {V : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
+  {i : N →+ V} {Φ Ψ : Fan i} (h : Φ.IsSubdivision Ψ)
+
+variable (ρ : Ψ.Ray) {m : N →+ ℤ} (hdim : Module.finrank ℤ N = 2)
+  (hm : m ρ.primitiveGenerator = 0) (hp : Function.Surjective m) (c : kˣ)
+
+local notation "s" => ρ.binomialCenter hdim hm hp c
+local notation "s'" =>
+  Ray.binomialCenter (liftRay h ρ) hdim (m := m)
+    (Eq.trans (congrArg m (primitiveGenerator_liftRay h ρ)) hm) hp c
+
+private theorem binomialCenterEval_liftRay :
+    (h.liftRay ρ).binomialCenterEval k hdim ((congrArg m (h.primitiveGenerator_liftRay ρ)).trans hm)
+      hp c = ρ.binomialCenterEval k hdim hm hp c := by
+  let a := (h.liftRay ρ).binomialCenterEval k hdim
+    ((congrArg m (h.primitiveGenerator_liftRay ρ)).trans hm) hp c
+  let b := ρ.binomialCenterEval k hdim hm hp c
+  have hker : RingHom.ker a = RingHom.ker b := by
+    dsimp only [a, b]
+    rw [Ray.ker_binomialCenterEval, Ray.ker_binomialCenterEval]
+    have hχ : (h.liftRay ρ).chartCharacter
+        ((congrArg m (h.primitiveGenerator_liftRay ρ)).trans hm) = ρ.chartCharacter hm :=
+      Subtype.ext (by simp only [Ray.coe_chartCharacter])
+    rw [h.liftRay_toToricRay, hχ]
+    rfl
+  let r := Algebra.ofId k (_root_.IsLocalRing.ResidueField k)
+  have he : r.comp a = r.comp b := by
+    apply TauCeti.IsLocalRing.algHom_residueField_eq_of_ker_eq
+    exact (RingHom.ker_comp_of_injective a.toRingHom r.toRingHom.injective).trans
+      (hker.trans (RingHom.ker_comp_of_injective b.toRingHom r.toRingHom.injective).symm)
+  exact AlgHom.ext fun x ↦ r.toRingHom.injective (congrArg (fun e ↦ e x) he)
+
+/-- The subdivision morphism agrees on old ray centers with the identification of their charts. -/
+@[reassoc (attr := simp)]
+theorem binomialCenter_comp_finiteFanSchemeHom :
+    s' ≫ (h.toFanHom.finiteFanSchemeHom k) = s := by
+  have hchart : Φ.affineChartι k (h.liftRay ρ).toCone ≫ (h.toFanHom.finiteFanSchemeHom k) =
+      Ψ.affineChartι k ρ.toCone :=
+    h.affineChartι_comp_finiteFanSchemeHom k (h.ray_mem ρ) ρ.toCone.property
+  rw [Ray.binomialCenter_def, Category.assoc, hchart, Ray.binomialCenter_def,
+    h.binomialCenterEval_liftRay k ρ hdim hm hp c]
+  rfl
+
+end NativeCenters
+
+variable (k : Type u) [Field k] in
+/-- When a subdivision lifts a ray, its binomial center expressed in the determinant
+character of a fixed lattice basis projects to the binomial center with the original
+parameter in that basis. -/
+theorem binomialCenter_liftRay_comp_finiteFanSchemeHom
+    {N : Type u} {V : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
+    {i : N →+ V} {Φ Ψ : Fan i} (h : Φ.IsSubdivision Ψ) (ρ : Ψ.Ray)
+    (b : Module.Basis (Fin 2) ℤ N) (c : kˣ) :
+    let τ := h.liftRay ρ
+    let hdim := (Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)
+    τ.binomialCenter hdim (b.detDualEquiv_self τ.primitiveGenerator)
+        (τ.surjective_detCharacter b) c ≫ (h.toFanHom.finiteFanSchemeHom k) =
+      ρ.binomialCenter hdim (b.detDualEquiv_self ρ.primitiveGenerator)
+        (ρ.surjective_detCharacter b) c := by
+  intro τ hdim
+  let χ := (b.detDualEquiv ρ.primitiveGenerator).toAddMonoidHom
+  -- Transport the vanishing and surjectivity proofs together with the orbit character.
+  have lift (m : N →+ ℤ) (hm : m = χ) (hz : m τ.primitiveGenerator = 0)
+      (hs : Function.Surjective m) :
+      τ.binomialCenter hdim hz hs c ≫ (h.toFanHom.finiteFanSchemeHom k) =
+        ρ.binomialCenter hdim (b.detDualEquiv_self ρ.primitiveGenerator)
+          (ρ.surjective_detCharacter b) c := by
+    subst m
+    exact h.binomialCenter_comp_finiteFanSchemeHom k ρ hdim
+      (b.detDualEquiv_self ρ.primitiveGenerator) (ρ.surjective_detCharacter b) c
+  exact lift _ (congrArg (fun z ↦ (b.detDualEquiv z).toAddMonoidHom)
+    (h.primitiveGenerator_liftRay ρ)) _ _
+
 section Centers
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
@@ -161,39 +239,12 @@ local notation "s₀" =>
     (Eq.trans (congrArg m (primitiveGenerator_liftRay h ρ)) hm) hp c
 local notation "s'" => s₀ ≫ Iso.hom (Fan.finiteFanSchemeComplexIso Φ)
 
-private theorem binomialCenterEval_liftRay :
-    (h.liftRay ρ).binomialCenterEval ℂ hdim ((congrArg m (h.primitiveGenerator_liftRay ρ)).trans hm)
-      hp c = ρ.binomialCenterEval ℂ hdim hm hp c := by
-  let a := (h.liftRay ρ).binomialCenterEval ℂ hdim
-    ((congrArg m (h.primitiveGenerator_liftRay ρ)).trans hm) hp c
-  let b := ρ.binomialCenterEval ℂ hdim hm hp c
-  have hker : RingHom.ker a = RingHom.ker b := by
-    dsimp only [a, b]
-    rw [Ray.ker_binomialCenterEval, Ray.ker_binomialCenterEval]
-    have hχ : (h.liftRay ρ).chartCharacter
-        ((congrArg m (h.primitiveGenerator_liftRay ρ)).trans hm) = ρ.chartCharacter hm :=
-      Subtype.ext (by simp only [Ray.coe_chartCharacter])
-    rw [h.liftRay_toToricRay, hχ]
-    rfl
-  let r := Algebra.ofId ℂ (_root_.IsLocalRing.ResidueField ℂ)
-  have he : r.comp a = r.comp b := by
-    apply TauCeti.IsLocalRing.algHom_residueField_eq_of_ker_eq
-    exact (RingHom.ker_comp_of_injective a.toRingHom r.toRingHom.injective).trans
-      (hker.trans (RingHom.ker_comp_of_injective b.toRingHom r.toRingHom.injective).symm)
-  exact AlgHom.ext fun x ↦ r.toRingHom.injective (congrArg (fun e ↦ e x) he)
-
 /-- The subdivision morphism agrees on old ray centers with the identification of their charts. -/
 @[reassoc (attr := simp)]
 theorem binomialCenter_comp_algebraicMap :
     s₀ ≫ Φ.finiteFanSchemeComplexIso.hom ≫ h.toFanHom.algebraicMap = s := by
-  have hchart : Φ.affineToricChartι (h.liftRay ρ).toCone ≫ h.toFanHom.algebraicMap =
-      Ψ.affineToricChartι ρ.toCone :=
-    h.affineToricChartι_comp_algebraicMap (h.ray_mem ρ) ρ.toCone.property
-  simp only [Ray.binomialCenter_def, Category.assoc,
-    Fan.affineChartι_finiteFanSchemeComplexIso_hom_assoc,
-    Fan.affineChartι_finiteFanSchemeComplexIso_hom, hchart]
-  rw [h.binomialCenterEval_liftRay ρ hdim hm hp c]
-  rfl
+  rw [h.toFanHom.algebraicMap_eq_finiteFanSchemeHom, Iso.hom_inv_id_assoc,
+    h.binomialCenter_comp_finiteFanSchemeHom_assoc ℂ ρ hdim hm hp c]
 
 /-- Each binomial center on the old boundary belongs to the isomorphism locus. -/
 theorem range_binomialCenter_subset_isoLocus :
@@ -245,20 +296,9 @@ theorem binomialCenter_liftRay_comp_algebraicMap
           h.toFanHom.algebraicMap =
       ρ.binomialCenter hdim (b.detDualEquiv_self ρ.primitiveGenerator)
         (ρ.surjective_detCharacter b) c ≫ Ψ.finiteFanSchemeComplexIso.hom := by
-  intro τ hdim
-  let χ := (b.detDualEquiv ρ.primitiveGenerator).toAddMonoidHom
-  -- Transport the vanishing and surjectivity proofs together with the orbit character.
-  have lift (m : N →+ ℤ) (hm : m = χ) (hz : m τ.primitiveGenerator = 0)
-      (hs : Function.Surjective m) :
-      τ.binomialCenter hdim hz hs c ≫ Φ.finiteFanSchemeComplexIso.hom ≫
-          h.toFanHom.algebraicMap =
-        ρ.binomialCenter hdim (b.detDualEquiv_self ρ.primitiveGenerator)
-          (ρ.surjective_detCharacter b) c ≫ Ψ.finiteFanSchemeComplexIso.hom := by
-    subst m
-    simpa only [Category.assoc] using h.binomialCenter_comp_algebraicMap ρ hdim
-      (b.detDualEquiv_self ρ.primitiveGenerator) (ρ.surjective_detCharacter b) c
-  exact lift _ (congrArg (fun z ↦ (b.detDualEquiv z).toAddMonoidHom)
-    (h.primitiveGenerator_liftRay ρ)) _ _
+  dsimp only
+  rw [h.toFanHom.algebraicMap_eq_finiteFanSchemeHom, Iso.hom_inv_id_assoc,
+    ← Category.assoc, h.binomialCenter_liftRay_comp_finiteFanSchemeHom ℂ ρ b c]
 
 /-- Pullback to the refined boundary preserves each binomial center ideal on a lifted ray. -/
 theorem comap_internalCenter {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]

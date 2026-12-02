@@ -63,8 +63,9 @@ local notation "f" => (A.fan.algebraicRealization ↘ S)
 local notation "J" => A.fan.rayBoundaryIdeal A.isRegular (r 2)
 local notation "C" => A.fan.hirzebruchPicardBasis b e A.isRegular r hr
 local notation "q" =>
-  Fan.characterRuling A.fan (LinearMap.toAddMonoidHom (b.coord 1))
-    (Fan.nonneg_or_nonpos_hirzebruch_ruling_character b e r hr)
+  (Iso.inv (Fan.finiteFanSchemeComplexIso A.fan) ≫
+    Fan.characterRuling ℂ A.fan (LinearMap.toAddMonoidHom (b.coord 1))
+      (Fan.nonneg_or_nonpos_hirzebruch_ruling_character b e r hr))
 
 /-- A marked logarithmic Hirzebruch-to-plane resolution whose high centers lie on
 invariant fiber orbits has an initial selection filling all positive-section pivot
@@ -134,7 +135,7 @@ theorem exists_positiveSection_selection_of_marked_high_fibers
   · intro j
     obtain ⟨hcap, hfirst, c, he⟩ := hmarks j
     refine ⟨hcap, hfirst, ?_, fun hj ↦ Finset.disjoint_left.mp hdisj hj j.property⟩
-    apply (A.fan.mem_support_rayBoundaryIdeal_hirzebruch_coordinateFiber_iff b e A.isRegular
+    apply (A.fan.mem_support_hirzebruch_coordinateFiber_complexComparison b e A.isRegular
       r hr (fiber j) _).mp
     rw [he]
     exact ((fiberRay[r,fiber j]).binomialCenter_mem_support_rayBoundaryIdeal_iff_complexComparison

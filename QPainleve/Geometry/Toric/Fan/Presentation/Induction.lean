@@ -146,10 +146,12 @@ private theorem hasToricPresentation_of_hirzebruch
     let : Scheme.IsRationalOver (Y ↘ S) :=
       hT.isClosedPointTower.isRationalOver_of_common_pointBlowup (t := s) hy u
         (by simpa only [Category.assoc, toBase_snoc, toBase_nil, Category.comp_id] using hg)
-    obtain ⟨Ψ, hΨ, hcΨ, k', r', hr', e, hruling⟩ :=
-      f.exists_hirzebruch_model_of_projectiveLine_fibers b Φ.lattice hfiber
+    obtain ⟨Ψ, hΨ, hcΨ, k', r', hr', a, hruling⟩ :=
+      f.exists_hirzebruch_model_of_projectiveLine_fibers ℂ b Φ.lattice hfiber
+    let e := Ψ.finiteFanSchemeComplexIso.symm ≪≫ a
     have he : e.hom ≫ Y ↘ S = Ψ.algebraicRealizationStructureMap := by
-      rw [← comp_over f S, ← Category.assoc, hruling, comp_over, algebraicRealization_over]
+      simp only [e, Iso.trans_hom, Iso.symm_hom, Category.assoc]
+      rw [← comp_over f S, (reassoc_of% hruling), comp_over, comp_over, algebraicRealization_over]
     let g := u.hom ≫ J[y].blowupToBase
     let E := ((D.comap J[A.ambientNode j].blowupToBase).radical).map g
     let : PrestableFamily (E.subscheme ↘ S) := hpre

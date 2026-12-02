@@ -37,8 +37,8 @@ local notation "I₁" => ρ.mutationTargetCenterIdeal b hOpp c
 local notation "χ" => LinearMap.toAddMonoidHom (b.detDualEquiv (Fan.Ray.primitiveGenerator ρ))
 local notation "hχ" => Φ.detCharacter_nonneg_or_nonpos b hv hp hOpp
 local notation "hχ'" => Φ.mutationDetCharacter_nonneg_or_nonpos b hv hp hOpp
-local notation "q₀" => Φ.characterRuling χ hχ
-local notation "q₁" => Fan.characterRuling Ψ χ hχ'
+local notation "q₀" => (Φ.finiteFanSchemeComplexIso.inv ≫ Φ.characterRuling ℂ χ hχ)
+local notation "q₁" => (Iso.inv (Fan.finiteFanSchemeComplexIso Ψ) ≫ Fan.characterRuling ℂ Ψ χ hχ')
 local notation "p[" j "," a "]" => projectiveLine.polynomialPoint ℂ (RingHom.id ℂ) j a
 local notation "pt" => (IsLocalRing.closedPoint ℂ : Spec (CommRingCat.of ℂ))
 local notation "sourceOpen" => Φ.mutationComplement b hχ (c : ℂ)
@@ -46,16 +46,16 @@ local notation "sourceOpen" => Φ.mutationComplement b hχ (c : ℂ)
 private theorem coordinatePoint_mem_mutationRulingComplement (j : Fin 2) :
     p[j,0] pt ∈ mutationRulingComplement (c : ℂ) := by
   have htorus (z : Spec (CommRingCat.of ℂ)) :
-      p[0,-(↑c⁻¹ : ℂ)] z ∈ Set.range projectiveLineTorusι := by
-    refine ⟨projectiveLineTorusPoint (-c⁻¹) z, ?_⟩
-    have he : projectiveLineTorusPoint (-c⁻¹) ≫ projectiveLineTorusι = p[0,-(↑c⁻¹ : ℂ)] := by
+      p[0,-(↑c⁻¹ : ℂ)] z ∈ Set.range (projectiveLineTorusι ℂ) := by
+    refine ⟨projectiveLineTorusPoint ℂ (-c⁻¹) z, ?_⟩
+    have he : projectiveLineTorusPoint ℂ (-c⁻¹) ≫ (projectiveLineTorusι ℂ) = p[0,-(↑c⁻¹ : ℂ)] := by
       rw [projectiveLineTorusPoint_comp_projectiveLineTorusι, Units.val_neg]
     simpa only [Scheme.Hom.comp_apply] using
       congrArg (fun f : Spec (.of ℂ) ⟶ projectiveLine ℂ ↦ f z) he
   rw [mutationRulingComplement_eq_compl_support, ← SetLike.mem_coe,
     TopologicalSpace.Closeds.coe_compl, projectiveLine.support_ker_polynomialPoint,
     Set.mem_compl_iff, Set.mem_singleton_iff]
-  exact fun he ↦ polynomialPoint_zero_notMem_range_projectiveLineTorusι j pt (he.symm ▸ htorus pt)
+  exact fun he ↦ polynomialPoint_zero_notMem_range_projectiveLineTorusι ℂ j pt (he.symm ▸ htorus pt)
 
 /-- A pair of points projected from the common mutation blowup have the same
 invariant ruling value. If the source projection is on the selected
@@ -69,8 +69,9 @@ theorem Ray.mutationBlowupIso_apply_ruling_eq_coordinatePoint (m : N →+ ℤ)
     (z : (I₀).blowup) (j : Fin 2) :
     let x := (I₀).blowupToBase z
     let y := (I₁).blowupToBase ((ρ.mutationBlowupIso b hOpp c).hom z)
-    Φ.characterRuling m h₀ x = p[j,0] pt →
-      (Ψ).characterRuling m h₁ y = p[j,0] pt ∧ x ∈ sourceOpen := by
+    (Φ.finiteFanSchemeComplexIso.inv ≫ Φ.characterRuling ℂ m h₀) x = p[j,0] pt →
+      ((Ψ).finiteFanSchemeComplexIso.inv ≫ (Ψ).characterRuling ℂ m h₁) y = p[j,0] pt ∧
+        x ∈ sourceOpen := by
   intro x y hx
   have hval : q₁ y = q₀ x := by
     have he := congrArg (fun f ↦ f z) (ρ.mutationBlowupIso_hom_comp_ruling b hOpp c)
@@ -82,14 +83,14 @@ theorem Ray.mutationBlowupIso_apply_ruling_eq_coordinatePoint (m : N →+ ℤ)
       coordinatePoint_mem_mutationRulingComplement c k
   rcases hm with hm | hm <;> subst m
   · exact ⟨hval.trans hx, hmem j hx⟩
-  · have h₀eq := Φ.comap_ker_coordinatePoint_characterRuling_neg χ hχ h₀ j
-    have h₁eq := (Ψ).comap_ker_coordinatePoint_characterRuling_neg χ hχ' h₁ j
+  · have h₀eq := Φ.comap_ker_coordinatePoint_characterRuling_neg ℂ χ hχ h₀ j
+    have h₁eq := (Ψ).comap_ker_coordinatePoint_characterRuling_neg ℂ χ hχ' h₁ j
     have hsrc := (projectiveLine.mem_support_comap_ker_polynomialPoint_iff ℂ _ x j 0).mpr hx
-    rw [h₀eq] at hsrc
+    rw [Scheme.IdealSheafData.comap_comp, h₀eq, ← Scheme.IdealSheafData.comap_comp] at hsrc
     have hxe := (projectiveLine.mem_support_comap_ker_polynomialPoint_iff ℂ _ x j.rev 0).mp hsrc
     refine ⟨(projectiveLine.mem_support_comap_ker_polynomialPoint_iff ℂ _ y j 0).mp ?_,
       hmem j.rev hxe⟩
-    rw [h₁eq]
+    rw [Scheme.IdealSheafData.comap_comp, h₁eq, ← Scheme.IdealSheafData.comap_comp]
     exact (projectiveLine.mem_support_comap_ker_polynomialPoint_iff ℂ _ y j.rev 0).mpr
       (hval.trans hxe)
 

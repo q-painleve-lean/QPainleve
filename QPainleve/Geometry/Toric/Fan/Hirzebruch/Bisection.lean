@@ -54,8 +54,10 @@ local notation "P" p:arg =>
     (@primeDivisorClass X _ _ (Fan.uniqueFactorizationMonoid_stalk_algebraicRealization Φ hΦ) p)
 local notation "S₀" => Fan.rayBoundaryPoint Φ hΦ (r 0)
 local notation "I[" p "]" => vanishingIdeal (Closeds.mk (closure {(p : X)}) isClosed_closure)
-local notation "q" => Fan.characterRuling Φ (LinearMap.toAddMonoidHom (Basis.coord b 1))
+local notation "eΦ" => Fan.finiteFanSchemeComplexIso Φ
+local notation "q₀" => Fan.characterRuling ℂ Φ (LinearMap.toAddMonoidHom (Basis.coord b 1))
   (nonneg_or_nonpos_hirzebruch_ruling_character b e r hr)
+local notation "q" => (Iso.inv eΦ ≫ q₀)
 
 variable [(Φ.algebraicRealization).IsProjectiveOver ℂ]
   [SmoothOfRelativeDimension 2 (Φ.algebraicRealization ↘ Spec (CommRingCat.of ℂ))]

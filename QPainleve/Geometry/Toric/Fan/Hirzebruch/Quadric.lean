@@ -46,11 +46,13 @@ local notation "P" p:arg => Additive.ofMul
   (@primeDivisorClass X _ _ (Φ.uniqueFactorizationMonoid_stalk_algebraicRealization hΦ) p)
 local notation "I[" p "]" => vanishingIdeal (Closeds.mk (closure {(p : X)}) isClosed_closure)
 local notation "q" =>
-  Fan.characterRuling Φ (LinearMap.toAddMonoidHom (Basis.coord b 1))
-    (nonneg_or_nonpos_hirzebruch_ruling_character b 0 r hr)
+  (Φ.finiteFanSchemeComplexIso.inv ≫ Fan.characterRuling ℂ Φ
+    (LinearMap.toAddMonoidHom (Basis.coord b 1))
+    (nonneg_or_nonpos_hirzebruch_ruling_character b 0 r hr))
 local notation "q'" =>
-  Fan.characterRuling Φ (LinearMap.toAddMonoidHom (Basis.coord b 0))
-    (nonneg_or_nonpos_quadric_transverse_character b r hr)
+  (Φ.finiteFanSchemeComplexIso.inv ≫ Fan.characterRuling ℂ Φ
+    (LinearMap.toAddMonoidHom (Basis.coord b 0))
+    (nonneg_or_nonpos_quadric_transverse_character b r hr))
 local notation "b'" => Basis.reindex b (Equiv.swap 0 1)
 local notation "r'" => Equiv.trans (Equiv.trans (Equiv.swap (0 : Fin 4) 1) (Equiv.swap 2 3)) r
 local notation "hr'" => quadric_swapped_generators b r hr
@@ -130,7 +132,7 @@ theorem quadric_bisection_transverse_sections
   have ht : a[t] = 1 := by rw [hclass, Basis.repr_self, Finsupp.single_eq_same]
   obtain ⟨ha, hall⟩ := quadric_bisection_components b hΦ hc r hr hD hK hs hst ht hvertical
   have hsection (j : D.boundaryPrimes) (hj : a[j] = 1) : IsIso (I[p[j]].subschemeι ≫ q') := by
-    rw [← characterRuling_quadric_swap b r hr]
+    rw [← characterRuling_quadric_swap ℂ b r hr]
     apply isIso_hirzebruch_ruling_prime_of_degree_one b' 0 hΦ hc r' hr'
     rw [hirzebruchPicardBasis_quadric_swap b hΦ r hr, Basis.repr_reindex_apply]
     exact hj

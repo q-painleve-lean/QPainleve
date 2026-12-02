@@ -87,8 +87,9 @@ private theorem exists_lifts_mutationSourceCenter :
   · intro he
     apply hdiff
     rw [← cancel_mono (Limits.pullback.fst
-      ((Ψ).characterRuling (LinearMap.toAddMonoidHom (b.detDualEquiv v))
-        (mutationDetCharacter_nonneg_or_nonpos Φ b hv hp hOpp)) projectiveLineTorusι)]
+      ((Ψ).finiteFanSchemeComplexIso.inv ≫ (Ψ).characterRuling ℂ
+        (LinearMap.toAddMonoidHom (b.detDualEquiv v))
+        (mutationDetCharacter_nonneg_or_nonpos Φ b hv hp hOpp)) (projectiveLineTorusι ℂ))]
     simpa only [j, Category.assoc, Ray.mutationPivotSourceBlowupι_comp_mutationBlowupIso_hom_assoc,
       Ray.mutationPivotTargetBlowupι_blowupToBase] using he
 

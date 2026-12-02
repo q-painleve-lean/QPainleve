@@ -78,20 +78,33 @@ theorem distinguishedPointHom_def (σ : Φ.cones) :
 
 /-- Face evaluation gives the same distinguished section under the comparison
 isomorphism of the two fan realizations. -/
+@[reassoc]
+theorem distinguishedPointHom_comp_finiteFanSchemeComplexIso_inv (σ : Φ.cones) :
+    Φ.distinguishedPointHom σ ≫ Φ.finiteFanSchemeComplexIso.inv =
+      Φ.distinguishedSection (R := ℂ) σ := by
+  have h := congrArg AlgHom.toRingHom
+    (distinguishedPoint_comp_toMultiplicativeAlgEquiv Φ.lattice (⊤ : σ.val.Face))
+  rw [Φ.distinguishedPointHom_def, Category.assoc,
+    Φ.affineToricChartι_finiteFanSchemeComplexIso_inv, ← Category.assoc,
+    affineToricSchemeIsoAddMonoidAlgebraSpec_hom_left, ← Spec.map_comp,
+    ← CommRingCat.ofHom_comp, Φ.distinguishedSection_def]
+  exact congrArg (fun f : affineChartRing ℂ Φ.lattice σ.val →+* ℂ ↦
+    Spec.map (CommRingCat.ofHom f) ≫ Φ.affineChartι ℂ σ) h
+
+/-- The inverse comparison sends each distinguished point to its native section. -/
+@[simp] theorem finiteFanSchemeComplexIso_inv_distinguishedPointHom (σ : Φ.cones)
+    (x : Spec (.of ℂ)) :
+    Φ.finiteFanSchemeComplexIso.inv (Φ.distinguishedPointHom σ x) =
+      Φ.distinguishedSection (R := ℂ) σ x :=
+  congrArg (fun f ↦ (f : Spec (.of ℂ) ⟶ Φ.finiteFanScheme ℂ) x)
+    (Φ.distinguishedPointHom_comp_finiteFanSchemeComplexIso_inv σ)
+
+/-- The comparison takes the native distinguished section to the distinguished point. -/
 theorem distinguishedSection_comp_finiteFanSchemeComplexIso_hom (σ : Φ.cones) :
     Φ.distinguishedSection (R := ℂ) σ ≫ Φ.finiteFanSchemeComplexIso.hom =
       Φ.distinguishedPointHom σ := by
-  have hp : Φ.distinguishedPointHom σ ≫ Φ.finiteFanSchemeComplexIso.inv =
-      Φ.distinguishedSection (R := ℂ) σ := by
-    have h := congrArg AlgHom.toRingHom
-      (distinguishedPoint_comp_toMultiplicativeAlgEquiv Φ.lattice (⊤ : σ.val.Face))
-    rw [Φ.distinguishedPointHom_def, Category.assoc,
-      Φ.affineToricChartι_finiteFanSchemeComplexIso_inv, ← Category.assoc,
-      affineToricSchemeIsoAddMonoidAlgebraSpec_hom_left, ← Spec.map_comp,
-      ← CommRingCat.ofHom_comp, Φ.distinguishedSection_def]
-    exact congrArg (fun f : affineChartRing ℂ Φ.lattice σ.val →+* ℂ ↦
-      Spec.map (CommRingCat.ofHom f) ≫ Φ.affineChartι ℂ σ) h
-  rw [← hp, Category.assoc, Iso.inv_hom_id, Category.comp_id]
+  rw [← Φ.distinguishedPointHom_comp_finiteFanSchemeComplexIso_inv,
+    Category.assoc, Iso.inv_hom_id, Category.comp_id]
 
 /-- The comparison isomorphism pulls the distinguished point ideal back to the
 ideal of the distinguished section. -/

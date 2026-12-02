@@ -50,8 +50,9 @@ local notation "center[" A "," b "," ρ "," c "]" =>
 local notation "coordinates(" T "," hT "," g "," s ")" =>
   LinearEquiv.symm (BlowupTower.picardMarking T hT s) (Additive.ofMul (pullback g H))
 local notation "ruling[" b "," e "," r "," hr "]" =>
-  Fan.characterRuling _ (LinearMap.toAddMonoidHom (Basis.coord b 1))
-    (Fan.nonneg_or_nonpos_hirzebruch_ruling_character b e r hr)
+  (Iso.inv (Fan.finiteFanSchemeComplexIso _) ≫
+    Fan.characterRuling ℂ _ (LinearMap.toAddMonoidHom (Basis.coord b 1))
+      (Fan.nonneg_or_nonpos_hirzebruch_ruling_character b e r hr))
 
 /-- A pivot at the positive section's corner on fiber `r 1` of a marked
 Hirzebruch surface of index `e > 0` gives a resolved path to index `e - 1`.

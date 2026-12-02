@@ -39,6 +39,7 @@ public noncomputable section
 open AlgebraicGeometry CategoryTheory Limits Module Multiplicative PointedCone
 open AddMonoidAlgebra LaurentPolynomial
 open TauCeti.AlgebraicGeometry (projectiveLine)
+open Scheme.IdealSheafData
 
 namespace TauCeti.Toric.Fan
 
@@ -73,8 +74,12 @@ private theorem opposite_ray_mem_mutationFan :
   simpa only [mutationFanCenterRays_primitiveGenerator_self] using
     (ρ').hull_primitiveGenerator_mem
 
-local notation "π₀" => pullback.fst (Φ.characterRuling m h₀) projectiveLineTorusι
-local notation "π₁" => pullback.fst (characterRuling Ψ m h₁) projectiveLineTorusι
+local notation "e[" F "]" => Fan.finiteFanSchemeComplexIso F
+local notation "r[" F "," u "," h "]" =>
+  (CategoryTheory.CategoryStruct.comp (Iso.inv e[F]) (Fan.characterRuling ℂ F u h))
+local notation "jT" => projectiveLineTorusι ℂ
+local notation "π₀" => pullback.fst (r[Φ,m,h₀]) jT
+local notation "π₁" => pullback.fst (r[Ψ,m,h₁]) jT
 local notation "hdim" => Eq.trans (Module.finrank_eq_card_basis b) (Fintype.card_fin 2)
 
 private theorem pivotCharacter_apply_opposite :
@@ -102,12 +107,12 @@ def Ray.mutationTargetCenterIdeal : (Ψ).algebraicRealization.IdealSheafData :=
 
 /-- The original pivot center ideal restricted to the ruling over the base torus. -/
 def Ray.mutationPivotSourceIdeal :
-    (pullback (Φ.characterRuling m h₀) projectiveLineTorusι).IdealSheafData :=
+    (pullback (r[Φ,m,h₀]) jT).IdealSheafData :=
   (ρ.mutationSourceCenterIdeal b c).comap π₀
 
 /-- The opposite pivot center ideal restricted to the mutated ruling over the base torus. -/
 def Ray.mutationPivotTargetIdeal :
-    (pullback ((Ψ).characterRuling m h₁) projectiveLineTorusι).IdealSheafData :=
+    (pullback (r[Ψ,m,h₁]) jT).IdealSheafData :=
   (ρ.mutationTargetCenterIdeal b hOpp c).comap π₁
 
 /-- The source ideal is the pullback of the binomial center in its ray's determinant
@@ -295,18 +300,66 @@ local notation "ep₀" => pivotBasis_pos b ρ hp
 local notation "en₀" => pivotBasis_neg b ρ hOpp
 local notation "ep₁" => pivotBasis_pos b ρ (pivot_ray_mem_mutationFan b ρ hOpp)
 local notation "en₁" => pivotBasis_neg b ρ (opposite_ray_mem_mutationFan b ρ hOpp)
-local notation "E₀" => characterRulingLaurentIso Φ m h₀ d (pivotBasis_coord_one b ρ) ep₀ en₀
-local notation "E₁" => characterRulingLaurentIso Ψ m h₁ d (pivotBasis_coord_one b ρ) ep₁ en₁
+/-- The comparison of fan schemes identifies the two pullbacks over the ruling torus. -/
+theorem isPullback_characterRulingTorus_complexComparison (F : Fan i) (u : N →+ ℤ)
+    (h : ∀ σ : F.cones, (∀ x ∈ σ.val, 0 ≤ F.lattice.realCharacter u x) ∨
+      ∀ x ∈ σ.val, F.lattice.realCharacter u x ≤ 0) :
+    IsPullback (pullback.fst (r[F,u,h]) jT ≫ Iso.inv e[F]) (pullback.snd (r[F,u,h]) jT)
+      (F.characterRuling ℂ u h) jT :=
+  (IsPullback.of_hasPullback (r[F,u,h]) jT).of_iso
+    (Iso.refl _) (Iso.symm e[F]) (Iso.refl _) (Iso.refl _)
+    (by simp) (by simp) (by simp) (by simp)
+
+local notation "eT[" F "," h "]" =>
+  IsPullback.isoPullback (isPullback_characterRulingTorus_complexComparison F m h)
+
+private theorem comap_comparedRulingTorus {F : Fan i}
+    (h : ∀ σ : F.cones, (∀ x ∈ σ.val, 0 ≤ F.lattice.realCharacter m x) ∨
+      ∀ x ∈ σ.val, F.lattice.realCharacter m x ≤ 0)
+    (J : F.algebraicRealization.IdealSheafData) :
+    ((J.comap (e[F]).hom).comap
+      (pullback.fst (F.characterRuling ℂ m h) jT)).comap (eT[F,h]).hom =
+        J.comap (pullback.fst (r[F,m,h]) jT) := by
+  rw [← comap_comp, ← comap_comp, IsPullback.isoPullback_hom_fst,
+    Category.assoc, Iso.inv_hom_id, Category.comp_id]
+
+local notation "E₀" => eT[Φ,h₀] ≪≫
+  characterRulingLaurentIso ℂ Φ m h₀ d (pivotBasis_coord_one b ρ) ep₀ en₀
+local notation "E₁" => eT[Ψ,h₁] ≪≫
+  characterRulingLaurentIso ℂ Ψ m h₁ d (pivotBasis_coord_one b ρ) ep₁ en₁
+
+private theorem comap_sourceCoordinateSectionCenter :
+    (J(0)).comap (E₀).hom = I₀ := by
+  rw [Iso.trans_hom, comap_comp, ρ.comap_coordinateSectionCenter_characterRulingLaurentIso ℂ h₀ d
+    (pivotBasis_coord_one b ρ) ep₀ en₀ 0 (by simp [pivotBasis_zero])
+    hdim (b.detDualEquiv_self v) (ρ.surjective_detCharacter b) c]
+  let z := ρ.binomialCenter hdim (b.detDualEquiv_self v) (ρ.surjective_detCharacter b) c
+  have hz : (z ≫ (e[Φ]).hom).ker.comap (e[Φ]).hom = z.ker :=
+    Scheme.Hom.comap_ker_comp_of_isClosedImmersion z (e[Φ]).hom
+  change (z.ker.comap (pullback.fst (Φ.characterRuling ℂ m h₀) jT)).comap (eT[Φ,h₀]).hom =
+    ((z ≫ (e[Φ]).hom).ker).comap π₀
+  rw [← hz]
+  exact comap_comparedRulingTorus b ρ h₀ _
+
+private theorem comap_targetCoordinateSectionCenter :
+    (J(1)).comap (E₁).hom = I₁ := by
+  rw [Iso.trans_hom, comap_comp, (ρ').comap_coordinateSectionCenter_characterRulingLaurentIso ℂ h₁ d
+    (pivotBasis_coord_one b ρ) ep₁ en₁ 1 (by simp [pivotBasis_zero]) hdim
+    (pivotCharacter_apply_opposite b ρ hOpp) (ρ.surjective_detCharacter b) c]
+  let z := (ρ').binomialCenter hdim (pivotCharacter_apply_opposite b ρ hOpp)
+    (ρ.surjective_detCharacter b) c
+  have hz : (z ≫ (e[Ψ]).hom).ker.comap (e[Ψ]).hom = z.ker :=
+    Scheme.Hom.comap_ker_comp_of_isClosedImmersion z (e[Ψ]).hom
+  change (z.ker.comap (pullback.fst ((Ψ).characterRuling ℂ m h₁) jT)).comap (eT[Ψ,h₁]).hom =
+    ((z ≫ (e[Ψ]).hom).ker).comap π₁
+  rw [← hz]
+  exact comap_comparedRulingTorus b ρ h₁ _
 
 private def sourceLaurentBlowupIso : (I₀).blowup ≅ (J(0)).blowup :=
-  ρ.characterRulingLaurentBlowupIso h₀ d
-    (pivotBasis_coord_one b ρ) ep₀ en₀ 0 (by simp [pivotBasis_zero])
-    hdim (b.detDualEquiv_self v) (ρ.surjective_detCharacter b) c
+  blowupIso (E₀) (comap_sourceCoordinateSectionCenter b ρ hOpp c).symm
 
 private def targetLaurentBlowupIso : (I₁).blowup ≅ (J(1)).blowup :=
-  (ρ').characterRulingLaurentBlowupIso h₁ d
-    (pivotBasis_coord_one b ρ) ep₁ en₁ 1 (by simp [pivotBasis_zero]) hdim
-    (pivotCharacter_apply_opposite b ρ hOpp) (ρ.surjective_detCharacter b) c
+  blowupIso (E₁) (comap_targetCoordinateSectionCenter b ρ hOpp c).symm
 
 local notation "e₀" => sourceLaurentBlowupIso b ρ hOpp c
 local notation "e₁" => targetLaurentBlowupIso b ρ hOpp c
@@ -314,16 +367,12 @@ local notation "e₁" => targetLaurentBlowupIso b ρ hOpp c
 @[reassoc]
 private theorem sourceLaurentBlowupIso_hom_blowupToBase :
     (e₀).hom ≫ (J(0)).blowupToBase = (I₀).blowupToBase ≫ (E₀).hom :=
-  ρ.characterRulingLaurentBlowupIso_hom_comp_blowupToBase h₀ d
-    (pivotBasis_coord_one b ρ) ep₀ en₀ 0 (by simp [pivotBasis_zero])
-    hdim (b.detDualEquiv_self v) (ρ.surjective_detCharacter b) c
+  blowupIso_hom_blowupToBase _ _
 
 @[reassoc]
 private theorem targetLaurentBlowupIso_hom_blowupToBase :
     (e₁).hom ≫ (J(1)).blowupToBase = (I₁).blowupToBase ≫ (E₁).hom :=
-  (ρ').characterRulingLaurentBlowupIso_hom_comp_blowupToBase h₁ d
-    (pivotBasis_coord_one b ρ) ep₁ en₁ 1 (by simp [pivotBasis_zero]) hdim
-    (pivotCharacter_apply_opposite b ρ hOpp) (ρ.surjective_detCharacter b) c
+  blowupIso_hom_blowupToBase _ _
 
 /-- Over the base torus of the pivot ruling, the actual toric center blowups are isomorphic
 by the elementary transformation of the projective line. Both center ideals use
@@ -352,18 +401,24 @@ theorem Ray.exists_lifts_mutationPivotSource :
     projectiveLine.exists_elementaryTransform_lift_of_map_eq_zero f 0 hf ev.toRingHom hroot 0
   obtain ⟨a', hb, hb'⟩ :=
     projectiveLine.exists_elementaryTransform_lift_of_map_eq_zero f 0 hf ev.toRingHom hroot 1
-  have hcenter := ρ.binomialCenterInRulingTorus_comp_characterRulingLaurentIso h₀ d
+  let z := ρ.binomialCenterInRulingTorus ℂ h₀ hdim (b.detDualEquiv_self v)
+    (ρ.surjective_detCharacter b) c
+  have hcenter := ρ.binomialCenterInRulingTorus_comp_characterRulingLaurentIso ℂ h₀ d
     (pivotBasis_coord_one b ρ) ep₀ en₀ 0 (by simp [pivotBasis_zero])
     hdim (b.detDualEquiv_self v) (ρ.surjective_detCharacter b) c
-  have hproj : a ≫ (e₀).inv ≫ (I₀).blowupToBase =
-      ρ.binomialCenterInRulingTorus h₀ hdim (b.detDualEquiv_self v)
-        (ρ.surjective_detCharacter b) c := by
+  have hcoord : (z ≫ (eT[Φ,h₀]).inv) ≫ (E₀).hom =
+      projectiveLine.polynomialPoint L ev.toRingHom 0 0 := by
+    simpa only [Iso.trans_hom, Category.assoc, Iso.inv_hom_id_assoc, z, ev] using hcenter
+  have hproj : a ≫ (e₀).inv ≫ (I₀).blowupToBase = z ≫ (eT[Φ,h₀]).inv := by
     apply (cancel_mono (E₀).hom).mp
     simpa only [Category.assoc, ← sourceLaurentBlowupIso_hom_blowupToBase,
-      Iso.inv_hom_id_assoc, ha, ev] using hcenter.symm
+      Iso.inv_hom_id_assoc, ha, ev] using hcoord.symm
   refine ⟨a ≫ (e₀).inv, a' ≫ (e₀).inv, ?_, ?_, ?_⟩
   · rw [Category.assoc, reassoc_of% hproj]
-    exact ρ.binomialCenterInRulingTorus_fst h₀ hdim (b.detDualEquiv_self v)
+    apply (cancel_mono (e[Φ]).inv).mp
+    simp only [Category.assoc, Iso.hom_inv_id, Category.comp_id]
+    rw [IsPullback.isoPullback_inv_fst]
+    exact ρ.binomialCenterInRulingTorus_fst ℂ h₀ hdim (b.detDualEquiv_self v)
       (ρ.surjective_detCharacter b) c
   · apply (cancel_mono (E₀).hom).mp
     simp only [Category.assoc, ← sourceLaurentBlowupIso_hom_blowupToBase,
@@ -395,18 +450,18 @@ local notation "g" =>
 local notation "r" => (projectiveLine L ↘ Spec (CommRingCat.of L))
 
 private theorem comap_pivotFiber_projectiveLineTorusIsoSpecLaurent :
-    (g).ker.comap projectiveLineTorusIsoSpecLaurent.hom =
-      (q).ker.comap projectiveLineTorusι := by
-  let j := projectiveLineTorusPoint (a₀)
-  have hj : j ≫ projectiveLineTorusι = q :=
-    projectiveLineTorusPoint_comp_projectiveLineTorusι _
+    (g).ker.comap (projectiveLineTorusIsoSpecLaurent ℂ).hom =
+      (q).ker.comap jT := by
+  let j := projectiveLineTorusPoint ℂ (a₀)
+  have hj : j ≫ jT = q :=
+    projectiveLineTorusPoint_comp_projectiveLineTorusι ℂ _
   have hclosed : IsClosedImmersion (q) :=
     isClosedImmersion_of_comp_eq_id (projectiveLine ℂ ↘ Spec (.of ℂ)) _
       (by simp [projectiveLine.polynomialPoint_over])
-  have hq : j.ker = (q).ker.comap projectiveLineTorusι :=
+  have hq : j.ker = (q).ker.comap jT :=
     ker_eq_comap_of_isPullback (q)
       (IsPullback.of_vert_isIso_mono (snd := 𝟙 _) ⟨by rw [hj, Category.id_comp]⟩)
-  have hg : (g).ker = (j ≫ projectiveLineTorusIsoSpecLaurent.hom).ker := by
+  have hg : (g).ker = (j ≫ (projectiveLineTorusIsoSpecLaurent ℂ).hom).ker := by
     rw [projectiveLineTorusPoint_comp_projectiveLineTorusIsoSpecLaurent, Hom.ker_Spec_map,
       Hom.ker_Spec_map, CommRingCat.hom_ofHom, CommRingCat.hom_ofHom, Ideal.mk_ker]
     exact congrArg (fun K : Ideal L ↦ ofIdealTop
@@ -415,9 +470,11 @@ private theorem comap_pivotFiber_projectiveLineTorusIsoSpecLaurent :
 
 private theorem comap_pivotFiber_sourceLaurentBlowupIso :
     (g).ker.comap ((e₀).hom ≫ (J(0)).blowupToBase ≫ r) =
-      (q).ker.comap ((I₀).blowupToBase ≫ π₀ ≫ Φ.characterRuling m h₀) := by
+      (q).ker.comap ((I₀).blowupToBase ≫ π₀ ≫ r[Φ,m,h₀]) := by
   rw [sourceLaurentBlowupIso_hom_blowupToBase_assoc,
-    characterRulingLaurentIso_hom_comp_toBase, ← Category.assoc (I₀).blowupToBase,
+    Iso.trans_hom, Category.assoc, characterRulingLaurentIso_hom_comp_toBase,
+    ← Category.assoc (eT[Φ,h₀]).hom, IsPullback.isoPullback_hom_snd,
+    ← Category.assoc (I₀).blowupToBase,
     comap_comp, comap_pivotFiber_projectiveLineTorusIsoSpecLaurent, ← comap_comp,
     Category.assoc, ← pullback.condition]
 
@@ -425,21 +482,19 @@ local notation "E(" I ")" => IdealSheafData.comap I (IdealSheafData.blowupToBase
 
 private theorem comap_exceptional_sourceLaurentBlowupIso :
     E(J(0)).comap (e₀).hom = E(I₀) :=
-  ρ.comap_exceptionalIdeal_characterRulingLaurentBlowupIso h₀ d
-    (pivotBasis_coord_one b ρ) ep₀ en₀ 0 (by simp [pivotBasis_zero])
-    hdim (b.detDualEquiv_self v) (ρ.surjective_detCharacter b) c
+  (J(0)).comap_blowupIso_hom (E₀)
+    (comap_sourceCoordinateSectionCenter b ρ hOpp c)
 
 private theorem comap_exceptional_targetLaurentBlowupIso :
     E(J(1)).comap (e₁).hom = E(I₁) :=
-  (ρ').comap_exceptionalIdeal_characterRulingLaurentBlowupIso h₁ d
-    (pivotBasis_coord_one b ρ) ep₁ en₁ 1 (by simp [pivotBasis_zero]) hdim
-    (pivotCharacter_apply_opposite b ρ hOpp) (ρ.surjective_detCharacter b) c
+  (J(1)).comap_blowupIso_hom (E₁)
+    (comap_targetCoordinateSectionCenter b ρ hOpp c)
 
 /-- On the pivot blowup over the ruling torus, the total transform of the pivot fiber
 is the sum of the source exceptional divisor and the pullback of the target exceptional
 divisor. This is an identity of their ideal sheaves. -/
 theorem Ray.comap_pivotFiber_mutationPivotIso :
-    (q).ker.comap ((I₀).blowupToBase ≫ π₀ ≫ Φ.characterRuling m h₀) =
+    (q).ker.comap ((I₀).blowupToBase ≫ π₀ ≫ r[Φ,m,h₀]) =
       E(I₀) * E(I₁).comap (ρ.mutationPivotIso b hOpp c).hom := by
   have he : (g).ker.comap ((J(0)).blowupToBase ≫ r) =
       E(J(0)) * E(J(1)).comap
@@ -473,10 +528,7 @@ local notation "D₁" => comap (rayBoundaryIdeal (Ψ) hΨ (r τ)) π₁
 private theorem comap_sourceLaurentBlowupIso_strictTransform
     (A : (projectiveLine L).IdealSheafData) :
     (S(J(0), A)).comap (e₀).hom = S(I₀, A.comap (E₀).hom) := by
-  have hCenter : (J(0)).comap (E₀).hom = I₀ :=
-    ρ.comap_coordinateSectionCenter_characterRulingLaurentIso h₀ d
-      (pivotBasis_coord_one b ρ) ep₀ en₀ 0 (by simp [pivotBasis_zero])
-      hdim (b.detDualEquiv_self v) (ρ.surjective_detCharacter b) c
+  have hCenter := comap_sourceCoordinateSectionCenter b ρ hOpp c
   have : IsLocallyNoetherian (projectiveLine L) :=
     LocallyOfFiniteType.isLocallyNoetherian ((E₀).inv ≫ π₀)
   rw [eq_blowupIso_hom (E₀) hCenter.symm (sourceLaurentBlowupIso_hom_blowupToBase b ρ hOpp c),
@@ -485,10 +537,7 @@ private theorem comap_sourceLaurentBlowupIso_strictTransform
 private theorem comap_targetLaurentBlowupIso_strictTransform
     (A : (projectiveLine L).IdealSheafData) :
     (S(J(1), A)).comap (e₁).hom = S(I₁, A.comap (E₁).hom) := by
-  have hCenter : (J(1)).comap (E₁).hom = I₁ :=
-    (ρ').comap_coordinateSectionCenter_characterRulingLaurentIso h₁ d
-      (pivotBasis_coord_one b ρ) ep₁ en₁ 1 (by simp [pivotBasis_zero]) hdim
-      (pivotCharacter_apply_opposite b ρ hOpp) (ρ.surjective_detCharacter b) c
+  have hCenter := comap_targetCoordinateSectionCenter b ρ hOpp c
   have : IsLocallyNoetherian (projectiveLine L) :=
     LocallyOfFiniteType.isLocallyNoetherian ((E₀).inv ≫ π₀)
   rw [eq_blowupIso_hom (E₁) hCenter.symm (targetLaurentBlowupIso_hom_blowupToBase b ρ hOpp c),
@@ -511,6 +560,7 @@ private theorem comap_mutationPivotIso_strictTransform
   simp only [Ray.mutationPivotIso, Iso.trans_hom, Iso.symm_hom, Category.assoc,
     Iso.inv_hom_id, Category.comp_id]
   rw [comap_comp, hA, comap_sourceLaurentBlowupIso_strictTransform b ρ hOpp c A]
+  rfl
 
 /-- Over the base torus of the pivot ruling, elementary transformation pulls back the
 strict-transform ideal of each horizontal toric boundary divisor to the strict-transform
@@ -519,10 +569,16 @@ theorem Ray.comap_rayBoundaryIdeal_mutationPivotIso (j : Fin 2)
     (hτ : τ.primitiveGenerator = if j = 0 then v else -v) :
     (S(I₁, D₁)).comap (ρ.mutationPivotIso b hOpp c).hom = S(I₀, D₀) := by
   have ht := mutationFanRayEquiv_primitiveGenerator_eq b ρ hOpp τ j hτ
-  have hD₀ := τ.comap_coordinateSection_characterRulingLaurentIso h₀ d
-    (pivotBasis_coord_one b ρ) ep₀ en₀ hΦ j (by simpa only [pivotBasis_zero] using hτ)
-  have hD₁ := (r τ).comap_coordinateSection_characterRulingLaurentIso h₁ d
-    (pivotBasis_coord_one b ρ) ep₁ en₁ hΨ j (by simpa only [pivotBasis_zero] using ht)
+  have hD₀ : (D(j)).comap (E₀).hom = D₀ := by
+    rw [Iso.trans_hom, comap_comp, τ.comap_coordinateSection_characterRulingLaurentIso ℂ h₀ d
+      (pivotBasis_coord_one b ρ) ep₀ en₀ hΦ j (by simpa only [pivotBasis_zero] using hτ),
+      ← Φ.comap_rayBoundaryIdeal_finiteFanSchemeComplexIso]
+    exact comap_comparedRulingTorus b ρ h₀ _
+  have hD₁ : (D(j)).comap (E₁).hom = D₁ := by
+    rw [Iso.trans_hom, comap_comp, (r τ).comap_coordinateSection_characterRulingLaurentIso ℂ h₁ d
+      (pivotBasis_coord_one b ρ) ep₁ en₁ hΨ j (by simpa only [pivotBasis_zero] using ht),
+      ← (Ψ).comap_rayBoundaryIdeal_finiteFanSchemeComplexIso]
+    exact comap_comparedRulingTorus b ρ h₁ _
   rw [← hD₀, ← hD₁]
   exact comap_mutationPivotIso_strictTransform b ρ hOpp c (D(j))
     (projectiveLine.comap_ker_blowupMap_coordinateSectionCenter_elementaryTransform
@@ -535,11 +591,17 @@ include hΦ in
 private theorem comap_restrictedBoundaryIdeal_mutationPivotIso :
     (S(I₁, comap (B₁) π₁)).comap (ρ.mutationPivotIso b hOpp c).hom =
       S(I₀, comap (B₀) π₀) := by
-  have hB₀ := Φ.comap_boundaryIdeal_characterRulingLaurentIso h₀ d
-    (pivotBasis_coord_one b ρ) ep₀ en₀ hΦ
-  have hB₁ := (Ψ).comap_boundaryIdeal_characterRulingLaurentIso h₁ d
-    (pivotBasis_coord_one b ρ) ep₁ en₁ hΨ
-  rw [hB₀, hB₁]
+  have hB₀ : ((D(0)) ⊓ (D(1))).comap (E₀).hom = (B₀).comap π₀ := by
+    rw [Iso.trans_hom, comap_comp, ← Φ.comap_boundaryIdeal_characterRulingLaurentIso ℂ h₀ d
+      (pivotBasis_coord_one b ρ) ep₀ en₀ hΦ,
+      ← Φ.comap_boundaryIdeal_finiteFanSchemeComplexIso]
+    exact comap_comparedRulingTorus b ρ h₀ _
+  have hB₁ : ((D(0)) ⊓ (D(1))).comap (E₁).hom = (B₁).comap π₁ := by
+    rw [Iso.trans_hom, comap_comp, ← (Ψ).comap_boundaryIdeal_characterRulingLaurentIso ℂ h₁ d
+      (pivotBasis_coord_one b ρ) ep₁ en₁ hΨ,
+      ← (Ψ).comap_boundaryIdeal_finiteFanSchemeComplexIso]
+    exact comap_comparedRulingTorus b ρ h₁ _
+  rw [← hB₀, ← hB₁]
   apply comap_mutationPivotIso_strictTransform b ρ hOpp c
   have : IsReduced (D(0)).subscheme :=
     projectiveLine.isReduced_subscheme_coordinateSectionCenter_zero 0
@@ -588,6 +650,43 @@ local notation "eG(" F ")" => AlgEquiv.trans (denseTorusCoordinateRingEquiv (lat
 local notation "aG(" F ")" =>
   Spec.map (CommRingCat.ofHom (AlgHom.toRingHom (AlgEquiv.toAlgHom (eG(F)))))
 
+local notation "aM(" F ")" =>
+  Spec.map (CommRingCat.ofHom
+    (AlgHom.toRingHom (AddMonoidAlgebra.mapDomainAlgHom ℂ ℂ
+      (AddSubmonoid.subtype (dualSemigroup (lattice F) ⊥)))))
+local notation "ιT[" F "," h "," hF "]" =>
+  (aM(F) ≫ Fan.denseTorusιRulingTorus ℂ F m h hF ≫ Iso.inv eT[F,h])
+
+private theorem comparedRulingTorus_denseTorus_fst (F : Fan i)
+    (h : ∀ σ : F.cones, (∀ x ∈ σ.val, 0 ≤ F.lattice.realCharacter m x) ∨
+      ∀ x ∈ σ.val, F.lattice.realCharacter m x ≤ 0) (hF : Nonempty F.cones) :
+    ιT[F,h,hF] ≫ pullback.fst (r[F,m,h]) jT = aG(F) ≫ F.denseTorusι hF := by
+  apply (cancel_mono (e[F]).inv).mp
+  simp only [Category.assoc]
+  rw [IsPullback.isoPullback_inv_fst,
+    denseTorusιRulingTorus_fst,
+    F.denseTorusι_eq_affineToricChartι hF (F.bot_mem hF.some.property),
+    F.affineToricChartι_finiteFanSchemeComplexIso_inv,
+    affineToricSchemeIsoAddMonoidAlgebraSpec_hom_left,
+    ← Spec.map_comp_assoc, ← CommRingCat.ofHom_comp]
+  congr 2
+  apply CommRingCat.hom_ext
+  let g := AddMonoidAlgebra.mapDomainAlgHom ℂ ℂ (dualSemigroup F.lattice ⊥).subtype
+  let toMultiplicative := (AddMonoidAlgebra.toMultiplicativeAlgEquiv ℂ ℂ
+    (dualSemigroup F.lattice ⊥)).toAlgHom
+  change g.toRingHom = ((eG(F)).toAlgHom.comp toMultiplicative).toRingHom
+  apply congrArg AlgHom.toRingHom
+  apply AddMonoidAlgebra.algHom_ext
+  · intro u
+    simp only [g, toMultiplicative, AlgHom.coe_comp, AlgEquiv.coe_toAlgHom,
+      AlgEquiv.coe_trans, Function.comp_apply, AddMonoidAlgebra.mapDomainAlgHom_apply,
+      AddMonoidAlgebra.mapDomain_single, AddMonoidAlgebra.toMultiplicativeAlgEquiv_single,
+      denseTorusCoordinateRingEquiv_single]
+    apply (AddMonoidAlgebra.toMultiplicativeAlgEquiv ℂ ℂ (N →+ ℤ)).injective
+    rw [AlgEquiv.apply_symm_apply, AddMonoidAlgebra.toMultiplicativeAlgEquiv_single]
+    rfl
+  · exact Subsingleton.elim _ _
+
 private theorem laurentEval_pivotBinomial : k f =
     (awayBinomialUnit 1 (c : ℂ) m : S) := by
   have hz : (zu(m) : S) = z(m) := rfl
@@ -603,10 +702,11 @@ private theorem polynomialPoint_pivotBase (F : Fan i)
       ∀ x ∈ σ.val, F.lattice.realCharacter m x ≤ 0)
     (hFpos : hull ℝ {i (d 0)} ∈ F.cones) (hFneg : hull ℝ {-i (d 0)} ∈ F.cones)
     (hF : Nonempty F.cones) :
-    ℓ ≫ aG(F) ≫ F.denseTorusιRulingTorus m hs hF ≫
-        (F.characterRulingLaurentIso m hs d (pivotBasis_coord_one b ρ) hFpos hFneg).hom =
+    ℓ ≫ ιT[F,hs,hF] ≫ (eT[F,hs] ≪≫
+        F.characterRulingLaurentIso ℂ m hs d (pivotBasis_coord_one b ρ) hFpos hFneg).hom =
       projectiveLine.polynomialPoint L (AlgHom.toRingHom k) 1 z(-a) := by
-  rw [F.additiveDenseTorus_comp_characterRulingLaurentIso m hs d (pivotBasis_coord_one b ρ)
+  simp only [Iso.trans_hom, Category.assoc, Iso.inv_hom_id_assoc]
+  rw [F.additiveDenseTorus_comp_characterRulingLaurentIso ℂ m hs d (pivotBasis_coord_one b ρ)
     hFpos hFneg hF, projectiveLine.SpecMap_polynomialPoint]
   have hk : ((Algebra.algHom ℂ G S).comp
       (laurentEval ((AddMonoidAlgebra.of ℂ (N →+ ℤ)).toHomUnits (ofAdd m)))) = k := by
@@ -661,11 +761,12 @@ torus chart of the source fan. -/
 @[reassoc]
 theorem Ray.mutationPivotTorusι_blowupToBase :
     (ρ.mutationPivotTorusι b hOpp c) ≫ (I₀).blowupToBase =
-      ℓ ≫ aG(Φ) ≫ Φ.denseTorusιRulingTorus m h₀ ⟨ρ.toCone⟩ := by
+      ℓ ≫ ιT[Φ,h₀,Nonempty.intro ρ.toCone] := by
   rw [← cancel_mono (E₀).hom]
   simp only [mutationPivotTorusι, Category.assoc]
   rw [← sourceLaurentBlowupIso_hom_blowupToBase, Iso.inv_hom_id_assoc,
-    sourcePolynomialLift_blowupToBase, polynomialPoint_pivotBase]
+    sourcePolynomialLift_blowupToBase]
+  exact (polynomialPoint_pivotBase b ρ c Φ h₀ ep₀ en₀ ⟨ρ.toCone⟩).symm
 
 /-- On the common localized torus, the pivot isomorphism induces the binomial twist
 on every character. The equality is one of morphisms into the actual target ruling
@@ -673,19 +774,25 @@ neighborhood. -/
 @[reassoc]
 theorem Ray.mutationPivotIso_hom_onTorus :
     (ρ.mutationPivotTorusι b hOpp c) ≫ (ρ.mutationPivotIso b hOpp c).hom ≫ (I₁).blowupToBase =
-      t ≫ ℓ ≫ aG(Ψ) ≫ (Ψ).denseTorusιRulingTorus m h₁
-        ⟨(ρ').toCone⟩ := by
+      t ≫ ℓ ≫ ιT[Ψ,h₁,Nonempty.intro (ρ').toCone] := by
   rw [← cancel_mono (E₁).hom]
-  simp only [mutationPivotTorusι, mutationPivotIso, Iso.trans_hom, Iso.symm_hom,
-    Category.assoc, Iso.inv_hom_id_assoc]
   have hproj : sourcePolynomialLift b ρ c ≫
         (projectiveLine.elementaryTransform f 0 (pivotBinomial_ne_zero c)).hom ≫
         (J(1)).blowupToBase =
       projectiveLine.polynomialPoint L (AlgHom.toRingHom k) 1 (k f * z(-a)) :=
     projectiveLine.elementaryTransform_hom_blowupToBase_eq_polynomialPoint
       _ _ _ (sourcePolynomialLift_blowupToBase b ρ c)
-  rw [← targetLaurentBlowupIso_hom_blowupToBase, Iso.inv_hom_id_assoc,
-    hproj, polynomialPoint_pivotBase, polynomialPoint_twist]
+  calc
+    _ = _ := by
+      simp only [Category.assoc]
+      rw [← targetLaurentBlowupIso_hom_blowupToBase]
+      simp only [mutationPivotTorusι, mutationPivotIso, Iso.trans_hom, Iso.symm_hom,
+        Category.assoc, Iso.inv_hom_id_assoc]
+      exact hproj
+    _ = t ≫ projectiveLine.polynomialPoint L (AlgHom.toRingHom k) 1 z(-a) :=
+      (polynomialPoint_twist b ρ c).symm
+    _ = _ := congrArg (t ≫ ·)
+      (polynomialPoint_pivotBase b ρ c Ψ h₁ ep₁ en₁ ⟨(ρ').toCone⟩).symm
 
 local notation "U₀" => mutationComplement Φ b h₀ (c : ℂ)
 local notation "U₁" => mutationComplement Ψ b h₁ (c : ℂ)
@@ -699,16 +806,18 @@ local notation "rL" => (projectiveLine L ↘ Spec (CommRingCat.of L)) ≫
 particular it is a morphism over the coefficient field. -/
 @[reassoc]
 theorem Ray.mutationPivotIso_hom_comp_ruling :
-    (ρ.mutationPivotIso b hOpp c).hom ≫ P₁ ≫ (Ψ).characterRuling m h₁ =
-      P₀ ≫ Φ.characterRuling m h₀ := by
+    (ρ.mutationPivotIso b hOpp c).hom ≫ P₁ ≫ r[Ψ,m,h₁] =
+      P₀ ≫ r[Φ,m,h₀] := by
   have hsource :
-      (e₀).hom ≫ (J(0)).blowupToBase ≫ rL = P₀ ≫ Φ.characterRuling m h₀ := by
-    rw [sourceLaurentBlowupIso_hom_blowupToBase_assoc, Category.assoc,
-      characterRulingLaurentIso_hom_comp_toRuling]
+      (e₀).hom ≫ (J(0)).blowupToBase ≫ rL = P₀ ≫ r[Φ,m,h₀] := by
+    simp only [sourceLaurentBlowupIso_hom_blowupToBase_assoc, Iso.trans_hom,
+      Category.assoc, characterRulingLaurentIso_hom_comp_toRuling,
+      IsPullback.isoPullback_hom_fst_assoc]
   have htarget :
-      (e₁).hom ≫ (J(1)).blowupToBase ≫ rL = P₁ ≫ (Ψ).characterRuling m h₁ := by
-    rw [targetLaurentBlowupIso_hom_blowupToBase_assoc, Category.assoc,
-      characterRulingLaurentIso_hom_comp_toRuling]
+      (e₁).hom ≫ (J(1)).blowupToBase ≫ rL = P₁ ≫ r[Ψ,m,h₁] := by
+    simp only [targetLaurentBlowupIso_hom_blowupToBase_assoc, Iso.trans_hom,
+      Category.assoc, characterRulingLaurentIso_hom_comp_toRuling,
+      IsPullback.isoPullback_hom_fst_assoc]
   rw [← htarget, ← hsource, mutationPivotIso]
   simp only [Iso.trans_hom, Iso.symm_hom, Category.assoc, Iso.inv_hom_id_assoc]
   exact congrArg ((e₀).hom ≫ ·)
@@ -720,11 +829,11 @@ private theorem center_comap_mutationComplement_eq_top {F : Fan i}
     (h : ∀ σ : F.cones, (∀ x ∈ σ.val, 0 ≤ F.lattice.realCharacter m x) ∨
       ∀ x ∈ σ.val, F.lattice.realCharacter m x ≤ 0)
     (p : Spec (CommRingCat.of ℂ) ⟶ F.algebraicRealization)
-    (hpq : p ≫ F.characterRuling m h =
+    (hpq : p ≫ r[F,m,h] =
       projectiveLine.polynomialPoint ℂ (RingHom.id ℂ) 0 (-(↑c⁻¹ : ℂ))) :
     p.ker.comap (F.mutationComplement b h (c : ℂ)).ι = ⊤ := by
   let q := projectiveLine.polynomialPoint ℂ (RingHom.id ℂ) 0 (-(↑c⁻¹ : ℂ))
-  let K := q.ker.comap (F.characterRuling m h)
+  let K := q.ker.comap (r[F,m,h])
   have hle : K ≤ p.ker := by
     dsimp only [K, q]
     rw [← hpq, Scheme.Hom.ker_comp]
@@ -738,15 +847,19 @@ private theorem center_comap_mutationComplement_eq_top {F : Fan i}
 theorem Ray.mutationSourceCenterIdeal_comap_complement :
     (ρ.mutationSourceCenterIdeal b c).comap (U₀).ι = ⊤ :=
   center_comap_mutationComplement_eq_top b ρ c h₀ _
-    (ρ.binomialCenter_comp_characterRuling h₀ hdim (b.detDualEquiv_self v)
-      (ρ.surjective_detCharacter b) c)
+    (by
+      simp only [Category.assoc, Iso.hom_inv_id_assoc]
+      exact ρ.binomialCenter_comp_characterRuling ℂ h₀ hdim (b.detDualEquiv_self v)
+        (ρ.surjective_detCharacter b) c)
 
 /-- The target center is absent from the complement of the same pivot fiber. -/
 theorem Ray.mutationTargetCenterIdeal_comap_complement :
     (ρ.mutationTargetCenterIdeal b hOpp c).comap (U₁).ι = ⊤ :=
   center_comap_mutationComplement_eq_top b ρ c h₁ _
-    ((ρ').binomialCenter_comp_characterRuling h₁ hdim (pivotCharacter_apply_opposite b ρ hOpp)
-      (ρ.surjective_detCharacter b) c)
+    (by
+      simp only [Category.assoc, Iso.hom_inv_id_assoc]
+      exact (ρ').binomialCenter_comp_characterRuling ℂ h₁ hdim
+        (pivotCharacter_apply_opposite b ρ hOpp) (ρ.surjective_detCharacter b) c)
 
 private theorem comap_pivotSourceIdeal_on_complement :
     (I₀).comap (pullback.fst π₀ (U₀).ι) = ⊤ := by
@@ -772,8 +885,9 @@ private theorem isOpenImmersion_pivotOverlap_snd :
 
 private theorem mutationPivotTorusι_comp_ambient :
     (ρ.mutationPivotTorusι b hOpp c) ≫ P₀ = Φ.mutationTorusι b (c : ℂ) ⟨ρ.toCone⟩ := by
-  rw [Ray.mutationPivotTorusι_blowupToBase_assoc, denseTorusιRulingTorus_fst,
-    mutationTorusι_def]
+  rw [Ray.mutationPivotTorusι_blowupToBase_assoc]
+  change ℓ ≫ (ιT[Φ,h₀,Nonempty.intro ρ.toCone] ≫ π₀) = _
+  rw [comparedRulingTorus_denseTorus_fst, mutationTorusι_def]
   rfl
 
 private def pivotOverlapTorusι : 𝕋 ⟶ W :=
@@ -798,7 +912,9 @@ theorem Ray.mutationPivotIso_hom_agrees_on_overlap :
   have : IsDominant j := IsDominant.of_comp_of_isOpenImmersion j (pullback.snd P₀ (U₀).ι)
   apply AlgebraicGeometry.ext_of_isDominant j
   simp only [j, pivotOverlapTorusι, pullback.lift_fst_assoc, pullback.lift_snd_assoc]
-  rw [Ray.mutationPivotIso_hom_onTorus_assoc, denseTorusιRulingTorus_fst,
+  rw [Ray.mutationPivotIso_hom_onTorus_assoc]
+  change t ≫ ℓ ≫ (ιT[Ψ,h₁,Nonempty.intro (ρ').toCone] ≫ π₁) = _
+  rw [comparedRulingTorus_denseTorus_fst,
     mutationComplementTorusι_comp_mutationComplementIso_hom_assoc Φ b (c : ℂ)
       hv hp hOpp ⟨ρ.toCone⟩ ⟨(ρ').toCone⟩, mutationComplementTorusι_comp_ι,
     mutationTorusι_def]
@@ -808,18 +924,18 @@ theorem Ray.mutationPivotIso_hom_agrees_on_overlap :
 @[reassoc]
 theorem Ray.mutationComplementIso_hom_comp_ruling :
     (Φ.mutationComplementIso b (c : ℂ) hv hp hOpp).hom ≫ (U₁).ι ≫
-        (Ψ).characterRuling m h₁ =
-      (U₀).ι ≫ Φ.characterRuling m h₀ := by
+        r[Ψ,m,h₁] =
+      (U₀).ι ≫ r[Φ,m,h₀] := by
   let p := pullback.snd P₀ (U₀).ι
   have : IsDominant (pivotOverlapTorusι b ρ hOpp c ≫ p) :=
     isDominant_pivotOverlapTorusι_comp_snd b ρ hOpp c
   have : IsDominant p := IsDominant.of_comp (pivotOverlapTorusι b ρ hOpp c) p
   apply AlgebraicGeometry.ext_of_isDominant p
-  have heq := congrArg (fun g ↦ g ≫ (Ψ).characterRuling m h₁)
+  have heq := congrArg (fun g ↦ g ≫ r[Ψ,m,h₁])
     (ρ.mutationPivotIso_hom_agrees_on_overlap b hOpp c)
   have hr := ρ.mutationPivotIso_hom_comp_ruling b hOpp c
-  have hcond : pullback.fst P₀ (U₀).ι ≫ P₀ ≫ Φ.characterRuling m h₀ =
-      p ≫ (U₀).ι ≫ Φ.characterRuling m h₀ := by
+  have hcond : pullback.fst P₀ (U₀).ι ≫ P₀ ≫ r[Φ,m,h₀] =
+      p ≫ (U₀).ι ≫ r[Φ,m,h₀] := by
     dsimp only [p]
     rw [pullback.condition_assoc]
   simp only [Category.assoc] at hr hcond heq

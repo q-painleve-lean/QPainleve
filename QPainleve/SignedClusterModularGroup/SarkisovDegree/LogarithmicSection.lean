@@ -85,8 +85,9 @@ local notation "coordinatePoint[" t "]" =>
     (IsLocalRing.closedPoint ℂ : S)
 
 local notation "ruling[" Δ "," b "," a "," r "," hr "]" =>
-  Fan.characterRuling Δ (LinearMap.toAddMonoidHom (Basis.coord b 1))
-    (Fan.nonneg_or_nonpos_hirzebruch_ruling_character b a r hr)
+  (Iso.inv (Fan.finiteFanSchemeComplexIso Δ) ≫
+    Fan.characterRuling ℂ Δ (LinearMap.toAddMonoidHom (Basis.coord b 1))
+      (Fan.nonneg_or_nonpos_hirzebruch_ruling_character b a r hr))
 
 include hr in
 private theorem rulingCharacter_eq_or_eq_neg (hρ : ρ = r (pivotIndex)) :
@@ -223,7 +224,8 @@ theorem exists_sarkisov_link_of_logarithmic_smooth_section
       ⟨.ofIso k.symm, by simp [Scheme.PartialIso.IsOver, Scheme.PartialIso.ofIso]⟩ hbir
   refine ⟨d, hr', Z, U, hU, k, hlink, hk, hg', hbir',
     ρ.mutation_projection_poleIdeal b hOpp c hT hΦ hc hU k hlink D hD,
-    fun l ↦ ρ.baseCenter_of_mutation_of_mem_complement b hOpp c hT hU j l hreverse hcenters,
+    fun l ↦ ρ.baseCenter_of_mutation_of_mem_complement b hOpp c
+      hT.baseCenter hU.baseCenter j l hreverse hcenters,
     hsection, ?ruling, ?_⟩
   case ruling =>
     intro q q' l t ht
@@ -238,7 +240,7 @@ theorem exists_sarkisov_link_of_logarithmic_smooth_section
     have hval := ρ.mutationBlowupIso_apply_ruling_eq_coordinatePoint b hOpp c
       (b.coord 1).toAddMonoidHom hm hq (hd ▸ hq') z t (by simpa only [hz, q] using ht)
     refine ⟨?_, (ρ.baseCenter_of_mutation_of_mem_complement b hOpp c
-      hT hU j l hreverse hcenters (hz ▸ hval.2)).2⟩
+      hT.baseCenter hU.baseCenter j l hreverse hcenters (hz ▸ hval.2)).2⟩
     simpa only [q', hd, hz'] using hval.1
   intro C' y
   obtain ⟨hF, hF'⟩ :=

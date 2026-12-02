@@ -12,7 +12,6 @@ public import QPainleve.Geometry.Toric.Fan.Mutation.Blowup
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.BaseMultiplicity
 import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.Reorder
-import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.Transport
 import QPainleve.AlgebraicGeometry.Scheme.LocalDimension
 import QPainleve.Geometry.Toric.Fan.Mutation.Boundary
 import QPainleve.Geometry.Toric.Fan.Smooth
@@ -94,15 +93,9 @@ theorem Ray.mem_strictTransformCenterIndices_mutation_iff
     rw [Φ.rayBoundaryIdeal_def hΦ u]
     exact QPainleve.topologicalKrullDim_vanishingIdeal_subscheme ℂ
       (topologicalKrullDim_eq_of_smoothOfRelativeDimension f (n := 2)) _
-  have h := hT.strictTransformCoefficients_tail_move_to_front f h₀ hU e j he hE hTail
-    (Φ.isEffectiveCartier_rayBoundaryIdeal hΦ u) hdim
-  have hsection := hg.strictTransformCoefficients_eq hU hU'
-    ((I₁).blowupMap (C₁).subschemeι).ker
-  rw [ρ.comap_strictRayBoundary_mutationBlowupIso b hOpp c hΦ u, h] at hsection
-  have happend := IsClosedPointTower.strictTransformCoefficients_append_natAdd h₁ hU' (C₁) l
-  rw [strictTransform_snoc, strictTransform_nil] at happend
-  rw [IsClosedPointTower.mem_strictTransformCenterIndices,
-    IsClosedPointTower.mem_strictTransformCenterIndices, happend, ← hsection, Function.comp_apply]
+  exact hT.mem_strictTransformCenterIndices_tail_of_move_to_front f h₀ h₁ hU hU' e j hg
+    he hE hTail (Φ.isEffectiveCartier_rayBoundaryIdeal hΦ u) hdim
+    (ρ.comap_strictRayBoundary_mutationBlowupIso b hOpp c hΦ u) l
 
 /-- The reverse pivot is off the transform of the pivot ray divisor.
 The divisor's strict-transform center indices are the original indices with the
@@ -149,16 +142,9 @@ theorem Ray.strictTransformCenterIndices_mutation_pivot
     have hsign := congrArg ℓ hneg
     rw [map_neg, hℓ] at hsign
     omega
-  refine Finset.ext (Fin.addCases (m := 1) (fun a ↦ ?_) (fun l ↦ ?_))
-  · rw [Fin.fin_one_eq_zero a]
-    simp only [Finset.mem_map, Fin.natAddEmb_apply]
-    exact iff_of_false hhead (fun ⟨l, _, hl⟩ ↦ by
-      have := congrArg Fin.val hl
-      simp only [Fin.val_natAdd, Fin.val_castAdd, Fin.val_zero] at this
-      omega)
-  · simpa only [Fin.natAddEmb_apply, Finset.mem_map, Fin.natAdd_inj, exists_eq_right,
-      Finset.mem_filter, Finset.mem_univ, true_and] using
-      ρ.mem_strictTransformCenterIndices_mutation_iff b hOpp c hΦ ρ
-        hT h₀ h₁ hU hU' j e g hg he hE hTail l
+  exact hT.strictTransformCenterIndices_eq_map_of_tail h j.succAbove
+    (fun a ↦ by simpa only [Fin.fin_one_eq_zero a] using hhead)
+    (ρ.mem_strictTransformCenterIndices_mutation_iff b hOpp c hΦ ρ
+      hT h₀ h₁ hU hU' j e g hg he hE hTail)
 
 end TauCeti.Toric.Fan

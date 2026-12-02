@@ -187,13 +187,15 @@ theorem mem_positiveCenters (j : Fin n) :
 
 /-- The invariant ruling of the marked Hirzebruch surface. -/
 def ruling : A.fan.algebraicRealization ⟶ projectiveLine ℂ :=
-  A.fan.characterRuling (M.basis.coord 1).toAddMonoidHom
-    (Fan.nonneg_or_nonpos_hirzebruch_ruling_character M.basis e M.rays M.rays_eq)
+  A.fan.finiteFanSchemeComplexIso.inv ≫
+    A.fan.characterRuling ℂ (M.basis.coord 1).toAddMonoidHom
+      (Fan.nonneg_or_nonpos_hirzebruch_ruling_character M.basis e M.rays M.rays_eq)
 
 /-- The ruling is induced by the second coordinate in the lattice frame. -/
 theorem ruling_def :
-    M.ruling = A.fan.characterRuling (M.basis.coord 1).toAddMonoidHom
-      (Fan.nonneg_or_nonpos_hirzebruch_ruling_character M.basis e M.rays M.rays_eq) := (rfl)
+    M.ruling = A.fan.finiteFanSchemeComplexIso.inv ≫
+      A.fan.characterRuling ℂ (M.basis.coord 1).toAddMonoidHom
+        (Fan.nonneg_or_nonpos_hirzebruch_ruling_character M.basis e M.rays M.rays_eq) := (rfl)
 
 /-- An earliest maximal positive order is attained at a first proper center on
 the marked section. It lies at a corner on one of the invariant fibers or in
@@ -579,8 +581,9 @@ private theorem exists_positive_section_pivot_of_corner [PreirreducibleSpace X]
   obtain ⟨v, hfirst', hval, hle, hreverse, hstay⟩ :=
     hretained l (hl.symm ▸ hne') (hl.symm ▸ s.first a)
   refine ⟨v, hfirst', hval.trans (hl.symm ▸ ruling_coordinate_of_reframing s _ t hruling a), ?_, ?_⟩
-  · let ruling := A.fan.characterRuling (b.coord 1).toAddMonoidHom
-      (Fan.nonneg_or_nonpos_hirzebruch_ruling_character b (e + 1 : ℕ) r hr)
+  · let ruling := A.fan.finiteFanSchemeComplexIso.inv ≫
+      A.fan.characterRuling ℂ (b.coord 1).toAddMonoidHom
+        (Fan.nonneg_or_nonpos_hirzebruch_ruling_character b (e + 1 : ℕ) r hr)
     by_cases h : ruling (M.closed.baseCenter (j.succAbove l)) = ruling (M.closed.baseCenter j)
     · exact hreverse h ▸ hhead
     · exact (hstay h).1 ▸ fun hm ↦ s.off_section a (hl ▸ (htail l).mp hm)

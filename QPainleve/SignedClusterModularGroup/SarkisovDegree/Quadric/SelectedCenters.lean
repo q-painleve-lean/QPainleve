@@ -98,7 +98,9 @@ theorem exists_sarkisov_path_of_quadric_two_smooth_fiber_centers
   let := hOver
   let := hSmooth
   let := hIntegral
-  let : X[Φ].IsProjectiveOver ℂ := Φ.isProjectiveOver_quadric b hΦ hc r hr
+  let := Φ.isProjectiveOver_quadric ℂ b hΦ hc r hr
+  let : X[Φ].IsProjectiveOver ℂ :=
+    Scheme.IsProjectiveOver.of_isClosedImmersion ℂ Φ.finiteFanSchemeComplexIso.inv
   have hn : 2 ≤ n := by
     have hcard : 1 < Fintype.card (Fin n) := Fintype.one_lt_card_iff.mpr ⟨j, l, hjl⟩
     exact Nat.succ_le_of_lt (by simpa only [Fintype.card_fin] using hcard)

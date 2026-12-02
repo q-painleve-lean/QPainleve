@@ -9,6 +9,7 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.Incidence
 public import QPainleve.Geometry.Toric.Fan.Ruling.Hirzebruch.InvariantFiber
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.Quadric.PreparedExit
 
+import Mathlib.Analysis.Complex.Polynomial.Basic
 import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.BaseMultiplicity
 
 /-!
@@ -53,8 +54,9 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 local notation "fA" => (A.fan.algebraicRealization ↘ S)
 local notation "rankTwo" => Eq.trans (finrank_eq_card_basis b) (Fintype.card_fin 2)
 local notation "q" =>
-  Fan.characterRuling A.fan (LinearMap.toAddMonoidHom (b.coord 1))
-    (Fan.nonneg_or_nonpos_hirzebruch_ruling_character b 0 r hr)
+  (Iso.inv (Fan.finiteFanSchemeComplexIso A.fan) ≫
+    Fan.characterRuling ℂ A.fan (LinearMap.toAddMonoidHom (b.coord 1))
+      (Fan.nonneg_or_nonpos_hirzebruch_ruling_character b 0 r hr))
 local notation "C" => A.fan.hirzebruchPicardBasis b 0 A.isRegular r hr
 local notation "Jsec" => A.fan.rayBoundaryIdeal A.isRegular (r 2)
 
@@ -124,9 +126,21 @@ theorem exists_sarkisov_step_of_prepared_quadric_ruling_values
       exact (hT.mem_strictTransformCenterIndices _ _).mpr
         ((hT.strictTransformCoefficients_ne_zero_iff_of_first fA
           (A.fan.isEffectiveCartier_rayBoundaryIdeal A.isRegular (r 2)) (hfirst a)).mpr hmem)
-    have h := (A.fan.hirzebruch_ruling_eq_coordinatePoint_and_notMem_section_iff
-      b 0 A.isRegular A.isComplete r hr (fiber a) 0 (hT.isClosed_baseCenter (index a))).mp
-      ⟨hvalue a, hnot⟩
+    let e := A.fan.finiteFanSchemeComplexIso
+    let x := hT.baseCenter (index a)
+    have hx : IsClosed ({e.inv x} : Set (A.fan.finiteFanScheme ℂ)) := by
+      simpa only [Set.image_singleton] using e.inv.isClosedMap _ (hT.isClosed_baseCenter (index a))
+    have he : e.hom (e.inv x) = x := by
+      rw [← Scheme.Hom.comp_apply, Iso.inv_hom_id]
+      rfl
+    have hnot' : e.inv x ∉ (A.fan.rayDivisorIdeal ℂ A.isRegular (r 2)).support := by
+      rw [← A.fan.comap_rayBoundaryIdeal_finiteFanSchemeComplexIso,
+        ← SetLike.mem_coe, Scheme.IdealSheafData.support_comap,
+        TopologicalSpace.Closeds.coe_preimage, Set.mem_preimage]
+      change e.hom (e.inv x) ∉ (Jsec).support
+      rwa [he]
+    have h := (A.fan.hirzebruch_ruling_eq_coordinatePoint_and_notMem_section_iff ℂ
+      b 0 A.isRegular A.isComplete r hr (fiber a) 0 hx).mp ⟨hvalue a, hnot'⟩
     rcases h with ⟨c, hc⟩ | h
     · refine Or.inl ⟨c, ?_⟩
       let τ := r ((![1, 3] : Fin 2 → Fin 4) (targetFiber j))
@@ -135,10 +149,18 @@ theorem exists_sarkisov_step_of_prepared_quadric_ruling_values
       have hh : hT.baseCenter j = A.fan.finiteFanSchemeComplexIso.hom
           (f (IsLocalRing.closedPoint ℂ)) := by
         simpa only [f, τ, a, hindex, targetFiber, Function.Embedding.trans_apply,
-          Equiv.toEmbedding_apply, Matrix.cons_val_zero] using hc
+          Equiv.toEmbedding_apply, Matrix.cons_val_zero, x] using
+          he.symm.trans (congrArg e.hom hc)
       exact hh.trans (Scheme.Hom.comp_apply f A.fan.finiteFanSchemeComplexIso.hom _).symm
-    · exact Or.inr (by simpa only [a, hindex, targetFiber, Function.Embedding.trans_apply,
-        Equiv.toEmbedding_apply, Matrix.cons_val_zero] using h)
+    · obtain ⟨σ, hσ, hf, hs, hcenter⟩ := h
+      refine Or.inr ⟨σ, hσ, ?_, hs, ?_⟩
+      · simpa only [a, targetFiber, Function.Embedding.trans_apply,
+          Equiv.toEmbedding_apply] using hf
+      · have hh := he.symm.trans (congrArg e.hom hcenter)
+        have hcorner := congrArg (fun f : S ⟶ A.fan.algebraicRealization ↦ f pt)
+          (A.fan.distinguishedSection_comp_finiteFanSchemeComplexIso_hom σ)
+        have hcomp := Scheme.Hom.comp_apply (A.fan.distinguishedSection (R := ℂ) σ) e.hom pt
+        simpa only [x, a, hindex] using hh.trans (hcomp.symm.trans hcorner)
   · -- Use the same marked coordinates to compare the sums under the two indexings.
     change 2 * (α - ∑ j ∈ J, order j) < (2 - (J.card : ℤ)) * β
     simpa only [hcard, hsum] using hbound

@@ -83,8 +83,9 @@ private theorem sum_first_orders_le_section_degree [Nonempty A.fan.cones]
     (hlfirst : ∀ q < l, hT.baseCenter q ≠ hT.baseCenter l) :
     orders[j] + orders[l] ≤ (C).repr (mark[T,hT,fA,g]).1 0 := by
   classical
+  let := A.fan.isProjectiveOver_quadric ℂ b A.isRegular A.isComplete r hr
   let : A.fan.algebraicRealization.IsProjectiveOver ℂ :=
-    A.fan.isProjectiveOver_quadric b A.isRegular A.isComplete r hr
+    Scheme.IsProjectiveOver.of_isClosedImmersion ℂ A.fan.finiteFanSchemeComplexIso.inv
   let : Y.Over S := ⟨T.toBase ≫ fA⟩
   let : g.IsOver S := ⟨hg⟩
   let x := mark[T,hT,fA,g]

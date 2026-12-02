@@ -99,9 +99,12 @@ local notation "a" => Ray.mutationBoundaryIso b ρ hOpp c hΦ
 local notation "r" => Φ.mutationFanRayEquiv b hv hp hOpp
 local notation "hΨ" => Iff.mpr (Φ.isRegular_mutationFan_iff b hv hp hOpp) hΦ
 local notation "char" => LinearMap.toAddMonoidHom (b.detDualEquiv v)
-local notation "r₀" => Φ.characterRuling char (Φ.detCharacter_nonneg_or_nonpos b hv hp hOpp)
+local notation "f₀" => Fan.finiteFanSchemeComplexIso Φ
+local notation "f₁" => Fan.finiteFanSchemeComplexIso Ψ
+local notation "r₀" => (Iso.inv f₀ ≫
+  Φ.characterRuling ℂ char (Φ.detCharacter_nonneg_or_nonpos b hv hp hOpp))
 local notation "r₁" =>
-  characterRuling (Ψ) char (Φ.mutationDetCharacter_nonneg_or_nonpos b hv hp hOpp)
+  (Iso.inv f₁ ≫ characterRuling ℂ (Ψ) char (Φ.mutationDetCharacter_nonneg_or_nonpos b hv hp hOpp))
 local notation "rankTwo" => Eq.trans (Module.finrank_eq_card_basis b) (Fintype.card_fin 2)
 local notation "χ(" τ ")" => LinearMap.toAddMonoidHom (b.detDualEquiv (Ray.primitiveGenerator τ))
 local notation "hχ(" τ ")" => Eq.trans
@@ -172,28 +175,32 @@ private theorem binomialCenterOnBoundary_comp_mutationBoundaryIso_of_horizontal
     simpa [← b.detDualEquiv_apply, b.detDualEquiv_self] using
       (Φ.hull_singleton_mem_mutationFan_iff b hv hp hOpp (-v)).mpr hOpp
   apply (cancel_mono (D₁).subschemeι).mp
-  rw [Category.assoc]
-  refine (r u).eq_of_characterRuling_eq_of_le_ker
+  apply (cancel_mono (Iso.inv f₁)).mp
+  simp only [Category.assoc]
+  have hcomponent : (r u).boundaryComponentι ℂ hΨ ≫ (e₁).hom ≫ (D₁).subschemeι ≫ Iso.inv f₁ =
+      ((Ψ).rayDivisorIdeal ℂ hΨ (r u)).subschemeι := by
+    rw [Fan.boundarySubschemeComplexIso_hom_subschemeι_assoc, Iso.hom_inv_id,
+      Category.comp_id, Ray.boundaryComponentι_subschemeι]
+  rw [Fan.ker_algebraicBoundaryComponentι] at htransport hq'
+  refine (r u).eq_of_characterRuling_eq_of_le_ker ℂ
     (Φ.mutationDetCharacter_nonneg_or_nonpos b hv hp hOpp) B hcoord hpos hneg hΨ j
     (by simpa only [hB] using hu') ?_ ?_
-    (projectiveLineTorusPoint ((-1 : ℂˣ) * d⁻¹)) ?_ ?_
-  · have h := map_mono (D₁).subschemeι htransport
-    dsimp only at h
-    rw [map_ker, map_ker, Fan.boundaryComponentι_comp_subschemeι_complexComparison,
-      ker_subschemeι] at h
-    simpa only [Category.assoc, p] using h
-  · simpa only [map_ker, Fan.boundaryComponentι_comp_subschemeι_complexComparison, ker_subschemeι]
-      using map_mono (D₁).subschemeι hq'
-  · rw [Category.assoc, Category.assoc (a).hom, mutationBoundaryIso_comp_ruling,
-      Category.assoc, Fan.boundarySubschemeComplexIso_hom_subschemeι_assoc,
-      Ray.binomialCenterOnBoundary_comp_subschemeι_assoc,
-      Ray.binomialCenter_comp_characterRuling, projectiveLineTorusPoint_comp_projectiveLineTorusι]
-    simp
-  · simp only [q, Category.assoc]
-    rw [Fan.boundarySubschemeComplexIso_hom_subschemeι_assoc,
+    (projectiveLineTorusPoint ℂ ((-1 : ℂˣ) * d⁻¹)) ?_ ?_
+  · simpa only [p, ← map_comp, map_ker, Category.assoc,
+      hcomponent, ker_subschemeι] using map_mono ((D₁).subschemeι ≫ Iso.inv f₁) htransport
+  · simpa only [q, ← map_comp, map_ker, Category.assoc,
+      hcomponent, ker_subschemeι] using map_mono ((D₁).subschemeι ≫ Iso.inv f₁) hq'
+  · simp only [p, Category.assoc]
+    rw [mutationBoundaryIso_comp_ruling,
+      Fan.boundarySubschemeComplexIso_hom_subschemeι_assoc, Iso.hom_inv_id_assoc,
       Ray.binomialCenterOnBoundary_comp_subschemeι_assoc, Ray.binomialCenter_comp_characterRuling,
-      projectiveLineTorusPoint_comp_projectiveLineTorusι]
-    simp
+      projectiveLineTorusPoint_comp_projectiveLineTorusι, Units.val_mul, Units.val_neg,
+      Units.val_one, neg_one_mul]
+  · simp only [q, Category.assoc]
+    rw [Fan.boundarySubschemeComplexIso_hom_subschemeι_assoc, Iso.hom_inv_id_assoc,
+      Ray.binomialCenterOnBoundary_comp_subschemeι_assoc, Ray.binomialCenter_comp_characterRuling,
+      projectiveLineTorusPoint_comp_projectiveLineTorusι, Units.val_mul, Units.val_neg,
+      Units.val_one, neg_one_mul]
 
 /-- The boundary isomorphism for an elementary transformation transports every
 binomial center to the sheared ray with the mutation parameter. This includes both

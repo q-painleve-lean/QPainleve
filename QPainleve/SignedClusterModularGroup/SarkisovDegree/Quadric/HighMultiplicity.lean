@@ -169,7 +169,9 @@ theorem exists_sarkisov_path_decrease_of_quadric_high_fiber_centers
   classical
   intro hcones hdim hY hSmooth hIntegral x β m high hpole hhigh
   rintro ⟨fiber, hfiber⟩
-  let : X[Φ].IsProjectiveOver ℂ := Φ.isProjectiveOver_quadric b hΦ hc r hr
+  let := Φ.isProjectiveOver_quadric ℂ b hΦ hc r hr
+  let : X[Φ].IsProjectiveOver ℂ :=
+    Scheme.IsProjectiveOver.of_isClosedImmersion ℂ Φ.finiteFanSchemeComplexIso.inv
   obtain ⟨j, hj⟩ := hhigh
   let j₀ : high := ⟨j, hj⟩
   have hlarge (k : high) : β < 2 * m k := (Finset.mem_filter.mp k.property).2

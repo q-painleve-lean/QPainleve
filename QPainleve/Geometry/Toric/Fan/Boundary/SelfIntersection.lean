@@ -417,7 +417,7 @@ theorem classIntersectionNumber_rayBoundaryPoint_finiteFanSchemeComplexIso
   exact Φ.classIntersectionNumber_pullback_fanSurfaceIso hΦ b e _ _
 
 /-- The ray-coefficient presentations of the two Picard groups agree under pullback. -/
-private theorem pullback_rayDivisorToPicard_of_rayPoints [Nonempty Φ.cones]
+theorem pullback_rayDivisorToPicard_of_rayPoints [Nonempty Φ.cones]
     (hΦ : Φ.IsRegular) (e : Φ.finiteFanScheme ℂ ≅ Φ.algebraicRealization)
     (hpt : ∀ ρ : Φ.Ray,
       e.hom (Φ.rayBoundaryChartPoint (R := ℂ) hΦ ρ).val = (Φ.rayBoundaryPoint hΦ ρ).val)

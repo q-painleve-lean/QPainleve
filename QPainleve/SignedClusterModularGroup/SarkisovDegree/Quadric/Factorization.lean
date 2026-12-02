@@ -113,7 +113,9 @@ private theorem exists_quadric_corner_decrease
   let := hOver
   let := hSmooth
   let := hIntegral
-  let : X[Φ].IsProjectiveOver ℂ := Φ.isProjectiveOver_quadric b hΦ hc r hr
+  let := Φ.isProjectiveOver_quadric ℂ b hΦ hc r hr
+  let : X[Φ].IsProjectiveOver ℂ :=
+    Scheme.IsProjectiveOver.of_isClosedImmersion ℂ Φ.finiteFanSchemeComplexIso.inv
   have hn : 1 ≤ n := by have := j.isLt; omega
   obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le' hn
   obtain ⟨Q, p, d', s', hs', Z, U, hU, k, -, -, hQ, hproj, hg', hbir', hpole', -, -, -, -, -,
@@ -147,7 +149,9 @@ private theorem exists_quadric_section_decrease
   let := hOver
   let := hSmooth
   let := hIntegral
-  let : X[Φ].IsProjectiveOver ℂ := Φ.isProjectiveOver_quadric b hΦ hc r hr
+  let := Φ.isProjectiveOver_quadric ℂ b hΦ hc r hr
+  let : X[Φ].IsProjectiveOver ℂ :=
+    Scheme.IsProjectiveOver.of_isClosedImmersion ℂ Φ.finiteFanSchemeComplexIso.inv
   have hn : 1 ≤ n := by have := j.isLt; omega
   obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le' hn
   obtain ⟨hproj, Z, U, hU, k, d, t, ht, hg', hbir', hpole', ⟨A, Q, p, hA, hAh, hQ, hQh,
@@ -174,7 +178,9 @@ private theorem exists_quadric_decrease_of_no_high_order
   let := hOver
   let := hSmooth
   let := hIntegral
-  let : X[Φ].IsProjectiveOver ℂ := Φ.isProjectiveOver_quadric b hΦ hc r hr
+  let := Φ.isProjectiveOver_quadric ℂ b hΦ hc r hr
+  let : X[Φ].IsProjectiveOver ℂ :=
+    Scheme.IsProjectiveOver.of_isClosedImmersion ℂ Φ.finiteFanSchemeComplexIso.inv
   let : IsModification T.toBase := hT.isModification_of_smoothOfRelativeDimension_two f[Φ]
   let A : LogarithmicProjection i D := ⟨Φ, hΦ, hc, T.toBase, ⟨rfl⟩, inferInstance,
     (hT.ramificationIdealSheafToBase_def ℂ) ▸ hpole⟩
@@ -238,7 +244,9 @@ theorem exists_sarkisov_path_decrease_of_quadric :
   let := hOver
   let := hSmooth
   let := hInt
-  let : X[Φ].IsProjectiveOver ℂ := Φ.isProjectiveOver_quadric b hΦ hc r hr
+  let := Φ.isProjectiveOver_quadric ℂ b hΦ hc r hr
+  let : X[Φ].IsProjectiveOver ℂ :=
+    Scheme.IsProjectiveOver.of_isClosedImmersion ℂ Φ.finiteFanSchemeComplexIso.inv
   let high := Finset.univ.filter (fun j ↦ β < 2 * (-x.2 j))
   by_cases hhigh : high.Nonempty
   · have hle : B[Φ,hc].comap T.toBase ≤ hT.ramificationIdealSheafToBase ℂ :=

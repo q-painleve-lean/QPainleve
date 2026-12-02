@@ -11,8 +11,6 @@ public import QPainleve.Geometry.Toric.Fan.Mutation.Transport
 public import TauCeti.AlgebraicGeometry.Morphisms.Modification.Basic
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
-import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
-import QPainleve.Geometry.Toric.Fan.Smooth
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 import TauCeti.AlgebraicGeometry.RationalPoint.Basic
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
@@ -193,42 +191,5 @@ theorem boundaryι_comp_of_ordered_mutation {m : ℕ}
   intro p hproj
   exact eq_comp_boundaryι_of_comp_toBase_eq j _ a (fun l ↦
     (targetCenter[targetRays l,targetParams l]).property.comap a) p hproj
-
-variable (rays : Fin n → Φ.Ray) (params : Fin n → ℂˣ)
-
-local notation "π₀" => Scheme.IdealSheafData.blowupToBase (I₀)
-
-/-- The projection from the ordered source model to the pivot blowup is a
-modification. In particular it can be used as a dominant refinement in the
-fixed-center X-evaluation comparison. -/
-theorem Ray.isModification_toBase_alongMutationSourceBoundary (hΦ : Φ.IsRegular) :
-    IsModification (alongBoundary (j₀)
-      (fun j ↦ sourceCenter[rays j,params j])).2.toTower.toBase := by
-  let : Nonempty Φ.cones := hΦ₀
-  have hdim := (Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)
-  have : SmoothOfRelativeDimension 2 Φ.algebraicRealizationStructureMap :=
-    hdim ▸ Φ.smoothOfRelativeDimension_algebraicRealizationStructureMap hΦ
-  let pt := ρ.binomialCenter hdim (b.detDualEquiv_self v) (ρ.surjective_detCharacter b) c ≫
-    Φ.finiteFanSchemeComplexIso.hom
-  let x := pt (IsLocalRing.closedPoint ℂ)
-  have hx : IsClosed ({x} : Set Φ.algebraicRealization) := isClosed_singleton_of_section (by
-    dsimp only [pt]
-    rw [Category.assoc, Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap]
-    exact ρ.binomialCenter_comp_structureMap hdim (b.detDualEquiv_self v)
-      (ρ.surjective_detCharacter b) c)
-  have hxI : (I₀) = (Φ.algebraicRealization.fromSpecResidueField x).ker :=
-    (ρ.mutationSourceCenterIdeal_eq b c).trans pt.ker_eq_ker_fromSpecResidueField
-  let T := (BlowupTower.nil (X := Φ.algebraicRealization)).snoc (I₀)
-  have hT : IsClosedPointTower Φ.algebraicRealization T := IsClosedPointTower.nil.snoc x hx hxI
-  have : IsIntegral (I₀).blowup := hT.isIntegral Φ.algebraicRealizationStructureMap
-  have : SmoothOfRelativeDimension 2 ((π₀) ≫ Φ.algebraicRealizationStructureMap) := by
-    simpa only [T, toBase_snoc, toBase_nil, Category.comp_id] using
-      hT.smoothOfRelativeDimension Φ.algebraicRealizationStructureMap
-  apply IsClosedPointTower.isModification_of_smoothOfRelativeDimension_two
-    (f := (π₀) ≫ Φ.algebraicRealizationStructureMap)
-  apply isClosedPointTower_alongBoundary
-  intro j
-  rw [comapEffectiveCartier_val]
-  exact (rays j).exists_closedPoint_internalCenter_of_iso b (params j) (e₀)
 
 end TauCeti.Toric.Fan

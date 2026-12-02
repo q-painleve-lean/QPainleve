@@ -66,22 +66,38 @@ the first vector of the Hirzebruch Picard basis. -/
 theorem toLineBundleClass_hirzebruch_characterRuling_fiber
     (p : S ⟶ projectiveLine ℂ) (hp : p ≫ (projectiveLine ℂ ↘ S) = 𝟙 S) :
     let h := nonneg_or_nonpos_hirzebruch_ruling_character b e r hr
-    ∃ hI : (p.ker.comap (Φ.characterRuling m h)).IsEffectiveCartier,
+    ∃ hI : (p.ker.comap (Φ.finiteFanSchemeComplexIso.inv ≫
+        Φ.characterRuling ℂ m h)).IsEffectiveCartier,
       Additive.ofMul (LineBundleClass.mk hI.toInvertibleSheaf)⁻¹ = C 0 := by
   intro h
   let hm := hirzebruch_ruling_character_ne_zero b
-  refine ⟨Φ.isEffectiveCartier_characterRuling_fiber m h hm p hp, ?_⟩
-  have hclass := Φ.toLineBundleClass_characterRuling_fiber m h hm p hp hΦ
+  let eΦ := Φ.finiteFanSchemeComplexIso
+  let q := Φ.characterRuling ℂ m h
+  let hI := Φ.isEffectiveCartier_characterRuling_fiber ℂ m h hm p hp
+  let hJ := hI.comap eΦ.inv
+  let he := Scheme.IdealSheafData.comap_comp p.ker eΦ.inv q
+  refine ⟨he.symm ▸ hJ, ?_⟩
+  have hclass := Φ.toLineBundleClass_characterRuling_fiber ℂ m h hm p hp hΦ
   have hcoeff := hirzebruch_ruling_coordinateFiber_coefficients b e r hr 0
   simp only [ite_true, Matrix.cons_val_zero] at hcoeff
-  simpa only [Scheme.IdealSheafData.IsEffectiveCartier.toLineBundleClass_toCartierDivisor,
-    hcoeff, hirzebruchPicardBasis_apply_zero] using hclass
+  have hL : (LineBundleClass.mk hI.toInvertibleSheaf)⁻¹ =
+      (Φ.rayChartDivisorToPicard ℂ hΦ (Pi.single (r 1) 1)).toMul := by
+    simpa only [Scheme.IdealSheafData.IsEffectiveCartier.toLineBundleClass_toCartierDivisor,
+      hcoeff, toMul_ofMul] using congrArg Additive.toMul hclass
+  have hRay := Φ.pullback_rayDivisorToPicard_of_rayPoints hΦ eΦ
+    (Φ.finiteFanSchemeComplexIso_hom_rayBoundaryChartPoint hΦ) (Pi.single (r 1) 1)
+  have hPull := hI.pullback_mk_toInvertibleSheaf hJ
+  apply Additive.toMul.injective
+  rw [hirzebruchPicardBasis_apply_zero, toMul_ofMul,
+    mk_toInvertibleSheaf_congr _ hJ he, ← hPull,
+    ← pullback_inv, hL, ← hRay, pullback_comp, eΦ.inv_hom_id, pullback_id]
 
 /-- The first Hirzebruch Picard basis vector is the pullback of `𝒪(1)`
 under the ruling defined by the second basis character. -/
 theorem hirzebruchPicardBasis_zero_eq_pullback_characterRuling :
     (Φ.hirzebruchPicardBasis b e hΦ r hr 0).toMul =
-      pullback (Φ.characterRuling m (nonneg_or_nonpos_hirzebruch_ruling_character b e r hr))
+      pullback (Φ.finiteFanSchemeComplexIso.inv ≫ Φ.characterRuling ℂ m
+        (nonneg_or_nonpos_hirzebruch_ruling_character b e r hr))
         rulingLineClass := by
   classical
   let h := nonneg_or_nonpos_hirzebruch_ruling_character b e r hr
@@ -115,7 +131,7 @@ theorem exists_isEffectiveCartier_mem_support_hirzebruchPicardBasis_zero
     (Eq.trans (Module.finrank_eq_card_basis b) (Fintype.card_fin 2)) ▸
       Φ.smoothOfRelativeDimension_algebraicRealizationStructureMap hΦ
   let : Smooth f := hdim.smooth
-  let q := Φ.characterRuling m h
+  let q := Φ.finiteFanSchemeComplexIso.inv ≫ Φ.characterRuling ℂ m h
   let p := pointOfClosedPoint f x hx ≫ q
   have hp : p ≫ (projectiveLine ℂ ↘ S) = 𝟙 S := by
     simpa only [p, Category.assoc, comp_over q S] using pointOfClosedPoint_comp f x hx
@@ -141,8 +157,9 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 local notation "m" => LinearMap.toAddMonoidHom (b.coord 1)
 
 local notation "f[" Δ "]" => (X[Δ] ↘ S)
-local notation "ruling[" Δ "," j "," q "," hq "]" => Fan.characterRuling Δ m
-  (Fan.nonneg_or_nonpos_hirzebruch_ruling_character b j q hq)
+local notation "ruling[" Δ "," j "," q "," hq "]" =>
+  (Iso.inv (Fan.finiteFanSchemeComplexIso Δ) ≫ Fan.characterRuling ℂ Δ m
+    (Fan.nonneg_or_nonpos_hirzebruch_ruling_character b j q hq))
 local notation "rankTwo" => Eq.trans (finrank_eq_card_basis b) (Fintype.card_fin 2)
 local notation "C[" Δ "," j "," hΔ "," q "," hq "]" => Fan.hirzebruchPicardBasis
   (Φ := Δ) b j hΔ q hq
@@ -269,9 +286,18 @@ theorem hirzebruch_fiber_degree_eq_of_common_subdivision
   have hruling' : k.hom ≫ U.toBase ≫ ruling[Ψ,d,s,hs] =
       (T.append A).toBase ≫ ruling[Φ,e,r,hr] := by
     rw [toBase_append, ← Category.assoc k.hom, ← hq', ← hq]
-    simpa only [Category.assoc] using congrArg (q ≫ ·) (J.comp_characterRuling_eq K m
-      (Fan.nonneg_or_nonpos_hirzebruch_ruling_character b e r hr)
-      (Fan.nonneg_or_nonpos_hirzebruch_ruling_character b d s hs)).symm
+    have hJ := congrArg (· ≫ Φ.characterRuling ℂ m
+      (Fan.nonneg_or_nonpos_hirzebruch_ruling_character b e r hr))
+        J.toFanHom.finiteFanSchemeComplexIso_inv_comp_finiteFanSchemeHom
+    have hK := congrArg (· ≫ Ψ.characterRuling ℂ m
+      (Fan.nonneg_or_nonpos_hirzebruch_ruling_character b d s hs))
+        K.toFanHom.finiteFanSchemeComplexIso_inv_comp_finiteFanSchemeHom
+    simp only [Category.assoc] at hJ hK
+    simp only [Category.assoc, ← hJ, ← hK]
+    exact congrArg (fun t ↦ q ≫ Ω.finiteFanSchemeComplexIso.inv ≫ t)
+      (J.comp_characterRuling_eq ℂ K m
+        (Fan.nonneg_or_nonpos_hirzebruch_ruling_character b e r hr)
+        (Fan.nonneg_or_nonpos_hirzebruch_ruling_character b d s hs)).symm
   have heq := (hT.append hA).hirzebruch_fiber_degree_eq_of_common_ruling b e hΦ hc r hr
     d hΨ hcΨ s hs hU k hk hruling' (pullback (k.inv ≫ A.toBase) L)
   dsimp only at heq

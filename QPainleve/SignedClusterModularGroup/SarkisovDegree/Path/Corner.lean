@@ -83,8 +83,9 @@ variable (b : Basis (Fin 2) ℤ N) (e : ℤ) (hΦ : Φ.IsRegular) (hc : Φ.IsCom
 
 local notation "C" => Fan.hirzebruchPicardBasis b e hΦ r hr
 local notation "ruling[" b "," e "," r "," hr "]" =>
-  Fan.characterRuling _ (LinearMap.toAddMonoidHom (Basis.coord b 1))
-    (Fan.nonneg_or_nonpos_hirzebruch_ruling_character b e r hr)
+  (Iso.inv (Fan.finiteFanSchemeComplexIso _) ≫
+    Fan.characterRuling ℂ _ (LinearMap.toAddMonoidHom (Basis.coord b 1))
+      (Fan.nonneg_or_nonpos_hirzebruch_ruling_character b e r hr))
 
 variable {n : ℕ} {Y : Scheme} {T : BlowupTower X[Φ] (n + 1) Y}
   (hT : IsClosedPointTower X[Φ] T)
@@ -168,7 +169,7 @@ private theorem retained_orders_of_toric_corner_pivot
       rw [hj, Φ.distinguishedPoint_mem_support_rayBoundaryIdeal_iff_complexComparison hΦ,
         (r 1).toCone_le_iff σ, hσ, congrFun hr 1]
       exact subset_hull ⟨1, rfl⟩
-    have hFiber := Φ.mem_support_rayBoundaryIdeal_hirzebruch_coordinateFiber_iff b e hΦ r hr 0
+    have hFiber := Φ.mem_support_hirzebruch_coordinateFiber_complexComparison b e hΦ r hr 0
     have hlF : hT.baseCenter (j.succAbove l) ∈ (Φ.rayBoundaryIdeal hΦ (r 1)).support :=
       (hFiber _).mpr (h.trans ((hFiber _).mp hjF))
     have hbound : -x.2 (j.succAbove l) + -x.2 j ≤ (C).repr x.1 1 :=

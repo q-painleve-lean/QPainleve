@@ -52,7 +52,7 @@ local notation "P" p:arg =>
 local notation "deg" p:arg => Basis.repr C (P p) (1 : Fin 2)
 local notation "m" => LinearMap.toAddMonoidHom (b.coord 1)
 local notation "hR" => nonneg_or_nonpos_hirzebruch_ruling_character b e r hr
-local notation "ruling" => Φ.characterRuling m hR
+local notation "ruling" => (Φ.finiteFanSchemeComplexIso.inv ≫ Φ.characterRuling ℂ m hR)
 
 variable [(Φ.algebraicRealization).IsProjectiveOver ℂ]
   [SmoothOfRelativeDimension 2 (Φ.algebraicRealization ↘ Spec (CommRingCat.of ℂ))]
@@ -193,7 +193,10 @@ private theorem exists_ruling_fiber_omitted_of_node_degrees (j : ZMod n)
     intro h
     simpa [Basis.coord_apply] using DFunLike.congr_fun h (b 1)
   have := Φ.uniqueFactorizationMonoid_stalk_algebraicRealization hΦ
-  have hCartier := Φ.isEffectiveCartier_characterRuling_fiber m hR hm y hy
+  have hCartier : (y.ker.comap ruling).IsEffectiveCartier := by
+    rw [Scheme.IdealSheafData.comap_comp]
+    exact (Φ.isEffectiveCartier_characterRuling_fiber ℂ m hR hm y hy).comap
+      Φ.finiteFanSchemeComplexIso.inv
   obtain ⟨p', hp', hspec⟩ := hCartier.mem_support_iff_exists_codimensionOnePoint.mp hx
   let u : D.boundaryPrimes := ⟨p', mem_boundaryPrimes.mpr ⟨hle hp', p'.property⟩⟩
   obtain ⟨k, hk⟩ := (A.boundaryPrimeEquiv hD).surjective u
