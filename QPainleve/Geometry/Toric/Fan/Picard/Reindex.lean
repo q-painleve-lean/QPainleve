@@ -110,47 +110,6 @@ theorem exists_iso_transport_internalBlowupPicardMarking
     simpa only [asIso_hom, hx, Fan.internalBlowupPicardMarking_apply] using
       hmark (Additive.ofMul (pullback φ a.toMul)) (x ∘ σ.symm)
 
-/-- Pullback along the inverse of a reindexed toric lift, expressed in the two
-ordered Picard markings. The toric class follows the inverse fan equivalence and the
-exceptional coordinates follow the permutation that sends new labels to old labels. -/
-theorem internalBlowupPicardMarking_symm_pullback_inv_of_reindex
-    [h₁ : Nonempty Ψ.cones] (b' : Basis (Fin 2) ℤ N')
-    (hΦ : Φ.IsRegular) (hΨ : Ψ.IsRegular)
-    (c c' : Fin n → ℂˣ) (σ : Equiv.Perm (Fin n))
-    (hc : c ∘ σ = c')
-    (hdet : ∀ x y, b'.detDualEquiv (e.latticeEquiv x) (e.latticeEquiv y) = b.detDualEquiv x y)
-    (horder : ∀ a b, a < b → σ b < σ a →
-      (s (σ a), c (σ a)) ≠ (s (σ b), c (σ b)))
-    (f : (Fan.internalBlowupTower b s c).1 ≅
-      (Fan.internalBlowupTower b' (t σ) c').1)
-    (hf : f.hom ≫ (Fan.internalBlowupTower b' (t σ) c').2.toTower.toBase =
-      (Fan.internalBlowupTower b s c).2.toTower.toBase ≫ φ)
-    (L : LineBundleClass (Fan.internalBlowupTower b s c).1) :
-    let x := (Fan.internalBlowupPicardMarking b s c hΦ).symm (Additive.ofMul L)
-    (Fan.internalBlowupPicardMarking b' (t σ) c' hΨ).symm
-      (Additive.ofMul (pullback f.inv L)) =
-      (Additive.ofMul (pullback e.symm.toFanHom.algebraicMap x.1.toMul), x.2 ∘ σ) := by
-  have hm := e.exists_iso_transport_internalBlowupPicardMarking b s b' hΦ c σ hdet horder
-  dsimp only at hm
-  rw [hc] at hm
-  obtain ⟨f', he, -, hmark⟩ := hm
-  let ρ := t σ
-  let π := (Fan.internalBlowupTower b' ρ c').2.toTower.toBase
-  have := Fan.isIntegral_internalBlowupTower b s c hΦ
-  have := Fan.isModification_internalBlowupTower_toBase b s c hΦ
-  have : IsModification π := Fan.isModification_internalBlowupTower_toBase b' ρ c' hΨ
-  have hfe : f.hom = f'.hom := π.eq_of_comp_eq_of_isModification (hf.trans he.symm)
-  have happly (x : Fin n → ℤ) : (x ∘ σ) ∘ σ.symm = x := by ext j; simp
-  dsimp only
-  apply (Fan.internalBlowupPicardMarking b' ρ c' hΨ).injective
-  rw [LinearEquiv.apply_symm_apply]
-  apply Additive.toMul.injective
-  apply (pullbackEquiv f).injective
-  rw [pullbackEquiv_apply, pullbackEquiv_apply, toMul_ofMul, pullback_comp, Iso.hom_inv_id,
-    pullback_id, hfe, hmark]
-  simp only [toMul_ofMul, pullback_comp, e.algebraicMap_comp_symm, pullback_id, happly,
-    ofMul_toMul, Prod.mk.eta, LinearEquiv.apply_symm_apply]
-
 variable (χ : Multiplicative (Fin n → ℤ) →* ℂˣ) (σ : Equiv.Perm (Fin n))
 
 local notation "b′" => b.map e.latticeEquiv.toIntLinearEquiv

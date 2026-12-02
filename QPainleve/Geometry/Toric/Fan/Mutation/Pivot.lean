@@ -15,11 +15,9 @@ import QPainleve.Algebra.Polynomial.Laurent
 import QPainleve.AlgebraicGeometry.Blowup.Projective.Divisors
 import QPainleve.AlgebraicGeometry.Blowup.Projective.Sections
 import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Reduced
-import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.AlgebraicGeometry.IdealSheaf.Restriction
 import QPainleve.Geometry.Toric.Fan.Ruling.Boundary
 import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
-import QPainleve.Geometry.Toric.Fan.Separated
 import QPainleve.LinearAlgebra.Dual.Basis
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 import TauCeti.AlgebraicGeometry.IdealSheaf.Comap
@@ -76,10 +74,6 @@ private theorem opposite_ray_mem_mutationFan :
 
 local notation "π₀" => pullback.fst (Φ.characterRuling K m h₀) (projectiveLineTorusι K)
 local notation "π₁" => pullback.fst (characterRuling K Ψ m h₁) (projectiveLineTorusι K)
-local notation "e[" F "]" => Fan.finiteFanSchemeComplexIso F
-local notation "r[" F "," u "," h "]" =>
-  (CategoryTheory.CategoryStruct.comp (Iso.inv e[F]) (Fan.characterRuling ℂ F u h))
-local notation "jT" => projectiveLineTorusι ℂ
 local notation "hdim" => Eq.trans (Module.finrank_eq_card_basis b) (Fintype.card_fin 2)
 
 private theorem pivotCharacter_apply_opposite :
@@ -296,84 +290,6 @@ local notation "ep₀" => pivotBasis_pos b ρ hp
 local notation "en₀" => pivotBasis_neg b ρ hOpp
 local notation "ep₁" => pivotBasis_pos b ρ (pivot_ray_mem_mutationFan b ρ hOpp)
 local notation "en₁" => pivotBasis_neg b ρ (opposite_ray_mem_mutationFan b ρ hOpp)
-
-open Scheme.IdealSheafData
-
-/-- The comparison of fan schemes identifies the two pullbacks over the ruling torus. -/
-theorem isPullback_characterRulingTorus_complexComparison (F : Fan i) (u : N →+ ℤ)
-    (h : ∀ σ : F.cones, (∀ x ∈ σ.val, 0 ≤ F.lattice.realCharacter u x) ∨
-      ∀ x ∈ σ.val, F.lattice.realCharacter u x ≤ 0) :
-    IsPullback (pullback.fst (r[F,u,h]) jT ≫ Iso.inv e[F]) (pullback.snd (r[F,u,h]) jT)
-      (F.characterRuling ℂ u h) jT :=
-  (IsPullback.of_hasPullback (r[F,u,h]) jT).of_iso
-    (Iso.refl _) (Iso.symm e[F]) (Iso.refl _) (Iso.refl _)
-    (by simp) (by simp) (by simp) (by simp)
-
-local notation "eT[" F "," h "]" =>
-  IsPullback.isoPullback (isPullback_characterRulingTorus_complexComparison F m h)
-
-private theorem comap_comparedRulingTorus {F : Fan i}
-    (h : ∀ σ : F.cones, (∀ x ∈ σ.val, 0 ≤ F.lattice.realCharacter m x) ∨
-      ∀ x ∈ σ.val, F.lattice.realCharacter m x ≤ 0)
-    (J : F.algebraicRealization.IdealSheafData) :
-    ((J.comap (e[F]).hom).comap
-      (pullback.fst (F.characterRuling ℂ m h) jT)).comap (eT[F,h]).hom =
-        J.comap (pullback.fst (r[F,m,h]) jT) := by
-  rw [← comap_comp, ← comap_comp, IsPullback.isoPullback_hom_fst,
-    Category.assoc, Iso.inv_hom_id, Category.comp_id]
-
-section ComplexCenterComparison
-
-variable (cℂ : ℂˣ)
-
-local notation "c" => cℂ
-local notation (priority := high) "π₀" => pullback.fst (r[Φ,m,h₀]) jT
-local notation (priority := high) "π₁" => pullback.fst (r[Ψ,m,h₁]) jT
-local notation (priority := high) "I₀" =>
-  Scheme.IdealSheafData.comap (Scheme.Hom.ker
-    (Ray.binomialCenter ρ hdim (b.detDualEquiv_self v) (Ray.surjective_detCharacter ρ b) c ≫
-      Iso.hom e[Φ])) π₀
-local notation (priority := high) "I₁" =>
-  Scheme.IdealSheafData.comap (Scheme.Hom.ker
-    (Ray.binomialCenter (ρ') hdim (pivotCharacter_apply_opposite b ρ hOpp)
-      (Ray.surjective_detCharacter ρ b) c ≫ Iso.hom e[Ψ])) π₁
-local notation (priority := high) "J(" j ")" =>
-  projectiveLine.coordinateSectionCenter (1 + C (c : ℂ) * T 1 : LaurentPolynomial ℂ) j
-
-local notation "E₀" => eT[Φ,h₀] ≪≫
-  characterRulingLaurentIso ℂ Φ m h₀ d (pivotBasis_coord_one b ρ) ep₀ en₀
-local notation "E₁" => eT[Ψ,h₁] ≪≫
-  characterRulingLaurentIso ℂ Ψ m h₁ d (pivotBasis_coord_one b ρ) ep₁ en₁
-
-private theorem comap_sourceCoordinateSectionCenter :
-    (J(0)).comap (E₀).hom = I₀ := by
-  rw [Iso.trans_hom, comap_comp, ρ.comap_coordinateSectionCenter_characterRulingLaurentIso ℂ h₀ d
-    (pivotBasis_coord_one b ρ) ep₀ en₀ 0 (by simp [pivotBasis_zero])
-    hdim (b.detDualEquiv_self v) (ρ.surjective_detCharacter b) c]
-  let z := ρ.binomialCenter hdim (b.detDualEquiv_self v) (ρ.surjective_detCharacter b) c
-  have hz : (z ≫ (e[Φ]).hom).ker.comap (e[Φ]).hom = z.ker :=
-    Scheme.Hom.comap_ker_comp_of_isClosedImmersion z (e[Φ]).hom
-  change (z.ker.comap (pullback.fst (Φ.characterRuling ℂ m h₀) jT)).comap (eT[Φ,h₀]).hom =
-    ((z ≫ (e[Φ]).hom).ker).comap π₀
-  rw [← hz]
-  exact comap_comparedRulingTorus b ρ h₀ _
-
-private theorem comap_targetCoordinateSectionCenter :
-    (J(1)).comap (E₁).hom = I₁ := by
-  rw [Iso.trans_hom, comap_comp, (ρ').comap_coordinateSectionCenter_characterRulingLaurentIso ℂ h₁ d
-    (pivotBasis_coord_one b ρ) ep₁ en₁ 1 (by simp [pivotBasis_zero]) hdim
-    (pivotCharacter_apply_opposite b ρ hOpp) (ρ.surjective_detCharacter b) c]
-  let z := (ρ').binomialCenter hdim (pivotCharacter_apply_opposite b ρ hOpp)
-    (ρ.surjective_detCharacter b) c
-  have hz : (z ≫ (e[Ψ]).hom).ker.comap (e[Ψ]).hom = z.ker :=
-    Scheme.Hom.comap_ker_comp_of_isClosedImmersion z (e[Ψ]).hom
-  change (z.ker.comap (pullback.fst ((Ψ).characterRuling ℂ m h₁) jT)).comap (eT[Ψ,h₁]).hom =
-    ((z ≫ (e[Ψ]).hom).ker).comap π₁
-  rw [← hz]
-  exact comap_comparedRulingTorus b ρ h₁ _
-
-end ComplexCenterComparison
-
 local notation "E₀" => characterRulingLaurentIso K Φ m h₀ d (pivotBasis_coord_one b ρ) ep₀ en₀
 local notation "E₁" => characterRulingLaurentIso K Ψ m h₁ d (pivotBasis_coord_one b ρ) ep₁ en₁
 
@@ -661,52 +577,6 @@ local notation "zu(" n ")" =>
 local notation "k" => (laurentEval zu(m) : L →ₐ[K] S)
 local notation "A" => @mutationTorusChartAlgEquiv N _ b v K (c : K) _
 local notation "t" => Spec.map (CommRingCat.ofHom (AlgHom.toRingHom (AlgEquiv.toAlgHom A)))
-section ComplexComparison
-
-local notation "eG(" F ")" => AlgEquiv.trans (denseTorusCoordinateRingEquiv (lattice F))
-  (AlgEquiv.symm (AddMonoidAlgebra.toMultiplicativeAlgEquiv ℂ ℂ (N →+ ℤ)))
-local notation "aG(" F ")" =>
-  Spec.map (CommRingCat.ofHom (AlgHom.toRingHom (AlgEquiv.toAlgHom (eG(F)))))
-
-local notation "aM(" F ")" =>
-  Spec.map (CommRingCat.ofHom
-    (AlgHom.toRingHom (AddMonoidAlgebra.mapDomainAlgHom ℂ ℂ
-      (AddSubmonoid.subtype (dualSemigroup (lattice F) ⊥)))))
-local notation "ιT[" F "," h "," hF "]" =>
-  (aM(F) ≫ Fan.denseTorusιRulingTorus ℂ F m h hF ≫ Iso.inv eT[F,h])
-
-private theorem comparedRulingTorus_denseTorus_fst (F : Fan i)
-    (h : ∀ σ : F.cones, (∀ x ∈ σ.val, 0 ≤ F.lattice.realCharacter m x) ∨
-      ∀ x ∈ σ.val, F.lattice.realCharacter m x ≤ 0) (hF : Nonempty F.cones) :
-    ιT[F,h,hF] ≫ pullback.fst (r[F,m,h]) jT = aG(F) ≫ F.denseTorusι hF := by
-  apply (cancel_mono (e[F]).inv).mp
-  simp only [Category.assoc]
-  rw [IsPullback.isoPullback_inv_fst,
-    denseTorusιRulingTorus_fst,
-    F.denseTorusι_eq_affineToricChartι hF (F.bot_mem hF.some.property),
-    F.affineToricChartι_finiteFanSchemeComplexIso_inv,
-    affineToricSchemeIsoAddMonoidAlgebraSpec_hom_left,
-    ← Spec.map_comp_assoc, ← CommRingCat.ofHom_comp]
-  congr 2
-  apply CommRingCat.hom_ext
-  let g := AddMonoidAlgebra.mapDomainAlgHom ℂ ℂ (dualSemigroup F.lattice ⊥).subtype
-  let toMultiplicative := (AddMonoidAlgebra.toMultiplicativeAlgEquiv ℂ ℂ
-    (dualSemigroup F.lattice ⊥)).toAlgHom
-  change g.toRingHom = ((eG(F)).toAlgHom.comp toMultiplicative).toRingHom
-  apply congrArg AlgHom.toRingHom
-  apply AddMonoidAlgebra.algHom_ext
-  · intro u
-    simp only [g, toMultiplicative, AlgHom.coe_comp, AlgEquiv.coe_toAlgHom,
-      AlgEquiv.coe_trans, Function.comp_apply, AddMonoidAlgebra.mapDomainAlgHom_apply,
-      AddMonoidAlgebra.mapDomain_single, AddMonoidAlgebra.toMultiplicativeAlgEquiv_single,
-      denseTorusCoordinateRingEquiv_single]
-    apply (AddMonoidAlgebra.toMultiplicativeAlgEquiv ℂ ℂ (N →+ ℤ)).injective
-    rw [AlgEquiv.apply_symm_apply, AddMonoidAlgebra.toMultiplicativeAlgEquiv_single]
-    rfl
-  · exact Subsingleton.elim _ _
-
-end ComplexComparison
-
 local notation "g(" F ")" =>
   AddMonoidAlgebra.mapDomainAlgHom K K (AddSubmonoid.subtype (dualSemigroup (lattice F) ⊥))
 local notation "aG(" F ")" =>
