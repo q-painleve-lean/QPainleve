@@ -8,8 +8,6 @@ module
 public import QPainleve.Geometry.Toric.BaseChange.Point
 public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Factorization
 
-import QPainleve.Geometry.Toric.Cone.TwoDimensional
-import QPainleve.Geometry.Toric.Fan.StarSubdivision.TwoDimensional
 import QPainleve.Geometry.Toric.Fan.TwoDimensional
 
 /-!

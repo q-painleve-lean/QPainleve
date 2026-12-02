@@ -12,9 +12,8 @@ import QPainleve.AlgebraicGeometry.Blowup.Descent
 import QPainleve.AlgebraicGeometry.Blowup.Exceptional.FirstKind
 import QPainleve.AlgebraicGeometry.Blowup.Integral
 import QPainleve.AlgebraicGeometry.IntersectionNumber.ExceptionalCurve.NormalModel
-import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus
-import TauCeti.AlgebraicGeometry.Descent.Contraction
-import TauCeti.AlgebraicGeometry.Morphisms.Epi
+import QPainleve.AlgebraicGeometry.Descent.Contraction
+import TauCeti.AlgebraicGeometry.Morphisms.Contraction
 
 /-!
 # Projectivity descends from a smooth point blowup
@@ -83,26 +82,11 @@ theorem of_pointBlowup (p : X) (hp : IsClosed ({p} : Set X)) :
     exact Set.mem_range_self x
   obtain ⟨a, ⟨ha, haOver⟩, -⟩ :=
     IdealSheafData.existsUnique_comp_eq_pointBlowup_over hp hdim f hs hconst
-  have hf : Function.FactorsThrough π f := by
-    intro x y heq
-    by_cases hx : f x = q
-    · have hp₁ : π x = p := Set.mem_singleton_iff.mp
-        ((Set.ext_iff.mp hsame x).mp (Set.mem_singleton_iff.mpr hx))
-      have hp₂ : π y = p := Set.mem_singleton_iff.mp
-        ((Set.ext_iff.mp hsame y).mp (Set.mem_singleton_iff.mpr (heq.symm.trans hx)))
-      exact hp₁.trans hp₂.symm
-    · have hx' : f x ∈ f.isoLocus := by
-        have hnot : f x ∉ f.centre := by simpa only [hcentre, Set.mem_singleton_iff] using hx
-        simpa only [Scheme.Hom.centre_def, Set.mem_compl_iff, not_not, SetLike.mem_coe] using hnot
-      have hy' : f y ∈ f.isoLocus := heq ▸ hx'
-      exact congrArg π (f.injOn_preimage_isoLocus hx' hy' heq)
   have := surjective_of_isDominant_of_isClosed_range f f.isClosedMap.isClosed_range
-  obtain ⟨b, hb, -⟩ := f.existsUnique_comp_eq_of_universallyClosed hΓ π hf
+  obtain ⟨b, hb, -⟩ := f.existsUnique_comp_eq_of_centre_eq_singleton hcentre hΓ π
+    (z := p) (fun {x} hx ↦ (Set.ext_iff.mp hsame x).mp hx)
+  have : IsContraction f := ⟨hΓ⟩
   have hπepi : Epi π := IdealSheafData.epi_blowupToBase_point hp hdim
-  have hfepi : Epi f :=
-    f.epi_of_surjective_of_app_injective fun U ↦ by
-      have := hΓ U
-      exact (ConcreteCategory.bijective_of_isIso (f.app U)).1
   let e : X ≅ Z :=
     ⟨a, b, (cancel_epi π).mp (by rw [← Category.assoc, ha, hb, Category.comp_id]),
       (cancel_epi f).mp (by rw [← Category.assoc, hb, ha, Category.comp_id])⟩
