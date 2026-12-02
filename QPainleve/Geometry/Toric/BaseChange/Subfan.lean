@@ -302,34 +302,22 @@ theorem isPullback_finiteFanSchemeHom_of_localFans {A B A' B' : Fan i}
     (ha₀ : a.latticeMap = AddMonoidHom.id N) (hb₀ : b.latticeMap = AddMonoidHom.id N) :
     IsPullback (a.finiteFanSchemeHom R) (h'.toFanHom.finiteFanSchemeHom R)
       (h.toFanHom.finiteFanSchemeHom R) (b.finiteFanSchemeHom R) := by
-  let f := h.toFanHom
-  let ia := A.subfanInclusion (f.preimageCones S) (f.preimageCones_subset S)
-    (f.preimageCones_closedUnderFaces S hface)
-  let ib := B.subfanInclusion S hS hface
-  have ea : f.preimageSubfan S hface = A' := Fan.ext ((Fan.subfan_cones ..).trans ha.symm)
+  have ea : h.toFanHom.preimageSubfan S hface = A' :=
+    Fan.ext ((Fan.subfan_cones ..).trans ha.symm)
   have eb : B.subfan S hS hface = B' := Fan.ext ((Fan.subfan_cones ..).trans hb.symm)
-  have h₁ : (eqToIso (congrArg (Fan.finiteFanScheme R) ea)).hom ≫ a.finiteFanSchemeHom R =
-      ia.finiteFanSchemeHom R :=
-    FanHom.eqToIso_hom_comp_finiteFanSchemeHom R ea a ia (by rw [ha₀, subfanInclusion_latticeMap])
-  have h₂ : (eqToIso (congrArg (Fan.finiteFanScheme R) eb)).hom ≫ b.finiteFanSchemeHom R =
-      ib.finiteFanSchemeHom R :=
-    FanHom.eqToIso_hom_comp_finiteFanSchemeHom R eb b ib (by rw [hb₀, subfanInclusion_latticeMap])
-  have h₃ := FanHom.finiteFanSchemeHom_comp_eqToIso_hom R eb (f.restrictToPreimage S hS hface)
-    (h'.toFanHom.comp (ea.symm ▸ FanHom.id A')) (by
-      rw [FanHom.restrictToPreimage_latticeMap, FanHom.comp_latticeMap,
-        IsSubdivision.toFanHom_latticeMap, IsSubdivision.toFanHom_latticeMap]
-      cases ea
-      simp)
-  have h₄ : (ea.symm ▸ FanHom.id A' : FanHom (f.preimageSubfan S hface) A').finiteFanSchemeHom R =
-      (eqToIso (congrArg (Fan.finiteFanScheme R) ea)).hom := by
-    cases ea
-    simp [FanHom.finiteFanSchemeHom_id]
-  refine (f.isPullback_preimageSubfan_finiteFanSchemeHom R S hS hface).of_iso
-    (eqToIso (congrArg (Fan.finiteFanScheme R) ea)) (Iso.refl _)
-    (eqToIso (congrArg (Fan.finiteFanScheme R) eb)) (Iso.refl _) ?_ ?_ (by simp [f]) ?_
-  · simpa using h₁.symm
-  · rwa [FanHom.finiteFanSchemeHom_comp R, h₄] at h₃
-  · simpa using h₂.symm
+  subst A'
+  subst B'
+  have ea' : a = A.subfanInclusion (h.toFanHom.preimageCones S)
+      (h.toFanHom.preimageCones_subset S) (h.toFanHom.preimageCones_closedUnderFaces S hface) :=
+    FanHom.ext (ha₀.trans (subfanInclusion_latticeMap ..).symm)
+  have eb' : b = B.subfanInclusion S hS hface :=
+    FanHom.ext (hb₀.trans (subfanInclusion_latticeMap ..).symm)
+  have eh : h'.toFanHom = h.toFanHom.restrictToPreimage S hS hface := by
+    apply FanHom.ext
+    rw [IsSubdivision.toFanHom_latticeMap, FanHom.restrictToPreimage_latticeMap,
+      IsSubdivision.toFanHom_latticeMap]
+  rw [ea', eb', eh]
+  exact h.toFanHom.isPullback_preimageSubfan_finiteFanSchemeHom R S hS hface
 
 end LocalFans
 
