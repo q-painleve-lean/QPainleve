@@ -136,19 +136,14 @@ theorem support_ramificationIdealSheafToBase (hT : IsClosedPointTower X T) :
     have : SmoothOfRelativeDimension 2 f := hU.smoothOfRelativeDimension _
     have : Smooth f := SmoothOfRelativeDimension.smooth 2 f
     have : IsLocallyNoetherian W := LocallyOfFiniteType.isLocallyNoetherian f
-    have : IsRegularLocalRing (W.presheaf.stalk p) := isRegularLocalRing_stalk_of_smooth f p
     have : IsRegular W := IsRegular.of_smooth f
     have : Smooth (X ↘ Spec (.of k)) := SmoothOfRelativeDimension.smooth 2 _
     have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian (X ↘ Spec (.of k))
-    have hdim := ((smoothOfRelativeDimension_iff_ringKrullDim_stalk_eq f 2).mp
-      inferInstance).2 p hp
-    have hs := hI.trans (W.ker_fromSpecResidueField_eq_vanishingIdeal p)
-    have hc : I.blowupToBase.centre = {p} :=
-      hs ▸ centre_blowupToBase_closed_point hp hdim
-    have : Surjective I.blowupToBase := hs ▸ surjective_blowupToBase_point hp hdim
+    obtain ⟨hsurj, hc⟩ : Surjective I.blowupToBase ∧ I.blowupToBase.centre = {p} :=
+      hI ▸ f.surjective_and_centre_blowupToBase_of_closedPoint hp
     have : IsProper U.toBase := U.isProper_toBase
-    have hsupport : (I.support : Set W) = {p} := by
-      rw [hs, coe_support_vanishingIdeal, TopologicalSpace.Closeds.coe_mk, hp.closure_eq]
+    have hsupport : (I.support : Set W) = {p} :=
+      hI ▸ Scheme.support_ker_fromSpecResidueField_of_isClosed hp
     rw [ramificationIdealSheafToBase_snoc, support_mul, TopologicalSpace.Closeds.coe_sup,
       support_comap, support_comap, TopologicalSpace.Closeds.coe_preimage,
       TopologicalSpace.Closeds.coe_preimage, hsupport, ih, toBase_snoc,

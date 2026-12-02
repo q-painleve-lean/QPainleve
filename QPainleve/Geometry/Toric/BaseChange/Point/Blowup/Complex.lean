@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Fan.Point.Basic
+public import QPainleve.Geometry.Toric.Fan.Point
 public import TauCeti.AlgebraicGeometry.Blowup.IdealSheaf
 
 import TauCeti.AlgebraicGeometry.Blowup.Pullback

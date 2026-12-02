@@ -16,7 +16,7 @@ import QPainleve.Geometry.Toric.Fan.Boundary.InternalBlowup
 import QPainleve.Geometry.Toric.Fan.Logarithmic.InternalBlowup
 import QPainleve.Geometry.Toric.Fan.Picard.StrictTransform
 import QPainleve.Geometry.Toric.Fan.Rationality
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Fan.Projectivity
 
 /-!
 # Nodal contractions after moving internal centers
@@ -65,8 +65,7 @@ theorem isExceptionalCurveOfFirstKind_internalBlowupRay_iff
   let : SmoothOfRelativeDimension 2 (Z ↘ S) :=
     (algebraicRealization_over Φ).symm ▸
       (rankTwo ▸ Φ.smoothOfRelativeDimension_algebraicRealizationStructureMap hΦ)
-  let : (Z).IsProjectiveOver ℂ :=
-    Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
+  let : (Z).IsProjectiveOver ℂ := Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
   let : IsIntegral Z := inferInstance
   let : Y[c].Over S := ⟨(T[c]).toBase ≫ Z ↘ S⟩
   let : Y[d].Over S := ⟨(T[d]).toBase ≫ Z ↘ S⟩
@@ -163,8 +162,7 @@ theorem exists_matching_nodal_boundary_blowdown
   let : SmoothOfRelativeDimension 2 (Z ↘ S) :=
     (algebraicRealization_over Φ).symm ▸
       (rankTwo ▸ Φ.smoothOfRelativeDimension_algebraicRealizationStructureMap hΦ)
-  let : (Z).IsProjectiveOver ℂ :=
-    Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
+  let : (Z).IsProjectiveOver ℂ := Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
   let : IsIntegral Y[d] := isIntegral_internalBlowupTower b s d hΦ
   let : Y[d].IsProjectiveOver ℂ := (T[d]).isProjectiveOver ℂ
   let : SmoothOfRelativeDimension 2 (Y[d] ↘ S) := (hT[d]).smoothOfRelativeDimension (Z ↘ S)

@@ -10,7 +10,7 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Basic
 public import QPainleve.AlgebraicGeometry.IdealSheaf.Boundary.Automorphism
 public import QPainleve.Geometry.Toric.Fan.TorusAction.NodalDescent
 
-import QPainleve.Geometry.Toric.BaseChange.Boundary.Node
+import QPainleve.Geometry.Toric.BaseChange.Boundary.Node.Basic
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Automorphism
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.BranchDescent
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Component

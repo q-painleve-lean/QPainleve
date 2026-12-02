@@ -13,6 +13,7 @@ import QPainleve.AlgebraicGeometry.Blowup.Descent
 import QPainleve.AlgebraicGeometry.Blowup.Exceptional.FirstKind
 import QPainleve.AlgebraicGeometry.Blowup.Intersection
 import QPainleve.AlgebraicGeometry.Blowup.Isomorphism
+import QPainleve.AlgebraicGeometry.Blowup.Point.Fiber
 import QPainleve.AlgebraicGeometry.Blowup.Point.Picard
 import QPainleve.AlgebraicGeometry.Blowup.Point.Projective
 import QPainleve.AlgebraicGeometry.Blowup.Projective.Global
@@ -169,14 +170,7 @@ private theorem exists_baseIso_comp_eq_of_toric_centres
     let J := (Ψ.algebraicRealization.fromSpecResidueField q).ker
     ∃ g : X ≅ Ψ.algebraicRealization, π ≫ g.hom = u.hom ≫ J.blowupToBase := by
   intro q J
-  let t := Ψ.distinguishedPointHom σ
-  have := Ψ.isClosedImmersion_distinguishedPointHom σ
-  have hq : IsClosed ({q} : Set Ψ.algebraicRealization) := by
-    let z : S := IsLocalRing.closedPoint ℂ
-    have hs : IsClosed ((fun x : S ↦ t x) '' {z}) :=
-      t.isClosedMap _ isClosed_singleton
-    rw [Set.image_singleton] at hs
-    exact hs
+  have hq := Ψ.isClosed_singleton_distinguishedPoint σ
   have hN : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
   have : SmoothOfRelativeDimension 2 s[Ψ] :=
     hN ▸ Ψ.smoothOfRelativeDimension_algebraicRealizationStructureMap hΨ
@@ -273,14 +267,7 @@ theorem exists_toric_base_of_pointBlowup (b : Basis (Fin 2) ℤ N)
   have hπ : e.hom ≫ π = h.toFanHom.algebraicMap ≫ g.inv := by
     simp only [← hcomm, Category.assoc, Iso.hom_inv_id, Category.comp_id]
   have hsurj : Surjective h.toFanHom.algebraicMap := by
-    have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
-    have hdim := ((smoothOfRelativeDimension_iff_ringKrullDim_stalk_eq f 2).mp inferInstance).2 p hp
-    have : Smooth f := SmoothOfRelativeDimension.smooth 2 f
-    have := isRegularLocalRing_stalk_of_smooth f p
-    have hI := X.ker_fromSpecResidueField_eq_vanishingIdeal p
-    have : Surjective π :=
-      (congrArg (fun K : X.IdealSheafData ↦ Surjective K.blowupToBase) hI).mpr
-        (surjective_blowupToBase_point hp hdim)
+    have : Surjective π := (Scheme.Hom.surjective_and_centre_blowupToBase_of_closedPoint f hp).1
     rw [← hcomm]
     infer_instance
   refine ⟨Ψ, hΨ, hc', h, g.symm, hπ, hg', ?_⟩

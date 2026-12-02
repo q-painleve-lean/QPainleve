@@ -14,7 +14,7 @@ import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.Basic
 import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.Ramification
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.Geometry.Toric.Fan.Boundary.Node
-import QPainleve.Geometry.Toric.BaseChange.Boundary.Node
+import QPainleve.Geometry.Toric.BaseChange.Boundary.Node.Basic
 
 /-!
 # The strict boundary of ordered internal blowups

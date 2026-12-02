@@ -12,6 +12,7 @@ public import QPainleve.AlgebraicGeometry.Modules.Differentials.Canonical
 
 import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Node
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
+import QPainleve.AlgebraicGeometry.IdealSheaf.VanishingIdeal
 import QPainleve.AlgebraicGeometry.Modules.Differentials.Restriction
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Pullback
@@ -77,9 +78,8 @@ theorem comap_toBase_eq_radical_mul_ramification :
     dsimp only at hstep
     rw [← Z.ker_fromSpecResidueField_eq_vanishingIdeal, ← hI] at hstep
     have hsupport : ((D.comap U.toBase).comap I.blowupToBase).radical =
-        (P.comap I.blowupToBase).radical := by
-      rw [← vanishingIdeal_support, ← vanishingIdeal_support (I := P.comap _)]
-      simp only [support_comap, P, support_radical]
+        (P.comap I.blowupToBase).radical :=
+      (radical_comap_radical _ _).symm
     rw [IsClosedPointTower.ramificationIdealSheafToBase_snoc, toBase_snoc, comap_comp, hsupport]
     calc
       _ = (P.comap I.blowupToBase) *

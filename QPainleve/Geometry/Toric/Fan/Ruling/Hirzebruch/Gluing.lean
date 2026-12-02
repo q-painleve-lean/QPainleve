@@ -8,6 +8,8 @@ module
 public import QPainleve.Geometry.Toric.Fan.Ruling.Hirzebruch.Transition
 public import QPainleve.Geometry.Toric.Fan.Ruling.Laurent.Scaling
 
+import QPainleve.AlgebraicGeometry.Morphisms.IsIso
+
 /-!
 # Gluing Hirzebruch ruling charts
 
@@ -183,17 +185,8 @@ theorem existsUnique_hirzebruch_ruling_iso_of_overlap_transition
     refine IsPullback.of_bot ?_ (by simpa using hchart k) (hu k)
     simpa only [Category.id_comp, hbase] using
       isPullback_hirzebruchRulingProductChart K b e r hr hΦ hc k
-  let targetCover := productChartCover K f u hu
-  have hmIso : IsIso m := by
-    refine IsZariskiLocalAtTarget.of_openCover (P := MorphismProperty.isomorphisms Scheme)
-      targetCover (fun (k : Fin 2) ↦ ?_)
-    rw [MorphismProperty.isomorphisms.iff]
-    -- The local map is the second projection of the base change of the glued map.
-    change IsIso (pullback.snd m (u k))
-    have heq := (hcart k).isoPullback_inv_snd
-    rw [Category.comp_id] at heq
-    exact heq ▸ (hcart k).isoPullback.isIso_inv
-  let := hmIso
+  have : IsIso m := (productChartCover K f u hu).isIso_of_isPullback fun (k : Fin 2) ↦
+    ⟨_, v[k], 𝟙 Pₐ[k], hcart k, (Iso.refl Pₐ[k]).isIso_hom⟩
   refine ⟨asIso m, ⟨hbase, hchart⟩, fun a ha ↦ ?_⟩
   apply Iso.ext
   refine cover.hom_ext _ _ (fun (k : Fin 2) ↦ ?_)

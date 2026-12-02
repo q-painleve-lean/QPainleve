@@ -10,6 +10,7 @@ public import QPainleve.Geometry.Toric.Fan.Boundary.Component
 public import QPainleve.Geometry.Toric.Fan.InternalBlowup
 
 import QPainleve.Geometry.Toric.Fan.Boundary.Prime
+import QPainleve.Geometry.Toric.BaseChange.Boundary.StrictTransform
 
 /-!
 # Boundary components of ordered toric blowups
@@ -17,6 +18,8 @@ import QPainleve.Geometry.Toric.Fan.Boundary.Prime
 Each ray divisor embeds into the final surface through the fixed reduced boundary.
 Its image is the scheme-theoretic strict transform, and these images cover the
 final boundary. This includes repeated centers on the same ray.
+For subdivisions realized as blowups, the lifted ray divisor is the strict transform
+whenever the original generic point lies outside the center.
 -/
 
 public noncomputable section
@@ -25,6 +28,39 @@ open AlgebraicGeometry CategoryTheory QPainleve.BlowupTower TopologicalSpace
 open Scheme.IdealSheafData
 
 namespace TauCeti.Toric.Fan
+
+namespace IsSubdivision
+
+variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
+  {i : N →+ V} {Φ Ψ : Fan i} (h : Φ.IsSubdivision Ψ)
+
+/-- When a subdivision is identified with a blowup, the strict transform of an old
+ray divisor whose generic point lies outside the center is the lifted ray divisor. -/
+theorem comap_ker_blowupMap_rayBoundaryIdeal (hΦ : Φ.IsRegular) (hΨ : Ψ.IsRegular)
+    {I : Ψ.algebraicRealization.IdealSheafData} (e : Φ.algebraicRealization ≅ I.blowup)
+    (he : e.hom ≫ I.blowupToBase = h.toFanHom.algebraicMap) (ρ : Ψ.Ray)
+    (hρ : (Ψ.rayBoundaryPoint hΨ ρ).val ∉ (I.support : Set Ψ.algebraicRealization)) :
+    (I.blowupMap (Ψ.rayBoundaryIdeal hΨ ρ).subschemeι).ker.comap e.hom =
+      Φ.rayBoundaryIdeal hΦ (h.liftRay ρ) := by
+  let J := I.comap Ψ.finiteFanSchemeComplexIso.hom
+  let b := blowupIso Ψ.finiteFanSchemeComplexIso (I := J) rfl
+  let g := Φ.finiteFanSchemeComplexIso ≪≫ e ≪≫ b.symm
+  have hg : g.hom ≫ J.blowupToBase = h.toFanHom.finiteFanSchemeHom ℂ := by
+    simp only [g, b, Iso.trans_hom, Iso.symm_hom, Category.assoc, blowupIso_inv_blowupToBase,
+      reassoc_of% he, h.toFanHom.algebraicMap_eq_finiteFanSchemeHom, Iso.hom_inv_id_assoc,
+      Iso.hom_inv_id, Category.comp_id]
+  have hout : (Ψ.rayBoundaryChartPoint (R := ℂ) hΨ ρ).val ∉ (J.support : Set _) := by
+    simpa only [J, support_comap, Closeds.coe_preimage, Set.mem_preimage,
+      Ψ.finiteFanSchemeComplexIso_hom_rayBoundaryChartPoint] using hρ
+  have hstrict := h.comap_ker_blowupMap_rayDivisorIdeal ℂ hΦ hΨ g hg ρ hout
+  rw [← Ψ.comap_rayBoundaryIdeal_finiteFanSchemeComplexIso,
+    ← I.comap_ker_blowupMap_subschemeι_blowupIso _ Ψ.finiteFanSchemeComplexIso (I := J) rfl,
+    ← comap_comp, ← Φ.comap_rayBoundaryIdeal_finiteFanSchemeComplexIso] at hstrict
+  simpa only [g, b, Iso.trans_hom, Iso.symm_hom, Category.assoc, Iso.inv_hom_id,
+    Category.comp_id, comap_comp, ← comap_comp _ Φ.finiteFanSchemeComplexIso.inv,
+    Iso.inv_hom_id, comap_id] using congrArg (comap · Φ.finiteFanSchemeComplexIso.inv) hstrict
+
+end IsSubdivision
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {Φ : Fan i} [h₀ : Nonempty Φ.cones] {n : ℕ}

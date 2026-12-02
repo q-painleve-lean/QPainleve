@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.SymmetricAlgebra
-public import QPainleve.Geometry.Toric.Fan.Point.Basic
+public import QPainleve.Geometry.Toric.Fan.Point
 public import QPainleve.Geometry.Toric.Fan.ProjectiveSpace.Ray
 public import TauCeti.Geometry.Toric.Algebraic.Fan.ProjectiveSpace.Proj
 

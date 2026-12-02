@@ -15,7 +15,7 @@ public import TauCeti.AlgebraicGeometry.Cohomology.Genus
 
 import QPainleve.Geometry.Toric.Fan.Boundary.Ideal
 import QPainleve.Geometry.Toric.Fan.Boundary.InternalCenter
-import QPainleve.Geometry.Toric.BaseChange.Boundary.Node
+import QPainleve.Geometry.Toric.BaseChange.Boundary.Node.Basic
 import QPainleve.Geometry.Toric.Fan.Boundary.ProjectiveLine
 import TauCeti.AlgebraicGeometry.Cohomology.ClosedImmersion.Linear
 import TauCeti.AlgebraicGeometry.Cohomology.ProjectiveLine.Basic

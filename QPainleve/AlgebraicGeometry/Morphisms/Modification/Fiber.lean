@@ -8,6 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Morphisms.Modification.IsoLocus
 
 import QPainleve.AlgebraicGeometry.Morphisms.Modification.ExceptionalDivisors
+import QPainleve.Data.Set.Function
 import Mathlib.Topology.Connected.TotallyDisconnected
 import TauCeti.AlgebraicGeometry.Birational.Irreducible
 import TauCeti.AlgebraicGeometry.Morphisms.Dominant
@@ -120,14 +121,13 @@ theorem eq_of_apply_eq_of_fiber_mapsTo_centre {Z : Scheme.{u}} (g : X ⟶ Z)
     (hconn : f x ∈ f.centre → _root_.IsPreconnected (f ⁻¹' {f x}))
     (hmap : f x ∈ f.centre → Set.MapsTo g (f ⁻¹' {f x}) g.centre) :
     g x = g y := by
-  by_cases hx : f x ∈ f.centre
-  · exact (hconn hx).constant_of_mapsTo
-      ((g.finite_centre hZ).isDiscrete_of_subset_closedPoints (g.centre_subset_closedPoints hZ))
-      g.continuous.continuousOn (hmap hx) rfl hxy.symm
-  · have hx' : f x ∈ f.isoLocus := by
-      simpa only [centre_def, Set.mem_compl_iff, SetLike.mem_coe, not_not] using hx
-    have hy' : f y ∈ f.isoLocus := hxy ▸ hx'
-    exact congrArg g (f.injOn_preimage_isoLocus hx' hy' hxy)
+  have hinj := f.injOn_preimage_isoLocus
+  rw [← f.compl_centre] at hinj
+  apply hinj.eq_of_apply_eq_of_mem_imp g hxy
+  intro hx
+  exact (hconn hx).constant_of_mapsTo
+    ((g.finite_centre hZ).isDiscrete_of_subset_closedPoints (g.centre_subset_closedPoints hZ))
+    g.continuous.continuousOn (hmap hx) rfl hxy.symm
 
 /-- If the exceptional prime divisors of a surface modification `f` are also exceptional
 for `g`, and the exceptional fibers of `f` are preconnected, then `g` is constant on the

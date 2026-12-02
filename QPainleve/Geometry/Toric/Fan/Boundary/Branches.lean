@@ -10,7 +10,7 @@ public import QPainleve.Geometry.Toric.Fan.Boundary.Normalization
 
 import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus
 import QPainleve.Geometry.Toric.Fan.Boundary.Intersection
-import QPainleve.Geometry.Toric.BaseChange.Boundary.Node
+import QPainleve.Geometry.Toric.BaseChange.Boundary.Node.Basic
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
 
 /-!

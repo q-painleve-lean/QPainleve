@@ -9,7 +9,7 @@ public import QPainleve.Geometry.Toric.Fan.Boundary.Refinement
 
 import QPainleve.Geometry.Toric.Fan.Boundary.CycleAction
 import QPainleve.Geometry.Toric.Fan.Boundary.Numbering
-import QPainleve.Geometry.Toric.BaseChange.Boundary.Node
+import QPainleve.Geometry.Toric.BaseChange.Boundary.Node.Basic
 import QPainleve.Geometry.Toric.Fan.Boundary.Period
 import QPainleve.Geometry.Toric.Fan.CyclicOrder.Basic
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Pullback
