@@ -13,9 +13,11 @@ public import TauCeti.AlgebraicGeometry.LineBundle.Degree
 public import TauCeti.AlgebraicGeometry.LineBundle.Functoriality
 public import TauCeti.AlgebraicGeometry.LineBundle.Pullback
 import QPainleve.AlgebraicGeometry.CartierDivisor.Pullback
+import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Pullback
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.IntersectionNumber.ClosedPoint
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
+import TauCeti.AlgebraicGeometry.RationalPoint.Basic
 
 /-!
 # Binomial point divisors on toric boundary components
@@ -74,7 +76,6 @@ end
 
 local notation "C" => Scheme.IdealSheafData.subscheme (Φ.toricBoundaryIdeal k inferInstance)
 
-variable [IsAlgClosed k] in
 /-- The internal center ideal has degree `-1` on its own ray divisor and degree
 `0` on every other ray divisor. -/
 theorem Ray.eulerDegree_pullback_internalCenter (ρ : Φ.Ray)
@@ -90,25 +91,36 @@ theorem Ray.eulerDegree_pullback_internalCenter (ρ : Φ.Ray)
     infer_instance
   have := τ.isCurveOver_boundaryComponent k hΦ hdim (b.detDualEquiv_self _)
     (τ.surjective_detCharacter b)
-  let z := ρ.binomialCenterOnBoundary hdim (b.detDualEquiv_self _) (ρ.surjective_detCharacter b) c
-  have : IsClosedImmersion z :=
-    ρ.isClosedImmersion_binomialCenterOnBoundary hdim (b.detDualEquiv_self _)
+  by_cases h : ρ = τ
+  · subst τ
+    rw [ite_eq_left rfl]
+    let t := ρ.binomialCenterOnComponent k hΦ hdim (b.detDualEquiv_self _)
       (ρ.surjective_detCharacter b) c
-  let q := z (IsLocalRing.closedPoint k : Spec (.of k))
-  have hq : IsClosed ({q} : Set C) := by
-    have hrange : Set.range z = {q} :=
-      Set.range_eq_singleton fun y ↦ congrArg z (Subsingleton.elim y _)
-    rw [← hrange]
-    exact z.isClosedEmbedding.isClosed_range
-  have hJ : (ρ.internalCenter b c).val = ((C).fromSpecResidueField q).ker :=
-    (ρ.internalCenter_val b c).trans z.ker_eq_ker_fromSpecResidueField
-  have hI : ((C).fromSpecResidueField q).ker.IsEffectiveCartier :=
-    hJ ▸ (ρ.internalCenter b c).property
-  rw [mk_toInvertibleSheaf_congr _ hI hJ, ← intersectionNumber_def,
-    intersectionNumber_mk_ker_fromSpecResidueField (τ.boundaryComponentι k hΦ) hq hI]
-  have hmem : q ∈ Set.range (τ.boundaryComponentι k hΦ) ↔ ρ = τ :=
-    ρ.binomialCenterOnBoundary_mem_range_boundaryComponentι_iff k hΦ hdim
-      (b.detDualEquiv_self _) (ρ.surjective_detCharacter b) c τ
-  simp only [hmem]
+    let x := t (IsLocalRing.closedPoint k)
+    have hcomp := ρ.binomialCenterOnComponent_boundaryComponentι k hΦ hdim
+      (b.detDualEquiv_self _) (ρ.surjective_detCharacter b) c
+    have ht : t ≫ ((Φ.rayDivisorIdeal k hΦ ρ).subscheme ↘ Spec (.of k)) = 𝟙 _ := by
+      change t ≫ (Φ.rayDivisorIdeal k hΦ ρ).subschemeι ≫ Φ.finiteFanSchemeToSpec k = _
+      rw [← ρ.boundaryComponentι_subschemeι k hΦ, ← Category.assoc, ← Category.assoc, hcomp,
+        ρ.binomialCenterOnBoundary_comp_subschemeι hdim (b.detDualEquiv_self _)
+          (ρ.surjective_detCharacter b) c]
+      exact ρ.binomialCenter_comp_structureMap hdim (b.detDualEquiv_self _)
+        (ρ.surjective_detCharacter b) c
+    have heq : (ρ.internalCenter b c).val.comap (ρ.boundaryComponentι k hΦ) =
+        ((Φ.rayDivisorIdeal k hΦ ρ).subscheme.fromSpecResidueField x).ker := by
+      rw [Ray.internalCenter_val, ← hcomp, Scheme.Hom.comap_ker_comp_of_isClosedImmersion]
+      exact t.ker_eq_ker_fromSpecResidueField
+    have hI := ρ.isEffectiveCartier_comap_internalCenter b c hΦ ρ
+    rw [(ρ.internalCenter b c).property.pullback_mk_toInvertibleSheaf hI,
+      mk_toInvertibleSheaf_congr hI (heq ▸ hI) heq,
+      eulerDegree_mk_ker_fromSpecResidueField (isClosed_singleton_of_section ht),
+      residueDegree_eq_one_of_section ht (IsLocalRing.closedPoint k), Nat.cast_one]
+  · have htop : (ρ.internalCenter b c).val.comap (τ.boundaryComponentι k hΦ) = ⊤ := by
+      rw [Ray.internalCenter_val]
+      exact ρ.comap_ker_binomialCenterOnBoundary_eq_top_of_ne k hΦ hdim
+        (b.detDualEquiv_self _) (ρ.surjective_detCharacter b) c τ h
+    rw [ite_eq_right h,
+      (ρ.internalCenter b c).property.pullback_mk_toInvertibleSheaf_eq_one_of_comap_eq_top htop,
+      eulerDegree_one]
 
 end TauCeti.Toric.Fan
