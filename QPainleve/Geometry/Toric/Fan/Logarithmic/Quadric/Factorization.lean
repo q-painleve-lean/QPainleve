@@ -48,16 +48,18 @@ theorem exists_mutation_rulingExchange_path (A : LogarithmicProjection i D)
       (hr : (fun l ↦ (r l).primitiveGenerator) = ![b' 0, b' 1, -b' 0, (0 : ℤ) • b' 0 - b' 1])
       (p : W ⟶ X[Ψ]) [p.IsOver S],
     A.hom.toRationalMap.comp
-        (A.fan.mutationPartialMap b (c : ℂ) ρ.primitiveGenerator_ne_zero
-          ρ.hull_primitiveGenerator_mem hOpp).toRationalMap = p.toRationalMap →
+        ((A.fan.mutationPartialMap ℂ b (c : ℂ) ρ.primitiveGenerator_ne_zero
+          ρ.hull_primitiveGenerator_mem hOpp).toRationalMap.isoCongr
+          A.fan.finiteFanSchemeComplexIso Ψ.finiteFanSchemeComplexIso) = p.toRationalMap →
     B[Ψ,hcΨ].comap p = D * ramificationIdealSheaf ℂ p →
     ∃ (C : LogarithmicProjection i D) (path : SarkisovPath A C),
       C.fan = Ψ ∧ C.hom ≍ p ≫ (Ψ.quadricRulingExchange b' hΨ hcΨ r hr).toFanHom.algebraicMap ∧
       path.length = 2 := by
   intro Ψ hΨ hcΨ b' r hr p hp hmap hpole
   let : Nonempty Ψ.cones := hcΨ.nonempty_cones
-  let μ := (A.fan.mutationPartialMap b (c : ℂ) ρ.primitiveGenerator_ne_zero
-    ρ.hull_primitiveGenerator_mem hOpp).toRationalMap
+  let μ := (A.fan.mutationPartialMap ℂ b (c : ℂ) ρ.primitiveGenerator_ne_zero
+    ρ.hull_primitiveGenerator_mem hOpp).toRationalMap.isoCongr
+    A.fan.finiteFanSchemeComplexIso Ψ.finiteFanSchemeComplexIso
   have hdom : p.toRationalMap.IsDominant :=
     hmap ▸ inferInstanceAs ((A.hom.toRationalMap.comp μ).IsDominant)
   have hpdom : IsDominant p := by

@@ -13,6 +13,8 @@ import QPainleve.Geometry.Toric.Fan.Boundary.Node
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.PoleIdeal
 import QPainleve.Geometry.Toric.Fan.Mutation.Tower
 
+import QPainleve.Geometry.Toric.Fan.Mutation.Logarithmic
+
 /-!
 # Logarithmic Sarkisov decrease at a plane edge
 
@@ -79,7 +81,9 @@ local notation "regΨ" => Iff.mpr (Fan.isRegular_mutationFan_iff Φ b hv hPivotC
 local notation "hcΨ" => Iff.mpr (Fan.isComplete_mutationFan_iff Φ b hv hPivotCone hOpp) hcΦ
 local notation "s" => Equiv.trans r (Fan.mutationFanRayEquiv Φ b hv hPivotCone hOpp)
 local notation "μ" =>
-  Scheme.PartialMap.toRationalMap (Fan.mutationPartialMap Φ b (c : ℂ) hv hPivotCone hOpp)
+  Scheme.RationalMap.isoCongr
+    (Scheme.PartialMap.toRationalMap (Fan.mutationPartialMap ℂ Φ b (c : ℂ) hv hPivotCone hOpp))
+    (Fan.finiteFanSchemeComplexIso Φ) (Fan.finiteFanSchemeComplexIso Ψ)
 local notation "C'[" d' "," hd' "]" => Fan.hirzebruchPicardBasis d' 0 regΨ s hd'
 
 include regΦ b in
@@ -239,7 +243,10 @@ theorem exists_sarkisov_decrease_of_logarithmic_plane_edge
     ((hT.ramificationIdealSheafToBase_def ℂ) ▸ hpole) hqPole
   have habase' : a ≫ π[t] ≫ eP.hom = q ≫ T.toBase := hπ ▸ habase
   have haPole := plane_edge_vertex_pole regΦ hcΦ b regΔ hcΔ t eP a _ habase' D' hBasePole
-  obtain ⟨hp, hiff⟩ := (ρ).mutation_resolution_poleIdeal_iff b hOpp c hR' regΦ hcΦ p D' hmut
+  obtain ⟨hp, hiff⟩ := (ρ).mutation_resolution_poleIdeal_iff_of_baseIso ℂ b hOpp c regΦ hcΦ
+    Φ.finiteFanSchemeComplexIso (Ψ).finiteFanSchemeComplexIso B[Φ,hcΦ] B[Ψ,hcΨ]
+    (Φ.comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv _)
+    ((Ψ).comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv _) hR' p D' hmut
   have hpPole := hiff.mp ((hR'.ramificationIdealSheafToBase_def ℂ).symm ▸ haPole)
   let := hp
   let F := Fan.quadricRulingExchange d' regΨ hcΨ s hd'

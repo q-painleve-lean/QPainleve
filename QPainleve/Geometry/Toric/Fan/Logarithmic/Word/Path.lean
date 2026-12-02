@@ -187,12 +187,16 @@ theorem exists_word_reframe (U : OrderedToricModel A m) (b : Basis (Fin 2) ℤ N
 
 end OrderedToricModel
 
-local notation "μ[" Δ "," b "," ρ "," c "," h "]" =>
-  Scheme.PartialMap.toRationalMap (Fan.mutationPartialMap Δ b (c : ℂ)
-    (Fan.Ray.primitiveGenerator_ne_zero ρ) (Fan.Ray.hull_primitiveGenerator_mem ρ) h)
+
 local notation "M[" Δ "," b "," ρ "," h "]" =>
   Fan.mutationFan Δ b (Fan.Ray.primitiveGenerator_ne_zero ρ)
     (Fan.Ray.hull_primitiveGenerator_mem ρ) h
+
+local notation "μ[" Δ "," b "," ρ "," c "," h "]" =>
+  Scheme.RationalMap.isoCongr
+    (Scheme.PartialMap.toRationalMap (Fan.mutationPartialMap ℂ Δ b (c : ℂ)
+    (Fan.Ray.primitiveGenerator_ne_zero ρ) (Fan.Ray.hull_primitiveGenerator_mem ρ) h))
+    (Fan.finiteFanSchemeComplexIso Δ) (Fan.finiteFanSchemeComplexIso M[Δ,b,ρ,h])
 
 private theorem exists_word_of_mutation_in_frame (U : OrderedToricModel A m)
     (b : Basis (Fin 2) ℤ N) (hb : U.basis = b)
@@ -215,9 +219,11 @@ private theorem exists_word_of_mutation_in_frame (U : OrderedToricModel A m)
   subst m
   have hrat := step.comp_rationalMap
   rw [hStep] at hrat
-  obtain ⟨hMatrix, -, hEval⟩ := U.fan.compare_ordered_mutation U.basis
+  have hrn := (Scheme.RationalMap.comp_isoCongr_eq_toRationalMap_iff _
+    U.fan.finiteFanSchemeComplexIso _ _ _).mp hrat
+  obtain ⟨hMatrix, -, hEval⟩ := U.fan.compare_ordered_mutation ℂ U.basis
     (U.rays ∘ finCongr rfl) (U.parameters ∘ finCongr rfl) k _ _ c hk.symm hc.symm
-    U.hom W.hom hrat
+    _ _ hrn
   let w := (((Generator.mutate k).toStep U.exchangeMatrix).toPath).comp
     (((Generator.permute ((finSuccEquiv _).trans (finSuccEquiv' k).symm)).toStep _).toPath)
   have hw : W.exchangeMatrix = _ := hMatrix
@@ -232,8 +238,12 @@ private theorem exists_word_of_mutation_in_frame (U : OrderedToricModel A m)
     refine hwSign.symm ▸ ?_
     let pivot := U.subdivision.liftRay ρ
     let pivotOpp := U.subdivision.hull_neg_primitiveGenerator_liftRay_mem ρ opp
-    let boundaryIso := Ray.mutationBoundaryIso U.basis pivot pivotOpp c U.regular
-    apply U.hasBoundarySign_of_boundaryIso W boundaryIso hBranch 1
+    let : Nonempty W.fan.cones :=
+      W.subdivision.nonempty_cones_of_nonempty B.isComplete.nonempty_cones
+    let e := (U.fan.boundarySubschemeComplexIso inferInstance).symm ≪≫
+      Ray.mutationBoundaryIso U.basis pivot pivotOpp c U.regular ≪≫
+      (W.fan.boundarySubschemeComplexIso inferInstance)
+    apply U.hasBoundarySign_of_boundaryIso W e hBranch 1
     intro _ _ _ n hn P Q u v hP hQ hu hv
     exact Ray.cycleOrientationSign_mutationBoundaryIso
       (hΨ₀ := W.subdivision.nonempty_cones_of_nonempty B.isComplete.nonempty_cones)
@@ -288,16 +298,24 @@ private theorem exists_word_of_toric_iso (U : OrderedToricModel A m)
   obtain ⟨hmap, hStep⟩ := hModel
   let : Nonempty Θ.cones := K.nonempty_cones_of_nonempty B.isComplete.nonempty_cones
   have hdet := U.basis.detDualEquiv_map F.latticeEquiv.toIntLinearEquiv
-  have hEval := F.comp_xEvaluation_of_toric_iso U.basis b U.rays s id
+  have hEval := F.comp_xEvaluation_of_toric_iso ℂ U.basis b U.rays s id
     (centerCharacter U.parameters) (centerCharacter c) χ (fun _ ↦ rfl) hdet
     (fun j ↦ by simp [c, centerCharacter, Finsupp.linearEquivFunOnFinite_symm_single])
+  have hp : (U.hom ≫ U.fan.finiteFanSchemeComplexIso.inv) ≫
+        (F.toFanHom.finiteFanSchemeHom ℂ ≫ (Θ.torusTranslationIso ℂ χ).hom) =
+      W.hom ≫ Θ.finiteFanSchemeComplexIso.inv := by
+    change U.hom ≫ (F.toFanHom.algebraicMap ≫ (translation[Θ,χ]).hom) = W.hom at hmap
+    simpa only [Category.assoc, Iso.trans_hom, Iso.symm_hom, Iso.hom_inv_id, Category.comp_id,
+      F.toFanHom.finiteFanSchemeComplexIso_inv_comp_finiteFanSchemeHom_assoc] using!
+      congrArg (· ≫ Θ.finiteFanSchemeComplexIso.inv) hmap
   have hEq : W.xEvaluation = U.xEvaluation := by
-    simp only [OrderedToricModel.xEvaluation_def, ← hmap,
-      ← Scheme.Hom.toRationalMap_compHom, ← Scheme.RationalMap.comp_toRationalMap,
-      Scheme.RationalMap.comp_assoc]
+    simp only [OrderedToricModel.xEvaluation_def, W, ← hp, ← Scheme.Hom.toRationalMap_compHom,
+      ← Scheme.RationalMap.comp_toRationalMap]
+    rw [Scheme.RationalMap.comp_assoc]
     congr 1
     simpa only [LaurentRing.rename_id, AlgHom.toRingHom_eq_coe, AlgHom.id_toRingHom,
-      CommRingCat.ofHom_id, Spec.map_id, Scheme.RationalMap.compHom_id, W, Θ] using hEval
+      CommRingCat.ofHom_id, Spec.map_id, Scheme.RationalMap.compHom_id,
+      ← Scheme.Hom.toRationalMap_compHom, ← Scheme.RationalMap.comp_toRationalMap, Θ] using hEval
   have hB : W.exchangeMatrix = U.exchangeMatrix := by
     apply SkewExchangeMatrix.ext
     ext j k

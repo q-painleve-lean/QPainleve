@@ -10,6 +10,7 @@ public import QPainleve.Geometry.Toric.Fan.Mutation.Subdivision
 public import QPainleve.Geometry.Toric.Fan.Mutation.TargetModel
 
 import QPainleve.AlgebraicGeometry.RationalMap.Composition.Basic
+import QPainleve.Geometry.Toric.Fan.Logarithmic.Mutation
 
 /-!
 # Transport of an ordered model through a resolved mutation
@@ -48,8 +49,10 @@ variable {Z : Scheme} [Z.Over S] [PreirreducibleSpace Z]
 local notation "M[" Δ "," r "," h "]" =>
   Fan.mutationFan Δ b (Ray.primitiveGenerator_ne_zero r) (Ray.hull_primitiveGenerator_mem r) h
 local notation "μ[" Δ "," r "," h "]" =>
-  Scheme.PartialMap.toRationalMap (Fan.mutationPartialMap Δ b (c : ℂ)
-    (Ray.primitiveGenerator_ne_zero r) (Ray.hull_primitiveGenerator_mem r) h)
+  Scheme.RationalMap.isoCongr
+    (Scheme.PartialMap.toRationalMap (Fan.mutationPartialMap ℂ Δ b (c : ℂ)
+      (Ray.primitiveGenerator_ne_zero r) (Ray.hull_primitiveGenerator_mem r) h))
+    (Fan.finiteFanSchemeComplexIso Δ) (Fan.finiteFanSchemeComplexIso M[Δ,r,h])
 
 local notation "liftRay(" H ")" => IsSubdivision.liftRay H ρ
 local notation "oppositeRayMem(" H ")" =>
@@ -98,7 +101,9 @@ theorem exists_ordered_toric_mutation_model_of_factorization
           g.inv ≫ e.hom ≫ r = base[W] ≫ π[mutationSubdivision(H)] ∧
           P.comap (g.inv ≫ e.hom) = W.2.boundaryι.ker ∧
           (base[U]).toRationalMap.comp μ[Ω,σ,opp] = (g.hom ≫ base[W]).toRationalMap ∧
-          U.2.boundaryι ≫ g.hom = (σ.mutationBoundaryIso b opp c hΩ).hom ≫ W.2.boundaryι ∧
+          U.2.boundaryι ≫ g.hom = (Ω.boundarySubschemeComplexIso inferInstance).inv ≫
+            (σ.mutationBoundaryIso b opp c hΩ).hom ≫
+            (Ψ.boundarySubschemeComplexIso inferInstance).hom ≫ W.2.boundaryι ∧
           ∀ d z x,
             let y := mutationPicardEquiv b (fun _ : Fin 1 ↦ σ) 0 opp hΩ (d, fun _ ↦ z)
             pullback g.hom (W.2.toTower.picardHom (d, Fin.cons z x)).toMul =
@@ -114,12 +119,12 @@ theorem exists_ordered_toric_mutation_model_of_factorization
       (e.hom ≫ r).toRationalMap := by
     simp only [← he, ← Scheme.RationalMap.comp_toRationalMap,
       ← Scheme.Hom.toRationalMap_compHom, Scheme.RationalMap.comp_assoc, hr]
-  obtain ⟨q, ⟨hq, hproj⟩, -⟩ := H.existsUnique_mutation_resolution b ρ hOpp c
-    (isClosedPointTower_internalBlowupTower b a u) A.isRegular hΩ (e.hom ≫ r) hres
+  obtain ⟨q, hq, hproj, hfirst⟩ :=
+    IsSubdivision.exists_internalBlowupTower_mutation_resolution b A.isRegular ρ hOpp c H hΩ a u
+      (e.hom ≫ r) hres
   cases m with
   | zero =>
-    obtain ⟨k, -⟩ := (liftRay(H)).exists_first_internalBlowupTower_center_of_resolves
-      b (oppositeRayMem(H)) c a u q hq
+    obtain ⟨k, -⟩ := hfirst
     exact Fin.elim0 k
   | succ n =>
     obtain ⟨k, hk, hu, hfirst, g, hg, hb, hpic⟩ :=
@@ -128,8 +133,9 @@ theorem exists_ordered_toric_mutation_model_of_factorization
     refine ⟨n, rfl, k, hk, hu, hfirst, g, ?_, ?_, hq.trans ?_, hb, hpic⟩
     · rw [htarget]
       exact g.inv_hom_id_assoc _
-    · have hker := (Scheme.Hom.comap_ker_comp_of_isClosedImmersion U.2.boundaryι g.hom).symm
-      rw [hb, Scheme.Hom.ker_comp_of_isIso] at hker
+    · have hker := (Scheme.Hom.comap_ker_comp_of_isClosedImmersion
+        (Ω.internalBlowupTower b a u).2.boundaryι g.hom).symm
+      simp only [hb, Scheme.Hom.ker_comp_of_isIso] at hker
       have htargetBoundary := congrArg (fun I ↦ I.comap g.inv) (hP.trans hker)
       rw [← comap_comp, ← comap_comp, Iso.inv_hom_id, comap_id] at htargetBoundary
       exact htargetBoundary

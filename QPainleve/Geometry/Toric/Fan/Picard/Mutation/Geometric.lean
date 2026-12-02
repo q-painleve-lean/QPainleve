@@ -7,9 +7,11 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Picard
 public import QPainleve.Geometry.Toric.Fan.Mutation.Boundary
+public import QPainleve.Geometry.Toric.Fan.Picard.Mutation.Basic
 public import QPainleve.Geometry.Toric.Fan.Picard.Mutation.Pivot
 
 import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Reduced
+import QPainleve.Geometry.Toric.Fan.Boundary.SelfIntersection
 import QPainleve.Geometry.Toric.Fan.InternalBlowup
 import QPainleve.Geometry.Toric.Fan.Picard.Mutation.Ruling
 import QPainleve.Geometry.Toric.Fan.Picard.StrictTransform
@@ -46,14 +48,44 @@ local notation "hp" => Ray.hull_primitiveGenerator_mem ρ
 local notation "Ψ" => Φ.mutationFan b hv hp hOpp
 local notation "hΨ" => Iff.mpr (Φ.isRegular_mutationFan_iff b hv hp hOpp) hΦ
 local notation "r" => Φ.mutationFanRayEquiv b hv hp hOpp
-local notation "I₀" => Ray.mutationSourceCenterIdeal b ρ c
-local notation "I₁" => Ray.mutationTargetCenterIdeal b ρ hOpp c
-local notation "G" => Ray.mutationBlowupIso b ρ hOpp c
+local notation "f₀" => Fan.finiteFanSchemeComplexIso Φ
+local notation "f₁" => Fan.finiteFanSchemeComplexIso Ψ
+local notation "J₀" => Ray.mutationSourceCenterIdeal b ρ c
+local notation "J₁" => Ray.mutationTargetCenterIdeal b ρ hOpp c
+local notation "I₀" => Scheme.IdealSheafData.comap J₀ (Iso.inv f₀)
+local notation "I₁" => Scheme.IdealSheafData.comap J₁ (Iso.inv f₁)
+local notation "e₀" => blowupIso (Iso.symm f₀) (Eq.refl I₀)
+local notation "e₁" => blowupIso (Iso.symm f₁) (Eq.refl I₁)
+local notation "G" => Iso.trans e₀ (Iso.trans (Ray.mutationBlowupIso b ρ hOpp c) (Iso.symm e₁))
 local notation "P(" I ")" => QPainleve.BlowupTower.snoc QPainleve.BlowupTower.nil I
+
+/-- The pivot isomorphism expressed on the compared blowups carries the algebraic
+strict ray divisors to the same strict transforms as the coefficient-field construction. -/
+theorem Ray.comap_strictRayBoundary_mutationBlowupIso_complexComparison (u : Φ.Ray) :
+    ((I₁).blowupMap ((Ψ).rayBoundaryIdeal hΨ (r u)).subschemeι).ker.comap (G).hom =
+      ((I₀).blowupMap (Φ.rayBoundaryIdeal hΦ u).subschemeι).ker := by
+  let : Nonempty Φ.cones := ⟨ρ.toCone⟩
+  let : Nonempty (Ψ).cones := ⟨((r) ρ).toCone⟩
+  have hs : ((J₀).blowupMap (Φ.rayDivisorIdeal ℂ hΦ u).subschemeι).ker.comap (e₀).hom =
+      ((I₀).blowupMap (Φ.rayBoundaryIdeal hΦ u).subschemeι).ker := by
+    rw [comap_ker_blowupMap_subschemeι_blowupIso J₀ (Φ.rayDivisorIdeal ℂ hΦ u)
+      (Iso.symm f₀) (Eq.refl I₀),
+      Iso.symm_hom, ← comap_rayBoundaryIdeal_finiteFanSchemeComplexIso,
+      ← Scheme.IdealSheafData.comap_comp, Iso.inv_hom_id, Scheme.IdealSheafData.comap_id]
+  have ht : ((J₁).blowupMap ((Ψ).rayDivisorIdeal ℂ hΨ (r u)).subschemeι).ker.comap (e₁).hom =
+      ((I₁).blowupMap ((Ψ).rayBoundaryIdeal hΨ (r u)).subschemeι).ker := by
+    rw [comap_ker_blowupMap_subschemeι_blowupIso J₁ ((Ψ).rayDivisorIdeal ℂ hΨ (r u))
+      (Iso.symm f₁) (Eq.refl I₁),
+      Iso.symm_hom, ← comap_rayBoundaryIdeal_finiteFanSchemeComplexIso,
+      ← Scheme.IdealSheafData.comap_comp, Iso.inv_hom_id, Scheme.IdealSheafData.comap_id]
+  have hw : (G).hom ≫ (e₁).hom = (e₀).hom ≫ (ρ.mutationBlowupIso b hOpp c).hom := by
+    simp only [Iso.trans_hom, Iso.symm_hom, Category.assoc, Iso.inv_hom_id, Category.comp_id]
+  rw [← ht, ← Scheme.IdealSheafData.comap_comp, hw, Scheme.IdealSheafData.comap_comp,
+    ρ.comap_strictRayBoundary_mutationBlowupIso b hOpp c hΦ u, hs]
 
 private theorem exists_strictRayClass_blowup_binomialCenter [Nonempty Φ.cones]
     [DecidableEq Φ.Ray] (u : Φ.Ray) (I : Φ.algebraicRealization.IdealSheafData)
-    (hI : I = ρ.mutationSourceCenterIdeal b c) :
+    (hI : I = I₀) :
     ∃ h : (I.blowupMap (Φ.rayBoundaryIdeal hΦ u).subschemeι).ker.IsEffectiveCartier,
       (LineBundleClass.mk h.toInvertibleSheaf)⁻¹ =
         ((P(I)).picardHom (markedBoundaryMap hΦ (fun _ : Fin 1 ↦ ρ) (Pi.single u 1))).toMul := by
@@ -92,8 +124,9 @@ private theorem exists_strictRayClass_blowup_binomialCenter [Nonempty Φ.cones]
   have hmap : K = I := by
     dsimp only [K, centers]
     rw [WithBoundary.boundaryι_nil, hI, Ray.mutationSourceCenterIdeal_eq,
-      comapEffectiveCartier_val, ← map_hom_eq_comap_inv]
-    exact ρ.map_internalCenter_subschemeι_complexComparison b c
+      comapEffectiveCartier_val, ← map_hom_eq_comap_inv, ← map_hom_eq_comap_inv]
+    simpa only [Scheme.IdealSheafData.map_ker] using
+      ρ.map_internalCenter_subschemeι_complexComparison b c
   clear hI
   subst I
   have hTower : (extend ⟨_, WithBoundary.nil D⟩).2.toTower = P(K) := by
@@ -123,7 +156,8 @@ private theorem pullback_mutationBlowupIso_markedBoundaryMap [DecidableEq Φ.Ray
       ((P₀).picardHom (markedBoundaryMap hΦ s (Pi.single u 1))).toMul := by
   let : Nonempty Φ.cones := hΦ₀
   let : Nonempty (Ψ).cones := hΨ₀
-  have hI₁ : (I₁) = ((t) 0).mutationSourceCenterIdeal b c⁻¹ := by
+  have hI₁ : (I₁) = Scheme.IdealSheafData.comap (((t) 0).mutationSourceCenterIdeal b c⁻¹)
+      (Iso.inv f₁) := by
     rw [Ray.mutationTargetCenterIdeal_eq, Ray.mutationSourceCenterIdeal_eq,
       mutationFanCenterRays_self, mutationFanCenterRays_self]
   obtain ⟨hS, hclassS⟩ := exists_strictRayClass_blowup_binomialCenter b ρ c hΦ u (I₀) rfl
@@ -133,7 +167,7 @@ private theorem pullback_mutationBlowupIso_markedBoundaryMap [DecidableEq Φ.Ray
     funext j
     rw [Subsingleton.elim j 0]
   rw [hsingle] at hclassT
-  have hRay := ρ.comap_strictRayBoundary_mutationBlowupIso b hOpp c hΦ u
+  have hRay := ρ.comap_strictRayBoundary_mutationBlowupIso_complexComparison b hOpp c hΦ u
   let hPull := hRay.symm ▸ hS
   rw [← hclassT, pullback_inv, hT.pullback_mk_toInvertibleSheaf hPull,
     LineBundleClass.mk_toInvertibleSheaf_congr hPull hS hRay, hclassS]
@@ -146,8 +180,21 @@ private theorem pullback_mutationBlowupIso_picardHom_pivot :
     rw [← Fin.last_zero, exceptionalClass_snoc_last, blowupExceptionalClass_def]
   rw [hE, zpow_one, picardHom_snoc_apply_toMul, picardHom_nil, Fin.last_zero,
     Pi.neg_apply, Pi.single_eq_same, zpow_neg_one, ← div_eq_mul_inv]
-  simpa only [blowupExceptionalClass_def] using
-    ρ.pullback_blowupExceptionalClass_mutationBlowupIso b hOpp c hΦ
+  let a := fun u : Φ.Ray ↦ max (b.det ![u.primitiveGenerator, v]) 0
+  let : Nonempty Φ.cones := hΦ₀
+  have hRay := Φ.pullback_rayDivisorToPicard_of_rayPoints hΦ f₀
+    (Φ.finiteFanSchemeComplexIso_hom_rayBoundaryChartPoint hΦ) a
+  have hFiber : pullback (Iso.inv f₀) (Φ.rayChartDivisorToPicard ℂ hΦ a).toMul =
+      (Φ.mutationFiberClass b ρ hΦ).toMul := by
+    rw [← hRay, pullback_comp, Iso.inv_hom_id, pullback_id, mutationFiberClass_eq]
+  have hTarget : pullback (e₁).inv (I₁).blowupExceptionalClass = (J₁).blowupExceptionalClass := by
+    rw [← (J₁).pullback_blowupExceptionalClass (Iso.symm f₁) (Eq.refl I₁),
+      pullback_comp, Iso.inv_hom_id, pullback_id]
+  simp only [Iso.trans_hom, Iso.symm_hom, ← pullback_comp, hTarget,
+    ρ.pullback_blowupExceptionalClass_mutationBlowupIso ℂ b hOpp c hΦ]
+  rw [← pullbackHom_apply (e₀).hom, map_div, pullbackHom_apply, pullbackHom_apply]
+  rw [pullback_comp, blowupIso_hom_blowupToBase, Iso.symm_hom, ← pullback_comp, hFiber,
+    (J₀).pullback_blowupExceptionalClass (Iso.symm f₀) (Eq.refl I₀)]
 
 /-- In the Picard markings of the two global pivot blowups, geometric pullback is the
 marked mutation equivalence on the entire Picard group. -/
@@ -193,6 +240,31 @@ theorem Ray.pullback_mutationBlowupIso_picardHom
     MonoidHom.toAdditive_apply_apply, pullbackHom_apply, toMul_ofMul] using
     congrArg Additive.toMul hfg
 
+/-- The pivot Picard formula commutes with pulling the two base classes through the
+comparison of fan schemes. The two exceptional coordinates remain the same. -/
+theorem Ray.pullback_mutationBlowupIso_picardHom_of_comparedBases
+    (a : Additive (LineBundleClass (Ψ).algebraicRealization) × (Fin 1 → ℤ)) :
+    let a' := ((M) a)
+    pullback (ρ.mutationBlowupIso b hOpp c).hom
+        ((P(J₁)).picardHom (Additive.ofMul (pullback (f₁).hom a.1.toMul), a.2)).toMul =
+      ((P(J₀)).picardHom (Additive.ofMul (pullback (f₀).hom a'.1.toMul), a'.2)).toMul := by
+  intro a'
+  have hnil₀ : IsLift (f₀).symm nil nil (f₀).symm := IsLift.nil_iff.mpr rfl
+  have hnil₁ : IsLift (f₁).symm nil nil (f₁).symm := IsLift.nil_iff.mpr rfl
+  have h₀ : IsLift (f₀).symm (P₀) (P(J₀)) (e₀) :=
+    hnil₀.snoc (rfl : (J₀).comap (f₀).inv = I₀)
+  have h₁ : IsLift (f₁) (P(J₁)) (P₁) (e₁).symm :=
+    (hnil₁.snoc (rfl : (J₁).comap (f₁).inv = I₁)).symm
+  have hinj : Function.Injective (pullback (e₀).hom) := by
+    intro x y heq
+    simpa only [pullback_comp, Iso.inv_hom_id, pullback_id] using
+      congrArg (pullback (e₀).inv) heq
+  apply hinj
+  rw [← h₁.pullback_picardHom a.1 a.2, pullback_comp, pullback_comp, Category.assoc]
+  change pullback (G).hom ((P₁).picardHom a).toMul = _
+  rw [ρ.pullback_mutationBlowupIso_picardHom b hOpp c hΦ a, h₀.pullback_picardHom,
+    toMul_ofMul, Iso.symm_hom, pullback_comp, Iso.inv_hom_id, pullback_id, ofMul_toMul]
+
 end Marking
 
 section Ordered
@@ -205,9 +277,14 @@ local notation "p" => s (k)
 local notation "oppositeMem" => hull ℝ {i (-Ray.primitiveGenerator (p))} ∈ Φ.cones
 local notation "Ψₙ(" h ")" => Φ.mutationFan b (Ray.primitiveGenerator_ne_zero (p))
   (Ray.hull_primitiveGenerator_mem (p)) h
-local notation "I₀ₙ" => Ray.mutationSourceCenterIdeal b (p) c
-local notation "I₁ₙ(" h ")" => Ray.mutationTargetCenterIdeal b (p) h c
-local notation "Gₙ(" h ")" => Ray.mutationBlowupIso b (p) h c
+local notation "f₁ₙ(" h ")" => Fan.finiteFanSchemeComplexIso (Ψₙ(h))
+local notation "I₀ₙ" => Scheme.IdealSheafData.comap (Ray.mutationSourceCenterIdeal b (p) c)
+  (Iso.inv f₀)
+local notation "I₁ₙ(" h ")" => Scheme.IdealSheafData.comap (Ray.mutationTargetCenterIdeal b (p) h c)
+  (Iso.inv (f₁ₙ(h)))
+local notation "Gₙ(" h ")" => Iso.trans (blowupIso (Iso.symm f₀) (Eq.refl I₀ₙ))
+  (Iso.trans (Ray.mutationBlowupIso b (p) h c)
+    (Iso.symm (blowupIso (Iso.symm (f₁ₙ(h))) (Eq.refl (I₁ₙ(h))))))
 local notation "Mₙ(" h ")" => mutationPicardEquiv b s (k) h hΦ
 local notation "P₀" => P(I₀ₙ)
 local notation "P₁(" h ")" => P(I₁ₙ(h))
@@ -246,20 +323,18 @@ local notation "F" => mutationFiberClass b ρ hΦ
 local notation "F'" => mutationFiberClass b (r ρ) hΨ
 
 variable {n : ℕ} {Y : Scheme.{0}}
-  (T : BlowupTower (Ray.mutationSourceCenterIdeal b ρ c).blowup n Y)
 
 local notation "k" => Fin.castAdd n (0 : Fin 1)
 local notation "s" => (fun _ : Fin (1 + n) ↦ ρ)
-local notation "R₁" => BlowupTower.transport T G
-local notation "U₁" => BlowupTower.append (P(I₁)) (BlowupTower.Transport.tower (R₁))
-local notation "A" => BlowupTower.append (P(I₀)) T
 
 /-- The mutation lift transports a line class with ruling coordinates `(a, d)`
 and ordered exceptional coefficients `x`. Use the pivot ray as section when
 `onSection = true` and the opposite ray otherwise. The new ruling coordinates
 are `(a + x k + if onSection then d else 0, d)`, where `k` is the first stage.
 The new first exceptional coefficient is `-d - x k`, and the tail stays fixed. -/
-theorem picardHom_transport_mutation (onSection : Bool) (a d : ℤ)
+theorem picardHom_transport_mutation {Z : Scheme}
+    {T : BlowupTower (I₀).blowup n Y} {U : BlowupTower (I₁).blowup n Z}
+    {e : Y ≅ Z} (he : IsLift G T U e) (onSection : Bool) (a d : ℤ)
     (x : Fin (1 + n) → ℤ) :
     let : Nonempty Φ.cones := ⟨ρ.toCone⟩
     let : Nonempty (Ψ).cones := ⟨(r ρ).toCone⟩
@@ -270,8 +345,8 @@ theorem picardHom_transport_mutation (onSection : Bool) (a d : ℤ)
     let τ := if onSection then ρ else q
     let S := Additive.ofMul (primeDivisorClass (Φ.rayBoundaryPoint hΦ τ))
     let S' := Additive.ofMul (primeDivisorClass ((Ψ).rayBoundaryPoint hΨ (r τ)))
-    pullback (R₁).iso.inv ((A).picardHom (a • F + d • S, x)).toMul =
-      ((U₁).picardHom ((a + x k + (if onSection then d else 0)) • F' + d • S',
+    pullback e.inv (((P(I₀)).append T).picardHom (a • F + d • S, x)).toMul =
+      (((P(I₁)).append U).picardHom ((a + x k + (if onSection then d else 0)) • F' + d • S',
         Function.update x k (-d - x k))).toMul := by
   intro h₀ h₁ huf₀ huf₁ τ S S'
   let := h₀
@@ -282,8 +357,7 @@ theorem picardHom_transport_mutation (onSection : Bool) (a d : ℤ)
         Function.update x k (-d - x k))
   have hw : (mutationPicardEquiv b s k hOpp hΦ).symm (a • F + d • S, x) = w :=
     mutationPicardEquiv_symm_apply_ruling b s k hOpp hΦ onSection a d x
-  have h := pullback_mutationBlowupIso_lift_picardHom b c hΦ s hOpp (T := T)
-    (S := (R₁).tower) (e := (R₁).iso) (R₁).isLift w
+  have h := pullback_mutationBlowupIso_lift_picardHom b c hΦ s hOpp he w
   rw [← hw, LinearEquiv.apply_symm_apply, hw] at h
   rw [← h, pullback_comp, Iso.inv_hom_id, pullback_id]
 

@@ -83,7 +83,10 @@ theorem existsUnique_contractedToricTranslation_of_comp_contractedXEvaluation_eq
   intro j
   simpa only [Category.assoc, CommRingCat.comp_apply, CommRingCat.hom_comp,
     RingHom.comp_apply, CommRingCat.hom_ofHom, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom,
-    xEval_X] using ConcreteCategory.congr_hom h (LaurentRing.X j : L)
+    xEval_X, Scheme.Hom.functionFieldMap_comp, map_mul,
+    Scheme.Hom.functionFieldMap_algebraMap ℂ,
+    functionFieldMap_finiteFanSchemeComplexIso_inv_character]
+    using ConcreteCategory.congr_hom h (LaurentRing.X j : L)
 
 end
 

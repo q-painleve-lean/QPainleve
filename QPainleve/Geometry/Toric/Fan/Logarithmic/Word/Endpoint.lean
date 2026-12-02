@@ -91,7 +91,8 @@ private theorem compare_relabel {U T : OrderedToricModel B m}
       refine ⟨SkewExchangeMatrix.ext (T.exchangeMatrix_matrix.trans hm.symm), ?_, ?_⟩
       · exact U.hasBoundarySign_of_toricIso T F 1 hf 1
           (by simpa only [Units.val_one, one_mul] using hdet)
-      · simpa only [xEvaluation_def] using hx
+      · simpa only [xEvaluation_def, ← Scheme.RationalMap.comp_assoc,
+          Scheme.RationalMap.comp_toRationalMap, Scheme.Hom.toRationalMap_compHom] using hx
 
 /-- Two ordered models of a specified projection in the same frame have the same refined
 projection. A permutation from target labels to source labels matches their centers,

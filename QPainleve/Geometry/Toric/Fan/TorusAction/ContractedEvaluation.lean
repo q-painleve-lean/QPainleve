@@ -83,16 +83,19 @@ theorem comp_contractedXEvaluation_of_isLift_torusTranslation
       Function.comp_apply, toAdd_ofAdd, LinearMap.toAddMonoidHom_coe, LinearMap.comp_apply,
       rayChargeMap_single, LinearEquiv.coe_coe, addMonoidHomLequivInt_symm_apply, charge]
       using congrArg Additive.ofMul (eq_div_iff_mul_eq'.mpr (hcenter j))
-  have heval : (translation[Φ,χ]).hom.toRationalMap.comp (Φ.xEvaluation b s d) =
+  have heval : (Φ.torusTranslationIso ℂ χ).hom.toRationalMap.comp (Φ.xEvaluation b s d) =
       Φ.xEvaluation b s c := by
     rw [hd]
-    exact Φ.torusTranslation_comp_xEvaluation b s c χ
+    exact Φ.torusTranslation_comp_xEvaluation ℂ b s c χ
   have := isIntegral_internalBlowupTower b s (center c) hΦ
   have := isModification_internalBlowupTower_toBase b s (center c) hΦ
+  have hproj := congrArg (· ≫ Φ.finiteFanSchemeComplexIso.inv) ht.hom_toBase
+  simp only [Category.assoc, Iso.trans_hom, Iso.symm_hom, Iso.hom_inv_id,
+    Category.comp_id] at hproj
   simpa only [compHom_id] using
     comp_contractedXEvaluation_of_common_model b s c hΦ p b s d hΦ q (𝟙 _) t.hom f
       (by simpa only [Category.id_comp] using hf) (𝟙 _) (by
-        simp only [Category.id_comp, compHom_id, ht.hom_toBase, ← Scheme.Hom.toRationalMap_compHom,
+        simp only [Category.id_comp, compHom_id, hproj, ← Scheme.Hom.toRationalMap_compHom,
           ← comp_toRationalMap, comp_assoc, heval])
 
 variable {b s} in

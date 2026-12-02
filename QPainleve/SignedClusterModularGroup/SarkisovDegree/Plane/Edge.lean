@@ -76,7 +76,9 @@ local notation "hΨ" => Iff.mpr (Φ.isRegular_mutationFan_iff b hv hp hOpp) hΦ
 local notation "hc'" => Iff.mpr (Φ.isComplete_mutationFan_iff b hv hp hOpp) hc
 local notation "s" => r.trans (Φ.mutationFanRayEquiv b hv hp hOpp)
 local notation "μ" =>
-  Scheme.PartialMap.toRationalMap (Φ.mutationPartialMap b (c : ℂ) hv hp hOpp)
+  Scheme.RationalMap.isoCongr
+    (Scheme.PartialMap.toRationalMap (Φ.mutationPartialMap ℂ b (c : ℂ) hv hp hOpp))
+    (Fan.finiteFanSchemeComplexIso Φ) (Fan.finiteFanSchemeComplexIso Ψ)
 local notation "C'(" d "," hd ")" => Fan.hirzebruchPicardBasis d 0 hΨ s hd
 
 variable {n : ℕ} {W : Scheme.{0}} {T : BlowupTower Φ.algebraicRealization (n + 1) W}

@@ -21,6 +21,8 @@ import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower
 import QPainleve.SignedClusterModularGroup.SarkisovDegree.ToricLink
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
 
+import QPainleve.Geometry.Toric.Fan.Mutation.Logarithmic
+
 /-!
 # The quadric Sarkisov block with a corner and a smooth center
 
@@ -210,7 +212,9 @@ local notation "complete[" Ψ "," d "," r "," hr "," hcΨ "]" =>
 local notation "rays[" Ψ "," d "," r "," hr "]" =>
   Equiv.trans r (Fan.mutationFanRayEquiv Ψ d hv[r] hp[r] opp[d,r,hr])
 local notation "μ[" Ψ "," d "," r "," hr "," c "]" =>
-  Scheme.PartialMap.toRationalMap (Fan.mutationPartialMap Ψ d (c : ℂ) hv[r] hp[r] opp[d,r,hr])
+  Scheme.RationalMap.isoCongr
+    (Scheme.PartialMap.toRationalMap (Fan.mutationPartialMap ℂ Ψ d (c : ℂ) hv[r] hp[r] opp[d,r,hr]))
+    (Fan.finiteFanSchemeComplexIso Ψ) (Fan.finiteFanSchemeComplexIso ret[Ψ,d,r,hr])
 
 include hσ in
 /-- On a quadric written in the frame of the exchanged ruling, take the first
@@ -430,8 +434,11 @@ theorem exists_quadric_resolution_of_corner_and_smooth_centers
       rw [← hramU] at h
       simpa only [comap_mul, ← comap_comp, Iso.inv_hom_id_assoc, Iso.inv_hom_id,
         Scheme.IdealSheafData.comap_id] using congrArg (·.comap e.inv) h
-    obtain ⟨hOver, hiff⟩ := (r' 2).mutation_resolution_poleIdeal_iff d opp[d,r',hr'] c'
-      hU hΨ hcΨ (k₀.hom ≫ V₀.toBase) (D.comap e.inv) hμ
+    obtain ⟨hOver, hiff⟩ := (r' 2).mutation_resolution_poleIdeal_iff_of_baseIso ℂ d opp[d,r',hr'] c'
+      hΨ hcΨ Ψ.finiteFanSchemeComplexIso Θ.finiteFanSchemeComplexIso D[Ψ,hcΨ] D[Θ,hcΘ]
+      (Ψ.comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv _)
+      (Θ.comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv _)
+      hU (k₀.hom ≫ V₀.toBase) (D.comap e.inv) hμ
     let : (k₀.hom ≫ V₀.toBase).IsOver S := hOver
     have hz : (Z ↘ S) = U.toBase ≫ (X[Ψ] ↘ S) := rfl
     have : e.hom.IsOver S := ⟨by

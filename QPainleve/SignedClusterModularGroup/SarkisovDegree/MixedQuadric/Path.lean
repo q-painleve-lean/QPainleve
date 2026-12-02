@@ -77,8 +77,9 @@ private theorem exists_mixed_quadric_path {F Ψ : Fan i} (hF : F.IsRegular)
     M.fan = Θ → B.fan = Θ →
     ∀ (τ : FanEquiv Θ Θ) (p : Y ⟶ X[Θ]), M.hom ≍ p →
       (q ≫ π[t]).toRationalMap.comp
-        ((Ψ.mutationPartialMap d (c : ℂ) ρ.primitiveGenerator_ne_zero
-          ρ.hull_primitiveGenerator_mem hOpp).toRationalMap) ≍ M.hom.toRationalMap →
+        ((Ψ.mutationPartialMap ℂ d (c : ℂ) ρ.primitiveGenerator_ne_zero
+          ρ.hull_primitiveGenerator_mem hOpp).toRationalMap.isoCongr
+          Ψ.finiteFanSchemeComplexIso Θ.finiteFanSchemeComplexIso) ≍ M.hom.toRationalMap →
       p ≫ τ.toFanHom.algebraicMap ≍ B.hom →
       Nonempty (SarkisovPath A B) := by
   intro hconesΨ hconesF Θ hM hB τ p hMp hμ hτ
@@ -231,8 +232,9 @@ theorem exists_sarkisov_path_of_quadric_corner_and_smooth_centers
   let : IsDominant (q ≫ π[s]) := hq.symm ▸ hfDom
   let : IsDominant q := IsModification.isDominant_of_comp q π[s]
   have hμ' : (q ≫ π[t]).toRationalMap.comp
-      (Ψ.mutationPartialMap d (c' : ℂ) ρ.primitiveGenerator_ne_zero
-        ρ.hull_primitiveGenerator_mem hOpp).toRationalMap ≍ M.hom.toRationalMap := by
+      ((Ψ.mutationPartialMap ℂ d (c' : ℂ) ρ.primitiveGenerator_ne_zero
+        ρ.hull_primitiveGenerator_mem hOpp).toRationalMap.isoCongr
+        Ψ.finiteFanSchemeComplexIso Θ.finiteFanSchemeComplexIso) ≍ M.hom.toRationalMap := by
     apply heq_of_eq
     have h := congrArg (fun f ↦ e.hom.toRationalMap.comp f) hμ
     rw [← Scheme.RationalMap.comp_assoc] at h

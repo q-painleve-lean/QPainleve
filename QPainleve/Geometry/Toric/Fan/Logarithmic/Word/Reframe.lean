@@ -42,15 +42,20 @@ private theorem xEvaluation_eq_of_reframed_hom (U : OrderedToricModel A m)
     (hhom : U.hom ≫ f.toFanHom.algebraicMap = W.hom) :
     W.xEvaluation = U.xEvaluation := by
   let c := centerCharacter U.parameters
-  have h : f.toFanHom.algebraicMap.toRationalMap.comp (W.fan.xEvaluation W.basis W.rays c) =
+  have h : (f.toFanHom.finiteFanSchemeHom ℂ).toRationalMap.comp
+        (W.fan.xEvaluation W.basis W.rays c) =
       U.fan.xEvaluation U.basis U.rays c := by
     rw [hb, ht]
     simpa only [Equiv.coe_refl, Function.comp_id, rename_id, AlgHom.toRingHom_eq_coe,
       AlgHom.id_toRingHom, CommRingCat.ofHom_id, Spec.map_id, Scheme.RationalMap.compHom_id] using!
-      f.comp_xEvaluation U.basis U.rays (Equiv.refl _) c
+      f.comp_xEvaluation ℂ U.basis U.rays (Equiv.refl _) c
+  have hf : (U.hom ≫ U.fan.finiteFanSchemeComplexIso.inv) ≫ f.toFanHom.finiteFanSchemeHom ℂ =
+      W.hom ≫ W.fan.finiteFanSchemeComplexIso.inv := by
+    rw [Category.assoc, f.toFanHom.finiteFanSchemeComplexIso_inv_comp_finiteFanSchemeHom,
+      ← Category.assoc, hhom]
   simpa only [W.xEvaluation_def, U.xEvaluation_def, hc, c, ← Scheme.RationalMap.comp_assoc,
-    Scheme.RationalMap.comp_toRationalMap, Scheme.Hom.toRationalMap_compHom, hhom] using
-    congrArg (U.hom.toRationalMap.comp ·) h
+    Scheme.RationalMap.comp_toRationalMap, Scheme.Hom.toRationalMap_compHom, hf] using
+    congrArg ((U.hom ≫ U.fan.finiteFanSchemeComplexIso.inv).toRationalMap.comp ·) h
 
 /-- An integral equivalence transports the ordered model to the new lattice.
 The comparison commutes with the refined projections and preserves both seed

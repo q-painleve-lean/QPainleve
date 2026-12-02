@@ -53,9 +53,18 @@ local notation "A" => internalBlowupTower (h₀ := hΦ₀) b s (center χ)
 local notation "B" => internalBlowupTower (h₀ := hΨ₀) b (t) (center χ′)
 local notation "πA" => toBase (WithBoundary.toTower (Sigma.snd A))
 local notation "πB" => toBase (WithBoundary.toTower (Sigma.snd B))
-local notation "I₀" => Ray.mutationSourceCenterIdeal b ρ c
-local notation "I₁" => Ray.mutationTargetCenterIdeal b ρ hOpp c
-local notation "G" => Ray.mutationBlowupIso b ρ hOpp c
+local notation "f₀" => Fan.finiteFanSchemeComplexIso Φ
+local notation "f₁" => Fan.finiteFanSchemeComplexIso (Ψ)
+local notation "J₀" => Ray.mutationSourceCenterIdeal b ρ c
+local notation "J₁" => Ray.mutationTargetCenterIdeal b ρ hOpp c
+local notation "I₀" => Scheme.IdealSheafData.comap J₀ (Iso.inv f₀)
+local notation "I₁" => Scheme.IdealSheafData.comap J₁ (Iso.inv f₁)
+local notation "α" => Scheme.IdealSheafData.blowupIso (Iso.symm f₀) (Eq.refl I₀)
+local notation "β" => Scheme.IdealSheafData.blowupIso (Iso.symm f₁) (Eq.refl I₁)
+local notation "Gn" => Ray.mutationBlowupIso b ρ hOpp c
+local notation "G" => Iso.trans α (Iso.trans Gn (Iso.symm β))
+local notation "πAn" => πA ≫ Iso.inv f₀
+local notation "πBn" => πB ≫ Iso.inv f₁
 local notation "incl" => Spec.algebraMap (LaurentRing ℂ (Fin n)) (XMutationChart ℂ k)
 
 /-- The canonical evaluations of two contracted models intertwine X mutation when the
@@ -83,25 +92,34 @@ theorem compOfDefined_contractedXEvaluation_mutate
   have := isIntegral_internalBlowupTower b (t) (center χ′) (hΨ)
   have := isModification_internalBlowupTower_toBase b s (center χ) hΦ
   have := isModification_internalBlowupTower_toBase b (t) (center χ′) (hΨ)
-  have := Ray.isModification_mutationSourceBlowupToBase b ρ hOpp c
-  have : IsDominant (f ≫ (I₀).blowupToBase) := hf ▸ inferInstanceAs (IsDominant πA)
-  have : IsDominant f := IsModification.isDominant_of_comp f (I₀).blowupToBase
-  obtain ⟨a, a', ha, ha', hm⟩ := Φ.exists_xEvaluation_of_mutation_contraction b s k χ hOpp p g f
+  have := Ray.isModification_mutationSourceBlowupToBase ℂ b ρ hOpp c
+  let fn := f ≫ (α).hom
+  have hfn : fn ≫ (J₀).blowupToBase = πAn := by
+    dsimp only [fn]
+    rw [Category.assoc, Scheme.IdealSheafData.blowupIso_hom_blowupToBase, Iso.symm_hom,
+      ← Category.assoc, hf]
+  have hen : fn ≫ (Gn).hom ≫ (J₁).blowupToBase = e.hom ≫ πBn := by
+    simpa only [fn, Iso.trans_hom, Iso.symm_hom, Category.assoc,
+      Scheme.IdealSheafData.blowupIso_inv_blowupToBase_assoc,
+      Iso.symm_inv, Iso.hom_inv_id, Category.comp_id] using congrArg (· ≫ (f₁).inv) he.symm
+  have : IsDominant (fn ≫ (J₀).blowupToBase) := hfn ▸ inferInstanceAs (IsDominant πAn)
+  have : IsDominant fn := IsModification.isDominant_of_comp fn (J₀).blowupToBase
+  obtain ⟨a, a', ha, ha', hm⟩ := Φ.exists_xEvaluation_of_mutation_contraction ℂ b s k χ hOpp p g fn
   have h₀ : a.compHom incl = a₀ := by
     apply comp_left_injective p.toRationalMap
     dsimp only
     calc
-      _ = ((πA).toRationalMap.comp (Φ.mutationChartEvaluation b s k χ)).compHom incl := by
+      _ = ((πAn).toRationalMap.comp (Φ.mutationChartEvaluation ℂ b s k χ)).compHom incl := by
         rw [comp_compHom]
-        simpa only [hf] using congrArg (·.compHom incl) ha
+        simpa only [hfn] using congrArg (·.compHom incl) ha
       _ = _ := by
         rw [← comp_compHom, mutationChartEvaluation_compHom, comp_contractedXEvaluation]
   have h₁ : a' = a₁ := by
     apply comp_left_injective (p ≫ g.hom).toRationalMap
     dsimp only
     calc
-      _ = (e.hom ≫ πB).toRationalMap.comp ((Ψ).xEvaluation b (t) χ′) := by
-        simpa only [← he] using ha'
+      _ = (e.hom ≫ πBn).toRationalMap.comp ((Ψ).xEvaluation b (t) χ′) := by
+        simpa only [hen] using ha'
       _ = _ := by
         simpa only [← comp_assoc, comp_toRationalMap, Scheme.Hom.toRationalMap_compHom, ← hg]
           using (congrArg (e.hom.toRationalMap.comp ·)

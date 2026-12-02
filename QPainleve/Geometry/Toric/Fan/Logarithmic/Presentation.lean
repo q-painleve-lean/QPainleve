@@ -189,6 +189,14 @@ private theorem exists_tower_in_basis (U : OrderedToricModel A m)
   obtain ⟨u, hu⟩ := exists_internalBlowupTower_eq_of_basis U.basis U.rays U.parameters b
   exact ⟨u, hu.symm ▸ Exists.intro U.iso ⟨U.hom_eq, U.pole_eq, U.hom_def.symm⟩⟩
 
+local notation "mutationMap[" F "," b "," ρ "," h "," c "]" =>
+  Scheme.RationalMap.isoCongr
+    (Scheme.PartialMap.toRationalMap (Fan.mutationPartialMap ℂ F b (c : ℂ)
+      (Ray.primitiveGenerator_ne_zero ρ) (Ray.hull_primitiveGenerator_mem ρ) h))
+    (Fan.finiteFanSchemeComplexIso F) (Fan.finiteFanSchemeComplexIso
+      (Fan.mutationFan F b (Ray.primitiveGenerator_ne_zero ρ)
+        (Ray.hull_primitiveGenerator_mem ρ) h))
+
 /-- Transport an ordered model in the mutation frame. The returned link uses the lifted
 mutation ray, and the pivot label and terminal marking record the ordered mutation.
 The boundary comparison takes place inside the common resolving surface. -/
@@ -198,8 +206,7 @@ theorem exists_model_of_mutation_in_basis [IsIntegral Z]
     (hFan : B.fan = A.fan.mutationFan U.basis ρ.primitiveGenerator_ne_zero
       ρ.hull_primitiveGenerator_mem hOpp)
     (hMap : A.hom.toRationalMap.comp
-      (A.fan.mutationPartialMap U.basis (c : ℂ) ρ.primitiveGenerator_ne_zero
-        ρ.hull_primitiveGenerator_mem hOpp).toRationalMap =
+      mutationMap[A.fan,U.basis,ρ,hOpp,c] =
       (cast (congrArg (fun Φ : Fan i ↦ Z ⟶ X[Φ]) hFan) B.hom).toRationalMap) :
     let b := U.basis
     let σ := U.subdivision.liftRay ρ
@@ -212,6 +219,8 @@ theorem exists_model_of_mutation_in_basis [IsIntegral Z]
     let hreg : Ψ.IsRegular :=
       (U.fan.isRegular_mutationFan_iff b σ.primitiveGenerator_ne_zero
         σ.hull_primitiveGenerator_mem opp).mpr U.regular
+    letI : Nonempty Ψ.cones := ⟨U.fan.mutationFanConeEquiv b σ.primitiveGenerator_ne_zero
+      σ.hull_primitiveGenerator_mem opp σ.toCone⟩
     ∃ (n : ℕ) (hm : n + 1 = m) (k : Fin (n + 1)),
       let a := U.rays ∘ finCongr hm
       let u := U.parameters ∘ finCongr hm
@@ -226,11 +235,12 @@ theorem exists_model_of_mutation_in_basis [IsIntegral Z]
         ∃ (e : T.1 ≅ Z) (he : e.hom ≫ B.hom = base[T] ≫ π[K])
           (hP : D.comap e.hom = T.2.boundaryι.ker),
           let W : OrderedToricModel B (n + 1) := ⟨Ψ, hreg, K, b, rays, params, e, he, hP⟩
-          (Ray.mutationBoundaryIso b σ opp c U.regular).hom ≫ W.tower.2.boundaryι ≫ W.iso.hom =
+          (U.fan.boundarySubschemeComplexIso inferInstance).inv ≫
+              (Ray.mutationBoundaryIso b σ opp c U.regular).hom ≫
+              (Ψ.boundarySubschemeComplexIso inferInstance).hom ≫ W.tower.2.boundaryι ≫ W.iso.hom =
             U.tower.2.boundaryι ≫ U.iso.hom ∧
           ∃ step : SarkisovStep U.refinedProjection W.refinedProjection,
-            step.rationalMap = (U.fan.mutationPartialMap b (c : ℂ)
-              σ.primitiveGenerator_ne_zero σ.hull_primitiveGenerator_mem opp).toRationalMap := by
+            step.rationalMap = mutationMap[U.fan,b,σ,opp,c] := by
   cases B
   next Φ hΦ hc r hOver hDom hBoundary =>
     dsimp only at hFan
@@ -263,8 +273,7 @@ private theorem exists_model_of_mutation [IsIntegral Z]
     (hFan : B.fan = A.fan.mutationFan b ρ.primitiveGenerator_ne_zero
       ρ.hull_primitiveGenerator_mem hOpp)
     (hMap : A.hom.toRationalMap.comp
-      (A.fan.mutationPartialMap b (c : ℂ) ρ.primitiveGenerator_ne_zero
-        ρ.hull_primitiveGenerator_mem hOpp).toRationalMap =
+      mutationMap[A.fan,b,ρ,hOpp,c] =
       (cast (congrArg (fun Φ : Fan i ↦ Z ⟶ X[Φ]) hFan) B.hom).toRationalMap) :
     ∃ W : OrderedToricModel B m,
       Nonempty (SarkisovStep U.refinedProjection W.refinedProjection) := by

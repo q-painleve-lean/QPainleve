@@ -74,6 +74,7 @@ theorem exists_precomposeIso (U : OrderedToricModel A m) [IsModification A.hom]
     simp only [T.xEvaluation_def, U.xEvaluation_def, ← Scheme.RationalMap.comp_assoc,
       Scheme.RationalMap.comp_toRationalMap, Scheme.Hom.toRationalMap_compHom]
     congr 1
-    exact congrArg Scheme.Hom.toRationalMap hf
+    exact congrArg Scheme.Hom.toRationalMap
+      ((congrArg (· ≫ U.fan.finiteFanSchemeComplexIso.inv) hf).trans (Category.assoc _ _ _))
 
 end TauCeti.Toric.Fan.LogarithmicProjection.OrderedToricModel

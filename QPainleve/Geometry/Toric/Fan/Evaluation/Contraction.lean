@@ -34,11 +34,11 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 
 local notation "S" => Spec (CommRingCat.of ℂ)
 local notation "L" => LaurentRing ℂ (Fin n)
-local notation "F" => Φ.algebraicRealization
 local notation "center" a:arg => (fun j ↦ a (ofAdd (Pi.single j 1)))
 local notation "Y" a:arg => (Sigma.fst (internalBlowupTower b s (center a)))
 local notation "π" a:arg => toBase (WithBoundary.toTower
   (Sigma.snd (internalBlowupTower b s (center a))))
+local notation "πn" a:arg => (π a ≫ Iso.inv (Fan.finiteFanSchemeComplexIso Φ))
 
 variable {X : Scheme} [IsIntegral X]
 
@@ -50,7 +50,7 @@ def contractedXEvaluation (c : Multiplicative (Fin n → ℤ) →* ℂˣ) (hΦ :
   have := isIntegral_internalBlowupTower b s (center c) hΦ
   have := isModification_internalBlowupTower_toBase b s (center c) hΦ
   exact (p.existsUnique_rationalMap_comp_eq_of_isModification
-    ((π c).toRationalMap.comp (Φ.xEvaluation b s c))).exists.choose
+    ((πn c).toRationalMap.comp (Φ.xEvaluation b s c))).exists.choose
 
 variable (c : Multiplicative (Fin n → ℤ) →* ℂˣ) (hΦ : Φ.IsRegular)
   (p : (internalBlowupTower b s (fun j : Fin n ↦ c (ofAdd (Pi.single j 1)))).1 ⟶ X)
@@ -61,11 +61,11 @@ theorem comp_contractedXEvaluation :
     letI := isIntegral_internalBlowupTower b s (center c) hΦ
     letI := isModification_internalBlowupTower_toBase b s (center c) hΦ
     p.toRationalMap.comp (contractedXEvaluation b s c hΦ p) =
-      (π c).toRationalMap.comp (Φ.xEvaluation b s c) := by
+      (πn c).toRationalMap.comp (Φ.xEvaluation b s c) := by
   have := isIntegral_internalBlowupTower b s (center c) hΦ
   have := isModification_internalBlowupTower_toBase b s (center c) hΦ
   exact (p.existsUnique_rationalMap_comp_eq_of_isModification
-    ((π c).toRationalMap.comp (Φ.xEvaluation b s c))).exists.choose_spec
+    ((πn c).toRationalMap.comp (Φ.xEvaluation b s c))).exists.choose_spec
 
 /-- The descended evaluation is over the complex base when the two projections
 from the ordered model give the same structure morphism. -/
@@ -76,13 +76,14 @@ theorem contractedXEvaluation_isOver (f : X ⟶ S)
   have := isModification_internalBlowupTower_toBase b s (center c) hΦ
   have hbase := Scheme.RationalMap.isOver_iff.mp
     (inferInstance : (Φ.xEvaluation b s c).IsOver
-      (F ↘ S) (Spec.algebraMap ℂ L))
+      (Φ.finiteFanScheme ℂ ↘ S) (Spec.algebraMap ℂ L))
   apply Scheme.RationalMap.isOver_iff.mpr
   apply Scheme.RationalMap.comp_left_injective p.toRationalMap
   simpa only [Scheme.RationalMap.comp_compHom, comp_contractedXEvaluation,
     Scheme.RationalMap.comp_toRationalMap, Scheme.Hom.toRationalMap_compHom,
+    Category.assoc, comp_over (Φ.finiteFanSchemeComplexIso.inv) S,
     algebraicRealization_over, hf] using
-    congrArg ((π c).toRationalMap.comp ·) hbase
+    congrArg ((πn c).toRationalMap.comp ·) hbase
 
 /-- At the generic point the contracted evaluation is the scaled Laurent evaluation
 transported through the function field isomorphism of the contraction. -/
@@ -93,7 +94,7 @@ theorem fromFunctionField_contractedXEvaluation :
     letI := p.isIso_functionFieldMap_of_isModification
     (contractedXEvaluation b s c hΦ p).fromFunctionField =
       Spec.map ((CommRingCat.ofHom (Φ.xEval b s c).toRingHom) ≫
-        (π c).functionFieldMap ≫ inv p.functionFieldMap) := by
+        (πn c).functionFieldMap ≫ inv p.functionFieldMap) := by
   have := isIntegral_internalBlowupTower b s (center c) hΦ
   have := isModification_internalBlowupTower_toBase b s (center c) hΦ
   have := p.isIso_functionFieldMap_of_isModification
@@ -110,8 +111,9 @@ variable {N' V' : Type} [AddCommGroup N'] [AddCommGroup V'] [Module ℝ V']
   {Z W : Scheme} [IsIntegral Z] [IsIntegral W]
   (q' : (internalBlowupTower b' t (center d')).1 ⟶ Z) [IsModification q']
 
-local notation "π'" => toBase (WithBoundary.toTower
-  (Sigma.snd (internalBlowupTower b' t (center d'))))
+local notation "π'" => (toBase (WithBoundary.toTower
+  (Sigma.snd (internalBlowupTower b' t (center d')))) ≫
+    Iso.inv (Fan.finiteFanSchemeComplexIso Ψ))
 
 open Scheme.RationalMap in
 /-- A compatibility of toric evaluations on a common dominant model gives the same
@@ -124,7 +126,7 @@ theorem comp_contractedXEvaluation_of_common_model
       letI := isModification_internalBlowupTower_toBase b s (center c) hΦ
       letI := isModification_internalBlowupTower_toBase b' t (center d') hΨ
       (v ≫ π').toRationalMap.comp (Ψ.xEvaluation b' t d') =
-        ((u ≫ π c).toRationalMap.comp (Φ.xEvaluation b s c)).compHom r) :
+        ((u ≫ πn c).toRationalMap.comp (Φ.xEvaluation b s c)).compHom r) :
     letI : IsDominant f := IsDominant.of_comp (u ≫ p) f (H := hf.symm ▸ inferInstance)
     f.toRationalMap.comp (contractedXEvaluation b' t d' hΨ q') =
       (contractedXEvaluation b s c hΦ p).compHom r := by
@@ -187,7 +189,7 @@ theorem contractedXEvaluation_eq_of_reindex_transport (e : FanEquiv Φ Ψ)
     have h := congrArg (fun z ↦ g.inv ≫ z ≫ e.symm.toFanHom.algebraicMap) hproj
     simpa only [Category.assoc, e.algebraicMap_comp_symm, Category.comp_id, Iso.inv_hom_id_assoc]
       using h.symm
-  have htoric := e.symm.toFanHom.comp_xEvaluation b' b τ ρ σ.symm d c (fun j ↦ by
+  have htoric := e.symm.toFanHom.comp_xEvaluation ℂ b' b τ ρ σ.symm d c (fun j ↦ by
     simpa only [Function.comp_apply, Equiv.apply_symm_apply] using congrFun hc (σ.symm j))
     (by
       intro j
@@ -203,7 +205,8 @@ theorem contractedXEvaluation_eq_of_reindex_transport (e : FanEquiv Φ Ψ)
     comp_contractedXEvaluation_of_common_model b' τ d hΨ (g.inv ≫ p) b ρ c hΦ p
       (𝟙 _) g.inv (𝟙 X) (by simp) _ (by
         dsimp only [A, B] at hprojInv
-        simp only [Category.id_comp, hprojInv]
+        simp only [Category.id_comp, ← Category.assoc g.inv, hprojInv, Category.assoc,
+          ← e.symm.toFanHom.finiteFanSchemeComplexIso_inv_comp_finiteFanSchemeHom]
         simp only [← Scheme.Hom.toRationalMap_compHom, ← comp_toRationalMap, comp_assoc,
           htoric, comp_compHom])
 

@@ -52,8 +52,10 @@ variable {Z : Scheme} [Z.Over S] [IsIntegral Z] [Z.IsProjectiveOver ℂ]
 local notation "M[" Δ "," r "," h "]" =>
   Fan.mutationFan Δ b (Ray.primitiveGenerator_ne_zero r) (Ray.hull_primitiveGenerator_mem r) h
 local notation "μ[" Δ "," r "," h "]" =>
-  Scheme.PartialMap.toRationalMap (Fan.mutationPartialMap Δ b (c : ℂ)
-    (Ray.primitiveGenerator_ne_zero r) (Ray.hull_primitiveGenerator_mem r) h)
+  Scheme.RationalMap.isoCongr
+    (Scheme.PartialMap.toRationalMap (Fan.mutationPartialMap ℂ Δ b (c : ℂ)
+    (Ray.primitiveGenerator_ne_zero r) (Ray.hull_primitiveGenerator_mem r) h))
+    (Fan.finiteFanSchemeComplexIso Δ) (Fan.finiteFanSchemeComplexIso M[Δ,r,h])
 
 local notation "liftRay(" H ")" => IsSubdivision.liftRay H ρ
 local notation "oppositeRayMem(" H ")" =>
@@ -95,7 +97,9 @@ theorem exists_ordered_toric_mutation_models
           e.hom ≫ A.hom = base[U] ≫ π[H] ∧
           e.hom ≫ r = g.hom ≫ base[W] ≫ π[mutationSubdivision(H)] ∧
           P.comap e.hom = U.2.boundaryι.ker ∧
-          U.2.boundaryι ≫ g.hom = (σ.mutationBoundaryIso b opp c hΩ).hom ≫ W.2.boundaryι ∧
+          U.2.boundaryι ≫ g.hom = (Ω.boundarySubschemeComplexIso inferInstance).inv ≫
+            (σ.mutationBoundaryIso b opp c hΩ).hom ≫
+            (Ψ.boundarySubschemeComplexIso inferInstance).hom ≫ W.2.boundaryι ∧
           ∀ d z x,
             let y := mutationPicardEquiv b (fun _ : Fin 1 ↦ σ) 0 opp hΩ (d, fun _ ↦ z)
             pullback g.hom (W.2.toTower.picardHom (d, Fin.cons z x)).toMul =

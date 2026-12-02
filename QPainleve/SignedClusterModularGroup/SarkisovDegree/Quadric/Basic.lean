@@ -67,7 +67,11 @@ local notation "pivotPoint[" c "]" =>
     (Fan.Ray.surjective_detCharacter (r 0) b) c ≫
     Iso.hom (Fan.finiteFanSchemeComplexIso Φ)) (IsLocalRing.closedPoint ℂ)
 local notation "mutationMap[" c "]" =>
-  Scheme.PartialMap.toRationalMap (Φ.mutationPartialMap b (c : ℂ) hv hp hop)
+  Scheme.RationalMap.isoCongr
+    (Scheme.PartialMap.toRationalMap (Φ.mutationPartialMap ℂ b (c : ℂ) hv hp hop))
+    (Fan.finiteFanSchemeComplexIso Φ) (Fan.finiteFanSchemeComplexIso Ψ)
+local notation "f₀" => Fan.finiteFanSchemeComplexIso Φ
+local notation "f₁" => Fan.finiteFanSchemeComplexIso Ψ
 local notation "sourceCenter[" c "]" => Fan.Ray.mutationSourceCenterIdeal b (r 0) c
 local notation "targetCenter[" c "]" => Fan.Ray.mutationTargetCenterIdeal b (r 0) hop c
 local notation "reverseRay" => Φ.mutationFanCenterRays b (fun _ : Unit ↦ r 0) () hop ()
@@ -120,9 +124,9 @@ theorem exists_hirzebruchOne_resolution_of_quadric_mutation
       Scheme.BirationalOver (e.inv ≫ g) (𝟙 P) ∧
       hU.baseCenter firstIndex = reversePoint[c] ∧
       (∀ l : Fin n, ∃ p : (sourceCenter[c]).blowup,
-        (sourceCenter[c]).blowupToBase p = hT.baseCenter (j.succAbove l) ∧
+        (sourceCenter[c]).blowupToBase p = (f₀).inv (hT.baseCenter (j.succAbove l)) ∧
         (targetCenter[c]).blowupToBase (((r 0).mutationBlowupIso b hop c).hom p) =
-          hU.baseCenter (l.natAdd 1)) ∧
+          (f₁).inv (hU.baseCenter (l.natAdd 1))) ∧
       let y := (U.picardMarking hU fX').symm (Additive.ofMul (pullback (e.inv ≫ g) H))
       (C').repr y.1 0 = (C).repr x.1 0 + (C).repr x.1 1 + x.2 j ∧
       (C').repr y.1 1 = (C).repr x.1 1 ∧

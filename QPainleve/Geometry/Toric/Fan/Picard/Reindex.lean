@@ -180,8 +180,9 @@ theorem exists_iso_reindex_internalBlowupPicardMarking (hΦ : Φ.IsRegular)
         pullback g.hom (Fan.internalBlowupPicardMarking (b′) (t σ) ((d) ∘ σ) hΨ (a, x)).toMul =
         (Fan.internalBlowupPicardMarking b s (d) hΦ
           (Additive.ofMul (pullback φ a.toMul), x ∘ σ.symm)).toMul) ∧
-      (g.hom ≫ πB).toRationalMap.comp (Ψ.xEvaluation (b′) (t σ) (χ′)) =
-        ((πA).toRationalMap.comp (Φ.xEvaluation b s χ)).compHom
+      (g.hom ≫ πB ≫ Ψ.finiteFanSchemeComplexIso.inv).toRationalMap.comp
+          (Ψ.xEvaluation (b′) (t σ) (χ′)) =
+        ((πA ≫ Φ.finiteFanSchemeComplexIso.inv).toRationalMap.comp (Φ.xEvaluation b s χ)).compHom
           (Spec.map (CommRingCat.ofHom (rename (R := ℂ) σ).toRingHom)) := by
   let : Nonempty Ψ.cones := h₀.map e.coneEquiv
   let hΨ := e.isRegular_iff.mpr hΦ
@@ -191,9 +192,11 @@ theorem exists_iso_reindex_internalBlowupPicardMarking (hΦ : Φ.IsRegular)
   obtain ⟨g, hproj, hboundary, hpicard⟩ := e.exists_iso_transport_internalBlowupPicardMarking b s
     (b′) hΦ (d) σ (b.detDualEquiv_map e.latticeEquiv.toIntLinearEquiv) h
   refine ⟨g, hproj, hboundary, hpicard, ?_⟩
-  have hcomp : (πA ≫ φ).toRationalMap = (πA).toRationalMap.comp (φ).toRationalMap := by
-    rw [Scheme.RationalMap.comp_toRationalMap, Scheme.Hom.toRationalMap_compHom]
-  simp only [hproj, hcomp, Scheme.RationalMap.comp_assoc, e.comp_xEvaluation b s σ χ,
-    Scheme.RationalMap.comp_compHom]
+  have hbase : g.hom ≫ πB ≫ Ψ.finiteFanSchemeComplexIso.inv =
+      (πA ≫ Φ.finiteFanSchemeComplexIso.inv) ≫ e.toFanHom.finiteFanSchemeHom ℂ := by
+    rw [← Category.assoc g.hom, hproj, Category.assoc, Category.assoc,
+      e.toFanHom.finiteFanSchemeComplexIso_inv_comp_finiteFanSchemeHom]
+  simp only [hbase, ← Scheme.Hom.toRationalMap_compHom, ← Scheme.RationalMap.comp_toRationalMap,
+    Scheme.RationalMap.comp_assoc, e.comp_xEvaluation ℂ b s σ χ, Scheme.RationalMap.comp_compHom]
 
 end TauCeti.Toric.FanEquiv

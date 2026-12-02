@@ -70,7 +70,8 @@ local notation "A" => internalBlowupTower (h₀ := hΦ₀) b s (d)
 local notation "B" => internalBlowupTower (h₀ := hΨ₀) b (t) (d′)
 local notation "ιA" => WithBoundary.boundaryι (Sigma.snd A)
 local notation "ιB" => WithBoundary.boundaryι (Sigma.snd B)
-local notation "u" => Ray.mutationBoundaryIso b ρ hOpp c hΦ
+local notation "u" => Iso.trans (Iso.symm (Fan.boundarySubschemeComplexIso Φ hΦ₀))
+  (Iso.trans (Ray.mutationBoundaryIso b ρ hOpp c hΦ) (Fan.boundarySubschemeComplexIso (Ψ) hΨ₀))
 local notation "classOf(" h ")" =>
   (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 

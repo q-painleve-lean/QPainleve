@@ -15,6 +15,8 @@ import QPainleve.Geometry.Toric.Fan.Logarithmic.Subdivision
 import QPainleve.Geometry.Toric.Fan.Mutation.Tower
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 
+import QPainleve.Geometry.Toric.Fan.Mutation.Logarithmic
+
 /-!
 # The one-center Sarkisov block from a quadric
 
@@ -77,7 +79,9 @@ local notation "pivotPoint[" c "]" =>
     (Fan.Ray.surjective_detCharacter (r 0) b) c ≫
     Iso.hom (Fan.finiteFanSchemeComplexIso Φ)) (IsLocalRing.closedPoint ℂ)
 local notation "mutationMap[" c "]" =>
-  Scheme.PartialMap.toRationalMap (Φ.mutationPartialMap b (c : ℂ) hv hp hop)
+  Scheme.RationalMap.isoCongr
+    (Scheme.PartialMap.toRationalMap (Φ.mutationPartialMap ℂ b (c : ℂ) hv hp hop))
+    (Fan.finiteFanSchemeComplexIso Φ) (Fan.finiteFanSchemeComplexIso Ψ)
 variable {n : ℕ} {Y : Scheme.{0}} {T : BlowupTower Φ.algebraicRealization (n + 1) Y}
   (hT : IsClosedPointTower Φ.algebraicRealization T) (g : Y ⟶ P)
 
@@ -125,7 +129,10 @@ private theorem quadric_mutation_poleIdeal (c : ℂˣ)
   let : SmoothOfRelativeDimension 2 (Plane[d].algebraicRealization ↘ S) := by
     simpa only [Fan.algebraicRealization_over, rankTwo] using
       (Plane[d]).smoothOfRelativeDimension_algebraicRealizationStructureMap hReg
-  obtain ⟨hp₁, hpole⟩ := (r 0).mutation_resolution_poleIdeal_iff b hop c hT hΦ hc p₁ D hmap
+  obtain ⟨hp₁, hpole⟩ := (r 0).mutation_resolution_poleIdeal_iff_of_baseIso ℂ b hop c hΦ hc
+    Φ.finiteFanSchemeComplexIso (Ψ).finiteFanSchemeComplexIso B[Φ,hc] B[Ψ,hcΨ]
+    (Φ.comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv _)
+    ((Ψ).comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv _) hT p₁ D hmap
   let : p₁.IsOver S := hp₁
   let : p₂.IsOver S := inferInstanceAs ((p₁ ≫ s₀.toFanHom.algebraicMap).IsOver S)
   refine ⟨hp₁, ‹_›, fun hD ↦ ?_⟩

@@ -11,9 +11,9 @@ public import QPainleve.Geometry.Toric.Fan.Mutation.Transport
 public import TauCeti.AlgebraicGeometry.Morphisms.Modification.Basic
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
+import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 import TauCeti.AlgebraicGeometry.RationalPoint.Basic
-import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 
 /-!
 # Global mutation of the ordered internal blowups
@@ -35,9 +35,9 @@ open QPainleve QPainleve.BlowupTower TauCeti.AlgebraicGeometry
 
 namespace TauCeti.Toric.Fan
 
-variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
+variable (K : Type) [Field K] {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {Φ : Fan i} (b : Module.Basis (Fin 2) ℤ N) (ρ : Φ.Ray)
-  (hOpp : PointedCone.hull ℝ {i (-ρ.primitiveGenerator)} ∈ Φ.cones) (c : ℂˣ)
+  (hOpp : PointedCone.hull ℝ {i (-ρ.primitiveGenerator)} ∈ Φ.cones) (c : Kˣ)
 
 local notation "v" => Ray.primitiveGenerator ρ
 local notation "hv" => Ray.primitiveGenerator_ne_zero ρ
@@ -45,8 +45,8 @@ local notation "hp" => Ray.hull_primitiveGenerator_mem ρ
 local notation "Ψ" => Φ.mutationFan b hv hp hOpp
 local notation "hΦ₀" => Nonempty.intro (Ray.toCone Φ ρ)
 local notation "hΨ" => Nonempty.intro (Φ.mutationFanConeEquiv b hv hp hOpp (Subtype.mk _ hp))
-local notation "D₀" => Φ.boundaryIdeal hΦ₀
-local notation "D₁" => boundaryIdeal (Ψ) hΨ
+local notation "D₀" => Φ.toricBoundaryIdeal K hΦ₀
+local notation "D₁" => toricBoundaryIdeal K (Ψ) hΨ
 local notation "I₀" => Ray.mutationSourceCenterIdeal b ρ c
 local notation "I₁" => Ray.mutationTargetCenterIdeal b ρ hOpp c
 local notation "eB" => Ray.mutationBlowupIso b ρ hOpp c
@@ -79,32 +79,24 @@ local notation "d₁" => subschemeMap (J) (D₁) (Iso.hom (eC) ≫ Scheme.Opens.
   (le_map_iff_comap_le.mpr (Eq.le
     (comap_boundaryIdeal_mutationComplementIso b hv hp hOpp c hΦ₀ hΨ)))
 
-variable {n : ℕ} (s : Fin n → Φ.Ray) (d : Fin n → ℂˣ)
+variable {n : ℕ} (s : Fin n → Φ.Ray) (d : Fin n → Kˣ)
 
 local notation "r" => Φ.mutationFanRayEquiv b hv hp hOpp
 local notation "δ" j:arg =>
   d j * c ^ max (Module.Basis.det b ![Ray.primitiveGenerator (s j), v]) 0
-local notation "e₀" => Φ.boundarySubschemeComplexIso hΦ₀
-local notation "e₁" => Fan.boundarySubschemeComplexIso Ψ hΨ
-local notation "sourceCenter[" u "," a "]" =>
-  comapEffectiveCartier (Iso.inv (e₀)) (Ray.internalCenter (h₀ := hΦ₀) b u a)
-local notation "targetCenter[" u "," a "]" =>
-  comapEffectiveCartier (Iso.inv (e₁)) (Ray.internalCenter (h₀ := hΨ) b u a)
 
 /-- The elementary transformation lifts through the remaining ordered blowups.
 All remaining centers follow the sheared rays, including repeated centers on
 either horizontal component over the pivot fiber. The lift identifies the final
 strict boundaries and preserves the order of the centers. -/
 theorem Ray.exists_isLift_mutation_alongBoundary (hΦ : Φ.IsRegular) :
-    let A := alongBoundary (j₀) (fun j ↦ sourceCenter[s j,d j])
-    let B := alongBoundary (j₁) (fun j ↦ targetCenter[(r) (s j),δ j])
+    let A := alongBoundary (j₀) (fun j ↦ (s j).internalCenter (h₀ := hΦ₀) b (d j))
+    let B := alongBoundary (j₁) (fun j ↦ ((r) (s j)).internalCenter (h₀ := hΨ) b (δ j))
     ∃ e : A.1 ≅ B.1, IsLift (eB) A.2.toTower B.2.toTower e ∧
       A.2.boundaryι ≫ e.hom = (ρ.mutationBoundaryIso b hOpp c hΦ).hom ≫ B.2.boundaryι :=
   exists_isLift_alongBoundary (eB) (ρ.mutationBoundaryIso b hOpp c hΦ)
     (ρ.mutationBoundaryIso_hom_comp_boundaryι b hOpp c hΦ).symm _ _
-    (fun j ↦ by
-      simpa only [comapEffectiveCartier_val, map_hom_eq_comap_inv] using
-        ρ.mutationBoundaryIso_transports_internal_centers b hOpp c hΦ (s j) (d j))
+    (fun j ↦ ρ.mutationBoundaryIso_transports_internal_centers K b hOpp c hΦ (s j) (d j))
 
 local notation "rankTwo" => Eq.trans (Module.finrank_eq_card_basis b) (Fintype.card_fin 2)
 local notation "hχ(" τ ")" => Module.Basis.detDualEquiv_self b (Ray.primitiveGenerator τ)
@@ -118,47 +110,45 @@ theorem exists_iso_mutation_internal_blowup_tower
     (hsame : ∀ j, (s j).primitiveGenerator = v → d j ≠ c)
     (hopp : ∀ j, (s j).primitiveGenerator = -v → d j * c ≠ 1) :
     let A := alongBoundary (ρ.mutationSourceBoundaryι b c)
-      (fun j ↦ sourceCenter[s j,d j])
+      (fun j ↦ (s j).internalCenter (h₀ := hΦ₀) b (d j))
     let B := alongBoundary (ρ.mutationTargetBoundaryι b hOpp c)
-      (fun j ↦ targetCenter[(r) (s j),δ j])
+      (fun j ↦ ((r) (s j)).internalCenter (h₀ := hΨ) b (δ j))
     ∃ e : A.1 ≅ B.1, IsLift (eB) A.2.toTower B.2.toTower e ∧
       (d₀) ≫ A.2.boundaryι ≫ e.hom = (d₁) ≫ B.2.boundaryι := by
   let : Nonempty Φ.cones := hΦ₀
   let : Nonempty (Ψ).cones := hΨ
   obtain ⟨t, h₀, _, ht₀, ht₁⟩ := exists_common_boundaryCenters_mutationComplement
-    b hv hp hOpp c s d ρ.isPrimitiveGenerator.isPrimitive hsame hopp
+    K b hv hp hOpp c s d ρ.isPrimitiveGenerator.isPrimitive hsame hopp
   have : IsOpenImmersion (d₀) := MorphismProperty.of_isPullback h₀ inferInstance
-  let s₀ := fun j ↦ center(s j, d j) ≫ (e₀).hom
-  let s₁ := fun j ↦ center((r) (s j), δ j) ≫ (e₁).hom
-  have hker₀ (j : Fin n) : (sourceCenter[s j,d j]).val = (s₀ j).ker := by
-    rw [comapEffectiveCartier_val, ← map_hom_eq_comap_inv, Ray.internalCenter_val, map_ker]
-  have hker₁ (j : Fin n) : (targetCenter[(r) (s j),δ j]).val = (s₁ j).ker := by
-    rw [comapEffectiveCartier_val, ← map_hom_eq_comap_inv, Ray.internalCenter_val, map_ker]
-  let hC₀ (j : Fin n) : (s₀ j).ker.IsEffectiveCartier :=
-    hker₀ j ▸ (sourceCenter[s j,d j]).property
-  let hC₁ (j : Fin n) : (s₁ j).ker.IsEffectiveCartier :=
-    hker₁ j ▸ (targetCenter[(r) (s j),δ j]).property
+  let s₀ := fun j ↦ center(s j, d j)
+  let s₁ := fun j ↦ center((r) (s j), δ j)
+  have hC₀ (j : Fin n) : (s₀ j).ker.IsEffectiveCartier := by
+    exact (s j).internalCenter_val b (d j) ▸ ((s j).internalCenter b (d j)).property
+  have hC₁ (j : Fin n) : (s₁ j).ker.IsEffectiveCartier := by
+    exact ((r) (s j)).internalCenter_val b (δ j) ▸ (((r) (s j)).internalCenter b (δ j)).property
   have h := exists_isLift_alongBoundary_of_common (eB) (d₀) (d₁)
-    (ρ.commonBoundary_comp_mutationBlowupIso b hOpp c)
+    (ρ.commonBoundary_comp_mutationBlowupIso K b hOpp c)
     t s₀ s₁ ht₀ ht₁ hC₀ hC₁ (fun j ↦ (hC₀ j).comap (d₀))
-  have hJ₀ : (fun j ↦ ⟨(s₀ j).ker, hC₀ j⟩) = fun j ↦ sourceCenter[s j,d j] :=
-    funext fun j ↦ Subtype.ext (hker₀ j).symm
+  have hJ₀ : (fun j ↦ ⟨(s₀ j).ker, hC₀ j⟩) = fun j ↦ (s j).internalCenter b (d j) :=
+    funext fun j ↦ Subtype.ext ((s j).internalCenter_val b (d j)).symm
   have hJ₁ : (fun j ↦ ⟨(s₁ j).ker, hC₁ j⟩) =
-      fun j ↦ targetCenter[(r) (s j),δ j] :=
-    funext fun j ↦ Subtype.ext (hker₁ j).symm
+      fun j ↦ ((r) (s j)).internalCenter (h₀ := hΨ) b (δ j) :=
+    funext fun j ↦ Subtype.ext (((r) (s j)).internalCenter_val (h₀ := hΨ) b (δ j)).symm
   dsimp only
   rw [← hJ₀, ← hJ₁]
   exact h
 
-local notation "A" => internalBlowupTower (h₀ := hΦ₀) b s d
-local notation "targetModel(" t ", " e ")" => internalBlowupTower (h₀ := hΨ) b t e
+local notation "A" => alongBoundary (Scheme.IdealSheafData.subschemeι D₀)
+  (fun j ↦ Ray.internalCenter (h₀ := hΦ₀) b (s j) (d j))
+local notation "targetModel(" t ", " e ")" => alongBoundary (Scheme.IdealSheafData.subschemeι D₁)
+  (fun j ↦ Ray.internalCenter (h₀ := hΨ) b (t j) (e j))
 
 /-- A map of the ordered models restricts to the pivot boundary isomorphism
 when its projections satisfy the elementary transformation square. The source and target
 models can have arbitrary ordered internal centers. -/
 @[reassoc]
 theorem boundaryι_comp_of_ordered_mutation {m : ℕ}
-    (targetRays : Fin m → (Ψ).Ray) (targetParams : Fin m → ℂˣ) (hΦ : Φ.IsRegular)
+    (targetRays : Fin m → (Ψ).Ray) (targetParams : Fin m → Kˣ) (hΦ : Φ.IsRegular)
     {g : (A).1 ⟶ (targetModel(targetRays, targetParams)).1} {f : (A).1 ⟶ (I₀).blowup}
     (hf : f ≫ (I₀).blowupToBase = (A).2.toTower.toBase)
     (hg : g ≫ (targetModel(targetRays, targetParams)).2.toTower.toBase =
@@ -174,11 +164,9 @@ theorem boundaryι_comp_of_ordered_mutation {m : ℕ}
     apply (I₀).blowup_hom_ext
     · simp only [Category.assoc, hf, WithBoundary.boundaryι_toBase,
         Ray.mutationSourceBoundaryι_blowupToBase]
-    · have hJ : (sourceCenter[ρ,c]).val.map (D₀).subschemeι = I₀ := by
-        rw [comapEffectiveCartier_val, ← map_hom_eq_comap_inv,
-          Ray.map_internalCenter_subschemeι_complexComparison, Ray.mutationSourceCenterIdeal_eq]
-      rw [Category.assoc, hf, WithBoundary.boundaryι_toBase, ← hJ, comap_map_of_isClosedImmersion]
-      exact (sourceCenter[ρ,c]).property
+    · rw [Category.assoc, hf, WithBoundary.boundaryι_toBase, Ray.mutationSourceCenterIdeal_eq,
+        ← Ray.map_internalCenter_subschemeι, comap_map_of_isClosedImmersion]
+      exact (ρ.internalCenter (h₀ := hΦ₀) b c).property
   let j := (D₁).subschemeι
   have hB : ((A).2.boundaryι ≫ g) ≫ (B).2.toTower.toBase = a ≫ j := by
     rw [Category.assoc, hg, ← Category.assoc (A).2.boundaryι f, hA,
@@ -188,9 +176,9 @@ theorem boundaryι_comp_of_ordered_mutation {m : ℕ}
     ∀ p : (D₀).subscheme ⟶ U.1,
       p ≫ U.2.toTower.toBase = a ≫ j → p = a ≫ U.2.boundaryι
   suffices P (B) from this _ hB
-  simp only [B, internalBlowupTower_eq_alongBoundary]
+  dsimp only [B]
   intro p hproj
   exact eq_comp_boundaryι_of_comp_toBase_eq j _ a (fun l ↦
-    (targetCenter[targetRays l,targetParams l]).property.comap a) p hproj
+    ((targetRays l).internalCenter (h₀ := hΨ) b (targetParams l)).property.comap a) p hproj
 
 end TauCeti.Toric.Fan

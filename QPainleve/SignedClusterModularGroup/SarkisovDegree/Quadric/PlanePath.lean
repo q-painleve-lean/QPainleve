@@ -59,7 +59,9 @@ local notation "π[" s "]" => FanHom.algebraicMap (Fan.IsSubdivision.toFanHom s)
 local notation "planeIso[" d "]" =>
   Fan.projectivePlaneIso d (Fan.lattice Ψ) ≪≫ Basis.polynomialProjIso (Pi.basisFun ℂ (Fin 3))
 local notation "mutationMap[" c "]" =>
-  Scheme.PartialMap.toRationalMap (Φ.mutationPartialMap b (c : ℂ) hv hp hop)
+  Scheme.RationalMap.isoCongr
+    (Scheme.PartialMap.toRationalMap (Φ.mutationPartialMap ℂ b (c : ℂ) hv hp hop))
+    (Fan.finiteFanSchemeComplexIso Φ) (Fan.finiteFanSchemeComplexIso Ψ)
 local notation "pivotPoint[" c "]" =>
   (Fan.Ray.binomialCenter (r 0) rankTwo (b.detDualEquiv_self v)
     (Fan.Ray.surjective_detCharacter (r 0) b) c ≫

@@ -73,6 +73,11 @@ local notation "center[" u "," c "]" =>
   (Fan.Ray.binomialCenter u rankTwo (b.detDualEquiv_self (Fan.Ray.primitiveGenerator u))
     (Fan.Ray.surjective_detCharacter u b) c ≫ Iso.hom (Fan.finiteFanSchemeComplexIso _))
 local notation "pt" => IsLocalRing.closedPoint ℂ
+local notation "f₀" => Fan.finiteFanSchemeComplexIso Φ
+local notation "f₁" => Fan.finiteFanSchemeComplexIso (Ψ)
+local notation "centerN[" u "," c "]" =>
+  Fan.Ray.binomialCenter u rankTwo (b.detDualEquiv_self (Fan.Ray.primitiveGenerator u))
+    (Fan.Ray.surjective_detCharacter u b) c
 local notation "I[" c "]" => Fan.Ray.mutationSourceCenterIdeal b (ρ) c
 local notation "J[" c "]" => Fan.Ray.mutationTargetCenterIdeal b (ρ) hop c
 local notation "G[" c "]" => Fan.Ray.mutationBlowupIso b (ρ) hop c
@@ -89,9 +94,9 @@ local notation "targetOpen[" c "]" => Fan.mutationComplement (Ψ) b
 
 private theorem oppositeCenter_mutationComplement (c d : ℂˣ) (hcd : d * c ≠ 1) :
     ∃ x : (compOpen[c]).toScheme,
-      (compOpen[c]).ι x = center[r 2,d] pt ∧
+      (compOpen[c]).ι x = centerN[r 2,d] pt ∧
       (targetOpen[c]).ι ((Φ.mutationComplementIso b (c : ℂ) hv hp hop).hom x) =
-        center[s 2,d] pt := by
+        centerN[s 2,d] pt := by
   have hv₀ : v = b 0 := congrFun hr 0
   have hzero : (r 2).primitiveGenerator = -v := hv₀ ▸ congrFun hr 2
   have hdet : b.det ![(r 2).primitiveGenerator, v] = 0 := by
@@ -104,8 +109,8 @@ private theorem oppositeCenter_mutationComplement (c d : ℂˣ) (hcd : d * c ≠
   obtain ⟨p, hp₀, hp₁⟩ := Fan.exists_binomialCenter_mutationComplementIso b (r 2)
     hv hp hop c d (r 0).isPrimitiveGenerator.isPrimitive
     (fun h ↦ (hne h).elim) (fun _ ↦ hcd)
-  refine ⟨p pt, congrArg (fun f : Spec (.of ℂ) ⟶ X ↦ f pt) hp₀, ?_⟩
-  have heq := congrArg (fun f : Spec (.of ℂ) ⟶ X' ↦ f pt) hp₁
+  refine ⟨p pt, congrArg (fun f : Spec (.of ℂ) ⟶ Φ.finiteFanScheme ℂ ↦ f pt) hp₀, ?_⟩
+  have heq := congrArg (fun f : Spec (.of ℂ) ⟶ (Ψ).finiteFanScheme ℂ ↦ f pt) hp₁
   simp only [hdet, max_self, zpow_zero, mul_one] at heq
   exact heq
 
@@ -117,22 +122,34 @@ private theorem first_oppositeCenter_of_mutation
     (hlfirst : ∀ k < j.succAbove l, hT.baseCenter k ≠ center[r 2,d] pt)
     (hreverse : hU.baseCenter first = center[reverseRay,c⁻¹] pt)
     (hcenters : ∀ k : Fin n, ∃ p : (I[c]).blowup,
-      (I[c]).blowupToBase p = hT.baseCenter (j.succAbove k) ∧
-      (J[c]).blowupToBase ((G[c]).hom p) = hU.baseCenter (k.natAdd 1)) :
+      (I[c]).blowupToBase p = (f₀).inv (hT.baseCenter (j.succAbove k)) ∧
+      (J[c]).blowupToBase ((G[c]).hom p) = (f₁).inv (hU.baseCenter (k.natAdd 1))) :
     hU.baseCenter (l.natAdd 1) = center[s 2,d] pt ∧
       ∀ k < l.natAdd 1, hU.baseCenter k ≠ center[s 2,d] pt := by
   obtain ⟨x, hx, hx'⟩ := oppositeCenter_mutationComplement b r hr c d hcd
-  have hmem : hT.baseCenter (j.succAbove l) ∈ compOpen[c] := by
-    rw [hl, ← hx]
+  have hcomp {A B : Scheme} (e : A ≅ B) (p : Spec (.of ℂ) ⟶ A) :
+      e.inv ((p ≫ e.hom) pt) = p pt := by
+    change ((p ≫ e.hom) ≫ e.inv) pt = p pt
+    rw [Category.assoc, Iso.hom_inv_id, Category.comp_id]
+  let src : Fin (n + 1) → Φ.finiteFanScheme ℂ := (f₀).inv ∘ hT.baseCenter
+  let tgt : Fin (1 + n) → (Ψ).finiteFanScheme ℂ := (f₁).inv ∘ hU.baseCenter
+  have hlN : src (j.succAbove l) = centerN[r 2,d] pt :=
+    (congrArg (fun x ↦ (f₀).inv x) hl).trans (hcomp (f₀) _)
+  have hreverseN : tgt first = centerN[reverseRay,c⁻¹] pt :=
+    (congrArg (fun x ↦ (f₁).inv x) hreverse).trans (hcomp (f₁) _)
+  have hmem : src (j.succAbove l) ∈ compOpen[c] := by
+    rw [hlN, ← hx]
     exact x.property
   obtain ⟨htarget, hfirst⟩ :=
-    (r 0).baseCenter_of_mutation_of_mem_complement b hop c
-      hT.baseCenter hU.baseCenter j l hreverse hcenters hmem
-  have heq : (⟨hT.baseCenter (j.succAbove l), hmem⟩ : (compOpen[c]).toScheme) = x :=
-    Subtype.ext (hl.trans hx.symm)
-  have hImage := htarget.trans (heq.symm ▸ hx')
-  refine ⟨hImage, ?_⟩
-  simpa only [hImage] using hfirst (by simpa only [hl] using hlfirst)
+    (r 0).baseCenter_of_mutation_of_mem_complement ℂ b hop c src tgt j l hreverseN hcenters hmem
+  have heq : (⟨src (j.succAbove l), hmem⟩ : (compOpen[c]).toScheme) = x :=
+    Subtype.ext (hlN.trans hx.symm)
+  have hImage := (f₁).inv.injective
+    ((htarget.trans (heq.symm ▸ hx')).trans (hcomp (f₁) _).symm)
+  have hfirstN (a : Fin (n + 1)) (ha : a < j.succAbove l) : src a ≠ src (j.succAbove l) :=
+    fun h ↦ hlfirst a ha (((f₀).inv.injective h).trans hl)
+  exact ⟨hImage, fun k hk he ↦ hfirst hfirstN k hk
+    (congrArg (fun x ↦ (f₁).inv x) (he.trans hImage.symm))⟩
 
 local notation "m" => LinearMap.toAddMonoidHom (b.detDualEquiv v)
 local notation "hru" => Φ.detCharacter_nonneg_or_nonpos b hv hp hop
@@ -236,9 +253,13 @@ local notation "X''" => Fan.algebraicRealization Ω
 local notation "fX''" => (X'' ↘ S)
 
 local notation "mut₀[" c "]" =>
-  Scheme.PartialMap.toRationalMap (Φ.mutationPartialMap b (c : ℂ) hv hp hop)
+  Scheme.RationalMap.isoCongr
+    (Scheme.PartialMap.toRationalMap (Φ.mutationPartialMap ℂ b (c : ℂ) hv hp hop))
+    (Fan.finiteFanSchemeComplexIso Φ) (Fan.finiteFanSchemeComplexIso Ψ)
 local notation "mut₁[" d "]" =>
-  Scheme.PartialMap.toRationalMap (Fan.mutationPartialMap (Ψ) b (d : ℂ) hw hwPos hwOpp)
+  Scheme.RationalMap.isoCongr
+    (Scheme.PartialMap.toRationalMap (Fan.mutationPartialMap ℂ (Ψ) b (d : ℂ) hw hwPos hwOpp))
+    (Fan.finiteFanSchemeComplexIso (Ψ)) (Fan.finiteFanSchemeComplexIso (Ω))
 local notation "τ[" a "," ht "]" =>
   FanHom.algebraicMap (FanEquiv.toFanHom (Fan.quadricRulingExchange a hΩ hcΩ t ht))
 
@@ -386,17 +407,36 @@ theorem exists_quadric_resolution_of_two_smooth_centers
     let : T.toBase.IsOver S := ⟨rfl⟩
     let : SmoothOfRelativeDimension 2 (Y ↘ S) := hT.smoothOfRelativeDimension fX
     let : Smooth (Y ↘ S) := SmoothOfRelativeDimension.smooth 2 _
-    obtain ⟨hp₁, hpole₁⟩ := (r 0).mutation_resolution_poleIdeal_iff b hop c hT hΦ hc p₁ D hmap
+    obtain ⟨hp₁, hpole₁⟩ := (r 0).mutation_resolution_poleIdeal_iff_of_baseIso ℂ b hop c hΦ hc
+      (f₀) (f₁) B[Φ,hc] B[Ψ,hcΨ]
+      (Φ.comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv _)
+      ((Ψ).comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv _) hT p₁ D hmap
     let : p₁.IsOver S := hp₁
     have he : e.hom ≫ U.toBase ≫ fX' = Y ↘ S :=
       (Category.assoc _ _ _).symm.trans (comp_over p₁ S)
-    obtain ⟨hp₂, hpole₂⟩ := (s 2).mutation_resolution_poleIdeal_iff_of_iso
-      b hwOpp d hΨ hcΨ hU e he (k.hom ≫ V₀.toBase) D hnext
+    let : Z.Over S := ⟨U.toBase ≫ fX'⟩
+    let : U.toBase.IsOver S := ⟨rfl⟩
+    let : e.hom.IsOver S := ⟨he⟩
+    let : SmoothOfRelativeDimension 2 (Z ↘ S) := hU.smoothOfRelativeDimension fX'
+    let p₂' := k.hom ≫ V₀.toBase
+    obtain ⟨hsOver, hpole₂⟩ := (s 2).mutation_resolution_poleIdeal_iff_of_baseIso
+      ℂ b hwOpp d hΨ hcΨ (f₁) (Ω).finiteFanSchemeComplexIso B[Ψ,hcΨ] B[Ω,hcΩ]
+      ((Ψ).comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv _)
+      ((Ω).comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv _)
+      hU p₂' (D.comap e.inv) hnext
+    let : p₂'.IsOver S := hsOver
+    have hp₂ : p₂.IsOver S := ⟨comp_over (e.hom ≫ p₂') S⟩
     let : p₂.IsOver S := hp₂
     let : p₃.IsOver S := ⟨hthird ▸ comp_over (p₂ ≫ τ[a,ht]) S⟩
     refine ⟨hp₁, hp₂, ‹_›, fun hpole ↦ ?_⟩
     have h₁ := hpole₁.mp (by simpa only [hT.ramificationIdealSheafToBase_def ℂ] using hpole)
-    have h₂ := hpole₂.mp h₁
+    have hf := comap_eq_mul_ramificationIdealSheaf_comp_iff_of_isIso ℂ e.hom U.toBase 2
+      (D := B[Ψ,hcΨ]) (Q := D)
+    have hTarget := comap_eq_mul_ramificationIdealSheaf_comp_iff_of_isIso ℂ e.hom p₂' 2
+      (D := B[Ω,hcΩ]) (Q := D)
+    rw [IsIso.inv_eq_of_hom_inv_id e.hom_inv_id, ← hU.ramificationIdealSheafToBase_def ℂ] at hf
+    rw [IsIso.inv_eq_of_hom_inv_id e.hom_inv_id] at hTarget
+    have h₂ := hTarget.mpr (hpole₂.mp (hf.mp h₁))
     let : Smooth fX'' := hdim''.smooth
     have hτ : B[Ω,hcΩ].comap τ[a,ht] = B[Ω,hcΩ] * ramificationIdealSheaf ℂ τ[a,ht] := by
       rw [ramificationIdealSheaf_eq_top_of_isOpenImmersion ℂ (τ[a,ht]), mul_top]

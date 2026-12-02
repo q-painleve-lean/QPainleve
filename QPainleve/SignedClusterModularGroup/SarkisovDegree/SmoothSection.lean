@@ -8,11 +8,15 @@ module
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Reorder
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.Incidence
+public import QPainleve.AlgebraicGeometry.RationalMap.Composition.Basic
 public import QPainleve.Geometry.Toric.Fan.Mutation.Resolution
 public import QPainleve.Geometry.Toric.Fan.Picard.Mutation.Geometric
 public import QPainleve.Geometry.Toric.Fan.Smooth
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.ElementaryTransform
 
+import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.BaseMultiplicity
+import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.Reorder
+import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.Geometry.Toric.Fan.Mutation.SectionIncidence
 import TauCeti.AlgebraicGeometry.RationalPoint.Basic
@@ -52,9 +56,16 @@ local notation "X" => Φ.algebraicRealization
 local notation "X'" => Fan.algebraicRealization Ψ
 local notation "hΨ" => Iff.mpr (Φ.isRegular_mutationFan_iff b hv hp hOpp) hΦ
 local notation "r" => Φ.mutationFanRayEquiv b hv hp hOpp
-local notation "I₀" => ρ.mutationSourceCenterIdeal b c
-local notation "I₁" => ρ.mutationTargetCenterIdeal b hOpp c
-local notation "E" => ρ.mutationBlowupIso b hOpp c
+local notation "f₀" => Fan.finiteFanSchemeComplexIso Φ
+local notation "f₁" => Fan.finiteFanSchemeComplexIso Ψ
+local notation "J₀" => ρ.mutationSourceCenterIdeal b c
+local notation "J₁" => ρ.mutationTargetCenterIdeal b hOpp c
+local notation "I₀" => Scheme.IdealSheafData.comap J₀ (Iso.inv f₀)
+local notation "I₁" => Scheme.IdealSheafData.comap J₁ (Iso.inv f₁)
+local notation "α" => Scheme.IdealSheafData.blowupIso (Iso.symm f₀) (Eq.refl I₀)
+local notation "β" => Scheme.IdealSheafData.blowupIso (Iso.symm f₁) (Eq.refl I₁)
+local notation "En" => ρ.mutationBlowupIso b hOpp c
+local notation "E" => Iso.trans α (Iso.trans En (Iso.symm β))
 local notation "q" => Ray.ofPrimitiveGenerator ρ.isPrimitiveGenerator.isPrimitive.neg hOpp
 local notation "P(" I ")" => BlowupTower.snoc BlowupTower.nil I
 local notation "F" => mutationFiberClass b ρ hΦ
@@ -79,8 +90,9 @@ local notation "reverseCenter" =>
     (b.detDualEquiv_self (Ray.primitiveGenerator (reverseRay)))
     (Ray.surjective_detCharacter (reverseRay) b) c⁻¹ ≫
     Iso.hom (Fan.finiteFanSchemeComplexIso Ψ))
-local notation "μ" =>
-  Scheme.PartialMap.toRationalMap (Φ.mutationPartialMap b (c : ℂ) hv hp hOpp)
+local notation "ν" =>
+  Scheme.PartialMap.toRationalMap (Φ.mutationPartialMap ℂ b (c : ℂ) hv hp hOpp)
+local notation "μ" => Scheme.RationalMap.isoCongr ν f₀ f₁
 local notation "reorder(" j "," x ")" =>
   (Fin.addCases (fun _ : Fin 1 ↦ x j) (x ∘ Fin.succAbove j) : Fin (1 + n) → ℤ)
 local notation "sectionCenters(" h "," hreg "," τ ")" =>
@@ -102,8 +114,9 @@ private theorem isClosed_reverseCenter :
       ((reverseRay).surjective_detCharacter b) c⁻¹)
 
 private theorem mutationTargetCenterIdeal_eq_residueFieldKer :
-    (I₁) = ((X').fromSpecResidueField (reverseCenter (IsLocalRing.closedPoint ℂ))).ker :=
-  (ρ.mutationTargetCenterIdeal_eq b hOpp c).trans (reverseCenter).ker_eq_ker_fromSpecResidueField
+    (I₁) = ((X').fromSpecResidueField (reverseCenter (IsLocalRing.closedPoint ℂ))).ker := by
+  rw [Ray.mutationTargetCenterIdeal_eq, ← map_hom_eq_comap_inv, ← Scheme.Hom.ker_comp]
+  exact (reverseCenter).ker_eq_ker_fromSpecResidueField
 
 private theorem isClosedPointTower_mutationTarget :
     IsClosedPointTower X' (P(I₁)) :=
@@ -202,9 +215,9 @@ theorem Ray.exists_sarkisov_decrease_of_smooth_section_center (j : Fin (n + 1))
       e.hom ≫ U.toBase ≫ (X' ↘ B) = T₀.toBase ≫ (X ↘ B) ∧
       T₀.toBase.toRationalMap.comp μ = (e.hom ≫ U.toBase).toRationalMap ∧
       hU.baseCenter k = reverseCenter (IsLocalRing.closedPoint ℂ) ∧
-      (∀ l : Fin n, ∃ p : (I₀).blowup,
-        (I₀).blowupToBase p = hT₀.baseCenter (j.succAbove l) ∧
-        (I₁).blowupToBase ((E).hom p) = hU.baseCenter (l.natAdd 1)) ∧
+      (∀ l : Fin n, ∃ p : (J₀).blowup,
+        (J₀).blowupToBase p = (f₀).inv (hT₀.baseCenter (j.succAbove l)) ∧
+        (J₁).blowupToBase ((En).hom p) = (f₁).inv (hU.baseCenter (l.natAdd 1))) ∧
       sectionCenters(hU,hΨ,r ρ) =
         (Finset.univ.filter fun l : Fin n ↦
           j.succAbove l ∈ sectionCenters(hT₀,hΦ,ρ)).map (Fin.natAddEmb 1) ∧
@@ -227,7 +240,8 @@ theorem Ray.exists_sarkisov_decrease_of_smooth_section_center (j : Fin (n + 1))
   let := hW
   let := hdom
   have hI : (I₀) = ((X).fromSpecResidueField (center (IsLocalRing.closedPoint ℂ))).ker :=
-    (ρ.mutationSourceCenterIdeal_eq b c).trans (center).ker_eq_ker_fromSpecResidueField
+    by rw [Ray.mutationSourceCenterIdeal_eq, ← map_hom_eq_comap_inv, ← Scheme.Hom.ker_comp]
+       exact (center).ker_eq_ker_fromSpecResidueField
   -- Identify the first blowup with the binomial blowup before transporting the tail.
   have hmove :=
     hT₀.exists_move_closed_point_blowup_to_front j (isClosed_mutationSourcePoint ρ b c) hj hfirst
@@ -241,28 +255,91 @@ theorem Ray.exists_sarkisov_decrease_of_smooth_section_center (j : Fin (n + 1))
   obtain ⟨hreverse, hcenters⟩ := baseCenters_mutationTarget ρ b hOpp c hT₀ hT j hcenter
   have hSource : IsClosedPointTower X (P(I₀)) :=
     .snoc .nil _ (isClosed_mutationSourcePoint ρ b c) hI
-  have hsection := ρ.strictTransformCenterIndices_mutation_pivot b hOpp c hΦ
-    hT₀ hSource hTarget hT hR j e R.iso R.isLift he hE hTail hreverse
+  let C := Φ.rayBoundaryIdeal hΦ ρ
+  let C' := (Ψ).rayBoundaryIdeal hΨ (r ρ)
+  let : Smooth (X ↘ B) := hdim.smooth
+  let : IsNoetherian X := isNoetherian_of_finiteType (X ↘ B)
+  let : TauCeti.AlgebraicGeometry.IsRegular (Φ.rayDivisorIdeal ℂ hΦ ρ).subscheme :=
+    Φ.isRegular_rayBoundary ℂ hΦ ρ
+  let : TauCeti.AlgebraicGeometry.IsRegular C.subscheme :=
+    TauCeti.AlgebraicGeometry.IsRegular.of_isOpenImmersion
+      (Φ.rayDivisorSubschemeComplexIso hΦ ρ).inv
+  have hdimC : topologicalKrullDim C.subscheme = 1 := by
+    exact (congrArg (fun I : (X).IdealSheafData ↦ topologicalKrullDim I.subscheme)
+      (Φ.rayBoundaryIdeal_def hΦ ρ)).trans (topologicalKrullDim_vanishingIdeal_subscheme ℂ
+        (topologicalKrullDim_eq_of_smoothOfRelativeDimension (X ↘ B) (n := 2)) _)
+  have htail := hT₀.mem_strictTransformCenterIndices_tail_of_move_to_front (X ↘ B)
+    hSource hTarget hT hR e j R.isLift he hE hTail
+    (Φ.isEffectiveCartier_rayBoundaryIdeal hΦ ρ) hdimC
+    (ρ.comap_strictRayBoundary_mutationBlowupIso_complexComparison b hOpp c hΦ ρ)
+  have hhead : k ∉ hU.strictTransformCenterIndices C' := by
+    intro hk
+    let : SmoothOfRelativeDimension 2 (X' ↘ B) := by
+      rw [Fan.algebraicRealization_over]
+      exact rankTwo ▸ (Ψ).smoothOfRelativeDimension_algebraicRealizationStructureMap hΨ
+    let : Smooth (X' ↘ B) := SmoothOfRelativeDimension.smooth 2 _
+    let : IsNoetherian X' := isNoetherian_of_finiteType (X' ↘ B)
+    have hs := hU.baseCenter_mem_support_of_strictTransformCoefficients_ne_zero (X' ↘ B)
+      ((Ψ).isEffectiveCartier_rayBoundaryIdeal hΨ (r ρ))
+      ((hU.mem_strictTransformCenterIndices C' k).mp hk)
+    change (hTarget.append hR).baseCenter k ∈ _ at hs
+    rw [hreverse] at hs
+    let z := Ray.binomialCenter (reverseRay) rankTwo
+        (b.detDualEquiv_self (Ray.primitiveGenerator (reverseRay)))
+        (Ray.surjective_detCharacter (reverseRay) b) c⁻¹
+    have hmem : z (IsLocalRing.closedPoint ℂ) ∈
+        ((Ψ).rayDivisorIdeal ℂ hΨ (r ρ)).support := by
+      rw [← comap_rayBoundaryIdeal_finiteFanSchemeComplexIso, Scheme.IdealSheafData.support_comap]
+      change (f₁).hom (z (IsLocalRing.closedPoint ℂ)) ∈ C'.support
+      exact (Scheme.Hom.comp_apply z (f₁).hom (IsLocalRing.closedPoint ℂ)) ▸ hs
+    exact ρ.reverseMutationCenter_not_mem_pivotRay ℂ b hOpp c hΦ hmem
+  have hsection := hT₀.strictTransformCenterIndices_eq_map_of_tail hU j.succAbove
+    (fun a ↦ by simpa only [Fin.fin_one_eq_zero a] using hhead) htail
   let f := e.hom ≫ T.toBase
   have hf : f ≫ (I₀).blowupToBase = T₀.toBase := (Category.assoc _ _ _).trans he
-  have hlink := ρ.mutationPartialMap_resolved_of_comp_eq b hOpp c f T₀.toBase hf
+  have hfn : (f ≫ (α).hom) ≫ (J₀).blowupToBase = T₀.toBase ≫ (f₀).inv := by
+    rw [Category.assoc, blowupIso_hom_blowupToBase, Iso.symm_hom, ← Category.assoc, hf]
+  have hlinkn := ρ.mutationPartialMap_resolved_of_comp_eq ℂ b hOpp c
+    (f ≫ (α).hom) (T₀.toBase ≫ (f₀).inv) hfn
+  have hlink := (Scheme.RationalMap.comp_isoCongr_eq_toRationalMap_iff ν f₀ f₁ T₀.toBase
+    (f ≫ (E).hom ≫ (I₁).blowupToBase)).mpr (by
+      simpa only [Category.assoc, Iso.trans_hom, Iso.symm_hom, blowupIso_inv_blowupToBase_assoc,
+        Iso.symm_inv, Iso.hom_inv_id, Category.comp_id] using hlinkn)
   have hproj : (e ≪≫ R.iso).hom ≫ U.toBase = f ≫ (E).hom ≫ (I₁).blowupToBase := by
     simp only [U, f, Iso.trans_hom, toBase_append, toBase_snoc, toBase_nil, Category.comp_id,
       Category.assoc, R.isLift.hom_toBase_assoc]
   have hover : (e ≪≫ R.iso).hom ≫ U.toBase ≫ (X' ↘ B) = T₀.toBase ≫ (X ↘ B) := by
     rw [← Category.assoc, hproj]
-    simp only [Category.assoc, Fan.algebraicRealization_over,
-      ρ.mutationBlowupIso_hom_comp_toBase b hOpp c, reassoc_of% hf]
+    simp only [Category.assoc, Iso.trans_hom, Iso.symm_hom, blowupIso_inv_blowupToBase_assoc,
+      Iso.symm_inv, Fan.algebraicRealization_over,
+      Fan.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap,
+      ρ.mutationBlowupIso_hom_comp_toBase b hOpp c, blowupIso_hom_blowupToBase_assoc,
+      Iso.symm_hom, reassoc_of% hf]
+    rw [← Φ.finiteFanSchemeComplexIso_hom_comp_algebraicRealizationStructureMap,
+      Iso.inv_hom_id_assoc]
   refine ⟨_, U, e ≪≫ R.iso, hU, hover,
-    hlink.trans (congrArg Scheme.Hom.toRationalMap hproj.symm), hreverse, hcenters, hsection, ?_⟩
-  intro onSection a d x τ S S' x'
-  have hfirst' : reorder(j,x) k = x j := Fin.addCases_left _
-  constructor
-  · rw [Iso.trans_inv, ← pullback_comp,
-      T₀.pullback_picardHom_move_to_front j e he hE hTail,
-      picardHom_transport_mutation b ρ hOpp c hΦ T onSection a d (reorder(j,x))]
-    simp only [hfirst', x', U, R, S', τ]
-  · exact bidegree_lt_of_section_link j x d
+    hlink.trans (congrArg Scheme.Hom.toRationalMap hproj.symm), hreverse, ?_, hsection, ?_⟩
+  · intro l
+    obtain ⟨p, hSourcePoint, hTargetPoint⟩ := hcenters l
+    refine ⟨(α).hom p, ?_, ?_⟩
+    · rw [← Scheme.Hom.comp_apply, blowupIso_hom_blowupToBase, Iso.symm_hom,
+        Scheme.Hom.comp_apply, hSourcePoint]
+    · have hβ : ((E).hom ≫ (β).hom) ≫ (J₁).blowupToBase =
+          (α).hom ≫ (En).hom ≫ (J₁).blowupToBase := by
+        simp only [Iso.trans_hom, Iso.symm_hom, Category.assoc, Iso.inv_hom_id_assoc]
+      have h := congrArg (fun (g : (I₀).blowup ⟶ (Ψ).finiteFanScheme ℂ) ↦ g p) hβ.symm
+      have hcomp := congrArg (fun (g : (I₁).blowup ⟶ (Ψ).finiteFanScheme ℂ) ↦ g ((E).hom p))
+        (blowupIso_hom_blowupToBase (Iso.symm f₁) (Eq.refl I₁))
+      simp only [Scheme.Hom.comp_apply] at h
+      simpa only [Scheme.Hom.comp_apply, Iso.symm_hom, hTargetPoint] using h.trans hcomp
+  · intro onSection a d x τ S S' x'
+    have hfirst' : reorder(j,x) k = x j := Fin.addCases_left _
+    constructor
+    · rw [Iso.trans_inv, ← pullback_comp,
+        T₀.pullback_picardHom_move_to_front j e he hE hTail,
+        picardHom_transport_mutation b ρ hOpp c hΦ R.isLift onSection a d (reorder(j,x))]
+      simp only [hfirst', x', U, R, S', τ]
+    · exact bidegree_lt_of_section_link j x d
 
 end Resolution
 
