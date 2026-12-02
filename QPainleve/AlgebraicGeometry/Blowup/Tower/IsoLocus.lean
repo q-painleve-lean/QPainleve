@@ -16,8 +16,9 @@ import TauCeti.AlgebraicGeometry.Blowup.Modification
 /-!
 # The isomorphism locus of a closed point tower on a smooth surface
 
-The projection is an isomorphism precisely away from the images of the successive centers.
-This criterion counts the images of infinitely near centers in the same way as proper centers.
+Over a locally Noetherian base, the projection is an isomorphism away from the images of
+the successive closed centers. On a smooth surface over a perfect field, these images
+form exactly the complement of the isomorphism locus.
 -/
 
 public section
