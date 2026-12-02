@@ -10,7 +10,8 @@ public import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
 public import QPainleve.Geometry.Toric.BaseChange.Fan.Map
 public import QPainleve.Geometry.Toric.Fan.Equiv
 
-import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
+import TauCeti.AlgebraicGeometry.IdealSheaf.Extension
+import TauCeti.AlgebraicGeometry.IdealSheaf.OfIdealTop
 import TauCeti.AlgebraicGeometry.IdealSheaf.Section
 import TauCeti.AlgebraicGeometry.RationalPoint.Basic
 
@@ -171,11 +172,8 @@ theorem comap_ker_distinguishedSection (σ : Φ.cones) :
       ofIdealTop ((RingHom.ker
         (facePointAlgebraHom Φ.lattice (⊤ : σ.val.Face) R).toRingHom).map
         (Scheme.ΓSpecIso (.of (affineChartRing R Φ.lattice σ.val))).inv.hom) := by
-  let p := Spec.map
-    (CommRingCat.ofHom (facePointAlgebraHom Φ.lattice (⊤ : σ.val.Face) R).toRingHom)
-  have hp : IsPullback p (𝟙 _) (Φ.affineChartι R σ) (Φ.distinguishedSection (R := R) σ) :=
-    IsPullback.of_vert_isIso_mono ⟨by simp [p, distinguishedSection_def]⟩
-  rw [← ker_eq_comap_of_isPullback _ hp, Scheme.Hom.ker_Spec_map]
+  rw [distinguishedSection_def, Scheme.Hom.ker_comp, comap_map_of_isOpenImmersion,
+    Scheme.Hom.ker_Spec_map]
   rfl
 
 /-- The kernel of a distinguished section restricts to the unit ideal on a chart
