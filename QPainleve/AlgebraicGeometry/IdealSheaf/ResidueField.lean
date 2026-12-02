@@ -111,6 +111,14 @@ theorem Hom.map_ker_fromSpecResidueField {X Y : Scheme} (i : X ⟶ Y) [IsClosedI
   rw [IdealSheafData.map_ker, ← i.SpecMap_residueFieldMap_fromSpecResidueField p,
     Hom.ker_comp_of_isIso]
 
+/-- A closed immersion transports a closed point together with its reduced ideal. -/
+theorem Hom.isClosed_and_map_eq_ker_fromSpecResidueField {X Y : Scheme.{u}}
+    (f : X ⟶ Y) [IsClosedImmersion f] {p : X} (hp : IsClosed ({p} : Set X))
+    {I : X.IdealSheafData} (hI : I = (X.fromSpecResidueField p).ker) :
+    IsClosed ({f p} : Set Y) ∧ I.map f = (Y.fromSpecResidueField (f p)).ker :=
+  ⟨by simpa only [Set.image_singleton] using f.isClosedMap _ hp,
+    hI ▸ f.map_ker_fromSpecResidueField p⟩
+
 /-- Pulling back a reduced point ideal along the closed immersion containing the point
 recovers the reduced point ideal on the closed subscheme. -/
 @[simp]
