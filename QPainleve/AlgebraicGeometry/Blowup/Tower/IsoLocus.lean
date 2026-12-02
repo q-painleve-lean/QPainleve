@@ -49,7 +49,6 @@ theorem centre_toBase_subset_range_baseCenter {X Y : Scheme.{u}} [IsLocallyNoeth
       Set.empty_subset]
   | @snoc n W U I hU p hp hI ih =>
     have := U.isProper_toBase
-    have : IsLocallyNoetherian W := LocallyOfFiniteType.isLocallyNoetherian U.toBase
     have hs : (I.support : Set W) = {p} := by
       rw [hI, W.support_ker_fromSpecResidueField_of_isClosed hp]
     rw [toBase_snoc, range_baseCenter_snoc hU p hp hI, Set.insert_eq, Set.union_comm]
