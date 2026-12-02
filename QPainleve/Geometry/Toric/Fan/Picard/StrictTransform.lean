@@ -119,8 +119,12 @@ private theorem strictTransformCoefficients_rayBoundaryIdeal [DecidableEq Φ.Ray
           (hm j) (hprim j) (c j) ρ))
     (fun j q hq ↦ by
       have hq' : ρ.boundaryComponentι ℂ hΦ ((eR[hΦ,ρ]).inv q) =
-          (C₀ j) (IsLocalRing.closedPoint ℂ) :=
-        (eD).hom.injective (by simpa only [Scheme.Hom.comp_apply] using hq)
+          (C₀ j) (IsLocalRing.closedPoint ℂ) := by
+        rw [← Scheme.Hom.comp_apply,
+          ← Φ.algebraicBoundaryComponentι_comp_boundarySubschemeComplexIso_inv,
+          Scheme.Hom.comp_apply, hq]
+        simp only [← Scheme.Hom.comp_apply (eD).hom, Iso.hom_inv_id, Scheme.Hom.id_base,
+          TopCat.coe_id, id_eq]
       have := (s j).isRegularLocalRing_stalk_of_boundaryComponentι_eq_binomialCenter ℂ hΦ hdim
         (hm j) (hprim j) (c j) ρ ((eR[hΦ,ρ]).inv q) hq'
       exact IsRegularLocalRing.of_ringEquiv
