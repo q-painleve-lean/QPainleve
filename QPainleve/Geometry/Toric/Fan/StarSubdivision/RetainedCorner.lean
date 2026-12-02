@@ -106,8 +106,7 @@ theorem retained_corner_of_toric_link
       simpa only [Scheme.Hom.centre_def, Set.mem_compl_iff, not_not, SetLike.mem_coe] using hnon
     have hheadOff : targetCenters (Fin.castAdd n (0 : Fin 1)) ∉ π[t].isoLocus := by
       rw [hhead]
-      have hmem : node[Ψ,τ] ∈ π[t].centre := hcentreΨ ▸ Set.mem_singleton _
-      simpa only [Scheme.Hom.centre_def, Set.mem_compl_iff, SetLike.mem_coe] using hmem
+      exact (π[t]).notMem_isoLocus_of_centre_eq_singleton hcentreΨ
     obtain ⟨himage, hf⟩ := (π[s]).first_occurrence_of_projected_points (π[t])
       hheadOff hretained hoff htarget l (hl.trans hsrc.symm)
     exact ⟨himage.trans htgt, _, Or.inr rfl, himage.trans htgt,

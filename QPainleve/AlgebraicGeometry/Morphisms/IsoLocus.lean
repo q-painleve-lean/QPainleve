@@ -36,6 +36,12 @@ universe u
 
 variable {X Y Z : Scheme.{u}}
 
+/-- A point forming the entire centre lies outside the isomorphism locus. -/
+theorem notMem_isoLocus_of_centre_eq_singleton (f : X ⟶ Y) {y : Y} (h : f.centre = {y}) :
+    y ∉ f.isoLocus := by
+  rw [← SetLike.mem_coe, ← Set.mem_compl_iff, ← centre_def, h]
+  exact Set.mem_singleton _
+
 /-- Precomposing with an isomorphism preserves the isomorphism locus. -/
 theorem isoLocus_comp_of_isIso (f : X ⟶ Y) [IsIso f] (g : Y ⟶ Z) :
     (f ≫ g).isoLocus = g.isoLocus := by

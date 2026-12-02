@@ -291,9 +291,7 @@ theorem exists_sarkisov_decrease_of_toric_corner
     sΨ (Ψ.distinguishedPointHom τ) v' hv'
   have hreverse : hU.baseCenter (Fin.castAdd n (0 : Fin 1)) ∉ (π[t]).isoLocus := by
     rw [hhead]
-    have hmem : Ψ.distinguishedPointHom τ (IsLocalRing.closedPoint ℂ) ∈ (π[t]).centre :=
-      htgt ▸ Set.mem_singleton _
-    simpa only [Scheme.Hom.centre_def, Set.mem_compl_iff, SetLike.mem_coe] using hmem
+    exact (π[t]).notMem_isoLocus_of_centre_eq_singleton htgt
   have hstay (l : Fin n) (c : ℂˣ) (hl : hT.baseCenter (j.succAbove l) = center[b,r 3,c]) :
       ∃ c' : ℂˣ, hU.baseCenter (l.natAdd 1) = center[d,r' 3,c'] ∧
         ((∀ m < j.succAbove l, hT.baseCenter m ≠ hT.baseCenter (j.succAbove l)) →

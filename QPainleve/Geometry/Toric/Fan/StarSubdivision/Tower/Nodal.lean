@@ -9,7 +9,7 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Basic
 public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Basic
 public import QPainleve.Geometry.Toric.Fan.Subdivision
 
-import QPainleve.Geometry.Toric.BaseChange.Boundary.Subdivision
+import QPainleve.Geometry.Toric.BaseChange.Boundary.Node.Subdivision
 import QPainleve.Geometry.Toric.Fan.StarSubdivision.Node
 
 /-!

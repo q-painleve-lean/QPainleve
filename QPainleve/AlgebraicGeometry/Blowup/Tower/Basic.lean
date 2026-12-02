@@ -129,22 +129,6 @@ theorem exceptionalClass_snoc_castSucc (T : BlowupTower X n Y) (I : Y.IdealSheaf
       LineBundleClass.pullback I.blowupToBase (T.exceptionalClass i) := by
   simp [exceptionalClass]
 
-/-- Across a commuting comparison of the last blowup, the earlier markings are pulled back
-from the previous comparison and the new marking is the pulled-back exceptional class. -/
-theorem exceptionalClass_snoc_pullback (T : BlowupTower X n Y) (I : Y.IdealSheafData)
-    {A B : Scheme.{u}} (e : A ⟶ Y) (g : B ⟶ I.blowup) (f : B ⟶ A)
-    (hg : g ≫ I.blowupToBase = f ≫ e) :
-    (fun j ↦ LineBundleClass.pullback g ((T.snoc I).exceptionalClass j)) =
-      Fin.snoc (fun j ↦ LineBundleClass.pullback f
-        (LineBundleClass.pullback e (T.exceptionalClass j)))
-        (LineBundleClass.pullback g I.blowupExceptionalClass) := by
-  funext j
-  refine Fin.lastCases ?_ (fun j ↦ ?_) j
-  · rw [Fin.snoc_last, exceptionalClass_snoc_last,
-      ← Scheme.IdealSheafData.blowupExceptionalClass_def]
-  · rw [Fin.snoc_castSucc, exceptionalClass_snoc_castSucc, LineBundleClass.pullback_comp, hg,
-      ← LineBundleClass.pullback_comp]
-
 /-- The exceptional classes from the first tower pull back along the second tower. -/
 @[simp]
 theorem exceptionalClass_append_castAdd (T : BlowupTower X m Y) (U : BlowupTower Y n Z)
