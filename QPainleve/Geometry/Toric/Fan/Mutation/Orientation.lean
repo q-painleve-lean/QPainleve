@@ -360,23 +360,12 @@ variable [hN₀ : Nonempty Φ.cones]
 
 local notation "ν[" C "]" => Scheme.IdealSheafData.blowupToBase (Scheme.singularLocus ℂ C)
 local notation "j[" C "]" => Scheme.branchSchemeToBlowup ℂ C
-local notation "component[" A "," h "," u "]" =>
-  Iso.inv (Fan.rayDivisorSubschemeComplexIso A h u) ≫ Ray.boundaryComponentι ℂ u h ≫
-    Iso.hom (Fan.boundarySubschemeComplexIso A inferInstance)
-
-private theorem range_comparedComponent (F : Fan i) [Nonempty F.cones]
-    (hF : F.IsRegular) (u : F.Ray) :
-    Set.range (component[F,hF,u]) =
-      (F.boundarySubschemeComplexIso inferInstance).hom ''
-        Set.range (u.boundaryComponentι ℂ hF) := by
-  simp only [Scheme.Hom.comp_base, TopCat.coe_comp, Set.range_comp]
-  rw [((F.rayDivisorSubschemeComplexIso hF u).inv.surjective).range_eq, Set.image_univ,
-    Set.range_comp]
 
 private theorem image_comparedComponent_mutationBoundaryIso (u : Φ.Ray) :
-    (E).hom '' Set.range (component[Φ,hΦ,u]) =
-      Set.range (component[Sheared,hΨ,s u]) := by
-  rw [range_comparedComponent, range_comparedComponent, Set.image_image,
+    (E).hom '' Set.range (Φ.algebraicBoundaryComponentι hΦ u) =
+      Set.range ((Sheared).algebraicBoundaryComponentι hΨ (s u)) := by
+  rw [Φ.range_algebraicBoundaryComponentι, (Sheared).range_algebraicBoundaryComponentι,
+    Set.image_image,
     ← image_rayComponent_mutationBoundaryIso b pivot hOpp c hΦ u, Set.image_image]
   apply Set.image_congr
   intro x _
@@ -440,11 +429,11 @@ theorem Ray.image_boundaryNormalizationComponent_mutationBoundaryIso (u : Φ.Ray
       _ = (E).hom '' (ν[C₀] '' (A : Set _)) := by
         rw [Set.image_image, Set.image_image]
         exact Set.image_congr (fun x _ ↦ hcomp x)
-      _ = (E).hom '' Set.range (component[Φ,hΦ,u]) := by
+      _ = (E).hom '' Set.range (Φ.algebraicBoundaryComponentι hΦ u) := by
         rw [← Φ.range_boundaryNormalizationComponentEquiv hΦ u]
         simp only [Scheme.Hom.comp_base, TopCat.coe_comp, Set.range_comp, Scheme.Opens.range_ι,
           Scheme.coe_blowupComponent, A]
-      _ = Set.range (component[Sheared,hΨ,s u]) :=
+      _ = Set.range ((Sheared).algebraicBoundaryComponentι hΨ (s u)) :=
         image_comparedComponent_mutationBoundaryIso b pivot hOpp c hΦ u
       _ = _ := ((Sheared).range_boundaryNormalizationComponentEquiv (hΨ) (s u)).symm
   exact congrArg Subtype.val ((C₁).eq_of_range_blowupComponent_subset (k := ℂ) h.le)
