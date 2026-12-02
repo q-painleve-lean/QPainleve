@@ -26,27 +26,27 @@ namespace TauCeti.Toric.Fan
 
 universe u
 
-variable {N V : Type u} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
+variable (R : Type u) [CommRing R] {N : Type u} {V : Type*}
+  [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V}
   (Φ Ψ : Fan i) [Nonempty Φ.cones] [Nonempty Ψ.cones]
 
-local notation "j[" A "]" => Fan.denseTorusι A inferInstance
-local notation "X[" A "]" => Fan.algebraicRealization A
-local notation "s[" A "]" => Fan.algebraicRealizationStructureMap A
+local notation "j[" A "]" => Fan.zeroConeChartι R A
+local notation "X[" A "]" => Fan.finiteFanScheme R A
+local notation "s[" A "]" => Fan.finiteFanSchemeToSpec R A
 
-variable {Φ Ψ}
+section RationalMap
 
-local notation "toricChange[" A ", " B "]" =>
-  Scheme.PartialIso.ofDenseOpenImmersions (Fan.denseTorusι A inferInstance)
-    (Fan.denseTorusι B inferInstance)
+variable [IsDomain R] {Φ Ψ}
 
 /-- A toric subdivision realizes the same-lattice birational change by a morphism. -/
 @[simp]
-theorem IsSubdivision.toRationalMap_algebraicMap (h : Φ.IsSubdivision Ψ) :
-    h.toFanHom.algebraicMap.toRationalMap = toricChange[Φ, Ψ].toRationalMap := by
+theorem IsSubdivision.toRationalMap_finiteFanSchemeHom (h : Φ.IsSubdivision Ψ) :
+    (h.toFanHom.finiteFanSchemeHom R).toRationalMap =
+      (Scheme.PartialIso.ofDenseOpenImmersions j[Φ] j[Ψ]).toRationalMap := by
   apply Scheme.PartialIso.eq_toRationalMap_of_comp_ofDenseOpenImmersions
   rw [Scheme.RationalMap.comp_toRationalMap, Scheme.Hom.toRationalMap_compHom,
-    h.denseTorusι_comp_algebraicMap]
+    h.affineChartι_comp_finiteFanSchemeHom R]
 
 /-- On a common subdivision, postcomposing either projection with the corresponding
 toric change gives the other projection. This holds after any dominant morphism
@@ -54,30 +54,27 @@ from a preirreducible source to the common subdivision. -/
 theorem IsSubdivision.comp_denseTorusPartialIso {Ω : Fan i} [Nonempty Ω.cones]
     (h : Ω.IsSubdivision Φ) (k : Ω.IsSubdivision Ψ) {Z : Scheme.{u}}
     [PreirreducibleSpace Z] (g : Z ⟶ X[Ω]) [IsDominant g] :
-    (g ≫ h.toFanHom.algebraicMap).toRationalMap.comp toricChange[Φ, Ψ].toRationalMap =
-      (g ≫ k.toFanHom.algebraicMap).toRationalMap := by
+    (g ≫ h.toFanHom.finiteFanSchemeHom R).toRationalMap.comp
+        (Scheme.PartialIso.ofDenseOpenImmersions j[Φ] j[Ψ]).toRationalMap =
+      (g ≫ k.toFanHom.finiteFanSchemeHom R).toRationalMap := by
   calc
     _ = g.toRationalMap.comp
-        (h.toFanHom.algebraicMap.toRationalMap.comp toricChange[Φ, Ψ].toRationalMap) := by
+        ((h.toFanHom.finiteFanSchemeHom R).toRationalMap.comp
+          (Scheme.PartialIso.ofDenseOpenImmersions j[Φ] j[Ψ]).toRationalMap) := by
       rw [← Scheme.RationalMap.comp_assoc]
       simp only [Scheme.RationalMap.comp_toRationalMap, Scheme.Hom.toRationalMap_compHom]
-    _ = g.toRationalMap.comp toricChange[Ω, Ψ].toRationalMap := by
-      simp only [h.toRationalMap_algebraicMap,
+    _ = g.toRationalMap.comp (Scheme.PartialIso.ofDenseOpenImmersions j[Ω] j[Ψ]).toRationalMap := by
+      simp only [h.toRationalMap_finiteFanSchemeHom R,
         Scheme.PartialIso.ofDenseOpenImmersions_toRationalMap_comp]
     _ = _ := by
-      rw [← k.toRationalMap_algebraicMap, Scheme.RationalMap.comp_toRationalMap,
+      rw [← k.toRationalMap_finiteFanSchemeHom R, Scheme.RationalMap.comp_toRationalMap,
         Scheme.Hom.toRationalMap_compHom]
 
-section Over
+end RationalMap
 
-variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
-  {i : N →+ V} (Φ Ψ : Fan i) [Nonempty Φ.cones] [Nonempty Ψ.cones]
-
-/-- The partial map of the toric change respects the structure maps. -/
-instance : toricChange[Φ, Ψ].toPartialMap.IsOver s[Φ] s[Ψ] :=
+/-- The partial map of the toric change is defined over the coefficient ring. -/
+instance : (Scheme.PartialIso.ofDenseOpenImmersions j[Φ] j[Ψ]).toPartialMap.IsOver s[Φ] s[Ψ] :=
   ⟨Scheme.PartialIso.ofDenseOpenImmersions_isOver j[Φ] j[Ψ] (by
-    rw [Φ.denseTorusι_comp_structureMap, Ψ.denseTorusι_comp_structureMap])⟩
-
-end Over
+    rw [Φ.affineChartι_finiteFanSchemeToSpec R, Ψ.affineChartι_finiteFanSchemeToSpec R])⟩
 
 end TauCeti.Toric.Fan

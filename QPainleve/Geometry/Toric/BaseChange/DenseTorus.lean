@@ -71,6 +71,11 @@ instance Fan.isDominant_affineChartι_bot (Φ : Fan i)
     Fan.faceAffineChartMap_comp_affineChartι R (τ := ⟨⊥, hbot⟩) (σ := σ) hface] at hclosure
   exact hclosure ⟨y, rfl⟩
 
+/-- The dense open immersion of the zero-cone chart into a nonempty fan scheme. -/
+noncomputable abbrev Fan.zeroConeChartι (Φ : Fan i) [Nonempty Φ.cones] :
+    affineChart R Φ.lattice (⊥ : PointedCone ℝ V) ⟶ Φ.finiteFanScheme R :=
+  Φ.affineChartι R ⟨⊥, Φ.bot_mem (Nonempty.some (α := Φ.cones) inferInstance).property⟩
+
 /-- A morphism from a nonempty fan is dominant if pullback is injective on the character
 lattice of the target. -/
 theorem FanHom.isDominant_finiteFanSchemeHom_of_injective_dualMap {Φ : Fan i} {Ψ : Fan i'}
