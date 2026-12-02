@@ -39,6 +39,20 @@ namespace TauCeti.Toric
 
 universe u
 
+/-- The two-ray charts cover a complete regular fan of lattice rank two. -/
+theorem Fan.exists_twoRayChart_apply_eq (R : Type u) [CommRing R] {N : Type u} {V : Type*}
+    [AddCommGroup N] [AddCommGroup V] [Module ℝ V] {i : N →+ V} (Φ : Fan i)
+    (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
+    (hdim : Module.finrank ℤ N = 2) (x : (Φ.finiteFanScheme R)) :
+    ∃ (υ : Φ.cones) (_ : Nat.card (ToricRay υ.val) = 2)
+      (y : affineChart R Φ.lattice υ.val), Φ.affineChartι R υ y = x := by
+  obtain ⟨σ, y, hy⟩ := Φ.exists_affineChartι_apply_eq R x
+  obtain ⟨υ, hσυ, hυ⟩ := exists_le_cone_of_card_toricRay_eq_two hΦ hc hdim σ
+  let j := faceAffineChartMap R Φ.lattice (Φ.isFaceOf_of_le υ.property σ.property hσυ)
+  refine ⟨υ, hυ, j y, ?_⟩
+  rw [← Scheme.Hom.comp_apply, Φ.faceAffineChartMap_comp_affineChartι R]
+  exact hy
+
 variable (k : Type u) [Field k] {N : Type u} {V : Type*}
   [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V}
@@ -76,12 +90,12 @@ private theorem exists_twoRayChartCoordinates {C : PointedCone ℝ V}
     intro j
     simp only [AlgHom.comp_apply, AlgEquiv.coe_toAlgHom, AlgEquiv.apply_symm_apply,
       NodeAlgebra.mk_X, NodeAlgebra.origin_coord]
-    rw [hX, facePointAlgebraHom_single]
-    refine (ite_eq_right fun h ↦ ?_).symm
-    have hz := h (i (b' (Sum.inl (r j)))) ((r j).val.isFaceOf.le (hprim (r j)).mem)
-    rw [hi.realCharacter_apply] at hz
-    rw [dualSemigroupCoord_apply_basis_self] at hz
-    norm_num at hz
+    rw [hX]
+    symm
+    apply facePointAlgebraHom_top_single_eq_zero_of_pos k hi hC.toIsToricCone (r j)
+    rw [← (hprim (r j)).eq_primitiveGenerator hi hC.toIsToricCone,
+      dualSemigroupCoord_apply_basis_self]
+    exact zero_lt_one
 
 namespace Fan
 
