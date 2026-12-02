@@ -223,7 +223,8 @@ local notation "boundary" => Φ.toricBoundaryIdeal k inferInstance
 /-- Ray components intersect when their rays lie in a common cone. -/
 theorem range_rayDivisorToBoundary_inter_nonempty (hΦ : Φ.IsRegular) {ρ τ : Φ.Ray}
     (σ : Φ.cones) (hρ : ρ.toCone ≤ σ) (hτ : τ.toCone ≤ σ) :
-    (Set.range (ρ.rayDivisorToBoundary k hΦ) ∩ Set.range (τ.rayDivisorToBoundary k hΦ)).Nonempty := by
+    (Set.range (ρ.rayDivisorToBoundary k hΦ) ∩
+      Set.range (τ.rayDivisorToBoundary k hΦ)).Nonempty := by
   let p := Φ.distinguishedSection (R := k) σ (IsLocalRing.closedPoint k)
   have hp : p ∈ ((Φ.rayDivisorIdeal k hΦ ρ).support : Set (Φ.finiteFanScheme k)) :=
     (Φ.distinguishedPoint_mem_support_rayDivisor_iff k hΦ σ ρ).mpr hρ
