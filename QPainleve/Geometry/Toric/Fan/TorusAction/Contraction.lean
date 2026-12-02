@@ -13,6 +13,7 @@ import QPainleve.AlgebraicGeometry.IdealSheaf.Restriction
 import QPainleve.AlgebraicGeometry.Scheme.FunctionField
 import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
+import TauCeti.AlgebraicGeometry.Scheme.LocalSpectrum
 
 /-!
 # Translations of nodal contractions detected by X coordinates
@@ -133,7 +134,7 @@ theorem ContractedToricTranslation.pullback_marking {e : X ≅ X'}
   simpa only [LinearEquiv.apply_symm_apply, toMul_ofMul, ofMul_toMul,
     LinearEquiv.symm_apply_eq] using congrArg Additive.ofMul hmark
 
-variable [IsAlgClosed K] [IsIntegral X] [IrreducibleSpace X']
+variable [IsIntegral X] [IrreducibleSpace X']
   [X.Over (Spec (.of K))] [X'.Over (Spec (.of K))]
   [IsSeparated (X' ↘ Spec (.of K))] [IsModification p] [IsModification q]
 
@@ -187,8 +188,14 @@ theorem existsUnique_contractedToricTranslation_of_eq_scaled_characters
     have hj := congrArg f.functionFieldMap (congrArg p.functionFieldMap (heval j))
     simpa only [CommRingCat.comp_apply, CommRingCat.hom_comp, RingHom.comp_apply,
       IsIso.inv_hom_id_apply] using hj
+  have : IsIso (p.functionFieldMap ≫ f.functionFieldMap) := by
+    rw [← Scheme.Hom.functionFieldMap_comp, Scheme.Hom.functionFieldMap_congr hf]
+    infer_instance
+  have : IsIso f.functionFieldMap := IsIso.of_isIso_comp_left p.functionFieldMap _
+  have hconst := Φ.isIntegrallyClosedIn_functionField_of_isIso_functionFieldMap hΦ (f ≫ π c)
   obtain ⟨χ, ⟨t, ht, hfg⟩, huniq⟩ :=
-    existsUnique_isLift_of_eq_scaled_characters_of_dominant K b s hΦ c d hindex hover hscaled
+    existsUnique_isLift_of_eq_scaled_characters_of_dominant K b s hΦ c d hindex hover
+      (by simpa only [Category.assoc] using hconst) hscaled
   have htq : p ≫ e.hom = t.hom ≫ q := by
     refine AlgebraicGeometry.ext_of_isDominant_of_isSeparated (X' ↘ S) ?_ f ?_
     · simp only [Category.assoc, he, hc, hd,

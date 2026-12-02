@@ -28,7 +28,7 @@ open TauCeti.AlgebraicGeometry TauCeti.LaurentRing
 
 namespace TauCeti.Toric.Fan
 
-variable (k : Type) [Field k] [IsAlgClosed k]
+variable (k : Type) [Field k]
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {Φ : Fan i} [Nonempty Φ.cones]
@@ -95,7 +95,7 @@ same ordered toric presentation have the same boundary pullback and marked Picar
 fixed-center rational evaluations agree and the target charge lattice has finite index.
 The Picard comparison identifies a class on each target by the ordered coordinates
 of its pullback to the corresponding internal blowup model. -/
-theorem comap_boundary_and_pullback_eq_of_equal_contractedXEvaluation
+theorem comap_boundary_and_pullback_eq_of_equal_contractedXEvaluation [PerfectField k]
     {W : Scheme} [W.Over S]
     (f : W ≅ X) (g : W ≅ X') [f.hom.IsOver S] [g.hom.IsOver S]
     (hindex : (rayChargeMap s).range.toAddSubgroup.index ≠ 0)

@@ -30,7 +30,7 @@ open Scheme.RationalMap
 
 namespace TauCeti.Toric.Fan
 
-variable (k₀ : Type) [Field k₀] [IsAlgClosed k₀]
+variable (k₀ : Type) [Field k₀]
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {Φ : Fan i} [Nonempty Φ.cones] {n : ℕ}
@@ -54,7 +54,7 @@ local notation "E" => contractedXEvaluation b s c hΦ p
 /-- For finite-index charges, the automorphisms fixing the fixed-center X evaluation
 are exactly the image of the quotient-character action. Equality of evaluations
 itself forces an automorphism to be over the coefficient field. -/
-theorem mem_range_toricPresentationCharacterHom_iff_comp_contractedXEvaluation_eq
+theorem mem_range_toricPresentationCharacterHom_iff_comp_contractedXEvaluation_eq [PerfectField k₀]
     [QuasiCompact (X ↘ S)] [IsSeparated (X ↘ S)] (hT : IsClosedPointTower X T)
     (he : e.hom ≫ π ≫ (Φ.finiteFanSchemeToSpec k₀) = T.toBase ≫ X ↘ S)
     (hindex : (rayChargeMap s).range.toAddSubgroup.index ≠ 0) (a : Aut X) :
@@ -89,7 +89,7 @@ theorem mem_range_toricPresentationCharacterHom_iff_comp_contractedXEvaluation_e
 include hc in
 /-- The Picard kernel fixing all components and branches of a nodal boundary is
 exactly the group fixing its contracted X evaluation at finite charge index. -/
-theorem mem_picardNodalBoundaryAut_iff_comp_contractedXEvaluation_eq
+theorem mem_picardNodalBoundaryAut_iff_comp_contractedXEvaluation_eq [IsAlgClosed k₀]
     [IsProper (X ↘ S)] {D : X.IdealSheafData} (hD : D.IsEffectiveCartier)
     (he : e.hom ≫ π ≫ (Φ.finiteFanSchemeToSpec k₀) = T.toBase ≫ X ↘ S)
     (hB : (D.comap T.toBase).support = ((ι).ker.comap e.hom).support)

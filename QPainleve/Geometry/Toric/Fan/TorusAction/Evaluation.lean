@@ -153,8 +153,6 @@ theorem existsUnique_comp_torusTranslation_of_eq_scaled_characters
 
 end Dominant
 
-variable [IsAlgClosed K]
-
 local notation "Y" c:arg => Sigma.fst (internalBlowupModel b s c)
 local notation "T" c:arg => WithBoundary.toTower (Sigma.snd (internalBlowupModel b s c))
 local notation "π" c:arg => QPainleve.BlowupTower.toBase (T c)
@@ -167,6 +165,8 @@ theorem existsUnique_isLift_of_eq_scaled_characters_of_dominant
     [IsDominant f] [IsDominant g]
     (hover : f ≫ π c ≫ Φ.finiteFanSchemeToSpec K =
       g ≫ π d ≫ Φ.finiteFanSchemeToSpec K)
+    (hconst : letI : W.Over S := ⟨f ≫ π c ≫ Φ.finiteFanSchemeToSpec K⟩
+              IsIntegrallyClosedIn K W.functionField)
     (heval : have := isModification_toBase_alongBoundary_internalCenter b s c hΦ
              have := isModification_toBase_alongBoundary_internalCenter b s d hΦ
              ∀ j, (g ≫ π d).functionFieldMap (C (d j : K) * χ₀ (m j)) =
@@ -178,7 +178,7 @@ theorem existsUnique_isLift_of_eq_scaled_characters_of_dominant
   let : W.Over S := ⟨f ≫ π c ≫ Φ.finiteFanSchemeToSpec K⟩
   have : (f ≫ π c).IsOver S := ⟨by rw [Φ.finiteFanScheme_over K, Category.assoc]; rfl⟩
   have : (g ≫ π d).IsOver S := ⟨by rw [Φ.finiteFanScheme_over K, Category.assoc]; exact hover.symm⟩
-  have : IsIntegrallyClosedIn K W.functionField := TauCeti.isIntegrallyClosedIn_of_isAlgClosed
+  have : IsIntegrallyClosedIn K W.functionField := hconst
   obtain ⟨χ, ⟨hχ, hcenters⟩, huniq⟩ :=
     existsUnique_comp_torusTranslation_of_eq_scaled_characters K b s hindex c d heval
   obtain ⟨t, ht⟩ :=
@@ -209,8 +209,12 @@ theorem existsUnique_isLift_of_eq_scaled_characters (hΦ : Φ.IsRegular)
          ∀ j, (e'.hom ≫ π d).functionFieldMap (C (d j : K) * χ₀ (m j)) =
            (e.hom ≫ π c).functionFieldMap (C (c j : K) * χ₀ (m j))) :
     ∃! χ : Chars, IsLift (Φ.torusTranslationIso K χ) (T c) (T d) (e.symm.trans e') := by
+  have := isModification_toBase_alongBoundary_internalCenter b s c hΦ
+  have := isIntegral_alongBoundary_internalCenter b s c hΦ
+  have hconst := Φ.isIntegrallyClosedIn_functionField_of_isIso_functionFieldMap hΦ (e.hom ≫ π c)
   obtain ⟨χ, ⟨t, ht, he⟩, huniq⟩ :=
-    existsUnique_isLift_of_eq_scaled_characters_of_dominant K b s hΦ c d hindex hover h
+    existsUnique_isLift_of_eq_scaled_characters_of_dominant K b s hΦ c d hindex hover
+      (by simpa only [Category.assoc] using hconst) h
   have het : e.symm.trans e' = t := by
     apply Iso.ext
     simp only [Iso.trans_hom, Iso.symm_hom, ← he, Iso.inv_hom_id_assoc]
