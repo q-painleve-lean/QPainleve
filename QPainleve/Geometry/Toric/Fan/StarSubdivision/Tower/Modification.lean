@@ -16,7 +16,7 @@ import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
 # Modifications from toric subdivisions
 
 The projection of a regular surface fan subdivision factors into closed point blowups.
-This gives a modification over a field and on the complex realization.
+This gives a modification over a field.
 -/
 
 public section
@@ -49,17 +49,5 @@ theorem IsSubdivision.isModification_finiteFanSchemeHom (h : Ψ.IsSubdivision Φ
   infer_instance
 
 end
-
-variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
-  {i : N →+ V} {Φ Ψ : Fan i}
-
-/-- The morphism of complex realizations induced by a subdivision of nonempty
-regular surface fans is a modification. -/
-theorem IsSubdivision.isModification_algebraicMap (h : Ψ.IsSubdivision Φ)
-    (hΦ : Φ.IsRegular) (hΨ : Ψ.IsRegular) (hΦ₀ : Nonempty Φ.cones)
-    (hN : Module.finrank ℤ N = 2) : IsModification h.toFanHom.algebraicMap := by
-  have := h.isModification_finiteFanSchemeHom ℂ hΦ hΨ hΦ₀ hN
-  rw [h.toFanHom.algebraicMap_eq_finiteFanSchemeHom]
-  infer_instance
 
 end TauCeti.Toric.Fan

@@ -7,7 +7,7 @@ module
 
 public import Mathlib.AlgebraicGeometry.Group.Affine
 public import QPainleve.Geometry.Toric.Fan.Equiv
-public import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
+public import TauCeti.Geometry.Toric.Algebraic.BaseChange.Fan
 public import TauCeti.Geometry.Toric.Algebraic.Fan.Equiv
 
 /-!
@@ -141,18 +141,6 @@ instance isOver_affineChartι (σ : Φ.cones) : (Φ.affineChartι R σ).IsOver (
     rw [finiteFanScheme_over, affineChartι_finiteFanSchemeToSpec]
     rfl
 
-/-- The complex fan comparison sends the image of each affine chart to the image of the
-corresponding chart in the algebraic realization. -/
-theorem finiteFanSchemeComplexIso_hom_image_range_affineChartι
-    {L W : Type} [AddCommGroup L] [AddCommGroup W] [Module ℝ W] {j : L →+ W}
-    (Φ : Fan j) (σ : Φ.cones) :
-    Φ.finiteFanSchemeComplexIso.hom '' Set.range (Φ.affineChartι ℂ σ) =
-      Set.range (Φ.affineToricChartι σ) := by
-  rw [← Set.range_comp]
-  change Set.range (Φ.affineChartι ℂ σ ≫ Φ.finiteFanSchemeComplexIso.hom) = _
-  rw [Φ.affineChartι_finiteFanSchemeComplexIso_hom, Scheme.Hom.comp_base, TopCat.coe_comp,
-    (affineToricSchemeIsoAddMonoidAlgebraSpec Φ.lattice σ).inv.left.surjective.range_comp]
-
 end Fan
 
 namespace FanHom
@@ -202,57 +190,6 @@ theorem affineChartι_comp_finiteFanSchemeHom (f : FanHom Φ Ψ) (σ : Φ.cones)
       (τ := ⟨f.leastCone σ.property, f.leastCone_mem σ.property⟩) (σ := τ) hface,
     ← Category.assoc, faceAffineChartMap_eq_affineChartMap, affineChartMap_comp]
   simp only [AddMonoidHom.id_comp, LinearMap.id_comp]
-
-/-- The inverse of the complex comparison isomorphism commutes with the maps induced by
-a fan morphism. -/
-theorem finiteFanSchemeComplexIso_inv_comp_finiteFanSchemeHom
-    {L L' W W' : Type} [AddCommGroup L] [AddCommGroup L']
-    [AddCommGroup W] [AddCommGroup W'] [Module ℝ W] [Module ℝ W']
-    {j : L →+ W} {j' : L' →+ W'} {Φ : Fan j} {Ψ : Fan j'} (f : FanHom Φ Ψ) :
-    Φ.finiteFanSchemeComplexIso.inv ≫ f.finiteFanSchemeHom ℂ =
-      f.algebraicMap ≫ Ψ.finiteFanSchemeComplexIso.inv := by
-  apply Φ.algebraicRealization_hom_ext
-  intro σ
-  let τ : Ψ.cones := ⟨f.leastCone σ.property, f.leastCone_mem σ.property⟩
-  have hm : Set.MapsTo f.realMap (σ.val : Set W) (τ.val : Set W') :=
-    fun x hx ↦ f.map_le_leastCone σ.property ⟨x, hx, rfl⟩
-  rw [Fan.affineToricChartι_finiteFanSchemeComplexIso_inv_assoc,
-    f.affineChartι_comp_finiteFanSchemeHom ℂ σ τ hm, ← Category.assoc _ f.algebraicMap,
-    f.affineToricChartι_comp_algebraicMap_of_mapsTo σ τ hm, Category.assoc,
-    Fan.affineToricChartι_finiteFanSchemeComplexIso_inv]
-  simp only [← Category.assoc, affineToricSchemeIsoAddMonoidAlgebraSpec_hom_left,
-    affineChartMap_def, affineToricSchemeMap_def, ← Spec.map_comp, ← CommRingCat.ofHom_comp]
-  congr 2
-  apply CommRingCat.hom_ext
-  let eσ := AddMonoidAlgebra.toMultiplicativeAlgEquiv ℂ ℂ (dualSemigroup Φ.lattice σ.val)
-  let eτ := AddMonoidAlgebra.toMultiplicativeAlgEquiv ℂ ℂ (dualSemigroup Ψ.lattice τ.val)
-  have h :
-      eσ.toAlgHom.comp
-          (AddMonoidAlgebra.mapDomainAlgHom ℂ ℂ
-            (dualSemigroupMap Φ.lattice Ψ.lattice f.latticeMap f.realMap f.map_lattice hm)) =
-        (affineCoordinateRingMap Φ.lattice Ψ.lattice f.latticeMap f.realMap f.map_lattice hm).comp
-          eτ.toAlgHom := by
-    apply AddMonoidAlgebra.algHom_ext
-    · intro m
-      simp only [AlgHom.coe_comp, AlgEquiv.coe_toAlgHom, Function.comp_apply, eσ, eτ,
-        AddMonoidAlgebra.mapDomainAlgHom_apply, AddMonoidAlgebra.mapDomain_single,
-        AddMonoidAlgebra.toMultiplicativeAlgEquiv_single,
-        affineCoordinateRingMap_single]
-    · exact Subsingleton.elim _ _
-  exact congrArg AlgHom.toRingHom h
-
-/-- The two comparison isomorphisms conjugate the maps of fan schemes. -/
-theorem algebraicMap_eq_finiteFanSchemeHom
-    {L L' W W' : Type} [AddCommGroup L] [AddCommGroup L']
-    [AddCommGroup W] [AddCommGroup W'] [Module ℝ W] [Module ℝ W']
-    {j : L →+ W} {j' : L' →+ W'} {Φ : Fan j} {Ψ : Fan j'} (f : FanHom Φ Ψ) :
-    f.algebraicMap =
-      Φ.finiteFanSchemeComplexIso.inv ≫ f.finiteFanSchemeHom ℂ ≫
-        Ψ.finiteFanSchemeComplexIso.hom := by
-  calc
-    _ = (f.algebraicMap ≫ Ψ.finiteFanSchemeComplexIso.inv) ≫ Ψ.finiteFanSchemeComplexIso.hom := by
-      simp
-    _ = _ := by rw [← f.finiteFanSchemeComplexIso_inv_comp_finiteFanSchemeHom, Category.assoc]
 
 /-- The induced map of toric schemes respects the structure morphisms to `Spec R`. -/
 @[reassoc (attr := simp)]
