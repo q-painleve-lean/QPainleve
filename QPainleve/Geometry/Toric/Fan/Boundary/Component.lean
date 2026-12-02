@@ -13,15 +13,13 @@ import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.ClosedImmersion
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Subtraction
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 import TauCeti.AlgebraicGeometry.IdealSheaf.OfIdealTop
-import TauCeti.AlgebraicGeometry.Morphisms.Smooth.Regular
-import TauCeti.AlgebraicGeometry.Scheme.Regular.LocalRing
 
 /-!
 # Ray components of the toric boundary
 
-A reduced ray divisor embeds in the reduced toric boundary. The ray's open orbit
-belongs to that component alone. The binomial center is regular on its component,
-and its ideal in the boundary restricts to a Cartier ideal on every component.
+A reduced ray divisor embeds in the reduced toric boundary. Every point of a binomial section
+lies on exactly one ray component. Its ideal in the boundary restricts to a Cartier ideal on
+every component.
 -/
 
 public noncomputable section
@@ -36,7 +34,7 @@ universe u
 
 variable (k : Type u) {N : Type u} {V : Type*}
   [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
-  {i : N →+ V} {Φ : Fan i} [Nonempty Φ.cones]
+  {i : N →+ V} {Φ : Fan i}
 
 local notation "D" => Φ.toricBoundaryIdeal k inferInstance
 
@@ -45,11 +43,8 @@ variable (ρ : Φ.Ray) (hΦ : Φ.IsRegular)
 variable (hdim : Module.finrank ℤ N = 2) {m : N →+ ℤ}
   (hm : m ρ.primitiveGenerator = 0) (hprim : Function.Surjective m)
 
-section NoetherianDomain
-
 variable [CommRing k] [IsDomain k] [IsNoetherianRing k]
 
-omit [Nonempty Φ.cones] in
 private theorem comap_rayDivisorIdeal_eq_ker_orbitToRayChart :
     (Φ.rayDivisorIdeal k hΦ ρ).comap (Φ.affineChartι k ρ.toCone) =
       (ρ.orbitToRayChart (k := k) hdim hm hprim).ker := by
@@ -64,7 +59,6 @@ def Ray.orbitToComponent :
         ← comap_rayDivisorIdeal_eq_ker_orbitToRayChart k ρ hΦ hdim hm hprim]
       exact le_map_comap _ _)
 
-omit [Nonempty Φ.cones] in
 /-- The ray orbit inclusion into the fan scheme factors through the ray divisor. -/
 @[reassoc (attr := simp)]
 theorem Ray.orbitToComponent_subschemeι :
@@ -80,6 +74,21 @@ instance Ray.isOpenImmersion_orbitToComponent :
       (ρ.orbitToComponent_subschemeι k hΦ hdim hm hprim).symm
       (by rw [ker_subschemeι, comap_rayDivisorIdeal_eq_ker_orbitToRayChart k ρ hΦ hdim hm hprim]))
     (Φ.isOpenImmersion_affineChartι k ρ.toCone)
+
+/-- The binomial center on its own reduced ray divisor. -/
+def Ray.binomialCenterOnComponent (c : kˣ) :
+    Spec (.of k) ⟶ (Φ.rayDivisorIdeal k hΦ ρ).subscheme :=
+  Spec.map (CommRingCat.ofHom (laurentEval ((-1 : kˣ) * c⁻¹)).toRingHom) ≫
+    ρ.orbitToComponent k hΦ hdim hm hprim
+
+/-- In Laurent coordinates the center is evaluation at the root `-c⁻¹` of the binomial. -/
+theorem Ray.binomialCenterOnComponent_eq (c : kˣ) :
+    ρ.binomialCenterOnComponent k hΦ hdim hm hprim c =
+      Spec.map (CommRingCat.ofHom (laurentEval ((-1 : kˣ) * c⁻¹)).toRingHom) ≫
+        ρ.orbitToComponent k hΦ hdim hm hprim :=
+  (rfl)
+
+variable [Nonempty Φ.cones]
 
 /-- The ray orbit inclusion into the full boundary factors through the ray divisor. -/
 @[reassoc (attr := simp)]
@@ -97,20 +106,6 @@ instance Ray.isOver_orbitToComponent :
       Category.assoc, comp_over, Ray.orbitToRayChart_def]
     exact comp_over (Spec.map (CommRingCat.ofHom
       (ρ.orbitCoordinateMap k hdim hm hprim).toRingHom)) (Spec (.of k))
-
-/-- The binomial center on its own reduced ray divisor. -/
-def Ray.binomialCenterOnComponent (c : kˣ) :
-    Spec (.of k) ⟶ (Φ.rayDivisorIdeal k hΦ ρ).subscheme :=
-  Spec.map (CommRingCat.ofHom (laurentEval ((-1 : kˣ) * c⁻¹)).toRingHom) ≫
-    ρ.orbitToComponent k hΦ hdim hm hprim
-
-omit [Nonempty Φ.cones] in
-/-- In Laurent coordinates the center is evaluation at the root `-c⁻¹` of the binomial. -/
-theorem Ray.binomialCenterOnComponent_eq (c : kˣ) :
-    ρ.binomialCenterOnComponent k hΦ hdim hm hprim c =
-      Spec.map (CommRingCat.ofHom (laurentEval ((-1 : kˣ) * c⁻¹)).toRingHom) ≫
-        ρ.orbitToComponent k hΦ hdim hm hprim :=
-  (rfl)
 
 /-- The center on its ray component maps to the binomial center on the full boundary. -/
 @[reassoc (attr := simp)]
@@ -156,35 +151,16 @@ private theorem isEffectiveCartier_ker_binomialCenterOnComponent (c : kˣ) :
   simpa only [t, Ray.binomialCenterOnComponent, j, Scheme.Hom.comp_base, TopCat.coe_comp] using
     Set.range_comp_subset_range _ _
 
-end NoetherianDomain
-
-variable [Field k]
-
-private theorem isRegularLocalRing_stalk_binomialCenterOnComponent (c : kˣ) :
-    IsRegularLocalRing ((Φ.rayDivisorIdeal k hΦ ρ).subscheme.presheaf.stalk
-      (ρ.binomialCenterOnComponent k hΦ hdim hm hprim c (IsLocalRing.closedPoint k))) := by
-  let j := ρ.orbitToComponent k hΦ hdim hm hprim
-  let f := j ≫ (Φ.rayDivisorIdeal k hΦ ρ).subschemeι ≫ Φ.finiteFanSchemeToSpec k
-  have : SmoothOfRelativeDimension 1 f := smoothOfRelativeDimension_orbitToComponent k ρ hΦ hdim
-    hm hprim
-  have : Smooth f := SmoothOfRelativeDimension.smooth 1 f
-  exact (isRegularLocalRing_stalk_iff_of_isOpenImmersion j _).mpr
-    (isRegularLocalRing_stalk_of_smooth f _)
-
 private theorem binomialCenter_notMem_range_rayDivisorToBoundary {τ : Φ.Ray} (hne : ρ ≠ τ)
-    (c : kˣ) :
-    ρ.binomialCenterOnBoundary hdim hm hprim c (IsLocalRing.closedPoint k) ∉
+    (c : kˣ) (z : Spec (.of k)) :
+    ρ.binomialCenterOnBoundary hdim hm hprim c z ∉
       Set.range (τ.rayDivisorToBoundary k hΦ) := by
   have hle : ¬ τ.toCone ≤ ρ.toCone := by
     intro h
-    have heq : τ.toToricRay Φ ρ.toCone h = ρ.toToricRay Φ ρ.toCone le_rfl := by
-      apply ToricRay.eq_of_toPointedCone_le (Φ.isToricCone ρ.toCone.property).salient
-      simpa only [Ray.toPointedCone_toToricRay] using Subtype.coe_le_coe.mpr h
-    exact hne (Subtype.ext (Subtype.ext
-      (by simpa only [Ray.toPointedCone_toToricRay] using
-        (congrArg ToricRay.toPointedCone heq).symm)))
+    exact hne (Ray.primitiveGenerator_injective
+      (τ.primitiveGenerator_eq_of_toCone_le_hull ρ.toCone_eq_hull_primitiveGenerator
+        ρ.primitiveGenerator_isPrimitive h).symm)
   let a := Φ.affineChartι k ρ.toCone
-  let z : Spec (.of k) := IsLocalRing.closedPoint k
   have hdisj : a ⁻¹ᵁ (Φ.rayDivisorIdeal k hΦ τ).support.compl = ⊤ :=
     (comap_eq_top_iff _ _).mp (Φ.comap_rayDivisorIdeal_eq_top k hΦ τ ρ.toCone hle)
   have hpre (x : affineChart k Φ.lattice ρ.toCone.val) :
@@ -209,13 +185,13 @@ private theorem binomialCenter_notMem_range_rayDivisorToBoundary {τ : Φ.Ray} (
 variable (c : kˣ) (τ : Φ.Ray)
 
 local notation "center" => Ray.binomialCenterOnBoundary ρ hdim hm hprim c
-local notation "z" => (IsLocalRing.closedPoint k : Spec (CommRingCat.of k))
+variable (z : Spec (.of k))
 
 /-- A binomial center lies on precisely the boundary component of its ray. -/
 theorem Ray.binomialCenterOnBoundary_mem_range_rayDivisorToBoundary_iff :
     center z ∈ Set.range (τ.rayDivisorToBoundary k hΦ) ↔ ρ = τ := by
   refine ⟨fun h ↦ of_not_not (fun hn ↦
-    binomialCenter_notMem_range_rayDivisorToBoundary k ρ hΦ hdim hm hprim hn c h), ?_⟩
+    binomialCenter_notMem_range_rayDivisorToBoundary k ρ hΦ hdim hm hprim hn c z h), ?_⟩
   rintro rfl
   refine ⟨ρ.binomialCenterOnComponent k hΦ hdim hm hprim c z, ?_⟩
   rw [← Scheme.Hom.comp_apply (ρ.binomialCenterOnComponent k hΦ hdim hm hprim c)
@@ -226,10 +202,9 @@ theorem Ray.binomialCenterOnBoundary_mem_range_rayDivisorToBoundary_iff :
 @[simp]
 theorem Ray.binomialCenter_mem_support_rayDivisorIdeal_iff :
     ρ.binomialCenter hdim hm hprim c z ∈ (Φ.rayDivisorIdeal k hΦ τ).support ↔ ρ = τ := by
-  let q : Spec (.of k) := z
-  have h : (D).subschemeι (center q) = ρ.binomialCenter hdim hm hprim c q :=
-    (Scheme.Hom.comp_apply (center) (D).subschemeι q).symm.trans
-      (congrArg (fun f : Spec (.of k) ⟶ (Φ.finiteFanScheme k) ↦ f q)
+  have h : (D).subschemeι (center z) = ρ.binomialCenter hdim hm hprim c z :=
+    (Scheme.Hom.comp_apply (center) (D).subschemeι z).symm.trans
+      (congrArg (fun f : Spec (.of k) ⟶ (Φ.finiteFanScheme k) ↦ f z)
         (ρ.binomialCenterOnBoundary_comp_subschemeι hdim hm hprim c))
   have hrange : Set.range (τ.rayDivisorToBoundary k hΦ ≫ (D).subschemeι) =
       (D).subschemeι '' Set.range (τ.rayDivisorToBoundary k hΦ) := by
@@ -238,11 +213,11 @@ theorem Ray.binomialCenter_mem_support_rayDivisorIdeal_iff :
       (D).subschemeι))
   rw [← SetLike.mem_coe, ← range_subschemeι, ← τ.rayDivisorToBoundary_subschemeι k hΦ, hrange,
     ← h, (D).subschemeι.isClosedEmbedding.injective.mem_set_image]
-  exact ρ.binomialCenterOnBoundary_mem_range_rayDivisorToBoundary_iff k hΦ hdim hm hprim c τ
+  exact ρ.binomialCenterOnBoundary_mem_range_rayDivisorToBoundary_iff k hΦ hdim hm hprim c τ z
 
 /-- A binomial point lies on its ray divisor away from the residual toric boundary. -/
 theorem Ray.binomialCenter_mem_support_sdiff_colon :
-    ρ.binomialCenter hdim hm hprim c (z : Spec (.of k)) ∈
+    ρ.binomialCenter hdim hm hprim c z ∈
       ((Φ.rayDivisorIdeal k hΦ ρ).support : Set (Φ.finiteFanScheme k)) \
         ((D).colon (Φ.rayDivisorIdeal k hΦ ρ)).support := by
   let j := Φ.affineChartι k ρ.toCone
@@ -257,8 +232,8 @@ theorem Ray.binomialCenter_mem_support_sdiff_colon :
   have hres : ((D).colon C).comap j = ⊤ := by
     rw [comap_colon _ _ hC.locallyPrincipal hDC j hcart, heq, colon_self]
   constructor
-  · exact (ρ.binomialCenter_mem_support_rayDivisorIdeal_iff k hΦ hdim hm hprim c ρ).mpr rfl
-  · have hx : ρ.binomialCenter hdim hm hprim c (z : Spec (.of k)) ∈ Set.range j := by
+  · exact (ρ.binomialCenter_mem_support_rayDivisorIdeal_iff k hΦ hdim hm hprim c ρ z).mpr rfl
+  · have hx : ρ.binomialCenter hdim hm hprim c z ∈ Set.range j := by
       rw [Ray.binomialCenter_def]
       exact Set.mem_range_self _
     obtain ⟨x, hx⟩ := hx
@@ -272,14 +247,12 @@ theorem Ray.binomialCenter_mem_support_sdiff_colon :
 /-- On a different ray, the restricted binomial center ideal is the unit ideal. -/
 theorem Ray.comap_ker_binomialCenterOnBoundary_eq_top_of_ne (hne : ρ ≠ τ) :
     (center).ker.comap (τ.rayDivisorToBoundary k hΦ) = ⊤ := by
-  have hnot :=
-    (ρ.binomialCenterOnBoundary_mem_range_rayDivisorToBoundary_iff k hΦ hdim hm hprim c τ).not.mpr
-      hne
   rw [comap_eq_top_iff, ← Opens.coe_eq_univ, Scheme.Hom.coe_preimage, Closeds.coe_compl,
     Scheme.Hom.support_ker, (center).isClosedEmbedding.isClosed_range.closure_eq,
-    Set.range_eq_singleton (f := center) (fun q ↦ congrArg center (Subsingleton.elim q z)),
     Set.eq_univ_iff_forall]
-  exact fun q hq ↦ hnot ⟨q, hq⟩
+  rintro q ⟨p, hp⟩
+  exact hne ((ρ.binomialCenterOnBoundary_mem_range_rayDivisorToBoundary_iff k hΦ hdim hm hprim c
+    τ p).mp ⟨q, hp.symm⟩)
 
 /-- The ideal of a binomial center restricts to a Cartier ideal on every reduced ray
 component. Away from the ray of the center the restricted ideal is the unit ideal. -/
@@ -292,21 +265,5 @@ theorem Ray.isEffectiveCartier_comap_ker_binomialCenterOnBoundary :
     exact isEffectiveCartier_ker_binomialCenterOnComponent k ρ hΦ hdim hm hprim c
   · rw [ρ.comap_ker_binomialCenterOnBoundary_eq_top_of_ne k hΦ hdim hm hprim c τ h]
     exact isEffectiveCartier_top _
-
-/-- A point on a reduced ray component above a binomial center has regular local ring. -/
-theorem Ray.isRegularLocalRing_stalk_of_rayDivisorToBoundary_eq_binomialCenter
-    (q : (Φ.rayDivisorIdeal k hΦ τ).subscheme) (hq : τ.rayDivisorToBoundary k hΦ q = center z) :
-    IsRegularLocalRing ((Φ.rayDivisorIdeal k hΦ τ).subscheme.presheaf.stalk q) := by
-  have h :=
-    (ρ.binomialCenterOnBoundary_mem_range_rayDivisorToBoundary_iff k hΦ hdim hm hprim c τ).mp
-      ⟨q, hq⟩
-  subst τ
-  let t := ρ.binomialCenterOnComponent k hΦ hdim hm hprim c
-  have hEq : q = t z := by
-    apply (ρ.rayDivisorToBoundary k hΦ).isClosedEmbedding.injective
-    rw [← Scheme.Hom.comp_apply t (ρ.rayDivisorToBoundary k hΦ) z,
-      ρ.binomialCenterOnComponent_rayDivisorToBoundary k hΦ hdim hm hprim c]
-    exact hq
-  exact hEq ▸ isRegularLocalRing_stalk_binomialCenterOnComponent k ρ hΦ hdim hm hprim c
 
 end TauCeti.Toric.Fan

@@ -178,6 +178,30 @@ theorem Ray.internalCenter_injective (ρ : Φ.Ray) :
 
 end ReducedBase
 
+/-- The reduced toric boundary has a regular stalk at each binomial center. -/
+theorem Ray.isRegularLocalRing_stalk_of_mem_support_internalCenter [CommRing k] [IsRegularRing k]
+    (ρ : Φ.Ray) (c : kˣ)
+    {p : (boundary).subscheme} (hp : p ∈ (ρ.internalCenter b c).val.support) :
+    IsRegularLocalRing ((boundary).subscheme.presheaf.stalk p) := by
+  let z := ρ.binomialCenterOnBoundary rankTwo (b.detDualEquiv_self ρ.primitiveGenerator)
+    (ρ.surjective_detCharacter b) c
+  have : IsClosedImmersion z := ρ.isClosedImmersion_binomialCenterOnBoundary rankTwo _ _ c
+  have hz : p ∈ Set.range z := by
+    rwa [Ray.internalCenter_val, ← SetLike.mem_coe, Scheme.Hom.support_ker,
+      z.isClosedEmbedding.isClosed_range.closure_eq] at hp
+  have hs := ρ.range_binomialCenterOnBoundary_subset_smoothLocus (k := k) rankTwo
+    (b.detDualEquiv_self _) (ρ.surjective_detCharacter b) c hz
+  exact Scheme.Hom.isRegularLocalRing_stalk_of_mem_smoothLocus _ hs
+
+/-- An internal center restricts to an effective Cartier ideal on every ray divisor. -/
+theorem Ray.isEffectiveCartier_comap_internalCenter [CommRing k] [IsDomain k] [IsNoetherianRing k]
+    (ρ : Φ.Ray) (c : kˣ)
+    (hΦ : Φ.IsRegular) (τ : Φ.Ray) :
+    ((ρ.internalCenter b c).val.comap (τ.rayDivisorToBoundary k hΦ)).IsEffectiveCartier := by
+  rw [Ray.internalCenter_val]
+  exact ρ.isEffectiveCartier_comap_ker_binomialCenterOnBoundary k hΦ rankTwo
+    (b.detDualEquiv_self _) (ρ.surjective_detCharacter b) c τ
+
 variable [Field k]
 
 /-- A binomial center is the reduced ideal of a closed point in the smooth
@@ -200,28 +224,6 @@ theorem Ray.exists_closedPoint_formallySmooth_internalCenter (ρ : Φ.Ray) (c : 
     (b.detDualEquiv_self _) (ρ.surjective_detCharacter b) c hzp
   rw [← Φ.finiteFanScheme_over k, ← over_eq_subschemeι_comp]
   exact Scheme.Hom.mem_smoothLocus.mp hs
-
-/-- The reduced toric boundary has a regular stalk at each binomial center. -/
-theorem Ray.isRegularLocalRing_stalk_of_mem_support_internalCenter (ρ : Φ.Ray) (c : kˣ)
-    {p : (boundary).subscheme} (hp : p ∈ (ρ.internalCenter b c).val.support) :
-    IsRegularLocalRing ((boundary).subscheme.presheaf.stalk p) := by
-  let z := ρ.binomialCenterOnBoundary rankTwo (b.detDualEquiv_self ρ.primitiveGenerator)
-    (ρ.surjective_detCharacter b) c
-  have : IsClosedImmersion z := ρ.isClosedImmersion_binomialCenterOnBoundary rankTwo _ _ c
-  have hz : p ∈ Set.range z := by
-    rwa [Ray.internalCenter_val, ← SetLike.mem_coe, Scheme.Hom.support_ker,
-      z.isClosedEmbedding.isClosed_range.closure_eq] at hp
-  have hs := ρ.range_binomialCenterOnBoundary_subset_smoothLocus (k := k) rankTwo
-    (b.detDualEquiv_self _) (ρ.surjective_detCharacter b) c hz
-  exact Scheme.Hom.isRegularLocalRing_stalk_of_mem_smoothLocus _ hs
-
-/-- An internal center restricts to an effective Cartier ideal on every ray divisor. -/
-theorem Ray.isEffectiveCartier_comap_internalCenter (ρ : Φ.Ray) (c : kˣ)
-    (hΦ : Φ.IsRegular) (τ : Φ.Ray) :
-    ((ρ.internalCenter b c).val.comap (τ.rayDivisorToBoundary k hΦ)).IsEffectiveCartier := by
-  rw [Ray.internalCenter_val]
-  exact ρ.isEffectiveCartier_comap_ker_binomialCenterOnBoundary k hΦ rankTwo
-    (b.detDualEquiv_self _) (ρ.surjective_detCharacter b) c τ
 
 /-- Two ordered inputs give disjoint center supports on any embedded copy of the boundary
 exactly when the ray or the parameter differs. In particular the test also applies on a
