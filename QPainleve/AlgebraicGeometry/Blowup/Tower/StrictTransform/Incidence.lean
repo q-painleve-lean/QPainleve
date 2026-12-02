@@ -44,6 +44,29 @@ theorem mem_strictTransformCenterIndices (hT : IsClosedPointTower X T)
   classical
   simp [strictTransformCenterIndices]
 
+/-- If the initial centers are off the strict transform, the incidence indices are
+exactly the retained indices determined by the tail incidences. -/
+theorem strictTransformCenterIndices_eq_map_of_tail
+    {X' Y' : Scheme.{v}} {m k : ℕ} {U : BlowupTower X' (k + m) Y'}
+    {C' : X'.IdealSheafData} (hT : IsClosedPointTower X T) (hU : IsClosedPointTower X' U)
+    (f : Fin m → Fin n)
+    (hhead : ∀ a : Fin k, a.castAdd m ∉ hU.strictTransformCenterIndices C')
+    (htail : ∀ a : Fin m, a.natAdd k ∈ hU.strictTransformCenterIndices C' ↔
+      f a ∈ hT.strictTransformCenterIndices C) :
+    hU.strictTransformCenterIndices C' =
+      (Finset.univ.filter fun l ↦ f l ∈ hT.strictTransformCenterIndices C).map
+        (Fin.natAddEmb k) := by
+  ext l
+  refine Fin.addCases (fun a ↦ ?_) (fun a ↦ ?_) l
+  · rw [Finset.mem_map]
+    refine iff_of_false (hhead a) ?_
+    rintro ⟨b, _, hab⟩
+    have he := congrArg Fin.val hab
+    simp only [Fin.natAddEmb_apply, Fin.val_natAdd, Fin.val_castAdd] at he
+    omega
+  · rw [← Fin.natAddEmb_apply, Finset.mem_map']
+    simpa only [Fin.natAddEmb_apply, Finset.mem_filter, Finset.mem_univ, true_and] using htail a
+
 /-- If the new strict-transform coefficients prepend zeros to reindexed old
 coefficients, the incident centers are exactly the corresponding tail indices. -/
 theorem strictTransformCenterIndices_eq_map_of_coefficients_eq_append_zero
@@ -54,17 +77,11 @@ theorem strictTransformCenterIndices_eq_map_of_coefficients_eq_append_zero
     hU.strictTransformCenterIndices C' =
       (Finset.univ.filter fun l ↦ f l ∈ hT.strictTransformCenterIndices C).map
         (Fin.natAddEmb k) := by
-  ext l
-  refine Fin.addCases (fun a ↦ ?_) (fun a ↦ ?_) l
-  · simp only [mem_strictTransformCenterIndices, h, Fin.append_left, Pi.zero_apply,
-      ne_self_iff_false, false_iff, Finset.mem_map, not_exists, not_and]
-    intro b _ hab
-    have he := congrArg Fin.val hab
-    simp only [Fin.natAddEmb_apply, Fin.val_natAdd, Fin.val_castAdd] at he
-    omega
-  · rw [← Fin.natAddEmb_apply, Finset.mem_map']
-    simp only [Fin.natAddEmb_apply, mem_strictTransformCenterIndices, h, Fin.append_right,
-      Function.comp_apply, Finset.mem_filter, Finset.mem_univ, true_and]
+  apply hT.strictTransformCenterIndices_eq_map_of_tail hU f
+  · intro j
+    simp only [mem_strictTransformCenterIndices, h, Fin.append_left, Pi.zero_apply, not_not]
+  · intro j
+    simp only [mem_strictTransformCenterIndices, h, Fin.append_right, Function.comp_apply]
 
 variable {k : Type u} [Field k] [PerfectField k] [IsIntegral X] [IsNoetherian X]
   [IrreducibleSpace C.subscheme] [TauCeti.AlgebraicGeometry.IsRegular C.subscheme]
