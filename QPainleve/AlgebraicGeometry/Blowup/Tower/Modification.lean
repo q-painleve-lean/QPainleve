@@ -13,6 +13,7 @@ public import TauCeti.AlgebraicGeometry.Morphisms.Modification.Basic
 import QPainleve.AlgebraicGeometry.AffineSpace.Dimension
 import QPainleve.AlgebraicGeometry.Blowup.Integral
 import QPainleve.AlgebraicGeometry.Blowup.Modification
+import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.Morphisms.Modification.Birational
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
 import TauCeti.AlgebraicGeometry.Scheme.GenericPoint.Basic
@@ -53,14 +54,12 @@ theorem isModification (hT : IsClosedPointTower X T) : IsModification T.toBase :
     have : IsLocallyNoetherian W := LocallyOfFiniteType.isLocallyNoetherian V.toBase
     have : IrreducibleSpace W := (IsModification.birational V.toBase).irreducibleSpace
     have : Nontrivial W := V.toBase.surjective.nontrivial
-    have hs : (I.support : Set W) = {x} := by
-      rw [hI, Scheme.Hom.support_ker, Scheme.range_fromSpecResidueField, hx.closure_eq]
     have h : (I.support.compl : Set W).Nonempty := by
-      rw [Closeds.coe_compl, hs]
-      obtain ⟨y, hy⟩ := exists_ne x
-      exact ⟨y, hy⟩
+      rw [Closeds.coe_compl, hI, W.support_ker_fromSpecResidueField_of_isClosed hx,
+        Set.nonempty_compl]
+      exact Set.singleton_ne_univ x
     have : IsModification I.blowupToBase :=
-      I.isModification_blowupToBase (I.support.compl.is_open'.dense h)
+      I.isModification_blowupToBase_of_dense_compl (I.support.compl.is_open'.dense h)
     rw [toBase_snoc]
     infer_instance
 

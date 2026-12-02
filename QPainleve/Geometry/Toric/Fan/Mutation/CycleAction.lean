@@ -31,7 +31,7 @@ open TauCeti.AlgebraicGeometry
 
 namespace TauCeti.Toric.Fan
 
-variable (k₀ : Type) [Field k₀] [IsAlgClosed k₀]
+variable (k₀ : Type) [Field k₀] [IsSepClosed k₀]
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V] {i : N →+ V}
   {Φ : Fan i} (b : Basis (Fin 2) ℤ N) (ρ : Φ.Ray)
@@ -182,6 +182,7 @@ variable {X Y : Scheme} [X.Over (Spec (.of k₀))] [Y.Over (Spec (.of k₀))]
     (Y ↘ Spec (.of k₀)).smoothLocus}
 
 include hu hw hAdjacent hPositive in
+variable [IsAlgClosed k₀] in
 /-- When a toric mutation descends through oriented conductor subdivisions, the
 descended boundary isomorphism preserves orientation, including on cycles with
 one or two components. -/
@@ -199,7 +200,7 @@ end TauCeti.Toric.Fan
 
 namespace TauCeti.Toric.Fan
 
-variable (K : Type) [Field K] [IsAlgClosed K] {N V : Type}
+variable (K : Type) [Field K] [IsSepClosed K] {N V : Type}
   [AddCommGroup N] [AddCommGroup V] [Module ℝ V] {i : N →+ V} {Φ : Fan i}
   (b : Basis (Fin 2) ℤ N) (ρ : Φ.Ray)
   (hOpp : hull ℝ {i (-ρ.primitiveGenerator)} ∈ Φ.cones) (c : Kˣ) (hΦ : Φ.IsRegular)

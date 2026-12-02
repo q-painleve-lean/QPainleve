@@ -166,11 +166,11 @@ theorem Ray.isIntegral_mutationTargetBlowup : IsIntegral (I₁).blowup := by
 include hOpp in
 /-- The projection of the original pivot blowup is a modification. -/
 theorem Ray.isModification_mutationSourceBlowupToBase : IsModification (I₀).blowupToBase :=
-  (I₀).isModification_blowupToBase (dense_source_pivot_compl K b ρ hOpp a)
+  (I₀).isModification_blowupToBase_of_dense_compl (dense_source_pivot_compl K b ρ hOpp a)
 
 /-- The projection of the opposite pivot blowup is a modification. -/
 theorem Ray.isModification_mutationTargetBlowupToBase : IsModification (I₁).blowupToBase :=
-  (I₁).isModification_blowupToBase (dense_target_pivot_compl K b ρ hOpp a)
+  (I₁).isModification_blowupToBase_of_dense_compl (dense_target_pivot_compl K b ρ hOpp a)
 
 /-- The global pivot blowup isomorphism resolves the elementary transformation as an
 equality of rational maps on the source blowup. -/
