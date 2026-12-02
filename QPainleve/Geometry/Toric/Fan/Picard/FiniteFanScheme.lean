@@ -10,7 +10,7 @@ public import Mathlib.LinearAlgebra.Quotient.Basic
 public import QPainleve.AlgebraicGeometry.CartierDivisor.Excision
 public import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
 public import QPainleve.Geometry.Toric.Fan.Boundary.Character
-public import QPainleve.Geometry.Toric.Fan.Picard.Basic
+public import QPainleve.Geometry.Toric.Fan.Picard.Affine
 
 /-!
 # The Picard group of a regular fan over a factorial coefficient ring

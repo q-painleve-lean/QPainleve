@@ -15,7 +15,7 @@ import QPainleve.AlgebraicGeometry.IdealSheaf.VanishingIdeal
 import QPainleve.Geometry.Toric.Fan.Boundary.Canonical
 import QPainleve.Geometry.Toric.Fan.Logarithmic.InternalBlowup
 import QPainleve.Geometry.Toric.Fan.Picard.Contraction.Marking
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Fan.Projectivity
 import QPainleve.SignedClusterModularGroup.Realization.Boundary
 
 /-!
@@ -230,7 +230,7 @@ private theorem exists_descended_numbering [PrestableFamily (E.subscheme ↘ Spe
     rw [← radical_comap_of_isOpenImmersion (E.comap U.toBase) e.hom, ← comap_comp, hrad]
   let : IsNoetherian X := isNoetherian_of_finiteType (X ↘ SpecC)
   let hF : R[d].IsEffectiveCartier := hR ▸ (hU.radical_comap_toBase hCart hN).1.comap e.hom
-  let hI := Q.fan.isEffectiveCartier_boundaryIdeal Q.regular Q.complete hrank
+  let hI := Q.fan.isEffectiveCartier_boundaryIdeal Q.regular Q.complete.nonempty_cones
   have hK := Fan.canonicalClass_internalBlowupTower b Q.rays centers[d] Q.regular hI hF
     (Q.fan.canonicalClass_boundaryIdeal Q.regular Q.complete b hI)
   let C₀ := isoB.mapNodalCycleNumbering Q.cycle

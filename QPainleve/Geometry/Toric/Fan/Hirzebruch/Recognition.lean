@@ -127,7 +127,7 @@ theorem exists_toric_of_quadric_boundary_complexity_zero (hzero : D.boundaryComp
       z.ker.comap f.hom = y.ker := hf ▸ Scheme.Hom.comap_ker_comp_of_isClosedImmersion y f.hom
   refine ⟨e, ?_, ?_⟩
   · rw [← comp_over q₀ S, reassoc_of% e₀, over g]
-  · rw [boundaryIdeal_eq_four_coordinate_fibers b hΦ hc r hr, hD']
+  · rw [boundaryIdeal_eq_four_coordinate_fibers b hΦ r hr, hD']
     simp only [comap_mul, ← comap_comp, e₀, e₁]
     simp only [comap_comp, hker u hg₀, hker u hg₁, hker v hk₀, hker v hk₁]
 

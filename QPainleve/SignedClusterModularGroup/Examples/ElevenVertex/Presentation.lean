@@ -15,7 +15,7 @@ import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.AlgebraicGeometry.Modules.Differentials.Restriction
 import QPainleve.Geometry.Toric.Fan.Boundary.InternalBlowup
 import QPainleve.Geometry.Toric.Fan.Boundary.Prestable
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Fan.Projectivity
 import TauCeti.AlgebraicGeometry.IdealSheaf.Extension
 
 /-!
@@ -168,7 +168,7 @@ theorem exists_eleven_vertex_toric_presentation :
   let : PrestableFamily ((((B[c]).map f).map g).subscheme ↘ S) := hpre
   have hB : B[c].IsEffectiveCartier :=
     isEffectiveCartier_internalBlowupBoundary b planeCenterRay hΦ c
-      ((Φ).isEffectiveCartier_boundaryIdeal hΦ hc (by simp))
+      ((Φ).isEffectiveCartier_boundaryIdeal hΦ (hc).nonempty_cones)
   have hcard := (Nat.card_congr (A.boundaryPrimeEquiv hB)).symm.trans (Nat.card_zmod 3)
   have hcard' := (Nat.card_congr (A'.boundaryPrimeEquiv hD)).symm.trans (Nat.card_zmod 1)
   rw [Nat.card_coe_set_eq] at hcard hcard'

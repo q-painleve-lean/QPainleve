@@ -5,11 +5,12 @@ Authors: The QPainleve contributors
 -/
 module
 
+import Mathlib.Analysis.Complex.Polynomial.Basic
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.PlanePivot
 public import QPainleve.Geometry.Toric.Fan.Boundary.RayPoint
 public import QPainleve.Geometry.Toric.Fan.Smooth
 
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Fan.Projectivity
 
 /-!
 # Greedy pivots on toric boundary components

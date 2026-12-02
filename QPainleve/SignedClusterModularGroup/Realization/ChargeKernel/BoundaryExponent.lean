@@ -11,7 +11,7 @@ public import QPainleve.SignedClusterModularGroup.Realization.Presentation
 import QPainleve.Algebra.Cluster.Word.Monomial
 import QPainleve.AlgebraicGeometry.Chow.Nef.Boundary
 import QPainleve.Geometry.Toric.Fan.Presentation.Genus
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Fan.Projectivity
 import QPainleve.SignedClusterModularGroup.Realization.Anticanonical
 import QPainleve.SignedClusterModularGroup.Realization.Endpoint.ConnectingWord
 import QPainleve.SignedClusterModularGroup.Realization.NodalFiber
@@ -192,8 +192,10 @@ theorem exponentEquiv_totalBoundaryExponent
   let := Q₁.prestable
   let := Q₀.neZero
   let := Q₁.neZero
-  let := Q₀.fan.isProjectiveOver_algebraicRealization_of_isComplete Q₀.regular Q₀.complete b₀
-  let := Q₁.fan.isProjectiveOver_algebraicRealization_of_isComplete Q₁.regular Q₁.complete b₁
+  let : Q₀.fan.algebraicRealization.IsProjectiveOver ℂ :=
+    Q₀.fan.isProjectiveOver_algebraicRealization_of_isComplete Q₀.regular Q₀.complete b₀
+  let : Q₁.fan.algebraicRealization.IsProjectiveOver ℂ :=
+    Q₁.fan.isProjectiveOver_algebraicRealization_of_isComplete Q₁.regular Q₁.complete b₁
   let := Q₀.smoothOfRelativeDimension_fan
   let := Q₁.smoothOfRelativeDimension_fan
   obtain ⟨c⟩ := nonempty_centerPoint C

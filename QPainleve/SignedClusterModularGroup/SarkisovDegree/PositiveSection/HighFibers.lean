@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+import Mathlib.Analysis.Complex.Polynomial.Basic
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Centres
 public import QPainleve.Geometry.Toric.Fan.Boundary.InternalCenter
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.Induction.SectionDegree
@@ -12,7 +13,7 @@ public import QPainleve.SignedClusterModularGroup.SarkisovDegree.PositiveSection
 
 import QPainleve.Geometry.Toric.Fan.Boundary.PlanePivot
 import QPainleve.Geometry.Toric.Fan.Hirzebruch.Corner
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Fan.Projectivity
 import QPainleve.SignedClusterModularGroup.SarkisovDegree.Pivots
 import QPainleve.SignedClusterModularGroup.SarkisovDegree.PositiveSection.Basic
 import QPainleve.SignedClusterModularGroup.SarkisovDegree.PositiveSection.PivotCount

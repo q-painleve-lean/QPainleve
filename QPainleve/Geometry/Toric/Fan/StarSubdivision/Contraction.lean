@@ -7,7 +7,7 @@ module
 
 public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Factorization
 public import QPainleve.Geometry.Toric.Fan.Boundary.SelfIntersection
-public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Boundary
+public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Complex
 
 import QPainleve.Geometry.Toric.Cone.Coordinates
 import QPainleve.Geometry.Toric.Fan.Boundary.Subdivision
@@ -86,12 +86,13 @@ theorem exists_iso_blowup_of_ray_self_intersection_neg_one
     exists_star_subdivision_of_ray_self_intersection_neg_one b hΦ hc r hself
   subst Φ
   have hN : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
-  obtain ⟨h₀, e, -, he, -⟩ := exists_iso_blowup_starSubdivisionAlong hΨ σ hN hσ
+  obtain ⟨h₀, e, he, hExc⟩ :=
+    Ψ.exists_iso_blowup_distinguishedPointHom_starSubdivisionAlong hΨ σ hN hσ
   let hsub := Ψ.starSubdivisionAlong_isSubdivision hΨ σ.property h₀
   have hr' : Ψ.starSubdivisionAlongRay hΨ σ.property h₀ = r := Subtype.ext (Subtype.ext hr)
   refine ⟨Ψ, hΨ, hΨc, σ, hσ, hsub, e, he, ?_,
     hsub.radical_comap_boundaryIdeal_of_iso hc.nonempty_cones hΨc.nonempty_cones _ e he⟩
   rw [← Scheme.IdealSheafData.comap_comp, he, ← hr']
-  exact comap_ker_distinguishedPointHom_eq_rayBoundaryIdeal hΨ σ h₀ hN hσ
+  exact hExc
 
 end TauCeti.Toric.Fan

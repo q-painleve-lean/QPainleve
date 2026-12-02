@@ -5,10 +5,12 @@ Authors: The QPainleve contributors
 -/
 module
 
+import QPainleve.Geometry.Toric.Fan.Boundary.Subdivision
+import Mathlib.Analysis.Complex.Polynomial.Basic
 public import QPainleve.Geometry.Toric.Fan.Boundary.SelfIntersection
 public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Factorization
 public import QPainleve.Geometry.Toric.Fan.Boundary.Ideal
-public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower
+public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Complex
 public import QPainleve.LinearAlgebra.Determinant.Dual
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Picard
@@ -18,7 +20,7 @@ import QPainleve.Geometry.Toric.Fan.Hirzebruch.Corner
 import QPainleve.Geometry.Toric.Fan.Picard.Rank
 import QPainleve.Geometry.Toric.Fan.Smooth
 import QPainleve.Geometry.Toric.Fan.StarSubdivision.FullCones
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Fan.Projectivity
 
 /-!
 # The four-corner subdivision of the quadric fan
@@ -317,8 +319,10 @@ theorem exists_four_vertex_octagon_blowup :
   obtain ⟨Ψ, hΨ, hcΨ, v, hpath, hv, hnext⟩ := exists_four_vertex_octagon_fan hΦ hc r hr
   let h := Fan.isSubdivision_of_starSubdivision_chain hpath
   have h₂ : finrank ℤ L = 2 := (finrank_eq_card_basis b₂).trans (Fintype.card_fin 2)
-  obtain ⟨n, Y, T, e, hT, he, hboundary, -⟩ :=
-    h.exists_toric_subdivision_blowup_tower hΦ hΨ hc.nonempty_cones h₂
+  obtain ⟨n, Y, T, e, hT, he⟩ :=
+    h.exists_algebraicRealization_blowup_tower hΦ hΨ hc.nonempty_cones h₂
+  have hboundary := h.radical_comap_boundaryIdeal_of_iso
+    (h.nonempty_cones_of_nonempty hc.nonempty_cones) hc.nonempty_cones T.toBase e he
   have hn := octagon_tower_length hΦ hc r hΨ hcΨ v hT.isClosedPointTower e
   subst n
   refine ⟨Φ, hΦ, hc, r, hr, Ψ, hΨ, hcΨ, v, h, Y, T, e, hT, he, hboundary, hv, hnext, ?_⟩

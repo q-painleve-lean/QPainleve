@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+import Mathlib.Analysis.Complex.Polynomial.Basic
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Ramification
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.Quadric.Basic
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.SectionContraction
@@ -12,7 +13,7 @@ public import QPainleve.SignedClusterModularGroup.SarkisovDegree.SectionContract
 import QPainleve.AlgebraicGeometry.Modules.Differentials.PoleIdeal
 import QPainleve.Geometry.Toric.Fan.Logarithmic.Subdivision
 import QPainleve.Geometry.Toric.Fan.Mutation.Tower
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Fan.Projectivity
 
 /-!
 # The one-center Sarkisov block from a quadric

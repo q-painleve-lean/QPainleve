@@ -68,16 +68,18 @@ theorem exists_boundaryDualGraphEdgeEquiv (p : ι → (C ↘ base).smoothLocus) 
       simpa only [f, Equiv.apply_symm_apply] using hz
     · rintro ⟨a, rfl⟩
       exact ⟨_, rfl, (hn _).mpr ((C).dualGraphEdgeEquiv p a).property⟩
+  have hcorner (σ : Φ.cones) (hσ : Nat.card (ToricRay σ.val) = 2) :=
+    (Φ.isNodeOfReducedBoundary_distinguishedPoint hΦ σ hdim hσ)
   choose g hg using fun (σ : {σ : Φ.cones // Nat.card (ToricRay σ.val) = 2}) ↦
-    (hnode _).mp (Φ.isNodeOfReducedBoundary_distinguishedPointHom hΦ σ.val hdim σ.property)
-  have hcone (x : X) (hx : (D).IsNodeOfReducedBoundary Φ.algebraicRealizationStructureMap x) :=
-    (Φ.isNodeOfReducedBoundary_iff_existsUnique_twoRayCone hΦ hc hdim).mp hx
+    (hnode _).mp (hcorner σ.val σ.property)
+  have hcone (z : X) (hz : (D).IsNodeOfReducedBoundary Φ.algebraicRealizationStructureMap z) :
+      ∃! σ : Φ.cones, Nat.card (ToricRay σ.val) = 2 ∧ Φ.distinguishedPointHom σ point = z := by
+    exact (Φ.isNodeOfReducedBoundary_boundaryIdeal_iff_existsUnique_twoRayCone hΦ hc hdim).mp hz
   refine ⟨Equiv.ofBijective g ⟨?_, ?_⟩, hg⟩
   · intro σ τ h
     have he : Φ.distinguishedPointHom τ.val point = Φ.distinguishedPointHom σ.val point :=
       (hg τ).symm.trans ((congrArg f h).symm.trans (hg σ))
-    obtain ⟨s, _, hs⟩ := hcone _ (Φ.isNodeOfReducedBoundary_distinguishedPointHom hΦ
-      σ.val hdim σ.property)
+    obtain ⟨s, _, hs⟩ := hcone _ (hcorner σ.val σ.property)
     exact Subtype.ext ((hs σ.val ⟨σ.property, rfl⟩).trans (hs τ.val ⟨τ.property, he⟩).symm)
   · intro a
     obtain ⟨σ, ⟨hσ, he⟩, -⟩ := hcone _ ((hnode (f a)).mpr ⟨a, rfl⟩)

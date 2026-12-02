@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Fan.Picard.StrictTransform
-public import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+public import QPainleve.Geometry.Toric.Fan.Projectivity
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation
 public import QPainleve.SignedClusterModularGroup.Realization.Tropical
 
@@ -193,7 +193,7 @@ theorem exists_nodal_model_of_internalBlowup
   have hN : Module.finrank ℤ N = 2 := (finrank_eq_card_basis b).trans (Fintype.card_fin 2)
   have hD : (D).IsEffectiveCartier :=
     Fan.isEffectiveCartier_internalBlowupBoundary b Q.rays Q.regular param[c]
-      (Q.fan.isEffectiveCartier_boundaryIdeal Q.regular Q.complete hN)
+      (Q.fan.isEffectiveCartier_boundaryIdeal Q.regular Q.complete.nonempty_cones)
   have hker : D[M] = D := MarkedSurface.ofBoundary_ker ..
   have hM : D[M].IsEffectiveCartier := hker.symm ▸ hD
   have htower : IsNodalBoundaryTower D[M] (M.surface ↘ S) (𝟙 M.surface)

@@ -8,7 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Curves.Node.NumberedPrime
 public import QPainleve.Geometry.Toric.Fan.Boundary.NumberedPrime
 public import QPainleve.Geometry.Toric.Fan.Boundary.Numbering
-public import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+public import QPainleve.Geometry.Toric.Fan.Projectivity
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Projective
 import QPainleve.AlgebraicGeometry.IdealSheaf.Image.Over
@@ -50,7 +50,8 @@ theorem exists_numbering_internalBlowup_of_cyclicRays
     let U := internalBlowupTower b s c
     let E := U.2.boundaryι.ker
     letI : U.1.Over S := ⟨U.2.toTower.toBase ≫ (Φ.algebraicRealization ↘ S)⟩
-    letI := Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
+    letI : Φ.algebraicRealization.IsProjectiveOver ℂ :=
+      Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
     letI := U.2.toTower.isNoetherian
     ∀ (hE : E.IsEffectiveCartier),
       ∃ (_ : PrestableFamily (D ↘ S)) (_ : PrestableFamily (E.subscheme ↘ S))

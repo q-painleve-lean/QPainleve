@@ -7,15 +7,16 @@ module
 
 public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Generators
 public import QPainleve.Geometry.Toric.Fan.ProjectiveSpace.Boundary
-public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Boundary
+public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Complex
 public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Factorization
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver
 
 import QPainleve.AlgebraicGeometry.Blowup.Isomorphism
-import QPainleve.AlgebraicGeometry.Blowup.Projective.Global
 import QPainleve.Geometry.Toric.Fan.Boundary.Subdivision
+import QPainleve.Geometry.Toric.Fan.Projectivity
 import QPainleve.Geometry.Toric.Cone.TwoDimensional
 import QPainleve.Geometry.Toric.Fan.TwoDimensional
+import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 
 /-!
 # Contracting the negative section of the toric Hirzebruch surface of index one
@@ -77,7 +78,6 @@ theorem exists_iso_blowup_projectivePlane_of_hirzebruchOne
   -- Keep the lattice frame of the plane fixed while replacing the source fan.
   generalize hL : Φ.lattice = hi at hσ heq hnew ⊢
   subst Φ
-  have hN : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
   let Ψ := projectiveSpace d hi
   let hΨ := isRegular_projectiveSpace d hi
   let σ := projectiveSpaceMaximalCone d hi none
@@ -85,7 +85,9 @@ theorem exists_iso_blowup_projectivePlane_of_hirzebruchOne
   let z := Ψ.distinguishedPointHom σ
   let p := z ≫ g.hom
   have hcenter : p.ker.comap g.hom = z.ker := z.comap_ker_comp_of_isClosedImmersion g.hom
-  obtain ⟨h₀, f, -, hf, -⟩ := Ψ.exists_iso_blowup_starSubdivisionAlong hΨ σ hN hσ
+  obtain ⟨h₀, f, hf, hExc⟩ :=
+    Ψ.exists_iso_blowup_distinguishedPointHom_starSubdivisionAlong hΨ σ
+      ((finrank_eq_card_basis d).trans (Fintype.card_fin 2)) hσ
   let hstar := Ψ.starSubdivisionAlong_isSubdivision hΨ σ.property h₀
   let u := Ψ.starSubdivisionAlongRay hΨ σ.property h₀
   let e := f ≪≫ blowupIso g hcenter.symm
@@ -98,7 +100,7 @@ theorem exists_iso_blowup_projectivePlane_of_hirzebruchOne
     simpa only [Scheme.Hom.comp_apply, finSuccEquiv_zero, eq_comm] using
       projectivePlaneIso_distinguishedPointHom_mem_basicOpen_iff d hi 0 j x
   · rw [hproj, comap_comp, hcenter]
-    exact Ψ.comap_ker_distinguishedPointHom_eq_rayBoundaryIdeal hΨ σ h₀ hN hσ
+    exact hExc
   · rw [hproj, comap_comp, projectivePlaneIso_comap_coordinateTriangle d hi ⟨σ⟩]
     exact hstar.radical_comap_boundaryIdeal hc.nonempty_cones ⟨σ⟩
 
@@ -123,11 +125,11 @@ theorem exists_blowup_projectivePlane_vertex_hirzebruchOne
           (Ψ.starSubdivisionAlongRay hΨ σ.property hσ) ∧
       b 0 = -projectiveSpaceGenerator d k := by
   intro Ψ hΨ σ Γ J
-  have hdim : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis d
   obtain ⟨hcard, b, hnew, hrays, hb⟩ := projectivePlane_vertex_starSubdivision_rays d hi k
-  obtain ⟨hσ, e, -, he, -⟩ := Ψ.exists_iso_blowup_starSubdivisionAlong hΨ σ hdim hcard
-  exact ⟨hσ, b, e, hrays, hnew, he,
-    he ▸ Ψ.comap_ker_distinguishedPointHom_eq_rayBoundaryIdeal hΨ σ hσ hdim hcard, hb⟩
+  obtain ⟨hσ, e, he, hExc⟩ :=
+    Ψ.exists_iso_blowup_distinguishedPointHom_starSubdivisionAlong hΨ σ
+      ((finrank_eq_card_basis d).trans (Fintype.card_fin 2)) hcard
+  exact ⟨hσ, b, e, hrays, hnew, he, he ▸ hExc, hb⟩
 
 /-- The star subdivision of the plane fan at any specified torus-fixed vertex
 has projective algebraic realization over `ℂ`. -/
@@ -138,15 +140,10 @@ theorem isProjectiveOver_projectivePlane_vertex_starSubdivision
     let σ := projectiveSpaceMaximalCone d hi k
     (Ψ.starSubdivisionAlong hΨ σ.property).algebraicRealization.IsProjectiveOver ℂ := by
   intro Ψ hΨ σ
-  obtain ⟨hσ, _, e, -, -, he, -, -⟩ := exists_blowup_projectivePlane_vertex_hirzebruchOne d hi k
-  let J := (Ψ.distinguishedPointHom σ).ker
-  let : J.blowup.Over S := ⟨J.blowupToBase ≫ Ψ.algebraicRealization ↘ S⟩
-  let : Ψ.algebraicRealization.IsProjectiveOver ℂ :=
-    Scheme.IsProjectiveOver.of_isClosedImmersion ℂ (projectiveSpaceToProj d hi)
-  let : J.blowup.IsProjectiveOver ℂ := J.isProjectiveOver_blowup_of_isNoetherianRing ℂ
-  let π := (Ψ.starSubdivisionAlong_isSubdivision hΨ σ.property hσ).toFanHom.algebraicMap
-  let : e.hom.IsOver S :=
-    ⟨((reassoc_of% he) (Ψ.algebraicRealization ↘ S)).trans (comp_over π S)⟩
-  exact Scheme.IsProjectiveOver.of_isClosedImmersion ℂ e.hom
+  have hσ := ne_bot_of_card_toricRay_eq_two (card_toricRay_projectiveSpaceMaximalCone d hi k)
+  exact (Ψ.starSubdivisionAlong hΨ σ.property).isProjectiveOver_algebraicRealization_of_isComplete
+    (Ψ.isRegular_starSubdivisionAlong hΨ σ.property)
+    ((Ψ.starSubdivisionAlong_isSubdivision hΨ σ.property hσ).isComplete_iff.mpr
+      (isComplete_projectiveSpace d hi)) d
 
 end TauCeti.Toric.Fan

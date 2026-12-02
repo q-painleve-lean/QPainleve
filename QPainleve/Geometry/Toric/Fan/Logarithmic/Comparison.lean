@@ -10,9 +10,10 @@ public import QPainleve.Geometry.Toric.Fan.Logarithmic.Morphism
 import QPainleve.AlgebraicGeometry.Morphisms.Modification.Birational
 import QPainleve.AlgebraicGeometry.Morphisms.Modification.IsoLocus
 import QPainleve.Geometry.Toric.Fan.Logarithmic.Subdivision
-import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower
+import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Modification
 import QPainleve.Geometry.Toric.Fan.Subdivision.FunctionField
 import QPainleve.Geometry.Toric.Fan.TwoDimensional
+import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
 
 /-!
 # Ordered logarithmic models over a toric subdivision

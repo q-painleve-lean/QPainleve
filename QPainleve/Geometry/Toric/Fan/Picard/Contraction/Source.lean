@@ -18,7 +18,7 @@ import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.AlgebraicGeometry.IdealSheaf.ClosedImmersion
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.Geometry.Toric.Fan.Smooth
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Fan.Projectivity
 
 /-!
 # The ordered source contraction of a root-free toric presentation
@@ -145,7 +145,7 @@ theorem exists_toric_contraction_of_root_free_presentation
       let M := Fan.internalBlowupTower b s c
       let H := Fan.isClosedPointTower_internalBlowupTower b s c
       let : LocallyOfFinitePresentation (I.subschemeι ≫ Φ.algebraicRealizationStructureMap) :=
-        (Φ.atWorstNodalOfRelativeDimensionOne_boundary hΦ hc rankTwo).syntomic
+        (Φ.atWorstNodalOfRelativeDimensionOne_boundaryIdeal hΦ hc rankTwo).syntomic
           |>.locallyOfFinitePresentation
       ∃ a : Y ≅ M.1,
         a.hom ≫ M.2.toTower.toBase ≫ Φ.algebraicRealizationStructureMap = T.toBase ≫ g(X) ∧
@@ -163,7 +163,7 @@ theorem exists_toric_contraction_of_root_free_presentation
   let : Smooth g(X) := SmoothOfRelativeDimension.smooth 2 _
   let : IsIntegral X := hRat.isIntegral_of_smooth
   let : LocallyOfFinitePresentation (I.subschemeι ≫ Φ.algebraicRealizationStructureMap) :=
-    (Φ.atWorstNodalOfRelativeDimensionOne_boundary hΦ hc rankTwo).syntomic
+    (Φ.atWorstNodalOfRelativeDimensionOne_boundaryIdeal hΦ hc rankTwo).syntomic
       |>.locallyOfFinitePresentation
   have hrootX : RootFree(X, D) := by
     rw [← Chow.exists_realPrimeDivisorClass_self_eq_neg_two_iff ℂ hD hcan]

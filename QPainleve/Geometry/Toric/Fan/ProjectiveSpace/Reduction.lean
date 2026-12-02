@@ -17,7 +17,7 @@ import QPainleve.AlgebraicGeometry.IdealSheaf.Boundary.Cycle
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Picard
 import QPainleve.Geometry.Toric.Fan.Hirzebruch.Corner
 import QPainleve.Geometry.Toric.Fan.Smooth
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Fan.Projectivity
 import TauCeti.AlgebraicGeometry.Noetherian
 
 /-!

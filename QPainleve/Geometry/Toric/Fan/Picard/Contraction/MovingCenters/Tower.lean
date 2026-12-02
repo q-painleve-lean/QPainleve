@@ -27,7 +27,7 @@ import QPainleve.Geometry.Toric.Fan.Boundary.Prestable
 import QPainleve.Geometry.Toric.Fan.Logarithmic.InternalBlowup
 import QPainleve.Geometry.Toric.Fan.Picard.Contraction.Boundary
 import QPainleve.Geometry.Toric.Fan.Rationality
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Fan.Projectivity
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
 import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
 import TauCeti.AlgebraicGeometry.Morphisms.Smooth.Regular
@@ -114,7 +114,7 @@ private def centerSurface (c : Fin r → ℂˣ) : NodalAnticanonicalSurface := b
   let hT := isClosedPointTower_internalBlowupTower b s c
   let : SmoothOfRelativeDimension 2 (Y[c] ↘ S) := hT.smoothOfRelativeDimension (Z ↘ S)
   let : Scheme.IsRationalOver (Z ↘ S) := Φ.isRationalOver_of_isComplete hΦ hc b
-  let hBase := Φ.isEffectiveCartier_boundaryIdeal hΦ hc rankTwo
+  let hBase := Φ.isEffectiveCartier_boundaryIdeal hΦ hc.nonempty_cones
   let hB := isEffectiveCartier_internalBlowupBoundary b s hΦ c hBase
   exact
     { surface := Y[c]

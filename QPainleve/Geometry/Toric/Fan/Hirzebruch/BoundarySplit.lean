@@ -11,7 +11,7 @@ public import QPainleve.Geometry.Toric.Fan.Hirzebruch.Anticanonical
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import QPainleve.Geometry.Toric.Fan.Ruling.Hirzebruch.Fiber
 import QPainleve.Geometry.Toric.Fan.Ruling.Hirzebruch.SplitBundle
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Fan.Projectivity
 
 /-!
 # Split presentations of complexity-zero Hirzebruch boundaries

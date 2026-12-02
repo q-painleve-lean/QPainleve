@@ -21,7 +21,7 @@ import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.PoleIdeal
 import QPainleve.AlgebraicGeometry.Morphisms.Modification.Birational
 import QPainleve.Geometry.Toric.Fan.Boundary.Node
 import QPainleve.Geometry.Toric.Fan.StarSubdivision.Picard.Resolution
-import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower
+import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Modification
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
 
 /-!
@@ -80,7 +80,7 @@ private theorem absent_corner_nodal_refinement
     IsNodalBoundaryTower D (T.toBase ≫ f[Φ]) (𝟙 Y)
       (.snoc .nil ((I[σ]).comap T.toBase)) := by
   have hcard := Φ.card_toricRay_eq_two_of_ray_ne_of_le hΦ rankTwo(b) hne hρ hτ
-  have hnode := Φ.isNodeOfReducedBoundary_distinguishedPointHom hΦ σ rankTwo(b) hcard
+  have hnode := Φ.isNodeOfReducedBoundary_distinguishedPoint hΦ σ rankTwo(b) hcard
   have h := hT.isNodeOfReducedBoundary_of_notMem_range_baseCenter hp hqp hnode hpole
   exact .snoc .nil q hq hI (by simpa only [toBase_nil, Category.id_comp, comap_id] using h)
 

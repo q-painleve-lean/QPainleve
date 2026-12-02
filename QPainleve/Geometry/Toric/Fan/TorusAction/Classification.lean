@@ -68,7 +68,7 @@ private theorem exists_totalBoundaryIso :
       q.hom ≫ ι = (P).subschemeι ≫ e.hom ∧
       q.hom ≫ (C ↘ base) = (P).subschemeι ≫ T.toBase ≫ f := by
   have hdim := (Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)
-  have hnodal := Φ.atWorstNodalOfRelativeDimensionOne_boundary hΦ hc hdim
+  have hnodal := Φ.atWorstNodalOfRelativeDimensionOne_boundaryIdeal hΦ hc hdim
   have : IsReduced C := hnodal.isReduced
   let j := ι ≫ e.inv
   have hj : j.ker = (ι).ker.comap e.hom :=
@@ -120,7 +120,7 @@ private theorem toricPresentationCharacterHom_fixes_branches (z : Chars)
     toIsProper := inferInstance
     toGeometricallyConnected := hbase.symm ▸ Φ.geometricallyConnected_boundary hΦ hc hdim
     atWorstNodalOfRelativeDimensionOne :=
-      hbase.symm ▸ Φ.atWorstNodalOfRelativeDimensionOne_boundary hΦ hc hdim }
+      hbase.symm ▸ (Φ.atWorstNodalOfRelativeDimensionOne_boundaryIdeal hΦ hc hdim) }
   obtain ⟨a, ⟨haOver, ha, haBranch⟩, -⟩ :=
     existsUnique_boundaryIso_of_internalBlowupPicardBoundaryAut b s hΦ hc u
   have hge : g.hom ≫ e.hom = e.hom ≫ u.val.asIso.hom := by simp [g]

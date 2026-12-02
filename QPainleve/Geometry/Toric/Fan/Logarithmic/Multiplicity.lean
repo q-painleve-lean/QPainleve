@@ -66,7 +66,7 @@ theorem sum_base_orders_le_ray_degree {Y : Scheme} {n : ℕ} {T : BlowupTower X 
     d₂ ▸ Φ.smoothOfRelativeDimension_algebraicRealizationStructureMap hΦ
   let C := Φ.rayBoundaryIdeal hΦ ρ
   let hC := Φ.isEffectiveCartier_rayBoundaryIdeal hΦ ρ
-  let hD := Φ.isEffectiveCartier_boundaryIdeal hΦ hc d₂
+  let hD := Φ.isEffectiveCartier_boundaryIdeal hΦ hc.nonempty_cones
   have hDC : D ≤ C := Φ.boundaryIdeal_le_rayBoundaryIdeal ρ hΦ
   let : C.subscheme.IsProjectiveOver ℂ :=
     Scheme.IsProjectiveOver.of_isClosedImmersion ℂ C.subschemeι

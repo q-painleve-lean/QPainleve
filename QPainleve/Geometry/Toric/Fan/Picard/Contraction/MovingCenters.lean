@@ -16,7 +16,7 @@ import QPainleve.Geometry.Toric.Fan.Boundary.InternalBlowup
 import QPainleve.Geometry.Toric.Fan.Logarithmic.InternalBlowup
 import QPainleve.Geometry.Toric.Fan.Picard.StrictTransform
 import QPainleve.Geometry.Toric.Fan.Rationality
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Fan.Projectivity
 
 /-!
 # Nodal contractions after moving internal centers
@@ -166,7 +166,7 @@ theorem exists_matching_nodal_boundary_blowdown
   let : IsIntegral Y[d] := isIntegral_internalBlowupTower b s d hΦ
   let : Y[d].IsProjectiveOver ℂ := (T[d]).isProjectiveOver ℂ
   let : SmoothOfRelativeDimension 2 (Y[d] ↘ S) := (hT[d]).smoothOfRelativeDimension (Z ↘ S)
-  let hBase := Φ.isEffectiveCartier_boundaryIdeal hΦ hc rankTwo
+  let hBase := Φ.isEffectiveCartier_boundaryIdeal hΦ hc.nonempty_cones
   let hB := isEffectiveCartier_internalBlowupBoundary b s hΦ d hBase
   have hcan : LineBundleClass.mk hB.toInvertibleSheaf = K[Y[d]] :=
     canonicalClass_internalBlowupTower b s d hΦ hBase hB

@@ -23,7 +23,7 @@ import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Picard
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Integral
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Smooth
 import QPainleve.Geometry.Toric.Fan.StarSubdivision.ClosedPoint
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Fan.Projectivity
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
 import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
 

@@ -35,7 +35,7 @@ import QPainleve.Geometry.Toric.Fan.Boundary.Prestable
 import QPainleve.Geometry.Toric.Fan.Boundary.StrictTransform
 import QPainleve.Geometry.Toric.Fan.Logarithmic.InternalBlowup
 import QPainleve.Geometry.Toric.Fan.ProjectiveSpace.Canonical
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Fan.Projectivity
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.TensorProduct
 import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
@@ -115,7 +115,7 @@ private theorem subschemeIso_planeBlowup_boundary (c : Fin 11 → ℂˣ) :
 ordered plane blowup. -/
 theorem mk_toInvertibleSheaf_planeBlowup_boundary (c : Fin 11 → ℂˣ)
     (hB : (B(c)).IsEffectiveCartier) : LineBundleClass.mk hB.toInvertibleSheaf = K(Y(c)) := by
-  let hD := (Φ).isEffectiveCartier_boundaryIdeal hΦ hc (by simp)
+  let hD := (Φ).isEffectiveCartier_boundaryIdeal hΦ (hc).nonempty_cones
   let : IsNoetherian Plane := isNoetherian_of_finiteType (Plane ↘ S)
   let : (T(c)).toBase.IsOver S := ⟨rfl⟩
   let hR := (hT(c)).isEffectiveCartier_ramificationIdealSheafToBase ℂ
@@ -232,7 +232,7 @@ theorem exists_first_boundary_contraction (c : Fin 11 → ℂˣ) :
   have hRat := hBir.symm.isRationalOver s (Y(c) ↘ S)
   let hB : (B(c)).IsEffectiveCartier :=
     Fan.isEffectiveCartier_internalBlowupBoundary b planeCenterRay hΦ c
-      ((Φ).isEffectiveCartier_boundaryIdeal hΦ hc (by simp))
+      ((Φ).isEffectiveCartier_boundaryIdeal hΦ (hc).nonempty_cones)
   let hPre := prestableFamily_planeBlowup_boundary c
   let : PrestableFamily ((B(c)).subscheme ↘ S) := hPre
   obtain ⟨A⟩ := exists_planeBlowup_boundary_numbering c
@@ -325,7 +325,7 @@ private theorem classIntersectionNumber_second_canonical (c : Fin 11 → ℂˣ)
     Chow.classIntersectionNumber ℂ (Y(c)) (class[h₁] * class[h₀]) (K(Y(c))) = -1 := by
   let hB : (B(c)).IsEffectiveCartier :=
     Fan.isEffectiveCartier_internalBlowupBoundary b planeCenterRay hΦ c
-      ((Φ).isEffectiveCartier_boundaryIdeal hΦ hc (by simp))
+      ((Φ).isEffectiveCartier_boundaryIdeal hΦ (hc).nonempty_cones)
   let F := Chow.intersectionBilinForm ℂ (Y(c))
   have hK : Additive.ofMul (K(Y(c))) = -(∑ j : Fin 3, L(c, j)) := by
     rw [← planeBlowup_boundary_class c hB, ofMul_inv, neg_neg,
@@ -552,7 +552,7 @@ private theorem pullback_final_boundary_class
     Additive.ofMul (pullback (f ≫ g) class[hF]) = weightedBoundaryClass c := by
   let hB : (B(c)).IsEffectiveCartier :=
     Fan.isEffectiveCartier_internalBlowupBoundary b planeCenterRay hΦ c
-      ((Φ).isEffectiveCartier_boundaryIdeal hΦ hc (by simp))
+      ((Φ).isEffectiveCartier_boundaryIdeal hΦ (hc).nonempty_cones)
   have hProd := TauCeti.isEffectiveCartier_mul hD hE
   have h : pullback g class[hF] = class[hD] * class[hE] := by
     rw [pullback_inv, hF.pullback_mk_toInvertibleSheaf (hTot₁.symm ▸ hProd),

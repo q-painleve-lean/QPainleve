@@ -22,7 +22,7 @@ projected point on the toric surface.
 
 public section
 
-open AlgebraicGeometry Module PointedCone
+open AlgebraicGeometry CategoryTheory Module PointedCone
 open Scheme.IdealSheafData
 
 namespace TauCeti.Toric.Fan
@@ -51,7 +51,7 @@ theorem mem_support_rayBoundaryIdeal_iff (ρ : Φ.Ray) {p : Φ.algebraicRealizat
   · intro hmem
     by_cases hn : D.IsNodeOfReducedBoundary Φ.algebraicRealizationStructureMap p
     · obtain ⟨σ, ⟨hσ, hpoint⟩, -⟩ :=
-        (Φ.isNodeOfReducedBoundary_iff_existsUnique_twoRayCone hΦ hc rankTwo).mp hn
+        (Φ.isNodeOfReducedBoundary_boundaryIdeal_iff_existsUnique_twoRayCone hΦ hc rankTwo).mp hn
       exact Or.inr ⟨σ, hσ, (Φ.distinguishedPoint_mem_support_rayBoundaryIdeal_iff hΦ σ ρ).mp
         (hpoint.symm ▸ hmem), hpoint.symm⟩
     · have hD : p ∈ D.support :=

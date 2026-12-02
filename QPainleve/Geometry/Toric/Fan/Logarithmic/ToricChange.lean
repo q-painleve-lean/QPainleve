@@ -190,7 +190,10 @@ theorem exists_nodal_resolution_of_toric_change_of_boundary_comap_eq
       (Ξ.boundaryIdeal inferInstance).subschemeι ≫ s[Ξ] := by
     rw [reassoc_of% hd, ← hfOver, reassoc_of% he, WithBoundary.boundaryι_toBase_assoc,
       H.toFanHom.algebraicMap_comp_algebraicRealizationStructureMap]
-  have hNΞ := Ξ.atWorstNodalOfRelativeDimensionOne_boundary hΞ (H.isComplete_iff.mpr hcΦ) hN
+  let hcΞ := H.isComplete_iff.mpr hcΦ
+  let DΞ := Ξ.boundaryIdeal hcΞ.nonempty_cones
+  have hNΞ : AtWorstNodalOfRelativeDimensionOne (DΞ.subschemeι ≫ s[Ξ]) :=
+    Ξ.atWorstNodalOfRelativeDimensionOne_boundaryIdeal hΞ hcΞ hN
   have hND := hNΞ.comp_of_etale d.inv
   rw [← hdOver, Iso.inv_hom_id_assoc] at hND
   let : SmoothOfRelativeDimension 2 s(X[Φ]) :=

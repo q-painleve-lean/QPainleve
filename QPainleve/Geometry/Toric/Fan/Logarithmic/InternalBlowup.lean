@@ -177,7 +177,7 @@ theorem exists_internalBlowupLogarithmicProjection (hΦ : Φ.IsRegular) (hc : Φ
   have hram := hT.comap_ramificationIdealSheafToBase ℂ e (f := g) rfl
   have ht := congrArg (fun I : (U).1.IdealSheafData ↦ I.comap e.hom)
     (comap_boundaryIdeal_internalBlowupTower b s c hΦ
-      (Φ.isEffectiveCartier_boundaryIdeal hΦ hc rankTwo))
+      (Φ.isEffectiveCartier_boundaryIdeal hΦ hc.nonempty_cones))
   simpa only [g, comap_mul, ← comap_comp, ← hpole, hram] using ht
 
 end TauCeti.Toric.Fan

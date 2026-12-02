@@ -5,11 +5,10 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.IdealSheaf.Basic
 public import Mathlib.RingTheory.RegularLocalRing.Defs
 public import QPainleve.AlgebraicGeometry.OrderOfVanishing.Base
+public import QPainleve.Geometry.Toric.BaseChange.Boundary.Basic
 public import QPainleve.Geometry.Toric.Fan.FunctionField
-public import QPainleve.Geometry.Toric.Fan.Boundary.Ray.GenericPoint
 public import QPainleve.Geometry.Toric.Fan.Ray
 public import TauCeti.AlgebraicGeometry.Scheme.CodimensionOnePoint
 public import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex
@@ -522,3 +521,39 @@ theorem range_rayBoundaryPoint (Φ : Fan i) (hΦ : Φ.IsRegular) (h₀ : Nonempt
 end Fan
 
 end TauCeti.Toric
+
+namespace TauCeti.Toric.Fan
+
+variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V] {i : N →+ V}
+
+/-- The comparison of fan realizations carries the reduced toric boundary to the reduced
+boundary. -/
+theorem comap_boundaryIdeal_finiteFanSchemeComplexIso
+    (Φ : Fan i) (h₀ : Nonempty Φ.cones) :
+    (Φ.boundaryIdeal h₀).comap Φ.finiteFanSchemeComplexIso.hom =
+    Φ.toricBoundaryIdeal ℂ h₀ := by
+  rw [Φ.boundaryIdeal_def, Scheme.IdealSheafData.comap_vanishingIdeal_of_isOpenImmersion,
+    Φ.toricBoundaryIdeal_def ℂ h₀]
+  congr 1
+  apply SetLike.coe_injective
+  change (Φ.finiteFanSchemeComplexIso.hom ⁻¹' Set.range (Φ.denseTorusι h₀))ᶜ = _
+  rw [Φ.denseTorusι_eq_affineToricChartι h₀ (Φ.bot_mem h₀.some.property),
+    ← Φ.finiteFanSchemeComplexIso_hom_image_range_affineChartι,
+    Set.preimage_image_eq _ Φ.finiteFanSchemeComplexIso.hom.isOpenEmbedding.injective]
+  rfl
+
+/-- The inverse fan comparison pulls back the reduced torus complement. -/
+theorem comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv
+    (Φ : Fan i) (h₀ : Nonempty Φ.cones) :
+    (Φ.toricBoundaryIdeal ℂ h₀).comap Φ.finiteFanSchemeComplexIso.inv = Φ.boundaryIdeal h₀ := by
+  rw [← Φ.comap_boundaryIdeal_finiteFanSchemeComplexIso h₀, ← Scheme.IdealSheafData.comap_comp,
+    Iso.inv_hom_id, Scheme.IdealSheafData.comap_id]
+
+/-- The reduced boundary of a nonempty regular fan in its complex realization is Cartier. -/
+theorem isEffectiveCartier_boundaryIdeal (Φ : Fan i) (hΦ : Φ.IsRegular)
+    (h₀ : Nonempty Φ.cones) : (Φ.boundaryIdeal h₀).IsEffectiveCartier := by
+  let : Nonempty Φ.cones := h₀
+  rw [← Φ.comap_toricBoundaryIdeal_finiteFanSchemeComplexIso_inv h₀]
+  exact (Φ.isEffectiveCartier_toricBoundaryIdeal ℂ hΦ).comap Φ.finiteFanSchemeComplexIso.inv
+
+end TauCeti.Toric.Fan

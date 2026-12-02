@@ -14,7 +14,7 @@ import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.PoleIdeal
 import QPainleve.AlgebraicGeometry.Modules.Differentials.PoleIdeal
 import QPainleve.Geometry.Toric.Fan.Boundary.Node
 import QPainleve.Geometry.Toric.Fan.Boundary.Subdivision
-import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower
+import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Complex
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Subtraction
 
 /-!
@@ -63,11 +63,11 @@ theorem IsSubdivision.comap_boundaryIdeal_eq_mul_ramificationIdealSheaf
     hN ▸ Ω.smoothOfRelativeDimension_algebraicRealizationStructureMap hΩ
   let : Smooth s[Φ] := SmoothOfRelativeDimension.smooth 2 _
   let : IsNoetherian X[Φ] := isNoetherian_of_finiteType s[Φ]
-  obtain ⟨n, Y, T, e, hT, he, -, -⟩ :=
-    H.exists_toric_subdivision_blowup_tower hΦ hΩ hc.nonempty_cones hN
+  obtain ⟨_, _, T, e, hT, he⟩ :=
+    H.exists_algebraicRealization_blowup_tower hΦ hΩ hc.nonempty_cones hN
   have h := hT.comap_eq_radical_mul_ramificationIdealSheaf_of_iso (k := ℂ)
-    (Φ.isEffectiveCartier_boundaryIdeal hΦ hc hN)
-    (Φ.atWorstNodalOfRelativeDimensionOne_boundary hΦ hc hN) e π[H] he
+    (Φ.isEffectiveCartier_boundaryIdeal hΦ hc.nonempty_cones)
+    (Φ.atWorstNodalOfRelativeDimensionOne_boundaryIdeal hΦ hc hN) e π[H] he
   rwa [H.radical_comap_boundaryIdeal inferInstance inferInstance] at h
 
 /-- The ramification ideal of a regular toric surface subdivision is effective Cartier. -/
@@ -81,8 +81,8 @@ theorem IsSubdivision.isEffectiveCartier_ramificationIdealSheaf
   let : Nonempty Ω.cones := H.nonempty_cones_of_nonempty hc.nonempty_cones
   let : Smooth s[Ω] := (Ω.smoothOfRelativeDimension_algebraicRealizationStructureMap hΩ).smooth
   let hcΩ := H.isComplete_iff.mpr hc
-  have hD := Ω.isEffectiveCartier_boundaryIdeal hΩ hcΩ hN
-  have hTotal := (Φ.isEffectiveCartier_boundaryIdeal hΦ hc hN).comap_of_isDominant π[H]
+  have hD := Ω.isEffectiveCartier_boundaryIdeal hΩ hcΩ.nonempty_cones
+  have hTotal := (Φ.isEffectiveCartier_boundaryIdeal hΦ hc.nonempty_cones).comap_of_isDominant π[H]
   have h := H.comap_boundaryIdeal_eq_mul_ramificationIdealSheaf hΦ hΩ hc hN
   rw [h, mul_comm] at hTotal
   simpa only [hD.mul_colon_cancel_right] using

@@ -9,7 +9,7 @@ public import QPainleve.SignedClusterModularGroup.Realization.MarkedComparison
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation
 
 import QPainleve.Geometry.Toric.Fan.Picard.Contraction.ChargeKernel
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Fan.Projectivity
 import QPainleve.SignedClusterModularGroup.Realization.NodalFiber
 import QPainleve.SignedClusterModularGroup.Realization.Presentation.Boundary
 
@@ -158,7 +158,8 @@ noncomputable def HasNodalModel.chargeKernelEquiv (h : Q.HasNodalModel c M)
     Orth[d] ≃ₗ[ℤ] (Fan.rayChargeMap Q.rays).ker := by
   let := Q.prestable
   let := Q.neZero
-  let := Q.fan.isProjectiveOver_algebraicRealization_of_isComplete Q.regular Q.complete b
+  let : Q.fan.algebraicRealization.IsProjectiveOver ℂ :=
+    Q.fan.isProjectiveOver_algebraicRealization_of_isComplete Q.regular Q.complete b
   let := Q.smoothOfRelativeDimension_fan
   let : M.surface.IsProjectiveOver ℂ := M.projective
   let : SmoothOfRelativeDimension 2 (M.surface ↘ S) := M.smooth

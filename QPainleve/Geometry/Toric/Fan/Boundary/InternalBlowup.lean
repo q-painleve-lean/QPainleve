@@ -71,6 +71,6 @@ theorem atWorstNodalOfRelativeDimensionOne_internalBlowupBoundary (c : Fin r →
     (P := @AtWorstNodalOfRelativeDimensionOne) e.hom _).mp
   have he : e.hom ≫ (B[c]).subschemeι = j := Scheme.Hom.toImage_imageι j
   rw [← Category.assoc, he, hj]
-  exact Φ.atWorstNodalOfRelativeDimensionOne_boundary hΦ hc rankTwo
+  exact Φ.atWorstNodalOfRelativeDimensionOne_boundaryIdeal hΦ hc rankTwo
 
 end TauCeti.Toric.Fan

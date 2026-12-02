@@ -9,7 +9,8 @@ public import QPainleve.Geometry.Toric.Fan.Logarithmic.Endpoint
 public import QPainleve.Geometry.Toric.Fan.Logarithmic.Word.Path
 
 import QPainleve.Geometry.Toric.Fan.Logarithmic.Evaluation
-import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower
+import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Modification
+import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
 
 /-!
 # Cluster words between specified ordered toric models

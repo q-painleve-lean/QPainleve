@@ -5,23 +5,19 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.IdealSheaf.Functorial
 public import QPainleve.Geometry.Toric.BaseChange.FunctionField
-public import QPainleve.Geometry.Toric.BaseChange.Point
 public import QPainleve.Geometry.Toric.Fan.Boundary.Ray.GenericPoint
-public import TauCeti.AlgebraicGeometry.Blowup.StrictTransform
 public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Basic
 public import TauCeti.AlgebraicGeometry.IdealSheaf.VanishingIdeal
 
 import Mathlib.Algebra.BigOperators.Associated
-import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Reduced
 import QPainleve.AlgebraicGeometry.IdealSheaf.Restriction
 import QPainleve.AlgebraicGeometry.IdealSheaf.VanishingIdeal
-import QPainleve.Geometry.Toric.BaseChange.Subfan
 import TauCeti.Algebra.Regular.SMul
 import TauCeti.AlgebraicGeometry.IdealSheaf.Comap
 import TauCeti.AlgebraicGeometry.IdealSheaf.Locality
 import TauCeti.AlgebraicGeometry.IdealSheaf.Product
+import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
 
 /-!
 # Boundary ideals of toric schemes
@@ -70,6 +66,17 @@ instance isReduced_toricBoundary (h₀ : Nonempty Φ.cones) :
   rw [toricBoundaryIdeal]
   dsimp only
   infer_instance
+
+/-- A nonzero cone's distinguished section over a field lies in the toric boundary. -/
+theorem toricBoundaryIdeal_le_ker_distinguishedSection (k : Type u) [Field k]
+    (σ : Φ.cones) (h₀ : σ.val ≠ ⊥) :
+    Φ.toricBoundaryIdeal k ⟨σ⟩ ≤ (Φ.distinguishedSection (R := k) σ).ker := by
+  rw [toricBoundaryIdeal_def]
+  apply vanishingIdeal_le_ker_of_range_subset
+  rintro _ ⟨x, rfl⟩ hx
+  have hle := (Φ.distinguishedSection_mem_range_affineChartι_iff (R := k) σ
+    ⟨⊥, Φ.bot_mem σ.property⟩ x).mp hx
+  exact h₀ (le_bot_iff.mp hle)
 
 variable [IsDomain R] [IsNoetherianRing R] (hΦ : Φ.IsRegular)
 
@@ -170,6 +177,24 @@ theorem isEffectiveCartier_rayDivisorIdeal (ρ : Φ.Ray) :
       simpa only [one_eq_top, Ideal.one_eq_top, equivOfIsAffine_symm_apply] using
         (map_one (equivOfIsAffine (X := affineChart R Φ.lattice σ.val)).symm).symm⟩
 
+/-- On a cone chart, the product of the fan's ray divisors restricts to the product
+of the chart's ray ideals, since every other ray contributes the unit ideal. -/
+theorem comap_prod_rayDivisorIdeal [Fintype Φ.Ray] (σ : Φ.cones) [Fintype (ToricRay σ.val)] :
+    (∏ ρ : Φ.Ray, Φ.rayDivisorIdeal R hΦ ρ).comap (Φ.affineChartι R σ) =
+      ∏ r : ToricRay σ.val, ofIdealTop
+        ((rayChartIdeal Φ.lattice (Φ.isToricCone σ.property) r R).map
+          (Scheme.ΓSpecIso (.of (affineChartRing R Φ.lattice σ.val))).inv.hom) := by
+  classical
+  let I (ρ : Φ.Ray) := (Φ.rayDivisorIdeal R hΦ ρ).comap (Φ.affineChartι R σ)
+  rw [comap_prod]
+  change ∏ ρ, I ρ = _
+  rw [← Finset.prod_filter_of_ne (p := fun ρ : Φ.Ray ↦ ρ.toCone ≤ σ)
+    (fun ρ _ hne ↦ not_not.mp fun h ↦ hne (Φ.comap_rayDivisorIdeal_eq_top R hΦ ρ σ h)),
+    Finset.prod_subtype (p := fun ρ : Φ.Ray ↦ ρ.toCone ≤ σ) (F := inferInstance) _ (by simp)]
+  refine Fintype.prod_equiv (Φ.rayEquiv σ) _ _ fun ρ ↦ ?_
+  rw [rayEquiv_apply]
+  exact Φ.comap_rayDivisorIdeal_eq_ofIdealTop R hΦ ρ σ ρ.property
+
 private theorem radical_comap_prod_rayDivisorIdeal [Fintype Φ.Ray] (σ : Φ.cones) :
     let J := (∏ ρ : Φ.Ray, Φ.rayDivisorIdeal R hΦ ρ).comap (Φ.affineChartι R σ)
     J.radical = J := by
@@ -183,30 +208,27 @@ private theorem radical_comap_prod_rayDivisorIdeal [Fintype Φ.Ray] (σ : Φ.con
   let a := ∏ r : ToricRay σ.val, _root_.MvPolynomial.X
     (R := AddMonoidAlgebra R (Fin l →₀ ℤ)) r
   let E := (equivOfIsAffine (X := affineChart R Φ.lattice σ.val)).toRingEquiv
-  let I (ρ : Φ.Ray) := (Φ.rayDivisorIdeal R hΦ ρ).comap j
-  have hprod : ∏ ρ, I ρ = ofIdealTop (Ideal.span {e.symm a}) := by
-    have hfilter := Finset.prod_filter_of_ne (s := Finset.univ) (f := I)
-      (p := fun ρ : Φ.Ray ↦ ρ.toCone ≤ σ)
-      (fun ρ _ hne ↦ not_not.mp fun h ↦ hne (Φ.comap_rayDivisorIdeal_eq_top R hΦ ρ σ h))
-    rw [← hfilter]
-    rw [Finset.prod_subtype (p := fun ρ : Φ.Ray ↦ ρ.toCone ≤ σ) (F := inferInstance) _ (by simp)]
+  have hprod :
+      (∏ ρ : Φ.Ray, Φ.rayDivisorIdeal R hΦ ρ).comap j =
+        ofIdealTop (Ideal.span {e.symm a}) := by
+    rw [Φ.comap_prod_rayDivisorIdeal R hΦ σ]
     apply E.injective
     change E _ = E (E.symm _)
     rw [map_prod, E.apply_symm_apply]
     simp only [a, map_prod, ← Ideal.prod_span_singleton]
-    refine Fintype.prod_equiv (Φ.rayEquiv σ) _ _ fun ρ ↦ ?_
-    rw [show I ρ = _ from Φ.comap_rayDivisorIdeal_eq_ofIdealTop R hΦ ρ σ ρ.property,
-      rayChartIdeal_eq_span_rayCoordinate _ _ _ _ hb, Ideal.map_span, Set.image_singleton]
+    apply Finset.prod_congr rfl
+    intro r _
+    rw [rayChartIdeal_eq_span_rayCoordinate _ _ _ _ hb, Ideal.map_span, Set.image_singleton]
     change E (E.symm _) = _
     rw [E.apply_symm_apply]
     congr 2
     apply e.injective
     rw [RingEquiv.apply_symm_apply]
     change affineChartRingEquivMvPolynomial Φ.lattice hσ hb R (g (g.symm _)) =
-      _root_.MvPolynomial.X (Φ.rayEquiv σ ρ)
-    rw [g.apply_symm_apply, affineChartRingEquivMvPolynomial_rayCoord, rayEquiv_apply]
+      _root_.MvPolynomial.X r
+    rw [g.apply_symm_apply, affineChartRingEquivMvPolynomial_rayCoord]
   change ((∏ ρ, Φ.rayDivisorIdeal R hΦ ρ).comap j).radical = _
-  rw [comap_prod, hprod]
+  rw [hprod]
   apply Scheme.IdealSheafData.ext_of_isAffine
   rw [radical_ideal]
   change (E (E.symm _)).radical = E (E.symm _)
@@ -258,62 +280,13 @@ theorem toricBoundaryIdeal_eq_prod_rayDivisorIdeal [Nonempty Φ.cones] [Fintype 
   rw [← hrad, ← vanishingIdeal_support, ← hs, vanishingIdeal_support]
   exact ((isReduced_subscheme_iff_radical_eq _).mp inferInstance).symm
 
+include hΦ in
+/-- The reduced toric boundary of a nonempty regular fan is effective Cartier. -/
+theorem isEffectiveCartier_toricBoundaryIdeal [Nonempty Φ.cones] :
+    (Φ.toricBoundaryIdeal R inferInstance).IsEffectiveCartier := by
+  classical
+  let := Fintype.ofFinite Φ.Ray
+  rw [Φ.toricBoundaryIdeal_eq_prod_rayDivisorIdeal R hΦ]
+  exact TauCeti.isEffectiveCartier_prod fun ρ _ ↦ Φ.isEffectiveCartier_rayDivisorIdeal R hΦ ρ
+
 end TauCeti.Toric.Fan
-
-namespace TauCeti.Toric
-
-namespace Fan.IsSubdivision
-
-universe u
-
-variable (R : Type u) [CommRing R] {N : Type u} {V : Type*} [AddCommGroup N]
-  [AddCommGroup V] [Module ℝ V] {i : N →+ V} {Φ Ψ : Fan i}
-  (h : Φ.IsSubdivision Ψ) (hΦ : Nonempty Φ.cones) (hΨ : Nonempty Ψ.cones)
-
-/-- Taking the reduced inverse image of the toric boundary gives the subdividing fan's boundary. -/
-theorem radical_comap_toricBoundaryIdeal :
-    ((Ψ.toricBoundaryIdeal R hΨ).comap (h.toFanHom.finiteFanSchemeHom R)).radical =
-      Φ.toricBoundaryIdeal R hΦ := by
-  rw [← vanishingIdeal_support]
-  conv_rhs => rw [toricBoundaryIdeal]
-  congr 1
-  apply SetLike.coe_injective
-  rw [support_comap, Closeds.coe_preimage, Ψ.support_toricBoundaryIdeal R,
-    Set.preimage_compl, h.preimage_range_affineChartι R
-      (Φ.bot_mem hΦ.some.property) (Ψ.bot_mem hΨ.some.property)]
-  rfl
-
-variable [IsDomain R] [IsNoetherianRing R]
-
-/-- The generic point of a surviving ray maps to the original ray point. -/
-theorem finiteFanSchemeHom_rayBoundaryChartPoint_liftRay
-    (hregΦ : Φ.IsRegular) (hregΨ : Ψ.IsRegular) (ρ : Ψ.Ray) :
-    h.toFanHom.finiteFanSchemeHom R (Φ.rayBoundaryChartPoint (R := R) hregΦ (h.liftRay ρ)).val =
-      (Ψ.rayBoundaryChartPoint (R := R) hregΨ ρ).val := by
-  have hchart : Φ.affineChartι R (h.liftRay ρ).toCone ≫ h.toFanHom.finiteFanSchemeHom R =
-      Ψ.affineChartι R ρ.toCone :=
-    h.affineChartι_comp_finiteFanSchemeHom R (h.ray_mem ρ) ρ.toCone.property
-  rw [Fan.coe_rayBoundaryChartPoint, ← Scheme.Hom.comp_apply, hchart,
-    Fan.coe_rayBoundaryChartPoint, h.liftRay_toToricRay]
-  rfl
-
-/-- A surviving ray whose generic point lies outside the blowup center defines the
-strict transform of its original ray divisor. -/
-theorem comap_ker_blowupMap_rayDivisorIdeal (hregΦ : Φ.IsRegular) (hregΨ : Ψ.IsRegular)
-    {I : (Ψ.finiteFanScheme R).IdealSheafData} (e : Φ.finiteFanScheme R ≅ I.blowup)
-    (he : e.hom ≫ I.blowupToBase = h.toFanHom.finiteFanSchemeHom R) (ρ : Ψ.Ray)
-    (hρ : (Ψ.rayBoundaryChartPoint (R := R) hregΨ ρ).val ∉ I.support) :
-    (I.blowupMap (Ψ.rayDivisorIdeal R hregΨ ρ).subschemeι).ker.comap e.hom =
-      Φ.rayDivisorIdeal R hregΦ (h.liftRay ρ) := by
-  let x := (Φ.rayBoundaryChartPoint (R := R) hregΦ (h.liftRay ρ)).val
-  have hx : I.blowupToBase (e.hom x) = (Ψ.rayBoundaryChartPoint (R := R) hregΨ ρ).val := by
-    rw [← Scheme.Hom.comp_apply, he]
-    exact h.finiteFanSchemeHom_rayBoundaryChartPoint_liftRay R hregΦ hregΨ ρ
-  have houtside : e.hom x ∉ ((I.comap I.blowupToBase).support : Set I.blowup) := by
-    rwa [support_comap, Closeds.coe_preimage, Set.mem_preimage, hx]
-  rw [Ψ.rayDivisorIdeal_def R, ← hx, I.ker_blowupMap_vanishingIdeal_closure_singleton _ houtside,
-    comap_vanishingIdeal_closure_singleton_apply, Φ.rayDivisorIdeal_def R]
-
-end Fan.IsSubdivision
-
-end TauCeti.Toric

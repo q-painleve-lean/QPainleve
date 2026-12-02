@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.ZeroComplexity
 public import QPainleve.Geometry.Toric.Fan.ProjectiveSpace.Recognition
-public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Transport
+public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Transport.Complex
 
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.SymmetricAlgebra
 import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
@@ -90,10 +90,10 @@ theorem exists_toric_of_projectivePlane_tower_boundaryComplexity_zero
   let hc := isComplete_projectiveSpace b hi
   obtain ⟨q, hq, hBq⟩ := exists_toric_of_projectivePlane_boundaryComplexity_zero
     b hi d.symm (B.map f).over_eq_subschemeι_comp C hD hcanD hzeroD
-  have hsupport := congrArg Scheme.IdealSheafData.support hBq
   obtain ⟨Ψ, hreg, hc', H, t, ht, htD⟩ :=
-    exists_toric_subdivision_of_nodal_boundary_tower_of_iso (isRegular_projectiveSpace b hi) hc
-      ((finrank_eq_card_basis b).trans (Fintype.card_fin 2)) hU q hq hsupport
+    Fan.exists_algebraicRealization_of_nodal_boundary_tower_of_iso
+      (isRegular_projectiveSpace b hi) hc ((finrank_eq_card_basis b).trans (Fintype.card_fin 2))
+      hU q hq (congrArg Scheme.IdealSheafData.support hBq)
   let r := t ≪≫ e.symm
   have hr : r.hom ≫ f = t.hom ≫ T.toBase := by
     simp only [r, Iso.trans_hom, Iso.symm_hom, ← he, Category.assoc, Iso.inv_hom_id_assoc]

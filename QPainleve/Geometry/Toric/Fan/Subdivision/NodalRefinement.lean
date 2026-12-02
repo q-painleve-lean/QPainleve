@@ -10,12 +10,14 @@ public import QPainleve.Geometry.Toric.Fan.Boundary.NodalPullback
 public import QPainleve.Geometry.Toric.Fan.Subdivision
 public import QPainleve.Geometry.Toric.Fan.Subdivision.InternalBlowup
 
+import QPainleve.Geometry.Toric.Fan.Boundary.Node
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import QPainleve.AlgebraicGeometry.Blowup.Pullback
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.IdealSheaf.Restriction
 import QPainleve.AlgebraicGeometry.IdealSheaf.VanishingIdeal
-import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower
+import QPainleve.Geometry.Toric.Fan.StarSubdivision.Complex
+import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Complex
 import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
 import TauCeti.AlgebraicGeometry.SchemeTheoreticImage.Basic
 
@@ -70,8 +72,8 @@ theorem IsSubdivision.exists_nodal_refinement_internalBlowupTower
   let A := model (h.liftRay ∘ ρ) c
   let B := model ρ c
   have hrank := (Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)
-  obtain ⟨m, Y, R, a, hR, ha, -, -⟩ :=
-    h.exists_toric_subdivision_blowup_tower hΨ hΦ hΨ₀ hrank
+  obtain ⟨m, _, R, a, hR, ha⟩ :=
+    h.exists_algebraicRealization_blowup_tower hΨ hΦ hΨ₀ hrank
   obtain ⟨Z, T, g, hT, hg⟩ :=
     Ψ.exists_isPullback_nodalBoundaryTower_internalBlowupTower hR b ρ c
   obtain ⟨g', hg', hb, -⟩ := h.exists_isPullback_internalBlowupTower b ρ c
@@ -154,7 +156,7 @@ private theorem exists_pointBlowup_internalBlowupTower_of_node
     (isNodeOfReducedBoundary_iff_of_isReduced _ _ _).mpr ⟨q, rfl, hq⟩
   have hdim := (Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)
   obtain ⟨σ, ⟨hσ, hx⟩, -⟩ :=
-    (Φ.isNodeOfReducedBoundary_iff_existsUnique_twoRayCone hΦ hc hdim).mp hnode
+    (Φ.isNodeOfReducedBoundary_boundaryIdeal_iff_existsUnique_twoRayCone hΦ hc hdim).mp hnode
   let v := Φ.distinguishedPointHom σ
   let K := v.ker
   have hv : IsClosedImmersion v := Φ.isClosedImmersion_distinguishedPointHom σ
@@ -172,7 +174,8 @@ private theorem exists_pointBlowup_internalBlowupTower_of_node
     rw [v.ker_eq_ker_fromSpecResidueField, hx,
       Scheme.support_ker_fromSpecResidueField_of_isClosed hcq]
     exact Set.singleton_subset_iff.mpr hiso
-  obtain ⟨h₀, d, -, hd, -⟩ := Φ.exists_iso_blowup_starSubdivisionAlong hΦ σ hdim hσ
+  obtain ⟨h₀, d, hd, -⟩ :=
+    Φ.exists_iso_blowup_distinguishedPointHom_starSubdivisionAlong hΦ σ hdim hσ
   let Ψ := Φ.starSubdivisionAlong hΦ σ.property
   let H := Φ.starSubdivisionAlong_isSubdivision hΦ σ.property h₀
   let : Nonempty Ψ.cones := H.nonempty_cones_of_nonempty hc.nonempty_cones

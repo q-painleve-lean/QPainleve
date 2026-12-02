@@ -9,6 +9,7 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.Ramification
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Picard
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.OppositeSection
 
+import QPainleve.AlgebraicGeometry.Blowup.Point.Fiber
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.Modules.Differentials.PoleIdeal
 import QPainleve.AlgebraicGeometry.Morphisms.Modification.Birational
@@ -16,7 +17,7 @@ import QPainleve.Geometry.Toric.Fan.Boundary.Subdivision
 import QPainleve.Geometry.Toric.Fan.Logarithmic.Subdivision
 import QPainleve.Geometry.Toric.Fan.Mutation.Tower
 import QPainleve.Geometry.Toric.Fan.Picard.Homaloidal
-import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower
+import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Modification
 import QPainleve.SignedClusterModularGroup.SarkisovDegree.ToricLink
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
 
@@ -129,15 +130,31 @@ private theorem exists_hirzebruchOne_resolution_of_corner_with_smooth_center
   have hray : (r 2).primitiveGenerator = (r' 2).primitiveGenerator := by
     simp [congrFun hr 2, congrFun hr' 2, hd₀]
   obtain ⟨c', z, hsrc, htgt, hs, ht⟩ := s.exists_binomialCenter_lift_of_shared_ray t _ _ hray b d c
+  let sΦ := Φ.algebraicRealizationStructureMap
+  let sΨ := Ψ.algebraicRealizationStructureMap
+  let : SmoothOfRelativeDimension 2 sΦ :=
+    dim(b) ▸ Φ.smoothOfRelativeDimension_algebraicRealizationStructureMap hΦ
+  let : SmoothOfRelativeDimension 2 sΨ :=
+    dim(d) ▸ Ψ.smoothOfRelativeDimension_algebraicRealizationStructureMap hΨ
+  let : IsClosedImmersion (Φ.distinguishedPointHom σ) :=
+    Φ.isClosedImmersion_distinguishedPointHom σ
+  let : IsClosedImmersion (Ψ.distinguishedPointHom τ) :=
+    Ψ.isClosedImmersion_distinguishedPointHom τ
+  have hcentreΦ := Scheme.Hom.centre_eq_singleton_of_blowup_at_rational_point
+    sΦ (Φ.distinguishedPointHom σ) v hv
+  have hcentreΨ := Scheme.Hom.centre_eq_singleton_of_blowup_at_rational_point
+    sΨ (Ψ.distinguishedPointHom τ) w hw
   have hjl : l ≠ j := by
     intro hjl
-    exact Φ.notMem_isoLocus_distinguishedPoint_of_blowup hΦ dim(b) σ π[s] v hv
-      (by rwa [← hj, ← hjl, hl])
+    have hnot : Φ.distinguishedPointHom σ pt ∉ (π[s]).isoLocus := by
+      rw [← SetLike.mem_coe, ← (π[s]).compl_centre, hcentreΦ]
+      simp
+    exact hnot (by rwa [← hj, ← hjl, hl])
   obtain ⟨k, hk⟩ := Fin.exists_succAbove_eq hjl
   let U := (BlowupTower.nil.snoc (I[τ])).append B
   have hcorner' : hU.baseCenter (Fin.castAdd (n + 1) (0 : Fin 1)) ∉ (π[t]).isoLocus := by
-    rw [hcorner]
-    exact Ψ.notMem_isoLocus_distinguishedPoint_of_blowup hΨ dim(d) τ π[t] w hw
+    rw [hcorner, ← SetLike.mem_coe, ← (π[t]).compl_centre, hcentreΨ]
+    simp
   obtain ⟨hcenter, hfirst'⟩ := hA.first_center_of_toric_link hU s t v hv hcorner' hretained
     (hsrc.symm ▸ hs) (htgt.symm ▸ ht) k (by rw [hcenters, hk, hl, hsrc])
   have hfirst'' : ∀ m < k, (I[σ]).blowupToBase (hA.baseCenter m) ≠ π[s] z := by
@@ -389,11 +406,8 @@ theorem exists_quadric_resolution_of_corner_and_smooth_centers
     let : IsIntegral Y := hT.isIntegral (X[Φ] ↘ S)
     let : IsModification T.toBase := hT.isModification_of_smoothOfRelativeDimension_two (X[Φ] ↘ S)
     have : IsDominant (q ≫ π[s]) := hq ▸ inferInstanceAs (IsDominant T.toBase)
-    obtain ⟨_, _, A, a, hA, ha, -, -⟩ :=
-      s.exists_toric_subdivision_blowup_tower hΦ hF hcΦ.nonempty_cones dim(b)
-    have : IsModification A.toBase :=
-      hA.isClosedPointTower.isModification_of_smoothOfRelativeDimension_two (X[Φ] ↘ S)
-    have : IsModification π[s] := ha ▸ inferInstanceAs (IsModification (a.hom ≫ A.toBase))
+    have : IsModification (π[s]) :=
+      s.isModification_algebraicMap hΦ hF hcΦ.nonempty_cones dim(b)
     have : IsDominant q := IsModification.isDominant_of_comp q π[s]
     have hbase : D[Φ,hcΦ].comap (q ≫ π[s]) = D * R[q ≫ π[s]] :=
       (congrArg (D[Φ,hcΦ].comap ·) hq).trans

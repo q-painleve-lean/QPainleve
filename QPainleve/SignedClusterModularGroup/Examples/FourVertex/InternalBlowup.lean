@@ -23,7 +23,6 @@ import QPainleve.Geometry.Toric.Fan.Boundary.Canonical
 import QPainleve.Geometry.Toric.Fan.Boundary.InternalBlowup
 import QPainleve.Geometry.Toric.Fan.Logarithmic.InternalBlowup
 import QPainleve.Geometry.Toric.Fan.Picard.Hirzebruch
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
 
 /-!
@@ -375,7 +374,7 @@ theorem exists_four_vertex_internal_blowup (parameters : Fin 4 → ℂˣ) :
   let : Scheme.IsRationalOver (Ψ.algebraicRealization ↘ S) :=
     rational_of_octagon hΩ hcΩ r hr hT₀ a ha
   let := smooth_base hΨ
-  let hD₀ := Ψ.isEffectiveCartier_boundaryIdeal hΨ hcΨ rank_two
+  let hD₀ := Ψ.isEffectiveCartier_boundaryIdeal hΨ hcΨ.nonempty_cones
   let hD := Fan.isEffectiveCartier_internalBlowupBoundary b₂ (diagonalRay rays) hΨ parameters hD₀
   obtain ⟨_, hpre, _, A, _, _, _, hA⟩ := Fan.exists_numbering_internalBlowup_of_cyclicRays
     hΨ hcΨ b₂ (diagonalRay rays) parameters rays hnext hD

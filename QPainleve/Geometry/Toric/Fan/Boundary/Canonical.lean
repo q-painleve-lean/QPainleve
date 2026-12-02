@@ -10,10 +10,11 @@ public import QPainleve.Geometry.Toric.Fan.Boundary.Node
 
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Canonical
+import QPainleve.Geometry.Toric.Fan.Boundary.Subdivision
 import QPainleve.Geometry.Toric.Fan.CommonRefinement
 import QPainleve.Geometry.Toric.Fan.ProjectiveSpace.Canonical
 import QPainleve.Geometry.Toric.Fan.Smooth
-import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower
+import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Complex
 import TauCeti.AlgebraicGeometry.Noetherian
 
 /-!
@@ -54,14 +55,16 @@ theorem IsSubdivision.canonicalClass_boundaryIdeal_iff (H : Ψ.IsSubdivision Φ)
   let := hc.nonempty_cones
   let : Smooth s[Φ] := SmoothOfRelativeDimension.smooth 2 _
   let : IsNoetherian X[Φ] := isNoetherian_of_finiteType s[Φ]
-  obtain ⟨_, _, T, e, hT, he, hB, -⟩ :=
-    H.exists_toric_subdivision_blowup_tower hΦ hΨ hc.nonempty_cones hN
+  obtain ⟨_, Y, T, e, hT, he⟩ :=
+    H.exists_algebraicRealization_blowup_tower hΦ hΨ hc.nonempty_cones hN
+  have hB := H.radical_comap_boundaryIdeal_of_iso
+    (H.nonempty_cones_of_nonempty hc.nonempty_cones) hc.nonempty_cones T.toBase e he
   have ht : e.hom ≫ T.toBase ≫ s[Φ] = s[Ψ] := by
     rw [← Category.assoc, he, algebraicRealization_over, algebraicRealization_over,
       FanHom.algebraicMap_comp_algebraicRealizationStructureMap]
   have hNodal : AtWorstNodalOfRelativeDimensionOne ((D[Φ,hc]).subschemeι ≫ s[Φ]) := by
     rw [algebraicRealization_over]
-    exact Φ.atWorstNodalOfRelativeDimensionOne_boundary hΦ hc hN
+    exact Φ.atWorstNodalOfRelativeDimensionOne_boundaryIdeal hΦ hc hN
   have hT' := Φ.algebraicRealization_over.symm ▸ hT
   exact hT'.canonicalClass_radical_comap_toBase_iff_of_iso hD hNodal e ht hE hB
 
@@ -86,8 +89,8 @@ theorem canonicalClass_boundaryIdeal (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
   let : SmoothOfRelativeDimension 2 s[Ω] := by
     rw [algebraicRealization_over]
     exact rankTwo ▸ Ω.smoothOfRelativeDimension_algebraicRealizationStructureMap hΩ
-  let hP := P.isEffectiveCartier_boundaryIdeal hp cp rankTwo
-  let hO := Ω.isEffectiveCartier_boundaryIdeal hΩ co rankTwo
+  let hP := P.isEffectiveCartier_boundaryIdeal hp cp.nonempty_cones
+  let hO := Ω.isEffectiveCartier_boundaryIdeal hΩ co.nonempty_cones
   exact (H.canonicalClass_boundaryIdeal_iff hΦ hΩ hc rankTwo hD hO).mp
     ((J.canonicalClass_boundaryIdeal_iff hp hΩ cp rankTwo hP hO).mpr
       (mk_toInvertibleSheaf_boundaryIdeal_projectivePlane b Φ.lattice hP))

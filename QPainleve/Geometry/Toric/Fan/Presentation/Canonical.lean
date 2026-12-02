@@ -55,7 +55,7 @@ theorem HasToricPresentation.canonicalClass (h : D.HasToricPresentation (X ↘ S
   have he' : e.hom ≫ T.toBase ≫ X ↘ S = A.1 ↘ S := he.trans hStructure.symm
   let hF : A.2.boundaryι.ker.IsEffectiveCartier :=
     hB ▸ (hT.radical_comap_toBase hD hN).1.comap e.hom
-  let hBase := Φ.isEffectiveCartier_boundaryIdeal hΦ hc rankTwo
+  let hBase := Φ.isEffectiveCartier_boundaryIdeal hΦ hc.nonempty_cones
   exact (hT.canonicalClass_radical_comap_toBase_iff_of_iso hD hN e he' hF hB).mp
     (Fan.canonicalClass_internalBlowupTower b rays c hΦ hBase hF
       (Φ.canonicalClass_boundaryIdeal hΦ hc b hBase))

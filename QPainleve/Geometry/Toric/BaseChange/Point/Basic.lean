@@ -5,10 +5,14 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import Mathlib.AlgebraicGeometry.IdealSheaf.Functorial
 public import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
 public import QPainleve.Geometry.Toric.BaseChange.Fan.Map
 public import QPainleve.Geometry.Toric.Fan.Equiv
 
+import TauCeti.AlgebraicGeometry.IdealSheaf.Comap
+import TauCeti.AlgebraicGeometry.IdealSheaf.Extension
+import TauCeti.AlgebraicGeometry.IdealSheaf.OfIdealTop
 import TauCeti.AlgebraicGeometry.IdealSheaf.Section
 import TauCeti.AlgebraicGeometry.RationalPoint.Basic
 
@@ -22,6 +26,7 @@ at one when their characters vanish on the face and at zero otherwise.
 public noncomputable section
 
 open AlgebraicGeometry CategoryTheory AddMonoidAlgebra Multiplicative
+open AlgebraicGeometry.Scheme.IdealSheafData
 open TauCeti.AlgebraicGeometry
 
 namespace TauCeti.Toric
@@ -64,6 +69,21 @@ theorem facePointAlgebraHom_single (m : dualSemigroup hi σ) (r : R) :
   rw [facePointAlgebraHom, AddMonoidAlgebra.lift_single]
   change r • (if ∀ y ∈ F, hi.realCharacter m.val y = 0 then (1 : R) else 0) = _
   split_ifs <;> simp
+
+/-- A chart prime contains the face-evaluation kernel exactly when it is the
+distinguished point of that face over the coefficient field. -/
+theorem ker_facePointAlgebraHom_le_iff (k : Type*) [Field k]
+    (x : PrimeSpectrum (affineChartRing k hi σ)) :
+    RingHom.ker (facePointAlgebraHom hi F k).toRingHom ≤ x.asIdeal ↔
+      x = PrimeSpectrum.comap (facePointAlgebraHom hi F k).toRingHom
+        (IsLocalRing.closedPoint k) := by
+  let d := facePointAlgebraHom hi F k
+  have hd : Function.Surjective d.toRingHom := fun c ↦ ⟨algebraMap k _ c, d.commutes c⟩
+  change x ∈ PrimeSpectrum.zeroLocus (RingHom.ker d.toRingHom : Set _) ↔ _
+  rw [← range_comap_of_surjective _ _ hd,
+    Set.range_eq_singleton (fun z ↦ congrArg (PrimeSpectrum.comap d.toRingHom)
+      (Subsingleton.elim z (IsLocalRing.closedPoint k)))]
+  rfl
 
 /-- A monomial of positive order on a ray vanishes at the distinguished section. -/
 theorem facePointAlgebraHom_top_single_eq_zero_of_pos (R : Type*) [CommSemiring R]
@@ -160,6 +180,31 @@ theorem distinguishedSection_mem_range_affineChartι_iff (σ τ : Φ.cones) (x :
     refine ⟨faceAffineChartMap R Φ.lattice hf (p x), ?_⟩
     rw [← Scheme.Hom.comp_apply, Φ.faceAffineChartMap_comp_affineChartι R (τ := σ) (σ := τ) hf,
       distinguishedSection_def, Scheme.Hom.comp_apply]
+
+/-- On its own chart, the kernel of a distinguished section is the ideal of
+the affine face evaluation. -/
+theorem comap_ker_distinguishedSection (σ : Φ.cones) :
+    (Φ.distinguishedSection (R := R) σ).ker.comap (Φ.affineChartι R σ) =
+      ofIdealTop ((RingHom.ker
+        (facePointAlgebraHom Φ.lattice (⊤ : σ.val.Face) R).toRingHom).map
+        (Scheme.ΓSpecIso (.of (affineChartRing R Φ.lattice σ.val))).inv.hom) := by
+  rw [distinguishedSection_def, Scheme.Hom.ker_comp, comap_map_of_isOpenImmersion,
+    Scheme.Hom.ker_Spec_map]
+  rfl
+
+/-- The kernel of a distinguished section restricts to the unit ideal on a chart
+whose cone does not contain the section's cone. -/
+theorem comap_ker_distinguishedSection_otherChart (σ τ : Φ.cones)
+    (hστ : ¬ σ ≤ τ) :
+    (Φ.distinguishedSection (R := R) σ).ker.comap (Φ.affineChartι R τ) = ⊤ := by
+  rw [comap_eq_top_iff]
+  apply top_unique
+  intro x _
+  change Φ.affineChartι R τ x ∉ ((Φ.distinguishedSection (R := R) σ).ker.support : Set _)
+  rw [Scheme.Hom.support_ker,
+    (Φ.distinguishedSection (R := R) σ).isClosedEmbedding.isClosed_range.closure_eq]
+  exact fun ⟨y, hy⟩ ↦
+    hστ ((Φ.distinguishedSection_mem_range_affineChartι_iff σ τ y).1 ⟨x, hy.symm⟩)
 
 end Fan
 

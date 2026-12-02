@@ -10,7 +10,7 @@ public import QPainleve.Geometry.Toric.Fan.Picard.Period.ToricReconstruction
 
 import QPainleve.AlgebraicGeometry.Chow.Isomorphism
 import QPainleve.Geometry.Toric.Fan.Picard.Orthogonal
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Fan.Projectivity
 import TauCeti.Algebra.Group.FreeAbelianCharacter
 
 /-!

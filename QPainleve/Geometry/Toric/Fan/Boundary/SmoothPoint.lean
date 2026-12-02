@@ -50,7 +50,7 @@ theorem exists_internalCenter_eq_ker_fromSpecResidueField
   let := hc.nonempty_cones
   let D := Φ.boundaryIdeal hc.nonempty_cones
   let s := D.subschemeι ≫ Φ.algebraicRealizationStructureMap
-  have hnodal := Φ.atWorstNodalOfRelativeDimensionOne_boundary hΦ hc rankTwo
+  have hnodal := Φ.atWorstNodalOfRelativeDimensionOne_boundaryIdeal hΦ hc rankTwo
   have := hnodal.syntomic
   have : IsReduced D.subscheme := by
     dsimp only [D]
@@ -60,7 +60,16 @@ theorem exists_internalCenter_eq_ker_fromSpecResidueField
     rw [D.isNodeOfReducedBoundary_iff_of_isReduced]
     rintro ⟨z, hz, hn⟩
     exact hn.not_formallySmooth_stalkMap ((D.subschemeι.isClosedEmbedding.injective hz).symm ▸ hs)
-  obtain ⟨ρ, hρ⟩ := Φ.exists_rayChart_of_not_isNodeOfReducedBoundary hΦ hc rankTwo hnot
+  let eΦ := Φ.finiteFanSchemeComplexIso
+  let x := eΦ.inv (D.subschemeι p)
+  have hx : eΦ.hom x = D.subschemeι p := (Scheme.homeoOfIso eΦ).apply_symm_apply _
+  have hn := not_congr (isNodeOfReducedBoundary_complexIso_iff hc.nonempty_cones x)
+  rw [show Φ.finiteFanSchemeComplexIso.hom x = D.subschemeι p from hx] at hn
+  have hn' := hn.mpr hnot
+  obtain ⟨ρ, y, hy⟩ := Φ.exists_rayChart_of_not_isNodeOfReducedBoundary ℂ hΦ hc rankTwo hn'
+  have hρ : D.subschemeι p ∈ Set.range (Φ.affineToricChartι ρ.toCone) := by
+    rw [← Φ.finiteFanSchemeComplexIso_hom_image_range_affineChartι]
+    exact ⟨x, ⟨y, hy⟩, hx⟩
   have hm : χ(ρ) ρ.primitiveGenerator = 0 := b.detDualEquiv_self _
   let f := pointOfClosedPoint s p hp
   have hf : D.subschemeι (f (IsLocalRing.closedPoint ℂ)) ∈
@@ -90,7 +99,7 @@ theorem existsUnique_internalCenter_of_mem_boundary_of_not_isNode
   let : Nonempty Φ.cones := hc.nonempty_cones
   let D := Φ.boundaryIdeal hc.nonempty_cones
   have hn' : AtWorstNodalOfRelativeDimensionOne (D.subschemeι ≫ f) :=
-    Φ.atWorstNodalOfRelativeDimensionOne_boundary hΦ hc rankTwo
+    (Φ.atWorstNodalOfRelativeDimensionOne_boundaryIdeal hΦ hc rankTwo)
   have : IsReduced D.subscheme := by
     dsimp only [D]
     rw [Φ.boundaryIdeal_def]

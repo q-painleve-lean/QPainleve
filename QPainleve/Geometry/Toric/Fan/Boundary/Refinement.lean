@@ -12,7 +12,7 @@ public import QPainleve.Geometry.Toric.Fan.Boundary.Subdivision
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Subdivision
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.Geometry.Toric.Fan.Smooth
-import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower
+import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Complex
 
 /-!
 # The ordered boundary of a toric refinement
@@ -88,7 +88,10 @@ theorem IsSubdivision.exists_isOrientedCycleSubdivision_boundaryMap
       letI := hpre
       ∀ q : δ → (C[Ψ,hΨ₀] ↘ S).smoothLocus,
         ∃ U : Scheme.NodalCycleNumbering q l, (β).IsOrientedCycleSubdivision U A := by
-  obtain ⟨m, Y, T, e, hT, he, hD, -⟩ := h.exists_toric_subdivision_blowup_tower hΦ hΨ hΦ₀ hN
+  obtain ⟨m, Y, T, e, hT, he⟩ :=
+    h.exists_algebraicRealization_blowup_tower hΦ hΨ hΦ₀ hN
+  have hD := h.radical_comap_boundaryIdeal_of_iso
+    (h.nonempty_cones_of_nonempty hΦ₀) hΦ₀ T.toBase e he
   let D' := ((D[Φ,hΦ₀]).comap T.toBase).radical
   have : SmoothOfRelativeDimension 2 (Φ.algebraicRealization ↘ S) := by
     rw [algebraicRealization_over]

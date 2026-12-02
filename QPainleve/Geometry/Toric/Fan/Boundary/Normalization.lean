@@ -11,7 +11,6 @@ public import QPainleve.AlgebraicGeometry.Curves.Node.GenericPoint
 public import QPainleve.AlgebraicGeometry.Curves.Node.NormalizationComponent
 public import QPainleve.Geometry.Toric.Fan.Boundary.Component
 public import QPainleve.Geometry.Toric.Fan.Boundary.Equiv
-public import QPainleve.Geometry.Toric.Fan.Point
 public import TauCeti.AlgebraicGeometry.Cohomology.Genus
 
 import QPainleve.Geometry.Toric.Fan.Boundary.InternalCenter
@@ -65,7 +64,7 @@ private theorem comp_blowupToBase_mem_singularLocus_of_distinguishedPointHom
   have : IsReduced C := hn.isReduced
   obtain ⟨z, hz, hnz⟩ := ((D).isNodeOfReducedBoundary_iff_of_isReduced
     Φ.algebraicRealizationStructureMap _).mp
-    (Φ.isNodeOfReducedBoundary_distinguishedPointHom hΦ σ hdim hc)
+    (Φ.isNodeOfReducedBoundary_distinguishedPoint hΦ σ hdim hc)
   have hx : (l ≫ ν) x = z := by
     apply (D).subschemeι.isClosedEmbedding.injective
     have he := congrArg (fun f : base ⟶ X ↦ f x)

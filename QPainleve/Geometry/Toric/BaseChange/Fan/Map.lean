@@ -141,6 +141,18 @@ instance isOver_affineChartι (σ : Φ.cones) : (Φ.affineChartι R σ).IsOver (
     rw [finiteFanScheme_over, affineChartι_finiteFanSchemeToSpec]
     rfl
 
+/-- The complex fan comparison sends the image of each affine chart to the image of the
+corresponding chart in the algebraic realization. -/
+theorem finiteFanSchemeComplexIso_hom_image_range_affineChartι
+    {L W : Type} [AddCommGroup L] [AddCommGroup W] [Module ℝ W] {j : L →+ W}
+    (Φ : Fan j) (σ : Φ.cones) :
+    Φ.finiteFanSchemeComplexIso.hom '' Set.range (Φ.affineChartι ℂ σ) =
+      Set.range (Φ.affineToricChartι σ) := by
+  rw [← Set.range_comp]
+  change Set.range (Φ.affineChartι ℂ σ ≫ Φ.finiteFanSchemeComplexIso.hom) = _
+  rw [Φ.affineChartι_finiteFanSchemeComplexIso_hom, Scheme.Hom.comp_base, TopCat.coe_comp,
+    (affineToricSchemeIsoAddMonoidAlgebraSpec Φ.lattice σ).inv.left.surjective.range_comp]
+
 end Fan
 
 namespace FanHom
@@ -228,6 +240,19 @@ theorem finiteFanSchemeComplexIso_inv_comp_finiteFanSchemeHom
         affineCoordinateRingMap_single]
     · exact Subsingleton.elim _ _
   exact congrArg AlgHom.toRingHom h
+
+/-- The two comparison isomorphisms conjugate the maps of fan schemes. -/
+theorem algebraicMap_eq_finiteFanSchemeHom
+    {L L' W W' : Type} [AddCommGroup L] [AddCommGroup L']
+    [AddCommGroup W] [AddCommGroup W'] [Module ℝ W] [Module ℝ W']
+    {j : L →+ W} {j' : L' →+ W'} {Φ : Fan j} {Ψ : Fan j'} (f : FanHom Φ Ψ) :
+    f.algebraicMap =
+      Φ.finiteFanSchemeComplexIso.inv ≫ f.finiteFanSchemeHom ℂ ≫
+        Ψ.finiteFanSchemeComplexIso.hom := by
+  calc
+    _ = (f.algebraicMap ≫ Ψ.finiteFanSchemeComplexIso.inv) ≫ Ψ.finiteFanSchemeComplexIso.hom := by
+      simp
+    _ = _ := by rw [← f.finiteFanSchemeComplexIso_inv_comp_finiteFanSchemeHom, Category.assoc]
 
 /-- The induced map of toric schemes respects the structure morphisms to `Spec R`. -/
 @[reassoc (attr := simp)]

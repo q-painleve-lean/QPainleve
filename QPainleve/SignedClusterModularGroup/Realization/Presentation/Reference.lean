@@ -16,7 +16,7 @@ import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.Geometry.Toric.Fan.Boundary.Numbering
 import QPainleve.Geometry.Toric.Fan.Boundary.Prestable
 import QPainleve.Geometry.Toric.Fan.CyclicOrder.Basic
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Fan.Projectivity
 
 /-!
 # Reference fibers of complete toric presentations
@@ -370,7 +370,8 @@ private theorem exists_marked_reference_fibers :
   let := hc.nonempty_cones
   have hdim : Module.finrank ℤ N = 2 := (Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)
   let : IsProper Φ.algebraicRealizationStructureMap := by
-    have := Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
+    let : Φ.algebraicRealization.IsProjectiveOver ℂ :=
+      Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
     rw [← Φ.algebraicRealization_over]
     infer_instance
   let := Φ.prestableFamily_boundary hΦ hc hdim

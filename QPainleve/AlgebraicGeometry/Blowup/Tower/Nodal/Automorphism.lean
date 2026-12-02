@@ -13,6 +13,7 @@ import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Branches.Automorphism
 import QPainleve.AlgebraicGeometry.IdealSheaf.Boundary.Orientation
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.IdealSheaf.Restriction
+import QPainleve.AlgebraicGeometry.IdealSheaf.VanishingIdeal
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
 import TauCeti.AlgebraicGeometry.Curves.SingularLocus.Smooth
 import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
@@ -169,9 +170,8 @@ private theorem exists_isLift_aux
     clear hJ
     subst J
     have hP' : P = (Q.comap J'.blowupToBase).radical := by
-      rw [hP, toBase_snoc, comap_comp, ← vanishingIdeal_support,
-        ← vanishingIdeal_support (I := Q.comap _), support_comap, support_comap Q]
-      rfl
+      rw [hP, toBase_snoc, comap_comp]
+      exact (radical_comap_radical _ _).symm
     clear hP
     subst P
     have hNP' : AtWorstNodalOfRelativeDimensionOne

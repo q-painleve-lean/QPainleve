@@ -80,8 +80,8 @@ theorem exists_toric_internal_factorization_of_poleIdeal
   intro _ _ hle hP
   have hdim : Module.finrank ℤ N = 2 := (Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)
   obtain ⟨m, c, ht, -⟩ := hT.exists_orderedFactorization_of_totalTransform_le_ramification
-    (Φ.isEffectiveCartier_boundaryIdeal hΦ hc hdim) hle
-    (Φ.atWorstNodalOfRelativeDimensionOne_boundary hΦ hc hdim)
+    (Φ.isEffectiveCartier_boundaryIdeal hΦ hc.nonempty_cones) hle
+    (Φ.atWorstNodalOfRelativeDimensionOne_boundaryIdeal hΦ hc hdim)
   obtain ⟨Ψ, hΨ, H, ρ, u, g, a, hbase, hboundary, ha, hcenter⟩ :=
     Φ.exists_toric_internal_factorization b hΦ hc ht
   refine ⟨m, c, ht, Ψ, hΨ, H, ρ, u, g ≪≫ e.symm, a, ?_, ?_, ha, hcenter⟩
@@ -197,8 +197,7 @@ theorem exists_toric_internal_factorization_of_pullbackTopFormDivisor
     let _ : SmoothOfRelativeDimension 2 (Y ↘ Spec (.of ℂ)) :=
       ((Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)) ▸
         Φ.smoothOfRelativeDimension_algebraicRealizationStructureMap hΦ
-    let hD := Φ.isEffectiveCartier_boundaryIdeal hΦ hc
-      ((Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2))
+    let hD := Φ.isEffectiveCartier_boundaryIdeal hΦ hc.nonempty_cones
     ∀ (ω : hD.toInvertibleSheaf ≅ canonicalBundle ℂ Y 2)
       (hTotal : ((D).comap f).IsEffectiveCartier)
       (hRam : letI := SmoothOfRelativeDimension.smooth 2 (X ↘ Spec (.of ℂ))

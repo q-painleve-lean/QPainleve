@@ -11,7 +11,7 @@ public import QPainleve.Geometry.Toric.Fan.Subdivision
 
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.Geometry.Toric.Fan.Boundary.SmoothPoint
-import QPainleve.Geometry.Toric.Fan.StarSubdivision.NodalTower
+import QPainleve.Geometry.Toric.Fan.StarSubdivision.Transport.Complex
 import TauCeti.AlgebraicGeometry.Morphisms.StalkMap
 
 /-!
@@ -112,9 +112,11 @@ theorem exists_toric_internal_factorization (b : Module.Basis (Fin 2) ℤ N)
     rw [Φ.boundaryIdeal_def]
     infer_instance
   obtain ⟨F⟩ := h.nonempty_orderedFactorization
-  obtain ⟨Ψ, hΨ, H, g, hg, hB, -⟩ := Φ.exists_toric_subdivision_of_nodal_boundary_tower hΦ hc
-    ((Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)) F.isNodal
-  have hc' := H.isComplete_iff.mpr hc
+  obtain ⟨Ψ, hΨ, hc', H, g, hg, hB⟩ :=
+    Φ.exists_algebraicRealization_of_nodal_boundary_tower_of_iso hΦ hc
+      ((Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2))
+      F.isNodal (Iso.refl _) (Category.id_comp _) (by rw [Iso.refl_hom, comap_id])
+  rw [Iso.refl_hom, Category.comp_id] at hg
   let := hc'.nonempty_cones
   let B := Ψ.boundaryIdeal hc'.nonempty_cones
   have hB' : F.boundary.comap g.hom = B := F.boundary_eq ▸ hB

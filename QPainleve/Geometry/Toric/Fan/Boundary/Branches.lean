@@ -128,7 +128,7 @@ private theorem branchSchemeIso_apply_eq_self_of_comap_rayBoundaryIdeal_eq
     exact ((C ↘ base).isNodeAt_iff_notMem_smoothLocus hnodal z).mpr
       (((C).mem_support_singularLocus_iff_notMem_smoothLocus z).mp hz)
   obtain ⟨σ, ⟨hσ, hpoint⟩, -⟩ :=
-    (Φ.isNodeOfReducedBoundary_iff_existsUnique_twoRayCone hΦ hc hdim).mp hznode
+    (Φ.isNodeOfReducedBoundary_boundaryIdeal_iff_existsUnique_twoRayCone hΦ hc hdim).mp hznode
   have hfix : d.hom z = z := by
     apply (D).subschemeι.injective
     rw [← Scheme.Hom.comp_apply, hd, Scheme.Hom.comp_apply, ← hpoint]

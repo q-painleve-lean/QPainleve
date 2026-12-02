@@ -28,6 +28,13 @@ namespace TauCeti.Toric
 
 variable {N V : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ V] {i : N →+ V}
 
+/-- The cone spanned by an integral basis of size `n` has exactly `n` rays. -/
+theorem IsIntegralLattice.card_toricRay_hull_basis (hi : IsIntegralLattice i)
+    {n : ℕ} (b : Basis (Fin n) ℤ N) :
+    Nat.card (ToricRay (hull ℝ (Set.range (i ∘ b)))) = n :=
+  (Nat.card_congr (toricRayEquivOfLinearIndependent (i ∘ b)
+    (hi.linearIndependent_basis b) rfl)).trans (Nat.card_fin n)
+
 namespace IsExtendingBasis
 
 /-- A point belongs to the cone exactly when its coordinates in the extended real basis

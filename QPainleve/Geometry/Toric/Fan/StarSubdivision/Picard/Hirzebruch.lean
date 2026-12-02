@@ -9,6 +9,7 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.Picard
 public import QPainleve.Geometry.Toric.Fan.Picard.Hirzebruch
 public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Hirzebruch
 
+import QPainleve.Geometry.Toric.BaseChange.Point.Blowup.Complex
 import Mathlib.Tactic.Module
 import QPainleve.Geometry.Toric.Fan.StarSubdivision.Picard
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Pullback
@@ -166,11 +167,15 @@ theorem exists_hirzebruch_toric_elementary_transform_picard_coordinates
         pullback g.hom ((tower[I[σ]]).picardHom (a • C 0 + b₀ • C 1, fun _ ↦ c)).toMul =
           pullback g'.hom ((tower[I[τ]]).picardHom
             ((a + b₀ + c) • C' 0 + b₀ • C' 1, fun _ ↦ -b₀ - c)).toMul := by
-  obtain ⟨Ψ, F, hΨ, hF, hc', hcF, d, σ', τ, s, t, g, g', a, f,
-    hσ', hd₀, hd₁, hrays', ha, hf, hg, hg', hE, hE', -, -, -, hstar, hstar', hτ⟩ :=
-    exists_blowup_span_hirzebruch_toric_elementary_transformation b hΦ hc e hrays
+  obtain ⟨Ψ, F, hΨ, hF, hc', hcF, d, σ', τ, s, t, g₀, g₀', a, f,
+    hσ', hd₀, hd₁, hrays', ha, hf, hg₀, hg₀', hE₀, hE₀', -, hstar, hstar', hτ⟩ :=
+    exists_blowup_span_hirzebruch_toric_elementary_transformation ℂ b hΦ hc e hrays
   have hsame : σ' = σ := Subtype.ext (hσ'.trans hσ.symm)
   subst σ'
+  obtain ⟨g, hg⟩ := s.toFanHom.exists_iso_blowup_distinguishedPointHom σ g₀ hg₀
+  obtain ⟨g', hg'⟩ := t.toFanHom.exists_iso_blowup_distinguishedPointHom τ g₀' hg₀'
+  have hE := s.toFanHom.comap_ker_distinguishedPointHom_eq_rayBoundaryIdeal σ hF a hE₀
+  have hE' := t.toFanHom.comap_ker_distinguishedPointHom_eq_rayBoundaryIdeal τ hF (s.liftRay f) hE₀'
   obtain ⟨r, hr⟩ := exists_rayEquiv_of_hirzebruch_ray_generators b e hrays
   obtain ⟨r', hr'⟩ := exists_rayEquiv_of_hirzebruch_ray_generators d (e + 1) hrays'
   let := hc.nonempty_cones

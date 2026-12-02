@@ -15,7 +15,6 @@ public import TauCeti.AlgebraicGeometry.CartierDivisor.Excision
 import Mathlib.RingTheory.Spectrum.Prime.RingHom
 import TauCeti.Algebra.Bialgebra.MonoidAlgebra.Equiv
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
-import TauCeti.AlgebraicGeometry.IdealSheaf.VanishingIdeal
 
 /-!
 # Toric boundaries under fan equivalence

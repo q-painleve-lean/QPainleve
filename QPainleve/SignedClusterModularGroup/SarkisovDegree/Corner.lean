@@ -14,13 +14,14 @@ public import QPainleve.Geometry.Toric.Fan.Ruling.Basic
 public import QPainleve.Geometry.Toric.Fan.Smooth
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.ToricLink
 
+import QPainleve.AlgebraicGeometry.Blowup.Point.Fiber
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus
 import QPainleve.AlgebraicGeometry.Morphisms.Modification.Birational
 import QPainleve.AlgebraicGeometry.RationalMap.FunctionField
 import QPainleve.Geometry.Toric.Fan.Boundary.Subdivision
 import QPainleve.Geometry.Toric.Fan.Logarithmic.Subdivision
-import QPainleve.Geometry.Toric.Fan.StarSubdivision.Global
+import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Modification
 import QPainleve.Geometry.Toric.Fan.Ruling.FixedPoint
 import QPainleve.Geometry.Toric.Fan.Ruling.Subdivision
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
@@ -63,20 +64,6 @@ local notation "center[" b "," ρ "," c "]" =>
   Fan.Ray.binomialCenter ρ rankTwo(b)
     (Module.Basis.detDualEquiv_self b (Fan.Ray.primitiveGenerator ρ))
     (Fan.Ray.surjective_detCharacter ρ b) c pt
-
-private theorem isModification_corner_projection {F : Fan i} [Nonempty Φ.cones]
-    [SmoothOfRelativeDimension 2 f[Φ]] (σ : Φ.cones) (s : F.IsSubdivision Φ)
-    (v : X[F] ≅ (I[σ]).blowup)
-    (hv : v.hom ≫ (I[σ]).blowupToBase = π[s]) :
-    IsModification π[s] := by
-  have hσ : IsClosedPointTower X[Φ] (BlowupTower.nil.snoc (I[σ])) :=
-    .snoc .nil _ (Φ.isClosed_singleton_distinguishedPoint σ)
-      (Φ.distinguishedPointHom σ).ker_eq_ker_fromSpecResidueField
-  have : IsModification (I[σ]).blowupToBase := by
-    simpa only [toBase_snoc, toBase_nil, Category.comp_id] using
-      hσ.isModification_of_smoothOfRelativeDimension_two f[Φ]
-  rw [← hv]
-  infer_instance
 
 private theorem first_center_off_reverse_corner {F Ψ : Fan i}
     (s : F.IsSubdivision Φ) (t : F.IsSubdivision Ψ)
@@ -288,9 +275,23 @@ theorem exists_sarkisov_decrease_of_toric_corner
   have hshared : (r 3).primitiveGenerator = (r' 3).primitiveGenerator := by
     simp [congrFun hr 3, congrFun hr' 3, hd₀, hd₁, add_zsmul]
     abel
+  let sΦ := Φ.algebraicRealizationStructureMap
+  let sΨ := Ψ.algebraicRealizationStructureMap
+  let : SmoothOfRelativeDimension 2 sΦ :=
+    rankTwo(b) ▸ Φ.smoothOfRelativeDimension_algebraicRealizationStructureMap hΦ
+  let : SmoothOfRelativeDimension 2 sΨ :=
+    rankTwo(d) ▸ Ψ.smoothOfRelativeDimension_algebraicRealizationStructureMap hΨ
+  let : IsClosedImmersion (Φ.distinguishedPointHom σ) :=
+    Φ.isClosedImmersion_distinguishedPointHom σ
+  let : IsClosedImmersion (Ψ.distinguishedPointHom τ) :=
+    Ψ.isClosedImmersion_distinguishedPointHom τ
+  have hsrc := Scheme.Hom.centre_eq_singleton_of_blowup_at_rational_point
+    sΦ (Φ.distinguishedPointHom σ) v hv
+  have htgt := Scheme.Hom.centre_eq_singleton_of_blowup_at_rational_point
+    sΨ (Ψ.distinguishedPointHom τ) v' hv'
   have hreverse : hU.baseCenter (Fin.castAdd n (0 : Fin 1)) ∉ (π[t]).isoLocus := by
-    rw [hhead]
-    exact Ψ.notMem_isoLocus_distinguishedPoint_of_blowup hΨ rankTwo(d) τ π[t] v' hv'
+    rw [hhead, ← SetLike.mem_coe, ← (π[t]).compl_centre, htgt]
+    simp
   have hstay (l : Fin n) (c : ℂˣ) (hl : hT.baseCenter (j.succAbove l) = center[b,r 3,c]) :
       ∃ c' : ℂˣ, hU.baseCenter (l.natAdd 1) = center[d,r' 3,c'] ∧
         ((∀ m < j.succAbove l, hT.baseCenter m ≠ hT.baseCenter (j.succAbove l)) →
@@ -307,8 +308,6 @@ theorem exists_sarkisov_decrease_of_toric_corner
     intro m hm
     rw [hcenters, hs, ← hl]
     exact hfirst'' _ ((Fin.strictMono_succAbove j) hm)
-  have hsrc := Φ.centre_eq_singleton_distinguishedPoint_of_blowup hΦ rankTwo(b) σ π[s] v hv
-  have htgt := Ψ.centre_eq_singleton_distinguishedPoint_of_blowup hΨ rankTwo(d) τ π[t] v' hv'
   rw [← hj] at hsrc
   rw [← hhead] at htgt
   refine ⟨Ψ, F, hΨ, hF, hc', hcF, d, τ, s, t, v, v', q, r, r', hr, hr', Z, U, hU, k',
@@ -317,7 +316,7 @@ theorem exists_sarkisov_decrease_of_toric_corner
     first_center_off_reverse_corner s t hsrc htgt hpts, hover, hbir', ?_⟩
   -- Identify the rational partial composites and their poles on the same resolution.
   let : Nonempty Ψ.cones := hc'.nonempty_cones
-  have : IsModification π[s] := isModification_corner_projection σ s v hv
+  have : IsModification π[s] := s.isModification_algebraicMap hΦ hF hc.nonempty_cones rankTwo(b)
   have : IsModification (q ≫ π[s]) := hq ▸ inferInstance
   have hmodq : IsModification q := IsModification.of_comp_right q π[s]
   have hmiddle := s.comp_denseTorusPartialIso (Fan.IsSubdivision.refl F) q

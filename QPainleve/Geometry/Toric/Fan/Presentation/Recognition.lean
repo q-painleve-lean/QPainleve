@@ -122,8 +122,9 @@ theorem exists_toric_iso_of_boundaryComplexity_zero
   obtain ⟨Ω, hΩ, hcΩ, w, hw, hBw⟩ :=
     exists_toric_iso_of_hirzebruch_model b hΦ hc k r hr a ha hF hcanF hzeroF
   obtain ⟨Ψ, hΨ, hcΨ, H, v, hv, hV⟩ :=
-    Fan.exists_toric_subdivision_of_nodal_boundary_tower_of_iso hΩ hcΩ
-      ((Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)) hU w hw (congrArg support hBw)
+    Fan.exists_algebraicRealization_of_nodal_boundary_tower_of_iso hΩ hcΩ
+      ((Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)) hU w hw
+      (congrArg Scheme.IdealSheafData.support hBw)
   let u := v ≪≫ e.symm
   have hu : u.hom ≫ f = v.hom ≫ T.toBase := by
     simp only [u, Iso.trans_hom, Iso.symm_hom, f, Category.assoc, Iso.inv_hom_id_assoc]

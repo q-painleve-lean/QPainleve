@@ -15,7 +15,6 @@ import Mathlib.Data.Set.Card
 import QPainleve.Geometry.Toric.Cone.Regularity
 import QPainleve.Geometry.Toric.Fan.Adjacency
 import QPainleve.Geometry.Toric.Fan.Picard.Presentation
-import QPainleve.Geometry.Toric.Fan.Point
 import QPainleve.Geometry.Toric.Fan.Smooth
 import TauCeti.AlgebraicGeometry.IdealSheaf.Extension
 import TauCeti.AlgebraicGeometry.IdealSheaf.Locality

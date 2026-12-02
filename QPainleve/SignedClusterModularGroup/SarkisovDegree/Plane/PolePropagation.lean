@@ -9,6 +9,7 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Canonical
 public import QPainleve.Geometry.Toric.Fan.Logarithmic.Subdivision
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.Plane.SmoothCenter
 
+import QPainleve.Geometry.Toric.Fan.Boundary.Node
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.PoleIdeal
 import QPainleve.Geometry.Toric.Fan.Mutation.Tower
 
@@ -133,7 +134,7 @@ private theorem isNodeOfReducedBoundary_plane_vertex (σ : Δ.cones)
     (E).IsNodeOfReducedBoundary fP
       (eP.hom (Δ.distinguishedPointHom σ (IsLocalRing.closedPoint ℂ))) := by
   let : eP.inv.IsOver S := inferInstance
-  have hn := Δ.isNodeOfReducedBoundary_distinguishedPointHom regΔ σ rankTwo hσ
+  have hn := Δ.isNodeOfReducedBoundary_distinguishedPoint regΔ σ rankTwo hσ
   rw [← comp_over eP.inv S]
   have hx (x : X[Δ]) : eP.inv (eP.hom x) = x := by
     rw [← Scheme.Hom.comp_apply, eP.hom_inv_id]
