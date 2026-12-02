@@ -122,10 +122,12 @@ theorem exists_iso_mutation_internal_blowup_tower
   have : IsOpenImmersion (d₀) := MorphismProperty.of_isPullback h₀ inferInstance
   let s₀ := fun j ↦ center(s j, d j)
   let s₁ := fun j ↦ center((r) (s j), δ j)
-  have hC₀ (j : Fin n) : (s₀ j).ker.IsEffectiveCartier := by
-    exact (s j).internalCenter_val b (d j) ▸ ((s j).internalCenter b (d j)).property
-  have hC₁ (j : Fin n) : (s₁ j).ker.IsEffectiveCartier := by
-    exact ((r) (s j)).internalCenter_val b (δ j) ▸ (((r) (s j)).internalCenter b (δ j)).property
+  have hC₀ (j : Fin n) : (s₀ j).ker.IsEffectiveCartier :=
+    (s j).isEffectiveCartier_ker_binomialCenterOnBoundary rankTwo (b.detDualEquiv_self _)
+      ((s j).surjective_detCharacter b) (d j)
+  have hC₁ (j : Fin n) : (s₁ j).ker.IsEffectiveCartier :=
+    ((r) (s j)).isEffectiveCartier_ker_binomialCenterOnBoundary rankTwo (b.detDualEquiv_self _)
+      (((r) (s j)).surjective_detCharacter b) (δ j)
   have h := exists_isLift_alongBoundary_of_common (eB) (d₀) (d₁)
     (ρ.commonBoundary_comp_mutationBlowupIso K b hOpp c)
     t s₀ s₁ ht₀ ht₁ hC₀ hC₁ (fun j ↦ (hC₀ j).comap (d₀))

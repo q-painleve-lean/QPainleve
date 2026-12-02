@@ -43,12 +43,6 @@ private abbrev centerEval (d : Kˣ) : R(ρ.toCone) →ₐ[K] K :=
   ρ.binomialCenterEval K rankTwo (m := χ(u)) (b.detDualEquiv_self u)
     (ρ.surjective_detCharacter b) d
 
-private theorem centerEval_single_eq_zero (d : Kˣ) (a : S(ρ.toCone)) (r : K)
-    (ha : (a : N →+ ℤ) u ≠ 0) :
-    centerEval b ρ d (single a r) = 0 := by
-  exact ρ.binomialCenterEval_single_eq_zero K rankTwo (b.detDualEquiv_self u)
-      (ρ.surjective_detCharacter b) d a r ha
-
 private theorem centerEval_single_zsmul (d : Kˣ) (a : S(ρ.toCone)) (r : K) (n : ℤ)
     (ha : (a : N →+ ℤ) = n • χ(u)) :
     centerEval b ρ d (single a r) = r * (-(↑d⁻¹ : K)) ^ n := by
@@ -60,13 +54,6 @@ private theorem centerEval_single_zsmul (d : Kˣ) (a : S(ρ.toCone)) (r : K) (n 
   simpa only [Units.val_zpow_eq_zpow_val, Units.val_mul, Units.val_neg, Units.val_one,
     neg_mul, one_mul] using ρ.binomialCenterEval_single_zsmul K rankTwo (b.detDualEquiv_self u)
       (ρ.surjective_detCharacter b) d n r
-
-private theorem centerEval_toPoint (d : Kˣ) :
-    Spec.map (CommRingCat.ofHom (centerEval b ρ d).toRingHom) ≫
-        Φ.affineChartι K ρ.toCone =
-      ρ.binomialCenter rankTwo (m := χ(u))
-        (b.detDualEquiv_self u) (ρ.surjective_detCharacter b) d :=
-  (ρ.binomialCenter_def rankTwo (b.detDualEquiv_self u) (ρ.surjective_detCharacter b) d).symm
 
 private def centerEvalOnCone (d : Kˣ) (σ : Φ.cones) (hσ : σ = ρ.toCone) :
     R(σ) →ₐ[K] K :=
@@ -85,7 +72,8 @@ private theorem centerEvalOnCone_toPoint (d : Kˣ) (σ : Φ.cones) (hσ : σ = �
       ρ.binomialCenter rankTwo (b.detDualEquiv_self u)
         (ρ.surjective_detCharacter b) d := by
   subst σ
-  exact centerEval_toPoint b ρ d
+  exact (ρ.binomialCenter_def rankTwo (b.detDualEquiv_self u)
+      (ρ.surjective_detCharacter b) d).symm
 
 variable {v : N} (hv : v ≠ 0) (hpos : PointedCone.hull ℝ {i v} ∈ Φ.cones)
   (hneg : PointedCone.hull ℝ {i (-v)} ∈ Φ.cones)
@@ -170,8 +158,9 @@ private theorem centerEval_pivotBinomial_of_ne_zero (h : pivotChar u ≠ 0) :
     · simpa only [raySide, hn, decide_true, mutationChartCharacter_true,
         AddMonoidHom.neg_apply, neg_ne_zero] using h
     · simpa only [raySide, hn, decide_false, mutationChartCharacter_false] using h
-  rw [mutationChartBinomial_eq, map_add, AlgHom.commutes, centerEval_single_eq_zero _ _ _ _ _ hq,
-    add_zero]
+  rw [mutationChartBinomial_eq, map_add, AlgHom.commutes,
+    ρ.binomialCenterEval_single_eq_zero K rankTwo (b.detDualEquiv_self u)
+      (ρ.surjective_detCharacter b) d _ _ hq, add_zero]
   by_cases hn : pivotChar u < 0 <;> simp only [raySide, hn, decide_true, decide_false,
     Bool.cond_true, Bool.cond_false, ite_true, ite_false, Algebra.algebraMap_self_apply]
 
@@ -283,8 +272,10 @@ private theorem mutationChartAlgEquiv_eval (hf : centerEval b ρ d B ≠ 0)
         using (DFunLike.congr_fun hn v).symm
     rw [hdeg]
     exact centerEval_movedParameter_zpow b ρ c d n
-  · rw [centerEval_single_eq_zero b ρ d _ _ (by rwa [exponentEquiv_apply_ray]),
-      centerEval_single_eq_zero b τ movedParameter a' _ ha, zero_mul]
+  · rw [ρ.binomialCenterEval_single_eq_zero K rankTwo (b.detDualEquiv_self u)
+        (ρ.surjective_detCharacter b) d _ _ (by rwa [exponentEquiv_apply_ray]),
+      (τ).binomialCenterEval_single_eq_zero K rankTwo (b.detDualEquiv_self _)
+        ((τ).surjective_detCharacter b) movedParameter a' _ ha, zero_mul]
 
 include hv hpos hneg in
 private theorem mutationChartAlgEquiv_eval_comp (hf : centerEval b ρ d B ≠ 0) :
@@ -317,7 +308,8 @@ theorem exists_binomialCenter_mutationComplementIso (hprim : IsPrimitive v)
         (centerEval b ρ d).toRingHom := by
       exact IsLocalization.Away.lift_comp B (isUnit_iff_ne_zero.mpr hf)
     rw [hf']
-    exact centerEval_toPoint b ρ d
+    exact (ρ.binomialCenter_def rankTwo (b.detDualEquiv_self u)
+      (ρ.surjective_detCharacter b) d).symm
   · rw [Category.assoc, mutationComplementChartι_comp_mutationComplementIso_hom_assoc,
       mutationComplementChartι_comp_ι, ← Spec.map_comp_assoc,
       ← Spec.map_comp_assoc, ← CommRingCat.ofHom_comp, ← CommRingCat.ofHom_comp]
