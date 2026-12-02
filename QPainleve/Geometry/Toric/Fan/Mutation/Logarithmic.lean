@@ -55,8 +55,7 @@ theorem Ray.mutation_resolution_poleIdeal_iff_of_iso (hΦ : Φ.IsRegular)
     (r : W ⟶ X[Ψ]) (D : Y.IdealSheafData) :
     letI : Nonempty Φ.cones := hΦ₀
     letI : SmoothOfRelativeDimension 2 s[Φ] :=
-      (Φ.finiteFanScheme_over K).symm ▸
-        (rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ)
+      rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ
     letI : IsIntegral W := hT.isIntegral s[Φ]
     letI : IsModification T.toBase := hT.isModification_of_smoothOfRelativeDimension_two s[Φ]
     T.toBase.toRationalMap.comp (Φ.mutationPartialMap K b (c : K) hv hp hOpp).toRationalMap =
@@ -68,14 +67,13 @@ theorem Ray.mutation_resolution_poleIdeal_iff_of_iso (hΦ : Φ.IsRegular)
     letI : Smooth (Y ↘ S) := hdimY.smooth
     letI : (e.hom ≫ T.toBase).IsOver S := ⟨(Category.assoc _ _ _).trans he⟩
     ∃ hover : (e.hom ≫ r).IsOver S, letI := hover
-      D₀.comap (e.hom ≫ T.toBase) = D * ramificationIdealSheaf K (e.hom ≫ T.toBase) ↔
-      D₁.comap (e.hom ≫ r) =
+      (D₀).comap (e.hom ≫ T.toBase) = D * ramificationIdealSheaf K (e.hom ≫ T.toBase) ↔
+      (D₁).comap (e.hom ≫ r) =
         D * ramificationIdealSheaf K (e.hom ≫ r) := by
   intro hr hdimY
   let : Nonempty Φ.cones := hΦ₀
   let : SmoothOfRelativeDimension 2 s[Φ] :=
-    (Φ.finiteFanScheme_over K).symm ▸
-        (rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ)
+    rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ
   let : IsIntegral W := hT.isIntegral s[Φ]
   let : IsModification T.toBase := hT.isModification_of_smoothOfRelativeDimension_two s[Φ]
   let : W.Over S := ⟨T.toBase ≫ s[Φ]⟩
@@ -89,8 +87,7 @@ theorem Ray.mutation_resolution_poleIdeal_iff_of_iso (hΦ : Φ.IsRegular)
   let hΨ := (Φ.isRegular_mutationFan_iff b hv hp hOpp).mpr hΦ
   let : Nonempty (Ψ).cones := hΨ₀
   let : SmoothOfRelativeDimension 2 (X[Ψ] ↘ S) :=
-    ((Ψ).finiteFanScheme_over K).symm ▸
-      (rankTwo ▸ (Ψ).smoothOfRelativeDimension_finiteFanSchemeToSpec K hΨ)
+    rankTwo ▸ (Ψ).smoothOfRelativeDimension_finiteFanSchemeToSpec K hΨ
   obtain ⟨hover, hpole⟩ := ρ.mutation_resolution_poleIdeal_iff K b hOpp c hT hΦ r
     (D.comap e.inv) hr
   let : r.IsOver S := hover
@@ -131,12 +128,10 @@ theorem Ray.mutation_resolution_poleIdeal_iff_of_baseIso
   intro hr
   let : Nonempty Φ.cones := hΦ₀
   let : Nonempty (Ψ).cones := hΨ₀
-  let : SmoothOfRelativeDimension 2 s[Φ] := by
-    rw [Φ.finiteFanScheme_over K]
-    exact rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ
-  let : SmoothOfRelativeDimension 2 s[Ψ] := by
-    rw [(Ψ).finiteFanScheme_over K]
-    exact rankTwo ▸ (Ψ).smoothOfRelativeDimension_finiteFanSchemeToSpec K
+  let : SmoothOfRelativeDimension 2 s[Φ] :=
+    rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ
+  let : SmoothOfRelativeDimension 2 s[Ψ] :=
+    rankTwo ▸ (Ψ).smoothOfRelativeDimension_finiteFanSchemeToSpec K
       ((Φ.isRegular_mutationFan_iff b hv hp hOpp).mpr hΦ)
   let : IsIntegral W := hT.isIntegral (X ↘ S)
   let : IsModification T.toBase := hT.isModification_of_smoothOfRelativeDimension_two (X ↘ S)

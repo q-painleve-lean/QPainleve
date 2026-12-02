@@ -106,16 +106,14 @@ some center projects to the source pivot. The regular representative is unique. 
 theorem Ray.existsUnique_mutation_resolution_of_closedPointTower_iff (hΦ : Φ.IsRegular) :
     letI : Nonempty Φ.cones := hΦ₀
     letI : SmoothOfRelativeDimension 2 s[Φ] :=
-      (Φ.finiteFanScheme_over K).symm ▸
-        (rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ)
+      rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ
     letI : IsIntegral W := hT.isIntegral s[Φ]
     letI : IsModification T.toBase := hT.isModification_of_smoothOfRelativeDimension_two s[Φ]
     (∃! r : W ⟶ X[Ψ], T.toBase.toRationalMap.comp q = r.toRationalMap) ↔
       p ∈ Set.range hT.baseCenter := by
   let : Nonempty Φ.cones := hΦ₀
   have : SmoothOfRelativeDimension 2 s[Φ] :=
-    (Φ.finiteFanScheme_over K).symm ▸
-      (rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ)
+    rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ
   have := hT.isIntegral s[Φ]
   have := hT.isModification_of_smoothOfRelativeDimension_two s[Φ]
   constructor
@@ -140,8 +138,7 @@ theorem Ray.mutation_resolution_poleIdeal_iff (hΦ : Φ.IsRegular)
     (r : W ⟶ X[Ψ]) (D : W.IdealSheafData) :
     letI : Nonempty Φ.cones := hΦ₀
     letI : SmoothOfRelativeDimension 2 s[Φ] :=
-      (Φ.finiteFanScheme_over K).symm ▸
-        (rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ)
+      rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ
     letI : IsIntegral W := hT.isIntegral s[Φ]
     letI : IsModification T.toBase := hT.isModification_of_smoothOfRelativeDimension_two s[Φ]
     T.toBase.toRationalMap.comp q = r.toRationalMap →
@@ -153,16 +150,14 @@ theorem Ray.mutation_resolution_poleIdeal_iff (hΦ : Φ.IsRegular)
   let : Nonempty Φ.cones := hΦ₀
   let : Nonempty (Ψ).cones := hΨ₀
   have : SmoothOfRelativeDimension 2 s[Φ] :=
-    (Φ.finiteFanScheme_over K).symm ▸
-      (rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ)
+    rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ
   have := hT.isIntegral s[Φ]
   have := hT.isModification_of_smoothOfRelativeDimension_two s[Φ]
   intro hr
   obtain ⟨f, hf, hproj⟩ := exists_mutation_pivot_lift_of_resolves K b ρ hOpp c hT r hr
   have hΨ := (Φ.isRegular_mutationFan_iff b hv hp hOpp).mpr hΦ
   have : SmoothOfRelativeDimension 2 s[Ψ] :=
-    ((Ψ).finiteFanScheme_over K).symm ▸
-      (rankTwo ▸ (Ψ).smoothOfRelativeDimension_finiteFanSchemeToSpec K hΨ)
+    rankTwo ▸ (Ψ).smoothOfRelativeDimension_finiteFanSchemeToSpec K hΨ
   obtain ⟨hU, hU', -, hD, hD'⟩ := ρ.mutationBlowupIso_pole_ideal K b c hOpp hΦ
   let : (U).blowup.Over S := ⟨π ≫ s[Φ]⟩
   let : W.Over S := ⟨T.toBase ≫ s[Φ]⟩
@@ -187,6 +182,10 @@ theorem Ray.mutation_resolution_poleIdeal_iff (hΦ : Φ.IsRegular)
       (ρ.mutationBlowupIso b hOpp c).hom = ramificationIdealSheaf K π' :=
     hU'.comap_ramificationIdealSheafToBase K (ρ.mutationBlowupIso b hOpp c)
       (by simp only [toBase_snoc, toBase_nil, Category.comp_id])
+  let : (U').blowup.Over S := ⟨(U').blowupToBase ≫ s[Ψ]⟩
+  have : (U').blowupToBase.IsOver S := ⟨rfl⟩
+  have : Smooth s[Ψ] := SmoothOfRelativeDimension.smooth 2 _
+  have : IsLocallyNoetherian X[Ψ] := LocallyOfFiniteType.isLocallyNoetherian s[Ψ]
   have hramJ : hU'.ramificationIdealSheafToBase K = ramificationIdealSheaf K (U').blowupToBase := by
     refine (hU'.ramificationIdealSheafToBase_def K).trans (ramificationIdealSheaf_congr K ?_)
     simp only [toBase_snoc, toBase_nil, Category.comp_id]
