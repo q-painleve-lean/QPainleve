@@ -262,7 +262,7 @@ theorem IsSubdivision.exists_nodal_refinement_internalBlowupModel
   let A := model (h.liftRay ∘ ρ) c
   let B := model ρ c
   have hrank := (Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)
-  obtain ⟨m, Y, R, a, hR, ha, -, -⟩ :=
+  obtain ⟨m, Y, R, a, hR, ha, -⟩ :=
     h.exists_toric_subdivision_blowup_tower k hΨ hΦ hΨ₀ hrank
   obtain ⟨Z, T, g, hT, hg⟩ :=
     Ψ.exists_isPullback_nodalBoundaryTower_internalBlowupModel k hR b ρ c
