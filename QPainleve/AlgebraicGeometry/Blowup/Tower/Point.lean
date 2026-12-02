@@ -121,13 +121,11 @@ theorem isIntegral_of_nontrivial [IsIntegral X] [IsNoetherian X] [Nontrivial X]
     have := ih.1
     have := ih.2
     have := S.isNoetherian
-    have hs : (I.support : Set W) = {p} := by
-      rw [hI, W.support_ker_fromSpecResidueField_of_isClosed hp]
     have h : (I.support.compl : Set W).Nonempty := by
-      rw [Closeds.coe_compl, hs]
-      obtain ⟨y, hy⟩ := exists_ne p
-      exact ⟨y, hy⟩
-    have := I.isModification_blowupToBase (I.support.compl.is_open'.dense h)
+      rw [Closeds.coe_compl, hI, W.support_ker_fromSpecResidueField_of_isClosed hp,
+        Set.nonempty_compl]
+      exact Set.singleton_ne_univ p
+    have := I.isModification_blowupToBase_of_dense_compl (I.support.compl.is_open'.dense h)
     exact ⟨I.isIntegral_blowup_of_nonempty_compl_support h.to_subtype,
       I.blowupToBase.surjective.nontrivial⟩
 
