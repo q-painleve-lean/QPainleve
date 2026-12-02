@@ -16,12 +16,12 @@ import QPainleve.AlgebraicGeometry.Morphisms.Separated
 /-!
 # Isomorphism loci of scheme morphisms
 
-For a surjective first map and a separated second map with reduced
-intermediate scheme, the centre of their composite is the union of the second centre and
-the image of the first. Over its isomorphism locus, a morphism is injective, induces
-isomorphisms on stalks, preserves codimension, and is quasi-finite. A regular source gives
-regularity on the isomorphism locus. A dominant section over an open of the target of a
-separated morphism with reduced source places that open in the isomorphism locus.
+For a surjective first map and a reduced intermediate scheme, the centre of their composite
+is the union of the second centre and the image of the first. Over its isomorphism locus,
+a morphism is injective, induces isomorphisms on stalks, preserves codimension, and is
+quasi-finite. A regular source gives regularity on the isomorphism locus. A dominant section
+over an open of the target of a separated morphism with reduced source places that open in
+the isomorphism locus.
 -/
 
 public section
@@ -87,11 +87,9 @@ theorem centre_comp_subset (f : X ⟶ Y) (g : Y ⟶ Z) :
   refine (f ≫ g).mem_isoLocus_iff.mpr ⟨U, hU, ?_⟩
   exact (morphismRestrict_comp f g U).symm ▸ IsIso.comp_isIso' hfIso hgIso
 
-/-- For a surjective first map and a separated second map, the centre of
-the composite is the union of the second centre and the image of the first, provided the
-intermediate scheme is reduced. -/
-theorem centre_comp (f : X ⟶ Y) (g : Y ⟶ Z) [Surjective f] [IsReduced Y]
-    [IsSeparated g] :
+/-- For a surjective first map and a reduced intermediate scheme, the centre of the composite
+is the union of the second centre and the image of the first. -/
+theorem centre_comp (f : X ⟶ Y) (g : Y ⟶ Z) [Surjective f] [IsReduced Y] :
     (f ≫ g).centre = g.centre ∪ g '' f.centre := by
   refine Set.Subset.antisymm (centre_comp_subset f g) (Set.compl_subset_compl.mp ?_)
   intro z hz
@@ -100,10 +98,14 @@ theorem centre_comp (f : X ⟶ Y) (g : Y ⟶ Z) [Surjective f] [IsReduced Y]
   let U := (f ≫ g).isoLocus
   have hU : IsIso ((f ≫ g) ∣_ U) := (f ≫ g).le_isoLocus_iff.mp le_rfl
   have hcomp : IsIso (f ∣_ (g ⁻¹ᵁ U) ≫ g ∣_ U) := morphismRestrict_comp f g U ▸ hU
-  have : IsClosedImmersion (f ∣_ (g ⁻¹ᵁ U) ≫ g ∣_ U) := inferInstance
-  have : IsClosedImmersion (f ∣_ (g ⁻¹ᵁ U)) := .of_comp _ (g ∣_ U)
   have : Surjective (f ∣_ (g ⁻¹ᵁ U)) :=
     MorphismProperty.of_isPullback (isPullback_morphismRestrict f _).flip ‹Surjective f›
+  have : SurjectiveOnStalks (f ∣_ (g ⁻¹ᵁ U)) := .of_comp _ (g ∣_ U)
+  have : IsClosedImmersion (f ∣_ (g ⁻¹ᵁ U)) := ⟨by
+    refine ⟨Topology.IsEmbedding.of_comp (by fun_prop) (g ∣_ U).continuous
+        (f ∣_ (g ⁻¹ᵁ U) ≫ g ∣_ U).isClosedEmbedding.isEmbedding, ?_⟩
+    rw [(f ∣_ (g ⁻¹ᵁ U)).surjective.range_eq]
+    exact isClosed_univ⟩
   have hfIso : IsIso (f ∣_ (g ⁻¹ᵁ U)) := isIso_of_isClosedImmersion_of_surjective _
   have hgIso : IsIso (g ∣_ U) := IsIso.of_isIso_comp_left (f ∣_ (g ⁻¹ᵁ U)) _
   refine ⟨g.le_isoLocus_iff.mpr hgIso hz, ?_⟩

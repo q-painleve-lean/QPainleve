@@ -145,7 +145,7 @@ theorem distinguishedPoint_mem_support_rayDivisor_iff
   · rw [iff_false_intro h, Φ.comap_rayDivisorIdeal_eq_top R hΦ ρ σ h, support_top]
     exact Iff.rfl
 
-/-- On a chart missing either ray, the scheme-theoretic intersection of the ray divisors is empty. -/
+/-- The scheme-theoretic intersection is empty on any chart missing either ray. -/
 theorem comap_sup_rayDivisorIdeal_eq_top_of_not_contains (Φ : Fan i) (hΦ : Φ.IsRegular)
     {ρ τ : Φ.Ray} (σ : Φ.cones)
     (h : ¬ (ρ.toCone ≤ σ ∧ τ.toCone ≤ σ)) :

@@ -107,10 +107,7 @@ private theorem exists_snoc_tower (E : Fin (n + 1) → X.IdealSheafData)
   refine ⟨J.blowup, T.snoc J, b, hS, ?_, ?_,
     Fin.lastCases ?_ fun i ↦ ?_⟩
   · rw [BlowupTower.toBase_snoc, ← Category.assoc, hb, Category.assoc]
-  · funext i
-    refine Fin.lastCases ?_ (fun j ↦ ?_) i
-    · rw [hS.baseCenter_snoc_last, hS.lastCenter_eq (a.hom p) hclosed rfl, Fin.snoc_last]
-    · rw [hS.baseCenter_snoc_castSucc, Fin.snoc_castSucc]
+  · rw [hS.baseCenter_snoc, hS.lastCenter_eq (a.hom p) hclosed rfl]
   · have htotal : (J.comap J.blowupToBase).comap b.hom = E (Fin.last n) := by
       rw [← comap_comp, hb, comap_comp, hJ, hF]
     rw [BlowupTower.exceptionalClass_snoc_last, pullback_inv,
