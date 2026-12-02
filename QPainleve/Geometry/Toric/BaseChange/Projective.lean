@@ -67,18 +67,33 @@ theorem IsSubdivision.isProjectiveOver_iff (h : Ψ.IsSubdivision Φ)
     exact Scheme.IsProjectiveOver.of_isClosedImmersion k e.hom
 
 /-- The scheme of a complete regular rank-two fan is projective over the coefficient field. -/
-theorem isProjectiveOver_finiteFanScheme_of_isComplete (Φ : Fan i)
+theorem isProjectiveOver_finiteFanScheme_of_isComplete {V : Type*} [AddCommGroup V] [Module ℝ V]
+    {i : N →+ V} (Φ : Fan i)
     (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : Basis (Fin 2) ℤ N) :
     (Φ.finiteFanScheme k).IsProjectiveOver k := by
-  let plane := projectiveSpace b Φ.lattice
-  have hplane := isRegular_projectiveSpace b Φ.lattice
-  have hcplane := isComplete_projectiveSpace b Φ.lattice
+  let j := (TensorProduct.mk ℤ ℝ N 1).toAddMonoidHom
+  have hj : IsIntegralLattice j := isIntegralLattice_iff.mpr
+    ⟨Φ.lattice.free, Φ.lattice.finite, LinearEquiv.refl _ _, fun _ ↦ rfl⟩
+  let Γ := Φ.mapEquiv hj (AddEquiv.refl N)
+  let g := Φ.mapEquivIso hj (AddEquiv.refl N)
+  have hΓ : Γ.IsRegular := g.isRegular_iff.mpr hΦ
+  have hcΓ : Γ.IsComplete := g.isComplete_iff.mpr hc
+  suffices (Γ.finiteFanScheme k).IsProjectiveOver k by
+    let e := g.finiteFanSchemeIso k
+    have : e.hom.IsOver (Spec (.of k)) := by
+      change (g.finiteFanSchemeIso k).hom.IsOver _
+      rw [FanEquiv.finiteFanSchemeIso_hom]
+      infer_instance
+    exact Scheme.IsProjectiveOver.of_isClosedImmersion k e.hom
+  let plane := projectiveSpace b Γ.lattice
+  have hplane := isRegular_projectiveSpace b Γ.lattice
+  have hcplane := isComplete_projectiveSpace b Γ.lattice
   have hN := (finrank_eq_card_basis b).trans (Fintype.card_fin 2)
   obtain ⟨Ω, hΩΦ, hΩplane, hΩ⟩ :=
-    (FanEquiv.refl plane).exists_common_regular_subdivision_of_complete hΦ hplane hc hcplane b
+    (FanEquiv.refl plane).exists_common_regular_subdivision_of_complete hΓ hplane hcΓ hcplane b
   have hp : (plane.finiteFanScheme k).IsProjectiveOver k :=
-    Scheme.IsProjectiveOver.of_isClosedImmersion k (finiteFanSchemeToProjectiveSpace k b Φ.lattice)
-  exact (hΩΦ.isProjectiveOver_iff k hΦ hΩ hN).mp
+    Scheme.IsProjectiveOver.of_isClosedImmersion k (finiteFanSchemeToProjectiveSpace k b Γ.lattice)
+  exact (hΩΦ.isProjectiveOver_iff k hΓ hΩ hN).mp
     ((hΩplane.isProjectiveOver_iff k hplane hΩ hN).mpr hp)
 
 end TauCeti.Toric.Fan

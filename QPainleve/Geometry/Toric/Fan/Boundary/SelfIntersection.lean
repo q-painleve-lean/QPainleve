@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.Geometry.Toric.BaseChange.Projective
 public import QPainleve.Geometry.Toric.Fan.Adjacency
 public import QPainleve.Geometry.Toric.Fan.Boundary.Intersection
 public import QPainleve.Geometry.Toric.Fan.Picard.Presentation
@@ -78,8 +79,6 @@ theorem rayBoundarySelfIntersection_def (hΦ : Φ.IsRegular) (ρ : Φ.Ray) :
 section Pairing
 
 variable (Φ) [Nonempty Φ.cones] [decEq : DecidableEq Φ.Ray]
-  [(Φ.finiteFanScheme k).IsProjectiveOver k]
-  [SmoothOfRelativeDimension 2 ((Φ.finiteFanScheme k) ↘ Spec (CommRingCat.of k))]
   (hΦ : Φ.IsRegular)
 
 local notation "B" => intersectionBilinForm k (Φ.finiteFanScheme k)
@@ -89,10 +88,14 @@ open Classical in
 /-- The Picard pairing of two prime ray classes is the boundary self-intersection on the
 diagonal, and the indicator of a common cone off the diagonal. -/
 theorem intersectionBilinForm_rayChartDivisorToPicard_single_single
+    [(Φ.finiteFanScheme k).IsProjectiveOver k]
     (hN : Module.finrank ℤ N = 2) (ρ τ : Φ.Ray) :
+    let _ : SmoothOfRelativeDimension 2 ((Φ.finiteFanScheme k) ↘ Spec (.of k)) :=
+      (Φ.finiteFanScheme_over k).symm ▸ hN ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k hΦ
     B (R (Pi.single ρ 1)) (R (Pi.single τ 1)) =
       if ρ = τ then Φ.rayBoundarySelfIntersection k hΦ ρ else
         if ∃ σ : Φ.cones, ρ.toCone ≤ σ ∧ τ.toCone ≤ σ then 1 else 0 := by
+  intro _
   simp only [intersectionBilinForm_apply, rayChartDivisorToPicard_single, one_smul, toMul_ofMul]
   by_cases h : ρ = τ
   · subst τ
@@ -110,8 +113,14 @@ theorem intersectionBilinForm_rayChartDivisorToPicard_single
       ∃ σ : Φ.cones, prev.toCone ≤ σ ∧ ρ.toCone ≤ σ)
     (hnext : b.detDualEquiv ρ.primitiveGenerator next.primitiveGenerator = 1 ∧
       ∃ σ : Φ.cones, ρ.toCone ≤ σ ∧ next.toCone ≤ σ) :
+    let _ := Φ.isProjectiveOver_finiteFanScheme_of_isComplete k hΦ hc b
+    let _ : SmoothOfRelativeDimension 2 ((Φ.finiteFanScheme k) ↘ Spec (.of k)) :=
+      (Φ.finiteFanScheme_over k).symm ▸
+      ((Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)) ▸
+      Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k hΦ
     B (R (Pi.single ρ 1)) (R a) =
       a prev + Φ.rayBoundarySelfIntersection k hΦ ρ * a ρ + a next := by
+  intro _ _
   let := Fintype.ofFinite Φ.Ray
   have hN : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
   have hne : prev ≠ next := by
@@ -164,7 +173,6 @@ private theorem relation_of_neighbors [(Φ.finiteFanScheme k).IsProjectiveOver k
 /-- In a projective regular complete toric surface, the two oriented neighbours of a ray
 satisfy the boundary self-intersection recurrence with its primitive generator. -/
 theorem exists_rayBoundaryPoint_selfIntersection_relation
-    [(Φ.finiteFanScheme k).IsProjectiveOver k]
     (b : Module.Basis (Fin 2) ℤ N) (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (ρ : Φ.Ray) :
     letI : Nonempty Φ.cones := ⟨ρ.toCone⟩
     letI := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := k) hΦ
@@ -178,6 +186,7 @@ theorem exists_rayBoundaryPoint_selfIntersection_relation
         classIntersectionNumber k (Φ.finiteFanScheme k) D D • ρ.primitiveGenerator +
         next.primitiveGenerator = 0 := by
   intro D
+  have := Φ.isProjectiveOver_finiteFanScheme_of_isComplete k hΦ hc b
   obtain ⟨prev, next, hprev, hnext, hneighbors⟩ := exists_ray_neighbors b hΦ hc ρ
   have hne : prev ≠ next := by
     intro h
@@ -190,7 +199,6 @@ theorem exists_rayBoundaryPoint_selfIntersection_relation
 /-- For a specified oriented pair of neighbours, the boundary self-intersection
 determines the next primitive generator from the preceding two. -/
 theorem primitiveGenerator_add_selfIntersection_smul_add_eq_zero
-    [(Φ.finiteFanScheme k).IsProjectiveOver k]
     (b : Module.Basis (Fin 2) ℤ N) (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
     {prev ρ next : Φ.Ray}
     (hprev : b.detDualEquiv prev.primitiveGenerator ρ.primitiveGenerator = 1 ∧
@@ -200,6 +208,7 @@ theorem primitiveGenerator_add_selfIntersection_smul_add_eq_zero
     prev.primitiveGenerator + Φ.rayBoundarySelfIntersection k hΦ ρ • ρ.primitiveGenerator +
       next.primitiveGenerator = 0 := by
   have hN : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
+  have := Φ.isProjectiveOver_finiteFanScheme_of_isComplete k hΦ hc b
   have hprevDet : b.detDualEquiv ρ.primitiveGenerator prev.primitiveGenerator = -1 := by
     rw [b.detDualEquiv_swap, hprev.1]
   have hne : prev ≠ next := by
@@ -211,7 +220,6 @@ theorem primitiveGenerator_add_selfIntersection_smul_add_eq_zero
 /-- The self-intersection of a toric boundary ray in positive cyclic order is the
 negative determinant of its predecessor and successor. -/
 theorem rayBoundarySelfIntersection_eq_neg_det_of_neighbors
-    [(Φ.finiteFanScheme k).IsProjectiveOver k]
     (b : Module.Basis (Fin 2) ℤ N) (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
     {prev ρ next : Φ.Ray}
     (hprev : b.detDualEquiv prev.primitiveGenerator ρ.primitiveGenerator = 1 ∧
@@ -230,7 +238,6 @@ open _root_.Module QPainleve in
 self-intersection computed from its neighboring rays. -/
 theorem rayBoundarySelfIntersection_eq_of_positiveRayCoordinates
     {N : Type u} {V : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ V] {i : N →+ V} {Φ : Fan i}
-    [(Φ.finiteFanScheme k).IsProjectiveOver k]
     (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : Basis (Fin 2) ℤ N)
     {m : ℕ} (e : ZMod m ≃ Φ.Ray)
     (he : ∀ j, b.detDualEquiv (e j).primitiveGenerator (e (j + 1)).primitiveGenerator = 1 ∧
