@@ -20,7 +20,7 @@ import QPainleve.Geometry.Toric.Fan.Hirzebruch.Corner
 import QPainleve.Geometry.Toric.Fan.Picard.Rank
 import QPainleve.Geometry.Toric.Fan.Smooth
 import QPainleve.Geometry.Toric.Fan.StarSubdivision.FullCones
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Fan.Projectivity
 
 /-!
 # The four-corner subdivision of the quadric fan

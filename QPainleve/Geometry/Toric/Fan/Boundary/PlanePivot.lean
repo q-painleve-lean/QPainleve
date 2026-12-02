@@ -10,7 +10,7 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.PlanePivo
 public import QPainleve.Geometry.Toric.Fan.Boundary.RayPoint
 public import QPainleve.Geometry.Toric.Fan.Smooth
 
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Fan.Projectivity
 
 /-!
 # Greedy pivots on toric boundary components
@@ -74,8 +74,7 @@ theorem exists_first_max_base_order_on_ray (ρ : Φ.Ray) {Y : Scheme} {n : ℕ}
   let := hcones
   let := hSmooth
   let := hNoetherian
-  let : (X).IsProjectiveOver ℂ :=
-    Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
+  let : (X).IsProjectiveOver ℂ := Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
   obtain ⟨a, ha, hpos, hmax, hleast, hfirst, hmem⟩ :=
     hT.exists_first_max_base_order_on_strict_transform (Φ.isEffectiveCartier_rayBoundaryIdeal hΦ ρ)
       g hg hne

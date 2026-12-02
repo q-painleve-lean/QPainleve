@@ -9,7 +9,7 @@ public import Mathlib.LinearAlgebra.BilinearForm.IsometryEquiv
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Projective
 public import QPainleve.Geometry.Toric.Fan.Boundary.SelfIntersection
 public import QPainleve.Geometry.Toric.Fan.Picard.StrictTransform
-public import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+public import QPainleve.Geometry.Toric.Fan.Projectivity
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Intersection
 
@@ -215,8 +215,7 @@ open Classical in
 /-- In the numbered coordinates the intersection pairing has the cyclic toric
 wall matrix on the rays and an orthogonal negative identity on the centers. -/
 theorem numberedInternalBlowupPicardMap_intersection :
-    let : (Z).IsProjectiveOver ℂ :=
-      Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
+    let : (Z).IsProjectiveOver ℂ := Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
     let : (Y).Over S := ⟨(T).toBase ≫ Z ↘ S⟩
     let : (Y).IsProjectiveOver ℂ := (T).isProjectiveOver ℂ
     let : IsIntegral Y := isIntegral_internalBlowupTower b (e ∘ ρ ∘ o) c hΦ
@@ -277,8 +276,7 @@ theorem numberedInternalBlowupPicardIsometry
     (hR : R = Submodule.span ℤ (Set.range fun a : Fin 2 ↦
       Sum.elim (fun j ↦ b.repr (e j).primitiveGenerator a) 0))
     (hQ : Q.compl₁₂ R.mkQ R.mkQ = Matrix.toBilin' G) :
-    let : (Z).IsProjectiveOver ℂ :=
-      Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
+    let : (Z).IsProjectiveOver ℂ := Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc b
     let : (Y).Over S := ⟨(T).toBase ≫ Z ↘ S⟩
     let : (Y).IsProjectiveOver ℂ := (T).isProjectiveOver ℂ
     let : IsIntegral Y := isIntegral_internalBlowupTower b (e ∘ ρ ∘ o) c hΦ

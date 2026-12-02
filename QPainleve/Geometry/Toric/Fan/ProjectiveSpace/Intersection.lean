@@ -9,7 +9,7 @@ import Mathlib.Analysis.Complex.Polynomial.Basic
 public import QPainleve.Geometry.Toric.Fan.Boundary.SelfIntersection
 public import QPainleve.Geometry.Toric.Fan.ProjectiveSpace.Ray
 
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Fan.Projectivity
 
 /-!
 # Intersections of boundary rays of the projective plane

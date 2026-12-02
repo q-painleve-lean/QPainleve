@@ -24,7 +24,7 @@ import QPainleve.Geometry.Toric.Fan.Presentation.NodalBlowup
 import QPainleve.Geometry.Toric.Fan.Presentation.NodalReduction
 import QPainleve.Geometry.Toric.Fan.Presentation.PointTower
 import QPainleve.Geometry.Toric.Fan.ProjectiveSpace.Reduction
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Fan.Projectivity
 
 /-!
 # Induction for toric presentations of rational anticanonical pairs
@@ -85,8 +85,7 @@ private theorem exists_numbering_on_fan_model
           (PEmpty.elim : PEmpty.{1} → ((D.comap e.hom).subscheme ↘ S).smoothLocus) m) := by
   let : SmoothOfRelativeDimension 2 (X[Φ] ↘ S) := smoothOfRelativeDimension_two hΦ d
   let : Nonempty Φ.cones := hc.nonempty_cones
-  let : X[Φ].IsProjectiveOver ℂ :=
-    Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc d
+  let : X[Φ].IsProjectiveOver ℂ := Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc d
   let : Smooth (X[Φ] ↘ S) := SmoothOfRelativeDimension.smooth 2 _
   have he' : e.inv ≫ X[Φ] ↘ S = X ↘ S := by
     rw [algebraicRealization_over, ← he, Iso.inv_hom_id_assoc]
@@ -116,8 +115,7 @@ private theorem hasToricPresentation_of_hirzebruch
   induction l using Nat.strong_induction_on generalizing Φ d k n ι with
   | ind l ih =>
     let : Nonempty Φ.cones := hc.nonempty_cones
-    let : X[Φ].IsProjectiveOver ℂ :=
-      Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc d
+    let : X[Φ].IsProjectiveOver ℂ := Φ.isProjectiveOver_algebraicRealization_of_isComplete hΦ hc d
     let : Smooth (X[Φ] ↘ S) := SmoothOfRelativeDimension.smooth 2 _
     let : IsNoetherian X[Φ] := isNoetherian_of_finiteType (X[Φ] ↘ S)
     let hRat : Scheme.IsRationalOver (X[Φ] ↘ S) :=

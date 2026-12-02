@@ -100,24 +100,34 @@ end AlgebraicGeometry.Scheme.IdealSheafData
 
 namespace AlgebraicGeometry.Scheme.Hom
 
+variable {k : Type u} [Field k] {X Y : Scheme.{u}} (s : X ⟶ Spec (.of k))
+  [SmoothOfRelativeDimension 2 s] {x : X}
+
+include s
+
+/-- The blowup at the residue-field ideal of a closed point of a smooth surface is
+surjective and is an isomorphism precisely away from that point. -/
+theorem surjective_and_centre_blowupToBase_of_closedPoint (hx : IsClosed ({x} : Set X)) :
+    let π := (X.fromSpecResidueField x).ker.blowupToBase
+    Surjective π ∧ π.centre = {x} := by
+  obtain ⟨hs, hdim⟩ := (smoothOfRelativeDimension_iff_ringKrullDim_stalk_eq s 2).mp inferInstance
+  have := LocallyOfFiniteType.isLocallyNoetherian s
+  have := isRegularLocalRing_stalk_of_smooth s x
+  rw [X.ker_fromSpecResidueField_eq_vanishingIdeal]
+  exact ⟨IdealSheafData.surjective_blowupToBase_point hx (hdim x hx),
+    IdealSheafData.centre_blowupToBase_closed_point hx (hdim x hx)⟩
+
 /-- A blowup of a closed rational point of a smooth surface has that point as its
 non-isomorphism locus. -/
 theorem centre_eq_singleton_of_blowup_at_rational_point
-    {k : Type u} [Field k] {X Y : Scheme.{u}} (s : X ⟶ Spec (.of k))
-    [SmoothOfRelativeDimension 2 s] (p : Spec (.of k) ⟶ X) [IsClosedImmersion p]
+    (p : Spec (.of k) ⟶ X) [IsClosedImmersion p]
     (e : Y ≅ p.ker.blowup) {f : Y ⟶ X} (he : e.hom ≫ p.ker.blowupToBase = f) :
     f.centre = {p (IsLocalRing.closedPoint k)} := by
-  let x := p (IsLocalRing.closedPoint k)
-  have hr : Set.range p = {x} :=
-    Set.range_eq_singleton fun y ↦ congrArg p (Subsingleton.elim y _)
-  have hx : IsClosed ({x} : Set X) := hr ▸ p.isClosedEmbedding.isClosed_range
-  have : Smooth s := SmoothOfRelativeDimension.smooth 2 s
-  have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian s
-  have := isRegularLocalRing_stalk_of_smooth s x
-  have hdim := ((smoothOfRelativeDimension_iff_ringKrullDim_stalk_eq s 2).mp
-    inferInstance).2 _ hx
+  have hx : IsClosed ({p (IsLocalRing.closedPoint k)} : Set X) := by
+    let o : Spec (.of k) := IsLocalRing.closedPoint k
+    exact Set.image_singleton (f := ⇑p) (a := o) ▸ p.isClosedMap {o} isClosed_singleton
   rw [← he, Hom.centre_def, Hom.isoLocus_comp_of_isIso, ← Hom.centre_def,
-    p.ker_eq_ker_fromSpecResidueField, ker_fromSpecResidueField_eq_vanishingIdeal]
-  exact IdealSheafData.centre_blowupToBase_closed_point hx hdim
+    p.ker_eq_ker_fromSpecResidueField]
+  exact (s.surjective_and_centre_blowupToBase_of_closedPoint hx).2
 
 end AlgebraicGeometry.Scheme.Hom

@@ -12,7 +12,7 @@ public import QPainleve.Geometry.Toric.Fan.ProjectiveSpace.Boundary
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import QPainleve.AlgebraicGeometry.Scheme.LocalDimension
 import QPainleve.Geometry.Toric.Fan.Boundary.Component
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Fan.Projectivity
 
 /-!
 # The positive section in a marked Hirzebruch-to-plane resolution

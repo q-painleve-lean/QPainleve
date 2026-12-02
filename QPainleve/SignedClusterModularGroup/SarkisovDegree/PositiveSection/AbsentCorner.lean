@@ -21,7 +21,7 @@ import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.PoleIdeal
 import QPainleve.AlgebraicGeometry.Morphisms.Modification.Birational
 import QPainleve.Geometry.Toric.Fan.Boundary.Node
 import QPainleve.Geometry.Toric.Fan.StarSubdivision.Picard.Resolution
-import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Complex
+import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Modification
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
 
 /-!
@@ -250,8 +250,7 @@ theorem exists_sarkisov_path_of_absent_corner
       ← s.toFanHom.algebraicMap_comp_algebraicRealizationStructureMap,
       ← Category.assoc, hq₀, Category.assoc, ← Φ.algebraicRealization_over]
     rfl⟩
-  let : IsModification π[s] :=
-    s.isModification_algebraicMap hΦ hF hcones rankTwo(b)
+  let : IsModification π[s] := s.isModification_algebraicMap hΦ hF hcones rankTwo(b)
   let : IsModification (q' ≫ π[s]) := hq₀ ▸ inferInstance
   let : IsModification q' := IsModification.of_comp_right q' π[s]
   have hRLog := hR.comap_eq_radical_mul_ramificationIdealSheaf_of_iso hD hNode

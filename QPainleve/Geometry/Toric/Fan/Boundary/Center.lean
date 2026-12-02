@@ -16,6 +16,7 @@ public import TauCeti.AlgebraicGeometry.IdealSheaf.Over
 import Mathlib.RingTheory.Spectrum.Prime.RingHom
 import QPainleve.Algebra.MonoidAlgebra.Smooth
 import QPainleve.Algebra.Polynomial.Laurent
+import QPainleve.AlgebraicGeometry.Morphisms.Smooth.Affine
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.Geometry.Toric.BaseChange.Subfan
 import QPainleve.Geometry.Toric.RegularChart
@@ -294,19 +295,14 @@ theorem smoothOfRelativeDimension_orbitToBoundary (hdim : Module.finrank ℤ N =
     SmoothOfRelativeDimension 1
       (ρ.orbitToBoundary k hdim hm hprim ≫ (Φ.toricBoundaryIdeal k ⟨ρ.toCone⟩).subschemeι ≫
         Φ.finiteFanSchemeToSpec k) := by
-  rw [orbitToBoundary_comp_finiteFanSchemeToSpec,
-    HasRingHomProperty.Spec_iff (P := @SmoothOfRelativeDimension 1)
-    (Q := RingHom.Locally (@RingHom.IsStandardSmoothOfRelativeDimension 1)),
-    CommRingCat.hom_ofHom]
-  apply RingHom.locally_of RingHom.isStandardSmoothOfRelativeDimension_respectsIso
-  rw [RingHom.isStandardSmoothOfRelativeDimension_algebraMap (n := 1)]
+  rw [orbitToBoundary_comp_finiteFanSchemeToSpec]
   have hSmooth := AddMonoidAlgebra.isStandardSmoothOfRelativeDimension_finsupp_int k (Fin 1)
   rw [Nat.card_fin] at hSmooth
   let e : (Fin 1 →₀ ℤ) ≃+ ℤ := Finsupp.uniqueAddEquiv 0
   have hLaurent : Algebra.IsStandardSmoothOfRelativeDimension 1 k (LaurentPolynomial k) :=
     Algebra.IsStandardSmoothOfRelativeDimension.of_algEquiv 1
       (AddMonoidAlgebra.domCongr k k e)
-  exact hLaurent
+  exact smoothOfRelativeDimension_spec_algebraMap 1 k (LaurentPolynomial k)
 
 variable {k}
 

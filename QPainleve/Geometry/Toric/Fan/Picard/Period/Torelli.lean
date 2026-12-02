@@ -24,7 +24,7 @@ import QPainleve.Geometry.Toric.Fan.Picard.Contraction.Signed
 import QPainleve.Geometry.Toric.Fan.Picard.Contraction.Source
 import QPainleve.Geometry.Toric.Fan.Picard.Period.Contraction
 import QPainleve.Geometry.Toric.Fan.Presentation.Recognition
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Fan.Projectivity
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
 import TauCeti.LinearAlgebra.BilinearForm.Isometry.Basic
 

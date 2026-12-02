@@ -9,7 +9,7 @@ public import QPainleve.SignedClusterModularGroup.Examples.ElevenVertex.PicardAc
 public import QPainleve.SignedClusterModularGroup.Examples.ElevenVertex.Presentation
 public import QPainleve.SignedClusterModularGroup.Realization.Endpoint.PicardAction
 
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import QPainleve.Geometry.Toric.Fan.Projectivity
 import QPainleve.SignedClusterModularGroup.Realization.NodalFiber
 import QPainleve.SignedClusterModularGroup.Realization.Presentation.Reference
 import QPainleve.SignedClusterModularGroup.SignExtension
