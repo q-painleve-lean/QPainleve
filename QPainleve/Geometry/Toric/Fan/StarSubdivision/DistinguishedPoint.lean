@@ -5,9 +5,10 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.BaseChange.Point
+public import QPainleve.Geometry.Toric.BaseChange.Point.Basic
 public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Factorization
 
+import QPainleve.Geometry.Toric.BaseChange.Point.Subdivision
 import QPainleve.Geometry.Toric.Fan.TwoDimensional
 
 /-!
