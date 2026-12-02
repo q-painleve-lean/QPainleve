@@ -52,7 +52,6 @@ theorem IsSubdivision.exists_iso_starSubdivision_of_isNodeOfReducedBoundary
       let h₀ := ne_bot_of_card_toricRay_eq_two hσ
       let F := Ψ.starSubdivisionAlong_isSubdivision hΨ σ.property h₀
       let ρ := Ψ.starSubdivisionAlongRay hΨ σ.property h₀
-      I.comap e.hom = (Ψ.distinguishedSection (R := k) σ).ker ∧
       ∃ g : X[Ω] ≅ I.blowup,
         g.hom ≫ I.blowupToBase = F.toFanHom.finiteFanSchemeHom k ≫ e.hom ∧
         LineBundleClass.pullback g.hom I.blowupExceptionalClass =
@@ -70,7 +69,7 @@ theorem IsSubdivision.exists_iso_starSubdivision_of_isNodeOfReducedBoundary
   have hcenter : I.comap e.hom = q.ker := by
     rw [hI, ← hx, e.hom.comap_ker_fromSpecResidueField_apply,
       q.ker_eq_ker_fromSpecResidueField, hpoint]
-  exact ⟨σ, hσ, hcenter,
+  exact ⟨σ, hσ,
     exists_iso_blowup_starSubdivisionAlong_of_comap_eq k hΨ σ hN hσ e I hcenter⟩
 
 end TauCeti.Toric.Fan

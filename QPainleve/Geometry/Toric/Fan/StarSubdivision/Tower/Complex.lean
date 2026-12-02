@@ -34,7 +34,7 @@ theorem IsSubdivision.exists_algebraicRealization_blowup_tower
       (e : Ψ.algebraicRealization ≅ Y),
       IsNodalBoundaryTower (Φ.boundaryIdeal hΦ₀) Φ.algebraicRealizationStructureMap (𝟙 _) T ∧
       e.hom ≫ T.toBase = h.toFanHom.algebraicMap := by
-  obtain ⟨n, _, U, a, hn, ha, -, -⟩ :=
+  obtain ⟨n, _, U, a, hn, ha, -⟩ :=
     h.exists_toric_subdivision_blowup_tower ℂ hΦ hΨ hΦ₀ hN
   rw [← Φ.comap_boundaryIdeal_finiteFanSchemeComplexIso hΦ₀] at hn
   obtain ⟨Y, T, e, hT, he, -⟩ :=

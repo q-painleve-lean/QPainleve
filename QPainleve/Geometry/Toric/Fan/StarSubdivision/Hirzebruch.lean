@@ -52,7 +52,7 @@ theorem exists_blowup_span_hirzebruch_toric_elementary_transformation
     (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (e : ℤ)
     (hrays : rays[Φ] = {b 0, b 1, -b 0, e • b 0 - b 1}) :
     ∃ (Ψ F : Fan i) (_ : Ψ.IsRegular) (hF : F.IsRegular)
-      (hc' : Ψ.IsComplete) (hcF : F.IsComplete) (d : Basis (Fin 2) ℤ N)
+      (_ : Ψ.IsComplete) (_ : F.IsComplete) (d : Basis (Fin 2) ℤ N)
       (σ : Φ.cones) (τ : Ψ.cones) (s : F.IsSubdivision Φ) (t : F.IsSubdivision Ψ)
       (g : X[F] ≅ (I[σ]).blowup) (g' : X[F] ≅ (I[τ]).blowup) (a : F.Ray) (r : Φ.Ray),
       σ.val = hull ℝ (Set.range (i ∘ b)) ∧ d 0 = b 0 ∧ d 1 = b 0 + b 1 ∧
@@ -64,10 +64,6 @@ theorem exists_blowup_span_hirzebruch_toric_elementary_transformation
       (I[τ]).comap (t.toFanHom.finiteFanSchemeHom k) = F.rayDivisorIdeal k hF (s.liftRay r) ∧
       ((I[σ]).blowupMap (Φ.rayDivisorIdeal k hΦ r).subschemeι).ker.comap g.hom =
         F.rayDivisorIdeal k hF (s.liftRay r) ∧
-      ((Φ.toricBoundaryIdeal k hc.nonempty_cones).comap (s.toFanHom.finiteFanSchemeHom k)).radical =
-        F.toricBoundaryIdeal k hcF.nonempty_cones ∧
-      ((Ψ.toricBoundaryIdeal k hc'.nonempty_cones).comap
-        (t.toFanHom.finiteFanSchemeHom k)).radical = F.toricBoundaryIdeal k hcF.nonempty_cones ∧
       Φ.IsTwoRayStarSubdivision F ∧ Ψ.IsTwoRayStarSubdivision F ∧
       τ.val = hull ℝ {i (d 1), i (-d 0)} := by
   obtain ⟨Ψ, hΨ, σ, τ, hσ, hτ, d, hc', hcone, hd₀, hd₁, hrays', hstar, ha, hr, hτcone⟩ :=
@@ -107,8 +103,6 @@ theorem exists_blowup_span_hirzebruch_toric_elementary_transformation
   refine ⟨Ψ, F, hΨ, hF, hc', hcF, d, σ, τ, s, t, g, g', a, r,
     hcone, hd₀, hd₁, hrays', ha, hgen, hg, hg', hsource,
     hLift.symm ▸ htarget, s.comap_ker_blowupMap_rayDivisorIdeal k hF hΦ g hg r hnot,
-    s.radical_comap_toricBoundaryIdeal k hcF.nonempty_cones hc.nonempty_cones,
-    t.radical_comap_toricBoundaryIdeal k hcF.nonempty_cones hc'.nonempty_cones,
     .along hΦ σ hσ, ?_, hτcone⟩
   dsimp only [F]
   rw [← hstar]
