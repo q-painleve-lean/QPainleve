@@ -14,6 +14,7 @@ public import TauCeti.AlgebraicGeometry.Morphisms.Smooth.RelativeDimension
 import QPainleve.AlgebraicGeometry.Blowup.Exceptional.Fiber
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Dimension
 import QPainleve.AlgebraicGeometry.IdealSheaf.RegularPair
+import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus
 import TauCeti.AlgebraicGeometry.Blowup.Restriction
 import TauCeti.AlgebraicGeometry.Blowup.ExceptionalDivisor
@@ -117,6 +118,21 @@ theorem isIntegral_exceptional_blowup_closed_point [IsLocallyNoetherian X]
     (hdim : ringKrullDim (X.presheaf.stalk p) = 2) (hp : IsClosed ({p} : Set X)) :
     IsIntegral ((Iₚ).comap (Iₚ).blowupToBase).subscheme :=
   (exceptional_integral_and_dimension hdim hp).1
+
+/-- The exceptional subscheme of the blowup of a closed point of a smooth surface over a
+field is integral. -/
+theorem _root_.AlgebraicGeometry.Scheme.Hom.isIntegral_exceptional_blowup_of_closedPoint
+    {k : Type u} [Field k] (f : X ⟶ Spec (.of k)) [SmoothOfRelativeDimension 2 f]
+    (hp : IsClosed ({p} : Set X)) :
+    let I := (X.fromSpecResidueField p).ker
+    IsIntegral (I.comap I.blowupToBase).subscheme := by
+  dsimp only
+  rw [X.ker_fromSpecResidueField_eq_vanishingIdeal]
+  have : Smooth f := SmoothOfRelativeDimension.smooth 2 f
+  have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
+  have := isRegularLocalRing_stalk_of_smooth f p
+  have hd := ((smoothOfRelativeDimension_iff_ringKrullDim_stalk_eq f 2).mp inferInstance).2 p hp
+  exact isIntegral_exceptional_blowup_closed_point hd hp
 
 /-- Over the isomorphism locus of a morphism, a regular two-dimensional stalk on the target
 gives an integral exceptional subscheme in the blowup of the corresponding closed point on
