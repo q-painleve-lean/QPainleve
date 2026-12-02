@@ -11,7 +11,7 @@ public import QPainleve.SignedClusterModularGroup.SarkisovDegree.MixedQuadric.Ba
 import QPainleve.Geometry.Toric.BaseChange.Fan.Map
 import QPainleve.AlgebraicGeometry.Morphisms.Modification.Birational
 import QPainleve.AlgebraicGeometry.RationalMap.Composition.Basic
-import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower
+import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Complex
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
 
 /-!

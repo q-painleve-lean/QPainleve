@@ -11,14 +11,14 @@ public import QPainleve.Geometry.Toric.Fan.Subdivision
 public import QPainleve.Geometry.Toric.Fan.Subdivision.InternalBlowup
 
 import QPainleve.Geometry.Toric.Fan.Boundary.Node
-import QPainleve.Geometry.Toric.Fan.StarSubdivision.Complex
+import QPainleve.Geometry.Toric.Fan.Point.Blowup
 import QPainleve.Geometry.Toric.BaseChange.Fan.Map
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import QPainleve.AlgebraicGeometry.Blowup.Pullback
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.IdealSheaf.Restriction
 import QPainleve.AlgebraicGeometry.IdealSheaf.VanishingIdeal
-import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower
+import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Complex
 import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
 import TauCeti.AlgebraicGeometry.SchemeTheoreticImage.Basic
 

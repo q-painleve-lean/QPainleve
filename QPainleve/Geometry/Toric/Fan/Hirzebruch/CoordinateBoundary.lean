@@ -139,8 +139,7 @@ theorem exists_hirzebruch_toric_boundary_sections_and_fibers (hc : Φ.IsComplete
     exact (Φ.isToricCone σ.property).salient _ hpos
       (fun hz ↦ b.ne_zero 0 (Φ.lattice.injective (hz.trans (map_zero i).symm))) hneg
   · let := Fintype.ofFinite Φ.Ray
-    have hD := Φ.isEffectiveCartier_boundaryIdeal hΦ hc.nonempty_cones
-    rw [Φ.boundaryIdeal_eq_prod_rayBoundaryIdeal hΦ hD,
+    rw [Φ.boundaryIdeal_eq_prod_rayBoundaryIdeal hΦ,
       ← r.prod_comp, Fin.prod_univ_four, hs 0, hs 1,
       ← rayBoundaryIdeal_hirzebruch_eq_coordinateFiber b e hΦ r hr 0,
       ← rayBoundaryIdeal_hirzebruch_eq_coordinateFiber b e hΦ r hr 1]
@@ -149,7 +148,7 @@ theorem exists_hirzebruch_toric_boundary_sections_and_fibers (hc : Φ.IsComplete
 
 end Hirzebruch
 
-variable (b : Basis (Fin 2) ℤ N) (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
+variable (b : Basis (Fin 2) ℤ N) (hΦ : Φ.IsRegular)
   (r : Fin 4 ≃ Φ.Ray)
   (hr : (fun j ↦ (r j).primitiveGenerator) = ![b 0, b 1, -b 0, (0 : ℤ) • b 0 - b 1])
 
@@ -163,7 +162,7 @@ local notation "q₁" =>
   Fan.characterRuling Φ (LinearMap.toAddMonoidHom (Basis.coord b 1))
     (nonneg_or_nonpos_hirzebruch_ruling_character b 0 r hr)
 
-include hΦ hc hr in
+include hΦ hr in
 /-- The toric boundary ideal on the quadric is the product of the two coordinate
 fiber ideals in each of its two rulings. -/
 theorem boundaryIdeal_eq_four_coordinate_fibers :
@@ -179,8 +178,7 @@ theorem boundaryIdeal_eq_four_coordinate_fibers :
   have hr₂ : r' (![1, 3] (1 : Fin 2)) = r 2 := congrArg r (by decide)
   rw [hr₀] at h₀
   rw [hr₂] at h₂
-  have hD := Φ.isEffectiveCartier_boundaryIdeal hΦ hc.nonempty_cones
-  rw [Φ.boundaryIdeal_eq_prod_rayBoundaryIdeal hΦ hD,
+  rw [Φ.boundaryIdeal_eq_prod_rayBoundaryIdeal hΦ,
     ← r.prod_comp, Fin.prod_univ_four, ← h₀, ← h₂,
     ← rayBoundaryIdeal_hirzebruch_eq_coordinateFiber b 0 hΦ r hr 0,
     ← rayBoundaryIdeal_hirzebruch_eq_coordinateFiber b 0 hΦ r hr 1]
