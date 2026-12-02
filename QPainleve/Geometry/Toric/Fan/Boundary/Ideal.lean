@@ -5,10 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.IdealSheaf.Functorial
 public import QPainleve.Geometry.Toric.Fan.Boundary.Basic
 public import QPainleve.Geometry.Toric.Fan.Point.Basic
-public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Basic
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Over
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Stalk
 public import TauCeti.AlgebraicGeometry.Scheme.Regular.Scheme
@@ -246,29 +244,9 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 theorem comap_rayBoundaryIdeal_finiteFanSchemeComplexIso (hΦ : Φ.IsRegular) (ρ : Φ.Ray) :
     (Φ.rayBoundaryIdeal hΦ ρ).comap Φ.finiteFanSchemeComplexIso.hom =
       Φ.rayDivisorIdeal ℂ hΦ ρ := by
-  let e := Φ.finiteFanSchemeComplexIso
-  let σ := ρ.toCone
-  let r := Ray.toToricRay Φ ρ σ le_rfl
-  have hσ := isRegular_iff.mp hΦ σ.val σ.property
-  have hpoint : e.inv (Φ.rayBoundaryPoint hΦ ρ).val =
-      (Φ.rayBoundaryChartPoint (R := ℂ) hΦ ρ).val := by
-    rw [Φ.coe_rayBoundaryPoint]
-    change (Φ.affineToricChartι σ ≫ Φ.finiteFanSchemeComplexIso.inv) _ = _
-    rw [Φ.affineToricChartι_finiteFanSchemeComplexIso_inv, Scheme.Hom.comp_apply,
-      affineToricSchemeIsoAddMonoidAlgebraSpec_hom_left,
-      hσ.rayPoint_toMultiplicative Φ.lattice (Φ.isToricCone σ.property) r]
-    rw [Φ.coe_rayBoundaryChartPoint (R := ℂ)]
-  have he : e.hom (Φ.rayBoundaryChartPoint (R := ℂ) hΦ ρ).val =
-      (Φ.rayBoundaryPoint hΦ ρ).val :=
-    hpoint ▸ (Scheme.homeoOfIso e).apply_symm_apply _
-  rw [Φ.rayBoundaryIdeal_def, comap_vanishingIdeal_of_isOpenImmersion,
-    Φ.rayDivisorIdeal_def ℂ]
-  congr 1
-  apply SetLike.coe_injective
-  change e.hom ⁻¹' closure {(Φ.rayBoundaryPoint hΦ ρ).val} = _
-  rw [e.hom.isOpenEmbedding.isOpenMap.preimage_closure_eq_closure_preimage e.hom.continuous,
-    ← he, ← Set.image_singleton, Set.preimage_image_eq _ e.hom.isOpenEmbedding.injective]
-  rfl
+  rw [Φ.rayBoundaryIdeal_def, Φ.rayDivisorIdeal_def ℂ,
+    ← Φ.finiteFanSchemeComplexIso_hom_rayBoundaryChartPoint hΦ ρ]
+  exact comap_vanishingIdeal_closure_singleton_apply _ _
 
 /-- The reduced toric boundary of a regular fan is the product of its ray ideals. -/
 theorem boundaryIdeal_eq_prod_rayBoundaryIdeal (hΦ : Φ.IsRegular)

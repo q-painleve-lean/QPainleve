@@ -7,11 +7,8 @@ module
 
 public import QPainleve.Geometry.Toric.Fan.Hirzebruch.Corner
 public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Boundary
-public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Factorization
 
 import QPainleve.Geometry.Toric.Cone.Coordinates
-import QPainleve.Geometry.Toric.Fan.Hirzebruch.Corner
-import QPainleve.Geometry.Toric.Fan.StarSubdivision.Generators
 import QPainleve.Geometry.Toric.Fan.StarSubdivision.TwoDimensional
 import QPainleve.Geometry.Toric.Fan.TwoDimensional
 

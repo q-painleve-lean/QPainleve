@@ -10,7 +10,7 @@ public import QPainleve.Geometry.Toric.BaseChange.Boundary.Basic
 public import TauCeti.RingTheory.Node.Branches
 
 import QPainleve.AlgebraicGeometry.Curves.Node.Split
-import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
+import QPainleve.AlgebraicGeometry.IdealSheaf.ClosedImmersion
 import QPainleve.Geometry.Toric.Cone.TwoDimensional
 import QPainleve.Geometry.Toric.Fan.TwoDimensional
 import QPainleve.RingTheory.Node.Basic

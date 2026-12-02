@@ -9,7 +9,6 @@ public import Mathlib.RingTheory.RegularLocalRing.Defs
 public import QPainleve.AlgebraicGeometry.OrderOfVanishing.Base
 public import QPainleve.Geometry.Toric.BaseChange.Boundary.Basic
 public import QPainleve.Geometry.Toric.Fan.FunctionField
-public import QPainleve.Geometry.Toric.Fan.Boundary.Ray.GenericPoint
 public import QPainleve.Geometry.Toric.Fan.Ray
 public import TauCeti.AlgebraicGeometry.Scheme.CodimensionOnePoint
 public import TauCeti.Geometry.Toric.Algebraic.BaseChange.Complex

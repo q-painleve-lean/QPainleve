@@ -18,6 +18,7 @@ import QPainleve.AlgebraicGeometry.Blowup.Projective.Global
 import QPainleve.Geometry.Toric.Fan.Boundary.Subdivision
 import QPainleve.Geometry.Toric.Cone.TwoDimensional
 import QPainleve.Geometry.Toric.Fan.TwoDimensional
+import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 
 /-!
 # Contracting the negative section of the toric Hirzebruch surface of index one

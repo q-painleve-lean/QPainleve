@@ -10,14 +10,11 @@ public import TauCeti.AlgebraicGeometry.Blowup.UniversalProperty
 public import TauCeti.AlgebraicGeometry.Morphisms.IsoLocus
 
 import QPainleve.AlgebraicGeometry.Blowup.Affine
-import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
-import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus
-import QPainleve.Geometry.Toric.BaseChange.FiniteType
+import QPainleve.AlgebraicGeometry.Blowup.Pullback
 import QPainleve.Geometry.Toric.BaseChange.Subfan
 import QPainleve.Geometry.Toric.Fan.TwoDimensional
 import TauCeti.AlgebraicGeometry.Blowup.BaseChange
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
-import TauCeti.AlgebraicGeometry.Morphisms.Smooth.RelativeDimension
 import TauCeti.AlgebraicGeometry.Pullback.Carrier
 
 /-!
@@ -168,12 +165,7 @@ private theorem exists_starSubdivisionAlong_localComparison (τ : Φ.cones) :
     have hj : ((I).comap j).IsEffectiveCartier := by
       rw [hjtop]
       exact isEffectiveCartier_top _
-    have := (isIso_blowupToBase_iff _).2 hj
-    let e := asIso ((I).comap j).blowupToBase
-    have hb := ((I).isPullback_blowupMap_of_flat j).flip
-    refine ⟨_, a, e.inv ≫ (I).blowupMap j, 𝟙 _, ha,
-      hb.of_iso e (Iso.refl _) (Iso.refl _) (Iso.refl _) (by simp) (by simp [e]) (by simp)
-        (by simp [j])⟩
+    exact ⟨_, a, (I).blowupLift j hj, 𝟙 _, ha, ((I).isPullback_blowupLift j hj).flip⟩
 
 include hΦ hN hc in
 private theorem exists_iso_blowup_starSubdivisionAlong_over :
