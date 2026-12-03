@@ -53,11 +53,11 @@ theorem exists_tensorPow_affine_cover_and_subsingleton_cohomology_one
     (f : X ⟶ Spec (.of R)) [IsProper f]
     (H : InvertibleSheaf X) (ha : (LineBundleClass.mk H).IsAmple) :
     ∃ m : ℕ, 0 < m ∧
-      let L := (TauCeti.tensorPow H m)
+      let L := TauCeti.tensorPow H m
+      let D (t : Γ(L.obj, ⊤)) := @nonvanishingLocus X L.obj L.property ⊤ t
       Subsingleton (Cohomology L.obj 1) ∧
       ∃ (ι : Type u) (_ : Finite ι) (t : ι → Γ(L.obj, ⊤)),
-        (⨆ i, L.obj.nonvanishingLocus (t i)) = ⊤ ∧
-        ∀ i, IsAffineOpen (L.obj.nonvanishingLocus (t i)) := by
+        (⨆ i, D (t i)) = ⊤ ∧ ∀ i, IsAffineOpen (D (t i)) := by
   classical
   obtain ⟨d, hd, S, hS, hcover⟩ := ha.exists_finset_isAffineOpen_nonvanishingLocus_tensorPow
   choose hA v hv using fun i : S ↦ hcover i i.property
@@ -72,24 +72,20 @@ theorem exists_tensorPow_affine_cover_and_subsingleton_cohomology_one
   have hvan : Subsingleton (Cohomology L.obj 1) :=
     @Function.Injective.subsingleton _ _ _ φ.addCommGroupIsoToAddEquiv.injective
       (hN _ hdl 1 Nat.one_pos)
-  have hclass : LineBundleClass.mk (TauCeti.tensorPow (TauCeti.tensorPow H d) l) =
-      LineBundleClass.mk L := by
+  have hclass : LineBundleClass.mk L = LineBundleClass.mk (TauCeti.tensorPow H d) ^ l := by
     simp only [L, mk_tensorPow, pow_mul]
-  let α := (eqToIso (InvertibleSheaf.tensorPow_obj (TauCeti.tensorPow H d) l)).symm ≪≫
-    (mk_eq_mk_iff.mp hclass).some
-  let t (i : S) := α.hom.app ⊤ (tensorPowSection (v i) l)
-  have ht (i : S) : L.obj.nonvanishingLocus (t i) = i.val := by
-    have : TauCeti.AlgebraicGeometry.SheafOfModules.isInvertible X (TauCeti.tensorPow H d).obj :=
-      (TauCeti.tensorPow H d).property
-    have : TauCeti.AlgebraicGeometry.SheafOfModules.isInvertible X
-        (TauCeti.tensorPow (TauCeti.tensorPow H d).obj l) :=
-      TauCeti.AlgebraicGeometry.SheafOfModules.isInvertible_tensorPow _ _
-    rw [nonvanishingLocus_hom_app, nonvanishingLocus_tensorPowSection _ hl, hv i]
-  refine ⟨d * l, Nat.mul_pos hd hl, hvan, S, inferInstance, t, ?_, fun i ↦ ht i ▸ hA i⟩
+  obtain ⟨t, ht⟩ : ∃ t : S → Γ(L.obj, ⊤), ∀ i,
+      @nonvanishingLocus X L.obj L.property ⊤ (t i) = i.val := by
+    choose t ht using fun i : S ↦ InvertibleSheaf.exists_nonvanishingLocus_eq_of_mk_eq_pow
+      hl hclass (v i)
+    exact ⟨t, fun i ↦ (ht i).trans (hv i)⟩
+  have htA (i : S) : IsAffineOpen (@nonvanishingLocus X L.obj L.property ⊤ (t i)) :=
+    (ht i).symm ▸ hA i
+  refine ⟨d * l, Nat.mul_pos hd hl, hvan, S, inferInstance, t, ?_, htA⟩
   rw [eq_top_iff]
   intro x _
   obtain ⟨U, hU, hx⟩ := Opens.mem_sSup.mp (hS.symm ▸ Opens.mem_top x)
-  have hx' : x ∈ L.obj.nonvanishingLocus (t ⟨U, hU⟩) :=
+  have hx' : x ∈ @nonvanishingLocus X L.obj L.property ⊤ (t ⟨U, hU⟩) :=
     (ht ⟨U, hU⟩).symm ▸ hx
   exact Opens.mem_iSup.mpr ⟨⟨U, hU⟩, hx'⟩
 

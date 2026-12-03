@@ -112,6 +112,7 @@ theorem classIntersectionForm_pos_of_isAmple_of_mem_effectiveClasses
   exact classIntersectionNumber_weilToLineBundleClassHom_pos_of_isAmple k hX hH hD
     (fun h ↦ hne (h ▸ map_zero _))
 
+omit [Infinite k] in
 /-- A class with nonnegative intersection against all prime divisors has nonnegative
 intersection against every effective Picard class. -/
 theorem classIntersectionForm_nonneg_of_mem_effectiveClasses
@@ -136,6 +137,7 @@ theorem classIntersectionForm_prime_nonneg_of_self_nonneg
   · simpa only [classIntersectionForm_apply, toMul_ofMul] using
       classIntersectionNumber_primeDivisorClass_nonneg_of_ne k hX hne
 
+omit [Infinite k] in
 /-- A nonzero effective class of nonpositive intersection degree against a given
 class has a prime component of nonpositive degree. The component can be taken
 of strictly negative degree when the effective class has strictly negative degree. -/

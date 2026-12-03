@@ -88,7 +88,8 @@ theorem exchangeKernelAction_op_specialization (K : Type*) [Field K] [CharZero K
     exchangeKernelAction k B (op (signedClusterModularGroupSpecialization K k B g)) =
       exchangeKernelAction K B (op g) := by
   obtain ⟨w, rfl⟩ := signedClusterModularGroupMap_surjective K B g
-  simp
+  rw [signedClusterModularGroupSpecialization_apply, exchangeKernelAction_op_loop,
+    exchangeKernelAction_op_loop]
 
 /-- If the signed action on the exchange kernel is faithful, the transported basis
 vectors determine equality of loop pullbacks. -/
