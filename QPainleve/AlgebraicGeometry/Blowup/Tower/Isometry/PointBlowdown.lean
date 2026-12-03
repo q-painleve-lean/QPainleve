@@ -70,9 +70,9 @@ theorem existsUnique_picardIsometry_of_pointBlowdowns {p : X} {q : Z}
   let : (I(p)).blowup.IsProjectiveOver k := T.isProjectiveOver k
   let : (I(q)).blowup.IsProjectiveOver k := U.isProjectiveOver k
   let : IsIntegral (I(p)).blowup := hT.isIntegral
-    ((g(k, X)).nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
+    ((g(k, X)).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
   let : IsIntegral (I(q)).blowup := hU.isIntegral
-    ((g(k, Z)).nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
+    ((g(k, Z)).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
   let : SmoothOfRelativeDimension 2 g(k, (I(p)).blowup) := hT.smoothOfRelativeDimension g(k, X)
   let : SmoothOfRelativeDimension 2 g(k, (I(q)).blowup) := hU.smoothOfRelativeDimension g(k, Z)
   let : a.hom.IsOver S(k) := ⟨by

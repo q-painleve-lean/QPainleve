@@ -67,7 +67,7 @@ theorem exists_isEffectiveCartier_comap_eq_exceptionalClass (hT : IsClosedPointT
     have hE := I[p].isEffectiveCartier_comap_blowupToBase
     have hfirstStep : IsClosedPointTower X (BlowupTower.nil.snoc I[p]) := .snoc .nil p hp rfl
     have : IsIntegral I[p].blowup := hfirstStep.isIntegral
-      (s.nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
+      (s.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
     have : SmoothOfRelativeDimension 2 (I[p].blowupToBase ≫ s) := by
       simpa only [toBase_snoc, toBase_nil, Category.comp_id] using
         hfirstStep.smoothOfRelativeDimension s
@@ -75,7 +75,7 @@ theorem exists_isEffectiveCartier_comap_eq_exceptionalClass (hT : IsClosedPointT
     have hEf : (E.comap f).IsEffectiveCartier := by
       rw [comap_comp]
       have hB := (I[p].blowupToBase ≫ s).nontrivial_of_smoothOfRelativeDimension
-        (n := 2) (by decide)
+        (n := 2) two_ne_zero
       exact (hV.isEffectiveCartier_totalTransform hB hE).comap e.hom
     refine ⟨he ▸ hEf, ?_⟩
     rw [← hclass, pullback_comp, blowupExceptionalClass_def, pullback_inv,

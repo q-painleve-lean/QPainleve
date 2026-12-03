@@ -174,7 +174,7 @@ theorem isEffectiveCartier_ramificationIdealSheafToBase [IsIntegral X] [IsNoethe
   | @snoc m W S I hS p hp hI ih =>
     let s := X ↘ Spec (.of k)
     have : IsIntegral W := hS.isIntegral
-      (s.nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
+      (s.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
     have : IsNoetherian W := S.isNoetherian
     let : W.Over (Spec (.of k)) := ⟨S.toBase ≫ s⟩
     have : SmoothOfRelativeDimension 2 (W ↘ Spec (.of k)) := hS.smoothOfRelativeDimension s
@@ -184,6 +184,6 @@ theorem isEffectiveCartier_ramificationIdealSheafToBase [IsIntegral X] [IsNoethe
     apply TauCeti.isEffectiveCartier_mul I.isEffectiveCartier_comap_blowupToBase
     simpa only [U, toBase_snoc, toBase_nil, Category.comp_id] using
       hU.isEffectiveCartier_totalTransform
-        ((W ↘ Spec (.of k)).nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide)) ih
+        ((W ↘ Spec (.of k)).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero) ih
 
 end QPainleve.BlowupTower.IsClosedPointTower

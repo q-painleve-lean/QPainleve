@@ -289,7 +289,7 @@ private theorem hasBoundaryCurve_alongBoundary
     have hTower := isClosedPointTower_alongBoundary i J₀ (fun j ↦ hJ j.castSucc)
     have : IsNoetherian X := isNoetherian_of_finiteType f
     have : IsIntegral (alongBoundary i J₀).1 := hTower.isIntegral
-      (f.nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
+      (f.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
     have : (alongBoundary i J₀).1.IsProjectiveOver k := T.toTower.isProjectiveOver k
     have : SmoothOfRelativeDimension 2 ((alongBoundary i J₀).1 ↘ Spec (.of k)) :=
       hTower.smoothOfRelativeDimension f

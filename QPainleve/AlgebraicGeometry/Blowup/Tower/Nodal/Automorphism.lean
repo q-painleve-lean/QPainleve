@@ -153,7 +153,7 @@ private theorem exists_isLift_aux
     have : IsProper U.toBase := U.isProper_toBase
     have : QuasiCompact (Z ↘ Spec (.of k)) := inferInstanceAs (QuasiCompact f)
     have : IsIntegral Z := hU.isClosedPointTower.isIntegral
-      ((X ↘ Spec (.of k)).nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
+      ((X ↘ Spec (.of k)).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
     have : SmoothOfRelativeDimension 2 (Z ↘ Spec (.of k)) :=
       hU.isClosedPointTower.smoothOfRelativeDimension (X ↘ Spec (.of k))
     obtain ⟨hQ, hnQ⟩ := IsNodalBoundaryTower.radical_comap_toBase hU hD hN

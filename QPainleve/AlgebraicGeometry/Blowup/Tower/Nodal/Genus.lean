@@ -65,7 +65,7 @@ theorem forall_genus_blowupComponent_radical_comap_toBase_eq_zero_iff
   | @snoc m Z U I hU x hx hI hnode ih =>
     let : Z.Over S := ⟨U.toBase ≫ X ↘ S⟩
     have := hU.isClosedPointTower.isIntegral
-      ((X ↘ S).nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
+      ((X ↘ S).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
     have : SmoothOfRelativeDimension 2 (Z ↘ S) :=
       hU.isClosedPointTower.smoothOfRelativeDimension (X ↘ S)
     have : IsProper U.toBase := U.isProper_toBase

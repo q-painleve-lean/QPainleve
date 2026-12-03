@@ -53,9 +53,9 @@ theorem existsUnique_iso_over_of_pullback_eq
   have := T.isProper_toBase
   have : IsProper (V ↘ S) := inferInstanceAs (IsProper (T.toBase ≫ (X ↘ S)))
   have : IsIntegral V := hT.isIntegral
-    ((X ↘ S).nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
+    ((X ↘ S).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
   have : IsIntegral W := hU.isIntegral
-    ((Y ↘ S).nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
+    ((Y ↘ S).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
   have : T.toBase.IsOver S := ⟨rfl⟩
   have : (e.hom ≫ U.toBase).IsOver S := ⟨(Category.assoc _ _ _).trans hbase.symm⟩
   have : Smooth (X ↘ S) := SmoothOfRelativeDimension.smooth 2 _

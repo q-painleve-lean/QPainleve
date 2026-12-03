@@ -52,9 +52,9 @@ variable (e :
    let : Y.IsProjectiveOver k := T.isProjectiveOver k
    let : W.IsProjectiveOver k := U.isProjectiveOver k
    let : IsIntegral Y := hT.isIntegral
-     ((g(k, X)).nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
+     ((g(k, X)).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
    let : IsIntegral W := hU.isIntegral
-     ((g(k, Z)).nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
+     ((g(k, Z)).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
    let : SmoothOfRelativeDimension 2 (g(k, Y)) := hT.smoothOfRelativeDimension (g(k, X))
    let : SmoothOfRelativeDimension 2 (g(k, W)) := hU.smoothOfRelativeDimension (g(k, Z))
    B(k, Y).IsometryEquiv B(k, W))
@@ -70,9 +70,9 @@ private theorem classIntersectionNumber_map (a b : Pic(Y)) :
   let : Y.IsProjectiveOver k := T.isProjectiveOver k
   let : W.IsProjectiveOver k := U.isProjectiveOver k
   let : IsIntegral Y := hT.isIntegral
-    ((g(k, X)).nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
+    ((g(k, X)).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
   let : IsIntegral W := hU.isIntegral
-    ((g(k, Z)).nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
+    ((g(k, Z)).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
   let : SmoothOfRelativeDimension 2 (g(k, Y)) := hT.smoothOfRelativeDimension (g(k, X))
   let : SmoothOfRelativeDimension 2 (g(k, W)) := hU.smoothOfRelativeDimension (g(k, Z))
   exact (Chow.intersectionBilinForm_apply k W (e a) (e b)).symm.trans

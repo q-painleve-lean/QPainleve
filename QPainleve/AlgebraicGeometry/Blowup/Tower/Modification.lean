@@ -63,7 +63,7 @@ theorem isModification_of_smoothOfRelativeDimension_two
     (f : X ⟶ Spec (.of k)) [SmoothOfRelativeDimension 2 f] : IsModification T.toBase := by
   have : Smooth f := SmoothOfRelativeDimension.smooth 2 f
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
-  have : Nontrivial X := f.nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide)
+  have : Nontrivial X := f.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero
   exact hT.isModification
 
 /-- After a tower of closed-point blowups, blowing up another closed point

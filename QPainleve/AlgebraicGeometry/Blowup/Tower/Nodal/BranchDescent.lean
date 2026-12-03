@@ -76,7 +76,7 @@ private theorem fixes_branches_at_prefix {m : ℕ} {U : BlowupTower X m Y}
   have : SmoothOfRelativeDimension 2 (Y ↘ Spec (.of k)) :=
     hU.isClosedPointTower.smoothOfRelativeDimension (X ↘ Spec (.of k))
   have : IsIntegral Y := hU.isClosedPointTower.isIntegral
-    ((X ↘ Spec (.of k)).nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
+    ((X ↘ Spec (.of k)).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
   have : IsProper U.toBase := U.isProper_toBase
   have : QuasiCompact (Y ↘ Spec (.of k)) :=
     inferInstanceAs (QuasiCompact (U.toBase ≫ X ↘ Spec (.of k)))

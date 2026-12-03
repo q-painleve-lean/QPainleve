@@ -119,7 +119,7 @@ theorem picardHom_mem_boundaryOrthogonal_iff (a : Pic(X)) (b : Fin n → ℤ) :
     let : Y.Over (Spec (.of k)) := ⟨f₁⟩
     let : Y.IsProjectiveOver k := T.isProjectiveOver k
     let : IsIntegral Y := hT.isClosedPointTower.isIntegral
-      ((f₀).nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
+      ((f₀).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
     let : SmoothOfRelativeDimension 2 (Y ↘ Spec (.of k)) :=
       hT.isClosedPointTower.smoothOfRelativeDimension f₀
     let : ∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x) :=
@@ -157,7 +157,7 @@ def boundaryOrthogonalIsometry :
     let : Y.Over (Spec (.of k)) := ⟨f₁⟩
     let : Y.IsProjectiveOver k := T.isProjectiveOver k
     let : IsIntegral Y := hT.isClosedPointTower.isIntegral
-      ((f₀).nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
+      ((f₀).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
     let : SmoothOfRelativeDimension 2 (Y ↘ Spec (.of k)) :=
       hT.isClosedPointTower.smoothOfRelativeDimension f₀
     let : ∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x) :=

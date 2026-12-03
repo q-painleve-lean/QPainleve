@@ -141,9 +141,9 @@ theorem picardIsometryCongr_of_numbered_nodal_blowups
     let : IsNoetherian (I(x)).blowup := T(x).isNoetherian
     let : IsNoetherian (I(z)).blowup := T(z).isNoetherian
     let : IsIntegral (I(x)).blowup := hT.isClosedPointTower.isIntegral
-      ((g(k, X)).nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
+      ((g(k, X)).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
     let : IsIntegral (I(z)).blowup := hU.isClosedPointTower.isIntegral
-      ((g(k, Z)).nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
+      ((g(k, Z)).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
     let : SmoothOfRelativeDimension 2 (g(k, (I(x)).blowup)) := by
       simpa only [hπ, hxOver] using hT.isClosedPointTower.smoothOfRelativeDimension (g(k, X))
     let : SmoothOfRelativeDimension 2 (g(k, (I(z)).blowup)) := by
