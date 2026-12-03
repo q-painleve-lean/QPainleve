@@ -46,9 +46,7 @@ theorem birationalOver_blowupToBase_comp [IsLocallyNoetherian X] [IrreducibleSpa
     {Z : Scheme.{u}} {g : X ⟶ Z} (hg : Scheme.BirationalOver g (𝟙 Z)) :
     Scheme.BirationalOver (I.blowupToBase ≫ g) (𝟙 Z) := by
   have := I.isModification_blowupToBase_of_closedPoint hp hI
-  obtain ⟨e, he⟩ := IsModification.birationalOver I.blowupToBase
-  have hπ : Scheme.BirationalOver (I.blowupToBase ≫ g) g :=
-    ⟨e, by simpa only [Category.assoc, Category.comp_id] using congrArg (· ≫ g) he⟩
-  exact hπ.trans hg
+  obtain ⟨U, hU, hpre, _⟩ := IsModification.exists_isIso_morphismRestrict (f := I.blowupToBase)
+  exact (I.blowupToBase.birationalOver_of_isIso_morphismRestrict g U hU hpre).trans hg
 
 end AlgebraicGeometry.Scheme.IdealSheafData

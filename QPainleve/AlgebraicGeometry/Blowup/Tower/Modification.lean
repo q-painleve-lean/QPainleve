@@ -109,9 +109,8 @@ theorem isRationalOver (hT : IsClosedPointTower X T)
   have : Smooth f := SmoothOfRelativeDimension.smooth 2 f
   have : IsIntegral X := hRat.isIntegral_of_smooth
   have := hT.isModification_of_smoothOfRelativeDimension_two f
-  obtain ⟨e, he⟩ := IsModification.birationalOver T.toBase
-  exact Scheme.BirationalOver.isRationalOver (T.toBase ≫ f) f
-    ⟨e, by simpa only [Category.comp_id, Category.assoc] using congrArg (· ≫ f) he⟩
+  obtain ⟨U, hU, hpre, _⟩ := IsModification.exists_isIso_morphismRestrict (f := T.toBase)
+  exact (T.toBase.birationalOver_of_isIso_morphismRestrict f U hU hpre).isRationalOver _ _
 
 /-- A smooth integral surface is rational if its blowup at a closed point is isomorphic
 over the field to a closed point blowup tower over a rational smooth surface. -/
@@ -129,9 +128,11 @@ theorem isRationalOver_of_common_pointBlowup (hT : IsClosedPointTower X T)
   have : Nontrivial Z := t.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero
   have : IsModification I.blowupToBase := I.isModification_blowupToBase_of_closedPoint hz rfl
   have : IsModification (e.hom ≫ I.blowupToBase) := inferInstance
-  obtain ⟨d, hd⟩ := IsModification.birationalOver (e.hom ≫ I.blowupToBase)
-  have hbir : Scheme.BirationalOver (T.toBase ≫ s) t :=
-    ⟨d, by simpa only [I, Category.assoc, Category.comp_id, he] using congrArg (· ≫ t) hd⟩
+  let a := e.hom ≫ I.blowupToBase
+  obtain ⟨U, hU, hpre, _⟩ := IsModification.exists_isIso_morphismRestrict (f := a)
+  have hbir : Scheme.BirationalOver (T.toBase ≫ s) t := by
+    simpa only [a, I, Category.assoc, he] using
+      a.birationalOver_of_isIso_morphismRestrict t U hU hpre
   exact hbir.symm.isRationalOver t (T.toBase ≫ s)
 
 end QPainleve.BlowupTower.IsClosedPointTower
