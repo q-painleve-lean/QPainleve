@@ -96,6 +96,10 @@ instance (Φ : Fan i) [Nonempty Φ.cones] : IsOpenImmersion (Φ.zeroConeChartι 
   unfold Fan.zeroConeChartι
   infer_instance
 
+instance (Φ : Fan i) [Nonempty Φ.cones] : QuasiCompact (Φ.zeroConeChartι R) := by
+  unfold Fan.zeroConeChartι
+  infer_instance
+
 instance (Φ : Fan i) [Nonempty Φ.cones] : IsSchemeTheoreticallyDominant (Φ.zeroConeChartι R) := by
   unfold Fan.zeroConeChartι
   infer_instance
