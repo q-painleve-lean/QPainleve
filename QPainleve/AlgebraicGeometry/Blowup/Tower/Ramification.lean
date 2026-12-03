@@ -9,6 +9,7 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.Point
 public import QPainleve.AlgebraicGeometry.Modules.Differentials.Ramification
 public import TauCeti.AlgebraicGeometry.Morphisms.IsoLocus
 
+import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.Blowup.Ramification
 import QPainleve.AlgebraicGeometry.Blowup.Smooth
 import QPainleve.AlgebraicGeometry.Blowup.Point.Fiber

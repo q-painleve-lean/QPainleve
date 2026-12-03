@@ -40,7 +40,7 @@ universe u
 
 namespace AlgebraicGeometry.Scheme
 
-variable {k : Type u} [Field k] [IsAlgClosed k] {X : Scheme.{u}}
+variable {k : Type u} [Field k] {X : Scheme.{u}}
   [X.Over (Spec (.of k))] [X.IsProjectiveOver k]
   [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]
   [rational : Scheme.IsRationalOver (X ↘ Spec (.of k))]
@@ -64,7 +64,6 @@ local notation "B" => classIntersectionBilinForm k dim₂
 local notation "W(" D ")" => weilToLineBundleClassHom X D
 
 omit rational in
-omit [IsAlgClosed k] in
 private theorem exists_canonical_negative_component {D : SchemeWeilDivisor X} (hD : 0 ≤ D)
     (hneg : N(K,(W(D)).toMul) < 0) :
     ∃ q : CodimensionOnePoint X, N(K,P(q)) < 0 ∧
@@ -90,6 +89,8 @@ private theorem exists_canonical_negative_component {D : SchemeWeilDivisor X} (h
       primeDivisorClass_def]
   refine ⟨q, hqK, sub_nonneg.mpr hle, ?_⟩
   rw [← hqclass, ← map_add, add_sub_cancel]
+
+variable [IsAlgClosed k]
 
 private theorem canonical_negative_component_is_rational
     {a H : LineBundleClass X} (hH : H.IsAmple)
@@ -191,6 +192,8 @@ private theorem eq_ofPoint_of_minimal_rational_curve
   exact ⟨by omega, fun _ ↦ by omega⟩
 
 end LocallyFactorial
+
+variable [IsAlgClosed k]
 
 include rational in
 /-- On a smooth projective rational surface without exceptional curves of the first kind,

@@ -144,10 +144,9 @@ theorem exists_lift_pointBlowup_or_nonconstant_exceptional
       exact top_unique fun z _ ↦ (h.elim y z) ▸ hy
     have := f.isoLocus_eq_top_iff.mp hU
     exact not_nontrivial_iff_subsingleton.mpr f.isOpenEmbedding.injective.subsingleton ‹_›
-  have hs : (𝔪[q].support : Set Y) = {q} := (coe_support_vanishingIdeal _).trans hq.closure_eq
-  have hI : Dense (𝔪[q].support.compl : Set Y) := 𝔪[q].support.compl.isOpen.dense (by
-    rw [Closeds.coe_compl, hs]
-    exact exists_ne q)
+  have hI : Dense (𝔪[q].support.compl : Set Y) := 𝔪[q].support.compl.isOpen.dense
+    (Y.ker_fromSpecResidueField_eq_vanishingIdeal q ▸
+      Y.nonempty_compl_support_ker_fromSpecResidueField hq)
   have h := f.exists_isClosedPointTower_lifting_blowup (k := k) 𝔪[q]
     ((inferInstance : IsModification f).dense_preimage hI)
   classical
@@ -177,11 +176,8 @@ theorem exists_lift_pointBlowup_or_nonconstant_exceptional
       hnonconstant (subsingleton_range_exceptional_of_ne hp hq (T.toBase ≫ f) g hg hne)
     have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian (X ↘ Spec (.of k))
     have : IsModification 𝔪[q].blowupToBase :=
-      𝔪[q].isModification_blowupToBase
-        (fun U ↦ by
-          let := IsLocallyNoetherian.component_noetherian U
-          exact IsNoetherian.noetherian _)
-        (interior_eq_empty_iff_dense_compl.mpr hI)
+      𝔪[q].isModification_blowupToBase_of_closedPoint hq
+        (Y.ker_fromSpecResidueField_eq_vanishingIdeal q).symm
     have : IsModification (T.snoc 𝔪[p]).toBase := hT.isModification
     have : IsModification (g ≫ 𝔪[q].blowupToBase) := by
       rw [hg, ← Category.assoc, ← toBase_snoc]

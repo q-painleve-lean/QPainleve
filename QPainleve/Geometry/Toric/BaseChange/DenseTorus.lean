@@ -68,10 +68,11 @@ instance Fan.isSchemeTheoreticallyDominant_affineChartι_bot (Φ : Fan i)
   refine (Scheme.Hom.le_ker_iff_of_openCover _ _ (Φ.affineChartOpenCover R)).2 fun j ↦ ?_
   let σ : Φ.cones := j
   let hface := (Φ.isToricCone σ.property).salient.bot_isFaceOf
+  -- The open cover source is definitionally the affine chart after identifying its cone index.
   change _ ≤ (Φ.affineChartι R σ ≫ 𝟙 _).ker
   rw [Category.comp_id, ← Φ.faceAffineChartMap_comp_affineChartι R
-    (τ := ⟨⊥, hbot⟩) (σ := σ) hface, Scheme.Hom.ker_comp, Scheme.Hom.ker_eq_bot,
-    Scheme.IdealSheafData.map_bot]
+    (τ := ⟨⊥, hbot⟩) (σ := σ) hface,
+    Scheme.Hom.ker_comp_of_isSchemeTheoreticallyDominant]
 
 /-- The dense open immersion of the zero-cone chart into a nonempty fan scheme. -/
 noncomputable def Fan.zeroConeChartι (Φ : Fan i) [Nonempty Φ.cones] :

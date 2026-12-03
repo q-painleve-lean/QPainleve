@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.AlgebraicGeometry.Modules.Differentials.Quasicoherent
 public import QPainleve.AlgebraicGeometry.Modules.Differentials.Ramification
 public import TauCeti.AlgebraicGeometry.Blowup.IdealSheaf
 public import Mathlib.RingTheory.RegularLocalRing.Defs
@@ -98,17 +99,6 @@ private theorem ramification_comap_comp_of_le_compl_support
 
 end Charts
 
-/-- The ramification ideal of a blowup is defined when the base scheme is locally
-Noetherian and locally of finite presentation over the coefficient ring. -/
-public instance isFiniteType_cokernel_cotangentMap_blowupToBase (I : X.IdealSheafData)
-    [IsLocallyNoetherian X] [LocallyOfFinitePresentation (X ↘ Spec (.of R))]
-    [I.blowup.Over (Spec (.of R))] [I.blowupToBase.IsOver (Spec (.of R))] :
-    (cokernel (cotangentMap R I.blowupToBase)).IsFiniteType := by
-  have : LocallyOfFinitePresentation (I.blowup ↘ Spec (.of R)) := by
-    rw [← comp_over I.blowupToBase (Spec (.of R))]
-    infer_instance
-  infer_instance
-
 variable {p : X}
 
 local notation "Iₚ" =>
@@ -176,9 +166,10 @@ public theorem ramificationIdealSheaf_blowup_of_smoothSurface
     let I := (Iₚ)
     letI : I.blowup.Over (Spec (.of k)) := ⟨I.blowupToBase ≫ X ↘ Spec (.of k)⟩
     haveI : I.blowupToBase.IsOver (Spec (.of k)) := ⟨rfl⟩
-    haveI : (cokernel (cotangentMap k I.blowupToBase)).IsFiniteType := by
+    haveI : LocallyOfFiniteType (I.blowup ↘ Spec (.of k)) := by
       have : Smooth (X ↘ Spec (.of k)) := SmoothOfRelativeDimension.smooth 2 _
       have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian (X ↘ Spec (.of k))
+      rw [← comp_over I.blowupToBase (Spec (.of k))]
       infer_instance
     ramificationIdealSheaf k I.blowupToBase = I.comap I.blowupToBase := by
   intro I
@@ -187,6 +178,9 @@ public theorem ramificationIdealSheaf_blowup_of_smoothSurface
   have : Smooth (X ↘ Spec (.of k)) := SmoothOfRelativeDimension.smooth 2 _
   have := isRegularLocalRing_stalk_of_smooth (X ↘ Spec (.of k)) p
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian (X ↘ Spec (.of k))
+  have : LocallyOfFiniteType (I.blowup ↘ Spec (.of k)) := by
+    rw [← comp_over I.blowupToBase (Spec (.of k))]
+    infer_instance
   exact ramificationIdealSheaf_blowup_closedPoint hp
     (((smoothOfRelativeDimension_iff_ringKrullDim_stalk_eq (X ↘ Spec (.of k)) 2).mp
       inferInstance).2 p hp)

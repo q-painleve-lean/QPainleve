@@ -12,6 +12,7 @@ public import TauCeti.AlgebraicGeometry.Morphisms.Modification.Basic
 
 import QPainleve.AlgebraicGeometry.AffineSpace.Dimension
 import QPainleve.AlgebraicGeometry.Blowup.Modification
+import QPainleve.AlgebraicGeometry.CartierDivisor.Support
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.Morphisms.Modification.Birational
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
@@ -40,6 +41,22 @@ section
 
 variable [IsLocallyNoetherian X] [IrreducibleSpace X] [Nontrivial X]
 
+/-- The projection from a tower of blowups at closed points is a modification.
+The base has at least two points, so each center on the succeeding models has dense complement. -/
+theorem isModification
+    (hT : IsClosedPointTower X T) : IsModification T.toBase := by
+  induction hT with
+  | nil =>
+    rw [toBase_nil]
+    infer_instance
+  | @snoc _ W V I _ x hx hI ih =>
+    have : IsLocallyNoetherian W := LocallyOfFiniteType.isLocallyNoetherian V.toBase
+    have : IrreducibleSpace W := (IsModification.birational V.toBase).irreducibleSpace
+    have : Nontrivial W := V.toBase.surjective.nontrivial
+    have := I.isModification_blowupToBase_of_closedPoint hx hI
+    rw [toBase_snoc]
+    infer_instance
+
 /-- A morphism over the base that resolves a specified partial isomorphism by closed point
 blowups is a modification of the target. Properness comes from the tower and the source
 structure morphism. -/
@@ -66,22 +83,22 @@ theorem isModification_of_smoothOfRelativeDimension_two
   have : Nontrivial X := f.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero
   exact hT.isModification
 
-/-- After a tower of closed-point blowups, blowing up another closed point
-preserves birationality over the target of a morphism. -/
-theorem birationalOver_blowupToBase_comp [IsLocallyNoetherian X] [IrreducibleSpace X]
-    [Nontrivial X] (hT : IsClosedPointTower X T) {A : Y.IdealSheafData}
-    {q : Y} (hq : IsClosed ({q} : Set Y)) (hA : A = (Y.fromSpecResidueField q).ker)
-    {g : Y ⟶ Z} (hg : Scheme.BirationalOver g (𝟙 Z)) :
-    Scheme.BirationalOver (A.blowupToBase ≫ g) (𝟙 Z) := by
+/-- The projection of a closed-point blowup tower over a nontrivial, locally Noetherian,
+irreducible scheme is surjective. -/
+theorem surjective [IsLocallyNoetherian X] [IrreducibleSpace X]
+    (hT : IsClosedPointTower X T) (hX : Nontrivial X) : Surjective T.toBase := by
+  let := hX
   have := hT.isModification
-  have : IsLocallyNoetherian Y := LocallyOfFiniteType.isLocallyNoetherian T.toBase
-  have : Nontrivial Y := T.toBase.surjective.nontrivial
-  have : IrreducibleSpace Y := (IsModification.birational T.toBase).irreducibleSpace
-  have := A.isModification_blowupToBase_of_closedPoint hq hA
-  obtain ⟨e, he⟩ := IsModification.birationalOver A.blowupToBase
-  have hπ : Scheme.BirationalOver (A.blowupToBase ≫ g) g :=
-    ⟨e, by simpa only [Category.assoc, Category.comp_id] using congrArg (· ≫ g) he⟩
-  exact hπ.trans hg
+  infer_instance
+
+/-- Pullback along a closed-point blowup tower preserves effective Cartier divisors. -/
+theorem isEffectiveCartier_totalTransform [IsIntegral X] [IsLocallyNoetherian X]
+    (hT : IsClosedPointTower X T) (hX : Nontrivial X) {D : X.IdealSheafData}
+    (hD : D.IsEffectiveCartier) : (D.comap T.toBase).IsEffectiveCartier := by
+  have : IsIntegral Y := hT.isIntegral hX
+  let := hX
+  have := hT.isModification
+  exact hD.comap_of_isDominant T.toBase
 
 /-- The final surface of a closed point blowup tower over a rational smooth surface is
 rational over the same field. -/
@@ -92,9 +109,8 @@ theorem isRationalOver (hT : IsClosedPointTower X T)
   have : Smooth f := SmoothOfRelativeDimension.smooth 2 f
   have : IsIntegral X := hRat.isIntegral_of_smooth
   have := hT.isModification_of_smoothOfRelativeDimension_two f
-  obtain ⟨e, he⟩ := IsModification.birationalOver T.toBase
-  exact Scheme.BirationalOver.isRationalOver (T.toBase ≫ f) f
-    ⟨e, by simpa only [Category.comp_id, Category.assoc] using congrArg (· ≫ f) he⟩
+  obtain ⟨U, hU, hpre, _⟩ := IsModification.exists_isIso_morphismRestrict (f := T.toBase)
+  exact (T.toBase.birationalOver_of_isIso_morphismRestrict f U hU hpre).isRationalOver _ _
 
 /-- A smooth integral surface is rational if its blowup at a closed point is isomorphic
 over the field to a closed point blowup tower over a rational smooth surface. -/
@@ -107,14 +123,16 @@ theorem isRationalOver_of_common_pointBlowup (hT : IsClosedPointTower X T)
     Scheme.IsRationalOver t := by
   have : Scheme.IsRationalOver (T.toBase ≫ s) := hT.isRationalOver s
   let I := (Z.fromSpecResidueField z).ker
-  have hU : IsClosedPointTower Z (BlowupTower.nil.snoc I) := .snoc .nil z hz rfl
-  have : IsModification I.blowupToBase := by
-    simpa only [toBase_snoc, toBase_nil, Category.comp_id] using
-      hU.isModification_of_smoothOfRelativeDimension_two t
+  have : Smooth t := SmoothOfRelativeDimension.smooth 2 t
+  have : IsLocallyNoetherian Z := LocallyOfFiniteType.isLocallyNoetherian t
+  have : Nontrivial Z := t.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero
+  have : IsModification I.blowupToBase := I.isModification_blowupToBase_of_closedPoint hz rfl
   have : IsModification (e.hom ≫ I.blowupToBase) := inferInstance
-  obtain ⟨d, hd⟩ := IsModification.birationalOver (e.hom ≫ I.blowupToBase)
-  have hbir : Scheme.BirationalOver (T.toBase ≫ s) t :=
-    ⟨d, by simpa only [I, Category.assoc, Category.comp_id, he] using congrArg (· ≫ t) hd⟩
+  let a := e.hom ≫ I.blowupToBase
+  obtain ⟨U, hU, hpre, _⟩ := IsModification.exists_isIso_morphismRestrict (f := a)
+  have hbir : Scheme.BirationalOver (T.toBase ≫ s) t := by
+    simpa only [a, I, Category.assoc, he] using
+      a.birationalOver_of_isIso_morphismRestrict t U hU hpre
   exact hbir.symm.isRationalOver t (T.toBase ≫ s)
 
 end QPainleve.BlowupTower.IsClosedPointTower

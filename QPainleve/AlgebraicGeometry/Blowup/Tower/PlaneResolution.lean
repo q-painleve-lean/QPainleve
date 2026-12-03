@@ -5,9 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Centres
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Homaloidal
-import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Multiplicity
 import QPainleve.AlgebraicGeometry.LineBundle.Ample
 import QPainleve.AlgebraicGeometry.Morphisms.Smooth.Factorial
@@ -40,7 +40,7 @@ namespace QPainleve.BlowupTower.IsClosedPointTower
 
 attribute [local instance] MvPolynomial.gradedAlgebra
 
-variable {k : Type u} [Field k] [PerfectField k] {X Y : Scheme.{u}} {n : ℕ}
+variable {k : Type u} [Field k] {X Y : Scheme.{u}} {n : ℕ}
   {T : BlowupTower X n Y} [X.Over (Spec (.of k))] [X.IsProjectiveOver k] [IsIntegral X]
   [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]
 
@@ -54,7 +54,8 @@ private theorem exists_moving_plane_presentation (hT : IsClosedPointTower X T)
     let : IsNoetherian X := isNoetherian_of_finiteType f
     let : IsIntegral Y := hT.isIntegral
       ((f).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
-    let : Surjective T.toBase := hT.surjective f
+    let : Surjective T.toBase := hT.surjective
+      ((f).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
     let b : Module.Basis (ULift.{u} (Fin 3)) k (Fin 3 → k) :=
       (Pi.basisFun k (Fin 3)).reindex Equiv.ulift.symm
     ∃ (L : InvertibleSheaf X) (s : Fin 3 → Γ(L.obj, ⊤)) (i : Fin 3)
@@ -93,6 +94,8 @@ private theorem exists_moving_plane_presentation (hT : IsClosedPointTower X T)
     simp only [Function.comp_apply, hsum, hbase]
     exact notMem_support_baseIdeal_movingPart _ _
 
+variable [PerfectField k]
+
 /-- The moving base ideal of the specified plane map is principalized by the given
 tower, and its support is the indeterminacy locus of that map. Its successive
 base orders are the negatives of the exceptional coordinates of the pulled-back
@@ -102,7 +105,8 @@ theorem exists_moving_base_ideal_of_plane_resolution (hT : IsClosedPointTower X 
     let : IsNoetherian X := isNoetherian_of_finiteType f
     let : IsIntegral Y := hT.isIntegral
       ((f).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
-    let : Surjective T.toBase := hT.surjective f
+    let : Surjective T.toBase := hT.surjective
+      ((f).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
     let v := (T.picardMarking hT f).symm (Additive.ofMul (pullback g H))
     ∃ (q : X ⤏ P) (J : X.IdealSheafData), T.toBase.toRationalMap.comp q = g.toRationalMap ∧
       (q.domain : Set X) = (J.support : Set X)ᶜ ∧ J ≠ ⊥ ∧
