@@ -5,18 +5,19 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.AlgebraicGeometry.IdealSheaf.Over
 public import QPainleve.Geometry.Toric.BaseChange.Boundary.Basic
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Stalk
 public import TauCeti.AlgebraicGeometry.Scheme.Regular.Scheme
 
 import QPainleve.Algebra.MvPolynomial.LocalOrder
-import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.AlgebraicGeometry.IdealSheaf.Stalk
 import QPainleve.AlgebraicGeometry.IdealSheaf.VanishingIdeal
 import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
 import QPainleve.Geometry.Toric.BaseChange.FiniteType
 import QPainleve.Geometry.Toric.BaseChange.Point.Basic
 import QPainleve.Geometry.Toric.Fan.Ray
+import TauCeti.AlgebraicGeometry.IdealSheaf.Locality
 import TauCeti.Topology.NoetherianSpace.Decomposition
 
 /-!
@@ -48,8 +49,9 @@ variable (R : Type u) [CommRing R] [IsDomain R] [IsNoetherianRing R]
 /-- A ray divisor in a proper toric scheme is proper over the coefficient ring. -/
 instance isProper_rayDivisor [IsProper (Φ.finiteFanSchemeToSpec R)] :
     IsProper ((Φ.rayDivisorIdeal R hΦ ρ).subscheme ↘ Spec (.of R)) := by
-  rw [over_eq_subschemeι_comp, Φ.finiteFanScheme_over R]
-  infer_instance
+  have : IsProper (Φ.finiteFanScheme R ↘ Spec (.of R)) :=
+    inferInstanceAs (IsProper (Φ.finiteFanSchemeToSpec R))
+  exact Scheme.IdealSheafData.isProper_over _
 
 section NonemptyFan
 
@@ -144,15 +146,6 @@ theorem distinguishedPoint_mem_support_rayDivisor_iff
   · rw [iff_false_intro h, Φ.comap_rayDivisorIdeal_eq_top R hΦ ρ σ h, support_top]
     exact Iff.rfl
 
-/-- The scheme-theoretic intersection is empty on any chart missing either ray. -/
-theorem comap_sup_rayDivisorIdeal_eq_top_of_not_contains (Φ : Fan i) (hΦ : Φ.IsRegular)
-    {ρ τ : Φ.Ray} (σ : Φ.cones)
-    (h : ¬ (ρ.toCone ≤ σ ∧ τ.toCone ≤ σ)) :
-    (Φ.rayDivisorIdeal R hΦ ρ ⊔ Φ.rayDivisorIdeal R hΦ τ).comap (Φ.affineChartι R σ) = ⊤ := by
-  rcases not_and_or.mp h with hρ | hτ
-  · simp [Φ.comap_rayDivisorIdeal_eq_top R hΦ ρ σ hρ]
-  · simp [Φ.comap_rayDivisorIdeal_eq_top R hΦ τ σ hτ]
-
 /-- If two ray divisors have no common cone, their scheme-theoretic intersection is empty. -/
 theorem sup_rayDivisorIdeal_eq_top (Φ : Fan i) (hΦ : Φ.IsRegular) {ρ τ : Φ.Ray}
     (h : ¬ ∃ σ : Φ.cones, ρ.toCone ≤ σ ∧ τ.toCone ≤ σ) :
@@ -160,7 +153,10 @@ theorem sup_rayDivisorIdeal_eq_top (Φ : Fan i) (hΦ : Φ.IsRegular) {ρ τ : Φ
   apply ext_of_comap_openCover (Φ.affineChartOpenCover R)
   intro σ
   rw [comap_top]
-  exact comap_sup_rayDivisorIdeal_eq_top_of_not_contains R Φ hΦ σ (fun hh ↦ h ⟨σ, hh⟩)
+  change (Φ.rayDivisorIdeal R hΦ ρ ⊔ Φ.rayDivisorIdeal R hΦ τ).comap (Φ.affineChartι R σ) = ⊤
+  rcases not_and_or.mp (fun hh ↦ h ⟨σ, hh⟩) with hρ | hτ
+  · simp [Φ.comap_rayDivisorIdeal_eq_top R hΦ ρ σ hρ]
+  · simp [Φ.comap_rayDivisorIdeal_eq_top R hΦ τ σ hτ]
 
 variable [Nonempty Φ.cones]
 
@@ -286,13 +282,14 @@ private theorem isRegularLocalRing_stalk_rayDivisor (x : (D).subscheme) :
   have hker : q.ker = (D).comap j := by
     rw [Φ.comap_rayDivisorIdeal_eq_ofIdealTop R hΦ ρ σ hρ, Scheme.Hom.ker_Spec_map]
     simp [I]
-  let g := IsClosedImmersion.lift (D).subschemeι (q ≫ j) (by
-    rw [ker_subschemeι, Scheme.Hom.ker_comp, hker]
-    exact le_map_comap _ _)
-  have hg : g ≫ (D).subschemeι = q ≫ j := IsClosedImmersion.lift_fac _ _ _
-  have hpb := isPullback_of_isClosedImmersion q (D).subschemeι g j hg.symm
-    (by rw [ker_subschemeι, hker])
-  have : IsOpenImmersion g := MorphismProperty.of_isPullback hpb inferInstance
+  let e := asIso q.toImage ≪≫ eqToIso (congrArg subscheme hker) ≪≫ (D).comapIso j
+  let g := e.hom ≫ Limits.pullback.snd j (D).subschemeι
+  have hg : g ≫ (D).subschemeι = q ≫ j := by
+    dsimp only [g, e, Iso.trans_hom, eqToIso.hom]
+    rw [Category.assoc, ← Limits.pullback.condition, ← Category.assoc]
+    simp only [Category.assoc, comapIso_hom_fst_assoc,
+      ← eqToHom_naturality_assoc Scheme.IdealSheafData.subschemeι hker]
+    simp
   have hyq : y ∈ Set.range q := by rwa [← hker, q.support_ker,
     q.isClosedEmbedding.isClosed_range.closure_eq] at hyD
   obtain ⟨z, hz⟩ := hyq
