@@ -8,6 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Isometry.Descent
 public import QPainleve.AlgebraicGeometry.Curves.Node.Period.Orientation
 
+import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.AlgebraicGeometry.IdealSheaf.Restriction
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
@@ -69,7 +70,7 @@ theorem existsUnique_boundary_iso_of_picardIsometryCongr
       ∀ L : LineBundleClass Y, pullback a.hom L = (I (Additive.ofMul L)).toMul := by
   obtain ⟨a, ⟨ha, haOver, haPic⟩, hu⟩ :=
     existsUnique_iso_over_of_picardIsometryCongr hT hU I e hover hH hI hpic
-  have : Surjective T.toBase := hT.surjective (X ↘ S)
+  have := hT.isModification_of_smoothOfRelativeDimension_two (X ↘ S)
   have hs : ((E.comap a.hom).comap T.toBase).support = (D.comap T.toBase).support := by
     calc
       _ = ((E').comap e.hom).support := by

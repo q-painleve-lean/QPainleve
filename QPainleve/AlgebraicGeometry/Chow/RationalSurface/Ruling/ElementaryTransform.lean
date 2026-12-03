@@ -54,7 +54,7 @@ universe u
 
 attribute [local instance] MvPolynomial.gradedAlgebra
 
-variable {k : Type u} [Field k] [IsAlgClosed k]
+variable {k : Type u} [Field k]
   {X C : Scheme.{u}} [X.Over (Spec (.of k))] [C.Over (Spec (.of k))]
   [IsIntegral X] [X.IsProjectiveOver k] [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]
 
@@ -70,7 +70,7 @@ local notation "B[" p "]" => blowup (I[p])
 local notation "F[" f "," y "]" => comap (J[y]) f
 local notation "F₁[" p "," f "," y "]" => Scheme.Hom.ker (blowupMap (I[p]) (subschemeι (F[f,y])))
 
-omit [IsAlgClosed k] [X.Over S] [C.Over S] [IsIntegral X] [X.IsProjectiveOver k]
+omit [X.Over S] [C.Over S] [IsIntegral X] [X.IsProjectiveOver k]
   [SmoothOfRelativeDimension 2 (X ↘ S)] in
 private theorem exists_iso_strictTransform_fiber
     (f : X ⟶ C) {p : X} (hp : IsClosed ({p} : Set X)) {y : C}
@@ -89,7 +89,6 @@ private theorem exists_iso_strictTransform_fiber
   rwa [Scheme.ker_fromSpecResidueField_eq_vanishingIdeal] at h
 
 omit [C.Over S] in
-omit [IsAlgClosed k] in
 private theorem fiber_self_intersection
     (f : X ⟶ C) {y : C} (hy : IsClosed ({y} : Set C))
     (hJ : (J[y]).IsEffectiveCartier) (hF : (F[f,y]).IsEffectiveCartier)
@@ -116,7 +115,7 @@ private theorem fiber_self_intersection
     (t := IsLocalRing.closedPoint (C.residueField y))
     (fun z ↦ specializes_of_eq (Subsingleton.elim z _)) _
 
-omit [IsAlgClosed k] [C.Over S] [IsIntegral X] [X.IsProjectiveOver k] in
+omit [C.Over S] [IsIntegral X] [X.IsProjectiveOver k] in
 private theorem fiber_stalkOrder_eq_one
     (f : X ⟶ C) {p : X} {y : C} (hpy : f p = y)
     (hy : IsClosed ({y} : Set C)) (hF : (F[f,y]).IsEffectiveCartier)
@@ -136,7 +135,7 @@ private theorem fiber_stalkOrder_eq_one
   exact (hF.stalkOrder_eq_one_iff_isRegularLocalRing z).mpr inferInstance
 
 omit [C.Over S] in
-private theorem strictTransform_fiber_isExceptionalCurveOfFirstKind
+private theorem strictTransform_fiber_isExceptionalCurveOfFirstKind [IsAlgClosed k]
     (f : X ⟶ C) {p : X} (hp : IsClosed ({p} : Set X)) {y : C} (hpy : f p = y)
     (hy : IsClosed ({y} : Set C)) (hJ : (J[y]).IsEffectiveCartier)
     (hF : (F[f,y]).IsEffectiveCartier) (a : (F[f,y]).subscheme ≅ projectiveLine k)
@@ -173,7 +172,7 @@ private theorem strictTransform_fiber_isExceptionalCurveOfFirstKind
 
 local notation "R[" p "," D "]" => radical (comap D (π[p]))
 
-omit [IsAlgClosed k] [X.Over S] [C.Over S] [IsIntegral X] [X.IsProjectiveOver k]
+omit [X.Over S] [C.Over S] [IsIntegral X] [X.IsProjectiveOver k]
   [SmoothOfRelativeDimension 2 (X ↘ S)] in
 private theorem strictTransform_fiber_not_le_boundary
     (f : X ⟶ C) {p : X} (hp : IsClosed ({p} : Set X)) {y : C}
@@ -195,7 +194,7 @@ private theorem strictTransform_fiber_not_le_boundary
   simp only [Scheme.Hom.comp_apply] at hew
   rwa [hew]
 
-omit [IsAlgClosed k] [IsIntegral X] [X.IsProjectiveOver k]
+omit [IsIntegral X] [X.IsProjectiveOver k]
   [SmoothOfRelativeDimension 2 (X ↘ S)] in
 private theorem exists_descended_ruling
     (f : X ⟶ C) [f.IsOver S] {p : X} (hp : IsClosed ({p} : Set X))
@@ -233,7 +232,7 @@ private theorem exists_descended_ruling
     rw [← hx, ← Scheme.Hom.comp_apply, hf']
     exact hpre hx
 
-omit [IsAlgClosed k] [X.Over S] [C.Over S] [IsIntegral X] [X.IsProjectiveOver k]
+omit [X.Over S] [C.Over S] [IsIntegral X] [X.IsProjectiveOver k]
   [SmoothOfRelativeDimension 2 (X ↘ S)] in
 private theorem exceptional_image_le_strictTransform_fiber_image
     (f : X ⟶ C) {p : X} (hp : IsClosed ({p} : Set X)) {y : C} (hy : IsClosed ({y} : Set C))
@@ -277,7 +276,7 @@ private theorem exceptional_image_le_strictTransform_fiber_image
   apply SetLike.coe_subset_coe.mp
   exact closure_minimal (Set.singleton_subset_iff.mpr hqmem) (((E[p]).map g).support.isClosed)
 
-omit [IsAlgClosed k] [C.Over S] in
+omit [C.Over S] in
 private theorem exists_iso_exceptional_transformed_fiber
     (f : X ⟶ C) [IsIntegral C] [IsDominant f]
     {p : X} (hp : IsClosed ({p} : Set X)) {y : C} (hy : IsClosed ({y} : Set C))
@@ -329,7 +328,7 @@ private theorem exists_iso_exceptional_transformed_fiber
     (by simpa only [Iso.refl_hom, comap_id, IdealSheafData.map] using hEq.symm)
   exact ⟨hd', hEq, v, by simpa only [Iso.refl_hom, Category.comp_id] using hv⟩
 
-omit [IsAlgClosed k] [C.Over S] [IsIntegral X] [X.IsProjectiveOver k]
+omit [C.Over S] [IsIntegral X] [X.IsProjectiveOver k]
   [SmoothOfRelativeDimension 2 (X ↘ S)] in
 private theorem exists_iso_fiber_away_from_elementary_transform
     (f : X ⟶ C) {p : X} (hp : IsClosed ({p} : Set X))
@@ -393,7 +392,7 @@ total boundary omits the contracted strict transform and descends isomorphically
 a nodal anticanonical boundary. The ruling
 descends over the same base, with a new boundary component as the scheme-theoretic
 fiber over the chosen point. The other closed fibers keep their boundary restrictions. -/
-theorem exists_elementary_transform_of_nodal_fiber
+theorem exists_elementary_transform_of_nodal_fiber [IsAlgClosed k]
     (f : X ⟶ C) [f.IsOver S] [IsIntegral C] [IsDominant f]
     {D : X.IdealSheafData} (hD : D.IsEffectiveCartier)
     (hN : AtWorstNodalOfRelativeDimensionOne (D.subschemeι ≫ X ↘ S))

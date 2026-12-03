@@ -45,7 +45,7 @@ universe u
 
 namespace TauCeti.AlgebraicGeometry.Chow
 
-variable (k : Type u) [Field k] [IsAlgClosed k] {X Y : Scheme.{u}}
+variable (k : Type u) [Field k] {X Y : Scheme.{u}}
   [X.Over (Spec (.of k))] [Y.Over (Spec (.of k))]
   [X.IsProjectiveOver k] [Y.IsProjectiveOver k] [IsIntegral X] [IsIntegral Y]
   [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]
@@ -66,7 +66,6 @@ variable (e : LinearMap.BilinForm.IsometryEquiv (intersectionBilinForm k X)
   (intersectionBilinForm k Y))
 
 omit [Scheme.IsRationalOver (X ↘ S)] [Scheme.IsRationalOver (Y ↘ S)] in
-omit [IsAlgClosed k] in
 private theorem intersection_map (a b : LineBundleClass X) :
     B(Y) (e (Additive.ofMul a)).toMul (e (Additive.ofMul b)).toMul = B(X) a b := by
   simpa only [intersectionBilinForm_apply, toMul_ofMul] using
@@ -94,7 +93,6 @@ variable {ι : Type*} [Finite ι] [Nonempty ι]
 
 omit [Scheme.IsRationalOver (X ↘ S)] [Scheme.IsRationalOver (Y ↘ S)] [Nonempty ι] in
 include hD hE p q hp hq hclass in
-omit [IsAlgClosed k] in
 private theorem map_anticanonical
     (hK : mk hD.toInvertibleSheaf = K(X)) (hK' : mk hE.toInvertibleSheaf = K(Y)) :
     e (Additive.ofMul (K(X))⁻¹) = Additive.ofMul (K(Y))⁻¹ := by
@@ -105,7 +103,6 @@ private theorem map_anticanonical
 
 omit [Scheme.IsRationalOver (X ↘ Spec (.of k))] in
 include hD p hp in
-omit [IsAlgClosed k] in
 private theorem one_tmul_anticanonical_ne_zero (hK : mk hD.toInvertibleSheaf = K(X))
     {h : LineBundleClass X} (hh : h.IsAmple) : ι((K(X))⁻¹) ≠ 0 := by
   let : Fintype ι := Fintype.ofFinite ι
@@ -117,6 +114,8 @@ private theorem one_tmul_anticanonical_ne_zero (hK : mk hD.toInvertibleSheaf = K
       simpa using classIntersectionNumber_primeDivisorClass_pos_of_isAmple k hX hh (p i))
       Finset.univ_nonempty
   exact fun hz ↦ by simp only [hz, map_zero, lt_self_iff_false] at hs
+
+variable [IsAlgClosed k]
 
 omit [IsReduced E.subscheme] in
 private theorem effective_image_of_prime_of_self_nonneg
@@ -243,6 +242,8 @@ private theorem mapsTo_effective_of_nef_anticanonical_isometry
 end Divisors
 
 section Transport
+
+variable [IsAlgClosed k]
 
 variable {F G : Scheme.{u}} [F.Over (Spec (.of k))] [G.Over (Spec (.of k))]
   [F.IsProjectiveOver k] [G.IsProjectiveOver k]

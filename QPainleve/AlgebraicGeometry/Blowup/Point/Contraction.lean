@@ -66,27 +66,15 @@ theorem range_exceptional_subsingleton_of_mem_centre [IsRegular X] [IsRegular Y]
     (Set.range ((Eₚ).subschemeι ≫ g)).Subsingleton := by
   have hn : q ∉ (f.isoLocus : Set Y) := by
     simpa only [centre_def, Set.mem_compl_iff] using hc
-  have hsupport : (𝔪[q].support : Set Y) = {q} :=
-    (coe_support_vanishingIdeal _).trans hq.closure_eq
-  have hdense : Dense (𝔪[q].support.compl : Set Y) := by
-    rw [Closeds.coe_compl, hsupport]
-    exact (IsModification.dense_isoLocus f).mono (Set.subset_compl_singleton_iff.mpr hn)
-  have hsupport' : (𝔪[p].support : Set X) = {p} :=
-    (coe_support_vanishingIdeal _).trans hp.closure_eq
-  have hdense' : Dense (𝔪[p].support.compl : Set X) := by
-    rw [Closeds.coe_compl, hsupport']
-    apply ((inferInstance : IsModification f).dense_preimage hdense).mono
-    apply Set.subset_compl_singleton_iff.mpr
-    simpa only [Opens.map_coe, Closeds.coe_compl, hsupport, Set.preimage_compl,
-      Set.mem_compl_iff, Set.mem_preimage, not_not, hpoint] using Set.mem_singleton q
-  have fg {Z : Scheme.{u}} [IsLocallyNoetherian Z] (I : Z.IdealSheafData)
-      (U : Z.affineOpens) : (I.ideal U).FG := by
-    let := IsLocallyNoetherian.component_noetherian U
-    exact IsNoetherian.noetherian _
-  have : IsModification πₚ :=
-    𝔪[p].isModification_blowupToBase (fg _) (interior_eq_empty_iff_dense_compl.mpr hdense')
-  have : IsModification π_q :=
-    𝔪[q].isModification_blowupToBase (fg _) (interior_eq_empty_iff_dense_compl.mpr hdense)
+  have : Nontrivial Y := by
+    obtain ⟨y, hy⟩ := (IsModification.dense_isoLocus f).nonempty
+    exact ⟨⟨y, q, fun he ↦ hn (he ▸ hy)⟩⟩
+  have : IrreducibleSpace X := (IsModification.birational f).irreducibleSpace
+  have : Nontrivial X := f.surjective.nontrivial
+  have : IsModification πₚ := 𝔪[p].isModification_blowupToBase_of_closedPoint hp
+    (X.ker_fromSpecResidueField_eq_vanishingIdeal p).symm
+  have : IsModification π_q := 𝔪[q].isModification_blowupToBase_of_closedPoint hq
+    (Y.ker_fromSpecResidueField_eq_vanishingIdeal q).symm
   have : IsModification (g ≫ π_q) := hcomm.symm ▸ inferInstanceAs (IsModification (πₚ ≫ f))
   have : IsModification g := IsModification.of_comp_right g π_q
   have : IrreducibleSpace 𝔪[q].blowup := (IsModification.birational π_q).irreducibleSpace
