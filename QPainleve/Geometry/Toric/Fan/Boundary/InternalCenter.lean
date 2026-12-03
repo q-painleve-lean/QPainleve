@@ -46,21 +46,23 @@ its primitive determinant character changes at most by a sign. -/
 theorem Ray.exists_binomialCenter_eq_of_basis [CommRing k] (ρ : Φ.Ray)
     (d : Module.Basis (Fin 2) ℤ N) (c : kˣ) :
     ∃ a : kˣ,
-      ρ.binomialCenter rankTwo (b.detDualEquiv_self ρ.primitiveGenerator)
+      ρ.binomialCenter rankTwo (m := (b.detDualEquiv ρ.primitiveGenerator).toAddMonoidHom)
+          (b.detDualEquiv_self ρ.primitiveGenerator)
           (b.surjective_detDualEquiv_of_isPrimitive ρ.primitiveGenerator_isPrimitive) a =
-        ρ.binomialCenter rankTwo (d.detDualEquiv_self ρ.primitiveGenerator)
+        ρ.binomialCenter rankTwo (m := (d.detDualEquiv ρ.primitiveGenerator).toAddMonoidHom)
+          (d.detDualEquiv_self ρ.primitiveGenerator)
           (d.surjective_detDualEquiv_of_isPrimitive ρ.primitiveGenerator_isPrimitive) c := by
   let v := ρ.primitiveGenerator
   let χ := (b.detDualEquiv v).toAddMonoidHom
   have transfer (m : N →+ ℤ) (hm : m v = 0) (hs : Function.Surjective m)
       (h : m = χ ∨ m = -χ) : ∃ a : kˣ,
-      ρ.binomialCenter rankTwo (b.detDualEquiv_self v)
+      ρ.binomialCenter rankTwo (m := χ) (b.detDualEquiv_self v)
         (b.surjective_detDualEquiv_of_isPrimitive ρ.primitiveGenerator_isPrimitive) a =
         ρ.binomialCenter rankTwo hm hs c := by
     rcases h with rfl | rfl
     · exact ⟨c, rfl⟩
     · refine ⟨c⁻¹, ?_⟩
-      simpa only [inv_inv] using (ρ.binomialCenter_neg_inv rankTwo (b.detDualEquiv_self v)
+      simpa only [inv_inv] using (ρ.binomialCenter_neg_inv rankTwo (m := χ) (b.detDualEquiv_self v)
         (b.surjective_detDualEquiv_of_isPrimitive ρ.primitiveGenerator_isPrimitive) c⁻¹).symm
   apply transfer
   have hdet := d.det.eq_smul_basis_det b
@@ -93,7 +95,7 @@ def Ray.internalCenter (ρ : Φ.Ray) (c : kˣ) :
     {J : (boundary).subscheme.IdealSheafData // J.IsEffectiveCartier} :=
   ⟨(ρ.binomialCenterOnBoundary rankTwo (m := χ(ρ)) (b.detDualEquiv_self _)
       (b.surjective_detDualEquiv_of_isPrimitive ρ.primitiveGenerator_isPrimitive) c).ker,
-    ρ.isEffectiveCartier_ker_binomialCenterOnBoundary rankTwo (b.detDualEquiv_self _)
+    ρ.isEffectiveCartier_ker_binomialCenterOnBoundary rankTwo (m := χ(ρ)) (b.detDualEquiv_self _)
       (b.surjective_detDualEquiv_of_isPrimitive ρ.primitiveGenerator_isPrimitive) c⟩
 
 @[simp]
@@ -121,7 +123,7 @@ theorem Ray.internalCenter_reindex_swap (ρ : Φ.Ray) (c : kˣ) :
         ρ.binomialCenterOnBoundary rankTwo (m := χ(ρ)) (b.detDualEquiv_self _)
           (b.surjective_detDualEquiv_of_isPrimitive ρ.primitiveGenerator_isPrimitive) c := by
     subst m
-    exact ρ.binomialCenterOnBoundary_neg_inv rankTwo (b.detDualEquiv_self _)
+    exact ρ.binomialCenterOnBoundary_neg_inv rankTwo (m := χ(ρ)) (b.detDualEquiv_self _)
       (b.surjective_detDualEquiv_of_isPrimitive ρ.primitiveGenerator_isPrimitive) c
   exact congrArg Scheme.Hom.ker (h _ hχ _ _)
 
@@ -144,16 +146,10 @@ theorem Ray.exists_internalCenter_eq_of_basis (ρ : Φ.Ray)
   obtain ⟨a, ha⟩ := ρ.exists_binomialCenter_eq_of_basis b d c
   refine ⟨a, Subtype.ext ?_⟩
   let ι := (Φ.toricBoundaryIdeal k h₀).subschemeι
-  have hpoint (e : Module.Basis (Fin 2) ℤ N) (u : kˣ) :
-      let h := e.detDualEquiv_self ρ.primitiveGenerator
-      let hs := e.surjective_detDualEquiv_of_isPrimitive ρ.primitiveGenerator_isPrimitive
-      ρ.binomialCenterOnBoundary rankTwo h hs u ≫ ι = ρ.binomialCenter rankTwo h hs u :=
-    ρ.binomialCenterOnBoundary_comp_subschemeι _ _ _ _
-  simp only [Ray.internalCenter_val]
-  apply congrArg Scheme.Hom.ker
-  apply (cancel_mono ι).mp
-  rw [hpoint, hpoint]
-  exact ha
+  have hmap : (ρ.internalCenter b a).val.map ι = (ρ.internalCenter d c).val.map ι := by
+    rw [Ray.map_internalCenter_subschemeι, Ray.map_internalCenter_subschemeι, ha]
+  simpa only [Scheme.IdealSheafData.comap_map_of_isClosedImmersion] using
+    congrArg (fun J ↦ Scheme.IdealSheafData.comap J ι) hmap
 
 /-- The internal center ideal on a fixed ray determines its parameter. -/
 theorem Ray.internalCenter_injective (ρ : Φ.Ray) :
@@ -174,11 +170,12 @@ theorem Ray.support_internalCenter_subset_smoothLocus
     (ρ : Φ.Ray) (c : kˣ) :
     ((ρ.internalCenter b c).val.support : Set (boundary).subscheme) ⊆
       ((boundary).subscheme ↘ Spec (.of k)).smoothLocus := by
-  let z := ρ.binomialCenterOnBoundary rankTwo (b.detDualEquiv_self ρ.primitiveGenerator)
+  let z := ρ.binomialCenterOnBoundary rankTwo (m := χ(ρ)) (b.detDualEquiv_self ρ.primitiveGenerator)
     (b.surjective_detDualEquiv_of_isPrimitive ρ.primitiveGenerator_isPrimitive) c
   have : IsClosedImmersion z := ρ.isClosedImmersion_binomialCenterOnBoundary rankTwo _ _ c
   rw [Ray.internalCenter_val, Scheme.Hom.support_ker, z.isClosedEmbedding.isClosed_range.closure_eq]
-  exact ρ.range_binomialCenterOnBoundary_subset_smoothLocus rankTwo (b.detDualEquiv_self _)
+  exact ρ.range_binomialCenterOnBoundary_subset_smoothLocus rankTwo (m := χ(ρ))
+    (b.detDualEquiv_self _)
     (b.surjective_detDualEquiv_of_isPrimitive ρ.primitiveGenerator_isPrimitive) c
 
 end ReducedBase
@@ -209,7 +206,7 @@ theorem Ray.exists_closedPoint_formallySmooth_internalCenter (ρ : Φ.Ray) (c : 
     ∃ p : (boundary).subscheme, IsClosed ({p} : Set (boundary).subscheme) ∧
       (((boundary).subschemeι ≫ Φ.finiteFanSchemeToSpec k).stalkMap p).hom.FormallySmooth ∧
       (ρ.internalCenter b c).val = ((boundary).subscheme.fromSpecResidueField p).ker := by
-  obtain ⟨p, hp, hi⟩ := ρ.exists_closedPoint_ker_binomialCenterOnBoundary rankTwo
+  obtain ⟨p, hp, hi⟩ := ρ.exists_closedPoint_ker_binomialCenterOnBoundary rankTwo (m := χ(ρ))
     (b.detDualEquiv_self _)
       (b.surjective_detDualEquiv_of_isPrimitive ρ.primitiveGenerator_isPrimitive) c
   have hI := (ρ.internalCenter_val b c).trans hi
@@ -234,7 +231,7 @@ theorem disjoint_support_map_internalCenter_iff {Y : Scheme.{u}}
   have hsupport (ρ : Φ.Ray) (c : kˣ) :
       (((ρ.internalCenter b c).val.map j).support : Set Y) = {j (center ρ c pt)} := by
     have : IsClosedImmersion (center ρ c) :=
-      ρ.isClosedImmersion_binomialCenterOnBoundary rankTwo (b.detDualEquiv_self _)
+      ρ.isClosedImmersion_binomialCenterOnBoundary rankTwo (m := χ(ρ)) (b.detDualEquiv_self _)
         (b.surjective_detDualEquiv_of_isPrimitive ρ.primitiveGenerator_isPrimitive) c
     rw [Ray.internalCenter_val, Scheme.IdealSheafData.map_ker, Scheme.Hom.support_ker,
       (center ρ c ≫ j).isClosedEmbedding.isClosed_range.closure_eq]
@@ -248,7 +245,7 @@ theorem disjoint_support_map_internalCenter_iff {Y : Scheme.{u}}
         (b.surjective_detDualEquiv_of_isPrimitive ρ.primitiveGenerator_isPrimitive) c
     have hpc (ρ : Φ.Ray) (c : kˣ) : p ρ c pt = (boundary).subschemeι (center ρ c pt) :=
       congrArg (fun f : Spec (.of k) ⟶ (Φ.finiteFanScheme k) ↦ f pt)
-        (ρ.binomialCenterOnBoundary_comp_subschemeι rankTwo (b.detDualEquiv_self _)
+        (ρ.binomialCenterOnBoundary_comp_subschemeι rankTwo (m := χ(ρ)) (b.detDualEquiv_self _)
           (b.surjective_detDualEquiv_of_isPrimitive ρ.primitiveGenerator_isPrimitive) c).symm
     have hpt : p ρ c pt = p τ d pt := by rw [hpc, hpc, h]
     have hker : (p ρ c).ker = (p τ d).ker :=
@@ -259,7 +256,7 @@ theorem disjoint_support_map_internalCenter_iff {Y : Scheme.{u}}
       ((p ρ c).ker_eq_ker_iff_of_comp_eq_id (p τ d)
         (ρ.binomialCenter_comp_structureMap _ _ _ _)
         (τ.binomialCenter_comp_structureMap _ _ _ _)).mp hker
-    have hρ := ρ.eq_of_binomialCenter_eq rankTwo (b.detDualEquiv_self _)
+    have hρ := ρ.eq_of_binomialCenter_eq rankTwo (m := χ(ρ)) (b.detDualEquiv_self _)
       (b.surjective_detDualEquiv_of_isPrimitive
         ρ.primitiveGenerator_isPrimitive) c (b.detDualEquiv_self _)
       (b.surjective_detDualEquiv_of_isPrimitive τ.primitiveGenerator_isPrimitive) d he
