@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.LineBundle.Functoriality
 public import TauCeti.AlgebraicGeometry.LineBundle.GlobalGeneration.Basic
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.LocalTriviality
@@ -14,7 +13,7 @@ import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.LineBundle.GlobalGeneration
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.SymmetricAlgebra
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Sections.TwistingSheaf
-import TauCeti.AlgebraicGeometry.Curves.ProjectiveLine
+import TauCeti.AlgebraicGeometry.Curves.ProjectiveLine.Basic
 import TauCeti.AlgebraicGeometry.IdealSheaf.VanishingIdeal
 import TauCeti.AlgebraicGeometry.LineBundle.LocalRing
 import TauCeti.AlgebraicGeometry.Morphisms.Dominant

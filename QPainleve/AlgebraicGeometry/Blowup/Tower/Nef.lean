@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Centres
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Intersection
-public import QPainleve.AlgebraicGeometry.IntersectionNumber.Nef
+public import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Projective
 import QPainleve.AlgebraicGeometry.Chow.Nef.Basic
@@ -119,7 +119,7 @@ theorem neg_exceptionalCoeff_le_classIntersectionNumber_of_mem_support
   simp only [picardMarking_apply, picardHom_apply_zero, toMul_ofMul, Pi.zero_apply,
     mul_zero, Finset.sum_const_zero, sub_zero] at hPair
   rw [pullback_inv, hD.pullback_mk_toInvertibleSheaf hTotal, hClass, mul_inv_rev,
-    classIntersectionNumber_mul_right k hY, hExc,
+    classIntersectionNumber_mul_right k hY.le, hExc,
     classIntersectionNumber_picardHom_exceptionalClass hT] at hPair
   omega
 

@@ -105,7 +105,7 @@ theorem picardInvariants_injective : Function.Injective picardInvariants := by
     apply (e).injective
     apply Subtype.ext
     funext i
-    simpa only [picardInvariants_kernelColumns_apply, LinearEquiv.coe_coe] using
+    simpa only [picardInvariants_kernelColumns_apply, LinearEquiv.coe_toLinearMap] using
       congrArg (fun data : SignedLoopInvariants (Fin 4) (Fin 2) 8 ↦ data.kernelColumns i j) heq
   obtain ⟨j, hj⟩ := exists_picardInvariants_label g
   have hj' : (picardInvariants h).boundaryLabel = some j :=
@@ -134,7 +134,7 @@ private theorem restriction_eq_exchangeKernelEquiv_iff (g : G) (w : Word B B) :
     apply LinearEquiv.toLinearMap_injective
     apply exchangeKernelBasis.ext
     intro j
-    simpa only [LinearEquiv.coe_coe, exchangeKernelBasis, Basis.map_apply,
+    simpa only [LinearEquiv.coe_toLinearMap, exchangeKernelBasis, Basis.map_apply,
       LinearEquiv.autCongr_apply_apply, LinearEquiv.symm_apply_apply] using h j
 
 /-- A loop and a signed Picard isometry have the same integer invariants precisely
@@ -203,13 +203,15 @@ theorem picardInvariants_eq_translationWord_iff (g : G) :
     · have h₀ : (res (ι picardTranslation)).val (boundaryOrthogonalBasis 0) =
           boundaryOrthogonalBasis 0 + (boundaryOrthogonalBasis 0 + boundaryOrthogonalBasis 1) := by
         apply Subtype.ext
-        simpa only [coe_signedOrthogonalRestriction_apply, toIsometry_apply, sign_apply,
-          coe_rotationInclusion, one_smul] using picardTranslation_boundaryOrthogonalBasis_zero
+        simpa only [coe_signedOrthogonalRestriction_apply, toIsometry_apply,
+          SignedBoundaryIsometryGroup.sign_apply, coe_rotationInclusion, one_smul] using
+          picardTranslation_boundaryOrthogonalBasis_zero
       have h₁ : (res (ι picardTranslation)).val (boundaryOrthogonalBasis 1) =
           -boundaryOrthogonalBasis 0 := by
         apply Subtype.ext
-        simpa only [coe_signedOrthogonalRestriction_apply, toIsometry_apply, sign_apply,
-          coe_rotationInclusion, one_smul, Submodule.coe_neg] using
+        simpa only [coe_signedOrthogonalRestriction_apply, toIsometry_apply,
+          SignedBoundaryIsometryGroup.sign_apply, coe_rotationInclusion, one_smul,
+          Submodule.coe_neg] using
           picardTranslation_boundaryOrthogonalBasis_one
       intro j
       rw [exchangeKernelBasis_apply, translationWord_exchangeKernelEquiv]

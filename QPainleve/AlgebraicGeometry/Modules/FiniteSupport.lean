@@ -224,7 +224,7 @@ theorem finrank_stalk_eq_length_mul (x : X) :
     (IsLocalRing.residue_surjective (R := k))] at h
   -- The scheme residue field bundles the local-ring residue field with its base algebra.
   let e : IsLocalRing.ResidueField (X.presheaf.stalk x) ≃ₐ[k] X.residueField x :=
-    AlgEquiv.ofRingEquiv (f := RingEquiv.refl _) fun r ↦ by
+    AlgEquiv.ofCommutes (RingEquiv.refl _) fun r ↦ by
       rw [IsScalarTower.algebraMap_apply k (X.presheaf.stalk x)
         (IsLocalRing.ResidueField (X.presheaf.stalk x)),
         Scheme.algebraMap_residueField_eq_residue_comp_baseRingToStalk]

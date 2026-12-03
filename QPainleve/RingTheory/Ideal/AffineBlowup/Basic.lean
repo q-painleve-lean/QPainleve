@@ -7,7 +7,7 @@ module
 
 public import Mathlib.RingTheory.AdjoinRoot
 public import Mathlib.RingTheory.Regular.RegularSequence
-public import TauCeti.RingTheory.Ideal.AffineBlowup
+public import TauCeti.RingTheory.Ideal.AffineBlowup.Basic
 import TauCeti.RingTheory.Regular.Pair
 
 /-!

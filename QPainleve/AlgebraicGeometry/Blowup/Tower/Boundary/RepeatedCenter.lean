@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Point
 public import TauCeti.AlgebraicGeometry.Chow.SurfaceIntersection.Basic
-public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver
+public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 public import TauCeti.AlgebraicGeometry.Scheme.Regular.Scheme
 
 import Mathlib.Algebra.BigOperators.Fin

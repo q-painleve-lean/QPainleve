@@ -141,7 +141,7 @@ theorem lineGluingUnit_eq_iff {M : X.Modules} (e : (pullback f).obj M ≅ 𝟙_ 
     exact congrArg End.of ((cancel_epi (h.rightFrame d).hom).mp hw')
 
 open Functor.OplaxMonoidal in
-private theorem leftFrame_tensor {M N : X.Modules} [M.IsQuasicoherent]
+private theorem leftFrame_tensor {M N : X.Modules}
     (e : (pullback f).obj M ≅ 𝟙_ Y.Modules) (e' : (pullback f).obj N ≅ 𝟙_ Y.Modules) :
     (leftFrame (j := j) (pullbackTensorTrivialization f e e')).hom =
       δ (pullback (j ≫ f)) M N ≫
@@ -152,7 +152,7 @@ private theorem leftFrame_tensor {M N : X.Modules} [M.IsQuasicoherent]
   simp only [Category.assoc, tensorHom_comp_tensorHom_assoc, Iso.hom_inv_id_app_assoc]
 
 open Functor.OplaxMonoidal in
-private theorem rightFrame_tensor {M N : X.Modules} [M.IsQuasicoherent]
+private theorem rightFrame_tensor {M N : X.Modules}
     (d : (pullback i).obj M ≅ 𝟙_ Z.Modules) (d' : (pullback i).obj N ≅ 𝟙_ Z.Modules) :
     (h.rightFrame (pullbackTensorTrivialization i d d')).hom =
       δ (pullback (j ≫ f)) M N ≫
@@ -170,7 +170,7 @@ private theorem rightFrame_tensor {M N : X.Modules} [M.IsQuasicoherent]
   simp only [tensorHom_comp_tensorHom_assoc]
 
 /-- Tensoring the side trivializations multiplies their gluing units on the overlap. -/
-theorem lineGluingUnit_tensor {M N : X.Modules} [M.IsQuasicoherent]
+theorem lineGluingUnit_tensor {M N : X.Modules}
     (e : (pullback f).obj M ≅ 𝟙_ Y.Modules) (d : (pullback i).obj M ≅ 𝟙_ Z.Modules)
     (e' : (pullback f).obj N ≅ 𝟙_ Y.Modules) (d' : (pullback i).obj N ≅ 𝟙_ Z.Modules) :
     h.lineGluingUnit (pullbackTensorTrivialization f e e') (pullbackTensorTrivialization i d d') =
@@ -196,7 +196,7 @@ theorem lineGluingUnit_tensor {M N : X.Modules} [M.IsQuasicoherent]
 
 section Relative
 
-variable {L M K : X.Modules} [L.IsQuasicoherent] [M.IsQuasicoherent]
+variable {L M K : X.Modules}
 
 private abbrev rightComparison
     (b : (pullback i).obj L ≅ (pullback i).obj M) :

@@ -315,7 +315,7 @@ noncomputable def fanEquivOfCyclicRays
     (fun j ↦ by
       rw [Ray.toCone_eq_hull_primitiveGenerator, Ray.toCone_eq_hull_primitiveGenerator,
         PointedCone.map, Submodule.map_span, Set.image_singleton]
-      simp only [LinearMap.coe_restrictScalars, LinearEquiv.coe_coe,
+      simp only [LinearMap.coe_restrictScalars, LinearEquiv.coe_toLinearMap,
         IsIntegralLattice.extendEquiv_apply_lattice, hf])
 
 @[simp]

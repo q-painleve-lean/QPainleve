@@ -44,7 +44,7 @@ local notation "Γ" => SignedClusterModularGroup k B
 local notation "χ" => fun x : ι → ℤ ↦
   monomial k (Multiplicative.ofAdd (Finsupp.equivFunOnFinite.symm x))
 local notation "evalLoop" => signedClusterModularGroupMap k B
-local notation "Loops" => End (Prefunctor.obj (Paths.of (SkewExchangeMatrix ι)) B)
+local notation "Loops" => End (C := Paths (SkewExchangeMatrix ι)) B
 
 private def exchangeKernelEquivOfPullback (f : signedLoopPullbacks k B) : E ≃ₗ[ℤ] E :=
   ((mem_signedLoopPullbacks_iff k B f.val).mp f.property).choose.exchangeKernelEquiv
@@ -88,7 +88,8 @@ theorem exchangeKernelAction_op_specialization (K : Type*) [Field K] [CharZero K
     exchangeKernelAction k B (op (signedClusterModularGroupSpecialization K k B g)) =
       exchangeKernelAction K B (op g) := by
   obtain ⟨w, rfl⟩ := signedClusterModularGroupMap_surjective K B g
-  simp
+  rw [signedClusterModularGroupSpecialization_apply, exchangeKernelAction_op_loop,
+    exchangeKernelAction_op_loop]
 
 /-- If the signed action on the exchange kernel is faithful, the transported basis
 vectors determine equality of loop pullbacks. -/
@@ -217,7 +218,7 @@ theorem centerIso_hom_comp_chargeRestriction (h : B.matrix.mulVecLin.ker = K) (w
   congr 1
   ext x : 1
   simp only [AddMonoidHom.comp_apply, LinearMap.toAddMonoidHom_coe, Submodule.subtype_apply,
-    AddEquiv.coe_toAddMonoidHom, LinearEquiv.coe_coe]
+    AddEquiv.coe_toAddMonoidHom, LinearEquiv.coe_toLinearMap]
   rw [LinearEquiv.trans_apply, Path.coe_chargeKernelEquiv_apply, LinearEquiv.coe_ofEq_apply]
   exact LinearEquiv.coe_addEquiv_apply _ _
 

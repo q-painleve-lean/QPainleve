@@ -6,10 +6,10 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.LinearAlgebra.Matrix.MaximalMinor
-public import TauCeti.LinearAlgebra.Matrix.Minor
 
 import Mathlib.Algebra.Module.Projective
 import TauCeti.LinearAlgebra.FreeModule.Int
+import TauCeti.LinearAlgebra.Matrix.Determinant.Rectangular
 import TauCeti.LinearAlgebra.Matrix.Divisibility
 
 /-!

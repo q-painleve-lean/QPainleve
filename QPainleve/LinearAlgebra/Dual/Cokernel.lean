@@ -5,6 +5,8 @@ Authors: Yuma Mizuno
 -/
 module
 
+import Mathlib.LinearAlgebra.Matrix.Dual
+
 public import Mathlib.GroupTheory.Index
 public import Mathlib.GroupTheory.Torsion
 public import Mathlib.LinearAlgebra.Dual.Lemmas
@@ -13,7 +15,7 @@ import Mathlib.Algebra.Exact.Basic
 import Mathlib.Algebra.Module.Projective
 import Mathlib.GroupTheory.FiniteAbelian.Basic
 import TauCeti.Algebra.Module.Submodule.Quotient
-import TauCeti.GroupTheory.Torsion
+import TauCeti.GroupTheory.Torsion.Basic
 import TauCeti.LinearAlgebra.FreeModule.Int
 import TauCeti.LinearAlgebra.Quotient.Prod
 import TauCeti.LinearAlgebra.Submodule.Primitive

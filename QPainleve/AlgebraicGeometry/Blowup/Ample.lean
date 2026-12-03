@@ -54,8 +54,8 @@ theorem isRelativelyAmple_inv_blowupExceptionalClass :
   have : CompactSpace (Proj (grade J)) := QuasiCompact.compactSpace_of_compactSpace e.hom
   let E := I.isEffectiveCartier_comap_blowupToBase
   let F := E.comap c
-  have hF : (I.comap I.blowupToBase).comap c = affineBlowupExceptionalIdeal _ J := by
-    rw [I.comap_blowupChart_comap_blowupToBase hU, affineBlowupExceptionalIdeal_def,
+  have hF : (I.comap I.blowupToBase).comap c = J.blowupExceptionalIdeal := by
+    rw [I.comap_blowupChart_comap_blowupToBase hU, Ideal.blowupExceptionalIdeal,
       ← toSpecCoeff_reesAlgebra]
     rfl
   have hcover : (⨆ a : J, Proj.basicOpen (grade J) (monomialDegreeOne a.property)) = ⊤ :=
@@ -73,7 +73,7 @@ theorem isRelativelyAmple_inv_blowupExceptionalClass :
     rw [E.pullback_mk_toInvertibleSheaf F, hO]
     exact Proj.isAmple_twistingSheaf _ (fun a : J ↦ monomialDegreeOne_mem_grade a.property)
       hcover Nat.one_pos
-  have h := hample.pullback_of_isAffineHom e.inv
+  have h := hample.pullback e.inv
   rw [LineBundleClass.pullback_comp, ← he, Iso.inv_hom_id_assoc] at h
   simpa only [blowupExceptionalClass_def, inv_inv] using h
 

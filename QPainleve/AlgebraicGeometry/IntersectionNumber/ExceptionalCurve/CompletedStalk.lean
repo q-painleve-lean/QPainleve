@@ -86,7 +86,7 @@ private theorem finrank_quotient_pow_of_exceptional_thickening
     rw [CommRingCat.hom_ofHom, Scheme.Modules.baseRingToGlobalSections_apply]
     have hc := RingHom.congr_fun (congrArg CommRingCat.Hom.hom hg) c
     simpa only [a, CommRingCat.hom_comp, CommRingCat.hom_ofHom, RingHom.comp_apply] using hc
-  let g : R →ₐ[k] Γ(Z, ⊤) := ⟨a, hbase⟩
+  let g : R →ₐ[k] Γ(Z, ⊤) := { a with commutes' := hbase }
   let q := (Ideal.quotientEquivAlgOfEq k hker.symm).trans
     (Ideal.quotientKerAlgEquivOfSurjective (f := g) hsurj)
   exact q.toLinearEquiv.finrank_eq.trans (hE.finrank_globalSections_thickening e (n + 1))

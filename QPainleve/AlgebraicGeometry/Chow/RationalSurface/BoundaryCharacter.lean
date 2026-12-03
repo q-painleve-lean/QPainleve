@@ -9,7 +9,7 @@ public import Mathlib.AlgebraicGeometry.Birational.Birational
 public import Mathlib.FieldTheory.IsAlgClosed.Basic
 public import QPainleve.AlgebraicGeometry.AffineSpace.Dimension
 public import QPainleve.AlgebraicGeometry.Chow.Nef.Basic
-public import TauCeti.Algebra.Module.Primitive
+public import TauCeti.Algebra.Module.Primitive.Basic
 
 import QPainleve.AlgebraicGeometry.Chow.Nef.Boundary
 import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Basic

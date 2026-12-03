@@ -62,19 +62,16 @@ local instance planeRegular : IsRegular P :=
 
 /-- In the hyperplane coordinate, the integral intersection pairing of the projective plane
 is perfect. -/
-theorem Chow.isPerfPair_classIntersectionBilinForm_projectivePlane [Infinite k] :
+theorem Chow.isPerfPair_classIntersectionForm_projectivePlane :
     let hP : topologicalKrullDim P = 2 := topologicalKrullDim_eq_of_smoothOfRelativeDimension f
-    let : ∀ x : P, UniqueFactorizationMonoid ((P).presheaf.stalk x) := fun x ↦
-      IsRegular.uniqueFactorizationMonoid_stalk x
-        (WithBot.coe_le_coe.mp ((coheight_le_topologicalKrullDim x).trans_eq hP))
-    (classIntersectionBilinForm k hP).IsPerfPair := by
-  intro hP _
+    (classIntersectionForm k hP.le).IsPerfPair := by
+  intro hP
   let e : Additive (LineBundleClass P) ≃ₗ[ℤ] (Fin 1 → ℤ) :=
     (degree).toIntLinearEquiv.trans (LinearEquiv.funUnique (Fin 1) ℤ ℤ).symm
   let D : LinearMap.BilinForm ℤ (Fin 1 → ℤ) := dotProductBilin ℤ ℤ
   have : D.IsPerfPair := inferInstanceAs (dotProductBilin ℤ ℤ).IsPerfPair
   refine LinearMap.IsPerfPair.congr D e e _ (LinearMap.ext₂ fun x y ↦ ?_)
-  simp only [LinearMap.compl₁₂_apply, LinearEquiv.coe_coe, classIntersectionBilinForm_apply,
+  simp only [LinearMap.compl₁₂_apply, LinearEquiv.coe_toLinearMap, classIntersectionForm_apply,
     classIntersectionNumber_projectivePlane, ofMul_toMul, D, dotProductBilin_apply_apply,
     dotProduct, Fin.sum_univ_one]
   simp [e, LinearEquiv.funUnique_apply]

@@ -8,7 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Centres
 public import TauCeti.AlgebraicGeometry.IntersectionNumber.ExceptionalCurve.Basic
 public import TauCeti.AlgebraicGeometry.Morphisms.Modification.Centre
-public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver
+public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 
 import Mathlib.Data.Fin.Embedding
 import Mathlib.Data.Fin.Tuple.Basic

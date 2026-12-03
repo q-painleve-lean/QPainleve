@@ -38,8 +38,7 @@ public theorem isEffectiveCartier_ker_of_isRegular_of_dim_eq_two
     [IrreducibleSpace X] [IsRegular X] (hX : topologicalKrullDim X = 2)
     (hC : topologicalKrullDim C = 1) : i.ker.IsEffectiveCartier := by
   rw [i.ker_eq_vanishingIdeal_closure_genericPoint]
-  exact IdealSheafData.isEffectiveCartier_vanishingIdeal_closure_singleton_of_isRegular
-    (fun x ↦ WithBot.coe_le_coe.mp ((coheight_le_topologicalKrullDim x).trans_eq hX))
+  exact IdealSheafData.isEffectiveCartier_vanishingIdeal_closure_singleton
     (i.coheight_apply_genericPoint_eq_one_of_dim_eq_two k hX hC)
 
 end AlgebraicGeometry.Scheme.Hom
@@ -63,10 +62,7 @@ public theorem isEffectiveCartier_ker_fromSpecResidueField_of_dim_eq_one
   rw [X.ker_fromSpecResidueField_eq_vanishingIdeal]
   have hcodim :=
     (TauCeti.AlgebraicGeometry.Scheme.coheight_eq_one_iff_ne_genericPoint hX.le).mpr hp'
-  refine IdealSheafData.isEffectiveCartier_vanishingIdeal_closure_singleton_of_isRegular
-    (fun x ↦ ?_) hcodim
-  have hx := (coheight_le_topologicalKrullDim x).trans_eq hX
-  exact (WithBot.coe_le_coe.mp hx).trans (by decide)
+  exact IdealSheafData.isEffectiveCartier_vanishingIdeal_closure_singleton hcodim
 
 end AlgebraicGeometry.Scheme
 

@@ -58,11 +58,12 @@ local notation "J(" p ")" =>
   vanishingIdeal (X := X) (Closeds.mk (closure {(p : X)}) isClosed_closure)
 local notation "E" => X.effectiveClasses
 local notation "dim₂" => topologicalKrullDim_eq_of_smoothOfRelativeDimension (X ↘ S) (n := 2)
-local notation "B" => classIntersectionBilinForm k dim₂
-local notation "symmB" => LinearMap.BilinForm.IsSymm.eq (classIntersectionBilinForm_isSymm k dim₂)
+local notation "B" => classIntersectionForm k (le_of_eq dim₂)
+local notation "symmB" =>
+  LinearMap.BilinForm.IsSymm.eq (classIntersectionForm_isSymm k (le_of_eq dim₂))
 local notation "amplePos" =>
-  classIntersectionBilinForm_pos_of_isAmple_of_mem_effectiveClasses k dim₂
-local notation "effectiveNonneg" => classIntersectionBilinForm_nonneg_of_mem_effectiveClasses k dim₂
+  classIntersectionForm_pos_of_isAmple_of_mem_effectiveClasses k dim₂
+local notation "effectiveNonneg" => classIntersectionForm_nonneg_of_mem_effectiveClasses k dim₂
 local notation "minPrime" =>
   exists_primeDivisorClass_sub_mem_effectiveClasses_of_intersection_nonpos k dim₂
 
@@ -83,17 +84,17 @@ private theorem genus_eq_zero_of_canonical_add_notMem
     (J(p)).subscheme.genus k = 0 := by
   intro _ _
   have hdeg : 0 < B H P(p) := by
-    simpa only [classIntersectionBilinForm_apply, toMul_ofMul] using
+    simpa only [classIntersectionForm_apply, toMul_ofMul] using
       classIntersectionNumber_primeDivisorClass_pos_of_isAmple k dim₂ hH p
   have hn : -P(p) ∉ E := by
     intro hm
     have hnonneg := effectiveNonneg (fun q ↦ by
-      simpa only [classIntersectionBilinForm_apply, toMul_ofMul] using
+      simpa only [classIntersectionForm_apply, toMul_ofMul] using
         (classIntersectionNumber_primeDivisorClass_pos_of_isAmple k dim₂ hH q).le) hm
     rw [map_neg, neg_nonneg] at hnonneg
     exact hnonneg.not_gt hdeg
   have hadj : 2 * ((J(p)).subscheme.genus k : ℤ) - 2 = B P(p) P(p) + B P(p) K := by
-    simpa only [classIntersectionBilinForm_apply, toMul_ofMul] using
+    simpa only [classIntersectionForm_apply, toMul_ofMul] using
       two_mul_genus_sub_two_eq_intersection_primeDivisorClass k p
   by_contra! hgen
   have h := X.mem_effectiveClasses_or_canonical_sub k (K + P(p)) (by
@@ -130,7 +131,7 @@ private theorem canonical_degree_neg_of_addIrreducible_anticanonical
   have : Module.Finite k (Cohomology (InvertibleSheaf.trivial (J(p)).subscheme).obj 1) :=
     Scheme.Modules.moduleFinite_cohomology_of_isProjectiveOver k _ _
   have hadj : 2 * ((J(p)).subscheme.genus k : ℤ) - 2 = B P(p) P(p) + B P(p) K := by
-    simpa only [classIntersectionBilinForm_apply, toMul_ofMul] using
+    simpa only [classIntersectionForm_apply, toMul_ofMul] using
       two_mul_genus_sub_two_eq_intersection_primeDivisorClass k p
   have hs : B P(p) P(p) = -2 := by
     rw [symmB K P(p)] at hz
@@ -157,7 +158,7 @@ private theorem canonical_degree_neg_of_addIrreducible_anticanonical
     simp only [map_neg, hz] at hn
     omega
 
-omit rational [IsNoetherian X] in
+omit rational [IsNoetherian X] [IsAlgClosed k] in
 private theorem exists_mem_effectiveClasses_canonical_neg_of_anticanonical_factor
     (hK : 0 < B K K) (hanti : -K ∈ E) {b c : E}
     (hb : ¬IsAddUnit b) (hc : ¬IsAddUnit c) (hbc : (⟨-K, hanti⟩ : E) = b + c) :
@@ -181,7 +182,7 @@ private theorem exists_mem_effectiveClasses_canonical_neg_of_canonical_square_po
     (H : Pic) (hH : H.toMul.IsAmple) (hK : 0 < B K K) :
     ∃ a ∈ E, B K a < 0 ∧ K + a ∉ E := by
   have hanti := X.anticanonical_mem_effectiveClasses k
-    (by simpa only [intersectionBilinForm_apply, classIntersectionBilinForm_apply] using hK.le)
+    (by simpa only [intersectionBilinForm_apply, classIntersectionForm_apply] using hK.le)
   have hanti_ne : (-K : Pic) ≠ 0 := by
     intro hz
     have h := (map_neg (B K) K).symm.trans (congrArg (B K) hz)
@@ -196,14 +197,14 @@ private theorem exists_mem_effectiveClasses_canonical_neg_of_canonical_square_po
     have hq' : P(q) = -K := hq
     have hnef (a : Pic) (ha : a ∈ E) : 0 ≤ B (-K) a := by
       rw [← hq']
-      apply classIntersectionBilinForm_prime_nonneg_of_self_nonneg k dim₂ _ ha
+      apply classIntersectionForm_prime_nonneg_of_self_nonneg k dim₂ _ ha
       simpa only [hq', map_neg, LinearMap.neg_apply, neg_neg] using hK.le
     have hHK : B H K < 0 := by
       have h := amplePos hH hanti hanti_ne
       simpa only [map_neg, neg_pos] using h
     obtain ⟨a, ha, han⟩ := X.exists_mem_effectiveClasses_notMem_zmultiples_canonical k
     obtain ⟨n, hn, hnext⟩ := exists_last_effective_add_nsmul k dim₂
-      (b := K) hH.isNef (by simpa only [classIntersectionBilinForm_apply] using hHK) ha
+      (b := K) hH.isNef (by simpa only [classIntersectionForm_apply] using hHK) ha
     have hns : K + (a + n • K) ∉ E := by
       simpa only [succ_nsmul, add_assoc, add_left_comm, add_comm] using hnext
     let d := a + n • K
@@ -235,23 +236,23 @@ private theorem prime_self_nonneg_of_canonical_neg
     Scheme.Modules.moduleFinite_cohomology_of_isProjectiveOver k _ _
   have hadj : 2 * (I.subscheme.genus k : ℤ) - 2 = B P(p) P(p) + B K P(p) := by
     rw [symmB K P(p)]
-    simpa only [I, classIntersectionBilinForm_apply, toMul_ofMul] using
+    simpa only [I, classIntersectionForm_apply, toMul_ofMul] using
       two_mul_genus_sub_two_eq_intersection_primeDivisorClass k p
   by_contra! hn
   have he := hI.isExceptionalCurveOfFirstKind_iff_genus_eq_zero_and_classIntersectionNumber
     (k := k) (dim₂).le
   refine hmin I (he.mpr ⟨by omega, ?_⟩)
   have hs : B P(p) P(p) = -1 := by omega
-  simpa only [classIntersectionBilinForm_apply, toMul_ofMul, primeDivisorClass_def, I] using hs
+  simpa only [classIntersectionForm_apply, toMul_ofMul, primeDivisorClass_def, I] using hs
 
 private theorem exists_mem_effectiveClasses_canonical_neg_of_canonical_square_nonpos
     (hmin : ∀ I : X.IdealSheafData, ¬ I.IsExceptionalCurveOfFirstKind) (hK : B K K ≤ 0) :
     ∃ a ∈ E, B K a < 0 ∧ K + a ∉ E := by
   obtain ⟨a, ha, haK⟩ := X.exists_effectiveClass_of_canonical_degree_neg k
-    (by simpa only [intersectionBilinForm_apply, classIntersectionBilinForm_apply] using hK)
+    (by simpa only [intersectionBilinForm_apply, classIntersectionForm_apply] using hK)
   have hka : B K a < 0 := by
     rw [symmB K a]
-    simpa only [intersectionBilinForm_apply, classIntersectionBilinForm_apply] using haK
+    simpa only [intersectionBilinForm_apply, classIntersectionForm_apply] using haK
   have ha₀ : a ≠ 0 := by
     rintro rfl
     simp at hka
@@ -259,10 +260,10 @@ private theorem exists_mem_effectiveClasses_canonical_neg_of_canonical_square_no
   have hp' := hp hka
   have hsq := X.prime_self_nonneg_of_canonical_neg k hmin p hp'
   have hnef := isNef_primeDivisorClass_of_self_nonneg k dim₂ p
-    (by simpa only [classIntersectionBilinForm_apply, toMul_ofMul] using hsq)
+    (by simpa only [classIntersectionForm_apply, toMul_ofMul] using hsq)
   have hpK : B P(p) K < 0 := symmB P(p) K ▸ hp'
   obtain ⟨n, hn, hnext⟩ := exists_last_effective_add_nsmul k dim₂
-    (b := K) hnef (by simpa only [classIntersectionBilinForm_apply, toMul_ofMul] using hpK)
+    (b := K) hnef (by simpa only [classIntersectionForm_apply, toMul_ofMul] using hpK)
     (primeDivisorClass_mem_effectiveClasses p)
   refine ⟨P(p) + n • K, hn, ?_, ?_⟩
   · rw [map_add, map_nsmul, nsmul_eq_mul]
@@ -304,7 +305,7 @@ theorem exists_smooth_rational_curve_self_nonneg
   have : I.subscheme.IsCurveOver k := Scheme.isCurveOver_iff.mpr
     ⟨inferInstance, inferInstance, QPainleve.topologicalKrullDim_vanishingIdeal_subscheme k dim₂ p⟩
   refine ⟨I, hI, ?_, genus_eq_zero_iff_exists_iso_projectiveLine.mp hg⟩
-  simpa only [classIntersectionBilinForm_apply, toMul_ofMul, primeDivisorClass_def, I] using
+  simpa only [classIntersectionForm_apply, toMul_ofMul, primeDivisorClass_def, I] using
     X.prime_self_nonneg_of_canonical_neg k hmin p (hpn hka)
 
 end AlgebraicGeometry.Scheme

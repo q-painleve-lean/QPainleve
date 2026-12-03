@@ -16,6 +16,8 @@ import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Morphisms
 import TauCeti.AlgebraicGeometry.Curves.Degree.Pullback
 import TauCeti.AlgebraicGeometry.Curves.Normalization
 import TauCeti.AlgebraicGeometry.LineBundle.ProjectiveLine
+import TauCeti.AlgebraicGeometry.Morphisms.Finite.Flat.Degree
+import TauCeti.AlgebraicGeometry.Morphisms.Flat.Dominant
 
 /-!
 # Degree-one maps to families of projective lines

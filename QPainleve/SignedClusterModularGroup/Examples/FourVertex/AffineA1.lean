@@ -7,9 +7,8 @@ module
 
 public import QPainleve.SignedClusterModularGroup.Examples.FourVertex.Basic
 public import QPainleve.SignedClusterModularGroup.Examples.FourVertex.Words
-public import TauCeti.LinearAlgebra.IntegralLattice.Examples
 public import TauCeti.LinearAlgebra.IntegralLattice.Rationalization
-public import TauCeti.LinearAlgebra.IntegralLattice.Scaling
+public import TauCeti.LinearAlgebra.IntegralLattice.RootLattice.Affine
 
 /-!
 # The affine A₁ lattice of the four-vertex seed
@@ -34,23 +33,20 @@ local notation "K" => intersectionForm.orthogonal (span ℤ (Set.range boundaryC
 local notation "B" => intersectionForm.restrict K
 local notation "hB" => intersectionForm_isSymm.restrict K
 local notation "L" => ofIntegralForm B hB
-local notation "A" => (-affineA1 : TauCeti.IntegralLattice (Fin 2 → ℚ))
+local notation "Δ" => TauCeti.AffineDynkinType.A 1
+local notation "A" => (-(TauCeti.AffineDynkinType.rootLattice Δ) :
+  TauCeti.IntegralLattice (Fin 2 → ℚ))
 local notation "E" => exchangeMatrix.matrix.mulVecLin.ker
 
-private theorem affineCarrier_eq :
-    (A).carrier = span ℤ (Set.range (Pi.basisFun ℚ (Fin 2))) := by
-  ext x
-  rw [neg_carrier, mem_affineA1_carrier_iff, Basis.mem_span_iff_repr_mem]
-  simp [Pi.basisFun_repr]
-
 private def affineBasis : Basis (Fin 2) ℤ A :=
-  ((Pi.basisFun ℚ (Fin 2)).restrictScalars ℤ).map
-    (LinearEquiv.ofEq _ _ affineCarrier_eq.symm)
+  (TauCeti.AffineDynkinType.simpleRootBasis Δ).map
+    (LinearEquiv.ofEq _ _ (neg_carrier _).symm)
 
 private theorem coe_affineBasis (i : Fin 2) :
-    (affineBasis i : Fin 2 → ℚ) = Pi.single i 1 := by
-  rw [affineBasis, Basis.map_apply, LinearEquiv.coe_ofEq_apply,
-    Basis.restrictScalars_apply, Pi.basisFun_apply]
+    (affineBasis i).val = Pi.single i 1 := by
+  let e := LinearEquiv.ofEq _ _ (neg_carrier (TauCeti.AffineDynkinType.rootLattice Δ)).symm
+  exact (congrArg Subtype.val ((TauCeti.AffineDynkinType.simpleRootBasis Δ).map_apply e i)).trans
+    (TauCeti.AffineDynkinType.coe_simpleRootBasis (t := Δ) i)
 
 private theorem gramMatrix_boundaryOrthogonal_eq :
     (L).gramMatrix (boundaryOrthogonalBasis.map (ofIntegralForm.carrierEquiv B hB)) =
@@ -59,10 +55,15 @@ private theorem gramMatrix_boundaryOrthogonal_eq :
   rw [gramMatrix_apply, gramMatrix_apply, Basis.map_apply, Basis.map_apply,
     ofIntegralForm.integralForm_carrierEquiv]
   apply Int.cast_injective (α := ℚ)
-  simp only [integralForm_cast, neg_form, LinearMap.neg_apply, affineA1_form_apply,
-    coe_affineBasis, BilinForm.restrict_apply, LinearMap.domRestrict_apply]
-  rw [intersectionForm_boundaryOrthogonalBasis]
-  fin_cases i <;> fin_cases j <;> norm_num [Pi.single_apply]
+  simp only [integralForm_cast, neg_form, coe_affineBasis,
+    BilinForm.restrict_apply,
+    LinearMap.domRestrict_apply, intersectionForm_boundaryOrthogonalBasis]
+  change ((if i = j then -2 else 2 : ℤ) : ℚ) =
+    -((TauCeti.AffineDynkinType.rootLattice Δ).form (Pi.single i 1) (Pi.single j 1))
+  erw [TauCeti.AffineDynkinType.rootLattice_form_single_single (t := Δ) i j,
+    TauCeti.AffineDynkinType.cartanMatrix_A_one_apply]
+  change ((if i = j then -2 else 2 : ℤ) : ℚ) = -((if i = j then 2 else -2 : ℤ) : ℚ)
+  split <;> norm_num
 
 /-- The rationalized Picard orthogonal lattice of the four-vertex marking is
 isometric to negative affine `A₁`, matching the two alternating exceptional
@@ -71,7 +72,6 @@ def boundaryOrthogonalIsometryNegAffineA1 : Isometry L A :=
   Isometry.ofGramMatrixEq _ _ gramMatrix_boundaryOrthogonal_eq
 
 /-- The native isometry sends the integral Picard basis to the standard simple roots. -/
-@[simp]
 theorem boundaryOrthogonalIsometryNegAffineA1_tmul_basis (i : Fin 2) :
     boundaryOrthogonalIsometryNegAffineA1 (1 ⊗ₜ[ℤ] boundaryOrthogonalBasis i) = Pi.single i 1 := by
   rw [boundaryOrthogonalIsometryNegAffineA1]
@@ -85,13 +85,17 @@ theorem boundaryOrthogonalIsometryNegAffineA1_apply_tmul (x : K) :
       fun j ↦ ((boundaryOrthogonalBasis.repr x j : ℤ) : ℚ) := by
   let e := (ofIntegralForm.carrierEquiv B hB).trans
     boundaryOrthogonalIsometryNegAffineA1.carrierEquiv
-  have h := congrArg (fun y : K ↦ (e y : Fin 2 → ℚ)) (boundaryOrthogonalBasis.sum_repr x)
+  have h := congrArg (fun y : K ↦ (show Fin 2 → ℚ from (e y).val))
+    (boundaryOrthogonalBasis.sum_repr x)
   rw [map_sum] at h
   simp only [Submodule.coe_sum, map_smul, Submodule.coe_smul, e, LinearEquiv.trans_apply,
     Isometry.coe_carrierEquiv_apply, ofIntegralForm.coe_carrierEquiv_apply,
     boundaryOrthogonalIsometryNegAffineA1_tmul_basis] at h
+  have sum_single (v : Fin 2 → ℤ) (j : Fin 2) :
+      (∑ i : Fin 2, v i • (Pi.single i 1 : Fin 2 → ℚ)) j = (v j : ℚ) := by
+    simp [Finset.sum_apply, Pi.single_apply]
   funext j
-  simpa [Finset.sum_apply, Pi.single_apply] using (congrFun h j).symm
+  exact (congrFun h j).symm.trans (sum_single _ j)
 
 /-- The coefficients on the Picard orthogonal lattice are the independent Casimir
 exponents. This identifies the Picard basis with the alternating exponent pairs. -/
@@ -139,13 +143,13 @@ theorem coe_boundaryOrthogonalEquivExchangeKernel_apply (x : K) :
     apply boundaryOrthogonalBasis.ext
     intro i
     funext j
-    simp only [LinearMap.comp_apply, Submodule.subtype_apply, LinearEquiv.coe_coe,
+    simp only [LinearMap.comp_apply, Submodule.subtype_apply, LinearEquiv.coe_toLinearMap,
       boundaryOrthogonalEquivExchangeKernel_apply_basis, coe_exchangeKernelEquiv_apply, f,
       LinearMap.pi_apply, LinearMap.BilinForm.flip_apply]
     fin_cases i <;> fin_cases j <;>
       norm_num [intersectionForm_apply, Fin.sum_univ_succ, Pi.single_apply]
   funext j
-  simpa only [f, LinearMap.comp_apply, Submodule.subtype_apply, LinearEquiv.coe_coe,
+  simpa only [f, LinearMap.comp_apply, Submodule.subtype_apply, LinearEquiv.coe_toLinearMap,
     LinearMap.pi_apply, LinearMap.BilinForm.flip_apply] using congrFun (LinearMap.congr_fun he x) j
 
 /-- The total boundary class belongs to the Picard orthogonal lattice. -/
@@ -165,12 +169,12 @@ private theorem repr_sum_boundaryClass (i : Fin 2) :
     congrFun (boundaryOrthogonalBasis.repr_sum_self (1 : Fin 2 → ℤ)) i
 
 /-- The total boundary is the null vector with affine coordinates `(1, 1)`. -/
-@[simp]
 theorem boundaryOrthogonalIsometryNegAffineA1_tmul_sum_boundaryClass :
     boundaryOrthogonalIsometryNegAffineA1 (1 ⊗ₜ[ℤ] δ) = 1 := by
   rw [boundaryOrthogonalIsometryNegAffineA1_apply_tmul]
   funext i
-  simp only [repr_sum_boundaryClass, Int.cast_one, Pi.one_apply]
+  rw [repr_sum_boundaryClass]
+  rfl
 
 /-- The total boundary corresponds to the product of all four X coordinates. -/
 @[simp]

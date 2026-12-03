@@ -7,7 +7,6 @@ module
 
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Basic
 import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.GlobalCoordinates
-import TauCeti.RingTheory.MvPolynomial.Homogeneous
 
 /-!
 # Rescaling polynomial projective coordinates

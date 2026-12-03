@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Cluster.XMutation.Symmetry
-public import TauCeti.Algebra.Cluster.ExchangeMatrix.Word
+public import TauCeti.Algebra.Cluster.ExchangeMatrix.Word.Basic
 
 /-!
 # Pullback along cluster X mutation words

@@ -7,7 +7,7 @@ module
 
 public import Mathlib.LinearAlgebra.BilinearForm.IsometryEquiv
 public import Mathlib.Data.ZMod.Basic
-public import TauCeti.Algebra.Module.Primitive
+public import TauCeti.Algebra.Module.Primitive.Basic
 public import TauCeti.LinearAlgebra.BilinearForm.Characteristic
 import Mathlib.Data.Fin.Rev
 import Mathlib.LinearAlgebra.Quotient.Basic

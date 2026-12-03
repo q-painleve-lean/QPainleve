@@ -99,7 +99,7 @@ theorem isIso_tensorPushforwardHom (M : InvertibleSheaf Y) (N : X.Modules) :
     infer_instance
   let : K.IsEquivalence :=
     Functor.isEquivalence_of_iso (BraidedCategory.tensorLeftIsoTensorRight (F.obj M.obj)).symm
-  let e := pullbackTensorLeftIso f M.obj
+  let e (A : Y.Modules) := (Functor.Monoidal.μIso F M.obj A).symm
   apply isIso_of_yoneda_map_bijective
   intro T
   let A := L.objPreimage T
@@ -109,7 +109,7 @@ theorem isIso_tensorPushforwardHom (M : InvertibleSheaf Y) (N : X.Modules) :
   let Q : (A ⟶ G.obj N) ≃ (T ⟶ G.obj (K.obj N)) :=
     ((adj.homEquiv _ _).symm.trans
       ((Functor.FullyFaithful.ofFullyFaithful K).homEquiv.trans
-        ((e.app A).symm.homCongr (Iso.refl _)))).trans
+        ((e A).symm.homCongr (Iso.refl _)))).trans
       ((adj.homEquiv _ _).trans (i.homCongr (Iso.refl _)))
   have h (g : A ⟶ G.obj N) : P g ≫ f.tensorPushforwardHom M.obj N = Q g := by
     simp only [P, Q, Equiv.trans_apply, Functor.FullyFaithful.homEquiv_apply,
@@ -122,9 +122,9 @@ theorem isIso_tensorPushforwardHom (M : InvertibleSheaf Y) (N : X.Modules) :
     -- uses the same objects, independently of the tensor functor wrappers.
     change F.map (M.obj ◁ g) ≫ (adj.homEquiv _ _).symm (f.tensorPushforwardHom M.obj N) =
       (adj.homEquiv (L.obj A) (K.obj N)).symm ((adj.homEquiv (L.obj A) (K.obj N))
-        ((e.app A).hom ≫ F.obj M.obj ◁ (adj.homEquiv A N).symm g))
+        ((e A).hom ≫ F.obj M.obj ◁ (adj.homEquiv A N).symm g))
     rw [Equiv.symm_apply_apply]
-    simp only [e, Iso.app_hom, pullbackTensorLeftIso_hom_app]
+    simp only [e, Iso.symm_hom, Functor.Monoidal.μIso_inv]
     rw [tensorPushforwardHom_transpose f M.obj N]
     exact (δ_natural_right_assoc F M.obj g _).symm.trans
       (congrArg (δ F M.obj A ≫ ·) ((whiskerLeft_comp _ _ _).symm.trans

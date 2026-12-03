@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Basic
 public import QPainleve.AlgebraicGeometry.IntersectionNumber.ExceptionalCurve.Numerical
-public import QPainleve.AlgebraicGeometry.IntersectionNumber.Nef
+public import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef
 public import QPainleve.AlgebraicGeometry.Modules.Differentials.Canonical
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.LinearSystem
 
@@ -114,17 +114,17 @@ private theorem eq_of_square_zero_of_orthogonal_of_canonical_degree_eq
     dsimp only [w] at hw
     rw [← hxy, ← smul_sub, smul_eq_zero, or_iff_right hx, sub_eq_zero] at hw
     exact hw
-  let Q := classIntersectionBilinForm k hX
-  have hp : Q.IsPerfPair := isPerfPair_classIntersectionBilinForm_of_isRationalOver k X
+  let Q := classIntersectionForm k hX.le
+  have hp : Q.IsPerfPair := isPerfPair_classIntersectionForm_of_isRationalOver k X
   refine congrArg Additive.toMul ((LinearMap.IsPerfPair.bijective_left Q).injective
     (LinearMap.ext fun z ↦ ?_))
   have hz := congrArg (R · (v z.toMul)) he.symm
   simp only [hv] at hz
-  have hza := classIntersectionBilinForm_apply k hX (Additive.ofMul a) z
-  have hzb := classIntersectionBilinForm_apply k hX (Additive.ofMul b) z
+  have hza := classIntersectionForm_apply k hX.le (Additive.ofMul a) z
+  have hzb := classIntersectionForm_apply k hX.le (Additive.ofMul b) z
   exact hza.trans ((Int.cast_inj.mp hz).trans hzb.symm)
 
-omit hRat in
+omit hRat [IsAlgClosed k] in
 private theorem exists_prime_component_of_canonical_degree_neg
     [IsIntegral X] [IsNoetherian X] [∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x)]
     (hX : topologicalKrullDim X = 2) {W : SchemeWeilDivisor X} (hW : 0 ≤ W)

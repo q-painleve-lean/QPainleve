@@ -46,7 +46,7 @@ local notation "δ" => ∑ i, D i
 private theorem map_span_eq (g : signedBoundaryIsometryGroup B D) :
     (M).map ((toIsometry B D g).val : L →ₗ[ℤ] L) = M := by
   obtain ⟨p, hp⟩ := exists_indexPerm B D g
-  simp only [Submodule.map_span, LinearEquiv.coe_coe, ← Set.range_comp', funext hp]
+  simp only [Submodule.map_span, LinearEquiv.coe_toLinearMap, ← Set.range_comp', funext hp]
   exact congrArg (Submodule.span ℤ) (EquivLike.range_comp D p)
 
 private theorem map_orthogonal_eq (g : signedBoundaryIsometryGroup B D) :
@@ -70,8 +70,8 @@ private theorem coe_signedRestrictionEquiv_apply (g : signedBoundaryIsometryGrou
 its sign. The restricted isometry acts on the possibly degenerate restricted form. -/
 def signedOrthogonalRestriction :
     signedBoundaryIsometryGroup B D →* (B.restrict K).isometryGroup where
-  toFun g := ⟨signedRestrictionEquiv B D g, BilinForm.mem_isometryGroup_iff.mpr (fun x y ↦ by
-    have he := (BilinForm.mem_isometryGroup_iff.mp (toIsometry B D g).property) x y
+  toFun g := ⟨signedRestrictionEquiv B D g, LinearMap.mem_isometryGroup_iff.mpr (fun x y ↦ by
+    have he := (LinearMap.mem_isometryGroup_iff.mp (toIsometry B D g).property) x y
     rcases Int.units_eq_one_or (sign B D g) with h | h <;>
       simpa [BilinForm.restrict_apply, coe_signedRestrictionEquiv_apply, h, Units.smul_def]
         using he)⟩

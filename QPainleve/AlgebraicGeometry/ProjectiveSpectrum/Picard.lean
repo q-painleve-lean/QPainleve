@@ -104,7 +104,8 @@ private theorem coordinateToUnit_app_chartGenerator (i j : Fin (n + 1)) :
       (twistingSheaf.chartGenerator (-1) _ (coordinate_mem_one i) U[i] le_rfl) =
         polynomialCoordinateRatio i j le_rfl := by
   apply (sectionsLinearEquivTwistingSheafZero 𝒜 U[i]).injective
-  rw [coordinateToUnit_app, coordinateToUnitLinear, LinearMap.comp_apply, LinearEquiv.coe_coe,
+  rw [coordinateToUnit_app, coordinateToUnitLinear, LinearMap.comp_apply,
+    LinearEquiv.coe_toLinearMap,
     LinearEquiv.apply_symm_apply]
   apply twistingSheaf.ext
   intro x

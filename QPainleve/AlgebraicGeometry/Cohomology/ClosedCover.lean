@@ -51,7 +51,7 @@ private theorem eventually_subsingleton_cohomology_tensorPow_pushforward
     (G : Y.Modules) [G.IsQuasicoherent] [G.IsFiniteType]
     (L P : InvertibleSheaf X) (hL : (LineBundleClass.pullback i (LineBundleClass.mk L)).IsAmple) :
     ∀ᶠ n : ℕ in atTop, ∀ q : ℕ, 0 < q →
-      Subsingleton (Cohomology ((P.tensorProduct (L.tensorPow n)).obj ⊗
+      Subsingleton (Cohomology ((P.tensorProduct (TauCeti.tensorPow L n)).obj ⊗
         (pushforward i).obj G) q) := by
   let L' := (InvertibleSheaf.pullback i).obj L
   let P' := (Scheme.Modules.pullback i).obj P.obj
@@ -59,22 +59,23 @@ private theorem eventually_subsingleton_cohomology_tensorPow_pushforward
     rwa [← LineBundleClass.pullback_mk]
   filter_upwards [(i ≫ f).eventually_subsingleton_cohomology_tensorPow_of_isAmple
     (P' ⊗ G) L' hL'] with n h q hq
-  let M := P.tensorProduct (L.tensorPow n)
+  let M := P.tensorProduct (TauCeti.tensorPow L n)
   let pull := Scheme.Modules.pullback i
   let push := pushforward i
   have hproj := i.isIso_tensorPushforwardHom M G
-  obtain ⟨ePow⟩ := L.nonempty_pullback_tensorPow_iso i n
-  let e₁ : pull.obj (L.tensorPow n).obj ≅ (L'.tensorPow n).obj :=
-    (eqToIso (InvertibleSheaf.pullback_obj_obj i (L.tensorPow n))).symm ≪≫ ePow
-  let e₂ : pull.obj M.obj ≅ P' ⊗ (L'.tensorPow n).obj :=
-    pull.mapIso (P.tensorProductObjIso (L.tensorPow n)) ≪≫
-      ((pullbackTensorLeftIso i P.obj).app (L.tensorPow n).obj) ≪≫ (Iso.refl P' ⊗ᵢ e₁)
-  let e₃ : pull.obj M.obj ⊗ G ≅ (P' ⊗ G) ⊗ (L'.tensorPow n).obj :=
+  let ePow := (TauCeti.AlgebraicGeometry.SheafOfModules.isInvertible Y).ι.mapIso
+    ((InvertibleSheaf.pullback i).mapTensorPowIso L n)
+  let e₁ : pull.obj (TauCeti.tensorPow L n).obj ≅ (TauCeti.tensorPow L' n).obj :=
+    (eqToIso (InvertibleSheaf.pullback_obj_obj i (TauCeti.tensorPow L n))).symm ≪≫ ePow
+  let e₂ : pull.obj M.obj ≅ P' ⊗ (TauCeti.tensorPow L' n).obj :=
+    pull.mapIso (P.tensorProductObjIso (TauCeti.tensorPow L n)) ≪≫
+      (Functor.Monoidal.μIso pull P.obj (TauCeti.tensorPow L n).obj).symm ≪≫ (Iso.refl P' ⊗ᵢ e₁)
+  let e₃ : pull.obj M.obj ⊗ G ≅ (P' ⊗ G) ⊗ (TauCeti.tensorPow L' n).obj :=
     whiskerRightIso e₂ G ≪≫ (α_ _ _ _) ≪≫
-      whiskerLeftIso P' (β_ (L'.tensorPow n).obj G) ≪≫ (α_ _ _ _).symm
+      whiskerLeftIso P' (β_ (TauCeti.tensorPow L' n).obj G) ≪≫ (α_ _ _ _).symm
   let eH := (cohomologyFunctor X q).mapIso
       (asIso (i.tensorPushforwardHom M.obj G) ≪≫ push.mapIso e₃) ≪≫
-    cohomologyPushforwardIso i ((P' ⊗ G) ⊗ (L'.tensorPow n).obj) q
+    cohomologyPushforwardIso i ((P' ⊗ G) ⊗ (TauCeti.tensorPow L' n).obj) q
   exact eH.addCommGroupIsoToAddEquiv.toEquiv.subsingleton_congr.mpr (h q hq)
 
 include f in
@@ -87,7 +88,7 @@ theorem eventually_subsingleton_cohomology_tensorPow_ideal_of_mul_prod_eq_bot
     (hl : I * l.prod = ⊥)
     (hL : ∀ J ∈ l, (LineBundleClass.pullback J.subschemeι (LineBundleClass.mk L)).IsAmple) :
     ∀ᶠ n : ℕ in atTop, ∀ q : ℕ, 0 < q →
-      Subsingleton (Cohomology ((P.tensorProduct (L.tensorPow n)).obj ⊗ I.sheaf) q) := by
+      Subsingleton (Cohomology ((P.tensorProduct (TauCeti.tensorPow L n)).obj ⊗ I.sheaf) q) := by
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
   induction l generalizing I with
   | nil =>
@@ -95,7 +96,7 @@ theorem eventually_subsingleton_cohomology_tensorPow_ideal_of_mul_prod_eq_bot
     subst I
     exact Eventually.of_forall fun n q _ ↦ AddCommGrpCat.subsingleton_of_isZero
       (((cohomologyFunctor X q).map_isZero)
-        ((tensorLeft (P.tensorProduct (L.tensorPow n)).obj).map_isZero
+        ((tensorLeft (P.tensorProduct (TauCeti.tensorPow L n)).obj).map_isZero
           (isZero_sheaf_bot (X := X))))
   | cons J l ih =>
     have hprod : (I * J) * l.prod = ⊥ := by
@@ -112,7 +113,7 @@ theorem eventually_subsingleton_cohomology_tensorPow_ideal_of_mul_prod_eq_bot
     filter_upwards [ih (I * J) hprod (fun K hK ↦ hL K (List.mem_cons_of_mem _ hK)),
       f.eventually_subsingleton_cohomology_tensorPow_pushforward i G L P
         (hL J List.mem_cons_self)] with n h₁ h₃ q hq
-    let M := (P.tensorProduct (L.tensorPow n)).obj
+    let M := (P.tensorProduct (TauCeti.tensorPow L n)).obj
     have hS := shortExact_map_tensorLeft M (TauCeti.cokernelSequence_shortExact j)
     have hQ : Subsingleton (Cohomology (M ⊗ Q) q) :=
       ((cohomologyFunctor X q).mapIso (whiskerLeftIso M e)).addCommGroupIsoToAddEquiv
@@ -132,7 +133,7 @@ theorem isAmple_iff_of_closedCover (f : X ⟶ Spec (.of R)) [IsProper f]
     {a A : LineBundleClass X} (hA : A.IsAmple)
     (l : List X.IdealSheafData) (hcover : ∀ x : X, ∃ J ∈ l, x ∈ J.support) :
     a.IsAmple ↔ ∀ J ∈ l, (pullback J.subschemeι a).IsAmple := by
-  refine ⟨fun h J _ ↦ h.pullback_of_isAffineHom J.subschemeι, fun h ↦ ?_⟩
+  refine ⟨fun h J _ ↦ h.pullback J.subschemeι, fun h ↦ ?_⟩
   obtain ⟨L, rfl⟩ := mk_surjective a
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
   have := hA.compactSpace

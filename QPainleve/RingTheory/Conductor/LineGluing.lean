@@ -168,7 +168,7 @@ theorem existsUnique_gluedLine_of_isBaseChange {M : Type*} [AddCommGroup M] [Mod
   have h := IsBaseChange.comp_equiv e i hi
   let p := h.lift (Algebra.linearMap R B)
   have hp : p (i (e 1)) = 1 := by
-    simpa only [LinearMap.comp_apply, LinearEquiv.coe_coe, Algebra.linearMap_apply, map_one]
+    simpa only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, Algebra.linearMap_apply, map_one]
       using h.lift_eq (Algebra.linearMap R B) 1
   have hp' : LinearMap.mulLeft B (p 1) = p := LinearMap.ext_ring (mul_one _)
   have hp_mul : p 1 * i (e 1) = 1 := (LinearMap.congr_fun hp' (i (e 1))).trans hp
@@ -181,7 +181,7 @@ theorem existsUnique_gluedLine_of_isBaseChange {M : Type*} [AddCommGroup M] [Mod
   refine ⟨a, ⟨e.symm.trans (f.gluedLineEquiv g a u ha), ?_⟩, ?_⟩
   · apply (LinearMap.cancel_right e.surjective).mp
     apply LinearMap.ext_ring
-    simpa only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.trans_apply,
+    simpa only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.trans_apply,
       LinearEquiv.symm_apply_apply, Submodule.subtype_apply, coe_gluedLineEquiv_apply,
       Subring.coe_one, mul_one] using hu
   · rintro b ⟨d, hd⟩

@@ -52,8 +52,9 @@ def relativeProjProjectionOfPullback : A.obj.relativeProj ⟶ B.obj.relativeProj
 the base-change comparison. -/
 theorem relativeProjProjectionOfPullback_eq :
     relativeProjProjectionOfPullback f i =
-      (relativeProjMapIso (A := ((pullback f).obj B).obj) (B := A.obj)
-        ((ObjectProperty.ι _).mapIso i.symm)).hom ≫ B.relativeProjBaseChange f := (rfl)
+      (relativeProjMapIso (A := A.obj) (B := ((pullback f).obj B).obj)
+        ((ObjectProperty.ι _).mapIso i.symm)).hom ≫
+        B.relativeProjBaseChange f := (rfl)
 
 /-- An identification with the pulled-back algebra gives a Cartesian square on relative Proj. -/
 theorem isPullback_relativeProjProjectionOfPullback :
@@ -103,9 +104,9 @@ theorem relativeProjProjectionOfPullback_naturality
           (gradedSectionsGradedHom ((pullback f).map h).hom U) := by
     rw [hh', gradedSectionsGradedHom_comp, gradedSectionsGradedHom_comp]
     exact HomogeneousIdeal.irrelevant_le_map_comp
-      (irrelevant_le_map_gradedSectionsGradedHom_of_iso gi U)
+      (irrelevant_le_map_of_isIso gi.hom U)
       (HomogeneousIdeal.irrelevant_le_map_comp (hg U hU)
-        (irrelevant_le_map_gradedSectionsGradedHom_of_iso gi'.symm U))
+        (irrelevant_le_map_of_isIso gi'.inv U))
   have hmaps : relativeProjMap g.hom hg ≫ (relativeProjMapIso gi).hom =
       (relativeProjMapIso gi').hom ≫ relativeProjMap ((pullback f).map h).hom hhPull := by
     rw [relativeProjMapIso_hom, relativeProjMapIso_hom, ← relativeProjMap_comp,
@@ -116,11 +117,11 @@ theorem relativeProjProjectionOfPullback_naturality
     · intro U hU
       rw [gradedSectionsGradedHom_comp]
       exact HomogeneousIdeal.irrelevant_le_map_comp (hhPull U hU)
-        (irrelevant_le_map_gradedSectionsGradedHom_of_iso gi' U)
+        (irrelevant_le_map_of_isIso gi'.hom U)
     · intro U hU
       rw [gradedSectionsGradedHom_comp]
       exact HomogeneousIdeal.irrelevant_le_map_comp
-        (irrelevant_le_map_gradedSectionsGradedHom_of_iso gi U) (hg U hU)
+        (irrelevant_le_map_of_isIso gi.hom U) (hg U hU)
   simp only [relativeProjProjectionOfPullback, relativeProjMapIsoOfPullback]
   rw [← Category.assoc, hmaps, Category.assoc,
     relativeProjBaseChange_naturality f h hh hhPull, Category.assoc]
@@ -143,7 +144,7 @@ by the base-change comparison. -/
 @[reassoc]
 theorem relativeProjIsoOfPullback_hom :
     (relativeProjIsoOfPullback e i).hom =
-      (relativeProjMapIso (A := ((pullback e.hom).obj B).obj) (B := A.obj)
+      (relativeProjMapIso (A := A.obj) (B := ((pullback e.hom).obj B).obj)
         ((ObjectProperty.ι _).mapIso i.symm)).hom ≫
         B.relativeProjBaseChange e.hom :=
   relativeProjProjectionOfPullback_eq e.hom i
@@ -172,7 +173,7 @@ variable (f : X ⟶ Y) {E : QuasicoherentSheaf X} {F : QuasicoherentSheaf Y}
 
 private def gradedSymmetricAlgebraIsoOfPullback (i : E ≅ (pullback f).obj F) :
     A[E] ≅ (GradedQuasicoherentAlgebra.pullback f).obj A[F] :=
-  (gradedSymmetricAlgebra X).mapIso i ≪≫ pullbackGradedSymmetricAlgebraIso f F
+  (gradedSymmetricAlgebra X).mapIso i ≪≫ (pullbackGradedSymmetricAlgebraIso f F).symm
 
 /-- The projection from the projectivization of a sheaf identified with a pullback
 to the projectivization of the original sheaf. -/
@@ -239,7 +240,7 @@ def relativeProjPullbackProjection :
 theorem relativeProjPullbackProjection_eq :
     F.relativeProjPullbackProjection f =
       GradedQuasicoherentAlgebra.relativeProjProjectionOfPullback f
-        (pullbackGradedSymmetricAlgebraIso f F) := by
+        (pullbackGradedSymmetricAlgebraIso f F).symm := by
   simp only [relativeProjPullbackProjection, projectivizationProjectionOfPullback,
     gradedSymmetricAlgebraIsoOfPullback, Functor.mapIso_refl, Iso.refl_trans]
 
@@ -272,11 +273,11 @@ def relativeProjPullbackProjectionTwistingSheafIso (n : ℤ) :
         A[(pullback f).obj F].obj.relativeProjTwistingSheaf n := by
   let G := (pullback f).obj F
   let A := A[F]
-  let s := (pullbackGradedSymmetricAlgebraIso f F).symm
+  let s := pullbackGradedSymmetricAlgebraIso f F
   let e : ((GradedQuasicoherentAlgebra.pullback f).obj A).obj ≅ A[G].obj :=
     (ObjectProperty.ι _).mapIso s
   let hφ (U : X.Opens) (_ : IsAffineOpen U) :=
-    CommMon.irrelevant_le_map_gradedSectionsGradedHom_of_iso e U
+    CommMon.irrelevant_le_map_of_isIso e.hom U
   let μ := A.relativeProjBaseChangeTwistingSheafMap f n
   have : IsIso μ :=
     A.isIso_relativeProjBaseChangeTwistingSheafMap f n

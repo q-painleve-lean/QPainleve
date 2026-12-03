@@ -113,7 +113,7 @@ theorem toRationalMap_eq_comp_iff_comp_blowupToBase_eq {S : Scheme.{u}}
     (hg : g.compHom I.blowupToBase = f.toRationalMap) (l : S ⟶ I.blowup) :
     l.toRationalMap = a.toRationalMap.comp g ↔ l ≫ I.blowupToBase = a ≫ f := by
   have hcomp : (a.toRationalMap.comp g).compHom I.blowupToBase = (a ≫ f).toRationalMap := by
-    rw [← RationalMap.comp_compHom, hg, RationalMap.comp_toRationalMap, Hom.toRationalMap_compHom]
+    rw [RationalMap.comp_compHom, hg, RationalMap.comp_toRationalMap, Hom.toRationalMap_compHom]
   constructor
   · intro he
     exact Hom.toRationalMap_injective <|

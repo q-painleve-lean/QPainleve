@@ -42,8 +42,8 @@ space. The comparison applies to towers with infinitely near centers. -/
 theorem nonempty_cohomologyZero_pluricanonicalLinearEquiv
     [SmoothOfRelativeDimension 2 (Z ↘ Spec (.of k))]
     (hT : IsClosedPointTower X T) [T.toBase.IsOver (Spec (.of k))] (m : ℕ) :
-    Nonempty (Cohomology ((canonicalBundle k X 2).tensorPow m).obj 0 ≃ₗ[k]
-      Cohomology ((canonicalBundle k Z 2).tensorPow m).obj 0) := by
+    Nonempty (Cohomology (TauCeti.tensorPow (canonicalBundle k X 2) m).obj 0 ≃ₗ[k]
+      Cohomology (TauCeti.tensorPow (canonicalBundle k Z 2) m).obj 0) := by
   apply hT.nonempty_cohomologyZeroLinearEquiv_picardHom k _ (fun _ ↦ (m : ℤ))
     (fun _ ↦ Int.natCast_nonneg m)
   simp only [LineBundleClass.mk_tensorPow, hT.mk_canonicalBundle_picardHom k]
@@ -58,8 +58,8 @@ spaces of global sections of every nonnegative tensor power of their canonical b
 theorem nonempty_cohomologyZero_pluricanonicalLinearEquiv_of_common_resolution
     (hT : IsClosedPointTower X T) (hU : IsClosedPointTower Y U)
     [T.toBase.IsOver (Spec (.of k))] [U.toBase.IsOver (Spec (.of k))] (m : ℕ) :
-    Nonempty (Cohomology ((canonicalBundle k X 2).tensorPow m).obj 0 ≃ₗ[k]
-      Cohomology ((canonicalBundle k Y 2).tensorPow m).obj 0) := by
+    Nonempty (Cohomology (TauCeti.tensorPow (canonicalBundle k X 2) m).obj 0 ≃ₗ[k]
+      Cohomology (TauCeti.tensorPow (canonicalBundle k Y 2) m).obj 0) := by
   have : SmoothOfRelativeDimension 2 (Z ↘ Spec (.of k)) := by
     rw [← comp_over T.toBase (Spec (.of k))]
     exact hT.smoothOfRelativeDimension (X ↘ Spec (.of k))

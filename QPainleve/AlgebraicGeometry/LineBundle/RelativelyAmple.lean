@@ -92,7 +92,7 @@ private theorem exists_isAmple_mul_pullback_pow (ha : a.IsRelativelyAmple f)
   have : CompactSpace X := QuasiCompact.compactSpace_of_compactSpace f
   have : QuasiSeparatedSpace X := quasiSeparatedSpace_of_quasiSeparated f
   obtain ⟨d, _, S, hS, hcover⟩ := hA.exists_finset_isAffineOpen_nonvanishingLocus_tensorPow
-  let B := A.tensorPow d
+  let B := (TauCeti.tensorPow A d)
   let L := (InvertibleSheaf.pullback f).obj B
   have hloc (x : X) : ∃ (m : ℕ), 0 < m ∧ ∃ (K : InvertibleSheaf X), LineBundleClass.mk K = a ^ m ∧
       ∃ (s : Γ(L.obj, ⊤)) (t : Γ(K.obj, L.obj.nonvanishingLocus s)),
@@ -115,9 +115,9 @@ private theorem exists_isAmple_mul_pullback_pow (ha : a.IsRelativelyAmple f)
   refine ⟨d * q, inferInstance, fun x ↦ ?_⟩
   obtain ⟨i, hi, hxi⟩ := Set.mem_iUnion₂.mp (hT (Set.mem_univ x))
   obtain ⟨z, hz⟩ := hq ⟨i, hi⟩
-  let C := (K i).tensorProduct (L.tensorPow (m i * q))
-  let e := (K i).tensorProductObjIso (L.tensorPow (m i * q)) ≪≫
-    whiskerLeftIso (K i).obj (L.tensorPowObjIso (m i * q))
+  let C := (K i).tensorProduct (TauCeti.tensorPow L (m i * q))
+  let e := (K i).tensorProductObjIso (TauCeti.tensorPow L (m i * q)) ≪≫
+    whiskerLeftIso (K i).obj (eqToIso (InvertibleSheaf.tensorPow_obj L (m i * q)))
   have he : C.obj.nonvanishingLocus (e.inv.app ⊤ z) = W i :=
     (nonvanishingLocus_hom_app e.symm _).trans hz
   refine ⟨m i, hm i, C, ?_, e.inv.app ⊤ z, he ▸ hxi, he ▸ hAffine i⟩
@@ -131,10 +131,10 @@ theorem eventually_isAmple_mul_pullback_pow (ha : a.IsRelativelyAmple f)
     ∀ᶠ n : ℕ in atTop, (a * pullback f b ^ n).IsAmple := by
   obtain ⟨B, rfl⟩ := mk_surjective b
   obtain ⟨q, hq⟩ := ha.exists_isAmple_mul_pullback_pow hb
-  have hgen : ∀ᶠ n : ℕ in atTop, (B.tensorPow n).IsGloballyGenerated := by
+  have hgen : ∀ᶠ n : ℕ in atTop, (TauCeti.tensorPow B n).IsGloballyGenerated := by
     filter_upwards [eventually_exists_generatingSections_tensor_tensorPow_of_isAmple
       (𝟙_ Y.Modules) B hb] with n ⟨G, _⟩
-    let e : (𝟙_ Y.Modules) ⊗ (B.tensorPow n).obj ≅ (B.tensorPow n).obj := λ_ _
+    let e : (𝟙_ Y.Modules) ⊗ (TauCeti.tensorPow B n).obj ≅ (TauCeti.tensorPow B n).obj := λ_ _
     exact InvertibleSheaf.isGloballyGenerated_iff_nonempty_generatingSections.mpr ⟨G.equivOfIso e⟩
   obtain ⟨N, hN⟩ := eventually_atTop.mp hgen
   refine eventually_atTop.mpr ⟨q + N, fun n hn ↦ ?_⟩

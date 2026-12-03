@@ -40,19 +40,24 @@ def IsEffectiveCartier.tensorDualCancelIso (hI : I.IsEffectiveCartier) (W : Inve
 /-- Tensoring `𝒪_X(D)^{⊗(n + 1)}` with the Cartier ideal `𝒪_X(-D)` cancels one copy of
 `𝒪_X(D)`. -/
 def IsEffectiveCartier.tensorPowSuccIdealIso (hI : I.IsEffectiveCartier) (n : ℕ) :
-    (hI.toInvertibleSheaf.dual.tensorPow (n + 1)).obj ⊗ I.sheaf ≅
-      (hI.toInvertibleSheaf.dual.tensorPow n).obj :=
-  (tensorRight I.sheaf).mapIso (eqToIso
-    (congrArg (fun L : InvertibleSheaf X ↦ L.obj) (hI.toInvertibleSheaf.dual.tensorPow_succ n))) ≪≫
-    hI.tensorDualCancelIso _
+    (TauCeti.tensorPow hI.toInvertibleSheaf.dual (n + 1)).obj ⊗ I.sheaf ≅
+      (TauCeti.tensorPow hI.toInvertibleSheaf.dual n).obj :=
+  let D := hI.toInvertibleSheaf.dual
+  let C := TauCeti.tensorPow D n
+  let e : (TauCeti.tensorPow D (n + 1)).obj ≅ (C.tensorProduct D).obj :=
+    eqToIso (InvertibleSheaf.tensorPow_obj D (n + 1)) ≪≫
+      (TauCeti.tensorPowSuccIso D.obj n).symm ≪≫
+      (tensorRight D.obj).mapIso (eqToIso (InvertibleSheaf.tensorPow_obj D n).symm) ≪≫
+      (C.tensorProductObjIso D).symm
+  (tensorRight I.sheaf).mapIso e ≪≫ hI.tensorDualCancelIso C
 
 /-- Tensoring `L((n + 1)D)` with the Cartier ideal gives `L(nD)`. -/
 def IsEffectiveCartier.tensorProductTensorPowSuccIdealIso (hI : I.IsEffectiveCartier)
     (L : InvertibleSheaf X) (n : ℕ) :
-    (L.tensorProduct (hI.toInvertibleSheaf.dual.tensorPow (n + 1))).obj ⊗ I.sheaf ≅
-      (L.tensorProduct (hI.toInvertibleSheaf.dual.tensorPow n)).obj :=
+    (L.tensorProduct (TauCeti.tensorPow hI.toInvertibleSheaf.dual (n + 1))).obj ⊗ I.sheaf ≅
+      (L.tensorProduct (TauCeti.tensorPow hI.toInvertibleSheaf.dual n)).obj :=
   (tensorRight I.sheaf).mapIso (L.tensorProductObjIso _) ≪≫
-    α_ L.obj (hI.toInvertibleSheaf.dual.tensorPow (n + 1)).obj I.sheaf ≪≫
+    α_ L.obj (TauCeti.tensorPow hI.toInvertibleSheaf.dual (n + 1)).obj I.sheaf ≪≫
     (tensorLeft L.obj).mapIso (hI.tensorPowSuccIdealIso n) ≪≫
     (L.tensorProductObjIso _).symm
 

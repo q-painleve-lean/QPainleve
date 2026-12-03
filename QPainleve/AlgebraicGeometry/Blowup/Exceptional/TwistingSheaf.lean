@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.Blowup.Exceptional
+public import QPainleve.AlgebraicGeometry.Blowup.Exceptional.Ideal
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Module
 public import TauCeti.AlgebraicGeometry.NormalCone.Basic
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.LocalTriviality
@@ -252,17 +252,17 @@ private instance (I : Ideal R) : Mono (twistingSheafToStructureSheaf I) := by
     ((𝟙_ (Proj (grade I)).Modules).presheaf.map i.op) h)).trans ht.symm
 
 private theorem ideal_exceptional_chartOpen (a : I) :
-    (affineBlowupExceptionalIdeal R I).ideal ⟨chartOpen a, isAffineOpen_chartOpen a⟩ =
+    I.blowupExceptionalIdeal.ideal ⟨chartOpen a, isAffineOpen_chartOpen a⟩ =
       Ideal.span {coefficientSection (chartOpen a) (a : R)} := by
   have he : Function.Bijective (chartRingHom a).hom :=
     ConcreteCategory.bijective_of_isIso _
-  have hComap := ideal_comap_of_le (affineBlowupExceptionalIdeal R I) (chartι a)
+  have hComap := ideal_comap_of_le I.blowupExceptionalIdeal (chartι a)
     ⟨chartOpen a, isAffineOpen_chartOpen a⟩ ⟨⊤, isAffineOpen_top _⟩ (chartOpen_le_preimage a)
   apply (Ideal.relIsoOfBijective _ he).symm.injective
   -- The two ideals can be compared on the spectrum of the affine chart algebra.
   change Ideal.map (chartRingHom a).hom _ = Ideal.map (chartRingHom a).hom _
   change _ = Ideal.map (chartRingHom a).hom _ at hComap
-  rw [← hComap, affineBlowupExceptionalIdeal_comap_affineBlowupι,
+  rw [← hComap, Ideal.blowupExceptionalIdeal, ← comap_comp, comap_affineBlowupι_eq_ofIdealTop,
     Ideal.map_span, Set.image_singleton]
   let Y := Spec (.of (chartAlgebra a))
   simp only [ofIdealTop_ideal, homOfLE_refl, op_id, chartRingHom_coefficientSection]
@@ -283,14 +283,14 @@ private theorem imageIdeal_twistingSheafToStructureSheaf (a : I) :
       (twistingSheafToStructureSheaf_app_chartSectionsLinearEquiv a _ le_rfl c))
 
 private theorem imageIdealSheaf_twistingSheafToStructureSheaf (I : Ideal R) :
-    (twistingSheafToStructureSheaf I).imageIdealSheaf = affineBlowupExceptionalIdeal R I := by
+    (twistingSheafToStructureSheaf I).imageIdealSheaf = I.blowupExceptionalIdeal := by
   refine ext_of_comap_openCover ((Proj (grade I)).openCoverOfIsOpenCover chartOpen
     (iSup_chartOpen_eq_top I)) ?_
   intro a
   change I at a
   -- The open cover is given by the inclusions of the standard opens.
   change (twistingSheafToStructureSheaf I).imageIdealSheaf.comap (chartOpen a).ι =
-    (affineBlowupExceptionalIdeal R I).comap (chartOpen a).ι
+    I.blowupExceptionalIdeal.comap (chartOpen a).ι
   rw [comap_ι_eq_ofIdealTop _ ⟨chartOpen a, isAffineOpen_chartOpen a⟩,
     comap_ι_eq_ofIdealTop _ ⟨chartOpen a, isAffineOpen_chartOpen a⟩,
     Scheme.Modules.Hom.imageIdealSheaf_ideal, imageIdeal_twistingSheafToStructureSheaf,
@@ -298,7 +298,7 @@ private theorem imageIdealSheaf_twistingSheafToStructureSheaf (I : Ideal R) :
 
 /-- The scheme-theoretic exceptional ideal of an affine blowup is its Rees twist `𝒪(1)`. -/
 def affineBlowupExceptionalIdealIsoTwistingSheaf (R : Type u) [CommRing R] (I : Ideal R) :
-    (affineBlowupExceptionalIdeal R I).sheaf ≅ twistingSheaf (grade I) 1 :=
+    I.blowupExceptionalIdeal.sheaf ≅ twistingSheaf (grade I) 1 :=
   ((twistingSheafToStructureSheaf I).imageIdealSheafIso ≪≫
     eqToIso (congrArg Scheme.IdealSheafData.sheaf
       (imageIdealSheaf_twistingSheafToStructureSheaf I))).symm
@@ -309,7 +309,7 @@ generator `aT` to the pullback of `a`. The formula holds on every open inside th
 theorem affineBlowupExceptionalIdealIsoTwistingSheaf_inv_app_chartGenerator
     (a : I) (U : (Proj (grade I)).Opens)
     (hU : U ≤ basicOpen (grade I) (monomialDegreeOne a.property)) :
-    (affineBlowupExceptionalIdeal R I).sheafι.app U
+    I.blowupExceptionalIdeal.sheafι.app U
       ((affineBlowupExceptionalIdealIsoTwistingSheaf R I).inv.app U
         (twistingSheaf.chartGenerator 1 (monomialDegreeOne a.property)
           (monomialDegreeOne_mem_grade a.property) U hU)) =
@@ -317,10 +317,10 @@ theorem affineBlowupExceptionalIdealIsoTwistingSheaf_inv_app_chartGenerator
         ⊤ U le_top ((Scheme.ΓSpecIso (.of R)).inv (a : R)) := by
   rw [← coefficientSection_eq_appLE, ← twistingSheafToStructureSheaf_app_chartGenerator a U hU]
   have h : (affineBlowupExceptionalIdealIsoTwistingSheaf R I).inv ≫
-      (affineBlowupExceptionalIdeal R I).sheafι = twistingSheafToStructureSheaf I := by
+      I.blowupExceptionalIdeal.sheafι = twistingSheafToStructureSheaf I := by
     unfold affineBlowupExceptionalIdealIsoTwistingSheaf
     let J := (twistingSheafToStructureSheaf I).imageIdealSheaf
-    let E := affineBlowupExceptionalIdeal R I
+    let E := I.blowupExceptionalIdeal
     have e : J = E := imageIdealSheaf_twistingSheafToStructureSheaf I
     have hι : eqToHom (congrArg Scheme.IdealSheafData.sheaf e) ≫ E.sheafι = J.sheafι := by
       simpa only [eqToHom_refl, Category.comp_id] using
@@ -336,10 +336,10 @@ theorem affineBlowupExceptionalIdealIsoTwistingSheaf_inv_app_chartGenerator
 of the Rees twist `𝒪(1)` to that divisor. -/
 def affineBlowupExceptionalConormalIsoPullbackTwistingSheaf
     (R : Type u) [CommRing R] (I : Ideal R) :
-    (affineBlowupExceptionalIdeal R I).subschemeι.conormal.obj ≅
-      (Scheme.Modules.pullback (affineBlowupExceptionalIdeal R I).subschemeι).obj
+    I.blowupExceptionalIdeal.subschemeι.conormal.obj ≅
+      (Scheme.Modules.pullback I.blowupExceptionalIdeal.subschemeι).obj
         (twistingSheaf (grade I) 1) := by
-  let J := affineBlowupExceptionalIdeal R I
+  let J := I.blowupExceptionalIdeal
   exact J.subschemeι.conormalObjIsoPullbackKer ≪≫ (Scheme.Modules.pullback J.subschemeι).mapIso
     (eqToIso (congrArg Scheme.IdealSheafData.sheaf J.ker_subschemeι) ≪≫
       affineBlowupExceptionalIdealIsoTwistingSheaf R I)

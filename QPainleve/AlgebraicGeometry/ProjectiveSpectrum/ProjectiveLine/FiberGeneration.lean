@@ -9,13 +9,12 @@ public import QPainleve.AlgebraicGeometry.LineBundle.RelativeGeneration
 public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Basic
 public import TauCeti.AlgebraicGeometry.IntersectionNumber.Basic
 public import TauCeti.AlgebraicGeometry.LineBundle.ProjectiveLine
-public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver
+public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.ClosedImmersion
 import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.SectionLifting
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Cohomology
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.GlobalGeneration
-import TauCeti.AlgebraicGeometry.Curves.ProjectiveLine
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Pullback
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.TensorProduct
 import TauCeti.AlgebraicGeometry.LineBundle.GlobalGeneration.Basic
@@ -66,7 +65,7 @@ private theorem exists_twist_section_of_cartier_fiber (f : X ⟶ Y) (L : Inverti
     L e ((by decide : (-1 : ℤ) ≤ 0).trans hdeg)
   obtain ⟨n, hn⟩ := (hJ.eventually_surjective_pullbackSectionsLE_of_trivial_conormal
     (k := k) L htriv hcoh).exists
-  let M := L.tensorProduct (I[hJ].dual.tensorPow n)
+  let M := L.tensorProduct (TauCeti.tensorPow I[hJ].dual n)
   have hM : class(M) = class(L) * class(I[hJ])⁻¹ ^ n := by
     simp only [M, mk_tensorProduct, mk_tensorPow, ← inv_mk]
   let i := J.subschemeι
@@ -87,7 +86,7 @@ private theorem exists_twist_section_of_cartier_fiber (f : X ⟶ Y) (L : Inverti
     rw [← Scheme.Modules.nonvanishingLocus_hom_app ri, ← hs,
       Scheme.Modules.nonvanishingLocus_pullbackSectionsLE, top_inf_eq] at ht
     exact ht
-  let N := K.dual.tensorPow n
+  let N := (TauCeti.tensorPow K.dual n)
   let Q := L.tensorProduct ((InvertibleSheaf.pullback f).obj N)
   have hQ : class(Q) = class(M) := by
     simp only [Q, N, hM, mk_tensorProduct, ← pullback_mk, mk_tensorPow, ← inv_mk,

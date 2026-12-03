@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.Cohomology.Basic
-public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver
+public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Quasicoherent
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.AffineCover.Basic
 import TauCeti.AlgebraicGeometry.Cohomology.ClosedImmersion.Basic

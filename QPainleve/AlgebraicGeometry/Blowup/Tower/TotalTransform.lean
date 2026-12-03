@@ -122,9 +122,6 @@ theorem classIntersectionNumber_totalTransform_eq_zero (hT : IsClosedPointTower 
   have : T.toBase.IsOver (Spec (.of k)) := ⟨rfl⟩
   have hdim := topologicalKrullDim_eq_of_smoothOfRelativeDimension (T.toBase ≫ f) (n := 2)
   have htotal := hT.isEffectiveCartier_totalTransform f hD
-  have (y : Y) : UniqueFactorizationMonoid (Y.presheaf.stalk y) :=
-    IsRegular.uniqueFactorizationMonoid_stalk y (by
-      exact WithBot.coe_le_coe.mp ((TauCeti.coheight_le_topologicalKrullDim y).trans_eq hdim))
   have hclass :
       (Scheme.CartierDivisor.weilToLineBundleClassHom Y
         htotal.toCartierDivisor.toWeilDivisor).toMul =

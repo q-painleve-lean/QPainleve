@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Basic
-public import QPainleve.AlgebraicGeometry.IntersectionNumber.Nef
+public import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef
 public import QPainleve.AlgebraicGeometry.LineBundle.EffectiveClass
 
 import QPainleve.AlgebraicGeometry.CartierDivisor.Support
@@ -65,7 +65,7 @@ local notation "cl(" X ")" => Scheme.CartierDivisor.weilToLineBundleClassHom X
 variable (e : LinearMap.BilinForm.IsometryEquiv (intersectionBilinForm k X)
   (intersectionBilinForm k Y))
 
-omit [Scheme.IsRationalOver (X ↘ S)] [Scheme.IsRationalOver (Y ↘ S)] in
+omit [Scheme.IsRationalOver (X ↘ S)] [Scheme.IsRationalOver (Y ↘ S)] [IsAlgClosed k] in
 private theorem intersection_map (a b : LineBundleClass X) :
     B(Y) (e (Additive.ofMul a)).toMul (e (Additive.ofMul b)).toMul = B(X) a b := by
   simpa only [intersectionBilinForm_apply, toMul_ofMul] using
@@ -93,6 +93,7 @@ variable {ι : Type*} [Finite ι] [Nonempty ι]
 
 omit [Scheme.IsRationalOver (X ↘ S)] [Scheme.IsRationalOver (Y ↘ S)] [Nonempty ι] in
 include hD hE p q hp hq hclass in
+omit [IsAlgClosed k] in
 private theorem map_anticanonical
     (hK : mk hD.toInvertibleSheaf = K(X)) (hK' : mk hE.toInvertibleSheaf = K(Y)) :
     e (Additive.ofMul (K(X))⁻¹) = Additive.ofMul (K(Y))⁻¹ := by
@@ -154,7 +155,7 @@ private theorem effective_image_of_prime_of_self_nonneg
   have hKneg : B(Y) h' K(Y) ≤ 0 := by
     simpa only [← hflip, inv_inv] using neg_nonpos.mpr hKpos
   have hneg : B(Y) h' (K(Y) * a⁻¹) < 0 := by
-    rw [classIntersectionNumber_mul_right k hY, hflip]
+    rw [classIntersectionNumber_mul_right k hY.le, hflip]
     omega
   obtain ⟨I, hI, hIa⟩ :=
     exists_effectiveCartier_of_eulerCharBelow_pos_of_intersection_canonical_mul_inv_neg k

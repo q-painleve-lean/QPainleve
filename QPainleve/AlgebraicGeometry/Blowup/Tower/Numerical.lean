@@ -79,8 +79,9 @@ theorem classIntersectionNumber_picardEquivOfCommonResolution
     Chow.classIntersectionNumber_pullback_of_isIso k e.hom
       (T.picardMarking hT fX a).toMul (T.picardMarking hT fX b).toMul
 
-local notation "B₂(" S ")" => Chow.classIntersectionBilinForm k
-  (topologicalKrullDim_eq_of_smoothOfRelativeDimension (S ↘ Spec (CommRingCat.of k)) (n := 2))
+local notation "B₂(" S ")" => Chow.classIntersectionForm k
+  (le_of_eq (topologicalKrullDim_eq_of_smoothOfRelativeDimension (S ↘ Spec (CommRingCat.of k))
+    (n := 2)))
 
 local notation "negDot(" d ")" =>
   LinearMap.compl₁₂ (dotProductBilin ℤ ℤ : LinearMap.BilinForm ℤ (Fin d → ℤ))
@@ -90,21 +91,13 @@ local notation "negDot(" d ")" =>
 include hT hU e he in
 /-- Unimodularity of the integral Picard pairing transfers across a common resolution
 of smooth integral projective surfaces by towers of closed point blowups. -/
-theorem isPerfPair_classIntersectionBilinForm_iff_of_common_resolution :
+theorem isPerfPair_classIntersectionForm_iff_of_common_resolution :
     let : Smooth fX := SmoothOfRelativeDimension.smooth 2 fX
     let : Smooth fZ := SmoothOfRelativeDimension.smooth 2 fZ
     let : IsRegular X := IsRegular.of_smooth fX
     let : IsRegular Z := IsRegular.of_smooth fZ
-    let : ∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x) :=
-      fun x ↦ IsRegular.uniqueFactorizationMonoid_stalk x
-        (WithBot.coe_le_coe.mp ((coheight_le_topologicalKrullDim x).trans_eq
-          (topologicalKrullDim_eq_of_smoothOfRelativeDimension fX (n := 2))))
-    let : ∀ z : Z, UniqueFactorizationMonoid (Z.presheaf.stalk z) :=
-      fun z ↦ IsRegular.uniqueFactorizationMonoid_stalk z
-        (WithBot.coe_le_coe.mp ((coheight_le_topologicalKrullDim z).trans_eq
-          (topologicalKrullDim_eq_of_smoothOfRelativeDimension fZ (n := 2))))
     B₂(X).IsPerfPair ↔ B₂(Z).IsPerfPair := by
-  intro _ _ _ _ _ _
+  intro _ _ _ _
   have : IsNoetherian X := isNoetherian_of_finiteType fX
   have : IsNoetherian Z := isNoetherian_of_finiteType fZ
   let E := picardEquivOfCommonResolution k hT hU e
@@ -114,7 +107,7 @@ theorem isPerfPair_classIntersectionBilinForm_iff_of_common_resolution :
     apply LinearMap.ext₂
     intro a b
     simpa only [B, C, E, LinearMap.compl₁₂_apply, LinearMap.BilinForm.prod_apply,
-      Chow.classIntersectionBilinForm_apply, LinearEquiv.coe_coe, LinearEquiv.neg_apply,
+      Chow.classIntersectionForm_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.neg_apply,
       LinearEquiv.refl_apply, LinearMap.map_neg₂, dotProductBilin_apply_apply,
       dotProduct, sub_eq_add_neg] using
       classIntersectionNumber_picardEquivOfCommonResolution k hT hU e he a b

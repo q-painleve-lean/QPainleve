@@ -5,12 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.Topology.JacobsonSpace
 public import QPainleve.AlgebraicGeometry.LineBundle.Pullback
 public import QPainleve.AlgebraicGeometry.Modules.Pullback.Sections
 
-import TauCeti.AlgebraicGeometry.LineBundle.Functoriality
-import TauCeti.AlgebraicGeometry.Modules.Sheaf
 
 /-!
 # Relative generation of line bundles
@@ -111,7 +108,7 @@ private theorem exists_mem_nonvanishingLocus_of_twist (f : X ⟶ Y) (L : Inverti
   obtain ⟨z, hz⟩ := (bijective_pullbackSectionsLE_ι L.obj W ⊤ rfl).surjective (eB.hom.app ⊤ t)
   refine ⟨U, z, ?_⟩
   have hxt : (⟨x, hx⟩ : W.toScheme) ∈ ((pullback j).obj B.obj).nonvanishingLocus t := by
-    have ht := nonvanishingLocus_pullbackSectionsLE B.obj j (U := ⊤) (V := ⊤) (by simp) s
+    have ht := j.nonvanishingLocus_pullbackSectionsLE (U := ⊤) (V := ⊤) (by simp) s
     exact ht.symm ▸ ⟨Opens.mem_top _, hs⟩
   have he := (nonvanishingLocus_hom_app eB t).symm.trans
     (congrArg ((pullback j).obj L.obj).nonvanishingLocus hz.symm)

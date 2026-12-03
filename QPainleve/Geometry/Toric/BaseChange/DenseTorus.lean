@@ -51,25 +51,13 @@ theorem isDominant_affineChartMap (hi : IsIntegralLattice i) (hi' : IsIntegralLa
 /-- The map of affine toric charts induced by a face inclusion is dominant. -/
 theorem isDominant_faceAffineChartMap (hi : IsIntegralLattice i)
     {σ τ : PointedCone ℝ V} (h : σ.IsFaceOf τ) :
-    IsDominant (faceAffineChartMap R hi h) := by
-  rw [faceAffineChartMap_eq_affineChartMap]
-  refine isDominant_affineChartMap R hi hi _ _ _ _ fun _ _ hm ↦ Subtype.ext ?_
-  simpa using congrArg Subtype.val hm
+    IsDominant (faceAffineChartMap R hi h) :=
+  ⟨denseRange_faceAffineChartMap R hi h⟩
 
 /-- The zero-cone chart of a nonempty fan is dense in the toric scheme. -/
 instance Fan.isDominant_affineChartι_bot (Φ : Fan i)
-    (hbot : (⊥ : PointedCone ℝ V) ∈ Φ.cones) : IsDominant (Φ.affineChartι R ⟨⊥, hbot⟩) := by
-  refine ⟨fun x ↦ ?_⟩
-  obtain ⟨σ, y, rfl⟩ := Φ.exists_affineChartι_apply_eq R x
-  have hface := (Φ.isToricCone σ.property).salient.bot_isFaceOf
-  have hdense := (isDominant_faceAffineChartMap R Φ.lattice hface).denseRange
-  have hclosure := (Φ.affineChartι R σ).continuous.range_subset_closure_image_dense hdense
-  have hcomp : ⇑(faceAffineChartMap R Φ.lattice hface ≫ Φ.affineChartι R σ) =
-      ⇑(Φ.affineChartι R σ) ∘ ⇑(faceAffineChartMap R Φ.lattice hface) :=
-    funext (Scheme.Hom.comp_apply _ _)
-  rw [← Set.range_comp, ← hcomp,
-    Fan.faceAffineChartMap_comp_affineChartι R (τ := ⟨⊥, hbot⟩) (σ := σ) hface] at hclosure
-  exact hclosure ⟨y, rfl⟩
+    (hbot : (⊥ : PointedCone ℝ V) ∈ Φ.cones) : IsDominant (Φ.affineChartι R ⟨⊥, hbot⟩) :=
+  ⟨Φ.denseRange_affineChartι_bot R hbot⟩
 
 /-- A morphism from a nonempty fan is dominant if pullback is injective on the character
 lattice of the target. -/

@@ -27,7 +27,7 @@ namespace QPainleve.Cluster
 variable (K k : Type*) [Field K] [CharZero K] [Field k]
   {ι : Type*} [DecidableEq ι] (B : SkewExchangeMatrix ι)
 
-local notation "Loops" => End (Prefunctor.obj (Paths.of (SkewExchangeMatrix ι)) B)
+local notation "Loops" => End (C := Paths (SkewExchangeMatrix ι)) B
 local notation "signed[" k "]" => signedClusterModularGroupMap k B
 local notation "unsigned[" k "]" => clusterModularGroupMap k B
 
@@ -85,7 +85,9 @@ theorem signedClusterModularGroupSpecialization_inclusion (g : ClusterModularGro
     signedClusterModularGroupSpecialization K k B (clusterModularGroupInclusion K B g) =
       clusterModularGroupInclusion k B (clusterModularGroupSpecialization K k B g) := by
   obtain ⟨w, rfl⟩ := clusterModularGroupMap_surjective K B g
-  simp
+  rw [clusterModularGroupInclusion_clusterModularGroupMap,
+    signedClusterModularGroupSpecialization_apply, clusterModularGroupSpecialization_apply,
+    clusterModularGroupInclusion_clusterModularGroupMap]
 
 /-- If specialization is faithful on signed point maps, it is faithful on the unsigned
 subgroup as well. -/
@@ -105,6 +107,7 @@ theorem signedInversionSign_specialization [Finite ι] (hB : B.matrix ≠ 0)
     signedInversionSign k B hB (signedClusterModularGroupSpecialization K k B g) =
       signedInversionSign K B hB g := by
   obtain ⟨w, rfl⟩ := signedClusterModularGroupMap_surjective K B g
-  simp
+  rw [signedClusterModularGroupSpecialization_apply, signedInversionSign_apply,
+    signedInversionSign_apply]
 
 end QPainleve.Cluster

@@ -17,7 +17,6 @@ import QPainleve.AlgebraicGeometry.Curves.GenusZero
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Stalk
 import QPainleve.AlgebraicGeometry.LineBundle.Ample
 import QPainleve.AlgebraicGeometry.TangentSpace
-import TauCeti.AlgebraicGeometry.Curves.ProjectiveLine
 
 /-!
 # Self-intersection of projective-line divisors with regular linear systems

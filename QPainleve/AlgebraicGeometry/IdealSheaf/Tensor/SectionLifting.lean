@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.Restriction
 public import TauCeti.AlgebraicGeometry.LineBundle.Power
-public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver
+public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 
 import Mathlib.Order.OrderIsoNat
 import QPainleve.AlgebraicGeometry.Cohomology.CartierPairing
@@ -83,7 +83,8 @@ private theorem eventually_injective_cohomologyMap_tensorIdeal (k : Type u) [Fie
     have hS := I.shortExact_tensor_toPushforwardSubscheme (a n)
     have hs : Function.Surjective (cohomologyMap (a n ◁ I.sheafι) 1) :=
       fun y ↦ (exact_cohomologyMap_cohomologyMap hS 1 y).mp (hq.elim _ _)
-    simpa only [map, LinearMap.coe_comp, LinearEquiv.coe_coe, coe_cohomologyMapBaseLinear] using
+    simpa only [map, LinearMap.coe_comp,
+      LinearEquiv.coe_toLinearMap, coe_cohomologyMapBaseLinear] using
       (tgt n).surjective.comp (hs.comp (src n).surjective)
   have hfinite (n : ℕ) : Module.Finite k (Cohomology (M n).obj 1) :=
     moduleFinite_cohomology_of_isProjectiveOver k _ _
@@ -102,7 +103,8 @@ private theorem eventually_injective_cohomologyMap_tensorIdeal (k : Type u) [Fie
     simpa only [Nat.add_sub_of_le (by omega : N ≤ n),
       Nat.add_sub_of_le (by omega : N ≤ n + 1)] using h
   have hinj := (OrzechProperty.bijective_of_surjective_of_finrank_le (map n) hn heq.le).injective
-  simp only [map, LinearMap.coe_comp, LinearEquiv.coe_coe, coe_cohomologyMapBaseLinear] at hinj
+  simp only [map, LinearMap.coe_comp,
+    LinearEquiv.coe_toLinearMap, coe_cohomologyMapBaseLinear] at hinj
   -- Reassociate the three functions to cancel the source isomorphism first.
   rw [← Function.comp_assoc] at hinj
   exact (hinj.of_comp_right (src n).surjective).of_comp
@@ -136,8 +138,8 @@ theorem IsEffectiveCartier.eventually_surjective_pullbackSectionsLE_of_trivial_c
     (htriv : LineBundleClass.pullback I.subschemeι (class(L[hI])) = 1)
     (hvan : Subsingleton (Cohomology (L.obj ⊗ I.pushforwardSubscheme) 1)) :
     ∀ᶠ n : ℕ in atTop, Function.Surjective (I.subschemeι.pullbackSectionsLE
-      (L.tensorProduct (L[hI].dual.tensorPow n)).obj ⊤ ⊤ (by simp)) := by
-  let M (n : ℕ) := L.tensorProduct (L[hI].dual.tensorPow n)
+      (L.tensorProduct (TauCeti.tensorPow L[hI].dual n)).obj ⊤ ⊤ (by simp)) := by
+  let M (n : ℕ) := L.tensorProduct (TauCeti.tensorPow L[hI].dual n)
   have hm (n : ℕ) : class(M n) = class(L) * class(L[hI])⁻¹ ^ n := by
     simp only [M, mk_tensorProduct, mk_tensorPow, ← inv_mk]
   have hr (n : ℕ) : Subsingleton (Cohomology ((M n).obj ⊗ I.pushforwardSubscheme) 1) := by

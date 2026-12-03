@@ -86,6 +86,7 @@ section IntersectionBounds
 
 variable [Infinite k]
 
+omit [Infinite k] in
 /-- Pairing an integral line-bundle class with a real prime divisor class recovers the
 integral intersection number. -/
 @[simp]

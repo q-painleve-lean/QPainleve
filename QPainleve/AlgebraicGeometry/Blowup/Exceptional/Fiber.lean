@@ -7,7 +7,7 @@ module
 
 public import Mathlib.RingTheory.RegularLocalRing.Defs
 public import QPainleve.RingTheory.ReesAlgebra.AssociatedGraded
-public import TauCeti.AlgebraicGeometry.Blowup.Exceptional
+public import QPainleve.AlgebraicGeometry.Blowup.Exceptional.Ideal
 public import TauCeti.AlgebraicGeometry.Blowup.IdealSheaf
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.Basic
@@ -52,7 +52,7 @@ variable {R : Type u} [CommRing R] (I : Ideal R)
 
 local notation "π" => Proj.toSpecCoeff (grade I)
 local notation "q" => Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk I))
-local notation "E" => affineBlowupExceptionalIdeal R I
+local notation "E" => I.blowupExceptionalIdeal
 local notation "G" => Ideal.AssociatedGraded.grade I
 local notation "ρ" => Proj.toSpecCoeff (R := R ⧸ I) (A := I.AssociatedGraded) G
 
@@ -87,8 +87,8 @@ theorem isPullback_affineBlowupAssociatedGradedι :
     IsPullback (affineBlowupAssociatedGradedι I) ρ π q := by
   let A := ↥(reesAlgebra I)
   let B := I.AssociatedGraded
-  let f : A →ₐ[R] B := AlgHom.mk (gradedToAssociatedGraded I).toRingHom
-    (reesSymbol_commutes I)
+  let f : A →ₐ[R] B := { (gradedToAssociatedGraded I).toRingHom with
+    commutes' := reesSymbol_commutes I }
   have hf : f = toAssociatedGraded I := AlgHom.ext (gradedToAssociatedGraded_apply I)
   have hbc : IsBaseChange (R ⧸ I) f.toLinearMap := by
     rw [hf]
@@ -115,7 +115,7 @@ theorem ker_affineBlowupAssociatedGradedι :
     (Ideal.Quotient.mk_surjective (I := I))
   rw [ker_eq_comap_of_isPullback q (isPullback_affineBlowupAssociatedGradedι I),
     Scheme.Hom.ker_Spec_map, CommRingCat.hom_ofHom, Ideal.mk_ker,
-    affineBlowupExceptionalIdeal_def, ← toSpecCoeff_reesAlgebra]
+    Ideal.blowupExceptionalIdeal, ← toSpecCoeff_reesAlgebra]
 
 /-- The exceptional closed subscheme of the affine blowup is the projective spectrum of
 the associated graded ring of the ideal. -/
@@ -335,7 +335,7 @@ theorem exists_affineBlowupExceptionalIsoProjectiveLine_of_isRegularLocalRing
     [IsRegularLocalRing R] (hdim : ringKrullDim R = 2) :
     let J := IsLocalRing.maximalIdeal R
     let S := R ⧸ J
-    ∃ e : (affineBlowupExceptionalIdeal R J).subscheme ≅ projectiveLine S,
+    ∃ e : J.blowupExceptionalIdeal.subscheme ≅ projectiveLine S,
       e.hom ≫ projectiveLine S ↘ Spec (.of S) = affineBlowupExceptionalToCenter J := by
   dsimp only
   obtain ⟨a, b, hspan, hab, _, _⟩ :=
@@ -361,7 +361,7 @@ theorem isPullback_blowupChart_projectiveLine {X : Scheme.{u}} (J : X.IdealSheaf
     let I := J.ideal ⟨U, hU⟩
     let S := Γ(X, U) ⧸ I
     IsPullback ((affineBlowupExceptionalIsoProjectiveLine h hJ).inv ≫
-      (affineBlowupExceptionalIdeal Γ(X, U) I).subschemeι ≫ J.blowupChart hU)
+      I.blowupExceptionalIdeal.subschemeι ≫ J.blowupChart hU)
       (projectiveLine S ↘ Spec (.of S)) J.blowupToBase
       (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk I)) ≫ hU.fromSpec) := by
   simpa only [Category.assoc] using

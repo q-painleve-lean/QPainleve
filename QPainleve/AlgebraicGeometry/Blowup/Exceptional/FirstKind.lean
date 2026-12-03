@@ -55,8 +55,8 @@ exceptional ideal restricts to `𝒪(1)`. -/
 def affineBlowupExceptionalPullbackIdealIso
     (hab : IsWeaklyRegular R [a, b]) (hI : Ideal.ofList [a, b] = I) :
     (Scheme.Modules.pullback ((affineBlowupExceptionalIsoProjectiveLine hab hI).inv ≫
-      (affineBlowupExceptionalIdeal R I).subschemeι)).obj
-      (affineBlowupExceptionalIdeal R I).sheaf ≅
+      I.blowupExceptionalIdeal.subschemeι)).obj
+      I.blowupExceptionalIdeal.sheaf ≅
       Proj.twistingSheaf
         (TauCeti.SymmetricAlgebra.homogeneousSubmodule (R ⧸ I) (Fin 2 → R ⧸ I)) 1 :=
   (Scheme.Modules.pullback _).mapIso (affineBlowupExceptionalIdealIsoTwistingSheaf R I) ≪≫
@@ -78,16 +78,16 @@ def blowupChartPullbackExceptionalIdealIso (J : X.IdealSheafData)
     let I := J.ideal ⟨U, hU⟩
     let S := Γ(X, U) ⧸ I
     (Scheme.Modules.pullback ((affineBlowupExceptionalIsoProjectiveLine hab hJ).inv ≫
-      (affineBlowupExceptionalIdeal Γ(X, U) I).subschemeι ≫ J.blowupChart hU)).obj
+      I.blowupExceptionalIdeal.subschemeι ≫ J.blowupChart hU)).obj
       (J.comap J.blowupToBase).sheaf ≅
       Proj.twistingSheaf (TauCeti.SymmetricAlgebra.homogeneousSubmodule S (Fin 2 → S)) 1 := by
   dsimp only
   let E := J.comap J.blowupToBase
   let chart := J.blowupChart hU
   let j := (affineBlowupExceptionalIsoProjectiveLine hab hJ).inv ≫
-    (affineBlowupExceptionalIdeal Γ(X, U) (J.ideal ⟨U, hU⟩)).subschemeι
-  have hE : E.comap chart = affineBlowupExceptionalIdeal Γ(X, U) (J.ideal ⟨U, hU⟩) := by
-    rw [J.comap_blowupChart_comap_blowupToBase hU, affineBlowupExceptionalIdeal_def,
+    ((J.ideal ⟨U, hU⟩).blowupExceptionalIdeal).subschemeι
+  have hE : E.comap chart = (J.ideal ⟨U, hU⟩).blowupExceptionalIdeal := by
+    rw [J.comap_blowupChart_comap_blowupToBase hU, Ideal.blowupExceptionalIdeal,
       toSpecCoeff_reesAlgebra]
     rfl
   refine (Scheme.Modules.pullbackCongr (Category.assoc _ _ _).symm).app _ ≪≫
@@ -162,7 +162,7 @@ private theorem exists_stalkSpec_blowup_fiber (p : X)
   let : Algebra S k := ψ.toRingHom.toAlgebra
   let l := projectiveLine.baseChangeProjection S k
   let j₀ := (affineBlowupExceptionalIsoProjectiveLine hab habA).inv ≫
-    (affineBlowupExceptionalIdeal T A).subschemeι ≫ J.blowupChart hU
+    A.blowupExceptionalIdeal.subschemeι ≫ J.blowupChart hU
   have hq := specMap_quotient_stalkSections p ψ.toRingHom (by
     ext x
     simp only [RingHom.comp_apply, RingEquiv.toRingHom_eq_coe]

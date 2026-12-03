@@ -9,7 +9,6 @@ public import QPainleve.AlgebraicGeometry.Cohomology.ProjectiveSpace.SerreVanish
 public import QPainleve.AlgebraicGeometry.LineBundle.Ample
 
 import QPainleve.AlgebraicGeometry.LineBundle.GlobalGeneration
-import QPainleve.AlgebraicGeometry.LineBundle.Power
 
 /-!
 # Serre vanishing for ample twists
@@ -41,7 +40,7 @@ theorem eventually_subsingleton_cohomology_tensorPow_of_isAmple
     (F : X.Modules) [F.IsQuasicoherent] [F.IsFiniteType]
     (L : InvertibleSheaf X) (hL : (LineBundleClass.mk L).IsAmple) :
     ∀ᶠ m : ℕ in atTop, ∀ q : ℕ, 0 < q →
-      Subsingleton (Cohomology (F ⊗ (L.tensorPow m).obj) q) := by
+      Subsingleton (Cohomology (F ⊗ (TauCeti.tensorPow L m).obj) q) := by
   obtain ⟨d, hd, ι, _, g, _, _, e⟩ := hL.exists_finite_to_proj_tensorPow f
   exact g.eventually_subsingleton_cohomology_tensorPow_of_finite_to_proj
     (Finsupp.basisSingleOne (R := R) (ι := ι)) F L hd e
@@ -54,18 +53,18 @@ theorem exists_tensorPow_affine_cover_and_subsingleton_cohomology_one
     (f : X ⟶ Spec (.of R)) [IsProper f]
     (H : InvertibleSheaf X) (ha : (LineBundleClass.mk H).IsAmple) :
     ∃ m : ℕ, 0 < m ∧
-      let L := H.tensorPow m
+      let L := TauCeti.tensorPow H m
+      let D (t : Γ(L.obj, ⊤)) := @nonvanishingLocus X L.obj L.property ⊤ t
       Subsingleton (Cohomology L.obj 1) ∧
       ∃ (ι : Type u) (_ : Finite ι) (t : ι → Γ(L.obj, ⊤)),
-        (⨆ i, L.obj.nonvanishingLocus (t i)) = ⊤ ∧
-        ∀ i, IsAffineOpen (L.obj.nonvanishingLocus (t i)) := by
+        (⨆ i, D (t i)) = ⊤ ∧ ∀ i, IsAffineOpen (D (t i)) := by
   classical
   obtain ⟨d, hd, S, hS, hcover⟩ := ha.exists_finset_isAffineOpen_nonvanishingLocus_tensorPow
   choose hA v hv using fun i : S ↦ hcover i i.property
   obtain ⟨N, hN⟩ := eventually_atTop.mp
     (f.eventually_subsingleton_cohomology_tensorPow_of_isAmple (𝟙_ _) H ha)
   let l := N + 1
-  let L := H.tensorPow (d * l)
+  let L := (TauCeti.tensorPow H (d * l))
   have hl : 0 < l := Nat.succ_pos N
   have hdl : N ≤ d * l := by
     exact (Nat.le_succ N).trans (Nat.le_mul_of_pos_left l hd)
@@ -73,22 +72,20 @@ theorem exists_tensorPow_affine_cover_and_subsingleton_cohomology_one
   have hvan : Subsingleton (Cohomology L.obj 1) :=
     @Function.Injective.subsingleton _ _ _ φ.addCommGroupIsoToAddEquiv.injective
       (hN _ hdl 1 Nat.one_pos)
-  have hclass : LineBundleClass.mk ((H.tensorPow d).tensorPow l) = LineBundleClass.mk L := by
+  have hclass : LineBundleClass.mk L = LineBundleClass.mk (TauCeti.tensorPow H d) ^ l := by
     simp only [L, mk_tensorPow, pow_mul]
-  let α := ((H.tensorPow d).tensorPowObjIso l).symm ≪≫ (mk_eq_mk_iff.mp hclass).some
-  let t (i : S) := α.hom.app ⊤ (tensorPowSection (v i) l)
-  have ht (i : S) : L.obj.nonvanishingLocus (t i) = i.val := by
-    have : TauCeti.AlgebraicGeometry.SheafOfModules.isInvertible X (H.tensorPow d).obj :=
-      (H.tensorPow d).property
-    have : TauCeti.AlgebraicGeometry.SheafOfModules.isInvertible X
-        (TauCeti.tensorPow (H.tensorPow d).obj l) :=
-      TauCeti.AlgebraicGeometry.SheafOfModules.isInvertible_tensorPow _ _
-    rw [nonvanishingLocus_hom_app, nonvanishingLocus_tensorPowSection _ hl, hv i]
-  refine ⟨d * l, Nat.mul_pos hd hl, hvan, S, inferInstance, t, ?_, fun i ↦ ht i ▸ hA i⟩
+  obtain ⟨t, ht⟩ : ∃ t : S → Γ(L.obj, ⊤), ∀ i,
+      @nonvanishingLocus X L.obj L.property ⊤ (t i) = i.val := by
+    choose t ht using fun i : S ↦ InvertibleSheaf.exists_nonvanishingLocus_eq_of_mk_eq_pow
+      hl hclass (v i)
+    exact ⟨t, fun i ↦ (ht i).trans (hv i)⟩
+  have htA (i : S) : IsAffineOpen (@nonvanishingLocus X L.obj L.property ⊤ (t i)) :=
+    (ht i).symm ▸ hA i
+  refine ⟨d * l, Nat.mul_pos hd hl, hvan, S, inferInstance, t, ?_, htA⟩
   rw [eq_top_iff]
   intro x _
   obtain ⟨U, hU, hx⟩ := Opens.mem_sSup.mp (hS.symm ▸ Opens.mem_top x)
-  have hx' : x ∈ L.obj.nonvanishingLocus (t ⟨U, hU⟩) :=
+  have hx' : x ∈ @nonvanishingLocus X L.obj L.property ⊤ (t ⟨U, hU⟩) :=
     (ht ⟨U, hU⟩).symm ▸ hx
   exact Opens.mem_iSup.mpr ⟨⟨U, hU⟩, hx'⟩
 

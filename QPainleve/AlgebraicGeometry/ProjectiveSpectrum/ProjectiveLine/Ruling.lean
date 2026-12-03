@@ -12,7 +12,6 @@ public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine
 import TauCeti.AlgebraicGeometry.Cohomology.ClosedImmersion.Linear
 import QPainleve.AlgebraicGeometry.Cohomology.Fiber
 import TauCeti.AlgebraicGeometry.Cohomology.ProjectiveSpace.HigherCohomology
-import TauCeti.AlgebraicGeometry.Curves.ProjectiveLine
 import TauCeti.AlgebraicGeometry.LineBundle.ProjectiveLine
 
 /-!

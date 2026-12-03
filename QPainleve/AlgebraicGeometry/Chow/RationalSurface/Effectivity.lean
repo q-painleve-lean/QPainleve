@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Basic
-public import QPainleve.AlgebraicGeometry.IntersectionNumber.Nef
+public import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef
 public import QPainleve.AlgebraicGeometry.LineBundle.EffectiveClass
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Cohomology
@@ -175,6 +175,7 @@ theorem subsingleton_cohomology_two_of_isNef_of_isRationalOver (L : InvertibleSh
   let : V.Over S := ⟨T.toBase ≫ X ↘ S⟩
   let : W.Over S := ⟨U.toBase ≫ P ↘ S⟩
   have : V.IsProjectiveOver k := T.isProjectiveOver k
+  have : W.IsProjectiveOver k := U.isProjectiveOver k
   have : T.toBase.IsOver S := ⟨rfl⟩
   have : e.hom.IsOver S := ⟨he⟩
   let M := (InvertibleSheaf.pullback T.toBase).obj L
@@ -242,13 +243,13 @@ private theorem eventually_pos_eulerCharBelow_pow_of_self_pos
     [IsIntegral X] [∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x)]
     (ha : 0 < Chow.classIntersectionNumber k X a a) :
     ∀ᶠ n : ℕ in atTop, 0 < n ∧ 0 < eulerCharBelow k (a ^ n) 3 := by
-  let B := Chow.classIntersectionBilinForm k hX
+  let B := Chow.classIntersectionForm k hX.le
   let x := Additive.ofMul a
   let K := Additive.ofMul (mk (canonicalBundle k X 2))
   filter_upwards [eventually_ge_atTop ((B x K).toNat + 1)] with n hn
   have hn₀ : 0 < n := by omega
   have hs : 0 < B x x := by
-    simpa only [B, x, Chow.classIntersectionBilinForm_apply, toMul_ofMul] using ha
+    simpa only [B, x, Chow.classIntersectionForm_apply, toMul_ofMul] using ha
   have hnK : B x K < (n : ℤ) := by omega
   have hpos : 0 < (n : ℤ) * B x x - B x K :=
     sub_pos.mpr (hnK.trans_le (le_mul_of_one_le_right (Int.natCast_nonneg n) (by omega)))
@@ -258,7 +259,7 @@ private theorem eventually_pos_eulerCharBelow_pow_of_self_pos
     calc
       _ = B (Additive.ofMul (a ^ n)) (Additive.ofMul (a ^ n)) -
           B (Additive.ofMul (a ^ n)) K := by
-        simpa only [B, K, Chow.classIntersectionBilinForm_apply, toMul_ofMul] using hRR
+        simpa only [B, K, Chow.classIntersectionForm_apply, toMul_ofMul] using hRR
       _ = _ := by
         rw [mul_sub]
         simp only [x, ofMul_pow, map_nsmul, LinearMap.smul_apply, nsmul_eq_mul]
@@ -289,10 +290,10 @@ theorem exists_effectiveCartier_pow_of_isNef_of_self_pos (a : LineBundleClass X)
   refine ⟨n, hn, I, hI, ?_, hEq⟩
   rintro rfl
   rw [mk_toInvertibleSheaf_top, inv_one] at hEq
-  let B := Chow.classIntersectionBilinForm k hX (Additive.ofMul a)
+  let B := Chow.classIntersectionForm k hX.le (Additive.ofMul a)
   have hzero := congrArg (fun b : LineBundleClass X ↦ B (Additive.ofMul b)) hEq
   simp only [ofMul_one, ofMul_pow, map_zero, map_nsmul, B, nsmul_eq_mul,
-    Chow.classIntersectionBilinForm_apply, toMul_ofMul] at hzero
+    Chow.classIntersectionForm_apply, toMul_ofMul] at hzero
   exact (mul_pos (Int.natCast_pos.mpr hn) ha).ne hzero
 
 /-- On a smooth projective rational surface over an algebraically closed field,
@@ -373,7 +374,7 @@ theorem anticanonical_mem_effectiveClasses (hK : 0 ≤ B K K) : -K ∈ E := by
 
 variable [∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x)]
 
-omit rational [∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x)] in
+omit rational algClosed [∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x)] in
 private theorem exists_positive_class_of_canonical_square_neg {h : Pic}
     (hh : 0 < B h h) (hd₀ : 0 ≤ B h K) (hn : B K K < 0) :
     ∃ y : Pic, 0 < B y y ∧ 0 < B h y ∧ B y K < 0 := by
@@ -451,8 +452,8 @@ theorem exists_effectiveClass_of_canonical_degree_neg (hK : B K K ≤ 0) :
     have heq := le_antisymm hK hzero
     have hA := anticanonical_mem_effectiveClasses k heq.ge
     have hpos : 0 < B h (-K) := by
-      rw [intersectionBilinForm_apply, ← classIntersectionBilinForm_apply k dim₂ h (-K)]
-      exact classIntersectionBilinForm_pos_of_isAmple_of_mem_effectiveClasses k dim₂
+      rw [intersectionBilinForm_apply, ← classIntersectionForm_apply k (dim₂).le h (-K)]
+      exact classIntersectionForm_pos_of_isAmple_of_mem_effectiveClasses k dim₂
         (H := h) hH hA (neg_ne_zero.mpr hkne)
     rw [map_neg] at hpos
     omega
