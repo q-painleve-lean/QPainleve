@@ -30,27 +30,6 @@ universe u
 
 namespace QPainleve.BlowupTower
 
-/-- The union in the base of the images of the successive center supports. -/
-noncomputable def projectedCenterSupports {X : Scheme.{u}} :
-    {n : ℕ} → {Y : Scheme.{u}} → BlowupTower X n Y → Set X
-  | _, _, .nil => ∅
-  | _, _, .snoc U I => U.projectedCenterSupports ∪ U.toBase '' (I.support : Set _)
-termination_by structural _ _ T => T
-
-/-- The empty tower has no projected center supports. -/
-@[simp]
-theorem projectedCenterSupports_nil (X : Scheme.{u}) :
-    (BlowupTower.nil (X := X)).projectedCenterSupports = ∅ := by
-  rw [projectedCenterSupports]
-
-/-- Appending a blowup adds the image of its center support under the preceding tower. -/
-@[simp]
-theorem projectedCenterSupports_snoc {X Y : Scheme.{u}} {n : ℕ} (T : BlowupTower X n Y)
-    (I : Y.IdealSheafData) :
-    (T.snoc I).projectedCenterSupports =
-      T.projectedCenterSupports ∪ T.toBase '' (I.support : Set Y) := by
-  rw [projectedCenterSupports]
-
 /-- A blowup tower is an isomorphism away from its projected center supports. -/
 theorem centre_toBase_subset_projectedCenterSupports {X Y : Scheme.{u}} {n : ℕ}
     (T : BlowupTower X n Y) : T.toBase.centre ⊆ T.projectedCenterSupports := by
@@ -62,27 +41,14 @@ theorem centre_toBase_subset_projectedCenterSupports {X Y : Scheme.{u}} {n : ℕ
     exact (Scheme.Hom.centre_comp_subset I.blowupToBase U.toBase).trans
       (Set.union_subset_union ih (Set.image_mono I.centre_blowupToBase_subset))
 
+/-- The restriction of a tower projection to an open disjoint from all projected center
+supports is an isomorphism. -/
+theorem isIso_morphismRestrict_of_disjoint_projectedCenterSupports {X Y : Scheme.{u}} {n : ℕ}
+    (T : BlowupTower X n Y) (U : X.Opens) (hU : Disjoint (U : Set X) T.projectedCenterSupports) :
+    IsIso (T.toBase ∣_ U) :=
+  T.toBase.disjoint_centre_iff.mp (hU.mono_right T.centre_toBase_subset_projectedCenterSupports)
+
 namespace IsClosedPointTower
-
-/-- In a closed point tower, the projected supports are precisely the range of its
-tuple of projected centers. -/
-theorem projectedCenterSupports_eq_range_baseCenter {X Y : Scheme.{u}} {n : ℕ}
-    {T : BlowupTower X n Y} (hT : IsClosedPointTower X T) :
-    T.projectedCenterSupports = Set.range hT.baseCenter := by
-  induction hT with
-  | nil => simp only [projectedCenterSupports_nil, Set.range_eq_empty]
-  | @snoc n W U I hU p hp hI ih =>
-    have hs : (I.support : Set W) = {p} := hI ▸ W.support_ker_fromSpecResidueField_of_isClosed hp
-    rw [projectedCenterSupports_snoc, (hU.snoc p hp hI).range_baseCenter_snoc,
-      lastCenter_eq _ p hp hI, ih, hs,
-      Set.image_singleton, Set.insert_eq, Set.union_comm]
-
-/-- Every point outside the projected closed centers has an isomorphism neighborhood. -/
-theorem centre_toBase_subset_range_baseCenter {X Y : Scheme.{u}} {n : ℕ}
-    {T : BlowupTower X n Y} (hT : IsClosedPointTower X T) :
-    T.toBase.centre ⊆ Set.range hT.baseCenter :=
-  T.centre_toBase_subset_projectedCenterSupports.trans_eq
-    hT.projectedCenterSupports_eq_range_baseCenter
 
 /-- The centre of a closed point blowup tower on a smooth surface is exactly the set of
 projected centers. -/
@@ -105,7 +71,7 @@ theorem centre_toBase_eq_range_baseCenter {k : Type u} [Field k] [PerfectField k
     obtain ⟨hsurj, hc⟩ : Surjective I.blowupToBase ∧ I.blowupToBase.centre = {p} :=
       hI ▸ s.surjective_and_centre_blowupToBase_of_closedPoint hp
     rw [toBase_snoc, Scheme.Hom.centre_comp, ih, hc, Set.image_singleton,
-      (hU.snoc p hp hI).range_baseCenter_snoc, lastCenter_eq _ p hp hI, Set.insert_eq,
+      (hU.snoc p hp hI).baseCenter_snoc, Fin.range_snoc, lastCenter_eq _ p hp hI, Set.insert_eq,
       Set.union_comm]
 
 end IsClosedPointTower
