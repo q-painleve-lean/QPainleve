@@ -107,7 +107,7 @@ theorem existsUnique_iso_of_plane_degree_one (hT : IsClosedPointTower P T)
   let : Y.Over S := ⟨T.toBase ≫ s⟩
   have : Y.IsProjectiveOver k := T.isProjectiveOver k
   have : IsIntegral Y := hT.isIntegral
-    ((s).nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
+    ((s).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
   have : SmoothOfRelativeDimension 2 (Y ↘ S) := hT.smoothOfRelativeDimension s
   have : g.IsOver S := ⟨hg⟩
   obtain ⟨m, Z, U, e, hU, he⟩ := g.exists_isClosedPointTower_factorization (k := k) hbir

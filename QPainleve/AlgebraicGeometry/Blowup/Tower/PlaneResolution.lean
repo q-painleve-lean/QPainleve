@@ -53,7 +53,7 @@ private theorem exists_moving_plane_presentation (hT : IsClosedPointTower X T)
     (g : Y ⟶ P) (hg : g ≫ (P ↘ S) = T.toBase ≫ f) :
     let : IsNoetherian X := isNoetherian_of_finiteType f
     let : IsIntegral Y := hT.isIntegral
-      ((f).nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
+      ((f).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
     let : Surjective T.toBase := hT.surjective f
     let b : Module.Basis (ULift.{u} (Fin 3)) k (Fin 3 → k) :=
       (Pi.basisFun k (Fin 3)).reindex Equiv.ulift.symm
@@ -101,7 +101,7 @@ theorem exists_moving_base_ideal_of_plane_resolution (hT : IsClosedPointTower X 
     (g : Y ⟶ P) (hg : g ≫ (P ↘ S) = T.toBase ≫ f) :
     let : IsNoetherian X := isNoetherian_of_finiteType f
     let : IsIntegral Y := hT.isIntegral
-      ((f).nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
+      ((f).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
     let : Surjective T.toBase := hT.surjective f
     let v := (T.picardMarking hT f).symm (Additive.ofMul (pullback g H))
     ∃ (q : X ⤏ P) (J : X.IdealSheafData), T.toBase.toRationalMap.comp q = g.toRationalMap ∧

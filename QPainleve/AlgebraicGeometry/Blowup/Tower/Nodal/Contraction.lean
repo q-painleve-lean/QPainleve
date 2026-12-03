@@ -144,9 +144,9 @@ theorem existsUnique_iso_of_eq_surviving_boundaryPrimes
   have : IsRegular X := IsRegular.of_smooth f
   have : IsRegular Y := IsRegular.of_smooth g
   have : IsIntegral V := hT.isClosedPointTower.isIntegral
-    (f.nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
+    (f.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
   have : IsIntegral W := hU.isClosedPointTower.isIntegral
-    (g.nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
+    (g.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
   have := hT.isClosedPointTower.isModification_of_smoothOfRelativeDimension_two f
   have := hU.isClosedPointTower.isModification_of_smoothOfRelativeDimension_two g
   have hs (x : V) : x ∈ (D.comap T.toBase).support ↔ e.hom x ∈ (E.comap U.toBase).support := by

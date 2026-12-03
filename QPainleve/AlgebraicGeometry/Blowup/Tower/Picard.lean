@@ -178,7 +178,7 @@ theorem IsClosedPointTower.bijective_picardHom {k : Type u} [Field k] [PerfectFi
     let I := (W.fromSpecResidueField p).ker
     have : IsNoetherian W := S.isNoetherian
     have : IsIntegral W := hS.isIntegral
-      (f.nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
+      (f.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
     have : SmoothOfRelativeDimension 2 g := hS.smoothOfRelativeDimension f
     have : Smooth g := SmoothOfRelativeDimension.smooth 2 g
     have : IsRegular W := IsRegular.of_smooth g
@@ -190,7 +190,7 @@ theorem IsClosedPointTower.bijective_picardHom {k : Type u} [Field k] [PerfectFi
       IsRegular.uniqueFactorizationMonoid_stalk x
         (coheight_le_of_relativeDimensionLE_of_field (d := 2) g x)
     have : IsIntegral I.blowup := (hS.snoc p hp rfl).isIntegral
-      (f.nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
+      (f.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
     have : SmoothOfRelativeDimension 2 (I.blowupToBase ≫ g) := by
       rw [← Category.assoc, ← toBase_snoc]
       exact (hS.snoc p hp rfl).smoothOfRelativeDimension f

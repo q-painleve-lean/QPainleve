@@ -142,7 +142,7 @@ theorem isEffectiveCartier_strictTransform (hT : IsClosedPointTower X T)
   | @snoc d W S I hS p hp hI ih =>
     let g := S.toBase ≫ f
     have : IsIntegral W := hS.isIntegral
-      (f.nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
+      (f.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
     have : IsNoetherian W := S.isNoetherian
     have : SmoothOfRelativeDimension 2 g := hS.smoothOfRelativeDimension f
     have : Smooth g := SmoothOfRelativeDimension.smooth 2 g
@@ -164,7 +164,7 @@ theorem picardMarking_strictTransform (hT : IsClosedPointTower X T) (hD : D.IsEf
   | @snoc d W S I hS p hp hI ih =>
     let g := S.toBase ≫ f
     have : IsIntegral W := hS.isIntegral
-      (f.nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
+      (f.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
     have : IsNoetherian W := S.isNoetherian
     have : SmoothOfRelativeDimension 2 g := hS.smoothOfRelativeDimension f
     have : Smooth g := SmoothOfRelativeDimension.smooth 2 g
@@ -208,7 +208,7 @@ theorem picardHom_primeDivisorClass_pointBlowup
       f.uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
     letI : IsLocallyNoetherian (Iₚ).blowup := LocallyOfFiniteType.isLocallyNoetherian π
     letI : IsIntegral (Iₚ).blowup := (IsClosedPointTower.nil.snoc p hp rfl).isIntegral
-      (f.nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
+      (f.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
     letI : SmoothOfRelativeDimension 2 (π ≫ f) := by
       simpa only [toBase_snoc, toBase_nil, Category.comp_id] using
         (IsClosedPointTower.nil.snoc p hp rfl).smoothOfRelativeDimension f
@@ -220,7 +220,7 @@ theorem picardHom_primeDivisorClass_pointBlowup
   let := f.uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
   have : IsLocallyNoetherian (Iₚ).blowup := LocallyOfFiniteType.isLocallyNoetherian π
   have : IsIntegral (Iₚ).blowup := ht.isIntegral
-    (f.nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
+    (f.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
   have : SmoothOfRelativeDimension 2 (π ≫ f) := by
     simpa only [toBase_snoc, toBase_nil, Category.comp_id] using ht.smoothOfRelativeDimension f
   let := (π ≫ f).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two

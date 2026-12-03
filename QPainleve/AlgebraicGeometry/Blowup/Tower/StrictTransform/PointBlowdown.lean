@@ -100,7 +100,7 @@ theorem pullback_primeDivisorClass_pointBlowdown (f : X ⟶ Y) [f.IsOver S(k)]
   let hT : IsClosedPointTower Y T := .snoc .nil p hp rfl
   let : I.blowup.Over S(k) := ⟨I.blowupToBase ≫ g[k,Y]⟩
   let : IsIntegral I.blowup := hT.isIntegral
-    ((g[k,Y]).nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
+    ((g[k,Y]).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
   let : IsLocallyNoetherian I.blowup := LocallyOfFiniteType.isLocallyNoetherian I.blowupToBase
   let : SmoothOfRelativeDimension 2 g[k,I.blowup] := by
     have hg : g[k,I.blowup] = I.blowupToBase ≫ g[k,Y] := rfl

@@ -119,7 +119,7 @@ theorem exists_internal_minus_two_curve_iff (hT : IsNodalBoundaryTower D f₀ (�
   let : Y.Over (Spec (.of k)) := ⟨π ≫ f₀⟩
   have : IsNoetherian X := isNoetherian_of_finiteType f₀
   have : IsIntegral Y := hT.isClosedPointTower.isIntegral
-    ((f₀).nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
+    ((f₀).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
   have : SmoothOfRelativeDimension 2 (Y ↘ Spec (.of k)) :=
     hT.isClosedPointTower.smoothOfRelativeDimension f₀
   have : Smooth f₀ := SmoothOfRelativeDimension.smooth 2 f₀
@@ -168,7 +168,7 @@ theorem forall_realPrimeDivisorClass_self_ne_neg_two_iff
     letI : Y.Over (Spec (.of k)) := ⟨π ≫ f₀⟩
     letI : Y.IsProjectiveOver k := T.isProjectiveOver k
     letI : IsIntegral Y := hT.isClosedPointTower.isIntegral
-      ((f₀).nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
+      ((f₀).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
     letI : SmoothOfRelativeDimension 2 (Y ↘ Spec (.of k)) :=
       hT.isClosedPointTower.smoothOfRelativeDimension f₀
     (∀ p : CodimensionOnePoint Y, (p : Y) ∉ (D.comap π).support →
@@ -181,7 +181,7 @@ theorem forall_realPrimeDivisorClass_self_ne_neg_two_iff
   have : IsNoetherian X := isNoetherian_of_finiteType f₀
   have : Y.IsProjectiveOver k := T.isProjectiveOver k
   have : IsIntegral Y := hT.isClosedPointTower.isIntegral
-    ((f₀).nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
+    ((f₀).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
   have : SmoothOfRelativeDimension 2 (Y ↘ Spec (.of k)) :=
     hT.isClosedPointTower.smoothOfRelativeDimension f₀
   have : Scheme.IsRationalOver (Y ↘ Spec (.of k)) := hT.isClosedPointTower.isRationalOver f₀

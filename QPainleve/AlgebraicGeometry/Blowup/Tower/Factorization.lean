@@ -89,7 +89,7 @@ theorem exists_comp_pointBlowup_eq_of_mem_centre (f : X ⟶ Y) [IsModification f
     let sW := T.toBase ≫ sX
     have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian sX
     have : Nontrivial X :=
-      sX.nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide)
+      sX.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero
     have : IsModification T.toBase := hT.isModification
     have : IsModification (T.toBase ≫ f) := inferInstance
     have hcentre : q ∈ (T.toBase ≫ f).centre := by
@@ -141,7 +141,7 @@ private theorem exists_isClosedPointTower_factorization_of_ncard_le
     have : Smooth (V ↘ Spec (.of k)) := SmoothOfRelativeDimension.smooth 2 _
     have : IsRegular V := IsRegular.of_smooth (V ↘ Spec (.of k))
     have : IsIntegral V := hfirst.isIntegral
-      (sY.nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
+      (sY.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
     have : IsModification (g ≫ b) := hg.symm ▸ ‹IsModification f›
     have : g.IsOver (Spec (.of k)) := ⟨by
       rw [hsV, ← Category.assoc, hg, comp_over]⟩
@@ -210,7 +210,7 @@ theorem exists_common_pointBlowup_resolution
   obtain ⟨m, V, T, _, _, hT, _, g, ⟨hg, hga⟩, _⟩ :=
     a.toRationalMap.exists_isClosedPointTower_resolving (k := k)
   have : Nontrivial X :=
-    sX.nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide)
+    sX.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian sX
   have : IsModification g := hT.isModification_of_resolved_partialIso sX sY a g hg hga.symm
   let : V.Over (Spec (.of k)) := ⟨T.toBase ≫ sX⟩

@@ -54,7 +54,7 @@ theorem isNef_fst_of_isNef_picardHom (hT : IsClosedPointTower X T)
   let : IsNoetherian X := isNoetherian_of_finiteType f
   let : Y.Over S := ⟨T.toBase ≫ f⟩
   have : IsIntegral Y := hT.isIntegral
-    ((f).nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
+    ((f).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
   have : Y.IsProjectiveOver k := T.isProjectiveOver k
   have : SmoothOfRelativeDimension 2 (Y ↘ S) := hT.smoothOfRelativeDimension f
   have := (X ↘ S).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
@@ -66,7 +66,7 @@ theorem isNef_fst_of_isNef_picardHom (hT : IsClosedPointTower X T)
   let D := vanishingIdeal (X := X) ⟨closure {(p : X)}, isClosed_closure⟩
   have hD : D.IsEffectiveCartier := isEffectiveCartier_vanishingIdeal_closure_singleton p.property
   have hE := hT.isEffectiveCartier_totalTransform
-    ((f).nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide)) hD
+    ((f).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero) hD
   have h := classIntersectionNumber_nonneg_of_isNef_of_isEffectiveCartier k hY ha hE
   have hclass : primeDivisorClass p = (mk hD.toInvertibleSheaf)⁻¹ := primeDivisorClass_def p
   have hpair :=
@@ -86,7 +86,7 @@ theorem exceptionalCoeff_nonpos_of_isNef_picardHom (hT : IsClosedPointTower X T)
   let : IsNoetherian X := isNoetherian_of_finiteType f
   let : Y.Over S := ⟨T.toBase ≫ f⟩
   have : IsIntegral Y := hT.isIntegral
-    ((f).nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
+    ((f).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
   have : Y.IsProjectiveOver k := T.isProjectiveOver k
   have : SmoothOfRelativeDimension 2 (Y ↘ S) := hT.smoothOfRelativeDimension f
   have := (Y ↘ S).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
@@ -107,14 +107,14 @@ theorem neg_exceptionalCoeff_le_classIntersectionNumber_of_mem_support
   let : IsNoetherian X := isNoetherian_of_finiteType f
   let : Y.Over S := ⟨T.toBase ≫ f⟩
   have : IsIntegral Y := hT.isIntegral
-    ((f).nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
+    ((f).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
   have : Y.IsProjectiveOver k := T.isProjectiveOver k
   have : SmoothOfRelativeDimension 2 (Y ↘ S) := hT.smoothOfRelativeDimension f
   have := (Y ↘ S).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
   have hY := topologicalKrullDim_eq_of_smoothOfRelativeDimension (Y ↘ S) (n := 2)
   obtain ⟨E, hE, hExc, hle⟩ := hT.exists_isEffectiveCartier_exceptionalClass f j
   have hTotal := hT.isEffectiveCartier_totalTransform
-    ((f).nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide)) hD
+    ((f).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero) hD
   obtain ⟨R, hR, hProd⟩ := (hTotal.le_iff_exists_eq_mul hE.locallyPrincipal).mp (hle D hj)
   have hClass := (mk_toInvertibleSheaf_congr hTotal
     (TauCeti.isEffectiveCartier_mul hR hE) hProd).trans (mk_toInvertibleSheaf_mul hR hE)

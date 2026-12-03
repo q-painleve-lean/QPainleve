@@ -532,7 +532,7 @@ private theorem exists_logarithmicBoundaryTower_of_totalTransform_le_ramificatio
       let : Y.Over (Spec (.of k)) := ⟨s⟩
       have : SmoothOfRelativeDimension 2 (Y ↘ Spec (.of k)) := hT.smoothOfRelativeDimension _
       have : IsIntegral Y := hT.isIntegral
-        ((X ↘ Spec (.of k)).nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
+        ((X ↘ Spec (.of k)).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
       have : IsNoetherian Y := T.isNoetherian
       have : QuasiCompact (Y ↘ Spec (.of k)) := inferInstance
       have hs : Y ↘ Spec (.of k) = T.toBase ≫ X ↘ Spec (.of k) := rfl
