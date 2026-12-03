@@ -39,6 +39,7 @@ variable (R : Type u) [CommRing R] [IsDomain R] [IsNoetherianRing R] (Φ : Fan i
 
 /-- The image of any point of the base under the distinguished section of a cone lies on
 a ray divisor exactly when the ray is a face of the cone. -/
+@[simp]
 theorem distinguishedPoint_mem_support_rayDivisor_iff
     (σ : Φ.cones) (ρ : Φ.Ray) (p : Spec (.of R)) :
     Φ.distinguishedSection (R := R) σ p ∈ (Φ.rayDivisorIdeal R hΦ ρ).support ↔ ρ.toCone ≤ σ := by
@@ -91,30 +92,40 @@ private theorem isRegularLocalRing_stalk_rayDivisor (x : (D).subscheme) :
     by_contra h
     rw [Φ.comap_rayDivisorIdeal_eq_top R hΦ ρ σ h, support_top] at hyD
     exact hyD
+  let X := affineChart R Φ.lattice σ.val
+  let J := (D).comap j
+  let U : X.affineOpens := ⟨⊤, isAffineOpen_top X⟩
+  have hxRange : x ∈ Set.range (Limits.pullback.snd j (D).subschemeι) := by
+    rw [Scheme.Pullback.range_snd]
+    exact ⟨y, hy⟩
+  obtain ⟨z, hz⟩ := hxRange
+  let e := (D).comapIso j
+  let t := e.inv z
+  have : IsOpenImmersion (J.subschemeCover.f U) := J.subschemeCover.map_prop U
+  have ht : t ∈ Set.range (J.subschemeCover.f U) := by
+    rw [← Scheme.Hom.coe_opensRange, J.opensRange_subschemeCover_map]
+    exact (J.subschemeι.mem_preimage).mpr (Opens.mem_top _)
+  obtain ⟨a, ha⟩ := ht
+  let g := J.subschemeCover.f U ≫ e.hom ≫ Limits.pullback.snd j (D).subschemeι
+  have : IsOpenImmersion g := inferInstanceAs (IsOpenImmersion (_ ≫ _ ≫ _))
+  have hg : g a = x := by
+    calc
+      g a = (e.inv ≫ e.hom ≫ Limits.pullback.snd j (D).subschemeι) z := by
+        simp only [g, Scheme.Hom.comp_apply, ha, t]
+      _ = x := by rw [Iso.inv_hom_id_assoc, hz]
   let hσ := Φ.isToricCone σ.property
   let I := rayChartIdeal Φ.lattice hσ (ρ.toToricRay Φ σ hρ) R
-  let q := Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk I))
-  have : IsClosedImmersion q := IsClosedImmersion.spec_of_surjective
-    _ Ideal.Quotient.mk_surjective
-  have hker : q.ker = (D).comap j := by
-    rw [Φ.comap_rayDivisorIdeal_eq_ofIdealTop R hΦ ρ σ hρ, Scheme.Hom.ker_Spec_map]
-    simp [I]
-  let e := asIso q.toImage ≪≫ eqToIso (congrArg subscheme hker) ≪≫ (D).comapIso j
-  let g := e.hom ≫ Limits.pullback.snd j (D).subschemeι
-  have hg : g ≫ (D).subschemeι = q ≫ j := by
-    dsimp only [g, e, Iso.trans_hom, eqToIso.hom]
-    rw [Category.assoc, ← Limits.pullback.condition, ← Category.assoc]
-    simp only [Category.assoc, comapIso_hom_fst_assoc,
-      ← eqToHom_naturality_assoc Scheme.IdealSheafData.subschemeι hker]
-    simp
-  have hyq : y ∈ Set.range q := by rwa [← hker, q.support_ker,
-    q.isClosedEmbedding.isClosed_range.closure_eq] at hyD
-  obtain ⟨z, hz⟩ := hyq
-  have hx : g z = x := (D).subschemeι.isClosedEmbedding.injective (by
-    rw [← Scheme.Hom.comp_apply, hg, Scheme.Hom.comp_apply, hz, hy])
+  let γ := (Scheme.ΓSpecIso (.of (affineChartRing R Φ.lattice σ.val))).commRingCatIsoToRingEquiv
+  have hI : J.ideal U = I.map γ.symm.toRingHom := by
+    change (equivOfIsAffine (X := X)) ((D).comap j) = _
+    rw [Φ.comap_rayDivisorIdeal_eq_ofIdealTop R hΦ ρ σ hρ]
+    exact (equivOfIsAffine (X := X)).apply_symm_apply _
   have := ((isRegular_iff.mp hΦ) σ.val σ.property).isRegularRing_quotient_rayChartIdeal
     Φ.lattice hσ (ρ.toToricRay Φ σ hρ) R
-  exact hx ▸ (isRegularLocalRing_stalk_iff_of_isOpenImmersion g z).mpr inferInstance
+  have : IsRegularRing (J.subschemeCover.X U) := by
+    change IsRegularRing (Γ(X, U) ⧸ J.ideal U)
+    exact IsRegularRing.of_ringEquiv (Ideal.quotientEquiv I (J.ideal U) γ.symm hI)
+  exact hg ▸ (isRegularLocalRing_stalk_iff_of_isOpenImmersion g a).mpr inferInstance
 
 /-- Over a regular domain, every ray divisor of a regular fan is a regular scheme. -/
 theorem isRegular_rayDivisor (Φ : Fan i) (hΦ : Φ.IsRegular) (ρ : Φ.Ray) :
@@ -134,8 +145,7 @@ theorem stalkOrder_rayDivisor_le_one (R : Type u) [CommRing R] [IsDomain R] [IsN
   · let hσ := Φ.isToricCone σ.property
     let r := ρ.toToricRay Φ σ h
     obtain ⟨l, b, hb⟩ := (isRegular_iff.mp hΦ _ σ.property).exists_basis_sum
-    let g := (Scheme.ΓSpecIso (.of (affineChartRing R Φ.lattice σ.val))).commRingCatIsoToRingEquiv
-    let e := g.trans (affineChartRingEquivMvPolynomial Φ.lattice hσ hb R).toRingEquiv
+    let e := affineChartSectionsEquivMvPolynomial Φ.lattice hσ hb R
     let X := affineChart R Φ.lattice σ.val
     let E := (equivOfIsAffine (X := X)).toRingEquiv
     rw [Φ.comap_rayDivisorIdeal_eq_ofIdealTop R hΦ ρ σ h,
@@ -151,6 +161,7 @@ theorem stalkOrder_rayDivisor_le_one (R : Type u) [CommRing R] [IsDomain R] [IsN
 open Classical in
 /-- Over a Noetherian domain a ray divisor has multiplicity one at each point of the
 distinguished section of a cone containing the ray, and multiplicity zero otherwise. -/
+@[simp]
 theorem stalkOrder_rayDivisor_distinguishedPoint (R : Type u) [CommRing R] [IsDomain R]
     [IsNoetherianRing R] (hΦ : Φ.IsRegular)
     (σ : Φ.cones) (ρ : Φ.Ray) (z : Spec (.of R)) :

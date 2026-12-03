@@ -42,16 +42,16 @@ theorem functionFieldMap_SpecMap_algebraMap {R S : CommRingCat.{u}} [IsDomain R]
     Spec.map_inj] at h
   exact ConcreteCategory.congr_hom h x
 
-/-- A dominant morphism inducing an isomorphism of function fields preserves the exact
-constant field of the target. -/
+/-- A dominant morphism inducing an isomorphism of function fields preserves integral
+closedness of the base ring in the target function field. -/
 theorem isIntegrallyClosedIn_functionField_of_isIso_functionFieldMap
-    {k : Type u} [Field k] {W X : Scheme.{u}} [IsIntegral W] [IsIntegral X]
-    [W.Over (Spec (.of k))] [X.Over (Spec (.of k))]
-    (f : W ⟶ X) [f.IsOver (Spec (.of k))]
-    [IsDominant f] [IsIso f.functionFieldMap] (hX : IsIntegrallyClosedIn k X.functionField) :
-    IsIntegrallyClosedIn k W.functionField :=
-  hX.of_ringEquiv (RingEquiv.refl k) f.functionFieldEquiv (fun c ↦ by
+    {R : Type u} [CommRing R] {W X : Scheme.{u}} [IsIntegral W] [IsIntegral X]
+    [W.Over (Spec (.of R))] [X.Over (Spec (.of R))]
+    (f : W ⟶ X) [f.IsOver (Spec (.of R))]
+    [IsDominant f] [IsIso f.functionFieldMap] (hX : IsIntegrallyClosedIn R X.functionField) :
+    IsIntegrallyClosedIn R W.functionField :=
+  hX.of_ringEquiv (RingEquiv.refl R) f.functionFieldEquiv (fun c ↦ by
     simpa only [functionFieldEquiv_apply, RingEquiv.refl_apply] using
-      f.functionFieldMap_algebraMap k c)
+      f.functionFieldMap_algebraMap R c)
 
 end AlgebraicGeometry.Scheme.Hom

@@ -5,8 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.AlgebraicGeometry.IdealSheaf.Over
 public import QPainleve.Geometry.Toric.BaseChange.FunctionField
-public import TauCeti.AlgebraicGeometry.IdealSheaf.Over
 public import QPainleve.Geometry.Toric.Fan.Boundary.Ray.GenericPoint
 public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Basic
 public import TauCeti.AlgebraicGeometry.IdealSheaf.VanishingIdeal
@@ -42,22 +42,23 @@ variable (R : Type u) [CommRing R] {N : Type u} {V : Type*} [AddCommGroup N]
 
 /-- The reduced closed complement of the zero-cone chart. -/
 def toricBoundaryIdeal (h₀ : Nonempty Φ.cones) : (Φ.finiteFanScheme R).IdealSheafData :=
-  let σ : Φ.cones := ⟨⊥, Φ.bot_mem h₀.some.property⟩
-  vanishingIdeal ⟨(Set.range (Φ.affineChartι R σ))ᶜ,
-    (Φ.affineChartι R σ).isOpenEmbedding.isOpen_range.isClosed_compl⟩
+  letI := h₀
+  vanishingIdeal ⟨(Set.range (Φ.zeroConeChartι R))ᶜ,
+    (Φ.zeroConeChartι R).isOpenEmbedding.isOpen_range.isClosed_compl⟩
 
 /-- The boundary ideal is the vanishing ideal of the complement of the zero-cone chart. -/
 theorem toricBoundaryIdeal_def (h₀ : Nonempty Φ.cones) :
-    let σ : Φ.cones := ⟨⊥, Φ.bot_mem h₀.some.property⟩
-    Φ.toricBoundaryIdeal R h₀ = vanishingIdeal ⟨(Set.range (Φ.affineChartι R σ))ᶜ,
-      (Φ.affineChartι R σ).isOpenEmbedding.isOpen_range.isClosed_compl⟩ :=
+    letI := h₀
+    Φ.toricBoundaryIdeal R h₀ = vanishingIdeal ⟨(Set.range (Φ.zeroConeChartι R))ᶜ,
+      (Φ.zeroConeChartι R).isOpenEmbedding.isOpen_range.isClosed_compl⟩ :=
   (rfl)
 
 /-- The support of the boundary is the complement of the dense torus. -/
 @[simp]
 theorem support_toricBoundaryIdeal (h₀ : Nonempty Φ.cones) :
+    letI := h₀
     ((Φ.toricBoundaryIdeal R h₀).support : Set (Φ.finiteFanScheme R)) =
-      (Set.range (Φ.affineChartι R ⟨⊥, Φ.bot_mem h₀.some.property⟩))ᶜ := by
+      (Set.range (Φ.zeroConeChartι R))ᶜ := by
   rw [toricBoundaryIdeal, coe_support_vanishingIdeal]
   rfl
 
@@ -68,19 +69,15 @@ instance isReduced_toricBoundary (h₀ : Nonempty Φ.cones) :
   dsimp only
   infer_instance
 
-/-- The reduced toric boundary is locally of finite presentation over a Noetherian ring. -/
-instance locallyOfFinitePresentation_toricBoundary [IsNoetherianRing R] [h₀ : Nonempty Φ.cones] :
-    LocallyOfFinitePresentation ((Φ.toricBoundaryIdeal R h₀).subscheme ↘ Spec (.of R)) := by
-  rw [over_eq_subschemeι_comp, Φ.finiteFanScheme_over R]
-  infer_instance
-
 /-- A nonzero cone's distinguished section over a field lies in the toric boundary. -/
 theorem toricBoundaryIdeal_le_ker_distinguishedSection (k : Type u) [Field k]
     (σ : Φ.cones) (h₀ : σ.val ≠ ⊥) :
     Φ.toricBoundaryIdeal k ⟨σ⟩ ≤ (Φ.distinguishedSection (R := k) σ).ker := by
+  let : Nonempty Φ.cones := ⟨σ⟩
   rw [toricBoundaryIdeal_def]
   apply vanishingIdeal_le_ker_of_range_subset
   rintro _ ⟨x, rfl⟩ hx
+  rw [Φ.zeroConeChartι_def k (Φ.bot_mem σ.property)] at hx
   have hle := (Φ.distinguishedSection_mem_range_affineChartι_iff (R := k) σ
     ⟨⊥, Φ.bot_mem σ.property⟩ x).mp hx
   exact h₀ (le_bot_iff.mp hle)
@@ -116,7 +113,8 @@ theorem support_toricBoundaryIdeal_eq_iUnion_closure (h₀ : Nonempty Φ.cones) 
     ((Φ.toricBoundaryIdeal R h₀).support : Set (Φ.finiteFanScheme R)) =
       ⋃ ρ : Φ.Ray, closure {(Φ.rayBoundaryChartPoint (R := R) hΦ ρ).val} := by
   rw [support_toricBoundaryIdeal]
-  exact Φ.compl_range_zeroChart_eq_iUnion_closure hΦ (Φ.bot_mem h₀.some.property)
+  let := h₀
+  exact Φ.compl_range_zeroChart_eq_iUnion_closure hΦ
 
 /-- An automorphism preserves a ray divisor exactly when it fixes its generic point. -/
 theorem comap_rayDivisorIdeal_eq_iff (e : (Φ.finiteFanScheme R) ≅ (Φ.finiteFanScheme R))
@@ -182,8 +180,7 @@ theorem isEffectiveCartier_rayDivisorIdeal (ρ : Φ.Ray) :
   · let hσ := Φ.isToricCone σ.property
     obtain ⟨l, b, hb⟩ := (isRegular_iff.mp hΦ _ σ.property).exists_basis_sum
     let r := ρ.toToricRay Φ σ h
-    let g := (Scheme.ΓSpecIso (.of (affineChartRing R Φ.lattice σ.val))).commRingCatIsoToRingEquiv
-    let e := g.trans (affineChartRingEquivMvPolynomial Φ.lattice hσ hb R).toRingEquiv
+    let e := affineChartSectionsEquivMvPolynomial Φ.lattice hσ hb R
     refine ⟨e.symm (_root_.MvPolynomial.X r), (TauCeti.isSMulRegular_map_iff e.symm _).mpr
       _root_.MvPolynomial.isRegular_X.isSMulRegular, ?_⟩
     rw [Φ.comap_rayDivisorIdeal_eq_ofIdealTop R hΦ ρ σ h,
@@ -218,8 +215,7 @@ private theorem radical_comap_prod_rayDivisorIdeal [Fintype Φ.Ray] (σ : Φ.con
   let j := Φ.affineChartι R σ
   let hσ := Φ.isToricCone σ.property
   obtain ⟨l, b, hb⟩ := (isRegular_iff.mp hΦ _ σ.property).exists_basis_sum
-  let g := (Scheme.ΓSpecIso (.of (affineChartRing R Φ.lattice σ.val))).commRingCatIsoToRingEquiv
-  let e := g.trans (affineChartRingEquivMvPolynomial Φ.lattice hσ hb R).toRingEquiv
+  let e := affineChartSectionsEquivMvPolynomial Φ.lattice hσ hb R
   let : Fintype (ToricRay σ.val) := Fintype.ofEquiv _ (Φ.rayEquiv σ)
   let a := ∏ r : ToricRay σ.val, _root_.MvPolynomial.X
     (R := AddMonoidAlgebra R (Fin l →₀ ℤ)) r

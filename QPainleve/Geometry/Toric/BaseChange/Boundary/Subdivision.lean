@@ -37,9 +37,16 @@ variable (R : Type u) [CommRing R] {N : Type u} {V : Type*} [AddCommGroup N]
 theorem radical_comap_toricBoundaryIdeal :
     ((Ψ.toricBoundaryIdeal R hΨ).comap (h.toFanHom.finiteFanSchemeHom R)).radical =
       Φ.toricBoundaryIdeal R hΦ := by
+  let := hΦ
+  let := hΨ
   rw [Ψ.toricBoundaryIdeal_def R hΨ, Φ.toricBoundaryIdeal_def R hΦ, radical_comap_vanishingIdeal]
-  exact congrArg vanishingIdeal (Closeds.ext (congrArg (·ᶜ) (h.preimage_range_affineChartι R
-    (Φ.bot_mem hΦ.some.property) (Ψ.bot_mem hΨ.some.property))))
+  apply congrArg vanishingIdeal
+  apply Closeds.ext
+  rw [Closeds.coe_preimage, Closeds.coe_mk, Closeds.coe_mk, Set.preimage_compl]
+  apply congrArg (·ᶜ)
+  rw [Φ.zeroConeChartι_def R (Φ.bot_mem hΦ.some.property),
+    Ψ.zeroConeChartι_def R (Ψ.bot_mem hΨ.some.property)]
+  exact h.preimage_range_affineChartι R _ _
 
 /-- An isomorphism over a subdivision identifies the reduced inverse image of the
 original toric boundary with the boundary of the subdividing fan. -/

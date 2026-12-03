@@ -99,19 +99,16 @@ theorem rayChartDivisorToPicard_apply (hΦ : Φ.IsRegular) [Fintype Φ.Ray] (a :
 theorem rayChartDivisorToPicard_surjective (hΦ : Φ.IsRegular) :
     Function.Surjective (Φ.rayChartDivisorToPicard R hΦ) := by
   have := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := R) hΦ
-  let hbot := Φ.bot_mem h₀.some.property
   have := (isRegularCone_bot Φ.lattice).subsingleton_lineBundleClass_affineChart Φ.lattice R
   exact LineBundleClass.surjective_weilToLineBundleClassHom_of_complement
-    (Φ.affineChartι R ⟨⊥, hbot⟩) (Φ.rayBoundaryChartPoint (R := R) hΦ)
-    (Φ.range_rayBoundaryChartPoint (R := R) hΦ hbot)
+    (Φ.zeroConeChartι R) (Φ.rayBoundaryChartPoint (R := R) hΦ)
+    (Φ.range_rayBoundaryChartPoint (R := R) hΦ)
 
 section Principal
 
 local notation "𝒳" => (Φ.finiteFanScheme R)
-local notation "botCone" =>
-  (Subtype.mk (⊥ : PointedCone ℝ V) (Φ.bot_mem h₀.some.property) : Φ.cones)
 local notation "𝕋" => (affineChart R Φ.lattice (⊥ : PointedCone ℝ V))
-local notation "zeroChart" => (Φ.affineChartι R botCone)
+local notation "zeroChart" => Φ.zeroConeChartι R
 
 local instance : IsLocallyNoetherian 𝕋 := isLocallyNoetherian_of_isOpenImmersion zeroChart
 
@@ -131,8 +128,7 @@ theorem rayChartDivisorToWeilDivisor_characterToRayDivisor (hΦ : Φ.IsRegular) 
       Φ.ord_rayBoundaryChartPoint_character R hΦ]
   · rw [Φ.coeff_rayChartDivisorToWeilDivisor_of_notMem_range R hΦ _ hx]
     apply (Φ.ord_functionFieldCharacter_eq_zero_of_mem_range_zeroChart R m ?_).symm
-    simpa [Φ.zeroConeChartι_def R (Subtype.property botCone),
-      Φ.range_rayBoundaryChartPoint (R := R) hΦ (Subtype.property botCone)] using hx
+    simpa [Φ.range_rayBoundaryChartPoint (R := R) hΦ] using hx
 
 /-- The character divisor map and the boundary class map are exact. -/
 theorem exact_characterToRayDivisor_rayChartDivisorToPicard (hΦ : Φ.IsRegular) :
@@ -140,15 +136,14 @@ theorem exact_characterToRayDivisor_rayChartDivisorToPicard (hΦ : Φ.IsRegular)
   have := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := R) hΦ
   refine LineBundleClass.exact_weilToLineBundleClassHom_of_complement zeroChart
     (Φ.rayBoundaryChartPoint (R := R) hΦ) (Φ.rayBoundaryChartPoint_injective (R := R) hΦ)
-    (Φ.range_rayBoundaryChartPoint (R := R) hΦ (Φ.bot_mem h₀.some.property))
+    (Φ.range_rayBoundaryChartPoint (R := R) hΦ)
     Φ.characterToRayDivisor ?_ ?_
   · intro m
     rw [WeilDivisor.OrderSystem.mem_principalSubgroup]
     exact ⟨Additive.ofMul ((Φ.functionFieldCharacter R).toHomUnits (ofAdd m)),
         (Φ.rayChartDivisorToWeilDivisor_characterToRayDivisor R hΦ m).symm⟩
   · intro f hzero
-    obtain ⟨c, m, hfm⟩ := Φ.exists_eq_unit_mul_functionFieldCharacter R f (by
-      simpa only [Φ.zeroConeChartι_def R (Subtype.property botCone)] using hzero)
+    obtain ⟨c, m, hfm⟩ := Φ.exists_eq_unit_mul_functionFieldCharacter R f hzero
     exact ⟨m, fun ρ ↦ by
       rw [hfm, Φ.ord_rayBoundaryChartPoint_mul_character R hΦ ρ c c.ne_zero,
         Φ.characterToRayDivisor_apply]⟩

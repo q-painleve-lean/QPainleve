@@ -7,7 +7,6 @@ module
 
 public import QPainleve.Geometry.Toric.BaseChange.Boundary.RayDivisor
 
-import QPainleve.AlgebraicGeometry.IdealSheaf.VanishingIdeal
 import TauCeti.Topology.NoetherianSpace.Decomposition
 
 /-!
@@ -42,14 +41,8 @@ local notation "D" => Φ.toricBoundaryIdeal R inferInstance
 
 /-- The reduced ray divisor is a closed subscheme of the reduced toric boundary. -/
 theorem toricBoundaryIdeal_le_rayDivisorIdeal : D ≤ Φ.rayDivisorIdeal R hΦ ρ := by
-  have : IsReduced (Φ.rayDivisorIdeal R hΦ ρ).subscheme := by
-    rw [rayDivisorIdeal_def R]
-    infer_instance
-  rw [toricBoundaryIdeal_def R, ← ker_subschemeι (Φ.rayDivisorIdeal R hΦ ρ)]
-  apply vanishingIdeal_le_ker_of_range_subset
-  rw [range_subschemeι, coe_support_rayDivisorIdeal R]
-  rw [Closeds.coe_mk, ← Φ.support_toricBoundaryIdeal R inferInstance,
-    Φ.support_toricBoundaryIdeal_eq_iUnion_closure R hΦ inferInstance]
+  rw [rayDivisorIdeal_def R, ← le_support_iff_le_vanishingIdeal, ← SetLike.coe_subset_coe,
+    Closeds.coe_mk, Φ.support_toricBoundaryIdeal_eq_iUnion_closure R hΦ]
   exact Set.subset_iUnion (fun r : Φ.Ray ↦ closure {(Φ.rayBoundaryChartPoint (R := R) hΦ r).val}) ρ
 
 /-- The closed immersion of a reduced ray component into the reduced toric boundary. -/
@@ -71,21 +64,29 @@ instance Ray.isClosedImmersion_rayDivisorToBoundary :
     IsClosedImmersion (ρ.rayDivisorToBoundary R hΦ) :=
   inferInstanceAs (IsClosedImmersion (inclusion (toricBoundaryIdeal_le_rayDivisorIdeal R ρ hΦ)))
 
+/-- The ambient image of a ray component is the support of its ray divisor. -/
+private theorem Ray.image_range_rayDivisorToBoundary_subschemeι :
+    (D).subschemeι '' Set.range (ρ.rayDivisorToBoundary R hΦ) =
+      ((Φ.rayDivisorIdeal R hΦ ρ).support : Set (Φ.finiteFanScheme R)) := by
+  rw [← Set.range_comp]
+  -- The underlying map of a composite of schemes is the composite of the underlying maps.
+  change Set.range (ρ.rayDivisorToBoundary R hΦ ≫ (D).subschemeι) = _
+  rw [ρ.rayDivisorToBoundary_subschemeι R hΦ, range_subschemeι]
+
+/-- A boundary point is on a ray component exactly when its ambient point is on the ray divisor. -/
+theorem Ray.mem_range_rayDivisorToBoundary_iff (x : (D).subscheme) :
+    x ∈ Set.range (ρ.rayDivisorToBoundary R hΦ) ↔
+      (D).subschemeι x ∈ ((Φ.rayDivisorIdeal R hΦ ρ).support : Set (Φ.finiteFanScheme R)) := by
+  rw [← ρ.image_range_rayDivisorToBoundary_subschemeι R hΦ]
+  exact ((D).subschemeι.isClosedEmbedding.injective.mem_set_image).symm
+
 /-- The closed ray components cover the reduced toric boundary. -/
 theorem iUnion_range_rayDivisorToBoundary :
     ⋃ ρ : Φ.Ray, Set.range (ρ.rayDivisorToBoundary R hΦ) = Set.univ := by
-  apply Set.eq_univ_of_forall
-  intro x
-  have hx : (D).subschemeι x ∈ ((D).support : Set (Φ.finiteFanScheme R)) := by
-    rw [← range_subschemeι]
-    exact Set.mem_range_self _
-  rw [Φ.support_toricBoundaryIdeal_eq_iUnion_closure R hΦ, Set.mem_iUnion] at hx
-  obtain ⟨ρ, hρ⟩ := hx
-  rw [← Φ.coe_support_rayDivisorIdeal R hΦ, ← range_subschemeι] at hρ
-  obtain ⟨y, hy⟩ := hρ
-  apply Set.mem_iUnion.mpr
-  refine ⟨ρ, y, (D).subschemeι.isClosedEmbedding.injective ?_⟩
-  simpa only [← Scheme.Hom.comp_apply, Ray.rayDivisorToBoundary_subschemeι] using hy
+  apply Set.image_injective.mpr (D).subschemeι.isClosedEmbedding.injective
+  simp only [Set.image_iUnion, Ray.image_range_rayDivisorToBoundary_subschemeι,
+    coe_support_rayDivisorIdeal, Set.image_univ, range_subschemeι]
+  exact (Φ.support_toricBoundaryIdeal_eq_iUnion_closure R hΦ inferInstance).symm
 
 end NonemptyFan
 
@@ -98,22 +99,18 @@ local notation "boundary" => Φ.toricBoundaryIdeal R inferInstance
 theorem range_rayDivisorToBoundary_subset_iff (ρ τ : Φ.Ray) :
     Set.range (ρ.rayDivisorToBoundary R hΦ) ⊆ Set.range (τ.rayDivisorToBoundary R hΦ) ↔
       ρ = τ := by
-  refine ⟨fun h ↦ ?_, fun h ↦ h ▸ Set.Subset.rfl⟩
-  let η := genericPoint (Spec (.of R))
-  have hp : Φ.distinguishedSection (R := R) ρ.toCone η ∈
-      ((Φ.rayDivisorIdeal R hΦ ρ).support : Set _) :=
-    (Φ.distinguishedPoint_mem_support_rayDivisor_iff R hΦ ρ.toCone ρ η).2 le_rfl
-  obtain ⟨x, hx⟩ := (range_subschemeι (Φ.rayDivisorIdeal R hΦ ρ)).symm ▸ hp
-  obtain ⟨y, hy⟩ := h (Set.mem_range_self x)
-  have hy' := congrArg (boundary).subschemeι hy
-  simp only [← Scheme.Hom.comp_apply, Ray.rayDivisorToBoundary_subschemeι] at hy'
-  have hτ : Φ.distinguishedSection (R := R) ρ.toCone η ∈
-      ((Φ.rayDivisorIdeal R hΦ τ).support : Set _) :=
-    range_subschemeι (Φ.rayDivisorIdeal R hΦ τ) ▸ Set.mem_range.mpr ⟨y, hy'.trans hx⟩
-  apply Ray.primitiveGenerator_injective
-  exact (τ.primitiveGenerator_eq_of_toCone_le_hull ρ.toCone_eq_hull_primitiveGenerator
-    ρ.primitiveGenerator_isPrimitive
-    ((Φ.distinguishedPoint_mem_support_rayDivisor_iff R hΦ ρ.toCone τ η).1 hτ)).symm
+  rw [← Set.image_subset_image_iff (boundary).subschemeι.isClosedEmbedding.injective,
+    ρ.image_range_rayDivisorToBoundary_subschemeι R hΦ,
+    τ.image_range_rayDivisorToBoundary_subschemeι R hΦ,
+    Φ.coe_support_rayDivisorIdeal R hΦ, Φ.coe_support_rayDivisorIdeal R hΦ]
+  constructor
+  · intro h
+    have hs : (Φ.rayBoundaryChartPoint (R := R) hΦ τ).val ⤳
+        (Φ.rayBoundaryChartPoint (R := R) hΦ ρ).val :=
+      specializes_iff_mem_closure.mpr (h (subset_closure (Set.mem_singleton _)))
+    exact Φ.rayBoundaryChartPoint_injective hΦ (CodimensionOnePoint.eq_of_specializes hs).symm
+  · rintro rfl
+    exact Set.Subset.rfl
 
 /-- The irreducible components of the reduced boundary are exactly the images of the
 ray divisors. -/
@@ -157,37 +154,28 @@ theorem coe_rayEquivIrreducibleComponentsToricBoundary (ρ : Φ.Ray) :
   rfl
 
 /-- The images of two boundary ray divisors meet exactly when both rays lie in a common cone. -/
+@[simp]
 theorem range_rayDivisorToBoundary_inter_nonempty_iff (ρ τ : Φ.Ray) :
     (Set.range (ρ.rayDivisorToBoundary R hΦ) ∩
       Set.range (τ.rayDivisorToBoundary R hΦ)).Nonempty ↔
       ∃ σ : Φ.cones, ρ.toCone ≤ σ ∧ τ.toCone ≤ σ := by
+  rw [← Set.image_nonempty (f := (boundary).subschemeι),
+    Set.image_inter (boundary).subschemeι.isClosedEmbedding.injective,
+    ρ.image_range_rayDivisorToBoundary_subschemeι R hΦ,
+    τ.image_range_rayDivisorToBoundary_subschemeι R hΦ]
   constructor
   · rintro ⟨x, hx, hy⟩
     by_contra hn
-    have himage (r : Φ.Ray) (hr : x ∈ Set.range (r.rayDivisorToBoundary R hΦ)) :
-        (boundary).subschemeι x ∈ ((Φ.rayDivisorIdeal R hΦ r).support : Set _) := by
-      obtain ⟨y, rfl⟩ := hr
-      rw [← Scheme.Hom.comp_apply, Ray.rayDivisorToBoundary_subschemeι, ← range_subschemeι]
-      exact Set.mem_range_self y
-    have hempty := Φ.sup_rayDivisorIdeal_eq_top R hΦ hn
-    have hx' : (boundary).subschemeι x ∈
-        ((Φ.rayDivisorIdeal R hΦ ρ ⊔ Φ.rayDivisorIdeal R hΦ τ).support : Set _) := by
+    have hx' : x ∈ ((Φ.rayDivisorIdeal R hΦ ρ ⊔ Φ.rayDivisorIdeal R hΦ τ).support : Set _) := by
       rw [support_sup, Closeds.coe_inf]
-      exact ⟨himage ρ hx, himage τ hy⟩
-    rw [hempty, support_top] at hx'
+      exact ⟨hx, hy⟩
+    rw [Φ.sup_rayDivisorIdeal_eq_top R hΦ hn, support_top] at hx'
     exact hx'
   · rintro ⟨σ, hρ, hτ⟩
     let η := genericPoint (Spec (.of R))
-    let p := Φ.distinguishedSection (R := R) σ η
-    have hp : p ∈ ((Φ.rayDivisorIdeal R hΦ ρ).support : Set (Φ.finiteFanScheme R)) :=
-      (Φ.distinguishedPoint_mem_support_rayDivisor_iff R hΦ σ ρ η).mpr hρ
-    have hq : p ∈ ((Φ.rayDivisorIdeal R hΦ τ).support : Set (Φ.finiteFanScheme R)) :=
-      (Φ.distinguishedPoint_mem_support_rayDivisor_iff R hΦ σ τ η).mpr hτ
-    obtain ⟨x, hx⟩ := (range_subschemeι (Φ.rayDivisorIdeal R hΦ ρ)).symm ▸ hp
-    obtain ⟨y, hy⟩ := (range_subschemeι (Φ.rayDivisorIdeal R hΦ τ)).symm ▸ hq
-    refine ⟨ρ.rayDivisorToBoundary R hΦ x, Set.mem_range_self _, y, ?_⟩
-    apply (boundary).subschemeι.isClosedEmbedding.injective
-    simpa only [← Scheme.Hom.comp_apply, Ray.rayDivisorToBoundary_subschemeι] using hy.trans hx.symm
+    exact ⟨Φ.distinguishedSection (R := R) σ η,
+      (Φ.distinguishedPoint_mem_support_rayDivisor_iff R hΦ σ ρ η).mpr hρ,
+      (Φ.distinguishedPoint_mem_support_rayDivisor_iff R hΦ σ τ η).mpr hτ⟩
 
 end Domain
 

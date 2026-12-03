@@ -298,18 +298,12 @@ theorem functionFieldMap_finiteFanSchemeHom_character (f : FanHom Φ Ψ)
     [IsDominant (f.finiteFanSchemeHom R)] (m : N' →+ ℤ) :
     (f.finiteFanSchemeHom R).functionFieldMap (Ψ.functionFieldCharacter R (ofAdd m)) =
       Φ.functionFieldCharacter R (ofAdd (m.comp f.latticeMap)) := by
-  let hσ := Φ.bot_mem (inferInstance : Nonempty Φ.cones).some.property
-  let hτ := Ψ.bot_mem (inferInstance : Nonempty Ψ.cones).some.property
-  let σ : Φ.cones := ⟨⊥, hσ⟩
-  let τ : Ψ.cones := ⟨⊥, hτ⟩
-  let hmaps : Set.MapsTo f.realMap (σ.val : Set V) (τ.val : Set V') := by
-    simp [σ, τ, Set.MapsTo]
+  let hmaps := f.realMap.mapsTo_bot_pointedCone
   let d := dualSemigroupMap Φ.lattice Ψ.lattice f.latticeMap f.realMap f.map_lattice hmaps
   let a := CommRingCat.ofHom (AddMonoidAlgebra.mapDomainAlgHom R R d).toRingHom
   have hcomp : Φ.zeroConeChartι R ≫ f.finiteFanSchemeHom R =
       Spec.map a ≫ Ψ.zeroConeChartι R := by
-    rw [Φ.zeroConeChartι_def R hσ, Ψ.zeroConeChartι_def R hτ,
-      f.affineChartι_comp_finiteFanSchemeHom R σ τ hmaps, affineChartMap_def]
+    rw [f.zeroConeChartι_comp_finiteFanSchemeHom R, affineChartMap_def]
   have : IsDominant (Spec.map a) := by
     have : IsDominant (Spec.map a ≫ Ψ.zeroConeChartι R) := hcomp ▸ inferInstanceAs
       (IsDominant (Φ.zeroConeChartι R ≫ f.finiteFanSchemeHom R))

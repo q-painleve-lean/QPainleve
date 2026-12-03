@@ -9,7 +9,6 @@ public import QPainleve.Geometry.Toric.BaseChange.DenseTorus
 public import TauCeti.AlgebraicGeometry.Geometrically.Integral
 
 import QPainleve.Algebra.MonoidAlgebra.Reduced
-import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
 import TauCeti.Algebra.Group.UniqueProds.Submonoid
 import TauCeti.Algebra.Group.UniqueProds.TorsionFree
 import TauCeti.Algebra.Module.Torsion.Hom
