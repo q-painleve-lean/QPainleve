@@ -7,6 +7,7 @@ module
 
 public import Mathlib.AlgebraicGeometry.Group.Affine
 public import QPainleve.Geometry.Toric.Fan.Equiv
+public import TauCeti.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
 public import TauCeti.Geometry.Toric.Algebraic.BaseChange.Fan
 public import TauCeti.Geometry.Toric.Algebraic.Fan.Equiv
 
@@ -84,6 +85,23 @@ theorem faceAffineChartMap_eq_affineChartMap (hi : IsIntegralLattice i)
   ext m : 2
   simp
 
+/-- Injectivity on dual semigroups makes an affine chart morphism schematically dominant. -/
+theorem isSchemeTheoreticallyDominant_affineChartMap
+    (hi : IsIntegralLattice i) (hi' : IsIntegralLattice i')
+    (f : N →+ N') (g : V →ₗ[ℝ] V') (hfg : ∀ n, g (i n) = i' (f n))
+    (hmaps : Set.MapsTo g σ τ) (hf : Function.Injective (dualSemigroupMap hi hi' f g hfg hmaps)) :
+    IsSchemeTheoreticallyDominant (affineChartMap R hi hi' f g hfg hmaps) := by
+  rw [affineChartMap_def, isSchemeTheoreticallyDominant_SpecMap_iff]
+  exact mapDomain_injective hf
+
+/-- The map of affine toric charts induced by a face inclusion is schematically dominant. -/
+instance isSchemeTheoreticallyDominant_faceAffineChartMap (hi : IsIntegralLattice i)
+    {σ τ : PointedCone ℝ V} (h : σ.IsFaceOf τ) :
+    IsSchemeTheoreticallyDominant (faceAffineChartMap R hi h) := by
+  rw [faceAffineChartMap_eq_affineChartMap]
+  refine isSchemeTheoreticallyDominant_affineChartMap R hi hi _ _ _ _ fun _ _ hm ↦ Subtype.ext ?_
+  simpa using congrArg Subtype.val hm
+
 /-- The identity lattice map on a cone gives the identity of its chart. -/
 @[simp]
 theorem affineChartMap_id (hi : IsIntegralLattice i) :
@@ -141,6 +159,40 @@ instance isOver_affineChartι (σ : Φ.cones) : (Φ.affineChartι R σ).IsOver (
     rw [finiteFanScheme_over, affineChartι_finiteFanSchemeToSpec]
     rfl
 
+/-- The open immersion of the zero-cone chart into a nonempty fan scheme. -/
+noncomputable def zeroConeChartι (Φ : Fan i) [Nonempty Φ.cones] :
+    affineChart R Φ.lattice (⊥ : PointedCone ℝ V) ⟶ Φ.finiteFanScheme R :=
+  Φ.affineChartι R ⟨⊥, Φ.bot_mem (Nonempty.some (α := Φ.cones) inferInstance).property⟩
+
+theorem zeroConeChartι_def (Φ : Fan i) [Nonempty Φ.cones]
+    (hbot : (⊥ : PointedCone ℝ V) ∈ Φ.cones) :
+    Φ.zeroConeChartι R = Φ.affineChartι R ⟨⊥, hbot⟩ := by
+  unfold zeroConeChartι
+  rfl
+
+/-- The zero-cone face map followed by an affine chart inclusion is the dense torus inclusion. -/
+@[reassoc (attr := simp)]
+theorem faceAffineChartMap_bot_comp_affineChartι (Φ : Fan i) [Nonempty Φ.cones] (σ : Φ.cones) :
+    faceAffineChartMap R Φ.lattice (Φ.isToricCone σ.property).salient.bot_isFaceOf ≫
+      Φ.affineChartι R σ = Φ.zeroConeChartι R := by
+  rw [Φ.zeroConeChartι_def R (Φ.bot_mem σ.property)]
+  exact Φ.faceAffineChartMap_comp_affineChartι R (τ := ⟨⊥, Φ.bot_mem σ.property⟩) _
+
+instance (Φ : Fan i) [Nonempty Φ.cones] : IsOpenImmersion (Φ.zeroConeChartι R) := by
+  unfold zeroConeChartι
+  infer_instance
+
+/-- On the dense torus the fan structure map is the structure map of its monoid algebra. -/
+@[reassoc (attr := simp)]
+theorem zeroConeChartι_finiteFanSchemeToSpec (Φ : Fan i) [Nonempty Φ.cones] :
+    Φ.zeroConeChartι R ≫ Φ.finiteFanSchemeToSpec R =
+      Spec.algebraMap R (affineChartRing R Φ.lattice (⊥ : PointedCone ℝ V)) :=
+  Φ.affineChartι_finiteFanSchemeToSpec R _
+
+instance (Φ : Fan i) [Nonempty Φ.cones] : (Φ.zeroConeChartι R).IsOver (Spec (.of R)) := by
+  rw [Φ.zeroConeChartι_def R (Φ.bot_mem (Nonempty.some (α := Φ.cones) inferInstance).property)]
+  infer_instance
+
 end Fan
 
 namespace FanHom
@@ -190,6 +242,19 @@ theorem affineChartι_comp_finiteFanSchemeHom (f : FanHom Φ Ψ) (σ : Φ.cones)
       (τ := ⟨f.leastCone σ.property, f.leastCone_mem σ.property⟩) (σ := τ) hface,
     ← Category.assoc, faceAffineChartMap_eq_affineChartMap, affineChartMap_comp]
   simp only [AddMonoidHom.id_comp, LinearMap.id_comp]
+
+/-- A fan morphism restricts on the dense torus to its zero-cone chart map. -/
+@[reassoc (attr := simp)]
+theorem zeroConeChartι_comp_finiteFanSchemeHom (f : FanHom Φ Ψ)
+    [Nonempty Φ.cones] [Nonempty Ψ.cones] :
+    Φ.zeroConeChartι R ≫ f.finiteFanSchemeHom R =
+      affineChartMap R Φ.lattice Ψ.lattice f.latticeMap f.realMap f.map_lattice
+        f.realMap.mapsTo_bot_pointedCone ≫ Ψ.zeroConeChartι R := by
+  have hΦ := Φ.bot_mem (Nonempty.some (α := Φ.cones) inferInstance).property
+  have hΨ := Ψ.bot_mem (Nonempty.some (α := Ψ.cones) inferInstance).property
+  rw [Φ.zeroConeChartι_def R hΦ, Ψ.zeroConeChartι_def R hΨ]
+  exact f.affineChartι_comp_finiteFanSchemeHom R ⟨⊥, hΦ⟩ ⟨⊥, hΨ⟩
+    f.realMap.mapsTo_bot_pointedCone
 
 /-- The induced map of toric schemes respects the structure morphisms to `Spec R`. -/
 @[reassoc (attr := simp)]
@@ -304,25 +369,22 @@ theorem mapsTo_affineChartι (e : FanEquiv Φ Ψ) (σ : Φ.cones) :
   exact Set.mem_range_self _
 
 private theorem mapsTo_zeroChart (e : FanEquiv Φ Ψ)
-    (hΦ : (⊥ : PointedCone ℝ V) ∈ Φ.cones) (hΨ : (⊥ : PointedCone ℝ V') ∈ Ψ.cones) :
+    [Nonempty Φ.cones] [Nonempty Ψ.cones] :
     Set.MapsTo (e.toFanHom.finiteFanSchemeHom R)
-      (Set.range (Φ.affineChartι R ⟨⊥, hΦ⟩)) (Set.range (Ψ.affineChartι R ⟨⊥, hΨ⟩)) := by
-  have h : e.coneEquiv ⟨⊥, hΦ⟩ = ⟨⊥, hΨ⟩ := by
-    apply Subtype.ext
-    rw [e.coneEquiv_apply_coe]
-    ext x
-    simp [PointedCone.mem_map, eq_comm]
-  rw [← h]
-  exact e.mapsTo_affineChartι R _
+      (Set.range (Φ.zeroConeChartι R)) (Set.range (Ψ.zeroConeChartι R)) := by
+  rintro _ ⟨x, rfl⟩
+  rw [← Scheme.Hom.comp_apply, e.toFanHom.zeroConeChartι_comp_finiteFanSchemeHom R,
+    Scheme.Hom.comp_apply]
+  exact Set.mem_range_self _
 
 /-- A fan equivalence identifies the preimage of the zero-cone chart. -/
 theorem preimage_range_zeroChart (e : FanEquiv Φ Ψ)
-    (hΦ : (⊥ : PointedCone ℝ V) ∈ Φ.cones) (hΨ : (⊥ : PointedCone ℝ V') ∈ Ψ.cones) :
-    e.toFanHom.finiteFanSchemeHom R ⁻¹' Set.range (Ψ.affineChartι R ⟨⊥, hΨ⟩) =
-      Set.range (Φ.affineChartι R ⟨⊥, hΦ⟩) := by
-  refine Set.Subset.antisymm (fun x hx ↦ ?_) (e.mapsTo_zeroChart R hΦ hΨ)
+    [Nonempty Φ.cones] [Nonempty Ψ.cones] :
+    e.toFanHom.finiteFanSchemeHom R ⁻¹' Set.range (Ψ.zeroConeChartι R) =
+      Set.range (Φ.zeroConeChartι R) := by
+  refine Set.Subset.antisymm (fun x hx ↦ ?_) (e.mapsTo_zeroChart R)
   simpa only [← Scheme.Hom.comp_apply, finiteFanSchemeHom_comp_symm, Scheme.Hom.id_base,
-    TopCat.coe_id, id_eq] using e.symm.mapsTo_zeroChart R hΨ hΦ hx
+    TopCat.coe_id, id_eq] using e.symm.mapsTo_zeroChart R hx
 
 end FanEquiv
 

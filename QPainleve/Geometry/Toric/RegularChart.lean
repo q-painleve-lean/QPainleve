@@ -74,6 +74,32 @@ theorem affineChartRingEquivMvPolynomial_rayCoord (ρ : ToricRay σ) :
 
 end Coordinates
 
+section GlobalSections
+
+open _root_.AlgebraicGeometry
+
+variable (hi : IsIntegralLattice i) (hσ : IsToricCone i σ)
+  {b : Module.Basis (ToricRay σ ⊕ ι) ℤ N}
+  (hb : ∀ ρ, IsPrimitiveGenerator i ρ (b (Sum.inl ρ))) (A : Type*) [CommRing A]
+
+/-- The global sections of a regular affine chart in its polynomial and Laurent coordinates. -/
+def affineChartSectionsEquivMvPolynomial :
+    Γ(Spec (.of (affineChartRing A hi σ)), ⊤) ≃+*
+      MvPolynomial (ToricRay σ) (AddMonoidAlgebra A (ι →₀ ℤ)) :=
+  (Scheme.ΓSpecIso (.of (affineChartRing A hi σ))).commRingCatIsoToRingEquiv.trans
+    (affineChartRingEquivMvPolynomial hi hσ hb A).toRingEquiv
+
+/-- Under `ΓSpecIso`, the equivalence on global sections is the chart ring equivalence. -/
+@[simp]
+theorem affineChartSectionsEquivMvPolynomial_ΓSpecIso_inv_apply (x : affineChartRing A hi σ) :
+    affineChartSectionsEquivMvPolynomial hi hσ hb A
+      ((Scheme.ΓSpecIso (.of (affineChartRing A hi σ))).inv x) =
+        affineChartRingEquivMvPolynomial hi hσ hb A x := by
+  let e := (Scheme.ΓSpecIso (.of (affineChartRing A hi σ))).commRingCatIsoToRingEquiv
+  exact congrArg (affineChartRingEquivMvPolynomial hi hσ hb A) (e.apply_symm_apply x)
+
+end GlobalSections
+
 /-- A regular chart over a factorial ring is factorial. -/
 theorem IsRegularCone.uniqueFactorizationMonoid_affineChartRing (R : Type*) [CommRing R]
     [UniqueFactorizationMonoid R] (hσ : IsRegularCone i σ) (hi : IsIntegralLattice i) :

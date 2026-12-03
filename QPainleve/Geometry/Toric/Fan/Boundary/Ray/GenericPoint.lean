@@ -111,9 +111,9 @@ theorem rayBoundaryChartPoint_ofToricRay (hΦ : Φ.IsRegular) (σ : Φ.cones) (�
 
 /-- The ray boundary point lies outside the chart of the zero cone. -/
 theorem rayBoundaryChartPoint_notMem_zeroChart (hΦ : Φ.IsRegular) (ρ : Φ.Ray)
-    (hbot : (⊥ : PointedCone ℝ V) ∈ Φ.cones) :
+    [Nonempty Φ.cones] :
     (Φ.rayBoundaryChartPoint (R := R) hΦ ρ).val ∉
-      Set.range (Φ.affineChartι R ⟨⊥, hbot⟩) := by
+      Set.range (Φ.zeroConeChartι R) := by
   let σ := ρ.toCone
   let r := Ray.toToricRay Φ ρ σ le_rfl
   let hσ := Φ.isToricCone σ.property
@@ -121,7 +121,7 @@ theorem rayBoundaryChartPoint_notMem_zeroChart (hΦ : Φ.IsRegular) (ρ : Φ.Ray
   let hface := hσ.salient.bot_isFaceOf
   let p := hreg.rayChartPoint Φ.lattice hσ r R
   rintro ⟨y, hy⟩
-  rw [← Φ.faceAffineChartMap_comp_affineChartι R (τ := ⟨⊥, hbot⟩) (σ := σ) hface,
+  rw [← Φ.faceAffineChartMap_bot_comp_affineChartι R σ,
     Scheme.Hom.comp_apply, coe_rayBoundaryChartPoint] at hy
   have hp : faceAffineChartMap R Φ.lattice hface y = p.val :=
     (Φ.affineChartι R σ).isOpenEmbedding.injective hy
@@ -141,8 +141,8 @@ theorem rayBoundaryChartPoint_notMem_zeroChart (hΦ : Φ.IsRegular) (ρ : Φ.Ray
 
 /-- Every point off the zero-cone chart is a specialization of a ray point. -/
 theorem exists_rayBoundaryChartPoint_specializes (hΦ : Φ.IsRegular)
-    (hbot : (⊥ : PointedCone ℝ V) ∈ Φ.cones) {x : Φ.finiteFanScheme R}
-    (hx : x ∉ Set.range (Φ.affineChartι R ⟨⊥, hbot⟩)) :
+    [Nonempty Φ.cones] {x : Φ.finiteFanScheme R}
+    (hx : x ∉ Set.range (Φ.zeroConeChartι R)) :
     ∃ ρ : Φ.Ray, (Φ.rayBoundaryChartPoint (R := R) hΦ ρ).val ⤳ x := by
   obtain ⟨σ, y, hy⟩ := Φ.exists_affineChartι_apply_eq R x
   let hσ := Φ.isToricCone σ.property
@@ -151,8 +151,7 @@ theorem exists_rayBoundaryChartPoint_specializes (hΦ : Φ.IsRegular)
   have hy' : y ∉ Set.range (faceAffineChartMap R Φ.lattice hface) := by
     rintro ⟨a, rfl⟩
     exact hx ⟨a, by
-      rw [← Φ.faceAffineChartMap_comp_affineChartι R (τ := ⟨⊥, hbot⟩) (σ := σ) hface,
-        Scheme.Hom.comp_apply, hy]⟩
+      rw [← Φ.faceAffineChartMap_bot_comp_affineChartι R σ, Scheme.Hom.comp_apply, hy]⟩
   obtain ⟨m, hm⟩ :=
     hσ.rational.exists_isLocalization_away_faceAffineChartRingMap R Φ.lattice hface
   let := (faceAffineChartRingMap R Φ.lattice hface).toRingHom.toAlgebra
@@ -176,27 +175,27 @@ theorem exists_rayBoundaryChartPoint_specializes (hΦ : Φ.IsRegular)
 
 /-- The complement of the zero chart is the union of the closures of the ray points. -/
 theorem compl_range_zeroChart_eq_iUnion_closure (hΦ : Φ.IsRegular)
-    (hbot : (⊥ : PointedCone ℝ V) ∈ Φ.cones) :
-    (Set.range (Φ.affineChartι R ⟨⊥, hbot⟩))ᶜ =
+    [Nonempty Φ.cones] :
+    (Set.range (Φ.zeroConeChartι R))ᶜ =
       ⋃ ρ : Φ.Ray, closure {(Φ.rayBoundaryChartPoint (R := R) hΦ ρ).val} := by
   refine Set.Subset.antisymm (fun x hx ↦ ?_) (Set.iUnion_subset fun ρ ↦ ?_)
-  · obtain ⟨ρ, hρ⟩ := Φ.exists_rayBoundaryChartPoint_specializes hΦ hbot hx
+  · obtain ⟨ρ, hρ⟩ := Φ.exists_rayBoundaryChartPoint_specializes hΦ hx
     exact Set.mem_iUnion.mpr ⟨ρ, specializes_iff_mem_closure.mp hρ⟩
   · exact closure_minimal
-      (Set.singleton_subset_iff.mpr (Φ.rayBoundaryChartPoint_notMem_zeroChart hΦ ρ hbot))
-      (Φ.affineChartι R ⟨⊥, hbot⟩).isOpenEmbedding.isOpen_range.isClosed_compl
+      (Set.singleton_subset_iff.mpr (Φ.rayBoundaryChartPoint_notMem_zeroChart hΦ ρ))
+      (Φ.zeroConeChartι R).isOpenEmbedding.isOpen_range.isClosed_compl
 
 /-- The ray points are all the codimension-one points outside the zero-cone chart. -/
 theorem range_rayBoundaryChartPoint (hΦ : Φ.IsRegular)
-    (hbot : (⊥ : PointedCone ℝ V) ∈ Φ.cones) :
+    [Nonempty Φ.cones] :
     Set.range (Φ.rayBoundaryChartPoint (R := R) hΦ) =
-      {x | x.val ∉ Set.range (Φ.affineChartι R ⟨⊥, hbot⟩)} := by
+      {x | x.val ∉ Set.range (Φ.zeroConeChartι R)} := by
   ext x
   constructor
   · rintro ⟨ρ, rfl⟩
-    exact Φ.rayBoundaryChartPoint_notMem_zeroChart hΦ ρ hbot
+    exact Φ.rayBoundaryChartPoint_notMem_zeroChart hΦ ρ
   · intro hx
-    obtain ⟨ρ, hρ⟩ := Φ.exists_rayBoundaryChartPoint_specializes hΦ hbot hx
+    obtain ⟨ρ, hρ⟩ := Φ.exists_rayBoundaryChartPoint_specializes hΦ hx
     exact ⟨ρ, CodimensionOnePoint.eq_of_specializes hρ⟩
 
 /-- A cone chart contains the point of a ray precisely when the cone contains that ray. -/
@@ -218,7 +217,12 @@ theorem rayBoundaryChartPoint_mem_range_affineChartι_iff (hΦ : Φ.IsRegular)
           (Φ.inf_isFaceOf_left σ.property ρ.toCone.property), Scheme.Hom.comp_apply, hz, hy,
           coe_rayBoundaryChartPoint]⟩
       have hz' : τ = ⟨⊥, Φ.bot_mem σ.property⟩ := Subtype.ext hbot
-      exact (Φ.rayBoundaryChartPoint_notMem_zeroChart hΦ ρ _ (hz' ▸ hmem)).elim
+      let : Nonempty Φ.cones := ⟨σ⟩
+      exfalso
+      apply Φ.rayBoundaryChartPoint_notMem_zeroChart (R := R) hΦ ρ
+      rw [Φ.zeroConeChartι_def R (Φ.bot_mem σ.property)]
+      exact (congrArg (fun s : Φ.cones ↦
+        (Φ.rayBoundaryChartPoint (R := R) hΦ ρ).val ∈ Set.range (Φ.affineChartι R s)) hz') ▸ hmem
     · have heq : τ = ρ.toCone := Subtype.ext
         (hfull.trans ρ.toCone_eq_hull_primitiveGenerator.symm)
       exact heq ▸ inf_le_left (a := σ) (b := ρ.toCone)

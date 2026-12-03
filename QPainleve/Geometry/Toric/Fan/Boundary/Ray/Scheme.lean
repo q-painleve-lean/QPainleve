@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.Geometry.Toric.BaseChange.Fan.Map
 public import QPainleve.Geometry.Toric.Fan.Boundary.Ray.Orbit
 public import TauCeti.AlgebraicGeometry.IdealSheaf.OfIdealTop
 public import TauCeti.Geometry.Toric.Algebraic.BaseChange.Fan
@@ -98,9 +99,11 @@ private theorem inf_ker_eq_bot_of_rayChartEquation (q : S) (hq : (q : N →+ ℤ
   simp [hzero]
 
 private theorem preimage_compl_range_zeroChart :
-    Φ.affineChartι k ρ.toCone ⁻¹' (Set.range (Φ.affineChartι k ⟨⊥, Φ.bot_mem ρ.toCone.property⟩))ᶜ =
+    letI : Nonempty Φ.cones := ⟨ρ.toCone⟩
+    Φ.affineChartι k ρ.toCone ⁻¹' (Set.range (Φ.zeroConeChartι k))ᶜ =
       PrimeSpectrum.zeroLocus (rayChartIdeal Φ.lattice (Φ.isToricCone ρ.toCone.property)
         (Ray.toToricRay Φ ρ ρ.toCone le_rfl) k : Set R) := by
+  let : Nonempty Φ.cones := ⟨ρ.toCone⟩
   let j := Φ.affineChartι k ρ.toCone
   obtain ⟨q, hq, heq⟩ := exists_rayChartEquation (k := k) ρ
   let P (τ : PointedCone ℝ V) := ∀ h : τ.IsFaceOf ρ.toCone.val,
@@ -111,9 +114,7 @@ private theorem preimage_compl_range_zeroChart :
     fun _ ↦ range_faceAffineChartMap k Φ.lattice (Φ.isToricCone ρ.toCone.property).fg q
   rw [inf_ker_eq_bot_of_rayChartEquation ρ q hq] at hP
   have hrange := hP (Φ.isToricCone ρ.toCone.property).salient.bot_isFaceOf
-  rw [← Φ.faceAffineChartMap_comp_affineChartι k
-      (τ := ⟨⊥, Φ.bot_mem ρ.toCone.property⟩) (σ := ρ.toCone)
-      (Φ.isToricCone ρ.toCone.property).salient.bot_isFaceOf,
+  rw [← Φ.faceAffineChartMap_bot_comp_affineChartι k ρ.toCone,
     Scheme.Hom.comp_base, TopCat.coe_comp, Set.range_comp,
     Set.preimage_compl, j.isOpenEmbedding.injective.preimage_image, hrange, heq,
     PrimeSpectrum.zeroLocus_span]
@@ -122,9 +123,10 @@ private theorem preimage_compl_range_zeroChart :
 
 /-- The closed ray orbit is the complement of the zero-cone chart on the ray chart. -/
 theorem range_orbitToRayChart :
+    letI : Nonempty Φ.cones := ⟨ρ.toCone⟩
     Set.range (ρ.orbitToRayChart (k := k) hdim hm hp) =
       Φ.affineChartι k ρ.toCone ⁻¹'
-        (Set.range (Φ.affineChartι k ⟨⊥, Φ.bot_mem ρ.toCone.property⟩))ᶜ := by
+        (Set.range (Φ.zeroConeChartι k))ᶜ := by
   rw [orbitToRayChart, preimage_compl_range_zeroChart]
   exact (range_comap_of_surjective _ _ (ρ.orbitCoordinateMap_surjective k
     hdim hm hp)).trans (congrArg (fun I : Ideal R ↦ PrimeSpectrum.zeroLocus (I : Set R))
