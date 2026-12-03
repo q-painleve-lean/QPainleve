@@ -154,7 +154,12 @@ theorem isIso_blowupLift_of_exceptional_contraction [IsReduced X] [IsIntegral Y]
   have hD : Dense (I.support.compl : Set Y) :=
     I.support.compl.isOpen.dense ⟨_, hy⟩
   have : IsIntegral I.blowup := I.isIntegral_blowup_of_nonempty_compl_support hne
-  have : IsModification I.blowupToBase := I.isModification_blowupToBase_of_dense_compl hD
+  have : IsModification I.blowupToBase :=
+    I.isModification_blowupToBase
+      (fun U ↦ by
+        let := IsLocallyNoetherian.component_noetherian U
+        exact IsNoetherian.noetherian _)
+      (interior_eq_empty_iff_dense_compl.mpr hD)
   have : IsModification (g ≫ I.blowupToBase) :=
     (I.blowupLift_blowupToBase f H).symm ▸ inferInstanceAs (IsModification f)
   have : IsModification g := IsModification.of_comp_right g I.blowupToBase

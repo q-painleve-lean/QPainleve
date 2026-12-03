@@ -49,7 +49,8 @@ theorem movingBaseIdeal_eq_strictTransform :
   | nil => simp
   | @snoc d W U I hU p hp hI ih =>
     let g := U.toBase ≫ f
-    have : IsIntegral W := hU.isIntegral f
+    have : IsIntegral W := hU.isIntegral
+      (f.nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
     have : IsNoetherian W := U.isNoetherian
     have : SmoothOfRelativeDimension 2 g := hU.smoothOfRelativeDimension f
     have : Smooth g := SmoothOfRelativeDimension.smooth 2 g

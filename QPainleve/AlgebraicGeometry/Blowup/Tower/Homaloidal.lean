@@ -63,7 +63,8 @@ theorem picardMarking_symm_pullback_hyperplane_of_baseIdeal (hT : IsClosedPointT
     (g : Y ⟶ P) (hg : g ≫ (P ↘ S) = T.toBase ≫ f)
     (hrep :
       let : IsNoetherian X := isNoetherian_of_finiteType f
-      let : IsIntegral Y := hT.isIntegral f
+      let : IsIntegral Y := hT.isIntegral
+        ((f).nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
       let b : Module.Basis (ULift.{u} (Fin 3)) k (Fin 3 → k) :=
         (Pi.basisFun k (Fin 3)).reindex Equiv.ulift.symm
       let : Surjective T.toBase := hT.surjective f
@@ -76,7 +77,8 @@ theorem picardMarking_symm_pullback_hyperplane_of_baseIdeal (hT : IsClosedPointT
         (Additive.ofMul (mk L),
           fun j ↦ -(hT.baseMultiplicities (⨆ l, L.zeroIdeal (s l)) j : ℤ)) := by
   let : IsNoetherian X := isNoetherian_of_finiteType f
-  have : IsIntegral Y := hT.isIntegral f
+  have : IsIntegral Y := hT.isIntegral
+    ((f).nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
   have : Surjective T.toBase := hT.surjective f
   -- The presentation API puts the coordinate indices in the same universe as the schemes.
   let b : Module.Basis (ULift.{u} (Fin 3)) k (Fin 3 → k) :=
@@ -124,7 +126,8 @@ theorem homaloidal_intersection_identities (hT : IsClosedPointTower X T)
   let : IsNoetherian X := isNoetherian_of_finiteType f
   let : Y.Over S := ⟨T.toBase ≫ f⟩
   have : Y.IsProjectiveOver k := T.isProjectiveOver k
-  have : IsIntegral Y := hT.isIntegral f
+  have : IsIntegral Y := hT.isIntegral
+    ((f).nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
   have : SmoothOfRelativeDimension 2 (Y ↘ S) := hT.smoothOfRelativeDimension f
   have : g.IsOver S := ⟨hg⟩
   let v := (T.picardMarking hT f).symm (Additive.ofMul (pullback g H))
@@ -183,7 +186,8 @@ theorem homaloidal_intersection_identities_baseIdeal (hT : IsClosedPointTower X 
     (hbir : Scheme.BirationalOver g (𝟙 P))
     (hrep :
       let : IsNoetherian X := isNoetherian_of_finiteType f
-      let : IsIntegral Y := hT.isIntegral f
+      let : IsIntegral Y := hT.isIntegral
+        ((f).nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
       let b : Module.Basis (ULift.{u} (Fin 3)) k (Fin 3 → k) :=
         (Pi.basisFun k (Fin 3)).reindex Equiv.ulift.symm
       let : Surjective T.toBase := hT.surjective f

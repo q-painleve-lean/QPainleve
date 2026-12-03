@@ -128,8 +128,8 @@ theorem picardIsometryCongr_nodal_boundaryPrimes
     letI : IsNoetherian Z := isNoetherian_of_finiteType (g(k, Z))
     letI := T.isNoetherian
     letI := U.isNoetherian
-    letI := hT.isIntegral (g(k, X))
-    letI := hU.isIntegral (g(k, Z))
+    letI := hT.isIntegral ((g(k, X)).nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
+    letI := hU.isIntegral ((g(k, Z)).nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
     letI : SmoothOfRelativeDimension 2 (T.toBase ≫ g(k, X)) :=
       hT.smoothOfRelativeDimension (g(k, X))
     letI : SmoothOfRelativeDimension 2 (U.toBase ≫ g(k, Z)) :=
@@ -153,8 +153,10 @@ theorem picardIsometryCongr_nodal_boundaryPrimes
   have : IsNoetherian Z := isNoetherian_of_finiteType (g(k, Z))
   have := T.isNoetherian
   have := U.isNoetherian
-  have : IsIntegral (pointIdeal(p)).blowup := hT.isIntegral (g(k, X))
-  have : IsIntegral (pointIdeal(q)).blowup := hU.isIntegral (g(k, Z))
+  have : IsIntegral (pointIdeal(p)).blowup := hT.isIntegral
+    ((g(k, X)).nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
+  have : IsIntegral (pointIdeal(q)).blowup := hU.isIntegral
+    ((g(k, Z)).nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
   have := hT.smoothOfRelativeDimension (g(k, X))
   have := hU.smoothOfRelativeDimension (g(k, Z))
   let := (g(k, X)).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
@@ -221,8 +223,8 @@ theorem picardIsometryCongr_nodal_boundaryPrimes_of_projection
     let := U.isNoetherian
     let := hT.smoothOfRelativeDimension (g(k, X))
     let := hU.smoothOfRelativeDimension (g(k, Z))
-    let := hT.isIntegral (g(k, X))
-    let := hU.isIntegral (g(k, Z))
+    let := hT.isIntegral ((g(k, X)).nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
+    let := hU.isIntegral ((g(k, Z)).nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
     let := (T.toBase ≫ g(k, X)).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
     let := (U.toBase ≫ g(k, Z)).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
     ∀ (a : (Bnd(D,p)).boundaryPrimes) (b : (Bnd(F,q)).boundaryPrimes),

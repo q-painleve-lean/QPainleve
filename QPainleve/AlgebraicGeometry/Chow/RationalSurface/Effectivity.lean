@@ -81,7 +81,8 @@ private theorem plane_degree_nonneg_of_nef_marking {W : Scheme.{u}} {n : ℕ}
     0 ≤ degree a := by
   let : W.Over S := ⟨U.toBase ≫ (P ↘ S)⟩
   have : W.IsProjectiveOver k := U.isProjectiveOver k
-  have : IsIntegral W := hU.isIntegral (P ↘ S)
+  have : IsIntegral W := hU.isIntegral
+    ((P ↘ S).nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
   have : SmoothOfRelativeDimension 2 (W ↘ S) := hU.smoothOfRelativeDimension (P ↘ S)
   have (w : W) : UniqueFactorizationMonoid (W.presheaf.stalk w) :=
     (W ↘ S).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two w
@@ -91,7 +92,8 @@ private theorem plane_degree_nonneg_of_nef_marking {W : Scheme.{u}} {n : ℕ}
     isAmple_twistingSheaf k (Fin 3 → k) Nat.one_pos
   obtain ⟨r, hr, I, hI, -, hc⟩ := hample.exists_effectiveCartier_pow_ne_top (P ↘ S)
     (hP.symm ▸ (by decide : (0 : WithBot ℕ∞) < 2))
-  have htotal := hU.isEffectiveCartier_totalTransform (P ↘ S) hI
+  have htotal := hU.isEffectiveCartier_totalTransform
+    ((P ↘ S).nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide)) hI
   have h := Chow.classIntersectionNumber_nonneg_of_isNef_of_isEffectiveCartier k hW ha htotal
   rw [← hI.pullback_mk_toInvertibleSheaf htotal, ← pullback_inv, hc] at h
   have he := classIntersectionNumber_picardMarking k hU (a, b)
@@ -135,7 +137,8 @@ private theorem plane_degree_pos_of_positive_square {n : ℕ} {W : Scheme.{u}}
   let : g.IsOver S := ⟨hg⟩
   let : U.toBase.IsOver S := ⟨rfl⟩
   let : W.IsProjectiveOver k := U.isProjectiveOver k
-  let : IsIntegral W := hU.isIntegral (P ↘ S)
+  let : IsIntegral W := hU.isIntegral
+    ((P ↘ S).nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
   let : SmoothOfRelativeDimension 2 (W ↘ S) := hU.smoothOfRelativeDimension (P ↘ S)
   have : IsNoetherian P := isNoetherian_of_finiteType (P ↘ S)
   have : Module.Finite ℤ (Additive (LineBundleClass P)) :=

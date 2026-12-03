@@ -132,10 +132,12 @@ private theorem isEffectiveCartier_removedBaseIdeal (hT : IsClosedPointTower X T
   | @snoc d W S I hS p hp hI ih =>
     let hlast := (nil (X := W)).snoc p hp hI
     let g := S.toBase ≫ f
-    have : IsIntegral W := hS.isIntegral f
+    have : IsIntegral W := hS.isIntegral
+      (f.nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
     have : IsNoetherian W := S.isNoetherian
     have : SmoothOfRelativeDimension 2 g := hS.smoothOfRelativeDimension f
-    have : IsIntegral I.blowup := hlast.isIntegral g
+    have : IsIntegral I.blowup := hlast.isIntegral
+      (g.nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
     have : Surjective I.blowupToBase := by
       simpa only [toBase_snoc, toBase_nil, Category.comp_id] using hlast.surjective g
     rw [removedBaseIdeal_snoc hS J p hp hI]
@@ -153,7 +155,8 @@ private theorem movingBaseIdeal_ne_bot_and_no_divisorial_support
     subst I
     let g := S.toBase ≫ f
     let J' := hS.movingBaseIdeal J
-    have : IsIntegral W := hS.isIntegral f
+    have : IsIntegral W := hS.isIntegral
+      (f.nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
     have : IsNoetherian W := S.isNoetherian
     have : SmoothOfRelativeDimension 2 g := hS.smoothOfRelativeDimension f
     have : Smooth g := SmoothOfRelativeDimension.smooth 2 g
@@ -181,7 +184,8 @@ whole base ideal by successive exceptional division. -/
 theorem movingBaseIdeal_eq_top (hT : IsClosedPointTower X T) {J : X.IdealSheafData}
     (hmove : ∀ x : CodimensionOnePoint X, (x : X) ∉ J.support)
     (hJ : (J.comap T.toBase).IsEffectiveCartier) : hT.movingBaseIdeal J = ⊤ := by
-  have : IsIntegral Y := hT.isIntegral f
+  have : IsIntegral Y := hT.isIntegral
+    (f.nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
   have : IsNoetherian Y := T.isNoetherian
   have hne : J ≠ ⊥ := by
     intro he
@@ -208,11 +212,13 @@ private theorem picardHom_removedBaseIdeal (hT : IsClosedPointTower X T)
     let hE := TauCeti.isEffectiveCartier_pow I.isEffectiveCartier_comap_blowupToBase
       ((hS.movingBaseIdeal J).stalkOrder p).toNat
     let hF := hS.isEffectiveCartier_removedBaseIdeal f J
-    have : IsIntegral W := hS.isIntegral f
+    have : IsIntegral W := hS.isIntegral
+      (f.nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
     have : IsNoetherian W := S.isNoetherian
     have : SmoothOfRelativeDimension 2 (S.toBase ≫ f) := hS.smoothOfRelativeDimension f
     let hlast := (nil (X := W)).snoc p hp hI
-    have : IsIntegral I.blowup := hlast.isIntegral (S.toBase ≫ f)
+    have : IsIntegral I.blowup := hlast.isIntegral
+      ((S.toBase ≫ f).nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
     have : Surjective I.blowupToBase := by
       simpa only [toBase_snoc, toBase_nil, Category.comp_id] using hlast.surjective (S.toBase ≫ f)
     let hP := hF.comap_of_isDominant I.blowupToBase

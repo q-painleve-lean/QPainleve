@@ -95,7 +95,8 @@ theorem stalkOrder_movingBaseIdeal_le (hT : IsClosedPointTower X T) (J : X.Ideal
     subst I
     let g := S.toBase ≫ f
     let I := (W.fromSpecResidueField p).ker
-    have : IsIntegral W := hS.isIntegral f
+    have : IsIntegral W := hS.isIntegral
+      (f.nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
     have : IsNoetherian W := S.isNoetherian
     have : SmoothOfRelativeDimension 2 g := hS.smoothOfRelativeDimension f
     have : Smooth g := SmoothOfRelativeDimension.smooth 2 g
