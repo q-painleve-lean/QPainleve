@@ -58,9 +58,11 @@ theorem centre_toBase_eq_range_baseCenter {k : Type u} [Field k] [PerfectField k
     T.toBase.centre = Set.range hT.baseCenter := by
   have : Smooth f := SmoothOfRelativeDimension.smooth 2 f
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
+  rw [← hT.projectedCenterSupports_eq_range_baseCenter]
   induction hT with
   | nil =>
-    rw [toBase_nil, (Scheme.Hom.centre_eq_empty_iff (𝟙 X)).mpr inferInstance, Set.range_eq_empty]
+    rw [toBase_nil, (Scheme.Hom.centre_eq_empty_iff (𝟙 X)).mpr inferInstance,
+      projectedCenterSupports_nil]
   | @snoc n W U I hU p hp hI ih =>
     let s := U.toBase ≫ f
     have : SmoothOfRelativeDimension 2 s := hU.smoothOfRelativeDimension f
@@ -70,9 +72,8 @@ theorem centre_toBase_eq_range_baseCenter {k : Type u} [Field k] [PerfectField k
     have : IsProper U.toBase := U.isProper_toBase
     obtain ⟨hsurj, hc⟩ : Surjective I.blowupToBase ∧ I.blowupToBase.centre = {p} :=
       hI ▸ s.surjective_and_centre_blowupToBase_of_closedPoint hp
-    rw [toBase_snoc, Scheme.Hom.centre_comp, ih, hc, Set.image_singleton,
-      (hU.snoc p hp hI).baseCenter_snoc, Fin.range_snoc, lastCenter_eq _ p hp hI, Set.insert_eq,
-      Set.union_comm]
+    have hs : (I.support : Set W) = {p} := hI ▸ W.support_ker_fromSpecResidueField_of_isClosed hp
+    rw [toBase_snoc, Scheme.Hom.centre_comp, ih, hc, projectedCenterSupports_snoc, hs]
 
 end IsClosedPointTower
 
