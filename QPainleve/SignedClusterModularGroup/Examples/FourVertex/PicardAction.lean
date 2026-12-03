@@ -203,13 +203,15 @@ theorem picardInvariants_eq_translationWord_iff (g : G) :
     · have h₀ : (res (ι picardTranslation)).val (boundaryOrthogonalBasis 0) =
           boundaryOrthogonalBasis 0 + (boundaryOrthogonalBasis 0 + boundaryOrthogonalBasis 1) := by
         apply Subtype.ext
-        simpa only [coe_signedOrthogonalRestriction_apply, toIsometry_apply, sign_apply,
-          coe_rotationInclusion, one_smul] using picardTranslation_boundaryOrthogonalBasis_zero
+        simpa only [coe_signedOrthogonalRestriction_apply, toIsometry_apply,
+          SignedBoundaryIsometryGroup.sign_apply, coe_rotationInclusion, one_smul] using
+          picardTranslation_boundaryOrthogonalBasis_zero
       have h₁ : (res (ι picardTranslation)).val (boundaryOrthogonalBasis 1) =
           -boundaryOrthogonalBasis 0 := by
         apply Subtype.ext
-        simpa only [coe_signedOrthogonalRestriction_apply, toIsometry_apply, sign_apply,
-          coe_rotationInclusion, one_smul, Submodule.coe_neg] using
+        simpa only [coe_signedOrthogonalRestriction_apply, toIsometry_apply,
+          SignedBoundaryIsometryGroup.sign_apply, coe_rotationInclusion, one_smul,
+          Submodule.coe_neg] using
           picardTranslation_boundaryOrthogonalBasis_one
       intro j
       rw [exchangeKernelBasis_apply, translationWord_exchangeKernelEquiv]

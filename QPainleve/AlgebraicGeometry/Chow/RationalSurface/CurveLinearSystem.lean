@@ -60,10 +60,10 @@ section LocallyFactorial
 variable [IsIntegral X] [IsNoetherian X]
   [∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x)]
 
-local notation "B" => classIntersectionForm k dim₂.le
+local notation "B" => classIntersectionForm k (le_of_eq dim₂)
 local notation "W(" D ")" => weilToLineBundleClassHom X D
 
-omit rational in
+omit rational [IsAlgClosed k] in
 private theorem exists_canonical_negative_component {D : SchemeWeilDivisor X} (hD : 0 ≤ D)
     (hneg : N(K,(W(D)).toMul) < 0) :
     ∃ q : CodimensionOnePoint X, N(K,P(q)) < 0 ∧
@@ -108,9 +108,9 @@ private theorem canonical_negative_component_is_rational
     -- Positive genus would make the adjoint class effective by Riemann–Roch.
     -- Its negative intersection with the nef class then gives a contradiction.
     have hRR := eulerCharBelow_eq_riemannRoch_of_isRationalOver k (K * P(p))
-    rw [classIntersectionNumber_mul_left k dim₂.le, classIntersectionNumber_mul_right k dim₂.le,
-      classIntersectionNumber_mul_right k dim₂.le,
-      classIntersectionNumber_mul_left k dim₂.le] at hRR
+    rw [classIntersectionNumber_mul_left k (dim₂).le, classIntersectionNumber_mul_right k (dim₂).le,
+      classIntersectionNumber_mul_right k (dim₂).le,
+      classIntersectionNumber_mul_left k (dim₂).le] at hRR
     have hχ : 0 < eulerCharBelow k (K * P(p)) 3 := by
       rw [classIntersectionNumber_comm K P(p)] at hRR
       omega
@@ -175,7 +175,7 @@ private theorem eq_ofPoint_of_minimal_rational_curve
   have hqcan : N(P(q),K) < 0 := by rwa [classIntersectionNumber_comm]
   have hqrat := canonical_negative_component_is_rational (k := k) hH
     ((isNef_iff_classIntersectionNumber_nonneg k dim₂ _).mpr (nonneg p hp.prop.1)) hmin q
-    hqcan (by rw [classIntersectionNumber_mul_right k dim₂.le]; omega)
+    hqcan (by rw [classIntersectionNumber_mul_right k (dim₂).le]; omega)
   refine ⟨q, ?_, hqrat.2⟩
   -- A nonzero remainder would make the component's ample degree strictly smaller.
   by_contra hne

@@ -64,7 +64,7 @@ namespace QPainleve.Cluster
 variable (k : Type*) [Field k] {ι : Type*} [Finite ι] [DecidableEq ι]
   (B : SkewExchangeMatrix ι)
 
-local notation "Loops" => End (Prefunctor.obj (Paths.of (SkewExchangeMatrix ι)) B)
+local notation "Loops" => End (C := Paths (SkewExchangeMatrix ι)) B
 
 private def loopInversionSign : Loops →* ℤˣ where
   toFun w := (-1 : ℤˣ) ^ w.asHom.inversionCount

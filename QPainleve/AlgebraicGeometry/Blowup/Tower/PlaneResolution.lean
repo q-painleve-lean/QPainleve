@@ -78,7 +78,7 @@ private theorem exists_moving_plane_presentation (hT : IsClosedPointTower X T)
     apply Scheme.RationalMap.isOver_iff.mpr
     apply Scheme.RationalMap.comp_left_injective T.toBase.toRationalMap
     dsimp only
-    rw [Scheme.RationalMap.comp_compHom, hq, Scheme.Hom.toRationalMap_compHom, hover,
+    rw [← Scheme.RationalMap.comp_compHom, hq, Scheme.Hom.toRationalMap_compHom, hover,
       Scheme.RationalMap.comp_toRationalMap, Scheme.Hom.toRationalMap_compHom]
   obtain ⟨A, hA⟩ := X.exists_isAmple_of_isProjectiveOver k
   obtain ⟨L, s, i, hi, hs⟩ := q.exists_projective_section_presentation f hA
@@ -127,7 +127,7 @@ theorem exists_moving_base_ideal_of_plane_resolution (hT : IsClosedPointTower X 
   refine ⟨φ.compHom b.polynomialProjIso.hom, J, ?_, ?_, hJ, hmove, hI, fun j ↦ ?_⟩
   · have hφ : T.toBase.toRationalMap.comp φ = (g ≫ b.polynomialProjIso.inv).toRationalMap :=
       hrep.symm
-    rw [Scheme.RationalMap.comp_compHom, hφ, Scheme.Hom.toRationalMap_compHom,
+    rw [← Scheme.RationalMap.comp_compHom, hφ, Scheme.Hom.toRationalMap_compHom,
       Category.assoc, Iso.inv_hom_id, Category.comp_id]
   · have hbase : (⨆ j : ULift.{u} (Fin 3), L.zeroIdeal ((s ∘ ULift.down) j)) = J :=
       iSup_ulift _

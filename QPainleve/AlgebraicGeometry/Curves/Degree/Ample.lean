@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Curves.Degree.Basic
-public import QPainleve.AlgebraicGeometry.IntersectionNumber.Nef
+public import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef
 public import TauCeti.AlgebraicGeometry.Curves.Degree.Ample
 
 import QPainleve.AlgebraicGeometry.IntersectionNumber.CurveImage
@@ -62,14 +62,11 @@ theorem intersectionNumber_eq_zero_iff_subsingleton_image
     exact (mul_pos (Int.natCast_pos.mpr hn) (ha.intersectionNumber_pos i.imageι)).ne' h
   · exact a.intersectionNumber_eq_zero_of_subsingleton_image i hi
 
-/-- An ample class has nonnegative degree along every closed integral curve over
-the base field. -/
-theorem isNefOnProperCurves {f : X ⟶ Spec (.of k)} (ha : a.IsAmple) :
-    IsNefOnProperCurves k f a :=
-  (isNefOnProperCurves_iff k f a).mpr fun _ _ _ i _ _ ↦ (ha.intersectionNumber_pos i).le
-
 /-- On a proper scheme, an ample class is nef. -/
 theorem isNef {f : X ⟶ Spec (.of k)} [IsProper f] (ha : a.IsAmple) : IsNef k f a :=
-  ha.isNefOnProperCurves.isNef
+  (isNef_iff k f a).mpr fun C _ _ i _ hi hdim ↦ by
+    have : IsProper (C ↘ Spec (.of k)) := hi.symm ▸ inferInstanceAs (IsProper (i ≫ f))
+    have : C.IsCurveOver k := Scheme.isCurveOver_iff.mpr ⟨inferInstance, inferInstance, hdim⟩
+    exact (ha.intersectionNumber_pos i).le
 
 end TauCeti.AlgebraicGeometry.LineBundleClass.IsAmple

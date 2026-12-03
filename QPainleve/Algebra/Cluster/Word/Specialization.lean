@@ -27,7 +27,7 @@ namespace QPainleve.Cluster
 variable (K k : Type*) [Field K] [CharZero K] [Field k]
   {ι : Type*} [DecidableEq ι] (B : SkewExchangeMatrix ι)
 
-local notation "Loops" => End (Prefunctor.obj (Paths.of (SkewExchangeMatrix ι)) B)
+local notation "Loops" => End (C := Paths (SkewExchangeMatrix ι)) B
 local notation "signed[" k "]" => signedClusterModularGroupMap k B
 local notation "unsigned[" k "]" => clusterModularGroupMap k B
 

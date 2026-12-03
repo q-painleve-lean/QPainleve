@@ -25,14 +25,14 @@ namespace AlgebraicGeometry.Scheme.Modules
 variable {X Y : Scheme.{u}} (f : X ⟶ Y) {M N : Y.Modules}
 
 /-- The tensor product of two trivializations of pulled-back modules. -/
-def pullbackTensorTrivialization [M.IsQuasicoherent]
+def pullbackTensorTrivialization
     (e : (pullback f).obj M ≅ 𝟙_ X.Modules) (d : (pullback f).obj N ≅ 𝟙_ X.Modules) :
     (pullback f).obj (M ⊗ N) ≅ 𝟙_ X.Modules :=
   asIso (Functor.OplaxMonoidal.δ (pullback f) M N) ≪≫ tensorIso e d ≪≫ λ_ _
 
 /-- The forward morphism of the tensor product trivialization. -/
 @[simp]
-theorem pullbackTensorTrivialization_hom [M.IsQuasicoherent]
+theorem pullbackTensorTrivialization_hom
     (e : (pullback f).obj M ≅ 𝟙_ X.Modules) (d : (pullback f).obj N ≅ 𝟙_ X.Modules) :
     (pullbackTensorTrivialization f e d).hom =
       Functor.OplaxMonoidal.δ (pullback f) M N ≫ (e.hom ⊗ₘ d.hom) ≫ (λ_ _).hom :=
@@ -58,7 +58,6 @@ variable {X Y Z : Scheme.{u}}
 /-- Tensor a comparison of two pulled-back modules with a common factor, then evaluate
 the target tensor product using a trivialization on the base. -/
 def pullbackTensorRightTrivialization (f : Y ⟶ X) {L M K : X.Modules}
-    [L.IsQuasicoherent] [M.IsQuasicoherent]
     (a : (pullback f).obj L ≅ (pullback f).obj M) (e : M ⊗ K ≅ 𝟙_ X.Modules) :
     (pullback f).obj (L ⊗ K) ≅ 𝟙_ Y.Modules :=
   asIso (Functor.OplaxMonoidal.δ (pullback f) L K) ≪≫
@@ -68,7 +67,6 @@ def pullbackTensorRightTrivialization (f : Y ⟶ X) {L M K : X.Modules}
 /-- The tensor comparison in a pulled-back right tensor trivialization. -/
 @[simp]
 theorem pullbackTensorRightTrivialization_hom (f : Y ⟶ X) {L M K : X.Modules}
-    [L.IsQuasicoherent] [M.IsQuasicoherent]
     (a : (pullback f).obj L ≅ (pullback f).obj M) (e : M ⊗ K ≅ 𝟙_ X.Modules) :
     (pullbackTensorRightTrivialization f a e).hom =
       Functor.OplaxMonoidal.δ (pullback f) L K ≫ (a.hom ▷ (pullback f).obj K) ≫
@@ -79,7 +77,7 @@ theorem pullbackTensorRightTrivialization_hom (f : Y ⟶ X) {L M K : X.Modules}
 open Functor.OplaxMonoidal in
 /-- Pulling back a tensor trivialization from a comparison on an intermediate scheme. -/
 theorem pullbackTensorRightTrivialization_comp_hom (g : Z ⟶ Y) (f : Y ⟶ X)
-    {L M K : X.Modules} [L.IsQuasicoherent] [M.IsQuasicoherent]
+    {L M K : X.Modules}
     (a : (pullback f).obj L ≅ (pullback f).obj M) (e : M ⊗ K ≅ 𝟙_ X.Modules) :
     (pullbackComp g f).inv.app (L ⊗ K) ≫
       (pullback g).map (pullbackTensorRightTrivialization f a e).hom ≫
@@ -116,7 +114,7 @@ theorem pullbackTensorRightTrivialization_comp_hom (g : Z ⟶ Y) (f : Y ⟶ X)
 /-- A change of the morphism by equality transports tensor trivializations along the
 canonical comparison of the pullback functors. -/
 theorem pullbackTensorRightTrivialization_congr_hom {f f' : Y ⟶ X} (h : f = f')
-    {L M K : X.Modules} [L.IsQuasicoherent] [M.IsQuasicoherent]
+    {L M K : X.Modules}
     (a : (pullback f').obj L ≅ (pullback f').obj M) (e : M ⊗ K ≅ 𝟙_ X.Modules) :
     (pullbackCongr h).hom.app (L ⊗ K) ≫ (pullbackTensorRightTrivialization f' a e).hom =
       (pullbackTensorRightTrivialization f

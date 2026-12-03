@@ -81,7 +81,7 @@ theorem signedClusterModularGroupCongr_comp {D : SkewExchangeMatrix ι}
 
 @[simp]
 theorem signedClusterModularGroupCongr_map (w : Word B C)
-    (v : End (Prefunctor.obj (Paths.of (SkewExchangeMatrix ι)) B)) :
+    (v : End (C := Paths (SkewExchangeMatrix ι)) B) :
     signedClusterModularGroupCongr k w (signedClusterModularGroupMap k B v) =
       signedClusterModularGroupMap k C (End.of ((w.reverse.comp v.asHom).comp w)) := by
   apply unop_injective

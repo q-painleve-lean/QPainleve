@@ -197,7 +197,7 @@ variable (X : Scheme.{u}) [X.Over (Spec (.of k))] [X.IsProjectiveOver k]
   [rational : Scheme.IsRationalOver (X ↘ Spec (.of k))]
 
 local notation "B" => classIntersectionForm k
-  (topologicalKrullDim_eq_of_smoothOfRelativeDimension (X ↘ S) (n := 2).le)
+  (le_of_eq (topologicalKrullDim_eq_of_smoothOfRelativeDimension (X ↘ S) (n := 2)))
 local notation "K" => Additive.ofMul K[X]
 
 include algClosed rational in

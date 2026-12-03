@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.PlaneResolution
-public import QPainleve.AlgebraicGeometry.IntersectionNumber.Nef
+public import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef
 
 import QPainleve.AlgebraicGeometry.Blowup.Exceptional.FirstKind
 import QPainleve.AlgebraicGeometry.Blowup.Tower.CurveIntersection
@@ -101,9 +101,7 @@ theorem sum_first_base_orders_le_exceptional_order {p : X} (hp : IsClosed ({p} :
       X.support_ker_fromSpecResidueField_of_isClosed hp, Set.mem_singleton_iff]
     exact hj'
   have hbound := hU.sum_first_base_orders_le_curve_intersection E.subschemeι (I.blowup ↘ S)
-    rfl L m s hcenters (by
-      rw [hf]
-      exact hnef.isNefOnProperCurves)
+    rfl L m s hcenters (by rwa [hf])
   have hdeg : intersectionNumber k E.subschemeι L = m₀ := by
     have hsurf := topologicalKrullDim_eq_of_smoothOfRelativeDimension (I.blowup ↘ S) (n := 2)
     rw [← Chow.classIntersectionNumber_eq_intersectionNumber_subschemeι k hsurf.le
@@ -160,6 +158,8 @@ private theorem baseCenter_eq_of_high_orders_on_exceptional {p : X}
     _ = _ := by simp only [T, toBase_snoc, toBase_nil, Category.comp_id]
   have hg' : g ≫ P ↘ S = U.toBase ≫ (I[p]).blowup ↘ S := by rw [hf, hg]
   let : g.IsOver S := ⟨hg'⟩
+  have : IsProper U.toBase := U.isProper_toBase
+  have : IsProper (Z ↘ S) := inferInstanceAs (IsProper (U.toBase ≫ (I[p]).blowup ↘ S))
   obtain ⟨j', hj', hjfirst, hjle⟩ := hU.exists_first_baseCenter_ge_of_plane_resolution g hg' j
   obtain ⟨l', hl', hlfirst, hlle⟩ := hU.exists_first_baseCenter_ge_of_plane_resolution g hg' l
   by_contra hne

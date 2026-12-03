@@ -28,7 +28,7 @@ namespace QPainleve.SignedClusterModularGroup
 open MarkedSurface (boundaryIso surfaceIso)
 open SignedBoundaryIsometryGroup (sign toIsometry)
 
-variable {k : Type u} [Field k] [IsSepClosed k] [Infinite k] {n : ℕ} [NeZero n]
+variable {k : Type u} [Field k] [IsSepClosed k] {n : ℕ} [NeZero n]
   {L : Type u} [AddCommGroup L] {B : LinearMap.BilinForm ℤ L} {d : ZMod n → L}
   {X Y : Scheme.{u}}
 

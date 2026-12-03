@@ -44,7 +44,7 @@ local notation "Γ" => SignedClusterModularGroup k B
 local notation "χ" => fun x : ι → ℤ ↦
   monomial k (Multiplicative.ofAdd (Finsupp.equivFunOnFinite.symm x))
 local notation "evalLoop" => signedClusterModularGroupMap k B
-local notation "Loops" => End (Prefunctor.obj (Paths.of (SkewExchangeMatrix ι)) B)
+local notation "Loops" => End (C := Paths (SkewExchangeMatrix ι)) B
 
 private def exchangeKernelEquivOfPullback (f : signedLoopPullbacks k B) : E ≃ₗ[ℤ] E :=
   ((mem_signedLoopPullbacks_iff k B f.val).mp f.property).choose.exchangeKernelEquiv

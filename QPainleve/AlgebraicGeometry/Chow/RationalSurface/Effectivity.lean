@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Basic
-public import QPainleve.AlgebraicGeometry.IntersectionNumber.Nef
+public import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef
 public import QPainleve.AlgebraicGeometry.LineBundle.EffectiveClass
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Cohomology
@@ -175,6 +175,7 @@ theorem subsingleton_cohomology_two_of_isNef_of_isRationalOver (L : InvertibleSh
   let : V.Over S := ⟨T.toBase ≫ X ↘ S⟩
   let : W.Over S := ⟨U.toBase ≫ P ↘ S⟩
   have : V.IsProjectiveOver k := T.isProjectiveOver k
+  have : W.IsProjectiveOver k := U.isProjectiveOver k
   have : T.toBase.IsOver S := ⟨rfl⟩
   have : e.hom.IsOver S := ⟨he⟩
   let M := (InvertibleSheaf.pullback T.toBase).obj L
@@ -373,7 +374,7 @@ theorem anticanonical_mem_effectiveClasses (hK : 0 ≤ B K K) : -K ∈ E := by
 
 variable [∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x)]
 
-omit rational [∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x)] in
+omit rational algClosed [∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x)] in
 private theorem exists_positive_class_of_canonical_square_neg {h : Pic}
     (hh : 0 < B h h) (hd₀ : 0 ≤ B h K) (hn : B K K < 0) :
     ∃ y : Pic, 0 < B y y ∧ 0 < B h y ∧ B y K < 0 := by
@@ -451,7 +452,7 @@ theorem exists_effectiveClass_of_canonical_degree_neg (hK : B K K ≤ 0) :
     have heq := le_antisymm hK hzero
     have hA := anticanonical_mem_effectiveClasses k heq.ge
     have hpos : 0 < B h (-K) := by
-      rw [intersectionBilinForm_apply, ← classIntersectionForm_apply k dim₂.le h (-K)]
+      rw [intersectionBilinForm_apply, ← classIntersectionForm_apply k (dim₂).le h (-K)]
       exact classIntersectionForm_pos_of_isAmple_of_mem_effectiveClasses k dim₂
         (H := h) hH hA (neg_ne_zero.mpr hkne)
     rw [map_neg] at hpos

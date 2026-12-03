@@ -58,8 +58,9 @@ local notation "J(" p ")" =>
   vanishingIdeal (X := X) (Closeds.mk (closure {(p : X)}) isClosed_closure)
 local notation "E" => X.effectiveClasses
 local notation "dim₂" => topologicalKrullDim_eq_of_smoothOfRelativeDimension (X ↘ S) (n := 2)
-local notation "B" => classIntersectionForm k dim₂.le
-local notation "symmB" => LinearMap.BilinForm.IsSymm.eq (classIntersectionForm_isSymm k dim₂.le)
+local notation "B" => classIntersectionForm k (le_of_eq dim₂)
+local notation "symmB" =>
+  LinearMap.BilinForm.IsSymm.eq (classIntersectionForm_isSymm k (le_of_eq dim₂))
 local notation "amplePos" =>
   classIntersectionForm_pos_of_isAmple_of_mem_effectiveClasses k dim₂
 local notation "effectiveNonneg" => classIntersectionForm_nonneg_of_mem_effectiveClasses k dim₂
@@ -157,7 +158,7 @@ private theorem canonical_degree_neg_of_addIrreducible_anticanonical
     simp only [map_neg, hz] at hn
     omega
 
-omit rational [IsNoetherian X] in
+omit rational [IsNoetherian X] [IsAlgClosed k] in
 private theorem exists_mem_effectiveClasses_canonical_neg_of_anticanonical_factor
     (hK : 0 < B K K) (hanti : -K ∈ E) {b c : E}
     (hb : ¬IsAddUnit b) (hc : ¬IsAddUnit c) (hbc : (⟨-K, hanti⟩ : E) = b + c) :

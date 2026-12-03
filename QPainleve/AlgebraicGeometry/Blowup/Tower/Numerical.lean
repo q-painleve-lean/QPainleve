@@ -80,7 +80,8 @@ theorem classIntersectionNumber_picardEquivOfCommonResolution
       (T.picardMarking hT fX a).toMul (T.picardMarking hT fX b).toMul
 
 local notation "B₂(" S ")" => Chow.classIntersectionForm k
-  (topologicalKrullDim_eq_of_smoothOfRelativeDimension (S ↘ Spec (CommRingCat.of k)) (n := 2).le)
+  (le_of_eq (topologicalKrullDim_eq_of_smoothOfRelativeDimension (S ↘ Spec (CommRingCat.of k))
+    (n := 2)))
 
 local notation "negDot(" d ")" =>
   LinearMap.compl₁₂ (dotProductBilin ℤ ℤ : LinearMap.BilinForm ℤ (Fin d → ℤ))

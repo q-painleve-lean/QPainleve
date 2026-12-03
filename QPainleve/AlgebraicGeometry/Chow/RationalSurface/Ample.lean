@@ -122,7 +122,7 @@ theorem IsAmple.mul_of_isNef {h a : LineBundleClass X} (hh : h.IsAmple)
 /-- A homomorphism of Picard groups that sends nef classes to nef classes preserves
 ampleness on a rational target if its image contains an ample class. -/
 theorem IsAmple.map_of_isNef_preserving {Y : Scheme.{u}} {a h : LineBundleClass Y} (ha : a.IsAmple)
-    (fY : Y ⟶ Spec (.of k)) (g : LineBundleClass Y →* LineBundleClass X)
+    (fY : Y ⟶ Spec (.of k)) [IsProper fY] (g : LineBundleClass Y →* LineBundleClass X)
     (hnef : ∀ b : LineBundleClass Y, b.IsNef k fY → (g b).IsNef k f) (hh : (g h).IsAmple) :
     (g a).IsAmple := by
   obtain ⟨n, hn, hb⟩ := ((Filter.eventually_gt_atTop (0 : ℕ)).and

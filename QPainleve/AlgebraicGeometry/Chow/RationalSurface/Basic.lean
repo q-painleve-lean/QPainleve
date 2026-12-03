@@ -190,7 +190,7 @@ theorem isPerfPair_classIntersectionForm_of_isRationalOver :
     let : IsIntegral X := rational.isIntegral_of_smooth
     let : ∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x) :=
       (f).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
-    (classIntersectionForm k dim₂.le).IsPerfPair := by
+    (classIntersectionForm k (dim₂).le).IsPerfPair := by
   intro _ _ _
   obtain ⟨_, _, _, _, _, _, e, hT, hU, he⟩ :=
     X.exists_common_pointBlowup_resolution_projectivePlane k
@@ -203,7 +203,7 @@ theorem isPerfPair_intersectionBilinForm_of_isRationalOver [IsIntegral X] :
     (intersectionBilinForm k X).IsPerfPair := by
   let : IsNoetherian X := isNoetherian_of_finiteType f
   let := (f).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
-  have hform : intersectionBilinForm k X = classIntersectionForm k dim₂.le := by
+  have hform : intersectionBilinForm k X = classIntersectionForm k (dim₂).le := by
     ext x y
     simp only [intersectionBilinForm_apply, classIntersectionForm_apply]
   exact hform ▸ isPerfPair_classIntersectionForm_of_isRationalOver k X
@@ -215,7 +215,7 @@ theorem isCharacteristic_canonicalBundle_of_isRationalOver :
     let : IsIntegral X := rational.isIntegral_of_smooth
     let : ∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x) :=
       (f).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
-    (classIntersectionForm k dim₂.le).IsCharacteristic (Additive.ofMul K[X]) := by
+    (classIntersectionForm k (dim₂).le).IsCharacteristic (Additive.ofMul K[X]) := by
   intro _ _ _
   rw [LinearMap.BilinForm.isCharacteristic_iff]
   intro a
@@ -241,7 +241,7 @@ theorem signature_realIntersectionBilinForm_of_isRationalOver :
 variable {X} in
 /-- The real intersection pairing of a smooth projective rational surface over an
 algebraically closed field is a continuous perfect pairing. -/
-theorem isContPerfPair_realIntersectionBilinForm_of_isRationalOver [Infinite k] [IsIntegral X]
+theorem isContPerfPair_realIntersectionBilinForm_of_isRationalOver [IsIntegral X]
     [TopologicalSpace (ℝ ⊗[ℤ] Pic(X))] [IsTopologicalAddGroup (ℝ ⊗[ℤ] Pic(X))]
     [ContinuousSMul ℝ (ℝ ⊗[ℤ] Pic(X))] [T2Space (ℝ ⊗[ℤ] Pic(X))] :
     (realIntersectionBilinForm k X).IsContPerfPair := by

@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Basic
 public import QPainleve.AlgebraicGeometry.IntersectionNumber.ExceptionalCurve.Numerical
-public import QPainleve.AlgebraicGeometry.IntersectionNumber.Nef
+public import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef
 public import QPainleve.AlgebraicGeometry.Modules.Differentials.Canonical
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.LinearSystem
 
@@ -124,7 +124,7 @@ private theorem eq_of_square_zero_of_orthogonal_of_canonical_degree_eq
   have hzb := classIntersectionForm_apply k hX.le (Additive.ofMul b) z
   exact hza.trans ((Int.cast_inj.mp hz).trans hzb.symm)
 
-omit hRat in
+omit hRat [IsAlgClosed k] in
 private theorem exists_prime_component_of_canonical_degree_neg
     [IsIntegral X] [IsNoetherian X] [∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x)]
     (hX : topologicalKrullDim X = 2) {W : SchemeWeilDivisor X} (hW : 0 ≤ W)

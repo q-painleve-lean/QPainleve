@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.AlgebraicGeometry.Birational.Composition
+public import TauCeti.AlgebraicGeometry.Birational.Composition
 import TauCeti.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
 
 /-!
@@ -14,8 +15,7 @@ import TauCeti.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
 Postcomposition with a monomorphism of schemes is injective on both partial maps
 and rational maps. Postcomposition can enlarge the domain of definition. On a
 reduced source, the kernel of the postcomposing morphism is contained in the
-kernel of every representative of the composite. Postcomposition by a morphism
-commutes with precomposition by a dominant rational map.
+kernel of every representative of the composite.
 -/
 
 public section
@@ -78,16 +78,6 @@ namespace RationalMap
 theorem compHom_id (f : X ⤏ Y) : f.compHom (𝟙 Y) = f := by
   obtain ⟨p, rfl⟩ := f.exists_rep
   rw [← compHom_toRationalMap, PartialMap.compHom_id]
-
-/-- Postcomposition by a morphism commutes with precomposition by a dominant rational map.
-The middle rational map can have nondense image. -/
-theorem comp_compHom {W : Scheme.{u}} [PreirreducibleSpace W] [Nonempty X]
-    (a : W ⤏ X) [a.IsDominant] (f : X ⤏ Y) (i : Y ⟶ Z) :
-    a.comp (f.compHom i) = (a.comp f).compHom i := by
-  obtain ⟨p, rfl⟩ := f.exists_rep
-  rw [← compHom_toRationalMap, comp_def, comp_def, ← compHom_toRationalMap]
-  apply congrArg PartialMap.toRationalMap
-  simp only [PartialMap.comp, PartialMap.compHom, Category.assoc]
 
 variable (f : X ⤏ Y) (i : Y ⟶ Z)
 

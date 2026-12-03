@@ -129,7 +129,7 @@ theorem isEffectiveCartier_comap_iSup_zeroIdeal_iff_existsUnique_hom_comp
       ∃! h : X ⟶ Z, h ≫ e ≫ Proj.toSpecCoeff 𝒜 = g ≫ f ∧
         h.toRationalMap = g.toRationalMap.comp q := by
   rw [L.isEffectiveCartier_comap_iSup_zeroIdeal_iff_existsUnique_projective_morphism f s i hi g,
-    hq, comp_compHom]
+    hq, ← comp_compHom]
   let r := g.toRationalMap.comp q
   constructor
   · rintro ⟨v, ⟨hv, hvq⟩, hv_unique⟩

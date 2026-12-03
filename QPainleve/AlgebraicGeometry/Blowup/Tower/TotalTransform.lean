@@ -120,6 +120,7 @@ theorem classIntersectionNumber_totalTransform_eq_zero (hT : IsClosedPointTower 
   have : IsRegular Y := IsRegular.of_smooth (T.toBase ≫ f)
   have : Y.IsProjectiveOver k := T.isProjectiveOver k
   have : T.toBase.IsOver (Spec (.of k)) := ⟨rfl⟩
+  have hdim := topologicalKrullDim_eq_of_smoothOfRelativeDimension (T.toBase ≫ f) (n := 2)
   have htotal := hT.isEffectiveCartier_totalTransform f hD
   have hclass :
       (Scheme.CartierDivisor.weilToLineBundleClassHom Y

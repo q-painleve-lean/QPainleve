@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Centres
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Picard
-public import QPainleve.AlgebraicGeometry.IntersectionNumber.Nef
+public import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef
 
 import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Basic
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.ClosedImmersion
@@ -144,12 +144,12 @@ theorem sum_first_base_orders_le_curve_intersection (hT : IsClosedPointTower X T
     (hs : ∀ j ∈ s, (hT.baseCenter j ∈ Set.range i) ∧
       ∀ l < j, hT.baseCenter l ≠ hT.baseCenter j)
     (hnef :
-      (T.picardHom (Additive.ofMul a, fun l ↦ -(m l : ℤ))).toMul.IsNefOnProperCurves
-        k (T.toBase ≫ f)) :
+      (T.picardHom (Additive.ofMul a, fun l ↦ -(m l : ℤ))).toMul.IsNef k (T.toBase ≫ f)) :
     ∑ l ∈ s, (m l : ℤ) ≤ intersectionNumber k i a := by
   obtain ⟨j, hj, hcomp, hle⟩ :=
     hT.exists_curve_lift_intersectionNumber_picardHom_le (k := k) i a m s hs
   have hnonneg := hnef.intersectionNumber_nonneg j (by rwa [← Category.assoc, hcomp])
+    (Scheme.IsCurveOver.topologicalKrullDim_eq_one k)
   omega
 
 end QPainleve.BlowupTower.IsClosedPointTower

@@ -33,7 +33,7 @@ variable (k : Type*) [Field k] {ι : Type*} [DecidableEq ι] (B : SkewExchangeMa
 
 local notation "Aut" => (FractionRing (AddMonoidAlgebra k (ι →₀ ℤ)) ≃ₐ[k]
   FractionRing (AddMonoidAlgebra k (ι →₀ ℤ)))
-local notation "Loops" => End (Prefunctor.obj (Paths.of (SkewExchangeMatrix ι)) B)
+local notation "Loops" => End (C := Paths (SkewExchangeMatrix ι)) B
 
 /-- The subgroup of X pullbacks represented by signed loops at `B`. -/
 def signedLoopPullbacks : Subgroup Aut where

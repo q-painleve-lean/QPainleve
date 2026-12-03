@@ -94,8 +94,10 @@ theorem eq_toProjectiveSpace_of_pullback (f : X ⟶ Spec (.of R)) (s : ι → Γ
     g = M.toProjectiveSpace f s h := by
   let q := M.toProjectiveSpace f s h
   let d := M.pullbackTwistingSheafOneToProjectiveSpace R f s h
-  have hqs (i : ι) : d.hom.app ⊤ (q.pullbackSectionsLE T ⊤ ⊤ q.preimage_top.ge (coord i)) = s i :=
-    M.pullbackTwistingSheafOneToProjectiveSpace_hom_app R f s h i
+  have hqs (i : ι) :
+      d.hom.app ⊤ (q.pullbackSectionsLE T ⊤ ⊤ q.preimage_top.ge (coord i)) = s i := by
+    rw [Scheme.Hom.pullbackSectionsLE_top]
+    exact M.pullbackTwistingSheafOneToProjectiveSpace_hom_app R f s h i
   have hq : q ≫ Proj.toSpecCoeff 𝒜 = f := M.toProjectiveSpace_toSpecCoeff f s h
   refine (X.openCoverOfIsOpenCover _ (IsOpenCover.mk h)).hom_ext _ _ fun j ↦ ?_
   let i : ι := j
@@ -150,7 +152,7 @@ theorem evalProjectiveLinearForm_X (i : ι) :
       ⟨MvPolynomial.X i, (MvPolynomial.mem_homogeneousSubmodule ..).mpr
         (MvPolynomial.isHomogeneous_X R i)⟩ = s i := by
   dsimp [evalProjectiveLinearForm]
-  rw [← Proj.polynomialCoordinateSection_def]
+  rw [← Proj.polynomialCoordinateSection_def, Scheme.Hom.pullbackSectionsLE_top]
   exact M.pullbackTwistingSheafOneToProjectiveSpace_hom_app R f s hs i
 
 /-- Evaluation acts on the coefficient of a linear form by pullback along the

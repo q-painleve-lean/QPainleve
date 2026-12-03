@@ -177,19 +177,18 @@ def pullbackTwistingSheafOneToProjectiveSpace : L ≅ M :=
   (M.exists_iso_pullbackTwistingSheaf_toProjectiveSpace f s h).choose
 
 /-- The comparison sends the pulled-back homogeneous coordinates to the defining sections. -/
-@[simp]
 theorem pullbackTwistingSheafOneToProjectiveSpace_hom_app (i : ι) :
-    (M.pullbackTwistingSheafOneToProjectiveSpace R f s h).hom.app ⊤ (t i) = s i := by
-  have hi : t i = (g).pullbackSections T ⊤ (Proj.polynomialCoordinateSection (R := R) i) :=
-    (g).pullbackSectionsLE_self T ⊤ (Proj.polynomialCoordinateSection (R := R) i)
-  exact (congrArg ((M.pullbackTwistingSheafOneToProjectiveSpace R f s h).hom.app ⊤)
-    hi).trans ((M.exists_iso_pullbackTwistingSheaf_toProjectiveSpace f s h).choose_spec i)
+    (M.pullbackTwistingSheafOneToProjectiveSpace R f s h).hom.app ⊤
+      ((g).pullbackSections T ⊤ (Proj.polynomialCoordinateSection (R := R) i)) = s i :=
+  (M.exists_iso_pullbackTwistingSheaf_toProjectiveSpace f s h).choose_spec i
 
 /-- The comparison is characterized by its values on the pulled-back homogeneous coordinates. -/
 theorem eq_pullbackTwistingSheafOneToProjectiveSpace_hom_iff (φ : L ⟶ M) :
     φ = (M.pullbackTwistingSheafOneToProjectiveSpace R f s h).hom ↔
       ∀ i, φ.app ⊤ (t i) = s i := by
-  refine ⟨fun he i ↦ he.symm ▸ M.pullbackTwistingSheafOneToProjectiveSpace_hom_app R f s h i, ?_⟩
+  refine ⟨fun he i ↦ ?_, ?_⟩
+  · simpa only [he, Scheme.Hom.pullbackSectionsLE_top] using
+      M.pullbackTwistingSheafOneToProjectiveSpace_hom_app R f s h i
   intro hφ
   apply hom_ext_of_covering_sections h (s := t)
   · intro i
@@ -197,7 +196,8 @@ theorem eq_pullbackTwistingSheafOneToProjectiveSpace_hom_iff (φ : L ⟶ M) :
       nonvanishingLocus_pullbackSections, Proj.nonvanishingLocus_polynomialCoordinateSection,
       M.toProjectiveSpace_preimage_basicOpen, top_inf_eq]
   · intro i
-    exact (hφ i).trans (M.pullbackTwistingSheafOneToProjectiveSpace_hom_app R f s h i).symm
+    simpa only [Scheme.Hom.pullbackSectionsLE_top,
+      M.pullbackTwistingSheafOneToProjectiveSpace_hom_app R f s h i] using hφ i
 
 end Scheme.Modules
 

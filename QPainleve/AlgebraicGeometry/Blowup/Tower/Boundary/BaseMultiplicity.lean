@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Picard
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.Basic
-public import QPainleve.AlgebraicGeometry.IntersectionNumber.Nef
+public import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef
 import QPainleve.AlgebraicGeometry.IntersectionNumber.ClosedPoint
 import TauCeti.AlgebraicGeometry.Curves.Normalization
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.TensorProduct
@@ -78,11 +78,12 @@ include hp hJ in
 multiplicities on the boundary curve is bounded by the original intersection number. -/
 theorem sum_baseMultiplicity_le_boundaryIntersection (f : X ⟶ S)
     (hbase : C ↘ S = (e ≫ i) ≫ f) (a : LineBundleClass X) (m : Fin n → ℤ)
-    (hnef : ((T).picardHom (Additive.ofMul a, -m)).toMul.IsNefOnProperCurves k ((T).toBase ≫ f)) :
+    (hnef : ((T).picardHom (Additive.ofMul a, -m)).toMul.IsNef k ((T).toBase ≫ f)) :
     ∑ j ∈ s, m j ≤ intersectionNumber k (e ≫ i) a := by
   have hfinal : C ↘ S = (e ≫ WithBoundary.boundaryι B) ≫ (T).toBase ≫ f := by
     simpa only [Category.assoc, WithBoundary.boundaryι_toBase_assoc] using hbase
   have hdeg := hnef.intersectionNumber_nonneg (e ≫ WithBoundary.boundaryι B) hfinal
+    (Scheme.IsCurveOver.topologicalKrullDim_eq_one k)
   rw [intersectionNumber_picardHom_alongBoundary i e J p hp hJ a (-m)] at hdeg
   simp only [Pi.neg_apply, Finset.sum_neg_distrib] at hdeg
   omega
@@ -98,7 +99,7 @@ same original center. -/
 theorem eq_of_boundaryIntersection_lt_two_mul_baseMultiplicity
     (f : X ⟶ S) (hbase : C ↘ S = (e ≫ i) ≫ f)
     (a : LineBundleClass X) (m : Fin n → ℤ)
-    (hnef : ((T).picardHom (Additive.ofMul a, -m)).toMul.IsNefOnProperCurves k ((T).toBase ≫ f))
+    (hnef : ((T).picardHom (Additive.ofMul a, -m)).toMul.IsNef k ((T).toBase ≫ f))
     (hm : ∀ j, p j ∈ Set.range e → 0 ≤ m j)
     {r l : Fin n} (hr : p r ∈ Set.range e) (hl : p l ∈ Set.range e)
     (hrm : intersectionNumber k (e ≫ i) a < 2 * m r)
@@ -127,7 +128,7 @@ theorem sum_neg_strictTransformCoefficients_le_boundaryIntersection
     {A : X.IdealSheafData} (hA : A.IsEffectiveCartier) :
     let hT := isClosedPointTower_alongBoundary i J (fun j ↦ ⟨p j, hp j, hJ j⟩)
     let hStrict := hT.isEffectiveCartier_strictTransform f hA
-    ((mk hStrict.toInvertibleSheaf)⁻¹).IsNefOnProperCurves k ((T).toBase ≫ f) →
+    ((mk hStrict.toInvertibleSheaf)⁻¹).IsNef k ((T).toBase ≫ f) →
       (∑ j ∈ s, -hT.strictTransformCoefficients A j) ≤
         intersectionNumber k (e ≫ i) (mk hA.toInvertibleSheaf)⁻¹ := by
   intro hT hStrict hnef

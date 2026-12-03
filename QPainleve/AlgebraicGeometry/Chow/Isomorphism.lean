@@ -110,7 +110,7 @@ namespace AlgebraicGeometry.Scheme.IdealSheafData
 
 open TauCeti.AlgebraicGeometry LineBundleClass LinearMap.BilinForm
 
-variable {k : Type u} [Field k] [Infinite k] {X Y : Scheme.{u}}
+variable {k : Type u} [Field k] {X Y : Scheme.{u}}
   [IsIntegral X] [IsIntegral Y] [X.Over (Spec (.of k))] [Y.Over (Spec (.of k))]
   [X.IsProjectiveOver k] [Y.IsProjectiveOver k]
   [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]
