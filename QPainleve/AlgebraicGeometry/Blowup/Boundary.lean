@@ -10,7 +10,6 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.Basic
 public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Section
 public import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 
-import Mathlib.Data.Fintype.Pi
 import QPainleve.AlgebraicGeometry.IdealSheaf.ClosedImmersion
 
 /-!

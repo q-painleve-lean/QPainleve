@@ -31,7 +31,7 @@ public noncomputable section
 open AlgebraicGeometry CategoryTheory TopologicalSpace TauCeti.AlgebraicGeometry
 open Scheme.IdealSheafData.IsEffectiveCartier (toInvertibleSheaf)
 
-universe u v
+universe u
 
 namespace QPainleve.BlowupTower
 
@@ -93,18 +93,6 @@ theorem mem_strictTransformCenterIndices (hT : IsClosedPointTower X T)
     j ∈ hT.strictTransformCenterIndices C ↔ hT.strictTransformCoefficients C j ≠ 0 := by
   classical
   simp [strictTransformCenterIndices]
-
-/-- A coefficient tuple pulled back along an index map selects exactly the
-preimage of the original nonzero coefficients. -/
-theorem strictTransformCenterIndices_of_coefficients_eq_comp {X' Y' : Scheme.{v}} {m : ℕ}
-    {U : BlowupTower X' m Y'} (hU : IsClosedPointTower X' U) (hT : IsClosedPointTower X T)
-    (D : X'.IdealSheafData) (C : X.IdealSheafData) (f : Fin m → Fin n)
-    (hc : hU.strictTransformCoefficients D = hT.strictTransformCoefficients C ∘ f) :
-    hU.strictTransformCenterIndices D = Finset.univ.filter (fun j ↦ f j ∈
-      hT.strictTransformCenterIndices C) := by
-  ext j
-  simp only [Finset.mem_filter, Finset.mem_univ, true_and, mem_strictTransformCenterIndices,
-    hc, Function.comp_apply]
 
 @[simp]
 theorem strictTransformCoefficients_snoc_castSucc (D : X.IdealSheafData)
