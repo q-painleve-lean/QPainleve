@@ -10,7 +10,9 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.Picard
 public import TauCeti.AlgebraicGeometry.Noetherian
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver
 
+import QPainleve.AlgebraicGeometry.Blowup.Integral
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Intersection
+import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Reorder
 import QPainleve.AlgebraicGeometry.Chow.Isomorphism
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Dimension
@@ -30,7 +32,7 @@ order in both Picard markings.
 
 public section
 
-open AlgebraicGeometry CategoryTheory
+open AlgebraicGeometry CategoryTheory TopologicalSpace
 open TauCeti.AlgebraicGeometry LineBundleClass Scheme.IdealSheafData
 
 universe u
@@ -65,15 +67,18 @@ theorem exists_isEffectiveCartier_comap_eq_exceptionalClass (hT : IsClosedPointT
     have he : E.comap f = I[p].comap T.toBase := by
       rw [← comap_comp, Category.assoc, hbase]
     have hE := I[p].isEffectiveCartier_comap_blowupToBase
-    have hfirstStep : IsClosedPointTower X (BlowupTower.nil.snoc I[p]) := .snoc .nil p hp rfl
-    have : IsIntegral I[p].blowup := hfirstStep.isIntegral s
-    have : SmoothOfRelativeDimension 2 (I[p].blowupToBase ≫ s) := by
-      simpa only [toBase_snoc, toBase_nil, Category.comp_id] using
-        hfirstStep.smoothOfRelativeDimension s
-    have := (BlowupTower.nil.snoc I[p]).isNoetherian
+    have hI : I[p] = vanishingIdeal (Closeds.mk (closure (Set.singleton p)) isClosed_closure) :=
+      X.ker_fromSpecResidueField_eq_vanishingIdeal p
+    have : IsIntegral I[p].blowup :=
+      hI ▸ isIntegral_blowup_closed_point s hp
+    have : SmoothOfRelativeDimension 2 (I[p].blowupToBase ≫ s) :=
+      hI ▸ smoothOfRelativeDimension_blowup_closed_point s hp
+    have := isNoetherian_of_finiteType I[p].blowupToBase
     have hEf : (E.comap f).IsEffectiveCartier := by
       rw [comap_comp]
-      exact (hV.isEffectiveCartier_totalTransform (I[p].blowupToBase ≫ s) hE).comap e.hom
+      have hB := (I[p].blowupToBase ≫ s).nontrivial_of_smoothOfRelativeDimension
+        (n := 2) two_ne_zero
+      exact (hV.isEffectiveCartier_totalTransform hB hE).comap e.hom
     refine ⟨he ▸ hEf, ?_⟩
     rw [← hclass, pullback_comp, blowupExceptionalClass_def, pullback_inv,
       hE.pullback_mk_toInvertibleSheaf hEf]

@@ -13,7 +13,6 @@ import Mathlib.Data.Finset.Max
 import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Multiplicity
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Multiplicity
 import QPainleve.AlgebraicGeometry.CartierDivisor.Support
-import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 
 /-!
 # Base multiplicities of strict transforms
@@ -49,7 +48,8 @@ theorem movingBaseIdeal_eq_strictTransform :
   | nil => simp
   | @snoc d W U I hU p hp hI ih =>
     let g := U.toBase ≫ f
-    have : IsIntegral W := hU.isIntegral f
+    have : IsIntegral W := hU.isIntegral
+      (f.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
     have : IsNoetherian W := U.isNoetherian
     have : SmoothOfRelativeDimension 2 g := hU.smoothOfRelativeDimension f
     have : Smooth g := SmoothOfRelativeDimension.smooth 2 g

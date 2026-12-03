@@ -13,7 +13,9 @@ public import TauCeti.AlgebraicGeometry.Scheme.CodimensionOnePoint
 import Mathlib.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
 import QPainleve.AlgebraicGeometry.Blowup.Descent
 import QPainleve.AlgebraicGeometry.Blowup.Exceptional.Multiplicity
+import QPainleve.AlgebraicGeometry.Blowup.Integral
 import QPainleve.AlgebraicGeometry.Blowup.LinearSystem
+import QPainleve.AlgebraicGeometry.Blowup.Modification
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Dimension
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.IdealSheaf.Stalk
@@ -130,14 +132,16 @@ private theorem isEffectiveCartier_removedBaseIdeal (hT : IsClosedPointTower X T
   induction hT with
   | nil => exact isEffectiveCartier_top X
   | @snoc d W S I hS p hp hI ih =>
-    let hlast := (nil (X := W)).snoc p hp hI
     let g := S.toBase ≫ f
-    have : IsIntegral W := hS.isIntegral f
+    have : IsIntegral W := hS.isIntegral
+      (f.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
     have : IsNoetherian W := S.isNoetherian
     have : SmoothOfRelativeDimension 2 g := hS.smoothOfRelativeDimension f
-    have : IsIntegral I.blowup := hlast.isIntegral g
-    have : Surjective I.blowupToBase := by
-      simpa only [toBase_snoc, toBase_nil, Category.comp_id] using hlast.surjective g
+    have : Nontrivial W := g.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero
+    have hU : (I.support.compl : Set W).Nonempty :=
+      hI ▸ W.nonempty_compl_support_ker_fromSpecResidueField hp
+    have : IsIntegral I.blowup := I.isIntegral_blowup_of_nonempty_compl_support hU.to_subtype
+    have : IsModification I.blowupToBase := I.isModification_blowupToBase_of_closedPoint hp hI
     rw [removedBaseIdeal_snoc hS J p hp hI]
     exact TauCeti.isEffectiveCartier_mul (ih.comap_of_isDominant _)
       (TauCeti.isEffectiveCartier_pow I.isEffectiveCartier_comap_blowupToBase _)
@@ -153,7 +157,8 @@ private theorem movingBaseIdeal_ne_bot_and_no_divisorial_support
     subst I
     let g := S.toBase ≫ f
     let J' := hS.movingBaseIdeal J
-    have : IsIntegral W := hS.isIntegral f
+    have : IsIntegral W := hS.isIntegral
+      (f.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
     have : IsNoetherian W := S.isNoetherian
     have : SmoothOfRelativeDimension 2 g := hS.smoothOfRelativeDimension f
     have : Smooth g := SmoothOfRelativeDimension.smooth 2 g
@@ -181,7 +186,8 @@ whole base ideal by successive exceptional division. -/
 theorem movingBaseIdeal_eq_top (hT : IsClosedPointTower X T) {J : X.IdealSheafData}
     (hmove : ∀ x : CodimensionOnePoint X, (x : X) ∉ J.support)
     (hJ : (J.comap T.toBase).IsEffectiveCartier) : hT.movingBaseIdeal J = ⊤ := by
-  have : IsIntegral Y := hT.isIntegral f
+  have : IsIntegral Y := hT.isIntegral
+    (f.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
   have : IsNoetherian Y := T.isNoetherian
   have hne : J ≠ ⊥ := by
     intro he
@@ -208,13 +214,16 @@ private theorem picardHom_removedBaseIdeal (hT : IsClosedPointTower X T)
     let hE := TauCeti.isEffectiveCartier_pow I.isEffectiveCartier_comap_blowupToBase
       ((hS.movingBaseIdeal J).stalkOrder p).toNat
     let hF := hS.isEffectiveCartier_removedBaseIdeal f J
-    have : IsIntegral W := hS.isIntegral f
+    let g := S.toBase ≫ f
+    have : IsIntegral W := hS.isIntegral
+      (f.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
     have : IsNoetherian W := S.isNoetherian
-    have : SmoothOfRelativeDimension 2 (S.toBase ≫ f) := hS.smoothOfRelativeDimension f
-    let hlast := (nil (X := W)).snoc p hp hI
-    have : IsIntegral I.blowup := hlast.isIntegral (S.toBase ≫ f)
-    have : Surjective I.blowupToBase := by
-      simpa only [toBase_snoc, toBase_nil, Category.comp_id] using hlast.surjective (S.toBase ≫ f)
+    have : SmoothOfRelativeDimension 2 g := hS.smoothOfRelativeDimension f
+    have : Nontrivial W := g.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero
+    have hU : (I.support.compl : Set W).Nonempty :=
+      hI ▸ W.nonempty_compl_support_ker_fromSpecResidueField hp
+    have : IsIntegral I.blowup := I.isIntegral_blowup_of_nonempty_compl_support hU.to_subtype
+    have : IsModification I.blowupToBase := I.isModification_blowupToBase_of_closedPoint hp hI
     let hP := hF.comap_of_isDominant I.blowupToBase
     rw [picardHom_snoc_apply_toMul]
     simp only [baseMultiplicities_snoc_castSucc]

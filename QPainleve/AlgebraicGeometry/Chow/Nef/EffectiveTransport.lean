@@ -45,7 +45,7 @@ universe u
 
 namespace TauCeti.AlgebraicGeometry.Chow
 
-variable (k : Type u) [Field k] [IsAlgClosed k] {X Y : Scheme.{u}}
+variable (k : Type u) [Field k] {X Y : Scheme.{u}}
   [X.Over (Spec (.of k))] [Y.Over (Spec (.of k))]
   [X.IsProjectiveOver k] [Y.IsProjectiveOver k] [IsIntegral X] [IsIntegral Y]
   [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]
@@ -114,6 +114,8 @@ private theorem one_tmul_anticanonical_ne_zero (hK : mk hD.toInvertibleSheaf = K
       simpa using classIntersectionNumber_primeDivisorClass_pos_of_isAmple k hX hh (p i))
       Finset.univ_nonempty
   exact fun hz ↦ by simp only [hz, map_zero, lt_self_iff_false] at hs
+
+variable [IsAlgClosed k]
 
 omit [IsReduced E.subscheme] in
 private theorem effective_image_of_prime_of_self_nonneg
@@ -240,6 +242,8 @@ private theorem mapsTo_effective_of_nef_anticanonical_isometry
 end Divisors
 
 section Transport
+
+variable [IsAlgClosed k]
 
 variable {F G : Scheme.{u}} [F.Over (Spec (.of k))] [G.Over (Spec (.of k))]
   [F.IsProjectiveOver k] [G.IsProjectiveOver k]

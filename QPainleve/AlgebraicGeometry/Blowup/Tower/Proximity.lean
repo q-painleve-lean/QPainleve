@@ -12,10 +12,9 @@ public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver
 import QPainleve.AlgebraicGeometry.Blowup.Exceptional.FirstKind
 import QPainleve.AlgebraicGeometry.Blowup.Tower.CurveIntersection
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Intersection
-import QPainleve.AlgebraicGeometry.Blowup.Tower.Projective
+import QPainleve.AlgebraicGeometry.Blowup.Projective.Global
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Reorder
 import QPainleve.AlgebraicGeometry.Curves.Degree.Ample
-import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.IntersectionNumber.Nef.Pullback
 
 /-!
@@ -68,17 +67,18 @@ theorem sum_first_base_orders_le_exceptional_order {p : X} (hp : IsClosed ({p} :
   let π := I.blowupToBase
   let E := I.comap π
   let L := pullback π a * I.blowupExceptionalClass ^ (-m₀)
-  let T := BlowupTower.nil.snoc I
-  have hT : IsClosedPointTower X T := .snoc .nil p hp rfl
-  let : I.blowup.Over S := ⟨T.toBase ≫ f⟩
+  let : I.blowup.Over S := ⟨π ≫ f⟩
   let : E.subscheme.Over S := ⟨E.subschemeι ≫ (I.blowup ↘ S)⟩
-  have hf : (I.blowup ↘ S) = π ≫ f := calc
-    _ = T.toBase ≫ f := rfl
-    _ = _ := by simp only [T, toBase_snoc, toBase_nil, Category.comp_id, π]
+  have hf : (I.blowup ↘ S) = π ≫ f := rfl
   let : IsNoetherian X := isNoetherian_of_finiteType f
-  let : I.blowup.IsProjectiveOver k := T.isProjectiveOver k
-  let : IsIntegral I.blowup := hT.isIntegral f
-  have : SmoothOfRelativeDimension 2 (I.blowup ↘ S) := hT.smoothOfRelativeDimension f
+  let : I.blowup.IsProjectiveOver k := I.isProjectiveOver_blowup_of_isNoetherianRing k
+  have hI : I = _ := X.ker_fromSpecResidueField_eq_vanishingIdeal p
+  let : IsIntegral I.blowup := hI ▸ isIntegral_blowup_closed_point f hp
+  have : SmoothOfRelativeDimension 2 (I.blowup ↘ S) :=
+    by
+      change SmoothOfRelativeDimension 2 (I.blowupToBase ≫ f)
+      rw [hI]
+      exact smoothOfRelativeDimension_blowup_closed_point f hp
   have : Smooth f := SmoothOfRelativeDimension.smooth 2 f
   have hdim := ((smoothOfRelativeDimension_iff_ringKrullDim_stalk_eq f 2).mp inferInstance).2 p hp
   let : IsRegularLocalRing (X.presheaf.stalk p) := isRegularLocalRing_stalk_of_smooth f p
@@ -108,8 +108,13 @@ theorem sum_first_base_orders_le_exceptional_order {p : X} (hp : IsClosed ({p} :
     rw [← Chow.classIntersectionNumber_eq_intersectionNumber_subschemeι k hsurf.le
       (I := E) I.isEffectiveCartier_comap_blowupToBase hE.topologicalKrullDim_subscheme,
       ← blowupExceptionalClass_def]
+    let T := BlowupTower.nil.snoc I
+    have hT : IsClosedPointTower X T := .snoc .nil p hp rfl
     have hpair := classIntersectionNumber_picardHom_exceptionalClass (k := k) hT
       (Additive.ofMul a, fun _ ↦ -m₀) (Fin.last 0)
+    have heq : (⟨T.toBase ≫ f⟩ : I.blowup.Over S) = ⟨π ≫ f⟩ := by
+      simp only [T, toBase_snoc, toBase_nil, Category.comp_id, π]
+    rw [heq] at hpair
     simpa only [exceptionalClass_snoc_last, picardHom_snoc_apply_toMul, picardHom_nil,
       toMul_ofMul, neg_neg, L, π, T, blowupExceptionalClass_def] using hpair
   exact hbound.trans_eq hdeg
@@ -131,13 +136,16 @@ private theorem baseCenter_eq_of_high_orders_on_exceptional {p : X}
     (hU : IsClosedPointTower (I[p]).blowup U) (g : Z ⟶ P)
     (hg : g ≫ (P ↘ S) = U.toBase ≫ (I[p]).blowupToBase ≫ f)
     (a : LineBundleClass X) (m₀ cutoff : ℤ) (hbound : m₀ ≤ cutoff) :
-    let T := BlowupTower.nil.snoc (I[p])
-    let : (I[p]).blowup.Over S := ⟨T.toBase ≫ f⟩
+    let : (I[p]).blowup.Over S := ⟨(I[p]).blowupToBase ≫ f⟩
     let : IsNoetherian X := isNoetherian_of_finiteType f
-    let hT : IsClosedPointTower X T := .snoc .nil p hp rfl
-    let : SmoothOfRelativeDimension 2 ((I[p]).blowup ↘ S) := hT.smoothOfRelativeDimension f
-    let : IsNoetherian (I[p]).blowup := T.isNoetherian
-    let : IsIntegral (I[p]).blowup := hT.isIntegral f
+    let : SmoothOfRelativeDimension 2 ((I[p]).blowup ↘ S) := by
+      change SmoothOfRelativeDimension 2 ((I[p]).blowupToBase ≫ f)
+      rw [X.ker_fromSpecResidueField_eq_vanishingIdeal p]
+      exact smoothOfRelativeDimension_blowup_closed_point f hp
+    let : IsNoetherian (I[p]).blowup := isNoetherian_of_finiteType (I[p]).blowupToBase
+    let : IsIntegral (I[p]).blowup := by
+      rw [X.ker_fromSpecResidueField_eq_vanishingIdeal p]
+      exact isIntegral_blowup_closed_point f hp
     let v := mark[U,hU,((I[p]).blowup ↘ S),g]
     v.1 = Additive.ofMul (L[p,a,-m₀]) →
     ∀ {j l : Fin n},
@@ -146,17 +154,15 @@ private theorem baseCenter_eq_of_high_orders_on_exceptional {p : X}
       cutoff < 2 * (-v.2 j) → cutoff < 2 * (-v.2 l) →
       hU.baseCenter j = hU.baseCenter l := by
   classical
-  intro T hOver hNoeth hT hSmooth hNoeth' hIntegral v hv j l hj hl hjhigh hlhigh
+  intro hOver hNoeth hSmooth hNoeth' hIntegral v hv j l hj hl hjhigh hlhigh
   let := hOver
   let := hNoeth
   let := hSmooth
   let := hNoeth'
-  let : (I[p]).blowup.IsProjectiveOver k := T.isProjectiveOver k
+  let : (I[p]).blowup.IsProjectiveOver k := (I[p]).isProjectiveOver_blowup_of_isNoetherianRing k
   let := hIntegral
   let : Z.Over S := ⟨U.toBase ≫ (I[p]).blowup ↘ S⟩
-  have hf : (I[p]).blowup ↘ S = (I[p]).blowupToBase ≫ f := calc
-    _ = T.toBase ≫ f := rfl
-    _ = _ := by simp only [T, toBase_snoc, toBase_nil, Category.comp_id]
+  have hf : (I[p]).blowup ↘ S = (I[p]).blowupToBase ≫ f := rfl
   have hg' : g ≫ P ↘ S = U.toBase ≫ (I[p]).blowup ↘ S := by rw [hf, hg]
   let : g.IsOver S := ⟨hg'⟩
   obtain ⟨j', hj', hjfirst, hjle⟩ := hU.exists_first_baseCenter_ge_of_plane_resolution g hg' j
@@ -220,12 +226,15 @@ theorem exists_unique_high_base_center_on_first_exceptional
   · ext l
     exact Fin.exists_succAbove_eq_iff
   let I := I[p]
-  let V := BlowupTower.nil.snoc I
-  have hV : IsClosedPointTower X V := .snoc .nil p hp rfl
-  let : I.blowup.Over S := ⟨V.toBase ≫ f⟩
-  let : SmoothOfRelativeDimension 2 (I.blowup ↘ S) := hV.smoothOfRelativeDimension f
-  let : IsNoetherian I.blowup := V.isNoetherian
-  let : IsIntegral I.blowup := hV.isIntegral f
+  let : I.blowup.Over S := ⟨I.blowupToBase ≫ f⟩
+  have hI : I = _ := X.ker_fromSpecResidueField_eq_vanishingIdeal p
+  let : SmoothOfRelativeDimension 2 (I.blowup ↘ S) :=
+    by
+      change SmoothOfRelativeDimension 2 (I.blowupToBase ≫ f)
+      rw [hI]
+      exact smoothOfRelativeDimension_blowup_closed_point f hp
+  let : IsNoetherian I.blowup := isNoetherian_of_finiteType I.blowupToBase
+  let : IsIntegral I.blowup := hI ▸ isIntegral_blowup_closed_point f hp
   let g' := e.inv ≫ g
   have hg' : g' ≫ (P ↘ S) = U.toBase ≫ I.blowupToBase ≫ f := by
     simp only [g', Category.assoc, hg, ← he, Iso.inv_hom_id_assoc, I]

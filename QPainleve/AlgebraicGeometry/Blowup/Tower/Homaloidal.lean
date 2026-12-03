@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.MovingBaseIdeal
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.Basic
 public import QPainleve.AlgebraicGeometry.Chow.Birational
@@ -63,10 +64,12 @@ theorem picardMarking_symm_pullback_hyperplane_of_baseIdeal (hT : IsClosedPointT
     (g : Y ⟶ P) (hg : g ≫ (P ↘ S) = T.toBase ≫ f)
     (hrep :
       let : IsNoetherian X := isNoetherian_of_finiteType f
-      let : IsIntegral Y := hT.isIntegral f
+      let : IsIntegral Y := hT.isIntegral
+        ((f).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
       let b : Module.Basis (ULift.{u} (Fin 3)) k (Fin 3 → k) :=
         (Pi.basisFun k (Fin 3)).reindex Equiv.ulift.symm
-      let : Surjective T.toBase := hT.surjective f
+      let : Surjective T.toBase := hT.surjective
+        ((f).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
       (g ≫ b.polynomialProjIso.inv).toRationalMap = T.toBase.toRationalMap.comp
         (L.obj.partialMapToProjectiveSpace f (s ∘ ULift.down) (ULift.up i) hi).toRationalMap)
     (hmove : ∀ p : CodimensionOnePoint X, (p : X) ∉ (⨆ j, L.zeroIdeal (s j)).support) :
@@ -76,8 +79,10 @@ theorem picardMarking_symm_pullback_hyperplane_of_baseIdeal (hT : IsClosedPointT
         (Additive.ofMul (mk L),
           fun j ↦ -(hT.baseMultiplicities (⨆ l, L.zeroIdeal (s l)) j : ℤ)) := by
   let : IsNoetherian X := isNoetherian_of_finiteType f
-  have : IsIntegral Y := hT.isIntegral f
-  have : Surjective T.toBase := hT.surjective f
+  have : IsIntegral Y := hT.isIntegral
+    ((f).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
+  have : Surjective T.toBase := hT.surjective
+    ((f).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
   -- The presentation API puts the coordinate indices in the same universe as the schemes.
   let b : Module.Basis (ULift.{u} (Fin 3)) k (Fin 3 → k) :=
     (Pi.basisFun k (Fin 3)).reindex Equiv.ulift.symm
@@ -124,7 +129,8 @@ theorem homaloidal_intersection_identities (hT : IsClosedPointTower X T)
   let : IsNoetherian X := isNoetherian_of_finiteType f
   let : Y.Over S := ⟨T.toBase ≫ f⟩
   have : Y.IsProjectiveOver k := T.isProjectiveOver k
-  have : IsIntegral Y := hT.isIntegral f
+  have : IsIntegral Y := hT.isIntegral
+    ((f).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
   have : SmoothOfRelativeDimension 2 (Y ↘ S) := hT.smoothOfRelativeDimension f
   have : g.IsOver S := ⟨hg⟩
   let v := (T.picardMarking hT f).symm (Additive.ofMul (pullback g H))
@@ -183,10 +189,12 @@ theorem homaloidal_intersection_identities_baseIdeal (hT : IsClosedPointTower X 
     (hbir : Scheme.BirationalOver g (𝟙 P))
     (hrep :
       let : IsNoetherian X := isNoetherian_of_finiteType f
-      let : IsIntegral Y := hT.isIntegral f
+      let : IsIntegral Y := hT.isIntegral
+        ((f).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
       let b : Module.Basis (ULift.{u} (Fin 3)) k (Fin 3 → k) :=
         (Pi.basisFun k (Fin 3)).reindex Equiv.ulift.symm
-      let : Surjective T.toBase := hT.surjective f
+      let : Surjective T.toBase := hT.surjective
+        ((f).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
       (g ≫ b.polynomialProjIso.inv).toRationalMap = T.toBase.toRationalMap.comp
         (L.obj.partialMapToProjectiveSpace f (s ∘ ULift.down) (ULift.up i) hi).toRationalMap)
     (hmove : ∀ p : CodimensionOnePoint X, (p : X) ∉ (⨆ j, L.zeroIdeal (s j)).support) :

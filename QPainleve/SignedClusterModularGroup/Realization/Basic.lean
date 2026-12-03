@@ -34,7 +34,7 @@ universe u
 
 namespace QPainleve.SignedClusterModularGroup
 
-variable {k : Type u} [Field k] [IsSepClosed k] [Infinite k] {n : ℕ} [NeZero n]
+variable {k : Type u} [Field k] [IsSepClosed k] {n : ℕ} [NeZero n]
   {L₀ L₁ L₂ : Type u} [AddCommGroup L₀] [AddCommGroup L₁] [AddCommGroup L₂]
   {B₀ : LinearMap.BilinForm ℤ L₀} {B₁ : LinearMap.BilinForm ℤ L₁}
   {B₂ : LinearMap.BilinForm ℤ L₂}
@@ -270,7 +270,6 @@ theorem picard_eq_of_fiberIso_eq (R' : GeometricRealization P₀ P₁ C F) (c : 
   apply (P₀ (c ≫ C.domainSource)).picardMarking.injective
   rw [(R.fiber c).picard_eq, (R'.fiber c).picard_eq, h]
 
-omit [Infinite k] in
 /-- A dense center domain in a nonempty smooth parameter scheme has a rational center. -/
 theorem nonempty_centerPoint (C : T₀.left.PartialMap T₁.left) : Nonempty (CenterPoint C) := by
   let : Nonempty C.domain.toScheme := C.dense_domain.nonempty.to_subtype

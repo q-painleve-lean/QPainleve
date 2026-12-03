@@ -47,6 +47,24 @@ theorem support_ker_fromSpecResidueField_of_isClosed {X : Scheme} {p : X}
   rw [ker_fromSpecResidueField_eq_vanishingIdeal, IdealSheafData.coe_support_vanishingIdeal,
     Closeds.coe_mk, hp.closure_eq]
 
+/-- The kernel of the residue-field morphism at a closed point has proper support
+on a scheme with at least two points. -/
+theorem support_ker_fromSpecResidueField_ne_top_of_isClosed {X : Scheme} [Nontrivial X] {p : X}
+    (hp : IsClosed ({p} : Set X)) : (X.fromSpecResidueField p).ker.support ≠ ⊤ := by
+  intro h
+  have hs := X.support_ker_fromSpecResidueField_of_isClosed hp
+  rw [h, Closeds.coe_top] at hs
+  exact Set.singleton_ne_univ p hs.symm
+
+/-- On a scheme with at least two points, the reduced kernel of a closed point has
+nonempty open complement. -/
+theorem nonempty_compl_support_ker_fromSpecResidueField {X : Scheme} [Nontrivial X] {p : X}
+    (hp : IsClosed ({p} : Set X)) :
+    ((X.fromSpecResidueField p).ker.support.compl : Set X).Nonempty := by
+  rw [Closeds.coe_compl, Set.nonempty_compl]
+  exact fun h ↦ X.support_ker_fromSpecResidueField_ne_top_of_isClosed hp
+    (SetLike.coe_injective (h.trans Closeds.coe_top.symm))
+
 /-- On the spectrum of the stalk at a closed point, the inverse image of the reduced
 point is cut out by the residue map of that stalk. -/
 theorem ker_fromSpecResidueField_comap_fromSpecStalk {X : Scheme.{u}} {p : X}

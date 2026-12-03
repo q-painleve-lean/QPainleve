@@ -21,7 +21,6 @@ import QPainleve.AlgebraicGeometry.Chow.Birational
 import QPainleve.AlgebraicGeometry.Chow.Nef.Cartier
 import QPainleve.AlgebraicGeometry.Chow.ProjectivePlane.Basic
 import QPainleve.AlgebraicGeometry.Curves.Degree.Ample
-import QPainleve.AlgebraicGeometry.IdealSheaf.ClosedImmersion
 import QPainleve.AlgebraicGeometry.IntersectionNumber.Nef.Pullback
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Integral
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Smooth
@@ -117,7 +116,8 @@ private theorem strictTransform_degree_of_triangle
   let := hnoeth
   let := hOver
   let : Y.IsProjectiveOver k := T.isProjectiveOver k
-  let : IsIntegral Y := hT.isIntegral f
+  let : IsIntegral Y := hT.isIntegral
+    ((f).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
   let : SmoothOfRelativeDimension 2 (Y ↘ S) := hT.smoothOfRelativeDimension f
   let : g.IsOver S := ⟨hg⟩
   let := (Y ↘ S).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two

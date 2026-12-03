@@ -6,12 +6,12 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Point
+public import TauCeti.AlgebraicGeometry.Morphisms.Contraction
 
 import QPainleve.AlgebraicGeometry.Blowup.Descent
 import QPainleve.AlgebraicGeometry.Blowup.Point.Cohomology
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import TauCeti.AlgebraicGeometry.Descent.Contraction
-import TauCeti.AlgebraicGeometry.Morphisms.Contraction
 import TauCeti.AlgebraicGeometry.Morphisms.Epi
 import TauCeti.AlgebraicGeometry.Morphisms.Smooth.Regular
 
@@ -61,21 +61,23 @@ theorem isIso_app_toBase (U : X.Opens) : IsIso (T.toBase.app U) := by
     exact IsIso.comp_isIso' ih
       (Scheme.IdealSheafData.isIso_app_pointBlowup hp (hdim p hp) (R.toBase ⁻¹ᵁ U))
 
+/-- The projection of a closed-point blowup tower of a smooth surface is a contraction,
+including when the base is disconnected. -/
+theorem isContraction_toBase : IsContraction T.toBase := by
+  have : Smooth f := SmoothOfRelativeDimension.smooth 2 f
+  have := LocallyOfFiniteType.isLocallyNoetherian f
+  exact { toIsProper := T.isProper_toBase, isIso_app := hT.isIso_app_toBase f }
+
 /-- The projection of a closed point blowup tower of a smooth surface is an epimorphism. -/
 theorem epi_toBase : Epi T.toBase := by
-  have := hT.surjective f
-  exact T.toBase.epi_of_surjective_of_app_injective fun U ↦ by
-    have := hT.isIso_app_toBase f U
-    exact (ConcreteCategory.bijective_of_isIso (T.toBase.app U)).1
+  have := hT.isContraction_toBase f
+  infer_instance
 
 /-- A morphism constant on the fibers of a closed point blowup tower of a smooth surface
 descends uniquely to the base of the tower. -/
 theorem existsUnique_comp_eq_toBase (g : Y ⟶ Z) (hg : Function.FactorsThrough g T.toBase) :
     ∃! h : X ⟶ Z, T.toBase ≫ h = g := by
-  have : Smooth f := SmoothOfRelativeDimension.smooth 2 f
-  have := LocallyOfFiniteType.isLocallyNoetherian f
-  have := T.isProper_toBase
-  have := hT.surjective f
+  have := hT.isContraction_toBase f
   exact T.toBase.existsUnique_comp_eq_of_universallyClosed (hT.isIso_app_toBase f) g hg
 
 /-- On an open of the base of a closed point blowup tower, a morphism that is
@@ -83,14 +85,7 @@ constant on the fibers over that open descends uniquely. -/
 theorem existsUnique_comp_eq_morphismRestrict (U : X.Opens) (g : Y ⟶ Z)
     (hg : Function.FactorsThrough ((T.toBase ⁻¹ᵁ U).ι ≫ g) (T.toBase ∣_ U)) :
     ∃! a : U.toScheme ⟶ Z, (T.toBase ∣_ U) ≫ a = (T.toBase ⁻¹ᵁ U).ι ≫ g := by
-  have : Smooth f := SmoothOfRelativeDimension.smooth 2 f
-  have := LocallyOfFiniteType.isLocallyNoetherian f
-  have := T.isProper_toBase
-  have := hT.surjective f
-  have : Surjective (T.toBase ∣_ U) :=
-    MorphismProperty.of_isPullback (isPullback_morphismRestrict T.toBase U).flip
-      ‹Surjective T.toBase›
-  have : IsContraction T.toBase := { isIso_app := hT.isIso_app_toBase f }
+  have := hT.isContraction_toBase f
   exact (T.toBase ∣_ U).existsUnique_comp_eq_of_universallyClosed
     (IsContraction.isIso_app (f := T.toBase ∣_ U)) _ hg
 

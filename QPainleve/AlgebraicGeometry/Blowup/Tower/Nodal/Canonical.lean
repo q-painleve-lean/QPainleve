@@ -10,6 +10,7 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.Picard
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Ramification
 public import QPainleve.AlgebraicGeometry.Modules.Differentials.Canonical
 
+import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Node
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.IdealSheaf.VanishingIdeal
@@ -68,7 +69,8 @@ theorem comap_toBase_eq_radical_mul_ramification :
     let P := (D.comap U.toBase).radical
     let t := U.toBase ≫ s
     have : SmoothOfRelativeDimension 2 t := hU.isClosedPointTower.smoothOfRelativeDimension s
-    have : IsIntegral Z := hU.isClosedPointTower.isIntegral s
+    have : IsIntegral Z := hU.isClosedPointTower.isIntegral
+      ((s).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
     have : IsProper U.toBase := U.isProper_toBase
     have : QuasiCompact t := inferInstanceAs (QuasiCompact (U.toBase ≫ s))
     obtain ⟨hP, hNP⟩ := radical_comap_toBase hU hD hN
@@ -104,7 +106,8 @@ theorem logCanonicalClass_radical_comap_toBase :
     hT.isClosedPointTower.smoothOfRelativeDimension s
   let hRam := hT.isClosedPointTower.isEffectiveCartier_ramificationIdealSheafToBase k
   let hR := (hT.radical_comap_toBase hD hN).1
-  let hTot := hT.isClosedPointTower.isEffectiveCartier_totalTransform s hD
+  let hTot := hT.isClosedPointTower.isEffectiveCartier_totalTransform
+    ((s).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero) hD
   have hProd := TauCeti.isEffectiveCartier_mul hR hRam
   have hIdeal := hT.comap_toBase_eq_radical_mul_ramification hD hN
   have hPic : pullback T.toBase (mk hD.toInvertibleSheaf) =

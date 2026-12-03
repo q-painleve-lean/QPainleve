@@ -157,7 +157,8 @@ theorem IsNodalBoundaryTower.comap_eq_mul_ramificationIdealSheaf_iff
   have : Smooth (Y ↘ S) := SmoothOfRelativeDimension.smooth 2 _
   have : Smooth s := SmoothOfRelativeDimension.smooth 2 _
   have : IsRegular X := IsRegular.of_smooth s
-  have := hT.isClosedPointTower.isIntegral s
+  have := hT.isClosedPointTower.isIntegral
+    ((s).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
   have := hT.isClosedPointTower.isModification_of_smoothOfRelativeDimension_two s
   intro hg
   exact comap_eq_mul_ramificationIdealSheaf_comp_iff_of_isModification k T.toBase g 2 hE hD hg
@@ -190,7 +191,8 @@ theorem IsNodalBoundaryTower.comap_radical_comap_eq_mul_ramificationIdealSheaf
   let P := (D.comap T.toBase).radical
   let f := e.hom ≫ L.toBase
   have : f.IsOver S := ⟨(Category.assoc _ _ _).trans he⟩
-  have : IsIntegral Y := hT.isClosedPointTower.isIntegral s
+  have : IsIntegral Y := hT.isClosedPointTower.isIntegral
+    ((s).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
   have : IsNoetherian Y := T.isNoetherian
   have hL' : IsNodalBoundaryTower P (Y ↘ S) (𝟙 Y) L :=
     hL.congr (Category.id_comp _).symm (by simp only [comap_id, P, support_radical])

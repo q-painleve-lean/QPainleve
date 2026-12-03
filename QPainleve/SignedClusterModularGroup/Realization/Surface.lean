@@ -31,7 +31,7 @@ universe u
 
 namespace QPainleve.SignedClusterModularGroup
 
-variable (k : Type u) [Field k] [IsSepClosed k] [Infinite k] (n : ℕ) [NeZero n]
+variable (k : Type u) [Field k] [IsSepClosed k] (n : ℕ) [NeZero n]
   {L : Type u} [AddCommGroup L] (B : LinearMap.BilinForm ℤ L) (X : Scheme.{u})
 
 local notation "S" => Spec (CommRingCat.of k)
@@ -314,7 +314,7 @@ end QPainleve.SignedClusterModularGroup
 
 namespace QPainleve.SignedClusterModularGroup
 
-variable {k : Type u} [Field k] [IsSepClosed k] [Infinite k] {n : ℕ} [NeZero n]
+variable {k : Type u} [Field k] [IsSepClosed k] {n : ℕ} [NeZero n]
   {L : Type u} [AddCommGroup L] {B : LinearMap.BilinForm ℤ L}
 
 namespace MarkedSurface

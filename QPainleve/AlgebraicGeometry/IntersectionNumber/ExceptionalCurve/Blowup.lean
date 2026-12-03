@@ -11,7 +11,7 @@ public import TauCeti.AlgebraicGeometry.Morphisms.Modification.Centre
 public import TauCeti.AlgebraicGeometry.Scheme.Regular.Scheme
 
 import QPainleve.AlgebraicGeometry.Blowup.Integral
-import QPainleve.AlgebraicGeometry.Blowup.Modification
+import TauCeti.AlgebraicGeometry.Blowup.Modification
 import QPainleve.AlgebraicGeometry.Blowup.Smooth
 import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Basic
 import QPainleve.AlgebraicGeometry.CartierDivisor.Support
@@ -151,10 +151,11 @@ theorem isIso_blowupLift_of_exceptional_contraction [IsReduced X] [IsIntegral Y]
     rw [← I.compl_support_comap f, hI]
     exact hx
   have hne : Nonempty I.support.compl := ⟨⟨_, hy⟩⟩
-  have hD : Dense (I.support.compl : Set Y) :=
-    I.support.compl.isOpen.dense ⟨_, hy⟩
   have : IsIntegral I.blowup := I.isIntegral_blowup_of_nonempty_compl_support hne
-  have : IsModification I.blowupToBase := I.isModification_blowupToBase hD
+  have : IsModification I.blowupToBase := I.isModification_blowupToBase_of_irreducibleSpace
+    (fun h ↦ by
+      simp only [← SetLike.mem_coe, Closeds.coe_compl, h, Closeds.coe_top, Set.compl_univ,
+        Set.mem_empty_iff_false] at hy)
   have : IsModification (g ≫ I.blowupToBase) :=
     (I.blowupLift_blowupToBase f H).symm ▸ inferInstanceAs (IsModification f)
   have : IsModification g := IsModification.of_comp_right g I.blowupToBase

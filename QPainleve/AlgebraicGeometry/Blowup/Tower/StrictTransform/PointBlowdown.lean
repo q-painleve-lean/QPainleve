@@ -96,16 +96,14 @@ theorem pullback_primeDivisorClass_pointBlowdown (f : X ⟶ Y) [f.IsOver S(k)]
   let := g[k,X].uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
   let := g[k,Y].uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
   let I := I[p]
-  let T := BlowupTower.nil.snoc I
-  let hT : IsClosedPointTower Y T := .snoc .nil p hp rfl
+  have hI : I = vanishingIdeal (Closeds.mk (closure (Set.singleton p)) isClosed_closure) :=
+    Y.ker_fromSpecResidueField_eq_vanishingIdeal p
   let : I.blowup.Over S(k) := ⟨I.blowupToBase ≫ g[k,Y]⟩
-  let : IsIntegral I.blowup := hT.isIntegral g[k,Y]
+  let : IsIntegral I.blowup := hI ▸ isIntegral_blowup_closed_point g[k,Y] hp
   let : IsLocallyNoetherian I.blowup := LocallyOfFiniteType.isLocallyNoetherian I.blowupToBase
-  let : SmoothOfRelativeDimension 2 g[k,I.blowup] := by
-    have hg : g[k,I.blowup] = I.blowupToBase ≫ g[k,Y] := rfl
-    rw [hg]
-    simpa only [T, toBase_snoc, toBase_nil, Category.comp_id] using
-      hT.smoothOfRelativeDimension g[k,Y]
+  have hSmooth : SmoothOfRelativeDimension 2 (I.blowupToBase ≫ g[k,Y]) :=
+    hI ▸ smoothOfRelativeDimension_blowup_closed_point g[k,Y] hp
+  let : SmoothOfRelativeDimension 2 g[k,I.blowup] := hSmooth
   let := g[k,I.blowup].uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
   let q' := q.mapOfIsOpenImmersion e.hom
   have hq' : I.blowupToBase q' = r := by

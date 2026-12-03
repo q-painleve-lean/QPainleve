@@ -9,6 +9,8 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.Resolution
 public import TauCeti.AlgebraicGeometry.Morphisms.IsoLocus
 public import TauCeti.AlgebraicGeometry.Morphisms.Modification.Basic
 
+import QPainleve.AlgebraicGeometry.Blowup.Integral
+import QPainleve.AlgebraicGeometry.Blowup.Smooth
 import QPainleve.AlgebraicGeometry.Blowup.Modification
 import QPainleve.AlgebraicGeometry.Blowup.Point.Contraction
 import QPainleve.AlgebraicGeometry.Blowup.Point.Factorization
@@ -71,22 +73,16 @@ theorem exists_comp_pointBlowup_eq_of_mem_centre (f : X ⟶ Y) [IsModification f
   have : IsLocallyNoetherian Y := LocallyOfFiniteType.isLocallyNoetherian sY
   rcases f.exists_lift_pointBlowup_or_nonconstant_exceptional (k := k) hq with
     ⟨g, hg⟩ | ⟨n, W, T, p, g, hp, hT, _, hg, hpq, hnc⟩
-  · have hs : (J.support : Set Y) = {q} := (coe_support_vanishingIdeal _).trans hq.closure_eq
-    have hqIso : q ∉ (f.isoLocus : Set Y) := by
-      simpa only [centre_def, Set.mem_compl_iff] using hqf
-    have hdense : Dense (J.support.compl : Set Y) := by
-      rw [Closeds.coe_compl, hs]
-      exact (IsModification.dense_isoLocus f).mono (Set.subset_compl_singleton_iff.mpr hqIso)
-    have : IsModification b := J.isModification_blowupToBase hdense
+  · have : Nontrivial Y := sY.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero
+    have : IsModification b := J.isModification_blowupToBase_of_closedPoint hq
+      (Y.ker_fromSpecResidueField_eq_vanishingIdeal q).symm
     have : IsModification (g ≫ b) := hg.symm ▸ ‹IsModification f›
     exact ⟨g, IsModification.of_comp_right g b, hg⟩
   · -- The target point stays in the centre after precomposing with the source tower.
     let sW := T.toBase ≫ sX
     have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian sX
-    have : Nontrivial X := by
-      rw [← not_subsingleton_iff_nontrivial, ← topologicalKrullDim_eq_zero_iff_subsingleton,
-        topologicalKrullDim_eq_of_smoothOfRelativeDimension sX (n := 2)]
-      norm_num
+    have : Nontrivial X :=
+      sX.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero
     have : IsModification T.toBase := hT.isModification
     have : IsModification (T.toBase ≫ f) := inferInstance
     have hcentre : q ∈ (T.toBase ≫ f).centre := by
@@ -132,12 +128,11 @@ private theorem exists_isClosedPointTower_factorization_of_ncard_le
     let : V.Over (Spec (.of k)) := ⟨b ≫ sY⟩
     have hsV : (V ↘ Spec (.of k)) = b ≫ sY := rfl
     have : QuasiCompact (V ↘ Spec (.of k)) := inferInstanceAs (QuasiCompact (b ≫ sY))
-    have : SmoothOfRelativeDimension 2 (V ↘ Spec (.of k)) := by
-      simpa only [hsV, first, toBase_snoc, toBase_nil, Category.comp_id] using
-        hfirst.smoothOfRelativeDimension sY
+    have : SmoothOfRelativeDimension 2 (V ↘ Spec (.of k)) :=
+      hsV.symm ▸ smoothOfRelativeDimension_blowup_closed_point sY hq
     have : Smooth (V ↘ Spec (.of k)) := SmoothOfRelativeDimension.smooth 2 _
     have : IsRegular V := IsRegular.of_smooth (V ↘ Spec (.of k))
-    have : IsIntegral V := hfirst.isIntegral sY
+    have : IsIntegral V := isIntegral_blowup_closed_point sY hq
     have : IsModification (g ≫ b) := hg.symm ▸ ‹IsModification f›
     have : g.IsOver (Spec (.of k)) := ⟨by
       rw [hsV, ← Category.assoc, hg, comp_over]⟩
@@ -205,10 +200,8 @@ theorem exists_common_pointBlowup_resolution
   have : a.toRationalMap.IsOver sX sY := inferInstance
   obtain ⟨m, V, T, _, _, hT, _, g, ⟨hg, hga⟩, _⟩ :=
     a.toRationalMap.exists_isClosedPointTower_resolving (k := k)
-  have : Nontrivial X := by
-    rw [← not_subsingleton_iff_nontrivial, ← topologicalKrullDim_eq_zero_iff_subsingleton,
-      topologicalKrullDim_eq_of_smoothOfRelativeDimension sX (n := 2)]
-    norm_num
+  have : Nontrivial X :=
+    sX.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian sX
   have : IsModification g := hT.isModification_of_resolved_partialIso sX sY a g hg hga.symm
   let : V.Over (Spec (.of k)) := ⟨T.toBase ≫ sX⟩

@@ -5,11 +5,11 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.AlgebraicGeometry.Modules.Differentials.Quasicoherent
 public import QPainleve.AlgebraicGeometry.Modules.Differentials.Ramification
 public import TauCeti.AlgebraicGeometry.Blowup.IdealSheaf
 public import Mathlib.RingTheory.RegularLocalRing.Defs
 public import TauCeti.AlgebraicGeometry.Morphisms.Smooth.RelativeDimension
-import QPainleve.AlgebraicGeometry.Blowup.Smooth
 import QPainleve.AlgebraicGeometry.Blowup.RegularPair
 import QPainleve.AlgebraicGeometry.IdealSheaf.RegularPair
 import QPainleve.RingTheory.Kaehler.AdjoinRoot
@@ -18,7 +18,6 @@ import TauCeti.AlgebraicGeometry.Blowup.ExceptionalDivisor
 import TauCeti.AlgebraicGeometry.Blowup.Restriction
 import TauCeti.AlgebraicGeometry.IdealSheaf.Comap
 import TauCeti.AlgebraicGeometry.IdealSheaf.Locality
-import TauCeti.AlgebraicGeometry.Modules.Differentials.LocallyFree
 import TauCeti.AlgebraicGeometry.Modules.FiniteType
 import TauCeti.AlgebraicGeometry.Morphisms.Smooth.Regular
 
@@ -156,30 +155,30 @@ public theorem ramificationIdealSheaf_blowup_closedPoint [IsLocallyNoetherian X]
     (fun y ↦ Spec (B y)) j (fun y ↦ (hy y).elim fun z hz ↦ ⟨y, z, hz⟩) hj
   exact ext_of_comap_openCover cov hEq
 
-/-- On the blowup of a closed point of a smooth surface over a perfect field, the
+/-- On the blowup of a closed point of a smooth surface over a field, the
 ramification ideal is the exceptional ideal, with the canonical structure morphism
 on the blowup. -/
 public theorem ramificationIdealSheaf_blowup_of_smoothSurface
-    (k : Type u) [Field k] [PerfectField k] [X.Over (Spec (.of k))]
+    (k : Type u) [Field k] [X.Over (Spec (.of k))]
     [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))] (hp : IsClosed ({p} : Set X)) :
     let I := (Iₚ)
     letI : I.blowup.Over (Spec (.of k)) := ⟨I.blowupToBase ≫ X ↘ Spec (.of k)⟩
     haveI : I.blowupToBase.IsOver (Spec (.of k)) := ⟨rfl⟩
-    haveI : (cokernel (cotangentMap k I.blowupToBase)).IsFiniteType := by
-      have : Smooth (I.blowup ↘ Spec (.of k)) :=
-        (smoothOfRelativeDimension_blowup_closed_point (X ↘ Spec (.of k)) hp).smooth
-      have := (isFiniteLocallyFree_relativeDifferentials k I.blowup).2
+    haveI : LocallyOfFiniteType (I.blowup ↘ Spec (.of k)) := by
+      have : Smooth (X ↘ Spec (.of k)) := SmoothOfRelativeDimension.smooth 2 _
+      have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian (X ↘ Spec (.of k))
+      rw [← comp_over I.blowupToBase (Spec (.of k))]
       infer_instance
     ramificationIdealSheaf k I.blowupToBase = I.comap I.blowupToBase := by
-  let I := (Iₚ)
+  intro I
   let : I.blowup.Over (Spec (.of k)) := ⟨I.blowupToBase ≫ X ↘ Spec (.of k)⟩
   have : I.blowupToBase.IsOver (Spec (.of k)) := ⟨rfl⟩
-  have : Smooth (I.blowup ↘ Spec (.of k)) :=
-    (smoothOfRelativeDimension_blowup_closed_point (X ↘ Spec (.of k)) hp).smooth
-  have := (isFiniteLocallyFree_relativeDifferentials k I.blowup).2
   have : Smooth (X ↘ Spec (.of k)) := SmoothOfRelativeDimension.smooth 2 _
-  have : IsRegular X := IsRegular.of_smooth (X ↘ Spec (.of k))
+  have := isRegularLocalRing_stalk_of_smooth (X ↘ Spec (.of k)) p
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian (X ↘ Spec (.of k))
+  have : LocallyOfFiniteType (I.blowup ↘ Spec (.of k)) := by
+    rw [← comp_over I.blowupToBase (Spec (.of k))]
+    infer_instance
   exact ramificationIdealSheaf_blowup_closedPoint hp
     (((smoothOfRelativeDimension_iff_ringKrullDim_stalk_eq (X ↘ Spec (.of k)) 2).mp
       inferInstance).2 p hp)

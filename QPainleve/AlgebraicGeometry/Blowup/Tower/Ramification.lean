@@ -9,12 +9,14 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.Point
 public import QPainleve.AlgebraicGeometry.Modules.Differentials.Ramification
 public import TauCeti.AlgebraicGeometry.Morphisms.IsoLocus
 
+import QPainleve.AlgebraicGeometry.Blowup.Integral
+import QPainleve.AlgebraicGeometry.Blowup.Modification
 import QPainleve.AlgebraicGeometry.Blowup.Ramification
 import QPainleve.AlgebraicGeometry.Blowup.Smooth
 import QPainleve.AlgebraicGeometry.Blowup.Point.Fiber
+import QPainleve.AlgebraicGeometry.CartierDivisor.Support
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus
-import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Pullback
 import TauCeti.AlgebraicGeometry.Scheme.Regular.Scheme
 
 /-!
@@ -27,7 +29,7 @@ Cartier, including in a tower with infinitely near points.
 
 public noncomputable section
 
-open AlgebraicGeometry CategoryTheory Limits TauCeti.AlgebraicGeometry
+open AlgebraicGeometry CategoryTheory Limits TopologicalSpace TauCeti.AlgebraicGeometry
 open Scheme.IdealSheafData
 
 universe u
@@ -173,15 +175,18 @@ theorem isEffectiveCartier_ramificationIdealSheafToBase [IsIntegral X] [IsNoethe
   | nil => simpa only [ramificationIdealSheafToBase_nil] using isEffectiveCartier_top X
   | @snoc m W S I hS p hp hI ih =>
     let s := X ↘ Spec (.of k)
-    have : IsIntegral W := hS.isIntegral s
+    have : IsIntegral W := hS.isIntegral
+      (s.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
     have : IsNoetherian W := S.isNoetherian
-    let : W.Over (Spec (.of k)) := ⟨S.toBase ≫ s⟩
-    have : SmoothOfRelativeDimension 2 (W ↘ Spec (.of k)) := hS.smoothOfRelativeDimension s
-    let U := BlowupTower.nil.snoc I
-    have hU : IsClosedPointTower W U := IsClosedPointTower.nil.snoc p hp hI
+    let t := S.toBase ≫ s
+    have : SmoothOfRelativeDimension 2 t := hS.smoothOfRelativeDimension s
+    have hCenter : I = vanishingIdeal (Closeds.mk (closure (Set.singleton p)) isClosed_closure) :=
+      hI.trans (W.ker_fromSpecResidueField_eq_vanishingIdeal p)
+    have : IsIntegral I.blowup := hCenter ▸ isIntegral_blowup_closed_point t hp
+    have : Nontrivial W := t.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero
+    have : IsModification I.blowupToBase := I.isModification_blowupToBase_of_closedPoint hp hI
     rw [ramificationIdealSheafToBase_snoc k (hS.snoc p hp hI)]
-    apply TauCeti.isEffectiveCartier_mul I.isEffectiveCartier_comap_blowupToBase
-    simpa only [U, toBase_snoc, toBase_nil, Category.comp_id] using
-      hU.isEffectiveCartier_totalTransform (W ↘ Spec (.of k)) ih
+    exact TauCeti.isEffectiveCartier_mul I.isEffectiveCartier_comap_blowupToBase
+      (ih.comap_of_isDominant I.blowupToBase)
 
 end QPainleve.BlowupTower.IsClosedPointTower

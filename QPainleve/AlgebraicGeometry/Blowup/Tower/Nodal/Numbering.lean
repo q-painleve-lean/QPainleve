@@ -11,7 +11,6 @@ public import QPainleve.AlgebraicGeometry.Curves.Node.Conductor.Subdivision
 public import QPainleve.AlgebraicGeometry.Curves.Node.NumberedPrime
 
 import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Branches.Subdivision
-import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 
 /-!
 # Numbered Picard markings at paired nodal blowups
@@ -140,8 +139,10 @@ theorem picardIsometryCongr_of_numbered_nodal_blowups
       exact hU.prestableFamily_radical_comap_toBase hF
     let : IsNoetherian (I(x)).blowup := T(x).isNoetherian
     let : IsNoetherian (I(z)).blowup := T(z).isNoetherian
-    let : IsIntegral (I(x)).blowup := hT.isClosedPointTower.isIntegral (g(k, X))
-    let : IsIntegral (I(z)).blowup := hU.isClosedPointTower.isIntegral (g(k, Z))
+    let : IsIntegral (I(x)).blowup := hT.isClosedPointTower.isIntegral
+      ((g(k, X)).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
+    let : IsIntegral (I(z)).blowup := hU.isClosedPointTower.isIntegral
+      ((g(k, Z)).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
     let : SmoothOfRelativeDimension 2 (g(k, (I(x)).blowup)) := by
       simpa only [hπ, hxOver] using hT.isClosedPointTower.smoothOfRelativeDimension (g(k, X))
     let : SmoothOfRelativeDimension 2 (g(k, (I(z)).blowup)) := by

@@ -152,7 +152,8 @@ prime divisors contracted by the projection, expressed in that same marking. -/
 theorem markedExceptionalSpan_eq_comap_primeDivisorSpanCompl :
     let p := e.hom ≫ T.toBase
     let : IsNoetherian W := U.isNoetherian
-    let : IsIntegral W := hU.isIntegral (f(k,Z))
+    let : IsIntegral W := hU.isIntegral
+      ((f(k,Z)).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
     let := hU.smoothOfRelativeDimension (f(k,Z))
     let := (U.toBase ≫ f(k,Z)).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
     P = ((p ⁻¹ᵁ T.toBase.isoLocus).primeDivisorSpanCompl).comap U.picardHom := by
@@ -164,7 +165,8 @@ theorem markedExceptionalSpan_eq_comap_primeDivisorSpanCompl :
   have : IsRegular X := IsRegular.of_smooth (f(k,X))
   let := (f(k,X)).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
   have : IsModification T.toBase := hT.isModification_of_smoothOfRelativeDimension_two (f(k,X))
-  have : IsIntegral Y := hT.isIntegral (f(k,X))
+  have : IsIntegral Y := hT.isIntegral
+    ((f(k,X)).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
   have hO : O.primeDivisorSpanCompl = ⊥ := by
     have h (q : CodimensionOnePoint X) :
         (q : X) ∉ O ↔ q ∈ Set.range (Empty.elim : Empty → CodimensionOnePoint X) := by

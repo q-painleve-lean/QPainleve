@@ -73,7 +73,7 @@ end
 
 section
 
-variable (k : Type u) [Field k] [Infinite k] {X : Scheme.{u}}
+variable (k : Type u) [Field k] {X : Scheme.{u}}
   [X.Over (Spec (.of k))] [X.IsProjectiveOver k]
 
 private theorem eulerCharBelow_three_eq_two {C : Scheme.{u}}
@@ -85,7 +85,7 @@ private theorem eulerCharBelow_three_eq_two {C : Scheme.{u}}
   simp only [LineBundleClass.eulerCharBelow_mk, eulerCharBelow_succ k L.obj 2,
     Module.finrank_zero_of_subsingleton, Nat.cast_zero, mul_zero, add_zero]
 
-omit [Infinite k] [X.Over (Spec (.of k))] [X.IsProjectiveOver k] in
+omit [X.Over (Spec (.of k))] [X.IsProjectiveOver k] in
 private theorem intersectionNumber_eq_eulerCharBelow_sub {C : Scheme.{u}}
     [C.Over (Spec (.of k))] (i : C ⟶ X) (a : LineBundleClass X) :
     LineBundleClass.intersectionNumber k i a =
@@ -378,7 +378,7 @@ end
 
 section SmoothSurface
 
-variable (k : Type u) [Field k] [Infinite k] (X : Scheme.{u})
+variable (k : Type u) [Field k] (X : Scheme.{u})
   [X.Over (Spec (.of k))] [X.IsProjectiveOver k] [IsIntegral X]
   [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]
 
@@ -406,7 +406,7 @@ variable {X : Scheme.{u}} [IsIntegral X]
 /-- The Picard sublattice orthogonal to the prime curves in the support of a boundary
 ideal on a smooth integral projective surface. -/
 public noncomputable def boundaryOrthogonal
-    (D : X.IdealSheafData) (k : Type u) [Field k] [Infinite k]
+    (D : X.IdealSheafData) (k : Type u) [Field k]
     [X.Over (Spec (.of k))] [X.IsProjectiveOver k]
     [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))] :
     Submodule ℤ (Additive (LineBundleClass X)) :=
@@ -418,7 +418,7 @@ public noncomputable def boundaryOrthogonal
 /-- The boundary orthogonal is computed using the intersection form and the span of the
 prime divisors in the complement of the boundary open. -/
 public theorem boundaryOrthogonal_def
-    (D : X.IdealSheafData) (k : Type u) [Field k] [Infinite k]
+    (D : X.IdealSheafData) (k : Type u) [Field k]
     [X.Over (Spec (.of k))] [X.IsProjectiveOver k]
     [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))] :
     letI := isNoetherian_of_finiteType (X ↘ Spec (.of k))
