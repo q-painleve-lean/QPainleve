@@ -9,6 +9,7 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.Point
 public import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Sections.Resolution
 
+import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.Blowup.Tower.BaseIdeal
 import QPainleve.AlgebraicGeometry.LineBundle.Ample
 import QPainleve.AlgebraicGeometry.RationalMap.Restriction
@@ -60,7 +61,8 @@ theorem exists_isClosedPointTower_resolving {k : Type u} [Field k] [IsAlgClosed 
     L.exists_isClosedPointTower_principalizing_iSup_zeroIdeal k s hs
   have : IsIntegral Y := hT.isIntegral
     (f.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
-  have : Surjective T.toBase := hT.surjective f
+  have : Surjective T.toBase := hT.surjective
+    (f.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
   have : Z.IsSeparated := Scheme.IsSeparated.of_isSeparated (Z ↘ Spec (.of k))
   let p := q.toPartialMap
   have : Nonempty p.domain := Set.nonempty_coe_sort.mpr p.dense_domain.nonempty

@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Basic
 public import QPainleve.AlgebraicGeometry.CartierDivisor.BoundaryPrimes
 public import QPainleve.AlgebraicGeometry.Curves.Node.NumberedPrime
@@ -322,7 +323,8 @@ private theorem hasBoundaryWeights_toBase
       (f.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
     have : IsNoetherian I.blowup := (U.snoc I).isNoetherian
     have : Surjective I.blowupToBase := by
-      simpa only [toBase_snoc, toBase_nil, Category.comp_id] using hstep.surjective f
+      simpa only [toBase_snoc, toBase_nil, Category.comp_id] using hstep.surjective
+        (f.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
     obtain ⟨e, r, hweights⟩ := ih hP
     obtain ⟨e', a, b, he', hnew, hbranch, hw⟩ :=
       exists_boundaryWeights_snoc_of_numbering (U := U) (I := I) C hB j hcenter hP e r

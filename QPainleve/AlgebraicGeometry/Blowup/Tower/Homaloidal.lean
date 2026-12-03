@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.MovingBaseIdeal
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.Basic
 public import QPainleve.AlgebraicGeometry.Chow.Birational
@@ -67,7 +68,8 @@ theorem picardMarking_symm_pullback_hyperplane_of_baseIdeal (hT : IsClosedPointT
         ((f).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
       let b : Module.Basis (ULift.{u} (Fin 3)) k (Fin 3 → k) :=
         (Pi.basisFun k (Fin 3)).reindex Equiv.ulift.symm
-      let : Surjective T.toBase := hT.surjective f
+      let : Surjective T.toBase := hT.surjective
+        ((f).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
       (g ≫ b.polynomialProjIso.inv).toRationalMap = T.toBase.toRationalMap.comp
         (L.obj.partialMapToProjectiveSpace f (s ∘ ULift.down) (ULift.up i) hi).toRationalMap)
     (hmove : ∀ p : CodimensionOnePoint X, (p : X) ∉ (⨆ j, L.zeroIdeal (s j)).support) :
@@ -79,7 +81,8 @@ theorem picardMarking_symm_pullback_hyperplane_of_baseIdeal (hT : IsClosedPointT
   let : IsNoetherian X := isNoetherian_of_finiteType f
   have : IsIntegral Y := hT.isIntegral
     ((f).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
-  have : Surjective T.toBase := hT.surjective f
+  have : Surjective T.toBase := hT.surjective
+    ((f).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
   -- The presentation API puts the coordinate indices in the same universe as the schemes.
   let b : Module.Basis (ULift.{u} (Fin 3)) k (Fin 3 → k) :=
     (Pi.basisFun k (Fin 3)).reindex Equiv.ulift.symm
@@ -190,7 +193,8 @@ theorem homaloidal_intersection_identities_baseIdeal (hT : IsClosedPointTower X 
         ((f).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
       let b : Module.Basis (ULift.{u} (Fin 3)) k (Fin 3 → k) :=
         (Pi.basisFun k (Fin 3)).reindex Equiv.ulift.symm
-      let : Surjective T.toBase := hT.surjective f
+      let : Surjective T.toBase := hT.surjective
+        ((f).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
       (g ≫ b.polynomialProjIso.inv).toRationalMap = T.toBase.toRationalMap.comp
         (L.obj.partialMapToProjectiveSpace f (s ∘ ULift.down) (ULift.up i) hi).toRationalMap)
     (hmove : ∀ p : CodimensionOnePoint X, (p : X) ∉ (⨆ j, L.zeroIdeal (s j)).support) :
