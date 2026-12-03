@@ -136,7 +136,7 @@ theorem exists_lift_pointBlowup_or_nonconstant_exceptional
           g ≫ 𝔪[q].blowupToBase = 𝔪[p].blowupToBase ≫ T.toBase ≫ f ∧ f (T.toBase p) = q ∧
           ¬ Set.Subsingleton (Set.range ((𝔪[p].comap 𝔪[p].blowupToBase).subschemeι ≫ g)) := by
   have : Nontrivial X :=
-    (X ↘ Spec (.of k)).nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide)
+    (X ↘ Spec (.of k)).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero
   have : IrreducibleSpace Y := f.surjective.irreducibleSpace f.continuous
   have : Nontrivial Y := not_subsingleton_iff_nontrivial.mp fun h ↦ by
     have hU : f.isoLocus = ⊤ := by
@@ -176,7 +176,12 @@ theorem exists_lift_pointBlowup_or_nonconstant_exceptional
     have hcenter : f (T.toBase p) = q := not_not.mp fun hne ↦
       hnonconstant (subsingleton_range_exceptional_of_ne hp hq (T.toBase ≫ f) g hg hne)
     have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian (X ↘ Spec (.of k))
-    have : IsModification 𝔪[q].blowupToBase := 𝔪[q].isModification_blowupToBase_of_dense_compl hI
+    have : IsModification 𝔪[q].blowupToBase :=
+      𝔪[q].isModification_blowupToBase
+        (fun U ↦ by
+          let := IsLocallyNoetherian.component_noetherian U
+          exact IsNoetherian.noetherian _)
+        (interior_eq_empty_iff_dense_compl.mpr hI)
     have : IsModification (T.snoc 𝔪[p]).toBase := hT.isModification
     have : IsModification (g ≫ 𝔪[q].blowupToBase) := by
       rw [hg, ← Category.assoc, ← toBase_snoc]

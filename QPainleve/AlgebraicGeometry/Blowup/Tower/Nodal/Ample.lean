@@ -101,8 +101,10 @@ theorem image_nefCone_eq_and_isAmple_iff_picardIsometryCongr_of_nodal
     let : W.Over S(k) := ⟨U.toBase ≫ g(k, Z)⟩
     let : Y.IsProjectiveOver k := T.isProjectiveOver k
     let : W.IsProjectiveOver k := U.isProjectiveOver k
-    let : IsIntegral Y := hT.isClosedPointTower.isIntegral (g(k, X))
-    let : IsIntegral W := hU.isClosedPointTower.isIntegral (g(k, Z))
+    let : IsIntegral Y := hT.isClosedPointTower.isIntegral
+      ((g(k, X)).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
+    let : IsIntegral W := hU.isClosedPointTower.isIntegral
+      ((g(k, Z)).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
     let : SmoothOfRelativeDimension 2 (g(k, Y)) :=
       hT.isClosedPointTower.smoothOfRelativeDimension (g(k, X))
     let : SmoothOfRelativeDimension 2 (g(k, W)) :=
@@ -209,8 +211,10 @@ theorem image_nefCone_eq_and_isAmple_iff_picardIsometryCongr_of_matching_nodes
     let : Y(q).Over S(k) := ⟨(T(q)).toBase ≫ g(k, Z)⟩
     let : Y(p).IsProjectiveOver k := (T(p)).isProjectiveOver k
     let : Y(q).IsProjectiveOver k := (T(q)).isProjectiveOver k
-    let : IsIntegral Y(p) := hT.isIntegral (g(k, X))
-    let : IsIntegral Y(q) := hU.isIntegral (g(k, Z))
+    let : IsIntegral Y(p) := hT.isIntegral
+      ((g(k, X)).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
+    let : IsIntegral Y(q) := hU.isIntegral
+      ((g(k, Z)).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
     let : SmoothOfRelativeDimension 2 (g(k, Y(p))) := hT.smoothOfRelativeDimension (g(k, X))
     let : SmoothOfRelativeDimension 2 (g(k, Y(q))) := hU.smoothOfRelativeDimension (g(k, Z))
     let : Scheme.IsRationalOver (g(k, Y(p))) := hT.isRationalOver (g(k, X))

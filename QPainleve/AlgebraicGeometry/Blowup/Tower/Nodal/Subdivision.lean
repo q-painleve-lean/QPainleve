@@ -153,7 +153,8 @@ private theorem hasSubdivision_toBase
     exact hasSubdivision_nil A
   | @snoc m Z U I hU x hx hI hnode ih =>
     let : Z.Over (Spec (.of k)) := ⟨U.toBase ≫ X ↘ Spec (.of k)⟩
-    have : IsIntegral Z := hU.isClosedPointTower.isIntegral (X ↘ Spec (.of k))
+    have : IsIntegral Z := hU.isClosedPointTower.isIntegral
+      ((X ↘ Spec (.of k)).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
     have : SmoothOfRelativeDimension 2 (U.toBase ≫ X ↘ Spec (.of k)) :=
       hU.isClosedPointTower.smoothOfRelativeDimension (X ↘ Spec (.of k))
     have : IsProper U.toBase := U.isProper_toBase

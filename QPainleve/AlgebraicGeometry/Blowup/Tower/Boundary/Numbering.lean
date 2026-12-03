@@ -177,7 +177,8 @@ theorem exists_numbering_of_anticanonical_boundary_tower_blowdown
     subst t
     let : W.Over SpecK := ⟨U.toBase ≫ (X ↘ SpecK)⟩
     let : SmoothOfRelativeDimension 2 (W ↘ SpecK) := hU.smoothOfRelativeDimension (X ↘ SpecK)
-    have : IsIntegral W := hU.isIntegral (X ↘ SpecK)
+    have : IsIntegral W := hU.isIntegral
+      ((X ↘ SpecK).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
     have : W.IsProjectiveOver k := U.isProjectiveOver k
     dsimp only
     intro hs hpre m hm ι a A hcan

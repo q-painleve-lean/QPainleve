@@ -31,7 +31,7 @@ public noncomputable section
 open AlgebraicGeometry CategoryTheory TopologicalSpace TauCeti.AlgebraicGeometry
 open Scheme.IdealSheafData.IsEffectiveCartier (toInvertibleSheaf)
 
-universe u
+universe u v
 
 namespace QPainleve.BlowupTower
 
@@ -93,6 +93,18 @@ theorem mem_strictTransformCenterIndices (hT : IsClosedPointTower X T)
     j ∈ hT.strictTransformCenterIndices C ↔ hT.strictTransformCoefficients C j ≠ 0 := by
   classical
   simp [strictTransformCenterIndices]
+
+/-- A coefficient tuple pulled back along an index map selects exactly the
+preimage of the original nonzero coefficients. -/
+theorem strictTransformCenterIndices_of_coefficients_eq_comp {X' Y' : Scheme.{v}} {m : ℕ}
+    {U : BlowupTower X' m Y'} (hU : IsClosedPointTower X' U) (hT : IsClosedPointTower X T)
+    (D : X'.IdealSheafData) (C : X.IdealSheafData) (f : Fin m → Fin n)
+    (hc : hU.strictTransformCoefficients D = hT.strictTransformCoefficients C ∘ f) :
+    hU.strictTransformCenterIndices D = Finset.univ.filter (fun j ↦ f j ∈
+      hT.strictTransformCenterIndices C) := by
+  ext j
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and, mem_strictTransformCenterIndices,
+    hc, Function.comp_apply]
 
 @[simp]
 theorem strictTransformCoefficients_snoc_castSucc (D : X.IdealSheafData)
@@ -170,7 +182,8 @@ theorem isEffectiveCartier_strictTransform (hT : IsClosedPointTower X T)
   | nil => simpa using hD
   | @snoc d W S I hS p hp hI ih =>
     let g := S.toBase ≫ f
-    have : IsIntegral W := hS.isIntegral f
+    have : IsIntegral W := hS.isIntegral
+      (f.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
     have : IsNoetherian W := S.isNoetherian
     have : SmoothOfRelativeDimension 2 g := hS.smoothOfRelativeDimension f
     have : Smooth g := SmoothOfRelativeDimension.smooth 2 g
@@ -191,7 +204,8 @@ theorem picardMarking_strictTransform (hT : IsClosedPointTower X T) (hD : D.IsEf
   | nil => simp
   | @snoc d W S I hS p hp hI ih =>
     let g := S.toBase ≫ f
-    have : IsIntegral W := hS.isIntegral f
+    have : IsIntegral W := hS.isIntegral
+      (f.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
     have : IsNoetherian W := S.isNoetherian
     have : SmoothOfRelativeDimension 2 g := hS.smoothOfRelativeDimension f
     have : Smooth g := SmoothOfRelativeDimension.smooth 2 g
@@ -234,7 +248,8 @@ theorem picardHom_primeDivisorClass_pointBlowup
     letI : ∀ y : X, UniqueFactorizationMonoid (X.presheaf.stalk y) :=
       f.uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
     letI : IsLocallyNoetherian (Iₚ).blowup := LocallyOfFiniteType.isLocallyNoetherian π
-    letI : IsIntegral (Iₚ).blowup := (IsClosedPointTower.nil.snoc p hp rfl).isIntegral f
+    letI : IsIntegral (Iₚ).blowup := (IsClosedPointTower.nil.snoc p hp rfl).isIntegral
+      (f.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
     letI : SmoothOfRelativeDimension 2 (π ≫ f) := by
       simpa only [toBase_snoc, toBase_nil, Category.comp_id] using
         (IsClosedPointTower.nil.snoc p hp rfl).smoothOfRelativeDimension f
@@ -245,7 +260,8 @@ theorem picardHom_primeDivisorClass_pointBlowup
   have ht : IsClosedPointTower X T := .snoc .nil p hp rfl
   let := f.uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
   have : IsLocallyNoetherian (Iₚ).blowup := LocallyOfFiniteType.isLocallyNoetherian π
-  have : IsIntegral (Iₚ).blowup := ht.isIntegral f
+  have : IsIntegral (Iₚ).blowup := ht.isIntegral
+    (f.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
   have : SmoothOfRelativeDimension 2 (π ≫ f) := by
     simpa only [toBase_snoc, toBase_nil, Category.comp_id] using ht.smoothOfRelativeDimension f
   let := (π ≫ f).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two

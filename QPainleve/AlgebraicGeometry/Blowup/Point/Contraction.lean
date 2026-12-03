@@ -79,8 +79,14 @@ theorem range_exceptional_subsingleton_of_mem_centre [IsRegular X] [IsRegular Y]
     apply Set.subset_compl_singleton_iff.mpr
     simpa only [Opens.map_coe, Closeds.coe_compl, hsupport, Set.preimage_compl,
       Set.mem_compl_iff, Set.mem_preimage, not_not, hpoint] using Set.mem_singleton q
-  have : IsModification πₚ := 𝔪[p].isModification_blowupToBase_of_dense_compl hdense'
-  have : IsModification π_q := 𝔪[q].isModification_blowupToBase_of_dense_compl hdense
+  have fg {Z : Scheme.{u}} [IsLocallyNoetherian Z] (I : Z.IdealSheafData)
+      (U : Z.affineOpens) : (I.ideal U).FG := by
+    let := IsLocallyNoetherian.component_noetherian U
+    exact IsNoetherian.noetherian _
+  have : IsModification πₚ :=
+    𝔪[p].isModification_blowupToBase (fg _) (interior_eq_empty_iff_dense_compl.mpr hdense')
+  have : IsModification π_q :=
+    𝔪[q].isModification_blowupToBase (fg _) (interior_eq_empty_iff_dense_compl.mpr hdense)
   have : IsModification (g ≫ π_q) := hcomm.symm ▸ inferInstanceAs (IsModification (πₚ ≫ f))
   have : IsModification g := IsModification.of_comp_right g π_q
   have : IrreducibleSpace 𝔪[q].blowup := (IsModification.birational π_q).irreducibleSpace

@@ -71,7 +71,8 @@ theorem anticanonical_boundary_blowdown (hT : IsClosedPointTower X T)
     let I := vanishingIdeal (Closeds.mk (closure {p}) isClosed_closure)
     let : W.Over S := ⟨U.toBase ≫ s⟩
     let : SmoothOfRelativeDimension 2 (W ↘ S) := hU.smoothOfRelativeDimension s
-    have : IsIntegral W := hU.isIntegral s
+    have : IsIntegral W := hU.isIntegral
+      ((s).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
     have : IsNoetherian W := U.isNoetherian
     dsimp only
     intro hcan

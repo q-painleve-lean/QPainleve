@@ -9,7 +9,6 @@ public import QPainleve.AlgebraicGeometry.Modules.Differentials.Ramification
 public import TauCeti.AlgebraicGeometry.Blowup.IdealSheaf
 public import Mathlib.RingTheory.RegularLocalRing.Defs
 public import TauCeti.AlgebraicGeometry.Morphisms.Smooth.RelativeDimension
-import QPainleve.AlgebraicGeometry.Blowup.Smooth
 import QPainleve.AlgebraicGeometry.Blowup.RegularPair
 import QPainleve.AlgebraicGeometry.IdealSheaf.RegularPair
 import QPainleve.RingTheory.Kaehler.AdjoinRoot
@@ -186,7 +185,7 @@ public theorem ramificationIdealSheaf_blowup_of_smoothSurface
   let : I.blowup.Over (Spec (.of k)) := ⟨I.blowupToBase ≫ X ↘ Spec (.of k)⟩
   have : I.blowupToBase.IsOver (Spec (.of k)) := ⟨rfl⟩
   have : Smooth (X ↘ Spec (.of k)) := SmoothOfRelativeDimension.smooth 2 _
-  have : IsRegular X := IsRegular.of_smooth (X ↘ Spec (.of k))
+  have := isRegularLocalRing_stalk_of_smooth (X ↘ Spec (.of k)) p
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian (X ↘ Spec (.of k))
   exact ramificationIdealSheaf_blowup_closedPoint hp
     (((smoothOfRelativeDimension_iff_ringKrullDim_stalk_eq (X ↘ Spec (.of k)) 2).mp
