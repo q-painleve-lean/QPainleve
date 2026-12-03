@@ -8,7 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Canonical
 public import QPainleve.AlgebraicGeometry.Modules.Differentials.PoleIdeal
 
-import QPainleve.AlgebraicGeometry.Blowup.Tower.IsoLocus
+import QPainleve.AlgebraicGeometry.Blowup.Tower.IsoLocus.ClosedPoint
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.IdealSheaf.Restriction
 import QPainleve.AlgebraicGeometry.IdealSheaf.VanishingIdeal

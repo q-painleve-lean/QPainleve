@@ -10,6 +10,7 @@ public import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Residual
 public import QPainleve.AlgebraicGeometry.Morphisms.Smooth.Factorial
 public import TauCeti.AlgebraicGeometry.CartierDivisor.Excision
 
+import QPainleve.Data.Fin.Finset
 import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Reduced
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Stalk
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
@@ -140,6 +141,21 @@ theorem strictTransformCoefficients_append_natAdd {X Y Z : Scheme.{u}} {m n : �
         strictTransformCoefficients_snoc_last _ _ p hp hI, strictTransform_append]
     · simpa only [Fin.natAdd_castSucc, append_snoc, strictTransformCoefficients_snoc_castSucc]
         using ih i
+
+/-- The nonzero coefficient indices of a concatenated tower split into the indices of
+the prefix and those of the strict transform on the tail. -/
+@[simp]
+theorem strictTransformCenterIndices_append {X Y Z : Scheme.{u}} {m n : ℕ}
+    {T : BlowupTower X m Y} {U : BlowupTower Y n Z}
+    (hT : IsClosedPointTower X T) (hU : IsClosedPointTower Y U) (C : X.IdealSheafData) :
+    (hT.append hU).strictTransformCenterIndices C =
+      (hT.strictTransformCenterIndices C).map (Fin.castAddEmb n) ∪
+        (hU.strictTransformCenterIndices (T.strictTransform C)).map (Fin.natAddEmb m) := by
+  apply Finset.eq_map_castAddEmb_union_map_natAddEmb_of_mem
+  · intro j
+    simp only [mem_strictTransformCenterIndices, strictTransformCoefficients_append_castAdd hT hU]
+  · intro j
+    simp only [mem_strictTransformCenterIndices, strictTransformCoefficients_append_natAdd hT hU]
 
 variable {k : Type u} [Field k] [PerfectField k] [hX : IsIntegral X] [hNX : IsNoetherian X]
   (f : X ⟶ Spec (.of k)) [hf : SmoothOfRelativeDimension 2 f]
