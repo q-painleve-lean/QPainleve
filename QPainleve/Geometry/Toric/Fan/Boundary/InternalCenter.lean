@@ -166,22 +166,28 @@ theorem Ray.internalCenter_injective (ρ : Φ.Ray) :
       (ρ.binomialCenter rankTwo hc hp d) (ρ.binomialCenter_comp_structureMap _ _ _ _)
       (ρ.binomialCenter_comp_structureMap _ _ _ _)).mp hker)
 
+/-- The support of an internal center lies in the relative smooth locus of the boundary. -/
+theorem Ray.support_internalCenter_subset_smoothLocus
+    [LocallyOfFinitePresentation ((boundary).subscheme ↘ Spec (.of k))]
+    (ρ : Φ.Ray) (c : kˣ) :
+    ((ρ.internalCenter b c).val.support : Set (boundary).subscheme) ⊆
+      ((boundary).subscheme ↘ Spec (.of k)).smoothLocus := by
+  let z := ρ.binomialCenterOnBoundary rankTwo (b.detDualEquiv_self ρ.primitiveGenerator)
+    (ρ.surjective_detCharacter b) c
+  have : IsClosedImmersion z := ρ.isClosedImmersion_binomialCenterOnBoundary rankTwo _ _ c
+  rw [Ray.internalCenter_val, Scheme.Hom.support_ker, z.isClosedEmbedding.isClosed_range.closure_eq]
+  exact ρ.range_binomialCenterOnBoundary_subset_smoothLocus rankTwo (b.detDualEquiv_self _)
+    (ρ.surjective_detCharacter b) c
+
 end ReducedBase
 
 /-- The reduced toric boundary has a regular stalk at each binomial center. -/
 theorem Ray.isRegularLocalRing_stalk_of_mem_support_internalCenter [CommRing k] [IsRegularRing k]
     (ρ : Φ.Ray) (c : kˣ)
     {p : (boundary).subscheme} (hp : p ∈ (ρ.internalCenter b c).val.support) :
-    IsRegularLocalRing ((boundary).subscheme.presheaf.stalk p) := by
-  let z := ρ.binomialCenterOnBoundary rankTwo (b.detDualEquiv_self ρ.primitiveGenerator)
-    (ρ.surjective_detCharacter b) c
-  have : IsClosedImmersion z := ρ.isClosedImmersion_binomialCenterOnBoundary rankTwo _ _ c
-  have hz : p ∈ Set.range z := by
-    rwa [Ray.internalCenter_val, ← SetLike.mem_coe, Scheme.Hom.support_ker,
-      z.isClosedEmbedding.isClosed_range.closure_eq] at hp
-  have hs := ρ.range_binomialCenterOnBoundary_subset_smoothLocus (k := k) rankTwo
-    (b.detDualEquiv_self _) (ρ.surjective_detCharacter b) c hz
-  exact Scheme.Hom.isRegularLocalRing_stalk_of_mem_smoothLocus _ hs
+    IsRegularLocalRing ((boundary).subscheme.presheaf.stalk p) :=
+  Scheme.Hom.isRegularLocalRing_stalk_of_mem_smoothLocus _
+    (ρ.support_internalCenter_subset_smoothLocus b c hp)
 
 /-- An internal center restricts to an effective Cartier ideal on every ray divisor. -/
 theorem Ray.isEffectiveCartier_comap_internalCenter [CommRing k] [IsDomain k] [IsNoetherianRing k]
@@ -200,20 +206,15 @@ theorem Ray.exists_closedPoint_formallySmooth_internalCenter (ρ : Φ.Ray) (c : 
     ∃ p : (boundary).subscheme, IsClosed ({p} : Set (boundary).subscheme) ∧
       (((boundary).subschemeι ≫ Φ.finiteFanSchemeToSpec k).stalkMap p).hom.FormallySmooth ∧
       (ρ.internalCenter b c).val = ((boundary).subscheme.fromSpecResidueField p).ker := by
-  let z := ρ.binomialCenterOnBoundary rankTwo (b.detDualEquiv_self ρ.primitiveGenerator)
-    (ρ.surjective_detCharacter b) c
-  have : IsClosedImmersion z := ρ.isClosedImmersion_binomialCenterOnBoundary rankTwo _ _ c
   obtain ⟨p, hp, hi⟩ := ρ.exists_closedPoint_ker_binomialCenterOnBoundary rankTwo
     (b.detDualEquiv_self _) (ρ.surjective_detCharacter b) c
-  refine ⟨p, hp, ?_, (ρ.internalCenter_val b c).trans hi⟩
-  have hzp : p ∈ Set.range z := by
-    rw [← z.isClosedEmbedding.isClosed_range.closure_eq, ← z.support_ker, hi,
-      Scheme.support_ker_fromSpecResidueField_of_isClosed hp]
+  have hI := (ρ.internalCenter_val b c).trans hi
+  refine ⟨p, hp, ?_, hI⟩
+  have hx : p ∈ (ρ.internalCenter b c).val.support := by
+    rw [hI, ← SetLike.mem_coe, Scheme.support_ker_fromSpecResidueField_of_isClosed hp]
     exact Set.mem_singleton _
-  have hs := ρ.range_binomialCenterOnBoundary_subset_smoothLocus (k := k) rankTwo
-    (b.detDualEquiv_self _) (ρ.surjective_detCharacter b) c hzp
   rw [← Φ.finiteFanScheme_over k, ← over_eq_subschemeι_comp]
-  exact Scheme.Hom.mem_smoothLocus.mp hs
+  exact Scheme.Hom.mem_smoothLocus.mp (ρ.support_internalCenter_subset_smoothLocus b c hx)
 
 /-- Two ordered inputs give disjoint center supports on any embedded copy of the boundary
 exactly when the ray or the parameter differs. In particular the test also applies on a
