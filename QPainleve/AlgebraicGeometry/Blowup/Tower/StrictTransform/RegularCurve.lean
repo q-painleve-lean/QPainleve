@@ -9,7 +9,7 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.Basic
 public import TauCeti.AlgebraicGeometry.Scheme.Regular.Scheme
 
 import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.RegularCurve
-import QPainleve.AlgebraicGeometry.Blowup.Tower.IsoLocus
+import QPainleve.AlgebraicGeometry.Blowup.Tower.IsoLocus.ClosedPoint
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Stalk
 import QPainleve.AlgebraicGeometry.IdealSheaf.ClosedImmersion
 import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus

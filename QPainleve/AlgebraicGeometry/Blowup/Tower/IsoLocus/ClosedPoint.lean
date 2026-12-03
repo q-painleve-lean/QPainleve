@@ -11,44 +11,21 @@ public import TauCeti.AlgebraicGeometry.Morphisms.Smooth.RelativeDimension
 import QPainleve.AlgebraicGeometry.Blowup.Point.Fiber
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus
-import TauCeti.AlgebraicGeometry.Blowup.Modification
 
 /-!
-# The isomorphism locus of a blowup tower
+# Isomorphism locus of a closed point blowup tower on a smooth surface
 
-The tower projection is an isomorphism away from the images of the successive center
-supports. For a closed point tower on a smooth surface over a perfect field, the projected
-centers form exactly the complement of the isomorphism locus.
+The projected centers are exactly the complement of the isomorphism locus
+on a smooth surface over a perfect field.
 -/
 
 public section
 
 open AlgebraicGeometry CategoryTheory TopologicalSpace TauCeti.AlgebraicGeometry
-open Scheme.IdealSheafData
 
 universe u
 
-namespace QPainleve.BlowupTower
-
-/-- A blowup tower is an isomorphism away from its projected center supports. -/
-theorem centre_toBase_subset_projectedCenterSupports {X Y : Scheme.{u}} {n : ℕ}
-    (T : BlowupTower X n Y) : T.toBase.centre ⊆ T.projectedCenterSupports := by
-  induction T with
-  | nil => simp only [toBase_nil, projectedCenterSupports_nil,
-      (Scheme.Hom.centre_eq_empty_iff (𝟙 X)).mpr inferInstance, Set.Subset.rfl]
-  | snoc U I ih =>
-    rw [toBase_snoc, projectedCenterSupports_snoc]
-    exact (Scheme.Hom.centre_comp_subset I.blowupToBase U.toBase).trans
-      (Set.union_subset_union ih (Set.image_mono I.centre_blowupToBase_subset))
-
-/-- The restriction of a tower projection to an open disjoint from all projected center
-supports is an isomorphism. -/
-theorem isIso_morphismRestrict_of_disjoint_projectedCenterSupports {X Y : Scheme.{u}} {n : ℕ}
-    (T : BlowupTower X n Y) (U : X.Opens) (hU : Disjoint (U : Set X) T.projectedCenterSupports) :
-    IsIso (T.toBase ∣_ U) :=
-  T.toBase.disjoint_centre_iff.mp (hU.mono_right T.centre_toBase_subset_projectedCenterSupports)
-
-namespace IsClosedPointTower
+namespace QPainleve.BlowupTower.IsClosedPointTower
 
 /-- The centre of a closed point blowup tower on a smooth surface is exactly the set of
 projected centers. -/
@@ -75,6 +52,4 @@ theorem centre_toBase_eq_range_baseCenter {k : Type u} [Field k] [PerfectField k
     have hs : (I.support : Set W) = {p} := hI ▸ W.support_ker_fromSpecResidueField_of_isClosed hp
     rw [toBase_snoc, Scheme.Hom.centre_comp, ih, hc, projectedCenterSupports_snoc, hs]
 
-end IsClosedPointTower
-
-end QPainleve.BlowupTower
+end QPainleve.BlowupTower.IsClosedPointTower

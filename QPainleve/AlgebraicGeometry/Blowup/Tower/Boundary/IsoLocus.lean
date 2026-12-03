@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Boundary
-public import QPainleve.AlgebraicGeometry.Blowup.Tower.IsoLocus
+public import QPainleve.AlgebraicGeometry.Blowup.Tower.IsoLocus.Basic
 
 /-!
 # Isomorphism locus of an ordered boundary blowup
