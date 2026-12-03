@@ -10,6 +10,7 @@ public import TauCeti.AlgebraicGeometry.IdealSheaf.Colon
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Stalk
 public import TauCeti.AlgebraicGeometry.Scheme.CodimensionOnePoint
 
+import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import Mathlib.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
 import QPainleve.AlgebraicGeometry.Blowup.Descent
 import QPainleve.AlgebraicGeometry.Blowup.Exceptional.Multiplicity
@@ -139,7 +140,8 @@ private theorem isEffectiveCartier_removedBaseIdeal (hT : IsClosedPointTower X T
     have : IsIntegral I.blowup := hlast.isIntegral
       (g.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
     have : Surjective I.blowupToBase := by
-      simpa only [toBase_snoc, toBase_nil, Category.comp_id] using hlast.surjective g
+      simpa only [toBase_snoc, toBase_nil, Category.comp_id] using hlast.surjective
+        (g.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
     rw [removedBaseIdeal_snoc hS J p hp hI]
     exact TauCeti.isEffectiveCartier_mul (ih.comap_of_isDominant _)
       (TauCeti.isEffectiveCartier_pow I.isEffectiveCartier_comap_blowupToBase _)
@@ -220,7 +222,8 @@ private theorem picardHom_removedBaseIdeal (hT : IsClosedPointTower X T)
     have : IsIntegral I.blowup := hlast.isIntegral
       ((S.toBase ≫ f).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
     have : Surjective I.blowupToBase := by
-      simpa only [toBase_snoc, toBase_nil, Category.comp_id] using hlast.surjective (S.toBase ≫ f)
+      simpa only [toBase_snoc, toBase_nil, Category.comp_id] using hlast.surjective
+        ((S.toBase ≫ f).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
     let hP := hF.comap_of_isDominant I.blowupToBase
     rw [picardHom_snoc_apply_toMul]
     simp only [baseMultiplicities_snoc_castSucc]

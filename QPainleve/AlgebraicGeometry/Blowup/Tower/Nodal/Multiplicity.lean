@@ -5,10 +5,10 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Basic
 public import QPainleve.AlgebraicGeometry.CartierDivisor.BoundaryPrimes
 import QPainleve.AlgebraicGeometry.Blowup.Descent
-import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.Curves.Node.Order
 import QPainleve.AlgebraicGeometry.IdealSheaf.Stalk
 import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus
@@ -86,7 +86,8 @@ theorem mem_centre_iff_two_le_coeff_totalTransform [PerfectField k] [IsIntegral 
     let := hT.isClosedPointTower.isIntegral
       (s.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
     let := T.isNoetherian
-    let := hT.isClosedPointTower.surjective s
+    let := hT.isClosedPointTower.surjective
+      (s.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
     let hPullback := hD.comap_of_isDominant T.toBase
     T.toBase x ∈ T.toBase.centre ↔
       2 ≤ WeilDivisor.coeff hPullback.toCartierDivisor.toWeilDivisor x := by
