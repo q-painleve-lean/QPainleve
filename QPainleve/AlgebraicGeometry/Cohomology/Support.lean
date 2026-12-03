@@ -10,7 +10,6 @@ public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Quasicoherent
 import Mathlib.FieldTheory.RatFunc.AsPolynomial
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.AffineCover.Basic
-import TauCeti.AlgebraicGeometry.Cohomology.ClosedImmersion.Basic
 import TauCeti.AlgebraicGeometry.Cohomology.FiniteCover
 import TauCeti.AlgebraicGeometry.Cohomology.FlatBaseChange
 import TauCeti.AlgebraicGeometry.Modules.FinitePresentation.Basic

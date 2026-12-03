@@ -13,7 +13,6 @@ import QPainleve.AlgebraicGeometry.Blowup.Integral
 import QPainleve.AlgebraicGeometry.Blowup.Modification
 import QPainleve.AlgebraicGeometry.CartierDivisor.Support
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
-import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Pullback
 
 /-!
 # Local conditions on the centers of blowup towers
