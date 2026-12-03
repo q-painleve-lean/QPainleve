@@ -8,6 +8,7 @@ module
 public import Mathlib.Algebra.MvPolynomial.Basic
 public import QPainleve.RingTheory.Ideal.Order.Derivation
 import Mathlib.Algebra.MvPolynomial.PDeriv
+import TauCeti.RingTheory.Derivation.Basic
 
 /-!
 # Local order of a polynomial coordinate
@@ -27,15 +28,8 @@ modulo the prime. -/
 theorem orderAt_span_singleton_le_one_of_coordinate {A B ι : Type*} [CommRing A] [CommRing B]
     (e : A ≃+* _root_.MvPolynomial ι B) (a : A) (i : ι) (ha : e a = X i) (p : PrimeSpectrum A) :
     (Ideal.span {a}).orderAt p ≤ 1 := by
-  let l : A ≃ₗ[ℤ] MvPolynomial ι B := e.toAddEquiv.toIntLinearEquiv
-  let d : Derivation ℤ A A := Derivation.mk'
-    (l.symm.toLinearMap ∘ₗ ((pderiv i).toLinearMap.restrictScalars ℤ) ∘ₗ l.toLinearMap)
-    (fun x y ↦ by
-      change e.symm (pderiv i (e (x * y))) =
-        x * e.symm (pderiv i (e y)) + y * e.symm (pderiv i (e x))
-      simp)
+  let d := ((pderiv i).restrictScalars ℤ).conjAlgEquiv e.toIntAlgEquiv.symm
   apply d.orderAt_span_singleton_le_one
-  change e.symm (pderiv i (e a)) ∉ p.asIdeal
-  simpa only [ha, pderiv_X_self, map_one] using p.isPrime.one_notMem
+  simpa [d, ha] using p.isPrime.one_notMem
 
 end MvPolynomial
