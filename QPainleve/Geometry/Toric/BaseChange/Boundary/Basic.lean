@@ -5,11 +5,14 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.Geometry.Toric.BaseChange.Fan.Map
 public import QPainleve.Geometry.Toric.BaseChange.FunctionField
+public import TauCeti.AlgebraicGeometry.IdealSheaf.Over
 public import QPainleve.Geometry.Toric.Fan.Boundary.Ray.GenericPoint
 public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Basic
 public import TauCeti.AlgebraicGeometry.IdealSheaf.VanishingIdeal
 
+import QPainleve.Geometry.Toric.BaseChange.FiniteType
 import Mathlib.Algebra.BigOperators.Associated
 import QPainleve.AlgebraicGeometry.IdealSheaf.Restriction
 import QPainleve.AlgebraicGeometry.IdealSheaf.VanishingIdeal
@@ -65,6 +68,12 @@ instance isReduced_toricBoundary (h₀ : Nonempty Φ.cones) :
     IsReduced (Φ.toricBoundaryIdeal R h₀).subscheme := by
   rw [toricBoundaryIdeal]
   dsimp only
+  infer_instance
+
+/-- The reduced toric boundary is locally of finite presentation over a Noetherian ring. -/
+instance locallyOfFinitePresentation_toricBoundary [IsNoetherianRing R] [h₀ : Nonempty Φ.cones] :
+    LocallyOfFinitePresentation ((Φ.toricBoundaryIdeal R h₀).subscheme ↘ Spec (.of R)) := by
+  rw [over_eq_subschemeι_comp, Φ.finiteFanScheme_over R]
   infer_instance
 
 /-- A nonzero cone's distinguished section over a field lies in the toric boundary. -/
