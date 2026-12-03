@@ -12,7 +12,6 @@ import TauCeti.AlgebraicGeometry.Blowup.Restriction
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.SchematicDensity
 import TauCeti.AlgebraicGeometry.IdealSheaf.Comap
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
-import TauCeti.AlgebraicGeometry.Morphisms.Dominant
 
 /-!
 # Integrality of blowups
