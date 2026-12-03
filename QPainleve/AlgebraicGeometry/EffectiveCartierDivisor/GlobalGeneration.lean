@@ -56,7 +56,8 @@ private theorem eventually_subsingleton_cohomology_quotient (k : Type u) [Field 
   let f := I.subscheme ↘ Spec (.of k)
   filter_upwards [f.eventually_subsingleton_cohomology_tensorPow_of_isAmple (𝟙_ _) M hM]
     with n hn
-  let e := (L.nonempty_pullback_tensorPow_iso i n).some
+  let e := (TauCeti.AlgebraicGeometry.SheafOfModules.isInvertible I.subscheme).ι.mapIso
+    ((InvertibleSheaf.pullback i).mapTensorPowIso L n)
   let e' := eqToIso (InvertibleSheaf.pullback_obj_obj i (TauCeti.tensorPow L n)).symm ≪≫
     e ≪≫ (λ_ (TauCeti.tensorPow M n).obj).symm
   have := hn 1 Nat.one_pos
@@ -97,7 +98,8 @@ theorem eventually_isGloballyGenerated_of_isAmple (k : Type u) [Field k]
   have : TauCeti.AlgebraicGeometry.SheafOfModules.isInvertible X P.obj := P.property
   have : TauCeti.AlgebraicGeometry.SheafOfModules.isInvertible X L.obj := L.property
   let e := eqToIso (InvertibleSheaf.pullback_obj_obj i P).symm
-  let eP := (L.nonempty_pullback_tensorPow_iso i n).some ≪≫ (λ_ (TauCeti.tensorPow M n).obj).symm
+  let eP := (TauCeti.AlgebraicGeometry.SheafOfModules.isInvertible I.subscheme).ι.mapIso
+    ((InvertibleSheaf.pullback i).mapTensorPowIso L n) ≪≫ (λ_ (TauCeti.tensorPow M n).obj).symm
   have hgen : ((InvertibleSheaf.pullback i).obj P).IsGloballyGenerated :=
     InvertibleSheaf.isGloballyGenerated_iff_nonempty_generatingSections.mpr
       ⟨g.equivOfIso eP.symm⟩
@@ -109,13 +111,15 @@ theorem eventually_isGloballyGenerated_of_isAmple (k : Type u) [Field k]
     obtain ⟨t, ht⟩ := InvertibleSheaf.isGloballyGenerated_iff.mp hgen y
     obtain ⟨v, hv⟩ := hlift (e.symm.hom.app ⊤ t)
     refine ⟨v, ?_⟩
-    rw [← nonvanishingLocus_hom_app e.symm, ← hv, nonvanishingLocus_pullbackSectionsLE,
-      top_inf_eq] at ht
+    have := @TauCeti.AlgebraicGeometry.SheafOfModules.isInvertible_pullback
+      I.subscheme X i P.obj P.property
+    rw [← nonvanishingLocus_hom_app e.symm, ← hv,
+      @Scheme.Hom.nonvanishingLocus_pullbackSectionsLE X P.obj P.property, top_inf_eq] at ht
     exact hy ▸ i.mem_preimage.mp ht
-  · let p := (eqToIso (InvertibleSheaf.tensorPow_obj L n))
-    refine ⟨p.symm.hom.app ⊤ (tensorPowSection s n), ?_⟩
-    rw [nonvanishingLocus_hom_app p.symm, nonvanishingLocus_tensorPowSection s hn,
-      L.mem_nonvanishingLocus_iff_notMem_support_zeroIdeal, hs]
+  · obtain ⟨t, ht⟩ := InvertibleSheaf.exists_nonvanishingLocus_eq_of_mk_eq_pow hn
+      (LineBundleClass.mk_tensorPow L n) s
+    refine ⟨t, ?_⟩
+    rw [ht, L.mem_nonvanishingLocus_iff_notMem_support_zeroIdeal, hs]
     exact hx
 
 /-- Twisting sections by a positive power of the defining section of an effective Cartier

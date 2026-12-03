@@ -63,7 +63,8 @@ private theorem eventually_subsingleton_cohomology_tensorPow_pushforward
   let pull := Scheme.Modules.pullback i
   let push := pushforward i
   have hproj := i.isIso_tensorPushforwardHom M G
-  obtain ⟨ePow⟩ := L.nonempty_pullback_tensorPow_iso i n
+  let ePow := (TauCeti.AlgebraicGeometry.SheafOfModules.isInvertible Y).ι.mapIso
+    ((InvertibleSheaf.pullback i).mapTensorPowIso L n)
   let e₁ : pull.obj (TauCeti.tensorPow L n).obj ≅ (TauCeti.tensorPow L' n).obj :=
     (eqToIso (InvertibleSheaf.pullback_obj_obj i (TauCeti.tensorPow L n))).symm ≪≫ ePow
   let e₂ : pull.obj M.obj ≅ P' ⊗ (TauCeti.tensorPow L' n).obj :=
