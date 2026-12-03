@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.Algebra.MvPolynomial.Basic
 public import QPainleve.RingTheory.Ideal.Order.Derivation
 import Mathlib.Algebra.MvPolynomial.PDeriv
 import TauCeti.RingTheory.Derivation.Basic

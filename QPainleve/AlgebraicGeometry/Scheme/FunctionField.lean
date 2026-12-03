@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.Morphisms.Dominant
 public import TauCeti.AlgebraicGeometry.Scheme.BaseAlgebra
 public import TauCeti.RingTheory.IntegralClosure.IntegrallyClosed
 
