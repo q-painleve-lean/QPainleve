@@ -8,6 +8,7 @@ module
 public import QPainleve.Geometry.Toric.BaseChange.DenseTorus
 public import TauCeti.AlgebraicGeometry.Geometrically.Integral
 
+import QPainleve.Algebra.MonoidAlgebra.Reduced
 import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
 import TauCeti.Algebra.Group.UniqueProds.Submonoid
 import TauCeti.Algebra.Group.UniqueProds.TorsionFree
@@ -27,12 +28,12 @@ namespace TauCeti.Toric.Fan
 
 universe u
 
-variable (R : Type u) [CommRing R] [IsDomain R]
+variable (R : Type u) [CommRing R]
   {N : Type u} {V : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ V] {i : N →+ V}
   (Φ : Fan i)
 
-/-- All affine charts of a toric scheme over a domain are reduced. -/
-instance isReduced_finiteFanScheme : IsReduced (Φ.finiteFanScheme R) := by
+/-- A toric fan scheme over a reduced ring is reduced. -/
+instance isReduced_finiteFanScheme [_root_.IsReduced R] : IsReduced (Φ.finiteFanScheme R) := by
   refine @IsReduced.of_openCover _ (Φ.affineChartOpenCover R) ?_
   intro σ
   let cone : Φ.cones := σ
@@ -40,7 +41,7 @@ instance isReduced_finiteFanScheme : IsReduced (Φ.finiteFanScheme R) := by
   change IsReduced (Spec (.of (affineChartRing R Φ.lattice cone.val)))
   infer_instance
 
-variable [Nonempty Φ.cones]
+variable [IsDomain R] [Nonempty Φ.cones]
 
 local notation "B" => (CommRingCat.of (affineChartRing R Φ.lattice (⊥ : PointedCone ℝ V)))
 
