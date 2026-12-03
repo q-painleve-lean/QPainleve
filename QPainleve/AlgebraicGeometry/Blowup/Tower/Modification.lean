@@ -15,7 +15,6 @@ import QPainleve.AlgebraicGeometry.Blowup.Modification
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.Morphisms.Modification.Birational
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
-import TauCeti.Topology.KrullDimension.Irreducible
 
 /-!
 # Birational morphisms from closed point blowup towers
@@ -52,10 +51,8 @@ theorem isModification (hT : IsClosedPointTower X T) : IsModification T.toBase :
     have : IsLocallyNoetherian W := LocallyOfFiniteType.isLocallyNoetherian V.toBase
     have : IrreducibleSpace W := (IsModification.birational V.toBase).irreducibleSpace
     have : Nontrivial W := V.toBase.surjective.nontrivial
-    have h : (I.support.compl : Set W).Nonempty := by
-      rw [Closeds.coe_compl, hI, W.support_ker_fromSpecResidueField_of_isClosed hx,
-        Set.nonempty_compl]
-      exact Set.singleton_ne_univ x
+    have h : (I.support.compl : Set W).Nonempty :=
+      hI ▸ W.nonempty_compl_support_ker_fromSpecResidueField hx
     have : IsModification I.blowupToBase :=
       I.isModification_blowupToBase_of_dense_compl (I.support.compl.is_open'.dense h)
     rw [toBase_snoc]
@@ -84,10 +81,7 @@ theorem isModification_of_smoothOfRelativeDimension_two
     (f : X ⟶ Spec (.of k)) [SmoothOfRelativeDimension 2 f] : IsModification T.toBase := by
   have : Smooth f := SmoothOfRelativeDimension.smooth 2 f
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
-  have : Nontrivial X := by
-    rw [← not_subsingleton_iff_nontrivial, ← TauCeti.topologicalKrullDim_eq_zero_iff_subsingleton,
-      topologicalKrullDim_eq_of_smoothOfRelativeDimension f (n := 2)]
-    decide
+  have : Nontrivial X := f.nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide)
   exact hT.isModification
 
 /-- Blowing up one more closed point on a tower over an integral Noetherian smooth

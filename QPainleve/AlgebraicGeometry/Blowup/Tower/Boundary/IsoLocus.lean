@@ -8,9 +8,6 @@ module
 public import QPainleve.AlgebraicGeometry.Blowup.Boundary
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.IsoLocus
 
-import Mathlib.Data.Fintype.Pi
-import QPainleve.AlgebraicGeometry.IdealSheaf.ClosedImmersion
-
 /-!
 # Isomorphism locus of an ordered boundary blowup
 
@@ -22,30 +19,10 @@ strict boundary embedding commutes with the projection to the original scheme.
 public section
 
 open AlgebraicGeometry CategoryTheory TopologicalSpace
-open Scheme.IdealSheafData
 
 namespace QPainleve.BlowupTower
 
 universe u
-
-/-- The projected supports in an ordered boundary tower are the images of the original
-center supports in the base, including when a center is repeated. -/
-theorem projectedCenterSupports_alongBoundary {D X : Scheme.{u}} (i : D ⟶ X)
-    [IsClosedImmersion i] {n : ℕ} (J : Fin n → {I : D.IdealSheafData // I.IsEffectiveCartier}) :
-    (alongBoundary i J).2.toTower.projectedCenterSupports =
-      ⋃ j, (((J j).val.map i).support : Set X) := by
-  induction n with
-  | zero =>
-    rw [alongBoundary_zero i J, WithBoundary.toTower_nil, projectedCenterSupports_nil]
-    simp
-  | succ n ih =>
-    let T := (alongBoundary i fun j : Fin n ↦ J j.castSucc).2
-    rw [alongBoundary_succ i J, WithBoundary.toTower_snoc, projectedCenterSupports_snoc,
-      ih, Set.iUnion_fin_add_one_eq_iUnion_castSucc]
-    congr 1
-    rw [support_map_of_isClosedImmersion, support_map_of_isClosedImmersion, Set.image_image]
-    exact congrArg (· '' ((J (Fin.last n)).val.support : Set D))
-      (congrArg (fun f : D ⟶ X ↦ (f : D → X)) T.boundaryι_toBase)
 
 /-- The centre of the projection from an ordered boundary blowup is contained in
 the union of the original center supports. -/

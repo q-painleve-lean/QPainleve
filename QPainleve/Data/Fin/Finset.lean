@@ -22,13 +22,12 @@ public section
 
 namespace Finset
 
-/-- If the head indices are absent and tail membership is detected by `f`, the
-set is the image under `Fin.natAddEmb` of the selected tail indices. -/
-theorem eq_map_natAddEmb_of_mem {α : Type*} [DecidableEq α] {k m : ℕ}
-    (t : Finset (Fin (k + m))) (s : Finset α)
-    (f : Fin m → α) (hhead : ∀ a : Fin k, a.castAdd m ∉ t)
-    (htail : ∀ a : Fin m, a.natAdd k ∈ t ↔ f a ∈ s) :
-    t = (Finset.univ.filter fun l ↦ f l ∈ s).map (Fin.natAddEmb k) := by
+/-- If the head indices are absent, a finite subset is the shifted image of the
+indices satisfying its tail membership predicate. -/
+theorem eq_map_natAddEmb_of_mem {k m : ℕ} (t : Finset (Fin (k + m)))
+    (p : Fin m → Prop) [DecidablePred p] (hhead : ∀ a : Fin k, a.castAdd m ∉ t)
+    (htail : ∀ a : Fin m, a.natAdd k ∈ t ↔ p a) :
+    t = (Finset.univ.filter p).map (Fin.natAddEmb k) := by
   ext l
   refine Fin.addCases (fun a ↦ ?_) (fun a ↦ ?_) l
   · rw [Finset.mem_map]

@@ -10,6 +10,9 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.Basic
 public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Section
 public import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 
+import Mathlib.Data.Fintype.Pi
+import QPainleve.AlgebraicGeometry.IdealSheaf.ClosedImmersion
+
 /-!
 # Blowups along a fixed boundary
 
@@ -211,6 +214,26 @@ theorem alongBoundary_succ (i : D ⟶ X) [IsClosedImmersion i] {n : ℕ}
     alongBoundary i J =
       ⟨_, (alongBoundary i (fun j : Fin n ↦ J j.castSucc)).2.snoc
         (J (Fin.last n)).val (J (Fin.last n)).property⟩ := (rfl)
+
+/-- The projected supports in an ordered boundary tower are the images of the original
+center supports in the base, including when a center is repeated. -/
+theorem projectedCenterSupports_alongBoundary (i : D ⟶ X)
+    [IsClosedImmersion i] {n : ℕ} (J : Fin n → {I : D.IdealSheafData // I.IsEffectiveCartier}) :
+    (alongBoundary i J).2.toTower.projectedCenterSupports =
+      ⋃ j, (((J j).val.map i).support : Set X) := by
+  induction n with
+  | zero =>
+    rw [alongBoundary_zero i J, WithBoundary.toTower_nil, projectedCenterSupports_nil]
+    simp
+  | succ n ih =>
+    let T := (alongBoundary i fun j : Fin n ↦ J j.castSucc).2
+    rw [alongBoundary_succ i J, WithBoundary.toTower_snoc, projectedCenterSupports_snoc,
+      ih, Set.iUnion_fin_add_one_eq_iUnion_castSucc]
+    congr 1
+    rw [Scheme.IdealSheafData.support_map_of_isClosedImmersion,
+      Scheme.IdealSheafData.support_map_of_isClosedImmersion, Set.image_image]
+    exact congrArg (· '' ((J (Fin.last n)).val.support : Set D))
+      (congrArg (fun f : D ⟶ X ↦ (f : D → X)) T.boundaryι_toBase)
 
 /-- A map to an ordered boundary blowup with projection factoring through the base
 boundary factors through its canonical strict transform by the same map if each center

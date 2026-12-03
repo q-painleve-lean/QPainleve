@@ -6,12 +6,10 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Boundary
-public import TauCeti.AlgebraicGeometry.Morphisms.Smooth.RelativeDimension
+public import QPainleve.AlgebraicGeometry.Morphisms.Smooth.RelativeDimension
 import QPainleve.AlgebraicGeometry.Blowup.Point.Fiber
 import QPainleve.AlgebraicGeometry.Blowup.Integral
 import QPainleve.AlgebraicGeometry.Blowup.Modification
-import QPainleve.AlgebraicGeometry.AffineSpace.Dimension
-import TauCeti.Topology.KrullDimension.Irreducible
 import QPainleve.AlgebraicGeometry.Blowup.Smooth
 import QPainleve.AlgebraicGeometry.CartierDivisor.Support
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
@@ -121,10 +119,8 @@ theorem isIntegral_of_nontrivial [IsIntegral X] [IsNoetherian X] [Nontrivial X]
     have := ih.1
     have := ih.2
     have := S.isNoetherian
-    have h : (I.support.compl : Set W).Nonempty := by
-      rw [Closeds.coe_compl, hI, W.support_ker_fromSpecResidueField_of_isClosed hp,
-        Set.nonempty_compl]
-      exact Set.singleton_ne_univ p
+    have h : (I.support.compl : Set W).Nonempty :=
+      hI ▸ W.nonempty_compl_support_ker_fromSpecResidueField hp
     have := I.isModification_blowupToBase_of_dense_compl (I.support.compl.is_open'.dense h)
     exact ⟨I.isIntegral_blowup_of_nonempty_compl_support h.to_subtype,
       I.blowupToBase.surjective.nontrivial⟩
@@ -133,10 +129,7 @@ theorem isIntegral_of_nontrivial [IsIntegral X] [IsNoetherian X] [Nontrivial X]
 theorem isIntegral {k : Type u} [Field k] [IsIntegral X] [IsNoetherian X]
     (hT : IsClosedPointTower X T) (f : X ⟶ Spec (.of k)) [SmoothOfRelativeDimension 2 f] :
     IsIntegral Y := by
-  have : Nontrivial X := by
-    rw [← not_subsingleton_iff_nontrivial, ← TauCeti.topologicalKrullDim_eq_zero_iff_subsingleton,
-      topologicalKrullDim_eq_of_smoothOfRelativeDimension f (n := 2)]
-    decide
+  have : Nontrivial X := f.nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide)
   exact hT.isIntegral_of_nontrivial
 
 /-- The projection of a tower of closed point blowups of a smooth surface over a perfect field

@@ -17,7 +17,7 @@ import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.Transport
 Moving the first blowup over a closed point to the front reindexes the
 strict-transform coefficients of a regular irreducible Cartier curve by the same
 permutation as the total exceptional classes. An isomorphism identifying the
-strict-transform ideals on the two first blowups preserves the nonzero coefficients
+strict-transform ideals on the two first blowups preserves every coefficient
 of the remaining towers.
 -/
 
@@ -120,15 +120,6 @@ theorem strictTransformCoefficients_of_transport_tail_move_to_front :
   have ht := hg.strictTransformCoefficients_eq hV hV' D
   rw [hstrict, h] at ht
   exact ht.symm
-
-include f hI hV e hg he hE hTail hC hdim hstrict in
-/-- The selected indices on the transported tail are exactly the remaining indices with
-nonzero strict-transform coefficients on the original tower. -/
-theorem mem_strictTransformCenterIndices_tail_of_move_to_front (l : Fin n) :
-    l ∈ hV'.strictTransformCenterIndices D ↔ j.succAbove l ∈ hT.strictTransformCenterIndices C := by
-  rw [mem_strictTransformCenterIndices, mem_strictTransformCenterIndices,
-    hT.strictTransformCoefficients_of_transport_tail_move_to_front f hI hV hV' e j hg he hE hTail
-      hC hdim hstrict, Function.comp_apply]
 
 end TransportedTail
 

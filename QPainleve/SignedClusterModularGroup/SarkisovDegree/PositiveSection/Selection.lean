@@ -169,7 +169,8 @@ theorem of_pivot {n k : ℕ} {s selected : Finset (Fin (n + 1))}
     · rintro ⟨j, hj, rfl⟩
       exact ⟨Fin.succAbove_ne p j, hj⟩
   have hs' : s' = retained.map (Fin.natAddOrderEmb 1).toEmbedding :=
-    s'.eq_map_natAddEmb_of_mem s p.succAbove (fun j ↦ Subsingleton.elim j 0 ▸ hhead) hstages
+    s'.eq_map_natAddEmb_of_mem (fun l ↦ p.succAbove l ∈ s)
+      (fun j ↦ Subsingleton.elim j 0 ▸ hhead) hstages
   have hmem := h.mem_of_earliest_max hp hmax hearly
   obtain ⟨indices, -, hindices, hselected', hsum⟩ := (h.erase hmem).exists_reindex
     (Fin.succAboveOrderEmb p) (Fin.natAddOrderEmb 1) retained hs order'
