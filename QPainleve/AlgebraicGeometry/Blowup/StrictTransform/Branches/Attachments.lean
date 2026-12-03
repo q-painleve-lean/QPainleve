@@ -75,7 +75,7 @@ theorem mem_exceptional_iff_boundaryMap_eq (z : B) :
   rw [← SetLike.mem_coe, ← (E).range_subschemeι, hE, Set.mem_preimage, Set.mem_singleton_iff,
     ← h, D.subschemeι.injective.eq_iff]
 
-variable [hX : X.Over (Spec (.of k))] [IsIntegral X] [QuasiCompact (X ↘ Spec (.of k))]
+variable [hX : X.Over (Spec (.of k))] [IsIntegral X]
   [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]
 
 omit [D.subscheme.Over (Spec (.of k))] in
@@ -253,7 +253,7 @@ theorem subschemeι_branchEquivSingularFiber :
   exact congrArg Subtype.val (((bijOn_subschemeι_singularFiber
     hD hnodal hc hCOver hBOver hN).equiv _).apply_symm_apply _)
 
-omit [IsIntegral X] [QuasiCompact (X ↘ Spec (.of k))]
+omit [IsIntegral X]
   [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))] [PerfectField k] in
 include hc hCOver hBOver in
 variable (D) in
@@ -284,7 +284,7 @@ theorem _root_.AlgebraicGeometry.Scheme.IdealSheafData.bijOn_support_singularLoc
   simpa only [Set.inter_def, SetLike.mem_coe, Scheme.Hom.mem_preimage, hmem] using
     (f).bijOn_support_singularLocus_of_isIso_morphismRestrict (R := k) U
 
-omit [IsIntegral X] [QuasiCompact (X ↘ Spec (.of k))]
+omit [IsIntegral X]
   [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))] [PerfectField k] in
 include hc hCOver hBOver hp in
 variable (D) in

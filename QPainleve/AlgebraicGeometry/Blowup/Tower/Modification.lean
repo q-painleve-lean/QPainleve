@@ -124,10 +124,10 @@ theorem isRationalOver_of_common_pointBlowup (hT : IsClosedPointTower X T)
     Scheme.IsRationalOver t := by
   have : Scheme.IsRationalOver (T.toBase ≫ s) := hT.isRationalOver s
   let I := (Z.fromSpecResidueField z).ker
-  have hU : IsClosedPointTower Z (BlowupTower.nil.snoc I) := .snoc .nil z hz rfl
-  have : IsModification I.blowupToBase := by
-    simpa only [toBase_snoc, toBase_nil, Category.comp_id] using
-      hU.isModification_of_smoothOfRelativeDimension_two t
+  have : Smooth t := SmoothOfRelativeDimension.smooth 2 t
+  have : IsLocallyNoetherian Z := LocallyOfFiniteType.isLocallyNoetherian t
+  have : Nontrivial Z := t.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero
+  have : IsModification I.blowupToBase := I.isModification_blowupToBase_of_closedPoint hz rfl
   have : IsModification (e.hom ≫ I.blowupToBase) := inferInstance
   obtain ⟨d, hd⟩ := IsModification.birationalOver (e.hom ≫ I.blowupToBase)
   have hbir : Scheme.BirationalOver (T.toBase ≫ s) t :=
