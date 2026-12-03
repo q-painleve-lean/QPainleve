@@ -81,7 +81,7 @@ theorem exists_last_effective_add_nsmul
     let n := (I(X) h a.toMul).toNat + 1
     refine ⟨n, fun he ↦ ?_⟩
     have hpos := intersection_nonneg_of_mem_effectiveClasses k hX hnef he
-    rw [toMul_add, toMul_nsmul, classIntersectionNumber_mul_right k hX,
+    rw [toMul_add, toMul_nsmul, classIntersectionNumber_mul_right k hX.le,
       classIntersectionNumber_pow_right k hX] at hpos
     have hm := mul_le_mul_of_nonneg_left (show I(X) h b.toMul ≤ -1 by omega)
       (Int.natCast_nonneg n)
@@ -104,36 +104,36 @@ theorem single_le_of_classIntersectionNumber_lt_zero
     (Finsupp.notMem_support_iff.mpr hp₀))
 
 /-- A nonzero effective Picard class has positive intersection with every ample class. -/
-theorem classIntersectionBilinForm_pos_of_isAmple_of_mem_effectiveClasses
+theorem classIntersectionForm_pos_of_isAmple_of_mem_effectiveClasses
     (hX : topologicalKrullDim X = 2) {H a : Additive (LineBundleClass X)} (hH : H.toMul.IsAmple)
-    (ha : a ∈ X.effectiveClasses) (hne : a ≠ 0) : 0 < classIntersectionBilinForm k hX H a := by
+    (ha : a ∈ X.effectiveClasses) (hne : a ≠ 0) : 0 < classIntersectionForm k hX.le H a := by
   obtain ⟨D, hD, rfl⟩ := mem_effectiveClasses_iff_exists_weilDivisor.mp ha
-  rw [classIntersectionBilinForm_apply]
+  rw [classIntersectionForm_apply]
   exact classIntersectionNumber_weilToLineBundleClassHom_pos_of_isAmple k hX hH hD
     (fun h ↦ hne (h ▸ map_zero _))
 
 /-- A class with nonnegative intersection against all prime divisors has nonnegative
 intersection against every effective Picard class. -/
-theorem classIntersectionBilinForm_nonneg_of_mem_effectiveClasses
+theorem classIntersectionForm_nonneg_of_mem_effectiveClasses
     (hX : topologicalKrullDim X = 2) {a b : Additive (LineBundleClass X)}
-    (hb : ∀ p : CodimensionOnePoint X, 0 ≤ classIntersectionBilinForm k hX b (Additive.ofMul (P p)))
-    (ha : a ∈ X.effectiveClasses) : 0 ≤ classIntersectionBilinForm k hX b a := by
+    (hb : ∀ p : CodimensionOnePoint X, 0 ≤ classIntersectionForm k hX.le b (Additive.ofMul (P p)))
+    (ha : a ∈ X.effectiveClasses) : 0 ≤ classIntersectionForm k hX.le b a := by
   obtain ⟨D, hD, rfl⟩ := mem_effectiveClasses_iff_exists_weilDivisor.mp ha
-  rw [classIntersectionBilinForm_apply, classIntersectionNumber_weilToLineBundleClassHom k hX]
+  rw [classIntersectionForm_apply, classIntersectionNumber_weilToLineBundleClassHom k hX]
   refine Finsupp.sum_nonneg fun p _ ↦ mul_nonneg (hD p) ?_
-  simpa only [classIntersectionBilinForm_apply, toMul_ofMul] using hb p
+  simpa only [classIntersectionForm_apply, toMul_ofMul] using hb p
 
 /-- A prime divisor with nonnegative self-intersection meets every effective class
 nonnegatively. -/
-theorem classIntersectionBilinForm_prime_nonneg_of_self_nonneg
+theorem classIntersectionForm_prime_nonneg_of_self_nonneg
     (hX : topologicalKrullDim X = 2) {p : CodimensionOnePoint X}
-    (hp : 0 ≤ classIntersectionBilinForm k hX (Additive.ofMul (P p)) (Additive.ofMul (P p)))
+    (hp : 0 ≤ classIntersectionForm k hX.le (Additive.ofMul (P p)) (Additive.ofMul (P p)))
     {a : Additive (LineBundleClass X)} (ha : a ∈ X.effectiveClasses) :
-    0 ≤ classIntersectionBilinForm k hX (Additive.ofMul (P p)) a := by
-  refine classIntersectionBilinForm_nonneg_of_mem_effectiveClasses k hX (fun q ↦ ?_) ha
+    0 ≤ classIntersectionForm k hX.le (Additive.ofMul (P p)) a := by
+  refine classIntersectionForm_nonneg_of_mem_effectiveClasses k hX (fun q ↦ ?_) ha
   rcases eq_or_ne p q with rfl | hne
   · exact hp
-  · simpa only [classIntersectionBilinForm_apply, toMul_ofMul] using
+  · simpa only [classIntersectionForm_apply, toMul_ofMul] using
       classIntersectionNumber_primeDivisorClass_nonneg_of_ne k hX hne
 
 /-- A nonzero effective class of nonpositive intersection degree against a given
@@ -141,22 +141,22 @@ class has a prime component of nonpositive degree. The component can be taken
 of strictly negative degree when the effective class has strictly negative degree. -/
 theorem exists_primeDivisorClass_sub_mem_effectiveClasses_of_intersection_nonpos
     (hX : topologicalKrullDim X = 2) {a b : Additive (LineBundleClass X)}
-    (ha : a ∈ X.effectiveClasses) (ha₀ : a ≠ 0) (h : classIntersectionBilinForm k hX b a ≤ 0) :
+    (ha : a ∈ X.effectiveClasses) (ha₀ : a ≠ 0) (h : classIntersectionForm k hX.le b a ≤ 0) :
     ∃ p : CodimensionOnePoint X, a - Additive.ofMul (P p) ∈ X.effectiveClasses ∧
-      classIntersectionBilinForm k hX b (Additive.ofMul (P p)) ≤ 0 ∧
-      (classIntersectionBilinForm k hX b a < 0 →
-        classIntersectionBilinForm k hX b (Additive.ofMul (P p)) < 0) := by
+      classIntersectionForm k hX.le b (Additive.ofMul (P p)) ≤ 0 ∧
+      (classIntersectionForm k hX.le b a < 0 →
+        classIntersectionForm k hX.le b (Additive.ofMul (P p)) < 0) := by
   classical
   obtain ⟨D, hD, rfl⟩ := mem_effectiveClasses_iff_exists_weilDivisor.mp ha
   have hD₀ : D ≠ 0 := fun e ↦ ha₀ (e ▸ map_zero _)
   let deg (p : CodimensionOnePoint X) :=
-    classIntersectionBilinForm k hX b (Additive.ofMul (P p))
+    classIntersectionForm k hX.le b (Additive.ofMul (P p))
   have hsupport := Finsupp.support_nonempty_iff.mpr hD₀
   obtain ⟨p, hp, hle⟩ := Finset.exists_min_image D.support deg hsupport
   have hmult (q : CodimensionOnePoint X) (hq : q ∈ D.support) : 0 < D q :=
     lt_of_le_of_ne (hD q) (Finsupp.mem_support_iff.mp hq).symm
-  have hsum : classIntersectionBilinForm k hX b (cl X D) = ∑ q ∈ D.support, D q * deg q := by
-    simpa only [deg, classIntersectionBilinForm_apply, toMul_ofMul, Finsupp.sum] using
+  have hsum : classIntersectionForm k hX.le b (cl X D) = ∑ q ∈ D.support, D q * deg q := by
+    simpa only [deg, classIntersectionForm_apply, toMul_ofMul, Finsupp.sum] using
       classIntersectionNumber_weilToLineBundleClassHom k hX b.toMul D
   have hsingle := WeilDivisor.single_one_le_of_coeff_pos hD (hmult p hp)
   refine ⟨p, mem_effectiveClasses_iff_exists_weilDivisor.mpr
@@ -295,7 +295,7 @@ variable {Y : Scheme.{u}} [Y.Over (Spec (.of k))] [Y.IsProjectiveOver k] [IsInte
 negative prime curve class to the class of a unique negative prime curve. -/
 theorem existsUnique_primeDivisorClass_eq_of_map_effectiveClasses
     (hX : topologicalKrullDim X = 2) (hY : topologicalKrullDim Y = 2)
-    (e : (classIntersectionBilinForm k hX).IsometryEquiv (classIntersectionBilinForm k hY))
+    (e : (classIntersectionForm k hX.le).IsometryEquiv (classIntersectionForm k hY.le))
     (he : X.effectiveClasses.map e.toLinearEquiv.toAddEquiv.toAddMonoidHom = Y.effectiveClasses)
     (p : CodimensionOnePoint X) (hp : I(X) (P p) (P p) < 0) :
     ∃! q : CodimensionOnePoint Y, Additive.ofMul (P q) = e (Additive.ofMul (P p)) ∧
@@ -310,7 +310,7 @@ theorem existsUnique_primeDivisorClass_eq_of_map_effectiveClasses
     -- The congruence changes only the membership proof of the image class.
     exact AddEquiv.coe_addSubmonoidMap_apply e.toLinearEquiv.toAddEquiv X.effectiveClasses a
   have hsq : I(Y) (g a).val.toMul (g a).val.toMul = I(X) (P p) (P p) := by
-    simpa only [hg, a, classIntersectionBilinForm_apply, toMul_ofMul] using e.map_app a.val a.val
+    simpa only [hg, a, classIntersectionForm_apply, toMul_ofMul] using e.map_app a.val a.val
   obtain ⟨q, hq⟩ :=
     (addIrreducible_iff_exists_primeDivisorClass_eq k hY (g a) (hsq.trans_lt hp)).mp
       (ha.map g)
@@ -351,10 +351,10 @@ theorem existsUnique_primeDivisorClass_eq_of_intersectionBilinForm_isometry
   let g := Y ↘ Spec (CommRingCat.of k)
   have hX := topologicalKrullDim_eq_of_smoothOfRelativeDimension f (n := 2)
   have hY := topologicalKrullDim_eq_of_smoothOfRelativeDimension g (n := 2)
-  let e' : (classIntersectionBilinForm k hX).IsometryEquiv (classIntersectionBilinForm k hY) :=
+  let e' : (classIntersectionForm k hX.le).IsometryEquiv (classIntersectionForm k hY.le) :=
     { e.toLinearEquiv with
       map_app' := fun a b ↦ by
-        simpa only [classIntersectionBilinForm_apply, intersectionBilinForm_apply,
+        simpa only [classIntersectionForm_apply, intersectionBilinForm_apply,
           LinearEquiv.toFun_eq_coe, LinearMap.BilinForm.IsometryEquiv.coe_toLinearEquiv]
           using e.map_app b a }
   exact existsUnique_primeDivisorClass_eq_of_map_effectiveClasses k hX hY e' he p hp

@@ -38,7 +38,7 @@ instance isIso_topDifferentialFormsMap_of_isOpenImmersion :
   have hCotangent := isIso_cotangentMap_of_isOpenImmersion R f
   have hExterior := @Functor.map_isIso _ _ _ _ _ _
     (SheafOfModules.exteriorPower X.sheaf n) (cotangentMap R f) hCotangent
-  have hComparison := isIso_pullbackExteriorPowerComparison_app_of_isOpenImmersion f n
+  have hComparison := Scheme.Modules.isIso_pullbackExteriorPowerComparison_app f n
     (Y.relativeDifferentials R)
   rw [topDifferentialFormsMap_def]
   -- The end factors are the transports between top forms and the underlying canonical sheaves.

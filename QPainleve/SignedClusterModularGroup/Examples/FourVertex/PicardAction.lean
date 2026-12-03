@@ -105,7 +105,7 @@ theorem picardInvariants_injective : Function.Injective picardInvariants := by
     apply (e).injective
     apply Subtype.ext
     funext i
-    simpa only [picardInvariants_kernelColumns_apply, LinearEquiv.coe_coe] using
+    simpa only [picardInvariants_kernelColumns_apply, LinearEquiv.coe_toLinearMap] using
       congrArg (fun data : SignedLoopInvariants (Fin 4) (Fin 2) 8 ↦ data.kernelColumns i j) heq
   obtain ⟨j, hj⟩ := exists_picardInvariants_label g
   have hj' : (picardInvariants h).boundaryLabel = some j :=
@@ -134,7 +134,7 @@ private theorem restriction_eq_exchangeKernelEquiv_iff (g : G) (w : Word B B) :
     apply LinearEquiv.toLinearMap_injective
     apply exchangeKernelBasis.ext
     intro j
-    simpa only [LinearEquiv.coe_coe, exchangeKernelBasis, Basis.map_apply,
+    simpa only [LinearEquiv.coe_toLinearMap, exchangeKernelBasis, Basis.map_apply,
       LinearEquiv.autCongr_apply_apply, LinearEquiv.symm_apply_apply] using h j
 
 /-- A loop and a signed Picard isometry have the same integer invariants precisely

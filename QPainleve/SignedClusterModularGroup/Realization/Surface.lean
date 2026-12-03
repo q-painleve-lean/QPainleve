@@ -162,7 +162,7 @@ theorem isPerfPair_intersectionForm [B.IsPerfPair] :
   let : M.surface.IsProjectiveOver k := M.projective
   refine LinearMap.IsPerfPair.congr B M.marking.toLinearEquiv.symm
     M.marking.toLinearEquiv.symm _ (LinearMap.ext₂ fun x y ↦ ?_)
-  simpa only [LinearMap.compl₁₂_apply, LinearEquiv.symm_symm, LinearEquiv.coe_coe,
+  simpa only [LinearMap.compl₁₂_apply, LinearEquiv.symm_symm, LinearEquiv.coe_toLinearMap,
     LinearMap.BilinForm.IsometryEquiv.coe_toLinearEquiv] using M.marking.map_app y x
 
 /-- The marked lattice of a rational surface over an algebraically closed field has a

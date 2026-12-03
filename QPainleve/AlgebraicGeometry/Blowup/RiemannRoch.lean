@@ -9,7 +9,7 @@ public import QPainleve.AlgebraicGeometry.Blowup.Exceptional.Class
 public import QPainleve.AlgebraicGeometry.Blowup.Smooth
 public import QPainleve.AlgebraicGeometry.Modules.Differentials.Canonical
 public import TauCeti.AlgebraicGeometry.Chow.SurfaceIntersection.Basic
-public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver
+public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 import QPainleve.AlgebraicGeometry.Blowup.Exceptional.EulerCharacteristic
 import QPainleve.AlgebraicGeometry.Blowup.Integral
 import QPainleve.AlgebraicGeometry.Blowup.Intersection
@@ -113,15 +113,7 @@ theorem forall_eulerCharBelow_eq_riemannRoch_pointBlowup_iff (hp : IsClosed ({p}
   have : IsRegular X := IsRegular.of_smooth (X ↘ Spec (.of k))
   have : IsRegular Y := IsRegular.of_smooth (Y ↘ Spec (.of k))
   have : IsIntegral Y := isIntegral_blowup_closed_point (X ↘ Spec (.of k)) hp
-  have hX₂ := topologicalKrullDim_eq_of_smoothOfRelativeDimension (X ↘ Spec (.of k)) (n := 2)
-  have hY₂ := topologicalKrullDim_eq_of_smoothOfRelativeDimension (Y ↘ Spec (.of k)) (n := 2)
   have hcod := coheight_eq_of_isClosed_of_smoothOfRelativeDimension (X ↘ Spec (.of k)) (n := 2) hp
-  have : ∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x) := fun x ↦
-    IsRegular.uniqueFactorizationMonoid_stalk x
-      (WithBot.coe_le_coe.mp ((coheight_le_topologicalKrullDim x).trans hX₂.le))
-  have : ∀ y : Y, UniqueFactorizationMonoid ((Y).presheaf.stalk y) := fun y ↦
-    IsRegular.uniqueFactorizationMonoid_stalk y
-      (WithBot.coe_le_coe.mp ((coheight_le_topologicalKrullDim y).trans hY₂.le))
   have hs : ((Iₚ).support : Set X) = {p} :=
     (coe_support_vanishingIdeal _).trans hp.closure_eq
   have he := isExceptionalCurveOfFirstKind_comap_blowupToBase_of_closedPoint p hp

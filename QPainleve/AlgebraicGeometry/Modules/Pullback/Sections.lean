@@ -39,15 +39,6 @@ theorem counit_app_pullbackSections {X Y : Scheme.{u}} (f : X ⟶ Y) (M : X.Modu
   exact h'.symm.trans ((congrArg (fun p : (pushforward f).obj M ⟶ (pushforward f).obj M ↦
     p.app U s) h).trans (by rfl))
 
-/-- Pulling a global section back to the top open agrees with its canonical pullback. -/
-theorem pullbackSectionsLE_top {X Y : Scheme.{u}} (f : X ⟶ Y) {M : Y.Modules} (s : Γ(M, ⊤)) :
-    f.pullbackSectionsLE M ⊤ ⊤ f.preimage_top.ge s = f.pullbackSections M ⊤ s := by
-  let N := (Modules.pullback f).obj M
-  let a : Γ(N, ⊤) := f.pullbackSections M ⊤ s
-  refine (f.pullbackSectionsLE_apply M ⊤ ⊤ f.preimage_top.ge s).trans ?_
-  exact (congrArg (fun h : Γ(N, ⊤) ⟶ Γ(N, ⊤) ↦ h a)
-    (N.presheaf.map_id (Opposite.op ⊤))).trans (id_apply a)
-
 open Scheme.Modules in
 /-- The comparison for equal morphisms carries a pulled-back section to the pullback
 along the other morphism, with the induced identification of the inverse image opens. -/

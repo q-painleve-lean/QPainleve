@@ -17,6 +17,7 @@ public import TauCeti.AlgebraicGeometry.Scheme.BaseAlgebra
 import QPainleve.Algebra.MonoidAlgebra.Smooth
 import TauCeti.Algebra.AlgebraicGroup.DiagonalizableGroup.Scheme.Smooth
 import TauCeti.AlgebraicGeometry.Morphisms.Smooth.RationalPoint
+import TauCeti.AlgebraicGeometry.Scheme.SpecOver
 
 /-!
 # Character schemes and their function fields
@@ -100,7 +101,12 @@ theorem pointsEquiv_symm_apply_val (c : Multiplicative B →* kˣ) :
     ((pointsEquiv k B).symm c).val =
       Spec.map (CommRingCat.ofHom
         ((DiagonalizableGroup.point c).comp
-          (AddMonoidAlgebra.toMultiplicativeAlgEquiv k k B).toAlgHom).toRingHom) := (rfl)
+          (AddMonoidAlgebra.toMultiplicativeAlgEquiv k k B).toAlgHom).toRingHom) := by
+  simp only [pointsEquiv, Equiv.symm_trans_apply, DiagonalizableGroup.pointEquiv_symm_apply]
+  change (Spec.homEquivAlgHom.symm _).val = _
+  rw [Spec.homEquivAlgHom_symm_apply_val, AlgEquiv.arrowCongr_symm]
+  simp only [AlgEquiv.arrowCongr_apply, AlgEquiv.symm_symm, AlgEquiv.refl_symm,
+    AlgEquiv.refl_toAlgHom, AlgHom.id_comp]
 
 section CenterPoints
 
@@ -356,8 +362,9 @@ theorem affineRationalPullback_comp (k : Type u) [Field k] {B C D : Type u}
 theorem affineRationalPullback_eq_iff (f g : (scheme k C) ⤏ (scheme k B))
     [f.IsDominant] [g.IsDominant] :
     affineRationalPullback k f = affineRationalPullback k g ↔ f = g := by
-  rw [← f.functionFieldMap_eq_iff g]
-  refine ⟨fun h ↦ ?_, fun h ↦ by simp only [affineRationalPullback, h]⟩
+  refine ⟨fun h ↦ Scheme.RationalMap.eq_of_functionFieldMap_eq ?_, fun h ↦ by
+    subst g
+    rfl⟩
   apply CommRingCat.hom_ext
   ext x : 1
   obtain ⟨a, rfl⟩ := (affineFractionRingEquiv k B).surjective x
@@ -381,7 +388,7 @@ theorem affineRationalPullback_comp_algebraMap
     (affineRationalPullback k f).comp (algebraMap (AddMonoidAlgebra k B) (FunctionField k B)) =
       (affineFractionRingEquiv k C).symm.toRingHom.comp
         (Spec.preimage f.fromFunctionField).hom := by
-  have h := congrArg Spec.preimage f.specMap_functionFieldMap
+  have h := congrArg Spec.preimage f.SpecMap_functionFieldMap_fromSpecStalk
   rw [Spec.preimage_comp, Spec.preimage_map] at h
   rw [← h, CommRingCat.hom_comp, preimage_fromSpecStalk]
   simp only [affineRationalPullback, RingHom.comp_assoc]
@@ -390,7 +397,7 @@ theorem affineRationalPullback_comp_algebraMap
 isomorphic over the base field. -/
 def affineFractionRingAlgEquiv (k : Type u) [Field k] (B : Type u) [AddCommGroup B]
     [Module ℤ B] [Module.Free ℤ B] : FunctionField k B ≃ₐ[k] (scheme k B).functionField :=
-  AlgEquiv.ofRingEquiv (f := affineFractionRingEquiv k B) fun a ↦ by
+  AlgEquiv.ofCommutes (affineFractionRingEquiv k B) fun a ↦ by
     have h := congrArg Spec.preimage
       (Scheme.fromSpecStalk_genericPoint_comp_over k (scheme k B))
     rw [specOverSpec_over, Spec.preimage_comp, Spec.preimage_map, Spec.preimage_map] at h
@@ -490,8 +497,9 @@ def rationalPullback (f : (D C).X.left ⤏ (D B).X.left) [f.IsDominant] :
 of their character algebras. -/
 theorem rationalPullback_eq_iff (f g : (D C).X.left ⤏ (D B).X.left)
     [f.IsDominant] [g.IsDominant] : rationalPullback k f = rationalPullback k g ↔ f = g := by
-  rw [← f.functionFieldMap_eq_iff g]
-  refine ⟨fun h ↦ ?_, fun h ↦ by simp only [rationalPullback, h]⟩
+  refine ⟨fun h ↦ Scheme.RationalMap.eq_of_functionFieldMap_eq ?_, fun h ↦ by
+    subst g
+    rfl⟩
   apply CommRingCat.hom_ext
   ext x : 1
   obtain ⟨a, rfl⟩ := (fractionRingEquiv k B).surjective x
@@ -506,7 +514,7 @@ theorem rationalPullback_comp_algebraMap
       (fractionRingEquiv k C).symm.toRingHom.comp
         ((Spec.preimage (f.fromFunctionField ≫ eqToHom (groupScheme_X_left k (L B)))).hom.comp
           (AddMonoidAlgebra.toMultiplicativeAlgEquiv k k B).toRingHom) := by
-  rw [← f.specMap_functionFieldMap_assoc, Spec.preimage_comp, CommRingCat.hom_comp,
+  rw [← f.SpecMap_functionFieldMap_fromSpecStalk_assoc, Spec.preimage_comp, CommRingCat.hom_comp,
     Spec.preimage_map, RingHom.comp_assoc,
     preimage_groupScheme_fromSpecStalk]
   simp only [rationalPullback, RingHom.comp_assoc]

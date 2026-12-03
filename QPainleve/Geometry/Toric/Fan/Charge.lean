@@ -72,7 +72,7 @@ def rayChargeKernelReindex (σ : ι ≃ ι') (e : N →ₗ[ℤ] N') (he : Functi
       simpa only [p, LinearEquiv.funCongrLeft_symm, LinearEquiv.funCongrLeft_apply,
         LinearMap.funLeft_apply, Function.comp_apply, Equiv.symm_symm] using
         congrFun (Pi.single_comp_equiv σ.symm j (1 : ℤ)) a
-    simpa only [Pi.basisFun_apply, LinearMap.comp_apply, LinearEquiv.coe_coe, hj,
+    simpa only [Pi.basisFun_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, hj,
       rayChargeMap_single] using (h j).symm
   rw [Submodule.map_equiv_eq_comap_symm, ← LinearMap.ker_comp, hcomp,
     LinearMap.ker_comp_of_ker_eq_bot _ (LinearMap.ker_eq_bot_of_injective he)]
@@ -102,7 +102,7 @@ theorem rayChargeEquiv_ext {N' : Type*} [AddCommGroup N'] [Module.IsTorsionFree 
   ext x
   apply AddSubgroup.nsmulAddMonoidHom_injective_of_isTorsionFree hindex
   obtain ⟨a, ha⟩ := (rayChargeMap s).range.toAddSubgroup.nsmul_index_mem x
-  simpa only [LinearMap.comp_apply, LinearEquiv.coe_coe, ha, map_nsmul,
+  simpa only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, ha, map_nsmul,
     nsmulAddMonoidHom_apply] using LinearMap.congr_fun hcomp a
 
 open QPainleve.Cluster in

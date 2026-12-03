@@ -182,7 +182,7 @@ private theorem halfTurnEquiv_boundaryClass (j : ZMod 8) :
 /-- The half-turn fixes both ruling classes and swaps the opposite corner and interior
 exceptional classes. -/
 def halfTurn : boundaryRotationGroup intersectionForm boundaryClass :=
-  ⟨⟨halfTurnEquiv, BilinForm.mem_isometryGroup_iff.mpr halfTurnEquiv_isometry⟩,
+  ⟨⟨halfTurnEquiv, LinearMap.mem_isometryGroup_iff.mpr halfTurnEquiv_isometry⟩,
     (mem_boundaryRotationGroup_iff _ _).mpr ⟨4, halfTurnEquiv_boundaryClass⟩⟩
 
 /-- In marked coordinates the half-turn interchanges the opposite exceptional coefficients. -/

@@ -9,7 +9,7 @@ public import Mathlib.GroupTheory.SpecificGroups.Cyclic
 public import Mathlib.GroupTheory.Torsion
 public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
 public import Mathlib.LinearAlgebra.BilinearForm.TensorProduct
-public import TauCeti.Algebra.Module.Primitive
+public import TauCeti.Algebra.Module.Primitive.Basic
 import Mathlib.Algebra.Ring.Periodic
 import Mathlib.LinearAlgebra.Dimension.Localization
 import Mathlib.RingTheory.Flat.Localization

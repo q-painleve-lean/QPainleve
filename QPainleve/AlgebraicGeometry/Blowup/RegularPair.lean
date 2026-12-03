@@ -7,7 +7,7 @@ module
 
 public import Mathlib.RingTheory.RegularLocalRing.Defs
 public import QPainleve.RingTheory.Ideal.AffineBlowup.Basic
-public import TauCeti.AlgebraicGeometry.Blowup.Exceptional
+public import QPainleve.AlgebraicGeometry.Blowup.Exceptional.Ideal
 import Mathlib.Data.Bool.Set
 import TauCeti.RingTheory.RegularLocalRing.CohenMacaulay
 import TauCeti.RingTheory.RegularLocalRing.DimensionTwo
@@ -21,8 +21,7 @@ exceptional divisor has equation `a = 0`, and the overlap is the open where `X`
 is invertible. These charts apply to the blowup of the maximal ideal of a
 two-dimensional regular local ring.
 
-The construction uses Tau Ceti's `affineBlowupι` and
-`affineBlowupExceptionalIdeal`. See
+The construction uses Tau Ceti's affine blowup charts. See
 [The Stacks Project, Tag 0804](https://stacks.math.columbia.edu/tag/0804)
 for the description of the blowup by affine charts of its Rees algebra.
 -/
@@ -92,10 +91,10 @@ theorem affineBlowupChartOfSpanPair_preimage_basicOpen (hI : Ideal.span {a, b} =
 @[simp]
 theorem affineBlowupExceptionalIdeal_comap_chartOfSpanPair (hI : Ideal.span {a, b} = I)
     (h : IsWeaklyRegular A [a, b]) :
-    (affineBlowupExceptionalIdeal A I).comap (affineBlowupChartOfSpanPair hI h) =
+    I.blowupExceptionalIdeal.comap (affineBlowupChartOfSpanPair hI h) =
       ofIdealTop ((Ideal.span {algebraMap A (AdjoinRoot (C a * X - C b)) a}).map
         (Scheme.ΓSpecIso (.of (AdjoinRoot (C a * X - C b)))).inv.hom) := by
-  rw [affineBlowupExceptionalIdeal_def, ← comap_comp, RingEquiv.toCommRingCatIso_hom,
+  rw [Ideal.blowupExceptionalIdeal, ← comap_comp, RingEquiv.toCommRingCatIso_hom,
     affineBlowupChartOfSpanPair_toSpecZero,
     comap_ofIdealTop_map_ΓSpecIso_inv, CommRingCat.hom_ofHom,
     I.map_algebraMap_adjoinRoot_of_span_pair hI]
@@ -104,7 +103,7 @@ private theorem exceptionalChartMap_ker (hI : Ideal.span {a, b} = I)
     (h : IsWeaklyRegular A [a, b]) :
     (Spec.map (CommRingCat.ofHom ((I.adjoinRootQuotientSpanPairEquiv hI).toRingHom.comp
         (Ideal.Quotient.mk _)))).ker =
-      (affineBlowupExceptionalIdeal A I).comap (affineBlowupChartOfSpanPair hI h) := by
+      I.blowupExceptionalIdeal.comap (affineBlowupChartOfSpanPair hI h) := by
   rw [Scheme.Hom.ker_Spec_map, CommRingCat.hom_ofHom,
     RingHom.ker_comp_of_injective _ (I.adjoinRootQuotientSpanPairEquiv hI).injective,
     Ideal.mk_ker, affineBlowupExceptionalIdeal_comap_chartOfSpanPair, AdjoinRoot.algebraMap_eq]
@@ -113,7 +112,7 @@ private theorem exceptionalChartMap_ker (hI : Ideal.span {a, b} = I)
 the center, with coordinate given by the class of the chart variable. -/
 noncomputable def affineBlowupExceptionalChartIsoSpec (hI : Ideal.span {a, b} = I)
     (h : IsWeaklyRegular A [a, b]) :
-    ((affineBlowupExceptionalIdeal A I).comap (affineBlowupChartOfSpanPair hI h)).subscheme ≅
+    (I.blowupExceptionalIdeal.comap (affineBlowupChartOfSpanPair hI h)).subscheme ≅
       Spec (.of (A ⧸ I)[X]) := by
   let e := I.adjoinRootQuotientSpanPairEquiv hI
   let φ := CommRingCat.ofHom (e.toRingHom.comp (Ideal.Quotient.mk _))
@@ -129,7 +128,7 @@ modulo the center ideal as in `Ideal.adjoinRootQuotientSpanPairEquiv_mk`. -/
 theorem affineBlowupExceptionalChartIsoSpec_inv_subschemeι (hI : Ideal.span {a, b} = I)
     (h : IsWeaklyRegular A [a, b]) :
     (affineBlowupExceptionalChartIsoSpec hI h).inv ≫
-      ((affineBlowupExceptionalIdeal A I).comap (affineBlowupChartOfSpanPair hI h)).subschemeι =
+      (I.blowupExceptionalIdeal.comap (affineBlowupChartOfSpanPair hI h)).subschemeι =
     Spec.map (CommRingCat.ofHom ((I.adjoinRootQuotientSpanPairEquiv hI).toRingHom.comp
       (Ideal.Quotient.mk _))) := by
   unfold affineBlowupExceptionalChartIsoSpec

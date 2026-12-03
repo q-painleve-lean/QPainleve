@@ -52,7 +52,6 @@ theorem isEffectiveCartier_ker_fromSpecResidueField_of_mem_smoothLocus
     have hpre : U.ι ⁻¹' {U.ι q} = {q} := by
       rw [← Set.image_singleton, U.ι.injective.preimage_image]
     exact hpre ▸ hp.preimage U.ι.continuous
-  have hdim := topologicalKrullDim_eq_of_smoothOfRelativeDimension g (n := 1)
   have hq := coheight_eq_of_isClosed_of_smoothOfRelativeDimension g (n := 1) hclosed
   have hU : U ≤ U.ι.isoLocus :=
     U.ι.le_isoLocus_iff.mpr (U.ι.isIso_morphismRestrict_of_le_opensRange U.opensRange_ι.ge)
@@ -63,9 +62,7 @@ theorem isEffectiveCartier_ker_fromSpecResidueField_of_mem_smoothLocus
     rw [hqι] at hcomap
     dsimp only [J]
     rw [hcomap, Scheme.ker_fromSpecResidueField_eq_vanishingIdeal]
-    exact isEffectiveCartier_vanishingIdeal_closure_singleton_of_isRegular
-      (fun x ↦ (WithBot.coe_le_coe.mp ((coheight_le_topologicalKrullDim x).trans_eq hdim)).trans
-        (by decide)) hq
+    exact isEffectiveCartier_vanishingIdeal_closure_singleton hq
   apply J.isEffectiveCartier_of_forall_exists_isOpenImmersion
   intro x
   by_cases hx : x = p

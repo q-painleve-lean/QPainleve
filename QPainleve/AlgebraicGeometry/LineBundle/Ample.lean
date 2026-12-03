@@ -8,16 +8,13 @@ module
 public import TauCeti.AlgebraicGeometry.LineBundle.Ample
 public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Invertible
 public import TauCeti.AlgebraicGeometry.CartierDivisor.Factorial
-public import TauCeti.AlgebraicGeometry.LineBundle.GlobalGeneration.Basic
-public import TauCeti.AlgebraicGeometry.LineBundle.Power
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.Basic
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.SymmetricAlgebra
-public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver
+public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 public import Mathlib.AlgebraicGeometry.Morphisms.Proper
 import QPainleve.AlgebraicGeometry.CartierDivisor.ZeroDivisor
 import QPainleve.AlgebraicGeometry.LineBundle.GlobalGeneration
 import QPainleve.AlgebraicGeometry.LineBundle.Pullback
-import QPainleve.AlgebraicGeometry.LineBundle.TensorProduct
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Sections.Affine
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Sections.TwistingSheaf
 import TauCeti.AlgebraicGeometry.Morphisms.RelativeDimension
@@ -33,9 +30,6 @@ Choose the sections of the power to have affine nonvanishing opens. The resultin
 projective morphism is affine on the standard cover, and properness then makes it finite.
 
 Conversely, a projective scheme over an affine base has an ample line bundle.
-
-Tensoring an ample line bundle by a globally generated one preserves ampleness
-([Stacks Project, Lemma 28.27.5](https://stacks.math.columbia.edu/tag/0890)).
 
 On a positive-dimensional proper integral scheme over a field, some positive power of
 an ample class is the class of a nonempty effective Cartier divisor. This uses the
@@ -57,65 +51,6 @@ namespace TauCeti.AlgebraicGeometry.LineBundleClass.IsAmple
 attribute [local instance] MvPolynomial.gradedAlgebra
 
 variable {X : Scheme.{u}} {R : Type u} [CommRing R]
-
-/-- Every positive tensor power of an ample line bundle is ample. -/
-theorem pow {a : LineBundleClass X} (ha : a.IsAmple) {m : ℕ} (hm : 0 < m) :
-    (a ^ m).IsAmple := by
-  refine ⟨ha.compactSpace, fun x ↦ ?_⟩
-  obtain ⟨n, hn, L, hL, s, hx, hV⟩ := ha.exists_isAffineOpen_nonvanishingLocus x
-  let t := (L.tensorPowObjIso m).inv.app ⊤ (Scheme.Modules.tensorPowSection s m)
-  have ht : (L.tensorPow m).obj.nonvanishingLocus t = L.obj.nonvanishingLocus s :=
-    (Scheme.Modules.nonvanishingLocus_hom_app (L.tensorPowObjIso m).symm _).trans
-      (Scheme.Modules.nonvanishingLocus_tensorPowSection _ hm)
-  refine ⟨n, hn, L.tensorPow m, ?_, t, ht.symm ▸ hx, ht.symm ▸ hV⟩
-  rw [LineBundleClass.mk_tensorPow, hL, ← pow_mul, ← pow_mul, Nat.mul_comm]
-
-/-- The tensor product of an ample line bundle and a globally generated line bundle is ample. -/
-theorem mul_mk_of_isGloballyGenerated {a : LineBundleClass X} (ha : a.IsAmple)
-    {L : InvertibleSheaf X} (hL : L.IsGloballyGenerated) : (a * LineBundleClass.mk L).IsAmple := by
-  refine ⟨ha.compactSpace, fun x ↦ ?_⟩
-  obtain ⟨n, hn, M, hM, s, hx, hV⟩ := ha.exists_isAffineOpen_nonvanishingLocus x
-  obtain ⟨t, ht⟩ := InvertibleSheaf.isGloballyGenerated_iff.mp hL x
-  let N := L.tensorPow n
-  let tₙ := (L.tensorPowObjIso n).inv.app ⊤ (Scheme.Modules.tensorPowSection t n)
-  have htₙ : N.obj.nonvanishingLocus tₙ = L.obj.nonvanishingLocus t :=
-    (Scheme.Modules.nonvanishingLocus_hom_app (L.tensorPowObjIso n).symm _).trans
-      (Scheme.Modules.nonvanishingLocus_tensorPowSection _ hn)
-  let V := M.obj.nonvanishingLocus s
-  let e := M.tensorProductObjIso N
-  let z := e.inv.app ⊤ (Scheme.Modules.tmulRight M.obj tₙ s)
-  have hz : (M.tensorProduct N).obj.nonvanishingLocus z = V ⊓ N.obj.nonvanishingLocus tₙ :=
-    (Scheme.Modules.nonvanishingLocus_hom_app e.symm _).trans
-      (Scheme.Modules.nonvanishingLocus_tmulRight s tₙ)
-  refine ⟨n, hn, M.tensorProduct N, by simp [N, hM, mul_pow], z, ?_, ?_⟩
-  · rw [hz, htₙ]
-    exact ⟨hx, ht⟩
-  · rw [hz, ← Scheme.Modules.nonvanishingLocus_map V.leTop]
-    exact hV.nonvanishingLocus _
-
-/-- Pullback by an affine morphism preserves ampleness. -/
-theorem pullback_of_isAffineHom {Y : Scheme.{u}} {a : LineBundleClass Y}
-    (ha : a.IsAmple) (g : X ⟶ Y) [IsAffineHom g] :
-    (LineBundleClass.pullback g a).IsAmple := by
-  have := ha.compactSpace
-  refine ⟨QuasiCompact.compactSpace_of_compactSpace g, fun x ↦ ?_⟩
-  obtain ⟨n, hn, L, hL, s, hx, hU⟩ := ha.exists_isAffineOpen_nonvanishingLocus (g x)
-  let P := (InvertibleSheaf.pullback g).obj L
-  have hP : LineBundleClass.mk P = (LineBundleClass.pullback g a) ^ n := by
-    rw [← LineBundleClass.pullback_pow, ← hL, LineBundleClass.pullback_mk]
-  let A := (Scheme.Modules.pullback g).obj L.obj
-  have htop : (⊤ : X.Opens) ≤ g ⁻¹ᵁ (⊤ : Y.Opens) := by simp
-  let t : Γ(A, ⊤) := g.pullbackSectionsLE L.obj ⊤ ⊤ htop s
-  have ht : A.nonvanishingLocus t = g ⁻¹ᵁ L.obj.nonvanishingLocus s := by
-    dsimp only [t, A]
-    rw [g.pullbackSectionsLE_apply, Scheme.Modules.nonvanishingLocus_map,
-      Scheme.Modules.nonvanishingLocus_pullbackSections, top_inf_eq]
-  let e : A ≅ P.obj := eqToIso (InvertibleSheaf.pullback_obj_obj g L).symm
-  refine ⟨n, hn, P, hP, e.hom.app ⊤ t, ?_, ?_⟩
-  · rw [Scheme.Modules.nonvanishingLocus_hom_app, ht]
-    exact hx
-  · rw [Scheme.Modules.nonvanishingLocus_hom_app, ht]
-    exact hU.preimage g
 
 /-- On a positive-dimensional proper integral scheme over a field, a positive power of
 an ample line-bundle class is represented by a nonempty effective Cartier divisor. -/
@@ -181,11 +116,11 @@ theorem exists_finite_to_proj_tensorPow {L : InvertibleSheaf X}
     ∃ (d : ℕ) (_ : 0 < d) (ι : Type u) (_ : Finite ι)
       (g : X ⟶ Proj (homogeneousSubmodule R (ι →₀ R))),
       IsFinite g ∧ g ≫ projToSpec R (ι →₀ R) = f ∧
-      Nonempty ((L.tensorPow d).obj ≅ (Scheme.Modules.pullback g).obj
+      Nonempty ((TauCeti.tensorPow L d).obj ≅ (Scheme.Modules.pullback g).obj
         (Proj.twistingSheaf (homogeneousSubmodule R (ι →₀ R)) 1)) := by
   classical
   obtain ⟨d, hd, S, hS, hCover⟩ := hL.exists_finset_isAffineOpen_nonvanishingLocus_tensorPow
-  let M := (L.tensorPow d).obj
+  let M := (TauCeti.tensorPow L d).obj
   choose hAffine s hs using fun i : S ↦ hCover i i.property
   have hs' (i : S) : M.nonvanishingLocus (s i) = i := hs i
   have h : (⨆ i : S, M.nonvanishingLocus (s i)) = ⊤ := by
@@ -231,6 +166,6 @@ theorem exists_isAmple_of_isProjectiveOver (X : Scheme.{u}) (R : Type u) [CommRi
     ∃ A : LineBundleClass X, A.IsAmple := by
   obtain ⟨M, _, _, _, i, _, _⟩ := IsProjectiveOver.exists_isClosedImmersion (R := R) (X := X)
   have h := TauCeti.SymmetricAlgebra.isAmple_twistingSheaf R M Nat.one_pos
-  exact ⟨_, h.pullback_of_isAffineHom i⟩
+  exact ⟨_, h.pullback i⟩
 
 end AlgebraicGeometry.Scheme

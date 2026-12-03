@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.RelativeProj.BaseChange
+public import TauCeti.AlgebraicGeometry.RelativeProj.BaseChange.Basic
 public import TauCeti.AlgebraicGeometry.RelativeProj.Map
 
 import QPainleve.AlgebraicGeometry.Modules.GradedAlgebra.Sections

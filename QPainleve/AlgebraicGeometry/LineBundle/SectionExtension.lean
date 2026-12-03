@@ -5,14 +5,11 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.LineBundle.Power
+public import TauCeti.AlgebraicGeometry.LineBundle.NonvanishingLocus
 public import QPainleve.AlgebraicGeometry.LineBundle.Ratio
-public import QPainleve.AlgebraicGeometry.LineBundle.TensorProduct
 public import QPainleve.AlgebraicGeometry.Modules.TensorProduct
 public import TauCeti.AlgebraicGeometry.LineBundle.Ample
-public import TauCeti.AlgebraicGeometry.LineBundle.NonvanishingLocus
 public import TauCeti.AlgebraicGeometry.Modules.Tensor.Sections
-public import Mathlib.AlgebraicGeometry.FunctionField
 import Mathlib.RingTheory.Localization.Integer
 import TauCeti.AlgebraicGeometry.LineBundle.TwistedSections
 import TauCeti.AlgebraicGeometry.Modules.Localization
@@ -48,16 +45,15 @@ variable {X : Scheme.{u}} {M L : X.Modules} {U V : X.Opens}
 
 /-- An iterated twist by a line bundle is the tensor product with its existing tensor power. -/
 def tensorTwistIsoTensorPow (M : X.Modules) (L : TauCeti.AlgebraicGeometry.InvertibleSheaf X)
-    (n : ℕ) : M.tensorTwist L.obj n ≅ M ⊗ (L.tensorPow n).obj := by
+    (n : ℕ) : M.tensorTwist L.obj n ≅ M ⊗ (TauCeti.tensorPow L n).obj := by
+  rw [TauCeti.AlgebraicGeometry.InvertibleSheaf.tensorPow_obj]
   induction n with
   | zero =>
-    rw [L.tensorPow_zero]
-    exact (ρ_ M).symm ≪≫ (tensorLeft M).mapIso
-      (TauCeti.AlgebraicGeometry.InvertibleSheaf.trivialObjIsoUnit X).symm
+    rw [TauCeti.tensorPow_zero]
+    exact (ρ_ M).symm
   | succ n ih =>
-    rw [L.tensorPow_succ]
-    exact (tensorRight L.obj).mapIso ih ≪≫ (α_ M (L.tensorPow n).obj L.obj) ≪≫
-      (tensorLeft M).mapIso ((L.tensorPow n).tensorProductObjIso L).symm
+    exact (tensorRight L.obj).mapIso ih ≪≫ (α_ M (TauCeti.tensorPow L.obj n) L.obj) ≪≫
+      (tensorLeft M).mapIso (TauCeti.tensorPowSuccIso L.obj n)
 
 section Extension
 

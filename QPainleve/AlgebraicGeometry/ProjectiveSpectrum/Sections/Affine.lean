@@ -7,7 +7,6 @@ module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Sections.Basic
 public import Mathlib.AlgebraicGeometry.Morphisms.Affine
-import TauCeti.RingTheory.MvPolynomial.Homogeneous
 
 /-!
 # Affineness of projective morphisms defined by sections

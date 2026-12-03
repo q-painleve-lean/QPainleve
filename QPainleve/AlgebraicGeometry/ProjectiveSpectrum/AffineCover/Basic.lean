@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver
+public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 import Mathlib.Algebra.Module.Submodule.Union
 import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.Basic
 import TauCeti.Topology.KrullDimension.ClosedCover

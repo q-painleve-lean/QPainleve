@@ -11,7 +11,6 @@ public import TauCeti.AlgebraicGeometry.LineBundle.Ample
 import QPainleve.AlgebraicGeometry.Chow.Ample
 import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Pluricanonical
 import QPainleve.AlgebraicGeometry.LineBundle.Ample
-import QPainleve.AlgebraicGeometry.LineBundle.Power
 import TauCeti.LinearAlgebra.PerfectPairing.Basis
 
 /-!
@@ -54,16 +53,17 @@ private theorem not_isAmple_of_pow_eq_canonicalBundle {h : LineBundleClass X} {d
   have : IsIntegral X := rational.isIntegral_of_smooth
   obtain ⟨x⟩ := (inferInstance : Nonempty X)
   obtain ⟨m, hm, L, hL, s, hxs, -⟩ := hh.exists_isAffineOpen_nonvanishingLocus x
-  have hclass : LineBundleClass.mk (L.tensorPow d) = LineBundleClass.mk ((ω).tensorPow m) := by
+  have hclass : LineBundleClass.mk (TauCeti.tensorPow L d) =
+      LineBundleClass.mk (TauCeti.tensorPow ω m) := by
     rw [LineBundleClass.mk_tensorPow, LineBundleClass.mk_tensorPow, hL, ← he, ← pow_mul,
       ← pow_mul, Nat.mul_comm]
   obtain ⟨e⟩ := LineBundleClass.mk_eq_mk_iff.mp hclass
-  let g := (L.tensorPowObjIso d).symm ≪≫ e
+  let g := (eqToIso (InvertibleSheaf.tensorPow_obj L d)).symm ≪≫ e
   let t := g.hom.app ⊤ (tensorPowSection s d)
-  have hxt : x ∈ ((ω).tensorPow m).obj.nonvanishingLocus t := by
+  have hxt : x ∈ (TauCeti.tensorPow (ω) m).obj.nonvanishingLocus t := by
     simpa only [t, nonvanishingLocus_hom_app, nonvanishingLocus_tensorPowSection _ hd] using hxs
   have := X.subsingleton_cohomology_zero_pluricanonical_of_isRationalOver k hm
-  have : Subsingleton Γ(((ω).tensorPow m).obj, ⊤) :=
+  have : Subsingleton Γ((TauCeti.tensorPow (ω) m).obj, ⊤) :=
     (cohomologyZeroBaseLinearEquiv k X _).surjective.subsingleton
   simp only [Subsingleton.elim t 0, nonvanishingLocus_zero, TopologicalSpace.Opens.mem_bot] at hxt
 
@@ -111,13 +111,13 @@ theorem exists_ample_picard_generator_of_finrank_eq_one
   let : ∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x) :=
     (f).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
   have hdim := topologicalKrullDim_eq_of_smoothOfRelativeDimension f (n := 2)
-  let Q := Chow.classIntersectionBilinForm k hdim
-  have hp : Q.IsPerfPair := Chow.isPerfPair_classIntersectionBilinForm_of_isRationalOver k X
+  let Q := Chow.classIntersectionForm k hdim.le
+  have hp : Q.IsPerfPair := Chow.isPerfPair_classIntersectionForm_of_isRationalOver k X
   have hunit : IsUnit (Q (b ()) (b ())) := by
     simpa only [Matrix.det_unique, LinearMap.toMatrix₂_apply] using
       b.isUnit_det_of_isPerfPair b Q hp
   have hpos : 0 < Q (b ()) (b ()) := by
-    simpa only [Q, Chow.classIntersectionBilinForm_apply] using
+    simpa only [Q, Chow.classIntersectionForm_apply] using
       Chow.classIntersectionNumber_pos_of_isAmple k hdim hb hb
   have hsq : Q (b ()) (b ()) = 1 := by
     rcases Int.isUnit_iff.mp hunit with h | h <;> omega
@@ -134,7 +134,7 @@ theorem exists_ample_picard_generator_of_finrank_eq_one
     omega
   have hn₂ : n ^ 2 = (3 : ℤ) ^ 2 := by
     have he : Q (n • b ()) (n • b ()) = 9 := by
-      simpa only [hn, Q, Chow.classIntersectionBilinForm_apply, toMul_ofMul] using hK
+      simpa only [hn, Q, Chow.classIntersectionForm_apply, toMul_ofMul] using hK
     rw [LinearMap.BilinForm.smul_left, hs] at he
     nlinarith only [he]
   have hneg : n = -3 := by
@@ -145,7 +145,7 @@ theorem exists_ample_picard_generator_of_finrank_eq_one
           congrArg Additive.toMul hn
       exact (X.not_isAmple_of_pow_eq_canonicalBundle k (by decide) he hb).elim
     · exact hn'
-  refine ⟨h, hb, by simpa only [Q, h, Chow.classIntersectionBilinForm_apply] using hsq, ?_, ?_, ?_⟩
+  refine ⟨h, hb, by simpa only [Q, h, Chow.classIntersectionForm_apply] using hsq, ?_, ?_, ?_⟩
   · simpa only [h, toMul_zsmul, toMul_ofMul, hneg] using
       (congrArg Additive.toMul hn).symm
   · intro a c hac

@@ -101,15 +101,15 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 positive-sign right mutation factor of the native exchange matrix `-ε`. -/
 @[expose]
 def chargeMutationEquiv (ε : Matrix ι ι ℤ) (k : ι) : (ι → ℤ) ≃ₗ[ℤ] (ι → ℤ) :=
-  LinearEquiv.ofInvolutive (matrixMutationRight (Function.Embedding.refl ι) (-ε) k 1).toLin'
+  LinearEquiv.ofInvolutive (matrixMutationRight (Function.Embedding.refl ι) (-ε) k 1).mulVecLin
     fun x ↦ by
-      simp only [Matrix.toLin'_apply, Matrix.mulVec_mulVec, matrixMutationRight_mul_self,
+      simp only [Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, matrixMutationRight_mul_self,
         Matrix.one_mulVec]
 
 /-- The basis change acts by the native right mutation factor at sign `1`. -/
 theorem chargeMutationEquiv_apply (ε : Matrix ι ι ℤ) (k : ι) (x : ι → ℤ) :
     chargeMutationEquiv ε k x = matrixMutationRight (Function.Embedding.refl ι) (-ε) k 1 *ᵥ x :=
-  Matrix.toLin'_apply _ _
+  Matrix.mulVecLin_apply _ _
 
 /-- Relabeling coordinates commutes with the right mutation factor on exponents. -/
 theorem chargeMutationEquiv_reindex {κ : Type*} [Fintype κ] [DecidableEq κ]

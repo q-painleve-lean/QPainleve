@@ -49,13 +49,14 @@ private theorem isAmple_pow_mul_pow_of_self_pos {h a : LineBundleClass X}
     (h ^ m * a ^ n).IsAmple := by
   refine (isAmple_iff_self_pos_and_intersectionNumber_pos _).mpr ⟨hsq, ?_⟩
   intro C _ _ i _ hi
+  have hC := Scheme.IsCurveOver.topologicalKrullDim_eq_one (X := C) k
   have : RelativeDimensionLE 1 (C ↘ Spec (.of k)) :=
-    (relativeDimensionLE_iff_of_field _).mpr (Scheme.IsCurveOver.topologicalKrullDim_eq_one k).le
+    (relativeDimensionLE_iff_of_field _).mpr hC.le
   rw [intersectionNumber_mul_of_isIntegral, intersectionNumber_pow_of_isIntegral,
     intersectionNumber_pow_of_isIntegral]
   exact add_pos_of_pos_of_nonneg
     (mul_pos (Int.natCast_pos.mpr hm) (hh.intersectionNumber_pos i))
-    (mul_nonneg (Int.natCast_nonneg n) (ha.intersectionNumber_nonneg i hi))
+    (mul_nonneg (Int.natCast_nonneg n) (ha.intersectionNumber_nonneg i hi hC))
 
 /-- A nef line-bundle class on a smooth projective rational surface has nonnegative
 self-intersection. -/
@@ -81,8 +82,8 @@ theorem IsNef.classIntersectionNumber_self_nonneg {a : LineBundleClass X}
   have hn : (n : ℤ) = 2 * b + 1 := Int.toNat_of_nonneg (by omega)
   have hm' : 0 < m := by omega
   have hsq : 0 < B (h ^ m * a ^ n) (h ^ m * a ^ n) := by
-    simp only [Chow.classIntersectionNumber_mul_left k hX,
-      Chow.classIntersectionNumber_mul_right k hX, Chow.classIntersectionNumber_pow_left k hX,
+    simp only [Chow.classIntersectionNumber_mul_left k hX.le,
+      Chow.classIntersectionNumber_mul_right k hX.le, Chow.classIntersectionNumber_pow_left k hX,
       Chow.classIntersectionNumber_pow_right k hX, hm, hn, Chow.classIntersectionNumber_comm h a]
     have hca : 1 ≤ c * B h h := by
       exact Int.add_one_le_iff.mpr (mul_pos hc hhh)
@@ -93,7 +94,7 @@ theorem IsNef.classIntersectionNumber_self_nonneg {a : LineBundleClass X}
   have htest := ha.classIntersectionNumber_nonneg_of_isAmple hX
     (isAmple_pow_mul_pow_of_self_pos hh ha hm' hsq)
   have hpair : B a (h ^ m * a ^ n) = -c := by
-    simp only [Chow.classIntersectionNumber_mul_right k hX,
+    simp only [Chow.classIntersectionNumber_mul_right k hX.le,
       Chow.classIntersectionNumber_pow_right k hX, hm, hn]
     dsimp [b, c]
     ring
@@ -114,8 +115,8 @@ theorem IsAmple.mul_of_isNef {h a : LineBundleClass X} (hh : h.IsAmple)
   suffices hsq : 0 < B (h * a) (h * a) by
     simpa only [pow_one] using
       isAmple_pow_mul_pow_of_self_pos hh ha (m := 1) (n := 1) Nat.one_pos (by simpa using hsq)
-  rw [Chow.classIntersectionNumber_mul_left k hX, Chow.classIntersectionNumber_mul_right k hX,
-    Chow.classIntersectionNumber_mul_right k hX, Chow.classIntersectionNumber_comm h a]
+  rw [Chow.classIntersectionNumber_mul_left k hX.le, Chow.classIntersectionNumber_mul_right k hX.le,
+    Chow.classIntersectionNumber_mul_right k hX.le, Chow.classIntersectionNumber_comm h a]
   omega
 
 /-- A homomorphism of Picard groups that sends nef classes to nef classes preserves
@@ -148,7 +149,7 @@ theorem IsNef.classIntersectionNumber_nonneg {a b : LineBundleClass X}
   -- A negative intersection would eventually make the intersection with an ample twist negative.
   obtain ⟨n, hn⟩ := exists_nat_gt (B a h)
   have hnonneg := ha.classIntersectionNumber_nonneg_of_isAmple hX (hample n)
-  rw [Chow.classIntersectionNumber_mul_right k hX,
+  rw [Chow.classIntersectionNumber_mul_right k hX.le,
     Chow.classIntersectionNumber_pow_right k hX] at hnonneg
   have hbound : (n : ℤ) * B a b ≤ (n : ℤ) * (-1) :=
     mul_le_mul_of_nonneg_left (by omega) (Int.natCast_nonneg n)

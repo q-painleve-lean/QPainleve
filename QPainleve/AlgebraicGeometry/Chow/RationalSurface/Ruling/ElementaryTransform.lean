@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Contraction
-public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver
+public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 public import QPainleve.AlgebraicGeometry.Curves.GenusZero
 public import QPainleve.AlgebraicGeometry.Curves.Node.Locus
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Over

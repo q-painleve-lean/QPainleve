@@ -10,7 +10,6 @@ public import TauCeti.AlgebraicGeometry.Curves.Basic
 public import TauCeti.AlgebraicGeometry.IntersectionNumber.Basic
 public import TauCeti.AlgebraicGeometry.LineBundle.Ample
 public import TauCeti.AlgebraicGeometry.LineBundle.GlobalGeneration.Basic
-public import TauCeti.AlgebraicGeometry.LineBundle.Power
 import QPainleve.AlgebraicGeometry.Curves.Degree.Ample
 import QPainleve.AlgebraicGeometry.LineBundle.Ample
 import QPainleve.AlgebraicGeometry.LineBundle.GlobalGeneration
@@ -159,14 +158,14 @@ theorem isAmple_of_isGloballyGenerated_of_intersectionNumber_pos
       (fun s ↦ (MvPolynomial.mem_homogeneousSubmodule ..).mpr (MvPolynomial.isHomogeneous_X k s))
       (Proj.iSup_basicOpen_eq_top _ _ (MvPolynomial.irrelevant_eq_span_X _ _).le) Nat.one_pos
   have hclass' : LineBundleClass.pullback p (LineBundleClass.mk M) = LineBundleClass.mk L := hclass
-  exact hclass' ▸ hM.pullback_of_isAffineHom p
+  exact hclass' ▸ hM.pullback p
 
 /-- A line bundle with a globally generated positive tensor power is ample if
 its intersection number with every integral closed curve is positive. -/
 theorem isAmple_of_isGloballyGenerated_tensorPow_of_intersectionNumber_pos
     {k : Type u} [Field k] {X : Scheme.{u}} [X.Over (Spec (.of k))]
     [IsProper (X ↘ Spec (.of k))] {L : InvertibleSheaf X} {n : ℕ} (hn : 0 < n)
-    (hL : (L.tensorPow n).IsGloballyGenerated)
+    (hL : (TauCeti.tensorPow L n).IsGloballyGenerated)
     (hpos : ∀ {C : Scheme.{u}} [C.Over (Spec (.of k))] [C.IsCurveOver k]
       (i : C ⟶ X) [IsClosedImmersion i], C ↘ Spec (.of k) = i ≫ X ↘ Spec (.of k) →
         0 < LineBundleClass.intersectionNumber k i (LineBundleClass.mk L)) :

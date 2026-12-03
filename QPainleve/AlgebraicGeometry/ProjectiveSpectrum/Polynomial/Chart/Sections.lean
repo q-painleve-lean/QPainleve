@@ -61,7 +61,7 @@ def polynomialChartSectionsEquiv (i : Fin (n + 1)) :
   letI : Algebra R Γ(ℙ, U[i]) :=
     (((ℙ).baseRingToStructurePresheaf R).app (op U[i])).hom.toAlgebra
   let e := (basicOpenIsoAway 𝒜 _ (X_mem_one R i) one_pos).commRingCatIsoToRingEquiv
-  refine { __ := (awayCoordinateAlgEquiv (k := R) i).symm.toRingEquiv.trans e, commutes' := ?_ }
+  refine AlgEquiv.ofCommutes ((awayCoordinateAlgEquiv (k := R) i).symm.toRingEquiv.trans e) ?_
   intro r
   -- The ring equivalence is the standard chart map on sections.
   change e ((awayCoordinateAlgEquiv (k := R) i).symm (algebraMap R _ r)) = algebraMap R _ r

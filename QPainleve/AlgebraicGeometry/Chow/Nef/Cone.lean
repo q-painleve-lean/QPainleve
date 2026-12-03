@@ -230,13 +230,13 @@ theorem image_nefCone_eq_iff_image_closedCurveCone_eq
   · intro h
     have h' : g '' (nefCone k (X := X) : Set V(X)) = nefCone k (X := Y) := h
     have hd := ProperCone.coe_dual_image_eq_image g.toLinearMap g hg (nefCone k (X := X) : Set V(X))
-    simp only [LinearEquiv.coe_coe, h', dual_nefCone_eq_closedCurveCone] at hd
+    simp only [LinearEquiv.coe_toLinearMap, h', dual_nefCone_eq_closedCurveCone] at hd
     exact hd.symm
   · intro h
     have h' : g '' (closedCurveCone k (X := X) : Set V(X)) = closedCurveCone k (X := Y) := h
     have hd := ProperCone.coe_dual_image_eq_image g.toLinearMap g hg
       (closedCurveCone k (X := X) : Set V(X))
-    simp only [LinearEquiv.coe_coe, h', ← nefCone_eq_dual_closedCurveCone] at hd
+    simp only [LinearEquiv.coe_toLinearMap, h', ← nefCone_eq_dual_closedCurveCone] at hd
     exact hd.symm
 
 /-- The image of a negative prime curve class under a nef-cone-preserving isometry
@@ -257,7 +257,7 @@ theorem isFaceOf_hull_singleton_image_realPrimeDivisorClass
     e.toLinearEquiv
   rw [hmap] at hface
   simpa only [PointedCone.hull, PointedCone.map, Submodule.map_span, Set.image_singleton,
-    LinearMap.restrictScalars_apply, LinearEquiv.coe_coe,
+    LinearMap.restrictScalars_apply, LinearEquiv.coe_toLinearMap,
     LinearMap.BilinForm.IsometryEquiv.coe_toLinearEquiv] using hface
 
 end Transport

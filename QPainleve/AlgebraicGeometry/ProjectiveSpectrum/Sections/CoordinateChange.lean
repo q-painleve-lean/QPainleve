@@ -140,8 +140,8 @@ def evalProjectiveLinearForm : 𝒜 1 →+ Γ(M, ⊤) where
   toFun p := (M.pullbackTwistingSheafOneToProjectiveSpace R f s hs).hom.app ⊤
     ((g).pullbackSectionsLE T ⊤ ⊤ (g).preimage_top.ge
       (Proj.toTwistingSheaf 𝒜 (rfl : (1 : ℤ) = 1) ⊤ p))
-  map_zero' := by simp
-  map_add' p q := by simp
+  map_zero' := by simp only [map_zero]
+  map_add' p q := by simp only [map_add]
 
 /-- Evaluation of a variable gives the section assigned to that coordinate. -/
 @[simp]

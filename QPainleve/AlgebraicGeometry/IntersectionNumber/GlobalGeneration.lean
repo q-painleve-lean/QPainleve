@@ -8,11 +8,10 @@ module
 public import QPainleve.AlgebraicGeometry.IntersectionNumber.Nef
 public import TauCeti.AlgebraicGeometry.LineBundle.GlobalGeneration.Basic
 public import TauCeti.AlgebraicGeometry.LineBundle.Ample
-public import TauCeti.AlgebraicGeometry.Modules.Pullback.Sections
-import QPainleve.AlgebraicGeometry.LineBundle.GlobalGeneration
 import TauCeti.AlgebraicGeometry.Cohomology.Pullback
 import TauCeti.AlgebraicGeometry.Curves.Normalization
 import TauCeti.AlgebraicGeometry.Geometrically.GlobalSections
+import TauCeti.AlgebraicGeometry.LineBundle.GlobalGeneration.Ample
 import TauCeti.AlgebraicGeometry.LineBundle.GlobalGeneration.Pullback
 import TauCeti.AlgebraicGeometry.LineBundle.SectionDegree
 
@@ -36,10 +35,11 @@ universe u
 namespace TauCeti.AlgebraicGeometry
 
 /-- A globally generated line bundle has nonnegative degree on every proper integral curve. -/
-theorem InvertibleSheaf.IsGloballyGenerated.isNef {k : Type u} [Field k] {X : Scheme.{u}}
+theorem InvertibleSheaf.IsGloballyGenerated.isNefOnProperCurves
+    {k : Type u} [Field k] {X : Scheme.{u}}
     {L : InvertibleSheaf X} (hL : L.IsGloballyGenerated) (f : X ⟶ Spec (.of k)) :
-    (LineBundleClass.mk L).IsNef k f := by
-  refine (LineBundleClass.isNef_iff k f _).mpr fun C _ _ i _ _ ↦ ?_
+    (LineBundleClass.mk L).IsNefOnProperCurves k f := by
+  refine (LineBundleClass.isNefOnProperCurves_iff k f _).mpr fun C _ _ i _ _ ↦ ?_
   have : RelativeDimensionLE 1 (C ↘ Spec (.of k)) :=
     (relativeDimensionLE_iff_of_field _).mpr (Scheme.IsCurveOver.topologicalKrullDim_eq_one k).le
   let M := (InvertibleSheaf.pullback i).obj L
@@ -105,18 +105,23 @@ theorem InvertibleSheaf.exists_nonzero_section_of_intersectionNumber_eq_zero
 
 /-- Twisting a line-bundle class by every sufficiently high power of an ample class makes it
 nef. -/
-theorem LineBundleClass.IsAmple.eventually_isNef_mul_pow {k : Type u} [Field k]
+theorem LineBundleClass.IsAmple.eventually_isNefOnProperCurves_mul_pow {k : Type u} [Field k]
     {X : Scheme.{u}} {a : LineBundleClass X} (ha : a.IsAmple) (b : LineBundleClass X)
     (f : X ⟶ Spec (.of k)) :
-    ∀ᶠ n : ℕ in atTop, (b * a ^ n).IsNef k f := by
+    ∀ᶠ n : ℕ in atTop, (b * a ^ n).IsNefOnProperCurves k f := by
   obtain ⟨L, rfl⟩ := LineBundleClass.mk_surjective a
   obtain ⟨M, rfl⟩ := LineBundleClass.mk_surjective b
-  filter_upwards [M.obj.eventually_exists_generatingSections_tensor_tensorPow_of_isAmple L ha]
-    with n ⟨s, _⟩
-  let P := M.tensorProduct (L.tensorPow n)
-  have hP : P.IsGloballyGenerated :=
-    InvertibleSheaf.isGloballyGenerated_iff_nonempty_generatingSections.mpr
-      ⟨s.equivOfIso (M.tensorProductObjIso (L.tensorPow n)).symm⟩
-  simpa only [P, LineBundleClass.mk_tensorProduct, LineBundleClass.mk_tensorPow] using hP.isNef f
+  obtain ⟨n₀, h₀⟩ := L.exists_isGloballyGenerated_tensorProduct_tensorPow ha M
+  refine eventually_atTop.mpr ⟨n₀, fun n hn ↦ ?_⟩
+  simpa only [LineBundleClass.mk_tensorProduct, LineBundleClass.mk_tensorPow]
+    using (h₀ n hn).isNefOnProperCurves f
+
+/-- On a proper scheme, twisting by a sufficiently high power of an ample class makes
+the twist nef. -/
+theorem LineBundleClass.IsAmple.eventually_isNef_mul_pow {k : Type u} [Field k]
+    {X : Scheme.{u}} {a : LineBundleClass X} (ha : a.IsAmple) (b : LineBundleClass X)
+    (f : X ⟶ Spec (.of k)) [IsProper f] :
+    ∀ᶠ n : ℕ in atTop, (b * a ^ n).IsNef k f :=
+  (ha.eventually_isNefOnProperCurves_mul_pow b f).mono fun _ h ↦ h.isNef
 
 end TauCeti.AlgebraicGeometry

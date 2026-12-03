@@ -17,7 +17,6 @@ import QPainleve.AlgebraicGeometry.IntersectionNumber.Ample
 import QPainleve.AlgebraicGeometry.LineBundle.GlobalGeneration
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.LinearSystem
 import TauCeti.AlgebraicGeometry.LineBundle.BaseChange
-import TauCeti.AlgebraicGeometry.LineBundle.ProjectiveLine
 
 /-!
 # The plane linear system on a rational surface
@@ -169,9 +168,9 @@ theorem exists_ample_picard_generator_linear_system_of_finrank_eq_one
     (X ↘ S).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
   have hX := topologicalKrullDim_eq_of_smoothOfRelativeDimension (X ↘ S) (n := 2)
   have hcan : B (LineBundleClass.mk L) K = -3 := by
-    let f := Chow.classIntersectionBilinForm k hX (Additive.ofMul (LineBundleClass.mk L))
+    let f := Chow.classIntersectionForm k hX.le (Additive.ofMul (LineBundleClass.mk L))
     have h := map_zsmul f (-3 : ℤ) (Additive.ofMul (LineBundleClass.mk L))
-    simpa only [f, ← ofMul_zpow, Chow.classIntersectionBilinForm_apply, toMul_ofMul,
+    simpa only [f, ← ofMul_zpow, Chow.classIntersectionForm_apply, toMul_ofMul,
       hK, hsq, zsmul_eq_mul, mul_one, Int.cast_id] using h
   obtain ⟨hglob, hdim⟩ :=
     L.isGloballyGenerated_and_finrank_globalSections_eq_three_of_self_eq_one hH hsq hcan

@@ -46,7 +46,7 @@ local notation "𝒜" => TauCeti.SymmetricAlgebra.homogeneousSubmodule K (Fin 2 
 local notation "C" => RingHom.comp (algebraMap K P) (Ideal.Quotient.mk J)
 local notation "j[" h "," g "]" =>
   (Iso.inv (affineBlowupExceptionalIsoProjectiveLine h g) ≫
-    subschemeι (affineBlowupExceptionalIdeal R J))
+    subschemeι (Ideal.blowupExceptionalIdeal J))
 local notation "ι" => I.blowupChart hU
 
 private theorem parameterAlgebraEquiv_binary_quadratic

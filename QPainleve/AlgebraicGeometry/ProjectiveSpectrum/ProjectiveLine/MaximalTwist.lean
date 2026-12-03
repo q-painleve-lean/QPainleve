@@ -18,7 +18,6 @@ import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.SymmetricAlgebr
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.GlobalGeneration
 import QPainleve.AlgebraicGeometry.VectorBundle.SectionZeroLocus
 import TauCeti.AlgebraicGeometry.Cohomology.ProjectiveSpace.TwistingSheaf
-import TauCeti.AlgebraicGeometry.Curves.ProjectiveLine
 import TauCeti.AlgebraicGeometry.LineBundle.ProjectiveLine
 import TauCeti.AlgebraicGeometry.Modules.FinitePresentation.Instances
 import TauCeti.AlgebraicGeometry.Modules.Pullback.Monoidal.Basic
@@ -226,14 +225,17 @@ theorem pullback_twisting_hom_ne_zero_of_maximal (E : FiniteLocallyFreeSheaf P)
   let G := Scheme.Modules.pullback i
   have : MonoidalPreadditive (Spec ((P).residueField p)).Modules :=
     TauCeti.SheafOfModules.monoidalPreadditive (Spec ((P).residueField p)).sheaf
-  let c := Scheme.Modules.pullbackTensorRightIso i (𝒪(-a))
+  let c := G.oplaxCommTensorRight (𝒪(-a))
+  have : IsIso (c.app E.obj) := by
+    change IsIso (Functor.OplaxMonoidal.δ G E.obj (𝒪(-a)))
+    infer_instance
   intro hp
-  have h : G.map (F.map f) ≫ (c.app E.obj).hom =
-      (c.app (𝒪(a))).hom ≫ (tensorRight (G.obj (𝒪(-a)))).map (G.map f) :=
-    c.hom.naturality f
+  have h : G.map (F.map f) ≫ c.app E.obj =
+      c.app (𝒪(a)) ≫ (tensorRight (G.obj (𝒪(-a)))).map (G.map f) :=
+    c.naturality f
   have hp' : G.map f = 0 := hp
   rw [hp', Functor.map_zero, comp_zero] at h
-  have hz := (comp_eq_zero_iff_of_mono ((c.app E.obj).hom)).mp h
+  have hz := (comp_eq_zero_iff_of_mono (c.app E.obj)).mp h
   have hzero : G.map s = 0 := (G.map_comp e.inv (F.map f)).trans (hz ▸ comp_zero)
   exact pullback_section_ne_zero_of_twisting_hom_eq_zero k M s hs hM p (hzero ▸ comp_zero)
 

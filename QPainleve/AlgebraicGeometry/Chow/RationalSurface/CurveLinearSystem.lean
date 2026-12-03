@@ -60,7 +60,7 @@ section LocallyFactorial
 variable [IsIntegral X] [IsNoetherian X]
   [∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x)]
 
-local notation "B" => classIntersectionBilinForm k dim₂
+local notation "B" => classIntersectionForm k dim₂.le
 local notation "W(" D ")" => weilToLineBundleClassHom X D
 
 omit rational in
@@ -108,8 +108,9 @@ private theorem canonical_negative_component_is_rational
     -- Positive genus would make the adjoint class effective by Riemann–Roch.
     -- Its negative intersection with the nef class then gives a contradiction.
     have hRR := eulerCharBelow_eq_riemannRoch_of_isRationalOver k (K * P(p))
-    rw [classIntersectionNumber_mul_left k dim₂, classIntersectionNumber_mul_right k dim₂,
-      classIntersectionNumber_mul_right k dim₂, classIntersectionNumber_mul_left k dim₂] at hRR
+    rw [classIntersectionNumber_mul_left k dim₂.le, classIntersectionNumber_mul_right k dim₂.le,
+      classIntersectionNumber_mul_right k dim₂.le,
+      classIntersectionNumber_mul_left k dim₂.le] at hRR
     have hχ : 0 < eulerCharBelow k (K * P(p)) 3 := by
       rw [classIntersectionNumber_comm K P(p)] at hRR
       omega
@@ -118,7 +119,7 @@ private theorem canonical_negative_component_is_rational
       have hpos := classIntersectionNumber_primeDivisorClass_pos_of_isAmple k dim₂ hH p
       have h := map_neg (B (Additive.ofMul H)) (Additive.ofMul (P(p)))
       have hInv : N(H,(P(p))⁻¹) = -N(H,P(p)) := by
-        simpa only [← ofMul_inv, classIntersectionBilinForm_apply, toMul_ofMul] using h
+        simpa only [← ofMul_inv, classIntersectionForm_apply, toMul_ofMul] using h
       rwa [hInv, neg_lt_zero]
     obtain ⟨F, hF, hclass⟩ :=
       exists_effectiveCartier_of_eulerCharBelow_pos_of_intersection_canonical_mul_inv_neg
@@ -166,7 +167,7 @@ private theorem eq_ofPoint_of_minimal_rational_curve
   have hbound (r : CodimensionOnePoint X) (hr : 0 ≤ N(P(r),P(r))) :
       N(P(r),P(q)) ≤ N(P(r),P(p)) := by
     have h := congrArg (B (Additive.ofMul (P(r)))) hdecomp
-    simp only [map_add, classIntersectionBilinForm_apply, toMul_ofMul] at h
+    simp only [map_add, classIntersectionForm_apply, toMul_ofMul] at h
     rw [classIntersectionNumber_weilToLineBundleClassHom k dim₂] at h
     exact h ▸ le_add_of_nonneg_right
       (Finsupp.sum_nonneg fun s _ ↦ mul_nonneg (hE s) (nonneg r hr s))
@@ -174,14 +175,14 @@ private theorem eq_ofPoint_of_minimal_rational_curve
   have hqcan : N(P(q),K) < 0 := by rwa [classIntersectionNumber_comm]
   have hqrat := canonical_negative_component_is_rational (k := k) hH
     ((isNef_iff_classIntersectionNumber_nonneg k dim₂ _).mpr (nonneg p hp.prop.1)) hmin q
-    hqcan (by rw [classIntersectionNumber_mul_right k dim₂]; omega)
+    hqcan (by rw [classIntersectionNumber_mul_right k dim₂.le]; omega)
   refine ⟨q, ?_, hqrat.2⟩
   -- A nonzero remainder would make the component's ample degree strictly smaller.
   by_contra hne
   have hdegree := classIntersectionNumber_weilToLineBundleClassHom_pos_of_isAmple
     k dim₂ hH hE (sub_ne_zero.mpr hne)
   have hdegree' := congrArg (B (Additive.ofMul H)) hdecomp
-  simp only [map_add, classIntersectionBilinForm_apply, toMul_ofMul] at hdegree'
+  simp only [map_add, classIntersectionForm_apply, toMul_ofMul] at hdegree'
   have hqdeg := classIntersectionNumber_primeDivisorClass_pos_of_isAmple k dim₂ hH q
   have hsq := hbound q hqrat.1
   rw [classIntersectionNumber_comm (P(q)) (P(p))] at hsq

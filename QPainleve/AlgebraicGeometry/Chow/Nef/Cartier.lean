@@ -41,7 +41,7 @@ theorem classIntersectionNumber_le_of_isNef_of_le_ideal
   have hclass := mk_toInvertibleSheaf_congr hI (TauCeti.isEffectiveCartier_mul hR hJ)
     (I.eq_colon_mul J hJ.locallyPrincipal hle)
   rw [hclass.trans (mk_toInvertibleSheaf_mul hR hJ), mul_inv_rev,
-    classIntersectionNumber_mul_right k hX]
+    classIntersectionNumber_mul_right k hX.le]
   exact le_add_of_nonneg_right (classIntersectionNumber_nonneg_of_isNef_of_isEffectiveCartier
     k hX ha hR)
 

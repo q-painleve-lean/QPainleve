@@ -120,7 +120,7 @@ private theorem equivalent_realIntersectionForm_prod_of_common_resolution :
       map_app' := fun a b ↦ by
         simpa only [LinearMap.BilinForm.prod_apply, intersectionBilinForm_apply,
           LinearMap.neg_apply, dotProductBilin_apply_apply, dotProduct, ← sub_eq_add_neg,
-          LinearMap.toFun_eq_coe, LinearEquiv.coe_coe] using
+          LinearMap.toFun_eq_coe, LinearEquiv.coe_toLinearMap] using
           classIntersectionNumber_picardEquivOfCommonResolution k hT hU e he a b }
   let left := TauCeti.bilinFormBaseChangeProdIsometry ℝ Bℤ(X) negDot(m)
   let right := TauCeti.bilinFormBaseChangeProdIsometry ℝ Bℤ(Z) negDot(n)

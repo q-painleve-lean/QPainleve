@@ -225,7 +225,7 @@ theorem existsUnique_quotient_character_of_fixes_monomials
     obtain ⟨a, b, -, rfl⟩ := IsFractionRing.div_surjective BaseRing x
     simp only [map_div₀, hfix]
   let σ' : CoverField ≃ₐ[BaseField] CoverField :=
-    { σ.toRingEquiv with commutes' := hcomm }
+    AlgEquiv.ofCommutes σ.toRingEquiv hcomm
   let e := quotientCharactersMulEquiv k H
   have htranslate (g : G) : σ (algebraMap CoverRing CoverField (single g 1)) =
       algebraMap CoverRing CoverField (single g (e.symm σ' (QuotientGroup.mk' H g) : k)) := by

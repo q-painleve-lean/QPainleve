@@ -37,13 +37,13 @@ theorem exists_eq_ofPoint_of_classIntersectionNumber_eq_one
       (Scheme.CartierDivisor.weilToLineBundleClassHom X D).toMul = 1) :
     ∃ p, D = WeilDivisor.ofPoint p := by
   classical
-  let f := (classIntersectionBilinForm k hX (Additive.ofMul a)).comp
+  let f := (classIntersectionForm k hX.le (Additive.ofMul a)).comp
     (Scheme.CartierDivisor.weilToLineBundleClassHom X).toIntLinearMap
   have hD₁ : f D = 1 := by
     simpa only [f, LinearMap.comp_apply, AddMonoidHom.coe_toIntLinearMap,
-      classIntersectionBilinForm_apply, toMul_ofMul] using h
+      classIntersectionForm_apply, toMul_ofMul] using h
   have hf {E : SchemeWeilDivisor X} (hE : 0 ≤ E) (hne : E ≠ 0) : 0 < f E :=
-    (classIntersectionBilinForm_apply k hX _ _).symm ▸
+    (classIntersectionForm_apply k hX.le _ _).symm ▸
       classIntersectionNumber_weilToLineBundleClassHom_pos_of_isAmple k hX ha hE hne
   have hne : D ≠ 0 := by
     intro he

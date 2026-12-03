@@ -120,7 +120,7 @@ theorem jointPullback_comp_xEvaluationPullback (s : B ⟶ C) (P : ChargeSeed B N
     simp only [← xCoordinate_def, AlgHom.comp_apply, AlgEquiv.toAlgHom_apply,
       chargeTarget_permute_charge, xPullback_toStep, Generator.xPullback_permute,
       xReindex_apply_xCoordinate, xEvaluationPullback_xCoordinate, LinearMap.comp_apply,
-      LinearEquiv.coe_coe, jointPullback_permute_monomial, hs]
+      LinearEquiv.coe_toLinearMap, jointPullback_permute_monomial, hs]
   | invert =>
     apply functionField_hom_ext_basis (Finsupp.basisSingleOne (R := ℤ) (ι := ι))
     intro j

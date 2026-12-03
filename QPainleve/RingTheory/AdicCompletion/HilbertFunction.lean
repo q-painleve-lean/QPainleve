@@ -16,7 +16,7 @@ import TauCeti.Algebra.Module.SpanRank
 import TauCeti.RingTheory.AdicCompletion.Algebra
 import TauCeti.RingTheory.AdicCompletion.Noetherian
 import TauCeti.RingTheory.KrullDimension.Fiber
-import TauCeti.RingTheory.MvPowerSeries.Evaluation
+import TauCeti.RingTheory.MvPowerSeries.Evaluation.Basic
 
 /-!
 # Adic completions with the Hilbert function of a power series ring
@@ -120,7 +120,7 @@ theorem exists_algEquiv_mvPowerSeries_of_finrank_quotient_pow (d : ℕ)
   obtain ⟨φ, hφ, hC, hX⟩ := MvPowerSeries.exists_surjective_ringHom_of_isAdicComplete
     (algebraMap k R̂) (Algebra.finrank_eq_one_iff_bijective_algebraMap.mp hres').surjective y hy
   let ψ : MvPowerSeries (Fin d) k →ₐ[k] R̂ :=
-    ⟨φ, fun c ↦ RingHom.congr_fun hC c⟩
+    { φ with commutes' := fun c ↦ RingHom.congr_fun hC c }
   have hmap : (Ideal.span (Set.range MvPowerSeries.X)).map φ = maximalIdeal R̂ := by
     rw [Ideal.map_span, ← Set.range_comp]
     simpa only [Function.comp_def, hX] using hy

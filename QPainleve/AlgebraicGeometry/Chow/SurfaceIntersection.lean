@@ -5,10 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.Chow.SurfaceIntersection.Basic
+public import TauCeti.AlgebraicGeometry.Chow.SurfaceIntersection.Bilinear
 public import TauCeti.AlgebraicGeometry.IntersectionNumber.Basic
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Over
-public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver
 public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
 public import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.ClosedImmersion
 public import QPainleve.AlgebraicGeometry.CartierDivisor.Excision
@@ -256,84 +255,16 @@ public theorem classIntersectionNumber_primeDivisorClass_nonneg_of_ne
   exact LineBundleClass.intersectionNumber_inv_mk_toInvertibleSheaf_nonneg k J.subschemeι hI
     (hI.comap_subschemeι_vanishingIdeal_closure_singleton_of_ne hpq.symm)
 
-/-- The surface intersection pairing on an integral locally factorial projective surface
-is additive in the second class under tensor product. -/
-public theorem classIntersectionNumber_mul_right (hX : topologicalKrullDim X = 2)
-    (a b c : LineBundleClass X) :
-    classIntersectionNumber k X a (b * c) =
-      classIntersectionNumber k X a b + classIntersectionNumber k X a c := by
-  have : IsNoetherian X := isNoetherian_of_finiteType (X ↘ Spec (.of k))
-  -- The classes that add a constant increment under tensor product form a subgroup.
-  let S : Subgroup (LineBundleClass X) :=
-    { carrier := {d | ∀ e, classIntersectionNumber k X a (e * d) =
-        classIntersectionNumber k X a e + classIntersectionNumber k X a d}
-      one_mem' := by
-        intro e
-        simp
-      mul_mem' := fun {d f} hd hf e ↦ by
-        rw [← mul_assoc, hf (e * d), hd e, hf d, add_assoc]
-      inv_mem' := fun {d} hd e ↦ by
-        have h := hd (e * d⁻¹)
-        have hinv := hd d⁻¹
-        rw [inv_mul_cancel_right] at h
-        rw [inv_mul_cancel, classIntersectionNumber_one_right] at hinv
-        omega }
-  have hprime (p : CodimensionOnePoint X) : LineBundleClass.primeDivisorClass p ∈ S := by
-    intro e
-    rw [classIntersectionNumber_primeDivisorClass_eq_intersectionNumber k hX]
-    exact classIntersectionNumber_mul_primeDivisorClass k hX p a e
-  obtain ⟨D, hD⟩ := Scheme.CartierDivisor.weilToLineBundleClassHom_surjective (Additive.ofMul c)
-  have hDc : (Scheme.CartierDivisor.weilToLineBundleClassHom X D).toMul = c :=
-    congrArg Additive.toMul hD
-  have hc : c ∈ S := by
-    rw [← hDc, LineBundleClass.toMul_weilToLineBundleClassHom, Finsupp.prod]
-    exact S.prod_mem fun p _ ↦ S.zpow_mem (hprime p) _
-  exact hc b
-
-/-- The surface intersection pairing on an integral locally factorial projective surface
-is additive in the first class under tensor product. -/
-public theorem classIntersectionNumber_mul_left (hX : topologicalKrullDim X = 2)
-    (a b c : LineBundleClass X) :
-    classIntersectionNumber k X (a * b) c =
-      classIntersectionNumber k X a c + classIntersectionNumber k X b c := by
-  rw [classIntersectionNumber_comm (a * b), classIntersectionNumber_mul_right k hX,
-    classIntersectionNumber_comm c a, classIntersectionNumber_comm c b]
-
-/-- The surface intersection pairing as a bilinear form on the additive Picard group. -/
-public noncomputable def classIntersectionBilinForm (hX : topologicalKrullDim X = 2) :
-    LinearMap.BilinForm ℤ (Additive (LineBundleClass X)) :=
-  let right (a : Additive (LineBundleClass X)) : Additive (LineBundleClass X) →+ ℤ :=
-    { toFun := fun b ↦ classIntersectionNumber k X a.toMul b.toMul
-      map_zero' := classIntersectionNumber_one_right _
-      map_add' := fun b c ↦ classIntersectionNumber_mul_right k hX a.toMul b.toMul c.toMul }
-  ({ toFun := fun a ↦ (right a).toIntLinearMap
-     map_zero' := LinearMap.ext fun _ ↦ classIntersectionNumber_one_left _
-     map_add' := fun a b ↦ LinearMap.ext fun c ↦
-       classIntersectionNumber_mul_left k hX a.toMul b.toMul c.toMul } :
-    Additive (LineBundleClass X) →+ (Additive (LineBundleClass X) →ₗ[ℤ] ℤ)).toIntLinearMap
-
-/-- Evaluation of the bilinear form agrees with the Euler-characteristic pairing. -/
-@[simp]
-public theorem classIntersectionBilinForm_apply (hX : topologicalKrullDim X = 2)
-    (a b : Additive (LineBundleClass X)) :
-    classIntersectionBilinForm k hX a b = classIntersectionNumber k X a.toMul b.toMul :=
-  (rfl)
-
-/-- The bilinear form on the additive Picard group is symmetric. -/
-public theorem classIntersectionBilinForm_isSymm (hX : topologicalKrullDim X = 2) :
-    (classIntersectionBilinForm k hX).IsSymm := by
-  constructor
-  intro a b
-  simpa only [classIntersectionBilinForm_apply] using classIntersectionNumber_comm a.toMul b.toMul
-
+omit [Infinite k] in
 /-- Intersecting with the `n`th tensor power scales the intersection by `n`. -/
 public theorem classIntersectionNumber_pow_right (hX : topologicalKrullDim X = 2)
     (a b : LineBundleClass X) (n : ℕ) :
     classIntersectionNumber k X a (b ^ n) = (n : ℤ) * classIntersectionNumber k X a b := by
-  let l := classIntersectionBilinForm k hX (Additive.ofMul a)
-  simpa only [l, classIntersectionBilinForm_apply, toMul_zsmul, toMul_ofMul,
+  let l := classIntersectionForm k hX.le (Additive.ofMul a)
+  simpa only [l, classIntersectionForm_apply, toMul_zsmul, toMul_ofMul,
     Int.zsmul_eq_mul, zpow_natCast] using l.map_smul (n : ℤ) (Additive.ofMul b)
 
+omit [Infinite k] in
 /-- The intersection of an `n`th tensor power with another class scales by `n`. -/
 public theorem classIntersectionNumber_pow_left (hX : topologicalKrullDim X = 2)
     (a b : LineBundleClass X) (n : ℕ) :
@@ -341,6 +272,7 @@ public theorem classIntersectionNumber_pow_left (hX : topologicalKrullDim X = 2)
   rw [classIntersectionNumber_comm (a ^ n) b, classIntersectionNumber_pow_right k hX,
     classIntersectionNumber_comm b a]
 
+omit [Infinite k] in
 /-- Intersection with the class of a Weil divisor is the sum of the intersections with
 its prime divisors weighted by their multiplicities. -/
 public theorem classIntersectionNumber_weilToLineBundleClassHom
@@ -349,16 +281,16 @@ public theorem classIntersectionNumber_weilToLineBundleClassHom
     classIntersectionNumber k X a (Scheme.CartierDivisor.weilToLineBundleClassHom X D).toMul =
       D.sum (fun p n ↦
         n * classIntersectionNumber k X a (LineBundleClass.primeDivisorClass p)) := by
-  let f := classIntersectionBilinForm k hX (Additive.ofMul a)
+  let f := classIntersectionForm k hX.le (Additive.ofMul a)
   calc
     _ = f (Scheme.CartierDivisor.weilToLineBundleClassHom X D) :=
-      (classIntersectionBilinForm_apply k hX _ _).symm
+      (classIntersectionForm_apply k hX.le _ _).symm
     _ = f (Scheme.CartierDivisor.weilToLineBundleClassHom X (D.sum Finsupp.single)) := by
       rw [Finsupp.sum_single]
     _ = _ := by
       rw [map_finsuppSum, map_finsuppSum]
       simp only [Scheme.CartierDivisor.weilToLineBundleClassHom_single, map_zsmul, f,
-        classIntersectionBilinForm_apply, LineBundleClass.primeDivisorClass_def, toMul_ofMul,
+        classIntersectionForm_apply, LineBundleClass.primeDivisorClass_def, toMul_ofMul,
         Int.zsmul_eq_mul]
 
 /-- An effective Weil divisor meets a prime outside its support nonnegatively. -/
@@ -378,7 +310,7 @@ end
 
 section SmoothSurface
 
-variable (k : Type u) [Field k] [Infinite k] (X : Scheme.{u})
+variable (k : Type u) [Field k] (X : Scheme.{u})
   [X.Over (Spec (.of k))] [X.IsProjectiveOver k] [IsIntegral X]
   [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]
 
@@ -386,14 +318,13 @@ variable (k : Type u) [Field k] [Infinite k] (X : Scheme.{u})
 public noncomputable def intersectionBilinForm :
     LinearMap.BilinForm ℤ (Additive (LineBundleClass X)) :=
   let f := (X ↘ Spec (CommRingCat.of k))
-  letI : IsNoetherian X := isNoetherian_of_finiteType f
   letI := (X ↘ Spec (.of k)).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
-  classIntersectionBilinForm k (topologicalKrullDim_eq_of_smoothOfRelativeDimension f (n := 2))
+  classIntersectionForm k (topologicalKrullDim_eq_of_smoothOfRelativeDimension f (n := 2).le)
 
 @[simp]
 public theorem intersectionBilinForm_apply (x y : Additive (LineBundleClass X)) :
     intersectionBilinForm k X x y = classIntersectionNumber k X x.toMul y.toMul := by
-  simp only [intersectionBilinForm, classIntersectionBilinForm_apply]
+  simp only [intersectionBilinForm, classIntersectionForm_apply]
 
 end SmoothSurface
 

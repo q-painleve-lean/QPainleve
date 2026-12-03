@@ -133,11 +133,11 @@ theorem IsProjectiveOver.of_isProper_of_isAmple [IsProper (X ↘ Spec (.of R))]
   obtain ⟨L, rfl⟩ := LineBundleClass.mk_surjective A
   obtain ⟨n, -, S, hS, h⟩ := hA.exists_finset_isAffineOpen_nonvanishingLocus_tensorPow
   choose hAffine e he using fun i : S ↦ h i i.property
-  have hcover : (⨆ i, (L.tensorPow n).obj.nonvanishingLocus (e i)) = ⊤ := by
+  have hcover : (⨆ i, (TauCeti.tensorPow L n).obj.nonvanishingLocus (e i)) = ⊤ := by
     simp_rw [he]
     exact (sSup_eq_iSup' (S : Set X.Opens)).symm.trans hS
   obtain ⟨σ, _, g, _, hg⟩ := exists_closedImmersion_of_affine_nonvanishing_cover
-    (X ↘ Spec (.of R)) (L.tensorPow n) e hcover (fun i ↦ (he i).symm ▸ hAffine i)
+    (X ↘ Spec (.of R)) (TauCeti.tensorPow L n) e hcover (fun i ↦ (he i).symm ▸ hAffine i)
   have : g.IsOver (Spec (.of R)) := ⟨hg⟩
   exact IsProjectiveOver.of_isClosedImmersion R g
 
@@ -148,6 +148,6 @@ theorem IsProjectiveOver.of_isFinite {Y : Scheme.{u}} [Y.Over (Spec (.of R))]
   have : IsProper (X ↘ Spec (.of R)) := comp_over f (Spec (.of R)) ▸
     inferInstanceAs (IsProper (f ≫ (Y ↘ Spec (.of R))))
   obtain ⟨A, hA⟩ := Y.exists_isAmple_of_isProjectiveOver R
-  exact .of_isProper_of_isAmple R (hA.pullback_of_isAffineHom f)
+  exact .of_isProper_of_isAmple R (hA.pullback f)
 
 end AlgebraicGeometry.Scheme

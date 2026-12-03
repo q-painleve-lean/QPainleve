@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Noetherian
 public import TauCeti.Geometry.Toric.Algebraic.BaseChange.Fan
 
 import TauCeti.Geometry.Toric.Algebraic.DualSemigroup.Finiteness
@@ -17,16 +16,13 @@ import TauCeti.Algebra.Module.Torsion.Hom
 # Finite type and Noetherianity of toric schemes
 
 Gordan's lemma gives finite algebra generation for the coordinate ring of each chart.
-A toric scheme of a finite fan over a Noetherian ring is therefore Noetherian.
 -/
 
 public section
 
-open AlgebraicGeometry CategoryTheory Algebra
+open Algebra
 
 namespace TauCeti.Toric
-
-universe u
 
 variable (R : Type*) [CommRing R] {N V : Type*} [AddCommGroup N] [AddCommGroup V]
   [Module ℝ V] {i : N →+ V} {σ : PointedCone ℝ V}
@@ -47,42 +43,5 @@ theorem IsToricCone.isNoetherianRing_affineChartRing [IsNoetherianRing R]
     (hσ : IsToricCone i σ) (hi : IsIntegralLattice i) : IsNoetherianRing (affineChartRing R hi σ) :=
   have := hσ.finiteType_affineChartRing R hi
   FiniteType.isNoetherianRing R _
-
-namespace Fan
-
-variable {R N : Type u} [CommRing R] {V : Type*} [AddCommGroup N] [AddCommGroup V]
-  [Module ℝ V] {i : N →+ V} (Φ : Fan i)
-
-/-- The structure morphism of a toric scheme is locally of finite type. -/
-instance locallyOfFiniteType_finiteFanSchemeToSpec :
-    LocallyOfFiniteType (Φ.finiteFanSchemeToSpec R) := by
-  have : IsZariskiLocalAtSource (@LocallyOfFiniteType.{u}) :=
-    HasRingHomProperty.instIsZariskiLocalAtSource (Q := RingHom.FiniteType)
-  apply (IsZariskiLocalAtSource.iff_of_openCover
-    (P := @LocallyOfFiniteType.{u}) (Φ.affineChartOpenCover R)).2
-  intro σ
-  let cone : Φ.cones := σ
-  suffices LocallyOfFiniteType (Φ.affineChartι R cone ≫ Φ.finiteFanSchemeToSpec R) from this
-  rw [Φ.affineChartι_finiteFanSchemeToSpec R cone, Spec.algebraMap,
-    HasRingHomProperty.Spec_iff (P := @LocallyOfFiniteType), CommRingCat.hom_ofHom,
-    RingHom.finiteType_algebraMap]
-  exact (Φ.isToricCone cone.property).finiteType_affineChartRing R Φ.lattice
-
-/-- A toric scheme over a Noetherian coefficient ring is locally Noetherian. -/
-instance isLocallyNoetherian_finiteFanScheme [IsNoetherianRing R] :
-    IsLocallyNoetherian (Φ.finiteFanScheme R) :=
-  LocallyOfFiniteType.isLocallyNoetherian (Φ.finiteFanSchemeToSpec R)
-
-/-- A toric scheme of a finite fan over a Noetherian coefficient ring is Noetherian. -/
-instance isNoetherian_finiteFanScheme [IsNoetherianRing R] :
-    IsNoetherian (Φ.finiteFanScheme R) := by
-  let : Finite (Φ.affineChartOpenCover R).I₀ := inferInstanceAs (Finite Φ.cones)
-  let : ∀ σ, CompactSpace ((Φ.affineChartOpenCover R).X σ) := fun σ ↦ by
-    rw [Φ.affineChartOpenCover_X R σ]
-    infer_instance
-  exact { toIsLocallyNoetherian := inferInstance
-          toCompactSpace := (Φ.affineChartOpenCover R).compactSpace }
-
-end Fan
 
 end TauCeti.Toric

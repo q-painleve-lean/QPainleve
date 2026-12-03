@@ -84,7 +84,7 @@ def chargeTarget (s : B ⟶ C) (P : ChargeSeed B N) : ChargeSeed C N := by
       simp [LinearEquiv.funCongrLeft_apply, Pi.single_apply, Equiv.symm_apply_eq]
     ext i j
     rw [chargeExchangeMatrix_apply, LinearMap.comp_apply, LinearMap.comp_apply,
-      LinearEquiv.coe_coe, hs, hs, ← chargeExchangeMatrix_apply, P.matrix_eq]
+      LinearEquiv.coe_toLinearMap, hs, hs, ← chargeExchangeMatrix_apply, P.matrix_eq]
     simp
   | invert =>
     refine ⟨-P.form, P.charge, fun x ↦ by simp [P.isAlt.self_eq_zero], ?_⟩

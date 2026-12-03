@@ -139,13 +139,13 @@ theorem coe_boundaryOrthogonalEquivExchangeKernel_apply (x : K) :
     apply boundaryOrthogonalBasis.ext
     intro i
     funext j
-    simp only [LinearMap.comp_apply, Submodule.subtype_apply, LinearEquiv.coe_coe,
+    simp only [LinearMap.comp_apply, Submodule.subtype_apply, LinearEquiv.coe_toLinearMap,
       boundaryOrthogonalEquivExchangeKernel_apply_basis, coe_exchangeKernelEquiv_apply, f,
       LinearMap.pi_apply, LinearMap.BilinForm.flip_apply]
     fin_cases i <;> fin_cases j <;>
       norm_num [intersectionForm_apply, Fin.sum_univ_succ, Pi.single_apply]
   funext j
-  simpa only [f, LinearMap.comp_apply, Submodule.subtype_apply, LinearEquiv.coe_coe,
+  simpa only [f, LinearMap.comp_apply, Submodule.subtype_apply, LinearEquiv.coe_toLinearMap,
     LinearMap.pi_apply, LinearMap.BilinForm.flip_apply] using congrFun (LinearMap.congr_fun he x) j
 
 /-- The total boundary class belongs to the Picard orthogonal lattice. -/

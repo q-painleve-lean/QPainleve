@@ -6,7 +6,7 @@ Authors: Yuma Mizuno
 module
 
 public import Mathlib.LinearAlgebra.Quotient.Bilinear
-public import TauCeti.Algebra.Module.Primitive
+public import TauCeti.Algebra.Module.Primitive.Basic
 public import TauCeti.LinearAlgebra.BilinearForm.BaseChange
 public import TauCeti.LinearAlgebra.BilinearForm.Characteristic
 public import TauCeti.LinearAlgebra.BilinearForm.Orthogonal

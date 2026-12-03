@@ -48,7 +48,7 @@ local notation "ω[" Y "]" => canonicalBundle k Y 2
 /-- The space of global sections of any positive tensor power of the canonical bundle
 of a smooth projective rational surface over an algebraically closed field vanishes. -/
 theorem subsingleton_cohomology_zero_pluricanonical_of_isRationalOver {m : ℕ} (hm : 0 < m) :
-    Subsingleton (Cohomology ((ω[X]).tensorPow m).obj 0) := by
+    Subsingleton (Cohomology (TauCeti.tensorPow (ω[X]) m).obj 0) := by
   obtain ⟨_, _, V, W, T, U, e, hT, hU, he⟩ :=
     X.exists_common_pointBlowup_resolution_projectivePlane k
   let : V.Over S := ⟨T.toBase ≫ X ↘ S⟩
@@ -60,9 +60,9 @@ theorem subsingleton_cohomology_zero_pluricanonical_of_isRationalOver {m : ℕ} 
   have : SmoothOfRelativeDimension 2 (W ↘ S) := hU.smoothOfRelativeDimension (P ↘ S)
   obtain ⟨eT⟩ := hT.nonempty_cohomologyZero_pluricanonicalLinearEquiv k m
   obtain ⟨eU⟩ := hU.nonempty_cohomologyZero_pluricanonicalLinearEquiv k m
-  let L := (ω[V]).tensorPow m
+  let L := (TauCeti.tensorPow (ω[V]) m)
   have hL : LineBundleClass.mk ((InvertibleSheaf.pullback e.hom).obj L) =
-      LineBundleClass.mk ((ω[W]).tensorPow m) := by
+      LineBundleClass.mk (TauCeti.tensorPow (ω[W]) m) := by
     dsimp only [L]
     rw [← pullback_mk, mk_tensorPow, pullback_pow, mk_tensorPow, pullback_mk,
       mk_pullback_canonicalBundle]
@@ -71,7 +71,7 @@ theorem subsingleton_cohomology_zero_pluricanonical_of_isRationalOver {m : ℕ} 
   let b := Pi.basisFun k (Fin 3)
   let d : ℤ := (-3) * (m : ℤ)
   let H := Proj.symmetricAlgebraTwistingBundle k (Fin 3 → k) d
-  have hH : LineBundleClass.mk ((ω[P]).tensorPow m) = LineBundleClass.mk H := by
+  have hH : LineBundleClass.mk (TauCeti.tensorPow (ω[P]) m) = LineBundleClass.mk H := by
     apply Additive.ofMul.injective
     apply b.picardTwistEquiv.injective
     rw [mk_tensorPow, ofMul_pow, map_nsmul, mk_canonicalBundle_projectivePlane]
@@ -91,7 +91,7 @@ theorem not_mem_effectiveClasses_nsmul_canonical [IsIntegral X] {m : ℕ}
     (hm : 0 < m) : m • Additive.ofMul (LineBundleClass.mk ω[X]) ∉ X.effectiveClasses := by
   intro h
   obtain ⟨D, hD, hclass⟩ := mem_effectiveClasses.mp h
-  let L := (ω[X]).tensorPow m
+  let L := (TauCeti.tensorPow (ω[X]) m)
   have hL : LineBundleClass.mk L = D.toLineBundleClass := by
     simpa only [L, mk_tensorPow, toMul_nsmul, toMul_ofMul] using congrArg Additive.toMul hclass.symm
   have hvan := X.subsingleton_cohomology_zero_pluricanonical_of_isRationalOver k hm

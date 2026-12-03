@@ -7,19 +7,14 @@ module
 
 public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Invertible
 public import TauCeti.AlgebraicGeometry.LineBundle.Ample
-public import TauCeti.AlgebraicGeometry.LineBundle.GlobalGeneration.Basic
-public import TauCeti.AlgebraicGeometry.LineBundle.Power
-public import TauCeti.AlgebraicGeometry.Modules.Pullback.Sections
-public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver
+public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 import QPainleve.AlgebraicGeometry.CartierDivisor.ZeroDivisor
 import QPainleve.AlgebraicGeometry.Cohomology.CartierPairing
 import QPainleve.AlgebraicGeometry.Cohomology.SerreVanishing
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Twist
 import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.SectionLifting
 import QPainleve.AlgebraicGeometry.LineBundle.GlobalGeneration
-import QPainleve.AlgebraicGeometry.LineBundle.Power
 import QPainleve.AlgebraicGeometry.LineBundle.Pullback
-import QPainleve.AlgebraicGeometry.LineBundle.TensorProduct
 
 /-!
 # Global generation from an ample Cartier restriction
@@ -52,7 +47,7 @@ private theorem eventually_subsingleton_cohomology_quotient (k : Type u) [Field 
     (L : InvertibleSheaf X)
     (hA : (LineBundleClass.pullback I.subschemeι (LineBundleClass.mk L)).IsAmple) :
     ∀ᶠ n : ℕ in atTop,
-      Subsingleton (Cohomology ((L.tensorPow n).obj ⊗ I.pushforwardSubscheme) 1) := by
+      Subsingleton (Cohomology ((TauCeti.tensorPow L n).obj ⊗ I.pushforwardSubscheme) 1) := by
   let i := I.subschemeι
   let M := (InvertibleSheaf.pullback i).obj L
   have : I.subscheme.IsProjectiveOver k := Scheme.IsProjectiveOver.of_isClosedImmersion k i
@@ -62,10 +57,10 @@ private theorem eventually_subsingleton_cohomology_quotient (k : Type u) [Field 
   filter_upwards [f.eventually_subsingleton_cohomology_tensorPow_of_isAmple (𝟙_ _) M hM]
     with n hn
   let e := (L.nonempty_pullback_tensorPow_iso i n).some
-  let e' := eqToIso (InvertibleSheaf.pullback_obj_obj i (L.tensorPow n)).symm ≪≫
-    e ≪≫ (λ_ (M.tensorPow n).obj).symm
+  let e' := eqToIso (InvertibleSheaf.pullback_obj_obj i (TauCeti.tensorPow L n)).symm ≪≫
+    e ≪≫ (λ_ (TauCeti.tensorPow M n).obj).symm
   have := hn 1 Nat.one_pos
-  exact ((I.cohomologyTensorRestrictionEquiv k (L.tensorPow n) 1).trans
+  exact ((I.cohomologyTensorRestrictionEquiv k (TauCeti.tensorPow L n) 1).trans
     (cohomologyBaseLinearEquivOfIso k e' 1)).injective.subsingleton
 
 /-- If the associated line bundle of an effective Cartier divisor is ample on the divisor,
@@ -75,10 +70,10 @@ theorem eventually_surjective_pullbackSectionsLE_of_isAmple (k : Type u) [Field 
     (hA : (LineBundleClass.pullback I.subschemeι
       (LineBundleClass.mk hI.toInvertibleSheaf.dual)).IsAmple) :
     ∀ᶠ n : ℕ in atTop, Function.Surjective
-      (I.subschemeι.pullbackSectionsLE ((hI.toInvertibleSheaf.dual.tensorPow n).obj) ⊤ ⊤
+      (I.subschemeι.pullbackSectionsLE ((TauCeti.tensorPow hI.toInvertibleSheaf.dual n).obj) ⊤ ⊤
         (by rw [Scheme.Hom.preimage_top])) := by
   exact eventually_surjective_pullbackSectionsLE_of_eventually_subsingleton_cohomology_quotient
-    k hI.toInvertibleSheaf.dual.tensorPow hI.tensorPowSuccIdealIso
+    k (TauCeti.tensorPow hI.toInvertibleSheaf.dual) hI.tensorPowSuccIdealIso
     (eventually_subsingleton_cohomology_quotient k _ hA)
 
 /-- If `𝒪_X(D)|_D` is ample for an effective Cartier divisor `D` on a projective scheme,
@@ -87,7 +82,7 @@ theorem eventually_isGloballyGenerated_of_isAmple (k : Type u) [Field k]
     [X.Over (Spec (.of k))] [X.IsProjectiveOver k] (hI : I.IsEffectiveCartier)
     (hA : (LineBundleClass.pullback I.subschemeι
       (LineBundleClass.mk hI.toInvertibleSheaf.dual)).IsAmple) :
-    ∀ᶠ n : ℕ in atTop, (hI.toInvertibleSheaf.dual.tensorPow n).IsGloballyGenerated := by
+    ∀ᶠ n : ℕ in atTop, (TauCeti.tensorPow hI.toInvertibleSheaf.dual n).IsGloballyGenerated := by
   let L := hI.toInvertibleSheaf.dual
   let i := I.subschemeι
   let M := (InvertibleSheaf.pullback i).obj L
@@ -98,11 +93,11 @@ theorem eventually_isGloballyGenerated_of_isAmple (k : Type u) [Field k]
   filter_upwards [hsections,
     hI.eventually_surjective_pullbackSectionsLE_of_isAmple k hA,
     eventually_gt_atTop 0] with n ⟨g, _⟩ hlift hn
-  let P := L.tensorPow n
+  let P := (TauCeti.tensorPow L n)
   have : TauCeti.AlgebraicGeometry.SheafOfModules.isInvertible X P.obj := P.property
   have : TauCeti.AlgebraicGeometry.SheafOfModules.isInvertible X L.obj := L.property
   let e := eqToIso (InvertibleSheaf.pullback_obj_obj i P).symm
-  let eP := (L.nonempty_pullback_tensorPow_iso i n).some ≪≫ (λ_ (M.tensorPow n).obj).symm
+  let eP := (L.nonempty_pullback_tensorPow_iso i n).some ≪≫ (λ_ (TauCeti.tensorPow M n).obj).symm
   have hgen : ((InvertibleSheaf.pullback i).obj P).IsGloballyGenerated :=
     InvertibleSheaf.isGloballyGenerated_iff_nonempty_generatingSections.mpr
       ⟨g.equivOfIso eP.symm⟩
@@ -117,7 +112,7 @@ theorem eventually_isGloballyGenerated_of_isAmple (k : Type u) [Field k]
     rw [← nonvanishingLocus_hom_app e.symm, ← hv, nonvanishingLocus_pullbackSectionsLE,
       top_inf_eq] at ht
     exact hy ▸ i.mem_preimage.mp ht
-  · let p := L.tensorPowObjIso n
+  · let p := (eqToIso (InvertibleSheaf.tensorPow_obj L n))
     refine ⟨p.symm.hom.app ⊤ (tensorPowSection s n), ?_⟩
     rw [nonvanishingLocus_hom_app p.symm, nonvanishingLocus_tensorPowSection s hn,
       L.mem_nonvanishingLocus_iff_notMem_support_zeroIdeal, hs]
@@ -130,7 +125,7 @@ theorem exists_twisted_sections
     (hI : I.IsEffectiveCartier) (L : InvertibleSheaf X)
     {ι : Type u} (t : ι → Γ(L.obj, ⊤))
     (ht : ∀ i, IsAffineOpen (L.obj.nonvanishingLocus (t i))) {n : ℕ} (hn : 0 < n) :
-    let M := L.tensorProduct (InvertibleSheaf.tensorPow hI.toInvertibleSheaf.dual n)
+    let M := L.tensorProduct (TauCeti.tensorPow hI.toInvertibleSheaf.dual n)
     ∃ s : ι → Γ(M.obj, ⊤), ∀ i,
       (∀ x : X, x ∈ M.obj.nonvanishingLocus (s i) ↔
           x ∈ L.obj.nonvanishingLocus (t i) ∧ x ∉ I.support) ∧
@@ -139,8 +134,8 @@ theorem exists_twisted_sections
   let D : InvertibleSheaf X := hI.toInvertibleSheaf.dual
   obtain ⟨d, hd⟩ := hI.exists_zeroIdeal_eq_dual
   have hd' : D.zeroIdeal d = I := hd
-  let a := (D.tensorPowObjIso n).symm
-  let b := (L.tensorProductObjIso (D.tensorPow n)).symm
+  let a := (eqToIso (InvertibleSheaf.tensorPow_obj D n)).symm
+  let b := (L.tensorProductObjIso (TauCeti.tensorPow D n)).symm
   let d' := a.hom.app ⊤ (tensorPowSection d n)
   refine ⟨fun i ↦ b.hom.app ⊤ (tmulRight L.obj d' (t i)), fun i ↦ ?_⟩
   dsimp only [d']

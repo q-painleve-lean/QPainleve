@@ -143,7 +143,9 @@ theorem sum_first_base_orders_le_curve_intersection (hT : IsClosedPointTower X T
     (hi : C ↘ Spec (.of k) = i ≫ f) (a : LineBundleClass X) (m : Fin n → ℕ) (s : Finset (Fin n))
     (hs : ∀ j ∈ s, (hT.baseCenter j ∈ Set.range i) ∧
       ∀ l < j, hT.baseCenter l ≠ hT.baseCenter j)
-    (hnef : (T.picardHom (Additive.ofMul a, fun l ↦ -(m l : ℤ))).toMul.IsNef k (T.toBase ≫ f)) :
+    (hnef :
+      (T.picardHom (Additive.ofMul a, fun l ↦ -(m l : ℤ))).toMul.IsNefOnProperCurves
+        k (T.toBase ≫ f)) :
     ∑ l ∈ s, (m l : ℤ) ≤ intersectionNumber k i a := by
   obtain ⟨j, hj, hcomp, hle⟩ :=
     hT.exists_curve_lift_intersectionNumber_picardHom_le (k := k) i a m s hs

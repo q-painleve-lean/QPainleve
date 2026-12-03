@@ -46,7 +46,7 @@ private theorem map_colon_span_singleton_le_iff (M : Submonoid R) (S : Type*) [C
       ∀ z : S, algebraMap R S c * z ∈ I.map (algebraMap R S) → z ∈ I.map (algebraMap R S) := by
   rw [IsLocalization.map_colon M S _ _ (Submodule.fg_span_singleton c), map_span,
     Set.image_singleton]
-  simp only [IsConcreteLE.le_iff, mem_colon_span_singleton, mul_comm]
+  simp only [IsMemLE.le_iff_mem_imp_mem, mem_colon_span_singleton, mul_comm]
 
 private theorem exists_regular_span_pair_map_eq_maximalIdeal (P : Ideal R) [P.IsPrime]
     (S : Type*) [CommRing S] [Algebra R S] [IsLocalization.AtPrime S P] [IsRegularLocalRing S]

@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Birational.Birational
+public import TauCeti.AlgebraicGeometry.Birational.PartialIso
 public import QPainleve.AlgebraicGeometry.RationalMap.Composition.Sections
 
 /-!
@@ -25,11 +25,6 @@ namespace AlgebraicGeometry.Scheme.PartialIso
 universe u
 
 variable {S X Y : Scheme.{u}}
-
-/-- A partial isomorphism gives a dominant morphism from its source open. -/
-instance isDominant_toPartialMap_hom (f : X.PartialIso Y) : IsDominant f.toPartialMap.hom := by
-  let := Opens.isDominant_ι f.dense_target
-  exact inferInstanceAs (IsDominant (f.iso.hom ≫ f.target.ι))
 
 /-- Restricting the source of a partial isomorphism restricts its forward partial map. -/
 @[simp]

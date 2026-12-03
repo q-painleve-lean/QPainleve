@@ -5,21 +5,17 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.IntersectionNumber.Basic
+public import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef
 public import TauCeti.AlgebraicGeometry.Curves.Basic
-import TauCeti.AlgebraicGeometry.Curves.Normalization
 
 /-!
-# Nef line-bundle classes
+# Nefness tested on proper curves
 
-Nefness tests the degree on every proper closed integral curve, including singular curves.
-On a proper scheme this is the nonnegativity version of Tau Ceti's
-`LineBundleClass.NumericallyTrivial`.
-
-## References
-
-* O. Debarre, *Introduction to Mori Theory*, §4.2.
+Proper-curve nefness applies to arbitrary schemes over a field. On proper schemes it agrees
+with Tau Ceti's `LineBundleClass.IsNef`.
 -/
+
+public section
 
 open AlgebraicGeometry CategoryTheory
 
@@ -29,41 +25,41 @@ namespace TauCeti.AlgebraicGeometry.LineBundleClass
 
 variable (k : Type u) [Field k] {X : Scheme.{u}} (x : X ⟶ Spec (.of k))
 
-/-- A line-bundle class is nef if its degree on each proper closed integral curve over the field
-is nonnegative. -/
-public def IsNef (a : LineBundleClass X) : Prop :=
+/-- A line-bundle class has nonnegative degree on every proper integral closed curve. -/
+def IsNefOnProperCurves (a : LineBundleClass X) : Prop :=
   ∀ (C : Scheme.{u}) [C.Over (Spec (.of k))] [C.IsCurveOver k] (i : C ⟶ X)
     [IsClosedImmersion i], C ↘ Spec (.of k) = i ≫ x → 0 ≤ intersectionNumber k i a
 
-/-- Nefness is nonnegativity of restriction degrees on proper closed integral curves. -/
-public theorem isNef_iff (a : LineBundleClass X) :
-    IsNef k x a ↔
+/-- Proper-curve nefness is nonnegative restriction degree on all proper integral
+closed curves. -/
+theorem isNefOnProperCurves_iff (a : LineBundleClass X) :
+    IsNefOnProperCurves k x a ↔
       ∀ (C : Scheme.{u}) [C.Over (Spec (.of k))] [C.IsCurveOver k] (i : C ⟶ X)
         [IsClosedImmersion i], C ↘ Spec (.of k) = i ≫ x → 0 ≤ intersectionNumber k i a :=
-  (Iff.rfl)
+  Iff.rfl
 
-variable {k x} in
-/-- A nef class has nonnegative degree on each proper closed integral curve. -/
-public theorem IsNef.intersectionNumber_nonneg {a : LineBundleClass X} (ha : IsNef k x a)
-    {C : Scheme.{u}} [C.Over (Spec (.of k))] [C.IsCurveOver k]
-    (i : C ⟶ X) [IsClosedImmersion i]
-    (hi : C ↘ Spec (.of k) = i ≫ x) :
-    0 ≤ intersectionNumber k i a :=
-  (isNef_iff k x a).mp ha C i hi
+variable {k x}
 
-/-- The trivial line-bundle class is nef. -/
-@[simp]
-public theorem isNef_one : IsNef k x (1 : LineBundleClass X) :=
-  (isNef_iff k x _).mpr fun _ _ _ i _ _ ↦ (intersectionNumber_one k i).symm ▸ le_rfl
+/-- A class nef on proper curves has nonnegative degree on each such curve. -/
+theorem IsNefOnProperCurves.intersectionNumber_nonneg {a : LineBundleClass X}
+    (ha : IsNefOnProperCurves k x a) {C : Scheme.{u}} [C.Over (Spec (.of k))]
+    [C.IsCurveOver k] (i : C ⟶ X) [IsClosedImmersion i]
+    (hi : C ↘ Spec (.of k) = i ≫ x) : 0 ≤ intersectionNumber k i a :=
+  (isNefOnProperCurves_iff k x a).mp ha C i hi
 
-variable {k x} in
-/-- The tensor product of nef classes is nef. -/
-public theorem IsNef.mul {a b : LineBundleClass X}
-    (ha : IsNef k x a) (hb : IsNef k x b) : IsNef k x (a * b) :=
-  (isNef_iff k x _).mpr fun C _ _ i _ hi ↦ by
-    have : RelativeDimensionLE 1 (C ↘ Spec (.of k)) :=
-      (relativeDimensionLE_iff_of_field _).mpr (Scheme.IsCurveOver.topologicalKrullDim_eq_one k).le
-    rw [intersectionNumber_mul_of_isIntegral]
-    exact add_nonneg (ha.intersectionNumber_nonneg i hi) (hb.intersectionNumber_nonneg i hi)
+/-- Nefness gives nonnegative intersection numbers on proper integral closed curves. -/
+theorem IsNef.isNefOnProperCurves {a : LineBundleClass X} (ha : IsNef k x a) :
+    IsNefOnProperCurves k x a :=
+  fun C _ _ i _ hi ↦
+    ha.intersectionNumber_nonneg i hi (Scheme.IsCurveOver.topologicalKrullDim_eq_one (X := C) k)
+
+/-- Every integral closed curve in a proper scheme is proper, so proper-curve nefness
+on that scheme gives nefness. -/
+theorem IsNefOnProperCurves.isNef [IsProper x] {a : LineBundleClass X}
+    (ha : IsNefOnProperCurves k x a) : IsNef k x a := by
+  refine (isNef_iff k x a).mpr fun C _ _ i _ hi hdim ↦ ?_
+  have : IsProper (C ↘ Spec (.of k)) := hi.symm ▸ inferInstanceAs (IsProper (i ≫ x))
+  have : C.IsCurveOver k := Scheme.isCurveOver_iff.mpr ⟨inferInstance, inferInstance, hdim⟩
+  exact ha C i hi
 
 end TauCeti.AlgebraicGeometry.LineBundleClass

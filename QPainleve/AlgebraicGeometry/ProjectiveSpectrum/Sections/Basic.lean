@@ -659,8 +659,10 @@ theorem eq_of_awayXRatio {K : Type u} [CommRing K] (i : ι)
     rw [Spec.preimage_comp, Spec.preimage_comp, Spec.preimage_map] at hpq
     exact DFunLike.congr_fun (congrArg CommRingCat.Hom.hom hpq) r
   let : Algebra R K := ((Spec.preimage p).hom.comp (algebraMap R B[i])).toAlgebra
-  let p' : B[i] →ₐ[R] K := ⟨(Spec.preimage p).hom, fun _ ↦ rfl⟩
-  let q' : B[i] →ₐ[R] K := ⟨(Spec.preimage q).hom, fun r ↦ (hcoeff r).symm⟩
+  let p' : B[i] →ₐ[R] K :=
+    { (Spec.preimage p).hom with commutes' := fun _ ↦ rfl }
+  let q' : B[i] →ₐ[R] K :=
+    { (Spec.preimage q).hom with commutes' := fun r ↦ (hcoeff r).symm }
   have hpq : p' = q' := AlgHom.ext_of_adjoin_eq_top (adjoin_range_awayXRatio i)
     (Set.eqOn_range.mpr (funext h))
   exact Spec.preimage_injective (CommRingCat.hom_ext (congrArg AlgHom.toRingHom hpq))

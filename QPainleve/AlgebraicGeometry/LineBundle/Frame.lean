@@ -7,7 +7,6 @@ module
 
 public import QPainleve.AlgebraicGeometry.LineBundle.Ratio
 import Mathlib.Topology.Sheaves.SheafCondition.UniqueGluing
-public import TauCeti.AlgebraicGeometry.Modules.Tensor.Sections
 
 /-!
 # Comparing line bundles by section ratios
@@ -81,7 +80,7 @@ private theorem frameMap_smul_basis {W : X.Opens} {i : ι} (h : W ≤ U i)
     (hs : ∀ i, U i ≤ M.nonvanishingLocus (s i)) (r : Γ(X, W)) :
     frameMap (t := t) h hs (r • M.presheaf.map W.leTop.op (s i)) =
       r • N.presheaf.map W.leTop.op (t i) := by
-  rw [frameMap, LinearMap.comp_apply, LinearEquiv.coe_coe,
+  rw [frameMap, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
     ← M.sectionFrame_apply _ (le_nonvanishingLocus_res (h.trans (hs i))) r,
     LinearEquiv.symm_apply_apply, LinearMap.toSpanSingleton_apply]
 
@@ -89,7 +88,7 @@ private theorem frameMap_eq_ratio {W : X.Opens} {i : ι} (h : W ≤ U i)
     (hs : ∀ i, U i ≤ M.nonvanishingLocus (s i)) (m : Γ(M, W)) :
     frameMap (t := t) h hs m = M.sectionRatio m (M.presheaf.map W.leTop.op (s i))
       (le_nonvanishingLocus_res (h.trans (hs i))) • N.presheaf.map W.leTop.op (t i) := by
-  simp only [frameMap, LinearMap.comp_apply, LinearEquiv.coe_coe,
+  simp only [frameMap, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
     sectionFrame_symm_apply, LinearMap.toSpanSingleton_apply]
 
 private theorem frameMap_restrict {V W : X.Opens} {i : ι} (j : V ⟶ W) (h : W ≤ U i)

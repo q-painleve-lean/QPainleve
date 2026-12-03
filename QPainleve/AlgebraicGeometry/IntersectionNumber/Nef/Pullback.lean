@@ -30,8 +30,8 @@ variable {k : Type u} [Field k] {C X Y : Scheme.{u}}
 
 /-- A nef class has nonnegative degree along any morphism over the field from a proper
 integral curve. -/
-theorem IsNef.intersectionNumber_nonneg_of_isOver {a : LineBundleClass Y}
-    (ha : IsNef k (Y ↘ Spec (.of k)) a) (i : C ⟶ Y) [i.IsOver (Spec (.of k))] :
+theorem IsNefOnProperCurves.intersectionNumber_nonneg_of_isOver {a : LineBundleClass Y}
+    (ha : IsNefOnProperCurves k (Y ↘ Spec (.of k)) a) (i : C ⟶ Y) [i.IsOver (Spec (.of k))] :
     0 ≤ intersectionNumber k i a := by
   by_cases hi : Subsingleton i.image
   · rw [a.intersectionNumber_eq_zero_of_subsingleton_image i hi]
@@ -42,13 +42,21 @@ theorem IsNef.intersectionNumber_nonneg_of_isOver {a : LineBundleClass Y}
   exact mul_nonneg (Int.natCast_nonneg _) (ha.intersectionNumber_nonneg i.imageι
     (comp_over _ _).symm)
 
-/-- Pullback along a morphism over the field preserves nefness. -/
-theorem IsNef.pullback [X.Over (Spec (.of k))] {a : LineBundleClass Y}
-    (ha : IsNef k (Y ↘ Spec (.of k)) a) (f : X ⟶ Y) [f.IsOver (Spec (.of k))] :
-    IsNef k (X ↘ Spec (.of k)) (LineBundleClass.pullback f a) :=
-  (isNef_iff k _ _).mpr fun C _ _ i _ hi ↦ by
+/-- Pullback along a morphism over the field preserves proper-curve nefness. -/
+theorem IsNefOnProperCurves.pullback [X.Over (Spec (.of k))] {a : LineBundleClass Y}
+    (ha : IsNefOnProperCurves k (Y ↘ Spec (.of k)) a)
+    (f : X ⟶ Y) [f.IsOver (Spec (.of k))] :
+    IsNefOnProperCurves k (X ↘ Spec (.of k)) (LineBundleClass.pullback f a) :=
+  (isNefOnProperCurves_iff k _ _).mpr fun _ _ _ i _ hi ↦ by
     have : i.IsOver (Spec (.of k)) := ⟨hi.symm⟩
     rw [intersectionNumber_pullback]
     exact ha.intersectionNumber_nonneg_of_isOver (i ≫ f)
+
+/-- Pullback to a proper scheme preserves nefness. -/
+theorem IsNef.pullback [X.Over (Spec (.of k))] [IsProper (X ↘ Spec (.of k))]
+    {a : LineBundleClass Y} (ha : IsNef k (Y ↘ Spec (.of k)) a)
+    (f : X ⟶ Y) [f.IsOver (Spec (.of k))] :
+    IsNef k (X ↘ Spec (.of k)) (LineBundleClass.pullback f a) :=
+  (ha.isNefOnProperCurves.pullback f).isNef
 
 end TauCeti.AlgebraicGeometry.LineBundleClass

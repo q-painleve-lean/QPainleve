@@ -131,7 +131,7 @@ when their maximal representatives have a common dense domain of composition. -/
 theorem fromFunctionField_mem_domain_iff (f : X ⤏ Y) (g : Y ⤏ Z) :
     f.fromFunctionField η ∈ g.domain ↔
       Dense (f.toPartialMap.compDomain g.toPartialMap : Set X) := by
-  have hp := f.toPartialMap.fromFunctionField_apply_closedPoint
+  have hp := f.toPartialMap.fromFunctionField_closedPoint_eq_hom
   rw [← fromFunctionField_toRationalMap, toRationalMap_toPartialMap] at hp
   rw [hp, ← g.toPartialMap_domain]
   constructor

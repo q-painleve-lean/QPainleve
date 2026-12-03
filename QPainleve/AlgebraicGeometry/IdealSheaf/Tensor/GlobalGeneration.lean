@@ -10,7 +10,6 @@ public import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.Restriction
 public import TauCeti.AlgebraicGeometry.LineBundle.GlobalGeneration.Basic
 
 import QPainleve.AlgebraicGeometry.LineBundle.Pullback
-import QPainleve.AlgebraicGeometry.LineBundle.TensorProduct
 
 /-!
 # Global generation across an affine zero scheme

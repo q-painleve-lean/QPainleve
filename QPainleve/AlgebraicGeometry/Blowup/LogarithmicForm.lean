@@ -105,10 +105,6 @@ theorem pullbackTopFormDivisor_pointBlowup (hD : D.IsEffectiveCartier)
     abel
   refine ⟨hT, hRam, hS, hdiv, fun x hx ↦ ?_⟩
   have : IsRegular B := IsRegular.of_smooth (B ↘ Spec (.of k))
-  have hdimB := topologicalKrullDim_eq_of_smoothOfRelativeDimension (B ↘ Spec (.of k)) (n := 2)
-  have (y : B) : UniqueFactorizationMonoid ((B).presheaf.stalk y) :=
-    IsRegular.uniqueFactorizationMonoid_stalk y
-      (WithBot.coe_le_coe.mp ((coheight_le_topologicalKrullDim y).trans hdimB.le))
   have : IsIntegral (E).subscheme := by
     rw [← X.ker_fromSpecResidueField_eq_vanishingIdeal]
     exact (isExceptionalCurveOfFirstKind_comap_blowupToBase_of_closedPoint p hp hdim)

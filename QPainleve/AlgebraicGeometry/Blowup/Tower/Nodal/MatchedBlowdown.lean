@@ -75,7 +75,8 @@ private theorem isExceptionalCurveOfFirstKind_of_boundaryPrime_match
     σ hσ
   rw [hcanD, hcanF] at hanti
   have hK : e (Additive.ofMul K(k, X)) = Additive.ofMul K(k, Z) := by
-    simpa only [ofMul_inv, map_neg, neg_inj, LinearMap.toAddMonoidHom_coe, LinearEquiv.coe_coe,
+    simpa only [ofMul_inv, map_neg, neg_inj, LinearMap.toAddMonoidHom_coe,
+      LinearEquiv.coe_toLinearMap,
       LinearMap.BilinForm.IsometryEquiv.coe_toLinearEquiv] using hanti
   have htestD := isExceptionalCurveOfFirstKind_iff_primeDivisorClass k (D.boundaryPrimeEmbedding p)
   have htestF :=

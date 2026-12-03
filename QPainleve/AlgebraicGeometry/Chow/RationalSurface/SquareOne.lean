@@ -18,7 +18,6 @@ import QPainleve.AlgebraicGeometry.IntersectionNumber.Ample
 import QPainleve.AlgebraicGeometry.IntersectionNumber.GlobalGeneration
 import QPainleve.AlgebraicGeometry.Morphisms.Finite
 import TauCeti.AlgebraicGeometry.Cohomology.Genus
-import TauCeti.AlgebraicGeometry.Curves.ProjectiveLine
 
 /-!
 # The square-one branch of the minimal rational surface classification
@@ -70,7 +69,7 @@ private theorem isAmple_of_self_pos_of_integral_members
   refine ((LineBundleClass.mk L).isAmple_iff_self_pos_and_intersectionNumber_pos).mpr
     ⟨hpos, fun {C} _ _ i _ hi ↦ ?_⟩
   have : i.IsOver S := ⟨hi.symm⟩
-  have hnn := hnef.intersectionNumber_nonneg i hi
+  have hnn := hnef.intersectionNumber_nonneg i hi (Scheme.IsCurveOver.topologicalKrullDim_eq_one k)
   by_contra! hn
   obtain ⟨s, hs, hzero⟩ :=
     L.exists_nonzero_section_of_intersectionNumber_eq_zero hnum i (le_antisymm hn hnn)

@@ -413,18 +413,12 @@ private theorem exists_smoothPoint_and_isEffectiveCartier_comap_of_stalkOrder_eq
         (↑(1 : ℕ∞) : WithBot ℕ∞) + (1 : ℕ) := hdimq.trans (by decide)
     exact le_antisymm ((ENat.WithBot.add_le_add_natCast_right_iff (c := 1)).mp hdimq'.le)
       ((ENat.WithBot.add_le_add_natCast_right_iff (c := 1)).mp hdimq'.ge)
-  have hdimD := hD.topologicalKrullDim_subscheme_le (d := 1) (by simpa using
-    (topologicalKrullDim_eq_of_smoothOfRelativeDimension (base[k,X]) (n := 2)).le)
   have : IsRegular V.toScheme := IsRegular.of_smooth (V.ι ≫ f)
   have hV : (J.comap V.ι).IsEffectiveCartier := by
     dsimp only [J]
     rw [← (show V.ι q' = q from rfl), Scheme.ker_fromSpecResidueField_eq_vanishingIdeal,
       comap_vanishingIdeal_closure_singleton_apply]
-    exact isEffectiveCartier_vanishingIdeal_closure_singleton_of_isRegular
-      (fun x ↦ by
-        rw [← coheight_eq_of_isOpenImmersion V.ι]
-        exact (WithBot.coe_le_coe.mp ((TauCeti.coheight_le_topologicalKrullDim (V.ι x)).trans
-          hdimD)).trans (by decide))
+    exact isEffectiveCartier_vanishingIdeal_closure_singleton
       ((coheight_eq_of_isOpenImmersion V.ι).symm.trans hqcodim)
   rw [hJ]
   refine (isEffectiveCartier_comap_iff_of_support_subset_isoLocus V.ι ?_).mp hV

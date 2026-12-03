@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.RelativeProj.ProjectiveLineCharts
 public import TauCeti.AlgebraicGeometry.IntersectionNumber.Basic
-public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver
+public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 
 import Mathlib.CategoryTheory.Preadditive.AdditiveFunctor
 import QPainleve.AlgebraicGeometry.RelativeProj.CoordinateFibers

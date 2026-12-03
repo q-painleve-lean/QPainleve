@@ -199,7 +199,7 @@ private theorem ambientQuotientMap_mk (x : W) :
     ambientQuotientMap (D := D) hB hprim
       ((N).radicalQuotientMap (ofIntegralForm.carrierEquiv (B.restrict W) (hB.restrict W) x)) =
       (M).mkQ x := by
-  simp only [ambientQuotientMap, LinearMap.comp_apply, LinearEquiv.coe_coe,
+  simp only [ambientQuotientMap, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
     ← BilinForm.IsSymm.orthogonalQuotientIsometryRadicalQuotient_mk hB hprim,
     ← BilinForm.IsometryEquiv.coe_toLinearEquiv, LinearEquiv.symm_apply_apply,
     Submodule.mapQ_apply, Submodule.subtype_apply, mkQ_apply]

@@ -185,17 +185,17 @@ theorem finrank_picard_add_canonical_square_of_isRationalOver :
 
 /-- The integral Picard intersection pairing of a smooth projective rational surface is
 perfect. -/
-theorem isPerfPair_classIntersectionBilinForm_of_isRationalOver :
+theorem isPerfPair_classIntersectionForm_of_isRationalOver :
     let : Smooth f := smooth₂
     let : IsIntegral X := rational.isIntegral_of_smooth
     let : ∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x) :=
       (f).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
-    (classIntersectionBilinForm k dim₂).IsPerfPair := by
+    (classIntersectionForm k dim₂.le).IsPerfPair := by
   intro _ _ _
   obtain ⟨_, _, _, _, _, _, e, hT, hU, he⟩ :=
     X.exists_common_pointBlowup_resolution_projectivePlane k
-  exact (isPerfPair_classIntersectionBilinForm_iff_of_common_resolution k hT hU e he).mpr
-    (isPerfPair_classIntersectionBilinForm_projectivePlane k)
+  exact (isPerfPair_classIntersectionForm_iff_of_common_resolution k hT hU e he).mpr
+    (isPerfPair_classIntersectionForm_projectivePlane k)
 
 /-- The Picard intersection form of a smooth projective rational surface
 is a perfect pairing. -/
@@ -203,10 +203,10 @@ theorem isPerfPair_intersectionBilinForm_of_isRationalOver [IsIntegral X] :
     (intersectionBilinForm k X).IsPerfPair := by
   let : IsNoetherian X := isNoetherian_of_finiteType f
   let := (f).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
-  have hform : intersectionBilinForm k X = classIntersectionBilinForm k dim₂ := by
+  have hform : intersectionBilinForm k X = classIntersectionForm k dim₂.le := by
     ext x y
-    simp only [intersectionBilinForm_apply, classIntersectionBilinForm_apply]
-  exact hform ▸ isPerfPair_classIntersectionBilinForm_of_isRationalOver k X
+    simp only [intersectionBilinForm_apply, classIntersectionForm_apply]
+  exact hform ▸ isPerfPair_classIntersectionForm_of_isRationalOver k X
 
 /-- The canonical class of a smooth projective rational surface is characteristic for
 the integral Picard form. -/
@@ -215,11 +215,11 @@ theorem isCharacteristic_canonicalBundle_of_isRationalOver :
     let : IsIntegral X := rational.isIntegral_of_smooth
     let : ∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x) :=
       (f).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
-    (classIntersectionBilinForm k dim₂).IsCharacteristic (Additive.ofMul K[X]) := by
+    (classIntersectionForm k dim₂.le).IsCharacteristic (Additive.ofMul K[X]) := by
   intro _ _ _
   rw [LinearMap.BilinForm.isCharacteristic_iff]
   intro a
-  rw [classIntersectionBilinForm_apply, classIntersectionBilinForm_apply, toMul_ofMul,
+  rw [classIntersectionForm_apply, classIntersectionForm_apply, toMul_ofMul,
     classIntersectionNumber_comm K[X] a.toMul]
   have h := eulerCharBelow_eq_riemannRoch_of_isRationalOver k a.toMul
   exact ⟨1 - eulerCharBelow k a.toMul 3, by omega⟩

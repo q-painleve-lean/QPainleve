@@ -6,8 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.IntersectionNumber.ExceptionalCurve.Basic
-public import TauCeti.AlgebraicGeometry.LineBundle.Power
-public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver
+public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 
 import QPainleve.AlgebraicGeometry.Cohomology.SerreVanishing
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.GlobalGeneration
@@ -58,7 +57,7 @@ theorem IsEffectiveCartier.intersectionNumber_tensorPow_dual_of_degree
       (LineBundleClass.mk hE.toInvertibleSheaf) = 1)
     (L : InvertibleSheaf X) (n : ℕ) :
     intersectionNumber κ (e.hom ≫ E.subschemeι)
-      (LineBundleClass.mk (L.tensorProduct (hE.toInvertibleSheaf.dual.tensorPow n))) =
+      (LineBundleClass.mk (L.tensorProduct (TauCeti.tensorPow hE.toInvertibleSheaf.dual n))) =
         intersectionNumber κ (e.hom ≫ E.subschemeι) (LineBundleClass.mk L) - n := by
   rw [mk_tensorProduct, mk_tensorPow, ← inv_mk, intersectionNumber_mul_of_isIntegral,
     intersectionNumber_pow_of_isIntegral, intersectionNumber_inv_of_isIntegral, hdeg]
@@ -75,8 +74,9 @@ theorem IsEffectiveCartier.subsingleton_cohomology_one_tensorPow_dual_of_le
     (L : InvertibleSheaf X) (hL : Subsingleton (Cohomology L.obj 1))
     (n : ℕ) (hn : (n : ℤ) ≤
       intersectionNumber κ (e.hom ≫ E.subschemeι) (LineBundleClass.mk L) + 1) :
-    Subsingleton (Cohomology (L.tensorProduct (hE.toInvertibleSheaf.dual.tensorPow n)).obj 1) := by
-  let M (j : ℕ) := L.tensorProduct (InvertibleSheaf.tensorPow hE.toInvertibleSheaf.dual j)
+    Subsingleton
+      (Cohomology (L.tensorProduct (TauCeti.tensorPow hE.toInvertibleSheaf.dual n)).obj 1) := by
+  let M (j : ℕ) := L.tensorProduct (TauCeti.tensorPow hE.toInvertibleSheaf.dual j)
   induction n with
   | zero =>
     have h : LineBundleClass.mk (M 0) = LineBundleClass.mk L := by simp [M, mk_tensorProduct]
@@ -104,7 +104,7 @@ private theorem exists_section_of_degree_zero
     (hdeg : intersectionNumber κ (e.hom ≫ E.subschemeι)
       (LineBundleClass.mk hE.toInvertibleSheaf) = 1)
     (hL : Subsingleton (Cohomology L.obj 1)) (hnpos : 0 < n) :
-    let M := L.tensorProduct (InvertibleSheaf.tensorPow hE.toInvertibleSheaf.dual n)
+    let M := L.tensorProduct (TauCeti.tensorPow hE.toInvertibleSheaf.dual n)
     ∃ s : Γ(M.obj, ⊤), (E.support : Set X) ⊆ M.obj.nonvanishingLocus s := by
   intro M
   let N := (InvertibleSheaf.pullback E.subschemeι).obj M
@@ -124,7 +124,8 @@ private theorem exists_section_of_degree_zero
       ((nonvanishingLocus_unit (1 : Γ(E.subscheme, ⊤))).trans (E.subscheme.basicOpen_one))
   have hn' : n - 1 + 1 = n := Nat.sub_add_cancel hnpos
   have α :
-      M.obj ⊗ E.sheaf ≅ (L.tensorProduct (hE.toInvertibleSheaf.dual.tensorPow (n - 1))).obj := by
+      M.obj ⊗ E.sheaf ≅
+        (L.tensorProduct (TauCeti.tensorPow hE.toInvertibleSheaf.dual (n - 1))).obj := by
     simpa only [hn', M] using hE.tensorProductTensorPowSuccIdealIso L (n - 1)
   have hvan := hE.subsingleton_cohomology_one_tensorPow_dual_of_le e hdeg L hL (n - 1)
     (by omega)
@@ -146,13 +147,13 @@ private theorem exists_twist_sections_covering_exceptional
       (LineBundleClass.mk hE.toInvertibleSheaf) = 1)
     (hL : Subsingleton (Cohomology L.obj 1))
     (hd : (n : ℤ) = intersectionNumber κ (e.hom ≫ E.subschemeι) (LineBundleClass.mk L)) :
-    let M := L.tensorProduct (hE.toInvertibleSheaf.dual.tensorPow n)
+    let M := L.tensorProduct (TauCeti.tensorPow hE.toInvertibleSheaf.dual n)
     let N := hE.toInvertibleSheaf.tensorProduct M
     ∃ (ι : Type u) (_ : Finite ι) (t : ι → Γ(N.obj, ⊤)),
       ∀ x ∈ E.support, ∃ j, x ∈ N.obj.nonvanishingLocus (t j) := by
   classical
   intro M N
-  let A (j : ℕ) := L.tensorProduct (hE.toInvertibleSheaf.dual.tensorPow j)
+  let A (j : ℕ) := L.tensorProduct (TauCeti.tensorPow hE.toInvertibleSheaf.dual j)
   have hn₁ : n - 1 + 1 = n := by omega
   have hn₂ : n - 2 + 1 = n - 1 := by omega
   let α : N.obj ≅ (A (n - 1)).obj := (M.idealTwistIso hE) ≪≫
@@ -303,19 +304,17 @@ private theorem exists_projective_morphism_contracting_exceptional_curve_aux
     exact (projectiveLine.nonempty_iso_twistingSheaf_iff κ _ 1).mp he
   obtain ⟨A, hA⟩ := X.exists_isAmple_of_isProjectiveOver k
   obtain ⟨H, rfl⟩ := LineBundleClass.mk_surjective A
-  let H₂ := H.tensorPow 2
+  let H₂ := (TauCeti.tensorPow H 2)
   have hH₂ : (LineBundleClass.mk H₂).IsAmple := by
     dsimp only [H₂]
     rw [mk_tensorPow]
     exact hA.pow (by decide)
   obtain ⟨m, hm, hvan, ι, _, t, ht, hta⟩ :=
     (X ↘ Spec (.of k)).exists_tensorPow_affine_cover_and_subsingleton_cohomology_one H₂ hH₂
-  let L := H₂.tensorPow m
+  let L := (TauCeti.tensorPow H₂ m)
   let d := intersectionNumber κ i (LineBundleClass.mk L)
   have hd₂ : 2 ≤ d := by
-    have hpos := (hA.pullback_of_isAffineHom i).eulerDegree_pos (k := κ)
-    have hpos' : 0 < intersectionNumber κ i (LineBundleClass.mk H) := by
-      simpa only [intersectionNumber_def] using hpos
+    have hpos := hA.intersectionNumber_pos (k := κ) i
     dsimp only [d, L, H₂]
     rw [mk_tensorPow, mk_tensorPow, ← pow_mul, intersectionNumber_pow_of_isIntegral]
     push_cast
@@ -324,7 +323,7 @@ private theorem exists_projective_morphism_contracting_exceptional_curve_aux
   let n := d.toNat
   have hn : (n : ℤ) = d := Int.toNat_of_nonneg (by omega)
   have hnpos : 0 < n := by omega
-  let M := L.tensorProduct (InvertibleSheaf.tensorPow h.toInvertibleSheaf.dual n)
+  let M := L.tensorProduct (TauCeti.tensorPow h.toInvertibleSheaf.dual n)
   obtain ⟨a, ha⟩ := exists_section_of_degree_zero h e L n hn hd hvan hnpos
   obtain ⟨s, hs⟩ := h.exists_twisted_sections L t hta hnpos
   have hcover (x : X) : x ∉ E.support ↔ ∃ j, x ∈ M.obj.nonvanishingLocus (s j) := by

@@ -10,7 +10,6 @@ public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.Ample
 public import TauCeti.AlgebraicGeometry.Modules.Pullback.Sections
 import QPainleve.AlgebraicGeometry.LineBundle.Pullback
 import QPainleve.AlgebraicGeometry.LineBundle.Frame
-import TauCeti.RingTheory.MvPolynomial.Homogeneous
 import TauCeti.AlgebraicGeometry.Restrict
 
 /-!

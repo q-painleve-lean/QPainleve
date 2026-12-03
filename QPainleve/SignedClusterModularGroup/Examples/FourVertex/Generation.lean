@@ -183,7 +183,7 @@ private theorem swapRulings_apply_exceptional (p : Equiv.Perm (Fin 8)) (x : L) (
 
 private theorem swapRulings_isometry (p : Equiv.Perm (Fin 8)) :
     swapRulings p ∈ intersectionForm.isometryGroup := by
-  apply BilinForm.mem_isometryGroup_iff.mpr
+  apply LinearMap.mem_isometryGroup_iff.mpr
   intro x y
   have h₀ (z : L) : swapRulings p z 0 = z 1 := rfl
   have h₁ (z : L) : swapRulings p z 1 = z 0 := rfl
@@ -259,7 +259,7 @@ private theorem orthogonalRootReflection_boundaryClass (j : ZMod 8) :
   rw [orthogonalRootReflection_apply, intersectionForm_isSymm.eq, h, zero_smul, add_zero]
 
 private def rootReflectionRotation : G :=
-  ⟨⟨orthogonalRootReflection, BilinForm.mem_isometryGroup_iff.mpr
+  ⟨⟨orthogonalRootReflection, LinearMap.mem_isometryGroup_iff.mpr
     (IsReflective.isOrthogonal_reflection intersectionForm orthogonalRoot_reflective
       (BilinForm.isSymm_iff.mp intersectionForm_isSymm))⟩,
     (mem_boundaryRotationGroup_iff _ _).mpr ⟨0, by

@@ -53,7 +53,7 @@ theorem Chow.classIntersectionNumber_pullback_of_isIso (a b : LineBundleClass Y)
 
 namespace Chow
 
-variable [Infinite k] [IsIntegral X] [IsIntegral Y] [X.IsProjectiveOver k] [Y.IsProjectiveOver k]
+variable [IsIntegral X] [IsIntegral Y] [X.IsProjectiveOver k] [Y.IsProjectiveOver k]
   [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]
   [SmoothOfRelativeDimension 2 (Y ↘ Spec (.of k))]
   (e : X ≅ Y) [e.hom.IsOver (Spec (.of k))]

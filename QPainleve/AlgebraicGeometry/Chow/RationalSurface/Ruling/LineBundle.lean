@@ -71,14 +71,14 @@ theorem isPrimitive_of_selfIntersection_eq_zero_of_projectiveLine
   have hadj := I.subschemeι.two_mul_genus_sub_two_eq_intersection_of_isRationalOver k
   dsimp only at hadj
   rw [mk_toInvertibleSheaf_congr _ hI I.ker_subschemeι, hI₂, hgen] at hadj
-  let Q := Chow.classIntersectionBilinForm k
-    (topologicalKrullDim_eq_of_smoothOfRelativeDimension (X ↘ S) (n := 2))
+  let Q := Chow.classIntersectionForm k
+    (topologicalKrullDim_eq_of_smoothOfRelativeDimension (X ↘ S) (n := 2).le)
   let F := Additive.ofMul (A(hI))
   let K := Additive.ofMul (LineBundleClass.mk (canonicalBundle k X 2))
   have hFF : Q F F = 0 := by
-    simpa only [Q, F, Chow.classIntersectionBilinForm_apply, toMul_ofMul] using hI₂
+    simpa only [Q, F, Chow.classIntersectionForm_apply, toMul_ofMul] using hI₂
   have hKF : Q K F = -2 := by
-    simp only [Q, K, F, Chow.classIntersectionBilinForm_apply, toMul_ofMul,
+    simp only [Q, K, F, Chow.classIntersectionForm_apply, toMul_ofMul,
       Chow.classIntersectionNumber_comm (LineBundleClass.mk (canonicalBundle k X 2))]
     omega
   have hchar : Q.IsCharacteristic K := Chow.isCharacteristic_canonicalBundle_of_isRationalOver k X
@@ -96,8 +96,8 @@ theorem exists_line_bundle_classIntersectionNumber_eq_one_of_projectiveLine
   have : ∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x) :=
     (X ↘ S).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
   have hX := topologicalKrullDim_eq_of_smoothOfRelativeDimension (X ↘ S) (n := 2)
-  let Q := Chow.classIntersectionBilinForm k hX
-  have : Q.IsPerfPair := Chow.isPerfPair_classIntersectionBilinForm_of_isRationalOver k X
+  let Q := Chow.classIntersectionForm k hX.le
+  have : Q.IsPerfPair := Chow.isPerfPair_classIntersectionForm_of_isRationalOver k X
   obtain ⟨φ, hφ⟩ := TauCeti.isPrimitive_def.mp
     (hI.isPrimitive_of_selfIntersection_eq_zero_of_projectiveLine e hI₂)
   let a := Q.toPerfPair.symm φ
@@ -105,7 +105,7 @@ theorem exists_line_bundle_classIntersectionNumber_eq_one_of_projectiveLine
   refine ⟨L, ?_⟩
   have h : Q a (Additive.ofMul (A(hI))) = 1 :=
     (DFunLike.congr_fun (Q.apply_symm_toPerfPair_self φ) _).trans hφ
-  simpa only [Q, Chow.classIntersectionBilinForm_apply, toMul_ofMul, ← hL] using h
+  simpa only [Q, Chow.classIntersectionForm_apply, toMul_ofMul, ← hL] using h
 
 include hRat in
 /-- On a smooth projective rational surface, a square-zero projective-line divisor
@@ -120,7 +120,7 @@ theorem exists_line_bundle_of_fiber_degree_one (hI : I.IsEffectiveCartier)
         Nonempty (((InvertibleSheaf.pullback (e'.hom ≫ J.subschemeι)).obj L).obj ≅
           Proj.twistingSheaf 𝒜 1) ∧
         ∀ᶠ n : ℕ in atTop, Function.Surjective (J.subschemeι.pullbackSectionsLE
-          (L.tensorProduct (L[hJ].dual.tensorPow n)).obj ⊤ ⊤ (by simp)) := by
+          (L.tensorProduct (TauCeti.tensorPow L[hJ].dual n)).obj ⊤ ⊤ (by simp)) := by
   have : Smooth (X ↘ S) := SmoothOfRelativeDimension.smooth 2 _
   have : IsIntegral X := hRat.isIntegral_of_smooth
   have : ∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x) :=

@@ -217,7 +217,7 @@ theorem centerIso_hom_comp_chargeRestriction (h : B.matrix.mulVecLin.ker = K) (w
   congr 1
   ext x : 1
   simp only [AddMonoidHom.comp_apply, LinearMap.toAddMonoidHom_coe, Submodule.subtype_apply,
-    AddEquiv.coe_toAddMonoidHom, LinearEquiv.coe_coe]
+    AddEquiv.coe_toAddMonoidHom, LinearEquiv.coe_toLinearMap]
   rw [LinearEquiv.trans_apply, Path.coe_chargeKernelEquiv_apply, LinearEquiv.coe_ofEq_apply]
   exact LinearEquiv.coe_addEquiv_apply _ _
 

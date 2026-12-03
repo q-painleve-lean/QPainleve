@@ -115,7 +115,7 @@ private theorem mem_range_of_mem_cremonaIsometryGroup {g : (B(k, X)).isometryGro
       hroot hgram hg hn
     have hpair (i j : ZMod n) : B(k, X) (A(p) (σ i)) (A(p) (σ j)) = B(k, X) (A(p) i) (A(p) j) := by
       rw [← hσ i, ← hσ j]
-      exact LinearMap.BilinForm.mem_isometryGroup_iff.mp g.property _ _
+      exact LinearMap.mem_isometryGroup_iff.mp g.property _ _
     obtain ⟨η, a, ha⟩ := exists_signedShift_of_preserves_cycle_gram B(k, X) A(p) hgram σ hpair hn
     exact ⟨⟨(g, η), (mem_signedBoundaryIsometryGroup_iff B(k, X) A(p)).mpr
       ⟨a, fun j ↦ (hσ j).trans (congrArg A(p) (ha j))⟩⟩, by simp⟩

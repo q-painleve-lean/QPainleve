@@ -13,7 +13,7 @@ import QPainleve.RingTheory.FittingIdeal.ExteriorPower
 import Mathlib.Algebra.Category.ModuleCat.Kernels
 import TauCeti.AlgebraicGeometry.IdealSheaf.Affine
 import TauCeti.AlgebraicGeometry.IdealSheaf.Comap
-import TauCeti.AlgebraicGeometry.Modules.ExteriorPower.Pullback.Quasicoherent
+import TauCeti.AlgebraicGeometry.Modules.ExteriorPower.Pullback.Basic
 import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Cokernels
 import TauCeti.AlgebraicGeometry.VectorBundle.Affine.Basic
 

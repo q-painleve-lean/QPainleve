@@ -44,7 +44,7 @@ variable (k : Type u) [Field k] {X : Scheme.{u}}
 local notation "cl" => Scheme.CartierDivisor.weilToLineBundleClassHom X
 local notation "primeClass" => (LineBundleClass.primeDivisorClass (X := X))
 
-variable [Infinite k] [X.IsProjectiveOver k]
+variable [X.IsProjectiveOver k]
 
 private theorem intersection_mulVec_eq_zero (hX : topologicalKrullDim X = 2)
     (D E : SchemeWeilDivisor X) (hED : E.support ⊆ D.support)
@@ -58,6 +58,8 @@ private theorem intersection_mulVec_eq_zero (hX : topologicalKrullDim X = 2)
     ← Finset.sum_coe_sort] at hp
   simpa only [Matrix.mulVec, dotProduct, Pi.zero_apply, primeIntersectionMatrix_apply, mul_comm]
     using hp
+
+variable [Infinite k]
 
 private theorem intersection_connected (hX : topologicalKrullDim X = 2)
     (D : SchemeWeilDivisor X) (hD : 0 ≤ D)
@@ -89,40 +91,34 @@ private theorem intersection_connected (hX : topologicalKrullDim X = 2)
   · have hne : (a : CodimensionOnePoint X) ≠ b := fun h' ↦ h (Subtype.ext h')
     exact .single ⟨h, (classIntersectionNumber_primeDivisorClass_pos_iff k hX.le hne).mpr hab⟩
 
-private theorem exists_rat_smul_of_intersection_mulVec_eq_zero
+private theorem mul_eq_mul_of_intersection_mulVec_eq_zero
     (hX : topologicalKrullDim X = 2) {D : SchemeWeilDivisor X}
     (hD : 0 ≤ D) (hconnected : IsPreconnected ((D.idealSheaf hD).support : Set X))
     (hnef : LineBundleClass.IsNef k (X ↘ Spec (.of k)) (cl D).toMul)
     (hzero : classIntersectionNumber k X (cl D).toMul (cl D).toMul = 0)
     {w : D.support → ℤ}
     (hw : primeIntersectionMatrix k (Subtype.val : D.support → CodimensionOnePoint X) *ᵥ w = 0) :
-    ∃ c : ℚ, ∀ p : D.support, (w p : ℚ) = c * D p := by
-  let B := primeIntersectionMatrix k (Subtype.val : D.support → CodimensionOnePoint X)
-  let A := B.map (Int.castRingHom ℚ)
+    ∀ p q : D.support, D q * w p = D p * w q := by
+  let A := primeIntersectionMatrix k (Subtype.val : D.support → CodimensionOnePoint X)
   have hsymm : A.IsSymm := by
     ext a b
-    simp only [transpose_apply, map_apply, A, B, primeIntersectionMatrix_apply,
+    simp only [transpose_apply, A, primeIntersectionMatrix_apply,
       classIntersectionNumber_comm (k := k) (primeClass (b : CodimensionOnePoint X))]
-  have hnonneg (a b : D.support) (hab : a ≠ b) : 0 ≤ A a b :=
-    Int.cast_nonneg (by
-      simpa only [B, primeIntersectionMatrix_apply] using
-        classIntersectionNumber_primeDivisorClass_nonneg_of_ne k hX (fun h ↦ hab (Subtype.ext h)))
-  have hconn (a b : D.support) : Relation.ReflTransGen (fun i j ↦ i ≠ j ∧ 0 < A i j) a b :=
-    (intersection_connected k hX D hD hconnected a b).lift id fun _ _ h ↦
-      ⟨h.1, Int.cast_pos.mpr (by simpa only [id_eq, B, primeIntersectionMatrix_apply] using h.2)⟩
-  have hm (p : D.support) : 0 < (D p : ℚ) :=
-    Int.cast_pos.mpr ((hD p).lt_of_ne (Finsupp.mem_support_iff.mp p.property).symm)
-  have hcast {v : D.support → ℤ} (hv : B *ᵥ v = 0) :
-      A *ᵥ (fun p ↦ (v p : ℚ)) = 0 := by
-    funext p
-    have he := (Int.castRingHom ℚ).map_mulVec B v p
-    rw [hv, Pi.zero_apply, map_zero] at he
-    exact he.symm
-  have hBm := intersection_mulVec_eq_zero k hX D D subset_rfl
-    ((classIntersectionNumber_weilToLineBundleClassHom_self_eq_zero_iff k hX hD hnef).mp hzero)
-  obtain ⟨c, hc⟩ := (Matrix.dotProduct_mulVec_eq_zero_iff_of_mulVec_eq_zero
-    hsymm hnonneg hconn hm (hcast hBm) _).mp (by rw [hcast hw, dotProduct_zero])
-  exact ⟨c, congrFun hc⟩
+  have hnonneg (a b : D.support) (hab : a ≠ b) : 0 ≤ A a b := by
+    simpa only [A, primeIntersectionMatrix_apply] using
+      classIntersectionNumber_primeDivisorClass_nonneg_of_ne k hX (fun h ↦ hab (Subtype.ext h))
+  have hconn (a b : D.support) : Relation.ReflTransGen (fun i j ↦ i ≠ j ∧ 0 < A i j) a b := by
+    simpa only [A, primeIntersectionMatrix_apply] using
+      intersection_connected k hX D hD hconnected a b
+  have hm (p : D.support) : 0 < D p :=
+    (hD p).lt_of_ne (Finsupp.mem_support_iff.mp p.property).symm
+  have hAm : A *ᵥ (fun p : D.support ↦ D p) = 0 :=
+    intersection_mulVec_eq_zero k hX D D subset_rfl
+      ((classIntersectionNumber_weilToLineBundleClassHom_self_eq_zero_iff k hX hD hnef).mp hzero)
+  have hmA : (fun p : D.support ↦ D p) ᵥ* A = 0 := by
+    rw [← hsymm.eq, Matrix.vecMul_transpose, hAm]
+  have hquad : w ⬝ᵥ A *ᵥ w = 0 := by rw [show A *ᵥ w = 0 from hw, dotProduct_zero]
+  exact (Matrix.dotProduct_mulVec_eq_zero_iff_of_mulVec_eq_zero hnonneg hconn hm hAm hmA w).mp hquad
 
 /-- Let `D` be a nef effective divisor of square zero with preconnected support.
 Any Weil divisor `E` supported on `D` that is orthogonal to its prime components
@@ -145,13 +141,9 @@ theorem mul_coeff_eq_mul_coeff_of_orthogonal_of_nef_square_zero
   case neg =>
     have hqE : q ∉ E.support := fun h ↦ hq (hED h)
     simp [Finsupp.notMem_support_iff.mp hq, Finsupp.notMem_support_iff.mp hqE]
-  obtain ⟨c, hc⟩ := exists_rat_smul_of_intersection_mulVec_eq_zero k hX hD hconnected hnef hzero
-    (intersection_mulVec_eq_zero k hX D E hED hE)
-  have hp' := hc ⟨p, hp⟩
-  have hq' := hc ⟨q, hq⟩
-  exact_mod_cast (show (D p : ℚ) * E q = (E p : ℚ) * D q by
-    rw [show (E p : ℚ) = c * D p from hp', show (E q : ℚ) = c * D q from hq']
-    ring)
+  have hpair := mul_eq_mul_of_intersection_mulVec_eq_zero k hX hD hconnected hnef hzero
+    (intersection_mulVec_eq_zero k hX D E hED hE) ⟨q, hq⟩ ⟨p, hp⟩
+  simpa only [mul_comm (D q) (E p)] using hpair
 
 /-- In any numbering of the prime components of a connected effective nef divisor
 of square zero, its coefficient vector generates the full integral kernel of the
@@ -177,13 +169,11 @@ theorem ker_primeIntersectionMatrix_eq_span_of_nef_square_zero
   rw [LinearMap.mem_ker, Matrix.mulVecLin_apply, hmul, Submodule.mem_span_singleton]
   constructor
   · intro hw
-    obtain ⟨c, hc⟩ :=
-      exists_rat_smul_of_intersection_mulVec_eq_zero k hX hD hconnected hnef hzero hw
-    have hcp : (w (e.symm p) : ℚ) = c := by simpa [hp] using hc p
     refine ⟨w (e.symm p), funext fun i ↦ ?_⟩
-    exact_mod_cast (show (w (e.symm p) : ℚ) * D (e i) = w i by
-      rw [hcp]
-      simpa using (hc (e i)).symm)
+    have hpair := mul_eq_mul_of_intersection_mulVec_eq_zero k hX hD hconnected hnef hzero hw
+      p (e i)
+    simpa only [hp, one_mul, Function.comp_apply, Equiv.symm_apply_apply, Pi.smul_apply,
+      smul_eq_mul, mul_comm (D (e i))] using hpair
   · rintro ⟨a, rfl⟩
     have hv : (a • (fun i ↦ D (e i))) ∘ e.symm = a • (fun i : D.support ↦ D i) := by
       funext i

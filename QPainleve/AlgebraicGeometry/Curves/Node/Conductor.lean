@@ -126,7 +126,7 @@ private theorem conductor_comap_fromSpecStalk_eq_of_node
   have hq : J.ideal U ≤ q := by
     rw [IdealSheafData.mem_support_iff_of_mem hxU, Scheme.mem_zeroLocus_iff] at hx
     simpa only [U.property.mem_basicOpen_iff_notMem_primeIdealOf ⟨x, hxU⟩, not_not,
-      SetLike.mem_coe, ← IsConcreteLE.le_iff] using hx
+      SetLike.mem_coe, ← IsMemLE.le_iff_mem_imp_mem] using hx
   have hloc := conductor_comap_Spec_localization_eq_of_node hnodal U q hq e hstd
   let φ := CommRingCat.ofHom (algebraMap A (Localization.AtPrime q))
   let := X.presheaf.algebra_section_stalk ⟨x, hxU⟩

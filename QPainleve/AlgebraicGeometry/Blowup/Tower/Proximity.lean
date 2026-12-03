@@ -7,7 +7,6 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.PlaneResolution
 public import QPainleve.AlgebraicGeometry.IntersectionNumber.Nef
-public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver
 
 import QPainleve.AlgebraicGeometry.Blowup.Exceptional.FirstKind
 import QPainleve.AlgebraicGeometry.Blowup.Tower.CurveIntersection
@@ -102,7 +101,9 @@ theorem sum_first_base_orders_le_exceptional_order {p : X} (hp : IsClosed ({p} :
       X.support_ker_fromSpecResidueField_of_isClosed hp, Set.mem_singleton_iff]
     exact hj'
   have hbound := hU.sum_first_base_orders_le_curve_intersection E.subschemeι (I.blowup ↘ S)
-    rfl L m s hcenters (by rwa [hf])
+    rfl L m s hcenters (by
+      rw [hf]
+      exact hnef.isNefOnProperCurves)
   have hdeg : intersectionNumber k E.subschemeι L = m₀ := by
     have hsurf := topologicalKrullDim_eq_of_smoothOfRelativeDimension (I.blowup ↘ S) (n := 2)
     rw [← Chow.classIntersectionNumber_eq_intersectionNumber_subschemeι k hsurf.le

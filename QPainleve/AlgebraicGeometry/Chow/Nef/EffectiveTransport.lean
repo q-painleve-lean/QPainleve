@@ -154,7 +154,7 @@ private theorem effective_image_of_prime_of_self_nonneg
   have hKneg : B(Y) h' K(Y) ≤ 0 := by
     simpa only [← hflip, inv_inv] using neg_nonpos.mpr hKpos
   have hneg : B(Y) h' (K(Y) * a⁻¹) < 0 := by
-    rw [classIntersectionNumber_mul_right k hY, hflip]
+    rw [classIntersectionNumber_mul_right k hY.le, hflip]
     omega
   obtain ⟨I, hI, hIa⟩ :=
     exists_effectiveCartier_of_eulerCharBelow_pos_of_intersection_canonical_mul_inv_neg k
