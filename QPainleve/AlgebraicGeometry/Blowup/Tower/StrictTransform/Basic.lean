@@ -5,14 +5,16 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.AlgebraicGeometry.Blowup.Integral
+public import QPainleve.AlgebraicGeometry.Blowup.Smooth
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Picard
 public import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Residual
+public import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 public import QPainleve.AlgebraicGeometry.Morphisms.Smooth.Factorial
 public import TauCeti.AlgebraicGeometry.CartierDivisor.Excision
 
 import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Reduced
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Stalk
-import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import TauCeti.AlgebraicGeometry.Morphisms.Smooth.Regular
 import TauCeti.AlgebraicGeometry.ResidueField
 
@@ -207,22 +209,24 @@ theorem picardHom_primeDivisorClass_pointBlowup
     letI : ∀ y : X, UniqueFactorizationMonoid (X.presheaf.stalk y) :=
       f.uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
     letI : IsLocallyNoetherian (Iₚ).blowup := LocallyOfFiniteType.isLocallyNoetherian π
-    letI : IsIntegral (Iₚ).blowup := (IsClosedPointTower.nil.snoc p hp rfl).isIntegral
-      (f.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
-    letI : SmoothOfRelativeDimension 2 (π ≫ f) := by
-      simpa only [toBase_snoc, toBase_nil, Category.comp_id] using
-        (IsClosedPointTower.nil.snoc p hp rfl).smoothOfRelativeDimension f
+    let hI : Iₚ = vanishingIdeal (Closeds.mk (closure (Set.singleton p)) isClosed_closure) :=
+      X.ker_fromSpecResidueField_eq_vanishingIdeal p
+    letI : IsIntegral (Iₚ).blowup := hI ▸ isIntegral_blowup_closed_point f hp
+    letI : SmoothOfRelativeDimension 2 (π ≫ f) :=
+      hI ▸ smoothOfRelativeDimension_blowup_closed_point f hp
     letI : ∀ y : (Iₚ).blowup, UniqueFactorizationMonoid ((Iₚ).blowup.presheaf.stalk y) :=
       (π ≫ f).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
     (T).picardHom (Additive.ofMul (primeDivisorClass r), fun _ ↦
       -((P(r)).stalkOrder p).toNat) = Additive.ofMul (primeDivisorClass s) := by
+  dsimp only
   have ht : IsClosedPointTower X T := .snoc .nil p hp rfl
   let := f.uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
   have : IsLocallyNoetherian (Iₚ).blowup := LocallyOfFiniteType.isLocallyNoetherian π
-  have : IsIntegral (Iₚ).blowup := ht.isIntegral
-    (f.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
-  have : SmoothOfRelativeDimension 2 (π ≫ f) := by
-    simpa only [toBase_snoc, toBase_nil, Category.comp_id] using ht.smoothOfRelativeDimension f
+  have hI : Iₚ = vanishingIdeal (Closeds.mk (closure (Set.singleton p)) isClosed_closure) :=
+    X.ker_fromSpecResidueField_eq_vanishingIdeal p
+  have : IsIntegral (Iₚ).blowup := hI ▸ isIntegral_blowup_closed_point f hp
+  have : SmoothOfRelativeDimension 2 (π ≫ f) :=
+    hI ▸ smoothOfRelativeDimension_blowup_closed_point f hp
   let := (π ≫ f).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
   have hr := isEffectiveCartier_vanishingIdeal_closure_singleton r.property
   have hne : (r : X) ≠ p := by

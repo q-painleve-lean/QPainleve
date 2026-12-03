@@ -6,12 +6,12 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Point
+public import TauCeti.AlgebraicGeometry.Morphisms.Contraction
 
 import QPainleve.AlgebraicGeometry.Blowup.Descent
 import QPainleve.AlgebraicGeometry.Blowup.Point.Cohomology
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import TauCeti.AlgebraicGeometry.Descent.Contraction
-import TauCeti.AlgebraicGeometry.Morphisms.Contraction
 import TauCeti.AlgebraicGeometry.Morphisms.Epi
 import TauCeti.AlgebraicGeometry.Morphisms.Smooth.Regular
 
@@ -61,7 +61,9 @@ theorem isIso_app_toBase (U : X.Opens) : IsIso (T.toBase.app U) := by
     exact IsIso.comp_isIso' ih
       (Scheme.IdealSheafData.isIso_app_pointBlowup hp (hdim p hp) (R.toBase ⁻¹ᵁ U))
 
-private theorem isContraction_toBase : IsContraction T.toBase := by
+/-- The projection of a closed-point blowup tower of a smooth surface is a contraction,
+including when the base is disconnected. -/
+theorem isContraction_toBase : IsContraction T.toBase := by
   have : Smooth f := SmoothOfRelativeDimension.smooth 2 f
   have := LocallyOfFiniteType.isLocallyNoetherian f
   exact { toIsProper := T.isProper_toBase, isIso_app := hT.isIso_app_toBase f }

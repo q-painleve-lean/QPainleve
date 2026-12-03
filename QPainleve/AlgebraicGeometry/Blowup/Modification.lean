@@ -38,14 +38,13 @@ theorem isModification_blowupToBase_of_closedPoint [IsLocallyNoetherian X]
   have hn := X.nonempty_compl_support_ker_fromSpecResidueField hp
   simp only [Closeds.coe_compl, h, Closeds.coe_top, Set.compl_univ, Set.not_nonempty_empty] at hn
 
-/-- Blowing up the reduced ideal of a closed point of a nontrivial irreducible
-locally Noetherian scheme preserves birationality over the target of a morphism. -/
+/-- Blowing up a center with proper support on an irreducible locally Noetherian
+scheme preserves birationality over the target of a morphism. -/
 theorem birationalOver_blowupToBase_comp [IsLocallyNoetherian X] [IrreducibleSpace X]
-    [Nontrivial X] (I : X.IdealSheafData) {p : X}
-    (hp : IsClosed ({p} : Set X)) (hI : I = (X.fromSpecResidueField p).ker)
+    (I : X.IdealSheafData) (hI : I.support ≠ ⊤)
     {Z : Scheme.{u}} {g : X ⟶ Z} (hg : Scheme.BirationalOver g (𝟙 Z)) :
     Scheme.BirationalOver (I.blowupToBase ≫ g) (𝟙 Z) := by
-  have := I.isModification_blowupToBase_of_closedPoint hp hI
+  have := I.isModification_blowupToBase_of_irreducibleSpace hI
   obtain ⟨U, hU, hpre, _⟩ := IsModification.exists_isIso_morphismRestrict (f := I.blowupToBase)
   exact (I.blowupToBase.birationalOver_of_isIso_morphismRestrict g U hU hpre).trans hg
 
