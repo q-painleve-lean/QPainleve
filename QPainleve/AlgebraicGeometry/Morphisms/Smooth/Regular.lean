@@ -7,6 +7,7 @@ module
 
 public import Mathlib.RingTheory.RegularLocalRing.Defs
 public import TauCeti.AlgebraicGeometry.Morphisms.Smooth.Locus.Basic
+import TauCeti.AlgebraicGeometry.Morphisms.Smooth.Regular
 import TauCeti.AlgebraicGeometry.Morphisms.FiniteType.Basic
 import TauCeti.RingTheory.RegularLocalRing.Smooth
 
@@ -22,6 +23,15 @@ public section
 open CategoryTheory TopologicalSpace
 
 namespace AlgebraicGeometry.Scheme.Hom
+
+/-- A point of the smooth locus above a regular base has regular local ring. -/
+theorem isRegularLocalRing_stalk_of_mem_smoothLocus {X Y : Scheme.{u}} (f : X ⟶ Y)
+    [LocallyOfFinitePresentation f] [IsLocallyNoetherian Y]
+    [∀ y : Y, IsRegularLocalRing (Y.presheaf.stalk y)] {x : X} (hx : x ∈ f.smoothLocus) :
+    IsRegularLocalRing (X.presheaf.stalk x) :=
+  (TauCeti.AlgebraicGeometry.isRegularLocalRing_stalk_iff_of_isOpenImmersion
+    f.smoothLocus.ι ⟨x, hx⟩).mpr
+    (TauCeti.AlgebraicGeometry.isRegularLocalRing_stalk_of_smooth (f.smoothLocus.ι ≫ f) ⟨x, hx⟩)
 
 /-- A regular point of a scheme locally of finite presentation over a perfect field lies
 in the smooth locus of its structure morphism. -/
