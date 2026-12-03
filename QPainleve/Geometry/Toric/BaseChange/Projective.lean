@@ -69,8 +69,11 @@ theorem IsSubdivision.isProjectiveOver_iff (h : Ψ.IsSubdivision Φ)
 /-- The scheme of a complete regular rank-two fan is projective over the coefficient field. -/
 theorem isProjectiveOver_finiteFanScheme_of_isComplete {V : Type*} [AddCommGroup V] [Module ℝ V]
     {i : N →+ V} (Φ : Fan i)
-    (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : Basis (Fin 2) ℤ N) :
+    (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (hN : finrank ℤ N = 2) :
     (Φ.finiteFanScheme k).IsProjectiveOver k := by
+  let := Φ.lattice.free
+  let := Φ.lattice.finite
+  let b := Module.finBasisOfFinrankEq ℤ N hN
   let j := (TensorProduct.mk ℤ ℝ N 1).toAddMonoidHom
   have hj : IsIntegralLattice j := isIntegralLattice_iff.mpr
     ⟨Φ.lattice.free, Φ.lattice.finite, LinearEquiv.refl _ _, fun _ ↦ rfl⟩
@@ -88,7 +91,6 @@ theorem isProjectiveOver_finiteFanScheme_of_isComplete {V : Type*} [AddCommGroup
   let plane := projectiveSpace b Γ.lattice
   have hplane := isRegular_projectiveSpace b Γ.lattice
   have hcplane := isComplete_projectiveSpace b Γ.lattice
-  have hN := (finrank_eq_card_basis b).trans (Fintype.card_fin 2)
   obtain ⟨Ω, hΩΦ, hΩplane, hΩ⟩ :=
     (FanEquiv.refl plane).exists_common_regular_subdivision_of_complete hΓ hplane hcΓ hcplane b
   have hp : (plane.finiteFanScheme k).IsProjectiveOver k :=

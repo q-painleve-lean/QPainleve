@@ -84,6 +84,14 @@ theorem Fan.zeroConeChartι_def (Φ : Fan i) [Nonempty Φ.cones]
   unfold Fan.zeroConeChartι
   rfl
 
+/-- The zero-cone face map followed by an affine chart inclusion is the dense torus inclusion. -/
+@[reassoc (attr := simp)]
+theorem Fan.faceAffineChartMap_bot_comp_affineChartι (Φ : Fan i) [Nonempty Φ.cones] (σ : Φ.cones) :
+    faceAffineChartMap R Φ.lattice (Φ.isToricCone σ.property).salient.bot_isFaceOf ≫
+      Φ.affineChartι R σ = Φ.zeroConeChartι R := by
+  rw [Φ.zeroConeChartι_def R (Φ.bot_mem σ.property)]
+  exact Φ.faceAffineChartMap_comp_affineChartι R (τ := ⟨⊥, Φ.bot_mem σ.property⟩) _
+
 instance (Φ : Fan i) [Nonempty Φ.cones] : IsOpenImmersion (Φ.zeroConeChartι R) := by
   unfold Fan.zeroConeChartι
   infer_instance
