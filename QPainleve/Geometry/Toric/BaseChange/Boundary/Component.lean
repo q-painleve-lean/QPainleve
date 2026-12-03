@@ -9,7 +9,7 @@ public import QPainleve.Geometry.Toric.BaseChange.Boundary.Basic
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Stalk
 public import TauCeti.AlgebraicGeometry.Scheme.Regular.Scheme
 
-import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Stalk
+import QPainleve.Algebra.MvPolynomial.LocalOrder
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.AlgebraicGeometry.IdealSheaf.Stalk
 import QPainleve.AlgebraicGeometry.IdealSheaf.VanishingIdeal
@@ -17,7 +17,6 @@ import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
 import QPainleve.Geometry.Toric.BaseChange.FiniteType
 import QPainleve.Geometry.Toric.BaseChange.Point.Basic
 import QPainleve.Geometry.Toric.Fan.Ray
-import TauCeti.AlgebraicGeometry.Morphisms.Smooth.Regular
 import TauCeti.Topology.NoetherianSpace.Decomposition
 
 /-!
@@ -25,8 +24,8 @@ import TauCeti.Topology.NoetherianSpace.Decomposition
 
 Over a Noetherian domain the rays index the irreducible components of the reduced boundary.
 Two components meet exactly when their rays lie in a common cone. At every base point the
-distinguished section of a cone lies on precisely its ray components. Over a regular domain
-these components are regular and have multiplicity one along the section.
+distinguished section of a cone has multiplicity one on precisely its ray components,
+and zero on the others. Over a regular domain the ray components are regular schemes.
 -/
 
 public noncomputable section
@@ -309,32 +308,48 @@ theorem isRegular_rayDivisor (Φ : Fan i) (hΦ : Φ.IsRegular) (ρ : Φ.Ray) :
   have := LocallyOfFiniteType.isLocallyNoetherian (Φ.rayDivisorIdeal R hΦ ρ).subschemeι
   exact ⟨isRegularLocalRing_stalk_rayDivisor R hΦ ρ⟩
 
+/-- Every ray divisor of a regular fan has stalk order at most one at every point
+over a Noetherian domain. On a regular cone chart its local equation is a polynomial variable. -/
+theorem stalkOrder_rayDivisor_le_one (R : Type u) [CommRing R] [IsDomain R] [IsNoetherianRing R]
+    (Φ : Fan i) (hΦ : Φ.IsRegular) (ρ : Φ.Ray) (p : Φ.finiteFanScheme R) :
+    (Φ.rayDivisorIdeal R hΦ ρ).stalkOrder p ≤ 1 := by
+  obtain ⟨σ, x, rfl⟩ := Φ.exists_affineChartι_apply_eq R p
+  let j := Φ.affineChartι R σ
+  rw [← stalkOrder_comap_of_isIso_stalkMap _ j]
+  by_cases h : ρ.toCone ≤ σ
+  · let hσ := Φ.isToricCone σ.property
+    let r := ρ.toToricRay Φ σ h
+    obtain ⟨l, b, hb⟩ := (isRegular_iff.mp hΦ _ σ.property).exists_basis_sum
+    let g := (Scheme.ΓSpecIso (.of (affineChartRing R Φ.lattice σ.val))).commRingCatIsoToRingEquiv
+    let e := g.trans (affineChartRingEquivMvPolynomial Φ.lattice hσ hb R).toRingEquiv
+    let X := affineChart R Φ.lattice σ.val
+    let E := (equivOfIsAffine (X := X)).toRingEquiv
+    rw [Φ.comap_rayDivisorIdeal_eq_ofIdealTop R hΦ ρ σ h,
+      rayChartIdeal_eq_span_rayCoordinate _ _ _ _ hb, Ideal.map_span, Set.image_singleton,
+      stalkOrder_eq_orderAt _ ⟨⊤, isAffineOpen_top X⟩ x trivial]
+    change (E (E.symm _)).orderAt _ ≤ 1
+    rw [E.apply_symm_apply]
+    apply _root_.MvPolynomial.orderAt_span_singleton_le_one_of_coordinate e _ r
+    change affineChartRingEquivMvPolynomial Φ.lattice hσ hb R (g (g.symm _)) =
+      _root_.MvPolynomial.X r
+    rw [g.apply_symm_apply, affineChartRingEquivMvPolynomial_rayCoord]
+  · rw [Φ.comap_rayDivisorIdeal_eq_top R hΦ ρ σ h, stalkOrder_top]
+    exact bot_le
+
 open Classical in
-/-- Over a regular domain, a ray divisor has multiplicity one at each point of the
+/-- Over a Noetherian domain a ray divisor has multiplicity one at each point of the
 distinguished section of a cone containing the ray, and multiplicity zero otherwise. -/
-theorem stalkOrder_rayDivisor_distinguishedPoint
+theorem stalkOrder_rayDivisor_distinguishedPoint (R : Type u) [CommRing R] [IsDomain R]
+    [IsNoetherianRing R] (hΦ : Φ.IsRegular)
     (σ : Φ.cones) (ρ : Φ.Ray) (z : Spec (.of R)) :
     (Φ.rayDivisorIdeal R hΦ ρ).stalkOrder (Φ.distinguishedSection (R := R) σ z) =
       if ρ.toCone ≤ σ then 1 else 0 := by
   let p := Φ.distinguishedSection (R := R) σ z
   let J := Φ.rayDivisorIdeal R hΦ ρ
-  have : SmoothOfRelativeDimension (Module.finrank ℤ N) (Φ.finiteFanSchemeToSpec R) :=
-    Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec R hΦ
-  have : Smooth (Φ.finiteFanSchemeToSpec R) :=
-    SmoothOfRelativeDimension.smooth (Module.finrank ℤ N) _
-  let : IsRegularLocalRing ((Φ.finiteFanScheme R).presheaf.stalk p) :=
-    isRegularLocalRing_stalk_of_smooth (Φ.finiteFanSchemeToSpec R) p
-  let : TauCeti.AlgebraicGeometry.IsRegular J.subscheme := Φ.isRegular_rayDivisor R hΦ ρ
   have hm := Φ.distinguishedPoint_mem_support_rayDivisor_iff R hΦ σ ρ z
   split_ifs with h
-  · have hp : p ∈ (J.support : Set (Φ.finiteFanScheme R)) := hm.mpr h
-    rw [← J.range_subschemeι] at hp
-    obtain ⟨x, hx⟩ := hp
-    have : IsRegularLocalRing ((Φ.finiteFanScheme R).presheaf.stalk (J.subschemeι x)) :=
-      hx.symm ▸ inferInstanceAs (IsRegularLocalRing ((Φ.finiteFanScheme R).presheaf.stalk p))
-    have hD := Φ.isEffectiveCartier_rayDivisorIdeal R hΦ ρ
-    have horder := (hD.stalkOrder_eq_one_iff_isRegularLocalRing x).mpr inferInstance
-    exact (congrArg J.stalkOrder hx).symm.trans horder
+  · exact (Φ.stalkOrder_rayDivisor_le_one R hΦ ρ p).antisymm
+      ((J.one_le_stalkOrder_iff p).mpr (hm.mpr h))
   · exact (J.stalkOrder_eq_zero_iff p).mpr (h ∘ hm.mp)
 
 end TauCeti.Toric.Fan
