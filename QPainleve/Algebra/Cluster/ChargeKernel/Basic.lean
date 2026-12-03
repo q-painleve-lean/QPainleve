@@ -182,7 +182,7 @@ theorem chargeExchangeMatrix_chargeMutation (ω : BilinForm ℤ N) (hω : ω.IsA
   calc
     chargeExchangeMatrix ω (chargeMutation ω v k) = Fᵀ * ε * F := by
       rw [chargeExchangeMatrix, chargeMutation, ← BilinForm.comp_comp, BilinForm.toMatrix'_comp]
-      simp only [chargeMutationEquiv, LinearEquiv.ofInvolutive, LinearMap.toMatrix'_toLin']
+      simp only [chargeMutationEquiv, LinearEquiv.ofInvolutive, Matrix.toMatrix'_mulVecLin]
       rfl
     _ = matrixMutation row ε k :=
       (ε.matrixMutation_eq_transpose_mul_right (isSkewSymmetrizer_chargeExchangeMatrix ω hω v)

@@ -120,13 +120,16 @@ theorem exists_finite_to_proj_tensorPow {L : InvertibleSheaf X}
         (Proj.twistingSheaf (homogeneousSubmodule R (ι →₀ R)) 1)) := by
   classical
   obtain ⟨d, hd, S, hS, hCover⟩ := hL.exists_finset_isAffineOpen_nonvanishingLocus_tensorPow
-  let M := (TauCeti.tensorPow L d).obj
+  let P := TauCeti.tensorPow L d
+  let M : X.Modules := P.obj
+  have hM : TauCeti.AlgebraicGeometry.SheafOfModules.isInvertible X M := P.property
   choose hAffine s hs using fun i : S ↦ hCover i i.property
-  have hs' (i : S) : M.nonvanishingLocus (s i) = i := hs i
-  have h : (⨆ i : S, M.nonvanishingLocus (s i)) = ⊤ := by
+  let D (i : S) := @Scheme.Modules.nonvanishingLocus X M hM ⊤ (s i)
+  have hs' (i : S) : D i = i := hs i
+  have h : (⨆ i : S, D i) = ⊤ := by
     simp_rw [hs']
     exact (sSup_eq_iSup' (S : Set X.Opens)).symm.trans hS
-  let p := M.toProjectiveSpace f s h
+  let p := @Scheme.Modules.toProjectiveSpace X M hM R _ f S s h
   let φ := MvPolynomial.symmetricPresentation R (S : Type u)
   have hφ := MvPolynomial.symmetricPresentation_surjective R (S : Type u)
   let hIrrel := HomogeneousIdeal.irrelevant_le_map_of_surjective _ hφ
@@ -141,15 +144,17 @@ theorem exists_finite_to_proj_tensorPow {L : InvertibleSheaf X}
   let g := p ≫ j
   have hg : g ≫ projToSpec R (S →₀ R) = f := by
     rw [Category.assoc, hj]
-    exact M.toProjectiveSpace_toSpecCoeff f s h
+    exact @Scheme.Modules.toProjectiveSpace_toSpecCoeff X M hM R _ f S s h
+  have hD (i : S) : IsAffineOpen (D i) := (hs' i).symm ▸ hAffine i
   have : IsAffineHom p :=
-    (M.isAffineHom_toProjectiveSpace_iff f s h).mpr (fun i ↦ (hs' i).symm ▸ hAffine i)
+    (@Scheme.Modules.isAffineHom_toProjectiveSpace_iff X R _ S M hM f s h).mpr hD
   have : IsClosedImmersion j := Proj.isClosedImmersion_map φ hIrrel hφ
   have : IsAffineHom g := inferInstanceAs (IsAffineHom (p ≫ j))
   have : IsProper (g ≫ projToSpec R (S →₀ R)) := hg.symm ▸ ‹IsProper f›
   have hfinite : IsFinite g := IsFinite.iff_isProper_and_isAffineHom.mpr
     ⟨IsProper.of_comp g (projToSpec R (S →₀ R)), inferInstance⟩
-  obtain ⟨e, _⟩ := M.exists_iso_pullbackTwistingSheaf_toProjectiveSpace f s h
+  obtain ⟨e, _⟩ :=
+    @Scheme.Modules.exists_iso_pullbackTwistingSheaf_toProjectiveSpace R _ S X M hM f s h
   let b : Module.Basis S R (S →₀ R) := Finsupp.basisSingleOne
   let e' := Proj.pullbackTwistingSheafIso φ hIrrel (SymmetricAlgebra.ι R (S →₀ R) ∘ b)
     (fun _ ↦ ι_mem_homogeneousSubmodule R (S →₀ R) _) (iSup_basicOpen_ι_eq_top R _ b b.span_eq) 1

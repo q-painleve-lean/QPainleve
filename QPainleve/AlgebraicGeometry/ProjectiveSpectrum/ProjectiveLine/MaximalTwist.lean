@@ -227,7 +227,7 @@ theorem pullback_twisting_hom_ne_zero_of_maximal (E : FiniteLocallyFreeSheaf P)
     TauCeti.SheafOfModules.monoidalPreadditive (Spec ((P).residueField p)).sheaf
   let c := G.oplaxCommTensorRight (𝒪(-a))
   have : IsIso (c.app E.obj) := by
-    change IsIso (Functor.OplaxMonoidal.δ G E.obj (𝒪(-a)))
+    rw [show c = G.oplaxCommTensorRight (𝒪(-a)) from rfl, Functor.oplaxCommTensorRight_app]
     infer_instance
   intro hp
   have h : G.map (F.map f) ≫ c.app E.obj =

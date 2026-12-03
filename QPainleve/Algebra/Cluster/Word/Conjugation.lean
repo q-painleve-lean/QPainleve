@@ -92,7 +92,6 @@ theorem signedClusterModularGroupCongr_map (w : Word B C)
   change _ = ((w.reverse.comp v.asHom).comp w).xPullback k
   rw [Path.xPullback_comp k (w.reverse.comp v.asHom) w,
     Path.xPullback_comp k w.reverse v.asHom, Path.xPullback_reverse]
-  exact (mul_assoc (w.xPullback k)⁻¹ (v.asHom.xPullback k) (w.xPullback k)).symm
 
 /-- At nonzero exchange matrices, transport by a connecting word preserves the descended sign. -/
 @[simp]
@@ -155,6 +154,5 @@ theorem clusterModularGroupMap_eq_congr_iff (w : Word B C)
   rw [← unop_injective.eq_iff, ← Subtype.coe_injective.eq_iff]
   simp only [clusterModularGroupMap_unop_coe, clusterModularGroupCongr_unop_coe,
     Path.xPullback_comp, Path.xPullback_reverse]
-  exact Iff.rfl
 
 end QPainleve.Cluster

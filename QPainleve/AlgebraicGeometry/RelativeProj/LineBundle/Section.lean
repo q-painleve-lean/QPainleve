@@ -43,7 +43,8 @@ private theorem relativeProjLineQuotient_eq_evaluationAlong
     (s : X ⟶ (A).relativeProj) (hs : s ≫ p = 𝟙 X) :
     let d : (A).X 1 ≅ F.obj :=
       eqToIso (degree_obj_obj ((gradedSymmetricAlgebra X).obj F) 1).symm ≪≫
-        (ObjectProperty.ι _).mapIso ((gradedSymmetricAlgebraDegreeOneIso X).app F)
+        (ObjectProperty.ι (C := X.Modules) _).mapIso
+          ((gradedSymmetricAlgebraDegreeOneIso X).app F)
     F.relativeProjLineQuotient s hs =
       (Scheme.Modules.pullback (𝟙 X)).map d.inv ≫ (A).relativeProjEvaluationAlong s hs := by
   intro d
@@ -76,7 +77,8 @@ theorem relativeProjSectionOfQuotient_eq_of_relativeProjLineQuotient
     relativeProjLineQuotient_eq_evaluationAlong s hs] at h
   let d : (A).X 1 ≅ F.obj :=
     eqToIso (degree_obj_obj ((gradedSymmetricAlgebra X).obj F) 1).symm ≪≫
-      (ObjectProperty.ι _).mapIso ((gradedSymmetricAlgebraDegreeOneIso X).app F)
+      (ObjectProperty.ι (C := X.Modules) _).mapIso
+        ((gradedSymmetricAlgebraDegreeOneIso X).app F)
   let v := (Scheme.Modules.pullback (𝟙 X)).mapIso d
   have : IsIso v.inv := v.isIso_inv
   simp only [Category.assoc] at h

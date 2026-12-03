@@ -120,7 +120,7 @@ private theorem stalkOrder_residual_le_of_isAffine [IsAffine X] (J : X.IdealShea
       ENat.natCast_le_natCast]
     omega
   -- A section of least order cuts out a Cartier subideal with the same order.
-  obtain ⟨s, hs, hs'⟩ := IsConcreteLE.not_le_iff_exists.mp hn'
+  obtain ⟨s, hs, hs'⟩ := not_le_iff_exists_mem_notMem.mp hn'
   let D : X.IdealSheafData := ofIdealTop (Ideal.span {s})
   have hDle : D ≤ J := le_of_isAffine (by
     simpa only [D, ofIdealTop_ideal, homOfLE_refl, op_id, X.presheaf.map_id, CommRingCat.hom_id,

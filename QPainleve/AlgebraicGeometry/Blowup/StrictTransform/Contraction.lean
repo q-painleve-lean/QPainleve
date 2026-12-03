@@ -63,7 +63,7 @@ local notation "S(" k ")" => Spec (CommRingCat.of k)
 local notation "base[" k "," X "]" => (X ↘ Spec (CommRingCat.of k))
 local notation "K(" k "," Y ")" => LineBundleClass.mk (QPainleve.canonicalBundle k Y 2)
 
-variable (k : Type u) [Field k] [PerfectField k] [IsIntegral X] [X.Over S(k)]
+variable (k : Type u) [Field k] [PerfectField k] [X.Over S(k)]
   [hSmooth : SmoothOfRelativeDimension 2 (base[k,X])] [IsNoetherian X]
   (hp : IsClosed ({p} : Set X))
 
@@ -73,7 +73,7 @@ local notation "imageOff(" B ")" => map (comap B j) (j ≫ π)
 
 include hSmooth in
 omit [PerfectField k] in
-private theorem isEffectiveCartier_imageOff {B : (I).blowup.IdealSheafData}
+private theorem isEffectiveCartier_imageOff [IsIntegral X] {B : (I).blowup.IdealSheafData}
     (hB : B.IsEffectiveCartier) [IsReduced B.subscheme] :
     (imageOff(B)).IsEffectiveCartier := by
   have := (base[k,X]).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
@@ -88,7 +88,7 @@ private theorem isEffectiveCartier_imageOff {B : (I).blowup.IdealSheafData}
   exact (hB.comap j).map_of_isOpenImmersion _
 
 include hp hSmooth in
-omit [PerfectField k] [IsIntegral X] in
+omit [PerfectField k] in
 private theorem strictTransform_imageOff_pow {B : (I).blowup.IdealSheafData}
     (hB : B.IsEffectiveCartier) [IsReduced B.subscheme] :
     ∃ a : ℕ, a ≤ 1 ∧ (a = 1 ↔ (E).support ≤ B.support) ∧
@@ -145,7 +145,7 @@ private theorem strictTransform_imageOff_pow {B : (I).blowup.IdealSheafData}
     exact B.support.isClosed.closure_subset_iff.mpr (Set.singleton_subset_iff.mpr hq)
 
 include hp in
-private theorem stalkOrder_and_canonical_of_strictTransform
+private theorem stalkOrder_and_canonical_of_strictTransform [IsIntegral X]
     {D : X.IdealSheafData} (hD : D.IsEffectiveCartier)
     {B : (I).blowup.IdealSheafData} (hB : B.IsEffectiveCartier)
     (a : ℕ) (hB' : strict(D) * E ^ a = B) :
@@ -210,7 +210,7 @@ include hp hSmooth in
 to its reduced anticanonical schematic image. The total transform is the original
 divisor plus one exceptional divisor. The center has order one if the original
 divisor omits the exceptional component, and order two if it contains it. -/
-theorem IsEffectiveCartier.anticanonical_boundary_point_blowdown
+theorem IsEffectiveCartier.anticanonical_boundary_point_blowdown [IsIntegral X]
     {B : (I).blowup.IdealSheafData} (hB : B.IsEffectiveCartier) [IsReduced B.subscheme] :
     let : (I).blowup.Over S(k) := ⟨π ≫ base[k,X]⟩
     let : SmoothOfRelativeDimension 2 (base[k,(I).blowup]) :=
@@ -253,7 +253,7 @@ theorem IsEffectiveCartier.anticanonical_boundary_point_blowdown
   · exact Or.inr ⟨by simpa only [Nat.cast_one, one_add_one_eq_two] using hm,
       haE.mp rfl, by simpa only [pow_one] using hstrict⟩
 
-omit [PerfectField k] [IsIntegral X] in
+omit [PerfectField k] in
 include hp hSmooth in
 /-- The schematic image of a reduced Cartier divisor's strict transform under
 the blowup of a closed point of a smooth surface recovers the original divisor. -/
@@ -287,7 +287,7 @@ include hp hSmooth in
 /-- A reduced Cartier divisor that omits the exceptional curve of a closed-point
 blowdown is the strict transform of its schematic image. The total pullback of
 this image is the original divisor times a power of the exceptional ideal. -/
-theorem IsEffectiveCartier.exists_comap_map_eq_mul_pow_of_pointBlowdown
+theorem IsEffectiveCartier.exists_comap_map_eq_mul_pow_of_pointBlowdown [IsIntegral X]
     {Z : Scheme.{u}} {B : Z.IdealSheafData} (hB : B.IsEffectiveCartier) [IsReduced B.subscheme]
     (e : Z ≅ (I).blowup) {f : Z ⟶ X} (hf : e.hom ≫ π = f)
     (hF : ¬ ((I).comap f).support ≤ B.support) :
@@ -344,7 +344,7 @@ theorem IsEffectiveCartier.exists_comap_map_eq_mul_pow_of_pointBlowdown
 include hp hSmooth in
 /-- If a reduced anticanonical divisor on a point blowup is a strict transform,
 it omits the exceptional curve, and taking its image recovers the divisor downstairs. -/
-theorem IsEffectiveCartier.map_eq_and_not_le_support_of_eq_strictTransform
+theorem IsEffectiveCartier.map_eq_and_not_le_support_of_eq_strictTransform [IsIntegral X]
     {B : (I).blowup.IdealSheafData} (hB : B.IsEffectiveCartier) [IsReduced B.subscheme]
     {D : X.IdealSheafData} (hD : D.IsEffectiveCartier) [IsReduced D.subscheme]
     (hstrict : strict(D) = B) :
@@ -433,7 +433,7 @@ omitting the exceptional component, descends isomorphically to its schematic ima
 The image is again nodal and anticanonical. The center is a smooth point of the image
 with multiplicity one, and the total transform is the original boundary plus the
 exceptional divisor. -/
-theorem IsEffectiveCartier.internalBlowdown_of_anticanonical
+theorem IsEffectiveCartier.internalBlowdown_of_anticanonical [IsIntegral X]
     {B : (I).blowup.IdealSheafData} (hB : B.IsEffectiveCartier)
     (hE : ¬ (E).support ≤ B.support) :
     let : (I).blowup.Over S(k) := ⟨π ≫ base[k,X]⟩
@@ -479,7 +479,7 @@ include hp hSmooth in
 anticanonical boundary omitting the contracted curve descends to its schematic image.
 The boundary isomorphism commutes with the specified contraction, and the total
 transform acquires exactly one copy of the contracted curve. -/
-theorem IsEffectiveCartier.internalBlowdown_of_anticanonical_of_blowupIso
+theorem IsEffectiveCartier.internalBlowdown_of_anticanonical_of_blowupIso [IsIntegral X]
     {Y : Scheme.{u}} [Y.Over S(k)] [SmoothOfRelativeDimension 2 (base[k,Y])]
     {B : Y.IdealSheafData} (hB : B.IsEffectiveCartier) (f : Y ⟶ X) [f.IsOver S(k)]
     (e : (I).blowup ≅ Y) (he : e.hom ≫ f = π)
