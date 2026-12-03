@@ -11,6 +11,7 @@ public import QPainleve.Geometry.Toric.BaseChange.Boundary.Component
 public import QPainleve.Geometry.Toric.Fan.Picard.FiniteFanScheme
 
 import Mathlib.Data.Set.Card
+import QPainleve.AlgebraicGeometry.IdealSheaf.ClosedImmersion
 import QPainleve.Geometry.Toric.Fan.Adjacency
 import QPainleve.Geometry.Toric.BaseChange.FiniteType
 import TauCeti.AlgebraicGeometry.IdealSheaf.Extension
@@ -45,87 +46,6 @@ variable (k : Type u) {N : Type u} {V : Type*}
   [AddCommGroup N] [AddCommGroup V] [Module ℝ V] {i : N →+ V}
 
 variable (Φ : Fan i) (hΦ : Φ.IsRegular) (hN : Module.finrank ℤ N = 2) {ρ τ : Φ.Ray}
-
-section NoetherianDomain
-
-variable [CommRing k] [IsDomain k] [IsNoetherianRing k]
-
-include hΦ hN in
-private theorem eq_cone_of_two_rays (hne : ρ ≠ τ) {σ σ' : Φ.cones}
-    (hρ : ρ.toCone ≤ σ) (hτ : τ.toCone ≤ σ)
-    (hρ' : ρ.toCone ≤ σ') (hτ' : τ.toCone ≤ σ') : σ = σ' := by
-  exact Subtype.ext ((cone_eq_sup_of_ray_ne_of_le hΦ hN hne hρ hτ).trans
-    (cone_eq_sup_of_ray_ne_of_le hΦ hN hne hρ' hτ').symm)
-
-include hN in
-private theorem comap_sup_rayDivisorIdeal_eq_ker (hne : ρ ≠ τ) (σ : Φ.cones)
-    (hρ : ρ.toCone ≤ σ) (hτ : τ.toCone ≤ σ) :
-    (Φ.rayDivisorIdeal k hΦ ρ ⊔ Φ.rayDivisorIdeal k hΦ τ).comap (Φ.affineChartι k σ) =
-      (Spec.map (CommRingCat.ofHom
-        (facePointAlgebraHom Φ.lattice (⊤ : σ.val.Face) k).toRingHom)).ker := by
-  classical
-  let r := ρ.toToricRay Φ σ hρ
-  let t := τ.toToricRay Φ σ hτ
-  have hpair : ({r, t} : Set (ToricRay σ.val)) = Set.univ :=
-    Φ.toricRays_eq_pair ((isRegular_iff.1 hΦ) _ σ.property) hN hne hρ hτ
-  have hcard : Nat.card (ToricRay σ.val) = Module.finrank ℤ N :=
-    (Φ.card_toricRay_eq_two_of_ray_ne_of_le hΦ hN hne hρ hτ).trans hN.symm
-  let I := fun r ↦ rayChartIdeal Φ.lattice (Φ.isToricCone σ.property) r k
-  have hsup : (⨆ u, I u) = I r ⊔ I t := by
-    rw [← iSup_pair, hpair]
-    simp
-  rw [comap_sup, Φ.comap_rayDivisorIdeal_eq_ofIdealTop k hΦ ρ σ hρ,
-    Φ.comap_rayDivisorIdeal_eq_ofIdealTop k hΦ τ σ hτ, Scheme.Hom.ker_Spec_map]
-  let f := (Scheme.ΓSpecIso (.of (affineChartRing k Φ.lattice σ.val))).inv.hom
-  let e := (equivOfIsAffine (X := affineChart k Φ.lattice σ.val)).symm.toOrderIso
-  -- On the affine chart, ideals of global sections compute ideal sheaves and their sup.
-  change e ((I r).map f) ⊔ e ((I t).map f) =
-    e ((RingHom.ker (facePointAlgebraHom Φ.lattice (⊤ : σ.val.Face) k).toRingHom).map f)
-  rw [← e.map_sup, ← Ideal.map_sup, ← hsup,
-    iSup_rayChartIdeal_eq_ker_facePointAlgebraHom k Φ.lattice _
-      (isRegular_iff.1 hΦ _ σ.property) hcard]
-
-include hN in
-/-- The scheme-theoretic intersection of distinct ray divisors in a common cone is the
-distinguished section of that cone. -/
-theorem sup_rayDivisorIdeal_eq_ker_distinguishedSection (hne : ρ ≠ τ) (σ : Φ.cones)
-    (hρ : ρ.toCone ≤ σ) (hτ : τ.toCone ≤ σ) :
-    Φ.rayDivisorIdeal k hΦ ρ ⊔ Φ.rayDivisorIdeal k hΦ τ =
-      (Φ.distinguishedSection (R := k) σ).ker := by
-  rw [Φ.distinguishedSection_def (R := k)]
-  let J := Φ.rayDivisorIdeal k hΦ ρ ⊔ Φ.rayDivisorIdeal k hΦ τ
-  let j := Φ.affineChartι k σ
-  have hsupport : (J.support : Set (Φ.finiteFanScheme k)) ⊆ Set.range j := by
-    intro x hx
-    obtain ⟨σ', y, rfl⟩ := Φ.exists_affineChartι_apply_eq k x
-    suffices σ' = σ by subst σ'; exact ⟨y, rfl⟩
-    have hy : y ∈ (J.comap (Φ.affineChartι k σ')).support := by
-      rwa [support_comap]
-    by_contra hne'
-    have ht := comap_sup_rayDivisorIdeal_eq_top_of_not_contains k Φ hΦ σ' (ρ := ρ) (τ := τ)
-      (fun hh ↦ hne' (eq_cone_of_two_rays Φ hΦ hN hne hh.1 hh.2 hρ hτ))
-    rw [ht, support_top] at hy
-    exact hy
-  let f := IsOpenImmersion.lift j J.subschemeι (by rwa [range_subschemeι])
-  have hf : f ≫ j = J.subschemeι := IsOpenImmersion.lift_fac _ _ _
-  have hj : J = (J.comap j).map j := by
-    rw [← J.ker_subschemeι, ← hf, Scheme.Hom.ker_comp, comap_map_of_isOpenImmersion]
-  refine hj.trans ?_
-  rw [comap_sup_rayDivisorIdeal_eq_ker k Φ hΦ hN hne σ hρ hτ, map_ker]
-
-end NoetherianDomain
-
-private theorem isIso_comp_structureMap_of_ker_eq_distinguishedSection [CommRing k]
-    {Z : Scheme.{u}} (g : Z ⟶ (Φ.finiteFanScheme k)) [IsClosedImmersion g] (σ : Φ.cones)
-    (h : g.ker = (Φ.distinguishedSection (R := k) σ).ker) :
-    IsIso (g ≫ (Φ.finiteFanSchemeToSpec k)) := by
-  let p := Φ.distinguishedSection (R := k) σ
-  have hp := Φ.distinguishedSection_comp_finiteFanSchemeToSpec (R := k) σ
-  let e := IsClosedImmersion.lift p g h.ge
-  have he : e ≫ p = g := IsClosedImmersion.lift_fac _ _ _
-  have : IsIso e := IsClosedImmersion.isIso_of_ker_eq g p e he h
-  rw [← he, Category.assoc, hp, Category.comp_id]
-  infer_instance
 
 variable [Field k]
 
@@ -166,7 +86,8 @@ theorem classIntersectionNumber_rayBoundaryPoint [(Φ.finiteFanScheme k).IsProje
     have : IsIso (K.subscheme ↘ Spec (.of k)) := by
       rw [over_eq_subschemeι_comp, over_eq_subschemeι_comp, Fan.finiteFanScheme_over k,
         ← Category.assoc]
-      exact isIso_comp_structureMap_of_ker_eq_distinguishedSection k Φ g σ hg'
+      exact g.isIso_comp_of_ker_eq_section _ _
+        (Φ.distinguishedSection_comp_finiteFanSchemeToSpec (R := k) σ) hg'
     have hrank := Scheme.Hom.finrank_eq_one_of_isIso (K.subscheme ↘ Spec (.of k))
     rw [LineBundleClass.primeDivisorClass_def,
       LineBundleClass.primeDivisorClass_def,

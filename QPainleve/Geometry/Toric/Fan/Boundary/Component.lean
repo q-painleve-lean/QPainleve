@@ -66,13 +66,17 @@ theorem Ray.orbitToComponent_subschemeι :
       ρ.orbitToRayChart (k := k) hdim hm hprim ≫ Φ.affineChartι k ρ.toCone :=
   IsClosedImmersion.lift_fac _ _ _
 
+/-- The ray orbit is the pullback of its divisor along the affine ray chart. -/
+theorem Ray.isPullback_orbitToComponent :
+    IsPullback (ρ.orbitToRayChart (k := k) hdim hm hprim) (ρ.orbitToComponent k hΦ hdim hm hprim)
+      (Φ.affineChartι k ρ.toCone) (Φ.rayDivisorIdeal k hΦ ρ).subschemeι := by
+  apply isPullback_of_isClosedImmersion
+  · exact (ρ.orbitToComponent_subschemeι k hΦ hdim hm hprim).symm
+  · rw [ker_subschemeι, comap_rayDivisorIdeal_eq_ker_orbitToRayChart k ρ hΦ hdim hm hprim]
+
 instance Ray.isOpenImmersion_orbitToComponent :
     IsOpenImmersion (ρ.orbitToComponent k hΦ hdim hm hprim) :=
-  MorphismProperty.of_isPullback
-    (isPullback_of_isClosedImmersion (ρ.orbitToRayChart (k := k) hdim hm hprim)
-      (Φ.rayDivisorIdeal k hΦ ρ).subschemeι _ (Φ.affineChartι k ρ.toCone)
-      (ρ.orbitToComponent_subschemeι k hΦ hdim hm hprim).symm
-      (by rw [ker_subschemeι, comap_rayDivisorIdeal_eq_ker_orbitToRayChart k ρ hΦ hdim hm hprim]))
+  MorphismProperty.of_isPullback (ρ.isPullback_orbitToComponent k hΦ hdim hm hprim)
     (Φ.isOpenImmersion_affineChartι k ρ.toCone)
 
 /-- The binomial center on its own reduced ray divisor. -/
@@ -114,6 +118,15 @@ theorem Ray.binomialCenterOnComponent_rayDivisorToBoundary (c : kˣ) :
       ρ.binomialCenterOnBoundary hdim hm hprim c := by
   rw [Ray.binomialCenterOnComponent_eq, Category.assoc, Ray.orbitToComponent_rayDivisorToBoundary]
   exact (ρ.binomialCenterOnBoundary_def hdim hm hprim c).symm
+
+/-- Restricting the boundary center ideal to its own ray gives the ideal of the center
+on that component. -/
+@[simp]
+theorem Ray.comap_ker_binomialCenterOnBoundary_self (c : kˣ) :
+    (ρ.binomialCenterOnBoundary hdim hm hprim c).ker.comap (ρ.rayDivisorToBoundary k hΦ) =
+      (ρ.binomialCenterOnComponent k hΦ hdim hm hprim c).ker := by
+  rw [← ρ.binomialCenterOnComponent_rayDivisorToBoundary k hΦ hdim hm hprim c,
+    Scheme.Hom.comap_ker_comp_of_isClosedImmersion]
 
 /-- The binomial center is a closed subscheme of its ray inside the toric boundary. -/
 theorem Ray.ker_rayDivisorToBoundary_le_ker_binomialCenterOnBoundary (c : kˣ) :
@@ -260,9 +273,8 @@ theorem Ray.isEffectiveCartier_comap_ker_binomialCenterOnBoundary :
     ((center).ker.comap (τ.rayDivisorToBoundary k hΦ)).IsEffectiveCartier := by
   by_cases h : ρ = τ
   · subst τ
-    have hcomp := ρ.binomialCenterOnComponent_rayDivisorToBoundary k hΦ hdim hm hprim c
-    rw [← hcomp, Scheme.Hom.comap_ker_comp_of_isClosedImmersion]
-    exact isEffectiveCartier_ker_binomialCenterOnComponent k ρ hΦ hdim hm hprim c
+    simpa only [Ray.comap_ker_binomialCenterOnBoundary_self] using
+      isEffectiveCartier_ker_binomialCenterOnComponent k ρ hΦ hdim hm hprim c
   · rw [ρ.comap_ker_binomialCenterOnBoundary_eq_top_of_ne k hΦ hdim hm hprim c τ h]
     exact isEffectiveCartier_top _
 

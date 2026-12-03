@@ -49,7 +49,7 @@ private theorem isRationalOver_of_hull_basis_mem {ι : Type u} [Finite ι]
   have : IsOpenImmersion f := inferInstanceAs (IsOpenImmersion (g ≫ j))
   have hj : IsDominant j := by
     refine ⟨(Φ.zeroConeChartι R).denseRange.mono ?_⟩
-    change Set.range (Φ.affineChartι R ⟨⊥, Φ.bot_mem σ.property⟩) ⊆ Set.range j
+    rw [Φ.zeroConeChartι_def R (Φ.bot_mem σ.property)]
     rw [← Φ.faceAffineChartMap_comp_affineChartι R (τ := ⟨⊥, Φ.bot_mem σ.property⟩) (σ := σ)
       ((Φ.isToricCone σ.property).salient.bot_isFaceOf)]
     rintro _ ⟨x, rfl⟩
@@ -88,6 +88,6 @@ instance isRationalOver_finiteFanScheme [Nonempty Φ.cones] :
   apply Scheme.BirationalOver.isRationalOver _ (Ψ.finiteFanSchemeToSpec R)
   exact ⟨Scheme.PartialIso.ofDenseOpenImmersions (Φ.zeroConeChartι R) (Ψ.zeroConeChartι R),
     Scheme.PartialIso.ofDenseOpenImmersions_isOver _ _ (by
-      rw [Φ.affineChartι_finiteFanSchemeToSpec R, Ψ.affineChartι_finiteFanSchemeToSpec R])⟩
+      rw [Φ.zeroConeChartι_finiteFanSchemeToSpec R, Ψ.zeroConeChartι_finiteFanSchemeToSpec R])⟩
 
 end TauCeti.Toric.Fan
