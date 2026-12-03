@@ -13,6 +13,7 @@ import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
 import TauCeti.Algebra.Group.UniqueProds.Submonoid
 import TauCeti.Algebra.Group.UniqueProds.TorsionFree
 import TauCeti.Algebra.Module.Torsion.Hom
+import TauCeti.AlgebraicGeometry.Morphisms.Dominant
 
 /-!
 # Integrality of toric fan schemes
@@ -43,17 +44,10 @@ instance isReduced_finiteFanScheme [_root_.IsReduced R] : IsReduced (Φ.finiteFa
 
 variable [IsDomain R] [Nonempty Φ.cones]
 
-local notation "B" => (CommRingCat.of (affineChartRing R Φ.lattice (⊥ : PointedCone ℝ V)))
-
 /-- A nonempty toric scheme over a domain is integral. -/
 instance isIntegral_finiteFanScheme : IsIntegral (Φ.finiteFanScheme R) := by
-  apply (isIntegral_iff_irreducibleSpace_and_isReduced _).2
-  refine ⟨(irreducibleSpace_def _).2 ?_, inferInstance⟩
-  let j : Spec B ⟶ Φ.finiteFanScheme R := Φ.zeroConeChartι R
-  have hd : DenseRange j := j.denseRange
-  have hirr := ((IrreducibleSpace.isIrreducible_univ (Spec B)).image j
-    j.continuous.continuousOn).closure
-  rwa [Set.image_univ, hd.closure_range] at hirr
+  have := (Φ.zeroConeChartι R).irreducibleSpace_of_isDominant
+  exact isIntegral_of_irreducibleSpace_of_isReduced _
 
 /-- All geometric fibers of a nonempty fan scheme over a commutative ring are integral. -/
 instance geometricallyIntegral_finiteFanSchemeToSpec (A : Type u) [CommRing A] :
