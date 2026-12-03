@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.Morphisms.Smooth.RelativeDimension
-import Mathlib.Topology.KrullDimension
 
 /-!
 # Nontrivial schemes of positive smooth relative dimension

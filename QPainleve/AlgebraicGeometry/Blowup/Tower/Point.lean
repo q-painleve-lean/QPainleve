@@ -12,7 +12,6 @@ import QPainleve.AlgebraicGeometry.Blowup.Modification
 import QPainleve.AlgebraicGeometry.Blowup.Smooth
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import TauCeti.AlgebraicGeometry.ResidueField
-import TauCeti.AlgebraicGeometry.Scheme.GenericPoint.Basic
 
 /-!
 # Towers of closed point blowups

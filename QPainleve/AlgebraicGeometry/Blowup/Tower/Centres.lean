@@ -8,10 +8,11 @@ module
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Point
 public import TauCeti.AlgebraicGeometry.Morphisms.IsoLocus
 
-import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.Blowup.Descent
+import QPainleve.AlgebraicGeometry.Blowup.Integral
+import QPainleve.AlgebraicGeometry.Blowup.Modification
+import QPainleve.AlgebraicGeometry.CartierDivisor.Support
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
-import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Pullback
 
 /-!
 # Local conditions on the centers of blowup towers
@@ -152,9 +153,12 @@ theorem exists_isEffectiveCartier_exceptionalClass {k : Type u} [Field k]
       have : IsIntegral W := hU.isIntegral
         (f.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
       have : IsNoetherian W := U.isNoetherian
-      have hE := (IsClosedPointTower.nil.snoc p hp hI).isEffectiveCartier_totalTransform
-        (g.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero) hD
-      rw [toBase_snoc, toBase_nil, Category.comp_id] at hE
+      have hCenter : I = vanishingIdeal (Closeds.mk (closure (Set.singleton p)) isClosed_closure) :=
+        hI.trans (W.ker_fromSpecResidueField_eq_vanishingIdeal p)
+      have : IsIntegral I.blowup := hCenter ▸ isIntegral_blowup_closed_point g hp
+      have : Nontrivial W := g.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero
+      have : IsModification I.blowupToBase := I.isModification_blowupToBase_of_closedPoint hp hI
+      have hE := hD.comap_of_isDominant I.blowupToBase
       refine ⟨_, hE, ?_, fun J hJ ↦ ?_⟩
       · rw [exceptionalClass_snoc_castSucc, ← hclass, LineBundleClass.pullback_inv,
           hD.pullback_mk_toInvertibleSheaf hE]

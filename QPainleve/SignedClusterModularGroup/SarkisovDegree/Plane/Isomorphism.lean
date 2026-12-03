@@ -8,7 +8,6 @@ module
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Homaloidal
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Ramification
 
-import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Factorization
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Polarization
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Projective

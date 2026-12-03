@@ -21,7 +21,6 @@ import QPainleve.AlgebraicGeometry.Chow.Birational
 import QPainleve.AlgebraicGeometry.Chow.Nef.Cartier
 import QPainleve.AlgebraicGeometry.Chow.ProjectivePlane.Basic
 import QPainleve.AlgebraicGeometry.Curves.Degree.Ample
-import QPainleve.AlgebraicGeometry.IdealSheaf.ClosedImmersion
 import QPainleve.AlgebraicGeometry.IntersectionNumber.Nef.Pullback
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Integral
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Smooth

@@ -8,7 +8,6 @@ module
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Ramification
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.RegularCurve
 
-import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 
 /-!
 # Ramification and strict transforms of regular curves
