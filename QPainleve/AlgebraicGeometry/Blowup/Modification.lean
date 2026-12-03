@@ -32,11 +32,8 @@ theorem isModification_blowupToBase_of_closedPoint [IsLocallyNoetherian X]
     [IrreducibleSpace X] [Nontrivial X] (I : X.IdealSheafData) {p : X}
     (hp : IsClosed ({p} : Set X)) (hI : I = (X.fromSpecResidueField p).ker) :
     IsModification I.blowupToBase := by
-  apply I.isModification_blowupToBase_of_irreducibleSpace
-  rw [hI]
-  intro h
-  have hn := X.nonempty_compl_support_ker_fromSpecResidueField hp
-  simp only [Closeds.coe_compl, h, Closeds.coe_top, Set.compl_univ, Set.not_nonempty_empty] at hn
+  exact I.isModification_blowupToBase_of_irreducibleSpace
+    (hI ▸ X.support_ker_fromSpecResidueField_ne_top_of_isClosed hp)
 
 /-- Blowing up a center with proper support on an irreducible locally Noetherian
 scheme preserves birationality over the target of a morphism. -/
