@@ -81,7 +81,8 @@ theorem rayBoundarySelfIntersection_def (hΦ : Φ.IsRegular) (hdim : Module.finr
 /-- A complete regular rank-two fan supplies the projective surface pairing for its rays. -/
 noncomputable abbrev rayBoundarySelfIntersectionOfComplete (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
     (b : Module.Basis (Fin 2) ℤ N) (ρ : Φ.Ray) : ℤ :=
-  letI := Φ.isProjectiveOver_finiteFanScheme_of_isComplete k hΦ hc b
+  letI := Φ.isProjectiveOver_finiteFanScheme_of_isComplete k hΦ hc
+    ((Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2))
   Φ.rayBoundarySelfIntersection k hΦ ((Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)) ρ
 
 /-- The complete-fan formula computes the square of the corresponding prime divisor class. -/
@@ -131,7 +132,8 @@ theorem intersectionBilinForm_rayChartDivisorToPicard_single
       ∃ σ : Φ.cones, prev.toCone ≤ σ ∧ ρ.toCone ≤ σ)
     (hnext : b.detDualEquiv ρ.primitiveGenerator next.primitiveGenerator = 1 ∧
       ∃ σ : Φ.cones, ρ.toCone ≤ σ ∧ next.toCone ≤ σ) :
-    let _ := Φ.isProjectiveOver_finiteFanScheme_of_isComplete k hΦ hc b
+    let _ := Φ.isProjectiveOver_finiteFanScheme_of_isComplete k hΦ hc
+      ((Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2))
     let _ : SmoothOfRelativeDimension 2 ((Φ.finiteFanScheme k) ↘ Spec (.of k)) :=
       (Φ.finiteFanScheme_over k).symm ▸
       ((Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)) ▸
@@ -205,7 +207,8 @@ theorem exists_rayBoundaryPoint_selfIntersection_relation
         classIntersectionNumber k (Φ.finiteFanScheme k) D D • ρ.primitiveGenerator +
         next.primitiveGenerator = 0 := by
   intro D
-  have := Φ.isProjectiveOver_finiteFanScheme_of_isComplete k hΦ hc b
+  have := Φ.isProjectiveOver_finiteFanScheme_of_isComplete k hΦ hc
+    ((Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2))
   obtain ⟨prev, next, hprev, hnext, hneighbors⟩ := exists_ray_neighbors b hΦ hc ρ
   have hne : prev ≠ next := by
     intro h
@@ -229,7 +232,8 @@ theorem primitiveGenerator_add_selfIntersection_smul_add_eq_zero
       Φ.rayBoundarySelfIntersectionOfComplete k hΦ hc b ρ • ρ.primitiveGenerator +
       next.primitiveGenerator = 0 := by
   have hN : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
-  have := Φ.isProjectiveOver_finiteFanScheme_of_isComplete k hΦ hc b
+  have := Φ.isProjectiveOver_finiteFanScheme_of_isComplete k hΦ hc
+    ((Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2))
   have hprevDet : b.detDualEquiv ρ.primitiveGenerator prev.primitiveGenerator = -1 := by
     rw [b.detDualEquiv_swap, hprev.1]
   have hne : prev ≠ next := by
