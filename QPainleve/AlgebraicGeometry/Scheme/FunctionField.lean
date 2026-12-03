@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.Morphisms.Dominant
+public import TauCeti.AlgebraicGeometry.Geometrically.FunctionField
 
 /-!
 # Pullback of regular functions on affine integral schemes
@@ -39,5 +40,18 @@ theorem functionFieldMap_SpecMap_algebraMap {R S : CommRingCat.{u}} [IsDomain R]
   rw [Spec.fromSpecStalk_eq, Spec.fromSpecStalk_eq, ← Spec.map_comp, ← Spec.map_comp,
     Spec.map_inj] at h
   exact ConcreteCategory.congr_hom h x
+
+/-- A dominant morphism inducing an isomorphism of function fields preserves the exact
+constant field of a geometrically integral target. -/
+theorem isIntegrallyClosedIn_functionField_of_isIso_functionFieldMap
+    {k : Type u} [Field k] {W X : Scheme.{u}} [IsIntegral W] [IsIntegral X]
+    [W.Over (Spec (.of k))] [X.Over (Spec (.of k))]
+    [GeometricallyIntegral (X ↘ Spec (.of k))] (f : W ⟶ X) [f.IsOver (Spec (.of k))]
+    [IsDominant f] [IsIso f.functionFieldMap] : IsIntegrallyClosedIn k W.functionField :=
+  (TauCeti.AlgebraicGeometry.isIntegrallyClosedIn_functionField_of_geometricallyIntegral
+    (k := k) (X := X)).of_ringEquiv (RingEquiv.refl k)
+      f.functionFieldEquiv (fun c ↦ by
+        simpa only [functionFieldEquiv_apply, RingEquiv.refl_apply] using
+          f.functionFieldMap_algebraMap k c)
 
 end AlgebraicGeometry.Scheme.Hom
