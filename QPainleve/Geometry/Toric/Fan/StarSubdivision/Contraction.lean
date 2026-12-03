@@ -9,8 +9,6 @@ public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Factorization
 public import QPainleve.Geometry.Toric.Fan.Boundary.SelfIntersection
 public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Boundary
 
-import Mathlib.LinearAlgebra.Transvection.Basic
-import QPainleve.Geometry.Toric.Cone.Coordinates
 import QPainleve.Geometry.Toric.BaseChange.Boundary.Subdivision
 import QPainleve.Geometry.Toric.Fan.StarSubdivision.TwoDimensional
 import QPainleve.Geometry.Toric.Fan.TwoDimensional

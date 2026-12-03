@@ -9,12 +9,12 @@ public import QPainleve.Geometry.Toric.Fan.ProjectiveSpace.Boundary
 public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Boundary
 public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Factorization
 public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Generators
-public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver
 
 import QPainleve.AlgebraicGeometry.Blowup.Isomorphism
-import QPainleve.AlgebraicGeometry.Blowup.Projective.Global
+import QPainleve.Geometry.Toric.BaseChange.Boundary.Subdivision
 import QPainleve.Geometry.Toric.Cone.TwoDimensional
 import QPainleve.Geometry.Toric.Fan.TwoDimensional
+import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 
 /-!
 # Contracting the negative section of the toric Hirzebruch surface of index one
@@ -134,25 +134,5 @@ theorem exists_blowup_projectivePlane_vertex_hirzebruchOne
   obtain ⟨hσ, e, he⟩ := Ψ.exists_iso_blowup_starSubdivisionAlong K hΨ σ hdim hcard
   exact ⟨hσ, b, e, hrays, hnew, he,
     he ▸ Ψ.comap_ker_distinguishedSection_eq_rayDivisorIdeal K hΨ σ hσ hdim hcard e he, hb⟩
-
-/-- The star subdivision of the plane fan at any specified torus-fixed vertex
-is projective over the coefficient field. -/
-theorem isProjectiveOver_projectivePlane_vertex_starSubdivision
-    (d : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (k : Option (Fin 2)) :
-    let Ψ := projectiveSpace d hi
-    let hΨ := isRegular_projectiveSpace d hi
-    let σ := projectiveSpaceMaximalCone d hi k
-    ((Ψ.starSubdivisionAlong hΨ σ.property).finiteFanScheme K).IsProjectiveOver K := by
-  intro Ψ hΨ σ
-  obtain ⟨hσ, _, e, -, -, he, -, -⟩ := exists_blowup_projectivePlane_vertex_hirzebruchOne K d hi k
-  let J := (Ψ.distinguishedSection (R := K) σ).ker
-  let : J.blowup.Over S := ⟨J.blowupToBase ≫ (Ψ.finiteFanScheme K) ↘ S⟩
-  let : (Ψ.finiteFanScheme K).IsProjectiveOver K :=
-    Scheme.IsProjectiveOver.of_isClosedImmersion K (finiteFanSchemeToProjectiveSpace K d hi)
-  let : J.blowup.IsProjectiveOver K := J.isProjectiveOver_blowup_of_isNoetherianRing K
-  let π := (Ψ.starSubdivisionAlong_isSubdivision hΨ σ.property hσ).toFanHom.finiteFanSchemeHom K
-  let : e.hom.IsOver S :=
-    ⟨((reassoc_of% he) ((Ψ.finiteFanScheme K) ↘ S)).trans (comp_over π S)⟩
-  exact Scheme.IsProjectiveOver.of_isClosedImmersion K e.hom
 
 end TauCeti.Toric.Fan

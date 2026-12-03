@@ -7,6 +7,7 @@ module
 
 public import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
 public import QPainleve.Geometry.Toric.BaseChange.Fan.Map
+public import TauCeti.AlgebraicGeometry.Morphisms.IsoLocus
 public import TauCeti.Geometry.Toric.Algebraic.Fan.Preimage
 public import TauCeti.Geometry.Toric.Algebraic.Fan.Subdivision
 
@@ -285,6 +286,23 @@ theorem isPullback_affineChartι :
   · simpa only [Category.id_comp] using h.affineChartι_comp_finiteFanSchemeHom R hΦ hΨ
   · apply SetLike.coe_injective
     exact h.preimage_range_affineChartι R hΦ hΨ
+
+include hΦ in
+/-- The chart of a common cone lies in the isomorphism locus of the subdivision morphism. -/
+theorem range_affineChartι_subset_isoLocus :
+    Set.range (Ψ.affineChartι R ⟨σ, hΨ⟩) ⊆ (h.toFanHom.finiteFanSchemeHom R).isoLocus := by
+  let j := Ψ.affineChartι R ⟨σ, hΨ⟩
+  have hp := h.isPullback_affineChartι R hΦ hΨ
+  have : IsIso (hp.isoPullback.hom ≫ Limits.pullback.snd (h.toFanHom.finiteFanSchemeHom R) j) := by
+    dsimp only [j]
+    rw [hp.isoPullback_hom_snd]
+    infer_instance
+  have hi := IsIso.of_isIso_comp_left hp.isoPullback.hom
+    (Limits.pullback.snd (h.toFanHom.finiteFanSchemeHom R) j)
+  rw [← Scheme.Hom.coe_opensRange]
+  exact (h.toFanHom.finiteFanSchemeHom R).le_isoLocus_iff.mpr
+    ((MorphismProperty.isomorphisms Scheme).arrow_mk_iso_iff
+      (morphismRestrictOpensRange _ j) |>.mpr hi)
 
 section LocalFans
 
