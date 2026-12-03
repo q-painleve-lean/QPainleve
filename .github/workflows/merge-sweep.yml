@@ -70,7 +70,7 @@ jobs:
     with:
       review_ref: 692c51780c76777e8f6a00cc9ba2b876901f32e5
       tools_repository: q-painleve-lean/TauCetiTools
-      tools_ref: e6b6862afb2a934b24a99132bc37fcb0457640ea
+      tools_ref: cf5a3aea2ec272fb9cb07a59dc62b80c3df6c213
       dry_run: ${{ inputs.dry-run || false }}
       focused: ${{ github.event_name == 'repository_dispatch' || (github.event_name == 'workflow_dispatch' && !inputs.full-scan) }}
     secrets:

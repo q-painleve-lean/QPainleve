@@ -20,12 +20,12 @@ permissions:
 
 jobs:
   publish:
-    uses: q-painleve-lean/TauCetiTools/.github/workflows/retry-ci-status.yml@e6b6862afb2a934b24a99132bc37fcb0457640ea
+    uses: q-painleve-lean/TauCetiTools/.github/workflows/retry-ci-status.yml@cf5a3aea2ec272fb9cb07a59dc62b80c3df6c213
     with:
       source_run_id: ${{ inputs.source_run_id || '' }}
       source_attempt: ${{ inputs.source_attempt || '1' }}
       tools_repository: q-painleve-lean/TauCetiTools
-      tools_ref: e6b6862afb2a934b24a99132bc37fcb0457640ea
+      tools_ref: cf5a3aea2ec272fb9cb07a59dc62b80c3df6c213
       project_ref: ${{ github.workflow_sha }}
     secrets:
       CI_READ_APP_ID: ${{ secrets.CI_READ_APP_ID }}
