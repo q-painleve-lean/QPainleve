@@ -8,6 +8,8 @@ module
 public import QPainleve.AlgebraicGeometry.Blowup.Intersection
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Point
 public import QPainleve.AlgebraicGeometry.WeilDivisor.LinearSystem.BaseIdeal
+import QPainleve.AlgebraicGeometry.Blowup.Integral
+import QPainleve.AlgebraicGeometry.Blowup.Smooth
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.Blowup.Exceptional.Multiplicity
 import QPainleve.AlgebraicGeometry.Blowup.LinearSystem
@@ -93,13 +95,13 @@ private theorem exists_isClosedPointTower_of_moving_bound (bound : ℕ)
     have hdim := ((smoothOfRelativeDimension_iff_ringKrullDim_stalk_eq f 2).mp inferInstance).2 p hp
     let : Y.Over (Spec (.of k)) := ⟨P.blowupToBase ≫ f⟩
     have hproj : Y.IsProjectiveOver k := P.isProjectiveOver_blowup_of_isNoetherianRing k
-    have : SmoothOfRelativeDimension 2 (Y ↘ Spec (.of k)) := by
-      have h := hfirst.smoothOfRelativeDimension f
-      simp only [first, toBase_snoc, toBase_nil, Category.comp_id] at h
-      exact h
-    have : IsIntegral Y := hfirst.isIntegral
-      (f.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
-    have : IsNoetherian Y := first.isNoetherian
+    have hP : P = vanishingIdeal (Closeds.mk (closure (Set.singleton p)) isClosed_closure) :=
+      X.ker_fromSpecResidueField_eq_vanishingIdeal p
+    have hSmooth : SmoothOfRelativeDimension 2 (P.blowupToBase ≫ f) :=
+      hP ▸ smoothOfRelativeDimension_blowup_closed_point f hp
+    have : SmoothOfRelativeDimension 2 (Y ↘ Spec (.of k)) := hSmooth
+    have : IsIntegral P.blowup := hP ▸ isIntegral_blowup_closed_point f hp
+    have : IsNoetherian Y := isNoetherian_of_finiteType P.blowupToBase
     have : Smooth (Y ↘ Spec (.of k)) := SmoothOfRelativeDimension.smooth 2 _
     have : IsRegular Y := IsRegular.of_smooth (Y ↘ Spec (.of k))
     have hY := topologicalKrullDim_eq_of_smoothOfRelativeDimension (Y ↘ Spec (.of k)) (n := 2)
