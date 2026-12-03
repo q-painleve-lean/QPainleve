@@ -6,12 +6,13 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.Blowup.Modification
+import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 
 /-!
 # Blowups that are modifications
 
-A blowup with nowhere dense center on a locally Noetherian scheme is a modification.
-Every affine ideal is finitely generated, so the general blowup modification criterion applies.
+The blowup at a closed point of a nontrivial irreducible locally Noetherian scheme
+is a modification because the reduced center has dense complement.
 -/
 
 public section
@@ -24,13 +25,16 @@ universe u
 
 variable {X : Scheme.{u}}
 
-/-- On a locally Noetherian scheme, the blowup of a center with dense complement is a
-modification. -/
-theorem isModification_blowupToBase_of_dense_compl [IsLocallyNoetherian X] (I : X.IdealSheafData)
-    (hI : Dense (I.support.compl : Set X)) : IsModification I.blowupToBase :=
-  I.isModification_blowupToBase (fun U ↦ by
-    let := IsLocallyNoetherian.component_noetherian U
-    exact (I.ideal U).fg_of_isNoetherianRing)
-    (interior_eq_empty_iff_dense_compl.mpr hI)
+/-- Blowing up the reduced ideal of a closed point of a nontrivial irreducible
+locally Noetherian scheme is a modification. -/
+theorem isModification_blowupToBase_of_closedPoint [IsLocallyNoetherian X]
+    [IrreducibleSpace X] [Nontrivial X] (I : X.IdealSheafData) {p : X}
+    (hp : IsClosed ({p} : Set X)) (hI : I = (X.fromSpecResidueField p).ker) :
+    IsModification I.blowupToBase := by
+  apply I.isModification_blowupToBase_of_irreducibleSpace
+  rw [hI]
+  intro h
+  have hn := X.nonempty_compl_support_ker_fromSpecResidueField hp
+  simp only [Closeds.coe_compl, h, Closeds.coe_top, Set.compl_univ, Set.not_nonempty_empty] at hn
 
 end AlgebraicGeometry.Scheme.IdealSheafData

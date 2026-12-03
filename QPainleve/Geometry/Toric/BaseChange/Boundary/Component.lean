@@ -5,32 +5,22 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.IdealSheaf.Over
-public import QPainleve.Geometry.Toric.BaseChange.Boundary.Basic
-public import TauCeti.AlgebraicGeometry.IdealSheaf.Stalk
-public import TauCeti.AlgebraicGeometry.Scheme.Regular.Scheme
+public import QPainleve.Geometry.Toric.BaseChange.Boundary.RayDivisor
 
-import QPainleve.Algebra.MvPolynomial.LocalOrder
-import QPainleve.AlgebraicGeometry.IdealSheaf.Stalk
 import QPainleve.AlgebraicGeometry.IdealSheaf.VanishingIdeal
-import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
-import QPainleve.Geometry.Toric.BaseChange.FiniteType
 import QPainleve.Geometry.Toric.BaseChange.Point.Basic
-import QPainleve.Geometry.Toric.Fan.Ray
 import QPainleve.Geometry.Toric.Fan.Adjacency
 import QPainleve.Geometry.Toric.Fan.Boundary.Ray.Ideal
 import TauCeti.AlgebraicGeometry.IdealSheaf.Extension
-import TauCeti.AlgebraicGeometry.IdealSheaf.OfIdealTop
 import TauCeti.AlgebraicGeometry.IdealSheaf.Locality
+import TauCeti.AlgebraicGeometry.IdealSheaf.OfIdealTop
 import TauCeti.Topology.NoetherianSpace.Decomposition
 
 /-!
 # Ray components of the toric boundary
 
 Over a Noetherian domain the rays index the irreducible components of the reduced boundary.
-Two components meet exactly when their rays lie in a common cone. At every base point the
-distinguished section of a cone has multiplicity one on precisely its ray components,
-and zero on the others. Over a regular domain the ray components are regular schemes.
+Two components meet exactly when their rays lie in a common cone.
 -/
 
 public noncomputable section
@@ -50,13 +40,6 @@ section Domain
 variable (R : Type u) [CommRing R] [IsDomain R] [IsNoetherianRing R]
   (ρ : Φ.Ray) (hΦ : Φ.IsRegular)
 
-/-- A ray divisor in a proper toric scheme is proper over the coefficient ring. -/
-instance isProper_rayDivisor [IsProper (Φ.finiteFanSchemeToSpec R)] :
-    IsProper ((Φ.rayDivisorIdeal R hΦ ρ).subscheme ↘ Spec (.of R)) := by
-  have : IsProper (Φ.finiteFanScheme R ↘ Spec (.of R)) :=
-    inferInstanceAs (IsProper (Φ.finiteFanSchemeToSpec R))
-  exact Scheme.IdealSheafData.isProper_over _
-
 section NonemptyFan
 
 variable [Nonempty Φ.cones]
@@ -71,10 +54,9 @@ theorem toricBoundaryIdeal_le_rayDivisorIdeal : D ≤ Φ.rayDivisorIdeal R hΦ �
   rw [toricBoundaryIdeal_def R, ← ker_subschemeι (Φ.rayDivisorIdeal R hΦ ρ)]
   apply vanishingIdeal_le_ker_of_range_subset
   rw [range_subschemeι, coe_support_rayDivisorIdeal R]
-  let hbot := Φ.bot_mem (inferInstance : Nonempty Φ.cones).some.property
-  exact closure_minimal
-    (Set.singleton_subset_iff.mpr (Φ.rayBoundaryChartPoint_notMem_zeroChart (R := R) hΦ ρ hbot))
-    (Φ.affineChartι R ⟨⊥, hbot⟩).isOpenEmbedding.isOpen_range.isClosed_compl
+  rw [Closeds.coe_mk, ← Φ.support_toricBoundaryIdeal R inferInstance,
+    Φ.support_toricBoundaryIdeal_eq_iUnion_closure R hΦ inferInstance]
+  exact Set.subset_iUnion (fun r : Φ.Ray ↦ closure {(Φ.rayBoundaryChartPoint (R := R) hΦ r).val}) ρ
 
 /-- The closed immersion of a reduced ray component into the reduced toric boundary. -/
 def Ray.rayDivisorToBoundary : (Φ.rayDivisorIdeal R hΦ ρ).subscheme ⟶ (D).subscheme :=
@@ -113,60 +95,12 @@ theorem iUnion_range_rayDivisorToBoundary :
 
 end NonemptyFan
 
-/-- The image of any point of the base under the distinguished section of a cone lies on
-a ray divisor exactly when the ray is a face of the cone. -/
-theorem distinguishedPoint_mem_support_rayDivisor_iff
-    (σ : Φ.cones) (ρ : Φ.Ray) (p : Spec (.of R)) :
-    Φ.distinguishedSection (R := R) σ p ∈ (Φ.rayDivisorIdeal R hΦ ρ).support ↔ ρ.toCone ≤ σ := by
-  classical
-  let j := Φ.affineChartι R σ
-  let d := facePointAlgebraHom Φ.lattice (⊤ : σ.val.Face) R
-  let x : affineChart R Φ.lattice σ.val :=
-    PrimeSpectrum.comap d.toRingHom p
-  have hd : Φ.distinguishedSection (R := R) σ p = j x :=
-    congrArg (fun f : Spec (CommRingCat.of R) ⟶ (Φ.finiteFanScheme R) ↦ f p)
-      (Φ.distinguishedSection_def (R := R) σ)
-  have hx : x ∈ ((Φ.rayDivisorIdeal R hΦ ρ).comap j).support ↔
-      j x ∈ (Φ.rayDivisorIdeal R hΦ ρ).support := by
-    rw [← SetLike.mem_coe, support_comap, Closeds.coe_preimage]
-    rfl
-  rw [hd, ← hx]
-  by_cases h : ρ.toCone ≤ σ
-  · rw [iff_true_intro h, Φ.comap_rayDivisorIdeal_eq_ofIdealTop R hΦ _ σ h]
-    rw [← SetLike.mem_coe, coe_support_ofIdealTop, Spec_zeroLocus]
-    let y : PrimeSpectrum (affineChartRing R Φ.lattice σ.val) := x
-    -- Affine membership here is membership of the contracted prime in the zero locus.
-    change (y ∈ PrimeSpectrum.zeroLocus _) ↔ True
-    rw [iff_true, PrimeSpectrum.mem_zeroLocus, ← Ideal.coe_comap,
-      Ideal.comap_map_of_bijective _ (ConcreteCategory.bijective_of_isIso (C := CommRingCat) _),
-      SetLike.coe_subset_coe]
-    let z : PrimeSpectrum R := p
-    change _ ≤ Ideal.comap d.toRingHom z.asIdeal
-    apply (rayChartIdeal_le_iff _ _ _ R _).mpr
-    intro m hm
-    change d _ ∈ z.asIdeal
-    rw [facePointAlgebraHom_top_single_eq_zero_of_pos R _ _ _ _ _ hm]
-    exact z.asIdeal.zero_mem
-  · rw [iff_false_intro h, Φ.comap_rayDivisorIdeal_eq_top R hΦ ρ σ h, support_top]
-    exact Iff.rfl
-
-/-- If two ray divisors have no common cone, their scheme-theoretic intersection is empty. -/
-theorem sup_rayDivisorIdeal_eq_top (Φ : Fan i) (hΦ : Φ.IsRegular) {ρ τ : Φ.Ray}
-    (h : ¬ ∃ σ : Φ.cones, ρ.toCone ≤ σ ∧ τ.toCone ≤ σ) :
-    Φ.rayDivisorIdeal R hΦ ρ ⊔ Φ.rayDivisorIdeal R hΦ τ = ⊤ := by
-  apply ext_of_comap_openCover (Φ.affineChartOpenCover R)
-  intro σ
-  rw [comap_top]
-  change (Φ.rayDivisorIdeal R hΦ ρ ⊔ Φ.rayDivisorIdeal R hΦ τ).comap (Φ.affineChartι R σ) = ⊤
-  rcases not_and_or.mp (fun hh ↦ h ⟨σ, hh⟩) with hρ | hτ
-  · simp [Φ.comap_rayDivisorIdeal_eq_top R hΦ ρ σ hρ]
-  · simp [Φ.comap_rayDivisorIdeal_eq_top R hΦ τ σ hτ]
-
 variable [Nonempty Φ.cones]
 
 local notation "boundary" => Φ.toricBoundaryIdeal R inferInstance
 
 /-- Distinct rays give incomparable closed subsets of the reduced boundary. -/
+@[simp]
 theorem range_rayDivisorToBoundary_subset_iff (ρ τ : Φ.Ray) :
     Set.range (ρ.rayDivisorToBoundary R hΦ) ⊆ Set.range (τ.rayDivisorToBoundary R hΦ) ↔
       ρ = τ := by
@@ -262,96 +196,6 @@ theorem range_rayDivisorToBoundary_inter_nonempty_iff (ρ τ : Φ.Ray) :
     simpa only [← Scheme.Hom.comp_apply, Ray.rayDivisorToBoundary_subschemeι] using hy.trans hx.symm
 
 end Domain
-
-variable (R : Type u) [CommRing R] [IsDomain R] [IsRegularRing R] (hΦ : Φ.IsRegular) (ρ : Φ.Ray)
-
-local notation "D" => Φ.rayDivisorIdeal R hΦ ρ
-
-private theorem isRegularLocalRing_stalk_rayDivisor (x : (D).subscheme) :
-    IsRegularLocalRing ((D).subscheme.presheaf.stalk x) := by
-  obtain ⟨σ, y, hy⟩ := Φ.exists_affineChartι_apply_eq R ((D).subschemeι x)
-  let j := Φ.affineChartι R σ
-  have hyD : y ∈ (((D).comap j).support : Set (affineChart R Φ.lattice σ.val)) := by
-    rw [support_comap, Closeds.coe_preimage, Set.mem_preimage, hy, ← (D).range_subschemeι]
-    exact Set.mem_range_self x
-  have hρ : ρ.toCone ≤ σ := by
-    by_contra h
-    rw [Φ.comap_rayDivisorIdeal_eq_top R hΦ ρ σ h, support_top] at hyD
-    exact hyD
-  let hσ := Φ.isToricCone σ.property
-  let I := rayChartIdeal Φ.lattice hσ (ρ.toToricRay Φ σ hρ) R
-  let q := Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk I))
-  have : IsClosedImmersion q := IsClosedImmersion.spec_of_surjective
-    _ Ideal.Quotient.mk_surjective
-  have hker : q.ker = (D).comap j := by
-    rw [Φ.comap_rayDivisorIdeal_eq_ofIdealTop R hΦ ρ σ hρ, Scheme.Hom.ker_Spec_map]
-    simp [I]
-  let e := asIso q.toImage ≪≫ eqToIso (congrArg subscheme hker) ≪≫ (D).comapIso j
-  let g := e.hom ≫ Limits.pullback.snd j (D).subschemeι
-  have hg : g ≫ (D).subschemeι = q ≫ j := by
-    dsimp only [g, e, Iso.trans_hom, eqToIso.hom]
-    rw [Category.assoc, ← Limits.pullback.condition, ← Category.assoc]
-    simp only [Category.assoc, comapIso_hom_fst_assoc,
-      ← eqToHom_naturality_assoc Scheme.IdealSheafData.subschemeι hker]
-    simp
-  have hyq : y ∈ Set.range q := by rwa [← hker, q.support_ker,
-    q.isClosedEmbedding.isClosed_range.closure_eq] at hyD
-  obtain ⟨z, hz⟩ := hyq
-  have hx : g z = x := (D).subschemeι.isClosedEmbedding.injective (by
-    rw [← Scheme.Hom.comp_apply, hg, Scheme.Hom.comp_apply, hz, hy])
-  have := ((isRegular_iff.mp hΦ) σ.val σ.property).isRegularRing_quotient_rayChartIdeal
-    Φ.lattice hσ (ρ.toToricRay Φ σ hρ) R
-  exact hx ▸ (isRegularLocalRing_stalk_iff_of_isOpenImmersion g z).mpr inferInstance
-
-/-- Over a regular domain, every ray divisor of a regular fan is a regular scheme. -/
-theorem isRegular_rayDivisor (Φ : Fan i) (hΦ : Φ.IsRegular) (ρ : Φ.Ray) :
-    TauCeti.AlgebraicGeometry.IsRegular (Φ.rayDivisorIdeal R hΦ ρ).subscheme := by
-  have := LocallyOfFiniteType.isLocallyNoetherian (Φ.rayDivisorIdeal R hΦ ρ).subschemeι
-  exact ⟨isRegularLocalRing_stalk_rayDivisor R hΦ ρ⟩
-
-/-- Every ray divisor of a regular fan has stalk order at most one at every point
-over a Noetherian domain. On a regular cone chart its local equation is a polynomial variable. -/
-theorem stalkOrder_rayDivisor_le_one (R : Type u) [CommRing R] [IsDomain R] [IsNoetherianRing R]
-    (Φ : Fan i) (hΦ : Φ.IsRegular) (ρ : Φ.Ray) (p : Φ.finiteFanScheme R) :
-    (Φ.rayDivisorIdeal R hΦ ρ).stalkOrder p ≤ 1 := by
-  obtain ⟨σ, x, rfl⟩ := Φ.exists_affineChartι_apply_eq R p
-  let j := Φ.affineChartι R σ
-  rw [← stalkOrder_comap_of_isIso_stalkMap _ j]
-  by_cases h : ρ.toCone ≤ σ
-  · let hσ := Φ.isToricCone σ.property
-    let r := ρ.toToricRay Φ σ h
-    obtain ⟨l, b, hb⟩ := (isRegular_iff.mp hΦ _ σ.property).exists_basis_sum
-    let g := (Scheme.ΓSpecIso (.of (affineChartRing R Φ.lattice σ.val))).commRingCatIsoToRingEquiv
-    let e := g.trans (affineChartRingEquivMvPolynomial Φ.lattice hσ hb R).toRingEquiv
-    let X := affineChart R Φ.lattice σ.val
-    let E := (equivOfIsAffine (X := X)).toRingEquiv
-    rw [Φ.comap_rayDivisorIdeal_eq_ofIdealTop R hΦ ρ σ h,
-      rayChartIdeal_eq_span_rayCoordinate _ _ _ _ hb, Ideal.map_span, Set.image_singleton,
-      stalkOrder_eq_orderAt _ ⟨⊤, isAffineOpen_top X⟩ x trivial]
-    change (E (E.symm _)).orderAt _ ≤ 1
-    rw [E.apply_symm_apply]
-    apply _root_.MvPolynomial.orderAt_span_singleton_le_one_of_coordinate e _ r
-    change affineChartRingEquivMvPolynomial Φ.lattice hσ hb R (g (g.symm _)) =
-      _root_.MvPolynomial.X r
-    rw [g.apply_symm_apply, affineChartRingEquivMvPolynomial_rayCoord]
-  · rw [Φ.comap_rayDivisorIdeal_eq_top R hΦ ρ σ h, stalkOrder_top]
-    exact bot_le
-
-open Classical in
-/-- Over a Noetherian domain a ray divisor has multiplicity one at each point of the
-distinguished section of a cone containing the ray, and multiplicity zero otherwise. -/
-theorem stalkOrder_rayDivisor_distinguishedPoint (R : Type u) [CommRing R] [IsDomain R]
-    [IsNoetherianRing R] (hΦ : Φ.IsRegular)
-    (σ : Φ.cones) (ρ : Φ.Ray) (z : Spec (.of R)) :
-    (Φ.rayDivisorIdeal R hΦ ρ).stalkOrder (Φ.distinguishedSection (R := R) σ z) =
-      if ρ.toCone ≤ σ then 1 else 0 := by
-  let p := Φ.distinguishedSection (R := R) σ z
-  let J := Φ.rayDivisorIdeal R hΦ ρ
-  have hm := Φ.distinguishedPoint_mem_support_rayDivisor_iff R hΦ σ ρ z
-  split_ifs with h
-  · exact (Φ.stalkOrder_rayDivisor_le_one R hΦ ρ p).antisymm
-      ((J.one_le_stalkOrder_iff p).mpr (hm.mpr h))
-  · exact (J.stalkOrder_eq_zero_iff p).mpr (h ∘ hm.mp)
 
 section Intersection
 

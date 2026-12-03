@@ -77,14 +77,19 @@ theorem exists_comp_pointBlowup_eq_of_mem_centre (f : X ⟶ Y) [IsModification f
     have hdense : Dense (J.support.compl : Set Y) := by
       rw [Closeds.coe_compl, hs]
       exact (IsModification.dense_isoLocus f).mono (Set.subset_compl_singleton_iff.mpr hqIso)
-    have : IsModification b := J.isModification_blowupToBase_of_dense_compl hdense
+    have : IsModification b :=
+      J.isModification_blowupToBase
+        (fun U ↦ by
+          let := IsLocallyNoetherian.component_noetherian U
+          exact IsNoetherian.noetherian _)
+        (interior_eq_empty_iff_dense_compl.mpr hdense)
     have : IsModification (g ≫ b) := hg.symm ▸ ‹IsModification f›
     exact ⟨g, IsModification.of_comp_right g b, hg⟩
   · -- The target point stays in the centre after precomposing with the source tower.
     let sW := T.toBase ≫ sX
     have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian sX
     have : Nontrivial X :=
-      sX.nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide)
+      sX.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero
     have : IsModification T.toBase := hT.isModification
     have : IsModification (T.toBase ≫ f) := inferInstance
     have hcentre : q ∈ (T.toBase ≫ f).centre := by
@@ -135,7 +140,8 @@ private theorem exists_isClosedPointTower_factorization_of_ncard_le
         hfirst.smoothOfRelativeDimension sY
     have : Smooth (V ↘ Spec (.of k)) := SmoothOfRelativeDimension.smooth 2 _
     have : IsRegular V := IsRegular.of_smooth (V ↘ Spec (.of k))
-    have : IsIntegral V := hfirst.isIntegral sY
+    have : IsIntegral V := hfirst.isIntegral
+      (sY.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
     have : IsModification (g ≫ b) := hg.symm ▸ ‹IsModification f›
     have : g.IsOver (Spec (.of k)) := ⟨by
       rw [hsV, ← Category.assoc, hg, comp_over]⟩
@@ -204,7 +210,7 @@ theorem exists_common_pointBlowup_resolution
   obtain ⟨m, V, T, _, _, hT, _, g, ⟨hg, hga⟩, _⟩ :=
     a.toRationalMap.exists_isClosedPointTower_resolving (k := k)
   have : Nontrivial X :=
-    sX.nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide)
+    sX.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian sX
   have : IsModification g := hT.isModification_of_resolved_partialIso sX sY a g hg hga.symm
   let : V.Over (Spec (.of k)) := ⟨T.toBase ≫ sX⟩

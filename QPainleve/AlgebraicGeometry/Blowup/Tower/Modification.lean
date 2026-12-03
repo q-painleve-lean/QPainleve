@@ -40,24 +40,6 @@ section
 
 variable [IsLocallyNoetherian X] [IrreducibleSpace X] [Nontrivial X]
 
-/-- The projection from a tower of blowups at closed points is a modification.
-The base has at least two points, so each center on the succeeding models has dense complement. -/
-theorem isModification (hT : IsClosedPointTower X T) : IsModification T.toBase := by
-  induction hT with
-  | nil =>
-    rw [toBase_nil]
-    infer_instance
-  | @snoc _ W V I _ x hx hI ih =>
-    have : IsLocallyNoetherian W := LocallyOfFiniteType.isLocallyNoetherian V.toBase
-    have : IrreducibleSpace W := (IsModification.birational V.toBase).irreducibleSpace
-    have : Nontrivial W := V.toBase.surjective.nontrivial
-    have h : (I.support.compl : Set W).Nonempty :=
-      hI ▸ W.nonempty_compl_support_ker_fromSpecResidueField hx
-    have : IsModification I.blowupToBase :=
-      I.isModification_blowupToBase_of_dense_compl (I.support.compl.is_open'.dense h)
-    rw [toBase_snoc]
-    infer_instance
-
 /-- A morphism over the base that resolves a specified partial isomorphism by closed point
 blowups is a modification of the target. Properness comes from the tower and the source
 structure morphism. -/
@@ -81,23 +63,21 @@ theorem isModification_of_smoothOfRelativeDimension_two
     (f : X ⟶ Spec (.of k)) [SmoothOfRelativeDimension 2 f] : IsModification T.toBase := by
   have : Smooth f := SmoothOfRelativeDimension.smooth 2 f
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
-  have : Nontrivial X := f.nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide)
+  have : Nontrivial X := f.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero
   exact hT.isModification
 
-/-- Blowing up one more closed point on a tower over an integral Noetherian smooth
-surface preserves birationality of a morphism from the final surface. -/
-theorem birationalOver_blowupToBase_comp {k : Type u} [Field k] [PerfectField k]
-    [IsIntegral X] [IsNoetherian X] (hT : IsClosedPointTower X T)
-    (f : X ⟶ Spec (.of k)) [SmoothOfRelativeDimension 2 f] {A : Y.IdealSheafData}
+/-- After a tower of closed-point blowups, blowing up another closed point
+preserves birationality over the target of a morphism. -/
+theorem birationalOver_blowupToBase_comp [IsLocallyNoetherian X] [IrreducibleSpace X]
+    [Nontrivial X] (hT : IsClosedPointTower X T) {A : Y.IdealSheafData}
     {q : Y} (hq : IsClosed ({q} : Set Y)) (hA : A = (Y.fromSpecResidueField q).ker)
     {g : Y ⟶ Z} (hg : Scheme.BirationalOver g (𝟙 Z)) :
     Scheme.BirationalOver (A.blowupToBase ≫ g) (𝟙 Z) := by
-  let := hT.isIntegral f
-  let := hT.smoothOfRelativeDimension f
-  have hU : IsClosedPointTower Y (BlowupTower.nil.snoc A) := .snoc .nil q hq hA
-  have : IsModification A.blowupToBase := by
-    simpa only [toBase_snoc, toBase_nil, Category.comp_id] using
-      hU.isModification_of_smoothOfRelativeDimension_two (T.toBase ≫ f)
+  have := hT.isModification
+  have : IsLocallyNoetherian Y := LocallyOfFiniteType.isLocallyNoetherian T.toBase
+  have : Nontrivial Y := T.toBase.surjective.nontrivial
+  have : IrreducibleSpace Y := (IsModification.birational T.toBase).irreducibleSpace
+  have := A.isModification_blowupToBase_of_closedPoint hq hA
   obtain ⟨e, he⟩ := IsModification.birationalOver A.blowupToBase
   have hπ : Scheme.BirationalOver (A.blowupToBase ≫ g) g :=
     ⟨e, by simpa only [Category.assoc, Category.comp_id] using congrArg (· ≫ g) he⟩

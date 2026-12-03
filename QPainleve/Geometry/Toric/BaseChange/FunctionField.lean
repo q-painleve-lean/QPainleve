@@ -47,8 +47,6 @@ variable (R : Type u) [CommRing R] [IsDomain R]
 
 variable [hΦ : Nonempty Φ.cones]
 
-local notation "botCone" =>
-  (Subtype.mk (⊥ : PointedCone ℝ V) (Φ.bot_mem hΦ.some.property) : Φ.cones)
 local notation "torusChart" => Φ.zeroConeChartι R
 local notation "B" => (CommRingCat.of (affineChartRing R Φ.lattice (⊥ : PointedCone ℝ V)))
 
@@ -96,17 +94,6 @@ theorem functionFieldMap_zeroConeChartι_character (m : N →+ ℤ) :
     (AddMonoidAlgebra.of R _ (ofAdd (zeroChartExponent Φ m))))) = _
   rw [IsIso.inv_hom_id_apply, AddMonoidAlgebra.of_apply, toAdd_ofAdd]
   rfl
-
-/-- On the torus, the rational character is the monomial of the corresponding exponent. -/
-@[simp]
-theorem functionFieldMap_affineChartι_bot_character (m : N →+ ℤ)
-    (hbot : (⊥ : PointedCone ℝ V) ∈ Φ.cones) :
-    letI : Algebra B (Spec B).functionField := instAlgebraCarrierFunctionFieldSpec B
-    (Φ.affineChartι R ⟨⊥, hbot⟩).functionFieldMap (Φ.functionFieldCharacter R (ofAdd m)) =
-      algebraMap B (Spec B).functionField (AddMonoidAlgebra.single
-        ⟨m, by simp⟩ 1) := by
-  rw [← Scheme.Hom.functionFieldMap_congr (Φ.zeroConeChartι_def R hbot)]
-  exact Φ.functionFieldMap_zeroConeChartι_character R m
 
 /-- A binomial with constant term one and a nontrivial character is nonzero. -/
 theorem one_add_mul_functionFieldCharacter_ne_zero (c : R) {m : N →+ ℤ} (hm : m ≠ 0) :
@@ -161,8 +148,7 @@ theorem functionFieldMap_affineChartι_character (σ : Φ.cones)
     infer_instance
   have hcomp : Spec.map a ≫ Φ.affineChartι R σ = torusChart := by
     rw [← faceAffineChartMap_def R Φ.lattice hface]
-    rw [Φ.zeroConeChartι_def R (Subtype.property botCone)]
-    exact Φ.faceAffineChartMap_comp_affineChartι R (τ := botCone) (σ := σ) hface
+    exact Φ.faceAffineChartMap_bot_comp_affineChartι R σ
   apply (Spec.map a).functionFieldMap.hom.injective
   rw [← CommRingCat.comp_apply, ← Scheme.Hom.functionFieldMap_comp,
     Scheme.Hom.functionFieldMap_congr hcomp, functionFieldMap_zeroConeChartι_character,
@@ -320,18 +306,19 @@ theorem functionFieldMap_finiteFanSchemeHom_character (f : FanHom Φ Ψ)
     simp [σ, τ, Set.MapsTo]
   let d := dualSemigroupMap Φ.lattice Ψ.lattice f.latticeMap f.realMap f.map_lattice hmaps
   let a := CommRingCat.ofHom (AddMonoidAlgebra.mapDomainAlgHom R R d).toRingHom
-  have hcomp : Φ.affineChartι R σ ≫ f.finiteFanSchemeHom R =
-      Spec.map a ≫ Ψ.affineChartι R τ := by
-    rw [f.affineChartι_comp_finiteFanSchemeHom R σ τ hmaps, affineChartMap_def]
+  have hcomp : Φ.zeroConeChartι R ≫ f.finiteFanSchemeHom R =
+      Spec.map a ≫ Ψ.zeroConeChartι R := by
+    rw [Φ.zeroConeChartι_def R hσ, Ψ.zeroConeChartι_def R hτ,
+      f.affineChartι_comp_finiteFanSchemeHom R σ τ hmaps, affineChartMap_def]
   have : IsDominant (Spec.map a) := by
-    have : IsDominant (Spec.map a ≫ Ψ.affineChartι R τ) := hcomp ▸ inferInstanceAs
-      (IsDominant (Φ.affineChartι R σ ≫ f.finiteFanSchemeHom R))
-    exact IsDominant.of_comp_of_isOpenImmersion (Spec.map a) (Ψ.affineChartι R τ)
-  apply (Φ.affineChartι R σ).functionFieldMap.hom.injective
+    have : IsDominant (Spec.map a ≫ Ψ.zeroConeChartι R) := hcomp ▸ inferInstanceAs
+      (IsDominant (Φ.zeroConeChartι R ≫ f.finiteFanSchemeHom R))
+    exact IsDominant.of_comp_of_isOpenImmersion (Spec.map a) (Ψ.zeroConeChartι R)
+  apply (Φ.zeroConeChartι R).functionFieldMap.hom.injective
   rw [← CommRingCat.comp_apply, ← Scheme.Hom.functionFieldMap_comp,
     Scheme.Hom.functionFieldMap_congr hcomp, Scheme.Hom.functionFieldMap_comp,
-    CommRingCat.comp_apply, Ψ.functionFieldMap_affineChartι_bot_character R m hτ,
-    Φ.functionFieldMap_affineChartι_bot_character R (m.comp f.latticeMap) hσ,
+    CommRingCat.comp_apply, Ψ.functionFieldMap_zeroConeChartι_character R m,
+    Φ.functionFieldMap_zeroConeChartι_character R (m.comp f.latticeMap),
     Scheme.Hom.functionFieldMap_SpecMap_algebraMap]
   congr 1
   simp only [a, CommRingCat.hom_ofHom, AlgHom.toRingHom_eq_coe,
