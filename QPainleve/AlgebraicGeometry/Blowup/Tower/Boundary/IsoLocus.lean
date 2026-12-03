@@ -64,12 +64,8 @@ theorem isIso_morphismRestrict_alongBoundary {D X : Scheme.{u}} (i : D ⟶ X)
     (J : Fin n → {I : D.IdealSheafData // I.IsEffectiveCartier}) (U : X.Opens)
     (hU : ∀ j, Disjoint (U : Set X) (((J j).val.map i).support : Set X)) :
     IsIso ((alongBoundary i J).2.toTower.toBase ∣_ U) := by
-  apply ((alongBoundary i J).2.toTower.toBase.le_isoLocus_iff).mp
-  intro x hx
-  by_contra hn
-  have hc : x ∈ (alongBoundary i J).2.toTower.toBase.centre := by
-    simpa only [Scheme.Hom.centre_def, Set.mem_compl_iff, SetLike.mem_coe] using hn
-  obtain ⟨j, hj⟩ := Set.mem_iUnion.mp (centre_subset_iUnion_alongBoundary i J hc)
-  exact Set.disjoint_left.mp (hU j) hx hj
+  apply (alongBoundary i J).2.toTower.isIso_morphismRestrict_of_disjoint_projectedCenterSupports
+  rw [projectedCenterSupports_alongBoundary, Set.disjoint_iUnion_right]
+  exact hU
 
 end QPainleve.BlowupTower
