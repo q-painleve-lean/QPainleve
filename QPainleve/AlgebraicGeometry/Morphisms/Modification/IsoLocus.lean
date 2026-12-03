@@ -49,18 +49,12 @@ universe u
 
 variable {X Y : Scheme.{u}} (f : X ⟶ Y)
 
-/-- A modification induces an isomorphism of function fields. -/
-theorem isIso_functionFieldMap_of_isModification [IrreducibleSpace X] [IrreducibleSpace Y]
-    [IsModification f] : IsIso f.functionFieldMap :=
-  inferInstance
-
 /-- A modification cancels from the right of two dominant morphisms from a reduced,
 irreducible scheme. -/
 theorem eq_of_comp_eq_of_isModification {W : Scheme.{u}} [IsReduced W] [IrreducibleSpace W]
     [IrreducibleSpace Y] [IsModification f] {g h : W ⟶ X}
     [IsDominant g] [IsDominant h] (he : g ≫ f = h ≫ f) : g = h := by
   have : IrreducibleSpace X := (IsModification.birational f).irreducibleSpace
-  have : IsIso f.functionFieldMap := f.isIso_functionFieldMap_of_isModification
   let : X.Over Y := ⟨f⟩
   let : W.Over Y := ⟨g ≫ f⟩
   have : g.IsOver Y := ⟨rfl⟩

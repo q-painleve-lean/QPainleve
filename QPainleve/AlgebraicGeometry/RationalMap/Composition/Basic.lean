@@ -73,13 +73,19 @@ theorem rationalMap_compHom_injective (i : Y ⟶ Z) [Mono i] :
 
 end Hom
 
-/-- Transport a partial map by inverse image of its dense open domain. -/
-@[expose, simps]
-noncomputable def PartialMap.isoCongr {X' Y' : Scheme.{u}}
-    (f : X.PartialMap Y) (e : X ≅ X') (d : Y ≅ Y') : X'.PartialMap Y' where
+/-- Pull a partial map back along a source isomorphism. -/
+@[expose]
+noncomputable def PartialMap.precompIso {X' : Scheme.{u}}
+    (f : X.PartialMap Y) (e : X ≅ X') : X'.PartialMap Y where
   domain := e.inv ⁻¹ᵁ f.domain
   dense_domain := f.dense_domain.preimage e.inv.isOpenEmbedding.isOpenMap
-  hom := e.inv ∣_ f.domain ≫ f.hom ≫ d.hom
+  hom := e.inv ∣_ f.domain ≫ f.hom
+
+/-- Transport a partial map along source and target isomorphisms. -/
+@[expose, simps! domain hom]
+noncomputable def PartialMap.isoCongr {X' Y' : Scheme.{u}}
+    (f : X.PartialMap Y) (e : X ≅ X') (d : Y ≅ Y') : X'.PartialMap Y' :=
+  (f.precompIso e).compHom d.hom
 
 namespace RationalMap
 
@@ -103,20 +109,20 @@ theorem comp_compHom {W : Scheme.{u}} [PreirreducibleSpace W] [Nonempty X]
 @[expose]
 noncomputable def isoCongr {X' Y' : Scheme.{u}}
     (f : X ⤏ Y) (e : X ≅ X') (d : Y ≅ Y') : X' ⤏ Y' := by
-  refine Quotient.map (PartialMap.isoCongr · e d) ?_ f
+  refine RationalMap.compHom (Quotient.map (PartialMap.precompIso · e) ?_ f) d.hom
   intro p q ⟨U, hU, hUp, hUq, h⟩
   refine ⟨e.inv ⁻¹ᵁ U, hU.preimage e.inv.isOpenEmbedding.isOpenMap, e.inv.preimage_mono hUp,
     e.inv.preimage_mono hUq, ?_⟩
   change X.homOfLE hUp ≫ p.hom = X.homOfLE hUq ≫ q.hom at h
-  change X'.homOfLE _ ≫ (e.inv ∣_ _) ≫ p.hom ≫ d.hom =
-    X'.homOfLE _ ≫ (e.inv ∣_ _) ≫ q.hom ≫ d.hom
+  change X'.homOfLE _ ≫ (e.inv ∣_ _) ≫ p.hom = X'.homOfLE _ ≫ (e.inv ∣_ _) ≫ q.hom
   rw [← morphismRestrict_homOfLE_assoc _ _ _ hUp, ← morphismRestrict_homOfLE_assoc _ _ _ hUq,
-    reassoc_of% h]
+    h]
 
 @[simp]
 theorem isoCongr_toRationalMap {X' Y' : Scheme.{u}} (p : X.PartialMap Y)
     (e : X ≅ X') (d : Y ≅ Y') :
-    (p.isoCongr e d).toRationalMap = p.toRationalMap.isoCongr e d := rfl
+    (p.isoCongr e d).toRationalMap = p.toRationalMap.isoCongr e d :=
+  compHom_toRationalMap (p.precompIso e) d.hom
 
 /-- Transporting a morphism as a rational map agrees with conjugating the morphism. -/
 @[simp]
