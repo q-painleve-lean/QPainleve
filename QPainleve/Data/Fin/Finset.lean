@@ -32,11 +32,18 @@ theorem eq_map_castAddEmb_union_map_natAddEmb_of_mem {m n : ℕ} (s : Finset (Fi
     s = u.map (Fin.castAddEmb n) ∪ v.map (Fin.natAddEmb m) := by
   calc
     s = (u.disjSum v).map finSumFinEquiv.toEmbedding := by
-      ext i
-      rw [Finset.mem_map_equiv]
-      refine Fin.addCases (fun a ↦ ?_) (fun b ↦ ?_) i
-      · simpa only [finSumFinEquiv_symm_apply_castAdd, Finset.inl_mem_disjSum] using hleft a
-      · simpa only [finSumFinEquiv_symm_apply_natAdd, Finset.inr_mem_disjSum] using hright b
+      have h : s.map finSumFinEquiv.symm.toEmbedding = u.disjSum v := by
+        apply Finset.eq_disjSum_iff.mpr
+        constructor
+        · ext a
+          simpa only [Finset.mem_toLeft, Finset.mem_map_equiv, Equiv.symm_symm,
+            finSumFinEquiv_apply_left] using hleft a
+        · ext b
+          simpa only [Finset.mem_toRight, Finset.mem_map_equiv, Equiv.symm_symm,
+            finSumFinEquiv_apply_right] using hright b
+      simpa only [Finset.map_map, Function.Embedding.equiv_symm_toEmbedding_trans_toEmbedding,
+        Finset.map_refl] using
+        congrArg (Finset.map finSumFinEquiv.toEmbedding) h
     _ = _ := by
       rw [Finset.map_disjSum, Finset.disjUnion_eq_union]
       rfl
