@@ -179,7 +179,7 @@ noncomputable def IsClosedPointTower.picardMarkingIsometry (hT : IsClosedPointTo
     let : Y.Over (Spec (.of k)) := ⟨T.toBase ≫ f⟩
     let : Y.IsProjectiveOver k := T.isProjectiveOver k
     let : IsIntegral Y := hT.isIntegral
-      (f.nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
+      ((f).nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
     let : SmoothOfRelativeDimension 2 (Y ↘ Spec (.of k)) := hT.smoothOfRelativeDimension f
     ((Chow.intersectionBilinForm k X).prod
       (-(dotProductBilin ℤ ℤ : LinearMap.BilinForm ℤ (Fin n → ℤ)))).IsometryEquiv

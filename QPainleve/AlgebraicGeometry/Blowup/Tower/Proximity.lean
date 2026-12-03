@@ -78,7 +78,7 @@ theorem sum_first_base_orders_le_exceptional_order {p : X} (hp : IsClosed ({p} :
   let : IsNoetherian X := isNoetherian_of_finiteType f
   let : I.blowup.IsProjectiveOver k := T.isProjectiveOver k
   let : IsIntegral I.blowup := hT.isIntegral
-    (f.nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
+    ((f).nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
   have : SmoothOfRelativeDimension 2 (I.blowup ↘ S) := hT.smoothOfRelativeDimension f
   have : Smooth f := SmoothOfRelativeDimension.smooth 2 f
   have hdim := ((smoothOfRelativeDimension_iff_ringKrullDim_stalk_eq f 2).mp inferInstance).2 p hp
@@ -139,7 +139,7 @@ private theorem baseCenter_eq_of_high_orders_on_exceptional {p : X}
     let : SmoothOfRelativeDimension 2 ((I[p]).blowup ↘ S) := hT.smoothOfRelativeDimension f
     let : IsNoetherian (I[p]).blowup := T.isNoetherian
     let : IsIntegral (I[p]).blowup := hT.isIntegral
-      (f.nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
+      ((f).nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
     let v := mark[U,hU,((I[p]).blowup ↘ S),g]
     v.1 = Additive.ofMul (L[p,a,-m₀]) →
     ∀ {j l : Fin n},
@@ -228,7 +228,7 @@ theorem exists_unique_high_base_center_on_first_exceptional
   let : SmoothOfRelativeDimension 2 (I.blowup ↘ S) := hV.smoothOfRelativeDimension f
   let : IsNoetherian I.blowup := V.isNoetherian
   let : IsIntegral I.blowup := hV.isIntegral
-    (f.nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
+    ((f).nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
   let g' := e.inv ≫ g
   have hg' : g' ≫ (P ↘ S) = U.toBase ≫ I.blowupToBase ≫ f := by
     simp only [g', Category.assoc, hg, ← he, Iso.inv_hom_id_assoc, I]

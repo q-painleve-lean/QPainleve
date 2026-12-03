@@ -257,13 +257,13 @@ theorem intKernelGenerator_eq_totalTransform
       (mk hD.toInvertibleSheaf)⁻¹ = 0) :
     letI : IsNoetherian X := isNoetherian_of_finiteType s
     letI := T.isNoetherian
-    letI := hT.isIntegral (s.nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
+    letI := hT.isIntegral ((s).nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
     letI : Y.Over S := ⟨T.toBase ≫ s⟩
     letI := (hT.smoothOfRelativeDimension s)
     letI (y : Y) :=
       (T.toBase ≫ s).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two y
     let W := (hT.isEffectiveCartier_totalTransform
-      (s.nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
+      ((s).nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
       hD).toCartierDivisor.toWeilDivisor
     ∀ (e : Fin m ≃ W.support) (i : Fin m),
       (Chow.primeIntersectionMatrix k (Subtype.val ∘ e)).intKernelGenerator i =
@@ -273,7 +273,7 @@ theorem intKernelGenerator_eq_totalTransform
   let : IsNoetherian X := isNoetherian_of_finiteType s
   let : IsNoetherian Y := T.isNoetherian
   let : IsIntegral Y := hT.isIntegral
-    (s.nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
+    ((s).nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
   let : Y.Over S := ⟨f⟩
   let : SmoothOfRelativeDimension 2 f := hT.smoothOfRelativeDimension s
   let (y : Y) : UniqueFactorizationMonoid (Y.presheaf.stalk y) :=
@@ -282,7 +282,7 @@ theorem intKernelGenerator_eq_totalTransform
   have : Y.IsProjectiveOver k := T.isProjectiveOver k
   have : T.toBase.IsOver S := ⟨rfl⟩
   let htotal := hT.isEffectiveCartier_totalTransform
-    (s.nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide)) hD
+    ((s).nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide)) hD
   have hnonneg : 0 ≤ W :=
     (Scheme.CartierDivisor.isEffective_iff_toWeilDivisor_nonneg _).mp
       htotal.isEffective_toCartierDivisor

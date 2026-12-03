@@ -69,7 +69,7 @@ theorem comap_toBase_eq_radical_mul_ramification :
     let t := U.toBase ≫ s
     have : SmoothOfRelativeDimension 2 t := hU.isClosedPointTower.smoothOfRelativeDimension s
     have : IsIntegral Z := hU.isClosedPointTower.isIntegral
-      (s.nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
+      ((s).nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
     have : IsProper U.toBase := U.isProper_toBase
     have : QuasiCompact t := inferInstanceAs (QuasiCompact (U.toBase ≫ s))
     obtain ⟨hP, hNP⟩ := radical_comap_toBase hU hD hN
@@ -106,7 +106,7 @@ theorem logCanonicalClass_radical_comap_toBase :
   let hRam := hT.isClosedPointTower.isEffectiveCartier_ramificationIdealSheafToBase k
   let hR := (hT.radical_comap_toBase hD hN).1
   let hTot := hT.isClosedPointTower.isEffectiveCartier_totalTransform
-    (s.nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide)) hD
+    ((s).nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide)) hD
   have hProd := TauCeti.isEffectiveCartier_mul hR hRam
   have hIdeal := hT.comap_toBase_eq_radical_mul_ramification hD hN
   have hPic : pullback T.toBase (mk hD.toInvertibleSheaf) =

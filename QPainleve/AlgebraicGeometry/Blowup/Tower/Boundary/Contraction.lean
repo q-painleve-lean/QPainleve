@@ -120,7 +120,7 @@ private theorem internalBlowdown_snoc {I : Y.IdealSheafData}
   have : SmoothOfRelativeDimension 2 (Y ↘ S) := hT.smoothOfRelativeDimension s
   have : SmoothOfRelativeDimension 2 (I.blowup ↘ S) := (hT.snoc p hp hI).smoothOfRelativeDimension s
   have : IsIntegral Y := hT.isIntegral
-    (s.nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
+    ((s).nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
   have : IsNoetherian Y := T.isNoetherian
   have hf : I.blowupToBase ≫ (T.toBase ≫ s) = (T.snoc I).toBase ≫ s := by
     rw [toBase_snoc, Category.assoc]

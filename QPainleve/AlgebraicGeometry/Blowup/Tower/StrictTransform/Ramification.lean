@@ -44,7 +44,7 @@ theorem comap_eq_strictTransform_mul_ramification_of_coefficients_eq_neg_one
   | @snoc m W U I hU p hp hI ih =>
     let g := U.toBase ≫ f
     have : IsIntegral W := hU.isIntegral
-      (f.nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
+      ((f).nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
     have : IsNoetherian W := U.isNoetherian
     have : SmoothOfRelativeDimension 2 g := hU.smoothOfRelativeDimension f
     have : Smooth g := SmoothOfRelativeDimension.smooth 2 g
@@ -75,7 +75,7 @@ theorem strictTransform_mul_ramification_le_totalTransform (hT : IsClosedPointTo
   | @snoc d W U I hU p hp hI ih =>
     let g := U.toBase ≫ f
     have : IsIntegral W := hU.isIntegral
-      (f.nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
+      ((f).nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
     have : IsNoetherian W := U.isNoetherian
     have : SmoothOfRelativeDimension 2 g := hU.smoothOfRelativeDimension f
     have : Smooth g := SmoothOfRelativeDimension.smooth 2 g

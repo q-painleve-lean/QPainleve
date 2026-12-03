@@ -50,13 +50,13 @@ theorem intKernelGenerator_eq_totalTransform_and_surviving
     letI : IsNoetherian X := isNoetherian_of_finiteType s
     letI := T.isNoetherian
     letI := hT.isClosedPointTower.isIntegral
-      (s.nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
+      ((s).nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
     letI : Y.Over S := ⟨T.toBase ≫ s⟩
     letI := (hT.isClosedPointTower.smoothOfRelativeDimension s)
     letI (y : Y) :=
       (T.toBase ≫ s).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two y
     let htotal := hT.isClosedPointTower.isEffectiveCartier_totalTransform
-      (s.nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide)) hD
+      ((s).nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide)) hD
     let E := D.comap T.toBase
     (Chow.primeIntersectionMatrix k (E.boundaryPrimeEmbedding ∘ e)).intKernelGenerator i =
         some (htotal.boundaryCoeff ∘ e) ∧
@@ -65,7 +65,7 @@ theorem intKernelGenerator_eq_totalTransform_and_surviving
   let : IsNoetherian X := isNoetherian_of_finiteType s
   let : IsNoetherian Y := T.isNoetherian
   let : IsIntegral Y := hT.isClosedPointTower.isIntegral
-    (s.nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
+    ((s).nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
   let : Y.Over S := ⟨T.toBase ≫ s⟩
   let : SmoothOfRelativeDimension 2 (T.toBase ≫ s) :=
     hT.isClosedPointTower.smoothOfRelativeDimension s
