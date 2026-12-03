@@ -62,7 +62,7 @@ theorem centre_comp_subset (f : X ⟶ Y) (g : Y ⟶ Z) :
   let W := (g ⁻¹ᵁ V).ι ⁻¹ᵁ f.isoLocus
   let U := V.ι ''ᵁ r ''ᵁ W
   have he (y : (g ⁻¹ᵁ V).toScheme) : V.ι (e y) = g ((g ⁻¹ᵁ V).ι y) :=
-    congrArg (· y) (morphismRestrict_ι g V)
+    morphismRestrict_base_coe g V y
   have hU : z ∈ U := by
     let a : V.toScheme := ⟨z, hz⟩
     let y := e.symm a
@@ -75,8 +75,7 @@ theorem centre_comp_subset (f : X ⟶ Y) (g : Y ⟶ Z) :
     exact hImage ⟨(g ⁻¹ᵁ V).ι y, hc, (he y).symm.trans hy⟩
   have hV : g ⁻¹ᵁ U ≤ f.isoLocus := by
     rw [show g ⁻¹ᵁ U = (g ⁻¹ᵁ V).ι ''ᵁ r ⁻¹ᵁ r ''ᵁ W from
-      (IsOpenImmersion.image_preimage_eq_preimage_image_of_isPullback
-        (isPullback_morphismRestrict g V) _).symm,
+      (image_morphismRestrict_preimage g V (r ''ᵁ W)).symm,
       r.preimage_image_eq]
     exact (g ⁻¹ᵁ V).ι.image_preimage_le _
   have hUV : U ≤ V := by

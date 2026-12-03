@@ -61,17 +61,21 @@ theorem baseCenter_snoc_last {T : BlowupTower X n Y} {I : Y.IdealSheafData}
 theorem baseCenter_snoc {T : BlowupTower X n Y} {I : Y.IdealSheafData}
     (hT : IsClosedPointTower X (T.snoc I)) :
     hT.baseCenter = Fin.snoc (snoc_iff.mp hT).1.baseCenter (T.toBase hT.lastCenter.val) := by
-  funext j
-  refine Fin.lastCases ?_ (fun l ↦ ?_) j
-  · rw [baseCenter_snoc_last, Fin.snoc_last]
-  · rw [baseCenter_snoc_castSucc, Fin.snoc_castSucc]
+  simpa only [Fin.init_def, baseCenter_snoc_castSucc, baseCenter_snoc_last] using
+    (Fin.snoc_init_self (q := hT.baseCenter)).symm
 
-/-- Appending one blowup inserts the image of its center in the range of projected centers. -/
-theorem range_baseCenter_snoc {T : BlowupTower X n Y} {I : Y.IdealSheafData}
-    (hT : IsClosedPointTower X (T.snoc I)) :
-    Set.range hT.baseCenter = insert (T.toBase hT.lastCenter.val)
-      (Set.range (snoc_iff.mp hT).1.baseCenter) := by
-  rw [hT.baseCenter_snoc, Fin.range_snoc]
+/-- In a closed point tower, the projected supports are precisely the range of its
+tuple of projected centers. -/
+theorem projectedCenterSupports_eq_range_baseCenter {X Y : Scheme.{u}} {n : ℕ}
+    {T : BlowupTower X n Y} (hT : IsClosedPointTower X T) :
+    T.projectedCenterSupports = Set.range hT.baseCenter := by
+  induction hT with
+  | nil => simp only [projectedCenterSupports_nil, Set.range_eq_empty]
+  | @snoc n W U I hU p hp hI ih =>
+    have hs : (I.support : Set W) = {p} := hI ▸ W.support_ker_fromSpecResidueField_of_isClosed hp
+    rw [projectedCenterSupports_snoc, (hU.snoc p hp hI).baseCenter_snoc, Fin.range_snoc,
+      lastCenter_eq _ p hp hI, ih, hs,
+      Set.image_singleton, Set.insert_eq, Set.union_comm]
 
 /-- The projected center of a one-step tower is its actual center. -/
 @[simp]
