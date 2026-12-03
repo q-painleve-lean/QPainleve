@@ -224,8 +224,7 @@ theorem existsUnique_iso_of_nef_square_zero_boundary
   refine ⟨a, ⟨ha, haOver, ?_⟩, fun a' h' ↦ haUnique a' ⟨h'.1, h'.2.1⟩⟩
   have hcomap : (E.comap a.hom).comap T.toBase = D.comap T.toBase := by
     rw [← E.comap_comp, ha, E.comap_comp, htotal]
-  have : Surjective T.toBase := hT.isClosedPointTower.surjective
-    ((s).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
+  have := hT.isClosedPointTower.isModification_of_smoothOfRelativeDimension_two s
   have heq := radical_eq_of_support_comap_eq T.toBase (congrArg support hcomap)
   rwa [radical_comap_of_isOpenImmersion,
     E.isReduced_subscheme_iff_radical_eq.mp ‹IsReduced E.subscheme›,
