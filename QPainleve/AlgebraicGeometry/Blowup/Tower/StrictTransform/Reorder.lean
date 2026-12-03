@@ -95,4 +95,23 @@ theorem strictTransformCoefficients_tail_move_to_front
   rw [strictTransform_snoc, strictTransform_nil] at happend
   exact happend.symm.trans ((congrFun h (l.natAdd 1)).trans (Fin.addCases_right l))
 
+include f in
+/-- Moving a pivot blowup to the front leaves exactly the selected indices pulled back along
+`j.succAbove` on the strict transform in the tail. -/
+theorem strictTransformCenterIndices_tail_move_to_front
+    {T : BlowupTower X (n + 1) Y} {I : X.IdealSheafData}
+    {V : BlowupTower I.blowup n Z}
+    (hT : IsClosedPointTower X T) (hI : IsClosedPointTower X (BlowupTower.nil.snoc I))
+    (hV : IsClosedPointTower I.blowup V) (e : Y ≅ Z) (j : Fin (n + 1))
+    (he : e.hom ≫ V.toBase ≫ I.blowupToBase = T.toBase)
+    (hE : pullback e.hom (pullback V.toBase I.blowupExceptionalClass) = T.exceptionalClass j)
+    (hTail : ∀ l, pullback e.hom (V.exceptionalClass l) = T.exceptionalClass (j.succAbove l))
+    (hC : C.IsEffectiveCartier) (hdim : topologicalKrullDim C.subscheme = 1) :
+    hV.strictTransformCenterIndices (I.blowupMap C.subschemeι).ker =
+      Finset.univ.filter (fun l ↦ j.succAbove l ∈ hT.strictTransformCenterIndices C) := by
+  classical
+  have hc := hT.strictTransformCoefficients_tail_move_to_front f hI hV e j he hE hTail hC hdim
+  ext l
+  simp [hc]
+
 end QPainleve.BlowupTower.IsClosedPointTower

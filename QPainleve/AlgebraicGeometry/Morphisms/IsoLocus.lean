@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.AlgebraicGeometry.Morphisms.QuasiFinite
+public import Mathlib.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
 public import Mathlib.AlgebraicGeometry.Morphisms.Separated
 public import TauCeti.AlgebraicGeometry.Morphisms.IsoLocus
 public import TauCeti.AlgebraicGeometry.Scheme.Regular.Scheme
@@ -16,12 +17,13 @@ import QPainleve.AlgebraicGeometry.Morphisms.Separated
 /-!
 # Isomorphism loci of scheme morphisms
 
-For a dominant first map and a separated second map with reduced
-intermediate scheme, the centre of their composite is the union of the second centre and
-the image of the first. Over its isomorphism locus, a morphism is injective, induces
-isomorphisms on stalks, preserves codimension, and is quasi-finite. A regular source gives
-regularity on the isomorphism locus. A dominant section over an open of the target of a
-separated morphism with reduced source places that open in the isomorphism locus.
+For a separated second map, the centre of the composite is the union of the second
+centre and the image of the first if the first map is dominant into a reduced scheme or
+quasi-compact and scheme-theoretically dominant. Over its isomorphism locus, a morphism is
+injective, induces isomorphisms on stalks, preserves codimension, and is quasi-finite. A
+regular source gives regularity on the isomorphism locus. A dominant section over an open
+of the target of a separated morphism with reduced source places that open in the
+isomorphism locus.
 -/
 
 public section
@@ -86,11 +88,8 @@ theorem centre_comp_subset (f : X ⟶ Y) (g : Y ⟶ Z) :
   refine (f ≫ g).mem_isoLocus_iff.mpr ⟨U, hU, ?_⟩
   exact (morphismRestrict_comp f g U).symm ▸ IsIso.comp_isIso' hfIso hgIso
 
-/-- For a dominant first map and a separated second map, the centre of
-the composite is the union of the second centre and the image of the first, provided the
-intermediate scheme is reduced. -/
-theorem centre_comp (f : X ⟶ Y) (g : Y ⟶ Z) [IsDominant f] [IsReduced Y]
-    [IsSeparated g] :
+private theorem centre_comp_of_isIso_morphismRestrict_right (f : X ⟶ Y) (g : Y ⟶ Z)
+    (hright : ∀ U : Z.Opens, IsIso (f ∣_ (g ⁻¹ᵁ U) ≫ g ∣_ U) → IsIso (g ∣_ U)) :
     (f ≫ g).centre = g.centre ∪ g '' f.centre := by
   refine Set.Subset.antisymm (centre_comp_subset f g) (Set.compl_subset_compl.mp ?_)
   intro z hz
@@ -99,17 +98,41 @@ theorem centre_comp (f : X ⟶ Y) (g : Y ⟶ Z) [IsDominant f] [IsReduced Y]
   let U := (f ≫ g).isoLocus
   have hU : IsIso ((f ≫ g) ∣_ U) := (f ≫ g).le_isoLocus_iff.mp le_rfl
   have hcomp : IsIso (f ∣_ (g ⁻¹ᵁ U) ≫ g ∣_ U) := morphismRestrict_comp f g U ▸ hU
-  have : IsClosedImmersion (f ∣_ (g ⁻¹ᵁ U) ≫ g ∣_ U) := inferInstance
-  have : IsClosedImmersion (f ∣_ (g ⁻¹ᵁ U)) := .of_comp _ (g ∣_ U)
-  have : IsDominant (f ∣_ (g ⁻¹ᵁ U)) := IsZariskiLocalAtTarget.restrict ‹IsDominant f› _
-  have : Surjective (f ∣_ (g ⁻¹ᵁ U)) :=
-    surjective_of_isDominant_of_isClosed_range _ (f ∣_ (g ⁻¹ᵁ U)).isClosedEmbedding.isClosed_range
-  have hfIso : IsIso (f ∣_ (g ⁻¹ᵁ U)) := isIso_of_isClosedImmersion_of_surjective _
-  have hgIso : IsIso (g ∣_ U) := IsIso.of_isIso_comp_left (f ∣_ (g ⁻¹ᵁ U)) _
+  have hgIso : IsIso (g ∣_ U) := hright U hcomp
+  have hfIso : IsIso (f ∣_ (g ⁻¹ᵁ U)) := IsIso.of_isIso_comp_right _ (g ∣_ U)
   refine ⟨g.le_isoLocus_iff.mpr hgIso hz, ?_⟩
   rintro ⟨y, hy, rfl⟩
   have hnot : y ∉ (f.isoLocus : Set Y) := by simpa only [centre_def, Set.mem_compl_iff] using hy
   exact hnot (f.le_isoLocus_iff.mpr hfIso (g.mem_preimage.mpr hz))
+
+/-- For a dominant first map into a reduced scheme and a separated second map, the centre
+of the composite is the union of the second centre and the image of the first. -/
+theorem centre_comp (f : X ⟶ Y) (g : Y ⟶ Z) [IsDominant f] [IsReduced Y]
+    [IsSeparated g] : (f ≫ g).centre = g.centre ∪ g '' f.centre := by
+  apply centre_comp_of_isIso_morphismRestrict_right f g
+  intro U hcomp
+  let f' := f ∣_ (g ⁻¹ᵁ U)
+  let g' := g ∣_ U
+  have : IsIso (f' ≫ g') := hcomp
+  have : IsDominant f' := IsZariskiLocalAtTarget.restrict ‹IsDominant f› _
+  exact g'.isIso_of_dominant_section (inv (f' ≫ g') ≫ f') (by simp [Category.assoc])
+
+/-- For a quasi-compact scheme-theoretically dominant first map and a separated second map,
+the centre of the composite is the union of the second centre and the image of the first. -/
+theorem centre_comp_of_isSchemeTheoreticallyDominant (f : X ⟶ Y) (g : Y ⟶ Z)
+    [IsSchemeTheoreticallyDominant f] [QuasiCompact f] [IsSeparated g] :
+    (f ≫ g).centre = g.centre ∪ g '' f.centre := by
+  apply centre_comp_of_isIso_morphismRestrict_right f g
+  intro U hcomp
+  let f' := f ∣_ (g ⁻¹ᵁ U)
+  let g' := g ∣_ U
+  have : IsIso (f' ≫ g') := hcomp
+  have : IsClosedImmersion (f' ≫ g') := inferInstance
+  have : IsClosedImmersion f' := .of_comp f' g'
+  have : IsSchemeTheoreticallyDominant f' :=
+    IsSchemeTheoreticallyDominant.of_isPullback (isPullback_morphismRestrict f _).flip
+  have : IsIso f' := IsClosedImmersion.isIso_iff_ker_eq_bot.mpr f'.ker_eq_bot
+  exact IsIso.of_isIso_comp_left f' g'
 
 /-- The point map is injective on the preimage of the isomorphism locus. -/
 theorem injOn_preimage_isoLocus (f : X ⟶ Y) :

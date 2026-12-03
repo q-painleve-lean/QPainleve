@@ -18,8 +18,6 @@ import TauCeti.AlgebraicGeometry.Blowup.ExceptionalDivisor
 import TauCeti.AlgebraicGeometry.Blowup.Restriction
 import TauCeti.AlgebraicGeometry.IdealSheaf.Comap
 import TauCeti.AlgebraicGeometry.IdealSheaf.Locality
-import TauCeti.AlgebraicGeometry.Modules.Differentials.Quasicoherent
-import TauCeti.AlgebraicGeometry.Modules.FinitePresentation.Instances
 import TauCeti.AlgebraicGeometry.Modules.FiniteType
 import TauCeti.AlgebraicGeometry.Morphisms.Smooth.Regular
 

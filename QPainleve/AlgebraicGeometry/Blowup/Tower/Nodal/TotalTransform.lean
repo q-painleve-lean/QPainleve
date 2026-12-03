@@ -9,6 +9,10 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Basic
 public import QPainleve.AlgebraicGeometry.CartierDivisor.BoundaryPrimes
 public import QPainleve.AlgebraicGeometry.Curves.Node.NumberedPrime
+import QPainleve.AlgebraicGeometry.Blowup.Integral
+import QPainleve.AlgebraicGeometry.Blowup.Modification
+import QPainleve.AlgebraicGeometry.Blowup.Smooth
+import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.Blowup.Point.BoundaryPrimes
 import QPainleve.AlgebraicGeometry.Blowup.Point.Multiplicity
 import QPainleve.AlgebraicGeometry.Blowup.Point.NodalWeights
@@ -313,18 +317,15 @@ private theorem hasBoundaryWeights_toBase
     have hcenter : I = (Z.fromSpecResidueField (C.ambientNode j)).ker := by rw [hj, hI]
     let hP := hU.isClosedPointTower.isEffectiveCartier_totalTransform
       ((s).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero) hD
-    have hstep : IsClosedPointTower Z ((BlowupTower.nil (X := Z)).snoc I) :=
-      .snoc .nil x hx hI
-    have : SmoothOfRelativeDimension 2 (I.blowupToBase ≫ f) := by
-      simpa only [toBase_snoc, toBase_nil, Category.comp_id] using hstep.smoothOfRelativeDimension f
+    have hI' := hI.trans (Z.ker_fromSpecResidueField_eq_vanishingIdeal x)
+    have : SmoothOfRelativeDimension 2 (I.blowupToBase ≫ f) :=
+      hI' ▸ smoothOfRelativeDimension_blowup_closed_point f hx
     have : Smooth (I.blowupToBase ≫ f) := SmoothOfRelativeDimension.smooth 2 _
     have : IsRegular I.blowup := IsRegular.of_smooth (I.blowupToBase ≫ f)
-    have : IsIntegral I.blowup := hstep.isIntegral
-      (f.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
-    have : IsNoetherian I.blowup := (U.snoc I).isNoetherian
-    have : Surjective I.blowupToBase := by
-      simpa only [toBase_snoc, toBase_nil, Category.comp_id] using hstep.surjective
-        (f.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
+    have : IsIntegral I.blowup := hI' ▸ isIntegral_blowup_closed_point f hx
+    have : IsNoetherian I.blowup := isNoetherian_of_finiteType I.blowupToBase
+    have : Nontrivial Z := f.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero
+    have := I.isModification_blowupToBase_of_closedPoint hx hI
     obtain ⟨e, r, hweights⟩ := ih hP
     obtain ⟨e', a, b, he', hnew, hbranch, hw⟩ :=
       exists_boundaryWeights_snoc_of_numbering (U := U) (I := I) C hB j hcenter hP e r

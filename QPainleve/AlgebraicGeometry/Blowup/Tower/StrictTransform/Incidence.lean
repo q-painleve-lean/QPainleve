@@ -46,11 +46,13 @@ include f hC hdim in
 /-- The final index is selected precisely when the final center lies on the
 strict transform made by the prefix tower. -/
 theorem last_mem_strictTransformCenterIndices {I : Y.IdealSheafData}
-    (h : IsClosedPointTower X (T.snoc I)) (p : Y) (hp : IsClosed ({p} : Set Y))
-    (hI : I = (Y.fromSpecResidueField p).ker) :
-    Fin.last n ∈ h.strictTransformCenterIndices C ↔ p ∈ (T.strictTransform C).support := by
+    (h : IsClosedPointTower X (T.snoc I)) :
+    Fin.last n ∈ h.strictTransformCenterIndices C ↔
+      h.lastCenter.val ∈ (T.strictTransform C).support := by
   classical
-  rw [mem_strictTransformCenterIndices, strictTransformCoefficients_snoc_last _ h p hp hI,
+  rw [mem_strictTransformCenterIndices,
+    strictTransformCoefficients_snoc_last _ h h.lastCenter.val
+      h.lastCenter.property.1 h.lastCenter.property.2,
     stalkOrder_strictTransform_eq_ite f hC hdim (snoc_iff.mp h).1]
   split <;> simp [*]
 
@@ -65,7 +67,7 @@ theorem strictTransformCoefficients_eq_ite (hT : IsClosedPointTower X T) (j : Fi
   | @snoc d W U I hU p hp hI ih =>
     refine Fin.lastCases ?_ (fun j ↦ ?_) j
     · classical
-      simp only [last_mem_strictTransformCenterIndices f hC hdim _ p hp hI,
+      simp only [last_mem_strictTransformCenterIndices f hC hdim _, lastCenter_eq _ p hp hI,
         strictTransformCoefficients_snoc_last _ _ p hp hI,
         stalkOrder_strictTransform_eq_ite f hC hdim hU]
       split <;> simp

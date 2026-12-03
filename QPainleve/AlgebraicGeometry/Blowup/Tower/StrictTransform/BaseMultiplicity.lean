@@ -13,7 +13,6 @@ import Mathlib.Data.Finset.Max
 import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Multiplicity
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Multiplicity
 import QPainleve.AlgebraicGeometry.CartierDivisor.Support
-import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 
 /-!
 # Base multiplicities of strict transforms

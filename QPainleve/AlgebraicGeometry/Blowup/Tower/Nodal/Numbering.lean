@@ -11,7 +11,6 @@ public import QPainleve.AlgebraicGeometry.Curves.Node.Conductor.Subdivision
 public import QPainleve.AlgebraicGeometry.Curves.Node.NumberedPrime
 
 import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Branches.Subdivision
-import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 
 /-!
 # Numbered Picard markings at paired nodal blowups

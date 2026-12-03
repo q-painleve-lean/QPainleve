@@ -5,8 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.Data.Fin.Embedding
-public import Mathlib.Data.Finset.Image
 public import Mathlib.Data.Fintype.Basic
 
 import Mathlib.Data.Finset.Sum

@@ -6,13 +6,12 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.Blowup.IdealSheaf
-public import TauCeti.AlgebraicGeometry.Morphisms.Smooth.RelativeDimension
-public import Mathlib.AlgebraicGeometry.Properties
+public import QPainleve.AlgebraicGeometry.Morphisms.Smooth.RelativeDimension
 import TauCeti.AlgebraicGeometry.Blowup.ExceptionalDivisor
 import TauCeti.AlgebraicGeometry.Blowup.Restriction
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.SchematicDensity
 import TauCeti.AlgebraicGeometry.IdealSheaf.Comap
-import TauCeti.AlgebraicGeometry.Scheme.GenericPoint.Basic
+import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 
 /-!
 # Integrality of blowups
@@ -47,10 +46,7 @@ theorem isIntegral_blowup_of_nonempty_compl_support {X : Scheme} [IsIntegral X]
       I.isEffectiveCartier_comap_blowupToBase.isSchemeTheoreticallyDominant_support_compl_ι
     rwa [compl_support_comap] at hj
   have : IsReduced I.blowup := IsSchemeTheoreticallyDominant.isReduced j
-  have : IrreducibleSpace I.blowup := by
-    apply (irreducibleSpace_def _).2
-    have h := ((IrreducibleSpace.isIrreducible_univ _).image j j.continuous.continuousOn).closure
-    rwa [Set.image_univ, j.denseRange.closure_range] at h
+  have := j.irreducibleSpace_of_isDominant
   exact isIntegral_of_irreducibleSpace_of_isReduced _
 
 variable {X : Scheme} {p : X}
@@ -65,17 +61,12 @@ theorem isIntegral_blowup_closed_point {k : Type*} [Field k] [IsIntegral X]
     (hp : IsClosed ({p} : Set X)) : IsIntegral (Iₚ).blowup := by
   have : Smooth g := SmoothOfRelativeDimension.smooth 2 g
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian g
-  have hcod := coheight_eq_of_isClosed_of_smoothOfRelativeDimension g (n := 2) hp
-  have hgen : coheight (genericPoint X) = 0 :=
-    coheight_eq_zero.mpr Scheme.isMax_genericPoint
-  apply isIntegral_blowup_of_nonempty_compl_support
-  refine ⟨⟨genericPoint X, ?_⟩⟩
-  have hs : ((Iₚ).support : Set X) = {p} :=
-    (coe_support_vanishingIdeal _).trans hp.closure_eq
-  rw [← SetLike.mem_coe, Closeds.coe_compl, Set.mem_compl_iff, hs, Set.mem_singleton_iff]
-  intro h
-  rw [h, hcod] at hgen
-  norm_num at hgen
+  have := g.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero
+  have hI : (X.fromSpecResidueField p).ker = Iₚ :=
+    X.ker_fromSpecResidueField_eq_vanishingIdeal p
+  rw [← hI]
+  exact isIntegral_blowup_of_nonempty_compl_support _
+    (X.nonempty_compl_support_ker_fromSpecResidueField hp).to_subtype
 
 end AlgebraicGeometry.Scheme.IdealSheafData
 

@@ -104,6 +104,17 @@ theorem isProper_toBase (T : BlowupTower X n Y) [IsLocallyNoetherian X] :
     rw [toBase_snoc]
     infer_instance
 
+/-- The projected center supports of a blowup tower over a locally Noetherian base form a
+closed subset. -/
+theorem isClosed_projectedCenterSupports (T : BlowupTower X n Y) [IsLocallyNoetherian X] :
+    IsClosed T.projectedCenterSupports := by
+  induction T with
+  | nil => simpa only [projectedCenterSupports_nil] using isClosed_empty (X := X)
+  | snoc U I ih =>
+    rw [projectedCenterSupports_snoc]
+    have : IsProper U.toBase := U.isProper_toBase
+    exact ih.union (U.toBase.isClosedMap _ I.support.isClosed)
+
 /-- Concatenate two towers by performing the blowups of the second after those of the first. -/
 def append (T : BlowupTower X m Y) :
     {n : ℕ} → {Z : Scheme.{u}} → BlowupTower Y n Z → BlowupTower X (m + n) Z

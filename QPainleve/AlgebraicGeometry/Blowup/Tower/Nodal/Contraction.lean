@@ -13,7 +13,6 @@ public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver
 import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Contraction
 import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Reduced
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Contraction
-import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.InternalCurve
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Multiplicity
 import QPainleve.AlgebraicGeometry.Blowup.Tower.TotalTransform

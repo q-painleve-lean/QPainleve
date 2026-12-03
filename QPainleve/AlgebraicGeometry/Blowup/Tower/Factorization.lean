@@ -9,6 +9,8 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.Resolution
 public import TauCeti.AlgebraicGeometry.Morphisms.IsoLocus
 public import TauCeti.AlgebraicGeometry.Morphisms.Modification.Basic
 
+import QPainleve.AlgebraicGeometry.Blowup.Integral
+import QPainleve.AlgebraicGeometry.Blowup.Smooth
 import QPainleve.AlgebraicGeometry.Blowup.Modification
 import QPainleve.AlgebraicGeometry.Blowup.Point.Contraction
 import QPainleve.AlgebraicGeometry.Blowup.Point.Factorization
@@ -126,13 +128,11 @@ private theorem exists_isClosedPointTower_factorization_of_ncard_le
     let : V.Over (Spec (.of k)) := ⟨b ≫ sY⟩
     have hsV : (V ↘ Spec (.of k)) = b ≫ sY := rfl
     have : QuasiCompact (V ↘ Spec (.of k)) := inferInstanceAs (QuasiCompact (b ≫ sY))
-    have : SmoothOfRelativeDimension 2 (V ↘ Spec (.of k)) := by
-      simpa only [hsV, first, toBase_snoc, toBase_nil, Category.comp_id] using
-        hfirst.smoothOfRelativeDimension sY
+    have : SmoothOfRelativeDimension 2 (V ↘ Spec (.of k)) :=
+      hsV.symm ▸ smoothOfRelativeDimension_blowup_closed_point sY hq
     have : Smooth (V ↘ Spec (.of k)) := SmoothOfRelativeDimension.smooth 2 _
     have : IsRegular V := IsRegular.of_smooth (V ↘ Spec (.of k))
-    have : IsIntegral V := hfirst.isIntegral
-      (sY.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
+    have : IsIntegral V := isIntegral_blowup_closed_point sY hq
     have : IsModification (g ≫ b) := hg.symm ▸ ‹IsModification f›
     have : g.IsOver (Spec (.of k)) := ⟨by
       rw [hsV, ← Category.assoc, hg, comp_over]⟩

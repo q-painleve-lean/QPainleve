@@ -9,6 +9,8 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.Ramification
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Colon
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Stalk
 
+import QPainleve.AlgebraicGeometry.Blowup.Integral
+import QPainleve.AlgebraicGeometry.Blowup.Modification
 import QPainleve.AlgebraicGeometry.Blowup.Order
 import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Multiplicity
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
@@ -35,7 +37,7 @@ for log Calabi–Yau surfaces*, Appendix by Lutz, [Definition 8.1 and Theorem 8.
 
 public section
 
-open AlgebraicGeometry CategoryTheory TauCeti TauCeti.AlgebraicGeometry
+open AlgebraicGeometry CategoryTheory TopologicalSpace TauCeti TauCeti.AlgebraicGeometry
 open Scheme.IdealSheafData
 
 universe u
@@ -54,19 +56,17 @@ private theorem totalTransform_le_ramification_of_snoc (hD : D.IsEffectiveCartie
     D.comap T.toBase ≤ hT.ramificationIdealSheafToBase k := by
   let s := X ↘ Spec (.of k)
   let t := T.toBase ≫ s
-  let V := BlowupTower.nil.snoc I
-  have hV : IsClosedPointTower Y V := IsClosedPointTower.nil.snoc p hp hI
   have : IsIntegral Y := hT.isIntegral
     (s.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
   have : IsNoetherian Y := T.isNoetherian
   have : SmoothOfRelativeDimension 2 t := hT.smoothOfRelativeDimension s
   have : Smooth t := SmoothOfRelativeDimension.smooth 2 t
   have : IsRegular Y := IsRegular.of_smooth t
-  have : IsIntegral I.blowup := hV.isIntegral
-    (t.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
-  have : IsModification I.blowupToBase := by
-    simpa only [V, toBase_snoc, toBase_nil, Category.comp_id] using
-      hV.isModification_of_smoothOfRelativeDimension_two t
+  have hCenter : I = vanishingIdeal (Closeds.mk (closure (Set.singleton p)) isClosed_closure) :=
+    hI.trans (Y.ker_fromSpecResidueField_eq_vanishingIdeal p)
+  have : IsIntegral I.blowup := hCenter ▸ isIntegral_blowup_closed_point t hp
+  have : Nontrivial Y := t.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero
+  have : IsModification I.blowupToBase := I.isModification_blowupToBase_of_closedPoint hp hI
   have hRam := hT.isEffectiveCartier_ramificationIdealSheafToBase k
   have hTotal := hT.isEffectiveCartier_totalTransform
     (s.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero) hD
@@ -113,12 +113,12 @@ private theorem comap_poleIdeal_le_exceptional_of_snoc (hD : D.IsEffectiveCartie
     (s.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
   have : IsNoetherian Y := T.isNoetherian
   have : SmoothOfRelativeDimension 2 t := hT.smoothOfRelativeDimension s
-  let V := BlowupTower.nil.snoc I
-  have hV : IsClosedPointTower Y V := IsClosedPointTower.nil.snoc p hp hI
-  have hRπ : (R.comap π).IsEffectiveCartier := by
-    simpa only [V, π, toBase_snoc, toBase_nil, Category.comp_id] using
-      hV.isEffectiveCartier_totalTransform
-        (t.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero) hR
+  have hCenter : I = vanishingIdeal (Closeds.mk (closure (Set.singleton p)) isClosed_closure) :=
+    hI.trans (Y.ker_fromSpecResidueField_eq_vanishingIdeal p)
+  have : IsIntegral I.blowup := hCenter ▸ isIntegral_blowup_closed_point t hp
+  have : Nontrivial Y := t.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero
+  have : IsModification I.blowupToBase := I.isModification_blowupToBase_of_closedPoint hp hI
+  have hRπ := hR.comap_of_isDominant π
   rw [toBase_snoc, comap_comp, hfac, comap_mul,
     ramificationIdealSheafToBase_snoc k (hT.snoc p hp hI)] at h
   have hcancel := Scheme.IdealSheafData.colon_mono h (le_rfl : R.comap π ≤ R.comap π)
