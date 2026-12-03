@@ -38,8 +38,8 @@ theorem exists_iso_alongBoundary_cons
     {I : X.IdealSheafData} (hI : A.val.map i = I)
     (j : D ⟶ I.blowup) (hj : j ≫ I.blowupToBase = i)
     {n : ℕ} (J : Fin n → {K : D.IdealSheafData // K.IsEffectiveCartier}) :
-    haveI : IsClosedImmersion (j ≫ I.blowupToBase) := hj ▸ inferInstanceAs (IsClosedImmersion i)
-    haveI := IsClosedImmersion.of_comp j I.blowupToBase
+    let _ : IsClosedImmersion (j ≫ I.blowupToBase) := hj ▸ inferInstanceAs (IsClosedImmersion i)
+    let _ := IsClosedImmersion.of_comp j I.blowupToBase
     ∃ e : (alongBoundary i (Fin.cons A J)).1 ≅ (alongBoundary j J).1,
       e.hom ≫ (alongBoundary j J).2.toTower.toBase ≫ I.blowupToBase =
         (alongBoundary i (Fin.cons A J)).2.toTower.toBase ∧
@@ -48,8 +48,7 @@ theorem exists_iso_alongBoundary_cons
         pullback e.hom ((alongBoundary j J).2.toTower.picardHom
           ((nil.snoc I).picardHom (a, fun _ ↦ z), x)).toMul =
           ((alongBoundary i (Fin.cons A J)).2.toTower.picardHom (a, Fin.cons z x)).toMul := by
-  have : IsClosedImmersion (j ≫ I.blowupToBase) := hj ▸ inferInstanceAs (IsClosedImmersion i)
-  have := IsClosedImmersion.of_comp j I.blowupToBase
+  intro _ _
   induction n with
   | zero =>
     let T := WithBoundary.nil i
@@ -124,8 +123,8 @@ theorem exists_iso_alongBoundary_split_at {n : ℕ}
     (hd : ∀ l < k, Disjoint ((J l).val.support : Set D) ((J k).val.support : Set D))
     {I : X.IdealSheafData} (hI : (J k).val.map i = I)
     (j : D ⟶ I.blowup) (hj : j ≫ I.blowupToBase = i) :
-    haveI : IsClosedImmersion (j ≫ I.blowupToBase) := hj ▸ inferInstanceAs (IsClosedImmersion i)
-    haveI := IsClosedImmersion.of_comp j I.blowupToBase
+    let _ : IsClosedImmersion (j ≫ I.blowupToBase) := hj ▸ inferInstanceAs (IsClosedImmersion i)
+    let _ := IsClosedImmersion.of_comp j I.blowupToBase
     let A := alongBoundary i J
     let B := alongBoundary j (J ∘ k.succAbove)
     ∃ e : A.1 ≅ B.1,
@@ -135,8 +134,7 @@ theorem exists_iso_alongBoundary_split_at {n : ℕ}
         pullback e.hom (B.2.toTower.picardHom
           ((nil.snoc I).picardHom (a, fun _ ↦ x k), x ∘ k.succAbove)).toMul =
           (A.2.toTower.picardHom (a, x)).toMul := by
-  have : IsClosedImmersion (j ≫ I.blowupToBase) := hj ▸ inferInstanceAs (IsClosedImmersion i)
-  have := IsClosedImmersion.of_comp j I.blowupToBase
+  intro _ _
   have hmove := exists_iso_alongBoundary_move_to_front (i := i) J k hd
   dsimp only at hmove
   rw [Fin.comp_cons J k k.succAbove] at hmove
