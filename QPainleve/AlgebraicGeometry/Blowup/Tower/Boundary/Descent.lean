@@ -70,8 +70,7 @@ theorem existsUnique_boundary_iso_of_picardIsometryCongr
       ∀ L : LineBundleClass Y, pullback a.hom L = (I (Additive.ofMul L)).toMul := by
   obtain ⟨a, ⟨ha, haOver, haPic⟩, hu⟩ :=
     existsUnique_iso_over_of_picardIsometryCongr hT hU I e hover hH hI hpic
-  have : Surjective T.toBase := hT.surjective
-    ((X ↘ S).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
+  have := hT.isModification_of_smoothOfRelativeDimension_two (X ↘ S)
   have hs : ((E.comap a.hom).comap T.toBase).support = (D.comap T.toBase).support := by
     calc
       _ = ((E').comap e.hom).support := by

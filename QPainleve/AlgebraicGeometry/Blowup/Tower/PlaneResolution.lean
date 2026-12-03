@@ -40,7 +40,7 @@ namespace QPainleve.BlowupTower.IsClosedPointTower
 
 attribute [local instance] MvPolynomial.gradedAlgebra
 
-variable {k : Type u} [Field k] [PerfectField k] {X Y : Scheme.{u}} {n : ℕ}
+variable {k : Type u} [Field k] {X Y : Scheme.{u}} {n : ℕ}
   {T : BlowupTower X n Y} [X.Over (Spec (.of k))] [X.IsProjectiveOver k] [IsIntegral X]
   [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]
 
@@ -93,6 +93,8 @@ private theorem exists_moving_plane_presentation (hT : IsClosedPointTower X T)
       rw [iSup_ulift]
     simp only [Function.comp_apply, hsum, hbase]
     exact notMem_support_baseIdeal_movingPart _ _
+
+variable [PerfectField k]
 
 /-- The moving base ideal of the specified plane map is principalized by the given
 tower, and its support is the indeterminacy locus of that map. Its successive
