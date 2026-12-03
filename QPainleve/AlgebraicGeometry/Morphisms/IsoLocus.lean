@@ -19,10 +19,11 @@ import QPainleve.AlgebraicGeometry.Morphisms.Separated
 
 For a separated second map, the centre of the composite is the union of the second
 centre and the image of the first if the first map is dominant into a reduced scheme or
-quasi-compact and scheme-theoretically dominant. Over its isomorphism locus, a morphism is injective, induces
-isomorphisms on stalks, preserves codimension, and is quasi-finite. A regular source gives
-regularity on the isomorphism locus. A dominant section over an open of the target of a
-separated morphism with reduced source places that open in the isomorphism locus.
+quasi-compact and scheme-theoretically dominant. Over its isomorphism locus, a morphism is
+injective, induces isomorphisms on stalks, preserves codimension, and is quasi-finite. A
+regular source gives regularity on the isomorphism locus. A dominant section over an open
+of the target of a separated morphism with reduced source places that open in the
+isomorphism locus.
 -/
 
 public section

@@ -47,7 +47,8 @@ include f hC hdim in
 strict transform made by the prefix tower. -/
 theorem last_mem_strictTransformCenterIndices {I : Y.IdealSheafData}
     (h : IsClosedPointTower X (T.snoc I)) :
-    Fin.last n ∈ h.strictTransformCenterIndices C ↔ h.lastCenter.val ∈ (T.strictTransform C).support := by
+    Fin.last n ∈ h.strictTransformCenterIndices C ↔
+      h.lastCenter.val ∈ (T.strictTransform C).support := by
   classical
   rw [mem_strictTransformCenterIndices,
     strictTransformCoefficients_snoc_last _ h h.lastCenter.val

@@ -106,7 +106,8 @@ theorem isProper_toBase (T : BlowupTower X n Y) [IsLocallyNoetherian X] :
 
 /-- The projected center supports of a blowup tower over a locally Noetherian base form a
 closed subset. -/
-theorem isClosed_projectedCenterSupports (T : BlowupTower X n Y) [IsLocallyNoetherian X] : IsClosed T.projectedCenterSupports := by
+theorem isClosed_projectedCenterSupports (T : BlowupTower X n Y) [IsLocallyNoetherian X] :
+    IsClosed T.projectedCenterSupports := by
   induction T with
   | nil => simpa only [projectedCenterSupports_nil] using isClosed_empty (X := X)
   | snoc U I ih =>

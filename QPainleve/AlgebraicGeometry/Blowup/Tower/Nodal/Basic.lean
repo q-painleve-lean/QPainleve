@@ -78,7 +78,8 @@ theorem IsNodalBoundaryTower.centre_subset_nodes {D : X.IdealSheafData} {s : X �
       by_cases hpcentre : T.toBase p ∈ T.toBase.centre
       · exact ih hpcentre
       · have hpiso : T.toBase p ∈ T.toBase.isoLocus := by
-          simpa only [Scheme.Hom.centre_def, Set.mem_compl_iff, not_not, SetLike.mem_coe] using hpcentre
+          simpa only [Scheme.Hom.centre_def, Set.mem_compl_iff, not_not, SetLike.mem_coe]
+            using hpcentre
         apply (D.isNodeOfReducedBoundary_comap_iff_of_mem_isoLocus s T.toBase hpiso).mp
         simpa only [Category.comp_id] using hP
 
