@@ -9,7 +9,8 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.Refinement
 public import QPainleve.AlgebraicGeometry.Curves.Node.Locus
 
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
-import TauCeti.AlgebraicGeometry.Blowup.Restriction
+import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus
+import TauCeti.AlgebraicGeometry.Blowup.Modification
 import QPainleve.AlgebraicGeometry.IdealSheaf.Restriction
 import QPainleve.AlgebraicGeometry.IdealSheaf.VanishingIdeal
 
@@ -55,41 +56,32 @@ private theorem isLocal_node (D : S.IdealSheafData) (s : S ⟶ K) :
 
 /-- A nodal blowup tower is an isomorphism away from the nodes of the original reduced boundary. -/
 theorem IsNodalBoundaryTower.centre_subset_nodes {D : X.IdealSheafData} {s : X ⟶ K}
-    {T : BlowupTower X n Y} [IsLocallyNoetherian X] (hT : IsNodalBoundaryTower D s (𝟙 X) T) :
+    {T : BlowupTower X n Y} (hT : IsNodalBoundaryTower D s (𝟙 X) T) :
     T.toBase.centre ⊆ {x | D.IsNodeOfReducedBoundary s x} := by
-  intro x hc
-  contrapose hc
-  rw [Scheme.Hom.centre_def, Set.mem_compl_iff, SetLike.mem_coe, not_not]
   induction hT with
   | nil =>
-    rw [toBase_nil, (Scheme.Hom.isoLocus_eq_top_iff (𝟙 X)).mpr inferInstance]
-    trivial
+    rw [toBase_nil, (Scheme.Hom.centre_eq_empty_iff (𝟙 X)).mpr inferInstance]
+    exact Set.empty_subset _
   | @snoc n Y T J hT p hp hJ hP ih =>
-    have hpne : T.toBase p ≠ x := by
-      intro hpx
-      have hpiso : T.toBase p ∈ T.toBase.isoLocus := hpx.symm ▸ ih
-      apply hc
-      rw [← hpx]
-      apply (D.isNodeOfReducedBoundary_comap_iff_of_mem_isoLocus s T.toBase hpiso).mp
-      simpa only [Category.comp_id] using hP
-    let : IsProper T.toBase := T.isProper_toBase
-    have hclosed : IsClosed ({T.toBase p} : Set X) := by
-      simpa only [Set.image_singleton] using T.toBase.isClosedMap _ hp
-    let V := T.toBase.isoLocus ⊓ (⟨{T.toBase p}ᶜ, hclosed.isOpen_compl⟩ : X.Opens)
-    have hV : x ∈ V := ⟨ih, hpne.symm⟩
     have hJsupport : (J.support : Set Y) = {p} :=
       hJ.symm ▸ Scheme.support_ker_fromSpecResidueField_of_isClosed hp
-    have hsub : T.toBase ⁻¹ᵁ V ≤ J.support.compl := by
-      intro y hy
-      rw [← SetLike.mem_coe, Closeds.coe_compl, hJsupport]
-      exact fun he ↦ (T.toBase.mem_preimage.mp hy).2 (congrArg T.toBase he)
-    have hTiso : IsIso (T.toBase ∣_ V) := T.toBase.le_isoLocus_iff.mp inf_le_left
-    have hJiso : IsIso (J.blowupToBase ∣_ (T.toBase ⁻¹ᵁ V)) :=
-      J.isIso_blowupToBase_restrict_of_disjoint_support
-        (Set.disjoint_left.mpr fun _ hy hI ↦ hsub hy hI)
+    have hcentre : (J.blowupToBase ≫ T.toBase).centre ⊆
+        T.toBase.centre ∪ {T.toBase p} := by
+      refine (Scheme.Hom.centre_comp_subset J.blowupToBase T.toBase).trans ?_
+      simpa only [hJsupport, Set.image_singleton] using
+        Set.union_subset_union_right T.toBase.centre (Set.image_mono J.centre_blowupToBase_subset)
     rw [toBase_snoc]
-    exact (J.blowupToBase ≫ T.toBase).mem_isoLocus_iff.mpr ⟨V, hV,
-      (morphismRestrict_comp J.blowupToBase T.toBase V).symm ▸ IsIso.comp_isIso' hJiso hTiso⟩
+    intro x hx
+    rcases hcentre hx with hx | hx
+    · exact ih hx
+    · obtain rfl := Set.mem_singleton_iff.mp hx
+      by_cases hpcentre : T.toBase p ∈ T.toBase.centre
+      · exact ih hpcentre
+      · have hpiso : T.toBase p ∈ T.toBase.isoLocus := by
+          simpa only [Scheme.Hom.centre_def, Set.mem_compl_iff, not_not, SetLike.mem_coe]
+            using hpcentre
+        apply (D.isNodeOfReducedBoundary_comap_iff_of_mem_isoLocus s T.toBase hpiso).mp
+        simpa only [Category.comp_id] using hP
 
 /-- The nodal condition on a tower depends on the reduced boundary pulled back
 to its base and on the induced structure morphism. -/
