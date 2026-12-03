@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Fan.Boundary.Component
-public import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Pullback
 public import QPainleve.LinearAlgebra.Determinant.Dual
 
 import QPainleve.AlgebraicGeometry.Morphisms.Smooth.Regular
@@ -101,15 +100,6 @@ theorem Ray.internalCenter_val (ρ : Φ.Ray) (c : kˣ) :
     (ρ.internalCenter b c).val =
       (ρ.binomialCenterOnBoundary rankTwo (m := χ(ρ)) (b.detDualEquiv_self _)
         (ρ.surjective_detCharacter b) c).ker := (rfl)
-
-/-- On an isomorphic boundary the transported center ideal is the kernel of the
-transported binomial section. -/
-theorem Ray.comapEffectiveCartier_internalCenter_val (ρ : Φ.Ray) (c : kˣ)
-    {Y : Scheme.{u}} (e : (boundary).subscheme ≅ Y) :
-    (comapEffectiveCartier e.inv (ρ.internalCenter b c)).val =
-      (ρ.binomialCenterOnBoundary rankTwo (m := χ(ρ)) (b.detDualEquiv_self _)
-        (ρ.surjective_detCharacter b) c ≫ e.hom).ker := by
-  rw [comapEffectiveCartier_val, ← map_hom_eq_comap_inv, Ray.internalCenter_val, map_ker]
 
 /-- Reversing the ordered basis and inverting the parameter gives the same Cartier
 center on the reduced boundary. -/
