@@ -99,7 +99,8 @@ theorem exists_numbering_of_anticanonical_boundary_tower_blowdown_of_survivors
   let : IsLocallyNoetherian Z := LocallyOfFiniteType.isLocallyNoetherian (Z ↘ S)
   let := (X ↘ S).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
   let : IsNormalScheme X := IsNormalScheme.of_uniqueFactorizationMonoid_stalk
-  let : IsIntegral Y := hT.isIntegral (X ↘ S)
+  let : IsIntegral Y := hT.isIntegral
+    ((X ↘ S).nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
   let : IsReduced Z := isReduced_of_isOpenImmersion e.hom
   let : IsModification T.toBase :=
     hT.isModification_of_smoothOfRelativeDimension_two (X ↘ S)

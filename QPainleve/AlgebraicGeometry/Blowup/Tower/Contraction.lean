@@ -124,7 +124,8 @@ theorem existsUnique_comp_eq_toBase_of_exceptional_divisors_subset
   have : IsNoetherian X := isNoetherian_of_finiteType f
   have : IsRegular X := IsRegular.of_smooth f
   have : IsModification T.toBase := hT.isModification_of_smoothOfRelativeDimension_two f
-  have : IsIntegral V := hT.isIntegral f
+  have : IsIntegral V := hT.isIntegral
+    (f.nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
   have : IsNoetherian V := T.isNoetherian
   have := hT.smoothOfRelativeDimension f
   have hV := topologicalKrullDim_eq_of_smoothOfRelativeDimension (T.toBase ≫ f) (n := 2)
@@ -156,8 +157,10 @@ theorem existsUnique_iso_of_eq_exceptional_divisors
   have hY := topologicalKrullDim_eq_of_smoothOfRelativeDimension g (n := 2)
   have : IsModification T.toBase := hT.isModification_of_smoothOfRelativeDimension_two f
   have : IsModification U.toBase := hU.isModification_of_smoothOfRelativeDimension_two g
-  have : IsIntegral V := hT.isIntegral f
-  have : IsIntegral W := hU.isIntegral g
+  have : IsIntegral V := hT.isIntegral
+    (f.nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
+  have : IsIntegral W := hU.isIntegral
+    (g.nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
   have hcentreT : (e.inv ≫ T.toBase).centre = T.toBase.centre := by
     rw [Scheme.Hom.centre_comp, e.inv.centre_eq_empty_iff.mpr inferInstance, Set.image_empty,
       Set.union_empty]

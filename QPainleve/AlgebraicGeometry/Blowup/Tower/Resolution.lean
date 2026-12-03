@@ -58,7 +58,8 @@ theorem exists_isClosedPointTower_resolving {k : Type u} [Field k] [IsAlgClosed 
   obtain ⟨ι, _, L, s, hs, hres⟩ := q.exists_section_family_for_resolution f hA
   obtain ⟨n, Y, T, hT, hI, hrestrict⟩ :=
     L.exists_isClosedPointTower_principalizing_iSup_zeroIdeal k s hs
-  have : IsIntegral Y := hT.isIntegral f
+  have : IsIntegral Y := hT.isIntegral
+    (f.nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
   have : Surjective T.toBase := hT.surjective f
   have : Z.IsSeparated := Scheme.IsSeparated.of_isSeparated (Z ↘ Spec (.of k))
   let p := q.toPartialMap

@@ -128,9 +128,11 @@ theorem exists_isEffectiveCartier_exceptionalClass {k : Type u} [Field k]
     · obtain ⟨D, hD, hclass, hle⟩ := ih l
       let g := U.toBase ≫ f
       have : SmoothOfRelativeDimension 2 g := hU.smoothOfRelativeDimension f
-      have : IsIntegral W := hU.isIntegral f
+      have : IsIntegral W := hU.isIntegral
+        (f.nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
       have : IsNoetherian W := U.isNoetherian
-      have hE := (IsClosedPointTower.nil.snoc p hp hI).isEffectiveCartier_totalTransform g hD
+      have hE := (IsClosedPointTower.nil.snoc p hp hI).isEffectiveCartier_totalTransform
+        (g.nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide)) hD
       rw [toBase_snoc, toBase_nil, Category.comp_id] at hE
       refine ⟨_, hE, ?_, fun J hJ ↦ ?_⟩
       · rw [exceptionalClass_snoc_castSucc, ← hclass, LineBundleClass.pullback_inv,

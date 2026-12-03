@@ -66,7 +66,8 @@ theorem atWorstNodalOfRelativeDimensionOne_anticanonical_boundary_blowdown
     let I := vanishingIdeal (Closeds.mk (closure (Singleton.singleton p)) isClosed_closure)
     let : W.Over S := ⟨U.toBase ≫ s⟩
     let : SmoothOfRelativeDimension 2 (W ↘ S) := hU.smoothOfRelativeDimension s
-    have : IsIntegral W := hU.isIntegral s
+    have : IsIntegral W := hU.isIntegral
+      (s.nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
     have : W.IsProjectiveOver k := U.isProjectiveOver k
     dsimp only
     intro hcan

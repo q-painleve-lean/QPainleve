@@ -63,7 +63,8 @@ theorem radical_comap_toBase (hT : IsNodalBoundaryTower D (X ↘ Spec (.of k)) (
     let : Z.Over (Spec (.of k)) := ⟨s⟩
     have : SmoothOfRelativeDimension 2 (Z ↘ Spec (.of k)) :=
       hU.isClosedPointTower.smoothOfRelativeDimension (X ↘ Spec (.of k))
-    have : IsIntegral Z := hU.isClosedPointTower.isIntegral (X ↘ Spec (.of k))
+    have : IsIntegral Z := hU.isClosedPointTower.isIntegral
+      ((X ↘ Spec (.of k)).nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
     have : IsProper U.toBase := U.isProper_toBase
     have : QuasiCompact (Z ↘ Spec (.of k)) :=
       inferInstanceAs (QuasiCompact (U.toBase ≫ X ↘ Spec (.of k)))

@@ -56,17 +56,20 @@ private theorem totalTransform_le_ramification_of_snoc (hD : D.IsEffectiveCartie
   let t := T.toBase ≫ s
   let V := BlowupTower.nil.snoc I
   have hV : IsClosedPointTower Y V := IsClosedPointTower.nil.snoc p hp hI
-  have : IsIntegral Y := hT.isIntegral s
+  have : IsIntegral Y := hT.isIntegral
+    (s.nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
   have : IsNoetherian Y := T.isNoetherian
   have : SmoothOfRelativeDimension 2 t := hT.smoothOfRelativeDimension s
   have : Smooth t := SmoothOfRelativeDimension.smooth 2 t
   have : IsRegular Y := IsRegular.of_smooth t
-  have : IsIntegral I.blowup := hV.isIntegral t
+  have : IsIntegral I.blowup := hV.isIntegral
+    (t.nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
   have : IsModification I.blowupToBase := by
     simpa only [V, toBase_snoc, toBase_nil, Category.comp_id] using
       hV.isModification_of_smoothOfRelativeDimension_two t
   have hRam := hT.isEffectiveCartier_ramificationIdealSheafToBase k
-  have hTotal := hT.isEffectiveCartier_totalTransform s hD
+  have hTotal := hT.isEffectiveCartier_totalTransform
+    (s.nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide)) hD
   apply (hTotal.comap_le_comap_iff_of_isModification I.blowupToBase hRam).mp
   rw [toBase_snoc, comap_comp, ramificationIdealSheafToBase_snoc k (hT.snoc p hp hI)] at h
   exact h.trans fun _ ↦ Ideal.mul_le_right
@@ -101,18 +104,21 @@ private theorem comap_poleIdeal_le_exceptional_of_snoc (hD : D.IsEffectiveCartie
   let π := I.blowupToBase
   let E := I.comap π
   have hR := hT.isEffectiveCartier_ramificationIdealSheafToBase k
-  have hTotal := hT.isEffectiveCartier_totalTransform s hD
+  have hTotal := hT.isEffectiveCartier_totalTransform
+    (s.nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide)) hD
   have hle := totalTransform_le_ramification_of_snoc k hD hT p hp hI h
   have hP := hTotal.colon hR.locallyPrincipal hle
   have hfac : D.comap T.toBase = P * R := (D.comap T.toBase).eq_colon_mul R hR.locallyPrincipal hle
-  have : IsIntegral Y := hT.isIntegral s
+  have : IsIntegral Y := hT.isIntegral
+    (s.nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
   have : IsNoetherian Y := T.isNoetherian
   have : SmoothOfRelativeDimension 2 t := hT.smoothOfRelativeDimension s
   let V := BlowupTower.nil.snoc I
   have hV : IsClosedPointTower Y V := IsClosedPointTower.nil.snoc p hp hI
   have hRπ : (R.comap π).IsEffectiveCartier := by
     simpa only [V, π, toBase_snoc, toBase_nil, Category.comp_id] using
-      hV.isEffectiveCartier_totalTransform t hR
+      hV.isEffectiveCartier_totalTransform
+        (t.nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide)) hR
   rw [toBase_snoc, comap_comp, hfac, comap_mul,
     ramificationIdealSheafToBase_snoc k (hT.snoc p hp hI)] at h
   have hcancel := Scheme.IdealSheafData.colon_mono h (le_rfl : R.comap π ≤ R.comap π)
@@ -135,7 +141,8 @@ theorem poleIdeal_snoc_of_totalTransform_le_ramification (hD : D.IsEffectiveCart
         (I.blowupMap P.subschemeι).ker * E ^ ((P.stalkOrder p).toNat - 1) := by
   let P := (D.comap T.toBase).colon (hT.ramificationIdealSheafToBase k)
   let t := T.toBase ≫ (X ↘ Spec (.of k))
-  have : IsIntegral Y := hT.isIntegral (X ↘ Spec (.of k))
+  have : IsIntegral Y := hT.isIntegral
+    ((X ↘ Spec (.of k)).nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
   have : IsNoetherian Y := T.isNoetherian
   have : SmoothOfRelativeDimension 2 t := hT.smoothOfRelativeDimension _
   have : Smooth t := SmoothOfRelativeDimension.smooth 2 t

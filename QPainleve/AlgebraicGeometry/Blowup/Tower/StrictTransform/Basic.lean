@@ -141,7 +141,8 @@ theorem isEffectiveCartier_strictTransform (hT : IsClosedPointTower X T)
   | nil => simpa using hD
   | @snoc d W S I hS p hp hI ih =>
     let g := S.toBase ≫ f
-    have : IsIntegral W := hS.isIntegral f
+    have : IsIntegral W := hS.isIntegral
+      (f.nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
     have : IsNoetherian W := S.isNoetherian
     have : SmoothOfRelativeDimension 2 g := hS.smoothOfRelativeDimension f
     have : Smooth g := SmoothOfRelativeDimension.smooth 2 g
@@ -162,7 +163,8 @@ theorem picardMarking_strictTransform (hT : IsClosedPointTower X T) (hD : D.IsEf
   | nil => simp
   | @snoc d W S I hS p hp hI ih =>
     let g := S.toBase ≫ f
-    have : IsIntegral W := hS.isIntegral f
+    have : IsIntegral W := hS.isIntegral
+      (f.nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
     have : IsNoetherian W := S.isNoetherian
     have : SmoothOfRelativeDimension 2 g := hS.smoothOfRelativeDimension f
     have : Smooth g := SmoothOfRelativeDimension.smooth 2 g
@@ -205,7 +207,8 @@ theorem picardHom_primeDivisorClass_pointBlowup
     letI : ∀ y : X, UniqueFactorizationMonoid (X.presheaf.stalk y) :=
       f.uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
     letI : IsLocallyNoetherian (Iₚ).blowup := LocallyOfFiniteType.isLocallyNoetherian π
-    letI : IsIntegral (Iₚ).blowup := (IsClosedPointTower.nil.snoc p hp rfl).isIntegral f
+    letI : IsIntegral (Iₚ).blowup := (IsClosedPointTower.nil.snoc p hp rfl).isIntegral
+      (f.nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
     letI : SmoothOfRelativeDimension 2 (π ≫ f) := by
       simpa only [toBase_snoc, toBase_nil, Category.comp_id] using
         (IsClosedPointTower.nil.snoc p hp rfl).smoothOfRelativeDimension f
@@ -216,7 +219,8 @@ theorem picardHom_primeDivisorClass_pointBlowup
   have ht : IsClosedPointTower X T := .snoc .nil p hp rfl
   let := f.uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
   have : IsLocallyNoetherian (Iₚ).blowup := LocallyOfFiniteType.isLocallyNoetherian π
-  have : IsIntegral (Iₚ).blowup := ht.isIntegral f
+  have : IsIntegral (Iₚ).blowup := ht.isIntegral
+    (f.nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide))
   have : SmoothOfRelativeDimension 2 (π ≫ f) := by
     simpa only [toBase_snoc, toBase_nil, Category.comp_id] using ht.smoothOfRelativeDimension f
   let := (π ≫ f).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two

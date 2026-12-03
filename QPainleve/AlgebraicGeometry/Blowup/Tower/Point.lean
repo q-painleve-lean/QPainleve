@@ -7,12 +7,15 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Boundary
 public import QPainleve.AlgebraicGeometry.Morphisms.Smooth.RelativeDimension
+public import TauCeti.AlgebraicGeometry.Morphisms.Modification.Basic
 import QPainleve.AlgebraicGeometry.Blowup.Point.Fiber
 import QPainleve.AlgebraicGeometry.Blowup.Integral
 import QPainleve.AlgebraicGeometry.Blowup.Modification
 import QPainleve.AlgebraicGeometry.Blowup.Smooth
 import QPainleve.AlgebraicGeometry.CartierDivisor.Support
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
+import TauCeti.AlgebraicGeometry.Birational.Irreducible
+import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
 import TauCeti.AlgebraicGeometry.ResidueField
 import TauCeti.AlgebraicGeometry.Scheme.GenericPoint.Basic
 
@@ -109,9 +112,26 @@ theorem smoothOfRelativeDimension {k : Type u} [Field k] [PerfectField k]
     rw [toBase_snoc, Category.assoc, W.ker_fromSpecResidueField_eq_vanishingIdeal]
     exact Scheme.IdealSheafData.smoothOfRelativeDimension_blowup_closed_point (S.toBase ≫ f) hp
 
+/-- The projection from a tower of blowups at closed points is a modification.
+The base has at least two points, so each center on the succeeding models has dense complement. -/
+theorem isModification [IsLocallyNoetherian X] [IrreducibleSpace X] [Nontrivial X]
+    (hT : IsClosedPointTower X T) : IsModification T.toBase := by
+  induction hT with
+  | nil =>
+    rw [toBase_nil]
+    infer_instance
+  | @snoc _ W V I _ x hx hI ih =>
+    have : IsLocallyNoetherian W := LocallyOfFiniteType.isLocallyNoetherian V.toBase
+    have : IrreducibleSpace W := (IsModification.birational V.toBase).irreducibleSpace
+    have : Nontrivial W := V.toBase.surjective.nontrivial
+    have := I.isModification_blowupToBase_of_closedPoint hx hI
+    rw [toBase_snoc]
+    infer_instance
+
 /-- Closed-point blowups preserve integrality on a nontrivial integral Noetherian scheme. -/
-theorem isIntegral_of_nontrivial [IsIntegral X] [IsNoetherian X] [Nontrivial X]
-    (hT : IsClosedPointTower X T) : IsIntegral Y := by
+theorem isIntegral [IsIntegral X] [IsNoetherian X]
+    (hT : IsClosedPointTower X T) (hX : Nontrivial X) : IsIntegral Y := by
+  let := hX
   suffices IsIntegral Y ∧ Nontrivial Y from this.1
   induction hT with
   | nil => exact ⟨inferInstance, inferInstance⟩
@@ -121,16 +141,9 @@ theorem isIntegral_of_nontrivial [IsIntegral X] [IsNoetherian X] [Nontrivial X]
     have := S.isNoetherian
     have h : (I.support.compl : Set W).Nonempty :=
       hI ▸ W.nonempty_compl_support_ker_fromSpecResidueField hp
-    have := I.isModification_blowupToBase_of_dense_compl (I.support.compl.is_open'.dense h)
+    have := I.isModification_blowupToBase_of_closedPoint hp hI
     exact ⟨I.isIntegral_blowup_of_nonempty_compl_support h.to_subtype,
       I.blowupToBase.surjective.nontrivial⟩
-
-/-- A tower of closed point blowups of an integral Noetherian smooth surface is integral. -/
-theorem isIntegral {k : Type u} [Field k] [IsIntegral X] [IsNoetherian X]
-    (hT : IsClosedPointTower X T) (f : X ⟶ Spec (.of k)) [SmoothOfRelativeDimension 2 f] :
-    IsIntegral Y := by
-  have : Nontrivial X := f.nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide)
-  exact hT.isIntegral_of_nontrivial
 
 /-- The projection of a tower of closed point blowups of a smooth surface over a perfect field
 is surjective. -/
@@ -148,14 +161,13 @@ theorem surjective {k : Type u} [Field k] [PerfectField k]
     rw [toBase_snoc]
     infer_instance
 
-/-- The total transform of an effective Cartier divisor on a smooth integral surface
-in a tower of blowups at closed points is effective Cartier. -/
-theorem isEffectiveCartier_totalTransform {k : Type u} [Field k] [IsIntegral X]
-    [PerfectField k] [IsNoetherian X] (f : X ⟶ Spec (.of k)) [SmoothOfRelativeDimension 2 f]
-    (hT : IsClosedPointTower X T) {D : X.IdealSheafData} (hD : D.IsEffectiveCartier) :
-    (D.comap T.toBase).IsEffectiveCartier := by
-  have : IsIntegral Y := hT.isIntegral f
-  have : Surjective T.toBase := hT.surjective f
+/-- Pullback along a closed-point blowup tower preserves effective Cartier divisors. -/
+theorem isEffectiveCartier_totalTransform [IsIntegral X] [IsNoetherian X]
+    (hT : IsClosedPointTower X T) (hX : Nontrivial X) {D : X.IdealSheafData}
+    (hD : D.IsEffectiveCartier) : (D.comap T.toBase).IsEffectiveCartier := by
+  have : IsIntegral Y := hT.isIntegral hX
+  let := hX
+  have := hT.isModification
   exact hD.comap_of_isDominant T.toBase
 
 end IsClosedPointTower
