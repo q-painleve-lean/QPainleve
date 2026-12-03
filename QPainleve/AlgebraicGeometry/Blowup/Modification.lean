@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Birational.Composition
 public import TauCeti.AlgebraicGeometry.Blowup.Modification
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 
