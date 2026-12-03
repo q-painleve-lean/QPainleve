@@ -9,16 +9,14 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.Basic
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Reorder
 import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.RegularCurve
-import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.Transport
 
 /-!
 # Strict transforms under reordering of closed point blowups
 
 Moving the first blowup over a closed point to the front reindexes the
 strict-transform coefficients of a regular irreducible Cartier curve by the same
-permutation as the total exceptional classes. An isomorphism identifying the
-strict-transform ideals on the two first blowups preserves the nonzero coefficients
-of the remaining towers.
+permutation as the total exceptional classes. The tail has the coefficients indexed
+by the complement of the chosen pivot.
 -/
 
 public section
@@ -96,40 +94,5 @@ theorem strictTransformCoefficients_tail_move_to_front
   have happend := strictTransformCoefficients_append_natAdd hI hV C l
   rw [strictTransform_snoc, strictTransform_nil] at happend
   exact happend.symm.trans ((congrFun h (l.natAdd 1)).trans (Fin.addCases_right l))
-
-section TransportedTail
-
-variable {X' Z' : Scheme.{u}} {I : X.IdealSheafData} {D : X'.IdealSheafData}
-  {T : BlowupTower X (n + 1) Y} {V : BlowupTower I.blowup n Z}
-  {V' : BlowupTower X' n Z'} {a : I.blowup ≅ X'} {g : Z ≅ Z'}
-  (hT : IsClosedPointTower X T) (hI : IsClosedPointTower X (BlowupTower.nil.snoc I))
-  (hV : IsClosedPointTower I.blowup V) (hV' : IsClosedPointTower X' V')
-  (e : Y ≅ Z) (j : Fin (n + 1)) (hg : IsLift a V V' g)
-  (he : e.hom ≫ V.toBase ≫ I.blowupToBase = T.toBase)
-  (hE : pullback e.hom (pullback V.toBase I.blowupExceptionalClass) = T.exceptionalClass j)
-  (hTail : ∀ l, pullback e.hom (V.exceptionalClass l) = T.exceptionalClass (j.succAbove l))
-  (hC : C.IsEffectiveCartier) (hdim : topologicalKrullDim C.subscheme = 1)
-  (hstrict : D.comap a.hom = (I.blowupMap C.subschemeι).ker)
-
-include f hI hV e hg he hE hTail hC hdim hstrict in
-/-- Moving a blowup to the front and identifying its strict transform with a divisor on
-another tail preserves every remaining coefficient in the order selected by `j.succAbove`. -/
-theorem strictTransformCoefficients_of_transport_tail_move_to_front :
-    hV'.strictTransformCoefficients D = hT.strictTransformCoefficients C ∘ j.succAbove := by
-  have h := hT.strictTransformCoefficients_tail_move_to_front f hI hV e j he hE hTail hC hdim
-  have ht := hg.strictTransformCoefficients_eq hV hV' D
-  rw [hstrict, h] at ht
-  exact ht.symm
-
-include f hI hV e hg he hE hTail hC hdim hstrict in
-/-- The selected indices on the transported tail are exactly the remaining indices with
-nonzero strict-transform coefficients on the original tower. -/
-theorem mem_strictTransformCenterIndices_tail_of_move_to_front (l : Fin n) :
-    l ∈ hV'.strictTransformCenterIndices D ↔ j.succAbove l ∈ hT.strictTransformCenterIndices C := by
-  rw [mem_strictTransformCenterIndices, mem_strictTransformCenterIndices,
-    hT.strictTransformCoefficients_of_transport_tail_move_to_front f hI hV hV' e j hg he hE hTail
-      hC hdim hstrict, Function.comp_apply]
-
-end TransportedTail
 
 end QPainleve.BlowupTower.IsClosedPointTower

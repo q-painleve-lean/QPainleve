@@ -125,6 +125,19 @@ theorem toBase_append (T : BlowupTower X m Y) (U : BlowupTower Y n Z) :
   | nil => simp
   | snoc U I ih => simp [ih, Category.assoc]
 
+/-- Concatenation adds the images of the tail's projected center supports under the
+prefix projection to those of the prefix. -/
+@[simp]
+theorem projectedCenterSupports_append (T : BlowupTower X m Y) (U : BlowupTower Y n Z) :
+    (T.append U).projectedCenterSupports =
+      T.projectedCenterSupports ∪ T.toBase '' U.projectedCenterSupports := by
+  induction U with
+  | nil => simp
+  | snoc U I ih =>
+    rw [append_snoc, projectedCenterSupports_snoc, projectedCenterSupports_snoc, ih,
+      toBase_append, Set.image_union, Set.image_image, Set.union_assoc]
+    rfl
+
 /-- The class of the exceptional divisor of a stage, pulled back to the final scheme. The
 stage order numbers the first blowup by zero. The inverse of the exceptional ideal's line
 bundle class gives the positive divisor class. -/

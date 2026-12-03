@@ -6,9 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.OrderOfVanishing.Base
-public import QPainleve.Geometry.Toric.BaseChange.DenseTorus
+public import QPainleve.Geometry.Toric.BaseChange.Fan.Integral
 public import QPainleve.Geometry.Toric.BaseChange.FiniteType
-public import TauCeti.AlgebraicGeometry.Geometrically.Integral
 public import TauCeti.AlgebraicGeometry.Morphisms.Dominant
 public import TauCeti.AlgebraicGeometry.Scheme.CodimensionOnePoint
 public import TauCeti.AlgebraicGeometry.Scheme.Normal
@@ -22,7 +21,6 @@ import TauCeti.Algebra.Group.UniqueProds.Submonoid
 import TauCeti.Algebra.Group.UniqueProds.TorsionFree
 import TauCeti.Algebra.Module.Torsion.Hom
 import TauCeti.Algebra.MonoidAlgebra.Units
-import TauCeti.AlgebraicGeometry.Geometrically.FunctionField
 import TauCeti.AlgebraicGeometry.Scheme.Regular
 
 /-!
@@ -47,38 +45,12 @@ variable (R : Type u) [CommRing R] [IsDomain R]
   {N : Type u} {V : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ V] {i : N →+ V}
   (Φ : Fan i)
 
-/-- All affine charts of a toric scheme over a domain are reduced. -/
-instance isReduced_finiteFanScheme : IsReduced (Φ.finiteFanScheme R) := by
-  refine @IsReduced.of_openCover _ (Φ.affineChartOpenCover R) ?_
-  intro σ
-  let cone : Φ.cones := σ
-  rw [Φ.affineChartOpenCover_X R cone]
-  change IsReduced (Spec (.of (affineChartRing R Φ.lattice cone.val)))
-  infer_instance
-
 variable [hΦ : Nonempty Φ.cones]
 
 local notation "botCone" =>
   (Subtype.mk (⊥ : PointedCone ℝ V) (Φ.bot_mem hΦ.some.property) : Φ.cones)
 local notation "torusChart" => Φ.zeroConeChartι R
 local notation "B" => (CommRingCat.of (affineChartRing R Φ.lattice (⊥ : PointedCone ℝ V)))
-
-/-- A nonempty toric scheme over a domain is integral. -/
-instance isIntegral_finiteFanScheme : IsIntegral (Φ.finiteFanScheme R) := by
-  apply (isIntegral_iff_irreducibleSpace_and_isReduced _).2
-  refine ⟨(irreducibleSpace_def _).2 ?_, inferInstance⟩
-  let j : Spec B ⟶ Φ.finiteFanScheme R := torusChart
-  have hd : DenseRange j := (isDominant_affineChartι_bot R Φ _).denseRange
-  have hirr := ((IrreducibleSpace.isIrreducible_univ (Spec B)).image j
-    j.continuous.continuousOn).closure
-  rwa [Set.image_univ, hd.closure_range] at hirr
-
-/-- All geometric fibers of a nonempty fan scheme over a commutative ring are integral. -/
-instance geometricallyIntegral_finiteFanSchemeToSpec (A : Type u) [CommRing A] :
-    GeometricallyIntegral (Φ.finiteFanSchemeToSpec A) := by
-  rw [geometricallyIntegral_iff, geometrically_iff_of_commRing_of_isClosedUnderIsomorphisms]
-  intro K _ _
-  exact IsIntegral.of_isIso (Φ.isPullback_finiteFanSchemeMap A K).isoPullback.hom
 
 /-- A nonempty regular toric scheme over a factorial domain is normal. -/
 theorem isNormalScheme_finiteFanScheme [UniqueFactorizationMonoid R] (hreg : Φ.IsRegular) :
@@ -113,18 +85,28 @@ def functionFieldCharacter : Multiplicative (N →+ ℤ) →* (Φ.finiteFanSchem
 
 /-- On the torus, the rational character is the monomial of the corresponding exponent. -/
 @[simp]
+theorem functionFieldMap_zeroConeChartι_character (m : N →+ ℤ) :
+    letI : Algebra B (Spec B).functionField := instAlgebraCarrierFunctionFieldSpec B
+    (Φ.zeroConeChartι R).functionFieldMap (Φ.functionFieldCharacter R (ofAdd m)) =
+      algebraMap B (Spec B).functionField (AddMonoidAlgebra.single
+        ⟨m, by simp⟩ 1) := by
+  rw [functionFieldCharacter]
+  let f := (Φ.zeroConeChartι R).functionFieldMap
+  change f (CategoryTheory.inv f (((Scheme.ΓSpecIso B).inv ≫ (Spec B).germToFunctionField ⊤)
+    (AddMonoidAlgebra.of R _ (ofAdd (zeroChartExponent Φ m))))) = _
+  rw [IsIso.inv_hom_id_apply, AddMonoidAlgebra.of_apply, toAdd_ofAdd]
+  rfl
+
+/-- On the torus, the rational character is the monomial of the corresponding exponent. -/
+@[simp]
 theorem functionFieldMap_affineChartι_bot_character (m : N →+ ℤ)
     (hbot : (⊥ : PointedCone ℝ V) ∈ Φ.cones) :
     letI : Algebra B (Spec B).functionField := instAlgebraCarrierFunctionFieldSpec B
     (Φ.affineChartι R ⟨⊥, hbot⟩).functionFieldMap (Φ.functionFieldCharacter R (ofAdd m)) =
       algebraMap B (Spec B).functionField (AddMonoidAlgebra.single
         ⟨m, by simp⟩ 1) := by
-  rw [functionFieldCharacter]
-  let f := (Φ.affineChartι R ⟨⊥, hbot⟩).functionFieldMap
-  change f (CategoryTheory.inv f (((Scheme.ΓSpecIso B).inv ≫ (Spec B).germToFunctionField ⊤)
-    (AddMonoidAlgebra.of R _ (ofAdd (zeroChartExponent Φ m))))) = _
-  rw [IsIso.inv_hom_id_apply, AddMonoidAlgebra.of_apply, toAdd_ofAdd]
-  rfl
+  rw [← Scheme.Hom.functionFieldMap_congr (Φ.zeroConeChartι_def R hbot)]
+  exact Φ.functionFieldMap_zeroConeChartι_character R m
 
 /-- A binomial with constant term one and a nontrivial character is nonzero. -/
 theorem one_add_mul_functionFieldCharacter_ne_zero (c : R) {m : N →+ ℤ} (hm : m ≠ 0) :
@@ -139,7 +121,7 @@ theorem one_add_mul_functionFieldCharacter_ne_zero (c : R) {m : N →+ ℤ} (hm 
     rw [Scheme.Spec.algebraMap_functionField_base]
   have hchar : j.functionFieldMap (Φ.functionFieldCharacter R (ofAdd m)) =
       g (AddMonoidAlgebra.single a 1) :=
-    Φ.functionFieldMap_affineChartι_bot_character R m (Subtype.property botCone)
+    Φ.functionFieldMap_zeroConeChartι_character R m
   intro h
   have he := congrArg j.functionFieldMap h
   rw [map_add, map_one, map_mul, j.functionFieldMap_algebraMap R, hchar, hbase,
@@ -176,13 +158,14 @@ theorem functionFieldMap_affineChartι_character (σ : Φ.cones)
   let a := CommRingCat.ofHom (faceAffineChartRingMap R Φ.lattice hface).toRingHom
   have : IsDominant (Spec.map a) := by
     rw [← faceAffineChartMap_def R Φ.lattice hface]
-    exact isDominant_faceAffineChartMap R Φ.lattice hface
+    infer_instance
   have hcomp : Spec.map a ≫ Φ.affineChartι R σ = torusChart := by
     rw [← faceAffineChartMap_def R Φ.lattice hface]
+    rw [Φ.zeroConeChartι_def R (Subtype.property botCone)]
     exact Φ.faceAffineChartMap_comp_affineChartι R (τ := botCone) (σ := σ) hface
   apply (Spec.map a).functionFieldMap.hom.injective
   rw [← CommRingCat.comp_apply, ← Scheme.Hom.functionFieldMap_comp,
-    Scheme.Hom.functionFieldMap_congr hcomp, functionFieldMap_affineChartι_bot_character,
+    Scheme.Hom.functionFieldMap_congr hcomp, functionFieldMap_zeroConeChartι_character,
     Scheme.Hom.functionFieldMap_SpecMap_algebraMap]
   congr 1
   rw [show a (AddMonoidAlgebra.single m 1) =
@@ -227,7 +210,7 @@ theorem functionFieldCharacter_algHom_ext {K : Type*} [Semiring K] [Algebra R K]
         apply e.injective
         rw [AlgEquiv.apply_symm_apply]
         simpa only [e, AlgEquiv.ofBijective_apply, Scheme.Hom.functionFieldAlgHom_apply, j] using
-          (Φ.functionFieldMap_affineChartι_bot_character R m.val (Subtype.property botCone)).symm
+          (Φ.functionFieldMap_zeroConeChartι_character R m.val).symm
       exact (congrArg f hm).trans ((h _).trans (congrArg g hm).symm)
     · exact Subsingleton.elim _ _
   apply AlgHom.ext
@@ -252,7 +235,7 @@ theorem ord_functionFieldCharacter_eq_zero_of_mem_range_zeroChart
     (𝒳).ord (Φ.functionFieldCharacter R (ofAdd m)) x.val = 0 := by
   obtain ⟨y, rfl⟩ := (CodimensionOnePoint.mem_range_mapOfIsOpenImmersion j).2 hx
   rw [CodimensionOnePoint.coe_mapOfIsOpenImmersion,
-    ← ord_functionFieldMap j, Φ.functionFieldMap_affineChartι_bot_character R]
+    ← ord_functionFieldMap j, Φ.functionFieldMap_zeroConeChartι_character R]
   let e : dualSemigroup Φ.lattice (⊥ : PointedCone ℝ V) := ⟨m, by simp⟩
   have hm := isUnit_single_bot (R := R) Φ.lattice e
   have hmono :
@@ -300,7 +283,7 @@ theorem exists_eq_unit_mul_functionFieldCharacter (f : (𝒳).functionFieldˣ)
     simpa only [uB, Units.coe_map, RingHom.toMonoidHom_eq_coe, MonoidHom.coe_ofClass,
       CommRingCat.comp_apply, CommRingCat.id_apply] using
       ConcreteCategory.congr_hom τ.hom_inv_id (u : Γ(T, ⊤))
-  rw [map_mul, (j).functionFieldMap_algebraMap R, Φ.functionFieldMap_affineChartι_bot_character R,
+  rw [map_mul, (j).functionFieldMap_algebraMap R, Φ.functionFieldMap_zeroConeChartι_character R,
     Scheme.Spec.algebraMap_functionField_base]
   simp only [Units.coe_map, RingHom.toMonoidHom_eq_coe, MonoidHom.coe_ofClass] at hu
   rw [← hu, ← hunit]
@@ -310,21 +293,6 @@ theorem exists_eq_unit_mul_functionFieldCharacter (f : (𝒳).functionFieldˣ)
   rfl
 
 end Orders
-
-/-- A scheme birational over the coefficient field to a nonempty fan scheme has no new
-algebraic constants. Every scalar extension of the fan scheme to a field is integral. -/
-theorem isIntegrallyClosedIn_functionField_of_isIso_functionFieldMap
-    {k : Type u} [Field k] {W : Scheme.{u}} [IsIntegral W]
-    [W.Over (Spec (.of k))] (f : W ⟶ Φ.finiteFanScheme k) [f.IsOver (Spec (.of k))]
-    [IsDominant f] [IsIso f.functionFieldMap] : IsIntegrallyClosedIn k W.functionField := by
-  have : GeometricallyIntegral ((Φ.finiteFanScheme k) ↘ Spec (.of k)) := by
-    rw [Φ.finiteFanScheme_over k]
-    infer_instance
-  exact (TauCeti.AlgebraicGeometry.isIntegrallyClosedIn_functionField_of_geometricallyIntegral
-    (k := k) (X := Φ.finiteFanScheme k)).of_ringEquiv (RingEquiv.refl k)
-      f.functionFieldEquiv (fun c ↦ by
-        simpa only [Scheme.Hom.functionFieldEquiv_apply, RingEquiv.refl_apply] using
-          f.functionFieldMap_algebraMap k c)
 
 end TauCeti.Toric.Fan
 
