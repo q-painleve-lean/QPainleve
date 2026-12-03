@@ -82,7 +82,7 @@ noncomputable def PartialMap.precompIso {X' : Scheme.{u}}
   hom := e.inv ∣_ f.domain ≫ f.hom
 
 /-- Transport a partial map along source and target isomorphisms. -/
-@[expose, simps!]
+@[expose, simps! domain hom]
 noncomputable def PartialMap.isoCongr {X' Y' : Scheme.{u}}
     (f : X.PartialMap Y) (e : X ≅ X') (d : Y ≅ Y') : X'.PartialMap Y' :=
   (f.precompIso e).compHom d.hom
