@@ -131,7 +131,8 @@ theorem rayChartDivisorToWeilDivisor_characterToRayDivisor (hΦ : Φ.IsRegular) 
       Φ.ord_rayBoundaryChartPoint_character R hΦ]
   · rw [Φ.coeff_rayChartDivisorToWeilDivisor_of_notMem_range R hΦ _ hx]
     apply (Φ.ord_functionFieldCharacter_eq_zero_of_mem_range_zeroChart R m ?_).symm
-    simpa [Φ.range_rayBoundaryChartPoint (R := R) hΦ (Φ.bot_mem h₀.some.property)] using hx
+    simpa [Φ.zeroConeChartι_def R (Subtype.property botCone),
+      Φ.range_rayBoundaryChartPoint (R := R) hΦ (Subtype.property botCone)] using hx
 
 /-- The character divisor map and the boundary class map are exact. -/
 theorem exact_characterToRayDivisor_rayChartDivisorToPicard (hΦ : Φ.IsRegular) :
@@ -146,7 +147,8 @@ theorem exact_characterToRayDivisor_rayChartDivisorToPicard (hΦ : Φ.IsRegular)
     exact ⟨Additive.ofMul ((Φ.functionFieldCharacter R).toHomUnits (ofAdd m)),
         (Φ.rayChartDivisorToWeilDivisor_characterToRayDivisor R hΦ m).symm⟩
   · intro f hzero
-    obtain ⟨c, m, hfm⟩ := Φ.exists_eq_unit_mul_functionFieldCharacter R f hzero
+    obtain ⟨c, m, hfm⟩ := Φ.exists_eq_unit_mul_functionFieldCharacter R f (by
+      simpa only [Φ.zeroConeChartι_def R (Subtype.property botCone)] using hzero)
     exact ⟨m, fun ρ ↦ by
       rw [hfm, Φ.ord_rayBoundaryChartPoint_mul_character R hΦ ρ c c.ne_zero,
         Φ.characterToRayDivisor_apply]⟩

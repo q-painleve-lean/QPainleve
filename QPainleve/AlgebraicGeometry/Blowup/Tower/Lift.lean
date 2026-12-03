@@ -135,10 +135,8 @@ theorem exists_lift_pointBlowup_or_nonconstant_exceptional
         IsClosed ({p} : Set W) ∧ IsClosedPointTower X T ∧ IsModification g ∧
           g ≫ 𝔪[q].blowupToBase = 𝔪[p].blowupToBase ≫ T.toBase ≫ f ∧ f (T.toBase p) = q ∧
           ¬ Set.Subsingleton (Set.range ((𝔪[p].comap 𝔪[p].blowupToBase).subschemeι ≫ g)) := by
-  have : Nontrivial X := by
-    rw [← not_subsingleton_iff_nontrivial, ← TauCeti.topologicalKrullDim_eq_zero_iff_subsingleton,
-      topologicalKrullDim_eq_of_smoothOfRelativeDimension (X ↘ Spec (.of k)) (n := 2)]
-    norm_num
+  have : Nontrivial X :=
+    (X ↘ Spec (.of k)).nontrivial_of_smoothOfRelativeDimension (n := 2) (by decide)
   have : IrreducibleSpace Y := f.surjective.irreducibleSpace f.continuous
   have : Nontrivial Y := not_subsingleton_iff_nontrivial.mp fun h ↦ by
     have hU : f.isoLocus = ⊤ := by

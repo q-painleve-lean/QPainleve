@@ -117,10 +117,8 @@ theorem subsingleton_cohomology_of_projective_dim_lt {k : Type u} [Field k]
   have : QuasiSeparatedSpace X := quasiSeparatedSpace_of_quasiSeparated p
   let e := cohomologyBaseChangeLinearEquiv H' F q
   let : Subsingleton (K ⊗[k] Cohomology F q) := @Equiv.subsingleton _ _ e.toEquiv hvan
-  -- Faithful scalar extension reflects the vanishing of the original cohomology group.
-  refine ⟨fun x y ↦ sub_eq_zero.mp ?_⟩
-  exact (Module.FaithfullyFlat.one_tmul_eq_zero_iff k (Cohomology F q) (A := K) (x - y)).mp
-    (Subsingleton.elim _ _)
+  exact (Module.FaithfullyFlat.subsingleton_tensorProduct_iff_right k K).mp
+    (inferInstance : Subsingleton (K ⊗[k] Cohomology F q))
 
 /-- On a projective scheme over a field, the cohomology of a quasi-coherent
 module of finite type vanishes in every degree strictly greater than the Krull dimension
