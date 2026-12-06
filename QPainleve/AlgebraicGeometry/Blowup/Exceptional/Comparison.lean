@@ -63,7 +63,7 @@ theorem isIso_of_isIso_functionFieldMap (hJ : J.IsExceptionalCurveOfFirstKind)
     g.existsUnique_section_of_valuationRing hJ.valuationRing_stalk (a ≫ s) ha
   have : IsDominant (t ≫ σ) := hσgen.symm ▸ inferInstanceAs (IsDominant (a ≫ s))
   have : IsDominant σ := IsDominant.of_comp t σ
-  exact Scheme.Hom.isIso_of_isDominant_of_comp_eq_id (s := σ) hσ
+  exact _root_.AlgebraicGeometry.isIso_of_isDominant_of_comp_eq_id (s := σ) hσ
 
 /-- Suppose a proper morphism restricts to a dominant morphism from an integral closed subscheme
 onto an exceptional curve of the first kind. If the target curve meets the ambient isomorphism
