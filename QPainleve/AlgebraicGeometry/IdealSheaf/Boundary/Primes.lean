@@ -13,6 +13,7 @@ public import TauCeti.AlgebraicGeometry.Scheme.Normal
 
 import Mathlib.Data.Set.Card
 import QPainleve.AlgebraicGeometry.Morphisms.Modification.IsoLocus
+import TauCeti.AlgebraicGeometry.IdealSheaf.VanishingIdeal
 
 /-!
 # Boundary primes of ideal sheaves
@@ -63,10 +64,9 @@ theorem range_boundaryPrimeEmbedding (D : X.IdealSheafData) :
 
 /-- A boundary prime lies in the closure of another boundary prime exactly when they agree. -/
 @[simp]
-theorem mem_support_vanishingIdeal_boundaryPrime_iff {D : X.IdealSheafData}
+theorem mem_closure_singleton_boundaryPrime_iff {D : X.IdealSheafData}
     (x y : D.boundaryPrimes) :
-    x.val ∈ (vanishingIdeal (Closeds.mk (closure {y.val}) isClosed_closure)).support ↔ x = y := by
-  simp only [← SetLike.mem_coe, coe_support_vanishingIdeal, Closeds.coe_mk]
+    x.val ∈ closure {y.val} ↔ x = y := by
   refine ⟨fun h ↦ ?_, fun h ↦ h ▸ subset_closure (Set.mem_singleton _)⟩
   apply D.boundaryPrimeEmbedding.injective
   exact (CodimensionOnePoint.eq_of_specializes (x := D.boundaryPrimeEmbedding x)
@@ -89,7 +89,8 @@ noncomputable def eraseBoundaryPrimeEquiv (D : X.IdealSheafData) {α : Type*} [D
     (q := fun x ↦
       x.val ∉ (vanishingIdeal (Closeds.mk (closure {(a j).val}) isClosed_closure)).support)
     fun i ↦ by
-      rw [Set.mem_singleton_iff, mem_support_vanishingIdeal_boundaryPrime_iff, a.injective.eq_iff]
+      rw [Set.mem_singleton_iff, support_vanishingIdeal, Closeds.mem_mk,
+        mem_closure_singleton_boundaryPrime_iff, a.injective.eq_iff]
       exact not_congr Subtype.ext_iff.symm
   let d := Equiv.subtypeSubtypeEquivSubtypeInter (fun x ↦ x ∈ D.boundaryPrimes)
     (fun x ↦ x ∉ (vanishingIdeal (Closeds.mk (closure {(a j).val}) isClosed_closure)).support)

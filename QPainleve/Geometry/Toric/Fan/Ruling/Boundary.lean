@@ -292,7 +292,7 @@ theorem comap_boundaryIdeal_characterRulingLaurentIso (hΦ : Φ.IsRegular) :
   have hred : IsReduced B.subscheme := by
     dsimp only [B]
     infer_instance
-  rw [← hv B, hsupport, vanishingIdeal_sup, hv (R 0), hv (R 1), comap_inf_of_isIso]
+  rw [← hv B, hsupport, vanishingIdeal_sup, hv (R 0), hv (R 1), comap_inf_of_isOpenImmersion]
   exact congrArg₂ (· ⊓ ·) (hD 0).symm (hD 1).symm
 
 end Fan

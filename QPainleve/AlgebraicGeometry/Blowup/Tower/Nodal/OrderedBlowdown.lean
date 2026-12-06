@@ -14,6 +14,7 @@ import Mathlib.Data.List.OfFn
 import QPainleve.AlgebraicGeometry.Blowup.Exceptional.Class
 import QPainleve.AlgebraicGeometry.Chow.Birational
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
+import TauCeti.AlgebraicGeometry.IdealSheaf.VanishingIdeal
 
 /-!
 # Ordered contractions of anticanonical boundary components
@@ -138,7 +139,9 @@ private theorem comp_mem_boundaryPrimes_iff_of_erase {α : Type w} [DecidableEq 
   by_cases hi : i.val = j.val
   · have heq : i = j := Subtype.ext hi
     have hfq : f (a j).val = q := by
-      have hx := (mem_support_vanishingIdeal_boundaryPrime_iff (a j) (a j)).mpr rfl
+      have hx : (a j).val ∈ (J[(a j).val]).support := by
+        rw [support_vanishingIdeal, Closeds.mem_mk]
+        exact subset_closure (Set.mem_singleton _)
       rwa [← hExc, support_comap, ← SetLike.mem_coe, Closeds.coe_preimage,
         Scheme.support_ker_fromSpecResidueField_of_isClosed hq, Set.mem_preimage,
         Set.mem_singleton_iff] at hx

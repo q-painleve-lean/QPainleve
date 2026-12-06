@@ -539,7 +539,7 @@ private theorem comap_restrictedBoundaryIdeal_mutationPivotIso :
     projectiveLine.isReduced_subscheme_coordinateSectionCenter_zero 0
   have : IsReduced (D(1)).subscheme :=
     projectiveLine.isReduced_subscheme_coordinateSectionCenter_zero 1
-  rw [ker_blowupMap_subschemeι_inf, ker_blowupMap_subschemeι_inf, comap_inf_of_isIso]
+  rw [ker_blowupMap_subschemeι_inf, ker_blowupMap_subschemeι_inf, comap_inf_of_isOpenImmersion]
   exact congrArg₂ (· ⊓ ·)
     (projectiveLine.comap_ker_blowupMap_coordinateSectionCenter_elementaryTransform
       f 0 (pivotBinomial_ne_zero c) 0)
