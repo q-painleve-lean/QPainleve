@@ -93,7 +93,11 @@ private theorem exists_moving_plane_presentation (hT : IsClosedPointTower X T)
   · have hsum : (⨆ j : Fin 3, M.zeroIdeal (t (ULift.up j))) = ⨆ j, M.zeroIdeal (t j) := by
       rw [iSup_ulift]
     simp only [Function.comp_apply, hsum, hbase]
-    exact notMem_support_baseIdeal_movingPart _ _
+    have hsi : s i ≠ 0 := by
+      intro hzero
+      rw [hzero, Scheme.Modules.nonvanishingLocus_zero] at hi
+      exact hi.nonempty.ne_empty rfl
+    exact notMem_support_baseIdeal_movingPart _ ⟨_, Set.mem_range_self ⟨i, hsi⟩⟩
 
 variable [PerfectField k]
 

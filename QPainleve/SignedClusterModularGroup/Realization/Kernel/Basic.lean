@@ -118,7 +118,7 @@ theorem xMap_eq_id_of_picard_eq_refl
   calc
     _ = (j.comp (P c).evaluation).compHom e.inv :=
       (congrArg (fun f : (P c).surface ⤏ T[k₀,A].left ↦ j.comp f)
-        ((P c).compEvaluation_evaluation e.inv)).trans h
+        ((P c).compEvaluation_evaluation e.inv)).trans h.symm
     _ = _ := by rw [hj', Hom.toRationalMap_compHom, Category.assoc, e.hom_inv_id, Category.comp_id]
 
 -- The endpoint projection is an endomorphism in the path category.

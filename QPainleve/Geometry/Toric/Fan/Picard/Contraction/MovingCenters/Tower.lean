@@ -125,7 +125,7 @@ private def centerSurface (c : Fin r → kˣ) : NodalAnticanonicalSurface k := b
   let hT := isClosedPointTower_internalBlowupTower k b s c
   let : SmoothOfRelativeDimension 2 (Y[c] ↘ S) := hT.smoothOfRelativeDimension (Z ↘ S)
   let : Scheme.IsRationalOver (Z ↘ S) := by
-    letI := hc.nonempty_cones
+    let := hc.nonempty_cones
     infer_instance
   let hBase := Φ.isEffectiveCartier_boundaryIdeal k hΦ hc rankTwo
   let hB := isEffectiveCartier_internalBlowupBoundary k b s hΦ c hBase
@@ -165,6 +165,7 @@ private theorem exists_prepend {c : Fin r → kˣ} {m n : ℕ}
     exact P.support
 
 
+omit [IsAlgClosed k] in
 private theorem map_canonical_of_boundaryPrimes {A B : NodalAnticanonicalSurface k}
     (e : (Chow.intersectionBilinForm k A.surface).IsometryEquiv
       (Chow.intersectionBilinForm k B.surface))

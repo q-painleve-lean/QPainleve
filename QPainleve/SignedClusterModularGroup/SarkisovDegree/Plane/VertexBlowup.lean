@@ -213,7 +213,7 @@ theorem exists_hirzebruch_resolution_of_plane_vertex {Y : Scheme} {n : ℕ}
     refine ⟨hd.symm, hβ, fun j ↦ congrArg Neg.neg (ht j).symm, ?_⟩
     intro hδ hhigh
     have hsq := (hP.homaloidal_intersection_identities g hg hbir).1
-    rw [classIntersectionNumber_projectivePlane] at hsq
+    rw [classIntersectionNumber_projectivePlane (by simp)] at hsq
     have hsq' : (∑ j, (m j) ^ 2) = δ ^ 2 - 1 := by
       simpa only [δ, m, w, neg_sq, toMul_ofMul, ofMul_toMul, ← pow_two] using hsq
     simpa only [hβ] using hirzebruchSarkisovBidegree_lt_plane_of_high_order hδ _ hsq' hhigh _ _

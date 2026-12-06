@@ -93,6 +93,7 @@ theorem boundaryIso_trans_of_hom_comp (U : OrderedToricModel A m) (W : OrderedTo
   ext
   simp [hh]
 
+omit [IsAlgClosed k₀] in
 /-- The resolving boundary in an ordered toric model is a prestable curve. -/
 theorem prestableFamily_resolvingBoundary (U : OrderedToricModel A m) :
     PrestableFamily (D.subscheme ↘ S) := by

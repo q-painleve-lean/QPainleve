@@ -80,7 +80,8 @@ theorem isPrimitive_of_selfIntersection_eq_zero_of_projectiveLine
   have hKF : Q K F = -2 := by
     simp only [Q, K, F, Chow.classIntersectionForm_apply, toMul_ofMul,
       Chow.classIntersectionNumber_comm (LineBundleClass.mk (canonicalBundle k X 2))]
-    omega
+    simpa only [QPainleve.canonicalBundle, Nat.cast_zero, mul_zero, zero_sub, zero_add]
+      using hadj.symm
   have hchar : Q.IsCharacteristic K := Chow.isCharacteristic_canonicalBundle_of_isRationalOver k X
   exact hchar.isPrimitive_of_apply_eq_neg_two hFF hKF
 

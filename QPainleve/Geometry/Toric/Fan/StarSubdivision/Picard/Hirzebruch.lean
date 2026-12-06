@@ -171,7 +171,7 @@ theorem exists_hirzebruch_toric_elementary_transform_picard_coordinates
           pullback g'.hom ((tower[I[τ]]).picardHom
             ((a + b₀ + c) • C' 0 + b₀ • C' 1, fun _ ↦ -b₀ - c)).toMul := by
   obtain ⟨Ψ, F, hΨ, hF, hc', hcF, d, σ', τ, s, t, g, g', a, f,
-    hσ', hd₀, hd₁, hrays', ha, hf, hg, hg', hE, hE', -, -, -, hstar, hstar', hτ⟩ :=
+    hσ', hd₀, hd₁, hrays', ha, hf, hg, hg', hE, hE', -, hstar, hstar', hτ⟩ :=
     exists_blowup_span_hirzebruch_toric_elementary_transformation k b hΦ hc e hrays
   have hsame : σ' = σ := Subtype.ext (hσ'.trans hσ.symm)
   subst σ'

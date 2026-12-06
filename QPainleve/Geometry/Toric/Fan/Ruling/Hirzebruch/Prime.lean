@@ -16,6 +16,8 @@ import QPainleve.AlgebraicGeometry.Chow.EffectiveClass
 import QPainleve.AlgebraicGeometry.Cohomology.Projective
 import TauCeti.AlgebraicGeometry.Curves.Basic
 import TauCeti.AlgebraicGeometry.Curves.Morphism
+import TauCeti.AlgebraicGeometry.Morphisms.Finite.Flat.Degree
+import TauCeti.AlgebraicGeometry.Morphisms.Flat.Dominant
 import QPainleve.AlgebraicGeometry.IntersectionNumber.CurveImage
 import QPainleve.AlgebraicGeometry.LineBundle.Ample
 import QPainleve.AlgebraicGeometry.WeilDivisor.Basic
@@ -64,6 +66,7 @@ local notation "I[" p "]" => vanishingIdeal (Closeds.mk (closure {(p : X)}) isCl
 local notation "g[" p "]" => Scheme.IdealSheafData.subschemeι (I[p]) ≫ q
 
 include hc in
+omit [IsAlgClosed K] in
 /-- The degree of the ruling restricted to a prime curve, measured by pulling back the
 degree-one line class, is the section coefficient of the curve. -/
 theorem eulerDegree_hirzebruch_ruling_prime (p : CodimensionOnePoint X) :
@@ -78,6 +81,7 @@ theorem eulerDegree_hirzebruch_ruling_prime (p : CodimensionOnePoint X) :
   exact (Φ.hirzebruchPicardBasis_intersection_repr K b e hΦ r hr hc (P p)).1
 
 include hc in
+omit [IsAlgClosed K] in
 /-- A prime curve contained in a rational fiber of the Hirzebruch ruling has
 fiber degree zero. -/
 theorem hirzebruch_fiber_degree_eq_zero_of_mem_ruling_fiber {p : CodimensionOnePoint X}
@@ -106,7 +110,7 @@ theorem hirzebruch_fiber_degree_eq_zero_of_mem_ruling_fiber {p : CodimensionOneP
   have hf : Subsingleton f.image := ⟨fun x z ↦ f.imageι.injective
     (Set.subsingleton_range y (himage (Set.mem_range_self x)) (himage (Set.mem_range_self z)))⟩
   rw [← Φ.eulerDegree_hirzebruch_ruling_prime K b e hΦ hc r hr p, ← intersectionNumber_def]
-  exact intersectionNumber_eq_zero_of_subsingleton_image _ f hf
+  exact intersectionNumber_eq_zero_of_subsingleton_image K f hf H
 
 omit [IsAlgClosed K] in
 /-- The dominant restriction of the Hirzebruch ruling to a prime curve is finite and flat,
@@ -136,6 +140,7 @@ theorem hirzebruch_ruling_prime_degree_of_isDominant
   rw [hH, mul_one]
 
 include hc in
+omit [IsAlgClosed K] in
 /-- A prime curve of fiber degree one maps isomorphically to the base of the Hirzebruch ruling. -/
 theorem isIso_hirzebruch_ruling_prime_of_degree_one (p : CodimensionOnePoint X)
     (hp : (C).repr (P p) 1 = 1) : IsIso g[p] := by
@@ -160,7 +165,7 @@ theorem isIso_hirzebruch_ruling_prime_of_degree_one (p : CodimensionOnePoint X)
         exact closure_minimal (Set.range_subset_iff.mpr fun z ↦
           ((genericPoint_specializes z).map (g[p]).continuous).mem_closed hy rfl) hy
       exact (hr (Set.mem_range_self x)).trans (hr (Set.mem_range_self y)).symm
-    have hz := intersectionNumber_eq_zero_of_subsingleton_image (k := K) H g[p] hrange
+    have hz := intersectionNumber_eq_zero_of_subsingleton_image K g[p] hrange H
     rw [intersectionNumber_def, hdeg] at hz
     exact one_ne_zero hz
   obtain ⟨hfinite, hflat, hrank⟩ := hirzebruch_ruling_prime_degree_of_isDominant K b e r hr p
@@ -169,6 +174,7 @@ theorem isIso_hirzebruch_ruling_prime_of_degree_one (p : CodimensionOnePoint X)
   refine (g[p].isIso_iff_finrank_eq).mpr (funext fun y ↦ ?_)
   exact_mod_cast (hrank y).symm.trans hdeg
 
+omit [IsAlgClosed K] in
 private theorem primeClass_eq_fiber_of_le (p : CodimensionOnePoint X)
     (hp : (C).repr (P p) 1 = 0) (W : SchemeWeilDivisor X)
     (hle : Finsupp.single p 1 ≤ W)
@@ -204,6 +210,7 @@ private theorem primeClass_eq_fiber_of_le (p : CodimensionOnePoint X)
   have ha : a = 1 := by omega
   exact hrepr.trans (by rw [ha, one_smul])
 
+omit [IsAlgClosed K] in
 /-- A vertical prime curve over a rational point of a Hirzebruch ruling
 has fiber class and equals the scheme-theoretic fiber over that point. -/
 theorem hirzebruch_ruling_fiber_of_degree_zero

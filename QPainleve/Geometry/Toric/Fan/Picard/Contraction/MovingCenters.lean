@@ -84,7 +84,7 @@ theorem isExceptionalCurveOfFirstKind_internalBlowupRay_iff
   let : Y[c].IsProjectiveOver k := (T[c]).isProjectiveOver k
   let : Y[d].IsProjectiveOver k := (T[d]).isProjectiveOver k
   let : Scheme.IsRationalOver (Z ↘ S) := by
-    letI := hc.nonempty_cones
+    let := hc.nonempty_cones
     infer_instance
   let : Scheme.IsRationalOver (Y[c] ↘ S) := (hT[c]).isRationalOver (Z ↘ S)
   let : Scheme.IsRationalOver (Y[d] ↘ S) := (hT[d]).isRationalOver (Z ↘ S)

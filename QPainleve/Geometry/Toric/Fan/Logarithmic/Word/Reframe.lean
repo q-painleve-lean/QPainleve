@@ -113,7 +113,8 @@ theorem exists_reframe_of_latticeEquiv (U : OrderedToricModel A m)
   rw [W.exchangeMatrix_matrix, U.exchangeMatrix_matrix]
   ext j k
   simpa only [chargeExchangeMatrix_apply, rayChargeMap_single, W, t, b, Function.comp_apply,
-    FanEquiv.primitiveGenerator_rayEquiv, AddEquiv.coe_toIntLinearEquiv, LinearEquiv.coe_toLinearMap] using
+    FanEquiv.primitiveGenerator_rayEquiv, AddEquiv.coe_toIntLinearEquiv,
+    LinearEquiv.coe_toLinearMap] using
     U.basis.detDualEquiv_map f.latticeEquiv.toIntLinearEquiv
       (U.rays j).primitiveGenerator (U.rays k).primitiveGenerator
 

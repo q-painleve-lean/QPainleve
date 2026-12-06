@@ -99,7 +99,6 @@ theorem markedBoundaryMap_single_pairing_pullback_pos_iff
       simpa only [map_sub, LinearMap.sub_apply, sub_eq_zero] using hzero
     have hdeg := Chow.classIntersectionNumber_primeDivisorClass_pos_of_isAmple K
       (topologicalKrullDim_eq_of_smoothOfRelativeDimension (X ↘ Spec (.of K)) (n := 2)) z hH
-    rw [Chow.classIntersectionNumber_comm] at hdeg
     rw [hpair]
     have h := μ.symm.map_app (Additive.ofMul H) (Additive.ofMul (primeDivisorClass z))
     rw [LinearMap.BilinForm.restrict_apply, LinearMap.domRestrict_apply] at h

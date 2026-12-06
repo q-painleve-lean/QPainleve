@@ -225,9 +225,11 @@ theorem exists_iso_of_matching_toric_models
   let q := a'.inv ≫ Q.toBase
   have := smoothOfRelativeDimension_internalBlowupTower K b ρ centers(c) hΦ
   have := smoothOfRelativeDimension_internalBlowupTower K b τ centers(c) hΨ
-  have := hT.isClosedPointTower.surjective
+  have : IsIntegral (model ρ centers(c)).1 := isIntegral_internalBlowupTower K b ρ centers(c) hΦ
+  have : IsIntegral (model τ centers(c)).1 := isIntegral_internalBlowupTower K b τ centers(c) hΨ
+  have := hT.isClosedPointTower.isModification_of_smoothOfRelativeDimension_two
     ((model ρ centers(c)).2.toTower.toBase ≫ (Φ.finiteFanSchemeToSpec K))
-  have := hU.isClosedPointTower.surjective
+  have := hU.isClosedPointTower.isModification_of_smoothOfRelativeDimension_two
     ((model τ centers(c)).2.toTower.toBase ≫ (Ψ.finiteFanSchemeToSpec K))
   have : IsDominant u := inferInstanceAs (IsDominant (e.hom ≫ T.toBase))
   have : IsDominant v := inferInstanceAs (IsDominant (e'.hom ≫ U.toBase))

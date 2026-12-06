@@ -13,6 +13,7 @@ public import QPainleve.Geometry.Toric.Fan.Picard.StrictTransform
 public import QPainleve.SignedClusterModularGroup.Examples.FourVertex.Octagon
 public import QPainleve.SignedClusterModularGroup.Examples.FourVertex.Words
 
+import QPainleve.Geometry.Toric.Fan.Rationality
 import QPainleve.Algebra.Cluster.ChargeKernel.Index
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Intersection
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
@@ -133,6 +134,7 @@ private theorem smooth_model : SmoothOfRelativeDimension 2 g :=
   (hT).smoothOfRelativeDimension f
 
 include hΦ hc in
+omit [IsAlgClosed k₀] in
 private theorem isProjectiveOver_model :
     letI : (Y).Over S := ⟨g⟩
     (Y).IsProjectiveOver k₀ := by
@@ -306,13 +308,13 @@ private theorem base_over :
     _ = (X ↘ S) := ha.symm ▸ comp_over (H.toFanHom.finiteFanSchemeHom k₀) S⟩
 
 omit [Nonempty Φ.cones] in
-include hΩ hT₀ a ha hr hcΩ in
+include hΩ hT₀ a ha hcΩ in
 omit [IsAlgClosed k₀] in
 private theorem rational_of_octagon :
     Scheme.IsRationalOver f := by
   let : SmoothOfRelativeDimension 2 (Q ↘ S) := smooth_base hΩ
-  let : Scheme.IsRationalOver (Q ↘ S) :=
-    Fan.isRationalOver_of_hirzebruch k₀ b₂ 0 hΩ r hr hcΩ
+  let : Nonempty Ω.cones := hcΩ.nonempty_cones
+  let : Scheme.IsRationalOver (Q ↘ S) := inferInstance
   let : W.Over S := ⟨T₀.toBase ≫ (Q ↘ S)⟩
   let : Scheme.IsRationalOver (W ↘ S) := hT₀.isClosedPointTower.isRationalOver (Q ↘ S)
   let : a.hom.IsOver S := base_over a ha
@@ -379,7 +381,7 @@ theorem exists_four_vertex_internal_blowup (parameters : Fin 4 → k₀ˣ) :
   let : M'.1.Over S := ⟨projection⟩
   let := smooth_model rays hΨ parameters
   let : Scheme.IsRationalOver ((Ψ.finiteFanScheme k₀) ↘ S) :=
-    rational_of_octagon hΩ hcΩ r hr hT₀ a ha
+    rational_of_octagon hΩ hcΩ hT₀ a ha
   let := smooth_base (k₀ := k₀) hΨ
   let hD₀ := Ψ.isEffectiveCartier_boundaryIdeal k₀ hΨ hcΨ rank_two
   let hD := Fan.isEffectiveCartier_internalBlowupBoundary k₀ b₂ (diagonalRay rays) hΨ parameters hD₀

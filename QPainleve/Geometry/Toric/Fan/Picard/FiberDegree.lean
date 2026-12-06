@@ -350,9 +350,11 @@ theorem base_order_le_hirzebruch_fiber_degree [IsAlgClosed k₀]
   let : Y.Over S := ⟨T.toBase ≫ f⟩
   have : g.IsOver S := ⟨hg⟩
   have hH : (H).IsAmple := isAmple_twistingSheaf k₀ (Fin 3 → k₀) Nat.one_pos
+  have hNefH : (pullback g H).IsNef k₀ (T.toBase ≫ f) := by
+    exact (hH.isSemiample.pullback g).isNef k₀ (T.toBase ≫ f)
   have hClass : (T.picardHom v).toMul = pullback g H := by
     rw [← picardMarking_apply _ hT f, LinearEquiv.apply_symm_apply, toMul_ofMul]
   exact hT.neg_exceptionalCoeff_le_hirzebruch_fiber_degree k₀ b e hΦ r hr hc v
-    (hClass.symm ▸ hH.isNef.pullback g) j
+    (hClass.symm ▸ hNefH) j
 
 end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

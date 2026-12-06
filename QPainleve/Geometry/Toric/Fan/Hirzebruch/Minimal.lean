@@ -58,6 +58,7 @@ local notation "J" => Φ.rayDivisorIdeal K hΦ (r 0)
 local notation "S" => Spec (CommRingCat.of K)
 
 include hc hr in
+omit [IsAlgClosed K] in
 private theorem eq_section_of_selfIntersection_neg [Nonempty Φ.cones]
     [(Φ.finiteFanScheme K).IsProjectiveOver K] [SmoothOfRelativeDimension 2 (X ↘ S)]
     (p : CodimensionOnePoint X) (h : B (P p) (P p) < 0) : p = p₀ := by
@@ -82,6 +83,7 @@ private theorem eq_section_of_selfIntersection_neg [Nonempty Φ.cones]
   exact not_lt_of_ge hnonneg h
 
 include hc hr in
+omit [IsAlgClosed K] in
 private theorem section_selfIntersection [Nonempty Φ.cones]
     [(Φ.finiteFanScheme K).IsProjectiveOver K] :
     Chow.classIntersectionNumber K X

@@ -282,6 +282,5 @@ theorem exists_reindex_of_toric_internal_factorizations_with_xEvaluation
         Scheme.PartialMap.id] using hev
     rw [hev', Scheme.RationalMap.comp_compHom]
     congr 2
-    exact congrArg Scheme.Hom.toRationalMap hπ
 
 end TauCeti.Toric.Fan

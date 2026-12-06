@@ -104,6 +104,7 @@ def mutationContractedPicardIsometry
   exact (E[pΨ]).ofSubmodules _ _ (((E[pΨ]).map_orthogonal _).trans (congrArg (B₀).orthogonal hspan))
 
 open Classical in
+omit [IsAlgClosed k₀] in
 /-- On ambient Picard coordinates, the contracted isometry applies the ordered mutation
 formula. -/
 @[simp]

@@ -85,6 +85,7 @@ private def orderedRestriction (c : Fin n → Fˣ) :
   (pullbackHom (model[c]).2.boundaryι).comp (markedClass[c]).toAddMonoidHom.toMultiplicativeLeft
 
 omit [PrestableFamily ((Φ.toricBoundaryIdeal F inferInstance).subscheme ↘ Spec (.of F))] in
+omit [IsAlgClosed F] in
 private theorem orderedRestriction_apply (c : Fin n → Fˣ) (x : K) :
     orderedRestriction F hΦ b s c (Multiplicative.ofAdd x) =
       pullback (subschemeι D) ((mark x).val.1).toMul *

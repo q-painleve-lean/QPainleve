@@ -44,7 +44,7 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 /-- The toric base of a complete marked presentation is rational over the ground field. -/
 theorem CompleteToricPresentation.isRationalOver_fan (Q : CompleteToricPresentation k i b r L γ) :
     IsRationalOver ((Q.fan.finiteFanScheme k) ↘ S) := by
-  letI := Q.complete.nonempty_cones
+  let := Q.complete.nonempty_cones
   infer_instance
 
 /-- The complete regular toric model is a smooth surface over the coefficient field. -/
@@ -137,7 +137,7 @@ variable {Q} in
 including genus zero for every component of the boundary normalization. -/
 theorem HasNodalModel.exists_isNodalContraction (h : Q.HasNodalModel c M)
     (hD : (Scheme.Hom.ker (Over.Hom.left (Arrow.hom M.pair))).IsEffectiveCartier) :
-    letI := Q.complete.nonempty_cones
+    let := Q.complete.nonempty_cones
     letI := Q.prestable
     letI := Q.neZero
     ∃ p : Fiber, p.IsNodalContraction := by

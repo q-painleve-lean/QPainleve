@@ -58,7 +58,7 @@ local notation "unsignedImage[" E "]" =>
   MonoidHom.range (MonoidHom.comp act[E] (MonoidHom.op (clusterModularGroupInclusion k₀ E)))
 local notation "coords[" B "," D "," e "]" =>
   MonoidHom.comp (MulEquiv.toMonoidHom (LinearEquiv.autCongr e))
-    (Subgroup.subtype (LinearMap.BilinForm.isometryGroup
+    (Subgroup.subtype (LinearMap.isometryGroup
       (LinearMap.BilinForm.restrict B orth[B,D])))
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]

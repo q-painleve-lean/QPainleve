@@ -345,7 +345,7 @@ private theorem exists_precompCenter_chart
     exact hchart
   -- Undo the coordinate isomorphism used to apply the variable-center comparison.
   change j.comp ((P (c ≫ eOver)).compEvaluation eX.inv).evaluation = ev.toRationalMap
-  rw [MarkedSurface.compEvaluation_evaluation, RationalMap.comp_compHom, hchart',
+  rw [MarkedSurface.compEvaluation_evaluation, ← RationalMap.comp_compHom, hchart',
     Hom.toRationalMap_compHom, Category.assoc, eX.hom_inv_id, Category.comp_id]
 
 /-- In character-torus coordinates, equality of the marked actions determines the

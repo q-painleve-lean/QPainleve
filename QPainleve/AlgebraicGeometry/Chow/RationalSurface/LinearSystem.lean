@@ -74,7 +74,7 @@ private theorem three_lt_finrank_globalSections_dual
   obtain ⟨H, hH⟩ := X.exists_isAmple_of_isProjectiveOver k
   have hdegree : 0 < B H cl(hI) := by
     rw [← inv_mk, Chow.classIntersectionNumber_eq_intersectionNumber_subschemeι k hX.le hI hdim]
-    exact hH.intersectionNumber_pos I.subschemeι
+    exact hH.intersectionNumber_pos (k := k) I.subschemeι hdim
   have := X.subsingleton_cohomology_two_of_self_pos_of_intersection_pos k (O(hI)) hH
     (by omega) hdegree
   have h₂ : Module.finrank k (Cohomology (O(hI)).obj 2) = 0 :=

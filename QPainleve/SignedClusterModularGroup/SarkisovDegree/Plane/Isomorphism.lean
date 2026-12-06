@@ -62,7 +62,7 @@ theorem pullback_hyperplane_eq_of_plane_degree_one (hT : IsClosedPointTower P T)
   intro _ v hd
   have hsq : ∑ j, (v.2 j) ^ 2 = classIntersectionNumber k P v.1.toMul v.1.toMul - 1 :=
     (hT.homaloidal_intersection_identities g hg hbir).1
-  rw [classIntersectionNumber_projectivePlane, ofMul_toMul, hd] at hsq
+  rw [classIntersectionNumber_projectivePlane (by simp), ofMul_toMul, hd] at hsq
   norm_num at hsq
   have hv₂ : v.2 = 0 := funext fun j ↦ sq_eq_zero_iff.mp
     (congrFun ((Fintype.sum_eq_zero_iff_of_nonneg fun i ↦ sq_nonneg (v.2 i)).mp hsq) j)
@@ -90,9 +90,10 @@ theorem plane_degree_eq_one_of_no_high_multiplicity (hT : IsClosedPointTower P T
   have hsum : (∑ j, -v.2 j) = -classIntersectionNumber k P v.1.toMul
       (mk (canonicalBundle k P 2)) - 3 :=
     (hT.homaloidal_intersection_identities g hg hbir).2
-  rw [classIntersectionNumber_projectivePlane, ofMul_toMul, ← pow_two] at hsq
-  rw [classIntersectionNumber_projectivePlane, ofMul_toMul, mk_canonicalBundle_projectivePlane,
-    Module.Basis.picardTwistEquiv_apply_twist] at hsum
+  rw [classIntersectionNumber_projectivePlane (by simp), ofMul_toMul, ← pow_two] at hsq
+  rw [classIntersectionNumber_projectivePlane (by simp), ofMul_toMul,
+    mk_canonicalBundle_projectivePlane,
+    (Pi.basisFun k (Fin 3)).picardTwistEquiv_apply_twist (-3)] at hsum
   have hsum' : (∑ j, -v.2 j) = 3 * degree v.1 - 3 := by linarith only [hsum]
   obtain ⟨j, hj⟩ := exists_degree_lt_three_mul_of_plane_homaloidal hgt
     (fun j ↦ (hm j).1) (by simpa only [neg_sq] using hsq) hsum'

@@ -174,7 +174,7 @@ namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
 
 open QPainleve
 
-open CategoryTheory TauCeti.Toric LineBundleClass
+open _root_.CategoryTheory TauCeti.Toric LineBundleClass
 
 variable (K : Type) [Field K] [PerfectField K]
 
@@ -261,7 +261,7 @@ section
 
 variable [IsAlgClosed K]
 
-open Limits Chow
+open _root_.CategoryTheory.Limits Chow
 
 variable [(Φ.finiteFanScheme K).IsProjectiveOver K]
 
@@ -284,6 +284,7 @@ private theorem quadric_transverse_ruling_positive_part :
 
 omit [PerfectField K] in
 include hc in
+omit [IsAlgClosed K] in
 private theorem quadric_intersection_section (L : Additive (LineBundleClass X)) :
     classIntersectionNumber K X L.toMul (C 1).toMul = (C).repr L 0 := by
   let : SmoothOfRelativeDimension 2 (X ↘ S) :=
@@ -401,7 +402,9 @@ theorem ne_quadric_transverse_ruling_of_lt_sum_first_base_orders
     TauCeti.SymmetricAlgebra.isAmple_twistingSheaf K (Fin 3 → K) Nat.one_pos
   let : Y.Over S := ⟨T.toBase ≫ f⟩
   let : g.IsOver S := ⟨hg⟩
-  have hnef : (T.picardHom v).toMul.IsNef K (T.toBase ≫ f) := hmark.symm ▸ hample.isNef.pullback g
+  have hnef : (T.picardHom v).toMul.IsNef K (T.toBase ≫ f) := by
+    rw [hmark]
+    exact (hample.isSemiample.pullback g).isNef K (T.toBase ≫ f)
   let orders (i : Fin n) := (-v.2 i).toNat
   have horders (i : Fin n) : (orders i : ℤ) = -v.2 i :=
     Int.toNat_of_nonneg (neg_nonneg.mpr (hT.exceptionalCoeff_nonpos_of_isNef_picardHom hnef i))

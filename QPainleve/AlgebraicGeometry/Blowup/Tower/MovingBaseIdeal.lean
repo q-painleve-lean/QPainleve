@@ -7,7 +7,8 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Picard
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Colon
-public import TauCeti.AlgebraicGeometry.IdealSheaf.Stalk
+public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Stalk
+import TauCeti.AlgebraicGeometry.IdealSheaf.Stalk
 public import TauCeti.AlgebraicGeometry.Scheme.CodimensionOnePoint
 
 import Mathlib.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant

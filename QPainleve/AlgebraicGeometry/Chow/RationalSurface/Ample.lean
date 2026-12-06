@@ -55,7 +55,7 @@ private theorem isAmple_pow_mul_pow_of_self_pos {h a : LineBundleClass X}
   rw [intersectionNumber_mul_of_isIntegral, intersectionNumber_pow_of_isIntegral,
     intersectionNumber_pow_of_isIntegral]
   exact add_pos_of_pos_of_nonneg
-    (mul_pos (Int.natCast_pos.mpr hm) (hh.intersectionNumber_pos i))
+    (mul_pos (Int.natCast_pos.mpr hm) (hh.intersectionNumber_pos (k := k) i hC))
     (mul_nonneg (Int.natCast_nonneg n) (ha.intersectionNumber_nonneg i hi hC))
 
 /-- A nef line-bundle class on a smooth projective rational surface has nonnegative
@@ -126,7 +126,7 @@ theorem IsAmple.map_of_isNef_preserving {Y : Scheme.{u}} {a h : LineBundleClass 
     (hnef : ∀ b : LineBundleClass Y, b.IsNef k fY → (g b).IsNef k f) (hh : (g h).IsAmple) :
     (g a).IsAmple := by
   obtain ⟨n, hn, hb⟩ := ((Filter.eventually_gt_atTop (0 : ℕ)).and
-    (ha.eventually_isNef_mul_pow h⁻¹ fY)).exists
+    (ha.eventually_isNef_mul_pow k fY h⁻¹)).exists
   apply IsAmple.of_pow hn
   have ht := hh.mul_of_isNef (hnef _ hb)
   simpa only [map_mul, map_inv, map_pow, ← mul_assoc, mul_inv_cancel, one_mul] using ht
@@ -224,7 +224,9 @@ private theorem ample_of_effective_preimage
   have hpos := classIntersectionNumber_weilToLineBundleClassHom_pos_of_isAmple k hX hA hne ha
   have he := e.map_app (cl(X) A) (Additive.ofMul a)
   simp only [intersectionBilinForm_apply, hm, toMul_ofMul] at he
-  exact he.symm ▸ hpos
+  change 0 < B(Y) b (P r)
+  rw [he, classIntersectionNumber_comm]
+  exact hpos
 
 end
 

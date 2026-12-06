@@ -33,6 +33,7 @@ variable {X Y : Scheme.{u}} [X.Over (Spec (CommRingCat.of K))] [IsIntegral X]
   {n : ℕ} [NeZero n]
   {L : Type u} [AddCommGroup L] {B : LinearMap.BilinForm ℤ L}
 
+omit [Infinite K] in
 /-- The boundary class obtained by packaging a numbered Cartier divisor is the inverse
 marking of the class of the original numbered prime divisor. -/
 theorem boundaryClass_ofBoundary (D : X.IdealSheafData) [PrestableFamily (D.subscheme ↘ S)]

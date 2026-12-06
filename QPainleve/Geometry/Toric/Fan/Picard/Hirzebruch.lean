@@ -306,23 +306,9 @@ theorem hirzebruch_opposite_section_coordinates :
 
 end Basis
 
-section Rationality
-
-variable [CommRing K] [IsDomain K]
-
-omit [Nonempty Φ.cones] in
-include hΦ hr in
-/-- The realization of a complete regular Hirzebruch fan is rational over the coefficient ring. -/
-theorem isRationalOver_of_hirzebruch (hc : Φ.IsComplete) :
-    Scheme.IsRationalOver (X ↘ Spec (.of K)) := by
-  letI := hc.nonempty_cones
-  infer_instance
-
-end Rationality
-
 section Intersection
 
-variable [Field K] [Infinite K] [(Φ.finiteFanScheme K).IsProjectiveOver K]
+variable [Field K] [(Φ.finiteFanScheme K).IsProjectiveOver K]
 variable (hc : Φ.IsComplete)
 
 local notation "S" => Spec (CommRingCat.of K)
@@ -418,7 +404,7 @@ theorem hirzebruchPicardBasis_intersection_canonical [IsAlgClosed K] (j : Fin 2)
   let : SmoothOfRelativeDimension 2 (X ↘ S) := by
     rw [Φ.finiteFanScheme_over K]
     exact hN ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ
-  let := isRationalOver_of_hirzebruch K b e hΦ r hr hc
+  let : Scheme.IsRationalOver (X ↘ S) := inferInstance
   have hadj (ρ : Φ.Ray) :
       B (rayClass (Pi.single ρ 1)) can = -2 - Φ.rayBoundarySelfIntersection K hΦ ρ := by
     let Dρ := Φ.rayDivisorIdeal K hΦ ρ

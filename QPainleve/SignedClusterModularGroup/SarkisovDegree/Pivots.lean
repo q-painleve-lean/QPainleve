@@ -66,6 +66,7 @@ local notation "fiberRay[" t "]" => r ((![1, 3] : Fin 2 → Fin 4) t)
 
 include hc in
 open Classical in
+omit [IsAlgClosed k₀] in
 private theorem invariant_fiber_degree [Nonempty Φ.cones] [SmoothOfRelativeDimension 2 f]
     (a : Additive (LineBundleClass X)) (t : Fin 2) :
     intersectionBilinForm k₀ X a ((Φ.rayChartDivisorToPicard k₀ hΦ) (Pi.single (fiberRay[t]) 1)) =
@@ -130,7 +131,8 @@ private theorem planeResolution_picardHom_isNef [Nonempty Φ.cones] [SmoothOfRel
   let : Y.Over S := ⟨T.toBase ≫ f⟩
   let : g.IsOver S := ⟨hg⟩
   rw [← T.picardMarking_apply hT f, LinearEquiv.apply_symm_apply, toMul_ofMul]
-  exact (isAmple_twistingSheaf k₀ (Fin 3 → k₀) Nat.one_pos).isNef.pullback g
+  have hH : (H).IsAmple := isAmple_twistingSheaf k₀ (Fin 3 → k₀) Nat.one_pos
+  exact (hH.isSemiample.pullback g).isNef k₀ (T.toBase ≫ f)
 
 include hc hg in
 /-- The sum of two base orders over distinct points of the same invariant fiber

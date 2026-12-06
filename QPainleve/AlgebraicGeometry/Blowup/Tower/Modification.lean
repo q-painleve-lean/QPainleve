@@ -102,6 +102,20 @@ theorem isEffectiveCartier_totalTransform [IsIntegral X] [IsLocallyNoetherian X]
   have := hT.isModification
   exact hD.comap_of_isDominant T.toBase
 
+/-- Blowing up another closed point on a smooth surface tower preserves birationality. -/
+theorem birationalOver_blowupToBase_comp {k : Type u} [Field k] [PerfectField k]
+    [IsIntegral X] [IsNoetherian X] (hT : IsClosedPointTower X T)
+    (f : X ⟶ Spec (.of k)) [SmoothOfRelativeDimension 2 f] {A : Y.IdealSheafData}
+    {q : Y} (hq : IsClosed ({q} : Set Y)) (hA : A = (Y.fromSpecResidueField q).ker)
+    {g : Y ⟶ Z} (hg : Scheme.BirationalOver g (𝟙 Z)) :
+    Scheme.BirationalOver (A.blowupToBase ≫ g) (𝟙 Z) := by
+  have : IsIntegral Y := hT.isIntegral f
+  have : IsNoetherian Y := T.isNoetherian
+  have := hT.smoothOfRelativeDimension f
+  have : Nontrivial Y :=
+    (T.toBase ≫ f).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero
+  exact A.birationalOver_blowupToBase_comp hq hA hg
+
 /-- The final surface of a closed point blowup tower over a rational smooth surface is
 rational over the same field. -/
 theorem isRationalOver (hT : IsClosedPointTower X T)

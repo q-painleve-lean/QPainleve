@@ -99,11 +99,13 @@ private theorem plane_degree_nonneg_of_nef_marking {W : Scheme.{u}} {n : ℕ}
   have he := classIntersectionNumber_picardMarking k hU (a, b)
     (Additive.ofMul ((LineBundleClass.mk (O[1])) ^ r), 0)
   simp only [picardMarking_apply, picardHom_apply_zero, toMul_ofMul, Pi.zero_apply,
-    mul_zero, Finset.sum_const_zero, sub_zero, Chow.classIntersectionNumber_projectivePlane,
-    ofMul_toMul] at he
+    mul_zero, Finset.sum_const_zero, sub_zero] at he
+  rw [Chow.classIntersectionNumber_projectivePlane (k := k) (V := Fin 3 → k) (by simp)] at he
   rw [he] at h
-  simp only [ofMul_pow, map_nsmul, Module.Basis.picardTwistEquiv_apply_twist,
-    nsmul_eq_mul, mul_one] at h
+  simp only [ofMul_pow, map_nsmul, nsmul_eq_mul] at h
+  change 0 ≤ degree (Additive.ofMul a.toMul) *
+    ((r : ℤ) * degree (Additive.ofMul (LineBundleClass.mk (O[1])))) at h
+  rw [(Pi.basisFun k (Fin 3)).picardTwistEquiv_apply_twist 1, mul_one] at h
   exact nonneg_of_mul_nonneg_left h (Int.natCast_pos.mpr hr)
 
 private theorem subsingleton_cohomology_two_of_nef_plane_tower {W : Scheme.{u}} {n : ℕ}
@@ -154,17 +156,24 @@ private theorem plane_degree_pos_of_positive_square {n : ℕ} {W : Scheme.{u}}
     (Pi.basisFun k (Fin 3)).picardTwistEquiv_apply_twist 1
   have hplane : Chow.classIntersectionNumber k W (LineBundleClass.pullback U.toBase H)
       (LineBundleClass.pullback U.toBase H) = 1 := by
-    rw [hU.classIntersectionNumber_pullback k, Chow.classIntersectionNumber_projectivePlane,
-      hdegree, mul_one]
+    rw [hU.classIntersectionNumber_pullback k,
+      Chow.classIntersectionNumber_projectivePlane (V := Fin 3 → k) (by simp), hdegree, mul_one]
+  have hhnef : (LineBundleClass.pullback g h).IsNef k (W ↘ S) := by
+    have : IsProper (g ≫ X ↘ S) := by rw [comp_over]; infer_instance
+    simpa only [comp_over] using (hh.isNef k (X ↘ S)).pullback g
+  have hHnef : (LineBundleClass.pullback U.toBase H).IsNef k (W ↘ S) :=
+    (hH.isNef k (P ↘ S)).pullback U.toBase
   have hpos := (Chow.classIntersectionNumber_pos_iff_of_isNef k hQ hsig.le
-    (hh.isNef.pullback g) (hH.isNef.pullback U.toBase)
+    hhnef hHnef
     (by rwa [hpull]) (by rw [hplane]; exact Int.zero_lt_one)
     (by rwa [hpull])).mp (by rwa [hpull])
   have hform := classIntersectionNumber_picardMarking k hU (Additive.ofMul H, 0) b
-  simp only [picardMarking_apply, picardHom_apply_zero, hb, toMul_ofMul, ofMul_toMul,
-    Pi.zero_apply, zero_mul, Finset.sum_const_zero, sub_zero,
-    Chow.classIntersectionNumber_projectivePlane, hdegree, one_mul] at hform
-  rwa [← hform]
+  simp only [picardMarking_apply, picardHom_apply_zero, hb, toMul_ofMul,
+    Pi.zero_apply, zero_mul, Finset.sum_const_zero, sub_zero] at hform
+  rw [Chow.classIntersectionNumber_projectivePlane (V := Fin 3 → k) (by simp),
+    hdegree, one_mul] at hform
+  change _ = degree b.1 at hform
+  exact hform ▸ hpos
 
 include projective smooth rational
 
@@ -184,7 +193,10 @@ theorem subsingleton_cohomology_two_of_isNef_of_isRationalOver (L : InvertibleSh
   let N := (InvertibleSheaf.pullback e.hom).obj M
   have hN : IsNef k (W ↘ S) (LineBundleClass.mk N) := by
     rw [← pullback_mk, ← pullback_mk]
-    exact (hL.pullback T.toBase).pullback e.hom
+    have hM : (LineBundleClass.pullback T.toBase (LineBundleClass.mk L)).IsNef k (V ↘ S) := by
+      have : IsProper (T.toBase ≫ X ↘ S) := by rw [comp_over]; infer_instance
+      exact hL.pullback T.toBase
+    simpa only [comp_over] using hM.pullback e.hom
   exact hT.subsingleton_cohomology_two_of_pullback_tower_iso k e L
     (subsingleton_cohomology_two_of_nef_plane_tower k hU N hN)
 

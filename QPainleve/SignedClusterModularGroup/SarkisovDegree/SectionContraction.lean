@@ -168,8 +168,7 @@ private theorem hirzebruchOne_section_coefficient [SmoothOfRelativeDimension 2 f
   have hpull := classIntersectionNumber_pointBlowup_of_isAlgClosed p k₀ hp L.toMul 1 (c 0) 1
   rw [classIntersectionNumber_one_right] at hpull
   simp only [picardHom_snoc_apply_toMul, picardHom_nil, Fin.last_zero] at h ⊢
-  simp only [pullback_one, one_mul, zpow_one, mul_one, zero_sub,
-    ← blowupExceptionalClass_def] at hpull
+  simp only [pullback_one, one_mul, zpow_one, mul_one, zero_sub] at hpull
   omega
 
 private theorem prepend_picard_coordinates {Y Z : Scheme} {n : ℕ}
@@ -237,8 +236,9 @@ theorem hirzebruchOne_resolution_coordinates {Y Z : Scheme} {n : ℕ}
     simp only [hrest]
   -- The two canonical-degree formulas determine the new plane degree.
   have hcanon : (∑ j, -w.2 j) = degree w.1 * 3 - 3 := by
-    rw [classIntersectionNumber_projectivePlane, mk_canonicalBundle_projectivePlane,
-      Module.Basis.picardTwistEquiv_apply_twist, ofMul_toMul, mul_neg, neg_neg] at hP
+    rw [classIntersectionNumber_projectivePlane (by simp), mk_canonicalBundle_projectivePlane,
+      (Pi.basisFun k₀ (Fin 3)).picardTwistEquiv_apply_twist (-3),
+      ofMul_toMul, mul_neg, neg_neg] at hP
     exact hP
   have hsumH : (∑ j, -v.2 j) = 2 * (C).repr v.1 0 + (C).repr v.1 1 - 3 := by
     simpa only [Nat.cast_one, sub_eq_add_neg, Int.reduceNeg, Int.reduceAdd, one_mul] using hH

@@ -159,6 +159,7 @@ private theorem square_eq_zero_and_canonical_degree_eq_neg_two
   have hadj := J.subschemeι.two_mul_genus_sub_two_eq_intersection_of_isRationalOver k
   dsimp only at hadj
   rw [mk_toInvertibleSheaf_congr _ hJ J.ker_subschemeι, hclass] at hadj
+  change 2 * (J.subscheme.genus k : ℤ) - 2 = B (P p) (P p) + B (P p) K at hadj
   have hgen : J.subscheme.genus k = 0 := by omega
   have hne : B (P p) (P p) ≠ -1 := fun hz ↦ hmin J
     ((hJ.isExceptionalCurveOfFirstKind_iff_genus_eq_zero_and_classIntersectionNumber
@@ -332,7 +333,8 @@ theorem exists_ruling_of_square_zero_rational_curve
   have hc := I.subschemeι.two_mul_genus_sub_two_eq_intersection_of_isRationalOver k
   dsimp only at hc
   rw [mk_toInvertibleSheaf_congr _ hI I.ker_subschemeι, hsq, hg, Nat.cast_zero] at hc
-  have hcan : B (A(hI)) K = -2 := by omega
+  have hcan : B (A(hI)) K = -2 := by
+    simpa only [mul_zero, zero_sub, zero_add] using hc.symm
   have hnef : (A(hI)).IsNef k (X ↘ S) := by
     let p : CodimensionOnePoint X := ⟨I.subschemeι (genericPoint I.subscheme),
       I.subschemeι.coheight_apply_genericPoint_eq_one_of_dim_eq_two k hX hC⟩

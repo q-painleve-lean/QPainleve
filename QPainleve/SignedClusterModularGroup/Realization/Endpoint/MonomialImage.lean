@@ -48,7 +48,7 @@ variable (Θ : (SignedClusterModularGroup k E)ᵐᵒᵖ ≃* signedBoundaryIsome
 
 local notation "coords[" B "," D "," a "]" =>
   MonoidHom.comp (MulEquiv.toMonoidHom (LinearEquiv.autCongr a))
-    (Subgroup.subtype (LinearMap.BilinForm.isometryGroup
+    (Subgroup.subtype (LinearMap.isometryGroup
       (LinearMap.BilinForm.restrict B orth[B,D])))
 
 variable (hCasimir : act[k,E] =

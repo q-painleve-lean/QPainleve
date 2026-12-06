@@ -76,7 +76,8 @@ theorem isClosedImmersion_comp_and_ker_eq_comap (hT : IsNodalBoundaryTower D f (
   have hj := i.isClosedImmersion_comp_of_range_subset_isoLocus π
     (i ≫ π).isClosedMap.isClosed_range hU
   exact ⟨hj, (ker_eq_comap_of_isPullback _
-    ((π).isPullback_of_isIso_of_range_subset_isoLocus (i := i) (e := 𝟙 C) (j := i ≫ π) (by simp) hU)).symm⟩
+    ((π).isPullback_of_isIso_of_range_subset_isoLocus (i := i) (e := 𝟙 C) (j := i ≫ π)
+      (by simp) hU)).symm⟩
 
 /-- A closed immersion disjoint from the original boundary lifts to a closed immersion
 from the same scheme. The lift and the original immersion form a pullback square. -/

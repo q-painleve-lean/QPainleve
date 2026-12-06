@@ -113,7 +113,7 @@ private theorem exists_quadric_plane_sarkisov_path
   refine ⟨B, p, rfl, HEq.rfl, by simp [p], ?_⟩
   have hmap : (m ≫ π[hs.isSubdivision]).toRationalMap =
       p₀.toRationalMap.comp (mutationMap[c].comp (π[hs.isSubdivision]).toRationalMap) := by
-    rw [Scheme.RationalMap.comp_toRationalMap, Scheme.RationalMap.comp_compHom,
+    rw [Scheme.RationalMap.comp_toRationalMap, ← Scheme.RationalMap.comp_compHom,
       ← Scheme.Hom.toRationalMap_compHom]
     exact (congrArg (fun f : Y ⤏ X[k₀,Ψ] ↦ f.compHom π[hs.isSubdivision]) hm).symm
   exact heq_of_eq (p₀.toRationalMap.comp_left_injective (p.comp_rationalMap.trans hmap))

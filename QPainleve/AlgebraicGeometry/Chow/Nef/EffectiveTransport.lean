@@ -65,7 +65,8 @@ local notation "cl(" X ")" => Scheme.CartierDivisor.weilToLineBundleClassHom X
 variable (e : LinearMap.BilinForm.IsometryEquiv (intersectionBilinForm k X)
   (intersectionBilinForm k Y))
 
-omit [Scheme.IsRationalOver (X ↘ S)] [Scheme.IsRationalOver (Y ↘ S)] [IsAlgClosed k] in
+omit [Scheme.IsRationalOver (X ↘ S)] [Scheme.IsRationalOver (Y ↘ S)] in
+omit [Scheme.IsRationalOver (X ↘ Spec ↧k)] in
 private theorem intersection_map (a b : LineBundleClass X) :
     B(Y) (e (Additive.ofMul a)).toMul (e (Additive.ofMul b)).toMul = B(X) a b := by
   simpa only [intersectionBilinForm_apply, toMul_ofMul] using
@@ -93,7 +94,6 @@ variable {ι : Type*} [Finite ι] [Nonempty ι]
 
 omit [Scheme.IsRationalOver (X ↘ S)] [Scheme.IsRationalOver (Y ↘ S)] [Nonempty ι] in
 include hD hE p q hp hq hclass in
-omit [IsAlgClosed k] in
 private theorem map_anticanonical
     (hK : mk hD.toInvertibleSheaf = K(X)) (hK' : mk hE.toInvertibleSheaf = K(Y)) :
     e (Additive.ofMul (K(X))⁻¹) = Additive.ofMul (K(Y))⁻¹ := by
@@ -112,8 +112,9 @@ private theorem one_tmul_anticanonical_ne_zero (hK : mk hD.toInvertibleSheaf = K
     rw [← hK, hD.ofMul_inv_toInvertibleSheaf_eq_sum_primeDivisorClass p hp,
       TensorProduct.tmul_sum, map_sum]
     exact Finset.sum_pos (fun i _ ↦ by
-      simpa only [classIntersectionNumber_comm] using
-        classIntersectionNumber_primeDivisorClass_pos_of_isAmple k hX (p i) hh)
+      rw [realIntersectionBilinForm_tmul, one_mul, toMul_ofMul, toMul_ofMul,
+        one_mul, Int.cast_pos, classIntersectionNumber_comm]
+      exact classIntersectionNumber_primeDivisorClass_pos_of_isAmple k hX (p i) hh)
       Finset.univ_nonempty
   exact fun hz ↦ by simp only [hz, map_zero, lt_self_iff_false] at hs
 

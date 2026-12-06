@@ -141,6 +141,7 @@ theorem mk_toInvertibleSheaf_planeBlowup_boundary (c : Fin 11 → k₀ˣ)
     mul_inv_cancel_right] at hK
   exact hK.symm
 
+omit [IsAlgClosed k₀] in
 private theorem prestableFamily_planeBlowup_boundary (c : Fin 11 → k₀ˣ) :
     PrestableFamily ((B(c)).subscheme ↘ S) := by
   have : IsProper (Fan.finiteFanSchemeToSpec k₀ (Φ)) := by
@@ -264,6 +265,7 @@ private theorem isEffectiveCartier_planeBlowup_line (c : Fin 11 → k₀ˣ) (j :
   (hT(c)).isEffectiveCartier_strictTransform (Plane ↘ S)
     ((Φ).isEffectiveCartier_rayDivisorIdeal k₀ hΦ (planeBoundaryRay j))
 
+omit [IsAlgClosed k₀] in
 private theorem isIntegral_planeBlowup_line (c : Fin 11 → k₀ˣ) (j : Fin 3) :
     IsIntegral (C(k₀, c, j)).subscheme := by
   obtain ⟨e, -⟩ := exists_iso_projectiveLine_planeBlowup_boundary c j
@@ -530,6 +532,7 @@ omit [Z.Over (Spec (.of k₀))] [SmoothOfRelativeDimension 2 (Z ↘ Spec (.of k�
   [Z.IsProjectiveOver k₀] [IsIntegral Z] [IsIntegral W]
   [f.IsOver (Spec (.of k₀))] [g.IsOver (Spec (.of k₀))] in
 include hp hq hF₀ hF₁ in
+omit [IsAlgClosed k₀] in
 private theorem final_boundary_eq_map_last_line
     [PrestableFamily ((((B(c)).map f).map g).subscheme ↘ Spec (.of k₀))]
     (hD : (F).IsEffectiveCartier) :

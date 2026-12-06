@@ -52,7 +52,7 @@ variable (k : Type u) [Field k] [IsAlgClosed k] (X : Scheme.{u})
 
 local notation "S" => Spec (CommRingCat.of k)
 local notation "Pic" => Additive (LineBundleClass X)
-local notation "K" => Additive.ofMul (LineBundleClass.mk (canonicalBundle k X 2))
+local notation "K" => Additive.ofMul (LineBundleClass.mk (QPainleve.canonicalBundle k X 2))
 local notation "P(" p ")" => Additive.ofMul (primeDivisorClass (p))
 local notation "J(" p ")" =>
   vanishingIdeal (X := X) (Closeds.mk (closure {(p : X)}) isClosed_closure)
@@ -204,7 +204,7 @@ private theorem exists_mem_effectiveClasses_canonical_neg_of_canonical_square_po
       simpa only [map_neg, neg_pos] using h
     obtain ⟨a, ha, han⟩ := X.exists_mem_effectiveClasses_notMem_zmultiples_canonical k
     obtain ⟨n, hn, hnext⟩ := exists_last_effective_add_nsmul k dim₂
-      (b := K) hH.isNef (by simpa only [classIntersectionForm_apply] using hHK) ha
+      (b := K) (hH.isNef k (X ↘ S)) (by simpa only [classIntersectionForm_apply] using hHK) ha
     have hns : K + (a + n • K) ∉ E := by
       simpa only [succ_nsmul, add_assoc, add_left_comm, add_comm] using hnext
     let d := a + n • K

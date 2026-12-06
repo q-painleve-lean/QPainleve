@@ -93,7 +93,7 @@ private theorem sum_first_orders_le_section_degree [Nonempty A.fan.cones]
   let x := mark[T,hT,fA,g]
   have hnef : (T.picardHom x).toMul.IsNef k₀ (T.toBase ≫ fA) := by
     rw [← T.picardMarking_apply hT fA, LinearEquiv.apply_symm_apply, toMul_ofMul]
-    exact (isAmple_twistingSheaf k₀ (Fin 3 → k₀) Nat.one_pos).isNef.pullback g
+    exact ((isAmple_twistingSheaf k₀ (Fin 3 → k₀) Nat.one_pos).isNef _ _).pullback g
   let m (q : Fin (n + 2)) := (-x.2 q).toNat
   have hm (q : Fin (n + 2)) : (m q : ℤ) = -x.2 q :=
     Int.toNat_of_nonneg (neg_nonneg.mpr (hT.exceptionalCoeff_nonpos_of_isNef_picardHom hnef q))

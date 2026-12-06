@@ -39,6 +39,7 @@ variable {k : Type u} [Field k] [IsSepClosed k] [Infinite k] {n : ℕ} [NeZero n
   {C : T₀.left.PartialMap T₁.left} [IsDominant C.hom] [C.IsOver T₀.hom T₁.hom]
   {F : X₀ ⤏ X₁} [F.IsDominant]
 
+omit [Infinite k] in
 /-- Fiber realizations with a common Picard pullback and orientation assemble
 into a geometric realization when the fixed marked boundary classes determine the image
 of component zero. The orientation determines the action on branches even for a cycle
@@ -92,6 +93,7 @@ variable {k : Type u} [Field k] [IsSepClosed k] [Infinite k] {n : ℕ} [NeZero n
   {h₀ : ∀ c, (P₀ c).pair.hom.left.ker.IsEffectiveCartier}
   {h₁ : ∀ c, (P₁ c).pair.hom.left.ker.IsEffectiveCartier}
 
+omit [Infinite k] in
 /-- Equal Picard pullbacks give the same component permutation when the boundary
 classes are constant in the markings and the source classes distinguish the components. -/
 theorem cycleVertexPerm_eq_of_picard_eq
@@ -113,6 +115,7 @@ theorem cycleVertexPerm_eq_of_picard_eq
     exact h.symm.trans h'
   exact inv_injective (by simpa only [map_inv] using hi)
 
+omit [Infinite k] in
 /-- Equal Picard pullbacks and equal orientations give the same action on all numbered
 branches, provided the boundary classes are constant in the markings and the source
 classes distinguish the components. -/

@@ -323,7 +323,6 @@ theorem exists_sarkisov_decrease_of_toric_corner
   have : IsModification π[s] := isModification_corner_projection σ s v hv
   have : IsModification (q ≫ π[s]) := hq ▸ inferInstance
   have hmodq : IsModification q := IsModification.of_comp_right q π[s]
-  have hmiddle := s.comp_denseTorusPartialIso K (Fan.IsSubdivision.refl F) q
   have hlink : T.toBase.toRationalMap.comp (Scheme.PartialIso.ofDenseOpenImmersions
     (Fan.zeroConeChartι K Φ) (Fan.zeroConeChartι K Ψ)).toRationalMap =
       (k'.hom ≫ U.toBase).toRationalMap := by
@@ -335,7 +334,7 @@ theorem exists_sarkisov_decrease_of_toric_corner
   refine ⟨hmodq, ?_, hlink, ⟨_, ⟨htoric, hlink⟩, fun φ hφ ↦
     (π[s]).toRationalMap.comp_left_injective (hφ.1.trans htoric.symm)⟩, ?_⟩
   · simpa only [hq, Fan.IsSubdivision.toFanHom_refl, FanHom.finiteFanSchemeHom_id, Category.comp_id]
-      using hmiddle
+      using s.comp_denseTorusPartialIso K (Fan.IsSubdivision.refl F) q
   let : SmoothOfRelativeDimension 2 (X[Φ] ↘ S) := by
     rw [Fan.finiteFanScheme_over]
     exact hdim

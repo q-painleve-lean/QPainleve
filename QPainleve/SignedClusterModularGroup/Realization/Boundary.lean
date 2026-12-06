@@ -49,7 +49,7 @@ universe u
 
 namespace QPainleve.SignedClusterModularGroup
 
-variable {k : Type u} [Field k] [IsSepClosed k] [Infinite k] {n : ℕ} [NeZero n]
+variable {k : Type u} [Field k] [IsSepClosed k] {n : ℕ} [NeZero n]
   {L₀ L₁ : Type u} [AddCommGroup L₀] [AddCommGroup L₁]
   {B₀ : LinearMap.BilinForm ℤ L₀} {B₁ : LinearMap.BilinForm ℤ L₁}
   {X₀ X₁ : Scheme.{u}} {M : MarkedSurface k n B₀ X₀} {N : MarkedSurface k n B₁ X₁}
@@ -466,8 +466,10 @@ theorem exists_nef_square_zero_boundary_of_pairIso
   let : SmoothOfRelativeDimension 2 (M.surface ↘ S) := M.smooth
   let : Smooth (M.surface ↘ S) := SmoothOfRelativeDimension.smooth 2 _
   let : M.surface.IsProjectiveOver k := M.projective
-  refine ⟨h', hclass ▸ hnef.pullback e.hom, ?_⟩
-  rw [← hclass, Chow.classIntersectionNumber_pullback_of_isIso, hsq]
+  refine ⟨h', ?_, ?_⟩
+  · rw [← hclass]
+    simpa only [comp_over] using hnef.pullback e.hom
+  · rw [← hclass, Chow.classIntersectionNumber_pullback_of_isIso, hsq]
 
 end MarkedSurface
 

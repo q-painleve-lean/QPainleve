@@ -12,6 +12,7 @@ public import QPainleve.AlgebraicGeometry.IdealSheaf.Boundary.Cycle
 public import QPainleve.AlgebraicGeometry.Modules.Differentials.Canonical
 public import QPainleve.Geometry.Toric.Fan.Presentation.Basic
 
+import QPainleve.Geometry.Toric.Fan.Rationality
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Numbering
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.Chow.RationalSurface.MinimalModel
@@ -121,8 +122,7 @@ private theorem hasToricPresentation_of_hirzebruch
     let : X[Φ].IsProjectiveOver k₀ := Φ.isProjectiveOver_finiteFanScheme_of_isComplete k₀ hΦ hc d
     let : Smooth (X[Φ] ↘ S) := SmoothOfRelativeDimension.smooth 2 _
     let : IsNoetherian X[Φ] := isNoetherian_of_finiteType (X[Φ] ↘ S)
-    let hRat : Scheme.IsRationalOver (X[Φ] ↘ S) :=
-      isRationalOver_of_hirzebruch k₀ d (k : ℤ) hΦ r hr hc
+    let hRat : Scheme.IsRationalOver (X[Φ] ↘ S) := inferInstance
     let : IsIntegral X[Φ] := hRat.isIntegral_of_smooth
     let : Module.Finite ℤ (Additive (LineBundleClass X[Φ])) :=
       Module.Finite.of_basis (Φ.hirzebruchPicardBasis k₀ d (k : ℤ) hΦ r hr)

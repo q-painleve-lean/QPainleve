@@ -158,9 +158,8 @@ theorem exists_iso_of_matching_toric_models_of_latticeEquiv
   · have hstrictInv := hstrictSquare.vert_inv.w
     simp only [B] at hstrictInv
     simpa only [Iso.trans_inv, Category.assoc, reassoc_of% hstrictInv] using hboundary
-  · simp only [htransport, Scheme.RationalMap.comp_compHom, Iso.trans_inv, Category.assoc]
-      at heval ⊢
-    rw [heval]
+  · simp only [htransport, Iso.trans_inv, Category.assoc] at heval ⊢
+    rw [← Scheme.RationalMap.comp_compHom, heval]
   · intro horder L L'
     have hcoords := g.internalBlowupPicardMarking_symm_pullback_inv_of_reindex k₀ b' τ b hΨ hΩ
       centers(d) centers(c) σ hc hdet' horder f hf (pullback (a'.inv ≫ Q.toBase) L')

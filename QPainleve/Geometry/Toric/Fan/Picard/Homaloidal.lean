@@ -128,10 +128,12 @@ theorem hirzebruch_resolution_degree_bounds (hT : IsClosedPointTower X T)
   let : Y.Over S := ⟨T.toBase ≫ f⟩
   have : g.IsOver S := ⟨hg⟩
   have hH : (H).IsAmple := isAmple_twistingSheaf k₀ (Fin 3 → k₀) Nat.one_pos
+  have hNefH : (pullback g H).IsNef k₀ (T.toBase ≫ f) := by
+    exact (hH.isSemiample.pullback g).isNef k₀ (T.toBase ≫ f)
   have hv : (T.picardHom v).toMul = pullback g H := by
     rw [← picardMarking_apply _ hT f, LinearEquiv.apply_symm_apply, toMul_ofMul]
   have hnef : (T.picardHom v).toMul.IsNef k₀ (T.toBase ≫ f) :=
-    hv.symm ▸ hH.isNef.pullback g
+    hv.symm ▸ hNefH
   have hbase := hT.isNef_fst_of_isNef_picardHom hnef
   have hX := topologicalKrullDim_eq_of_smoothOfRelativeDimension f (n := 2)
   have := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := k₀) hΦ

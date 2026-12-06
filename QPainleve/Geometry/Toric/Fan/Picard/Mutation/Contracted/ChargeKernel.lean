@@ -60,6 +60,7 @@ local notation "B[" Ξ "," h "," p "]" =>
     (-(dotProductBilin ℤ ℤ : BilinForm ℤ (ι → ℤ)))
 
 open Classical in
+omit [IsAlgClosed k₀] in
 /-- The contracted Picard isometry intertwines the target and source charge embeddings
 with the integral mutation on charge relations. The formula is independent of the
 centers and uses no rank condition on the charge lattice. -/

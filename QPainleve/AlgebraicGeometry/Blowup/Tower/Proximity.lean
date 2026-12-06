@@ -176,7 +176,8 @@ private theorem baseCenter_eq_of_high_orders_on_exceptional {p : X}
     dsimp only [v]
     rw [← U.picardMarking_apply hU ((I[p]).blowup ↘ S),
       LinearEquiv.apply_symm_apply, toMul_ofMul]
-    exact (isAmple_twistingSheaf k (Fin 3 → k) Nat.one_pos).isNef.pullback g
+    have hH : (H).IsAmple := isAmple_twistingSheaf k (Fin 3 → k) Nat.one_pos
+    exact (hH.isSemiample.pullback g).isNef k (U.toBase ≫ (I[p]).blowup ↘ S)
   have hsum := hU.sum_first_base_orders_le_exceptional_order hp a m₀ (hU.baseMultiplicities J)
     {j', l'} (by
       intro i hi

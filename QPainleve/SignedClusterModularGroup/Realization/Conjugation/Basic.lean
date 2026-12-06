@@ -47,6 +47,7 @@ variable {k : Type} [Field k] [IsSepClosed k] [Infinite k]
   (hd₁ : ∀ c j, (P₁ c).boundaryClass (h₁ c) j = d₁ j)
 
 include hd₀ hd₁ in
+omit [Infinite k] in
 /-- In fixed boundary markings, the pullback of a target boundary class uses
 the signed shift of the inverse branch action. -/
 theorem picard_marked_boundaryClass (j : ZMod n) :
@@ -64,6 +65,7 @@ def boundaryRotationGroupCongr :
   QPainleve.boundaryRotationGroupCongr R.picard (ε := cycleOrientationSign R.boundaryAction⁻¹)
     (a := cycleVertexPerm R.boundaryAction⁻¹ 0) (R.picard_marked_boundaryClass hd₀ hd₁)
 
+omit [Infinite k] in
 /-- On the full isometry group, transport of a rotation conjugates by the marked pullback. -/
 @[simp]
 theorem coe_boundaryRotationGroupCongr (g : boundaryRotationGroup B₀ d₀) :
@@ -79,12 +81,14 @@ def signedBoundaryIsometryGroupCongr :
     signedBoundaryIsometryGroup B₀ d₀ ≃* signedBoundaryIsometryGroup B₁ d₁ :=
   congr R.picard (R.picard_marked_boundaryClass hd₀ hd₁)
 
+omit [Infinite k] in
 @[simp]
 theorem coe_signedBoundaryIsometryGroupCongr (g : signedBoundaryIsometryGroup B₀ d₀) :
     (↑(R.signedBoundaryIsometryGroupCongr hd₀ hd₁ g) : B₁.isometryGroup × ℤˣ) =
       (R.picard.symm.isometryGroupCongr g.val.1, g.val.2) :=
   coe_congr ..
 
+omit [Infinite k] in
 /-- The induced conjugation agrees with change of marking on boundary rotations. -/
 @[simp]
 theorem signedBoundaryIsometryGroupCongr_rotationInclusion (g : boundaryRotationGroup B₀ d₀) :

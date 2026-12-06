@@ -62,7 +62,7 @@ local instance planeRegular : IsRegular P :=
 
 /-- In the hyperplane coordinate, the integral intersection pairing of the projective plane
 is perfect. -/
-theorem Chow.isPerfPair_classIntersectionBilinForm_projectivePlane :
+theorem Chow.isPerfPair_classIntersectionForm_projectivePlane :
     let hP : topologicalKrullDim P = 2 := topologicalKrullDim_eq_of_smoothOfRelativeDimension f
     (classIntersectionForm k hP.le).IsPerfPair := by
   intro hP

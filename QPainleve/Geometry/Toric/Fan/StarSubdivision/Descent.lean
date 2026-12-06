@@ -198,6 +198,7 @@ private theorem exists_baseIso_comp_eq_of_toric_centres
   refine ⟨g, ?_⟩
   rw [hu, blowupIso_hom_blowupToBase]
 
+omit [IsAlgClosed k] in
 private theorem exists_baseIso_of_exceptional_ray
     (b : Basis (Fin 2) ℤ N) (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
     (hp : IsClosed ({p} : Set X)) (e : (Φ.finiteFanScheme k) ≅ (I).blowup)

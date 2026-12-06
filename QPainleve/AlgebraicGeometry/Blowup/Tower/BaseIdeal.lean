@@ -253,7 +253,7 @@ theorem exists_isClosedPointTower_principalizing_iSup_zeroIdeal
     dsimp only [D]
     rw [Scheme.CartierDivisor.weilToLineBundleClassHom_toWeilDivisor, toMul_ofMul,
       toLineBundleClass_zeroDivisor]
-  have hsum : baseIdeal (Set.range D) hS = ⨆ i, L.zeroIdeal (s i) := by
+  have hsum : SchemeWeilDivisor.baseIdeal (Set.range D) hS = ⨆ i, L.zeroIdeal (s i) := by
     refine (baseIdeal_range_toWeilDivisor_zeroDivisor L (fun i : {i // s i ≠ 0} ↦ s i)
       (fun i ↦ i.property)).trans ?_
     simpa only [iSup_subtype, ne_eq, zeroIdeal_eq_bot_iff] using

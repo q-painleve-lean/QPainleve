@@ -7,7 +7,9 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Centres
 public import QPainleve.Geometry.Toric.Fan.Boundary.InternalCenter
+public import QPainleve.SignedClusterModularGroup.SarkisovDegree.ElementaryTransform
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.Induction.SectionDegree
+public import QPainleve.SignedClusterModularGroup.SarkisovDegree.Plane.Link
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.PositiveSection.Resolution
 
 import QPainleve.Geometry.Toric.Fan.Boundary.PlanePivot
@@ -37,6 +39,8 @@ open TauCeti.AlgebraicGeometry LineBundleClass TauCeti.SymmetricAlgebra TauCeti.
 open Scheme.IdealSheafData
 
 namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable (k₀ : Type) [Field k₀] [IsAlgClosed k₀]
 
