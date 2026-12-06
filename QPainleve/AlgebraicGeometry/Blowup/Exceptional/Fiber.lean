@@ -77,7 +77,6 @@ abbrev exceptionalLineToBlowup : Proj 𝒜ₚ ⟶ Proj (grade I) :=
 
 /-- The coordinates of the exceptional projective line are the degree-one classes of
 the ordered generators of the center ideal. -/
-@[simp]
 theorem affineBlowupParameterAlgebraEquiv_coord (j : Fin 2) :
     let hj : ([a, b] : List R)[(j : ℕ)] ∈ I := by
       rw [← hI]

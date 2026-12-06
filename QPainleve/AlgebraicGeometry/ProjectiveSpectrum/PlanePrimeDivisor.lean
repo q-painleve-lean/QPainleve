@@ -58,7 +58,8 @@ theorem exists_linearForm_of_projectivePlane_degree_eq_one (p : CodimensionOnePo
     rw [← inv_mk, ← primeDivisorClass_def]
     apply Additive.ofMul.injective
     apply (degree).injective
-    rwa [(std).picardTwistEquiv_apply_twist]
+    exact hp.trans (TauCeti.SymmetricAlgebra.picardTwistEquiv_mk_twistingSheaf
+      (k := k) (V := Fin 3 → k) (by simp) 1).symm
   obtain ⟨u, hu⟩ := hI.exists_zeroIdeal_eq_dual
   obtain ⟨f⟩ := mk_eq_mk_iff.mp hclass
   let s := f.hom.app ⊤ u

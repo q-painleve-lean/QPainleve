@@ -239,11 +239,4 @@ theorem blowupToBase_comp_blowupLift (h : (I.comap i).IsEffectiveCartier) :
   apply I.eq_blowupMap
   simp
 
-/-- Restricting the exceptional ideal along the lift recovers the inverse image of the
-center on the original scheme. -/
-@[simp]
-theorem comap_blowupLift_exceptional (h : (I.comap i).IsEffectiveCartier) :
-    (I.comap I.blowupToBase).comap (I.blowupLift i h) = I.comap i := by
-  rw [← comap_comp, blowupLift_blowupToBase]
-
 end AlgebraicGeometry.Scheme.IdealSheafData

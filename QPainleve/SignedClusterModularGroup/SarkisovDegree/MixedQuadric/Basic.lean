@@ -200,7 +200,7 @@ local notation "μ[" Ψ "," d "," r "," hr "," c "]" =>
 include b hΦ hT in
 private theorem mixedQuadric_poleIdeals_before_mutation [Nonempty Φ.cones]
     {Ψ F : Fan i} (hΨ : Ψ.IsRegular) (hcΨ : Ψ.IsComplete) (hF : F.IsRegular)
-    (s : F.IsSubdivision Φ) (t : F.IsSubdivision Ψ) [Nonempty Ψ.cones]
+    (s : F.IsSubdivision Φ) (t : F.IsSubdivision Ψ)
     {Z : Scheme} {m : ℕ} {U : BlowupTower X[k₀,Ψ] m Z}
     [SmoothOfRelativeDimension 2 (X[k₀,Φ] ↘ S)] [SmoothOfRelativeDimension 2 (X[k₀,Ψ] ↘ S)]
     [Y.Over S] [T.toBase.IsOver S] [SmoothOfRelativeDimension 2 (Y ↘ S)] [Smooth (Y ↘ S)]
@@ -238,11 +238,11 @@ private theorem mixedQuadric_poleIdeals_before_mutation [Nonempty Φ.cones]
     Scheme.IdealSheafData.comap_id] using congrArg (·.comap e.inv) hbefore
 
 private theorem mixedQuadric_poleIdeals_after_mutation
-    {Θ : Fan i} (hcΘ : Θ.IsComplete) [Nonempty Θ.cones]
+    {Θ : Fan i} (hcΘ : Θ.IsComplete)
     {Z W : Scheme} {m : ℕ} {U : BlowupTower X[k₀,Θ] m W} (hU : IsClosedPointTower X[k₀,Θ] U)
     [Y.Over S] [Z.Over S] [SmoothOfRelativeDimension 2 (Y ↘ S)]
     [SmoothOfRelativeDimension 2 (Z ↘ S)] [SmoothOfRelativeDimension 2 (X[k₀,Θ] ↘ S)]
-    [Smooth (Y ↘ S)] [Smooth (Z ↘ S)] [Smooth (X[k₀,Θ] ↘ S)]
+    [Smooth (Y ↘ S)] [Smooth (Z ↘ S)]
     (e : Y ≅ Z) [e.hom.IsOver S] (a : Y ≅ W)
     (p : Z ⟶ X[k₀,Θ]) [p.IsOver S] (τ : X[k₀,Θ] ⟶ X[k₀,Θ])
     [τ.IsOver S] [IsOpenImmersion τ] {g : Y ⟶ X[k₀,Θ]} [g.IsOver S]

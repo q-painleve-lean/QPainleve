@@ -290,7 +290,7 @@ theorem existsUnique_primeDivisorClass_eq_of_map_effectiveClasses
     ∃! q : CodimensionOnePoint Y, Additive.ofMul (P q) = e (Additive.ofMul (P p)) ∧
       I(Y) (P q) (P q) = I(X) (P p) (P p) := by
   let a : X.effectiveClasses :=
-    ⟨Additive.ofMul (P p), primeDivisorClass_mem_effectiveClasses p⟩
+    ⟨Additive.ofMul (P p), ofMul_primeDivisorClass_mem_effectiveClasses p⟩
   let g := (e.toLinearEquiv.toAddEquiv.addSubmonoidMap X.effectiveClasses).trans
     (AddEquiv.addSubmonoidCongr he)
   have ha : AddIrreducible a :=

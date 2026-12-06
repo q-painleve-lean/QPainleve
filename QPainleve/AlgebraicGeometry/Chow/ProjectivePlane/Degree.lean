@@ -77,7 +77,8 @@ private theorem classIntersectionNumber_polynomialTwistingBundle :
     classIntersectionNumber_projectivePlane (by simp)]
   change b.picardTwistEquiv (Additive.ofMul (LineBundleClass.mk H')) *
     b.picardTwistEquiv (Additive.ofMul (LineBundleClass.mk H')) = 1
-  rw [b.picardTwistEquiv_apply_twist, one_mul]
+  erw [TauCeti.SymmetricAlgebra.picardTwistEquiv_mk_twistingSheaf
+      (k := k) (V := Fin 3 → k) (by simp), one_mul]
 
 variable {X : Scheme.{u}} [X.Over (Spec (.of k))] [X.IsProjectiveOver k] in
 private theorem classIntersectionNumber_pullback_polynomialTwistingBundle_of_flat

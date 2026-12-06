@@ -208,7 +208,7 @@ private def rulingCover : (X).OpenCover :=
     (exists_projectiveLineAffineFanι_apply_eq K)).pullback₁ q
 
 include hr in
-private theorem comap_ker_splitTwistingSection_of_chart_comparison [IsAlgClosed K] (a b' : ℤ)
+private theorem comap_ker_splitTwistingSection_of_chart_comparison (a b' : ℤ)
     (f : X ⟶ B[a,b'].relativeProj) (hf : ∀ k, v[k] ≫ f = u[a,b';k]) (l : Fin 2) :
     (σ[a,b';l]).ker.comap f = I[l] := by
   refine ext_of_comap_openCover (rulingCover K b e r hr) fun (k : Fin 2) ↦ ?_

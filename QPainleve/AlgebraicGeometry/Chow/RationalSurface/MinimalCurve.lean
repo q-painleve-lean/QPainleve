@@ -145,7 +145,7 @@ private theorem canonical_degree_neg_of_addIrreducible_anticanonical
     apply hpn
     convert (E).add_mem hanti hm using 1
     abel
-  let prime : E := ⟨P(p), primeDivisorClass_mem_effectiveClasses p⟩
+  let prime : E := ⟨P(p), ofMul_primeDivisorClass_mem_effectiveClasses p⟩
   have hfac : (⟨-K, hanti⟩ : E) = prime + ⟨_, hb⟩ :=
     Subtype.ext (by simp [prime, sub_eq_add_neg])
   rcases hirr.isAddUnit_or_isAddUnit hfac with he | he
@@ -218,7 +218,7 @@ private theorem exists_mem_effectiveClasses_canonical_neg_of_canonical_square_po
       simpa only [map_neg, LinearMap.neg_apply, neg_nonneg] using hnef d hn
     obtain ⟨p, hp, hkp, _⟩ := minPrime hn hd hkd
     have hpn : K + P(p) ∉ E := notMem_effectiveClasses_add_of_sub_mem hns hp
-    exact ⟨P(p), primeDivisorClass_mem_effectiveClasses p,
+    exact ⟨P(p), ofMul_primeDivisorClass_mem_effectiveClasses p,
       X.canonical_degree_neg_of_addIrreducible_anticanonical k H hH hK hanti hirr p hkp hpn, hpn⟩
   · exact X.exists_mem_effectiveClasses_canonical_neg_of_anticanonical_factor
       k hK hanti hb hc hbc
@@ -264,7 +264,7 @@ private theorem exists_mem_effectiveClasses_canonical_neg_of_canonical_square_no
   have hpK : B P(p) K < 0 := symmB P(p) K ▸ hp'
   obtain ⟨n, hn, hnext⟩ := exists_last_effective_add_nsmul k dim₂
     (b := K) hnef (by simpa only [classIntersectionForm_apply, toMul_ofMul] using hpK)
-    (primeDivisorClass_mem_effectiveClasses p)
+    (ofMul_primeDivisorClass_mem_effectiveClasses p)
   refine ⟨P(p) + n • K, hn, ?_, ?_⟩
   · rw [map_add, map_nsmul, nsmul_eq_mul]
     exact add_neg_of_neg_of_nonpos hp' (mul_nonpos_of_nonneg_of_nonpos (Int.natCast_nonneg n) hK)

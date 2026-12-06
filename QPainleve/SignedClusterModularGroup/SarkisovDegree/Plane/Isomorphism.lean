@@ -67,7 +67,8 @@ theorem pullback_hyperplane_eq_of_plane_degree_one (hT : IsClosedPointTower P T)
   have hv₂ : v.2 = 0 := funext fun j ↦ sq_eq_zero_iff.mp
     (congrFun ((Fintype.sum_eq_zero_iff_of_nonneg fun i ↦ sq_nonneg (v.2 i)).mp hsq) j)
   have hv₁ : v.1 = Additive.ofMul H := (degree).injective
-    (hd.trans ((Pi.basisFun k (Fin 3)).picardTwistEquiv_apply_twist 1).symm)
+    (hd.trans (TauCeti.SymmetricAlgebra.picardTwistEquiv_mk_twistingSheaf
+      (k := k) (V := Fin 3 → k) (by simp) 1).symm)
   have hv := congrArg Additive.toMul ((T.picardMarking hT s).apply_symm_apply
     (Additive.ofMul (pullback g H)))
   calc
@@ -91,9 +92,11 @@ theorem plane_degree_eq_one_of_no_high_multiplicity (hT : IsClosedPointTower P T
       (mk (canonicalBundle k P 2)) - 3 :=
     (hT.homaloidal_intersection_identities g hg hbir).2
   rw [classIntersectionNumber_projectivePlane (by simp), ofMul_toMul, ← pow_two] at hsq
-  rw [classIntersectionNumber_projectivePlane (by simp), ofMul_toMul,
+  erw [classIntersectionNumber_projectivePlane (by simp), ofMul_toMul,
     mk_canonicalBundle_projectivePlane,
-    (Pi.basisFun k (Fin 3)).picardTwistEquiv_apply_twist (-3)] at hsum
+    TauCeti.SymmetricAlgebra.picardTwistEquiv_mk_twistingSheaf
+      (k := k) (V := Fin 3 → k) (by simp) (-3)] at hsum
+  change (∑ j, -v.2 j) = -(degree v.1 * -3) - 3 at hsum
   have hsum' : (∑ j, -v.2 j) = 3 * degree v.1 - 3 := by linarith only [hsum]
   obtain ⟨j, hj⟩ := exists_degree_lt_three_mul_of_plane_homaloidal hgt
     (fun j ↦ (hm j).1) (by simpa only [neg_sq] using hsq) hsum'

@@ -63,7 +63,7 @@ local notation "I[" σ "]" => Scheme.Hom.ker (distinguishedSection (R := k) _ σ
 
 /-- A smooth toric surface is projective if a common subdivision realizes its
 distinguished point blowup and a distinguished point blowup of a projective toric surface. -/
-theorem IsSubdivision.isProjectiveOver_of_common_pointBlowup [IsAlgClosed k] {F Ψ : Fan i}
+theorem IsSubdivision.isProjectiveOver_of_common_pointBlowup {F Ψ : Fan i}
     [X[Φ].IsProjectiveOver k] [Nonempty Ψ.cones]
     [SmoothOfRelativeDimension 2 f[Ψ]]
     (t : F.IsSubdivision Ψ) (s : F.IsSubdivision Φ) (σ : Φ.cones) (τ : Ψ.cones)

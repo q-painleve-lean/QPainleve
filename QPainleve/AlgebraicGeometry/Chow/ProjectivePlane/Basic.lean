@@ -43,8 +43,8 @@ theorem LineBundleClass.eulerCharBelow_projectivePlane (a : LineBundleClass P) :
       (degree (Additive.ofMul a) + 1) * (degree (Additive.ofMul a) + 2) / 2 := by
   let d := degree (Additive.ofMul a)
   have ha : mk (Proj.symmetricAlgebraTwistingBundle k (Fin 3 → k) d) = a :=
-    ((Pi.basisFun k (Fin 3)).picardTwistEquiv_symm_apply d).symm.trans
-      (congrArg Additive.toMul (AddEquiv.symm_apply_apply degree (Additive.ofMul a)))
+    TauCeti.SymmetricAlgebra.mk_twistingSheaf_picardTwistEquiv
+      (by rw [Module.finrank_eq_card_basis (Pi.basisFun k (Fin 3)), Fintype.card_fin]; omega) a
   calc
     eulerCharBelow k a 3 = eulerCharBelow k (mk (Proj.symmetricAlgebraTwistingBundle
         k (Fin 3 → k) d)) 3 := congrArg (fun c ↦ eulerCharBelow k c 3) ha.symm

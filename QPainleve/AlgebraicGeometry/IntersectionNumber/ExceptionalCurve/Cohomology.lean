@@ -69,7 +69,7 @@ private theorem isAmple_toInvertibleSheaf_of_contraction (hE : E.IsExceptionalCu
   simp only [pullback_one, one_pow, one_mul, eventually_const, blowupExceptionalClass_def, inv_inv]
     at ha
   have hc : (I.comap I.blowupToBase).comap g = E :=
-    (I.comap_blowupLift_exceptional f H).trans hI
+    (I.comap_blowupLift_comap_blowupToBase f H).trans hI
   have hb : pullback g (LineBundleClass.mk B.toInvertibleSheaf) =
       LineBundleClass.mk hE.isEffectiveCartier.toInvertibleSheaf :=
     (B.pullback_mk_toInvertibleSheaf (hc.symm ▸ hE.isEffectiveCartier)).trans

@@ -436,22 +436,6 @@ abbrev picardTwistEquiv (b : Basis (Fin (n + 2)) k M) :
   TauCeti.SymmetricAlgebra.picardTwistEquiv (k := k) (V := M)
     (by rw [Module.finrank_eq_card_basis b, Fintype.card_fin]; omega)
 
-/-- Under the inverse Picard identification, an integer gives the class of its twist. -/
-@[simp]
-theorem picardTwistEquiv_symm_apply (b : Basis (Fin (n + 2)) k M) (m : ℤ) :
-    (b.picardTwistEquiv.symm m).toMul =
-      LineBundleClass.mk (symmetricAlgebraTwistingBundle k M m) :=
-  congrArg Additive.toMul (TauCeti.SymmetricAlgebra.picardTwistEquiv_symm_apply
-    (k := k) (V := M) (by rw [Module.finrank_eq_card_basis b, Fintype.card_fin]; omega) m)
-
-/-- The class of `𝒪(m)` has coordinate `m` in the Picard group. -/
-@[simp]
-theorem picardTwistEquiv_apply_twist (b : Basis (Fin (n + 2)) k M) (m : ℤ) :
-    b.picardTwistEquiv
-      (Additive.ofMul (LineBundleClass.mk (symmetricAlgebraTwistingBundle k M m))) = m := by
-  rw [← b.picardTwistEquiv_symm_apply m]
-  exact b.picardTwistEquiv.apply_symm_apply m
-
 end Module.Basis
 
 namespace TauCeti.AlgebraicGeometry.LineBundleClass

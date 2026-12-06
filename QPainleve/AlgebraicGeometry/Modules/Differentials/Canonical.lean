@@ -49,13 +49,6 @@ abbrev canonicalBundle (X : Scheme.{u}) [X.Over (Spec (.of R))] (n : ℕ)
     [SmoothOfRelativeDimension n (X ↘ Spec (.of R))] : InvertibleSheaf X :=
   X.canonicalBundle R n
 
-/-- The underlying sheaf of the canonical bundle is the sheaf of top forms. -/
-@[simp]
-theorem canonicalBundle_obj (X : Scheme.{u}) [X.Over (Spec (.of R))] (n : ℕ)
-    [SmoothOfRelativeDimension n (X ↘ Spec (.of R))] :
-    (canonicalBundle R X n).obj = differentialForms R (X ↘ Spec (.of R)) n :=
-  X.canonicalBundle_obj R n
-
 variable (n : ℕ) [SmoothOfRelativeDimension n (X ↘ Spec (.of R))]
   [SmoothOfRelativeDimension n (Y ↘ Spec (.of R))]
 

@@ -60,7 +60,7 @@ private theorem rayClass_eq_cartierClass (hΦ : Φ.IsRegular) (r : Φ.Ray) :
   rw [primeDivisorClass_def, mk_toInvertibleSheaf_congr _ _ (Φ.rayDivisorIdeal_def k hΦ r).symm]
 
 omit [IsAlgClosed k] in
-private theorem pullback_eq_of_rayClasses [Nonempty Φ.cones] [Nonempty Ψ.cones]
+private theorem pullback_eq_of_rayClasses [Nonempty Ψ.cones]
     (hΦ : Φ.IsRegular) (hΨ : Ψ.IsRegular)
     (f : FanEquiv Φ Ψ)
     (e₀ : Pic((Ψ.finiteFanScheme k)) →ₗ[ℤ] Pic((Φ.finiteFanScheme k)))

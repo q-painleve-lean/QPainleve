@@ -23,8 +23,6 @@ open TauCeti.AlgebraicGeometry TauCeti.AlgebraicGeometry.Scheme.CartierDivisor
 universe u
 
 local notation "Pic(" Z ")" => Additive (LineBundleClass Z)
-local notation "cl" => weilToLineBundleClassHom
-local notation "P" => LineBundleClass.primeDivisorClass
 
 namespace AlgebraicGeometry.Scheme
 
@@ -37,14 +35,5 @@ theorem notMem_effectiveClasses_add_of_sub_mem {a b c : Pic(X)}
     c + b ∉ X.effectiveClasses := fun h ↦ ha (by
   have hsum := X.effectiveClasses.add_mem hab h
   rwa [show a - b + (c + b) = c + a by abel] at hsum)
-
-variable [IsNoetherian X] [∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x)]
-
-/-- The Picard class of a prime divisor is effective. -/
-@[simp]
-theorem primeDivisorClass_mem_effectiveClasses (p : CodimensionOnePoint X) :
-    Additive.ofMul (P p) ∈ X.effectiveClasses := by
-  refine mem_effectiveClasses_iff_exists_weilDivisor.mpr ⟨Finsupp.single p 1, by simp, ?_⟩
-  simp only [weilToLineBundleClassHom_single, one_smul, ← LineBundleClass.primeDivisorClass_def]
 
 end AlgebraicGeometry.Scheme

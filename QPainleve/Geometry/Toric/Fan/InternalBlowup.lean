@@ -14,6 +14,7 @@ import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Reorder
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Split
 import QPainleve.Geometry.Toric.BaseChange.FiniteType
+import TauCeti.AlgebraicGeometry.Morphisms.Smooth.GeometricallyReduced
 
 /-!
 # Ordered internal blowups of a toric surface
@@ -153,13 +154,6 @@ theorem smoothOfRelativeDimension_internalBlowupTower [PerfectField K] (hΦ : Φ
   exact (isClosedPointTower_internalBlowupTower K b s c).smoothOfRelativeDimension
     (Φ.finiteFanSchemeToSpec K)
 
-/-- The ordered internal blowup model of a regular toric surface is integral. -/
-theorem isIntegral_internalBlowupTower [PerfectField K] (hΦ : Φ.IsRegular) :
-    IsIntegral (internalBlowupTower K b s c).1 := by
-  have : SmoothOfRelativeDimension 2 (Φ.finiteFanSchemeToSpec K) :=
-    rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ
-  exact (isClosedPointTower_internalBlowupTower K b s c).isIntegral (Φ.finiteFanSchemeToSpec K)
-
 /-- The projection of the ordered internal blowups of a regular toric surface
 is a modification. -/
 theorem isModification_internalBlowupTower_toBase (hΦ : Φ.IsRegular) :
@@ -169,6 +163,17 @@ theorem isModification_internalBlowupTower_toBase (hΦ : Φ.IsRegular) :
   exact
     (isClosedPointTower_internalBlowupTower K b s c).isModification_of_smoothOfRelativeDimension_two
       (Φ.finiteFanSchemeToSpec K)
+
+/-- The ordered internal blowup model of a regular toric surface is integral. -/
+theorem isIntegral_internalBlowupTower [PerfectField K] (hΦ : Φ.IsRegular) :
+    IsIntegral (internalBlowupTower K b s c).1 := by
+  let T := (internalBlowupTower K b s c).2.toTower
+  let f := T.toBase ≫ Φ.finiteFanSchemeToSpec K
+  have : IsModification T.toBase := isModification_internalBlowupTower_toBase K b s c hΦ
+  have : SmoothOfRelativeDimension 2 f := smoothOfRelativeDimension_internalBlowupTower K b s c hΦ
+  have : Smooth f := SmoothOfRelativeDimension.smooth 2 f
+  exact (isIntegral_iff_irreducibleSpace_and_isReduced _).mpr
+    ⟨(IsModification.birational T.toBase).irreducibleSpace, f.isReduced_of_smooth⟩
 
 /-- The Picard group of the model is marked by the original toric classes and the full
 transforms of the exceptional classes, with coordinates in the given center order. -/

@@ -71,7 +71,7 @@ theorem Ray.comap_strictRayBoundary_mutationBlowupIso (u : Φ.Ray) :
         ((I.comap I.blowupToBase).support : Set I.blowup) := by
     have he := (I.comap I.blowupToBase).comap_eq_top_iff
       (I.blowupLift j (h.symm ▸ isEffectiveCartier_top _))
-    rw [comap_blowupLift_exceptional] at he
+    rw [comap_blowupLift_comap_blowupToBase] at he
     exact (Scheme.Hom.mem_preimage _).mp (by rw [he.mp h]; trivial)
   have hx : (I₀).blowupToBase (l₀ x) = (Φ.rayBoundaryChartPoint (R := K) hΦ u).val := by
     rw [← Scheme.Hom.comp_apply, blowupLift_blowupToBase, Scheme.Opens.ι_apply]

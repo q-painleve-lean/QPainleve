@@ -99,7 +99,7 @@ private theorem exists_rayCenter_evalIso (a : kˣ) :
   have hC := rayCenter_comap_isEffectiveCartier (k := k) hΦ ρ hdim hm hprim a ρ
   have hs : s[a] ≠ 0 := by
     intro hz
-    have hzero := ((L).zeroIdeal_eq_bot_iff s[a]).mpr hz
+    have hzero := ((L).zeroIdealSheaf_eq_bot_iff s[a]).mpr hz
     obtain ⟨x⟩ : Nonempty (U[ρ]).toScheme := inferInstance
     exact (hC.stalkIdeal_ne_bot x) (by rw [h.trans hzero, stalkIdeal_bot])
   obtain ⟨u, hu⟩ := (L).exists_iso_pullbackSheaf_of_zeroIdeal ((U[ρ]).ι ≫ ν) (cartier[a]) hs h.symm

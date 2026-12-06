@@ -329,7 +329,7 @@ variable [PerfectField k] {Z : Scheme} [Z.Over (Spec (.of k))] [IsIntegral Z]
 /-- The two specified projections admit a Sarkisov path on a nodal blowup
 tower of their common source. The endpoints are the pullbacks of the specified
 projections and all vertices share the reduced total boundary as pole ideal. -/
-def HasResolvedSarkisovFactorization [IsNoetherian Z] (A B : LogarithmicProjection k i D) : Prop :=
+def HasResolvedSarkisovFactorization (A B : LogarithmicProjection k i D) : Prop :=
   ∃ (n : ℕ) (W : Scheme) (T : BlowupTower Z n W)
     (hT : IsNodalBoundaryTower D (Z ↘ S) (𝟙 Z) T),
     letI : W.Over S := ⟨T.toBase ≫ Z ↘ S⟩

@@ -223,7 +223,7 @@ private theorem mapsTo_effective_of_nef_anticanonical_isometry
     by_cases hrD : (r : X) ∈ D.support
     · obtain ⟨i, rfl⟩ := (hp r).mp hrD
       rw [hclass i]
-      exact Scheme.primeDivisorClass_mem_effectiveClasses (q i)
+      exact Scheme.ofMul_primeDivisorClass_mem_effectiveClasses (q i)
     by_cases hr : 0 ≤ B(X) (P r) (P r)
     · exact effective_image_of_prime_of_self_nonneg k e hE hK' hd hd'
         (one_tmul_anticanonical_ne_zero k hD p hp hK hh) hdd.ge hdmap r hr

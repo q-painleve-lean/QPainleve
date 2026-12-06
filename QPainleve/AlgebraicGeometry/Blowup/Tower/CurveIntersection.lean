@@ -55,7 +55,7 @@ private theorem intersectionNumber_blowupLift_twist_le (i : C ⟶ X) {p : X}
     (relativeDimensionLE_iff_of_field _).mpr (Scheme.IsCurveOver.topologicalKrullDim_eq_one k).le
   have he := I.isEffectiveCartier_comap_blowupToBase
   have hj : ((I.comap I.blowupToBase).comap j).IsEffectiveCartier :=
-    (I.comap_blowupLift_exceptional i h).symm ▸ h
+    (I.comap_blowupLift_comap_blowupToBase i h).symm ▸ h
   rw [intersectionNumber_mul_of_isIntegral, intersectionNumber_pullback,
     I.blowupLift_blowupToBase, intersectionNumber_zpow_of_isIntegral]
   have hm : 0 ≤ (m : ℤ) := Nat.cast_nonneg m

@@ -57,7 +57,7 @@ namespace AlgebraicGeometry.Scheme.Hom
 strict transform plus twice the exceptional divisor, as an equality of ideal sheaves. -/
 theorem totalTransform_eq_strictTransform_mul_sq_of_node
     {k : Type u} [Field k] {C X : Scheme.{u}} [X.Over (Spec (.of k))]
-    [C.Over (Spec (.of k))] [IsIntegral X] (i : C ⟶ X) [i.IsOver (Spec (.of k))]
+    [C.Over (Spec (.of k))] (i : C ⟶ X) [i.IsOver (Spec (.of k))]
     [IsClosedImmersion i] [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]
     (hi : i.ker.IsEffectiveCartier) (hnodal : AtWorstNodalOfRelativeDimensionOne (C ↘ Spec (.of k)))
     (p : C) (hp : IsClosed ({i p} : Set X))
@@ -172,7 +172,7 @@ theorem isNodeOfReducedBoundary_ker_blowupMap_iff_of_notMem_support
 reduced total transform times the exceptional ideal. This includes self-nodes. -/
 theorem IsEffectiveCartier.comap_blowupToBase_eq_radical_mul_exceptional_of_node
     {k : Type u} [Field k] [IsIntegral X] {s : X ⟶ Spec (.of k)}
-    [SmoothOfRelativeDimension 2 s] [QuasiCompact s] {D : X.IdealSheafData} {p : X}
+    [SmoothOfRelativeDimension 2 s] {D : X.IdealSheafData} {p : X}
     (hD : D.IsEffectiveCartier)
     (hN : AtWorstNodalOfRelativeDimensionOne (D.subschemeι ≫ s))
     (hp : IsClosed ({p} : Set X)) (hn : D.IsNodeOfReducedBoundary s p) :
@@ -210,8 +210,7 @@ The attachment is between a branch of the strict transform and the one
 exceptional component. -/
 theorem IsEffectiveCartier.fittingIdeal_stalk_reducedTotalTransform_of_node
     {k : Type u} [Field k] [PerfectField k] [X.Over (Spec (.of k))]
-    [IsIntegral X] [QuasiCompact (X ↘ Spec (.of k))]
-    [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]
+    [IsIntegral X] [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]
     {D : X.IdealSheafData} (hD : D.IsEffectiveCartier)
     (hnodal : AtWorstNodalOfRelativeDimensionOne (D.subscheme ↘ Spec (.of k)))
     {p : D.subscheme} (hp : (let := hnodal.syntomic; p ∈ (D.subscheme.singularLocus k).support))

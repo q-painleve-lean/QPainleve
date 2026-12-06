@@ -256,7 +256,7 @@ theorem exists_isClosedPointTower_principalizing_iSup_zeroIdeal
   have hsum : SchemeWeilDivisor.baseIdeal (Set.range D) hS = ⨆ i, L.zeroIdeal (s i) := by
     refine (baseIdeal_range_toWeilDivisor_zeroDivisor L (fun i : {i // s i ≠ 0} ↦ s i)
       (fun i ↦ i.property)).trans ?_
-    simpa only [iSup_subtype, ne_eq, zeroIdeal_eq_bot_iff] using
+    simpa only [iSup_subtype, ne_eq, zeroIdealSheaf_eq_bot_iff] using
       iSup_ne_bot_subtype (fun i ↦ L.zeroIdeal (s i))
   obtain ⟨n, Y, T, hT, _, hI, hrestrict⟩ :=
     exists_isClosedPointTower_principalizing_baseIdeal k hS hne hclass

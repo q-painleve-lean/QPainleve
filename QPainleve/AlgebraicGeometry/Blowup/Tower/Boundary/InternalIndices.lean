@@ -118,10 +118,10 @@ private theorem canonicalBundle_snoc {U : BlowupTower X n Y} {I : Y.IdealSheafDa
         (hT.smoothOfRelativeDimension g[X]) =
       @QPainleve.canonicalBundle k _ I.blowup ⟨I.blowupToBase ≫ U.toBase ≫ g[X]⟩ 2 hs := by
   apply ObjectProperty.FullSubcategory.ext
-  exact (@QPainleve.canonicalBundle_obj k _ I.blowup ⟨(U.snoc I).toBase ≫ g[X]⟩ 2
+  exact (@Scheme.canonicalBundle_obj k _ I.blowup ⟨(U.snoc I).toBase ≫ g[X]⟩ 2
     (hT.smoothOfRelativeDimension g[X])).trans
     ((congrArg (fun f ↦ differentialForms k f 2) (by rw [toBase_snoc, Category.assoc])).trans
-      (@QPainleve.canonicalBundle_obj k _ I.blowup ⟨I.blowupToBase ≫ U.toBase ≫ g[X]⟩ 2 hs).symm)
+      (@Scheme.canonicalBundle_obj k _ I.blowup ⟨I.blowupToBase ≫ U.toBase ≫ g[X]⟩ 2 hs).symm)
 
 section Complexity
 

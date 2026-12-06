@@ -143,9 +143,11 @@ theorem homaloidal_intersection_identities (hT : IsClosedPointTower X T)
   rw [hv, g.classIntersectionNumber_pullback_of_birational hbir, hHsq] at hsq
   rw [← picardMarking_apply T hT f, hv] at hcanon
   have hproj := g.classIntersectionNumber_pullback_canonicalBundle_of_birational (k := k) hbir H
-  rw [classIntersectionNumber_projectivePlane (by simp), mk_canonicalBundle_projectivePlane,
-    (Pi.basisFun k (Fin 3)).picardTwistEquiv_apply_twist 1,
-    (Pi.basisFun k (Fin 3)).picardTwistEquiv_apply_twist (-3)] at hproj
+  erw [classIntersectionNumber_projectivePlane (by simp), mk_canonicalBundle_projectivePlane,
+    TauCeti.SymmetricAlgebra.picardTwistEquiv_mk_twistingSheaf
+      (k := k) (V := Fin 3 → k) (by simp) 1,
+    TauCeti.SymmetricAlgebra.picardTwistEquiv_mk_twistingSheaf
+      (k := k) (V := Fin 3 → k) (by simp) (-3)] at hproj
   have hdegree := hproj.symm.trans hcanon
   simp only [← pow_two] at hsq
   simp only [one_mul] at hdegree

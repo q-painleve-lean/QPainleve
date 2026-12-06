@@ -62,7 +62,7 @@ def cohomologyCanonicalBundleLinearEquivPolynomialPlane (q : ℕ) :
   let b := Pi.basisFun k (Fin 3)
   let eP := b.polynomialProjIso
   let : eP.hom.IsOver S := ⟨b.polynomialProjIso_hom_over⟩
-  let eω : ω[Ppoly].obj ≅ Ω₂ := eqToIso (by rw [canonicalBundle_obj, differentialForms_def])
+  let eω : ω[Ppoly].obj ≅ Ω₂ := eqToIso (by rw [Scheme.canonicalBundle_obj, differentialForms_def])
   exact (hT.cohomologyCanonicalBundleLinearEquivOfCommonResolution k hU e he q).trans
     ((eP.hom.cohomologyCanonicalBundleLinearEquivOfIsIso k 2 q).trans
       (Scheme.Modules.cohomologyBaseLinearEquivOfIso k eω q))

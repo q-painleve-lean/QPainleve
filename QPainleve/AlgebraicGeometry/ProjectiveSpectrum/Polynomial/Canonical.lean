@@ -408,7 +408,7 @@ theorem mk_canonicalBundle_projectivePlane :
   let : e.hom.IsOver (Spec (.of k)) := ⟨(basis).polynomialProjIso_hom_over⟩
   apply (pullbackEquiv e).injective
   simp only [pullbackEquiv_apply, pullback_mk, mk_pullback_canonicalBundle, mk_eq_mk_iff,
-    canonicalBundle_obj, differentialForms_def, InvertibleSheaf.pullback_obj_obj,
+    Scheme.canonicalBundle_obj, differentialForms_def, InvertibleSheaf.pullback_obj_obj,
     Proj.symmetricAlgebraTwistingBundle_obj]
   exact ⟨(Proj.differentialFormsTwoIsoTwistingSheaf k).trans
     ((basis).polynomialProjIsoPullbackTwistingSheafIso (-3)).symm⟩

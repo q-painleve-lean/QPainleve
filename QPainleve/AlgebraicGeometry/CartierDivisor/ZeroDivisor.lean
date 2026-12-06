@@ -134,11 +134,6 @@ theorem zeroIdeal_dualSectionEquiv (φ : (dual L).obj ⟶ 𝟙_ X.Modules) :
     L.zeroIdeal (L.dualSectionEquiv φ) = φ.imageIdealSheaf := by
   rw [L.zeroIdeal_eq_bundled_dual_image, Equiv.symm_apply_apply]
 
-/-- The zero scheme is defined by the zero ideal exactly when the section is zero. -/
-@[simp]
-theorem zeroIdeal_eq_bot_iff (s : Γ(L.obj, ⊤)) : L.zeroIdeal s = ⊥ ↔ s = 0 :=
-  L.zeroIdealSheaf_eq_bot_iff s
-
 /-- The nonvanishing locus of a section is the complement of the support of its zero ideal. -/
 theorem mem_nonvanishingLocus_iff_notMem_support_zeroIdeal (s : Γ(L.obj, ⊤)) (x : X) :
     x ∈ Scheme.Modules.nonvanishingLocus L.obj s ↔ x ∉ (L.zeroIdeal s).support :=
@@ -155,7 +150,7 @@ theorem iSup_nonvanishingLocus_eq_top_iff {ι : Type*} (s : ι → Γ(L.obj, ⊤
 /-- The zero section cuts out the entire scheme. -/
 @[simp]
 theorem zeroIdeal_zero : L.zeroIdeal 0 = ⊥ :=
-  (L.zeroIdeal_eq_bot_iff 0).2 rfl
+  (L.zeroIdealSheaf_eq_bot_iff 0).2 rfl
 
 /-- On an affine open, the zero ideal is the image of the evaluation map on sections. -/
 @[simp]

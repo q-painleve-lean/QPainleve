@@ -236,8 +236,9 @@ theorem hirzebruchOne_resolution_coordinates {Y Z : Scheme} {n : ℕ}
     simp only [hrest]
   -- The two canonical-degree formulas determine the new plane degree.
   have hcanon : (∑ j, -w.2 j) = degree w.1 * 3 - 3 := by
-    rw [classIntersectionNumber_projectivePlane (by simp), mk_canonicalBundle_projectivePlane,
-      (Pi.basisFun k₀ (Fin 3)).picardTwistEquiv_apply_twist (-3),
+    erw [classIntersectionNumber_projectivePlane (by simp), mk_canonicalBundle_projectivePlane,
+      TauCeti.SymmetricAlgebra.picardTwistEquiv_mk_twistingSheaf
+      (k := k₀) (V := Fin 3 → k₀) (by simp) (-3),
       ofMul_toMul, mul_neg, neg_neg] at hP
     exact hP
   have hsumH : (∑ j, -v.2 j) = 2 * (C).repr v.1 0 + (C).repr v.1 1 - 3 := by

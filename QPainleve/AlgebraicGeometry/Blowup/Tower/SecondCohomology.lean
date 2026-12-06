@@ -80,7 +80,8 @@ theorem subsingleton_cohomology_two_of_plane_degree_gt_neg_three
   let O := Proj.symmetricAlgebraTwistingBundle k (Fin 3 → k) d
   have hO : Additive.ofMul (mk O) = x.1 :=
     (Pi.basisFun k (Fin 3)).picardTwistEquiv.injective
-      ((Pi.basisFun k (Fin 3)).picardTwistEquiv_apply_twist d)
+      (TauCeti.SymmetricAlgebra.picardTwistEquiv_mk_twistingSheaf
+      (k := k) (V := Fin 3 → k) (by simp) d)
   have hvan : Subsingleton (Cohomology O.obj 2) := by
     rw [Proj.symmetricAlgebraTwistingBundle_obj]
     exact (Pi.basisFun k (Fin 3)).subsingleton_cohomology_twistingSheaf_of_neg_card_lt

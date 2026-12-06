@@ -79,7 +79,7 @@ theorem exists_idealTwist_section_toWeilDivisor_eq_sub
 /-- The moving part of a nonempty family of nonzero sections is the family cut out by
 the corresponding divided sections, with the original indexing preserved. -/
 theorem exists_sections_movingPart
-    (L : InvertibleSheaf X) {ι : Type*} [Nonempty ι]
+    (L : InvertibleSheaf X) {ι : Type*}
     (s : ι → Γ(L.obj, ⊤)) (hs : ∀ i, s i ≠ 0) :
     let D i := (L.zeroDivisor (hs i)).toWeilDivisor
     let S := Set.range D

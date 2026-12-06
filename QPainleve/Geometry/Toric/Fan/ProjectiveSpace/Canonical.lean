@@ -124,7 +124,7 @@ theorem mk_toInvertibleSheaf_boundaryIdeal_projectivePlane
     simpa only [inv_mk] using Proj.mk_dual_coordinateHyperplaneIdeal (k := k) j
   have hcan : K = LineBundleClass.mk (Proj.polynomialTwistingBundle (-3)) := by
     apply mk_eq_mk_iff.mpr
-    rw [QPainleve.canonicalBundle_obj, differentialForms_def,
+    rw [Scheme.canonicalBundle_obj, differentialForms_def,
       Proj.polynomialTwistingBundle_obj]
     exact ⟨Proj.differentialFormsTwoIsoTwistingSheaf k⟩
   have hJcan : LineBundleClass.mk hJ.toInvertibleSheaf = K := by

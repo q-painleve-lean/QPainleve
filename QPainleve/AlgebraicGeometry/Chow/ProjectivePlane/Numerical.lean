@@ -82,7 +82,8 @@ theorem Chow.classIntersectionNumber_canonicalBundle_projectivePlane :
   rw [classIntersectionNumber_projectivePlane (by simp),
     LineBundleClass.mk_canonicalBundle_projectivePlane]
   change degree (Additive.ofMul _) * degree (Additive.ofMul _) = 9
-  rw [(basis).picardTwistEquiv_apply_twist]
+  erw [TauCeti.SymmetricAlgebra.picardTwistEquiv_mk_twistingSheaf
+      (k := k) (V := Fin 3 → k) (by simp)]
   norm_num
 
 /-- The projective-plane Riemann–Roch formula, multiplied by two to retain the parity
@@ -95,7 +96,8 @@ theorem LineBundleClass.eulerCharBelow_eq_riemannRoch_projectivePlane
     Chow.classIntersectionNumber_projectivePlane (by simp), mk_canonicalBundle_projectivePlane]
   let d := degree (Additive.ofMul a)
   change 2 * ((d + 1) * (d + 2) / 2 - 1) = d * d - d * degree (Additive.ofMul _)
-  rw [(basis).picardTwistEquiv_apply_twist]
+  erw [TauCeti.SymmetricAlgebra.picardTwistEquiv_mk_twistingSheaf
+      (k := k) (V := Fin 3 → k) (by simp)]
   have hd : 2 ∣ (d + 1) * (d + 2) := by
     convert Int.two_dvd_mul_add_one (d + 1) using 2
     ring

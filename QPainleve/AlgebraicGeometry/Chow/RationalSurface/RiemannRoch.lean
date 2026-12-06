@@ -66,8 +66,9 @@ private theorem subsingleton_cohomology_two_or_of_plane_marking
     dsimp only [b, a]
     rw [hN, ← div_eq_mul_inv, ofMul_div, map_sub, hk]
   have hdegree : degree b.1 = -3 - degree a.1 := by
-    rw [hab, Prod.fst_sub, map_sub, mk_canonicalBundle_projectivePlane,
-      (Pi.basisFun k (Fin 3)).picardTwistEquiv_apply_twist]
+    erw [hab, Prod.fst_sub, map_sub, mk_canonicalBundle_projectivePlane,
+      TauCeti.SymmetricAlgebra.picardTwistEquiv_mk_twistingSheaf
+      (k := k) (V := Fin 3 → k) (by simp)]
   have hmark (L : InvertibleSheaf W) :
       U.picardHom (mark.symm (Additive.ofMul (LineBundleClass.mk L))) =
         Additive.ofMul (LineBundleClass.mk L) :=

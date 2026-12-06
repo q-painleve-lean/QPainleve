@@ -158,7 +158,7 @@ theorem mem_nefCone_iff_nonneg_on_effectiveClasses {x : V(X)} :
     exact (nonneg_on_closedCurveCone_iff k (B(X) x).toContinuousLinearMap).mpr h _
       (one_tmul_weilToLineBundleClassHom_mem_closedCurveCone k hD)
   · rw [realPrimeDivisorClass_def]
-    exact h _ (Scheme.primeDivisorClass_mem_effectiveClasses p)
+    exact h _ (Scheme.ofMul_primeDivisorClass_mem_effectiveClasses p)
 
 variable [Y.Over (Spec (.of k))] [Y.IsProjectiveOver k] [IsIntegral Y]
   [SmoothOfRelativeDimension 2 (Y ↘ Spec (.of k))]

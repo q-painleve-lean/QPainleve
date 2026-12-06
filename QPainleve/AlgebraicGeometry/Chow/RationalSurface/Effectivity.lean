@@ -105,7 +105,8 @@ private theorem plane_degree_nonneg_of_nef_marking {W : Scheme.{u}} {n : ℕ}
   simp only [ofMul_pow, map_nsmul, nsmul_eq_mul] at h
   change 0 ≤ degree (Additive.ofMul a.toMul) *
     ((r : ℤ) * degree (Additive.ofMul (LineBundleClass.mk (O[1])))) at h
-  rw [(Pi.basisFun k (Fin 3)).picardTwistEquiv_apply_twist 1, mul_one] at h
+  erw [TauCeti.SymmetricAlgebra.picardTwistEquiv_mk_twistingSheaf
+      (k := k) (V := Fin 3 → k) (by simp) 1, mul_one] at h
   exact nonneg_of_mul_nonneg_left h (Int.natCast_pos.mpr hr)
 
 private theorem subsingleton_cohomology_two_of_nef_plane_tower {W : Scheme.{u}} {n : ℕ}
@@ -153,7 +154,8 @@ private theorem plane_degree_pos_of_positive_square {n : ℕ} {W : Scheme.{u}}
   let H := LineBundleClass.mk (O[1])
   have hH : H.IsAmple := isAmple_twistingSheaf k (Fin 3 → k) Nat.one_pos
   have hdegree : degree (Additive.ofMul H) = 1 :=
-    (Pi.basisFun k (Fin 3)).picardTwistEquiv_apply_twist 1
+    TauCeti.SymmetricAlgebra.picardTwistEquiv_mk_twistingSheaf
+      (k := k) (V := Fin 3 → k) (by simp) 1
   have hplane : Chow.classIntersectionNumber k W (LineBundleClass.pullback U.toBase H)
       (LineBundleClass.pullback U.toBase H) = 1 := by
     rw [hU.classIntersectionNumber_pullback k,

@@ -86,8 +86,9 @@ private theorem planeCycle_primeDegree
   let : IsReduced D.subscheme := (PrestableFamily.atWorstNodalOfRelativeDimensionOne
     (f := D.subscheme ↘ S)).isReduced
   have hs := congrArg degree (hD.ofMul_inv_toInvertibleSheaf_eq_sum_primeDivisorClass p hp)
-  rw [hcan, mk_canonicalBundle_projectivePlane, ofMul_inv, map_neg,
-    (std).picardTwistEquiv_apply_twist, map_sum,
+  erw [hcan, mk_canonicalBundle_projectivePlane, ofMul_inv, map_neg,
+    TauCeti.SymmetricAlgebra.picardTwistEquiv_mk_twistingSheaf
+      (k := k) (V := Fin 3 → k) (by simp), map_sum,
     ← (ZMod.finEquiv 3).toEquiv.sum_comp, Fin.sum_univ_three] at hs
   have hsum : degree (Additive.ofMul (primeDivisorClass (p 0))) +
       degree (Additive.ofMul (primeDivisorClass (p 1))) +
@@ -101,7 +102,9 @@ private theorem planeCycle_primeDegree
     rw [Chow.classIntersectionNumber_projectivePlane (V := V₃) (by simp)] at h
     change 0 < degree (Additive.ofMul (primeDivisorClass (p j))) *
       degree (Additive.ofMul (LineBundleClass.mk L)) at h
-    rwa [(std).picardTwistEquiv_apply_twist, mul_one] at h
+    erw [TauCeti.SymmetricAlgebra.picardTwistEquiv_mk_twistingSheaf
+      (k := k) (V := Fin 3 → k) (by simp), mul_one] at h
+    exact h
   intro j
   have hp₀ := hpos 0
   have hp₁ := hpos 1
