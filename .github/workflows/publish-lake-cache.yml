@@ -74,10 +74,10 @@ jobs:
           persist-credentials: false
 
       - name: Prepare pinned shared tools
-        uses: q-painleve-lean/TauCetiTools/.github/actions/setup@87ac8f418f355a02e3416026c6159caf31927168
+        uses: q-painleve-lean/TauCetiTools/.github/actions/setup@cde186285ee5a7621ac09fbc499c3dde5a4e99af
         with:
           tools-repository: q-painleve-lean/TauCetiTools
-          tools-ref: 87ac8f418f355a02e3416026c6159caf31927168
+          tools-ref: cde186285ee5a7621ac09fbc499c3dde5a4e99af
           project-directory: .
           source-mirror-enabled: false
       - name: Check out workflow-pinned publication planning tools
