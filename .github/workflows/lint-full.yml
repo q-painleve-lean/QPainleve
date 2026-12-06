@@ -75,10 +75,10 @@ jobs:
           fetch-depth: 100
 
       - name: Prepare pinned shared tools
-        uses: q-painleve-lean/TauCetiTools/.github/actions/setup@e9c781c09b85f198627d3309bd079f2a6579d8b8
+        uses: q-painleve-lean/TauCetiTools/.github/actions/setup@87ac8f418f355a02e3416026c6159caf31927168
         with:
           tools-repository: q-painleve-lean/TauCetiTools
-          tools-ref: e9c781c09b85f198627d3309bd079f2a6579d8b8
+          tools-ref: 87ac8f418f355a02e3416026c6159caf31927168
           project-directory: .
       - name: Import-boundary guard (QPainleve/ and QPainleve.lean ⊬ roadmap/review)
         run: |

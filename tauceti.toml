@@ -28,7 +28,7 @@ completed_dir = "Completed"
 # branch is upstream main plus the fixes listed in its DOWNSTREAM.md.
 [tools.tools]
 repo = "q-painleve-lean/TauCetiTools"
-ref = "e9c781c09b85f198627d3309bd079f2a6579d8b8"
+ref = "87ac8f418f355a02e3416026c6159caf31927168"
 [tools.review]
 # Review runs from this org's fork: its `downstream` branch is upstream main plus the fixes
 # listed in its DOWNSTREAM.md.
