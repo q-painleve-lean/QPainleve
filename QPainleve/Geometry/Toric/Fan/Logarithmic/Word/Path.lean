@@ -25,7 +25,9 @@ compares the two actual branch orientations on the resolving boundary.
 public noncomputable section
 
 open AlgebraicGeometry CategoryTheory Module Multiplicative PointedCone
-open QPainleve QPainleve.Cluster QPainleve.BlowupTower TauCeti TauCeti.AlgebraicGeometry
+open QPainleve QPainleve.Cluster
+open TauCeti.AlgebraicGeometry.BlowupTower
+open TauCeti TauCeti.AlgebraicGeometry
 open QPainleve.CharacterTorus (centerCharacter)
 open scoped Sarkisov
 
@@ -38,7 +40,8 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V] {i : N �
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "X[" Φ "]" => Fan.finiteFanScheme k₀ Φ
 local notation "π[" H "]" => FanHom.finiteFanSchemeHom k₀ (IsSubdivision.toFanHom H)
-local notation "base[" T "]" => QPainleve.BlowupTower.toBase (WithBoundary.toTower (Sigma.snd T))
+local notation "base[" T "]" =>
+  TauCeti.AlgebraicGeometry.BlowupTower.toBase (WithBoundary.toTower (Sigma.snd T))
 
 variable {Z : Scheme} [Z.Over (Spec (.of k₀))] [SmoothOfRelativeDimension 2 (Z ↘ Spec (.of k₀))]
   [IsIntegral Z]

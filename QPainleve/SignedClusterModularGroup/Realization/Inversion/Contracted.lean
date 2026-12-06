@@ -24,7 +24,7 @@ map still respects the ordered branches of the subdivision.
 public noncomputable section
 
 open AlgebraicGeometry CategoryTheory Multiplicative
-open QPainleve.BlowupTower QPainleve.CharacterTorus QPainleve.Cluster
+open TauCeti.AlgebraicGeometry.BlowupTower QPainleve.CharacterTorus QPainleve.Cluster
 open TauCeti TauCeti.AlgebraicGeometry TauCeti.Toric TauCeti.Toric.Fan
 open Scheme.IdealSheafData
 

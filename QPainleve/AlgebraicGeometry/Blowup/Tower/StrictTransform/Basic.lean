@@ -33,7 +33,9 @@ open Scheme.IdealSheafData.IsEffectiveCartier (toInvertibleSheaf)
 
 universe u v
 
-namespace QPainleve.BlowupTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower
+
+open QPainleve
 
 variable {X Y : Scheme.{u}} {n : ℕ}
 
@@ -437,4 +439,4 @@ theorem strictTransformCoefficients_alongBoundary
 
 end AlongBoundary
 
-end QPainleve.BlowupTower
+end TauCeti.AlgebraicGeometry.BlowupTower

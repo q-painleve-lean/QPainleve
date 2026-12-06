@@ -25,7 +25,9 @@ public section
 open AlgebraicGeometry CategoryTheory Module
 open TauCeti.AlgebraicGeometry LineBundleClass TauCeti.SymmetricAlgebra TauCeti.Toric
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable (k₀ : Type) [Field k₀] [IsAlgClosed k₀]
 
@@ -133,4 +135,4 @@ theorem exists_positiveSection_pivots_with_bidegree_drop
     dsimp only [degree]
     omega
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

@@ -30,7 +30,7 @@ Riemann–Roch formula.
 
 public section
 
-open AlgebraicGeometry CategoryTheory QPainleve QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory QPainleve TauCeti.AlgebraicGeometry.BlowupTower
 open TauCeti.AlgebraicGeometry TauCeti.SymmetricAlgebra
 open AlgebraicGeometry.Scheme.Modules TauCeti.AlgebraicGeometry.Scheme.Modules
 open TauCeti.AlgebraicGeometry.LineBundleClass TauCeti.AlgebraicGeometry.Scheme.CartierDivisor

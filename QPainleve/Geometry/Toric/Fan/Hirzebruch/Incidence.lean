@@ -28,11 +28,11 @@ elementary transformation in [Lutz, Lemma 8.9][HKL].
 
 public section
 
-open AlgebraicGeometry CategoryTheory Module QPainleve QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory Module QPainleve TauCeti.AlgebraicGeometry.BlowupTower
 open TauCeti.AlgebraicGeometry TauCeti.Toric LineBundleClass
 open Scheme.IdealSheafData.IsEffectiveCartier (toInvertibleSheaf)
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
 
 variable (K : Type) [Field K] [PerfectField K]
 
@@ -148,4 +148,4 @@ theorem strictTransformCenterIndices_toric_corner :
     (hT.strictTransformCoefficients_toric_corner K hU b d a hΦ hΨ r r' hr hr'
       hΩ s t g e hg hg' hd σ hσ j hj hfirst hmark)
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

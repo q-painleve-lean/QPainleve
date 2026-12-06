@@ -34,7 +34,9 @@ open Scheme.IdealSheafData
 
 universe u
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable {k : Type u} [Field k] {C X Y : Scheme.{u}}
   [C.Over (Spec (.of k))] [hC : C.IsCurveOver k]
@@ -152,4 +154,4 @@ theorem sum_first_base_orders_le_curve_intersection (hT : IsClosedPointTower X T
     (Scheme.IsCurveOver.topologicalKrullDim_eq_one k)
   omega
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

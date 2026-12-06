@@ -18,6 +18,9 @@ import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Nodal
 import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
 import TauCeti.AlgebraicGeometry.SchemeTheoreticImage.Basic
 
+import QPainleve.Geometry.Toric.BaseChange.Boundary.Node.Basic
+import QPainleve.Geometry.Toric.Fan.StarSubdivision.Global
+
 /-!
 # Common nodal refinements of internal toric blowup models
 
@@ -35,7 +38,8 @@ For toric models with infinitely near centers and blowups of boundary nodes, see
 
 public section
 
-open AlgebraicGeometry CategoryTheory Limits Multiplicative QPainleve QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory Limits Multiplicative QPainleve
+open TauCeti.AlgebraicGeometry.BlowupTower
 open Scheme.IdealSheafData
 
 namespace TauCeti.Toric.Fan

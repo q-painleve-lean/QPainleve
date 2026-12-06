@@ -21,7 +21,9 @@ the boundary-prime projection formula from the contracted Picard marking.
 
 public noncomputable section
 
-open AlgebraicGeometry CategoryTheory QPainleve.BlowupTower TauCeti.AlgebraicGeometry
+open AlgebraicGeometry CategoryTheory
+open TauCeti.AlgebraicGeometry.BlowupTower
+open TauCeti.AlgebraicGeometry
 open QPainleve TauCeti LineBundleClass Scheme.IdealSheafData
 
 namespace TauCeti.Toric.Fan

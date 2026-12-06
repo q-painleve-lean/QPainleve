@@ -22,7 +22,9 @@ open AlgebraicGeometry.Scheme.IdealSheafData
 
 universe u
 
-namespace QPainleve.BlowupTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower
+
+open QPainleve
 
 variable {D D' U X X' : Scheme.{u}} {i : D ⟶ X} {i' : D' ⟶ X'}
   [IsClosedImmersion i] [IsClosedImmersion i']
@@ -64,4 +66,4 @@ theorem exists_isLift_alongBoundary_of_common (e : X ≅ X') (a : U ⟶ D) (a' :
     exact ⟨_, hg.snoc hcenter, T.comp_boundaryι_snoc_blowupIso_hom (s j).ker g a a' hb
       (s' j).ker hcenter (hC j) (hC' j) (hU j)⟩
 
-end QPainleve.BlowupTower
+end TauCeti.AlgebraicGeometry.BlowupTower

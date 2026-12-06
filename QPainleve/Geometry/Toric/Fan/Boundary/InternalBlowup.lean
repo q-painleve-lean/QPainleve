@@ -21,7 +21,7 @@ sequences with repeated centers.
 
 public section
 
-open AlgebraicGeometry CategoryTheory Module QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory Module TauCeti.AlgebraicGeometry.BlowupTower
 open TauCeti.AlgebraicGeometry Scheme.IdealSheafData
 
 namespace TauCeti.Toric.Fan

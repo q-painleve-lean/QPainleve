@@ -30,7 +30,7 @@ public noncomputable section
 
 open AlgebraicGeometry CategoryTheory Module Multiplicative PointedCone
 open Scheme.IdealSheafData TauCeti.AlgebraicGeometry LineBundleClass
-open QPainleve.BlowupTower QPainleve.Cluster TauCeti.LaurentRing
+open TauCeti.AlgebraicGeometry.BlowupTower QPainleve.Cluster TauCeti.LaurentRing
 open scoped Int
 
 namespace TauCeti.Toric.Fan
@@ -140,8 +140,10 @@ private theorem pullback_picardHom_mutation_tail {g : (A₁).1 ≅ (B₁).1}
   exact congrArg (fun x ↦ ((A₁).2.toTower.picardHom (_, x)).toMul)
     (funext fun l ↦ (hrest _ (Fin.succAbove_ne _ _)).symm)
 
-local notation "πA" => QPainleve.BlowupTower.toBase (WithBoundary.toTower (Sigma.snd (A)))
-local notation "πB" => QPainleve.BlowupTower.toBase (WithBoundary.toTower (Sigma.snd (B)))
+local notation "πA" =>
+  TauCeti.AlgebraicGeometry.BlowupTower.toBase (WithBoundary.toTower (Sigma.snd (A)))
+local notation "πB" =>
+  TauCeti.AlgebraicGeometry.BlowupTower.toBase (WithBoundary.toTower (Sigma.snd (B)))
 local notation "M" => xMutationChartEquiv k₀ k (fun j ↦ ε j k)
 
 variable [PerfectField k₀] in

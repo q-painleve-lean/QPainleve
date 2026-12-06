@@ -33,7 +33,9 @@ open AlgebraicGeometry CategoryTheory TauCeti.AlgebraicGeometry
 open AlgebraicGeometry.Scheme.IdealSheafData
 open TopologicalSpace
 
-namespace QPainleve.BlowupTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower
+
+open QPainleve
 
 universe u
 
@@ -283,4 +285,4 @@ theorem exists_isPullback_alongBoundary_radical (D : X.IdealSheafData) [IsReduce
   exact ⟨a', hC', ha', q, hq, hb,
     radical_comap_ker_eq_of_isPullback hq A.2.boundaryι B.2.boundaryι d hb hbase⟩
 
-end QPainleve.BlowupTower
+end TauCeti.AlgebraicGeometry.BlowupTower

@@ -30,7 +30,9 @@ open TauCeti.AlgebraicGeometry LineBundleClass Scheme.IdealSheafData TauCeti.Sym
 open TauCeti.Toric Fan.LogarithmicProjection
 open scoped Sarkisov
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable (k₀ : Type) [Field k₀] [IsAlgClosed k₀]
 
@@ -194,4 +196,4 @@ theorem exists_sarkisov_path_or_decrease_of_logarithmic_plane
     obtain ⟨R⟩ := hT.nonempty_planeSarkisovDecrease k₀ b hi g D hg hbir hD hNode haPole hd
     exact Or.inr ⟨R, R.exists_path_on_nodalTower k₀ hD hNode _ B rfl HEq.rfl⟩
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

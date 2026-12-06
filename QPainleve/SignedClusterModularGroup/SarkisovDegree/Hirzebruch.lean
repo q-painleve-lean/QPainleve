@@ -31,7 +31,9 @@ open AlgebraicGeometry CategoryTheory Module
 open TauCeti.AlgebraicGeometry LineBundleClass Chow TauCeti.SymmetricAlgebra
 open TauCeti.Toric
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable (k₀ : Type) [Field k₀] [IsAlgClosed k₀]
 
@@ -88,4 +90,4 @@ theorem exists_fiber_degree_lt_two_mul_or_of_hirzebruch_resolution
   · exact Or.inl ⟨by exact_mod_cast he, hlt⟩
   · exact Or.inr ⟨by exact_mod_cast he, hlt⟩
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

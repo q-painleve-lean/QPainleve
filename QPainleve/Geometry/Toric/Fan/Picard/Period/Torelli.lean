@@ -45,7 +45,7 @@ This uses the root-free case of [Gross, Hacking and Keel, Theorem 1.8][GHK].
 public section
 
 open AlgebraicGeometry CategoryTheory DihedralGroup Multiplicative QPainleve
-open QPainleve.BlowupTower TauCeti.AlgebraicGeometry TauCeti.Toric
+open TauCeti.AlgebraicGeometry.BlowupTower TauCeti.AlgebraicGeometry TauCeti.Toric
 open Scheme.IdealSheafData LineBundleClass
 
 namespace AlgebraicGeometry.Scheme.IdealSheafData

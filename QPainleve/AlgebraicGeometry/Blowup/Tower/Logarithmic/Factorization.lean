@@ -41,7 +41,9 @@ open TauCeti.AlgebraicGeometry
 
 universe u
 
-namespace QPainleve.BlowupTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower
+
+open QPainleve
 
 variable {X S : Scheme.{u}}
 
@@ -585,4 +587,4 @@ theorem exists_orderedFactorization_of_totalTransform_le_ramification
 
 end IsClosedPointTower
 
-end QPainleve.BlowupTower
+end TauCeti.AlgebraicGeometry.BlowupTower

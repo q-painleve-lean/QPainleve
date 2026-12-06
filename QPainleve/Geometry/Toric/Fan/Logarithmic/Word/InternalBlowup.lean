@@ -21,7 +21,7 @@ as in [Lutz, Theorem 8.4](https://arxiv.org/pdf/2005.05010v3#page=68).
 public section
 
 open AlgebraicGeometry CategoryTheory Multiplicative
-open QPainleve.BlowupTower TauCeti TauCeti.AlgebraicGeometry
+open TauCeti.AlgebraicGeometry.BlowupTower TauCeti TauCeti.AlgebraicGeometry
 open QPainleve.CharacterTorus (centerCharacter_of_pi_single)
 open Scheme.IdealSheafData
 

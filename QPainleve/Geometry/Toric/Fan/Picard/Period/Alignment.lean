@@ -23,7 +23,7 @@ entire Picard marking and with rational X evaluation.
 public section
 
 open AlgebraicGeometry CategoryTheory Multiplicative
-open QPainleve QPainleve.BlowupTower TauCeti.AlgebraicGeometry Scheme.IdealSheafData
+open QPainleve TauCeti.AlgebraicGeometry.BlowupTower TauCeti.AlgebraicGeometry Scheme.IdealSheafData
 open Scheme (NodalCycleNumbering)
 
 namespace TauCeti.Toric.Fan

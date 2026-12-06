@@ -30,7 +30,8 @@ transformation of [Gross, Hacking and Keel, §3.1][GHK].
 
 public noncomputable section
 
-open AlgebraicGeometry CategoryTheory DihedralGroup Module Multiplicative QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory DihedralGroup Module Multiplicative
+open TauCeti.AlgebraicGeometry.BlowupTower
 open TauCeti.AlgebraicGeometry
 open Scheme.IdealSheafData
 

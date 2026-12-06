@@ -34,7 +34,7 @@ the regular partial composites in the factorization of [Lutz, Theorem 8.4][HKL].
 public section
 
 open AlgebraicGeometry CategoryTheory Module PointedCone
-open QPainleve QPainleve.BlowupTower TauCeti.AlgebraicGeometry Scheme.IdealSheafData
+open QPainleve TauCeti.AlgebraicGeometry.BlowupTower TauCeti.AlgebraicGeometry Scheme.IdealSheafData
 
 namespace TauCeti.Toric.Fan
 

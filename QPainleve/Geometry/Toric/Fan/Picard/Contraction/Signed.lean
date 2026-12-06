@@ -22,7 +22,7 @@ relative to the reversed orientation for a reflection.
 
 public section
 
-open AlgebraicGeometry CategoryTheory QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory TauCeti.AlgebraicGeometry.BlowupTower
 open QPainleve (BlowupTower canonicalBundle)
 open DihedralGroup
 open TauCeti.AlgebraicGeometry LineBundleClass Scheme.IdealSheafData

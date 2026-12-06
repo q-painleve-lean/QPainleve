@@ -46,7 +46,7 @@ local notation "planeIso[" d "," hi "]" =>
 local notation "mark[" U "," hU "," f "," g "]" =>
   LinearEquiv.symm (BlowupTower.picardMarking U hU f) (Additive.ofMul (pullback g H))
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {Φ : Fan i} (b : Basis (Fin 2) ℤ N) (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
@@ -159,11 +159,11 @@ theorem exists_sarkisov_path_of_quadric_corner
     · intro l
       rw [htail, hy, Fin.append_right, Function.comp_apply]
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
 
 namespace TauCeti.Toric.Fan.LogarithmicProjection
 
-open QPainleve.BlowupTower
+open TauCeti.AlgebraicGeometry.BlowupTower
 
 local notation "obj[" F "," A "]" => @Prefunctor.obj _ sarkisovQuiver _ sarkisovQuiver F A
 

@@ -23,7 +23,7 @@ generators with their geometric classes.
 
 public noncomputable section
 
-open AlgebraicGeometry CategoryTheory LinearMap Module QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory LinearMap Module TauCeti.AlgebraicGeometry.BlowupTower
 open TauCeti.AlgebraicGeometry TauCeti.AlgebraicGeometry.Chow TauCeti.Toric
 
 namespace QPainleve.FourVertex

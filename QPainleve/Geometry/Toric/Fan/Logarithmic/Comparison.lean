@@ -28,7 +28,7 @@ factorization in [Lutz's appendix to Hacking and Keating][HKL].
 
 public section
 
-open AlgebraicGeometry CategoryTheory Multiplicative QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory Multiplicative TauCeti.AlgebraicGeometry.BlowupTower
 open TauCeti.AlgebraicGeometry Scheme.IdealSheafData
 
 namespace TauCeti.Toric.Fan

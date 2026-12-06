@@ -22,7 +22,7 @@ models built over a toric subdivision.
 
 public section
 
-open AlgebraicGeometry CategoryTheory Limits QPainleve QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory Limits QPainleve TauCeti.AlgebraicGeometry.BlowupTower
 open TauCeti.AlgebraicGeometry
 
 namespace TauCeti.Toric.Fan

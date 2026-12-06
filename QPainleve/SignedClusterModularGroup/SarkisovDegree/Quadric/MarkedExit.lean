@@ -24,7 +24,7 @@ transverse ruling degree.
 
 public section
 
-open AlgebraicGeometry CategoryTheory Module QPainleve QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory Module QPainleve TauCeti.AlgebraicGeometry.BlowupTower
 open TauCeti.AlgebraicGeometry LineBundleClass TauCeti.SymmetricAlgebra
 
 namespace TauCeti.Toric.Fan.LogarithmicProjection

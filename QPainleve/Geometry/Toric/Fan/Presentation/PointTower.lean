@@ -38,13 +38,13 @@ Proposition 1.3][GHK].
 public section
 
 open AlgebraicGeometry CategoryTheory TopologicalSpace
-open QPainleve QPainleve.BlowupTower TauCeti.AlgebraicGeometry
+open QPainleve TauCeti.AlgebraicGeometry.BlowupTower TauCeti.AlgebraicGeometry
 open Scheme.IdealSheafData LineBundleClass
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {X Y : Scheme} (b : Module.Basis (Fin 2) ℤ N)
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
 
 variable (k₀ : Type) [Field k₀] [IsAlgClosed k₀] [NeZero (2 : k₀)]
 
@@ -151,4 +151,4 @@ theorem hasToricPresentation_of_closedPointTower_of_iso (hT : IsClosedPointTower
   have h' : (B'.map T.toBase).HasToricPresentation s b i := by rwa [hmap, ← map_comp]
   exact (hT.hasToricPresentation_of_closedPointTower k₀ hB' hN' hcan' h').of_comap_iso ha
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

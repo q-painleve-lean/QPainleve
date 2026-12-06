@@ -282,14 +282,14 @@ theorem SarkisovPath.rationalMap_mapPath_precompose (p : SarkisovPath A B) :
 end Refinement
 
 variable [PerfectField k] in
-open QPainleve.BlowupTower in
+open TauCeti.AlgebraicGeometry.BlowupTower in
 /-- Lift an entire Sarkisov path through a nodal extension of its resolving surface.
 If the last projection on that extension is already specified, it serves as the endpoint
 of the lifted path. Thus a subsequent block starting at that actual projection can be
 appended with `Quiver.Path.comp`. The pole divisor on the extension is the reduced total
 transform and the rational map between toric targets is preserved. -/
 theorem SarkisovPath.exists_precompose_of_nodalTower [IsIntegral Z] [IsNoetherian Z]
-    (p : SarkisovPath A B) {n : ℕ} {Y W : Scheme} {T : QPainleve.BlowupTower Z n Y}
+    (p : SarkisovPath A B) {n : ℕ} {Y W : Scheme} {T : TauCeti.AlgebraicGeometry.BlowupTower Z n Y}
     [W.Over (Spec (.of k))] [SmoothOfRelativeDimension 2 (W ↘ Spec (.of k))] [PreirreducibleSpace W]
     (hRank : Module.finrank ℤ N = 2) (hT : IsNodalBoundaryTower D (Z ↘ S) (𝟙 Z) T)
     (hD : D.IsEffectiveCartier)
@@ -320,7 +320,7 @@ end
 
 section ResolvedFactorization
 
-open QPainleve QPainleve.BlowupTower
+open QPainleve TauCeti.AlgebraicGeometry.BlowupTower
 
 variable [PerfectField k] {Z : Scheme} [Z.Over (Spec (.of k))] [IsIntegral Z]
   [SmoothOfRelativeDimension 2 (Z ↘ Spec (.of k))]

@@ -29,7 +29,7 @@ charge kernel, via `CharacterTorus.exists_center_translation_iff`.
 
 public noncomputable section
 
-open AlgebraicGeometry CategoryTheory Multiplicative QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory Multiplicative TauCeti.AlgebraicGeometry.BlowupTower
 open TauCeti.AlgebraicGeometry
 
 namespace TauCeti.Toric.Fan

@@ -25,7 +25,7 @@ simultaneous noncollision open provides the required separation of centers.
 public noncomputable section
 
 open AlgebraicGeometry CategoryTheory Multiplicative
-open QPainleve.BlowupTower QPainleve.CharacterTorus QPainleve.Cluster
+open TauCeti.AlgebraicGeometry.BlowupTower QPainleve.CharacterTorus QPainleve.Cluster
 open TauCeti TauCeti.AlgebraicGeometry TauCeti.Toric TauCeti.Toric.Fan
 open Scheme.IdealSheafData TauCeti.LaurentRing
 

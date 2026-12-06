@@ -24,7 +24,8 @@ The construction uses `Fan.Ray.exists_regular_subdivision_containing_opposite` a
 public section
 
 open AlgebraicGeometry CategoryTheory Module Multiplicative PointedCone
-open QPainleve.BlowupTower TauCeti TauCeti.AlgebraicGeometry TauCeti.Toric TauCeti.Toric.Fan
+open TauCeti.AlgebraicGeometry.BlowupTower
+open TauCeti TauCeti.AlgebraicGeometry TauCeti.Toric TauCeti.Toric.Fan
 
 namespace QPainleve.SignedClusterModularGroup.ContractedToricFiber
 

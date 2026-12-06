@@ -45,7 +45,9 @@ open LineBundleClass Scheme.IdealSheafData Chow
 
 universe u
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 attribute [local instance] MvPolynomial.gradedAlgebra
 
@@ -187,4 +189,4 @@ theorem section_order_sum_of_triangle
   dsimp only [a]
   omega
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

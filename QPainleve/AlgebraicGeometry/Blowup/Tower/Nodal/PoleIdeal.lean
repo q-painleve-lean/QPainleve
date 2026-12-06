@@ -36,7 +36,9 @@ open Scheme.IdealSheafData
 
 universe u
 
-namespace QPainleve.BlowupTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower
+
+open QPainleve
 
 section
 
@@ -254,4 +256,4 @@ theorem exists_common_nodal_boundary_tower_refinement_of_poleIdeals
   rw [hbase] at hfac
   exact comap_eq_mul_ramificationIdealSheaf_comp k f (g i) 2 (hpole i hi) hfac
 
-end QPainleve.BlowupTower
+end TauCeti.AlgebraicGeometry.BlowupTower

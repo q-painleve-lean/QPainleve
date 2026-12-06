@@ -27,7 +27,7 @@ give a fixed-cardinality set for computing the boundary order table.
 
 public section
 
-open AlgebraicGeometry CategoryTheory Multiplicative QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory Multiplicative TauCeti.AlgebraicGeometry.BlowupTower
 open TauCeti TauCeti.AlgebraicGeometry TauCeti.Toric Scheme Scheme.IdealSheafData
 
 namespace QPainleve.SignedClusterModularGroup

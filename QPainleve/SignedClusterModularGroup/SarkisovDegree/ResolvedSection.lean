@@ -32,7 +32,9 @@ open Fan (LogarithmicProjection)
 open Fan.LogarithmicProjection Scheme.IdealSheafData
 open scoped Sarkisov
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable (k₀ : Type) [Field k₀] [IsAlgClosed k₀]
 
@@ -299,4 +301,4 @@ theorem exists_sarkisov_path_of_smooth_section
     rw [(hmark he).2]
     exact ha
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

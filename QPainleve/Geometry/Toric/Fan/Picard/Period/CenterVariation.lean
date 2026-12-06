@@ -31,7 +31,7 @@ up to a torus translation, as in Corollary 2.10 of the same paper.
 
 public noncomputable section
 
-open AlgebraicGeometry CategoryTheory QPainleve.BlowupTower TopologicalSpace
+open AlgebraicGeometry CategoryTheory TauCeti.AlgebraicGeometry.BlowupTower TopologicalSpace
 open TauCeti.AlgebraicGeometry LineBundleClass Scheme.IdealSheafData
 open Scheme (IdealSheafData NodalCycleNumbering)
 
@@ -68,7 +68,7 @@ variable {c : Fin n → Kˣ}
   {X Y : Scheme} [X.Over (Spec (.of K))] [X.IsProjectiveOver K] [IsIntegral X]
   [SmoothOfRelativeDimension 2 (X ↘ Spec (.of K))]
   [LinearMap.IsPerfPair (Chow.intersectionBilinForm K X)]
-  {D : X.IdealSheafData} {d : ℕ} {T : QPainleve.BlowupTower X d Y}
+  {D : X.IdealSheafData} {d : ℕ} {T : TauCeti.AlgebraicGeometry.BlowupTower X d Y}
   (hT : IsNodalBoundaryTower D (X ↘ Spec (.of K)) (𝟙 X) T)
   (e : Y ≅ (alongBoundary (Φ.toricBoundaryIdeal K inferInstance).subschemeι
       (fun j ↦ (s j).internalCenter K b (c j))).1)
@@ -160,7 +160,9 @@ variable {c₀ c₁ : Fin n → Kˣ}
   [SmoothOfRelativeDimension 2 (X₁ ↘ Spec (.of K))]
   [LinearMap.IsPerfPair (Chow.intersectionBilinForm K X₁)]
   {D₀ : X₀.IdealSheafData} {D₁ : X₁.IdealSheafData}
-  {d₀ d₁ : ℕ} {T₀ : QPainleve.BlowupTower X₀ d₀ Y₀} {T₁ : QPainleve.BlowupTower X₁ d₁ Y₁}
+  {d₀ d₁ : ℕ}
+    {T₀ : TauCeti.AlgebraicGeometry.BlowupTower X₀ d₀ Y₀}
+    {T₁ : TauCeti.AlgebraicGeometry.BlowupTower X₁ d₁ Y₁}
   (hT₀ : IsNodalBoundaryTower D₀ (X₀ ↘ Spec (.of K)) (𝟙 X₀) T₀)
   (hT₁ : IsNodalBoundaryTower D₁ (X₁ ↘ Spec (.of K)) (𝟙 X₁) T₁)
   (e₀ : Y₀ ≅ (alongBoundary (Φ.toricBoundaryIdeal K inferInstance).subschemeι

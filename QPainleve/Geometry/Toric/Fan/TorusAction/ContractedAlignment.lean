@@ -20,7 +20,7 @@ pullback to the ordered models.
 
 public section
 
-open AlgebraicGeometry CategoryTheory Multiplicative QPainleve QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory Multiplicative QPainleve TauCeti.AlgebraicGeometry.BlowupTower
 open TauCeti.AlgebraicGeometry LineBundleClass
 
 namespace TauCeti.Toric.Fan

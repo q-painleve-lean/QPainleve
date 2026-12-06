@@ -38,7 +38,7 @@ This reduction uses the descent along the terminal point blowup in the proof of
 public section
 
 open CategoryTheory TopologicalSpace
-open QPainleve QPainleve.BlowupTower TauCeti.AlgebraicGeometry
+open QPainleve TauCeti.AlgebraicGeometry.BlowupTower TauCeti.AlgebraicGeometry
 
 namespace AlgebraicGeometry.Scheme.Hom
 

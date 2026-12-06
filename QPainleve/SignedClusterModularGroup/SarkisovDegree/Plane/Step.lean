@@ -36,7 +36,9 @@ open AlgebraicGeometry CategoryTheory Module PointedCone
 open TauCeti.AlgebraicGeometry LineBundleClass TauCeti.SymmetricAlgebra TauCeti.Toric
 open Scheme.IdealSheafData
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable (k₀ : Type) [Field k₀] [IsAlgClosed k₀]
 
@@ -565,4 +567,4 @@ theorem exists_toric_factorization_or_sarkisov_decrease_of_logarithmic_plane
   · obtain ⟨R⟩ := nonempty_planeSarkisovDecrease k₀ d hi hT g D hg hbir hD hN hpole hdegree
     exact Or.inr ⟨R, R.target_pole k₀ hg hD hN (E[k₀,d',hi']) hpole'⟩
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

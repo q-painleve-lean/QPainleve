@@ -26,10 +26,10 @@ preparation of [Lutz, Proposition 8.11, Case C](https://arxiv.org/abs/2005.05010
 
 public section
 
-open AlgebraicGeometry CategoryTheory Module QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory Module TauCeti.AlgebraicGeometry.BlowupTower
 open TauCeti.AlgebraicGeometry TauCeti.Toric LineBundleClass Scheme.IdealSheafData
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
 
 universe u
 
@@ -204,4 +204,4 @@ theorem base_order_eq_zero_or_exists_of_common_subdivision (hT : IsClosedPointTo
     exact hmin _ ht'
   · simpa only [Fin.append_left] using hord
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

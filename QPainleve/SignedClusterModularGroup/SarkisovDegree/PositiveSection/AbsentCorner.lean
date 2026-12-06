@@ -42,7 +42,9 @@ open AlgebraicGeometry CategoryTheory Module PointedCone TauCeti.Toric
 open TauCeti.AlgebraicGeometry LineBundleClass Scheme.IdealSheafData
 open TauCeti.SymmetricAlgebra
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable {K : Type} [Field K] [PerfectField K]
   {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
@@ -442,4 +444,4 @@ theorem exists_sarkisov_path_of_absent_positive_corner
   rw [hDegree]
   exact exists_retained_first_center hT hU f₀ f₁ _ x.2 y.2 _ hOrders hhead' htail' hfirst
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

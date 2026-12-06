@@ -31,7 +31,7 @@ near centers. This identifies the last ordered model of a resolved path as in
 
 public section
 
-open AlgebraicGeometry CategoryTheory Module Multiplicative QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory Module Multiplicative TauCeti.AlgebraicGeometry.BlowupTower
 open TauCeti.LaurentRing
 open Scheme.IdealSheafData TauCeti.AlgebraicGeometry LineBundleClass
 

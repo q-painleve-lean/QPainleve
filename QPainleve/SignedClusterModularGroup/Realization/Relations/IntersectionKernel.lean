@@ -29,7 +29,7 @@ and the ray of each ordered internal center. The boundary comparison uses
 public section
 
 open AlgebraicGeometry CategoryTheory Module Multiplicative Quiver
-open QPainleve.BlowupTower QPainleve.CharacterTorus QPainleve.Cluster
+open TauCeti.AlgebraicGeometry.BlowupTower QPainleve.CharacterTorus QPainleve.Cluster
 open Scheme Scheme.IdealSheafData TauCeti TauCeti.AlgebraicGeometry TauCeti.Toric
 
 namespace QPainleve.SignedClusterModularGroup

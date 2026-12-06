@@ -23,7 +23,7 @@ classes used in reconstructing an isomorphism from periods in the proof of
 
 public section
 
-open AlgebraicGeometry CategoryTheory QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory TauCeti.AlgebraicGeometry.BlowupTower
 open QPainleve (BlowupTower)
 open TauCeti.AlgebraicGeometry LineBundleClass Scheme.IdealSheafData
 

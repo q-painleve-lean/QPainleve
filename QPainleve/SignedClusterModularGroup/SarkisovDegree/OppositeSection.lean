@@ -32,7 +32,9 @@ public noncomputable section
 open AlgebraicGeometry CategoryTheory Module PointedCone
 open TauCeti.AlgebraicGeometry LineBundleClass TauCeti.Toric
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable (k₀ : Type) [Field k₀] [IsAlgClosed k₀]
 
@@ -193,4 +195,4 @@ theorem exists_quadric_resolution_of_hirzebruchOne_mutation
   simpa only [y, Iso.trans_inv, ← pullback_comp] using
     quadricReturn_coordinates k₀ b hΦ hc r hr hs hU j a β x.2 (pullback e.inv L) hz
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

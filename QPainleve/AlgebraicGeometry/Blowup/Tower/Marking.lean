@@ -39,7 +39,9 @@ open LineBundleClass LinearMap.BilinForm
 
 universe u
 
-namespace QPainleve.BlowupTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower
+
+open QPainleve
 
 variable {X Y Z W : Scheme.{u}} {m n : ℕ}
   {T : BlowupTower X m Y} {U : BlowupTower Z n W}
@@ -324,4 +326,4 @@ theorem isCompl_orthogonal_markedExceptionalSpan : IsCompl K P := by
     exact μ.symm_apply_apply x
   simpa only [hker] using LinearMap.isCompl_of_proj hp
 
-end QPainleve.BlowupTower
+end TauCeti.AlgebraicGeometry.BlowupTower

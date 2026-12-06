@@ -28,7 +28,9 @@ open Scheme.IdealSheafData
 
 universe u
 
-namespace QPainleve.BlowupTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower
+
+open QPainleve
 
 variable {S X Y Z X' Y' : Scheme.{u}} {m n : ℕ}
 
@@ -359,4 +361,4 @@ theorem IsLift.hom_baseCenter {T : BlowupTower X n Y} {U : BlowupTower X' n Y'}
       · simpa only [IsClosedPointTower.baseCenter_snoc_castSucc] using
           ih hf (IsClosedPointTower.snoc_iff.mp hU).1 l
 
-end QPainleve.BlowupTower
+end TauCeti.AlgebraicGeometry.BlowupTower

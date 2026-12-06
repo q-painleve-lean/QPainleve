@@ -27,7 +27,9 @@ open Scheme.IdealSheafData
 
 universe u
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 /-- The strict transform of a reduced point closure is the reduced closure of
 the lifted point if its projection is distinct from every projected center. -/
@@ -51,4 +53,4 @@ theorem strictTransform_vanishingIdeal_closure_singleton
     intro he
     exact hq (Fin.last n) (by rw [baseCenter_snoc_last, lastCenter_eq _ p hp hI, he])
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

@@ -84,13 +84,13 @@ private theorem genus_eq_zero_of_canonical_add_notMem
     (J(p)).subscheme.genus k = 0 := by
   intro _ _
   have hdeg : 0 < B H P(p) := by
-    simpa only [classIntersectionForm_apply, toMul_ofMul] using
-      classIntersectionNumber_primeDivisorClass_pos_of_isAmple k dim₂ hH p
+    simpa only [classIntersectionForm_apply, toMul_ofMul, classIntersectionNumber_comm] using
+      classIntersectionNumber_primeDivisorClass_pos_of_isAmple k dim₂ p hH
   have hn : -P(p) ∉ E := by
     intro hm
     have hnonneg := effectiveNonneg (fun q ↦ by
-      simpa only [classIntersectionForm_apply, toMul_ofMul] using
-        (classIntersectionNumber_primeDivisorClass_pos_of_isAmple k dim₂ hH q).le) hm
+      simpa only [classIntersectionForm_apply, toMul_ofMul, classIntersectionNumber_comm] using
+        (classIntersectionNumber_primeDivisorClass_pos_of_isAmple k dim₂ q hH).le) hm
     rw [map_neg, neg_nonneg] at hnonneg
     exact hnonneg.not_gt hdeg
   have hadj : 2 * ((J(p)).subscheme.genus k : ℤ) - 2 = B P(p) P(p) + B P(p) K := by

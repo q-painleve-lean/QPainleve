@@ -30,7 +30,7 @@ centers of the four-vertex doubled-square seed.
 
 public section
 
-open AlgebraicGeometry CategoryTheory Module PointedCone QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory Module PointedCone TauCeti.AlgebraicGeometry.BlowupTower
 open TauCeti.AlgebraicGeometry TauCeti.Toric
 
 namespace QPainleve.FourVertex
@@ -200,6 +200,7 @@ private theorem octagonGenerator_relation (j : ZMod 8) :
 
 variable (K : Type) [Field K] [IsAlgClosed K]
 
+omit [IsAlgClosed K] in
 /-- The coordinate rays of the octagon have self-intersection `-2` and its
 diagonal rays have self-intersection `-1`. -/
 theorem rayBoundarySelfIntersection_eq_of_octagon (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
@@ -239,6 +240,7 @@ local notation "R" j:arg => Φ.rayChartDivisorToPicard K hΦ (Pi.single (v j) 1)
 
 include hv hΦ hc hnext in
 open Classical in
+omit [IsAlgClosed K] in
 /-- In the toric octagon the axial ray classes have square `-2`, the diagonal
 ray classes have square `-1`, and distinct ray classes meet once precisely for
 consecutive rays. -/

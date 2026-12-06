@@ -26,7 +26,7 @@ public section
 
 open AlgebraicGeometry CategoryTheory Multiplicative
 open Module (Basis)
-open QPainleve.BlowupTower QPainleve.CharacterTorus
+open TauCeti.AlgebraicGeometry.BlowupTower QPainleve.CharacterTorus
 open TauCeti.AlgebraicGeometry TauCeti.Toric TauCeti.Toric.Fan
 open Scheme.IdealSheafData
 

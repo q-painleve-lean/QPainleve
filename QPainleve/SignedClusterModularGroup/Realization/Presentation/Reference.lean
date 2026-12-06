@@ -30,7 +30,8 @@ the boundary origin used when the centers vary.
 
 public noncomputable section
 
-open AlgebraicGeometry CategoryTheory Multiplicative TopologicalSpace QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory Multiplicative TopologicalSpace
+open TauCeti.AlgebraicGeometry.BlowupTower
 open QPainleve.CharacterTorus TauCeti TauCeti.AlgebraicGeometry TauCeti.Toric
 open Scheme Scheme.IdealSheafData
 

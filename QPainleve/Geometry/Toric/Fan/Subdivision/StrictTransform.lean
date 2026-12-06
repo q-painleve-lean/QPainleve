@@ -22,7 +22,7 @@ on the subdivision lifts to a generic point common to both strict transforms.
 
 public section
 
-open AlgebraicGeometry CategoryTheory Module QPainleve QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory Module QPainleve TauCeti.AlgebraicGeometry.BlowupTower
 open Scheme.IdealSheafData TauCeti.AlgebraicGeometry
 
 namespace TauCeti.Toric.Fan

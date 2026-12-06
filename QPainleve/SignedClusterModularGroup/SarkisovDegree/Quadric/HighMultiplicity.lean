@@ -33,7 +33,9 @@ open TauCeti.AlgebraicGeometry LineBundleClass Scheme.IdealSheafData TauCeti.Sym
 open Fan Fan.LogarithmicProjection
 open scoped Sarkisov
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable (k₀ : Type) [Field k₀] [IsAlgClosed k₀]
 
@@ -230,4 +232,4 @@ theorem exists_sarkisov_path_decrease_of_quadric_high_fiber_centers
       exact hlt
     omega
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

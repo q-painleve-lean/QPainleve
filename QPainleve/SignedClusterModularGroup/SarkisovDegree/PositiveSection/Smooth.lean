@@ -29,7 +29,7 @@ in the preparation of the quadric in Lutz's [Proposition 8.11][HKL].
 
 public section
 
-open AlgebraicGeometry CategoryTheory Module QPainleve QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory Module QPainleve TauCeti.AlgebraicGeometry.BlowupTower
 open TauCeti.AlgebraicGeometry LineBundleClass TauCeti.SymmetricAlgebra Scheme.IdealSheafData
 
 namespace TauCeti.Toric.Fan.LogarithmicProjection

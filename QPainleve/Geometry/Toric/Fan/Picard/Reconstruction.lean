@@ -29,7 +29,9 @@ cycle*, Remark 2.4 and Theorem 4.7][GHK].
 
 public section
 
-open AlgebraicGeometry CategoryTheory QPainleve QPainleve.BlowupTower TauCeti.AlgebraicGeometry
+open AlgebraicGeometry CategoryTheory QPainleve
+open TauCeti.AlgebraicGeometry.BlowupTower
+open TauCeti.AlgebraicGeometry
 open LineBundleClass Scheme.IdealSheafData
 
 namespace TauCeti.Toric.Fan

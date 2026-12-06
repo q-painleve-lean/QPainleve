@@ -170,7 +170,9 @@ theorem hirzebruchPicardBasis_repr_pullback_quadricRulingExchange
 
 end TauCeti.Toric.Fan
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 open CategoryTheory TauCeti.Toric LineBundleClass
 
@@ -419,4 +421,4 @@ theorem ne_quadric_transverse_ruling_of_lt_sum_first_base_orders
 
 end
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

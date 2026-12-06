@@ -27,7 +27,7 @@ common model and injectivity of Picard pullback along the nodal tower.
 
 public section
 
-open AlgebraicGeometry CategoryTheory Multiplicative QPainleve QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory Multiplicative QPainleve TauCeti.AlgebraicGeometry.BlowupTower
 open TauCeti.AlgebraicGeometry
 open AlgebraicGeometry.Scheme.IdealSheafData LineBundleClass
 

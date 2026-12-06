@@ -25,7 +25,7 @@ for reconstruction of a pair isomorphism from its period.
 
 public section
 
-open AlgebraicGeometry CategoryTheory Multiplicative QPainleve QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory Multiplicative QPainleve TauCeti.AlgebraicGeometry.BlowupTower
 open TopologicalSpace
 open TauCeti.AlgebraicGeometry LineBundleClass Scheme.IdealSheafData
 open Scheme (NodalCycleNumbering)

@@ -32,7 +32,7 @@ public section
 
 open AlgebraicGeometry CategoryTheory Module PointedCone TopologicalSpace
 open Scheme.IdealSheafData TauCeti.AlgebraicGeometry
-open QPainleve.BlowupTower
+open TauCeti.AlgebraicGeometry.BlowupTower
 
 namespace TauCeti.Toric.Fan
 

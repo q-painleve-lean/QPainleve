@@ -29,7 +29,8 @@ The boundary transport uses the elementary transformation of Gross, Hacking and 
 public noncomputable section
 
 open AlgebraicGeometry CategoryTheory Module Multiplicative Quiver
-open QPainleve.BlowupTower QPainleve.Cluster TauCeti.AlgebraicGeometry TauCeti.LaurentRing
+open TauCeti.AlgebraicGeometry.BlowupTower
+open QPainleve.Cluster TauCeti.AlgebraicGeometry TauCeti.LaurentRing
 
 namespace TauCeti.Toric.Fan
 

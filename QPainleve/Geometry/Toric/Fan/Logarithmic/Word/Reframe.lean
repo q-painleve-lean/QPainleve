@@ -21,7 +21,7 @@ The ordered centers are transported by the lift of the toric isomorphism.
 public section
 
 open AlgebraicGeometry CategoryTheory Module
-open QPainleve.BlowupTower
+open TauCeti.AlgebraicGeometry.BlowupTower
 open QPainleve.CharacterTorus (centerCharacter)
 open QPainleve.Cluster TauCeti.AlgebraicGeometry TauCeti.LaurentRing
 open Scheme.IdealSheafData

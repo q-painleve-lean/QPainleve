@@ -40,7 +40,7 @@ The descent by elementary transformations develops Case C of
 public noncomputable section
 
 open AlgebraicGeometry CategoryTheory Module PointedCone
-open QPainleve QPainleve.BlowupTower
+open QPainleve TauCeti.AlgebraicGeometry.BlowupTower
 open TauCeti.AlgebraicGeometry LineBundleClass TauCeti.SymmetricAlgebra
 open Scheme.IdealSheafData
 

@@ -27,7 +27,7 @@ X evaluations, with the target evaluation pulled back by the given pair isomorph
 public section
 
 open AlgebraicGeometry CategoryTheory Multiplicative
-open QPainleve.BlowupTower QPainleve.CharacterTorus QPainleve.Cluster
+open TauCeti.AlgebraicGeometry.BlowupTower QPainleve.CharacterTorus QPainleve.Cluster
 open TauCeti TauCeti.AlgebraicGeometry TauCeti.Toric
 open Scheme Scheme.IdealSheafData Fan.LogarithmicProjection
 

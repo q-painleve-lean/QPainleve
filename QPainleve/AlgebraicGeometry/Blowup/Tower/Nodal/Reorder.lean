@@ -35,7 +35,9 @@ open Scheme.IdealSheafData
 
 universe u
 
-namespace QPainleve.BlowupTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower
+
+open QPainleve
 
 variable {X X' S : Scheme.{u}} {D : X.IdealSheafData} [IsReduced D.subscheme]
 
@@ -133,4 +135,4 @@ theorem exists_iso_nodal_blowup_alongBoundary (s : X ⟶ S) {n : ℕ}
   · rw [← radical_comap_of_isOpenImmersion, ← comap_comp, he]
     exact hboundary
 
-end QPainleve.BlowupTower
+end TauCeti.AlgebraicGeometry.BlowupTower

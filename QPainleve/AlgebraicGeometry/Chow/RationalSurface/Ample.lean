@@ -217,10 +217,11 @@ private theorem ample_of_effective_preimage
     simp only [map_zero, toMul_zero, toMul_ofMul] at h
     obtain ⟨H, hH⟩ := Y.exists_isAmple_of_isProjectiveOver k
     have hy : 0 < B(Y) H (P r) :=
-      classIntersectionNumber_primeDivisorClass_pos_of_isAmple k hY hH r
+      by simpa only [classIntersectionNumber_comm] using
+        classIntersectionNumber_primeDivisorClass_pos_of_isAmple k hY r hH
     rw [← h, classIntersectionNumber_one_right] at hy
     exact (lt_irrefl 0) hy
-  have hpos := classIntersectionNumber_weilToLineBundleClassHom_pos_of_isAmple k hX ha hA hne
+  have hpos := classIntersectionNumber_weilToLineBundleClassHom_pos_of_isAmple k hX hA hne ha
   have he := e.map_app (cl(X) A) (Additive.ofMul a)
   simp only [intersectionBilinForm_apply, hm, toMul_ofMul] at he
   exact he.symm ▸ hpos

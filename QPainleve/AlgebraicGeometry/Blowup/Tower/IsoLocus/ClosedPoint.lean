@@ -25,7 +25,9 @@ open AlgebraicGeometry CategoryTheory TopologicalSpace TauCeti.AlgebraicGeometry
 
 universe u
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 /-- The centre of a closed point blowup tower on a smooth surface is exactly the set of
 projected centers. -/
@@ -52,4 +54,4 @@ theorem centre_toBase_eq_range_baseCenter {k : Type u} [Field k] [PerfectField k
     have hs : (I.support : Set W) = {p} := hI ▸ W.support_ker_fromSpecResidueField_of_isClosed hp
     rw [toBase_snoc, Scheme.Hom.centre_comp, ih, hc, projectedCenterSupports_snoc, hs]
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

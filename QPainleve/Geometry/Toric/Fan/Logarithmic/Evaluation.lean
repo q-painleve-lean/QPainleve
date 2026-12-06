@@ -81,7 +81,7 @@ theorem comp_xEvaluation_of_resolved_toric_iso (e : FanEquiv Φ Ψ)
   have hw : w.xRationalMap K = ρ.toRationalMap := Quiver.Path.xRationalMap_permute K B σ
   obtain ⟨hdom, heval⟩ := a.compOfDefined_toRationalMap ρ
   refine ⟨hw.symm ▸ hdom, ?_⟩
-  simp only [hw, heval, a, ← comp_compHom]
+  simp only [hw, heval, a, comp_compHom]
   have hparam (j : ι) :
       d (ofAdd (Pi.single j 1)) *
         χ (ofAdd (b'.detDualEquiv (t j).primitiveGenerator).toAddMonoidHom) =

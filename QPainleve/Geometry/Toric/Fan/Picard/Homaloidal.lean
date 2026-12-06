@@ -30,7 +30,9 @@ open AlgebraicGeometry CategoryTheory Module
 open TauCeti.AlgebraicGeometry LineBundleClass Chow TauCeti.SymmetricAlgebra
 open TauCeti.Toric
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable (k₀ : Type) [Field k₀] [IsAlgClosed k₀]
 
@@ -155,4 +157,4 @@ theorem hirzebruch_resolution_degree_bounds (hT : IsClosedPointTower X T)
   exact ⟨lt_of_le_of_ne hF (Ne.symm hd₀), sub_nonneg.mp hB,
     fun j ↦ neg_nonneg.mpr (hT.exceptionalCoeff_nonpos_of_isNef_picardHom hnef j)⟩
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

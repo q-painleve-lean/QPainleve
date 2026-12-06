@@ -43,7 +43,9 @@ public noncomputable section
 open AlgebraicGeometry CategoryTheory Module PointedCone TauCeti.Toric
 open TauCeti.AlgebraicGeometry LineBundleClass Scheme.IdealSheafData
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable {K : Type} [Field K]
   {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
@@ -357,4 +359,4 @@ theorem exists_sarkisov_decrease_of_toric_corner
     rw [Iso.trans_hom, ← pullback_comp, hclass, ← hmark, pullback_comp, Iso.hom_inv_id, pullback_id]
   · simpa only [hsumOld] using hlt (fun l ↦ hx (j.succAbove l)) hm hhigh
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

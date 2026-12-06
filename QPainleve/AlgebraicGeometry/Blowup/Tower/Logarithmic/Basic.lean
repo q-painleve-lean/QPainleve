@@ -43,7 +43,9 @@ open Scheme.IdealSheafData
 
 universe u
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable {X Y Z : Scheme.{u}} {n m : ℕ} {T : BlowupTower X n Y} {U : BlowupTower Y m Z}
   (k : Type u) [Field k] [PerfectField k] [X.Over (Spec (.of k))]
@@ -183,4 +185,4 @@ theorem poleIdeal_snoc_of_totalTransform_le_ramification (hD : D.IsEffectiveCart
   have hR' := (hT.snoc p hp hI).isEffectiveCartier_ramificationIdealSheafToBase k
   rw [htop, hR'.mul_colon_cancel_right]
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

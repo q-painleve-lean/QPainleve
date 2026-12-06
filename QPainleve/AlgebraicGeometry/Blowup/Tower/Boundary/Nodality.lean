@@ -30,7 +30,9 @@ public section
 open AlgebraicGeometry CategoryTheory TopologicalSpace
 open TauCeti.AlgebraicGeometry Scheme.IdealSheafData LineBundleClass
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 universe u
 
@@ -130,4 +132,4 @@ theorem anticanonical_nodal_boundary_blowdown
   rw [← hBmap, ← map_comp, ha] at hnodalD
   exact ⟨hD, hcanD, hnodalD, htotal⟩
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

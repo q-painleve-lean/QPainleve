@@ -27,7 +27,9 @@ open LineBundleClass LinearMap.BilinForm
 
 universe u
 
-namespace QPainleve.BlowupTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower
+
+open QPainleve
 
 local notation "S(" k ")" => Spec (CommRingCat.of k)
 local notation "g(" k ", " X ")" => (X ↘ S(k))
@@ -112,4 +114,4 @@ theorem existsUnique_picardIsometry_of_pointBlowdowns {p : X} {q : Z}
   simpa only [pullbackEquiv_apply, pullback_comp, hUb, toMul_ofMul] using
     congrArg Additive.toMul ((he₁ c).symm.trans (hpull c))
 
-end QPainleve.BlowupTower
+end TauCeti.AlgebraicGeometry.BlowupTower

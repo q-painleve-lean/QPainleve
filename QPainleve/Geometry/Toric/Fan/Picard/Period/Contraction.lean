@@ -27,7 +27,7 @@ This is the reconstruction after the exceptional contractions in the proof of
 
 public section
 
-open AlgebraicGeometry CategoryTheory Multiplicative QPainleve QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory Multiplicative QPainleve TauCeti.AlgebraicGeometry.BlowupTower
 open TauCeti TauCeti.AlgebraicGeometry LineBundleClass Scheme.IdealSheafData TopologicalSpace
 open Scheme (NodalCycleNumbering)
 

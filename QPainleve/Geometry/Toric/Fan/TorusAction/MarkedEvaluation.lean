@@ -31,7 +31,8 @@ https://arxiv.org/html/1211.6367v5#S2).
 
 public section
 
-open AlgebraicGeometry CategoryTheory DihedralGroup Multiplicative QPainleve QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory DihedralGroup Multiplicative QPainleve
+open TauCeti.AlgebraicGeometry.BlowupTower
 open TauCeti.AlgebraicGeometry LineBundleClass Scheme.IdealSheafData
 open Scheme (NodalCycleNumbering)
 

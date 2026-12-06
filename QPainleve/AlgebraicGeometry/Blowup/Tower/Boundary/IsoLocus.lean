@@ -20,7 +20,9 @@ public section
 
 open AlgebraicGeometry CategoryTheory TopologicalSpace
 
-namespace QPainleve.BlowupTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower
+
+open QPainleve
 
 universe u
 
@@ -45,4 +47,4 @@ theorem isIso_morphismRestrict_alongBoundary {D X : Scheme.{u}} (i : D ⟶ X)
   rw [projectedCenterSupports_alongBoundary, Set.disjoint_iUnion_right]
   exact hU
 
-end QPainleve.BlowupTower
+end TauCeti.AlgebraicGeometry.BlowupTower

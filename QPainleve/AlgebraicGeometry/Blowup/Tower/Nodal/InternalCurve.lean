@@ -41,7 +41,9 @@ open TauCeti.AlgebraicGeometry LineBundleClass Scheme.IdealSheafData
 
 universe u
 
-namespace QPainleve.BlowupTower.IsNodalBoundaryTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsNodalBoundaryTower
+
+open QPainleve
 
 variable {X Y : Scheme.{u}} {n : ℕ} {T : BlowupTower X n Y} {D : X.IdealSheafData}
   {S : Scheme.{u}} {f : X ⟶ S}
@@ -197,4 +199,4 @@ theorem forall_realPrimeDivisorClass_self_ne_neg_two_iff
   simpa only [not_exists, not_and] using
     (hY.trans ((hT.exists_internal_minus_two_curve_iff k).trans hX.symm)).not
 
-end QPainleve.BlowupTower.IsNodalBoundaryTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsNodalBoundaryTower

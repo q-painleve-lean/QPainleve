@@ -27,7 +27,7 @@ See Lutz, [Proposition 8.7][HKL], for the interior-of-fiber estimate.
 public section
 
 open AlgebraicGeometry CategoryTheory Module
-open QPainleve QPainleve.BlowupTower TauCeti.AlgebraicGeometry LineBundleClass Chow
+open QPainleve TauCeti.AlgebraicGeometry.BlowupTower TauCeti.AlgebraicGeometry LineBundleClass Chow
 open Scheme.IdealSheafData
 
 namespace TauCeti.Toric.Fan.Ray

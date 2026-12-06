@@ -53,8 +53,8 @@ the specified coordinate vertices, or lifts through the opposite-vertex subdivis
 a binomial center on section two. In the latter case the subdivision projection carries
 the reduced point ideal back to the binomial ideal and is an isomorphism at the center. -/
 theorem projectivePlane_baseCenter_cases_of_totalTransform_le_ramification
-    {Y : Scheme} {n : ℕ} {T : QPainleve.BlowupTower X n Y}
-    (hT : QPainleve.BlowupTower.IsClosedPointTower X T) :
+    {Y : Scheme} {n : ℕ} {T : TauCeti.AlgebraicGeometry.BlowupTower X n Y}
+    (hT : TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower X T) :
     letI : SmoothOfRelativeDimension 2 (X ↘ S) :=
       by
         have hdim : finrank ℤ N = 2 := rankTwo

@@ -32,7 +32,7 @@ positive-section descent to a quadric.
 
 public section
 
-open AlgebraicGeometry CategoryTheory Module QPainleve QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory Module QPainleve TauCeti.AlgebraicGeometry.BlowupTower
 open TauCeti.AlgebraicGeometry TauCeti.SymmetricAlgebra LineBundleClass Scheme.IdealSheafData
 
 namespace TauCeti.Toric.Fan.LogarithmicProjection

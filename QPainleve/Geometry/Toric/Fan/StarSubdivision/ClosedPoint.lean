@@ -33,7 +33,7 @@ the plane case to a ruled surface in [Gross, Hacking and Keel, Proposition 1.3][
 
 public section
 
-open AlgebraicGeometry CategoryTheory Limits Module QPainleve QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory Limits Module QPainleve TauCeti.AlgebraicGeometry.BlowupTower
 open Scheme.IdealSheafData
 open TauCeti.AlgebraicGeometry LineBundleClass
 

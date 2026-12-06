@@ -32,7 +32,9 @@ open AlgebraicGeometry CategoryTheory TopologicalSpace Module
 open TauCeti.AlgebraicGeometry TauCeti.SymmetricAlgebra TauCeti.Toric
 open LineBundleClass Scheme.IdealSheafData Chow
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable (k₀ : Type) [Field k₀] [IsAlgClosed k₀]
 
@@ -131,4 +133,4 @@ theorem section_order_sum_of_hirzebruch_plane
   dsimp only at hbounds
   rwa [hdegree] at hbounds
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

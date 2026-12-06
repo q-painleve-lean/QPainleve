@@ -26,7 +26,9 @@ open Scheme.IdealSheafData LineBundleClass
 
 universe u
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable {X Y Z : Scheme.{u}} {n : ℕ}
   {C : X.IdealSheafData} {k : Type u} [Field k] [PerfectField k]
@@ -95,4 +97,4 @@ theorem strictTransformCoefficients_tail_move_to_front
   rw [strictTransform_snoc, strictTransform_nil] at happend
   exact happend.symm.trans ((congrFun h (l.natAdd 1)).trans (Fin.addCases_right l))
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

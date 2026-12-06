@@ -33,7 +33,7 @@ coordinates of the presentation. The construction uses
 public section
 
 open AlgebraicGeometry CategoryTheory Additive Multiplicative
-open QPainleve.BlowupTower QPainleve.CharacterTorus
+open TauCeti.AlgebraicGeometry.BlowupTower QPainleve.CharacterTorus
 open TauCeti TauCeti.AlgebraicGeometry TauCeti.Toric
 open Scheme Scheme.IdealSheafData LinearMap.BilinForm
 

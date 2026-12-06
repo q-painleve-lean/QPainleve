@@ -24,7 +24,9 @@ open Scheme.IdealSheafData
 
 universe u
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable {X Y : Scheme.{u}} {n : ℕ} {T : BlowupTower X n Y}
   (k : Type u) [Field k] [PerfectField k] [IsIntegral X] [IsNoetherian X]
@@ -48,4 +50,4 @@ theorem boundaryComplexity_eq_add_length_of_subschemeIso
   push_cast
   ring
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

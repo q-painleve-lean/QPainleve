@@ -31,7 +31,7 @@ public noncomputable section
 open AlgebraicGeometry CategoryTheory Module PointedCone Scheme
 open Scheme.IdealSheafData TopologicalSpace
 open TauCeti.AlgebraicGeometry LineBundleClass
-open QPainleve.BlowupTower
+open TauCeti.AlgebraicGeometry.BlowupTower
 
 namespace TauCeti.Toric.Fan
 
@@ -51,7 +51,8 @@ local notation "r" => Φ.mutationFanRayEquiv b hv hp hOpp
 local notation "I₀" => Ray.mutationSourceCenterIdeal b ρ c
 local notation "I₁" => Ray.mutationTargetCenterIdeal b ρ hOpp c
 local notation "G" => Ray.mutationBlowupIso b ρ hOpp c
-local notation "P(" I ")" => QPainleve.BlowupTower.snoc QPainleve.BlowupTower.nil I
+local notation "P(" I ")" =>
+  TauCeti.AlgebraicGeometry.BlowupTower.snoc TauCeti.AlgebraicGeometry.BlowupTower.nil I
 
 private theorem exists_strictRayClass_blowup_binomialCenter [Nonempty Φ.cones]
     [DecidableEq Φ.Ray] (u : Φ.Ray) (I : (Φ.finiteFanScheme K).IdealSheafData)
@@ -214,8 +215,8 @@ local notation "P₁(" h ")" => P(I₁ₙ(h))
 through matching ordered towers after the pivot. Coordinates are ordered with
 the selected center first in both models. -/
 theorem pullback_mutationBlowupIso_lift_picardHom (hOppₙ : oppositeMem) {X Y : Scheme}
-    {T : QPainleve.BlowupTower (I₀ₙ).blowup n X}
-    {S : QPainleve.BlowupTower (I₁ₙ(hOppₙ)).blowup n Y}
+    {T : TauCeti.AlgebraicGeometry.BlowupTower (I₀ₙ).blowup n X}
+    {S : TauCeti.AlgebraicGeometry.BlowupTower (I₁ₙ(hOppₙ)).blowup n Y}
     {e : X ≅ Y} (he : IsLift (Gₙ(hOppₙ)) T S e)
     (a : Additive (LineBundleClass ((Ψₙ(hOppₙ)).finiteFanScheme K)) × (Fin (1 + n) → ℤ)) :
     pullback e.hom (((P₁(hOppₙ)).append S).picardHom a).toMul =

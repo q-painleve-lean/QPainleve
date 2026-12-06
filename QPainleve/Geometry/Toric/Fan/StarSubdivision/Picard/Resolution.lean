@@ -36,7 +36,9 @@ open AlgebraicGeometry CategoryTheory Module PointedCone
 open TauCeti.AlgebraicGeometry TauCeti.Toric
 open LineBundleClass Scheme.IdealSheafData
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable (K : Type) [Field K] [PerfectField K] {N V : Type}
   [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
@@ -217,4 +219,4 @@ theorem exists_hirzebruch_toric_link_resolution_of_absent_corner
     simp only [Iso.symm_hom, Iso.trans_inv, Iso.symm_inv] at hLift
     rw [hLift, h, ofMul_toMul]
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

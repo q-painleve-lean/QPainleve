@@ -395,12 +395,12 @@ theorem pathRationalMap_mapPath_precompose (p : Quiver.Path A B) :
 
 end Refinement
 
-open QPainleve.BlowupTower in
+open TauCeti.AlgebraicGeometry.BlowupTower in
 /-- A nodal blowup tower lifts any resolved toric path to the reduced total pole boundary.
 The projections are obtained by precomposing with the tower, and the lifted path gives
 the same rational map between its toric targets. -/
 theorem exists_prefunctor_of_nodalTower [PerfectField k] [IsIntegral Z] [IsNoetherian Z]
-    {n : ℕ} {W : Scheme.{u}} {T : QPainleve.BlowupTower Z n W}
+    {n : ℕ} {W : Scheme.{u}} {T : TauCeti.AlgebraicGeometry.BlowupTower Z n W}
     (hRank : Module.finrank ℤ N = 2) (hT : IsNodalBoundaryTower D (Z ↘ S) (𝟙 Z) T)
     (hD : D.IsEffectiveCartier)
     (hNode : AtWorstNodalOfRelativeDimensionOne (D.subschemeι ≫ Z ↘ S)) :

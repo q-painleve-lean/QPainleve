@@ -29,7 +29,7 @@ induction on bidegree uses `exists_sarkisov_path_of_bidegree_decrease` and follo
 
 public section
 
-open AlgebraicGeometry CategoryTheory Module QPainleve QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory Module QPainleve TauCeti.AlgebraicGeometry.BlowupTower
 open TauCeti.AlgebraicGeometry LineBundleClass TauCeti.SymmetricAlgebra Scheme.IdealSheafData
 
 namespace TauCeti.Toric.Fan.LogarithmicProjection

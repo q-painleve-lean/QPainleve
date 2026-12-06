@@ -27,9 +27,9 @@ the incidences at every retained center, including infinitely near centers.
 public section
 
 open AlgebraicGeometry CategoryTheory Module TauCeti.AlgebraicGeometry TauCeti.Toric
-open QPainleve QPainleve.BlowupTower LineBundleClass Scheme.IdealSheafData
+open QPainleve TauCeti.AlgebraicGeometry.BlowupTower LineBundleClass Scheme.IdealSheafData
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
 
 universe u
 
@@ -121,4 +121,4 @@ theorem strictTransformCoefficients_of_prepended_toric_link
     simpa only [Function.comp_apply, Fin.succAbove_last_apply,
       strictTransformCoefficients_snoc_castSucc] using congrFun hcoeff.symm k
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

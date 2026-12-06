@@ -38,7 +38,7 @@ matrix is independent of the four center parameters.
 public noncomputable section
 
 open AlgebraicGeometry CategoryTheory LinearMap Module
-open QPainleve.BlowupTower QPainleve.Cluster
+open TauCeti.AlgebraicGeometry.BlowupTower QPainleve.Cluster
 open TauCeti.AlgebraicGeometry TauCeti.AlgebraicGeometry.Chow TauCeti.Toric
 
 namespace QPainleve.FourVertex

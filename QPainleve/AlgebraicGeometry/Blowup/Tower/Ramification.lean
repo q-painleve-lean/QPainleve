@@ -33,7 +33,9 @@ open Scheme.IdealSheafData
 
 universe u
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable {X Y : Scheme.{u}} {n : ℕ} {T : BlowupTower X n Y}
   (k : Type u) [Field k] [PerfectField k] [X.Over (Spec (.of k))]
@@ -187,4 +189,4 @@ theorem isEffectiveCartier_ramificationIdealSheafToBase [IsIntegral X] [IsNoethe
       hU.isEffectiveCartier_totalTransform
         ((W ↘ Spec (.of k)).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero) ih
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

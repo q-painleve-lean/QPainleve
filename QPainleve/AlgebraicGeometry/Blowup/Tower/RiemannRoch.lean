@@ -31,7 +31,9 @@ open scoped BigOperators
 
 universe u
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable {X Y W : Scheme.{u}} {m n : ℕ}
 variable (k : Type u) [Field k] [IsAlgClosed k]
@@ -131,4 +133,4 @@ theorem forall_eulerCharBelow_eq_riemannRoch_iff_of_common_resolution [W.Over ba
   exact (hT.forall_eulerCharBelow_eq_riemannRoch_iff k).symm.trans
     (he.trans (hU.forall_eulerCharBelow_eq_riemannRoch_iff k))
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

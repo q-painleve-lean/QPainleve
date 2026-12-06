@@ -25,7 +25,7 @@ This compares an elementary transformation in the factorization of
 
 public section
 
-open AlgebraicGeometry CategoryTheory PointedCone QPainleve QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory PointedCone QPainleve TauCeti.AlgebraicGeometry.BlowupTower
 open TauCeti.AlgebraicGeometry Scheme.IdealSheafData
 
 namespace TauCeti.Toric.Fan

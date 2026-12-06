@@ -28,7 +28,9 @@ normalization of logarithmic morphisms used in Lutz's appendix to Hacking and Ke
 
 public noncomputable section
 
-open AlgebraicGeometry CategoryTheory QPainleve.BlowupTower TauCeti.AlgebraicGeometry
+open AlgebraicGeometry CategoryTheory
+open TauCeti.AlgebraicGeometry.BlowupTower
+open TauCeti.AlgebraicGeometry
 open Scheme.IdealSheafData
 
 namespace TauCeti.Toric.Fan
@@ -48,7 +50,7 @@ of a star subdivision between the base and final fans. -/
 theorem IsSubdivision.exists_toric_subdivision_blowup_tower
     (h : Ψ.IsSubdivision Φ) (hΦ : Φ.IsRegular) (hΨ : Ψ.IsRegular)
     (hΦ₀ : Nonempty Φ.cones) (hN : Module.finrank ℤ N = 2) :
-    ∃ (n : ℕ) (Y : Scheme) (T : QPainleve.BlowupTower (Φ.finiteFanScheme k) n Y)
+    ∃ (n : ℕ) (Y : Scheme) (T : TauCeti.AlgebraicGeometry.BlowupTower (Φ.finiteFanScheme k) n Y)
       (e : (Ψ.finiteFanScheme k) ≅ Y),
       IsNodalBoundaryTower (Φ.toricBoundaryIdeal k hΦ₀) (Φ.finiteFanSchemeToSpec k)
         (𝟙 _) T ∧
@@ -66,7 +68,7 @@ projection. Each exceptional marking is the
 total pullback of the new ray divisor at the corresponding star subdivision. -/
 theorem exists_toric_subdivision_of_nodal_boundary_tower
     (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (hN : Module.finrank ℤ N = 2)
-    {n : ℕ} {Y : Scheme} {T : QPainleve.BlowupTower X[Φ] n Y}
+    {n : ℕ} {Y : Scheme} {T : TauCeti.AlgebraicGeometry.BlowupTower X[Φ] n Y}
     (hT : IsNodalBoundaryTower (Φ.toricBoundaryIdeal k hc.nonempty_cones) s[Φ] (𝟙 _) T) :
     ∃ (Ψ : Fan i) (_ : Ψ.IsRegular) (h : Ψ.IsSubdivision Φ) (e : X[Ψ] ≅ Y),
       e.hom ≫ T.toBase = h.toFanHom.finiteFanSchemeHom k ∧

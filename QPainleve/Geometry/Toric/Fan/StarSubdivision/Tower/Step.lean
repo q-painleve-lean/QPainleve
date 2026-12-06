@@ -19,7 +19,7 @@ the ordered exceptional classes with pullbacks of ray divisor classes.
 public section
 
 open AlgebraicGeometry CategoryTheory TauCeti.AlgebraicGeometry
-open Scheme.IdealSheafData QPainleve.BlowupTower
+open Scheme.IdealSheafData TauCeti.AlgebraicGeometry.BlowupTower
 
 namespace TauCeti.Toric.Fan
 
@@ -32,7 +32,8 @@ variable {N : Type u} {V : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ 
 are the total pullbacks of new ray divisor classes from the corresponding star subdivisions. -/
 abbrev HasToricExceptionalClasses (R : Type u) [CommRing R] [IsDomain R] [IsNoetherianRing R]
     (Φ Λ : Fan i) {n : ℕ} {Y : Scheme}
-    (T : QPainleve.BlowupTower (Φ.finiteFanScheme R) n Y) (f : Λ.finiteFanScheme R ⟶ Y) : Prop :=
+    (T : TauCeti.AlgebraicGeometry.BlowupTower (Φ.finiteFanScheme R) n Y)
+    (f : Λ.finiteFanScheme R ⟶ Y) : Prop :=
   ∀ j : Fin n, ∃ (Δ : Fan i) (hΔ : Δ.IsRegular) (σ : Δ.cones)
     (hσ : Nat.card (ToricRay σ.val) = 2),
     let Ω := Δ.starSubdivisionAlong hΔ σ.property
@@ -50,7 +51,7 @@ ordered ray markings. Earlier markings pull back along the new fan map, and the 
 marking comes from the newly inserted ray. -/
 theorem IsSubdivision.toric_blowup_tower_snoc (H : Ψ.IsSubdivision Φ)
     (hΨ : Ψ.IsRegular) (σ : Ψ.cones) (hσ : Nat.card (ToricRay σ.val) = 2)
-    {n : ℕ} {Y : Scheme} (T : QPainleve.BlowupTower (Φ.finiteFanScheme k) n Y)
+    {n : ℕ} {Y : Scheme} (T : TauCeti.AlgebraicGeometry.BlowupTower (Φ.finiteFanScheme k) n Y)
     (I : Y.IdealSheafData) (e : Ψ.finiteFanScheme k ≅ Y)
     (he : e.hom ≫ T.toBase = H.toFanHom.finiteFanSchemeHom k) :
     let Ω := Ψ.starSubdivisionAlong hΨ σ.property

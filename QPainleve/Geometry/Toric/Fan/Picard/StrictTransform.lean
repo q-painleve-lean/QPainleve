@@ -36,7 +36,7 @@ The boundary marking is the calculation used in the proof of Gross, Hacking and 
 public noncomputable section
 
 open AlgebraicGeometry CategoryTheory
-open QPainleve QPainleve.BlowupTower TauCeti.AlgebraicGeometry
+open QPainleve TauCeti.AlgebraicGeometry.BlowupTower TauCeti.AlgebraicGeometry
 open Scheme.IdealSheafData
 
 namespace TauCeti.Toric.Fan

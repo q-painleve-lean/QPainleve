@@ -22,7 +22,7 @@ centers are infinitely near or lie on the pivot fiber.
 public section
 
 open AlgebraicGeometry CategoryTheory Module PointedCone
-open QPainleve QPainleve.BlowupTower
+open QPainleve TauCeti.AlgebraicGeometry.BlowupTower
 
 namespace TauCeti.Toric.Fan
 

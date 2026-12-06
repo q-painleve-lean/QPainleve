@@ -30,7 +30,9 @@ The resulting contractions remove the same ray from the boundary.
 
 public noncomputable section
 
-open AlgebraicGeometry CategoryTheory Module QPainleve QPainleve.BlowupTower TopologicalSpace
+open AlgebraicGeometry CategoryTheory Module QPainleve
+open TauCeti.AlgebraicGeometry.BlowupTower
+open TopologicalSpace
 open TauCeti.AlgebraicGeometry Scheme.IdealSheafData LineBundleClass
 
 namespace TauCeti.Toric.Fan

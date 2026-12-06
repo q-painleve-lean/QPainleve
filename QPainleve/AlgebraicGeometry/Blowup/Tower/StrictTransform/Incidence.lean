@@ -24,7 +24,9 @@ open TauCeti.AlgebraicGeometry
 
 universe u
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable {X Y : Scheme.{u}} {n : ℕ} {T : BlowupTower X n Y}
   {C : X.IdealSheafData}
@@ -72,4 +74,4 @@ theorem strictTransformCoefficients_eq_ite (hT : IsClosedPointTower X T) (j : Fi
     · simpa only [strictTransformCoefficients_snoc_castSucc,
         mem_strictTransformCenterIndices] using ih j
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

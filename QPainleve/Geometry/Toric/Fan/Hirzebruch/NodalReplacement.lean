@@ -43,7 +43,7 @@ This is the index-one bisection case in
 
 public section
 
-open AlgebraicGeometry CategoryTheory Limits Module QPainleve QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory Limits Module QPainleve TauCeti.AlgebraicGeometry.BlowupTower
 open TauCeti.AlgebraicGeometry LineBundleClass Scheme.IdealSheafData
 
 namespace TauCeti.Toric.Fan

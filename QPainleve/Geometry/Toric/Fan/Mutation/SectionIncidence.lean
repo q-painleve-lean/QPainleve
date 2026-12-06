@@ -30,7 +30,7 @@ their original relative order, even above the pivot itself.
 public section
 
 open AlgebraicGeometry CategoryTheory Module PointedCone
-open QPainleve QPainleve.BlowupTower TauCeti.AlgebraicGeometry LineBundleClass
+open QPainleve TauCeti.AlgebraicGeometry.BlowupTower TauCeti.AlgebraicGeometry LineBundleClass
 open Scheme.IdealSheafData
 
 namespace TauCeti.Toric.Fan

@@ -19,7 +19,7 @@ and the fixed set of contracted rays.
 
 public noncomputable section
 
-open AlgebraicGeometry CategoryTheory Module QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory Module TauCeti.AlgebraicGeometry.BlowupTower
 open TauCeti.AlgebraicGeometry
 open TauCeti.AlgebraicGeometry.Chow (intersectionBilinForm)
 
@@ -50,7 +50,7 @@ local notation "K(" R ")" => LinearMap.BilinForm.orthogonal (F) (P(R))
 
 variable {X Y : Scheme} [X.Over (Spec (.of k))] [X.IsProjectiveOver k] [IsIntegral X]
   [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]
-  {D : X.IdealSheafData} {d : ℕ} {T : QPainleve.BlowupTower X d Y}
+  {D : X.IdealSheafData} {d : ℕ} {T : TauCeti.AlgebraicGeometry.BlowupTower X d Y}
   (c : Fin n → kˣ)
   (hT : IsNodalBoundaryTower D (X ↘ Spec (.of k)) (𝟙 X) T)
   (u : (internalBlowupTower k b s c).1 ≅ Y)

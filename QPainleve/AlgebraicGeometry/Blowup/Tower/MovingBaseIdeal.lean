@@ -38,7 +38,9 @@ open LineBundleClass Scheme.IdealSheafData
 
 universe u
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable {X Y : Scheme.{u}} {n : ℕ} {T : BlowupTower X n Y}
 
@@ -248,4 +250,4 @@ theorem picardHom_movingBaseIdeal (hT : IsClosedPointTower X T) {J : X.IdealShea
   apply mk_toInvertibleSheaf_congr
   rw [hT.comap_eq_movingBaseIdeal_mul J, hT.movingBaseIdeal_eq_top f hmove hJ, top_mul]
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

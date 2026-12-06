@@ -23,14 +23,15 @@ with isomorphic final surfaces identifies the two stabilized real forms. For a c
 resolution with the projective plane this gives signature `(1, ρ - 1)`, where `ρ` is the
 dimension of the real Picard space.
 
-The comparison uses `QPainleve.BlowupTower.classIntersectionNumber_picardEquivOfCommonResolution`
+The comparison uses
+`TauCeti.AlgebraicGeometry.BlowupTower.classIntersectionNumber_picardEquivOfCommonResolution`
 and `TauCeti.bilinFormBaseChangeProdIsometry`. For the Picard decomposition of a point blowup,
 see Hacking, *Compact Complex Surfaces*, Proposition 7.1.
 -/
 
 public noncomputable section
 
-open AlgebraicGeometry CategoryTheory QPainleve QPainleve.BlowupTower QuadraticMap
+open AlgebraicGeometry CategoryTheory QPainleve TauCeti.AlgebraicGeometry.BlowupTower QuadraticMap
 open scoped TensorProduct
 
 namespace TauCeti.AlgebraicGeometry.Chow

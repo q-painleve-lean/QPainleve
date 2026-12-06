@@ -37,7 +37,9 @@ open TauCeti.AlgebraicGeometry LineBundleClass Chow TauCeti.SymmetricAlgebra
 open TauCeti.Toric
 open Scheme.IdealSheafData
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable (k₀ : Type) [Field k₀] [IsAlgClosed k₀]
 
@@ -330,4 +332,4 @@ theorem exists_plane_resolution_of_hirzebruchOne {Y : Scheme} {n : ℕ}
     ← toLex_ofLex (hirzebruchSarkisovBidegree _ _), ofLex_hirzebruchSarkisovBidegree]
   exact Prod.Lex.toLex_lt_toLex.mpr (Or.inl hltNat)
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

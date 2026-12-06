@@ -31,7 +31,9 @@ open LineBundleClass Scheme.IdealSheafData LinearMap.BilinForm
 
 universe u v₀ v₁ v₂ v₃
 
-namespace QPainleve.BlowupTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower
+
+open QPainleve
 
 variable {k : Type u} [Field k] [IsAlgClosed k] {X Y Z W : Scheme.{u}}
 
@@ -221,4 +223,4 @@ theorem boundaryPeriod_congr_iff_of_nodal_towers
   · intro h x
     exact (hperiod x).mpr (h (p x))
 
-end QPainleve.BlowupTower
+end TauCeti.AlgebraicGeometry.BlowupTower

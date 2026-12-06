@@ -39,7 +39,9 @@ open Scheme.IdealSheafData LineBundleClass
 
 universe u
 
-namespace QPainleve.BlowupTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower
+
+open QPainleve
 
 variable {X Y : Scheme.{u}} {n : ℕ}
 
@@ -309,4 +311,4 @@ theorem IsClosedPointTower.isNodalBoundaryTower_of_boundaryComplexity_eq_zero
   exact ⟨by omega,
     hT.isNodalBoundaryTower_of_internalBlowupIndices_eq_empty k hB hnodal hempty hcan⟩
 
-end QPainleve.BlowupTower
+end TauCeti.AlgebraicGeometry.BlowupTower

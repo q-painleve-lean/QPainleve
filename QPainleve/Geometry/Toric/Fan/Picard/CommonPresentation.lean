@@ -28,7 +28,7 @@ This is the reduction to a common toric model in the proof of
 public section
 
 open AlgebraicGeometry CategoryTheory
-open QPainleve.BlowupTower TauCeti.AlgebraicGeometry LineBundleClass
+open TauCeti.AlgebraicGeometry.BlowupTower TauCeti.AlgebraicGeometry LineBundleClass
 
 namespace TauCeti.Toric.Fan
 

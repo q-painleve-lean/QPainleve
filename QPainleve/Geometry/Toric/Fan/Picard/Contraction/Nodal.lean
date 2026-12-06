@@ -30,7 +30,7 @@ proof of Theorem 1.8][GHK].
 
 public section
 
-open AlgebraicGeometry CategoryTheory QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory TauCeti.AlgebraicGeometry.BlowupTower
 open QPainleve (BlowupTower canonicalBundle)
 open TauCeti.AlgebraicGeometry LineBundleClass Scheme.IdealSheafData
 open scoped TensorProduct

@@ -39,7 +39,9 @@ open Scheme.IdealSheafData
 
 universe u
 
-namespace QPainleve.BlowupTower.IsNodalBoundaryTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsNodalBoundaryTower
+
+open QPainleve
 
 open LineBundleClass
 
@@ -158,4 +160,4 @@ theorem canonicalClass_radical_comap_toBase_iff_of_iso
     (pullbackEquiv e).injective.eq_iff]
   exact hT.canonicalClass_radical_comap_toBase_iff hD hN
 
-end QPainleve.BlowupTower.IsNodalBoundaryTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsNodalBoundaryTower

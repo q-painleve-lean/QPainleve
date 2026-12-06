@@ -33,7 +33,7 @@ Keel, *Birational geometry of cluster algebras*, proof of Theorem 5.5.
 
 public noncomputable section
 
-open AlgebraicGeometry CategoryTheory QPainleve.BlowupTower TopologicalSpace
+open AlgebraicGeometry CategoryTheory TauCeti.AlgebraicGeometry.BlowupTower TopologicalSpace
 open TauCeti.AlgebraicGeometry
 open Scheme.IdealSheafData
 
@@ -144,14 +144,15 @@ theorem primeDivisorSpanCompl_internalBlowup
 
 variable {X Y : Scheme} [IsIntegral X] [IsNoetherian X]
   [∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x)]
-  {D : X.IdealSheafData} {f : X ⟶ Spec (.of k)} {d : ℕ} {T : QPainleve.BlowupTower X d Y}
+  {D : X.IdealSheafData} {f : X ⟶ Spec (.of k)} {d : ℕ}
+    {T : TauCeti.AlgebraicGeometry.BlowupTower X d Y}
   (hT : IsNodalBoundaryTower D f (𝟙 X) T)
   (e : Y ≅ (alongBoundary (Φ.toricBoundaryIdeal k inferInstance).subschemeι J).1)
   (hD : ((D.comap T.toBase).comap e.inv).support =
     (alongBoundary (Φ.toricBoundaryIdeal k inferInstance).subschemeι J).2.boundaryι.ker.support)
 
 local notation "boundaryCompl" => (Closeds.compl (Scheme.IdealSheafData.support D) : Scheme.Opens X)
-local notation "modelToBase" => (Iso.inv e ≫ QPainleve.BlowupTower.toBase T)
+local notation "modelToBase" => (Iso.inv e ≫ TauCeti.AlgebraicGeometry.BlowupTower.toBase T)
 local notation "binomialEquiv" =>
   binomialBoundaryQuotientEquivDualChargeCokernel k hΦ hdim s m hm hprim c J hJ internalPoints
 

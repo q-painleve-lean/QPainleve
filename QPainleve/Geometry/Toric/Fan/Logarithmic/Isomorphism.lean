@@ -31,7 +31,7 @@ the specified factorization in [Lutz, Theorem 8.4][HKL].
 public section
 
 open AlgebraicGeometry CategoryTheory Multiplicative Module
-open QPainleve.BlowupTower TauCeti.AlgebraicGeometry
+open TauCeti.AlgebraicGeometry.BlowupTower TauCeti.AlgebraicGeometry
 open Scheme.IdealSheafData LineBundleClass
 
 namespace TauCeti.Toric.Fan.LogarithmicProjection
@@ -42,7 +42,8 @@ variable {k : Type u} [Field k] [PerfectField k] {N V : Type u}
   [AddCommGroup N] [AddCommGroup V] [Module ℝ V] {i : N →+ V}
 
 local notation "π[" H "]" => FanHom.finiteFanSchemeHom k (IsSubdivision.toFanHom H)
-local notation "base[" U "]" => QPainleve.BlowupTower.toBase (WithBoundary.toTower (Sigma.snd U))
+local notation "base[" U "]" =>
+  TauCeti.AlgebraicGeometry.BlowupTower.toBase (WithBoundary.toTower (Sigma.snd U))
 
 variable {Z : Scheme} [Z.Over (Spec (.of k))] [IsIntegral Z]
   [SmoothOfRelativeDimension 2 (Z ↘ Spec (.of k))]

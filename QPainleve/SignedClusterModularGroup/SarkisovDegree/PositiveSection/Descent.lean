@@ -28,7 +28,7 @@ The positive-section descent treats the high-fiber case of
 public section
 
 open AlgebraicGeometry CategoryTheory Module
-open QPainleve QPainleve.BlowupTower
+open QPainleve TauCeti.AlgebraicGeometry.BlowupTower
 open TauCeti.AlgebraicGeometry Scheme.IdealSheafData
 open scoped Sarkisov
 

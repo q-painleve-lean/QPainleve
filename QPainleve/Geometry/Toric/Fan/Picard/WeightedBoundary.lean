@@ -21,7 +21,9 @@ for nonreduced divisors such as total transforms of nodal boundaries.
 
 public noncomputable section
 
-open AlgebraicGeometry CategoryTheory QPainleve.BlowupTower TauCeti.AlgebraicGeometry
+open AlgebraicGeometry CategoryTheory
+open TauCeti.AlgebraicGeometry.BlowupTower
+open TauCeti.AlgebraicGeometry
 open Scheme.IdealSheafData LineBundleClass
 
 namespace TauCeti.Toric.Fan
@@ -38,7 +40,7 @@ local notation "Y" => Sigma.fst (internalBlowupTower K b s c)
 local notation "U" => WithBoundary.toTower (Sigma.snd (internalBlowupTower K b s c))
 local notation "D" =>
   Scheme.Hom.ker (WithBoundary.boundaryι (Sigma.snd (internalBlowupTower K b s c)))
-local notation "f" => QPainleve.BlowupTower.toBase U ≫ Fan.finiteFanSchemeToSpec K Φ
+local notation "f" => TauCeti.AlgebraicGeometry.BlowupTower.toBase U ≫ Fan.finiteFanSchemeToSpec K Φ
 
 local instance : IsNoetherian Y := (U).isNoetherian
 

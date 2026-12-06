@@ -10,6 +10,7 @@ public import QPainleve.Geometry.Toric.Fan.Boundary.SelfIntersection
 public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Boundary
 
 import QPainleve.Geometry.Toric.BaseChange.Boundary.Subdivision
+import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 import QPainleve.Geometry.Toric.Fan.StarSubdivision.TwoDimensional
 import QPainleve.Geometry.Toric.Fan.TwoDimensional
 
@@ -44,15 +45,17 @@ is the inserted ray of a star subdivision of a complete regular fan. The
 subdivision is along a two-ray cone, and recovers the given fan on its lattice. -/
 theorem exists_star_subdivision_of_ray_self_intersection_neg_one
     (b : Basis (Fin 2) ℤ N) (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (r : Φ.Ray)
-    (hself : Φ.rayBoundarySelfIntersectionOfComplete k hΦ hc b r = -1) :
+    (hself : Φ.rayBoundarySelfIntersection k hΦ r = -1) :
     ∃ (Ψ : Fan i) (hΨ : Ψ.IsRegular) (σ : Ψ.cones)
       (hσ : Nat.card (ToricRay σ.val) = 2),
       Ψ.IsComplete ∧ Ψ.starSubdivisionAlong hΨ σ.property = Φ ∧
         (Ψ.starSubdivisionAlongRay hΨ σ.property (ne_bot_of_card_toricRay_eq_two hσ)).toCone.val =
           r.toCone.val := by
+  have : (Φ.finiteFanScheme k).IsProjectiveOver k :=
+    Φ.isProjectiveOver_finiteFanScheme_of_isComplete k hΦ hc b
   obtain ⟨p, q, hpDet, hqDet, hn, hsum⟩ :=
     exists_rayBoundaryPoint_selfIntersection_relation k b hΦ hc r
-  rw [← rayBoundarySelfIntersectionOfComplete_def k hΦ hc b r, hself, neg_one_zsmul] at hsum
+  rw [← rayBoundarySelfIntersection_def k hΦ r, hself, neg_one_zsmul] at hsum
   have hsum' : p.primitiveGenerator + q.primitiveGenerator = r.primitiveGenerator := by
     calc
       _ = (p.primitiveGenerator + -r.primitiveGenerator + q.primitiveGenerator) +
@@ -73,7 +76,7 @@ blowup of a distinguished point of another smooth complete toric surface. The
 blowup identification matches the reduced total transform of the toric boundary. -/
 theorem exists_iso_blowup_of_ray_self_intersection_neg_one
     (b : Basis (Fin 2) ℤ N) (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (r : Φ.Ray)
-    (hself : Φ.rayBoundarySelfIntersectionOfComplete k hΦ hc b r = -1) :
+    (hself : Φ.rayBoundarySelfIntersection k hΦ r = -1) :
     ∃ (Ψ : Fan i) (_ : Ψ.IsRegular) (hΨc : Ψ.IsComplete) (σ : Ψ.cones)
       (_ : Nat.card (ToricRay σ.val) = 2) (h : Φ.IsSubdivision Ψ)
       (e : (Φ.finiteFanScheme k) ≅ (Ψ.distinguishedSection (R := k) σ).ker.blowup),

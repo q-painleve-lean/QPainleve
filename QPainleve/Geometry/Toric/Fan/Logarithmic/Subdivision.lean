@@ -34,7 +34,7 @@ in [Lutz's appendix to Hacking and Keating][HKL].
 
 public section
 
-open AlgebraicGeometry CategoryTheory QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory TauCeti.AlgebraicGeometry.BlowupTower
 open TauCeti.AlgebraicGeometry Scheme.IdealSheafData
 
 namespace TauCeti.Toric.Fan
@@ -143,8 +143,8 @@ theorem IsSubdivision.pole_ideal_of_blowup_towers
     (hN : Module.finrank ℤ N = 2)
     [SmoothOfRelativeDimension 2 (X[Φ] ↘ S)] [SmoothOfRelativeDimension 2 (X[Ψ] ↘ S)]
     {Y Z : Scheme.{u}} {m n : ℕ} [IsIntegral Y]
-    {T : QPainleve.BlowupTower X[Φ] m Y} (hT : IsClosedPointTower X[Φ] T)
-    {U : QPainleve.BlowupTower X[Ψ] n Z} (hU : IsClosedPointTower X[Ψ] U)
+    {T : TauCeti.AlgebraicGeometry.BlowupTower X[Φ] m Y} (hT : IsClosedPointTower X[Φ] T)
+    {U : TauCeti.AlgebraicGeometry.BlowupTower X[Ψ] n Z} (hU : IsClosedPointTower X[Ψ] U)
     (q : Y ⟶ X[Ω]) [IsDominant q] (k : Y ≅ Z)
     (hq : q ≫ π[H] = T.toBase) (hq' : q ≫ π[K] = k.hom ≫ U.toBase) :
     letI : Y.Over S := ⟨T.toBase ≫ X[Φ] ↘ S⟩

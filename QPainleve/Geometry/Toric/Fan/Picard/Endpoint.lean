@@ -28,7 +28,7 @@ corresponding Picard data.
 
 public section
 
-open AlgebraicGeometry CategoryTheory QPainleve.BlowupTower TopologicalSpace
+open AlgebraicGeometry CategoryTheory TauCeti.AlgebraicGeometry.BlowupTower TopologicalSpace
 open QPainleve.Cluster
 open TauCeti.AlgebraicGeometry LineBundleClass
 open Scheme.IdealSheafData
@@ -86,7 +86,7 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {X Y : Scheme} [X.Over (Spec (.of F))] [X.IsProjectiveOver F]
   [SmoothOfRelativeDimension 2 (X ↘ Spec (.of F))]
   [rational : Scheme.IsRationalOver (X ↘ Spec (.of F))]
-  {D : X.IdealSheafData} {d : ℕ} {T : QPainleve.BlowupTower X d Y}
+  {D : X.IdealSheafData} {d : ℕ} {T : TauCeti.AlgebraicGeometry.BlowupTower X d Y}
   (hT : IsNodalBoundaryTower D (X ↘ Spec (.of F)) (𝟙 X) T)
   (e : Y ≅ (alongBoundary (Φ.toricBoundaryIdeal F inferInstance).subschemeι J).1)
   (he : e.inv ≫ T.toBase ≫ (X ↘ Spec (.of F)) =
@@ -194,7 +194,7 @@ variable {N N' V V' : Type} [AddCommGroup N] [AddCommGroup N']
   {X Y : Scheme} [X.Over (Spec (.of F))] [X.IsProjectiveOver F]
   [SmoothOfRelativeDimension 2 (X ↘ Spec (.of F))]
   [rational : Scheme.IsRationalOver (X ↘ Spec (.of F))]
-  {D : X.IdealSheafData} {d : ℕ} {T : QPainleve.BlowupTower X d Y}
+  {D : X.IdealSheafData} {d : ℕ} {T : TauCeti.AlgebraicGeometry.BlowupTower X d Y}
 
 local notation "Pic(" S ")" => Additive (LineBundleClass S)
 local notation "P" => internalBlowupTower F b s c

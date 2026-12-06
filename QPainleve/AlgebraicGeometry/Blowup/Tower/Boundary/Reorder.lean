@@ -36,7 +36,9 @@ open AlgebraicGeometry CategoryTheory TopologicalSpace
 open Scheme.IdealSheafData
 open TauCeti.AlgebraicGeometry LineBundleClass
 
-namespace QPainleve.BlowupTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower
+
+open QPainleve
 
 universe u
 
@@ -502,4 +504,4 @@ theorem exists_iso_alongBoundary_move_to_front
 
 end Labeled
 
-end QPainleve.BlowupTower
+end TauCeti.AlgebraicGeometry.BlowupTower

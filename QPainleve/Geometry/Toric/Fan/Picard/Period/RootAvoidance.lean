@@ -28,7 +28,9 @@ for construction of a toric model from a period.
 public section
 
 open AlgebraicGeometry CategoryTheory Multiplicative TopologicalSpace
-open QPainleve QPainleve.BlowupTower TauCeti TauCeti.AlgebraicGeometry LineBundleClass
+open QPainleve
+open TauCeti.AlgebraicGeometry.BlowupTower
+open TauCeti TauCeti.AlgebraicGeometry LineBundleClass
 open Scheme (NodalCycleNumbering IdealSheafData)
 
 namespace TauCeti.Toric.Fan

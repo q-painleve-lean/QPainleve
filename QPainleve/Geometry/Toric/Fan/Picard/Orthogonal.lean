@@ -33,7 +33,7 @@ of cluster algebras*, Theorem 5.5. The nodal and internal towers can both be emp
 
 public noncomputable section
 
-open AlgebraicGeometry CategoryTheory QPainleve.BlowupTower TopologicalSpace
+open AlgebraicGeometry CategoryTheory TauCeti.AlgebraicGeometry.BlowupTower TopologicalSpace
 open TauCeti.AlgebraicGeometry LineBundleClass LinearMap.BilinForm
 open Scheme.IdealSheafData
 
@@ -73,7 +73,7 @@ local notation "S₁" => LinearMap.range (markedBoundaryMap k hΦ s)
 
 variable {X Y : Scheme} [X.Over (Spec (.of k))] [X.IsProjectiveOver k] [IsIntegral X]
   [SmoothOfRelativeDimension 2 (X ↘ (Spec (.of k)))]
-  {D : X.IdealSheafData} {d : ℕ} {T : QPainleve.BlowupTower X d Y}
+  {D : X.IdealSheafData} {d : ℕ} {T : TauCeti.AlgebraicGeometry.BlowupTower X d Y}
   (hT : IsNodalBoundaryTower D (X ↘ (Spec (.of k))) (𝟙 X) T)
   (e : Y ≅ (alongBoundary (Φ.toricBoundaryIdeal k inferInstance).subschemeι J).1)
   (he : e.inv ≫ T.toBase ≫ (X ↘ (Spec (.of k))) =
@@ -497,7 +497,8 @@ variable [(Φ.finiteFanScheme k).IsProjectiveOver k]
   [LinearMap.IsPerfPair (Chow.intersectionBilinForm k X)]
   [LinearMap.IsPerfPair (Chow.intersectionBilinForm k Y)]
   {D : X.IdealSheafData} {E : Y.IdealSheafData} {l l' : ℕ}
-  {P : QPainleve.BlowupTower X l W} {Q : QPainleve.BlowupTower Y l' W'}
+  {P : TauCeti.AlgebraicGeometry.BlowupTower X l W}
+    {Q : TauCeti.AlgebraicGeometry.BlowupTower Y l' W'}
   (hP : IsNodalBoundaryTower D (X ↘ (Spec (.of k))) (𝟙 X) P)
   (hQ : IsNodalBoundaryTower E (Y ↘ (Spec (.of k))) (𝟙 Y) Q)
   (p : W ≅ (alongBoundary (Φ.toricBoundaryIdeal k inferInstance).subschemeι
@@ -519,8 +520,8 @@ variable [(Φ.finiteFanScheme k).IsProjectiveOver k]
     (alongBoundary (Φ.toricBoundaryIdeal k inferInstance).subschemeι
       (fun j ↦ (s j).internalCenter k b (d j))).2.boundaryι.ker.support)
 
-local notation "a" => (Iso.inv p ≫ QPainleve.BlowupTower.toBase P)
-local notation "a'" => (Iso.inv q ≫ QPainleve.BlowupTower.toBase Q)
+local notation "a" => (Iso.inv p ≫ TauCeti.AlgebraicGeometry.BlowupTower.toBase P)
+local notation "a'" => (Iso.inv q ≫ TauCeti.AlgebraicGeometry.BlowupTower.toBase Q)
 
 local notation "ChargeKernel" => LinearMap.ker (rayChargeMap s)
 local notation "kD" =>
@@ -584,7 +585,7 @@ local notation "hJ[" c "]" => (fun j ↦ Ray.internalCenter_val k b (s j) (c j))
 omit [IsAlgClosed k] in
 /-- Transport the structural map and boundary support across an equality of tower presentations. -/
 theorem transport_boundaryPresentation {X Y : Scheme} [X.Over (Spec (.of k))] {D : X.IdealSheafData}
-    {length : ℕ} {P : QPainleve.BlowupTower X length Y}
+    {length : ℕ} {P : TauCeti.AlgebraicGeometry.BlowupTower X length Y}
     {U W : Σ Z, WithBoundary (Φ.toricBoundaryIdeal k inferInstance).subschemeι n Z}
     (h : U = W) (e : Y ≅ W.1)
     (he : e.inv ≫ P.toBase ≫ (X ↘ (Spec (.of k))) =
@@ -603,7 +604,7 @@ variable {c : Fin n → kˣ}
   {X Y : Scheme} [X.Over (Spec (.of k))] [X.IsProjectiveOver k] [IsIntegral X]
   [SmoothOfRelativeDimension 2 (X ↘ (Spec (.of k)))]
   [LinearMap.IsPerfPair (Chow.intersectionBilinForm k X)]
-  {D : X.IdealSheafData} {d : ℕ} {T : QPainleve.BlowupTower X d Y}
+  {D : X.IdealSheafData} {d : ℕ} {T : TauCeti.AlgebraicGeometry.BlowupTower X d Y}
   (hT : IsNodalBoundaryTower D (X ↘ (Spec (.of k))) (𝟙 X) T)
   (e : Y ≅ (alongBoundary (Φ.toricBoundaryIdeal k inferInstance).subschemeι
       (fun j ↦ (s j).internalCenter k b (c j))).1)

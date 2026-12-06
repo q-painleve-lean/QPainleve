@@ -24,7 +24,7 @@ The coordinates come from `exists_picardBoundaryOrthogonalEquivChargeKernel_symm
 
 public noncomputable section
 
-open AlgebraicGeometry CategoryTheory QPainleve.BlowupTower TopologicalSpace
+open AlgebraicGeometry CategoryTheory TauCeti.AlgebraicGeometry.BlowupTower TopologicalSpace
 open TauCeti.AlgebraicGeometry LineBundleClass Scheme.IdealSheafData
 
 namespace TauCeti.Toric.Fan
@@ -39,7 +39,9 @@ local notation "Pic(" S ")" => Additive (LineBundleClass S)
 
 section Presentation
 
-variable {X Y : Scheme} {D : X.IdealSheafData} {d : ℕ} {T : QPainleve.BlowupTower X d Y}
+variable {X Y : Scheme}
+    {D : X.IdealSheafData} {d : ℕ}
+    {T : TauCeti.AlgebraicGeometry.BlowupTower X d Y}
   (J : Fin n →
     {I : (Φ.toricBoundaryIdeal K inferInstance).subscheme.IdealSheafData // I.IsEffectiveCartier})
   (e : Y ≅ (alongBoundary (Φ.toricBoundaryIdeal K inferInstance).subschemeι J).1)
@@ -80,7 +82,7 @@ omit [IsAlgClosed K] in
 identification commutes with the two projections to that base. -/
 theorem isOver_toricBoundaryToBase {X Y Z : Scheme} [X.Over Z]
     [(Φ.finiteFanScheme K).Over Z]
-    {D : X.IdealSheafData} {d : ℕ} {T : QPainleve.BlowupTower X d Y}
+    {D : X.IdealSheafData} {d : ℕ} {T : TauCeti.AlgebraicGeometry.BlowupTower X d Y}
     (J : Fin n → {I : (Dtor).subscheme.IdealSheafData // I.IsEffectiveCartier})
     (e : Y ≅ (alongBoundary (subschemeι Dtor) J).1)
     (he : e.inv ≫ T.toBase ≫ (X ↘ Z) =
@@ -158,7 +160,9 @@ variable [(Φ.finiteFanScheme K).IsProjectiveOver K]
   [SmoothOfRelativeDimension 2 (X₁ ↘ Spec (.of K))]
   [LinearMap.IsPerfPair (Chow.intersectionBilinForm K X₁)]
   {D₀ : X₀.IdealSheafData} {D₁ : X₁.IdealSheafData}
-  {d₀ d₁ : ℕ} {T₀ : QPainleve.BlowupTower X₀ d₀ Y₀} {T₁ : QPainleve.BlowupTower X₁ d₁ Y₁}
+  {d₀ d₁ : ℕ}
+    {T₀ : TauCeti.AlgebraicGeometry.BlowupTower X₀ d₀ Y₀}
+    {T₁ : TauCeti.AlgebraicGeometry.BlowupTower X₁ d₁ Y₁}
   (hT₀ : IsNodalBoundaryTower D₀ (X₀ ↘ Spec (.of K)) (𝟙 X₀) T₀)
   (hT₁ : IsNodalBoundaryTower D₁ (X₁ ↘ Spec (.of K)) (𝟙 X₁) T₁)
   (e₀ : Y₀ ≅ (alongBoundary (Φ.toricBoundaryIdeal K inferInstance).subschemeι

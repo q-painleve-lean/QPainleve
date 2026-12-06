@@ -26,7 +26,7 @@ This is the corner blowup construction used in [Gross, Hacking and Keel,
 
 public section
 
-open AlgebraicGeometry CategoryTheory Limits QPainleve QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory Limits QPainleve TauCeti.AlgebraicGeometry.BlowupTower
 open TauCeti.AlgebraicGeometry Scheme.IdealSheafData
 
 namespace TauCeti.Toric.Fan

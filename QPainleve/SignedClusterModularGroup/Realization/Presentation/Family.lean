@@ -27,7 +27,7 @@ with `CompleteToricPresentation.exists_nodal_model_of_same_contracted_rays`.
 public section
 
 open AlgebraicGeometry CategoryTheory Multiplicative
-open QPainleve.BlowupTower QPainleve.CharacterTorus
+open TauCeti.AlgebraicGeometry.BlowupTower QPainleve.CharacterTorus
 open TauCeti.AlgebraicGeometry TauCeti.Toric
 open Scheme Scheme.IdealSheafData
 

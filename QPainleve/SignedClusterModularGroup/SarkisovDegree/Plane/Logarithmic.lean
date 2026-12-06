@@ -32,7 +32,9 @@ open AlgebraicGeometry CategoryTheory Module
 open TauCeti.AlgebraicGeometry LineBundleClass Scheme.IdealSheafData TauCeti.SymmetricAlgebra
 open TauCeti.Toric
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable (k₀ : Type) [Field k₀] [IsAlgClosed k₀]
 
@@ -209,4 +211,4 @@ theorem exists_sarkisov_decrease_of_logarithmic_plane_vertex
     Fan.isProjectiveOver_projectivePlane_vertex_starSubdivision k₀ d hi a,
     hq, hrat, hqPole, hUPole, hg', hbir', h₁, h₂, h₃, hlt hδ hhigh⟩
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

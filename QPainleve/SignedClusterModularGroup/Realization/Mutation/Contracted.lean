@@ -27,7 +27,7 @@ public section
 
 open AlgebraicGeometry CategoryTheory Multiplicative PointedCone
 open Module (Basis)
-open QPainleve.BlowupTower QPainleve.CharacterTorus QPainleve.Cluster
+open TauCeti.AlgebraicGeometry.BlowupTower QPainleve.CharacterTorus QPainleve.Cluster
 open TauCeti TauCeti.AlgebraicGeometry TauCeti.Toric TauCeti.Toric.Fan
 open Scheme Scheme.PartialMap
 

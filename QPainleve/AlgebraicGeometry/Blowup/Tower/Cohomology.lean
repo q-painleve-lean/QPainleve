@@ -30,7 +30,9 @@ open AlgebraicGeometry.Scheme.Modules TauCeti.AlgebraicGeometry.Scheme.Modules
 
 universe u
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable {X Y W : Scheme.{u}} {m n : ℕ}
 variable (k : Type u) [Field k] [PerfectField k]
@@ -155,4 +157,4 @@ theorem eulerCharBelow_trivial_eq_of_common_resolution
     obtain ⟨e⟩ := hT.nonempty_cohomologyTrivialLinearEquiv_of_common_resolution k hU i
     simp only [eulerCharBelow_succ, ih, e.finrank_eq]
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

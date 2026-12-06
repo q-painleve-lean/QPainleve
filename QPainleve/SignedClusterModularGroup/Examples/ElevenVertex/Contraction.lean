@@ -58,7 +58,7 @@ and its ordered branches retain the orientation of the original boundary.
 public noncomputable section
 
 open AlgebraicGeometry CategoryTheory Module TopologicalSpace
-open QPainleve.BlowupTower Scheme.IdealSheafData TauCeti.AlgebraicGeometry
+open TauCeti.AlgebraicGeometry.BlowupTower Scheme.IdealSheafData TauCeti.AlgebraicGeometry
 open TauCeti.Toric TauCeti.Toric.Fan LineBundleClass
 
 namespace QPainleve.ElevenVertex

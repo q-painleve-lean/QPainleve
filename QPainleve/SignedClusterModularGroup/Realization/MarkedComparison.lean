@@ -28,7 +28,9 @@ map may have arbitrary rank.
 public noncomputable section
 
 open AlgebraicGeometry CategoryTheory DihedralGroup Multiplicative
-open TauCeti TauCeti.AlgebraicGeometry TauCeti.Toric QPainleve.BlowupTower DiagonalizableGroup
+open TauCeti TauCeti.AlgebraicGeometry TauCeti.Toric
+open TauCeti.AlgebraicGeometry.BlowupTower
+open DiagonalizableGroup
 open Scheme Scheme.IdealSheafData TopologicalSpace
 
 namespace QPainleve.SignedClusterModularGroup

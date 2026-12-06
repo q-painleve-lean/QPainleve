@@ -35,7 +35,9 @@ open Fan (LogarithmicProjection)
 open Fan.LogarithmicProjection
 open scoped Sarkisov
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable (k₀ : Type) [Field k₀] [IsAlgClosed k₀]
 
@@ -154,4 +156,4 @@ theorem exists_sarkisov_path_decrease_of_hirzebruch_corner_or_section
     exact ⟨q, _, p, _, d, t, ht, Z, U, hU, k, hcenter, hfirst, hq, eq_of_heq hBh,
       hproj, Or.inl hlen, hg', hbir', hpole', hdegree, horders, hlt hq⟩
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

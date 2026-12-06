@@ -106,7 +106,8 @@ theorem realIntersectionBilinForm_realPrimeDivisorClass_pos
   let : ∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x) :=
     (f).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
   rw [realIntersectionBilinForm_one_tmul_realPrimeDivisorClass]
-  exact_mod_cast classIntersectionNumber_primeDivisorClass_pos_of_isAmple k hX ha p
+  rw [classIntersectionNumber_comm]
+  exact_mod_cast classIntersectionNumber_primeDivisorClass_pos_of_isAmple k hX p ha
 
 /-- A prime curve of nonnegative self-intersection lies in the closure of the
 positive component selected by any ample class. -/

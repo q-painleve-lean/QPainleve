@@ -28,7 +28,8 @@ formula for pullback from [Gross, Hacking and Keel, §3.1][GHK].
 
 public section
 
-open AlgebraicGeometry CategoryTheory Multiplicative PointedCone QPainleve QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory Multiplicative PointedCone QPainleve
+open TauCeti.AlgebraicGeometry.BlowupTower
 open TauCeti.AlgebraicGeometry
 
 namespace TauCeti.Toric.Fan.IsSubdivision

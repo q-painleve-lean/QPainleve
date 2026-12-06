@@ -41,7 +41,7 @@ public section
 
 open AlgebraicGeometry CategoryTheory TopologicalSpace
 open AlgebraicGeometry.Scheme.IdealSheafData
-open QPainleve QPainleve.BlowupTower
+open QPainleve TauCeti.AlgebraicGeometry.BlowupTower
 
 universe u
 

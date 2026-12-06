@@ -34,7 +34,9 @@ open Scheme.IdealSheafData.IsEffectiveCartier (toInvertibleSheaf)
 
 universe u
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable {k : Type u} [Field k] {X Y : Scheme.{u}} {n : ℕ}
   {T : BlowupTower X n Y} [X.Over (Spec (.of k))] [IsIntegral X]
@@ -167,4 +169,4 @@ theorem eq_of_intersection_lt_two_mul_baseOrder_of_logarithmic_tower
   have hbound := (Finset.add_le_sum (fun i _ ↦ hm i) hj' hl' hne).trans hsum
   omega
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

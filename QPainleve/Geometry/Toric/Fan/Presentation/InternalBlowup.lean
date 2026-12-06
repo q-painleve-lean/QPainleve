@@ -35,7 +35,7 @@ a ruled elementary transformation that blows up a node and contracts the old fib
 public section
 
 open AlgebraicGeometry CategoryTheory Limits
-open QPainleve QPainleve.BlowupTower TauCeti.AlgebraicGeometry Scheme.IdealSheafData
+open QPainleve TauCeti.AlgebraicGeometry.BlowupTower TauCeti.AlgebraicGeometry Scheme.IdealSheafData
 
 namespace TauCeti.Toric.Fan
 
@@ -86,7 +86,7 @@ private theorem exists_center_of_internalBlowup
     simpa only [Set.image_singleton] using e.inv.isClosedMap _ hq
   have hdloc : IsIso (d.stalkMap z) := by
     rw [Scheme.Hom.stalkMap_comp]
-    have hq' : e.hom z = q := by simp [z, ← Scheme.Hom.comp_apply]
+    have hq' : e.hom z = q := by simp [z]
     have hgIso : IsIso (g.stalkMap (e.hom z)) := g.isIso_stalkMap_of_mem_isoLocus
       (by rwa [hq', hqd])
     have heIso : IsIso (e.hom.stalkMap z) :=

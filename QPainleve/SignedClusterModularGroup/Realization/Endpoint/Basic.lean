@@ -27,7 +27,7 @@ The descent uses `Fan.exists_iso_of_matching_toric_models_of_latticeEquiv`.
 public section
 
 open AlgebraicGeometry CategoryTheory DihedralGroup Multiplicative
-open QPainleve.BlowupTower TauCeti TauCeti.AlgebraicGeometry TauCeti.Toric
+open TauCeti.AlgebraicGeometry.BlowupTower TauCeti TauCeti.AlgebraicGeometry TauCeti.Toric
 open Scheme.IdealSheafData LineBundleClass
 
 namespace QPainleve.SignedClusterModularGroup.ContractedToricFiber

@@ -23,7 +23,7 @@ determines the ranks and bounds the index of the charge lattice.
 public section
 
 open AlgebraicGeometry CategoryTheory Module Multiplicative
-open QPainleve.BlowupTower TauCeti TauCeti.AlgebraicGeometry TauCeti.Toric
+open TauCeti.AlgebraicGeometry.BlowupTower TauCeti TauCeti.AlgebraicGeometry TauCeti.Toric
 open Scheme.IdealSheafData LineBundleClass TauCeti.Toric.Fan
 
 namespace QPainleve.SignedClusterModularGroup.ContractedToricFiber

@@ -28,7 +28,9 @@ open AlgebraicGeometry.Scheme.Modules TauCeti.AlgebraicGeometry.Scheme.Modules L
 
 universe u
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable {X Y : Scheme.{u}} {n : ℕ} (k : Type u) [Field k] [PerfectField k]
   [X.Over (Spec (.of k))]
@@ -135,4 +137,4 @@ theorem nonempty_cohomologyTwoLinearEquiv_picardHom
     Nonempty (Cohomology L.obj 2 ≃ₗ[k] Cohomology M.obj 2) :=
   nonempty_cohomologyTwoLinearEquiv_picardHom_of_comp k hT L b hb _ rfl M hM
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

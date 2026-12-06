@@ -33,7 +33,9 @@ open Scheme.IdealSheafData (blowupIso)
 
 universe u
 
-namespace QPainleve.BlowupTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower
+
+open QPainleve
 
 /-- An ordered blowup tower equipped with a closed embedding of a fixed boundary over the original
 embedding `i`. -/
@@ -341,4 +343,4 @@ theorem IsLift.alongBoundary {i : D ⟶ X} {i' : D' ⟶ X'}
       T.boundaryι_snoc_blowupIso_hom C.val f d hb C'.val hlast C.property C'.property⟩
 
 end
-end QPainleve.BlowupTower
+end TauCeti.AlgebraicGeometry.BlowupTower

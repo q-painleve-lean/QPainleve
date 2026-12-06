@@ -31,7 +31,7 @@ public noncomputable section
 
 open AlgebraicGeometry CategoryTheory Multiplicative PointedCone Quiver
 open Module (Basis)
-open QPainleve.BlowupTower QPainleve.CharacterTorus QPainleve.Cluster
+open TauCeti.AlgebraicGeometry.BlowupTower QPainleve.CharacterTorus QPainleve.Cluster
 open TauCeti TauCeti.AlgebraicGeometry TauCeti.Toric TauCeti.Toric.Fan
 open Scheme Scheme.PartialMap
 

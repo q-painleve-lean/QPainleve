@@ -25,7 +25,9 @@ elementary transformation in [Lutz, Proposition 8.11][HKL].
 public section
 
 open AlgebraicGeometry CategoryTheory Module PointedCone
-open QPainleve QPainleve.BlowupTower TauCeti.AlgebraicGeometry TauCeti.SymmetricAlgebra
+open QPainleve
+open TauCeti.AlgebraicGeometry.BlowupTower
+open TauCeti.AlgebraicGeometry TauCeti.SymmetricAlgebra
 open LineBundleClass Scheme.IdealSheafData
 
 namespace TauCeti.Toric.Fan

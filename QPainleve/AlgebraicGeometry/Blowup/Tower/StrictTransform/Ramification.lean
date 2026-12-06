@@ -24,7 +24,9 @@ open TauCeti.AlgebraicGeometry Scheme.IdealSheafData
 
 universe u
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable {k : Type u} [Field k] {X Y : Scheme.{u}} {n : ℕ}
   {T : BlowupTower X n Y} [X.Over (Spec (.of k))] [IsIntegral X]
@@ -103,4 +105,4 @@ theorem strictTransform_mul_ramification_le_totalTransform (hT : IsClosedPointTo
         rw [← hstep, ← comap_mul]
         exact comap_mono _ ih
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

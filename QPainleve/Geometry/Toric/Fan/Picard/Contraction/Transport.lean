@@ -27,7 +27,7 @@ proof of Theorem 1.8](https://arxiv.org/html/1211.6367v5#S2).
 
 public section
 
-open AlgebraicGeometry CategoryTheory QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory TauCeti.AlgebraicGeometry.BlowupTower
 open QPainleve (canonicalBundle BlowupTower)
 open TauCeti.AlgebraicGeometry LineBundleClass Scheme.IdealSheafData
 open scoped TensorProduct

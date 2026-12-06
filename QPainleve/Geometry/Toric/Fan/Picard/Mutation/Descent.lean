@@ -26,7 +26,7 @@ the marked Picard calculation of Gross, Hacking and Keel,
 public noncomputable section
 
 open AlgebraicGeometry CategoryTheory Module PointedCone
-open QPainleve QPainleve.BlowupTower TauCeti.AlgebraicGeometry LineBundleClass
+open QPainleve TauCeti.AlgebraicGeometry.BlowupTower TauCeti.AlgebraicGeometry LineBundleClass
 
 namespace TauCeti.Toric.Fan
 

@@ -38,7 +38,9 @@ open AlgebraicGeometry CategoryTheory Module PointedCone
 open TauCeti.AlgebraicGeometry LineBundleClass TauCeti.SymmetricAlgebra
 open TauCeti.Toric
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable (k₀ : Type) [Field k₀] [IsAlgClosed k₀]
 
@@ -293,4 +295,4 @@ theorem exists_sarkisov_link_of_logarithmic_smooth_section
   rw [hβ', horders']
   exact section_baseOrder_sum_and_bidegree j x.2 β hβpos hm
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

@@ -25,7 +25,9 @@ open Scheme.IdealSheafData
 
 universe u
 
-namespace QPainleve.BlowupTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower
+
+open QPainleve
 
 variable {X X' Y Y' : Scheme.{u}} {m : ℕ} {T : BlowupTower X m Y}
   {T' : BlowupTower X' m Y'} {e : X ≅ X'} {g : Y ≅ Y'}
@@ -76,4 +78,4 @@ theorem IsLift.strictTransformCoefficients_eq (h : IsLift e T T' g)
       · simpa only [IsClosedPointTower.strictTransformCoefficients_snoc_castSucc] using
           ih hq hprefix hprefix' l
 
-end QPainleve.BlowupTower
+end TauCeti.AlgebraicGeometry.BlowupTower

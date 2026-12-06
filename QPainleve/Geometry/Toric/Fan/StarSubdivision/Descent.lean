@@ -46,7 +46,7 @@ public noncomputable section
 
 open Module TopologicalSpace
 open AlgebraicGeometry CategoryTheory TauCeti.AlgebraicGeometry Scheme.IdealSheafData
-open LineBundleClass QPainleve QPainleve.BlowupTower
+open LineBundleClass QPainleve TauCeti.AlgebraicGeometry.BlowupTower
 
 namespace TauCeti.Toric.Fan
 

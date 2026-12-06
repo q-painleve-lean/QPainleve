@@ -34,7 +34,9 @@ open Scheme.IdealSheafData
 
 universe u
 
-namespace QPainleve.BlowupTower.IsNodalBoundaryTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsNodalBoundaryTower
+
+open QPainleve
 
 variable {k : Type u} [Field k] {X Y : Scheme.{u}}
   {s : X ⟶ Spec (.of k)} [SmoothOfRelativeDimension 2 s]
@@ -160,4 +162,4 @@ theorem exceptional_divisors_eq_of_totalTransform_eq {X' W : Scheme.{u}}
   exact Iff.of_eq (congrArg (fun J : Y.IdealSheafData ↦ 2 ≤ J.stalkOrder x) h) |>.trans
     (by rw [stalkOrder_comap_of_isIso_stalkMap])
 
-end QPainleve.BlowupTower.IsNodalBoundaryTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsNodalBoundaryTower

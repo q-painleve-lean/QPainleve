@@ -31,7 +31,9 @@ open AlgebraicGeometry CategoryTheory Module
 open TauCeti.AlgebraicGeometry LineBundleClass TauCeti.SymmetricAlgebra
 open TauCeti.Toric
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable (K : Type) [Field K] [IsAlgClosed K]
 
@@ -116,4 +118,4 @@ theorem rulingExchange_bidegree_lt_of_no_high_multiplicity
     apply Or.inl
     omega
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

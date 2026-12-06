@@ -27,7 +27,9 @@ open TauCeti.SymmetricAlgebra LineBundleClass
 
 universe u
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable {k : Type u} [Field k] [PerfectField k] {X Y : Scheme.{u}} {n : ℕ}
   {T : BlowupTower X n Y} [X.Over (Spec (.of k))] [X.IsProjectiveOver k] [IsIntegral X]
@@ -66,4 +68,4 @@ theorem exists_first_max_base_order_on_strict_transform (hT : IsClosedPointTower
   rw [horder l, horder i]
   exact Int.ofNat_lt.mpr (hleast l hl hlC)
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

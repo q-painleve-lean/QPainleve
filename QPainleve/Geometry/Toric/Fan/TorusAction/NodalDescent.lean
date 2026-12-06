@@ -25,7 +25,7 @@ Keel, Proposition 2.6](https://arxiv.org/html/1211.6367v5#S2).
 public noncomputable section
 
 open AlgebraicGeometry CategoryTheory Multiplicative TopologicalSpace
-open QPainleve QPainleve.BlowupTower TauCeti.AlgebraicGeometry
+open QPainleve TauCeti.AlgebraicGeometry.BlowupTower TauCeti.AlgebraicGeometry
 open Scheme.IdealSheafData LineBundleClass
 
 namespace TauCeti.Toric.Fan

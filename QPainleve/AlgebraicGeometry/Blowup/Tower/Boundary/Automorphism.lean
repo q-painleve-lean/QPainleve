@@ -34,7 +34,9 @@ open Scheme.IdealSheafData
 
 universe u
 
-namespace QPainleve.BlowupTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower
+
+open QPainleve
 
 variable {k : Type u} [Field k] [PerfectField k]
   {X Y : Scheme.{u}} {n : ℕ} {T : BlowupTower X n Y}
@@ -82,4 +84,4 @@ theorem existsUnique_isLift_over_fixing_boundary_of_picard_trivial
     fun a ha ↦ huniq a ⟨ha.1, ha.2.1, ha.2.2.1⟩⟩
 
 end IsClosedPointTower
-end QPainleve.BlowupTower
+end TauCeti.AlgebraicGeometry.BlowupTower

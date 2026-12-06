@@ -19,7 +19,8 @@ against any earlier bidegree with at least the same primary degree.
 
 public section
 
-open AlgebraicGeometry CategoryTheory Module PointedCone QPainleve QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory Module PointedCone QPainleve
+open TauCeti.AlgebraicGeometry.BlowupTower
 open TauCeti.AlgebraicGeometry LineBundleClass TauCeti.SymmetricAlgebra
 
 namespace TauCeti.Toric.Fan.LogarithmicProjection

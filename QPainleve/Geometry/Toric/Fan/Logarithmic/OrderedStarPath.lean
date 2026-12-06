@@ -30,7 +30,7 @@ This applies to the toric portions of the resolved factorization in [Lutz, Theor
 
 public section
 
-open AlgebraicGeometry CategoryTheory QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory TauCeti.AlgebraicGeometry.BlowupTower
 open TauCeti.AlgebraicGeometry
 
 namespace TauCeti.Toric.Fan.LogarithmicProjection

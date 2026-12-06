@@ -31,7 +31,8 @@ For ordered toric presentations and refinements by boundary nodes, see
 public section
 
 open AlgebraicGeometry CategoryTheory Multiplicative
-open QPainleve.BlowupTower TauCeti TauCeti.AlgebraicGeometry TauCeti.Toric TauCeti.Toric.Fan
+open TauCeti.AlgebraicGeometry.BlowupTower
+open TauCeti TauCeti.AlgebraicGeometry TauCeti.Toric TauCeti.Toric.Fan
 open Scheme.IdealSheafData
 
 namespace QPainleve.SignedClusterModularGroup.ContractedToricFiber

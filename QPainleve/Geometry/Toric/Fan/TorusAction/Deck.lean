@@ -24,7 +24,7 @@ function-field translation criterion to the ordered lift and descent used in
 
 public section
 
-open AlgebraicGeometry CategoryTheory Multiplicative QPainleve.BlowupTower TauCeti
+open AlgebraicGeometry CategoryTheory Multiplicative TauCeti.AlgebraicGeometry.BlowupTower TauCeti
 open TauCeti.AlgebraicGeometry Scheme.IdealSheafData
 open Scheme.RationalMap
 
@@ -45,7 +45,7 @@ local notation "ι" => WithBoundary.boundaryι (Sigma.snd M)
 
 variable {X Y : Scheme} [X.Over (Spec (.of k₀))] [IsIntegral X]
   [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k₀))]
-  {m : ℕ} {T : QPainleve.BlowupTower X m Y}
+  {m : ℕ} {T : TauCeti.AlgebraicGeometry.BlowupTower X m Y}
   (e : Y ≅ (internalBlowupTower k₀ b s (fun j ↦ c (ofAdd (Pi.single j 1)))).1)
 
 local notation "p" => e.inv ≫ T.toBase

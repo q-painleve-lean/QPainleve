@@ -29,7 +29,7 @@ as in [Lutz, Theorem 8.4][HKL].
 public section
 
 open AlgebraicGeometry CategoryTheory PointedCone
-open QPainleve.BlowupTower TauCeti.AlgebraicGeometry
+open TauCeti.AlgebraicGeometry.BlowupTower TauCeti.AlgebraicGeometry
 open Scheme.IdealSheafData LineBundleClass
 
 namespace TauCeti.Toric.Fan.LogarithmicProjection
@@ -42,7 +42,8 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 local notation "S" => Spec (CommRingCat.of K)
 local notation "X[" Φ "]" => Fan.finiteFanScheme K Φ
 local notation "π[" H "]" => FanHom.finiteFanSchemeHom K (IsSubdivision.toFanHom H)
-local notation "base[" A "]" => QPainleve.BlowupTower.toBase (WithBoundary.toTower (Sigma.snd A))
+local notation "base[" A "]" =>
+  TauCeti.AlgebraicGeometry.BlowupTower.toBase (WithBoundary.toTower (Sigma.snd A))
 
 variable {Z : Scheme} [Z.Over (Spec (.of K))] [PreirreducibleSpace Z]
   [SmoothOfRelativeDimension 2 (Z ↘ Spec (.of K))] {P : Z.IdealSheafData}

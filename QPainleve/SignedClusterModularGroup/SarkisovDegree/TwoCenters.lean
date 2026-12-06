@@ -38,7 +38,9 @@ open AlgebraicGeometry CategoryTheory Module PointedCone TauCeti.Toric
 open TauCeti.AlgebraicGeometry LineBundleClass TauCeti.SymmetricAlgebra
 open Scheme.IdealSheafData
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable (k₀ : Type) [Field k₀] [IsAlgClosed k₀]
 
@@ -436,4 +438,4 @@ theorem exists_quadric_resolution_of_two_smooth_centers
     simpa only [y, g', Iso.trans_inv, Category.assoc, Fin.natAdd_succAbove_natAdd, hmrest] using
       h₂rest (u.natAdd 1)
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

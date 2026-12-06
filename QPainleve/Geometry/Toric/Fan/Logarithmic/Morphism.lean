@@ -35,7 +35,7 @@ comparison used in Lutz's appendix to Hacking and Keating,
 
 public section
 
-open AlgebraicGeometry CategoryTheory Multiplicative QPainleve QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory Multiplicative QPainleve TauCeti.AlgebraicGeometry.BlowupTower
 open TauCeti.AlgebraicGeometry Scheme.IdealSheafData
 
 namespace TauCeti.Toric.Fan

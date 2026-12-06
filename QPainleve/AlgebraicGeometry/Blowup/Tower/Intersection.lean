@@ -45,7 +45,9 @@ open scoped BigOperators
 
 universe u
 
-namespace QPainleve.BlowupTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower
+
+open QPainleve
 
 variable {X Y : Scheme.{u}} {n : ℕ} {T : BlowupTower X n Y}
 variable (k : Type u) [Field k] [X.Over (Spec (.of k))]
@@ -375,4 +377,4 @@ theorem classIntersectionNumber_canonicalBundle [IsAlgClosed k] [IsIntegral X]
   simpa only [toMul_ofMul, Finset.sum_const,
     Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one] using h
 
-end QPainleve.BlowupTower
+end TauCeti.AlgebraicGeometry.BlowupTower

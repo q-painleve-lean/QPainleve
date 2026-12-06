@@ -29,10 +29,10 @@ This is the toric link in Lemma 8.9 and Proposition 8.11 of
 public noncomputable section
 
 open AlgebraicGeometry CategoryTheory Module PointedCone
-open QPainleve QPainleve.BlowupTower
+open QPainleve TauCeti.AlgebraicGeometry.BlowupTower
 open TauCeti.AlgebraicGeometry LineBundleClass Scheme.IdealSheafData
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
 
 open TauCeti.Toric
 
@@ -172,4 +172,4 @@ theorem first_center_of_toric_link
   refine ⟨v.inv (hT.baseCenter k), ?_, hretained k⟩
   simp only [← hv, Scheme.Hom.comp_apply, Scheme.inv_hom_apply]
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

@@ -36,7 +36,9 @@ open LineBundleClass
 
 universe u
 
-namespace QPainleve.BlowupTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower
+
+open QPainleve
 
 local notation "Pic(" S ")" => Additive (LineBundleClass S)
 
@@ -149,4 +151,4 @@ theorem finrank_picard_add_canonical_square_of_common_resolution
 
 end AlgebraicallyClosed
 
-end QPainleve.BlowupTower
+end TauCeti.AlgebraicGeometry.BlowupTower

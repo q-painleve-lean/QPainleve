@@ -22,7 +22,7 @@ aligns the corresponding blowup centers.
 
 public noncomputable section
 
-open AlgebraicGeometry CategoryTheory Multiplicative QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory Multiplicative TauCeti.AlgebraicGeometry.BlowupTower
 open TauCeti.AlgebraicGeometry
 
 namespace TauCeti.Toric.Fan
@@ -59,8 +59,8 @@ private theorem existsUnique_character_scale_of_eq_scaled_characters
       f.functionFieldMap (χ₀ a) =
         algebraMap K W.functionField (χ a : K) * g.functionFieldMap (χ₀ a) := by
   let e := (b.detDualEquiv.trans (addMonoidHomLequivInt ℤ).symm).toAddEquiv.toMultiplicative
-  let F := (Units.map f.functionFieldMap.hom.toMonoidHom).comp (χ₀).toHomUnits
-  let G := (Units.map g.functionFieldMap.hom.toMonoidHom).comp (χ₀).toHomUnits
+  let F := (Units.map f.functionFieldMap.hom.toMonoidHom).comp χ₀
+  let G := (Units.map g.functionFieldMap.hom.toMonoidHom).comp χ₀
   let r := F / G
   let ι := Units.map (algebraMap K W.functionField).toMonoidHom
   let H := (rayChargeMap s).range.toAddSubgroup.toSubgroup
@@ -100,7 +100,7 @@ private theorem existsUnique_character_scale_of_eq_scaled_characters
     intro a
     rw [MonoidHom.div_apply, eq_div_iff_mul_eq', Units.ext_iff]
     simp only [ι, F, G, Units.val_mul, MonoidHom.comp_apply, Units.coe_map,
-      RingHom.toMonoidHom_eq_coe, MonoidHom.coe_toHomUnits]
+      RingHom.toMonoidHom_eq_coe]
     exact eq_comm
   exact ⟨χ, (hiff χ).mp hχ, fun ψ hψ ↦ huniq ψ ((hiff ψ).mpr hψ)⟩
 
@@ -147,7 +147,7 @@ theorem existsUnique_comp_torusTranslation_of_eq_scaled_characters
   apply Units.ext
   apply (algebraMap K W.functionField).injective
   apply mul_right_cancel₀
-    ((Group.isUnit (m j)).map χ₀ |>.map g.functionFieldMap.hom).ne_zero
+    ((map_ne_zero g.functionFieldMap.hom).2 (χ₀ (m j)).ne_zero)
   simpa only [map_mul, Units.val_mul, f.functionFieldMap_algebraMap K,
     g.functionFieldMap_algebraMap K, hχ, _root_.mul_assoc] using h j
 
@@ -157,7 +157,7 @@ variable [IsAlgClosed K]
 
 local notation "Y" c:arg => Sigma.fst (internalBlowupTower K b s c)
 local notation "T" c:arg => WithBoundary.toTower (Sigma.snd (internalBlowupTower K b s c))
-local notation "π" c:arg => QPainleve.BlowupTower.toBase (T c)
+local notation "π" c:arg => TauCeti.AlgebraicGeometry.BlowupTower.toBase (T c)
 
 /-- Two dominant morphisms into ordered toric blowup models with equal scaled
 charge evaluations differ by the lift of a unique torus translation. -/

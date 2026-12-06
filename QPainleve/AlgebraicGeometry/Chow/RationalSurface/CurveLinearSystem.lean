@@ -118,7 +118,8 @@ private theorem canonical_negative_component_is_rational
       omega
     have hdegree : N(H,K * (K * P(p))⁻¹) < 0 := by
       rw [mul_inv_rev, mul_comm K, mul_assoc, inv_mul_cancel, mul_one]
-      have hpos := classIntersectionNumber_primeDivisorClass_pos_of_isAmple k dim₂ hH p
+      have hpos := classIntersectionNumber_primeDivisorClass_pos_of_isAmple k dim₂ p hH
+      rw [classIntersectionNumber_comm (P(p))] at hpos
       have h := map_neg (B (Additive.ofMul H)) (Additive.ofMul (P(p)))
       have hInv : N(H,(P(p))⁻¹) = -N(H,P(p)) := by
         simpa only [← ofMul_inv, classIntersectionForm_apply, toMul_ofMul] using h
@@ -182,10 +183,12 @@ private theorem eq_ofPoint_of_minimal_rational_curve
   -- A nonzero remainder would make the component's ample degree strictly smaller.
   by_contra hne
   have hdegree := classIntersectionNumber_weilToLineBundleClassHom_pos_of_isAmple
-    k dim₂ hH hE (sub_ne_zero.mpr hne)
+    k dim₂ hE (sub_ne_zero.mpr hne) hH
+  rw [classIntersectionNumber_comm] at hdegree
   have hdegree' := congrArg (B (Additive.ofMul H)) hdecomp
   simp only [map_add, classIntersectionForm_apply, toMul_ofMul] at hdegree'
-  have hqdeg := classIntersectionNumber_primeDivisorClass_pos_of_isAmple k dim₂ hH q
+  have hqdeg := classIntersectionNumber_primeDivisorClass_pos_of_isAmple k dim₂ q hH
+  rw [classIntersectionNumber_comm (P(q))] at hqdeg
   have hsq := hbound q hqrat.1
   rw [classIntersectionNumber_comm (P(q)) (P(p))] at hsq
   apply hp.not_lt hqrat

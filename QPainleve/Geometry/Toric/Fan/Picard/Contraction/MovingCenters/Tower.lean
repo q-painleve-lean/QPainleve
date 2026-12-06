@@ -52,7 +52,9 @@ contraction through `Scheme.IdealSheafData.IsEffectiveCartier.exists_nodal_bound
 
 public noncomputable section
 
-open AlgebraicGeometry CategoryTheory Module QPainleve QPainleve.BlowupTower TopologicalSpace
+open AlgebraicGeometry CategoryTheory Module QPainleve
+open TauCeti.AlgebraicGeometry.BlowupTower
+open TopologicalSpace
 open TauCeti.AlgebraicGeometry Scheme.IdealSheafData LineBundleClass
 
 namespace TauCeti.Toric.Fan

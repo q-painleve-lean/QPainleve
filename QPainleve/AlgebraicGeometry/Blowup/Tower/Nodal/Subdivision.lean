@@ -38,7 +38,9 @@ open Scheme.IdealSheafData
 
 universe u v w
 
-namespace QPainleve.BlowupTower.IsNodalBoundaryTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsNodalBoundaryTower
+
+open QPainleve
 
 variable {k : Type u} [Field k] [IsSepClosed k] [PerfectField k] {X Y : Scheme.{u}}
 
@@ -256,4 +258,4 @@ theorem exists_isOrientedCycleSubdivision_nodalBoundaryTower_of_iso
   let : (boundaryMap(D,T.toBase)).IsOver S := hBover
   exact ⟨C, hcomp ▸ inferInstance, hcomp ▸ hsub.comp hB⟩
 
-end QPainleve.BlowupTower.IsNodalBoundaryTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsNodalBoundaryTower

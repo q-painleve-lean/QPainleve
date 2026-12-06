@@ -23,7 +23,7 @@ The comparison allows ordered towers with infinitely near centers.
 
 public section
 
-open AlgebraicGeometry CategoryTheory Multiplicative QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory Multiplicative TauCeti.AlgebraicGeometry.BlowupTower
 open TauCeti.AlgebraicGeometry LineBundleClass Scheme.IdealSheafData TauCeti.LaurentRing
 
 namespace TauCeti.Toric.Fan
@@ -43,7 +43,8 @@ variable {N N' V V' : Type} [AddCommGroup N] [AddCommGroup N']
   [LinearMap.IsPerfPair (Chow.intersectionBilinForm k₀ X)]
   [LinearMap.IsPerfPair (Chow.intersectionBilinForm k₀ X')]
   {D : X.IdealSheafData} {E : X'.IdealSheafData} {p q : ℕ}
-  {P : QPainleve.BlowupTower X p Y} {Q : QPainleve.BlowupTower X' q Y'}
+  {P : TauCeti.AlgebraicGeometry.BlowupTower X p Y}
+    {Q : TauCeti.AlgebraicGeometry.BlowupTower X' q Y'}
 
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "centers(" c ")" => (fun j : Fin n ↦ c (ofAdd (Pi.single j 1)))

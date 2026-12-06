@@ -29,7 +29,7 @@ for its secondary coordinate, as in [Lutz, Proposition 8.11][HKL].
 
 public noncomputable section
 
-open AlgebraicGeometry CategoryTheory Module QPainleve QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory Module QPainleve TauCeti.AlgebraicGeometry.BlowupTower
 open TauCeti.AlgebraicGeometry LineBundleClass TauCeti.SymmetricAlgebra
 open Scheme.IdealSheafData
 

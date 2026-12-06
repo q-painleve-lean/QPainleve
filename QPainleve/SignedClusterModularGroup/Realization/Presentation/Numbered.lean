@@ -33,7 +33,7 @@ and `Cluster.signedLoopPullbacksQsfMulEquiv`.
 
 public section
 
-open AlgebraicGeometry CategoryTheory QPainleve.Cluster QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory QPainleve.Cluster TauCeti.AlgebraicGeometry.BlowupTower
 open TauCeti TauCeti.AlgebraicGeometry TauCeti.Toric
 open QPainleve.CharacterTorus Scheme.IdealSheafData LineBundleClass LinearMap
 

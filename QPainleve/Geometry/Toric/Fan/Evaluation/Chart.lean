@@ -11,6 +11,7 @@ public import QPainleve.Geometry.Toric.Fan.Evaluation.Contraction
 import QPainleve.Algebra.MonoidAlgebra.MonomialEquiv
 import QPainleve.AlgebraicGeometry.RationalMap.Composition.Basic
 import QPainleve.AlgebraicGeometry.RationalMap.PartialIso
+import QPainleve.AlgebraicGeometry.Scheme.FunctionField
 import QPainleve.Geometry.Toric.DeterminantCharacters
 
 /-!
@@ -24,7 +25,7 @@ its center parameter. The formula uses the specified contraction.
 
 public noncomputable section
 
-open AlgebraicGeometry CategoryTheory Multiplicative QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory Multiplicative TauCeti.AlgebraicGeometry.BlowupTower
 open TauCeti.AlgebraicGeometry TauCeti.LaurentRing QPainleve.Toric
 open QPainleve.CharacterTorus
 
@@ -79,7 +80,8 @@ private theorem denseTorusChart_comp_xEvaluation :
       Scheme.Hom.functionFieldAlgHom_apply,
       scaledCharge_X, AlgEquiv.toAlgHom_apply, denseTorusCoordinateRingEquivDet_single,
       denseTorusDualEquiv_symm_apply]
-    rw [← Φ.zeroConeChartι_def K hbot, Φ.functionFieldMap_zeroConeChartι_character K]
+    rw [← Scheme.Hom.functionFieldMap_congr (Φ.zeroConeChartι_def K hbot),
+      Φ.functionFieldMap_zeroConeChartι_character K]
     change algebraMap K (T).functionField _ * algebraMap R (T).functionField _ =
       algebraMap R (T).functionField _
     rw [IsScalarTower.algebraMap_apply K R, ← map_mul]

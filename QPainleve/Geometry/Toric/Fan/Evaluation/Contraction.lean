@@ -23,7 +23,7 @@ to a common dominant model.
 
 public noncomputable section
 
-open AlgebraicGeometry CategoryTheory Multiplicative QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory Multiplicative TauCeti.AlgebraicGeometry.BlowupTower
 open TauCeti.AlgebraicGeometry TauCeti.LaurentRing
 
 namespace TauCeti.Toric.Fan
@@ -80,7 +80,7 @@ theorem contractedXEvaluation_isOver (f : X ⟶ S)
       (F ↘ S) (Spec.algebraMap K L))
   apply Scheme.RationalMap.isOver_iff.mpr
   apply Scheme.RationalMap.comp_left_injective p.toRationalMap
-  simpa only [Scheme.RationalMap.comp_compHom, comp_contractedXEvaluation,
+  simpa only [← Scheme.RationalMap.comp_compHom, comp_contractedXEvaluation,
     Scheme.RationalMap.comp_toRationalMap, Scheme.Hom.toRationalMap_compHom,
     finiteFanScheme_over K, hf] using
     congrArg ((π c).toRationalMap.comp ·) hbase
@@ -144,8 +144,8 @@ theorem comp_contractedXEvaluation_of_common_model
       simp only [← Scheme.Hom.toRationalMap_compHom, ← comp_toRationalMap,
         comp_assoc, comp_contractedXEvaluation]
     _ = _ := by
-      rw [h, comp_compHom]
-      simp only [← Scheme.Hom.toRationalMap_compHom, ← comp_toRationalMap,
+      rw [h]
+      simp only [← comp_compHom, ← Scheme.Hom.toRationalMap_compHom, ← comp_toRationalMap,
         comp_assoc, comp_contractedXEvaluation]
 
 end TauCeti.Toric.Fan

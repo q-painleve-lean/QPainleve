@@ -28,7 +28,7 @@ in the proof of [Gross, Hacking and Keel, Theorem 1.8][GHK].
 
 public section
 
-open AlgebraicGeometry CategoryTheory Module QPainleve QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory Module QPainleve TauCeti.AlgebraicGeometry.BlowupTower
 open TauCeti.AlgebraicGeometry Scheme.IdealSheafData LineBundleClass
 
 namespace TauCeti.Toric.Fan

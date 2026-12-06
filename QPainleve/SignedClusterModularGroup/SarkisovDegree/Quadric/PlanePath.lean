@@ -30,7 +30,9 @@ open TauCeti.AlgebraicGeometry LineBundleClass TauCeti.SymmetricAlgebra TauCeti.
 open Scheme.IdealSheafData Fan Fan.LogarithmicProjection
 open scoped Sarkisov
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable (k₀ : Type) [Field k₀] [IsAlgClosed k₀]
 
@@ -206,4 +208,4 @@ theorem exists_sarkisov_path_of_quadric_smooth_center
   · simpa only [Iso.trans_inv, Category.assoc] using
       And.intro hdegree ⟨hvertex, hpivot, hrest, hpos⟩
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

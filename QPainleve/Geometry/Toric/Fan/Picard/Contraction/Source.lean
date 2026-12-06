@@ -32,7 +32,7 @@ supplies the source configuration in the proof of Theorem 1.8 of
 
 public section
 
-open AlgebraicGeometry CategoryTheory QPainleve QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory QPainleve TauCeti.AlgebraicGeometry.BlowupTower
 open TauCeti.AlgebraicGeometry TauCeti.Toric Scheme.IdealSheafData
 
 namespace AlgebraicGeometry.Scheme.IdealSheafData

@@ -27,7 +27,9 @@ open TauCeti.AlgebraicGeometry LineBundleClass Chow TauCeti.SymmetricAlgebra
 
 universe u
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable {k : Type u} [Field k] [IsAlgClosed k]
 
@@ -75,4 +77,4 @@ theorem plane_degree_eq_one_or_exists_high_baseCenter {Y : Scheme.{u}} {n : ℕ}
     have hle : -v.2 j ≤ -v.2 i := hji
     exact ⟨i, by omega, hi⟩
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

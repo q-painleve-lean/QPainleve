@@ -29,7 +29,9 @@ and `Fan.toricPresentationCharacterHom_isLift` on the ordered models.
 
 public noncomputable section
 
-open AlgebraicGeometry CategoryTheory Multiplicative QPainleve.BlowupTower TauCeti.AlgebraicGeometry
+open AlgebraicGeometry CategoryTheory Multiplicative
+open TauCeti.AlgebraicGeometry.BlowupTower
+open TauCeti.AlgebraicGeometry
 
 namespace TauCeti.Toric.Fan
 
@@ -104,7 +106,10 @@ fixes its fixed-center rational X evaluation. -/
 @[simp]
 theorem toricPresentationCharacterHom_comp_contractedXEvaluation
     [IsNoetherian X] (f : X ⟶ Spec (.of K)) [SmoothOfRelativeDimension 2 f]
-    {W : Scheme} {m : ℕ} {U : QPainleve.BlowupTower X m W} (hU : IsClosedPointTower X U)
+    {W : Scheme}
+    {m : ℕ}
+    {U : TauCeti.AlgebraicGeometry.BlowupTower X m W}
+    (hU : IsClosedPointTower X U)
     (e : W ≅ Y c) (hc : Φ.IsComplete)
     (z : Multiplicative (N ⧸ (rayChargeMap s).range) →* Kˣ) :
     let : IsModification U.toBase := hU.isModification_of_smoothOfRelativeDimension_two f
@@ -128,7 +133,7 @@ theorem comp_contractedXEvaluation_eq_of_fixes_nodal_branches
     [SmoothOfRelativeDimension 2 (X ↘ Spec (.of K))]
     {D : X.IdealSheafData} (hD : D.IsEffectiveCartier)
     (hN : AtWorstNodalOfRelativeDimensionOne (D.subschemeι ≫ X ↘ Spec (.of K)))
-    {W : Scheme} {m : ℕ} {U : QPainleve.BlowupTower X m W}
+    {W : Scheme} {m : ℕ} {U : TauCeti.AlgebraicGeometry.BlowupTower X m W}
     (hU : IsNodalBoundaryTower D (X ↘ Spec (.of K)) (𝟙 X) U)
     (e : W ≅ Y c) (hc : Φ.IsComplete)
     (he : e.hom ≫ π c ≫ (Φ.finiteFanSchemeToSpec K) = U.toBase ≫ X ↘ Spec (.of K))

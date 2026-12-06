@@ -41,7 +41,9 @@ open Scheme.IdealSheafData Scheme.Hom
 
 universe u v
 
-namespace QPainleve.BlowupTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower
+
+open QPainleve
 
 variable {k : Type u} [Field k] [IsSepClosed k] [PerfectField k]
   {X Y : Scheme.{u}}
@@ -211,9 +213,11 @@ theorem IsNodalBoundaryTower.exists_isLift_of_fixes_nodal_branches
 
 end Tower
 
-end QPainleve.BlowupTower
+end TauCeti.AlgebraicGeometry.BlowupTower
 
-namespace QPainleve.BlowupTower.IsNodalBoundaryTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsNodalBoundaryTower
+
+open QPainleve
 
 open DihedralGroup LineBundleClass
 
@@ -257,4 +261,4 @@ theorem existsUnique_isLift_of_picard_trivial_of_preserves_orientation
   exact hT.exists_isLift_of_fixes_nodal_branches hD hN e d he hd
     ((d.fixesNodalBranches_iff _ hN _).mp hb)
 
-end QPainleve.BlowupTower.IsNodalBoundaryTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsNodalBoundaryTower

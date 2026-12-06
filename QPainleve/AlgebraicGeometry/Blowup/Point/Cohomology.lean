@@ -50,7 +50,7 @@ universe u
 
 section Point
 
-variable {X : Scheme.{u}} {p : X}
+variable {X : Scheme.{u}} {p : X} [IsLocallyNoetherian X]
 
 local notation "Iₚ" => vanishingIdeal (Closeds.mk (closure (Set.singleton p)) isClosed_closure)
 local notation "π" => blowupToBase Iₚ
@@ -61,7 +61,8 @@ theorem isIso_unitToPushforwardObjUnit_pointBlowup
     (hp : IsClosed ({p} : Set X)) [IsRegularLocalRing (X.presheaf.stalk p)]
     (hdim : ringKrullDim (X.presheaf.stalk p) = 2) :
     IsIso (SheafOfModules.unitToPushforwardObjUnit (π).toRingCatSheafHom) :=
-  (π).isIso_unitToPushforwardObjUnit_of_isIso_app (isIso_app_blowupToBase_vanishingIdeal_closure_singleton hp hdim)
+  (π).isIso_unitToPushforwardObjUnit_of_isIso_app
+    (isIso_app_blowupToBase_vanishingIdeal_closure_singleton hp hdim)
 
 /-- The adjunction unit identifies a finite locally free sheaf with the direct image of its
 pullback to the blowup of a regular closed point of local dimension two. -/
@@ -69,7 +70,8 @@ noncomputable def pointBlowupPushforwardPullbackIso
     (hp : IsClosed ({p} : Set X)) [IsRegularLocalRing (X.presheaf.stalk p)]
     (hdim : ringKrullDim (X.presheaf.stalk p) = 2) (E : FiniteLocallyFreeSheaf X) :
     E.obj ≅ (pushforward π).obj ((Scheme.Modules.pullback π).obj E.obj) :=
-  have := (π).isIso_unit_app_of_isFiniteLocallyFree (isIso_app_blowupToBase_vanishingIdeal_closure_singleton hp hdim) E
+  have := (π).isIso_unit_app_of_isFiniteLocallyFree
+    (isIso_app_blowupToBase_vanishingIdeal_closure_singleton hp hdim) E
   asIso ((pullbackPushforwardAdjunction π).unit.app E.obj)
 
 /-- The forward point-blowup comparison is the adjunction unit. -/

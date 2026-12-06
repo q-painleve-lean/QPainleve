@@ -28,7 +28,9 @@ The ordered centers and strict boundary are as in Gross, Hacking and Keel,
 
 public section
 
-open AlgebraicGeometry CategoryTheory QPainleve.BlowupTower TauCeti.AlgebraicGeometry
+open AlgebraicGeometry CategoryTheory
+open TauCeti.AlgebraicGeometry.BlowupTower
+open TauCeti.AlgebraicGeometry
 open Scheme.IdealSheafData
 
 namespace TauCeti.Toric.Fan.IsSubdivision

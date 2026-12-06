@@ -17,7 +17,7 @@ corresponding ray prime of the strict boundary in the ordered internal blowup.
 
 public noncomputable section
 
-open AlgebraicGeometry CategoryTheory QPainleve.BlowupTower TopologicalSpace
+open AlgebraicGeometry CategoryTheory TauCeti.AlgebraicGeometry.BlowupTower TopologicalSpace
 open TauCeti TauCeti.AlgebraicGeometry
 
 namespace TauCeti.Toric.Fan

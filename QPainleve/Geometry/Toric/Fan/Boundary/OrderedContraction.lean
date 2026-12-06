@@ -25,7 +25,7 @@ numbered Picard map and the strict boundary numbering identify the two tests.
 
 public noncomputable section
 
-open AlgebraicGeometry CategoryTheory QPainleve QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory QPainleve TauCeti.AlgebraicGeometry.BlowupTower
 open TauCeti TauCeti.AlgebraicGeometry Module
 open Scheme.IdealSheafData LineBundleClass
 

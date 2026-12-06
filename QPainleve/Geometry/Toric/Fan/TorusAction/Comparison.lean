@@ -23,7 +23,7 @@ uses the generic maps to the X torus, which need not be dominant.
 
 public noncomputable section
 
-open AlgebraicGeometry CategoryTheory Multiplicative QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory Multiplicative TauCeti.AlgebraicGeometry.BlowupTower
 open TauCeti.AlgebraicGeometry TauCeti.LaurentRing
 
 namespace TauCeti.Toric.Fan

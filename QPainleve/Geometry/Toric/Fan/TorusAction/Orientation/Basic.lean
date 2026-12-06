@@ -28,7 +28,7 @@ of Gross, Hacking and Keel, *Moduli of surfaces with an anti-canonical cycle*,
 public section
 
 open AlgebraicGeometry CategoryTheory DihedralGroup Multiplicative
-open QPainleve.BlowupTower TauCeti.AlgebraicGeometry
+open TauCeti.AlgebraicGeometry.BlowupTower TauCeti.AlgebraicGeometry
 open Scheme (NodalCycleNumbering)
 
 namespace TauCeti.Toric.Fan

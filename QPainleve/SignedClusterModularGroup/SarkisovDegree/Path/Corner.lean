@@ -36,7 +36,9 @@ open AlgebraicGeometry CategoryTheory Module PointedCone
 open TauCeti.AlgebraicGeometry LineBundleClass Scheme.IdealSheafData
 open TauCeti.SymmetricAlgebra TauCeti.Toric
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable (k₀ : Type) [Field k₀] [IsAlgClosed k₀]
 
@@ -335,4 +337,4 @@ theorem exists_sarkisov_path_of_toric_corner [X[k₀,Φ].IsProjectiveOver k₀]
     simpa only [heq] using hruling (Fan.nonneg_or_nonpos_hirzebruch_ruling_character b e r hr)
       (heq ▸ Fan.nonneg_or_nonpos_hirzebruch_ruling_character d (e + 1) r' hr')
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

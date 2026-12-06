@@ -52,7 +52,7 @@ has negative intersection with a nef class.
 
 public section
 
-open AlgebraicGeometry CategoryTheory Filter QPainleve QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory Filter QPainleve TauCeti.AlgebraicGeometry.BlowupTower
 open TauCeti.AlgebraicGeometry TauCeti.AlgebraicGeometry.LineBundleClass TauCeti.SymmetricAlgebra
 open AlgebraicGeometry.Scheme.Modules TauCeti.AlgebraicGeometry.Scheme.Modules
 

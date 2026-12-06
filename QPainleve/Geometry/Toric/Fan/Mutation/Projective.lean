@@ -30,7 +30,7 @@ open TauCeti.AlgebraicGeometry
 
 namespace TauCeti.Toric.Fan
 
-variable (K : Type) [Field K] [IsAlgClosed K] {N V : Type}
+variable (K : Type) [Field K] {N V : Type}
   [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {Φ : Fan i} (ρ : Φ.Ray)
   (b : Basis (Fin 2) ℤ N) (hOpp : hull ℝ {i (-ρ.primitiveGenerator)} ∈ Φ.cones)

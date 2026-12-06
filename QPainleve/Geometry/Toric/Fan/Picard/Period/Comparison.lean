@@ -22,7 +22,7 @@ an anti-canonical cycle*, [§2](https://arxiv.org/html/1211.6367v5#S2).
 
 public section
 
-open AlgebraicGeometry CategoryTheory Multiplicative QPainleve QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory Multiplicative QPainleve TauCeti.AlgebraicGeometry.BlowupTower
 open TopologicalSpace
 open TauCeti.AlgebraicGeometry LineBundleClass Scheme.IdealSheafData
 open Scheme (NodalCycleNumbering)

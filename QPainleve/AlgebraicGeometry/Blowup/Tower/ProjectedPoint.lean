@@ -38,7 +38,9 @@ open TauCeti.AlgebraicGeometry LineBundleClass Scheme.IdealSheafData
 
 universe u
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable {X X' Y : Scheme.{u}} {n m : ℕ}
   {T : BlowupTower X n Y} {U : BlowupTower X' m Y}
@@ -177,4 +179,4 @@ theorem base_order_eq_of_comap_point_ideal_eq (hT : IsClosedPointTower X T)
   rw [pullback_comp, Iso.hom_inv_id, pullback_id] at hpull
   exact hTj.symm.trans (hpull.trans hUj)
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

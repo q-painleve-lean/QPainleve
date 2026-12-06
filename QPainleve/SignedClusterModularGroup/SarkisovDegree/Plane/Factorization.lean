@@ -32,7 +32,9 @@ open Fan (LogarithmicProjection)
 open Fan.LogarithmicProjection Scheme.IdealSheafData
 open scoped Sarkisov
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable (k₀ : Type) [Field k₀] [IsAlgClosed k₀]
 
@@ -117,4 +119,4 @@ theorem PlaneSarkisovDecrease.exists_path (R : PlaneSarkisovDecrease k₀ d hi h
   · rw [Quiver.Path.length_comp, Quiver.Path.length_toPath, hlength]
     split <;> rfl
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

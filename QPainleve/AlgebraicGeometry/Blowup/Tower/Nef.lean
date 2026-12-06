@@ -33,7 +33,9 @@ open Scheme.IdealSheafData
 
 universe u
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable {k : Type u} [Field k] {X Y : Scheme.{u}} {n : ℕ} {T : BlowupTower X n Y}
 
@@ -131,4 +133,4 @@ theorem neg_exceptionalCoeff_le_classIntersectionNumber_of_mem_support
 
 end Projective
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

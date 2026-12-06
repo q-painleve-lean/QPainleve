@@ -26,12 +26,14 @@ The Picard marking uses full transforms of the exceptional classes.
 
 The models follow Gross, Hacking and Keel, *Moduli of surfaces with an anti-canonical cycle*,
 Definition 1.2. The construction uses `Ray.binomialCenterOnBoundary` and
-`QPainleve.BlowupTower.alongBoundary`.
+`TauCeti.AlgebraicGeometry.BlowupTower.alongBoundary`.
 -/
 
 public noncomputable section
 
-open AlgebraicGeometry CategoryTheory QPainleve.BlowupTower TauCeti.AlgebraicGeometry
+open AlgebraicGeometry CategoryTheory
+open TauCeti.AlgebraicGeometry.BlowupTower
+open TauCeti.AlgebraicGeometry
 
 namespace TauCeti.Toric.Fan
 
@@ -157,7 +159,7 @@ theorem isIntegral_internalBlowupTower [PerfectField K] (hΦ : Φ.IsRegular) :
   have : SmoothOfRelativeDimension 2 (Φ.finiteFanSchemeToSpec K) :=
     rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ
   exact (isClosedPointTower_internalBlowupTower K b s c).isIntegral
-    (Φ.finiteFanSchemeToSpec K)
+    ((Φ.finiteFanSchemeToSpec K).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
 
 /-- The projection of the ordered internal blowups of a regular toric surface
 is a modification. -/

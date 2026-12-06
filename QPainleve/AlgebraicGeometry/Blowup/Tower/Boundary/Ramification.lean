@@ -26,7 +26,9 @@ open Scheme.IdealSheafData
 
 universe u
 
-namespace QPainleve.BlowupTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower
+
+open QPainleve
 
 variable {D X : Scheme.{u}} (i : D ⟶ X) [IsClosedImmersion i]
   (k : Type u) [Field k] [PerfectField k] [X.Over (Spec (.of k))]
@@ -95,4 +97,4 @@ theorem exists_ordered_equiv_of_alongBoundary_iso {m n : ℕ}
     exact hJ j ▸ (J j).property
   · simpa only [List.map_ofFn, Function.comp_apply, List.prod_ofFn, ← hJ, ← hK] using hprod.symm
 
-end QPainleve.BlowupTower
+end TauCeti.AlgebraicGeometry.BlowupTower

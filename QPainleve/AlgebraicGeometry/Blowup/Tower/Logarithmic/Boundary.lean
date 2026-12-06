@@ -33,7 +33,9 @@ open Scheme.IdealSheafData
 
 universe u
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable {k : Type u} [Field k] [PerfectField k] {X Y : Scheme.{u}} {n : ℕ}
   {T : BlowupTower X n Y} [X.Over (Spec (.of k))]
@@ -104,4 +106,4 @@ theorem poleIdeal_snoc_of_nodal_boundary (hD : D.IsEffectiveCartier)
       exact I.isReduced_subscheme_ker_blowupMap P
     exact ⟨hpP, hred, Or.inr ⟨hnode, heq, hcart⟩⟩
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

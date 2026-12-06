@@ -29,7 +29,8 @@ the exceptional coordinates refer to total transforms even for repeated centers.
 
 public noncomputable section
 
-open AlgebraicGeometry CategoryTheory LinearMap Module QPainleve QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory LinearMap Module QPainleve
+open TauCeti.AlgebraicGeometry.BlowupTower
 open TauCeti.AlgebraicGeometry
 
 namespace TauCeti.Toric.Fan

@@ -26,7 +26,7 @@ of `WithBoundary` and the genus labels of `Scheme.dualGraphIsoOfIso`.
 
 public section
 
-open AlgebraicGeometry CategoryTheory Module QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory Module TauCeti.AlgebraicGeometry.BlowupTower
 open TauCeti.AlgebraicGeometry TauCeti.Toric Scheme.IdealSheafData
 
 namespace AlgebraicGeometry.Scheme.IdealSheafData

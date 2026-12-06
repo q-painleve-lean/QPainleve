@@ -23,7 +23,7 @@ that puts the reverse pivot first.
 public section
 
 open AlgebraicGeometry CategoryTheory Multiplicative PointedCone
-open QPainleve.BlowupTower QPainleve.Cluster TauCeti TauCeti.AlgebraicGeometry
+open TauCeti.AlgebraicGeometry.BlowupTower QPainleve.Cluster TauCeti TauCeti.AlgebraicGeometry
 open LineBundleClass
 
 namespace TauCeti.Toric.Fan.LogarithmicProjection
@@ -35,7 +35,8 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V] {i : N �
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "X[" Φ "]" => Fan.finiteFanScheme k₀ Φ
 local notation "π[" H "]" => FanHom.finiteFanSchemeHom k₀ (IsSubdivision.toFanHom H)
-local notation "base[" T "]" => QPainleve.BlowupTower.toBase (WithBoundary.toTower (Sigma.snd T))
+local notation "base[" T "]" =>
+  TauCeti.AlgebraicGeometry.BlowupTower.toBase (WithBoundary.toTower (Sigma.snd T))
 local notation "χ[" u "]" => MonoidHom.comp (freeAbelianCharEquiv.symm u)
   (MulEquiv.toMonoidHom (AddEquiv.toMultiplicative (LinearEquiv.toAddEquiv
     (LinearEquiv.symm (Finsupp.linearEquivFunOnFinite ℤ ℤ _)))))

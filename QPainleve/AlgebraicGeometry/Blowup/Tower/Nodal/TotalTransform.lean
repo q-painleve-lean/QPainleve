@@ -36,7 +36,9 @@ open Scheme.IdealSheafData
 
 universe u v
 
-namespace QPainleve.BlowupTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower
+
+open QPainleve
 
 /-- Data for computing the full boundary weights along a sequence of nodal blowups.
 The two entries at a step index the branches' components among the current labels.
@@ -353,4 +355,4 @@ theorem exists_boundaryWeightRecurrence
 
 end IsNodalBoundaryTower
 
-end QPainleve.BlowupTower
+end TauCeti.AlgebraicGeometry.BlowupTower

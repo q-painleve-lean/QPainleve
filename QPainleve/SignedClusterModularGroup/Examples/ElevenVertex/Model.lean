@@ -31,7 +31,9 @@ and `BlowupTower.classIntersectionNumber_picardMarking`.
 
 public noncomputable section
 
-open AlgebraicGeometry CategoryTheory Module QPainleve.BlowupTower TauCeti.AlgebraicGeometry
+open AlgebraicGeometry CategoryTheory Module
+open TauCeti.AlgebraicGeometry.BlowupTower
+open TauCeti.AlgebraicGeometry
 open TauCeti.Toric TauCeti.Toric.Fan
 
 namespace QPainleve.ElevenVertex

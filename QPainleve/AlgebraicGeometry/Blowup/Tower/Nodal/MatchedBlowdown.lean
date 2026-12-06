@@ -34,7 +34,9 @@ The contraction uses Castelnuovo's criterion in
 
 public section
 
-open AlgebraicGeometry CategoryTheory QPainleve QPainleve.BlowupTower TopologicalSpace
+open AlgebraicGeometry CategoryTheory QPainleve
+open TauCeti.AlgebraicGeometry.BlowupTower
+open TopologicalSpace
 open TauCeti.AlgebraicGeometry Chow LineBundleClass
 open Scheme Scheme.IdealSheafData
 

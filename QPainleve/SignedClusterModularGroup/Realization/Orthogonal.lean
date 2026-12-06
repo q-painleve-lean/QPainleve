@@ -31,7 +31,7 @@ The construction uses `Fan.existsUnique_contractedPicardMarkingOfRaySet_chargeKe
 public section
 
 open AlgebraicGeometry CategoryTheory Multiplicative
-open QPainleve.BlowupTower TauCeti TauCeti.AlgebraicGeometry TauCeti.Toric
+open TauCeti.AlgebraicGeometry.BlowupTower TauCeti TauCeti.AlgebraicGeometry TauCeti.Toric
 open QPainleve.CharacterTorus QPainleve.Cluster
 open Scheme Scheme.IdealSheafData LineBundleClass
 

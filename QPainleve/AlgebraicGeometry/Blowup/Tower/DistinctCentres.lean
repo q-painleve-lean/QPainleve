@@ -23,7 +23,9 @@ open AlgebraicGeometry CategoryTheory
 
 universe u
 
-namespace QPainleve.BlowupTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower
+
+open QPainleve
 
 variable {X X' Y Y' : Scheme.{u}} {n : ℕ}
 
@@ -72,4 +74,4 @@ theorem existsUnique_isLift_of_baseCenter_eq {T : BlowupTower X n Y} {U : Blowup
 
 end IsClosedPointTower
 
-end QPainleve.BlowupTower
+end TauCeti.AlgebraicGeometry.BlowupTower

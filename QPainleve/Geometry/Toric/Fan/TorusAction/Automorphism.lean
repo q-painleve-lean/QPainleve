@@ -33,7 +33,9 @@ of Gross, Hacking and Keel, *Moduli of surfaces with an anti-canonical cycle*.
 
 public noncomputable section
 
-open AlgebraicGeometry CategoryTheory Multiplicative QPainleve.BlowupTower TopologicalSpace
+open AlgebraicGeometry CategoryTheory Multiplicative
+open TauCeti.AlgebraicGeometry.BlowupTower
+open TopologicalSpace
 open TauCeti.AlgebraicGeometry LineBundleClass Scheme.IdealSheafData
 
 namespace TauCeti.Toric.Fan

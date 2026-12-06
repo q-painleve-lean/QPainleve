@@ -45,7 +45,7 @@ Hirzebruch surfaces and the toric recognition of their complexity-zero boundarie
 
 public section
 
-open AlgebraicGeometry CategoryTheory Module QPainleve QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory Module QPainleve TauCeti.AlgebraicGeometry.BlowupTower
 open TauCeti.AlgebraicGeometry LineBundleClass
 open Scheme.IdealSheafData
 

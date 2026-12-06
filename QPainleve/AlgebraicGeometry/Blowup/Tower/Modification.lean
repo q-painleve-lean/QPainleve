@@ -33,7 +33,9 @@ open AlgebraicGeometry CategoryTheory TopologicalSpace TauCeti.AlgebraicGeometry
 
 universe u
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable {X Y Z S : Scheme.{u}} {n : ℕ} {T : BlowupTower X n Y}
 
@@ -135,4 +137,4 @@ theorem isRationalOver_of_common_pointBlowup (hT : IsClosedPointTower X T)
       a.birationalOver_of_isIso_morphismRestrict t U hU hpre
   exact hbir.symm.isRationalOver t (T.toBase ≫ s)
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

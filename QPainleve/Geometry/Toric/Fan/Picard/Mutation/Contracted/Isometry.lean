@@ -120,7 +120,7 @@ theorem coe_mutationContractedPicardIsometry_apply
 
 end TauCeti.Toric.Fan
 
-open CategoryTheory QPainleve.BlowupTower TauCeti.AlgebraicGeometry
+open CategoryTheory TauCeti.AlgebraicGeometry.BlowupTower TauCeti.AlgebraicGeometry
 open LineBundleClass (pullback)
 
 namespace TauCeti.Toric.Fan
@@ -149,7 +149,8 @@ variable {X Y X' Y' : Scheme} [X.Over (Spec (.of k₀))] [X'.Over (Spec (.of k�
   [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k₀))]
   [SmoothOfRelativeDimension 2 (X' ↘ Spec (.of k₀))]
   {D : X.IdealSheafData} {D' : X'.IdealSheafData} {m l : ℕ}
-  {T : QPainleve.BlowupTower X m Y} {T' : QPainleve.BlowupTower X' l Y'}
+  {T : TauCeti.AlgebraicGeometry.BlowupTower X m Y} {T' :
+    TauCeti.AlgebraicGeometry.BlowupTower X' l Y'}
   (c d : Fin n → k₀ˣ)
   (hT : IsNodalBoundaryTower D (X ↘ Spec (.of k₀)) (𝟙 X) T)
   (hT' : IsNodalBoundaryTower D' (X' ↘ Spec (.of k₀)) (𝟙 X') T')

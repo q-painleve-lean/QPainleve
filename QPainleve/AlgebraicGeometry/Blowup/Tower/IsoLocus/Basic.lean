@@ -24,7 +24,9 @@ open AlgebraicGeometry CategoryTheory TauCeti.AlgebraicGeometry
 
 universe u
 
-namespace QPainleve.BlowupTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower
+
+open QPainleve
 
 /-- A blowup tower is an isomorphism away from its projected center supports. -/
 theorem centre_toBase_subset_projectedCenterSupports {X Y : Scheme.{u}} {n : ℕ}
@@ -44,4 +46,4 @@ theorem isIso_morphismRestrict_of_disjoint_projectedCenterSupports {X Y : Scheme
     IsIso (T.toBase ∣_ U) :=
   T.toBase.disjoint_centre_iff.mp (hU.mono_right T.centre_toBase_subset_projectedCenterSupports)
 
-end QPainleve.BlowupTower
+end TauCeti.AlgebraicGeometry.BlowupTower

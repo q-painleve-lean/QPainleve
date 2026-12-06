@@ -36,7 +36,7 @@ The comparison uses the resolved links of [Lutz, Theorem 8.4][HKL].
 public noncomputable section
 
 open AlgebraicGeometry CategoryTheory PointedCone
-open QPainleve.BlowupTower TauCeti.AlgebraicGeometry
+open TauCeti.AlgebraicGeometry.BlowupTower TauCeti.AlgebraicGeometry
 
 namespace TauCeti.Toric.Fan.LogarithmicProjection
 
@@ -50,7 +50,8 @@ local notation "π[" H "]" => FanHom.finiteFanSchemeHom k (IsSubdivision.toFanHo
 local notation "tower[" H "," b "," r "," c "]" =>
   @Fan.internalBlowupTower k _ _ _ _ _ _ _ _ (IsSubdivision.nonempty_cones_of_nonempty H
     inferInstance) b _ r c
-local notation "base[" T "]" => QPainleve.BlowupTower.toBase (WithBoundary.toTower (Sigma.snd T))
+local notation "base[" T "]" =>
+  TauCeti.AlgebraicGeometry.BlowupTower.toBase (WithBoundary.toTower (Sigma.snd T))
 
 variable {Z : Scheme} [Z.Over (Spec (.of k))] [SmoothOfRelativeDimension 2 (Z ↘ Spec (.of k))]
   {D : Z.IdealSheafData} {A B : LogarithmicProjection k i D} {m : ℕ}

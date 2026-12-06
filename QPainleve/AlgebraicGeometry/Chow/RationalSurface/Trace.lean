@@ -25,7 +25,7 @@ and the normalization uses `Proj.polynomialPlaneCanonicalTrace`.
 
 public noncomputable section
 
-open AlgebraicGeometry CategoryTheory QPainleve QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory QPainleve TauCeti.AlgebraicGeometry.BlowupTower
 open TauCeti.AlgebraicGeometry TauCeti.AlgebraicGeometry.Scheme.Modules TauCeti.SymmetricAlgebra
 
 universe u

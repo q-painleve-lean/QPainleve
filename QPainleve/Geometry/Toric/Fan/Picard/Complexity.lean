@@ -33,7 +33,7 @@ the charge and its behavior under internal and corner blowups.
 public noncomputable section
 
 open AlgebraicGeometry CategoryTheory
-open QPainleve.BlowupTower TauCeti.AlgebraicGeometry
+open TauCeti.AlgebraicGeometry.BlowupTower TauCeti.AlgebraicGeometry
 open Scheme.IdealSheafData
 
 namespace TauCeti.Toric.Fan
@@ -83,7 +83,7 @@ theorem boundaryComplexity_internalBlowupTower (hc : Φ.IsComplete) :
 variable {X Y : Scheme.{u}} [IsNoetherian X] [IsIntegral X] [X.Over (Spec (.of K))]
   [SmoothOfRelativeDimension 2 (X ↘ Spec (.of K))]
   [Module.Finite ℤ (Additive (LineBundleClass X))]
-  {A : X.IdealSheafData} {d : ℕ} {U : QPainleve.BlowupTower X d Y}
+  {A : X.IdealSheafData} {d : ℕ} {U : TauCeti.AlgebraicGeometry.BlowupTower X d Y}
 
 include hΦ in
 /-- The complexity of a pair with a specified toric presentation counts its internal
@@ -119,7 +119,8 @@ theorem centerCount_eq_of_square_zero
     {D : X.IdealSheafData} [PrestableFamily (D.subscheme ↘ S)]
     {n : ℕ} [NeZero n]
     {Φ : Fan i} (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) {r k : ℕ}
-    (s : Fin r → Φ.Ray) (u : Fin r → Kˣ) {W : Scheme.{u}} {T : QPainleve.BlowupTower X k W}
+    (s : Fin r → Φ.Ray) (u : Fin r → Kˣ) {W : Scheme.{u}}
+    {T : TauCeti.AlgebraicGeometry.BlowupTower X k W}
     (hT : IsNodalBoundaryTower D (X ↘ S) (𝟙 X) T)
     (e : (internalBlowupTower K (h₀ := hc.nonempty_cones) b s u).1 ≅ W)
     (hker : ((D.comap T.toBase).radical).comap e.hom =

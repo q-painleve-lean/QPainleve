@@ -19,7 +19,7 @@ final boundary. This includes repeated centers on the same ray.
 
 public noncomputable section
 
-open AlgebraicGeometry CategoryTheory QPainleve.BlowupTower TopologicalSpace
+open AlgebraicGeometry CategoryTheory TauCeti.AlgebraicGeometry.BlowupTower TopologicalSpace
 open Scheme.IdealSheafData
 
 namespace TauCeti.Toric.Fan

@@ -29,7 +29,9 @@ open AlgebraicGeometry CategoryTheory Order TopologicalSpace TauCeti.AlgebraicGe
 
 universe u
 
-namespace QPainleve.BlowupTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower
+
+open QPainleve
 
 variable {D X Y Z : Scheme.{u}} {m n : ℕ}
 
@@ -173,4 +175,4 @@ theorem isClosedPointTower_alongBoundary (i : D ⟶ X) [IsClosedImmersion i]
     simp only [WithBoundary.toTower_snoc]
     exact (ih (fun j ↦ J j.castSucc) (fun j ↦ hJ j.castSucc)).snoc _ hclosed hmap
 
-end QPainleve.BlowupTower
+end TauCeti.AlgebraicGeometry.BlowupTower

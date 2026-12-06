@@ -31,7 +31,7 @@ public noncomputable section
 
 open AlgebraicGeometry CategoryTheory Module PointedCone
 open AddMonoidAlgebra Multiplicative
-open Scheme.IdealSheafData QPainleve QPainleve.BlowupTower TauCeti.AlgebraicGeometry
+open Scheme.IdealSheafData QPainleve TauCeti.AlgebraicGeometry.BlowupTower TauCeti.AlgebraicGeometry
 
 namespace TauCeti.Toric.Fan
 

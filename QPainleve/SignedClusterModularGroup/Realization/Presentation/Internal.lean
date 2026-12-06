@@ -35,7 +35,7 @@ in the fixed Picard coordinates.
 public noncomputable section
 
 open AlgebraicGeometry CategoryTheory Module Multiplicative
-open QPainleve.BlowupTower QPainleve.CharacterTorus
+open TauCeti.AlgebraicGeometry.BlowupTower QPainleve.CharacterTorus
 open TauCeti TauCeti.AlgebraicGeometry TauCeti.Toric
 open Scheme Scheme.IdealSheafData
 

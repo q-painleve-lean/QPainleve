@@ -25,7 +25,7 @@ to any closed-point tower with a nef resolved class.
 public section
 
 open AlgebraicGeometry CategoryTheory Module
-open QPainleve QPainleve.BlowupTower TauCeti.AlgebraicGeometry LineBundleClass Chow
+open QPainleve TauCeti.AlgebraicGeometry.BlowupTower TauCeti.AlgebraicGeometry LineBundleClass Chow
 open Scheme.IdealSheafData
 
 namespace TauCeti.Toric.Fan.Ray
@@ -43,6 +43,7 @@ local notation "S" => Spec (CommRingCat.of K)
 local notation "C" => Φ.rayDivisorIdeal K hΦ ρ
 local notation "d₂" => Eq.trans (finrank_eq_card_basis b) (Fintype.card_fin 2)
 
+omit [IsAlgClosed K] in
 open Classical in
 /-- The orders of selected first centers on a ray divisor sum to at most its
 intersection with the base part of the nef class. The orders are the negatives

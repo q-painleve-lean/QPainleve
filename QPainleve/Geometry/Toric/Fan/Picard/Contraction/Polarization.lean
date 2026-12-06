@@ -22,7 +22,7 @@ in the toric and exceptional Picard coordinates of the pullback.
 
 public section
 
-open Additive AlgebraicGeometry CategoryTheory QPainleve QPainleve.BlowupTower
+open Additive AlgebraicGeometry CategoryTheory QPainleve TauCeti.AlgebraicGeometry.BlowupTower
 open TauCeti.AlgebraicGeometry LineBundleClass Scheme.IdealSheafData
 
 namespace TauCeti.Toric.Fan
@@ -98,7 +98,8 @@ theorem markedBoundaryMap_single_pairing_pullback_pos_iff
     have hpair : F[Fin r] (cl ρ') a.val = F[Fin r] v.val a.val := by
       simpa only [map_sub, LinearMap.sub_apply, sub_eq_zero] using hzero
     have hdeg := Chow.classIntersectionNumber_primeDivisorClass_pos_of_isAmple K
-      (topologicalKrullDim_eq_of_smoothOfRelativeDimension (X ↘ Spec (.of K)) (n := 2)) hH z
+      (topologicalKrullDim_eq_of_smoothOfRelativeDimension (X ↘ Spec (.of K)) (n := 2)) z hH
+    rw [Chow.classIntersectionNumber_comm] at hdeg
     rw [hpair]
     have h := μ.symm.map_app (Additive.ofMul H) (Additive.ofMul (primeDivisorClass z))
     rw [LinearMap.BilinForm.restrict_apply, LinearMap.domRestrict_apply] at h

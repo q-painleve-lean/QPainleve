@@ -22,7 +22,7 @@ fixed-center rational X evaluations.
 public section
 
 open AlgebraicGeometry CategoryTheory Multiplicative
-open QPainleve QPainleve.BlowupTower TauCeti.AlgebraicGeometry Scheme.IdealSheafData
+open QPainleve TauCeti.AlgebraicGeometry.BlowupTower TauCeti.AlgebraicGeometry Scheme.IdealSheafData
 
 namespace TauCeti.Toric.Fan
 

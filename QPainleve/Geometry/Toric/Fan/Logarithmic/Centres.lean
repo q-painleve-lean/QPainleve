@@ -48,7 +48,8 @@ The assertion concerns the reduced ideal on the original surface and allows proj
 images of infinitely near centers. -/
 theorem baseCenter_cases_of_totalTransform_le_ramification
     (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) {Y : Scheme.{u}} {n : ℕ}
-    {T : QPainleve.BlowupTower X n Y} (hT : QPainleve.BlowupTower.IsClosedPointTower X T) :
+    {T : TauCeti.AlgebraicGeometry.BlowupTower X n Y}
+    (hT : TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower X T) :
     letI := hc.nonempty_cones
     letI : SmoothOfRelativeDimension 2 (X ↘ S) :=
       rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ

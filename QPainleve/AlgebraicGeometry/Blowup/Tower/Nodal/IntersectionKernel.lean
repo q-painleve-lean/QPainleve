@@ -28,7 +28,9 @@ open Scheme.IdealSheafData LineBundleClass
 
 universe u
 
-namespace QPainleve.BlowupTower.IsNodalBoundaryTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsNodalBoundaryTower
+
+open QPainleve
 
 variable (k : Type u) [Field k] [IsAlgClosed k] {X Y : Scheme.{u}}
   [X.Over (Spec (.of k))] [X.IsProjectiveOver k] [IsIntegral X]
@@ -79,4 +81,4 @@ theorem intKernelGenerator_eq_totalTransform_and_surviving
     hT.isClosedPointTower.intKernelGenerator_eq_totalTransform k hD hconn hnef hsq
       (e.trans htotal.boundaryPrimesEquivWeilSupport) i
 
-end QPainleve.BlowupTower.IsNodalBoundaryTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsNodalBoundaryTower

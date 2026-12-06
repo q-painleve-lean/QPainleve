@@ -31,7 +31,7 @@ and oriented conductor subdivision formulas. The center calculation follows
 
 public noncomputable section
 
-open AlgebraicGeometry CategoryTheory QPainleve.BlowupTower TopologicalSpace
+open AlgebraicGeometry CategoryTheory TauCeti.AlgebraicGeometry.BlowupTower TopologicalSpace
 open TauCeti.AlgebraicGeometry LineBundleClass Scheme.IdealSheafData
 open Scheme (IdealSheafData NodalCycleNumbering)
 
@@ -73,7 +73,8 @@ variable [LinearMap.IsPerfPair
 local notation "mark" =>
   LinearEquiv.symm (boundaryOrthogonalEquivChargeKernel F hΦ s Qform)
 local notation "markedClass[" c "]" =>
-  LinearMap.comp (QPainleve.BlowupTower.picardHom (WithBoundary.toTower (Sigma.snd (model[c]))))
+  LinearMap.comp
+    (TauCeti.AlgebraicGeometry.BlowupTower.picardHom (WithBoundary.toTower (Sigma.snd (model[c]))))
     (LinearMap.comp
       (Submodule.subtype
         (LinearMap.BilinForm.orthogonal Qform (LinearMap.range (markedBoundaryMap F hΦ s))))
@@ -341,7 +342,7 @@ variable {c : Fin n → Fˣ} {X Y : Scheme}
   [X.Over (Spec (.of F))] [X.IsProjectiveOver F] [IsIntegral X]
   [SmoothOfRelativeDimension 2 (X ↘ Spec (.of F))]
   [LinearMap.IsPerfPair (Chow.intersectionBilinForm F X)]
-  {D₀ : X.IdealSheafData} {d : ℕ} {T : QPainleve.BlowupTower X d Y}
+  {D₀ : X.IdealSheafData} {d : ℕ} {T : TauCeti.AlgebraicGeometry.BlowupTower X d Y}
   (hT : IsNodalBoundaryTower D₀ (X ↘ Spec (.of F)) (𝟙 X) T)
   (e : Y ≅ (alongBoundary (Φ.toricBoundaryIdeal F inferInstance).subschemeι
     (fun j ↦ (s j).internalCenter F b (c j))).1)

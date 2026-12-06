@@ -13,6 +13,7 @@ public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 
 import QPainleve.AlgebraicGeometry.Blowup.Isomorphism
 import QPainleve.AlgebraicGeometry.Blowup.Projective.Global
+import QPainleve.Geometry.Toric.BaseChange.Boundary.Subdivision
 import QPainleve.Geometry.Toric.Cone.TwoDimensional
 import QPainleve.Geometry.Toric.Fan.TwoDimensional
 
@@ -104,7 +105,7 @@ theorem exists_iso_blowup_projectivePlane_of_hirzebruchOne
     simpa only [Scheme.Hom.comp_apply, finSuccEquiv_zero, eq_comm] using
       projectivePlaneIso_distinguishedSection_mem_basicOpen_iff K d hi 0 j x
   · rw [hproj, comap_comp, hcenter]
-    exact Ψ.comap_ker_distinguishedSection_eq_rayDivisorIdeal K hΨ σ h₀ hN hσ
+    exact Ψ.comap_ker_distinguishedSection_eq_rayDivisorIdeal K hΨ σ h₀ hN hσ f hf
   · rw [hproj, comap_comp, projectivePlaneIso_comap_coordinateTriangle K d hi ⟨σ⟩]
     exact hstar.radical_comap_toricBoundaryIdeal K hc.nonempty_cones ⟨σ⟩
 
@@ -133,7 +134,7 @@ theorem exists_blowup_projectivePlane_vertex_hirzebruchOne
   obtain ⟨hcard, b, hnew, hrays, hb⟩ := projectivePlane_vertex_starSubdivision_rays d hi k
   obtain ⟨hσ, e, he⟩ := Ψ.exists_iso_blowup_starSubdivisionAlong K hΨ σ hdim hcard
   exact ⟨hσ, b, e, hrays, hnew, he,
-    he ▸ Ψ.comap_ker_distinguishedSection_eq_rayDivisorIdeal K hΨ σ hσ hdim hcard, hb⟩
+    he ▸ Ψ.comap_ker_distinguishedSection_eq_rayDivisorIdeal K hΨ σ hσ hdim hcard e he, hb⟩
 
 /-- The star subdivision of the plane fan at any specified torus-fixed vertex
 is projective over the coefficient field. -/

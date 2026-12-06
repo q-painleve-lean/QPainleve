@@ -35,7 +35,7 @@ fiber available for the next ruled transformation. This is the plane reduction i
 
 public section
 
-open AlgebraicGeometry CategoryTheory Module QPainleve QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory Module QPainleve TauCeti.AlgebraicGeometry.BlowupTower
 open Scheme.IdealSheafData TauCeti.AlgebraicGeometry LineBundleClass
 
 namespace TauCeti.Toric.Fan

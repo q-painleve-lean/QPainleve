@@ -63,7 +63,7 @@ theorem contractedChargeKernelHom_injective (R : Set Φ.Ray) :
 
 end TauCeti.Toric.Fan
 
-open AlgebraicGeometry CategoryTheory Module QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory Module TauCeti.AlgebraicGeometry.BlowupTower
 open TauCeti.AlgebraicGeometry LineBundleClass Scheme.IdealSheafData
 open TauCeti.AlgebraicGeometry.Chow (intersectionBilinForm)
 
@@ -94,7 +94,7 @@ local notation "F" => LinearMap.BilinForm.prod (@intersectionBilinForm k₀ _ _ 
 
 variable {X Y : Scheme} [X.Over (Spec (.of k₀))] [X.IsProjectiveOver k₀] [IsIntegral X]
   [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k₀))] [IsPerfPair (intersectionBilinForm k₀ X)]
-  {D : X.IdealSheafData} {d : ℕ} {T : QPainleve.BlowupTower X d Y}
+  {D : X.IdealSheafData} {d : ℕ} {T : TauCeti.AlgebraicGeometry.BlowupTower X d Y}
   (hT : IsNodalBoundaryTower D (X ↘ Spec (.of k₀)) (𝟙 X) T)
 
 local notation "K" => LinearMap.ker (rayChargeMap s)

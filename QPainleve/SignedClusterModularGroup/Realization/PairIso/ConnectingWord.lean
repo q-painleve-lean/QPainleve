@@ -28,7 +28,7 @@ public section
 open AlgebraicGeometry CategoryTheory Module
 open QPainleve.CharacterTorus QPainleve.Cluster
 open TauCeti TauCeti.AlgebraicGeometry TauCeti.Toric
-open QPainleve.BlowupTower Scheme Scheme.IdealSheafData Fan.LogarithmicProjection
+open TauCeti.AlgebraicGeometry.BlowupTower Scheme Scheme.IdealSheafData Fan.LogarithmicProjection
 
 namespace QPainleve.SignedClusterModularGroup.CompleteToricPresentation
 

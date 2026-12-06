@@ -38,7 +38,7 @@ This supplies the toric recognition of the contracted model in the proof of
 public section
 
 open AlgebraicGeometry CategoryTheory QPainleve TauCeti.AlgebraicGeometry TauCeti.Toric
-open QPainleve.BlowupTower LineBundleClass
+open TauCeti.AlgebraicGeometry.BlowupTower LineBundleClass
 
 namespace AlgebraicGeometry.Scheme.IdealSheafData
 

@@ -27,7 +27,9 @@ presentations. The models are those of Gross, Hacking and Keel,
 
 public section
 
-open AlgebraicGeometry CategoryTheory QPainleve.BlowupTower TauCeti.AlgebraicGeometry
+open AlgebraicGeometry CategoryTheory
+open TauCeti.AlgebraicGeometry.BlowupTower
+open TauCeti.AlgebraicGeometry
 open LineBundleClass
 
 namespace TauCeti.Toric.Fan.IsSubdivision
@@ -66,8 +68,10 @@ variable [Nonempty Φ.cones] [Nonempty Ψ.cones]
 
 local notation "A" => internalBlowupTower k b ρ c
 local notation "A'" => internalBlowupTower k b (h.liftRay ∘ ρ) c
-local notation "π" => QPainleve.BlowupTower.toBase (WithBoundary.toTower (Sigma.snd (A)))
-local notation "π'" => QPainleve.BlowupTower.toBase (WithBoundary.toTower (Sigma.snd (A')))
+local notation "π" =>
+  TauCeti.AlgebraicGeometry.BlowupTower.toBase (WithBoundary.toTower (Sigma.snd (A)))
+local notation "π'" =>
+  TauCeti.AlgebraicGeometry.BlowupTower.toBase (WithBoundary.toTower (Sigma.snd (A')))
 local notation "f" => h.toFanHom.finiteFanSchemeHom k
 
 /-- The projection between ordered internal models over a fan subdivision pulls back

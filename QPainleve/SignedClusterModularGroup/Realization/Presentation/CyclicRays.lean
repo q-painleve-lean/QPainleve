@@ -29,7 +29,7 @@ The realization combines `Fan.exists_fan_of_cyclic_rays`,
 
 public noncomputable section
 
-open AlgebraicGeometry CategoryTheory QPainleve.BlowupTower QPainleve.Cluster
+open AlgebraicGeometry CategoryTheory TauCeti.AlgebraicGeometry.BlowupTower QPainleve.Cluster
 open TauCeti TauCeti.AlgebraicGeometry TauCeti.Toric TauCeti.Toric.Fan Module
 
 namespace QPainleve.SignedClusterModularGroup

@@ -60,6 +60,7 @@ variable [IsIntegral X] [IsLocallyNoetherian X] [IsRegularLocalRing (X.presheaf.
 
 include hp hdim
 
+omit [IsIntegral X] in
 /-- After dividing a total-transform ideal by the exceptional power of its exact stalk order,
 the generic point of the exceptional divisor lies outside the residual support. -/
 theorem notMem_support_colon_exceptional_of_mem_exceptional (J : X.IdealSheafData)
@@ -87,7 +88,12 @@ theorem notMem_support_colon_exceptional_of_mem_exceptional (J : X.IdealSheafDat
     _ ≤ E * E ^ m := fun U ↦ by
       simpa only [ideal_mul, Pi.mul_apply] using Ideal.mul_mono (hRE U) le_rfl
     _ = E ^ (m + 1) := (pow_succ' _ _).symm
-  have h := (comap_blowupToBase_le_exceptional_pow_iff p hp hdim J (m + 1)).mp hle'
+  have hne : IsLocalRing.maximalIdeal (X.presheaf.stalk p) ≠ ⊥ := by
+    intro hbot
+    have hz := ringKrullDim_eq_zero_of_isField (IsLocalRing.isField_iff_maximalIdeal_eq.mpr hbot)
+    rw [hdim] at hz
+    exact two_ne_zero hz
+  have h := (comap_blowupToBase_le_exceptional_pow_iff p hp hne J (m + 1)).mp hle'
   rw [hm, ENat.natCast_le_natCast] at h
   omega
 

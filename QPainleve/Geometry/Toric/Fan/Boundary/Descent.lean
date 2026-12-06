@@ -20,7 +20,9 @@ allows different labeled fans and identifies the reduced boundary downstairs.
 
 public section
 
-open AlgebraicGeometry CategoryTheory QPainleve QPainleve.BlowupTower TopologicalSpace
+open AlgebraicGeometry CategoryTheory QPainleve
+open TauCeti.AlgebraicGeometry.BlowupTower
+open TopologicalSpace
 open TauCeti.AlgebraicGeometry Scheme.IdealSheafData
 
 namespace TauCeti.Toric.Fan

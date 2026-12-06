@@ -28,7 +28,7 @@ The elementary transformation is that of Gross, Hacking and Keel,
 public section
 
 open AlgebraicGeometry CategoryTheory PointedCone
-open QPainleve.BlowupTower TauCeti.AlgebraicGeometry
+open TauCeti.AlgebraicGeometry.BlowupTower TauCeti.AlgebraicGeometry
 open LineBundleClass
 
 namespace TauCeti.Toric.Fan
@@ -48,7 +48,7 @@ local notation "hΨ₀" => Nonempty.intro (Φ.mutationFanConeEquiv b hv hp hOpp 
 local notation "shear" => Φ.mutationFanRayEquiv b hv hp hOpp
 local notation "reverseRay" => Φ.mutationFanCenterRays b (fun _ : Unit ↦ ρ) () hOpp ()
 local notation "I₁" => Ray.mutationTargetCenterIdeal b ρ hOpp c
-local notation "P₁" => QPainleve.BlowupTower.nil.snoc (I₁)
+local notation "P₁" => TauCeti.AlgebraicGeometry.BlowupTower.nil.snoc (I₁)
 local notation "j₁" => Ray.mutationTargetBoundaryι b ρ hOpp c
 
 variable {n : ℕ}
@@ -87,7 +87,8 @@ private theorem exists_iso_targetModel_targetTail (t : Fin n → (Ψ).Ray) (d : 
 variable (s : Fin (n + 1) → Φ.Ray) (d : Fin (n + 1) → Kˣ)
 
 local notation "A" => internalBlowupTower K b s d
-local notation "πA" => QPainleve.BlowupTower.toBase (WithBoundary.toTower (Sigma.snd A))
+local notation "πA" =>
+  TauCeti.AlgebraicGeometry.BlowupTower.toBase (WithBoundary.toTower (Sigma.snd A))
 local notation "q" => Scheme.PartialMap.toRationalMap
   (Fan.mutationPartialMap K Φ b (c : K) hv hp hOpp)
 local notation "rays(" k ")" => (fun l ↦ shear (s (Fin.succAbove k l)))

@@ -24,7 +24,8 @@ The noncollision condition applies to pairs whose order is reversed.
 public noncomputable section
 
 open AlgebraicGeometry CategoryTheory Module Multiplicative
-open QPainleve.BlowupTower TauCeti.AlgebraicGeometry TauCeti.LaurentRing LineBundleClass
+open TauCeti.AlgebraicGeometry.BlowupTower
+open TauCeti.AlgebraicGeometry TauCeti.LaurentRing LineBundleClass
 
 namespace TauCeti.Toric.Fan
 
@@ -157,8 +158,10 @@ local notation "χ′" => MonoidHom.comp χ (AddMonoidHom.toMultiplicative
 local notation "d" => fun j : Fin n ↦ χ (ofAdd (Pi.single j 1))
 local notation "A" => Fan.internalBlowupTower K b s (d)
 local notation "B" => Fan.internalBlowupTower K (b′) (t σ) ((d) ∘ σ)
-local notation "πA" => QPainleve.BlowupTower.toBase (WithBoundary.toTower (Sigma.snd (A)))
-local notation "πB" => QPainleve.BlowupTower.toBase (WithBoundary.toTower (Sigma.snd (B)))
+local notation "πA" =>
+  TauCeti.AlgebraicGeometry.BlowupTower.toBase (WithBoundary.toTower (Sigma.snd (A)))
+local notation "πB" =>
+  TauCeti.AlgebraicGeometry.BlowupTower.toBase (WithBoundary.toTower (Sigma.snd (B)))
 
 /-- A fan equivalence transports the ordered blowups in the carried lattice frame.
 If every pair of centers whose order is reversed has distinct ray-parameter pairs,

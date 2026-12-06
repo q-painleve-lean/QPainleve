@@ -28,7 +28,9 @@ public section
 open AlgebraicGeometry CategoryTheory TopologicalSpace TauCeti.AlgebraicGeometry
 open Scheme.IdealSheafData LineBundleClass
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 universe u
 
@@ -125,4 +127,4 @@ theorem anticanonical_boundary_blowdown_of_iso (hT : IsClosedPointTower X T)
   refine ⟨hD, hred, hcanD, ?_⟩
   rw [comap_comp, htotal, comap_mul, ← comap_comp, Iso.hom_inv_id, comap_id]
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

@@ -30,7 +30,9 @@ open AlgebraicGeometry CategoryTheory Module Multiplicative TauCeti.Toric
 open TauCeti.AlgebraicGeometry LineBundleClass TauCeti.SymmetricAlgebra
 open Scheme.IdealSheafData
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 attribute [local instance] MvPolynomial.gradedAlgebra
 
@@ -120,4 +122,4 @@ theorem existsUnique_toric_factorization_of_plane_degree_one
     apply (cancel_mono e₁.hom).mp
     simpa only [Category.assoc] using hr.trans hproj.symm
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

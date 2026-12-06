@@ -21,7 +21,8 @@ onto the orthogonal complement of the exceptional curve.
 
 public section
 
-open AlgebraicGeometry CategoryTheory TopologicalSpace QPainleve QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory TopologicalSpace QPainleve
+open TauCeti.AlgebraicGeometry.BlowupTower
 open TauCeti.AlgebraicGeometry LineBundleClass Scheme.IdealSheafData
 
 universe u

@@ -36,7 +36,9 @@ open TauCeti.AlgebraicGeometry.SchemeWeilDivisor
 
 universe u
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 attribute [local instance] MvPolynomial.gradedAlgebra
 
@@ -163,4 +165,4 @@ theorem exists_first_baseCenter_ge_of_plane_resolution (hT : IsClosedPointTower 
   rw [hv j, hv i]
   exact Int.ofNat_le.mpr (hT.baseMultiplicities_le_of_first_baseCenter f J hJ hi hfirst)
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

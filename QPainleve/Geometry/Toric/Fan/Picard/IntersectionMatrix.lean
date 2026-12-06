@@ -30,7 +30,7 @@ multiplicities in the pullback of a nef square-zero boundary.
 
 public section
 
-open AlgebraicGeometry CategoryTheory Module QPainleve QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory Module QPainleve TauCeti.AlgebraicGeometry.BlowupTower
 open Scheme.IdealSheafData TauCeti.AlgebraicGeometry TauCeti.AlgebraicGeometry.Chow
 
 namespace QPainleve

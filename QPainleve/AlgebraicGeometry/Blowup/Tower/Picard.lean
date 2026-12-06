@@ -10,6 +10,7 @@ import QPainleve.AlgebraicGeometry.Blowup.Picard
 import QPainleve.AlgebraicGeometry.Blowup.Exceptional.FirstKind
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.LinearAlgebra.Pi
+import QPainleve.AlgebraicGeometry.Morphisms.Smooth.Factorial
 import TauCeti.AlgebraicGeometry.Morphisms.RelativeDimension
 import TauCeti.LinearAlgebra.FreeModule.PID
 
@@ -35,7 +36,9 @@ open LineBundleClass
 
 universe u
 
-namespace QPainleve.BlowupTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower
+
+open QPainleve
 
 section Marking
 
@@ -186,9 +189,7 @@ theorem IsClosedPointTower.bijective_picardHom {k : Type u} [Field k] [PerfectFi
       isClosed_singleton_iff_isClosedImmersion.mp hp
     have hdim := ((smoothOfRelativeDimension_iff_ringKrullDim_stalk_eq g 2).mp inferInstance).2 p hp
     have hcodim := coheight_eq_of_isClosed_of_smoothOfRelativeDimension (n := 2) g hp
-    have : ∀ x : W, UniqueFactorizationMonoid (W.presheaf.stalk x) := fun x ↦
-      IsRegular.uniqueFactorizationMonoid_stalk x
-        (coheight_le_of_relativeDimensionLE_of_field (d := 2) g x)
+    have := g.uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
     have : IsIntegral I.blowup := (hS.snoc p hp rfl).isIntegral
       (f.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
     have : SmoothOfRelativeDimension 2 (I.blowupToBase ≫ g) := by
@@ -342,4 +343,4 @@ theorem finrank_picard [Module.Finite ℤ (Pic(X))] (hT : IsClosedPointTower X T
 
 end CommonResolution
 
-end QPainleve.BlowupTower
+end TauCeti.AlgebraicGeometry.BlowupTower

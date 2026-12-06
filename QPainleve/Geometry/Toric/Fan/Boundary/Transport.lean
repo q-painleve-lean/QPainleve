@@ -21,7 +21,7 @@ Combining transport with center reindexing compares the two orders over the coef
 
 public section
 
-open AlgebraicGeometry CategoryTheory Multiplicative QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory Multiplicative TauCeti.AlgebraicGeometry.BlowupTower
 
 namespace TauCeti.Toric.FanEquiv
 

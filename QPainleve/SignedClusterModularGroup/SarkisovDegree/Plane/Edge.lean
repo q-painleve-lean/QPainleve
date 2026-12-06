@@ -35,7 +35,9 @@ open TauCeti.AlgebraicGeometry LineBundleClass TauCeti.SymmetricAlgebra TauCeti.
 
 open TauCeti.Toric.Fan
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable (k₀ : Type) [Field k₀] [IsAlgClosed k₀]
 
@@ -312,4 +314,4 @@ theorem exists_quadric_resolution_of_plane_edge_link [(X).IsProjectiveOver k₀]
   · rw [hcoords.2.1]
     exact edge_bidegree_lt k₀ b hΦ hc r hr hT j g hg hbir ha hj' _
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

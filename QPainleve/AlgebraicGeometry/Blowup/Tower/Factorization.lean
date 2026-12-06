@@ -36,7 +36,7 @@ and [Lemma 54.17.2](https://stacks.math.columbia.edu/tag/0C5S).
 public section
 
 open CategoryTheory TopologicalSpace
-open QPainleve QPainleve.BlowupTower
+open QPainleve TauCeti.AlgebraicGeometry.BlowupTower
 open TauCeti TauCeti.AlgebraicGeometry
 
 universe u

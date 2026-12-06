@@ -25,7 +25,9 @@ open AlgebraicGeometry CategoryTheory Module Multiplicative
 open TauCeti.AlgebraicGeometry LineBundleClass TauCeti.SymmetricAlgebra
 open TauCeti.Toric Fan.LogarithmicProjection Scheme.IdealSheafData
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable (k₀ : Type) [Field k₀] [IsAlgClosed k₀]
 
@@ -118,4 +120,4 @@ theorem exists_sarkisov_path_of_plane_degree_one
   exact ⟨e, c, path, @Quiver.Path.length_toPath _ sarkisovQuiver A B edge,
     (path.rationalMap_eq_iff _).mpr edge.comp_rationalMap⟩
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

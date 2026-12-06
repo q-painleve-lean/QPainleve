@@ -24,7 +24,7 @@ boundary primes even when the ordered internal centers include repeated points.
 
 public noncomputable section
 
-open AlgebraicGeometry CategoryTheory QPainleve.BlowupTower TopologicalSpace
+open AlgebraicGeometry CategoryTheory TauCeti.AlgebraicGeometry.BlowupTower TopologicalSpace
 open TauCeti TauCeti.AlgebraicGeometry
 
 namespace TauCeti.Toric.Fan

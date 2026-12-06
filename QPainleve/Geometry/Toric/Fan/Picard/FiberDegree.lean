@@ -133,7 +133,9 @@ theorem exists_isEffectiveCartier_mem_support_hirzebruchPicardBasis_zero [IsAlgC
 
 end TauCeti.Toric.Fan
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {Φ : Fan i} [Nonempty Φ.cones] [(Φ.finiteFanScheme k₀).IsProjectiveOver k₀]
@@ -281,9 +283,11 @@ theorem hirzebruch_fiber_degree_eq_of_common_subdivision [IsAlgClosed k₀]
   rw [pullback_comp k.hom, Iso.hom_inv_id_assoc] at heq
   exact (hT.hirzebruch_fiber_degree_eq_of_append k₀ b e hΦ r hr hA L).trans heq
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 open Chow
 
@@ -351,4 +355,4 @@ theorem base_order_le_hirzebruch_fiber_degree [IsAlgClosed k₀]
   exact hT.neg_exceptionalCoeff_le_hirzebruch_fiber_degree k₀ b e hΦ r hr hc v
     (hClass.symm ▸ hH.isNef.pullback g) j
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

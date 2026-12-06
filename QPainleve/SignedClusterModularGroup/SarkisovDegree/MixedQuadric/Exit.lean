@@ -30,7 +30,9 @@ open Fan (LogarithmicProjection)
 open Fan.LogarithmicProjection
 open scoped Sarkisov
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable (k₀ : Type) [Field k₀] [IsAlgClosed k₀]
 
@@ -116,4 +118,4 @@ theorem exists_sarkisov_path_of_quadric_opposite_corner_and_smooth_center
   simpa only [hPic, Basis.repr_reindex_apply, Equiv.symm_swap, Equiv.swap_apply_left,
     Equiv.swap_apply_right] using hdegree
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

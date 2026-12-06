@@ -32,11 +32,11 @@ The fiber estimates use [Lutz, Proposition 8.7][HKL].
 
 public section
 
-open AlgebraicGeometry CategoryTheory Module PointedCone QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory Module PointedCone TauCeti.AlgebraicGeometry.BlowupTower
 open TauCeti.AlgebraicGeometry LineBundleClass TauCeti.SymmetricAlgebra TauCeti.Toric
 open Scheme.IdealSheafData
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
 
 variable (k₀ : Type) [Field k₀] [IsAlgClosed k₀]
 
@@ -204,4 +204,4 @@ theorem exists_positiveSection_preparation_of_high_fiber_centers
   have hgen : (r 2).primitiveGenerator = -b 0 := congrFun hr 2
   exact ⟨σ, t, hσ, hle, hgen ▸ ht', hp⟩
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

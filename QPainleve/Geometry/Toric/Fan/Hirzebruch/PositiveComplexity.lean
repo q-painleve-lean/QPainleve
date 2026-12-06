@@ -34,7 +34,7 @@ The reduction follows the ruled case of
 public section
 
 open AlgebraicGeometry CategoryTheory Limits Module TopologicalSpace
-open QPainleve QPainleve.BlowupTower TauCeti.AlgebraicGeometry LineBundleClass
+open QPainleve TauCeti.AlgebraicGeometry.BlowupTower TauCeti.AlgebraicGeometry LineBundleClass
 open Scheme.IdealSheafData
 
 namespace TauCeti.Toric.Fan

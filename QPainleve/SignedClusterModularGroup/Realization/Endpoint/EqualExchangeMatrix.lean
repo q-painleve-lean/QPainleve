@@ -25,7 +25,8 @@ Both the direct comparison and the comparison after extension return a
 public section
 
 open AlgebraicGeometry CategoryTheory Module Multiplicative
-open QPainleve.BlowupTower QPainleve.Cluster TauCeti TauCeti.AlgebraicGeometry TauCeti.Toric
+open TauCeti.AlgebraicGeometry.BlowupTower
+open QPainleve.Cluster TauCeti TauCeti.AlgebraicGeometry TauCeti.Toric
 open Scheme.IdealSheafData LineBundleClass TauCeti.Toric.Fan
 
 namespace QPainleve.SignedClusterModularGroup.ContractedToricFiber

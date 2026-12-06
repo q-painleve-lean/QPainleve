@@ -29,7 +29,7 @@ The link uses the two-center construction in [Lutz, Proposition 8.11][HKL].
 
 public section
 
-open AlgebraicGeometry CategoryTheory Module QPainleve QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory Module QPainleve TauCeti.AlgebraicGeometry.BlowupTower
 open TauCeti.AlgebraicGeometry LineBundleClass TauCeti.SymmetricAlgebra Chow
 
 namespace TauCeti.Toric.Fan.LogarithmicProjection

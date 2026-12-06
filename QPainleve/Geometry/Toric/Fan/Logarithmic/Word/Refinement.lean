@@ -23,7 +23,7 @@ full Picard marking pull back under the nodal projection.
 
 public section
 
-open AlgebraicGeometry CategoryTheory QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory TauCeti.AlgebraicGeometry.BlowupTower
 open QPainleve.CharacterTorus (centerCharacter)
 open Scheme.IdealSheafData TauCeti.AlgebraicGeometry LineBundleClass
 
@@ -44,7 +44,7 @@ variable {Z : Scheme} [Z.Over (Spec (.of k₀))] [SmoothOfRelativeDimension 2 (Z
   [IsIntegral Z]
   {D : Z.IdealSheafData} {A : LogarithmicProjection k₀ i D} {m : ℕ}
   (U : OrderedToricModel A m)
-  {n : ℕ} {W : Scheme} {T : QPainleve.BlowupTower Z n W}
+  {n : ℕ} {W : Scheme} {T : TauCeti.AlgebraicGeometry.BlowupTower Z n W}
 
 local notation "model[" H "]" => Fan.internalBlowupTower k₀
   (h₀ := IsSubdivision.nonempty_cones_of_nonempty H inferInstance)

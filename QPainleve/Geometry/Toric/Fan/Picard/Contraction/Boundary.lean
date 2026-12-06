@@ -29,7 +29,7 @@ ordered centers are infinitely near.
 
 public noncomputable section
 
-open AlgebraicGeometry CategoryTheory QPainleve.BlowupTower TopologicalSpace
+open AlgebraicGeometry CategoryTheory TauCeti.AlgebraicGeometry.BlowupTower TopologicalSpace
 open TauCeti.AlgebraicGeometry LineBundleClass Scheme.IdealSheafData
 
 namespace TauCeti.Toric.Fan
@@ -61,7 +61,7 @@ local notation "cl" ρ:arg => markedBoundaryMap k hΦ s (Pi.single ρ 1)
 variable {X Y : Scheme} [X.Over (Spec (.of k))] [X.IsProjectiveOver k] [IsIntegral X]
   [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))] [(Φ.finiteFanScheme k).IsProjectiveOver k]
   [DecidableEq Φ.Ray]
-  {D : X.IdealSheafData} {d : ℕ} {T : QPainleve.BlowupTower X d Y}
+  {D : X.IdealSheafData} {d : ℕ} {T : TauCeti.AlgebraicGeometry.BlowupTower X d Y}
   (c : Fin n → kˣ) (hT : IsNodalBoundaryTower D (X ↘ Spec (.of k)) (𝟙 X) T)
   (e : (internalBlowupTower k b s c).1 ≅ Y)
   (he : e.hom ≫ T.toBase ≫ (X ↘ Spec (.of k)) =
@@ -201,7 +201,7 @@ theorem contractedPicardMarking_symm_boundaryPrime (x : D.boundaryPrimes) :
 
 variable {X' Y' : Scheme} [X'.Over (Spec (.of k))] [X'.IsProjectiveOver k] [IsIntegral X']
   [SmoothOfRelativeDimension 2 (X' ↘ Spec (.of k))]
-  {D' : X'.IdealSheafData} {d' : ℕ} {T' : QPainleve.BlowupTower X' d' Y'}
+  {D' : X'.IdealSheafData} {d' : ℕ} {T' : TauCeti.AlgebraicGeometry.BlowupTower X' d' Y'}
   (c' : Fin n → kˣ) (hT' : IsNodalBoundaryTower D' (X' ↘ Spec (.of k)) (𝟙 X') T')
   (e' : (internalBlowupTower k b s c').1 ≅ Y')
   (he' : e'.hom ≫ T'.toBase ≫ (X' ↘ Spec (.of k)) =

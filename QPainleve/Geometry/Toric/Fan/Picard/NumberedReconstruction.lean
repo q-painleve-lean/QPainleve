@@ -24,7 +24,7 @@ proof of Theorem 1.8](https://arxiv.org/html/1211.6367v5#S2).
 
 public section
 
-open AlgebraicGeometry CategoryTheory Module QPainleve QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory Module QPainleve TauCeti.AlgebraicGeometry.BlowupTower
 open TauCeti.AlgebraicGeometry
 open LineBundleClass
 open Scheme (NodalCycleNumbering)

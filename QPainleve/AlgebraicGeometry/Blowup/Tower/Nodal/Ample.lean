@@ -46,7 +46,9 @@ local instance : IsTopologicalAddGroup L := IsModuleTopology.isTopologicalAddGro
 
 local instance : T2Space L := TauCeti.ModuleTopology.t2Space (Module.Free.chooseBasis ℝ L)
 
-namespace QPainleve.BlowupTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower
+
+open QPainleve
 
 local notation "S(" k ")" => Spec (CommRingCat.of k)
 local notation "g(" k ", " X ")" => (X ↘ S(k))
@@ -260,6 +262,6 @@ theorem image_nefCone_eq_and_isAmple_iff_picardIsometryCongr_of_matching_nodes
 
 end Point
 
-end QPainleve.BlowupTower
+end TauCeti.AlgebraicGeometry.BlowupTower
 
 end Topology

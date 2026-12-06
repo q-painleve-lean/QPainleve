@@ -20,7 +20,9 @@ public section
 
 open AlgebraicGeometry
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable {X Y Z : Scheme} {m n : ℕ} {T : BlowupTower X m Y} {U : BlowupTower Y n Z}
 
@@ -79,4 +81,4 @@ theorem exists_retained_first_center
     exact ⟨j.natAdd 1, hfirst j hne hj, htail j, by rw [hl], hl.symm ▸ hbound,
       fun h ↦ (heq h).elim, fun _ ↦ ⟨rfl, hl⟩⟩
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

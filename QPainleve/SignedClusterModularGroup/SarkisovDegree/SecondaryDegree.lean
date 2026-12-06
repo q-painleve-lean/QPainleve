@@ -45,7 +45,11 @@ theorem sarkisovSecondaryDegree_def (k : Type u) [Field k] {X : Scheme.{u}}
       -classIntersectionNumber k X L (mk (canonicalBundle k X 2)) - 3 :=
   (rfl)
 
-namespace BlowupTower.IsClosedPointTower
+end QPainleve
+
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable {k : Type u} [Field k] [IsAlgClosed k] {X Y : Scheme.{u}} {n : ℕ}
   {T : BlowupTower X n Y} [X.Over (Spec (.of k))] [X.IsProjectiveOver k] [IsIntegral X]
@@ -86,6 +90,4 @@ theorem toNat_sarkisovSecondaryDegree_eq_sum (hT : IsClosedPointTower X T)
   have horder j : -v.2 j = (hT.baseMultiplicities I j : ℤ) := horders j
   simp only [hdegree, horder, ← Nat.cast_sum, Int.toNat_natCast]
 
-end BlowupTower.IsClosedPointTower
-
-end QPainleve
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

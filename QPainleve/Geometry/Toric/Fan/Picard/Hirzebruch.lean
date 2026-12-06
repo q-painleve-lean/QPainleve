@@ -533,9 +533,9 @@ theorem hirzebruch_fiber_coeff_pos_of_degree_zero (he : 0 ≤ e) (p : Codimensio
     fin_cases j <;> simp [hz, hp]
   obtain ⟨L, hL⟩ := (X).exists_isAmple_of_isProjectiveOver K
   have hdim := topologicalKrullDim_eq_of_smoothOfRelativeDimension (X ↘ S) (n := 2)
-  have hpos := Chow.classIntersectionNumber_primeDivisorClass_pos_of_isAmple K hdim hL p
+  have hpos := Chow.classIntersectionNumber_primeDivisorClass_pos_of_isAmple K hdim p hL
   have hvanish : primeDivisorClass p = 1 := Additive.ofMul.injective hzero
-  simp [hvanish, Chow.classIntersectionNumber_one_right] at hpos
+  simp [hvanish, Chow.classIntersectionNumber_one_left] at hpos
 
 include hc in
 /-- The anticanonical class has Hirzebruch Picard coordinates `(e + 2, 2)`. -/

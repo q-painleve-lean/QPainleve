@@ -28,7 +28,9 @@ open Scheme.IdealSheafData
 
 universe u
 
-namespace QPainleve.BlowupTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower
+
+open QPainleve
 
 variable {X Y Z : Scheme.{u}} {m n : ℕ}
 
@@ -193,4 +195,4 @@ theorem IsPointTowerWith.exists_common_point_tower_refinement_finset
 
 end Local
 
-end QPainleve.BlowupTower
+end TauCeti.AlgebraicGeometry.BlowupTower

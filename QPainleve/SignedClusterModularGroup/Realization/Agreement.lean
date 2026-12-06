@@ -24,7 +24,7 @@ The translating lift is supplied by
 public section
 
 open AlgebraicGeometry CategoryTheory DihedralGroup Multiplicative
-open TauCeti QPainleve.BlowupTower TauCeti.AlgebraicGeometry TauCeti.Toric
+open TauCeti TauCeti.AlgebraicGeometry.BlowupTower TauCeti.AlgebraicGeometry TauCeti.Toric
 
 namespace QPainleve.SignedClusterModularGroup
 

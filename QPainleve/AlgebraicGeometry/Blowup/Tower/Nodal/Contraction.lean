@@ -53,7 +53,9 @@ open LineBundleClass Scheme.IdealSheafData
 
 universe u
 
-namespace QPainleve.BlowupTower.IsNodalBoundaryTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsNodalBoundaryTower
+
+open QPainleve
 
 section BoundaryImage
 
@@ -229,4 +231,4 @@ theorem existsUnique_iso_of_nef_square_zero_boundary
     E.isReduced_subscheme_iff_radical_eq.mp ‹IsReduced E.subscheme›,
     D.isReduced_subscheme_iff_radical_eq.mp ‹IsReduced D.subscheme›] at heq
 
-end QPainleve.BlowupTower.IsNodalBoundaryTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsNodalBoundaryTower

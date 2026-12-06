@@ -15,6 +15,7 @@ public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.Basic
 public import TauCeti.RingTheory.Regular.AssociatedGraded
 
 import QPainleve.AlgebraicGeometry.Blowup.RegularPair
+import all TauCeti.AlgebraicGeometry.Blowup.CenterFiber
 import TauCeti.AlgebraicGeometry.Blowup.BaseChange
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 import TauCeti.AlgebraicGeometry.IdealSheaf.OfIdealTop
@@ -53,7 +54,9 @@ variable {R : Type u} [CommRing R] (I : Ideal R)
 
 local notation "π" => Proj.toSpecCoeff (grade I)
 local notation "q" => Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk I))
-local notation "E" => (affineBlowupExceptionalIdeal I)
+local notation "E" => comap
+  (ofIdealTop (Ideal.map (CommRingCat.Hom.hom (Iso.inv (Scheme.ΓSpecIso (CommRingCat.of R)))) I))
+  (Proj.toSpecCoeff (grade I))
 local notation "G" => Ideal.AssociatedGraded.grade I
 local notation "ρ" => Proj.toSpecCoeff (R := R ⧸ I) (A := I.AssociatedGraded) G
 
@@ -65,17 +68,12 @@ variable {I} {a b : R} (h : IsWeaklyRegular R [a, b]) (hI : Ideal.ofList [a, b] 
 
 local notation "S" => R ⧸ I
 local notation "P" => _root_.SymmetricAlgebra S (Fin 2 → S)
-local notation "𝒜ₚ" => TauCeti.SymmetricAlgebra.homogeneousSubmodule S (Fin 2 → S)
+local notation "𝒜ₚ" =>
+  TauCeti.SymmetricAlgebra.homogeneousSubmodule S (Fin (List.length ([a, b] : List R)) → S)
 
-/-- The Rees twisting sheaf restricts to the twisting sheaf of the exceptional projective
-line in every integer degree. The comparison uses the projective-line coordinates of the
-ordered regular pair. -/
-set_option maxHeartbeats 1000000 in
-def affineBlowupExceptionalPullbackTwistingSheafIso (n : ℤ) :
-    (Scheme.Modules.pullback ((affineBlowupExceptionalIsoProjectiveLine h hI).inv ≫
-      (E).subschemeι)).obj (Proj.twistingSheaf (grade I) n) ≅ Proj.twistingSheaf 𝒜ₚ n := by
-  rw [affineBlowupExceptionalIsoProjectiveLine_eq]
-  exact affineBlowupExceptionalProjSymmetricAlgebraPullbackTwistingSheafIso h hI n
+/-- The projective line of a weakly regular pair, included into the Rees blowup. -/
+abbrev exceptionalLineToBlowup : Proj 𝒜ₚ ⟶ Proj (grade I) :=
+  (affineBlowupExceptionalIsoProjectiveLine h hI).inv ≫ (E).subschemeι
 
 /-- The coordinates of the exceptional projective line are the degree-one classes of
 the ordered generators of the center ideal. -/
@@ -95,31 +93,34 @@ theorem affineBlowupParameterAlgebraEquiv_coord (j : Fin 2) :
 
 /-- The restriction of a Rees basic open to the exceptional line is the basic open
 of the homogeneous polynomial representing its symbol in the ordered parameters. -/
-set_option maxHeartbeats 1000000 in
 theorem preimage_basicOpen_affineBlowupExceptionalIsoProjectiveLine_of_symbol
     (s : reesAlgebra I) (p : P)
     (hp : h.symmetricAlgebraEquivAssociatedGraded hI p = toAssociatedGraded I s) :
-    ((affineBlowupExceptionalIsoProjectiveLine h hI).inv ≫ (E).subschemeι) ⁻¹ᵁ
+    (exceptionalLineToBlowup h hI) ⁻¹ᵁ
       Proj.basicOpen (grade I) s = Proj.basicOpen 𝒜ₚ p := by
-  rw [affineBlowupExceptionalIsoProjectiveLine_inv_ι, Scheme.Hom.comp_preimage,
-    affineBlowupAssociatedGradedι_preimage_basicOpen, ← hp,
-    projAssociatedGradedIsoProjSymmetricAlgebra, Proj.mapIso_inv, Proj.map_preimage_basicOpen]
-  congr 1
-  exact (h.symmetricAlgebraEquivAssociatedGraded hI).symm_apply_apply p
+  rw [exceptionalLineToBlowup, affineBlowupExceptionalIsoProjectiveLine_inv_ι h hI,
+    Scheme.Hom.comp_preimage, affineBlowupAssociatedGradedι_preimage_basicOpen]
+  let e := h.symmetricAlgebraEquivAssociatedGraded hI
+  have hp' : h.associatedGradedToSymmetricAlgebra hI (toAssociatedGraded I s) = p := by
+    rw [h.associatedGradedToSymmetricAlgebra_apply hI, ← hp]
+    exact e.symm_apply_apply p
+  rw [projAssociatedGradedIsoProjSymmetricAlgebra, Proj.mapIso_inv,
+    Proj.map_preimage_basicOpen]
+  exact congrArg (Proj.basicOpen 𝒜ₚ) hp'
 
 /-- The blowup chart of each parameter restricts on the exceptional line to the standard
 open where its corresponding homogeneous coordinate is nonzero. -/
-set_option maxHeartbeats 1000000 in
 theorem preimage_basicOpen_affineBlowupExceptionalIsoProjectiveLine (j : Fin 2) :
     let hj : ([a, b] : List R)[(j : ℕ)] ∈ I := by
       rw [← hI]
       exact Ideal.subset_span (List.getElem_mem _)
-    ((affineBlowupExceptionalIsoProjectiveLine h hI).inv ≫ (E).subschemeι) ⁻¹ᵁ
+    (exceptionalLineToBlowup h hI) ⁻¹ᵁ
       Proj.basicOpen (grade I) (monomialDegreeOne hj) =
       Proj.basicOpen 𝒜ₚ (projectiveLine.coord S j) := by
   intro hj
-  apply preimage_basicOpen_affineBlowupExceptionalIsoProjectiveLine_of_symbol
-  rw [affineBlowupParameterAlgebraEquiv_coord, toAssociatedGraded_monomialDegreeOne]
+  refine preimage_basicOpen_affineBlowupExceptionalIsoProjectiveLine_of_symbol h hI
+    (monomialDegreeOne hj) (projectiveLine.coord S j) ?_
+  rw [affineBlowupParameterAlgebraEquiv_coord h hI j, toAssociatedGraded_monomialDegreeOne]
 
 end RegularPair
 

@@ -37,7 +37,9 @@ open TauCeti.AlgebraicGeometry LineBundleClass Chow TauCeti.SymmetricAlgebra
 
 universe u
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable {k : Type u} [Field k] [IsAlgClosed k]
 
@@ -160,4 +162,4 @@ theorem existsUnique_iso_of_plane_degree_one_of_eq_poleIdeal (hT : IsClosedPoint
   rw [radical_comap_of_isOpenImmersion] at hboundary
   exact ⟨e, ⟨he, hes, hboundary⟩, fun _ h ↦ huniq _ ⟨h.1, h.2.1⟩⟩
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

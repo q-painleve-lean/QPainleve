@@ -32,7 +32,9 @@ open LineBundleClass LinearMap.BilinForm
 
 universe u
 
-namespace QPainleve.BlowupTower.IsNodalBoundaryTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsNodalBoundaryTower
+
+open QPainleve
 
 variable {S K X Y : Scheme.{u}} {n : ℕ} {T : BlowupTower X n Y}
   {D : S.IdealSheafData} {s : S ⟶ K} {π : X ⟶ S}
@@ -201,4 +203,4 @@ def boundaryOrthogonalIsometry :
 
 end Isometry
 
-end QPainleve.BlowupTower.IsNodalBoundaryTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsNodalBoundaryTower

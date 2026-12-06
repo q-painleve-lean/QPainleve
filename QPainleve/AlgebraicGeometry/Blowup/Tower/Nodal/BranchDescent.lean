@@ -37,7 +37,9 @@ open Scheme.Hom Scheme.IdealSheafData
 
 universe u
 
-namespace QPainleve.BlowupTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower
+
+open QPainleve
 
 variable {k : Type u} [Field k] [PerfectField k]
   {X Y : Scheme.{u}} [X.Over (Spec (.of k))]
@@ -175,4 +177,4 @@ theorem IsNodalBoundaryTower.fixes_nodal_branches_of_isLift {n : ℕ} {T : Blowu
   fixes_nodal_branches_aux hD hN he hd hT hg rfl hr (hT.radical_comap_toBase hD hN).2
     (by rw [reassoc_of% hr, hg.hom_toBase_assoc, he]) hfix
 
-end QPainleve.BlowupTower
+end TauCeti.AlgebraicGeometry.BlowupTower

@@ -116,7 +116,7 @@ private theorem pointBlowup_exceptional_twist_cohomology_step
   · intro h q
     have := (h₃ q).1
     have := Module.Finite.equiv_iff (c₁ q) |>.mp (h q).1
-    refine ⟨Module.Finite.equiv_iff (c₂ q) |>.mp (finiteDimensional_cohomology_X₂ k Y hS q),
+    refine ⟨Module.Finite.equiv_iff (c₂ q) |>.mp (finite_cohomology_X₂ k Y hS q),
       fun hq ↦ ?_⟩
     have := (h q).2 hq
     have := subsingleton_cohomology_X₂ hS q (c₁ q).surjective.subsingleton ((h₃ q).2 (by omega))
@@ -127,7 +127,7 @@ private theorem pointBlowup_exceptional_twist_cohomology_step
     | zero =>
         have := hS.mono_f
         exact ⟨Module.Finite.equiv_iff (c₁ 0) |>.mpr
-          (finiteDimensional_cohomology_zero_of_mono k Y S.f), by omega⟩
+          (finite_cohomology_zero_of_mono k Y S.f), by omega⟩
     | succ q =>
         have := (h₃ q).1
         refine ⟨Module.Finite.equiv_iff (c₁ (q + 1)) |>.mpr

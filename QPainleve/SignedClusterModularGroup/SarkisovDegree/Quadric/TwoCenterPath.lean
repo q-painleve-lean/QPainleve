@@ -36,7 +36,9 @@ open TauCeti.AlgebraicGeometry LineBundleClass Scheme.IdealSheafData TauCeti.Sym
 open Fan Fan.LogarithmicProjection
 open scoped Sarkisov
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable (k₀ : Type) [Field k₀] [IsAlgClosed k₀]
 
@@ -233,4 +235,4 @@ theorem exists_sarkisov_path_of_quadric_two_smooth_centers
   have hnat := (Int.toNat_lt_toNat (hpos.trans hlt)).mpr hlt
   exact Or.inl (Nat.mul_lt_mul_of_pos_left hnat (by decide))
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

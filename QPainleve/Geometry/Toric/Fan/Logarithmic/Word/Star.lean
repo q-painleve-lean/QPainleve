@@ -22,7 +22,7 @@ empty word, with the same ordered marking on both ends.
 public noncomputable section
 
 open AlgebraicGeometry CategoryTheory
-open QPainleve.Cluster QPainleve.BlowupTower TauCeti TauCeti.AlgebraicGeometry
+open QPainleve.Cluster TauCeti.AlgebraicGeometry.BlowupTower TauCeti TauCeti.AlgebraicGeometry
 open QPainleve.CharacterTorus (centerCharacter)
 
 namespace TauCeti.Toric.Fan.LogarithmicProjection
@@ -33,7 +33,8 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V] {i : N �
 
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "π[" H "]" => FanHom.finiteFanSchemeHom k₀ (IsSubdivision.toFanHom H)
-local notation "base[" T "]" => QPainleve.BlowupTower.toBase (WithBoundary.toTower (Sigma.snd T))
+local notation "base[" T "]" =>
+  TauCeti.AlgebraicGeometry.BlowupTower.toBase (WithBoundary.toTower (Sigma.snd T))
 
 variable {Z : Scheme} [Z.Over (Spec (.of k₀))] [SmoothOfRelativeDimension 2 (Z ↘ Spec (.of k₀))]
   [IsIntegral Z]

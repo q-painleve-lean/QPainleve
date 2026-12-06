@@ -24,7 +24,7 @@ when some ordered internal centers are infinitely near.
 
 public section
 
-open AlgebraicGeometry CategoryTheory Module QPainleve QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory Module QPainleve TauCeti.AlgebraicGeometry.BlowupTower
 open TauCeti.AlgebraicGeometry TauCeti.Toric Scheme.IdealSheafData
 
 namespace AlgebraicGeometry.Scheme.IdealSheafData

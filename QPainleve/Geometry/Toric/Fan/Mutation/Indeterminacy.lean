@@ -32,7 +32,7 @@ public section
 
 open AlgebraicGeometry CategoryTheory Module PointedCone TopologicalSpace
 open Scheme.IdealSheafData TauCeti.AlgebraicGeometry
-open QPainleve.BlowupTower
+open TauCeti.AlgebraicGeometry.BlowupTower
 
 namespace TauCeti.Toric.Fan
 
@@ -137,7 +137,8 @@ variable [Nonempty Φ.cones] {n : ℕ} (rays : Fin n → Φ.Ray) (parameters : F
 local notation "D" => Φ.toricBoundaryIdeal K inferInstance
 local notation "M" => internalBlowupTower K b rays parameters
 local notation "F" =>
-  QPainleve.BlowupTower.toBase (QPainleve.BlowupTower.WithBoundary.toTower (Sigma.snd M))
+  TauCeti.AlgebraicGeometry.BlowupTower.toBase
+    (TauCeti.AlgebraicGeometry.BlowupTower.WithBoundary.toTower (Sigma.snd M))
 
 /-- If the specified elementary transformation becomes regular after the ordered
 internal blowups, there is a first occurrence of the pivot ray and its parameter

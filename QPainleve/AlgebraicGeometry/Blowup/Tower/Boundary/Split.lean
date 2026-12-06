@@ -25,7 +25,9 @@ open Scheme.IdealSheafData LineBundleClass
 
 universe u
 
-namespace QPainleve.BlowupTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower
+
+open QPainleve
 
 variable {D X : Scheme.{u}} {i : D ⟶ X} [IsClosedImmersion i]
 
@@ -148,4 +150,4 @@ theorem exists_iso_alongBoundary_split_at {n : ℕ}
       (Fin.comp_cons x k k.succAbove).symm
     rw [Iso.trans_hom, ← pullback_comp, hfp, hx, hep]
 
-end QPainleve.BlowupTower
+end TauCeti.AlgebraicGeometry.BlowupTower

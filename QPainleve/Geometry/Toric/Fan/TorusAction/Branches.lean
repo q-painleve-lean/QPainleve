@@ -24,7 +24,7 @@ branch. This supplies the branch comparison for the toric automorphisms in
 public section
 
 open AlgebraicGeometry CategoryTheory DihedralGroup Multiplicative
-open TauCeti.AlgebraicGeometry Scheme.IdealSheafData QPainleve.BlowupTower
+open TauCeti.AlgebraicGeometry Scheme.IdealSheafData TauCeti.AlgebraicGeometry.BlowupTower
 
 namespace TauCeti.Toric.Fan
 

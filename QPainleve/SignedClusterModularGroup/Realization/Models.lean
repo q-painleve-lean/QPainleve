@@ -19,7 +19,7 @@ admit such contractions with a common set of surviving rays.
 
 public section
 
-open AlgebraicGeometry CategoryTheory Multiplicative QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory Multiplicative TauCeti.AlgebraicGeometry.BlowupTower
 open TauCeti TauCeti.AlgebraicGeometry TauCeti.Toric Scheme
 
 namespace QPainleve.SignedClusterModularGroup

@@ -41,7 +41,9 @@ open TauCeti.AlgebraicGeometry LineBundleClass Scheme.IdealSheafData
 
 universe u
 
-namespace QPainleve.BlowupTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower
+
+open QPainleve
 
 variable {D X Y : Scheme.{u}} {i : D ⟶ X} {n : ℕ}
 
@@ -332,4 +334,4 @@ theorem exists_internal_minus_two_curve_of_repeated_center
     simpa only [support_comap, Closeds.coe_preimage, Set.mem_preimage] using hCmem
   simp [hrest] at hy
 
-end QPainleve.BlowupTower
+end TauCeti.AlgebraicGeometry.BlowupTower

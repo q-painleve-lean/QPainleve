@@ -30,7 +30,7 @@ The extraction combines `Ray.exists_first_internalBlowupTower_center_of_resolves
 public section
 
 open AlgebraicGeometry CategoryTheory
-open QPainleve.BlowupTower TauCeti.AlgebraicGeometry
+open TauCeti.AlgebraicGeometry.BlowupTower TauCeti.AlgebraicGeometry
 open LineBundleClass
 
 namespace TauCeti.Toric.Fan
@@ -50,8 +50,9 @@ local notation "ι₀" => Ray.mutationSourceBoundaryι b ρ c
 variable {n : ℕ} (s : Fin (n + 1) → Φ.Ray) (d : Fin (n + 1) → Kˣ)
 
 local notation "M" => internalBlowupTower K b s d
-local notation "F" => QPainleve.BlowupTower.toBase (WithBoundary.toTower (Sigma.snd M))
-local notation "P₀" => QPainleve.BlowupTower.nil.snoc (J₀)
+local notation "F" =>
+  TauCeti.AlgebraicGeometry.BlowupTower.toBase (WithBoundary.toTower (Sigma.snd M))
+local notation "P₀" => TauCeti.AlgebraicGeometry.BlowupTower.nil.snoc (J₀)
 local notation "tail(" k ")" => alongBoundary (ι₀)
   (fun a ↦ Ray.internalCenter K b (s (Fin.succAbove k a)) (d (Fin.succAbove k a)))
 

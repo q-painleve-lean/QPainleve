@@ -26,7 +26,9 @@ common nodal refinement. Square-zero boundary descent then identifies the origin
 
 public section
 
-open AlgebraicGeometry CategoryTheory QPainleve QPainleve.BlowupTower TauCeti.AlgebraicGeometry
+open AlgebraicGeometry CategoryTheory QPainleve
+open TauCeti.AlgebraicGeometry.BlowupTower
+open TauCeti.AlgebraicGeometry
 open QPainleve.Cluster Multiplicative TopologicalSpace TauCeti.LaurentRing
 open Scheme.IdealSheafData LineBundleClass
 

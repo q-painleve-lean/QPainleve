@@ -37,7 +37,9 @@ open Scheme.IdealSheafData LineBundleClass
 
 universe u
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable {X Y : Scheme.{u}} {n : ℕ} {T : BlowupTower X n Y}
 
@@ -265,4 +267,4 @@ theorem internalBlowdown_tower_of_anticanonical_of_iso
       congrArg (·.comap a.hom) ht
   · rw [Iso.trans_hom, Iso.symm_hom, Category.assoc, he, hπ]
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

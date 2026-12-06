@@ -37,7 +37,9 @@ open AlgebraicGeometry CategoryTheory Order TopologicalSpace TauCeti.AlgebraicGe
 
 universe u
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable {k : Type u} [Field k] [PerfectField k]
   {X Y V W : Scheme.{u}} {m n : ℕ} {T : BlowupTower X m V} {U : BlowupTower Y n W}
@@ -202,4 +204,4 @@ theorem existsUnique_iso_over_of_eq_exceptional_divisors
   refine ⟨a, ⟨ha, (cancel_epi T.toBase).mp ?_⟩, fun b hb ↦ huniq b hb.1⟩
   rw [← Category.assoc, ha, Category.assoc, hcomp]
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

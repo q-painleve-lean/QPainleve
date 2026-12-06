@@ -30,7 +30,7 @@ the pulled-back boundary give the exponent of the boundary Casimir.
 public noncomputable section
 
 open AlgebraicGeometry CategoryTheory Module
-open QPainleve.BlowupTower Scheme.IdealSheafData TauCeti.AlgebraicGeometry
+open TauCeti.AlgebraicGeometry.BlowupTower Scheme.IdealSheafData TauCeti.AlgebraicGeometry
 open TauCeti.Toric TauCeti.Toric.Fan LineBundleClass
 
 namespace QPainleve.ElevenVertex

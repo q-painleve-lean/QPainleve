@@ -24,7 +24,8 @@ is nondense.
 public noncomputable section
 
 open AlgebraicGeometry CategoryTheory Module Multiplicative PointedCone
-open QPainleve.BlowupTower QPainleve.Cluster TauCeti.AlgebraicGeometry TauCeti.LaurentRing
+open TauCeti.AlgebraicGeometry.BlowupTower
+open QPainleve.Cluster TauCeti.AlgebraicGeometry TauCeti.LaurentRing
 open Scheme.RationalMap
 
 namespace TauCeti.Toric.Fan
@@ -94,10 +95,10 @@ theorem compOfDefined_contractedXEvaluation_mutate
     dsimp only
     calc
       _ = ((πA).toRationalMap.comp (Φ.mutationChartEvaluation k₀ b s k χ)).compHom incl := by
-        rw [comp_compHom]
+        rw [← comp_compHom]
         simpa only [hf] using congrArg (·.compHom incl) ha
       _ = _ := by
-        rw [← comp_compHom, mutationChartEvaluation_compHom, comp_contractedXEvaluation]
+        rw [comp_compHom, mutationChartEvaluation_compHom, comp_contractedXEvaluation]
   have h₁ : a' = a₁ := by
     apply comp_left_injective (p ≫ g.hom).toRationalMap
     dsimp only

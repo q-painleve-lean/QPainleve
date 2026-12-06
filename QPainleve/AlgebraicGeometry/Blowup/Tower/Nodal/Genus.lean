@@ -28,7 +28,9 @@ open Scheme.IdealSheafData
 
 universe u
 
-namespace QPainleve.BlowupTower.IsNodalBoundaryTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsNodalBoundaryTower
+
+open QPainleve
 
 variable {k : Type u} [Field k] [IsAlgClosed k] {X Y : Scheme.{u}}
   [X.Over (Spec (.of k))] [IsIntegral X] [QuasiCompact (X ↘ Spec (.of k))]
@@ -95,4 +97,4 @@ theorem forall_genus_blowupComponent_radical_comap_toBase_eq_zero_iff
     exact (IsEffectiveCartier.forall_genus_blowupComponent_radical_comap_eq_zero_iff
       (radical_comap_toBase hU hD hN).1 hx hsing rfl rfl).trans ih
 
-end QPainleve.BlowupTower.IsNodalBoundaryTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsNodalBoundaryTower

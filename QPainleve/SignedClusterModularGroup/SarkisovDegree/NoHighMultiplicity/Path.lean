@@ -28,7 +28,9 @@ open AlgebraicGeometry CategoryTheory Module
 open TauCeti.AlgebraicGeometry LineBundleClass TauCeti.SymmetricAlgebra
 open TauCeti.Toric Fan.LogarithmicProjection
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable (k₀ : Type) [Field k₀] [IsAlgClosed k₀]
 
@@ -149,4 +151,4 @@ theorem exists_sarkisov_path_decrease_of_no_high_multiplicity
       rw [← Category.assoc, (planeIso[d]).eq_comp_inv, Category.assoc, hproj])
     exact ⟨B, p, Or.inr ⟨d, s, Z, U, hU, k, he, rfl, hmap, hproj', hg', hbir', hpos, hlt⟩⟩
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

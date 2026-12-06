@@ -28,7 +28,7 @@ public noncomputable section
 
 open AlgebraicGeometry CategoryTheory DihedralGroup Multiplicative PointedCone
 open Module (Basis)
-open QPainleve.BlowupTower QPainleve.Cluster
+open TauCeti.AlgebraicGeometry.BlowupTower QPainleve.Cluster
 open TauCeti TauCeti.AlgebraicGeometry TauCeti.Toric TauCeti.Toric.Fan
 open Scheme.IdealSheafData LineBundleClass
 

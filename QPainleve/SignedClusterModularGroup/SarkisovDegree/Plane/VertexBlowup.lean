@@ -38,7 +38,9 @@ open AlgebraicGeometry CategoryTheory Module
 open TauCeti.AlgebraicGeometry LineBundleClass Chow TauCeti.SymmetricAlgebra
 open TauCeti.Toric Scheme.IdealSheafData
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable (k₀ : Type) [Field k₀] [IsAlgClosed k₀]
 
@@ -432,4 +434,4 @@ theorem exists_prepend_plane_vertex_blowup {Y : Scheme} {n : ℕ}
     simpa only [w, C, g₁, Iso.trans_inv, Category.assoc] using
       And.intro h₀ (And.intro h₁ (funext fun j ↦ neg_injective (h₂ j)))
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

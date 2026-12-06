@@ -27,7 +27,7 @@ The comparison uses `Fan.numberedInternalBlowupPicardIsometry` upstairs and
 public noncomputable section
 
 open AlgebraicGeometry CategoryTheory LinearMap Module
-open QPainleve QPainleve.BlowupTower TauCeti TauCeti.AlgebraicGeometry
+open QPainleve TauCeti.AlgebraicGeometry.BlowupTower TauCeti TauCeti.AlgebraicGeometry
 open Scheme.IdealSheafData LineBundleClass
 
 namespace TauCeti.Toric.Fan

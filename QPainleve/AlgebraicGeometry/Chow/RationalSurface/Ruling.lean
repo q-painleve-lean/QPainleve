@@ -211,7 +211,8 @@ theorem exists_eq_vanishingIdeal_of_isNef_of_self_eq_zero
   have ha := eq_of_square_zero_of_orthogonal_of_canonical_degree_eq (k := k) hp₀
     (hclass.symm ▸ hclass.symm ▸ hsq) horth'
     hp₂ (hclass.symm ▸ hcan) ⟨H, hH,
-      (classIntersectionNumber_primeDivisorClass_pos_of_isAmple k hX hH p).ne'⟩
+      (by simpa only [classIntersectionNumber_comm] using
+        (classIntersectionNumber_primeDivisorClass_pos_of_isAmple k hX p hH).ne')⟩
   have hcoeff : 0 < W p := lt_of_le_of_ne (hW p) (Finsupp.mem_support_iff.mp hp).symm
   have hsingle := WeilDivisor.single_one_le_of_coeff_pos hW hcoeff
   have hzero : cl X (W - Finsupp.single p 1) = 0 := by

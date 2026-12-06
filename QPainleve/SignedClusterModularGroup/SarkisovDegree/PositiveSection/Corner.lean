@@ -30,7 +30,9 @@ open AlgebraicGeometry CategoryTheory Module PointedCone TauCeti.Toric
 open TauCeti.AlgebraicGeometry LineBundleClass Scheme.IdealSheafData
 open TauCeti.SymmetricAlgebra
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable (k₀ : Type) [Field k₀] [IsAlgClosed k₀]
 
@@ -211,4 +213,4 @@ theorem exists_sarkisov_path_of_positive_corner [X[Φ].IsProjectiveOver k₀]
     simpa only [congrArg LinearMap.toAddMonoidHom (coord_eq b b₀ hb₀ hb₁),
       congrArg LinearMap.toAddMonoidHom (coord_eq d₀ d hd₀ hd₁)] using hretained
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

@@ -21,7 +21,7 @@ existence of such a presentation and transports along isomorphisms over the grou
 
 public section
 
-open AlgebraicGeometry CategoryTheory QPainleve QPainleve.BlowupTower TauCeti.Toric
+open AlgebraicGeometry CategoryTheory QPainleve TauCeti.AlgebraicGeometry.BlowupTower TauCeti.Toric
 
 universe u
 

@@ -112,7 +112,8 @@ private theorem one_tmul_anticanonical_ne_zero (hK : mk hD.toInvertibleSheaf = K
     rw [← hK, hD.ofMul_inv_toInvertibleSheaf_eq_sum_primeDivisorClass p hp,
       TensorProduct.tmul_sum, map_sum]
     exact Finset.sum_pos (fun i _ ↦ by
-      simpa using classIntersectionNumber_primeDivisorClass_pos_of_isAmple k hX hh (p i))
+      simpa only [classIntersectionNumber_comm] using
+        classIntersectionNumber_primeDivisorClass_pos_of_isAmple k hX (p i) hh)
       Finset.univ_nonempty
   exact fun hz ↦ by simp only [hz, map_zero, lt_self_iff_false] at hs
 
@@ -134,7 +135,8 @@ private theorem effective_image_of_prime_of_self_nonneg
   have hY := topologicalKrullDim_eq_of_smoothOfRelativeDimension (Y ↘ S) (n := 2)
   have hpos : 0 < B(Y) h' a :=
     classIntersectionNumber_pos_of_nef_isometry k e hd hd' hd₀ hdd hdmap
-      hh hh' hr (classIntersectionNumber_primeDivisorClass_pos_of_isAmple k hX hh r)
+      hh hh' hr (by simpa only [classIntersectionNumber_comm] using
+        classIntersectionNumber_primeDivisorClass_pos_of_isAmple k hX r hh)
   have ha : 0 ≤ B(Y) a a := (intersection_map k e (P r) (P r)).symm ▸ hr
   have hdeg : 0 ≤ B(Y) (K(Y))⁻¹ a := by
     have h := intersection_map k e (K(X))⁻¹ (P r)
@@ -151,7 +153,9 @@ private theorem effective_image_of_prime_of_self_nonneg
   have hχ := eulerCharBelow_eq_riemannRoch_of_isRationalOver k a
   have hnef : h'.IsNef k (Y ↘ S) :=
     (isNef_iff_classIntersectionNumber_nonneg k hY h').mpr
-      fun p ↦ (classIntersectionNumber_primeDivisorClass_pos_of_isAmple k hY hh' p).le
+      fun p ↦ by
+        simpa only [classIntersectionNumber_comm] using
+          (classIntersectionNumber_primeDivisorClass_pos_of_isAmple k hY p hh').le
   have hKpos : 0 ≤ B(Y) h' (K(Y))⁻¹ := hK' ▸
     classIntersectionNumber_nonneg_of_isNef_of_isEffectiveCartier k hY hnef hE
   have hKneg : B(Y) h' K(Y) ≤ 0 := by

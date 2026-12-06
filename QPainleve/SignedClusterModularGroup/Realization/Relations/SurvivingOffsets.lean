@@ -26,7 +26,7 @@ that ray. The toric degree uses just the component and its two neighbours.
 public section
 
 open AlgebraicGeometry CategoryTheory Module Multiplicative
-open QPainleve.BlowupTower TauCeti TauCeti.AlgebraicGeometry TauCeti.Toric
+open TauCeti.AlgebraicGeometry.BlowupTower TauCeti TauCeti.AlgebraicGeometry TauCeti.Toric
 open Scheme Scheme.IdealSheafData
 
 namespace QPainleve.SignedClusterModularGroup

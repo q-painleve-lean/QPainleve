@@ -32,7 +32,7 @@ Definition 8.1 and Theorem 8.4.
 public section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
-open QPainleve QPainleve.BlowupTower TauCeti.AlgebraicGeometry
+open QPainleve TauCeti.AlgebraicGeometry.BlowupTower TauCeti.AlgebraicGeometry
 open Scheme.IdealSheafData
 
 namespace TauCeti.Toric.Fan

@@ -25,7 +25,7 @@ The resolved paths are those of [Lutz, Theorem 8.4][HKL].
 
 public section
 
-open AlgebraicGeometry CategoryTheory QPainleve.Cluster QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory QPainleve.Cluster TauCeti.AlgebraicGeometry.BlowupTower
 open Scheme.IdealSheafData TauCeti.AlgebraicGeometry
 open scoped Sarkisov
 

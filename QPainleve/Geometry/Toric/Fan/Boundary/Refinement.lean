@@ -28,7 +28,7 @@ component under the boundary projection. The comparison uses
 public section
 
 open AlgebraicGeometry CategoryTheory
-open QPainleve.BlowupTower TauCeti.AlgebraicGeometry Scheme.IdealSheafData
+open TauCeti.AlgebraicGeometry.BlowupTower TauCeti.AlgebraicGeometry Scheme.IdealSheafData
 
 namespace TauCeti.Toric.Fan
 

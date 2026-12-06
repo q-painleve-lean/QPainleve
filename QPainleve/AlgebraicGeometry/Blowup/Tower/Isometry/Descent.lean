@@ -31,7 +31,9 @@ open LineBundleClass
 
 universe u
 
-namespace QPainleve.BlowupTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower
+
+open QPainleve
 
 local notation "Pic(" S ")" => Additive (LineBundleClass S)
 local notation "B(" k ", " S ")" => Chow.intersectionBilinForm k S
@@ -186,4 +188,4 @@ theorem existsUnique_iso_over_of_picardIsometryCongr
   apply hT.injective_pullback_toBase (g(k, X))
   rw [pullback_comp, hd, hp]
 
-end QPainleve.BlowupTower
+end TauCeti.AlgebraicGeometry.BlowupTower

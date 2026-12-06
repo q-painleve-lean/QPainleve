@@ -48,7 +48,9 @@ open LineBundleClass Scheme.IdealSheafData
 
 universe u
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 section
 
@@ -309,4 +311,4 @@ theorem intKernelGenerator_eq_totalTransform
   exact Chow.ker_primeIntersectionMatrix_eq_span_of_nef_square_zero k hdim
     hnonneg hconn' (hclass.symm ▸ hnef.pullback T.toBase) hzero e ⟨p, hp'⟩ hpW
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

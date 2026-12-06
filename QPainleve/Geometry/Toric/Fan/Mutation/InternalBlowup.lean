@@ -30,7 +30,7 @@ public noncomputable section
 
 open AlgebraicGeometry CategoryTheory Limits
 open AlgebraicGeometry.Scheme.IdealSheafData
-open QPainleve.BlowupTower
+open TauCeti.AlgebraicGeometry.BlowupTower
 
 namespace TauCeti.Toric.Fan
 
