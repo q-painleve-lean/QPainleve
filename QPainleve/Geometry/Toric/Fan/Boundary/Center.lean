@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Algebra.Polynomial.Laurent
 public import Mathlib.AlgebraicGeometry.Morphisms.Smooth
-public import QPainleve.Geometry.Toric.BaseChange.Boundary
+public import QPainleve.Geometry.Toric.BaseChange.Boundary.StrictTransform
 public import QPainleve.Geometry.Toric.Fan.Boundary.Ray.Scheme
 public import TauCeti.Algebra.Polynomial.Laurent.Basic
 public import TauCeti.AlgebraicGeometry.Curves.Prestable

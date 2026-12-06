@@ -41,7 +41,7 @@ local notation "Pic(" X ")" => Additive (LineBundleClass X)
 
 section RealForm
 
-variable (k : Type u) [Field k] [Infinite k] (X : Scheme.{u}) [X.Over (Spec (.of k))]
+variable (k : Type u) [Field k] (X : Scheme.{u}) [X.Over (Spec (.of k))]
   [X.IsProjectiveOver k] [IsIntegral X] [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]
 
 /-- The scalar extension of the surface intersection pairing to the real Picard space. -/
@@ -120,7 +120,7 @@ private theorem equivalent_realIntersectionForm_prod_of_common_resolution :
       map_app' := fun a b ↦ by
         simpa only [LinearMap.BilinForm.prod_apply, intersectionBilinForm_apply,
           LinearMap.neg_apply, dotProductBilin_apply_apply, dotProduct, ← sub_eq_add_neg,
-          LinearMap.toFun_eq_coe, LinearEquiv.coe_coe] using
+          LinearMap.toFun_eq_coe, LinearEquiv.coe_toLinearMap] using
           classIntersectionNumber_picardEquivOfCommonResolution k hT hU e he a b }
   let left := TauCeti.bilinFormBaseChangeProdIsometry ℝ Bℤ(X) negDot(m)
   let right := TauCeti.bilinFormBaseChangeProdIsometry ℝ Bℤ(Z) negDot(n)
@@ -142,11 +142,15 @@ theorem signature_realIntersectionBilinForm_of_common_resolution
     Module.Finite.of_surjective (LinearMap.fst ℝ (ℝ ⊗[ℤ] Pic(Z)) (ℝ ⊗[ℤ] (Fin n → ℤ)))
       Prod.fst_surjective
   constructor
-  · simpa [QuadraticForm.sigPos_prod, (equivalent_negDot m).sigPos_eq,
-      (equivalent_negDot n).sigPos_eq, QuadraticForm.sigPos_weightedSumSquares,
-      not_lt_of_ge (zero_le_one : (0 : ℝ) ≤ 1)] using E.sigPos_eq
-  · simpa [QuadraticForm.sigNeg_prod, (equivalent_negDot m).sigNeg_eq,
-      (equivalent_negDot n).sigNeg_eq, QuadraticForm.sigNeg_weightedSumSquares] using E.sigNeg_eq
+  · have h := E.sigPos_eq
+    rw [QuadraticForm.sigPos_prod, QuadraticForm.sigPos_prod, (equivalent_negDot m).sigPos_eq,
+      (equivalent_negDot n).sigPos_eq] at h
+    simpa [QuadraticForm.sigPos_weightedSumSquares,
+      not_lt_of_ge (zero_le_one : (0 : ℝ) ≤ 1)] using h
+  · have h := E.sigNeg_eq
+    rw [QuadraticForm.sigNeg_prod, QuadraticForm.sigNeg_prod, (equivalent_negDot m).sigNeg_eq,
+      (equivalent_negDot n).sigNeg_eq] at h
+    simpa [QuadraticForm.sigNeg_weightedSumSquares] using h
 
 end CommonResolution
 
@@ -160,7 +164,6 @@ local notation "Plane(" K ")" => Proj (homogeneousSubmodule K (Fin 3 → K))
 local notation "degree(" K ")" => AddEquiv.toIntLinearEquiv
   (Module.Basis.picardTwistEquiv (Pi.basisFun K (Fin 3)))
 
-variable [Infinite k] in
 /-- The real Picard form of the projective plane is a single positive square,
 in the coordinate of the hyperplane class. -/
 theorem equivalent_realIntersectionBilinForm_projectivePlane :

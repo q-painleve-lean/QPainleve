@@ -12,7 +12,7 @@ import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Canonical
 import QPainleve.Geometry.Toric.Fan.CommonRefinement
 import QPainleve.Geometry.Toric.Fan.ProjectiveSpace.Canonical
 import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
-import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower
+import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Nodal
 import QPainleve.Geometry.Toric.BaseChange.FiniteType
 import TauCeti.AlgebraicGeometry.Noetherian
 
@@ -57,8 +57,10 @@ theorem IsSubdivision.canonicalClass_boundaryIdeal_iff (H : Ψ.IsSubdivision Φ)
   let := hc.nonempty_cones
   let : Smooth s[Φ] := SmoothOfRelativeDimension.smooth 2 _
   let : IsNoetherian X[Φ] := isNoetherian_of_finiteType s[Φ]
-  obtain ⟨_, _, T, e, hT, he, hB, -⟩ :=
+  obtain ⟨_, _, T, e, hT, he, -⟩ :=
     H.exists_toric_subdivision_blowup_tower F hΦ hΨ hc.nonempty_cones hN
+  have hB := H.radical_comap_toricBoundaryIdeal_of_iso F
+    (H.isComplete_iff.mpr hc).nonempty_cones hc.nonempty_cones T.toBase e he
   have ht : e.hom ≫ T.toBase ≫ s[Φ] = s[Ψ] := by
     rw [← Category.assoc, he, finiteFanScheme_over F, finiteFanScheme_over F,
       FanHom.finiteFanSchemeHom_comp_finiteFanSchemeToSpec F]

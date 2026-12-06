@@ -16,7 +16,7 @@ import QPainleve.Geometry.Toric.Fan.Boundary.Subdivision
 import QPainleve.Geometry.Toric.Fan.Logarithmic.Subdivision
 import QPainleve.Geometry.Toric.Fan.Mutation.Tower
 import QPainleve.Geometry.Toric.Fan.Picard.Homaloidal
-import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower
+import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Nodal
 import QPainleve.SignedClusterModularGroup.SarkisovDegree.ToricLink
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
 
@@ -393,7 +393,7 @@ theorem exists_quadric_resolution_of_corner_and_smooth_centers
     let : IsModification T.toBase := hT.isModification_of_smoothOfRelativeDimension_two
       (X[k₀,Φ] ↘ S)
     have : IsDominant (q ≫ π[s]) := hq ▸ inferInstanceAs (IsDominant T.toBase)
-    obtain ⟨_, _, A, a, hA, ha, -, -⟩ :=
+    obtain ⟨_, _, A, a, hA, ha, -⟩ :=
       s.exists_toric_subdivision_blowup_tower k₀ hΦ hF hcΦ.nonempty_cones dim(b)
     have : IsModification A.toBase :=
       hA.isClosedPointTower.isModification_of_smoothOfRelativeDimension_two (X[k₀,Φ] ↘ S)

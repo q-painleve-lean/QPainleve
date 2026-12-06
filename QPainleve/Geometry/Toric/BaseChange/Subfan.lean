@@ -286,4 +286,39 @@ theorem isPullback_affineChartι :
   · apply SetLike.coe_injective
     exact h.preimage_range_affineChartι R hΦ hΨ
 
+section LocalFans
+
+variable (R : Type u) [CommRing R] {N : Type u} {V : Type u}
+  [AddCommGroup N] [AddCommGroup V] [Module ℝ V] {i : N →+ V}
+
+/-- A subdivision of local fans gives a pullback square when those fans are
+the target subfan and its preimage under the ambient subdivision. -/
+theorem isPullback_finiteFanSchemeHom_of_localFans {A B A' B' : Fan i}
+    (h : A.IsSubdivision B) (h' : A'.IsSubdivision B')
+    (S : Set (PointedCone ℝ V)) (hS : S ⊆ B.cones)
+    (hface : ∀ ⦃κ τ⦄, κ ∈ S → τ.IsFaceOf κ → τ ∈ S)
+    (ha : A'.cones = h.toFanHom.preimageCones S) (hb : B'.cones = S)
+    (a : FanHom A' A) (b : FanHom B' B)
+    (ha₀ : a.latticeMap = AddMonoidHom.id N) (hb₀ : b.latticeMap = AddMonoidHom.id N) :
+    IsPullback (a.finiteFanSchemeHom R) (h'.toFanHom.finiteFanSchemeHom R)
+      (h.toFanHom.finiteFanSchemeHom R) (b.finiteFanSchemeHom R) := by
+  have ea : h.toFanHom.preimageSubfan S hface = A' :=
+    Fan.ext ((Fan.subfan_cones ..).trans ha.symm)
+  have eb : B.subfan S hS hface = B' := Fan.ext ((Fan.subfan_cones ..).trans hb.symm)
+  subst A'
+  subst B'
+  have ea' : a = A.subfanInclusion (h.toFanHom.preimageCones S)
+      (h.toFanHom.preimageCones_subset S) (h.toFanHom.preimageCones_closedUnderFaces S hface) :=
+    FanHom.ext (ha₀.trans (subfanInclusion_latticeMap ..).symm)
+  have eb' : b = B.subfanInclusion S hS hface :=
+    FanHom.ext (hb₀.trans (subfanInclusion_latticeMap ..).symm)
+  have eh : h'.toFanHom = h.toFanHom.restrictToPreimage S hS hface := by
+    apply FanHom.ext
+    rw [IsSubdivision.toFanHom_latticeMap, FanHom.restrictToPreimage_latticeMap,
+      IsSubdivision.toFanHom_latticeMap]
+  rw [ea', eb', eh]
+  exact h.toFanHom.isPullback_preimageSubfan_finiteFanSchemeHom R S hS hface
+
+end LocalFans
+
 end TauCeti.Toric.Fan.IsSubdivision

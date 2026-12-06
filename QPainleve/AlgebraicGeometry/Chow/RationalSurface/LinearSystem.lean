@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Basic
-public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine
+public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Basic
 public import TauCeti.AlgebraicGeometry.Scheme.Regular.Scheme
 
 import QPainleve.AlgebraicGeometry.CartierDivisor.DoublePoint
@@ -17,7 +17,6 @@ import QPainleve.AlgebraicGeometry.Curves.GenusZero
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Stalk
 import QPainleve.AlgebraicGeometry.LineBundle.Ample
 import QPainleve.AlgebraicGeometry.TangentSpace
-import TauCeti.AlgebraicGeometry.Curves.ProjectiveLine
 
 /-!
 # Self-intersection of projective-line divisors with regular linear systems

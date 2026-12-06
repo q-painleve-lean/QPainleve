@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Ramification
-public import QPainleve.Geometry.Toric.BaseChange.Boundary
+public import QPainleve.Geometry.Toric.BaseChange.Boundary.StrictTransform
 public import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
 public import QPainleve.Geometry.Toric.Fan.Subdivision.FunctionField
 
@@ -14,7 +14,7 @@ import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.PoleIdeal
 import QPainleve.AlgebraicGeometry.Modules.Differentials.PoleIdeal
 import QPainleve.Geometry.Toric.Fan.Boundary.Node
 import QPainleve.Geometry.Toric.Fan.Boundary.Subdivision
-import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower
+import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Nodal
 import QPainleve.Geometry.Toric.BaseChange.FiniteType
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Subtraction
 
@@ -68,7 +68,7 @@ theorem IsSubdivision.comap_boundaryIdeal_eq_mul_ramificationIdealSheaf
     hN ▸ Ω.smoothOfRelativeDimension_finiteFanSchemeToSpec F hΩ
   let : Smooth s[Φ] := SmoothOfRelativeDimension.smooth 2 _
   let : IsNoetherian X[Φ] := isNoetherian_of_finiteType s[Φ]
-  obtain ⟨n, Y, T, e, hT, he, -, -⟩ :=
+  obtain ⟨n, Y, T, e, hT, he, -⟩ :=
     H.exists_toric_subdivision_blowup_tower F hΦ hΩ hc.nonempty_cones hN
   have h := hT.comap_eq_radical_mul_ramificationIdealSheaf_of_iso (k := F)
     (Φ.isEffectiveCartier_boundaryIdeal F hΦ hc hN)

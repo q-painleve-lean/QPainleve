@@ -7,7 +7,7 @@ module
 
 public import Mathlib.RingTheory.Unramified.Basic
 public import TauCeti.RingTheory.FittingIdeal.BaseChange
-public import TauCeti.RingTheory.Ideal.Order
+public import TauCeti.RingTheory.Ideal.Order.Basic
 import TauCeti.RingTheory.LocalRing.Coordinates
 import TauCeti.RingTheory.Node.Cotangent.Basic
 import TauCeti.RingTheory.Node.Hessian

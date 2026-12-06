@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Chow.ProperIntersection
-public import QPainleve.Geometry.Toric.BaseChange.Boundary
+public import QPainleve.Geometry.Toric.BaseChange.Boundary.StrictTransform
 public import QPainleve.Geometry.Toric.Fan.Picard.FiniteFanScheme
 
 import Mathlib.Data.Set.Card

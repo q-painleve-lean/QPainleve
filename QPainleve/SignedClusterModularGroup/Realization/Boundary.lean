@@ -9,12 +9,12 @@ public import QPainleve.AlgebraicGeometry.CartierDivisor.Support
 public import QPainleve.AlgebraicGeometry.Curves.Node.GenericPoint
 public import QPainleve.AlgebraicGeometry.Curves.Node.NumberedPrime
 public import QPainleve.AlgebraicGeometry.IdealSheaf.Boundary.Primes
-public import QPainleve.AlgebraicGeometry.IntersectionNumber.Nef
+public import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef.Basic
 public import QPainleve.Geometry.Toric.Fan.Picard.WeightedBoundary
 public import QPainleve.SignedClusterModularGroup.Boundary.Isometry
 public import QPainleve.SignedClusterModularGroup.Realization.Agreement
 public import QPainleve.SignedClusterModularGroup.Realization.Basic
-public import TauCeti.Algebra.Module.Primitive
+public import TauCeti.Algebra.Module.Primitive.Basic
 
 import QPainleve.AlgebraicGeometry.Chow.Isomorphism
 import QPainleve.AlgebraicGeometry.Chow.Nef.Boundary

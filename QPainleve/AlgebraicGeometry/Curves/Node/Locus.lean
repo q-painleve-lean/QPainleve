@@ -11,6 +11,7 @@ public import TauCeti.AlgebraicGeometry.Morphisms.IsoLocus
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Stalk
 public import TauCeti.AlgebraicGeometry.Scheme.BaseAlgebra
 
+import QPainleve.AlgebraicGeometry.Curves.Node.Comap
 import QPainleve.AlgebraicGeometry.IdealSheaf.Boundary.Locus
 import QPainleve.AlgebraicGeometry.Scheme.Stalk
 import TauCeti.AlgebraicGeometry.Curves.SingularLocus.Etale
@@ -206,6 +207,16 @@ end AlgebraicGeometry.Scheme
 namespace AlgebraicGeometry.Scheme.IdealSheafData
 
 variable {X Y S : Scheme.{u}}
+
+/-- An isomorphism of ambient schemes identifies nodality of a closed subscheme
+with nodality of its inverse image. -/
+theorem atWorstNodalOfRelativeDimensionOne_comap_iff_of_isIso
+    (D : Y.IdealSheafData) (g : Y ⟶ S) (f : X ⟶ Y) [IsIso f] :
+    AtWorstNodalOfRelativeDimensionOne ((D.comap f).subschemeι ≫ f ≫ g) ↔
+      AtWorstNodalOfRelativeDimensionOne (D.subschemeι ≫ g) := by
+  refine ⟨fun h ↦ ?_, fun h ↦ h.comap_of_etale f⟩
+  have h' := h.comap_of_etale (inv f)
+  rwa [← comap_comp, IsIso.inv_hom_id, comap_id, IsIso.inv_hom_id_assoc] at h'
 
 /-- A common open subscheme on which two closed subschemes agree provides a nodal
 neighborhood on one whenever the other is nodal over the same base. -/

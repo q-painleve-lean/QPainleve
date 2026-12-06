@@ -11,7 +11,7 @@ import QPainleve.AlgebraicGeometry.Chow.Ample
 import QPainleve.AlgebraicGeometry.LineBundle.Ample
 import TauCeti.LinearAlgebra.BilinearForm.Isometry.Basic
 import TauCeti.LinearAlgebra.BilinearForm.Orthogonal
-import TauCeti.LinearAlgebra.Matrix.Dual
+import TauCeti.LinearAlgebra.Matrix.Dual.Basic
 
 /-!
 # Surviving rays from Picard pullback

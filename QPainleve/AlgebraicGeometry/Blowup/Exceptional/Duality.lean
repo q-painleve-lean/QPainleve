@@ -140,7 +140,8 @@ theorem isPerfPair_cohomologyTracePairing_of_exceptional_twist_le_one
     intro h
     apply htr
     ext x
-    simpa only [trY, LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply,
+    simpa only [trY, LinearMap.comp_apply,
+      LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply,
       LinearMap.zero_apply] using
       DFunLike.congr_fun h (cohomologyCanonicalBundlePointBlowupLinearEquiv k hp 2 x)
   rw [M.isPerfPair_cohomologyTracePairing_iff_finrank k K[Y]

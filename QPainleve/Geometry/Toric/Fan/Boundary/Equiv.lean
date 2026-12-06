@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Fan.Boundary.Center
-public import QPainleve.Geometry.Toric.BaseChange.Boundary
+public import QPainleve.Geometry.Toric.BaseChange.Boundary.StrictTransform
 public import QPainleve.Geometry.Toric.BaseChange.DenseTorus
 public import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
 public import QPainleve.Geometry.Toric.BaseChange.Fan.Map

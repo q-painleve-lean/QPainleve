@@ -93,7 +93,8 @@ private theorem exists_transport_exceptional_primes [IsIntegral X] [IsIntegral Y
   let eℝ : (realIntersectionBilinForm k X).IsometryEquiv (realIntersectionBilinForm k Y) :=
     { toLinearEquiv := (e.baseChange ℝ).toLinearEquiv
       map_app' := fun x y ↦ by
-        simpa only [realIntersectionBilinForm_def, LinearMap.toFun_eq_coe, LinearEquiv.coe_coe,
+        simpa only [realIntersectionBilinForm_def, LinearMap.toFun_eq_coe,
+          LinearEquiv.coe_toLinearMap,
           LinearMap.BilinForm.IsometryEquiv.coe_toLinearEquiv] using (e.baseChange ℝ).map_app y x }
   have hnef' : eℝ '' (nefCone k (X := X) : Set V(X)) = nefCone k (X := Y) := hnef
   have hf (j : ι) : (PointedCone.hull ℝ {(1 : ℝ) ⊗ₜ[ℤ] Additive.ofMul (a j)}).IsFaceOf

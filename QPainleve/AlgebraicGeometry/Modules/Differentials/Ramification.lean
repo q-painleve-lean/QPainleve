@@ -10,7 +10,7 @@ public import TauCeti.AlgebraicGeometry.Morphisms.Smooth.RelativeDimension
 import QPainleve.AlgebraicGeometry.Modules.FittingIdeal
 import QPainleve.AlgebraicGeometry.VectorBundle.FittingIdeal
 import TauCeti.AlgebraicGeometry.AffineScheme.Basic
-import TauCeti.AlgebraicGeometry.Modules.Differentials.Forms
+import TauCeti.AlgebraicGeometry.Modules.Differentials.Forms.Basic
 import TauCeti.AlgebraicGeometry.Modules.Differentials.LocallyFree
 import TauCeti.AlgebraicGeometry.IdealSheaf.Affine
 import TauCeti.AlgebraicGeometry.Scheme.Opens
@@ -70,7 +70,7 @@ public theorem ramificationIdealSheaf_comap_of_isOpenImmersion
     simpa only [g, Iso.trans_hom, ← Category.assoc, j.appIso_hom', ←
       Scheme.Hom.appLE_comp_appLE j f V.val U.val ⊤ e ej] using hnat
   let a : Γ(X, U) ≃ₐ[Γ(Y, V)] B :=
-    AlgEquiv.ofRingEquiv (f := g.commRingCatIsoToRingEquiv) fun x ↦
+    AlgEquiv.ofCommutes (g.commRingCatIsoToRingEquiv) fun x ↦
       DFunLike.congr_fun (congrArg CommRingCat.Hom.hom hcomp) x
   apply Scheme.IdealSheafData.ext_of_isAffine
   rw [ideal_comap_of_le _ j U ⟨⊤, isAffineOpen_top _⟩ ej,

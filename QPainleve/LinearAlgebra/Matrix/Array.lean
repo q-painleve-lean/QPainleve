@@ -26,7 +26,7 @@ def LinearMap.materializeMatrix (f : (Fin n → R) →ₗ[R] (Fin m → R)) :
   let entries := A.toArray
   exact ⟨Matrix.ofArray entries A.size_toArray, by
     simpa only [entries, A, Matrix.ofArray_toArray, Matrix.toLin'_apply']
-      using Matrix.toLin'_toMatrix' f⟩
+      using LinearMap.mulVecLin_toMatrix' f⟩
 
 /-- Implement the forward map of a linear equivalence using an array of its matrix entries.
 The inverse is inherited from the original equivalence. -/

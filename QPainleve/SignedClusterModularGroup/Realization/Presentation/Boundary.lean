@@ -11,7 +11,7 @@ public import QPainleve.SignedClusterModularGroup.Realization.Presentation
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 import QPainleve.LinearAlgebra.BilinearForm.Prod
 import QPainleve.SignedClusterModularGroup.Realization.NodalFiber
-import TauCeti.LinearAlgebra.Matrix.Dual
+import TauCeti.LinearAlgebra.Matrix.Dual.Basic
 
 /-!
 # Constancy of the marked boundary in a toric presentation

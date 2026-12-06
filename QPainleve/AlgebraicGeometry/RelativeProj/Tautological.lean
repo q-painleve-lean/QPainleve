@@ -45,7 +45,7 @@ local notation "ℒ[" E "]" =>
 
 local macro "degreeOne[" F:term "]" : term =>
   `(eqToIso (degree_obj_obj ((gradedSymmetricAlgebra X).obj $F) 1).symm ≪≫
-    (ObjectProperty.ι _).mapIso ((gradedSymmetricAlgebraDegreeOneIso X).app $F))
+    (ObjectProperty.ι (C := X.Modules) _).mapIso ((gradedSymmetricAlgebraDegreeOneIso X).app $F))
 
 private theorem gradedSymmetricAlgebra_degreeOne_inv_naturality
     {F G : QuasicoherentSheaf X} (q : F ⟶ G) :
@@ -77,7 +77,8 @@ theorem relativeProjToTwistingSheaf_lineQuotient (E : FixedRank X 1)
     let τ := a.homEquiv _ _ (relativeProjTwistingSheafMap φ[q] hq 1)
     let T := A.relativeProjTwistingSheaf 1
     let σ := A.relativeProjToTwistingSheaf (show ((1 : ℕ) : ℤ) = 1 from rfl)
-    let e := (asIso σ).symm ≪≫ degreeOne[ℒ[E]]
+    let e : (Scheme.Modules.pushforward A.relativeProjToBase).obj T ≅ E.obj.obj :=
+      (asIso σ).symm ≪≫ degreeOne[ℒ[E]]
     degreeOne[F].inv ≫
       (B.relativeProjToTwistingSheaf (show ((1 : ℕ) : ℤ) = 1 from rfl) ≫
         (Scheme.Modules.pushforward f).map τ ≫

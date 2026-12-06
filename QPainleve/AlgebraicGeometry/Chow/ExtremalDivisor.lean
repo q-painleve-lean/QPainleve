@@ -122,9 +122,9 @@ theorem eq_single_of_isEffective_of_extremalRay
   have hclass : cl D = D p • Additive.ofMul (LineBundleClass.primeDivisorClass p) := by
     conv_lhs => rw [hsingle]
     rw [weilToLineBundleClassHom_single, LineBundleClass.primeDivisorClass_def]
-  let I := classIntersectionBilinForm k hX
+  let I := classIntersectionForm k hX.le
   have hI : I (cl D) (cl D) = -1 := by
-    simpa only [I, classIntersectionBilinForm_apply] using hsq
+    simpa only [I, classIntersectionForm_apply] using hsq
   have hdvd : D p ∣ (-1 : ℤ) := by
     refine ⟨I (cl D) (Additive.ofMul (LineBundleClass.primeDivisorClass p)), ?_⟩
     calc

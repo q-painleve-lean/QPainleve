@@ -11,7 +11,7 @@ public import QPainleve.Geometry.Toric.Fan.Mutation.Boundary
 public import QPainleve.Geometry.Toric.Fan.Mutation.Subdivision
 public import QPainleve.Geometry.Toric.Fan.Subdivision
 public import QPainleve.Geometry.Toric.Fan.Subdivision.Equiv
-public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver
+public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 
 import Mathlib.Combinatorics.Quiver.Covering
 import QPainleve.AlgebraicGeometry.RationalMap.Composition.Basic

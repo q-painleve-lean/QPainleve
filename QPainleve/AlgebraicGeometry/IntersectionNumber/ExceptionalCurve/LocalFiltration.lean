@@ -11,7 +11,7 @@ public import TauCeti.AlgebraicGeometry.IdealSheaf.OfIdealTop
 
 import QPainleve.RingTheory.AdicCompletion.IdealFiltration
 import TauCeti.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
-import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine
+import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Basic
 import TauCeti.RingTheory.AdicCompletion.Algebra
 
 /-!

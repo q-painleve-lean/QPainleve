@@ -12,7 +12,7 @@ import QPainleve.AlgebraicGeometry.Blowup.Tower.IsoLocus
 import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus
 import QPainleve.AlgebraicGeometry.RationalMap.Composition.Basic
 import QPainleve.Geometry.Toric.Fan.Boundary.Subdivision
-import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower
+import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Nodal
 
 /-!
 # Toric mutation under subdivision
@@ -159,7 +159,7 @@ private theorem liftRayCenter_mem_range_of_resolves (r : Z ⟶ X[M[Φ,ρ,hOpp]])
   let := hT.isIntegral s[Ω]
   let := hT.isModification_of_smoothOfRelativeDimension_two s[Ω]
   have : Surjective T.toBase := hT.surjective s[Ω]
-  obtain ⟨_, _, U, e, _, he, -, -⟩ :=
+  obtain ⟨_, _, U, e, _, he, -⟩ :=
     H.exists_toric_subdivision_blowup_tower K hΦ hΩ inferInstance rankTwo
   have : IsProper U.toBase := U.isProper_toBase
   have : IsProper (π[H]) := he ▸ inferInstanceAs (IsProper (e.hom ≫ U.toBase))

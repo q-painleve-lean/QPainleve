@@ -23,7 +23,6 @@ import TauCeti.AlgebraicGeometry.Blowup.BaseChange
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Subtraction
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 import TauCeti.AlgebraicGeometry.IdealSheaf.Locality
-import TauCeti.RingTheory.Ideal.Order
 import TauCeti.RingTheory.Regular.AssociatedGraded
 
 /-!

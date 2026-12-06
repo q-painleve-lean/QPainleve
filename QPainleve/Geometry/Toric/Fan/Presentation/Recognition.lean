@@ -9,8 +9,8 @@ public import Mathlib.AlgebraicGeometry.Birational.Birational
 public import QPainleve.AlgebraicGeometry.Curves.Node.NumberedPrime
 public import QPainleve.AlgebraicGeometry.IdealSheaf.Boundary.Complexity
 public import QPainleve.AlgebraicGeometry.Modules.Differentials.Canonical
-public import QPainleve.Geometry.Toric.BaseChange.Boundary
-public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver
+public import QPainleve.Geometry.Toric.BaseChange.Boundary.StrictTransform
+public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 
 import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Basic
 import QPainleve.AlgebraicGeometry.Chow.RationalSurface.MinimalModel

@@ -7,14 +7,14 @@ module
 
 public import QPainleve.AlgebraicGeometry.RelativeProj.ProjectiveLineCharts
 public import TauCeti.AlgebraicGeometry.IntersectionNumber.Basic
-public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver
+public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 
 import Mathlib.CategoryTheory.Preadditive.AdditiveFunctor
 import QPainleve.AlgebraicGeometry.RelativeProj.CoordinateFibers
 import QPainleve.AlgebraicGeometry.RelativeProj.DisjointSections.Geometric
 import QPainleve.AlgebraicGeometry.RelativeProj.Ruling.Isomorphism
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
-import TauCeti.AlgebraicGeometry.LineBundle.ProjectiveLine
+import TauCeti.AlgebraicGeometry.LineBundle.ProjectiveLine.Basic
 
 /-!
 # Split projective-line rulings with prescribed sections

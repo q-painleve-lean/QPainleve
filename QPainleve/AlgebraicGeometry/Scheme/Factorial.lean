@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Scheme
+public import Mathlib.AlgebraicGeometry.OpenImmersion
 public import Mathlib.RingTheory.UniqueFactorizationDomain.Defs
 
 import Mathlib.GroupTheory.MonoidLocalization.UniqueFactorization
@@ -29,5 +29,12 @@ theorem uniqueFactorizationMonoid_stalk_Spec (R : CommRingCat) [UniqueFactorizat
   have : IsLocalization.AtPrime ((Spec R).presheaf.stalk x) x.asIdeal :=
     StructureSheaf.IsLocalization.to_stalk R x
   exact UniqueFactorizationMonoid.of_isLocalization x.asIdeal.primeCompl _
+
+/-- A point in an open affine chart with factorial coordinate ring has a factorial stalk. -/
+theorem Scheme.Hom.uniqueFactorizationMonoid_stalk_of_affineChart {X : Scheme} {R : CommRingCat}
+    (j : Spec R ⟶ X) [IsOpenImmersion j] [UniqueFactorizationMonoid R] (x : Spec R) :
+    UniqueFactorizationMonoid (X.presheaf.stalk (j x)) :=
+  (CategoryTheory.asIso (j.stalkMap x)).commRingCatIsoToRingEquiv.toMulEquiv.symm
+    |>.uniqueFactorizationMonoid (uniqueFactorizationMonoid_stalk_Spec R x)
 
 end AlgebraicGeometry

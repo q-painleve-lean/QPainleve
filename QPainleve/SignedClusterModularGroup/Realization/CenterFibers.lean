@@ -29,7 +29,7 @@ namespace QPainleve.SignedClusterModularGroup.GeometricRealization
 
 open MarkedSurface (surfaceIso)
 
-variable {k : Type u} [Field k] [IsSepClosed k] [Infinite k]
+variable {k : Type u} [Field k] [IsSepClosed k]
   {A N : Type u} [AddCommGroup A] [AddCommGroup N] [IsAddFG A] [IsAddFG N]
   [Module.Free ℤ A] [Module.Free ℤ N]
   {n : ℕ} [NeZero n] {L₀ L₁ : Type u} [AddCommGroup L₀] [AddCommGroup L₁]

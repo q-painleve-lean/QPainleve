@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Curves.Degree.Ample
-public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver
+public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 
 import QPainleve.AlgebraicGeometry.CartierDivisor.SectionDivision
 import QPainleve.AlgebraicGeometry.Cohomology.SerreVanishing
@@ -71,14 +71,17 @@ variable [X.IsProjectiveOver k]
 Euler degree. This includes singular integral curves. -/
 theorem isAmple_iff_eulerDegree_pos (a : LineBundleClass X) :
     a.IsAmple ↔ 0 < a.eulerDegree k := by
-  refine ⟨IsAmple.eulerDegree_pos, fun ha ↦ ?_⟩
+  have : Nontrivial X := Scheme.IsCurveOver.nontrivial k X
+  have : RelativeDimensionLE 1 (X ↘ Spec (.of k)) :=
+    (relativeDimensionLE_iff_of_field _).mpr (Scheme.IsCurveOver.topologicalKrullDim_eq_one k).le
+  refine ⟨IsAmple.eulerDegree_pos k, fun ha ↦ ?_⟩
   obtain ⟨h, hh⟩ := X.exists_isAmple_of_isProjectiveOver k
   obtain ⟨A, rfl⟩ := mk_surjective h
   let F := 𝟙_ X.Modules
   have hgen := F.eventually_exists_generatingSections_tensor_tensorPow_of_isAmple A hh
   have hvan := (X ↘ Spec (.of k)).eventually_subsingleton_cohomology_tensorPow_of_isAmple F A hh
   obtain ⟨m, ⟨σ, _⟩, hm⟩ := (hgen.and hvan).exists
-  let B := A.tensorPow m
+  let B := (TauCeti.tensorPow A m)
   let eB : F ⊗ B.obj ≅ B.obj := λ_ B.obj
   have hB : B.IsGloballyGenerated :=
     InvertibleSheaf.isGloballyGenerated_iff_nonempty_generatingSections.mpr

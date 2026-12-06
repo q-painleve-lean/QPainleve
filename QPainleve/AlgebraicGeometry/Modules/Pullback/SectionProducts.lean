@@ -7,7 +7,6 @@ module
 
 public import TauCeti.AlgebraicGeometry.Modules.Pullback.Sections
 import QPainleve.AlgebraicGeometry.Modules.Pullback.Sections
-import TauCeti.AlgebraicGeometry.Modules.Pullback.Quasicoherent
 
 /-!
 # Transporting products of sections

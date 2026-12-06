@@ -5,9 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.Modules.Differentials.Forms
+public import TauCeti.AlgebraicGeometry.Modules.Differentials.Forms.Basic
 public import TauCeti.AlgebraicGeometry.Modules.Differentials.Ramification
-public import TauCeti.AlgebraicGeometry.Modules.ExteriorPower.Pullback.Quasicoherent
 public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Invertible
 public import TauCeti.AlgebraicGeometry.LineBundle.Dual
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Sequence

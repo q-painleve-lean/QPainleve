@@ -73,10 +73,10 @@ theorem chargeTarget_reverse_ker (w : Word B C) (P : ChargeSeed B N) :
       congrArg Subtype.val (DFunLike.congr_fun hcomp ⟨x, hx⟩)
   constructor
   · intro hx
-    simpa only [chargeTarget_ker, Submodule.mem_comap, LinearEquiv.coe_coe,
+    simpa only [chargeTarget_ker, Submodule.mem_comap, LinearEquiv.coe_toLinearMap,
       h (((w.comp w.reverse).chargeTarget P).ker_le_exchangeKernel hx)] using hx
   · intro hx
-    simpa only [chargeTarget_ker, Submodule.mem_comap, LinearEquiv.coe_coe,
+    simpa only [chargeTarget_ker, Submodule.mem_comap, LinearEquiv.coe_toLinearMap,
       h (P.ker_le_exchangeKernel hx)] using hx
 
 /-- Under the identification of the charge kernels at the two ends of a round trip,

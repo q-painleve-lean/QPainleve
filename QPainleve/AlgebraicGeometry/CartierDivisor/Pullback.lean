@@ -6,9 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.CartierDivisor.ZeroDivisor
-public import TauCeti.AlgebraicGeometry.LineBundle.Pullback
-public import TauCeti.AlgebraicGeometry.Modules.Pullback.Sections
-public import TauCeti.AlgebraicGeometry.Morphisms.Dominant
 import QPainleve.AlgebraicGeometry.IdealSheaf.Image
 import QPainleve.AlgebraicGeometry.IdealSheaf.Image.Basic
 import QPainleve.AlgebraicGeometry.Modules.Pullback.Sections
@@ -107,7 +104,7 @@ theorem pullback_map_dualSectionEquiv_symm_eq_smul (L : InvertibleSheaf Y)
   let K := (InvertibleSheaf.pullback f).obj L
   let e := eqToIso (dual_obj L)
   let e' := eqToIso (dual_obj K)
-  let b := (pullbackIhomComparison L.obj f).app (𝟙_ Y.Modules) ≫
+  let b := (P.ihomComparison L.obj).app (𝟙_ Y.Modules) ≫
     (ihom K.obj).map (pullbackObjUnitIso f).hom
   let c := (P.map e.hom ≫ b) ≫ e'.inv
   let pb (r : Γ(L.obj, ⊤)) : Γ(K.obj, ⊤) :=
@@ -117,7 +114,7 @@ theorem pullback_map_dualSectionEquiv_symm_eq_smul (L : InvertibleSheaf Y)
         c ≫ K.dualSectionEquiv.symm (pb r) := by
     have hr : K.obj.unitHomEquivTop.symm (pb r) =
         (pullbackObjUnitIso f).inv ≫ P.map (L.obj.unitHomEquivTop.symm r) :=
-      (congrArg K.obj.unitHomEquivTop.symm (f.pullbackSectionsLE_top r)).trans
+      (congrArg K.obj.unitHomEquivTop.symm (f.pullbackSectionsLE_top L.obj r)).trans
         (f.unitHomEquivTop_symm_pullbackSections r)
     let sy : 𝟙_ Y.Modules ⟶ L.obj := L.obj.unitHomEquivTop.symm r
     let sx : 𝟙_ X.Modules ⟶ K.obj := K.obj.unitHomEquivTop.symm (pb r)

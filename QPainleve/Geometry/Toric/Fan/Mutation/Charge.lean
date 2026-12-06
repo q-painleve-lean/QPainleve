@@ -47,7 +47,7 @@ theorem rayChargeMap_mutationFanCenterRays [Fintype ι] :
   · rw [chargeMutation_single_of_ne _ (b.detDualEquiv_self) _ hj, chargeExchangeMatrix_apply,
       rayChargeMap_single, rayChargeMap_single, mutationFanCenterRays_primitiveGenerator_of_ne
         Φ b s k hOpposite hj]
-    simp only [LinearEquiv.coe_coe, Basis.detDualEquiv_apply]
+    simp only [LinearEquiv.coe_toLinearMap, Basis.detDualEquiv_apply]
     rfl
 
 variable (Φ)

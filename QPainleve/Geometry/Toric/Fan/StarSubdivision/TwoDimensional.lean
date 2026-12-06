@@ -82,6 +82,19 @@ namespace Fan
 
 open PointedCone
 
+/-- The sum of the two basis generators lies in their cone. -/
+theorem basisSum_mem (b : Module.Basis (Fin 2) ℤ N) :
+    i (b 0 + b 1) ∈ hull ℝ (Set.range (i ∘ b)) := by
+  rw [map_add]
+  exact add_mem (subset_hull (Set.mem_range_self 0)) (subset_hull (Set.mem_range_self 1))
+
+/-- Each of the two star subdivision charts lies in the original basis cone. -/
+theorem basisChart_le (b : Module.Basis (Fin 2) ℤ N) (j : Fin 2) :
+    hull ℝ {i (b 0 + b 1), i (b j)} ≤ hull ℝ (Set.range (i ∘ b)) := by
+  apply Submodule.span_le.mpr
+  rw [Set.insert_subset_iff, Set.singleton_subset_iff]
+  exact ⟨basisSum_mem b, subset_hull (Set.mem_range_self j)⟩
+
 /-- The cone spanned by the sum of the two basis generators and one of those
 generators belongs to the star subdivision along their cone. -/
 theorem mem_starSubdivisionAlong_hull_sum_pair {Φ : Fan i} (hΦ : Φ.IsRegular)
@@ -120,11 +133,7 @@ theorem exists_starSubdivisionAlong_basis (Φ : Fan i) (hΦ : Φ.IsRegular) {σ 
   rw [hsum, ← hc'] at hchart
   suffices Set.range (i ∘ c) = {i (c j), i (c j.rev)} by
     rwa [this]
-  ext x
-  simp only [Set.mem_range, Function.comp_apply, Set.mem_insert_iff, Set.mem_singleton_iff]
-  exact ⟨fun ⟨k, hk⟩ ↦ (Fin.fin_two_eq_or_eq_rev j k).elim
-      (fun h ↦ Or.inl (h ▸ hk.symm)) (fun h ↦ Or.inr (h ▸ hk.symm)),
-    fun h ↦ h.elim (fun h ↦ ⟨j, h.symm⟩) (fun h ↦ ⟨j.rev, h.symm⟩)⟩
+  fin_cases j <;> simp [Fin.range_fin_succ, Set.range_unique, Fin.tail, Set.pair_comm]
 
 end Fan
 

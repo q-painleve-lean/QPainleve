@@ -7,7 +7,6 @@ module
 
 public import Mathlib.AlgebraicGeometry.Birational.Birational
 public import QPainleve.AlgebraicGeometry.Chow.Isomorphism
-public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Factorization
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Intersection

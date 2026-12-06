@@ -51,13 +51,13 @@ theorem isProjectiveOver_blowup [I.sheaf.IsFiniteType] :
     TauCeti.SymmetricAlgebra.isAmple_twistingSheaf R (ι →₀ R) Nat.one_pos
   let L := (InvertibleSheaf.pullback j').obj H
   have hL : (LineBundleClass.mk L).IsAmple := LineBundleClass.pullback_mk j' H ▸
-    hH.pullback_of_isAffineHom j'
+    hH.pullback j'
   have hgen := Scheme.Modules.eventually_exists_generatingSections_tensor_tensorPow_of_isAmple
     I.sheaf L hL
   obtain ⟨n, G, hG⟩ := hgen.exists
   have : Finite G.I := hG.finite
   obtain ⟨m, hm, hclosed⟩ := I.exists_blowupToProjectiveSpace_of_generatingSections
-    (X ↘ Spec (.of R)) (L.tensorPow n) G
+    (X ↘ Spec (.of R)) (TauCeti.tensorPow L n) G
   exact I.isProjectiveOver_blowup_of_closed_graph _ j hjR m hm hclosed
 
 /-- Over a Noetherian coefficient ring, every blowup of a projective scheme is projective. -/

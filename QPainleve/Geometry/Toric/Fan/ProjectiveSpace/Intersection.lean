@@ -9,7 +9,7 @@ public import QPainleve.Geometry.Toric.Fan.Boundary.SelfIntersection
 public import QPainleve.Geometry.Toric.Fan.ProjectiveSpace.Plane
 
 import QPainleve.Geometry.Toric.BaseChange.ProjectiveSpace
-import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver
+import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 
 /-!
 # Intersections of boundary rays of the projective plane

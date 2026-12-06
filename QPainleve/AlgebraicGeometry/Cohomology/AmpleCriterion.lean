@@ -11,7 +11,6 @@ public import TauCeti.AlgebraicGeometry.Cohomology.Basic
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.Restriction
 import QPainleve.AlgebraicGeometry.LineBundle.Pullback
-import QPainleve.AlgebraicGeometry.LineBundle.TensorProduct
 import TauCeti.AlgebraicGeometry.Modules.Pullback.Sections
 import TauCeti.AlgebraicGeometry.Modules.Tensor.Sections
 
@@ -89,7 +88,7 @@ theorem isAmple_mk_of_subsingleton_cohomology_one_closedPoint (L : InvertibleShe
     {a : LineBundleClass X} (ha : a.IsAmple)
     (hvan : ∀ (x : X), IsClosed ({x} : Set X) → ∀ P : InvertibleSheaf X,
       ∃ n : ℕ, 0 < n ∧
-        Subsingleton (Cohomology ((P.tensorProduct (L.tensorPow n)).obj ⊗
+        Subsingleton (Cohomology ((P.tensorProduct (TauCeti.tensorPow L n)).obj ⊗
           (X.fromSpecResidueField x).ker.sheaf) 1)) :
     (mk L).IsAmple := by
   let := ha.compactSpace
@@ -97,7 +96,7 @@ theorem isAmple_mk_of_subsingleton_cohomology_one_closedPoint (L : InvertibleShe
   intro x hx
   obtain ⟨m, -, A, -, s, hs, hU⟩ := ha.exists_isAffineOpen_nonvanishingLocus x
   obtain ⟨n, hn, hcoh⟩ := hvan x hx A.dual
-  let M := A.dual.tensorProduct (L.tensorPow n)
+  let M := A.dual.tensorProduct (TauCeti.tensorPow L n)
   obtain ⟨z, hz⟩ := exists_section_at_closedPoint M x hx hcoh
   let B := A.tensorProduct M
   let u := (A.tensorProductObjIso M).inv.app ⊤ (tmulRight A.obj z s)

@@ -6,14 +6,14 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Curves.Node.Locus
-public import QPainleve.Geometry.Toric.BaseChange.Boundary
+public import QPainleve.Geometry.Toric.BaseChange.Boundary.StrictTransform
 public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Basic
 public import TauCeti.RingTheory.Node.Branches
 
 import QPainleve.AlgebraicGeometry.Curves.Node.Split
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.Geometry.Toric.Cone.TwoDimensional
-import QPainleve.Geometry.Toric.BaseChange.Point
+import QPainleve.Geometry.Toric.BaseChange.Point.Basic
 import QPainleve.Geometry.Toric.RegularChart
 import QPainleve.Geometry.Toric.Fan.TwoDimensional
 import QPainleve.RingTheory.Node.Basic

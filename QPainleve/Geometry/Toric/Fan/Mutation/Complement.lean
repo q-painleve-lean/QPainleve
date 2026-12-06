@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.BaseChange.Boundary
+public import QPainleve.Geometry.Toric.BaseChange.Boundary.StrictTransform
 public import QPainleve.Geometry.Toric.Fan.Mutation.Chart
 public import QPainleve.Geometry.Toric.Fan.Ruling.Basic
 import QPainleve.AlgebraicGeometry.Gluing

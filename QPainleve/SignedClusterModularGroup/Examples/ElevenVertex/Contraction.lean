@@ -8,7 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Numbering
 public import QPainleve.AlgebraicGeometry.Curves.GenusZero
 public import QPainleve.AlgebraicGeometry.IntersectionNumber.ExceptionalCurve.SmoothProjective
-public import QPainleve.AlgebraicGeometry.IntersectionNumber.Nef
+public import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef.Basic
 public import QPainleve.SignedClusterModularGroup.Examples.ElevenVertex.Model
 
 import QPainleve.AlgebraicGeometry.Blowup.Intersection

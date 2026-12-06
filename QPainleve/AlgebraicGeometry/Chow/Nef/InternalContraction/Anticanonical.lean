@@ -108,7 +108,7 @@ theorem exists_ordered_anticanonical_contraction_of_nefCone_isometry {n : ℕ}
   have hK := hD.map_ofMul_inv_toInvertibleSheaf_of_boundaryPrimes hF
     e.toLinearEquiv.toAddMonoidHom σ hσ
   have hK' : e (Additive.ofMul K(X)) = Additive.ofMul K(Y) := by
-    simpa only [LinearMap.toAddMonoidHom_coe, LinearEquiv.coe_coe,
+    simpa only [LinearMap.toAddMonoidHom_coe, LinearEquiv.coe_toLinearMap,
       LinearMap.BilinForm.IsometryEquiv.coe_toLinearEquiv, hcanD, hcanF, ofMul_inv,
       map_neg, neg_inj] using hK
   have hq := D.boundaryComplexity_eq_of_picardEquiv e.toLinearEquiv σ

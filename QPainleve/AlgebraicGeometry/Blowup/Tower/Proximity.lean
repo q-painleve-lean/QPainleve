@@ -6,8 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.PlaneResolution
-public import QPainleve.AlgebraicGeometry.IntersectionNumber.Nef
-public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver
+public import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef.Basic
 
 import QPainleve.AlgebraicGeometry.Blowup.Exceptional.FirstKind
 import QPainleve.AlgebraicGeometry.Blowup.Tower.CurveIntersection
@@ -159,6 +158,8 @@ private theorem baseCenter_eq_of_high_orders_on_exceptional {p : X}
     _ = _ := by simp only [T, toBase_snoc, toBase_nil, Category.comp_id]
   have hg' : g ≫ P ↘ S = U.toBase ≫ (I[p]).blowup ↘ S := by rw [hf, hg]
   let : g.IsOver S := ⟨hg'⟩
+  have : IsProper U.toBase := U.isProper_toBase
+  have : IsProper (Z ↘ S) := inferInstanceAs (IsProper (U.toBase ≫ (I[p]).blowup ↘ S))
   obtain ⟨j', hj', hjfirst, hjle⟩ := hU.exists_first_baseCenter_ge_of_plane_resolution g hg' j
   obtain ⟨l', hl', hlfirst, hlle⟩ := hU.exists_first_baseCenter_ge_of_plane_resolution g hg' l
   by_contra hne

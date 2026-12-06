@@ -132,7 +132,7 @@ theorem image_nefCone_eq_and_isAmple_iff_picardIsometryCongr_of_nodal
   have hK := hD'.map_ofMul_inv_toInvertibleSheaf_of_boundaryPrimes hF'
     e'.toLinearEquiv.toAddMonoidHom σ hσ
   have hK' : e' (Additive.ofMul K(k, Y)) = Additive.ofMul K(k, W) := by
-    simpa only [LinearMap.toAddMonoidHom_coe, LinearEquiv.coe_coe,
+    simpa only [LinearMap.toAddMonoidHom_coe, LinearEquiv.coe_toLinearMap,
       LinearMap.BilinForm.IsometryEquiv.coe_toLinearEquiv, hcanD', hcanF', ofMul_inv,
       map_neg, neg_inj] using hK
   have hboundary :

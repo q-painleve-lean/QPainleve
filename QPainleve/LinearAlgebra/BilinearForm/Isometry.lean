@@ -68,9 +68,9 @@ theorem map_orthogonal (e : B.IsometryEquiv C) (P : Submodule R M) :
   constructor
   · intro hx y hy
     obtain ⟨z, hz, rfl⟩ := Submodule.mem_map.mp hy
-    simpa only [LinearEquiv.coe_coe, coe_toLinearEquiv, e.map_app] using hx z hz
+    simpa only [LinearEquiv.coe_toLinearMap, coe_toLinearEquiv, e.map_app] using hx z hz
   · intro hx y hy
-    simpa only [LinearEquiv.coe_coe, coe_toLinearEquiv, e.map_app] using
+    simpa only [LinearEquiv.coe_toLinearMap, coe_toLinearEquiv, e.map_app] using
       hx _ (Submodule.mem_map_of_mem hy)
 
 end Restriction

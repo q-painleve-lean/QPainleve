@@ -67,16 +67,9 @@ theorem IsClosedPointTower.pullback_exceptionalClass_eq_one_of_mapsTo_isoLocus
     have : IsProper S.toBase := S.isProper_toBase
     have : Smooth fV := SmoothOfRelativeDimension.smooth 2 fV
     have : IsRegular V := IsRegular.of_smooth fV
-    have : IsRegularLocalRing (V.presheaf.stalk p) := isRegularLocalRing_stalk_of_smooth fV p
-    have hdim := ((smoothOfRelativeDimension_iff_ringKrullDim_stalk_eq fV 2).mp
-      inferInstance).2 p hp
-    rw [V.ker_fromSpecResidueField_eq_vanishingIdeal] at hI
     subst I
-    let J := Scheme.IdealSheafData.vanishingIdeal ⟨closure {p}, isClosed_closure⟩
-    have : Surjective J.blowupToBase :=
-      Scheme.IdealSheafData.surjective_blowupToBase_point hp hdim
-    have hc : J.blowupToBase.centre = {p} :=
-      Scheme.IdealSheafData.centre_blowupToBase_closed_point hp hdim
+    let J := (V.fromSpecResidueField p).ker
+    obtain ⟨hsurj, hc⟩ := fV.surjective_and_centre_blowupToBase_of_closedPoint hp
     have hcomp := J.blowupToBase.centre_comp S.toBase
     rw [hc] at hcomp
     have hmiss (a : A) :
@@ -91,7 +84,7 @@ theorem IsClosedPointTower.pullback_exceptionalClass_eq_one_of_mapsTo_isoLocus
       intro a _
       apply (g ≫ J.blowupToBase).mem_preimage.mpr
       have hs : (J.support : Set V) = {p} :=
-        (Scheme.IdealSheafData.coe_support_vanishingIdeal _).trans hp.closure_eq
+        Scheme.support_ker_fromSpecResidueField_of_isClosed hp
       rw [← SetLike.mem_coe, Closeds.coe_compl, hs, Set.mem_compl_iff, Scheme.Hom.comp_apply]
       exact fun ha ↦ hmiss a (Or.inr ⟨_, ha, rfl⟩)
     · rw [exceptionalClass_snoc_castSucc, pullback_comp]
@@ -142,7 +135,7 @@ theorem mem_markedExceptionalSpan_iff (a : Pic(Z) × (Fin n → ℤ)) :
     congr 2
     funext j
     simp only [Function.comp_apply, Pi.basisFun_apply, L, LinearMap.comp_apply,
-      LinearMap.inr_apply, LinearEquiv.coe_coe]
+      LinearMap.inr_apply, LinearEquiv.coe_toLinearMap]
   rw [hspan, LinearMap.mem_range]
   constructor
   · rintro ⟨b, rfl⟩
@@ -150,7 +143,7 @@ theorem mem_markedExceptionalSpan_iff (a : Pic(Z) × (Fin n → ℤ)) :
   · intro h
     refine ⟨((E).symm a).2, ?_⟩
     have ha : (0, ((E).symm a).2) = (E).symm a := Prod.ext h.symm rfl
-    simpa only [L, LinearMap.comp_apply, LinearMap.inr_apply, LinearEquiv.coe_coe, ha]
+    simpa only [L, LinearMap.comp_apply, LinearMap.inr_apply, LinearEquiv.coe_toLinearMap, ha]
       using (E).apply_symm_apply a
 
 include hT in
@@ -234,7 +227,7 @@ include he in
 def picardIsometryOfCommonResolution : (F(X,m)).IsometryEquiv (F(Z,n)) :=
   { E with
     map_app' := fun a b ↦ by
-      simpa only [LinearMap.toFun_eq_coe, LinearEquiv.coe_coe,
+      simpa only [LinearMap.toFun_eq_coe, LinearEquiv.coe_toLinearMap,
        LinearMap.BilinForm.prod_apply, Chow.intersectionBilinForm_apply,
         LinearMap.neg_apply, dotProductBilin_apply_apply, dotProduct, sub_eq_add_neg] using
         classIntersectionNumber_picardEquivOfCommonResolution k hT hU e he a b }
@@ -273,10 +266,11 @@ def contractedPicardMarking : (LinearMap.BilinForm.restrict (F(Z,n)) K).Isometry
     apply Subtype.ext
     have ha := (mem_orthogonal_markedExceptionalSpan_iff k hT hU e he a.val).mp a.property
     simpa only [LinearMap.toFun_eq_coe, LinearMap.comp_apply, Submodule.subtype_apply,
-      LinearEquiv.coe_coe, LinearMap.fst_apply, ← ha, Prod.mk.eta] using (E).apply_symm_apply a.val
+      LinearEquiv.coe_toLinearMap, LinearMap.fst_apply, ← ha, Prod.mk.eta]
+      using (E).apply_symm_apply a.val
   right_inv a := by
     simp only [LinearMap.toFun_eq_coe, LinearMap.comp_apply, Submodule.subtype_apply,
-      LinearEquiv.coe_coe, LinearMap.fst_apply, LinearEquiv.symm_apply_apply]
+      LinearEquiv.coe_toLinearMap, LinearMap.fst_apply, LinearEquiv.symm_apply_apply]
   map_app' a b := by
     let I := picardIsometryOfCommonResolution k hT hU e he
     have ha := (mem_orthogonal_markedExceptionalSpan_iff k hT hU e he a.val).mp a.property
@@ -285,7 +279,8 @@ def contractedPicardMarking : (LinearMap.BilinForm.restrict (F(Z,n)) K).Isometry
       LinearMap.BilinForm.prod_apply, ha, hb, map_zero,
       LinearMap.zero_apply, LinearMap.neg_apply, neg_zero, add_zero,
       LinearMap.BilinForm.restrict_apply, LinearMap.domRestrict_apply,
-      LinearMap.toFun_eq_coe, LinearMap.comp_apply, Submodule.subtype_apply, LinearEquiv.coe_coe,
+      LinearMap.toFun_eq_coe, LinearMap.comp_apply, Submodule.subtype_apply,
+        LinearEquiv.coe_toLinearMap,
       LinearMap.fst_apply] using (I.map_app ((E).symm b.val) ((E).symm a.val)).symm
 
 /-- The marking recovers the class on the contracted surface as the base coordinate. -/
@@ -319,10 +314,10 @@ theorem isCompl_orthogonal_markedExceptionalSpan : IsCompl K P := by
   have hker : p.ker = P := by
     ext x
     simp only [LinearMap.mem_ker, LinearMap.comp_apply, LinearMap.fst_apply, p, m,
-      LinearEquiv.coe_coe, LinearEquiv.map_eq_zero_iff,
+      LinearEquiv.coe_toLinearMap, LinearEquiv.map_eq_zero_iff,
       mem_markedExceptionalSpan_iff k hT hU e]
   have hp (x : K) : p x.val = x := by
-    simp only [p, m, LinearMap.comp_apply, LinearMap.fst_apply, LinearEquiv.coe_coe,
+    simp only [p, m, LinearMap.comp_apply, LinearMap.fst_apply, LinearEquiv.coe_toLinearMap,
       LinearMap.BilinForm.IsometryEquiv.coe_toLinearEquiv]
     exact μ.symm_apply_apply x
   simpa only [hker] using LinearMap.isCompl_of_proj hp

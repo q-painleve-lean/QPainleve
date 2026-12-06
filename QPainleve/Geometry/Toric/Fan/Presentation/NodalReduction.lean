@@ -8,7 +8,7 @@ module
 public import QPainleve.Geometry.Toric.Fan.Presentation.InternalBlowup
 public import QPainleve.AlgebraicGeometry.Modules.Differentials.Canonical
 public import TauCeti.AlgebraicGeometry.Curves.Prestable
-public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver
+public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 
 import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Contraction
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Canonical

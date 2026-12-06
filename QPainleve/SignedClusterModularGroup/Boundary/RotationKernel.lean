@@ -77,7 +77,7 @@ include hGram in
 private theorem degreeMoment_sub_eq_rotation (g : B.isometryGroup) {f : L} (hf : B f δ = 1)
     (k : ZMod n) (hk : ∀ i, g.val (D i) = D (i + k)) :
     BoundaryCycle.degreeMoment hGram (Submodule.Quotient.mk (g.val f - f)) = k := by
-  have hpres := BilinForm.mem_isometryGroup_iff.mp g.property
+  have hpres := LinearMap.mem_isometryGroup_iff.mp g.property
   have hshift (i : ZMod n) : B (g.val f) (D (i + k)) = B f (D i) := by
     rw [← hk, hpres]
   have hsum : ∑ i, (B f (D i) : ZMod n) = 1 := by
@@ -96,7 +96,7 @@ private theorem quotient_sub_mem_torsion (g : S) (f : L) :
   rw [← Submodule.torsion_int, Submodule.mem_toAddSubgroup,
     ← B.mem_flip_orthogonal_orthogonal_iff_quotient_mem_torsion]
   refine BilinForm.mem_orthogonal_iff.mpr fun x hx ↦ ?_
-  have h := (BilinForm.mem_isometryGroup_iff.mp (toIsometry B D g.val).property) f x
+  have h := (LinearMap.mem_isometryGroup_iff.mp (toIsometry B D g.val).property) f x
   rw [kernel_fixes_orthogonal hSymm hGram hprim g ⟨x, hx⟩] at h
   simpa only [BilinForm.flip_apply, BilinForm.sub_left, sub_eq_zero] using h
 

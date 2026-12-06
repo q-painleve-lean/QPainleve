@@ -33,7 +33,7 @@ variable (k : Type*) [Field k] {ι : Type*} [DecidableEq ι] (B : SkewExchangeMa
 
 local notation "Aut" => (FractionRing (AddMonoidAlgebra k (ι →₀ ℤ)) ≃ₐ[k]
   FractionRing (AddMonoidAlgebra k (ι →₀ ℤ)))
-local notation "Loops" => End (Prefunctor.obj (Paths.of (SkewExchangeMatrix ι)) B)
+local notation "Loops" => End (C := Paths (SkewExchangeMatrix ι)) B
 
 /-- The subgroup of X pullbacks represented by signed loops at `B`. -/
 def signedLoopPullbacks : Subgroup Aut where
@@ -167,14 +167,14 @@ theorem signedClusterModularGroupMap_eq_iff (w v : Loops) :
     signedClusterModularGroupMap k B w = signedClusterModularGroupMap k B v ↔
       w.asHom.xPullback k = v.asHom.xPullback k := by
   rw [← unop_injective.eq_iff, ← Subtype.coe_injective.eq_iff]
-  simp
+  simp only [signedClusterModularGroupMap_unop_coe]
 
 /-- Two inversion-free loops give the same group element exactly when their X pullbacks agree. -/
 theorem clusterModularGroupMap_eq_iff (w v : inversionFreeLoops B) :
     clusterModularGroupMap k B w = clusterModularGroupMap k B v ↔
       w.val.asHom.xPullback k = v.val.asHom.xPullback k := by
   rw [← unop_injective.eq_iff, ← Subtype.coe_injective.eq_iff]
-  simp
+  simp only [clusterModularGroupMap_unop_coe]
 
 /-- The quotient of signed loops by equality of X pullbacks is the signed point-map group. -/
 def signedLoopQuotientMulEquiv :

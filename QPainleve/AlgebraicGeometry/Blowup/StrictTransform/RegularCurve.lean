@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.Blowup.StrictTransform
+public import TauCeti.AlgebraicGeometry.Blowup.StrictTransform.Basic
 public import TauCeti.AlgebraicGeometry.Scheme.Regular.Scheme
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.ClosedImmersion
 

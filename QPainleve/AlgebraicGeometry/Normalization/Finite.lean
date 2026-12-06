@@ -93,7 +93,7 @@ theorem isFinite_fromNormalization_of_quasiFiniteAt_genericPoint
       .of_algebraMap_eq' (congrArg CommRingCat.Hom.hom
         (f.germToFunctionField_functionFieldMap U)).symm
     let j : Γ(X, f ⁻¹ᵁ U) →ₐ[Γ(Y, U)] X.functionField :=
-      ⟨(X.germToFunctionField (f ⁻¹ᵁ U)).hom, fun _ ↦ rfl⟩
+      { (X.germToFunctionField (f ⁻¹ᵁ U)).hom with commutes' := fun _ ↦ rfl }
     have := Ring.IsJapanese.finite_integralClosure (R := Γ(Y, U)) Y.functionField X.functionField
     exact Module.Finite.of_injective j.mapIntegralClosure.toLinearMap
       (fun a b hab ↦ Subtype.ext (X.germToFunctionField_injective _ (congrArg Subtype.val hab)))

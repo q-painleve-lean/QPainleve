@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver
+public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 public import QPainleve.Geometry.Toric.BaseChange.Fan.Map
 public import TauCeti.Geometry.Toric.Algebraic.Fan.Subdivision
 
@@ -13,7 +13,7 @@ import QPainleve.AlgebraicGeometry.Blowup.Tower.Projective
 import QPainleve.Geometry.Toric.Fan.CommonRefinement
 import QPainleve.Geometry.Toric.BaseChange.FiniteType
 import QPainleve.Geometry.Toric.BaseChange.ProjectiveSpace
-import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower
+import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Nodal
 import TauCeti.AlgebraicGeometry.Noetherian
 
 /-!
@@ -46,7 +46,7 @@ scheme over the coefficient field exactly when the original fan does. -/
 theorem IsSubdivision.isProjectiveOver_iff (h : Ψ.IsSubdivision Φ)
     (hΦ : Φ.IsRegular) (hΨ : Ψ.IsRegular) (hΦ₀ : Nonempty Φ.cones) (hN : finrank ℤ N = 2) :
     (Ψ.finiteFanScheme k).IsProjectiveOver k ↔ (Φ.finiteFanScheme k).IsProjectiveOver k := by
-  obtain ⟨n, Y, T, e, hT, he, -, -⟩ := h.exists_toric_subdivision_blowup_tower k hΦ hΨ hΦ₀ hN
+  obtain ⟨n, Y, T, e, hT, he, -⟩ := h.exists_toric_subdivision_blowup_tower k hΦ hΨ hΦ₀ hN
   let : Nonempty Φ.cones := hΦ₀
   let : Y.Over S := ⟨T.toBase ≫ ((Φ.finiteFanScheme k) ↘ S)⟩
   let : e.hom.IsOver S := ⟨by

@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.VectorBundle.FixedRank
-public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver
+public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 public import TauCeti.AlgebraicGeometry.Cohomology.Fiber.BaseChange
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.AffineCover.Fiber
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Relative

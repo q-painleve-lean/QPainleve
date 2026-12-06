@@ -201,7 +201,7 @@ theorem ncard_boundaryPrimes_of_totalTransform
       intro hb
       apply hEB
       have hs := E.support_eq_closure_subschemeι_genericPoint
-      refine IsConcreteLE.le_iff.mpr ?_
+      refine IsMemLE.le_iff_mem_imp_mem.mpr ?_
       intro x hx
       rw [← SetLike.mem_coe, hs] at hx
       exact (closure_minimal (Set.singleton_subset_iff.mpr (mem_boundaryPrimes.mp hb).1)

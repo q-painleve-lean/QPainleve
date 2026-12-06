@@ -14,6 +14,7 @@ import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Nodality
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Contraction
 import QPainleve.AlgebraicGeometry.Geometrically.Connected
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
+import QPainleve.AlgebraicGeometry.IdealSheaf.VanishingIdeal
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
 import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
 import TauCeti.AlgebraicGeometry.Noetherian
@@ -78,10 +79,8 @@ theorem radical_comap_toBase (hT : IsNodalBoundaryTower D (X ↘ Spec (.of k)) (
     rw [Z.ker_fromSpecResidueField_eq_vanishingIdeal, toBase_snoc, Category.assoc, comap_comp]
     let J := vanishingIdeal (Closeds.closure ({P.subschemeι q} : Set Z))
     have hrad : ((D.comap U.toBase).comap J.blowupToBase).radical =
-        (P.comap J.blowupToBase).radical := by
-      rw [← vanishingIdeal_support, ← vanishingIdeal_support (I := P.comap _),
-        support_comap ((D.comap U.toBase)), support_comap P]
-      rfl
+        (P.comap J.blowupToBase).radical :=
+      (radical_comap_radical _ _).symm
     -- Name the center and the structure morphism before rewriting the boundary ideal.
     change ((D.comap U.toBase).comap J.blowupToBase).radical.IsEffectiveCartier ∧
       AtWorstNodalOfRelativeDimensionOne

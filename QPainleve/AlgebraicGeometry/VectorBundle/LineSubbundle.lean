@@ -11,7 +11,6 @@ public import TauCeti.AlgebraicGeometry.VectorBundle.FixedRank
 import TauCeti.Algebra.Homology.ShortComplex.ShortExact
 import TauCeti.AlgebraicGeometry.LineBundle.Dual
 import TauCeti.AlgebraicGeometry.LineBundle.Pullback
-import TauCeti.AlgebraicGeometry.Modules.Pullback.Quasicoherent
 import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Cokernels
 import TauCeti.AlgebraicGeometry.Modules.Tensor.Product
 import TauCeti.AlgebraicGeometry.VectorBundle.Affine.Basic

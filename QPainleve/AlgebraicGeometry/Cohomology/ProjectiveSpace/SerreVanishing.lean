@@ -177,21 +177,29 @@ public theorem eventually_subsingleton_cohomology_tensorPow_of_finite_to_proj
     {κ : Type*} [Finite κ] (b : Module.Basis κ R M)
     (F : X.Modules) [F.IsQuasicoherent] [F.IsFiniteType]
     (L : InvertibleSheaf X) {d : ℕ} (hd : 0 < d)
-    (hL : Nonempty ((L.tensorPow d).obj ≅
+    (hL : Nonempty ((TauCeti.tensorPow L d).obj ≅
       (Scheme.Modules.pullback i).obj (Proj.twistingSheaf (homogeneousSubmodule R M) 1))) :
-    ∀ᶠ m : ℕ in atTop, ∀ q : ℕ, 0 < q → Subsingleton (Cohomology (F ⊗ (L.tensorPow m).obj) q) := by
+    ∀ᶠ m : ℕ in atTop, ∀ q : ℕ, 0 < q →
+      Subsingleton (Cohomology (F ⊗ (TauCeti.tensorPow L m).obj) q) := by
   let T (m : ℤ) : InvertibleSheaf (Proj (homogeneousSubmodule R M)) :=
     ⟨Proj.twistingSheaf _ m, inferInstance⟩
   let K (m : ℤ) := (InvertibleSheaf.pullback i).obj (T m)
-  have hL' : Nonempty ((K 1).obj ≅ (L.tensorPow d).obj) :=
+  have hL' : Nonempty ((K 1).obj ≅ (TauCeti.tensorPow L d).obj) :=
     hL.map fun e ↦ eqToIso (InvertibleSheaf.pullback_obj_obj i (T 1)) ≪≫ e.symm
   have hClass : LineBundleClass.mk (K 1) = LineBundleClass.mk L ^ d := by
     simpa only [LineBundleClass.mk_tensorPow] using (LineBundleClass.mk_eq_mk_iff.mpr hL')
   -- Apply vanishing to one coefficient sheaf for each exponent residue class.
   refine Eventually.atTop_of_arithmetic hd.ne' fun r _ ↦ ?_
-  let Lr := L.tensorPow r
-  filter_upwards [(i.eventually_subsingleton_cohomology_pullback_twistingSheaf b
-    (Lr.obj ⊗ F)).natCast_atTop] with m hm q hq
+  let Lr := TauCeti.tensorPow L r
+  have hFP : Lr.obj.IsFinitePresentation :=
+    TauCeti.SheafOfModules.IsInvertible.isFinitePresentation
+      (M := Lr.obj) (hM := Lr.property)
+  have hLrqc := @isQuasicoherent_of_isFinitePresentation X Lr.obj hFP
+  have hLrft := @isFiniteType_of_isFinitePresentation X Lr.obj hFP
+  have hqc := @Scheme.Modules.isQuasicoherent_tensorObj X Lr.obj F hLrqc inferInstance
+  have hft := @Scheme.Modules.isFiniteType_tensorObj X Lr.obj F hLrft inferInstance
+  filter_upwards [(@eventually_subsingleton_cohomology_pullback_twistingSheaf
+    R M _ _ _ _ X i _ κ _ b (Lr.obj ⊗ F) hqc hft).natCast_atTop] with m hm q hq
   have hTm : LineBundleClass.mk (T m) = LineBundleClass.mk (T 1) ^ m := by
     rw [← zpow_natCast]
     exact Proj.lineBundleClass_twistingSheaf_eq_zpow (SymmetricAlgebra.ι R M)
@@ -200,10 +208,10 @@ public theorem eventually_subsingleton_cohomology_tensorPow_of_finite_to_proj
     simp only [K, ← LineBundleClass.pullback_mk, hTm, LineBundleClass.pullback_pow]
     rw [LineBundleClass.pullback_mk, hClass, ← pow_mul]
   have hprod : LineBundleClass.mk ((K m).tensorProduct Lr) =
-      LineBundleClass.mk (L.tensorPow (d * m + r)) := by
+      LineBundleClass.mk (TauCeti.tensorPow L (d * m + r)) := by
     simp only [LineBundleClass.mk_tensorProduct, hKm, Lr, LineBundleClass.mk_tensorPow, pow_add]
   obtain ⟨e⟩ := LineBundleClass.mk_eq_mk_iff.mp hprod
-  let eF : (K m).obj ⊗ (Lr.obj ⊗ F) ≅ F ⊗ (L.tensorPow (d * m + r)).obj :=
+  let eF : (K m).obj ⊗ (Lr.obj ⊗ F) ≅ F ⊗ (TauCeti.tensorPow L (d * m + r)).obj :=
     (α_ (K m).obj Lr.obj F).symm ≪≫
       whiskerRightIso (((K m).tensorProductObjIso Lr).symm ≪≫ e) F ≪≫
       (β_ _ _)

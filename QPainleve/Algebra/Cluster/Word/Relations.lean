@@ -143,7 +143,7 @@ theorem signedLoopInvariants_eq_iff
     · intro h
       apply LinearEquiv.toLinearMap_injective
       refine b.ext fun j ↦ Subtype.ext (funext fun i ↦ ?_)
-      simpa only [Matrix.of_apply, ← coe_exchangeKernelEquiv_apply, LinearEquiv.coe_coe]
+      simpa only [Matrix.of_apply, ← coe_exchangeKernelEquiv_apply, LinearEquiv.coe_toLinearMap]
         using congrFun (congrFun h i) j
     · intro h
       simp only [← coe_exchangeKernelEquiv_apply, h]

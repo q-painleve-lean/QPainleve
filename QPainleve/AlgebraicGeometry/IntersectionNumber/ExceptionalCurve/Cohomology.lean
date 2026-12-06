@@ -75,7 +75,7 @@ private theorem isAmple_toInvertibleSheaf_of_contraction (hE : E.IsExceptionalCu
     (B.pullback_mk_toInvertibleSheaf (hc.symm ▸ hE.isEffectiveCartier)).trans
       (mk_toInvertibleSheaf_congr _ _ hc)
   rw [← hb]
-  exact ha.pullback_of_isAffineHom g
+  exact ha.pullback g
 
 private theorem subsingleton_cohomology_one_thickeningLayer
     (hE : E.IsExceptionalCurveOfFirstKind) (n : ℕ) :
@@ -109,12 +109,12 @@ theorem subsingleton_cohomology_one_ideal_pow_of_contraction
       (hE.isAmple_toInvertibleSheaf_of_contraction f hI hU))
   have hlarge (m : ℕ) (hm : N ≤ m) : Subsingleton (Cohomology (E ^ m).sheaf 1) := by
     let M := (isEffectiveCartier_pow hE.isEffectiveCartier m).toInvertibleSheaf
-    have hM : LineBundleClass.mk M = LineBundleClass.mk (L.tensorPow m) :=
+    have hM : LineBundleClass.mk M = LineBundleClass.mk (TauCeti.tensorPow L m) :=
       (mk_toInvertibleSheaf_pow hE.isEffectiveCartier m).trans (mk_tensorPow L m).symm
     obtain ⟨e⟩ := mk_eq_mk_iff.mp hM
     let e' := (cohomologyFunctor _ 1).mapIso
       (eqToIso (isEffectiveCartier_pow hE.isEffectiveCartier m).toInvertibleSheaf_obj.symm ≪≫
-        e ≪≫ (λ_ (L.tensorPow m).obj).symm)
+        e ≪≫ (λ_ (TauCeti.tensorPow L m).obj).symm)
     exact @Function.Injective.subsingleton _ _ _ e'.addCommGroupIsoToAddEquiv.injective
       (hN m hm 1 Nat.one_pos)
   have hstep (m : ℕ) (hm : Subsingleton (Cohomology (E ^ (m + 1)).sheaf 1)) :

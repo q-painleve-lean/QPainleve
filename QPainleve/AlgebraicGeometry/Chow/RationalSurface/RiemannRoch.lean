@@ -137,14 +137,14 @@ theorem eulerCharBelow_canonical_mul_inv_of_isRationalOver (a : LineBundleClass 
   have (x : X) : UniqueFactorizationMonoid (X.presheaf.stalk x) :=
     (X ↘ S).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two x
   have hX := topologicalKrullDim_eq_of_smoothOfRelativeDimension (X ↘ S) (n := 2)
-  let B := classIntersectionBilinForm k hX
+  let B := classIntersectionForm k hX.le
   let K := Additive.ofMul K[X]
   let A := Additive.ofMul a
-  have hsym : B K A = B A K := (classIntersectionBilinForm_isSymm k hX).eq _ _
+  have hsym : B K A = B A K := (classIntersectionForm_isSymm k hX.le).eq _ _
   have heq : B (K - A) (K - A) - B (K - A) K = B A A - B A K := by
     simp only [map_sub, LinearMap.sub_apply]
     omega
-  simp only [B, classIntersectionBilinForm_apply, K, A, toMul_sub, toMul_ofMul,
+  simp only [B, classIntersectionForm_apply, K, A, toMul_sub, toMul_ofMul,
     div_eq_mul_inv] at heq
   have h₁ := eulerCharBelow_eq_riemannRoch_of_isRationalOver k a
   have h₂ := eulerCharBelow_eq_riemannRoch_of_isRationalOver k (K[X] * a⁻¹)
@@ -196,8 +196,8 @@ variable (X : Scheme.{u}) [X.Over (Spec (.of k))] [X.IsProjectiveOver k]
   [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]
   [rational : Scheme.IsRationalOver (X ↘ Spec (.of k))]
 
-local notation "B" => classIntersectionBilinForm k
-  (topologicalKrullDim_eq_of_smoothOfRelativeDimension (X ↘ S) (n := 2))
+local notation "B" => classIntersectionForm k
+  (le_of_eq (topologicalKrullDim_eq_of_smoothOfRelativeDimension (X ↘ S) (n := 2)))
 local notation "K" => Additive.ofMul K[X]
 
 include algClosed rational in
@@ -208,7 +208,7 @@ theorem mem_effectiveClasses_or_canonical_sub
     (a : Additive (LineBundleClass X))
     (h : 0 ≤ B a a - B a K) : a ∈ X.effectiveClasses ∨ K - a ∈ X.effectiveClasses := by
   have hRR : 2 * (eulerCharBelow k a.toMul 3 - 1) = B a a - B a K := by
-    simpa only [classIntersectionBilinForm_apply, toMul_ofMul] using
+    simpa only [classIntersectionForm_apply, toMul_ofMul] using
       eulerCharBelow_eq_riemannRoch_of_isRationalOver k a.toMul
   exact mem_effectiveClasses_or_canonical_sub_of_eulerChar_pos k a (by omega)
 

@@ -7,7 +7,7 @@ module
 
 public import Mathlib.RingTheory.TensorProduct.Basic
 public import TauCeti.RingTheory.Conductor
-public import TauCeti.RingTheory.Ideal.AffineBlowup
+public import TauCeti.RingTheory.Ideal.AffineBlowup.Basic
 
 /-!
 # Conductors of affine blowup algebras

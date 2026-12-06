@@ -52,8 +52,9 @@ private theorem polynomialGradedMap_algebraMap (r : R) :
 
 private theorem polynomialGradedMap_isBaseChange :
     IsBaseChange S
-      (AlgHom.mk (R := R) (polynomialGradedMap (S := S) ι).toRingHom
-        (polynomialGradedMap_algebraMap (S := S) ι)).toLinearMap :=
+      ({ (polynomialGradedMap (S := S) ι).toRingHom with
+        commutes' := polynomialGradedMap_algebraMap (S := S) ι } :
+          MvPolynomial ι R →ₐ[R] MvPolynomial ι S).toLinearMap :=
   IsBaseChange.of_equiv (MvPolynomial.algebraTensorAlgEquiv R S).toLinearEquiv
     (by
       intro p

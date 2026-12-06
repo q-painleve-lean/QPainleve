@@ -101,8 +101,8 @@ theorem exchangeMatrix_eq_chargeExchangeMatrix :
   simp only [exchangeMatrix, SkewExchangeMatrix.matrix_ofMatrix, Matrix.submatrix_apply,
     chargeExchangeMatrix_apply, chargeMap_single, charge]
   generalize rayIndex i = a, rayIndex j = b
-  simp only [LinearEquiv.coe_coe, Basis.detDualEquiv_apply, Basis.det_apply, Basis.toMatrix_apply,
-    Pi.basisFun_repr, Matrix.det_fin_two]
+  simp only [LinearEquiv.coe_toLinearMap, Basis.detDualEquiv_apply, Basis.det_apply,
+    Basis.toMatrix_apply, Pi.basisFun_repr, Matrix.det_fin_two]
   fin_cases a <;> fin_cases b <;> decide
 
 private theorem reindex_swap : (B).reindex τ = B := by

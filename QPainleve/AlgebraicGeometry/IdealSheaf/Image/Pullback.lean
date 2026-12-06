@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.AlgebraicGeometry.IdealSheaf.Functorial
-public import TauCeti.AlgebraicGeometry.IdealSheaf.Image
+public import TauCeti.AlgebraicGeometry.IdealSheaf.Image.Basic
 public import TauCeti.AlgebraicGeometry.Modules.Pullback.Monoidal.Basic
 import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Kernels
 import TauCeti.AlgebraicGeometry.Modules.FittingIdeal.Image

@@ -24,7 +24,7 @@ public noncomputable section
 
 namespace QPainleve.CharacterTorus
 
-open Multiplicative
+open Multiplicative nonZeroDivisors
 
 variable (k : Type*) [Field k] {B : Type*} [AddCommGroup B] (b : B)
 
@@ -36,7 +36,15 @@ private abbrev binomial : Laurent :=
 
 local notation "Chart" => Localization.Away (binomial k b)
 
-private theorem binomial_ne_zero (hb : 1 + monomial k (ofAdd b) ≠ 0) : binomial k b ≠ 0 := by
+variable [Module.Free ℤ B]
+
+local instance shearHasUniqueDiv {G : Type*} [AddCommGroup G] [Module ℤ G]
+    [Module.Free ℤ G] : HasUniqueDiv G :=
+  .of_isTorsionFree ℤ G
+
+private theorem binomial_mem_nonZeroDivisors (hb : 1 + monomial k (ofAdd b) ≠ 0) :
+    binomial k b ∈ nonZeroDivisors Laurent := by
+  apply mem_nonZeroDivisors_of_ne_zero
   intro h
   apply hb
   have hone : algebraMap Laurent Functions (AddMonoidAlgebra.single 0 1) = 1 :=
@@ -44,21 +52,16 @@ private theorem binomial_ne_zero (hb : 1 + monomial k (ofAdd b) ≠ 0) : binomia
   simpa only [map_add, hone, map_zero, monomial_ofAdd] using
     congrArg (algebraMap Laurent Functions) h
 
-variable [Module.Free ℤ B]
-
-local instance shearHasUniqueDiv {G : Type*} [AddCommGroup G] [Module ℤ G]
-    [Module.Free ℤ G] : HasUniqueDiv G :=
-  .of_isTorsionFree ℤ G
-
 section
 
 variable [Fact (1 + monomial k (ofAdd b) ≠ 0)]
 
 private instance chartAlgebra : Algebra Chart Functions :=
-  Localization.Away.algebraOfIsFractionRing Functions (binomial_ne_zero k b Fact.out)
+  Localization.Away.algebraOfIsFractionRing Functions (binomial_mem_nonZeroDivisors k b Fact.out)
 
 private instance chartLaurentTower : IsScalarTower Laurent Chart Functions :=
-  Localization.Away.isScalarTower_of_isFractionRing Functions (binomial_ne_zero k b Fact.out)
+  Localization.Away.isScalarTower_of_isFractionRing Functions
+    (binomial_mem_nonZeroDivisors k b Fact.out)
 
 private instance chartTower : IsScalarTower k Chart Functions :=
   IsScalarTower.of_algebraMap_eq fun x ↦ by
@@ -66,7 +69,7 @@ private instance chartTower : IsScalarTower k Chart Functions :=
       ← IsScalarTower.algebraMap_eq Laurent Chart Functions, ← IsScalarTower.algebraMap_apply]
 
 private instance chartFractionRing : IsFractionRing Chart Functions :=
-  Localization.Away.isFractionRing Functions (binomial_ne_zero k b Fact.out)
+  Localization.Away.isFractionRing Functions (binomial_mem_nonZeroDivisors k b Fact.out)
 
 end
 
@@ -75,7 +78,7 @@ variable (hb : 1 + monomial k (ofAdd b) ≠ 0)
 /-- Pullback multiplying each character by a power of the pivot binomial. -/
 def binomialShear (f : B →+ ℤ) (hf : f b = 0) : Functions ≃ₐ[k] Functions :=
   let : Fact (1 + monomial k (ofAdd b) ≠ 0) := ⟨hb⟩
-  IsFractionRing.algEquivOfAlgEquiv (AddMonoidAlgebra.binomialTwist 1 1 b f hf)
+  IsFractionRing.algEquivOfAlgEquiv (AddMonoidAlgebra.binomialTwist (1 : k) 1 b f hf)
 
 /-- The shear pulls back a monomial by multiplying it by a power of the pivot binomial. -/
 @[simp]

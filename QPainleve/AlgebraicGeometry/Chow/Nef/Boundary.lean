@@ -7,7 +7,7 @@ module
 
 public import Mathlib.LinearAlgebra.BilinearForm.IsometryEquiv
 public import QPainleve.AlgebraicGeometry.Chow.Nef.Basic
-public import TauCeti.Algebra.Module.Primitive
+public import TauCeti.Algebra.Module.Primitive.Basic
 
 import QPainleve.AlgebraicGeometry.CartierDivisor.Support
 import QPainleve.AlgebraicGeometry.Chow.BoundaryMultiplicity
@@ -77,8 +77,8 @@ theorem primitive_nef_square_zero_iff_of_picardIsometry
     (hD : D.IsEffectiveCartier) (hE : E.IsEffectiveCartier)
     [IsReduced D.subscheme] [IsReduced E.subscheme]
     (hX : topologicalKrullDim X = 2) (hY : topologicalKrullDim Y = 2)
-    (g : LinearMap.BilinForm.IsometryEquiv (classIntersectionBilinForm k hX)
-      (classIntersectionBilinForm k hY))
+    (g : LinearMap.BilinForm.IsometryEquiv (classIntersectionForm k hX.le)
+      (classIntersectionForm k hY.le))
     {ι : Type*} [Finite ι] (p : ι ↪ CodimensionOnePoint X) (q : ι ↪ CodimensionOnePoint Y)
     (hp : ∀ x : CodimensionOnePoint X, (x : X) ∈ D.support ↔ x ∈ Set.range p)
     (hq : ∀ y : CodimensionOnePoint Y, (y : Y) ∈ E.support ↔ y ∈ Set.range q)
@@ -96,14 +96,14 @@ theorem primitive_nef_square_zero_iff_of_picardIsometry
   have hsquare : χ(X) δ(hD) δ(hD) = χ(Y) δ(hE) δ(hE) := by
     have h := g.map_app (Additive.ofMul δ(hD)) (Additive.ofMul δ(hD))
     rw [hδ] at h
-    simpa only [Chow.classIntersectionBilinForm_apply, toMul_ofMul] using h.symm
+    simpa only [Chow.classIntersectionForm_apply, toMul_ofMul] using h.symm
   have hnef : δ(hD).IsNef k (X ↘ Spec (.of k)) ↔ δ(hE).IsNef k (Y ↘ Spec (.of k)) := by
     rw [hD.isNef_inv_mk_toInvertibleSheaf_iff hX, hE.isNef_inv_mk_toInvertibleSheaf_iff hY]
     have hPair (i : ι) : χ(X) δ(hD) (primeDivisorClass (p i)) =
         χ(Y) δ(hE) (primeDivisorClass (q i)) := by
       have h := g.map_app (Additive.ofMul (primeDivisorClass (p i))) (Additive.ofMul δ(hD))
       rw [hδ, hclass i] at h
-      simpa only [Chow.classIntersectionBilinForm_apply, toMul_ofMul] using h.symm
+      simpa only [Chow.classIntersectionForm_apply, toMul_ofMul] using h.symm
     constructor
     · intro h y hy
       obtain ⟨i, rfl⟩ := (hq y).mp hy

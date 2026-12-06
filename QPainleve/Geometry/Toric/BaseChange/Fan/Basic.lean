@@ -11,6 +11,7 @@ public import TauCeti.Geometry.Toric.Algebraic.BaseChange.Fan
 
 import Mathlib.AlgebraicGeometry.Morphisms.IsIso
 import QPainleve.AlgebraicGeometry.Scheme.Factorial
+import QPainleve.Geometry.Toric.Fan.TwoDimensional
 import TauCeti.AlgebraicGeometry.Morphisms.Separated
 
 /-!
@@ -38,6 +39,32 @@ open scoped TensorProduct
 namespace TauCeti.Toric.Fan
 
 universe u
+
+/-- The charts of a family of cones cover the fan scheme if every cone is a face of
+a member of the family. -/
+theorem exists_mem_range_affineChartι_of_forall_le (R : Type u) [CommRing R]
+    {N : Type u} {V J : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
+    {i : N →+ V} (Φ : Fan i) (C : J → Φ.cones) (hC : ∀ σ, ∃ j, σ ≤ C j)
+    (x : Φ.finiteFanScheme R) : ∃ j, x ∈ Set.range (Φ.affineChartι R (C j)) := by
+  obtain ⟨σ, y, rfl⟩ := Φ.exists_affineChartι_apply_eq R x
+  obtain ⟨j, hj⟩ := hC σ
+  let h := Φ.isFaceOf_of_le (C j).property σ.property hj
+  exact ⟨j, faceAffineChartMap R Φ.lattice h y, by
+    rw [← Scheme.Hom.comp_apply, Φ.faceAffineChartMap_comp_affineChartι R h]⟩
+
+/-- The two-ray charts cover a complete regular fan of lattice rank two. -/
+theorem exists_twoRayChart_apply_eq (R : Type u) [CommRing R] {N : Type u} {V : Type*}
+    [AddCommGroup N] [AddCommGroup V] [Module ℝ V] {i : N →+ V} (Φ : Fan i)
+    (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
+    (hdim : Module.finrank ℤ N = 2) (x : Φ.finiteFanScheme R) :
+    ∃ (υ : Φ.cones) (_ : Nat.card (ToricRay υ.val) = 2)
+      (y : affineChart R Φ.lattice υ.val), Φ.affineChartι R υ y = x := by
+  let C := {υ : Φ.cones // Nat.card (ToricRay υ.val) = 2}
+  have hC (σ : Φ.cones) : ∃ υ : C, σ ≤ υ.val := by
+    obtain ⟨υ, hσυ, hυ⟩ := exists_le_cone_of_card_toricRay_eq_two hΦ hc hdim σ
+    exact ⟨⟨υ, hυ⟩, hσυ⟩
+  obtain ⟨υ, hy⟩ := Φ.exists_mem_range_affineChartι_of_forall_le R Subtype.val hC x
+  exact ⟨υ.val, υ.property, hy⟩
 
 /-- The charts of two cones intersect in the chart of their common face. -/
 theorem range_affineChartι_inter (R : Type u) [CommRing R] {N : Type u} {V : Type*}
@@ -68,11 +95,9 @@ theorem isIso_affineChartι_of_forall_le (A : Type u) [CommRing A]
     IsIso (Φ.affineChartι A σ) := by
   have hs : Function.Surjective (Φ.affineChartι A σ) := by
     intro x
-    obtain ⟨τ, y, rfl⟩ := Φ.exists_affineChartι_apply_eq A x
-    let hτ := Φ.isFaceOf_of_le σ.property τ.property (hσ τ)
-    refine ⟨faceAffineChartMap A Φ.lattice hτ y, ?_⟩
-    rw [← Scheme.Hom.comp_apply, Φ.faceAffineChartMap_comp_affineChartι A
-      (τ := τ) (σ := σ) hτ]
+    obtain ⟨_, hx⟩ := Φ.exists_mem_range_affineChartι_of_forall_le A (fun _ : Unit ↦ σ)
+      (fun τ ↦ ⟨(), hσ τ⟩) x
+    exact hx
   exact (isIso_iff_isOpenImmersion_and_surjective _).2 ⟨inferInstance, ⟨hs⟩⟩
 
 /-- The chart of the maximal cone identifies the scheme of its face fan. -/
@@ -228,7 +253,6 @@ theorem uniqueFactorizationMonoid_stalk_finiteFanScheme {N R : Type u}
   let A := CommRingCat.of (affineChartRing R Φ.lattice σ.val)
   have : UniqueFactorizationMonoid A :=
     (isRegular_iff.mp hΦ σ.val σ.property).uniqueFactorizationMonoid_affineChartRing R Φ.lattice
-  exact (asIso ((Φ.affineChartι R σ).stalkMap y)).commRingCatIsoToRingEquiv.toMulEquiv.symm
-    |>.uniqueFactorizationMonoid (uniqueFactorizationMonoid_stalk_Spec A y)
+  exact (Φ.affineChartι R σ).uniqueFactorizationMonoid_stalk_of_affineChart y
 
 end TauCeti.Toric.Fan

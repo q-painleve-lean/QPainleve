@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.AlgebraicGeometry.IdealSheaf.Functorial
-public import TauCeti.AlgebraicGeometry.IdealSheaf.Image
+public import TauCeti.AlgebraicGeometry.IdealSheaf.Image.Basic
 public import TauCeti.AlgebraicGeometry.Modules.Dual
 public import TauCeti.AlgebraicGeometry.Modules.Pullback.Sections
 public import TauCeti.AlgebraicGeometry.Modules.Sections
@@ -69,18 +69,13 @@ theorem imageIdealSheaf_evaluation_pullback (s : 𝟙_ Y.Modules ⟶ E.obj) (f :
       (((Scheme.Modules.dualHomUnitEquiv E.obj).symm s).imageIdealSheaf).comap f := by
   let P := Scheme.Modules.pullback f
   let u := Scheme.Modules.pullbackObjUnitIso f
-  let α : P.obj ((ihom E.obj).obj (𝟙_ Y.Modules)) ⟶
-      (ihom (P.obj E.obj)).obj (P.obj (𝟙_ Y.Modules)) :=
-    (pullbackIhomComparison E.obj f).app (𝟙_ Y.Modules)
-  have : IsIso α := inferInstanceAs
-    (IsIso ((pullbackIhomComparison E.obj f).app (𝟙_ Y.Modules)))
-  let e := asIso α ≪≫ (ihom (P.obj E.obj)).mapIso u
+  let e := (pullbackIhomIso E f).app (𝟙_ Y.Modules) ≪≫ (ihom (P.obj E.obj)).mapIso u
   let s' := u.inv ≫ P.map s
   let φ := (Scheme.Modules.dualHomUnitEquiv E.obj).symm s
   let φ' := (Scheme.Modules.dualHomUnitEquiv (P.obj E.obj)).symm s'
   have he : P.map φ ≫ u.hom = e.hom ≫ φ' := by
-    simpa only [φ, φ', e, α, s', P, u, Scheme.Modules.dualHomUnitEquiv_symm_apply,
-      Iso.trans_hom, asIso_hom, Functor.mapIso_hom, Category.assoc] using
+    simpa only [φ, φ', e, s', P, u, Scheme.Modules.dualHomUnitEquiv_symm_apply,
+      Iso.trans_hom, Iso.app_hom, pullbackIhomIso_hom, Functor.mapIso_hom, Category.assoc] using
       f.pullback_map_evaluation_comp_pullbackObjUnitIso_hom E.obj s
   have : (P.obj ((ihom E.obj).obj (𝟙_ Y.Modules))).IsQuasicoherent :=
     Scheme.Modules.isQuasicoherent_pullback f ((ihom E.obj).obj (𝟙_ Y.Modules))
@@ -111,7 +106,7 @@ theorem mem_support_imageIdealSheaf_evaluation_iff (s : 𝟙_ Y.Modules ⟶ E.ob
   let f := Y.fromSpecResidueField y
   let I := ((Scheme.Modules.dualHomUnitEquiv E.obj).symm s).imageIdealSheaf
   have ht : y ∈ (I.support : Set Y) ↔ (I.comap f).support = ⊤ := by
-    rw [Scheme.IdealSheafData.support_comap, ← top_le_iff, IsConcreteLE.le_iff]
+    rw [Scheme.IdealSheafData.support_comap, ← top_le_iff, IsMemLE.le_iff_mem_imp_mem]
     simp only [← SetLike.mem_coe, Closeds.coe_top, Set.mem_univ, true_implies,
       Closeds.coe_preimage, Set.mem_preimage,
       f, Scheme.fromSpecResidueField_apply]

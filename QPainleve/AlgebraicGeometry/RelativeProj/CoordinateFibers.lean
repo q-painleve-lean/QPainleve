@@ -11,7 +11,7 @@ public import QPainleve.AlgebraicGeometry.RelativeProj.LineBundle.Pullback
 
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 import TauCeti.AlgebraicGeometry.LineBundle.BaseChange
-import TauCeti.AlgebraicGeometry.LineBundle.ProjectiveLine
+import TauCeti.AlgebraicGeometry.LineBundle.ProjectiveLine.Basic
 
 /-!
 # Prescribing two fibers of a split projective bundle

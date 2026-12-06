@@ -9,6 +9,7 @@ public import QPainleve.Geometry.Toric.DeterminantCharacters
 public import QPainleve.Geometry.Toric.Fan.Ray
 public import TauCeti.Geometry.Toric.Algebraic.Regular
 
+import Mathlib.Algebra.Module.LinearMap.DivisionRing
 import Mathlib.Data.Set.Card
 import Mathlib.Topology.Instances.Real.Lemmas
 import QPainleve.Geometry.Toric.Cone.Coordinates
@@ -200,7 +201,7 @@ private theorem exists_pos_neighbor (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
     (ρ : Φ.Ray) {f : V →ₗ[ℝ] ℝ} (hf : f ≠ 0) (hρ : f (i ρ.primitiveGenerator) = 0) :
     ∃ τ : Φ.Ray, 0 < f (i τ.primitiveGenerator) ∧
       ∃ σ : Φ.cones, ρ.toCone ≤ σ ∧ τ.toCone ≤ σ := by
-  obtain ⟨y, hy⟩ := LinearMap.surjective hf 1
+  obtain ⟨y, hy⟩ := LinearMap.surjective_iff_ne_zero.mpr hf 1
   have hy₀ : 0 < f y := hy.symm ▸ zero_lt_one
   obtain ⟨σ, hx, z, hz, hzpos⟩ := exists_cone_mem_pos hΦ hc hρ hy₀
   have hpos : ∃ τ : ToricRay σ.val,

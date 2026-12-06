@@ -15,7 +15,7 @@ public import TauCeti.AlgebraicGeometry.RelativeProj.Proper
 import QPainleve.AlgebraicGeometry.LineBundle.Fiber
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Degree
 import QPainleve.AlgebraicGeometry.RelativeProj.Smooth
-import TauCeti.AlgebraicGeometry.Curves.ProjectiveLine
+import TauCeti.AlgebraicGeometry.Curves.ProjectiveLine.Basic
 import TauCeti.AlgebraicGeometry.Fibers.Composition
 import TauCeti.AlgebraicGeometry.LineBundle.BaseChange
 import TauCeti.AlgebraicGeometry.Morphisms.Smooth.GeometricallyReduced

@@ -6,7 +6,6 @@ Authors: Yuma Mizuno
 module
 
 public import QPainleve.LinearAlgebra.BilinearForm.IsotropicQuotient
-public import TauCeti.Algebra.Module.Primitive
 import Mathlib.LinearAlgebra.FreeModule.PID
 
 /-!

@@ -5,7 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.IntersectionNumber.Nef
+public import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef.Basic
+public import TauCeti.AlgebraicGeometry.Curves.Basic
 import QPainleve.AlgebraicGeometry.IntersectionNumber.CurveImage
 
 /-!
@@ -40,13 +41,18 @@ theorem IsNef.intersectionNumber_nonneg_of_isOver {a : LineBundleClass Y}
     i.exists_pos_intersectionNumber_eq_mul_of_not_subsingleton_image (k := k) hi
   rw [hdeg]
   exact mul_nonneg (Int.natCast_nonneg _) (ha.intersectionNumber_nonneg i.imageι
-    (comp_over _ _).symm)
+    (comp_over _ _).symm (Scheme.IsCurveOver.topologicalKrullDim_eq_one k))
 
-/-- Pullback along a morphism over the field preserves nefness. -/
-theorem IsNef.pullback [X.Over (Spec (.of k))] {a : LineBundleClass Y}
-    (ha : IsNef k (Y ↘ Spec (.of k)) a) (f : X ⟶ Y) [f.IsOver (Spec (.of k))] :
+omit [C.Over (Spec (.of k))] [C.IsCurveOver k] in
+/-- Pullback to a proper scheme preserves nefness. -/
+theorem IsNef.pullback [X.Over (Spec (.of k))] [IsProper (X ↘ Spec (.of k))]
+    {a : LineBundleClass Y} (ha : IsNef k (Y ↘ Spec (.of k)) a)
+    (f : X ⟶ Y) [f.IsOver (Spec (.of k))] :
     IsNef k (X ↘ Spec (.of k)) (LineBundleClass.pullback f a) :=
-  (isNef_iff k _ _).mpr fun C _ _ i _ hi ↦ by
+  (isNef_iff k _ _).mpr fun C _ _ i _ hi hdim ↦ by
+    have : IsProper (C ↘ Spec (.of k)) :=
+      hi.symm ▸ inferInstanceAs (IsProper (i ≫ X ↘ Spec (.of k)))
+    have : C.IsCurveOver k := Scheme.isCurveOver_iff.mpr ⟨inferInstance, inferInstance, hdim⟩
     have : i.IsOver (Spec (.of k)) := ⟨hi.symm⟩
     rw [intersectionNumber_pullback]
     exact ha.intersectionNumber_nonneg_of_isOver (i ≫ f)

@@ -9,7 +9,7 @@ public import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.ClosedImmersio
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.SymmetricAlgebra
 public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Invertible
 public import TauCeti.AlgebraicGeometry.LineBundle.Functoriality
-public import TauCeti.AlgebraicGeometry.LineBundle.ProjectiveLine
+public import TauCeti.AlgebraicGeometry.LineBundle.ProjectiveLine.Basic
 
 import QPainleve.AlgebraicGeometry.IntersectionNumber.ClosedPoint
 import QPainleve.AlgebraicGeometry.RationalPoint

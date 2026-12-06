@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Boundary
 public import TauCeti.AlgebraicGeometry.Morphisms.Smooth.RelativeDimension
-import QPainleve.AlgebraicGeometry.Blowup.Descent
+import QPainleve.AlgebraicGeometry.Blowup.Point.Fiber
 import QPainleve.AlgebraicGeometry.Blowup.Integral
 import QPainleve.AlgebraicGeometry.Blowup.Smooth
 import QPainleve.AlgebraicGeometry.CartierDivisor.Support
@@ -144,13 +144,7 @@ theorem surjective {k : Type u} [Field k] [PerfectField k]
     have := ih
     let g := S.toBase ≫ f
     have : SmoothOfRelativeDimension 2 g := hS.smoothOfRelativeDimension f
-    have : Smooth g := SmoothOfRelativeDimension.smooth 2 g
-    have : IsLocallyNoetherian W := LocallyOfFiniteType.isLocallyNoetherian g
-    have : IsRegularLocalRing (W.presheaf.stalk p) := isRegularLocalRing_stalk_of_smooth g p
-    have hdim := ((smoothOfRelativeDimension_iff_ringKrullDim_stalk_eq g 2).mp inferInstance).2 p hp
-    have : Surjective (W.fromSpecResidueField p).ker.blowupToBase := by
-      rw [W.ker_fromSpecResidueField_eq_vanishingIdeal]
-      exact Scheme.IdealSheafData.surjective_blowupToBase_point hp hdim
+    have := (g.surjective_and_centre_blowupToBase_of_closedPoint hp).1
     rw [toBase_snoc]
     infer_instance
 

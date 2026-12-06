@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.RationalMap.Pullback
+public import TauCeti.AlgebraicGeometry.Birational.FunctionField.Determination
 public import QPainleve.Geometry.Toric.CharacterTorus.Scheme
 
 /-!

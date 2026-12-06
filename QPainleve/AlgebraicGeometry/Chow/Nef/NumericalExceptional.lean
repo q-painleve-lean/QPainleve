@@ -71,13 +71,13 @@ theorem exists_effectiveWeilDivisor_iff_classIntersectionNumber_pos_of_isAmple
       fun p ↦ (classIntersectionNumber_primeDivisorClass_pos_of_isAmple k hX hh p).le
     have hKinv : 0 ≤ B h K⁻¹ := hK ▸
       classIntersectionNumber_nonneg_of_isNef_of_isEffectiveCartier k hX hnef hD
-    have hKpair := (classIntersectionBilinForm k hX (Additive.ofMul h)).map_neg
+    have hKpair := (classIntersectionForm k hX.le (Additive.ofMul h)).map_neg
       (Additive.ofMul K)
-    simp only [classIntersectionBilinForm_apply, toMul_neg, toMul_ofMul] at hKpair
+    simp only [classIntersectionForm_apply, toMul_neg, toMul_ofMul] at hKpair
     have hneg : B h (K * a⁻¹) < 0 := by
-      have he := (classIntersectionBilinForm k hX (Additive.ofMul h)).map_sub
+      have he := (classIntersectionForm k hX.le (Additive.ofMul h)).map_sub
         (Additive.ofMul K) (Additive.ofMul a)
-      simp only [classIntersectionBilinForm_apply, toMul_sub, toMul_ofMul, div_eq_mul_inv] at he
+      simp only [classIntersectionForm_apply, toMul_sub, toMul_ofMul, div_eq_mul_inv] at he
       omega
     have hχ := eulerCharBelow_eq_riemannRoch_of_isRationalOver k a
     obtain ⟨I, hI, hclass⟩ :=
@@ -101,14 +101,14 @@ theorem exists_effectiveCartier_of_isNef_anticanonical_of_self_eq_neg_one
   have := (f).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
   have hX := topologicalKrullDim_eq_of_smoothOfRelativeDimension f (n := 2)
   have hflip (x y : LineBundleClass X) : B x y⁻¹ = -B x y := by
-    simpa only [classIntersectionBilinForm_apply, toMul_neg, toMul_ofMul] using
-      (classIntersectionBilinForm k hX (Additive.ofMul x)).map_neg (Additive.ofMul y)
+    simpa only [classIntersectionForm_apply, toMul_neg, toMul_ofMul] using
+      (classIntersectionForm k hX.le (Additive.ofMul x)).map_neg (Additive.ofMul y)
   have hcan : B a K = -1 := by
     simpa only [inv_inv, classIntersectionNumber_comm a K⁻¹, hdeg] using hflip a K⁻¹
   have hneg : B K⁻¹ (K * a⁻¹) < 0 := by
     have hK : B K⁻¹ K = 0 := by
       simpa only [inv_inv, hzero, neg_zero] using hflip K⁻¹ K⁻¹
-    rw [classIntersectionNumber_mul_right k hX, hflip, hK, hdeg]
+    rw [classIntersectionNumber_mul_right k hX.le, hflip, hK, hdeg]
     decide
   have hχ := eulerCharBelow_eq_riemannRoch_of_isRationalOver k a
   exact exists_effectiveCartier_of_eulerCharBelow_pos_of_intersection_canonical_mul_inv_neg k

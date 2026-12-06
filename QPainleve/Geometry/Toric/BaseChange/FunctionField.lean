@@ -10,7 +10,7 @@ public import QPainleve.Geometry.Toric.BaseChange.DenseTorus
 public import QPainleve.Geometry.Toric.BaseChange.FiniteType
 public import TauCeti.AlgebraicGeometry.Morphisms.Dominant
 public import TauCeti.AlgebraicGeometry.Scheme.CodimensionOnePoint
-public import TauCeti.AlgebraicGeometry.Scheme.Normal
+public import TauCeti.Geometry.Toric.Algebraic.BaseChange.FieldFibres
 
 import QPainleve.AlgebraicGeometry.Scheme.Factorial
 import QPainleve.AlgebraicGeometry.Scheme.FunctionField
@@ -18,9 +18,6 @@ import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
 import QPainleve.Geometry.Toric.RegularChart
 import QPainleve.LinearAlgebra.Determinant.Dual
 import TauCeti.Algebra.Group.UniqueProds.Submonoid
-import TauCeti.Algebra.Group.UniqueProds.TorsionFree
-import TauCeti.Algebra.MonoidAlgebra.Units
-import TauCeti.Algebra.Module.Torsion.Hom
 import TauCeti.AlgebraicGeometry.Scheme.Regular
 
 /-!
@@ -33,7 +30,7 @@ with that of its torus. Monomials on the torus give rational characters on the f
 public noncomputable section
 
 open AlgebraicGeometry CategoryTheory Multiplicative
-open TauCeti.AlgebraicGeometry (CodimensionOnePoint IsNormalScheme)
+open TauCeti.AlgebraicGeometry (CodimensionOnePoint)
 open TauCeti.AlgebraicGeometry.Scheme
   (exists_unit_germToFunctionField_eq_of_ord_eq_zero_of_isIntegrallyClosed ord_functionFieldMap)
 
@@ -60,22 +57,6 @@ local notation "botCone" =>
   (Subtype.mk (⊥ : PointedCone ℝ V) (Φ.bot_mem hΦ.some.property) : Φ.cones)
 local notation "torusChart" => (Φ.affineChartι R botCone)
 local notation "B" => (CommRingCat.of (affineChartRing R Φ.lattice (⊥ : PointedCone ℝ V)))
-
-/-- A nonempty toric scheme over a domain is integral. -/
-instance isIntegral_finiteFanScheme : IsIntegral (Φ.finiteFanScheme R) := by
-  apply (isIntegral_iff_irreducibleSpace_and_isReduced _).2
-  refine ⟨(irreducibleSpace_def _).2 ?_, inferInstance⟩
-  let j : Spec B ⟶ Φ.finiteFanScheme R := torusChart
-  have hd : DenseRange j := (isDominant_affineChartι_bot R Φ _).denseRange
-  have hirr := ((IrreducibleSpace.isIrreducible_univ (Spec B)).image j
-    j.continuous.continuousOn).closure
-  rwa [Set.image_univ, hd.closure_range] at hirr
-
-/-- A nonempty regular toric scheme over a factorial domain is normal. -/
-theorem isNormalScheme_finiteFanScheme [UniqueFactorizationMonoid R] (hreg : Φ.IsRegular) :
-    IsNormalScheme (Φ.finiteFanScheme R) := by
-  let := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := R) hreg
-  exact ⟨fun _ ↦ inferInstance, fun _ ↦ inferInstance⟩
 
 /-- The coefficient domain embeds into the function field of a nonempty toric fan. -/
 theorem algebraMap_finiteFanScheme_functionField_injective :

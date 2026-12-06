@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.Modules.Differentials.Forms
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Chart.Sections
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.LocalTriviality
 public import QPainleve.AlgebraicGeometry.Modules.ExteriorPower.Sections
@@ -84,7 +83,7 @@ private def chartDifferentialBasis (i : Fin 3) :
   let e := polynomialChartSectionsEquiv R i
   letI : Algebra A S := e.toAlgHom.toAlgebra
   letI : IsScalarTower R A S := IsScalarTower.of_algHom e.toAlgHom
-  let e' : A ≃ₐ[A] S := { __ := e.toRingEquiv, commutes' _ := rfl }
+  let e' : A ≃ₐ[A] S := AlgEquiv.ofCommutes e.toRingEquiv (fun _ ↦ rfl)
   letI : Algebra.FormallyEtale A S := Algebra.FormallyEtale.of_equiv e'
   exact (((KaehlerDifferential.mvPolynomialBasis R (Fin 2)).baseChange S).map
     (KaehlerDifferential.tensorKaehlerEquivOfFormallyEtale R A S ≪≫ₗ

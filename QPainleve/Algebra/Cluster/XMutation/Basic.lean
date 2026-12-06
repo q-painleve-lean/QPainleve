@@ -8,7 +8,7 @@ module
 public import Mathlib.Algebra.MonoidAlgebra.NoZeroDivisors
 public import Mathlib.RingTheory.Localization.FractionRing
 public import QPainleve.Algebra.Cluster.XMutation.Chart
-public import TauCeti.Algebra.Cluster.ExchangeMatrix.Mutation
+public import TauCeti.Algebra.Cluster.ExchangeMatrix.Mutation.Basic
 import TauCeti.RingTheory.Localization.Away.FractionRing
 
 /-!
@@ -79,10 +79,12 @@ variable (p : ι)
 local notation "Chart" => XMutationChart k p
 
 private noncomputable instance chartAlgebra : Algebra Chart Functions :=
-  Localization.Away.algebraOfIsFractionRing Functions (binomial_ne_zero k p)
+  Localization.Away.algebraOfIsFractionRing Functions
+    (mem_nonZeroDivisors_iff_ne_zero.mpr (binomial_ne_zero k p))
 
 private instance chartLaurentTower : IsScalarTower Laurent Chart Functions :=
-  Localization.Away.isScalarTower_of_isFractionRing Functions (binomial_ne_zero k p)
+  Localization.Away.isScalarTower_of_isFractionRing Functions
+    (mem_nonZeroDivisors_iff_ne_zero.mpr (binomial_ne_zero k p))
 
 private instance chartTower : IsScalarTower k Chart Functions :=
   IsScalarTower.of_algebraMap_eq fun x ↦ by
@@ -90,7 +92,8 @@ private instance chartTower : IsScalarTower k Chart Functions :=
       ← IsScalarTower.algebraMap_eq Laurent Chart Functions, ← IsScalarTower.algebraMap_apply]
 
 private instance chartFractionRing : IsFractionRing Chart Functions :=
-  Localization.Away.isFractionRing Functions (binomial_ne_zero k p)
+  Localization.Away.isFractionRing Functions
+    (mem_nonZeroDivisors_iff_ne_zero.mpr (binomial_ne_zero k p))
 
 /-- The canonical inclusion of the open mutation chart into the X function field. -/
 def xMutationChartToFunctionField : Chart →ₐ[k] Functions :=

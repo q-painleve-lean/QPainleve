@@ -9,7 +9,7 @@ public import QPainleve.Geometry.Toric.Fan.ProjectiveSpace.Boundary
 public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Boundary
 public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Factorization
 public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Generators
-public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver
+public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 
 import QPainleve.AlgebraicGeometry.Blowup.Isomorphism
 import QPainleve.AlgebraicGeometry.Blowup.Projective.Global
@@ -91,7 +91,7 @@ theorem exists_iso_blowup_projectivePlane_of_hirzebruchOne
   let z := Ψ.distinguishedSection (R := K) σ
   let p := z ≫ g.hom
   have hcenter : p.ker.comap g.hom = z.ker := z.comap_ker_comp_of_isClosedImmersion g.hom
-  obtain ⟨h₀, f, -, hf, -⟩ := Ψ.exists_iso_blowup_starSubdivisionAlong K hΨ σ hN hσ
+  obtain ⟨h₀, f, hf⟩ := Ψ.exists_iso_blowup_starSubdivisionAlong K hΨ σ hN hσ
   let hstar := Ψ.starSubdivisionAlong_isSubdivision hΨ σ.property h₀
   let u := Ψ.starSubdivisionAlongRay hΨ σ.property h₀
   let e := f ≪≫ blowupIso g hcenter.symm
@@ -131,7 +131,7 @@ theorem exists_blowup_projectivePlane_vertex_hirzebruchOne
   intro Ψ hΨ σ Γ J
   have hdim : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis d
   obtain ⟨hcard, b, hnew, hrays, hb⟩ := projectivePlane_vertex_starSubdivision_rays d hi k
-  obtain ⟨hσ, e, -, he, -⟩ := Ψ.exists_iso_blowup_starSubdivisionAlong K hΨ σ hdim hcard
+  obtain ⟨hσ, e, he⟩ := Ψ.exists_iso_blowup_starSubdivisionAlong K hΨ σ hdim hcard
   exact ⟨hσ, b, e, hrays, hnew, he,
     he ▸ Ψ.comap_ker_distinguishedSection_eq_rayDivisorIdeal K hΨ σ hσ hdim hcard, hb⟩
 

@@ -93,7 +93,7 @@ theorem exists_iso_blowup_of_ray_self_intersection_neg_one
     exists_star_subdivision_of_ray_self_intersection_neg_one k b hΦ hc r hself
   subst Φ
   have hN : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
-  obtain ⟨h₀, e, -, he, -⟩ := exists_iso_blowup_starSubdivisionAlong k hΨ σ hN hσ
+  obtain ⟨h₀, e, he⟩ := exists_iso_blowup_starSubdivisionAlong k hΨ σ hN hσ
   let hsub := Ψ.starSubdivisionAlong_isSubdivision hΨ σ.property h₀
   have hr' : Ψ.starSubdivisionAlongRay hΨ σ.property h₀ = r := Subtype.ext (Subtype.ext hr)
   refine ⟨Ψ, hΨ, hΨc, σ, hσ, hsub, e, he, ?_, ?_⟩

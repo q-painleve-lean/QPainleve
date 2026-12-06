@@ -8,7 +8,7 @@ module
 import Mathlib.AlgebraicGeometry.Artinian
 import TauCeti.AlgebraicGeometry.Cohomology.LongExactSequence
 public import Mathlib.LinearAlgebra.PerfectPairing.Basic
-public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver
+public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 public import QPainleve.AlgebraicGeometry.Modules.InternalHom.Sections
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Dimension
 import QPainleve.AlgebraicGeometry.CartierDivisor.Support

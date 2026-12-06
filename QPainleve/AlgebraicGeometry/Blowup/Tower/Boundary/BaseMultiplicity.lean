@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Picard
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.Basic
-public import QPainleve.AlgebraicGeometry.IntersectionNumber.Nef
+public import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef.Basic
 import QPainleve.AlgebraicGeometry.IntersectionNumber.ClosedPoint
 import TauCeti.AlgebraicGeometry.Curves.Normalization
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.TensorProduct
@@ -83,6 +83,7 @@ theorem sum_baseMultiplicity_le_boundaryIntersection (f : X ⟶ S)
   have hfinal : C ↘ S = (e ≫ WithBoundary.boundaryι B) ≫ (T).toBase ≫ f := by
     simpa only [Category.assoc, WithBoundary.boundaryι_toBase_assoc] using hbase
   have hdeg := hnef.intersectionNumber_nonneg (e ≫ WithBoundary.boundaryι B) hfinal
+    (Scheme.IsCurveOver.topologicalKrullDim_eq_one k)
   rw [intersectionNumber_picardHom_alongBoundary i e J p hp hJ a (-m)] at hdeg
   simp only [Pi.neg_apply, Finset.sum_neg_distrib] at hdeg
   omega

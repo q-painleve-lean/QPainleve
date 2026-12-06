@@ -8,7 +8,7 @@ module
 public import QPainleve.Geometry.Toric.Fan.Picard.Contraction.Boundary
 public import QPainleve.LinearAlgebra.BilinearForm.NegOneProjection
 
-import TauCeti.LinearAlgebra.Matrix.Dual
+import TauCeti.LinearAlgebra.Matrix.Dual.Basic
 
 /-!
 # Ordered boundary updates in the contracted Picard marking

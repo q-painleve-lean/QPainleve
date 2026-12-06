@@ -185,18 +185,12 @@ theorem IsClosedPointTower.bijective_picardHom {k : Type u} [Field k] [PerfectFi
       isClosed_singleton_iff_isClosedImmersion.mp hp
     have hdim := ((smoothOfRelativeDimension_iff_ringKrullDim_stalk_eq g 2).mp inferInstance).2 p hp
     have hcodim := coheight_eq_of_isClosed_of_smoothOfRelativeDimension (n := 2) g hp
-    have : ∀ x : W, UniqueFactorizationMonoid (W.presheaf.stalk x) := fun x ↦
-      IsRegular.uniqueFactorizationMonoid_stalk x
-        (coheight_le_of_relativeDimensionLE_of_field (d := 2) g x)
     have : IsIntegral I.blowup := (hS.snoc p hp rfl).isIntegral f
     have : SmoothOfRelativeDimension 2 (I.blowupToBase ≫ g) := by
       rw [← Category.assoc, ← toBase_snoc]
       exact (hS.snoc p hp rfl).smoothOfRelativeDimension f
     have : Smooth (I.blowupToBase ≫ g) := SmoothOfRelativeDimension.smooth 2 _
     have : IsRegular I.blowup := IsRegular.of_smooth (I.blowupToBase ≫ g)
-    have : ∀ x : I.blowup, UniqueFactorizationMonoid (I.blowup.presheaf.stalk x) := fun x ↦
-      IsRegular.uniqueFactorizationMonoid_stalk x
-        (coheight_le_of_relativeDimensionLE_of_field (d := 2) (I.blowupToBase ≫ g) x)
     apply bijective_picardHom_snoc ih I (p := p)
     · simp [I, Scheme.Hom.support_ker, Scheme.range_fromSpecResidueField]
     · rw [hcodim]

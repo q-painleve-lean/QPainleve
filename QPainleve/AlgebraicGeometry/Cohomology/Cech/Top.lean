@@ -128,7 +128,7 @@ theorem topCechCohomologyDesc_class {V : ModuleCat.{u} R}
     topCechCohomologyDesc e U M hU hcover f hf
       (topCechCohomologyClass e U M hU hcover x) = f x := by
   simp only [topCechCohomologyDesc, topCechCohomologyClass, LinearMap.comp_apply,
-    LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]
+    LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply]
   rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp, Category.assoc, HomologicalComplex.homologyπ,
     ShortComplex.π_descHomology, Iso.inv_hom_id_assoc]
 
