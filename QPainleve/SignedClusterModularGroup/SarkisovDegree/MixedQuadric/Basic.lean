@@ -197,6 +197,76 @@ local notation "rays[" Ψ "," d "," r "," hr "]" =>
 local notation "μ[" Ψ "," d "," r "," hr "," c "]" =>
   Scheme.PartialMap.toRationalMap (Fan.mutationPartialMap k₀ Ψ d (c : k₀) hv[r] hp[r] opp[d,r,hr])
 
+include b hΦ hT in
+private theorem mixedQuadric_poleIdeals_before_mutation [Nonempty Φ.cones]
+    {Ψ F : Fan i} (hΨ : Ψ.IsRegular) (hcΨ : Ψ.IsComplete) (hF : F.IsRegular)
+    (s : F.IsSubdivision Φ) (t : F.IsSubdivision Ψ) [Nonempty Ψ.cones]
+    {Z : Scheme} {m : ℕ} {U : BlowupTower X[k₀,Ψ] m Z}
+    [SmoothOfRelativeDimension 2 (X[k₀,Φ] ↘ S)] [SmoothOfRelativeDimension 2 (X[k₀,Ψ] ↘ S)]
+    [Y.Over S] [T.toBase.IsOver S] [SmoothOfRelativeDimension 2 (Y ↘ S)] [Smooth (Y ↘ S)]
+    (hU : IsClosedPointTower X[k₀,Ψ] U) (e : Y ≅ Z)
+    (q : Y ⟶ X[k₀,F]) [q.IsOver S] [(e.hom ≫ U.toBase).IsOver S]
+    (hq : q ≫ π[s] = T.toBase) (hq' : q ≫ π[t] = e.hom ≫ U.toBase)
+    (D : Y.IdealSheafData) (hpole : D[Φ,hcΦ].comap T.toBase = D * R[T.toBase]) :
+    D[F,s.isComplete_iff.mpr hcΦ].comap q = D * R[q] ∧
+      D[Ψ,hcΨ].comap (e.hom ≫ U.toBase) = D * R[e.hom ≫ U.toBase] ∧
+      D[Ψ,hcΨ].comap U.toBase = D.comap e.inv * hU.ramificationIdealSheafToBase k₀ := by
+  let : IsIntegral Y := hT.isIntegral (X[k₀,Φ] ↘ S)
+  let : IsModification T.toBase := hT.isModification_of_smoothOfRelativeDimension_two
+    (X[k₀,Φ] ↘ S)
+  have : IsDominant (q ≫ π[s]) := hq ▸ inferInstanceAs (IsDominant T.toBase)
+  obtain ⟨_, _, A, a, hA, ha, -⟩ :=
+    s.exists_toric_subdivision_blowup_tower k₀ hΦ hF hcΦ.nonempty_cones dim(b)
+  have : IsModification A.toBase :=
+    hA.isClosedPointTower.isModification_of_smoothOfRelativeDimension_two (X[k₀,Φ] ↘ S)
+  have : IsModification π[s] := ha ▸ inferInstanceAs (IsModification (a.hom ≫ A.toBase))
+  have : IsDominant q := IsModification.isDominant_of_comp q π[s]
+  have hbase : D[Φ,hcΦ].comap (q ≫ π[s]) = D * R[q ≫ π[s]] :=
+    (congrArg (D[Φ,hcΦ].comap ·) hq).trans
+      (hpole.trans (congrArg (D * ·) (ramificationIdealSheaf_congr k₀ hq).symm))
+  have hFpole :=
+    (s.comap_boundaryIdeal_eq_mul_ramificationIdealSheaf_comp_iff k₀ hΦ hF hcΦ dim(b) q D).mp hbase
+  have hΨpole :=
+    (t.comap_boundaryIdeal_eq_mul_ramificationIdealSheaf_comp_iff k₀ hΨ hF hcΨ dim(b) q D).mpr
+      hFpole
+  have hbefore : D[Ψ,hcΨ].comap (e.hom ≫ U.toBase) = D * R[e.hom ≫ U.toBase] :=
+    (congrArg (D[Ψ,hcΨ].comap ·) hq'.symm).trans
+      (hΨpole.trans (congrArg (D * ·) (ramificationIdealSheaf_congr k₀ hq')))
+  refine ⟨hFpole, hbefore, ?_⟩
+  rw [← hU.comap_ramificationIdealSheafToBase k₀ e (f := e.hom ≫ U.toBase) rfl] at hbefore
+  simpa only [comap_mul, ← comap_comp, Iso.inv_hom_id_assoc, Iso.inv_hom_id,
+    Scheme.IdealSheafData.comap_id] using congrArg (·.comap e.inv) hbefore
+
+private theorem mixedQuadric_poleIdeals_after_mutation
+    {Θ : Fan i} (hcΘ : Θ.IsComplete) [Nonempty Θ.cones]
+    {Z W : Scheme} {m : ℕ} {U : BlowupTower X[k₀,Θ] m W} (hU : IsClosedPointTower X[k₀,Θ] U)
+    [Y.Over S] [Z.Over S] [SmoothOfRelativeDimension 2 (Y ↘ S)]
+    [SmoothOfRelativeDimension 2 (Z ↘ S)] [SmoothOfRelativeDimension 2 (X[k₀,Θ] ↘ S)]
+    [Smooth (Y ↘ S)] [Smooth (Z ↘ S)] [Smooth (X[k₀,Θ] ↘ S)]
+    (e : Y ≅ Z) [e.hom.IsOver S] (a : Y ≅ W)
+    (p : Z ⟶ X[k₀,Θ]) [p.IsOver S] (τ : X[k₀,Θ] ⟶ X[k₀,Θ])
+    [τ.IsOver S] [IsOpenImmersion τ] {g : Y ⟶ X[k₀,Θ]} [g.IsOver S]
+    (hstep : (e.hom ≫ p) ≫ τ = g) (ha : a.hom ≫ U.toBase = g)
+    (D : Y.IdealSheafData) (hp : D[Θ,hcΘ].comap p = D.comap e.inv * R[p])
+    (hτ : D[Θ,hcΘ].comap τ = D[Θ,hcΘ]) :
+    D[Θ,hcΘ].comap (e.hom ≫ p) = D * R[e.hom ≫ p] ∧
+      D[Θ,hcΘ].comap g = D * R[g] ∧
+      D[Θ,hcΘ].comap U.toBase = D.comap a.inv * hU.ramificationIdealSheafToBase k₀ := by
+  have hmut : D[Θ,hcΘ].comap (e.hom ≫ p) = D * R[e.hom ≫ p] := by
+    apply comap_eq_mul_ramificationIdealSheaf_comp k₀ e.hom p 2 hp
+    simp only [← comap_comp, Iso.hom_inv_id, Scheme.IdealSheafData.comap_id,
+      ramificationIdealSheaf_eq_top_of_isOpenImmersion, mul_top]
+  have hexchange : D[Θ,hcΘ].comap τ = D[Θ,hcΘ] * R[τ] := by
+    rw [ramificationIdealSheaf_eq_top_of_isOpenImmersion, mul_top, hτ]
+  have hafter := comap_eq_mul_ramificationIdealSheaf_comp k₀ _ τ 2 hexchange hmut
+  have hlast : D[Θ,hcΘ].comap g = D * R[g] :=
+    (congrArg (D[Θ,hcΘ].comap ·) hstep.symm).trans
+      (hafter.trans (congrArg (D * ·) (ramificationIdealSheaf_congr k₀ hstep)))
+  refine ⟨hmut, hlast, ?_⟩
+  rw [← hU.comap_ramificationIdealSheafToBase k₀ a ha, ← ha] at hlast
+  simpa only [comap_mul, ← comap_comp, Iso.inv_hom_id_assoc, Iso.inv_hom_id,
+    Scheme.IdealSheafData.comap_id] using congrArg (·.comap a.inv) hlast
+
 include hσ in
 /-- On a quadric written in the frame of the exchanged ruling, take the first
 centers at a corner of the chosen section and at a smooth point of the opposite
@@ -391,34 +461,8 @@ theorem exists_quadric_resolution_of_corner_and_smooth_centers
     have hmutation : (e.hom ≫ u₀.hom ≫ V₀.toBase).IsOver S := ⟨by
       rw [← comp_over τq S, ← Category.assoc, hstep, comp_over]⟩
     refine ⟨‹_›, ‹_›, hmutation, hfinal, fun D hpole ↦ ?_⟩
-    let : IsIntegral Y := hT.isIntegral (X[k₀,Φ] ↘ S)
-    let : IsModification T.toBase := hT.isModification_of_smoothOfRelativeDimension_two
-      (X[k₀,Φ] ↘ S)
-    have : IsDominant (q ≫ π[s]) := hq ▸ inferInstanceAs (IsDominant T.toBase)
-    obtain ⟨_, _, A, a, hA, ha, -⟩ :=
-      s.exists_toric_subdivision_blowup_tower k₀ hΦ hF hcΦ.nonempty_cones dim(b)
-    have : IsModification A.toBase :=
-      hA.isClosedPointTower.isModification_of_smoothOfRelativeDimension_two (X[k₀,Φ] ↘ S)
-    have : IsModification π[s] := ha ▸ inferInstanceAs (IsModification (a.hom ≫ A.toBase))
-    have : IsDominant q := IsModification.isDominant_of_comp q π[s]
-    have hbase : D[Φ,hcΦ].comap (q ≫ π[s]) = D * R[q ≫ π[s]] :=
-      (congrArg (D[Φ,hcΦ].comap ·) hq).trans
-        (hpole.trans (congrArg (D * ·) (ramificationIdealSheaf_congr k₀ hq).symm))
-    have hFpole :=
-      (s.comap_boundaryIdeal_eq_mul_ramificationIdealSheaf_comp_iff k₀ hΦ hF hcΦ dim(b) q
-        D).mp hbase
-    have hΨpole :=
-      (t.comap_boundaryIdeal_eq_mul_ramificationIdealSheaf_comp_iff k₀ hΨ hF hcΨ dim(b) q
-        D).mpr hFpole
-    have hbefore : D[Ψ,hcΨ].comap (e.hom ≫ U.toBase) = D * R[e.hom ≫ U.toBase] :=
-      (congrArg (D[Ψ,hcΨ].comap ·) hq'.symm).trans
-        (hΨpole.trans (congrArg (D * ·) (ramificationIdealSheaf_congr k₀ hq')))
-    have hramU := hU.comap_ramificationIdealSheafToBase k₀ e (f := e.hom ≫ U.toBase) rfl
-    have hU' : D[Ψ,hcΨ].comap U.toBase = D.comap e.inv * hU.ramificationIdealSheafToBase k₀ := by
-      have h := hbefore
-      rw [← hramU] at h
-      simpa only [comap_mul, ← comap_comp, Iso.inv_hom_id_assoc, Iso.inv_hom_id,
-        Scheme.IdealSheafData.comap_id] using congrArg (·.comap e.inv) h
+    obtain ⟨hFpole, hbefore, hU'⟩ :=
+      mixedQuadric_poleIdeals_before_mutation k₀ b hΦ hcΦ hT hΨ hcΨ hF s t hU e q hq hq' D hpole
     obtain ⟨hOver, hiff⟩ := (r' 2).mutation_resolution_poleIdeal_iff k₀ d opp[d,r',hr'] c'
       hU hΨ hcΨ (u₀.hom ≫ V₀.toBase) (D.comap e.inv) hμ
     let : (u₀.hom ≫ V₀.toBase).IsOver S := hOver
@@ -427,27 +471,14 @@ theorem exists_quadric_resolution_of_corner_and_smooth_centers
       rw [hz, hy]
       simpa only [Fan.finiteFanScheme_over k₀] using h₀⟩
     let p := u₀.hom ≫ V₀.toBase
-    have hmut : D[Θ,hcΘ].comap (e.hom ≫ p) = D * R[e.hom ≫ p] := by
-      apply comap_eq_mul_ramificationIdealSheaf_comp k₀ e.hom p 2 (hiff.mp hU')
-      simp only [← comap_comp, Iso.hom_inv_id, Scheme.IdealSheafData.comap_id,
-        ramificationIdealSheaf_eq_top_of_isOpenImmersion, mul_top]
-    have hexchange : D[Θ,hcΘ].comap τq = D[Θ,hcΘ] * R[τq] := by
-      rw [ramificationIdealSheaf_eq_top_of_isOpenImmersion, mul_top]
-      exact FanEquiv.comap_toricBoundaryIdeal_finiteFanSchemeHom k₀
+    have hexchange : D[Θ,hcΘ].comap τq = D[Θ,hcΘ] :=
+      FanEquiv.comap_toricBoundaryIdeal_finiteFanSchemeHom k₀
         (Fan.quadricRulingExchange b' hΘ hcΘ s' hs') _ _
-    have hafter := comap_eq_mul_ramificationIdealSheaf_comp k₀ _ τq 2 hexchange hmut
-    have hlast : D[Θ,hcΘ].comap (e.hom ≫ k₁.hom ≫ R.tower.toBase) =
-        D * R[e.hom ≫ k₁.hom ≫ R.tower.toBase] :=
-      (congrArg (D[Θ,hcΘ].comap ·) hstep.symm).trans
-        (hafter.trans (congrArg (D * ·) (ramificationIdealSheaf_congr k₀ hstep)))
-    refine ⟨hFpole, hbefore, hmut, hlast, ?_⟩
-    let a := e ≪≫ k₁
-    have ha : a.hom ≫ R.tower.toBase = e.hom ≫ k₁.hom ≫ R.tower.toBase := by
-      simp only [a, Iso.trans_hom, Category.assoc]
-    rw [← (R.isLift.isClosedPointTower hV₀).comap_ramificationIdealSheafToBase k₀ a ha,
-      ← ha] at hlast
-    simpa only [comap_mul, ← comap_comp, Iso.inv_hom_id_assoc, Iso.inv_hom_id,
-      Scheme.IdealSheafData.comap_id] using congrArg (·.comap a.inv) hlast
+    have heq : (e ≪≫ k₁).hom ≫ R.tower.toBase = e.hom ≫ k₁.hom ≫ R.tower.toBase := by
+      simp only [Iso.trans_hom, Category.assoc]
+    obtain ⟨hmut, hlast, hpull⟩ := mixedQuadric_poleIdeals_after_mutation k₀ hcΘ
+      (R.isLift.isClosedPointTower hV₀) e (e ≪≫ k₁) p τq hstep heq D (hiff.mp hU') hexchange
+    exact ⟨hFpole, hbefore, hmut, hlast, hpull⟩
 
 end Quadric
 

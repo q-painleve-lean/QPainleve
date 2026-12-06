@@ -183,6 +183,7 @@ local notation "Aux" =>
 
 include hv hc hnext in
 open Classical in
+omit [IsAlgClosed k₀] in
 private theorem auxiliaryPicardMap_isometry :
     (Aux).comp (auxiliaryPicardMap k₀ hΦ v) (auxiliaryPicardMap k₀ hΦ v) = intersectionForm := by
   apply BilinForm.ext_basis β
@@ -211,6 +212,7 @@ def picardCoordinateIsometry : intersectionForm.IsometryEquiv Aux := by
   intro z
   rw [← hpair, map_sub, hxy, sub_self, map_zero₂]
 
+omit [IsAlgClosed k₀] in
 /-- The numbered lattice boundary class maps to the strict ray class in the
 ordered toric Picard coordinates. -/
 @[simp]
@@ -219,6 +221,7 @@ theorem picardCoordinateIsometry_boundaryClass (j : ZMod 8) :
       Φ.markedBoundaryMap k₀ hΦ (diagonalRay v) (Pi.single (v j) 1) :=
   auxiliaryPicardMap_boundaryClass k₀ hΦ v hv j
 
+omit [IsAlgClosed k₀] in
 /-- The final four coordinate vectors are the ordered internal exceptional classes. -/
 @[simp]
 theorem picardCoordinateIsometry_single_natAdd (j : Fin 4) :
@@ -228,6 +231,7 @@ theorem picardCoordinateIsometry_single_natAdd (j : Fin 4) :
 
 local notation "K" => intersectionForm.orthogonal (Submodule.span ℤ (Set.range boundaryClass))
 
+omit [IsAlgClosed k₀] in
 /-- In the geometric marking, the negative exceptional coefficients of every
 boundary orthogonal vector are its exchange-kernel coordinates. This identifies
 the lattice and Casimir actions in the same ordered basis. -/

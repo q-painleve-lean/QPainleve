@@ -212,7 +212,7 @@ theorem exists_hirzebruch_positive_complexity_reduction (he : 0 ≤ e)
               (Empty.elim : Empty → (E.subscheme ↘ S).smoothLocus) (n + 1)) := by
   let : (X).IsProjectiveOver k₀ :=
     Φ.isProjectiveOver_finiteFanScheme_of_isComplete k₀ hΦ hc b
-  let : SmoothOfRelativeDimension 1 (P₁ ↘ S) := projectiveLine.smoothOfRelativeDimension k₀
+  let : SmoothOfRelativeDimension 1 (P₁ ↘ S) := inferInstance
   let : Smooth (P₁ ↘ S) := SmoothOfRelativeDimension.smooth 1 _
   rcases exists_omitted_fiber_or_hirzebruch_one_bisection k₀ b hΦ hc r hr hD hK A he hpos with
     ⟨f, hf, hd, hfib, j, hF⟩ | ⟨heq, t, ht⟩

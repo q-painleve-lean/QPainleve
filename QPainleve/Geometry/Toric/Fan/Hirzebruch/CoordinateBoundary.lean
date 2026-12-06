@@ -102,6 +102,7 @@ theorem mem_support_rayBoundaryIdeal_hirzebruch_coordinateFiber_iff (k : Fin 2) 
   rw [rayBoundaryIdeal_hirzebruch_eq_coordinateFiber K b e hΦ r hr k]
   exact projectiveLine.mem_support_comap_ker_polynomialPoint_iff K q x k 0
 
+omit [IsAlgClosed K] in
 private theorem isIso_hirzebruch_ruling_invariant_section (hc : Φ.IsComplete) (k : Fin 2) :
     IsIso (I[(![0, 2] : Fin 2 → Fin 4) k].subschemeι ≫ q) := by
   classical
@@ -117,6 +118,7 @@ private theorem isIso_hirzebruch_ruling_invariant_section (hc : Φ.IsComplete) (
   · exact (hirzebruch_section_coordinates K b e hΦ r hr).2
   · exact (hirzebruch_opposite_section_coordinates K b e hΦ r hr).2
 
+omit [IsAlgClosed K] in
 /-- The toric boundary of a complete regular Hirzebruch fan consists of two
 disjoint invariant sections and the two coordinate fibers, with equality of ideal sheaves. -/
 theorem exists_hirzebruch_toric_boundary_sections_and_fibers (hc : Φ.IsComplete) :

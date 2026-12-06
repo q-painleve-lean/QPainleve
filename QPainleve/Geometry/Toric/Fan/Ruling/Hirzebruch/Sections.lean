@@ -140,6 +140,7 @@ private theorem comap_coordinateIdeal_le_horizontalRay :
       simpa only [Set.image_singleton] using closure_minimal
         (Set.singleton_subset_iff.mpr hq) (q).ker.support.isClosed)
 
+omit [IsAlgClosed K] in
 /-- The affine product chart of a complete regular Hirzebruch ruling carries the
 horizontal ray `b 0` to `[1 : 0]` and the opposite ray to `[0 : 1]`, as closed
 subschemes. This holds on both affine charts of the base. -/

@@ -259,7 +259,6 @@ theorem base_order_le_quadric_exchanged_fiber_degree [(Φ.finiteFanScheme K).IsP
 
 section
 
-variable [IsAlgClosed K]
 
 open _root_.CategoryTheory.Limits Chow
 
@@ -284,7 +283,6 @@ private theorem quadric_transverse_ruling_positive_part :
 
 omit [PerfectField K] in
 include hc in
-omit [IsAlgClosed K] in
 private theorem quadric_intersection_section (L : Additive (LineBundleClass X)) :
     classIntersectionNumber K X L.toMul (C 1).toMul = (C).repr L 0 := by
   let : SmoothOfRelativeDimension 2 (X ↘ S) :=
@@ -378,6 +376,7 @@ theorem sum_first_base_orders_le_quadric_transverse_fiber_degree
 
 local notation "H" => mk (Proj.symmetricAlgebraTwistingBundle K (Fin 3 → K) 1)
 
+variable [IsAlgClosed K] in
 include hc in
 /-- Two first centers of a resolved quadric-to-plane map lie on different
 transverse fibers if their combined order exceeds the transverse fiber degree

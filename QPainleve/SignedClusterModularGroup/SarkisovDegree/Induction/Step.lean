@@ -91,7 +91,7 @@ abbrev HasPlaneTargetDecrease (A B : LogarithmicProjection k₀ i D)
 section Transport
 
 variable {Y : Scheme} [Y.Over (Spec (.of k₀))] [SmoothOfRelativeDimension 2 (Y ↘ Spec (.of k₀))]
-  [IsIntegral Y] [IsNoetherian Y]
+  [IsIntegral Y]
   (hRank : finrank ℤ N = 2) (hD : D.IsEffectiveCartier)
   (hNode : AtWorstNodalOfRelativeDimensionOne (D.subschemeι ≫ X ↘ Spec (.of k₀)))
   (k : X ≅ Y) [k.hom.IsOver (Spec (.of k₀))]

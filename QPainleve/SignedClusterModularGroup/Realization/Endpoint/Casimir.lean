@@ -211,7 +211,6 @@ theorem existsUnique_exchangeKernelEquiv_of_presentation
     refine ⟨op ⟨_, hu⟩, unop_injective (Subtype.ext ?_)⟩
     simp only [clusterModularGroupInclusion, MonoidHom.op_apply_apply, Function.comp_apply,
       unop_op, Subgroup.coe_inclusion, signedClusterModularGroupMap_unop_coe]
-    rfl
   · exact LinearEquiv.ext fun x ↦
       Subtype.ext (neg_injective ((hf.1 x).symm.trans (hcoordinates x)))
 

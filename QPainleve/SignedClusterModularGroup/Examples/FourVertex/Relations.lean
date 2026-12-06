@@ -50,7 +50,6 @@ private theorem xPullback_eq_iff_invariants_eq_reference (w v : Word B B) :
     simpa only [exchangeKernelBasis_apply] using picardInvariants_markedPicardEquiv_loop u
   rw [← hcompare w, ← hcompare v, picardInvariants_injective.eq_iff,
     markedPicardEquiv.injective.eq_iff, op_injective.eq_iff, signedClusterModularGroupMap_eq_iff]
-  rfl
 
 public section
 

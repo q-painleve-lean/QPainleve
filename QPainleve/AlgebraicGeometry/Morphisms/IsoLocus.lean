@@ -12,7 +12,6 @@ public import TauCeti.AlgebraicGeometry.Morphisms.IsoLocus
 public import TauCeti.AlgebraicGeometry.Scheme.Regular.Scheme
 
 import Mathlib.AlgebraicGeometry.PullbackCarrier
-import QPainleve.AlgebraicGeometry.Morphisms.Separated
 
 /-!
 # Isomorphism loci of scheme morphisms
@@ -140,51 +139,6 @@ theorem first_occurrence_of_projected_points (f : X ⟶ Y) (g : X ⟶ Z) {n : �
       (by rwa [Set.mem_preimage, hproj']) ht hproj'
     exact hfirst k (by simpa only [Fin.lt_def, Fin.val_natAdd, Nat.add_lt_add_iff_left] using hk)
       (hw.symm.trans (congrArg f hpt'))
-
-/-- The stalk map of a morphism at any point lying over its isomorphism locus is an isomorphism. -/
-theorem isIso_stalkMap_of_mem_isoLocus (f : X ⟶ Y) {x : X}
-    (hx : f x ∈ f.isoLocus) : IsIso (f.stalkMap x) := by
-  let U := f.isoLocus
-  let j := Scheme.Opens.ι (f ⁻¹ᵁ U)
-  let xU : (f ⁻¹ᵁ U).toScheme := ⟨x, f.mem_preimage.mpr hx⟩
-  have : IsIso (f ∣_ U) := f.le_isoLocus_iff.mp le_rfl
-  have hiOpen : IsOpenImmersion (j ≫ f) := by
-    rw [← morphismRestrict_ι f U]
-    infer_instance
-  have hi : IsIso ((j ≫ f).stalkMap xU) :=
-    (IsOpenImmersion.iff_isIso_stalkMap.mp hiOpen).2 xU
-  have : IsIso (f.stalkMap (j xU) ≫ j.stalkMap xU) :=
-    (Scheme.Hom.stalkMap_comp j f xU) ▸ hi
-  exact IsIso.of_isIso_comp_right (f.stalkMap (j xU)) (j.stalkMap xU)
-
-section
-
-variable (f : X ⟶ Y)
-
-/-- A dominant morphism from an open of the target giving a section there places that open
-inside the isomorphism locus. -/
-theorem le_isoLocus_of_dominant_section [IsReduced X] [IsSeparated f]
-    {U : Y.Opens} (s : U.toScheme ⟶ X) [IsDominant s] (hs : s ≫ f = U.ι) :
-    U ≤ f.isoLocus := by
-  let H := (isPullback_morphismRestrict f U).flip
-  let t := H.lift s (𝟙 U.toScheme) (by simpa using hs)
-  have ht : t ≫ (f ⁻¹ᵁ U).ι = s := H.lift_fst _ _ _
-  have : IsDominant (t ≫ (f ⁻¹ᵁ U).ι) := ht.symm ▸ inferInstanceAs (IsDominant s)
-  have : IsDominant t := IsDominant.of_comp_of_isOpenImmersion t (f ⁻¹ᵁ U).ι
-  exact f.le_isoLocus_iff.mpr <|
-    (f ∣_ U).isIso_of_dominant_section t (H.lift_snd _ _ _)
-
-/-- A morphism is quasi-finite at each point above its isomorphism locus. -/
-theorem quasiFiniteAt_of_mem_isoLocus {x : X}
-    (hx : f x ∈ f.isoLocus) : f.QuasiFiniteAt x := by
-  let V := f.isoLocus
-  let z : f ⁻¹ᵁ V := ⟨x, hx⟩
-  have h : LocallyQuasiFinite ((f ⁻¹ᵁ V).ι ≫ f) :=
-    (morphismRestrict_ι f V) ▸ inferInstanceAs (LocallyQuasiFinite ((f ∣_ V) ≫ V.ι))
-  exact (quasiFiniteAt_comp_iff_of_isOpenImmersion (f := (f ⁻¹ᵁ V).ι) (g := f)
-    (x := z)).mp (((f ⁻¹ᵁ V).ι ≫ f).quasiFiniteAt z)
-
-end
 
 attribute [local instance] specializationOrder
 

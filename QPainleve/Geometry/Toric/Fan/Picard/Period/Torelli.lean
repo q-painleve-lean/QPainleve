@@ -225,6 +225,7 @@ theorem exists_pair_iso_of_root_free_signed_boundary_period_of_toric_presentatio
       (LinearMap.BilinForm.IsometryEquiv.symm_apply_apply F _)]]
 
 omit [NeZero (2 : k₀)] in
+omit [IsAlgClosed k₀] in
 private theorem prime_self_intersection_ne_neg_two_of_disjoint
     {F : X.IdealSheafData}
     (hroot : withRationalSurface[k₀,X,∀ r : CodimensionOnePoint X, (r : X) ∉ F.support →

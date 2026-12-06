@@ -169,8 +169,8 @@ theorem existsUnique_contractedToricTranslation_of_eq_scaled_characters
   have := p.isIso_functionFieldMap_of_isModification
   have : IsIso q.functionFieldMap := q.isIso_functionFieldMap_of_isModification
   -- Compare the two ordered models over the generic point of the same contraction.
-  obtain ⟨f, hf, hfd⟩ := p.exists_dominant_generic_section
-  obtain ⟨g, hg, hgd⟩ := (q ≫ e.inv).exists_dominant_generic_section
+  obtain ⟨f, hf, hfd⟩ := p.exists_isDominant_section_genericPoint
+  obtain ⟨g, hg, hgd⟩ := (q ≫ e.inv).exists_isDominant_section_genericPoint
   have hg' : g ≫ q = (f ≫ p) ≫ e.hom := by
     simpa only [Category.assoc, e.inv_hom_id, Category.comp_id, hf] using congrArg (· ≫ e.hom) hg
   have he : e.hom ≫ (X' ↘ S) = X ↘ S := HomIsOver.comp_over (f := e.hom)

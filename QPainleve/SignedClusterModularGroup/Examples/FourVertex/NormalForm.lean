@@ -106,7 +106,8 @@ private theorem rotationRestriction_eq_of_apply (g h : G) (heq : act[g,κ] = act
   apply boundaryOrthogonalBasis.ext
   intro j
   apply Subtype.ext
-  simp only [LinearEquiv.coe_toLinearMap, MonoidHom.comp_apply, coe_signedOrthogonalRestriction_apply,
+  simp only [LinearEquiv.coe_toLinearMap, MonoidHom.comp_apply,
+    coe_signedOrthogonalRestriction_apply,
     SignedBoundaryIsometryGroup.sign_apply, coe_rotationInclusion, one_smul, toIsometry_apply]
   fin_cases j
   · exact heq

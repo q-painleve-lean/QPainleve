@@ -157,6 +157,7 @@ private theorem hirzebruch_one_bisection_coordinates (he : e = 1)
 
 omit [AlgebraicGeometry.IsReduced D.subscheme] in
 include hc in
+omit [IsAlgClosed K] in
 private theorem disjoint_hirzebruch_bisection_section {s : D.boundaryPrimes} (hs : d[s] = 2)
     (ha : a[s] = 2 * e) :
     Disjoint (closure {(s : X)}) (closure {(S₀ : X)}) := by
