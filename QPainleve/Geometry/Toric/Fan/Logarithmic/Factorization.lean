@@ -344,7 +344,7 @@ variable {A B : LogarithmicProjection k i D}
 
 /-- A resolved Sarkisov factorization is witnessed by one nodal tower and a path
 between the two lifted projections. -/
-theorem hasResolvedSarkisovFactorization_iff [IsNoetherian Z] :
+theorem hasResolvedSarkisovFactorization_iff :
     HasResolvedSarkisovFactorization A B ↔
       ∃ (n : ℕ) (W : Scheme) (T : BlowupTower Z n W)
         (hT : IsNodalBoundaryTower D (Z ↘ S) (𝟙 Z) T),
@@ -359,7 +359,7 @@ theorem hasResolvedSarkisovFactorization_iff [IsNoetherian Z] :
 /-- A resolved factorization has the specified rational map whenever its original
 projections realize that map. The lifted projections determine this equality
 by dominance, independently of the chosen nodal tower. -/
-theorem HasResolvedSarkisovFactorization.exists_path_of_comp_eq [IsNoetherian Z]
+theorem HasResolvedSarkisovFactorization.exists_path_of_comp_eq
     (h : HasResolvedSarkisovFactorization A B) {f : X[A.fan] ⤏ X[B.fan]}
     (hf : A.hom.toRationalMap.comp f = B.hom.toRationalMap) :
     ∃ (n : ℕ) (W : Scheme) (T : BlowupTower Z n W)

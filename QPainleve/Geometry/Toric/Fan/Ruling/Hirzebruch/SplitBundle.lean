@@ -237,7 +237,7 @@ include hr in
 /-- For summand degrees whose difference is the signed Hirzebruch parameter, the
 isomorphism over the base identifies the product charts, each horizontal ray with
 its summand section, and the toric boundary with the two sections and coordinate fibers. -/
-theorem exists_hirzebruch_boundary_iso_of_split_twisting [IsAlgClosed K]
+theorem exists_hirzebruch_boundary_iso_of_split_twisting
     (a b' : ℤ) (he : e = b' - a) :
     ∃ f : X ≅ B[a,b'].relativeProj, f.hom ≫ B[a,b'].relativeProjToBase = q ∧
       (∀ k : Fin 2, v[k] ≫ f.hom = u[a,b';k]) ∧
@@ -260,7 +260,7 @@ theorem exists_hirzebruch_boundary_iso_of_split_twisting [IsAlgClosed K]
 /-- The projectivization of two twists has a Hirzebruch model of index `|b' - a|`
 in the prescribed lattice basis. The isomorphism is over the projective line and
 identifies the toric boundary with the two summand sections and coordinate fibers. -/
-theorem exists_hirzebruch_model_of_split_twisting [IsAlgClosed K]
+theorem exists_hirzebruch_model_of_split_twisting
     (hi : IsIntegralLattice i) (a b' : ℤ) :
     let n := (b' - a).natAbs
     ∃ (Ψ : Fan i) (_ : Ψ.IsRegular) (hΨc : Ψ.IsComplete) (s : Fin 4 ≃ Ψ.Ray)
