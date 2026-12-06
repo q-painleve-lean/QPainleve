@@ -89,7 +89,7 @@ local notation "smoothZ" =>
   Eq.mpr (congrArg (SmoothOfRelativeDimension 2) (Fan.finiteFanScheme_over k₀ Φ))
     (Eq.mp (congrArg (fun d ↦ SmoothOfRelativeDimension d (Φ.finiteFanSchemeToSpec k₀)) d₂)
       (Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ))
-local notation "F" => LinearMap.BilinForm.prod (@intersectionBilinForm k₀ _ _ Z _ _ _ smoothZ)
+local notation "F" => LinearMap.BilinForm.prod (@intersectionBilinForm k₀ _ Z _ _ _ smoothZ)
   (-(dotProductBilin ℤ ℤ : BilinForm ℤ (Fin n → ℤ)))
 
 variable {X Y : Scheme} [X.Over (Spec (.of k₀))] [X.IsProjectiveOver k₀] [IsIntegral X]

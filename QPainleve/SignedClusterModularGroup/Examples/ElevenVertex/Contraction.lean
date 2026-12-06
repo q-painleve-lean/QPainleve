@@ -127,7 +127,8 @@ theorem mk_toInvertibleSheaf_planeBlowup_boundary (c : Fin 11 → k₀ˣ)
   let : IsNoetherian Plane := isNoetherian_of_finiteType (Plane ↘ S)
   let : (T(c)).toBase.IsOver S := ⟨rfl⟩
   let hR := (hT(c)).isEffectiveCartier_ramificationIdealSheafToBase k₀
-  let hTot := (hT(c)).isEffectiveCartier_totalTransform (Plane ↘ S) hD
+  let hTot := (hT(c)).isEffectiveCartier_totalTransform
+    ((Plane ↘ S).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero) hD
   have hI := comap_boundaryIdeal_internalBlowupTower k₀ b planeCenterRay c hΦ hD
   have hPic := (hD.pullback_mk_toInvertibleSheaf hTot).trans
     ((mk_toInvertibleSheaf_congr hTot (TauCeti.isEffectiveCartier_mul hB hR) hI).trans

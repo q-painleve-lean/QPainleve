@@ -165,7 +165,7 @@ private theorem hirzebruchOne_section_coefficient [SmoothOfRelativeDimension 2 f
   simp only [intersectionBilinForm_apply, toMul_ofMul, one_mul] at h
   rw [← hirzebruchOne_section_class k₀ b hΦ r hr e hE,
     classIntersectionNumber_pullback_of_isIso k₀ e.hom] at h
-  have hpull := classIntersectionNumber_pointBlowup p k₀ hp L.toMul 1 (c 0) 1 hW
+  have hpull := classIntersectionNumber_pointBlowup_of_isAlgClosed p k₀ hp L.toMul 1 (c 0) 1
   rw [classIntersectionNumber_one_right] at hpull
   simp only [picardHom_snoc_apply_toMul, picardHom_nil, Fin.last_zero] at h ⊢
   simp only [pullback_one, one_mul, zpow_one, mul_one, zero_sub,

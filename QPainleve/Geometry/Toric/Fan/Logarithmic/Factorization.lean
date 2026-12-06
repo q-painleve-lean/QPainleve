@@ -422,7 +422,7 @@ private theorem hasResolvedSarkisovFactorization_of_append [IsNoetherian Z]
   let : IsIntegral W := hU.isClosedPointTower.isIntegral (T.toBase ≫ Z ↘ S)
   have hAppend : IsNodalBoundaryTower D (Z ↘ S) (𝟙 Z) (T.append U) := hT.append
     (hU.congr (by simp only [Category.id_comp, Category.comp_id])
-      (by simp only [comap_id, support_radical, Category.comp_id]))
+      (by simp only [Scheme.IdealSheafData.comap_id, support_radical, Category.comp_id]))
   let P (f : W ⟶ Z) (s : W ⟶ S) (hs : SmoothOfRelativeDimension 2 s)
       (R : W.IdealSheafData) : Prop :=
     letI : W.Over S := ⟨s⟩

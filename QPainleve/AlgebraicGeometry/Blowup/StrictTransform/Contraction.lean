@@ -194,8 +194,7 @@ private theorem stalkOrder_and_canonical_of_strictTransform [IsIntegral X]
   have heq : e (Additive.ofMul (LineBundleClass.mk hD.toInvertibleSheaf), (m : ℤ) - a) =
       e (Additive.ofMul K(k,X), (1 : ℤ)) := by
     apply Additive.toMul.injective
-    simp only [e, picardBlowupEquiv_apply_toMul, toMul_ofMul, zpow_one, zpow_sub,
-      ← blowupExceptionalClass_def]
+    simp only [e, picardBlowupEquiv_apply_toMul, toMul_ofMul, zpow_one, zpow_sub]
     have hK : K(k,(I).blowup) = pullback π K(k,X) * (I).blowupExceptionalClass :=
       mk_canonicalBundle_pointBlowup k hp
     rw [← hK, ← hcan, ← hBclass]
@@ -240,7 +239,7 @@ theorem IsEffectiveCartier.anticanonical_boundary_point_blowdown [IsIntegral X]
   have hdim := ((smoothOfRelativeDimension_iff_ringKrullDim_stalk_eq (base[k,X]) 2).mp
     inferInstance).2 p hp
   have htotal : D.comap π = B * E := by
-    rw [hD.totalTransform_eq_strictTransform_mul_pow_closedPoint hp hdim, hm,
+    rw [(hD.comap_blowupToBase_eq_pow_mul_ker_blowupMap_of_isClosed hp).trans (mul_comm _ _), hm,
       ← Nat.cast_one (R := ℕ∞), ← Nat.cast_add, ENat.toNat_natCast, pow_succ, ← mul_assoc, hstrict]
   have hmap : B.map π = D := by
     apply le_antisymm
@@ -338,8 +337,7 @@ theorem IsEffectiveCartier.exists_comap_map_eq_mul_pow_of_pointBlowdown [IsInteg
   have := isRegularLocalRing_stalk_of_smooth (base[k,X]) p
   have hdim := ((smoothOfRelativeDimension_iff_ringKrullDim_stalk_eq (base[k,X]) 2).mp
     inferInstance).2 p hp
-  have ht := hD.totalTransform_eq_strictTransform_mul_pow_closedPoint hp hdim
-  dsimp only at ht
+  have ht := (hD.comap_blowupToBase_eq_pow_mul_ker_blowupMap_of_isClosed hp).trans (mul_comm _ _)
   rw [hstrict] at ht
   refine ⟨hmap ▸ hD, (D.stalkOrder p).toNat, ?_⟩
   have hh := congrArg (fun J ↦ J.comap e.hom) ht

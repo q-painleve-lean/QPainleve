@@ -67,7 +67,7 @@ theorem SarkisovPath.rationalMap_comp_reframed_target_eq_iff (p : SarkisovPath A
     rw [eq_of_heq hHom, Category.assoc, he]
   have hcomp : A.hom.toRationalMap.comp (p.rationalMap.compHom (e'.toFanHom.finiteFanSchemeHom K)) =
       (f ≫ B.hom).toRationalMap := by
-    rw [Scheme.RationalMap.comp_compHom, p.comp_rationalMap,
+    rw [← Scheme.RationalMap.comp_compHom, p.comp_rationalMap,
       Scheme.Hom.toRationalMap_compHom, hEnd]
   exact ⟨fun h ↦ h ▸ hcomp,
     fun h ↦ A.hom.toRationalMap.comp_left_injective (hcomp.trans h.symm)⟩

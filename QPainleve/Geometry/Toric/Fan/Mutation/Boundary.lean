@@ -82,8 +82,8 @@ theorem Ray.comap_strictRayBoundary_mutationBlowupIso (u : Φ.Ray) :
     rw [← Scheme.Hom.comp_apply, ρ.mutationComplementBlowupι_comp_mutationBlowupIso_hom,
       Scheme.Hom.comp_apply]
   rw [rayDivisorIdeal_def K, rayDivisorIdeal_def K, ← hx, ← hy,
-    ker_blowupMap_vanishingIdeal_closure_singleton _ _ (outsideExceptional _ _ hI₀ x),
-    ker_blowupMap_vanishingIdeal_closure_singleton _ _ (outsideExceptional _ _ hI₁ y),
+    ker_blowupMap_vanishingIdeal_closure_singleton _ (outsideExceptional _ _ hI₀ x),
+    ker_blowupMap_vanishingIdeal_closure_singleton _ (outsideExceptional _ _ hI₁ y),
     ← hl, comap_vanishingIdeal_closure_singleton_apply]
 
 local notation "hΦ₀" => Nonempty.intro (Ray.toCone Φ ρ)

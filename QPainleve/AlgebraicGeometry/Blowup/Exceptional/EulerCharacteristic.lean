@@ -127,7 +127,7 @@ private theorem pointBlowup_exceptional_twist_cohomology_step
     | zero =>
         have := hS.mono_f
         exact ⟨Module.Finite.equiv_iff (c₁ 0) |>.mpr
-          (finite_cohomology_zero_of_mono k Y S.f), by omega⟩
+          (finite_cohomology_zero_of_mono k S.f), by omega⟩
     | succ q =>
         have := (h₃ q).1
         refine ⟨Module.Finite.equiv_iff (c₁ (q + 1)) |>.mpr

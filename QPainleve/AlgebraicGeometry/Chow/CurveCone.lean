@@ -84,9 +84,6 @@ theorem one_tmul_weilToLineBundleClassHom_eq_sum [IsNoetherian X]
 
 section IntersectionBounds
 
-variable [Infinite k]
-
-omit [Infinite k] in
 /-- Pairing an integral line-bundle class with a real prime divisor class recovers the
 integral intersection number. -/
 @[simp]
@@ -140,8 +137,8 @@ theorem exists_abs_realIntersectionBilinForm_le
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
   let : ∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x) :=
     (f).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
-  obtain ⟨n, hn, hn'⟩ := ((ha.eventually_isNef_mul_pow b f).and
-    (ha.eventually_isNef_mul_pow b⁻¹ f)).exists
+  obtain ⟨n, hn, hn'⟩ := ((ha.eventually_isNef_mul_pow k f b).and
+    (ha.eventually_isNef_mul_pow k f b⁻¹)).exists
   have integral (d : LineBundleClass X) (hd : (d * a ^ n).IsNef k f) (p : CodimensionOnePoint X) :
       0 ≤ B (ι d) (c p) + (n : ℝ) * B (ι a) (c p) := by
     have h := (isNef_iff_classIntersectionNumber_nonneg k hX _).mp hd p

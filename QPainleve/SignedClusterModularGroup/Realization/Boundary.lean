@@ -371,11 +371,11 @@ theorem primitive_nef_square_zero_iff_of_boundaryClass_eq
       (Chow.intersectionBilinForm k N.surface) := M.marking.symm.trans N.marking
   have hdimM := topologicalKrullDim_eq_of_smoothOfRelativeDimension (M.surface ↘ S) (n := 2)
   have hdimN := topologicalKrullDim_eq_of_smoothOfRelativeDimension (N.surface ↘ S) (n := 2)
-  let g' : (Chow.classIntersectionBilinForm k hdimM).IsometryEquiv
-      (Chow.classIntersectionBilinForm k hdimN) :=
+  let g' : (Chow.classIntersectionForm k hdimM.le).IsometryEquiv
+      (Chow.classIntersectionForm k hdimN.le) :=
     { g.toLinearEquiv with
       map_app' := fun x y ↦ by
-        simpa only [Chow.classIntersectionBilinForm_apply, Chow.intersectionBilinForm_apply,
+        simpa only [Chow.classIntersectionForm_apply, Chow.intersectionBilinForm_apply,
           LinearMap.toFun_eq_coe, LinearEquiv.coe_toLinearMap,
           LinearMap.BilinForm.IsometryEquiv.coe_toLinearEquiv] using g.map_app y x }
   refine hD.primitive_nef_square_zero_iff_of_picardIsometry hE hdimM hdimN g' p q ?_ ?_ ?_

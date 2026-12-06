@@ -110,7 +110,7 @@ theorem smoothOfRelativeDimension {k : Type u} [Field k] [PerfectField k]
     exact Scheme.IdealSheafData.smoothOfRelativeDimension_blowup_closed_point (S.toBase ≫ f) hp
 
 /-- Closed-point blowups preserve integrality on a nontrivial integral locally Noetherian scheme. -/
-theorem isIntegral [IsIntegral X] [IsLocallyNoetherian X]
+theorem isIntegral_of_nontrivial [IsIntegral X] [IsLocallyNoetherian X]
     (hT : IsClosedPointTower X T) (hX : Nontrivial X) : IsIntegral Y := by
   let := hX
   suffices IsIntegral Y ∧ Nontrivial Y from this.1
@@ -126,6 +126,14 @@ theorem isIntegral [IsIntegral X] [IsLocallyNoetherian X]
     have := I.isModification_blowupToBase_of_closedPoint hp hI
     exact ⟨I.isIntegral_blowup_of_nonempty_compl_support h.to_subtype,
       I.blowupToBase.surjective.nontrivial⟩
+
+/-- A tower of closed point blowups over an integral smooth surface is integral. -/
+theorem isIntegral [IsIntegral X] (hT : IsClosedPointTower X T)
+    {k : Type u} [Field k] (f : X ⟶ Spec (.of k)) [SmoothOfRelativeDimension 2 f] :
+    IsIntegral Y := by
+  have : Smooth f := SmoothOfRelativeDimension.smooth 2 f
+  have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
+  exact hT.isIntegral_of_nontrivial (f.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
 
 end IsClosedPointTower
 

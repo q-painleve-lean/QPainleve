@@ -181,10 +181,8 @@ private theorem hasMatchingTower_snoc {m : ℕ} {Y : Scheme.{u}} {T : BlowupTowe
   let : W.Over S(k) := ⟨U.toBase ≫ g(k, Z)⟩
   let : Y.IsProjectiveOver k := T.isProjectiveOver k
   let : W.IsProjectiveOver k := U.isProjectiveOver k
-  let : IsIntegral Y := hT.isClosedPointTower.isIntegral
-    ((g(k, X)).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
-  let : IsIntegral W := hU.isClosedPointTower.isIntegral
-    ((g(k, Z)).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
+  let : IsIntegral Y := hT.isClosedPointTower.isIntegral (g(k, X))
+  let : IsIntegral W := hU.isClosedPointTower.isIntegral (g(k, Z))
   let : SmoothOfRelativeDimension 2 (g(k, Y)) :=
     hT.isClosedPointTower.smoothOfRelativeDimension (g(k, X))
   let : SmoothOfRelativeDimension 2 (g(k, W)) :=
@@ -286,10 +284,8 @@ theorem exists_matching_numbered_nodal_boundary_tower {m : ℕ} {Y : Scheme.{u}}
           PrestableFamily.atWorstNodalOfRelativeDimensionOne)).1
       let s := T.toBase ≫ g(k, X)
       let t := U.toBase ≫ g(k, Z)
-      let : IsIntegral Y := hT.isClosedPointTower.isIntegral
-        ((g(k, X)).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
-      let : IsIntegral W := hU.isClosedPointTower.isIntegral
-        ((g(k, Z)).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
+      let : IsIntegral Y := hT.isClosedPointTower.isIntegral (g(k, X))
+      let : IsIntegral W := hU.isClosedPointTower.isIntegral (g(k, Z))
       let : SmoothOfRelativeDimension 2 s := hT.isClosedPointTower.smoothOfRelativeDimension _
       let : SmoothOfRelativeDimension 2 t := hU.isClosedPointTower.smoothOfRelativeDimension _
       let : Smooth s := SmoothOfRelativeDimension.smooth 2 s

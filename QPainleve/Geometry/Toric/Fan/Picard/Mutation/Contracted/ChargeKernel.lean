@@ -55,7 +55,7 @@ local notation "smooth" Ξ:arg h:arg =>
       (Fan.smoothOfRelativeDimension_finiteFanSchemeToSpec Ξ k₀ h))
 local notation "B[" Ξ "," h "," p "]" =>
   LinearMap.BilinForm.prod
-    (@intersectionBilinForm k₀ _ _ (Fan.finiteFanScheme k₀ Ξ)
+    (@intersectionBilinForm k₀ _ (Fan.finiteFanScheme k₀ Ξ)
       (Fan.finiteFanSchemeOver k₀ Ξ) p _ (smooth Ξ h))
     (-(dotProductBilin ℤ ℤ : BilinForm ℤ (ι → ℤ)))
 

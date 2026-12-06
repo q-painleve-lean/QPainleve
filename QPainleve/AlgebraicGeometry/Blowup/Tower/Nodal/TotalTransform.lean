@@ -284,8 +284,7 @@ end Step
 private theorem hasBoundaryWeights_toBase
     (hT : IsNodalBoundaryTower D s (𝟙 X) T) (hD : D.IsEffectiveCartier)
     (A : Scheme.NodalCycleNumbering p n) :
-    letI := hT.isClosedPointTower.isIntegral
-      ((s).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
+    letI := hT.isClosedPointTower.isIntegral (s)
     letI := T.isNoetherian
     ∀ hP, HasBoundaryWeights hD A T hP := by
   have hN : AtWorstNodalOfRelativeDimensionOne (D.subschemeι ≫ s) := by
@@ -300,8 +299,7 @@ private theorem hasBoundaryWeights_toBase
     have : SmoothOfRelativeDimension 2 f := hU.isClosedPointTower.smoothOfRelativeDimension s
     have : SmoothOfRelativeDimension 2 (Z ↘ Spec (.of k)) :=
       hU.isClosedPointTower.smoothOfRelativeDimension s
-    have : IsIntegral Z := hU.isClosedPointTower.isIntegral
-      ((s).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
+    have : IsIntegral Z := hU.isClosedPointTower.isIntegral (s)
     have : IsNoetherian Z := U.isNoetherian
     let : PrestableFamily ((B[U]).subscheme ↘ Spec (.of k)) :=
       hU.prestableFamily_radical_comap_toBase hD
@@ -321,8 +319,7 @@ private theorem hasBoundaryWeights_toBase
       simpa only [toBase_snoc, toBase_nil, Category.comp_id] using hstep.smoothOfRelativeDimension f
     have : Smooth (I.blowupToBase ≫ f) := SmoothOfRelativeDimension.smooth 2 _
     have : IsRegular I.blowup := IsRegular.of_smooth (I.blowupToBase ≫ f)
-    have : IsIntegral I.blowup := hstep.isIntegral
-      (f.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
+    have : IsIntegral I.blowup := hstep.isIntegral f
     have : IsNoetherian I.blowup := (U.snoc I).isNoetherian
     have : Surjective I.blowupToBase := by
       simpa only [toBase_snoc, toBase_nil, Category.comp_id] using hstep.surjective
@@ -344,8 +341,7 @@ at every stage, retaining strict-transform labels and appending each exceptional
 theorem exists_boundaryWeightRecurrence
     (hT : IsNodalBoundaryTower D s (𝟙 X) T) (hD : D.IsEffectiveCartier)
     (A : Scheme.NodalCycleNumbering p n) :
-    letI := hT.isClosedPointTower.isIntegral
-      ((s).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
+    letI := hT.isClosedPointTower.isIntegral (s)
     letI := T.isNoetherian
     let hP := hT.isClosedPointTower.isEffectiveCartier_totalTransform
       ((s).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero) hD

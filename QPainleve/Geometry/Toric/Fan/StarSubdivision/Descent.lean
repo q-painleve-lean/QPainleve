@@ -161,7 +161,7 @@ private theorem exists_exceptional_ray_of_pointBlowup
     Chow.classIntersectionNumber_pullback_of_isIso k e.hom]
   simpa only [blowupExceptionalClass_def, pullback_one, one_mul, zpow_one,
     Chow.classIntersectionNumber_one_left, zero_sub, mul_one] using
-    Chow.classIntersectionNumber_pointBlowup p k hp 1 1 1 1 hproj
+    Chow.classIntersectionNumber_pointBlowup_of_isAlgClosed p k hp 1 1 1 1
 
 omit [X.IsProjectiveOver k] [IsAlgClosed k] in
 private theorem exists_baseIso_comp_eq_of_toric_centres

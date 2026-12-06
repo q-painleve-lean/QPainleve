@@ -327,11 +327,11 @@ theorem primitive_nef_square_zero_iff_of_same_survivingRays
   let : Finite D.boundaryPrimes := Finite.of_injective r r.injective
   have hd := topologicalKrullDim_eq_of_smoothOfRelativeDimension (X ↘ S) (n := 2)
   have hd' := topologicalKrullDim_eq_of_smoothOfRelativeDimension (X' ↘ S) (n := 2)
-  let g' : LinearMap.BilinForm.IsometryEquiv (Chow.classIntersectionBilinForm k hd)
-      (Chow.classIntersectionBilinForm k hd') :=
+  let g' : LinearMap.BilinForm.IsometryEquiv (Chow.classIntersectionForm k hd.le)
+      (Chow.classIntersectionForm k hd'.le) :=
     { g.toLinearEquiv with
       map_app' := fun x y ↦ by
-        simpa only [Chow.classIntersectionBilinForm_apply, Chow.intersectionBilinForm_apply,
+        simpa only [Chow.classIntersectionForm_apply, Chow.intersectionBilinForm_apply,
           LinearMap.toFun_eq_coe, LinearEquiv.coe_toLinearMap,
           LinearMap.BilinForm.IsometryEquiv.coe_toLinearEquiv] using g.map_app y x }
   exact hCart.primitive_nef_square_zero_iff_of_picardIsometry hCart' hd hd' g' I _ hI hI'

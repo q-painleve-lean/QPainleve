@@ -18,8 +18,9 @@ import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Residual
 import QPainleve.AlgebraicGeometry.Blowup.Smooth
 import QPainleve.AlgebraicGeometry.Chow.Isomorphism
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
+import TauCeti.AlgebraicGeometry.Chow.SurfaceIntersection.Pullback
 import TauCeti.AlgebraicGeometry.Cohomology.EulerCharacteristic
-import TauCeti.AlgebraicGeometry.Curves.Normalization
+import TauCeti.AlgebraicGeometry.RationalPoint.AlgClosed
 
 /-!
 # The intersection pairing on a point blowup
@@ -69,94 +70,64 @@ theorem classIntersectionNumber_pullback_pointBlowup [IsLocallyNoetherian X]
   rw [X.ker_fromSpecResidueField_eq_vanishingIdeal p]
   let J := vanishingIdeal (X := X) ⟨closure {p}, isClosed_closure⟩
   let : J.blowup.Over (Spec (.of k)) := ⟨J.blowupToBase ≫ X ↘ Spec (.of k)⟩
-  have hχ (c : LineBundleClass X) :
-      eulerCharBelow k (pullback J.blowupToBase c) 3 = eulerCharBelow k c 3 := by
-    obtain ⟨L, rfl⟩ := mk_surjective c
-    have hfin (i : ℕ) :
-        Module.finrank k (Scheme.Modules.Cohomology
-          ((Scheme.Modules.pullback J.blowupToBase).obj L.obj) i) =
-          Module.finrank k (Scheme.Modules.Cohomology L.obj i) :=
-      (pointBlowupCohomologyLinearEquiv k hp hdim
-        ((InvertibleSheaf.toFiniteLocallyFree X).obj L) i).finrank_eq.symm
-    simp only [pullback_mk, eulerCharBelow_mk, InvertibleSheaf.pullback_obj_obj,
-      Scheme.Modules.eulerCharBelow_succ, Scheme.Modules.eulerCharBelow_zero, hfin]
-  dsimp only [J] at hχ
-  simp only [classIntersectionNumber_eq, ← pullback_inv, ← pullback_mul,
-    ← pullback_one (vanishingIdeal ⟨closure {p}, isClosed_closure⟩).blowupToBase, hχ]
+  let : J.blowupToBase.IsOver (Spec (.of k)) := ⟨rfl⟩
+  exact classIntersectionNumber_pullback_blowupToBase (k := k) hp hdim a b
 
 variable [IsAlgClosed k] [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]
 
-private theorem classIntersectionNumber_mul_exceptional_zpow_pointBlowup
-    (hp : IsClosed ({p} : Set X))
-    (a b : LineBundleClass (Iₚ).blowup) (n : ℤ) :
+/-- At a closed point of a smooth projective surface over an algebraically closed field,
+the residue-degree weight in the blowup intersection form is one. -/
+theorem classIntersectionNumber_pointBlowup_of_isAlgClosed [X.IsProjectiveOver k]
+    (hp : IsClosed ({p} : Set X)) (a b : LineBundleClass X) (m n : ℤ) :
+    letI : (Iₚ).blowup.Over (Spec (.of k)) := ⟨π ≫ X ↘ Spec (.of k)⟩
+    classIntersectionNumber k (Iₚ).blowup (pullback π a * (Iₚ).blowupExceptionalClass ^ m)
+        (pullback π b * (Iₚ).blowupExceptionalClass ^ n) =
+      classIntersectionNumber k X a b - m * n := by
+  let : (Iₚ).blowup.Over (Spec (.of k)) := ⟨π ≫ X ↘ Spec (.of k)⟩
+  let : (π).IsOver (Spec (.of k)) := ⟨rfl⟩
+  have : Smooth (X ↘ Spec (.of k)) := SmoothOfRelativeDimension.smooth 2 _
+  have : IsRegularLocalRing (X.presheaf.stalk p) :=
+    isRegularLocalRing_stalk_of_smooth (X ↘ Spec (.of k)) p
+  have hdim := ((smoothOfRelativeDimension_iff_ringKrullDim_stalk_eq
+    (X ↘ Spec (.of k)) 2).mp inferInstance).2 p hp
+  simpa only [(X ↘ Spec (.of k)).residueDegree_eq_one_of_isClosed hp, Nat.cast_one, mul_one] using
+    classIntersectionNumber_pointBlowup k hp hdim a b m n
+
+/-- The point-blowup pairing under a projectivity assumption on the blowup itself. -/
+theorem classIntersectionNumber_pointBlowup_of_projective_blowup
+    (hp : IsClosed ({p} : Set X)) (a b : LineBundleClass X) (m n : ℤ) :
     letI : (Iₚ).blowup.Over (Spec (.of k)) := ⟨π ≫ X ↘ Spec (.of k)⟩
     (Iₚ).blowup.IsProjectiveOver k →
-    classIntersectionNumber k (Iₚ).blowup a (b * eₚ ^ n) =
-      classIntersectionNumber k (Iₚ).blowup a b +
-        n * LineBundleClass.intersectionNumber k (E).subschemeι a := by
+    classIntersectionNumber k (Iₚ).blowup (pullback π a * eₚ ^ m) (pullback π b * eₚ ^ n) =
+      classIntersectionNumber k X a b - m * n := by
   let : (Iₚ).blowup.Over (Spec (.of k)) := ⟨π ≫ X ↘ Spec (.of k)⟩
   intro hproj
   have : Smooth (X ↘ Spec (.of k)) := SmoothOfRelativeDimension.smooth 2 _
-  have : IsRegular X := IsRegular.of_smooth (X ↘ Spec (.of k))
-  have hdim := ((smoothOfRelativeDimension_iff_ringKrullDim_stalk_eq
-    (X ↘ Spec (.of k)) 2).mp inferInstance).2 p hp
-  have hsmooth : SmoothOfRelativeDimension 2 (π ≫ X ↘ Spec (.of k)) := by
-    rw [X.ker_fromSpecResidueField_eq_vanishingIdeal p]
-    exact smoothOfRelativeDimension_blowup_closed_point (X ↘ Spec (.of k)) hp
-  have hbound := (relativeDimensionLE_iff_of_field (d := 2) (π ≫ X ↘ Spec (.of k))).mp
-    (inferInstanceAs (RelativeDimensionLE 2 (π ≫ X ↘ Spec (.of k))))
-  have he := isExceptionalCurveOfFirstKind_comap_blowupToBase_of_closedPoint p hp hdim
-  have := he.isIntegral_subscheme
-  exact classIntersectionNumber_mul_zpow_inv_mk_toInvertibleSheaf k hbound
-    (Iₚ).isEffectiveCartier_comap_blowupToBase he.topologicalKrullDim_subscheme a b n
-
-omit [IsAlgClosed k] in
-private theorem intersectionNumber_exceptional_pullback_pointBlowup
-    (hp : IsClosed ({p} : Set X)) (a : LineBundleClass X) :
-    letI : (Iₚ).blowup.Over (Spec (.of k)) := ⟨π ≫ X ↘ Spec (.of k)⟩
-    LineBundleClass.intersectionNumber k (E).subschemeι (LineBundleClass.pullback π a) = 0 := by
-  let : (Iₚ).blowup.Over (Spec (.of k)) := ⟨π ≫ X ↘ Spec (.of k)⟩
-  have : Smooth (X ↘ Spec (.of k)) := SmoothOfRelativeDimension.smooth 2 _
-  have : IsRegular X := IsRegular.of_smooth (X ↘ Spec (.of k))
-  have hdim := ((smoothOfRelativeDimension_iff_ringKrullDim_stalk_eq
-    (X ↘ Spec (.of k)) 2).mp inferInstance).2 p hp
-  obtain ⟨e, he, -⟩ := exists_iso_projectiveLine_pullback_exceptionalIdeal_of_closedPoint p hp hdim
-  let q := projectiveLine (X.residueField p) ↘ Spec (.of (X.residueField p))
-  have hcomp : (E).subschemeι ≫ π = (e.inv ≫ q) ≫ X.fromSpecResidueField p := by
-    have hw : (e.hom ≫ (E).subschemeι) ≫ π = q ≫ X.fromSpecResidueField p := he.w
-    rw [Category.assoc, ← hw, Category.assoc, Iso.inv_hom_id_assoc]
-  rw [LineBundleClass.intersectionNumber_pullback]
-  exact LineBundleClass.intersectionNumber_eq_zero_of_eq_comp k _
-    (e.inv ≫ q) (X.fromSpecResidueField p) hcomp
-    (t := IsLocalRing.closedPoint (X.residueField p))
-    (fun _ ↦ specializes_of_eq (Subsingleton.elim _ _)) a
-
-private theorem intersectionNumber_exceptional_pullback_mul_zpow_pointBlowup
-    (hp : IsClosed ({p} : Set X)) (a : LineBundleClass X) (n : ℤ) :
-    letI : (Iₚ).blowup.Over (Spec (.of k)) := ⟨π ≫ X ↘ Spec (.of k)⟩
-    (Iₚ).blowup.IsProjectiveOver k →
-    LineBundleClass.intersectionNumber k (E).subschemeι (LineBundleClass.pullback π a * eₚ ^ n) =
-      -n := by
-  let : (Iₚ).blowup.Over (Spec (.of k)) := ⟨π ≫ X ↘ Spec (.of k)⟩
-  intro hproj
-  have : (E).subscheme.IsProjectiveOver k :=
-    Scheme.IsProjectiveOver.of_isClosedImmersion k (E).subschemeι
-  have : Smooth (X ↘ Spec (.of k)) := SmoothOfRelativeDimension.smooth 2 _
+  have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian (X ↘ Spec (.of k))
   have : IsRegular X := IsRegular.of_smooth (X ↘ Spec (.of k))
   have hdim := ((smoothOfRelativeDimension_iff_ringKrullDim_stalk_eq
     (X ↘ Spec (.of k)) 2).mp inferInstance).2 p hp
   have hE := isExceptionalCurveOfFirstKind_comap_blowupToBase_of_closedPoint p hp hdim
   have := hE.isIntegral_subscheme
-  have hdimE := hE.topologicalKrullDim_subscheme.le
+  have : (E).subscheme.IsProjectiveOver k :=
+    Scheme.IsProjectiveOver.of_isClosedImmersion k (E).subschemeι
   have : RelativeDimensionLE 1 ((E).subscheme ↘ Spec (.of k)) :=
-    (relativeDimensionLE_iff_of_field _).mpr hdimE
-  have := Scheme.Modules.finiteDimensional_cohomology_trivial_of_topologicalKrullDim_le_one
-    k (X := (E).subscheme) hdimE
+    (relativeDimensionLE_iff_of_field _).mpr hE.topologicalKrullDim_subscheme.le
+  have hrestriction (d : LineBundleClass X) :
+      LineBundleClass.intersectionNumber k (E).subschemeι (pullback π d) = 0 := by
+    rw [LineBundleClass.intersectionNumber_def, pullback_comp,
+      pullback_exceptionalSubschemeι_comp_blowupToBase_eq_one Iₚ
+        (Scheme.support_ker_fromSpecResidueField_of_isClosed hp), eulerDegree_one]
   have hself : LineBundleClass.intersectionNumber k (E).subschemeι eₚ = -1 :=
     intersectionNumber_exceptional_of_smoothSurface k p hp
+  have htwist := classIntersectionNumber_mul_zpow_inv_mk_toInvertibleSheaf k
+    (Iₚ).isEffectiveCartier_comap_blowupToBase hE.topologicalKrullDim_subscheme.le
+  rw [htwist, classIntersectionNumber_comm (b := pullback π b)]
+  rw [htwist, classIntersectionNumber_comm (b := pullback π a),
+    classIntersectionNumber_pullback_pointBlowup p k hp hdim]
   simp only [LineBundleClass.intersectionNumber_mul_of_isIntegral,
-    LineBundleClass.intersectionNumber_zpow_of_isIntegral,
-    intersectionNumber_exceptional_pullback_pointBlowup p k hp, hself, zero_add, mul_neg_one]
+    LineBundleClass.intersectionNumber_zpow_of_isIntegral, hrestriction, hself]
+  ring
 
 /-- An effective Cartier divisor on a smooth integral projective surface has a Cartier
 strict transform under a point blowup. Its self-intersection drops by the square
@@ -178,8 +149,6 @@ theorem classIntersectionNumber_self_strictTransform_pointBlowup [X.IsProjective
   have hd := ((smoothOfRelativeDimension_iff_ringKrullDim_stalk_eq f 2).mp inferInstance).2 p hp
   let I := (X.fromSpecResidueField p).ker
   let : I.blowup.Over (Spec (.of k)) := ⟨I.blowupToBase ≫ f⟩
-  have hproj : I.blowup.IsProjectiveOver k :=
-    I.isProjectiveOver_blowup_of_isNoetherianRing k
   let a := (LineBundleClass.mk hC.toInvertibleSheaf)⁻¹
   let m : ℤ := (C.stalkOrder p).toNat
   let P (K : X.IdealSheafData) : Prop :=
@@ -189,8 +158,8 @@ theorem classIntersectionNumber_self_strictTransform_pointBlowup [X.IsProjective
       (pullback K.blowupToBase a * K.blowupExceptionalClass ^ (-m)) =
       Chow.classIntersectionNumber k X a a - m ^ 2
   have hpair : P I := by
-    simpa only [P, blowupExceptionalClass_def, pow_two, neg_mul_neg] using
-      Chow.classIntersectionNumber_pointBlowup p k hp a a (-m) (-m) hproj
+    simpa only [P, pow_two, neg_mul_neg] using
+      Chow.classIntersectionNumber_pointBlowup_of_isAlgClosed p k hp a a (-m) (-m)
   have hcenter := X.ker_fromSpecResidueField_eq_vanishingIdeal p
   have hpair' := (congrArg P hcenter).mp hpair
   let Q (K : X.IdealSheafData) : Prop :=
@@ -269,14 +238,13 @@ theorem classIntersectionNumber_pointBlowdown (f : X ⟶ Y) [f.IsOver S]
     change e.hom ≫ I.blowupToBase ≫ (Y ↘ S) = _
     rw [← Category.assoc, he, comp_over]⟩
   let : IsNoetherian Y := isNoetherian_of_finiteType (Y ↘ S)
-  have hproj : I.blowup.IsProjectiveOver k := I.isProjectiveOver_blowup_of_isNoetherianRing k
   have hIe : (I.comap I.blowupToBase).comap e.hom = E := by
     rw [← comap_comp, he, hF]
   have hc := I.pullback_blowupExceptionalClass_of_comap_eq e.hom hE hIe
-  have h := Chow.classIntersectionNumber_pointBlowup p k hp a b m n hproj
+  have h := Chow.classIntersectionNumber_pointBlowup_of_isAlgClosed p k hp a b m n
   rw [← Chow.classIntersectionNumber_pullback_of_isIso k e.hom] at h
   dsimp only [I] at hc
-  simpa only [← blowupExceptionalClass_def, pullback_mul, pullback_zpow, hc,
+  simpa only [pullback_mul, pullback_zpow, hc,
     pullback_comp, he] using h
 
 end AlgebraicGeometry.Scheme.Hom

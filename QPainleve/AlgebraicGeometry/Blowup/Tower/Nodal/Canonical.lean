@@ -71,8 +71,7 @@ theorem comap_toBase_eq_radical_mul_ramification :
     let P := (D.comap U.toBase).radical
     let t := U.toBase ≫ s
     have : SmoothOfRelativeDimension 2 t := hU.isClosedPointTower.smoothOfRelativeDimension s
-    have : IsIntegral Z := hU.isClosedPointTower.isIntegral
-      ((s).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
+    have : IsIntegral Z := hU.isClosedPointTower.isIntegral (s)
     have : IsProper U.toBase := U.isProper_toBase
     have : QuasiCompact t := inferInstanceAs (QuasiCompact (U.toBase ≫ s))
     obtain ⟨hP, hNP⟩ := radical_comap_toBase hU hD hN

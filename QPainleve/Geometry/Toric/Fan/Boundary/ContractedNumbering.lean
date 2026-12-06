@@ -9,6 +9,7 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.Point
 public import QPainleve.Geometry.Toric.Fan.Boundary.BlowupNumbering
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Survivors
+import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.IdealSheaf.VanishingIdeal
 import QPainleve.Geometry.Toric.Fan.Boundary.Canonical
 import QPainleve.Geometry.Toric.Fan.Boundary.InternalBlowup
@@ -106,7 +107,7 @@ theorem exists_oriented_numbering_of_contracted_toric_boundary
   have htSub := t.isOrientedCycleSubdivision_of_cycleOrientationSign_eq_one C C'
     (by rw [ht, map_one])
   -- The strict boundary is the reduced total transform, and its image is the target boundary.
-  let : Surjective T.toBase := hT.surjective (X ↘ S)
+  let : IsModification T.toBase := hT.isModification_of_smoothOfRelativeDimension_two (X ↘ S)
   let hsπ : Surjective (e.hom ≫ T.toBase) := inferInstance
   have hredD : IsReduced D.subscheme :=
     (PrestableFamily.atWorstNodalOfRelativeDimensionOne (f := D.subscheme ↘ S)).isReduced

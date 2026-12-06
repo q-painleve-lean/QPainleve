@@ -305,7 +305,7 @@ private theorem exists_iso_exceptional_transformed_fiber
   have htotal : (F[f',y]).comap g = F₁[p,f,y] ⊓ E[p] := by
     rw [← comap_comp, hcomp, comap_comp, inf_ker_blowupMap_subschemeι_exceptional]
     simpa only [hm, ENat.toNat_one, pow_one] using
-      hF.totalTransform_eq_strictTransform_mul_pow_closedPoint hp hd
+      (hF.comap_blowupToBase_eq_pow_mul_ker_blowupMap_of_isClosed hp).trans (mul_comm _ _)
   have : IsIntegral (E[p]).subscheme := isIntegral_exceptional_blowup_closed_point hd hp
   have hEdim := (isExceptionalCurveOfFirstKind_comap_blowupToBase_of_closedPoint p hp hd)
     |>.topologicalKrullDim_subscheme

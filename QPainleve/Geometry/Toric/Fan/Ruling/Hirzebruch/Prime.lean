@@ -184,13 +184,13 @@ private theorem primeClass_eq_fiber_of_le (p : CodimensionOnePoint X)
     rw [Scheme.CartierDivisor.weilToLineBundleClassHom_single, one_smul, ← primeDivisorClass_def]
   obtain ⟨A, hA⟩ := Scheme.exists_isAmple_of_isProjectiveOver X K
   have hdim := topologicalKrullDim_eq_of_smoothOfRelativeDimension (X ↘ S) (n := 2)
-  let B := Chow.classIntersectionBilinForm K hdim (Additive.ofMul A)
+  let B := Chow.classIntersectionForm K hdim.le (Additive.ofMul A)
   have hpos (a : CodimensionOnePoint X) : 0 < B (P a) := by
     simpa only [B, Chow.classIntersectionForm_apply, toMul_ofMul,
       Chow.classIntersectionNumber_comm] using
       Chow.classIntersectionNumber_primeDivisorClass_pos_of_isAmple K hdim a hA
   have hres : 0 ≤ B (cl (W - Finsupp.single p 1)) :=
-    Chow.classIntersectionBilinForm_nonneg_of_mem_effectiveClasses K hdim
+    Chow.classIntersectionForm_nonneg_of_mem_effectiveClasses K hdim
       (fun a ↦ (hpos a).le)
       (Scheme.mem_effectiveClasses_iff_exists_weilDivisor.mpr ⟨_, sub_nonneg.mpr hle, rfl⟩)
   have hclass : cl W = C 0 := hW

@@ -56,8 +56,7 @@ theorem isNef_fst_of_isNef_picardHom (hT : IsClosedPointTower X T)
     a.1.toMul.IsNef k f := by
   let : IsNoetherian X := isNoetherian_of_finiteType f
   let : Y.Over S := ⟨T.toBase ≫ f⟩
-  have : IsIntegral Y := hT.isIntegral
-    ((f).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
+  have : IsIntegral Y := hT.isIntegral (f)
   have : Y.IsProjectiveOver k := T.isProjectiveOver k
   have : SmoothOfRelativeDimension 2 (Y ↘ S) := hT.smoothOfRelativeDimension f
   have := (X ↘ S).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
@@ -88,8 +87,7 @@ theorem exceptionalCoeff_nonpos_of_isNef_picardHom (hT : IsClosedPointTower X T)
     a.2 j ≤ 0 := by
   let : IsNoetherian X := isNoetherian_of_finiteType f
   let : Y.Over S := ⟨T.toBase ≫ f⟩
-  have : IsIntegral Y := hT.isIntegral
-    ((f).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
+  have : IsIntegral Y := hT.isIntegral (f)
   have : Y.IsProjectiveOver k := T.isProjectiveOver k
   have : SmoothOfRelativeDimension 2 (Y ↘ S) := hT.smoothOfRelativeDimension f
   have := (Y ↘ S).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
@@ -109,8 +107,7 @@ theorem neg_exceptionalCoeff_le_classIntersectionNumber_of_mem_support
     -a.2 j ≤ classIntersectionNumber k X a.1.toMul (mk hD.toInvertibleSheaf)⁻¹ := by
   let : IsNoetherian X := isNoetherian_of_finiteType f
   let : Y.Over S := ⟨T.toBase ≫ f⟩
-  have : IsIntegral Y := hT.isIntegral
-    ((f).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
+  have : IsIntegral Y := hT.isIntegral (f)
   have : Y.IsProjectiveOver k := T.isProjectiveOver k
   have : SmoothOfRelativeDimension 2 (Y ↘ S) := hT.smoothOfRelativeDimension f
   have := (Y ↘ S).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two

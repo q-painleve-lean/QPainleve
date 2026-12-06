@@ -70,7 +70,6 @@ theorem mem_nefCone {a : V(X)} :
   simp only [PointedCone.mem_dual, Set.forall_mem_range,
     (isSymm_realIntersectionBilinForm k X).eq a]
 
-variable [Infinite k] in
 /-- The real image of an integral line bundle class lies in the real nef cone exactly
 when the line bundle class is nef. -/
 @[simp]
@@ -95,7 +94,6 @@ local notation "c" => realPrimeDivisorClass k (X := X)
 
 variable [Module.Free ℤ Pic(X)] [Module.Finite ℤ Pic(X)]
 
-variable [Infinite k] in
 /-- An ample integral class is an interior point of the nef cone. -/
 theorem one_tmul_mem_interior_nefCone {a : LineBundleClass X} (ha : a.IsAmple) :
     ι(a) ∈ interior (nefCone k (X := X) : Set V(X)) := by
@@ -241,7 +239,6 @@ theorem image_nefCone_eq_iff_image_closedCurveCone_eq
     simp only [LinearEquiv.coe_toLinearMap, h', ← nefCone_eq_dual_closedCurveCone] at hd
     exact hd.symm
 
-variable [Infinite k] in
 /-- The image of a negative prime curve class under a nef-cone-preserving isometry
 spans an extremal ray of the target closed cone of curves. -/
 theorem isFaceOf_hull_singleton_image_realPrimeDivisorClass

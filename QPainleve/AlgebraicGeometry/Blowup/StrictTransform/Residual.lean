@@ -73,7 +73,9 @@ theorem IsEffectiveCartier.comap_blowupToBase_colon_exceptional_pow {D : X.Ideal
     ((D.comap π).colon (E ^ n)).IsEffectiveCartier :=
   (isEffectiveCartier_comap_pointBlowup p hp hdim hD).colon
     (TauCeti.isEffectiveCartier_pow hE n).locallyPrincipal
-    ((comap_blowupToBase_le_exceptional_pow_iff p hp hdim _ n).mpr hn)
+    ((comap_blowupToBase_le_exceptional_pow_iff p hp
+      (ne_bot_of_gt (IsLocalRing.maximalIdeal_sq_lt_of_ringKrullDim_ne_zero
+        (by simp [hdim]))) _ n).mpr hn)
 
 /-- The residual divisor has class `π*D - nE` in the Picard group. -/
 theorem IsEffectiveCartier.toLineBundleClass_comap_blowupToBase_colon_exceptional_pow
@@ -88,7 +90,9 @@ theorem IsEffectiveCartier.toLineBundleClass_comap_blowupToBase_colon_exceptiona
   let hT := isEffectiveCartier_comap_pointBlowup p hp hdim hD
   let hR := IsEffectiveCartier.comap_blowupToBase_colon_exceptional_pow p hp hdim hD n hn
   have heq := eq_colon_mul (D.comap π) (E ^ n) hF.locallyPrincipal
-    ((comap_blowupToBase_le_exceptional_pow_iff p hp hdim _ n).mpr hn)
+    ((comap_blowupToBase_le_exceptional_pow_iff p hp
+      (ne_bot_of_gt (IsLocalRing.maximalIdeal_sq_lt_of_ringKrullDim_ne_zero
+        (by simp [hdim]))) _ n).mpr hn)
   have hprod := LineBundleClass.mk_toInvertibleSheaf_congr hT
     (TauCeti.isEffectiveCartier_mul hR hF) heq
   rw [LineBundleClass.pullback_inv, hD.pullback_mk_toInvertibleSheaf hT, hprod,
@@ -117,7 +121,7 @@ theorem IsEffectiveCartier.strictTransform_pointBlowup
     (hdim : ringKrullDim (X.presheaf.stalk p) = 2) : (S).IsEffectiveCartier := by
   have hP : (Iₚ) = (X.fromSpecResidueField p).ker :=
     (X.ker_fromSpecResidueField_eq_vanishingIdeal p).symm
-  rw [← hD.comap_blowupToBase_colon_eq_strictTransform hp hdim, hP]
+  rw [← hD.comap_blowupToBase_colon_eq_strictTransform hp, hP]
   exact IsEffectiveCartier.comap_blowupToBase_colon_exceptional_pow p hp hdim hD m
     (ENat.natCast_toNat_le_self _)
 
@@ -140,7 +144,7 @@ theorem IsEffectiveCartier.toLineBundleClass_strictTransform_pointBlowup
           (LineBundleClass.mk (Iₚ).isEffectiveCartier_comap_blowupToBase.toInvertibleSheaf) ^ m by
     obtain ⟨hR, hclass⟩ := this
     rw [← LineBundleClass.mk_toInvertibleSheaf_congr hR hS
-      (hD.comap_blowupToBase_colon_eq_strictTransform hp hdim)]
+      (hD.comap_blowupToBase_colon_eq_strictTransform hp)]
     exact hclass
   rw [hP]
   let hn := ENat.natCast_toNat_le_self (D.stalkOrder p)

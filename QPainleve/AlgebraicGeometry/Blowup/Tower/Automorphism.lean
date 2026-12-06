@@ -60,8 +60,7 @@ theorem existsUnique_isLift_of_picard_trivial (hT : IsClosedPointTower X T)
     let I := (W.fromSpecResidueField p).ker
     let fW := S.toBase ≫ f
     have : IsNoetherian W := S.isNoetherian
-    have : IsIntegral W := hS.isIntegral
-      (f.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
+    have : IsIntegral W := hS.isIntegral f
     have : SmoothOfRelativeDimension 2 fW := hS.smoothOfRelativeDimension f
     have : Smooth fW := SmoothOfRelativeDimension.smooth 2 fW
     have := isRegularLocalRing_stalk_of_smooth fW p

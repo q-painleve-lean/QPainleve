@@ -85,8 +85,7 @@ theorem mem_centre_iff_two_le_coeff_totalTransform [PerfectField k] [IsIntegral 
     (hT : IsNodalBoundaryTower D s (𝟙 X) T)
     (hD : D.IsEffectiveCartier) (hnodal : AtWorstNodalOfRelativeDimensionOne (D.subschemeι ≫ s))
     (x : CodimensionOnePoint Y) :
-    let := hT.isClosedPointTower.isIntegral
-      (s.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
+    let := hT.isClosedPointTower.isIntegral s
     let := T.isNoetherian
     let := hT.isClosedPointTower.surjective
       (s.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
@@ -114,15 +113,13 @@ theorem toBase_mem_boundaryPrimes_iff_boundaryCoeff_eq_one
     (hT : IsNodalBoundaryTower D s (𝟙 X) T)
     (hD : D.IsEffectiveCartier) (hnodal : AtWorstNodalOfRelativeDimensionOne (D.subschemeι ≫ s))
     (p : (D.comap T.toBase).boundaryPrimes) :
-    letI := hT.isClosedPointTower.isIntegral
-      (s.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
+    letI := hT.isClosedPointTower.isIntegral s
     letI := T.isNoetherian
     let htotal := hT.isClosedPointTower.isEffectiveCartier_totalTransform
       (s.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero) hD
     T.toBase p.val ∈ D.boundaryPrimes ↔ htotal.boundaryCoeff p = 1 := by
   intro htotal
-  let : IsIntegral Y := hT.isClosedPointTower.isIntegral
-    (s.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
+  let : IsIntegral Y := hT.isClosedPointTower.isIntegral s
   let : IsNoetherian Y := T.isNoetherian
   have : Smooth s := SmoothOfRelativeDimension.smooth 2 s
   have : IsRegular X := IsRegular.of_smooth s

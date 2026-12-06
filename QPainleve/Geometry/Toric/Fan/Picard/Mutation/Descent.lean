@@ -148,8 +148,8 @@ theorem pullback_nodal_mutation_chargeKernel
     rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
   let smooth₁ : SmoothOfRelativeDimension 2 ((Fan.finiteFanScheme k₀ (Ψ)) ↘ S) :=
     rankTwo ▸ (Ψ).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΨ
-  let T₀ := @Chow.intersectionBilinForm k₀ _ _ (Φ.finiteFanScheme k₀) _ _ _ smooth₀
-  let T₁ := @Chow.intersectionBilinForm k₀ _ _ (Fan.finiteFanScheme k₀ (Ψ)) _ _ _ smooth₁
+  let T₀ := @Chow.intersectionBilinForm k₀ _ (Φ.finiteFanScheme k₀) _ _ _ smooth₀
+  let T₁ := @Chow.intersectionBilinForm k₀ _ (Fan.finiteFanScheme k₀ (Ψ)) _ _ _ smooth₁
   let negDot := -(dotProductBilin ℤ ℤ : LinearMap.BilinForm ℤ (Fin n → ℤ))
   let C₀ := T₀.prod negDot
   let C₁ := T₁.prod negDot

@@ -73,7 +73,7 @@ theorem mem_range_toricPresentationCharacterHom_iff_comp_contractedXEvaluation_e
     have hbase := isOver_iff.mp (contractedXEvaluation_isOver k₀ b s c hΦ (p) (X ↘ S) hp)
     have hcomp : a.asIso.hom ≫ (X ↘ S) = X ↘ S := by
       apply Scheme.Hom.toRationalMap_injective
-      simpa only [← comp_compHom, hbase, Scheme.RationalMap.comp_toRationalMap,
+      simpa only [comp_compHom, hbase, Scheme.RationalMap.comp_toRationalMap,
         Scheme.Hom.toRationalMap_compHom] using
         congrArg (fun F ↦ F.compHom (Spec.algebraMap k₀ (LaurentRing k₀ (Fin n)))) ha
     let : a.asIso.hom.IsOver S := ⟨hcomp⟩

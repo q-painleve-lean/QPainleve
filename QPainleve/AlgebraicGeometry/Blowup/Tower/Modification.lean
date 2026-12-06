@@ -97,7 +97,7 @@ theorem surjective [IsLocallyNoetherian X] [IrreducibleSpace X]
 theorem isEffectiveCartier_totalTransform [IsIntegral X] [IsLocallyNoetherian X]
     (hT : IsClosedPointTower X T) (hX : Nontrivial X) {D : X.IdealSheafData}
     (hD : D.IsEffectiveCartier) : (D.comap T.toBase).IsEffectiveCartier := by
-  have : IsIntegral Y := hT.isIntegral hX
+  have : IsIntegral Y := hT.isIntegral_of_nontrivial hX
   let := hX
   have := hT.isModification
   exact hD.comap_of_isDominant T.toBase

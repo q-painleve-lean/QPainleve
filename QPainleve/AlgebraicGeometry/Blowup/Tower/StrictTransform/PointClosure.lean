@@ -49,7 +49,9 @@ theorem strictTransform_vanishingIdeal_closure_singleton
     apply I.ker_blowupMap_vanishingIdeal_closure_singleton
     have hsupport : (I.support : Set W) = {p} := by
       rw [hI, Scheme.support_ker_fromSpecResidueField_of_isClosed hp]
-    rw [support_comap, Closeds.coe_preimage, Set.mem_preimage, hsupport, Set.mem_singleton_iff]
+    rw [support_comap]
+    change I.blowupToBase q ∉ (I.support : Set W)
+    rw [hsupport, Set.mem_singleton_iff]
     intro he
     exact hq (Fin.last n) (by rw [baseCenter_snoc_last, lastCenter_eq _ p hp hI, he])
 

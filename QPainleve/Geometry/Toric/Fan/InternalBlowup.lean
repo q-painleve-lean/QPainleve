@@ -158,8 +158,7 @@ theorem isIntegral_internalBlowupTower [PerfectField K] (hΦ : Φ.IsRegular) :
     IsIntegral (internalBlowupTower K b s c).1 := by
   have : SmoothOfRelativeDimension 2 (Φ.finiteFanSchemeToSpec K) :=
     rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ
-  exact (isClosedPointTower_internalBlowupTower K b s c).isIntegral
-    ((Φ.finiteFanSchemeToSpec K).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
+  exact (isClosedPointTower_internalBlowupTower K b s c).isIntegral (Φ.finiteFanSchemeToSpec K)
 
 /-- The projection of the ordered internal blowups of a regular toric surface
 is a modification. -/

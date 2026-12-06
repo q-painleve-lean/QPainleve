@@ -71,7 +71,7 @@ theorem totalTransform_eq_strictTransform_mul_sq_of_node
   have hdim := ((smoothOfRelativeDimension_iff_ringKrullDim_stalk_eq
     (X ↘ Spec (.of k)) 2).mp inferInstance).2 (i p) hp
   simpa only [i.stalkOrder_eq_two_of_node hi hnodal p hnode, ENat.toNat_ofNat] using
-    hi.totalTransform_eq_strictTransform_mul_pow_closedPoint hp hdim
+    (hi.comap_blowupToBase_eq_pow_mul_ker_blowupMap_of_isClosed hp).trans (mul_comm _ _)
 
 end AlgebraicGeometry.Scheme.Hom
 
@@ -200,7 +200,7 @@ theorem IsEffectiveCartier.comap_blowupToBase_eq_radical_mul_exceptional_of_node
     D.comap I.blowupToBase =
         (I.blowupMap D.subschemeι).ker * (I.comap I.blowupToBase) ^ 2 := by
       simpa only [horder, ENat.toNat_ofNat] using
-        hD.totalTransform_eq_strictTransform_mul_pow_closedPoint hp hdim
+        (hD.comap_blowupToBase_eq_pow_mul_ker_blowupMap_of_isClosed hp).trans (mul_comm _ _)
     _ = (D.comap I.blowupToBase).radical * I.comap I.blowupToBase := by
       rw [I.radical_comap_blowupToBase_eq_ker_blowupMap_subschemeι_mul D hDI, pow_two, mul_assoc]
 

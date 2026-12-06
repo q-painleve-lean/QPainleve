@@ -65,7 +65,7 @@ theorem exists_coeff_totalTransform_eq_one [PerfectField k] [IsNoetherian X]
     {D : X.IdealSheafData} [IsReduced D.subscheme] (hD : D.IsEffectiveCartier)
     (hne : (D.support : Set X).Nonempty) :
     let := T.isNoetherian
-    let := hT.isIntegral (f.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
+    let := hT.isIntegral f
     ∃ q : CodimensionOnePoint Y,
       (hT.isEffectiveCartier_totalTransform
         (f.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
@@ -121,8 +121,7 @@ theorem classIntersectionNumber_totalTransform_eq_zero (hT : IsClosedPointTower 
   have : Smooth (T.toBase ≫ f) := SmoothOfRelativeDimension.smooth 2 _
   have : IsNoetherian X := isNoetherian_of_finiteType f
   have : IsNoetherian Y := T.isNoetherian
-  have : IsIntegral Y := hT.isIntegral
-    (f.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
+  have : IsIntegral Y := hT.isIntegral f
   have : IsRegular Y := IsRegular.of_smooth (T.toBase ≫ f)
   have : Y.IsProjectiveOver k := T.isProjectiveOver k
   have : T.toBase.IsOver (Spec (.of k)) := ⟨rfl⟩
@@ -130,8 +129,7 @@ theorem classIntersectionNumber_totalTransform_eq_zero (hT : IsClosedPointTower 
   have htotal := hT.isEffectiveCartier_totalTransform
     (f.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero) hD
   have (y : Y) : UniqueFactorizationMonoid (Y.presheaf.stalk y) :=
-    IsRegular.uniqueFactorizationMonoid_stalk y (by
-      exact WithBot.coe_le_coe.mp ((TauCeti.coheight_le_topologicalKrullDim y).trans_eq hdim))
+    (T.toBase ≫ f).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two y
   have hclass :
       (Scheme.CartierDivisor.weilToLineBundleClassHom Y
         htotal.toCartierDivisor.toWeilDivisor).toMul =
@@ -188,10 +186,8 @@ theorem totalTransform_eq_of_nef_square_zero {X' W : Scheme.{u}}
   have : IsNoetherian X' := isNoetherian_of_finiteType g
   have : IsNoetherian Y := T.isNoetherian
   have : IsNoetherian W := U.isNoetherian
-  have : IsIntegral Y := hT.isIntegral
-    (f.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
-  have : IsIntegral W := hU.isIntegral
-    (g.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
+  have : IsIntegral Y := hT.isIntegral f
+  have : IsIntegral W := hU.isIntegral g
   have : Y.IsProjectiveOver k := T.isProjectiveOver k
   have : W.IsProjectiveOver k := U.isProjectiveOver k
   have : SmoothOfRelativeDimension 2 (T.toBase ≫ f) := hT.smoothOfRelativeDimension f
@@ -228,9 +224,13 @@ theorem totalTransform_eq_of_nef_square_zero {X' W : Scheme.{u}}
     rw [pullback_inv, hE.pullback_mk_toInvertibleSheaf hEU]
   have hclE' : pullback e.hom (mk hEU.toInvertibleSheaf)⁻¹ = (mk hEU'.toInvertibleSheaf)⁻¹ := by
     rw [pullback_inv, hEU.pullback_mk_toInvertibleSheaf hEU']
+  have hnefEU : IsNef k (Y ↘ Spec (.of k)) (mk hEU'.toInvertibleSheaf)⁻¹ := by
+    rw [← hclE']
+    change IsNef k (T.toBase ≫ f) _
+    rw [hover]
+    exact (hclE ▸ hnefE.pullback U.toBase).pullback e.hom
   refine Chow.eq_of_nef_square_zero_of_support_eq k hdim hDT hEU' hsupp hconnT.isPreconnected
-    (hclD ▸ hnefD.pullback T.toBase) (hclE' ▸ (hclE ▸ hnefE.pullback U.toBase).pullback e.hom)
-    ?_ ?_ hp hq'
+    (hclD ▸ hnefD.pullback T.toBase) hnefEU ?_ ?_ hp hq'
   · rw [← hclD, hT.classIntersectionNumber_pullback k, hsqD]
   · rw [← hclE', Chow.classIntersectionNumber_pullback_of_isIso k, ← hclE,
       hU.classIntersectionNumber_pullback k, hsqE]
@@ -259,7 +259,7 @@ theorem intKernelGenerator_eq_totalTransform
       (mk hD.toInvertibleSheaf)⁻¹ = 0) :
     letI : IsNoetherian X := isNoetherian_of_finiteType s
     letI := T.isNoetherian
-    letI := hT.isIntegral ((s).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
+    letI := hT.isIntegral (s)
     letI : Y.Over S := ⟨T.toBase ≫ s⟩
     letI := (hT.smoothOfRelativeDimension s)
     letI (y : Y) :=
@@ -274,8 +274,7 @@ theorem intKernelGenerator_eq_totalTransform
   let f := T.toBase ≫ s
   let : IsNoetherian X := isNoetherian_of_finiteType s
   let : IsNoetherian Y := T.isNoetherian
-  let : IsIntegral Y := hT.isIntegral
-    ((s).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
+  let : IsIntegral Y := hT.isIntegral (s)
   let : Y.Over S := ⟨f⟩
   let : SmoothOfRelativeDimension 2 f := hT.smoothOfRelativeDimension s
   let (y : Y) : UniqueFactorizationMonoid (Y.presheaf.stalk y) :=

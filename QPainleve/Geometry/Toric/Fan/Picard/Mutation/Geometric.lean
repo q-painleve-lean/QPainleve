@@ -188,8 +188,9 @@ theorem Ray.pullback_mutationBlowupIso_picardHom
   have hfg : f a = g a := by
     rw [← ha, map_add, map_add]
     exact congrArg₂ (· + ·) (LinearMap.congr_fun hD A) (LinearMap.congr_fun hE z)
-  simpa only [f, g, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, AddMonoidHom.coe_toIntLinearMap,
-    MonoidHom.toAdditive_apply_apply, pullbackHom_apply, toMul_ofMul] using
+  simpa only [f, g, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
+    AddMonoidHom.coe_toIntLinearMap, MonoidHom.toAdditive_apply_apply, pullbackHom_apply,
+    toMul_ofMul] using
     congrArg Additive.toMul hfg
 
 end Marking

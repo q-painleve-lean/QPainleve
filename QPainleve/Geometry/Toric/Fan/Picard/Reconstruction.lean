@@ -174,7 +174,8 @@ theorem existsUnique_fanEquiv_of_strictRayBoundaryClasses
     obtain ⟨j, rfl⟩ := u.surjective r
     rw [hf j]
     exact hbase j) a
-  simpa only [LinearEquiv.coe_toLinearMap, LinearMap.BilinForm.IsometryEquiv.coe_toLinearEquiv] using
+  simpa only [LinearEquiv.coe_toLinearMap,
+    LinearMap.BilinForm.IsometryEquiv.coe_toLinearEquiv] using
     congrArg (fun x ↦ T.picardHom (x, t)) hp
 
 end TauCeti.Toric.Fan

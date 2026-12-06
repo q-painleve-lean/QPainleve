@@ -51,8 +51,7 @@ theorem movingBaseIdeal_eq_strictTransform :
   | nil => simp
   | @snoc d W U I hU p hp hI ih =>
     let g := U.toBase ≫ f
-    have : IsIntegral W := hU.isIntegral
-      (f.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
+    have : IsIntegral W := hU.isIntegral f
     have : IsNoetherian W := U.isNoetherian
     have : SmoothOfRelativeDimension 2 g := hU.smoothOfRelativeDimension f
     have : Smooth g := SmoothOfRelativeDimension.smooth 2 g
@@ -60,7 +59,7 @@ theorem movingBaseIdeal_eq_strictTransform :
     have hd := ((smoothOfRelativeDimension_iff_ringKrullDim_stalk_eq g 2).mp
       inferInstance).2 p hp
     have hstep :=
-      (hU.isEffectiveCartier_strictTransform f hC).comap_blowupToBase_colon_eq_strictTransform hp hd
+      (hU.isEffectiveCartier_strictTransform f hC).comap_blowupToBase_colon_eq_strictTransform hp
     rw [movingBaseIdeal_snoc hU C p hp hI, strictTransform_snoc, ih, hI,
       W.ker_fromSpecResidueField_eq_vanishingIdeal]
     exact hstep

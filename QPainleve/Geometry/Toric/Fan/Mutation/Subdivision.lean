@@ -81,7 +81,7 @@ theorem comp_mutationPartialMap (c : K) :
   let : Nonempty (Φ').cones := ⟨Φ.mutationFanConeEquiv b hv hp hn ⟨_, hp⟩⟩
   let : Nonempty (Ω.mutationFan b hv hp' hn').cones :=
     ⟨Ω.mutationFanConeEquiv b hv hp' hn' ⟨_, hp'⟩⟩
-  apply (Scheme.RationalMap.functionFieldMap_eq_iff _ _).mp
+  apply Scheme.RationalMap.eq_of_functionFieldMap_eq
   simp only [Scheme.RationalMap.functionFieldMap_comp, Scheme.Hom.functionFieldMap_toRationalMap,
     functionFieldMap_mutationPartialMap_toRationalMap]
   let f := (π[H]).functionFieldAlgHom K
@@ -159,7 +159,7 @@ private theorem liftRayCenter_mem_range_of_resolves (r : Z ⟶ X[M[Φ,ρ,hOpp]])
     rankTwo ▸ Ω.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΩ
   let := hT.isIntegral s[Ω]
   let := hT.isModification_of_smoothOfRelativeDimension_two s[Ω]
-  have : Surjective T.toBase := hT.surjective s[Ω]
+  have : Surjective T.toBase := inferInstance
   obtain ⟨_, _, U, e, _, he, -⟩ :=
     H.exists_toric_subdivision_blowup_tower K hΦ hΩ inferInstance rankTwo
   have : IsProper U.toBase := U.isProper_toBase

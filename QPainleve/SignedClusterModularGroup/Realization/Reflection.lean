@@ -92,10 +92,10 @@ theorem isCharacteristic_sum_boundaryClass (hD : (D).IsEffectiveCartier)
   let : SmoothOfRelativeDimension 2 f := M.smooth
   let : Smooth f := SmoothOfRelativeDimension.smooth 2 f
   let := (f).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
-  have hform : Chow.intersectionBilinForm k M.surface = Chow.classIntersectionBilinForm k
-      (topologicalKrullDim_eq_of_smoothOfRelativeDimension f (n := 2)) := by
+  have hform : Chow.intersectionBilinForm k M.surface = Chow.classIntersectionForm k
+      (topologicalKrullDim_eq_of_smoothOfRelativeDimension f (n := 2)).le := by
     ext x y
-    simp only [Chow.intersectionBilinForm_apply, Chow.classIntersectionBilinForm_apply]
+    simp only [Chow.intersectionBilinForm_apply, Chow.classIntersectionForm_apply]
   have hchar := Chow.isCharacteristic_canonicalBundle_of_isRationalOver k M.surface
   have hneg := BilinForm.isCharacteristic_neg_iff.mpr hchar
   apply M.marking.isCharacteristic_apply_iff.mp

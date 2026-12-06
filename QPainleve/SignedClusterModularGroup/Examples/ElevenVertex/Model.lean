@@ -95,6 +95,7 @@ local notation "Y(" c ")" => Sigma.fst (planeBlowup c)
 local notation "hT(" c ")" => isClosedPointTower_internalBlowupTower k₀ b planeCenterRay c
 local notation "f" => Fan.finiteFanSchemeToSpec k₀ Φ
 
+omit [IsAlgClosed k₀] in
 private theorem projective_planeBlowup (c : Fin 11 → k₀ˣ) :
     let : Y(c).Over S := ⟨T(c).toBase ≫ (P ↘ S)⟩
     Scheme.IsProjectiveOver (X := Y(c)) k₀ := by
@@ -177,6 +178,7 @@ local notation "ι(" c ")" => WithBoundary.boundaryι (Sigma.snd (planeBlowup c)
 local notation "D(" c ", " j ")" =>
   BlowupTower.strictTransform (Fan.rayDivisorIdeal k₀ Φ hΦ (planeBoundaryRay j)) (T(c))
 
+omit [IsAlgClosed k₀] in
 /-- Each strict boundary component is a projective line over the coefficient field. -/
 theorem exists_iso_projectiveLine_planeBlowup_boundary (c : Fin 11 → k₀ˣ) (j : Fin 3) :
     let : Y(c).Over S := ⟨T(c).toBase ≫ (P ↘ S)⟩

@@ -8,6 +8,7 @@ module
 public import QPainleve.Geometry.Toric.Fan.InternalBlowup
 public import QPainleve.Geometry.Toric.Fan.Logarithmic.StarFactorization
 
+import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.Ramification
 import QPainleve.AlgebraicGeometry.IdealSheaf.ClosedImmersion
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
@@ -129,7 +130,8 @@ theorem canonicalClass_internalBlowupTower (hΦ : Φ.IsRegular) (hD : (D).IsEffe
   let : IsNoetherian (Φ.finiteFanScheme K) := isNoetherian_of_finiteType
     (Φ.finiteFanScheme K ↘ S)
   let hRam := (closedTower).isEffectiveCartier_ramificationIdealSheafToBase K
-  let hTot := (closedTower).isEffectiveCartier_totalTransform (Φ.finiteFanScheme K ↘ S) hD
+  let hTot := (closedTower).isEffectiveCartier_totalTransform
+    ((Φ.finiteFanScheme K ↘ S).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero) hD
   have hI := comap_boundaryIdeal_internalBlowupTower K b s c hΦ hD
   have hPic : LineBundleClass.pullback π (LineBundleClass.mk hD.toInvertibleSheaf) =
       LineBundleClass.mk hStrict.toInvertibleSheaf * LineBundleClass.mk hRam.toInvertibleSheaf := by

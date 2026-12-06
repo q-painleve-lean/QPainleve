@@ -78,7 +78,7 @@ theorem IsEffectiveCartier.ncard_strictTransform_inter_exceptional_of_nodal
   have : IsLocallyNoetherian (I).blowup := LocallyOfFiniteType.isLocallyNoetherian π
   let hS := hD.strictTransform_pointBlowup hp hdim
   have htotal : (D.comap π).IsEffectiveCartier := by
-    rw [hD.totalTransform_eq_strictTransform_mul_pow_closedPoint hp hdim]
+    rw [(hD.comap_blowupToBase_eq_pow_mul_ker_blowupMap_of_isClosed hp).trans (mul_comm _ _)]
     exact TauCeti.isEffectiveCartier_mul hS (TauCeti.isEffectiveCartier_pow hE _)
   obtain ⟨_, -, homit⟩ := hD.exists_strictTransform_cartierDivisor hp hdim htotal
   have hη := (E).range_subschemeι.le (Set.mem_range_self (genericPoint (E).subscheme))
@@ -107,7 +107,7 @@ theorem IsEffectiveCartier.ncard_strictTransform_inter_exceptional_of_nodal
     simpa only [pairingFormula, blowupExceptionalClass_def, pullback_one, one_mul, zpow_one,
       zpow_neg, zpow_natCast, inv_pow, classIntersectionNumber_one_right, mul_one,
       zero_sub, neg_neg]
-      using classIntersectionNumber_pointBlowup p k hp a 1 (-(m : ℤ)) 1 hproj
+      using classIntersectionNumber_pointBlowup_of_isAlgClosed p k hp a 1 (-(m : ℤ)) 1
   have hnum := (congrArg pairingFormula (X.ker_fromSpecResidueField_eq_vanishingIdeal p)).mp hpair
   rw [← blowupExceptionalClass_def] at hcount
   exact ⟨(strict(D) ⊔ E).isReduced_subscheme_of_stalkIdeal_eq_maximalIdeal htrans,

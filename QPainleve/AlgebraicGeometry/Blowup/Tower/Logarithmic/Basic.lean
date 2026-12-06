@@ -13,6 +13,7 @@ import Mathlib.RingTheory.RegularLocalRing.Defs
 import QPainleve.AlgebraicGeometry.IdealSheaf.PointOrder
 import TauCeti.AlgebraicGeometry.Blowup.ExceptionalDivisor
 import TauCeti.AlgebraicGeometry.Blowup.Point.Order
+import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Stalk
 import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Multiplicity
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.CartierDivisor.Comparison
@@ -61,14 +62,12 @@ private theorem totalTransform_le_ramification_of_snoc (hD : D.IsEffectiveCartie
   let t := T.toBase ≫ s
   let V := BlowupTower.nil.snoc I
   have hV : IsClosedPointTower Y V := IsClosedPointTower.nil.snoc p hp hI
-  have : IsIntegral Y := hT.isIntegral
-    (s.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
+  have : IsIntegral Y := hT.isIntegral s
   have : IsNoetherian Y := T.isNoetherian
   have : SmoothOfRelativeDimension 2 t := hT.smoothOfRelativeDimension s
   have : Smooth t := SmoothOfRelativeDimension.smooth 2 t
   have : IsRegular Y := IsRegular.of_smooth t
-  have : IsIntegral I.blowup := hV.isIntegral
-    (t.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
+  have : IsIntegral I.blowup := hV.isIntegral t
   have : IsModification I.blowupToBase := by
     simpa only [V, toBase_snoc, toBase_nil, Category.comp_id] using
       hV.isModification_of_smoothOfRelativeDimension_two t
@@ -114,8 +113,7 @@ private theorem comap_poleIdeal_le_exceptional_of_snoc (hD : D.IsEffectiveCartie
   have hle := totalTransform_le_ramification_of_snoc k hD hT p hp hI h
   have hP := hTotal.colon hR.locallyPrincipal hle
   have hfac : D.comap T.toBase = P * R := (D.comap T.toBase).eq_colon_mul R hR.locallyPrincipal hle
-  have : IsIntegral Y := hT.isIntegral
-    (s.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
+  have : IsIntegral Y := hT.isIntegral s
   have : IsNoetherian Y := T.isNoetherian
   have : SmoothOfRelativeDimension 2 t := hT.smoothOfRelativeDimension s
   let V := BlowupTower.nil.snoc I
@@ -146,8 +144,7 @@ theorem poleIdeal_snoc_of_totalTransform_le_ramification (hD : D.IsEffectiveCart
         (I.blowupMap P.subschemeι).ker * E ^ ((P.stalkOrder p).toNat - 1) := by
   let P := (D.comap T.toBase).colon (hT.ramificationIdealSheafToBase k)
   let t := T.toBase ≫ (X ↘ Spec (.of k))
-  have : IsIntegral Y := hT.isIntegral
-    ((X ↘ Spec (.of k)).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
+  have : IsIntegral Y := hT.isIntegral (X ↘ Spec (.of k))
   have : IsNoetherian Y := T.isNoetherian
   have : SmoothOfRelativeDimension 2 t := hT.smoothOfRelativeDimension _
   have : Smooth t := SmoothOfRelativeDimension.smooth 2 t
@@ -156,16 +153,17 @@ theorem poleIdeal_snoc_of_totalTransform_le_ramification (hD : D.IsEffectiveCart
   obtain ⟨hP, hfac, hle⟩ := comap_poleIdeal_le_exceptional_of_snoc k hD hT p hp hI h
   have hcenter := hI.trans (Y.ker_fromSpecResidueField_eq_vanishingIdeal p)
   have hpos : 1 ≤ P.stalkOrder p :=
-    (comap_blowupToBase_le_exceptional_pow_iff p hp hdim P 1).mp (by
+    (comap_blowupToBase_le_exceptional_pow_iff p hp
+      (ne_bot_of_gt (IsLocalRing.maximalIdeal_sq_lt_of_ringKrullDim_ne_zero
+        (by simp [hdim]))) P 1).mp (by
       rw [pow_one, ← hI]
       exact hle)
   refine ⟨hP, (P.one_le_stalkOrder_iff p).mp hpos, ?_⟩
-  have hm : 1 ≤ (P.stalkOrder p).toNat := ENat.toNat_le_toNat hpos (by
-    rw [P.stalkOrder_def, ne_eq, Ideal.localOrder_eq_top_iff_eq_bot]
-    exact hP.stalkIdeal_ne_bot p)
+  have hm : 1 ≤ (P.stalkOrder p).toNat := ENat.toNat_le_toNat hpos (hP.stalkOrder_lt_top p).ne
   have hsplit : P.comap I.blowupToBase =
       (I.blowupMap P.subschemeι).ker * (I.comap I.blowupToBase) ^ (P.stalkOrder p).toNat := by
-    have hsplit := hP.totalTransform_eq_strictTransform_mul_pow_closedPoint hp hdim
+    have hsplit := (hP.comap_blowupToBase_eq_pow_mul_ker_blowupMap_of_isClosed hp).trans
+      (mul_comm _ _)
     rw [← hcenter] at hsplit
     exact hsplit
   let C := (I.blowupMap P.subschemeι).ker * (I.comap I.blowupToBase) ^ ((P.stalkOrder p).toNat - 1)

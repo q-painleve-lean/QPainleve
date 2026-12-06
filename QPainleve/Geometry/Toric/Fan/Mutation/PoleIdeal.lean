@@ -99,7 +99,7 @@ private theorem binomialCenter_boundary_transforms (hΦ : Φ.IsRegular) (hc : Φ
   have hD := Φ.isEffectiveCartier_boundaryIdeal K hΦ hc n₂
   refine ⟨hD.strictTransform_pointBlowup hp hdim, ?_⟩
   simpa only [p, stalkOrder_boundary_binomialCenter K b ρ c hΦ hc, ENat.toNat_one, pow_one] using
-    hD.totalTransform_eq_strictTransform_mul_pow_closedPoint hp hdim
+    (hD.comap_blowupToBase_eq_pow_mul_ker_blowupMap_of_isClosed hp).trans (mul_comm _ _)
 
 variable (hOpp : hull ℝ {i (-ρ.primitiveGenerator)} ∈ Φ.cones)
 

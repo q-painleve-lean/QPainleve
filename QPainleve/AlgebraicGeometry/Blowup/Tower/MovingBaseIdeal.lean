@@ -135,8 +135,7 @@ private theorem isEffectiveCartier_removedBaseIdeal (hT : IsClosedPointTower X T
   | nil => exact isEffectiveCartier_top X
   | @snoc d W S I hS p hp hI ih =>
     let g := S.toBase ≫ f
-    have : IsIntegral W := hS.isIntegral
-      (f.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
+    have : IsIntegral W := hS.isIntegral f
     have : IsNoetherian W := S.isNoetherian
     have : SmoothOfRelativeDimension 2 g := hS.smoothOfRelativeDimension f
     have : Nontrivial W := g.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero
@@ -159,8 +158,7 @@ private theorem movingBaseIdeal_ne_bot_and_no_divisorial_support
     subst I
     let g := S.toBase ≫ f
     let J' := hS.movingBaseIdeal J
-    have : IsIntegral W := hS.isIntegral
-      (f.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
+    have : IsIntegral W := hS.isIntegral f
     have : IsNoetherian W := S.isNoetherian
     have : SmoothOfRelativeDimension 2 g := hS.smoothOfRelativeDimension f
     have : Smooth g := SmoothOfRelativeDimension.smooth 2 g
@@ -188,8 +186,7 @@ whole base ideal by successive exceptional division. -/
 theorem movingBaseIdeal_eq_top (hT : IsClosedPointTower X T) {J : X.IdealSheafData}
     (hmove : ∀ x : CodimensionOnePoint X, (x : X) ∉ J.support)
     (hJ : (J.comap T.toBase).IsEffectiveCartier) : hT.movingBaseIdeal J = ⊤ := by
-  have : IsIntegral Y := hT.isIntegral
-    (f.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
+  have : IsIntegral Y := hT.isIntegral f
   have : IsNoetherian Y := T.isNoetherian
   have hne : J ≠ ⊥ := by
     intro he
@@ -217,8 +214,7 @@ private theorem picardHom_removedBaseIdeal (hT : IsClosedPointTower X T)
       ((hS.movingBaseIdeal J).stalkOrder p).toNat
     let hF := hS.isEffectiveCartier_removedBaseIdeal f J
     let g := S.toBase ≫ f
-    have : IsIntegral W := hS.isIntegral
-      (f.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
+    have : IsIntegral W := hS.isIntegral f
     have : IsNoetherian W := S.isNoetherian
     have : SmoothOfRelativeDimension 2 g := hS.smoothOfRelativeDimension f
     have : Nontrivial W := g.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero

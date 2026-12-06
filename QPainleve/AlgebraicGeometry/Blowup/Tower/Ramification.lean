@@ -176,8 +176,7 @@ theorem isEffectiveCartier_ramificationIdealSheafToBase [IsIntegral X] [IsNoethe
   | nil => simpa only [ramificationIdealSheafToBase_nil] using isEffectiveCartier_top X
   | @snoc m W S I hS p hp hI ih =>
     let s := X ↘ Spec (.of k)
-    have : IsIntegral W := hS.isIntegral
-      (s.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
+    have : IsIntegral W := hS.isIntegral s
     have : IsNoetherian W := S.isNoetherian
     let : W.Over (Spec (.of k)) := ⟨S.toBase ≫ s⟩
     have : SmoothOfRelativeDimension 2 (W ↘ Spec (.of k)) := hS.smoothOfRelativeDimension s

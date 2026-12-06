@@ -184,7 +184,8 @@ theorem binomialBoundaryQuotientEquivDualChargeCokernel_symm_apply_mk
       Submodule.Quotient.mk ((T).picardHom (0, fun j ↦ φ (Pi.single j 1))) := by
   simp only [binomialBoundaryQuotientEquivDualChargeCokernel, LinearEquiv.symm_trans_apply,
     LinearEquiv.symm_symm, boundaryQuotientEquivDualChargeCokernel_symm_apply_mk,
-    Submodule.Quotient.equiv_apply, Submodule.mapQ_apply, LinearEquiv.coe_toLinearMap, picardMarking_apply]
+    Submodule.Quotient.equiv_apply, Submodule.mapQ_apply, LinearEquiv.coe_toLinearMap,
+    picardMarking_apply]
 
 end Marking
 

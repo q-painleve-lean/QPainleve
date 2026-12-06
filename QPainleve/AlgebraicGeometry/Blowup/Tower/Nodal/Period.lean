@@ -53,8 +53,7 @@ variable [X.Over S[k]] [IsIntegral X] [X.IsProjectiveOver k]
 private def reducedBoundaryOrthogonalEquiv :
     let : IsNoetherian X := isNoetherian_of_finiteType s[k,X]
     let : Y.Over S[k] := ⟨T.toBase ≫ s[k,X]⟩
-    let : IsIntegral Y := hT.isClosedPointTower.isIntegral
-      ((s[k,X]).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
+    let : IsIntegral Y := hT.isClosedPointTower.isIntegral (s[k,X])
     let : Y.IsProjectiveOver k := T.isProjectiveOver k
     let : SmoothOfRelativeDimension 2 s[k,Y] :=
       hT.isClosedPointTower.smoothOfRelativeDimension s[k,X]
@@ -67,8 +66,7 @@ private def reducedBoundaryOrthogonalEquiv :
 private theorem reducedBoundaryOrthogonalEquiv_apply :
     let : IsNoetherian X := isNoetherian_of_finiteType s[k,X]
     let : Y.Over S[k] := ⟨T.toBase ≫ s[k,X]⟩
-    let : IsIntegral Y := hT.isClosedPointTower.isIntegral
-      ((s[k,X]).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
+    let : IsIntegral Y := hT.isClosedPointTower.isIntegral (s[k,X])
     let : Y.IsProjectiveOver k := T.isProjectiveOver k
     let : SmoothOfRelativeDimension 2 s[k,Y] :=
       hT.isClosedPointTower.smoothOfRelativeDimension s[k,X]
@@ -88,8 +86,7 @@ private theorem boundaryPeriod_reducedBoundaryOrthogonalEquiv
     (A : Scheme.NodalCycleNumbering a n) :
     let : IsNoetherian X := isNoetherian_of_finiteType s[k,X]
     let : Y.Over S[k] := ⟨T.toBase ≫ s[k,X]⟩
-    let : IsIntegral Y := hT.isClosedPointTower.isIntegral
-      ((s[k,X]).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
+    let : IsIntegral Y := hT.isClosedPointTower.isIntegral (s[k,X])
     let : Y.IsProjectiveOver k := T.isProjectiveOver k
     let : SmoothOfRelativeDimension 2 s[k,Y] :=
       hT.isClosedPointTower.smoothOfRelativeDimension s[k,X]
@@ -141,10 +138,8 @@ theorem boundaryPeriod_congr_iff_of_nodal_towers
     let : Y.Over S[k] := ⟨T.toBase ≫ s[k,X]⟩
     let : IsNoetherian Z := isNoetherian_of_finiteType s[k,Z]
     let : W.Over S[k] := ⟨U.toBase ≫ s[k,Z]⟩
-    let : IsIntegral Y := hT.isClosedPointTower.isIntegral
-      ((s[k,X]).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
-    let : IsIntegral W := hU.isClosedPointTower.isIntegral
-      ((s[k,Z]).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
+    let : IsIntegral Y := hT.isClosedPointTower.isIntegral (s[k,X])
+    let : IsIntegral W := hU.isClosedPointTower.isIntegral (s[k,Z])
     let : Y.IsProjectiveOver k := T.isProjectiveOver k
     let : W.IsProjectiveOver k := U.isProjectiveOver k
     let : SmoothOfRelativeDimension 2 s[k,Y] :=

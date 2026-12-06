@@ -256,12 +256,12 @@ private theorem primitive_nef_square_zero (hD : (D).IsEffectiveCartier) :
       δ(hD).IsNef k₀ g ∧ classIntersectionNumber k₀ Y δ(hD) δ(hD) = 0 := by
   intros
   have hdim := topologicalKrullDim_eq_of_smoothOfRelativeDimension g (n := 2)
-  let Q := classIntersectionBilinForm k₀ hdim
+  let Q := classIntersectionForm k₀ hdim.le
   have hδ := total_boundary_class v hΦ c hD
   have hrow (k : ZMod 8) : Q (Additive.ofMul δ(hD))
       (Additive.ofMul (LineBundleClass.primeDivisorClass (prime k))) = 0 := by
     rw [hδ]
-    simp only [map_sum, LinearMap.sum_apply, Q, classIntersectionBilinForm_apply, toMul_ofMul,
+    simp only [map_sum, LinearMap.sum_apply, Q, classIntersectionForm_apply, toMul_ofMul,
       intersection_boundaryPrime v hv hΦ hc hnext c]
     revert k
     decide
@@ -271,13 +271,13 @@ private theorem primitive_nef_square_zero (hD : (D).IsEffectiveCartier) :
     exact TauCeti.isPrimitive_def.mpr ⟨-p, by simp [p]⟩
   · refine (hD.isNef_inv_mk_toInvertibleSheaf_iff hdim).mpr fun p hp ↦ ?_
     obtain ⟨j, rfl⟩ := (mem_support_iff_mem_range_numberedPrime v hΦ c p).mp hp
-    simpa only [Q, classIntersectionBilinForm_apply, toMul_ofMul, numberedPrime,
+    simpa only [Q, classIntersectionForm_apply, toMul_ofMul, numberedPrime,
       Function.Embedding.trans_apply, Equiv.toEmbedding_apply, Equiv.trans_apply] using
       le_of_eq (hrow j).symm
   · have hzero : Q (Additive.ofMul δ(hD)) (Additive.ofMul δ(hD)) = 0 := by
       conv_lhs => rhs; rw [hδ]
       simp only [map_sum, hrow, Finset.sum_const_zero]
-    simpa only [Q, classIntersectionBilinForm_apply, toMul_ofMul] using hzero
+    simpa only [Q, classIntersectionForm_apply, toMul_ofMul] using hzero
 
 section Rational
 

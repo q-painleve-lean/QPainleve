@@ -119,8 +119,7 @@ private theorem strictTransform_degree_of_triangle
   let := hnoeth
   let := hOver
   let : Y.IsProjectiveOver k := T.isProjectiveOver k
-  let : IsIntegral Y := hT.isIntegral
-    ((f).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
+  let : IsIntegral Y := hT.isIntegral (f)
   let : SmoothOfRelativeDimension 2 (Y ↘ S) := hT.smoothOfRelativeDimension f
   let : g.IsOver S := ⟨hg⟩
   let := (Y ↘ S).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two

@@ -179,7 +179,9 @@ private theorem stalkOrder_residual_le_on_affineOpen [IsIntegral X] [IsLocallyNo
     rw [← hC, support_comap]
     exact hvS
   have hEs := isEffectiveCartier_pow (P).isEffectiveCartier_comap_blowupToBase m
-  have hle := (comap_blowupToBase_le_exceptional_pow_iff p hp hdim J m).mpr hm.ge
+  have hle := (comap_blowupToBase_le_exceptional_pow_iff p hp
+      (ne_bot_of_gt (IsLocalRing.maximalIdeal_sq_lt_of_ringKrullDim_ne_zero
+        (by simp [hdim]))) J m).mpr hm.ge
   have hv : ((E ^ m).comap v).IsEffectiveCartier := by
     rw [comap_pow, hC]
     exact isEffectiveCartier_pow P'.isEffectiveCartier_comap_blowupToBase m

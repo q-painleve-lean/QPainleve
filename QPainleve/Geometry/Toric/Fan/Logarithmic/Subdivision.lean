@@ -72,7 +72,7 @@ theorem IsSubdivision.comap_boundaryIdeal_eq_mul_ramificationIdealSheaf
     H.exists_toric_subdivision_blowup_tower F hΦ hΩ hc.nonempty_cones hN
   have h := hT.comap_eq_radical_mul_ramificationIdealSheaf_of_iso (k := F)
     (Φ.isEffectiveCartier_boundaryIdeal F hΦ hc hN)
-    (Φ.atWorstNodalOfRelativeDimensionOne_boundary F hΦ hc hN) e π[H] he
+    (Φ.atWorstNodalOfRelativeDimensionOne_toricBoundary F hΦ hc hN) e π[H] he
   rwa [H.radical_comap_toricBoundaryIdeal F inferInstance inferInstance] at h
 
 /-- The ramification ideal of a regular toric surface subdivision is effective Cartier. -/

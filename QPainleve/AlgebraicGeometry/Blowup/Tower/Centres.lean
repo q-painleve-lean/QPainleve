@@ -151,8 +151,7 @@ theorem exists_isEffectiveCartier_exceptionalClass {k : Type u} [Field k]
     · obtain ⟨D, hD, hclass, hle⟩ := ih l
       let g := U.toBase ≫ f
       have : SmoothOfRelativeDimension 2 g := hU.smoothOfRelativeDimension f
-      have : IsIntegral W := hU.isIntegral
-        (f.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
+      have : IsIntegral W := hU.isIntegral f
       have : IsNoetherian W := U.isNoetherian
       have hE := (IsClosedPointTower.nil.snoc p hp hI).isEffectiveCartier_totalTransform
         (g.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero) hD

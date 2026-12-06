@@ -9,6 +9,7 @@ public import QPainleve.AlgebraicGeometry.Modules.Differentials.Canonical
 public import QPainleve.Geometry.Toric.Fan.Boundary.Node
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Canonical
+import QPainleve.Geometry.Toric.BaseChange.Boundary.Subdivision
 import QPainleve.Geometry.Toric.Fan.CommonRefinement
 import QPainleve.Geometry.Toric.Fan.ProjectiveSpace.Canonical
 import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
@@ -66,7 +67,7 @@ theorem IsSubdivision.canonicalClass_boundaryIdeal_iff (H : Ψ.IsSubdivision Φ)
       FanHom.finiteFanSchemeHom_comp_finiteFanSchemeToSpec F]
   have hNodal : AtWorstNodalOfRelativeDimensionOne ((D[Φ,hc]).subschemeι ≫ s[Φ]) := by
     rw [finiteFanScheme_over F]
-    exact Φ.atWorstNodalOfRelativeDimensionOne_boundary F hΦ hc hN
+    exact Φ.atWorstNodalOfRelativeDimensionOne_toricBoundary F hΦ hc hN
   have hT' := (Φ.finiteFanScheme_over F).symm ▸ hT
   exact hT'.canonicalClass_radical_comap_toBase_iff_of_iso hD hNodal e ht hE hB
 

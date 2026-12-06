@@ -52,8 +52,7 @@ theorem intKernelGenerator_eq_totalTransform_and_surviving
     (e : Fin m ≃ (D.comap T.toBase).boundaryPrimes) (i : Fin m) :
     letI : IsNoetherian X := isNoetherian_of_finiteType s
     letI := T.isNoetherian
-    letI := hT.isClosedPointTower.isIntegral
-      ((s).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
+    letI := hT.isClosedPointTower.isIntegral (s)
     letI : Y.Over S := ⟨T.toBase ≫ s⟩
     letI := (hT.isClosedPointTower.smoothOfRelativeDimension s)
     letI (y : Y) :=
@@ -67,8 +66,7 @@ theorem intKernelGenerator_eq_totalTransform_and_surviving
   intro htotal E
   let : IsNoetherian X := isNoetherian_of_finiteType s
   let : IsNoetherian Y := T.isNoetherian
-  let : IsIntegral Y := hT.isClosedPointTower.isIntegral
-    ((s).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
+  let : IsIntegral Y := hT.isClosedPointTower.isIntegral (s)
   let : Y.Over S := ⟨T.toBase ≫ s⟩
   let : SmoothOfRelativeDimension 2 (T.toBase ≫ s) :=
     hT.isClosedPointTower.smoothOfRelativeDimension s

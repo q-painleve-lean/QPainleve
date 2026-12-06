@@ -175,8 +175,10 @@ theorem equivalent_realIntersectionBilinForm_projectivePlane :
     ext i j
     simp only [b, LinearMap.BilinForm.toMatrix_apply, Module.Basis.baseChange_apply,
       Module.Basis.map_apply, Module.Basis.singleton_apply, realIntersectionBilinForm_tmul,
-      classIntersectionNumber_projectivePlane, Matrix.diagonal_apply, Subsingleton.elim i j]
+      Matrix.diagonal_apply, Subsingleton.elim i j]
     norm_num
+    simpa only [classIntersectionNumber_mk_mk] using
+      classIntersectionNumber_twistingSheaf_one_self (k := k) (V := Fin 3 → k) (by simp)
   have eqv := (realIntersectionBilinForm k Plane(k)).equivalent_toQuadraticForm'_toMatrix b
   rw [h, Matrix.toQuadraticForm'_diagonal] at eqv
   exact eqv.symm

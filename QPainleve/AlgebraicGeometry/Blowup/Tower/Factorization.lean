@@ -131,8 +131,7 @@ private theorem exists_isClosedPointTower_factorization_of_ncard_le
         hfirst.smoothOfRelativeDimension sY
     have : Smooth (V ↘ Spec (.of k)) := SmoothOfRelativeDimension.smooth 2 _
     have : IsRegular V := IsRegular.of_smooth (V ↘ Spec (.of k))
-    have : IsIntegral V := hfirst.isIntegral
-      (sY.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
+    have : IsIntegral V := hfirst.isIntegral sY
     have : IsModification (g ≫ b) := hg.symm ▸ ‹IsModification f›
     have : g.IsOver (Spec (.of k)) := ⟨by
       rw [hsV, ← Category.assoc, hg, comp_over]⟩

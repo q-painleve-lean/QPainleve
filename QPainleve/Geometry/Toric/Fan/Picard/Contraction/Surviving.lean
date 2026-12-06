@@ -91,7 +91,8 @@ theorem markedBoundaryMap_single_mem_markedExceptionalSpan_iff (ρ : Φ.Ray) :
     obtain ⟨H, hH⟩ := X.exists_isAmple_of_isProjectiveOver k
     have hpos : 0 < Chow.intersectionBilinForm k X (Additive.ofMul H)
         (Additive.ofMul (primeDivisorClass z)) := by
-      simpa only [Chow.intersectionBilinForm_apply, toMul_ofMul, Chow.classIntersectionNumber_comm] using
+      simpa only [Chow.intersectionBilinForm_apply, toMul_ofMul,
+        Chow.classIntersectionNumber_comm] using
         (Chow.classIntersectionNumber_primeDivisorClass_pos_of_isAmple k
           (topologicalKrullDim_eq_of_smoothOfRelativeDimension (X ↘ S) (n := 2)) z hH)
     rw [hz, LinearMap.map_zero] at hpos

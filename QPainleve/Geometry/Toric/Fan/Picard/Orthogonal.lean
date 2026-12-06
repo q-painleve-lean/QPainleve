@@ -68,7 +68,7 @@ local notation "smoothZ" =>
     (Eq.mpr (congrArg (SmoothOfRelativeDimension _) (Φ.finiteFanScheme_over k))
       (Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k hΦ))
 local notation "A₁" =>
-  (@Chow.intersectionBilinForm k _ _ Z inferInstance inferInstance inferInstance smoothZ)
+  (@Chow.intersectionBilinForm k _ Z inferInstance inferInstance inferInstance smoothZ)
 local notation "S₁" => LinearMap.range (markedBoundaryMap k hΦ s)
 
 variable {X Y : Scheme} [X.Over (Spec (.of k))] [X.IsProjectiveOver k] [IsIntegral X]
