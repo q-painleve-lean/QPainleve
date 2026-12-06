@@ -149,7 +149,7 @@ private theorem binomialCenterEval_comp_charTwist (χ : Chars)
     · apply (rayChartIdeal_le_iff _ _ _ _ _).mpr
       intro a ha
       have hle : rayChartIdeal Φ.lattice (Φ.isToricCone ρ.toCone.property)
-          (Ray.toToricRay Φ ρ ρ.toCone le_rfl) k ≤ RingHom.ker e := by
+          k (Ray.toToricRay Φ ρ ρ.toCone le_rfl) ≤ RingHom.ker e := by
         dsimp only [e]
         rw [ρ.ker_binomialCenterEval k]
         exact le_sup_left

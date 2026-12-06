@@ -137,7 +137,8 @@ theorem boundaryQuotientEquivDualChargeCokernel_symm_apply_mk [DecidableEq ι]
   refine (Submodule.quotEquivOfEq_mk _ _ _ _).trans ?_
   apply congrArg (fun b ↦ Submodule.Quotient.mk (0, b))
   funext j
-  simp only [LinearEquiv.coe_toLinearMap, Module.piEquiv, Basis.constr_symm_apply, Pi.basisFun_apply]
+  simp only [LinearEquiv.coe_toLinearMap, Module.piEquiv, Basis.constr_symm_apply,
+    Pi.basisFun_apply]
 
 /-- If the charges span the ambient lattice rationally, their index is the order of the
 torsion subgroup of the marked boundary quotient. -/
@@ -162,6 +163,7 @@ variable (k : Type u) [Field k] [Infinite k] [Nonempty Φ.cones]
 
 local notation "P" => Additive (LineBundleClass (Φ.finiteFanScheme k))
 
+omit [Infinite k] in
 /-- The degree of a class on a strict boundary ray is its degree on the original
 toric boundary plus its total exceptional coefficients at the centers on that ray. -/
 theorem markedBoundaryMap_single_pairing (hΦ : Φ.IsRegular)

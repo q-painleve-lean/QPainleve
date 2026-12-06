@@ -5,12 +5,17 @@ Authors: The QPainleve contributors
 -/
 module
 
+import TauCeti.AlgebraicGeometry.IdealSheaf.IsoLocus
+
+public import TauCeti.AlgebraicGeometry.IntersectionNumber.ExceptionalCurve.Disjoint
 public import Mathlib.AlgebraicGeometry.ResidueField
 public import TauCeti.AlgebraicGeometry.IntersectionNumber.ExceptionalCurve.Basic
 public import TauCeti.AlgebraicGeometry.Morphisms.Modification.Centre
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Pullback
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
-import QPainleve.AlgebraicGeometry.Morphisms.ClosedImmersion.IsoLocus
+import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
+import TauCeti.AlgebraicGeometry.Morphisms.ClosedImmersion.IsoLocus
+import TauCeti.AlgebraicGeometry.Morphisms.IsoLocus
 import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.TensorProduct
 
@@ -39,48 +44,6 @@ namespace AlgebraicGeometry.Scheme.IdealSheafData.IsExceptionalCurveOfFirstKind
 
 variable {X Y : Scheme.{u}} {E : X.IdealSheafData}
 
-/-- An exceptional curve with closed image in the isomorphism locus maps
-isomorphically to an exceptional curve, and the square is cartesian. -/
-theorem map_of_image_subset_isoLocus (hE : E.IsExceptionalCurveOfFirstKind)
-    (f : X ⟶ Y) (hclosed : IsClosed (f '' (E.support : Set X)))
-    (h : f '' (E.support : Set X) ⊆ f.isoLocus) :
-    let J := E.map f
-    J.IsExceptionalCurveOfFirstKind ∧
-      IsIso (E.subschemeι ≫ f).toImage ∧
-      IsPullback E.subschemeι (E.subschemeι ≫ f).toImage f J.subschemeι := by
-  intro J
-  let g := E.subschemeι ≫ f
-  have hr : Set.range g = f '' (E.support : Set X) := by
-    dsimp only [g]
-    rw [Scheme.Hom.comp_base, TopCat.coe_comp, Set.range_comp, E.range_subschemeι]
-  have hU : Set.range g ⊆ f.isoLocus := hr.symm ▸ h
-  have : IsClosedImmersion g :=
-    E.subschemeι.isClosedImmersion_comp_of_range_subset_isoLocus f (hr.symm ▸ hclosed) hU
-  have hpb : IsPullback E.subschemeι g.toImage f g.imageι :=
-    E.subschemeι.isPullback_toImage_of_range_subset_isoLocus f hU
-  have hcomap : g.ker.comap f = E := by
-    simpa only [Scheme.Hom.imageι, ker_subschemeι] using
-      (ker_eq_comap_of_isPullback g.imageι hpb).symm
-  have hJ : (g.ker.support : Set Y) ⊆ f.isoLocus := by
-    simpa only [g.support_ker, Closeds.coe_closure, g.isClosedMap.isClosed_range.closure_eq]
-      using hU
-  have hC : g.ker.IsEffectiveCartier :=
-    (isEffectiveCartier_comap_iff_of_support_subset_isoLocus f hJ).mp
-      (hcomap.symm ▸ hE.isEffectiveCartier)
-  let eJ := asIso g.toImage
-  have hcomp : eJ.hom ≫ g.imageι = E.subschemeι ≫ f := g.toImage_imageι
-  have hIso : IsIso g.toImage := inferInstance
-  refine ⟨?_, hIso, hpb⟩
-  obtain ⟨hCE, κ, _, e, he⟩ := isExceptionalCurveOfFirstKind_iff_intersectionNumber.mp hE
-  have hExceptional : g.ker.IsExceptionalCurveOfFirstKind := by
-    refine isExceptionalCurveOfFirstKind_iff_intersectionNumber.mpr ⟨hC, κ, _, e ≪≫ eJ, ?_⟩
-    have hclass := (hC.pullback_mk_toInvertibleSheaf (hcomap.symm ▸ hCE)).trans
-      (LineBundleClass.mk_toInvertibleSheaf_congr _ hCE hcomap)
-    rw [Iso.trans_hom, Category.assoc, hcomp,
-      ← Category.assoc, ← LineBundleClass.intersectionNumber_pullback,
-      LineBundleClass.pullback_inv, hclass, he]
-  exact hExceptional
-
 /-- An exceptional curve disjoint from the inverse image of the centre of a proper morphism
 descends to an exceptional curve. Its ideal pulls back to the original ideal, and its
 support lies in the isomorphism locus. -/
@@ -94,11 +57,9 @@ theorem map_of_disjoint_contraction (hE : E.IsExceptionalCurveOfFirstKind)
     rintro _ ⟨x, hx, rfl⟩
     exact fun hp ↦ Set.disjoint_left.mp hd hx hp
   have hclosed := f.isClosedMap _ E.support.isClosed
-  obtain ⟨hE', _, hpb⟩ := hE.map_of_image_subset_isoLocus f hclosed h
-  refine ⟨hE', ?_, ?_⟩
-  · simpa only [ker_subschemeι] using
-      (ker_eq_comap_of_isPullback (E.map f).subschemeι hpb).symm
-  · simpa only [support_map, Closeds.coe_closure, hclosed.closure_eq] using h
+  exact ⟨hE.map_of_image_subset_isoLocus f hclosed h,
+    E.comap_map_of_image_subset_isoLocus f hclosed h,
+    by rwa [E.coe_support_map_of_image_subset_isoLocus f hclosed h]⟩
 
 /-- Contracting one member of a pairwise disjoint configuration preserves the remaining
 configuration, with the original scheme-theoretic pullbacks at all surviving labels. -/

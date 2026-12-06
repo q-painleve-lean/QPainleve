@@ -86,7 +86,7 @@ private theorem comap_sup_rayBoundaryIdeal_eq_ker (hne : ρ ≠ τ) (σ : Φ.con
     Φ.toricRays_eq_pair ((isRegular_iff.1 hΦ) _ σ.property) hN hne hρ hτ
   have hcard : Nat.card (ToricRay σ.val) = Module.finrank ℤ N :=
     (Φ.card_toricRay_eq_two_of_ray_ne_of_le hΦ hN hne hρ hτ).trans hN.symm
-  let I := fun r ↦ rayChartIdeal Φ.lattice (Φ.isToricCone σ.property) r k
+  let I := fun r ↦ rayChartIdeal Φ.lattice (Φ.isToricCone σ.property) k r
   have hsup : (⨆ u, I u) = I r ⊔ I t := by
     rw [← iSup_pair, hpair]
     simp
@@ -143,6 +143,7 @@ private theorem isIso_comp_structureMap_of_ker_eq_distinguishedPoint
 
 variable [Infinite k]
 
+omit [Infinite k] in
 include hN in
 open Classical in
 /-- On a projective regular toric surface, distinct ray classes have intersection number one
@@ -210,6 +211,7 @@ theorem classIntersectionNumber_rayBoundaryPoint [(Φ.finiteFanScheme k).IsProje
 
 include hN in
 open Classical in
+omit [Infinite k] in
 /-- The self-intersection of a ray divisor gives the integral relation between its
 primitive generator and those of the distinct rays sharing a cone with it. -/
 theorem rayBoundaryPoint_selfIntersection_smul_add_sum_eq_zero
@@ -236,13 +238,13 @@ theorem rayBoundaryPoint_selfIntersection_smul_add_sum_eq_zero
   apply b.ext_elem_iff.mpr
   intro j
   let m := (b.coord j).toAddMonoidHom
-  let f := classIntersectionBilinForm k hdim (Additive.ofMul D)
+  let f := classIntersectionForm k hdim.le (Additive.ofMul D)
   have hPic : Φ.rayChartDivisorToPicard (R := k) hΦ (Φ.characterToRayDivisor m) = 0 :=
     (Φ.exact_characterToRayDivisor_rayChartDivisorToPicard (R := k) hΦ _).mpr ⟨m, rfl⟩
   rw [Φ.rayChartDivisorToPicard_apply (R := k)] at hPic
   have hz := congrArg f hPic
   simp only [map_sum, map_zsmul, map_zero, Int.zsmul_eq_mul, f,
-    classIntersectionBilinForm_apply, toMul_ofMul, characterToRayDivisor_apply] at hz
+    classIntersectionForm_apply, toMul_ofMul, characterToRayDivisor_apply] at hz
   rw [← Finset.add_sum_erase _ _ (Finset.mem_univ ρ)] at hz
   -- Evaluate the representation coordinate using the basis's bundled linear map.
   change b.coord j (_ + _) = b.coord j 0

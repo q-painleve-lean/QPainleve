@@ -9,7 +9,8 @@ public import QPainleve.AlgebraicGeometry.IntersectionNumber.ExceptionalCurve.Gr
 public import QPainleve.AlgebraicGeometry.IdealSheaf.Completion
 public import TauCeti.AlgebraicGeometry.IdealSheaf.OfIdealTop
 
-import QPainleve.RingTheory.AdicCompletion.IdealFiltration
+import Mathlib.RingTheory.AdicCompletion.Algebra
+import TauCeti.RingTheory.AdicCompletion.IdealFiltration
 import TauCeti.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
 import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Points
 import TauCeti.RingTheory.AdicCompletion.Algebra

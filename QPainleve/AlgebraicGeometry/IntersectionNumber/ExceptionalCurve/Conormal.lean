@@ -10,7 +10,7 @@ public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.TensorProduct
 import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.Product
 import TauCeti.AlgebraicGeometry.Modules.Pullback.Sections
 import QPainleve.AlgebraicGeometry.Modules.TensorProduct
-import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.Multiplication
+import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.GlobalSections
 
 /-!
 # Products of conormal sections of an exceptional curve
@@ -71,7 +71,8 @@ private theorem surjective_sectionsFunctor_μ_conormalPowers
   obtain ⟨hm⟩ := hi m
   obtain ⟨hn⟩ := hi n
   exact (surjective_sectionsFunctor_μ_iff_of_iso hm hn).mpr
-    ((Pi.basisFun k (Fin 2)).surjective_sectionsFunctor_μ_twistingSheaf m n)
+    (TauCeti.SymmetricAlgebra.surjective_sectionsFunctor_μ_twistingSheaf m n
+      (Pi.basisFun k (Fin 2)))
 
 /-- Multiplication of the conormal powers of an exceptional curve of the first kind is
 surjective on global sections. The multiplication morphism is the restriction to the

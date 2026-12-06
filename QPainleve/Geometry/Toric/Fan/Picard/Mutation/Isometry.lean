@@ -119,7 +119,7 @@ private theorem detCharacter_same_sign_of_commonCone {ρ τ : Φ.Ray}
   · exact Or.inl ⟨by exact_mod_cast (castEval _ ▸ hs _ hp'),
       by exact_mod_cast (castEval _ ▸ hs _ hq')⟩
 
-variable (K : Type u) [Field K] [Infinite K]
+variable (K : Type u) [Field K]
 
 variable (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
   [hproj : (Φ.finiteFanScheme K).IsProjectiveOver K]
@@ -176,7 +176,7 @@ private theorem mutationWallRelation (hc : Φ.IsComplete)
 
 local notation "δ[" ρ "," τ "]" => (ite (ρ = τ) (1 : ℤ) 0)
 
-omit hproj [Infinite K] in
+omit hproj in
 open Classical in
 private theorem positiveCharacter_wall {prev ρ next : Φ.Ray}
     (hprev : b.detDualEquiv ρ.primitiveGenerator prev.primitiveGenerator = -1)
@@ -244,7 +244,7 @@ private theorem rayBoundarySelfIntersection_mutation (hc : Φ.IsComplete)
 
 local notation "Pic[" Ξ "]" => Additive (LineBundleClass (Fan.finiteFanScheme K Ξ))
 local notation "A[" Ξ "," hΞ "," hProjective "]" =>
-  (@intersectionBilinForm K _ _ (Fan.finiteFanScheme K Ξ)
+  (@intersectionBilinForm K _ (Fan.finiteFanScheme K Ξ)
     (Fan.finiteFanSchemeOver K Ξ) hProjective _
     (Eq.mpr (congrArg (SmoothOfRelativeDimension 2) (Fan.finiteFanScheme_over K Ξ))
       (Eq.mp (congrArg
@@ -255,7 +255,7 @@ local notation "D[" hΞ "," ρ "]" =>
   (Fan.rayChartDivisorToPicard K _ hΞ (@Pi.single _ (fun _ ↦ ℤ) _ (Classical.decEq _) ρ 1))
 local notation "F" => mutationFiberClass K b p hΦ
 
-omit hproj [Infinite K] in
+omit hproj in
 private theorem mutationFiberClass_eq_positiveCharacter [Nonempty Φ.cones] :
     F = Φ.rayChartDivisorToPicard K hΦ f := by
   have he (x : N) : m x = b.det ![x, v] := by
@@ -364,7 +364,7 @@ local notation "B[" Ξ "," hΞ "," hProjective "]" =>
   (LinearMap.BilinForm.prod A[Ξ,hΞ,hProjective]
     (-(dotProductBilin ℤ ℤ : LinearMap.BilinForm ℤ (ι → ℤ))))
 
-omit hproj [Fintype ι] [Infinite K] in
+omit hproj [Fintype ι] in
 open Classical in
 private theorem mutationPicardEquiv_ray (ρ : Φ.Ray) :
     let : Nonempty Φ.cones := ⟨(s k).toCone⟩

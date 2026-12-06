@@ -62,7 +62,7 @@ private theorem isAmple_toInvertibleSheaf_of_contraction (hE : E.IsExceptionalCu
     (LineBundleClass.mk hE.isEffectiveCartier.toInvertibleSheaf).IsAmple := by
   let H : (I.comap f).IsEffectiveCartier := hI.symm ▸ hE.isEffectiveCartier
   let g := I.blowupLift f H
-  have : IsFinite g := hE.isFinite_blowupLift_of_exceptional_contraction f hI hU
+  have : IsFinite g := hE.isFinite_blowupLift f hI hU
   let B := I.isEffectiveCartier_comap_blowupToBase
   have ha := I.eventually_isAmple_pullback_pow_mul_inv_blowupExceptionalClass
     (isAmple_of_isAffine (1 : LineBundleClass Y))

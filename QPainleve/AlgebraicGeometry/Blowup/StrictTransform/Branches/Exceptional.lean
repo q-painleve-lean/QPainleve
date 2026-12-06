@@ -13,7 +13,10 @@ import QPainleve.AlgebraicGeometry.Blowup.Exceptional.FirstKind
 import QPainleve.AlgebraicGeometry.Blowup.Smooth
 import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Cartier
 import QPainleve.AlgebraicGeometry.Curves.Node.BoundaryRestriction
-import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Integral
+import Mathlib.AlgebraicGeometry.FunctionField
+import Mathlib.AlgebraicGeometry.Noetherian
+import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Basic
+import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.GenericPoint
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.IdealSheaf.VanishingIdeal
 import TauCeti.AlgebraicGeometry.Morphisms.Smooth.Regular

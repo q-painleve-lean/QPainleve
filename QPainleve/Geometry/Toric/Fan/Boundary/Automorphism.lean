@@ -56,22 +56,25 @@ private theorem functionFieldMap_character_eq_const_mul (hΦ : Φ.IsRegular) (hc
     ∃ c : Rˣ, e.hom.functionFieldMap (Φ.functionFieldCharacter R (ofAdd m)) =
       C (c : R) * Φ.functionFieldCharacter R (ofAdd m) := by
   let T := affineChart R Φ.lattice (⊥ : PointedCone ℝ V)
-  let j := Φ.affineChartι R zeroCone
+  let j := Φ.zeroConeChartι R
+  have hj : j = Φ.affineChartι R zeroCone := Φ.zeroConeChartι_def R (Subtype.property zeroCone)
   have : IsLocallyNoetherian T := isLocallyNoetherian_of_isOpenImmersion j
   let z := Units.map e.hom.functionFieldMap.hom.toMonoidHom
-    ((Φ.functionFieldCharacter R).toHomUnits (ofAdd m))
+    (Φ.functionFieldCharacter R (ofAdd m))
   have hz (y : CodimensionOnePoint T) :
       T.ord (j.functionFieldMap (z : (X).functionField)) y.val = 0 := by
     let y' := CodimensionOnePoint.mapOfIsOpenImmersion (j ≫ e.hom) y
     have hy : y'.val ∈ Set.range j := by
       by_contra h
+      have hrange : y'.val ∉ Set.range (Φ.affineChartι R zeroCone) := by
+        simpa only [hj] using h
       obtain ⟨ρ, hr⟩ : y' ∈ Set.range (Φ.rayBoundaryChartPoint (R := R) hΦ) :=
-        (Φ.range_rayBoundaryChartPoint (R := R) hΦ (Subtype.property zeroCone)).symm ▸ h
+        (Φ.range_rayBoundaryChartPoint (R := R) hΦ (Subtype.property zeroCone)).symm ▸ hrange
       have hx : e.hom (Φ.rayBoundaryChartPoint (R := R) hΦ ρ).val = e.hom (j y.val) :=
         (he ρ).trans ((congrArg Subtype.val hr).trans (by
           rw [CodimensionOnePoint.coe_mapOfIsOpenImmersion, Scheme.Hom.comp_apply]))
       exact Φ.rayBoundaryChartPoint_notMem_zeroChart (R := R) hΦ ρ (Subtype.property zeroCone)
-        ⟨y.val, (e.hom.isOpenEmbedding.injective hx).symm⟩
+        ⟨y.val, by rw [← hj]; exact (e.hom.isOpenEmbedding.injective hx).symm⟩
     rw [ord_functionFieldMap j]
     -- The unit is the pullback of the rational character along the automorphism.
     change (X).ord (e.hom.functionFieldMap (Φ.functionFieldCharacter R (ofAdd m))) (j y.val) = 0
@@ -120,7 +123,7 @@ private theorem existsUnique_functionFieldMap_character (hΦ : Φ.IsRegular) (hc
   have hcanc (m : Multiplicative (N →+ ℤ)) {u v : Rˣ}
       (huv : C (u : R) * Φ.functionFieldCharacter R m =
         C (v : R) * Φ.functionFieldCharacter R m) : u = v := by
-    have hm := (Group.isUnit m |>.map (Φ.functionFieldCharacter R)).ne_zero
+    have hm := (Φ.functionFieldCharacter R m).ne_zero
     exact Units.ext (hinj (mul_right_cancel₀ hm huv))
   let χ : Multiplicative (N →+ ℤ) →* Rˣ :=
     { toFun := c
@@ -132,7 +135,8 @@ private theorem existsUnique_functionFieldMap_character (hΦ : Φ.IsRegular) (hc
         calc
           _ = e.hom.functionFieldMap (Φ.functionFieldCharacter R (m * n)) := (h (m * n)).symm
           _ = _ := by
-            rw [map_mul (Φ.functionFieldCharacter R), map_mul, h m, h n, Units.val_mul, map_mul]
+            rw [map_mul (Φ.functionFieldCharacter R), Units.val_mul, map_mul, h m, h n,
+              Units.val_mul, map_mul]
             ring) }
   refine ⟨χ, h, fun ψ hψ ↦ ?_⟩
   apply MonoidHom.ext
@@ -146,7 +150,8 @@ private theorem torusTranslation_fixes_rayBoundaryPoint (hΦ : Φ.IsRegular)
     (χ : Multiplicative (N →+ ℤ) →* Rˣ) (ρ : Φ.Ray) :
     (Φ.torusTranslationIso R χ).hom (Φ.rayBoundaryChartPoint (R := R) hΦ ρ).val =
       (Φ.rayBoundaryChartPoint (R := R) hΦ ρ).val := by
-  let j := Φ.affineChartι R zeroCone
+  let j := Φ.zeroConeChartι R
+  have hj : j = Φ.affineChartι R zeroCone := Φ.zeroConeChartι_def R (Subtype.property zeroCone)
   let t : X ⟶ X := (Φ.torusTranslationIso R χ).hom
   have : IsIso t := (Φ.torusTranslationIso R χ).isIso_hom
   let y := CodimensionOnePoint.mapOfIsOpenImmersion t (Φ.rayBoundaryChartPoint (R := R) hΦ ρ)
@@ -156,9 +161,10 @@ private theorem torusTranslation_fixes_rayBoundaryPoint (hΦ : Φ.IsRegular)
       (Subtype.property zeroCone)
     apply h
     rw [← Φ.preimage_range_affineChartι_torusTranslationIso R χ zeroCone]
-    simpa only [Set.mem_preimage, y, t, j, CodimensionOnePoint.coe_mapOfIsOpenImmersion] using hy
+    simpa only [Set.mem_preimage, y, t, hj, CodimensionOnePoint.coe_mapOfIsOpenImmersion] using hy
+  have hrange : y.val ∉ Set.range (Φ.affineChartι R zeroCone) := by simpa only [hj] using hy
   obtain ⟨τ, hτ⟩ : y ∈ Set.range (Φ.rayBoundaryChartPoint (R := R) hΦ) :=
-    (Φ.range_rayBoundaryChartPoint (R := R) hΦ (Subtype.property zeroCone)).symm ▸ hy
+    (Φ.range_rayBoundaryChartPoint (R := R) hΦ (Subtype.property zeroCone)).symm ▸ hrange
   have hx : (Φ.rayBoundaryChartPoint (R := R) hΦ τ).val =
       t (Φ.rayBoundaryChartPoint (R := R) hΦ ρ).val := by
     rw [hτ, CodimensionOnePoint.coe_mapOfIsOpenImmersion]

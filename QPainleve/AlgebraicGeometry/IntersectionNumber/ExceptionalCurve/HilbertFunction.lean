@@ -105,7 +105,7 @@ private theorem finite_finrank_cohomology_zero_pow (n : ℕ) :
       let c := hE.cohomologyThickeningLayerEquiv e n 0
       have h₃ : FiniteDimensional k (Cohomology S.X₃ 0) := ih.1
       have h₁ : FiniteDimensional k (Cohomology S.X₁ 0) := Module.Finite.equiv c.symm
-      have h₂ := finiteDimensional_cohomology_X₂ k X hS 0
+      have h₂ := finite_cohomology_X₂ k X hS 0
       let f := cohomologyMapBaseLinear k X S.f 0
       let g := cohomologyMapBaseLinear k X S.g 0
       have hf : Function.Injective f := by

@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import TauCeti.AlgebraicGeometry.Morphisms.Finite.ContractedCurve
 public import Mathlib.AlgebraicGeometry.ZariskisMainTheorem
 import TauCeti.Topology.NoetherianSpace.ClosedPoints
 import TauCeti.AlgebraicGeometry.Fibers.Composition
@@ -65,20 +66,6 @@ theorem quasiFiniteAt_of_isAffineOpen {X Y : Scheme.{u}} (f : X ⟶ Y) [IsProper
     (f := (f ⁻¹ᵁ U).ι) (g := f) (x := z)).mp h
 
 variable {X Y : Scheme.{u}} (f : X ⟶ Y) [IsProper f] [CompactSpace Y]
-
-/-- A proper morphism to a quasi-compact scheme is finite exactly when its fibers
-over closed points are finite. -/
-theorem isFinite_iff_forall_isClosed_finite_preimage_singleton :
-    IsFinite f ↔ ∀ y : Y, IsClosed ({y} : Set Y) → (f ⁻¹' {y}).Finite := by
-  refine ⟨fun _ y _ ↦ f.finite_preimage_singleton y, fun h ↦ ?_⟩
-  choose V hyV hV using fun y : closedPoints Y ↦
-    exists_isFinite_morphismRestrict_of_finite_preimage_singleton f y.val (h y.val y.property)
-  refine IsZariskiLocalAtTarget.of_iSup_eq_top (P := @IsFinite) V ?_ hV
-  refine top_unique fun x _ ↦ Opens.mem_iSup.mpr ?_
-  obtain ⟨y, hy, hyClosed⟩ := isClosed_closure.exists_closed_singleton
-    ⟨x, subset_closure (Set.mem_singleton x)⟩
-  let y' : closedPoints Y := ⟨y, hyClosed⟩
-  exact ⟨y', (specializes_iff_mem_closure.mpr hy).mem_open (V y').isOpen (hyV y')⟩
 
 attribute [local instance] specializationOrder
 

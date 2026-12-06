@@ -27,7 +27,7 @@ open LinearMap (BilinForm)
 
 namespace TauCeti.Toric.Fan
 
-variable (k : Type) [Field k] [Infinite k]
+variable (k : Type) [Field k]
 
 variable {N : Type} {V ι : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {Φ : Fan i}

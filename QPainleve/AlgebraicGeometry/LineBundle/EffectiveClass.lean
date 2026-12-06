@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import TauCeti.AlgebraicGeometry.CartierDivisor.Effective.LineBundleClass
 public import TauCeti.AlgebraicGeometry.CartierDivisor.Excision
 
 /-!
@@ -27,19 +28,7 @@ local notation "P" => LineBundleClass.primeDivisorClass
 
 namespace AlgebraicGeometry.Scheme
 
-/-- The additive submonoid of Picard classes represented by effective Cartier divisors. -/
-def effectiveClasses (X : Scheme.{u}) [IsIntegral X] : AddSubmonoid Pic(X) :=
-  (effectiveSubmonoid X).map toLineBundleClassHom
-
 variable {X : Scheme.{u}} [IsIntegral X]
-
-/-- An effective Picard class is represented by an effective Cartier divisor. -/
-theorem mem_effectiveClasses {a : Pic(X)} :
-    a ∈ X.effectiveClasses ↔
-      ∃ D : TauCeti.AlgebraicGeometry.Scheme.CartierDivisor X,
-        D.IsEffective ∧ Additive.ofMul D.toLineBundleClass = a := by
-  simp only [effectiveClasses, AddSubmonoid.mem_map, mem_effectiveSubmonoid,
-    toLineBundleClassHom_apply]
 
 /-- If the difference of two classes is effective, ineffectivity of a twist of the first
 class implies ineffectivity of the same twist of the second. -/
@@ -50,15 +39,6 @@ theorem notMem_effectiveClasses_add_of_sub_mem {a b c : Pic(X)}
   rwa [show a - b + (c + b) = c + a by abel] at hsum)
 
 variable [IsNoetherian X] [∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x)]
-
-/-- On a Noetherian locally factorial scheme, a Picard class is effective exactly when
-it is represented by a nonnegative Weil divisor. -/
-theorem mem_effectiveClasses_iff_exists_weilDivisor {a : Pic(X)} :
-    a ∈ X.effectiveClasses ↔ ∃ D : SchemeWeilDivisor X, 0 ≤ D ∧ cl X D = a := by
-  have : IsNormalScheme X := IsNormalScheme.of_uniqueFactorizationMonoid_stalk
-  have h := (toWeilDivisorAddEquiv X).surjective.exists (p := fun D ↦ 0 ≤ D ∧ cl X D = a)
-  simpa only [mem_effectiveClasses, toWeilDivisorAddEquiv_apply,
-    ← isEffective_iff_toWeilDivisor_nonneg, weilToLineBundleClassHom_toWeilDivisor] using h.symm
 
 /-- The Picard class of a prime divisor is effective. -/
 @[simp]

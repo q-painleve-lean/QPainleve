@@ -8,7 +8,10 @@ module
 public import QPainleve.RingTheory.LocalRing.Cotangent
 public import TauCeti.AlgebraicGeometry.Morphisms.Smooth.RelativeDimension
 public import TauCeti.AlgebraicGeometry.Scheme.BaseAlgebra
-import QPainleve.AlgebraicGeometry.RationalPoint
+import Mathlib.AlgebraicGeometry.Morphisms.FiniteType
+import Mathlib.FieldTheory.IsAlgClosed.Basic
+import TauCeti.AlgebraicGeometry.RationalPoint.AlgClosed
+import TauCeti.AlgebraicGeometry.ResidueDegree
 import TauCeti.AlgebraicGeometry.Scheme.Regular.Scheme
 
 /-!

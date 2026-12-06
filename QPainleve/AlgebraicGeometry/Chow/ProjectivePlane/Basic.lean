@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import TauCeti.AlgebraicGeometry.Chow.SurfaceIntersection.ProjectivePlane
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Picard
 public import TauCeti.AlgebraicGeometry.Chow.SurfaceIntersection.Basic
 
@@ -58,16 +59,5 @@ private theorem projectivePlane_mixed_difference (a b : ℤ) :
     have he : m + 1 + 1 = m + 2 := by omega
     exact Int.ediv_mul_cancel (by simpa only [he] using Int.two_dvd_mul_add_one (m + 1))
   nlinarith only [h (-a), h (-b), h (-a + -b)]
-
-/-- In the hyperplane basis, the intersection pairing of the projective plane is
-multiplication of the two integral Picard coordinates. -/
-theorem Chow.classIntersectionNumber_projectivePlane (a b : LineBundleClass P) :
-    classIntersectionNumber k P a b =
-      degree (Additive.ofMul a) * degree (Additive.ofMul b) := by
-  rw [classIntersectionNumber_eq]
-  simp only [LineBundleClass.eulerCharBelow_projectivePlane, ofMul_one,
-    ofMul_inv, ofMul_mul, map_zero, map_neg, map_add]
-  norm_num
-  exact projectivePlane_mixed_difference _ _
 
 end TauCeti.AlgebraicGeometry

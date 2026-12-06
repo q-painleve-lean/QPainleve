@@ -285,7 +285,7 @@ local notation "t" =>
 local notation "E[" i "]" => Scheme.Modules.nonvanishingLocus N (t i)
 
 private theorem pullbackChart_le (i : ι) : E[i] ≤ g ⁻¹ᵁ Dₛ[i] :=
-  le_trans (M.nonvanishingLocus_pullbackSectionsLE g g.preimage_top.ge (s i)).le inf_le_right
+  le_trans (g.nonvanishingLocus_pullbackSectionsLE g.preimage_top.ge (s i)).le inf_le_right
 
 private theorem chartEval_pullback (i : ι) :
     chartEval (N) (g ≫ f) t i =
@@ -322,7 +322,7 @@ nonvanishing open of the pulled-back denominator section. -/
 @[reassoc]
 theorem toProjectiveSpaceChart_pullback (i : ι) :
     (N).toProjectiveSpaceChart (g ≫ f) t i =
-      g.resLE Dₛ[i] E[i] (by rw [nonvanishingLocus_pullbackSectionsLE, top_inf_eq]) ≫
+      g.resLE Dₛ[i] E[i] (by rw [Scheme.Hom.nonvanishingLocus_pullbackSectionsLE, top_inf_eq]) ≫
         M.toProjectiveSpaceChart f s i := by
   let a := Proj.awayι (homogeneousSubmodule ι R) (MvPolynomial.X i)
     ((mem_homogeneousSubmodule _ _).mpr (isHomogeneous_X R i)) one_pos
@@ -338,11 +338,12 @@ theorem toProjectiveSpaceChart_pullback (i : ι) :
 projective morphism is the composite with the original projective morphism. -/
 theorem toProjectiveSpace_pullback (h : ⨆ i, Dₛ[i] = ⊤) :
     (N).toProjectiveSpace (g ≫ f) t
-        (by simpa only [nonvanishingLocus_pullbackSectionsLE, top_inf_eq] using
+        (by simpa only [Scheme.Hom.nonvanishingLocus_pullbackSectionsLE, top_inf_eq] using
           g.iSup_preimage_eq_top h) =
       g ≫ M.toProjectiveSpace f s h := by
   have hE : ⨆ i, E[i] = ⊤ := by
-    simpa only [nonvanishingLocus_pullbackSectionsLE, top_inf_eq] using g.iSup_preimage_eq_top h
+    simpa only [Scheme.Hom.nonvanishingLocus_pullbackSectionsLE, top_inf_eq] using
+      g.iSup_preimage_eq_top h
   refine (Y.openCoverOfIsOpenCover (fun i ↦ E[i]) (IsOpenCover.mk hE)).hom_ext _ _ ?_
   intro k
   let i : ι := k

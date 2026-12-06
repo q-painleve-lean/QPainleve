@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import TauCeti.AlgebraicGeometry.Blowup.Projective
 public import TauCeti.AlgebraicGeometry.Blowup.IdealSheaf
 public import TauCeti.AlgebraicGeometry.Blowup.Submodule.Projective
 
@@ -149,20 +150,6 @@ theorem projectiveEmbedding_preimage_basicOpen (hF : Ideal.span F = I) (f : F) :
     submoduleBlowup.projectiveEmbedding_preimage_basicOpen,
     projIsoSubmoduleBlowup_hom_preimage_basicOpen]
 
-/-- The Rees projective spectrum of a finitely generated ideal is projective over its
-coefficient ring. -/
-theorem isProjectiveOver_proj_reesAlgebra (hI : I.FG) :
-    let : (Proj 𝒜).Over (Spec (.of R)) := ⟨Proj.toSpecCoeff 𝒜⟩
-    (Proj 𝒜).IsProjectiveOver R := by
-  obtain ⟨F, hfinite, hF⟩ := Submodule.fg_def.mp hI
-  have : (submoduleBlowup R F).IsProjectiveOver R :=
-    submoduleBlowup.isProjectiveOver R F hfinite
-  have hspan : Ideal.span F = I := (Ideal.submodule_span_eq (s := F)).symm.trans hF
-  let : (Proj 𝒜).Over (Spec (.of R)) := ⟨Proj.toSpecCoeff 𝒜⟩
-  let e := projIsoSubmoduleBlowup hspan
-  have : e.hom.IsOver (Spec (.of R)) := ⟨projIsoSubmoduleBlowup_hom_toSpec _⟩
-  exact Scheme.IsProjectiveOver.of_isClosedImmersion R e.hom
-
 end reesAlgebra
 
 namespace AlgebraicGeometry.Scheme.IdealSheafData
@@ -175,25 +162,5 @@ theorem isIso_blowupChart_top : IsIso (I.blowupChart (isAffineOpen_top X)) := by
     rw [IsAffineOpen.fromSpec_top]
     infer_instance
   exact (I.isPullback_blowupChart_fromSpec (isAffineOpen_top X)).isIso_snd_of_isIso
-
-/-- The blowup of an affine scheme in a finitely generated ideal is projective over the
-ring of global sections, through the native blowup projection. -/
-theorem isProjectiveOver_blowup_of_isAffine (hI : (I.ideal ⟨⊤, isAffineOpen_top X⟩).FG) :
-    let : I.blowup.Over (Spec Γ(X, ⊤)) := ⟨I.blowupToBase ≫ (X.isoSpec).hom⟩
-    I.blowup.IsProjectiveOver Γ(X, ⊤) := by
-  let hU := isAffineOpen_top X
-  let J := I.ideal ⟨⊤, hU⟩
-  let π := Proj.toSpecCoeff (reesAlgebra.grade J)
-  let j := I.blowupChart hU
-  let : (Proj (reesAlgebra.grade J)).Over (Spec Γ(X, ⊤)) := ⟨π⟩
-  let : I.blowup.Over (Spec Γ(X, ⊤)) := ⟨I.blowupToBase ≫ (X.isoSpec).hom⟩
-  have : IsIso j := I.isIso_blowupChart_top
-  have hj : j ≫ I.blowupToBase ≫ (X.isoSpec).hom = π := by
-    rw [I.blowupChart_blowupToBase_assoc, IsAffineOpen.fromSpec_top, Iso.inv_hom_id,
-      Category.comp_id]
-  have : (inv j).IsOver (Spec Γ(X, ⊤)) := ⟨(IsIso.inv_comp_eq j).mpr hj.symm⟩
-  have : (Proj (reesAlgebra.grade J)).IsProjectiveOver Γ(X, ⊤) :=
-    reesAlgebra.isProjectiveOver_proj_reesAlgebra hI
-  exact Scheme.IsProjectiveOver.of_isClosedImmersion Γ(X, ⊤) (inv j)
 
 end AlgebraicGeometry.Scheme.IdealSheafData

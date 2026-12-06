@@ -49,6 +49,7 @@ private def coneCharacter (a : Φ.Ray → ℤ) (ρ τ : Φ.Ray) : N →ₗ[ℤ] 
   a τ • det (gen ρ) - a ρ • det (gen τ)
 
 omit [Field K] [Infinite K] [Nonempty Φ.cones] [(Φ.finiteFanScheme K).IsProjectiveOver K] in
+omit [Infinite K] in
 private theorem coneCharacter_apply_right (a : Φ.Ray → ℤ) {ρ τ : Φ.Ray}
     (h : det (gen ρ) (gen τ) = 1) : coneCharacter b a ρ τ (gen τ) = a τ := by
   simp [coneCharacter, h, b.detDualEquiv_self]
@@ -59,6 +60,7 @@ include hc
 
 local notation "B" => intersectionBilinForm K X
 
+omit [Infinite K] in
 open Classical in
 private theorem coneCharacter_sub (a : Φ.Ray → ℤ) {prev ρ next : Φ.Ray}
     (hprev : det (gen prev) (gen ρ) = 1 ∧ ∃ σ : Φ.cones, prev.toCone ≤ σ ∧ ρ.toCone ≤ σ)
@@ -84,6 +86,7 @@ local notation "pos(" l ")" => ZMod.val (Equiv.symm u (s l))
 local notation "v(" l ")" => gen (s l)
 
 include hu in
+omit [Infinite K] in
 open Classical in
 private theorem coneCharacter_prefix (a : Φ.Ray → ℤ) (x : ι → ℤ)
     (hdeg : ∀ c : Φ.Ray → ℤ, B (R c) (R a) = ∑ l, c (s l) * x l)
@@ -127,6 +130,7 @@ private theorem coneCharacter_prefix (a : Φ.Ray → ℤ) (x : ι → ℤ)
     exact sub_eq_iff_eq_add.mp hstep |>.trans (add_comm _ _)
 
 include hu in
+omit [Infinite K] in
 open Classical in
 private theorem toric_square_eq_sum_det (x : ι → ℤ) (a : Φ.Ray → ℤ)
     (hdeg : ∀ c : Φ.Ray → ℤ, B (R c) (R a) = ∑ l, c (s l) * x l) :
@@ -156,6 +160,7 @@ omit [SmoothOfRelativeDimension 2 ((Φ.finiteFanScheme K) ↘ Spec (CommRingCat.
 local notation "Surface" =>
   SmoothOfRelativeDimension 2 ((Φ.finiteFanScheme K) ↘ Spec (CommRingCat.of K))
 
+omit [Infinite K] in
 include hu in
 open Classical in
 /-- The norm in an internal blowup marking is the negative sum of the squared exceptional

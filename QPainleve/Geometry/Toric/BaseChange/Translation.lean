@@ -82,7 +82,7 @@ private theorem translateBy_one : Φ.translateBy R (1 : Chars) = 𝟙 (Φ.finite
   have h : (twist[(1 : Chars), σ]).toAlgHom = AlgHom.id R _ := by
     apply AddMonoidAlgebra.algHom_ext
     · intro m
-      simp [AddMonoidAlgebra.charTwist_single]
+      simp
     · exact Subsingleton.elim _ _
   rw [h]
   simp

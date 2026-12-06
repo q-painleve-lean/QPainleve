@@ -9,8 +9,13 @@ public import QPainleve.AlgebraicGeometry.Modules.Differentials.Canonical
 public import QPainleve.Geometry.Toric.Fan.ProjectiveSpace.Boundary
 
 import QPainleve.AlgebraicGeometry.CartierDivisor.Support
-import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Integral
-import QPainleve.AlgebraicGeometry.IdealSheaf.Integral
+import Mathlib.AlgebraicGeometry.FunctionField
+import Mathlib.AlgebraicGeometry.Noetherian
+import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Basic
+import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.GenericPoint
+import Mathlib.AlgebraicGeometry.IdealSheaf.Subscheme
+import TauCeti.AlgebraicGeometry.IdealSheaf.GenericPoint
+import TauCeti.AlgebraicGeometry.IdealSheaf.Stalk
 import QPainleve.AlgebraicGeometry.Morphisms.Smooth.Factorial
 import QPainleve.AlgebraicGeometry.Modules.Differentials.Restriction
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Integral
@@ -22,6 +27,8 @@ import TauCeti.AlgebraicGeometry.IdealSheaf.Product
 import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
 import TauCeti.AlgebraicGeometry.Morphisms.Smooth.Regular
 import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.Proper
+
+import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Stalk
 
 /-!
 # The anticanonical boundary of the toric projective plane

@@ -10,8 +10,13 @@ public import QPainleve.Geometry.Toric.Fan.Boundary.StrictTransform
 public import QPainleve.Geometry.Toric.Fan.InternalBlowup
 public import QPainleve.Geometry.Toric.Fan.Picard.StrictTransform
 
-import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Integral
-import QPainleve.AlgebraicGeometry.IdealSheaf.Integral
+import Mathlib.AlgebraicGeometry.FunctionField
+import Mathlib.AlgebraicGeometry.Noetherian
+import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Basic
+import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.GenericPoint
+import Mathlib.AlgebraicGeometry.IdealSheaf.Subscheme
+import TauCeti.AlgebraicGeometry.IdealSheaf.GenericPoint
+import TauCeti.AlgebraicGeometry.IdealSheaf.Stalk
 import QPainleve.AlgebraicGeometry.Morphisms.Smooth.Factorial
 import QPainleve.LinearAlgebra.Dual.Cokernel
 

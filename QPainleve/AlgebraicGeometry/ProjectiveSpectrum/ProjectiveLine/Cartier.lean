@@ -12,7 +12,10 @@ public import TauCeti.AlgebraicGeometry.LineBundle.Functoriality
 public import TauCeti.AlgebraicGeometry.LineBundle.ProjectiveLine.Basic
 
 import QPainleve.AlgebraicGeometry.IntersectionNumber.ClosedPoint
-import QPainleve.AlgebraicGeometry.RationalPoint
+import Mathlib.AlgebraicGeometry.Morphisms.FiniteType
+import Mathlib.FieldTheory.IsAlgClosed.Basic
+import TauCeti.AlgebraicGeometry.RationalPoint.AlgClosed
+import TauCeti.AlgebraicGeometry.ResidueDegree
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.TensorProduct
 
 /-!

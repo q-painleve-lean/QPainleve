@@ -6,10 +6,12 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.AlgebraicGeometry.IdealSheaf.Functorial
+public import QPainleve.Geometry.Toric.BaseChange.Boundary.Subdivision
 public import QPainleve.Geometry.Toric.Fan.Boundary.InternalCenter
 public import QPainleve.Geometry.Toric.Fan.Boundary.Ideal
 public import QPainleve.Geometry.Toric.Fan.Subdivision.FunctionField
 public import TauCeti.AlgebraicGeometry.Blowup.StrictTransform.Basic
+public import TauCeti.AlgebraicGeometry.Morphisms.IsoLocus
 
 import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Reduced
 import QPainleve.AlgebraicGeometry.IdealSheaf.Restriction
@@ -17,6 +19,7 @@ import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus
 import QPainleve.AlgebraicGeometry.Morphisms.Pullback.IsoLocus
 import QPainleve.AlgebraicGeometry.Scheme.FunctionField
 import QPainleve.Geometry.Toric.BaseChange.FiniteType
+import QPainleve.Geometry.Toric.BaseChange.Subfan
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 import TauCeti.AlgebraicGeometry.WeilDivisor.Scheme.Order
 import TauCeti.RingTheory.LocalRing.Basic
@@ -49,15 +52,6 @@ section Boundary
 variable {N : Type u} {V : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {Φ Ψ : Fan i} (h : Φ.IsSubdivision Ψ)
   (hΦ : Nonempty Φ.cones) (hΨ : Nonempty Ψ.cones)
-
-/-- An isomorphism over a subdivision morphism identifies the reduced inverse image
-of the original boundary with the boundary of the subdivision. -/
-theorem radical_comap_toricBoundaryIdeal_of_iso {Y : Scheme.{u}}
-    (f : Y ⟶ (Ψ.finiteFanScheme k)) (e : (Φ.finiteFanScheme k) ≅ Y)
-    (he : e.hom ≫ f = (h.toFanHom.finiteFanSchemeHom k)) :
-    (((Ψ.toricBoundaryIdeal k hΨ).comap f).radical).comap e.hom = Φ.toricBoundaryIdeal k hΦ := by
-  rw [← radical_comap_of_isOpenImmersion, ← comap_comp, he,
-    h.radical_comap_toricBoundaryIdeal k hΦ hΨ]
 
 /-- The subdivision morphism restricted to the reduced toric boundaries. -/
 noncomputable def boundaryMap :

@@ -9,7 +9,10 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.Ramification
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Colon
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Stalk
 
-import QPainleve.AlgebraicGeometry.Blowup.Order
+import Mathlib.RingTheory.RegularLocalRing.Defs
+import QPainleve.AlgebraicGeometry.IdealSheaf.PointOrder
+import TauCeti.AlgebraicGeometry.Blowup.ExceptionalDivisor
+import TauCeti.AlgebraicGeometry.Blowup.Point.Order
 import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Multiplicity
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.CartierDivisor.Comparison

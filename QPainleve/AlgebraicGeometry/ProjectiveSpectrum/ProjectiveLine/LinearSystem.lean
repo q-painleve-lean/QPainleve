@@ -75,7 +75,9 @@ private theorem isGloballyGenerated_dual_of_projectiveLine
     have ht' : y ∈ ((Scheme.Modules.pullback I.subschemeι).obj L.obj).nonvanishingLocus
         (a.hom.app ⊤ t) := by
       rwa [nonvanishingLocus_hom_app]
-    rw [← hs, nonvanishingLocus_pullbackSectionsLE, top_inf_eq] at ht'
+    change I.subschemeι.pullbackSectionsLE L.obj ⊤ ⊤ (by simp) s = a.hom.app ⊤ t at hs
+    rw [← hs, I.subschemeι.nonvanishingLocus_pullbackSectionsLE (M := L.obj) (by simp) s,
+      top_inf_eq] at ht'
     exact ⟨s, I.subschemeι.mem_preimage.mp ht'⟩
   · obtain ⟨s, hs⟩ := hI.exists_zeroIdeal_eq_dual
     exact ⟨s, (L.mem_nonvanishingLocus_iff_notMem_support_zeroIdeal s x).mpr (hs.symm ▸ hx)⟩

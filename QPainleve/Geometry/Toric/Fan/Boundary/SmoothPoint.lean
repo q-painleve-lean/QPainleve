@@ -52,7 +52,7 @@ theorem exists_internalCenter_eq_ker_fromSpecResidueField
   let := hc.nonempty_cones
   let D := Φ.toricBoundaryIdeal k hc.nonempty_cones
   let s := D.subschemeι ≫ (Φ.finiteFanSchemeToSpec k)
-  have hnodal := Φ.atWorstNodalOfRelativeDimensionOne_boundary k hΦ hc rankTwo
+  have hnodal := Φ.atWorstNodalOfRelativeDimensionOne_toricBoundary k hΦ hc rankTwo
   have := hnodal.syntomic
   have : IsReduced D.subscheme := by
     dsimp only [D]
@@ -92,7 +92,7 @@ theorem existsUnique_internalCenter_of_mem_boundary_of_not_isNode
   let : Nonempty Φ.cones := hc.nonempty_cones
   let D := Φ.toricBoundaryIdeal k hc.nonempty_cones
   have hn' : AtWorstNodalOfRelativeDimensionOne (D.subschemeι ≫ f) :=
-    Φ.atWorstNodalOfRelativeDimensionOne_boundary k hΦ hc rankTwo
+    Φ.atWorstNodalOfRelativeDimensionOne_toricBoundary k hΦ hc rankTwo
   have : IsReduced D.subscheme := by
     dsimp only [D]
     infer_instance

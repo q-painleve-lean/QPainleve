@@ -147,7 +147,7 @@ private theorem ord_mutation_of_subdivision {Ω : Fan i} (h : Ω.IsSubdivision �
       sub.functionFieldMap (e.hom a) = m a := by
     simp [e]
   let q : K(Ω.mutationFan b hv hpos hopp) ≃ₐ[k₀] K(Φ) :=
-    AlgEquiv.ofRingEquiv (f := e.commRingCatIsoToRingEquiv) fun z ↦
+    AlgEquiv.ofCommutes e.commRingCatIsoToRingEquiv fun z ↦
       sub.functionFieldMap.hom.injective <| by
         calc
           sub.functionFieldMap (e.hom (algebraMap k₀ _ z)) =
@@ -403,12 +403,15 @@ theorem exists_toric_boundary_valuation_transport {B C : SkewExchangeMatrix ι}
       rw [Function.Embedding.trans_apply, ho', ho, tropical_map_cons_apply]
     · obtain ⟨q, hq, hqeval⟩ := hfield
       obtain ⟨r, hr, hreval⟩ := hfield'
-      refine ⟨fun c ↦ (r center(c,w)).trans (q c), ?_, fun c ↦ ?_⟩
-      · intro c ρ a
-        rw [AlgEquiv.trans_apply, hq, hr, Function.Embedding.trans_apply]
       let : Nonempty Φ.cones := hc.nonempty_cones
       let : Nonempty Ω.cones := hΩc.nonempty_cones
       let : Nonempty Ψ.cones := hΨc.nonempty_cones
+      let : Algebra k₀ K(Φ) := Scheme.functionFieldBaseAlgebra k₀ _
+      let : Algebra k₀ K(Ω) := Scheme.functionFieldBaseAlgebra k₀ _
+      let : Algebra k₀ K(Ψ) := Scheme.functionFieldBaseAlgebra k₀ _
+      refine ⟨fun c ↦ (r center(c,w)).trans (q c), ?_, fun c ↦ ?_⟩
+      · intro c ρ a
+        rw [AlgEquiv.trans_apply, hq, hr, Function.Embedding.trans_apply]
       obtain ⟨l, hl, hl'⟩ := hqeval c
       obtain ⟨m, hm, hm'⟩ := hreval center(c,w)
       have hmatch : l ≫ (w.xRationalMap k₀).toPartialMap.hom =

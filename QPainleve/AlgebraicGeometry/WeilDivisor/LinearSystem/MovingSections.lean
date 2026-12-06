@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.CartierDivisor.SectionDivision
 public import QPainleve.AlgebraicGeometry.WeilDivisor.IdealSheaf
-public import QPainleve.AlgebraicGeometry.WeilDivisor.LinearSystem.FixedPart
+public import TauCeti.AlgebraicGeometry.WeilDivisor.LinearSystem.FixedPart
 
 /-!
 # Sections of the moving part of a linear system
@@ -86,19 +86,18 @@ theorem exists_sections_movingPart
     let hS : ∀ E ∈ S, 0 ≤ E := fun _ ⟨i, hi⟩ ↦ hi ▸
       (Scheme.CartierDivisor.isEffective_iff_toWeilDivisor_nonneg _).mp
         (L.isEffective_zeroDivisor (hs i))
-    let hn := Set.range_nonempty (f := D)
-    let F : SchemeWeilDivisor X := WeilDivisor.fixedPart S hn hS
-    let hI := F.isEffectiveCartier_idealSheaf (WeilDivisor.fixedPart_nonneg hn hS)
+    let F : SchemeWeilDivisor X := WeilDivisor.fixedPart S hS
+    let hI := F.isEffectiveCartier_idealSheaf (WeilDivisor.fixedPart_nonneg hS)
     let M := hI.toInvertibleSheaf.tensorProduct L
     ∃ (t : ι → Γ(M.obj, ⊤)) (ht : ∀ i, t i ≠ 0),
       (∀ i, (L.idealTwistInclusion hI).app ⊤ (t i) = s i) ∧
         Set.range (fun i ↦ (M.zeroDivisor (ht i)).toWeilDivisor) =
-          WeilDivisor.movingPart S hn hS := by
-  intro D S hS hn F hI M
-  have hFD (i : ι) : F ≤ D i := (WeilDivisor.isGLB_fixedPart hn hS).1 (Set.mem_range_self i)
+          WeilDivisor.movingPart S hS := by
+  intro D S hS F hI M
+  have hFD (i : ι) : F ≤ D i := WeilDivisor.fixedPart_le hS (Set.mem_range_self i)
   choose t ht hs' hD using fun i ↦
     exists_idealTwist_section_toWeilDivisor_eq_sub L (hs i) F
-      (WeilDivisor.fixedPart_nonneg hn hS) (hFD i)
+      (WeilDivisor.fixedPart_nonneg hS) (hFD i)
   refine ⟨t, ht, hs', ?_⟩
   have h (i : ι) : (M.zeroDivisor (ht i)).toWeilDivisor = D i - F := hD i
   ext E

@@ -9,8 +9,13 @@ public import QPainleve.AlgebraicGeometry.Blowup.Exceptional.Class
 public import QPainleve.Geometry.Toric.BaseChange.Boundary.Basic
 public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Global
 
-import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Integral
-import QPainleve.AlgebraicGeometry.IdealSheaf.Integral
+import Mathlib.AlgebraicGeometry.FunctionField
+import Mathlib.AlgebraicGeometry.Noetherian
+import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Basic
+import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.GenericPoint
+import Mathlib.AlgebraicGeometry.IdealSheaf.Subscheme
+import TauCeti.AlgebraicGeometry.IdealSheaf.GenericPoint
+import TauCeti.AlgebraicGeometry.IdealSheaf.Stalk
 import QPainleve.Geometry.Toric.BaseChange.Point.Blowup.Basic
 
 /-!
@@ -111,7 +116,7 @@ private theorem finiteFanSchemeHom_rayBoundaryChartPoint_starSubdivisionAlong
   let hσ := Φ.isToricCone σ.property
   rw [← iSup_rayChartIdeal_eq_ker_facePointAlgebraHom k Φ.lattice hσ
     (isRegular_iff.1 hΦ _ σ.property) hfull]
-  refine iSup_le fun t ↦ (rayChartIdeal_le_iff Φ.lattice hσ t k _).mpr fun m hm ↦ ?_
+  refine iSup_le fun t ↦ (rayChartIdeal_le_iff Φ.lattice hσ k t _).mpr fun m hm ↦ ?_
   rw [PrimeSpectrum.comap_asIdeal, Ideal.mem_comap]
   let m' := dualSemigroupMap (Ψ).lattice Φ.lattice (F).toFanHom.latticeMap
     (F).toFanHom.realMap (F).toFanHom.map_lattice hmaps m

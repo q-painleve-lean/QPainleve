@@ -65,7 +65,7 @@ theorem IsEffectiveCartier.comap_ker_of_projective_sections [IsIntegral X]
   obtain ⟨e, he⟩ := M.obj.exists_iso_pullbackTwistingSheaf_toProjectiveSpace f v hv
   have hterms (i : ι') : N.zeroIdeal (t i) * E ≤ F := by
     let T : InvertibleSheaf (ℙ[k,ι]) := ⟨Proj.twistingSheaf _ 1, inferInstance⟩
-    let s := Proj.polynomialCoordinateSection (R := k) (a i)
+    let s := Proj.polynomialCoordinateSection (R := k) ⊤ (a i)
     have heq : (T.zeroIdeal s).comap g = M.zeroIdeal (v (a i)) := by
       rw [← T.zeroIdeal_pullbackSections g s, ← he (a i)]
       exact (((InvertibleSheaf.pullback g).obj T).zeroIdeal_hom_app e _).symm

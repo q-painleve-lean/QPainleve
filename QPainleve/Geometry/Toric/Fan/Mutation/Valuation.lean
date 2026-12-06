@@ -104,7 +104,7 @@ private theorem ord_mutationComplementPullback_character (hΦ : Φ.IsRegular) (�
     [ne_eq, mutationChartCharacter_eq_zero_iff] using hv
   obtain ⟨hne, ho⟩ := Φ.ord_rayBoundaryChartPoint_one_add_mul_character K hΦ ρ c c.ne_zero
     (by simpa only [mutationChartCharacter_false] using hm)
-  have ha := ((Group.isUnit (ofAdd a)).map (Φ.functionFieldCharacter K)).ne_zero
+  have ha := (Φ.functionFieldCharacter K (ofAdd a)).ne_zero
   rw [mutationComplementPullback_character, Scheme.ord_mul ha (zpow_ne_zero _ hne),
     Scheme.ord_zpow, ord_rayBoundaryChartPoint_character K, ho,
     mutationFanRayEquiv_primitiveGenerator, map_add, map_zsmul]

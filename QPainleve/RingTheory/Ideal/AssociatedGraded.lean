@@ -8,7 +8,6 @@ module
 public import TauCeti.RingTheory.Ideal.AssociatedGraded
 
 public import TauCeti.RingTheory.GradedAlgebra.DirectSum
-public import TauCeti.RingTheory.Ideal.AssociatedGraded
 
 /-!
 # Associated graded rings of ideals

@@ -432,7 +432,7 @@ is canonically isomorphic to the corresponding thickening of the original fiber.
 def localizedFiberThickeningIso
     (hp : IsClosed ({p} : Set Y)) (hE : (Y.fromSpecResidueField p).ker.comap f = E)
     (n : ℕ) : pullback g (q n) ≅ (E ^ (n + 1)).subscheme := by
-  have hI := comap_ker_residue_pullback_snd_fromSpecStalk f hp hE
+  have hI := hE ▸ comap_ker_residue_pullback_snd_fromSpecStalk f hp
   have hker : RingHom.ker (Y.residue p).hom = maximalIdeal Aₚ := IsLocalRing.ker_residue
   rw [Hom.ker_Spec_map, hker] at hI
   let J := E ^ (n + 1)

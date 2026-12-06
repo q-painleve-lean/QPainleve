@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import TauCeti.AlgebraicGeometry.Modules.Pushforward.Unit
 public import TauCeti.AlgebraicGeometry.VectorBundle.OpenCover
 
 import QPainleve.AlgebraicGeometry.Modules.Pushforward.BaseChange
@@ -32,16 +33,6 @@ open Scheme.Modules
 universe u
 
 variable {X Y : Scheme.{u}} (f : X ⟶ Y)
-
-/-- A morphism that preserves regular functions over every open identifies the structure
-sheaf of the base with the direct image of the structure sheaf of the source. -/
-theorem isIso_unitToPushforwardObjUnit_of_isIso_app (hf : ∀ U, IsIso (f.app U)) :
-    IsIso (SheafOfModules.unitToPushforwardObjUnit f.toRingCatSheafHom) := by
-  apply Hom.isIso_iff_isIso_app.mpr
-  intro U
-  let := hf U
-  exact (ConcreteCategory.isIso_iff_bijective _).mpr
-    (ConcreteCategory.bijective_of_isIso (f.app U))
 
 private theorem isIso_unit_app_unit_of_isIso_app (hf : ∀ U, IsIso (f.app U)) :
     IsIso ((pullbackPushforwardAdjunction f).unit.app (𝟙_ Y.Modules)) := by

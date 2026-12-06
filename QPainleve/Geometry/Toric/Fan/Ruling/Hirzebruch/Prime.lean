@@ -14,7 +14,8 @@ import Mathlib.AlgebraicGeometry.AlgClosed.Basic
 import QPainleve.AlgebraicGeometry.CartierDivisor.Support
 import QPainleve.AlgebraicGeometry.Chow.EffectiveClass
 import QPainleve.AlgebraicGeometry.Cohomology.Projective
-import QPainleve.AlgebraicGeometry.Curves.Morphism
+import TauCeti.AlgebraicGeometry.Curves.Basic
+import TauCeti.AlgebraicGeometry.Curves.Morphism
 import QPainleve.AlgebraicGeometry.IntersectionNumber.CurveImage
 import QPainleve.AlgebraicGeometry.LineBundle.Ample
 import QPainleve.AlgebraicGeometry.WeilDivisor.Basic

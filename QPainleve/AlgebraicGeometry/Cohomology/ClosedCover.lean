@@ -5,7 +5,10 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Cohomology.AmpleCriterion
+public import TauCeti.AlgebraicGeometry.Cohomology.ClosedCover
+public import QPainleve.AlgebraicGeometry.LineBundle.Ample
+public import TauCeti.AlgebraicGeometry.Cohomology.Ample
+public import TauCeti.AlgebraicGeometry.Cohomology.Basic
 public import QPainleve.AlgebraicGeometry.Cohomology.SerreVanishing
 
 import TauCeti.AlgebraicGeometry.IdealSheaf.Sequence
@@ -73,52 +76,14 @@ private theorem eventually_subsingleton_cohomology_tensorPow_pushforward
   let e₃ : pull.obj M.obj ⊗ G ≅ (P' ⊗ G) ⊗ (TauCeti.tensorPow L' n).obj :=
     whiskerRightIso e₂ G ≪≫ (α_ _ _ _) ≪≫
       whiskerLeftIso P' (β_ (TauCeti.tensorPow L' n).obj G) ≪≫ (α_ _ _ _).symm
+  let E := (InvertibleSheaf.toFiniteLocallyFree X).obj M
+  have : IsIso (i.tensorPushforwardHom M.obj G) := by
+    change IsIso (i.tensorPushforwardHom E.obj G)
+    exact i.isIso_tensorPushforwardHom E G
   let eH := (cohomologyFunctor X q).mapIso
       (asIso (i.tensorPushforwardHom M.obj G) ≪≫ push.mapIso e₃) ≪≫
     cohomologyPushforwardIso i ((P' ⊗ G) ⊗ (TauCeti.tensorPow L' n).obj) q
   exact eH.addCommGroupIsoToAddEquiv.toEquiv.subsingleton_congr.mpr (h q hq)
-
-include f in
-/-- Suppose that an ideal sheaf is annihilated by a product of ideal sheaves.
-If a line bundle is ample on each of the closed subschemes defined by the
-factors, its high tensor powers, even after a fixed line-bundle twist, kill
-the positive cohomology of the original ideal sheaf. -/
-theorem eventually_subsingleton_cohomology_tensorPow_ideal_of_mul_prod_eq_bot
-    (L P : InvertibleSheaf X) (I : X.IdealSheafData) (l : List X.IdealSheafData)
-    (hl : I * l.prod = ⊥)
-    (hL : ∀ J ∈ l, (LineBundleClass.pullback J.subschemeι (LineBundleClass.mk L)).IsAmple) :
-    ∀ᶠ n : ℕ in atTop, ∀ q : ℕ, 0 < q →
-      Subsingleton (Cohomology ((P.tensorProduct (TauCeti.tensorPow L n)).obj ⊗ I.sheaf) q) := by
-  have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
-  induction l generalizing I with
-  | nil =>
-    simp only [List.prod_nil, mul_one] at hl
-    subst I
-    exact Eventually.of_forall fun n q _ ↦ AddCommGrpCat.subsingleton_of_isZero
-      (((cohomologyFunctor X q).map_isZero)
-        ((tensorLeft (P.tensorProduct (TauCeti.tensorPow L n)).obj).map_isZero
-          (isZero_sheaf_bot (X := X))))
-  | cons J l ih =>
-    have hprod : (I * J) * l.prod = ⊥ := by
-      simpa only [List.prod_cons, mul_assoc] using hl
-    let j := sheafHomOfLE _ (mul_le_of_le_one_right' (a := I) (b := J) le_top)
-    let Q := cokernel j
-    let i := J.subschemeι
-    let G := (Scheme.Modules.pullback i).obj Q
-    have : I.sheaf.IsFiniteType := I.isFiniteType_sheaf
-    have : Q.IsFiniteType := isFiniteType_of_epi (cokernel.π j)
-    have hIso := isIso_unit_app_cokernel_sheafHomOfLE_mul I J
-    let e : Q ≅ (pushforward i).obj G :=
-      asIso ((pullbackPushforwardAdjunction i).unit.app Q)
-    filter_upwards [ih (I * J) hprod (fun K hK ↦ hL K (List.mem_cons_of_mem _ hK)),
-      f.eventually_subsingleton_cohomology_tensorPow_pushforward i G L P
-        (hL J List.mem_cons_self)] with n h₁ h₃ q hq
-    let M := (P.tensorProduct (TauCeti.tensorPow L n)).obj
-    have hS := shortExact_map_tensorLeft M (TauCeti.cokernelSequence_shortExact j)
-    have hQ : Subsingleton (Cohomology (M ⊗ Q) q) :=
-      ((cohomologyFunctor X q).mapIso (whiskerLeftIso M e)).addCommGroupIsoToAddEquiv
-        |>.toEquiv.subsingleton_congr.mpr (h₃ q hq)
-    exact TauCeti.AlgebraicGeometry.Scheme.Modules.subsingleton_cohomology_X₂ hS q (h₁ q hq) hQ
 
 end AlgebraicGeometry.Scheme.Hom
 
@@ -157,37 +122,5 @@ theorem isAmple_iff_of_closedCover (f : X ⟶ Spec (.of R)) [IsProper f]
   apply Eventually.exists (f := atTop)
   filter_upwards [this, eventually_gt_atTop (0 : ℕ)] with n hvan hn
   exact ⟨hn, hvan 1 Nat.one_pos⟩
-
-/-- A line bundle on a projective scheme over a Noetherian ring is ample precisely
-when it is ample on every irreducible component with the reduced structure.
-This applies to reducible and nonreduced schemes. -/
-theorem isAmple_iff_restrict_irreducibleComponents [X.Over (Spec (.of R))]
-    [X.IsProjectiveOver R] (a : LineBundleClass X) :
-    a.IsAmple ↔ ∀ C : irreducibleComponents X,
-      (pullback (vanishingIdeal (⟨C.val, isClosed_of_mem_irreducibleComponents _ C.property⟩ :
-        Closeds X)).subschemeι a).IsAmple := by
-  classical
-  let f := X ↘ Spec (.of R)
-  obtain ⟨A, hA⟩ := X.exists_isAmple_of_isProjectiveOver R
-  have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
-  have := hA.compactSpace
-  have : IsNoetherian X := {}
-  let J (C : irreducibleComponents X) : X.IdealSheafData :=
-    vanishingIdeal ⟨C.val, isClosed_of_mem_irreducibleComponents _ C.property⟩
-  let : Fintype (irreducibleComponents X) :=
-    NoetherianSpace.finite_irreducibleComponents.fintype
-  let l := (Finset.univ.toList.map J : List X.IdealSheafData)
-  have hl (C : irreducibleComponents X) : J C ∈ l := by simp [l]
-  have hcover (x : X) : ∃ I ∈ l, x ∈ I.support := by
-    let C : irreducibleComponents X := ⟨irreducibleComponent x,
-      irreducibleComponent_mem_irreducibleComponents x⟩
-    refine ⟨J C, hl C, ?_⟩
-    dsimp only [J]
-    rw [← SetLike.mem_coe, coe_support_vanishingIdeal]
-    exact mem_irreducibleComponent
-  rw [isAmple_iff_of_closedCover f hA l hcover]
-  exact ⟨fun h C ↦ h (J C) (hl C), fun h I hi ↦ by
-    obtain ⟨C, _, rfl⟩ := List.mem_map.mp hi
-    exact h C⟩
 
 end TauCeti.AlgebraicGeometry.LineBundleClass

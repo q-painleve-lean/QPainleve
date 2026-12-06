@@ -59,7 +59,8 @@ theorem isIso_app_toBase (U : X.Opens) : IsIso (T.toBase.app U) := by
     have := isRegularLocalRing_stalk_of_smooth (R.toBase ≫ f) p
     rw [Scheme.Hom.comp_app]
     exact IsIso.comp_isIso' ih
-      (Scheme.IdealSheafData.isIso_app_pointBlowup hp (hdim p hp) (R.toBase ⁻¹ᵁ U))
+      (Scheme.IdealSheafData.isIso_app_blowupToBase_vanishingIdeal_closure_singleton hp
+        (hdim p hp) (R.toBase ⁻¹ᵁ U))
 
 private theorem isContraction_toBase : IsContraction T.toBase := by
   have : Smooth f := SmoothOfRelativeDimension.smooth 2 f

@@ -192,7 +192,7 @@ theorem exists_nodal_resolution_of_toric_change_of_boundary_comap_eq [IsAlgClose
       (Ξ.toricBoundaryIdeal k₀ inferInstance).subschemeι ≫ s[Ξ] := by
     rw [reassoc_of% hd, ← hfOver, reassoc_of% he, WithBoundary.boundaryι_toBase_assoc,
       H.toFanHom.finiteFanSchemeHom_comp_finiteFanSchemeToSpec k₀]
-  have hNΞ := Ξ.atWorstNodalOfRelativeDimensionOne_boundary k₀ hΞ (H.isComplete_iff.mpr hcΦ) hN
+  have hNΞ := Ξ.atWorstNodalOfRelativeDimensionOne_toricBoundary k₀ hΞ (H.isComplete_iff.mpr hcΦ) hN
   have hND := hNΞ.comp_of_etale d.inv
   rw [← hdOver, Iso.inv_hom_id_assoc] at hND
   let : SmoothOfRelativeDimension 2 s(X[Φ]) :=

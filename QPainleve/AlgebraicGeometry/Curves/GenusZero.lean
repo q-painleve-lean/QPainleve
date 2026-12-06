@@ -36,18 +36,13 @@ universe u
 variable {k : Type u} [Field k] [IsAlgClosed k] {C : Scheme.{u}}
   [C.Over (Spec (.of k))] [C.IsCurveOver k]
 
-/-- A proper integral curve of arithmetic genus zero over an algebraically closed field
-is regular, since normalization cannot lower its genus. -/
-theorem isRegular_of_genus_eq_zero_of_isAlgClosed (hC : C.genus k = 0) : IsRegular C :=
-  C.isRegular_of_genus_eq_zero hC
-
 /-- Over an algebraically closed field, a proper integral curve has arithmetic genus zero
 exactly when it is isomorphic to the projective line over the field. -/
 theorem genus_eq_zero_iff_exists_iso_projectiveLine :
     C.genus k = 0 ↔ ∃ e : C ≅ projectiveLine k, e.hom.IsOver (Spec (.of k)) := by
   constructor
   · intro h
-    have : IsRegular C := isRegular_of_genus_eq_zero_of_isAlgClosed h
+    have : IsRegular C := C.isRegular_of_genus_eq_zero h
     have : IsNoetherian C := IsCurveOver.isNoetherian k C
     have (x : CodimensionOnePoint C) : IsDiscreteValuationRing (C.presheaf.stalk (x : C)) :=
       inferInstance

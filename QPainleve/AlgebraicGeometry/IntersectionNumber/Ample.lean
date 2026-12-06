@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import TauCeti.AlgebraicGeometry.IntersectionNumber.Ample
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Sections.TwistingSheaf
 public import TauCeti.AlgebraicGeometry.Curves.Basic
 public import TauCeti.AlgebraicGeometry.IntersectionNumber.Basic
@@ -34,34 +35,6 @@ open TauCeti.AlgebraicGeometry
 universe u
 
 namespace AlgebraicGeometry.Scheme.Hom
-
-/-- A proper morphism is finite if the pullback of a line-bundle class has positive
-degree on every integral closed curve. -/
-theorem isFinite_of_intersectionNumber_pullback_pos
-    {k : Type u} [Field k] {X Y : Scheme.{u}} [X.Over (Spec (.of k))]
-    [IsProper (X ↘ Spec (.of k))] [CompactSpace Y] (f : X ⟶ Y) [IsProper f]
-    (a : LineBundleClass Y)
-    (ha : ∀ {C : Scheme.{u}} [C.Over (Spec (.of k))] [C.IsCurveOver k]
-      (i : C ⟶ X) [IsClosedImmersion i], C ↘ Spec (.of k) = i ≫ X ↘ Spec (.of k) →
-        0 < LineBundleClass.intersectionNumber k i (LineBundleClass.pullback f a)) :
-    IsFinite f := by
-  by_contra hfin
-  obtain ⟨y, hy, C, i, hi, hC, hdim⟩ := f.exists_closed_curve_in_fiber_of_not_isFinite hfin
-  have : IsClosedImmersion (Y.fromSpecResidueField y) :=
-    isClosed_singleton_iff_isClosedImmersion.mp hy
-  have : IsClosedImmersion (f.fiberι y) :=
-    inferInstanceAs (IsClosedImmersion (pullback.fst f (Y.fromSpecResidueField y)))
-  let j := i ≫ f.fiberι y
-  let : C.Over (Spec (.of k)) := ⟨j ≫ X ↘ Spec (.of k)⟩
-  have : C.IsCurveOver k := Scheme.isCurveOver_iff.mpr
-    ⟨hC, inferInstanceAs (IsProper (j ≫ X ↘ Spec (.of k))), hdim⟩
-  have hp := ha j rfl
-  rw [LineBundleClass.intersectionNumber_pullback] at hp
-  exact hp.ne' (LineBundleClass.intersectionNumber_eq_zero_of_eq_comp k _
-    (i ≫ f.fiberToSpecResidueField y) (Y.fromSpecResidueField y)
-    (by simp only [j, Category.assoc, f.fiber_fac y])
-    (t := IsLocalRing.closedPoint (Y.residueField y))
-    (fun z ↦ (Subsingleton.elim z _) ▸ specializes_rfl) _)
 
 end AlgebraicGeometry.Scheme.Hom
 
@@ -102,7 +75,8 @@ theorem exists_finite_toProjectiveSpace_of_intersectionNumber_pos
       eqToIso (InvertibleSheaf.pullback_obj_obj p H) ≪≫ e⟩
   refine ⟨p, hcomp, p.isFinite_of_intersectionNumber_pullback_pos (k := k)
     (LineBundleClass.mk H) ?_, hclass⟩
-  intro C _ _ i _ hi
+  intro C _ _ _ i _ hi hdim
+  have : C.IsCurveOver k := ⟨hdim⟩
   rw [hclass]
   exact hpos i hi
 
@@ -125,7 +99,7 @@ theorem exists_finite_to_projectivePlane
   have hcover := hglob.iSup_nonvanishingLocus_basis_eq_top b
   refine L.exists_finite_toProjectiveSpace_of_intersectionNumber_pos b hcover ?_
   intro C _ _ i _ _
-  exact hA.intersectionNumber_pos i
+  exact hA.intersectionNumber_pos (k := k) i (Scheme.IsCurveOver.topologicalKrullDim_eq_one k)
 
 /-- A globally generated line bundle on a proper scheme over a field is ample if
 its intersection number with every integral closed curve is positive. -/

@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import TauCeti.AlgebraicGeometry.Blowup.Ample
 public import QPainleve.AlgebraicGeometry.Blowup.Projective.TwistedIdeal
 import TauCeti.AlgebraicGeometry.IdealSheaf.Sequence
 import QPainleve.AlgebraicGeometry.LineBundle.Ample
@@ -35,37 +36,14 @@ attribute [local instance] MvPolynomial.gradedAlgebra
 variable {X : Scheme.{u}} (I : X.IdealSheafData) (R : Type u) [CommRing R]
   [X.Over (Spec (.of R))] [X.IsProjectiveOver R]
 
-/-- The blowup of a projective scheme in an ideal sheaf of finite type is projective
-over the original coefficient ring. -/
-theorem isProjectiveOver_blowup [I.sheaf.IsFiniteType] :
-    let : I.blowup.Over (Spec (.of R)) := ⟨I.blowupToBase ≫ (X ↘ Spec (.of R))⟩
-    I.blowup.IsProjectiveOver R := by
-  obtain ⟨ι, hι, j, hj, hjR⟩ := X.exists_isClosedImmersion_polynomial_of_isProjectiveOver R
-  let j' := j ≫ Proj.polynomialProjectiveEmbedding R ι
-  have : IsAffineHom j' :=
-    inferInstanceAs (IsAffineHom (j ≫ Proj.polynomialProjectiveEmbedding R ι))
-  have : Module.Finite R (ι →₀ R) := Module.Finite.finsupp
-  let 𝒜 := homogeneousSubmodule R (ι →₀ R)
-  let H : InvertibleSheaf (Proj 𝒜) := ⟨Proj.twistingSheaf 𝒜 1, inferInstance⟩
-  have hH : (LineBundleClass.mk H).IsAmple :=
-    TauCeti.SymmetricAlgebra.isAmple_twistingSheaf R (ι →₀ R) Nat.one_pos
-  let L := (InvertibleSheaf.pullback j').obj H
-  have hL : (LineBundleClass.mk L).IsAmple := LineBundleClass.pullback_mk j' H ▸
-    hH.pullback j'
-  have hgen := Scheme.Modules.eventually_exists_generatingSections_tensor_tensorPow_of_isAmple
-    I.sheaf L hL
-  obtain ⟨n, G, hG⟩ := hgen.exists
-  have : Finite G.I := hG.finite
-  obtain ⟨m, hm, hclosed⟩ := I.exists_blowupToProjectiveSpace_of_generatingSections
-    (X ↘ Spec (.of R)) (TauCeti.tensorPow L n) G
-  exact I.isProjectiveOver_blowup_of_closed_graph _ j hjR m hm hclosed
-
 /-- Over a Noetherian coefficient ring, every blowup of a projective scheme is projective. -/
 theorem isProjectiveOver_blowup_of_isNoetherianRing [IsNoetherianRing R] :
     let : I.blowup.Over (Spec (.of R)) := ⟨I.blowupToBase ≫ (X ↘ Spec (.of R))⟩
     I.blowup.IsProjectiveOver R := by
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian (X ↘ Spec (.of R))
-  have : I.sheaf.IsFiniteType := I.isFiniteType_sheaf
+  let : I.blowup.Over (Spec (.of R)) := ⟨I.blowupToBase ≫ (X ↘ Spec (.of R))⟩
+  let : I.blowupToBase.IsOver (Spec (.of R)) := ⟨rfl⟩
+  let : IsProper I.blowupToBase := I.isProper_blowupToBase_of_isLocallyNoetherian
   exact I.isProjectiveOver_blowup R
 
 end AlgebraicGeometry.Scheme.IdealSheafData

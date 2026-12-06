@@ -167,8 +167,10 @@ theorem toWeilDivisor_characterRuling_coordinateFiber (hΦ : Φ.IsRegular) :
       by_contra hnot
       exact hx (by rwa [Φ.range_rayBoundaryChartPoint (R := K) hΦ σ.property])
     have hσ : m[k] ∈ dualSemigroup Φ.lattice σ.val := by simp [σ]
+    have hzero : (x.val : Φ.finiteFanScheme K) ∈ Set.range (Φ.zeroConeChartι K) := by
+      rwa [Φ.zeroConeChartι_def K σ.property]
     rw [coeff_toWeilDivisor_coordinateFiber_of_nonneg_chart K Φ m h hm k σ hσ x hx',
-      Φ.ord_functionFieldCharacter_eq_zero_of_mem_range_zeroChart K m[k] hx']
+      Φ.ord_functionFieldCharacter_eq_zero_of_mem_range_zeroChart K m[k] hzero]
 
 end CoordinateFiber
 

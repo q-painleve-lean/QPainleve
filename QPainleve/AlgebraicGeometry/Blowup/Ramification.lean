@@ -18,7 +18,6 @@ import TauCeti.AlgebraicGeometry.Blowup.ExceptionalDivisor
 import TauCeti.AlgebraicGeometry.Blowup.Restriction
 import TauCeti.AlgebraicGeometry.IdealSheaf.Comap
 import TauCeti.AlgebraicGeometry.IdealSheaf.Locality
-import TauCeti.AlgebraicGeometry.Modules.Differentials.Quasicoherent
 import TauCeti.AlgebraicGeometry.Modules.FinitePresentation.Instances
 import TauCeti.AlgebraicGeometry.Modules.FiniteType
 import TauCeti.AlgebraicGeometry.Morphisms.Smooth.Regular
@@ -68,7 +67,7 @@ private theorem ramification_comap_chartOfSpanPair {U : X.Opens} (hU : IsAffineO
   rw [ramificationIdealSheaf_comap_of_isOpenImmersion R I.blowupToBase ⟨U, hU⟩ _ hj,
     AdjoinRoot.fittingIdeal_kaehlerDifferential_zero, comap_comp,
     I.comap_blowupChart_comap_blowupToBase,
-    toSpecCoeff_reesAlgebra,
+    ← affineBlowupExceptionalIdeal_def,
     QPainleve.affineBlowupExceptionalIdeal_comap_chartOfSpanPair]
   rw [derivative_sub, derivative_C_mul, derivative_X, mul_one, derivative_C, sub_zero]
   rfl

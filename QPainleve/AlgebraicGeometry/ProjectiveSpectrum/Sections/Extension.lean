@@ -52,7 +52,7 @@ private theorem exists_projective_morphism_with_cartier_twist
           (hI.toInvertibleSheaf.tensorProduct L).obj,
         ∀ j, (L.idealTwistInclusion hI).app ⊤
           (e.hom.app ⊤ (g.pullbackSections (Proj.twistingSheaf 𝒜 1) ⊤
-            (Proj.polynomialCoordinateSection j))) = s j := by
+            (Proj.polynomialCoordinateSection ⊤ j))) = s j := by
   obtain ⟨t, ht, hcover⟩ := L.exists_idealTwist_sections_of_cartier_base_ideal s hI
   let K := hI.toInvertibleSheaf.tensorProduct L
   obtain ⟨x, hx⟩ := hi.nonempty
@@ -102,7 +102,7 @@ theorem exists_iso_pullbackTwistingSheaf_of_cartier_base_ideal
         (hI.toInvertibleSheaf.tensorProduct L).obj,
       ∀ j, (L.idealTwistInclusion hI).app ⊤
         (e.hom.app ⊤ (g.pullbackSections (Proj.twistingSheaf 𝒜 1) ⊤
-          (Proj.polynomialCoordinateSection j))) = s j := by
+          (Proj.polynomialCoordinateSection ⊤ j))) = s j := by
   obtain ⟨g', -, hg', he⟩ := L.exists_projective_morphism_with_cartier_twist f s i hi hI
   let : (Proj 𝒜).IsSeparated := Scheme.IsSeparated.of_isSeparated (Proj.toSpecCoeff 𝒜)
   have h : g = g' := Scheme.Hom.toRationalMap_injective (hg.trans hg'.symm)

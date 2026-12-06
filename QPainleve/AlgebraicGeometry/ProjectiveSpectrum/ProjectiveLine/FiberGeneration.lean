@@ -84,7 +84,7 @@ private theorem exists_twist_section_of_cartier_fiber (f : X ⟶ Y) (L : Inverti
   obtain ⟨s, hs⟩ := hn (ri.hom.app ⊤ t)
   have hz : i z ∈ M.obj.nonvanishingLocus s := by
     rw [← Scheme.Modules.nonvanishingLocus_hom_app ri, ← hs,
-      Scheme.Modules.nonvanishingLocus_pullbackSectionsLE, top_inf_eq] at ht
+      Scheme.Hom.nonvanishingLocus_pullbackSectionsLE, top_inf_eq] at ht
     exact ht
   let N := (TauCeti.tensorPow K.dual n)
   let Q := L.tensorProduct ((InvertibleSheaf.pullback f).obj N)

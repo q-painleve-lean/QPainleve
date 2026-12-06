@@ -44,7 +44,9 @@ theorem exists_eq_ofPoint_of_classIntersectionNumber_eq_one
       classIntersectionForm_apply, toMul_ofMul] using h
   have hf {E : SchemeWeilDivisor X} (hE : 0 ≤ E) (hne : E ≠ 0) : 0 < f E :=
     (classIntersectionForm_apply k hX.le _ _).symm ▸
-      classIntersectionNumber_weilToLineBundleClassHom_pos_of_isAmple k hX ha hE hne
+      by
+        rw [classIntersectionNumber_comm]
+        exact classIntersectionNumber_weilToLineBundleClassHom_pos_of_isAmple k hX hE hne ha
   have hne : D ≠ 0 := by
     intro he
     simp [he] at hD₁

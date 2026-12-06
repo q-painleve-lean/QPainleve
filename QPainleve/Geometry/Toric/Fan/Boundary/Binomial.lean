@@ -40,7 +40,7 @@ theorem IsRegularCone.rayChartPoint_mem_basicOpen_binomial {σ : PointedCone ℝ
   intro hf
   rw [hreg.rayChartPoint_asIdeal] at hf
   classical
-  have hcoeff := (mem_rayChartIdeal_iff hi hσ ρ A _).mp hf 0 (by simp)
+  have hcoeff := (mem_rayChartIdeal_iff hi hσ A ρ _).mp hf 0 (by simp)
   exact ha (by simpa [hm, Finsupp.single_apply] using hcoeff)
 
 namespace Fan
@@ -111,10 +111,10 @@ theorem ord_rayBoundaryChartPoint_one_add_mul_character (hΦ : Φ.IsRegular) (ρ
     have ho := Φ.ord_add_mul_character_nonneg A hΦ ρ hc 1 (neg_ne_zero.mpr hm)
       (by simpa using hneg.le)
     rw [map_one, one_mul] at ho
-    let f := Φ.functionFieldCharacter A (ofAdd m)
-    have hf : f ≠ 0 := ((Group.isUnit (ofAdd m)).map (Φ.functionFieldCharacter A)).ne_zero
+    let f : (Φ.finiteFanScheme A).functionField := Φ.functionFieldCharacter A (ofAdd m)
+    have hf : f ≠ 0 := (Φ.functionFieldCharacter A (ofAdd m)).ne_zero
     have heq : 1 + C c * f = f * (C c + Φ.functionFieldCharacter A (ofAdd (-m))) := by
-      rw [ofAdd_neg, map_inv]
+      rw [ofAdd_neg, map_inv, Units.val_inv_eq_inv_val]
       change 1 + C c * f = f * (C c + f⁻¹)
       rw [mul_add, mul_inv_cancel₀ hf, mul_comm (C c), add_comm]
     have hg : C c + Φ.functionFieldCharacter A (ofAdd (-m)) ≠ 0 :=

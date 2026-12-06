@@ -174,8 +174,10 @@ theorem IsSubdivision.comp_mutationChartEvaluation {Ψ : Fan l}
     Scheme.RationalMap.comp_assoc]
   refine congrArg (f.toRationalMap.comp ·) ?_
   apply Scheme.Hom.rationalMap_compHom_injective incl
-  simpa only [incl, ← Scheme.RationalMap.comp_compHom, mutationChartEvaluation_compHom] using
-    h.comp_xEvaluation k b s c
+  dsimp only
+  rw [Scheme.RationalMap.comp_compHom, mutationChartEvaluation_compHom,
+    mutationChartEvaluation_compHom]
+  exact h.comp_xEvaluation k b s c
 
 end SchemeEvaluation
 
@@ -390,7 +392,7 @@ theorem mutationBlowupIso_xEvaluation {W : Scheme} [IsIntegral W]
   have := (s p).isModification_mutationSourceBlowupToBase k b hOpposite c[p]
   have := (s p).isModification_mutationTargetBlowupToBase k b hOpposite c[p]
   have h := Φ.mutationBlowupIso_mutationChartEvaluation k b s p c hOpposite f
-  rw [← mutationChartEvaluation_compHom k (p := p), Scheme.RationalMap.comp_compHom, h]
+  rw [← mutationChartEvaluation_compHom k (p := p), ← Scheme.RationalMap.comp_compHom, h]
 
 /-- Fixed-center evaluations descend through the modifications in a mutation
 contraction square. On the base the X-mutation equality uses the localized
@@ -426,7 +428,7 @@ theorem exists_xEvaluation_of_mutation_contraction {X X' W : Scheme}
   apply Scheme.RationalMap.comp_left_injective q.toRationalMap
   dsimp only
   simp only [← Scheme.RationalMap.comp_assoc, Scheme.RationalMap.comp_toRationalMap,
-    Scheme.Hom.toRationalMap_compHom, Scheme.RationalMap.comp_compHom, ha, ha']
+    Scheme.Hom.toRationalMap_compHom, ← Scheme.RationalMap.comp_compHom, ha, ha']
   exact Φ.mutationBlowupIso_xEvaluation k b s p c hOpposite f
 
 end Pivot

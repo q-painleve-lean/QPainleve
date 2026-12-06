@@ -44,8 +44,8 @@ theorem pullback_map_eq_zero_iff_exists_comp_tensorIdealInclusion
       ∃ a : M ⟶ N.obj ⊗ I.sheaf, b = a ≫ I.tensorIdealInclusion N.obj := by
   let S := (ShortComplex.mk _ _ I.sheafι_toPushforwardSubscheme).map (tensorLeft N.obj)
   have hS : S.ShortExact := I.shortExact_tensor_toPushforwardSubscheme N.obj
-  have hIso := I.isIso_tensorPushforwardSubschemeHom
-    ((InvertibleSheaf.toFiniteLocallyFree _).obj N)
+  have hIso : IsIso (I.tensorPushforwardSubschemeHom N.obj) :=
+    I.isIso_tensorPushforwardSubschemeHom ((InvertibleSheaf.toFiniteLocallyFree _).obj N)
   have hunit : b ≫ (pullbackPushforwardAdjunction I.subschemeι).unit.app N.obj =
       (b ≫ (ρ_ N.obj).inv ≫ S.g) ≫ I.tensorPushforwardSubschemeHom N.obj := by
     rw [← I.tensorPushforwardSubschemeHom_unit N.obj]

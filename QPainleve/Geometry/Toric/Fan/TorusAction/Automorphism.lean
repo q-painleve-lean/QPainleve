@@ -10,7 +10,10 @@ public import QPainleve.Geometry.Toric.Fan.TorusAction.InternalBlowup
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Automorphism
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Component
-import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Integral
+import Mathlib.AlgebraicGeometry.FunctionField
+import Mathlib.AlgebraicGeometry.Noetherian
+import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Basic
+import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.GenericPoint
 import QPainleve.Geometry.Toric.CharacterTorus.CenterAlignment
 import QPainleve.Geometry.Toric.Fan.Boundary.Automorphism
 import QPainleve.Geometry.Toric.Fan.Picard.Translation

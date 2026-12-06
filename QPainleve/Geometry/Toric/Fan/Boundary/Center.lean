@@ -107,7 +107,7 @@ theorem comap_ker_binomialCenter_rayChart (hdim : Module.finrank ℤ N = 2)
     (ρ.binomialCenter k hdim hm hprim c).ker.comap (Φ.affineChartι k ρ.toCone) =
       ofIdealTop ((
         rayChartIdeal Φ.lattice (Φ.isToricCone ρ.toCone.property)
-          (Ray.toToricRay Φ ρ ρ.toCone le_rfl) k ⊔
+          k (Ray.toToricRay Φ ρ ρ.toCone le_rfl) ⊔
         Ideal.span {1 + algebraMap k R (c : k) * single (ρ.chartCharacter hm) 1}).map
           (Scheme.ΓSpecIso (.of R)).inv.hom) := by
   let j := Φ.affineChartι k ρ.toCone

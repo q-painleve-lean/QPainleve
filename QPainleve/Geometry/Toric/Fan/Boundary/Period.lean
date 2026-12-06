@@ -15,6 +15,8 @@ import QPainleve.AlgebraicGeometry.Modules.Clopen
 import QPainleve.AlgebraicGeometry.Modules.Pullback.Unit
 import QPainleve.Geometry.Toric.Fan.Boundary.DualGraph
 
+import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Stalk
+
 /-!
 # Period of a binomial center ratio
 

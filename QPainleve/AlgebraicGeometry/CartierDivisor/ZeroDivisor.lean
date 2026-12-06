@@ -6,6 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.CartierDivisor.IdealSheaf
+public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.ZeroLocus
+public import TauCeti.AlgebraicGeometry.LineBundle.BaseIdeal.Basic
 public import TauCeti.AlgebraicGeometry.LineBundle.NonvanishingLocus
 
 import QPainleve.AlgebraicGeometry.IdealSheaf.Image
@@ -100,25 +102,21 @@ lemma dualSectionEquiv_comp_globalSectionsSmul
         Subsingleton.elim ((⊤ : X.Opens).leTop.op) (𝟙 _), X.presheaf.map_id]
       rfl
 
-/-- The ideal sheaf of the zero scheme of a section, obtained by evaluation on the dual. -/
-def zeroIdeal (s : Γ(L.obj, ⊤)) : X.IdealSheafData :=
-  (L.dualSectionEquiv.symm s).imageIdealSheaf
+/-- The ideal sheaf of the zero scheme of a section. -/
+abbrev zeroIdeal (s : Γ(L.obj, ⊤)) : X.IdealSheafData :=
+  L.zeroIdealSheaf s
 
-/-- The zero ideal of the section corresponding to a functional is its image ideal. -/
-@[simp]
-theorem zeroIdeal_dualSectionEquiv (φ : (dual L).obj ⟶ 𝟙_ X.Modules) :
-    L.zeroIdeal (L.dualSectionEquiv φ) = φ.imageIdealSheaf := by
-  rw [zeroIdeal, Equiv.symm_apply_apply]
-
-/-- The zero scheme is defined by the zero ideal exactly when the section is zero. -/
-@[simp]
-theorem zeroIdeal_eq_bot_iff (s : Γ(L.obj, ⊤)) : L.zeroIdeal s = ⊥ ↔ s = 0 := by
-  rw [zeroIdeal, Hom.imageIdealSheaf_eq_bot_iff, Equiv.symm_apply_eq, dualSectionEquiv_zero]
-
-/-- The zero ideal agrees with the image of evaluation on the internal Hom dual. -/
+/-- On the internal Hom dual, the zero ideal is the image of its evaluation functional. -/
 theorem zeroIdeal_eq_imageIdealSheaf_evaluation (s : Γ(L.obj, ⊤)) :
     L.zeroIdeal s =
       ((dualHomUnitEquiv L.obj).symm (L.obj.unitHomEquivTop.symm s)).imageIdealSheaf := by
+  ext U a
+  rw [Hom.imageIdealSheaf_ideal, L.zeroIdealSheaf_ideal]
+
+/-- The zero ideal is also the image of evaluation on the bundled dual. -/
+theorem zeroIdeal_eq_bundled_dual_image (s : Γ(L.obj, ⊤)) :
+    L.zeroIdeal s = (L.dualSectionEquiv.symm s).imageIdealSheaf := by
+  rw [L.zeroIdeal_eq_imageIdealSheaf_evaluation s]
   let e : (dual L).obj ≅ (ihom L.obj).obj (𝟙_ X.Modules) := eqToIso (dual_obj L)
   let φ := L.dualSectionEquiv.symm s
   have hφ : e.inv ≫ φ = (dualHomUnitEquiv L.obj).symm (L.obj.unitHomEquivTop.symm s) := by
@@ -128,50 +126,31 @@ theorem zeroIdeal_eq_imageIdealSheaf_evaluation (s : Γ(L.obj, ⊤)) :
       ((L.obj.unitHomEquivTop.apply_symm_apply s).symm.trans
         (congrArg L.obj.unitHomEquivTop ((dualHomUnitEquiv L.obj).apply_symm_apply _).symm)))
   rw [← hφ]
-  exact (φ.imageIdealSheaf_comp_iso e.symm).symm
+  exact φ.imageIdealSheaf_comp_iso e.symm
+
+/-- The zero ideal of the section corresponding to a functional is its image ideal. -/
+@[simp]
+theorem zeroIdeal_dualSectionEquiv (φ : (dual L).obj ⟶ 𝟙_ X.Modules) :
+    L.zeroIdeal (L.dualSectionEquiv φ) = φ.imageIdealSheaf := by
+  rw [L.zeroIdeal_eq_bundled_dual_image, Equiv.symm_apply_apply]
+
+/-- The zero scheme is defined by the zero ideal exactly when the section is zero. -/
+@[simp]
+theorem zeroIdeal_eq_bot_iff (s : Γ(L.obj, ⊤)) : L.zeroIdeal s = ⊥ ↔ s = 0 :=
+  L.zeroIdealSheaf_eq_bot_iff s
 
 /-- The nonvanishing locus of a section is the complement of the support of its zero ideal. -/
 theorem mem_nonvanishingLocus_iff_notMem_support_zeroIdeal (s : Γ(L.obj, ⊤)) (x : X) :
-    x ∈ Scheme.Modules.nonvanishingLocus L.obj s ↔ x ∉ (L.zeroIdeal s).support := by
-  let f := X.fromSpecResidueField x
-  let E := (toFiniteLocallyFree X).obj L
-  let K : InvertibleSheaf (Spec (X.residueField x)) :=
-    ⟨(Scheme.Modules.pullback f).obj L.obj, inferInstance⟩
-  let η := genericPoint (Spec (X.residueField x))
-  have hi : f η = x := X.fromSpecResidueField_apply x η
-  have hmem : η ∈ Scheme.Modules.nonvanishingLocus
-      ((Scheme.Modules.pullback f).obj L.obj) (f.pullbackSections L.obj ⊤ s) ↔
-      x ∈ Scheme.Modules.nonvanishingLocus L.obj s := by
-    rw [Scheme.Modules.nonvanishingLocus_pullbackSections, Scheme.Hom.mem_preimage, hi]
-  have : Nonempty (f ⁻¹ᵁ (⊤ : X.Opens)) := ⟨⟨η, by simp⟩⟩
-  have hzero := E.mem_support_imageIdealSheaf_evaluation_section_iff s x
-  rw [L.zeroIdeal_eq_imageIdealSheaf_evaluation]
-  exact hmem.symm.trans ((K.genericPoint_mem_nonvanishingLocus_iff _).trans (not_congr hzero).symm)
+    x ∈ Scheme.Modules.nonvanishingLocus L.obj s ↔ x ∉ (L.zeroIdeal s).support :=
+  (L.notMem_support_zeroIdealSheaf_iff s x).symm
 
-/-- The nonvanishing opens of a family of sections cover the scheme exactly when the sum
-of their zero ideals is the unit ideal. -/
+/-- The nonvanishing loci cover exactly when the sum of the zero ideals is the unit ideal. -/
 theorem iSup_nonvanishingLocus_eq_top_iff {ι : Type*} (s : ι → Γ(L.obj, ⊤)) :
     (⨆ i, Scheme.Modules.nonvanishingLocus L.obj (s i)) = ⊤ ↔
       (⨆ i, L.zeroIdeal (s i)) = ⊤ := by
-  rw [← Scheme.IdealSheafData.support_eq_bot_iff, Scheme.IdealSheafData.support_iSup]
-  classical
-  constructor
-  · intro h
-    apply bot_unique
-    intro x hx
-    have hx' : x ∈ (⨆ i, Scheme.Modules.nonvanishingLocus L.obj (s i)) := h.ge (Opens.mem_top x)
-    obtain ⟨i, hi⟩ := Opens.mem_iSup.mp hx'
-    exact ((L.mem_nonvanishingLocus_iff_notMem_support_zeroIdeal _ _).mp hi
-      (Closeds.mem_iInf.mp hx i)).elim
-  · intro h
-    apply top_unique
-    intro x _
-    apply Opens.mem_iSup.mpr
-    by_contra! hx
-    have hx' := Closeds.mem_iInf.mpr fun i ↦
-      not_not.mp ((L.mem_nonvanishingLocus_iff_notMem_support_zeroIdeal (s i) x).not.mp (hx i))
-    rw [h] at hx'
-    exact hx'
+  have hbase : L.baseIdeal s = ⨆ i, L.zeroIdeal (s i) := by
+    exact eq_of_forall_ge_iff fun J ↦ (L.baseIdeal_le_iff s J).trans iSup_le_iff.symm
+  rw [← hbase, L.baseIdeal_eq_top_iff]
 
 /-- The zero section cuts out the entire scheme. -/
 @[simp]
@@ -182,7 +161,8 @@ theorem zeroIdeal_zero : L.zeroIdeal 0 = ⊥ :=
 @[simp]
 lemma zeroIdeal_ideal (s : Γ(L.obj, ⊤)) (U : X.affineOpens) :
     (L.zeroIdeal s).ideal U = (L.dualSectionEquiv.symm s).imageIdeal U :=
-  Hom.imageIdealSheaf_ideal _ _
+  (congrArg (fun I : X.IdealSheafData ↦ I.ideal U)
+    (L.zeroIdeal_eq_bundled_dual_image s)).trans (Hom.imageIdealSheaf_ideal _ _)
 
 /-- Transporting a section through an isomorphism of line bundles preserves its zero ideal. -/
 @[simp]
@@ -215,7 +195,7 @@ theorem zeroIdeal_hom_app {K : InvertibleSheaf X} (e : L.obj ≅ K.obj) (s : Γ(
           (L.dualSectionEquiv.apply_symm_apply s)))
   have hφ : K.dualSectionEquiv.symm (e.hom.app ⊤ s) = d'.hom ≫ φ :=
     (K.dualSectionEquiv.symm_apply_eq).mpr hsection.symm
-  rw [zeroIdeal, zeroIdeal, hφ]
+  rw [K.zeroIdeal_eq_bundled_dual_image, L.zeroIdeal_eq_bundled_dual_image, hφ]
   exact φ.imageIdealSheaf_comp_iso d'
 
 variable [IsIntegral X]
@@ -231,8 +211,7 @@ lemma dualSectionEquiv_symm_mono {s : Γ(L.obj, ⊤)} (hs : s ≠ 0) :
 /-- The zero ideal of a nonzero section is effective Cartier. -/
 theorem isEffectiveCartier_zeroIdeal {s : Γ(L.obj, ⊤)} (hs : s ≠ 0) :
     (L.zeroIdeal s).IsEffectiveCartier :=
-  letI := L.dualSectionEquiv_symm_mono hs
-  (dual L).isEffectiveCartier_imageIdealSheaf _
+  L.isEffectiveCartier_zeroIdealSheaf hs
 
 /-- The effective Cartier divisor cut out by a nonzero section. -/
 def zeroDivisor {s : Γ(L.obj, ⊤)} (hs : s ≠ 0) : Scheme.CartierDivisor X :=
@@ -262,10 +241,9 @@ theorem zeroDivisor_hom_app {K : InvertibleSheaf X} (e : L.obj ≅ K.obj)
 @[simp]
 lemma toLineBundleClass_zeroDivisor {s : Γ(L.obj, ⊤)} (hs : s ≠ 0) :
     (L.zeroDivisor hs).toLineBundleClass = LineBundleClass.mk L := by
-  have := L.dualSectionEquiv_symm_mono hs
   rw [zeroDivisor, Scheme.IdealSheafData.IsEffectiveCartier.toLineBundleClass_toCartierDivisor]
-  exact (congrArg Inv.inv ((dual L).mk_toInvertibleSheaf_imageIdealSheaf _)).trans
-    (by rw [← LineBundleClass.inv_mk, inv_inv])
+  change (LineBundleClass.mk (L.isEffectiveCartier_zeroIdealSheaf hs).toInvertibleSheaf)⁻¹ = _
+  rw [L.mk_toInvertibleSheaf_zeroIdealSheaf hs, inv_inv]
 
 /-- The divisor bundle dual to the zero ideal of a nonzero section has the class of
 the bundle of which it is a section. -/
@@ -281,7 +259,7 @@ theorem mk_dual_toInvertibleSheaf_zeroIdeal {s : Γ(L.obj, ⊤)} (hs : s ≠ 0) 
 theorem zeroDivisor_eq_iff_exists_smul {s t : Γ(L.obj, ⊤)} (hs : s ≠ 0) (ht : t ≠ 0) :
     L.zeroDivisor hs = L.zeroDivisor ht ↔ ∃ a : Γ(X, ⊤)ˣ, (a : Γ(X, ⊤)) • t = s := by
   rw [zeroDivisor, zeroDivisor, Scheme.IdealSheafData.IsEffectiveCartier.toCartierDivisor_eq_iff,
-    zeroIdeal, zeroIdeal]
+    L.zeroIdeal_eq_bundled_dual_image s, L.zeroIdeal_eq_bundled_dual_image t]
   let φ := L.dualSectionEquiv.symm s
   let ψ := L.dualSectionEquiv.symm t
   have : Mono φ := L.dualSectionEquiv_symm_mono hs
@@ -332,9 +310,8 @@ theorem exists_zeroDivisor_eq {D : Scheme.CartierDivisor X} (hD : D.IsEffective)
     hφne (L.dualSectionEquiv.injective (h.trans L.dualSectionEquiv_zero.symm))
   refine ⟨s, hs, ?_⟩
   rw [← hD.toCartierDivisor_idealSheaf, zeroDivisor,
-    Scheme.IdealSheafData.IsEffectiveCartier.toCartierDivisor_eq_iff, zeroIdeal,
-    Equiv.symm_apply_apply]
-  exact hφ
+    Scheme.IdealSheafData.IsEffectiveCartier.toCartierDivisor_eq_iff]
+  exact (L.zeroIdeal_dualSectionEquiv φ).trans hφ
 
 end
 

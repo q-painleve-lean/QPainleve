@@ -85,7 +85,7 @@ theorem exists_toric_internal_factorization_of_poleIdeal
   have hdim : Module.finrank ℤ N = 2 := (Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)
   obtain ⟨m, c, ht, -⟩ := hT.exists_orderedFactorization_of_totalTransform_le_ramification
     (Φ.isEffectiveCartier_boundaryIdeal k hΦ hc hdim) hle
-    (Φ.atWorstNodalOfRelativeDimensionOne_boundary k hΦ hc hdim)
+    (Φ.atWorstNodalOfRelativeDimensionOne_toricBoundary k hΦ hc hdim)
   obtain ⟨Ψ, hΨ, H, ρ, u, g, a, hbase, hboundary, ha, hcenter⟩ :=
     Φ.exists_toric_internal_factorization k b hΦ hc ht
   refine ⟨m, c, ht, Ψ, hΨ, H, ρ, u, g ≪≫ e.symm, a, ?_, ?_, ha, hcenter⟩

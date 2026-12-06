@@ -54,12 +54,13 @@ theorem isGloballyGenerated_tensorProduct_of_isAffine_zeroIdeal (M B : Invertibl
     let e : (Scheme.Modules.pullback i).obj N.obj ≅ P.obj :=
       eqToIso (pullback_obj_obj i N).symm
     obtain ⟨v, hv⟩ := I.surjective_pullbackSectionsLE_of_subsingleton_cohomology_one
-    ((InvertibleSheaf.toFiniteLocallyFree _).obj N) hvan
+      ((InvertibleSheaf.toFiniteLocallyFree _).obj N) hvan
       (e.symm.hom.app ⊤ t)
+    change i.pullbackSectionsLE N.obj ⊤ ⊤ (by simp) v = e.symm.hom.app ⊤ t at hv
     refine ⟨v, ?_⟩
     rw [← hy]
-    rw [← nonvanishingLocus_hom_app e.symm, ← hv,
-      nonvanishingLocus_pullbackSectionsLE, top_inf_eq] at ht
+    rw [← nonvanishingLocus_hom_app e.symm, ← hv] at ht
+    rw [i.nonvanishingLocus_pullbackSectionsLE (M := N.obj) (by simp) v, top_inf_eq] at ht
     exact i.mem_preimage.mp ht
   · obtain ⟨t, ht⟩ := isGloballyGenerated_iff.mp hB x
     refine ⟨(M.tensorProductObjIso B).symm.hom.app ⊤ (tmulRight M.obj t s), ?_⟩

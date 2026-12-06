@@ -61,8 +61,8 @@ private def rayBoundaryFunctionFieldEquiv :
     (projectiveLine k).functionField ≃ₐ[k] (D).subscheme.functionField :=
   let eP := (asIso (t).functionFieldMap).commRingCatIsoToRingEquiv
   let eD := (asIso (j).functionFieldMap).commRingCatIsoToRingEquiv
-  (AlgEquiv.ofRingEquiv (f := eP) ((t).functionFieldMap_algebraMap k)).trans
-    (AlgEquiv.ofRingEquiv (f := eD) ((j).functionFieldMap_algebraMap k)).symm
+  (AlgEquiv.ofCommutes eP ((t).functionFieldMap_algebraMap k)).trans
+    (AlgEquiv.ofCommutes eD ((j).functionFieldMap_algebraMap k)).symm
 
 variable [hproper : IsProper ((Φ.rayDivisorIdeal k hΦ ρ).subscheme ↘ Spec (.of k))]
 
@@ -98,7 +98,7 @@ theorem Ray.orbitToComponent_comp_boundaryIsoProjectiveLine :
   rw [Scheme.Hom.functionFieldMap_comp, CommRingCat.comp_apply]
   simp only [Ray.boundaryIsoProjectiveLine, Scheme.functionFieldMap_isoProjectiveLine_hom,
     AlgEquiv.trans_apply, AlgEquiv.symm_apply_apply, rayBoundaryFunctionFieldEquiv]
-  let e := AlgEquiv.ofRingEquiv (f := (asIso (j).functionFieldMap).commRingCatIsoToRingEquiv)
+  let e := AlgEquiv.ofCommutes (asIso (j).functionFieldMap).commRingCatIsoToRingEquiv
     ((j).functionFieldMap_algebraMap k)
   exact e.apply_symm_apply _
 

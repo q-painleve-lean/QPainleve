@@ -32,7 +32,7 @@ variable {N N' : Type} {V V' : Type*} [AddCommGroup N] [AddCommGroup N']
 
 namespace Fan
 
-variable (k : Type) [Field k] [Infinite k] {n : ℕ}
+variable (k : Type) [Field k] {n : ℕ}
 
 private theorem map_primitiveGenerator_of_selfIntersection_eq
     [NeZero n]

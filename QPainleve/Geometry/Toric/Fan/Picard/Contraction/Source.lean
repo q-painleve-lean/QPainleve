@@ -147,7 +147,7 @@ theorem exists_toric_contraction_of_root_free_presentation
       let M := Fan.internalBlowupTower k b s c
       let H := Fan.isClosedPointTower_internalBlowupTower k b s c
       let : LocallyOfFinitePresentation (I.subschemeι ≫ Φ.finiteFanSchemeToSpec k) :=
-        (Φ.atWorstNodalOfRelativeDimensionOne_boundary k hΦ hc rankTwo).syntomic
+        (Φ.atWorstNodalOfRelativeDimensionOne_toricBoundary k hΦ hc rankTwo).syntomic
           |>.locallyOfFinitePresentation
       ∃ a : Y ≅ M.1,
         a.hom ≫ M.2.toTower.toBase ≫ Φ.finiteFanSchemeToSpec k = T.toBase ≫ g(X) ∧
@@ -165,7 +165,7 @@ theorem exists_toric_contraction_of_root_free_presentation
   let : Smooth g(X) := SmoothOfRelativeDimension.smooth 2 _
   let : IsIntegral X := hRat.isIntegral_of_smooth
   let : LocallyOfFinitePresentation (I.subschemeι ≫ Φ.finiteFanSchemeToSpec k) :=
-    (Φ.atWorstNodalOfRelativeDimensionOne_boundary k hΦ hc rankTwo).syntomic
+    (Φ.atWorstNodalOfRelativeDimensionOne_toricBoundary k hΦ hc rankTwo).syntomic
       |>.locallyOfFinitePresentation
   have hrootX : RootFree(X, D) := by
     rw [← Chow.exists_realPrimeDivisorClass_self_eq_neg_two_iff k hD hcan]

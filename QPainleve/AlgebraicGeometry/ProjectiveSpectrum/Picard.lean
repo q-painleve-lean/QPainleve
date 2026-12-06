@@ -5,12 +5,19 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.Picard
+
 public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Invertible
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Chart
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.SymmetricAlgebra
 
-import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Integral
-import QPainleve.AlgebraicGeometry.IdealSheaf.Integral
+import Mathlib.AlgebraicGeometry.FunctionField
+import Mathlib.AlgebraicGeometry.Noetherian
+import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Basic
+import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.GenericPoint
+import Mathlib.AlgebraicGeometry.IdealSheaf.Subscheme
+import TauCeti.AlgebraicGeometry.IdealSheaf.GenericPoint
+import TauCeti.AlgebraicGeometry.IdealSheaf.Stalk
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Chart.Sections
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Integral
 import TauCeti.AlgebraicGeometry.CartierDivisor.Excision
@@ -419,78 +426,23 @@ open AlgebraicGeometry AlgebraicGeometry.Proj LineBundleClass
 
 attribute [local instance] MvPolynomial.gradedAlgebra
 
-variable {k M : Type u} [Field k] [AddCommMonoid M] [Module k M] {n : ℕ}
+variable {k M : Type u} [Field k] [AddCommGroup M] [Module k M] {n : ℕ}
 
 local notation "𝒮" => TauCeti.SymmetricAlgebra.homogeneousSubmodule k M
 
-private theorem mk_symmetricAlgebraTwistingBundle_eq_zpow (m : ℤ) :
-    LineBundleClass.mk (symmetricAlgebraTwistingBundle k M m) =
-      LineBundleClass.mk (symmetricAlgebraTwistingBundle k M 1) ^ m :=
-  lineBundleClass_twistingSheaf_eq_zpow (SymmetricAlgebra.ι k M)
-    (TauCeti.SymmetricAlgebra.ι_mem_homogeneousSubmodule k M)
-    (TauCeti.SymmetricAlgebra.iSup_basicOpen_ι_eq_top k M id (by simp)) m
-
-private theorem exists_zpow_symmetricAlgebraTwistingBundle (b : Basis (Fin (n + 2)) k M)
-    (a : LineBundleClass (Proj 𝒮)) :
-    ∃ m : ℤ, LineBundleClass.mk (symmetricAlgebraTwistingBundle k M 1) ^ m = a := by
-  let e := pullbackEquiv (polynomialProjIso b)
-  obtain ⟨m, hm⟩ := exists_zpow_polynomialTwistingBundle (e a)
-  refine ⟨m, e.injective ?_⟩
-  have hb := b.pullback_mk_symmetricAlgebraTwistingBundle 1
-    (polynomialTwistingBundle (k := k) (n := n + 1) 1)
-    (polynomialTwistingBundle_obj (k := k) (n := n + 1) 1)
-  rw [map_zpow, pullbackEquiv_apply, hb]
-  exact hm
-
-private theorem mk_symmetricAlgebraTwistingBundle_ne_one_of_neg
-    (b : Basis (Fin (n + 2)) k M) {m : ℤ} (hm : m < 0) :
-    LineBundleClass.mk (symmetricAlgebraTwistingBundle k M m) ≠ 1 := by
-  intro h
-  obtain ⟨e⟩ := mk_eq_one_iff.mp h
-  have : Nontrivial M := ⟨⟨b 0, 0, b.ne_zero 0⟩⟩
-  have : Module.Free k M := Module.Free.of_basis b
-  have : IsIntegral (Proj 𝒮) := inferInstance
-  have : Nonempty (⊤ : (Proj 𝒮).Opens) := ⟨⟨genericPoint (Proj 𝒮), trivial⟩⟩
-  have : Subsingleton Γ((symmetricAlgebraTwistingBundle k M m).obj, ⊤) := by
-    rw [symmetricAlgebraTwistingBundle_obj]
-    exact ⟨fun s t ↦ (TauCeti.SymmetricAlgebra.twistingSheaf_top_eq_zero_of_neg hm b s).trans
-      (TauCeti.SymmetricAlgebra.twistingSheaf_top_eq_zero_of_neg hm b t).symm⟩
-  let e' := ((Scheme.Modules.toPresheaf (Proj 𝒮)).mapIso e).app (op ⊤)
-  have hinj : Function.Injective (fun x : Γ(Proj 𝒮, ⊤) ↦
-      (e.inv.app ⊤ x : Γ(twistingSheaf 𝒮 m, ⊤))) :=
-    (ConcreteCategory.bijective_of_isIso e'.inv).injective
-  have he : Subsingleton Γ(Proj 𝒮, ⊤) := hinj.subsingleton
-  exact zero_ne_one (he.elim 0 1)
-
-/-- The Picard group of projective space of positive dimension over a field is the integers.
-The inverse takes `m` to the class of `𝒪(m)`. -/
-def picardTwistEquiv (b : Basis (Fin (n + 2)) k M) :
-    Additive (LineBundleClass (Proj 𝒮)) ≃+ ℤ := by
-  let f : Multiplicative ℤ →* LineBundleClass (Proj 𝒮) :=
-    MonoidHom.mk' (fun m ↦ LineBundleClass.mk (symmetricAlgebraTwistingBundle k M 1) ^ m.toAdd)
-      (fun m l ↦ zpow_add _ m.toAdd l.toAdd)
-  have hf : Function.Injective f := by
-    apply (injective_iff_map_eq_one f).2
-    intro m hm
-    have he : LineBundleClass.mk (symmetricAlgebraTwistingBundle k M 1) ^ m.toAdd = 1 := hm
-    by_contra h
-    have hne : m.toAdd ≠ 0 := h
-    rcases lt_or_gt_of_ne hne with hneg | hpos
-    · exact mk_symmetricAlgebraTwistingBundle_ne_one_of_neg b hneg
-        ((mk_symmetricAlgebraTwistingBundle_eq_zpow _).trans he)
-    · exact mk_symmetricAlgebraTwistingBundle_ne_one_of_neg b (neg_lt_zero.mpr hpos)
-        (by rw [mk_symmetricAlgebraTwistingBundle_eq_zpow, zpow_neg, he, inv_one])
-  have hs : Function.Surjective f := fun a ↦ by
-    obtain ⟨m, hm⟩ := exists_zpow_symmetricAlgebraTwistingBundle b a
-    exact ⟨Multiplicative.ofAdd m, hm⟩
-  exact (MulEquiv.ofBijective f ⟨hf, hs⟩).toAdditive.symm
+/-- The canonical Picard degree for a vector space equipped with a basis of size at least two. -/
+abbrev picardTwistEquiv (b : Basis (Fin (n + 2)) k M) :
+    Additive (LineBundleClass (Proj 𝒮)) ≃+ ℤ :=
+  TauCeti.SymmetricAlgebra.picardTwistEquiv (k := k) (V := M)
+    (by rw [Module.finrank_eq_card_basis b, Fintype.card_fin]; omega)
 
 /-- Under the inverse Picard identification, an integer gives the class of its twist. -/
 @[simp]
 theorem picardTwistEquiv_symm_apply (b : Basis (Fin (n + 2)) k M) (m : ℤ) :
     (b.picardTwistEquiv.symm m).toMul =
       LineBundleClass.mk (symmetricAlgebraTwistingBundle k M m) :=
-  (mk_symmetricAlgebraTwistingBundle_eq_zpow m).symm
+  congrArg Additive.toMul (TauCeti.SymmetricAlgebra.picardTwistEquiv_symm_apply
+    (k := k) (V := M) (by rw [Module.finrank_eq_card_basis b, Fintype.card_fin]; omega) m)
 
 /-- The class of `𝒪(m)` has coordinate `m` in the Picard group. -/
 @[simp]

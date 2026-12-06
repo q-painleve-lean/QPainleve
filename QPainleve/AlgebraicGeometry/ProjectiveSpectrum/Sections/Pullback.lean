@@ -63,9 +63,9 @@ theorem toRationalMap_partialMapToProjectiveSpace_pullback
     rw [PartialMap.comp_domain, hp]
     change (⊤ : X.Opens).ι ''ᵁ (X.topIso.hom ≫ g) ⁻¹ᵁ D[i] = E[i]
     rw [Hom.comp_preimage, topIso_hom, Hom.image_preimage_eq_opensRange_inf,
-      Opens.opensRange_ι, top_inf_eq, nonvanishingLocus_pullbackSectionsLE, top_inf_eq]
+      Opens.opensRange_ι, top_inf_eq, Scheme.Hom.nonvanishingLocus_pullbackSectionsLE, top_inf_eq]
   refine ⟨E[i], hd, hq.ge, hdom.ge, ?_⟩
-  let e := g.resLE D[i] E[i] (by rw [nonvanishingLocus_pullbackSectionsLE, top_inf_eq])
+  let e := g.resLE D[i] E[i] (by rw [Scheme.Hom.nonvanishingLocus_pullbackSectionsLE, top_inf_eq])
   let U := g.toPartialMap.hom ⁻¹ᵁ p.domain
   let V := g.toPartialMap.domain.ι ''ᵁ U
   have hle : E[i] ≤ V := ((PartialMap.comp_domain g.toPartialMap p).symm.trans hdom).ge

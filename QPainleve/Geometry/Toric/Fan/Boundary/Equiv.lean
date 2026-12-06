@@ -211,10 +211,10 @@ private theorem mapsTo_rayCone :
 local notation "F" => mapDomainAlgHom k k (dualSemigroupMap Φ.lattice Ψ.lattice
   e.toFanHom.latticeMap e.toFanHom.realMap e.toFanHom.map_lattice (mapsTo_rayCone e ρ))
 local notation "I" =>
-  rayChartIdeal Φ.lattice (Φ.isToricCone ρ.toCone.property) (ρ.toToricRay Φ ρ.toCone le_rfl) k
+  rayChartIdeal Φ.lattice (Φ.isToricCone ρ.toCone.property) k (ρ.toToricRay Φ ρ.toCone le_rfl)
 local notation "J" =>
   rayChartIdeal Ψ.lattice (Ψ.isToricCone (Subtype.property (Fan.Ray.toCone Ψ (e.rayEquiv ρ))))
-    (Fan.Ray.toToricRay Ψ (e.rayEquiv ρ) (Fan.Ray.toCone Ψ (e.rayEquiv ρ)) le_rfl) k
+    k (Fan.Ray.toToricRay Ψ (e.rayEquiv ρ) (Fan.Ray.toCone Ψ (e.rayEquiv ρ)) le_rfl)
 
 -- Read the equality of ray generic points in the affine chart as an equality of prime ideals.
 private theorem comap_rayChartIdeal (hΦ : Φ.IsRegular) (hΨ : Ψ.IsRegular) :

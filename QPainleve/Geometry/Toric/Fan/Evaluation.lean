@@ -95,7 +95,7 @@ theorem xEval_reindex_swap :
     ext x
     simp
   rw [hchar, ofAdd_neg, map_inv]
-  simp only [MonoidHom.inv_apply, map_units_inv, mul_inv_rev, mul_comm]
+  simp only [MonoidHom.inv_apply, map_units_inv, Units.val_inv_eq_inv_val, mul_inv_rev, mul_comm]
 
 variable (Φ)
 

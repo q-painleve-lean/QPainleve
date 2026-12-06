@@ -71,8 +71,6 @@ theorem rayBoundarySelfIntersection_def (hΦ : Φ.IsRegular) (ρ : Φ.Ray) :
     Φ.rayBoundarySelfIntersection k hΦ ρ = classIntersectionNumber k (Φ.finiteFanScheme k) D D :=
   (rfl)
 
-variable [Infinite k]
-
 section Pairing
 
 variable (Φ) [Nonempty Φ.cones] [decEq : DecidableEq Φ.Ray]

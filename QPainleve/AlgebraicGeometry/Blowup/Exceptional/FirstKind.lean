@@ -5,12 +5,13 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import TauCeti.AlgebraicGeometry.Blowup.Point.ExceptionalCurve
 public import QPainleve.AlgebraicGeometry.Blowup.Exceptional.Fiber
 public import TauCeti.AlgebraicGeometry.Blowup.ExceptionalDivisor
 public import TauCeti.AlgebraicGeometry.IntersectionNumber.ExceptionalCurve.Basic
 public import TauCeti.AlgebraicGeometry.Morphisms.Smooth.RelativeDimension
 import Mathlib.AlgebraicGeometry.AlgClosed.Basic
-import QPainleve.AlgebraicGeometry.Blowup.Exceptional.TwistingSheaf
+import TauCeti.AlgebraicGeometry.Blowup.TwistingSheaf
 import QPainleve.AlgebraicGeometry.Blowup.RegularPair
 import TauCeti.AlgebraicGeometry.Blowup.BaseChange
 import TauCeti.AlgebraicGeometry.Blowup.Pullback
@@ -55,8 +56,8 @@ exceptional ideal restricts to `𝒪(1)`. -/
 def affineBlowupExceptionalPullbackIdealIso
     (hab : IsWeaklyRegular R [a, b]) (hI : Ideal.ofList [a, b] = I) :
     (Scheme.Modules.pullback ((affineBlowupExceptionalIsoProjectiveLine hab hI).inv ≫
-      I.blowupExceptionalIdeal.subschemeι)).obj
-      I.blowupExceptionalIdeal.sheaf ≅
+      (affineBlowupExceptionalIdeal I).subschemeι)).obj
+      (affineBlowupExceptionalIdeal I).sheaf ≅
       Proj.twistingSheaf
         (TauCeti.SymmetricAlgebra.homogeneousSubmodule (R ⧸ I) (Fin 2 → R ⧸ I)) 1 :=
   (Scheme.Modules.pullback _).mapIso (affineBlowupExceptionalIdealIsoTwistingSheaf R I) ≪≫
@@ -78,16 +79,16 @@ def blowupChartPullbackExceptionalIdealIso (J : X.IdealSheafData)
     let I := J.ideal ⟨U, hU⟩
     let S := Γ(X, U) ⧸ I
     (Scheme.Modules.pullback ((affineBlowupExceptionalIsoProjectiveLine hab hJ).inv ≫
-      I.blowupExceptionalIdeal.subschemeι ≫ J.blowupChart hU)).obj
+      (affineBlowupExceptionalIdeal I).subschemeι ≫ J.blowupChart hU)).obj
       (J.comap J.blowupToBase).sheaf ≅
       Proj.twistingSheaf (TauCeti.SymmetricAlgebra.homogeneousSubmodule S (Fin 2 → S)) 1 := by
   dsimp only
   let E := J.comap J.blowupToBase
   let chart := J.blowupChart hU
   let j := (affineBlowupExceptionalIsoProjectiveLine hab hJ).inv ≫
-    ((J.ideal ⟨U, hU⟩).blowupExceptionalIdeal).subschemeι
-  have hE : E.comap chart = (J.ideal ⟨U, hU⟩).blowupExceptionalIdeal := by
-    rw [J.comap_blowupChart_comap_blowupToBase hU, Ideal.blowupExceptionalIdeal,
+    (affineBlowupExceptionalIdeal (J.ideal ⟨U, hU⟩)).subschemeι
+  have hE : E.comap chart = affineBlowupExceptionalIdeal (J.ideal ⟨U, hU⟩) := by
+    rw [J.comap_blowupChart_comap_blowupToBase hU, affineBlowupExceptionalIdeal_eq_comap_toSpecZero,
       toSpecCoeff_reesAlgebra]
     rfl
   refine (Scheme.Modules.pullbackCongr (Category.assoc _ _ _).symm).app _ ≪≫
@@ -162,7 +163,7 @@ private theorem exists_stalkSpec_blowup_fiber (p : X)
   let : Algebra S k := ψ.toRingHom.toAlgebra
   let l := projectiveLine.baseChangeProjection S k
   let j₀ := (affineBlowupExceptionalIsoProjectiveLine hab habA).inv ≫
-    A.blowupExceptionalIdeal.subschemeι ≫ J.blowupChart hU
+    (affineBlowupExceptionalIdeal A).subschemeι ≫ J.blowupChart hU
   have hq := specMap_quotient_stalkSections p ψ.toRingHom (by
     ext x
     simp only [RingHom.comp_apply, RingEquiv.toRingHom_eq_coe]
@@ -266,18 +267,6 @@ theorem exists_iso_projectiveLine_pullback_exceptionalIdeal_of_closedPoint
   apply (projectiveLine.nonempty_iso_twistingSheaf_iff (X.residueField p) L.dual (-1)).mpr
   rw [← LineBundleClass.eulerDegree_mk, ← LineBundleClass.inv_mk, projectiveLine.eulerDegree_inv,
     LineBundleClass.eulerDegree_mk, hdeg]
-
-/-- The exceptional divisor in the blowup of a closed point with two-dimensional
-regular local ring is an exceptional curve of the first kind. -/
-theorem isExceptionalCurveOfFirstKind_comap_blowupToBase_of_closedPoint
-    (p : X) (hp : IsClosed ({p} : Set X)) [IsRegularLocalRing (X.presheaf.stalk p)]
-    (hdim : ringKrullDim (X.presheaf.stalk p) = 2) :
-    let I := (X.fromSpecResidueField p).ker
-    (I.comap I.blowupToBase).IsExceptionalCurveOfFirstKind := by
-  let I := (X.fromSpecResidueField p).ker
-  obtain ⟨e, -, he, -⟩ :=
-    exists_iso_projectiveLine_pullback_exceptionalIdeal_of_closedPoint p hp hdim
-  exact ⟨I.isEffectiveCartier_comap_blowupToBase, X.residueField p, inferInstance, e, he⟩
 
 /-- The exceptional divisor over a closed rational point with two-dimensional regular local
 ring has self-intersection `-1` over the base field. -/

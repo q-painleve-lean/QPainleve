@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import TauCeti.AlgebraicGeometry.LineBundle.Semiample
 public import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef.Basic
 public import TauCeti.AlgebraicGeometry.Curves.Basic
 public import TauCeti.AlgebraicGeometry.LineBundle.GlobalGeneration.Basic
@@ -105,18 +106,5 @@ theorem InvertibleSheaf.exists_nonzero_section_of_intersectionNumber_eq_zero
   refine ⟨s, fun h ↦ hx₀ ((cohomologyZeroEquiv L.obj).injective (h.trans (map_zero _).symm)), ?_⟩
   rw [← i.cohomologyZeroEquiv_cohomologyPullback, hz, map_zero]
   rfl
-
-/-- On a proper scheme, twisting by a sufficiently high power of an ample class makes
-the twist nef. -/
-theorem LineBundleClass.IsAmple.eventually_isNef_mul_pow {k : Type u} [Field k]
-    {X : Scheme.{u}} {a : LineBundleClass X} (ha : a.IsAmple) (b : LineBundleClass X)
-    (f : X ⟶ Spec (.of k)) [IsProper f] :
-    ∀ᶠ n : ℕ in atTop, (b * a ^ n).IsNef k f := by
-  obtain ⟨L, rfl⟩ := LineBundleClass.mk_surjective a
-  obtain ⟨M, rfl⟩ := LineBundleClass.mk_surjective b
-  obtain ⟨n₀, h₀⟩ := L.exists_isGloballyGenerated_tensorProduct_tensorPow ha M
-  refine eventually_atTop.mpr ⟨n₀, fun n hn ↦ ?_⟩
-  simpa only [LineBundleClass.mk_tensorProduct, LineBundleClass.mk_tensorPow]
-    using (h₀ n hn).isNef f
 
 end TauCeti.AlgebraicGeometry

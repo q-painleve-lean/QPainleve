@@ -5,6 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import TauCeti.AlgebraicGeometry.Chow.SurfaceIntersection.Boundary
+public import TauCeti.AlgebraicGeometry.Chow.SurfaceIntersection.CartierTwist
 public import TauCeti.AlgebraicGeometry.Chow.SurfaceIntersection.Bilinear
 public import TauCeti.AlgebraicGeometry.IntersectionNumber.Basic
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Over
@@ -51,22 +53,6 @@ section
 variable (k : Type u) [Field k] {X : Scheme.{u}}
   [X.Over (Spec (.of k))] [IsIntegral X] [IsNoetherian X]
   [∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x)]
-
-/-- The integer intersection matrix of an indexed family of prime divisors. -/
-public noncomputable def primeIntersectionMatrix {ι : Type*} (p : ι → CodimensionOnePoint X) :
-    Matrix ι ι ℤ :=
-  Matrix.of fun i j ↦
-    classIntersectionNumber k X (LineBundleClass.primeDivisorClass (p i))
-      (LineBundleClass.primeDivisorClass (p j))
-
-/-- An entry pairs the prime classes at the chosen row and column indices. -/
-@[simp]
-public theorem primeIntersectionMatrix_apply {ι : Type*} (p : ι → CodimensionOnePoint X)
-    (i j : ι) :
-    primeIntersectionMatrix k p i j =
-      classIntersectionNumber k X (LineBundleClass.primeDivisorClass (p i))
-        (LineBundleClass.primeDivisorClass (p j)) :=
-  (rfl)
 
 end
 
@@ -120,31 +106,6 @@ public theorem classIntersectionNumber_mul_inv_mk_toInvertibleSheaf
     mul_comm (LineBundleClass.mk hI.toInvertibleSheaf) b⁻¹, ← mul_assoc,
     intersectionNumber_eq_eulerCharBelow_sub]
   linarith [hχ b⁻¹, hχ (a⁻¹ * b⁻¹)]
-
-/-- Twisting by any integral multiple of an integral effective Cartier curve adds that multiple
-of the degree of restriction. -/
-public theorem classIntersectionNumber_mul_zpow_inv_mk_toInvertibleSheaf
-    (hX : topologicalKrullDim X ≤ 2) {I : X.IdealSheafData} (hI : I.IsEffectiveCartier)
-    [IsIntegral I.subscheme] (hC : topologicalKrullDim I.subscheme = 1)
-    (a b : LineBundleClass X) (n : ℤ) :
-    classIntersectionNumber k X a (b * (LineBundleClass.mk hI.toInvertibleSheaf)⁻¹ ^ n) =
-      classIntersectionNumber k X a b +
-        n * LineBundleClass.intersectionNumber k I.subschemeι a := by
-  let e := (LineBundleClass.mk hI.toInvertibleSheaf)⁻¹
-  have hadd (x : LineBundleClass X) :
-      classIntersectionNumber k X a (x * e) =
-        classIntersectionNumber k X a x + LineBundleClass.intersectionNumber k I.subschemeι a :=
-    classIntersectionNumber_mul_inv_mk_toInvertibleSheaf k hX hI hC a x
-  induction n using Int.induction_on with
-  | zero => simp
-  | succ n ih =>
-    rw [zpow_add_one, ← mul_assoc, hadd, ih, add_mul, one_mul, add_assoc]
-  | pred n ih =>
-    have hstep := hadd (b * e ^ (-(n : ℤ) - 1))
-    rw [mul_assoc, mul_zpow_self, sub_add_cancel, ih] at hstep
-    dsimp only [e] at hstep
-    rw [sub_mul, one_mul]
-    omega
 
 /-- The surface intersection with the class of an integral effective Cartier curve equals
 the degree of restriction to that curve. -/

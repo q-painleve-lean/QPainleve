@@ -41,7 +41,7 @@ open Scheme.IdealSheafData TauCeti.AlgebraicGeometry LineBundleClass
 
 namespace TauCeti.Toric.Fan
 
-variable (k : Type) [Field k] [IsSepClosed k] [Infinite k]
+variable (k : Type) [Field k] [IsSepClosed k]
 
 local notation "S" => Spec (CommRingCat.of k)
 local notation "V₃" => (Fin 3 → k)
@@ -61,7 +61,6 @@ variable {D : (Proj (TauCeti.SymmetricAlgebra.homogeneousSubmodule k (Fin 3 → 
   [Scheme.Over D.subscheme (Spec (.of k))] [PrestableFamily (D.subscheme ↘ Spec (.of k))]
   {α : Type*} {a : α → (D.subscheme ↘ Spec (.of k)).smoothLocus}
 
-omit [Infinite k] in
 private theorem planeCycle_length {n : ℕ} [NeZero n]
     (A : Scheme.NodalCycleNumbering (k := k) (X := D.subscheme) a n)
     (hD : D.IsEffectiveCartier) (hzero : D.boundaryComplexity = 0) : n = 3 := by
@@ -94,13 +93,15 @@ private theorem planeCycle_primeDegree
       degree (Additive.ofMul (primeDivisorClass (p 1))) +
       degree (Additive.ofMul (primeDivisorClass (p 2))) = 3 := hs.symm
   have hpos (j : ZMod 3) : 0 < degree (Additive.ofMul (primeDivisorClass (p j))) := by
-    have h : 0 < Chow.classIntersectionNumber k P (LineBundleClass.mk L)
-        (primeDivisorClass (p j)) :=
+    have h : 0 < Chow.classIntersectionNumber k P (primeDivisorClass (p j))
+        (LineBundleClass.mk L) :=
       Chow.classIntersectionNumber_primeDivisorClass_pos_of_isAmple k
-        (topologicalKrullDim_eq_of_smoothOfRelativeDimension (P ↘ S))
-        (TauCeti.SymmetricAlgebra.isAmple_twistingSheaf k V₃ Nat.one_pos) (p j)
-    rwa [Chow.classIntersectionNumber_projectivePlane, (std).picardTwistEquiv_apply_twist,
-      one_mul] at h
+        (topologicalKrullDim_eq_of_smoothOfRelativeDimension (P ↘ S)) (p j)
+        (TauCeti.SymmetricAlgebra.isAmple_twistingSheaf k V₃ Nat.one_pos)
+    rw [Chow.classIntersectionNumber_projectivePlane (V := V₃) (by simp)] at h
+    change 0 < degree (Additive.ofMul (primeDivisorClass (p j))) *
+      degree (Additive.ofMul (LineBundleClass.mk L)) at h
+    rwa [(std).picardTwistEquiv_apply_twist, mul_one] at h
   intro j
   have hp₀ := hpos 0
   have hp₁ := hpos 1
@@ -113,7 +114,6 @@ private theorem planeCycle_primeDegree
   · exact h1
   · exact h2
 
-omit [Infinite k] in
 private theorem planeCycle_linearIndependent
     (A : Scheme.NodalCycleNumbering (k := k) (X := D.subscheme) a 3)
     (hD : D.IsEffectiveCartier) (v : ZMod 3 → V₃)
@@ -142,7 +142,6 @@ private theorem planeCycle_linearIndependent
     exact (hJ l).mpr hl.2
   exact fun h ↦ (hJ j).mp (hspan h) rfl
 
-omit [Infinite k] in
 private theorem planeCycle_support
     (A : Scheme.NodalCycleNumbering (k := k) (X := D.subscheme) a 3)
     (hD : D.IsEffectiveCartier) :

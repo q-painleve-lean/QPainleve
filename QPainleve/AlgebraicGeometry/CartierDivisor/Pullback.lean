@@ -43,31 +43,12 @@ local instance (L : InvertibleSheaf X) :
     (TauCeti.AlgebraicGeometry.SheafOfModules.isInvertible X).prop_of_iso e (dual L).property
   infer_instance
 
-private theorem zeroIdeal_eq_evaluation_image (L : InvertibleSheaf X) (s : Γ(L.obj, ⊤)) :
-    L.zeroIdeal s =
-      ((L.obj.dualHomUnitEquiv).symm (L.obj.unitHomEquivTop.symm s)).imageIdealSheaf := by
-  let φ := L.dualSectionEquiv.symm s
-  let e : (dual L).obj ≅ (ihom L.obj).obj (𝟙_ X.Modules) := eqToIso (dual_obj L)
-  have hsec : L.obj.unitHomEquivTop (L.obj.dualHomUnitEquiv (e.inv ≫ φ)) = s :=
-    (L.dualSectionEquiv_apply φ).symm.trans (L.dualSectionEquiv.apply_symm_apply s)
-  have hφ : (L.obj.dualHomUnitEquiv).symm (L.obj.unitHomEquivTop.symm s) = e.inv ≫ φ := by
-    rw [L.obj.unitHomEquivTop.symm_apply_eq.mpr hsec.symm, Equiv.symm_apply_apply]
-  rw [hφ]
-  refine Eq.trans ?_ (φ.imageIdealSheaf_comp_iso e.symm).symm
-  ext U x
-  rw [zeroIdeal_ideal, Scheme.Modules.Hom.imageIdealSheaf_ideal]
-
 /-- The ideal sheaf of the zero scheme of a section pulls back with the section. -/
 theorem zeroIdeal_pullbackSections (L : InvertibleSheaf Y) (g : X ⟶ Y)
     (s : Γ(L.obj, ⊤)) :
     ((pullback g).obj L).zeroIdeal (g.pullbackSections L.obj ⊤ s) =
-      (L.zeroIdeal s).comap g := by
-  let E := (toFiniteLocallyFree Y).obj L
-  let L' := (pullback g).obj L
-  let t : Γ(L'.obj, ⊤) := g.pullbackSections L.obj ⊤ s
-  exact (zeroIdeal_eq_evaluation_image L' t).trans
-    ((E.imageIdealSheaf_evaluation_pullback_section s g).trans
-      (congrArg (·.comap g) (zeroIdeal_eq_evaluation_image L s)).symm)
+      (L.zeroIdeal s).comap g :=
+  L.zeroIdealSheaf_pullbackSections g s
 
 /-- When a pulled-back Cartier ideal is the zero ideal of a nonzero section on an
 integral scheme, the dual line bundle identifies with that pulled-back ideal.
@@ -172,12 +153,7 @@ theorem pullbackSections_injective_of_isDominant [IsReduced Y] (L : InvertibleSh
   intro s hs'
   by_contra hs
   let L' := (pullback g).obj L
-  have hz : L'.zeroIdeal 0 = ⊥ := by
-    rw [zeroIdeal_eq_evaluation_image, Scheme.Modules.Hom.imageIdealSheaf_eq_bot_iff]
-    have hunit := L'.obj.unitHomEquivTop.symm_apply_eq.mpr
-      (Scheme.Modules.unitHomEquivTop_zero L'.obj).symm
-    exact L'.obj.dualHomUnitEquiv.symm_apply_eq.mpr
-      (hunit.trans (Scheme.Modules.dualHomUnitEquiv_zero L'.obj).symm)
+  have hz : L'.zeroIdeal 0 = ⊥ := L'.zeroIdeal_zero
   let I := L.zeroIdeal s
   let v : 𝟙_ Y.Modules ⟶ L.obj := L.obj.unitHomEquivTop.symm s
   let φ := L.obj.dualHomUnitEquiv.symm v
@@ -187,7 +163,7 @@ theorem pullbackSections_injective_of_isDominant [IsReduced Y] (L : InvertibleSh
     (Scheme.Modules.dualHomUnitEquiv_zero L.obj))
   have hproper : ((I.support : Set Y)ᶜ).Nonempty := by
     dsimp only [I]
-    rw [zeroIdeal_eq_evaluation_image]
+    rw [L.zeroIdeal_eq_imageIdealSheaf_evaluation]
     exact φ.nonempty_compl_support_imageIdealSheaf hφ
   obtain ⟨x, hx⟩ := g.denseRange.exists_mem_open I.support.isClosed.isOpen_compl hproper
   have h : (⊥ : X.IdealSheafData) = I.comap g :=

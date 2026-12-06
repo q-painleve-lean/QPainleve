@@ -17,7 +17,10 @@ import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.ClosedImmersion
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Cartier
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Morphisms
-import QPainleve.AlgebraicGeometry.RationalPoint
+import Mathlib.AlgebraicGeometry.Morphisms.FiniteType
+import Mathlib.FieldTheory.IsAlgClosed.Basic
+import TauCeti.AlgebraicGeometry.RationalPoint.AlgClosed
+import TauCeti.AlgebraicGeometry.ResidueDegree
 import QPainleve.AlgebraicGeometry.WeilDivisor.Basic
 import TauCeti.AlgebraicGeometry.Morphisms.Flat.Dominant
 import TauCeti.AlgebraicGeometry.LineBundle.ProjectiveLine.Basic

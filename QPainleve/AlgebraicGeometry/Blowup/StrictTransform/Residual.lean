@@ -6,7 +6,10 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Exceptional.Class
-public import QPainleve.AlgebraicGeometry.Blowup.Order
+public import Mathlib.RingTheory.RegularLocalRing.Defs
+public import QPainleve.AlgebraicGeometry.IdealSheaf.PointOrder
+public import TauCeti.AlgebraicGeometry.Blowup.ExceptionalDivisor
+public import TauCeti.AlgebraicGeometry.Blowup.Point.Order
 public import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Multiplicity
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Colon
 import QPainleve.AlgebraicGeometry.Blowup.Descent

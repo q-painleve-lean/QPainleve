@@ -15,7 +15,9 @@ public import QPainleve.AlgebraicGeometry.Chow.CurveCone
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.Chow.NegativeCurve
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.ClosedImmersion
-import QPainleve.AlgebraicGeometry.Morphisms.ClosedImmersion.IsoLocus
+import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
+import TauCeti.AlgebraicGeometry.Morphisms.ClosedImmersion.IsoLocus
+import TauCeti.AlgebraicGeometry.Morphisms.IsoLocus
 import QPainleve.AlgebraicGeometry.Morphisms.Pullback.IsoLocus
 import TauCeti.AlgebraicGeometry.Morphisms.Smooth.Regular
 

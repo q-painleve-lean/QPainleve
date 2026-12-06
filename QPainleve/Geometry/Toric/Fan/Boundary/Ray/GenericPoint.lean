@@ -38,14 +38,14 @@ variable {N V : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 noncomputable def IsRegularCone.rayChartPoint :
     CodimensionOnePoint (Spec (.of (affineChartRing R hi σ))) :=
   let x : PrimeSpectrum (affineChartRing R hi σ) :=
-    ⟨rayChartIdeal hi hσ ρ R, isPrime_rayChartIdeal hi hσ ρ R⟩
+    ⟨rayChartIdeal hi hσ R ρ, isPrime_rayChartIdeal hi hσ R ρ⟩
   ⟨x, (idealHeight_eq_coheight (.of (affineChartRing R hi σ)) x).symm.trans
     (hreg.height_rayChartIdeal hi hσ ρ R)⟩
 
 /-- The ray point is determined by the ideal of monomials positive on the ray. -/
 @[simp]
 theorem IsRegularCone.rayChartPoint_asIdeal :
-    (hreg.rayChartPoint hi hσ ρ R).val.asIdeal = rayChartIdeal hi hσ ρ R :=
+    (hreg.rayChartPoint hi hσ ρ R).val.asIdeal = rayChartIdeal hi hσ R ρ :=
   (rfl)
 
 namespace Fan
@@ -166,7 +166,7 @@ theorem exists_rayBoundaryChartPoint_specializes (hΦ : Φ.IsRegular)
   let p : PrimeSpectrum (affineChartRing R Φ.lattice σ.val) := y
   have : p.asIdeal.IsPrime := p.isPrime
   have hmem : single m (1 : R) ∈ p.asIdeal := Classical.not_not.mp hy'
-  obtain ⟨ρ, hρ⟩ := exists_rayChartIdeal_le_of_single_mem Φ.lattice hσ R hreg p.asIdeal m hmem
+  obtain ⟨ρ, hρ⟩ := exists_rayChartIdeal_le_of_single_mem Φ.lattice hσ R p.asIdeal m hmem
   refine ⟨Ray.ofToricRay Φ σ ρ, ?_⟩
   rw [rayBoundaryChartPoint_ofToricRay, ← hy]
   apply Specializes.map _ (Φ.affineChartι R σ).continuous

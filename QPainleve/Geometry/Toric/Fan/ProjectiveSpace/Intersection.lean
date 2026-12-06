@@ -29,7 +29,7 @@ namespace TauCeti.Toric.Fan
 
 universe u
 
-variable (k : Type u) [Field k] [Infinite k] {N : Type u} {V : Type*}
+variable (k : Type u) [Field k] {N : Type u} {V : Type*}
   [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i)
 

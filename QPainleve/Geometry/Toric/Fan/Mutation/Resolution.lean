@@ -103,7 +103,7 @@ theorem functionFieldMap_mutationPartialMap_toRationalMap :
     simpa only [p, mutationPartialMap_domain] using
       Φ.isIntegral_mutationComplement_source (K := K) b c hv hpos hneg
   have := Opens.isDominant_ι p.dense_domain
-  have heq := (Scheme.RationalMap.functionFieldMap_eq_iff _ _).mpr
+  have heq := Scheme.RationalMap.functionFieldMap_congr
     p.hom_toRationalMap_eq_comp
   simp only [Scheme.Hom.functionFieldMap_toRationalMap, Scheme.RationalMap.functionFieldMap_comp]
     at heq
@@ -166,11 +166,17 @@ theorem Ray.isIntegral_mutationTargetBlowup : IsIntegral (I₁).blowup := by
 include hOpp in
 /-- The projection of the original pivot blowup is a modification. -/
 theorem Ray.isModification_mutationSourceBlowupToBase : IsModification (I₀).blowupToBase :=
-  (I₀).isModification_blowupToBase (dense_source_pivot_compl K b ρ hOpp a)
+  (I₀).isModification_blowupToBase (fun U ↦ by
+    have := IsLocallyNoetherian.component_noetherian U
+    exact IsNoetherian.noetherian _)
+    (interior_eq_empty_iff_dense_compl.mpr (dense_source_pivot_compl K b ρ hOpp a))
 
 /-- The projection of the opposite pivot blowup is a modification. -/
 theorem Ray.isModification_mutationTargetBlowupToBase : IsModification (I₁).blowupToBase :=
-  (I₁).isModification_blowupToBase (dense_target_pivot_compl K b ρ hOpp a)
+  (I₁).isModification_blowupToBase (fun U ↦ by
+    have := IsLocallyNoetherian.component_noetherian U
+    exact IsNoetherian.noetherian _)
+    (interior_eq_empty_iff_dense_compl.mpr (dense_target_pivot_compl K b ρ hOpp a))
 
 /-- The global pivot blowup isomorphism resolves the elementary transformation as an
 equality of rational maps on the source blowup. -/
@@ -245,7 +251,7 @@ theorem Ray.functionFieldMap_mutationBlowupIso :
   have := ρ.isModification_mutationSourceBlowupToBase K b hOpp a
   have := ρ.isModification_mutationTargetBlowupToBase K b hOpp a
   rw [← Scheme.Hom.functionFieldMap_comp]
-  have heq := (Scheme.RationalMap.functionFieldMap_eq_iff _ _).mpr
+  have heq := Scheme.RationalMap.functionFieldMap_congr
     (ρ.mutationPartialMap_resolved K b hOpp a).symm
   simpa only [Scheme.RationalMap.functionFieldMap_comp, Scheme.Hom.functionFieldMap_toRationalMap,
     functionFieldMap_mutationPartialMap_toRationalMap] using heq

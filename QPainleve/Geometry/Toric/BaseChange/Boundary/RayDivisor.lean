@@ -66,7 +66,7 @@ theorem distinguishedPoint_mem_support_rayDivisor_iff
       SetLike.coe_subset_coe]
     let z : PrimeSpectrum R := p
     change _ ≤ Ideal.comap d.toRingHom z.asIdeal
-    apply (rayChartIdeal_le_iff _ _ _ R _).mpr
+    apply (rayChartIdeal_le_iff _ _ R _ _).mpr
     intro m hm
     change d _ ∈ z.asIdeal
     rw [facePointAlgebraHom_top_single_eq_zero_of_pos R _ _ _ _ _ hm]
@@ -92,7 +92,7 @@ private theorem isRegularLocalRing_stalk_rayDivisor (x : (D).subscheme) :
     rw [Φ.comap_rayDivisorIdeal_eq_top R hΦ ρ σ h, support_top] at hyD
     exact hyD
   let hσ := Φ.isToricCone σ.property
-  let I := rayChartIdeal Φ.lattice hσ (ρ.toToricRay Φ σ hρ) R
+  let I := rayChartIdeal Φ.lattice hσ R (ρ.toToricRay Φ σ hρ)
   let q := Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk I))
   have : IsClosedImmersion q := IsClosedImmersion.spec_of_surjective
     _ Ideal.Quotient.mk_surjective

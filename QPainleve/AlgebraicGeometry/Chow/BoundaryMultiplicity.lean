@@ -59,8 +59,6 @@ private theorem intersection_mulVec_eq_zero (hX : topologicalKrullDim X = 2)
   simpa only [Matrix.mulVec, dotProduct, Pi.zero_apply, primeIntersectionMatrix_apply, mul_comm]
     using hp
 
-variable [Infinite k]
-
 private theorem intersection_connected (hX : topologicalKrullDim X = 2)
     (D : SchemeWeilDivisor X) (hD : 0 ≤ D)
     (hconnected : IsPreconnected ((D.idealSheaf hD).support : Set X))

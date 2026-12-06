@@ -5,6 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import TauCeti.AlgebraicGeometry.Fibers.Composition
+public import TauCeti.AlgebraicGeometry.IdealSheaf.Localization
+public import TauCeti.AlgebraicGeometry.IdealSheaf.ResidueField
 public import Mathlib.AlgebraicGeometry.ResidueField
 public import QPainleve.AlgebraicGeometry.IdealSheaf.ClosedImmersion
 public import TauCeti.AlgebraicGeometry.Morphisms.IsoLocus
@@ -29,24 +32,6 @@ open CategoryTheory Limits TopologicalSpace
 
 namespace AlgebraicGeometry.Scheme
 
-/-- The kernel of a residue-field morphism is the vanishing ideal of the closure of its point. -/
-theorem ker_fromSpecResidueField_eq_vanishingIdeal {X : Scheme} (p : X) :
-    (X.fromSpecResidueField p).ker =
-      IdealSheafData.vanishingIdeal ⟨closure {p}, isClosed_closure⟩ := by
-  have : QuasiCompact (X.fromSpecResidueField p) :=
-    ⟨fun U _ _ ↦ (Set.toFinite ((X.fromSpecResidueField p) ⁻¹' U)).isCompact⟩
-  rw [Hom.ker_eq_vanishingIdeal_support]
-  congr 1
-  apply SetLike.coe_injective
-  rw [Hom.support_ker, range_fromSpecResidueField]
-  rfl
-
-/-- The residue-field kernel of a closed point is supported exactly at that point. -/
-theorem support_ker_fromSpecResidueField_of_isClosed {X : Scheme} {p : X}
-    (hp : IsClosed ({p} : Set X)) : ((X.fromSpecResidueField p).ker.support : Set X) = {p} := by
-  rw [ker_fromSpecResidueField_eq_vanishingIdeal, IdealSheafData.coe_support_vanishingIdeal,
-    Closeds.coe_mk, hp.closure_eq]
-
 /-- On a scheme with at least two points, the reduced kernel of a closed point has
 nonempty open complement. -/
 theorem nonempty_compl_support_ker_fromSpecResidueField {X : Scheme} [Nontrivial X] {p : X}
@@ -54,29 +39,6 @@ theorem nonempty_compl_support_ker_fromSpecResidueField {X : Scheme} [Nontrivial
     ((X.fromSpecResidueField p).ker.support.compl : Set X).Nonempty := by
   rw [Closeds.coe_compl, X.support_ker_fromSpecResidueField_of_isClosed hp, Set.nonempty_compl]
   exact Set.singleton_ne_univ p
-
-/-- On the spectrum of the stalk at a closed point, the inverse image of the reduced
-point is cut out by the residue map of that stalk. -/
-theorem ker_fromSpecResidueField_comap_fromSpecStalk {X : Scheme.{u}} {p : X}
-    (hp : IsClosed ({p} : Set X)) :
-    (X.fromSpecResidueField p).ker.comap (X.fromSpecStalk p) = (Spec.map (X.residue p)).ker := by
-  have : IsClosedImmersion (X.fromSpecResidueField p) :=
-    .of_isPreimmersion _ (by simpa [range_fromSpecResidueField] using hp)
-  have h : IsPullback (Spec.map (X.residue p)) (𝟙 _) (X.fromSpecStalk p)
-      (X.fromSpecResidueField p) :=
-    (IsPullback.of_horiz_isIso_mono (fst := 𝟙 _) (snd := Spec.map (X.residue p))
-      ⟨by simp [fromSpecResidueField]⟩).flip
-  exact (IdealSheafData.ker_eq_comap_of_isPullback _ h).symm
-
-/-- The closed fiber after localizing at a closed point is the inverse image of
-the original scheme-theoretic fiber. -/
-theorem Hom.comap_ker_residue_pullback_snd_fromSpecStalk
-    {X Y : Scheme.{u}} (f : X ⟶ Y) {p : Y} {E : X.IdealSheafData}
-    (hp : IsClosed ({p} : Set Y)) (hE : (Y.fromSpecResidueField p).ker.comap f = E) :
-    (Spec.map (Y.residue p)).ker.comap (pullback.snd f (Y.fromSpecStalk p)) =
-      E.comap (pullback.fst f (Y.fromSpecStalk p)) := by
-  rw [← ker_fromSpecResidueField_comap_fromSpecStalk hp, ← IdealSheafData.comap_comp,
-    ← pullback.condition, IdealSheafData.comap_comp, hE]
 
 /-- A field-valued point has the same kernel ideal as the map from its residue field. -/
 theorem Hom.ker_eq_ker_fromSpecResidueField {k : Type*} [Field k]
@@ -118,13 +80,6 @@ theorem Hom.map_ker_fromSpecResidueField {X Y : Scheme} (i : X ⟶ Y) [IsClosedI
     (p : X) : (X.fromSpecResidueField p).ker.map i = (Y.fromSpecResidueField (i p)).ker := by
   rw [IdealSheafData.map_ker, ← i.SpecMap_residueFieldMap_fromSpecResidueField p,
     Hom.ker_comp_of_isIso]
-
-/-- Pulling back a reduced point ideal along the closed immersion containing the point
-recovers the reduced point ideal on the closed subscheme. -/
-@[simp]
-theorem Hom.comap_ker_fromSpecResidueField_apply {X Y : Scheme} (i : X ⟶ Y) [IsClosedImmersion i]
-    (p : X) : (Y.fromSpecResidueField (i p)).ker.comap i = (X.fromSpecResidueField p).ker := by
-  rw [← i.map_ker_fromSpecResidueField, IdealSheafData.comap_map_of_isClosedImmersion_comp]
 
 /-- Over an open on which a morphism is an isomorphism, the inverse image of a reduced
 closed point is a reduced closed point, with its residue-field ideal. -/
@@ -184,32 +139,5 @@ theorem IdealSheafData.le_ker_fromSpecResidueField_iff_mem_support {X : Scheme}
   rw [ker_fromSpecResidueField_eq_vanishingIdeal, ← IdealSheafData.le_support_iff_le_vanishingIdeal]
   rw [← SetLike.coe_subset_coe, Closeds.coe_mk, hp.closure_eq, Set.singleton_subset_iff]
   rfl
-
-/-- If a composite fibre over a closed point is reduced and has the same support as the
-fibre over a closed point of the intermediate scheme, the two scheme-theoretic fibres
-have the same defining ideal in the source. -/
-theorem Hom.comap_ker_fromSpecResidueField_eq_of_comp {X Y Z : Scheme.{u}}
-    (f : X ⟶ Y) (g : Y ⟶ Z) {q : Y}
-    (hq : IsClosed ({q} : Set Y)) (hp : IsClosed ({g q} : Set Z))
-    (hpre : f ⁻¹' {q} = (f ≫ g) ⁻¹' {g q})
-    [IsReduced (((Z.fromSpecResidueField (g q)).ker.comap (f ≫ g)).subscheme)] :
-    (Y.fromSpecResidueField q).ker.comap f =
-      (Z.fromSpecResidueField (g q)).ker.comap (f ≫ g) := by
-  let I := (Y.fromSpecResidueField q).ker.comap f
-  let J := (Z.fromSpecResidueField (g q)).ker.comap (f ≫ g)
-  have hsupport : I.support = J.support := SetLike.coe_injective <| by
-    simpa only [I, J, IdealSheafData.support_comap, Closeds.coe_preimage,
-      support_ker_fromSpecResidueField_of_isClosed hq,
-      support_ker_fromSpecResidueField_of_isClosed hp] using hpre
-  have hIJ : I ≤ J := by
-    rw [← (J.isReduced_subscheme_iff_radical_eq).mp inferInstance,
-      ← IdealSheafData.vanishingIdeal_support, ← hsupport]
-    exact IdealSheafData.le_support_iff_le_vanishingIdeal.mp le_rfl
-  have hqmem : q ∈ ((Z.fromSpecResidueField (g q)).ker.comap g).support := by
-    rw [IdealSheafData.support_comap, ← SetLike.mem_coe, Closeds.coe_preimage,
-      support_ker_fromSpecResidueField_of_isClosed hp]
-    exact Set.mem_singleton _
-  have hle := (IdealSheafData.le_ker_fromSpecResidueField_iff_mem_support _ hq).mpr hqmem
-  exact le_antisymm hIJ (by rw [IdealSheafData.comap_comp]; exact IdealSheafData.comap_mono f hle)
 
 end AlgebraicGeometry.Scheme

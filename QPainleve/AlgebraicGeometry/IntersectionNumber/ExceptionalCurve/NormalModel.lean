@@ -106,7 +106,8 @@ theorem IsExceptionalCurveOfFirstKind.exists_normal_model_collapsing_exceptional
     (hF.trans (by rw [hjq, hf]; exact hpre.symm))
   refine ⟨ι, hι, g'.normalization, j, f, q, inferInstance,
     g'.isNormalScheme_normalization_of_isNormalScheme, inferInstance, ?_,
-    g'.isModification_toNormalization_of_quasiFiniteAt hη, hclosed, hF, heq.trans hideal', hcentre,
+    g'.isModification_toNormalization_of_quasiFiniteAt hη, hclosed, hF,
+    (heq inferInstance).trans hideal', hcentre,
     g'.isIso_app_toNormalization, ?_⟩
   · rwa [← Category.assoc, hf]
   · let : g'.normalization.Over (Spec (.of k)) :=

@@ -56,7 +56,7 @@ theorem two_mul_genus_sub_two_eq_intersection_iff_riemannRoch (hI : I.IsEffectiv
   have hC := Scheme.IsCurveOver.topologicalKrullDim_eq_one (X := I.subscheme) k
   have hneg (a : LineBundleClass X) : B a J = -B a J⁻¹ := by
     have h := Chow.classIntersectionNumber_mul_zpow_inv_mk_toInvertibleSheaf
-      k hX.le hI hC a 1 (-1)
+      k hI hC.le a 1 (-1)
     simpa only [J, B, one_mul, zpow_neg_one, inv_inv, Chow.classIntersectionNumber_one_right,
       zero_add, neg_one_mul, ← Chow.classIntersectionNumber_eq_intersectionNumber_subschemeι
         k hX.le hI hC] using h

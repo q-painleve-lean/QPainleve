@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import TauCeti.Geometry.Toric.Algebraic.BaseChange.FunctionField
 public import QPainleve.AlgebraicGeometry.OrderOfVanishing.Base
 public import QPainleve.Geometry.Toric.BaseChange.Fan.Integral
 public import QPainleve.Geometry.Toric.BaseChange.FiniteType
@@ -67,14 +68,6 @@ private def zeroChartExponent : (N →+ ℤ) →+ dualSemigroup Φ.lattice (⊥ 
   map_zero' := rfl
   map_add' _ _ := rfl
 
-/-- A lattice character as a rational function on the toric scheme. -/
-def functionFieldCharacter : Multiplicative (N →+ ℤ) →* (Φ.finiteFanScheme R).functionField :=
-  let j : Spec B ⟶ Φ.finiteFanScheme R := torusChart
-  (CategoryTheory.inv j.functionFieldMap).hom.toMonoidHom.comp <|
-    (((Scheme.ΓSpecIso B).inv ≫ (Spec B).germToFunctionField ⊤).hom.toMonoidHom.comp
-      (AddMonoidAlgebra.of R _)).comp
-        (zeroChartExponent Φ).toMultiplicative
-
 /-- On the torus, the rational character is the monomial of the corresponding exponent. -/
 @[simp]
 theorem functionFieldMap_zeroConeChartι_character (m : N →+ ℤ) :
@@ -82,12 +75,10 @@ theorem functionFieldMap_zeroConeChartι_character (m : N →+ ℤ) :
     (Φ.zeroConeChartι R).functionFieldMap (Φ.functionFieldCharacter R (ofAdd m)) =
       algebraMap B (Spec B).functionField (AddMonoidAlgebra.single
         ⟨m, by simp⟩ 1) := by
-  rw [functionFieldCharacter]
-  let f := (Φ.zeroConeChartι R).functionFieldMap
-  change f (CategoryTheory.inv f (((Scheme.ΓSpecIso B).inv ≫ (Spec B).germToFunctionField ⊤)
-    (AddMonoidAlgebra.of R _ (ofAdd (zeroChartExponent Φ m))))) = _
-  rw [IsIso.inv_hom_id_apply, AddMonoidAlgebra.of_apply, toAdd_ofAdd]
-  rfl
+  have hbot : (⊥ : PointedCone ℝ V) ∈ Φ.cones := Φ.bot_mem hΦ.some.property
+  rw [Scheme.Hom.functionFieldMap_congr (Φ.zeroConeChartι_def R hbot)]
+  simpa only [denseTorusDualEquiv_symm_apply] using
+    Φ.functionFieldMap_affineChartι_bot_functionFieldCharacter R hbot m
 
 /-- A binomial with constant term one and a nontrivial character is nonzero. -/
 theorem one_add_mul_functionFieldCharacter_ne_zero (c : R) {m : N →+ ℤ} (hm : m ≠ 0) :

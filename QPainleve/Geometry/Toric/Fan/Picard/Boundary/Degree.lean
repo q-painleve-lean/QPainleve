@@ -55,7 +55,7 @@ open QPainleve
 
 universe u
 
-variable (K : Type u) [Field K] [Infinite K] {N : Type u} {V : Type*}
+variable (K : Type u) [Field K] {N : Type u} {V : Type*}
   [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {Φ : Fan i}
   [(Φ.finiteFanScheme K).IsProjectiveOver K] [Nonempty Φ.cones]

@@ -90,7 +90,7 @@ theorem comp_xEvaluation_of_resolved_mutation {Z : Scheme} [IsIntegral Z]
     exact (a x).property
   refine ⟨hdom, Scheme.RationalMap.eq_of_fromFunctionField_eq _ _ ?_⟩
   have : g.toRationalMap.IsDominant := h ▸ inferInstance
-  have hfield := (Scheme.RationalMap.functionFieldMap_eq_iff _ _).mpr h
+  have hfield := Scheme.RationalMap.functionFieldMap_congr h
   rw [Scheme.RationalMap.functionFieldMap_comp, functionFieldMap_mutationPartialMap_toRationalMap]
     at hfield
   rw [Scheme.RationalMap.fromFunctionField_compOfDefined _ _ hdom a ha, Category.assoc, hl',
@@ -243,7 +243,7 @@ theorem comp_xEvaluation_of_resolved_mutation_pivot_first {Z : Scheme} [IsIntegr
   refine ⟨hword.symm ▸ hw, ?_⟩
   simp only [hword, ← hcomp, he]
   refine (congrArg (·.compHom j) hm).trans ?_
-  rw [← Scheme.RationalMap.comp_compHom, xEvaluation_reordered_mutation k₀ b r k a opp]
+  rw [Scheme.RationalMap.comp_compHom, xEvaluation_reordered_mutation k₀ b r k a opp]
 
 end Ordered
 

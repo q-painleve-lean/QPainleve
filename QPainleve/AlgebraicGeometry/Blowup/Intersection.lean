@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import TauCeti.AlgebraicGeometry.Chow.SurfaceIntersection.Blowup
 public import QPainleve.AlgebraicGeometry.Blowup.Exceptional.Class
 public import QPainleve.AlgebraicGeometry.Chow.SurfaceIntersection
 public import TauCeti.AlgebraicGeometry.Blowup.ExceptionalDivisor
@@ -156,31 +157,6 @@ private theorem intersectionNumber_exceptional_pullback_mul_zpow_pointBlowup
   simp only [LineBundleClass.intersectionNumber_mul_of_isIntegral,
     LineBundleClass.intersectionNumber_zpow_of_isIntegral,
     intersectionNumber_exceptional_pullback_pointBlowup p k hp, hself, zero_add, mul_neg_one]
-
-/-- The intersection pairing on a projective point blowup of a smooth surface, in pullback and
-exceptional coordinates, is the base pairing plus the rank-one pairing of square `-1`. -/
-theorem classIntersectionNumber_pointBlowup
-    (hp : IsClosed ({p} : Set X)) (a b : LineBundleClass X) (m n : ℤ) :
-    letI : (Iₚ).blowup.Over (Spec (.of k)) := ⟨π ≫ X ↘ Spec (.of k)⟩
-    (Iₚ).blowup.IsProjectiveOver k →
-    classIntersectionNumber k (Iₚ).blowup
-      (LineBundleClass.pullback π a * eₚ ^ m) (LineBundleClass.pullback π b * eₚ ^ n) =
-        classIntersectionNumber k X a b - m * n := by
-  let : (Iₚ).blowup.Over (Spec (.of k)) := ⟨π ≫ X ↘ Spec (.of k)⟩
-  intro hproj
-  have : Smooth (X ↘ Spec (.of k)) := SmoothOfRelativeDimension.smooth 2 _
-  have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian (X ↘ Spec (.of k))
-  have : IsRegular X := IsRegular.of_smooth (X ↘ Spec (.of k))
-  have hdim := ((smoothOfRelativeDimension_iff_ringKrullDim_stalk_eq
-    (X ↘ Spec (.of k)) 2).mp inferInstance).2 p hp
-  rw [classIntersectionNumber_mul_exceptional_zpow_pointBlowup p k hp _ _ _ hproj,
-    intersectionNumber_exceptional_pullback_mul_zpow_pointBlowup p k hp _ _ hproj,
-    classIntersectionNumber_comm (k := k) (pullback π a * eₚ ^ m)]
-  simp only [classIntersectionNumber_mul_exceptional_zpow_pointBlowup p k hp _ _ _ hproj,
-    intersectionNumber_exceptional_pullback_pointBlowup p k hp,
-    classIntersectionNumber_pullback_pointBlowup p k hp hdim,
-    classIntersectionNumber_comm (k := k) b a, mul_zero, add_zero]
-  ring
 
 /-- An effective Cartier divisor on a smooth integral projective surface has a Cartier
 strict transform under a point blowup. Its self-intersection drops by the square
