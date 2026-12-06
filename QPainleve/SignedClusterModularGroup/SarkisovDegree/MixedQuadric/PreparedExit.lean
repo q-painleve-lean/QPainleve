@@ -9,7 +9,7 @@ public import QPainleve.SignedClusterModularGroup.SarkisovDegree.Induction.Step
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Nef
 import QPainleve.AlgebraicGeometry.Curves.Degree.Ample
-import QPainleve.AlgebraicGeometry.IntersectionNumber.Nef.Pullback
+import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef.Pullback
 import QPainleve.Geometry.Toric.Fan.Picard.CurveIntersection
 import QPainleve.SignedClusterModularGroup.SarkisovDegree.MixedQuadric.Marking
 

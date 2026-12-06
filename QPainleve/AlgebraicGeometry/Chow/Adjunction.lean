@@ -33,7 +33,7 @@ universe u
 
 namespace AlgebraicGeometry.Scheme.IdealSheafData.IsEffectiveCartier
 
-variable {k : Type u} [Field k] [Infinite k] {X : Scheme.{u}}
+variable {k : Type u} [Field k] {X : Scheme.{u}}
   [X.Over (Spec (.of k))] [X.IsProjectiveOver k]
   {I : X.IdealSheafData} [I.subscheme.IsCurveOver k]
 

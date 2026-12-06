@@ -63,6 +63,27 @@ theorem toBase_nil : (nil (X := X)).toBase = 𝟙 X := (rfl)
 theorem toBase_snoc (T : BlowupTower X n Y) (I : Y.IdealSheafData) :
     (T.snoc I).toBase = I.blowupToBase ≫ T.toBase := (rfl)
 
+/-- The union in the base of the images of the successive center supports. -/
+noncomputable def projectedCenterSupports {X : Scheme.{u}} :
+    {n : ℕ} → {Y : Scheme.{u}} → BlowupTower X n Y → Set X
+  | _, _, .nil => ∅
+  | _, _, .snoc U I => U.projectedCenterSupports ∪ U.toBase '' (I.support : Set _)
+termination_by structural _ _ T => T
+
+/-- The empty tower has no projected center supports. -/
+@[simp]
+theorem projectedCenterSupports_nil (X : Scheme.{u}) :
+    (BlowupTower.nil (X := X)).projectedCenterSupports = ∅ := by
+  rw [projectedCenterSupports]
+
+/-- Appending a blowup adds the image of its center support under the preceding tower. -/
+@[simp]
+theorem projectedCenterSupports_snoc {X Y : Scheme.{u}} {n : ℕ} (T : BlowupTower X n Y)
+    (I : Y.IdealSheafData) :
+    (T.snoc I).projectedCenterSupports =
+      T.projectedCenterSupports ∪ T.toBase '' (I.support : Set Y) := by
+  rw [projectedCenterSupports]
+
 /-- The isomorphism between transported tower tops commutes with their structure maps. -/
 theorem transported_tower_hom_comp {S : Scheme.{u}} [X.Over S] [X'.Over S]
     {T : BlowupTower X m Y} {U : BlowupTower X' n Y'}
@@ -103,6 +124,19 @@ theorem toBase_append (T : BlowupTower X m Y) (U : BlowupTower Y n Z) :
   induction U with
   | nil => simp
   | snoc U I ih => simp [ih, Category.assoc]
+
+/-- Concatenation adds the images of the tail's projected center supports under the
+prefix projection to those of the prefix. -/
+@[simp]
+theorem projectedCenterSupports_append (T : BlowupTower X m Y) (U : BlowupTower Y n Z) :
+    (T.append U).projectedCenterSupports =
+      T.projectedCenterSupports ∪ T.toBase '' U.projectedCenterSupports := by
+  induction U with
+  | nil => simp
+  | snoc U I ih =>
+    rw [append_snoc, projectedCenterSupports_snoc, projectedCenterSupports_snoc, ih,
+      toBase_append, Set.image_union, Set.image_image, Set.union_assoc]
+    rfl
 
 /-- The class of the exceptional divisor of a stage, pulled back to the final scheme. The
 stage order numbers the first blowup by zero. The inverse of the exceptional ideal's line

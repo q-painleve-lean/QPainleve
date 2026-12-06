@@ -9,6 +9,7 @@ public import QPainleve.AlgebraicGeometry.RationalMap.PartialIso.DenseOpen
 public import QPainleve.Geometry.Toric.Fan.Subdivision.FunctionField
 
 import QPainleve.AlgebraicGeometry.RationalMap.Composition.Basic
+import QPainleve.Geometry.Toric.BaseChange.Subfan
 
 /-!
 # Birational changes between toric fans on the same lattice
@@ -46,6 +47,8 @@ theorem IsSubdivision.toRationalMap_finiteFanSchemeHom (h : Φ.IsSubdivision Ψ)
       (Scheme.PartialIso.ofDenseOpenImmersions j[Φ] j[Ψ]).toRationalMap := by
   apply Scheme.PartialIso.eq_toRationalMap_of_comp_ofDenseOpenImmersions
   rw [Scheme.RationalMap.comp_toRationalMap, Scheme.Hom.toRationalMap_compHom,
+    Φ.zeroConeChartι_def R (Φ.bot_mem (Nonempty.some (α := Φ.cones) inferInstance).property),
+    Ψ.zeroConeChartι_def R (Ψ.bot_mem (Nonempty.some (α := Ψ.cones) inferInstance).property),
     h.affineChartι_comp_finiteFanSchemeHom R]
 
 /-- On a common subdivision, postcomposing either projection with the corresponding
@@ -75,6 +78,6 @@ end RationalMap
 /-- The partial map of the toric change is defined over the coefficient ring. -/
 instance : (Scheme.PartialIso.ofDenseOpenImmersions j[Φ] j[Ψ]).toPartialMap.IsOver s[Φ] s[Ψ] :=
   ⟨Scheme.PartialIso.ofDenseOpenImmersions_isOver j[Φ] j[Ψ] (by
-    rw [Φ.affineChartι_finiteFanSchemeToSpec R, Ψ.affineChartι_finiteFanSchemeToSpec R])⟩
+    rw [Φ.zeroConeChartι_finiteFanSchemeToSpec R, Ψ.zeroConeChartι_finiteFanSchemeToSpec R])⟩
 
 end TauCeti.Toric.Fan

@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Picard
-public import QPainleve.Geometry.Toric.BaseChange.Boundary.StrictTransform
+public import QPainleve.Geometry.Toric.BaseChange.Boundary.Basic
 public import QPainleve.Geometry.Toric.Fan.ProjectiveSpace.Plane
 
 import QPainleve.AlgebraicGeometry.IdealSheaf.Restriction

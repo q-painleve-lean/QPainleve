@@ -185,7 +185,7 @@ theorem range_binomialCenter_subset_isoLocus :
 the original section. -/
 theorem isPullback_binomialCenter :
     IsPullback s' (𝟙 _) (h.toFanHom.finiteFanSchemeHom k) s :=
-  (h.toFanHom.finiteFanSchemeHom k).isPullback_of_isIso_of_range_subset_isoLocus _ _ _
+  (h.toFanHom.finiteFanSchemeHom k).isPullback_of_isIso_of_range_subset_isoLocus
     (by simpa only [Category.id_comp] using
       h.binomialCenter_comp_finiteFanSchemeHom k ρ hdim hm hp c)
     (h.range_binomialCenter_subset_isoLocus k ρ hdim hm hp c)

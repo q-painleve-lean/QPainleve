@@ -9,6 +9,7 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Order.Fin.Basic
 
 import Mathlib.Data.Finset.Preimage
+import QPainleve.Data.Fin.Finset
 
 /-!
 # Selection of successive positive-section pivots
@@ -167,19 +168,9 @@ theorem of_pivot {n k : ℕ} {s selected : Finset (Fin (n + 1))}
       exact ⟨j, hi, rfl⟩
     · rintro ⟨j, hj, rfl⟩
       exact ⟨Fin.succAbove_ne p j, hj⟩
-  have hs' : s' = retained.map (Fin.natAddOrderEmb 1).toEmbedding := by
-    ext i
-    simp only [Fin.natAddOrderEmb_toEmbedding]
-    refine Fin.addCases (fun j ↦ ?_) (fun j ↦ ?_) i
-    · obtain rfl := Subsingleton.elim j (0 : Fin 1)
-      simp only [hhead, Finset.mem_map, Fin.natAddEmb_apply, false_iff]
-      rintro ⟨l, -, he⟩
-      have hval := congrArg Fin.val he
-      simp only [Fin.val_natAdd, Fin.val_castAdd, Fin.val_zero] at hval
-      omega
-    · rw [← Fin.natAddEmb_apply, Finset.mem_map']
-      simpa only [retained, Finset.mem_filter, Finset.mem_univ, true_and, Fin.natAddEmb_apply] using
-        hstages j
+  have hs' : s' = retained.map (Fin.natAddOrderEmb 1).toEmbedding :=
+    s'.eq_map_natAddEmb_of_mem (fun l ↦ p.succAbove l ∈ s)
+      (fun j ↦ Subsingleton.elim j 0 ▸ hhead) hstages
   have hmem := h.mem_of_earliest_max hp hmax hearly
   obtain ⟨indices, -, hindices, hselected', hsum⟩ := (h.erase hmem).exists_reindex
     (Fin.succAboveOrderEmb p) (Fin.natAddOrderEmb 1) retained hs order'

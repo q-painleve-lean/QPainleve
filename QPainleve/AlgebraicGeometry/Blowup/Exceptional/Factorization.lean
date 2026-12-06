@@ -57,8 +57,7 @@ theorem preimage_singleton_eq_of_exceptionalCurve_isoLocus
     (he : (Eₚ).subschemeι ≫ g = e ≫ (E_q).subschemeι)
     (hU : ((E_q).support : Set (I_q).blowup) ⊆ g.isoLocus) :
     f ⁻¹' {q} = {p} := by
-  have hpb := g.isPullback_of_isIso_of_range_subset_isoLocus
-    (Eₚ).subschemeι e (E_q).subschemeι he ((E_q).range_subschemeι.symm ▸ hU)
+  have hpb := g.isPullback_of_isIso_of_range_subset_isoLocus he ((E_q).range_subschemeι.symm ▸ hU)
   have hE : (E_q).comap g = Eₚ := by
     simpa only [ker_subschemeι] using (ker_eq_comap_of_isPullback _ hpb).symm
   have hpre : g ⁻¹' (π_q ⁻¹' {q}) = πₚ ⁻¹' {p} := by

@@ -15,7 +15,7 @@ import Mathlib.AlgebraicGeometry.AlgClosed.Basic
 import QPainleve.Geometry.Toric.Fan.Picard.FiberDegree
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
-import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Basic
+import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Points
 
 /-!
 # Fibers of a toric Hirzebruch ruling

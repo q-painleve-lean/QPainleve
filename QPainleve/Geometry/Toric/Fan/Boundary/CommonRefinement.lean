@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Fan.Boundary.PositiveRefinement
-public import QPainleve.Geometry.Toric.Fan.Subdivision
+public import QPainleve.Geometry.Toric.Fan.Subdivision.Basic
 
 import QPainleve.Geometry.Toric.Fan.Boundary.Orientation
 import QPainleve.Geometry.Toric.Fan.CommonRefinement

@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.CartierDivisor.ZeroDivisor
 import QPainleve.AlgebraicGeometry.IdealSheaf.Image
-import QPainleve.AlgebraicGeometry.IdealSheaf.Image.Basic
+import TauCeti.AlgebraicGeometry.IdealSheaf.Image.Basic
 import QPainleve.AlgebraicGeometry.Modules.Pullback.Sections
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Pullback
 import TauCeti.AlgebraicGeometry.Modules.Pullback.InternalHom.Coherence

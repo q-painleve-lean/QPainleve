@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Projective.TwistedIdeal
-import QPainleve.AlgebraicGeometry.IdealSheaf.FiniteType
+import TauCeti.AlgebraicGeometry.IdealSheaf.Sequence
 import QPainleve.AlgebraicGeometry.LineBundle.Ample
 import QPainleve.AlgebraicGeometry.LineBundle.GlobalGeneration
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Embedding

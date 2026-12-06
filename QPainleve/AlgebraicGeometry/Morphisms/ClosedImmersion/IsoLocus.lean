@@ -50,7 +50,7 @@ theorem isPullback_toImage_of_range_subset_isoLocus {C X Y : Scheme}
     (i : C ⟶ X) (f : X ⟶ Y) [IsClosedImmersion (i ≫ f)]
     (h : Set.range (i ≫ f) ⊆ f.isoLocus) :
     IsPullback i (i ≫ f).toImage f (i ≫ f).imageι := by
-  apply f.isPullback_of_isIso_of_range_subset_isoLocus i (i ≫ f).toImage (i ≫ f).imageι
+  apply f.isPullback_of_isIso_of_range_subset_isoLocus
     (i ≫ f).toImage_imageι.symm
   rwa [(i ≫ f).range_imageι, (i ≫ f).isClosedEmbedding.isClosed_range.closure_eq]
 

@@ -9,7 +9,7 @@ public import TauCeti.AlgebraicGeometry.CartierDivisor.IdealSheaf
 public import TauCeti.AlgebraicGeometry.LineBundle.NonvanishingLocus
 
 import QPainleve.AlgebraicGeometry.IdealSheaf.Image
-import QPainleve.AlgebraicGeometry.IdealSheaf.Image.Basic
+import TauCeti.AlgebraicGeometry.IdealSheaf.Image.Basic
 import QPainleve.AlgebraicGeometry.LineBundle.NonvanishingLocus
 import QPainleve.AlgebraicGeometry.LineBundle.Pullback
 import QPainleve.AlgebraicGeometry.VectorBundle.SectionZeroLocus

@@ -36,51 +36,6 @@ universe u
 
 variable {X Y : Scheme.{u}} (f : X ⟶ Y)
 
-/-- The canonical map from tensoring a direct image to the direct image of the tensor product. -/
-def tensorPushforwardHom (M : Y.Modules) (N : X.Modules) :
-    M ⊗ (pushforward f).obj N ⟶ (pushforward f).obj ((pullback f).obj M ⊗ N) :=
-  (pullbackPushforwardAdjunction f).unit.app M ▷ (pushforward f).obj N ≫
-    μ (pushforward f) ((pullback f).obj M) N
-
-/-- The projection morphism is obtained from the adjunction unit and the tensor
-map of direct image. -/
-theorem tensorPushforwardHom_def (M : Y.Modules) (N : X.Modules) :
-    f.tensorPushforwardHom M N =
-      (pullbackPushforwardAdjunction f).unit.app M ▷ (pushforward f).obj N ≫
-        μ (pushforward f) ((pullback f).obj M) N := (rfl)
-
-/-- Under the pullback–pushforward adjunction, the projection morphism is the pullback tensor
-comparison followed by the counit. -/
-@[simp]
-theorem tensorPushforwardHom_transpose (M : Y.Modules) (N : X.Modules) :
-    ((pullbackPushforwardAdjunction f).homEquiv _ _).symm (f.tensorPushforwardHom M N) =
-      δ (pullback f) M ((pushforward f).obj N) ≫
-        (pullback f).obj M ◁ (pullbackPushforwardAdjunction f).counit.app N := by
-  let adj := pullbackPushforwardAdjunction f
-  rw [tensorPushforwardHom, Adjunction.homEquiv_naturality_left_symm,
-    Adjunction.homEquiv_counit, Adjunction.map_μ_comp_counit_app_tensor]
-  refine (δ_natural_left_assoc (pullback f) (adj.unit.app M) ((pushforward f).obj N)
-    (adj.counit.app ((pullback f).obj M) ⊗ₘ adj.counit.app N)).symm.trans ?_
-  rw [tensorHom_def, ← comp_whiskerRight_assoc]
-  dsimp only [Functor.id_obj]
-  have h := congrArg (fun a : (pullback f).obj M ⟶ (pullback f).obj M ↦
-    δ (pullback f) M ((pushforward f).obj N) ≫
-      a ▷ (pullback f).obj ((pushforward f).obj N) ≫
-        (pullback f).obj M ◁ adj.counit.app N) (adj.left_triangle_components M)
-  simpa only [id_whiskerRight, Category.id_comp] using h
-
-/-- The canonical projection morphism commutes with a map of the tensor factors on the base. -/
-@[reassoc]
-theorem tensorPushforwardHom_naturality_left {M P : Y.Modules} (a : M ⟶ P) (N : X.Modules) :
-    a ▷ (pushforward f).obj N ≫ f.tensorPushforwardHom P N =
-      f.tensorPushforwardHom M N ≫ (pushforward f).map ((pullback f).map a ▷ N) := by
-  apply ((pullbackPushforwardAdjunction f).homEquiv _ _).symm.injective
-  rw [Adjunction.homEquiv_naturality_left_symm, Adjunction.homEquiv_naturality_right_symm]
-  simp only [tensorPushforwardHom_transpose, Category.assoc]
-  rw [← δ_natural_left_assoc]
-  exact congrArg (δ (pullback f) M ((pushforward f).obj N) ≫ ·)
-    (whisker_exchange ((pullback f).map a) ((pullbackPushforwardAdjunction f).counit.app N)).symm
-
 /-- On an invertible sheaf, the canonical projection morphism is an isomorphism. -/
 theorem isIso_tensorPushforwardHom (M : InvertibleSheaf Y) (N : X.Modules) :
     IsIso (f.tensorPushforwardHom M.obj N) := by
@@ -125,7 +80,7 @@ theorem isIso_tensorPushforwardHom (M : InvertibleSheaf Y) (N : X.Modules) :
         ((e A).hom ≫ F.obj M.obj ◁ (adj.homEquiv A N).symm g))
     rw [Equiv.symm_apply_apply]
     simp only [e, Iso.symm_hom, Functor.Monoidal.μIso_inv]
-    rw [tensorPushforwardHom_transpose f M.obj N]
+    rw [homEquiv_symm_tensorPushforwardHom f M.obj N]
     exact (δ_natural_right_assoc F M.obj g _).symm.trans
       (congrArg (δ F M.obj A ≫ ·) ((whiskerLeft_comp _ _ _).symm.trans
         (congrArg (F.obj M.obj ◁ ·) (Adjunction.homEquiv_counit adj A N g).symm)))

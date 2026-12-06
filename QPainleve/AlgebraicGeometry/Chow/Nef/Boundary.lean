@@ -38,7 +38,7 @@ open TauCeti.AlgebraicGeometry.Chow
 
 section LocallyFactorial
 
-variable {k : Type u} [Field k] [Infinite k] {X : Scheme.{u}}
+variable {k : Type u} [Field k] {X : Scheme.{u}}
   [X.Over (Spec (.of k))] [X.IsProjectiveOver k] [IsIntegral X] [IsNoetherian X]
   [∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x)]
 
@@ -121,7 +121,7 @@ theorem primitive_nef_square_zero_iff_of_picardIsometry
 
 end LocallyFactorial
 
-variable {k : Type u} [Field k] [Infinite k] {X : Scheme.{u}}
+variable {k : Type u} [Field k] {X : Scheme.{u}}
   [X.Over (Spec (.of k))] [X.IsProjectiveOver k] [IsIntegral X]
   [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]
 

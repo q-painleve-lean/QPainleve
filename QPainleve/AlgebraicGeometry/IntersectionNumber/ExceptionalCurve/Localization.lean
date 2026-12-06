@@ -63,7 +63,7 @@ theorem IsExceptionalCurveOfFirstKind.localize_contraction
   have hcurve : (E.comap a).IsExceptionalCurveOfFirstKind := by
     have := Hom.isIso_subschemeMap_comap_pullback_fst_of_support_le f hp hF E le_rfl rfl
     exact hE.comap_of_isIso_subschemeMap a (hE.isEffectiveCartier.comap a)
-  have hloc := Hom.preimage_isoLocus_le_of_isPullback (IsPullback.of_hasPullback f s).flip
+  have hloc := f.preimage_isoLocus_le_of_isPullback (IsPullback.of_hasPullback f s).flip
   refine ⟨hdom, hΓ, hI.symm ▸ hcurve, ?_⟩
   rw [← ker_fromSpecResidueField_comap_fromSpecStalk hp, support_comap]
   exact ((s).preimage_mono hU).trans hloc

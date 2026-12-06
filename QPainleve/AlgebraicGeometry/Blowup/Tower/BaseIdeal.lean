@@ -8,6 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Blowup.Intersection
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Point
 public import QPainleve.AlgebraicGeometry.WeilDivisor.LinearSystem.BaseIdeal
+import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.Blowup.Exceptional.Multiplicity
 import QPainleve.AlgebraicGeometry.Blowup.LinearSystem
 import QPainleve.AlgebraicGeometry.Blowup.Projective.Global
@@ -96,7 +97,8 @@ private theorem exists_isClosedPointTower_of_moving_bound (bound : ℕ)
       have h := hfirst.smoothOfRelativeDimension f
       simp only [first, toBase_snoc, toBase_nil, Category.comp_id] at h
       exact h
-    have : IsIntegral Y := hfirst.isIntegral f
+    have : IsIntegral Y := hfirst.isIntegral
+      (f.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
     have : IsNoetherian Y := first.isNoetherian
     have : Smooth (Y ↘ Spec (.of k)) := SmoothOfRelativeDimension.smooth 2 _
     have : IsRegular Y := IsRegular.of_smooth (Y ↘ Spec (.of k))
@@ -141,8 +143,10 @@ private theorem exists_isClosedPointTower_of_moving_bound (bound : ℕ)
       simp only [toBase_append, first, toBase_snoc, toBase_nil, Category.comp_id]
     refine ⟨1 + n, Z, first.append T, hfirst.append hT, by omega, ?_, ?_⟩
     · rw [hπ, comap_comp, hfactor, comap_mul]
-      have : Surjective T.toBase := hT.surjective (Y ↘ Spec (.of k))
-      have : IsIntegral Z := hT.isIntegral (Y ↘ Spec (.of k))
+      have : Surjective T.toBase := hT.surjective
+        ((Y ↘ Spec (.of k)).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
+      have : IsIntegral Z := hT.isIntegral
+        ((Y ↘ Spec (.of k)).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
       exact isEffectiveCartier_mul hcartier (hE.comap_of_isDominant T.toBase)
     · intro U hU
       -- The first center is in the old base locus. The new base locus is supported
@@ -196,8 +200,10 @@ theorem exists_isClosedPointTower_principalizing_baseIdeal
       (WeilDivisor.movingPart_nonempty hne hS) hclass'
       (notMem_support_baseIdeal_movingPart hS hne) hcast.ge
   have hlength : (n : ℤ) ≤ sq[X, b] := hcast ▸ (Int.ofNat_le.mpr hn)
-  have : Surjective T.toBase := hT.surjective (X ↘ Spec (.of k))
-  have : IsIntegral Y := hT.isIntegral (X ↘ Spec (.of k))
+  have : Surjective T.toBase := hT.surjective
+    ((X ↘ Spec (.of k)).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
+  have : IsIntegral Y := hT.isIntegral
+    ((X ↘ Spec (.of k)).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
   have hcartier : ((baseIdeal S hS).comap T.toBase).IsEffectiveCartier := by
     rw [baseIdeal_eq_mul_movingPart hS hne, comap_mul]
     exact isEffectiveCartier_mul

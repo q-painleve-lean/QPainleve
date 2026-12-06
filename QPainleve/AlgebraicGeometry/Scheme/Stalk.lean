@@ -29,18 +29,6 @@ universe u
 
 namespace AlgebraicGeometry.Scheme
 
-/-- The canonical morphism from the spectrum of a stalk to the scheme is flat. -/
-instance flat_fromSpecStalk (X : Scheme.{u}) (x : X) : Flat (X.fromSpecStalk x) := by
-  obtain ⟨U, hU, hxU, _⟩ := exists_isAffineOpen_mem_and_subset (Opens.mem_top x)
-  rw [← hU.fromSpecStalk_eq_fromSpecStalk hxU, IsAffineOpen.fromSpecStalk]
-  let := TopCat.Presheaf.algebra_section_stalk X.presheaf ⟨x, hxU⟩
-  let := hU.isLocalization_stalk ⟨x, hxU⟩
-  have : Flat (Spec.map (X.presheaf.germ U x hxU)) := by
-    rw [Flat.SpecMap_iff, ← X.presheaf.stalk_open_algebraMap ⟨x, hxU⟩,
-      RingHom.flat_algebraMap_iff]
-    exact IsLocalization.flat _ (hU.primeIdealOf ⟨x, hxU⟩).asIdeal.primeCompl
-  exact Flat.comp _ _
-
 /-- The canonical stalk algebra of a scheme locally of finite type over `Spec R` is essentially
 of finite type over `R`. -/
 theorem essFiniteType_stalk (R : Type u) [CommRing R] (X : Scheme.{u}) [X.Over (Spec (.of R))]
@@ -57,22 +45,6 @@ theorem essFiniteType_stalk (R : Type u) [CommRing R] (X : Scheme.{u}) [X.Over (
   have : Algebra.EssFiniteType A (X.presheaf.stalk x) :=
     .of_isLocalization _ (hU.primeIdealOf ⟨x, hxU⟩).asIdeal.primeCompl
   exact .comp R A _
-
-/-- Base change to the spectrum of a stalk is an isomorphism on any scheme whose
-image consists of generizations of the stalk's point. -/
-theorem _root_.CategoryTheory.IsPullback.isIso_fst_of_fromSpecStalk
-    {P X Y : Scheme.{u}} {y : Y} {f : X ⟶ Y}
-    {a : P ⟶ X} {b : P ⟶ Spec (Y.presheaf.stalk y)}
-    (h : IsPullback a b f (Y.fromSpecStalk y)) (hf : ∀ x : X, f x ⤳ y) : IsIso a := by
-  have : IsPreimmersion a := MorphismProperty.of_isPullback h.flip inferInstance
-  have : Flat a := MorphismProperty.of_isPullback h.flip inferInstance
-  have : Surjective a := ⟨by
-    rw [← Set.range_eq_univ, Pullback.range_fst_of_isPullback h, range_fromSpecStalk]
-    exact Set.eq_univ_of_forall hf⟩
-  have ha : IsHomeomorph a.base :=
-    isHomeomorph_iff_isEmbedding_surjective.mpr ⟨a.isEmbedding, a.surjective⟩
-  have : QuasiCompact a := ⟨fun U _ hU ↦ ha.homeomorph.isCompact_preimage.mpr hU⟩
-  exact Flat.isIso_of_surjective_of_mono a
 
 namespace Hom
 

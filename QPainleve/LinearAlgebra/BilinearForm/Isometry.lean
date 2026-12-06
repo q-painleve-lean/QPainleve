@@ -5,6 +5,8 @@ Authors: Yuma Mizuno
 -/
 module
 
+public import TauCeti.LinearAlgebra.BilinearForm.Isometry.Basic
+
 public import Mathlib.LinearAlgebra.BilinearForm.IsometryEquiv
 public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
 public import Mathlib.Algebra.Module.Submodule.Equiv
@@ -24,6 +26,8 @@ public section
 namespace LinearMap.BilinForm.IsometryEquiv
 
 open LinearMap LinearMap.BilinForm Submodule
+
+public import TauCeti.LinearAlgebra.BilinearForm.Isometry.Basic
 
 section Restriction
 
@@ -57,21 +61,6 @@ theorem coe_ofSubmodules_symm_apply (e : B.IsometryEquiv C) {P : Submodule R M}
 theorem symm_trans_apply {L : Type*} [AddCommMonoid L] [Module R L]
     {D : LinearMap.BilinForm R L} (e : B.IsometryEquiv C) (f : C.IsometryEquiv D) (x : L) :
     (e.trans f).symm x = e.symm (f.symm x) := (rfl)
-
-/-- An isometry carries the right orthogonal complement onto the right orthogonal
-complement of the image. -/
-theorem map_orthogonal (e : B.IsometryEquiv C) (P : Submodule R M) :
-    (B.orthogonal P).map e.toLinearMap = C.orthogonal (P.map e.toLinearMap) := by
-  ext y
-  obtain ⟨x, rfl⟩ := e.toLinearEquiv.surjective y
-  rw [Submodule.mem_map_equiv, LinearEquiv.symm_apply_apply, mem_orthogonal_iff, mem_orthogonal_iff]
-  constructor
-  · intro hx y hy
-    obtain ⟨z, hz, rfl⟩ := Submodule.mem_map.mp hy
-    simpa only [LinearEquiv.coe_toLinearMap, coe_toLinearEquiv, e.map_app] using hx z hz
-  · intro hx y hy
-    simpa only [LinearEquiv.coe_toLinearMap, coe_toLinearEquiv, e.map_app] using
-      hx _ (Submodule.mem_map_of_mem hy)
 
 end Restriction
 

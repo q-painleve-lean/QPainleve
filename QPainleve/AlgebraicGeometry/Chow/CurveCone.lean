@@ -267,7 +267,7 @@ private theorem apply_eq_zero_of_abs_le_on_primeDivisors
     smul_apply, smul_eq_mul, hl, mul_zero, zero_add, zero_sub] at lower upper
   linarith
 
-variable [Infinite k] [FiniteDimensional ℝ V(X)] [T2Space V(X)]
+variable [FiniteDimensional ℝ V(X)] [T2Space V(X)]
 
 /-- A prime curve of negative self-intersection has a supporting functional whose zero set
 in the closed curve cone is exactly the ray of its class. -/

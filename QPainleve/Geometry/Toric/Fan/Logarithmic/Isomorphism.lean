@@ -7,7 +7,7 @@ module
 
 public import QPainleve.Geometry.Toric.Fan.Boundary.Equiv
 public import QPainleve.Geometry.Toric.Fan.Logarithmic.StarFactorization
-public import QPainleve.Geometry.Toric.Fan.Subdivision
+public import QPainleve.Geometry.Toric.Fan.Subdivision.Basic
 public import QPainleve.Geometry.Toric.Fan.Subdivision.Equiv
 public import QPainleve.Geometry.Toric.Fan.TorusAction.InternalBlowup
 

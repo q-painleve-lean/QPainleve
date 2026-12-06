@@ -79,7 +79,7 @@ private theorem denseTorusChart_comp_xEvaluation :
       Scheme.Hom.functionFieldAlgHom_apply,
       scaledCharge_X, AlgEquiv.toAlgHom_apply, denseTorusCoordinateRingEquivDet_single,
       denseTorusDualEquiv_symm_apply]
-    rw [Φ.functionFieldMap_affineChartι_bot_character K _ hbot]
+    rw [Φ.functionFieldMap_zeroConeChartι_character K _ hbot]
     change algebraMap K (T).functionField _ * algebraMap R (T).functionField _ =
       algebraMap R (T).functionField _
     rw [IsScalarTower.algebraMap_apply K R, ← map_mul]

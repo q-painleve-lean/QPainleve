@@ -123,7 +123,8 @@ theorem sum_base_orders_le_intersection_of_logarithmic_tower (hT : IsClosedPoint
   have : IsNoetherian X := isNoetherian_of_finiteType f
   let : Y.Over (Spec (.of k)) := ⟨T.toBase ≫ f⟩
   have : Y.IsProjectiveOver k := T.isProjectiveOver k
-  have : IsIntegral Y := hT.isIntegral f
+  have : IsIntegral Y := hT.isIntegral
+    ((f).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
   have : SmoothOfRelativeDimension 2 (T.toBase ≫ f) := hT.smoothOfRelativeDimension f
   let (y : Y) := (T.toBase ≫ f).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two y
   have hdimY := topologicalKrullDim_eq_of_smoothOfRelativeDimension (T.toBase ≫ f) (n := 2)

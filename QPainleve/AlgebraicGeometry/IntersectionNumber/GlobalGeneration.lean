@@ -40,7 +40,7 @@ theorem InvertibleSheaf.IsGloballyGenerated.isNef
     {k : Type u} [Field k] {X : Scheme.{u}}
     {L : InvertibleSheaf X} (hL : L.IsGloballyGenerated) (f : X ⟶ Spec (.of k)) [IsProper f] :
     (LineBundleClass.mk L).IsNef k f := by
-  refine (LineBundleClass.isNef_iff k f _).mpr fun C _ _ i _ hi hdim ↦ ?_
+  refine (LineBundleClass.isNef_iff k f _).mpr fun C _ _ _ i _ hi hdim ↦ ?_
   have : IsProper (C ↘ Spec (.of k)) := hi.symm ▸ inferInstanceAs (IsProper (i ≫ f))
   have : C.IsCurveOver k := Scheme.isCurveOver_iff.mpr ⟨inferInstance, inferInstance, hdim⟩
   have : RelativeDimensionLE 1 (C ↘ Spec (.of k)) :=

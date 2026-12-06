@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Factorial
+import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Section
 import QPainleve.AlgebraicGeometry.IdealSheaf.ClosedImmersion
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.Scheme.LocalDimension
@@ -40,6 +41,19 @@ public theorem isEffectiveCartier_ker_of_isRegular_of_dim_eq_two
   rw [i.ker_eq_vanishingIdeal_closure_genericPoint]
   exact IdealSheafData.isEffectiveCartier_vanishingIdeal_closure_singleton
     (i.coheight_apply_genericPoint_eq_one_of_dim_eq_two k hX hC)
+
+/-- A closed section landing in a smooth relative curve chart cuts out a Cartier divisor. -/
+public theorem isEffectiveCartier_ker_of_comp_eq_id_of_isOpenImmersion
+    {S U X : Scheme.{u}} (s : S ⟶ X) {f : X ⟶ S} (hs : s ≫ f = 𝟙 S)
+    [IsClosedImmersion s] (j : U ⟶ X) [IsOpenImmersion j]
+    [SmoothOfRelativeDimension 1 (j ≫ f)] (h : Set.range s ⊆ Set.range j) :
+    s.ker.IsEffectiveCartier := by
+  have := (smoothOfRelativeDimension_isStableUnderBaseChange.{u} 1).respectsIso
+  have : SmoothOfRelativeDimension 1 (j.opensRange.ι ≫ f) := by
+    rw [← MorphismProperty.cancel_left_of_respectsIso (@SmoothOfRelativeDimension 1)
+      j.isoOpensRange.hom, ← Category.assoc, j.isoOpensRange_hom_ι]
+    infer_instance
+  exact Scheme.Hom.isEffectiveCartier_ker_of_comp_eq_id s hs j.opensRange h
 
 end AlgebraicGeometry.Scheme.Hom
 

@@ -10,6 +10,7 @@ public import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Residual
 public import QPainleve.AlgebraicGeometry.Morphisms.Smooth.Factorial
 public import TauCeti.AlgebraicGeometry.CartierDivisor.Excision
 
+import QPainleve.Data.Fin.Finset
 import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Reduced
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Stalk
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
@@ -30,7 +31,7 @@ public noncomputable section
 open AlgebraicGeometry CategoryTheory TopologicalSpace TauCeti.AlgebraicGeometry
 open Scheme.IdealSheafData.IsEffectiveCartier (toInvertibleSheaf)
 
-universe u
+universe u v
 
 namespace QPainleve.BlowupTower
 
@@ -80,6 +81,31 @@ def strictTransformCoefficients (D : X.IdealSheafData) :
     Fin.lastCases (-(ENat.toNat ((T.strictTransform D).stalkOrder (lastCenter h).val) : ℤ))
       (strictTransformCoefficients D (snoc_iff.mp h).1)
 
+open Classical in
+/-- The indices at which the ideal sheaf has a nonzero strict-transform coefficient. -/
+def strictTransformCenterIndices (hT : IsClosedPointTower X T) (C : X.IdealSheafData) :
+    Finset (Fin n) :=
+  Finset.univ.filter fun j ↦ hT.strictTransformCoefficients C j ≠ 0
+
+@[simp]
+theorem mem_strictTransformCenterIndices (hT : IsClosedPointTower X T)
+    (C : X.IdealSheafData) (j : Fin n) :
+    j ∈ hT.strictTransformCenterIndices C ↔ hT.strictTransformCoefficients C j ≠ 0 := by
+  classical
+  simp [strictTransformCenterIndices]
+
+/-- A coefficient tuple pulled back along an index map selects exactly the
+preimage of the original nonzero coefficients. -/
+theorem strictTransformCenterIndices_of_coefficients_eq_comp {X' Y' : Scheme.{v}} {m : ℕ}
+    {U : BlowupTower X' m Y'} (hU : IsClosedPointTower X' U) (hT : IsClosedPointTower X T)
+    (D : X'.IdealSheafData) (C : X.IdealSheafData) (f : Fin m → Fin n)
+    (hc : hU.strictTransformCoefficients D = hT.strictTransformCoefficients C ∘ f) :
+    hU.strictTransformCenterIndices D = Finset.univ.filter (fun j ↦ f j ∈
+      hT.strictTransformCenterIndices C) := by
+  ext j
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and, mem_strictTransformCenterIndices,
+    hc, Function.comp_apply]
+
 @[simp]
 theorem strictTransformCoefficients_snoc_castSucc (D : X.IdealSheafData)
     {I : Y.IdealSheafData} (h : IsClosedPointTower X (T.snoc I)) (j : Fin n) :
@@ -128,6 +154,21 @@ theorem strictTransformCoefficients_append_natAdd {X Y Z : Scheme.{u}} {m n : �
     · simpa only [Fin.natAdd_castSucc, append_snoc, strictTransformCoefficients_snoc_castSucc]
         using ih i
 
+/-- The nonzero coefficient indices of a concatenated tower split into the indices of
+the prefix and those of the strict transform on the tail. -/
+@[simp]
+theorem strictTransformCenterIndices_append {X Y Z : Scheme.{u}} {m n : ℕ}
+    {T : BlowupTower X m Y} {U : BlowupTower Y n Z}
+    (hT : IsClosedPointTower X T) (hU : IsClosedPointTower Y U) (C : X.IdealSheafData) :
+    (hT.append hU).strictTransformCenterIndices C =
+      (hT.strictTransformCenterIndices C).map (Fin.castAddEmb n) ∪
+        (hU.strictTransformCenterIndices (T.strictTransform C)).map (Fin.natAddEmb m) := by
+  apply Finset.eq_map_castAddEmb_union_map_natAddEmb_of_mem
+  · intro j
+    simp only [mem_strictTransformCenterIndices, strictTransformCoefficients_append_castAdd hT hU]
+  · intro j
+    simp only [mem_strictTransformCenterIndices, strictTransformCoefficients_append_natAdd hT hU]
+
 variable {k : Type u} [Field k] [PerfectField k] [hX : IsIntegral X] [hNX : IsNoetherian X]
   (f : X ⟶ Spec (.of k)) [hf : SmoothOfRelativeDimension 2 f]
   {D : X.IdealSheafData}
@@ -141,7 +182,8 @@ theorem isEffectiveCartier_strictTransform (hT : IsClosedPointTower X T)
   | nil => simpa using hD
   | @snoc d W S I hS p hp hI ih =>
     let g := S.toBase ≫ f
-    have : IsIntegral W := hS.isIntegral f
+    have : IsIntegral W := hS.isIntegral
+      (f.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
     have : IsNoetherian W := S.isNoetherian
     have : SmoothOfRelativeDimension 2 g := hS.smoothOfRelativeDimension f
     have : Smooth g := SmoothOfRelativeDimension.smooth 2 g
@@ -162,7 +204,8 @@ theorem picardMarking_strictTransform (hT : IsClosedPointTower X T) (hD : D.IsEf
   | nil => simp
   | @snoc d W S I hS p hp hI ih =>
     let g := S.toBase ≫ f
-    have : IsIntegral W := hS.isIntegral f
+    have : IsIntegral W := hS.isIntegral
+      (f.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
     have : IsNoetherian W := S.isNoetherian
     have : SmoothOfRelativeDimension 2 g := hS.smoothOfRelativeDimension f
     have : Smooth g := SmoothOfRelativeDimension.smooth 2 g
@@ -205,7 +248,8 @@ theorem picardHom_primeDivisorClass_pointBlowup
     letI : ∀ y : X, UniqueFactorizationMonoid (X.presheaf.stalk y) :=
       f.uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
     letI : IsLocallyNoetherian (Iₚ).blowup := LocallyOfFiniteType.isLocallyNoetherian π
-    letI : IsIntegral (Iₚ).blowup := (IsClosedPointTower.nil.snoc p hp rfl).isIntegral f
+    letI : IsIntegral (Iₚ).blowup := (IsClosedPointTower.nil.snoc p hp rfl).isIntegral
+      (f.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
     letI : SmoothOfRelativeDimension 2 (π ≫ f) := by
       simpa only [toBase_snoc, toBase_nil, Category.comp_id] using
         (IsClosedPointTower.nil.snoc p hp rfl).smoothOfRelativeDimension f
@@ -216,7 +260,8 @@ theorem picardHom_primeDivisorClass_pointBlowup
   have ht : IsClosedPointTower X T := .snoc .nil p hp rfl
   let := f.uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
   have : IsLocallyNoetherian (Iₚ).blowup := LocallyOfFiniteType.isLocallyNoetherian π
-  have : IsIntegral (Iₚ).blowup := ht.isIntegral f
+  have : IsIntegral (Iₚ).blowup := ht.isIntegral
+    (f.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
   have : SmoothOfRelativeDimension 2 (π ≫ f) := by
     simpa only [toBase_snoc, toBase_nil, Category.comp_id] using ht.smoothOfRelativeDimension f
   let := (π ≫ f).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two

@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Basic
 public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Basic
-public import QPainleve.Geometry.Toric.Fan.Subdivision
+public import QPainleve.Geometry.Toric.Fan.Subdivision.Basic
 
 import QPainleve.Geometry.Toric.BaseChange.Boundary.Node.Subdivision
 import QPainleve.Geometry.Toric.Fan.StarSubdivision.Node

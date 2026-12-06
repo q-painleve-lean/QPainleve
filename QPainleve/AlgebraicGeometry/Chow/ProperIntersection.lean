@@ -42,10 +42,9 @@ universe u
 
 namespace TauCeti.AlgebraicGeometry.Chow
 
-variable (k : Type u) [Field k] [Infinite k] {X : Scheme.{u}}
+variable (k : Type u) [Field k] {X : Scheme.{u}}
   [X.Over (Spec (.of k))] [X.IsProjectiveOver k] {I J : X.IdealSheafData}
 
-omit [Infinite k] in
 private theorem isFinite_cartierIntersection (hX : topologicalKrullDim X ≤ 2)
     (hJ : J.IsEffectiveCartier) (hIJ : (I.comap J.subschemeι).IsEffectiveCartier) :
     IsFinite ((I.comap J.subschemeι).subscheme ↘ Spec (.of k)) := by
@@ -60,7 +59,6 @@ private theorem isFinite_cartierIntersection (hX : topologicalKrullDim X ≤ 2)
   rw [over_eq_subschemeι_comp]
   exact hIJ.isFinite_subschemeι_comp
 
-omit [Infinite k] in
 private theorem ker_cartierIntersection (I J : X.IdealSheafData) :
     ((I.comap J.subschemeι).subschemeι ≫ J.subschemeι).ker = I ⊔ J := by
   simp [Scheme.Hom.ker_comp]
@@ -181,7 +179,6 @@ public theorem classIntersectionNumber_eq_finsum_residueDegree_mul_length
   refine ((Nat.castAddMonoidHom ℤ).map_finsum_of_injective Nat.cast_injective _).trans ?_
   exact finsum_congr fun x ↦ by rw [stalkIdeal_sup]; exact Nat.cast_mul _ _
 
-omit [Infinite k] in
 /-- Over an algebraically closed field, the intersection number of two properly meeting
 effective Cartier divisors is the sum of the ambient local intersection lengths. -/
 public theorem classIntersectionNumber_eq_finsum_length [IsAlgClosed k]
@@ -211,7 +208,6 @@ public theorem classIntersectionNumber_eq_finsum_length [IsAlgClosed k]
       exact i.isClosedMap _ (isClosed_discrete _)
     rw [Scheme.Hom.residueDegree_eq_one_of_isClosed _ hz, Nat.cast_one, one_mul]
 
-omit [Infinite k] in
 /-- If two properly meeting effective Cartier divisors cut out the maximal ideal at each
 intersection point, their intersection number over an algebraically closed field is the
 number of common points. -/
@@ -255,7 +251,6 @@ public theorem classIntersectionNumber_primeDivisorClass_pos_iff
       (IsEffectiveCartier.comap_subschemeι_vanishingIdeal_closure_singleton_of_ne
         (isEffectiveCartier_vanishingIdeal_closure_singleton p.property) hpq.symm)
 
-omit [Infinite k] in
 /-- Distinct prime divisors on a locally factorial projective surface over an
 algebraically closed field meet with intersection number equal to the sum of their
 local intersection lengths. -/

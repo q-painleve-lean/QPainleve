@@ -11,7 +11,7 @@ public import QPainleve.Geometry.Toric.Fan.Picard.Hirzebruch
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Nef
 import QPainleve.AlgebraicGeometry.Chow.Nef.Basic
 import QPainleve.AlgebraicGeometry.Curves.Degree.Ample
-import QPainleve.AlgebraicGeometry.IntersectionNumber.Nef.Pullback
+import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef.Pullback
 
 /-!
 # Homaloidal identities and degree bounds in Hirzebruch coordinates

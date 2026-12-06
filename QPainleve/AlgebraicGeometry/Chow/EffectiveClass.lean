@@ -53,7 +53,7 @@ section LocallyFactorial
 variable {X : Scheme.{u}} [IsIntegral X] [IsNoetherian X]
   [∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x)]
 
-variable (k : Type u) [Field k] [Infinite k] [X.Over (Spec (.of k))] [X.IsProjectiveOver k]
+variable (k : Type u) [Field k] [X.Over (Spec (.of k))] [X.IsProjectiveOver k]
 
 local notation "I(" Z ")" => classIntersectionNumber k Z
 local notation "Pic" => Additive (LineBundleClass X)
@@ -327,7 +327,7 @@ theorem existsUnique_primeDivisorClass_eq_of_map_effectiveClasses
 
 end LocallyFactorial
 
-variable (k : Type u) [Field k] [Infinite k] {X Y : Scheme.{u}}
+variable (k : Type u) [Field k] {X Y : Scheme.{u}}
   [X.Over (Spec (.of k))] [X.IsProjectiveOver k] [IsIntegral X]
   [Y.Over (Spec (.of k))] [Y.IsProjectiveOver k] [IsIntegral Y]
   [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]

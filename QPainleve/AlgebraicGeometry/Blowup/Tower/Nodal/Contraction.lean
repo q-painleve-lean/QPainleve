@@ -142,8 +142,10 @@ theorem existsUnique_iso_of_eq_surviving_boundaryPrimes
   have : IsNoetherian Y := isNoetherian_of_finiteType g
   have : IsRegular X := IsRegular.of_smooth f
   have : IsRegular Y := IsRegular.of_smooth g
-  have : IsIntegral V := hT.isClosedPointTower.isIntegral f
-  have : IsIntegral W := hU.isClosedPointTower.isIntegral g
+  have : IsIntegral V := hT.isClosedPointTower.isIntegral
+    (f.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
+  have : IsIntegral W := hU.isClosedPointTower.isIntegral
+    (g.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
   have := hT.isClosedPointTower.isModification_of_smoothOfRelativeDimension_two f
   have := hU.isClosedPointTower.isModification_of_smoothOfRelativeDimension_two g
   have hs (x : V) : x ∈ (D.comap T.toBase).support ↔ e.hom x ∈ (E.comap U.toBase).support := by
@@ -168,7 +170,8 @@ theorem existsUnique_iso_of_eq_surviving_boundaryPrimes
   obtain ⟨a, ⟨ha, haOver⟩, hu⟩ :=
     hT.isClosedPointTower.existsUnique_iso_over_of_eq_exceptional_divisors
       hU.isClosedPointTower e f g hex hover
-  have : Surjective T.toBase := hT.isClosedPointTower.surjective f
+  have : Surjective T.toBase := hT.isClosedPointTower.surjective
+    (f.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
   have hb : ((E.comap a.hom).comap T.toBase).support = (D.comap T.toBase).support := by
     rw [← comap_comp, ha, comap_comp, hsupp]
   have heq := radical_eq_of_support_comap_eq T.toBase hb
@@ -220,7 +223,7 @@ theorem existsUnique_iso_of_nef_square_zero_boundary
   refine ⟨a, ⟨ha, haOver, ?_⟩, fun a' h' ↦ haUnique a' ⟨h'.1, h'.2.1⟩⟩
   have hcomap : (E.comap a.hom).comap T.toBase = D.comap T.toBase := by
     rw [← E.comap_comp, ha, E.comap_comp, htotal]
-  have : Surjective T.toBase := hT.isClosedPointTower.surjective s
+  have := hT.isClosedPointTower.isModification_of_smoothOfRelativeDimension_two s
   have heq := radical_eq_of_support_comap_eq T.toBase (congrArg support hcomap)
   rwa [radical_comap_of_isOpenImmersion,
     E.isReduced_subscheme_iff_radical_eq.mp ‹IsReduced E.subscheme›,

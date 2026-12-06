@@ -139,7 +139,8 @@ private theorem pointBlowup_complexity_step {T : BlowupTower X n Y}
   subst I
   let I := (Y.fromSpecResidueField p).ker
   let : IsNoetherian Y := T.isNoetherian
-  let : IsIntegral Y := hT.isIntegral g[X]
+  let : IsIntegral Y := hT.isIntegral
+    ((g[X]).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
   let : SmoothOfRelativeDimension 2 (T.toBase ≫ g[X]) := hT.smoothOfRelativeDimension g[X]
   have hrank : Module.finrank ℤ (Pic(I.blowup)) = Module.finrank ℤ (Pic(Y)) + 1 := by
     rw [finrank_picard k (hT.snoc p hp rfl), finrank_picard k hT]
@@ -174,7 +175,8 @@ theorem IsClosedPointTower.boundaryComplexity_eq_add_card_internalBlowupIndices
     let I := vanishingIdeal (Closeds.mk (closure {p}) isClosed_closure)
     let : W.Over S := ⟨U.toBase ≫ g[X]⟩
     let : SmoothOfRelativeDimension 2 g[W] := hU.smoothOfRelativeDimension g[X]
-    let : IsIntegral W := hU.isIntegral g[X]
+    let : IsIntegral W := hU.isIntegral
+      ((g[X]).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
     let : IsNoetherian W := U.isNoetherian
     dsimp only
     intro hcan
@@ -224,7 +226,8 @@ theorem IsClosedPointTower.isNodalBoundaryTower_of_internalBlowupIndices_eq_empt
     let I := vanishingIdeal (Closeds.mk (closure {p}) isClosed_closure)
     let : W.Over S := ⟨U.toBase ≫ g[X]⟩
     let : SmoothOfRelativeDimension 2 g[W] := hU.smoothOfRelativeDimension g[X]
-    let : IsIntegral W := hU.isIntegral g[X]
+    let : IsIntegral W := hU.isIntegral
+      ((g[X]).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
     let : W.IsProjectiveOver k := U.isProjectiveOver k
     intro _ _ hcan
     have hbase : (U.snoc I).toBase ≫ g[X] = I.blowupToBase ≫ g[W] := by

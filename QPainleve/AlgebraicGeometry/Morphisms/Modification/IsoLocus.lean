@@ -16,7 +16,7 @@ public import TauCeti.AlgebraicGeometry.Scheme.Normal
 import Mathlib.AlgebraicGeometry.Noetherian
 import QPainleve.AlgebraicGeometry.Normalization.Lift
 import QPainleve.Topology.KrullDimension
-import QPainleve.Topology.NoetherianSpace
+import TauCeti.Topology.NoetherianSpace.ClosedPoints
 import TauCeti.AlgebraicGeometry.Birational.Irreducible
 import TauCeti.AlgebraicGeometry.Normalization.Basic
 import TauCeti.Topology.KrullDimension.Basic

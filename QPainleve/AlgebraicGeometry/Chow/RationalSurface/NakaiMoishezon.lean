@@ -59,7 +59,7 @@ theorem isAmple_iff_self_pos_and_intersectionNumber_pos (a : LineBundleClass X) 
     exact ha.intersectionNumber_pos i
   · rintro ⟨hself, hpos⟩
     have hnef : IsNef k (X ↘ Spec (.of k)) a :=
-      (isNef_iff k _ a).mpr fun C _ _ i _ hi hdim ↦ by
+      (isNef_iff k _ a).mpr fun C _ _ _ i _ hi hdim ↦ by
         have : IsProper (C ↘ Spec (.of k)) :=
           hi.symm ▸ inferInstanceAs (IsProper (i ≫ X ↘ Spec (.of k)))
         have : C.IsCurveOver k := Scheme.isCurveOver_iff.mpr ⟨inferInstance, inferInstance, hdim⟩

@@ -12,7 +12,7 @@ public import QPainleve.Geometry.Toric.Fan.Picard.Hirzebruch
 import QPainleve.AlgebraicGeometry.Chow.Nef.Basic
 import QPainleve.AlgebraicGeometry.Curves.Degree.Ample
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
-import QPainleve.AlgebraicGeometry.IntersectionNumber.Nef.Pullback
+import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef.Pullback
 import QPainleve.Geometry.Toric.Fan.Boundary.Node
 import QPainleve.Geometry.Toric.Fan.Logarithmic.Multiplicity
 import QPainleve.Geometry.Toric.Fan.Picard.CurveIntersection

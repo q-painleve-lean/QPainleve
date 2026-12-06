@@ -8,6 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Homaloidal
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Ramification
 
+import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Factorization
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Polarization
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Projective
@@ -106,7 +107,8 @@ theorem existsUnique_iso_of_plane_degree_one (hT : IsClosedPointTower P T)
   intro _ v hd
   let : Y.Over S := ⟨T.toBase ≫ s⟩
   have : Y.IsProjectiveOver k := T.isProjectiveOver k
-  have : IsIntegral Y := hT.isIntegral s
+  have : IsIntegral Y := hT.isIntegral
+    ((s).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
   have : SmoothOfRelativeDimension 2 (Y ↘ S) := hT.smoothOfRelativeDimension s
   have : g.IsOver S := ⟨hg⟩
   obtain ⟨m, Z, U, e, hU, he⟩ := g.exists_isClosedPointTower_factorization (k := k) hbir
@@ -152,7 +154,8 @@ theorem existsUnique_iso_of_plane_degree_one_of_eq_poleIdeal (hT : IsClosedPoint
   have hcart := hT.isEffectiveCartier_ramificationIdealSheafToBase k
   have heq : (D₁.comap e.hom).comap T.toBase = D₀.comap T.toBase := hcart.mul_left_cancel (by
     rw [← comap_comp, he, hD₁, hram, hD₀])
-  have : Surjective T.toBase := hT.surjective s
+  have : Surjective T.toBase := hT.surjective
+    ((s).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
   have hboundary := radical_eq_of_support_comap_eq T.toBase (congrArg support heq)
   rw [radical_comap_of_isOpenImmersion] at hboundary
   exact ⟨e, ⟨he, hes, hboundary⟩, fun _ h ↦ huniq _ ⟨h.1, h.2.1⟩⟩

@@ -9,9 +9,7 @@ public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Factorization
 public import QPainleve.Geometry.Toric.Fan.Boundary.SelfIntersection
 public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Boundary
 
-import Mathlib.LinearAlgebra.Transvection.Basic
-import QPainleve.Geometry.Toric.Cone.Coordinates
-import QPainleve.AlgebraicGeometry.IdealSheaf.Restriction
+import QPainleve.Geometry.Toric.BaseChange.Boundary.Subdivision
 import QPainleve.Geometry.Toric.Fan.StarSubdivision.TwoDimensional
 import QPainleve.Geometry.Toric.Fan.TwoDimensional
 
@@ -37,7 +35,7 @@ namespace TauCeti.Toric.Fan
 
 universe u
 
-variable (k : Type u) [Field k] [Infinite k] {N V : Type u}
+variable (k : Type u) [Field k] {N V : Type u}
   [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {Φ : Fan i}
 
@@ -45,9 +43,8 @@ variable (k : Type u) [Field k] [Infinite k] {N V : Type u}
 is the inserted ray of a star subdivision of a complete regular fan. The
 subdivision is along a two-ray cone, and recovers the given fan on its lattice. -/
 theorem exists_star_subdivision_of_ray_self_intersection_neg_one
-    [(Φ.finiteFanScheme k).IsProjectiveOver k]
     (b : Basis (Fin 2) ℤ N) (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (r : Φ.Ray)
-    (hself : Φ.rayBoundarySelfIntersection k hΦ r = -1) :
+    (hself : Φ.rayBoundarySelfIntersectionOfComplete k hΦ hc b r = -1) :
     ∃ (Ψ : Fan i) (hΨ : Ψ.IsRegular) (σ : Ψ.cones)
       (hσ : Nat.card (ToricRay σ.val) = 2),
       Ψ.IsComplete ∧ Ψ.starSubdivisionAlong hΨ σ.property = Φ ∧
@@ -55,7 +52,7 @@ theorem exists_star_subdivision_of_ray_self_intersection_neg_one
           r.toCone.val := by
   obtain ⟨p, q, hpDet, hqDet, hn, hsum⟩ :=
     exists_rayBoundaryPoint_selfIntersection_relation k b hΦ hc r
-  rw [← rayBoundarySelfIntersection_def k, hself, neg_one_zsmul] at hsum
+  rw [← rayBoundarySelfIntersectionOfComplete_def k hΦ hc b r, hself, neg_one_zsmul] at hsum
   have hsum' : p.primitiveGenerator + q.primitiveGenerator = r.primitiveGenerator := by
     calc
       _ = (p.primitiveGenerator + -r.primitiveGenerator + q.primitiveGenerator) +
@@ -75,9 +72,8 @@ theorem exists_star_subdivision_of_ray_self_intersection_neg_one
 blowup of a distinguished point of another smooth complete toric surface. The
 blowup identification matches the reduced total transform of the toric boundary. -/
 theorem exists_iso_blowup_of_ray_self_intersection_neg_one
-    [(Φ.finiteFanScheme k).IsProjectiveOver k]
     (b : Basis (Fin 2) ℤ N) (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (r : Φ.Ray)
-    (hself : Φ.rayBoundarySelfIntersection k hΦ r = -1) :
+    (hself : Φ.rayBoundarySelfIntersectionOfComplete k hΦ hc b r = -1) :
     ∃ (Ψ : Fan i) (_ : Ψ.IsRegular) (hΨc : Ψ.IsComplete) (σ : Ψ.cones)
       (_ : Nat.card (ToricRay σ.val) = 2) (h : Φ.IsSubdivision Ψ)
       (e : (Φ.finiteFanScheme k) ≅ (Ψ.distinguishedSection (R := k) σ).ker.blowup),
@@ -98,8 +94,8 @@ theorem exists_iso_blowup_of_ray_self_intersection_neg_one
   have hr' : Ψ.starSubdivisionAlongRay hΨ σ.property h₀ = r := Subtype.ext (Subtype.ext hr)
   refine ⟨Ψ, hΨ, hΨc, σ, hσ, hsub, e, he, ?_, ?_⟩
   · rw [← comap_comp, he, ← hr']
-    exact comap_ker_distinguishedSection_eq_rayDivisorIdeal k hΨ σ h₀ hN hσ
-  · rw [← radical_comap_of_isOpenImmersion, ← comap_comp, he]
-    exact hsub.radical_comap_toricBoundaryIdeal k hc.nonempty_cones hΨc.nonempty_cones
+    exact comap_ker_distinguishedSection_eq_rayDivisorIdeal k hΨ σ h₀ hN hσ e he
+  · exact hsub.radical_comap_toricBoundaryIdeal_of_iso k hc.nonempty_cones hΨc.nonempty_cones
+      _ e he
 
 end TauCeti.Toric.Fan

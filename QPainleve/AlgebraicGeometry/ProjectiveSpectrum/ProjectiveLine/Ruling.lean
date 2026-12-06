@@ -8,7 +8,7 @@ module
 public import Mathlib.FieldTheory.IsAlgClosed.Basic
 public import QPainleve.AlgebraicGeometry.Cohomology.Pushforward
 public import TauCeti.AlgebraicGeometry.IntersectionNumber.Basic
-public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Basic
+public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Points
 import TauCeti.AlgebraicGeometry.Cohomology.ClosedImmersion.Linear
 import QPainleve.AlgebraicGeometry.Cohomology.Fiber
 import TauCeti.AlgebraicGeometry.Cohomology.ProjectiveSpace.HigherCohomology

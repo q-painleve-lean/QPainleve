@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Fan.Subdivision
+public import QPainleve.Geometry.Toric.Fan.Subdivision.Basic
 
 public import Mathlib.Combinatorics.Quiver.Path.Vertices
 public import QPainleve.Geometry.Toric.Fan.InternalBlowup

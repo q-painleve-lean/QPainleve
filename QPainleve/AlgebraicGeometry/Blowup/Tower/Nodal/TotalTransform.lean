@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Basic
 public import QPainleve.AlgebraicGeometry.CartierDivisor.BoundaryPrimes
 public import QPainleve.AlgebraicGeometry.Curves.Node.NumberedPrime
@@ -281,7 +282,8 @@ end Step
 private theorem hasBoundaryWeights_toBase
     (hT : IsNodalBoundaryTower D s (𝟙 X) T) (hD : D.IsEffectiveCartier)
     (A : Scheme.NodalCycleNumbering p n) :
-    letI := hT.isClosedPointTower.isIntegral s
+    letI := hT.isClosedPointTower.isIntegral
+      ((s).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
     letI := T.isNoetherian
     ∀ hP, HasBoundaryWeights hD A T hP := by
   have hN : AtWorstNodalOfRelativeDimensionOne (D.subschemeι ≫ s) := by
@@ -296,7 +298,8 @@ private theorem hasBoundaryWeights_toBase
     have : SmoothOfRelativeDimension 2 f := hU.isClosedPointTower.smoothOfRelativeDimension s
     have : SmoothOfRelativeDimension 2 (Z ↘ Spec (.of k)) :=
       hU.isClosedPointTower.smoothOfRelativeDimension s
-    have : IsIntegral Z := hU.isClosedPointTower.isIntegral s
+    have : IsIntegral Z := hU.isClosedPointTower.isIntegral
+      ((s).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
     have : IsNoetherian Z := U.isNoetherian
     let : PrestableFamily ((B[U]).subscheme ↘ Spec (.of k)) :=
       hU.prestableFamily_radical_comap_toBase hD
@@ -308,17 +311,20 @@ private theorem hasBoundaryWeights_toBase
       simpa only [isNodeOfReducedBoundary_radical, Category.comp_id] using hnode
     obtain ⟨j, hj⟩ := C.exists_ambientNode_eq hxB (B[U]).over_eq_subschemeι_comp
     have hcenter : I = (Z.fromSpecResidueField (C.ambientNode j)).ker := by rw [hj, hI]
-    let hP := hU.isClosedPointTower.isEffectiveCartier_totalTransform s hD
+    let hP := hU.isClosedPointTower.isEffectiveCartier_totalTransform
+      ((s).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero) hD
     have hstep : IsClosedPointTower Z ((BlowupTower.nil (X := Z)).snoc I) :=
       .snoc .nil x hx hI
     have : SmoothOfRelativeDimension 2 (I.blowupToBase ≫ f) := by
       simpa only [toBase_snoc, toBase_nil, Category.comp_id] using hstep.smoothOfRelativeDimension f
     have : Smooth (I.blowupToBase ≫ f) := SmoothOfRelativeDimension.smooth 2 _
     have : IsRegular I.blowup := IsRegular.of_smooth (I.blowupToBase ≫ f)
-    have : IsIntegral I.blowup := hstep.isIntegral f
+    have : IsIntegral I.blowup := hstep.isIntegral
+      (f.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
     have : IsNoetherian I.blowup := (U.snoc I).isNoetherian
     have : Surjective I.blowupToBase := by
-      simpa only [toBase_snoc, toBase_nil, Category.comp_id] using hstep.surjective f
+      simpa only [toBase_snoc, toBase_nil, Category.comp_id] using hstep.surjective
+        (f.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
     obtain ⟨e, r, hweights⟩ := ih hP
     obtain ⟨e', a, b, he', hnew, hbranch, hw⟩ :=
       exists_boundaryWeights_snoc_of_numbering (U := U) (I := I) C hB j hcenter hP e r
@@ -336,9 +342,11 @@ at every stage, retaining strict-transform labels and appending each exceptional
 theorem exists_boundaryWeightRecurrence
     (hT : IsNodalBoundaryTower D s (𝟙 X) T) (hD : D.IsEffectiveCartier)
     (A : Scheme.NodalCycleNumbering p n) :
-    letI := hT.isClosedPointTower.isIntegral s
+    letI := hT.isClosedPointTower.isIntegral
+      ((s).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
     letI := T.isNoetherian
-    let hP := hT.isClosedPointTower.isEffectiveCartier_totalTransform s hD
+    let hP := hT.isClosedPointTower.isEffectiveCartier_totalTransform
+      ((s).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero) hD
     ∃ (e : Fin (n + m) ≃ (P[T]).boundaryPrimes) (r : BoundaryWeightRecurrence n m),
       r.IsTotalTransform D original(A,hD) T e hP :=
   hasBoundaryWeights_toBase hT hD A _

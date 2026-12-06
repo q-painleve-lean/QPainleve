@@ -1,0 +1,47 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import QPainleve.AlgebraicGeometry.Blowup.Tower.Basic
+public import TauCeti.AlgebraicGeometry.Morphisms.IsoLocus
+
+import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus
+import TauCeti.AlgebraicGeometry.Blowup.Modification
+
+/-!
+# Isomorphism locus off the projected supports of a blowup tower
+
+The projection of an arbitrary blowup tower restricts to an isomorphism on any
+open avoiding the projected supports of all its centers.
+-/
+
+public section
+
+open AlgebraicGeometry CategoryTheory TauCeti.AlgebraicGeometry
+
+universe u
+
+namespace QPainleve.BlowupTower
+
+/-- A blowup tower is an isomorphism away from its projected center supports. -/
+theorem centre_toBase_subset_projectedCenterSupports {X Y : Scheme.{u}} {n : ℕ}
+    (T : BlowupTower X n Y) : T.toBase.centre ⊆ T.projectedCenterSupports := by
+  induction T with
+  | nil => simp only [toBase_nil, projectedCenterSupports_nil,
+      (Scheme.Hom.centre_eq_empty_iff (𝟙 X)).mpr inferInstance, Set.Subset.rfl]
+  | snoc U I ih =>
+    rw [toBase_snoc, projectedCenterSupports_snoc]
+    exact (Scheme.Hom.centre_comp_subset I.blowupToBase U.toBase).trans
+      (Set.union_subset_union ih (Set.image_mono I.centre_blowupToBase_subset))
+
+/-- The restriction of a tower projection to an open disjoint from all projected center
+supports is an isomorphism. -/
+theorem isIso_morphismRestrict_of_disjoint_projectedCenterSupports {X Y : Scheme.{u}} {n : ℕ}
+    (T : BlowupTower X n Y) (U : X.Opens) (hU : Disjoint (U : Set X) T.projectedCenterSupports) :
+    IsIso (T.toBase ∣_ U) :=
+  T.toBase.disjoint_centre_iff.mp (hU.mono_right T.centre_toBase_subset_projectedCenterSupports)
+
+end QPainleve.BlowupTower

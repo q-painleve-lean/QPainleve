@@ -178,7 +178,7 @@ theorem normalizationToNodalBlowup_comp_lift {g : N[B] ⟶ N[C]}
   rw [h]
   exact ((C).singularLocus k).isEffectiveCartier_comap_blowupToBase
 
-variable [PerfectField k] [IsIntegral X] [QuasiCompact (X ↘ Spec (.of k))]
+variable [PerfectField k] [IsIntegral X]
   [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))] (hD : D.IsEffectiveCartier)
 
 /-- Each original branch at the blown-up node lifts to a normalized point over

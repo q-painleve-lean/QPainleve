@@ -6,11 +6,17 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.BaseChange.FunctionField
+public import TauCeti.AlgebraicGeometry.IdealSheaf.Over
 public import QPainleve.Geometry.Toric.Fan.Boundary.Ray.GenericPoint
 public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Basic
 public import TauCeti.AlgebraicGeometry.IdealSheaf.VanishingIdeal
 
 import Mathlib.Algebra.BigOperators.Associated
+import QPainleve.Geometry.Toric.BaseChange.Point.Basic
+import QPainleve.Geometry.Toric.Fan.Adjacency
+import QPainleve.Geometry.Toric.Fan.Boundary.Ray.Ideal
+import TauCeti.AlgebraicGeometry.IdealSheaf.Extension
+import TauCeti.AlgebraicGeometry.IdealSheaf.OfIdealTop
 import QPainleve.AlgebraicGeometry.IdealSheaf.Restriction
 import QPainleve.AlgebraicGeometry.IdealSheaf.VanishingIdeal
 import TauCeti.Algebra.Regular.SMul
@@ -65,6 +71,12 @@ instance isReduced_toricBoundary (h₀ : Nonempty Φ.cones) :
     IsReduced (Φ.toricBoundaryIdeal R h₀).subscheme := by
   rw [toricBoundaryIdeal]
   dsimp only
+  infer_instance
+
+/-- The reduced toric boundary is locally of finite presentation over a Noetherian ring. -/
+instance locallyOfFinitePresentation_toricBoundary [IsNoetherianRing R] [h₀ : Nonempty Φ.cones] :
+    LocallyOfFinitePresentation ((Φ.toricBoundaryIdeal R h₀).subscheme ↘ Spec (.of R)) := by
+  rw [over_eq_subschemeι_comp, Φ.finiteFanScheme_over R]
   infer_instance
 
 /-- A nonzero cone's distinguished section over a field lies in the toric boundary. -/
@@ -151,6 +163,93 @@ theorem comap_rayDivisorIdeal_eq_ofIdealTop (ρ : Φ.Ray) (σ : Φ.cones) (h : �
   rw [hpIdeal] at hI
   exact hI
 
+/-- If two ray divisors have no common cone, their scheme-theoretic intersection is empty. -/
+theorem sup_rayDivisorIdeal_eq_top (Φ : Fan i) (hΦ : Φ.IsRegular) {ρ τ : Φ.Ray}
+    (h : ¬ ∃ σ : Φ.cones, ρ.toCone ≤ σ ∧ τ.toCone ≤ σ) :
+    Φ.rayDivisorIdeal R hΦ ρ ⊔ Φ.rayDivisorIdeal R hΦ τ = ⊤ := by
+  apply ext_of_comap_openCover (Φ.affineChartOpenCover R)
+  intro σ
+  rw [comap_top]
+  change (Φ.rayDivisorIdeal R hΦ ρ ⊔ Φ.rayDivisorIdeal R hΦ τ).comap (Φ.affineChartι R σ) = ⊤
+  rcases not_and_or.mp (fun hh ↦ h ⟨σ, hh⟩) with hρ | hτ
+  · simp [Φ.comap_rayDivisorIdeal_eq_top R hΦ ρ σ hρ]
+  · simp [Φ.comap_rayDivisorIdeal_eq_top R hΦ τ σ hτ]
+
+section Intersection
+
+variable (k : Type u) [CommRing k] [IsDomain k] [IsNoetherianRing k]
+  (Ω : Fan i) (hreg : Ω.IsRegular) (hN : Module.finrank ℤ N = 2) {α β : Ω.Ray}
+
+include hreg hN in
+private theorem eq_cone_of_two_rays (hne : α ≠ β) {σ σ' : Ω.cones}
+    (hα : α.toCone ≤ σ) (hβ : β.toCone ≤ σ)
+    (hα' : α.toCone ≤ σ') (hβ' : β.toCone ≤ σ') : σ = σ' := by
+  exact Subtype.ext ((cone_eq_sup_of_ray_ne_of_le hreg hN hne hα hβ).trans
+    (cone_eq_sup_of_ray_ne_of_le hreg hN hne hα' hβ').symm)
+
+include hN in
+private theorem comap_sup_rayDivisorIdeal_eq_ker (hne : α ≠ β) (σ : Ω.cones)
+    (hα : α.toCone ≤ σ) (hβ : β.toCone ≤ σ) :
+    (Ω.rayDivisorIdeal k hreg α ⊔ Ω.rayDivisorIdeal k hreg β).comap (Ω.affineChartι k σ) =
+      (Spec.map (CommRingCat.ofHom
+        (facePointAlgebraHom Ω.lattice (⊤ : σ.val.Face) k).toRingHom)).ker := by
+  classical
+  let r := α.toToricRay Ω σ hα
+  let t := β.toToricRay Ω σ hβ
+  have hpair : ({r, t} : Set (ToricRay σ.val)) = Set.univ :=
+    Ω.toricRays_eq_pair ((isRegular_iff.1 hreg) _ σ.property) hN hne hα hβ
+  have hcard : Nat.card (ToricRay σ.val) = Module.finrank ℤ N :=
+    (Ω.card_toricRay_eq_two_of_ray_ne_of_le hreg hN hne hα hβ).trans hN.symm
+  let I := fun r ↦ rayChartIdeal Ω.lattice (Ω.isToricCone σ.property) r k
+  have hsup : (⨆ u, I u) = I r ⊔ I t := by
+    rw [← iSup_pair, hpair]
+    simp
+  rw [comap_sup, Ω.comap_rayDivisorIdeal_eq_ofIdealTop k hreg α σ hα,
+    Ω.comap_rayDivisorIdeal_eq_ofIdealTop k hreg β σ hβ, Scheme.Hom.ker_Spec_map]
+  let f := (Scheme.ΓSpecIso (.of (affineChartRing k Ω.lattice σ.val))).inv.hom
+  let e := (equivOfIsAffine (X := affineChart k Ω.lattice σ.val)).symm.toOrderIso
+  -- On the affine chart, ideals of global sections compute ideal sheaves and their sup.
+  change e ((I r).map f) ⊔ e ((I t).map f) =
+    e ((RingHom.ker (facePointAlgebraHom Ω.lattice (⊤ : σ.val.Face) k).toRingHom).map f)
+  rw [← e.map_sup, ← Ideal.map_sup, ← hsup,
+    iSup_rayChartIdeal_eq_ker_facePointAlgebraHom k Ω.lattice _
+      (isRegular_iff.1 hreg _ σ.property) hcard]
+
+include hN in
+/-- The scheme-theoretic intersection of distinct ray divisors in a common cone is the
+distinguished section of that cone. -/
+theorem sup_rayDivisorIdeal_eq_ker_distinguishedSection (hne : α ≠ β) (σ : Ω.cones)
+    (hα : α.toCone ≤ σ) (hβ : β.toCone ≤ σ) :
+    Ω.rayDivisorIdeal k hreg α ⊔ Ω.rayDivisorIdeal k hreg β =
+      (Ω.distinguishedSection (R := k) σ).ker := by
+  rw [Ω.distinguishedSection_def (R := k)]
+  let J := Ω.rayDivisorIdeal k hreg α ⊔ Ω.rayDivisorIdeal k hreg β
+  let j := Ω.affineChartι k σ
+  have hsupport : (J.support : Set (Ω.finiteFanScheme k)) ⊆ Set.range j := by
+    intro x hx
+    obtain ⟨σ', y, rfl⟩ := Ω.exists_affineChartι_apply_eq k x
+    suffices σ' = σ by subst σ'; exact ⟨y, rfl⟩
+    have hy : y ∈ (J.comap (Ω.affineChartι k σ')).support := by
+      rwa [support_comap]
+    by_contra hne'
+    have hmiss : ¬ (α.toCone ≤ σ' ∧ β.toCone ≤ σ') :=
+      fun hh ↦ hne' (eq_cone_of_two_rays Ω hreg hN hne hh.1 hh.2 hα hβ)
+    rcases not_and_or.mp hmiss with h | h
+    · simp only [J, comap_sup, Ω.comap_rayDivisorIdeal_eq_top k hreg α σ' h, top_sup_eq,
+        support_top] at hy
+      exact hy
+    · simp only [J, comap_sup, Ω.comap_rayDivisorIdeal_eq_top k hreg β σ' h, sup_top_eq,
+        support_top] at hy
+      exact hy
+  let f := IsOpenImmersion.lift j J.subschemeι (by rwa [range_subschemeι])
+  have hf : f ≫ j = J.subschemeι := IsOpenImmersion.lift_fac _ _ _
+  have hj : J = (J.comap j).map j := by
+    rw [← J.ker_subschemeι, ← hf, Scheme.Hom.ker_comp, comap_map_of_isOpenImmersion]
+  refine hj.trans ?_
+  rw [comap_sup_rayDivisorIdeal_eq_ker k Ω hreg hN hne σ hα hβ, map_ker]
+
+end Intersection
+
 /-- The boundary ideal of a ray in a regular fan defines an effective Cartier divisor. -/
 theorem isEffectiveCartier_rayDivisorIdeal (ρ : Φ.Ray) :
     (Φ.rayDivisorIdeal R hΦ ρ).IsEffectiveCartier := by
@@ -162,16 +261,13 @@ theorem isEffectiveCartier_rayDivisorIdeal (ρ : Φ.Ray) :
   by_cases h : ρ.toCone ≤ σ
   · let hσ := Φ.isToricCone σ.property
     obtain ⟨l, b, hb⟩ := (isRegular_iff.mp hΦ _ σ.property).exists_basis_sum
-    let a := AddMonoidAlgebra.single
-      (dualSemigroupCoord Φ.lattice hσ hb (Sum.inl (ρ.toToricRay Φ σ h))) (1 : R)
-    let e := (Scheme.ΓSpecIso (.of (affineChartRing R Φ.lattice σ.val))).symm
-      |>.commRingCatIsoToRingEquiv
-    have : IsDomain (affineChartRing R Φ.lattice σ.val) := inferInstance
-    refine ⟨e a, (TauCeti.isSMulRegular_map_iff e a).mpr
-      (IsRegular.of_ne_zero (AddMonoidAlgebra.single_ne_zero.mpr one_ne_zero)).isSMulRegular, ?_⟩
+    let r := ρ.toToricRay Φ σ h
+    let g := (Scheme.ΓSpecIso (.of (affineChartRing R Φ.lattice σ.val))).commRingCatIsoToRingEquiv
+    let e := g.trans (affineChartRingEquivMvPolynomial Φ.lattice hσ hb R).toRingEquiv
+    refine ⟨e.symm (_root_.MvPolynomial.X r), (TauCeti.isSMulRegular_map_iff e.symm _).mpr
+      _root_.MvPolynomial.isRegular_X.isSMulRegular, ?_⟩
     rw [Φ.comap_rayDivisorIdeal_eq_ofIdealTop R hΦ ρ σ h,
-      rayChartIdeal_eq_span_rayCoordinate _ _ _ _ hb, Ideal.map_span, Set.image_singleton]
-    rfl
+      map_rayChartIdeal_eq_span_chartVariable _ _ _ hb R]
   · exact ⟨1, IsSMulRegular.one _, by
       rw [Φ.comap_rayDivisorIdeal_eq_top R hΦ ρ σ h, Ideal.span_singleton_one]
       simpa only [one_eq_top, Ideal.one_eq_top, equivOfIsAffine_symm_apply] using
@@ -218,15 +314,8 @@ private theorem radical_comap_prod_rayDivisorIdeal [Fintype Φ.Ray] (σ : Φ.con
     simp only [a, map_prod, ← Ideal.prod_span_singleton]
     apply Finset.prod_congr rfl
     intro r _
-    rw [rayChartIdeal_eq_span_rayCoordinate _ _ _ _ hb, Ideal.map_span, Set.image_singleton]
-    change E (E.symm _) = _
-    rw [E.apply_symm_apply]
-    congr 2
-    apply e.injective
-    rw [RingEquiv.apply_symm_apply]
-    change affineChartRingEquivMvPolynomial Φ.lattice hσ hb R (g (g.symm _)) =
-      _root_.MvPolynomial.X r
-    rw [g.apply_symm_apply, affineChartRingEquivMvPolynomial_rayCoord]
+    rw [map_rayChartIdeal_eq_span_chartVariable _ _ _ hb R]
+    exact E.apply_symm_apply _
   change ((∏ ρ, Φ.rayDivisorIdeal R hΦ ρ).comap j).radical = _
   rw [hprod]
   apply Scheme.IdealSheafData.ext_of_isAffine

@@ -9,7 +9,7 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.Logarithmic.Morphism
 public import QPainleve.Geometry.Toric.Fan.Boundary.Node
 public import QPainleve.Geometry.Toric.Fan.Boundary.Prime
 public import QPainleve.Geometry.Toric.Fan.Logarithmic.Basic
-public import QPainleve.Geometry.Toric.Fan.Subdivision
+public import QPainleve.Geometry.Toric.Fan.Subdivision.Basic
 
 import QPainleve.AlgebraicGeometry.Morphisms.Modification.IsoLocus
 import QPainleve.AlgebraicGeometry.OrderOfVanishing.IsoLocus

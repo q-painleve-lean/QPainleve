@@ -118,11 +118,15 @@ private theorem boundaryMap_normalizationToNodalBlowup_apply (x : N[C]) :
   simpa only [Scheme.Hom.comp_apply] using congrArg (fun t : N[C] ⟶ C ↦ t x)
     (D.normalizationToNodalBlowup_blowupToBase_boundaryMap hc hp hCOver hBOver)
 
-variable [IsIntegral X] [QuasiCompact (X ↘ Spec (.of k))]
+variable [IsIntegral X]
   [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))] [IsReduced D.subscheme]
   (hD : D.IsEffectiveCartier)
 
 local notation "exc" => hD.exceptionalNormalizationComponent (k := k) hc
+
+section
+
+variable [QuasiCompact (X ↘ Spec (.of k))]
 
 include hp hc hCOver hBOver in
 private theorem generic_mem_range_strictNormalization {v : irreducibleComponents N[B]}
@@ -192,6 +196,8 @@ theorem range_normalizationToNodalBlowup :
     exact ((genericPoints.isGenericPoint_ofComponent v).specializes (mem_irreducibleComponentOf y))
       |>.mem_closed (isClosed_range_strictNormalization hc hp hCOver hBOver) hη
 
+end
+
 private theorem branchPoint_mem_singular (T : Scheme.{u}) [T.Over S]
     [PrestableFamily (T ↘ S)] (q : T.branchScheme k) :
     ν[T] (b[T] q) ∈ (J[T]).support :=
@@ -228,6 +234,10 @@ private theorem strictBranch_mem_range (q : (C).branchScheme k) :
     have hU := mem_isoLocus_nodalBlowupBoundaryMap hc h
     have heq := (β).injOn_preimage_isoLocus (by rwa [Set.mem_preimage, hz']) hU hz'
     exact Eq.mp (congrArg (fun t : B ↦ t ∈ (J[B]).support) heq) hz.2
+
+section
+
+variable [QuasiCompact (X ↘ Spec (.of k))]
 
 include hD hp hc hCOver hBOver in
 private theorem exceptionalBranch_mem_range (q : centerBranch) :
@@ -286,7 +296,9 @@ private theorem exists_lift_with_exceptional_value (q : centerBranch) :
   have hs : m (genericPoint _) ∈ (J[C]).support := (he _).symm ▸ hp
   simpa only [Scheme.Opens.ι_apply] using hgq v hs ⟨y, hy'⟩
 
-omit [IsIntegral X] [QuasiCompact (X ↘ S)] [SmoothOfRelativeDimension 2 (X ↘ S)]
+end
+
+omit [IsIntegral X] [SmoothOfRelativeDimension 2 (X ↘ S)]
   [IsReduced C] [IsAlgClosed k] in
 include hc hp hCOver hBOver in
 private theorem leftInverse_strictNormalization {g : N[B] ⟶ N[C]}
@@ -308,6 +320,7 @@ private theorem image_point_mem_normalizationComponent
     (isClosed_of_mem_irreducibleComponents _ (irreducibleComponentOf _).property)
     (mem_irreducibleComponentOf _)
 
+variable [QuasiCompact (X ↘ Spec (.of k))] in
 omit [IsAlgClosed k] in
 include hD hc hp hCOver hBOver in
 private theorem strictComponent_bijective {g : N[B] ⟶ N[C]}
@@ -349,6 +362,10 @@ private theorem strictComponent_bijective {g : N[B] ⟶ N[C]}
 
 variable (D)
 
+section
+
+variable [QuasiCompact (X ↘ Spec (.of k))]
+
 include hc hp hCOver hBOver in
 /-- Every old normalized component corresponds to a unique strict normalized component
 of the reduced total boundary. The only additional component is exceptional. -/
@@ -366,6 +383,8 @@ theorem normalizationToNodalBlowup_mem_strictNormalizationComponentEquiv
       Set N[B]) :=
   image_point_mem_normalizationComponent (s) v hx
 
+end
+
 /-- The strict-side branch of the reduced total boundary corresponding to an original branch. -/
 def strictNormalizationBranch (q : (C).branchScheme k) : (B).branchScheme k :=
   (Equiv.ofInjective b[B] (b[B]).isClosedEmbedding.injective).symm ⟨(s) (b[C] q),
@@ -376,6 +395,10 @@ def strictNormalizationBranch (q : (C).branchScheme k) : (B).branchScheme k :=
 theorem branchSchemeToBlowup_strictNormalizationBranch (q : (C).branchScheme k) :
     b[B] (D.strictNormalizationBranch hc hp hCOver hBOver hD q) = (s) (b[C] q) :=
   Equiv.apply_ofInjective_symm _ _
+
+section
+
+variable [QuasiCompact (X ↘ Spec (.of k))]
 
 /-- The exceptional-side branch at the attachment labelled by an original branch at the center. -/
 def exceptionalSideBranch (q : centerBranch) : (B).branchScheme k :=
@@ -401,6 +424,8 @@ theorem branchSchemeToSingularLocus_exceptionalSideBranch (q : centerBranch) :
     hD.blowupToBase_exceptionalNormalizationBranchEquiv hc hCOver hBOver hp,
     D.blowupToBase_normalizationToNodalBlowup_branch hc hp hCOver hBOver hD]
 
+end
+
 local notation "strBranch" => D.strictNormalizationBranch hc hp hCOver hBOver hD
 local notation "newBranch" => D.exceptionalSideBranch hc hp hCOver hBOver hD
 
@@ -412,6 +437,10 @@ private theorem strictNormalizationBranch_injective : Function.Injective (strBra
   apply (b[C]).isClosedEmbedding.injective
   apply hs
   simpa only [branchSchemeToBlowup_strictNormalizationBranch] using congrArg (b[B]) heq
+
+section
+
+variable [QuasiCompact (X ↘ Spec (.of k))]
 
 private theorem exceptionalSideBranch_injective : Function.Injective (newBranch) := by
   intro q q' heq
@@ -488,6 +517,8 @@ theorem exists_nodalBlowupNormalizationLift (q : centerBranch) :
     rw [branchSchemeToBlowup_exceptionalSideBranch, ← (B).coe_blowupComponent]
     exact ((excBranch) a).property.1
 
+end
+
 /-- The projection of a strict branch lands at its original node. -/
 theorem boundaryMap_strictBranch_node (q : (C).branchScheme k) :
     (β) ((J[B]).subschemeι ((B).branchSchemeToSingularLocus k ((strBranch) q))) =
@@ -497,7 +528,7 @@ theorem boundaryMap_strictBranch_node (q : (C).branchScheme k) :
     boundaryMap_normalizationToNodalBlowup_apply hc hp hCOver hBOver,
     Scheme.blowupToBase_branchSchemeToBlowup_apply]
 
-omit [X.Over S] [(C).Over S] [PrestableFamily (C ↘ S)] [IsIntegral X] [QuasiCompact (X ↘ S)]
+omit [X.Over S] [(C).Over S] [PrestableFamily (C ↘ S)] [IsIntegral X]
   [SmoothOfRelativeDimension 2 (X ↘ S)] [IsAlgClosed k] in
 include hc in
 private theorem eq_node_of_boundaryMap_eq {a b : (J[B]).subscheme}
@@ -567,6 +598,8 @@ private theorem numberedStrictNode_one_ne (a : ZMod n) :
   have ha := (oldNode).injective ((J[C]).subschemeι.injective he)
   subst a
   exact D.numberedStrictNode_center_ne hc hp hCOver hBOver hD A i hi h
+
+variable [QuasiCompact (X ↘ Spec (.of k))]
 
 private theorem mem_range_numberedStrictNode (z : (J[B]).subscheme) :
     ∃ a b, (nodeAt) a b = z := by

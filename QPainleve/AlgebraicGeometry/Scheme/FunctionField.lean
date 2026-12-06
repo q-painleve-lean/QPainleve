@@ -6,12 +6,14 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.Morphisms.Dominant
+public import TauCeti.AlgebraicGeometry.Scheme.BaseAlgebra
+public import TauCeti.RingTheory.IntegralClosure.IntegrallyClosed
 
 /-!
-# Pullback of regular functions on affine integral schemes
+# Function field maps of integral schemes
 
 Pullback on the generic stalks of affine integral schemes extends the map on
-their coordinate rings.
+their coordinate rings. An isomorphism on function fields preserves the exact constant field.
 -/
 
 public section
@@ -39,5 +41,17 @@ theorem functionFieldMap_SpecMap_algebraMap {R S : CommRingCat.{u}} [IsDomain R]
   rw [Spec.fromSpecStalk_eq, Spec.fromSpecStalk_eq, ← Spec.map_comp, ← Spec.map_comp,
     Spec.map_inj] at h
   exact ConcreteCategory.congr_hom h x
+
+/-- A dominant morphism inducing an isomorphism of function fields preserves the exact
+constant field of the target. -/
+theorem isIntegrallyClosedIn_functionField_of_isIso_functionFieldMap
+    {k : Type u} [Field k] {W X : Scheme.{u}} [IsIntegral W] [IsIntegral X]
+    [W.Over (Spec (.of k))] [X.Over (Spec (.of k))]
+    (f : W ⟶ X) [f.IsOver (Spec (.of k))]
+    [IsDominant f] [IsIso f.functionFieldMap] (hX : IsIntegrallyClosedIn k X.functionField) :
+    IsIntegrallyClosedIn k W.functionField :=
+  hX.of_ringEquiv (RingEquiv.refl k) f.functionFieldEquiv (fun c ↦ by
+    simpa only [functionFieldEquiv_apply, RingEquiv.refl_apply] using
+      f.functionFieldMap_algebraMap k c)
 
 end AlgebraicGeometry.Scheme.Hom

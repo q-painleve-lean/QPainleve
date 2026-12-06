@@ -172,7 +172,7 @@ theorem IsEffectiveCartier.pullbackSections_pow_eq_zero_iff {E : X.IdealSheafDat
   rw [pow_succ]
   let N := (isEffectiveCartier_pow hE n).toInvertibleSheaf
   let a := (E ^ n).sheaf ◁ E.sheafι ≫ (ρ_ (E ^ n).sheaf).hom
-  let b := sheafHomOfLE (mul_le_of_le_one_right' (a := E ^ n) (b := E) le_top)
+  let b := sheafHomOfLE _ (mul_le_of_le_one_right' (a := E ^ n) (b := E) le_top)
   have hab : (E ^ n).sheafMul E ≫ b = a := sheafMul_sheafHomOfLE_mul _ _
   have hex := E.exact_pullbackSections N
   rw [IsEffectiveCartier.toInvertibleSheaf_obj] at hex
@@ -184,14 +184,14 @@ theorem IsEffectiveCartier.pullbackSections_pow_eq_zero_iff {E : X.IdealSheafDat
       (ConcreteCategory.congr_hom (congrArg (fun g ↦ g.app ⊤) hab) w).symm
     rw [hb]
     exact (ConcreteCategory.congr_hom (congrArg (fun g ↦ g.app ⊤)
-      (sheafHomOfLE_sheafι (mul_le_of_le_one_right' (a := E ^ n) (b := E) le_top))) z).symm ▸
+      (sheafHomOfLE_sheafι _ (mul_le_of_le_one_right' (a := E ^ n) (b := E) le_top))) z).symm ▸
         (E ^ n * E).sheafι_app_mem ⊤ z
   · intro hs
     let z := (E ^ n * E).sectionMk ((E ^ n).sheafι.app ⊤ s) hs
     have hz : b.app ⊤ z = s := by
       apply (E ^ n).sheafι_app_injective ⊤
       have hc := ConcreteCategory.congr_hom (congrArg (fun g ↦ g.app ⊤)
-        (sheafHomOfLE_sheafι (mul_le_of_le_one_right' (a := E ^ n) (b := E) le_top))) z
+        (sheafHomOfLE_sheafι _ (mul_le_of_le_one_right' (a := E ^ n) (b := E) le_top))) z
       exact hc.trans (sheafι_app_sectionMk _ _ _)
     have := (E ^ n).isIso_sheafMul_of_isEffectiveCartier E hE
     obtain ⟨w, hw⟩ := (ConcreteCategory.bijective_of_isIso (((E ^ n).sheafMul E).app ⊤)).2 z

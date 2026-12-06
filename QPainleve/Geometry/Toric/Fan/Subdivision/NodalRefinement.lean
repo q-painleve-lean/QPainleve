@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 public import QPainleve.Geometry.Toric.Fan.Boundary.NodalPullback
-public import QPainleve.Geometry.Toric.Fan.Subdivision
+public import QPainleve.Geometry.Toric.Fan.Subdivision.Basic
 public import QPainleve.Geometry.Toric.Fan.Subdivision.InternalBlowup
 
 import QPainleve.AlgebraicGeometry.Blowup.Pullback

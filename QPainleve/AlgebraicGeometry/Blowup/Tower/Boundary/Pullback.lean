@@ -145,7 +145,7 @@ private theorem isPullback_center (hi : i' ≫ f = d ≫ i)
   have hcomm : (s' ≫ T'.boundaryι) ≫ g = (𝟙 _) ≫ (s ≫ T.boundaryι) := by
     simp only [Category.assoc, hb, ← Category.assoc s' d, hs, Category.id_comp]
   have hbase : IsPullback (s' ≫ i') (𝟙 _) f (s ≫ i) := by
-    refine f.isPullback_of_isIso_of_range_subset_isoLocus _ _ _ ?_ hiso
+    refine f.isPullback_of_isIso_of_range_subset_isoLocus ?_ hiso
     simp only [Category.assoc, hi, ← Category.assoc s' d, hs, Category.id_comp]
   refine (IsPullback.of_bot (v₁₁ := s' ≫ T'.boundaryι)
     (v₁₂ := s ≫ T.boundaryι) ?_ hcomm.symm hg).flip
@@ -158,7 +158,7 @@ private theorem support_center_subset_isoLocus
   rw [map_ker, Scheme.Hom.support_ker,
     (s ≫ T.boundaryι).isClosedEmbedding.isClosed_range.closure_eq]
   rintro _ ⟨x, rfl⟩
-  apply Scheme.Hom.preimage_isoLocus_le_of_isPullback hg
+  apply Scheme.Hom.preimage_isoLocus_le_of_isPullback _ hg
   apply T.toTower.toBase.mem_preimage.mpr
   rw [← Scheme.Hom.comp_apply, Category.assoc, WithBoundary.boundaryι_toBase]
   exact hiso (Set.mem_range_self x)

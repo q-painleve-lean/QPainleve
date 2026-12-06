@@ -72,7 +72,7 @@ end
 
 section
 
-variable (k : Type u) [Field k] [Infinite k] {X : Scheme.{u}}
+variable (k : Type u) [Field k] {X : Scheme.{u}}
   [X.Over (Spec (.of k))] [X.IsProjectiveOver k]
 
 private theorem eulerCharBelow_three_eq_two {C : Scheme.{u}}
@@ -84,7 +84,7 @@ private theorem eulerCharBelow_three_eq_two {C : Scheme.{u}}
   simp only [LineBundleClass.eulerCharBelow_mk, eulerCharBelow_succ k L.obj 2,
     Module.finrank_zero_of_subsingleton, Nat.cast_zero, mul_zero, add_zero]
 
-omit [Infinite k] [X.Over (Spec (.of k))] [X.IsProjectiveOver k] in
+omit [X.Over (Spec (.of k))] [X.IsProjectiveOver k] in
 private theorem intersectionNumber_eq_eulerCharBelow_sub {C : Scheme.{u}}
     [C.Over (Spec (.of k))] (i : C ⟶ X) (a : LineBundleClass X) :
     LineBundleClass.intersectionNumber k i a =

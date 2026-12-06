@@ -5,18 +5,18 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Intersection
 public import QPainleve.AlgebraicGeometry.Chow.Nef.Basic
 public import QPainleve.LinearAlgebra.Matrix.Kernel.Generator
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Contraction
-import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Projective
 import QPainleve.AlgebraicGeometry.CartierDivisor.Support
 import QPainleve.AlgebraicGeometry.Chow.BoundaryMultiplicity
 import QPainleve.AlgebraicGeometry.Chow.Isomorphism
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Dimension
 import QPainleve.AlgebraicGeometry.IdealSheaf.Stalk
-import QPainleve.AlgebraicGeometry.IntersectionNumber.Nef.Pullback
+import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef.Pullback
 import QPainleve.AlgebraicGeometry.Morphisms.Modification.IsoLocus
 import QPainleve.AlgebraicGeometry.Morphisms.Smooth.Factorial
 import TauCeti.AlgebraicGeometry.Morphisms.Smooth.Regular
@@ -63,9 +63,11 @@ theorem exists_coeff_totalTransform_eq_one [PerfectField k] [IsNoetherian X]
     {D : X.IdealSheafData} [IsReduced D.subscheme] (hD : D.IsEffectiveCartier)
     (hne : (D.support : Set X).Nonempty) :
     let := T.isNoetherian
-    let := hT.isIntegral f
+    let := hT.isIntegral (f.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
     ∃ q : CodimensionOnePoint Y,
-      (hT.isEffectiveCartier_totalTransform f hD).toCartierDivisor.toWeilDivisor q = 1 := by
+      (hT.isEffectiveCartier_totalTransform
+        (f.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
+        hD).toCartierDivisor.toWeilDivisor q = 1 := by
   intro _ _
   obtain ⟨x, hx⟩ := hne
   obtain ⟨p, hp, -⟩ := hD.mem_support_iff_exists_codimensionOnePoint.mp hx
@@ -86,8 +88,9 @@ theorem exists_coeff_totalTransform_eq_one [PerfectField k] [IsNoetherian X]
   have hpOrder : D.stalkOrder (p : X) = 1 :=
     le_antisymm (hD.stalkOrder_le_one_of_isReduced _) ((D.one_le_stalkOrder_iff _).mpr hp)
   use q
-  rw [← WeilDivisor.coeff,
-    (hT.isEffectiveCartier_totalTransform f hD).coeff_toWeilDivisor_eq_stalkOrder,
+  let hTotal := hT.isEffectiveCartier_totalTransform
+    (f.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero) hD
+  rw [← WeilDivisor.coeff, hTotal.coeff_toWeilDivisor_eq_stalkOrder,
     D.stalkOrder_comap_of_isIso_stalkMap, hy, hpOrder]
   rfl
 
@@ -116,12 +119,17 @@ theorem classIntersectionNumber_totalTransform_eq_zero (hT : IsClosedPointTower 
   have : Smooth (T.toBase ≫ f) := SmoothOfRelativeDimension.smooth 2 _
   have : IsNoetherian X := isNoetherian_of_finiteType f
   have : IsNoetherian Y := T.isNoetherian
-  have : IsIntegral Y := hT.isIntegral f
+  have : IsIntegral Y := hT.isIntegral
+    (f.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
   have : IsRegular Y := IsRegular.of_smooth (T.toBase ≫ f)
   have : Y.IsProjectiveOver k := T.isProjectiveOver k
   have : T.toBase.IsOver (Spec (.of k)) := ⟨rfl⟩
   have hdim := topologicalKrullDim_eq_of_smoothOfRelativeDimension (T.toBase ≫ f) (n := 2)
-  have htotal := hT.isEffectiveCartier_totalTransform f hD
+  have htotal := hT.isEffectiveCartier_totalTransform
+    (f.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero) hD
+  have (y : Y) : UniqueFactorizationMonoid (Y.presheaf.stalk y) :=
+    IsRegular.uniqueFactorizationMonoid_stalk y (by
+      exact WithBot.coe_le_coe.mp ((TauCeti.coheight_le_topologicalKrullDim y).trans_eq hdim))
   have hclass :
       (Scheme.CartierDivisor.weilToLineBundleClassHom Y
         htotal.toCartierDivisor.toWeilDivisor).toMul =
@@ -178,8 +186,10 @@ theorem totalTransform_eq_of_nef_square_zero {X' W : Scheme.{u}}
   have : IsNoetherian X' := isNoetherian_of_finiteType g
   have : IsNoetherian Y := T.isNoetherian
   have : IsNoetherian W := U.isNoetherian
-  have : IsIntegral Y := hT.isIntegral f
-  have : IsIntegral W := hU.isIntegral g
+  have : IsIntegral Y := hT.isIntegral
+    (f.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
+  have : IsIntegral W := hU.isIntegral
+    (g.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
   have : Y.IsProjectiveOver k := T.isProjectiveOver k
   have : W.IsProjectiveOver k := U.isProjectiveOver k
   have : SmoothOfRelativeDimension 2 (T.toBase ≫ f) := hT.smoothOfRelativeDimension f
@@ -192,8 +202,10 @@ theorem totalTransform_eq_of_nef_square_zero {X' W : Scheme.{u}}
   have hdim := topologicalKrullDim_eq_of_smoothOfRelativeDimension (T.toBase ≫ f) (n := 2)
   have (y : Y) : UniqueFactorizationMonoid (Y.presheaf.stalk y) :=
     (T.toBase ≫ f).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two y
-  have hDT := hT.isEffectiveCartier_totalTransform f hD
-  have hEU := hU.isEffectiveCartier_totalTransform g hE
+  have hDT := hT.isEffectiveCartier_totalTransform
+    (f.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero) hD
+  have hEU := hU.isEffectiveCartier_totalTransform
+    (g.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero) hE
   have hEU' := hEU.comap_of_isDominant e.hom
   have hconnT : _root_.IsConnected ((D.comap T.toBase).support : Set Y) := by
     rw [support_comap, Closeds.coe_preimage]
@@ -245,12 +257,14 @@ theorem intKernelGenerator_eq_totalTransform
       (mk hD.toInvertibleSheaf)⁻¹ = 0) :
     letI : IsNoetherian X := isNoetherian_of_finiteType s
     letI := T.isNoetherian
-    letI := hT.isIntegral s
+    letI := hT.isIntegral ((s).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
     letI : Y.Over S := ⟨T.toBase ≫ s⟩
     letI := (hT.smoothOfRelativeDimension s)
     letI (y : Y) :=
       (T.toBase ≫ s).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two y
-    let W := (hT.isEffectiveCartier_totalTransform s hD).toCartierDivisor.toWeilDivisor
+    let W := (hT.isEffectiveCartier_totalTransform
+      ((s).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
+      hD).toCartierDivisor.toWeilDivisor
     ∀ (e : Fin m ≃ W.support) (i : Fin m),
       (Chow.primeIntersectionMatrix k (Subtype.val ∘ e)).intKernelGenerator i =
         some (fun j ↦ W (e j)) := by
@@ -258,7 +272,8 @@ theorem intKernelGenerator_eq_totalTransform
   let f := T.toBase ≫ s
   let : IsNoetherian X := isNoetherian_of_finiteType s
   let : IsNoetherian Y := T.isNoetherian
-  let : IsIntegral Y := hT.isIntegral s
+  let : IsIntegral Y := hT.isIntegral
+    ((s).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
   let : Y.Over S := ⟨f⟩
   let : SmoothOfRelativeDimension 2 f := hT.smoothOfRelativeDimension s
   let (y : Y) : UniqueFactorizationMonoid (Y.presheaf.stalk y) :=
@@ -266,7 +281,8 @@ theorem intKernelGenerator_eq_totalTransform
   let : IsNormalScheme Y := IsNormalScheme.of_uniqueFactorizationMonoid_stalk
   have : Y.IsProjectiveOver k := T.isProjectiveOver k
   have : T.toBase.IsOver S := ⟨rfl⟩
-  let htotal := hT.isEffectiveCartier_totalTransform s hD
+  let htotal := hT.isEffectiveCartier_totalTransform
+    ((s).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero) hD
   have hnonneg : 0 ≤ W :=
     (Scheme.CartierDivisor.isEffective_iff_toWeilDivisor_nonneg _).mp
       htotal.isEffective_toCartierDivisor

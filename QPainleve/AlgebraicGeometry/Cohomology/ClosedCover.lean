@@ -8,7 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Cohomology.AmpleCriterion
 public import QPainleve.AlgebraicGeometry.Cohomology.SerreVanishing
 
-import QPainleve.AlgebraicGeometry.IdealSheaf.FiniteType
+import TauCeti.AlgebraicGeometry.IdealSheaf.Sequence
 import QPainleve.AlgebraicGeometry.IdealSheaf.Nilpotence
 import QPainleve.AlgebraicGeometry.IdealSheaf.Quotient
 import QPainleve.AlgebraicGeometry.VectorBundle.ProjectionFormula
@@ -101,7 +101,7 @@ theorem eventually_subsingleton_cohomology_tensorPow_ideal_of_mul_prod_eq_bot
   | cons J l ih =>
     have hprod : (I * J) * l.prod = ⊥ := by
       simpa only [List.prod_cons, mul_assoc] using hl
-    let j := sheafHomOfLE (mul_le_of_le_one_right' (a := I) (b := J) le_top)
+    let j := sheafHomOfLE _ (mul_le_of_le_one_right' (a := I) (b := J) le_top)
     let Q := cokernel j
     let i := J.subschemeι
     let G := (Scheme.Modules.pullback i).obj Q

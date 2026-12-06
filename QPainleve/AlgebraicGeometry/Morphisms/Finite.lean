@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.AlgebraicGeometry.ZariskisMainTheorem
-import QPainleve.Topology.NoetherianSpace
+import TauCeti.Topology.NoetherianSpace.ClosedPoints
 import TauCeti.AlgebraicGeometry.Fibers.Composition
 import TauCeti.AlgebraicGeometry.IdealSheaf.VanishingIdeal
 import TauCeti.AlgebraicGeometry.Morphisms.Finite.Basic

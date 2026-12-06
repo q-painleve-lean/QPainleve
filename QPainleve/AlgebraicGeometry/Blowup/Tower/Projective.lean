@@ -88,7 +88,8 @@ theorem IsClosedPointTower.isProjectiveOver_base {k : Type u} [Field k] [Perfect
   induction hT with
   | nil => exact .nil
   | snoc hU p hp hI ih =>
-    exact ih.snoc p hp hI ⟨hU.isIntegral (X ↘ Spec (.of k)),
+    exact ih.snoc p hp hI ⟨hU.isIntegral
+      ((X ↘ Spec (.of k)).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero),
       hU.smoothOfRelativeDimension (X ↘ Spec (.of k))⟩
 
 end QPainleve.BlowupTower

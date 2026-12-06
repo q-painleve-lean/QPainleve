@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.Modules.Pullback.Basic
-public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Basic
+public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Points
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.Basic
 public import TauCeti.AlgebraicGeometry.VectorBundle.FiniteLocallyFree
 
@@ -154,14 +154,14 @@ private theorem exists_nonzero_twisting_hom_of_imageIdealSheaf_ne_top
   let Q := (InvertibleSheaf.toFiniteLocallyFree P).obj hJ.toInvertibleSheaf
   let eJ : Q.obj ≅ J.sheaf := eqToIso hJ.toInvertibleSheaf_obj
   let g : dual E ⟶ Q :=
-    ObjectProperty.homMk (φ.toImageIdealSheaf ≫ sheafHomOfLE hIJ ≫ eJ.inv)
+    ObjectProperty.homMk (φ.toImageIdealSheaf ≫ sheafHomOfLE _ hIJ ≫ eJ.inv)
   have hg : g ≠ 0 := by
     intro hz
     have hz' : g.hom = 0 := congrArg (fun (v : dual E ⟶ Q) ↦ v.hom) hz
     let j : J.sheaf ⟶ 𝟙_ (P).Modules := J.sheafι
     have he : g.hom ≫ eJ.hom ≫ j = φ := by
       simp only [g, ObjectProperty.homMk_hom, Category.assoc, Iso.inv_hom_id_assoc]
-      rw [show sheafHomOfLE hIJ ≫ j = I.sheafι from sheafHomOfLE_sheafι hIJ]
+      rw [show sheafHomOfLE _ hIJ ≫ j = I.sheafι from sheafHomOfLE_sheafι _ hIJ]
       exact φ.toImageIdealSheaf_ι
     exact hφ (he.symm.trans (hz' ▸ zero_comp))
   let G := (dualEquiv (X := P)).inverse

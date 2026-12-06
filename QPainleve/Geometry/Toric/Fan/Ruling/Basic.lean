@@ -7,7 +7,7 @@ module
 
 public import QPainleve.Geometry.Toric.BaseChange.DenseTorus
 public import QPainleve.Geometry.Toric.BaseChange.ProjectiveSpace
-public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Basic
+public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Points
 public import TauCeti.Geometry.Toric.Algebraic.Examples.ProjectiveLine
 
 import Mathlib.RingTheory.Polynomial.Ideal

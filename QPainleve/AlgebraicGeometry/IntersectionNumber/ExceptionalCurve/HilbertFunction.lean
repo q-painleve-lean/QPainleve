@@ -71,7 +71,7 @@ include hE in
 /-- The `n`th Cartier layer of an exceptional curve over `k` has the cohomology
 of `𝒪(n)` on the projective line over `k`. -/
 def cohomologyThickeningLayerEquiv (n q : ℕ) :
-    Cohomology (cokernel (sheafHomOfLE (powLE (Nat.le_succ n)))) q ≃ₗ[k]
+    Cohomology (cokernel (sheafHomOfLE _ (powLE (Nat.le_succ n)))) q ≃ₗ[k]
       Cohomology (𝒪 n) q := by
   let M := (isEffectiveCartier_pow hE.isEffectiveCartier n).toInvertibleSheaf
   let c := E.cohomologyTensorPushforwardSubschemeEquivTwistingSheaf e M q

@@ -79,7 +79,7 @@ private theorem isAmple_toInvertibleSheaf_of_contraction (hE : E.IsExceptionalCu
 
 private theorem subsingleton_cohomology_one_thickeningLayer
     (hE : E.IsExceptionalCurveOfFirstKind) (n : ℕ) :
-    Subsingleton (Cohomology (Limits.cokernel (sheafHomOfLE (powLE (Nat.le_succ n)))) 1) := by
+    Subsingleton (Cohomology (Limits.cokernel (sheafHomOfLE _ (powLE (Nat.le_succ n)))) 1) := by
   obtain ⟨κ, _, e, he⟩ := hE.exists_iso
   have hd : intersectionNumber κ (e.hom ≫ E.subschemeι)
       (LineBundleClass.mk hE.isEffectiveCartier.toInvertibleSheaf) = 1 := by
@@ -119,7 +119,7 @@ theorem subsingleton_cohomology_one_ideal_pow_of_contraction
       (hN m hm 1 Nat.one_pos)
   have hstep (m : ℕ) (hm : Subsingleton (Cohomology (E ^ (m + 1)).sheaf 1)) :
       Subsingleton (Cohomology (E ^ m).sheaf 1) := by
-    let a := sheafHomOfLE (powLE (Nat.le_succ m))
+    let a := sheafHomOfLE _ (powLE (Nat.le_succ m))
     exact subsingleton_cohomology_X₂ (cokernelSequence_shortExact a) 1 hm
       (hE.subsingleton_cohomology_one_thickeningLayer m)
   exact Nat.decreasingInduction'
@@ -160,7 +160,7 @@ private theorem surjective_app_comp_subschemeι_pow_of_contraction
   have hI' : I'.comap g = E' := by
     rw [← comap_comp, morphismRestrict_ι, comap_comp, hI]
   have hU' : I'.support.compl ≤ g.isoLocus := by
-    have H := Scheme.Hom.preimage_isoLocus_le_of_isPullback
+    have H := Scheme.Hom.preimage_isoLocus_le_of_isPullback _
       (isPullback_morphismRestrict f U)
     calc
       I'.support.compl = U.ι ⁻¹ᵁ I.support.compl := by rw [support_comap]; rfl

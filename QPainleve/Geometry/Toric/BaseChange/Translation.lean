@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.Algebra.Group.Hom.Instances
-public import QPainleve.Algebra.MonoidAlgebra.CharacterTwist
+public import TauCeti.Algebra.MonoidAlgebra.CharacterTwist
 public import QPainleve.Geometry.Toric.BaseChange.FunctionField
 
 import QPainleve.AlgebraicGeometry.Scheme.FunctionField
@@ -201,7 +201,7 @@ theorem functionFieldMap_torusTranslationIso_character (χ : Chars)
       ((Scheme.Hom.functionFieldMap_congr ht).trans (Scheme.Hom.functionFieldMap_comp q j))
   have hchar : j.functionFieldMap (Φ.functionFieldCharacter R (ofAdd m)) =
       algebraMap B (Spec B).functionField (single m' 1) :=
-    Φ.functionFieldMap_affineChartι_bot_character R m hb
+    Φ.functionFieldMap_zeroConeChartι_character R m hb
   rw [← CommRingCat.comp_apply, hcomp, CommRingCat.comp_apply, map_mul,
     j.functionFieldMap_algebraMap R, hchar, Scheme.Hom.functionFieldMap_SpecMap_algebraMap]
   have hbmono : b (single m' (1 : R)) = single m' c := by

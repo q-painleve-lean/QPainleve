@@ -77,7 +77,7 @@ private theorem classIntersectionNumber_polynomialTwistingBundle :
     classIntersectionNumber_projectivePlane, Module.Basis.picardTwistEquiv_apply_twist]
   norm_num
 
-variable {X : Scheme.{u}} [Infinite k] [X.Over (Spec (.of k))] [X.IsProjectiveOver k] in
+variable {X : Scheme.{u}} [X.Over (Spec (.of k))] [X.IsProjectiveOver k] in
 private theorem classIntersectionNumber_pullback_polynomialTwistingBundle_of_flat
     (f : X ⟶ P) [f.IsOver S] [IsFinite f] [Flat f] (p : P) :
     classIntersectionNumber k X (pullback f H) (pullback f H) = f.finrank p := by
@@ -98,7 +98,7 @@ private theorem classIntersectionNumber_pullback_polynomialTwistingBundle_of_fla
   simpa only [LineBundleClass.inv_mk, Proj.mk_dual_coordinateHyperplaneIdeal,
     classIntersectionNumber_polynomialTwistingBundle, mul_one] using h
 
-variable {X : Scheme.{u}} [IsIntegral X] [IsNormalScheme X] [Infinite k]
+variable {X : Scheme.{u}} [IsIntegral X] [IsNormalScheme X]
   [X.Over (Spec (.of k))] [X.IsProjectiveOver k]
 
 /-- The square of the pulled-back hyperplane class of a finite map from a normal

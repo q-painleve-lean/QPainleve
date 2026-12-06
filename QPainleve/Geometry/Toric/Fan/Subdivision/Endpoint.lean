@@ -8,7 +8,7 @@ module
 public import QPainleve.Geometry.Toric.Fan.Boundary.Transport
 public import QPainleve.Geometry.Toric.Fan.Equiv
 public import QPainleve.Geometry.Toric.Fan.Picard.Endpoint
-public import QPainleve.Geometry.Toric.Fan.Subdivision
+public import QPainleve.Geometry.Toric.Fan.Subdivision.Basic
 public import QPainleve.Geometry.Toric.Fan.Subdivision.MatchingModels
 
 import QPainleve.AlgebraicGeometry.RationalMap.Composition.Basic

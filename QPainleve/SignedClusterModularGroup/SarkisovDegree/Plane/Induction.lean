@@ -8,7 +8,7 @@ module
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.Plane.Factorization
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.Plane.Terminal.Path
 
-import QPainleve.Geometry.Toric.Fan.Subdivision
+import QPainleve.Geometry.Toric.Fan.Subdivision.Basic
 import QPainleve.AlgebraicGeometry.IdealSheaf.Restriction
 import TauCeti.Combinatorics.Quiver.Prefunctor
 

@@ -36,33 +36,10 @@ universe u
 variable {k : Type u} [Field k] [IsAlgClosed k] {C : Scheme.{u}}
   [C.Over (Spec (.of k))] [C.IsCurveOver k]
 
-/-- Normalization strictly lowers the arithmetic genus of a nonregular integral
-proper curve over an algebraically closed field. -/
-theorem normalizationGenus_lt_genus_of_not_isRegular (hreg : ¬ IsRegular C) :
-    C.normalizationGenus k < C.genus k := by
-  let g := C.fromSpecStalk (genericPoint C)
-  let : g.normalization.Over (Spec (.of k)) := ⟨g.fromNormalization ≫ C ↘ Spec (.of k)⟩
-  let : g.fromNormalization.IsOver (Spec (.of k)) := ⟨rfl⟩
-  have : IsFinite g.fromNormalization :=
-    isFinite_fromNormalization_fromSpecStalk_genericPoint_of_locallyOfFiniteType
-      (C ↘ Spec (.of k))
-  have : g.normalization.IsCurveOver k := IsCurveOver.isCurveOver_normalization (X := C) k
-  have hconstants : Function.Surjective (Modules.baseRingToGlobalSections k g.normalization) := by
-    rw [funext (Modules.baseRingToGlobalSections_apply k g.normalization)]
-    exact (g.normalization.appTop_bijective_of_isAlgClosed_of_isReduced_of_connectedSpace
-      k).surjective.comp (ΓSpecIso (.of k)).symm.commRingCatIsoToRingEquiv.surjective
-  have hgen : g.normalization.genus k ≤ C.genus k :=
-    genus_le_of_isModification k g.fromNormalization
-  have hne : C.genus k ≠ g.normalization.genus k := fun h ↦
-    hreg ((IsCurveOver.isRegular_iff_genus_eq_genus_normalization k hconstants).mpr h)
-  rw [normalizationGenus_def]
-  exact lt_of_le_of_ne hgen hne.symm
-
 /-- A proper integral curve of arithmetic genus zero over an algebraically closed field
 is regular, since normalization cannot lower its genus. -/
-theorem isRegular_of_genus_eq_zero_of_isAlgClosed (hC : C.genus k = 0) : IsRegular C := by
-  by_contra hreg
-  exact Nat.not_lt_zero _ (hC ▸ C.normalizationGenus_lt_genus_of_not_isRegular hreg)
+theorem isRegular_of_genus_eq_zero_of_isAlgClosed (hC : C.genus k = 0) : IsRegular C :=
+  C.isRegular_of_genus_eq_zero hC
 
 /-- Over an algebraically closed field, a proper integral curve has arithmetic genus zero
 exactly when it is isomorphic to the projective line over the field. -/

@@ -312,7 +312,8 @@ theorem elementaryTransformNodeChart_overlap (ht : IsSMulRegular R t) (i : Fin 2
     exact congrArg (fun a : R[X] →ₐ[R] L(i) ↦ Specₐ a) he
   · rw [Category.assoc, comap_comp _ (ι(i)),
       comap_comp _ (elementaryTransformNodeChart t ht i)]
-    exact ((isEffectiveCartier_comap_toSpecZero_reesAlgebra I).comap
+    rw [← affineBlowupExceptionalIdeal_eq_comap_toSpecZero]
+    exact ((isEffectiveCartier_affineBlowupExceptionalIdeal I).comap
       (elementaryTransformNodeChart t ht i)).comap (ι(i))
 
 end QPainleve

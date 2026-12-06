@@ -26,6 +26,12 @@ namespace AlgebraicGeometry.Scheme.IdealSheafData
 
 universe u
 
+/-- An ideal sheaf pushes forward along an isomorphism by pullback along its inverse. -/
+theorem map_hom_eq_comap_inv {X Y : Scheme.{u}} (I : X.IdealSheafData) (e : X ≅ Y) :
+    I.map e.hom = I.comap e.inv := by
+  conv_rhs =>
+    rw [← I.comap_map_of_isClosedImmersion e.hom, ← comap_comp, e.inv_hom_id, comap_id]
+
 /-- A closed embedding with the pulled-back ideal of a closed subscheme identifies
 its source with that subscheme along the ambient isomorphism. -/
 theorem exists_iso_of_comap_eq_ker {X Y Z : Scheme.{u}} (D : Y.IdealSheafData)
@@ -58,7 +64,7 @@ theorem preimage_isoLocus_le_subschemeMap_radical {X Y : Scheme.{u}}
     isPullback_of_isClosedImmersion _ _ _ _ (by simp [g]) (by simp [I])
   let V := D.subschemeι ⁻¹ᵁ f.isoLocus
   have hV : IsIso (g ∣_ V) :=
-    g.le_isoLocus_iff.mp (Scheme.Hom.preimage_isoLocus_le_of_isPullback hg.flip)
+    g.le_isoLocus_iff.mp (Scheme.Hom.preimage_isoLocus_le_of_isPullback _ hg.flip)
   have : IsClosedImmersion (r ≫ I.subschemeι) := hr.symm ▸ inferInstance
   have : IsClosedImmersion r := .of_comp_isClosedImmersion r I.subschemeι
   have : Surjective r := ⟨fun x ↦ by
