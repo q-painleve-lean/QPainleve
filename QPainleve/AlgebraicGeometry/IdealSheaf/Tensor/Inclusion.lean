@@ -44,10 +44,11 @@ theorem pullback_map_eq_zero_iff_exists_comp_tensorIdealInclusion
       ∃ a : M ⟶ N.obj ⊗ I.sheaf, b = a ≫ I.tensorIdealInclusion N.obj := by
   let S := (ShortComplex.mk _ _ I.sheafι_toPushforwardSubscheme).map (tensorLeft N.obj)
   have hS : S.ShortExact := I.shortExact_tensor_toPushforwardSubscheme N.obj
-  have hIso := I.isIso_tensorRestrictionHom N
+  have hIso := I.isIso_tensorPushforwardSubschemeHom
+    ((InvertibleSheaf.toFiniteLocallyFree _).obj N)
   have hunit : b ≫ (pullbackPushforwardAdjunction I.subschemeι).unit.app N.obj =
-      (b ≫ (ρ_ N.obj).inv ≫ S.g) ≫ I.tensorRestrictionHom N := by
-    rw [← I.tensorRestrictionHom_unit N]
+      (b ≫ (ρ_ N.obj).inv ≫ S.g) ≫ I.tensorPushforwardSubschemeHom N.obj := by
+    rw [← I.tensorPushforwardSubschemeHom_unit N.obj]
     simp only [Category.assoc]
     rfl
   have hzero : (Scheme.Modules.pullback I.subschemeι).map b = 0 ↔
@@ -57,7 +58,7 @@ theorem pullback_map_eq_zero_iff_exists_comp_tensorIdealInclusion
     simp only [Adjunction.homEquiv_unit, Functor.map_zero, comp_zero]
     have hn := adj.unit.naturality b
     simp only [Functor.id_map, Functor.comp_map] at hn
-    rw [← hn, hunit, ← cancel_mono (I.tensorRestrictionHom N), zero_comp]
+    rw [← hn, hunit, ← cancel_mono (I.tensorPushforwardSubschemeHom N.obj), zero_comp]
     simp only [Category.assoc]
   rw [hzero]
   constructor

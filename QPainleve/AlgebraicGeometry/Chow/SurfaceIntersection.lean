@@ -234,28 +234,6 @@ public theorem classIntersectionNumber_primeDivisorClass_eq_intersectionNumber_o
   rw [LineBundleClass.primeDivisorClass_def, ← LineBundleClass.mk_toInvertibleSheaf_congr hi hp he]
   exact classIntersectionNumber_eq_intersectionNumber_of_isEffectiveCartier_ker k hX.le i hC hi a
 
-/-- Distinct prime divisors on an integral locally factorial projective surface intersect
-nonnegatively in the surface pairing. -/
-public theorem classIntersectionNumber_primeDivisorClass_nonneg_of_ne
-    [IsLocallyNoetherian X] (hX : topologicalKrullDim X = 2)
-    {p q : CodimensionOnePoint X} (hpq : p ≠ q) :
-    0 ≤ classIntersectionNumber k X (LineBundleClass.primeDivisorClass p)
-      (LineBundleClass.primeDivisorClass q) := by
-  let I := vanishingIdeal (X := X) ⟨closure {(p : X)}, isClosed_closure⟩
-  let J := vanishingIdeal (X := X) ⟨closure {(q : X)}, isClosed_closure⟩
-  have hI : I.IsEffectiveCartier := isEffectiveCartier_vanishingIdeal_closure_singleton p.property
-  have hC := QPainleve.topologicalKrullDim_vanishingIdeal_subscheme k hX q
-  have : J.subscheme.IsProjectiveOver k :=
-    Scheme.IsProjectiveOver.of_isClosedImmersion k J.subschemeι
-  have : J.subscheme.IsCurveOver k := Scheme.isCurveOver_iff.mpr ⟨inferInstance, inferInstance, hC⟩
-  have : RelativeDimensionLE 1 (J.subscheme ↘ Spec (.of k)) :=
-    (relativeDimensionLE_iff_of_field _).mpr hC.le
-  rw [classIntersectionNumber_primeDivisorClass_eq_intersectionNumber k hX,
-    LineBundleClass.primeDivisorClass_def]
-  exact LineBundleClass.intersectionNumber_inv_mk_toInvertibleSheaf_nonneg k J.subschemeι hI
-    (hI.comap_subschemeι_vanishingIdeal_closure_singleton_of_ne hpq.symm)
-
-omit [Infinite k] in
 /-- Intersecting with the `n`th tensor power scales the intersection by `n`. -/
 public theorem classIntersectionNumber_pow_right (hX : topologicalKrullDim X = 2)
     (a b : LineBundleClass X) (n : ℕ) :
@@ -264,7 +242,6 @@ public theorem classIntersectionNumber_pow_right (hX : topologicalKrullDim X = 2
   simpa only [l, classIntersectionForm_apply, toMul_zsmul, toMul_ofMul,
     Int.zsmul_eq_mul, zpow_natCast] using l.map_smul (n : ℤ) (Additive.ofMul b)
 
-omit [Infinite k] in
 /-- The intersection of an `n`th tensor power with another class scales by `n`. -/
 public theorem classIntersectionNumber_pow_left (hX : topologicalKrullDim X = 2)
     (a b : LineBundleClass X) (n : ℕ) :
@@ -272,7 +249,6 @@ public theorem classIntersectionNumber_pow_left (hX : topologicalKrullDim X = 2)
   rw [classIntersectionNumber_comm (a ^ n) b, classIntersectionNumber_pow_right k hX,
     classIntersectionNumber_comm b a]
 
-omit [Infinite k] in
 /-- Intersection with the class of a Weil divisor is the sum of the intersections with
 its prime divisors weighted by their multiplicities. -/
 public theorem classIntersectionNumber_weilToLineBundleClassHom
@@ -301,7 +277,7 @@ public theorem classIntersectionNumber_primeDivisorClass_nonneg_of_notMem_suppor
       (LineBundleClass.primeDivisorClass p) := by
   rw [classIntersectionNumber_comm, classIntersectionNumber_weilToLineBundleClassHom k hX]
   refine Finsupp.sum_nonneg fun q hq ↦ mul_nonneg (hD q) ?_
-  exact classIntersectionNumber_primeDivisorClass_nonneg_of_ne k hX
+  exact classIntersectionNumber_primeDivisorClass_nonneg_of_ne k hX.le
     (fun he ↦ hp (he.symm ▸ hq))
 
 end Factorial

@@ -258,25 +258,6 @@ theorem blowupToBase_comp_blowupLift (h : (I.comap i).IsEffectiveCartier) :
   apply I.eq_blowupMap
   simp
 
-/-- A closed subscheme on which the center is Cartier embeds in the ambient blowup by the
-canonical lift. -/
-theorem isClosedImmersion_blowupLift [IsClosedImmersion i] (h : (I.comap i).IsEffectiveCartier) :
-    IsClosedImmersion (I.blowupLift i h) := by
-  have : IsIso (I.comap i).blowupToBase := (isIso_blowupToBase_iff (I.comap i)).mpr h
-  rw [← MorphismProperty.cancel_left_of_respectsIso @IsClosedImmersion (I.comap i).blowupToBase,
-    I.blowupToBase_comp_blowupLift i h]
-  infer_instance
-
-/-- When the inverse image of the center is Cartier, the lift has the ideal of the
-scheme-theoretic strict transform. -/
-theorem ker_blowupLift (h : (I.comap i).IsEffectiveCartier) :
-    (I.blowupLift i h).ker =
-      (Scheme.Opens.ι ((pullback.fst i I.blowupToBase ≫ i) ⁻¹ᵁ I.support.compl) ≫
-        pullback.snd i I.blowupToBase).ker := by
-  have : IsIso (I.comap i).blowupToBase := (isIso_blowupToBase_iff (I.comap i)).mpr h
-  rw [← Scheme.Hom.ker_comp_of_isIso (I.comap i).blowupToBase (I.blowupLift i h),
-    I.blowupToBase_comp_blowupLift i h, I.ker_blowupMap]
-
 /-- Restricting the exceptional ideal along the lift recovers the inverse image of the
 center on the original scheme. -/
 @[simp]

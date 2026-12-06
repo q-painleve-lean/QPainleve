@@ -64,7 +64,8 @@ private theorem isGloballyGenerated_dual_of_projectiveLine
       ← intersectionNumber_def]
     exact hdeg
   have hM := M.isGloballyGenerated_of_nonneg_eulerDegree_projectiveLine e hd
-  have hlift := I.surjective_pullbackSectionsLE_of_subsingleton_cohomology_one L h₁
+  have hlift := I.surjective_pullbackSectionsLE_of_subsingleton_cohomology_one
+    ((InvertibleSheaf.toFiniteLocallyFree _).obj L) h₁
   refine InvertibleSheaf.isGloballyGenerated_iff.mpr fun x ↦ ?_
   by_cases hx : x ∈ I.support
   · obtain ⟨y, rfl⟩ := I.range_subschemeι.ge hx

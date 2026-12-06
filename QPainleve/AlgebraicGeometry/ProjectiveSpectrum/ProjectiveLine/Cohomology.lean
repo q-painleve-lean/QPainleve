@@ -75,8 +75,9 @@ theorem subsingleton_cohomology_one_tensor_pushforwardSubscheme_of_projectiveLin
   obtain ⟨t⟩ := (projectiveLine.nonempty_iso_twistingSheaf_iff κ P d).mpr hP
   let t' := ((Scheme.Modules.pullbackComp e.hom i).app M.obj) ≪≫
     eqToIso (InvertibleSheaf.pullback_obj_obj (e.hom ≫ i) M).symm ≪≫ t
-  have := E.isIso_tensorRestrictionHom M
-  let c := (cohomologyFunctor _ 1).mapIso (asIso (E.tensorRestrictionHom M)) ≪≫
+  have := E.isIso_tensorPushforwardSubschemeHom
+    ((InvertibleSheaf.toFiniteLocallyFree _).obj M)
+  let c := (cohomologyFunctor _ 1).mapIso (asIso (E.tensorPushforwardSubschemeHom M.obj)) ≪≫
     cohomologyPushforwardIso i N 1
   let c' := (cohomologyFunctor _ 1).mapIso ((e.hom.pullbackIsoPushforwardInv).app N) ≪≫
     cohomologyPushforwardIso (inv e.hom) N 1

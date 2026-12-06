@@ -93,7 +93,7 @@ private theorem exists_reframe_of_det_eq (U : OrderedToricModel A m) (b : Basis 
   · simpa only [W, picardMarking_apply, Fan.internalBlowupPicardMarking_apply] using hm a
   · ext j k
     simp only [exchangeMatrix_matrix, W, chargeExchangeMatrix_apply, rayChargeMap_single,
-      LinearEquiv.coe_coe, hdet]
+      LinearEquiv.coe_toLinearMap, hdet]
   · simp only [xEvaluation_def, hhom]
     congr 1
     apply Scheme.RationalMap.eq_of_fromFunctionField_eq
@@ -297,7 +297,7 @@ private theorem exists_word_of_toric_iso (U : OrderedToricModel A m)
     apply SkewExchangeMatrix.ext
     ext j k
     simp only [OrderedToricModel.exchangeMatrix_matrix, chargeExchangeMatrix_apply,
-      rayChargeMap_single, LinearEquiv.coe_coe, W, s, Function.comp_apply,
+      rayChargeMap_single, LinearEquiv.coe_toLinearMap, W, s, Function.comp_apply,
       FanEquiv.primitiveGenerator_rayEquiv]
     exact hdet _ _
   refine ⟨W, hB.symm ▸ Quiver.Path.nil, hStep, ?_⟩

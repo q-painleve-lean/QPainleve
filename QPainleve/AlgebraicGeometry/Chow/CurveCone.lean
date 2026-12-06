@@ -128,7 +128,7 @@ theorem realIntersectionBilinForm_realPrimeDivisorClass_nonneg
   let : ∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x) :=
     (f).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
   rw [realPrimeDivisorClass_def k p, realIntersectionBilinForm_one_tmul_realPrimeDivisorClass]
-  exact_mod_cast classIntersectionNumber_primeDivisorClass_nonneg_of_ne k hX hpq
+  exact_mod_cast classIntersectionNumber_primeDivisorClass_nonneg_of_ne k hX.le hpq
 
 /-- The absolute intersection of a fixed integral class with prime curves is
 bounded by a constant times their degree against an ample class. -/

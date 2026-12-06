@@ -28,14 +28,6 @@ namespace AlgebraicGeometry.Scheme.IdealSheafData.IsEffectiveCartier
 
 variable {X : Scheme.{u}} {I : X.IdealSheafData}
 
-/-- The ideal of an effective Cartier divisor is nonzero at every stalk. -/
-theorem stalkIdeal_ne_bot (hI : I.IsEffectiveCartier) (x : X) : I.stalkIdeal x ≠ ⊥ := by
-  obtain ⟨U, hU, hx, _⟩ :=
-    exists_isAffineOpen_mem_and_subset (X := X) (TopologicalSpace.Opens.mem_top x)
-  obtain ⟨a, ha, hspan⟩ := hI.exists_map_germ_eq_span_singleton ⟨U, hU⟩ hx
-  rw [I.stalkIdeal_eq_map ⟨U, hU⟩ x hx, hspan]
-  exact fun h ↦ ha.isLeftRegular.ne_zero (Ideal.span_singleton_eq_bot.mp h)
-
 /-- A reduced effective Cartier divisor has multiplicity at most one at a discrete
 valuation stalk. -/
 theorem stalkOrder_le_one_of_isReduced (hI : I.IsEffectiveCartier) [IsReduced I.subscheme]

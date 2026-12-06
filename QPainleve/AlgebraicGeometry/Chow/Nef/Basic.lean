@@ -50,7 +50,7 @@ public theorem isNef_iff_classIntersectionNumber_nonneg [IsLocallyNoetherian X]
     exact ha.intersectionNumber_nonneg I.subschemeι (comp_over _ _).symm
       (Scheme.IsCurveOver.topologicalKrullDim_eq_one k)
   · intro ha
-    refine (LineBundleClass.isNef_iff k _ a).mpr fun _ _ _ i _ hi hC ↦ ?_
+    refine (LineBundleClass.isNef_iff k _ a).mpr fun _ _ _ _ i _ hi hC ↦ ?_
     let : i.IsOver (Spec (.of k)) := ⟨hi.symm⟩
     rw [← classIntersectionNumber_primeDivisorClass_eq_intersectionNumber_of_isClosedImmersion
       k hX i hC a]

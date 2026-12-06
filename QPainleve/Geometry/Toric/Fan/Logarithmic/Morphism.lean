@@ -119,7 +119,6 @@ theorem ord_internalBlowupBoundaryPrimeEquivOfIso_character
   have : IsIntegral A.1 := isIntegral_internalBlowupTower k b ρ u hΨ
   have : IsNoetherian A.1 := A.2.toTower.isNoetherian
   have : IsModification π := isModification_internalBlowupTower_toBase k b ρ u hΨ
-  let := Ψ.isNormalScheme_finiteFanScheme (R := k) hΨ
   let x := (internalBlowupBoundaryPrimeEquiv k hΨ b ρ u r).val
   have hπ : π x = (Ψ.rayBoundaryChartPoint (R := k) hΨ r).val :=
     toBase_internalBlowupBoundaryPrimeEquiv k hΨ b ρ u r

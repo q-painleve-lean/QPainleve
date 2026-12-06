@@ -160,9 +160,9 @@ theorem hirzebruchPicardBasis_repr_pullback_quadricRulingExchange
   have he : P = (C).equiv (C) (Equiv.swap 0 1) := by
     apply (C).ext
     intro k
-    rw [LinearEquiv.coe_coe, Basis.equiv_apply, hP]
+    rw [LinearEquiv.coe_toLinearMap, Basis.equiv_apply, hP]
   have hPL : P L = Additive.ofMul (pullback τ L.toMul) := by simp [P]
-  rw [← hPL, he, LinearEquiv.coe_coe, Basis.equiv, LinearEquiv.trans_apply]
+  rw [← hPL, he, LinearEquiv.coe_toLinearMap, Basis.equiv, LinearEquiv.trans_apply]
   let s := Equiv.swap (0 : Fin 2) 1
   have h := (C).repr_reindex_apply (e := s.symm)
     (((C).reindex s.symm).repr.symm ((C).repr L)) (s j)

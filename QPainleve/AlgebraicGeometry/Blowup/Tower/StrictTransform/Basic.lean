@@ -338,10 +338,10 @@ theorem strictTransform_ker_comp_alongBoundary
     have h := ih (fun j ↦ J j.castSucc) (fun j ↦ he j.castSucc)
     have hcomp : ((K.map T.boundaryι).comap (e ≫ T.boundaryι)).IsEffectiveCartier := by
       rw [Scheme.IdealSheafData.comap_comp,
-        Scheme.IdealSheafData.comap_map_of_isClosedImmersion]
+        Scheme.IdealSheafData.comap_map_of_isClosedImmersion_comp]
       exact he (Fin.last d)
     have hK : ((K.map T.boundaryι).comap T.boundaryι).IsEffectiveCartier := by
-      simpa only [Scheme.IdealSheafData.comap_map_of_isClosedImmersion] using
+      simpa only [Scheme.IdealSheafData.comap_map_of_isClosedImmersion_comp] using
         (J (Fin.last d)).property
     -- Name the prefix and its center to keep the dependent blowup type fixed.
     change (T.snoc K (J (Fin.last d)).property).toTower.strictTransform (e ≫ i).ker =

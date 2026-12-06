@@ -116,7 +116,7 @@ theorem ker_comp_boundaryι_eq_blowupMap (b : Module.Basis (Fin 2) ℤ N)
     simp only [Category.assoc, hj, Ray.boundaryComponentι_subschemeι]
   have hCartier : (I.comap (Φ.rayDivisorIdeal k hΦ w).subschemeι).IsEffectiveCartier := by
     rw [hI, ← Ray.boundaryComponentι_subschemeι, comap_comp,
-      comap_map_of_isClosedImmersion, Ray.internalCenter_val]
+      comap_map_of_isClosedImmersion_comp, Ray.internalCenter_val]
     exact u.isEffectiveCartier_comap_ker_binomialCenterOnBoundary k hΦ
       (by simpa using Module.finrank_eq_card_basis b) (b.detDualEquiv_self _)
       (u.surjective_detCharacter b) d w

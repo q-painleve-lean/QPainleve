@@ -140,13 +140,13 @@ theorem exchangeKernelAction_picardEquiv_symm_cycleReversingInvolution
     (hℓ : r.orthogonalReflectionForm ⟨total[D], hδ⟩ = 2) :
     let v := e ⟨total[D], hδ⟩
     let ℓ := r.orthogonalReflectionForm.comp (e.symm : exch[E] →ₗ[ℤ] orth[B,D])
-    let hℓ' : ℓ v = 2 := by simpa only [ℓ, v, LinearMap.comp_apply, LinearEquiv.coe_coe,
+    let hℓ' : ℓ v = 2 := by simpa only [ℓ, v, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
       LinearEquiv.symm_apply_apply] using hℓ
     act[k,E] (Θ.symm r.element) = Module.reflection hℓ' := by
   rw [exchangeKernelAction_picardEquiv_symm Θ e hCasimir,
     r.signedOrthogonalRestriction_eq_reflection hδ hℓ]
   ext x : 1
   simp only [LinearEquiv.autCongr_apply_apply, Module.reflection_apply, map_sub, map_smul,
-    LinearEquiv.apply_symm_apply, LinearMap.comp_apply, LinearEquiv.coe_coe]
+    LinearEquiv.apply_symm_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
 
 end QPainleve.SignedClusterModularGroup.GeometricRealization

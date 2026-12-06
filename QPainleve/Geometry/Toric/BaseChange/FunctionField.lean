@@ -50,12 +50,6 @@ variable [hΦ : Nonempty Φ.cones]
 local notation "torusChart" => Φ.zeroConeChartι R
 local notation "B" => (CommRingCat.of (affineChartRing R Φ.lattice (⊥ : PointedCone ℝ V)))
 
-/-- A nonempty regular toric scheme over a factorial domain is normal. -/
-theorem isNormalScheme_finiteFanScheme [UniqueFactorizationMonoid R] (hreg : Φ.IsRegular) :
-    IsNormalScheme (Φ.finiteFanScheme R) := by
-  let := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := R) hreg
-  exact ⟨fun _ ↦ inferInstance, fun _ ↦ inferInstance⟩
-
 /-- The coefficient domain embeds into the function field of a nonempty toric fan. -/
 theorem algebraMap_finiteFanScheme_functionField_injective :
     Function.Injective (algebraMap R (Φ.finiteFanScheme R).functionField) := by

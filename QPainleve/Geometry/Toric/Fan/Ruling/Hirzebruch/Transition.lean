@@ -59,7 +59,7 @@ private theorem map_prod_bot_shear (e : ℤ) (σ : PointedCone ℝ W) :
   rw [PointedCone.mem_map]
   constructor
   · rintro ⟨y, hy, hyx⟩
-    rw [LinearEquiv.coe_coe, hfix hy] at hyx
+    rw [LinearEquiv.coe_toLinearMap, hfix hy] at hyx
     exact hyx ▸ hy
   · exact fun hx ↦ ⟨x, hx, hfix hx⟩
 
@@ -160,7 +160,7 @@ private theorem affineEquiv_snd (k : Fin 2) (x : V) (j : Fin 1) :
     (snd_comp_hirzebruchRulingAffineFanEquiv b e r hr hΦ hc k)
   rw [hirzebruchRulingAffineFanProjection_realMap] at he
   simpa only [FanHom.comp_realMap, LinearMap.comp_apply, FanHom.snd_realMap,
-    LinearMap.snd_apply, FanEquiv.toFanHom_realMap, LinearEquiv.coe_coe] using he
+    LinearMap.snd_apply, FanEquiv.toFanHom_realMap, LinearEquiv.coe_toLinearMap] using he
 
 private def overlapChartFanEquiv (k : Fin 2) : FanEquiv U (F) where
   latticeEquiv := (E[k]).latticeEquiv
@@ -174,11 +174,11 @@ private def overlapChartFanEquiv (k : Fin 2) : FanEquiv U (F) where
       constructor
       · intro hz x hx
         have hx' := hz _ (PointedCone.mem_map.mpr ⟨x, hx, rfl⟩)
-        simpa only [LinearEquiv.coe_coe, affineEquiv_snd b e r hr hΦ hc, Pi.zero_apply]
+        simpa only [LinearEquiv.coe_toLinearMap, affineEquiv_snd b e r hr hΦ hc, Pi.zero_apply]
           using congrFun hx' 0
       · rintro hz _ ⟨x, hx, rfl⟩
         funext j
-        simpa only [LinearMap.coe_restrictScalars, LinearEquiv.coe_coe, Pi.zero_apply,
+        simpa only [LinearMap.coe_restrictScalars, LinearEquiv.coe_toLinearMap, Pi.zero_apply,
           affineEquiv_snd b e r hr hΦ hc] using hz x hx
     rw [hz]
     constructor

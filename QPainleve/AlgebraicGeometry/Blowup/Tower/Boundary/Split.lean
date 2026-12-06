@@ -64,7 +64,7 @@ theorem exists_iso_alongBoundary_cons
       Category.id_comp, Category.comp_id, picardHom_nil]
     refine ⟨e, he, I.blowup_hom_ext ?_ ?_, ?_⟩
     · simpa only [Category.assoc, WithBoundary.boundaryι_nil, hj] using hproj
-    · rw [Category.assoc, hproj, ← hI, comap_map_of_isClosedImmersion]
+    · rw [Category.assoc, hproj, ← hI, comap_map_of_isClosedImmersion_comp]
       exact A.property
     · intro a z x
       simp only [picardHom_snoc_apply_toMul, picardHom_nil, Fin.last_zero, Fin.cons_zero,

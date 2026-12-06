@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Differentials.Quasicoherent
+public import TauCeti.AlgebraicGeometry.Modules.Differentials.Quasicoherent
 public import QPainleve.AlgebraicGeometry.Modules.Differentials.Ramification
 public import TauCeti.AlgebraicGeometry.Blowup.IdealSheaf
 public import Mathlib.RingTheory.RegularLocalRing.Defs

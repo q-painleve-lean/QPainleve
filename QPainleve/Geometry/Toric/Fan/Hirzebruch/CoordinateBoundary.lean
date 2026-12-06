@@ -68,7 +68,6 @@ theorem rayBoundaryIdeal_hirzebruch_eq_coordinateFiber (k : Fin 2) :
   let hR := Φ.isEffectiveCartier_rayDivisorIdeal K hΦ (r j)
   have := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := K) hΦ
   apply (hR.toCartierDivisor_eq_iff hF).mp
-  let : IsNormalScheme (Φ.finiteFanScheme K) := Φ.isNormalScheme_finiteFanScheme K hΦ
   apply toWeilDivisor_injective
   rw [Φ.toWeilDivisor_characterRuling_coordinateFiber K m signCondition
     (hirzebruch_ruling_character_ne_zero b) k hΦ,

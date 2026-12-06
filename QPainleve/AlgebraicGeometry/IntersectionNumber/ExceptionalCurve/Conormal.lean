@@ -43,7 +43,7 @@ private theorem surjective_sectionsFunctor_μ_conormalPowers
   obtain ⟨k, _, e, ⟨a⟩⟩ := hE.exists_iso
   have hopen : (⊤ : E.subscheme.Opens) ≤ e.hom.opensRange :=
     (e.hom.opensRange_of_isIso).ge
-  apply (e.hom.surjective_sectionsFunctor_μ_iff_pullback hopen).mpr
+  apply (e.hom.surjective_sectionsFunctor_μ_iff_pullback (C m) ⊤ hopen (C n)).mpr
   let f := e.hom ≫ E.subschemeι
   let I j := (isEffectiveCartier_pow hE.isEffectiveCartier j).toInvertibleSheaf
   let A := TauCeti.SymmetricAlgebra.homogeneousSubmodule k (Fin 2 → k)

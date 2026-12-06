@@ -118,8 +118,8 @@ private def centerSurface (c : Fin r → kˣ) : NodalAnticanonicalSurface k := b
   let hT := isClosedPointTower_internalBlowupTower k b s c
   let : SmoothOfRelativeDimension 2 (Y[c] ↘ S) := hT.smoothOfRelativeDimension (Z ↘ S)
   let : Scheme.IsRationalOver (Z ↘ S) := by
-    rw [Φ.finiteFanScheme_over k]
-    exact Φ.isRationalOver_of_isComplete k hΦ hc b
+    letI := hc.nonempty_cones
+    infer_instance
   let hBase := Φ.isEffectiveCartier_boundaryIdeal k hΦ hc rankTwo
   let hB := isEffectiveCartier_internalBlowupBoundary k b s hΦ c hBase
   exact
@@ -182,12 +182,12 @@ private theorem map_canonical_of_boundaryPrimes {A B : NodalAnticanonicalSurface
   have hK := A.cartier.map_ofMul_inv_toInvertibleSheaf_of_boundaryPrimes B.cartier
     e.toLinearEquiv.toLinearMap.toAddMonoidHom q (fun x ↦ by
       rw [hpoint (C := A.boundary) x, hpoint (C := B.boundary) (q x)]
-      simpa only [LinearMap.toAddMonoidHom_coe, LinearEquiv.coe_coe,
+      simpa only [LinearMap.toAddMonoidHom_coe, LinearEquiv.coe_toLinearMap,
         LinearMap.BilinForm.IsometryEquiv.coe_toLinearEquiv] using
         hq x)
   rw [A.canonical, B.canonical] at hK
   exact neg_injective (by simpa only [ofMul_inv, map_neg, LinearMap.toAddMonoidHom_coe,
-      LinearEquiv.coe_coe, LinearMap.BilinForm.IsometryEquiv.coe_toLinearEquiv] using hK)
+      LinearEquiv.coe_toLinearMap, LinearMap.BilinForm.IsometryEquiv.coe_toLinearEquiv] using hK)
 
 include hc in
 private theorem isExceptional_of_survivingRay {c d : Fin r → kˣ} {m n : ℕ}

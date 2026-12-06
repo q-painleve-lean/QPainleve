@@ -225,8 +225,6 @@ theorem hirzebruch_ruling_fiber_of_degree_zero
   have hclass : (LineBundleClass.mk hI.toInvertibleSheaf)⁻¹ = (Additive.toMul (C 0)) := by
     rw [Φ.hirzebruchPicardBasis_zero_eq_pullback_characterRuling K b e hΦ r hr, ← hyH, pullback_inv,
       hyC.pullback_mk_toInvertibleSheaf hI]
-  let : IsNormalScheme (Φ.finiteFanScheme K) :=
-    Φ.isNormalScheme_finiteFanScheme K hΦ
   let W := hI.toCartierDivisor.toWeilDivisor
   let cl := Scheme.CartierDivisor.weilToLineBundleClassHom X
   have hW : 0 ≤ W :=

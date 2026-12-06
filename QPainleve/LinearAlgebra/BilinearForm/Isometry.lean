@@ -27,8 +27,6 @@ namespace LinearMap.BilinForm.IsometryEquiv
 
 open LinearMap LinearMap.BilinForm Submodule
 
-public import TauCeti.LinearAlgebra.BilinearForm.Isometry.Basic
-
 section Restriction
 
 variable {R M N : Type*} [CommSemiring R] [AddCommMonoid M] [AddCommMonoid N]

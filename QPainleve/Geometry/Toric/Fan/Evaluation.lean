@@ -214,7 +214,7 @@ theorem torusTranslation_comp_xEvaluation (b : Module.Basis (Fin 2) ℤ N)
   simp only [AlgHom.comp_apply, xEval_X, MonoidHom.div_apply, MonoidHom.comp_apply,
     AddMonoidHom.coe_toMultiplicative, Function.comp_apply, toAdd_ofAdd,
     LinearMap.toAddMonoidHom_coe, LinearMap.comp_apply,
-    rayChargeMap_single, LinearEquiv.coe_coe, Scheme.Hom.functionFieldAlgHom_apply,
+    rayChargeMap_single, LinearEquiv.coe_toLinearMap, Scheme.Hom.functionFieldAlgHom_apply,
     addMonoidHomLequivInt_symm_apply, charge]
   rw [map_mul, Scheme.Hom.functionFieldMap_algebraMap R,
     Φ.functionFieldMap_torusTranslationIso_character R t, ← _root_.mul_assoc, ← map_mul,

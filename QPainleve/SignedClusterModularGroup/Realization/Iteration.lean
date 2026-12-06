@@ -208,7 +208,7 @@ private theorem exists_permutation_step (w : Word B E) (P : ChargeSeed B N)
       funext a
       simpa only [LinearEquiv.funCongrLeft_apply, LinearMap.funLeft_apply, Function.comp_apply,
         Equiv.symm_symm] using congrFun (Pi.single_comp_equiv σ.symm j (1 : ℤ)) a
-    simp only [Pi.basisFun_apply, LinearMap.comp_apply, LinearEquiv.coe_coe, hj,
+    simp only [Pi.basisFun_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, hj,
       rayChargeMap_single, Q', Function.comp_apply]
   · simpa only [congrMaps_boundaryAction, Generator.toStep_generator,
       Generator.inversionCount_permute, pow_zero] using hact

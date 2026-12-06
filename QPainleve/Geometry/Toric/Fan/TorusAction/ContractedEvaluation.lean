@@ -77,7 +77,7 @@ theorem comp_contractedXEvaluation_of_isLift_torusTranslation
     simpa only [Pi.basisFun_apply, AddMonoidHom.coe_toIntLinearMap, MonoidHom.coe_toAdditiveRight,
       MonoidHom.div_apply, MonoidHom.comp_apply, AddMonoidHom.coe_toMultiplicative,
       Function.comp_apply, toAdd_ofAdd, LinearMap.toAddMonoidHom_coe, LinearMap.comp_apply,
-      rayChargeMap_single, LinearEquiv.coe_coe, addMonoidHomLequivInt_symm_apply, charge]
+      rayChargeMap_single, LinearEquiv.coe_toLinearMap, addMonoidHomLequivInt_symm_apply, charge]
       using congrArg Additive.ofMul (eq_div_iff_mul_eq'.mpr (hcenter j))
   have heval : (Φ.torusTranslationIso K χ).hom.toRationalMap.comp (Φ.xEvaluation K b s d) =
       Φ.xEvaluation K b s c := by

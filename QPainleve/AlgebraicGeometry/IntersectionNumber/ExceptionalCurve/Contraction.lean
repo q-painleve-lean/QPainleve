@@ -132,7 +132,8 @@ private theorem exists_section_of_degree_zero
   have hvan' : Subsingleton (Cohomology (M.obj ⊗ E.sheaf) 1) :=
     @Function.Injective.subsingleton _ _ _
       ((cohomologyFunctor _ 1).mapIso α).addCommGroupIsoToAddEquiv.injective hvan
-  obtain ⟨s, hs⟩ := E.surjective_pullbackSectionsLE_of_subsingleton_cohomology_one M hvan' y
+  obtain ⟨s, hs⟩ := E.surjective_pullbackSectionsLE_of_subsingleton_cohomology_one
+    ((InvertibleSheaf.toFiniteLocallyFree _).obj M) hvan' y
   rw [← hs, nonvanishingLocus_pullbackSectionsLE, top_inf_eq, eq_top_iff] at hy
   refine ⟨s, ?_⟩
   intro x hx
@@ -186,7 +187,8 @@ private theorem exists_twist_sections_covering_exceptional
         (d.hom.app ⊤ s) := by
       rw [nonvanishingLocus_hom_app d s]
       exact hs
-    obtain ⟨t, ht⟩ := E.surjective_pullbackSectionsLE_of_subsingleton_cohomology_one N hvan
+    obtain ⟨t, ht⟩ := E.surjective_pullbackSectionsLE_of_subsingleton_cohomology_one
+    ((InvertibleSheaf.toFiniteLocallyFree _).obj N) hvan
       (d.hom.app ⊤ s)
     rw [← ht, nonvanishingLocus_pullbackSectionsLE, top_inf_eq] at hs'
     exact Set.mem_iUnion.mpr ⟨t, E.subschemeι.mem_preimage.mp hs'⟩

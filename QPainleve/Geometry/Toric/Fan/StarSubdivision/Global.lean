@@ -7,6 +7,7 @@ module
 
 public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Affine
 public import TauCeti.AlgebraicGeometry.Blowup.IdealSheaf
+public import TauCeti.AlgebraicGeometry.Morphisms.IsoLocus
 
 import QPainleve.AlgebraicGeometry.Blowup.Affine
 import QPainleve.AlgebraicGeometry.Blowup.Point.Fiber

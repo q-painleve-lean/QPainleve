@@ -137,7 +137,7 @@ theorem boundaryQuotientEquivDualChargeCokernel_symm_apply_mk [DecidableEq ι]
   refine (Submodule.quotEquivOfEq_mk _ _ _ _).trans ?_
   apply congrArg (fun b ↦ Submodule.Quotient.mk (0, b))
   funext j
-  simp only [LinearEquiv.coe_coe, Module.piEquiv, Basis.constr_symm_apply, Pi.basisFun_apply]
+  simp only [LinearEquiv.coe_toLinearMap, Module.piEquiv, Basis.constr_symm_apply, Pi.basisFun_apply]
 
 /-- If the charges span the ambient lattice rationally, their index is the order of the
 torsion subgroup of the marked boundary quotient. -/

@@ -231,7 +231,7 @@ private theorem comp_eval_unitX_of_ne {j : ι} (hj : j ≠ p) :
   have hω : (ω : LinearMap.BilinForm ℤ N).IsAlt := b.detDualEquiv_self
   have hcharge : (s′ j).primitiveGenerator = u j + n • u p := by
     rw [mutationFanCenterRays_primitiveGenerator_of_ne _ _ _ _ _ hj]
-    simp only [n, chargeExchangeMatrix_apply, rayChargeMap_single, LinearEquiv.coe_coe,
+    simp only [n, chargeExchangeMatrix_apply, rayChargeMap_single, LinearEquiv.coe_toLinearMap,
       Module.Basis.detDualEquiv_apply]
   have hpair : χ(u j + n • u p) (u p) = a(j) := by
     simp [LinearMap.add_apply, LinearMap.smul_apply, b.detDualEquiv_self]

@@ -315,11 +315,8 @@ include hΦ hr in
 /-- The realization of a complete regular Hirzebruch fan is rational over the coefficient ring. -/
 theorem isRationalOver_of_hirzebruch (hc : Φ.IsComplete) :
     Scheme.IsRationalOver (X ↘ Spec (.of K)) := by
-  obtain ⟨σ, h₀, h₁⟩ := exists_cone_of_hirzebruch_section_fiber b e r hr hΦ hc 0 0
-  have hN : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
-  rw [Φ.finiteFanScheme_over K]
-  exact Φ.isRationalOver_of_ray_ne_of_le K hΦ hN
-    (r.injective.ne (by decide : (0 : Fin 4) ≠ 1)) h₀ h₁
+  letI := hc.nonempty_cones
+  infer_instance
 
 end Rationality
 
@@ -472,10 +469,10 @@ theorem hirzebruch_fiber_degree_nonneg (p : CodimensionOnePoint X) :
     rw [hp, hirzebruchPicardBasis_apply_zero_eq_ray_three, rayChartDivisorToPicard_single,
       one_zsmul]
     simpa only [Chow.intersectionBilinForm_apply, toMul_ofMul] using
-      Chow.classIntersectionNumber_primeDivisorClass_nonneg_of_ne K hdim hne
+      Chow.classIntersectionNumber_primeDivisorClass_nonneg_of_ne K hdim.le hne
   · rw [hirzebruchPicardBasis_apply_zero, rayChartDivisorToPicard_single, one_zsmul]
     simpa only [Chow.intersectionBilinForm_apply, toMul_ofMul] using
-      Chow.classIntersectionNumber_primeDivisorClass_nonneg_of_ne K hdim hp
+      Chow.classIntersectionNumber_primeDivisorClass_nonneg_of_ne K hdim.le hp
 
 include hc in
 /-- Distinct prime curves of fiber degree zero have disjoint supports. -/
@@ -505,7 +502,7 @@ theorem eq_section_of_hirzebruch_fiber_coeff_lt (p : CodimensionOnePoint X)
   let := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := K) hΦ
   have hdim := topologicalKrullDim_eq_of_smoothOfRelativeDimension (X ↘ S) (n := 2)
   by_contra hn
-  have hnonneg := Chow.classIntersectionNumber_primeDivisorClass_nonneg_of_ne K hdim hn
+  have hnonneg := Chow.classIntersectionNumber_primeDivisorClass_nonneg_of_ne K hdim.le hn
   have h := (Φ.hirzebruchPicardBasis_intersection_repr K b e hΦ r hr hc (P p)).2
   rw [hirzebruchPicardBasis_apply_one, rayChartDivisorToPicard_single, one_zsmul,
     Chow.intersectionBilinForm_apply, toMul_ofMul, toMul_ofMul] at h

@@ -106,7 +106,7 @@ private theorem transported_marked_pullback (e : (A).1 ≅ (B).1)
     hsquare (by simpa only [internalBlowupPicardMarking_apply] using hmark)
     (M.picardMarking x).toMul
   rw [Iso.refl_hom, pullback_id, p.marked_pullback x] at hpullback
-  simpa only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply]
+  simpa only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply]
     using hpullback.symm
 
 private def transportMutation (e : (A).1 ≅ (B).1)

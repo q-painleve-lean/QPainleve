@@ -42,18 +42,4 @@ instance isReduced_finiteFanScheme [_root_.IsReduced R] : IsReduced (Φ.finiteFa
   change IsReduced (Spec (.of (affineChartRing R Φ.lattice cone.val)))
   infer_instance
 
-variable [IsDomain R] [Nonempty Φ.cones]
-
-/-- A nonempty toric scheme over a domain is integral. -/
-instance isIntegral_finiteFanScheme : IsIntegral (Φ.finiteFanScheme R) := by
-  have := (Φ.zeroConeChartι R).irreducibleSpace_of_isDominant
-  exact isIntegral_of_irreducibleSpace_of_isReduced _
-
-/-- All geometric fibers of a nonempty fan scheme over a commutative ring are integral. -/
-instance geometricallyIntegral_finiteFanSchemeToSpec (A : Type u) [CommRing A] :
-    GeometricallyIntegral (Φ.finiteFanSchemeToSpec A) := by
-  rw [geometricallyIntegral_iff, geometrically_iff_of_commRing_of_isClosedUnderIsomorphisms]
-  intro K _ _
-  exact IsIntegral.of_isIso (Φ.isPullback_finiteFanSchemeMap A K).isoPullback.hom
-
 end TauCeti.Toric.Fan

@@ -124,7 +124,7 @@ recovers the reduced point ideal on the closed subscheme. -/
 @[simp]
 theorem Hom.comap_ker_fromSpecResidueField_apply {X Y : Scheme} (i : X ⟶ Y) [IsClosedImmersion i]
     (p : X) : (Y.fromSpecResidueField (i p)).ker.comap i = (X.fromSpecResidueField p).ker := by
-  rw [← i.map_ker_fromSpecResidueField, IdealSheafData.comap_map_of_isClosedImmersion]
+  rw [← i.map_ker_fromSpecResidueField, IdealSheafData.comap_map_of_isClosedImmersion_comp]
 
 /-- Over an open on which a morphism is an isomorphism, the inverse image of a reduced
 closed point is a reduced closed point, with its residue-field ideal. -/

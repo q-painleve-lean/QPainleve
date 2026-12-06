@@ -11,7 +11,7 @@ public import QPainleve.AlgebraicGeometry.Cohomology.SerreVanishing
 import TauCeti.AlgebraicGeometry.IdealSheaf.Sequence
 import QPainleve.AlgebraicGeometry.IdealSheaf.Nilpotence
 import QPainleve.AlgebraicGeometry.IdealSheaf.Quotient
-import QPainleve.AlgebraicGeometry.VectorBundle.ProjectionFormula
+import TauCeti.AlgebraicGeometry.VectorBundle.ProjectionFormula
 import TauCeti.AlgebraicGeometry.Cohomology.ClosedImmersion.Basic
 import TauCeti.AlgebraicGeometry.Cohomology.LongExactSequence
 import TauCeti.AlgebraicGeometry.IdealSheaf.VanishingIdeal
@@ -62,7 +62,7 @@ private theorem eventually_subsingleton_cohomology_tensorPow_pushforward
   let M := P.tensorProduct (TauCeti.tensorPow L n)
   let pull := Scheme.Modules.pullback i
   let push := pushforward i
-  have hproj := i.isIso_tensorPushforwardHom M G
+  have hproj := i.isIso_tensorPushforwardHom ((InvertibleSheaf.toFiniteLocallyFree _).obj M) G
   let ePow := (TauCeti.AlgebraicGeometry.SheafOfModules.isInvertible Y).ι.mapIso
     ((InvertibleSheaf.pullback i).mapTensorPowIso L n)
   let e₁ : pull.obj (TauCeti.tensorPow L n).obj ≅ (TauCeti.tensorPow L' n).obj :=

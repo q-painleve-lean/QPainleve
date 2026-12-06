@@ -60,12 +60,13 @@ private theorem exists_section_at_closedPoint (M : InvertibleSheaf X)
     exact (show IsIso (eqToHom heq) from inferInstance)
   obtain ⟨t', ht'⟩ := (ConcreteCategory.bijective_of_isIso
     (((Scheme.Modules.pullback I.subschemeι).obj M.obj).presheaf.map j.op)).2 (e.hom.app ⊤ t)
-  have := I.isIso_tensorRestrictionHom M
+  have := I.isIso_tensorPushforwardSubschemeHom
+    ((InvertibleSheaf.toFiniteLocallyFree _).obj M)
   obtain ⟨q, hq⟩ := (ConcreteCategory.bijective_of_isIso
-    ((I.tensorRestrictionHom M).app ⊤)).2 t'
+    ((I.tensorPushforwardSubschemeHom M.obj).app ⊤)).2 t'
   obtain ⟨z, hz⟩ := I.surjective_tensorRestriction_of_subsingleton_cohomology_one M.obj hvan q
   have hcomp : ((ρ_ M.obj).inv ≫ M.obj ◁ I.toPushforwardSubscheme) ≫
-      I.tensorRestrictionHom M = (pullbackPushforwardAdjunction I.subschemeι).unit.app M.obj := by
+      I.tensorPushforwardSubschemeHom M.obj = (pullbackPushforwardAdjunction I.subschemeι).unit.app M.obj := by
     rw [Category.assoc, I.tensorRestrictionHom_unit]
   have hunit := ConcreteCategory.congr_hom
     (congrArg (fun g ↦ _root_.AlgebraicGeometry.Scheme.Modules.Hom.app g ⊤) hcomp) z

@@ -85,8 +85,8 @@ theorem exists_numbered_contraction_of_square_neg_one
     rw [Φ.finiteFanScheme_over K]
     exact hdim ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ
   let : Scheme.IsRationalOver (Z ↘ S) := by
-    rw [Φ.finiteFanScheme_over K]
-    exact Φ.isRationalOver_of_isComplete K hΦ hc b
+    letI := hc.nonempty_cones
+    infer_instance
   let hU := Fan.isClosedPointTower_internalBlowupTower K b s c
   let : (Y).Over S := ⟨(T₀).toBase ≫ (Z ↘ S)⟩
   let : IsIntegral Y := Fan.isIntegral_internalBlowupTower K b s c hΦ

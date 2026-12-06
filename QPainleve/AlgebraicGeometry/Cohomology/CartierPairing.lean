@@ -45,8 +45,9 @@ local notation "F" => Scheme.Modules.pullback i
 restriction to the closed subscheme. -/
 def cohomologyTensorRestrictionEquiv (M : InvertibleSheaf X) (q : ℕ) :
     Cohomology (M.obj ⊗ I.pushforwardSubscheme) q ≃ₗ[R] Cohomology ((F).obj M.obj) q := by
-  have := I.isIso_tensorRestrictionHom M
-  exact (cohomologyBaseLinearEquivOfIso R (asIso (I.tensorRestrictionHom M)) q).trans
+  have := I.isIso_tensorPushforwardSubschemeHom
+    ((InvertibleSheaf.toFiniteLocallyFree _).obj M)
+  exact (cohomologyBaseLinearEquivOfIso R (asIso (I.tensorPushforwardSubschemeHom M.obj)) q).trans
     ((i).cohomologyPushforwardBaseLinearEquiv R ((F).obj M.obj) q)
 
 /-- The cohomology comparison takes the map on Cartier quotients to the actual pullback
@@ -59,7 +60,7 @@ theorem cohomologyTensorRestrictionEquiv_naturality {M N : InvertibleSheaf X}
         (I.cohomologyTensorRestrictionEquiv R M q x) := by
   simp only [cohomologyTensorRestrictionEquiv, LinearEquiv.trans_apply,
     cohomologyBaseLinearEquivOfIso_apply, asIso_hom]
-  rw [← LinearMap.comp_apply, ← cohomologyMapBaseLinear_comp, tensorRestrictionHom_naturality,
+  rw [← LinearMap.comp_apply, ← cohomologyMapBaseLinear_comp, tensorPushforwardSubschemeHom_naturality,
     cohomologyMapBaseLinear_comp, LinearMap.comp_apply,
     Scheme.Hom.cohomologyPushforwardBaseLinearEquiv_naturality]
 

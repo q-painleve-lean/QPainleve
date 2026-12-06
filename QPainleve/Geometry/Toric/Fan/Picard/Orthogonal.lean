@@ -225,7 +225,7 @@ theorem isPerfPair_internal_markedForm : (B₁).IsPerfPair := by
   apply LinearMap.IsPerfPair.congr B₀ (E).symm (E).symm B₁
   apply LinearMap.ext₂
   intro a b
-  simpa only [LinearMap.compl₁₂_apply, LinearEquiv.coe_coe, LinearEquiv.symm_symm] using
+  simpa only [LinearMap.compl₁₂_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_symm] using
     pairing_resolutionMarking k hΦ hdim s m hm hprim c J hJ hT e he a b
 
 include hJ hT he hD in
@@ -433,7 +433,7 @@ theorem chargeIndex_dvd_sum_sq_of_isotropic (x : (v).ker) (hx : Q x x = 0) :
         b.detDualEquiv (s j).primitiveGenerator (s k).primitiveGenerator := by
     rw [← Int.natAbs_dvd_natAbs, Int.natAbs_natCast, hindex]
     simpa only [QPainleve.Cluster.chargeExchangeMatrix_apply, rayChargeMap_single, ω,
-      LinearEquiv.coe_coe] using
+      LinearEquiv.coe_toLinearMap] using
       (Finset.gcd_dvd (f := fun jk : Fin n × Fin n ↦
         (QPainleve.Cluster.chargeExchangeMatrix ω v jk.1 jk.2).natAbs)
         (Finset.mem_univ (j, k)))

@@ -203,7 +203,7 @@ theorem reflectionForm_apply (x : exch[E]) :
 /-- The reflecting form takes the primitive total boundary exponent to two. -/
 @[simp high]
 theorem reflectionForm_apply_exponent : R.reflectionForm R.exponent = 2 := by
-  simpa only [reflectionForm, exponent, LinearMap.comp_apply, LinearEquiv.coe_coe,
+  simpa only [reflectionForm, exponent, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
     LinearEquiv.symm_apply_apply] using
     R.involution.orthogonalReflectionForm_apply_sum R.isSymm R.total_mem_orthogonal
 

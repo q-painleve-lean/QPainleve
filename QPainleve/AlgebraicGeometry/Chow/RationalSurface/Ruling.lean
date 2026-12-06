@@ -196,7 +196,7 @@ theorem exists_eq_vanishingIdeal_of_isNef_of_self_eq_zero
       Finsupp.sum, ← Finset.sum_erase_add _ _ hp] at horth
     have hnonneg : 0 ≤ ∑ q ∈ W.support.erase p, W q * B (P p) (P q) :=
       Finset.sum_nonneg fun q hq ↦ mul_nonneg (hW q)
-        (classIntersectionNumber_primeDivisorClass_nonneg_of_ne k hX
+        (classIntersectionNumber_primeDivisorClass_nonneg_of_ne k hX.le
           (Finset.ne_of_mem_erase hq).symm)
     have hp' : 0 < W p := lt_of_le_of_ne (hW p) (Finsupp.mem_support_iff.mp hp).symm
     by_contra! h
@@ -340,7 +340,7 @@ theorem exists_ruling_of_square_zero_rational_curve
     intro q
     rcases eq_or_ne p q with rfl | hn
     · rw [← ha, hsq]
-    · exact classIntersectionNumber_primeDivisorClass_nonneg_of_ne k hX hn
+    · exact classIntersectionNumber_primeDivisorClass_nonneg_of_ne k hX.le hn
   obtain ⟨f, hf, hcl⟩ := hI.exists_to_projectiveLine_of_square_zero_rational_curve hsq hg
   have : f.IsOver S := hf
   have : IsProper (f ≫ (projectiveLine k ↘ S)) := (comp_over f S).symm ▸

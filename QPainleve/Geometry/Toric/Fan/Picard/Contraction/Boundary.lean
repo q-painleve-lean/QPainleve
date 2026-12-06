@@ -332,7 +332,7 @@ theorem primitive_nef_square_zero_iff_of_same_survivingRays
     { g.toLinearEquiv with
       map_app' := fun x y ↦ by
         simpa only [Chow.classIntersectionBilinForm_apply, Chow.intersectionBilinForm_apply,
-          LinearMap.toFun_eq_coe, LinearEquiv.coe_coe,
+          LinearMap.toFun_eq_coe, LinearEquiv.coe_toLinearMap,
           LinearMap.BilinForm.IsometryEquiv.coe_toLinearEquiv] using g.map_app y x }
   exact hCart.primitive_nef_square_zero_iff_of_picardIsometry hCart' hd hd' g' I _ hI hI'
     (fun x ↦ hg x (β x) (hβ x))

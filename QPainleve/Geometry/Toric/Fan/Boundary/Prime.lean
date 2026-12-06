@@ -63,7 +63,6 @@ variable [PerfectField k]
 private def internalBlowupRayPoint (ρ : Φ.Ray) : CodimensionOnePoint (P).1 := by
   have := isIntegral_internalBlowupTower k b s c hΦ
   have := isModification_internalBlowupTower_toBase k b s c hΦ
-  have := Φ.isNormalScheme_finiteFanScheme (R := k) hΦ
   let x := (e ρ) (genericPoint (d ρ).subscheme)
   have hπ : π x = (Φ.rayBoundaryChartPoint (R := k) hΦ ρ).val :=
     toBase_rayComponent_genericPoint k hΦ b s c ρ

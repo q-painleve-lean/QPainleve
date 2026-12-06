@@ -92,7 +92,7 @@ theorem support_comap_contraction_of_translation
   have hker : (ι d).ker.comap t.hom = (ι c).ker := by
     have hk : ((ι c).ker.map t.hom) = (ι d).ker := by
       rw [map_ker, he, Scheme.Hom.ker_comp_of_isIso]
-    rw [← hk, comap_map_of_isClosedImmersion]
+    rw [← hk, comap_map_of_isClosedImmersion_comp]
   rw [support_comap (D'.comap q), hD', ← support_comap, hker, hD]
 
 variable {b s c d} in

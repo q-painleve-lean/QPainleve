@@ -61,7 +61,7 @@ private theorem ker_lift_coordinateSection (j : Fin 2)
     (hq : q ≫ π(i) = s(j)) :
     q.ker = ((Z(i)).blowupMap (D(j)).subschemeι).ker := by
   have := isClosedImmersion_coordinateSection (R := R) j
-  rw [(Z(i)).eq_blowupLift h hq, ker_blowupLift, ← ker_blowupMap,
+  rw [(Z(i)).eq_blowupLift h hq, ker_blowupLift,
     ker_blowupMap_eq_ker_blowupMap_subschemeι, ker_coordinateSection]
 
 /-- The blowup center is Cartier on each coordinate section. On its own section it cuts out

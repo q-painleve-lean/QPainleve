@@ -263,7 +263,8 @@ private theorem ideal_exceptional_chartOpen (a : I) :
   change Ideal.map (chartRingHom a).hom _ = Ideal.map (chartRingHom a).hom _
   change _ = Ideal.map (chartRingHom a).hom _ at hComap
   rw [← hComap, Ideal.blowupExceptionalIdeal,
-    ← affineBlowupExceptionalIdeal_eq_comap_toSpecZero, comap_affineBlowupι_affineBlowupExceptionalIdeal]
+    ← affineBlowupExceptionalIdeal_eq_comap_toSpecZero,
+    comap_affineBlowupι_affineBlowupExceptionalIdeal, Ideal.map_span, Set.image_singleton]
   let Y := Spec (.of (chartAlgebra a))
   simp only [ofIdealTop_ideal, homOfLE_refl, op_id, chartRingHom_coefficientSection]
   -- Write the restriction on the chart as the presheaf map of its identity open inclusion.

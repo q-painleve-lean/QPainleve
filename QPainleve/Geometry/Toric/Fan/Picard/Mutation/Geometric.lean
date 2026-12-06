@@ -162,7 +162,7 @@ theorem Ray.pullback_mutationBlowupIso_picardHom
     intro u
     obtain ⟨u, rfl⟩ := (r).surjective u
     apply Additive.toMul.injective
-    simp only [Pi.basisFun_apply, f, g, LinearMap.comp_apply, LinearEquiv.coe_coe,
+    simp only [Pi.basisFun_apply, f, g, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
       AddMonoidHom.coe_toIntLinearMap, MonoidHom.toAdditive_apply_apply, pullbackHom_apply,
       toMul_ofMul, mutationPicardEquiv_markedBoundaryMap, Pi.single_comp_equiv,
       Equiv.symm_apply_apply]
@@ -172,7 +172,7 @@ theorem Ray.pullback_mutationBlowupIso_picardHom
     intro j
     rw [Subsingleton.elim j 0]
     apply Additive.toMul.injective
-    simpa only [Pi.basisFun_apply, f, g, LinearMap.comp_apply, LinearEquiv.coe_coe,
+    simpa only [Pi.basisFun_apply, f, g, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
       LinearMap.inr_apply, AddMonoidHom.coe_toIntLinearMap, MonoidHom.toAdditive_apply_apply,
       pullbackHom_apply, toMul_ofMul] using
       pullback_mutationBlowupIso_picardHom_pivot K b ρ hOpp c hΦ
@@ -187,7 +187,7 @@ theorem Ray.pullback_mutationBlowupIso_picardHom
   have hfg : f a = g a := by
     rw [← ha, map_add, map_add]
     exact congrArg₂ (· + ·) (LinearMap.congr_fun hD A) (LinearMap.congr_fun hE z)
-  simpa only [f, g, LinearMap.comp_apply, LinearEquiv.coe_coe, AddMonoidHom.coe_toIntLinearMap,
+  simpa only [f, g, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, AddMonoidHom.coe_toIntLinearMap,
     MonoidHom.toAdditive_apply_apply, pullbackHom_apply, toMul_ofMul] using
     congrArg Additive.toMul hfg
 

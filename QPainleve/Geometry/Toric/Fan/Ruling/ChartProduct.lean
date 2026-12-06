@@ -84,7 +84,7 @@ private theorem characterFanHom_realMap_eq_chartCoordinates_snd (x : V) :
       rw [characterFanHom_latticeMap]
       exact DFunLike.congr_fun hm n
     rw [hl]
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe,
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
       (U).lattice.extendEquiv_apply_lattice, LinearMap.snd_apply, chartCoordinates_apply]
     rfl
   exact DFunLike.congr_fun he x

@@ -151,7 +151,7 @@ theorem exchangeKernelEquiv_toLinearMap_eq_smul_picard_pullback
   intro x
   apply Subtype.ext
   simpa only [h₀, h₁, LinearEquiv.apply_symm_apply, Path.coe_exchangeKernelEquiv_apply,
-    LinearEquiv.trans_apply, LinearEquiv.coe_coe, LinearMap.smul_apply, Units.smul_def,
+    LinearEquiv.trans_apply, LinearEquiv.coe_toLinearMap, LinearMap.smul_apply, Units.smul_def,
     Submodule.coe_smul, map_zsmul] using htransport (e₁.symm x)
 
 variable {κ₀ κ₁ : Type*}
@@ -200,7 +200,7 @@ theorem toMatrix_exchangeKernelEquiv_reverse_comp_comp_of_picard
     apply LinearMap.ext
     intro x
     simp only [Path.exchangeKernelEquiv_comp, Path.exchangeKernelEquiv_reverse,
-      LinearEquiv.coe_coe, LinearEquiv.trans_apply, hw, hinv, LinearMap.comp_apply,
+      LinearEquiv.coe_toLinearMap, LinearEquiv.trans_apply, hw, hinv, LinearMap.comp_apply,
       LinearMapClass.map_smul_of_tower, smul_inv_smul]
   rw [hcomp, LinearMap.toMatrix_comp β₁ β₀ β₁, LinearMap.toMatrix_comp β₀ β₀ β₁]
   simp only [LinearMap.toMatrix_map_left, LinearMap.toMatrix_map_right, LinearEquiv.symm_symm]

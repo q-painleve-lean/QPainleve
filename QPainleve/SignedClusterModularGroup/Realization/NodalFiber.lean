@@ -44,15 +44,8 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 /-- The toric base of a complete marked presentation is rational over the ground field. -/
 theorem CompleteToricPresentation.isRationalOver_fan (Q : CompleteToricPresentation k i b r L γ) :
     IsRationalOver ((Q.fan.finiteFanScheme k) ↘ S) := by
-  let : NeZero Q.length := Q.neZero
-  obtain ⟨hdet, σ, h₀, h₁⟩ := Q.positive 0
-  have hne : Q.rayOrder 0 ≠ Q.rayOrder (0 + 1) := by
-    intro h
-    rw [← h, b.detDualEquiv_self] at hdet
-    exact zero_ne_one hdet
-  have hN : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
-  rw [Q.fan.finiteFanScheme_over k]
-  exact Q.fan.isRationalOver_of_ray_ne_of_le k Q.regular hN hne h₀ h₁
+  letI := Q.complete.nonempty_cones
+  infer_instance
 
 /-- The complete regular toric model is a smooth surface over the coefficient field. -/
 theorem CompleteToricPresentation.smoothOfRelativeDimension_fan

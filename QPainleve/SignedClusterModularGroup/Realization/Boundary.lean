@@ -376,7 +376,7 @@ theorem primitive_nef_square_zero_iff_of_boundaryClass_eq
     { g.toLinearEquiv with
       map_app' := fun x y ↦ by
         simpa only [Chow.classIntersectionBilinForm_apply, Chow.intersectionBilinForm_apply,
-          LinearMap.toFun_eq_coe, LinearEquiv.coe_coe,
+          LinearMap.toFun_eq_coe, LinearEquiv.coe_toLinearMap,
           LinearMap.BilinForm.IsometryEquiv.coe_toLinearEquiv] using g.map_app y x }
   refine hD.primitive_nef_square_zero_iff_of_picardIsometry hE hdimM hdimN g' p q ?_ ?_ ?_
   · intro x
@@ -537,7 +537,7 @@ def boundaryOrthogonalEquiv : K₁ ≃ₗ[ℤ] K₀ := by
     obtain ⟨c⟩ := nonempty_centerPoint C
     have h (j : ZMod n) : R.picard (d₁ j) = d₀ (cycleVertexPerm R.boundaryAction⁻¹ j) := by
       simpa only [hd₀, hd₁] using R.picard_boundaryClass c (h₀ _) (h₁ _) j
-    simp only [Submodule.map_span, LinearEquiv.coe_coe,
+    simp only [Submodule.map_span, LinearEquiv.coe_toLinearMap,
       LinearMap.BilinForm.IsometryEquiv.coe_toLinearEquiv, ← Set.range_comp', funext h]
     exact congrArg (Submodule.span ℤ) (EquivLike.range_comp d₀ (cycleVertexPerm R.boundaryAction⁻¹))
   exact R.picard.toLinearEquiv.ofSubmodules K₁ K₀

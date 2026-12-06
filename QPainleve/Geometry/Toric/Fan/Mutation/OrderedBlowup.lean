@@ -163,7 +163,7 @@ theorem boundaryι_comp_of_ordered_mutation {m : ℕ}
     · simp only [Category.assoc, hf, WithBoundary.boundaryι_toBase,
         Ray.mutationSourceBoundaryι_blowupToBase]
     · rw [Category.assoc, hf, WithBoundary.boundaryι_toBase, Ray.mutationSourceCenterIdeal_eq,
-        ← Ray.map_internalCenter_subschemeι, comap_map_of_isClosedImmersion]
+        ← Ray.map_internalCenter_subschemeι, comap_map_of_isClosedImmersion_comp]
       exact (ρ.internalCenter (h₀ := hΦ₀) K b c).property
   let j := (D₁).subschemeι
   have hB : ((A).2.boundaryι ≫ g) ≫ (B).2.toTower.toBase = a ≫ j := by

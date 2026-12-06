@@ -153,7 +153,7 @@ def Ray.mutationSourceBoundaryι : (D₀).subscheme ⟶ (I₀).blowup :=
   (I₀).blowupLift (D₀).subschemeι (by
     let : Nonempty Φ.cones := hΦ
     rw [ρ.mutationSourceCenterIdeal_eq b c, ← ρ.map_internalCenter_subschemeι K b c,
-      comap_map_of_isClosedImmersion]
+      comap_map_of_isClosedImmersion_comp]
     exact (ρ.internalCenter K b c).property)
 
 /-- The fixed toric boundary lifts to its strict transform in the target pivot blowup. -/
@@ -162,7 +162,7 @@ def Ray.mutationTargetBoundaryι : (D₁).subscheme ⟶ (I₁).blowup :=
     let : Nonempty (Ψ).cones := hΨ
     rw [ρ.mutationTargetCenterIdeal_eq b hOpp c,
       ← (ρ').map_internalCenter_subschemeι K b c⁻¹,
-      comap_map_of_isClosedImmersion]
+      comap_map_of_isClosedImmersion_comp]
     exact ((ρ').internalCenter K b c⁻¹).property)
 
 instance Ray.isClosedImmersion_mutationSourceBoundaryι :

@@ -104,7 +104,7 @@ private theorem marked_pullback_reindex
   apply (LineBundleClass.pullbackEquiv e).injective
   simp only [LineBundleClass.pullbackEquiv_apply, toMul_ofMul,
     LinearMap.comp_apply, LinearMap.prodMap_apply, LinearMap.id_apply,
-    LinearEquiv.coe_coe, LinearEquiv.funCongrLeft_apply]
+    LinearEquiv.coe_toLinearMap, LinearEquiv.funCongrLeft_apply]
   have hx := congrArg (fun y ↦
     (internalBlowupPicardMarking k₀ b s (centers(c)) hΦ y).toMul) (p.marked_pullback x)
   simp only [LinearEquiv.apply_symm_apply, toMul_ofMul] at hx

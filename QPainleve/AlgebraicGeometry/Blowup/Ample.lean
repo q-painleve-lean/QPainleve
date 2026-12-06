@@ -9,7 +9,7 @@ public import QPainleve.AlgebraicGeometry.Blowup.Exceptional.Class
 public import TauCeti.AlgebraicGeometry.LineBundle.RelativelyAmple
 import QPainleve.AlgebraicGeometry.Blowup.Exceptional.TwistingSheaf
 import QPainleve.AlgebraicGeometry.LineBundle.Ample
-import QPainleve.AlgebraicGeometry.LineBundle.RelativelyAmple
+import TauCeti.AlgebraicGeometry.LineBundle.RelativelyAmple
 import TauCeti.AlgebraicGeometry.Blowup.BaseChange
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Pullback
 import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.Ample

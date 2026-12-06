@@ -79,7 +79,7 @@ private theorem mutated_parameter_of_ne {j : Fin (n + 1)} (hj : j ≠ k) :
     d′ j = d j * c ^ max (b.det ![(s j).primitiveGenerator, v]) 0 := by
   have hω : (ω : LinearMap.BilinForm ℤ N).IsAlt := b.detDualEquiv_self
   simpa only [posPart_def, chargeExchangeMatrix_apply, rayChargeMap_single,
-    LinearEquiv.coe_coe, Basis.detDualEquiv_apply] using
+    LinearEquiv.coe_toLinearMap, Basis.detDualEquiv_apply] using
     centerMutation_character_apply_of_ne (ω) (rayChargeMap s) k k₀ hω χ hj
 
 include hOpp in

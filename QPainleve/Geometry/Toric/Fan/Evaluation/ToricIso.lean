@@ -71,7 +71,7 @@ theorem comp_xEvaluation_of_toric_iso (f : FanEquiv Φ Ψ)
   · intro j
     simpa only [d₀, MonoidHom.mul_apply, MonoidHom.comp_apply, charge,
       AddMonoidHom.coe_toMultiplicative, Function.comp_apply, toAdd_ofAdd,
-      LinearMap.toAddMonoidHom_coe, LinearMap.comp_apply, LinearEquiv.coe_coe,
+      LinearMap.toAddMonoidHom_coe, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
       Fan.rayChargeMap_single, addMonoidHomLequivInt_symm_apply] using hc j
   · intro j
     rw [← hray j, primitiveGenerator_rayEquiv]

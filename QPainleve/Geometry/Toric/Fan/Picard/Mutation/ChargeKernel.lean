@@ -116,7 +116,7 @@ theorem mutationBoundaryQuotientEquiv_apply_dual (φ : Dual ℤ (ι → ℤ)) :
       simp [u, a, ← Basis.detDualEquiv_apply, Basis.detDualEquiv_self]
       ring
     · have ha : (-ε k j)⁺ = a (s j) := by
-        simp only [chargeExchangeMatrix_apply, rayChargeMap_single, LinearEquiv.coe_coe, a]
+        simp only [chargeExchangeMatrix_apply, rayChargeMap_single, LinearEquiv.coe_toLinearMap, a]
         rw [← b.detDualEquiv_swap, Basis.detDualEquiv_apply]
         rfl
       rw [chargeMutationEquiv_single_of_ne ε k hj, map_add, map_smul, ha]

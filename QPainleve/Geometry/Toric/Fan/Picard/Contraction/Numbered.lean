@@ -162,7 +162,7 @@ theorem exists_numberedContractedPicardIsometry (hv : (∀ j,
   rw [hlist] at hproj
   have hinput : q.toLinearMap (R.mkQ (strict (v.symm (a x)))) =
       markedBoundaryMap k hΦ s (Pi.single (a x) 1) := by
-    simpa only [LinearEquiv.coe_coe, BilinForm.IsometryEquiv.coe_toLinearEquiv,
+    simpa only [LinearEquiv.coe_toLinearMap, BilinForm.IsometryEquiv.coe_toLinearEquiv,
       Equiv.apply_symm_apply] using hq (v.symm (a x))
   rw [hinput] at hproj
   have hprime : D.boundaryPrimeEmbedding x = ⟨x.val, (mem_boundaryPrimes.mp x.property).2⟩ :=
@@ -170,6 +170,6 @@ theorem exists_numberedContractedPicardIsometry (hv : (∀ j,
   rw [← hprime] at hx
   have hright := hx.trans hproj.symm
   exact ((congrArg q hleft).trans (q.apply_symm_apply _)).trans
-    (by simpa only [LinearEquiv.coe_coe] using hright)
+    (by simpa only [LinearEquiv.coe_toLinearMap] using hright)
 
 end TauCeti.Toric.Fan

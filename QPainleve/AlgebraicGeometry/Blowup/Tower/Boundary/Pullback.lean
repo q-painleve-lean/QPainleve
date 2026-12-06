@@ -192,7 +192,7 @@ private theorem exists_isPullback_snoc (hi : i' ≫ f = d ≫ i)
   · simpa only [I, Category.assoc, hq.w, ← Category.assoc (T'.snoc s'.ker hC').boundaryι,
       WithBoundary.boundaryι_snoc_blowupToBase] using hb
   · rw [Category.assoc, hq.w, ← Category.assoc, WithBoundary.boundaryι_snoc_blowupToBase,
-      comap_comp, hcenter, comap_map_of_isClosedImmersion]
+      comap_comp, hcenter, comap_map_of_isClosedImmersion_comp]
     exact hC'
 
 /-- Ordered blowups of Cartier subschemes of a boundary commute with base change

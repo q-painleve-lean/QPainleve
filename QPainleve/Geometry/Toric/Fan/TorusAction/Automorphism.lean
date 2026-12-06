@@ -148,7 +148,7 @@ private theorem comap_rayBoundaryIdeal_of_isLift {e : X ≅ X} {g : Y ≅ Y}
   have ht := congrArg (fun I : Scheme.IdealSheafData Y ↦ I.map p) hmap
   rw [← map_comp, hg.hom_toBase, map_comp, map_ker_boundaryComponentι_toBase] at ht
   exact (congrArg (fun I ↦ I.comap e.hom) ht.symm).trans
-    (comap_map_of_isClosedImmersion _ _)
+    (comap_map_of_isClosedImmersion_comp _ _)
 
 private theorem comap_ker_boundaryComponentι_of_translation {g : Y ≅ Y} (χ : Chars)
     (hg : j ≫ g.hom = (boundaryTranslation K χ).hom ≫ j) (ρ : Φ.Ray) :
@@ -168,7 +168,7 @@ private theorem comap_ker_boundaryComponentι_of_translation {g : Y ≅ Y} (χ :
     have h : (k.ker.map d.hom).map l = k.ker.map l := by
       rw [← map_comp, boundaryTranslation_hom_subschemeι, map_comp, map_ker, hk, ker_subschemeι]
       exact ht
-    simpa only [comap_map_of_isClosedImmersion] using congrArg (fun J ↦ J.comap l) h
+    simpa only [comap_map_of_isClosedImmersion_comp] using congrArg (fun J ↦ J.comap l) h
   have hfix : (a ρ ≫ g.hom).ker = (a ρ).ker := by
     rw [Category.assoc, hg, ← Category.assoc, ← map_ker, ← map_ker, ← map_ker, hmap]
   exact (congrArg (fun I ↦ I.comap g.hom) hfix.symm).trans

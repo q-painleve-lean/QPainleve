@@ -84,7 +84,6 @@ private theorem preimage_nonvanishingLocus_le_pullbackSections
   exact (hv.trans inf_le_right) hxV
 
 /-- Pullback of a section of a line bundle pulls back its nonvanishing locus. -/
-@[simp]
 theorem nonvanishingLocus_pullbackSections
     (M : Y.Modules) [TauCeti.AlgebraicGeometry.SheafOfModules.isInvertible Y M]
     (g : X ⟶ Y) {U : Y.Opens} (s : Γ(M, U)) :
@@ -121,7 +120,6 @@ theorem nonvanishingLocus_pullbackSections
 
 /-- The nonvanishing locus of a pulled-back section restricted to a smaller
 open is the intersection of that open with the preimage of its original locus. -/
-@[simp]
 theorem nonvanishingLocus_pullbackSectionsLE
     (M : Y.Modules) [TauCeti.AlgebraicGeometry.SheafOfModules.isInvertible Y M]
     (g : X ⟶ Y) {U : Y.Opens} {V : X.Opens} (hV : V ≤ g ⁻¹ᵁ U) (s : Γ(M, U)) :

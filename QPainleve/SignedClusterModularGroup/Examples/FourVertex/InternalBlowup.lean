@@ -83,7 +83,7 @@ theorem chargeExchangeMatrix_diagonalRay :
       exchangeMatrix.matrix := by
   ext j k
   rw [exchangeMatrix_matrix_apply, Matrix.det_fin_two_of]
-  simp only [chargeExchangeMatrix_apply, Fan.rayChargeMap_single, LinearEquiv.coe_coe,
+  simp only [chargeExchangeMatrix_apply, Fan.rayChargeMap_single, LinearEquiv.coe_toLinearMap,
     primitiveGenerator_diagonalRay v hv, Basis.detDualEquiv_apply, Basis.det_apply,
     Matrix.det_fin_two, Basis.toMatrix_apply, Pi.basisFun_repr,
     Matrix.cons_val_zero, Matrix.cons_val_one, mul_comm (chargeVector k 0)]

@@ -324,7 +324,7 @@ private theorem exists_toric_boundary_valuation_transport_step {B C : SkewExchan
     · rw [Step.chargeTarget_permute_charge, hcharge]
       apply (Pi.basisFun ℤ ι).ext
       intro j
-      simp only [Pi.basisFun_apply, LinearMap.comp_apply, LinearEquiv.coe_coe, hsingle,
+      simp only [Pi.basisFun_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, hsingle,
         rayChargeMap_single, Function.comp_apply]
     · intro ρ
       ext j

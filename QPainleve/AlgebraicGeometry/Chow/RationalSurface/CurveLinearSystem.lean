@@ -165,7 +165,7 @@ private theorem eq_ofPoint_of_minimal_rational_curve
       0 ≤ N(P(r),P(s)) := by
     rcases eq_or_ne r s with rfl | h
     · exact hr
-    · exact classIntersectionNumber_primeDivisorClass_nonneg_of_ne k dim₂ h
+    · exact classIntersectionNumber_primeDivisorClass_nonneg_of_ne k dim₂.le h
   have hbound (r : CodimensionOnePoint X) (hr : 0 ≤ N(P(r),P(r))) :
       N(P(r),P(q)) ≤ N(P(r),P(p)) := by
     have h := congrArg (B (Additive.ofMul (P(r)))) hdecomp

@@ -192,7 +192,7 @@ theorem exists_nodal_model_of_internalBlowup
         (Additive.ofMul (LineBundleClass.pullback (𝟙 Y) u.toMul))) hmark).trans (by
           rw [LineBundleClass.pullback_id, ofMul_toMul, ← he]
           simp only [internalModelMarking_apply, LinearEquiv.symm_apply_apply,
-            LinearEquiv.coe_coe, LinearMap.BilinForm.IsometryEquiv.coe_toLinearEquiv])
+            LinearEquiv.coe_toLinearMap, LinearMap.BilinForm.IsometryEquiv.coe_toLinearEquiv])
     evaluation_eq := MarkedSurface.ofBoundary_evaluation .. }
   have hN : Module.finrank ℤ N = 2 := (finrank_eq_card_basis b).trans (Fintype.card_fin 2)
   have hD : (D).IsEffectiveCartier :=

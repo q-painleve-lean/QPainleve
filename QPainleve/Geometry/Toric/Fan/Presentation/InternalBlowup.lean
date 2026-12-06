@@ -151,7 +151,7 @@ private theorem exists_isPullback_snoc_internalBlowupTower [IsReduced D.subschem
     apply (I).blowup_hom_ext
     · rw [Category.assoc, hpb.w.symm, ← Category.assoc, hj'l, ← hd, Category.assoc, hj']
     · rw [Category.assoc, hpb.w.symm, ← Category.assoc, hj'l, comap_comp, ← hcenter,
-        comap_map_of_isClosedImmersion]
+        comap_map_of_isClosedImmersion_comp]
       exact (r.internalCenter K b a).property
   have hker : j'.ker = (E) := by
     rw [ker_blowupLift, ker_blowupMap]

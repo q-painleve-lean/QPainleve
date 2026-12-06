@@ -492,7 +492,7 @@ def mutationPicardIsometry (hc : Φ.IsComplete)
     apply BilinForm.ext_basis β
     intro a a'
     rcases a with ρ | j <;> rcases a' with τ | l <;>
-      simp only [BilinForm.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_coe, π, β,
+      simp only [BilinForm.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, π, β,
         LinearMap.prodMap_apply, Module.Basis.prod_apply_inl_fst, Module.Basis.prod_apply_inl_snd,
         Module.Basis.prod_apply_inr_fst, Module.Basis.prod_apply_inr_snd, Pi.basisFun_apply,
         AddMonoidHom.coe_toIntLinearMap, LinearMap.id_apply, map_zero]

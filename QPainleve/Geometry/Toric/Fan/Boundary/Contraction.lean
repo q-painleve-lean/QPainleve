@@ -128,7 +128,6 @@ theorem ord_contracted_toric_boundary (x : D.boundaryPrimes) (a : (F).functionFi
     X.ord (CategoryTheory.inv p.functionFieldMap ((π).functionFieldMap a)) x.val =
       (F).ord a (Φ.rayBoundaryChartPoint (R := K) hΦ (ρₓ x)).val := by
   intro _ _ _
-  have := Φ.isNormalScheme_finiteFanScheme (R := K) hΦ
   have : IsNoetherian (P).1 := (WithBoundary.toTower (Sigma.snd P)).isNoetherian
   let y := ((primeEquiv) (ρₓ x)).val
   have hpy : p y = x.val := contraction_internalBlowupBoundaryPrimeEquiv K hΦ b s c p hD x
@@ -200,7 +199,6 @@ theorem apply_internalBlowupBoundaryPrimeEquiv_of_isLift_torusTranslation
       (internalBlowupBoundaryPrimeEquiv K hΦ b s a' ρ).val := by
   have := isIntegral_internalBlowupTower K b s a' hΦ
   have := isModification_internalBlowupTower_toBase K b s a' hΦ
-  have := Φ.isNormalScheme_finiteFanScheme (R := K) hΦ
   let x := (internalBlowupBoundaryPrimeEquiv K hΦ b s a ρ).val
   let y := (internalBlowupBoundaryPrimeEquiv K hΦ b s a' ρ).val
   have hfix := (Φ.comap_rayDivisorIdeal_eq_iff K hΦ (Φ.torusTranslationIso K χ) ρ).mp

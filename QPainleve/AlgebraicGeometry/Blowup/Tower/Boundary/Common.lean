@@ -58,7 +58,7 @@ theorem exists_isLift_alongBoundary_of_common (e : X ≅ X') (a : U ⟶ D) (a' :
       simpa only [Category.assoc] using congrArg (t j ≫ ·) hb
     have hcenter : ((s' j).ker.map T'.boundaryι).comap g.hom =
         (s j).ker.map T.boundaryι := by
-      rw [map_ker, ← hpoint, ← map_ker, comap_map_of_isClosedImmersion, map_ker]
+      rw [map_ker, ← hpoint, ← map_ker, comap_map_of_isClosedImmersion_comp, map_ker]
     rw [alongBoundary_succ i, alongBoundary_succ i']
     simp only [WithBoundary.toTower_snoc]
     exact ⟨_, hg.snoc hcenter, T.comp_boundaryι_snoc_blowupIso_hom (s j).ker g a a' hb

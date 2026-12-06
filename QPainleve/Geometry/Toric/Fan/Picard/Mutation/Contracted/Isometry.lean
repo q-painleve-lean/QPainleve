@@ -62,7 +62,7 @@ theorem map_span_markedBoundaryMap_mutationPicardEquiv (R : Set Φ.Ray) :
   congr 1
   apply Set.image_congr
   intro ρ _
-  simp only [LinearEquiv.coe_coe, mutationPicardEquiv_markedBoundaryMap,
+  simp only [LinearEquiv.coe_toLinearMap, mutationPicardEquiv_markedBoundaryMap,
     Pi.single_comp_equiv, Equiv.symm_apply_apply]
 
 local notation "rankTwo" => Eq.trans (Module.finrank_eq_card_basis b) (Fintype.card_fin 2)

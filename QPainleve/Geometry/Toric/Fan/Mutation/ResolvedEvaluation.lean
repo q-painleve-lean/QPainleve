@@ -154,7 +154,7 @@ private theorem reordered_mutation_centers (j : Fin (n + 1)) :
   · simp
   · simp only [Equiv.trans_apply, finSuccEquiv_succ, finSuccEquiv'_symm_some, Fin.cons_succ]
     simpa only [posPart_def, chargeExchangeMatrix_apply, rayChargeMap_single,
-      LinearEquiv.coe_coe, Module.Basis.detDualEquiv_apply] using
+      LinearEquiv.coe_toLinearMap, Module.Basis.detDualEquiv_apply] using
       centerMutation_character_apply_of_ne _ (rayChargeMap r) k k₀ hω a (k.succAbove_ne l)
 
 private theorem xEvaluation_reordered_mutation :

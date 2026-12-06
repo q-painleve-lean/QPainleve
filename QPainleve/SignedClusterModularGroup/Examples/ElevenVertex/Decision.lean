@@ -74,7 +74,7 @@ private theorem neg_exchangeMatrix_eq_chargeExchangeMatrix :
   ext i j
   rw [SkewExchangeMatrix.neg_matrix, Matrix.neg_apply, exchangeMatrix_eq_chargeExchangeMatrix,
     chargeExchangeMatrix_apply, chargeExchangeMatrix_apply]
-  simpa only [LinearEquiv.coe_coe, LinearMap.neg_apply] using
+  simpa only [LinearEquiv.coe_toLinearMap, LinearMap.neg_apply] using
     congrArg (fun ℓ : (Fin 2 → ℤ) →ₗ[ℤ] ℤ ↦ ℓ (chargeMap (Pi.single j 1)))
       ((Pi.basisFun ℤ (Fin 2)).detDualEquiv_reindex_swap (chargeMap (Pi.single i 1))).symm
 

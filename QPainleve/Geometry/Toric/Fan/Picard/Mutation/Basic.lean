@@ -121,7 +121,7 @@ private theorem mutationCoefficients_apply (a : (Φ').Ray → ℤ) (e : ι → �
     mutationCoefficients b s k hOpposite (a, e) =
       (a ∘ r + (e k + a (r q)) • Fp, e - (2 * e k + a (r (s k)) + a (r q)) • E) := by
   simp only [mutationCoefficients, LinearEquiv.trans_apply, LinearEquiv.skewProd_apply,
-    LinearEquiv.refl_apply, LinearMap.comp_apply, LinearMap.proj_apply, LinearEquiv.coe_coe,
+    LinearEquiv.refl_apply, LinearMap.comp_apply, LinearMap.proj_apply, LinearEquiv.coe_toLinearMap,
     LinearMap.single_apply, LinearEquiv.funCongrLeft_apply, LinearMap.funLeft_apply,
     Module.reflection_apply, LinearMap.snd_apply, LinearMap.neg_apply, Prod.smul_mk]
   refine Prod.ext ?_ ?_
@@ -226,7 +226,7 @@ theorem mutationPicardEquiv_apply_rayDivisor (a : (Φ').Ray → ℤ) (e : ι →
   change mutationPicardEquiv R b s k hOpposite hΦ (markedPicardProjection R Φ' hΦ' (a, e)) = _
   simp only [mutationPicardEquiv, LinearEquiv.trans_apply,
     LinearMap.quotKerEquivOfSurjective_symm_apply, Submodule.Quotient.equiv_apply,
-    Submodule.mapQ_apply, LinearMap.quotKerEquivOfSurjective_apply_mk, LinearEquiv.coe_coe,
+    Submodule.mapQ_apply, LinearMap.quotKerEquivOfSurjective_apply_mk, LinearEquiv.coe_toLinearMap,
     mutationCoefficients_apply]
   simp only [markedPicardProjection, LinearMap.prodMap_apply, AddMonoidHom.coe_toIntLinearMap,
     LinearMap.id_apply, mutationFiberClass, map_add, map_zsmul]

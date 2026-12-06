@@ -167,7 +167,7 @@ theorem existsUnique_primeDivisorClass_of_effective_extremalRay {a : LineBundleC
   refine ⟨p, hp, fun q hq ↦ ?_⟩
   by_contra hne
   have hX := topologicalKrullDim_eq_of_smoothOfRelativeDimension f (n := 2)
-  have hh := classIntersectionNumber_primeDivisorClass_nonneg_of_ne k hX hne
+  have hh := classIntersectionNumber_primeDivisorClass_nonneg_of_ne k hX.le hne
   rw [hq, hp, hsq] at hh
   omega
 

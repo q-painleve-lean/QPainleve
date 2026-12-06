@@ -114,7 +114,7 @@ theorem existsUnique_fanEquiv_of_boundarySelfIntersections
   simp only [FanEquiv.primitiveGenerator_rayEquiv] at hk
   have hEq : e'.latticeEquiv.toIntLinearEquiv.toLinearMap = f.toLinearMap := by
     apply a.ext
-    simp only [LinearEquiv.coe_coe, AddEquiv.coe_toIntLinearEquiv, hf, Fin.forall_fin_two]
+    simp only [LinearEquiv.coe_toLinearMap, AddEquiv.coe_toIntLinearEquiv, hf, Fin.forall_fin_two]
     exact ⟨by simpa only [ha₀, ha₀'] using hk 0, by simpa only [ha₁, ha₁'] using hk 1⟩
   exact AddEquiv.ext fun x ↦ by
     simp only [e, fanEquivOfCyclicRays_latticeEquiv]

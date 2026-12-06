@@ -135,7 +135,7 @@ theorem classIntersectionForm_prime_nonneg_of_self_nonneg
   rcases eq_or_ne p q with rfl | hne
   · exact hp
   · simpa only [classIntersectionForm_apply, toMul_ofMul] using
-      classIntersectionNumber_primeDivisorClass_nonneg_of_ne k hX hne
+      classIntersectionNumber_primeDivisorClass_nonneg_of_ne k hX.le hne
 
 omit [Infinite k] in
 /-- A nonzero effective class of nonpositive intersection degree against a given
