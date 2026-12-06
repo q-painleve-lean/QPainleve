@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.LineBundle.Dual
-public import TauCeti.AlgebraicGeometry.IdealSheaf.Image
+public import TauCeti.AlgebraicGeometry.IdealSheaf.Image.Basic
 
 /-!
 # Zero ideals of maps of line bundles

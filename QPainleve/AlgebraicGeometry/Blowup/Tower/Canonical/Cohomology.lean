@@ -28,7 +28,9 @@ open TauCeti.AlgebraicGeometry.Scheme.Modules
 
 universe u
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable {X Z : Scheme.{u}} {n : ℕ} {T : BlowupTower X n Z}
   (k : Type u) [Field k] [PerfectField k] [X.Over (Spec (.of k))]
@@ -102,4 +104,4 @@ def cohomologyCanonicalBundleLinearEquivOfCommonResolution
     ((e.hom.cohomologyCanonicalBundleLinearEquivOfIsIso k 2 q).trans
       (hU.cohomologyCanonicalBundleLinearEquiv k q).symm)
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

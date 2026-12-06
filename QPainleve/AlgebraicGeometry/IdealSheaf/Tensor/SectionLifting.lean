@@ -61,7 +61,8 @@ theorem surjective_pullbackSectionsLE_of_injective_cohomologyMap (M : Invertible
     refine ⟨cohomologyZeroEquiv _ x, ?_⟩
     rw [← cohomologyZeroEquiv_cohomologyMap, hx, AddEquiv.apply_symm_apply]
   have hunit := (ConcreteCategory.bijective_of_isIso ((ρ_ M.obj).inv.app ⊤)).2
-  exact I.surjective_pullbackSectionsLE_of_surjective_tensorRestriction M (hq.comp hunit)
+  exact I.surjective_pullbackSectionsLE_of_surjective_tensorRestriction
+    ((InvertibleSheaf.toFiniteLocallyFree _).obj M) (hq.comp hunit)
 
 private theorem eventually_injective_cohomologyMap_tensorIdeal (k : Type u) [Field k]
     [X.Over (Spec (.of k))] [X.IsProjectiveOver k] (M : ℕ → InvertibleSheaf X)

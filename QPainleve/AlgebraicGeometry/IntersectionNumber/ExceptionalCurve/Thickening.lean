@@ -76,7 +76,7 @@ theorem IsExceptionalCurveOfFirstKind.surjective_exceptionalThickening_restricti
           intersectionNumber_pow_of_isIntegral, intersectionNumber_pow_of_isIntegral, hd]
         omega
       have hv := subsingleton_cohomology_one_tensor_pushforwardSubscheme_of_projectiveLine _ e hdeg
-      have hz : Subsingleton (Cohomology (M.obj ⊗ cokernel (sheafHomOfLE h)) 1) :=
+      have hz : Subsingleton (Cohomology (M.obj ⊗ cokernel (sheafHomOfLE _ h)) 1) :=
         @Function.Injective.subsingleton _ _ _
           ((cohomologyFunctor _ 1).mapIso e₀).addCommGroupIsoToAddEquiv.injective hv
       have hexact := shortExact_quotientToPushforwardSubscheme h

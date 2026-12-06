@@ -31,7 +31,9 @@ open Scheme.IdealSheafData LineBundleClass
 
 universe u v
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable {k : Type u} [Field k] [IsAlgClosed k] [NeZero (2 : k)]
 
@@ -97,4 +99,4 @@ theorem exists_numbering_of_boundaryComplexity_eq_zero_of_iso
   simpa only [← radical_comap_of_isOpenImmersion, ← comap_comp, he, B',
     Iso.hom_inv_id, comap_id] using congrArg (fun J : Y.IdealSheafData ↦ J.comap e.hom) htotal
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

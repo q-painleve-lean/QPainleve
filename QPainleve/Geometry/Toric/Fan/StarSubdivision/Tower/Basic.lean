@@ -25,7 +25,7 @@ public noncomputable section
 
 open AlgebraicGeometry CategoryTheory
 open AlgebraicGeometry.Scheme.IdealSheafData
-open QPainleve.BlowupTower TauCeti.AlgebraicGeometry
+open TauCeti.AlgebraicGeometry.BlowupTower TauCeti.AlgebraicGeometry
 
 namespace TauCeti.Toric.Fan
 
@@ -46,7 +46,7 @@ theorem IsSubdivision.exists_toric_subdivision_blowup_tower_with
       Nat.card (ToricRay σ.val) = 2 → ∀ {Y : Scheme} (f : Y ⟶ Φ.finiteFanScheme k)
       (e : Δ.finiteFanScheme k ≅ Y), e.hom ≫ f = H.toFanHom.finiteFanSchemeHom k →
       P (f ≫ π) (e.hom (Δ.distinguishedSection (R := k) σ (IsLocalRing.closedPoint k)))) :
-    ∃ (n : ℕ) (Y : Scheme) (T : QPainleve.BlowupTower (Φ.finiteFanScheme k) n Y)
+    ∃ (n : ℕ) (Y : Scheme) (T : TauCeti.AlgebraicGeometry.BlowupTower (Φ.finiteFanScheme k) n Y)
       (e : Ψ.finiteFanScheme k ≅ Y), IsPointTowerWith P π T ∧
         e.hom ≫ T.toBase = h.toFanHom.finiteFanSchemeHom k ∧
         HasToricExceptionalClasses k Φ Ψ T e.hom := by

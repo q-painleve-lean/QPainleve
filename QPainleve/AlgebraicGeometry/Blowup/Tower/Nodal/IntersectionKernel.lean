@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Basic
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.TotalTransform
 public import QPainleve.AlgebraicGeometry.CartierDivisor.BoundaryPrimes
@@ -27,7 +28,9 @@ open Scheme.IdealSheafData LineBundleClass
 
 universe u
 
-namespace QPainleve.BlowupTower.IsNodalBoundaryTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsNodalBoundaryTower
+
+open QPainleve
 
 variable (k : Type u) [Field k] [IsAlgClosed k] {X Y : Scheme.{u}}
   [X.Over (Spec (.of k))] [X.IsProjectiveOver k] [IsIntegral X]
@@ -49,12 +52,13 @@ theorem intKernelGenerator_eq_totalTransform_and_surviving
     (e : Fin m ≃ (D.comap T.toBase).boundaryPrimes) (i : Fin m) :
     letI : IsNoetherian X := isNoetherian_of_finiteType s
     letI := T.isNoetherian
-    letI := hT.isClosedPointTower.isIntegral s
+    letI := hT.isClosedPointTower.isIntegral (s)
     letI : Y.Over S := ⟨T.toBase ≫ s⟩
     letI := (hT.isClosedPointTower.smoothOfRelativeDimension s)
     letI (y : Y) :=
       (T.toBase ≫ s).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two y
-    let htotal := hT.isClosedPointTower.isEffectiveCartier_totalTransform s hD
+    let htotal := hT.isClosedPointTower.isEffectiveCartier_totalTransform
+      ((s).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero) hD
     let E := D.comap T.toBase
     (Chow.primeIntersectionMatrix k (E.boundaryPrimeEmbedding ∘ e)).intKernelGenerator i =
         some (htotal.boundaryCoeff ∘ e) ∧
@@ -62,7 +66,7 @@ theorem intKernelGenerator_eq_totalTransform_and_surviving
   intro htotal E
   let : IsNoetherian X := isNoetherian_of_finiteType s
   let : IsNoetherian Y := T.isNoetherian
-  let : IsIntegral Y := hT.isClosedPointTower.isIntegral s
+  let : IsIntegral Y := hT.isClosedPointTower.isIntegral (s)
   let : Y.Over S := ⟨T.toBase ≫ s⟩
   let : SmoothOfRelativeDimension 2 (T.toBase ≫ s) :=
     hT.isClosedPointTower.smoothOfRelativeDimension s
@@ -75,4 +79,4 @@ theorem intKernelGenerator_eq_totalTransform_and_surviving
     hT.isClosedPointTower.intKernelGenerator_eq_totalTransform k hD hconn hnef hsq
       (e.trans htotal.boundaryPrimesEquivWeilSupport) i
 
-end QPainleve.BlowupTower.IsNodalBoundaryTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsNodalBoundaryTower

@@ -8,14 +8,14 @@ module
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.SymmetricAlgebra
 public import TauCeti.AlgebraicGeometry.Curves.Basic
 public import TauCeti.AlgebraicGeometry.LineBundle.Degree
-public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine
+public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Points
 
-import QPainleve.AlgebraicGeometry.Curves.Morphism
+import TauCeti.AlgebraicGeometry.Curves.Morphism
 import QPainleve.AlgebraicGeometry.Morphisms.ClosedImmersion.Fiber
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Morphisms
 import TauCeti.AlgebraicGeometry.Curves.Degree.Pullback
 import TauCeti.AlgebraicGeometry.Curves.Normalization
-import TauCeti.AlgebraicGeometry.LineBundle.ProjectiveLine
+import TauCeti.AlgebraicGeometry.LineBundle.ProjectiveLine.Basic
 import TauCeti.AlgebraicGeometry.Morphisms.Finite.Flat.Degree
 import TauCeti.AlgebraicGeometry.Morphisms.Flat.Dominant
 

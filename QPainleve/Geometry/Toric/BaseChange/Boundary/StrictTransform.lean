@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.BaseChange.Boundary.Subdivision
-public import TauCeti.AlgebraicGeometry.Blowup.StrictTransform
+public import TauCeti.AlgebraicGeometry.Blowup.StrictTransform.Basic
 
 import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Reduced
 import QPainleve.AlgebraicGeometry.IdealSheaf.VanishingIdeal
@@ -45,7 +45,7 @@ theorem comap_ker_blowupMap_rayDivisorIdeal (hregΦ : Φ.IsRegular) (hregΨ : Ψ
     exact h.finiteFanSchemeHom_rayBoundaryChartPoint_liftRay R hregΦ hregΨ ρ
   have houtside : e.hom x ∉ ((I.comap I.blowupToBase).support : Set I.blowup) := by
     rwa [support_comap, Closeds.coe_preimage, Set.mem_preimage, hx]
-  rw [Ψ.rayDivisorIdeal_def R, ← hx, I.ker_blowupMap_vanishingIdeal_closure_singleton _ houtside,
+  rw [Ψ.rayDivisorIdeal_def R, ← hx, I.ker_blowupMap_vanishingIdeal_closure_singleton houtside,
     comap_vanishingIdeal_closure_singleton_apply, Φ.rayDivisorIdeal_def R]
 
 end TauCeti.Toric.Fan.IsSubdivision

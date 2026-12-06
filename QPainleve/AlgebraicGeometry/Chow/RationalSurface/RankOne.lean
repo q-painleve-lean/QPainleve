@@ -130,6 +130,7 @@ theorem exists_ample_picard_generator_of_finrank_eq_one
   have hn : n • b () = Additive.ofMul K := hcoord _
   have hK : B K K = 9 := by
     have hnum := Chow.finrank_picard_add_canonical_square_of_isRationalOver k X
+    change (Module.finrank ℤ Pic : ℤ) + B K K = 10 at hnum
     rw [hrank] at hnum
     omega
   have hn₂ : n ^ 2 = (3 : ℤ) ^ 2 := by

@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.RelativeProj.LineBundle.Basic
-public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine
+public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Points
 
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.SymmetricAlgebra.DisjointSections
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange

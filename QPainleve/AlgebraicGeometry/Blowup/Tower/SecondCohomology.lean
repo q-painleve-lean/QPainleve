@@ -28,7 +28,9 @@ open AlgebraicGeometry.Scheme.Modules TauCeti.AlgebraicGeometry.Scheme.Modules L
 
 universe u
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable {X Y : Scheme.{u}} {n : ℕ} (k : Type u) [Field k] [PerfectField k]
   [X.Over (Spec (.of k))]
@@ -78,7 +80,8 @@ theorem subsingleton_cohomology_two_of_plane_degree_gt_neg_three
   let O := Proj.symmetricAlgebraTwistingBundle k (Fin 3 → k) d
   have hO : Additive.ofMul (mk O) = x.1 :=
     (Pi.basisFun k (Fin 3)).picardTwistEquiv.injective
-      ((Pi.basisFun k (Fin 3)).picardTwistEquiv_apply_twist d)
+      (TauCeti.SymmetricAlgebra.picardTwistEquiv_mk_twistingSheaf
+      (k := k) (V := Fin 3 → k) (by simp) d)
   have hvan : Subsingleton (Cohomology O.obj 2) := by
     rw [Proj.symmetricAlgebraTwistingBundle_obj]
     exact (Pi.basisFun k (Fin 3)).subsingleton_cohomology_twistingSheaf_of_neg_card_lt
@@ -135,4 +138,4 @@ theorem nonempty_cohomologyTwoLinearEquiv_picardHom
     Nonempty (Cohomology L.obj 2 ≃ₗ[k] Cohomology M.obj 2) :=
   nonempty_cohomologyTwoLinearEquiv_picardHom_of_comp k hT L b hb _ rfl M hM
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

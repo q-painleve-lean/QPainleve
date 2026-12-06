@@ -71,7 +71,7 @@ include hE in
 /-- The `n`th Cartier layer of an exceptional curve over `k` has the cohomology
 of `𝒪(n)` on the projective line over `k`. -/
 def cohomologyThickeningLayerEquiv (n q : ℕ) :
-    Cohomology (cokernel (sheafHomOfLE (powLE (Nat.le_succ n)))) q ≃ₗ[k]
+    Cohomology (cokernel (sheafHomOfLE _ (powLE (Nat.le_succ n)))) q ≃ₗ[k]
       Cohomology (𝒪 n) q := by
   let M := (isEffectiveCartier_pow hE.isEffectiveCartier n).toInvertibleSheaf
   let c := E.cohomologyTensorPushforwardSubschemeEquivTwistingSheaf e M q
@@ -105,7 +105,7 @@ private theorem finite_finrank_cohomology_zero_pow (n : ℕ) :
       let c := hE.cohomologyThickeningLayerEquiv e n 0
       have h₃ : FiniteDimensional k (Cohomology S.X₃ 0) := ih.1
       have h₁ : FiniteDimensional k (Cohomology S.X₁ 0) := Module.Finite.equiv c.symm
-      have h₂ := finiteDimensional_cohomology_X₂ k X hS 0
+      have h₂ := finite_cohomology_X₂ k X hS 0
       let f := cohomologyMapBaseLinear k X S.f 0
       let g := cohomologyMapBaseLinear k X S.g 0
       have hf : Function.Injective f := by

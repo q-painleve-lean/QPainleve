@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Basic
-public import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef
+public import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef.Basic
 public import QPainleve.AlgebraicGeometry.LineBundle.EffectiveClass
 
 import QPainleve.AlgebraicGeometry.CartierDivisor.Support
@@ -45,7 +45,7 @@ universe u
 
 namespace TauCeti.AlgebraicGeometry.Chow
 
-variable (k : Type u) [Field k] [IsAlgClosed k] {X Y : Scheme.{u}}
+variable (k : Type u) [Field k] {X Y : Scheme.{u}}
   [X.Over (Spec (.of k))] [Y.Over (Spec (.of k))]
   [X.IsProjectiveOver k] [Y.IsProjectiveOver k] [IsIntegral X] [IsIntegral Y]
   [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]
@@ -65,7 +65,8 @@ local notation "cl(" X ")" => Scheme.CartierDivisor.weilToLineBundleClassHom X
 variable (e : LinearMap.BilinForm.IsometryEquiv (intersectionBilinForm k X)
   (intersectionBilinForm k Y))
 
-omit [Scheme.IsRationalOver (X ↘ S)] [Scheme.IsRationalOver (Y ↘ S)] [IsAlgClosed k] in
+omit [Scheme.IsRationalOver (X ↘ S)] [Scheme.IsRationalOver (Y ↘ S)] in
+omit [Scheme.IsRationalOver (X ↘ Spec ↧k)] in
 private theorem intersection_map (a b : LineBundleClass X) :
     B(Y) (e (Additive.ofMul a)).toMul (e (Additive.ofMul b)).toMul = B(X) a b := by
   simpa only [intersectionBilinForm_apply, toMul_ofMul] using
@@ -93,7 +94,6 @@ variable {ι : Type*} [Finite ι] [Nonempty ι]
 
 omit [Scheme.IsRationalOver (X ↘ S)] [Scheme.IsRationalOver (Y ↘ S)] [Nonempty ι] in
 include hD hE p q hp hq hclass in
-omit [IsAlgClosed k] in
 private theorem map_anticanonical
     (hK : mk hD.toInvertibleSheaf = K(X)) (hK' : mk hE.toInvertibleSheaf = K(Y)) :
     e (Additive.ofMul (K(X))⁻¹) = Additive.ofMul (K(Y))⁻¹ := by
@@ -112,9 +112,13 @@ private theorem one_tmul_anticanonical_ne_zero (hK : mk hD.toInvertibleSheaf = K
     rw [← hK, hD.ofMul_inv_toInvertibleSheaf_eq_sum_primeDivisorClass p hp,
       TensorProduct.tmul_sum, map_sum]
     exact Finset.sum_pos (fun i _ ↦ by
-      simpa using classIntersectionNumber_primeDivisorClass_pos_of_isAmple k hX hh (p i))
+      rw [realIntersectionBilinForm_tmul, one_mul, toMul_ofMul, toMul_ofMul,
+        one_mul, Int.cast_pos, classIntersectionNumber_comm]
+      exact classIntersectionNumber_primeDivisorClass_pos_of_isAmple k hX (p i) hh)
       Finset.univ_nonempty
   exact fun hz ↦ by simp only [hz, map_zero, lt_self_iff_false] at hs
+
+variable [IsAlgClosed k]
 
 omit [IsReduced E.subscheme] in
 private theorem effective_image_of_prime_of_self_nonneg
@@ -132,7 +136,8 @@ private theorem effective_image_of_prime_of_self_nonneg
   have hY := topologicalKrullDim_eq_of_smoothOfRelativeDimension (Y ↘ S) (n := 2)
   have hpos : 0 < B(Y) h' a :=
     classIntersectionNumber_pos_of_nef_isometry k e hd hd' hd₀ hdd hdmap
-      hh hh' hr (classIntersectionNumber_primeDivisorClass_pos_of_isAmple k hX hh r)
+      hh hh' hr (by simpa only [classIntersectionNumber_comm] using
+        classIntersectionNumber_primeDivisorClass_pos_of_isAmple k hX r hh)
   have ha : 0 ≤ B(Y) a a := (intersection_map k e (P r) (P r)).symm ▸ hr
   have hdeg : 0 ≤ B(Y) (K(Y))⁻¹ a := by
     have h := intersection_map k e (K(X))⁻¹ (P r)
@@ -149,7 +154,9 @@ private theorem effective_image_of_prime_of_self_nonneg
   have hχ := eulerCharBelow_eq_riemannRoch_of_isRationalOver k a
   have hnef : h'.IsNef k (Y ↘ S) :=
     (isNef_iff_classIntersectionNumber_nonneg k hY h').mpr
-      fun p ↦ (classIntersectionNumber_primeDivisorClass_pos_of_isAmple k hY hh' p).le
+      fun p ↦ by
+        simpa only [classIntersectionNumber_comm] using
+          (classIntersectionNumber_primeDivisorClass_pos_of_isAmple k hY p hh').le
   have hKpos : 0 ≤ B(Y) h' (K(Y))⁻¹ := hK' ▸
     classIntersectionNumber_nonneg_of_isNef_of_isEffectiveCartier k hY hnef hE
   have hKneg : B(Y) h' K(Y) ≤ 0 := by
@@ -216,7 +223,7 @@ private theorem mapsTo_effective_of_nef_anticanonical_isometry
     by_cases hrD : (r : X) ∈ D.support
     · obtain ⟨i, rfl⟩ := (hp r).mp hrD
       rw [hclass i]
-      exact Scheme.primeDivisorClass_mem_effectiveClasses (q i)
+      exact Scheme.ofMul_primeDivisorClass_mem_effectiveClasses (q i)
     by_cases hr : 0 ≤ B(X) (P r) (P r)
     · exact effective_image_of_prime_of_self_nonneg k e hE hK' hd hd'
         (one_tmul_anticanonical_ne_zero k hD p hp hK hh) hdd.ge hdmap r hr
@@ -241,6 +248,8 @@ private theorem mapsTo_effective_of_nef_anticanonical_isometry
 end Divisors
 
 section Transport
+
+variable [IsAlgClosed k]
 
 variable {F G : Scheme.{u}} [F.Over (Spec (.of k))] [G.Over (Spec (.of k))]
   [F.IsProjectiveOver k] [G.IsProjectiveOver k]

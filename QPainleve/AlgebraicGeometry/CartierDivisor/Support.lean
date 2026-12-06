@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import TauCeti.AlgebraicGeometry.WeilDivisor.Scheme.IdealSheaf
 public import TauCeti.AlgebraicGeometry.CartierDivisor.Excision
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Stalk
 import QPainleve.AlgebraicGeometry.IdealSheaf.Stalk
@@ -27,14 +28,6 @@ open AlgebraicGeometry CategoryTheory TopologicalSpace
 namespace AlgebraicGeometry.Scheme.IdealSheafData.IsEffectiveCartier
 
 variable {X : Scheme.{u}} {I : X.IdealSheafData}
-
-/-- The ideal of an effective Cartier divisor is nonzero at every stalk. -/
-theorem stalkIdeal_ne_bot (hI : I.IsEffectiveCartier) (x : X) : I.stalkIdeal x ≠ ⊥ := by
-  obtain ⟨U, hU, hx, _⟩ :=
-    exists_isAffineOpen_mem_and_subset (X := X) (TopologicalSpace.Opens.mem_top x)
-  obtain ⟨a, ha, hspan⟩ := hI.exists_map_germ_eq_span_singleton ⟨U, hU⟩ hx
-  rw [I.stalkIdeal_eq_map ⟨U, hU⟩ x hx, hspan]
-  exact fun h ↦ ha.isLeftRegular.ne_zero (Ideal.span_singleton_eq_bot.mp h)
 
 /-- A reduced effective Cartier divisor has multiplicity at most one at a discrete
 valuation stalk. -/
@@ -94,25 +87,6 @@ theorem coeff_toWeilDivisor_eq_stalkOrder [IsNoetherian X] (hI : I.IsEffectiveCa
   rw [I.natCast_le_stalkOrder_iff, I.stalkIdeal_eq_map U x hxU, hUa, Ideal.map_span,
     Set.image_singleton, Ideal.span_singleton_le_iff_mem]
   exact (TauCeti.IsDiscreteValuationRing.mem_maximalIdeal_pow_iff_le_addVal).symm
-
-open TauCeti.AlgebraicGeometry in
-/-- At a codimension-one point, the Weil coefficient of an effective Cartier divisor
-vanishes exactly where its ideal is the unit ideal. -/
-theorem coeff_toWeilDivisor_eq_zero_iff [IsNoetherian X] (hI : I.IsEffectiveCartier)
-    (x : CodimensionOnePoint X) :
-    WeilDivisor.coeff hI.toCartierDivisor.toWeilDivisor x = 0 ↔ (x : X) ∉ I.support := by
-  obtain ⟨U, hxU, a, ha, hUa⟩ := (isEffectiveCartier_iff I).mp hI (x : X)
-  have : Nonempty U.val := ⟨⟨x, hxU⟩⟩
-  have ha0 : a ≠ 0 := ha.isLeftRegular.ne_zero
-  rw [hI.toCartierDivisor.coeff_toWeilDivisor_eq_ord x hxU _
-      (hI.toCartierDivisor_restrict U ha0 hUa).symm,
-    Units.val_mk0, ← X.algebraMap_germ_eq_germToFunctionField hxU a]
-  have hb : (X.presheaf.germ U.val x hxU).hom a ≠ 0 :=
-    (map_ne_zero_iff _ (germ_injective_of_isIntegral X x hxU)).mpr ha0
-  rw [Scheme.ord_algebraMap_stalk_eq_zero_iff x.property specializes_rfl hb,
-    I.mem_support_iff_stalkIdeal_ne_top, not_not, I.stalkIdeal_eq_map U x hxU, hUa,
-    Ideal.map_span, Set.image_singleton, Ideal.span_singleton_eq_top]
-  simp [IsLocalRing.mem_maximalIdeal, mem_nonunits_iff]
 
 open TauCeti.AlgebraicGeometry in
 /-- Restricting an effective Cartier divisor to an open subscheme preserves its

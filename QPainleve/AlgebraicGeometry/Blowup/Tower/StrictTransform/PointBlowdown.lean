@@ -21,7 +21,8 @@ onto the orthogonal complement of the exceptional curve.
 
 public section
 
-open AlgebraicGeometry CategoryTheory TopologicalSpace QPainleve QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory TopologicalSpace QPainleve
+open TauCeti.AlgebraicGeometry.BlowupTower
 open TauCeti.AlgebraicGeometry LineBundleClass Scheme.IdealSheafData
 
 universe u
@@ -99,7 +100,7 @@ theorem pullback_primeDivisorClass_pointBlowdown (f : X ⟶ Y) [f.IsOver S(k)]
   let T := BlowupTower.nil.snoc I
   let hT : IsClosedPointTower Y T := .snoc .nil p hp rfl
   let : I.blowup.Over S(k) := ⟨I.blowupToBase ≫ g[k,Y]⟩
-  let : IsIntegral I.blowup := hT.isIntegral g[k,Y]
+  let : IsIntegral I.blowup := hT.isIntegral (g[k,Y])
   let : IsLocallyNoetherian I.blowup := LocallyOfFiniteType.isLocallyNoetherian I.blowupToBase
   let : SmoothOfRelativeDimension 2 g[k,I.blowup] := by
     have hg : g[k,I.blowup] = I.blowupToBase ≫ g[k,Y] := rfl

@@ -52,7 +52,7 @@ variable (k : Type u) [Field k] [IsAlgClosed k] (X : Scheme.{u})
 
 local notation "S" => Spec (CommRingCat.of k)
 local notation "Pic" => Additive (LineBundleClass X)
-local notation "K" => Additive.ofMul (LineBundleClass.mk (canonicalBundle k X 2))
+local notation "K" => Additive.ofMul (LineBundleClass.mk (QPainleve.canonicalBundle k X 2))
 local notation "P(" p ")" => Additive.ofMul (primeDivisorClass (p))
 local notation "J(" p ")" =>
   vanishingIdeal (X := X) (Closeds.mk (closure {(p : X)}) isClosed_closure)
@@ -84,13 +84,13 @@ private theorem genus_eq_zero_of_canonical_add_notMem
     (J(p)).subscheme.genus k = 0 := by
   intro _ _
   have hdeg : 0 < B H P(p) := by
-    simpa only [classIntersectionForm_apply, toMul_ofMul] using
-      classIntersectionNumber_primeDivisorClass_pos_of_isAmple k dim₂ hH p
+    simpa only [classIntersectionForm_apply, toMul_ofMul, classIntersectionNumber_comm] using
+      classIntersectionNumber_primeDivisorClass_pos_of_isAmple k dim₂ p hH
   have hn : -P(p) ∉ E := by
     intro hm
     have hnonneg := effectiveNonneg (fun q ↦ by
-      simpa only [classIntersectionForm_apply, toMul_ofMul] using
-        (classIntersectionNumber_primeDivisorClass_pos_of_isAmple k dim₂ hH q).le) hm
+      simpa only [classIntersectionForm_apply, toMul_ofMul, classIntersectionNumber_comm] using
+        (classIntersectionNumber_primeDivisorClass_pos_of_isAmple k dim₂ q hH).le) hm
     rw [map_neg, neg_nonneg] at hnonneg
     exact hnonneg.not_gt hdeg
   have hadj : 2 * ((J(p)).subscheme.genus k : ℤ) - 2 = B P(p) P(p) + B P(p) K := by
@@ -145,7 +145,7 @@ private theorem canonical_degree_neg_of_addIrreducible_anticanonical
     apply hpn
     convert (E).add_mem hanti hm using 1
     abel
-  let prime : E := ⟨P(p), primeDivisorClass_mem_effectiveClasses p⟩
+  let prime : E := ⟨P(p), ofMul_primeDivisorClass_mem_effectiveClasses p⟩
   have hfac : (⟨-K, hanti⟩ : E) = prime + ⟨_, hb⟩ :=
     Subtype.ext (by simp [prime, sub_eq_add_neg])
   rcases hirr.isAddUnit_or_isAddUnit hfac with he | he
@@ -204,7 +204,7 @@ private theorem exists_mem_effectiveClasses_canonical_neg_of_canonical_square_po
       simpa only [map_neg, neg_pos] using h
     obtain ⟨a, ha, han⟩ := X.exists_mem_effectiveClasses_notMem_zmultiples_canonical k
     obtain ⟨n, hn, hnext⟩ := exists_last_effective_add_nsmul k dim₂
-      (b := K) hH.isNef (by simpa only [classIntersectionForm_apply] using hHK) ha
+      (b := K) (hH.isNef k (X ↘ S)) (by simpa only [classIntersectionForm_apply] using hHK) ha
     have hns : K + (a + n • K) ∉ E := by
       simpa only [succ_nsmul, add_assoc, add_left_comm, add_comm] using hnext
     let d := a + n • K
@@ -218,7 +218,7 @@ private theorem exists_mem_effectiveClasses_canonical_neg_of_canonical_square_po
       simpa only [map_neg, LinearMap.neg_apply, neg_nonneg] using hnef d hn
     obtain ⟨p, hp, hkp, _⟩ := minPrime hn hd hkd
     have hpn : K + P(p) ∉ E := notMem_effectiveClasses_add_of_sub_mem hns hp
-    exact ⟨P(p), primeDivisorClass_mem_effectiveClasses p,
+    exact ⟨P(p), ofMul_primeDivisorClass_mem_effectiveClasses p,
       X.canonical_degree_neg_of_addIrreducible_anticanonical k H hH hK hanti hirr p hkp hpn, hpn⟩
   · exact X.exists_mem_effectiveClasses_canonical_neg_of_anticanonical_factor
       k hK hanti hb hc hbc
@@ -264,7 +264,7 @@ private theorem exists_mem_effectiveClasses_canonical_neg_of_canonical_square_no
   have hpK : B P(p) K < 0 := symmB P(p) K ▸ hp'
   obtain ⟨n, hn, hnext⟩ := exists_last_effective_add_nsmul k dim₂
     (b := K) hnef (by simpa only [classIntersectionForm_apply, toMul_ofMul] using hpK)
-    (primeDivisorClass_mem_effectiveClasses p)
+    (ofMul_primeDivisorClass_mem_effectiveClasses p)
   refine ⟨P(p) + n • K, hn, ?_, ?_⟩
   · rw [map_add, map_nsmul, nsmul_eq_mul]
     exact add_neg_of_neg_of_nonpos hp' (mul_nonpos_of_nonneg_of_nonpos (Int.natCast_nonneg n) hK)

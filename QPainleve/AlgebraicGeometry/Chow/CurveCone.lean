@@ -84,9 +84,6 @@ theorem one_tmul_weilToLineBundleClassHom_eq_sum [IsNoetherian X]
 
 section IntersectionBounds
 
-variable [Infinite k]
-
-omit [Infinite k] in
 /-- Pairing an integral line-bundle class with a real prime divisor class recovers the
 integral intersection number. -/
 @[simp]
@@ -106,7 +103,8 @@ theorem realIntersectionBilinForm_realPrimeDivisorClass_pos
   let : ∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x) :=
     (f).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
   rw [realIntersectionBilinForm_one_tmul_realPrimeDivisorClass]
-  exact_mod_cast classIntersectionNumber_primeDivisorClass_pos_of_isAmple k hX ha p
+  rw [classIntersectionNumber_comm]
+  exact_mod_cast classIntersectionNumber_primeDivisorClass_pos_of_isAmple k hX p ha
 
 /-- A prime curve of nonnegative self-intersection lies in the closure of the
 positive component selected by any ample class. -/
@@ -128,7 +126,7 @@ theorem realIntersectionBilinForm_realPrimeDivisorClass_nonneg
   let : ∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x) :=
     (f).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
   rw [realPrimeDivisorClass_def k p, realIntersectionBilinForm_one_tmul_realPrimeDivisorClass]
-  exact_mod_cast classIntersectionNumber_primeDivisorClass_nonneg_of_ne k hX hpq
+  exact_mod_cast classIntersectionNumber_primeDivisorClass_nonneg_of_ne k hX.le hpq
 
 /-- The absolute intersection of a fixed integral class with prime curves is
 bounded by a constant times their degree against an ample class. -/
@@ -139,8 +137,8 @@ theorem exists_abs_realIntersectionBilinForm_le
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
   let : ∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x) :=
     (f).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
-  obtain ⟨n, hn, hn'⟩ := ((ha.eventually_isNef_mul_pow b f).and
-    (ha.eventually_isNef_mul_pow b⁻¹ f)).exists
+  obtain ⟨n, hn, hn'⟩ := ((ha.eventually_isNef_mul_pow k f b).and
+    (ha.eventually_isNef_mul_pow k f b⁻¹)).exists
   have integral (d : LineBundleClass X) (hd : (d * a ^ n).IsNef k f) (p : CodimensionOnePoint X) :
       0 ≤ B (ι d) (c p) + (n : ℝ) * B (ι a) (c p) := by
     have h := (isNef_iff_classIntersectionNumber_nonneg k hX _).mp hd p
@@ -267,7 +265,7 @@ private theorem apply_eq_zero_of_abs_le_on_primeDivisors
     smul_apply, smul_eq_mul, hl, mul_zero, zero_add, zero_sub] at lower upper
   linarith
 
-variable [Infinite k] [FiniteDimensional ℝ V(X)] [T2Space V(X)]
+variable [FiniteDimensional ℝ V(X)] [T2Space V(X)]
 
 /-- A prime curve of negative self-intersection has a supporting functional whose zero set
 in the closed curve cone is exactly the ray of its class. -/

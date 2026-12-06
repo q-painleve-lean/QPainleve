@@ -35,7 +35,7 @@ namespace TauCeti.AlgebraicGeometry.Chow
 
 open SchemeWeilDivisor
 
-variable (k : Type u) [Field k] [Infinite k] {X : Scheme.{u}}
+variable (k : Type u) [Field k] {X : Scheme.{u}}
   [X.Over (Spec (.of k))] [X.IsProjectiveOver k] [IsIntegral X] [IsNoetherian X]
   [∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x)]
   {S : Set (SchemeWeilDivisor X)} {a : LineBundleClass X}
@@ -114,14 +114,14 @@ theorem classIntersectionNumber_movingPart_self_nonneg
     (hX : topologicalKrullDim X = 2) (hS : ∀ D ∈ S, 0 ≤ D) (hne : S.Nonempty)
     (hclass : ∀ D ∈ S, (Scheme.CartierDivisor.weilToLineBundleClassHom X D).toMul = a) :
     let b := a / (Scheme.CartierDivisor.weilToLineBundleClassHom X
-      (WeilDivisor.fixedPart S hne hS)).toMul
+      (WeilDivisor.fixedPart S hS)).toMul
     0 ≤ classIntersectionNumber k X b b := by
   dsimp only
   refine classIntersectionNumber_self_nonneg_of_no_fixed_components k hX
-    (fun _ ↦ WeilDivisor.nonneg_of_mem_movingPart hne hS)
-    (WeilDivisor.movingPart_nonempty hne hS) ?_ (notMem_support_baseIdeal_movingPart hS hne)
+    (fun _ ↦ WeilDivisor.nonneg_of_mem_movingPart hS)
+    ((WeilDivisor.movingPart_nonempty_iff hS).2 hne) ?_ (notMem_support_baseIdeal_movingPart hS hne)
   intro D hD
-  have h := hclass _ ((WeilDivisor.mem_movingPart_iff hne hS).mp hD)
+  have h := hclass _ ((WeilDivisor.mem_movingPart_iff hS).mp hD)
   rw [map_add, toMul_add] at h
   exact eq_div_iff_mul_eq'.mpr h
 

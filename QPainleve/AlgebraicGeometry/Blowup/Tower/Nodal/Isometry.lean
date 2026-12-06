@@ -35,7 +35,9 @@ open Scheme.IdealSheafData LineBundleClass
 
 universe u
 
-namespace QPainleve.BlowupTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower
+
+open QPainleve
 
 local notation "pointIdeal(" p ")" => Scheme.Hom.ker (Scheme.fromSpecResidueField _ p)
 local notation "pointTower(" p ")" => (BlowupTower.nil.snoc (pointIdeal(p)))
@@ -267,4 +269,4 @@ theorem picardIsometryCongr_nodal_boundaryPrimes_of_projection
   rw [← haPrime, ← hbPrime, ← hb'']
   exact (hσ' a').1
 
-end QPainleve.BlowupTower
+end TauCeti.AlgebraicGeometry.BlowupTower

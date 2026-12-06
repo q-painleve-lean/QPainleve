@@ -61,7 +61,7 @@ theorem ker_orbitToRayChart :
     (orbitToRayChart (k := k) ρ hdim hm hp).ker =
       Scheme.IdealSheafData.ofIdealTop
         ((rayChartIdeal Φ.lattice (Φ.isToricCone ρ.toCone.property)
-          (ρ.toToricRay Φ ρ.toCone le_rfl) k).map
+          k (ρ.toToricRay Φ ρ.toCone le_rfl)).map
             (Scheme.ΓSpecIso (.of (affineChartRing k Φ.lattice ρ.toCone.val))).inv.hom) := by
   rw [orbitToRayChart_def, Scheme.Hom.ker_Spec_map, CommRingCat.hom_ofHom,
     AlgHom.toRingHom_eq_coe, ← AlgHom.ker_coe, ρ.ker_orbitCoordinateMap]
@@ -77,7 +77,7 @@ private theorem isRegularCone_toCone : IsRegularCone i ρ.toCone.val := by
 private theorem exists_rayChartEquation :
     ∃ q : S, (q : N →+ ℤ) v = 1 ∧
       rayChartIdeal Φ.lattice (Φ.isToricCone ρ.toCone.property)
-          (Ray.toToricRay Φ ρ ρ.toCone le_rfl) k = Ideal.span {single q 1} := by
+          k (Ray.toToricRay Φ ρ ρ.toCone le_rfl) = Ideal.span {single q 1} := by
   let r := Ray.toToricRay Φ ρ ρ.toCone le_rfl
   let hσ := Φ.isToricCone ρ.toCone.property
   obtain ⟨l, b, hb⟩ := (isRegularCone_toCone ρ).exists_basis_sum
@@ -100,7 +100,7 @@ private theorem inf_ker_eq_bot_of_rayChartEquation (q : S) (hq : (q : N →+ ℤ
 private theorem preimage_compl_range_zeroChart :
     Φ.affineChartι k ρ.toCone ⁻¹' (Set.range (Φ.affineChartι k ⟨⊥, Φ.bot_mem ρ.toCone.property⟩))ᶜ =
       PrimeSpectrum.zeroLocus (rayChartIdeal Φ.lattice (Φ.isToricCone ρ.toCone.property)
-        (Ray.toToricRay Φ ρ ρ.toCone le_rfl) k : Set R) := by
+        k (Ray.toToricRay Φ ρ ρ.toCone le_rfl) : Set R) := by
   let j := Φ.affineChartι k ρ.toCone
   obtain ⟨q, hq, heq⟩ := exists_rayChartEquation (k := k) ρ
   let P (τ : PointedCone ℝ V) := ∀ h : τ.IsFaceOf ρ.toCone.val,

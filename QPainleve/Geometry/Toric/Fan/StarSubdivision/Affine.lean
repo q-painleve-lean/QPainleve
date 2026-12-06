@@ -583,7 +583,8 @@ private theorem isEffectiveCartier_comap_affineSubdivision
   obtain ⟨j, hj⟩ := exists_range_starSubdivisionChart hi k hσ e x
   refine ⟨_, ιₛ j, inferInstance, hj, ?_⟩
   rw [← comap_comp, hp, comap_comp]
-  exact (isEffectiveCartier_comap_toSpecZero_reesAlgebra J).comap (ψ j)
+  rw [← affineBlowupExceptionalIdeal_eq_comap_toSpecZero]
+  exact (isEffectiveCartier_affineBlowupExceptionalIdeal J).comap (ψ j)
 
 private theorem injective_affineSubdivision_lift
     (f : Fan.finiteFanScheme k F ⟶ Proj (reesAlgebra.grade J))

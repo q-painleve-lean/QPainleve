@@ -10,6 +10,9 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.Basic
 public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Section
 public import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 
+import Mathlib.Data.Fintype.Pi
+import QPainleve.AlgebraicGeometry.IdealSheaf.ClosedImmersion
+
 /-!
 # Blowups along a fixed boundary
 
@@ -30,7 +33,9 @@ open Scheme.IdealSheafData (blowupIso)
 
 universe u
 
-namespace QPainleve.BlowupTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower
+
+open QPainleve
 
 /-- An ordered blowup tower equipped with a closed embedding of a fixed boundary over the original
 embedding `i`. -/
@@ -76,7 +81,7 @@ theorem comap_map_toBase_boundaryι [IsClosedImmersion i]
     (T : WithBoundary i n Y) (J : D.IdealSheafData) :
     ((J.map i).comap T.toTower.toBase).comap T.boundaryι = J := by
   rw [← Scheme.IdealSheafData.comap_comp, boundaryι_toBase,
-    Scheme.IdealSheafData.comap_map_of_isClosedImmersion]
+    Scheme.IdealSheafData.comap_map_of_isClosedImmersion_comp]
 
 variable (T : WithBoundary i n Y) (J : D.IdealSheafData)
 
@@ -146,7 +151,7 @@ theorem comap_center_eq {m : ℕ} {T' : WithBoundary i' m Y'} (g : Y ≅ Y') (d 
     rw [← hJ, Scheme.IdealSheafData.map_comap_of_isClosedImmersion,
       Scheme.Hom.ker_eq_bot_of_isIso, sup_bot_eq]
   rw [← hmap, ← Scheme.IdealSheafData.map_comp, ← hg, Scheme.IdealSheafData.map_comp,
-    Scheme.IdealSheafData.comap_map_of_isClosedImmersion]
+    Scheme.IdealSheafData.comap_map_of_isClosedImmersion_comp]
 
 /-- If two maps into the boundaries are compatible with the ambient isomorphism,
 their strict-transform maps remain compatible provided the center pulls back to a
@@ -165,7 +170,8 @@ theorem comp_boundaryι_snoc_blowupIso_hom {m : ℕ} {T' : WithBoundary i' m Y'}
   · simp only [Category.assoc, Scheme.IdealSheafData.blowupIso_hom_blowupToBase,
       boundaryι_snoc_blowupToBase_assoc]
     rw [Scheme.IdealSheafData.comap_comp,
-      Scheme.IdealSheafData.comap_comp, hJ, Scheme.IdealSheafData.comap_map_of_isClosedImmersion]
+      Scheme.IdealSheafData.comap_comp, hJ,
+      Scheme.IdealSheafData.comap_map_of_isClosedImmersion_comp]
     exact hc
 
 /-- The lifted isomorphism of the blowups intertwines the strict-transform boundary
@@ -212,6 +218,26 @@ theorem alongBoundary_succ (i : D ⟶ X) [IsClosedImmersion i] {n : ℕ}
       ⟨_, (alongBoundary i (fun j : Fin n ↦ J j.castSucc)).2.snoc
         (J (Fin.last n)).val (J (Fin.last n)).property⟩ := (rfl)
 
+/-- The projected supports in an ordered boundary tower are the images of the original
+center supports in the base, including when a center is repeated. -/
+theorem projectedCenterSupports_alongBoundary (i : D ⟶ X)
+    [IsClosedImmersion i] {n : ℕ} (J : Fin n → {I : D.IdealSheafData // I.IsEffectiveCartier}) :
+    (alongBoundary i J).2.toTower.projectedCenterSupports =
+      ⋃ j, (((J j).val.map i).support : Set X) := by
+  induction n with
+  | zero =>
+    rw [alongBoundary_zero i J, WithBoundary.toTower_nil, projectedCenterSupports_nil]
+    simp
+  | succ n ih =>
+    let T := (alongBoundary i fun j : Fin n ↦ J j.castSucc).2
+    rw [alongBoundary_succ i J, WithBoundary.toTower_snoc, projectedCenterSupports_snoc,
+      ih, Set.iUnion_fin_add_one_eq_iUnion_castSucc]
+    congr 1
+    rw [Scheme.IdealSheafData.support_map_of_isClosedImmersion,
+      Scheme.IdealSheafData.support_map_of_isClosedImmersion, Set.image_image]
+    exact congrArg (· '' ((J (Fin.last n)).val.support : Set D))
+      (congrArg (fun f : D ⟶ X ↦ (f : D → X)) T.boundaryι_toBase)
+
 /-- A map to an ordered boundary blowup with projection factoring through the base
 boundary factors through its canonical strict transform by the same map if each center
 pulls back to an effective Cartier ideal. -/
@@ -243,7 +269,8 @@ theorem eq_comp_boundaryι_of_comp_toBase_eq {S : Scheme.{u}} (i : D ⟶ X)
     · exact h.trans ((Category.assoc _ _ _).trans
         (congrArg (a ≫ ·) (T.boundaryι_snoc_blowupToBase K.val K.property))).symm
     · exact h.symm ▸ (by
-        rw [Scheme.IdealSheafData.comap_comp, Scheme.IdealSheafData.comap_map_of_isClosedImmersion]
+        rw [Scheme.IdealSheafData.comap_comp,
+          Scheme.IdealSheafData.comap_map_of_isClosedImmersion_comp]
         exact ha (Fin.last n))
 
 /-- A morphism of boundary blowup towers over the same base intertwines the
@@ -309,11 +336,11 @@ theorem IsLift.alongBoundary {i : D ⟶ X} {i' : D' ⟶ X'}
     obtain ⟨f, hf, hcenter, rfl⟩ := IsLift.snoc_iff.mp hg
     obtain ⟨hprefix, hb⟩ := ih hf
     have hlast : C'.val.comap d.hom = C.val := by
-      rw [← Scheme.IdealSheafData.comap_map_of_isClosedImmersion C'.val T'.boundaryι,
+      rw [← Scheme.IdealSheafData.comap_map_of_isClosedImmersion_comp C'.val T'.boundaryι,
         ← Scheme.IdealSheafData.comap_comp, ← hb, Scheme.IdealSheafData.comap_comp,
-        hcenter, Scheme.IdealSheafData.comap_map_of_isClosedImmersion]
+        hcenter, Scheme.IdealSheafData.comap_map_of_isClosedImmersion_comp]
     exact ⟨Fin.lastCases hlast hprefix,
       T.boundaryι_snoc_blowupIso_hom C.val f d hb C'.val hlast C.property C'.property⟩
 
 end
-end QPainleve.BlowupTower
+end TauCeti.AlgebraicGeometry.BlowupTower

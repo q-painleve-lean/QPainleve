@@ -29,7 +29,7 @@ namespace AlgebraicGeometry.Scheme.IdealSheafData.IsEffectiveCartier
 
 universe u
 
-variable {X : Scheme.{u}} [IsIntegral X] [IsLocallyNoetherian X]
+variable {X : Scheme.{u}} [IsLocallyNoetherian X]
   {D : X.IdealSheafData} {p : X} [IsRegularLocalRing (X.presheaf.stalk p)]
 
 variable {I : X.IdealSheafData}

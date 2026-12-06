@@ -26,7 +26,9 @@ open LineBundleClass
 
 universe u
 
-namespace QPainleve.BlowupTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower
+
+open QPainleve
 
 variable {X Z : Scheme.{u}} [IsNoetherian X] [IsNoetherian Z]
   {H : LineBundleClass X} {G : LineBundleClass Z}
@@ -68,4 +70,4 @@ theorem exists_isAmple_picardHom (hH : H.IsAmple) (hG : G.IsAmple)
       · exact hTI
       · exact hUJ
 
-end QPainleve.BlowupTower
+end TauCeti.AlgebraicGeometry.BlowupTower

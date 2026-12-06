@@ -11,7 +11,7 @@ public import TauCeti.AlgebraicGeometry.Scheme.Normal
 
 import QPainleve.AlgebraicGeometry.Morphisms.Modification.IsoLocus
 import QPainleve.Topology.KrullDimension
-import QPainleve.Topology.NoetherianSpace
+import TauCeti.Topology.NoetherianSpace.ClosedPoints
 import TauCeti.AlgebraicGeometry.Birational.Irreducible
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Centre
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition

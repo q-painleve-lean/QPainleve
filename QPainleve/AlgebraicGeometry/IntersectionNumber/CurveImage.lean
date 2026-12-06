@@ -5,7 +5,11 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Curves.Image
+public import TauCeti.AlgebraicGeometry.IntersectionNumber.CurveImage
+public import QPainleve.AlgebraicGeometry.IdealSheaf.Image.Over
+public import TauCeti.AlgebraicGeometry.Curves.Basic
+public import TauCeti.AlgebraicGeometry.Curves.Image
+public import TauCeti.AlgebraicGeometry.SchemeTheoreticImage.Basic
 public import TauCeti.AlgebraicGeometry.IntersectionNumber.Basic
 import QPainleve.AlgebraicGeometry.Curves.Degree.Pullback
 import TauCeti.AlgebraicGeometry.Morphisms.Dominant
@@ -28,13 +32,6 @@ namespace TauCeti.AlgebraicGeometry.LineBundleClass
 
 variable {k : Type u} [Field k] {C Y : Scheme.{u}}
   [C.Over (Spec (.of k))] [C.IsCurveOver k]
-
-/-- Every line-bundle class has degree zero along a curve with single-point image. -/
-theorem intersectionNumber_eq_zero_of_subsingleton_image (a : LineBundleClass Y) (i : C ⟶ Y)
-    (hi : Subsingleton i.image) : intersectionNumber k i a = 0 :=
-  intersectionNumber_eq_zero_of_eq_comp k i i.toImage i.imageι
-    i.toImage_imageι.symm (t := i.toImage (genericPoint C))
-    (fun y ↦ specializes_of_eq (hi.elim y _)) a
 
 end TauCeti.AlgebraicGeometry.LineBundleClass
 

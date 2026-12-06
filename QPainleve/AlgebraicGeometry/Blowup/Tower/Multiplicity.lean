@@ -31,7 +31,9 @@ open TauCeti.AlgebraicGeometry Scheme.IdealSheafData LineBundleClass
 
 universe u
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable {X Y : Scheme.{u}} {n : ℕ} {T : BlowupTower X n Y}
 
@@ -177,4 +179,4 @@ theorem exists_move_base_point_blowup_to_front {T : BlowupTower X (n + 1) Y}
     hT.exists_move_closed_point_blowup_to_front i hp hip hprevious
   exact ⟨i, W, U, e, ⟨hi, fun l hl ↦ le_of_not_gt (hfirst l hl)⟩, hle, horder, hU, he, hE, htail⟩
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

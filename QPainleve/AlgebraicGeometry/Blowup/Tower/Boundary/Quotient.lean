@@ -25,7 +25,9 @@ public noncomputable section
 open AlgebraicGeometry CategoryTheory TopologicalSpace
 open TauCeti.AlgebraicGeometry
 
-namespace QPainleve.BlowupTower.IsNodalBoundaryTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsNodalBoundaryTower
+
+open QPainleve
 
 universe u
 
@@ -91,4 +93,4 @@ theorem boundaryQuotientEquiv_mk (hT : IsNodalBoundaryTower B f (𝟙 X) T) (a :
   simp only [boundaryQuotientEquiv, LinearEquiv.trans_apply,
     Scheme.Hom.quotientPrimeDivisorSpanComplEquiv_mk, Submodule.quotEquivOfEq_mk]
 
-end QPainleve.BlowupTower.IsNodalBoundaryTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsNodalBoundaryTower

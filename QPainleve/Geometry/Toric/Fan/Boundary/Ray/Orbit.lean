@@ -92,7 +92,7 @@ theorem ker_orbitCoordinateMap (hdim : Module.finrank ℤ N = 2)
     (hm : m v = 0) (hprim : Function.Surjective m) :
     RingHom.ker (ρ.orbitCoordinateMap k hdim hm hprim) =
       rayChartIdeal Φ.lattice (Φ.isToricCone ρ.toCone.property)
-        (Ray.toToricRay Φ ρ ρ.toCone le_rfl) k := by
+        k (Ray.toToricRay Φ ρ ρ.toCone le_rfl) := by
   rw [rayChartIdeal_def, ← AddSubmonoid.ker_faceRestriction
     (hF := addSaturated_rayCharacterFace Φ.lattice hσ ray)]
   ext a
@@ -170,7 +170,7 @@ theorem ker_binomialCenterEval (hdim : Module.finrank ℤ N = 2)
     (hm : m v = 0) (hprim : Function.Surjective m) (c : kˣ) :
     RingHom.ker (ρ.binomialCenterEval k hdim hm hprim c) =
       rayChartIdeal Φ.lattice (Φ.isToricCone ρ.toCone.property)
-        (Ray.toToricRay Φ ρ ρ.toCone le_rfl) k ⊔
+        k (Ray.toToricRay Φ ρ ρ.toCone le_rfl) ⊔
       Ideal.span {1 + algebraMap k R (c : k) * single (ρ.chartCharacter hm) 1} := by
   let f := ρ.orbitCoordinateMap k hdim hm hprim
   let J : Ideal R :=

@@ -38,7 +38,7 @@ open TauCeti.AlgebraicGeometry.Chow
 
 section LocallyFactorial
 
-variable {k : Type u} [Field k] [Infinite k] {X : Scheme.{u}}
+variable {k : Type u} [Field k] {X : Scheme.{u}}
   [X.Over (Spec (.of k))] [X.IsProjectiveOver k] [IsIntegral X] [IsNoetherian X]
   [∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x)]
 
@@ -62,6 +62,7 @@ theorem isNef_inv_mk_toInvertibleSheaf_iff {D : X.IdealSheafData} (hD : D.IsEffe
   rw [hclass] at h
   refine h.trans (forall_congr' fun p ↦ ?_)
   rw [Finsupp.mem_support_iff, ← WeilDivisor.coeff]
+  rw [classIntersectionNumber_comm (primeDivisorClass p)]
   exact imp_congr ((not_congr (hD.coeff_toWeilDivisor_eq_zero_iff p)).trans not_not) Iff.rfl
 
 variable {Y : Scheme.{u}} [Y.Over (Spec (.of k))] [Y.IsProjectiveOver k] [IsIntegral Y]
@@ -121,7 +122,7 @@ theorem primitive_nef_square_zero_iff_of_picardIsometry
 
 end LocallyFactorial
 
-variable {k : Type u} [Field k] [Infinite k] {X : Scheme.{u}}
+variable {k : Type u} [Field k] {X : Scheme.{u}}
   [X.Over (Spec (.of k))] [X.IsProjectiveOver k] [IsIntegral X]
   [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]
 

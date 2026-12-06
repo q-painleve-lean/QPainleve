@@ -5,7 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.Blowup.StrictTransform
+public import TauCeti.AlgebraicGeometry.Blowup.StrictTransform.Restriction
+public import TauCeti.AlgebraicGeometry.Blowup.StrictTransform.Basic
 public import QPainleve.AlgebraicGeometry.Blowup.Isomorphism
 import QPainleve.AlgebraicGeometry.IdealSheaf.Restriction
 import TauCeti.AlgebraicGeometry.Blowup.ExceptionalDivisor
@@ -36,26 +37,6 @@ open CategoryTheory Limits TopologicalSpace
 universe u
 
 namespace AlgebraicGeometry.Scheme.IdealSheafData
-
-/-- The strict transform of a closed subscheme is obtained by restricting its total transform
-off the exceptional divisor and taking the scheme-theoretic image in the blowup. -/
-theorem ker_blowupMap_subschemeι_eq_map_comap {X : Scheme.{u}} (I J : X.IdealSheafData) :
-    let E := I.comap I.blowupToBase
-    let W : I.blowup.Opens := E.support.compl
-    let j := W.ι
-    (I.blowupMap J.subschemeι).ker = ((J.comap I.blowupToBase).comap j).map j := by
-  let E := I.comap I.blowupToBase
-  let W : I.blowup.Opens := E.support.compl
-  let f := pullback.snd J.subschemeι I.blowupToBase
-  have hW : f ⁻¹ᵁ W = (pullback.fst J.subschemeι I.blowupToBase ≫ J.subschemeι) ⁻¹ᵁ
-      I.support.compl := by
-    dsimp only [W, E]
-    rw [compl_support_comap, ← Scheme.Hom.comp_preimage, ← pullback.condition]
-  have hTotal : f.ker = J.comap I.blowupToBase := by
-    simpa [f] using (ker_eq_comap_of_isPullback J.subschemeι
-      (IsPullback.of_hasPullback J.subschemeι I.blowupToBase).flip)
-  rw [I.ker_blowupMap, ← hW, ← morphismRestrict_ι, Scheme.Hom.ker_comp]
-  rw [ker_eq_comap_of_isPullback f (isPullback_morphismRestrict f W), hTotal]
 
 /-- The strict transform is supported in the total transform of another closed
 subscheme exactly when its original support off the center is contained there. -/
@@ -257,31 +238,5 @@ theorem blowupToBase_comp_blowupLift (h : (I.comap i).IsEffectiveCartier) :
     (I.comap i).blowupToBase ≫ I.blowupLift i h = I.blowupMap i := by
   apply I.eq_blowupMap
   simp
-
-/-- A closed subscheme on which the center is Cartier embeds in the ambient blowup by the
-canonical lift. -/
-theorem isClosedImmersion_blowupLift [IsClosedImmersion i] (h : (I.comap i).IsEffectiveCartier) :
-    IsClosedImmersion (I.blowupLift i h) := by
-  have : IsIso (I.comap i).blowupToBase := (isIso_blowupToBase_iff (I.comap i)).mpr h
-  rw [← MorphismProperty.cancel_left_of_respectsIso @IsClosedImmersion (I.comap i).blowupToBase,
-    I.blowupToBase_comp_blowupLift i h]
-  infer_instance
-
-/-- When the inverse image of the center is Cartier, the lift has the ideal of the
-scheme-theoretic strict transform. -/
-theorem ker_blowupLift (h : (I.comap i).IsEffectiveCartier) :
-    (I.blowupLift i h).ker =
-      (Scheme.Opens.ι ((pullback.fst i I.blowupToBase ≫ i) ⁻¹ᵁ I.support.compl) ≫
-        pullback.snd i I.blowupToBase).ker := by
-  have : IsIso (I.comap i).blowupToBase := (isIso_blowupToBase_iff (I.comap i)).mpr h
-  rw [← Scheme.Hom.ker_comp_of_isIso (I.comap i).blowupToBase (I.blowupLift i h),
-    I.blowupToBase_comp_blowupLift i h, I.ker_blowupMap]
-
-/-- Restricting the exceptional ideal along the lift recovers the inverse image of the
-center on the original scheme. -/
-@[simp]
-theorem comap_blowupLift_exceptional (h : (I.comap i).IsEffectiveCartier) :
-    (I.comap I.blowupToBase).comap (I.blowupLift i h) = I.comap i := by
-  rw [← comap_comp, blowupLift_blowupToBase]
 
 end AlgebraicGeometry.Scheme.IdealSheafData

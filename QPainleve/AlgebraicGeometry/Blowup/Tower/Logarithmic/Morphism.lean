@@ -27,7 +27,9 @@ classifying the centers as smooth boundary points or nodes, as in
 
 public section
 
-open AlgebraicGeometry CategoryTheory QPainleve QPainleve.BlowupTower TauCeti.AlgebraicGeometry
+open AlgebraicGeometry CategoryTheory QPainleve
+open TauCeti.AlgebraicGeometry.BlowupTower
+open TauCeti.AlgebraicGeometry
 open Scheme.IdealSheafData
 
 universe u
@@ -44,7 +46,7 @@ variable {k : Type u} [Field k] {X Y : Scheme.{u}} [IsIntegral X]
   (hRam : letI := SmoothOfRelativeDimension.smooth 2 (X ↘ Spec (.of k))
     (ramificationIdealSheaf k f).IsEffectiveCartier)
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
 
 variable [PerfectField k] {Z : Scheme.{u}} {n : ℕ} {T : BlowupTower Y n Z}
 
@@ -94,7 +96,7 @@ theorem pullbackTopFormDivisor_eq_neg_iff (hT : IsClosedPointTower Y T)
   exact (QPainleve.pullbackTopFormDivisor_eq_neg_iff k f 2 hD ω hTotal hP hRam).trans
     (hT.comap_eq_mul_ramificationIdealSheaf_iff hRam e he)
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
 
 namespace AlgebraicGeometry.Scheme.Hom
 

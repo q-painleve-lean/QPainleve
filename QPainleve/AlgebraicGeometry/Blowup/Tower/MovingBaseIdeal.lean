@@ -7,13 +7,16 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Picard
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Colon
-public import TauCeti.AlgebraicGeometry.IdealSheaf.Stalk
+public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Stalk
+import TauCeti.AlgebraicGeometry.IdealSheaf.Stalk
 public import TauCeti.AlgebraicGeometry.Scheme.CodimensionOnePoint
 
 import Mathlib.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
 import QPainleve.AlgebraicGeometry.Blowup.Descent
 import QPainleve.AlgebraicGeometry.Blowup.Exceptional.Multiplicity
+import QPainleve.AlgebraicGeometry.Blowup.Integral
 import QPainleve.AlgebraicGeometry.Blowup.LinearSystem
+import QPainleve.AlgebraicGeometry.Blowup.Modification
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Dimension
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.IdealSheaf.Stalk
@@ -36,7 +39,9 @@ open LineBundleClass Scheme.IdealSheafData
 
 universe u
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable {X Y : Scheme.{u}} {n : ℕ} {T : BlowupTower X n Y}
 
@@ -130,14 +135,15 @@ private theorem isEffectiveCartier_removedBaseIdeal (hT : IsClosedPointTower X T
   induction hT with
   | nil => exact isEffectiveCartier_top X
   | @snoc d W S I hS p hp hI ih =>
-    let hlast := (nil (X := W)).snoc p hp hI
     let g := S.toBase ≫ f
     have : IsIntegral W := hS.isIntegral f
     have : IsNoetherian W := S.isNoetherian
     have : SmoothOfRelativeDimension 2 g := hS.smoothOfRelativeDimension f
-    have : IsIntegral I.blowup := hlast.isIntegral g
-    have : Surjective I.blowupToBase := by
-      simpa only [toBase_snoc, toBase_nil, Category.comp_id] using hlast.surjective g
+    have : Nontrivial W := g.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero
+    have hU : (I.support.compl : Set W).Nonempty :=
+      hI ▸ W.nonempty_compl_support_ker_fromSpecResidueField hp
+    have : IsIntegral I.blowup := I.isIntegral_blowup_of_nonempty_compl_support hU.to_subtype
+    have : IsModification I.blowupToBase := I.isModification_blowupToBase_of_closedPoint hp hI
     rw [removedBaseIdeal_snoc hS J p hp hI]
     exact TauCeti.isEffectiveCartier_mul (ih.comap_of_isDominant _)
       (TauCeti.isEffectiveCartier_pow I.isEffectiveCartier_comap_blowupToBase _)
@@ -208,13 +214,15 @@ private theorem picardHom_removedBaseIdeal (hT : IsClosedPointTower X T)
     let hE := TauCeti.isEffectiveCartier_pow I.isEffectiveCartier_comap_blowupToBase
       ((hS.movingBaseIdeal J).stalkOrder p).toNat
     let hF := hS.isEffectiveCartier_removedBaseIdeal f J
+    let g := S.toBase ≫ f
     have : IsIntegral W := hS.isIntegral f
     have : IsNoetherian W := S.isNoetherian
-    have : SmoothOfRelativeDimension 2 (S.toBase ≫ f) := hS.smoothOfRelativeDimension f
-    let hlast := (nil (X := W)).snoc p hp hI
-    have : IsIntegral I.blowup := hlast.isIntegral (S.toBase ≫ f)
-    have : Surjective I.blowupToBase := by
-      simpa only [toBase_snoc, toBase_nil, Category.comp_id] using hlast.surjective (S.toBase ≫ f)
+    have : SmoothOfRelativeDimension 2 g := hS.smoothOfRelativeDimension f
+    have : Nontrivial W := g.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero
+    have hU : (I.support.compl : Set W).Nonempty :=
+      hI ▸ W.nonempty_compl_support_ker_fromSpecResidueField hp
+    have : IsIntegral I.blowup := I.isIntegral_blowup_of_nonempty_compl_support hU.to_subtype
+    have : IsModification I.blowupToBase := I.isModification_blowupToBase_of_closedPoint hp hI
     let hP := hF.comap_of_isDominant I.blowupToBase
     rw [picardHom_snoc_apply_toMul]
     simp only [baseMultiplicities_snoc_castSucc]
@@ -239,4 +247,4 @@ theorem picardHom_movingBaseIdeal (hT : IsClosedPointTower X T) {J : X.IdealShea
   apply mk_toInvertibleSheaf_congr
   rw [hT.comap_eq_movingBaseIdeal_mul J, hT.movingBaseIdeal_eq_top f hmove hJ, top_mul]
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

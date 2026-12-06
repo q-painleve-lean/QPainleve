@@ -70,6 +70,7 @@ variable [IsIntegral X] [IsLocallyNoetherian X] [IsRegularLocalRing (X.presheaf.
 
 include hp hdim
 
+omit [IsIntegral X] in
 /-- A base ideal with no codimension-one support keeps that property after pullback and division
 by the exceptional power of its exact stalk order. -/
 theorem notMem_support_comap_blowupToBase_colon_exceptional_pow (J : X.IdealSheafData)
@@ -262,7 +263,8 @@ theorem classIntersectionNumber_pointBlowupTransform (D : S) :
   rw [toMul_weilToLineBundleClassHom_pointBlowupTransform]
   let a := (Scheme.CartierDivisor.weilToLineBundleClassHom X D.val).toMul
   simpa only [zpow_neg, zpow_natCast, inv_pow, inv_inv, neg_mul, mul_neg, neg_neg, pow_two]
-    using Chow.classIntersectionNumber_pointBlowup p k hp a a (-(m : ℤ)) (-(m : ℤ)) hproj
+    using Chow.classIntersectionNumber_pointBlowup_of_projective_blowup p k hp a a
+      (-(m : ℤ)) (-(m : ℤ)) hproj
 
 /-- At a base point the transformed system has strictly smaller self-intersection. -/
 theorem classIntersectionNumber_pointBlowupTransform_lt (D : S)

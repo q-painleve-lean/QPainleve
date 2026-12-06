@@ -35,7 +35,8 @@ The construction uses Castelnuovo contraction, as in the
 
 public section
 
-open AlgebraicGeometry CategoryTheory TopologicalSpace QPainleve QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory TopologicalSpace QPainleve
+open TauCeti.AlgebraicGeometry.BlowupTower
 open TauCeti.AlgebraicGeometry
 open Scheme.IdealSheafData
 open TauCeti.AlgebraicGeometry.LineBundleClass

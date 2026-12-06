@@ -41,7 +41,9 @@ open TauCeti.AlgebraicGeometry LineBundleClass Scheme.IdealSheafData
 
 universe u
 
-namespace QPainleve.BlowupTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower
+
+open QPainleve
 
 variable {D X Y : Scheme.{u}} {i : D ⟶ X} {n : ℕ}
 
@@ -96,7 +98,7 @@ private theorem WithBoundary.exists_exceptional_at (T : WithBoundary i n Y)
   let : K.blowup.Over (Spec (.of k)) := ⟨K.blowupToBase ≫ f⟩
   have hproj : K.blowup.IsProjectiveOver k := K.isProjectiveOver_blowup_of_isNoetherianRing k
   simpa [P, blowupExceptionalClass_def, Chow.classIntersectionNumber_one_left] using
-    Chow.classIntersectionNumber_pointBlowup (T.boundaryι p) k hp' 1 1 1 1 hproj
+    Chow.classIntersectionNumber_pointBlowup_of_isAlgClosed (T.boundaryι p) k hp' 1 1 1 1
 
 private theorem WithBoundary.strictTransform_curve (T : WithBoundary i n Y)
     [Y.Over (Spec (.of k))] [Y.IsProjectiveOver k] [IsIntegral Y]
@@ -157,9 +159,8 @@ private theorem WithBoundary.strictTransform_curve (T : WithBoundary i n Y)
   have : Smooth f := SmoothOfRelativeDimension.smooth 2 f
   have : IsRegular Y := IsRegular.of_smooth f
   have hd := ((smoothOfRelativeDimension_iff_ringKrullDim_stalk_eq f 2).mp inferInstance).2 _ hp'
-  have he := hC.totalTransform_eq_strictTransform_mul_pow_closedPoint hp' hd
+  have he := (hC.comap_blowupToBase_eq_pow_mul_ker_blowupMap_of_isClosed hp').trans (mul_comm _ _)
   rw [← Y.ker_fromSpecResidueField_eq_vanishingIdeal, ← hI] at he
-  dsimp only at he
   rw [← hker] at he
   have hre := congrArg (fun F ↦ F.comap (T.snoc J hpC).boundaryι) he.symm
   simp only [comap_mul, comap_pow] at hre
@@ -331,4 +332,4 @@ theorem exists_internal_minus_two_curve_of_repeated_center
     simpa only [support_comap, Closeds.coe_preimage, Set.mem_preimage] using hCmem
   simp [hrest] at hy
 
-end QPainleve.BlowupTower
+end TauCeti.AlgebraicGeometry.BlowupTower

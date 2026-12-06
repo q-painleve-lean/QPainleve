@@ -23,7 +23,9 @@ open LineBundleClass
 
 universe u
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable {X Y : Scheme.{u}} {n : ℕ} {T : BlowupTower X n Y}
   (k : Type u) [Field k] [PerfectField k] [X.Over (Spec (.of k))]
@@ -72,4 +74,4 @@ theorem mk_canonicalBundle_picardHom (hT : IsClosedPointTower X T)
       (T.picardHom (Additive.ofMul (mk (canonicalBundle k X 2)), fun _ ↦ 1)).toMul :=
   mk_canonicalBundle_picardHom_aux k hT (Y ↘ S) (comp_over T.toBase S).symm inferInstance
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

@@ -63,12 +63,15 @@ theorem exists_effectiveWeilDivisor_iff_classIntersectionNumber_pos_of_isAmple
   have hX := topologicalKrullDim_eq_of_smoothOfRelativeDimension f (n := 2)
   constructor
   · rintro ⟨E, hE, rfl⟩
-    refine classIntersectionNumber_weilToLineBundleClassHom_pos_of_isAmple k hX hh hE ?_
+    rw [classIntersectionNumber_comm]
+    refine classIntersectionNumber_weilToLineBundleClassHom_pos_of_isAmple k hX hE ?_ hh
     rintro rfl
     simp [classIntersectionNumber_one_right] at hsq
   · intro hpos
     have hnef : h.IsNef k f := (isNef_iff_classIntersectionNumber_nonneg k hX h).mpr
-      fun p ↦ (classIntersectionNumber_primeDivisorClass_pos_of_isAmple k hX hh p).le
+      fun p ↦ by
+        simpa only [classIntersectionNumber_comm] using
+          (classIntersectionNumber_primeDivisorClass_pos_of_isAmple k hX p hh).le
     have hKinv : 0 ≤ B h K⁻¹ := hK ▸
       classIntersectionNumber_nonneg_of_isNef_of_isEffectiveCartier k hX hnef hD
     have hKpair := (classIntersectionForm k hX.le (Additive.ofMul h)).map_neg

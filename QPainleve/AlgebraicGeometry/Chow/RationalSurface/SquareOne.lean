@@ -140,7 +140,7 @@ private theorem nef_and_canonicalDegree_of_square_one
       · rw [he, hp, hsq]
         decide
       · rw [← hp]
-        exact Chow.classIntersectionNumber_primeDivisorClass_nonneg_of_ne k hX (Ne.symm he)
+        exact Chow.classIntersectionNumber_primeDivisorClass_nonneg_of_ne k hX.le (Ne.symm he)
   have hg : I.subscheme.genus k = 0 :=
     Scheme.genus_eq_zero_iff_exists_iso_projectiveLine.mpr ⟨e, inferInstance⟩
   have hcan := I.subschemeι.two_mul_genus_sub_two_eq_intersection_of_isRationalOver k

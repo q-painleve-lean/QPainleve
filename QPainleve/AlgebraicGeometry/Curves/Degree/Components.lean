@@ -5,7 +5,11 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Curves.Degree.Criterion
+public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Ample
+
+public import QPainleve.AlgebraicGeometry.Curves.Degree.Ample
+public import TauCeti.AlgebraicGeometry.Curves.Degree.Criterion
+public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Over
 
 import Mathlib.AlgebraicGeometry.Artinian
@@ -31,44 +35,6 @@ open TauCeti.AlgebraicGeometry
 
 universe u
 
-namespace TauCeti.AlgebraicGeometry.LineBundleClass
-
-variable {k : Type u} [Field k] {X : Scheme.{u}} [X.Over (Spec (.of k))]
-
-/-- On a projective scheme of dimension at most one, a line bundle is ample exactly when
-it has positive degree on each integral closed curve. -/
-theorem isAmple_iff_intersectionNumber_pos_of_dim_le_one [X.IsProjectiveOver k]
-    (a : LineBundleClass X) (hX : topologicalKrullDim X ≤ 1) :
-    a.IsAmple ↔ ∀ {C : Scheme.{u}} [C.Over (Spec (.of k))] [C.IsCurveOver k]
-      (i : C ⟶ X) [IsClosedImmersion i], C ↘ Spec (.of k) = i ≫ X ↘ Spec (.of k) →
-        0 < intersectionNumber k i a := by
-  refine ⟨fun ha _ _ _ i _ _ ↦ ha.intersectionNumber_pos i, fun ha ↦ ?_⟩
-  apply (isAmple_iff_restrict_irreducibleComponents (R := k) a).mpr
-  intro Z
-  let J := Scheme.IdealSheafData.vanishingIdeal
-    (⟨Z.val, isClosed_of_mem_irreducibleComponents _ Z.property⟩ : Closeds X)
-  have hdim : topologicalKrullDim J.subscheme ≤ 1 :=
-    J.subschemeι.isEmbedding.isInducing.topologicalKrullDim_le.trans hX
-  have : J.subscheme.IsProjectiveOver k :=
-    Scheme.IsProjectiveOver.of_isClosedImmersion k J.subschemeι
-  by_cases hZ : 1 ≤ topologicalKrullDim J.subscheme
-  · have : IsIntegral J.subscheme :=
-      Scheme.IdealSheafData.isIntegral_subscheme_vanishingIdeal Z.property.1
-    have : J.subscheme.IsCurveOver k := ⟨hdim.antisymm hZ⟩
-    apply (isAmple_iff_eulerDegree_pos (k := k) (pullback J.subschemeι a)).mpr
-    rw [← intersectionNumber_def]
-    exact ha J.subschemeι (J.over_eq_subschemeι_comp (S := Spec (.of k)))
-  · have hzero : topologicalKrullDim J.subscheme ≤ 0 := Order.le_of_lt_succ (lt_of_not_ge hZ)
-    have : IsLocallyNoetherian J.subscheme :=
-      LocallyOfFiniteType.isLocallyNoetherian (J.subscheme ↘ Spec (.of k))
-    have : IsLocallyArtinian J.subscheme := .of_topologicalKrullDim_le_zero hzero
-    have : CompactSpace J.subscheme :=
-      QuasiCompact.compactSpace_of_compactSpace (J.subscheme ↘ Spec (.of k))
-    have : Finite J.subscheme := finite_of_compact_of_discrete
-    exact isAmple_of_isAffine _
-
-end TauCeti.AlgebraicGeometry.LineBundleClass
-
 namespace AlgebraicGeometry.Scheme.IdealSheafData.IsEffectiveCartier
 
 /-- A class positive on every integral closed curve of a projective scheme of dimension at
@@ -81,14 +47,9 @@ theorem isAmple_pullback_of_intersectionNumber_pos
       (i : C ⟶ X) [IsClosedImmersion i], C ↘ Spec (.of k) = i ≫ X ↘ Spec (.of k) →
         0 < LineBundleClass.intersectionNumber k i a) :
     (LineBundleClass.pullback I.subschemeι a).IsAmple := by
-  have : I.subscheme.IsProjectiveOver k :=
-    Scheme.IsProjectiveOver.of_isClosedImmersion k I.subschemeι
-  have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian (X ↘ Spec (.of k))
-  apply (LineBundleClass.isAmple_iff_intersectionNumber_pos_of_dim_le_one (k := k)
-    (LineBundleClass.pullback I.subschemeι a) (hI.topologicalKrullDim_subscheme_le (d := 1) hX)).mpr
-  intro C _ _ i _ hi
-  rw [LineBundleClass.intersectionNumber_pullback]
-  exact ha (i ≫ I.subschemeι) (by
-    simpa only [Category.assoc, ← I.over_eq_subschemeι_comp] using hi)
+  refine hI.isAmple_pullback_subschemeι_of_intersectionNumber_pos (k := k) hX a ?_
+  intro C _ _ _ i _ hi hdim
+  have : C.IsCurveOver k := ⟨hdim⟩
+  exact ha i hi
 
 end AlgebraicGeometry.Scheme.IdealSheafData.IsEffectiveCartier

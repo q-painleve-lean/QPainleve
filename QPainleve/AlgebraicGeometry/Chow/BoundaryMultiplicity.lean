@@ -59,8 +59,6 @@ private theorem intersection_mulVec_eq_zero (hX : topologicalKrullDim X = 2)
   simpa only [Matrix.mulVec, dotProduct, Pi.zero_apply, primeIntersectionMatrix_apply, mul_comm]
     using hp
 
-variable [Infinite k]
-
 private theorem intersection_connected (hX : topologicalKrullDim X = 2)
     (D : SchemeWeilDivisor X) (hD : 0 ≤ D)
     (hconnected : IsPreconnected ((D.idealSheaf hD).support : Set X))
@@ -106,7 +104,7 @@ private theorem mul_eq_mul_of_intersection_mulVec_eq_zero
       classIntersectionNumber_comm (k := k) (primeClass (b : CodimensionOnePoint X))]
   have hnonneg (a b : D.support) (hab : a ≠ b) : 0 ≤ A a b := by
     simpa only [A, primeIntersectionMatrix_apply] using
-      classIntersectionNumber_primeDivisorClass_nonneg_of_ne k hX (fun h ↦ hab (Subtype.ext h))
+      classIntersectionNumber_primeDivisorClass_nonneg_of_ne k hX.le (fun h ↦ hab (Subtype.ext h))
   have hconn (a b : D.support) : Relation.ReflTransGen (fun i j ↦ i ≠ j ∧ 0 < A i j) a b := by
     simpa only [A, primeIntersectionMatrix_apply] using
       intersection_connected k hX D hD hconnected a b

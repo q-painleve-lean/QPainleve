@@ -47,18 +47,6 @@ theorem Ray.primitiveGenerator_def (ρ : Φ.Ray) :
         (Ray.toToricRay Φ ρ ρ.toCone le_rfl) :=
   (ρ.primitiveGenerator_toToricRay ρ.toCone le_rfl).symm
 
-/-- A fan ray is the cone spanned by its primitive generator. -/
-theorem Ray.toCone_eq_hull_primitiveGenerator (ρ : Φ.Ray) :
-    ρ.toCone.val = PointedCone.hull ℝ {i (Ray.primitiveGenerator ρ)} := by
-  classical
-  let r := ρ.toToricRay Φ ρ.toCone le_rfl
-  have hr : r.toPointedCone = ρ.toCone.val := Ray.toPointedCone_toToricRay Φ ρ ρ.toCone le_rfl
-  have hp : IsPrimitiveGenerator i r ρ.primitiveGenerator :=
-    ρ.isPrimitiveGenerator_primitiveGenerator ρ.toCone le_rfl
-  rw [← hr]
-  exact r.eq_hull_singleton ((Φ.isToricCone ρ.toCone.property).salient.anti r.val.isFaceOf.le)
-    hp.mem ((map_ne_zero_iff _ Φ.lattice.injective).mpr hp.ne_zero)
-
 /-- The canonical primitive generator, using the toric ray of the ray cone itself. -/
 theorem Ray.isPrimitiveGenerator (ρ : Φ.Ray) :
     IsPrimitiveGenerator i (ρ.toToricRay Φ ρ.toCone le_rfl) ρ.primitiveGenerator :=

@@ -5,6 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import TauCeti.AlgebraicGeometry.Blowup.Tower.Basic
+
 public import QPainleve.AlgebraicGeometry.Blowup.Exceptional.Class
 import TauCeti.AlgebraicGeometry.Noetherian
 
@@ -30,16 +32,13 @@ universe u
 
 namespace QPainleve
 
-/-- An ordered sequence of `n` native blowups from the final scheme to the fixed base `X`.
-Each center is an ideal sheaf on the scheme produced by the preceding stages. -/
-inductive BlowupTower (X : Scheme.{u}) : ℕ → Scheme.{u} → Type (u + 1)
-  /-- The empty tower on the base scheme. -/
-  | nil : BlowupTower X 0 X
-  /-- Blow up a center on the current final scheme. -/
-  | snoc {n : ℕ} {Y : Scheme.{u}} (T : BlowupTower X n Y) (I : Y.IdealSheafData) :
-      BlowupTower X (n + 1) I.blowup
+export TauCeti.AlgebraicGeometry (BlowupTower)
 
-namespace BlowupTower
+end QPainleve
+
+namespace TauCeti.AlgebraicGeometry.BlowupTower
+
+open QPainleve
 
 variable {X Y Z X' Y' Z' : Scheme.{u}} {m n : ℕ}
 
@@ -51,17 +50,26 @@ theorem isNoetherian (T : BlowupTower X n Y) [IsNoetherian X] : IsNoetherian Y :
     have := ih
     exact isNoetherian_of_finiteType I.blowupToBase
 
-/-- The composite projection from the final scheme to the base of the tower. -/
-def toBase : {n : ℕ} → {Y : Scheme.{u}} → BlowupTower X n Y → (Y ⟶ X)
-  | _, _, .nil => 𝟙 X
-  | _, _, .snoc T I => I.blowupToBase ≫ T.toBase
+/-- The union in the base of the images of the successive center supports. -/
+noncomputable def projectedCenterSupports {X : Scheme.{u}} :
+    {n : ℕ} → {Y : Scheme.{u}} → BlowupTower X n Y → Set X
+  | _, _, .nil => ∅
+  | _, _, .snoc U I => U.projectedCenterSupports ∪ U.toBase '' (I.support : Set _)
+termination_by structural _ _ T => T
 
+/-- The empty tower has no projected center supports. -/
 @[simp]
-theorem toBase_nil : (nil (X := X)).toBase = 𝟙 X := (rfl)
+theorem projectedCenterSupports_nil (X : Scheme.{u}) :
+    (BlowupTower.nil (X := X)).projectedCenterSupports = ∅ := by
+  rw [projectedCenterSupports]
 
+/-- Appending a blowup adds the image of its center support under the preceding tower. -/
 @[simp]
-theorem toBase_snoc (T : BlowupTower X n Y) (I : Y.IdealSheafData) :
-    (T.snoc I).toBase = I.blowupToBase ≫ T.toBase := (rfl)
+theorem projectedCenterSupports_snoc {X Y : Scheme.{u}} {n : ℕ} (T : BlowupTower X n Y)
+    (I : Y.IdealSheafData) :
+    (T.snoc I).projectedCenterSupports =
+      T.projectedCenterSupports ∪ T.toBase '' (I.support : Set Y) := by
+  rw [projectedCenterSupports]
 
 /-- The isomorphism between transported tower tops commutes with their structure maps. -/
 theorem transported_tower_hom_comp {S : Scheme.{u}} [X.Over S] [X'.Over S]
@@ -73,36 +81,18 @@ theorem transported_tower_hom_comp {S : Scheme.{u}} [X.Over S] [X'.Over S]
   rw [hT]
   simp only [Category.assoc, comp_over k.inv S]
 
-/-- The projection of a blowup tower over a locally Noetherian scheme is proper. -/
-theorem isProper_toBase (T : BlowupTower X n Y) [IsLocallyNoetherian X] :
-    IsProper T.toBase := by
-  induction T with
-  | nil => simpa only [toBase_nil] using (inferInstance : IsProper (𝟙 X))
-  | snoc U I ih =>
-    have := LocallyOfFiniteType.isLocallyNoetherian U.toBase
-    rw [toBase_snoc]
-    infer_instance
-
-/-- Concatenate two towers by performing the blowups of the second after those of the first. -/
-def append (T : BlowupTower X m Y) :
-    {n : ℕ} → {Z : Scheme.{u}} → BlowupTower Y n Z → BlowupTower X (m + n) Z
-  | _, _, .nil => T
-  | _, _, .snoc U I => (T.append U).snoc I
-
+/-- Concatenation adds the images of the tail's projected center supports under the
+prefix projection to those of the prefix. -/
 @[simp]
-theorem append_nil (T : BlowupTower X n Y) : T.append nil = T := (rfl)
-
-@[simp]
-theorem append_snoc (T : BlowupTower X m Y) (U : BlowupTower Y n Z) (I : Z.IdealSheafData) :
-    T.append (U.snoc I) = (T.append U).snoc I := (rfl)
-
-/-- The projection of the concatenated tower is the composite of its two projections. -/
-@[simp]
-theorem toBase_append (T : BlowupTower X m Y) (U : BlowupTower Y n Z) :
-    (T.append U).toBase = U.toBase ≫ T.toBase := by
+theorem projectedCenterSupports_append (T : BlowupTower X m Y) (U : BlowupTower Y n Z) :
+    (T.append U).projectedCenterSupports =
+      T.projectedCenterSupports ∪ T.toBase '' U.projectedCenterSupports := by
   induction U with
   | nil => simp
-  | snoc U I ih => simp [ih, Category.assoc]
+  | snoc U I ih =>
+    rw [append_snoc, projectedCenterSupports_snoc, projectedCenterSupports_snoc, ih,
+      toBase_append, Set.image_union, Set.image_image, Set.union_assoc]
+    rfl
 
 /-- The class of the exceptional divisor of a stage, pulled back to the final scheme. The
 stage order numbers the first blowup by zero. The inverse of the exceptional ideal's line
@@ -359,5 +349,4 @@ theorem exists_isLift (T : BlowupTower X' n Y') (e : X ≅ X') :
   let p := T.transport e.symm
   ⟨p.top, p.tower, p.iso.symm, p.isLift.symm⟩
 
-end BlowupTower
-end QPainleve
+end TauCeti.AlgebraicGeometry.BlowupTower

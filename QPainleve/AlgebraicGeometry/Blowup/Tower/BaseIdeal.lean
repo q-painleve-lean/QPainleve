@@ -8,13 +8,14 @@ module
 public import QPainleve.AlgebraicGeometry.Blowup.Intersection
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Point
 public import QPainleve.AlgebraicGeometry.WeilDivisor.LinearSystem.BaseIdeal
+import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.Blowup.Exceptional.Multiplicity
 import QPainleve.AlgebraicGeometry.Blowup.LinearSystem
 import QPainleve.AlgebraicGeometry.Blowup.Projective.Global
 import QPainleve.AlgebraicGeometry.CartierDivisor.Support
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.Morphisms.Smooth.Factorial
-import QPainleve.AlgebraicGeometry.WeilDivisor.LinearSystem.CartierLocus
+import TauCeti.AlgebraicGeometry.WeilDivisor.Scheme.BaseIdeal
 import QPainleve.AlgebraicGeometry.WeilDivisor.LinearSystem.Intersection
 import TauCeti.AlgebraicGeometry.Blowup.Restriction
 import TauCeti.AlgebraicGeometry.IdealSheaf.Comap
@@ -40,7 +41,7 @@ public section
 
 open AlgebraicGeometry CategoryTheory TopologicalSpace
 open AlgebraicGeometry.Scheme.IdealSheafData
-open QPainleve QPainleve.BlowupTower
+open QPainleve TauCeti.AlgebraicGeometry.BlowupTower
 
 universe u
 
@@ -141,7 +142,8 @@ private theorem exists_isClosedPointTower_of_moving_bound (bound : ℕ)
       simp only [toBase_append, first, toBase_snoc, toBase_nil, Category.comp_id]
     refine ⟨1 + n, Z, first.append T, hfirst.append hT, by omega, ?_, ?_⟩
     · rw [hπ, comap_comp, hfactor, comap_mul]
-      have : Surjective T.toBase := hT.surjective (Y ↘ Spec (.of k))
+      have : Surjective T.toBase := hT.surjective
+        ((Y ↘ Spec (.of k)).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
       have : IsIntegral Z := hT.isIntegral (Y ↘ Spec (.of k))
       exact isEffectiveCartier_mul hcartier (hE.comap_of_isDominant T.toBase)
     · intro U hU
@@ -173,35 +175,36 @@ base ideal is effective Cartier there. Its length is bounded by the moving self-
 theorem exists_isClosedPointTower_principalizing_baseIdeal
     {S : Set (SchemeWeilDivisor X)} {a : LineBundleClass X}
     (hS : ∀ D ∈ S, 0 ≤ D) (hne : S.Nonempty) (hclass : ∀ D ∈ S, cl[X, D] = a) :
-    let b := a / cl[X, WeilDivisor.fixedPart S hne hS]
+    let b := a / cl[X, WeilDivisor.fixedPart S hS]
     ∃ (n : ℕ) (Y : Scheme.{u}) (T : BlowupTower X n Y),
       IsClosedPointTower X T ∧ (n : ℤ) ≤ sq[X, b] ∧
         ((baseIdeal S hS).comap T.toBase).IsEffectiveCartier ∧
         ∀ U : X.Opens, IsIso (T.toBase ∣_ U) ↔
           ((baseIdeal S hS).comap U.ι).IsEffectiveCartier := by
   dsimp only
-  let F : SchemeWeilDivisor X := WeilDivisor.fixedPart S hne hS
+  let F : SchemeWeilDivisor X := WeilDivisor.fixedPart S hS
   let b := a / cl[X, F]
-  have hclass' : ∀ D ∈ WeilDivisor.movingPart S hne hS, cl[X, D] = b := by
+  have hclass' : ∀ D ∈ WeilDivisor.movingPart S hS, cl[X, D] = b := by
     intro D hD
     apply eq_div_iff_mul_eq'.mpr
     simpa only [← toMul_add, ← map_add] using hclass (D + F)
-      ((WeilDivisor.mem_movingPart_iff hne hS).mp hD)
+      ((WeilDivisor.mem_movingPart_iff hS).mp hD)
   have hX := topologicalKrullDim_eq_of_smoothOfRelativeDimension (X ↘ Spec (.of k)) (n := 2)
   have hnonneg := Chow.classIntersectionNumber_movingPart_self_nonneg k hX hS hne hclass
   have hcast : ((sq[X, b]).toNat : ℤ) = sq[X, b] := Int.toNat_of_nonneg hnonneg
   obtain ⟨n, Y, T, hT, hn, hM, hrestrict⟩ :=
     exists_isClosedPointTower_of_moving_bound k (sq[X, b]).toNat
-      (fun _ ↦ WeilDivisor.nonneg_of_mem_movingPart hne hS)
-      (WeilDivisor.movingPart_nonempty hne hS) hclass'
+      (fun _ ↦ WeilDivisor.nonneg_of_mem_movingPart hS)
+      ((WeilDivisor.movingPart_nonempty_iff hS).2 hne) hclass'
       (notMem_support_baseIdeal_movingPart hS hne) hcast.ge
   have hlength : (n : ℤ) ≤ sq[X, b] := hcast ▸ (Int.ofNat_le.mpr hn)
-  have : Surjective T.toBase := hT.surjective (X ↘ Spec (.of k))
+  have : Surjective T.toBase := hT.surjective
+    ((X ↘ Spec (.of k)).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
   have : IsIntegral Y := hT.isIntegral (X ↘ Spec (.of k))
   have hcartier : ((baseIdeal S hS).comap T.toBase).IsEffectiveCartier := by
-    rw [baseIdeal_eq_mul_movingPart hS hne, comap_mul]
+    rw [baseIdeal_eq_mul_baseIdeal_movingPart hS, comap_mul]
     exact isEffectiveCartier_mul
-      ((isEffectiveCartier_idealSheaf F (WeilDivisor.fixedPart_nonneg hne hS)).comap_of_isDominant
+      ((isEffectiveCartier_idealSheaf F (WeilDivisor.fixedPart_nonneg hS)).comap_of_isDominant
         T.toBase) hM
   refine ⟨n, Y, T, hT, hlength, hcartier, fun U ↦ ⟨?_, ?_⟩⟩
   · intro hU
@@ -250,10 +253,10 @@ theorem exists_isClosedPointTower_principalizing_iSup_zeroIdeal
     dsimp only [D]
     rw [Scheme.CartierDivisor.weilToLineBundleClassHom_toWeilDivisor, toMul_ofMul,
       toLineBundleClass_zeroDivisor]
-  have hsum : baseIdeal (Set.range D) hS = ⨆ i, L.zeroIdeal (s i) := by
+  have hsum : SchemeWeilDivisor.baseIdeal (Set.range D) hS = ⨆ i, L.zeroIdeal (s i) := by
     refine (baseIdeal_range_toWeilDivisor_zeroDivisor L (fun i : {i // s i ≠ 0} ↦ s i)
       (fun i ↦ i.property)).trans ?_
-    simpa only [iSup_subtype, ne_eq, zeroIdeal_eq_bot_iff] using
+    simpa only [iSup_subtype, ne_eq, zeroIdealSheaf_eq_bot_iff] using
       iSup_ne_bot_subtype (fun i ↦ L.zeroIdeal (s i))
   obtain ⟨n, Y, T, hT, _, hI, hrestrict⟩ :=
     exists_isClosedPointTower_principalizing_baseIdeal k hS hne hclass

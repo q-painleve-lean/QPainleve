@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Chow.Signature
-public import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef
+public import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef.Basic
 public import QPainleve.AlgebraicGeometry.Morphisms.Smooth.Factorial
 public import QPainleve.Topology.Algebra.QuadraticForm.PositiveCone
 public import TauCeti.AlgebraicGeometry.LineBundle.Ample
@@ -39,7 +39,7 @@ namespace TauCeti.AlgebraicGeometry.Chow
 
 universe u
 
-variable (k : Type u) [Field k] [Infinite k] {X : Scheme.{u}}
+variable (k : Type u) [Field k] {X : Scheme.{u}}
   [X.Over (Spec (.of k))] [X.IsProjectiveOver k] [IsIntegral X]
   [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]
 
@@ -51,7 +51,6 @@ local notation "ι" => (fun a : LineBundleClass X ↦ (1 : ℝ) ⊗ₜ[ℤ] Addi
 local notation "C(" h ")" => connectedComponentIn (Set.ofPred (fun x : V(X) ↦ 0 < Q x)) (ι h)
 local notation "f" => (X ↘ Spec (CommRingCat.of k))
 
-omit [Infinite k] in
 /-- A real Picard class which pairs nonnegatively with every prime divisor also
 pairs nonnegatively with every ample class. -/
 theorem realIntersectionBilinForm_nonneg_of_isAmple {d : V(X)} {h : LineBundleClass X}

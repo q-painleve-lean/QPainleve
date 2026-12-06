@@ -96,7 +96,7 @@ private theorem exists_iso_exceptional_trace_bundle
   refine ⟨e, he, ⟨(eqToIso (InvertibleSheaf.pullback_obj_obj _ _)).symm ≪≫
     a ≪≫ (projectiveLine.relativeDifferentialsIsoTwistingSheaf k).symm⟩⟩
 
-variable [Infinite k] [X.IsProjectiveOver k]
+variable [X.IsProjectiveOver k]
 
 private theorem isPerfPair_exceptionalRestrictionTrace
     (hrat : IsIso (X.fromSpecResidueField p ≫ X ↘ S)) :

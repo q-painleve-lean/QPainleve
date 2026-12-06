@@ -29,7 +29,9 @@ open AlgebraicGeometry CategoryTheory TauCeti.AlgebraicGeometry LineBundleClass
 
 universe u
 
-namespace QPainleve.BlowupTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower
+
+open QPainleve
 
 variable {D X : Scheme.{u}} (i : D ⟶ X) [IsClosedImmersion i] {n : ℕ}
   (J : Fin n → {I : D.IdealSheafData // I.IsEffectiveCartier})
@@ -91,4 +93,4 @@ theorem pullback_picardHom_alongBoundary_div
   simp only [pullback_picardHom_alongBoundary, mul_div_mul_left_eq_div, div_zpow,
     Finset.prod_div_distrib]
 
-end QPainleve.BlowupTower
+end TauCeti.AlgebraicGeometry.BlowupTower

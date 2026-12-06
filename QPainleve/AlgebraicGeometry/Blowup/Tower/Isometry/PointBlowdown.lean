@@ -27,7 +27,9 @@ open LineBundleClass LinearMap.BilinForm
 
 universe u
 
-namespace QPainleve.BlowupTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower
+
+open QPainleve
 
 local notation "S(" k ")" => Spec (CommRingCat.of k)
 local notation "g(" k ", " X ")" => (X ↘ S(k))
@@ -69,8 +71,8 @@ theorem existsUnique_picardIsometry_of_pointBlowdowns {p : X} {q : Z}
   let : (I(q)).blowup.Over S(k) := ⟨U.toBase ≫ g(k, Z)⟩
   let : (I(p)).blowup.IsProjectiveOver k := T.isProjectiveOver k
   let : (I(q)).blowup.IsProjectiveOver k := U.isProjectiveOver k
-  let : IsIntegral (I(p)).blowup := hT.isIntegral g(k, X)
-  let : IsIntegral (I(q)).blowup := hU.isIntegral g(k, Z)
+  let : IsIntegral (I(p)).blowup := hT.isIntegral (g(k, X))
+  let : IsIntegral (I(q)).blowup := hU.isIntegral (g(k, Z))
   let : SmoothOfRelativeDimension 2 g(k, (I(p)).blowup) := hT.smoothOfRelativeDimension g(k, X)
   let : SmoothOfRelativeDimension 2 g(k, (I(q)).blowup) := hU.smoothOfRelativeDimension g(k, Z)
   let : a.hom.IsOver S(k) := ⟨by
@@ -110,4 +112,4 @@ theorem existsUnique_picardIsometry_of_pointBlowdowns {p : X} {q : Z}
   simpa only [pullbackEquiv_apply, pullback_comp, hUb, toMul_ofMul] using
     congrArg Additive.toMul ((he₁ c).symm.trans (hpull c))
 
-end QPainleve.BlowupTower
+end TauCeti.AlgebraicGeometry.BlowupTower

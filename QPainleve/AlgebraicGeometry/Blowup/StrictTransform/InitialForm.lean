@@ -133,15 +133,16 @@ transform annihilates the symbol of the local equation. In the degree of the
 equation's order, this is its initial form on the exceptional divisor. -/
 theorem preimage_support_ker_blowupMap_subset_compl_basicOpen_initialForm
     (hD : D.ideal U = Ideal.span {f}) (hf : f ∈ J ^ n) :
-    (QPainleve.affineBlowupAssociatedGradedι J ≫ ι) ⁻¹'
+    (TauCeti.AlgebraicGeometry.affineBlowupAssociatedGradedι J ≫ ι) ⁻¹'
         ((I.blowupMap D.subschemeι).ker.support : Set I.blowup) ⊆
       (Proj.basicOpen (Ideal.AssociatedGraded.grade J)
         (Ideal.AssociatedGraded.mk J n ⟨f, hf⟩) : Set _)ᶜ := by
   have h := I.preimage_support_ker_blowupMap_subset_compl_basicOpen_monomial D U hD hf
   intro z hz
-  have hm : QPainleve.affineBlowupAssociatedGradedι J z ∉ Proj.basicOpen (grade J)
+  have hm : TauCeti.AlgebraicGeometry.affineBlowupAssociatedGradedι J z ∉ Proj.basicOpen (grade J)
       (⟨Polynomial.monomial n f, monomial_mem.mpr hf⟩ : _root_.reesAlgebra J) := h hz
-  rw [← Scheme.Hom.mem_preimage, QPainleve.affineBlowupAssociatedGradedι_preimage_basicOpen,
+  rw [← Scheme.Hom.mem_preimage,
+    TauCeti.AlgebraicGeometry.affineBlowupAssociatedGradedι_preimage_basicOpen,
     toAssociatedGraded_monomial] at hm
   exact hm
 

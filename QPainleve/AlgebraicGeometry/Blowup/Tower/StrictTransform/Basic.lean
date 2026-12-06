@@ -10,6 +10,7 @@ public import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Residual
 public import QPainleve.AlgebraicGeometry.Morphisms.Smooth.Factorial
 public import TauCeti.AlgebraicGeometry.CartierDivisor.Excision
 
+import QPainleve.Data.Fin.Finset
 import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Reduced
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Stalk
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
@@ -30,9 +31,11 @@ public noncomputable section
 open AlgebraicGeometry CategoryTheory TopologicalSpace TauCeti.AlgebraicGeometry
 open Scheme.IdealSheafData.IsEffectiveCartier (toInvertibleSheaf)
 
-universe u
+universe u v
 
-namespace QPainleve.BlowupTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower
+
+open QPainleve
 
 variable {X Y : Scheme.{u}} {n : ℕ}
 
@@ -79,6 +82,31 @@ def strictTransformCoefficients (D : X.IdealSheafData) :
   | _, _, .snoc T I, h =>
     Fin.lastCases (-(ENat.toNat ((T.strictTransform D).stalkOrder (lastCenter h).val) : ℤ))
       (strictTransformCoefficients D (snoc_iff.mp h).1)
+
+open Classical in
+/-- The indices at which the ideal sheaf has a nonzero strict-transform coefficient. -/
+def strictTransformCenterIndices (hT : IsClosedPointTower X T) (C : X.IdealSheafData) :
+    Finset (Fin n) :=
+  Finset.univ.filter fun j ↦ hT.strictTransformCoefficients C j ≠ 0
+
+@[simp]
+theorem mem_strictTransformCenterIndices (hT : IsClosedPointTower X T)
+    (C : X.IdealSheafData) (j : Fin n) :
+    j ∈ hT.strictTransformCenterIndices C ↔ hT.strictTransformCoefficients C j ≠ 0 := by
+  classical
+  simp [strictTransformCenterIndices]
+
+/-- A coefficient tuple pulled back along an index map selects exactly the
+preimage of the original nonzero coefficients. -/
+theorem strictTransformCenterIndices_of_coefficients_eq_comp {X' Y' : Scheme.{v}} {m : ℕ}
+    {U : BlowupTower X' m Y'} (hU : IsClosedPointTower X' U) (hT : IsClosedPointTower X T)
+    (D : X'.IdealSheafData) (C : X.IdealSheafData) (f : Fin m → Fin n)
+    (hc : hU.strictTransformCoefficients D = hT.strictTransformCoefficients C ∘ f) :
+    hU.strictTransformCenterIndices D = Finset.univ.filter (fun j ↦ f j ∈
+      hT.strictTransformCenterIndices C) := by
+  ext j
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and, mem_strictTransformCenterIndices,
+    hc, Function.comp_apply]
 
 @[simp]
 theorem strictTransformCoefficients_snoc_castSucc (D : X.IdealSheafData)
@@ -127,6 +155,21 @@ theorem strictTransformCoefficients_append_natAdd {X Y Z : Scheme.{u}} {m n : �
         strictTransformCoefficients_snoc_last _ _ p hp hI, strictTransform_append]
     · simpa only [Fin.natAdd_castSucc, append_snoc, strictTransformCoefficients_snoc_castSucc]
         using ih i
+
+/-- The nonzero coefficient indices of a concatenated tower split into the indices of
+the prefix and those of the strict transform on the tail. -/
+@[simp]
+theorem strictTransformCenterIndices_append {X Y Z : Scheme.{u}} {m n : ℕ}
+    {T : BlowupTower X m Y} {U : BlowupTower Y n Z}
+    (hT : IsClosedPointTower X T) (hU : IsClosedPointTower Y U) (C : X.IdealSheafData) :
+    (hT.append hU).strictTransformCenterIndices C =
+      (hT.strictTransformCenterIndices C).map (Fin.castAddEmb n) ∪
+        (hU.strictTransformCenterIndices (T.strictTransform C)).map (Fin.natAddEmb m) := by
+  apply Finset.eq_map_castAddEmb_union_map_natAddEmb_of_mem
+  · intro j
+    simp only [mem_strictTransformCenterIndices, strictTransformCoefficients_append_castAdd hT hU]
+  · intro j
+    simp only [mem_strictTransformCenterIndices, strictTransformCoefficients_append_natAdd hT hU]
 
 variable {k : Type u} [Field k] [PerfectField k] [hX : IsIntegral X] [hNX : IsNoetherian X]
   (f : X ⟶ Spec (.of k)) [hf : SmoothOfRelativeDimension 2 f]
@@ -232,7 +275,7 @@ theorem picardHom_primeDivisorClass_pointBlowup
   have hstrict : (T).strictTransform (P(r)) =
       vanishingIdeal ⟨closure {(s : (Iₚ).blowup)}, isClosed_closure⟩ := by
     rw [strictTransform_snoc, strictTransform_nil, ← hrs]
-    exact (Iₚ).ker_blowupMap_vanishingIdeal_closure_singleton s hs
+    exact (Iₚ).ker_blowupMap_vanishingIdeal_closure_singleton hs
   have hcoeff : ht.strictTransformCoefficients (P(r)) =
       fun _ ↦ -(((P(r)).stalkOrder p).toNat : ℤ) := by
     funext j
@@ -293,10 +336,10 @@ theorem strictTransform_ker_comp_alongBoundary
     have h := ih (fun j ↦ J j.castSucc) (fun j ↦ he j.castSucc)
     have hcomp : ((K.map T.boundaryι).comap (e ≫ T.boundaryι)).IsEffectiveCartier := by
       rw [Scheme.IdealSheafData.comap_comp,
-        Scheme.IdealSheafData.comap_map_of_isClosedImmersion]
+        Scheme.IdealSheafData.comap_map_of_isClosedImmersion_comp]
       exact he (Fin.last d)
     have hK : ((K.map T.boundaryι).comap T.boundaryι).IsEffectiveCartier := by
-      simpa only [Scheme.IdealSheafData.comap_map_of_isClosedImmersion] using
+      simpa only [Scheme.IdealSheafData.comap_map_of_isClosedImmersion_comp] using
         (J (Fin.last d)).property
     -- Name the prefix and its center to keep the dependent blowup type fixed.
     change (T.snoc K (J (Fin.last d)).property).toTower.strictTransform (e ≫ i).ker =
@@ -392,4 +435,4 @@ theorem strictTransformCoefficients_alongBoundary
 
 end AlongBoundary
 
-end QPainleve.BlowupTower
+end TauCeti.AlgebraicGeometry.BlowupTower

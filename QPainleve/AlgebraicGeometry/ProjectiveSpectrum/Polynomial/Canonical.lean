@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Chart.Sections
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.LocalTriviality
-public import QPainleve.AlgebraicGeometry.Modules.ExteriorPower.Sections
+public import TauCeti.AlgebraicGeometry.Modules.ExteriorPower.Sections
 public import QPainleve.AlgebraicGeometry.Modules.Differentials.Canonical
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Picard
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Smooth
@@ -124,7 +124,7 @@ private theorem res_formOn {U V : (ℙ).Opens} (f : V ⟶ U) (i : Fin 3) (hi : U
   -- Use the restriction formula for the sectionwise wedge before changing its factors.
   change (Ω₂).val.map f.op (Scheme.Modules.exteriorPowerSections Ω₁ U 2
     (ModuleCat.exteriorPower.mk (fun j ↦ D.d (polynomialCoordinateRatio i (i + j.succ) hi)))) = _
-  refine (Scheme.Modules.restrict_exteriorPowerSections_mk Ω₁ f 2 _).trans ?_
+  refine (Scheme.Modules.exteriorPowerSections_restrict_mk Ω₁ f 2 _).trans ?_
   exact congrArg (fun m : Fin 2 → Γ(Ω₁, V) ↦
       Scheme.Modules.exteriorPowerSections Ω₁ V 2 (ModuleCat.exteriorPower.mk m))
     (funext fun j ↦ (D.d_map f.op _).symm.trans (congrArg D.d
@@ -408,7 +408,7 @@ theorem mk_canonicalBundle_projectivePlane :
   let : e.hom.IsOver (Spec (.of k)) := ⟨(basis).polynomialProjIso_hom_over⟩
   apply (pullbackEquiv e).injective
   simp only [pullbackEquiv_apply, pullback_mk, mk_pullback_canonicalBundle, mk_eq_mk_iff,
-    canonicalBundle_obj, differentialForms_def, InvertibleSheaf.pullback_obj_obj,
+    Scheme.canonicalBundle_obj, differentialForms_def, InvertibleSheaf.pullback_obj_obj,
     Proj.symmetricAlgebraTwistingBundle_obj]
   exact ⟨(Proj.differentialFormsTwoIsoTwistingSheaf k).trans
     ((basis).polynomialProjIsoPullbackTwistingSheafIso (-3)).symm⟩

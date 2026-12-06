@@ -28,7 +28,9 @@ public section
 open AlgebraicGeometry CategoryTheory TopologicalSpace TauCeti.AlgebraicGeometry
 open Scheme.IdealSheafData LineBundleClass
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 universe u
 
@@ -71,7 +73,7 @@ theorem anticanonical_boundary_blowdown (hT : IsClosedPointTower X T)
     let I := vanishingIdeal (Closeds.mk (closure {p}) isClosed_closure)
     let : W.Over S := ⟨U.toBase ≫ s⟩
     let : SmoothOfRelativeDimension 2 (W ↘ S) := hU.smoothOfRelativeDimension s
-    have : IsIntegral W := hU.isIntegral s
+    have : IsIntegral W := hU.isIntegral (s)
     have : IsNoetherian W := U.isNoetherian
     dsimp only
     intro hcan
@@ -124,4 +126,4 @@ theorem anticanonical_boundary_blowdown_of_iso (hT : IsClosedPointTower X T)
   refine ⟨hD, hred, hcanD, ?_⟩
   rw [comap_comp, htotal, comap_mul, ← comap_comp, Iso.hom_inv_id, comap_id]
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

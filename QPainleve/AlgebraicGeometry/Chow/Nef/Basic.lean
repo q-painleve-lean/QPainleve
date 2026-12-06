@@ -5,8 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import TauCeti.AlgebraicGeometry.Chow.SurfaceIntersection.Nef
 public import QPainleve.AlgebraicGeometry.Chow.SurfaceIntersection
-public import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef
+public import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef.Basic
 
 /-!
 # Intersection with effective divisors on surfaces
@@ -28,7 +29,7 @@ universe u
 
 namespace TauCeti.AlgebraicGeometry.Chow
 
-variable (k : Type u) [Field k] [Infinite k] {X : Scheme.{u}}
+variable (k : Type u) [Field k] {X : Scheme.{u}}
   [X.Over (Spec (.of k))] [X.IsProjectiveOver k] [IsIntegral X]
   [∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x)]
 
@@ -50,7 +51,7 @@ public theorem isNef_iff_classIntersectionNumber_nonneg [IsLocallyNoetherian X]
     exact ha.intersectionNumber_nonneg I.subschemeι (comp_over _ _).symm
       (Scheme.IsCurveOver.topologicalKrullDim_eq_one k)
   · intro ha
-    refine (LineBundleClass.isNef_iff k _ a).mpr fun _ _ _ i _ hi hC ↦ ?_
+    refine (LineBundleClass.isNef_iff k _ a).mpr fun _ _ _ _ i _ hi hC ↦ ?_
     let : i.IsOver (Spec (.of k)) := ⟨hi.symm⟩
     rw [← classIntersectionNumber_primeDivisorClass_eq_intersectionNumber_of_isClosedImmersion
       k hX i hC a]
@@ -76,21 +77,6 @@ public theorem classIntersectionNumber_nonneg_of_isNef_of_isEffectiveCartier
     ((isNef_iff_classIntersectionNumber_nonneg k hX a).mp ha p)
 
 variable [IsNoetherian X]
-
-/-- An effective Weil divisor is nef exactly when it intersects each component of its
-support nonnegatively. -/
-public theorem isNef_weilToLineBundleClassHom_iff
-    (hX : topologicalKrullDim X = 2) {D : SchemeWeilDivisor X} (hD : 0 ≤ D) :
-    LineBundleClass.IsNef k (X ↘ Spec (.of k))
-      (Scheme.CartierDivisor.weilToLineBundleClassHom X D).toMul ↔
-      ∀ p ∈ D.support, 0 ≤ classIntersectionNumber k X
-        (Scheme.CartierDivisor.weilToLineBundleClassHom X D).toMul
-        (LineBundleClass.primeDivisorClass p) := by
-  rw [isNef_iff_classIntersectionNumber_nonneg k hX]
-  refine ⟨fun h p _ ↦ h p, fun h p ↦ ?_⟩
-  by_cases hp : p ∈ D.support
-  · exact h p hp
-  exact classIntersectionNumber_primeDivisorClass_nonneg_of_notMem_support k hX hD hp
 
 /-- A prime divisor of nonnegative self-intersection on a locally factorial projective
 surface is nef. -/
@@ -127,8 +113,12 @@ public theorem classIntersectionNumber_weilToLineBundleClassHom_self_eq_zero_iff
         (LineBundleClass.primeDivisorClass p) = 0 := by
   rw [classIntersectionNumber_weilToLineBundleClassHom k hX _ D]
   have hnonneg := (isNef_weilToLineBundleClassHom_iff k hX hD).mp hnef
-  rw [Finsupp.sum, Finset.sum_eq_zero_iff_of_nonneg fun p hp ↦ mul_nonneg (hD p) (hnonneg p hp)]
-  refine forall₂_congr fun p hp ↦ ?_
-  simp only [mul_eq_zero, Finsupp.mem_support_iff.mp hp, false_or]
+  rw [Finsupp.sum, Finset.sum_eq_zero_iff_of_nonneg]
+  · refine forall₂_congr fun p hp ↦ ?_
+    simp only [mul_eq_zero, Finsupp.mem_support_iff.mp hp, false_or]
+  · intro p hp
+    apply mul_nonneg (hD p)
+    rw [classIntersectionNumber_comm]
+    exact hnonneg p hp
 
 end TauCeti.AlgebraicGeometry.Chow

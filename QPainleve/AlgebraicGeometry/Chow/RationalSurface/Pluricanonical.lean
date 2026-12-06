@@ -75,7 +75,7 @@ theorem subsingleton_cohomology_zero_pluricanonical_of_isRationalOver {m : ℕ} 
     apply Additive.ofMul.injective
     apply b.picardTwistEquiv.injective
     rw [mk_tensorPow, ofMul_pow, map_nsmul, mk_canonicalBundle_projectivePlane]
-    simp [H, d, mul_comm]
+    simp [H, d, Proj.symmetricAlgebraTwistingBundle, Module.Basis.picardTwistEquiv, mul_comm]
   obtain ⟨eH⟩ := mk_eq_mk_iff.mp hH
   have hd : d < 0 := by dsimp [d]; omega
   have : Subsingleton (Cohomology H.obj 0) := by

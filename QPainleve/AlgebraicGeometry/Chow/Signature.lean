@@ -23,14 +23,15 @@ with isomorphic final surfaces identifies the two stabilized real forms. For a c
 resolution with the projective plane this gives signature `(1, ρ - 1)`, where `ρ` is the
 dimension of the real Picard space.
 
-The comparison uses `QPainleve.BlowupTower.classIntersectionNumber_picardEquivOfCommonResolution`
+The comparison uses
+`TauCeti.AlgebraicGeometry.BlowupTower.classIntersectionNumber_picardEquivOfCommonResolution`
 and `TauCeti.bilinFormBaseChangeProdIsometry`. For the Picard decomposition of a point blowup,
 see Hacking, *Compact Complex Surfaces*, Proposition 7.1.
 -/
 
 public noncomputable section
 
-open AlgebraicGeometry CategoryTheory QPainleve QPainleve.BlowupTower QuadraticMap
+open AlgebraicGeometry CategoryTheory QPainleve TauCeti.AlgebraicGeometry.BlowupTower QuadraticMap
 open scoped TensorProduct
 
 namespace TauCeti.AlgebraicGeometry.Chow
@@ -174,8 +175,10 @@ theorem equivalent_realIntersectionBilinForm_projectivePlane :
     ext i j
     simp only [b, LinearMap.BilinForm.toMatrix_apply, Module.Basis.baseChange_apply,
       Module.Basis.map_apply, Module.Basis.singleton_apply, realIntersectionBilinForm_tmul,
-      classIntersectionNumber_projectivePlane, Matrix.diagonal_apply, Subsingleton.elim i j]
+      Matrix.diagonal_apply, Subsingleton.elim i j]
     norm_num
+    simpa only [classIntersectionNumber_mk_mk] using
+      classIntersectionNumber_twistingSheaf_one_self (k := k) (V := Fin 3 → k) (by simp)
   have eqv := (realIntersectionBilinForm k Plane(k)).equivalent_toQuadraticForm'_toMatrix b
   rw [h, Matrix.toQuadraticForm'_diagonal] at eqv
   exact eqv.symm

@@ -30,13 +30,6 @@ namespace AlgebraicGeometry.Scheme.IdealSheafData
 
 variable {X : Scheme.{u}}
 
-/-- The stalk of a finite product of ideal sheaves is the product of their stalk ideals. -/
-@[simp]
-theorem stalkIdeal_prod {ι : Type*} (s : Finset ι) (I : ι → X.IdealSheafData) (x : X) :
-    (∏ i ∈ s, I i).stalkIdeal x = ∏ i ∈ s, (I i).stalkIdeal x :=
-  map_prod (⟨⟨fun J : X.IdealSheafData ↦ J.stalkIdeal x, by simp [Ideal.one_eq_top]⟩,
-    fun J K ↦ stalkIdeal_mul J K x⟩ : X.IdealSheafData →* Ideal (X.presheaf.stalk x)) I s
-
 /-- A reduced locally Artinian closed subscheme cuts out the maximal ideal in the
 ambient local ring at each point of its support. -/
 theorem stalkIdeal_eq_maximalIdeal_of_isLocallyArtinian
@@ -87,20 +80,6 @@ theorem eq_of_comap_fromSpecStalk_eq {I J : X.IdealSheafData}
     rw [← Scheme.Spec_stalkClosedPointTo_fromSpecStalk g, comap_comp, comap_comp, h]
   exact le_antisymm (le_of_comap_Spec_isLocalRing fun R _ _ g ↦ (hlocal R g).le)
     (le_of_comap_Spec_isLocalRing fun R _ _ g ↦ (hlocal R g).ge)
-
-/-- The stalk ideal of a sum is the sum of the stalk ideals. -/
-@[simp]
-theorem stalkIdeal_iSup {ι : Type*} (I : ι → X.IdealSheafData) (x : X) :
-    (⨆ i, I i).stalkIdeal x = ⨆ i, (I i).stalkIdeal x := by
-  obtain ⟨U, hU, hxU, _⟩ :=
-    exists_isAffineOpen_mem_and_subset (X := X) (TopologicalSpace.Opens.mem_top x)
-  simp only [stalkIdeal_eq_map _ ⟨U, hU⟩ x hxU, ideal_iSup, iSup_apply, Ideal.map_iSup]
-
-/-- The order of a sum is the infimum of the orders of its summands. -/
-@[simp]
-theorem stalkOrder_iSup {ι : Type*} (I : ι → X.IdealSheafData) (x : X) :
-    (⨆ i, I i).stalkOrder x = ⨅ i, (I i).stalkOrder x := by
-  simp only [stalkOrder_def, stalkIdeal_iSup, Ideal.localOrder_iSup]
 
 /-- A nonzero ideal sheaf on an integral locally Noetherian scheme has finite order at every
 point. -/

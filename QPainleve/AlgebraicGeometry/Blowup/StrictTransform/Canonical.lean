@@ -101,7 +101,7 @@ theorem IsEffectiveCartier.exists_anticanonical_strictTransform_mul_exceptional_
     rw [hs, zpow_neg, zpow_natCast, blowupExceptionalClass_def, inv_pow, inv_inv] at hlog
     exact (mul_comm _ _).trans (mul_inv_eq_iff_eq_mul.mp hlog).symm
   · have ht : D.comap π = S * E ^ m :=
-      hD.totalTransform_eq_strictTransform_mul_pow_closedPoint hp hdim
+      (hD.comap_blowupToBase_eq_pow_mul_ker_blowupMap_of_isClosed hp).trans (mul_comm _ _)
     rw [mul_assoc, ← pow_succ, Nat.sub_add_cancel hm, ht]
 
 /-- Blowing up a closed point where an anticanonical divisor is regular leaves its strict

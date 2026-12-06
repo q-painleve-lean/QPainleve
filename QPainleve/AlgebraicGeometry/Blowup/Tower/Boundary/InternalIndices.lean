@@ -39,7 +39,9 @@ open Scheme.IdealSheafData LineBundleClass
 
 universe u
 
-namespace QPainleve.BlowupTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower
+
+open QPainleve
 
 variable {X Y : Scheme.{u}} {n : ℕ}
 
@@ -116,10 +118,10 @@ private theorem canonicalBundle_snoc {U : BlowupTower X n Y} {I : Y.IdealSheafDa
         (hT.smoothOfRelativeDimension g[X]) =
       @QPainleve.canonicalBundle k _ I.blowup ⟨I.blowupToBase ≫ U.toBase ≫ g[X]⟩ 2 hs := by
   apply ObjectProperty.FullSubcategory.ext
-  exact (@QPainleve.canonicalBundle_obj k _ I.blowup ⟨(U.snoc I).toBase ≫ g[X]⟩ 2
+  exact (@Scheme.canonicalBundle_obj k _ I.blowup ⟨(U.snoc I).toBase ≫ g[X]⟩ 2
     (hT.smoothOfRelativeDimension g[X])).trans
     ((congrArg (fun f ↦ differentialForms k f 2) (by rw [toBase_snoc, Category.assoc])).trans
-      (@QPainleve.canonicalBundle_obj k _ I.blowup ⟨I.blowupToBase ≫ U.toBase ≫ g[X]⟩ 2 hs).symm)
+      (@Scheme.canonicalBundle_obj k _ I.blowup ⟨I.blowupToBase ≫ U.toBase ≫ g[X]⟩ 2 hs).symm)
 
 section Complexity
 
@@ -139,7 +141,7 @@ private theorem pointBlowup_complexity_step {T : BlowupTower X n Y}
   subst I
   let I := (Y.fromSpecResidueField p).ker
   let : IsNoetherian Y := T.isNoetherian
-  let : IsIntegral Y := hT.isIntegral g[X]
+  let : IsIntegral Y := hT.isIntegral (g[X])
   let : SmoothOfRelativeDimension 2 (T.toBase ≫ g[X]) := hT.smoothOfRelativeDimension g[X]
   have hrank : Module.finrank ℤ (Pic(I.blowup)) = Module.finrank ℤ (Pic(Y)) + 1 := by
     rw [finrank_picard k (hT.snoc p hp rfl), finrank_picard k hT]
@@ -174,7 +176,7 @@ theorem IsClosedPointTower.boundaryComplexity_eq_add_card_internalBlowupIndices
     let I := vanishingIdeal (Closeds.mk (closure {p}) isClosed_closure)
     let : W.Over S := ⟨U.toBase ≫ g[X]⟩
     let : SmoothOfRelativeDimension 2 g[W] := hU.smoothOfRelativeDimension g[X]
-    let : IsIntegral W := hU.isIntegral g[X]
+    let : IsIntegral W := hU.isIntegral (g[X])
     let : IsNoetherian W := U.isNoetherian
     dsimp only
     intro hcan
@@ -224,7 +226,7 @@ theorem IsClosedPointTower.isNodalBoundaryTower_of_internalBlowupIndices_eq_empt
     let I := vanishingIdeal (Closeds.mk (closure {p}) isClosed_closure)
     let : W.Over S := ⟨U.toBase ≫ g[X]⟩
     let : SmoothOfRelativeDimension 2 g[W] := hU.smoothOfRelativeDimension g[X]
-    let : IsIntegral W := hU.isIntegral g[X]
+    let : IsIntegral W := hU.isIntegral (g[X])
     let : W.IsProjectiveOver k := U.isProjectiveOver k
     intro _ _ hcan
     have hbase : (U.snoc I).toBase ≫ g[X] = I.blowupToBase ≫ g[W] := by
@@ -306,4 +308,4 @@ theorem IsClosedPointTower.isNodalBoundaryTower_of_boundaryComplexity_eq_zero
   exact ⟨by omega,
     hT.isNodalBoundaryTower_of_internalBlowupIndices_eq_empty k hB hnodal hempty hcan⟩
 
-end QPainleve.BlowupTower
+end TauCeti.AlgebraicGeometry.BlowupTower

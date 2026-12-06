@@ -47,7 +47,7 @@ private theorem exists_twoRayChartCoordinates {C : PointedCone ℝ V}
     (hi : IsIntegralLattice i) (hC : IsRegularCone i C)
     (hN : Module.finrank ℤ N = 2) (hc : Nat.card (ToricRay C) = 2) :
     ∃ (r : Fin 2 ≃ ToricRay C) (e : affineChartRing k hi C ≃ₐ[k] MvPolynomial (Fin 2) k),
-      (∀ j, rayChartIdeal hi hC.toIsToricCone (r j) k =
+      (∀ j, rayChartIdeal hi hC.toIsToricCone k (r j) =
         Ideal.span {e.symm (MvPolynomial.X j)}) ∧
       (NodeAlgebra.origin k).comp ((NodeAlgebra.mk 0).comp e.toAlgHom) =
         facePointAlgebraHom hi (⊤ : C.Face) k := by
@@ -90,7 +90,7 @@ variable {Φ : Fan i}
 private theorem comap_boundaryIdeal_eq_ker_nodeChart (hΦ : Φ.IsRegular) (σ : Φ.cones)
     (r : Fin 2 ≃ ToricRay σ.val)
     (e : affineChartRing k Φ.lattice σ.val ≃ₐ[k] MvPolynomial (Fin 2) k)
-    (hr : ∀ j, rayChartIdeal Φ.lattice (Φ.isToricCone σ.property) (r j) k =
+    (hr : ∀ j, rayChartIdeal Φ.lattice (Φ.isToricCone σ.property) k (r j) =
       Ideal.span {e.symm (MvPolynomial.X j)}) :
     let a := (NodeAlgebra.mk 0).comp e.toAlgHom
     (Φ.toricBoundaryIdeal k ⟨σ⟩).comap (Φ.affineChartι k σ) =
@@ -184,7 +184,7 @@ theorem exists_rayChart_of_not_isNodeOfReducedBoundary
     ∃ ρ : Φ.Ray, x ∈ Set.range (Φ.affineChartι k ρ.toCone) := by
   obtain ⟨σ, hσ, y, rfl⟩ := Φ.exists_twoRayChart_apply_eq k hΦ hc hdim x
   classical
-  have hnot : ¬ (⨆ t : ToricRay σ.val, rayChartIdeal Φ.lattice (Φ.isToricCone σ.property) t k) ≤
+  have hnot : ¬ (⨆ t : ToricRay σ.val, rayChartIdeal Φ.lattice (Φ.isToricCone σ.property) k t) ≤
       y.asIdeal := by
     rw [iSup_rayChartIdeal_eq_ker_facePointAlgebraHom k Φ.lattice (Φ.isToricCone σ.property)
       (isRegular_iff.mp hΦ _ σ.property) (hσ.trans hdim.symm)]

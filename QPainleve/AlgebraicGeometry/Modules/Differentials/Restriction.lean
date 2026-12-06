@@ -40,14 +40,18 @@ instance isIso_topDifferentialFormsMap_of_isOpenImmersion :
     (SheafOfModules.exteriorPower X.sheaf n) (cotangentMap R f) hCotangent
   have hComparison := Scheme.Modules.isIso_pullbackExteriorPowerComparison_app f n
     (Y.relativeDifferentials R)
-  rw [topDifferentialFormsMap_def]
-  -- The end factors are the transports between top forms and the underlying canonical sheaves.
-  refine @IsIso.comp_isIso _ _ _ _ _ _ _ ?_ ?_
-  · exact (eqToIso (by rw [InvertibleSheaf.pullback_obj_obj, canonicalBundle_obj,
-      differentialForms_def]; rfl)).isIso_hom
-  · exact @IsIso.comp_isIso _ _ _ _ _ _ _ hComparison
-      (@IsIso.comp_isIso _ _ _ _ _ _ _ hExterior
-        (eqToIso (by rw [canonicalBundle_obj, differentialForms_def])).isIso_hom)
+  change IsIso (f.canonicalBundleMap R n).hom
+  rw [Scheme.Hom.canonicalBundleMap_hom, differentialFormsPullbackHom_def]
+  simp only [Category.assoc]
+  refine @IsIso.comp_isIso _ _ _ _ _ _ _
+    (eqToIso (by rw [InvertibleSheaf.pullback_obj_obj, Scheme.canonicalBundle_obj])).isIso_hom ?_
+  refine @IsIso.comp_isIso _ _ _ _ _ _ _
+    ((Scheme.Modules.pullback f).mapIso (eqToIso (differentialForms_def R Y n))).isIso_hom ?_
+  refine @IsIso.comp_isIso _ _ _ _ _ _ _ hComparison ?_
+  exact @IsIso.comp_isIso _ _ _ _ _ _ _
+    (@IsIso.comp_isIso _ _ _ _ _ _ _ hExterior
+      (eqToIso (differentialForms_def R X n).symm).isIso_hom)
+    (eqToIso (X.canonicalBundle_obj R n).symm).isIso_hom
 
 /-- The canonical class restricts to the canonical class under an open immersion over the base. -/
 @[simp]

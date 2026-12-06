@@ -5,7 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Curves.Node.Conductor
+public import TauCeti.AlgebraicGeometry.Curves.Node.Conductor
+public import TauCeti.AlgebraicGeometry.Curves.Node.Normalization
+public import TauCeti.AlgebraicGeometry.IdealSheaf.Conductor.Basic
 
 import QPainleve.AlgebraicGeometry.Curves.Node.PointBlowup
 import QPainleve.AlgebraicGeometry.Morphisms.Etale.GlobalSections
@@ -88,7 +90,7 @@ private theorem conductor_eq_ker_residue_of_node
   let := X.isFinite_blowupToBase_singularLocus hnodal
   have hc := Hom.conductor_eq_comap_of_isPullback
     (IsPullback.of_hasPullback (X.singularLocus k).blowupToBase (X.fromSpecStalk x))
-  rw [conductor_blowupToBase_singularLocus hnodal] at hc
+  rw [conductor_blowupToBase_singularLocus X hnodal] at hc
   exact hc.trans (singularLocus_comap_fromSpecStalk_eq hnodal hx)
 
 private theorem isSepClosed_residueField_of_node [IsSepClosed k]

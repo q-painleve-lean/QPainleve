@@ -34,7 +34,9 @@ open Scheme.IdealSheafData.IsEffectiveCartier (toInvertibleSheaf)
 
 universe u
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable {k : Type u} [Field k] {X Y : Scheme.{u}} {n : ℕ}
   {T : BlowupTower X n Y} [X.Over (Spec (.of k))] [IsIntegral X]
@@ -123,7 +125,7 @@ theorem sum_base_orders_le_intersection_of_logarithmic_tower (hT : IsClosedPoint
   have : IsNoetherian X := isNoetherian_of_finiteType f
   let : Y.Over (Spec (.of k)) := ⟨T.toBase ≫ f⟩
   have : Y.IsProjectiveOver k := T.isProjectiveOver k
-  have : IsIntegral Y := hT.isIntegral f
+  have : IsIntegral Y := hT.isIntegral (f)
   have : SmoothOfRelativeDimension 2 (T.toBase ≫ f) := hT.smoothOfRelativeDimension f
   let (y : Y) := (T.toBase ≫ f).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two y
   have hdimY := topologicalKrullDim_eq_of_smoothOfRelativeDimension (T.toBase ≫ f) (n := 2)
@@ -166,4 +168,4 @@ theorem eq_of_intersection_lt_two_mul_baseOrder_of_logarithmic_tower
   have hbound := (Finset.add_le_sum (fun i _ ↦ hm i) hj' hl' hne).trans hsum
   omega
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

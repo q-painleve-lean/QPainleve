@@ -30,7 +30,8 @@ orthogonal projection formula for point blowdowns.
 
 public section
 
-open AlgebraicGeometry CategoryTheory TopologicalSpace QPainleve QPainleve.BlowupTower
+open AlgebraicGeometry CategoryTheory TopologicalSpace QPainleve
+open TauCeti.AlgebraicGeometry.BlowupTower
 open TauCeti.AlgebraicGeometry Scheme.IdealSheafData LineBundleClass
 
 universe u v

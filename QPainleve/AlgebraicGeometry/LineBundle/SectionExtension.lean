@@ -11,7 +11,7 @@ public import QPainleve.AlgebraicGeometry.Modules.TensorProduct
 public import TauCeti.AlgebraicGeometry.LineBundle.Ample
 public import TauCeti.AlgebraicGeometry.Modules.Tensor.Sections
 import Mathlib.RingTheory.Localization.Integer
-import TauCeti.AlgebraicGeometry.LineBundle.TwistedSections
+import TauCeti.AlgebraicGeometry.LineBundle.Twisted.Sections
 import TauCeti.AlgebraicGeometry.Modules.Localization
 import TauCeti.Algebra.Group.Action.Pow
 

@@ -32,7 +32,9 @@ public section
 open AlgebraicGeometry CategoryTheory TopologicalSpace TauCeti.AlgebraicGeometry
 open LineBundleClass (pullback)
 
-namespace QPainleve.BlowupTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower
+
+open QPainleve
 
 universe u
 
@@ -93,4 +95,4 @@ theorem existsUnique_isLift_over_of_picard_trivial (hT : IsClosedPointTower X T)
 
 end IsClosedPointTower
 
-end QPainleve.BlowupTower
+end TauCeti.AlgebraicGeometry.BlowupTower

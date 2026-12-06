@@ -32,7 +32,9 @@ open Scheme.IdealSheafData LineBundleClass
 
 universe u v w v' w'
 
-namespace QPainleve.BlowupTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower
+
+open QPainleve
 
 local notation "S(" k ")" => Spec (CommRingCat.of k)
 local notation "g(" k ", " X ")" => (X ↘ S(k))
@@ -192,4 +194,4 @@ theorem picardIsometryCongr_of_numbered_nodal_blowups
   · exact Or.inl ⟨by simpa only [ha, ite_false] using hA a,
       by simpa only [ha, ite_false] using hB a⟩
 
-end QPainleve.BlowupTower
+end TauCeti.AlgebraicGeometry.BlowupTower

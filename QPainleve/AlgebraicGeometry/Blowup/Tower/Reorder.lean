@@ -40,7 +40,9 @@ open Scheme.IdealSheafData TauCeti.AlgebraicGeometry LineBundleClass
 
 universe u
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable {X Y : Scheme.{u}} {n : ℕ} {T : BlowupTower X n Y}
 
@@ -311,9 +313,11 @@ theorem exists_move_closed_point_blowup_to_front {T : BlowupTower X (n + 1) Y}
             rw [Fin.castSucc_succAbove_castSucc, ← hh, exceptionalClass_append_castAdd,
               exceptionalClass_snoc_castSucc, pullback_comp, hproj, ← pullback_comp, htail]
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
 
-namespace QPainleve.BlowupTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower
+
+open QPainleve
 
 /-- Moving a selected blowup to the front reindexes the full Picard marking.
 The base stays fixed, and the original exceptional coefficient at `j`
@@ -341,4 +345,4 @@ theorem pullback_picardHom_move_to_front {X W Z : Scheme.{u}} {n : ℕ}
     rw [pullback_comp (e.hom ≫ T₁.toBase), Category.assoc, he]
   rw [← h, pullback_comp, Iso.inv_hom_id, pullback_id]
 
-end QPainleve.BlowupTower
+end TauCeti.AlgebraicGeometry.BlowupTower

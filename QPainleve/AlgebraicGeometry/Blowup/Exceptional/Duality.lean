@@ -98,7 +98,7 @@ theorem nonempty_cohomologyZero_canonicalComplement_pointBlowup
     simpa only [blowupExceptionalClass_def, inv_zpow'] using hF
   exact ⟨compare _ (X.ker_fromSpecResidueField_eq_vanishingIdeal p).symm B hB⟩
 
-variable [Infinite k] [IsIntegral X] [X.IsProjectiveOver k]
+variable [IsIntegral X] [X.IsProjectiveOver k]
 
 /-- For an exceptional twist with coefficient `m ≤ 1`, the top-degree trace pairing on
 the blowup is perfect exactly when the pairing on the base line bundle is perfect.

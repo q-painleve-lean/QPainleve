@@ -99,7 +99,7 @@ theorem surjective_blowupToBase_point (hp : IsClosed ({p} : Set X))
     apply IdealSheafData.ext
     funext U
     rw [Scheme.Hom.ker_apply, ideal_bot, Pi.bot_apply, ← RingHom.injective_iff_ker_eq_bot]
-    have := isIso_app_pointBlowup hp hdim U.val
+    have := isIso_app_blowupToBase_vanishingIdeal_closure_singleton hp hdim U.val
     exact (ConcreteCategory.bijective_of_isIso ((πₚ).app U.val)).1
   infer_instance
 
@@ -108,7 +108,7 @@ theorem epi_blowupToBase_point (hp : IsClosed ({p} : Set X))
     (hdim : ringKrullDim (X.presheaf.stalk p) = 2) : Epi πₚ := by
   have := surjective_blowupToBase_point hp hdim
   exact (πₚ).epi_of_surjective_of_app_injective fun U ↦ by
-    have := isIso_app_pointBlowup hp hdim U
+    have := isIso_app_blowupToBase_vanishingIdeal_closure_singleton hp hdim U
     exact (ConcreteCategory.bijective_of_isIso ((πₚ).app U)).1
 
 /-- A morphism out of the blowup of a regular closed point of local dimension two descends
@@ -119,7 +119,8 @@ theorem existsUnique_comp_eq_pointBlowup (hp : IsClosed ({p} : Set X))
     ∃! g : X ⟶ Y, πₚ ≫ g = h := by
   have := surjective_blowupToBase_point hp hdim
   exact (πₚ).existsUnique_comp_eq_of_universallyClosed
-    (isIso_app_pointBlowup hp hdim) h ((factorsThrough_blowupToBase_point_iff hp h).mpr hh)
+    (isIso_app_blowupToBase_vanishingIdeal_closure_singleton hp hdim) h
+    ((factorsThrough_blowupToBase_point_iff hp h).mpr hh)
 
 /-- Descent along a point blowup preserves the structure maps to any base scheme. -/
 theorem existsUnique_comp_eq_pointBlowup_over [X.Over S] [Y.Over S]

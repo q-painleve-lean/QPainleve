@@ -31,7 +31,9 @@ open Scheme Scheme.IdealSheafData LineBundleClass
 
 universe u v
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable {k : Type u} [Field k] [IsAlgClosed k] [NeZero (2 : k)] {X Y Z : Scheme.{u}}
   [X.Over (Spec (.of k))] [X.IsProjectiveOver k]
@@ -128,4 +130,4 @@ theorem exists_numbering_of_anticanonical_boundary_tower_blowdown_of_survivors
     NodalCycleNumbering.boundaryPrimeEquiv_apply_val, ← Scheme.Hom.comp_apply B.subschemeι,
     ← hg, Scheme.Hom.comp_apply g, hpoint]
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

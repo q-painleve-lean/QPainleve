@@ -86,8 +86,8 @@ noncomputable def cohomologyZeroPluricanonicalLinearEquiv {p : X}
     letI : I.blowup.Over (Spec (.of k)) := ⟨I.blowupToBase ≫ X ↘ Spec (.of k)⟩
     letI : SmoothOfRelativeDimension 2 (I.blowup ↘ Spec (.of k)) :=
       smoothOfRelativeDimension_blowup_closed_point (X ↘ Spec (.of k)) hp
-    Cohomology (TauCeti.tensorPow (canonicalBundle k X 2) m).obj 0 ≃ₗ[k]
-      Cohomology (TauCeti.tensorPow (canonicalBundle k I.blowup 2) m).obj 0 := by
+    Cohomology (TauCeti.tensorPow (QPainleve.canonicalBundle k X 2) m).obj 0 ≃ₗ[k]
+      Cohomology (TauCeti.tensorPow (QPainleve.canonicalBundle k I.blowup 2) m).obj 0 := by
   let I := vanishingIdeal (X := X) (Closeds.mk (closure (Set.singleton p)) isClosed_closure)
   letI : I.blowup.Over (Spec (.of k)) := ⟨I.blowupToBase ≫ X ↘ Spec (.of k)⟩
   haveI : SmoothOfRelativeDimension 2 (I.blowup ↘ Spec (.of k)) :=
@@ -96,8 +96,8 @@ noncomputable def cohomologyZeroPluricanonicalLinearEquiv {p : X}
   have : IsRegular X := IsRegular.of_smooth (X ↘ Spec (.of k))
   have hdim := ((smoothOfRelativeDimension_iff_ringKrullDim_stalk_eq
     (X ↘ Spec (.of k)) 2).mp inferInstance).2 p hp
-  let L := (TauCeti.tensorPow (canonicalBundle k X 2) m)
-  let M := (TauCeti.tensorPow (canonicalBundle k I.blowup 2) m)
+  let L := (TauCeti.tensorPow (QPainleve.canonicalBundle k X 2) m)
+  let M := (TauCeti.tensorPow (QPainleve.canonicalBundle k I.blowup 2) m)
   have hM : LineBundleClass.mk M =
       LineBundleClass.pullback I.blowupToBase (LineBundleClass.mk L) *
         I.blowupExceptionalClass ^ m := by

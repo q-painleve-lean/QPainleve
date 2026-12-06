@@ -33,7 +33,9 @@ open AlgebraicGeometry CategoryTheory TauCeti.AlgebraicGeometry
 open AlgebraicGeometry.Scheme.IdealSheafData
 open TopologicalSpace
 
-namespace QPainleve.BlowupTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower
+
+open QPainleve
 
 universe u
 
@@ -145,7 +147,7 @@ private theorem isPullback_center (hi : i' ≫ f = d ≫ i)
   have hcomm : (s' ≫ T'.boundaryι) ≫ g = (𝟙 _) ≫ (s ≫ T.boundaryι) := by
     simp only [Category.assoc, hb, ← Category.assoc s' d, hs, Category.id_comp]
   have hbase : IsPullback (s' ≫ i') (𝟙 _) f (s ≫ i) := by
-    refine f.isPullback_of_isIso_of_range_subset_isoLocus _ _ _ ?_ hiso
+    refine f.isPullback_of_isIso_of_range_subset_isoLocus ?_ hiso
     simp only [Category.assoc, hi, ← Category.assoc s' d, hs, Category.id_comp]
   refine (IsPullback.of_bot (v₁₁ := s' ≫ T'.boundaryι)
     (v₁₂ := s ≫ T.boundaryι) ?_ hcomm.symm hg).flip
@@ -158,7 +160,7 @@ private theorem support_center_subset_isoLocus
   rw [map_ker, Scheme.Hom.support_ker,
     (s ≫ T.boundaryι).isClosedEmbedding.isClosed_range.closure_eq]
   rintro _ ⟨x, rfl⟩
-  apply Scheme.Hom.preimage_isoLocus_le_of_isPullback hg
+  apply Scheme.Hom.preimage_isoLocus_le_of_isPullback _ hg
   apply T.toTower.toBase.mem_preimage.mpr
   rw [← Scheme.Hom.comp_apply, Category.assoc, WithBoundary.boundaryι_toBase]
   exact hiso (Set.mem_range_self x)
@@ -192,7 +194,7 @@ private theorem exists_isPullback_snoc (hi : i' ≫ f = d ≫ i)
   · simpa only [I, Category.assoc, hq.w, ← Category.assoc (T'.snoc s'.ker hC').boundaryι,
       WithBoundary.boundaryι_snoc_blowupToBase] using hb
   · rw [Category.assoc, hq.w, ← Category.assoc, WithBoundary.boundaryι_snoc_blowupToBase,
-      comap_comp, hcenter, comap_map_of_isClosedImmersion]
+      comap_comp, hcenter, comap_map_of_isClosedImmersion_comp]
     exact hC'
 
 /-- Ordered blowups of Cartier subschemes of a boundary commute with base change
@@ -283,4 +285,4 @@ theorem exists_isPullback_alongBoundary_radical (D : X.IdealSheafData) [IsReduce
   exact ⟨a', hC', ha', q, hq, hb,
     radical_comap_ker_eq_of_isPullback hq A.2.boundaryι B.2.boundaryι d hb hbase⟩
 
-end QPainleve.BlowupTower
+end TauCeti.AlgebraicGeometry.BlowupTower

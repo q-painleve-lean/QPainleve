@@ -121,28 +121,6 @@ theorem affineChartMap_comp_coefficientMap (hi : IsIntegralLattice i) (hi' : IsI
     (mapRingHom_comp_mapDomainRingHom (algebraMap R S)
       (dualSemigroupMap hi hi' f g hfg hστ)).symm
 
-namespace Fan
-
-variable (Φ : Fan i)
-
-/-- The structure morphism of the toric scheme makes it a scheme over the coefficient ring. -/
-noncomputable instance finiteFanSchemeOver : (Φ.finiteFanScheme R).Over (Spec (.of R)) :=
-  OverClass.ofHom (Φ.finiteFanSchemeToSpec R)
-
-/-- The structure over the coefficient ring uses the descended structure morphism. -/
-@[simp]
-theorem finiteFanScheme_over :
-    Φ.finiteFanScheme R ↘ Spec (.of R) = Φ.finiteFanSchemeToSpec R :=
-  (rfl)
-
-/-- Affine chart inclusions respect their structures over the spectrum of the coefficient ring. -/
-instance isOver_affineChartι (σ : Φ.cones) : (Φ.affineChartι R σ).IsOver (Spec (.of R)) where
-  comp_over := by
-    rw [finiteFanScheme_over, affineChartι_finiteFanSchemeToSpec]
-    rfl
-
-end Fan
-
 namespace FanHom
 
 variable {Φ : Fan i} {Ψ : Fan i'} {Ω : Fan i''}
