@@ -23,7 +23,9 @@ open TauCeti.AlgebraicGeometry Scheme.IdealSheafData
 
 universe u
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable {X Y : Scheme.{u}} {n : ℕ} {T : BlowupTower X n Y}
   (k : Type u) [Field k] [PerfectField k] [X.Over (Spec (.of k))]
@@ -51,4 +53,4 @@ theorem range_baseCenter_subset_support_of_totalTransform_le_ramification
         (by simpa only [append_snoc, append_nil] using h)
       simpa only [baseCenter_snoc_castSucc] using ih hprefix l
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

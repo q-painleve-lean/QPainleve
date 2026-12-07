@@ -17,8 +17,12 @@ import QPainleve.AlgebraicGeometry.Blowup.Exceptional.FirstKind
 import QPainleve.AlgebraicGeometry.Blowup.Ramification
 import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Multiplicity
 import QPainleve.AlgebraicGeometry.CartierDivisor.Support
-import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Integral
-import QPainleve.AlgebraicGeometry.IdealSheaf.Integral
+import Mathlib.AlgebraicGeometry.FunctionField
+import Mathlib.AlgebraicGeometry.Noetherian
+import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Basic
+import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.GenericPoint
+import Mathlib.AlgebraicGeometry.IdealSheaf.Subscheme
+import TauCeti.AlgebraicGeometry.IdealSheaf.GenericPoint
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import TauCeti.Topology.KrullDimension.Basic
 

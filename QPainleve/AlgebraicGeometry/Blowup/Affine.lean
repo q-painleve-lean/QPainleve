@@ -39,8 +39,8 @@ theorem exists_isPullback_toSpecCoeff_reesAlgebra
   set π := Proj.toSpecCoeff (reesAlgebra.grade J) with hπ_def
   let B := pullback I.blowupToBase j
   have hπ : (I.comap (π ≫ j)).IsEffectiveCartier := by
-    rw [comap_comp, hJ, hπ_def, toSpecCoeff_reesAlgebra]
-    exact isEffectiveCartier_comap_toSpecZero_reesAlgebra J
+    rw [comap_comp, hJ, hπ_def, ← affineBlowupExceptionalIdeal_def]
+    exact isEffectiveCartier_affineBlowupExceptionalIdeal J
   let a := I.blowupLift (π ≫ j) hπ
   have ha : a ≫ I.blowupToBase = π ≫ j := I.blowupLift_blowupToBase _ _
   have hB : ((ofIdealTop (J.map (Scheme.ΓSpecIso (.of R)).inv.hom)).comap

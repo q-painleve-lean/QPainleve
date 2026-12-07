@@ -13,7 +13,7 @@ public import Mathlib.LinearAlgebra.PerfectPairing.Basic
 
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Integral
 import TauCeti.AlgebraicGeometry.Scheme.Regular.Scheme
-import TauCeti.LinearAlgebra.Matrix.Dual
+import TauCeti.LinearAlgebra.Matrix.Dual.Basic
 
 /-!
 # Numerical invariants of the projective plane
@@ -71,15 +71,19 @@ theorem Chow.isPerfPair_classIntersectionForm_projectivePlane :
   let D : LinearMap.BilinForm ℤ (Fin 1 → ℤ) := dotProductBilin ℤ ℤ
   have : D.IsPerfPair := inferInstanceAs (dotProductBilin ℤ ℤ).IsPerfPair
   refine LinearMap.IsPerfPair.congr D e e _ (LinearMap.ext₂ fun x y ↦ ?_)
-  simp only [LinearMap.compl₁₂_apply, LinearEquiv.coe_toLinearMap, classIntersectionForm_apply,
-    classIntersectionNumber_projectivePlane, ofMul_toMul, D, dotProductBilin_apply_apply,
-    dotProduct, Fin.sum_univ_one]
+  simp only [LinearMap.compl₁₂_apply, LinearEquiv.coe_toLinearMap, D,
+    dotProductBilin_apply_apply, dotProduct, Fin.sum_univ_one, classIntersectionForm_apply]
+  rw [classIntersectionNumber_projectivePlane (by simp)]
   simp [e, LinearEquiv.funUnique_apply]
 
 /-- The canonical class of the projective plane has self-intersection nine. -/
 theorem Chow.classIntersectionNumber_canonicalBundle_projectivePlane :
     classIntersectionNumber k P K K = 9 := by
-  rw [classIntersectionNumber_projectivePlane, LineBundleClass.mk_canonicalBundle_projectivePlane]
+  rw [classIntersectionNumber_projectivePlane (by simp),
+    LineBundleClass.mk_canonicalBundle_projectivePlane]
+  change degree (Additive.ofMul _) * degree (Additive.ofMul _) = 9
+  erw [TauCeti.SymmetricAlgebra.picardTwistEquiv_mk_twistingSheaf
+      (k := k) (V := Fin 3 → k) (by simp)]
   norm_num
 
 /-- The projective-plane Riemann–Roch formula, multiplied by two to retain the parity
@@ -88,10 +92,12 @@ theorem LineBundleClass.eulerCharBelow_eq_riemannRoch_projectivePlane
     (a : LineBundleClass P) :
     2 * (eulerCharBelow k a 3 - 1) =
       Chow.classIntersectionNumber k P a a - Chow.classIntersectionNumber k P a K := by
-  rw [eulerCharBelow_projectivePlane, Chow.classIntersectionNumber_projectivePlane,
-    Chow.classIntersectionNumber_projectivePlane, mk_canonicalBundle_projectivePlane,
-    (basis).picardTwistEquiv_apply_twist]
+  rw [eulerCharBelow_projectivePlane, Chow.classIntersectionNumber_projectivePlane (by simp),
+    Chow.classIntersectionNumber_projectivePlane (by simp), mk_canonicalBundle_projectivePlane]
   let d := degree (Additive.ofMul a)
+  change 2 * ((d + 1) * (d + 2) / 2 - 1) = d * d - d * degree (Additive.ofMul _)
+  erw [TauCeti.SymmetricAlgebra.picardTwistEquiv_mk_twistingSheaf
+      (k := k) (V := Fin 3 → k) (by simp)]
   have hd : 2 ∣ (d + 1) * (d + 2) := by
     convert Int.two_dvd_mul_add_one (d + 1) using 2
     ring

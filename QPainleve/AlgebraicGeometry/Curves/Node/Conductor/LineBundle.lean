@@ -5,7 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Curves.Node.Conductor
+public import TauCeti.AlgebraicGeometry.Curves.Node.Conductor
+public import TauCeti.AlgebraicGeometry.Curves.Node.Normalization
+public import TauCeti.AlgebraicGeometry.IdealSheaf.Conductor.Basic
 public import QPainleve.AlgebraicGeometry.IdealSheaf.Conductor.LineBundle
 
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
@@ -64,6 +66,6 @@ theorem exists_glued_line_of_nodal_conductor
   intro a
   exact (X.isPullback_branchScheme k).flip.exists_glued_line_of_conductor_square a
     ((IdealSheafData.ker_subschemeι I).trans
-      (conductor_blowupToBase_singularLocus hnodal).symm)
+      (conductor_blowupToBase_singularLocus X hnodal).symm)
 
 end AlgebraicGeometry.Scheme

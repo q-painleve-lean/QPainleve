@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Dimension
 public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Basic
 public import TauCeti.AlgebraicGeometry.Scheme.CodimensionOnePoint
 public import Mathlib.AlgebraicGeometry.Noetherian
@@ -62,47 +63,5 @@ theorem IsEffectiveCartier.coheight_subschemeι_eq_one_iff
   apply WithBot.coe_injective
   rw [WithBot.coe_zero]
   exact ENat.WithBot.add_one_cancel.mp (by simpa only [zero_add] using h)
-
-/-- An effective Cartier divisor in a scheme of dimension at most `d + 1`
-has dimension at most `d`. This includes the empty divisor. -/
-theorem IsEffectiveCartier.topologicalKrullDim_subscheme_le (hI : I.IsEffectiveCartier)
-    {d : ℕ} (hX : topologicalKrullDim X ≤ ((d + 1 : ℕ) : WithBot ℕ∞)) :
-    topologicalKrullDim I.subscheme ≤ d := by
-  rw [TauCeti.topologicalKrullDim_eq_iSup_coheight]
-  refine iSup_le fun x ↦ ?_
-  rw [← ringKrullDim_stalk_eq_coheight]
-  apply (ENat.WithBot.add_le_add_natCast_right_iff (c := 1)).mp
-  rw [Nat.cast_one, hI.ringKrullDim_stalk_add_one, ringKrullDim_stalk_eq_coheight]
-  exact (TauCeti.coheight_le_topologicalKrullDim (I.subschemeι x)).trans
-    (by simpa only [Nat.cast_add, Nat.cast_one] using hX)
-
-open TopologicalSpace Order in
-/-- Each point of an effective Cartier divisor lies on the closure of a codimension-one
-point of the ambient scheme in the support of the divisor. -/
-theorem IsEffectiveCartier.mem_support_iff_exists_codimensionOnePoint (hI : I.IsEffectiveCartier)
-    {x : X} :
-    x ∈ I.support ↔
-      ∃ p : TauCeti.AlgebraicGeometry.CodimensionOnePoint X,
-        (p : X) ∈ I.support ∧ (p : X) ⤳ x := by
-  constructor
-  · intro hx
-    obtain ⟨y, rfl⟩ : x ∈ Set.range I.subschemeι := by
-      rw [I.range_subschemeι]
-      exact hx
-    let C : irreducibleComponents I.subscheme :=
-      ⟨irreducibleComponent y, irreducibleComponent_mem_irreducibleComponents y⟩
-    let z := genericPoints.ofComponent C
-    have hz : IsMax (z : I.subscheme) := by
-      intro w hw
-      have he := TauCeti.mem_genericPoints_iff.mp z.property w (Scheme.le_iff_specializes.mp hw)
-      exact he.le
-    refine ⟨⟨I.subschemeι z, hI.coheight_subschemeι_of_coheight_eq_zero hz.coheight_eq_zero⟩,
-      ?_, ?_⟩
-    · rw [← SetLike.mem_coe, ← I.range_subschemeι]
-      exact ⟨z, rfl⟩
-    · exact ((genericPoints.isGenericPoint_ofComponent C).specializes
-        mem_irreducibleComponent).map I.subschemeι.continuous
-  · rintro ⟨p, hp, hpx⟩
-    exact hpx.mem_closed I.support.isClosed hp
 
 end AlgebraicGeometry.Scheme.IdealSheafData

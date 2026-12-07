@@ -15,7 +15,7 @@ import QPainleve.AlgebraicGeometry.Modules.Differentials.Stalk
 import QPainleve.AlgebraicGeometry.Morphisms.Smooth.Factorial
 import QPainleve.RingTheory.Node.Intersection
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Factorial
-import TauCeti.AlgebraicGeometry.Scheme.StalkSpecializes
+import TauCeti.AlgebraicGeometry.Scheme.Stalk.Specializes
 
 /-!
 # Intersections of components of a nodal Cartier divisor

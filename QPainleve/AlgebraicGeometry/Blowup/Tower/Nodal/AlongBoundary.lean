@@ -34,7 +34,9 @@ open Scheme.IdealSheafData
 
 universe u
 
-namespace QPainleve.BlowupTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower
+
+open QPainleve
 
 variable {K X Y Y' : Scheme.{u}} {s : X ⟶ K} {D : X.IdealSheafData} {n : ℕ}
 
@@ -225,4 +227,4 @@ theorem exists_isPullback_alongBoundary_of_avoids_nodes [IsLocallyNoetherian X]
 
 end IsNodalBoundaryTower
 
-end QPainleve.BlowupTower
+end TauCeti.AlgebraicGeometry.BlowupTower

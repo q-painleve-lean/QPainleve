@@ -40,7 +40,7 @@ universe u
 
 namespace AlgebraicGeometry.Scheme
 
-variable {k : Type u} [Field k] [IsAlgClosed k] {X : Scheme.{u}}
+variable {k : Type u} [Field k] {X : Scheme.{u}}
   [X.Over (Spec (.of k))] [X.IsProjectiveOver k]
   [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]
   [rational : Scheme.IsRationalOver (X ↘ Spec (.of k))]
@@ -63,7 +63,7 @@ variable [IsIntegral X] [IsNoetherian X]
 local notation "B" => classIntersectionForm k (le_of_eq dim₂)
 local notation "W(" D ")" => weilToLineBundleClassHom X D
 
-omit rational [IsAlgClosed k] in
+omit rational in
 private theorem exists_canonical_negative_component {D : SchemeWeilDivisor X} (hD : 0 ≤ D)
     (hneg : N(K,(W(D)).toMul) < 0) :
     ∃ q : CodimensionOnePoint X, N(K,P(q)) < 0 ∧
@@ -89,6 +89,8 @@ private theorem exists_canonical_negative_component {D : SchemeWeilDivisor X} (h
       primeDivisorClass_def]
   refine ⟨q, hqK, sub_nonneg.mpr hle, ?_⟩
   rw [← hqclass, ← map_add, add_sub_cancel]
+
+variable [IsAlgClosed k]
 
 private theorem canonical_negative_component_is_rational
     {a H : LineBundleClass X} (hH : H.IsAmple)
@@ -116,14 +118,15 @@ private theorem canonical_negative_component_is_rational
       omega
     have hdegree : N(H,K * (K * P(p))⁻¹) < 0 := by
       rw [mul_inv_rev, mul_comm K, mul_assoc, inv_mul_cancel, mul_one]
-      have hpos := classIntersectionNumber_primeDivisorClass_pos_of_isAmple k dim₂ hH p
+      have hpos := classIntersectionNumber_primeDivisorClass_pos_of_isAmple k dim₂ p hH
       have h := map_neg (B (Additive.ofMul H)) (Additive.ofMul (P(p)))
       have hInv : N(H,(P(p))⁻¹) = -N(H,P(p)) := by
         simpa only [← ofMul_inv, classIntersectionForm_apply, toMul_ofMul] using h
-      rwa [hInv, neg_lt_zero]
+      rw [hInv, neg_lt_zero, classIntersectionNumber_comm]
+      exact hpos
     obtain ⟨F, hF, hclass⟩ :=
       exists_effectiveCartier_of_eulerCharBelow_pos_of_intersection_canonical_mul_inv_neg
-        k hχ hH.isNef hdegree
+        k hχ (hH.isNef k (X ↘ S)) hdegree
     exact hadj.not_ge (hclass ▸ classIntersectionNumber_nonneg_of_isNef_of_isEffectiveCartier
       k dim₂ ha hF)
   have hne : N(P(p),P(p)) ≠ -1 := by
@@ -163,7 +166,7 @@ private theorem eq_ofPoint_of_minimal_rational_curve
       0 ≤ N(P(r),P(s)) := by
     rcases eq_or_ne r s with rfl | h
     · exact hr
-    · exact classIntersectionNumber_primeDivisorClass_nonneg_of_ne k dim₂ h
+    · exact classIntersectionNumber_primeDivisorClass_nonneg_of_ne k (dim₂).le h
   have hbound (r : CodimensionOnePoint X) (hr : 0 ≤ N(P(r),P(r))) :
       N(P(r),P(q)) ≤ N(P(r),P(p)) := by
     have h := congrArg (B (Additive.ofMul (P(r)))) hdecomp
@@ -180,10 +183,12 @@ private theorem eq_ofPoint_of_minimal_rational_curve
   -- A nonzero remainder would make the component's ample degree strictly smaller.
   by_contra hne
   have hdegree := classIntersectionNumber_weilToLineBundleClassHom_pos_of_isAmple
-    k dim₂ hH hE (sub_ne_zero.mpr hne)
+    k dim₂ hE (sub_ne_zero.mpr hne) hH
   have hdegree' := congrArg (B (Additive.ofMul H)) hdecomp
   simp only [map_add, classIntersectionForm_apply, toMul_ofMul] at hdegree'
-  have hqdeg := classIntersectionNumber_primeDivisorClass_pos_of_isAmple k dim₂ hH q
+  have hqdeg := classIntersectionNumber_primeDivisorClass_pos_of_isAmple k dim₂ q hH
+  dsimp only at hdegree hqdeg
+  rw [classIntersectionNumber_comm] at hdegree hqdeg
   have hsq := hbound q hqrat.1
   rw [classIntersectionNumber_comm (P(q)) (P(p))] at hsq
   apply hp.not_lt hqrat
@@ -191,6 +196,8 @@ private theorem eq_ofPoint_of_minimal_rational_curve
   exact ⟨by omega, fun _ ↦ by omega⟩
 
 end LocallyFactorial
+
+variable [IsAlgClosed k]
 
 include rational in
 /-- On a smooth projective rational surface without exceptional curves of the first kind,

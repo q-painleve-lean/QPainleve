@@ -46,7 +46,7 @@ theorem IsEffectiveCartier.radical_comap_blowupToBase_of_closedPoint
     (hp : IsClosed ({p} : Set X)) (hpD : p ∈ D.support) :
     (D.comap (I).blowupToBase).radical.IsEffectiveCartier := by
   have : Smooth s := SmoothOfRelativeDimension.smooth 2 _
-  have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian s
+  have : IsNoetherian X := isNoetherian_of_finiteType s
   have := isRegularLocalRing_stalk_of_smooth s p
   have hdim := ((smoothOfRelativeDimension_iff_ringKrullDim_stalk_eq s 2).mp
     inferInstance).2 p hp

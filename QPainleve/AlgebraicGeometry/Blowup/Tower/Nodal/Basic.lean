@@ -29,7 +29,9 @@ open Scheme.IdealSheafData
 
 universe u
 
-namespace QPainleve.BlowupTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower
+
+open QPainleve
 
 variable {S K X Y Z : Scheme.{u}} {m n : ℕ}
 
@@ -236,4 +238,4 @@ theorem exists_common_nodal_boundary_tower_refinement_finset
   rw [← Scheme.IdealSheafData.radical_comap_of_isOpenImmersion, ← D.comap_comp,
     reassoc_of% hbase]
 
-end QPainleve.BlowupTower
+end TauCeti.AlgebraicGeometry.BlowupTower

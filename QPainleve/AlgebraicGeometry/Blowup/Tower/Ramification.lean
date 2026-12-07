@@ -9,6 +9,7 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.Point
 public import QPainleve.AlgebraicGeometry.Modules.Differentials.Ramification
 public import TauCeti.AlgebraicGeometry.Morphisms.IsoLocus
 
+import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.Blowup.Ramification
 import QPainleve.AlgebraicGeometry.Blowup.Smooth
 import QPainleve.AlgebraicGeometry.Blowup.Point.Fiber
@@ -32,7 +33,9 @@ open Scheme.IdealSheafData
 
 universe u
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable {X Y : Scheme.{u}} {n : ℕ} {T : BlowupTower X n Y}
   (k : Type u) [Field k] [PerfectField k] [X.Over (Spec (.of k))]
@@ -182,6 +185,7 @@ theorem isEffectiveCartier_ramificationIdealSheafToBase [IsIntegral X] [IsNoethe
     rw [ramificationIdealSheafToBase_snoc k (hS.snoc p hp hI)]
     apply TauCeti.isEffectiveCartier_mul I.isEffectiveCartier_comap_blowupToBase
     simpa only [U, toBase_snoc, toBase_nil, Category.comp_id] using
-      hU.isEffectiveCartier_totalTransform (W ↘ Spec (.of k)) ih
+      hU.isEffectiveCartier_totalTransform
+        ((W ↘ Spec (.of k)).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero) ih
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

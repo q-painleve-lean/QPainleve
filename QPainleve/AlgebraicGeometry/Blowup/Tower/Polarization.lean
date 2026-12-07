@@ -27,7 +27,9 @@ open Scheme.IdealSheafData LineBundleClass
 
 universe u
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable {k : Type u} [Field k] [PerfectField k] {X Y V W : Scheme.{u}} {m n : ℕ}
   {T : BlowupTower X m V} {U : BlowupTower Y n W}
@@ -80,4 +82,4 @@ theorem existsUnique_iso_over_of_pullback_eq
   rw [h, ← hUdeg, hc, Scheme.Hom.comp_apply] at hTdeg
   exact hTdeg
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

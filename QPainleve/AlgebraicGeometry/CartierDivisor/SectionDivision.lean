@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import TauCeti.AlgebraicGeometry.LineBundle.BaseIdeal.Division
 public import QPainleve.AlgebraicGeometry.CartierDivisor.ZeroDivisor
 import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.Product
 import QPainleve.AlgebraicGeometry.IdealSheaf.Image
@@ -31,31 +32,6 @@ namespace TauCeti.AlgebraicGeometry.InvertibleSheaf
 
 variable {X : Scheme.{u}} (L : InvertibleSheaf X) {I : X.IdealSheafData}
 
-/-- The underlying sheaf of the Cartier twist is the ideal tensored with the line bundle. -/
-def idealTwistIso (hI : I.IsEffectiveCartier) :
-    (hI.toInvertibleSheaf.tensorProduct L).obj ≅ I.sheaf ⊗ L.obj :=
-  tensorProductObjIso hI.toInvertibleSheaf L ≪≫
-    eqToIso (congrArg (· ⊗ L.obj) hI.toInvertibleSheaf_obj)
-
-/-- The canonical inclusion of the twist by the ideal of an effective Cartier divisor. -/
-def idealTwistInclusion (hI : I.IsEffectiveCartier) :
-    (hI.toInvertibleSheaf.tensorProduct L).obj ⟶ L.obj :=
-  (L.idealTwistIso hI).hom ≫ I.sheafι ▷ L.obj ≫ (λ_ L.obj).hom
-
-/-- The inclusion is induced by the ideal inclusion on the first tensor factor. -/
-@[reassoc]
-theorem idealTwistInclusion_eq (hI : I.IsEffectiveCartier) :
-    idealTwistInclusion L hI =
-      (L.idealTwistIso hI).hom ≫ I.sheafι ▷ L.obj ≫ (λ_ L.obj).hom :=
-  (rfl)
-
-instance (hI : I.IsEffectiveCartier) : Mono (L.idealTwistInclusion hI) := by
-  have h := L.tensorRightDualEquivalence.inverse.map_mono I.sheafι
-  rw [tensorRightDualEquivalence_inverse] at h
-  have : Mono (I.sheafι ▷ L.obj) := h
-  rw [idealTwistInclusion_eq]
-  infer_instance
-
 -- Use the dual sheaf in the monoidal category of scheme modules.
 private def sectionToFunctional :
     Γ(L.obj, ⊤) ≃ ((ihom L.obj).obj (𝟙_ X.Modules) ⟶ 𝟙_ X.Modules) :=
@@ -67,44 +43,10 @@ theorem existsUnique_idealTwist_section_iff (hI : I.IsEffectiveCartier)
     (s : Γ(L.obj, ⊤)) :
     (∃! t : Γ((hI.toInvertibleSheaf.tensorProduct L).obj, ⊤),
         (L.idealTwistInclusion hI).app ⊤ t = s) ↔ L.zeroIdeal s ≤ I := by
-  let K := hI.toInvertibleSheaf.tensorProduct L
-  let e := L.idealTwistIso hI
-  let i := L.idealTwistInclusion hI
-  let φ := sectionToFunctional L s
-  have hs : dualHomUnitEquiv L.obj φ = L.obj.unitHomEquivTop.symm s :=
-    (dualHomUnitEquiv L.obj).apply_symm_apply _
-  have hzero : L.zeroIdeal s = φ.imageIdealSheaf := L.zeroIdeal_eq_imageIdealSheaf_evaluation s
-  rw [hzero, ← exists_tensorLift_iff, hs]
-  constructor
-  · rintro ⟨t, ht, -⟩
-    let τ : 𝟙_ X.Modules ⟶ K.obj := K.obj.unitHomEquivTop.symm t
-    have hh : τ ≫ i = L.obj.unitHomEquivTop.symm s := by
-      apply L.obj.unitHomEquivTop.injective
-      exact (unitHomEquivTop_comp K.obj τ i).trans
-        ((congrArg (i.app ⊤) (K.obj.unitHomEquivTop.apply_symm_apply t)).trans
-          (ht.trans (L.obj.unitHomEquivTop.apply_symm_apply s).symm))
-    exact ⟨τ ≫ e.hom, (Category.assoc _ _ _).trans (by
-      simpa only [i, e, idealTwistInclusion_eq] using hh)⟩
-  · rintro ⟨t, ht⟩
-    let τ : 𝟙_ X.Modules ⟶ K.obj := t ≫ e.inv
-    have hcomp : τ ≫ i = L.obj.unitHomEquivTop.symm s :=
-      (Category.assoc t e.inv i).trans (by
-        simpa only [i, e, idealTwistInclusion_eq, Iso.inv_hom_id_assoc] using ht)
-    let t' := K.obj.unitHomEquivTop τ
-    have ht' : i.app ⊤ t' = s :=
-      (unitHomEquivTop_comp K.obj τ i).symm.trans
-        ((congrArg L.obj.unitHomEquivTop hcomp).trans (Equiv.apply_symm_apply _ _))
-    refine ⟨t', ht', fun y hy ↦ ?_⟩
-    apply K.obj.unitHomEquivTop.symm.injective
-    apply (cancel_mono i).mp
-    let σ : 𝟙_ X.Modules ⟶ K.obj := K.obj.unitHomEquivTop.symm y
-    have hσ : σ ≫ i = L.obj.unitHomEquivTop.symm s := by
-      apply L.obj.unitHomEquivTop.injective
-      exact (unitHomEquivTop_comp K.obj σ i).trans
-        ((congrArg (i.app ⊤) (K.obj.unitHomEquivTop.apply_symm_apply y)).trans
-          (hy.trans (L.obj.unitHomEquivTop.apply_symm_apply s).symm))
-    exact hσ.trans (hcomp.symm.trans
-      (congrArg (· ≫ i) (K.obj.unitHomEquivTop.symm_apply_apply τ).symm))
+  exact ⟨fun ⟨t, ht, _⟩ ↦ (L.exists_idealTwistInclusion_app_eq_iff hI s).mp ⟨t, ht⟩,
+    fun h ↦ by
+      obtain ⟨t, ht⟩ := (L.exists_idealTwistInclusion_app_eq_iff hI s).mpr h
+      exact ⟨t, ht, fun _ hu ↦ L.idealTwistInclusion_app_injective hI (hu.trans ht.symm)⟩⟩
 
 private theorem exists_iso_tensorLift_iff (φ : (ihom L.obj).obj (𝟙_ X.Modules) ⟶ 𝟙_ X.Modules)
     [Mono φ] :
@@ -207,7 +149,7 @@ theorem zeroIdeal_idealTwistInclusion [IsIntegral X] (hI : I.IsEffectiveCartier)
   simp only [d, Iso.trans_hom, whiskerLeftIso_hom, whiskerRightIso_hom, Iso.symm_hom,
     asIso_hom, Category.assoc]
   erw [J.sheafMul_whiskerRight_comp_sheafι I L.obj]
-  simp only [idealTwistInclusion_eq, i]
+  simp only [idealTwistInclusion_def, Scheme.IdealSheafData.sheafιUnit_def, i]
   -- The ideal inclusions have target the structure sheaf, presented here as the tensor unit.
   erw [whisker_exchange_assoc, leftUnitor_naturality_assoc]
   let j : J.sheaf ⟶ 𝟙_ X.Modules := J.sheafι

@@ -11,7 +11,7 @@ import Mathlib.Algebra.Category.ModuleCat.Abelian
 import Mathlib.CategoryTheory.Abelian.FunctorCategory
 import TauCeti.Algebra.Category.ModuleCat.Kernels
 import TauCeti.Algebra.Category.ModuleCat.Tower.Exact
-import TauCeti.Algebra.Category.ModuleCat.Tower.MittagLeffler
+import TauCeti.Algebra.Category.ModuleCat.Tower.MittagLeffler.Basic
 
 /-!
 # Lifting in inverse systems of Artinian modules

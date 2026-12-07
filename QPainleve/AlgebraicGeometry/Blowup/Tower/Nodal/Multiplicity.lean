@@ -5,10 +5,10 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Basic
 public import QPainleve.AlgebraicGeometry.CartierDivisor.BoundaryPrimes
 import QPainleve.AlgebraicGeometry.Blowup.Descent
-import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.Curves.Node.Order
 import QPainleve.AlgebraicGeometry.IdealSheaf.Stalk
 import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus
@@ -34,7 +34,9 @@ open Scheme.IdealSheafData
 
 universe u
 
-namespace QPainleve.BlowupTower.IsNodalBoundaryTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsNodalBoundaryTower
+
+open QPainleve
 
 variable {k : Type u} [Field k] {X Y : Scheme.{u}}
   {s : X ⟶ Spec (.of k)} [SmoothOfRelativeDimension 2 s]
@@ -85,7 +87,8 @@ theorem mem_centre_iff_two_le_coeff_totalTransform [PerfectField k] [IsIntegral 
     (x : CodimensionOnePoint Y) :
     let := hT.isClosedPointTower.isIntegral s
     let := T.isNoetherian
-    let := hT.isClosedPointTower.surjective s
+    let := hT.isClosedPointTower.surjective
+      (s.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
     let hPullback := hD.comap_of_isDominant T.toBase
     T.toBase x ∈ T.toBase.centre ↔
       2 ≤ WeilDivisor.coeff hPullback.toCartierDivisor.toWeilDivisor x := by
@@ -112,7 +115,8 @@ theorem toBase_mem_boundaryPrimes_iff_boundaryCoeff_eq_one
     (p : (D.comap T.toBase).boundaryPrimes) :
     letI := hT.isClosedPointTower.isIntegral s
     letI := T.isNoetherian
-    let htotal := hT.isClosedPointTower.isEffectiveCartier_totalTransform s hD
+    let htotal := hT.isClosedPointTower.isEffectiveCartier_totalTransform
+      (s.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero) hD
     T.toBase p.val ∈ D.boundaryPrimes ↔ htotal.boundaryCoeff p = 1 := by
   intro htotal
   let : IsIntegral Y := hT.isClosedPointTower.isIntegral s
@@ -155,4 +159,4 @@ theorem exceptional_divisors_eq_of_totalTransform_eq {X' W : Scheme.{u}}
   exact Iff.of_eq (congrArg (fun J : Y.IdealSheafData ↦ 2 ≤ J.stalkOrder x) h) |>.trans
     (by rw [stalkOrder_comap_of_isIso_stalkMap])
 
-end QPainleve.BlowupTower.IsNodalBoundaryTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsNodalBoundaryTower

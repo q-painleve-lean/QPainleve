@@ -42,7 +42,9 @@ open Scheme.IdealSheafData
 
 universe u
 
-namespace QPainleve.BlowupTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower
+
+open QPainleve
 
 variable {D X : Scheme.{u}} (i : D ⟶ X) [IsClosedImmersion i] {n : ℕ}
   (J : Fin n → {I : D.IdealSheafData // I.IsEffectiveCartier})
@@ -292,4 +294,4 @@ theorem exceptional_configuration_alongBoundary_of_iso
     rw [← h.isEffectiveCartier.pullback_mk_toInvertibleSheaf h'.isEffectiveCartier,
       ← LineBundleClass.pullback_inv, hc]
 
-end QPainleve.BlowupTower
+end TauCeti.AlgebraicGeometry.BlowupTower

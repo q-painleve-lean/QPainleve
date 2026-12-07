@@ -8,6 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Point
 public import TauCeti.AlgebraicGeometry.Morphisms.IsoLocus
 
+import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.Blowup.Descent
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Pullback
@@ -27,7 +28,9 @@ open Scheme.IdealSheafData
 
 universe u
 
-namespace QPainleve.BlowupTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower
+
+open QPainleve
 
 variable {S X Y Z X' Y' : Scheme.{u}} {m n : ℕ}
 
@@ -56,6 +59,26 @@ theorem baseCenter_snoc_last {T : BlowupTower X n Y} {I : Y.IdealSheafData}
     (hT : IsClosedPointTower X (T.snoc I)) :
     hT.baseCenter (Fin.last n) = T.toBase hT.lastCenter.val := by
   simp [baseCenter]
+
+/-- The tuple of projected centers after appending one blowup. -/
+theorem baseCenter_snoc {T : BlowupTower X n Y} {I : Y.IdealSheafData}
+    (hT : IsClosedPointTower X (T.snoc I)) :
+    hT.baseCenter = Fin.snoc (snoc_iff.mp hT).1.baseCenter (T.toBase hT.lastCenter.val) := by
+  simpa only [Fin.init_def, baseCenter_snoc_castSucc, baseCenter_snoc_last] using
+    (Fin.snoc_init_self (q := hT.baseCenter)).symm
+
+/-- In a closed point tower, the projected supports are precisely the range of its
+tuple of projected centers. -/
+theorem projectedCenterSupports_eq_range_baseCenter {X Y : Scheme.{u}} {n : ℕ}
+    {T : BlowupTower X n Y} (hT : IsClosedPointTower X T) :
+    T.projectedCenterSupports = Set.range hT.baseCenter := by
+  induction hT with
+  | nil => simp only [projectedCenterSupports_nil, Set.range_eq_empty]
+  | @snoc n W U I hU p hp hI ih =>
+    have hs : (I.support : Set W) = {p} := hI ▸ W.support_ker_fromSpecResidueField_of_isClosed hp
+    rw [projectedCenterSupports_snoc, (hU.snoc p hp hI).baseCenter_snoc, Fin.range_snoc,
+      lastCenter_eq _ p hp hI, ih, hs,
+      Set.image_singleton, Set.insert_eq, Set.union_comm]
 
 /-- The projected center of a one-step tower is its actual center. -/
 @[simp]
@@ -130,7 +153,8 @@ theorem exists_isEffectiveCartier_exceptionalClass {k : Type u} [Field k]
       have : SmoothOfRelativeDimension 2 g := hU.smoothOfRelativeDimension f
       have : IsIntegral W := hU.isIntegral f
       have : IsNoetherian W := U.isNoetherian
-      have hE := (IsClosedPointTower.nil.snoc p hp hI).isEffectiveCartier_totalTransform g hD
+      have hE := (IsClosedPointTower.nil.snoc p hp hI).isEffectiveCartier_totalTransform
+        (g.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero) hD
       rw [toBase_snoc, toBase_nil, Category.comp_id] at hE
       refine ⟨_, hE, ?_, fun J hJ ↦ ?_⟩
       · rw [exceptionalClass_snoc_castSucc, ← hclass, LineBundleClass.pullback_inv,
@@ -336,4 +360,4 @@ theorem IsLift.hom_baseCenter {T : BlowupTower X n Y} {U : BlowupTower X' n Y'}
       · simpa only [IsClosedPointTower.baseCenter_snoc_castSucc] using
           ih hf (IsClosedPointTower.snoc_iff.mp hU).1 l
 
-end QPainleve.BlowupTower
+end TauCeti.AlgebraicGeometry.BlowupTower

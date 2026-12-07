@@ -5,6 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
+import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Stalk
+
 public import QPainleve.AlgebraicGeometry.CartierDivisor.Support
 public import QPainleve.AlgebraicGeometry.Morphisms.Modification.IsoLocus
 

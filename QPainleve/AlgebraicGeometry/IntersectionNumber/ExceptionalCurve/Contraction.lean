@@ -5,6 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import TauCeti.AlgebraicGeometry.IntersectionNumber.ExceptionalCurve.ProjectiveMap
+
 public import TauCeti.AlgebraicGeometry.IntersectionNumber.ExceptionalCurve.Basic
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 
@@ -132,8 +134,11 @@ private theorem exists_section_of_degree_zero
   have hvan' : Subsingleton (Cohomology (M.obj ⊗ E.sheaf) 1) :=
     @Function.Injective.subsingleton _ _ _
       ((cohomologyFunctor _ 1).mapIso α).addCommGroupIsoToAddEquiv.injective hvan
-  obtain ⟨s, hs⟩ := E.surjective_pullbackSectionsLE_of_subsingleton_cohomology_one M hvan' y
-  rw [← hs, nonvanishingLocus_pullbackSectionsLE, top_inf_eq, eq_top_iff] at hy
+  obtain ⟨s, hs⟩ := E.surjective_pullbackSectionsLE_of_subsingleton_cohomology_one
+    ((InvertibleSheaf.toFiniteLocallyFree _).obj M) hvan' y
+  change E.subschemeι.pullbackSectionsLE M.obj ⊤ ⊤ (by simp) s = y at hs
+  rw [← hs, E.subschemeι.nonvanishingLocus_pullbackSectionsLE (M := M.obj) (by simp) s,
+    top_inf_eq, eq_top_iff] at hy
   refine ⟨s, ?_⟩
   intro x hx
   obtain ⟨z, rfl⟩ := E.range_subschemeι.symm ▸ hx
@@ -186,9 +191,11 @@ private theorem exists_twist_sections_covering_exceptional
         (d.hom.app ⊤ s) := by
       rw [nonvanishingLocus_hom_app d s]
       exact hs
-    obtain ⟨t, ht⟩ := E.surjective_pullbackSectionsLE_of_subsingleton_cohomology_one N hvan
-      (d.hom.app ⊤ s)
-    rw [← ht, nonvanishingLocus_pullbackSectionsLE, top_inf_eq] at hs'
+    obtain ⟨t, ht⟩ := E.surjective_pullbackSectionsLE_of_subsingleton_cohomology_one
+      ((InvertibleSheaf.toFiniteLocallyFree _).obj N) hvan (d.hom.app ⊤ s)
+    change E.subschemeι.pullbackSectionsLE N.obj ⊤ ⊤ (by simp) t = d.hom.app ⊤ s at ht
+    rw [← ht, E.subschemeι.nonvanishingLocus_pullbackSectionsLE (M := N.obj) (by simp) t,
+      top_inf_eq] at hs'
     exact Set.mem_iUnion.mpr ⟨t, E.subschemeι.mem_preimage.mp hs'⟩
   obtain ⟨S, hS⟩ := hcompact.elim_finite_subcover
     (fun t ↦ (U t : Set X)) (fun t ↦ (U t).isOpen) hc
@@ -201,25 +208,6 @@ private theorem exists_twist_sections_covering_exceptional
 attribute [local instance] MvPolynomial.gradedAlgebra
 
 local notation "ℙ[" R "," ι "]" => Proj (MvPolynomial.homogeneousSubmodule ι R)
-
-private theorem IsExceptionalCurveOfFirstKind.exists_closed_image_point_of_isAffineOpen
-    (hE : E.IsExceptionalCurveOfFirstKind) {Y : Scheme.{u}} (g : X ⟶ Y) [IsProper g]
-    {U : Y.Opens} (hU : IsAffineOpen U) (hmem : ∀ z : E.subscheme, g (E.subschemeι z) ∈ U) :
-    ∃ y : E.subscheme, IsClosed ({g (E.subschemeι y)} : Set Y) ∧
-      ∀ z : E.subscheme, g (E.subschemeι z) = g (E.subschemeι y) := by
-  have := hE.isIntegral_subscheme
-  let y := Classical.choice (inferInstance : Nonempty E.subscheme)
-  have hsubset : Set.range (E.subschemeι ≫ g) ⊆ U := by
-    rintro _ ⟨w, rfl⟩
-    exact hmem w
-  have hsingleton := (E.subschemeι ≫ g).subsingleton_range_of_isField_globalSections
-    hE.isField_globalSections hU hsubset
-  have hy (z : E.subscheme) : g (E.subschemeι z) = g (E.subschemeι y) :=
-    hsingleton (Set.mem_range_self z) (Set.mem_range_self y)
-  have himage : g '' (E.support : Set X) = {g (E.subschemeι y)} := by
-    rw [← E.range_subschemeι, ← Set.range_comp]
-    exact Set.range_eq_singleton hy
-  exact ⟨y, himage ▸ g.isClosedMap _ E.support.isClosed, hy⟩
 
 private theorem exists_projective_morphism_of_cover
     {k : Type u} [Field k] [X.Over (Spec (.of k))] [X.IsProjectiveOver k]
@@ -240,51 +228,30 @@ private theorem exists_projective_morphism_of_cover
       (IsIntegral X →
         ((ℙ[k,Option (ι ⊕ ι')]).fromSpecResidueField p).ker.comap g = E) ∧
       ∀ x, x ∉ E.support → g.QuasiFiniteAt x := by
-  classical
+  let e := M.idealTwistIso hE.isEffectiveCartier
+  have := M.property
+  have := hE.isEffectiveCartier.isInvertible_sheaf
   let v : Option (ι ⊕ ι') → Γ(M.obj, ⊤) :=
     fun i ↦ i.elim a
       (Sum.elim s (fun j ↦ (M.idealTwistInclusion hE.isEffectiveCartier).app ⊤ (t j)))
-  have hcov : (⨆ i, M.obj.nonvanishingLocus (v i)) = ⊤ := top_unique fun x _ ↦ by
-    by_cases hx : x ∈ E.support
-    · exact Opens.mem_iSup.mpr ⟨none, ha hx⟩
-    · obtain ⟨i, hi⟩ := (hcover x).mp hx
-      exact Opens.mem_iSup.mpr ⟨some (.inl i), hi⟩
-  let f := X ↘ Spec (.of k)
-  let g := M.obj.toProjectiveSpace f v hcov
-  let U (i : Option (ι ⊕ ι')) : ℙ[k,Option (ι ⊕ ι')].Opens :=
-    Proj.basicOpen _ (MvPolynomial.X i)
-  have hg : g ≫ Proj.toSpecCoeff _ = f := M.obj.toProjectiveSpace_toSpecCoeff f v hcov
-  have : IsProper (g ≫ Proj.toSpecCoeff _) := hg ▸ (Scheme.IsProjectiveOver.isProper k)
-  have hproper : IsProper g := IsProper.of_comp g (Proj.toSpecCoeff _)
-  have hpre (i : Option (ι ⊕ ι')) : g ⁻¹ᵁ U i = M.obj.nonvanishingLocus (v i) :=
-    M.obj.toProjectiveSpace_preimage_basicOpen f v hcov i
-  have hU (i : Option (ι ⊕ ι')) : IsAffineOpen (U i) :=
-    Proj.isAffineOpen_basicOpen _ _
-      ((MvPolynomial.mem_homogeneousSubmodule ..).mpr (MvPolynomial.isHomogeneous_X k i)) one_pos
-  have hmem (i : Option (ι ⊕ ι')) (x : X) : g x ∈ U i ↔ x ∈ M.obj.nonvanishingLocus (v i) := by
-    rw [← Scheme.Hom.mem_preimage, hpre]
-  have := hE.isIntegral_subscheme
-  obtain ⟨y, hclosed, hp⟩ := hE.exists_closed_image_point_of_isAffineOpen g (hU none)
-    (fun w ↦ (hmem none _).mpr (ha w.property))
-  let p := g (E.subschemeι y)
-  have hfiber : g ⁻¹' {p} = (E.support : Set X) := by
-    ext x
-    refine ⟨fun hx ↦ ?_, fun hx ↦ ?_⟩
-    · by_contra h
-      obtain ⟨i, hi⟩ := (hcover x).mp h
-      have he : g x = p := hx
-      have hm : p ∈ U (some (.inl i)) := he ▸ (hmem (some (.inl i)) x).mpr hi
-      exact ((hcover _).mpr ⟨i, (hmem (some (.inl i)) _).mp hm⟩) y.property
-    · obtain ⟨z, rfl⟩ := E.range_subschemeι.symm ▸ hx
-      exact hp z
-  refine ⟨g, p, hg, hproper, hclosed, hfiber, ?_, ?_⟩
-  · intro hI
-    exact hE.isEffectiveCartier.comap_ker_of_projective_sections M f v hcov t
-      (fun j ↦ some (.inr j)) (fun _ ↦ rfl) ht p hclosed hfiber ⟨E.subschemeι y, y.property⟩
-  · intro x hx
-    obtain ⟨i, hi⟩ := (hcover x).mp hx
-    exact g.quasiFiniteAt_of_isAffineOpen (hU (some (.inl i)))
-      ((hpre (some (.inl i))).symm ▸ haffine i) ((hmem (some (.inl i)) x).mpr hi)
+  have ht' (j : ι') : v (some (.inr j)) =
+      (E.sheafι ▷ M.obj ≫ (λ_ M.obj).hom).app ⊤ (e.hom.app ⊤ (t j)) := by
+    change (M.idealTwistInclusion hE.isEffectiveCartier).app ⊤ (t j) = _
+    rw [M.idealTwistInclusion_def, Scheme.IdealSheafData.sheafιUnit_def]
+    exact ConcreteCategory.congr_hom (Scheme.Modules.Hom.comp_app (U := ⊤) e.hom
+      (E.sheafι ▷ M.obj ≫ (λ_ M.obj).hom)) (t j)
+  have hgen : ∀ x ∈ E.support, ∃ j, x ∈
+      (E.sheaf ⊗ M.obj).nonvanishingLocus (e.hom.app ⊤ (t j)) := by
+    intro x hx
+    obtain ⟨j, hj⟩ := ht x hx
+    exact ⟨j, by rwa [nonvanishingLocus_hom_app e]⟩
+  obtain ⟨g, p, hg, hproper, hp, hfiber, hq⟩ :=
+    hE.exists_projective_morphism_with_exceptional_fiber_of_sections
+      (X ↘ Spec (.of k)) M v none ha (fun i ↦ some (.inl i))
+      (fun j ↦ some (.inr j)) hcover haffine (fun j ↦ e.hom.app ⊤ (t j)) ht' hgen
+  refine ⟨g, p, hg, hproper, hp, ?_, fun _ ↦ hfiber, hq⟩
+  rw [← hfiber, support_comap, Closeds.coe_preimage,
+    Scheme.support_ker_fromSpecResidueField_of_isClosed hp]
 
 private theorem exists_projective_morphism_contracting_exceptional_curve_aux
     (hE : E.IsExceptionalCurveOfFirstKind)
@@ -315,6 +282,7 @@ private theorem exists_projective_morphism_contracting_exceptional_curve_aux
   let d := intersectionNumber κ i (LineBundleClass.mk L)
   have hd₂ : 2 ≤ d := by
     have hpos := hA.intersectionNumber_pos (k := κ) i
+      (Scheme.IsCurveOver.topologicalKrullDim_eq_one κ)
     dsimp only [d, L, H₂]
     rw [mk_tensorPow, mk_tensorPow, ← pow_mul, intersectionNumber_pow_of_isIntegral]
     push_cast

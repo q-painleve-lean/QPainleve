@@ -12,8 +12,13 @@ public import TauCeti.AlgebraicGeometry.CartierDivisor.Excision
 
 import QPainleve.AlgebraicGeometry.Blowup.Descent
 import QPainleve.AlgebraicGeometry.Blowup.Exceptional.FirstKind
-import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Integral
-import QPainleve.AlgebraicGeometry.IdealSheaf.Integral
+import Mathlib.AlgebraicGeometry.FunctionField
+import Mathlib.AlgebraicGeometry.Noetherian
+import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Basic
+import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.GenericPoint
+import Mathlib.AlgebraicGeometry.IdealSheaf.Subscheme
+import TauCeti.AlgebraicGeometry.IdealSheaf.GenericPoint
+import TauCeti.AlgebraicGeometry.IdealSheaf.Stalk
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.IntersectionNumber.ExceptionalCurve.Picard
 import TauCeti.AlgebraicGeometry.IdealSheaf.VanishingIdeal

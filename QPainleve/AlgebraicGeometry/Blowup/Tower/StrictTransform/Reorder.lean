@@ -14,10 +14,9 @@ import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.RegularCurve
 # Strict transforms under reordering of closed point blowups
 
 Moving the first blowup over a closed point to the front reindexes the
-strict-transform coefficients by the same permutation as the total exceptional
-classes. This identifies the remaining centers on the positive section when a
-selected center is moved to the front of a ruled-surface resolution, including
-infinitely near centers.
+strict-transform coefficients of a regular irreducible Cartier curve by the same
+permutation as the total exceptional classes. The tail has the coefficients indexed
+by the complement of the chosen pivot.
 -/
 
 public section
@@ -27,7 +26,9 @@ open Scheme.IdealSheafData LineBundleClass
 
 universe u
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable {X Y Z : Scheme.{u}} {n : ℕ}
   {C : X.IdealSheafData} {k : Type u} [Field k] [PerfectField k]
@@ -96,4 +97,4 @@ theorem strictTransformCoefficients_tail_move_to_front
   rw [strictTransform_snoc, strictTransform_nil] at happend
   exact happend.symm.trans ((congrFun h (l.natAdd 1)).trans (Fin.addCases_right l))
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

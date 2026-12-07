@@ -39,7 +39,9 @@ open Scheme.IdealSheafData
 
 universe u
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable {k : Type u} [Field k] [PerfectField k] {X Z V W : Scheme.{u}}
   [X.Over (Spec (.of k))] [Z.Over (Spec (.of k))]
@@ -155,4 +157,4 @@ theorem compl_support_le_domain_of_pullbackTopFormDivisor_eq
     _ = hRamT.toCartierDivisor + hB'.toCartierDivisor := hlog.symm
     _ = _ := add_comm _ _
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

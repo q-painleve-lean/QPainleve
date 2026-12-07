@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.PlaneResolution
-public import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef
+public import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef.Basic
 
 import QPainleve.AlgebraicGeometry.Blowup.Exceptional.FirstKind
 import QPainleve.AlgebraicGeometry.Blowup.Tower.CurveIntersection
@@ -15,7 +15,7 @@ import QPainleve.AlgebraicGeometry.Blowup.Tower.Projective
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Reorder
 import QPainleve.AlgebraicGeometry.Curves.Degree.Ample
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
-import QPainleve.AlgebraicGeometry.IntersectionNumber.Nef.Pullback
+import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef.Pullback
 
 /-!
 # Bounds on base orders over a point blowup
@@ -39,7 +39,9 @@ open TauCeti.AlgebraicGeometry TauCeti.SymmetricAlgebra LineBundleClass Scheme.I
 
 universe u
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable {k : Type u} [Field k] [IsAlgClosed k] {X Z : Scheme.{u}}
   [X.Over (Spec (.of k))] [X.IsProjectiveOver k] [IsIntegral X]
@@ -76,7 +78,7 @@ theorem sum_first_base_orders_le_exceptional_order {p : X} (hp : IsClosed ({p} :
     _ = _ := by simp only [T, toBase_snoc, toBase_nil, Category.comp_id, π]
   let : IsNoetherian X := isNoetherian_of_finiteType f
   let : I.blowup.IsProjectiveOver k := T.isProjectiveOver k
-  let : IsIntegral I.blowup := hT.isIntegral f
+  let : IsIntegral I.blowup := hT.isIntegral (f)
   have : SmoothOfRelativeDimension 2 (I.blowup ↘ S) := hT.smoothOfRelativeDimension f
   have : Smooth f := SmoothOfRelativeDimension.smooth 2 f
   have hdim := ((smoothOfRelativeDimension_iff_ringKrullDim_stalk_eq f 2).mp inferInstance).2 p hp
@@ -136,7 +138,7 @@ private theorem baseCenter_eq_of_high_orders_on_exceptional {p : X}
     let hT : IsClosedPointTower X T := .snoc .nil p hp rfl
     let : SmoothOfRelativeDimension 2 ((I[p]).blowup ↘ S) := hT.smoothOfRelativeDimension f
     let : IsNoetherian (I[p]).blowup := T.isNoetherian
-    let : IsIntegral (I[p]).blowup := hT.isIntegral f
+    let : IsIntegral (I[p]).blowup := hT.isIntegral (f)
     let v := mark[U,hU,((I[p]).blowup ↘ S),g]
     v.1 = Additive.ofMul (L[p,a,-m₀]) →
     ∀ {j l : Fin n},
@@ -174,7 +176,8 @@ private theorem baseCenter_eq_of_high_orders_on_exceptional {p : X}
     dsimp only [v]
     rw [← U.picardMarking_apply hU ((I[p]).blowup ↘ S),
       LinearEquiv.apply_symm_apply, toMul_ofMul]
-    exact (isAmple_twistingSheaf k (Fin 3 → k) Nat.one_pos).isNef.pullback g
+    have hH : (H).IsAmple := isAmple_twistingSheaf k (Fin 3 → k) Nat.one_pos
+    exact (hH.isSemiample.pullback g).isNef k (U.toBase ≫ (I[p]).blowup ↘ S)
   have hsum := hU.sum_first_base_orders_le_exceptional_order hp a m₀ (hU.baseMultiplicities J)
     {j', l'} (by
       intro i hi
@@ -226,7 +229,7 @@ theorem exists_unique_high_base_center_on_first_exceptional
   let : I.blowup.Over S := ⟨V.toBase ≫ f⟩
   let : SmoothOfRelativeDimension 2 (I.blowup ↘ S) := hV.smoothOfRelativeDimension f
   let : IsNoetherian I.blowup := V.isNoetherian
-  let : IsIntegral I.blowup := hV.isIntegral f
+  let : IsIntegral I.blowup := hV.isIntegral (f)
   let g' := e.inv ≫ g
   have hg' : g' ≫ (P ↘ S) = U.toBase ≫ I.blowupToBase ≫ f := by
     simp only [g', Category.assoc, hg, ← he, Iso.inv_hom_id_assoc, I]
@@ -261,4 +264,4 @@ theorem exists_unique_high_base_center_on_first_exceptional
 
 end PlaneResolution
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

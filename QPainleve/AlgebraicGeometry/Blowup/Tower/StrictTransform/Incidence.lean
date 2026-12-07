@@ -5,17 +5,16 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.Data.Fin.Embedding
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.RegularCurve
 
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Stalk
 
 /-!
-# Centers on a regular curve in a point-blowup tower
+# Strict-transform coefficients in a closed point blowup tower
 
-The indices of centers lying on the current strict transform give the
-exceptional coordinates of a regular curve. Incidence is measured on the
-surface immediately before each blowup.
+For a regular irreducible Cartier curve on a smooth surface over a perfect field, the
+coefficient at each blowup is minus one if the center lies on the strict transform
+immediately before that blowup, and zero otherwise.
 -/
 
 public noncomputable section
@@ -23,26 +22,14 @@ public noncomputable section
 open AlgebraicGeometry CategoryTheory TopologicalSpace
 open TauCeti.AlgebraicGeometry
 
-universe u v
+universe u
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable {X Y : Scheme.{u}} {n : ℕ} {T : BlowupTower X n Y}
   {C : X.IdealSheafData}
-
-open Classical in
-/-- Indices with nonzero exceptional coordinates in the strict-transform class.
-For a regular curve these are exactly the centers on the successive strict transforms. -/
-def strictTransformCenterIndices (hT : IsClosedPointTower X T) (C : X.IdealSheafData) :
-    Finset (Fin n) :=
-  Finset.univ.filter fun j ↦ hT.strictTransformCoefficients C j ≠ 0
-
-@[simp]
-theorem mem_strictTransformCenterIndices (hT : IsClosedPointTower X T)
-    (C : X.IdealSheafData) (j : Fin n) :
-    j ∈ hT.strictTransformCenterIndices C ↔ hT.strictTransformCoefficients C j ≠ 0 := by
-  classical
-  simp [strictTransformCenterIndices]
 
 /-- If the new strict-transform coefficients prepend zeros to reindexed old
 coefficients, the incident centers are exactly the corresponding tail indices. -/
@@ -92,8 +79,8 @@ theorem last_mem_strictTransformCenterIndices {I : Y.IdealSheafData}
   split <;> simp [*]
 
 include f hC hdim in
-/-- For a regular curve the exceptional coordinate is minus one at each
-incident center and zero elsewhere. -/
+/-- For a regular irreducible Cartier curve, the exceptional coefficient is minus one at
+each selected index and zero elsewhere. -/
 theorem strictTransformCoefficients_eq_ite (hT : IsClosedPointTower X T) (j : Fin n) :
     hT.strictTransformCoefficients C j =
       if j ∈ hT.strictTransformCenterIndices C then -1 else 0 := by
@@ -109,4 +96,4 @@ theorem strictTransformCoefficients_eq_ite (hT : IsClosedPointTower X T) (j : Fi
     · simpa only [strictTransformCoefficients_snoc_castSucc,
         mem_strictTransformCenterIndices] using ih j
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

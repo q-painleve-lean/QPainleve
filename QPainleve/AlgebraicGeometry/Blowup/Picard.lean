@@ -5,11 +5,17 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import TauCeti.AlgebraicGeometry.Blowup.Picard
 public import TauCeti.AlgebraicGeometry.Blowup.ExceptionalDivisor
 public import TauCeti.AlgebraicGeometry.IntersectionNumber.ExceptionalCurve.Basic
 import QPainleve.AlgebraicGeometry.Blowup.Integral
-import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Integral
-import QPainleve.AlgebraicGeometry.IdealSheaf.Integral
+import Mathlib.AlgebraicGeometry.FunctionField
+import Mathlib.AlgebraicGeometry.Noetherian
+import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Basic
+import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.GenericPoint
+import Mathlib.AlgebraicGeometry.IdealSheaf.Subscheme
+import TauCeti.AlgebraicGeometry.IdealSheaf.GenericPoint
+import TauCeti.AlgebraicGeometry.IdealSheaf.Stalk
 import TauCeti.AlgebraicGeometry.Blowup.Restriction
 import TauCeti.AlgebraicGeometry.CartierDivisor.Excision
 import TauCeti.AlgebraicGeometry.IdealSheaf.Comap
@@ -134,24 +140,6 @@ private theorem bijective_pullback_compl_closedPoint (hI : (I.support : Set X) =
     obtain ⟨b, hb⟩ := pullback_surjective_of_isOpenImmersion iU a
     exact ⟨b, by rwa [pullbackHom_apply]⟩
 
-omit [∀ x : I.blowup, UniqueFactorizationMonoid (I.blowup.presheaf.stalk x)] in
-/-- Pullback to a blowup supported at a point of codimension at least two is injective on
-Picard groups when the base is Noetherian, locally factorial and integral. -/
-theorem pullback_blowupToBase_injective_of_support_eq_singleton
-    (hI : (I.support : Set X) = {p}) (hp' : 1 < coheight p) :
-    Function.Injective (pullback π) := by
-  intro a b hab
-  let e := asIso (π ∣_ U)
-  have restrict (c : LineBundleClass X) :
-      pullback j (pullback π c) = pullbackEquiv e (pullback iU c) := by
-    simp only [pullbackEquiv_apply, e, asIso_hom, pullback_comp, morphismRestrict_ι]
-  have h : pullback j (pullback π a) = pullback j (pullback π b) :=
-    congrArg (pullback j) hab
-  rw [restrict, restrict] at h
-  have hU := (pullbackEquiv e).injective h
-  exact (bijective_pullback_compl_closedPoint I hI hp').1
-    (by simpa only [pullbackHom_apply] using hU)
-
 omit [∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x)] in
 private theorem pullback_eq_one_iff_exists_zpow_exceptionalClass
     (hI : (I.support : Set X) = {p}) (hp' : 1 < coheight p)
@@ -227,37 +215,6 @@ private theorem picardBlowupHom_injective (hI : (I.support : Set X) = {p}) (hp' 
     exact mul_right_cancel h
   exact Prod.ext (Additive.toMul.injective
     (pullback_blowupToBase_injective_of_support_eq_singleton I hI hp' hbase)) hn
-
-/-- The Picard group of a blowup centered at a point of codimension at least two,
-when the exceptional fiber is a first-kind exceptional curve. The two summands are
-pullback from the base and integral multiples of the exceptional divisor. -/
-def picardBlowupEquiv (hI : (I.support : Set X) = {p}) (hp' : 1 < coheight p)
-    (hE : (E).IsExceptionalCurveOfFirstKind) :
-    Additive (LineBundleClass X) × ℤ ≃+ Additive (LineBundleClass I.blowup) :=
-  AddEquiv.ofBijective (picardBlowupHom I)
-    ⟨picardBlowupHom_injective I hI hp' hE, picardBlowupHom_surjective I hI hp' hE⟩
-
-/-- In the Picard decomposition, the class of `(L, n)` is `π*L ⊗ 𝒪(nE)`. -/
-@[simp]
-theorem picardBlowupEquiv_apply_toMul (hI : (I.support : Set X) = {p}) (hp' : 1 < coheight p)
-    (hE : (E).IsExceptionalCurveOfFirstKind) (a : Additive (LineBundleClass X) × ℤ) :
-    (picardBlowupEquiv I hI hp' hE a).toMul = pullback π a.1.toMul * eClass ^ a.2 :=
-  picardBlowupHom_toMul I a
-
-/-- The exceptional coefficient of a line-bundle class is minus its degree on the exceptional
-projective line. The formula holds for every identification realizing normal degree `-1`. -/
-theorem picardBlowupEquiv_symm_snd_eq_neg_intersectionNumber
-    (hI : (I.support : Set X) = {p}) (hp' : 1 < coheight p) (hE : (E).IsExceptionalCurveOfFirstKind)
-    {k : Type u} [Field k] (e : projectiveLine k ≅ (E).subscheme)
-    (he : intersectionNumber k (e.hom ≫ (E).subschemeι) eClass = -1)
-    (a : Additive (LineBundleClass I.blowup)) :
-    ((picardBlowupEquiv I hI hp' hE).symm a).2 =
-      -intersectionNumber k (e.hom ≫ (E).subschemeι) a.toMul := by
-  let P := picardBlowupEquiv I hI hp' hE
-  have hb : picardBlowupHom I (P.symm a) = a := P.apply_symm_apply a
-  have h := intersectionNumber_picardBlowupHom I hI e he (P.symm a)
-  rw [hb] at h
-  rw [h, neg_neg]
 
 end Factorial
 

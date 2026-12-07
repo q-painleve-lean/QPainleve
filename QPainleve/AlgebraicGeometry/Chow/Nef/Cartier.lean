@@ -29,7 +29,7 @@ namespace TauCeti.AlgebraicGeometry.Chow
 /-- Intersection with a nef class is monotone in the effective Cartier divisor.
 The defining ideals are ordered by reverse inclusion. -/
 theorem classIntersectionNumber_le_of_isNef_of_le_ideal
-    (k : Type u) [Field k] [Infinite k] {X : Scheme.{u}}
+    (k : Type u) [Field k] {X : Scheme.{u}}
     [X.Over (Spec (.of k))] [X.IsProjectiveOver k] [IsIntegral X]
     [∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x)]
     (hX : topologicalKrullDim X = 2) {a : LineBundleClass X}

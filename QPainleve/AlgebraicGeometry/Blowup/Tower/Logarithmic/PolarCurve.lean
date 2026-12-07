@@ -8,7 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Ramification
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.RegularCurve
 
-import QPainleve.AlgebraicGeometry.Blowup.Tower.IsoLocus
+import QPainleve.AlgebraicGeometry.Blowup.Tower.IsoLocus.ClosedPoint
 import QPainleve.AlgebraicGeometry.IdealSheaf.ClosedImmersion
 import QPainleve.AlgebraicGeometry.Scheme.LocalDimension
 
@@ -26,7 +26,9 @@ open TauCeti.AlgebraicGeometry Scheme.IdealSheafData
 
 universe u
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable {k : Type u} [Field k] [PerfectField k] {X Y : Scheme.{u}}
   [X.Over (Spec (.of k))] [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]
@@ -74,4 +76,4 @@ theorem le_strictTransform_of_pole_eq (hT : IsClosedPointTower X T)
     ← le_support_iff_le_vanishingIdeal]
   exact closure_minimal (Set.singleton_subset_iff.mpr hyE) E.support.isClosed
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

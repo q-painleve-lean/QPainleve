@@ -24,7 +24,9 @@ open TauCeti.AlgebraicGeometry Scheme.IdealSheafData
 
 universe u
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable {k : Type u} [Field k] {X Y : Scheme.{u}} {n : ℕ}
   {T : BlowupTower X n Y} [X.Over (Spec (.of k))] [IsIntegral X]
@@ -43,7 +45,7 @@ theorem comap_eq_strictTransform_mul_ramification_of_coefficients_eq_neg_one
   | nil => simp
   | @snoc m W U I hU p hp hI ih =>
     let g := U.toBase ≫ f
-    have : IsIntegral W := hU.isIntegral f
+    have : IsIntegral W := hU.isIntegral (f)
     have : IsNoetherian W := U.isNoetherian
     have : SmoothOfRelativeDimension 2 g := hU.smoothOfRelativeDimension f
     have : Smooth g := SmoothOfRelativeDimension.smooth 2 g
@@ -53,7 +55,8 @@ theorem comap_eq_strictTransform_mul_ramification_of_coefficients_eq_neg_one
     rw [strictTransformCoefficients_snoc_last C _ p hp hI] at hlast
     have horder : ((U.strictTransform C).stalkOrder p).toNat = 1 := by omega
     have hUC := hU.isEffectiveCartier_strictTransform f hC
-    have hstep := hUC.totalTransform_eq_strictTransform_mul_pow_closedPoint hp hdim
+    have hstep := (hUC.comap_blowupToBase_eq_pow_mul_ker_blowupMap_of_isClosed hp).trans
+      (mul_comm _ _)
     rw [← hI.trans (W.ker_fromSpecResidueField_eq_vanishingIdeal p)] at hstep
     simp only [horder, pow_one] at hstep
     have hprefix := ih (fun j ↦ by
@@ -73,14 +76,15 @@ theorem strictTransform_mul_ramification_le_totalTransform (hT : IsClosedPointTo
   | nil => simp
   | @snoc d W U I hU p hp hI ih =>
     let g := U.toBase ≫ f
-    have : IsIntegral W := hU.isIntegral f
+    have : IsIntegral W := hU.isIntegral (f)
     have : IsNoetherian W := U.isNoetherian
     have : SmoothOfRelativeDimension 2 g := hU.smoothOfRelativeDimension f
     have : Smooth g := SmoothOfRelativeDimension.smooth 2 g
     have := isRegularLocalRing_stalk_of_smooth g p
     have hdp := ((smoothOfRelativeDimension_iff_ringKrullDim_stalk_eq g 2).mp inferInstance).2 p hp
     have hUCart := hU.isEffectiveCartier_strictTransform f hC
-    have hstep := hUCart.totalTransform_eq_strictTransform_mul_pow_closedPoint hp hdp
+    have hstep := (hUCart.comap_blowupToBase_eq_pow_mul_ker_blowupMap_of_isClosed hp).trans
+      (mul_comm _ _)
     have hcenter := hI.trans (W.ker_fromSpecResidueField_eq_vanishingIdeal p)
     rw [← hcenter] at hstep
     have hE : I.comap I.blowupToBase ≤
@@ -101,4 +105,4 @@ theorem strictTransform_mul_ramification_le_totalTransform (hT : IsClosedPointTo
         rw [← hstep, ← comap_mul]
         exact comap_mono _ ih
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

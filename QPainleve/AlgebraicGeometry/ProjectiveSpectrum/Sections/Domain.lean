@@ -291,24 +291,23 @@ theorem exists_moving_projective_presentation
     let hS : ∀ E ∈ S, 0 ≤ E := fun _ ⟨j, hj⟩ ↦ hj ▸
       (Scheme.CartierDivisor.isEffective_iff_toWeilDivisor_nonneg _).mp
         (L.isEffective_zeroDivisor j.property)
-    let hsi : s i ≠ 0 := by
+    let _hsi : s i ≠ 0 := by
       intro h
       have hd := hi
       rw [h, nonvanishingLocus_zero] at hd
       exact hd.nonempty.ne_empty rfl
-    let hne : S.Nonempty := ⟨_, Set.mem_range_self ⟨i, hsi⟩⟩
     ∃ (M : InvertibleSheaf X) (t : ι → Γ(M.obj, ⊤))
       (hd : Dense (M.obj.nonvanishingLocus (t i) : Set X)),
       (M.obj.partialMapToProjectiveSpace f t i hd).toRationalMap =
         (L.obj.partialMapToProjectiveSpace f s i hi).toRationalMap ∧
-      (⨆ j, M.zeroIdeal (t j)) = baseIdeal (WeilDivisor.movingPart S hne hS)
-          (fun _ ↦ WeilDivisor.nonneg_of_mem_movingPart hne hS) := by
+      (⨆ j, M.zeroIdeal (t j)) = SchemeWeilDivisor.baseIdeal (WeilDivisor.movingPart S hS)
+          (fun _ ↦ WeilDivisor.nonneg_of_mem_movingPart hS) := by
   classical
-  intro S hS hsi hne
+  intro S hS hsi
   let K := {j // s j ≠ 0}
   let inst : Nonempty K := ⟨⟨i, hsi⟩⟩
-  let F : SchemeWeilDivisor X := WeilDivisor.fixedPart S hne hS
-  let hI := F.isEffectiveCartier_idealSheaf (WeilDivisor.fixedPart_nonneg hne hS)
+  let F : SchemeWeilDivisor X := WeilDivisor.fixedPart S hS
+  let hI := F.isEffectiveCartier_idealSheaf (WeilDivisor.fixedPart_nonneg hS)
   let M := hI.toInvertibleSheaf.tensorProduct L
   obtain ⟨t', ht', hdiv, hrange⟩ :=
     exists_sections_movingPart L (fun j : K ↦ s j) (fun j ↦ j.property)
@@ -332,8 +331,8 @@ theorem exists_moving_projective_presentation
     · simpa only [t, dite_eq_left j.property] using le_iSup (fun k ↦ M.zeroIdeal (t k)) j.val
   have hbase :
       (⨆ j, M.zeroIdeal (t j)) =
-        baseIdeal (WeilDivisor.movingPart S hne hS)
-          (fun _ ↦ WeilDivisor.nonneg_of_mem_movingPart hne hS) := by
+        SchemeWeilDivisor.baseIdeal (WeilDivisor.movingPart S hS)
+          (fun _ ↦ WeilDivisor.nonneg_of_mem_movingPart hS) := by
     rw [hsum, ← baseIdeal_range_toWeilDivisor_zeroDivisor M t' ht']
     -- The base ideal depends only on the set of divisors.
     congr 1
@@ -349,16 +348,16 @@ theorem domain_partialMapToProjectiveSpace_eq_compl_support_baseIdeal_movingPart
     let hS : ∀ E ∈ S, 0 ≤ E := fun _ ⟨j, hj⟩ ↦ hj ▸
       (Scheme.CartierDivisor.isEffective_iff_toWeilDivisor_nonneg _).mp
         (L.isEffective_zeroDivisor j.property)
-    let hsi : s i ≠ 0 := by
+    let _hsi : s i ≠ 0 := by
       intro h
       have hd := hi
       rw [h, nonvanishingLocus_zero] at hd
       exact hd.nonempty.ne_empty rfl
-    let hne : S.Nonempty := ⟨_, Set.mem_range_self ⟨i, hsi⟩⟩
     ((L.obj.partialMapToProjectiveSpace f s i hi).toRationalMap.domain : Set X) =
-      ((baseIdeal (WeilDivisor.movingPart S hne hS) (fun _ ↦
-        WeilDivisor.nonneg_of_mem_movingPart hne hS)).support : Set X)ᶜ := by
-  intro S hS hsi hne
+      ((SchemeWeilDivisor.baseIdeal (WeilDivisor.movingPart S hS) (fun _ ↦
+        WeilDivisor.nonneg_of_mem_movingPart hS)).support : Set X)ᶜ := by
+  intro S hS hsi
+  have hne : S.Nonempty := ⟨_, Set.mem_range_self ⟨i, hsi⟩⟩
   obtain ⟨M, t, hd, hmap, hbase⟩ := L.exists_moving_projective_presentation f s hi
   ext x
   rw [← hmap]

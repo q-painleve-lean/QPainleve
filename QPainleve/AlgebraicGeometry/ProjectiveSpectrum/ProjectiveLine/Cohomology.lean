@@ -9,11 +9,11 @@ public import TauCeti.AlgebraicGeometry.Cohomology.Basic
 public import TauCeti.AlgebraicGeometry.Cohomology.Module.Base
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Over
 public import TauCeti.AlgebraicGeometry.IntersectionNumber.Basic
-public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine
+public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Points
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.Basic
 
 import QPainleve.AlgebraicGeometry.Cohomology.CartierPairing
-import TauCeti.AlgebraicGeometry.LineBundle.ProjectiveLine
+import TauCeti.AlgebraicGeometry.LineBundle.ProjectiveLine.Basic
 
 /-!
 # Cohomology on a projective-line subscheme
@@ -75,8 +75,11 @@ theorem subsingleton_cohomology_one_tensor_pushforwardSubscheme_of_projectiveLin
   obtain ⟨t⟩ := (projectiveLine.nonempty_iso_twistingSheaf_iff κ P d).mpr hP
   let t' := ((Scheme.Modules.pullbackComp e.hom i).app M.obj) ≪≫
     eqToIso (InvertibleSheaf.pullback_obj_obj (e.hom ≫ i) M).symm ≪≫ t
-  have := E.isIso_tensorRestrictionHom M
-  let c := (cohomologyFunctor _ 1).mapIso (asIso (E.tensorRestrictionHom M)) ≪≫
+  let F := (InvertibleSheaf.toFiniteLocallyFree _).obj M
+  have : IsIso (E.tensorPushforwardSubschemeHom M.obj) := by
+    change IsIso (E.tensorPushforwardSubschemeHom F.obj)
+    exact E.isIso_tensorPushforwardSubschemeHom F
+  let c := (cohomologyFunctor _ 1).mapIso (asIso (E.tensorPushforwardSubschemeHom M.obj)) ≪≫
     cohomologyPushforwardIso i N 1
   let c' := (cohomologyFunctor _ 1).mapIso ((e.hom.pullbackIsoPushforwardInv).app N) ≪≫
     cohomologyPushforwardIso (inv e.hom) N 1

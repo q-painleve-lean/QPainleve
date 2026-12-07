@@ -162,7 +162,7 @@ theorem ord_rayBoundaryChartPoint_character (hΦ : Φ.IsRegular) (ρ : Φ.Ray) (
   by_cases hm : 0 ≤ m ρ.primitiveGenerator
   · exact hregular m hm
   · have hn := hregular (-m) (by simp [le_of_not_ge hm])
-    rw [ofAdd_neg, map_inv, Scheme.ord_inv, AddMonoidHom.neg_apply] at hn
+    rw [ofAdd_neg, map_inv, Units.val_inv_eq_inv_val, Scheme.ord_inv, AddMonoidHom.neg_apply] at hn
     exact neg_injective hn
 
 /-- Multiplying a character by a nonzero coefficient preserves its order along a boundary ray. -/
@@ -201,7 +201,7 @@ theorem ord_rayBoundaryChartPoint_mul_character (hΦ : Φ.IsRegular) (ρ : Φ.Ra
     rw [coe_rayBoundaryChartPoint, ← TauCeti.AlgebraicGeometry.Scheme.ord_functionFieldMap j, hmap]
     exact Scheme.ord_algebraMap_eq_zero_of_isUnit hu
   rw [Scheme.ord_mul hne
-      ((Group.isUnit (ofAdd m)).map (Φ.functionFieldCharacter R)).ne_zero,
+      ((Φ.functionFieldCharacter R (ofAdd m)).ne_zero),
     hord, zero_add, ord_rayBoundaryChartPoint_character R Φ hΦ]
 
 end TauCeti.Toric.Fan

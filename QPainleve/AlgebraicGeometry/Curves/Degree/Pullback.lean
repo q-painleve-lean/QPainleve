@@ -8,7 +8,8 @@ module
 public import TauCeti.AlgebraicGeometry.Curves.Degree.Pullback
 import TauCeti.AlgebraicGeometry.Birational.TopologicalDegree.Finiteness
 import TauCeti.AlgebraicGeometry.Curves.Normalization
-import QPainleve.AlgebraicGeometry.Curves.Morphism
+import TauCeti.AlgebraicGeometry.Curves.Basic
+import TauCeti.AlgebraicGeometry.Curves.Morphism
 
 /-!
 # Pullback of degrees on integral curves

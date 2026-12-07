@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Picard
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.Basic
-public import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef
+public import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef.Basic
 import QPainleve.AlgebraicGeometry.IntersectionNumber.ClosedPoint
 import TauCeti.AlgebraicGeometry.Curves.Normalization
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.TensorProduct
@@ -34,7 +34,9 @@ open TauCeti.AlgebraicGeometry LineBundleClass
 
 universe u
 
-namespace QPainleve.BlowupTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower
+
+open QPainleve
 
 variable {k : Type u} [Field k] [IsAlgClosed k] {X D C : Scheme.{u}} {n : ℕ}
   (i : D ⟶ X) [IsClosedImmersion i] (e : C ⟶ D) [IsClosedImmersion e]
@@ -138,4 +140,4 @@ theorem sum_neg_strictTransformCoefficients_le_boundaryIntersection
     (mk hA.toInvertibleSheaf)⁻¹ (-hT.strictTransformCoefficients A)
     (by simpa only [neg_neg, hclass] using hnef)
 
-end QPainleve.BlowupTower
+end TauCeti.AlgebraicGeometry.BlowupTower

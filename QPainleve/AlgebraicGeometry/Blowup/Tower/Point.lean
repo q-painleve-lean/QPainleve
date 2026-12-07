@@ -6,11 +6,10 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Boundary
-public import TauCeti.AlgebraicGeometry.Morphisms.Smooth.RelativeDimension
-import QPainleve.AlgebraicGeometry.Blowup.Point.Fiber
+public import QPainleve.AlgebraicGeometry.Morphisms.Smooth.RelativeDimension
 import QPainleve.AlgebraicGeometry.Blowup.Integral
+import QPainleve.AlgebraicGeometry.Blowup.Modification
 import QPainleve.AlgebraicGeometry.Blowup.Smooth
-import QPainleve.AlgebraicGeometry.CartierDivisor.Support
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import TauCeti.AlgebraicGeometry.ResidueField
 import TauCeti.AlgebraicGeometry.Scheme.GenericPoint.Basic
@@ -30,7 +29,9 @@ open AlgebraicGeometry CategoryTheory Order TopologicalSpace TauCeti.AlgebraicGe
 
 universe u
 
-namespace QPainleve.BlowupTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower
+
+open QPainleve
 
 variable {D X Y Z : Scheme.{u}} {m n : ℕ}
 
@@ -108,55 +109,31 @@ theorem smoothOfRelativeDimension {k : Type u} [Field k] [PerfectField k]
     rw [toBase_snoc, Category.assoc, W.ker_fromSpecResidueField_eq_vanishingIdeal]
     exact Scheme.IdealSheafData.smoothOfRelativeDimension_blowup_closed_point (S.toBase ≫ f) hp
 
-/-- A tower of closed point blowups of an integral Noetherian smooth surface is integral. -/
-theorem isIntegral {k : Type u} [Field k] [PerfectField k] [IsIntegral X] [IsNoetherian X]
-    (hT : IsClosedPointTower X T) (f : X ⟶ Spec (.of k)) [SmoothOfRelativeDimension 2 f] :
+/-- Closed-point blowups preserve integrality on a nontrivial integral locally Noetherian scheme. -/
+theorem isIntegral_of_nontrivial [IsIntegral X] [IsLocallyNoetherian X]
+    (hT : IsClosedPointTower X T) (hX : Nontrivial X) : IsIntegral Y := by
+  let := hX
+  suffices IsIntegral Y ∧ Nontrivial Y from this.1
+  induction hT with
+  | nil => exact ⟨inferInstance, inferInstance⟩
+  | @snoc _ W S I _ p hp hI ih =>
+    have := ih.1
+    have := ih.2
+    have := S.isProper_toBase
+    have : IsLocallyNoetherian W := LocallyOfFiniteType.isLocallyNoetherian S.toBase
+    have h : (I.support.compl : Set W).Nonempty :=
+      hI ▸ W.nonempty_compl_support_ker_fromSpecResidueField hp
+    have := I.isModification_blowupToBase_of_closedPoint hp hI
+    exact ⟨I.isIntegral_blowup_of_nonempty_compl_support h.to_subtype,
+      I.blowupToBase.surjective.nontrivial⟩
+
+/-- A tower of closed point blowups over an integral smooth surface is integral. -/
+theorem isIntegral [IsIntegral X] (hT : IsClosedPointTower X T)
+    {k : Type u} [Field k] (f : X ⟶ Spec (.of k)) [SmoothOfRelativeDimension 2 f] :
     IsIntegral Y := by
-  induction hT with
-  | nil => infer_instance
-  | @snoc _ W S I hS p hp hI ih =>
-    subst I
-    have := ih
-    have := S.isNoetherian
-    have := hS.smoothOfRelativeDimension f
-    have : IsClosedImmersion (W.fromSpecResidueField p) :=
-      isClosed_singleton_iff_isClosedImmersion.mp hp
-    apply (W.fromSpecResidueField p).ker.isIntegral_blowup_of_nonempty_compl_support
-    have hcodim := coheight_eq_of_isClosed_of_smoothOfRelativeDimension (n := 2) (S.toBase ≫ f) hp
-    have hne : genericPoint W ≠ p := by
-      intro heq
-      rw [← heq, (Scheme.isMax_iff_eq_genericPoint.mpr rfl).coheight_eq_zero] at hcodim
-      norm_num at hcodim
-    refine ⟨genericPoint W, ?_⟩
-    rw [← SetLike.mem_coe, Closeds.coe_compl, Set.mem_compl_iff, Scheme.Hom.support_ker,
-      Scheme.range_fromSpecResidueField, hp.closure_eq, Set.mem_singleton_iff]
-    exact hne
-
-/-- The projection of a tower of closed point blowups of a smooth surface over a perfect field
-is surjective. -/
-theorem surjective {k : Type u} [Field k] [PerfectField k]
-    (hT : IsClosedPointTower X T) (f : X ⟶ Spec (.of k)) [SmoothOfRelativeDimension 2 f] :
-    Surjective T.toBase := by
-  induction hT with
-  | nil => simpa only [toBase_nil] using (inferInstance : Surjective (𝟙 X))
-  | @snoc _ W S I hS p hp hI ih =>
-    subst I
-    have := ih
-    let g := S.toBase ≫ f
-    have : SmoothOfRelativeDimension 2 g := hS.smoothOfRelativeDimension f
-    have := (g.surjective_and_centre_blowupToBase_of_closedPoint hp).1
-    rw [toBase_snoc]
-    infer_instance
-
-/-- The total transform of an effective Cartier divisor on a smooth integral surface
-in a tower of blowups at closed points is effective Cartier. -/
-theorem isEffectiveCartier_totalTransform {k : Type u} [Field k] [IsIntegral X]
-    [PerfectField k] [IsNoetherian X] (f : X ⟶ Spec (.of k)) [SmoothOfRelativeDimension 2 f]
-    (hT : IsClosedPointTower X T) {D : X.IdealSheafData} (hD : D.IsEffectiveCartier) :
-    (D.comap T.toBase).IsEffectiveCartier := by
-  have : IsIntegral Y := hT.isIntegral f
-  have : Surjective T.toBase := hT.surjective f
-  exact hD.comap_of_isDominant T.toBase
+  have : Smooth f := SmoothOfRelativeDimension.smooth 2 f
+  have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
+  exact hT.isIntegral_of_nontrivial (f.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
 
 end IsClosedPointTower
 
@@ -206,4 +183,4 @@ theorem isClosedPointTower_alongBoundary (i : D ⟶ X) [IsClosedImmersion i]
     simp only [WithBoundary.toTower_snoc]
     exact (ih (fun j ↦ J j.castSucc) (fun j ↦ hJ j.castSucc)).snoc _ hclosed hmap
 
-end QPainleve.BlowupTower
+end TauCeti.AlgebraicGeometry.BlowupTower

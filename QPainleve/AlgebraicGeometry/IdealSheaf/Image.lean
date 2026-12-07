@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.IdealSheaf.Image
+public import TauCeti.AlgebraicGeometry.IdealSheaf.Image.Basic
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Sequence
 public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Invertible
 import TauCeti.AlgebraicGeometry.Modules.Sheaf
@@ -26,20 +26,6 @@ open AlgebraicGeometry CategoryTheory MonoidalCategory
 open scoped AlgebraicGeometry
 
 universe u
-
-namespace AlgebraicGeometry.Scheme.IdealSheafData
-
-/-- The image of the inclusion of an ideal sheaf into the structure sheaf is that ideal. -/
-@[simp]
-lemma imageIdealSheaf_sheafι {X : Scheme.{u}} (I : X.IdealSheafData) :
-    I.sheafι.imageIdealSheaf = I := by
-  refine le_antisymm (I.sheafι.imageIdealSheaf_le_of_factor I (𝟙 _) (Category.id_comp _)) ?_
-  intro U a ha
-  rw [Modules.Hom.imageIdealSheaf_ideal, Modules.Hom.mem_imageIdeal]
-  have ha' : a ∈ I.sections U.val := (I.sections_eq_ideal U).symm ▸ ha
-  exact ⟨I.sectionMk a ha', I.sheafι_app_sectionMk a ha'⟩
-
-end AlgebraicGeometry.Scheme.IdealSheafData
 
 namespace AlgebraicGeometry.Scheme.Modules.Hom
 

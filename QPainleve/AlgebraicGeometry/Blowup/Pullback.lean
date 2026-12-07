@@ -74,7 +74,7 @@ theorem isPullback_blowupMap_of_support_subset_isoLocus (I : X.IdealSheafData) (
   rw [isPullback_blowupMap_iff, ← comap_comp, pullback.condition, comap_comp]
   refine I.isEffectiveCartier_comap_blowupToBase.comap_of_support_subset_isoLocus _ ?_
   refine Set.Subset.trans ?_
-    (Scheme.Hom.preimage_isoLocus_le_of_isPullback
+    (Scheme.Hom.preimage_isoLocus_le_of_isPullback _
       ((IsPullback.of_hasPullback g I.blowupToBase).flip))
   rw [support_comap, TopologicalSpace.Closeds.coe_preimage, Scheme.Hom.coe_preimage]
   exact Set.preimage_mono h

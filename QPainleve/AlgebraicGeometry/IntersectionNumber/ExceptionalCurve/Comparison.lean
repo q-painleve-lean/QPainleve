@@ -52,25 +52,6 @@ theorem not_subsingleton_support {X : Scheme.{u}} {E : X.IdealSheafData}
   exact zero_ne_one ((TauCeti.topologicalKrullDim_eq_zero_iff_subsingleton.mpr hsub).symm.trans
     hE.topologicalKrullDim_subscheme)
 
-/-- A Cartier pullback of an exceptional curve of the first kind is again of the
-first kind if the induced map on the curve is an isomorphism. -/
-theorem comap_of_isIso_subschemeMap {X Y : Scheme.{u}} {I : Y.IdealSheafData}
-    (hI : I.IsExceptionalCurveOfFirstKind) (f : X ⟶ Y) (hC : (I.comap f).IsEffectiveCartier)
-    [IsIso (subschemeMap (I.comap f) I f (I.le_map_comap f))] :
-    (I.comap f).IsExceptionalCurveOfFirstKind := by
-  obtain ⟨hCartier, κ, _, e, he⟩ := isExceptionalCurveOfFirstKind_iff_intersectionNumber.mp hI
-  let E := I.comap f
-  let g := subschemeMap E I f (I.le_map_comap f)
-  let ψ : E.subscheme ≅ I.subscheme := asIso g
-  have hψ : ψ.inv ≫ E.subschemeι ≫ f = I.subschemeι := by
-    rw [← subschemeMap_subschemeι E I f (I.le_map_comap f)]
-    exact ψ.inv_hom_id_assoc _
-  refine isExceptionalCurveOfFirstKind_iff_intersectionNumber.mpr
-    ⟨hC, κ, _, e ≪≫ ψ.symm, ?_⟩
-  rw [← hCartier.pullback_mk_toInvertibleSheaf hC, ← LineBundleClass.pullback_inv,
-    LineBundleClass.intersectionNumber_def, LineBundleClass.pullback_comp, Iso.trans_hom,
-    Iso.symm_hom, Category.assoc, Category.assoc, hψ, ← LineBundleClass.intersectionNumber_def, he]
-
 variable {X Y : Scheme.{u}} {E : X.IdealSheafData} {F : Y.IdealSheafData}
 
 /-- An isomorphism of exceptional curves of the first kind identifies their conormal classes. -/

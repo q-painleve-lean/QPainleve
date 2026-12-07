@@ -68,7 +68,7 @@ theorem eulerCharBelow_eq_add_of_finite_quotient (k : Type u) [Field k]
     have := moduleFinite_cohomology_zero_of_isFinite k G
     Module.Finite.equiv (comparison 0).symm
   have : FiniteDimensional k (Cohomology S.X₂ 1) := hfin 1 (by decide)
-  have h₁ := finiteDimensional_cohomology_X₁ k Y hS 0 1 rfl
+  have h₁ := finite_cohomology_X₁ k Y hS 0 1 rfl
   have : Subsingleton (Cohomology G 1) :=
     subsingleton_cohomology_succ_of_isAffineHom (Z ↘ Spec (.of k)) G 0
   exact eulerCharBelow_eq_add k hS 2

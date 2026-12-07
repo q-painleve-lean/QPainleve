@@ -59,13 +59,13 @@ theorem IsExceptionalCurveOfFirstKind.localize_contraction
     have : IsIso (g).appTop := hΓ ⊤
     exact (isSchemeTheoreticallyDominant_iff_appTop_injective g).mpr
       (ConcreteCategory.bijective_of_isIso (g).appTop).1
-  have hI := f.comap_ker_residue_pullback_snd_fromSpecStalk hp hF
+  have hI := hF ▸ f.comap_ker_residue_pullback_snd_fromSpecStalk hp
   have hcurve : (E.comap a).IsExceptionalCurveOfFirstKind := by
     have := Hom.isIso_subschemeMap_comap_pullback_fst_of_support_le f hp hF E le_rfl rfl
     exact hE.comap_of_isIso_subschemeMap a (hE.isEffectiveCartier.comap a)
-  have hloc := Hom.preimage_isoLocus_le_of_isPullback (IsPullback.of_hasPullback f s).flip
+  have hloc := f.preimage_isoLocus_le_of_isPullback (IsPullback.of_hasPullback f s).flip
   refine ⟨hdom, hΓ, hI.symm ▸ hcurve, ?_⟩
-  rw [← ker_fromSpecResidueField_comap_fromSpecStalk hp, support_comap]
+  rw [← ker_fromSpecResidueField_comap_fromSpecStalk Y hp, support_comap]
   exact ((s).preimage_mono hU).trans hloc
 
 end IdealSheafData

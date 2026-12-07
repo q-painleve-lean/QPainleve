@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import TauCeti.AlgebraicGeometry.Blowup.Picard
 public import QPainleve.AlgebraicGeometry.Blowup.Isomorphism
 public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Invertible
 public import TauCeti.AlgebraicGeometry.LineBundle.Functoriality
@@ -30,15 +31,6 @@ universe u
 namespace AlgebraicGeometry.Scheme.IdealSheafData
 
 variable {X Y : Scheme.{u}}
-
-/-- The Picard class of the exceptional divisor, inverse to the class of its ideal sheaf. -/
-def blowupExceptionalClass (I : X.IdealSheafData) : LineBundleClass I.blowup :=
-  (LineBundleClass.mk I.isEffectiveCartier_comap_blowupToBase.toInvertibleSheaf)⁻¹
-
-/-- The exceptional class is the inverse of the class of the exceptional ideal sheaf. -/
-theorem blowupExceptionalClass_def (I : X.IdealSheafData) :
-    I.blowupExceptionalClass =
-      (LineBundleClass.mk I.isEffectiveCartier_comap_blowupToBase.toInvertibleSheaf)⁻¹ := (rfl)
 
 /-- Pullback identifies the positive exceptional class with the inverse class
 of the pulled-back exceptional ideal. -/
@@ -98,7 +90,7 @@ theorem pullback_blowupExceptionalClass (J : Y.IdealSheafData) (e : X ≅ Y)
     LineBundleClass.pullback (blowupIso e h.symm).hom J.blowupExceptionalClass =
       I.blowupExceptionalClass := by
   let hJ := J.isEffectiveCartier_comap_blowupToBase
-  simp only [blowupExceptionalClass, LineBundleClass.pullback_inv]
+  simp only [blowupExceptionalClass_def, LineBundleClass.pullback_inv]
   rw [hJ.pullback_mk_toInvertibleSheaf (hJ.comap (blowupIso e h.symm).hom)]
   exact congrArg Inv.inv
     (LineBundleClass.mk_toInvertibleSheaf_congr _ _ (J.comap_blowupIso_hom e h))

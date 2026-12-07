@@ -45,20 +45,22 @@ local notation "P" => _root_.SymmetricAlgebra K (Fin 2 → K)
 local notation "𝒜" => TauCeti.SymmetricAlgebra.homogeneousSubmodule K (Fin 2 → K)
 local notation "C" => RingHom.comp (algebraMap K P) (Ideal.Quotient.mk J)
 local notation "j[" h "," g "]" =>
-  (Iso.inv (affineBlowupExceptionalIsoProjectiveLine h g) ≫
-    subschemeι (Ideal.blowupExceptionalIdeal J))
+  exceptionalLineToBlowup h g
 local notation "ι" => I.blowupChart hU
 
 private theorem parameterAlgebraEquiv_binary_quadratic
     (hxy : IsWeaklyRegular R [x, y]) (hJ : Ideal.ofList [x, y] = J)
     (hf : f ∈ J ^ 2) (heq : f = a * x ^ 2 + b * x * y + c * y ^ 2) :
-    affineBlowupParameterAlgebraEquiv hxy hJ
+    hxy.symmetricAlgebraEquivAssociatedGraded hJ
       (C a * coord K 0 ^ 2 + C b * coord K 0 * coord K 1 + C c * coord K 1 ^ 2) =
       Ideal.AssociatedGraded.mk J 2 ⟨f, hf⟩ := by
-  have hmap (r : R) : affineBlowupParameterAlgebraEquiv hxy hJ (C r) =
+  have hmap (r : R) : hxy.symmetricAlgebraEquivAssociatedGraded hJ (C r) =
       Ideal.AssociatedGraded.mk J 0 ⟨r, Ideal.mem_pow_zero J r⟩ := by
-    rw [RingHom.comp_apply, AlgEquiv.commutes, Ideal.AssociatedGraded.algebraMap_quotient_mk,
-      Ideal.AssociatedGraded.mk_zero]
+    calc
+      _ = algebraMap K (Ideal.AssociatedGraded J) (Ideal.Quotient.mk J r) :=
+        (hxy.symmetricAlgebraEquivAssociatedGraded hJ).commutes (Ideal.Quotient.mk J r)
+      _ = _ := by
+        rw [Ideal.AssociatedGraded.algebraMap_quotient_mk, Ideal.AssociatedGraded.mk_zero]
   simp only [pow_two, map_add, map_mul, affineBlowupParameterAlgebraEquiv_coord,
     hmap a, hmap b, hmap c, Ideal.AssociatedGraded.mk_mul_mk]
   rw [← map_add, ← map_add]
@@ -101,7 +103,8 @@ theorem discrim_notMem_of_two_exceptional_attachments
   have hspan : Ideal.span {x, y} = J := by simpa [Ideal.span_insert] using hJ
   have hf : f ∈ J ^ 2 := hspan ▸ Ideal.mem_span_pair_sq.mpr ⟨a, b, c, heq.symm⟩
   let q := C a * coord K 0 ^ 2 + C b * coord K 0 * coord K 1 + C c * coord K 1 ^ 2
-  have hq : affineBlowupParameterAlgebraEquiv hxy hJ q = Ideal.AssociatedGraded.mk J 2 ⟨f, hf⟩ :=
+  have hq : hxy.symmetricAlgebraEquivAssociatedGraded hJ q =
+      Ideal.AssociatedGraded.mk J 2 ⟨f, hf⟩ :=
     parameterAlgebraEquiv_binary_quadratic I U hxy hJ hf heq
   have hq₀ : q ≠ 0 := by
     intro h

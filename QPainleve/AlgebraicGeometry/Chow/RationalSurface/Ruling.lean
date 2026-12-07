@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Basic
 public import QPainleve.AlgebraicGeometry.IntersectionNumber.ExceptionalCurve.Numerical
-public import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef
+public import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef.Basic
 public import QPainleve.AlgebraicGeometry.Modules.Differentials.Canonical
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.LinearSystem
 
@@ -17,10 +17,13 @@ import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.ClosedImmersion
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Cartier
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Morphisms
-import QPainleve.AlgebraicGeometry.RationalPoint
+import Mathlib.AlgebraicGeometry.Morphisms.FiniteType
+import Mathlib.FieldTheory.IsAlgClosed.Basic
+import TauCeti.AlgebraicGeometry.RationalPoint.AlgClosed
+import TauCeti.AlgebraicGeometry.ResidueDegree
 import QPainleve.AlgebraicGeometry.WeilDivisor.Basic
 import TauCeti.AlgebraicGeometry.Morphisms.Flat.Dominant
-import TauCeti.AlgebraicGeometry.LineBundle.ProjectiveLine
+import TauCeti.AlgebraicGeometry.LineBundle.ProjectiveLine.Basic
 import QPainleve.AlgebraicGeometry.Chow.EffectiveClass
 import QPainleve.AlgebraicGeometry.Chow.Nef.Basic
 import QPainleve.AlgebraicGeometry.LineBundle.Ample
@@ -156,6 +159,7 @@ private theorem square_eq_zero_and_canonical_degree_eq_neg_two
   have hadj := J.subschemeι.two_mul_genus_sub_two_eq_intersection_of_isRationalOver k
   dsimp only at hadj
   rw [mk_toInvertibleSheaf_congr _ hJ J.ker_subschemeι, hclass] at hadj
+  change 2 * (J.subscheme.genus k : ℤ) - 2 = B (P p) (P p) + B (P p) K at hadj
   have hgen : J.subscheme.genus k = 0 := by omega
   have hne : B (P p) (P p) ≠ -1 := fun hz ↦ hmin J
     ((hJ.isExceptionalCurveOfFirstKind_iff_genus_eq_zero_and_classIntersectionNumber
@@ -196,7 +200,7 @@ theorem exists_eq_vanishingIdeal_of_isNef_of_self_eq_zero
       Finsupp.sum, ← Finset.sum_erase_add _ _ hp] at horth
     have hnonneg : 0 ≤ ∑ q ∈ W.support.erase p, W q * B (P p) (P q) :=
       Finset.sum_nonneg fun q hq ↦ mul_nonneg (hW q)
-        (classIntersectionNumber_primeDivisorClass_nonneg_of_ne k hX
+        (classIntersectionNumber_primeDivisorClass_nonneg_of_ne k hX.le
           (Finset.ne_of_mem_erase hq).symm)
     have hp' : 0 < W p := lt_of_le_of_ne (hW p) (Finsupp.mem_support_iff.mp hp).symm
     by_contra! h
@@ -208,7 +212,8 @@ theorem exists_eq_vanishingIdeal_of_isNef_of_self_eq_zero
   have ha := eq_of_square_zero_of_orthogonal_of_canonical_degree_eq (k := k) hp₀
     (hclass.symm ▸ hclass.symm ▸ hsq) horth'
     hp₂ (hclass.symm ▸ hcan) ⟨H, hH,
-      (classIntersectionNumber_primeDivisorClass_pos_of_isAmple k hX hH p).ne'⟩
+      (by simpa only [classIntersectionNumber_comm] using
+        (classIntersectionNumber_primeDivisorClass_pos_of_isAmple k hX p hH).ne')⟩
   have hcoeff : 0 < W p := lt_of_le_of_ne (hW p) (Finsupp.mem_support_iff.mp hp).symm
   have hsingle := WeilDivisor.single_one_le_of_coeff_pos hW hcoeff
   have hzero : cl X (W - Finsupp.single p 1) = 0 := by
@@ -328,7 +333,8 @@ theorem exists_ruling_of_square_zero_rational_curve
   have hc := I.subschemeι.two_mul_genus_sub_two_eq_intersection_of_isRationalOver k
   dsimp only at hc
   rw [mk_toInvertibleSheaf_congr _ hI I.ker_subschemeι, hsq, hg, Nat.cast_zero] at hc
-  have hcan : B (A(hI)) K = -2 := by omega
+  have hcan : B (A(hI)) K = -2 := by
+    simpa only [mul_zero, zero_sub, zero_add] using hc.symm
   have hnef : (A(hI)).IsNef k (X ↘ S) := by
     let p : CodimensionOnePoint X := ⟨I.subschemeι (genericPoint I.subscheme),
       I.subschemeι.coheight_apply_genericPoint_eq_one_of_dim_eq_two k hX hC⟩
@@ -340,7 +346,7 @@ theorem exists_ruling_of_square_zero_rational_curve
     intro q
     rcases eq_or_ne p q with rfl | hn
     · rw [← ha, hsq]
-    · exact classIntersectionNumber_primeDivisorClass_nonneg_of_ne k hX hn
+    · exact classIntersectionNumber_primeDivisorClass_nonneg_of_ne k hX.le hn
   obtain ⟨f, hf, hcl⟩ := hI.exists_to_projectiveLine_of_square_zero_rational_curve hsq hg
   have : f.IsOver S := hf
   have : IsProper (f ≫ (projectiveLine k ↘ S)) := (comp_over f S).symm ▸

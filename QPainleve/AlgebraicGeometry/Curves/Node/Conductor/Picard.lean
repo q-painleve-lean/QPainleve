@@ -5,7 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Curves.Node.Conductor
+public import TauCeti.AlgebraicGeometry.Curves.Node.Conductor
+public import TauCeti.AlgebraicGeometry.Curves.Node.Normalization
+public import TauCeti.AlgebraicGeometry.IdealSheaf.Conductor.Basic
 public import QPainleve.AlgebraicGeometry.IdealSheaf.Conductor.GluingUnit
 
 import TauCeti.AlgebraicGeometry.Curves.Node.FiniteEtale
@@ -95,7 +97,7 @@ def nodalPicardKernelMulEquiv
   exact (MulEquiv.subgroupCongr (inf_ker_pullback_singularLocus hnodal).symm).trans
     ((X.isPullback_branchScheme k).flip.lineGluingClassMulEquiv
       ((IdealSheafData.ker_subschemeι I).trans
-        (conductor_blowupToBase_singularLocus hnodal).symm))
+        (conductor_blowupToBase_singularLocus X hnodal).symm))
 
 /-- Compute the class of a line bundle in overlap coordinates using trivializations
 on the normalization and the singular subscheme. -/

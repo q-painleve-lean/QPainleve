@@ -100,17 +100,6 @@ theorem radical_comap_eq_and_map_eq_of_support_eq {X Y : Scheme.{u}} (I : X.Idea
   rw [← heq, map_vanishingIdeal, support_comap, hs, vanishingIdeal_support,
     I.isReduced_subscheme_iff_radical_eq.mp hI]
 
-/-- The ideal of a reduced point closure at a specialization is the prime of the ambient
-local ring corresponding to the given generization. -/
-theorem stalkIdeal_vanishingIdeal_closure_singleton_of_specializes {X : Scheme.{u}}
-    {η x : X} (h : η ⤳ x) :
-    (vanishingIdeal ⟨closure {η}, isClosed_closure⟩).stalkIdeal x =
-      (IsLocalRing.maximalIdeal (X.presheaf.stalk η)).comap
-        (X.presheaf.stalkSpecializes h).hom := by
-  obtain ⟨U, hU, hxU, -⟩ := exists_isAffineOpen_mem_and_subset (Opens.mem_top x)
-  rw [stalkIdeal_eq_map _ ⟨U, hU⟩ x hxU]
-  exact map_ideal_vanishingIdeal_closure_singleton_of_specializes hxU h
-
 /-- The ambient vanishing ideal of the image of a closed subset pulls back to the
 vanishing ideal of that subset along a closed immersion. -/
 theorem comap_vanishingIdeal_image_of_isClosedImmersion {X Y : Scheme.{u}} (i : Y ⟶ X)

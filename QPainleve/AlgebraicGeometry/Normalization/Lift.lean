@@ -8,6 +8,7 @@ module
 public import TauCeti.AlgebraicGeometry.Normalization.IsIso
 public import TauCeti.AlgebraicGeometry.Scheme.Normal
 
+import TauCeti.AlgebraicGeometry.Normalization.Normal
 import TauCeti.AlgebraicGeometry.Morphisms.Dominant
 
 /-!
@@ -25,16 +26,6 @@ open AlgebraicGeometry CategoryTheory Limits TopologicalSpace TauCeti.AlgebraicG
 universe u
 
 namespace AlgebraicGeometry.Scheme
-
-/-- The normalization of a normal integral scheme in its function field is an isomorphism. -/
-theorem isIso_fromNormalization_fromSpecStalk_genericPoint (X : Scheme.{u}) [IsIntegral X]
-    [IsNormalScheme X] : IsIso (X.fromSpecStalk (genericPoint X)).fromNormalization := by
-  refine IsZariskiLocalAtTarget.of_forall_exists_morphismRestrict
-    (P := MorphismProperty.isomorphisms _) fun x ↦ ?_
-  obtain ⟨U, hU, hx, -⟩ := exists_isAffineOpen_mem_and_subset (Opens.mem_top x)
-  have : Nonempty U := ⟨⟨x, hx⟩⟩
-  have := IsNormalScheme.isIntegrallyClosed_of_isAffineOpen hU
-  exact ⟨U, hx, isIso_morphismRestrict_fromNormalization_of_isIntegrallyClosed hU⟩
 
 namespace Hom
 

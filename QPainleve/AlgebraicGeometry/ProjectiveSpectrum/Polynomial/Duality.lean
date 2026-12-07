@@ -121,8 +121,8 @@ private theorem cohomologyTwoTwist_finrank_eq_cohomologyZeroTwist (m : ℤ) :
     exact (SymmetricAlgebra.cohomologyZeroTwistingSheafLinearEquiv j b).finrank_eq.symm
 
 /-- The normalized top-degree Serre pairing is perfect for every line bundle on the
-projective plane over an infinite field. -/
-theorem isPerfPair_polynomialPlaneCanonicalPairing [Infinite k] (L : InvertibleSheaf P) :
+projective plane over any field. -/
+theorem isPerfPair_polynomialPlaneCanonicalPairing (L : InvertibleSheaf P) :
     (polynomialPlaneCanonicalPairing k L).IsPerfPair := by
   obtain ⟨m, ⟨e⟩⟩ := exists_iso_polynomialTwistingBundle L
   obtain ⟨eΩ⟩ := nonempty_iso_internalHom_planeCanonicalTwist k L m e

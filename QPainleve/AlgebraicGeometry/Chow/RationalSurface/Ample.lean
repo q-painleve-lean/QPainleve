@@ -55,7 +55,7 @@ private theorem isAmple_pow_mul_pow_of_self_pos {h a : LineBundleClass X}
   rw [intersectionNumber_mul_of_isIntegral, intersectionNumber_pow_of_isIntegral,
     intersectionNumber_pow_of_isIntegral]
   exact add_pos_of_pos_of_nonneg
-    (mul_pos (Int.natCast_pos.mpr hm) (hh.intersectionNumber_pos i))
+    (mul_pos (Int.natCast_pos.mpr hm) (hh.intersectionNumber_pos (k := k) i hC))
     (mul_nonneg (Int.natCast_nonneg n) (ha.intersectionNumber_nonneg i hi hC))
 
 /-- A nef line-bundle class on a smooth projective rational surface has nonnegative
@@ -122,11 +122,11 @@ theorem IsAmple.mul_of_isNef {h a : LineBundleClass X} (hh : h.IsAmple)
 /-- A homomorphism of Picard groups that sends nef classes to nef classes preserves
 ampleness on a rational target if its image contains an ample class. -/
 theorem IsAmple.map_of_isNef_preserving {Y : Scheme.{u}} {a h : LineBundleClass Y} (ha : a.IsAmple)
-    (fY : Y ⟶ Spec (.of k)) [IsProper fY] (g : LineBundleClass Y →* LineBundleClass X)
+    (fY : Y ⟶ Spec (.of k)) (g : LineBundleClass Y →* LineBundleClass X)
     (hnef : ∀ b : LineBundleClass Y, b.IsNef k fY → (g b).IsNef k f) (hh : (g h).IsAmple) :
     (g a).IsAmple := by
   obtain ⟨n, hn, hb⟩ := ((Filter.eventually_gt_atTop (0 : ℕ)).and
-    (ha.eventually_isNef_mul_pow h⁻¹ fY)).exists
+    (ha.eventually_isNef_mul_pow k fY h⁻¹)).exists
   apply IsAmple.of_pow hn
   have ht := hh.mul_of_isNef (hnef _ hb)
   simpa only [map_mul, map_inv, map_pow, ← mul_assoc, mul_inv_cancel, one_mul] using ht
@@ -208,7 +208,7 @@ private theorem ample_of_effective_preimage
     k hY i hC]
   obtain ⟨A, hA, hclass⟩ :=
     Scheme.mem_effectiveClasses_iff_exists_weilDivisor.mp
-      (hmap (Scheme.primeDivisorClass_mem_effectiveClasses r))
+      (hmap (Scheme.ofMul_primeDivisorClass_mem_effectiveClasses r))
   have hm : e (cl(X) A) = Additive.ofMul (P r) :=
     (congrArg e hclass).trans (e.apply_symm_apply _)
   have hne : A ≠ 0 := by
@@ -217,13 +217,16 @@ private theorem ample_of_effective_preimage
     simp only [map_zero, toMul_zero, toMul_ofMul] at h
     obtain ⟨H, hH⟩ := Y.exists_isAmple_of_isProjectiveOver k
     have hy : 0 < B(Y) H (P r) :=
-      classIntersectionNumber_primeDivisorClass_pos_of_isAmple k hY hH r
+      by simpa only [classIntersectionNumber_comm] using
+        classIntersectionNumber_primeDivisorClass_pos_of_isAmple k hY r hH
     rw [← h, classIntersectionNumber_one_right] at hy
     exact (lt_irrefl 0) hy
-  have hpos := classIntersectionNumber_weilToLineBundleClassHom_pos_of_isAmple k hX ha hA hne
+  have hpos := classIntersectionNumber_weilToLineBundleClassHom_pos_of_isAmple k hX hA hne ha
   have he := e.map_app (cl(X) A) (Additive.ofMul a)
   simp only [intersectionBilinForm_apply, hm, toMul_ofMul] at he
-  exact he.symm ▸ hpos
+  change 0 < B(Y) b (P r)
+  rw [he, classIntersectionNumber_comm]
+  exact hpos
 
 end
 

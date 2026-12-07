@@ -27,7 +27,9 @@ open TauCeti.AlgebraicGeometry LineBundleClass Chow TauCeti.SymmetricAlgebra
 
 universe u
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable {k : Type u} [Field k] [IsAlgClosed k]
 
@@ -56,8 +58,10 @@ theorem plane_degree_eq_one_or_exists_high_baseCenter {Y : Scheme.{u}} {n : ℕ}
     rw [horder j]
     exact Int.natCast_nonneg _
   have hsum := (hT.homaloidal_intersection_identities g hg hbir).2
-  rw [classIntersectionNumber_projectivePlane, ofMul_toMul, mk_canonicalBundle_projectivePlane,
-    Module.Basis.picardTwistEquiv_apply_twist] at hsum
+  erw [classIntersectionNumber_projectivePlane (by simp), ofMul_toMul,
+    mk_canonicalBundle_projectivePlane,
+    TauCeti.SymmetricAlgebra.picardTwistEquiv_mk_twistingSheaf
+      (k := k) (V := Fin 3 → k) (by simp) (-3)] at hsum
   have hd : 0 < degree v.1 := by
     have hnonneg : 0 ≤ ∑ j, -v.2 j := Finset.sum_nonneg (fun j _ ↦ hm j)
     have he : (∑ j, -v.2 j) = -(degree v.1 * -3) - 3 := hsum
@@ -75,4 +79,4 @@ theorem plane_degree_eq_one_or_exists_high_baseCenter {Y : Scheme.{u}} {n : ℕ}
     have hle : -v.2 j ≤ -v.2 i := hji
     exact ⟨i, by omega, hi⟩
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

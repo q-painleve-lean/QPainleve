@@ -5,12 +5,13 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import TauCeti.AlgebraicGeometry.Blowup.Point.ExceptionalCurve
 public import QPainleve.AlgebraicGeometry.Blowup.Exceptional.Fiber
 public import TauCeti.AlgebraicGeometry.Blowup.ExceptionalDivisor
 public import TauCeti.AlgebraicGeometry.IntersectionNumber.ExceptionalCurve.Basic
 public import TauCeti.AlgebraicGeometry.Morphisms.Smooth.RelativeDimension
 import Mathlib.AlgebraicGeometry.AlgClosed.Basic
-import QPainleve.AlgebraicGeometry.Blowup.Exceptional.TwistingSheaf
+import TauCeti.AlgebraicGeometry.Blowup.TwistingSheaf
 import QPainleve.AlgebraicGeometry.Blowup.RegularPair
 import TauCeti.AlgebraicGeometry.Blowup.BaseChange
 import TauCeti.AlgebraicGeometry.Blowup.Pullback
@@ -44,57 +45,11 @@ open TauCeti.AlgebraicGeometry
 
 universe u
 
-namespace QPainleve
-
-open AlgebraicGeometry
-
-variable {R : Type u} [CommRing R] {I : Ideal R} {a b : R}
-
-/-- Under the exceptional projective-line comparison for a weakly regular pair, the
-exceptional ideal restricts to `𝒪(1)`. -/
-def affineBlowupExceptionalPullbackIdealIso
-    (hab : IsWeaklyRegular R [a, b]) (hI : Ideal.ofList [a, b] = I) :
-    (Scheme.Modules.pullback ((affineBlowupExceptionalIsoProjectiveLine hab hI).inv ≫
-      I.blowupExceptionalIdeal.subschemeι)).obj
-      I.blowupExceptionalIdeal.sheaf ≅
-      Proj.twistingSheaf
-        (TauCeti.SymmetricAlgebra.homogeneousSubmodule (R ⧸ I) (Fin 2 → R ⧸ I)) 1 :=
-  (Scheme.Modules.pullback _).mapIso (affineBlowupExceptionalIdealIsoTwistingSheaf R I) ≪≫
-    affineBlowupExceptionalPullbackTwistingSheafIso hab hI 1
-
-end QPainleve
-
 namespace AlgebraicGeometry.Scheme.IdealSheafData
 
 open QPainleve
 
 variable {X : Scheme.{u}}
-
-/-- On the exceptional projective line of a weakly regular pair on an affine open,
-the ideal of the scheme blowup's exceptional divisor restricts to `𝒪(1)`. -/
-def blowupChartPullbackExceptionalIdealIso (J : X.IdealSheafData)
-    {U : X.Opens} (hU : IsAffineOpen U) {a b : Γ(X, U)}
-    (hab : IsWeaklyRegular Γ(X, U) [a, b]) (hJ : Ideal.ofList [a, b] = J.ideal ⟨U, hU⟩) :
-    let I := J.ideal ⟨U, hU⟩
-    let S := Γ(X, U) ⧸ I
-    (Scheme.Modules.pullback ((affineBlowupExceptionalIsoProjectiveLine hab hJ).inv ≫
-      I.blowupExceptionalIdeal.subschemeι ≫ J.blowupChart hU)).obj
-      (J.comap J.blowupToBase).sheaf ≅
-      Proj.twistingSheaf (TauCeti.SymmetricAlgebra.homogeneousSubmodule S (Fin 2 → S)) 1 := by
-  dsimp only
-  let E := J.comap J.blowupToBase
-  let chart := J.blowupChart hU
-  let j := (affineBlowupExceptionalIsoProjectiveLine hab hJ).inv ≫
-    ((J.ideal ⟨U, hU⟩).blowupExceptionalIdeal).subschemeι
-  have hE : E.comap chart = (J.ideal ⟨U, hU⟩).blowupExceptionalIdeal := by
-    rw [J.comap_blowupChart_comap_blowupToBase hU, Ideal.blowupExceptionalIdeal,
-      toSpecCoeff_reesAlgebra]
-    rfl
-  refine (Scheme.Modules.pullbackCongr (Category.assoc _ _ _).symm).app _ ≪≫
-    ((Scheme.Modules.pullbackComp j chart).app E.sheaf).symm ≪≫
-    (Scheme.Modules.pullback j).mapIso
-      (asIso (E.pullbackSheafHom chart) ≪≫ eqToIso (congrArg sheaf hE)) ≪≫
-    affineBlowupExceptionalPullbackIdealIso hab hJ
 
 private theorem ker_residue_on_stalkSpec {X : Scheme.{u}} (p : X) :
     let Y := Spec (X.presheaf.stalk p)
@@ -161,8 +116,7 @@ private theorem exists_stalkSpec_blowup_fiber (p : X)
     (φ.quotientKerEquivOfSurjective hφ)
   let : Algebra S k := ψ.toRingHom.toAlgebra
   let l := projectiveLine.baseChangeProjection S k
-  let j₀ := (affineBlowupExceptionalIsoProjectiveLine hab habA).inv ≫
-    A.blowupExceptionalIdeal.subschemeι ≫ J.blowupChart hU
+  let j₀ := exceptionalLineToBlowup hab habA ≫ J.blowupChart hU
   have hq := specMap_quotient_stalkSections p ψ.toRingHom (by
     ext x
     simp only [RingHom.comp_apply, RingEquiv.toRingHom_eq_coe]
@@ -171,7 +125,7 @@ private theorem exists_stalkSpec_blowup_fiber (p : X)
   have hj₀ := J.isPullback_blowupChart_projectiveLine hU hab habA
   have hj := (projectiveLine.isPullback_baseChangeProjection S k).paste_horiz hj₀
   have hj' : IsPullback (l ≫ j₀) (projectiveLine k ↘ Spec (.of k)) J.blowupToBase q := by
-    simpa only [hq] using hj
+    simpa only [hq, q, l, j₀, exceptionalLineToBlowup, Category.assoc] using hj
   refine ⟨l ≫ j₀, hj', ⟨?_⟩⟩
   let E := J.comap J.blowupToBase
   have twist : (Scheme.Modules.pullback l).obj
@@ -181,7 +135,8 @@ private theorem exists_stalkSpec_blowup_fiber (p : X)
     rw [projectiveLine.baseChangeProjection_eq_map]
     exact asIso (Proj.pullbackTwistingSheafMap _ _ 1)
   exact ((Scheme.Modules.pullbackComp l j₀).app E.sheaf).symm ≪≫
-    (Scheme.Modules.pullback l).mapIso (J.blowupChartPullbackExceptionalIdealIso hU hab habA) ≪≫
+    (Scheme.Modules.pullback l).mapIso
+      (J.blowupChartPullbackExceptionalIdealIsoTwistingSheaf hU hab habA) ≪≫
     twist
 
 /-- Over the spectrum of the local ring at a closed regular point of dimension two, the
@@ -266,18 +221,6 @@ theorem exists_iso_projectiveLine_pullback_exceptionalIdeal_of_closedPoint
   apply (projectiveLine.nonempty_iso_twistingSheaf_iff (X.residueField p) L.dual (-1)).mpr
   rw [← LineBundleClass.eulerDegree_mk, ← LineBundleClass.inv_mk, projectiveLine.eulerDegree_inv,
     LineBundleClass.eulerDegree_mk, hdeg]
-
-/-- The exceptional divisor in the blowup of a closed point with two-dimensional
-regular local ring is an exceptional curve of the first kind. -/
-theorem isExceptionalCurveOfFirstKind_comap_blowupToBase_of_closedPoint
-    (p : X) (hp : IsClosed ({p} : Set X)) [IsRegularLocalRing (X.presheaf.stalk p)]
-    (hdim : ringKrullDim (X.presheaf.stalk p) = 2) :
-    let I := (X.fromSpecResidueField p).ker
-    (I.comap I.blowupToBase).IsExceptionalCurveOfFirstKind := by
-  let I := (X.fromSpecResidueField p).ker
-  obtain ⟨e, -, he, -⟩ :=
-    exists_iso_projectiveLine_pullback_exceptionalIdeal_of_closedPoint p hp hdim
-  exact ⟨I.isEffectiveCartier_comap_blowupToBase, X.residueField p, inferInstance, e, he⟩
 
 /-- The exceptional divisor over a closed rational point with two-dimensional regular local
 ring has self-intersection `-1` over the base field. -/

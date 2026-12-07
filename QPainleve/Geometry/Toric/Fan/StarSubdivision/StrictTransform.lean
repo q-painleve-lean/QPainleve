@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.BaseChange.Boundary.Basic
-public import TauCeti.AlgebraicGeometry.Blowup.StrictTransform
+public import TauCeti.AlgebraicGeometry.Blowup.StrictTransform.Basic
 public import TauCeti.Geometry.Toric.Algebraic.Fan.StarSubdivision
 
 import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Reduced

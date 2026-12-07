@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import TauCeti.AlgebraicGeometry.Chow.SurfaceIntersection.ProjectivePlane
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Picard
 public import TauCeti.AlgebraicGeometry.Chow.SurfaceIntersection.Basic
 
@@ -42,8 +43,8 @@ theorem LineBundleClass.eulerCharBelow_projectivePlane (a : LineBundleClass P) :
       (degree (Additive.ofMul a) + 1) * (degree (Additive.ofMul a) + 2) / 2 := by
   let d := degree (Additive.ofMul a)
   have ha : mk (Proj.symmetricAlgebraTwistingBundle k (Fin 3 → k) d) = a :=
-    ((Pi.basisFun k (Fin 3)).picardTwistEquiv_symm_apply d).symm.trans
-      (congrArg Additive.toMul (AddEquiv.symm_apply_apply degree (Additive.ofMul a)))
+    TauCeti.SymmetricAlgebra.mk_twistingSheaf_picardTwistEquiv
+      (by rw [Module.finrank_eq_card_basis (Pi.basisFun k (Fin 3)), Fintype.card_fin]; omega) a
   calc
     eulerCharBelow k a 3 = eulerCharBelow k (mk (Proj.symmetricAlgebraTwistingBundle
         k (Fin 3 → k) d)) 3 := congrArg (fun c ↦ eulerCharBelow k c 3) ha.symm
@@ -58,16 +59,5 @@ private theorem projectivePlane_mixed_difference (a b : ℤ) :
     have he : m + 1 + 1 = m + 2 := by omega
     exact Int.ediv_mul_cancel (by simpa only [he] using Int.two_dvd_mul_add_one (m + 1))
   nlinarith only [h (-a), h (-b), h (-a + -b)]
-
-/-- In the hyperplane basis, the intersection pairing of the projective plane is
-multiplication of the two integral Picard coordinates. -/
-theorem Chow.classIntersectionNumber_projectivePlane (a b : LineBundleClass P) :
-    classIntersectionNumber k P a b =
-      degree (Additive.ofMul a) * degree (Additive.ofMul b) := by
-  rw [classIntersectionNumber_eq]
-  simp only [LineBundleClass.eulerCharBelow_projectivePlane, ofMul_one,
-    ofMul_inv, ofMul_mul, map_zero, map_neg, map_add]
-  norm_num
-  exact projectivePlane_mixed_difference _ _
 
 end TauCeti.AlgebraicGeometry

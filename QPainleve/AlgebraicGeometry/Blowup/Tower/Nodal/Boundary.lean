@@ -34,7 +34,9 @@ open Scheme.IdealSheafData
 
 universe u
 
-namespace QPainleve.BlowupTower.IsNodalBoundaryTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsNodalBoundaryTower
+
+open QPainleve
 
 variable {k : Type u} [Field k] [PerfectField k] {X Y : Scheme.{u}}
   [X.Over (Spec (.of k))] [IsIntegral X] [IsNoetherian X]
@@ -130,4 +132,4 @@ theorem prestableFamily_radical_comap_toBase [IsSepClosed k]
     (R.subschemeι.isClosedEmbedding.isEmbedding.toHomeomorph.connectedSpace_iff.mpr
       (isConnected_iff_connectedSpace.mp hR))
 
-end QPainleve.BlowupTower.IsNodalBoundaryTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsNodalBoundaryTower

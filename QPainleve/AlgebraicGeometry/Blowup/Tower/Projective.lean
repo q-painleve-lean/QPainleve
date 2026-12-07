@@ -25,7 +25,9 @@ public section
 open AlgebraicGeometry CategoryTheory
 open TauCeti.AlgebraicGeometry
 
-namespace QPainleve.BlowupTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower
+
+open QPainleve
 
 universe u
 
@@ -91,4 +93,4 @@ theorem IsClosedPointTower.isProjectiveOver_base {k : Type u} [Field k] [Perfect
     exact ih.snoc p hp hI ⟨hU.isIntegral (X ↘ Spec (.of k)),
       hU.smoothOfRelativeDimension (X ↘ Spec (.of k))⟩
 
-end QPainleve.BlowupTower
+end TauCeti.AlgebraicGeometry.BlowupTower

@@ -62,6 +62,17 @@ public theorem ker_eq_vanishingIdeal_closure_genericPoint {C X : Scheme.{u}} (i 
   have hi := (IdealSheafData.isReduced_subscheme_iff_radical_eq i.ker).mp ‹_›
   rw [← hi, ← IdealSheafData.vanishingIdeal_support, hs]
 
+/-- A closed subscheme with the same ideal as a closed section projects isomorphically
+to the base. -/
+public theorem isIso_comp_of_ker_eq_section {Z X S : Scheme.{u}} (g : Z ⟶ X)
+    [IsClosedImmersion g] (p : S ⟶ X) [IsClosedImmersion p] (s : X ⟶ S)
+    (hp : p ≫ s = 𝟙 S) (h : g.ker = p.ker) : IsIso (g ≫ s) := by
+  let e := IsClosedImmersion.lift p g h.ge
+  have he : e ≫ p = g := IsClosedImmersion.lift_fac _ _ _
+  have : IsIso e := IsClosedImmersion.isIso_of_ker_eq g p e he h
+  rw [← he, Category.assoc, hp, Category.comp_id]
+  infer_instance
+
 end AlgebraicGeometry.Scheme.Hom
 
 namespace AlgebraicGeometry.Scheme.IdealSheafData

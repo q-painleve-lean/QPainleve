@@ -29,7 +29,9 @@ open TauCeti.AlgebraicGeometry TauCeti.AlgebraicGeometry.Scheme.Modules
 
 universe u
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable {X Y Z : Scheme.{u}} {n d : ℕ} {T : BlowupTower X n Z}
   (k : Type u) [Field k] [PerfectField k] [X.Over (Spec (.of k))]
@@ -67,4 +69,4 @@ theorem nonempty_cohomologyZero_pluricanonicalLinearEquiv_of_common_resolution
   obtain ⟨eU⟩ := hU.nonempty_cohomologyZero_pluricanonicalLinearEquiv k m
   exact ⟨eT.trans eU.symm⟩
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

@@ -5,9 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Centres
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Homaloidal
-import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Multiplicity
 import QPainleve.AlgebraicGeometry.LineBundle.Ample
 import QPainleve.AlgebraicGeometry.Morphisms.Smooth.Factorial
@@ -36,11 +36,13 @@ open TauCeti.AlgebraicGeometry.SchemeWeilDivisor
 
 universe u
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 attribute [local instance] MvPolynomial.gradedAlgebra
 
-variable {k : Type u} [Field k] [PerfectField k] {X Y : Scheme.{u}} {n : ℕ}
+variable {k : Type u} [Field k] {X Y : Scheme.{u}} {n : ℕ}
   {T : BlowupTower X n Y} [X.Over (Spec (.of k))] [X.IsProjectiveOver k] [IsIntegral X]
   [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]
 
@@ -52,8 +54,9 @@ local notation "H" => mk (Proj.symmetricAlgebraTwistingBundle k (Fin 3 → k) 1)
 private theorem exists_moving_plane_presentation (hT : IsClosedPointTower X T)
     (g : Y ⟶ P) (hg : g ≫ (P ↘ S) = T.toBase ≫ f) :
     let : IsNoetherian X := isNoetherian_of_finiteType f
-    let : IsIntegral Y := hT.isIntegral f
-    let : Surjective T.toBase := hT.surjective f
+    let : IsIntegral Y := hT.isIntegral (f)
+    let : Surjective T.toBase := hT.surjective
+      ((f).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
     let b : Module.Basis (ULift.{u} (Fin 3)) k (Fin 3 → k) :=
       (Pi.basisFun k (Fin 3)).reindex Equiv.ulift.symm
     ∃ (L : InvertibleSheaf X) (s : Fin 3 → Γ(L.obj, ⊤)) (i : Fin 3)
@@ -90,7 +93,13 @@ private theorem exists_moving_plane_presentation (hT : IsClosedPointTower X T)
   · have hsum : (⨆ j : Fin 3, M.zeroIdeal (t (ULift.up j))) = ⨆ j, M.zeroIdeal (t j) := by
       rw [iSup_ulift]
     simp only [Function.comp_apply, hsum, hbase]
-    exact notMem_support_baseIdeal_movingPart _ _
+    have hsi : s i ≠ 0 := by
+      intro hzero
+      rw [hzero, Scheme.Modules.nonvanishingLocus_zero] at hi
+      exact hi.nonempty.ne_empty rfl
+    exact notMem_support_baseIdeal_movingPart _ ⟨_, Set.mem_range_self ⟨i, hsi⟩⟩
+
+variable [PerfectField k]
 
 /-- The moving base ideal of the specified plane map is principalized by the given
 tower, and its support is the indeterminacy locus of that map. Its successive
@@ -99,8 +108,9 @@ hyperplane class. Extra blowups are allowed. -/
 theorem exists_moving_base_ideal_of_plane_resolution (hT : IsClosedPointTower X T)
     (g : Y ⟶ P) (hg : g ≫ (P ↘ S) = T.toBase ≫ f) :
     let : IsNoetherian X := isNoetherian_of_finiteType f
-    let : IsIntegral Y := hT.isIntegral f
-    let : Surjective T.toBase := hT.surjective f
+    let : IsIntegral Y := hT.isIntegral (f)
+    let : Surjective T.toBase := hT.surjective
+      ((f).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
     let v := (T.picardMarking hT f).symm (Additive.ofMul (pullback g H))
     ∃ (q : X ⤏ P) (J : X.IdealSheafData), T.toBase.toRationalMap.comp q = g.toRationalMap ∧
       (q.domain : Set X) = (J.support : Set X)ᶜ ∧ J ≠ ⊥ ∧
@@ -157,4 +167,4 @@ theorem exists_first_baseCenter_ge_of_plane_resolution (hT : IsClosedPointTower 
   rw [hv j, hv i]
   exact Int.ofNat_le.mpr (hT.baseMultiplicities_le_of_first_baseCenter f J hJ hi hfirst)
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

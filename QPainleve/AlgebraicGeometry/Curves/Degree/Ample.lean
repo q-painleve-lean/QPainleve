@@ -5,8 +5,10 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import TauCeti.AlgebraicGeometry.IntersectionNumber.Ample
+public import TauCeti.AlgebraicGeometry.LineBundle.Semiample
 public import QPainleve.AlgebraicGeometry.Curves.Degree.Basic
-public import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef
+public import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef.Basic
 public import TauCeti.AlgebraicGeometry.Curves.Degree.Ample
 
 import QPainleve.AlgebraicGeometry.IntersectionNumber.CurveImage
@@ -34,17 +36,6 @@ namespace TauCeti.AlgebraicGeometry.LineBundleClass.IsAmple
 
 variable {X : Scheme.{u}} {k : Type u} [Field k] {a : LineBundleClass X}
 
-/-- An ample class has positive degree on every integral closed curve. -/
-theorem intersectionNumber_pos (ha : a.IsAmple)
-    {C : Scheme.{u}} [C.Over (Spec (.of k))] [C.IsCurveOver k]
-    (i : C ⟶ X) [IsClosedImmersion i] :
-    0 < intersectionNumber k i a := by
-  rw [intersectionNumber_def]
-  have : Nontrivial C := Scheme.IsCurveOver.nontrivial k C
-  have : RelativeDimensionLE 1 (C ↘ Spec (.of k)) :=
-    (relativeDimensionLE_iff_of_field _).mpr (Scheme.IsCurveOver.topologicalKrullDim_eq_one k).le
-  exact (ha.pullback i).eulerDegree_pos k
-
 variable {C : Scheme.{u}}
   [C.Over (Spec (.of k))] [C.IsCurveOver k] [X.Over (Spec (.of k))]
   [IsSeparated (X ↘ Spec (.of k))] [LocallyOfFiniteType (X ↘ Spec (.of k))] in
@@ -59,14 +50,9 @@ theorem intersectionNumber_eq_zero_iff_subsingleton_image
     obtain ⟨n, hn, hdeg⟩ :=
       i.exists_pos_intersectionNumber_eq_mul_of_not_subsingleton_image (k := k) hi
     rw [hdeg] at h
-    exact (mul_pos (Int.natCast_pos.mpr hn) (ha.intersectionNumber_pos i.imageι)).ne' h
-  · exact a.intersectionNumber_eq_zero_of_subsingleton_image i hi
-
-/-- On a proper scheme, an ample class is nef. -/
-theorem isNef {f : X ⟶ Spec (.of k)} [IsProper f] (ha : a.IsAmple) : IsNef k f a :=
-  (isNef_iff k f a).mpr fun C _ _ i _ hi hdim ↦ by
-    have : IsProper (C ↘ Spec (.of k)) := hi.symm ▸ inferInstanceAs (IsProper (i ≫ f))
-    have : C.IsCurveOver k := Scheme.isCurveOver_iff.mpr ⟨inferInstance, inferInstance, hdim⟩
-    exact (ha.intersectionNumber_pos i).le
+    have hpos := ha.intersectionNumber_pos (k := k) i.imageι
+      (Scheme.IsCurveOver.topologicalKrullDim_eq_one k)
+    exact (mul_pos (Int.natCast_pos.mpr hn) hpos).ne' h
+  · exact intersectionNumber_eq_zero_of_subsingleton_image k i hi a
 
 end TauCeti.AlgebraicGeometry.LineBundleClass.IsAmple

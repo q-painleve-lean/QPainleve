@@ -22,7 +22,9 @@ open AlgebraicGeometry CategoryTheory
 
 universe u
 
-namespace QPainleve.BlowupTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower
+
+open QPainleve
 
 variable {X D : Scheme.{u}} {n : ℕ}
 
@@ -57,4 +59,4 @@ theorem baseCenter_alongBoundary {i : D ⟶ X} [IsClosedImmersion i]
 
 end IsClosedPointTower
 
-end QPainleve.BlowupTower
+end TauCeti.AlgebraicGeometry.BlowupTower

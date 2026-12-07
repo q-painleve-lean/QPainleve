@@ -10,8 +10,13 @@ public import QPainleve.AlgebraicGeometry.Chow.Nef.Cone
 
 import QPainleve.AlgebraicGeometry.Chow.ProperIntersection
 import QPainleve.AlgebraicGeometry.Chow.RationalSurface.ExceptionalCurve
-import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Integral
-import QPainleve.AlgebraicGeometry.IdealSheaf.Integral
+import Mathlib.AlgebraicGeometry.FunctionField
+import Mathlib.AlgebraicGeometry.Noetherian
+import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Basic
+import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.GenericPoint
+import Mathlib.AlgebraicGeometry.IdealSheaf.Subscheme
+import TauCeti.AlgebraicGeometry.IdealSheaf.GenericPoint
+import TauCeti.AlgebraicGeometry.IdealSheaf.Stalk
 import QPainleve.AlgebraicGeometry.IntersectionNumber.ExceptionalCurve.Numerical
 import QPainleve.AlgebraicGeometry.Scheme.LocalDimension
 
@@ -155,7 +160,7 @@ theorem exists_pairwise_disjoint_exceptionalCurves_of_nefCone_isometry {ι : Typ
       exact Set.disjoint_left.mp hd (subset_closure (Set.mem_singleton _))
         (he ▸ subset_closure (Set.mem_singleton _))
     have hX := topologicalKrullDim_eq_of_smoothOfRelativeDimension (X ↘ Spec (.of k)) (n := 2)
-    apply le_antisymm ?_ (classIntersectionNumber_primeDivisorClass_nonneg_of_ne k hX hne)
+    apply le_antisymm ?_ (classIntersectionNumber_primeDivisorClass_nonneg_of_ne k hX.le hne)
     have hpos := classIntersectionNumber_primeDivisorClass_pos_iff k hX.le hne
     exact not_lt.mp fun h ↦ (hpos.mp h).ne_empty (Set.disjoint_iff_inter_eq_empty.mp hd)
   obtain ⟨q, hq, hdisq⟩ := exists_transport_exceptional_primes k e hK hnef p

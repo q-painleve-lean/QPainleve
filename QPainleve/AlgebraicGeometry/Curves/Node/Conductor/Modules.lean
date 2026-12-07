@@ -5,7 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Curves.Node.Conductor
+public import TauCeti.AlgebraicGeometry.Curves.Node.Conductor
+public import TauCeti.AlgebraicGeometry.Curves.Node.Normalization
+public import TauCeti.AlgebraicGeometry.IdealSheaf.Conductor.Basic
 public import QPainleve.AlgebraicGeometry.IdealSheaf.Conductor.Modules
 
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
@@ -61,6 +63,6 @@ theorem existsUnique_hom_of_nodal_conductor
   intro a b hab
   exact (X.isPullback_branchScheme k).flip.existsUnique_hom_of_ker_eq_conductor
     ((IdealSheafData.ker_subschemeι I).trans
-      (conductor_blowupToBase_singularLocus hnodal).symm) E F a b hab
+      (conductor_blowupToBase_singularLocus X hnodal).symm) E F a b hab
 
 end AlgebraicGeometry.Scheme

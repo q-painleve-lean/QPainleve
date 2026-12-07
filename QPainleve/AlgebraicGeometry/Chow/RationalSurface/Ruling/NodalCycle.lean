@@ -38,7 +38,7 @@ ruled by projective lines over the same base. This is the decreasing step in
 public section
 
 open CategoryTheory TopologicalSpace TauCeti.AlgebraicGeometry LineBundleClass
-open QPainleve QPainleve.BlowupTower AlgebraicGeometry.Scheme.IdealSheafData
+open QPainleve TauCeti.AlgebraicGeometry.BlowupTower AlgebraicGeometry.Scheme.IdealSheafData
 
 namespace AlgebraicGeometry.Scheme.Hom
 

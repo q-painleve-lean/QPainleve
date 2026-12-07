@@ -15,7 +15,9 @@ public import QPainleve.AlgebraicGeometry.Chow.CurveCone
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.Chow.NegativeCurve
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.ClosedImmersion
-import QPainleve.AlgebraicGeometry.Morphisms.ClosedImmersion.IsoLocus
+import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
+import TauCeti.AlgebraicGeometry.Morphisms.ClosedImmersion.IsoLocus
+import TauCeti.AlgebraicGeometry.Morphisms.IsoLocus
 import QPainleve.AlgebraicGeometry.Morphisms.Pullback.IsoLocus
 import TauCeti.AlgebraicGeometry.Morphisms.Smooth.Regular
 
@@ -39,7 +41,9 @@ open TauCeti.AlgebraicGeometry LineBundleClass Scheme.IdealSheafData
 
 universe u
 
-namespace QPainleve.BlowupTower.IsNodalBoundaryTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsNodalBoundaryTower
+
+open QPainleve
 
 variable {X Y : Scheme.{u}} {n : ℕ} {T : BlowupTower X n Y} {D : X.IdealSheafData}
   {S : Scheme.{u}} {f : X ⟶ S}
@@ -72,7 +76,8 @@ theorem isClosedImmersion_comp_and_ker_eq_comap (hT : IsNodalBoundaryTower D f (
   have hj := i.isClosedImmersion_comp_of_range_subset_isoLocus π
     (i ≫ π).isClosedMap.isClosed_range hU
   exact ⟨hj, (ker_eq_comap_of_isPullback _
-    ((π).isPullback_of_isIso_of_range_subset_isoLocus i (𝟙 C) (i ≫ π) (by simp) hU)).symm⟩
+    ((π).isPullback_of_isIso_of_range_subset_isoLocus (i := i) (e := 𝟙 C) (j := i ≫ π)
+      (by simp) hU)).symm⟩
 
 /-- A closed immersion disjoint from the original boundary lifts to a closed immersion
 from the same scheme. The lift and the original immersion form a pullback square. -/
@@ -90,7 +95,7 @@ theorem exists_isPullback_of_disjoint_boundary (hT : IsNodalBoundaryTower D f (�
     dsimp only [i]
     rw [Category.assoc, ← morphismRestrict_ι π U]
     simp only [Category.assoc, IsIso.inv_hom_id_assoc, IsOpenImmersion.lift_fac, j']
-  have hpb := (π).isPullback_of_isIso_of_range_subset_isoLocus i (𝟙 C) j
+  have hpb := (π).isPullback_of_isIso_of_range_subset_isoLocus (i := i) (e := 𝟙 C) (j := j)
     (by rw [hcomm, Category.id_comp]) (by
       rw [Scheme.Opens.range_ι] at hU
       exact hU.trans hT.boundaryCompl_le_isoLocus)
@@ -118,7 +123,7 @@ theorem exists_internal_minus_two_curve_iff (hT : IsNodalBoundaryTower D f₀ (�
           (mk hj.toInvertibleSheaf)⁻¹ = -2) := by
   let : Y.Over (Spec (.of k)) := ⟨π ≫ f₀⟩
   have : IsNoetherian X := isNoetherian_of_finiteType f₀
-  have : IsIntegral Y := hT.isClosedPointTower.isIntegral f₀
+  have : IsIntegral Y := hT.isClosedPointTower.isIntegral (f₀)
   have : SmoothOfRelativeDimension 2 (Y ↘ Spec (.of k)) :=
     hT.isClosedPointTower.smoothOfRelativeDimension f₀
   have : Smooth f₀ := SmoothOfRelativeDimension.smooth 2 f₀
@@ -166,7 +171,7 @@ theorem forall_realPrimeDivisorClass_self_ne_neg_two_iff
     letI : IsNoetherian X := isNoetherian_of_finiteType f₀
     letI : Y.Over (Spec (.of k)) := ⟨π ≫ f₀⟩
     letI : Y.IsProjectiveOver k := T.isProjectiveOver k
-    letI : IsIntegral Y := hT.isClosedPointTower.isIntegral f₀
+    letI : IsIntegral Y := hT.isClosedPointTower.isIntegral (f₀)
     letI : SmoothOfRelativeDimension 2 (Y ↘ Spec (.of k)) :=
       hT.isClosedPointTower.smoothOfRelativeDimension f₀
     (∀ p : CodimensionOnePoint Y, (p : Y) ∉ (D.comap π).support →
@@ -178,7 +183,7 @@ theorem forall_realPrimeDivisorClass_self_ne_neg_two_iff
   let : Y.Over (Spec (.of k)) := ⟨π ≫ f₀⟩
   have : IsNoetherian X := isNoetherian_of_finiteType f₀
   have : Y.IsProjectiveOver k := T.isProjectiveOver k
-  have : IsIntegral Y := hT.isClosedPointTower.isIntegral f₀
+  have : IsIntegral Y := hT.isClosedPointTower.isIntegral (f₀)
   have : SmoothOfRelativeDimension 2 (Y ↘ Spec (.of k)) :=
     hT.isClosedPointTower.smoothOfRelativeDimension f₀
   have : Scheme.IsRationalOver (Y ↘ Spec (.of k)) := hT.isClosedPointTower.isRationalOver f₀
@@ -192,4 +197,4 @@ theorem forall_realPrimeDivisorClass_self_ne_neg_two_iff
   simpa only [not_exists, not_and] using
     (hY.trans ((hT.exists_internal_minus_two_curve_iff k).trans hX.symm)).not
 
-end QPainleve.BlowupTower.IsNodalBoundaryTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsNodalBoundaryTower

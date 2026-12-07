@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import TauCeti.AlgebraicGeometry.Chow.SurfaceIntersection.Effective
 public import Mathlib.Algebra.Group.Irreducible.Lemmas
 public import Mathlib.LinearAlgebra.BilinearForm.IsometryEquiv
 public import QPainleve.AlgebraicGeometry.Chow.Ample
@@ -53,7 +54,7 @@ section LocallyFactorial
 variable {X : Scheme.{u}} [IsIntegral X] [IsNoetherian X]
   [∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x)]
 
-variable (k : Type u) [Field k] [Infinite k] [X.Over (Spec (.of k))] [X.IsProjectiveOver k]
+variable (k : Type u) [Field k] [X.Over (Spec (.of k))] [X.IsProjectiveOver k]
 
 local notation "I(" Z ")" => classIntersectionNumber k Z
 local notation "Pic" => Additive (LineBundleClass X)
@@ -108,11 +109,10 @@ theorem classIntersectionForm_pos_of_isAmple_of_mem_effectiveClasses
     (hX : topologicalKrullDim X = 2) {H a : Additive (LineBundleClass X)} (hH : H.toMul.IsAmple)
     (ha : a ∈ X.effectiveClasses) (hne : a ≠ 0) : 0 < classIntersectionForm k hX.le H a := by
   obtain ⟨D, hD, rfl⟩ := mem_effectiveClasses_iff_exists_weilDivisor.mp ha
-  rw [classIntersectionForm_apply]
-  exact classIntersectionNumber_weilToLineBundleClassHom_pos_of_isAmple k hX hH hD
-    (fun h ↦ hne (h ▸ map_zero _))
+  rw [classIntersectionForm_apply, classIntersectionNumber_comm]
+  exact classIntersectionNumber_weilToLineBundleClassHom_pos_of_isAmple k hX hD
+    (fun h ↦ hne (h ▸ map_zero _)) hH
 
-omit [Infinite k] in
 /-- A class with nonnegative intersection against all prime divisors has nonnegative
 intersection against every effective Picard class. -/
 theorem classIntersectionForm_nonneg_of_mem_effectiveClasses
@@ -135,9 +135,8 @@ theorem classIntersectionForm_prime_nonneg_of_self_nonneg
   rcases eq_or_ne p q with rfl | hne
   · exact hp
   · simpa only [classIntersectionForm_apply, toMul_ofMul] using
-      classIntersectionNumber_primeDivisorClass_nonneg_of_ne k hX hne
+      classIntersectionNumber_primeDivisorClass_nonneg_of_ne k hX.le hne
 
-omit [Infinite k] in
 /-- A nonzero effective class of nonpositive intersection degree against a given
 class has a prime component of nonpositive degree. The component can be taken
 of strictly negative degree when the effective class has strictly negative degree. -/
@@ -173,18 +172,6 @@ theorem exists_primeDivisorClass_sub_mem_effectiveClasses_of_intersection_nonpos
     by_contra! hp₀
     rw [hsum] at hneg
     exact hneg.not_ge (Finset.sum_nonneg fun q hq ↦ mul_nonneg (hD q) (hp₀.trans (hle q hq)))
-
-include k in
-/-- The zero Picard class has only the zero effective representative on a projective surface. -/
-theorem weilToLineBundleClassHom_eq_zero_iff_of_nonneg
-    (hX : topologicalKrullDim X = 2) {D : SchemeWeilDivisor X} (hD : 0 ≤ D) :
-    cl X D = 0 ↔ D = 0 := by
-  refine ⟨fun h ↦ ?_, fun h ↦ h ▸ map_zero _⟩
-  by_contra hne
-  obtain ⟨a, ha⟩ := X.exists_isAmple_of_isProjectiveOver k
-  have hpos := classIntersectionNumber_weilToLineBundleClassHom_pos_of_isAmple k hX ha hD hne
-  rw [h, toMul_zero, classIntersectionNumber_one_right] at hpos
-  exact hpos.false
 
 /-- The only effective Weil divisor representing the class of a negative prime curve
 is that prime divisor with multiplicity one. -/
@@ -303,7 +290,7 @@ theorem existsUnique_primeDivisorClass_eq_of_map_effectiveClasses
     ∃! q : CodimensionOnePoint Y, Additive.ofMul (P q) = e (Additive.ofMul (P p)) ∧
       I(Y) (P q) (P q) = I(X) (P p) (P p) := by
   let a : X.effectiveClasses :=
-    ⟨Additive.ofMul (P p), primeDivisorClass_mem_effectiveClasses p⟩
+    ⟨Additive.ofMul (P p), ofMul_primeDivisorClass_mem_effectiveClasses p⟩
   let g := (e.toLinearEquiv.toAddEquiv.addSubmonoidMap X.effectiveClasses).trans
     (AddEquiv.addSubmonoidCongr he)
   have ha : AddIrreducible a :=
@@ -327,7 +314,7 @@ theorem existsUnique_primeDivisorClass_eq_of_map_effectiveClasses
 
 end LocallyFactorial
 
-variable (k : Type u) [Field k] [Infinite k] {X Y : Scheme.{u}}
+variable (k : Type u) [Field k] {X Y : Scheme.{u}}
   [X.Over (Spec (.of k))] [X.IsProjectiveOver k] [IsIntegral X]
   [Y.Over (Spec (.of k))] [Y.IsProjectiveOver k] [IsIntegral Y]
   [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]

@@ -112,7 +112,7 @@ private theorem exists_mem_nonvanishingLocus_of_twist (f : X ⟶ Y) (L : Inverti
     exact ht.symm ▸ ⟨Opens.mem_top _, hs⟩
   have he := (nonvanishingLocus_hom_app eB t).symm.trans
     (congrArg ((pullback j).obj L.obj).nonvanishingLocus hz.symm)
-  rw [nonvanishingLocus_pullbackSectionsLE] at he
+  rw [Scheme.Hom.nonvanishingLocus_pullbackSectionsLE] at he
   exact (he ▸ hxt).2
 
 /-- On a Jacobson source the evaluation map is surjective if at each closed point some

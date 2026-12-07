@@ -116,7 +116,7 @@ private theorem pointBlowup_exceptional_twist_cohomology_step
   · intro h q
     have := (h₃ q).1
     have := Module.Finite.equiv_iff (c₁ q) |>.mp (h q).1
-    refine ⟨Module.Finite.equiv_iff (c₂ q) |>.mp (finiteDimensional_cohomology_X₂ k Y hS q),
+    refine ⟨Module.Finite.equiv_iff (c₂ q) |>.mp (finite_cohomology_X₂ k Y hS q),
       fun hq ↦ ?_⟩
     have := (h q).2 hq
     have := subsingleton_cohomology_X₂ hS q (c₁ q).surjective.subsingleton ((h₃ q).2 (by omega))
@@ -127,11 +127,11 @@ private theorem pointBlowup_exceptional_twist_cohomology_step
     | zero =>
         have := hS.mono_f
         exact ⟨Module.Finite.equiv_iff (c₁ 0) |>.mpr
-          (finiteDimensional_cohomology_zero_of_mono k Y S.f), by omega⟩
+          (finite_cohomology_zero_of_mono k S.f), by omega⟩
     | succ q =>
         have := (h₃ q).1
         refine ⟨Module.Finite.equiv_iff (c₁ (q + 1)) |>.mpr
-          (finiteDimensional_cohomology_X₁ k Y hS q (q + 1) rfl), fun hq ↦ ?_⟩
+          (finite_cohomology_X₁ k Y hS q (q + 1) rfl), fun hq ↦ ?_⟩
         have := (h (q + 1)).2 hq
         have := subsingleton_cohomology_X₁ hS q (q + 1) rfl
           ((h₃ q).2 (by omega)) (c₂ (q + 1)).injective.subsingleton
@@ -322,7 +322,7 @@ theorem two_mul_eulerCharBelow_sub_pointBlowup_exceptional_twist [IsLocallyNoeth
       have h' := hpoly (-(m : ℤ))
       omega
 
-variable [Infinite k] [X.IsProjectiveOver k]
+variable [X.IsProjectiveOver k]
 
 private theorem lineBundle_cohomology_of_projective_surface (hX : topologicalKrullDim X ≤ 2)
     (L : InvertibleSheaf X) (q : ℕ) :
@@ -348,7 +348,6 @@ theorem eulerCharBelow_pointBlowup_exceptional_twist
   dsimp only at h ⊢
   omega
 
-omit [Infinite k] in
 /-- The exceptional twist formula for the blowup of any closed point on a smooth projective
 surface over an algebraically closed field. -/
 theorem eulerCharBelow_pointBlowup_exceptional_twist_of_smoothSurface
@@ -371,7 +370,6 @@ theorem eulerCharBelow_pointBlowup_exceptional_twist_of_smoothSurface
 local notation "Jₚ" =>
   vanishingIdeal (Closeds.mk (closure (Set.singleton p)) isClosed_closure)
 
-omit [Infinite k] in
 /-- The exceptional twist formula for the center given by the vanishing ideal of the
 closed point, in terms of the Picard class of its exceptional divisor. -/
 theorem eulerCharBelow_pointBlowup_exceptional_twist_vanishingIdeal

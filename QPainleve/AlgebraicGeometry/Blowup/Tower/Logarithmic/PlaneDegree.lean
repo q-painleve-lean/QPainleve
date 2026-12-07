@@ -22,7 +22,7 @@ import QPainleve.AlgebraicGeometry.Chow.Nef.Cartier
 import QPainleve.AlgebraicGeometry.Chow.ProjectivePlane.Basic
 import QPainleve.AlgebraicGeometry.Curves.Degree.Ample
 import QPainleve.AlgebraicGeometry.IdealSheaf.ClosedImmersion
-import QPainleve.AlgebraicGeometry.IntersectionNumber.Nef.Pullback
+import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef.Pullback
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Integral
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Smooth
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Pullback
@@ -45,7 +45,9 @@ open LineBundleClass Scheme.IdealSheafData Chow
 
 universe u
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 attribute [local instance] MvPolynomial.gradedAlgebra
 
@@ -117,7 +119,7 @@ private theorem strictTransform_degree_of_triangle
   let := hnoeth
   let := hOver
   let : Y.IsProjectiveOver k := T.isProjectiveOver k
-  let : IsIntegral Y := hT.isIntegral f
+  let : IsIntegral Y := hT.isIntegral (f)
   let : SmoothOfRelativeDimension 2 (Y ↘ S) := hT.smoothOfRelativeDimension f
   let : g.IsOver S := ⟨hg⟩
   let := (Y ↘ S).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
@@ -136,12 +138,12 @@ private theorem strictTransform_degree_of_triangle
   have hJ := (Proj.isEffectiveCartier_coordinateHyperplaneIdeal (k := k) j).comap_of_isDominant
     (g ≫ Iso.inv polyIso)
   have hdimY := topologicalKrullDim_eq_of_smoothOfRelativeDimension (Y ↘ S) (n := 2)
-  have hnef : (pullback g H).IsNef k (Y ↘ S) :=
-    (isAmple_twistingSheaf k (Fin 3 → k) Nat.one_pos).isNef.pullback g
+  have hnef : (pullback g H).IsNef k (Y ↘ S) := by
+    have hH : (H).IsAmple := isAmple_twistingSheaf k (Fin 3 → k) Nat.one_pos
+    exact (hH.isSemiample.pullback g).isNef k (Y ↘ S)
   have hsq : classIntersectionNumber k Y (pullback g H) (pullback g H) = 1 := by
-    rw [g.classIntersectionNumber_pullback_of_birational (k := k) hbir,
-      classIntersectionNumber_projectivePlane, Module.Basis.picardTwistEquiv_apply_twist]
-    norm_num
+    rw [g.classIntersectionNumber_pullback_of_birational (k := k) hbir]
+    exact classIntersectionNumber_twistingSheaf_one_self (V := Fin 3 → k) (by simp)
   have hle := classIntersectionNumber_le_of_isNef_of_le_ideal k hdimY hnef hJ hC' hj
   rw [class_coordinateLine_comap g j hJ, hsq] at hle
   have hge := classIntersectionNumber_nonneg_of_isNef_of_isEffectiveCartier k hdimY hnef hC'
@@ -186,4 +188,4 @@ theorem section_order_sum_of_triangle
   dsimp only [a]
   omega
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

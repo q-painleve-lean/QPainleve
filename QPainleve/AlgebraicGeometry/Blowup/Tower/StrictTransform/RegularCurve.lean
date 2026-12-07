@@ -9,7 +9,7 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.Basic
 public import TauCeti.AlgebraicGeometry.Scheme.Regular.Scheme
 
 import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.RegularCurve
-import QPainleve.AlgebraicGeometry.Blowup.Tower.IsoLocus
+import QPainleve.AlgebraicGeometry.Blowup.Tower.IsoLocus.ClosedPoint
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Stalk
 import QPainleve.AlgebraicGeometry.IdealSheaf.ClosedImmersion
 import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus
@@ -31,7 +31,9 @@ open TauCeti.AlgebraicGeometry
 
 universe u
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable {X Y Z : Scheme.{u}} {n m : ℕ} {T : BlowupTower X n Y} {U : BlowupTower X m Z}
   {C : X.IdealSheafData} {k : Type u} [Field k] [PerfectField k]
@@ -143,4 +145,4 @@ theorem stalkOrder_strictTransform_eq_one_of_mem_support
   rw [← hq]
   exact (h.stalkOrder_eq_one_iff_isRegularLocalRing q).mpr inferInstance
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

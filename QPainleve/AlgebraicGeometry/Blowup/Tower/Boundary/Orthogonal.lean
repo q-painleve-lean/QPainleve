@@ -32,7 +32,9 @@ open LineBundleClass LinearMap.BilinForm
 
 universe u
 
-namespace QPainleve.BlowupTower.IsNodalBoundaryTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsNodalBoundaryTower
+
+open QPainleve
 
 variable {S K X Y : Scheme.{u}} {n : ℕ} {T : BlowupTower X n Y}
   {D : S.IdealSheafData} {s : S ⟶ K} {π : X ⟶ S}
@@ -118,7 +120,7 @@ theorem picardHom_mem_boundaryOrthogonal_iff (a : Pic(X)) (b : Fin n → ℤ) :
     let : IsNoetherian Y := T.isNoetherian
     let : Y.Over (Spec (.of k)) := ⟨f₁⟩
     let : Y.IsProjectiveOver k := T.isProjectiveOver k
-    let : IsIntegral Y := hT.isClosedPointTower.isIntegral f₀
+    let : IsIntegral Y := hT.isClosedPointTower.isIntegral (f₀)
     let : SmoothOfRelativeDimension 2 (Y ↘ Spec (.of k)) :=
       hT.isClosedPointTower.smoothOfRelativeDimension f₀
     let : ∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x) :=
@@ -155,7 +157,7 @@ def boundaryOrthogonalIsometry :
     let : IsNoetherian Y := T.isNoetherian
     let : Y.Over (Spec (.of k)) := ⟨f₁⟩
     let : Y.IsProjectiveOver k := T.isProjectiveOver k
-    let : IsIntegral Y := hT.isClosedPointTower.isIntegral f₀
+    let : IsIntegral Y := hT.isClosedPointTower.isIntegral (f₀)
     let : SmoothOfRelativeDimension 2 (Y ↘ Spec (.of k)) :=
       hT.isClosedPointTower.smoothOfRelativeDimension f₀
     let : ∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x) :=
@@ -199,4 +201,4 @@ def boundaryOrthogonalIsometry :
 
 end Isometry
 
-end QPainleve.BlowupTower.IsNodalBoundaryTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsNodalBoundaryTower

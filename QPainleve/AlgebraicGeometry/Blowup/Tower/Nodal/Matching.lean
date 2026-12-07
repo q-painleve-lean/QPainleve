@@ -31,7 +31,9 @@ open Scheme.IdealSheafData LineBundleClass
 
 universe u v w
 
-namespace QPainleve.BlowupTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower
+
+open QPainleve
 
 local notation "S(" k ")" => Spec (CommRingCat.of k)
 local notation "g(" k ", " X ")" => (X ↘ S(k))
@@ -310,4 +312,4 @@ theorem exists_matching_numbered_nodal_boundary_tower {m : ℕ} {Y : Scheme.{u}}
   intro E G _ _ hEpre hGpre hlen _ _ hE hG s t hY hW hs ht _ _ _ _ _ _
   exact @h hY hW hs ht hEpre hGpre hlen hE hG (le_radical _) (le_radical _)
 
-end QPainleve.BlowupTower
+end TauCeti.AlgebraicGeometry.BlowupTower

@@ -7,9 +7,8 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Exceptional.Class
 public import TauCeti.AlgebraicGeometry.LineBundle.RelativelyAmple
-import QPainleve.AlgebraicGeometry.Blowup.Exceptional.TwistingSheaf
+import TauCeti.AlgebraicGeometry.Blowup.TwistingSheaf
 import QPainleve.AlgebraicGeometry.LineBundle.Ample
-import QPainleve.AlgebraicGeometry.LineBundle.RelativelyAmple
 import TauCeti.AlgebraicGeometry.Blowup.BaseChange
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Pullback
 import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.Ample
@@ -54,8 +53,8 @@ theorem isRelativelyAmple_inv_blowupExceptionalClass :
   have : CompactSpace (Proj (grade J)) := QuasiCompact.compactSpace_of_compactSpace e.hom
   let E := I.isEffectiveCartier_comap_blowupToBase
   let F := E.comap c
-  have hF : (I.comap I.blowupToBase).comap c = J.blowupExceptionalIdeal := by
-    rw [I.comap_blowupChart_comap_blowupToBase hU, Ideal.blowupExceptionalIdeal,
+  have hF : (I.comap I.blowupToBase).comap c = (affineBlowupExceptionalIdeal J) := by
+    rw [I.comap_blowupChart_comap_blowupToBase hU, affineBlowupExceptionalIdeal_eq_comap_toSpecZero,
       ← toSpecCoeff_reesAlgebra]
     rfl
   have hcover : (⨆ a : J, Proj.basicOpen (grade J) (monomialDegreeOne a.property)) = ⊤ :=
@@ -68,7 +67,7 @@ theorem isRelativelyAmple_inv_blowupExceptionalClass :
     LineBundleClass.mk_eq_mk_iff.mpr
       ⟨eqToIso (IsEffectiveCartier.toInvertibleSheaf_obj F) ≪≫
         eqToIso (congrArg Scheme.IdealSheafData.sheaf hF) ≪≫
-        QPainleve.affineBlowupExceptionalIdealIsoTwistingSheaf _ J⟩
+        TauCeti.AlgebraicGeometry.affineBlowupExceptionalIdealIsoTwistingSheaf _ J⟩
   have hample : (LineBundleClass.pullback c (LineBundleClass.mk E.toInvertibleSheaf)).IsAmple := by
     rw [E.pullback_mk_toInvertibleSheaf F, hO]
     exact Proj.isAmple_twistingSheaf _ (fun a : J ↦ monomialDegreeOne_mem_grade a.property)

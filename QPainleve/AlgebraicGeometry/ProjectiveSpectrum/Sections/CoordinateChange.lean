@@ -38,7 +38,7 @@ local notation "ℙ" => Proj 𝒜
 local notation "T" => Proj.twistingSheaf 𝒜 1
 local notation "U[" i "]" => Proj.basicOpen 𝒜 (MvPolynomial.X i)
 local notation "B[" i "]" => Away 𝒜 (MvPolynomial.X i)
-local notation "coord" => Proj.polynomialCoordinateSection (R := R) (ι := ι)
+local notation "coord" => Proj.polynomialCoordinateSection (R := R) (I := ι) ⊤
 
 private theorem coordinate_mem (i : ι) : MvPolynomial.X i ∈ 𝒜 1 :=
   (MvPolynomial.mem_homogeneousSubmodule ..).mpr (MvPolynomial.isHomogeneous_X R i)
@@ -48,8 +48,8 @@ private theorem preimage_coordinateOpen_of_pullback (g : X ⟶ ℙ) (s : ι → 
     (hs : ∀ i, e.hom.app ⊤ (g.pullbackSectionsLE T ⊤ ⊤ g.preimage_top.ge (coord i)) = s i)
     (i : ι) :
     g ⁻¹ᵁ U[i] = M.nonvanishingLocus (s i) := by
-  rw [← hs i, nonvanishingLocus_hom_app, nonvanishingLocus_pullbackSectionsLE,
-    Proj.nonvanishingLocus_polynomialCoordinateSection, top_inf_eq]
+  rw [← hs i, nonvanishingLocus_hom_app, Scheme.Hom.nonvanishingLocus_pullbackSectionsLE,
+    Proj.nonvanishingLocus_polynomialCoordinateSection, top_inf_eq, top_inf_eq]
 
 omit [SheafOfModules.isInvertible X M] in
 private theorem appLE_awayXRatio_smul_of_pullback (g : X ⟶ ℙ) (s : ι → Γ(M, ⊤))
@@ -71,8 +71,10 @@ private theorem appLE_awayXRatio_smul_of_pullback (g : X ⟶ ℙ) (s : ι → Γ
       simp only [Scheme.Hom.pullbackSectionsLE_apply, ← Functor.map_comp_apply, ← op_comp]
       rfl
     simpa only [mapPresheaf_app, Opposite.unop_op, hrestr] using hr
-  have hratio := congrArg (e.hom.app W ∘ g.pullbackSectionsLE T U[i] W hW)
-    (Proj.res_polynomialCoordinateSection_eq_smul (R := R) i j)
+  have hcoord := (Proj.awayXRatio_smul_polynomialCoordinateSection (R := R) i j).symm
+  rw [← Proj.res_polynomialCoordinateSection (R := R) (U[i]).leTop j,
+    ← Proj.res_polynomialCoordinateSection (R := R) (U[i]).leTop i] at hcoord
+  have hratio := congrArg (e.hom.app W ∘ g.pullbackSectionsLE T U[i] W hW) hcoord
   simpa only [Function.comp_apply, map_smulₛₗ, Hom.app_smul, h] using hratio.symm
 
 private theorem specMap_coordinateChart (g : X ⟶ ℙ) (i : ι) {W : X.Opens}

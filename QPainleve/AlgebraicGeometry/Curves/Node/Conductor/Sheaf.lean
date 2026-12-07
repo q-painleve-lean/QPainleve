@@ -5,7 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Curves.Node.Conductor
+public import TauCeti.AlgebraicGeometry.Curves.Node.Conductor
+public import TauCeti.AlgebraicGeometry.Curves.Node.Normalization
+public import TauCeti.AlgebraicGeometry.IdealSheaf.Conductor.Basic
 
 import QPainleve.AlgebraicGeometry.IdealSheaf.Conductor.Pullback
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
@@ -59,6 +61,6 @@ theorem isPullback_nodal_conductor_presheaf
   have : IsSchemeTheoreticallyDominant ν := .of_isDominant ν
   exact (X.isPullback_branchScheme k).flip.isPullback_presheaf_of_ker_eq_conductor
     ((IdealSheafData.ker_subschemeι I).trans
-      (conductor_blowupToBase_singularLocus hnodal).symm)
+      (conductor_blowupToBase_singularLocus X hnodal).symm)
 
 end AlgebraicGeometry.Scheme

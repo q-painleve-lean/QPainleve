@@ -29,7 +29,9 @@ open TauCeti.AlgebraicGeometry
 
 universe u
 
-namespace QPainleve.BlowupTower.IsNodalBoundaryTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsNodalBoundaryTower
+
+open QPainleve
 
 open Scheme.IdealSheafData
 
@@ -71,4 +73,4 @@ theorem boundaryComplexity_comap [IsIntegral X] [X.Over (Spec (.of k))]
   push_cast
   ring
 
-end QPainleve.BlowupTower.IsNodalBoundaryTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsNodalBoundaryTower

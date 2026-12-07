@@ -32,7 +32,9 @@ open Scheme.IdealSheafData
 
 universe u
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable {k : Type u} [Field k] [PerfectField k]
   {X Y : Scheme.{u}} [IsIntegral X] [IsNoetherian X]
@@ -57,7 +59,7 @@ theorem movingBaseIdeal_eq_strictTransform :
     have hd := ((smoothOfRelativeDimension_iff_ringKrullDim_stalk_eq g 2).mp
       inferInstance).2 p hp
     have hstep :=
-      (hU.isEffectiveCartier_strictTransform f hC).comap_blowupToBase_colon_eq_strictTransform hp hd
+      (hU.isEffectiveCartier_strictTransform f hC).comap_blowupToBase_colon_eq_strictTransform hp
     rw [movingBaseIdeal_snoc hU C p hp hI, strictTransform_snoc, ih, hI,
       W.ker_fromSpecResidueField_eq_vanishingIdeal]
     exact hstep
@@ -146,4 +148,4 @@ theorem exists_first_max_baseMultiplicity_on_strictTransform (hJ : J ≠ ⊥)
     (le_of_not_gt fun hlt ↦ (not_lt_of_ge hlle) (hstrict l hlt hlmem))
   simpa only [heq] using hlfirst
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

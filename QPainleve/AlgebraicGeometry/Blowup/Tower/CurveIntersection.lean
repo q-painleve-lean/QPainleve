@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Centres
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Picard
-public import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef
+public import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef.Basic
 
 import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Basic
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.ClosedImmersion
@@ -34,7 +34,9 @@ open Scheme.IdealSheafData
 
 universe u
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+open QPainleve
 
 variable {k : Type u} [Field k] {C X Y : Scheme.{u}}
   [C.Over (Spec (.of k))] [hC : C.IsCurveOver k]
@@ -53,7 +55,7 @@ private theorem intersectionNumber_blowupLift_twist_le (i : C ⟶ X) {p : X}
     (relativeDimensionLE_iff_of_field _).mpr (Scheme.IsCurveOver.topologicalKrullDim_eq_one k).le
   have he := I.isEffectiveCartier_comap_blowupToBase
   have hj : ((I.comap I.blowupToBase).comap j).IsEffectiveCartier :=
-    (I.comap_blowupLift_exceptional i h).symm ▸ h
+    (I.comap_blowupLift_comap_blowupToBase i h).symm ▸ h
   rw [intersectionNumber_mul_of_isIntegral, intersectionNumber_pullback,
     I.blowupLift_blowupToBase, intersectionNumber_zpow_of_isIntegral]
   have hm : 0 ≤ (m : ℤ) := Nat.cast_nonneg m
@@ -152,4 +154,4 @@ theorem sum_first_base_orders_le_curve_intersection (hT : IsClosedPointTower X T
     (Scheme.IsCurveOver.topologicalKrullDim_eq_one k)
   omega
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

@@ -61,7 +61,7 @@ theorem IsGloballyGenerated.iSup_nonvanishingLocus_basis_eq_top
     -- The pullback sheaf is the underlying sheaf of the pulled-back line bundle.
     change η ∈ ((Scheme.Modules.pullback g).obj L.obj).nonvanishingLocus (p s) ↔ _
     dsimp only [p]
-    rw [nonvanishingLocus_pullbackSectionsLE, top_inf_eq, Scheme.Hom.mem_preimage,
+    rw [Scheme.Hom.nonvanishingLocus_pullbackSectionsLE, top_inf_eq, Scheme.Hom.mem_preimage,
       Scheme.fromSpecResidueField_apply]
   have hzero (i : ι) : p (b i) = 0 := by
     by_contra hi

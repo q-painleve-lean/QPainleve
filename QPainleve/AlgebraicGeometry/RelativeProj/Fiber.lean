@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.RelativeProj.ProjectiveBundle
-public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine
+public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Points
 public import Mathlib.AlgebraicGeometry.Fiber
 
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.BaseChange

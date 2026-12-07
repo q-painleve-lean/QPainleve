@@ -39,7 +39,7 @@ open TauCeti.AlgebraicGeometry Scheme.Hom Scheme.IdealSheafData LineBundleClass
 
 universe u v
 
-namespace QPainleve.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
 
 variable {k : Type u} [Field k] [IsAlgClosed k]
 
@@ -244,11 +244,11 @@ theorem exists_numbering_of_anticanonical_boundary_tower_blowdown_of_iso
   exact ⟨hD, hpre, hK, l, hl, C, d.inv ≫ g,
     by rw [Category.assoc, hg, ← hd', Iso.inv_hom_id_assoc], hA'.comp hC⟩
 
-end QPainleve.BlowupTower.IsClosedPointTower
+end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
 
 namespace AlgebraicGeometry.Scheme.IdealSheafData.IsEffectiveCartier
 
-open QPainleve.BlowupTower
+open TauCeti.AlgebraicGeometry.BlowupTower
 
 variable {k : Type u} [Field k] [IsAlgClosed k] [NeZero (2 : k)]
 
@@ -281,7 +281,7 @@ theorem exists_numbering_of_exceptional_boundary_contraction
             (fun x : PEmpty.{v + 1} ↦ x.elim : PEmpty.{v + 1} → (D.subscheme ↘ S).smoothLocus) l)
           (g : B.subscheme ⟶ D.subscheme),
           g ≫ D.subschemeι = B.subschemeι ≫ f ∧ g.IsOrientedCycleSubdivision A C := by
-  let T := QPainleve.BlowupTower.nil.snoc (I)
+  let T := TauCeti.AlgebraicGeometry.BlowupTower.nil.snoc (I)
   have hT : IsClosedPointTower X T := .snoc .nil p hp rfl
   have hπ : T.toBase = (I).blowupToBase := by simp [T]
   have h : e.hom ≫ T.toBase = f := by simpa only [hπ] using he

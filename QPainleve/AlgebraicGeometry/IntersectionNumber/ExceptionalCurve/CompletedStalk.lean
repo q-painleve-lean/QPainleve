@@ -151,7 +151,8 @@ theorem isRegularLocalRing_and_ringKrullDim_eq_of_contraction
   obtain ⟨_, hΓ, hJ, hloc⟩ := hE.localize_contraction hp hF hU hf
   have : IsIso g.appTop := hΓ ⊤
   -- The closed fiber of the localization is the original curve over the ground field.
-  have hJE : J = E.comap a := f.comap_ker_residue_pullback_snd_fromSpecStalk hp hF
+  have hJE : J = E.comap a := by
+    simpa only [J, g, a, hF] using f.comap_ker_residue_pullback_snd_fromSpecStalk hp
   let j := subschemeMap J E a (hJE ▸ E.le_map_comap a)
   have : IsIso j := f.isIso_subschemeMap_comap_pullback_fst_of_support_le hp hF E le_rfl hJE
   have hj : j.IsOver (Spec (.of k)) := by

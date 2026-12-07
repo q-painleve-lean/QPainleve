@@ -8,7 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Canonical
 public import QPainleve.AlgebraicGeometry.Modules.Differentials.PoleIdeal
 
-import QPainleve.AlgebraicGeometry.Blowup.Tower.IsoLocus
+import QPainleve.AlgebraicGeometry.Blowup.Tower.IsoLocus.ClosedPoint
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.IdealSheaf.Restriction
 import QPainleve.AlgebraicGeometry.IdealSheaf.VanishingIdeal
@@ -36,7 +36,9 @@ open Scheme.IdealSheafData
 
 universe u
 
-namespace QPainleve.BlowupTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower
+
+open QPainleve
 
 section
 
@@ -157,7 +159,7 @@ theorem IsNodalBoundaryTower.comap_eq_mul_ramificationIdealSheaf_iff
   have : Smooth (Y ↘ S) := SmoothOfRelativeDimension.smooth 2 _
   have : Smooth s := SmoothOfRelativeDimension.smooth 2 _
   have : IsRegular X := IsRegular.of_smooth s
-  have := hT.isClosedPointTower.isIntegral s
+  have := hT.isClosedPointTower.isIntegral (s)
   have := hT.isClosedPointTower.isModification_of_smoothOfRelativeDimension_two s
   intro hg
   exact comap_eq_mul_ramificationIdealSheaf_comp_iff_of_isModification k T.toBase g 2 hE hD hg
@@ -190,7 +192,7 @@ theorem IsNodalBoundaryTower.comap_radical_comap_eq_mul_ramificationIdealSheaf
   let P := (D.comap T.toBase).radical
   let f := e.hom ≫ L.toBase
   have : f.IsOver S := ⟨(Category.assoc _ _ _).trans he⟩
-  have : IsIntegral Y := hT.isClosedPointTower.isIntegral s
+  have : IsIntegral Y := hT.isClosedPointTower.isIntegral (s)
   have : IsNoetherian Y := T.isNoetherian
   have hL' : IsNodalBoundaryTower P (Y ↘ S) (𝟙 Y) L :=
     hL.congr (Category.id_comp _).symm (by simp only [comap_id, P, support_radical])
@@ -252,4 +254,4 @@ theorem exists_common_nodal_boundary_tower_refinement_of_poleIdeals
   rw [hbase] at hfac
   exact comap_eq_mul_ramificationIdealSheaf_comp k f (g i) 2 (hpole i hi) hfac
 
-end QPainleve.BlowupTower
+end TauCeti.AlgebraicGeometry.BlowupTower

@@ -115,7 +115,7 @@ private theorem fixes_attachment_of_fixes_branches
   rw [hw, ← hy]
   exact hfixed
 
-variable [X.Over (Spec (.of k))] [IsIntegral X] [QuasiCompact (X ↘ Spec (.of k))]
+variable [X.Over (Spec (.of k))] [IsIntegral X]
   [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]
   [(D.comap (vanishingIdeal
     ⟨closure (singleton (D.subschemeι p)), isClosed_closure⟩).blowupToBase).radical.subscheme.Over
@@ -126,6 +126,7 @@ include hD hp hc in
 fixes both branches of the reduced total boundary at each attachment. The attachment
 is a node, including when the center was a self-node of the original boundary. -/
 theorem singularLocusBlowupIso_fixes_over_attachment [IsSepClosed k] [PerfectField k]
+    [QuasiCompact (X ↘ Spec (.of k))]
     (hr : r.hom ≫ j = j ≫ (l).hom)
     (hCOver : C ↘ Spec (.of k) = D.subschemeι ≫ s)
     (hBOver : B ↘ Spec (.of k) = j ≫ (π) ≫ s)
@@ -177,7 +178,7 @@ theorem singularLocusBlowupIso_fixes_over_attachment [IsSepClosed k] [PerfectFie
     (hmap hEcomap) (hmap hScomap) hU hV
     (fixes_attachment_of_fixes_branches hnodal hp hc e d hd hfix r hr hbranches hzS hzE)
 
-omit [IsIntegral X] [QuasiCompact (X ↘ Spec (.of k))]
+omit [IsIntegral X]
   [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))] in
 include hc in
 private theorem fixes_over_compl_exceptional_iff
@@ -233,6 +234,7 @@ include hD hp hc in
 after blowing up a closed node. This includes the branches over new attachment points
 and the branches over nodes away from the center. -/
 theorem singularLocusBlowupIso_fixes_over_nodeBlowup [IsSepClosed k] [PerfectField k]
+    [QuasiCompact (X ↘ Spec (.of k))]
     (hN : AtWorstNodalOfRelativeDimensionOne (B ↘ Spec (.of k)))
     (hr : r.hom ≫ j = j ≫ (l).hom)
     (hCOver : C ↘ Spec (.of k) = D.subschemeι ≫ s)

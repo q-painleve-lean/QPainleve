@@ -30,7 +30,7 @@ by projective lines, as in [Vakil, Class 17, §2](https://math.stanford.edu/~vak
 
 public section
 
-open CategoryTheory TopologicalSpace QPainleve QPainleve.BlowupTower
+open CategoryTheory TopologicalSpace QPainleve TauCeti.AlgebraicGeometry.BlowupTower
 open TauCeti.AlgebraicGeometry
 
 universe u

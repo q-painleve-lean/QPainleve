@@ -56,10 +56,10 @@ theorem isAmple_iff_self_pos_and_intersectionNumber_pos (a : LineBundleClass X) 
       (X ↘ Spec (.of k)).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two x
     refine ⟨Chow.classIntersectionNumber_pos_of_isAmple k hX ha ha, ?_⟩
     intro C _ _ i _ _
-    exact ha.intersectionNumber_pos i
+    exact ha.intersectionNumber_pos (k := k) i (Scheme.IsCurveOver.topologicalKrullDim_eq_one k)
   · rintro ⟨hself, hpos⟩
     have hnef : IsNef k (X ↘ Spec (.of k)) a :=
-      (isNef_iff k _ a).mpr fun C _ _ i _ hi hdim ↦ by
+      (isNef_iff k _ a).mpr fun C _ _ _ i _ hi hdim ↦ by
         have : IsProper (C ↘ Spec (.of k)) :=
           hi.symm ▸ inferInstanceAs (IsProper (i ≫ X ↘ Spec (.of k)))
         have : C.IsCurveOver k := Scheme.isCurveOver_iff.mpr ⟨inferInstance, inferInstance, hdim⟩

@@ -35,7 +35,9 @@ open LineBundleClass
 
 universe u
 
-namespace QPainleve.BlowupTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower
+
+open QPainleve
 
 variable {X Y Z W : Scheme.{u}} {n : ℕ} {T : BlowupTower X n Y} {U : BlowupTower Z n W}
   (k : Type u) [Field k] [IsAlgClosed k]
@@ -214,4 +216,4 @@ theorem exists_isAmple_picardIsometryCongr {H : LineBundleClass X} (hH : H.IsAmp
   rw [ofMul_toMul, picardIsometryCongr_picardHom]
   simpa only [ofMul_pow, ofMul_toMul, map_nsmul] using hB
 
-end QPainleve.BlowupTower
+end TauCeti.AlgebraicGeometry.BlowupTower
