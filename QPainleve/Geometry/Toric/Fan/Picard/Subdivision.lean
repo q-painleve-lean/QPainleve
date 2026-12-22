@@ -8,10 +8,14 @@ module
 public import QPainleve.Geometry.Toric.Fan.InternalBlowup
 public import QPainleve.Geometry.Toric.Fan.Subdivision.Basic
 
+import Mathlib.AlgebraicGeometry.ZariskisMainTheorem
 import QPainleve.AlgebraicGeometry.Morphisms.Modification.Birational
-import QPainleve.AlgebraicGeometry.Morphisms.Modification.IsoLocus
 import QPainleve.Geometry.Toric.Fan.Subdivision.FunctionField
 import QPainleve.Geometry.Toric.Fan.Subdivision.InternalBlowup
+import TauCeti.AlgebraicGeometry.Morphisms.Dominant
+import TauCeti.AlgebraicGeometry.Morphisms.Modification.FunctionField
+import TauCeti.AlgebraicGeometry.Morphisms.Modification.Lift
+import TauCeti.AlgebraicGeometry.Scheme.Normal
 
 /-!
 # Picard pullback along a subdivision of an ordered toric model
@@ -89,9 +93,9 @@ theorem pullback_internalBlowupPicardMarking (hΦ : Φ.IsRegular) (hΨ : Ψ.IsRe
   obtain ⟨q, hq, -, hE⟩ := h.exists_isPullback_internalBlowupTower k b ρ c
   have : IsDominant (g ≫ π) := hg.symm ▸ inferInstanceAs (IsDominant (π' ≫ f))
   have : IsDominant (q ≫ π) := hq.w.symm ▸ inferInstanceAs (IsDominant (π' ≫ f))
-  have := IsModification.isDominant_of_comp g π
-  have := IsModification.isDominant_of_comp q π
-  have he : g = q := (π).eq_of_comp_eq_of_isModification (hg.trans hq.w.symm)
+  have := IsModification.isDominant_of_isDominant_comp π g
+  have := IsModification.isDominant_of_isDominant_comp π q
+  have he : g = q := IsModification.hom_ext π (hg.trans hq.w.symm)
   rw [he, internalBlowupPicardMarking_apply, internalBlowupPicardMarking_apply]
   exact pullback_picardHom hq.w hE (Additive.ofMul L) m
 

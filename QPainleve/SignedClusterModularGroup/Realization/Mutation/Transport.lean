@@ -58,8 +58,8 @@ local notation "d′" => center χ′
 local notation "c" => (d) k
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "Xtor[" coeff "," r "]" => Spec (CommRingCat.of (LaurentRing coeff (Fin r)))
-local notation "D[" coeff "," Φ "," h "]" => Scheme.IdealSheafData.subscheme
-  (Fan.toricBoundaryIdeal coeff Φ h)
+local notation "D[" coeff "," Φ "]" => Scheme.IdealSheafData.subscheme
+  (Fan.boundaryIdealSheaf Φ coeff)
 local notation "Pic[" coeff "," Φ "," r "]" =>
   Additive (LineBundleClass (Fan.finiteFanScheme coeff Φ)) × (Fin r → ℤ)
 
@@ -67,23 +67,23 @@ variable [hΦ₀ : Nonempty Φ.cones]
   [hΨ₀ : Nonempty (Φ.mutationFan b (s k).primitiveGenerator_ne_zero
     (s k).hull_primitiveGenerator_mem hOpp).cones]
 
-local notation "A" => internalBlowupTower k₀ (h₀ := hΦ₀) b s (d)
-local notation "B" => internalBlowupTower k₀ (h₀ := hΨ₀) b (t) (d′)
+local notation "A" => internalBlowupTower k₀ b s (d)
+local notation "B" => internalBlowupTower k₀ b (t) (d′)
 local notation "ιA" => WithBoundary.boundaryι (Sigma.snd A)
 local notation "ιB" => WithBoundary.boundaryι (Sigma.snd B)
 local notation "πA" => BlowupTower.toBase (WithBoundary.toTower (Sigma.snd A))
 local notation "πB" => BlowupTower.toBase (WithBoundary.toTower (Sigma.snd B))
-local notation "u" => Ray.mutationBoundaryIso b ρ hOpp c hΦ
+local notation "u" => Ray.mutationBoundaryIso b ρ hOpp c
 local notation "I" => mutationPicardEquiv k₀ b s k hOpp hΦ
 
 variable {m l : ℕ} [NeZero m] [NeZero l] {L : Type} [AddCommGroup L]
   {H : LinearMap.BilinForm ℤ L} {M : MarkedSurface k₀ m H Xtor[k₀,n + 1]}
-  [PrestableFamily (D[k₀,Φ,hΦ₀] ↘ Spec (.of k₀))]
+  [PrestableFamily (D[k₀,Φ] ↘ Spec (.of k₀))]
   [PrestableFamily (D[k₀,Φ.mutationFan b (s k).primitiveGenerator_ne_zero
-    (s k).hull_primitiveGenerator_mem hOpp,hΨ₀] ↘ Spec (.of k₀))]
-  {γ₀ γ₁ : Type*} {a₀ : γ₀ → (D[k₀,Φ,hΦ₀] ↘ Spec (.of k₀)).smoothLocus}
+    (s k).hull_primitiveGenerator_mem hOpp] ↘ Spec (.of k₀))]
+  {γ₀ γ₁ : Type*} {a₀ : γ₀ → (D[k₀,Φ] ↘ Spec (.of k₀)).smoothLocus}
   {a₁ : γ₁ → (D[k₀,Φ.mutationFan b (s k).primitiveGenerator_ne_zero
-    (s k).hull_primitiveGenerator_mem hOpp,hΨ₀] ↘ Spec (.of k₀)).smoothLocus}
+    (s k).hull_primitiveGenerator_mem hOpp] ↘ Spec (.of k₀)).smoothLocus}
   {T₀ : Scheme.NodalCycleNumbering a₀ l} {T₁ : Scheme.NodalCycleNumbering a₁ l}
   {o₀ o₁ : ZMod l} {J : L →ₗ[ℤ] Pic[k₀,Φ,n + 1]}
   (p : ContractedToricFiber (h₀ := hΦ₀) b s hΦ T₀ o₀ J χ M)
@@ -92,7 +92,7 @@ local notation "J′" => LinearMap.comp (LinearEquiv.toLinearMap (LinearEquiv.sy
 local notation "qProj(" e ")" => Iso.inv e ≫ ContractedToricFiber.projection p
 local notation "eval′(" f ")" => Fan.contractedXEvaluation k₀ b (t) (χ′) (hΨ) f
 
-omit [PrestableFamily (D[k₀,Ψ,hΨ₀] ↘ S)] in
+omit [PrestableFamily (D[k₀,Ψ] ↘ S)] in
 private theorem transported_marked_pullback (e : (A).1 ≅ (B).1)
     (hmark : ∀ x : Pic[k₀,Ψ,n + 1],
       pullback e.hom (internalBlowupPicardMarking k₀ b (t) (d′) (hΨ) x).toMul =
@@ -174,8 +174,8 @@ isomorphism. The two ordered toric presentations intertwine the independent X mu
 The target auxiliary origin is the sheared ray above the original component zero. -/
 theorem ContractedToricFiber.exists_target_contraction_of_ordered_mutation
     (r₀ : ZMod l ≃ Φ.Ray) (r₁ : ZMod l ≃ (Ψ).Ray)
-    (hr₀ : ∀ j, T₀.component j = Φ.boundaryNormalizationComponentEquiv k₀ hΦ (r₀ j))
-    (hr₁ : ∀ j, T₁.component j = (Ψ).boundaryNormalizationComponentEquiv k₀ (hΨ) (r₁ j))
+    (hr₀ : ∀ j, T₀.component j = Φ.boundaryNormalizationComponentEquiv k₀ (r₀ j))
+    (hr₁ : ∀ j, T₁.component j = (Ψ).boundaryNormalizationComponentEquiv k₀ (r₁ j))
     (hAdjacent : b.detDualEquiv (r₀ 0).primitiveGenerator (r₀ 1).primitiveGenerator = 1 ∧
       ∃ σ : Φ.cones, (r₀ 0).toCone ≤ σ ∧ (r₀ 1).toCone ≤ σ)
     (hPositive : ∀ j, b.detDualEquiv (r₁ j).primitiveGenerator
@@ -195,11 +195,11 @@ theorem ContractedToricFiber.exists_target_contraction_of_ordered_mutation
   obtain ⟨e, f, hf, he, hover, hmark, -⟩ :=
     exists_iso_ordered_mutation_picard_marking k₀ b hΦ s χ k hOpp hsame hopp
   have hboundary :=
-    boundaryι_comp_of_ordered_mutation k₀ b ρ hOpp c s (d) (t) (d′) hΦ hf he
-  have hsign := (ρ).cycleOrientationSign_mutationBoundaryIso k₀ b hOpp c hΦ T₀ T₁
+    boundaryι_comp_of_ordered_mutation k₀ b ρ hOpp c s (d) (t) (d′) hf he
+  have hsign := (ρ).cycleOrientationSign_mutationBoundaryIso k₀ b hOpp c T₀ T₁
     hr₀ hr₁ hAdjacent hPositive
   have horigin := congrArg r₁.symm
-    ((ρ).mutationBoundaryIso_cycleVertexPerm k₀ b hOpp c hΦ T₀ T₁ hr₀ hr₁ o₀)
+    ((ρ).mutationBoundaryIso_cycleVertexPerm k₀ b hOpp c T₀ T₁ hr₀ hr₁ o₀)
   rw [Equiv.symm_apply_apply] at horigin
   let q := transportMutation b s k hOpp hΦ χ p e hboundary hover hmark hsign horigin
   have hsquare : p.projection ≫ (Iso.refl M.surface).hom = e.hom ≫ qProj(e) := by

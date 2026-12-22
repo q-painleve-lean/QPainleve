@@ -92,8 +92,7 @@ variable [IsIntegral X] {i : N →+ V} {r : ℕ}
 local notation "Q" => R.reference.presentation
 
 local instance : Nonempty (Q).fan.cones := (Q).complete.nonempty_cones
-local instance : PrestableFamily (((Q).fan.toricBoundaryIdeal k₀
-    (Q).complete.nonempty_cones).subscheme ↘ S) := (Q).prestable
+local instance : PrestableFamily (((Q).fan.boundaryIdealSheaf k₀).subscheme ↘ S) := (Q).prestable
 local instance : NeZero (Q).length := (Q).neZero
 
 /-- The orders of the independent coordinates along the numbered surviving boundary. -/
@@ -106,7 +105,7 @@ theorem comparisonInput : (Q).IsSignedLoopComparisonInput C.contraction R.refere
   ⟨Fan.rayExchangeMatrix_matrix R.basis (Q).rays, rfl⟩
 
 local notation "rayAt" => Fan.rayFinEquivOfNodalCycleNumbering k₀
-  (Φ := CompleteToricPresentation.fan Q) (CompleteToricPresentation.regular Q)
+  (Φ := CompleteToricPresentation.fan Q)
   (CompleteToricPresentation.cycle Q) (CompleteToricPresentation.origin Q)
 
 include C in
@@ -278,7 +277,7 @@ theorem exists_ordered_toric_relation_comparison_from_rays
       letI := Q.complete.nonempty_cones
       letI := Q.prestable
       letI := Q.neZero
-      let rayAt := Q.fan.rayFinEquivOfNodalCycleNumbering k₀ Q.regular Q.cycle Q.origin
+      let rayAt := Q.fan.rayFinEquivOfNodalCycleNumbering k₀ Q.cycle Q.origin
       ∃ (ray : Fin Q.length → Fin 2 → ℤ) (centerRay : Fin r → Fin Q.length),
         (∀ j, ray j = R.basis.repr (rayAt j).primitiveGenerator) ∧
         (∀ j, rayAt (centerRay j) = Q.rays j) ∧
@@ -294,7 +293,7 @@ theorem exists_ordered_toric_relation_comparison_from_rays
   let := Q.complete.nonempty_cones
   let := Q.prestable
   let := Q.neZero
-  let rayAt := Q.fan.rayFinEquivOfNodalCycleNumbering k₀ Q.regular Q.cycle Q.origin
+  let rayAt := Q.fan.rayFinEquivOfNodalCycleNumbering k₀ Q.cycle Q.origin
   let ray (j : Fin Q.length) (k : Fin 2) := R.basis.repr (rayAt j).primitiveGenerator k
   let centerRay := rayAt.symm ∘ Q.rays
   have hcenter (j : Fin r) : rayAt (centerRay j) = Q.rays j :=

@@ -8,8 +8,8 @@ module
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Centres
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.Basic
 
-import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Reduced
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
+import TauCeti.AlgebraicGeometry.Blowup.StrictTransform.Reduced
 
 /-!
 # Strict transforms of reduced point closures

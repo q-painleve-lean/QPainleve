@@ -30,7 +30,7 @@ variable {k₀ : Type} [Field k₀] [IsAlgClosed k₀]
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "X[" Φ "]" => Fan.finiteFanScheme k₀ Φ
 local notation "f[" Φ "]" => (X[Φ] ↘ S)
-local notation "B[" Φ "," hc "]" => Fan.toricBoundaryIdeal k₀ Φ (Fan.IsComplete.nonempty_cones hc)
+local notation "B[" Φ "]" => Fan.boundaryIdealSheaf Φ k₀
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V] {i : N →+ V}
   {W : Scheme} [W.Over (Spec (.of k₀))] [SmoothOfRelativeDimension 2 (W ↘ Spec (.of k₀))]
@@ -54,7 +54,7 @@ theorem exists_mutation_rulingExchange_path (A : LogarithmicProjection k₀ i D)
     A.hom.toRationalMap.comp
         (A.fan.mutationPartialMap k₀ b (c : k₀) ρ.primitiveGenerator_ne_zero
           ρ.hull_primitiveGenerator_mem hOpp).toRationalMap = p.toRationalMap →
-    B[Ψ,hcΨ].comap p = D * ramificationIdealSheaf k₀ p →
+    B[Ψ].comap p = D * ramificationIdealSheaf k₀ p →
     ∃ (C : LogarithmicProjection k₀ i D) (path : SarkisovPath A C),
       C.fan = Ψ ∧ C.hom ≍ p ≫ ((Ψ.quadricRulingExchange b' hΨ hcΨ r
         hr).toFanHom.finiteFanSchemeHom k₀) ∧
@@ -77,10 +77,10 @@ theorem exists_mutation_rulingExchange_path (A : LogarithmicProjection k₀ i D)
   let : SmoothOfRelativeDimension 2 f[Ψ] := by
     have hRank := (finrank_eq_card_basis b).trans (Fintype.card_fin 2)
     rw [Ψ.finiteFanScheme_over k₀, ← hRank]
-    exact Ψ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΨ
-  have htPole : B[Ψ,hcΨ].comap t = B[Ψ,hcΨ] * ramificationIdealSheaf k₀ t := by
+    exact hΨ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
+  have htPole : B[Ψ].comap t = B[Ψ] * ramificationIdealSheaf k₀ t := by
     rw [ramificationIdealSheaf_eq_top_of_isOpenImmersion, mul_top]
-    exact τ.comap_toricBoundaryIdeal_finiteFanSchemeHom k₀ _ _
+    exact τ.comap_boundaryIdealSheaf_finiteFanSchemeHom k₀ hcΨ.nonempty_cones hcΨ.nonempty_cones
   let C : LogarithmicProjection k₀ i D :=
     ⟨Ψ, hΨ, hcΨ, p ≫ t, inferInstance, inferInstance,
       comap_eq_mul_ramificationIdealSheaf_comp k₀ p t 2 htPole hpole⟩

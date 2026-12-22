@@ -10,11 +10,8 @@ public import TauCeti.AlgebraicGeometry.Modules.Differentials.Ramification
 public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Invertible
 public import TauCeti.AlgebraicGeometry.LineBundle.Dual
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Sequence
-import TauCeti.AlgebraicGeometry.Modules.FittingIdeal.Image
-import TauCeti.AlgebraicGeometry.Modules.FittingIdeal.Invertible
 import QPainleve.AlgebraicGeometry.IdealSheaf.Image
 import QPainleve.AlgebraicGeometry.IdealSheaf.Image.Cokernel
-import QPainleve.AlgebraicGeometry.VectorBundle.FittingIdeal
 
 /-!
 # Ramification ideals and canonical bundles
@@ -43,45 +40,23 @@ variable (R : Type u) [CommRing R] {X Y : Scheme.{u}}
   [X.Over (Spec (.of R))] [Y.Over (Spec (.of R))]
   (f : X ⟶ Y) [f.IsOver (Spec (.of R))]
 
-/-- The canonical bundle of a smooth scheme of relative dimension `n`, as an
-invertible sheaf of top differential forms. -/
-abbrev canonicalBundle (X : Scheme.{u}) [X.Over (Spec (.of R))] (n : ℕ)
-    [SmoothOfRelativeDimension n (X ↘ Spec (.of R))] : InvertibleSheaf X :=
-  X.canonicalBundle R n
-
 variable (n : ℕ) [SmoothOfRelativeDimension n (X ↘ Spec (.of R))]
   [SmoothOfRelativeDimension n (Y ↘ Spec (.of R))]
-
-/-- Pullback on the canonical bundles, induced by the top exterior power of the cotangent map. -/
-abbrev topDifferentialFormsMap :
-    ((InvertibleSheaf.pullback f).obj (canonicalBundle R Y n)).obj ⟶
-      (canonicalBundle R X n).obj :=
-  (f.canonicalBundleMap R n).hom
-
-/-- The ramification ideal of a morphism between smooth schemes of the same relative
-dimension is the image of the map on canonical bundles twisted by the dual of
-the source scheme's canonical bundle. -/
-theorem ramificationIdealSheaf_eq_imageIdealSheaf_topDifferentialFormsMap :
-    letI := SmoothOfRelativeDimension.smooth n (X ↘ Spec (.of R))
-    ramificationIdealSheaf R f =
-      (InvertibleSheaf.twistedToUnit
-        ((InvertibleSheaf.pullback f).obj (canonicalBundle R Y n))
-        (canonicalBundle R X n) (topDifferentialFormsMap R f n)).imageIdealSheaf :=
-  ramificationIdealSheaf_eq_imageIdealSheaf_twistedToUnit_canonicalBundleMap R f n
 
 /-- The pullback on top forms is injective if its ramification ideal is effective Cartier. -/
 theorem mono_topDifferentialFormsMap_of_ramification {J : X.IdealSheafData}
     (hJ : J.IsEffectiveCartier) :
     letI := SmoothOfRelativeDimension.smooth n (X ↘ Spec (.of R))
-    ramificationIdealSheaf R f = J → Mono (topDifferentialFormsMap R f n) := by
+    ramificationIdealSheaf R f = J → Mono (f.canonicalBundleMap R n).hom := by
   have := SmoothOfRelativeDimension.smooth n (X ↘ Spec (.of R))
   intro hram
-  let L := (InvertibleSheaf.pullback f).obj (canonicalBundle R Y n)
-  let K := canonicalBundle R X n
-  let d := topDifferentialFormsMap R f n
+  let L := (InvertibleSheaf.pullback f).obj (Scheme.canonicalBundle R Y n)
+  let K := Scheme.canonicalBundle R X n
+  let d := (f.canonicalBundleMap R n).hom
   let φ := InvertibleSheaf.twistedToUnit L K d
   have himage :=
-    (ramificationIdealSheaf_eq_imageIdealSheaf_topDifferentialFormsMap R f n).symm.trans hram
+    (ramificationIdealSheaf_eq_imageIdealSheaf_twistedToUnit_canonicalBundleMap R f n).symm.trans
+      hram
   have : IsIso φ.toImageIdealSheaf :=
     φ.isIso_toImageIdealSheaf_of_isEffectiveCartier (himage.symm ▸ hJ)
   have hmono : Mono φ := by
@@ -95,43 +70,19 @@ def cokernelTopDifferentialFormsMapIso {J : X.IdealSheafData}
     (hJ : J.IsEffectiveCartier) :
     letI := SmoothOfRelativeDimension.smooth n (X ↘ Spec (.of R))
     ramificationIdealSheaf R f = J →
-      (cokernel (C := X.Modules) (topDifferentialFormsMap R f n) ≅
-        (canonicalBundle R X n).obj ⊗ J.pushforwardSubscheme) := by
+      (cokernel (C := X.Modules) (f.canonicalBundleMap R n).hom ≅
+        (Scheme.canonicalBundle R X n).obj ⊗ J.pushforwardSubscheme) := by
   have := SmoothOfRelativeDimension.smooth n (X ↘ Spec (.of R))
   intro hram
-  let L := (InvertibleSheaf.pullback f).obj (canonicalBundle R Y n)
-  let K := canonicalBundle R X n
-  let d := topDifferentialFormsMap R f n
-  let φ := InvertibleSheaf.twistedToUnit L K d
+  let L := (InvertibleSheaf.pullback f).obj (Scheme.canonicalBundle R Y n)
+  let K := Scheme.canonicalBundle R X n
+  let d := (f.canonicalBundleMap R n).hom
   have himage :=
-    (ramificationIdealSheaf_eq_imageIdealSheaf_topDifferentialFormsMap R f n).symm.trans hram
+    (ramificationIdealSheaf_eq_imageIdealSheaf_twistedToUnit_canonicalBundleMap R f n).symm.trans
+      hram
   have : Mono d := mono_topDifferentialFormsMap_of_ramification R f n hJ hram
   exact InvertibleSheaf.cokernelIsoTensorPushforwardImageIdeal L K d ≪≫
     eqToIso (congrArg (fun I : X.IdealSheafData ↦ K.obj ⊗ I.pushforwardSubscheme) himage)
-
-/-- The canonical bundle of the source is the pullback of the target canonical bundle
-twisted by the dual of the effective Cartier ramification ideal. -/
-def canonicalBundleIsoPullbackTensorDualRamification {J : X.IdealSheafData}
-    (hJ : J.IsEffectiveCartier) :
-    letI := SmoothOfRelativeDimension.smooth n (X ↘ Spec (.of R))
-    ramificationIdealSheaf R f = J →
-      ((canonicalBundle R X n).obj ≅
-        (InvertibleSheaf.tensorProduct ((InvertibleSheaf.pullback f).obj (canonicalBundle R Y n))
-          (InvertibleSheaf.dual hJ.toInvertibleSheaf)).obj) := by
-  have := SmoothOfRelativeDimension.smooth n (X ↘ Spec (.of R))
-  intro hram
-  subst J
-  exact TauCeti.AlgebraicGeometry.canonicalBundleIsoPullbackTensorDualRamificationIdeal R f n hJ
-
-/-- An effective Cartier ramification ideal supplies the canonical class correction for a map
-between smooth schemes of equal relative dimension. -/
-theorem mk_canonicalBundle_eq_pullback_mul_inv_ramification :
-    letI := SmoothOfRelativeDimension.smooth n (X ↘ Spec (.of R))
-    ∀ hI : (ramificationIdealSheaf R f).IsEffectiveCartier,
-      LineBundleClass.mk (canonicalBundle R X n) =
-        LineBundleClass.pullback f (LineBundleClass.mk (canonicalBundle R Y n)) *
-          (LineBundleClass.mk hI.toInvertibleSheaf)⁻¹ :=
-  TauCeti.AlgebraicGeometry.mk_canonicalBundle_eq_pullback_mul_inv_ramification R f n
 
 end
 

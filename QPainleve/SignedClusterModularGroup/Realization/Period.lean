@@ -43,7 +43,7 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {b : Module.Basis (Fin 2) ℤ N} {s : Fin r → Φ.Ray} {hΦ : Φ.IsRegular}
 
 local notation "Xtor[" r "]" => Spec (CommRingCat.of (LaurentRing k₀ (Fin r)))
-local notation "Dtor" => Scheme.IdealSheafData.subscheme (Fan.toricBoundaryIdeal k₀ Φ h₀)
+local notation "Dtor" => Scheme.IdealSheafData.subscheme (Fan.boundaryIdealSheaf Φ k₀)
 local notation "center" c:arg => (fun j : Fin r ↦ c (ofAdd (Pi.single j 1)))
 local notation "Model[" c "]" => Fan.internalBlowupTower k₀ b s (center c)
 local notation "ChargeKernel" => LinearMap.ker (Fan.rayChargeMap s)
@@ -51,8 +51,8 @@ local notation "A" => Chow.intersectionBilinForm k₀ (Φ.finiteFanScheme k₀)
 local notation "Qform" =>
   LinearMap.BilinForm.prod A (-(dotProductBilin ℤ ℤ : LinearMap.BilinForm ℤ (Fin r → ℤ)))
 
-variable [PrestableFamily ((Φ.toricBoundaryIdeal k₀ h₀).subscheme ↘ Spec (.of k₀))]
-  {γ : Type*} {a : γ → ((Φ.toricBoundaryIdeal k₀ h₀).subscheme ↘ Spec (.of k₀)).smoothLocus}
+variable [PrestableFamily ((Φ.boundaryIdealSheaf k₀).subscheme ↘ Spec (.of k₀))]
+  {γ : Type*} {a : γ → ((Φ.boundaryIdealSheaf k₀).subscheme ↘ Spec (.of k₀)).smoothLocus}
   {T : NodalCycleNumbering a m} {origin : ZMod m}
   {ι : L →ₗ[ℤ] Additive (LineBundleClass (Φ.finiteFanScheme k₀)) × (Fin r → ℤ)}
   [(Φ.finiteFanScheme k₀).IsProjectiveOver k₀]
@@ -147,8 +147,8 @@ variable {N' V' : Type} [AddCommGroup N'] [AddCommGroup V'] [Module ℝ V']
   {m' r' : ℕ} [NeZero m'] {L' : Type} [AddCommGroup L']
   {B' : LinearMap.BilinForm ℤ L'}
   {b' : Module.Basis (Fin 2) ℤ N'} {s' : Fin r' → Φ'.Ray} {hΦ' : Φ'.IsRegular}
-  [PrestableFamily ((Φ'.toricBoundaryIdeal k₀ h₀').subscheme ↘ Spec (.of k₀))]
-  {γ' : Type*} {a' : γ' → ((Φ'.toricBoundaryIdeal k₀ h₀').subscheme ↘ Spec (.of k₀)).smoothLocus}
+  [PrestableFamily ((Φ'.boundaryIdealSheaf k₀).subscheme ↘ Spec (.of k₀))]
+  {γ' : Type*} {a' : γ' → ((Φ'.boundaryIdealSheaf k₀).subscheme ↘ Spec (.of k₀)).smoothLocus}
   {T' : NodalCycleNumbering a' m'} {origin' : ZMod m'}
   {ι' : L' →ₗ[ℤ] Additive (LineBundleClass (Φ'.finiteFanScheme k₀)) × (Fin r' → ℤ)}
   [(Φ'.finiteFanScheme k₀).IsProjectiveOver k₀]

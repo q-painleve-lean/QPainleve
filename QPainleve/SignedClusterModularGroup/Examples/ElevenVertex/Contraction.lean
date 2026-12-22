@@ -27,7 +27,7 @@ import Mathlib.AlgebraicGeometry.FunctionField
 import Mathlib.AlgebraicGeometry.Noetherian
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Basic
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.GenericPoint
-import QPainleve.AlgebraicGeometry.IdealSheaf.Image.Over
+import TauCeti.AlgebraicGeometry.IdealSheaf.Over
 import Mathlib.AlgebraicGeometry.IdealSheaf.Subscheme
 import TauCeti.AlgebraicGeometry.IdealSheaf.GenericPoint
 import TauCeti.AlgebraicGeometry.IdealSheaf.Stalk
@@ -77,18 +77,18 @@ local instance : Nonempty (Φ).cones := Fan.IsComplete.nonempty_cones hc
 local notation "T(" c ")" => WithBoundary.toTower (Sigma.snd (planeBlowup c))
 local notation "Y(" c ")" => Sigma.fst (planeBlowup c)
 local notation "hT(" c ")" => isClosedPointTower_internalBlowupTower k₀ b planeCenterRay c
-local notation "D₀" => Fan.toricBoundaryIdeal k₀ Φ inferInstance
+local notation "D₀" => Fan.boundaryIdealSheaf Φ k₀
 local notation "B(" c ")" => Scheme.Hom.ker (WithBoundary.boundaryι (Sigma.snd (planeBlowup c)))
 local notation "C(" coeff ", " c ", " j ")" =>
-  BlowupTower.strictTransform (Fan.rayDivisorIdeal coeff Φ hΦ (planeBoundaryRay j)) (T(c))
+  BlowupTower.strictTransform (Fan.rayIdealSheaf Φ coeff (planeBoundaryRay j)) (T(c))
 local notation "L(" c ", " j ")" =>
   strictRayBoundaryClass k₀ hΦ (by simp) (T(c)) (hT(c)) (planeBoundaryRay j)
 local notation "class[" h "]" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
-local notation "K(" X ")" => LineBundleClass.mk (canonicalBundle k₀ X 2)
+local notation "K(" X ")" => LineBundleClass.mk (Scheme.canonicalBundle k₀ X 2)
 
 local instance : SmoothOfRelativeDimension 2 (Plane ↘ S) := by
   rw [finiteFanScheme_over]
-  simpa using (Φ).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+  simpa using (hΦ).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
 
 local instance : (Plane).IsProjectiveOver k₀ :=
   (Φ).isProjectiveOver_finiteFanScheme_of_isComplete k₀ hΦ hc b
@@ -100,7 +100,8 @@ local instance modelOver (c : Fin 11 → k₀ˣ) : (Y(c)).Over S :=
 local instance modelSmooth (c : Fin 11 → k₀ˣ) : SmoothOfRelativeDimension 2 (Y(c) ↘ S) :=
   (hT(c)).smoothOfRelativeDimension (Plane ↘ S)
 
-local instance (c : Fin 11 → k₀ˣ) : (Y(c)).IsProjectiveOver k₀ := (T(c)).isProjectiveOver k₀
+local instance (c : Fin 11 → k₀ˣ) : (Y(c)).IsProjectiveOver k₀ :=
+  (T(c)).isProjectiveOver k₀ (h := ⟨rfl⟩)
 
 local instance (c : Fin 11 → k₀ˣ) : IsIntegral (Y(c)) :=
   isIntegral_internalBlowupTower k₀ b planeCenterRay c hΦ
@@ -123,12 +124,11 @@ private theorem subschemeIso_planeBlowup_boundary (c : Fin 11 → k₀ˣ) :
 ordered plane blowup. -/
 theorem mk_toInvertibleSheaf_planeBlowup_boundary (c : Fin 11 → k₀ˣ)
     (hB : (B(c)).IsEffectiveCartier) : LineBundleClass.mk hB.toInvertibleSheaf = K(Y(c)) := by
-  let hD := (Φ).isEffectiveCartier_boundaryIdeal k₀ hΦ hc (by simp)
+  let hD := (Φ).isEffectiveCartier_boundaryIdealSheaf k₀ hΦ
   let : IsNoetherian Plane := isNoetherian_of_finiteType (Plane ↘ S)
   let : (T(c)).toBase.IsOver S := ⟨rfl⟩
   let hR := (hT(c)).isEffectiveCartier_ramificationIdealSheafToBase k₀
-  let hTot := (hT(c)).isEffectiveCartier_totalTransform
-    ((Plane ↘ S).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero) hD
+  let hTot := (T(c)).isEffectiveCartier_comap_toBase hD
   have hI := comap_boundaryIdeal_internalBlowupTower k₀ b planeCenterRay c hΦ hD
   have hPic := (hD.pullback_mk_toInvertibleSheaf hTot).trans
     ((mk_toInvertibleSheaf_congr hTot (TauCeti.isEffectiveCartier_mul hB hR) hI).trans
@@ -178,7 +178,6 @@ private theorem exists_planeBlowup_boundary_numbering (c : Fin 11 → k₀ˣ)
   let A : Scheme.NodalCycleNumbering marks 3 := ⟨vertex, edge, order, hend⟩
   exact ⟨e.mapNodalCycleNumbering A (q := PEmpty.elim)⟩
 
-
 omit [IsAlgClosed k₀] in
 private theorem planeBlowup_isRationalOver (c : Fin 11 → k₀ˣ) :
     Scheme.IsRationalOver (Y(c) ↘ S) := by
@@ -192,14 +191,14 @@ private theorem planeBlowup_isRationalOver (c : Fin 11 → k₀ˣ) :
 omit [IsAlgClosed k₀] in
 private theorem boundary_le_line (c : Fin 11 → k₀ˣ) (j : Fin 3) :
     B(c) ≤ C(k₀, c, j) := by
-  rw [← ker_boundaryComponentι_internalBlowupTower k₀ b planeCenterRay c hΦ (planeBoundaryRay j)]
+  rw [← ker_rayDivisorToBoundary_internalBlowupTower k₀ b planeCenterRay c (planeBoundaryRay j)]
   exact Scheme.Hom.le_ker_comp _ _
 
 omit [IsAlgClosed k₀] in
 private theorem support_planeBlowup_boundary (c : Fin 11 → k₀ˣ) :
     SetLike.coe (B(c)).support = ⋃ j : Fin 3, SetLike.coe (C(k₀, c, j)).support := by
-  rw [support_ker_internalBlowupTower_boundaryι k₀ b planeCenterRay c hΦ]
-  let P (ρ : (Φ).Ray) := SetLike.coe (strictTransform ((Φ).rayDivisorIdeal k₀ hΦ ρ) (T(c))).support
+  rw [support_ker_internalBlowupTower_boundaryι k₀ b planeCenterRay c]
+  let P (ρ : (Φ).Ray) := SetLike.coe (strictTransform ((Φ).rayIdealSheaf k₀ ρ) (T(c))).support
   exact (planeBoundaryRay.surjective.iUnion_comp P).symm
 
 variable [NeZero (2 : k₀)] in
@@ -246,7 +245,7 @@ theorem exists_first_boundary_contraction (c : Fin 11 → k₀ˣ) :
   have hRat := hBir.symm.isRationalOver s (Y(c) ↘ S)
   let hB : (B(c)).IsEffectiveCartier :=
     Fan.isEffectiveCartier_internalBlowupBoundary k₀ b planeCenterRay hΦ c
-      ((Φ).isEffectiveCartier_boundaryIdeal k₀ hΦ hc (by simp))
+      ((Φ).isEffectiveCartier_boundaryIdealSheaf k₀ hΦ)
   let hPre := prestableFamily_planeBlowup_boundary c
   let : PrestableFamily ((B(c)).subscheme ↘ S) := hPre
   obtain ⟨A⟩ := exists_planeBlowup_boundary_numbering c
@@ -263,7 +262,7 @@ theorem exists_first_boundary_contraction (c : Fin 11 → k₀ˣ) :
 private theorem isEffectiveCartier_planeBlowup_line (c : Fin 11 → k₀ˣ) (j : Fin 3) :
     (C(k₀, c, j)).IsEffectiveCartier :=
   (hT(c)).isEffectiveCartier_strictTransform (Plane ↘ S)
-    ((Φ).isEffectiveCartier_rayDivisorIdeal k₀ hΦ (planeBoundaryRay j))
+    ((Φ).isEffectiveCartier_rayIdealSheaf k₀ hΦ (planeBoundaryRay j))
 
 omit [IsAlgClosed k₀] in
 private theorem isIntegral_planeBlowup_line (c : Fin 11 → k₀ˣ) (j : Fin 3) :
@@ -340,7 +339,7 @@ private theorem classIntersectionNumber_second_canonical (c : Fin 11 → k₀ˣ)
     Chow.classIntersectionNumber k₀ (Y(c)) (class[h₁] * class[h₀]) (K(Y(c))) = -1 := by
   let hB : (B(c)).IsEffectiveCartier :=
     Fan.isEffectiveCartier_internalBlowupBoundary k₀ b planeCenterRay hΦ c
-      ((Φ).isEffectiveCartier_boundaryIdeal k₀ hΦ hc (by simp))
+      ((Φ).isEffectiveCartier_boundaryIdealSheaf k₀ hΦ)
   let F := Chow.intersectionBilinForm k₀ (Y(c))
   have hK : Additive.ofMul (K(Y(c))) = -(∑ j : Fin 3, L(c, j)) := by
     rw [← planeBlowup_boundary_class c hB, ofMul_inv, neg_neg,
@@ -451,8 +450,8 @@ theorem isExceptionalCurveOfFirstKind_second_line_image
   rw [hClass, classIntersectionNumber_second_canonical] at hK
   have hAdj := C.subschemeι.two_mul_genus_sub_two_eq_intersection_of_isRationalOver k₀
   simp only [ker_subschemeι] at hAdj
-  refine (hC.isExceptionalCurveOfFirstKind_iff_genus_eq_zero_and_classIntersectionNumber
-    hZ.le).mpr ⟨?_, hself⟩
+  refine hC.isExceptionalCurveOfFirstKind_iff_genus_eq_zero_and_classIntersectionNumber.mpr
+    ⟨?_, hself⟩
   rw [hself, ← hK] at hAdj
   have hg : C.subscheme.genus k₀ = 0 := by omega
   exact hg
@@ -570,7 +569,7 @@ private theorem pullback_final_boundary_class
     Additive.ofMul (pullback (f ≫ g) class[hF]) = weightedBoundaryClass c := by
   let hB : (B(c)).IsEffectiveCartier :=
     Fan.isEffectiveCartier_internalBlowupBoundary k₀ b planeCenterRay hΦ c
-      ((Φ).isEffectiveCartier_boundaryIdeal k₀ hΦ hc (by simp))
+      ((Φ).isEffectiveCartier_boundaryIdealSheaf k₀ hΦ)
   have hProd := TauCeti.isEffectiveCartier_mul hD hE
   have h : pullback g class[hF] = class[hD] * class[hE] := by
     rw [pullback_inv, hF.pullback_mk_toInvertibleSheaf (hTot₁.symm ▸ hProd),
@@ -658,7 +657,7 @@ private theorem normalizationGenus_final_boundary [Scheme.IsRationalOver (W ↘ 
   let x := (C.singularLocus k₀).subschemeι (A.node 0)
   have hx : x ∈ (C.singularLocus k₀).support :=
     (C.singularLocus k₀).range_subschemeι.le (Set.mem_range_self _)
-  have hsm := (C ↘ S).mem_smoothLocus_of_isRegularLocalRing_over_perfectField x
+  have hsm := (C ↘ S).mem_smoothLocus_of_isRegularLocalRing_stalk (x := x)
   exact (C.mem_support_singularLocus_iff_notMem_smoothLocus x).mp hx hsm
 
 end FinalBoundary

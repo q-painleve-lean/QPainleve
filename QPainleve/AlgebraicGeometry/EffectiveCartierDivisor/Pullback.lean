@@ -38,21 +38,8 @@ over its support. -/
 theorem IsEffectiveCartier.comap_of_support_subset_isoLocus {X Y : Scheme.{u}}
     {I : Y.IdealSheafData} (hI : I.IsEffectiveCartier) (f : X ⟶ Y)
     (h : (I.support : Set Y) ⊆ f.isoLocus) :
-    (I.comap f).IsEffectiveCartier := by
-  apply isEffectiveCartier_of_forall_exists_isOpenImmersion
-  intro x
-  by_cases hx : f x ∈ I.support
-  · let U := f.isoLocus
-    let V := f ⁻¹ᵁ U
-    have : IsIso (f ∣_ U) := inferInstanceAs (IsIso (f ∣_ f.isoLocus))
-    refine ⟨_, V.ι, inferInstance, ⟨⟨x, h hx⟩, rfl⟩, ?_⟩
-    rw [← comap_comp, ← morphismRestrict_ι, comap_comp]
-    exact (hI.comap U.ι).comap (f ∣_ U)
-  · let V := f ⁻¹ᵁ I.support.compl
-    refine ⟨_, V.ι, inferInstance, ⟨⟨x, hx⟩, rfl⟩, ?_⟩
-    rw [← comap_comp, (I.comap_eq_top_iff _).mpr ?_]
-    · exact isEffectiveCartier_top _
-    · rw [Scheme.Hom.comp_preimage, Scheme.Opens.ι_preimage_self]
+    (I.comap f).IsEffectiveCartier :=
+  (isEffectiveCartier_comap_iff_of_support_subset_isoLocus f h).mpr hI
 
 /-- The ideal class of an effective Cartier divisor pulls back to the trivial class
 along a morphism whose image avoids its support. -/

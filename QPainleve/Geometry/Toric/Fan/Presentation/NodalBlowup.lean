@@ -43,10 +43,10 @@ local notation "S" => Spec (CommRingCat.of K)
 local notation "s[" Δ "]" => Fan.finiteFanSchemeToSpec K Δ
 local notation "π[" A "]" => toBase (WithBoundary.toTower (Sigma.snd A))
 local notation "I[" A "]" => Scheme.Hom.ker (WithBoundary.boundaryι (Sigma.snd A))
-local notation "A" => internalBlowupTower K (h₀ := hc.nonempty_cones) b ρ c
+local notation "A" => internalBlowupTower K b ρ c
 local notation "map[" H "]" => FanHom.finiteFanSchemeHom K (IsSubdivision.toFanHom H)
 
-include hΦ in
+include hc hΦ in
 /-- A specified toric presentation extends across a nodal tower. The new
 presentation lies over a subdivision of the original fan with the same ordered
 center parameters. The nodal refinement of the new base has length at most
@@ -63,7 +63,7 @@ theorem exists_toric_presentation_of_nodal_boundary_tower
       (r : ℕ) (W : Scheme) (R : BlowupTower Z r W),
       r ≤ n ∧
       IsNodalBoundaryTower (D₀.comap U.toBase).radical (U.toBase ≫ s) (𝟙 _) R ∧
-      let B := internalBlowupTower K (h₀ := H.nonempty_cones_of_nonempty hc.nonempty_cones)
+      let B := internalBlowupTower K
         b (H.liftRay ∘ ρ) c
       ∃ (g : B.1 ≅ W) (f : B.1 ⟶ (A).1),
         IsPullback f π[B] π[A] map[H] ∧

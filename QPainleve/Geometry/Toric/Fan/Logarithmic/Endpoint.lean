@@ -8,14 +8,18 @@ module
 public import QPainleve.Geometry.Toric.Fan.Logarithmic.Comparison
 public import QPainleve.Geometry.Toric.Fan.Picard.Reindex
 
+import Mathlib.AlgebraicGeometry.ZariskisMainTheorem
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Ramification
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
-import QPainleve.AlgebraicGeometry.Morphisms.Modification.IsoLocus
 import QPainleve.AlgebraicGeometry.RationalMap.Composition.Basic
 import QPainleve.AlgebraicGeometry.Scheme.FunctionField
 import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
 import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Modification
 import QPainleve.Geometry.Toric.Fan.Subdivision.FunctionField
+import TauCeti.AlgebraicGeometry.Morphisms.Dominant
+import TauCeti.AlgebraicGeometry.Morphisms.Modification.FunctionField
+import TauCeti.AlgebraicGeometry.Morphisms.Modification.Lift
+import TauCeti.AlgebraicGeometry.Scheme.Normal
 
 /-!
 # Matching the ordered endpoints of a logarithmic factorization
@@ -51,9 +55,9 @@ section FixedFan
 
 variable [h₀ : Nonempty Φ.cones]
 
-local notation "D" => Scheme.IdealSheafData.subscheme (Φ.toricBoundaryIdeal k₀ h₀)
+local notation "D" => Scheme.IdealSheafData.subscheme (Φ.boundaryIdealSheaf k₀)
 
-omit [PerfectField k₀] in
+omit h₀ [PerfectField k₀] in
 private theorem center_eq_iff {r s : Φ.Ray} {c d : k₀ˣ} {p q : D}
     (hp : IsClosed ({p} : Set D))
     (hr : (r.internalCenter k₀ b c).val = ((D).fromSpecResidueField p).ker)
@@ -70,6 +74,7 @@ private theorem center_eq_iff {r s : Φ.Ray} {c d : k₀ˣ} {p q : D}
     exact hr.symm.trans ((congrArg (fun a : Φ.Ray × k₀ˣ ↦ (a.1.internalCenter k₀ b a.2).val) h)
       |>.trans hs)
 
+omit h₀ in
 private theorem exists_reindex_centers_of_internalBlowupTower_iso (hΦ : Φ.IsRegular)
     {m n : ℕ} (r : Fin m → Φ.Ray) (s : Fin n → Φ.Ray) (c : Fin m → k₀ˣ) (d : Fin n → k₀ˣ)
     (e : (Φ.internalBlowupTower k₀ b r c).1 ≅ (Φ.internalBlowupTower k₀ b s d).1)
@@ -86,12 +91,12 @@ private theorem exists_reindex_centers_of_internalBlowupTower_iso (hΦ : Φ.IsRe
   choose p hp hJ using fun j ↦ hCenter (r j) (c j)
   choose q hq hK using fun j ↦ hCenter (s j) (d j)
   let : SmoothOfRelativeDimension 2 (X[Φ] ↘ S) :=
-    rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+    rankTwo ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
   revert he e
   rw [internalBlowupTower_eq_alongBoundary, internalBlowupTower_eq_alongBoundary]
   intro e he
   obtain ⟨σ, hσ, horder⟩ := exists_ordered_equiv_of_alongBoundary_iso
-    (Φ.toricBoundaryIdeal k₀ h₀).subschemeι k₀ hq hp hK hJ e.symm
+    (Φ.boundaryIdealSheaf k₀).subschemeι k₀ hq hp hK hJ e.symm
     ((Iso.inv_comp_eq e).mpr he.symm)
   refine ⟨σ, fun j ↦ ?_, fun a b' hab h ↦ ?_⟩
   · exact ((center_eq_iff k₀ b (hq j) (hK j) (hJ (σ j))).mp (hσ j).symm)
@@ -114,7 +119,7 @@ private theorem internalBlowupPicardMarking_pullback_of_reindex (hΦ : Φ.IsRegu
     k₀ b r c hΦ σ (fun j l hjl hlj h ↦ (not_lt_of_gt hlj) (horder j l hjl h))
   have := Φ.isIntegral_internalBlowupTower k₀ b r c hΦ
   have := Φ.isModification_internalBlowupTower_toBase k₀ b (r ∘ σ) (c ∘ σ) hΦ
-  have h : e.hom = e'.hom := Scheme.Hom.eq_of_comp_eq_of_isModification
+  have h : e.hom = e'.hom := IsModification.hom_ext
     (Φ.internalBlowupTower k₀ b (r ∘ σ) (c ∘ σ)).2.toTower.toBase (he.trans he'.symm)
   rw [h]
   exact hmark a x
@@ -142,7 +147,7 @@ theorem exists_reindex_of_internalBlowupTower_iso (hΦ : Φ.IsRegular)
     revert he e
     rw [internalBlowupTower_eq_alongBoundary, internalBlowupTower_eq_alongBoundary]
     exact fun e he ↦
-      boundaryι_comp_of_alongBoundary (Φ.toricBoundaryIdeal k₀ h₀).subschemeι e.hom he
+      boundaryι_comp_of_alongBoundary (Φ.boundaryIdealSheaf k₀).subschemeι e.hom he
   have hnm : n = m := by simpa only [Fintype.card_fin] using Fintype.card_congr σ
   subst n
   exact ⟨σ, hσ, horder, hboundary,
@@ -234,8 +239,8 @@ theorem exists_reindex_of_toric_internal_factorizations_with_xEvaluation
       ∃ h : Ω = Θ, ∃ σ : Fin n ≃ Fin m,
         (∀ j, (s j).primitiveGenerator = (r (σ j)).primitiveGenerator) ∧ c₀ ∘ σ = d₀ ∧
         (∀ j l, j < l → (s j, d₀ j) = (s l, d₀ l) → σ j < σ l) ∧
-        (∃ a : (Θ.toricBoundaryIdeal k₀ inferInstance).subscheme ≅
-            (Ω.toricBoundaryIdeal k₀ inferInstance).subscheme,
+        (∃ a : (Θ.boundaryIdealSheaf k₀).subscheme ≅
+            (Ω.boundaryIdealSheaf k₀).subscheme,
           ι[A] ≫ e.hom = a.hom ≫ ι[B] ≫ e'.hom) ∧
         (∀ (a : Additive (LineBundleClass (Θ.finiteFanScheme k₀))) (x : Fin n → ℤ),
           pullback (e.hom ≫ e'.inv) (Ω.internalBlowupPicardMarking k₀ b s d₀ hΩ
@@ -266,7 +271,7 @@ theorem exists_reindex_of_toric_internal_factorizations_with_xEvaluation
     let : IsModification π[J] :=
       J.isModification_finiteFanSchemeHom k₀ hΦ hΘ hc.nonempty_cones rankTwo
     have hπ : e'.inv ≫ proj[B] = e.inv ≫ proj[A] := by
-      apply (π[J]).eq_of_comp_eq_of_isModification
+      apply IsModification.hom_ext π[J]
       simp only [Category.assoc, ← he', ← he, Iso.inv_hom_id_assoc]
     have hdom : IsDominant ((FanHom.id Θ).finiteFanSchemeHom k₀) := by
       rw [FanHom.finiteFanSchemeHom_id k₀]

@@ -136,10 +136,11 @@ theorem binomialCenter_injective (hdim : Module.finrank ℤ N = 2)
 open Scheme.IdealSheafData in
 private theorem boundaryIdeal_comap_rayChart (hdim : Module.finrank ℤ N = 2)
     (hm : m v = 0) (hprim : Function.Surjective m) :
-    (Φ.toricBoundaryIdeal k ⟨ρ.toCone⟩).comap (Φ.affineChartι k ρ.toCone) =
+    (Φ.boundaryIdealSheaf k).comap (Φ.affineChartι k ρ.toCone) =
       (ρ.orbitToRayChart (k := k) hdim hm hprim).ker := by
   let f := ρ.orbitToRayChart (k := k) hdim hm hprim
-  rw [toricBoundaryIdeal_def k, comap_vanishingIdeal_of_isOpenImmersion]
+  have : Nonempty Φ.cones := ⟨ρ.toCone⟩
+  rw [boundaryIdealSheaf_eq_vanishingIdeal k, comap_vanishingIdeal_of_isOpenImmersion]
   let j := Φ.affineChartι k ⟨⊥, Φ.bot_mem ρ.toCone.property⟩
   have hclosed := j.isOpenEmbedding.isOpen_range.isClosed_compl.preimage
     (Φ.affineChartι k ρ.toCone).continuous
@@ -154,9 +155,10 @@ private theorem boundaryIdeal_comap_rayChart (hdim : Module.finrank ℤ N = 2)
 
 private theorem boundaryIdeal_le_ker_orbit_comp (hdim : Module.finrank ℤ N = 2)
     (hm : m v = 0) (hprim : Function.Surjective m) :
-    Φ.toricBoundaryIdeal k ⟨ρ.toCone⟩ ≤
+    Φ.boundaryIdealSheaf k ≤
       (ρ.orbitToRayChart (k := k) hdim hm hprim ≫ Φ.affineChartι k ρ.toCone).ker := by
-  rw [toricBoundaryIdeal_def k]
+  have : Nonempty Φ.cones := ⟨ρ.toCone⟩
+  rw [boundaryIdealSheaf_eq_vanishingIdeal k]
   apply Scheme.IdealSheafData.vanishingIdeal_le_ker_of_range_subset
   rw [Scheme.Hom.comp_base, TopCat.coe_comp, Set.range_comp,
     ρ.range_orbitToRayChart (k := k) hdim hm hprim]
@@ -165,8 +167,8 @@ private theorem boundaryIdeal_le_ker_orbit_comp (hdim : Module.finrank ℤ N = 2
 /-- The orbit is a chart of the reduced boundary, obtained by restricting the affine ray chart. -/
 def orbitToBoundary (hdim : Module.finrank ℤ N = 2)
     (hm : m v = 0) (hprim : Function.Surjective m) :
-    Spec (.of (LaurentPolynomial k)) ⟶ (Φ.toricBoundaryIdeal k ⟨ρ.toCone⟩).subscheme :=
-  IsClosedImmersion.lift (Φ.toricBoundaryIdeal k ⟨ρ.toCone⟩).subschemeι
+    Spec (.of (LaurentPolynomial k)) ⟶ (Φ.boundaryIdealSheaf k).subscheme :=
+  IsClosedImmersion.lift (Φ.boundaryIdealSheaf k).subschemeι
     (ρ.orbitToRayChart (k := k) hdim hm hprim ≫ Φ.affineChartι k ρ.toCone)
     (by
       rw [Scheme.IdealSheafData.ker_subschemeι]
@@ -176,14 +178,14 @@ def orbitToBoundary (hdim : Module.finrank ℤ N = 2)
 @[reassoc, simp]
 theorem orbitToBoundary_comp_subschemeι (hdim : Module.finrank ℤ N = 2)
     (hm : m v = 0) (hprim : Function.Surjective m) :
-    ρ.orbitToBoundary k hdim hm hprim ≫ (Φ.toricBoundaryIdeal k ⟨ρ.toCone⟩).subschemeι =
+    ρ.orbitToBoundary k hdim hm hprim ≫ (Φ.boundaryIdealSheaf k).subschemeι =
       ρ.orbitToRayChart (k := k) hdim hm hprim ≫ Φ.affineChartι k ρ.toCone :=
   IsClosedImmersion.lift_fac _ _ _
 
 /-- The toric structure map on the ray orbit is the structure map of the Laurent ring. -/
 theorem orbitToBoundary_comp_finiteFanSchemeToSpec
     (hdim : Module.finrank ℤ N = 2) (hm : m v = 0) (hprim : Function.Surjective m) :
-    ρ.orbitToBoundary k hdim hm hprim ≫ (Φ.toricBoundaryIdeal k ⟨ρ.toCone⟩).subschemeι ≫
+    ρ.orbitToBoundary k hdim hm hprim ≫ (Φ.boundaryIdealSheaf k).subschemeι ≫
         Φ.finiteFanSchemeToSpec k =
       Spec.map (CommRingCat.ofHom (algebraMap k (LaurentPolynomial k))) := by
   rw [orbitToBoundary_comp_subschemeι_assoc,
@@ -193,7 +195,7 @@ theorem orbitToBoundary_comp_finiteFanSchemeToSpec
 theorem isPullback_orbitToBoundary (hdim : Module.finrank ℤ N = 2)
     (hm : m v = 0) (hprim : Function.Surjective m) :
     IsPullback (ρ.orbitToRayChart (k := k) hdim hm hprim) (ρ.orbitToBoundary k hdim hm hprim)
-      (Φ.affineChartι k ρ.toCone) (Φ.toricBoundaryIdeal k ⟨ρ.toCone⟩).subschemeι := by
+      (Φ.affineChartι k ρ.toCone) (Φ.boundaryIdealSheaf k).subschemeι := by
   apply isPullback_of_isClosedImmersion
   · exact (ρ.orbitToBoundary_comp_subschemeι k hdim hm hprim).symm
   · rw [Scheme.IdealSheafData.ker_subschemeι]
@@ -209,7 +211,7 @@ instance isOpenImmersion_orbitToBoundary (hdim : Module.finrank ℤ N = 2)
 /-- The binomial point as a point over the coefficient field of the reduced boundary. -/
 def binomialCenterOnBoundary (hdim : Module.finrank ℤ N = 2)
     (hm : m v = 0) (hprim : Function.Surjective m) (c : kˣ) :
-    Spec (.of k) ⟶ (Φ.toricBoundaryIdeal k ⟨ρ.toCone⟩).subscheme :=
+    Spec (.of k) ⟶ (Φ.boundaryIdealSheaf k).subscheme :=
   Spec.map (CommRingCat.ofHom (laurentEval ((-1 : kˣ) * c⁻¹)).toRingHom) ≫
     ρ.orbitToBoundary k hdim hm hprim
 
@@ -225,7 +227,7 @@ theorem binomialCenterOnBoundary_def (hdim : Module.finrank ℤ N = 2)
 @[reassoc, simp]
 theorem binomialCenterOnBoundary_comp_subschemeι (hdim : Module.finrank ℤ N = 2)
     (hm : m v = 0) (hprim : Function.Surjective m) (c : kˣ) :
-    ρ.binomialCenterOnBoundary k hdim hm hprim c ≫ (Φ.toricBoundaryIdeal k ⟨ρ.toCone⟩).subschemeι =
+    ρ.binomialCenterOnBoundary k hdim hm hprim c ≫ (Φ.boundaryIdealSheaf k).subschemeι =
       ρ.binomialCenter k hdim hm hprim c := by
   rw [binomialCenterOnBoundary, Category.assoc, orbitToBoundary_comp_subschemeι,
     binomialCenter, binomialCenterToRayChart_eq_comp]
@@ -238,7 +240,7 @@ theorem binomialCenterOnBoundary_neg_inv (hdim : Module.finrank ℤ N = 2)
     ρ.binomialCenterOnBoundary k hdim (m := -m) (by simp [hm])
         (neg_involutive.surjective.comp hs) c⁻¹ =
       ρ.binomialCenterOnBoundary k hdim hm hs c := by
-  apply (cancel_mono (Φ.toricBoundaryIdeal k ⟨ρ.toCone⟩).subschemeι).mp
+  apply (cancel_mono (Φ.boundaryIdealSheaf k).subschemeι).mp
   exact (ρ.binomialCenterOnBoundary_comp_subschemeι k (m := -m) hdim (by simp [hm])
     (neg_involutive.surjective.comp hs) c⁻¹).trans
     ((ρ.binomialCenter_neg_inv k hdim hm hs c).trans
@@ -249,18 +251,18 @@ instance isClosedImmersion_binomialCenterOnBoundary (hdim : Module.finrank ℤ N
     (hm : m v = 0) (hprim : Function.Surjective m) (c : kˣ) :
     IsClosedImmersion (ρ.binomialCenterOnBoundary k hdim hm hprim c) := by
   have : IsClosedImmersion (ρ.binomialCenterOnBoundary k hdim hm hprim c ≫
-      (Φ.toricBoundaryIdeal k ⟨ρ.toCone⟩).subschemeι) := by
+      (Φ.boundaryIdealSheaf k).subschemeι) := by
     rw [binomialCenterOnBoundary_comp_subschemeι]
     infer_instance
-  exact IsClosedImmersion.of_comp_isClosedImmersion _ (Φ.toricBoundaryIdeal k ⟨ρ.toCone⟩).subschemeι
+  exact IsClosedImmersion.of_comp_isClosedImmersion _ (Φ.boundaryIdealSheaf k).subschemeι
 
 /-- Every section over a field of the reduced boundary in a ray chart is the binomial
 point for some nonzero parameter in the prescribed primitive character. -/
 theorem exists_binomialCenterOnBoundary_eq_of_mem_rayChart
     (hdim : Module.finrank ℤ N = 2) (hm : m v = 0) (hprim : Function.Surjective m)
-    (p : Spec (.of k) ⟶ (Φ.toricBoundaryIdeal k ⟨ρ.toCone⟩).subscheme)
-    (hp : p ≫ (Φ.toricBoundaryIdeal k ⟨ρ.toCone⟩).subschemeι ≫ Φ.finiteFanSchemeToSpec k = 𝟙 _)
-    (hx : (Φ.toricBoundaryIdeal k ⟨ρ.toCone⟩).subschemeι (p (IsLocalRing.closedPoint k)) ∈
+    (p : Spec (.of k) ⟶ (Φ.boundaryIdealSheaf k).subscheme)
+    (hp : p ≫ (Φ.boundaryIdealSheaf k).subschemeι ≫ Φ.finiteFanSchemeToSpec k = 𝟙 _)
+    (hx : (Φ.boundaryIdealSheaf k).subschemeι (p (IsLocalRing.closedPoint k)) ∈
       Set.range (Φ.affineChartι k ρ.toCone)) :
     ∃ c : kˣ, ρ.binomialCenterOnBoundary k hdim hm hprim c = p := by
   let o := ρ.orbitToBoundary k hdim hm hprim
@@ -287,7 +289,7 @@ theorem exists_binomialCenterOnBoundary_eq_of_mem_rayChart
 theorem smoothOfRelativeDimension_orbitToBoundary (hdim : Module.finrank ℤ N = 2)
     (hm : m v = 0) (hprim : Function.Surjective m) :
     SmoothOfRelativeDimension 1
-      (ρ.orbitToBoundary k hdim hm hprim ≫ (Φ.toricBoundaryIdeal k ⟨ρ.toCone⟩).subschemeι ≫
+      (ρ.orbitToBoundary k hdim hm hprim ≫ (Φ.boundaryIdealSheaf k).subschemeι ≫
         Φ.finiteFanSchemeToSpec k) := by
   rw [orbitToBoundary_comp_finiteFanSchemeToSpec,
     HasRingHomProperty.Spec_iff (P := @SmoothOfRelativeDimension 1)
@@ -318,11 +320,12 @@ open TauCeti.AlgebraicGeometry Scheme.IdealSheafData
 variable [Nonempty Φ.cones]
 
 local notation "base" => Spec (CommRingCat.of k)
-local notation "C" => Scheme.IdealSheafData.subscheme (Φ.toricBoundaryIdeal k inferInstance)
+local notation "C" => Scheme.IdealSheafData.subscheme (Φ.boundaryIdealSheaf k)
 local notation "I" => Scheme.singularLocus k C
 
-variable [PrestableFamily ((Φ.toricBoundaryIdeal k inferInstance).subscheme ↘ Spec (.of k))]
+variable [PrestableFamily ((Φ.boundaryIdealSheaf k).subscheme ↘ Spec (.of k))]
 
+omit [Nonempty Φ.cones] in
 /-- A binomial center is away from the nodes, so its Cartier ideal restricts to
 the unit ideal on the singular locus. -/
 theorem comap_ker_binomialCenterOnBoundary_singularLocus
@@ -355,7 +358,7 @@ end SingularLocus
 theorem isEffectiveCartier_ker_binomialCenterOnBoundary (hdim : Module.finrank ℤ N = 2)
     (hm : m v = 0) (hprim : Function.Surjective m) (c : kˣ) :
     (ρ.binomialCenterOnBoundary k hdim hm hprim c).ker.IsEffectiveCartier := by
-  let D := Φ.toricBoundaryIdeal k ⟨ρ.toCone⟩
+  let D := Φ.boundaryIdealSheaf k
   let f := D.subschemeι ≫ Φ.finiteFanSchemeToSpec k
   let j := ρ.orbitToBoundary k hdim hm hprim
   let U := j.opensRange
@@ -382,7 +385,7 @@ theorem isEffectiveCartier_ker_binomialCenterOnBoundary (hdim : Module.finrank �
 /-- The ideal of the boundary center is the residue-field ideal of its closed point. -/
 theorem exists_closedPoint_ker_binomialCenterOnBoundary (hdim : Module.finrank ℤ N = 2)
     (hm : m v = 0) (hprim : Function.Surjective m) (c : kˣ) :
-    ∃ p : (Φ.toricBoundaryIdeal k ⟨ρ.toCone⟩).subscheme, IsClosed ({p} : Set _) ∧
+    ∃ p : (Φ.boundaryIdealSheaf k).subscheme, IsClosed ({p} : Set _) ∧
       (ρ.binomialCenterOnBoundary k hdim hm hprim c).ker =
         (Scheme.fromSpecResidueField _ p).ker := by
   let s := ρ.binomialCenterOnBoundary k hdim hm hprim c
@@ -413,16 +416,16 @@ theorem eq_of_binomialCenter_eq {τ : Φ.Ray} {m' : N →+ ℤ} (hdim : Module.f
   have hp : p ∈ Set.range (Φ.affineChartι k σ) := by
     rw [← Φ.range_affineChartι_inter k]
     exact ⟨hpρ, hpτ⟩
-  have hD : p ∈ ((Φ.toricBoundaryIdeal k ⟨ρ.toCone⟩).support : Set (Φ.finiteFanScheme k)) := by
+  have hD : p ∈ ((Φ.boundaryIdealSheaf k).support : Set (Φ.finiteFanScheme k)) := by
     dsimp only [p]
-    rw [← (Φ.toricBoundaryIdeal k ⟨ρ.toCone⟩).range_subschemeι,
+    rw [← (Φ.boundaryIdealSheaf k).range_subschemeι,
       ← binomialCenterOnBoundary_comp_subschemeι, Scheme.Hom.comp_apply]
     exact Set.mem_range_self _
   have hσ : σ.val ≠ ⊥ := by
     intro hbot
     have heq : σ = ⟨⊥, Φ.bot_mem ρ.toCone.property⟩ := Subtype.ext hbot
     rw [heq] at hp
-    exact (Φ.support_toricBoundaryIdeal k ⟨ρ.toCone⟩ ▸ hD) hp
+    exact (Φ.coe_support_boundaryIdealSheaf k (h₀ := ⟨ρ.toCone⟩) ▸ hD) hp
   have hρ : σ.val.IsFaceOf ρ.toCone.val :=
     Φ.isFaceOf_of_le ρ.toCone.property σ.property inf_le_left
   have hτ : σ.val.IsFaceOf τ.toCone.val :=

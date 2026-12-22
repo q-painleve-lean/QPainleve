@@ -100,17 +100,17 @@ theorem exists_hirzebruchOne_resolution_of_quadric_mutation
     let : Nonempty (Ψ).cones := (hcΨ).nonempty_cones
     let : SmoothOfRelativeDimension 2 fX := by
       rw [Fan.finiteFanScheme_over k₀]
-      exact rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+      exact rankTwo ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
     let : SmoothOfRelativeDimension 2 fX' := by
       rw [Fan.finiteFanScheme_over k₀]
-      exact rankTwo ▸ (Ψ).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΨ
+      exact rankTwo ▸ (hΨ).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
     let : IsNoetherian X := by
       let : Smooth (Φ.finiteFanSchemeToSpec k₀) :=
-        Φ.smooth_finiteFanSchemeToSpec k₀ hΦ
+        hΦ.smooth_finiteFanSchemeToSpec k₀
       exact isNoetherian_of_finiteType (Φ.finiteFanSchemeToSpec k₀)
     let : IsNoetherian X' := by
       let : Smooth (Fan.finiteFanSchemeToSpec k₀ (Ψ)) :=
-        (Ψ).smooth_finiteFanSchemeToSpec k₀ hΨ
+        (hΨ).smooth_finiteFanSchemeToSpec k₀
       exact isNoetherian_of_finiteType (Fan.finiteFanSchemeToSpec k₀ (Ψ))
     let : IsIntegral Y := hT.isIntegral fX
     let : IsModification T.toBase := hT.isModification_of_smoothOfRelativeDimension_two fX

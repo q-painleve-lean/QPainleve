@@ -5,7 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Fan.Boundary.Ideal
+public import QPainleve.Geometry.Toric.BaseChange.Boundary.RayDivisor
+public import QPainleve.Geometry.Toric.BaseChange.Boundary.StrictTransform
 public import QPainleve.Geometry.Toric.Fan.Ruling.Laurent
 public import QPainleve.AlgebraicGeometry.Blowup.Projective.Line
 
@@ -32,7 +33,7 @@ open TauCeti.AlgebraicGeometry (projectiveLine)
 
 namespace TauCeti.Toric
 
-variable (K : Type) [CommRing K] [IsDomain K] [IsNoetherianRing K]
+variable (K : Type) [CommRing K]
   {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V] {i : N →+ V}
 
 namespace Fan
@@ -70,7 +71,6 @@ private theorem rulingSectionCharacter_mem_bot (j : Fin 2) (σ : (U).cones)
     (hσ : σ.val = ⊥) : rulingSectionCharacter b j ∈ dualSemigroup (U).lattice σ.val := by
   simp [hσ]
 
-omit [IsDomain K] [IsNoetherianRing K] in
 private theorem comap_coordinateSection_on_rulingChart (σ : (U).cones) (j : Fin 2)
     (ha : rulingSectionCharacter b j ∈ dualSemigroup (U).lattice σ.val) :
     (projectiveLine.coordinateSectionCenter (0 : K) j).comap
@@ -80,10 +80,10 @@ private theorem comap_coordinateSection_on_rulingChart (σ : (U).cones) (j : Fin
   rw [Φ.affineToricChartι_comp_characterRulingTorusIso_fst K m h b hm hp hn σ j ha]
   exact projectiveLine.comap_coordinateSectionCenter_zero_polynomialPoint j _ _
 
-private theorem comap_rayBoundaryIdeal_rulingChart_self (hΦ : Φ.IsRegular) (ρ : Φ.Ray)
+private theorem comap_rayBoundaryIdeal_rulingChart_self (ρ : Φ.Ray)
     (j : Fin 2) (hr : ρ.primitiveGenerator = rulingSectionGenerator b j)
     (σ : (U).cones) (hσ : σ.val = hull ℝ {i (rulingSectionGenerator b j)}) :
-    (Φ.rayDivisorIdeal K hΦ ρ).comap (Φ.affineChartι K
+    (Φ.rayIdealSheaf K ρ).comap (Φ.affineChartι K
       ⟨σ.val, ((Φ.mem_characterRulingTorusSubfan_cones_iff m h).mp σ.property).1⟩) =
       (projectiveLine.coordinateSectionCenter (0 : K) j).comap
         ((U).affineChartι K σ ≫ (p).isoPullback.hom ≫ (e).hom ≫ pullback.fst _ _) := by
@@ -91,15 +91,14 @@ private theorem comap_rayBoundaryIdeal_rulingChart_self (hΦ : Φ.IsRegular) (ρ
   have he : ρ.toCone.val = τ.val := (ρ.toCone_eq_hull_primitiveGenerator.trans
     (by rw [hr, hσ]))
   have hle : ρ.toCone ≤ τ := he.le
-  let r := ρ.toToricRay Φ τ hle
   have hgen := ρ.primitiveGenerator_toToricRay τ hle
   rw [comap_coordinateSection_on_rulingChart K h b hm hp hn σ j
     (rulingSectionCharacter_mem h b j σ hσ),
-    Φ.comap_rayDivisorIdeal_eq_ofIdealTop K hΦ ρ τ hle,
-    rayChartIdeal_eq_span_of_apply_eq_one _ _ r K (a := ⟨_, rulingSectionCharacter_mem h b j σ hσ⟩)]
-  · rw [hgen, ← ρ.toCone_eq_hull_primitiveGenerator, he]
-  · rw [hgen, hr]
-    exact rulingSectionCharacter_apply b j
+    Φ.comap_affineChartι_rayIdealSheaf_of_le K ρ τ hle,
+    rayChartIdeal_eq_span_singleton _ _ K ((Ray.toPointedCone_toToricRay Φ ρ τ hle).trans he)
+      ⟨_, rulingSectionCharacter_mem h b j σ hσ⟩]
+  rw [hgen, hr]
+  exact rulingSectionCharacter_apply b j
 
 include hm hp hn in
 private theorem rulingChart_eq_bot_or_eq_hull (σ : (U).cones) :
@@ -112,16 +111,16 @@ private theorem rulingChart_eq_bot_or_eq_hull (σ : (U).cones) :
   · exact Or.inr ⟨1, by simpa [rulingSectionGenerator] using hneg⟩
 
 private theorem comap_rayBoundaryIdeal_rulingChart
-    (ρ : Φ.Ray) (hΦ : Φ.IsRegular) (j : Fin 2)
+    (ρ : Φ.Ray) (j : Fin 2)
     (hr : ρ.primitiveGenerator = if j = 0 then b 0 else -b 0) (σ : (U).cones) :
     (projectiveLine.coordinateSectionCenter (0 : K) j).comap
       ((U).affineChartι K σ ≫ (p).isoPullback.hom ≫ (e).hom ≫ pullback.fst _ _) =
-      (Φ.rayDivisorIdeal K hΦ ρ).comap (Φ.affineChartι K
+      (Φ.rayIdealSheaf K ρ).comap (Φ.affineChartι K
         ⟨σ.val, ((Φ.mem_characterRulingTorusSubfan_cones_iff m h).mp σ.property).1⟩) := by
   rcases rulingChart_eq_bot_or_eq_hull h b hm hp hn σ with hbot | ⟨k, hk⟩
   · rw [comap_coordinateSection_on_rulingChart K h b hm hp hn σ j
       (rulingSectionCharacter_mem_bot h b j σ hbot),
-      Φ.comap_rayDivisorIdeal_eq_top K hΦ ρ _]
+      Φ.comap_affineChartι_rayIdealSheaf_of_not_le K ρ _]
     · have hu {τ : PointedCone ℝ V} (ht : τ = ⊥) (a : dualSemigroup (U).lattice τ) :
           IsUnit (single a (1 : K)) := by
         subst τ
@@ -133,13 +132,13 @@ private theorem comap_rayBoundaryIdeal_rulingChart
       exact ρ.primitiveGenerator_ne_zero (Φ.lattice.injective (by simpa [hbot] using hv))
   · by_cases hkj : k = j
     · subst k
-      exact (comap_rayBoundaryIdeal_rulingChart_self K h b hm hp hn hΦ ρ j hr σ hk).symm
+      exact (comap_rayBoundaryIdeal_rulingChart_self K h b hm hp hn ρ j hr σ hk).symm
     · have hkrev : k = j.rev := by fin_cases k <;> fin_cases j <;> simp_all
       subst k
       rw [Φ.affineToricChartι_comp_characterRulingTorusIso_fst K m h b hm hp hn σ j.rev
         (rulingSectionCharacter_mem h b j.rev σ hk),
         projectiveLine.comap_coordinateSectionCenter_zero_polynomialPoint_rev,
-        Φ.comap_rayDivisorIdeal_eq_top K hΦ ρ _]
+        Φ.comap_affineChartι_rayIdealSheaf_of_not_le K ρ _]
       refine mt (ρ.primitiveGenerator_eq_of_toCone_le_hull hk ?_) ?_
       · fin_cases j
         · exact (isPrimitive_def.mpr ⟨b.coord 0, by simp⟩ : IsPrimitive (b 0)).neg
@@ -153,13 +152,13 @@ private theorem comap_rayBoundaryIdeal_rulingChart
 
 /-- Over the base torus, the ray generated by the first basis vector gives the zero
 coordinate section and the opposite ray gives the other coordinate section. -/
-theorem Ray.comap_coordinateSection_characterRulingTorusIso (ρ : Φ.Ray) (hΦ : Φ.IsRegular)
+theorem Ray.comap_coordinateSection_characterRulingTorusIso (ρ : Φ.Ray)
     (j : Fin 2) (hr : ρ.primitiveGenerator = if j = 0 then b 0 else -b 0) :
     (projectiveLine.coordinateSectionCenter (0 : K) j).comap ((e).hom ≫ pullback.fst _ _) =
-      (Φ.rayDivisorIdeal K hΦ ρ).comap ι := by
+      (Φ.rayIdealSheaf K ρ).comap ι := by
   let I := ((projectiveLine.coordinateSectionCenter (0 : K) j).comap
     ((e).hom ≫ pullback.fst _ _)).comap (p).isoPullback.hom
-  let J := ((Φ.rayDivisorIdeal K hΦ ρ).comap ι).comap (p).isoPullback.hom
+  let J := ((Φ.rayIdealSheaf K ρ).comap ι).comap (p).isoPullback.hom
   have H (σ : (U).cones) :
       I.comap ((U).affineChartι K σ) = J.comap ((U).affineChartι K σ) := by
     dsimp only [I, J]
@@ -167,7 +166,7 @@ theorem Ray.comap_coordinateSection_characterRulingTorusIso (ρ : Φ.Ray) (hΦ :
     rw [Category.assoc ((U).affineChartι K σ) (p).isoPullback.hom ι,
       (p).isoPullback_hom_fst,
       Φ.affineToricChartι_comp_characterRulingTorusSubfanInclusion K]
-    exact comap_rayBoundaryIdeal_rulingChart K h b hm hp hn ρ hΦ j hr σ
+    exact comap_rayBoundaryIdeal_rulingChart K h b hm hp hn ρ j hr σ
   have he := ext_of_comap_openCover ((U).affineChartOpenCover K) (I := I) (J := J) (fun σ ↦ by
     let cone : (U).cones := σ
     exact H cone)
@@ -176,23 +175,22 @@ theorem Ray.comap_coordinateSection_characterRulingTorusIso (ρ : Φ.Ray) (hΦ :
 
 /-- The two ray divisors over the base torus are the relative coordinate sections
 in the Laurent-polynomial model of the ruling. -/
-theorem Ray.comap_coordinateSection_characterRulingLaurentIso (ρ : Φ.Ray)
-    (hΦ : Φ.IsRegular) (j : Fin 2)
+theorem Ray.comap_coordinateSection_characterRulingLaurentIso (ρ : Φ.Ray) (j : Fin 2)
     (hr : ρ.primitiveGenerator = if j = 0 then b 0 else -b 0) :
     (projectiveLine.coordinateSectionCenter (0 : LaurentPolynomial K) j).comap (eL).hom =
-      (Φ.rayDivisorIdeal K hΦ ρ).comap ι := by
+      (Φ.rayIdealSheaf K ρ).comap ι := by
   rw [← projectiveLine.comap_coordinateSectionCenter_zero_baseChangeProjection (R := K),
     ← comap_comp, Φ.characterRulingLaurentIso_hom_comp_baseChangeProjection K]
-  exact ρ.comap_coordinateSection_characterRulingTorusIso K h b hm hp hn hΦ j hr
+  exact ρ.comap_coordinateSection_characterRulingTorusIso K h b hm hp hn j hr
 
 include hm hp hn in
 /-- On either horizontal ray, a morphism over the base torus is determined by its
 projection to that torus. The kernel conditions express factorization through the
 same reduced ray divisor. -/
-theorem Ray.eq_of_characterRuling_eq_of_le_ker (ρ : Φ.Ray) (hΦ : Φ.IsRegular)
+theorem Ray.eq_of_characterRuling_eq_of_le_ker (ρ : Φ.Ray)
     (j : Fin 2) (hρ : ρ.primitiveGenerator = if j = 0 then b 0 else -b 0)
     {W : Scheme} {f g : W ⟶ (Φ.finiteFanScheme K)}
-    (hf : Φ.rayDivisorIdeal K hΦ ρ ≤ f.ker) (hg : Φ.rayDivisorIdeal K hΦ ρ ≤ g.ker)
+    (hf : Φ.rayIdealSheaf K ρ ≤ f.ker) (hg : Φ.rayIdealSheaf K ρ ≤ g.ker)
     (t : W ⟶ projectiveLineTorusFan.finiteFanScheme K)
     (htf : f ≫ Φ.characterRuling K m h = t ≫ (projectiveLineTorusι K))
     (htg : g ≫ Φ.characterRuling K m h = t ≫ (projectiveLineTorusι K)) : f = g := by
@@ -203,7 +201,7 @@ theorem Ray.eq_of_characterRuling_eq_of_le_ker (ρ : Φ.Ray) (hΦ : Φ.IsRegular
   let lift (a : W ⟶ (Φ.finiteFanScheme K))
       (ha : a ≫ Φ.characterRuling K m h = t ≫ (projectiveLineTorusι K)) :=
     pullback.lift a t ha
-  have hsection (a : W ⟶ (Φ.finiteFanScheme K)) (ha₀ : Φ.rayDivisorIdeal K hΦ ρ ≤ a.ker)
+  have hsection (a : W ⟶ (Φ.finiteFanScheme K)) (ha₀ : Φ.rayIdealSheaf K ρ ≤ a.ker)
       (ha : a ≫ Φ.characterRuling K m h = t ≫ (projectiveLineTorusι K)) :
       lift a ha ≫ (eL).hom = t ≫ (projectiveLineTorusIsoSpecLaurent K).hom ≫ z := by
     have hfst : lift a ha ≫ ι = a := pullback.lift_fst _ _ _
@@ -211,7 +209,7 @@ theorem Ray.eq_of_characterRuling_eq_of_le_ker (ρ : Φ.Ray) (hΦ : Φ.IsRegular
       rw [← Scheme.IdealSheafData.map_bot (lift a ha ≫ (eL).hom),
         le_map_iff_comap_le, comap_comp,
         projectiveLine.ker_coordinateSection,
-        ρ.comap_coordinateSection_characterRulingLaurentIso K h b hm hp hn hΦ j hρ,
+        ρ.comap_coordinateSection_characterRulingLaurentIso K h b hm hp hn j hρ,
         ← comap_comp, hfst, ← le_map_iff_comap_le,
         Scheme.IdealSheafData.map_bot]
       exact ha₀
@@ -226,10 +224,12 @@ theorem Ray.eq_of_characterRuling_eq_of_le_ker (ρ : Φ.Ray) (hΦ : Φ.IsRegular
     (cancel_mono (eL).hom).mp ((hsection f hf htf).trans (hsection g hg htg).symm)
   simpa only [lift, pullback.lift_fst] using congrArg (· ≫ ι) hfg
 
+variable [IsDomain K] [IsNoetherianRing K]
+
 include hm hp hn in
-private theorem ray_eq_of_rayBoundaryPoint_mem_rulingTorus (hΦ : Φ.IsRegular)
+private theorem ray_eq_of_rayBoundaryPoint_mem_rulingTorus
     (s : Fin 2 → Φ.Ray) (hs : ∀ j, (s j).primitiveGenerator = rulingSectionGenerator b j)
-    (ρ : Φ.Ray) (hx : (Φ.rayBoundaryChartPoint (R := K) hΦ ρ).val ∈ Set.range ι) :
+    (ρ : Φ.Ray) (hx : (Φ.rayGenericPoint K ρ).val ∈ Set.range ι) :
     ∃ j, ρ = s j := by
   obtain ⟨x, hx⟩ := hx
   obtain ⟨σ, y, hy⟩ := (U).exists_affineChartι_apply_eq K ((p).isoPullback.inv x)
@@ -241,7 +241,7 @@ private theorem ray_eq_of_rayBoundaryPoint_mem_rulingTorus (hΦ : Φ.IsRegular)
     rw [← Scheme.Hom.comp_apply, Iso.inv_hom_id]
     rfl
   simp only [Scheme.Hom.comp_apply, hy, hinv, hx] at hy'
-  have hle := (Φ.rayBoundaryChartPoint_mem_range_affineChartι_iff (R := K) hΦ ρ α).mp ⟨y, hy'.symm⟩
+  have hle := (Fan.rayGenericPoint_mem_range_affineChartι_iff K ρ α).mp ⟨y, hy'.symm⟩
   rcases rulingChart_eq_bot_or_eq_hull h b hm hp hn σ with hz | ⟨j, hj⟩
   · have hv := (ρ.toCone_le_iff α).mp hle
     exact (ρ.primitiveGenerator_ne_zero (Φ.lattice.injective (by simpa [α, hz] using hv))).elim
@@ -252,8 +252,8 @@ private theorem ray_eq_of_rayBoundaryPoint_mem_rulingTorus (hΦ : Φ.IsRegular)
 
 /-- Over the base torus, the reduced toric boundary is the union of the two horizontal
 ray divisors, expressed in Laurent coordinates as the union of the two coordinate sections. -/
-theorem comap_boundaryIdeal_characterRulingLaurentIso (hΦ : Φ.IsRegular) :
-    (Φ.toricBoundaryIdeal K ⟨⟨_, hp⟩⟩).comap ι =
+theorem comap_boundaryIdeal_characterRulingLaurentIso :
+    (Φ.boundaryIdealSheaf K).comap ι =
       (projectiveLine.coordinateSectionCenter (0 : LaurentPolynomial K) 0 ⊓
         projectiveLine.coordinateSectionCenter 0 1).comap (eL).hom := by
   have hb : IsPrimitive (b 0) := isPrimitive_def.mpr ⟨b.coord 0, by simp⟩
@@ -262,20 +262,20 @@ theorem comap_boundaryIdeal_characterRulingLaurentIso (hΦ : Φ.IsRegular) :
     else Ray.ofPrimitiveGenerator hb.neg hn'
   have hs (j : Fin 2) : (s j).primitiveGenerator = rulingSectionGenerator b j := by
     by_cases hj : j = 0 <;> simp [s, rulingSectionGenerator, hj]
-  let B := Φ.toricBoundaryIdeal K ⟨⟨_, hp⟩⟩
-  let R (j : Fin 2) := Φ.rayDivisorIdeal K hΦ (s j)
+  let B := Φ.boundaryIdealSheaf K
+  let R (j : Fin 2) := Φ.rayIdealSheaf K (s j)
   have hsupport : (B.comap ι).support = (R 0 |>.comap ι).support ⊔ (R 1 |>.comap ι).support := by
     apply SetLike.coe_injective
     simp only [support_comap, TopologicalSpace.Closeds.coe_preimage,
-      TopologicalSpace.Closeds.coe_sup, B, R, Φ.support_toricBoundaryIdeal_eq_iUnion_closure K hΦ,
-      Φ.coe_support_rayDivisorIdeal K]
+      TopologicalSpace.Closeds.coe_sup, B, R, Φ.coe_support_boundaryIdealSheaf_eq_iUnion_closure K,
+      Φ.coe_support_rayIdealSheaf K]
     ext x
     simp only [Set.mem_preimage, Set.mem_iUnion, Set.mem_union]
     constructor
     · rintro ⟨ρ, hρ⟩
       have hx := (specializes_iff_mem_closure.mpr hρ).mem_open
         (ι).isOpenEmbedding.isOpen_range (Set.mem_range_self x)
-      obtain ⟨j, rfl⟩ := ray_eq_of_rayBoundaryPoint_mem_rulingTorus K h b hm hp hn hΦ s hs ρ hx
+      obtain ⟨j, rfl⟩ := ray_eq_of_rayBoundaryPoint_mem_rulingTorus K h b hm hp hn s hs ρ hx
       fin_cases j
       · exact Or.inl hρ
       · exact Or.inr hρ
@@ -284,7 +284,7 @@ theorem comap_boundaryIdeal_characterRulingLaurentIso (hΦ : Φ.IsRegular) :
       · exact ⟨s 1, h₁⟩
   let D (j : Fin 2) := projectiveLine.coordinateSectionCenter (0 : LaurentPolynomial K) j
   have hD (j : Fin 2) : (D j).comap (eL).hom = (R j).comap ι :=
-    (s j).comap_coordinateSection_characterRulingLaurentIso K h b hm hp hn hΦ j (hs j)
+    (s j).comap_coordinateSection_characterRulingLaurentIso K h b hm hp hn j (hs j)
   have hv (I : (Φ.finiteFanScheme K).IdealSheafData) [IsReduced I.subscheme] :
       vanishingIdeal (I.comap ι).support = I.comap ι := by
     rw [vanishingIdeal_support, radical_comap_of_isOpenImmersion,

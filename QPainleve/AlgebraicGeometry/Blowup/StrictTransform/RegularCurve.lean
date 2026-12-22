@@ -7,7 +7,7 @@ module
 
 public import TauCeti.AlgebraicGeometry.Blowup.StrictTransform.Basic
 public import TauCeti.AlgebraicGeometry.Scheme.Regular.Scheme
-import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.ClosedImmersion
+import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.ClosedPoint
 
 /-!
 # Strict transforms of regular curves
@@ -35,21 +35,8 @@ theorem exists_iso_strictTransform_of_regularCurve
     {p : X} (hp : IsClosed ({p} : Set X)) :
     let I := (X.fromSpecResidueField p).ker
     let C' := (I.blowupMap C.subschemeι).ker
-    ∃ e : C'.subscheme ≅ C.subscheme, e.hom ≫ C.subschemeι = C'.subschemeι ≫ I.blowupToBase := by
-  let I := (X.fromSpecResidueField p).ker
-  have hcart := C.subschemeι.isEffectiveCartier_comap_ker_fromSpecResidueField hdim hp
-  have : IsIso (I.comap C.subschemeι).blowupToBase :=
-    (isIso_blowupToBase_iff _).mpr hcart
-  let j := I.blowupMap C.subschemeι
-  refine ⟨(asIso j.toImage).symm ≪≫ asIso (I.comap C.subschemeι).blowupToBase, ?_⟩
-  have hj : (I.comap C.subschemeι).blowupToBase ≫ C.subschemeι = j ≫ I.blowupToBase :=
-    (I.blowupMap_blowupToBase C.subschemeι).symm
-  calc
-    _ = inv j.toImage ≫ (j ≫ I.blowupToBase) := by
-      rw [Iso.trans_hom, Category.assoc, asIso_hom, hj]
-      rfl
-    _ = inv j.toImage ≫ (j.toImage ≫ j.ker.subschemeι) ≫ I.blowupToBase :=
-      congrArg (fun g ↦ inv j.toImage ≫ g ≫ I.blowupToBase) j.toImage_imageι.symm
-    _ = _ := by rw [Category.assoc, IsIso.inv_hom_id_assoc]
+    ∃ e : C'.subscheme ≅ C.subscheme, e.hom ≫ C.subschemeι = C'.subschemeι ≫ I.blowupToBase :=
+  have h := C.subschemeι.isEffectiveCartier_comap_ker_fromSpecResidueField hdim hp
+  ⟨blowupStrictTransformIso _ _ h, blowupStrictTransformIso_hom_comp _ _ h⟩
 
 end AlgebraicGeometry.Scheme.IdealSheafData

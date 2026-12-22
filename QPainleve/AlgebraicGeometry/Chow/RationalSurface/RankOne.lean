@@ -42,7 +42,7 @@ variable (k : Type u) [Field k] [algClosed : IsAlgClosed k]
 
 local notation "Pic" => Additive (LineBundleClass X)
 local notation "f" => X ↘ Spec (CommRingCat.of k)
-local notation "ω" => canonicalBundle k X 2
+local notation "ω" => Scheme.canonicalBundle k X 2
 local notation "K" => LineBundleClass.mk ω
 local notation "B" => Chow.classIntersectionNumber k X
 

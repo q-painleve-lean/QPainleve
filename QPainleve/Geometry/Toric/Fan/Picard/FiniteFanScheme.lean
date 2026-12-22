@@ -37,24 +37,24 @@ variable (R : Type u) [CommRing R] [IsDomain R] [IsNoetherianRing R]
   (Φ : Fan i)
 
 /-- Regard an integer family on the rays as a Weil divisor on the toric scheme. -/
-def rayChartDivisorToWeilDivisor (hΦ : Φ.IsRegular) :
+def rayChartDivisorToWeilDivisor :
     (Φ.Ray → ℤ) →+ SchemeWeilDivisor (Φ.finiteFanScheme R) :=
-  (WeilDivisor.pushforward (Φ.rayBoundaryChartPoint (R := R) hΦ)).comp
+  (WeilDivisor.pushforward (Φ.rayGenericPoint R)).comp
     (Finsupp.linearEquivFunOnFinite ℤ ℤ Φ.Ray).symm.toLinearMap.toAddMonoidHom
 
 @[simp]
-theorem coeff_rayChartDivisorToWeilDivisor (hΦ : Φ.IsRegular) (a : Φ.Ray → ℤ) (ρ : Φ.Ray) :
-    WeilDivisor.coeff (Φ.rayChartDivisorToWeilDivisor R hΦ a)
-      (Φ.rayBoundaryChartPoint (R := R) hΦ ρ) = a ρ := by
+theorem coeff_rayChartDivisorToWeilDivisor (a : Φ.Ray → ℤ) (ρ : Φ.Ray) :
+    WeilDivisor.coeff (Φ.rayChartDivisorToWeilDivisor R a)
+      (Φ.rayGenericPoint R ρ) = a ρ := by
   simpa [rayChartDivisorToWeilDivisor, WeilDivisor.pushforward_apply, WeilDivisor.coeff] using
-    Finsupp.mapDomain_apply_of_injective (Φ.rayBoundaryChartPoint_injective (R := R) hΦ)
+    Finsupp.mapDomain_apply_of_injective (Fan.rayGenericPoint_injective R)
       ((Finsupp.linearEquivFunOnFinite ℤ ℤ Φ.Ray).symm a) ρ
 
 /-- A ray divisor has zero coefficient at any codimension-one point outside the ray boundary. -/
-theorem coeff_rayChartDivisorToWeilDivisor_of_notMem_range (hΦ : Φ.IsRegular)
+theorem coeff_rayChartDivisorToWeilDivisor_of_notMem_range
     (a : Φ.Ray → ℤ) {x : CodimensionOnePoint (Φ.finiteFanScheme R)}
-    (hx : x ∉ Set.range (Φ.rayBoundaryChartPoint (R := R) hΦ)) :
-    WeilDivisor.coeff (Φ.rayChartDivisorToWeilDivisor R hΦ a) x = 0 := by
+    (hx : x ∉ Set.range (Φ.rayGenericPoint R)) :
+    WeilDivisor.coeff (Φ.rayChartDivisorToWeilDivisor R a) x = 0 := by
   simpa [rayChartDivisorToWeilDivisor, WeilDivisor.pushforward_apply, WeilDivisor.coeff] using
     Finsupp.mapDomain_of_notMem_range ((Finsupp.linearEquivFunOnFinite ℤ ℤ Φ.Ray).symm a) x hx
 
@@ -63,47 +63,47 @@ variable [h₀ : Nonempty Φ.cones] [UniqueFactorizationMonoid R]
 /-- The Picard class of a divisor supported on the toric boundary. -/
 def rayChartDivisorToPicard (hΦ : Φ.IsRegular) :
     (Φ.Ray → ℤ) →+ Additive (LineBundleClass (Φ.finiteFanScheme R)) :=
-  have := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := R) hΦ
-  (weilToLineBundleClassHom (Φ.finiteFanScheme R)).comp (Φ.rayChartDivisorToWeilDivisor R hΦ)
+  have := hΦ.uniqueFactorizationMonoid_stalk R
+  (weilToLineBundleClassHom (Φ.finiteFanScheme R)).comp (Φ.rayChartDivisorToWeilDivisor R)
 
 /-- The Picard class of a ray divisor is the line-bundle class of the associated Weil divisor. -/
 theorem rayChartDivisorToPicard_def (hΦ : Φ.IsRegular) (a : Φ.Ray → ℤ) :
-    letI := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := R) hΦ
+    letI := hΦ.uniqueFactorizationMonoid_stalk R
     Φ.rayChartDivisorToPicard R hΦ a =
-      weilToLineBundleClassHom (Φ.finiteFanScheme R) (Φ.rayChartDivisorToWeilDivisor R hΦ a) :=
+      weilToLineBundleClassHom (Φ.finiteFanScheme R) (Φ.rayChartDivisorToWeilDivisor R a) :=
   (rfl)
 
 /-- A divisor supported on a single ray maps to a multiple of its prime class. -/
 @[simp]
 theorem rayChartDivisorToPicard_single (hΦ : Φ.IsRegular) [DecidableEq Φ.Ray]
     (ρ : Φ.Ray) (n : ℤ) :
-    letI := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := R) hΦ
+    letI := hΦ.uniqueFactorizationMonoid_stalk R
     Φ.rayChartDivisorToPicard R hΦ (Pi.single ρ n) =
       n • Additive.ofMul (LineBundleClass.primeDivisorClass
-        (Φ.rayBoundaryChartPoint (R := R) hΦ ρ)) := by
-  have := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := R) hΦ
+        (Φ.rayGenericPoint R ρ)) := by
+  have := hΦ.uniqueFactorizationMonoid_stalk R
   simp [rayChartDivisorToPicard, rayChartDivisorToWeilDivisor, WeilDivisor.pushforward_apply,
     LineBundleClass.primeDivisorClass_def]
 
 /-- The class of a ray divisor is the sum of the corresponding prime-divisor classes. -/
 theorem rayChartDivisorToPicard_apply (hΦ : Φ.IsRegular) [Fintype Φ.Ray] (a : Φ.Ray → ℤ) :
-    letI := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := R) hΦ
+    letI := hΦ.uniqueFactorizationMonoid_stalk R
     Φ.rayChartDivisorToPicard R hΦ a =
       ∑ ρ, a ρ • Additive.ofMul (LineBundleClass.primeDivisorClass
-        (Φ.rayBoundaryChartPoint (R := R) hΦ ρ)) := by
-  have := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := R) hΦ
+        (Φ.rayGenericPoint R ρ)) := by
+  have := hΦ.uniqueFactorizationMonoid_stalk R
   exact LineBundleClass.weilToLineBundleClassHom_pushforward_apply
-    (Φ.rayBoundaryChartPoint (R := R) hΦ) a
+    (Φ.rayGenericPoint R) a
 
 /-- The boundary divisor classes generate the Picard group of a nonempty regular fan. -/
 theorem rayChartDivisorToPicard_surjective (hΦ : Φ.IsRegular) :
     Function.Surjective (Φ.rayChartDivisorToPicard R hΦ) := by
-  have := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := R) hΦ
+  have := hΦ.uniqueFactorizationMonoid_stalk R
   let hbot := Φ.bot_mem h₀.some.property
   have := (isRegularCone_bot Φ.lattice).subsingleton_lineBundleClass_affineChart Φ.lattice R
   exact LineBundleClass.surjective_weilToLineBundleClassHom_of_complement
-    (Φ.affineChartι R ⟨⊥, hbot⟩) (Φ.rayBoundaryChartPoint (R := R) hΦ)
-    (Φ.range_rayBoundaryChartPoint (R := R) hΦ hbot)
+    (Φ.affineChartι R ⟨⊥, hbot⟩) (Φ.rayGenericPoint R)
+    (Fan.range_rayGenericPoint R hbot)
 
 section Principal
 
@@ -117,40 +117,43 @@ local instance : IsLocallyNoetherian 𝕋 := isLocallyNoetherian_of_isOpenImmers
 
 omit [UniqueFactorizationMonoid R] in
 /-- The principal Weil divisor of a toric character has the prescribed ray coefficients. -/
-theorem rayChartDivisorToWeilDivisor_characterToRayDivisor (hΦ : Φ.IsRegular) (m : N →+ ℤ) :
-    Φ.rayChartDivisorToWeilDivisor R hΦ (Φ.characterToRayDivisor m) =
+theorem rayChartDivisorToWeilDivisor_characterToRayDivisor (m : N →+ ℤ) :
+    Φ.rayChartDivisorToWeilDivisor R (Φ.characterToRayDivisor m) =
       (WeilDivisor.OrderSystem.ofScheme 𝒳).principalDivisor
         (Additive.ofMul ((Φ.functionFieldCharacter R).toHomUnits (ofAdd m))) := by
   apply WeilDivisor.ext
   intro x
   rw [WeilDivisor.OrderSystem.coeff_principalDivisor, WeilDivisor.OrderSystem.ofScheme_ord,
     orderAt_apply, toMul_ofMul, MonoidHom.coe_toHomUnits]
-  by_cases hx : x ∈ Set.range (Φ.rayBoundaryChartPoint (R := R) hΦ)
+  by_cases hx : x ∈ Set.range (Φ.rayGenericPoint R)
   · obtain ⟨ρ, rfl⟩ := hx
-    rw [Φ.coeff_rayChartDivisorToWeilDivisor R hΦ, Φ.characterToRayDivisor_apply,
-      Φ.ord_rayBoundaryChartPoint_character R hΦ]
-  · rw [Φ.coeff_rayChartDivisorToWeilDivisor_of_notMem_range R hΦ _ hx]
-    apply (Φ.ord_functionFieldCharacter_eq_zero_of_mem_range_zeroChart R m ?_).symm
-    simpa [Φ.zeroConeChartι_def R (Subtype.property botCone),
-      Φ.range_rayBoundaryChartPoint (R := R) hΦ (Subtype.property botCone)] using hx
+    rw [Φ.coeff_rayChartDivisorToWeilDivisor R, Φ.characterToRayDivisor_apply,
+      Φ.ord_functionFieldCharacter_rayGenericPoint R]
+  · rw [Φ.coeff_rayChartDivisorToWeilDivisor_of_notMem_range R _ hx]
+    apply (Φ.ord_functionFieldCharacter R (Subtype.property botCone) m ?_).symm
+    simpa [Fan.range_rayGenericPoint R (Subtype.property botCone)] using hx
 
 /-- The character divisor map and the boundary class map are exact. -/
 theorem exact_characterToRayDivisor_rayChartDivisorToPicard (hΦ : Φ.IsRegular) :
     Function.Exact Φ.characterToRayDivisor (Φ.rayChartDivisorToPicard R hΦ) := by
-  have := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := R) hΦ
+  have := hΦ.uniqueFactorizationMonoid_stalk R
   refine LineBundleClass.exact_weilToLineBundleClassHom_of_complement zeroChart
-    (Φ.rayBoundaryChartPoint (R := R) hΦ) (Φ.rayBoundaryChartPoint_injective (R := R) hΦ)
-    (Φ.range_rayBoundaryChartPoint (R := R) hΦ (Φ.bot_mem h₀.some.property))
+    (Φ.rayGenericPoint R) (Fan.rayGenericPoint_injective R)
+    (Fan.range_rayGenericPoint R (Φ.bot_mem h₀.some.property))
     Φ.characterToRayDivisor ?_ ?_
   · intro m
     rw [WeilDivisor.OrderSystem.mem_principalSubgroup]
     exact ⟨Additive.ofMul ((Φ.functionFieldCharacter R).toHomUnits (ofAdd m)),
-        (Φ.rayChartDivisorToWeilDivisor_characterToRayDivisor R hΦ m).symm⟩
+        (Φ.rayChartDivisorToWeilDivisor_characterToRayDivisor R m).symm⟩
   · intro f hzero
-    obtain ⟨c, m, hfm⟩ := Φ.exists_eq_unit_mul_functionFieldCharacter R f (by
-      simpa only [Φ.zeroConeChartι_def R (Subtype.property botCone)] using hzero)
+    obtain ⟨c, m, hfm⟩ := Φ.exists_eq_algebraMap_mul_functionFieldCharacter R
+        (Subtype.property botCone) f fun x hx ↦ by
+      obtain ⟨y, rfl⟩ := (CodimensionOnePoint.mem_range_mapOfIsOpenImmersion zeroChart).2 hx
+      rw [CodimensionOnePoint.coe_mapOfIsOpenImmersion,
+        ← Scheme.Hom.ord_functionFieldMap_of_isIso_stalkMap zeroChart]
+      exact hzero y
     exact ⟨m, fun ρ ↦ by
-      rw [hfm, Φ.ord_rayBoundaryChartPoint_mul_character R hΦ ρ c c.ne_zero,
+      rw [hfm, Φ.ord_rayGenericPoint_mul_character R ρ c c.ne_zero,
         Φ.characterToRayDivisor_apply]⟩
 
 end Principal

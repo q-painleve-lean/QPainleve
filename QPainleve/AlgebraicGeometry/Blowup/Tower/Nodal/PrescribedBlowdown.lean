@@ -41,7 +41,7 @@ namespace AlgebraicGeometry.Scheme.NodalCycleNumbering
 variable {k : Type u} [Field k] [IsAlgClosed k]
 
 local notation "S(" k ")" => Spec (CommRingCat.of k)
-local notation "K[" k "," X "]" => LineBundleClass.mk (canonicalBundle k X 2)
+local notation "K[" k "," X "]" => LineBundleClass.mk (Scheme.canonicalBundle k X 2)
 local notation "g[" k "," X "]" => (X ↘ S(k))
 local notation "J[" p "]" => vanishingIdeal (Closeds.mk (closure {p}) isClosed_closure)
 

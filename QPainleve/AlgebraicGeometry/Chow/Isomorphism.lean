@@ -73,8 +73,8 @@ variable [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]
 /-- The doubled Riemann–Roch equation for the pullback of a line bundle along a surface
 isomorphism is equivalent to the equation for the original line bundle. -/
 theorem eulerCharBelow_eq_riemannRoch_pullback_iff_of_isIso (a : LineBundleClass Y) :
-    let KX := mk (canonicalBundle k X 2)
-    let KY := mk (canonicalBundle k Y 2)
+    let KX := mk (Scheme.canonicalBundle k X 2)
+    let KY := mk (Scheme.canonicalBundle k Y 2)
     let B := Chow.classIntersectionNumber k X
     let C := Chow.classIntersectionNumber k Y
     let b := pullback f a
@@ -82,7 +82,7 @@ theorem eulerCharBelow_eq_riemannRoch_pullback_iff_of_isIso (a : LineBundleClass
       B b b - B b KX ↔
     2 * (eulerCharBelow k a 3 - eulerCharBelow k (1 : LineBundleClass Y) 3) =
       C a a - C a KY := by
-  have hK : pullback f (mk (canonicalBundle k Y 2)) = mk (canonicalBundle k X 2) := by
+  have hK : pullback f (mk (Scheme.canonicalBundle k Y 2)) = mk (Scheme.canonicalBundle k X 2) := by
     rw [pullback_mk, mk_pullback_canonicalBundle]
   dsimp only
   rw [← hK, ← pullback_one f]

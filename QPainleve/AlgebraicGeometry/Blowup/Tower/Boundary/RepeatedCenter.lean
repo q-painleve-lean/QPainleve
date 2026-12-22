@@ -16,9 +16,10 @@ import QPainleve.AlgebraicGeometry.Blowup.Intersection
 import QPainleve.AlgebraicGeometry.Blowup.Projective.Global
 import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Residual
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Projective
-import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.ClosedImmersion
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Stalk
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
+import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.ClosedPoint
+import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Factorial
 import TauCeti.AlgebraicGeometry.Morphisms.Smooth.Regular
 
 /-!
@@ -101,7 +102,7 @@ private theorem WithBoundary.exists_exceptional_at (T : WithBoundary i n Y)
     Chow.classIntersectionNumber_pointBlowup_of_isAlgClosed (T.boundaryι p) k hp' 1 1 1 1
 
 private theorem WithBoundary.strictTransform_curve (T : WithBoundary i n Y)
-    [Y.Over (Spec (.of k))] [Y.IsProjectiveOver k] [IsIntegral Y]
+    [Y.Over (Spec (.of k))] [Y.IsProjectiveOver k]
     [SmoothOfRelativeDimension 2 (Y ↘ Spec (.of k))]
     {p : D} (hp : IsClosed ({p} : Set D)) (hpC : (D.fromSpecResidueField p).ker.IsEffectiveCartier)
     {C : Y.IdealSheafData} (hC : C.IsEffectiveCartier)
@@ -137,7 +138,8 @@ private theorem WithBoundary.strictTransform_curve (T : WithBoundary i n Y)
           exact C.subschemeι.isClosedEmbedding.injective.preimage_image _
         exact he ▸ hp'.preimage C.subschemeι.continuous
       rw [← hq, C.subschemeι.comap_ker_fromSpecResidueField_apply]
-      exact C.subscheme.isEffectiveCartier_ker_fromSpecResidueField_of_dim_eq_one hclosed hdim
+      exact C.subscheme.isEffectiveCartier_ker_fromSpecResidueField_of_topologicalKrullDim_eq_one
+        hdim hclosed
     · have htop : ((Y.fromSpecResidueField (T.boundaryι p)).ker.comap C.subschemeι) = ⊤ := by
         rw [comap_eq_top_iff, ← Opens.coe_eq_univ]
         simpa [Closeds.compl, Scheme.support_ker_fromSpecResidueField_of_isClosed hp',
@@ -190,7 +192,7 @@ private theorem WithBoundary.stalkOrder_at_center (T : WithBoundary i n Y) [IsRe
 
 open Classical in
 private theorem WithBoundary.hasBoundaryCurve_snoc (T : WithBoundary i n Y)
-    [Y.Over (Spec (.of k))] [Y.IsProjectiveOver k] [IsIntegral Y]
+    [Y.Over (Spec (.of k))] [Y.IsProjectiveOver k]
     [SmoothOfRelativeDimension 2 (Y ↘ Spec (.of k))]
     {p q : D} (hp : IsClosed ({p} : Set D)) (hq : IsClosed ({q} : Set D))
     (hqC : (D.fromSpecResidueField q).ker.IsEffectiveCartier) (m : ℕ) (hmpos : 0 < m)
@@ -290,7 +292,7 @@ private theorem hasBoundaryCurve_alongBoundary
     have hTower := isClosedPointTower_alongBoundary i J₀ (fun j ↦ hJ j.castSucc)
     have : IsNoetherian X := isNoetherian_of_finiteType f
     have : IsIntegral (alongBoundary i J₀).1 := hTower.isIntegral f
-    have : (alongBoundary i J₀).1.IsProjectiveOver k := T.toTower.isProjectiveOver k
+    have : (alongBoundary i J₀).1.IsProjectiveOver k := T.toTower.isProjectiveOver k (h := ⟨rfl⟩)
     have : SmoothOfRelativeDimension 2 ((alongBoundary i J₀).1 ↘ Spec (.of k)) :=
       hTower.smoothOfRelativeDimension f
     by_cases hm₀ : centerCount p J₀ = 0

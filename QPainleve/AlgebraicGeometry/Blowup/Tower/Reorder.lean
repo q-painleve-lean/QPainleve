@@ -104,8 +104,7 @@ private def Rebase.snoc {I : X.IdealSheafData} (R : Rebase I T) (J : Y.IdealShea
     · have hlast : (Fin.last 0).natAdd n = Fin.last n := Fin.natAdd_last
       rw [← hlast, exceptionalClass_append_natAdd, hlast,
         Iso.trans_hom, ← pullback_comp, Iso.trans_hom, ← pullback_comp,
-        E.isLift.pullback_exceptionalClass, exceptionalClass_snoc_last,
-        ← blowupExceptionalClass_def, exceptionalClass_snoc_last, ← blowupExceptionalClass_def,
+        E.isLift.pullback_exceptionalClass, exceptionalClass_snoc_last, exceptionalClass_snoc_last,
         ← pullback_blowupExceptionalClass_blowupMap J A.blowupToBase]
       simp only [pullback_comp, blowupCommOfDisjoint_hom_blowupMap, hu]
     · have hj : j.castAdd 1 = j.castSucc := (rfl)
@@ -202,8 +201,7 @@ private theorem exists_move_last_to_front {J : Y.IdealSheafData}
   have hd : d.hom ≫ (J[p].comap T.toBase).blowupToBase = J[q].blowupToBase := by simp [d]
   refine ⟨_, R.tower, d ≪≫ R.iso, R.isClosedPointTower, ?_, ?_, ?_, ?_⟩
   · simp only [Iso.trans_hom, Category.assoc, R.over_base, reassoc_of% hd, toBase_snoc]
-  · rw [Iso.trans_hom, ← pullback_comp, R.pullback_exceptional, exceptionalClass_snoc_last,
-      ← blowupExceptionalClass_def]
+  · rw [Iso.trans_hom, ← pullback_comp, R.pullback_exceptional, exceptionalClass_snoc_last]
     exact pullback_blowupExceptionalClass _ _ hcenter
   · simpa only [baseCenter_snoc_castSucc] using R.baseCenter hT'
   · intro i
@@ -245,7 +243,7 @@ theorem exists_prepend_closed_point_blowup (hT : IsClosedPointTower X T)
   have ha : (BlowupTower.nil.snoc I).picardHom (a, 0) =
       Additive.ofMul (pullback I.blowupToBase a.toMul) := by
     apply Additive.toMul.injective
-    rw [picardHom_apply_zero, toBase_snoc, toBase_nil, Category.comp_id, toMul_ofMul]
+    rw [picardHom_apply_zero_right, toBase_snoc, toBase_nil, Category.comp_id]
   rw [pullback_picardHom (T := R.tower) (T' := T) hbase hE, picardHom_append]
   simp only [Fin.addCases_left, Fin.addCases_right]
   exact congrArg (fun b ↦ (R.tower.picardHom (b, x)).toMul) ha.symm
@@ -336,8 +334,8 @@ theorem pullback_picardHom_move_to_front {X W Z : Scheme.{u}} {n : ℕ}
   let x' : Fin (1 + n) → ℤ := Fin.addCases (fun _ : Fin 1 ↦ x j) (x ∘ j.succAbove)
   have h : pullback e.hom (((nil.snoc I).append T₁).picardHom (a, x')).toMul =
       (T₀.picardHom (a, x)).toMul := by
-    rw [picardHom_append, picardHom_apply_toMul, picardHom_snoc_apply_toMul, picardHom_nil,
-      picardHom_apply_toMul T₀, Fin.prod_univ_succAbove _ j]
+    rw [picardHom_append, picardHom_apply_toMul, picardHom_snoc_toMul, Function.comp_def,
+      picardHom_nil, picardHom_apply_toMul T₀, Fin.prod_univ_succAbove _ j]
     simp only [x', Fin.addCases_left, Fin.addCases_right, pullback_mul, pullback_zpow, mul_assoc]
     rw [pullback_comp e.hom T₁.toBase, hE,
       ← pullbackHom_apply (f := e.hom) (a := ∏ l : Fin n, _), map_prod]

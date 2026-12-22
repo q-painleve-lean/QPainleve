@@ -109,16 +109,16 @@ variable {N V ι : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {D : X.IdealSheafData} [PrestableFamily (D.subscheme ↘ Spec (.of k₀))]
   {n d r : ℕ} [NeZero n] [NeZero (n + d)] {T : BlowupTower X d W}
   {Φ : Fan i} [h₀ : Nonempty Φ.cones]
-  [PrestableFamily ((Φ.toricBoundaryIdeal k₀ h₀).subscheme ↘ Spec (.of k₀))]
+  [PrestableFamily ((Φ.boundaryIdealSheaf k₀).subscheme ↘ Spec (.of k₀))]
   (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
   (A : Scheme.NodalCycleNumbering
     (Empty.elim : Empty → (D.subscheme ↘ Spec (.of k₀)).smoothLocus) n)
   (C : Scheme.NodalCycleNumbering
-    (Empty.elim : Empty → ((Φ.toricBoundaryIdeal k₀ h₀).subscheme ↘ Spec (.of k₀)).smoothLocus)
+    (Empty.elim : Empty → ((Φ.boundaryIdealSheaf k₀).subscheme ↘ Spec (.of k₀)).smoothLocus)
       (n + d))
   (hD : D.IsEffectiveCartier) (o : Fin r ≃ ι) (ρ : ι → ZMod (n + d)) (u : Fin r → k₀ˣ)
 
-local notation "v" => Φ.rayEquivOfNodalCycleNumbering k₀ hΦ C
+local notation "v" => Φ.rayEquivOfNodalCycleNumbering k₀ C
 local notation "s" => (v ∘ ρ ∘ o)
 local notation "U" => Fan.internalBlowupTower k₀ b s u
 local notation "V₀" => (ZMod (n + d) ⊕ ι → ℤ)
@@ -167,10 +167,10 @@ the specified numbering. -/
 theorem exists_signedLoopSubstitutions_mulEquiv_of_numbered_contraction
     [Uncountable k₀] [CharZero k₀]
     (hT : IsNodalBoundaryTower D (X ↘ S) (𝟙 X) T)
-    (e : (Fan.internalBlowupTower k₀ b (Φ.rayEquivOfNodalCycleNumbering k₀ hΦ C ∘ ρ ∘ o) u).1 ≅ W)
+    (e : (Fan.internalBlowupTower k₀ b (Φ.rayEquivOfNodalCycleNumbering k₀ C ∘ ρ ∘ o) u).1 ≅ W)
     (he : e.hom ≫ T.toBase ≫ (X ↘ S) = (U).2.toTower.toBase ≫ (Φ.finiteFanSchemeToSpec k₀))
     (hker : ((D.comap T.toBase).radical).comap e.hom = (U).2.boundaryι.ker)
-    (g : (Φ.toricBoundaryIdeal k₀ h₀).subscheme ⟶ D.subscheme) [g.IsOver S]
+    (g : (Φ.boundaryIdealSheaf k₀).subscheme ⟶ D.subscheme) [g.IsOver S]
     (hg : g ≫ D.subschemeι = (U).2.boundaryι ≫ e.hom ≫ T.toBase)
     (hsub : g.IsOrientedCycleSubdivision C A)
     (hv : ∀ j, b.detDualEquiv (v j).primitiveGenerator (v (j + 1)).primitiveGenerator = 1 ∧

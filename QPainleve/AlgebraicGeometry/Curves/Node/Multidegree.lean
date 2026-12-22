@@ -10,7 +10,7 @@ public import TauCeti.AlgebraicGeometry.LineBundle.Degree
 public import TauCeti.AlgebraicGeometry.LineBundle.Functoriality
 import QPainleve.AlgebraicGeometry.LineBundle.Clopen
 import TauCeti.AlgebraicGeometry.Geometrically.GlobalSections
-import TauCeti.AlgebraicGeometry.LineBundle.GenusZero
+import TauCeti.AlgebraicGeometry.LineBundle.GenusZero.Basic
 import TauCeti.AlgebraicGeometry.Scheme.DiscreteValuationStalk
 
 /-!

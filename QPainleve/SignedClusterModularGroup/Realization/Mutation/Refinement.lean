@@ -38,16 +38,16 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {b : Basis (Fin 2) ℤ N} {s : Fin r → Φ.Ray} {hΦ : Φ.IsRegular}
 
 local notation "S" => Spec (CommRingCat.of k₀)
-local notation "D[" coeff "," Φ "," h "]" => Scheme.IdealSheafData.subscheme
-  (Fan.toricBoundaryIdeal coeff Φ h)
+local notation "D[" coeff "," Φ "]" => Scheme.IdealSheafData.subscheme
+  (Fan.boundaryIdealSheaf Φ coeff)
 local notation "Dₘ[" M "]" => Scheme.Hom.ker (Over.Hom.left (Arrow.hom (MarkedSurface.pair M)))
 local notation "Pic[" coeff "," Φ "," r "]" =>
   Additive (LineBundleClass (Fan.finiteFanScheme coeff Φ)) × (Fin r → ℤ)
 local notation "centers" c:arg => (fun j : Fin _ ↦ c (ofAdd (Pi.single j 1)))
 local notation "model[" b "," s "," c "]" => Sigma.fst (Fan.internalBlowupTower k₀ b s (centers c))
 
-variable [PrestableFamily (D[k₀,Φ,hΦ₀] ↘ Spec (.of k₀))]
-  {α : Type*} {a : α → (D[k₀,Φ,hΦ₀] ↘ Spec (.of k₀)).smoothLocus}
+variable [PrestableFamily (D[k₀,Φ] ↘ Spec (.of k₀))]
+  {α : Type*} {a : α → (D[k₀,Φ] ↘ Spec (.of k₀)).smoothLocus}
   {T : Scheme.NodalCycleNumbering a m} {o : ZMod m} {J : L →ₗ[ℤ] Pic[k₀,Φ,r]}
   {C : Type*} {χ : C → Multiplicative (Fin r → ℤ) →* k₀ˣ}
   {P : C → MarkedSurface k₀ n B (Spec (CommRingCat.of (LaurentRing k₀ (Fin r))))}
@@ -67,9 +67,9 @@ theorem exists_subdivision_for_pivot (hc : Φ.IsComplete) (k : Fin r)
       letI := hc'.nonempty_cones
       hull ℝ {i (-(h.liftRay (s k)).primitiveGenerator)} ∈ Ψ.cones ∧
       rayChargeMap (h.liftRay ∘ s) = rayChargeMap s ∧
-      ∃ (hpre : PrestableFamily (D[k₀,Ψ,hc'.nonempty_cones] ↘ S)) (l : ℕ) (_ : NeZero l),
+      ∃ (hpre : PrestableFamily (D[k₀,Ψ] ↘ S)) (l : ℕ) (_ : NeZero l),
         letI := hpre
-        ∃ (U : Scheme.NodalCycleNumbering (Empty.elim : Empty → (D[k₀,Ψ,hc'.nonempty_cones] ↘
+        ∃ (U : Scheme.NodalCycleNumbering (Empty.elim : Empty → (D[k₀,Ψ] ↘
           S).smoothLocus) l) (o' : ZMod l),
           ∀ t, ∃ (q : ContractedToricFiber b (h.liftRay ∘ s) hΨ U o'
             ((h.internalBlowupPicardPullback k₀).comp J) (χ t) (P t))
@@ -77,15 +77,15 @@ theorem exists_subdivision_for_pivot (hc : Φ.IsComplete) (k : Fin r)
             (e : Y ≅ model[b,h.liftRay ∘ s,χ t]),
             IsNodalBoundaryTower Dₘ[P t] ((P t).surface ↘ S) (𝟙 _) R ∧
               q.projection = e.inv ≫ R.toBase ∧
-              q.boundaryMap = h.boundaryMap k₀ hc'.nonempty_cones hΦ₀ ≫ (p t).boundaryMap ∧
+              q.boundaryMap = h.boundaryMap k₀ ≫ (p t).boundaryMap ∧
               ∀ hD : Dₘ[P t].IsEffectiveCartier, ∀ j : ZMod n,
                 q.numberedBoundaryRays hD j = h.liftRay ((p t).numberedBoundaryRays hD j) := by
   have hN := (finrank_eq_card_basis b).trans (Fintype.card_fin 2)
   obtain ⟨Ψ, h, hΨ, hc', hopp⟩ := (s k).exists_regular_subdivision_containing_opposite hΦ hc hN
   let : Nonempty Ψ.cones := hc'.nonempty_cones
   refine ⟨Ψ, h, hΨ, hc', hopp, h.rayChargeMap_liftRay s, ?_⟩
-  obtain ⟨hpre, l, hl, hdata⟩ := exists_subdivision_family (δ := Empty) h χ P p hΨ hc hP
-  let : PrestableFamily (D[k₀,Ψ,hc'.nonempty_cones] ↘ S) := hpre
+  obtain ⟨hpre, l, hl, hdata⟩ := exists_subdivision_family (δ := Empty) h χ P p hΨ hP
+  let : PrestableFamily (D[k₀,Ψ] ↘ S) := hpre
   obtain ⟨U, o', _, _, hq⟩ := hdata Empty.elim
   refine ⟨hpre, l, hl, U, o', fun t ↦ ?_⟩
   obtain ⟨q, Y, j, R, e, hR, hproj, hboundary⟩ := hq t

@@ -16,11 +16,12 @@ import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Complexity
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Complexity
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Subdivision
-import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.ClosedImmersion
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.AlgebraicGeometry.IdealSheaf.Fiber
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
+import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.ClosedPoint
+import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Factorial
 import TauCeti.AlgebraicGeometry.Morphisms.Flat.Dominant
 import TauCeti.AlgebraicGeometry.Noetherian
 
@@ -58,7 +59,7 @@ local notation "B[" p "]" => blowup (I[p])
 local notation "π[" p "]" => blowupToBase (I[p])
 local notation "R[" p "," D "]" => radical (comap D (π[p]))
 local notation "F[" f "," y "]" => comap (J[y]) f
-local notation "K[" Y "]" => LineBundleClass.mk (QPainleve.canonicalBundle k Y 2)
+local notation "K[" Y "]" => LineBundleClass.mk (Scheme.canonicalBundle k Y 2)
 
 private theorem numberedCycle_of_transformedBoundary
     {D : X.IdealSheafData} [PrestableFamily (D.subscheme ↘ S)] (hD : D.IsEffectiveCartier)
@@ -253,8 +254,8 @@ theorem exists_elementary_transform_of_numbered_nodal_fiber
   have hy : IsClosed ({y} : Set C) := by simpa only [Set.image_singleton] using f.isClosedMap _ hp
   have : Smooth (C ↘ S) := SmoothOfRelativeDimension.smooth 1 _
   have : TauCeti.AlgebraicGeometry.IsRegular C := IsRegular.of_smooth (C ↘ S)
-  have hJ := C.isEffectiveCartier_ker_fromSpecResidueField_of_dim_eq_one hy
-    (topologicalKrullDim_eq_of_smoothOfRelativeDimension (C ↘ S))
+  have hJ := C.isEffectiveCartier_ker_fromSpecResidueField_of_topologicalKrullDim_eq_one
+      (topologicalKrullDim_eq_of_smoothOfRelativeDimension (C ↘ S)) hy
   obtain ⟨a, ha⟩ := hf y hy
   obtain ⟨b, hb⟩ := f.exists_fiberIso_subscheme_of_isClosed hy
   have ha' : (a ≪≫ b).inv.IsOver S := ⟨by

@@ -9,7 +9,6 @@ public import QPainleve.AlgebraicGeometry.CartierDivisor.LocalEquation
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Sections.RationalMap
 public import QPainleve.AlgebraicGeometry.WeilDivisor.LinearSystem.BaseIdeal
 import QPainleve.AlgebraicGeometry.LineBundle.Frame
-import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Sections.Comparison
 import QPainleve.AlgebraicGeometry.WeilDivisor.LinearSystem.MovingSections
 import TauCeti.AlgebraicGeometry.LineBundle.Germ
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Dimension
@@ -43,17 +42,16 @@ variable {X : Scheme.{u}} [IsIntegral X] {R ι : Type u} [CommRing R]
 local notation "𝒜" => MvPolynomial.homogeneousSubmodule ι R
 local notation "ℙ" => Proj 𝒜
 local notation "D[" i "]" => L.obj.nonvanishingLocus (s i)
-local notation "B[" i "]" => Away 𝒜 (MvPolynomial.X i)
 local notation "P[" i "]" => Proj.basicOpen 𝒜 (MvPolynomial.X i)
-local notation "j[" i "]" => Proj.awayι 𝒜 (MvPolynomial.X i)
-  (Iff.mpr (MvPolynomial.mem_homogeneousSubmodule _ _) (MvPolynomial.isHomogeneous_X R i)) one_pos
+local notation "c[" f "]" =>
+  CommRingCat.Hom.hom (Iso.inv (Scheme.ΓSpecIso _) ≫ Scheme.Hom.appTop f)
 
 private theorem chart_eq_on {i : ι} (hi : Dense (D[i] : Set X)) (p : X.PartialMap ℙ)
-    (hp : (L.obj.partialMapToProjectiveSpace f s i hi).toRationalMap = p.toRationalMap)
+    (hp : (L.partialMapToProjectiveSpace f s i hi).toRationalMap = p.toRationalMap)
     {V : X.Opens} (hV : Dense (V : Set X)) (hVi : V ≤ D[i]) (hVp : V ≤ p.domain) :
-    X.homOfLE hVi ≫ L.obj.toProjectiveSpaceChart f s i ≫ j[i] = X.homOfLE hVp ≫ p.hom := by
-  let q := L.obj.partialMapToProjectiveSpace f s i hi
-  have hq : q.domain = D[i] := L.obj.partialMapToProjectiveSpace_domain f s i hi
+    X.homOfLE hVi ≫ L.localProjectiveMap s c[f] i = X.homOfLE hVp ≫ p.hom := by
+  let q := L.partialMapToProjectiveSpace f s i hi
+  have hq : q.domain = D[i] := L.partialMapToProjectiveSpace_domain f s i hi
   have he := (Scheme.PartialMap.equiv_iff_of_isSeparated_of_le
     (X ↘ ⊤_ Scheme) (ℙ ↘ ⊤_ Scheme) (f := q) (g := p) hV (hVi.trans hq.ge) hVp).mp
     (Scheme.PartialMap.toRationalMap_eq_iff.mp hp)
@@ -63,7 +61,7 @@ private theorem chart_eq_on {i : ι} (hi : Dense (D[i] : Set X)) (p : X.PartialM
 
 private theorem dense_nonvanishingLocus_of_projectiveChart {i : ι}
     (hi : Dense (D[i] : Set X)) (p : X.PartialMap ℙ)
-    (hp : (L.obj.partialMapToProjectiveSpace f s i hi).toRationalMap = p.toRationalMap)
+    (hp : (L.partialMapToProjectiveSpace f s i hi).toRationalMap = p.toRationalMap)
     {j : ι} {x : p.domain} (hx : p.hom x ∈ P[j]) :
     Dense (D[j] : Set X) := by
   let W := p.domain.ι ''ᵁ (p.hom ⁻¹ᵁ P[j])
@@ -80,7 +78,7 @@ private theorem dense_nonvanishingLocus_of_projectiveChart {i : ι}
   have hv := L.chart_eq_on f s hi p hp hV hVi hVp
   let η : V := ⟨genericPoint X, hηi, hηW⟩
   have hmem : X.homOfLE hVi η ∈
-      (L.obj.toProjectiveSpaceChart f s i ≫ j[i]) ⁻¹ᵁ P[j] := by
+      (L.localProjectiveMap s c[f] i) ⁻¹ᵁ P[j] := by
     have hη : X.homOfLE hVp η ∈ p.hom ⁻¹ᵁ P[j] := by
       have hη' : X.homOfLE hVp η ∈ p.domain.ι ⁻¹ᵁ W :=
         (Scheme.Hom.mem_preimage _).mpr (by
@@ -92,22 +90,16 @@ private theorem dense_nonvanishingLocus_of_projectiveChart {i : ι}
     have e' := (Scheme.Hom.comp_apply (X.homOfLE hVi) _ η).symm.trans
       (e.trans (Scheme.Hom.comp_apply (X.homOfLE hVp) _ η))
     exact (Scheme.Hom.mem_preimage _).mpr (e'.symm ▸ (Scheme.Hom.mem_preimage _).mp hη)
-  rw [Scheme.Hom.comp_preimage, toProjectiveSpaceChart_awayι_preimage_basicOpen] at hmem
+  rw [localProjectiveMap_preimage_basicOpen] at hmem
   exact (D[j]).isOpen.dense ⟨_, hmem⟩
 
 private theorem exists_restrict_eq_smul_of_projectiveChart {i : ι}
     (hi : Dense (D[i] : Set X)) (p : X.PartialMap ℙ)
-    (hp : (L.obj.partialMapToProjectiveSpace f s i hi).toRationalMap = p.toRationalMap)
+    (hp : (L.partialMapToProjectiveSpace f s i hi).toRationalMap = p.toRationalMap)
     {U : X.Opens} [Nonempty U] (hU : U ≤ p.domain)
     (hchart : Set.range (X.homOfLE hU ≫ p.hom) ⊆ (P[i] : Set ℙ)) (j : ι) :
     ∃ r : Γ(X, U), r • L.obj.presheaf.map U.leTop.op (s i) =
       L.obj.presheaf.map U.leTop.op (s j) := by
-  let d : Spec (.of B[i]) ⟶ ℙ := j[i]
-  have hP : d.opensRange = P[i] := Proj.opensRange_awayι _ _ _ _
-  have hrange : Set.range (X.homOfLE hU ≫ p.hom) ⊆ Set.range d := by
-    rw [← Scheme.Hom.coe_opensRange d, hP]
-    exact hchart
-  let q := IsOpenImmersion.lift d (X.homOfLE hU ≫ p.hom) hrange
   let V := U ⊓ D[i]
   let b : V ⟶ U := homOfLE inf_le_left
   let a : V ⟶ D[i] := homOfLE inf_le_right
@@ -116,45 +108,43 @@ private theorem exists_restrict_eq_smul_of_projectiveChart {i : ι}
   have hV : Nonempty V := ⟨⟨genericPoint X, Scheme.genericPoint_mem U, hη⟩⟩
   have hv := L.chart_eq_on f s hi p hp (V.isOpen.dense (Set.nonempty_coe_sort.mp hV))
     a.le (b.le.trans hU)
-  have hq : X.homOfLE b.le ≫ q = X.homOfLE a.le ≫ L.obj.toProjectiveSpaceChart f s i := by
-    apply (cancel_mono d).mp
-    rw [Category.assoc, IsOpenImmersion.lift_fac, Category.assoc,
-      ← Category.assoc (X.homOfLE b.le), Scheme.homOfLE_homOfLE]
-    exact hv.symm
-  let z := (Scheme.ΓSpecIso (.of B[i])).inv (awayXRatio (R := R) i j)
-  let r := U.topIso.hom (q.appTop z)
-  let c := L.obj.sectionRatio (L.obj.presheaf.map (D[i]).leTop.op (s j))
-    (L.obj.presheaf.map (D[i]).leTop.op (s i)) (by rw [nonvanishingLocus_map, inf_idem])
+  let q := X.homOfLE hU ≫ p.hom
+  have hq : X.homOfLE a.le ≫ L.localProjectiveMap s c[f] i = X.homOfLE b.le ≫ q := by
+    rw [hv, ← Category.assoc, Scheme.homOfLE_homOfLE]
+  have hqP : ⊤ ≤ q ⁻¹ᵁ P[i] := fun y _ ↦ hchart ⟨y, rfl⟩
+  have hlocal : ⊤ ≤ L.localProjectiveMap s c[f] i ⁻¹ᵁ P[i] := by
+    rw [L.localProjectiveMap_preimage_basicOpen]
+    simp
+  let z := Proj.awayToSection 𝒜 (MvPolynomial.X i) (awayXRatio (R := R) i j)
+  let r := U.topIso.hom (q.appLE P[i] ⊤ hqP z)
+  let c := L.sectionRatio s i j
   have hap : X.presheaf.map b.op r = X.presheaf.map a.op c := by
-    have hm (W : X.Opens) (b : V ⟶ W) :
-        W.topIso.hom ≫ X.presheaf.map b.op = (X.homOfLE b.le).appTop ≫ V.topIso.hom :=
-      (X.restrictFunctorΓ.hom.naturality b.op).symm
-    have hh := congrArg (fun h : V.toScheme ⟶ Spec (.of B[i]) ↦ V.topIso.hom (h.appTop z)) hq
-    rw [Scheme.Hom.comp_appTop, Scheme.Hom.comp_appTop,
-      ConcreteCategory.comp_apply, ConcreteCategory.comp_apply] at hh
-    dsimp only [r]
-    rw [← ConcreteCategory.comp_apply, hm U b, ConcreteCategory.comp_apply, hh]
-    dsimp only [z]
-    rw [toProjectiveSpaceChart_appTop_awayXRatio, ← ConcreteCategory.comp_apply,
-      ← hm (D[i]) a, ConcreteCategory.comp_apply, Iso.inv_hom_id_apply]
-    rfl
+    have happ {W : Scheme.{u}} (m : V.toScheme ⟶ W) (n : W ⟶ ℙ) (hn : ⊤ ≤ n ⁻¹ᵁ P[i]) :
+        m.appTop (n.appLE P[i] ⊤ hn z) =
+          (m ≫ n).appLE P[i] ⊤ (fun y _ ↦ hn (Opens.mem_top (m y))) z :=
+      (ConcreteCategory.congr_hom (Scheme.Hom.appLE_eq_app _) _).symm.trans
+        (ConcreteCategory.congr_hom (Scheme.Hom.appLE_comp_appLE m n P[i] ⊤ ⊤ hn le_top) z)
+    apply (ConcreteCategory.bijective_of_isIso V.topIso.inv).injective
+    rw [← Scheme.homOfLE_appTop_topIso_inv, ← Scheme.homOfLE_appTop_topIso_inv,
+      ← L.localProjectiveMap_appLE_awayXRatio s c[f] i j hlocal,
+      Iso.hom_inv_id_apply, happ, happ]
+    simp only [hq]
   refine ⟨r, L.map_injective_of_isIntegral b ?_⟩
   rw [L.obj.map_smul, hap]
-  have hh := congrArg (L.obj.presheaf.map a.op) (L.obj.sectionRatio_smul
-    (L.obj.presheaf.map (D[i]).leTop.op (s j)) (L.obj.presheaf.map (D[i]).leTop.op (s i))
-    (by rw [nonvanishingLocus_map, inf_idem]))
+  have hh := congrArg (L.obj.presheaf.map a.op) (L.sectionRatio_smul s i j)
   have he : a ≫ (D[i]).leTop = b ≫ U.leTop := Subsingleton.elim _ _
-  simpa only [c, Scheme.Modules.map_smul, ← Functor.map_comp_apply, ← op_comp, he] using hh
+  simpa only [c, L.sectionOnNonvanishing_def, Scheme.Modules.map_smul,
+    ← Functor.map_comp_apply, ← op_comp, he] using hh
 
 /-- At each point of the domain of a projective presentation, its base ideal agrees
 on an affine neighbourhood with the zero ideal of one nonzero coordinate section. -/
-theorem exists_affineOpen_ideal_iSup_zeroIdeal_eq_of_mem_domain
+theorem exists_affineOpen_ideal_baseIdeal_eq_of_mem_domain
     {i : ι} (hi : Dense (D[i] : Set X)) {x : X}
-    (hx : x ∈ (L.obj.partialMapToProjectiveSpace f s i hi).toRationalMap.domain) :
+    (hx : x ∈ (L.partialMapToProjectiveSpace f s i hi).toRationalMap.domain) :
     ∃ U : X.affineOpens, x ∈ U.val ∧
-      U.val ≤ (L.obj.partialMapToProjectiveSpace f s i hi).toRationalMap.domain ∧
+      U.val ≤ (L.partialMapToProjectiveSpace f s i hi).toRationalMap.domain ∧
       ∃ j : ι, s j ≠ 0 ∧
-        (⨆ k, L.zeroIdeal (s k)).ideal U = (L.zeroIdeal (s j)).ideal U := by
+        (L.baseIdeal s).ideal U = (L.zeroIdealSheaf (s j)).ideal U := by
   obtain ⟨p, hxp, hp⟩ := Scheme.RationalMap.mem_domain.mp hx
   let x' : p.domain := ⟨x, hxp⟩
   have hcover : (⨆ j : ι, P[j]) = ⊤ :=
@@ -183,10 +173,10 @@ theorem exists_affineOpen_ideal_iSup_zeroIdeal_eq_of_mem_domain
   have hdomain := hVp.trans p.le_domain_toRationalMap
   rw [hp] at hdomain
   refine ⟨U, hxV, hdomain, j, hn, ?_⟩
-  refine le_antisymm ?_ (le_iSup (fun j ↦ L.zeroIdeal (s j)) j U)
-  rw [Scheme.IdealSheafData.ideal_iSup, iSup_apply]
+  refine le_antisymm ?_ ((L.baseIdeal_le_iff s _).mp le_rfl j U)
+  simp only [L.baseIdeal_ideal, ← L.zeroIdealSheaf_ideal]
   refine iSup_le fun k ↦ ?_
-  have hj' := (L.obj.toRationalMap_partialMapToProjectiveSpace_eq f s j i hd hi).trans hp.symm
+  have hj' := (L.toRationalMap_partialMapToProjectiveSpace_eq f s j i hd hi).trans hp.symm
   have hrange : Set.range (X.homOfLE hVp ≫ p.hom) ⊆ (P[j] : Set ℙ) := by
     rintro _ ⟨y, rfl⟩
     have hy : X.homOfLE hVp y ∈ p.domain.ι ⁻¹ᵁ W :=
@@ -199,80 +189,66 @@ theorem exists_affineOpen_ideal_iSup_zeroIdeal_eq_of_mem_domain
     exact (Scheme.Hom.comp_apply _ _ y).symm ▸ hy
   obtain ⟨r, hr⟩ :=
     L.exists_restrict_eq_smul_of_projectiveChart f s hd p hj' hVp hrange k
-  rw [L.zeroIdeal_ideal_eq_span_singleton (s k) U b hb,
-    L.zeroIdeal_ideal_eq_span_singleton (s j) U b hb, ← hr, Ideal.span_singleton_le_span_singleton]
+  rw [L.zeroIdealSheaf_ideal_eq_span_singleton (s k) U b hb,
+    L.zeroIdealSheaf_ideal_eq_span_singleton (s j) U b hb, ← hr,
+    Ideal.span_singleton_le_span_singleton]
   refine ⟨r, ?_⟩
   simpa only [sectionFrame_symm_apply, smul_eq_mul, mul_comm] using
     _root_.map_smul (L.obj.sectionFrame b hb).symm r (L.obj.presheaf.map U.val.leTop.op (s j))
 
 /-- If a projective section presentation is defined everywhere, its actual base ideal defines
 an effective Cartier divisor. The divisor can include fixed components of the presentation. -/
-theorem isEffectiveCartier_iSup_zeroIdeal_of_domain_eq_top
+theorem isEffectiveCartier_baseIdeal_of_domain_eq_top
     {i : ι} (hi : Dense (D[i] : Set X))
-    (hdom : (L.obj.partialMapToProjectiveSpace f s i hi).toRationalMap.domain = ⊤) :
-    (⨆ j, L.zeroIdeal (s j)).IsEffectiveCartier := by
+    (hdom : (L.partialMapToProjectiveSpace f s i hi).toRationalMap.domain = ⊤) :
+    (L.baseIdeal s).IsEffectiveCartier := by
   rw [Scheme.IdealSheafData.isEffectiveCartier_iff]
   intro x
-  have hx : x ∈ (L.obj.partialMapToProjectiveSpace f s i hi).toRationalMap.domain := by
+  have hx : x ∈ (L.partialMapToProjectiveSpace f s i hi).toRationalMap.domain := by
     rw [hdom]
     exact Opens.mem_top x
   obtain ⟨U, hxU, -, j, hj, hU⟩ :=
-    L.exists_affineOpen_ideal_iSup_zeroIdeal_eq_of_mem_domain f s hi hx
+    L.exists_affineOpen_ideal_baseIdeal_eq_of_mem_domain f s hi hx
   obtain ⟨V, hVU, hxV, a, ha, hV⟩ :=
-    (L.isEffectiveCartier_zeroIdeal hj).exists_eq_span_singleton_le U.val hxU
+    (L.isEffectiveCartier_zeroIdealSheaf hj).exists_eq_span_singleton_le U.val hxU
   refine ⟨V, hxV, a, ha, ?_⟩
   rwa [← Scheme.IdealSheafData.map_ideal _ hVU, hU, Scheme.IdealSheafData.map_ideal]
 
-private theorem exists_nonvanishing_of_notMem_support_iSup_zeroIdeal
+private theorem exists_nonvanishing_of_notMem_support_baseIdeal
     {X : Scheme.{u}} (L : InvertibleSheaf X) {κ : Type*} (s : κ → Γ(L.obj, ⊤))
-    {x : X} (hx : x ∉ (⨆ j, L.zeroIdeal (s j)).support) :
+    {x : X} (hx : x ∉ (L.baseIdeal s).support) :
     ∃ j, x ∈ L.obj.nonvanishingLocus (s j) := by
-  classical
-  rw [Scheme.IdealSheafData.support_iSup, Closeds.mem_iInf, not_forall] at hx
-  obtain ⟨j, hj⟩ := hx
-  obtain ⟨T, e, hxT⟩ := L.obj.exists_mem_trivialization x
-  obtain ⟨_, ⟨U, hU, rfl⟩, hxU, hUT⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open hxT T.isOpen
-  let a : U ⟶ T := homOfLE hUT
-  let b := L.obj.presheaf.map a.op (L.obj.trivializationGenerator e)
-  have hb : U ≤ L.obj.nonvanishingLocus b :=
-    L.obj.le_nonvanishingLocus_map a _
-      (by rw [nonvanishingLocus_trivializationGenerator]; exact a.le)
-  have he := L.obj.basicOpen_eq_inf_nonvanishingLocus U.leTop (s j) hb
-    (L.obj.sectionRatio_smul (L.obj.presheaf.map U.leTop.op (s j)) b hb)
-  rw [Scheme.IdealSheafData.mem_support_iff_of_mem (U := ⟨U, hU⟩) hxU,
-    L.zeroIdeal_ideal_eq_span_singleton (s j) ⟨U, hU⟩ b hb, X.zeroLocus_span,
-    X.zeroLocus_singleton, Set.mem_compl_iff, not_not, he] at hj
-  exact ⟨j, hj.2⟩
+  have hx' : x ∈ (L.baseIdeal s).support.compl := hx
+  rwa [L.compl_support_baseIdeal, Opens.mem_iSup] at hx'
 
 /-- A projective section presentation without divisorial base components is defined
 exactly away from the support of its base ideal. -/
 theorem mem_domain_partialMapToProjectiveSpace_iff_notMem_support
     [IsLocallyNoetherian X] {i : ι} (hi : Dense (D[i] : Set X))
-    (hbase : ∀ p : CodimensionOnePoint X, (p : X) ∉ (⨆ j, L.zeroIdeal (s j)).support)
+    (hbase : ∀ p : CodimensionOnePoint X, (p : X) ∉ (L.baseIdeal s).support)
     (x : X) :
-    x ∈ (L.obj.partialMapToProjectiveSpace f s i hi).toRationalMap.domain ↔
-      x ∉ (⨆ j, L.zeroIdeal (s j)).support := by
-  let I := ⨆ j, L.zeroIdeal (s j)
+    x ∈ (L.partialMapToProjectiveSpace f s i hi).toRationalMap.domain ↔
+      x ∉ (L.baseIdeal s).support := by
+  let I := L.baseIdeal s
   constructor
   · intro hx hxI
     obtain ⟨U, hxU, -, j, hj, he⟩ :=
-      L.exists_affineOpen_ideal_iSup_zeroIdeal_eq_of_mem_domain f s hi hx
+      L.exists_affineOpen_ideal_baseIdeal_eq_of_mem_domain f s hi hx
     have hsame {y : X} (hy : y ∈ U.val) :
-        y ∈ I.support ↔ y ∈ (L.zeroIdeal (s j)).support := by
+        y ∈ I.support ↔ y ∈ (L.zeroIdealSheaf (s j)).support := by
       rw [Scheme.IdealSheafData.mem_support_iff_of_mem hy,
         Scheme.IdealSheafData.mem_support_iff_of_mem hy, he]
-    have hj' := L.isEffectiveCartier_zeroIdeal hj
+    have hj' := L.isEffectiveCartier_zeroIdealSheaf hj
     obtain ⟨p, hp, hpx⟩ :=
       hj'.mem_support_iff_exists_codimensionOnePoint.mp ((hsame hxU).mp hxI)
     exact hbase p ((hsame (hpx.mem_open U.val.isOpen hxU)).mpr hp)
   · intro hx
-    obtain ⟨j, hj⟩ := exists_nonvanishing_of_notMem_support_iSup_zeroIdeal L s hx
+    obtain ⟨j, hj⟩ := exists_nonvanishing_of_notMem_support_baseIdeal L s hx
     have hd : Dense (D[j] : Set X) := (D[j]).isOpen.dense ⟨x, hj⟩
-    have hm : x ∈ (L.obj.partialMapToProjectiveSpace f s j hd).toRationalMap.domain :=
-      (L.obj.partialMapToProjectiveSpace f s j hd).le_domain_toRationalMap
-        ((L.obj.partialMapToProjectiveSpace_domain f s j hd).symm ▸ hj)
-    rwa [L.obj.toRationalMap_partialMapToProjectiveSpace_eq f s j i hd hi] at hm
+    have hm : x ∈ (L.partialMapToProjectiveSpace f s j hd).toRationalMap.domain :=
+      (L.partialMapToProjectiveSpace f s j hd).le_domain_toRationalMap
+        ((L.partialMapToProjectiveSpace_domain f s j hd).symm ▸ hj)
+    rwa [L.toRationalMap_partialMapToProjectiveSpace_eq f s j i hd hi] at hm
 
 section
 
@@ -298,9 +274,9 @@ theorem exists_moving_projective_presentation
       exact hd.nonempty.ne_empty rfl
     ∃ (M : InvertibleSheaf X) (t : ι → Γ(M.obj, ⊤))
       (hd : Dense (M.obj.nonvanishingLocus (t i) : Set X)),
-      (M.obj.partialMapToProjectiveSpace f t i hd).toRationalMap =
-        (L.obj.partialMapToProjectiveSpace f s i hi).toRationalMap ∧
-      (⨆ j, M.zeroIdeal (t j)) = SchemeWeilDivisor.baseIdeal (WeilDivisor.movingPart S hS)
+      (M.partialMapToProjectiveSpace f t i hd).toRationalMap =
+        (L.partialMapToProjectiveSpace f s i hi).toRationalMap ∧
+      (M.baseIdeal t) = SchemeWeilDivisor.baseIdeal (WeilDivisor.movingPart S hS)
           (fun _ ↦ WeilDivisor.nonneg_of_mem_movingPart hS) := by
   classical
   intro S hS hsi
@@ -317,20 +293,19 @@ theorem exists_moving_projective_presentation
     · simpa only [t, dite_eq_left hj] using hdiv ⟨j, hj⟩
     · simp only [t, dite_eq_right hj, map_zero, not_ne_iff.mp hj]
   have hti : t i ≠ 0 := by simpa only [t, dite_eq_left hsi] using ht' ⟨i, hsi⟩
-  have hd := (M.isEffectiveCartier_zeroIdeal hti).genericPoint_notMem_support
-  have hd' : genericPoint X ∉ (⨆ _ : Unit, M.zeroIdeal (t i)).support := by
-    simpa only [iSup_const] using hd
-  obtain ⟨_, hη⟩ := exists_nonvanishing_of_notMem_support_iSup_zeroIdeal M (fun _ : Unit ↦ t i) hd'
+  have hd := (M.isEffectiveCartier_zeroIdealSheaf hti).genericPoint_notMem_support
+  have hη := (M.notMem_support_zeroIdealSheaf_iff _ _).mp hd
   have htd : Dense (M.obj.nonvanishingLocus (t i) : Set X) :=
     (M.obj.nonvanishingLocus (t i)).isOpen.dense ⟨_, hη⟩
-  have hsum : (⨆ j, M.zeroIdeal (t j)) = ⨆ j : K, M.zeroIdeal (t' j) := by
-    refine le_antisymm (iSup_le fun j ↦ ?_) (iSup_le fun j ↦ ?_)
+  have hsum : M.baseIdeal t = M.baseIdeal t' := by
+    refine le_antisymm ((M.baseIdeal_le_iff _ _).mpr fun j ↦ ?_)
+      ((M.baseIdeal_le_iff _ _).mpr fun j ↦ ?_)
     · by_cases hj : s j ≠ 0
-      · simpa only [t, dite_eq_left hj] using le_iSup (fun k : K ↦ M.zeroIdeal (t' k)) ⟨j, hj⟩
-      · simp only [t, dite_eq_right hj, zeroIdeal_zero, bot_le]
-    · simpa only [t, dite_eq_left j.property] using le_iSup (fun k ↦ M.zeroIdeal (t k)) j.val
+      · simpa only [t, dite_eq_left hj] using (M.baseIdeal_le_iff t' _).mp le_rfl ⟨j, hj⟩
+      · simp only [t, dite_eq_right hj, zeroIdealSheaf_zero, bot_le]
+    · simpa only [t, dite_eq_left j.property] using (M.baseIdeal_le_iff t _).mp le_rfl j.val
   have hbase :
-      (⨆ j, M.zeroIdeal (t j)) =
+      (M.baseIdeal t) =
         SchemeWeilDivisor.baseIdeal (WeilDivisor.movingPart S hS)
           (fun _ ↦ WeilDivisor.nonneg_of_mem_movingPart hS) := by
     rw [hsum, ← baseIdeal_range_toWeilDivisor_zeroDivisor M t' ht']
@@ -353,7 +328,7 @@ theorem domain_partialMapToProjectiveSpace_eq_compl_support_baseIdeal_movingPart
       have hd := hi
       rw [h, nonvanishingLocus_zero] at hd
       exact hd.nonempty.ne_empty rfl
-    ((L.obj.partialMapToProjectiveSpace f s i hi).toRationalMap.domain : Set X) =
+    ((L.partialMapToProjectiveSpace f s i hi).toRationalMap.domain : Set X) =
       ((SchemeWeilDivisor.baseIdeal (WeilDivisor.movingPart S hS) (fun _ ↦
         WeilDivisor.nonneg_of_mem_movingPart hS)).support : Set X)ᶜ := by
   intro S hS hsi

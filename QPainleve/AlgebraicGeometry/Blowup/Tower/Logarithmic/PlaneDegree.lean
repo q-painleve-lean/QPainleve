@@ -18,10 +18,11 @@ import QPainleve.AlgebraicGeometry.Blowup.Tower.Logarithmic.PolarCurve
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Projective
 import QPainleve.AlgebraicGeometry.CartierDivisor.Support
 import QPainleve.AlgebraicGeometry.Chow.Birational
-import QPainleve.AlgebraicGeometry.Chow.Nef.Cartier
+import QPainleve.AlgebraicGeometry.Chow.Nef.Basic
 import QPainleve.AlgebraicGeometry.Chow.ProjectivePlane.Basic
 import QPainleve.AlgebraicGeometry.Curves.Degree.Ample
 import QPainleve.AlgebraicGeometry.IdealSheaf.ClosedImmersion
+import TauCeti.AlgebraicGeometry.Chow.SurfaceIntersection.Nef
 import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef.Pullback
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Integral
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Smooth
@@ -118,7 +119,7 @@ private theorem strictTransform_degree_of_triangle
   intro hnoeth hOver hC'
   let := hnoeth
   let := hOver
-  let : Y.IsProjectiveOver k := T.isProjectiveOver k
+  let : Y.IsProjectiveOver k := T.isProjectiveOver k (h := ⟨rfl⟩)
   let : IsIntegral Y := hT.isIntegral (f)
   let : SmoothOfRelativeDimension 2 (Y ↘ S) := hT.smoothOfRelativeDimension f
   let : g.IsOver S := ⟨hg⟩
@@ -144,7 +145,9 @@ private theorem strictTransform_degree_of_triangle
   have hsq : classIntersectionNumber k Y (pullback g H) (pullback g H) = 1 := by
     rw [g.classIntersectionNumber_pullback_of_birational (k := k) hbir]
     exact classIntersectionNumber_twistingSheaf_one_self (V := Fin 3 → k) (by simp)
-  have hle := classIntersectionNumber_le_of_isNef_of_le_ideal k hdimY hnef hJ hC' hj
+  have hle := hnef.classIntersectionNumber_inv_mk_toInvertibleSheaf_le hdimY hJ hC' hj
+  rw [classIntersectionNumber_comm,
+    classIntersectionNumber_comm (LineBundleClass.mk hJ.toInvertibleSheaf)⁻¹] at hle
   rw [class_coordinateLine_comap g j hJ, hsq] at hle
   have hge := classIntersectionNumber_nonneg_of_isNef_of_isEffectiveCartier k hdimY hnef hC'
   omega

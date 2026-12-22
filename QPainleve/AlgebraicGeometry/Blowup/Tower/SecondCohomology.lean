@@ -62,7 +62,7 @@ theorem subsingleton_cohomology_two_picardHom
     have hdim := ((smoothOfRelativeDimension_iff_ringKrullDim_stalk_eq g 2).mp hd).2 p hp
     obtain ⟨A, hA⟩ := mk_surjective (S.picardHom (Additive.ofMul (mk L),
       fun j ↦ b j.castSucc)).toMul
-    rw [picardHom_snoc_apply_toMul, ← hA] at hM
+    rw [picardHom_snoc_toMul, Function.comp_def, ← hA] at hM
     exact Scheme.IdealSheafData.subsingleton_cohomology_two_pointBlowup_exceptional_twist
       k hp hdim M A (ih (fun j ↦ b j.castSucc) A hA) hM
 
@@ -121,7 +121,7 @@ private theorem nonempty_cohomologyTwoLinearEquiv_picardHom_of_comp
     obtain ⟨A, hA⟩ := mk_surjective (S.picardHom (Additive.ofMul (mk L),
       fun j ↦ b j.castSucc)).toMul
     obtain ⟨e⟩ := ih (fun j ↦ b j.castSucc) (fun j ↦ hb j.castSucc) g rfl A hA
-    rw [picardHom_snoc_apply_toMul, ← hA] at hM
+    rw [picardHom_snoc_toMul, Function.comp_def, ← hA] at hM
     obtain ⟨e'⟩ :=
       Scheme.IdealSheafData.nonempty_cohomologyTwoPointBlowupExceptionalTwistLinearEquiv
         k hp hdim M A hM (hb (Fin.last d))

@@ -32,10 +32,7 @@ theorem ideal_ker_eq_of_SpecMap_comp_fromSpec_eq {Y : Scheme} {U : Y.Opens} (hU 
   have h := ker_eq_comap_of_isPullback_of_isOpenImmersion hU.fromSpec
     (IsPullback.of_vert_isIso_mono (snd := 𝟙 (Spec R)) ⟨by simpa using hψ⟩)
   rw [Scheme.Hom.ker_Spec_map, comap_fromSpec_eq_ofIdealTop] at h
-  have h' := equivOfIsAffine.symm.injective h
-  have hf := ConcreteCategory.bijective_of_isIso (Scheme.ΓSpecIso Γ(Y, U)).inv
-  have h'' := congrArg (Ideal.comap (Scheme.ΓSpecIso Γ(Y, U)).inv.hom) h'
-  simpa only [Ideal.comap_map_of_bijective _ hf] using h''.symm
+  exact (ofIdealSpec_injective h).symm
 
 end AlgebraicGeometry.IsAffineOpen
 
@@ -51,9 +48,7 @@ theorem ker_eq_map_of_SpecMap {R R' B B' : CommRingCat}
     (H : IsPullback (Spec.map i') (Spec.map f') (Spec.map f) (Spec.map i)) :
     RingHom.ker i'.hom = (RingHom.ker i.hom).map f.hom := by
   have h := ker_eq_comap_of_isPullback (Spec.map i) H
-  rw [Scheme.Hom.ker_Spec_map, Scheme.Hom.ker_Spec_map, comap_ofIdealTop_map_ΓSpecIso_inv] at h
-  have hf := ConcreteCategory.bijective_of_isIso (Scheme.ΓSpecIso R').inv
-  have h' := congrArg (Ideal.comap (Scheme.ΓSpecIso R').inv.hom) (equivOfIsAffine.symm.injective h)
-  simpa only [Ideal.comap_map_of_bijective _ hf] using h'
+  rw [Scheme.Hom.ker_Spec_map, Scheme.Hom.ker_Spec_map, comap_ofIdealSpec] at h
+  exact ofIdealSpec_injective h
 
 end CategoryTheory.IsPullback

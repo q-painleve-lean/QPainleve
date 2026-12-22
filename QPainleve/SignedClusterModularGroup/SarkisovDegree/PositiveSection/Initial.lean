@@ -63,7 +63,7 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
     (Fin 3 → k₀))))
 
 local notation "f" => ((A.fan.finiteFanScheme k₀) ↘ S)
-local notation "J" => A.fan.rayDivisorIdeal k₀ A.isRegular (r 2)
+local notation "J" => A.fan.rayIdealSheaf k₀ (r 2)
 local notation "C" => A.fan.hirzebruchPicardBasis k₀ b e A.isRegular r hr
 local notation "q" =>
   Fan.characterRuling k₀ A.fan (LinearMap.toAddMonoidHom (b.coord 1))
@@ -79,7 +79,7 @@ theorem exists_positiveSection_selection_of_marked_high_fibers
     (hAh : A.hom = k.hom ≫ T.toBase) (hBh : B.hom ≍ k.hom ≫ g ≫ (planeIso[b',hi]).inv)
     (hg : g ≫ (P ↘ S) = T.toBase ≫ f) (hbir : Scheme.BirationalOver g (𝟙 P)) :
     let : SmoothOfRelativeDimension 2 f :=
-      rankTwo[b] ▸ A.fan.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ A.isRegular
+      rankTwo[b] ▸ A.isRegular.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
     letI : Smooth f := SmoothOfRelativeDimension.smooth 2 f
     let : IsNoetherian (A.fan.finiteFanScheme k₀) := isNoetherian_of_finiteType f
     let x := (T.picardMarking hT f).symm (Additive.ofMul (pullback g H))
@@ -113,8 +113,7 @@ theorem exists_positiveSection_selection_of_marked_high_fibers
   let : SmoothOfRelativeDimension 2 ((Fan.finiteFanScheme k₀ (plane[b',hi])) ↘ S) := by
     let := (Fan.isComplete_projectiveSpace b' hi).nonempty_cones
     simpa only [rankTwo[b'], Fan.finiteFanScheme_over k₀] using
-      (plane[b',hi]).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
-        (Fan.isRegular_projectiveSpace b' hi)
+      (Fan.isRegular_projectiveSpace b' hi).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
   let : Smooth (Y ↘ S) := SmoothOfRelativeDimension.smooth 2 _
   have hsource := A.comap_boundaryIdeal_of_eq_iso_comp rankTwo[b] k A.isComplete T.toBase rfl
     (heq_of_eq hAh)
@@ -141,7 +140,7 @@ theorem exists_positiveSection_selection_of_marked_high_fibers
     apply (A.fan.mem_support_rayBoundaryIdeal_hirzebruch_coordinateFiber_iff k₀ b e A.isRegular
       r hr (fiber j) _).mp
     rw [he]
-    exact ((fiberRay[r,fiber j]).binomialCenter_mem_support_rayBoundaryIdeal_iff k₀ A.isRegular
+    exact ((fiberRay[r,fiber j]).binomialCenter_mem_support_rayBoundaryIdeal_iff k₀
       rankTwo[b] (b.detDualEquiv_self _) ((fiberRay[r,fiber j]).surjective_detCharacter b)
       c (fiberRay[r,fiber j])).mpr rfl
   · simpa only [Finset.sum_coe_sort, Fintype.card_coe] using (hbound order (fun _ _ ↦ le_rfl)).1

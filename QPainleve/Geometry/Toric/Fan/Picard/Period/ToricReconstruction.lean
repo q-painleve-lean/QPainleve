@@ -46,7 +46,7 @@ variable {N N' V V' : Type} [AddCommGroup N] [AddCommGroup N']
 
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "Btor[" coeff "," f "]" => Scheme.IdealSheafData.subscheme
-  (Fan.toricBoundaryIdeal coeff f inferInstance)
+  (Fan.boundaryIdealSheaf f coeff)
 local notation "center" a:arg => (fun j : Fin r ↦ a (ofAdd (Pi.single j 1)))
 local notation "M" a:arg => internalBlowupTower k₀ b s (center a)
 local notation "M'" => internalBlowupTower k₀ b' s' (center d)
@@ -72,8 +72,8 @@ variable [PrestableFamily (Btor[k₀,Φ] ↘ Spec (.of k₀))] [PrestableFamily 
   {u : ZMod m ≃ Φ.Ray} {v : ZMod m ≃ Ψ.Ray}
   (hv : ∀ j, b'.detDualEquiv (v j).primitiveGenerator (v (j + 1)).primitiveGenerator = 1 ∧
     ∃ σ : Ψ.cones, (v j).toCone ≤ σ ∧ (v (j + 1)).toCone ≤ σ)
-  (hC : ∀ j, C.component j = Φ.boundaryNormalizationComponentEquiv k₀ hΦ (u j))
-  (hC' : ∀ j, C'.component j = Ψ.boundaryNormalizationComponentEquiv k₀ hΨ (v j))
+  (hC : ∀ j, C.component j = Φ.boundaryNormalizationComponentEquiv k₀ (u j))
+  (hC' : ∀ j, C'.component j = Ψ.boundaryNormalizationComponentEquiv k₀ (v j))
 
 variable {X Y W Z : Scheme} [X.Over (Spec (.of k₀))] [Y.Over (Spec (.of k₀))]
   [IsIntegral X] [IsIntegral Y] [X.IsProjectiveOver k₀] [Y.IsProjectiveOver k₀]
@@ -110,7 +110,7 @@ theorem exists_iso_of_signed_boundary_period_of_toric_presentations
     (hc : Φ.IsComplete) (hc' : Ψ.IsComplete)
     (hdet : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1)
     (hnodes : ∀ j, ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ ∧
-      (Φ.toricBoundaryIdeal k₀ h₀).subschemeι ((Btor[k₀,Φ]).dualGraphEdgeEquiv (K := k₀) a
+      (Φ.boundaryIdealSheaf k₀).subschemeι ((Btor[k₀,Φ]).dualGraphEdgeEquiv (K := k₀) a
         (C.edge j)).val =
         (Φ.distinguishedSection (R := k₀) σ) (IsLocalRing.closedPoint k₀))
     (hT : IsNodalBoundaryTower D (X ↘ S) (𝟙 X) T)
@@ -122,8 +122,8 @@ theorem exists_iso_of_signed_boundary_period_of_toric_presentations
     (Gaux :
       letI : (M c).1.Over S := ⟨π c ≫ ((Φ.finiteFanScheme k₀) ↘ S)⟩
       letI : (M').1.Over S := ⟨π' ≫ ((Ψ.finiteFanScheme k₀) ↘ S)⟩
-      letI : (M c).1.IsProjectiveOver k₀ := (M c).2.toTower.isProjectiveOver k₀
-      letI : (M').1.IsProjectiveOver k₀ := (M').2.toTower.isProjectiveOver k₀
+      letI : (M c).1.IsProjectiveOver k₀ := (M c).2.toTower.isProjectiveOver k₀ (h := ⟨rfl⟩)
+      letI : (M').1.IsProjectiveOver k₀ := (M').2.toTower.isProjectiveOver k₀ (h := ⟨rfl⟩)
       letI := isIntegral_internalBlowupTower k₀ b s (center c) hΦ
       letI := isIntegral_internalBlowupTower k₀ b' s' (center d) hΨ
       letI : SmoothOfRelativeDimension 2 ((M c).1 ↘ S) :=
@@ -181,11 +181,11 @@ theorem exists_iso_of_signed_boundary_period_of_toric_presentations
     rw [heq, Category.assoc, hg, ← reassoc_of% htB]
   have hdetF := F.detDualEquiv_of_matching_adjacent_rays b b' hΦ (hF 0) (hF (0 + 1))
     (hdet 0) (hv 0).1 (hu 0).2
-  have hsign := F.cycleOrientationSign_boundaryIso k₀ hΦ hΨ C C' hC hC' b b'
+  have hsign := F.cycleOrientationSign_boundaryIso k₀ C C' hC hC' b b'
     hdet (fun j ↦ (hv j).1) false hdetF
   have hsub := boundaryIso.isOrientedCycleSubdivision_of_cycleOrientationSign_eq_one C C' hsign
   -- Read the same numbered component on both sides of the toric boundary isomorphism.
-  have hjF := v.injective ((F.boundaryIso_cycleVertexPerm k₀ hΦ hΨ C C' hC hC' j).trans (hF j))
+  have hjF := v.injective ((F.boundaryIso_cycleVertexPerm k₀ C C' hC hC' j).trans (hF j))
   have hjg : g' (C.componentGenericPoint j) =
       A'.componentGenericPoint (DihedralGroup.cycleVertexPerm act 0) := by
     dsimp only [g']

@@ -39,7 +39,7 @@ local notation "S" => Spec (CommRingCat.of k)
 local notation "f" => (M.surface ↘ S)
 local notation "D" => M.pair.hom.left.ker
 local notation "classOf(" h ")" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
-local notation "K" => LineBundleClass.mk (QPainleve.canonicalBundle k M.surface 2)
+local notation "K" => LineBundleClass.mk (Scheme.canonicalBundle k M.surface 2)
 
 /-- The Gram matrix of a marked nef square-zero cycle is the negative cycle Laplacian.
 The two nodes of a two-component boundary contribute separately. -/

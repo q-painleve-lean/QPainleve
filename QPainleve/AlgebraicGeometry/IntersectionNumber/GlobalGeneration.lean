@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.LineBundle.Semiample
+public import TauCeti.AlgebraicGeometry.LineBundle.Semiample.Basic
 public import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef.Basic
 public import TauCeti.AlgebraicGeometry.Curves.Basic
 public import TauCeti.AlgebraicGeometry.LineBundle.GlobalGeneration.Basic
@@ -13,8 +13,6 @@ public import TauCeti.AlgebraicGeometry.LineBundle.Ample
 import TauCeti.AlgebraicGeometry.Cohomology.Pullback
 import TauCeti.AlgebraicGeometry.Curves.Normalization
 import TauCeti.AlgebraicGeometry.Geometrically.GlobalSections
-import TauCeti.AlgebraicGeometry.LineBundle.GlobalGeneration.Ample
-import TauCeti.AlgebraicGeometry.LineBundle.GlobalGeneration.Pullback
 import TauCeti.AlgebraicGeometry.LineBundle.SectionDegree
 
 /-!
@@ -36,25 +34,12 @@ universe u
 
 namespace TauCeti.AlgebraicGeometry
 
-/-- On a proper scheme, a globally generated line bundle is nef. -/
+/-- A globally generated line bundle is nef. -/
 theorem InvertibleSheaf.IsGloballyGenerated.isNef
     {k : Type u} [Field k] {X : Scheme.{u}}
-    {L : InvertibleSheaf X} (hL : L.IsGloballyGenerated) (f : X ⟶ Spec (.of k)) [IsProper f] :
-    (LineBundleClass.mk L).IsNef k f := by
-  refine (LineBundleClass.isNef_iff k f _).mpr fun C _ _ _ i _ hi hdim ↦ ?_
-  have : IsProper (C ↘ Spec (.of k)) := hi.symm ▸ inferInstanceAs (IsProper (i ≫ f))
-  have : C.IsCurveOver k := Scheme.isCurveOver_iff.mpr ⟨inferInstance, inferInstance, hdim⟩
-  have : RelativeDimensionLE 1 (C ↘ Spec (.of k)) :=
-    (relativeDimensionLE_iff_of_field _).mpr (Scheme.IsCurveOver.topologicalKrullDim_eq_one k).le
-  let M := (InvertibleSheaf.pullback i).obj L
-  have hM : M.IsGloballyGenerated := hL.pullback i
-  obtain ⟨s, hs⟩ := InvertibleSheaf.isGloballyGenerated_iff.mp hM (genericPoint C)
-  have hs₀ : s ≠ 0 := by
-    intro h
-    simp [h, Scheme.Modules.nonvanishingLocus_zero] at hs
-  rw [LineBundleClass.intersectionNumber_def, LineBundleClass.pullback_mk,
-    LineBundleClass.eulerDegree_mk]
-  exact M.eulerDegree_nonneg_of_ne_zero k s hs₀
+    {L : InvertibleSheaf X} (hL : L.IsGloballyGenerated) (f : X ⟶ Spec (.of k)) :
+    (LineBundleClass.mk L).IsNef k f :=
+  (LineBundleClass.isGloballyGenerated_mk_iff.mpr hL).isNef k f
 
 open LineBundleClass in
 /-- Over an algebraically closed field, if a line bundle has at least two independent

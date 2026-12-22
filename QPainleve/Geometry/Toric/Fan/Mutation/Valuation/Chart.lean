@@ -37,7 +37,7 @@ local notation "K" => Scheme.functionField (Φ.finiteFanScheme F)
 /-- Specializing the X mutation chart to scaled characters gives a unique evaluation.
 The orders of the mutated coordinates are the tropical mutation of the character pairings
 with the ray generator. -/
-theorem existsUnique_xMutationChartEval_toric_ord (hΦ : Φ.IsRegular) (ρ : Φ.Ray)
+theorem existsUnique_xMutationChartEval_toric_ord (ρ : Φ.Ray)
     (B : SkewExchangeMatrix ι) (p : ι) (c : ι → F) (hc : ∀ j, c j ≠ 0)
     (m : ι → N →+ ℤ) (hm : m p ≠ 0) :
     ∃! f : XMutationChart F p →ₐ[F] K,
@@ -46,7 +46,7 @@ theorem existsUnique_xMutationChartEval_toric_ord (hΦ : Φ.IsRegular) (ρ : Φ.
       ∀ j, (Φ.finiteFanScheme F).ord
         (f (xMutationChartEquiv F p (fun j ↦ B.matrix j p)
           (xMutationChartUnitX F p j : XMutationChart F p)))
-          (Φ.rayBoundaryChartPoint (R := F) hΦ ρ).val =
+          (Φ.rayGenericPoint F ρ).val =
         (Generator.mutate p).tropical B (fun j ↦ m j ρ.primitiveGenerator) j := by
   have hcoeff (j : ι) : algebraMap F K (c j) ≠ 0 :=
     (map_ne_zero_iff _ (Φ.algebraMap_finiteFanScheme_functionField_injective F)).2 (hc j)
@@ -55,15 +55,15 @@ theorem existsUnique_xMutationChartEval_toric_ord (hΦ : Φ.IsRegular) (ρ : Φ.
   have hx (j : ι) : (x j : K) =
       algebraMap F K (c j) * (Φ.functionFieldCharacter F) (ofAdd (m j)) := by
     simp [x]
-  obtain ⟨hne, hbin⟩ := Φ.ord_rayBoundaryChartPoint_one_add_mul_character F hΦ ρ (c p) (hc p) hm
+  obtain ⟨hne, hbin⟩ := Φ.ord_rayGenericPoint_one_add_mul_character F ρ (c p) (hc p) hm
   rw [← hx p] at hne hbin
   let f := xMutationChartEval (R := F) p x hne.isUnit
   have hf (j : ι) : f (xMutationChartUnitX F p j : XMutationChart F p) = x j :=
     by simp [f]
   have horder (j : ι) : (Φ.finiteFanScheme F).ord (x j : K)
-      (Φ.rayBoundaryChartPoint (R := F) hΦ ρ).val = m j ρ.primitiveGenerator := by
+      (Φ.rayGenericPoint F ρ).val = m j ρ.primitiveGenerator := by
     rw [hx]
-    exact Φ.ord_rayBoundaryChartPoint_mul_character F hΦ ρ (c j) (hc j) (m j)
+    exact Φ.ord_rayGenericPoint_mul_character F ρ (c j) (hc j) (m j)
   refine ⟨f, ⟨fun j ↦ (hf j).trans (hx j), ?_⟩, ?_⟩
   · intro j
     let toUnits := Units.map (f : XMutationChart F p →* K)

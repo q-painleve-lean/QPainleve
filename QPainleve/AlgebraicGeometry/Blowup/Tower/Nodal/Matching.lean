@@ -179,8 +179,8 @@ private theorem hasMatchingTower_snoc {m : ℕ} {Y : Scheme.{u}} {T : BlowupTowe
   have : IsNoetherian Z := isNoetherian_of_finiteType (g(k, Z))
   let : Y.Over S(k) := ⟨T.toBase ≫ g(k, X)⟩
   let : W.Over S(k) := ⟨U.toBase ≫ g(k, Z)⟩
-  let : Y.IsProjectiveOver k := T.isProjectiveOver k
-  let : W.IsProjectiveOver k := U.isProjectiveOver k
+  let : Y.IsProjectiveOver k := T.isProjectiveOver k (h := ⟨rfl⟩)
+  let : W.IsProjectiveOver k := U.isProjectiveOver k (h := ⟨rfl⟩)
   let : IsIntegral Y := hT.isClosedPointTower.isIntegral (g(k, X))
   let : IsIntegral W := hU.isClosedPointTower.isIntegral (g(k, Z))
   let : SmoothOfRelativeDimension 2 (g(k, Y)) :=

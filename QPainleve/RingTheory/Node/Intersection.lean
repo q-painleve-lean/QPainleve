@@ -39,7 +39,7 @@ theorem span_pair_eq_maximalIdeal_of_formallyUnramified
     [Algebra.FormallyUnramified k (A ⧸ fittingIdeal A Ω[A⁄k] 1)]
     (b : Basis (Fin 2) P Ω[P⁄k]) {a c f : P}
     (π : P →ₐ[k] A) (hπ : Function.Surjective π)
-    (hker : RingHom.ker π = Ideal.span {f})
+    (hker : RingHom.ker (π : P →+* A) = Ideal.span {f})
     (ha : a ∈ maximalIdeal P) (hc : c ∈ maximalIdeal P) (hdiv : a * c ∣ f) :
     Ideal.span {a, c} = maximalIdeal P := by
   let e := (Ideal.quotientEquivAlgOfEq k hker.symm).trans

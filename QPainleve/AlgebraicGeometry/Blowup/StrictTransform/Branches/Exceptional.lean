@@ -42,7 +42,6 @@ universe u
 namespace AlgebraicGeometry.Scheme.IdealSheafData.IsEffectiveCartier
 
 variable {k : Type u} [Field k] {X : Scheme.{u}} [X.Over (Spec (.of k))]
-  [IsIntegral X] [QuasiCompact (X ↘ Spec (.of k))]
   [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]
   {D : X.IdealSheafData} (hD : D.IsEffectiveCartier)
   {p : D.subscheme} (hc : IsClosed ({D.subschemeι p} : Set X))
@@ -58,7 +57,6 @@ local notation "j" => subschemeι (R)
 local notation "N" => blowup (Scheme.singularLocus k (B))
 local notation "ν" => blowupToBase (Scheme.singularLocus k (B))
 
-omit [IsIntegral X] in
 include hc in
 private theorem exceptional_support_le :
     (E).support ≤ (R).support := by
@@ -242,6 +240,7 @@ private theorem bijOn_blowupToBase_exceptionalAttachmentBranches :
 
 variable [D.subscheme.Over (Spec (.of k))]
   [PrestableFamily (D.subscheme ↘ Spec (.of k))] [PerfectField k]
+  [IsIntegral X]
 
 variable (hCOver : D.subscheme ↘ Spec (.of k) = D.subschemeι ≫ X ↘ Spec (.of k))
   (hBOver : (D.comap (vanishingIdeal

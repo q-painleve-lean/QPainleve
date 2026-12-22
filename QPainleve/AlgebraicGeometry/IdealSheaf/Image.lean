@@ -8,8 +8,6 @@ module
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Image.Basic
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Sequence
 public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Invertible
-import TauCeti.AlgebraicGeometry.Modules.Sheaf
-import Mathlib.RingTheory.Noetherian.Orzech
 
 /-!
 # Factorization through an image ideal
@@ -65,32 +63,5 @@ theorem isIso_toImageIdealSheaf_of_isEffectiveCartier {X : Scheme.{u}} {M : X.Mo
   have := Module.Finite.equiv eJ.symm
   exact OrzechProperty.bijective_of_surjective_of_injective
     (eM.trans eJ.symm).toLinearMap g (eM.trans eJ.symm).injective hs
-
-/-- Monomorphisms into the structure sheaf have the same image ideal exactly when their
-sources are isomorphic over the structure sheaf. -/
-theorem imageIdealSheaf_eq_iff_exists_iso_comp_eq {X : Scheme.{u}} {M N : X.Modules}
-    [M.IsQuasicoherent] [N.IsQuasicoherent] (φ : M ⟶ 𝟙_ X.Modules) (ψ : N ⟶ 𝟙_ X.Modules)
-    [Mono φ] [Mono ψ] :
-    φ.imageIdealSheaf = ψ.imageIdealSheaf ↔ ∃ e : M ≅ N, e.hom ≫ ψ = φ := by
-  constructor
-  · intro h
-    let e : φ.imageIdealSheaf.sheaf ≅ ψ.imageIdealSheaf.sheaf :=
-      eqToIso (congrArg Scheme.IdealSheafData.sheaf h)
-    have he : e.hom ≫ ψ.imageIdealSheaf.sheafι = φ.imageIdealSheaf.sheafι := by
-      simpa [e] using (eqToHom_naturality (g := fun _ ↦ 𝟙_ X.Modules)
-        (fun I : X.IdealSheafData ↦ I.sheafι) h).symm
-    have hψ : ψ.imageIdealSheafIso.inv ≫ ψ = ψ.imageIdealSheaf.sheafι :=
-      ψ.imageIdealSheafIso.inv_comp_eq.mpr ψ.imageIdealSheafIso_hom_ι.symm
-    let α := φ.imageIdealSheafIso ≪≫ e ≪≫ ψ.imageIdealSheafIso.symm
-    refine ⟨α, ?_⟩
-    calc
-      α.hom ≫ ψ = φ.imageIdealSheafIso.hom ≫ e.hom ≫ ψ.imageIdealSheafIso.inv ≫ ψ :=
-        (Category.assoc _ _ _).trans (congrArg (φ.imageIdealSheafIso.hom ≫ ·)
-          (Category.assoc _ _ _))
-      _ = φ.imageIdealSheafIso.hom ≫ φ.imageIdealSheaf.sheafι :=
-        congrArg (φ.imageIdealSheafIso.hom ≫ ·) ((congrArg (e.hom ≫ ·) hψ).trans he)
-      _ = φ := φ.imageIdealSheafIso_hom_ι
-  · rintro ⟨e, rfl⟩
-    exact ψ.imageIdealSheaf_comp_iso e
 
 end AlgebraicGeometry.Scheme.Modules.Hom

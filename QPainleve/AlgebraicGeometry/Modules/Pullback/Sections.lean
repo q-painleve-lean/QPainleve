@@ -32,60 +32,19 @@ theorem counit_app_pullbackSections {X Y : Scheme.{u}} (f : X ⟶ Y) (M : X.Modu
     dsimp% only [Functor.comp_obj, Functor.id_obj, pushforward_obj_obj]
       (((pullbackPushforwardAdjunction f).counit.app M).app (f ⁻¹ᵁ U)
         (f.pullbackSections ((pushforward f).obj M) U s)) = s := by
-  let adj := pullbackPushforwardAdjunction f
-  have h : adj.homEquiv _ _ (adj.counit.app M) = 𝟙 ((pushforward f).obj M) := by
-    rw [Adjunction.homEquiv_unit, Adjunction.right_triangle_components]
-  have h' := pullbackPushforwardAdjunction_homEquiv_app_apply f (adj.counit.app M) U s
-  exact h'.symm.trans ((congrArg (fun p : (pushforward f).obj M ⟶ (pushforward f).obj M ↦
-    p.app U s) h).trans (by rfl))
-
-open Scheme.Modules in
-/-- The comparison for equal morphisms carries a pulled-back section to the pullback
-along the other morphism, with the induced identification of the inverse image opens. -/
-theorem pullbackCongr_hom_comp_app_pullbackSections {X Y : Scheme.{u}} {f g : X ⟶ Y}
-    (h : f = g) {M : Y.Modules} {N : X.Modules} (φ : (pullback g).obj M ⟶ N)
-    (U : Y.Opens) (s : Γ(M, U)) :
-    ((pullbackCongr h).hom.app M ≫ φ).app (f ⁻¹ᵁ U) (f.pullbackSections M U s) =
-      N.presheaf.map (eqToHom (congrArg (· ⁻¹ᵁ U) h)).op
-        (φ.app (g ⁻¹ᵁ U) (g.pullbackSections M U s)) := by
-  subst g
-  simp [pullbackCongr]
+  have h := pullbackPushforwardAdjunction_homEquiv_app_apply f
+    ((pullbackPushforwardAdjunction f).counit.app M) U s
+  rw [Adjunction.homEquiv_unit, Adjunction.right_triangle_components] at h
+  exact h.symm
 
 /-- Pulling back the morphism of a global section gives the morphism of its pullback. -/
 theorem unitHomEquivTop_pullback {X Y : Scheme.{u}} (f : X ⟶ Y)
     {M : Y.Modules} (s : 𝟙_ Y.Modules ⟶ M) :
     ((Modules.pullback f).obj M).unitHomEquivTop
         ((Modules.pullbackObjUnitIso f).inv ≫ (Modules.pullback f).map s) =
-      f.pullbackSections M ⊤ (M.unitHomEquivTop s) := by
-  have h := (congrArg (((Modules.pullback f).map s).app (f ⁻¹ᵁ ⊤) ·)
-    (f.pullbackObjUnitIso_inv_app_one)).trans
-    (f.pullbackSections_naturality _ ⊤ s (1 : Γ(Y, ⊤)))
-  exact (Modules.unitHomEquivTop_apply _ _).trans
-    (h.trans (congrArg (f.pullbackSections M ⊤) (Modules.unitHomEquivTop_apply M s).symm))
-
-/-- The morphism of the pulled-back section is the pullback of the morphism of the section. -/
-theorem unitHomEquivTop_symm_pullbackSections {X Y : Scheme.{u}} (f : X ⟶ Y)
-    {M : Y.Modules} (s : Γ(M, ⊤)) :
-    (((Modules.pullback f).obj M).unitHomEquivTop).symm (f.pullbackSections M ⊤ s) =
-      (Modules.pullbackObjUnitIso f).inv ≫
-        (Modules.pullback f).map (M.unitHomEquivTop.symm s) := by
-  let t : 𝟙_ Y.Modules ⟶ M := M.unitHomEquivTop.symm s
-  exact ((Modules.pullback f).obj M).unitHomEquivTop.symm_apply_eq.mpr
-    ((f.unitHomEquivTop_pullback t).trans
-      (congrArg (f.pullbackSections M ⊤) (M.unitHomEquivTop.apply_symm_apply s))).symm
-
-open Scheme.Modules in
-/-- Pullback along an open immersion identifies sections over an open contained in its image
-with sections over the inverse image. -/
-theorem bijective_pullbackSections_of_isOpenImmersion {A B : Scheme.{u}}
-    (j : A ⟶ B) [IsOpenImmersion j] (M : B.Modules) (W : B.Opens) (hW : W ≤ j.opensRange) :
-    Function.Bijective (j.pullbackSections M W) := by
-  let F := (pullback j).obj M
-  have h := isIso_pullbackPushforwardAdjunction_homEquiv_app j M F (𝟙 F) W hW
-  have hu := (pullbackPushforwardAdjunction j).homEquiv_id M
-  have : IsIso (((pullbackPushforwardAdjunction j).unit.app M).app W) :=
-    (congrArg (fun m ↦ m.app W) hu) ▸ h
-  rw [funext (Scheme.Hom.pullbackSections_apply j M W)]
-  exact ConcreteCategory.bijective_of_isIso (((pullbackPushforwardAdjunction j).unit.app M).app W)
+      f.pullbackSections M ⊤ (M.unitHomEquivTop s) :=
+  ((Equiv.symm_apply_eq _).mp ((Modules.unitHomEquivTop_symm_pullbackSections f M _).trans
+    (congrArg (fun t ↦ (Modules.pullbackObjUnitIso f).inv ≫ (Modules.pullback f).map t)
+      (M.unitHomEquivTop.symm_apply_apply s)))).symm
 
 end AlgebraicGeometry.Scheme.Hom

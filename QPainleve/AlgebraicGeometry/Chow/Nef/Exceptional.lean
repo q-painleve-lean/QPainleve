@@ -8,10 +8,11 @@ module
 public import QPainleve.AlgebraicGeometry.Chow.ExceptionalRay
 public import QPainleve.AlgebraicGeometry.Chow.Nef.Cone
 
-import QPainleve.AlgebraicGeometry.Chow.ProperIntersection
 import QPainleve.AlgebraicGeometry.Chow.RationalSurface.ExceptionalCurve
 import Mathlib.AlgebraicGeometry.FunctionField
 import Mathlib.AlgebraicGeometry.Noetherian
+import QPainleve.AlgebraicGeometry.Chow.SurfaceIntersection
+import TauCeti.AlgebraicGeometry.Chow.SurfaceIntersection.ProperIntersection
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Basic
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.GenericPoint
 import Mathlib.AlgebraicGeometry.IdealSheaf.Subscheme
@@ -51,7 +52,7 @@ variable (k : Type u) [Field k] [IsAlgClosed k] {X Y : Scheme.{u}}
 
 local notation "Pic(" S ")" => Additive (LineBundleClass S)
 local notation "V(" S ")" => (ℝ ⊗[ℤ] Pic(S))
-local notation "K(" S ")" => mk (canonicalBundle k S 2)
+local notation "K(" S ")" => mk (Scheme.canonicalBundle k S 2)
 local notation "B(" S ")" => classIntersectionNumber k S
 local notation "P" => primeDivisorClass
 local notation "curveIdeal" p:arg =>

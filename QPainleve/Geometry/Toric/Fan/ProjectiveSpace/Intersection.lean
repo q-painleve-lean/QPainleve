@@ -58,24 +58,24 @@ theorem rayBoundarySelfIntersection_projectivePlane (ρ : (Φ).Ray) :
     exact ⟨fun h ↦ h.1.symm, fun h ↦ ⟨h.symm, exists_cone_projectivePlane_of_ray_ne b hi h.symm⟩⟩
   dsimp only at h
   rw [hfilter, Finset.sum_erase_eq_sub (Finset.mem_univ ρ), hall, zero_sub,
-    ← rayBoundarySelfIntersection_def k, ← sub_eq_add_neg, sub_eq_zero] at h
+    ← rayBoundarySelfIntersection_def k hΦ, ← sub_eq_add_neg, sub_eq_zero] at h
   exact ρ.isPrimitiveGenerator.isPrimitive.zsmul_left_injective (h.trans (one_zsmul _).symm)
 
 /-- Any two ray divisor classes on the toric projective plane have intersection one. -/
 @[simp]
 theorem classIntersectionNumber_projectivePlane_rayBoundaryPoint (ρ τ : (Φ).Ray) :
     let : Nonempty (Φ).cones := ⟨ρ.toCone⟩
-    let := (Φ).uniqueFactorizationMonoid_stalk_finiteFanScheme (R := k) hΦ
+    let := (hΦ).uniqueFactorizationMonoid_stalk k
     classIntersectionNumber k ((Φ).finiteFanScheme k)
-      (primeDivisorClass ((Φ).rayBoundaryChartPoint (R := k) hΦ ρ))
-      (primeDivisorClass ((Φ).rayBoundaryChartPoint (R := k) hΦ τ)) = 1 := by
+      (primeDivisorClass ((Φ).rayGenericPoint k ρ))
+      (primeDivisorClass ((Φ).rayGenericPoint k τ)) = 1 := by
   intro _ _
   classical
   let : ((Φ).finiteFanScheme k).IsProjectiveOver k :=
     Scheme.IsProjectiveOver.of_isClosedImmersion k (finiteFanSchemeToProjectiveSpace k b hi)
   by_cases h : ρ = τ
   · subst τ
-    rw [← rayBoundarySelfIntersection_def k, rayBoundarySelfIntersection_projectivePlane]
+    rw [← rayBoundarySelfIntersection_def k hΦ, rayBoundarySelfIntersection_projectivePlane]
   · have hdim : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
     rw [(Φ).classIntersectionNumber_rayBoundaryPoint k hΦ hdim h,
       ite_eq_left (exists_cone_projectivePlane_of_ray_ne b hi h)]

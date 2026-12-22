@@ -120,8 +120,8 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "X[" coeff "," r "]" => scheme coeff (Fin r →₀ ℤ)
-local notation "Dtor[" coeff "," Φ "," h "]" => Scheme.IdealSheafData.subscheme
-  (Fan.toricBoundaryIdeal coeff Φ h)
+local notation "Dtor[" coeff "," Φ "]" => Scheme.IdealSheafData.subscheme
+  (Fan.boundaryIdealSheaf Φ coeff)
 local notation "Loops[" E "]" => End (Prefunctor.obj (Paths.of (SkewExchangeMatrix (Fin r))) E)
 local notation "word(" w ")" => End.asHom w
 local notation "xMap[" E "," w "]" =>
@@ -141,8 +141,8 @@ variable {T₀ : Over (Spec (.of k₀))} [Nonempty T₀.left] [Smooth T₀.hom]
   (hmark : ∀ c j, (P c).boundaryClass (hD c) j = D j)
 
 variable {b : Module.Basis (Fin 2) ℤ N} {s : Fin r → Φ.Ray} {hΦ : Φ.IsRegular}
-  [PrestableFamily (Dtor[k₀,Φ,hΦ₀] ↘ Spec (.of k₀))] {γ : Type*} {a : γ →
-    (Dtor[k₀,Φ,hΦ₀] ↘ Spec (.of k₀)).smoothLocus}
+  [PrestableFamily (Dtor[k₀,Φ] ↘ Spec (.of k₀))] {γ : Type*} {a : γ →
+    (Dtor[k₀,Φ] ↘ Spec (.of k₀)).smoothLocus}
   {T : NodalCycleNumbering a m} {origin : ZMod m}
   {ι : L →ₗ[ℤ] Additive (LineBundleClass (Φ.finiteFanScheme k₀)) × (Fin r → ℤ)}
   {centers : Point T₀ → Multiplicative (Fin r → ℤ) →* k₀ˣ}

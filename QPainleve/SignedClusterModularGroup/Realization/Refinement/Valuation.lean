@@ -34,22 +34,22 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {hΦ : Φ.IsRegular} {hΨ : Ψ.IsRegular}
 
 local notation "S" => Spec (CommRingCat.of k₀)
-local notation "D[" coeff "," Φ "," h "]" => Scheme.IdealSheafData.subscheme
-  (Fan.toricBoundaryIdeal coeff Φ h)
+local notation "D[" coeff "," Φ "]" => Scheme.IdealSheafData.subscheme
+  (Fan.boundaryIdealSheaf Φ coeff)
 local notation "Pic[" coeff "," Φ "," r "]" =>
   Additive (LineBundleClass (Fan.finiteFanScheme coeff Φ)) × (Fin r → ℤ)
 
-variable [PrestableFamily (D[k₀,Φ,hΦ₀] ↘ Spec (.of k₀))] [PrestableFamily (D[k₀,Ψ,hΨ₀] ↘ Spec
+variable [PrestableFamily (D[k₀,Φ] ↘ Spec (.of k₀))] [PrestableFamily (D[k₀,Ψ] ↘ Spec
   (.of k₀))]
-  {α β : Type*} {a : α → (D[k₀,Φ,hΦ₀] ↘ Spec (.of k₀)).smoothLocus} {d : β →
-    (D[k₀,Ψ,hΨ₀] ↘ Spec (.of k₀)).smoothLocus}
+  {α β : Type*} {a : α → (D[k₀,Φ] ↘ Spec (.of k₀)).smoothLocus} {d : β →
+    (D[k₀,Ψ] ↘ Spec (.of k₀)).smoothLocus}
   {T : Scheme.NodalCycleNumbering a m} {U : Scheme.NodalCycleNumbering d l}
   {o : ZMod m} {o' : ZMod l} {J : L →ₗ[ℤ] Pic[k₀,Φ,r]} {J' : L →ₗ[ℤ] Pic[k₀,Ψ,r]}
   {c : Multiplicative (Fin r → ℤ) →* k₀ˣ}
   {M : MarkedSurface k₀ n B (Spec (CommRingCat.of (LaurentRing k₀ (Fin r))))}
   (p : ContractedToricFiber b s hΦ T o J c M) (h : Ψ.IsSubdivision Φ)
   (q : ContractedToricFiber b (h.liftRay ∘ s) hΨ U o' J' c M)
-  (hq : q.boundaryMap = h.boundaryMap k₀ hΨ₀ hΦ₀ ≫ p.boundaryMap)
+  (hq : q.boundaryMap = h.boundaryMap k₀ ≫ p.boundaryMap)
   (hM : M.pair.hom.left.ker.IsEffectiveCartier)
 
 include hq in
@@ -59,12 +59,12 @@ theorem numberedBoundaryRays_subdivision (j : ZMod n) :
     q.numberedBoundaryRays hM j = h.liftRay (p.numberedBoundaryRays hM j) := by
   let : PrestableFamily (M.boundary ↘ S) := M.prestable
   let ρ := p.numberedBoundaryRays hM j
-  obtain ⟨k, hk⟩ := T.component.surjective (Φ.boundaryNormalizationComponentEquiv k₀ hΦ ρ)
+  obtain ⟨k, hk⟩ := T.component.surjective (Φ.boundaryNormalizationComponentEquiv k₀ ρ)
   obtain ⟨k', hk'⟩ :=
-    U.component.surjective (Ψ.boundaryNormalizationComponentEquiv k₀ hΨ (h.liftRay ρ))
+    U.component.surjective (Ψ.boundaryNormalizationComponentEquiv k₀ (h.liftRay ρ))
   have hp := (p.numberedBoundaryRays_eq_iff hM j k).mp
     (by rw [hk, Equiv.symm_apply_apply])
-  have hpoint := h.boundaryMap_componentGenericPoint_of_liftRay k₀ T hΦ hΨ U hk hk'
+  have hpoint := h.boundaryMap_componentGenericPoint_of_liftRay k₀ T U hk hk'
   have hqpoint : q.boundaryMap (U.componentGenericPoint k') =
     M.cycle.componentGenericPoint j := by
     rw [hq, Scheme.Hom.comp_apply, hpoint, hp]

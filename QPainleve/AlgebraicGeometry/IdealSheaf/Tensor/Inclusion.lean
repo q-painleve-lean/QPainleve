@@ -5,7 +5,10 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.Restriction
+public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Invertible
+public import TauCeti.AlgebraicGeometry.IdealSheaf.QuotientSequence
+public import TauCeti.AlgebraicGeometry.IdealSheaf.TensorSequence
+public import TauCeti.AlgebraicGeometry.VectorBundle.ProjectionFormula
 
 /-!
 # Inclusion of the ideal-sheaf twist

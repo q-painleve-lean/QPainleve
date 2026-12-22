@@ -7,7 +7,6 @@ module
 
 public import QPainleve.Geometry.Toric.BaseChange.Boundary.RayDivisor
 
-import QPainleve.AlgebraicGeometry.IdealSheaf.VanishingIdeal
 import TauCeti.Topology.NoetherianSpace.Decomposition
 
 /-!
@@ -29,149 +28,135 @@ universe u
 variable {N : Type u} {V : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {Φ : Fan i}
 
-section Domain
+variable (R : Type u) [CommRing R] (ρ : Φ.Ray)
 
-variable (R : Type u) [CommRing R] [IsDomain R] [IsNoetherianRing R]
-  (ρ : Φ.Ray) (hΦ : Φ.IsRegular)
+local notation "D" => Φ.boundaryIdealSheaf R
 
-section NonemptyFan
-
-variable [Nonempty Φ.cones]
-
-local notation "D" => Φ.toricBoundaryIdeal R inferInstance
-
-/-- The reduced ray divisor is a closed subscheme of the reduced toric boundary. -/
-theorem toricBoundaryIdeal_le_rayDivisorIdeal : D ≤ Φ.rayDivisorIdeal R hΦ ρ := by
-  have : IsReduced (Φ.rayDivisorIdeal R hΦ ρ).subscheme := by
-    rw [rayDivisorIdeal_def R]
-    infer_instance
-  rw [toricBoundaryIdeal_def R, ← ker_subschemeι (Φ.rayDivisorIdeal R hΦ ρ)]
-  apply vanishingIdeal_le_ker_of_range_subset
-  rw [range_subschemeι, coe_support_rayDivisorIdeal R]
-  rw [Closeds.coe_mk, ← Φ.support_toricBoundaryIdeal R inferInstance,
-    Φ.support_toricBoundaryIdeal_eq_iUnion_closure R hΦ inferInstance]
-  exact Set.subset_iUnion (fun r : Φ.Ray ↦ closure {(Φ.rayBoundaryChartPoint (R := R) hΦ r).val}) ρ
+/-- The ray divisor is a closed subscheme of the toric boundary. -/
+theorem boundaryIdealSheaf_le_rayIdealSheaf : D ≤ Φ.rayIdealSheaf R ρ := by
+  rw [boundaryIdealSheaf_def]
+  exact iInf_le _ ρ
 
 /-- The closed immersion of a reduced ray component into the reduced toric boundary. -/
-def Ray.rayDivisorToBoundary : (Φ.rayDivisorIdeal R hΦ ρ).subscheme ⟶ (D).subscheme :=
-  inclusion (toricBoundaryIdeal_le_rayDivisorIdeal R ρ hΦ)
+def Ray.rayDivisorToBoundary : (Φ.rayIdealSheaf R ρ).subscheme ⟶ (D).subscheme :=
+  inclusion (boundaryIdealSheaf_le_rayIdealSheaf R ρ)
 
 @[reassoc (attr := simp)]
 theorem Ray.rayDivisorToBoundary_subschemeι :
-    ρ.rayDivisorToBoundary R hΦ ≫ (D).subschemeι = (Φ.rayDivisorIdeal R hΦ ρ).subschemeι :=
+    ρ.rayDivisorToBoundary R ≫ (D).subschemeι = (Φ.rayIdealSheaf R ρ).subschemeι :=
   inclusion_subschemeι _
 
 instance Ray.isOver_rayDivisorToBoundary :
-    (ρ.rayDivisorToBoundary R hΦ).IsOver (Spec (.of R)) where
+    (ρ.rayDivisorToBoundary R).IsOver (Spec (.of R)) where
   comp_over := by
-    rw [over_eq_subschemeι_comp, ← Category.assoc, ρ.rayDivisorToBoundary_subschemeι R hΦ,
+    rw [over_eq_subschemeι_comp, ← Category.assoc, ρ.rayDivisorToBoundary_subschemeι R,
       ← over_eq_subschemeι_comp]
 
 instance Ray.isClosedImmersion_rayDivisorToBoundary :
-    IsClosedImmersion (ρ.rayDivisorToBoundary R hΦ) :=
-  inferInstanceAs (IsClosedImmersion (inclusion (toricBoundaryIdeal_le_rayDivisorIdeal R ρ hΦ)))
+    IsClosedImmersion (ρ.rayDivisorToBoundary R) :=
+  inferInstanceAs (IsClosedImmersion (inclusion (boundaryIdealSheaf_le_rayIdealSheaf R ρ)))
+
+variable [IsDomain R] [IsNoetherianRing R]
 
 /-- The closed ray components cover the reduced toric boundary. -/
 theorem iUnion_range_rayDivisorToBoundary :
-    ⋃ ρ : Φ.Ray, Set.range (ρ.rayDivisorToBoundary R hΦ) = Set.univ := by
+    ⋃ ρ : Φ.Ray, Set.range (ρ.rayDivisorToBoundary R) = Set.univ := by
   apply Set.eq_univ_of_forall
   intro x
   have hx : (D).subschemeι x ∈ ((D).support : Set (Φ.finiteFanScheme R)) := by
     rw [← range_subschemeι]
     exact Set.mem_range_self _
-  rw [Φ.support_toricBoundaryIdeal_eq_iUnion_closure R hΦ, Set.mem_iUnion] at hx
+  rw [Φ.coe_support_boundaryIdealSheaf_eq_iUnion_closure R, Set.mem_iUnion] at hx
   obtain ⟨ρ, hρ⟩ := hx
-  rw [← Φ.coe_support_rayDivisorIdeal R hΦ, ← range_subschemeι] at hρ
+  rw [← Φ.coe_support_rayIdealSheaf R, ← range_subschemeι] at hρ
   obtain ⟨y, hy⟩ := hρ
   apply Set.mem_iUnion.mpr
   refine ⟨ρ, y, (D).subschemeι.isClosedEmbedding.injective ?_⟩
   simpa only [← Scheme.Hom.comp_apply, Ray.rayDivisorToBoundary_subschemeι] using hy
 
-end NonemptyFan
+local notation "boundary" => Φ.boundaryIdealSheaf R
 
-variable [Nonempty Φ.cones]
-
-local notation "boundary" => Φ.toricBoundaryIdeal R inferInstance
-
+omit [IsNoetherianRing R] in
 /-- Distinct rays give incomparable closed subsets of the reduced boundary. -/
 @[simp]
 theorem range_rayDivisorToBoundary_subset_iff (ρ τ : Φ.Ray) :
-    Set.range (ρ.rayDivisorToBoundary R hΦ) ⊆ Set.range (τ.rayDivisorToBoundary R hΦ) ↔
+    Set.range (ρ.rayDivisorToBoundary R) ⊆ Set.range (τ.rayDivisorToBoundary R) ↔
       ρ = τ := by
   refine ⟨fun h ↦ ?_, fun h ↦ h ▸ Set.Subset.rfl⟩
   let η := genericPoint (Spec (.of R))
   have hp : Φ.distinguishedSection (R := R) ρ.toCone η ∈
-      ((Φ.rayDivisorIdeal R hΦ ρ).support : Set _) :=
-    (Φ.distinguishedPoint_mem_support_rayDivisor_iff R hΦ ρ.toCone ρ η).2 le_rfl
-  obtain ⟨x, hx⟩ := (range_subschemeι (Φ.rayDivisorIdeal R hΦ ρ)).symm ▸ hp
+      ((Φ.rayIdealSheaf R ρ).support : Set _) :=
+    (Φ.distinguishedPoint_mem_support_rayDivisor_iff R ρ.toCone ρ η).2 le_rfl
+  obtain ⟨x, hx⟩ := (range_subschemeι (Φ.rayIdealSheaf R ρ)).symm ▸ hp
   obtain ⟨y, hy⟩ := h (Set.mem_range_self x)
   have hy' := congrArg (boundary).subschemeι hy
   simp only [← Scheme.Hom.comp_apply, Ray.rayDivisorToBoundary_subschemeι] at hy'
   have hτ : Φ.distinguishedSection (R := R) ρ.toCone η ∈
-      ((Φ.rayDivisorIdeal R hΦ τ).support : Set _) :=
-    range_subschemeι (Φ.rayDivisorIdeal R hΦ τ) ▸ Set.mem_range.mpr ⟨y, hy'.trans hx⟩
+      ((Φ.rayIdealSheaf R τ).support : Set _) :=
+    range_subschemeι (Φ.rayIdealSheaf R τ) ▸ Set.mem_range.mpr ⟨y, hy'.trans hx⟩
   apply Ray.primitiveGenerator_injective
   exact (τ.primitiveGenerator_eq_of_toCone_le_hull ρ.toCone_eq_hull_primitiveGenerator
     ρ.primitiveGenerator_isPrimitive
-    ((Φ.distinguishedPoint_mem_support_rayDivisor_iff R hΦ ρ.toCone τ η).1 hτ)).symm
+    ((Φ.distinguishedPoint_mem_support_rayDivisor_iff R ρ.toCone τ η).1 hτ)).symm
 
 /-- The irreducible components of the reduced boundary are exactly the images of the
 ray divisors. -/
 theorem irreducibleComponents_toricBoundary :
     irreducibleComponents (boundary).subscheme =
-      Set.range (fun ρ : Φ.Ray ↦ Set.range (ρ.rayDivisorToBoundary R hΦ)) := by
-  let C (ρ : Φ.Ray) := Set.range (ρ.rayDivisorToBoundary R hΦ)
+      Set.range (fun ρ : Φ.Ray ↦ Set.range (ρ.rayDivisorToBoundary R)) := by
+  let C (ρ : Φ.Ray) := Set.range (ρ.rayDivisorToBoundary R)
   have hc (ρ : Φ.Ray) : IsClosed (C ρ) :=
-    (ρ.rayDivisorToBoundary R hΦ).isClosedEmbedding.isClosed_range
+    (ρ.rayDivisorToBoundary R).isClosedEmbedding.isClosed_range
   have hi (ρ : Φ.Ray) : IsIrreducible (C ρ) := by
     simpa only [C, Set.image_univ] using
-      (IrreducibleSpace.isIrreducible_univ _).image (ρ.rayDivisorToBoundary R hΦ)
-        (ρ.rayDivisorToBoundary R hΦ).continuous.continuousOn
+      (IrreducibleSpace.isIrreducible_univ _).image (ρ.rayDivisorToBoundary R)
+        (ρ.rayDivisorToBoundary R).continuous.continuousOn
   rw [TauCeti.irreducibleComponents_eq_setOf_maximal_mem (Set.finite_range C)
     (Set.forall_mem_range.mpr hc) (Set.forall_mem_range.mpr hi)
-    ((Set.sUnion_range C).trans (iUnion_range_rayDivisorToBoundary R hΦ))]
+    ((Set.sUnion_range C).trans (iUnion_range_rayDivisorToBoundary R))]
   ext Z
   refine ⟨fun h ↦ h.1, ?_⟩
   rintro ⟨ρ, rfl⟩
   refine ⟨Set.mem_range_self ρ, ?_⟩
   rintro _ ⟨τ, rfl⟩ h
-  exact (range_rayDivisorToBoundary_subset_iff R hΦ ρ τ).mp h ▸ Set.Subset.rfl
+  exact (range_rayDivisorToBoundary_subset_iff R ρ τ).mp h ▸ Set.Subset.rfl
 
 /-- Rays index the irreducible components of the reduced toric boundary. -/
 def rayEquivIrreducibleComponentsToricBoundary :
     Φ.Ray ≃ irreducibleComponents (boundary).subscheme :=
   Equiv.ofBijective
-    (fun ρ ↦ ⟨Set.range (ρ.rayDivisorToBoundary R hΦ), by
-      rw [irreducibleComponents_toricBoundary R hΦ]
+    (fun ρ ↦ ⟨Set.range (ρ.rayDivisorToBoundary R), by
+      rw [irreducibleComponents_toricBoundary R]
       exact Set.mem_range_self ρ⟩)
-    ⟨fun ρ τ h ↦ (range_rayDivisorToBoundary_subset_iff R hΦ ρ τ).mp (congrArg Subtype.val h).le,
+    ⟨fun ρ τ h ↦ (range_rayDivisorToBoundary_subset_iff R ρ τ).mp (congrArg Subtype.val h).le,
       fun C ↦ by
         obtain ⟨ρ, hρ⟩ :=
-          (Set.ext_iff.mp (irreducibleComponents_toricBoundary R hΦ) C.val).mp C.property
+          (Set.ext_iff.mp (irreducibleComponents_toricBoundary R) C.val).mp C.property
         exact ⟨ρ, Subtype.ext hρ⟩⟩
 
 @[simp]
 theorem coe_rayEquivIrreducibleComponentsToricBoundary (ρ : Φ.Ray) :
-    (rayEquivIrreducibleComponentsToricBoundary R hΦ ρ : Set (boundary).subscheme) =
-      Set.range (ρ.rayDivisorToBoundary R hΦ) := by
+    (rayEquivIrreducibleComponentsToricBoundary R ρ : Set (boundary).subscheme) =
+      Set.range (ρ.rayDivisorToBoundary R) := by
   rfl
 
+omit [IsNoetherianRing R] in
 /-- The images of two boundary ray divisors meet exactly when both rays lie in a common cone. -/
 theorem range_rayDivisorToBoundary_inter_nonempty_iff (ρ τ : Φ.Ray) :
-    (Set.range (ρ.rayDivisorToBoundary R hΦ) ∩
-      Set.range (τ.rayDivisorToBoundary R hΦ)).Nonempty ↔
+    (Set.range (ρ.rayDivisorToBoundary R) ∩
+      Set.range (τ.rayDivisorToBoundary R)).Nonempty ↔
       ∃ σ : Φ.cones, ρ.toCone ≤ σ ∧ τ.toCone ≤ σ := by
   constructor
   · rintro ⟨x, hx, hy⟩
     by_contra hn
-    have himage (r : Φ.Ray) (hr : x ∈ Set.range (r.rayDivisorToBoundary R hΦ)) :
-        (boundary).subschemeι x ∈ ((Φ.rayDivisorIdeal R hΦ r).support : Set _) := by
+    have himage (r : Φ.Ray) (hr : x ∈ Set.range (r.rayDivisorToBoundary R)) :
+        (boundary).subschemeι x ∈ ((Φ.rayIdealSheaf R r).support : Set _) := by
       obtain ⟨y, rfl⟩ := hr
       rw [← Scheme.Hom.comp_apply, Ray.rayDivisorToBoundary_subschemeι, ← range_subschemeι]
       exact Set.mem_range_self y
-    have hempty := Φ.sup_rayDivisorIdeal_eq_top R hΦ hn
+    have hempty := Φ.sup_rayIdealSheaf_eq_top R hn
     have hx' : (boundary).subschemeι x ∈
-        ((Φ.rayDivisorIdeal R hΦ ρ ⊔ Φ.rayDivisorIdeal R hΦ τ).support : Set _) := by
+        ((Φ.rayIdealSheaf R ρ ⊔ Φ.rayIdealSheaf R τ).support : Set _) := by
       rw [support_sup, Closeds.coe_inf]
       exact ⟨himage ρ hx, himage τ hy⟩
     rw [hempty, support_top] at hx'
@@ -179,16 +164,14 @@ theorem range_rayDivisorToBoundary_inter_nonempty_iff (ρ τ : Φ.Ray) :
   · rintro ⟨σ, hρ, hτ⟩
     let η := genericPoint (Spec (.of R))
     let p := Φ.distinguishedSection (R := R) σ η
-    have hp : p ∈ ((Φ.rayDivisorIdeal R hΦ ρ).support : Set (Φ.finiteFanScheme R)) :=
-      (Φ.distinguishedPoint_mem_support_rayDivisor_iff R hΦ σ ρ η).mpr hρ
-    have hq : p ∈ ((Φ.rayDivisorIdeal R hΦ τ).support : Set (Φ.finiteFanScheme R)) :=
-      (Φ.distinguishedPoint_mem_support_rayDivisor_iff R hΦ σ τ η).mpr hτ
-    obtain ⟨x, hx⟩ := (range_subschemeι (Φ.rayDivisorIdeal R hΦ ρ)).symm ▸ hp
-    obtain ⟨y, hy⟩ := (range_subschemeι (Φ.rayDivisorIdeal R hΦ τ)).symm ▸ hq
-    refine ⟨ρ.rayDivisorToBoundary R hΦ x, Set.mem_range_self _, y, ?_⟩
+    have hp : p ∈ ((Φ.rayIdealSheaf R ρ).support : Set (Φ.finiteFanScheme R)) :=
+      (Φ.distinguishedPoint_mem_support_rayDivisor_iff R σ ρ η).mpr hρ
+    have hq : p ∈ ((Φ.rayIdealSheaf R τ).support : Set (Φ.finiteFanScheme R)) :=
+      (Φ.distinguishedPoint_mem_support_rayDivisor_iff R σ τ η).mpr hτ
+    obtain ⟨x, hx⟩ := (range_subschemeι (Φ.rayIdealSheaf R ρ)).symm ▸ hp
+    obtain ⟨y, hy⟩ := (range_subschemeι (Φ.rayIdealSheaf R τ)).symm ▸ hq
+    refine ⟨ρ.rayDivisorToBoundary R x, Set.mem_range_self _, y, ?_⟩
     apply (boundary).subschemeι.isClosedEmbedding.injective
     simpa only [← Scheme.Hom.comp_apply, Ray.rayDivisorToBoundary_subschemeι] using hy.trans hx.symm
-
-end Domain
 
 end TauCeti.Toric.Fan

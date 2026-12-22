@@ -61,7 +61,7 @@ theorem exists_four_vertex_marked_presentation
     letI : SmoothOfRelativeDimension 2 ((Φ.finiteFanScheme k₀) ↘ S) := by
       rw [Fan.finiteFanScheme_over k₀]
       simpa only [finrank_pi, Fintype.card_fin] using
-        Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+        hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
     ∀ {L : Type} [AddCommGroup L] {H : LinearMap.BilinForm ℤ L}
       (e : H.IsometryEquiv (Aux)),
     ∃ (Q : CompleteToricPresentation k₀ i₂ b₂ 4 L Empty)
@@ -79,8 +79,8 @@ theorem exists_four_vertex_marked_presentation
       (letI := Q.prestable
        letI := Q.neZero
        ∀ j, ∃ σ : Q.fan.cones, (Q.rayOrder j).toCone ≤ σ ∧ (Q.rayOrder (j + 1)).toCone ≤ σ ∧
-         (Q.fan.toricBoundaryIdeal k₀ Q.complete.nonempty_cones).subschemeι
-           ((Q.fan.toricBoundaryIdeal k₀ Q.complete.nonempty_cones).subscheme.dualGraphEdgeEquiv
+         (Q.fan.boundaryIdealSheaf k₀).subschemeι
+           ((Q.fan.boundaryIdealSheaf k₀).subscheme.dualGraphEdgeEquiv
              Q.marks (Q.cycle.edge j)).val =
            (Q.fan.distinguishedSection (R := k₀) σ) (IsLocalRing.closedPoint k₀)) ∧
       (letI := Q.complete.nonempty_cones
@@ -103,7 +103,7 @@ theorem exists_four_vertex_marked_presentation
   let : IsProper (Φ.finiteFanSchemeToSpec k₀) := by
     rw [← Fan.finiteFanScheme_over k₀]
     infer_instance
-  let D := Φ.toricBoundaryIdeal k₀ hc.nonempty_cones
+  let D := Φ.boundaryIdealSheaf k₀
   let : PrestableFamily (D.subscheme ↘ S) := Φ.prestableFamily_boundary k₀ hΦ hc hN
   let marks : Empty → (D.subscheme ↘ S).smoothLocus := Empty.elim
   obtain ⟨edges, order, vertices, hend, hcomponent, hnodes⟩ :=

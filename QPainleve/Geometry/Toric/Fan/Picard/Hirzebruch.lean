@@ -12,8 +12,8 @@ public import QPainleve.Geometry.Toric.Fan.Hirzebruch.Corner
 public import QPainleve.Geometry.Toric.Fan.Picard.FiniteFanScheme
 
 import QPainleve.AlgebraicGeometry.Chow.Ample
-import QPainleve.AlgebraicGeometry.Chow.ProperIntersection
 import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Basic
+import QPainleve.AlgebraicGeometry.Chow.SurfaceIntersection
 import QPainleve.AlgebraicGeometry.LineBundle.Ample
 import QPainleve.Geometry.Toric.Fan.Boundary.ProjectiveLine
 import QPainleve.Geometry.Toric.Fan.Rationality
@@ -280,14 +280,14 @@ theorem exists_hirzebruch_corner_picardBasis (hc : Φ.IsComplete)
 
 local notation "P" p:arg =>
   Additive.ofMul
-    (@primeDivisorClass X _ _ (Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := K) hΦ) p)
-local notation "S₀" => Φ.rayBoundaryChartPoint (R := K) hΦ (r 0)
+    (@primeDivisorClass X _ _ (hΦ.uniqueFactorizationMonoid_stalk K) p)
+local notation "S₀" => Φ.rayGenericPoint K (r 0)
 
 /-- The distinguished invariant section has Hirzebruch Picard coordinates `(0, 1)`. -/
 theorem hirzebruch_section_coordinates :
     (C).repr (P S₀) 0 = 0 ∧ (C).repr (P S₀) 1 = 1 := by
   classical
-  let := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := K) hΦ
+  let := hΦ.uniqueFactorizationMonoid_stalk K
   have h : C 1 = P S₀ := by
     rw [hirzebruchPicardBasis_apply_one, rayChartDivisorToPicard_single, one_zsmul]
   rw [← h, Basis.repr_self]
@@ -295,11 +295,11 @@ theorem hirzebruch_section_coordinates :
 
 /-- The opposite invariant section has Hirzebruch Picard coordinates `(e, 1)`. -/
 theorem hirzebruch_opposite_section_coordinates :
-    (C).repr (P (Φ.rayBoundaryChartPoint (R := K) hΦ (r 2))) 0 = e ∧
-      (C).repr (P (Φ.rayBoundaryChartPoint (R := K) hΦ (r 2))) 1 = 1 := by
+    (C).repr (P (Φ.rayGenericPoint K (r 2))) 0 = e ∧
+      (C).repr (P (Φ.rayGenericPoint K (r 2))) 1 = 1 := by
   classical
-  let := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := K) hΦ
-  have h : P (Φ.rayBoundaryChartPoint (R := K) hΦ (r 2)) = C 1 + e • C 0 := by
+  let := hΦ.uniqueFactorizationMonoid_stalk K
+  have h : P (Φ.rayGenericPoint K (r 2)) = C 1 + e • C 0 := by
     rw [hirzebruchPicardBasis_apply_one, hirzebruchPicardBasis_apply_zero,
       ← (hirzebruch_ray_classes K b e hΦ r hr).1, rayChartDivisorToPicard_single, one_zsmul]
   simp [h, Basis.repr_self, -hirzebruchPicardBasis_apply_one, -hirzebruchPicardBasis_apply_zero]
@@ -315,10 +315,10 @@ local notation "S" => Spec (CommRingCat.of K)
 local notation "C" => hirzebruchPicardBasis K b e hΦ r hr
 local notation "P" p:arg =>
   Additive.ofMul
-    (@primeDivisorClass X _ _ (Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := K) hΦ) p)
-local notation "S₀" => Φ.rayBoundaryChartPoint (R := K) hΦ (r 0)
+    (@primeDivisorClass X _ _ (hΦ.uniqueFactorizationMonoid_stalk K) p)
+local notation "S₀" => Φ.rayGenericPoint K (r 0)
 local notation "B" => intersectionBilinForm K X
-local notation "can" => Additive.ofMul (LineBundleClass.mk (QPainleve.canonicalBundle K X 2))
+local notation "can" => Additive.ofMul (LineBundleClass.mk (Scheme.canonicalBundle K X 2))
 
 omit [Nonempty Φ.cones] in
 include hc hr in
@@ -357,12 +357,12 @@ theorem hirzebruchPicardBasis_intersection (j k : Fin 2) :
     letI : SmoothOfRelativeDimension 2 (X ↘ S) := by
       rw [Φ.finiteFanScheme_over K]
       exact (by simpa using Module.finrank_eq_card_basis b : Module.finrank ℤ N = 2) ▸
-        Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ
+        hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K
     B (C j) (C k) = (!![0, 1; 1, -e] : Matrix (Fin 2) (Fin 2) ℤ) j k := by
   have hN : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
   let : SmoothOfRelativeDimension 2 (X ↘ S) := by
     rw [Φ.finiteFanScheme_over K]
-    exact hN ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ
+    exact hN ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K
   obtain ⟨hB, hF⟩ := hirzebruch_selfIntersection K b e hΦ r hr hc
   have h₀₁ : ∃ σ : Φ.cones, (r 0).toCone ≤ σ ∧ (r 1).toCone ≤ σ :=
     exists_cone_of_hirzebruch_section_fiber b e r hr hΦ hc 0 0
@@ -398,16 +398,16 @@ theorem hirzebruchPicardBasis_intersection_canonical [IsAlgClosed K] (j : Fin 2)
     letI : SmoothOfRelativeDimension 2 (X ↘ S) := by
       rw [Φ.finiteFanScheme_over K]
       exact (by simpa using Module.finrank_eq_card_basis b : Module.finrank ℤ N = 2) ▸
-        Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ
+        hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K
     B (C j) can = ![-2, e - 2] j := by
   have hN : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
   let : SmoothOfRelativeDimension 2 (X ↘ S) := by
     rw [Φ.finiteFanScheme_over K]
-    exact hN ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ
+    exact hN ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K
   let : Scheme.IsRationalOver (X ↘ S) := inferInstance
   have hadj (ρ : Φ.Ray) :
       B (rayClass (Pi.single ρ 1)) can = -2 - Φ.rayBoundarySelfIntersection K hΦ ρ := by
-    let Dρ := Φ.rayDivisorIdeal K hΦ ρ
+    let Dρ := Φ.rayIdealSheaf K ρ
     let m := b.detDualEquiv ρ.primitiveGenerator
     have hm : m ρ.primitiveGenerator = 0 := b.detDualEquiv_self _
     have hprim : Function.Surjective m :=
@@ -417,14 +417,14 @@ theorem hirzebruchPicardBasis_intersection_canonical [IsAlgClosed K] (j : Fin 2)
     let a := ρ.boundaryIsoProjectiveLine K hΦ hN (m := m.toAddMonoidHom) hm hprim
     have : a.hom.IsOver S := ρ.isOver_boundaryIsoProjectiveLine_hom K hΦ hN
       (m := m.toAddMonoidHom) hm hprim
-    have := Scheme.Modules.moduleFinite_cohomology_of_isProjectiveOver K
+    have := Scheme.Modules.finite_cohomology_of_isProjectiveOver K
       (InvertibleSheaf.trivial Dρ.subscheme).obj 1
     have hg : Dρ.subscheme.genus K = (projectiveLine K).genus K := by
       simpa only [Scheme.genus_def] using a.hom.finrank_cohomology_trivial_of_isIso K 1
     have h := two_mul_genus_sub_two_eq_intersection_primeDivisorClass K
-      (Φ.rayBoundaryChartPoint (R := K) hΦ ρ)
+      (Φ.rayGenericPoint K ρ)
     dsimp only at h
-    rw [← Φ.rayDivisorIdeal_def K hΦ ρ] at h
+    rw [← Φ.rayIdealSheaf_eq_vanishingIdeal_rayGenericPoint K ρ] at h
     rw [hg, TauCeti.AlgebraicGeometry.projectiveLine.genus_eq_zero] at h
     rw [intersectionBilinForm_apply, rayChartDivisorToPicard_single, one_smul, toMul_ofMul,
       rayBoundarySelfIntersection_def K, toMul_ofMul]
@@ -438,20 +438,20 @@ theorem hirzebruchPicardBasis_intersection_canonical [IsAlgClosed K] (j : Fin 2)
 
 variable [SmoothOfRelativeDimension 2 (Φ.finiteFanScheme K ↘ Spec (.of K))]
 
-local notation "F₁" => Φ.rayBoundaryChartPoint (R := K) hΦ (r 1)
-local notation "F₃" => Φ.rayBoundaryChartPoint (R := K) hΦ (r 3)
+local notation "F₁" => Φ.rayGenericPoint K (r 1)
+local notation "F₃" => Φ.rayGenericPoint K (r 3)
 
 include hc in
 /-- A prime curve has nonnegative degree against the Hirzebruch fiber class. -/
 theorem hirzebruch_fiber_degree_nonneg (p : CodimensionOnePoint X) :
     0 ≤ (C).repr (P p) 1 := by
   classical
-  let := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := K) hΦ
+  let := hΦ.uniqueFactorizationMonoid_stalk K
   have hdim := topologicalKrullDim_eq_of_smoothOfRelativeDimension (X ↘ S) (n := 2)
   rw [← (Φ.hirzebruchPicardBasis_intersection_repr K b e hΦ r hr hc (P p)).1]
   by_cases hp : p = F₁
   · have hne : F₁ ≠ F₃ :=
-      (Φ.rayBoundaryChartPoint_injective (R := K) hΦ).ne (r.injective.ne (by decide))
+      (Fan.rayGenericPoint_injective K).ne (r.injective.ne (by decide))
     rw [hp, hirzebruchPicardBasis_apply_zero_eq_ray_three, rayChartDivisorToPicard_single,
       one_zsmul]
     simpa only [Chow.intersectionBilinForm_apply, toMul_ofMul] using
@@ -465,7 +465,7 @@ include hc in
 theorem disjoint_of_hirzebruch_fiber_degree_eq_zero {p q : CodimensionOnePoint X}
     (hpq : p ≠ q) (hp : (C).repr (P p) 1 = 0) (hq : (C).repr (P q) 1 = 0) :
     Disjoint (closure {(p : X)}) (closure {(q : X)}) := by
-  let := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := K) hΦ
+  let := hΦ.uniqueFactorizationMonoid_stalk K
   have hq' : P q = (C).repr (P q) 0 • C 0 := by
     simpa only [Fin.sum_univ_two, hq, zero_smul, add_zero] using ((C).sum_repr (P q)).symm
   have hz : B (P p) (P q) = 0 := by
@@ -485,7 +485,7 @@ is the distinguished invariant section. -/
 theorem eq_section_of_hirzebruch_fiber_coeff_lt (p : CodimensionOnePoint X)
     (hp : (C).repr (P p) 0 < e * (C).repr (P p) 1) : p = S₀ := by
   classical
-  let := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := K) hΦ
+  let := hΦ.uniqueFactorizationMonoid_stalk K
   have hdim := topologicalKrullDim_eq_of_smoothOfRelativeDimension (X ↘ S) (n := 2)
   by_contra hn
   have hnonneg := Chow.classIntersectionNumber_primeDivisorClass_nonneg_of_ne K hdim.le hn
@@ -508,7 +508,7 @@ include hc in
 /-- A prime curve of fiber degree zero has fiber coefficient at least one. -/
 theorem hirzebruch_fiber_coeff_pos_of_degree_zero (he : 0 ≤ e) (p : CodimensionOnePoint X)
     (hp : (C).repr (P p) 1 = 0) : 1 ≤ (C).repr (P p) 0 := by
-  let := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := K) hΦ
+  let := hΦ.uniqueFactorizationMonoid_stalk K
   have hn := hirzebruch_fiber_coeff_nonneg K b e hΦ r hr hc he p
   by_contra! h
   have hz : (C).repr (P p) 0 = 0 := by omega
@@ -543,11 +543,11 @@ include hc in
 theorem disjoint_of_hirzebruch_section_classes (s t : CodimensionOnePoint X)
     (hne : s ≠ t) (hs : P s = C 1) (ht : P t = e • C 0 + C 1) :
     Disjoint (closure {(s : X)}) (closure {(t : X)}) := by
-  let := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := K) hΦ
+  let := hΦ.uniqueFactorizationMonoid_stalk K
   have hdim := topologicalKrullDim_eq_of_smoothOfRelativeDimension (X ↘ S) (n := 2)
   have hzero : B (P t) (P s) = 0 := by
     rw [hs, (Φ.hirzebruchPicardBasis_intersection_repr K b e hΦ r hr hc _).2, ht, map_add, map_smul]
-    simp only [Finsupp.add_apply, Finsupp.smul_apply, Basis.repr_self]
+    simp only [add_apply, smul_apply, Basis.repr_self]
     simp
   have hpos := Chow.classIntersectionNumber_primeDivisorClass_pos_iff K hdim.le hne.symm
   rw [Chow.intersectionBilinForm_apply, toMul_ofMul, toMul_ofMul] at hzero

@@ -184,8 +184,8 @@ theorem exists_iso_of_matching_toric_models
     let p := a.inv ≫ P.toBase
     let q := a'.inv ≫ Q.toBase
     ∃ f : X ≅ X', f.hom ≫ t = s ∧ E.comap f.hom = D ∧
-      (hΩΦ.boundaryMap K inferInstance hΦ₀ ≫ (model ρ centers(c)).2.boundaryι ≫ p) ≫ f.hom =
-        hΩΨ.boundaryMap K inferInstance hΨ₀ ≫ (model τ centers(c)).2.boundaryι ≫ q ∧
+      (hΩΦ.boundaryMap K ≫ (model ρ centers(c)).2.boundaryι ≫ p) ≫ f.hom =
+        hΩΨ.boundaryMap K ≫ (model τ centers(c)).2.boundaryι ≫ q ∧
       f.hom.toRationalMap.comp (contractedXEvaluation K b τ c hΨ q) =
         contractedXEvaluation K b ρ c hΦ p ∧
       ∀ (L : LineBundleClass X) (L' : LineBundleClass X'),

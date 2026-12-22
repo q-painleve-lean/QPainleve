@@ -60,7 +60,7 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 local notation "fA" => ((A.fan.finiteFanScheme k₀) ↘ S)
 local notation "smooth[" b "]" =>
   (Eq.mp (congrArg (fun m ↦ SmoothOfRelativeDimension m fA) rankTwo[b])
-    (A.fan.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ A.isRegular))
+    (A.isRegular.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀))
 local notation "x" =>
   (LinearEquiv.symm (BlowupTower.picardMarking T hT fA) (Additive.ofMul (pullback g H)))
 local notation "C" => A.fan.hirzebruchPicardBasis k₀ b 0 A.isRegular r hr

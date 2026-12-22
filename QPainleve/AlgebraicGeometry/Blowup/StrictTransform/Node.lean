@@ -15,7 +15,6 @@ import QPainleve.AlgebraicGeometry.Blowup.Descent
 import QPainleve.AlgebraicGeometry.Blowup.Integral
 import QPainleve.AlgebraicGeometry.Blowup.Smooth
 import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Branches.Intersection
-import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Reduced
 import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.TangentCone
 import QPainleve.AlgebraicGeometry.CartierDivisor.Support
 import QPainleve.AlgebraicGeometry.Curves.Node.Discriminant
@@ -23,6 +22,7 @@ import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Intersection
 import QPainleve.AlgebraicGeometry.IdealSheaf.PointOrder
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import TauCeti.AlgebraicGeometry.Blowup.Restriction
+import TauCeti.AlgebraicGeometry.Blowup.StrictTransform.Reduced
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
 import TauCeti.AlgebraicGeometry.Morphisms.Smooth.Regular
 import TauCeti.AlgebraicGeometry.Morphisms.Smooth.RelativeDimension
@@ -159,7 +159,7 @@ theorem isNodeOfReducedBoundary_ker_blowupMap_iff_of_notMem_support
     infer_instance
   have hstrict := isNodeOfReducedBoundary_comap_iff_of_isOpenImmersion
     (I.blowupMap D.subschemeι).ker (I.blowupToBase ≫ s) U.ι w
-  rw [comap_ker_blowupMap_subschemeι_exceptionalCompl I D, ← comap_comp] at hstrict
+  rw [comap_ker_blowupMap_subschemeι_compl_support_eq_comap I D, ← comap_comp] at hstrict
   have htotal := D.isNodeOfReducedBoundary_comap_iff_of_isOpenImmersion
     s (U.ι ≫ I.blowupToBase) w
   have hleft : U.ι w = z := rfl
@@ -202,7 +202,7 @@ theorem IsEffectiveCartier.comap_blowupToBase_eq_radical_mul_exceptional_of_node
       simpa only [horder, ENat.toNat_ofNat] using
         (hD.comap_blowupToBase_eq_pow_mul_ker_blowupMap_of_isClosed hp).trans (mul_comm _ _)
     _ = (D.comap I.blowupToBase).radical * I.comap I.blowupToBase := by
-      rw [I.radical_comap_blowupToBase_eq_ker_blowupMap_subschemeι_mul D hDI, pow_two, mul_assoc]
+      rw [I.radical_comap_blowupToBase_eq_ker_blowupMap_mul D hDI, pow_two, mul_assoc]
 
 /-- At each attachment point over the blown-up node, the first Fitting ideal
 of the differentials of the reduced total transform is the maximal ideal.
@@ -226,7 +226,7 @@ theorem IsEffectiveCartier.fittingIdeal_stalk_reducedTotalTransform_of_node
       have : Smooth (π ≫ X ↘ Spec (.of k)) := SmoothOfRelativeDimension.smooth 2 _
       exact inferInstanceAs (LocallyOfFiniteType (R.subschemeι ≫ (π ≫ X ↘ Spec (.of k))))
     ∀ z : R.subscheme, R.subschemeι z ∈ ((I.blowupMap D.subschemeι).ker ⊔ I.comap π).support →
-      let _ := R.subscheme.essFiniteType_stalk k z
+      let _ := TauCeti.AlgebraicGeometry.essFiniteType_stalk k R.subscheme z
       fittingIdeal (R.subscheme.presheaf.stalk z) Ω[R.subscheme.presheaf.stalk z⁄k] 1 =
         IsLocalRing.maximalIdeal (R.subscheme.presheaf.stalk z) := by
   let q := D.subschemeι p
@@ -251,7 +251,7 @@ theorem IsEffectiveCartier.fittingIdeal_stalk_reducedTotalTransform_of_node
   have hDI : D ≤ I := hI ▸ (D.le_ker_fromSpecResidueField_iff_mem_support hc).mpr
     (D.range_subschemeι.le ⟨p, rfl⟩)
   have hR : (D.comap π).radical = S * E :=
-    I.radical_comap_blowupToBase_eq_ker_blowupMap_subschemeι_mul D hDI
+    I.radical_comap_blowupToBase_eq_ker_blowupMap_mul D hDI
   have hS : S.IsEffectiveCartier :=
     (hD.exists_strictTransform_cartierDivisor (p := q) hc hdim
       (hD.comap_of_isDominant π)).choose
@@ -264,7 +264,7 @@ theorem IsEffectiveCartier.fittingIdeal_stalk_reducedTotalTransform_of_node
       rw [J.over_eq_subschemeι_comp]
       infer_instance
     ∀ z : J.subscheme, J.subschemeι z ∈ (S ⊔ E).support →
-      let _ := J.subscheme.essFiniteType_stalk k z
+      let _ := TauCeti.AlgebraicGeometry.essFiniteType_stalk k J.subscheme z
       fittingIdeal (J.subscheme.presheaf.stalk z) Ω[J.subscheme.presheaf.stalk z⁄k] 1 =
         IsLocalRing.maximalIdeal (J.subscheme.presheaf.stalk z)
   have hfit : F (S * E) := by

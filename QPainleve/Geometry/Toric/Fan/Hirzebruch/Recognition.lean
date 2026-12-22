@@ -60,13 +60,13 @@ private theorem exists_eq_four_ruling_fibers [(Φ.finiteFanScheme k₀).IsProjec
     [SmoothOfRelativeDimension 2 ((Φ.finiteFanScheme k₀) ↘ S)]
     (hzero : D.boundaryComplexity = 0)
     (hK : LineBundleClass.mk hD.toInvertibleSheaf =
-      LineBundleClass.mk (QPainleve.canonicalBundle k₀ X 2)) :
+      LineBundleClass.mk (Scheme.canonicalBundle k₀ X 2)) :
     ∃ a a' c d : S ⟶ L,
       a ≠ a' ∧ c ≠ d ∧
       a ≫ (L ↘ S) = 𝟙 S ∧ a' ≫ (L ↘ S) = 𝟙 S ∧
       c ≫ (L ↘ S) = 𝟙 S ∧ d ≫ (L ↘ S) = 𝟙 S ∧
       D = (a.ker.comap q₀) * (a'.ker.comap q₀) * (c.ker.comap q₁) * (d.ker.comap q₁) := by
-  let := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := k₀) hΦ
+  let := hΦ.uniqueFactorizationMonoid_stalk k₀
   obtain ⟨s, t, hst, hs, ht, hf, hdisj, -⟩ :=
     Φ.exists_boundaryPrimes_of_hirzebruch_boundaryComplexity_zero k₀ b 0 hΦ hc r hr
       le_rfl hD hzero hK
@@ -104,11 +104,11 @@ theorem exists_toric_of_quadric_boundary_complexity_zero (hzero : D.boundaryComp
     let : SmoothOfRelativeDimension 2 (X ↘ S) := by
       rw [finiteFanScheme_over]
       exact ((finrank_eq_card_basis b).trans (Fintype.card_fin 2)) ▸
-        Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+        hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
     LineBundleClass.mk hD.toInvertibleSheaf =
-      LineBundleClass.mk (QPainleve.canonicalBundle k₀ X 2) →
+      LineBundleClass.mk (Scheme.canonicalBundle k₀ X 2) →
     ∃ e : X ≅ X, e.hom ≫ (X ↘ S) = (X ↘ S) ∧
-      (Φ.toricBoundaryIdeal k₀ inferInstance).comap e.hom = D := by
+      (Φ.boundaryIdealSheaf k₀).comap e.hom = D := by
   intro hSmooth hK
   let := hSmooth
   let : ((Φ.finiteFanScheme k₀)).IsProjectiveOver k₀ := isProjectiveOver_quadric k₀ b hΦ hc r hr

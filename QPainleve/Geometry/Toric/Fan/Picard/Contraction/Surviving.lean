@@ -160,8 +160,8 @@ theorem markedExceptionalSpan_eq_of_matching_picard_markings
     rw [← range_marked_pullback_eq_orthogonal k hΦ b s c hT e he,
       ← range_marked_pullback_eq_orthogonal k hΦ b s d hT' e' he']
     exact (hG.range_comp _).symm.trans (congrArg Set.range (funext hPic))
-  rw [← (F).orthogonal_orthogonal_of_isCompl hsymm.isRefl hsep P hc,
-    horth, (F).orthogonal_orthogonal_of_isCompl hsymm.isRefl hsep P' hd]
+  rw [← (F).orthogonal_orthogonal_of_sup_eq_top hsymm.isRefl hsep P hc.sup_eq_top,
+    horth, (F).orthogonal_orthogonal_of_sup_eq_top hsymm.isRefl hsep P' hd.sup_eq_top]
 
 include hT he hD hT' he' hD' in
 /-- Surjective identification of the marked pullbacks of two nodal contractions

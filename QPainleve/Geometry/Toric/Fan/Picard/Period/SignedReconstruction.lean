@@ -40,7 +40,7 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   (c d : Multiplicative (Fin r → ℤ) →* k₀ˣ)
 
 local notation "S" => Spec (CommRingCat.of k₀)
-local notation "Btor" => Scheme.IdealSheafData.subscheme (Φ.toricBoundaryIdeal k₀ h₀)
+local notation "Btor" => Scheme.IdealSheafData.subscheme (Φ.boundaryIdealSheaf k₀)
 local notation "center" a:arg => (fun j : Fin r ↦ a (ofAdd (Pi.single j 1)))
 local notation "M" a:arg => internalBlowupTower k₀ b s (center a)
 local notation "π" a:arg => toBase (WithBoundary.toTower (Sigma.snd (M a)))
@@ -58,13 +58,13 @@ variable {X Y W Z : Scheme} [X.Over (Spec (.of k₀))] [Y.Over (Spec (.of k₀))
 local notation "p" => (Iso.inv e ≫ toBase T)
 local notation "q" => (Iso.inv e' ≫ toBase U)
 
-variable [PrestableFamily ((Φ.toricBoundaryIdeal k₀ h₀).subscheme ↘ Spec (.of k₀))]
+variable [PrestableFamily ((Φ.boundaryIdealSheaf k₀).subscheme ↘ Spec (.of k₀))]
   [PrestableFamily (D.subscheme ↘ Spec (.of k₀))]
   [PrestableFamily (E.subscheme ↘ Spec (.of k₀))]
   {n m : ℕ} [NeZero n] [NeZero m] {α β γ : Type*}
   {a₀ : α → (D.subscheme ↘ Spec (.of k₀)).smoothLocus} {a₁ : β →
     (E.subscheme ↘ Spec (.of k₀)).smoothLocus}
-  {aT : γ → ((Φ.toricBoundaryIdeal k₀ h₀).subscheme ↘ Spec (.of k₀)).smoothLocus}
+  {aT : γ → ((Φ.boundaryIdealSheaf k₀).subscheme ↘ Spec (.of k₀)).smoothLocus}
   (A : NodalCycleNumbering a₀ n) (B : NodalCycleNumbering a₁ n) (C : NodalCycleNumbering aT m)
 
 variable [IsIntegral X] [IsIntegral Y]
@@ -162,10 +162,10 @@ branches. The marked pullbacks determine which rays survive the contractions. -/
 theorem exists_iso_of_signed_boundary_period_of_matching_picard_markings
     (hc : Φ.IsComplete) (u : ZMod m ≃ Φ.Ray)
     (hvertices : ∀ j, (Btor).dualGraphVertexEquiv aT (C.vertex j) =
-      Φ.boundaryNormalizationComponentEquiv k₀ hΦ (u j))
+      Φ.boundaryNormalizationComponentEquiv k₀ (u j))
     (hdet : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1)
     (hnodes : ∀ j, ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ ∧
-      (Φ.toricBoundaryIdeal k₀ h₀).subschemeι ((Btor).dualGraphEdgeEquiv aT (C.edge j)).val =
+      (Φ.boundaryIdealSheaf k₀).subschemeι ((Btor).dualGraphEdgeEquiv aT (C.edge j)).val =
         (Φ.distinguishedSection (R := k₀) σ) (IsLocalRing.closedPoint k₀))
     (hT : IsNodalBoundaryTower D (X ↘ S) (𝟙 X) T)
     (hU : IsNodalBoundaryTower E (Y ↘ S) (𝟙 Y) U)

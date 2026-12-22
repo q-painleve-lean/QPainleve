@@ -38,9 +38,9 @@ theorem localOrder_ker_eq_two_of_fittingIdeal
     [Algebra.FormallyUnramified k (A ⧸ fittingIdeal A Ω[A⁄k] 1)]
     (hfg : (maximalIdeal P).FG) (b : Module.Basis (Fin 2) P Ω[P⁄k])
     (π : P →ₐ[k] A) (hπ : Function.Surjective π)
-    {f : P} (hker : RingHom.ker π = Ideal.span {f})
+    {f : P} (hker : RingHom.ker (π : P →+* A) = Ideal.span {f})
     (hnode : fittingIdeal A Ω[A⁄k] 1 ≠ ⊤) :
-    (RingHom.ker π).localOrder = 2 := by
+    (RingHom.ker (π : P →+* A)).localOrder = 2 := by
   let e := (Ideal.quotientEquivAlgOfEq k hker.symm).trans
     (Ideal.quotientKerAlgEquivOfSurjective hπ)
   have : Algebra.EssFiniteType k (P ⧸ Ideal.span {f}) :=

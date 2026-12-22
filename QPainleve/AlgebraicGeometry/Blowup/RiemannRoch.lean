@@ -13,9 +13,9 @@ public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 import QPainleve.AlgebraicGeometry.Blowup.Exceptional.EulerCharacteristic
 import QPainleve.AlgebraicGeometry.Blowup.Integral
 import QPainleve.AlgebraicGeometry.Blowup.Intersection
-import QPainleve.AlgebraicGeometry.Blowup.Picard
 import QPainleve.AlgebraicGeometry.Blowup.Ramification
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
+import TauCeti.AlgebraicGeometry.Blowup.Picard
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.TensorProduct
 import TauCeti.AlgebraicGeometry.Scheme.Regular.Scheme
 
@@ -66,15 +66,16 @@ theorem eulerCharBelow_eq_riemannRoch_pointBlowup_iff (hp : IsClosed ({p} : Set 
     letI : Scheme.Over Y (Spec (.of k)) := ⟨π ≫ X ↘ Spec (.of k)⟩
     letI : SmoothOfRelativeDimension 2 (Y ↘ Spec (.of k)) :=
       smoothOfRelativeDimension_blowup_closed_point (X ↘ Spec (.of k)) hp
-    rr[Y, twist[a, m], mk (canonicalBundle k Y 2)] ↔ rr[X, a, mk (canonicalBundle k X 2)] := by
+    rr[Y, twist[a, m], mk (Scheme.canonicalBundle k Y 2)] ↔
+      rr[X, a, mk (Scheme.canonicalBundle k X 2)] := by
   let : Scheme.Over Y (Spec (.of k)) := ⟨π ≫ X ↘ Spec (.of k)⟩
   have : Scheme.Hom.IsOver π (Spec (.of k)) := ⟨rfl⟩
   have : SmoothOfRelativeDimension 2 (Y ↘ Spec (.of k)) :=
     smoothOfRelativeDimension_blowup_closed_point (X ↘ Spec (.of k)) hp
   have : Smooth (Y ↘ Spec (.of k)) := SmoothOfRelativeDimension.smooth 2 _
   have : IsIntegral Y := isIntegral_blowup_closed_point (X ↘ Spec (.of k)) hp
-  let K := mk (canonicalBundle k X 2)
-  have hK : mk (canonicalBundle k Y 2) = twist[K, 1] := by
+  let K := mk (Scheme.canonicalBundle k X 2)
+  have hK : mk (Scheme.canonicalBundle k Y 2) = twist[K, 1] := by
     have hram := ramificationIdealSheaf_blowup_of_smoothSurface k hp
     have hcart : (ramificationIdealSheaf k π).IsEffectiveCartier :=
       hram ▸ (Iₚ).isEffectiveCartier_comap_blowupToBase
@@ -100,8 +101,8 @@ theorem forall_eulerCharBelow_eq_riemannRoch_pointBlowup_iff (hp : IsClosed ({p}
     letI : Scheme.Over Y (Spec (.of k)) := ⟨π ≫ X ↘ Spec (.of k)⟩
     letI : SmoothOfRelativeDimension 2 (Y ↘ Spec (.of k)) :=
       smoothOfRelativeDimension_blowup_closed_point (X ↘ Spec (.of k)) hp
-    (∀ a : LineBundleClass Y, rr[Y, a, mk (canonicalBundle k Y 2)]) ↔
-      ∀ a : LineBundleClass X, rr[X, a, mk (canonicalBundle k X 2)] := by
+    (∀ a : LineBundleClass Y, rr[Y, a, mk (Scheme.canonicalBundle k Y 2)]) ↔
+      ∀ a : LineBundleClass X, rr[X, a, mk (Scheme.canonicalBundle k X 2)] := by
   let : Scheme.Over Y (Spec (.of k)) := ⟨π ≫ X ↘ Spec (.of k)⟩
   have : SmoothOfRelativeDimension 2 (Y ↘ Spec (.of k)) :=
     smoothOfRelativeDimension_blowup_closed_point (X ↘ Spec (.of k)) hp

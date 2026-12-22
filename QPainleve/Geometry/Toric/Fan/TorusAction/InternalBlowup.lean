@@ -41,7 +41,7 @@ variable (K : Type u) [Field K] {N : Type u} {V : Type*}
   {i : N →+ V} {Φ : Fan i} [h₀ : Nonempty Φ.cones]
 
 local notation "Chars" => (Multiplicative (N →+ ℤ) →* Kˣ)
-local notation "boundary" => Φ.toricBoundaryIdeal K h₀
+local notation "boundary" => Φ.boundaryIdealSheaf K
 
 variable {n : ℕ} (b : Module.Basis (Fin 2) ℤ N) (s : Fin n → Φ.Ray)
 
@@ -97,6 +97,7 @@ theorem boundaryι_comp_of_isLift_internalBlowupTower_torusTranslation (χ : Cha
   intro g hg
   exact (hg.alongBoundary (boundaryTranslation K χ) (boundaryTranslation_hom_subschemeι K χ).symm).2
 
+omit h₀ in
 /-- A translating lift of ordered internal blowups is an isomorphism over the coefficient field. -/
 theorem hom_comp_internalBlowupTower_structureMap_of_isLift_torusTranslation (χ : Chars)
     {g : Y c ≅ Y d} (hg : IsLift (Φ.torusTranslationIso K χ) (T c) (T d) g) :
@@ -109,7 +110,7 @@ theorem hom_comp_internalBlowupTower_structureMap_of_isLift_torusTranslation (χ
 
 /-- The pullback by a translating lift sends each marked class to the class with
 the same toric and total exceptional coordinates. -/
-theorem pullback_internalBlowupPicardMarking_of_isLift_torusTranslation [PerfectField K]
+theorem pullback_internalBlowupPicardMarking_of_isLift_torusTranslation
     (hΦ : Φ.IsRegular) (χ : Chars)
     {g : Y c ≅ Y d} (hg : IsLift (Φ.torusTranslationIso K χ) (T c) (T d) g)
     (a : Additive (LineBundleClass (Φ.finiteFanScheme K)) × (Fin n → ℤ)) :
@@ -121,7 +122,7 @@ theorem pullback_internalBlowupPicardMarking_of_isLift_torusTranslation [Perfect
 
 /-- Two ordered center tuples admit a translating lift exactly when they define
 the same character on the integral charge kernel. -/
-theorem exists_translation_lift_internalBlowupTower_iff [RootableBy Kˣ ℕ] :
+theorem exists_translation_lift_internalBlowupTower_iff [IsRootableBy Kˣ ℕ] :
     (∃ (χ : Chars) (g : Y c ≅ Y d),
       IsLift (Φ.torusTranslationIso K χ) (T c) (T d) g) ↔
       ∀ x ∈ (rayChargeMap s).ker, (∏ j, c j ^ x j) = ∏ j, d j ^ x j := by
@@ -160,7 +161,7 @@ end
 /-- A translation with the prescribed effect on the parameters lifts uniquely through the
 ordered internal blowups. The lift matches the strict-transform boundary embeddings and
 fixes both coordinates of the Picard markings. -/
-theorem exists_unique_internal_blowup_torus_translation [PerfectField K] (hΦ : Φ.IsRegular)
+theorem exists_unique_internal_blowup_torus_translation (hΦ : Φ.IsRegular)
     (χ : Chars) (c d : Fin n → Kˣ) (hd : ∀ i, d i = c i / χ (ofAdd (m i))) :
     ∃! g : Y c ≅ Y d, IsLift (Φ.torusTranslationIso K χ) (T c) (T d) g ∧
       ι c ≫ g.hom = (boundaryTranslation K χ).hom ≫ ι d ∧
@@ -176,7 +177,7 @@ theorem exists_unique_internal_blowup_torus_translation [PerfectField K] (hΦ : 
 models. The lift acts by the inverse translating character on the center parameters, and
 its pullback preserves both Picard coordinates. -/
 theorem exists_internalBlowup_torusTranslation_of_eq_on_chargeKernel
-    [PerfectField K] [RootableBy Kˣ ℕ] (hΦ : Φ.IsRegular)
+    [IsRootableBy Kˣ ℕ] (hΦ : Φ.IsRegular)
     (c d : Multiplicative (Fin n → ℤ) →* Kˣ)
     (h : ∀ a ∈ (rayChargeMap s).ker, c (ofAdd a) = d (ofAdd a)) :
     let c' (i : Fin n) := c (ofAdd (Pi.single i 1))
@@ -194,7 +195,7 @@ theorem exists_internalBlowup_torusTranslation_of_eq_on_chargeKernel
       c (ofAdd (Pi.single i 1)) / χ (ofAdd (m i)) := by
     have hi := DFunLike.congr_fun hz (ofAdd (Pi.single i 1))
     have he : e ((s i).primitiveGenerator) = m i := rfl
-    simp only [MonoidHom.mul_apply, MonoidHom.comp_apply, AddMonoidHom.coe_toMultiplicative,
+    simp only [mul_apply, MonoidHom.comp_apply, AddMonoidHom.coe_toMultiplicative,
       Function.comp_apply, toAdd_ofAdd, LinearMap.toAddMonoidHom_coe, rayChargeMap_single] at hi
     simpa [χ, ← he, div_eq_mul_inv] using hi.symm
   exact ⟨χ, hd, exists_unique_internal_blowup_torus_translation K b s hΦ χ _ _ hd⟩

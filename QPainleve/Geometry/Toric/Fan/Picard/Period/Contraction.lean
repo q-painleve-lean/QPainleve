@@ -42,7 +42,7 @@ local notation "overBase[" coeff "," X "]" => (X ↘ Spec (CommRingCat.of coeff)
 local notation "R(" D ", " T ")" => radical (comap D (toBase T))
 local notation "f(" D ", " T ")" =>
   subschemeMap (R(D, T)) D (toBase T) (le_map_iff_comap_le.mpr (le_radical _))
-local notation "I[" Φ ", " hc "]" => Fan.toricBoundaryIdeal k₀ Φ (IsComplete.nonempty_cones hc)
+local notation "I[" Φ "]" => Fan.boundaryIdealSheaf Φ k₀
 local notation "prime[" D ", " A ", " h ", " j "]" =>
   Additive.ofMul
     (primeDivisorClass (boundaryPrimeEmbedding D (NodalCycleNumbering.boundaryPrimeEquiv A h j)))
@@ -111,7 +111,7 @@ private theorem exists_internalModel_picardPullback
       (internalBlowupTower k₀ b rays c).2.toTower.toBase ≫ (Φ.finiteFanSchemeToSpec k₀)) :
     let M := internalBlowupTower k₀ b rays c
     let : M.1.Over S := ⟨M.2.toTower.toBase ≫ overBase[k₀,(Φ.finiteFanScheme k₀)]⟩
-    let : M.1.IsProjectiveOver k₀ := M.2.toTower.isProjectiveOver k₀
+    let : M.1.IsProjectiveOver k₀ := M.2.toTower.isProjectiveOver k₀ (h := ⟨rfl⟩)
     let : IsIntegral M.1 := isIntegral_internalBlowupTower k₀ b rays c hΦ
     let : SmoothOfRelativeDimension 2 overBase[k₀,M.1] :=
       smoothOfRelativeDimension_internalBlowupTower k₀ b rays c hΦ
@@ -168,7 +168,7 @@ theorem exists_iso_of_signed_boundary_period_of_toric_contractions
     (d : W ≅ U) (d' : Z ≅ U') (u : P ≅ (Φ.finiteFanScheme k₀)) (u' : Q ≅ (Ψ.finiteFanScheme k₀))
     (hu : u.hom ≫ (Φ.finiteFanSchemeToSpec k₀) = overBase[k₀,P])
     (hu' : u'.hom ≫ (Ψ.finiteFanSchemeToSpec k₀) = overBase[k₀,Q])
-    (huB : I[Φ, hc].comap u.hom = E₀) (huB' : I[Ψ, hc'].comap u'.hom = E₁)
+    (huB : I[Φ].comap u.hom = E₀) (huB' : I[Ψ].comap u'.hom = E₁)
     (hd : (d.hom ≫ L.toBase).IsOver S) (hd' : (d'.hom ≫ L'.toBase).IsOver S)
     (v : (R(D, T)).subscheme ≅ E₀.subscheme) (v' : (R(E, T')).subscheme ≅ E₁.subscheme)
     (hv : v.hom ≫ E₀.subschemeι = (R(D, T)).subschemeι ≫ d.hom ≫ L.toBase)
@@ -240,7 +240,7 @@ theorem exists_iso_of_signed_boundary_period_of_toric_contractions
   let : SmoothOfRelativeDimension 2 overBase[k₀,(Φ.finiteFanScheme k₀)] := by
     rw [finiteFanScheme_over]
     exact ((Module.finrank_eq_card_basis b₀).trans (Fintype.card_fin 2)) ▸
-      Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+      hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
   obtain ⟨G₀, hG₀⟩ := exists_internalModel_picardPullback k₀ hΦ b₀ r₀ _ e he
   obtain ⟨G₁, hG₁⟩ := exists_internalModel_picardPullback k₀ hΨ b₁ r₁ _ e' he'
   let Gmodel := G₁.symm.trans (Gaux.trans G₀)
@@ -290,8 +290,8 @@ theorem exists_iso_of_signed_boundary_period_of_toric_contractions
   let := hperf e.symm (by simpa only [Iso.symm_inv] using hp₀)
   exact exists_iso_of_signed_boundary_period_of_toric_presentations k₀ hΦ hΨ b₀ b₁ r₀ r₁ χ χ' C₀ C₁
     (fun k ↦ ⟨hpos' k, by obtain ⟨σ, h₁, h₂, -⟩ := hnodes' k; exact ⟨σ.val, h₁, h₂⟩⟩)
-    (fun k ↦ (Φ.boundaryNormalizationComponentEquiv_rayEquivOfNodalCycleNumbering k₀ hΦ C₀ k).symm)
-    (fun k ↦ (Ψ.boundaryNormalizationComponentEquiv_rayEquivOfNodalCycleNumbering k₀ hΨ C₁ k).symm)
+    (fun k ↦ (Φ.boundaryNormalizationComponentEquiv_rayEquivOfNodalCycleNumbering k₀ C₀ k).symm)
+    (fun k ↦ (Ψ.boundaryNormalizationComponentEquiv_rayEquivOfNodalCycleNumbering k₀ C₁ k).symm)
     e.symm e'.symm A A' hc hc' hpos
     (fun k ↦ by obtain ⟨σ, h₁, h₂, hn⟩ := hnodes k; exact ⟨σ.val, h₁, h₂, hn⟩) hT hT'
     (by simpa only [Iso.symm_inv, Category.assoc, finiteFanScheme_over] using hp₀)

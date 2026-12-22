@@ -122,7 +122,7 @@ theorem hull_neg_primitiveGenerator_liftRay_mem
     (h : hull ℝ {i (-ρ.primitiveGenerator)} ∈ Φ.cones) :
     hull ℝ {i (-(σ).primitiveGenerator)} ∈ Ω.cones := by
   simpa only [primitiveGenerator_liftRay, Ray.ofPrimitiveGenerator_toCone] using
-    H.ray_mem (Ray.ofPrimitiveGenerator ρ.isPrimitiveGenerator.isPrimitive.neg h)
+    H.ray_mem_cones (Ray.ofPrimitiveGenerator ρ.isPrimitiveGenerator.isPrimitive.neg h)
 
 local notation "hOpp'" => H.hull_neg_primitiveGenerator_liftRay_mem ρ hOpp
 local notation "rankTwo" => Eq.trans (Module.finrank_eq_card_basis b) (Fintype.card_fin 2)
@@ -148,7 +148,7 @@ private theorem liftRayCenter_mem_range_of_resolves (r : Z ⟶ X[M[Φ,ρ,hOpp]])
     letI : Nonempty Ω.cones := ⟨(σ).toCone⟩
     letI : Nonempty Φ.cones := ⟨ρ.toCone⟩
     letI : SmoothOfRelativeDimension 2 s[Ω] :=
-      rankTwo ▸ Ω.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΩ
+      rankTwo ▸ hΩ.smoothOfRelativeDimension_finiteFanSchemeToSpec K
     letI : IsIntegral Z := hT.isIntegral s[Ω]
     letI : IsModification T.toBase := hT.isModification_of_smoothOfRelativeDimension_two s[Ω]
     (T.toBase ≫ π[H]).toRationalMap.comp μ[Φ,ρ,hOpp] = r.toRationalMap →
@@ -156,12 +156,12 @@ private theorem liftRayCenter_mem_range_of_resolves (r : Z ⟶ X[M[Φ,ρ,hOpp]])
   let : Nonempty Ω.cones := ⟨(σ).toCone⟩
   let : Nonempty Φ.cones := ⟨ρ.toCone⟩
   let : SmoothOfRelativeDimension 2 s[Ω] :=
-    rankTwo ▸ Ω.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΩ
+    rankTwo ▸ hΩ.smoothOfRelativeDimension_finiteFanSchemeToSpec K
   let := hT.isIntegral s[Ω]
   let := hT.isModification_of_smoothOfRelativeDimension_two s[Ω]
   have : Surjective T.toBase := inferInstance
   obtain ⟨_, _, U, e, _, he, -⟩ :=
-    H.exists_toric_subdivision_blowup_tower K hΦ hΩ inferInstance rankTwo
+    H.exists_toric_subdivision_blowup_tower K hΦ hΩ rankTwo
   have : IsProper U.toBase := U.isProper_toBase
   have : IsProper (π[H]) := he ▸ inferInstanceAs (IsProper (e.hom ≫ U.toBase))
   have hloc : p[ρ] ∈ (π[H]).isoLocus := H.range_binomialCenter_subset_isoLocus K ρ rankTwo
@@ -191,7 +191,7 @@ theorem existsUnique_mutation_resolution (r : Z ⟶ X[M[Φ,ρ,hOpp]]) :
     letI : Nonempty Ω.cones := ⟨(σ).toCone⟩
     letI : Nonempty Φ.cones := ⟨ρ.toCone⟩
     letI : SmoothOfRelativeDimension 2 s[Ω] :=
-      rankTwo ▸ Ω.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΩ
+      rankTwo ▸ hΩ.smoothOfRelativeDimension_finiteFanSchemeToSpec K
     letI : IsIntegral Z := hT.isIntegral s[Ω]
     letI : IsModification T.toBase := hT.isModification_of_smoothOfRelativeDimension_two s[Ω]
     (T.toBase ≫ π[H]).toRationalMap.comp μ[Φ,ρ,hOpp] = r.toRationalMap →
@@ -202,7 +202,7 @@ theorem existsUnique_mutation_resolution (r : Z ⟶ X[M[Φ,ρ,hOpp]]) :
   let : Nonempty (M[Φ,ρ,hOpp]).cones := ⟨Φ.mutationFanConeEquiv b _ _ hOpp ρ.toCone⟩
   let : Nonempty (M[Ω,σ,hOpp']).cones := ⟨Ω.mutationFanConeEquiv b _ _ hOpp' (σ).toCone⟩
   let : SmoothOfRelativeDimension 2 s[Ω] :=
-    rankTwo ▸ Ω.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΩ
+    rankTwo ▸ hΩ.smoothOfRelativeDimension_finiteFanSchemeToSpec K
   let := hT.isIntegral s[Ω]
   let := hT.isModification_of_smoothOfRelativeDimension_two s[Ω]
   intro hr

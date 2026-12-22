@@ -8,7 +8,7 @@ module
 public import QPainleve.Geometry.Toric.Fan.Boundary.Refinement
 
 import QPainleve.Geometry.Toric.Fan.Boundary.CycleAction
-import QPainleve.Geometry.Toric.Fan.Boundary.Node
+import QPainleve.Geometry.Toric.BaseChange.Boundary.Node.Basic
 import QPainleve.Geometry.Toric.Fan.Boundary.Period
 import QPainleve.Geometry.Toric.Fan.CyclicOrder.Basic
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Pullback
@@ -38,20 +38,20 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {Φ Ψ : Fan i} [hΦ₀ : Nonempty Φ.cones] [hΨ₀ : Nonempty Ψ.cones]
 
 local notation "S" => Spec (CommRingCat.of K)
-local notation "D[" Φ "]" => Fan.toricBoundaryIdeal K Φ inferInstance
+local notation "D[" Φ "]" => Fan.boundaryIdealSheaf Φ K
 local notation "C[" Φ "]" => Scheme.IdealSheafData.subscheme D[Φ]
 local notation "ν[" X "]" => Scheme.IdealSheafData.blowupToBase (Scheme.singularLocus K X)
 local notation "P[" X "]" => MonoidHom.ker (LineBundleClass.pullbackHom ν[X])
 
 variable (b : Basis (Fin 2) ℤ N) (h : Ψ.IsSubdivision Φ)
 
-local notation "β" => h.boundaryMap K hΨ₀ hΦ₀
+local notation "β" => h.boundaryMap K
 local notation "rankTwo" => (Eq.trans (Module.finrank_eq_card_basis b) (Fintype.card_fin 2))
 
 section Numberings
 
-variable [PrestableFamily ((Φ.toricBoundaryIdeal K hΦ₀).subscheme ↘ Spec (.of K))]
-  {γ δ : Type*} {p : γ → ((Φ.toricBoundaryIdeal K hΦ₀).subscheme ↘ Spec (.of K)).smoothLocus}
+variable [PrestableFamily ((Φ.boundaryIdealSheaf K).subscheme ↘ Spec (.of K))]
+  {γ δ : Type*} {p : γ → ((Φ.boundaryIdealSheaf K).subscheme ↘ Spec (.of K)).smoothLocus}
   {n : ℕ} [NeZero n]
 
 local instance (X : Scheme) [X.Over S] : (Iso.refl X).hom.IsOver S := by
@@ -60,12 +60,12 @@ local instance (X : Scheme) [X.Over S] : (Iso.refl X).hom.IsOver S := by
 
 /-- The identity preserves orientation between any two determinant-positive
 numberings of the same toric boundary, even when their initial rays differ. -/
-theorem cycleOrientationSign_refl_of_positive_numberings
-    (hΦ : Φ.IsRegular) {γ' : Type*} {p' : γ' → (C[Φ] ↘ S).smoothLocus}
+theorem cycleOrientationSign_refl_of_positive_numberings {γ' : Type*}
+    {p' : γ' → (C[Φ] ↘ S).smoothLocus}
     (A : NodalCycleNumbering p n) (A' : NodalCycleNumbering p' n)
     (r r' : ZMod n ≃ Φ.Ray)
-    (hA : ∀ j, A.component j = Φ.boundaryNormalizationComponentEquiv K hΦ (r j))
-    (hA' : ∀ j, A'.component j = Φ.boundaryNormalizationComponentEquiv K hΦ (r' j))
+    (hA : ∀ j, A.component j = Φ.boundaryNormalizationComponentEquiv K (r j))
+    (hA' : ∀ j, A'.component j = Φ.boundaryNormalizationComponentEquiv K (r' j))
     (hpos : ∀ j, b.detDualEquiv (r j).primitiveGenerator (r (j + 1)).primitiveGenerator = 1)
     (hpos' : ∀ j, b.detDualEquiv (r' j).primitiveGenerator (r' (j + 1)).primitiveGenerator = 1) :
     cycleOrientationSign ((Iso.refl C[Φ]).boundaryCycleAction A A') = 1 := by
@@ -75,10 +75,11 @@ theorem cycleOrientationSign_refl_of_positive_numberings
     rw [FanEquiv.boundaryIso_hom_subschemeι, FanEquiv.toFanHom_refl, FanHom.finiteFanSchemeHom_id,
       Iso.refl_hom, Category.comp_id, Category.id_comp]
   simpa only [hrefl, Bool.false_eq_true, ↓reduceIte] using
-    (FanEquiv.refl Φ).cycleOrientationSign_boundaryIso K hΦ hΦ A A' hA hA' b b hpos hpos'
+    (FanEquiv.refl Φ).cycleOrientationSign_boundaryIso K A A' hA hA' b b hpos hpos'
       false (fun _ _ ↦ by simp only [FanEquiv.refl_latticeEquiv, AddEquiv.refl_apply,
         Bool.false_eq_true, ↓reduceIte])
 
+omit hΦ₀ hΨ₀ in
 private theorem preserves_orientation_of_centerRatio
     [PrestableFamily (C[Ψ] ↘ S)] [(β).IsOver S]
     {q : δ → (C[Ψ] ↘ S).smoothLocus} {l : ℕ} [NeZero l]
@@ -107,11 +108,12 @@ private theorem preserves_orientation_of_centerRatio
 
 variable (hΦ : Φ.IsRegular) (hΨ : Ψ.IsRegular) (hc : Φ.IsComplete)
   (A : NodalCycleNumbering p n) (r : ZMod n ≃ Φ.Ray)
-  (hA : ∀ j, A.component j = Φ.boundaryNormalizationComponentEquiv K hΦ (r j))
+  (hA : ∀ j, A.component j = Φ.boundaryNormalizationComponentEquiv K (r j))
   (hr : ∀ j, b.detDualEquiv (r j).primitiveGenerator (r (j + 1)).primitiveGenerator = 1 ∧
     ∃ σ : Φ.cones, (r j).toCone ≤ σ ∧ (r (j + 1)).toCone ≤ σ)
 
-omit [IsAlgClosed K] [PrestableFamily ((Φ.toricBoundaryIdeal K hΦ₀).subscheme ↘ Spec (.of K))] in
+omit hΦ₀ hΨ₀ [IsAlgClosed K] [PrestableFamily ((Φ.boundaryIdealSheaf K).subscheme ↘ Spec (.of K))]
+in
 private theorem pullback_centerRatio (ρ : Φ.Ray) (c d : Kˣ) :
     LineBundleClass.pullback β
       (LineBundleClass.mk (ρ.internalCenter K b c).property.toInvertibleSheaf /
@@ -128,7 +130,8 @@ private theorem pullback_centerRatio (ρ : Φ.Ray) (c d : Kˣ) :
   rw [← LineBundleClass.pullbackHom_apply, map_div, LineBundleClass.pullbackHom_apply,
     LineBundleClass.pullbackHom_apply, hp, hp]
 
-include hc hA hr in
+omit hΨ₀ in
+include hΦ hΨ hc hA hr in
 /-- The determinant-positive numbering of a regular toric refinement extends the
 given positive numbering on the old boundary in the sense of ordered conductor
 branches. It starts at the lift of any specified old ray. -/
@@ -138,19 +141,19 @@ theorem IsSubdivision.exists_positive_boundary_subdivision_numbering (ρ : Φ.Ra
       ∀ q : δ → (C[Ψ] ↘ S).smoothLocus,
         ∃ (U : NodalCycleNumbering q l) (v : ZMod l ≃ Ψ.Ray),
           (β).IsOrientedCycleSubdivision U A ∧ v 0 = h.liftRay ρ ∧
-          (∀ j, U.component j = Ψ.boundaryNormalizationComponentEquiv K hΨ (v j)) ∧
+          (∀ j, U.component j = Ψ.boundaryNormalizationComponentEquiv K (v j)) ∧
           ∀ j, b.detDualEquiv (v j).primitiveGenerator (v (j + 1)).primitiveGenerator = 1 ∧
             ∃ σ : Ψ.cones, (v j).toCone ≤ σ ∧ (v (j + 1)).toCone ≤ σ := by
   obtain ⟨edge, order, vertex, hw, hwA, hperiod⟩ :=
     Φ.exists_toric_boundary_period_of_cyclicRayNumbering K hΦ b hc p r hr
   let A' : NodalCycleNumbering p n := ⟨vertex, edge, order, hw⟩
-  have hsign := cycleOrientationSign_refl_of_positive_numberings K b hΦ A' A r r
+  have hsign := cycleOrientationSign_refl_of_positive_numberings K b A' A r r
     (by simpa only [NodalCycleNumbering.component_apply, A'] using hwA) hA
     (fun j ↦ (hr j).1) (fun j ↦ (hr j).1)
   have hAA' : (𝟙 C[Φ] : C[Φ] ⟶ C[Φ]).IsOrientedCycleSubdivision A' A :=
     (Iso.refl C[Φ]).isOrientedCycleSubdivision_of_cycleOrientationSign_eq_one A' A hsign
   obtain ⟨hpre, m, hm, hW⟩ := h.exists_isOrientedCycleSubdivision_boundaryMap K
-    (δ := δ) A' hΦ hΨ (Φ.isEffectiveCartier_boundaryIdeal K hΦ hc rankTwo) rankTwo
+    (δ := δ) A' hΦ hΨ (Φ.isEffectiveCartier_boundaryIdealSheaf K hΦ) rankTwo
   let : PrestableFamily (C[Ψ] ↘ S) := hpre
   let : Nonempty Ψ.Ray := ⟨h.liftRay ρ⟩
   let : NeZero (Nat.card Ψ.Ray) := ⟨Nat.card_pos.ne'⟩
@@ -164,7 +167,7 @@ theorem IsSubdivision.exists_positive_boundary_subdivision_numbering (ρ : Φ.Ra
   have hlen := (Iso.refl C[Ψ]).nodalCycleNumbering_length_eq W U
   subst m
   have : (β).IsOver S := ⟨by
-    rw [over_eq_subschemeι_comp, reassoc_of% (h.boundaryMap_comp_subschemeι K hΨ₀ hΦ₀),
+    rw [over_eq_subschemeι_comp, reassoc_of% (h.boundaryMap_comp_subschemeι K),
       finiteFanScheme_over, FanHom.finiteFanSchemeHom_comp_finiteFanSchemeToSpec,
       ← finiteFanScheme_over, ← over_eq_subschemeι_comp]⟩
   classical

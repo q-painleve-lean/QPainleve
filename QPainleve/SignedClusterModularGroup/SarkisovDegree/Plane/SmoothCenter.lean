@@ -19,7 +19,6 @@ import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus
 import TauCeti.AlgebraicGeometry.Blowup.Restriction
 
-
 /-!
 # The Sarkisov link at a smooth plane boundary center
 
@@ -189,30 +188,30 @@ local notation "C'[" d' "," hd' "]" => Fan.hirzebruchPicardBasis k₀ d' 0 regΨ
 
 include hp₀ in
 omit [IsAlgClosed k₀] in
-private theorem edge_point_ne_vertex (hE : (J[p₀]).comap π = (Φ).rayDivisorIdeal k₀ regΦ (r 0))
+private theorem edge_point_ne_vertex (hE : (J[p₀]).comap π = (Φ).rayIdealSheaf k₀ (r 0))
     : π u ≠ p₀ := by
   intro heq
   have hm : u ∈ ((J[p₀]).comap π).support := by
     rw [← SetLike.mem_coe, support_comap, Closeds.coe_preimage, Set.mem_preimage, heq,
       Scheme.support_ker_fromSpecResidueField_of_isClosed hp₀]
     exact Set.mem_singleton _
-  rw [hE, ← SetLike.mem_coe, ← (Φ.rayDivisorIdeal k₀ regΦ (r 0)).range_subschemeι] at hm
+  rw [hE, ← SetLike.mem_coe, ← (Φ.rayIdealSheaf k₀ (r 0)).range_subschemeι] at hm
   obtain ⟨y, hy⟩ := hm
   let : Nonempty Φ.cones := ⟨(r 0).toCone⟩
-  let B := Φ.toricBoundaryIdeal k₀ (inferInstance : Nonempty Φ.cones)
+  let B := Φ.boundaryIdealSheaf k₀
   let m := LinearMap.toAddMonoidHom (Basis.detDualEquiv b v)
   have hm : m v = 0 := b.detDualEquiv_self v
   have hs : Function.Surjective m := Fan.Ray.surjective_detCharacter ρ b
   let z₀ := (ρ).binomialCenterOnBoundary k₀ (m := m) rankTwo hm hs c
   let z := z₀ (IsLocalRing.closedPoint k₀)
-  have h : (r 0).boundaryComponentι k₀ regΦ y = z := by
+  have h : (r 0).rayDivisorToBoundary k₀ y = z := by
     apply B.subschemeι.isClosedEmbedding.injective
     have hz : B.subschemeι z = u := by
       exact (Scheme.Hom.comp_apply z₀ B.subschemeι (IsLocalRing.closedPoint k₀)).symm.trans
         (congrArg (fun f : S ⟶ X[k₀,Φ] ↦ f (IsLocalRing.closedPoint k₀))
           ((ρ).binomialCenterOnBoundary_comp_subschemeι k₀ (m := m) rankTwo hm hs c))
-    rw [hz, ← Scheme.Hom.comp_apply, Fan.Ray.boundaryComponentι_subschemeι, hy]
-  have hray := ((ρ).binomialCenterOnBoundary_mem_range_boundaryComponentι_iff k₀ regΦ rankTwo
+    rw [hz, ← Scheme.Hom.comp_apply, Fan.Ray.rayDivisorToBoundary_subschemeι, hy]
+  have hray := ((ρ).binomialCenterOnBoundary_mem_range_rayDivisorToBoundary_iff k₀ rankTwo
     (b.detDualEquiv_self v) (Fan.Ray.surjective_detCharacter ρ b) c (r 0)).mp ⟨y, h⟩
   exact (by decide : (2 : Fin 4) ≠ 0) (r.injective hray)
 
@@ -248,7 +247,7 @@ The final quadric resolution carries the given resolving map and has strictly
 smaller Sarkisov bidegree. The projection to the prepared Hirzebruch surface
 is also identified with a closed-point tower. -/
 theorem exists_sarkisov_decrease_of_plane_edge
-    (hπ : π ≫ fP = f[Φ]) (hE : (J[p₀]).comap π = Φ.rayDivisorIdeal k₀ regΦ (r 0))
+    (hπ : π ≫ fP = f[Φ]) (hE : (J[p₀]).comap π = Φ.rayIdealSheaf k₀ (r 0))
     (hj : hT.baseCenter j = π u)
     (hfirst : ∀ l < j, hT.baseCenter l ≠ hT.baseCenter j)
     (hhigh : let w := mark[T,hT,g]; degree w.1 < 3 * (-w.2 j)) :
@@ -256,7 +255,7 @@ theorem exists_sarkisov_decrease_of_plane_edge
     let : Nonempty (Ψ).cones := (hcΨ).nonempty_cones
     let : SmoothOfRelativeDimension 2 f[Ψ] :=
       Eq.mp (congrArg (fun n ↦ SmoothOfRelativeDimension n f[Ψ]) rankTwo)
-        ((Ψ).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ regΨ)
+        ((regΨ).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀)
     ∃ (A : Scheme) (q : A ⟶ Y) (k : ℕ) (R : BlowupTower X[k₀,Φ] k A)
       (_ : IsClosedPointTower X[k₀,Φ] R)
       (d' : Basis (Fin 2) ℤ N)
@@ -286,9 +285,9 @@ theorem exists_sarkisov_decrease_of_plane_edge
   let : Nonempty (Ψ).cones := (hcΨ).nonempty_cones
   let : SmoothOfRelativeDimension 2 f[Ψ] :=
     Eq.mp (congrArg (fun n ↦ SmoothOfRelativeDimension n f[Ψ]) rankTwo)
-      ((Ψ).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ regΨ)
+      ((regΨ).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀)
   have hpos := (hT.plane_degree_eq_one_or_exists_high_baseCenter g hg hbir).1
-  have hne := edge_point_ne_vertex k₀ regΦ b r c hp₀ e₀ hE
+  have hne := edge_point_ne_vertex k₀ b r c hp₀ e₀ hE
   have hloc := edge_point_mem_isoLocus k₀ b r c hp₀ e₀ hne
   obtain ⟨m, A, L, hL, hB, q, j', hqIso, hqBlowup, hbase, hbir', hcenter, hfirst', hw, hj', hsum⟩ :=
     exists_plane_edge_preparation k₀ hT j g hbir hp₀ (hj.trans_ne hne) hfirst
@@ -310,7 +309,7 @@ theorem exists_sarkisov_decrease_of_plane_edge
     rw [← hproj, h, hj]
   let : SmoothOfRelativeDimension 2 f[Φ] :=
     Eq.mp (congrArg (fun n ↦ SmoothOfRelativeDimension n f[Φ]) rankTwo)
-      ((Φ).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ regΦ)
+      (regΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀)
   let : Smooth f[Φ] := SmoothOfRelativeDimension.smooth 2 _
   let : IsNoetherian X[k₀,Φ] := isNoetherian_of_finiteType f[Φ]
   let : (J[p₀]).blowup.Over S := ⟨(J[p₀]).blowupToBase ≫ fP⟩

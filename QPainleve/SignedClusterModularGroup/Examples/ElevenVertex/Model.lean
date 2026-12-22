@@ -87,7 +87,7 @@ theorem rayChargeMap_planeCenterRay : Fan.rayChargeMap planeCenterRay = chargeMa
 
 /-- The internal blowups of the plane in seed-label order, with the strict boundary. -/
 abbrev planeBlowup (c : Fin 11 → k₀ˣ) :
-    Σ Y, WithBoundary ((Φ).toricBoundaryIdeal k₀ inferInstance).subschemeι 11 Y :=
+    Σ Y, WithBoundary ((Φ).boundaryIdealSheaf k₀).subschemeι 11 Y :=
   internalBlowupTower k₀ b planeCenterRay c
 
 local notation "T(" c ")" => WithBoundary.toTower (Sigma.snd (planeBlowup c))
@@ -102,7 +102,7 @@ private theorem projective_planeBlowup (c : Fin 11 → k₀ˣ) :
   intro _
   let : Scheme.IsProjectiveOver (X := P) k₀ :=
     (Φ).isProjectiveOver_finiteFanScheme_of_isComplete k₀ hΦ hc b
-  exact (T(c)).isProjectiveOver k₀
+  exact (T(c)).isProjectiveOver k₀ (h := ⟨rfl⟩)
 
 variable [PerfectField k₀] in
 omit [IsAlgClosed k₀] in
@@ -120,9 +120,9 @@ omit [IsAlgClosed k₀] in
 theorem exists_disjoint_planeBlowup_centers :
     ∃ c : Fin 11 → k₀ˣ, Pairwise fun j k ↦
       Disjoint ((((planeCenterRay j).internalCenter k₀ b (c j)).val.map
-        ((Φ).toricBoundaryIdeal k₀ inferInstance).subschemeι).support : Set P)
+        ((Φ).boundaryIdealSheaf k₀).subschemeι).support : Set P)
         (((planeCenterRay k).internalCenter k₀ b (c k)).val.map
-          ((Φ).toricBoundaryIdeal k₀ inferInstance).subschemeι).support := by
+          ((Φ).boundaryIdealSheaf k₀).subschemeι).support := by
   let e : ℕ ↪ {x : k₀ // x ≠ 0} := (Set.finite_singleton (0 : k₀)).infinite_compl.natEmbedding
   let c : Fin 11 ↪ k₀ˣ := (Fin.valEmbedding.trans e).trans unitsEquivNeZero.symm.toEmbedding
   refine ⟨c, fun j k hjk ↦ ?_⟩
@@ -153,7 +153,7 @@ theorem classIntersectionNumber_planeBlowup_boundary (c : Fin 11 → k₀ˣ) (j 
     (Φ).isProjectiveOver_finiteFanScheme_of_isComplete k₀ hΦ hc b
   let : SmoothOfRelativeDimension 2 (P ↘ S) := by
     rw [finiteFanScheme_over]
-    simpa using (Φ).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+    simpa using (hΦ).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
   let : IsNoetherian P := isNoetherian_of_finiteType (P ↘ S)
   let a (l : Fin 3) := markedBoundaryMap k₀ hΦ planeCenterRay (Pi.single (planeBoundaryRay l) 1)
   have hmk (l : Fin 3) : (internalBlowupTower k₀ b planeCenterRay c).2.toTower.picardHom (a l) =
@@ -176,7 +176,7 @@ theorem classIntersectionNumber_planeBlowup_boundary (c : Fin 11 → k₀ˣ) (j 
 
 local notation "ι(" c ")" => WithBoundary.boundaryι (Sigma.snd (planeBlowup c))
 local notation "D(" c ", " j ")" =>
-  BlowupTower.strictTransform (Fan.rayDivisorIdeal k₀ Φ hΦ (planeBoundaryRay j)) (T(c))
+  BlowupTower.strictTransform (Fan.rayIdealSheaf Φ k₀ (planeBoundaryRay j)) (T(c))
 
 omit [IsAlgClosed k₀] in
 /-- Each strict boundary component is a projective line over the coefficient field. -/
@@ -185,10 +185,10 @@ theorem exists_iso_projectiveLine_planeBlowup_boundary (c : Fin 11 → k₀ˣ) (
     ∃ e : (D(c, j)).subscheme ≅ projectiveLine k₀, e.hom.IsOver S := by
   intro _
   let ρ := planeBoundaryRay j
-  let B := (Φ).rayDivisorIdeal k₀ hΦ ρ
-  let g := ρ.boundaryComponentι k₀ hΦ ≫ ι(c)
+  let B := (Φ).rayIdealSheaf k₀ ρ
+  let g := ρ.rayDivisorToBoundary k₀ ≫ ι(c)
   have hg : g.ker = D(c, j) :=
-    ker_boundaryComponentι_internalBlowupTower k₀ b planeCenterRay c hΦ ρ
+    ker_rayDivisorToBoundary_internalBlowupTower k₀ b planeCenterRay c ρ
   obtain ⟨e, he⟩ := (D(c, j)).exists_iso_of_comap_eq_ker (Iso.refl _) g
     (by simpa only [Iso.refl_hom, Scheme.IdealSheafData.comap_id] using hg.symm)
   rw [Iso.refl_hom, Category.comp_id] at he
@@ -196,7 +196,7 @@ theorem exists_iso_projectiveLine_planeBlowup_boundary (c : Fin 11 → k₀ˣ) (
   have hπ : g ≫ (Y(c) ↘ S) = B.subschemeι ≫ (P ↘ S) := by
     dsimp only [g]
     rw [hover, Category.assoc, WithBoundary.boundaryι_toBase_assoc,
-      Ray.boundaryComponentι_subschemeι_assoc]
+      Ray.rayDivisorToBoundary_subschemeι_assoc]
   have : e.hom.IsOver S := ⟨by
     rw [Scheme.IdealSheafData.over_eq_subschemeι_comp, ← Category.assoc, he, hπ,
       ← Scheme.IdealSheafData.over_eq_subschemeι_comp]⟩
@@ -229,13 +229,13 @@ theorem isExceptionalCurveOfFirstKind_planeBlowup_first (c : Fin 11 → k₀ˣ) 
       e.hom.homeomorph.isHomeomorph.topologicalKrullDim_eq.trans
         (Scheme.IsCurveOver.topologicalKrullDim_eq_one k₀)⟩
   have hf : SmoothOfRelativeDimension 2 f := by
-    simpa using (Φ).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+    simpa using (hΦ).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
   have hC : C.IsEffectiveCartier := (hT(c)).isEffectiveCartier_strictTransform f
-    ((Φ).isEffectiveCartier_rayDivisorIdeal k₀ hΦ (planeBoundaryRay 0))
+    ((Φ).isEffectiveCartier_rayIdealSheaf k₀ hΦ (planeBoundaryRay 0))
   let : IsIntegral (Y(c)) := isIntegral_internalBlowupTower k₀ b planeCenterRay c hΦ
   have hdim := topologicalKrullDim_eq_of_smoothOfRelativeDimension (Y(c) ↘ S) (n := 2)
   apply (hC.isExceptionalCurveOfFirstKind_iff_genus_eq_zero_and_classIntersectionNumber
-    (k := k₀) hdim.le).mpr
+    (k := k₀)).mpr
   refine ⟨Scheme.genus_eq_zero_iff_exists_iso_projectiveLine.mpr ⟨e, he⟩, ?_⟩
   have h := classIntersectionNumber_planeBlowup_boundary c 0 0
   dsimp only at h
@@ -265,7 +265,7 @@ theorem classIntersectionNumber_weightedBoundaryClass_exceptionalClass
     (Φ).isProjectiveOver_finiteFanScheme_of_isComplete k₀ hΦ hc b
   let : SmoothOfRelativeDimension 2 (P ↘ S) := by
     rw [finiteFanScheme_over]
-    simpa using (Φ).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+    simpa using (hΦ).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
   let a (l : Fin 3) := markedBoundaryMap k₀ hΦ planeCenterRay (Pi.single (planeBoundaryRay l) 1)
   have hmk (l : Fin 3) : (T(c)).picardHom (a l) = L(c, l) :=
     picardHom_markedBoundaryMap_single_internalBlowupTower k₀
@@ -286,7 +286,7 @@ theorem internalBlowupPicardMarking_symm_weightedBoundaryClass_snd (c : Fin 11 �
     (Φ).isProjectiveOver_finiteFanScheme_of_isComplete k₀ hΦ hc b
   let : SmoothOfRelativeDimension 2 (P ↘ S) := by
     rw [finiteFanScheme_over]
-    simpa using (Φ).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+    simpa using (hΦ).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
   funext j
   have h := classIntersectionNumber_picardHom_exceptionalClass (k := k₀)
     (isClosedPointTower_internalBlowupTower k₀ b planeCenterRay c)

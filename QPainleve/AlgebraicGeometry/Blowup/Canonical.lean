@@ -51,17 +51,19 @@ noncomputable def canonicalBundleIsoPointBlowup (hp : IsClosed ({p} : Set X)) :
     letI : I.blowup.Over (Spec (.of k)) := ⟨I.blowupToBase ≫ X ↘ Spec (.of k)⟩
     letI : SmoothOfRelativeDimension 2 (I.blowup ↘ Spec (.of k)) :=
       smoothOfRelativeDimension_blowup_closed_point (X ↘ Spec (.of k)) hp
-    (QPainleve.canonicalBundle k I.blowup 2).obj ≅
+    (Scheme.canonicalBundle k I.blowup 2).obj ≅
       (InvertibleSheaf.tensorProduct
-        ((InvertibleSheaf.pullback I.blowupToBase).obj (QPainleve.canonicalBundle k X 2))
+        ((InvertibleSheaf.pullback I.blowupToBase).obj (Scheme.canonicalBundle k X 2))
         (InvertibleSheaf.dual I.isEffectiveCartier_comap_blowupToBase.toInvertibleSheaf)).obj := by
   let I := Iₚ
   letI : I.blowup.Over (Spec (.of k)) := ⟨I.blowupToBase ≫ X ↘ Spec (.of k)⟩
   haveI : I.blowupToBase.IsOver (Spec (.of k)) := ⟨rfl⟩
   haveI : SmoothOfRelativeDimension 2 (I.blowup ↘ Spec (.of k)) :=
     smoothOfRelativeDimension_blowup_closed_point (X ↘ Spec (.of k)) hp
-  exact QPainleve.canonicalBundleIsoPullbackTensorDualRamification k I.blowupToBase 2
-    I.isEffectiveCartier_comap_blowupToBase (ramificationIdealSheaf_blowup_of_smoothSurface k hp)
+  have hram := ramificationIdealSheaf_blowup_of_smoothSurface k hp
+  have hI := I.isEffectiveCartier_comap_blowupToBase
+  exact canonicalBundleIsoPullbackTensorDualRamificationIdeal k I.blowupToBase 2
+    (hram.symm ▸ hI) ≪≫ eqToIso (by simp only [I, hram])
 
 /-- The canonical class changes by the exceptional class under a smooth surface point blowup. -/
 theorem mk_canonicalBundle_pointBlowup (hp : IsClosed ({p} : Set X)) :
@@ -69,9 +71,9 @@ theorem mk_canonicalBundle_pointBlowup (hp : IsClosed ({p} : Set X)) :
     letI : I.blowup.Over (Spec (.of k)) := ⟨I.blowupToBase ≫ X ↘ Spec (.of k)⟩
     letI : SmoothOfRelativeDimension 2 (I.blowup ↘ Spec (.of k)) :=
       smoothOfRelativeDimension_blowup_closed_point (X ↘ Spec (.of k)) hp
-    LineBundleClass.mk (QPainleve.canonicalBundle k I.blowup 2) =
+    LineBundleClass.mk (Scheme.canonicalBundle k I.blowup 2) =
       LineBundleClass.pullback I.blowupToBase
-        (LineBundleClass.mk (QPainleve.canonicalBundle k X 2)) *
+        (LineBundleClass.mk (Scheme.canonicalBundle k X 2)) *
         I.blowupExceptionalClass := by
   simpa only [LineBundleClass.mk_tensorProduct, ← LineBundleClass.pullback_mk,
     ← LineBundleClass.inv_mk, blowupExceptionalClass_def] using
@@ -86,8 +88,8 @@ noncomputable def cohomologyZeroPluricanonicalLinearEquiv {p : X}
     letI : I.blowup.Over (Spec (.of k)) := ⟨I.blowupToBase ≫ X ↘ Spec (.of k)⟩
     letI : SmoothOfRelativeDimension 2 (I.blowup ↘ Spec (.of k)) :=
       smoothOfRelativeDimension_blowup_closed_point (X ↘ Spec (.of k)) hp
-    Cohomology (TauCeti.tensorPow (QPainleve.canonicalBundle k X 2) m).obj 0 ≃ₗ[k]
-      Cohomology (TauCeti.tensorPow (QPainleve.canonicalBundle k I.blowup 2) m).obj 0 := by
+    Cohomology (TauCeti.tensorPow (Scheme.canonicalBundle k X 2) m).obj 0 ≃ₗ[k]
+      Cohomology (TauCeti.tensorPow (Scheme.canonicalBundle k I.blowup 2) m).obj 0 := by
   let I := vanishingIdeal (X := X) (Closeds.mk (closure (Set.singleton p)) isClosed_closure)
   letI : I.blowup.Over (Spec (.of k)) := ⟨I.blowupToBase ≫ X ↘ Spec (.of k)⟩
   haveI : SmoothOfRelativeDimension 2 (I.blowup ↘ Spec (.of k)) :=
@@ -96,8 +98,8 @@ noncomputable def cohomologyZeroPluricanonicalLinearEquiv {p : X}
   have : IsRegular X := IsRegular.of_smooth (X ↘ Spec (.of k))
   have hdim := ((smoothOfRelativeDimension_iff_ringKrullDim_stalk_eq
     (X ↘ Spec (.of k)) 2).mp inferInstance).2 p hp
-  let L := (TauCeti.tensorPow (QPainleve.canonicalBundle k X 2) m)
-  let M := (TauCeti.tensorPow (QPainleve.canonicalBundle k I.blowup 2) m)
+  let L := (TauCeti.tensorPow (Scheme.canonicalBundle k X 2) m)
+  let M := (TauCeti.tensorPow (Scheme.canonicalBundle k I.blowup 2) m)
   have hM : LineBundleClass.mk M =
       LineBundleClass.pullback I.blowupToBase (LineBundleClass.mk L) *
         I.blowupExceptionalClass ^ m := by

@@ -32,67 +32,66 @@ universe u
 
 variable (k : Type u) [Field k] [IsSepClosed k] {N : Type u} {V : Type*}
   [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
-  {i : N →+ V} {Φ : Fan i} [Nonempty Φ.cones]
+  {i : N →+ V} {Φ : Fan i}
 
-local notation "D[" Φ "]" => Fan.toricBoundaryIdeal k Φ inferInstance
+local notation "D[" Φ "]" => Fan.boundaryIdealSheaf Φ k
 local notation "C[" Φ "]" => Scheme.IdealSheafData.subscheme D[Φ]
 local notation "S" => Spec (CommRingCat.of k)
 
-variable [PrestableFamily ((Φ.toricBoundaryIdeal k inferInstance).subscheme ↘ Spec (.of k))]
+variable [PrestableFamily ((Φ.boundaryIdealSheaf k).subscheme ↘ Spec (.of k))]
   {ι : Type*}
-  {p : ι → ((Φ.toricBoundaryIdeal k inferInstance).subscheme ↘ Spec (.of k)).smoothLocus}
+  {p : ι → ((Φ.boundaryIdealSheaf k).subscheme ↘ Spec (.of k)).smoothLocus}
   {n : ℕ} [NeZero n]
 
 variable (Φ) in
 /-- Read each numbered normalized component of the toric boundary as a ray. -/
-def rayEquivOfNodalCycleNumbering (hΦ : Φ.IsRegular)
+def rayEquivOfNodalCycleNumbering
     (A : NodalCycleNumbering (k := k) (X := C[Φ]) p n) :
     ZMod n ≃ Φ.Ray :=
-  A.component.trans (Φ.boundaryNormalizationComponentEquiv k hΦ).symm
+  A.component.trans (Φ.boundaryNormalizationComponentEquiv k).symm
 
 /-- The ray read from a numbered component has that component as its normalization. -/
 @[simp]
 theorem boundaryNormalizationComponentEquiv_rayEquivOfNodalCycleNumbering
-    (hΦ : Φ.IsRegular) (A : NodalCycleNumbering (k := k) (X := C[Φ]) p n)
+    (A : NodalCycleNumbering (k := k) (X := C[Φ]) p n)
     (j : ZMod n) :
-    Φ.boundaryNormalizationComponentEquiv k hΦ (Φ.rayEquivOfNodalCycleNumbering k hΦ A j) =
+    Φ.boundaryNormalizationComponentEquiv k (Φ.rayEquivOfNodalCycleNumbering k A j) =
       A.component j :=
   Equiv.apply_symm_apply _ _
 
 /-- Rotating the boundary numbering translates the ray labels by the same offset. -/
 @[simp]
 theorem rayEquivOfNodalCycleNumbering_rotate_apply
-    (hΦ : Φ.IsRegular) (A : NodalCycleNumbering (k := k) (X := C[Φ]) p n)
+    (A : NodalCycleNumbering (k := k) (X := C[Φ]) p n)
     (origin j : ZMod n) :
-    Φ.rayEquivOfNodalCycleNumbering k hΦ (A.rotate origin) j =
-      Φ.rayEquivOfNodalCycleNumbering k hΦ A (j + origin) := by
-  apply (Φ.boundaryNormalizationComponentEquiv k hΦ).injective
+    Φ.rayEquivOfNodalCycleNumbering k (A.rotate origin) j =
+      Φ.rayEquivOfNodalCycleNumbering k A (j + origin) := by
+  apply (Φ.boundaryNormalizationComponentEquiv k).injective
   simp
 
 variable (Φ) in
 /-- Enumerate the rays in boundary order by finite offsets from the component at `origin`. -/
-def rayFinEquivOfNodalCycleNumbering (hΦ : Φ.IsRegular)
+def rayFinEquivOfNodalCycleNumbering
     (A : NodalCycleNumbering (k := k) (X := C[Φ]) p n)
     (origin : ZMod n) : Fin n ≃ Φ.Ray :=
-  (ZMod.finEquiv n).toEquiv.trans (Φ.rayEquivOfNodalCycleNumbering k hΦ (A.rotate origin))
+  (ZMod.finEquiv n).toEquiv.trans (Φ.rayEquivOfNodalCycleNumbering k (A.rotate origin))
 
 /-- A finite offset reads the ray of the rotated cycle at the corresponding cyclic index. -/
 @[simp]
-theorem rayFinEquivOfNodalCycleNumbering_apply
-    (hΦ : Φ.IsRegular) (A : NodalCycleNumbering (k := k) (X := C[Φ]) p n)
+theorem rayFinEquivOfNodalCycleNumbering_apply (A : NodalCycleNumbering (k := k) (X := C[Φ]) p n)
     (origin : ZMod n) (j : Fin n) :
-    Φ.rayFinEquivOfNodalCycleNumbering k hΦ A origin j =
-      Φ.rayEquivOfNodalCycleNumbering k hΦ (A.rotate origin) (ZMod.finEquiv n j) :=
+    Φ.rayFinEquivOfNodalCycleNumbering k A origin j =
+      Φ.rayEquivOfNodalCycleNumbering k (A.rotate origin) (ZMod.finEquiv n j) :=
   (rfl)
 
 /-- The offset of a ray is the finite representative of its cyclic index minus the origin. -/
 @[simp]
 theorem rayFinEquivOfNodalCycleNumbering_symm_apply
-    (hΦ : Φ.IsRegular) (A : NodalCycleNumbering (k := k) (X := C[Φ]) p n)
+    (A : NodalCycleNumbering (k := k) (X := C[Φ]) p n)
     (origin : ZMod n) (ρ : Φ.Ray) :
-    (Φ.rayFinEquivOfNodalCycleNumbering k hΦ A origin).symm ρ =
-      (ZMod.finEquiv n).symm ((Φ.rayEquivOfNodalCycleNumbering k hΦ A).symm ρ - origin) := by
-  apply (Φ.rayFinEquivOfNodalCycleNumbering k hΦ A origin).injective
+    (Φ.rayFinEquivOfNodalCycleNumbering k A origin).symm ρ =
+      (ZMod.finEquiv n).symm ((Φ.rayEquivOfNodalCycleNumbering k A).symm ρ - origin) := by
+  apply (Φ.rayFinEquivOfNodalCycleNumbering k A origin).injective
   simp
 
 variable (Φ) in
@@ -103,7 +102,7 @@ actual numbered node, and the ray order agrees with the numbered branch endpoint
 theorem exists_positive_ray_numbering_of_nodalCycleNumbering
     (b : Basis (Fin 2) ℤ N) (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
     (A : NodalCycleNumbering (k := k) (X := C[Φ]) p n) :
-    let u := Φ.rayEquivOfNodalCycleNumbering k hΦ A
+    let u := Φ.rayEquivOfNodalCycleNumbering k A
     ∃ b' : Basis (Fin 2) ℤ N,
       (b' = b ∨ b' = b.reindex (Equiv.swap 0 1)) ∧
       (∀ j, b'.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1) ∧
@@ -112,9 +111,9 @@ theorem exists_positive_ray_numbering_of_nodalCycleNumbering
         (D[Φ]).subschemeι ((C[Φ]).dualGraphEdgeEquiv p (A.edge j)).val =
           Φ.distinguishedSection (R := k) σ.val (IsLocalRing.closedPoint k) := by
   intro u
-  let v := Φ.boundaryNormalizationComponentEquiv k hΦ
+  let v := Φ.boundaryNormalizationComponentEquiv k
   have hu (j : ZMod n) : A.component j = v (u j) :=
-    (boundaryNormalizationComponentEquiv_rayEquivOfNodalCycleNumbering k hΦ A j).symm
+    (boundaryNormalizationComponentEquiv_rayEquivOfNodalCycleNumbering k A j).symm
   have hn : n = Nat.card Φ.Ray := (Nat.card_zmod n).symm.trans (Nat.card_congr u)
   have hnumbering :
       ∃ r : ZMod n ≃ Φ.Ray, r 0 = u 0 ∧

@@ -52,7 +52,7 @@ private theorem binomialTwistOnAlgebra_single (f : B →+ ℤ) (x : B) (r : R) :
     binomialTwistOnAlgebra a c b f (single x r) =
       algebraMap A S (single x r) * ↑(awayBinomialUnit a c b ^ f x) := by
   rw [binomialTwistOnAlgebra, lift_single]
-  simp only [MonoidHom.mul_apply, MonoidHom.comp_apply, of_apply, Units.coeHom_apply,
+  simp only [_root_.mul_apply, MonoidHom.comp_apply, of_apply, Units.coeHom_apply,
     zpowersHom_apply, toAdd_ofAdd]
   have h : r • (single x (1 : R) : A) = single x r := by simp [smul_single]
   -- Use the structural map as an algebra hom to move the coefficient inside.
@@ -108,7 +108,7 @@ private theorem binomialTwistHom_comp_neg (f : B →+ ℤ) (hf : f b = 0) :
           awayBinomialUnit a c b ^ n by rw [map_zpow, binomialTwistHom_unit])
     exact he
   rw [h, binomialTwistHom_single, mul_assoc, ← Units.val_mul, ← zpow_add]
-  simp only [AddMonoidHom.neg_apply, add_neg_cancel, zpow_zero, Units.val_one, mul_one]
+  simp only [neg_apply, add_neg_cancel, zpow_zero, Units.val_one, mul_one]
 
 /-- Multiply each monomial by the power of the localized binomial specified by the
 exponent functional. The requirement that the functional vanish on the binomial's

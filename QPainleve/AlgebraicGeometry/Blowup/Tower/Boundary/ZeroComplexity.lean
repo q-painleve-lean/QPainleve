@@ -14,6 +14,7 @@ import QPainleve.AlgebraicGeometry.Modules.Differentials.Restriction
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Pullback
 import TauCeti.AlgebraicGeometry.IdealSheaf.Extension
 import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
+import TauCeti.AlgebraicGeometry.SchemeTheoreticImage.FlatBaseChange
 
 /-!
 # Numbered boundaries of complexity zero under contraction
@@ -38,7 +39,7 @@ open QPainleve
 variable {k : Type u} [Field k] [IsAlgClosed k] [NeZero (2 : k)]
 
 local notation "S" => Spec (CommRingCat.of k)
-local notation "K[" X "]" => mk (QPainleve.canonicalBundle k X 2)
+local notation "K[" X "]" => mk (Scheme.canonicalBundle k X 2)
 
 variable {X : Scheme.{u}} [X.Over (Spec (.of k))] [X.IsProjectiveOver k] [IsIntegral X]
   [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))] [Module.Finite ℤ (Additive (LineBundleClass X))]
@@ -80,7 +81,7 @@ theorem exists_numbering_of_boundaryComplexity_eq_zero_of_iso
   have hcan' : mk hB'.toInvertibleSheaf = K[Y] := by
     rw [← hB.pullback_mk_toInvertibleSheaf hB', hcan, pullback_mk, mk_pullback_canonicalBundle]
   have hmap : B'.map T.toBase = B.map f := by
-    have hp := B.comap_map_of_isOpenImmersion e.hom
+    have hp := B.comap_map_of_flat_of_mono e.hom
     have h := congrArg (fun J : Z.IdealSheafData ↦ J.comap e.inv) hp
     simpa only [← map_comp, he, ← comap_comp, Iso.inv_hom_id, comap_id] using
       congrArg (fun J : Y.IdealSheafData ↦ J.map T.toBase) h.symm

@@ -28,19 +28,15 @@ universe u
 theorem functionFieldMap_congr {X Y : Scheme.{u}} [IrreducibleSpace X] [IrreducibleSpace Y]
     {f g : X ⟶ Y} [IsDominant f] [IsDominant g] (h : f = g) :
     f.functionFieldMap = g.functionFieldMap := by
-  subst g
-  rfl
+  simp only [h]
 
 /-- Pullback of a regular affine function agrees with the map on coordinate rings. -/
 @[simp]
 theorem functionFieldMap_SpecMap_algebraMap {R S : CommRingCat.{u}} [IsDomain R] [IsDomain S]
     (f : R ⟶ S) [IsDominant (Spec.map f)] (x : R) :
     (Spec.map f).functionFieldMap (algebraMap R (Spec R).functionField x) =
-      algebraMap S (Spec S).functionField (f x) := by
-  have h := (Spec.map f).SpecMap_functionFieldMap_fromSpecStalk
-  rw [Spec.fromSpecStalk_eq, Spec.fromSpecStalk_eq, ← Spec.map_comp, ← Spec.map_comp,
-    Spec.map_inj] at h
-  exact ConcreteCategory.congr_hom h x
+      algebraMap S (Spec S).functionField (f x) :=
+  TauCeti.functionFieldMap_specMap_algebraMap R f.hom x
 
 /-- A dominant morphism inducing an isomorphism of function fields preserves the exact
 constant field of the target. -/

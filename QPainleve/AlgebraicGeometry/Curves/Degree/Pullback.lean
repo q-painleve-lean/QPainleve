@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.Curves.Degree.Pullback
+public import TauCeti.AlgebraicGeometry.Curves.Degree.Pullback.Basic
 import TauCeti.AlgebraicGeometry.Birational.TopologicalDegree.Finiteness
 import TauCeti.AlgebraicGeometry.Curves.Normalization
 import TauCeti.AlgebraicGeometry.Curves.Basic

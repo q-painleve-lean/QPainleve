@@ -46,7 +46,7 @@ variable (K : Type) [Field K] [IsAlgClosed K]
 
 local notation "S" => Spec (CommRingCat.of K)
 local notation "g(" X ")" => (X ↘ S)
-local notation "canonicalClass(" X ")" => LineBundleClass.mk (canonicalBundle K X 2)
+local notation "canonicalClass(" X ")" => LineBundleClass.mk (Scheme.canonicalBundle K X 2)
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V] {i : N →+ V}
   (b : Module.Basis (Fin 2) ℤ N)
@@ -60,14 +60,14 @@ private theorem exists_toric_iso_of_hirzebruch_model
     {D : Y.IdealSheafData} [PrestableFamily g(D.subscheme)] (hD : D.IsEffectiveCartier)
     (hcan : LineBundleClass.mk hD.toInvertibleSheaf = canonicalClass(Y))
     (hzero : D.boundaryComplexity = 0) :
-    ∃ (Ψ : Fan i) (_ : Ψ.IsRegular) (hcΨ : Ψ.IsComplete) (a : (Ψ.finiteFanScheme K) ≅ Y),
+    ∃ (Ψ : Fan i) (_ : Ψ.IsRegular) (_ : Ψ.IsComplete) (a : (Ψ.finiteFanScheme K) ≅ Y),
       a.hom ≫ g(Y) = (Ψ.finiteFanSchemeToSpec K) ∧
-        D.comap a.hom = Ψ.toricBoundaryIdeal K hcΨ.nonempty_cones := by
+        D.comap a.hom = Ψ.boundaryIdealSheaf K := by
   let : e.hom.IsOver S := ⟨he.trans (Φ.finiteFanScheme_over K).symm⟩
   let : SmoothOfRelativeDimension 2 g((Φ.finiteFanScheme K)) := by
     rw [Fan.finiteFanScheme_over K]
     exact ((Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)) ▸
-      Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ
+      hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K
   let E := D.comap e.hom
   let hE : E.IsEffectiveCartier := hD.comap e.hom
   have hcanE : LineBundleClass.mk hE.toInvertibleSheaf = canonicalClass((Φ.finiteFanScheme K)) := by
@@ -96,11 +96,12 @@ theorem exists_toric_iso_of_boundaryComplexity_zero [NeZero (2 : K)]
     {p : ι → g(D.subscheme).smoothLocus} (A : Scheme.NodalCycleNumbering p n)
     (b : Module.Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i)
     (hD : D.IsEffectiveCartier)
-    (hcan : LineBundleClass.mk hD.toInvertibleSheaf = LineBundleClass.mk (canonicalBundle K X 2))
+    (hcan : LineBundleClass.mk hD.toInvertibleSheaf =
+      LineBundleClass.mk (Scheme.canonicalBundle K X 2))
     (hzero : D.boundaryComplexity = 0) :
-    ∃ (Φ : Fan i) (_ : Φ.IsRegular) (hc : Φ.IsComplete) (e : (Φ.finiteFanScheme K) ≅ X),
+    ∃ (Φ : Fan i) (_ : Φ.IsRegular) (_ : Φ.IsComplete) (e : (Φ.finiteFanScheme K) ≅ X),
       e.hom ≫ X ↘ S = (Φ.finiteFanSchemeToSpec K) ∧
-        D.comap e.hom = Φ.toricBoundaryIdeal K hc.nonempty_cones := by
+        D.comap e.hom = Φ.boundaryIdealSheaf K := by
   obtain ⟨Y, s, _, W, T, e, hProj, hSmooth, hRat, hmin, hT, he, -⟩ :=
     X.exists_isClosedPointTower_of_minimal_model K
   let : Y.Over S := ⟨s⟩

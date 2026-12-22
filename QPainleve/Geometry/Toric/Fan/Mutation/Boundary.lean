@@ -8,8 +8,8 @@ module
 public import QPainleve.Geometry.Toric.Fan.Boundary.Component
 public import QPainleve.Geometry.Toric.Fan.Mutation.Blowup
 
-import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Reduced
 import QPainleve.Geometry.Toric.Fan.Boundary.StrictTransform
+import TauCeti.AlgebraicGeometry.Blowup.StrictTransform.Reduced
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.Geometry.Toric.Fan.Mutation.Valuation
 
@@ -55,11 +55,11 @@ local notation "eC" => Φ.mutationComplementIso b (c : K) hv hp hOpp
 /-- The strict transform of each ray divisor pulls back to the strict transform of
 the corresponding original ray divisor under the global pivot blowup isomorphism. -/
 theorem Ray.comap_strictRayBoundary_mutationBlowupIso (u : Φ.Ray) :
-    ((I₁).blowupMap ((Ψ).rayDivisorIdeal K (hΨ) ((r) u)).subschemeι).ker.comap (G).hom =
-      ((I₀).blowupMap (Φ.rayDivisorIdeal K hΦ u).subschemeι).ker := by
+    ((I₁).blowupMap ((Ψ).rayIdealSheaf K ((r) u)).subschemeι).ker.comap (G).hom =
+      ((I₀).blowupMap (Φ.rayIdealSheaf K u).subschemeι).ker := by
   let x : (U₀).toScheme :=
-    ⟨(Φ.rayBoundaryChartPoint (R := K) hΦ u).val,
-      Φ.rayBoundaryPoint_mem_mutationComplement b c hv h₀ hΦ u⟩
+    ⟨(Φ.rayGenericPoint K u).val,
+      Φ.rayBoundaryPoint_mem_mutationComplement b c hv h₀ u⟩
   let y := (eC).hom x
   let hI₀ := ρ.mutationSourceCenterIdeal_comap_complement b hOpp c
   let hI₁ := ρ.mutationTargetCenterIdeal_comap_complement b hOpp c
@@ -73,39 +73,38 @@ theorem Ray.comap_strictRayBoundary_mutationBlowupIso (u : Φ.Ray) :
       (I.blowupLift j (h.symm ▸ isEffectiveCartier_top _))
     rw [comap_blowupLift_comap_blowupToBase] at he
     exact (Scheme.Hom.mem_preimage _).mp (by rw [he.mp h]; trivial)
-  have hx : (I₀).blowupToBase (l₀ x) = (Φ.rayBoundaryChartPoint (R := K) hΦ u).val := by
+  have hx : (I₀).blowupToBase (l₀ x) = (Φ.rayGenericPoint K u).val := by
     rw [← Scheme.Hom.comp_apply, blowupLift_blowupToBase, Scheme.Opens.ι_apply]
-  have hy : (I₁).blowupToBase (l₁ y) = ((Ψ).rayBoundaryChartPoint (R := K) (hΨ) ((r) u)).val := by
+  have hy : (I₁).blowupToBase (l₁ y) = ((Ψ).rayGenericPoint K ((r) u)).val := by
     rw [← Scheme.Hom.comp_apply, blowupLift_blowupToBase]
-    exact Φ.mutationComplementIso_hom_rayBoundaryPoint b c hv hp hOpp hΦ u
+    exact Φ.mutationComplementIso_hom_rayBoundaryPoint b c hv hp hOpp u
   have hl : (G).hom (l₀ x) = l₁ y := by
     rw [← Scheme.Hom.comp_apply, ρ.mutationComplementBlowupι_comp_mutationBlowupIso_hom,
       Scheme.Hom.comp_apply]
-  rw [rayDivisorIdeal_def K, rayDivisorIdeal_def K, ← hx, ← hy,
+  rw [rayIdealSheaf_eq_vanishingIdeal_rayGenericPoint _ K,
+    rayIdealSheaf_eq_vanishingIdeal_rayGenericPoint _ K, ← hx, ← hy,
     ker_blowupMap_vanishingIdeal_closure_singleton _ (outsideExceptional _ _ hI₀ x),
     ker_blowupMap_vanishingIdeal_closure_singleton _ (outsideExceptional _ _ hI₁ y),
     ← hl, comap_vanishingIdeal_closure_singleton_apply]
 
 local notation "hΦ₀" => Nonempty.intro (Ray.toCone Φ ρ)
 local notation "hΨ₀" => Nonempty.intro (Φ.mutationFanConeEquiv b hv hp hOpp (Subtype.mk _ hp))
-local notation "D₀" => Φ.toricBoundaryIdeal K hΦ₀
-local notation "D₁" => toricBoundaryIdeal K (Ψ) hΨ₀
+local notation "D₀" => Φ.boundaryIdealSheaf K
+local notation "D₁" => boundaryIdealSheaf (Ψ) K
 local notation "j₀" => Ray.mutationSourceBoundaryι b ρ c
 local notation "j₁" => Ray.mutationTargetBoundaryι b ρ hOpp c
 
-include hΦ in
 private theorem ker_mutationSourceBoundaryι_comp :
     ((j₀) ≫ (G).hom).ker = (j₁).ker := by
-  have h := ρ.comap_strictBoundary_mutationBlowupIso b hOpp c hΦ
+  have h := ρ.comap_strictBoundary_mutationBlowupIso b hOpp c
   rw [← Ray.ker_mutationSourceBoundaryι, ← Ray.ker_mutationTargetBoundaryι] at h
   rw [Scheme.Hom.ker_comp, ← h, map_comap_of_isClosedImmersion]
   simp
 
-include hΦ in
 /-- The isomorphism of the fixed reduced boundaries induced by the global pivot blowup
 isomorphism. -/
 def Ray.mutationBoundaryIso : (D₀).subscheme ≅ (D₁).subscheme := by
-  have h := ker_mutationSourceBoundaryι_comp b ρ hOpp c hΦ
+  have h := ker_mutationSourceBoundaryι_comp b ρ hOpp c
   let f := IsClosedImmersion.lift (j₁) ((j₀) ≫ (G).hom) h.ge
   letI : IsIso f := IsClosedImmersion.isIso_lift _ _ h.symm
   exact asIso f
@@ -114,11 +113,11 @@ def Ray.mutationBoundaryIso : (D₀).subscheme ≅ (D₁).subscheme := by
 embedded strict boundaries. -/
 @[reassoc (attr := simp)]
 theorem Ray.mutationBoundaryIso_hom_comp_boundaryι :
-    (ρ.mutationBoundaryIso b hOpp c hΦ).hom ≫ (j₁) = (j₀) ≫ (G).hom :=
+    (ρ.mutationBoundaryIso b hOpp c).hom ≫ (j₁) = (j₀) ≫ (G).hom :=
   IsClosedImmersion.lift_fac _ _ _
 
 instance Ray.isOver_mutationBoundaryIso_hom :
-    (ρ.mutationBoundaryIso b hOpp c hΦ).hom.IsOver (Spec (.of K)) := by
+    (ρ.mutationBoundaryIso b hOpp c).hom.IsOver (Spec (.of K)) := by
   constructor
   rw [over_eq_subschemeι_comp, over_eq_subschemeι_comp, Fan.finiteFanScheme_over K,
     Fan.finiteFanScheme_over K,
@@ -128,11 +127,11 @@ instance Ray.isOver_mutationBoundaryIso_hom :
 
 /-- The boundary isomorphism pulls the closed subscheme of a sheared ray back to
 the closed subscheme of the original ray. -/
-theorem Ray.comap_ker_boundaryComponentι_mutationBoundaryIso (u : Φ.Ray) :
+theorem Ray.comap_ker_rayDivisorToBoundary_mutationBoundaryIso (u : Φ.Ray) :
     letI : Nonempty Φ.cones := hΦ₀
     letI : Nonempty (Ψ).cones := hΨ₀
-    ((r u).boundaryComponentι K (hΨ)).ker.comap (ρ.mutationBoundaryIso b hOpp c hΦ).hom =
-      (u.boundaryComponentι K hΦ).ker := by
+    ((r u).rayDivisorToBoundary K).ker.comap (ρ.mutationBoundaryIso b hOpp c).hom =
+      (u.rayDivisorToBoundary K).ker := by
   let : Nonempty Φ.cones := hΦ₀
   let : Nonempty (Ψ).cones := hΨ₀
   have hI₀ : (I₀) = (ρ.internalCenter K b c).val.map (D₀).subschemeι := by
@@ -140,13 +139,13 @@ theorem Ray.comap_ker_boundaryComponentι_mutationBoundaryIso (u : Φ.Ray) :
   let w := Φ.mutationFanCenterRays b (fun _ : Unit ↦ ρ) () hOpp ()
   have hI₁ : (I₁) = (w.internalCenter K b c⁻¹).val.map (D₁).subschemeι := by
     rw [Ray.mutationTargetCenterIdeal_eq, Ray.map_internalCenter_subschemeι]
-  have h := ρ.comap_strictRayBoundary_mutationBlowupIso b hOpp c hΦ u
-  rw [← ker_comp_boundaryι_eq_blowupMap K b hΦ ρ u c (I₀) hI₀ (j₀)
+  have h := ρ.comap_strictRayBoundary_mutationBlowupIso b hOpp c u
+  rw [← ker_comp_boundaryι_eq_blowupMap K b ρ u c (I₀) hI₀ (j₀)
     (ρ.mutationSourceBoundaryι_blowupToBase b c),
-    ← ker_comp_boundaryι_eq_blowupMap K b (hΨ) w (r u) c⁻¹ (I₁) hI₁ (j₁)
+    ← ker_comp_boundaryι_eq_blowupMap K b w (r u) c⁻¹ (I₁) hI₁ (j₁)
       (ρ.mutationTargetBoundaryι_blowupToBase b hOpp c)] at h
   have hc := congrArg (fun J ↦ J.comap (j₀)) h
-  rw [← comap_comp, ← ρ.mutationBoundaryIso_hom_comp_boundaryι b hOpp c hΦ,
+  rw [← comap_comp, ← ρ.mutationBoundaryIso_hom_comp_boundaryι b hOpp c,
     comap_comp] at hc
   simpa only [Scheme.Hom.comap_ker_comp_of_isClosedImmersion] using hc
 

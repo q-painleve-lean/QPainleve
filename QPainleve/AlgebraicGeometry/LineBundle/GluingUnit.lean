@@ -9,7 +9,6 @@ public import QPainleve.AlgebraicGeometry.Modules.Pullback.Tensor
 public import TauCeti.AlgebraicGeometry.LineBundle.Endomorphisms
 public import TauCeti.AlgebraicGeometry.LineBundle.Functoriality
 
-import QPainleve.AlgebraicGeometry.Modules.TensorProduct
 import TauCeti.CategoryTheory.Monoidal.InvertibleObject
 
 /-!
@@ -49,6 +48,35 @@ theorem exists_trivialized_representative {X Y Z : Scheme.{u}} {f : Y ⟶ X} {i 
   exact ⟨L, hf, hi, hL⟩
 
 end TauCeti.AlgebraicGeometry.LineBundleClass
+
+namespace AlgebraicGeometry.Scheme.Modules
+
+/-- Multiplication by a global function on the first tensor factor is multiplication
+by the same function on the tensor product. -/
+private theorem globalSectionsSmul_whiskerRight {X : Scheme.{u}} (M N : X.Modules)
+    (r : Γ(X, ⊤)) : globalSectionsSmul M r ▷ N = globalSectionsSmul (M ⊗ N) r := by
+  apply TauCeti.SheafOfModules.tensor_hom_ext
+  ext V : 1
+  apply ModuleCat.hom_ext
+  refine TensorProduct.ext' (R := Γ(X, V.unop)) (R₂ := Γ(X, V.unop)) (M := Γ(M, V.unop))
+    (N := Γ(N, V.unop)) (P₂ := Γ(M ⊗ N, V.unop)) fun x y ↦ ?_
+  let F := SheafOfModules.forget X.ringCatSheaf
+  let m := ((Functor.LaxMonoidal.μ F M N).app V).hom
+  have hs (A : X.Modules) (z : Γ(A, V.unop)) :
+      (globalSectionsSmul A r).app V.unop z = X.presheaf.map V.unop.leTop.op r • z := by
+    rw [globalSectionsSmul_app]
+    exact A.smul_apply _ _
+  -- Evaluate both sides on the image of `x ⊗ₜ y` under the tensor map of sections.
+  change (globalSectionsSmul M r ▷ N).app V.unop (m (x ⊗ₜ[Γ(X, V.unop)] y)) =
+    (globalSectionsSmul (M ⊗ N) r).app V.unop (m (x ⊗ₜ[Γ(X, V.unop)] y))
+  refine (congrArg (fun p ↦ p.app V (x ⊗ₜ[Γ(X, V.unop)] y))
+    (Functor.LaxMonoidal.μ_natural_left F (globalSectionsSmul M r) N)).symm.trans ?_
+  refine Eq.trans ?_ (hs _ _).symm
+  refine (congrArg (fun z ↦ m (z ⊗ₜ[Γ(X, V.unop)] y)) (hs M x)).trans ?_
+  exact (congrArg m (TensorProduct.smul_tmul' (R := Γ(X, V.unop)) _ x y).symm).trans
+    (m.map_smul _ _)
+
+end AlgebraicGeometry.Scheme.Modules
 
 namespace AlgebraicGeometry.Scheme.Hom
 
@@ -190,7 +218,8 @@ theorem lineGluingUnit_tensor {M N : X.Modules}
         (globalSectionsSmul (𝟙_ P.Modules) a ⊗ₘ globalSectionsSmul (𝟙_ P.Modules) b) ≫
             (λ_ _).hom =
           (λ_ (𝟙_ P.Modules)).hom ≫ globalSectionsSmul (𝟙_ P.Modules) (a * b) := by
-      rw [tensorHom_def, Category.assoc, leftUnitor_naturality, ← Category.assoc, unitors_equal,
+      rw [MonoidalCategory.tensorHom_def, Category.assoc, leftUnitor_naturality,
+        ← Category.assoc, unitors_equal,
         rightUnitor_naturality, Category.assoc, ← unitors_equal, mul_comm, globalSectionsSmul_mul]
     simp only [Category.assoc, Units.val_mul, hs])
 

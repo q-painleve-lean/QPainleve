@@ -56,7 +56,7 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 local notation "fiberRay[" r "," t "]" => r ((![1, 3] : Fin 2 → Fin 4) t)
 local notation "smooth[" Φ "," b "," h "]" =>
   Eq.mp (congrArg (fun d ↦ SmoothOfRelativeDimension d (Fan.finiteFanScheme k₀ Φ ↘ S)) rankTwo[b])
-    (Fan.smoothOfRelativeDimension_finiteFanSchemeToSpec Φ k₀ h)
+    (Fan.IsRegular.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ h)
 
 section Fiber
 
@@ -95,7 +95,7 @@ private theorem exists_sarkisov_path_to_plane_of_smooth_fiber_center
   let := hOver
   let := hSmoothY
   let := hIntegral
-  have hPole : (Φ.toricBoundaryIdeal k₀ hc.nonempty_cones).comap T.toBase =
+  have hPole : (Φ.boundaryIdealSheaf k₀).comap T.toBase =
       J * hT.ramificationIdealSheafToBase k₀ := by
     rcases L with ⟨Ψ, hΨ, hcΨ, l, hl, hDom, hpole⟩
     dsimp only at hL hhL
@@ -222,7 +222,7 @@ theorem exists_sarkisov_step_of_quadric_two_smooth_fiber_centers
   have hL := precomposeSarkisovOfIso_obj_hom_of_comp (K := k₀) rankTwo[b] k.symm rfl A rfl
     (heq_of_eq hAh)
   have hR := precomposeSarkisovOfIso_obj_hom_of_comp (K := k₀) rankTwo[b] k.symm rfl B hB hBh
-  have hPole : (A.fan.toricBoundaryIdeal k₀ A.isComplete.nonempty_cones).comap T.toBase =
+  have hPole : (A.fan.boundaryIdealSheaf k₀).comap T.toBase =
       D.comap k.inv * hT.ramificationIdealSheafToBase k₀ := by
     have hF := precomposeSarkisovOfIso_obj_fan rankTwo[b] k.symm rfl A
     generalize obj[F,A] = L at hL hF

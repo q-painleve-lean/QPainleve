@@ -81,23 +81,22 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   (hm : ∀ j, m j (s j).primitiveGenerator = 0) (hprim : ∀ j, Function.Surjective (m j))
   (c : Fin n → Fˣ)
   (J : Fin n →
-    {I : (Φ.toricBoundaryIdeal F inferInstance).subscheme.IdealSheafData // I.IsEffectiveCartier})
+    {I : (Φ.boundaryIdealSheaf F).subscheme.IdealSheafData // I.IsEffectiveCartier})
   (hJ : ∀ j, (J j).val = ((s j).binomialCenterOnBoundary F hdim (hm j) (hprim j) (c j)).ker)
   {X Y : Scheme} [X.Over (Spec (.of F))] [X.IsProjectiveOver F]
   [SmoothOfRelativeDimension 2 (X ↘ Spec (.of F))]
   [rational : Scheme.IsRationalOver (X ↘ Spec (.of F))]
   {D : X.IdealSheafData} {d : ℕ} {T : TauCeti.AlgebraicGeometry.BlowupTower X d Y}
   (hT : IsNodalBoundaryTower D (X ↘ Spec (.of F)) (𝟙 X) T)
-  (e : Y ≅ (alongBoundary (Φ.toricBoundaryIdeal F inferInstance).subschemeι J).1)
+  (e : Y ≅ (alongBoundary (Φ.boundaryIdealSheaf F).subschemeι J).1)
   (he : e.inv ≫ T.toBase ≫ (X ↘ Spec (.of F)) =
-    (alongBoundary (Φ.toricBoundaryIdeal F inferInstance).subschemeι J).2.toTower.toBase ≫
+    (alongBoundary (Φ.boundaryIdealSheaf F).subschemeι J).2.toTower.toBase ≫
       ((Φ.finiteFanScheme F) ↘ Spec (.of F)))
   (hD : ((D.comap T.toBase).comap e.inv).support =
-    (alongBoundary (Φ.toricBoundaryIdeal F inferInstance).subschemeι J).2.boundaryι.ker.support)
+    (alongBoundary (Φ.boundaryIdealSheaf F).subschemeι J).2.boundaryι.ker.support)
   (hc : Φ.IsComplete)
 
 local notation "fX" => (X ↘ Spec (CommRingCat.of F))
-
 
 variable {k : ℕ} [NeZero k]
 
@@ -115,7 +114,7 @@ theorem chargeIndex_bounds_of_nodal_anticanonical_cycle
     (hnodal : AtWorstNodalOfRelativeDimensionOne (D.subscheme ↘ Spec (.of F)))
     (hnef : (divClass(hCart)).IsNef F fX)
     (hsq : Chow.classIntersectionNumber F X divClass(hCart) divClass(hCart) = 0)
-    (hcan : divClass(hCart) = (LineBundleClass.mk (QPainleve.canonicalBundle F X 2))⁻¹)
+    (hcan : divClass(hCart) = (LineBundleClass.mk (Scheme.canonicalBundle F X 2))⁻¹)
     (hδ : TauCeti.IsPrimitive (Additive.ofMul divClass(hCart)))
     (p : ZMod k ↪ CodimensionOnePoint X) (node : ZMod k ↪ X)
     (hp : ∀ q : CodimensionOnePoint X, (q : X) ∈ D.support ↔ q ∈ Set.range p)
@@ -143,7 +142,7 @@ theorem chargeIndex_bounds_of_nodal_anticanonical_cycle
   have hsum : Additive.ofMul divClass(hCart) = ∑ j, C j :=
     hCart.ofMul_inv_toInvertibleSheaf_eq_sum_primeDivisorClass p hp
   have hsumCan : (∑ j, C j) = -Additive.ofMul (LineBundleClass.mk
-      (QPainleve.canonicalBundle F X 2)) := by
+      (Scheme.canonicalBundle F X 2)) := by
     rw [← hsum, hcan, ofMul_inv]
   exact chargeIndex_bounds_of_anticanonical_cycle F hΦ hdim s m hm hprim c J hJ hT e he hD
     hc C hGram hspan hsumCan (hsum ▸ hδ)
@@ -158,7 +157,7 @@ theorem exists_charge_lattice_equiv_of_anticanonical_cycle
     (hnodal : AtWorstNodalOfRelativeDimensionOne (D.subscheme ↘ Spec (.of F)))
     (hnef : (divClass(hCart)).IsNef F fX)
     (hsq : Chow.classIntersectionNumber F X divClass(hCart) divClass(hCart) = 0)
-    (hcan : divClass(hCart) = (LineBundleClass.mk (QPainleve.canonicalBundle F X 2))⁻¹)
+    (hcan : divClass(hCart) = (LineBundleClass.mk (Scheme.canonicalBundle F X 2))⁻¹)
     (hδ : TauCeti.IsPrimitive (Additive.ofMul divClass(hCart)))
     (p : ZMod k ↪ CodimensionOnePoint X) (node : ZMod k ↪ X)
     (hp : ∀ q : CodimensionOnePoint X, (q : X) ∈ D.support ↔ q ∈ Set.range p)
@@ -200,7 +199,6 @@ local notation "Pic(" S ")" => Additive (LineBundleClass S)
 local notation "P" => internalBlowupTower F b s c
 local notation "fX" => (X ↘ Spec (CommRingCat.of F))
 
-
 /-- Numerical bounds on the center count, charge rank, and charge index of an
 ordered internal blowup presentation of a primitive square-zero anticanonical cycle. -/
 theorem chargeIndex_bounds_of_internal_anticanonical_cycle
@@ -222,7 +220,7 @@ theorem chargeIndex_bounds_of_internal_anticanonical_cycle
       let := (fX).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
       Scheme.Opens.primeDivisorSpanCompl (Closeds.compl D.support) =
       Submodule.span ℤ (Set.range C))
-    (hcan : ∑ j, C j = -Additive.ofMul (LineBundleClass.mk (QPainleve.canonicalBundle F X 2)))
+    (hcan : ∑ j, C j = -Additive.ofMul (LineBundleClass.mk (Scheme.canonicalBundle F X 2)))
     (hδ : IsPrimitive (∑ j, C j)) :
     n + k = 12 ∧ Module.finrank ℤ (rayChargeMap s).ker = 10 - k ∧
       Module.finrank ℤ (rayChargeMap s).range = 2 ∧
@@ -262,7 +260,7 @@ theorem existsUnique_rayChargeEquiv_of_anticanonical_cycle
       let := (fX).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
       Scheme.Opens.primeDivisorSpanCompl (Closeds.compl D.support) =
       Submodule.span ℤ (Set.range C))
-    (hcan : ∑ j, C j = -Additive.ofMul (LineBundleClass.mk (QPainleve.canonicalBundle F X 2)))
+    (hcan : ∑ j, C j = -Additive.ofMul (LineBundleClass.mk (Scheme.canonicalBundle F X 2)))
     (hδ : IsPrimitive (∑ j, C j))
     (hmat : chargeExchangeMatrix b.detDualEquiv.toLinearMap (rayChargeMap s) =
       chargeExchangeMatrix b'.detDualEquiv.toLinearMap (rayChargeMap t)) :

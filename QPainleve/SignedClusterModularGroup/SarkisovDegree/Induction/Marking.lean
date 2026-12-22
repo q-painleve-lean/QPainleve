@@ -88,7 +88,7 @@ inductive HasPlaneTargetMarking (A B : LogarithmicProjection k₀ i D) : ℕ ×�
       HasPlaneTargetMarking A B (let f := ((A.fan.finiteFanScheme k₀) ↘ S)
         let : SmoothOfRelativeDimension 2 f :=
           (Eq.trans (finrank_eq_card_basis b) (Fintype.card_fin 2)) ▸
-            A.fan.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ A.isRegular
+            A.isRegular.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
         let x := mark[T,hT,f,g]
         hirzebruchSarkisovBidegree
           ((A.fan.hirzebruchPicardBasis k₀ b e A.isRegular r hr).repr x.1 1).toNat
@@ -137,6 +137,7 @@ section Precompose
 variable {W : Scheme} [W.Over (Spec (.of k₀))] [SmoothOfRelativeDimension 2 (W ↘ Spec (.of k₀))]
   {E : W.IdealSheafData}
 
+omit [IsAlgClosed k₀] in
 /-- An isomorphism identifying the two projections transports a marking with
 the same bidegree. The source tower and the map in its model coordinates are shared. -/
 theorem HasPlaneTargetMarking.of_iso

@@ -8,13 +8,15 @@ module
 public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Invertible
 public import TauCeti.AlgebraicGeometry.LineBundle.Ample
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
-import QPainleve.AlgebraicGeometry.CartierDivisor.ZeroDivisor
 import QPainleve.AlgebraicGeometry.Cohomology.CartierPairing
-import QPainleve.AlgebraicGeometry.Cohomology.SerreVanishing
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Twist
 import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.SectionLifting
+import TauCeti.AlgebraicGeometry.Cohomology.Ample
+import TauCeti.AlgebraicGeometry.LineBundle.Semiample.Basic
+import QPainleve.AlgebraicGeometry.CartierDivisor.ZeroDivisor
 import QPainleve.AlgebraicGeometry.LineBundle.GlobalGeneration
 import QPainleve.AlgebraicGeometry.LineBundle.Pullback
+import TauCeti.AlgebraicGeometry.LineBundle.GlobalGeneration.Ample
 
 /-!
 # Global generation from an ample Cartier restriction
@@ -54,12 +56,12 @@ private theorem eventually_subsingleton_cohomology_quotient (k : Type u) [Field 
   have hM : (LineBundleClass.mk M).IsAmple := by
     simpa only [M, i, LineBundleClass.pullback_mk] using hA
   let f := I.subscheme ↘ Spec (.of k)
-  filter_upwards [f.eventually_subsingleton_cohomology_tensorPow_of_isAmple (𝟙_ _) M hM]
+  filter_upwards [M.eventually_subsingleton_cohomology_tensor_tensorPow_of_isAmple hM f (𝟙_ _)]
     with n hn
   let e := (TauCeti.AlgebraicGeometry.SheafOfModules.isInvertible I.subscheme).ι.mapIso
     ((InvertibleSheaf.pullback i).mapTensorPowIso L n)
   let e' := eqToIso (InvertibleSheaf.pullback_obj_obj i (TauCeti.tensorPow L n)).symm ≪≫
-    e ≪≫ (λ_ (TauCeti.tensorPow M n).obj).symm
+    e ≪≫ eqToIso (InvertibleSheaf.tensorPow_obj M n) ≪≫ (λ_ (TauCeti.tensorPow M.obj n)).symm
   have := hn 1 Nat.one_pos
   exact ((I.cohomologyTensorRestrictionEquiv k (TauCeti.tensorPow L n) 1).trans
     (cohomologyBaseLinearEquivOfIso k e' 1)).injective.subsingleton
@@ -86,41 +88,27 @@ theorem eventually_isGloballyGenerated_of_isAmple (k : Type u) [Field k]
     ∀ᶠ n : ℕ in atTop, (TauCeti.tensorPow hI.toInvertibleSheaf.dual n).IsGloballyGenerated := by
   let L := hI.toInvertibleSheaf.dual
   let i := I.subschemeι
-  let M := (InvertibleSheaf.pullback i).obj L
-  have hM : (LineBundleClass.mk M).IsAmple := by
-    simpa only [M, i, L, LineBundleClass.pullback_mk] using hA
-  obtain ⟨s, hs⟩ := hI.exists_zeroIdeal_eq_dual
-  have hsections := eventually_exists_generatingSections_tensor_tensorPow_of_isAmple (𝟙_ _) M hM
-  filter_upwards [hsections,
+  filter_upwards [hA.eventually_isGloballyGenerated_mul_pow 1,
     hI.eventually_surjective_pullbackSectionsLE_of_isAmple k hA,
-    eventually_gt_atTop 0] with n ⟨g, _⟩ hlift hn
-  let P := (TauCeti.tensorPow L n)
+    eventually_gt_atTop 0] with n hgen hlift hn
+  let P := TauCeti.tensorPow L n
   have : TauCeti.AlgebraicGeometry.SheafOfModules.isInvertible X P.obj := P.property
-  have : TauCeti.AlgebraicGeometry.SheafOfModules.isInvertible X L.obj := L.property
-  let e := eqToIso (InvertibleSheaf.pullback_obj_obj i P).symm
-  let eP := (TauCeti.AlgebraicGeometry.SheafOfModules.isInvertible I.subscheme).ι.mapIso
-    ((InvertibleSheaf.pullback i).mapTensorPowIso L n) ≪≫ (λ_ (TauCeti.tensorPow M n).obj).symm
-  have hgen : ((InvertibleSheaf.pullback i).obj P).IsGloballyGenerated :=
-    InvertibleSheaf.isGloballyGenerated_iff_nonempty_generatingSections.mpr
-      ⟨g.equivOfIso eP.symm⟩
+  rw [one_mul, ← LineBundleClass.pullback_pow, ← LineBundleClass.mk_tensorPow,
+    LineBundleClass.pullback_mk, LineBundleClass.isGloballyGenerated_mk_iff] at hgen
   refine InvertibleSheaf.isGloballyGenerated_iff.mpr fun x ↦ ?_
   by_cases hx : x ∈ I.support
-  · have hx' : x ∈ (I.support : Set X) := hx
-    rw [← I.range_subschemeι] at hx'
-    obtain ⟨y, hy⟩ := hx'
+  · obtain ⟨y, rfl⟩ := I.range_subschemeι.ge hx
+    let e := eqToIso (InvertibleSheaf.pullback_obj_obj i P).symm
     obtain ⟨t, ht⟩ := InvertibleSheaf.isGloballyGenerated_iff.mp hgen y
     obtain ⟨v, hv⟩ := hlift (e.symm.hom.app ⊤ t)
     refine ⟨v, ?_⟩
-    have := @TauCeti.AlgebraicGeometry.SheafOfModules.isInvertible_pullback
-      I.subscheme X i P.obj P.property
     rw [← nonvanishingLocus_hom_app e.symm, ← hv,
-      @Scheme.Hom.nonvanishingLocus_pullbackSectionsLE X P.obj P.property, top_inf_eq] at ht
-    exact hy ▸ i.mem_preimage.mp ht
-  · obtain ⟨t, ht⟩ := InvertibleSheaf.exists_nonvanishingLocus_eq_of_mk_eq_pow hn
+      Scheme.Hom.nonvanishingLocus_pullbackSectionsLE, top_inf_eq] at ht
+    exact i.mem_preimage.mp ht
+  · obtain ⟨s, hs⟩ := L.exists_zeroIdealSheaf_eq hI (by rw [← LineBundleClass.inv_mk, inv_inv])
+    obtain ⟨t, ht⟩ := InvertibleSheaf.exists_nonvanishingLocus_eq_of_mk_eq_pow hn
       (LineBundleClass.mk_tensorPow L n) s
-    refine ⟨t, ?_⟩
-    rw [ht, L.mem_nonvanishingLocus_iff_notMem_support_zeroIdeal, hs]
-    exact hx
+    exact ⟨t, by rwa [ht, ← L.notMem_support_zeroIdealSheaf_iff, hs]⟩
 
 /-- Twisting sections by a positive power of the defining section of an effective Cartier
 divisor removes its support from each nonvanishing locus and preserves affineness of these
@@ -136,8 +124,9 @@ theorem exists_twisted_sections
         IsAffineOpen (M.obj.nonvanishingLocus (s i)) := by
   intro M
   let D : InvertibleSheaf X := hI.toInvertibleSheaf.dual
-  obtain ⟨d, hd⟩ := hI.exists_zeroIdeal_eq_dual
-  have hd' : D.zeroIdeal d = I := hd
+  obtain ⟨d, hd⟩ := hI.toInvertibleSheaf.dual.exists_zeroIdealSheaf_eq hI
+      (by rw [← LineBundleClass.inv_mk, inv_inv])
+  have hd' : D.zeroIdealSheaf d = I := hd
   let a := (eqToIso (InvertibleSheaf.tensorPow_obj D n)).symm
   let b := (L.tensorProductObjIso (TauCeti.tensorPow D n)).symm
   let d' := a.hom.app ⊤ (tensorPowSection d n)
@@ -148,7 +137,7 @@ theorem exists_twisted_sections
   constructor
   · intro x
     exact and_congr_right fun _ ↦ by
-      exact (D.mem_nonvanishingLocus_iff_notMem_support_zeroIdeal d x).trans
+      exact (D.notMem_support_zeroIdealSheaf_iff d x).symm.trans
         (by rw [hd'])
   · rw [← nonvanishingLocus_map (L.obj.nonvanishingLocus (t i)).leTop]
     exact (ht i).nonvanishingLocus _

@@ -5,8 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Morphisms.Modification.IsoLocus
-
 import QPainleve.AlgebraicGeometry.Morphisms.Modification.ExceptionalDivisors
 import QPainleve.Data.Set.Function
 import Mathlib.Topology.Connected.TotallyDisconnected
@@ -14,6 +12,12 @@ import TauCeti.AlgebraicGeometry.Birational.Irreducible
 import TauCeti.AlgebraicGeometry.Morphisms.Dominant
 import TauCeti.AlgebraicGeometry.Scheme.GenericPoint.Basic
 import TauCeti.Topology.KrullDimension.Basic
+public import Mathlib.AlgebraicGeometry.ZariskisMainTheorem
+public import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus
+public import TauCeti.AlgebraicGeometry.Morphisms.Modification.Centre
+public import TauCeti.AlgebraicGeometry.Morphisms.Modification.FunctionField
+public import TauCeti.AlgebraicGeometry.Morphisms.Modification.IsoLocus
+public import TauCeti.AlgebraicGeometry.Scheme.Normal
 
 /-!
 # Fibers of surface modifications

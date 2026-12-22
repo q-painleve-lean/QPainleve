@@ -112,7 +112,7 @@ private def blowupComponentConstants (a : V) :
 /-- Global functions on the normalization are constants indexed by its components. -/
 def blowupComponentGlobalSectionsEquiv : Γ(N, ⊤) ≃+* (V → k) :=
   (globalSectionsEquivOfDisjointCover (X.blowupComponent (K := k))
-    (iSup_blowupComponent X) (pairwise_disjoint_blowupComponent X)).trans
+    (iSup_blowupComponent_eq_top _ X) (pairwise_disjoint_blowupComponent _ X)).trans
     (RingEquiv.piCongrRight fun a ↦ (blowupComponentConstants X a).symm)
 
 /-- Pullback of the constant for a component is restriction to that component. -/

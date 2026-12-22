@@ -39,7 +39,7 @@ variable {k : Type} [Field k] [IsAlgClosed k]
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V] {i : N →+ V}
 
 local notation "S" => Spec (CommRingCat.of k)
-local notation "Dtor[" Φ "," h "]" => Scheme.IdealSheafData.subscheme (Fan.toricBoundaryIdeal k Φ h)
+local notation "Dtor[" Φ "]" => Scheme.IdealSheafData.subscheme (Fan.boundaryIdealSheaf Φ k)
 
 variable (k i) in
 /-- The data common to the fibers of an ordered toric presentation on a complete
@@ -55,13 +55,13 @@ structure CompleteToricPresentation (b : Basis (Fin 2) ℤ N) (r : ℕ)
   /-- The ray of each internal center, in label order. -/
   rays : Fin r → fan.Ray
   /-- The toric boundary is a prestable curve. -/
-  [prestable : PrestableFamily (Dtor[fan,complete.nonempty_cones] ↘ S)]
+  [prestable : PrestableFamily (Dtor[fan] ↘ S)]
   /-- The number of components of the toric boundary. -/
   length : ℕ
   /-- The toric boundary has at least one component. -/
   [neZero : NeZero length]
   /-- The marked smooth points used in the boundary numbering. -/
-  marks : γ → (Dtor[fan,complete.nonempty_cones] ↘ S).smoothLocus
+  marks : γ → (Dtor[fan] ↘ S).smoothLocus
   /-- The numbering of the components, nodes and branches of the toric boundary. -/
   cycle : Scheme.NodalCycleNumbering marks length
   /-- The ray indexing the first component of the contracted boundary. -/
@@ -73,7 +73,7 @@ structure CompleteToricPresentation (b : Basis (Fin 2) ℤ N) (r : ℕ)
   /-- The ray order agrees with the numbering of the normalized curve. -/
   component_eq (j : ZMod length) :
     letI := complete.nonempty_cones
-    cycle.component j = fan.boundaryNormalizationComponentEquiv k regular (rayOrder j)
+    cycle.component j = fan.boundaryNormalizationComponentEquiv k (rayOrder j)
   /-- Consecutive rays in the positive order span regular two-dimensional cones. -/
   positive (j : ZMod length) :
     b.detDualEquiv (rayOrder j).primitiveGenerator (rayOrder (j + 1)).primitiveGenerator = 1 ∧
@@ -139,11 +139,11 @@ theorem rayEquivOfNodalCycleNumbering_eq_rayOrder
     letI := Q.complete.nonempty_cones
     letI := Q.prestable
     letI := Q.neZero
-    Q.fan.rayEquivOfNodalCycleNumbering k Q.regular Q.cycle = Q.rayOrder := by
+    Q.fan.rayEquivOfNodalCycleNumbering k Q.cycle = Q.rayOrder := by
   let := Q.complete.nonempty_cones
   let := Q.prestable
   let := Q.neZero
-  refine Equiv.ext fun j ↦ (Q.fan.boundaryNormalizationComponentEquiv k Q.regular).injective ?_
+  refine Equiv.ext fun j ↦ (Q.fan.boundaryNormalizationComponentEquiv k).injective ?_
   rw [Fan.boundaryNormalizationComponentEquiv_rayEquivOfNodalCycleNumbering, Q.component_eq]
 
 /-- The numbered node is the toric fixed point of the cone between its consecutive rays. -/
@@ -153,8 +153,8 @@ theorem exists_cone_of_numbered_node (Q : CompleteToricPresentation k i b r L γ
     letI := Q.neZero
     ∃ σ : Q.fan.cones, (Q.rayOrder j).toCone ≤ σ ∧
       (Q.rayOrder (j + 1)).toCone ≤ σ ∧
-      (Q.fan.toricBoundaryIdeal k Q.complete.nonempty_cones).subschemeι
-        ((Q.fan.toricBoundaryIdeal k Q.complete.nonempty_cones).subscheme.dualGraphEdgeEquiv
+      (Q.fan.boundaryIdealSheaf k).subschemeι
+        ((Q.fan.boundaryIdealSheaf k).subscheme.dualGraphEdgeEquiv
           Q.marks (Q.cycle.edge j)).val =
         (Q.fan.distinguishedSection (R := k) σ) (IsLocalRing.closedPoint k) := by
   let := Q.complete.nonempty_cones

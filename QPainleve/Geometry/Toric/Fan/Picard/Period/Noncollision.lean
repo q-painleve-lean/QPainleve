@@ -41,24 +41,24 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 
 local notation "K" => LinearMap.ker (rayChargeMap s)
 
-variable [PrestableFamily ((Φ.toricBoundaryIdeal F inferInstance).subscheme ↘ Spec (.of F))]
+variable [PrestableFamily ((Φ.boundaryIdealSheaf F).subscheme ↘ Spec (.of F))]
   [(Φ.finiteFanScheme F).IsProjectiveOver F]
   [SmoothOfRelativeDimension 2 ((Φ.finiteFanScheme F) ↘ Spec (.of F))]
   [LinearMap.IsPerfPair
     ((Chow.intersectionBilinForm F (Φ.finiteFanScheme F)).prod
       (-(dotProductBilin ℤ ℤ : LinearMap.BilinForm ℤ (Fin n → ℤ))))]
   {α : Type*}
-  {p : α → ((Φ.toricBoundaryIdeal F inferInstance).subscheme ↘ Spec (.of F)).smoothLocus}
+  {p : α → ((Φ.boundaryIdealSheaf F).subscheme ↘ Spec (.of F)).smoothLocus}
   {a : ℕ} [NeZero a]
   (A : NodalCycleNumbering p a)
   (r : ZMod a ≃ Φ.Ray)
   (hr : ∀ j,
-    (Φ.toricBoundaryIdeal F inferInstance).subscheme.dualGraphVertexEquiv p (A.vertex j) =
-      Φ.boundaryNormalizationComponentEquiv F hΦ (r j))
+    (Φ.boundaryIdealSheaf F).subscheme.dualGraphVertexEquiv p (A.vertex j) =
+      Φ.boundaryNormalizationComponentEquiv F (r j))
   (hdet : ∀ j, b.detDualEquiv (r j).primitiveGenerator (r (j + 1)).primitiveGenerator = 1)
   (hnodes : ∀ j, ∃ σ : Φ.cones, (r j).toCone ≤ σ ∧ (r (j + 1)).toCone ≤ σ ∧
-    (Φ.toricBoundaryIdeal F inferInstance).subschemeι
-      ((Φ.toricBoundaryIdeal F inferInstance).subscheme.dualGraphEdgeEquiv p (A.edge j)).val =
+    (Φ.boundaryIdealSheaf F).subschemeι
+      ((Φ.boundaryIdealSheaf F).subscheme.dualGraphEdgeEquiv p (A.edge j)).val =
       (Φ.distinguishedSection (R := F) σ) (IsLocalRing.closedPoint F))
 
 local notation "period" => orderedBoundaryPeriod F hΦ b s A

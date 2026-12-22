@@ -123,8 +123,8 @@ variable {r : ℕ} {E₀ E₁ : SkewExchangeMatrix (Fin r)}
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {Φ : Fan i} [hΦ₀ : Nonempty Φ.cones]
   {b : Module.Basis (Fin 2) ℤ N} {s : Fin r → Φ.Ray} {hΦ : Φ.IsRegular}
-  {m : ℕ} [NeZero m] [PrestableFamily ((Φ.toricBoundaryIdeal k₀ hΦ₀).subscheme ↘ Spec (.of k₀))]
-  {γ : Type*} {p : γ → ((Φ.toricBoundaryIdeal k₀ hΦ₀).subscheme ↘ Spec (.of k₀)).smoothLocus}
+  {m : ℕ} [NeZero m] [PrestableFamily ((Φ.boundaryIdealSheaf k₀).subscheme ↘ Spec (.of k₀))]
+  {γ : Type*} {p : γ → ((Φ.boundaryIdealSheaf k₀).subscheme ↘ Spec (.of k₀)).smoothLocus}
   {T : NodalCycleNumbering p m} {origin : ZMod m}
   {ι : L₁ →ₗ[ℤ] Additive (LineBundleClass (Φ.finiteFanScheme k₀)) × (Fin r → ℤ)}
   {centers : Point T₁ → Multiplicative (Fin r → ℤ) →* k₀ˣ}

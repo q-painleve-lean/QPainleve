@@ -16,6 +16,7 @@ import QPainleve.AlgebraicGeometry.Blowup.Tower.Reorder
 import QPainleve.AlgebraicGeometry.Curves.Degree.Ample
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef.Pullback
+import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.Ample
 
 /-!
 # Bounds on base orders over a point blowup
@@ -77,7 +78,7 @@ theorem sum_first_base_orders_le_exceptional_order {p : X} (hp : IsClosed ({p} :
     _ = T.toBase ≫ f := rfl
     _ = _ := by simp only [T, toBase_snoc, toBase_nil, Category.comp_id, π]
   let : IsNoetherian X := isNoetherian_of_finiteType f
-  let : I.blowup.IsProjectiveOver k := T.isProjectiveOver k
+  let : I.blowup.IsProjectiveOver k := T.isProjectiveOver k (h := ⟨rfl⟩)
   let : IsIntegral I.blowup := hT.isIntegral (f)
   have : SmoothOfRelativeDimension 2 (I.blowup ↘ S) := hT.smoothOfRelativeDimension f
   have : Smooth f := SmoothOfRelativeDimension.smooth 2 f
@@ -106,12 +107,12 @@ theorem sum_first_base_orders_le_exceptional_order {p : X} (hp : IsClosed ({p} :
     rfl L m s hcenters (by rwa [hf])
   have hdeg : intersectionNumber k E.subschemeι L = m₀ := by
     have hsurf := topologicalKrullDim_eq_of_smoothOfRelativeDimension (I.blowup ↘ S) (n := 2)
-    rw [← Chow.classIntersectionNumber_eq_intersectionNumber_subschemeι k hsurf.le
+    rw [← Chow.classIntersectionNumber_eq_intersectionNumber_subschemeι k
       (I := E) I.isEffectiveCartier_comap_blowupToBase hE.topologicalKrullDim_subscheme,
       ← blowupExceptionalClass_def]
     have hpair := classIntersectionNumber_picardHom_exceptionalClass (k := k) hT
       (Additive.ofMul a, fun _ ↦ -m₀) (Fin.last 0)
-    simpa only [exceptionalClass_snoc_last, picardHom_snoc_apply_toMul, picardHom_nil,
+    simpa only [exceptionalClass_snoc_last, picardHom_snoc_toMul, picardHom_nil,
       toMul_ofMul, neg_neg, L, π, T, blowupExceptionalClass_def] using hpair
   exact hbound.trans_eq hdeg
 
@@ -152,7 +153,7 @@ private theorem baseCenter_eq_of_high_orders_on_exceptional {p : X}
   let := hNoeth
   let := hSmooth
   let := hNoeth'
-  let : (I[p]).blowup.IsProjectiveOver k := T.isProjectiveOver k
+  let : (I[p]).blowup.IsProjectiveOver k := T.isProjectiveOver k (h := ⟨rfl⟩)
   let := hIntegral
   let : Z.Over S := ⟨U.toBase ≫ (I[p]).blowup ↘ S⟩
   have hf : (I[p]).blowup ↘ S = (I[p]).blowupToBase ≫ f := calc
@@ -243,7 +244,7 @@ theorem exists_unique_high_base_center_on_first_exceptional
     have hprefix : (BlowupTower.nil.snoc (I[p])).picardHom (v.1, fun _ ↦ v.2 j) =
         Additive.ofMul (L[p,v.1.toMul,v.2 j]) := by
       apply Additive.toMul.injective
-      simp only [picardHom_snoc_apply_toMul, picardHom_nil, toMul_ofMul]
+      simp only [picardHom_snoc_toMul, Function.comp_def, picardHom_nil, toMul_ofMul]
     simpa only [g', pullback_comp, toMul_ofMul, Fin.addCases_left, Fin.addCases_right,
       picardMarking_apply, hprefix] using hm
   obtain ⟨l, hlj, hlp, hlhigh⟩ := hhigh

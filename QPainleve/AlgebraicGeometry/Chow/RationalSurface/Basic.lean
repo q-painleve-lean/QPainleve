@@ -11,8 +11,8 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.Factorization
 public import QPainleve.AlgebraicGeometry.Chow.Adjunction
 public import QPainleve.AlgebraicGeometry.Chow.ProjectivePlane.Numerical
 public import QPainleve.AlgebraicGeometry.Chow.Signature
-public import QPainleve.AlgebraicGeometry.Cohomology.Projective
 public import QPainleve.AlgebraicGeometry.Morphisms.Smooth.Factorial
+public import TauCeti.AlgebraicGeometry.Cohomology.ProjectiveSpace.Finite
 public import TauCeti.LinearAlgebra.BilinearForm.Characteristic
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Cohomology
@@ -53,7 +53,7 @@ variable (k : Type u) [Field k] [algClosed : IsAlgClosed k]
 local notation "S" => Spec (CommRingCat.of k)
 local notation "P" => Proj (homogeneousSubmodule k (Fin 3 → k))
 local notation "Pic(" X ")" => Additive (LineBundleClass X)
-local notation "K[" X "]" => mk (canonicalBundle k X 2)
+local notation "K[" X "]" => mk (Scheme.canonicalBundle k X 2)
 
 variable (X : Scheme.{u}) [X.Over (Spec (.of k))] [projective : X.IsProjectiveOver k]
 local notation "f" => (X ↘ S)
@@ -94,8 +94,10 @@ theorem nonempty_cohomologyTrivialLinearEquiv_projectivePlane_of_isRationalOver 
   have : T.toBase.IsOver S := ⟨rfl⟩
   have : U.toBase.IsOver S := ⟨rfl⟩
   have : e.hom.IsOver S := ⟨he⟩
-  obtain ⟨eT⟩ := hT.nonempty_cohomologyTrivialLinearEquiv k i
-  obtain ⟨eU⟩ := hU.nonempty_cohomologyTrivialLinearEquiv k i
+  have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
+  have : IsLocallyNoetherian P := LocallyOfFiniteType.isLocallyNoetherian (P ↘ S)
+  obtain ⟨eT⟩ := (hT.isRegularPointTower f).nonempty_cohomologyLinearEquiv_trivial k i
+  obtain ⟨eU⟩ := (hU.isRegularPointTower (P ↘ S)).nonempty_cohomologyLinearEquiv_trivial k i
   exact ⟨eT.trans ((e.hom.cohomologyTrivialBaseLinearEquivOfIsIso k i).symm.trans eU.symm)⟩
 
 /-- The structure sheaf of a smooth projective rational surface has no
@@ -180,7 +182,8 @@ theorem finrank_picard_add_canonical_square_of_isRationalOver :
   obtain ⟨_, _, _, _, _, _, e, hT, hU, he⟩ :=
     X.exists_common_pointBlowup_resolution_projectivePlane k
   rw [finrank_picard_add_canonical_square_of_common_resolution k hT hU e he,
-    finrank_projectivePlane, classIntersectionNumber_canonicalBundle_projectivePlane]
+    finrank_projectivePlane,
+    classIntersectionNumber_canonicalBundle_self_projectivePlane (Module.finrank_fin_fun k)]
   norm_num
 
 /-- The integral Picard intersection pairing of a smooth projective rational surface is
@@ -264,8 +267,8 @@ theorem two_mul_genus_sub_two_eq_intersection_of_isRationalOver (i : C ⟶ X)
     let : Smooth f := smooth₂
     let : IsIntegral X := rational.isIntegral_of_smooth
     let : IsRegular X := IsRegular.of_smooth f
-    let hI := i.isEffectiveCartier_ker_of_isRegular_of_dim_eq_two k dim₂
-      (IsCurveOver.topologicalKrullDim_eq_one k)
+    let hI := i.isEffectiveCartier_ker_of_topologicalKrullDim_eq k (n := 1)
+      (mod_cast dim₂) (mod_cast (IsCurveOver.topologicalKrullDim_eq_one k))
     let a := (LineBundleClass.mk hI.toInvertibleSheaf)⁻¹
     let B := Chow.classIntersectionNumber k X
     2 * (C.genus k : ℤ) - 2 = B a a + B a K[X] := by
@@ -292,7 +295,7 @@ theorem two_mul_genus_sub_two_eq_intersection_primeDivisorClass
     let : J.subscheme.IsProjectiveOver k :=
       Scheme.IsProjectiveOver.of_isClosedImmersion k J.subschemeι
     let : Module.Finite k (Cohomology (InvertibleSheaf.trivial J.subscheme).obj 1) :=
-      AlgebraicGeometry.Scheme.Modules.moduleFinite_cohomology_of_isProjectiveOver k
+      AlgebraicGeometry.Scheme.Modules.finite_cohomology_of_isProjectiveOver k
       (InvertibleSheaf.trivial J.subscheme).obj 1
     let a := LineBundleClass.primeDivisorClass p
     2 * (J.subscheme.genus k : ℤ) - 2 =

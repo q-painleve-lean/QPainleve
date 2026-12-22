@@ -47,7 +47,7 @@ private theorem coordinateSectionCenter_comap_own_section :
     (Z(i)).comap (s(i)) =
       IdealSheafData.ofIdealTop ((Ideal.span {f}).map (Scheme.ΓSpecIso (.of R)).inv.hom) := by
   rw [polynomialPoint_def, comap_comp, coordinateSectionCenter_comap_polynomialChartι,
-    IdealSheafData.comap_ofIdealTop_map_ΓSpecIso_inv, Ideal.map_span, Set.image_insert_eq,
+    IdealSheafData.comap_ofIdealSpec, Ideal.map_span, Set.image_insert_eq,
     Set.image_singleton, CommRingCat.hom_ofHom, coe_eval₂RingHom, eval₂_X, eval₂_C,
     RingHom.id_apply, Set.pair_comm, Ideal.span_pair_zero]
 

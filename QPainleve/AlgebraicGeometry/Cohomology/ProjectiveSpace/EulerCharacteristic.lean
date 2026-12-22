@@ -11,10 +11,6 @@ public import Mathlib.RingTheory.Binomial
 public import TauCeti.AlgebraicGeometry.Cohomology.EulerCharacteristic
 public import TauCeti.AlgebraicGeometry.Cohomology.ProjectiveSpace.HigherCohomology
 public import TauCeti.AlgebraicGeometry.LineBundle.Basic
-import Mathlib.Data.Finsupp.Multiset
-import Mathlib.Data.Sym.NatCard
-import TauCeti.AlgebraicGeometry.Cohomology.ProjectiveSpace.TwistingSheaf
-import TauCeti.AlgebraicGeometry.LineBundle.TensorProduct
 
 /-!
 # Euler characteristics of twists on projective space
@@ -47,23 +43,6 @@ variable {k M : Type u} [Field k] [AddCommMonoid M] [Module k M]
 
 local notation "𝒜" => homogeneousSubmodule k M
 
-private theorem eulerCharBelow_twistingSheaf_eq_endpoints
-    (b : Basis ι k M) (m : ℤ) {n : ℕ} (hn : Fintype.card ι = n + 2) :
-    eulerCharBelow k (Proj 𝒜) (Proj.twistingSheaf 𝒜 m) (n + 2) =
-      (Module.finrank k (Cohomology (Proj.twistingSheaf 𝒜 m) 0) : ℤ) +
-        (-1) ^ (n + 1) * (Module.finrank k (Cohomology (Proj.twistingSheaf 𝒜 m) (n + 1)) : ℤ) := by
-  have hbelow (q : ℕ) (hq : q ≤ n) :
-      eulerCharBelow k (Proj 𝒜) (Proj.twistingSheaf 𝒜 m) (q + 1) =
-        (Module.finrank k (Cohomology (Proj.twistingSheaf 𝒜 m) 0) : ℤ) := by
-    induction q with
-    | zero => simp
-    | succ q ih =>
-      have := b.subsingleton_cohomology_twistingSheaf_of_lt_card m (Nat.succ_pos q)
-        (by rw [hn]; omega)
-      rw [eulerCharBelow_succ, ih (by omega)]
-      simp [Module.finrank_zero_of_subsingleton]
-  rw [eulerCharBelow_succ, hbelow n le_rfl]
-
 end
 
 end Module.Basis
@@ -80,15 +59,9 @@ theorem eulerCharBelow_twistingSheaf_projectivePlane (k : Type u) [Field k] (m :
     eulerCharBelow k (Proj (homogeneousSubmodule k (Fin 3 → k)))
         (Proj.twistingSheaf (homogeneousSubmodule k (Fin 3 → k)) m) 3 =
       (m + 1) * (m + 2) / 2 := by
-  rw [(Pi.basisFun k (Fin 3)).eulerCharBelow_twistingSheaf m (n := 1) (Fintype.card_fin 3)]
-  have h := Ring.descPochhammer_eq_factorial_smul_choose (m + 2) 2
-  rw [← Polynomial.eval_eq_smeval] at h
-  norm_num [descPochhammer_succ_right] at h
-  have hmul : (m + 1) * (m + 2) = 2 * Ring.choose (m + 2) 2 := by
-    convert h using 1
-    ring
-  rw [hmul]
-  norm_num
+  have := (Pi.basisFun k (Fin 3)).two_mul_eulerCharBelow_twistingSheaf_of_card_eq_three
+    (Fintype.card_fin 3) m
+  omega
 
 end
 

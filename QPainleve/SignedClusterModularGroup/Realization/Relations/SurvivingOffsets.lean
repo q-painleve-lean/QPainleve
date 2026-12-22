@@ -60,16 +60,16 @@ variable {N V L : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V] [AddCom
   {i : N →+ V} {Φ : Fan i} [h₀ : Nonempty Φ.cones]
   {r m n : ℕ} [NeZero m] [NeZero n] {B : LinearMap.BilinForm ℤ L}
   {b : Basis (Fin 2) ℤ N} {s : Fin r → Φ.Ray} {hΦ : Φ.IsRegular}
-  [PrestableFamily ((Φ.toricBoundaryIdeal k₀ h₀).subscheme ↘ Spec (.of k₀))]
-  {γ : Type*} {a : γ → ((Φ.toricBoundaryIdeal k₀ h₀).subscheme ↘ Spec (.of k₀)).smoothLocus}
+  [PrestableFamily ((Φ.boundaryIdealSheaf k₀).subscheme ↘ Spec (.of k₀))]
+  {γ : Type*} {a : γ → ((Φ.boundaryIdealSheaf k₀).subscheme ↘ Spec (.of k₀)).smoothLocus}
   {T : NodalCycleNumbering a m} {origin : ZMod m}
   {μ : L →ₗ[ℤ] Additive (LineBundleClass (Φ.finiteFanScheme k₀)) × (Fin r → ℤ)}
   {c : Multiplicative (Fin r → ℤ) →* k₀ˣ}
   {M : MarkedSurface k₀ n B (Spec (CommRingCat.of (LaurentRing k₀ (Fin r))))}
   (p : ContractedToricFiber b s hΦ T origin μ c M)
 
-local notation "u" => Φ.rayEquivOfNodalCycleNumbering k₀ hΦ (T.rotate origin)
-local notation "rayAt" => Φ.rayFinEquivOfNodalCycleNumbering k₀ hΦ T origin
+local notation "u" => Φ.rayEquivOfNodalCycleNumbering k₀ (T.rotate origin)
+local notation "rayAt" => Φ.rayFinEquivOfNodalCycleNumbering k₀ T origin
 local notation "F" => LinearMap.BilinForm.prod
   (Chow.intersectionBilinForm k₀ (Φ.finiteFanScheme k₀))
   (-(dotProductBilin ℤ ℤ : LinearMap.BilinForm ℤ (Fin r → ℤ)))
@@ -98,10 +98,10 @@ variable (hp : p.IsNodalContraction) (hc : Φ.IsComplete)
     (selfIntersection toricCoeff : ZMod m → ℤ) (centerRay : Fin r → Fin m)
     (exceptionalCoeff : Fin r → ℤ)
     (hself : ∀ j, selfIntersection j = Φ.rayBoundarySelfIntersection k₀ hΦ
-      (Φ.rayEquivOfNodalCycleNumbering k₀ hΦ (T.rotate origin) j))
-    (hcenter : ∀ t, Φ.rayFinEquivOfNodalCycleNumbering k₀ hΦ T origin (centerRay t) = s t)
+      (Φ.rayEquivOfNodalCycleNumbering k₀ (T.rotate origin) j))
+    (hcenter : ∀ t, Φ.rayFinEquivOfNodalCycleNumbering k₀ T origin (centerRay t) = s t)
     (hcoords : (Φ.rayChartDivisorToPicard k₀ hΦ
-        (toricCoeff ∘ (Φ.rayEquivOfNodalCycleNumbering k₀ hΦ (T.rotate origin)).symm),
+        (toricCoeff ∘ (Φ.rayEquivOfNodalCycleNumbering k₀ (T.rotate origin)).symm),
       exceptionalCoeff) =
       μ (M.picardMarking.symm (Additive.ofMul H)))
 
@@ -113,7 +113,7 @@ private theorem survivingRayOffsets_val_eq :
     Φ.isProjectiveOver_finiteFanScheme_of_isComplete k₀ hΦ hc b
   let : SmoothOfRelativeDimension 2 ((Φ.finiteFanScheme k₀) ↘ S) :=
     ((finrank_eq_card_basis b).trans (Fintype.card_fin 2)) ▸
-      Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+      hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
   obtain ⟨b', -, hdet, hcone⟩ :=
     Φ.exists_positive_ray_numbering_of_nodalCycleNumbering k₀ b hΦ hc (T.rotate origin)
   have hnext (j : ZMod m) :

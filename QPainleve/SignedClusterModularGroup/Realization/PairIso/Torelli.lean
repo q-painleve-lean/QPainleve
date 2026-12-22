@@ -54,8 +54,7 @@ local notation "XTor" => scheme k₀ (Fin r →₀ ℤ)
 
 local instance : Nonempty Q.fan.cones := Q.complete.nonempty_cones
 local instance : NeZero Q.length := Q.neZero
-local instance : PrestableFamily ((Q.fan.toricBoundaryIdeal k₀
-  Q.complete.nonempty_cones).subscheme ↘ S) :=
+local instance : PrestableFamily ((Q.fan.boundaryIdealSheaf k₀).subscheme ↘ S) :=
   Q.prestable
 
 variable {d : ZMod n → L}

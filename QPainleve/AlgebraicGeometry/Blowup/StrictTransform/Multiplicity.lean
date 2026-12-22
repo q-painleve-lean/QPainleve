@@ -19,7 +19,6 @@ import Mathlib.AlgebraicGeometry.FunctionField
 import QPainleve.AlgebraicGeometry.Blowup.Exceptional.Multiplicity
 import QPainleve.AlgebraicGeometry.CartierDivisor.Support
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
-import QPainleve.RingTheory.Ideal.AffineBlowup.StrictTransform
 import TauCeti.AlgebraicGeometry.Blowup.BaseChange
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Stalk
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Subtraction
@@ -66,7 +65,6 @@ theorem IsEffectiveCartier.comap_blowupToBase_colon_eq_strictTransform
   have hsplit : D.comap π = S * E ^ m :=
     (hD.comap_blowupToBase_eq_pow_mul_ker_blowupMap_of_isClosed hp).trans (mul_comm _ _)
   rw [hsplit, (TauCeti.isEffectiveCartier_pow hE m).mul_colon_cancel_right]
-
 
 /-- The total transform of an effective Cartier divisor under the blowup of a regular
 closed point of local dimension two is the strict transform plus the stalk order

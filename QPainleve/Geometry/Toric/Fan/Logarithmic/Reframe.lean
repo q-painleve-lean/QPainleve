@@ -57,17 +57,18 @@ def reframe : LogarithmicProjection K i' D := by
   have hN' : Module.finrank ℤ N' = 2 := e.latticeEquiv.toIntLinearEquiv.finrank_eq.symm.trans hN
   let : SmoothOfRelativeDimension 2 (X[A.fan] ↘ S) := by
     rw [A.fan.finiteFanScheme_over K, ← hN]
-    exact A.fan.smoothOfRelativeDimension_finiteFanSchemeToSpec K A.isRegular
+    exact A.isRegular.smoothOfRelativeDimension_finiteFanSchemeToSpec K
   let : SmoothOfRelativeDimension 2 (X[Ψ] ↘ S) := by
     rw [Ψ.finiteFanScheme_over K, ← hN']
-    exact Ψ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hreg
+    exact hreg.smoothOfRelativeDimension_finiteFanSchemeToSpec K
   let : Smooth (X[A.fan] ↘ S) := SmoothOfRelativeDimension.smooth 2 _
   let : Smooth (X[Ψ] ↘ S) := SmoothOfRelativeDimension.smooth 2 _
   let k := e.toFanHom.finiteFanSchemeHom K
-  have hp : (Ψ.toricBoundaryIdeal K hc.nonempty_cones).comap k =
-      (A.fan.toricBoundaryIdeal K A.isComplete.nonempty_cones) * ramificationIdealSheaf K k := by
+  have hp : (Ψ.boundaryIdealSheaf K).comap k =
+      (A.fan.boundaryIdealSheaf K) * ramificationIdealSheaf K k := by
     rw [ramificationIdealSheaf_eq_top_of_isOpenImmersion, mul_top]
-    exact e.comap_toricBoundaryIdeal_finiteFanSchemeHom K _ _
+    exact e.comap_boundaryIdealSheaf_finiteFanSchemeHom K A.isComplete.nonempty_cones
+      hc.nonempty_cones
   exact ⟨Ψ, hreg, hc, A.hom ≫ k, inferInstance, inferInstance,
     comap_eq_mul_ramificationIdealSheaf_comp K A.hom k 2 hp A.comap_boundaryIdeal⟩
 

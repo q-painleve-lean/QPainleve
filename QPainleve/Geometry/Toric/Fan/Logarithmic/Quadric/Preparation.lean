@@ -96,7 +96,7 @@ theorem exists_nodal_resolution_of_hirzebruch_quadric_preparation
       {b 0, b 1, -b 0, (e : ℤ) • b 0 - b 1})
     (hf : Scheme.BirationalOver f (𝟙 X[Φ])) (hD : D.IsEffectiveCartier) :
     let _ : Nonempty Φ.cones := hc.nonempty_cones
-    let B := Φ.toricBoundaryIdeal k₀ hc.nonempty_cones
+    let B := Φ.boundaryIdealSheaf k₀
     (B.comap f).IsEffectiveCartier →
       (let _ := SmoothOfRelativeDimension.smooth 2 s(X)
        (ramificationIdealSheaf k₀ f).IsEffectiveCartier) →
@@ -117,7 +117,7 @@ theorem exists_nodal_resolution_of_hirzebruch_quadric_preparation
             let : Smooth s(Z) :=
               (hT.isClosedPointTower.smoothOfRelativeDimension s(X)).smooth
             Δ.IsRegular →
-              (Δ.toricBoundaryIdeal k₀ inferInstance).comap (g ≫ π[L]) =
+              (Δ.boundaryIdealSheaf k₀).comap (g ≫ π[L]) =
                 (D.comap T.toBase).radical * ramificationIdealSheaf k₀ (g ≫ π[L])) ∧
         letI : Z.Over S := ⟨T.toBase ≫ s(X)⟩
         letI : SmoothOfRelativeDimension 2 s(Z) :=

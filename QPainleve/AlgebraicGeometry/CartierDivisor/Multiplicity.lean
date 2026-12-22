@@ -96,7 +96,7 @@ theorem IsEffectiveCartier.coeff_toWeilDivisor_comap_eq_sum (hD : D.IsEffectiveC
     simpa only [comap_prod, comap_pow] using h
   have hCartier := (hT.toCartierDivisor_eq_iff (TauCeti.isEffectiveCartier_prod hPow)).mpr hprod
   rw [hCartier, toCartierDivisor_prod s hPow, ← Scheme.CartierDivisor.toWeilDivisorHom_apply,
-    map_sum, WeilDivisor.coeff, Finsupp.finsetSum_apply]
+    map_sum, WeilDivisor.coeff, sum_apply]
   rw [← Finset.sum_attach s (fun q ↦ WeilDivisor.coeff W q *
     WeilDivisor.coeff (hP q).toCartierDivisor.toWeilDivisor r)]
   apply Finset.sum_congr rfl
@@ -116,9 +116,9 @@ theorem IsEffectiveCartier.coeff_toWeilDivisor_comap_of_mem_isoLocus
     (hq : f q ∈ f.isoLocus) :
     WeilDivisor.coeff hT.toCartierDivisor.toWeilDivisor q =
       WeilDivisor.coeff hD.toCartierDivisor.toWeilDivisor
-        ⟨f q, (f.coheight_eq_of_apply_mem_isoLocus hq).trans q.property⟩ := by
+        ⟨f q, (f.coheight_apply_of_mem_isoLocus hq).trans q.property⟩ := by
   let r : CodimensionOnePoint X :=
-    ⟨f q, (f.coheight_eq_of_apply_mem_isoLocus hq).trans q.property⟩
+    ⟨f q, (f.coheight_apply_of_mem_isoLocus hq).trans q.property⟩
   let : IsDiscreteValuationRing (Y.presheaf.stalk (q : Y)) :=
     IsNormalScheme.isDiscreteValuationRing_stalk q.val q.property
   let : IsDiscreteValuationRing (X.presheaf.stalk (r : X)) :=

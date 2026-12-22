@@ -214,7 +214,7 @@ theorem exists_pos_primitiveGenerator_of_ne_zero
   apply b.ext
   rintro (r | j)
   · simpa only [AddMonoidHom.coe_toIntLinearMap, AddSubmonoid.coe_zero,
-      AddMonoidHom.zero_apply, (hb r).eq_primitiveGenerator hi hσ] using hzero r
+      zero_apply, (hb r).eq_primitiveGenerator hi hσ] using hzero r
   · exact (Nat.not_lt_zero j.val (hl ▸ j.isLt)).elim
 
 end TauCeti.Toric

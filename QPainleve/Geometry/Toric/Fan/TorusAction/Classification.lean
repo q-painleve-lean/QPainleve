@@ -50,7 +50,7 @@ variable (K : Type u) [Field K] {N : Type u} {V : Type*}
   (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
 
 local notation "M" => internalBlowupTower K b s c
-local notation "C" => Scheme.IdealSheafData.subscheme (Φ.toricBoundaryIdeal K h₀)
+local notation "C" => Scheme.IdealSheafData.subscheme (Φ.boundaryIdealSheaf K)
 local notation "ι" => WithBoundary.boundaryι (Sigma.snd M)
 local notation "base" => Spec (CommRingCat.of K)
 local notation "Chars" => (Multiplicative (N ⧸ LinearMap.range (rayChargeMap s)) →* Kˣ)
@@ -65,6 +65,7 @@ variable {X Y : Scheme} {f : X ⟶ Spec (.of K)} {D : X.IdealSheafData}
 local notation "P" => radical (D.comap T.toBase)
 local notation "toTop" => Aut.autMulEquivOfIso (Iso.symm e)
 
+omit h₀ in
 include hΦ hc he hB in
 private theorem exists_totalBoundaryIso :
     ∃ q : (P).subscheme ≅ C,
@@ -118,9 +119,9 @@ private theorem toricPresentationCharacterHom_fixes_branches (z : Chars)
     (IsProper ((P).subschemeι ≫ T.toBase ≫ f))
   have : IsProper (C ↘ base) :=
     (MorphismProperty.cancel_left_of_respectsIso @IsProper q.hom _).mp inferInstance
-  have hbase : C ↘ base = (Φ.toricBoundaryIdeal K h₀).subschemeι ≫ Φ.finiteFanSchemeToSpec K :=
-    ((Φ.toricBoundaryIdeal K h₀).over_eq_subschemeι_comp (S := base)).trans
-      (congrArg ((Φ.toricBoundaryIdeal K h₀).subschemeι ≫ ·) (Φ.finiteFanScheme_over K))
+  have hbase : C ↘ base = (Φ.boundaryIdealSheaf K).subschemeι ≫ Φ.finiteFanSchemeToSpec K :=
+    ((Φ.boundaryIdealSheaf K).over_eq_subschemeι_comp (S := base)).trans
+      (congrArg ((Φ.boundaryIdealSheaf K).subschemeι ≫ ·) (Φ.finiteFanScheme_over K))
   have : PrestableFamily (C ↘ base) := {
     toIsProper := inferInstance
     toGeometricallyConnected := hbase.symm ▸ Φ.geometricallyConnected_boundary K hΦ hc hdim

@@ -43,14 +43,14 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 
 local notation "S" => Spec (CommRingCat.of k)
 local notation "Xtor[" r "]" => Spec (CommRingCat.of (LaurentRing k (Fin r)))
-local notation "Dtor[" Φ "," h "]" => Scheme.IdealSheafData.subscheme (Fan.toricBoundaryIdeal k Φ h)
+local notation "Dtor[" Φ "]" => Scheme.IdealSheafData.subscheme (Fan.boundaryIdealSheaf Φ k)
 local notation "center" c:arg => (fun j ↦ c (ofAdd (Pi.single j 1)))
 local notation "Model[" b "," s "," c "]" => Fan.internalBlowupTower k b s (center c)
 local notation "Pic[" Φ "," r "]" =>
   Additive (LineBundleClass (Fan.finiteFanScheme k Φ)) × (Fin r → ℤ)
 
-variable [toricPrestable : PrestableFamily ((Φ.toricBoundaryIdeal k h₀).subscheme ↘ Spec (.of k))]
-  {γ : Type*} {a : γ → ((Φ.toricBoundaryIdeal k h₀).subscheme ↘ Spec (.of k)).smoothLocus}
+variable [toricPrestable : PrestableFamily ((Φ.boundaryIdealSheaf k).subscheme ↘ Spec (.of k))]
+  {γ : Type*} {a : γ → ((Φ.boundaryIdealSheaf k).subscheme ↘ Spec (.of k)).smoothLocus}
   (T : Scheme.NodalCycleNumbering a m) (origin : ZMod m)
   (ι : L₁ →ₗ[ℤ] Additive (LineBundleClass (Φ.finiteFanScheme k)) × (Fin r → ℤ))
 
@@ -73,7 +73,7 @@ structure ContractedToricFiber (c : Multiplicative (Fin r → ℤ) →* kˣ)
   support_comap :
     (P.pair.hom.left.ker.comap projection).support = (Model[b,s,c]).2.boundaryι.ker.support
   /-- The map on the strict boundary, identified with the original toric boundary. -/
-  boundaryMap : Dtor[Φ,h₀] ⟶ P.boundary
+  boundaryMap : Dtor[Φ] ⟶ P.boundary
   /-- The boundary map is the restriction of the projection. -/
   boundary_comp : boundaryMap ≫ P.pair.hom.left = (Model[b,s,c]).2.boundaryι ≫ projection
   /-- The boundary map is over the common field. -/
@@ -125,7 +125,7 @@ private theorem boundaryCycleAction_eq_one_of_translation
   have hfixed := τ.apply_componentGenericPoint T T origin
   rw [hτaction, map_one, Equiv.Perm.one_apply] at hfixed
   dsimp only [τ] at hfixed
-  have hzero := congrFun (congrArg (fun f : Dtor[Φ,h₀] ⟶ Q.boundary ↦ (f : Dtor[Φ,h₀] → Q.boundary))
+  have hzero := congrFun (congrArg (fun f : Dtor[Φ] ⟶ Q.boundary ↦ (f : Dtor[Φ] → Q.boundary))
     hτ.w) (T.componentGenericPoint origin)
   simp only [Scheme.Hom.comp_apply, hfixed, p.component_zero, q.component_zero] at hzero
   have hvertex := (boundaryIso e).apply_componentGenericPoint P.cycle Q.cycle 0
@@ -202,7 +202,6 @@ theorem FiberRealization.marked_actions_eq_of_contractedToricFiber
     R.marked_actions_eq_of_compOfDefined p q R'.iso hc hι hindex R'.evaluation_eq
   exact ⟨DFunLike.ext _ _ fun a ↦ M.picardMarking.injective ((hp a).trans (R'.picard_eq a).symm),
     hb.symm.trans R'.boundaryAction_eq⟩
-
 
 open GeometricRealization (CenterPoint Point)
 

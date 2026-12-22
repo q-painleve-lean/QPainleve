@@ -6,17 +6,21 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Logarithmic.Morphism
-public import QPainleve.Geometry.Toric.Fan.Boundary.Node
+public import QPainleve.Geometry.Toric.BaseChange.Boundary.Node.Basic
 public import QPainleve.Geometry.Toric.Fan.Boundary.Prime
 public import QPainleve.Geometry.Toric.Fan.Logarithmic.Basic
 public import QPainleve.Geometry.Toric.Fan.Subdivision.Basic
+public import TauCeti.Geometry.Toric.Algebraic.BaseChange.FunctionField
 
-import QPainleve.AlgebraicGeometry.Morphisms.Modification.IsoLocus
-import QPainleve.AlgebraicGeometry.OrderOfVanishing.IsoLocus
+import TauCeti.Geometry.Toric.Algebraic.BaseChange.CharacterDivisor
+import TauCeti.AlgebraicGeometry.WeilDivisor.Scheme.Order
 import QPainleve.AlgebraicGeometry.Scheme.FunctionField
 import QPainleve.Geometry.Toric.Fan.Boundary.Character
 import QPainleve.Geometry.Toric.Fan.Subdivision.FunctionField
+import TauCeti.AlgebraicGeometry.Morphisms.Dominant
+import TauCeti.AlgebraicGeometry.Morphisms.Modification.IsoLocus
 import TauCeti.AlgebraicGeometry.Noetherian
+import TauCeti.AlgebraicGeometry.Scheme.Normal
 
 /-!
 # Factorization of logarithmic morphisms to toric surfaces
@@ -47,7 +51,7 @@ variable (k : Type u) [Field k] {N V : Type u} [AddCommGroup N] [AddCommGroup V]
   (b : Module.Basis (Fin 2) ℤ N) (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
 
 local notation "Y" => Φ.finiteFanScheme k
-local notation "D" => Φ.toricBoundaryIdeal k hc.nonempty_cones
+local notation "D" => Φ.boundaryIdealSheaf k
 local notation "s" => Φ.finiteFanSchemeToSpec k
 
 variable [IsAlgClosed k] in
@@ -63,7 +67,7 @@ theorem exists_toric_internal_factorization_of_poleIdeal
     let _ : SmoothOfRelativeDimension 2 (Y ↘ Spec (.of k)) :=
       (Φ.finiteFanScheme_over k).symm ▸
         (((Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)) ▸
-          Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k hΦ)
+          hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k)
     (D).comap T.toBase ≤ hT.ramificationIdealSheafToBase k →
     (((D).comap T.toBase).colon (hT.ramificationIdealSheafToBase k)).comap e.hom = P →
     ∃ (m : ℕ) (c : Fin m → Over Y),
@@ -74,17 +78,17 @@ theorem exists_toric_internal_factorization_of_poleIdeal
         ∃ (ρ : Fin m → Ψ.Ray) (u : Fin m → kˣ),
           let A := Ψ.internalBlowupTower k b ρ u
           ∃ (g : A.1 ≅ X)
-          (a : ∀ j, (c j).left ⟶ (Ψ.toricBoundaryIdeal k inferInstance).subscheme),
+          (a : ∀ j, (c j).left ⟶ (Ψ.boundaryIdealSheaf k).subscheme),
             g.hom ≫ f = A.2.toTower.toBase ≫ H.toFanHom.finiteFanSchemeHom k ∧
             P.comap g.hom = A.2.boundaryι.ker ∧
             (∀ j, IsClosedImmersion (a j)) ∧
             ∀ j, (a j).ker = ((ρ j).internalCenter k b (u j)).val ∧
-              a j ≫ (Ψ.toricBoundaryIdeal k inferInstance).subschemeι ≫
+              a j ≫ (Ψ.boundaryIdealSheaf k).subschemeι ≫
                 H.toFanHom.finiteFanSchemeHom k = (c j).hom := by
   intro _ _ hle hP
   have hdim : Module.finrank ℤ N = 2 := (Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)
   obtain ⟨m, c, ht, -⟩ := hT.exists_orderedFactorization_of_totalTransform_le_ramification
-    (Φ.isEffectiveCartier_boundaryIdeal k hΦ hc hdim) hle
+    (Φ.isEffectiveCartier_boundaryIdealSheaf k hΦ) hle
     (Φ.atWorstNodalOfRelativeDimensionOne_toricBoundary k hΦ hc hdim)
   obtain ⟨Ψ, hΨ, H, ρ, u, g, a, hbase, hboundary, ha, hcenter⟩ :=
     Φ.exists_toric_internal_factorization k b hΦ hc ht
@@ -120,18 +124,19 @@ theorem ord_internalBlowupBoundaryPrimeEquivOfIso_character
   have : IsNoetherian A.1 := A.2.toTower.isNoetherian
   have : IsModification π := isModification_internalBlowupTower_toBase k b ρ u hΨ
   let x := (internalBlowupBoundaryPrimeEquiv k hΨ b ρ u r).val
-  have hπ : π x = (Ψ.rayBoundaryChartPoint (R := k) hΨ r).val :=
+  have hπ : π x = (Ψ.rayGenericPoint k r).val :=
     toBase_internalBlowupBoundaryPrimeEquiv k hΨ b ρ u r
   have hIso : π x ∈ π.isoLocus :=
-    π.mem_isoLocus_of_coheight_eq_one (hπ.symm ▸ (Ψ.rayBoundaryChartPoint (R := k) hΨ r).property)
+    π.mem_isoLocus_of_coheight_eq_one (hπ.symm ▸ (Ψ.rayGenericPoint k r).property)
   rw [internalBlowupBoundaryPrimeEquivOfIso_apply_val,
-    ← TauCeti.AlgebraicGeometry.Scheme.ord_functionFieldMap e.hom]
+    ← AlgebraicGeometry.Scheme.Hom.ord_functionFieldMap_of_isIso_stalkMap e.hom]
   have hfield := (Scheme.Hom.functionFieldMap_comp e.hom f).symm.trans
     ((Scheme.Hom.functionFieldMap_congr he).trans (Scheme.Hom.functionFieldMap_comp π _))
+  have := π.isIso_stalkMap_of_mem_isoLocus hIso
   rw [← CommRingCat.comp_apply, hfield, CommRingCat.comp_apply,
-    π.ord_functionFieldMap_of_mem_isoLocus hIso, hπ,
+    π.ord_functionFieldMap_of_isIso_stalkMap, hπ,
     H.toFanHom.functionFieldMap_finiteFanSchemeHom_character k,
-    H.toFanHom_latticeMap, AddMonoidHom.comp_id, Ψ.ord_rayBoundaryChartPoint_character k hΨ]
+    H.toFanHom_latticeMap, AddMonoidHom.comp_id, Ψ.ord_functionFieldCharacter_rayGenericPoint k]
 
 /-- The character orders at a boundary prime determine its ray in the specified
 ordered toric factorization. -/
@@ -166,7 +171,7 @@ variable [IsAlgClosed k] [X.Over (Spec (.of k))] [IsIntegral X] [X.IsProjectiveO
   {f : X ⟶ Φ.finiteFanScheme k} [f.IsOver (Spec (.of k))]
   {P : X.IdealSheafData}
 
-include hΦ in
+include hc hΦ in
 /-- A specified birational morphism with a pole ideal equal to the toric boundary
 pullback divided by ramification admits an ordered internal model over a regular
 subdivision. The isomorphism recovers the given morphism and the actual pole ideal. -/
@@ -187,7 +192,7 @@ theorem exists_toric_internal_factorization_of_boundary_comap_eq
     (Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)
   let : SmoothOfRelativeDimension 2 (Y ↘ Spec (.of k)) :=
     (Φ.finiteFanScheme_over k).symm ▸
-      (hdim ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k hΦ)
+      (hdim ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k)
   let : Smooth (Y ↘ Spec (.of k)) := SmoothOfRelativeDimension.smooth 2 _
   let : IsNoetherian Y := isNoetherian_of_finiteType (Y ↘ Spec (.of k))
   have : QuasiCompact (Y ↘ Spec (.of k)) := by
@@ -217,10 +222,9 @@ theorem exists_toric_internal_factorization_of_pullbackTopFormDivisor
     let _ : SmoothOfRelativeDimension 2 (Y ↘ Spec (.of k)) :=
       (Φ.finiteFanScheme_over k).symm ▸
         (((Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)) ▸
-          Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k hΦ)
-    let hD := Φ.isEffectiveCartier_boundaryIdeal k hΦ hc
-      ((Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2))
-    ∀ (ω : hD.toInvertibleSheaf ≅ canonicalBundle k Y 2)
+          hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k)
+    let hD := Φ.isEffectiveCartier_boundaryIdealSheaf k hΦ
+    ∀ (ω : hD.toInvertibleSheaf ≅ Scheme.canonicalBundle k Y 2)
       (hTotal : ((D).comap f).IsEffectiveCartier)
       (hRam : letI := SmoothOfRelativeDimension.smooth 2 (X ↘ Spec (.of k))
         (ramificationIdealSheaf k f).IsEffectiveCartier),

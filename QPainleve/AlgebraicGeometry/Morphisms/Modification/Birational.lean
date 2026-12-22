@@ -7,6 +7,7 @@ module
 
 public import Mathlib.AlgebraicGeometry.Birational.Composition
 public import TauCeti.AlgebraicGeometry.Morphisms.Modification.Basic
+public import TauCeti.AlgebraicGeometry.Morphisms.Modification.Lift
 
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Centre
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
@@ -33,20 +34,6 @@ universe u
 namespace TauCeti.AlgebraicGeometry.IsModification
 
 variable {X Y Z U : Scheme.{u}}
-
-/-- If the composite of a morphism with a modification is dominant, the first
-morphism is dominant. -/
-theorem isDominant_of_comp (f : X ⟶ Y) (g : Y ⟶ Z) [IsModification g]
-    [IsDominant (f ≫ g)] : IsDominant f := by
-  obtain ⟨V, _, hV, _⟩ := exists_isIso_morphismRestrict (f := g)
-  have hd := IsZariskiLocalAtTarget.restrict ‹IsDominant (f ≫ g)› V
-  rw [morphismRestrict_comp] at hd
-  have : IsDominant (f ∣_ g ⁻¹ᵁ V) :=
-    IsDominant.of_comp_of_isOpenImmersion _ (g ∣_ V) (H := hd)
-  have : IsDominant (g ⁻¹ᵁ V).ι := Opens.isDominant_ι hV
-  have hcomp : IsDominant ((f ∣_ g ⁻¹ᵁ V) ≫ (g ⁻¹ᵁ V).ι) := inferInstance
-  rw [morphismRestrict_ι] at hcomp
-  exact IsDominant.of_comp (f ⁻¹ᵁ (g ⁻¹ᵁ V)).ι f (H := hcomp)
 
 /-- A proper morphism is a modification if it identifies a dense open of the source
 with a dense open of the target. -/
@@ -97,22 +84,6 @@ theorem of_toRationalMap_eq (f : X ⟶ Y) [IsProper f] (a : X.PartialMap Y)
   have : IsOpenImmersion (W.ι ≫ f) := he'.symm ▸ ‹IsOpenImmersion (X.homOfLE hWa ≫ a.hom)›
   have : IsDominant (W.ι ≫ f) := he'.symm ▸ ‹IsDominant (X.homOfLE hWa ≫ a.hom)›
   exact of_isOpenImmersion_comp f W.ι
-
-/-- A factor before a modification is a modification if the composite is a modification. -/
-theorem of_comp_right (f : X ⟶ Y) (g : Y ⟶ Z) [IsModification g]
-    [IsModification (f ≫ g)] : IsModification f := by
-  have : IsProper f := IsProper.of_comp f g
-  let W := (f ≫ g).isoLocus ⊓ g.isoLocus
-  have hW : Dense (W : Set Z) :=
-    (dense_isoLocus (f ≫ g)).inter_of_isOpen_right (dense_isoLocus g) g.isoLocus.is_open'
-  have hg : IsIso (g ∣_ W) := g.le_isoLocus_iff.mp inf_le_right
-  have hfg : IsIso ((f ≫ g) ∣_ W) := (f ≫ g).le_isoLocus_iff.mp inf_le_left
-  rw [morphismRestrict_comp] at hfg
-  have hf : IsIso (f ∣_ (g ⁻¹ᵁ W)) :=
-    @IsIso.of_isIso_comp_right _ _ _ _ _ _ (g ∣_ W) hg hfg
-  refine ⟨⟨g ⁻¹ᵁ W, (inferInstance : IsModification g).dense_preimage hW, ?_, hf⟩⟩
-  simpa only [Scheme.Hom.comp_preimage] using
-    (inferInstance : IsModification (f ≫ g)).dense_preimage hW
 
 /-- A separated, locally finite type factor after a modification is a modification if the
 composite is a modification. -/

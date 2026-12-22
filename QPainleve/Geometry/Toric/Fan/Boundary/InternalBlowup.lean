@@ -9,7 +9,7 @@ public import QPainleve.Geometry.Toric.Fan.InternalBlowup
 public import TauCeti.AlgebraicGeometry.Curves.Node.Relative
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.Basic
-import QPainleve.Geometry.Toric.Fan.Boundary.Node
+import QPainleve.Geometry.Toric.BaseChange.Boundary.Node.Basic
 
 /-!
 # The strict boundary of ordered internal blowups
@@ -30,12 +30,12 @@ universe u
 
 variable (k : Type u) [Field k] {N V : Type u}
   [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
-  {i : N →+ V} {Φ : Fan i} [Nonempty Φ.cones]
+  {i : N →+ V} {Φ : Fan i}
   (b : Basis (Fin 2) ℤ N) {r : ℕ} (s : Fin r → Φ.Ray) (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
 
 local notation "S" => Spec (CommRingCat.of k)
 local notation "Z" => (Φ.finiteFanScheme k)
-local notation "D" => Φ.toricBoundaryIdeal k inferInstance
+local notation "D" => Φ.boundaryIdealSheaf k
 local notation "model[" c "]" => internalBlowupTower k b s c
 local notation "T[" c "]" => WithBoundary.toTower (Sigma.snd (model[c]))
 local notation "B[" c "]" => Scheme.Hom.ker (WithBoundary.boundaryι (Sigma.snd (model[c])))
@@ -46,11 +46,12 @@ include hΦ in
 /-- If the boundary of a regular toric surface is effective Cartier, its strict
 transform in an ordered internal blowup is effective Cartier. The parameters can
 include repeated centers. -/
-theorem isEffectiveCartier_internalBlowupBoundary [PerfectField k] (c : Fin r → kˣ)
+theorem isEffectiveCartier_internalBlowupBoundary [Nonempty Φ.cones] [PerfectField k]
+    (c : Fin r → kˣ)
     (hD : (D).IsEffectiveCartier) : (B[c]).IsEffectiveCartier := by
   let : SmoothOfRelativeDimension 2 (Z ↘ S) :=
     (finiteFanScheme_over k Φ).symm ▸
-      (rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k hΦ)
+      (rankTwo ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k)
   let J (j : Fin r) := (s j).internalCenter k b (c j)
   have h := strictTransform_ker_comp_alongBoundary (D).subschemeι (𝟙 (D).subscheme) J
     (fun j ↦ by simpa only [comap_id] using (J j).property)

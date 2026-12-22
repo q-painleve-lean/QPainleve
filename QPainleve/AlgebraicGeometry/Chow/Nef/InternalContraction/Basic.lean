@@ -46,7 +46,7 @@ variable (k : Type u) [Field k] [IsAlgClosed k] {X Y : Scheme.{u}}
 local notation "S" => Spec (CommRingCat.of k)
 local notation "Pic(" X ")" => Additive (LineBundleClass X)
 local notation "V(" X ")" => (ℝ ⊗[ℤ] Pic(X))
-local notation "K(" X ")" => Additive.ofMul (mk (canonicalBundle k X 2))
+local notation "K(" X ")" => Additive.ofMul (mk (Scheme.canonicalBundle k X 2))
 local notation "B(" X ")" => intersectionBilinForm k X
 local notation "classOf(" h ")" => Additive.ofMul ((mk
   (IsEffectiveCartier.toInvertibleSheaf (IsExceptionalCurveOfFirstKind.isEffectiveCartier h)))⁻¹)

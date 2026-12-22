@@ -33,7 +33,7 @@ theorem isIntegral_exceptional_distinguishedSection {N : Type u} {V : Type*}
     IsIntegral (I.comap I.blowupToBase).subscheme := by
   dsimp only
   have : SmoothOfRelativeDimension 2 (Φ.finiteFanSchemeToSpec k) :=
-    hN ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec (R := k) hΦ
+    hN ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k
   rw [(Φ.distinguishedSection (R := k) σ).ker_eq_ker_fromSpecResidueField]
   exact (Φ.finiteFanSchemeToSpec k).isIntegral_exceptional_blowup_of_closedPoint
     (Φ.isClosed_singleton_distinguishedSection k σ)

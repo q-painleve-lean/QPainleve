@@ -68,13 +68,13 @@ theorem rayBoundaryOrders_apply_eq_repr (ρ : Φ.Ray) (j : ι) :
 variable (R : Type u) [CommRing R] [IsDomain R] [IsNoetherianRing R] in
 /-- Multiplying the character of a labeled ray by a nonzero constant preserves its order
 along each boundary divisor. -/
-theorem ord_rayBoundaryChartPoint_chargeCharacter [Nonempty Φ.cones]
-    (hΦ : Φ.IsRegular) (ρ : Φ.Ray) (c : R) (hc : c ≠ 0) (j : ι) :
+theorem ord_rayGenericPoint_chargeCharacter [Nonempty Φ.cones] (ρ : Φ.Ray) (c : R) (hc : c ≠ 0)
+    (j : ι) :
     (Φ.finiteFanScheme R).ord
       (algebraMap R (Φ.finiteFanScheme R).functionField c *
         Φ.functionFieldCharacter R (ofAdd (b.detDualEquiv (s j).primitiveGenerator).toAddMonoidHom))
-      (Φ.rayBoundaryChartPoint (R := R) hΦ ρ).val = rayBoundaryOrders b s ρ j := by
-  simp only [ord_rayBoundaryChartPoint_mul_character R Φ hΦ ρ c hc, rayBoundaryOrders_apply,
+      (Φ.rayGenericPoint R ρ).val = rayBoundaryOrders b s ρ j := by
+  simp only [ord_rayGenericPoint_mul_character R Φ ρ c hc, rayBoundaryOrders_apply,
     LinearMap.toAddMonoidHom_coe, Basis.detDualEquiv_apply]
 
 /-- When the charges generate a finite-index sublattice, their order vector determines
@@ -150,18 +150,18 @@ variable (R : Type u) [CommRing R] [IsDomain R] [IsNoetherianRing R] in
 characters. The nonzero center parameters can be chosen independently of the input vector. -/
 theorem boundaryRayOfOrders_eq_some_iff_ord
     (hindex : (rayChargeMap s).range.toAddSubgroup.index ≠ 0)
-    (j : Fin n) (hΦ : Φ.IsRegular) (c : ι → R) (hc : ∀ k, c k ≠ 0) :
+    (j : Fin n) (c : ι → R) (hc : ∀ k, c k ≠ 0) :
     letI : Nonempty Φ.cones := ⟨(boundary j).toCone⟩
     boundaryRayOfOrders b s boundary orders = some j ↔
       ∀ k, (Φ.finiteFanScheme R).ord
         (algebraMap R (Φ.finiteFanScheme R).functionField (c k) *
           Φ.functionFieldCharacter R
             (ofAdd (b.detDualEquiv (s k).primitiveGenerator).toAddMonoidHom))
-        (Φ.rayBoundaryChartPoint (R := R) hΦ (boundary j)).val = orders k := by
+        (Φ.rayGenericPoint R (boundary j)).val = orders k := by
   let : Nonempty Φ.cones := ⟨(boundary j).toCone⟩
   rw [boundaryRayOfOrders_eq_some_iff b s boundary orders hindex j, funext_iff]
   exact forall_congr' fun k ↦ by
-    rw [ord_rayBoundaryChartPoint_chargeCharacter b s R hΦ (boundary j) (c k) (hc k)]
+    rw [ord_rayGenericPoint_chargeCharacter b s R (boundary j) (c k) (hc k)]
 
 end Search
 

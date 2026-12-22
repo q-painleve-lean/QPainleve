@@ -37,19 +37,19 @@ theorem pullback_torusTranslation_hom (hΦ : Φ.IsRegular) (χ : Multiplicative 
     (a : LineBundleClass (Φ.finiteFanScheme K)) :
     pullback (Φ.torusTranslationIso K χ).hom a = a := by
   classical
-  let := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := K) hΦ
+  let := hΦ.uniqueFactorizationMonoid_stalk K
   let := Fintype.ofFinite Φ.Ray
   let t := (Φ.torusTranslationIso K χ).hom
   obtain ⟨d, hd⟩ := Φ.rayChartDivisorToPicard_surjective K hΦ (Additive.ofMul a)
   have hρ (ρ : Φ.Ray) :
-      pullback t (primeDivisorClass (Φ.rayBoundaryChartPoint (R := K) hΦ ρ)) =
-        primeDivisorClass (Φ.rayBoundaryChartPoint (R := K) hΦ ρ) := by
-    let hD := Φ.isEffectiveCartier_rayDivisorIdeal K hΦ ρ
-    have hfix := Φ.comap_rayBoundaryIdeal_torusTranslation_hom K hΦ χ ρ
-    have hbase : primeDivisorClass (Φ.rayBoundaryChartPoint (R := K) hΦ ρ) =
+      pullback t (primeDivisorClass (Φ.rayGenericPoint K ρ)) =
+        primeDivisorClass (Φ.rayGenericPoint K ρ) := by
+    let hD := Φ.isEffectiveCartier_rayIdealSheaf K hΦ ρ
+    have hfix := Φ.comap_rayBoundaryIdeal_torusTranslation_hom K χ ρ
+    have hbase : primeDivisorClass (Φ.rayGenericPoint K ρ) =
         (LineBundleClass.mk hD.toInvertibleSheaf)⁻¹ := by
       rw [primeDivisorClass_def, mk_toInvertibleSheaf_congr _ hD
-        (Φ.rayDivisorIdeal_def K hΦ ρ).symm]
+        (Φ.rayIdealSheaf_eq_vanishingIdeal_rayGenericPoint K ρ).symm]
     rw [hbase, pullback_inv, hD.pullback_mk_toInvertibleSheaf (hD.comap t),
       mk_toInvertibleSheaf_congr _ hD hfix]
   have hd' := congrArg Additive.toMul hd

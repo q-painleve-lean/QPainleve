@@ -13,7 +13,7 @@ public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Points
 import TauCeti.AlgebraicGeometry.Curves.Morphism
 import QPainleve.AlgebraicGeometry.Morphisms.ClosedImmersion.Fiber
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Morphisms
-import TauCeti.AlgebraicGeometry.Curves.Degree.Pullback
+import TauCeti.AlgebraicGeometry.Curves.Degree.Pullback.Basic
 import TauCeti.AlgebraicGeometry.Curves.Normalization
 import TauCeti.AlgebraicGeometry.LineBundle.ProjectiveLine.Basic
 import TauCeti.AlgebraicGeometry.Morphisms.Finite.Flat.Degree

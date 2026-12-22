@@ -79,8 +79,8 @@ private theorem functionFieldMap_contracted_coordinate {Ω : Fan i} [Nonempty Ω
     let := isIntegral_internalBlowupTower k₀ b' t (center d) hΨ
     let := isModification_internalBlowupTower_toBase k₀ b s (center c) hΦ
     let := isModification_internalBlowupTower_toBase k₀ b' t (center d) hΨ
-    let := p.isIso_functionFieldMap_of_isModification
-    let := q.isIso_functionFieldMap_of_isModification
+    let := IsModification.isIso_functionFieldMap p
+    let := IsModification.isIso_functionFieldMap q
     e.hom.functionFieldMap (inv q.functionFieldMap
       ((π[b',t,d]).functionFieldMap (Ψ.xEval k₀ b' t d (LaurentRing.X j)))) =
       inv p.functionFieldMap
@@ -89,8 +89,8 @@ private theorem functionFieldMap_contracted_coordinate {Ω : Fan i} [Nonempty Ω
   have := isIntegral_internalBlowupTower k₀ b' t (center d) hΨ
   have := isModification_internalBlowupTower_toBase k₀ b s (center c) hΦ
   have := isModification_internalBlowupTower_toBase k₀ b' t (center d) hΨ
-  have := p.isIso_functionFieldMap_of_isModification
-  have := q.isIso_functionFieldMap_of_isModification
+  have := IsModification.isIso_functionFieldMap p
+  have := IsModification.isIso_functionFieldMap q
   -- Transport the toric generic lift to the function field of the contracted source.
   let m := (π[b,s,c]).functionFieldMap ≫ inv p.functionFieldMap
   let lX := Spec.map m ≫ l
@@ -106,7 +106,7 @@ private theorem functionFieldMap_contracted_coordinate {Ω : Fan i} [Nonempty Ω
     ← Spec.map_comp, Spec.map_inj] at hgeneric
   simpa only [CommRingCat.hom_comp, RingHom.comp_apply, CommRingCat.hom_ofHom,
     AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, RingEquiv.toRingHom_eq_coe,
-    RingEquiv.coe_toRingHom, AlgEquiv.coe_toRingEquiv, m] using
+    RingHom.coe_coe, AlgEquiv.coe_toRingEquiv, m] using
     ConcreteCategory.congr_hom hgeneric.symm (LaurentRing.X j : LaurentRing k₀ (Fin r))
 
 variable [IsNormalScheme X] [IsNormalScheme Y] [IsLocallyNoetherian X] [IsLocallyNoetherian Y]
@@ -144,17 +144,17 @@ theorem rayBoundaryOrders_eq_tropical_of_comp_contractedXEvaluation
   have := isIntegral_internalBlowupTower k₀ b' t (center d) hΨ
   have := isModification_internalBlowupTower_toBase k₀ b s (center c) hΦ
   have := isModification_internalBlowupTower_toBase k₀ b' t (center d) hΨ
-  have := p.isIso_functionFieldMap_of_isModification
-  have := q.isIso_functionFieldMap_of_isModification
+  have := IsModification.isIso_functionFieldMap p
+  have := IsModification.isIso_functionFieldMap q
   rw [← horders]
   ext j
   rw [← ord_contracted_toric_boundary_chargeCharacter k₀ hΨ b' t (center d) q hq,
-    ← hy, ← TauCeti.AlgebraicGeometry.Scheme.ord_functionFieldMap e.hom]
+    ← hy, ← AlgebraicGeometry.Scheme.Hom.ord_functionFieldMap_of_isIso_stalkMap e.hom]
   simp only [← xEval_X]
   rw [functionFieldMap_contracted_coordinate k₀ b b' s t hΦ hΨ c d p q w e heval bΩ _ _ (g c)
       l hl hl' j,
     ord_contracted_toric_boundary k₀ hΦ b s (center c) p hp, hg,
-    xEval_X, ord_rayBoundaryChartPoint_chargeCharacter]
+    xEval_X, ord_rayGenericPoint_chargeCharacter]
   exact Units.ne_zero _
 
 include hcΦ hB hp hq in

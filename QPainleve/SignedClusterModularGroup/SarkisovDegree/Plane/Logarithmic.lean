@@ -46,7 +46,7 @@ local notation "H" => mk (Proj.symmetricAlgebraTwistingBundle k₀ (Fin 3 → k�
 local notation "degree" => Module.Basis.picardTwistEquiv (Pi.basisFun k₀ (Fin 3))
 local notation "s" => (Plane ↘ S)
 local notation "X[" A "]" => Fan.finiteFanScheme k₀ A
-local notation "B[" A "," h "]" => Fan.toricBoundaryIdeal k₀ A (Fan.IsComplete.nonempty_cones h)
+local notation "B[" A "]" => Fan.boundaryIdealSheaf A k₀
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} (d : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (a : Option (Fin 2))
@@ -76,8 +76,8 @@ private theorem poleIdeal_of_vertex_projection {Y : Scheme} [IsIntegral Y] [Y.Ov
     (q : Y ⟶ X[Φ]) (f : Y ⟶ Plane) [q.IsOver S] [f.IsOver S] [IsDominant q]
     (hq : q ≫ π[hσ] ≫ (eP).hom = f) (D : Y.IdealSheafData) :
     letI : Smooth (Y ↘ S) := SmoothOfRelativeDimension.smooth 2 _
-    ((B[Π,hcΠ]).comap (eP).inv).comap f = D * ramificationIdealSheaf k₀ f →
-      (B[Φ,hcΦ[hσ]]).comap q = D * ramificationIdealSheaf k₀ q := by
+    ((B[Π]).comap (eP).inv).comap f = D * ramificationIdealSheaf k₀ f →
+      (B[Φ]).comap q = D * ramificationIdealSheaf k₀ q := by
   dsimp only
   intro hf
   let : Smooth (Y ↘ S) := SmoothOfRelativeDimension.smooth 2 _
@@ -85,19 +85,19 @@ private theorem poleIdeal_of_vertex_projection {Y : Scheme} [IsIntegral Y] [Y.Ov
   let : Nonempty (Φ).cones := Fan.IsComplete.nonempty_cones hcΦ[hσ]
   let : SmoothOfRelativeDimension 2 (X[Π] ↘ S) := by
     simpa only [Fan.finiteFanScheme_over k₀, rankTwo] using
-      (Π).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΠ
+      (hΠ).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
   let : SmoothOfRelativeDimension 2 (X[Φ] ↘ S) := by
     simpa only [Fan.finiteFanScheme_over k₀, rankTwo] using
-      (Φ).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+      (hΦ).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
   let := Fan.projectivePlaneIso_trans_polynomialProjIso_hom_isOver k₀ d hi (Pi.basisFun k₀ (Fin 3))
   let : (eP).inv.IsOver S := inferInstance
   have h := comap_eq_mul_ramificationIdealSheaf_comp k₀ f (eP).inv 2
-    (D := B[Π,hcΠ]) (P := (B[Π,hcΠ]).comap (eP).inv) (by simp only [
+    (D := B[Π]) (P := (B[Π]).comap (eP).inv) (by simp only [
       ramificationIdealSheaf_eq_top_of_isOpenImmersion, mul_top]) hf
   have he : f ≫ (eP).inv = q ≫ π[hσ] := by
     rw [← hq, Category.assoc, Category.assoc, Iso.hom_inv_id, Category.comp_id]
-  have h' : (B[Π,hcΠ]).comap (q ≫ π[hσ]) = D * ramificationIdealSheaf k₀ (q ≫ π[hσ]) :=
-    (congrArg (B[Π,hcΠ]).comap he.symm).trans
+  have h' : (B[Π]).comap (q ≫ π[hσ]) = D * ramificationIdealSheaf k₀ (q ≫ π[hσ]) :=
+    (congrArg (B[Π]).comap he.symm).trans
       (h.trans (congrArg (D * ·) (ramificationIdealSheaf_congr k₀ he)))
   let J := (Π).starSubdivisionAlong_isSubdivision hΠ (σ).property hσ
   have hB := J.comap_boundaryIdeal_eq_mul_ramificationIdealSheaf k₀ hΠ hΦ hcΠ rankTwo
@@ -126,7 +126,7 @@ theorem exists_sarkisov_decrease_of_logarithmic_plane_vertex
     let w := (T.picardMarking hT s).symm (Additive.ofMul (pullback g H))
     let δ := degree w.1
     let m := fun l ↦ -w.2 l
-    ((B[Π,hcΠ]).comap (eP).inv).comap T.toBase = D * ramificationIdealSheaf k₀ T.toBase →
+    ((B[Π]).comap (eP).inv).comap T.toBase = D * ramificationIdealSheaf k₀ T.toBase →
     δ < 3 * m j →
     ∃ (hσ : (σ).val ≠ ⊥) (b : Basis (Fin 2) ℤ N) (r : Fin 4 ≃ (Φ).Ray)
       (hr : (fun l ↦ (r l).primitiveGenerator) = ![b 0, b 1, -b 0, (1 : ℤ) • b 0 - b 1])
@@ -136,7 +136,7 @@ theorem exists_sarkisov_decrease_of_logarithmic_plane_vertex
       letI : Nonempty (Φ).cones := Fan.IsComplete.nonempty_cones hcΦ[hσ]
       letI : SmoothOfRelativeDimension 2 (X[Φ] ↘ S) := by
         simpa only [rankTwo, Fan.finiteFanScheme_over k₀] using
-          (Φ).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+          (hΦ).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
       letI : Smooth (X[Φ] ↘ S) := SmoothOfRelativeDimension.smooth 2 _
       letI : IsNoetherian X[Φ] := isNoetherian_of_finiteType (X[Φ] ↘ S)
       letI : Z.Over S := ⟨U.toBase ≫ X[Φ] ↘ S⟩
@@ -151,8 +151,8 @@ theorem exists_sarkisov_decrease_of_logarithmic_plane_vertex
           ((eP).inv.toRationalMap.comp (Scheme.PartialIso.ofDenseOpenImmersions
             (Fan.zeroConeChartι k₀ (Π)) (Fan.zeroConeChartι k₀ Φ)).toRationalMap) =
           q.toRationalMap ∧
-        (B[Φ,hcΦ[hσ]]).comap q = D * ramificationIdealSheaf k₀ q ∧
-        (B[Φ,hcΦ[hσ]]).comap U.toBase = D.comap k.inv * ramificationIdealSheaf k₀ U.toBase ∧
+        (B[Φ]).comap q = D * ramificationIdealSheaf k₀ q ∧
+        (B[Φ]).comap U.toBase = D.comap k.inv * ramificationIdealSheaf k₀ U.toBase ∧
         (k.inv ≫ g) ≫ s = U.toBase ≫ X[Φ] ↘ S ∧
         Scheme.BirationalOver (k.inv ≫ g) (𝟙 Plane) ∧
         let v := (U.picardMarking hU (X[Φ] ↘ S)).symm (Additive.ofMul (pullback (k.inv ≫ g) H))
@@ -177,7 +177,7 @@ theorem exists_sarkisov_decrease_of_logarithmic_plane_vertex
   let := Fan.projectivePlaneIso_trans_polynomialProjIso_hom_isOver k₀ d hi (Pi.basisFun k₀ (Fin 3))
   let : SmoothOfRelativeDimension 2 (X[Φ] ↘ S) := by
     simpa only [rankTwo, Fan.finiteFanScheme_over k₀] using
-      (Φ).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+      (hΦ).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
   let : Smooth (X[Φ] ↘ S) := SmoothOfRelativeDimension.smooth 2 _
   let : IsNoetherian X[Φ] := isNoetherian_of_finiteType (X[Φ] ↘ S)
   let : Z.Over S := ⟨U.toBase ≫ X[Φ] ↘ S⟩
@@ -201,9 +201,9 @@ theorem exists_sarkisov_decrease_of_logarithmic_plane_vertex
     (by simp only [ramificationIdealSheaf_eq_top_of_isOpenImmersion, mul_top])
   have he : k.inv ≫ q = U.toBase := by
     simp only [q, Iso.inv_hom_id_assoc]
-  have hUPole : (B[Φ,hcΦ[hσ]]).comap U.toBase =
+  have hUPole : (B[Φ]).comap U.toBase =
       D.comap k.inv * ramificationIdealSheaf k₀ U.toBase :=
-    (congrArg (B[Φ,hcΦ[hσ]]).comap he.symm).trans
+    (congrArg (B[Φ]).comap he.symm).trans
       (htransport.trans (congrArg (D.comap k.inv * ·) (ramificationIdealSheaf_congr k₀ he)))
   obtain ⟨hδ, -, -⟩ := hT.plane_degree_eq_one_or_exists_high_baseCenter g hg hbir
   obtain ⟨h₁, h₂, h₃, hlt⟩ := hcoords

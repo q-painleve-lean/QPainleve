@@ -181,7 +181,7 @@ theorem exists_lift_pointBlowup_or_nonconstant_exceptional
     have : IsModification (g ≫ 𝔪[q].blowupToBase) := by
       rw [hg, ← Category.assoc, ← toBase_snoc]
       infer_instance
-    exact Or.inr ⟨n, W, T, p, g, hp, hprefix, IsModification.of_comp_right g 𝔪[q].blowupToBase,
+    exact Or.inr ⟨n, W, T, p, g, hp, hprefix, IsModification.of_comp g 𝔪[q].blowupToBase,
       hg, hcenter, hnonconstant⟩
 
 end AlgebraicGeometry.Scheme.Hom

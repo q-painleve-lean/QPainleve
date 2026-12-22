@@ -73,7 +73,7 @@ local notation "Models[" M "," C "]" =>
 local instance instNonemptyKernelCones : Nonempty Q.fan.cones := Q.complete.nonempty_cones
 local instance instNeZeroKernelBoundaryLength : NeZero Q.length := Q.neZero
 local instance instPrestableKernelBoundary :
-    PrestableFamily ((Q.fan.toricBoundaryIdeal k₀ Q.complete.nonempty_cones).subscheme ↘ S) :=
+    PrestableFamily ((Q.fan.boundaryIdealSheaf k₀).subscheme ↘ S) :=
   Q.prestable
 
 local notation "Aux" => LinearMap.BilinForm.prod
@@ -84,7 +84,7 @@ private theorem smooth_fan :
     SmoothOfRelativeDimension 2 ((Q.fan.finiteFanScheme k₀) ↘ S) := by
   have hN : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
   rw [← hN, Q.fan.finiteFanScheme_over k₀]
-  exact Q.fan.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ Q.regular
+  exact Q.regular.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
 
 local instance instIsDominantKernelLoopXRationalMap (w : Loops[E]) :
     ((End.asHom w).xRationalMap k₀).IsDominant :=

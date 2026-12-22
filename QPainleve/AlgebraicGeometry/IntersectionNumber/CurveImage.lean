@@ -6,9 +6,9 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.IntersectionNumber.CurveImage
-public import QPainleve.AlgebraicGeometry.IdealSheaf.Image.Over
+public import TauCeti.AlgebraicGeometry.IdealSheaf.Over
 public import TauCeti.AlgebraicGeometry.Curves.Basic
-public import TauCeti.AlgebraicGeometry.Curves.Image
+public import TauCeti.AlgebraicGeometry.Curves.Image.Basic
 public import TauCeti.AlgebraicGeometry.SchemeTheoreticImage.Basic
 public import TauCeti.AlgebraicGeometry.IntersectionNumber.Basic
 import QPainleve.AlgebraicGeometry.Curves.Degree.Pullback

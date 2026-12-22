@@ -119,7 +119,7 @@ theorem exists_word_of_resolved_mutation
           g.inv ≫ e.hom ≫ r = base[W] ≫ π[mutationSubdivision(H)] ∧
           P.comap (g.inv ≫ e.hom) = W.2.boundaryι.ker ∧
           (base[U]).toRationalMap.comp μ[Ω,σ,opp] = (g.hom ≫ base[W]).toRationalMap ∧
-          U.2.boundaryι ≫ g.hom = (σ.mutationBoundaryIso b opp c hΩ).hom ≫ W.2.boundaryι ∧
+          U.2.boundaryι ≫ g.hom = (σ.mutationBoundaryIso b opp c).hom ≫ W.2.boundaryι ∧
           (∀ d z x,
             let y := mutationPicardEquiv k₀ b (fun _ : Fin 1 ↦ σ) 0 opp hΩ (d, fun _ ↦ z)
             pullback g.hom (W.2.toTower.picardHom (d, Fin.cons z x)).toMul =

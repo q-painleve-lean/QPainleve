@@ -74,14 +74,13 @@ theorem isPrimitive_of_selfIntersection_eq_zero_of_projectiveLine
   let Q := Chow.classIntersectionForm k
     (topologicalKrullDim_eq_of_smoothOfRelativeDimension (X ↘ S) (n := 2).le)
   let F := Additive.ofMul (A(hI))
-  let K := Additive.ofMul (LineBundleClass.mk (canonicalBundle k X 2))
+  let K := Additive.ofMul (LineBundleClass.mk (Scheme.canonicalBundle k X 2))
   have hFF : Q F F = 0 := by
     simpa only [Q, F, Chow.classIntersectionForm_apply, toMul_ofMul] using hI₂
   have hKF : Q K F = -2 := by
     simp only [Q, K, F, Chow.classIntersectionForm_apply, toMul_ofMul,
-      Chow.classIntersectionNumber_comm (LineBundleClass.mk (canonicalBundle k X 2))]
-    simpa only [QPainleve.canonicalBundle, Nat.cast_zero, mul_zero, zero_sub, zero_add]
-      using hadj.symm
+      Chow.classIntersectionNumber_comm (LineBundleClass.mk (Scheme.canonicalBundle k X 2))]
+    simpa only [Nat.cast_zero, mul_zero, zero_sub, zero_add] using hadj.symm
   have hchar : Q.IsCharacteristic K := Chow.isCharacteristic_canonicalBundle_of_isRationalOver k X
   exact hchar.isPrimitive_of_apply_eq_neg_two hFF hKF
 
@@ -134,7 +133,7 @@ theorem exists_line_bundle_of_fiber_degree_one (hI : I.IsEffectiveCartier)
   have hker : i.ker = J := (Scheme.Hom.ker_comp_of_isIso _ _).trans J.ker_subschemeι
   have hi : i.ker.IsEffectiveCartier := hker ▸ hJ
   have hdeg (x : LineBundleClass X) : intersectionNumber k i x = B[X] x (A(hJ)) := by
-    rw [← Chow.classIntersectionNumber_eq_intersectionNumber_of_isEffectiveCartier_ker k hX.le i
+    rw [← Chow.classIntersectionNumber_eq_intersectionNumber_of_isEffectiveCartier_ker k i
       (Scheme.IsCurveOver.topologicalKrullDim_eq_one k) hi,
       mk_toInvertibleSheaf_congr _ hJ hker]
   have hL₁ : intersectionNumber k i (LineBundleClass.mk L) = 1 := by

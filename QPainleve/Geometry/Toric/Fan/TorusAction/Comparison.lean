@@ -77,8 +77,8 @@ theorem existsUnique_contractedToricTranslation_of_comp_contractedXEvaluation_eq
   have := isIntegral_internalBlowupTower k b s (center d) hΦ
   have := isModification_internalBlowupTower_toBase k b s (center c) hΦ
   have := isModification_internalBlowupTower_toBase k b s (center d) hΦ
-  have := p.isIso_functionFieldMap_of_isModification
-  have := q.isIso_functionFieldMap_of_isModification
+  have := IsModification.isIso_functionFieldMap p
+  have := IsModification.isIso_functionFieldMap q
   have h := congrArg Scheme.RationalMap.fromFunctionField heval
   simp only [Scheme.RationalMap.fromFunctionField_comp,
     Scheme.Hom.functionFieldMap_toRationalMap, fromFunctionField_contractedXEvaluation,

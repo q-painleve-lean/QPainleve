@@ -40,7 +40,7 @@ variable (k : Type) [Field k] [IsAlgClosed k] [NeZero (2 : k)]
 local notation "S" => Spec (CommRingCat.of k)
 local notation "𝒜" => MvPolynomial.homogeneousSubmodule (ULift (Fin 3)) k
 local notation "P" => Proj (TauCeti.SymmetricAlgebra.homogeneousSubmodule k (Fin 3 → k))
-local notation "K[" X "]" => LineBundleClass.mk (QPainleve.canonicalBundle k X 2)
+local notation "K[" X "]" => LineBundleClass.mk (Scheme.canonicalBundle k X 2)
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i)
@@ -63,14 +63,14 @@ theorem exists_toric_of_projectivePlane_tower_boundaryComplexity_zero
     (hcan : LineBundleClass.mk hB.toInvertibleSheaf = K[Z])
     (hzero : B.boundaryComplexity = 0) :
     let Φ := projectiveSpace b hi
-    ∃ (Ψ : Fan i) (_ : Ψ.IsRegular) (hΨ : Ψ.IsComplete) (H : Ψ.IsSubdivision Φ)
+    ∃ (Ψ : Fan i) (_ : Ψ.IsRegular) (_ : Ψ.IsComplete) (H : Ψ.IsSubdivision Φ)
       (q : Φ.finiteFanScheme k ≅ X) (r : Ψ.finiteFanScheme k ≅ Z),
       q.hom ≫ X ↘ S = Φ.finiteFanSchemeToSpec k ∧
       (B.map f).comap q.hom =
-        Φ.toricBoundaryIdeal k (isComplete_projectiveSpace b hi).nonempty_cones ∧
+        Φ.boundaryIdealSheaf k ∧
       r.hom ≫ f = H.toFanHom.finiteFanSchemeHom k ≫ q.hom ∧
       r.hom ≫ Z ↘ S = Ψ.finiteFanSchemeToSpec k ∧
-      B.comap r.hom = Ψ.toricBoundaryIdeal k hΨ.nonempty_cones := by
+      B.comap r.hom = Ψ.boundaryIdealSheaf k := by
   let c := (Pi.basisFun k (Fin 3)).reindex Equiv.ulift.symm
   let d : X ≅ P := p ≪≫ c.polynomialProjIso
   have hd : d.hom ≫ P ↘ S = X ↘ S := by

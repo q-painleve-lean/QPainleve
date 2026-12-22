@@ -42,7 +42,7 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {m : ℕ} (ρ : Fin m → Φ.Ray) (c : Fin m → Fˣ)
 
 local notation "S" => Spec (CommRingCat.of F)
-local notation "K[" Y "]" => LineBundleClass.mk (canonicalBundle F Y 2)
+local notation "K[" Y "]" => LineBundleClass.mk (Scheme.canonicalBundle F Y 2)
 local notation "P" => internalBlowupTower F b ρ c
 local notation "J[" q "]" => Scheme.Hom.ker (Scheme.fromSpecResidueField _ q)
 
@@ -52,6 +52,7 @@ variable {X Y Z : Scheme} [X.Over (Spec (.of F))] [Y.Over (Spec (.of F))]
   [SmoothOfRelativeDimension 2 (Y ↘ Spec (.of F))]
   {D : X.IdealSheafData}
 
+omit [Nonempty Φ.cones] in
 include hΦ hc in
 /-- A specified toric presentation of the schematic image of the reduced boundary
 under an internal contraction gives a presentation before the nodal blowups.
@@ -131,6 +132,7 @@ local notation "I[" p "]" =>
 local notation "π[" p "]" => blowupToBase (I[p])
 local notation "R[" p "]" => radical (comap D (π[p]))
 
+omit [Nonempty Φ.cones] in
 include hΦ hc in
 /-- A toric presentation pulls back through the blowup of a boundary node followed
 by the contraction of the strict transform of a closed subscheme omitted by the
@@ -185,7 +187,7 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V] {i : N �
   (b : Module.Basis (Fin 2) ℤ N)
 
 local notation "S" => Spec (CommRingCat.of F)
-local notation "K[" X "]" => LineBundleClass.mk (canonicalBundle F X 2)
+local notation "K[" X "]" => LineBundleClass.mk (Scheme.canonicalBundle F X 2)
 local notation "J[" x "]" => Scheme.Hom.ker (Scheme.fromSpecResidueField _ x)
 local notation "T[" x "]" => BlowupTower.nil.snoc J[x]
 

@@ -54,7 +54,7 @@ variable (k₀ : Type) [Field k₀] [IsAlgClosed k₀] [NeZero (2 : k₀)]
 
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "overBase[" coeff "," X "]" => (X ↘ Spec (CommRingCat.of coeff))
-local notation "canonical[" coeff "," X "]" => LineBundleClass.mk (canonicalBundle coeff X 2)
+local notation "canonical[" coeff "," X "]" => LineBundleClass.mk (Scheme.canonicalBundle coeff X 2)
 local notation "P(" D "," p ")" => Additive.ofMul (primeDivisorClass (boundaryPrimeEmbedding D p))
 local notation "R(" D "," T ")" => radical (comap D (BlowupTower.toBase T))
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
@@ -72,9 +72,9 @@ private theorem exists_toric_iso_of_contracted_boundary
     (hF : F.IsEffectiveCartier) (hcan : LineBundleClass.mk hF.toInvertibleSheaf = canonical[k₀,Q])
     (hzero : F.boundaryComplexity = 0) :
     ∃ (Ψ : Fan i) (_ : Ψ.IsRegular)
-      (hc : Ψ.IsComplete) (e : (Ψ.finiteFanScheme k₀) ≅ Q),
+      (_ : Ψ.IsComplete) (e : (Ψ.finiteFanScheme k₀) ≅ Q),
       e.hom ≫ overBase[k₀,Q] = (Ψ.finiteFanSchemeToSpec k₀) ∧
-        F.comap e.hom = Ψ.toricBoundaryIdeal k₀ hc.nonempty_cones := by
+        F.comap e.hom = Ψ.boundaryIdealSheaf k₀ := by
   have hover : v.hom ≫ overBase[k₀,F.subscheme] = overBase[k₀,E.subscheme] := by
     rw [F.over_eq_subschemeι_comp, ← Category.assoc, hv, Category.assoc, comp_over,
       E.over_eq_subschemeι_comp]
@@ -163,8 +163,8 @@ theorem exists_pair_iso_of_root_free_signed_boundary_period_of_toric_presentatio
   -- Keep the supplied structure maps on the two auxiliary surfaces and on the contraction.
   let : W.Over S := ⟨T.toBase ≫ overBase[k₀,X]⟩
   let : Z.Over S := ⟨U.toBase ≫ overBase[k₀,Y]⟩
-  let : W.IsProjectiveOver k₀ := T.isProjectiveOver k₀
-  let : Z.IsProjectiveOver k₀ := U.isProjectiveOver k₀
+  let : W.IsProjectiveOver k₀ := T.isProjectiveOver k₀ (h := ⟨rfl⟩)
+  let : Z.IsProjectiveOver k₀ := U.isProjectiveOver k₀ (h := ⟨rfl⟩)
   let : IsIntegral W := hT.isClosedPointTower.isIntegral overBase[k₀,X]
   let : IsIntegral Z := hU.isClosedPointTower.isIntegral overBase[k₀,Y]
   let : SmoothOfRelativeDimension 2 overBase[k₀,W] :=

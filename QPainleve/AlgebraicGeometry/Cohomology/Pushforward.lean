@@ -13,6 +13,7 @@ import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Relative
 import TauCeti.AlgebraicGeometry.Cohomology.CohomologyAndBaseChange
 import TauCeti.AlgebraicGeometry.Cohomology.Semicontinuity
 import TauCeti.AlgebraicGeometry.Cohomology.ProjectiveSpace.Finite
+import TauCeti.AlgebraicGeometry.Restrict
 import TauCeti.AlgebraicGeometry.VectorBundle.Affine.Basic
 import TauCeti.AlgebraicGeometry.VectorBundle.OpenCover
 import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Pushforward.BaseChange
@@ -72,11 +73,6 @@ namespace Scheme.Hom
 
 variable {X Y : Scheme.{u}} (f : X ⟶ Y)
 
-private theorem isPullback_affineOpen_spec (W : Y.Opens) (hW : IsAffineOpen W) :
-    IsPullback (f ⁻¹ᵁ W).ι ((f ∣_ W) ≫ hW.isoSpec.hom) f hW.fromSpec :=
-  (isPullback_morphismRestrict f W).flip.of_iso (.refl _) (.refl _) hW.isoSpec (.refl _)
-    (by simp) (by simp) (by simp) (by simp)
-
 private theorem affine_fiber_cohomology (W : Y.Opens) (hW : IsAffineOpen W) (M : X.Modules)
     [M.IsQuasicoherent] [IsProper f] (p : Spec Γ(Y, W)) :
     letI := p.isPrime
@@ -108,7 +104,7 @@ private theorem affine_fiber_cohomology (W : Y.Opens) (hW : IsAffineOpen W) (M :
         (Scheme.Spec.map_residueFieldIso_inv_eq_fromSpecResidueField R p))
   let c := pullback.fst g a ≫ (f ⁻¹ᵁ W).ι
   have H : IsPullback c (pullback.snd g a) f (Spec.map r ≫ b) :=
-    hr ▸ (IsPullback.of_hasPullback g a).paste_horiz (f.isPullback_affineOpen_spec W hW)
+    hr ▸ (IsPullback.of_hasPullback g a).paste_horiz (hW.isPullback_morphismRestrict_isoSpec f)
   -- Compare the two descriptions of the fiber over the isomorphic residue fields.
   let i := pullback.lift c (pullback.snd g a ≫ Spec.map r) (by rw [H.w, Category.assoc])
   have hi : i ≫ f.fiberι y = c := pullback.lift_fst _ _ _
@@ -141,7 +137,7 @@ private theorem affine_chart_pushforward (W : Y.Opens) (hW : IsAffineOpen W)
   let R := Γ(Y, W)
   let : Z.Over (Spec R) := ⟨g⟩
   let : IsOpenImmersion hW.fromSpec := hW.isOpenImmersion_fromSpec
-  let H := f.isPullback_affineOpen_spec W hW
+  let H := hW.isPullback_morphismRestrict_isoSpec f
   have := isIso_pushforwardBaseChange_app H E.obj
   let e := (moduleSpecΓFunctor (R := R)).mapIso
     (asIso ((pushforwardBaseChange H.toCommSq).app E.obj))
@@ -204,7 +200,7 @@ private theorem finite_projective_on_two_affines
     rw [← FiniteLocallyFreeSheaf.pullback_obj_obj]
     exact ((FiniteLocallyFreeSheaf.pullback (f ⁻¹ᵁ W).ι).obj E).property⟩
   let : IsProper g :=
-    MorphismProperty.of_isPullback (f.isPullback_affineOpen_spec W hW) inferInstance
+    MorphismProperty.of_isPullback (hW.isPullback_morphismRestrict_isoSpec f) inferInstance
   let : Flat (Z ↘ Spec R) := inferInstanceAs (Flat ((f ∣_ W) ≫ hW.isoSpec.hom))
   let : IsLocallyNoetherian Y := LocallyOfFiniteType.isLocallyNoetherian (Y ↘ Spec (.of k))
   let : IsNoetherianRing R := IsLocallyNoetherian.component_noetherian ⟨W, hW⟩
@@ -244,8 +240,6 @@ private theorem finite_projective_on_two_affines
     ((Module.rankAtStalk_eq (M := Cohomology N 0) (p : PrimeSpectrum R)).trans
       (h.symm.trans (f.affine_fiber_cohomology W hW E.obj p 0).2))
 
-variable [Infinite k]
-
 include hX hY hf hsep hft hproj in
 private theorem iSup_affine_opens_with_two_affine_preimages
     (hdim : ∀ y : Y, IsClosed ({y} : Set Y) → topologicalKrullDim (f.fiber y) ≤ 1) :
@@ -275,7 +269,7 @@ private theorem iSup_affine_opens_with_two_affine_preimages
 
 include hX hY hf hsep hft hproj in
 /-- For a flat morphism from a projective scheme to a separated scheme of locally finite
-type over an infinite field, assume that the closed fibers have dimension at most one.
+type over a field, assume that the closed fibers have dimension at most one.
 If a vector bundle has vanishing first cohomology and an `r`-dimensional space of global
 sections on each closed fiber, its direct image is a vector bundle of rank `r`. -/
 theorem exists_fixedRank_pushforward [Flat f] (E : FiniteLocallyFreeSheaf X) (r : ℕ)

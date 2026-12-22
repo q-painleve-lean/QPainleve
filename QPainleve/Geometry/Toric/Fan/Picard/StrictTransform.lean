@@ -54,7 +54,7 @@ variable {n : ℕ} (hΦ : Φ.IsRegular) (hdim : Module.finrank ℤ N = 2)
   (hm : ∀ j, m j (s j).primitiveGenerator = 0) (hprim : ∀ j, Function.Surjective (m j))
   (c : Fin n → kˣ)
 
-local notation "b" => subschemeι (Φ.toricBoundaryIdeal k inferInstance)
+local notation "b" => subschemeι (Φ.boundaryIdealSheaf k)
 local notation "f" => Φ.finiteFanSchemeToSpec k
 local notation "Pic" Y => Additive (LineBundleClass Y)
 local notation "C" j:arg => Ray.binomialCenterOnBoundary (s j) k hdim (hm j) (hprim j) (c j)
@@ -63,7 +63,7 @@ local notation "p" j:arg => (C j) (IsLocalRing.closedPoint k : Spec (CommRingCat
 omit [Nonempty Φ.cones] [PerfectField k] in
 include hΦ hdim in
 private theorem smoothOfRelativeDimension_two : SmoothOfRelativeDimension 2 f :=
-  hdim ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k hΦ
+  hdim ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k
 
 /-- The Picard class of the actual scheme-theoretic strict transform of a ray boundary divisor
 in a closed-point tower over the regular toric surface. -/
@@ -71,16 +71,16 @@ def strictRayBoundaryClass {Y : Scheme.{u}} (T : BlowupTower (Φ.finiteFanScheme
     (hT : IsClosedPointTower (Φ.finiteFanScheme k) T) (ρ : Φ.Ray) : Pic Y :=
   let := smoothOfRelativeDimension_two k hΦ hdim
   Additive.ofMul (LineBundleClass.mk (hT.isEffectiveCartier_strictTransform f
-    (Φ.isEffectiveCartier_rayDivisorIdeal k hΦ ρ)).toInvertibleSheaf)⁻¹
+    (Φ.isEffectiveCartier_rayIdealSheaf k hΦ ρ)).toInvertibleSheaf)⁻¹
 
 /-- The strict boundary class is the inverse of the class of its Cartier ideal. -/
 theorem strictRayBoundaryClass_eq {Y : Scheme.{u}} (T : BlowupTower (Φ.finiteFanScheme k) n Y)
     (hT : IsClosedPointTower (Φ.finiteFanScheme k) T) (ρ : Φ.Ray)
-    (hD : (T.strictTransform (Φ.rayDivisorIdeal k hΦ ρ)).IsEffectiveCartier) :
+    (hD : (T.strictTransform (Φ.rayIdealSheaf k ρ)).IsEffectiveCartier) :
     strictRayBoundaryClass k hΦ hdim T hT ρ =
       Additive.ofMul (LineBundleClass.mk hD.toInvertibleSheaf)⁻¹ := (rfl)
 
-variable (J : Fin n → {I : (Φ.toricBoundaryIdeal k inferInstance).subscheme.IdealSheafData //
+variable (J : Fin n → {I : (Φ.boundaryIdealSheaf k).subscheme.IdealSheafData //
   I.IsEffectiveCartier})
   (hJ : ∀ j, (J j).val = ((s j).binomialCenterOnBoundary k hdim (hm j) (hprim j) (c j)).ker)
 
@@ -88,16 +88,16 @@ local notation "tower" => alongBoundary b J
 local notation "T" => WithBoundary.toTower (Sigma.snd tower)
 
 variable (hT : IsClosedPointTower (Φ.finiteFanScheme k)
-  (alongBoundary (Φ.toricBoundaryIdeal k inferInstance).subschemeι J).2.toTower)
+  (alongBoundary (Φ.boundaryIdealSheaf k).subschemeι J).2.toTower)
 
-include hJ in
+include hΦ hJ in
 private theorem strictTransformCoefficients_rayBoundaryIdeal [DecidableEq Φ.Ray] (ρ : Φ.Ray) :
-    (hT).strictTransformCoefficients (Φ.rayDivisorIdeal k hΦ ρ) =
+    (hT).strictTransformCoefficients (Φ.rayIdealSheaf k ρ) =
       fun j ↦ if s j = ρ then -1 else 0 := by
-  let : ∀ j : Fin n, Decidable (p j ∈ Set.range (ρ.boundaryComponentι k hΦ)) :=
+  let : ∀ j : Fin n, Decidable (p j ∈ Set.range (ρ.rayDivisorToBoundary k)) :=
     fun _ ↦ Classical.propDecidable _
   let := smoothOfRelativeDimension_two k hΦ hdim
-  obtain h := strictTransformCoefficients_alongBoundary b (ρ.boundaryComponentι k hΦ) f
+  obtain h := strictTransformCoefficients_alongBoundary b (ρ.rayDivisorToBoundary k) f
     J (fun j ↦ p j)
     (fun j ↦ by
       have hsingle : Set.range (C j) = {p j} :=
@@ -107,17 +107,17 @@ private theorem strictTransformCoefficients_rayBoundaryIdeal [DecidableEq Φ.Ray
     (fun j ↦ (hJ j).trans (C j).ker_eq_ker_fromSpecResidueField)
     (fun j ↦ by
       rw [hJ j]
-      exact (s j).isEffectiveCartier_comap_ker_binomialCenterOnBoundary k hΦ hdim
+      exact (s j).isEffectiveCartier_comap_ker_binomialCenterOnBoundary k hdim
         (hm j) (hprim j) (c j) ρ)
-    (fun j ↦ (s j).isRegularLocalRing_stalk_of_boundaryComponentι_eq_binomialCenter k hΦ hdim
+    (fun j ↦ (s j).isRegularLocalRing_stalk_of_rayDivisorToBoundary_eq_binomialCenter k hdim
       (hm j) (hprim j) (c j) ρ)
-    (by simpa only [Ray.boundaryComponentι_subschemeι, ker_subschemeι] using
-      Φ.isEffectiveCartier_rayDivisorIdeal k hΦ ρ)
+    (by simpa only [Ray.rayDivisorToBoundary_subschemeι, ker_subschemeι] using
+      Φ.isEffectiveCartier_rayIdealSheaf k hΦ ρ)
     (hT)
-  simp only [Ray.boundaryComponentι_subschemeι, ker_subschemeι] at h
+  simp only [Ray.rayDivisorToBoundary_subschemeι, ker_subschemeι] at h
   refine h.trans ?_
   funext j
-  have hmem := (s j).binomialCenterOnBoundary_mem_range_boundaryComponentι_iff k hΦ hdim
+  have hmem := (s j).binomialCenterOnBoundary_mem_range_rayDivisorToBoundary_iff k hdim
     (hm j) (hprim j) (c j) ρ
   by_cases hs : s j = ρ
   · simp only [ite_eq_left hs,
@@ -132,15 +132,15 @@ theorem picardHom_markedBoundaryMap_single [DecidableEq Φ.Ray] (ρ : Φ.Ray) :
     (T).picardHom (markedBoundaryMap k hΦ s (Pi.single ρ 1)) =
       strictRayBoundaryClass k hΦ hdim (T) (hT) ρ := by
   let := smoothOfRelativeDimension_two k hΦ hdim
-  have := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := k) hΦ
-  have h := (hT).picardMarking_strictTransform f (Φ.isEffectiveCartier_rayDivisorIdeal k hΦ ρ)
+  have := hΦ.uniqueFactorizationMonoid_stalk k
+  have h := (hT).picardMarking_strictTransform f (Φ.isEffectiveCartier_rayIdealSheaf k hΦ ρ)
   rw [strictTransformCoefficients_rayBoundaryIdeal k hΦ hdim s m hm hprim c J hJ hT ρ] at h
-  have hbase : LineBundleClass.primeDivisorClass (Φ.rayBoundaryChartPoint (R := k) hΦ ρ) =
-      (LineBundleClass.mk (Φ.isEffectiveCartier_rayDivisorIdeal k hΦ ρ).toInvertibleSheaf)⁻¹ := by
+  have hbase : LineBundleClass.primeDivisorClass (Φ.rayGenericPoint k ρ) =
+      (LineBundleClass.mk (Φ.isEffectiveCartier_rayIdealSheaf k hΦ ρ).toInvertibleSheaf)⁻¹ := by
     rw [LineBundleClass.primeDivisorClass_def, LineBundleClass.mk_toInvertibleSheaf_congr _ _
-      (Φ.rayDivisorIdeal_def k hΦ ρ).symm]
+      (Φ.rayIdealSheaf_eq_vanishingIdeal_rayGenericPoint k ρ).symm]
   rw [strictRayBoundaryClass_eq k hΦ hdim (T) (hT) ρ
-    ((hT).isEffectiveCartier_strictTransform f (Φ.isEffectiveCartier_rayDivisorIdeal k hΦ ρ))]
+    ((hT).isEffectiveCartier_strictTransform f (Φ.isEffectiveCartier_rayIdealSheaf k hΦ ρ))]
   simpa only [picardMarking_apply, markedBoundaryMap_apply,
     rayChartDivisorToPicard_single, one_zsmul, Pi.single_apply, apply_ite, neg_zero, hbase]
     using h
@@ -149,14 +149,15 @@ include hJ in
 /-- The ordered Picard marking sends the marked boundary span to the span of the actual
 strict-transform ray classes. -/
 theorem map_range_markedBoundaryMap_picardHom :
-    (markedBoundaryMap k hΦ s).range.map (T).picardHom =
+    (markedBoundaryMap k hΦ s).range.map (T).picardHom.toIntLinearMap =
       Submodule.span ℤ (Set.range (strictRayBoundaryClass k hΦ hdim (T) (hT))) := by
   classical
   rw [range_markedBoundaryMap_eq_span, Submodule.map_span, ← Set.range_comp]
   congr 2
   funext ρ
-  simpa only [Function.comp_apply, markedBoundaryMap_apply, Pi.single_apply, apply_ite,
-    neg_zero] using picardHom_markedBoundaryMap_single k hΦ hdim s m hm hprim c J hJ hT ρ
+  simpa only [Function.comp_apply, AddMonoidHom.coe_toIntLinearMap, markedBoundaryMap_apply,
+    Pi.single_apply, apply_ite, neg_zero] using
+    picardHom_markedBoundaryMap_single k hΦ hdim s m hm hprim c J hJ hT ρ
 
 include hJ in
 /-- In the surface obtained by blowing up the ordered binomial centers, the Picard group
@@ -168,7 +169,7 @@ def binomialBoundaryQuotientEquivDualChargeCokernel :
       (Module.Dual ℤ (Fin n → ℤ) ⧸ (rayChargeMap s).dualMap.range) := by
   letI := smoothOfRelativeDimension_two k hΦ hdim
   let e := (T).picardMarking (hT) f
-  have he : e.toLinearMap = (T).picardHom :=
+  have he : e.toLinearMap = (T).picardHom.toIntLinearMap :=
     LinearMap.ext fun a ↦ picardMarking_apply (T) (hT) f a
   have hspan := map_range_markedBoundaryMap_picardHom k hΦ hdim s m hm hprim c J hJ hT
   exact (Submodule.Quotient.equiv _ _ e (he.symm ▸ hspan)).symm.trans
@@ -203,7 +204,7 @@ local notation "m" => (fun j ↦ LinearMap.toAddMonoidHom
 local notation "hm" => (fun j ↦ b.detDualEquiv_self (Ray.primitiveGenerator (s j)))
 local notation "hprim" => (fun j ↦ Ray.surjective_detCharacter (s j) b)
 local notation "Model" =>
-  (Σ Y, WithBoundary (subschemeι (Φ.toricBoundaryIdeal k inferInstance)) n Y)
+  (Σ Y, WithBoundary (subschemeι (Φ.boundaryIdealSheaf k)) n Y)
 local notation "model" c => internalBlowupTower k b s c
 local notation "U" c => WithBoundary.toTower (Sigma.snd (model c))
 local notation "hU" c => isClosedPointTower_internalBlowupTower k b s c
@@ -233,15 +234,15 @@ theorem picardHom_markedBoundaryMap_single_eq_primeDivisorClass [DecidableEq Φ.
     let : IsIntegral (model c).1 := isIntegral_internalBlowupTower k b s c hΦ
     let : IsNoetherian (model c).1 := (U c).isNoetherian
     let : SmoothOfRelativeDimension 2 fZ :=
-      d₂ ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k hΦ
+      d₂ ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k
     let : SmoothOfRelativeDimension 2 ((U c).toBase ≫ fZ) :=
       (hU c).smoothOfRelativeDimension fZ
     let := ((U c).toBase ≫ fZ).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
     (U c).picardHom (cl ρ) = Additive.ofMul
       (primeDivisorClass (prime(internalBlowupBoundaryPrimeEquiv k hΦ b s c ρ))) := by
   intro _ _ _ _ _
-  let j := ρ.boundaryComponentι k hΦ ≫ (model c).2.boundaryι
-  have hI := ker_boundaryComponentι_internalBlowupTower k b s c hΦ ρ
+  let j := ρ.rayDivisorToBoundary k ≫ (model c).2.boundaryι
+  have hI := ker_rayDivisorToBoundary_internalBlowupTower k b s c ρ
   have hs := range_rayComponent_internalBlowupBoundaryPrimeEquiv k hΦ b s c ρ
   let x := (internalBlowupBoundaryPrimeEquiv k hΦ b s c ρ).val
   have hker : j.ker = vanishingIdeal ⟨closure {x}, isClosed_closure⟩ := by
@@ -250,7 +251,7 @@ theorem picardHom_markedBoundaryMap_single_eq_primeDivisorClass [DecidableEq Φ.
     exact SetLike.coe_injective ((j.support_ker.trans
       j.isClosedEmbedding.isClosed_range.closure_eq).trans hs)
   have heff := (hU c).isEffectiveCartier_strictTransform fZ
-    (Φ.isEffectiveCartier_rayDivisorIdeal k hΦ ρ)
+    (Φ.isEffectiveCartier_rayIdealSheaf k hΦ ρ)
   rw [picardHom_markedBoundaryMap_single_internalBlowupTower k hΦ b s c ρ,
     strictRayBoundaryClass_eq k _ _ _ _ _ heff, primeDivisorClass_def,
     mk_toInvertibleSheaf_congr _ _ (hI.symm.trans hker)]
@@ -286,7 +287,7 @@ theorem pullback_primeDivisorClass_internalBlowupBoundaryPrimeEquivOfIso
   let : IsIntegral M.1 := isIntegral_internalBlowupTower k b s c hΦ
   let : IsNoetherian M.1 := (J).isNoetherian
   let : SmoothOfRelativeDimension 2 f :=
-    rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k hΦ
+    rankTwo ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k
   let : SmoothOfRelativeDimension 2 ((J).toBase ≫ f) := (hJ).smoothOfRelativeDimension f
   let := ((J).toBase ≫ f).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
   let α := internalBlowupBoundaryPrimeEquiv k hΦ b s c
@@ -303,7 +304,7 @@ theorem pullback_primeDivisorClass_internalBlowupBoundaryPrimeEquivOfIso
   rw [hα]
   exact (picardHom_markedBoundaryMap_single_eq_primeDivisorClass k hΦ b s c ρ).symm
 
-local notation "Dtor" => Φ.toricBoundaryIdeal k inferInstance
+local notation "Dtor" => Φ.boundaryIdealSheaf k
 
 variable [IsSepClosed k] in
 /-- If the boundary identification sends the component of a ray to a numbered
@@ -321,7 +322,7 @@ theorem pullback_numbered_boundaryPrime_eq_strictRayBoundaryClass
     (hD : D.IsEffectiveCartier) (e : M.1 ≅ Y)
     (eB : (Dtor).subscheme ≅ D.subscheme) (heB : eB.hom ≫ D.subschemeι = (ι) ≫ e.hom)
     (ρ : Φ.Ray) (j : ZMod m) (j' : ZMod l)
-    (hρ : C.component j = Φ.boundaryNormalizationComponentEquiv k hΦ ρ)
+    (hρ : C.component j = Φ.boundaryNormalizationComponentEquiv k ρ)
     (hj : eB.hom (C.componentGenericPoint j) = A.componentGenericPoint j') :
     Additive.ofMul (pullback e.hom (primeDivisorClass (D.boundaryPrimeEmbedding
       (A.boundaryPrimeEquiv hD j')))) = strictRayBoundaryClass k hΦ rankTwo J hJ ρ := by

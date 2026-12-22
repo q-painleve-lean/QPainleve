@@ -52,7 +52,7 @@ variable (k : Type u) [Field k] [IsAlgClosed k] (X : Scheme.{u})
 
 local notation "S" => Spec (CommRingCat.of k)
 local notation "Pic" => Additive (LineBundleClass X)
-local notation "K" => Additive.ofMul (LineBundleClass.mk (QPainleve.canonicalBundle k X 2))
+local notation "K" => Additive.ofMul (LineBundleClass.mk (Scheme.canonicalBundle k X 2))
 local notation "P(" p ")" => Additive.ofMul (primeDivisorClass (p))
 local notation "J(" p ")" =>
   vanishingIdeal (X := X) (Closeds.mk (closure {(p : X)}) isClosed_closure)
@@ -80,7 +80,7 @@ private theorem genus_eq_zero_of_canonical_add_notMem
     let : (J(p)).subscheme.IsProjectiveOver k :=
       Scheme.IsProjectiveOver.of_isClosedImmersion k (J(p)).subschemeι
     let : Module.Finite k (Cohomology (InvertibleSheaf.trivial (J(p)).subscheme).obj 1) :=
-      Scheme.Modules.moduleFinite_cohomology_of_isProjectiveOver k _ _
+      Scheme.Modules.finite_cohomology_of_isProjectiveOver k _ _
     (J(p)).subscheme.genus k = 0 := by
   intro _ _
   have hdeg : 0 < B H P(p) := by
@@ -129,7 +129,7 @@ private theorem canonical_degree_neg_of_addIrreducible_anticanonical
   have : (J(p)).subscheme.IsProjectiveOver k :=
     Scheme.IsProjectiveOver.of_isClosedImmersion k (J(p)).subschemeι
   have : Module.Finite k (Cohomology (InvertibleSheaf.trivial (J(p)).subscheme).obj 1) :=
-    Scheme.Modules.moduleFinite_cohomology_of_isProjectiveOver k _ _
+    Scheme.Modules.finite_cohomology_of_isProjectiveOver k _ _
   have hadj : 2 * ((J(p)).subscheme.genus k : ℤ) - 2 = B P(p) P(p) + B P(p) K := by
     simpa only [classIntersectionForm_apply, toMul_ofMul] using
       two_mul_genus_sub_two_eq_intersection_primeDivisorClass k p
@@ -150,10 +150,10 @@ private theorem canonical_degree_neg_of_addIrreducible_anticanonical
     Subtype.ext (by simp [prime, sub_eq_add_neg])
   rcases hirr.isAddUnit_or_isAddUnit hfac with he | he
   · have he' : P(p) = 0 :=
-      congrArg Subtype.val ((isAddUnit_effectiveClasses_iff_eq_zero k dim₂ _).mp he)
+      congrArg Subtype.val ((isAddUnit_effectiveClasses_iff k dim₂ _).mp he)
     simp [he'] at hs
   · have he' : -K - P(p) = 0 :=
-      congrArg Subtype.val ((isAddUnit_effectiveClasses_iff_eq_zero k dim₂ _).mp he)
+      congrArg Subtype.val ((isAddUnit_effectiveClasses_iff k dim₂ _).mp he)
     have hn := congrArg (B K) (sub_eq_zero.mp he')
     simp only [map_neg, hz] at hn
     omega
@@ -190,10 +190,10 @@ private theorem exists_mem_effectiveClasses_canonical_neg_of_canonical_square_po
     exact hK.ne' h
   let v : E := ⟨-K, hanti⟩
   have hunit (a : E) : IsAddUnit a ↔ a = 0 :=
-    isAddUnit_effectiveClasses_iff_eq_zero k dim₂ a
+    isAddUnit_effectiveClasses_iff k dim₂ a
   rcases addIrreducible_or_factor (p := v) (fun h ↦ hanti_ne (congrArg Subtype.val
     ((hunit v).mp h))) with hirr | ⟨b, c, hb, hc, hbc⟩
-  · obtain ⟨q, hq⟩ := exists_primeDivisorClass_eq_of_addIrreducible k dim₂ v hirr
+  · obtain ⟨q, hq⟩ := exists_ofMul_primeDivisorClass_eq_of_addIrreducible k dim₂ hirr
     have hq' : P(q) = -K := hq
     have hnef (a : Pic) (ha : a ∈ E) : 0 ≤ B (-K) a := by
       rw [← hq']
@@ -233,14 +233,14 @@ private theorem prime_self_nonneg_of_canonical_neg
   have : I.subscheme.IsCurveOver k := Scheme.isCurveOver_iff.mpr
     ⟨inferInstance, inferInstance, QPainleve.topologicalKrullDim_vanishingIdeal_subscheme k dim₂ p⟩
   have : Module.Finite k (Cohomology (InvertibleSheaf.trivial I.subscheme).obj 1) :=
-    Scheme.Modules.moduleFinite_cohomology_of_isProjectiveOver k _ _
+    Scheme.Modules.finite_cohomology_of_isProjectiveOver k _ _
   have hadj : 2 * (I.subscheme.genus k : ℤ) - 2 = B P(p) P(p) + B K P(p) := by
     rw [symmB K P(p)]
     simpa only [I, classIntersectionForm_apply, toMul_ofMul] using
       two_mul_genus_sub_two_eq_intersection_primeDivisorClass k p
   by_contra! hn
   have he := hI.isExceptionalCurveOfFirstKind_iff_genus_eq_zero_and_classIntersectionNumber
-    (k := k) (dim₂).le
+    (k := k)
   refine hmin I (he.mpr ⟨by omega, ?_⟩)
   have hs : B P(p) P(p) = -1 := by omega
   simpa only [classIntersectionForm_apply, toMul_ofMul, primeDivisorClass_def, I] using hs
@@ -259,7 +259,7 @@ private theorem exists_mem_effectiveClasses_canonical_neg_of_canonical_square_no
   obtain ⟨p, _, _, hp⟩ := minPrime ha ha₀ hka.le
   have hp' := hp hka
   have hsq := X.prime_self_nonneg_of_canonical_neg k hmin p hp'
-  have hnef := isNef_primeDivisorClass_of_self_nonneg k dim₂ p
+  have hnef := (isNef_primeDivisorClass_iff k dim₂ p).mpr
     (by simpa only [classIntersectionForm_apply, toMul_ofMul] using hsq)
   have hpK : B P(p) K < 0 := symmB P(p) K ▸ hp'
   obtain ⟨n, hn, hnext⟩ := exists_last_effective_add_nsmul k dim₂

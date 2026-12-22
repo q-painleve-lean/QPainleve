@@ -8,10 +8,8 @@ module
 public import TauCeti.AlgebraicGeometry.WeilDivisor.Scheme.IdealSheaf
 public import TauCeti.AlgebraicGeometry.CartierDivisor.Excision
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Stalk
-import QPainleve.AlgebraicGeometry.IdealSheaf.Stalk
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Stalk
 import TauCeti.AlgebraicGeometry.Morphisms.Dominant
-import TauCeti.AlgebraicGeometry.Scheme.DiscreteValuationStalk
 import TauCeti.RingTheory.DiscreteValuationRing.Basic
 
 /-!
@@ -35,35 +33,23 @@ theorem stalkOrder_le_one_of_isReduced (hI : I.IsEffectiveCartier) [IsReduced I.
     (x : X) [IsDomain (X.presheaf.stalk x)] [IsDiscreteValuationRing (X.presheaf.stalk x)] :
     I.stalkOrder x ≤ 1 := by
   by_cases hx : x ∈ I.support
-  · have hxRange : x ∈ Set.range I.subschemeι := by
-      rw [I.range_subschemeι]
-      exact hx
-    obtain ⟨q, rfl⟩ := hxRange
-    let R := X.presheaf.stalk (I.subschemeι q)
-    let P := IsLocalRing.maximalIdeal R
+  · obtain ⟨q, rfl⟩ := I.range_subschemeι.ge hx
     have hrad : (I.stalkIdeal (I.subschemeι q)).IsRadical := by
-      have hk := (RingHom.ker_isRadical_iff_reduced_of_surjective
-        (I.subschemeι.stalkMap_surjective q)).mpr inferInstance
-      simpa only [I.subschemeι.ker_stalkMap_of_isClosedImmersion q, I.ker_subschemeι] using hk
-    obtain ⟨t, ht⟩ := IsDiscreteValuationRing.exists_irreducible R
+      simpa only [I.subschemeι.ker_stalkMap_of_isClosedImmersion q, I.ker_subschemeι] using
+        (RingHom.ker_isRadical_iff_reduced_of_surjective
+          (I.subschemeι.stalkMap_surjective q)).mpr inferInstance
+    obtain ⟨t, ht⟩ := IsDiscreteValuationRing.exists_irreducible (X.presheaf.stalk (I.subschemeι q))
     obtain ⟨n, hn⟩ := IsDiscreteValuationRing.ideal_eq_span_pow_irreducible
       (hI.stalkIdeal_ne_bot (I.subschemeι q)) ht
-    rw [← Ideal.span_singleton_pow, ← ht.maximalIdeal_eq] at hn
-    have hn₀ : n ≠ 0 := by
-      rintro rfl
-      exact (I.mem_support_iff_stalkIdeal_ne_top _).mp hx (hn.trans (by simp))
-    have heq : I.stalkIdeal (I.subschemeι q) = P := by
-      rw [← hrad.radical, hn, Ideal.radical_pow _ hn₀,
-        (IsLocalRing.maximalIdeal.isMaximal R).isPrime.radical]
+    have htI : t ∈ I.stalkIdeal (I.subschemeι q) :=
+      hrad ⟨n, hn ▸ Ideal.mem_span_singleton_self _⟩
     by_contra! h
-    have htwo : (2 : ℕ∞) ≤ I.stalkOrder (I.subschemeι q) := by
-      simpa only [Nat.cast_one, one_add_one_eq_two] using
-        (ENat.natCast_add_one_le_iff (m := 1)).mpr h
-    have hle := (I.natCast_le_stalkOrder_iff (I.subschemeι q) 2).mp htwo
-    rw [heq, ← pow_one P, ← IsDiscreteValuationRing.idealOrderIsoENat_symm_apply_coe,
-      ← IsDiscreteValuationRing.idealOrderIsoENat_symm_apply_coe] at hle
-    have hbad := (IsDiscreteValuationRing.idealOrderIsoENat R).symm.le_iff_le.mp hle
-    exact (by decide : ¬ ((1 : ℕ∞ᵒᵈ) ≤ 2)) hbad
+    have hle := (I.natCast_le_stalkOrder_iff (I.subschemeι q) 2).mp (by
+      simpa [one_add_one_eq_two] using Order.add_one_le_of_lt h)
+    have := hle htI
+    rw [ht.maximalIdeal_eq, Ideal.span_singleton_pow, Ideal.mem_span_singleton] at this
+    exact ht.not_isUnit (isUnit_of_dvd_one ((mul_dvd_mul_iff_left ht.ne_zero).mp
+      (by rwa [mul_one, ← sq])))
   · rw [(I.stalkOrder_eq_zero_iff x).mpr hx]
     exact zero_le_one
 
@@ -128,7 +114,7 @@ theorem toWeilDivisor_eq_sum_single_of_isReduced [IsNoetherian X] (hI : I.IsEffe
   classical
   apply Finsupp.ext
   intro x
-  rw [Finsupp.finsetSum_apply]
+  rw [sum_apply]
   by_cases hx : x ∈ Set.range p
   · obtain ⟨j, rfl⟩ := hx
     rw [← WeilDivisor.coeff, hI.coeff_toWeilDivisor_eq_one_of_isReduced _ ((hp _).mpr
@@ -210,7 +196,7 @@ theorem coeff_toWeilDivisor_eq_ord_of_comap_eq_span_singleton [IsNoetherian X]
   rw [hI.toCartierDivisor.coeff_toWeilDivisor_eq_ord x hxU _
     (hI.toCartierDivisor_restrict U ha.isLeftRegular.ne_zero hUa).symm, Units.val_mk0]
   simp only [x, CodimensionOnePoint.coe_mapOfIsOpenImmersion]
-  rw [← Scheme.ord_functionFieldMap j _ (y : Y),
+  rw [← Scheme.Hom.ord_functionFieldMap_of_isIso_stalkMap j (w := (y : Y)),
     ← X.algebraMap_germ_eq_germToFunctionField hyU,
     j.functionFieldMap_algebraMap_stalk,
     ← Y.algebraMap_germ_eq_germToFunctionField (Opens.mem_top (y : Y)),

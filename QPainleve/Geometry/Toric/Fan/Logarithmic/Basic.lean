@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Logarithmic.Factorization
 public import QPainleve.Geometry.Toric.Fan.InternalBlowup
-public import TauCeti.Geometry.Toric.Algebraic.Fan.Subdivision
+public import TauCeti.Geometry.Toric.Algebraic.Fan.Subdivision.Basic
 
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.Geometry.Toric.Fan.Boundary.SmoothPoint
@@ -53,9 +53,9 @@ private theorem exists_coordinates_of_orderedFactorization (b : Module.Basis (Fi
     {T : BlowupTower X n Y} {P : Y.IdealSheafData} {c : Fin m → Over X}
     (h : IsLogarithmicBoundaryTower D s T P c)
     (F : IsLogarithmicBoundaryTower.OrderedFactorization D s T P c)
-    (d : (Ψ.toricBoundaryIdeal K hc.nonempty_cones).subscheme ≅ F.boundary.subscheme)
+    (d : (Ψ.boundaryIdealSheaf K).subscheme ≅ F.boundary.subscheme)
     (hd : d.hom ≫ F.boundary.subschemeι ≫ F.tower.toBase ≫ s =
-      (Ψ.toricBoundaryIdeal K hc.nonempty_cones).subschemeι ≫ s[Ψ]) :
+      (Ψ.boundaryIdealSheaf K).subschemeι ≫ s[Ψ]) :
     let := hc.nonempty_cones
     ∃ (ρ : Fin m → Ψ.Ray) (u : Fin m → Kˣ),
       ∀ j, ((ρ j).internalCenter K b (u j)).val = (F.center j ≫ d.inv).ker := by
@@ -71,7 +71,7 @@ private theorem exists_coordinates_of_orderedFactorization (b : Module.Basis (Fi
       have he := congrArg (fun f : (c j).left ⟶ F.boundary.subscheme ↦ f y)
         (by simp [a] : a j ≫ d.hom = F.center j)
       exact (Scheme.Hom.comp_apply _ _ _).symm.trans he
-    have hs : (((Ψ.toricBoundaryIdeal K hc.nonempty_cones).subschemeι ≫ s[Ψ]).stalkMap
+    have hs : (((Ψ.boundaryIdealSheaf K).subschemeι ≫ s[Ψ]).stalkMap
         p).hom.FormallySmooth := by
       rw [← hd]
       exact (RingHom.FormallySmooth.respectsIso.stalkMap_comp_isOpenImmersion_iff _ _ _).mpr
@@ -98,28 +98,27 @@ base. Repeated centers keep their indices and so retain the infinitely near blow
 theorem exists_toric_internal_factorization (b : Module.Basis (Fin 2) ℤ N)
     (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) {T : BlowupTower X[Φ] n Y}
     {P : Y.IdealSheafData} {c : Fin m → Over X[Φ]}
-    (h : IsLogarithmicBoundaryTower (Φ.toricBoundaryIdeal K hc.nonempty_cones) s[Φ] T P c) :
+    (h : IsLogarithmicBoundaryTower (Φ.boundaryIdealSheaf K) s[Φ] T P c) :
     ∃ (Ψ : Fan i) (_ : Ψ.IsRegular) (H : Ψ.IsSubdivision Φ),
       let := (H.isComplete_iff.mpr hc).nonempty_cones
       ∃ (ρ : Fin m → Ψ.Ray) (u : Fin m → Kˣ),
         let A := Ψ.internalBlowupTower K b ρ u
         ∃ (e : A.1 ≅ Y)
-          (a : ∀ j, (c j).left ⟶ (Ψ.toricBoundaryIdeal K inferInstance).subscheme),
+          (a : ∀ j, (c j).left ⟶ (Ψ.boundaryIdealSheaf K).subscheme),
           e.hom ≫ T.toBase = A.2.toTower.toBase ≫ H.toFanHom.finiteFanSchemeHom K ∧
           P.comap e.hom = A.2.boundaryι.ker ∧
           (∀ j, IsClosedImmersion (a j)) ∧
           ∀ j, (a j).ker = ((ρ j).internalCenter K b (u j)).val ∧
-            a j ≫ (Ψ.toricBoundaryIdeal K inferInstance).subschemeι ≫
+            a j ≫ (Ψ.boundaryIdealSheaf K).subschemeι ≫
               H.toFanHom.finiteFanSchemeHom K = (c j).hom := by
-  have : IsReduced (Φ.toricBoundaryIdeal K hc.nonempty_cones).subscheme := inferInstance
+  have : IsReduced (Φ.boundaryIdealSheaf K).subscheme := inferInstance
   obtain ⟨F⟩ := h.nonempty_orderedFactorization
   obtain ⟨Ψ, hΨ, H, g, hg, -⟩ := Φ.exists_toric_subdivision_of_nodal_boundary_tower K hΦ hc
     ((Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)) F.isNodal
   have hc' := H.isComplete_iff.mpr hc
   let := hc'.nonempty_cones
-  let B := Ψ.toricBoundaryIdeal K hc'.nonempty_cones
-  have hB := H.radical_comap_toricBoundaryIdeal_of_iso K
-    hc'.nonempty_cones hc.nonempty_cones F.tower.toBase g hg
+  let B := Ψ.boundaryIdealSheaf K
+  have hB := H.radical_comap_boundaryIdealSheaf_of_iso K F.tower.toBase g hg
   have hB' : F.boundary.comap g.hom = B := F.boundary_eq ▸ hB
   let fD := subschemeMap B F.boundary g.hom (le_map_iff_comap_le.mpr hB'.le)
   have hd : fD ≫ F.boundary.subschemeι = B.subschemeι ≫ g.hom :=
@@ -167,7 +166,7 @@ theorem exists_toric_internal_factorization_with_binomial_centers
     (b : Module.Basis (Fin 2) ℤ N) (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
     {T : BlowupTower X[Φ] n Y}
     {P : Y.IdealSheafData} {c : Fin m → Over X[Φ]}
-    (hT : IsLogarithmicBoundaryTower (Φ.toricBoundaryIdeal K hc.nonempty_cones) s[Φ] T P c) :
+    (hT : IsLogarithmicBoundaryTower (Φ.boundaryIdealSheaf K) s[Φ] T P c) :
     ∃ (Ψ : Fan i) (_ : Ψ.IsRegular) (u : Ψ.IsSubdivision Φ)
       (ρ : Fin m → Ψ.Ray) (z : Fin m → Kˣ),
       let : Nonempty Ψ.cones := (u.isComplete_iff.mpr hc).nonempty_cones
@@ -177,7 +176,7 @@ theorem exists_toric_internal_factorization_with_binomial_centers
         ∀ j, ∃ a : Spec (.of K) ≅ (c j).left,
           (ρ j).binomialCenterOnBoundary K rankTwo(b) (b.detDualEquiv_self _)
               ((ρ j).surjective_detCharacter b) (z j) ≫
-              (Ψ.toricBoundaryIdeal K inferInstance).subschemeι ≫ u.toFanHom.finiteFanSchemeHom K =
+              (Ψ.boundaryIdealSheaf K).subschemeι ≫ u.toFanHom.finiteFanSchemeHom K =
             a.hom ≫ (c j).hom := by
   obtain ⟨Ψ, hΨ, u, ρ, z, e, a, he, hP, ha, hcenter⟩ :=
     Φ.exists_toric_internal_factorization K b hΦ hc hT

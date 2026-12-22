@@ -29,16 +29,11 @@ theorem bijective_cohomologyMap_of_subsingleton_quotient {X : Scheme.{u}}
     (h₃ : Subsingleton (Cohomology S.X₃ q))
     (hprev : q ≠ 0 → Subsingleton (Cohomology S.X₃ (q - 1))) :
     Function.Bijective (cohomologyMap S.f q) := by
-  refine ⟨?_, fun y ↦ (exact_cohomologyMap_cohomologyMap hS q y).mp (Subsingleton.elim _ _)⟩
   cases q with
   | zero =>
     have := hS.mono_f
-    exact cohomologyMap_injective S.f
-  | succ q =>
-    have : Subsingleton (Cohomology S.X₃ q) := hprev (Nat.succ_ne_zero q)
-    refine (injective_iff_map_eq_zero _).mpr fun x hx ↦ ?_
-    obtain ⟨y, rfl⟩ := (exact_cohomologyδ_cohomologyMap hS q (q + 1) rfl x).mp hx
-    have hy : y = 0 := Subsingleton.elim _ _
-    simp [hy]
+    exact ⟨cohomologyMap_injective S.f,
+      fun y ↦ (exact_cohomologyMap_cohomologyMap hS 0 y).mp (h₃.elim _ _)⟩
+  | succ q => exact cohomologyMap_f_bijective hS q (q + 1) rfl (hprev q.succ_ne_zero) h₃
 
 end AlgebraicGeometry.Scheme.Modules

@@ -57,7 +57,7 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 local instance instNonemptyCremonaCones : Nonempty Q.fan.cones := Q.complete.nonempty_cones
 local instance instNeZeroCremonaBoundaryLength : NeZero Q.length := Q.neZero
 local instance instPrestableCremonaBoundary :
-    PrestableFamily ((Q.fan.toricBoundaryIdeal k₀ Q.complete.nonempty_cones).subscheme ↘ S) :=
+    PrestableFamily ((Q.fan.boundaryIdealSheaf k₀).subscheme ↘ S) :=
       Q.prestable
 
 local notation "Models[" M "," C "]" =>

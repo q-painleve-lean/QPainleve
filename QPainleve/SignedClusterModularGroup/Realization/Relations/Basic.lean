@@ -99,11 +99,10 @@ private theorem marked_actions_eq_of_restriction_eq
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {Φ : Fan i} [hΦ₀ : Nonempty Φ.cones] {m : ℕ} [NeZero m]
   {b : Module.Basis (Fin 2) ℤ N} {s : Fin l → Φ.Ray} {hΦ : Φ.IsRegular}
-  [PrestableFamily ((Φ.toricBoundaryIdeal k₀ hΦ₀).subscheme ↘ Spec (.of k₀))]
-  {γ : Type*} {a : γ → ((Φ.toricBoundaryIdeal k₀ hΦ₀).subscheme ↘ Spec (.of k₀)).smoothLocus}
+  [PrestableFamily ((Φ.boundaryIdealSheaf k₀).subscheme ↘ Spec (.of k₀))]
+  {γ : Type*} {a : γ → ((Φ.boundaryIdealSheaf k₀).subscheme ↘ Spec (.of k₀)).smoothLocus}
   {τ : NodalCycleNumbering a m} {origin : ZMod m}
   {ι : L →ₗ[ℤ] Additive (LineBundleClass (Φ.finiteFanScheme k₀)) × (Fin l → ℤ)}
-
 
 local notation "Charge" => LinearMap.ker (Fan.rayChargeMap s)
 local notation "Qform" => LinearMap.BilinForm.prod
@@ -144,12 +143,12 @@ theorem xPullback_eq_iff_signedLoopInvariants_eq {k : Type*} [Field k] [CharZero
     (hE : E.matrix = chargeExchangeMatrix b.detDualEquiv.toLinearMap (Fan.rayChargeMap s))
     (hindex : (Fan.rayChargeMap s).range.toAddSubgroup.index ≠ 0)
     (u : ZMod m ≃ Φ.Ray)
-    (hvertices : ∀ j, (Φ.toricBoundaryIdeal k₀ hΦ₀).subscheme.dualGraphVertexEquiv a (τ.vertex j) =
-      Φ.boundaryNormalizationComponentEquiv k₀ hΦ (u j))
+    (hvertices : ∀ j, (Φ.boundaryIdealSheaf k₀).subscheme.dualGraphVertexEquiv a (τ.vertex j) =
+      Φ.boundaryNormalizationComponentEquiv k₀ (u j))
     (hdet : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1)
     (hnodes : ∀ j, ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ ∧
-      (Φ.toricBoundaryIdeal k₀ hΦ₀).subschemeι
-        ((Φ.toricBoundaryIdeal k₀ hΦ₀).subscheme.dualGraphEdgeEquiv a (τ.edge j)).val =
+      (Φ.boundaryIdealSheaf k₀).subschemeι
+        ((Φ.boundaryIdealSheaf k₀).subscheme.dualGraphEdgeEquiv a (τ.edge j)).val =
         (Φ.distinguishedSection (R := k₀) σ) (IsLocalRing.closedPoint k₀))
     (e : Orth ≃ₗ[ℤ] Charge)
     (he : ∀ x : Charge, ι (e.symm x).val =

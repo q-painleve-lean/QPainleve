@@ -6,8 +6,9 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.CartierDivisor.SectionDivision
-public import QPainleve.AlgebraicGeometry.WeilDivisor.IdealSheaf
+public import QPainleve.AlgebraicGeometry.CartierDivisor.Support
 public import TauCeti.AlgebraicGeometry.WeilDivisor.LinearSystem.FixedPart
+public import TauCeti.AlgebraicGeometry.WeilDivisor.Scheme.IdealSheaf
 
 /-!
 # Sections of the moving part of a linear system
@@ -49,22 +50,22 @@ theorem exists_idealTwist_section_toWeilDivisor_eq_sub
   let B := D - F
   have hB : 0 ≤ B := sub_nonneg.mpr hFD
   have hBF : B + F = D := sub_add_cancel D F
-  have hOld : (B + F).idealSheaf (add_nonneg hB hF) = L.zeroIdeal s := by
+  have hOld : (B + F).idealSheaf (add_nonneg hB hF) = L.zeroIdealSheaf s := by
     have hD := (Scheme.CartierDivisor.isEffective_iff_toWeilDivisor_nonneg _).mp
       (L.isEffective_zeroDivisor hs)
-    have h : D.idealSheaf hD = L.zeroIdeal s :=
+    have h : D.idealSheaf hD = L.zeroIdealSheaf s :=
       (idealSheaf_toWeilDivisor (L.isEffective_zeroDivisor hs)).trans
         (L.idealSheaf_zeroDivisor hs)
-    exact (show ∀ D' (hD' : 0 ≤ D'), D' = D → D'.idealSheaf hD' = L.zeroIdeal s from
+    exact (show ∀ D' (hD' : 0 ≤ D'), D' = D → D'.idealSheaf hD' = L.zeroIdealSheaf s from
       fun D' hD' he ↦ by subst D'; exact h) _ _ hBF
   rw [idealSheaf_add B F hB hF] at hOld
-  obtain ⟨t, ht, -⟩ := (L.existsUnique_idealTwist_section_iff hI s).mpr
+  obtain ⟨t, ht⟩ := (L.exists_idealTwistInclusion_app_eq_iff hI s).mpr
     (hOld ▸ fun _ ↦ Ideal.mul_le_right)
   have htn : t ≠ 0 := fun h ↦ hs (by rw [← ht, h, map_zero])
   refine ⟨t, htn, ht, ?_⟩
-  have he := L.zeroIdeal_idealTwistInclusion hI t
+  have he := L.zeroIdealSheaf_idealTwistInclusion hI t
   rw [ht, ← hOld] at he
-  have hzero : M.zeroIdeal t = B.idealSheaf hB :=
+  have hzero : M.zeroIdealSheaf t = B.idealSheaf hB :=
     hI.mul_left_cancel (by simpa only [mul_comm] using he.symm)
   let hT := (Scheme.CartierDivisor.isEffective_iff_toWeilDivisor_nonneg _).mp
     (M.isEffective_zeroDivisor htn)

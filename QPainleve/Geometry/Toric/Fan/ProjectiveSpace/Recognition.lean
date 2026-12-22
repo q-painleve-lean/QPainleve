@@ -73,7 +73,8 @@ private theorem planeCycle_length {n : ℕ} [NeZero n]
 private theorem planeCycle_primeDegree
     (A : Scheme.NodalCycleNumbering (k := k) (X := D.subscheme) a 3)
     (hD : D.IsEffectiveCartier)
-    (hcan : LineBundleClass.mk hD.toInvertibleSheaf = LineBundleClass.mk (canonicalBundle k P 2)) :
+    (hcan : LineBundleClass.mk hD.toInvertibleSheaf =
+      LineBundleClass.mk (Scheme.canonicalBundle k P 2)) :
     ∀ j : ZMod 3, degree (Additive.ofMul
       (primeDivisorClass (D.boundaryPrimeEmbedding (A.boundaryPrimeEquiv hD j)))) = 1 := by
   classical
@@ -171,12 +172,12 @@ private theorem exists_toric_of_standardPlane_boundaryComplexity_zero
     {i : N →+ W} (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i)
     {n : ℕ} [NeZero n] (A : Scheme.NodalCycleNumbering (k := k) (X := D.subscheme) a n)
     (hD : D.IsEffectiveCartier)
-    (hcan : LineBundleClass.mk hD.toInvertibleSheaf = LineBundleClass.mk (canonicalBundle k P 2))
+    (hcan : LineBundleClass.mk hD.toInvertibleSheaf =
+      LineBundleClass.mk (Scheme.canonicalBundle k P 2))
     (hzero : D.boundaryComplexity = 0) :
     ∃ e : (projectiveSpace b hi).finiteFanScheme k ≅ P,
       e.hom ≫ P ↘ S = (projectiveSpace b hi).finiteFanSchemeToSpec k ∧
-      D.comap e.hom = (projectiveSpace b hi).toricBoundaryIdeal k
-        (isComplete_projectiveSpace b hi).nonempty_cones := by
+      D.comap e.hom = (projectiveSpace b hi).boundaryIdealSheaf k := by
   have hn := planeCycle_length k A hD hzero
   subst n
   choose v hv using fun j ↦ (D.boundaryPrimeEmbedding (A.boundaryPrimeEquiv hD j))
@@ -192,7 +193,6 @@ private theorem exists_toric_of_standardPlane_boundaryComplexity_zero
     exact CategoryTheory.comp_over e.hom S
   let : IsReduced D.subscheme := (PrestableFamily.atWorstNodalOfRelativeDimensionOne
     (f := D.subscheme ↘ S)).isReduced
-  let h₀ := (isComplete_projectiveSpace b hi).nonempty_cones
   let H (j : Fin 3) := Proj.coordinateHyperplaneIdeal (k := k) (n := 2) j
   have hrad := (D.isReduced_subscheme_iff_radical_eq).mp ‹IsReduced D.subscheme›
   have htriangle : D.comap c.polynomialProjIso.hom = (∏ j, H j).radical := by
@@ -222,7 +222,7 @@ private theorem exists_toric_of_standardPlane_boundaryComplexity_zero
       fun ⟨j, hj⟩ ↦ ⟨a j, (hmem j).mpr hj⟩⟩
   dsimp only [e]
   rw [Iso.trans_hom, comap_comp, htriangle]
-  exact projectivePlaneIso_comap_coordinateTriangle k b hi h₀
+  exact projectivePlaneIso_comap_coordinateTriangle k b hi
 
 /-- A complexity-zero anticanonical cycle on a surface isomorphic to the
 projective plane is the boundary of the projective-space fan. The returned
@@ -237,12 +237,12 @@ theorem exists_toric_of_projectivePlane_boundaryComplexity_zero
     {β : Type*} {p : β → (E.subscheme ↘ S).smoothLocus}
     {n : ℕ} [NeZero n] (A : Scheme.NodalCycleNumbering (k := k) (X := E.subscheme) p n)
     (hE : E.IsEffectiveCartier)
-    (hcan : LineBundleClass.mk hE.toInvertibleSheaf = LineBundleClass.mk (canonicalBundle k X 2))
+    (hcan : LineBundleClass.mk hE.toInvertibleSheaf =
+      LineBundleClass.mk (Scheme.canonicalBundle k X 2))
     (hzero : E.boundaryComplexity = 0) :
     ∃ f : (projectiveSpace b hi).finiteFanScheme k ≅ X,
       f.hom ≫ X ↘ S = (projectiveSpace b hi).finiteFanSchemeToSpec k ∧
-      E.comap f.hom = (projectiveSpace b hi).toricBoundaryIdeal k
-        (isComplete_projectiveSpace b hi).nonempty_cones := by
+      E.comap f.hom = (projectiveSpace b hi).boundaryIdealSheaf k := by
   let F := E.comap e.hom
   let d : F.subscheme ≅ E.subscheme := E.comapIso e.hom ≪≫ asIso (pullback.snd e.hom E.subschemeι)
   let : F.subscheme.Over S := ⟨F.subschemeι ≫ P ↘ S⟩
@@ -260,7 +260,8 @@ theorem exists_toric_of_projectivePlane_boundaryComplexity_zero
   let B := d.symm.mapNodalCycleNumbering A (q := q)
   have hF : F.IsEffectiveCartier := hE.comap e.hom
   have hcanF :
-      LineBundleClass.mk hF.toInvertibleSheaf = LineBundleClass.mk (canonicalBundle k P 2) := by
+      LineBundleClass.mk hF.toInvertibleSheaf =
+        LineBundleClass.mk (Scheme.canonicalBundle k P 2) := by
     rw [← hE.pullback_mk_toInvertibleSheaf hF, hcan, pullback_mk, mk_pullback_canonicalBundle]
   have hzeroF : F.boundaryComplexity = 0 := (boundaryComplexity_comap_iso e E).trans hzero
   obtain ⟨f, hf, hFf⟩ :=

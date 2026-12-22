@@ -9,13 +9,15 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.PlaneResolution
 public import QPainleve.Geometry.Toric.Fan.Logarithmic.Centres
 public import QPainleve.Geometry.Toric.Fan.Picard.Hirzebruch
 
+import QPainleve.Geometry.Toric.BaseChange.Boundary.RayDivisor
 import QPainleve.AlgebraicGeometry.Chow.Nef.Basic
 import QPainleve.AlgebraicGeometry.Curves.Degree.Ample
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef.Pullback
-import QPainleve.Geometry.Toric.Fan.Boundary.Node
+import QPainleve.Geometry.Toric.BaseChange.Boundary.Node.Basic
 import QPainleve.Geometry.Toric.Fan.Logarithmic.Multiplicity
 import QPainleve.Geometry.Toric.Fan.Picard.CurveIntersection
+import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.Ample
 
 /-!
 # High-order pivots of a logarithmic Hirzebruch resolution
@@ -56,7 +58,7 @@ local notation "P" => Proj (homogeneousSubmodule k₀ (Fin 3 → k₀))
 local notation "H" => mk (Proj.symmetricAlgebraTwistingBundle k₀ (Fin 3 → k₀) 1)
 local notation "C" => Fan.hirzebruchPicardBasis k₀ b e hΦ r hr
 local notation "d₂" => Eq.trans (finrank_eq_card_basis b) (Fintype.card_fin 2)
-local notation "D" => Φ.toricBoundaryIdeal k₀ hc.nonempty_cones
+local notation "D" => Φ.boundaryIdealSheaf k₀
 local notation "p[" d "," ρ "," c "]" => Fan.Ray.binomialCenter ρ k₀
   (Eq.trans (finrank_eq_card_basis d) (Fintype.card_fin 2))
   (Basis.detDualEquiv_self d (Fan.Ray.primitiveGenerator ρ))
@@ -80,6 +82,7 @@ private theorem invariant_fiber_degree [Nonempty Φ.cones] [SmoothOfRelativeDime
 variable {Y : Scheme.{0}} {n : ℕ} {T : BlowupTower (Φ.finiteFanScheme k₀) n Y}
   (hT : IsClosedPointTower (Φ.finiteFanScheme k₀) T)
 
+include hc in
 open Classical in
 private theorem sum_base_orders_le_invariant_fiber
     [Nonempty Φ.cones] [SmoothOfRelativeDimension 2 f]
@@ -89,7 +92,7 @@ private theorem sum_base_orders_le_invariant_fiber
     (t : Fin 2) (A : Finset (Fin n))
     (hA : ∀ j ∈ A, ∃ c : k₀ˣ, hT.baseCenter j = p[fiberRay[t],c]) :
     ∑ j ∈ A, m j ≤ (C).repr a 1 := by
-  have h := (fiberRay[t]).sum_base_orders_le_ray_degree k₀ b hΦ hc hT hlog a m A hm hnef hA
+  have h := (fiberRay[t]).sum_base_orders_le_ray_degree k₀ b hΦ hT hlog a m A hm hnef hA
   rwa [invariant_fiber_degree k₀ b e hΦ hc r hr a t] at h
 
 local notation "Corner[" j "]" => (∃! σ : Φ.cones, Nat.card (ToricRay σ.val) = 2 ∧
@@ -98,7 +101,7 @@ local notation "Section[" j "]" =>
   (∃ t : Fin 2, ∃ c : k₀ˣ, hT.baseCenter j = p[r ((![0, 2] : Fin 2 → Fin 4) t),c])
 
 omit [(Φ.finiteFanScheme k₀).IsProjectiveOver k₀] in
-include hΦ in
+include hc hΦ in
 private theorem baseCenter_hirzebruch_cases
     [SmoothOfRelativeDimension 2 f]
     (hlog : (D).comap T.toBase ≤ hT.ramificationIdealSheafToBase k₀) (j : Fin n) :
@@ -124,7 +127,7 @@ variable (g : Y ⟶ Proj (homogeneousSubmodule k₀ (Fin 3 → k₀)))
 local notation "marking" =>
   LinearEquiv.symm (BlowupTower.picardMarking T hT f) (Additive.ofMul (pullback g H))
 
-omit [(Φ.finiteFanScheme k₀).IsProjectiveOver k₀] in
+omit [(Φ.finiteFanScheme k₀).IsProjectiveOver k₀] [IsAlgClosed k₀] in
 include hg in
 private theorem planeResolution_picardHom_isNef [Nonempty Φ.cones] [SmoothOfRelativeDimension 2 f] :
     (T.picardHom (marking)).toMul.IsNef k₀ (T.toBase ≫ f) := by
@@ -140,8 +143,8 @@ is at most the fiber degree. The centers may be toric corners or infinitely near
 theorem add_base_orders_le_hirzebruch_fiber_degree
     [Nonempty Φ.cones] [SmoothOfRelativeDimension 2 f] [IsNoetherian X]
     (t : Fin 2) {j k : Fin n}
-    (hj : hT.baseCenter j ∈ (Φ.rayDivisorIdeal k₀ hΦ (fiberRay[t])).support)
-    (hk : hT.baseCenter k ∈ (Φ.rayDivisorIdeal k₀ hΦ (fiberRay[t])).support)
+    (hj : hT.baseCenter j ∈ (Φ.rayIdealSheaf k₀ (fiberRay[t])).support)
+    (hk : hT.baseCenter k ∈ (Φ.rayIdealSheaf k₀ (fiberRay[t])).support)
     (hne : hT.baseCenter j ≠ hT.baseCenter k) :
     -(marking).2 j + -(marking).2 k ≤ (C).repr (marking).1 1 := by
   classical
@@ -171,8 +174,8 @@ have the same projected center, including at corners and infinitely near centers
 theorem baseCenter_eq_of_high_base_orders_on_hirzebruch_fiber
     [Nonempty Φ.cones] [SmoothOfRelativeDimension 2 f] [IsNoetherian X]
     (t : Fin 2) {j k : Fin n}
-    (hj : hT.baseCenter j ∈ (Φ.rayDivisorIdeal k₀ hΦ (fiberRay[t])).support)
-    (hk : hT.baseCenter k ∈ (Φ.rayDivisorIdeal k₀ hΦ (fiberRay[t])).support)
+    (hj : hT.baseCenter j ∈ (Φ.rayIdealSheaf k₀ (fiberRay[t])).support)
+    (hk : hT.baseCenter k ∈ (Φ.rayIdealSheaf k₀ (fiberRay[t])).support)
     (hjhigh : (C).repr (marking).1 1 < 2 * (-(marking).2 j))
     (hkhigh : (C).repr (marking).1 1 < 2 * (-(marking).2 k)) :
     hT.baseCenter j = hT.baseCenter k := by
@@ -188,14 +191,14 @@ is high when it exceeds half the degree on the ruling fiber. -/
 theorem eq_of_high_base_orders_on_hirzebruch_fiber :
     let : Nonempty Φ.cones := hc.nonempty_cones
     let : SmoothOfRelativeDimension 2 f :=
-      d₂ ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+      d₂ ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
     let : IsNoetherian X := isNoetherian_of_finiteType f
     let v := marking
     let β := (C).repr v.1 1
     (D).comap T.toBase ≤ hT.ramificationIdealSheafToBase k₀ →
     ∀ (t : Fin 2) (c : k₀ˣ) {j k : Fin n},
       hT.baseCenter j = p[fiberRay[t],c] →
-      hT.baseCenter k ∈ (Φ.rayDivisorIdeal k₀ hΦ (fiberRay[t])).support →
+      hT.baseCenter k ∈ (Φ.rayIdealSheaf k₀ (fiberRay[t])).support →
       β < 2 * (-v.2 j) → β < 2 * (-v.2 k) → j = k := by
   classical
   intro hcones hdim hnoeth v β hlog t c j k hj hk hjhigh hkhigh
@@ -203,7 +206,7 @@ theorem eq_of_high_base_orders_on_hirzebruch_fiber :
   let := hdim
   let := hnoeth
   let ρ := fiberRay[t]
-  have hjs : hT.baseCenter j ∈ (Φ.rayDivisorIdeal k₀ hΦ ρ).support := by
+  have hjs : hT.baseCenter j ∈ (Φ.rayIdealSheaf k₀ ρ).support := by
     rw [hj]
     exact (ρ.binomialCenter_mem_support_sdiff_colon k₀ hΦ d₂
       (b.detDualEquiv_self ρ.primitiveGenerator) (ρ.surjective_detCharacter b) c).1
@@ -236,7 +239,7 @@ theorem opposite_hirzebruch_fiber_le_of_high_corner
     (σ : Φ.cones) (hσ : Nat.card (ToricRay σ.val) = 2) :
     let : Nonempty Φ.cones := hc.nonempty_cones
     let : SmoothOfRelativeDimension 2 f :=
-      d₂ ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+      d₂ ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
     let : IsNoetherian X := isNoetherian_of_finiteType f
     let v := marking
     let β := (C).repr v.1 1
@@ -251,7 +254,8 @@ theorem opposite_hirzebruch_fiber_le_of_high_corner
     rw [(s 1).toCone_le_iff, hcone, congrFun hs (1 : Fin 4)]
     exact subset_hull ⟨1, rfl⟩
   rcases hfiber with he | he
-  · have hmem := (Φ.distinguishedPoint_mem_support_rayBoundaryIdeal_iff k₀ hΦ σ (r 1)).mpr
+  · have hmem := (Φ.distinguishedPoint_mem_support_rayDivisor_iff k₀ σ (r 1)
+      (IsLocalRing.closedPoint k₀)).mpr
       (he ▸ hface)
     exact (hne (hT.eq_of_high_base_orders_on_hirzebruch_fiber k₀ b e hΦ hc r hr g hg
       hlog 0 c hj (hk.symm ▸ hmem) hjhigh hkhigh).symm).elim
@@ -267,7 +271,7 @@ quadric link. -/
 theorem exists_first_high_baseCenter_of_high_base_order_on_hirzebruch_fiber :
     let : Nonempty Φ.cones := hc.nonempty_cones
     let : SmoothOfRelativeDimension 2 f :=
-      d₂ ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+      d₂ ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
     let : IsNoetherian X := isNoetherian_of_finiteType f
     let v := marking
     let β := (C).repr v.1 1
@@ -286,10 +290,10 @@ theorem exists_first_high_baseCenter_of_high_base_order_on_hirzebruch_fiber :
   let := hdim
   let := hnoeth
   obtain ⟨l, hl, hfirst, hle⟩ := hT.exists_first_baseCenter_ge_of_plane_resolution g hg k
-  have hmem (a : k₀ˣ) : p[r 1,a] ∈ (Φ.rayDivisorIdeal k₀ hΦ (r 1)).support :=
+  have hmem (a : k₀ˣ) : p[r 1,a] ∈ (Φ.rayIdealSheaf k₀ (r 1)).support :=
     ((r 1).binomialCenter_mem_support_sdiff_colon k₀ hΦ d₂
       (b.detDualEquiv_self (r 1).primitiveGenerator) ((r 1).surjective_detCharacter b) a).1
-  have havoid : hT.baseCenter l ∉ (Φ.rayDivisorIdeal k₀ hΦ (r 1)).support := by
+  have havoid : hT.baseCenter l ∉ (Φ.rayIdealSheaf k₀ (r 1)).support := by
     intro h
     exact hne (hT.eq_of_high_base_orders_on_hirzebruch_fiber k₀ b e hΦ hc r hr g hg
       hlog 0 c hj (hl ▸ h) hjhigh hkhigh).symm
@@ -305,7 +309,7 @@ theorem exists_first_high_baseCenter_of_high_base_order_on_hirzebruch_fiber :
     · exact (havoid (h.symm ▸ hmem c')).elim
     · exact Or.inr (Or.inl ⟨c', h⟩)
 
-include hg in
+include hc hg in
 /-- When all high orders project to open orbits of invariant fibers, they occur
 at first centers on distinct fibers and are bounded by the ruling degree. -/
 theorem exists_fiber_embedding_of_hirzebruch_high_base_orders
@@ -333,7 +337,7 @@ theorem exists_fiber_embedding_of_hirzebruch_high_base_orders
     v.1 (fun j ↦ -v.2 j) hm hnef
   have hunique {j l : A} {a : k₀ˣ} (h : hT.baseCenter l = p[fiberRay[t j],a]) : j = l := by
     let ρ := fiberRay[t j]
-    have hs : hT.baseCenter l ∈ (Φ.rayDivisorIdeal k₀ hΦ ρ).support := h.symm ▸
+    have hs : hT.baseCenter l ∈ (Φ.rayIdealSheaf k₀ ρ).support := h.symm ▸
       (ρ.binomialCenter_mem_support_sdiff_colon k₀ hΦ d₂
         (b.detDualEquiv_self ρ.primitiveGenerator) (ρ.surjective_detCharacter b) a).1
     exact Subtype.ext (hT.eq_of_high_base_orders_on_hirzebruch_fiber k₀ b e hΦ hc r hr g hg
@@ -363,7 +367,7 @@ both the center and the Picard basis. -/
 theorem hirzebruch_high_baseCenter_cases :
     let : Nonempty Φ.cones := hc.nonempty_cones
     let : SmoothOfRelativeDimension 2 f :=
-      d₂ ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+      d₂ ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
     let : IsNoetherian X := isNoetherian_of_finiteType f
     let v := (T.picardMarking hT f).symm (Additive.ofMul (pullback g H))
     let A := Finset.univ.filter (fun j ↦ (C).repr v.1 1 < 2 * (-v.2 j))

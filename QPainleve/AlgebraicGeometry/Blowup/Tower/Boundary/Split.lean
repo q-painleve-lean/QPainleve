@@ -69,8 +69,8 @@ theorem exists_iso_alongBoundary_cons
     · rw [Category.assoc, hproj, ← hI, comap_map_of_isClosedImmersion_comp]
       exact A.property
     · intro a z x
-      simp only [picardHom_snoc_apply_toMul, picardHom_nil, Fin.last_zero, Fin.cons_zero,
-        pullback_mul, pullback_comp, he, pullback_zpow, e,
+      simp only [picardHom_snoc_toMul, Function.comp_def, picardHom_nil, Fin.last_zero,
+        Fin.cons_zero, pullback_mul, pullback_comp, he, pullback_zpow, e,
         pullback_blowupExceptionalClass I (Iso.refl X) heq]
       rfl
   | succ n ih =>
@@ -112,7 +112,7 @@ theorem exists_iso_alongBoundary_cons
         refine Fin.cases ?_ (fun l ↦ ?_) k
         · simp
         · simp [Fin.castSucc_succ]
-      simp only [WithBoundary.toTower_snoc, picardHom_snoc_apply_toMul, Fin.cons_last,
+      simp only [WithBoundary.toTower_snoc, picardHom_snoc_toMul, Function.comp_def, Fin.cons_last,
         pullback_mul, pullback_zpow, hx]
       have hE := pullback_blowupExceptionalClass _ _ hcenter
       rw [pullback_comp, he', ← pullback_comp, hpic, hE]

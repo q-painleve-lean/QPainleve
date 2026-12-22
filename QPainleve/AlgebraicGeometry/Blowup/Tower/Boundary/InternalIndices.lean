@@ -107,16 +107,16 @@ variable (k : Type u) [Field k] [X.Over (Spec (.of k))]
 
 local notation "S" => Spec (CommRingCat.of k)
 local notation "g[" X "]" => (X ↘ S)
-local notation "K(" X ")" => mk (QPainleve.canonicalBundle k X 2)
+local notation "K(" X ")" => mk (Scheme.canonicalBundle k X 2)
 local notation "Pic(" X ")" => Additive (LineBundleClass X)
 
 variable [PerfectField k] in
 private theorem canonicalBundle_snoc {U : BlowupTower X n Y} {I : Y.IdealSheafData}
     (hT : IsClosedPointTower X (U.snoc I))
     (hs : SmoothOfRelativeDimension 2 (I.blowupToBase ≫ U.toBase ≫ g[X])) :
-    @QPainleve.canonicalBundle k _ I.blowup ⟨(U.snoc I).toBase ≫ g[X]⟩ 2
+    @Scheme.canonicalBundle k _ I.blowup ⟨(U.snoc I).toBase ≫ g[X]⟩ 2
         (hT.smoothOfRelativeDimension g[X]) =
-      @QPainleve.canonicalBundle k _ I.blowup ⟨I.blowupToBase ≫ U.toBase ≫ g[X]⟩ 2 hs := by
+      @Scheme.canonicalBundle k _ I.blowup ⟨I.blowupToBase ≫ U.toBase ≫ g[X]⟩ 2 hs := by
   apply ObjectProperty.FullSubcategory.ext
   exact (@Scheme.canonicalBundle_obj k _ I.blowup ⟨(U.snoc I).toBase ≫ g[X]⟩ 2
     (hT.smoothOfRelativeDimension g[X])).trans
@@ -227,7 +227,7 @@ theorem IsClosedPointTower.isNodalBoundaryTower_of_internalBlowupIndices_eq_empt
     let : W.Over S := ⟨U.toBase ≫ g[X]⟩
     let : SmoothOfRelativeDimension 2 g[W] := hU.smoothOfRelativeDimension g[X]
     let : IsIntegral W := hU.isIntegral (g[X])
-    let : W.IsProjectiveOver k := U.isProjectiveOver k
+    let : W.IsProjectiveOver k := U.isProjectiveOver k (h := ⟨rfl⟩)
     intro _ _ hcan
     have hbase : (U.snoc I).toBase ≫ g[X] = I.blowupToBase ≫ g[W] := by
       rw [toBase_snoc, Category.assoc]

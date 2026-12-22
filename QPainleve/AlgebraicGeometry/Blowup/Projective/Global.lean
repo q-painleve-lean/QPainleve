@@ -6,20 +6,13 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.Blowup.Ample
-public import QPainleve.AlgebraicGeometry.Blowup.Projective.TwistedIdeal
-import TauCeti.AlgebraicGeometry.IdealSheaf.Sequence
-import QPainleve.AlgebraicGeometry.LineBundle.Ample
-import QPainleve.AlgebraicGeometry.LineBundle.GlobalGeneration
-import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Embedding
-import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.Ample
 
 /-!
 # Projectivity of blowups of projective schemes
 
-A blowup of a projective scheme in a center of finite type is projective over the
-same coefficient ring. An ample twist of the ideal sheaf admits finite global
-generators, giving a closed graph in the product of the base with projective space.
-Noetherian coefficient rings make the finite-type hypothesis on the ideal automatic.
+Tau Ceti's `IdealSheafData.isProjectiveOver_blowup` makes the blowup of a projective scheme
+projective over the same coefficient ring when the blowup projection is proper. Properness
+is automatic over a Noetherian coefficient ring.
 -/
 
 public section

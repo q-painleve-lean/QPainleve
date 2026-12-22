@@ -9,8 +9,9 @@ public import Mathlib.AlgebraicGeometry.IdealSheaf.Basic
 public import Mathlib.AlgebraicGeometry.Noetherian
 public import Mathlib.RingTheory.Regular.RegularSequence
 public import Mathlib.RingTheory.RegularLocalRing.Defs
-import QPainleve.RingTheory.Ideal.Localization.RegularPair
+import Mathlib.RingTheory.Regular.Flat
 import TauCeti.AlgebraicGeometry.IdealSheaf.Affine
+import TauCeti.AlgebraicGeometry.IdealSheaf.VanishingIdeal.Regular
 
 /-!
 # Regular pairs for point ideals
@@ -42,22 +43,21 @@ theorem exists_mem_le_span_pair_vanishingIdeal_closure_singleton
     ∃ (U : X.affineOpens), p ∈ U.val ∧ U.val ≤ W ∧ ∃ a b : Γ(X, U),
       Ideal.span {a, b} = (Iₚ).ideal U ∧
         IsWeaklyRegular Γ(X, U) [a, b] ∧ IsWeaklyRegular Γ(X, U) [b, a] := by
-  obtain ⟨U, hU, hpU, hUW⟩ := exists_isAffineOpen_mem_and_subset hp
-  let P := (hU.primeIdealOf ⟨p, hpU⟩).asIdeal
-  let _ := X.presheaf.algebra_section_stalk ⟨p, hpU⟩
-  have : IsLocalization.AtPrime (X.presheaf.stalk p) P := hU.isLocalization_stalk ⟨p, hpU⟩
-  have : IsNoetherianRing Γ(X, U) := IsLocallyNoetherian.component_noetherian ⟨U, hU⟩
-  obtain ⟨r, hr, hparams⟩ := Ideal.exists_notMem_span_pair_of_isRegularLocalRing P
-    (X.presheaf.stalk p) hdim
-  let V := X.affineBasicOpen (U := ⟨U, hU⟩) r
-  have := hU.isLocalization_basicOpen r
-  have hpV : p ∈ X.basicOpen r := (X.mem_basicOpen r p hpU).mpr
-    ((IsLocalization.AtPrime.isUnit_to_map_iff (X.presheaf.stalk p) P r).mpr hr)
-  obtain ⟨a, b, hspan, hab, hba⟩ := hparams Γ(X, X.basicOpen r)
-  refine ⟨V, hpV, (X.basicOpen_le r).trans hUW, a, b, hspan.trans ?_, hab, hba⟩
-  have hP : (Iₚ).ideal ⟨U, hU⟩ = P :=
-    vanishingIdeal_closure_singleton_ideal p ⟨U, hU⟩ hpU
-  rw [← (Iₚ).map_ideal_basicOpen ⟨U, hU⟩ r, hP]
+  obtain ⟨U, hpU, s, hs, hreg⟩ :=
+    exists_affineOpen_vanishingIdeal_closure_singleton_and_isWeaklyRegular_cons_succAbove
+      (ξ := p) (m := 1) hdim
+  obtain ⟨r, hrW, hpr⟩ := U.property.exists_basicOpen_le ⟨p, hp⟩ hpU
+  have := U.property.isLocalization_basicOpen r
+  have : Module.Flat Γ(X, U) Γ(X, X.basicOpen r) := IsLocalization.flat _ (Submonoid.powers r)
+  let φ := algebraMap Γ(X, U) Γ(X, X.basicOpen r)
+  refine ⟨X.affineBasicOpen (U := U) r, hpr, hrW, φ (s 0), φ (s 1), ?_,
+    (hreg 0).of_flat (S := Γ(X, X.basicOpen r)),
+    (hreg 1).of_flat (S := Γ(X, X.basicOpen r))⟩
+  rw [← (Iₚ).map_ideal_basicOpen U r]
+  have h : Ideal.ofList (List.ofFn s) = Ideal.span {s 0, s 1} :=
+    congrArg Ideal.span (Set.ext fun _ ↦ by simp)
+  refine Eq.trans ?_ (congrArg (Ideal.map φ) (h.symm.trans hs))
+  rw [Ideal.map_span, Set.image_pair]
   rfl
 
 end AlgebraicGeometry.Scheme.IdealSheafData

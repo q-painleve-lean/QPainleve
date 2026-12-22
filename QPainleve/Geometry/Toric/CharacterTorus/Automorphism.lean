@@ -102,7 +102,7 @@ theorem monomialIso_refl (χ : Multiplicative A →* kˣ) :
     (fun a ↦ by simp) p (monomialAlgEquiv χ (AddEquiv.refl A)).toAlgHom
     (fun a ↦ by simp [p, smul_single]) x (pointsEquiv_symm_apply_val k A χ)
   apply Iso.ext
-  rw [leftTranslation_hom, ← h]
+  rw [leftTranslation_hom, MonObj.mulLeft_def, ← h]
   exact Over.OverMorphism.ext (monomialIso_hom_left χ (AddEquiv.refl A))
 
 /-- The isomorphism is the lattice-induced isomorphism followed by translation at its target. -/

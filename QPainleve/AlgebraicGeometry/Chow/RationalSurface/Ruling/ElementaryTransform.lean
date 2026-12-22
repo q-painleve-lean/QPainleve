@@ -18,7 +18,6 @@ import QPainleve.AlgebraicGeometry.Blowup.Intersection
 import QPainleve.AlgebraicGeometry.Blowup.Projective.Global
 import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Nodality
 import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.RegularCurve
-import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Reduced
 import QPainleve.AlgebraicGeometry.CartierDivisor.Comparison
 import QPainleve.AlgebraicGeometry.Descent.Contraction
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Stalk
@@ -28,7 +27,10 @@ import QPainleve.AlgebraicGeometry.IntersectionNumber.ExceptionalCurve.SmoothPro
 import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus
 import QPainleve.AlgebraicGeometry.Morphisms.Pullback.IsoLocus
 import TauCeti.AlgebraicGeometry.Blowup.Restriction
-import TauCeti.AlgebraicGeometry.Morphisms.Contraction
+import TauCeti.AlgebraicGeometry.Chow.SurfaceIntersection.Fiber.Basic
+import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
+import TauCeti.AlgebraicGeometry.LineBundle.LocalRing
+import TauCeti.AlgebraicGeometry.Morphisms.Contraction.Basic
 import TauCeti.AlgebraicGeometry.IdealSheaf.Comap
 
 /-!
@@ -61,7 +63,7 @@ variable {k : Type u} [Field k]
 open Scheme.IdealSheafData
 
 local notation "S" => Spec (CommRingCat.of k)
-local notation "K[" Y "]" => LineBundleClass.mk (QPainleve.canonicalBundle k Y 2)
+local notation "K[" Y "]" => LineBundleClass.mk (Scheme.canonicalBundle k Y 2)
 local notation "J[" x "]" => Scheme.Hom.ker (Scheme.fromSpecResidueField _ x)
 local notation "I[" p "]" => vanishingIdeal (Closeds.mk (closure ({p} : Set X)) isClosed_closure)
 local notation "π[" p "]" => blowupToBase (I[p])
@@ -88,32 +90,20 @@ private theorem exists_iso_strictTransform_fiber
   dsimp only at h
   rwa [Scheme.ker_fromSpecResidueField_eq_vanishingIdeal] at h
 
-omit [C.Over S] in
+omit [C.Over S] [IsIntegral X] [SmoothOfRelativeDimension 2 (X ↘ S)] in
 private theorem fiber_self_intersection
     (f : X ⟶ C) {y : C} (hy : IsClosed ({y} : Set C))
     (hJ : (J[y]).IsEffectiveCartier) (hF : (F[f,y]).IsEffectiveCartier)
     (a : (F[f,y]).subscheme ≅ projectiveLine k) :
     let L := (LineBundleClass.mk hF.toInvertibleSheaf)⁻¹
     Chow.classIntersectionNumber k X L L = 0 := by
-  intro L
-  let j := C.fromSpecResidueField y
-  let : IsClosedImmersion j := isClosed_singleton_iff_isClosedImmersion.mp hy
-  let b := subschemeMap (F[f,y]) (J[y]) f ((J[y]).le_map_comap f) ≫ inv j.toImage
-  have hb : b ≫ j = (F[f,y]).subschemeι ≫ f := by
-    rw [← j.toImage_imageι, Category.assoc, IsIso.inv_hom_id_assoc]
-    exact subschemeMap_subschemeι ..
-  have hd := a.hom.homeomorph.isHomeomorph.topologicalKrullDim_eq.trans
-    (Scheme.IsCurveOver.topologicalKrullDim_eq_one (X := projectiveLine k) k)
-  have hX := topologicalKrullDim_eq_of_smoothOfRelativeDimension (X ↘ S) (n := 2)
-  have : Nonempty (F[f,y]).subscheme := a.hom.homeomorph.nonempty_congr.mpr inferInstance
-  have : IsIntegral (F[f,y]).subscheme := isIntegral_of_isOpenImmersion a.hom
-  rw [Chow.classIntersectionNumber_eq_intersectionNumber_subschemeι k hX.le hF hd]
-  have hL : L = pullback f (LineBundleClass.mk hJ.toInvertibleSheaf)⁻¹ := by
-    rw [pullback_inv, hJ.pullback_mk_toInvertibleSheaf hF]
-  rw [hL, intersectionNumber_pullback]
-  exact intersectionNumber_eq_zero_of_eq_comp k _ b j hb.symm
-    (t := IsLocalRing.closedPoint (C.residueField y))
-    (fun z ↦ specializes_of_eq (Subsingleton.elim z _)) _
+  have : IsClosedImmersion (C.fromSpecResidueField y) :=
+    isClosed_singleton_iff_isClosedImmersion.mp hy
+  have : Subsingleton (LineBundleClass (J[y]).subscheme) :=
+    (pullbackEquiv (asIso (C.fromSpecResidueField y).toImage)).injective.subsingleton
+  exact Chow.classIntersectionNumber_inv_mk_toInvertibleSheaf_comap_self_eq_zero k f hF
+    (a.hom.homeomorph.isHomeomorph.topologicalKrullDim_eq.trans
+      (Scheme.IsCurveOver.topologicalKrullDim_eq_one (X := projectiveLine k) k)).le hJ
 
 omit [C.Over S] [IsIntegral X] [X.IsProjectiveOver k] in
 private theorem fiber_stalkOrder_eq_one
@@ -165,7 +155,7 @@ private theorem strictTransform_fiber_isExceptionalCurveOfFirstKind [IsAlgClosed
   rw [Scheme.ker_fromSpecResidueField_eq_vanishingIdeal] at hs
   obtain ⟨hF', hs⟩ := hs
   have hm := f.fiber_stalkOrder_eq_one hpy hy hF a
-  exact (hF'.isExceptionalCurveOfFirstKind_iff_genus_eq_zero_and_classIntersectionNumber hX.le).mpr
+  exact hF'.isExceptionalCurveOfFirstKind_iff_genus_eq_zero_and_classIntersectionNumber.mpr
     ⟨Scheme.genus_eq_zero_iff_exists_iso_projectiveLine.mpr ⟨d, inferInstance⟩,
       by simpa only [f.fiber_self_intersection hy hJ hF a, hm, ENat.toNat_one,
         Nat.cast_one, one_pow, zero_sub] using hs⟩
@@ -303,7 +293,7 @@ private theorem exists_iso_exceptional_transformed_fiber
   have hF' := hJ.comap_of_isDominant f'
   have hm := f.fiber_stalkOrder_eq_one hpy hy hF a
   have htotal : (F[f',y]).comap g = F₁[p,f,y] ⊓ E[p] := by
-    rw [← comap_comp, hcomp, comap_comp, inf_ker_blowupMap_subschemeι_exceptional]
+    rw [← comap_comp, hcomp, comap_comp, ker_blowupMap_subschemeι_inf_comap_blowupToBase]
     simpa only [hm, ENat.toNat_one, pow_one] using
       (hF.comap_blowupToBase_eq_pow_mul_ker_blowupMap_of_isClosed hp).trans (mul_comm _ _)
   have : IsIntegral (E[p]).subscheme := isIntegral_exceptional_blowup_closed_point hd hp
@@ -314,7 +304,8 @@ private theorem exists_iso_exceptional_transformed_fiber
   have : IsRegular Y := IsRegular.of_smooth (Y ↘ S)
   have hdimY := topologicalKrullDim_eq_of_smoothOfRelativeDimension (Y ↘ S) (n := 2)
   have hImg : ((E[p]).map g).IsEffectiveCartier :=
-    ((E[p]).subschemeι ≫ g).isEffectiveCartier_ker_of_isRegular_of_dim_eq_two k hdimY hEdim
+    ((E[p]).subschemeι ≫ g).isEffectiveCartier_ker_of_topologicalKrullDim_eq k (n := 1)
+      (mod_cast hdimY) (mod_cast hEdim)
   have : IsIntegral B[p] := isIntegral_blowup_closed_point (X ↘ S) hp
   have hEq : (E[p]).map g = F[f',y] := by
     refine le_antisymm ?_ ((le_map_iff_comap_le).mpr (htotal.trans_le inf_le_right))

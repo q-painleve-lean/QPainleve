@@ -35,31 +35,30 @@ variable {N N' : Type u} {V V' : Type*} [AddCommGroup N] [AddCommGroup N']
   [AddCommGroup V] [AddCommGroup V'] [Module ℝ V] [Module ℝ V']
   {i : N →+ V} {i' : N' →+ V'} {Φ : Fan i} {Ψ : Fan i'} (e : FanEquiv Φ Ψ)
   [hΦ₀ : Nonempty Φ.cones] [hΨ₀ : Nonempty Ψ.cones]
-  (hΦ : Φ.IsRegular) (hΨ : Ψ.IsRegular)
 
 local notation "S" => Spec (CommRingCat.of K)
 local notation "C[" Φ "]" =>
-  Scheme.IdealSheafData.subscheme (Fan.toricBoundaryIdeal K Φ inferInstance)
+  Scheme.IdealSheafData.subscheme (Fan.boundaryIdealSheaf Φ K)
 local notation "g" => e.boundaryIso K hΦ₀ hΨ₀
 
-variable [PrestableFamily ((Φ.toricBoundaryIdeal K hΦ₀).subscheme ↘ Spec (.of K))]
-  [PrestableFamily ((Ψ.toricBoundaryIdeal K hΨ₀).subscheme ↘ Spec (.of K))]
+variable [PrestableFamily ((Φ.boundaryIdealSheaf K).subscheme ↘ Spec (.of K))]
+  [PrestableFamily ((Ψ.boundaryIdealSheaf K).subscheme ↘ Spec (.of K))]
   {m : ℕ} [NeZero m] {ι ι' : Type*}
-  {p : ι → ((Φ.toricBoundaryIdeal K hΦ₀).subscheme ↘ Spec (.of K)).smoothLocus}
-  {q : ι' → ((Ψ.toricBoundaryIdeal K hΨ₀).subscheme ↘ Spec (.of K)).smoothLocus}
-  (A : NodalCycleNumbering (k := K) (X := (Φ.toricBoundaryIdeal K hΦ₀).subscheme) p m)
-  (B : NodalCycleNumbering (k := K) (X := (Ψ.toricBoundaryIdeal K hΨ₀).subscheme) q m)
+  {p : ι → ((Φ.boundaryIdealSheaf K).subscheme ↘ Spec (.of K)).smoothLocus}
+  {q : ι' → ((Ψ.boundaryIdealSheaf K).subscheme ↘ Spec (.of K)).smoothLocus}
+  (A : NodalCycleNumbering (k := K) (X := (Φ.boundaryIdealSheaf K).subscheme) p m)
+  (B : NodalCycleNumbering (k := K) (X := (Ψ.boundaryIdealSheaf K).subscheme) q m)
   {u : ZMod m ≃ Φ.Ray} {v : ZMod m ≃ Ψ.Ray}
-  (hu : ∀ j, A.component j = Φ.boundaryNormalizationComponentEquiv K hΦ (u j))
-  (hv : ∀ j, B.component j = Ψ.boundaryNormalizationComponentEquiv K hΨ (v j))
+  (hu : ∀ j, A.component j = Φ.boundaryNormalizationComponentEquiv K (u j))
+  (hv : ∀ j, B.component j = Ψ.boundaryNormalizationComponentEquiv K (v j))
 
 include hu hv in
 /-- The component permutation of the toric boundary isomorphism is its map on rays. -/
 theorem boundaryIso_cycleVertexPerm (j : ZMod m) :
     v (cycleVertexPerm ((g).boundaryCycleAction A B) j) = e.rayEquiv (u j) := by
   have h := (g).component_boundaryCycleAction A B j
-  rw [hu, hv, e.image_singularLocusBlowupIso_boundaryNormalizationComponent K hΦ hΨ] at h
-  exact (Ψ.boundaryNormalizationComponentEquiv K hΨ).injective (Subtype.ext h)
+  rw [hu, hv, e.image_singularLocusBlowupIso_boundaryNormalizationComponent K] at h
+  exact (Ψ.boundaryNormalizationComponentEquiv K).injective (Subtype.ext h)
 
 variable (b : Basis (Fin 2) ℤ N) (b' : Basis (Fin 2) ℤ N')
   (hpos : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1)
@@ -75,7 +74,7 @@ theorem cycleOrientationSign_boundaryIso :
     cycleOrientationSign ((g).boundaryCycleAction A B) = if swap then -1 else 1 := by
   let z := A.node 0
   have h := ((g).branchOrder_boundaryCycleAction A B z 0).symm.trans
-    (e.branchSchemeIso_branchOrderOfDualGraph K hΦ hΨ A.endpoint_eq B.endpoint_eq
+    (e.branchSchemeIso_branchOrderOfDualGraph K A.endpoint_eq B.endpoint_eq
       (by simpa only [NodalCycleNumbering.component_apply] using hu)
       (by simpa only [NodalCycleNumbering.component_apply] using hv) b b' hpos hpos' swap hdet z 0)
   have he := ((C[Ψ]).branchOrderOfDualGraph q B.order
@@ -93,9 +92,9 @@ theorem boundaryIso_boundaryCycleAction :
     let j := v.symm (e.rayEquiv (u 0))
     (g).boundaryCycleAction A B = if swap then sr (-j) else r j := by
   intro j
-  have hsign := e.cycleOrientationSign_boundaryIso K hΦ hΨ A B hu hv b b' hpos hpos' swap hdet
+  have hsign := e.cycleOrientationSign_boundaryIso K A B hu hv b b' hpos hpos' swap hdet
   have hzero : cycleVertexPerm ((g).boundaryCycleAction A B) 0 = j :=
-    v.eq_symm_apply.mpr (e.boundaryIso_cycleVertexPerm K hΦ hΨ A B hu hv 0)
+    v.eq_symm_apply.mpr (e.boundaryIso_cycleVertexPerm K A B hu hv 0)
   cases swap with
   | false => exact (eq_r_iff_cycleVertexPerm_zero_eq hsign).mpr hzero
   | true =>
@@ -122,7 +121,7 @@ theorem cycleVertexPerm_eq_iff_of_boundaryIso_descends
     cycleVertexPerm (d.boundaryCycleAction D E) j = l ↔
       f' (B.componentGenericPoint (v.symm (e.rayEquiv (u a)))) = E.componentGenericPoint l := by
   have hvertex : v.symm (e.rayEquiv (u a)) = cycleVertexPerm ((g).boundaryCycleAction A B) a :=
-    (v.eq_symm_apply.mpr (e.boundaryIso_cycleVertexPerm K hΦ hΨ A B hu hv a)).symm
+    (v.eq_symm_apply.mpr (e.boundaryIso_cycleVertexPerm K A B hu hv a)).symm
   have hpoint := congrArg (fun t : C[Φ] ⟶ Y ↦ t (A.componentGenericPoint a)) h.w
   simp only [Scheme.Hom.comp_apply, ha, (g).apply_componentGenericPoint A B,
     d.apply_componentGenericPoint D E] at hpoint
@@ -142,6 +141,6 @@ theorem cycleOrientationSign_of_boundaryIso_descends
     (h : CommSq (g).hom f f' d.hom) :
     cycleOrientationSign (d.boundaryCycleAction D E) = if swap then -1 else 1 :=
   (d.cycleOrientationSign_eq_of_orientedCycleSubdivisions D E A B g hf hf' h).trans
-    (e.cycleOrientationSign_boundaryIso K hΦ hΨ A B hu hv b b' hpos hpos' swap hdet)
+    (e.cycleOrientationSign_boundaryIso K A B hu hv b b' hpos hpos' swap hdet)
 
 end TauCeti.Toric.FanEquiv

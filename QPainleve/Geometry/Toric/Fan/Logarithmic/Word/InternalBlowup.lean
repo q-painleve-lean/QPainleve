@@ -36,7 +36,7 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "c₀" => fun j : Fin m ↦ c (ofAdd (Pi.single j 1))
-local notation "M" => internalBlowupTower k₀ (h₀ := hc.nonempty_cones) b r c₀
+local notation "M" => internalBlowupTower k₀ b r c₀
 local notation "π" => toBase (WithBoundary.toTower (Sigma.snd M))
 
 open LogarithmicProjection

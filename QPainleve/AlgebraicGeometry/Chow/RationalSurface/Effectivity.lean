@@ -81,7 +81,7 @@ private theorem plane_degree_nonneg_of_nef_marking {W : Scheme.{u}} {n : ℕ}
     (ha : IsNef k (U.toBase ≫ (P ↘ S)) (U.picardHom (a, b)).toMul) :
     0 ≤ degree a := by
   let : W.Over S := ⟨U.toBase ≫ (P ↘ S)⟩
-  have : W.IsProjectiveOver k := U.isProjectiveOver k
+  have : W.IsProjectiveOver k := U.isProjectiveOver k (h := ⟨rfl⟩)
   have : IsIntegral W := hU.isIntegral (P ↘ S)
   have : SmoothOfRelativeDimension 2 (W ↘ S) := hU.smoothOfRelativeDimension (P ↘ S)
   have (w : W) : UniqueFactorizationMonoid (W.presheaf.stalk w) :=
@@ -92,13 +92,12 @@ private theorem plane_degree_nonneg_of_nef_marking {W : Scheme.{u}} {n : ℕ}
     isAmple_twistingSheaf k (Fin 3 → k) Nat.one_pos
   obtain ⟨r, hr, I, hI, -, hc⟩ := hample.exists_effectiveCartier_pow_ne_top (P ↘ S)
     (hP.symm ▸ (by decide : (0 : WithBot ℕ∞) < 2))
-  have htotal := hU.isEffectiveCartier_totalTransform
-    ((P ↘ S).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero) hI
+  have htotal := U.isEffectiveCartier_comap_toBase hI
   have h := Chow.classIntersectionNumber_nonneg_of_isNef_of_isEffectiveCartier k hW ha htotal
   rw [← hI.pullback_mk_toInvertibleSheaf htotal, ← pullback_inv, hc] at h
   have he := classIntersectionNumber_picardMarking k hU (a, b)
     (Additive.ofMul ((LineBundleClass.mk (O[1])) ^ r), 0)
-  simp only [picardMarking_apply, picardHom_apply_zero, toMul_ofMul, Pi.zero_apply,
+  simp only [picardMarking_apply, picardHom_apply_zero_right, toMul_ofMul, Pi.zero_apply,
     mul_zero, Finset.sum_const_zero, sub_zero] at he
   rw [Chow.classIntersectionNumber_projectivePlane (k := k) (V := Fin 3 → k) (by simp)] at he
   rw [he] at h
@@ -139,7 +138,7 @@ private theorem plane_degree_pos_of_positive_square {n : ℕ} {W : Scheme.{u}}
   let : W.Over S := ⟨U.toBase ≫ P ↘ S⟩
   let : g.IsOver S := ⟨hg⟩
   let : U.toBase.IsOver S := ⟨rfl⟩
-  let : W.IsProjectiveOver k := U.isProjectiveOver k
+  let : W.IsProjectiveOver k := U.isProjectiveOver k (h := ⟨rfl⟩)
   let : IsIntegral W := hU.isIntegral (P ↘ S)
   let : SmoothOfRelativeDimension 2 (W ↘ S) := hU.smoothOfRelativeDimension (P ↘ S)
   have : IsNoetherian P := isNoetherian_of_finiteType (P ↘ S)
@@ -170,7 +169,7 @@ private theorem plane_degree_pos_of_positive_square {n : ℕ} {W : Scheme.{u}}
     (by rwa [hpull]) (by rw [hplane]; exact Int.zero_lt_one)
     (by rwa [hpull])).mp (by rwa [hpull])
   have hform := classIntersectionNumber_picardMarking k hU (Additive.ofMul H, 0) b
-  simp only [picardMarking_apply, picardHom_apply_zero, hb, toMul_ofMul,
+  simp only [picardMarking_apply, picardHom_apply_zero_right, hb, toMul_ofMul,
     Pi.zero_apply, zero_mul, Finset.sum_const_zero, sub_zero] at hform
   rw [Chow.classIntersectionNumber_projectivePlane (V := Fin 3 → k) (by simp),
     hdegree, one_mul] at hform
@@ -187,8 +186,10 @@ theorem subsingleton_cohomology_two_of_isNef_of_isRationalOver (L : InvertibleSh
     X.exists_common_pointBlowup_resolution_projectivePlane k
   let : V.Over S := ⟨T.toBase ≫ X ↘ S⟩
   let : W.Over S := ⟨U.toBase ≫ P ↘ S⟩
-  have : V.IsProjectiveOver k := T.isProjectiveOver k
-  have : W.IsProjectiveOver k := U.isProjectiveOver k
+  have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian (X ↘ S)
+  have : IsLocallyNoetherian P := LocallyOfFiniteType.isLocallyNoetherian (P ↘ S)
+  have : V.IsProjectiveOver k := T.isProjectiveOver k (h := ⟨rfl⟩)
+  have : W.IsProjectiveOver k := U.isProjectiveOver k (h := ⟨rfl⟩)
   have : T.toBase.IsOver S := ⟨rfl⟩
   have : e.hom.IsOver S := ⟨he⟩
   let M := (InvertibleSheaf.pullback T.toBase).obj L
@@ -261,7 +262,7 @@ private theorem eventually_pos_eulerCharBelow_pow_of_self_pos
     ∀ᶠ n : ℕ in atTop, 0 < n ∧ 0 < eulerCharBelow k (a ^ n) 3 := by
   let B := Chow.classIntersectionForm k hX.le
   let x := Additive.ofMul a
-  let K := Additive.ofMul (mk (canonicalBundle k X 2))
+  let K := Additive.ofMul (mk (Scheme.canonicalBundle k X 2))
   filter_upwards [eventually_ge_atTop ((B x K).toNat + 1)] with n hn
   have hn₀ : 0 < n := by omega
   have hs : 0 < B x x := by
@@ -347,7 +348,7 @@ theorem eventually_exists_effectiveCartier_pow_of_positive_cone
 negative intersection with its canonical complement. -/
 theorem exists_effectiveCartier_of_eulerCharBelow_pos_of_intersection_canonical_mul_inv_neg
     {a h : LineBundleClass X} (hχ : 0 < eulerCharBelow k a 3) (hh : h.IsNef k (X ↘ S))
-    (hneg : Chow.classIntersectionNumber k X h (mk (canonicalBundle k X 2) * a⁻¹) < 0) :
+    (hneg : Chow.classIntersectionNumber k X h (mk (Scheme.canonicalBundle k X 2) * a⁻¹) < 0) :
     ∃ (I : X.IdealSheafData) (hI : I.IsEffectiveCartier), (mk hI.toInvertibleSheaf)⁻¹ = a := by
   have : Smooth (X ↘ S) := SmoothOfRelativeDimension.smooth 2 _
   have : IsIntegral X := rational.isIntegral_of_smooth
@@ -370,7 +371,7 @@ variable {X} [IsIntegral X]
 
 local notation "f" => X ↘ S
 local notation "Pic" => Additive (LineBundleClass X)
-local notation "K" => Additive.ofMul (LineBundleClass.mk (canonicalBundle k X 2))
+local notation "K" => Additive.ofMul (LineBundleClass.mk (Scheme.canonicalBundle k X 2))
 local notation "E" => X.effectiveClasses
 local notation "B" => intersectionBilinForm k X
 local notation "dim₂" => topologicalKrullDim_eq_of_smoothOfRelativeDimension f (n := 2)
@@ -434,8 +435,6 @@ private theorem exists_positive_class_of_canonical_square_neg {h : Pic}
     omega
   · simp only [y, add_right, smul_right]
     exact add_pos_of_pos_of_nonneg (mul_pos (by omega) hhx) hd₀
-
-variable [IsNoetherian X]
 
 include rational in
 /-- A smooth projective rational surface of nonpositive canonical square has an effective

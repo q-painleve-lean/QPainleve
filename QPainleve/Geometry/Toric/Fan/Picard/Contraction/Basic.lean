@@ -37,9 +37,9 @@ variable (k : Type u) [Field k] [PerfectField k] {N : Type u} {V : Type*}
   (hm : ∀ j, m j (s j).primitiveGenerator = 0) (hprim : ∀ j, Function.Surjective (m j))
   (c : Fin n → kˣ)
 
-local notation "Dtor" => Φ.toricBoundaryIdeal k h₀
+local notation "Dtor" => Φ.boundaryIdealSheaf k
 
-variable (J : Fin n → {K : (Φ.toricBoundaryIdeal k h₀).subscheme.IdealSheafData //
+variable (J : Fin n → {K : (Φ.boundaryIdealSheaf k).subscheme.IdealSheafData //
     K.IsEffectiveCartier})
   (hJ : ∀ j, (J j).val = ((s j).binomialCenterOnBoundary k hdim (hm j) (hprim j) (c j)).ker)
 
@@ -47,7 +47,7 @@ local notation "model" => alongBoundary (subschemeι Dtor) J
 local notation "U" => WithBoundary.toTower (Sigma.snd model)
 local notation "hU" => isClosedPointTower_alongBoundary_binomialCenters k hdim s m hm hprim c J hJ
 local notation "Dint" => Scheme.Hom.ker (WithBoundary.boundaryι (Sigma.snd model))
-local notation "strictIdeal" ρ:arg => strictTransform (Φ.rayDivisorIdeal k hΦ ρ) U
+local notation "strictIdeal" ρ:arg => strictTransform (Φ.rayIdealSheaf k ρ) U
 local notation "S" => Spec (CommRingCat.of k)
 local notation "fZ" => (Φ.finiteFanScheme k ↘ S)
 
@@ -66,7 +66,7 @@ theorem markedExceptionalSpan_eq_span_contractedRays
     (hD : (D.comap (e.hom ≫ T.toBase)).support = (Dint).support) :
     let : SmoothOfRelativeDimension 2 fZ :=
       (Φ.finiteFanScheme_over k).symm ▸
-        (hdim ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k hΦ)
+        (hdim ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k)
     let p : (model).1 ⟶ X := e.hom ≫ T.toBase
     let V : (model).1.Opens := p ⁻¹ᵁ T.toBase.isoLocus
     let R := {ρ : Φ.Ray | Disjoint ((strictIdeal ρ).support : Set (model).1) V}
@@ -87,11 +87,12 @@ theorem markedExceptionalSpan_eq_span_contractedRays
   rw [markedExceptionalSpan_eq_comap_primeDivisorSpanCompl k hT.isClosedPointTower hU e,
     primeDivisorSpanCompl_eq_span_strictRayBoundaryClass k hΦ hdim s m hm hprim c J hJ V hV]
   have hmap : (Submodule.span ℤ ((fun ρ ↦ markedBoundaryMap k hΦ s (Pi.single ρ 1)) '' R)).map
-      (U).picardHom =
+      (U).picardHom.toIntLinearMap =
         Submodule.span ℤ (strictRayBoundaryClass k hΦ hdim U hU '' R) := by
     rw [Submodule.map_span, Set.image_image]
     exact congrArg (Submodule.span ℤ) (Set.image_congr fun ρ _ ↦
       picardHom_markedBoundaryMap_single k hΦ hdim s m hm hprim c J hJ hU ρ)
-  rw [← hmap, Submodule.comap_map_eq_of_injective ((hU).bijective_picardHom fZ).injective]
+  rw [← hmap, Submodule.comap_map_eq_of_injective
+    (f := (U).picardHom.toIntLinearMap) ((hU).bijective_picardHom fZ).injective]
 
 end TauCeti.Toric.Fan

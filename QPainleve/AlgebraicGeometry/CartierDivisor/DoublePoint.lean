@@ -35,11 +35,11 @@ variable {k : Type u} [Field k] {X : Scheme.{u}} [X.Over (Spec (.of k))]
 
 /-- If the section space has larger dimension than the first infinitesimal
 neighbourhood of a point, a nonzero section vanishes to order at least two there. -/
-theorem exists_two_le_stalkOrder_zeroIdeal_of_finrank_lt (L : InvertibleSheaf X) (x : X)
+theorem exists_two_le_stalkOrder_zeroIdealSheaf_of_finrank_lt (L : InvertibleSheaf X) (x : X)
     [Module.Finite k (X.presheaf.stalk x ⧸ IsLocalRing.maximalIdeal (X.presheaf.stalk x) ^ 2)]
     (h : Module.finrank k (X.presheaf.stalk x ⧸ IsLocalRing.maximalIdeal (X.presheaf.stalk x) ^ 2) <
       Module.finrank k Γ(L.obj, ⊤)) :
-    ∃ s : Γ(L.obj, ⊤), s ≠ 0 ∧ 2 ≤ (L.zeroIdeal s).stalkOrder x := by
+    ∃ s : Γ(L.obj, ⊤), s ≠ 0 ∧ 2 ≤ (L.zeroIdealSheaf s).stalkOrder x := by
   obtain ⟨V, hV, hxV, -⟩ := exists_isAffineOpen_mem_and_subset (Opens.mem_top x)
   obtain ⟨b, hb⟩ := L.obj.exists_mem_nonvanishingLocus_of_isAffineOpen hV hxV
   obtain ⟨U, hU, hxU, hle⟩ := exists_isAffineOpen_mem_and_subset hb
@@ -76,9 +76,9 @@ theorem exists_two_le_stalkOrder_zeroIdeal_of_finrank_lt (L : InvertibleSheaf X)
   have hq_apply : q s = Ideal.Quotient.mk (m ^ 2)
       ((X.presheaf.germ U x hxU).hom
         ((L.obj.sectionFrame a ha).symm (L.obj.presheaf.map U.leTop.op s))) := rfl
-  refine ⟨s, hs, ((L.zeroIdeal s).natCast_le_stalkOrder_iff x 2).mpr ?_⟩
-  rw [(L.zeroIdeal s).stalkIdeal_eq_map ⟨U, hU⟩ x hxU,
-    L.zeroIdeal_ideal_eq_span_singleton s ⟨U, hU⟩ a ha, Ideal.map_span,
+  refine ⟨s, hs, ((L.zeroIdealSheaf s).natCast_le_stalkOrder_iff x 2).mpr ?_⟩
+  rw [(L.zeroIdealSheaf s).stalkIdeal_eq_map ⟨U, hU⟩ x hxU,
+    L.zeroIdealSheaf_ideal_eq_span_singleton s ⟨U, hU⟩ a ha, Ideal.map_span,
     Set.image_singleton, Ideal.span_singleton_le_iff_mem]
   rw [hq_apply, sectionFrame_symm_apply] at hqs
   exact Ideal.Quotient.eq_zero_iff_mem.mp hqs

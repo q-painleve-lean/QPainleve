@@ -10,6 +10,7 @@ public import QPainleve.Geometry.Toric.Fan.Logarithmic.Word.Path
 
 import QPainleve.Geometry.Toric.Fan.Logarithmic.Evaluation
 import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Modification
+import TauCeti.AlgebraicGeometry.Morphisms.Modification.Lift
 
 /-!
 # Cluster words between specified ordered toric models
@@ -80,10 +81,10 @@ private theorem compare_relabel {U T : OrderedToricModel B m}
           ((F.toFanHom.finiteFanSchemeHom k₀) ≫ (Φ.torusTranslationIso k₀ 1).hom).toRationalMap =
             T.hom.toRationalMap := by
         rw [Scheme.RationalMap.comp_toRationalMap, Scheme.Hom.toRationalMap_compHom, hf]
-      obtain ⟨hm, hx⟩ := F.comp_xEvaluation_of_resolved_toric_iso k₀ hΦ b b r s σ
+      obtain ⟨hm, hx⟩ := F.comp_xEvaluation_of_resolved_toric_iso k₀ b b r s σ
         (centerCharacter c) (centerCharacter d) 1 hray hdet (fun j ↦ by
           rw [← hray j]
-          apply (F.comap_internalCenter_toricIso_eq_iff k₀ b b hdet hΦ (r (σ j)) 1 _ _).mpr
+          apply (F.comap_internalCenter_toricIso_eq_iff k₀ b b hdet (r (σ j)) 1 _ _).mpr
           simpa [centerCharacter, Finsupp.linearEquivFunOnFinite_symm_single] using
             congrArg Prod.snd (hσ j)) U.hom T.hom hcomp U.exchangeMatrix U.exchangeMatrix_matrix
       refine ⟨SkewExchangeMatrix.ext (T.exchangeMatrix_matrix.trans hm.symm), ?_, ?_⟩
@@ -126,7 +127,7 @@ theorem exists_relabel (U T : OrderedToricModel B m) (hb : T.basis = U.basis) :
       have hN := (Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)
       let : IsModification π[J] := J.isModification_finiteFanSchemeHom k₀
         B.isRegular hΦ B.isComplete.nonempty_cones hN
-      have hh : T.hom = U.hom := π[J].eq_of_comp_eq_of_isModification
+      have hh : T.hom = U.hom := IsModification.hom_ext π[J]
         (T.hom_comp_subdivision.trans U.hom_comp_subdivision.symm)
       have href : T.refinedProjection = U.refinedProjection :=
         LogarithmicProjection.ext rfl (heq_of_eq hh)

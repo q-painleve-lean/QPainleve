@@ -32,8 +32,8 @@ variable {k₀ : Type} [Field k₀] [IsAlgClosed k₀]
 
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "Xtor[" r "]" => Spec (CommRingCat.of (LaurentRing k₀ (Fin r)))
-local notation "Dtor[" k "," Φ "," h "]" =>
-  Scheme.IdealSheafData.subscheme (Fan.toricBoundaryIdeal k Φ h)
+local notation "Dtor[" k "," Φ "]" =>
+  Scheme.IdealSheafData.subscheme (Fan.boundaryIdealSheaf Φ k)
 local notation "Pic[" Φ "," r "]" =>
   Additive (LineBundleClass (Fan.finiteFanScheme k₀ Φ)) × (Fin r → ℤ)
 local notation "D[" P "]" => Scheme.Hom.ker (Over.Hom.left (Arrow.hom (MarkedSurface.pair P)))
@@ -47,8 +47,8 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {B : LinearMap.BilinForm ℤ L}
   {M : MarkedSurface k₀ n B (Spec (.of (LaurentRing k₀ (Fin r))))}
   {b : Module.Basis (Fin 2) ℤ N} {s : Fin r → Φ.Ray} {hΦ : Φ.IsRegular}
-  [PrestableFamily (Dtor[k₀,Φ,hΦ₀] ↘ Spec (.of k₀))]
-  {α : Type*} {a : α → (Dtor[k₀,Φ,hΦ₀] ↘ Spec (.of k₀)).smoothLocus}
+  [PrestableFamily (Dtor[k₀,Φ] ↘ Spec (.of k₀))]
+  {α : Type*} {a : α → (Dtor[k₀,Φ] ↘ Spec (.of k₀)).smoothLocus}
   {T : Scheme.NodalCycleNumbering a m} {o : ZMod m}
   {μ : L →ₗ[ℤ] Additive (LineBundleClass (Φ.finiteFanScheme k₀)) × (Fin r → ℤ)}
   {c : Multiplicative (Fin r → ℤ) →* k₀ˣ}
@@ -88,7 +88,7 @@ when its generic point maps to that contracted component's generic point. -/
 theorem numberedBoundaryRays_eq_iff (hM : D[M].IsEffectiveCartier) (j : ZMod n) (k : ZMod m) :
     letI : PrestableFamily (M.boundary ↘ S) := M.prestable
     p.numberedBoundaryRays hM j =
-        (Φ.boundaryNormalizationComponentEquiv k₀ hΦ).symm (T.component k) ↔
+        (Φ.boundaryNormalizationComponentEquiv k₀).symm (T.component k) ↔
       p.boundaryMap (T.componentGenericPoint k) = M.cycle.componentGenericPoint j := by
   let : PrestableFamily (M.boundary ↘ S) := M.prestable
   let : IsClosedImmersion M.pair.hom.left := M.closedImmersion
@@ -104,7 +104,7 @@ independently of the center parameters. -/
 @[simp]
 theorem numberedBoundaryRays_zero (hM : D[M].IsEffectiveCartier) :
     p.numberedBoundaryRays hM 0 =
-      (Φ.boundaryNormalizationComponentEquiv k₀ hΦ).symm (T.component o) :=
+      (Φ.boundaryNormalizationComponentEquiv k₀).symm (T.component o) :=
   (p.numberedBoundaryRays_eq_iff hM 0 o).mpr p.component_zero
 
 /-- The orders of the independent X coordinates along the numbered boundary
@@ -124,7 +124,7 @@ theorem numberedBoundaryOrders_apply (hM : D[M].IsEffectiveCartier) (j : Fin n) 
 theorem numberedBoundaryOrders_zero (hM : D[M].IsEffectiveCartier) :
     p.numberedBoundaryOrders hM 0 =
       Fan.rayBoundaryOrders b s
-        ((Φ.boundaryNormalizationComponentEquiv k₀ hΦ).symm (T.component o)) := by
+        ((Φ.boundaryNormalizationComponentEquiv k₀).symm (T.component o)) := by
   have hz : (ZMod.finEquiv n).toEquiv 0 = 0 := (ZMod.finEquiv n).map_zero
   simp only [numberedBoundaryOrders_apply, hz, numberedBoundaryRays_zero]
 
@@ -144,8 +144,8 @@ variable {N' V' : Type} [AddCommGroup N'] [AddCommGroup V'] [Module ℝ V']
   {B' : LinearMap.BilinForm ℤ L'}
   {M' : MarkedSurface k₀ n B' (Spec (.of (LaurentRing k₀ (Fin r))))}
   {b' : Module.Basis (Fin 2) ℤ N'} {s' : Fin r → Ψ.Ray} {hΨ : Ψ.IsRegular}
-  [PrestableFamily (Dtor[k₀,Ψ,hΨ₀] ↘ Spec (.of k₀))]
-  {α' : Type*} {a' : α' → (Dtor[k₀,Ψ,hΨ₀] ↘ Spec (.of k₀)).smoothLocus}
+  [PrestableFamily (Dtor[k₀,Ψ] ↘ Spec (.of k₀))]
+  {α' : Type*} {a' : α' → (Dtor[k₀,Ψ] ↘ Spec (.of k₀)).smoothLocus}
   {T' : Scheme.NodalCycleNumbering a' m'} {o' : ZMod m'}
   {μ' : L' →ₗ[ℤ] Additive (LineBundleClass (Ψ.finiteFanScheme k₀)) × (Fin r → ℤ)}
   {c' : Multiplicative (Fin r → ℤ) →* k₀ˣ}
@@ -226,7 +226,7 @@ theorem boundaryRayOfOrders_eq_some_boundaryPerm
     Fan.boundaryRayOfOrders b' s'
       ((ZMod.finEquiv n).toEquiv.toEmbedding.trans (p₁.numberedBoundaryRays h₁))
       (trop[w] (Fan.rayBoundaryOrders b s
-        ((Φ.boundaryNormalizationComponentEquiv k₀ hΦ).symm (T.component o)))) =
+        ((Φ.boundaryNormalizationComponentEquiv k₀).symm (T.component o)))) =
       some ((ZMod.finEquiv n).toEquiv.symm (R.boundaryPerm 0)) := by
   have h := (R.fiber x).boundaryRayOfOrders_eq_some_cycleVertexPerm
     (p := p₀) (q := p₁) h₀ h₁ hcΦ hE hindex 0

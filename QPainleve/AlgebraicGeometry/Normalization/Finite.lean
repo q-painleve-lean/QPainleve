@@ -8,8 +8,6 @@ module
 public import Mathlib.AlgebraicGeometry.Morphisms.QuasiFinite
 public import TauCeti.AlgebraicGeometry.Morphisms.Dominant
 public import TauCeti.AlgebraicGeometry.Normalization.Finite
-import TauCeti.AlgebraicGeometry.Morphisms.FiniteType.Basic
-import TauCeti.RingTheory.UniversallyJapanese
 
 /-!
 # Finiteness of normalization
@@ -30,22 +28,6 @@ open CategoryTheory TauCeti TauCeti.AlgebraicGeometry TopologicalSpace
 universe u
 
 namespace AlgebraicGeometry.Scheme.Hom
-
-/-- Normalization in the function field of an integral scheme locally of finite type over a
-field is finite. -/
-theorem isFinite_fromNormalization_fromSpecStalk_genericPoint_of_locallyOfFiniteType
-    {k : Type u} [Field k] {Y : Scheme.{u}} [IsIntegral Y]
-    (p : Y ⟶ Spec (.of k)) [LocallyOfFiniteType p] :
-    IsFinite (Y.fromSpecStalk (genericPoint Y)).fromNormalization := by
-  apply isFinite_fromNormalization_fromSpecStalk_genericPoint_iff.mpr
-  intro U hU hne
-  let : Nonempty U := hne
-  let : Algebra k Γ(Y, U) :=
-    (((p.appLE ⊤ U le_top).hom).comp (Scheme.ΓSpecIso (.of k)).inv.hom).toAlgebra
-  have : Algebra.FiniteType k Γ(Y, U) := p.finiteType_ΓSpecIso_inv_comp_appLE hU
-  let : TauCeti.Ring.IsJapanese Γ(Y, U) :=
-    TauCeti.Ring.IsUniversallyJapanese.isJapanese k _
-  infer_instance
 
 section
 

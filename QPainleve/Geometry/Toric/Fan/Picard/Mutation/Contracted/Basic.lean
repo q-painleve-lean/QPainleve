@@ -12,7 +12,6 @@ public import QPainleve.Geometry.Toric.Fan.Picard.Mutation.Descent
 public import QPainleve.Geometry.Toric.Fan.Picard.Mutation.Ordered
 public import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
 
-
 /-!
 # The marked elementary transformation on contracted toric pairs
 
@@ -59,8 +58,8 @@ local notation "ε" => chargeExchangeMatrix b.detDualEquiv.toLinearMap (rayCharg
 local notation "χ′" => MonoidHom.comp χ (AddMonoidHom.toMultiplicative
   (AddEquiv.toAddMonoidHom (LinearEquiv.toAddEquiv (chargeMutationEquiv ε k))))
 local notation "d′" => center χ′
-local notation "A" => internalBlowupTower k₀ (h₀ := hΦ₀) b s (d)
-local notation "B" => internalBlowupTower k₀ (h₀ := hΨ₀) b (t) (d′)
+local notation "A" => internalBlowupTower k₀ b s (d)
+local notation "B" => internalBlowupTower k₀ b (t) (d′)
 local notation "πA" => toBase (WithBoundary.toTower (Sigma.snd A))
 local notation "πB" => toBase (WithBoundary.toTower (Sigma.snd B))
 local notation "ιA" => WithBoundary.boundaryι (Sigma.snd A)
@@ -68,7 +67,7 @@ local notation "ιB" => WithBoundary.boundaryι (Sigma.snd B)
 local notation "μA" => internalBlowupPicardMarking k₀ (h₀ := hΦ₀) b s (d) hΦ
 local notation "μB" => internalBlowupPicardMarking k₀ (h₀ := hΨ₀) b (t) (d′) (hΨ)
 local notation "I" => mutationPicardEquiv k₀ b s k hOpp hΦ
-local notation "u" => Ray.mutationBoundaryIso b ρ hOpp c hΦ
+local notation "u" => Ray.mutationBoundaryIso b ρ hOpp c
 
 variable {X X' Y Y' : Scheme} [IsIntegral X] [IsIntegral X']
   [X.Over (Spec (.of k₀))] [X'.Over (Spec (.of k₀))]
@@ -137,7 +136,7 @@ theorem exists_iso_ordered_nodal_mutation
   obtain ⟨e, f, hf, he, hover, hmark, -⟩ :=
     exists_iso_ordered_mutation_picard_marking k₀ b hΦ s χ k hOpp hsame hopp
   have hbdy : (ιA) ≫ e.hom = (u).hom ≫ (ιB) :=
-    boundaryι_comp_of_ordered_mutation k₀ b ρ hOpp c s (d) (t) (d′) hΦ hf he
+    boundaryι_comp_of_ordered_mutation k₀ b ρ hOpp c s (d) (t) (d′) hf he
   have hstrict : (ιB).ker.comap e.hom = (ιA).ker := by
     rw [← (ιA).comap_ker_comp_of_isClosedImmersion e.hom, hbdy, Scheme.Hom.ker_comp_of_isIso]
   let e' := a ≪≫ e ≪≫ a'.symm

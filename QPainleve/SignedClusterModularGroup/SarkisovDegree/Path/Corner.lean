@@ -11,6 +11,7 @@ public import QPainleve.Geometry.Toric.Fan.Logarithmic.Factorization
 public import QPainleve.Geometry.Toric.Fan.Ruling.Hirzebruch
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.Corner
 
+import QPainleve.Geometry.Toric.BaseChange.Boundary.RayDivisor
 import QPainleve.AlgebraicGeometry.Blowup.Tower.PlaneResolution
 import QPainleve.Geometry.Toric.Fan.Hirzebruch.CoordinateBoundary
 import QPainleve.Geometry.Toric.Fan.Hirzebruch.Incidence
@@ -48,7 +49,7 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "X[" coeff "," Δ "]" => Fan.finiteFanScheme coeff Δ
 local notation "f[" Δ "]" => (X[k₀,Δ] ↘ S)
-local notation "B[" Δ "," h "]" => Fan.toricBoundaryIdeal k₀ Δ (Fan.IsComplete.nonempty_cones h)
+local notation "B[" Δ "]" => Fan.boundaryIdealSheaf Δ k₀
 local notation "rankTwo(" b ")" => Eq.trans (finrank_eq_card_basis b) (Fintype.card_fin 2)
 local notation "P" => Proj (homogeneousSubmodule k₀ (Fin 3 → k₀))
 local notation "H" => mk (Proj.symmetricAlgebraTwistingBundle k₀ (Fin 3 → k₀) 1)
@@ -61,6 +62,7 @@ local notation "center[" b "," ρ "," c "]" =>
 local notation "coordinates(" U "," hU "," g "," s ")" =>
   LinearEquiv.symm (BlowupTower.picardMarking U hU s) (Additive.ofMul (pullback g H))
 
+omit [IsAlgClosed k₀] in
 private theorem corner_coordinates_of_pullback_eq {Ψ : Fan i} {n : ℕ} {Y Z : Scheme}
     {U : BlowupTower X[k₀,Ψ] (1 + n) Z} [Nonempty Ψ.cones] [SmoothOfRelativeDimension 2 f[Ψ]]
     [IsNoetherian X[k₀,Ψ]] (hU : IsClosedPointTower X[k₀,Ψ] U)
@@ -170,12 +172,12 @@ private theorem retained_orders_of_toric_corner_pivot
   have htail : q (hU.baseCenter (l.natAdd 1)) = f (hT.baseCenter (j.succAbove l)) := by
     simpa only [Fin.addCases_right, Function.comp_apply, f] using hRuling (l.natAdd 1)
   by_cases h : f (hT.baseCenter (j.succAbove l)) = f (hT.baseCenter j)
-  · have hjF : hT.baseCenter j ∈ (Φ.rayDivisorIdeal k₀ hΦ (r 1)).support := by
-      rw [hj, Φ.distinguishedPoint_mem_support_rayBoundaryIdeal_iff k₀ hΦ,
-        (r 1).toCone_le_iff σ, hσ, congrFun hr 1]
+  · have hjF : hT.baseCenter j ∈ (Φ.rayIdealSheaf k₀ (r 1)).support := by
+      rw [hj, Φ.distinguishedPoint_mem_support_rayDivisor_iff k₀ σ (r 1)
+          (IsLocalRing.closedPoint k₀), (r 1).toCone_le_iff σ, hσ, congrFun hr 1]
       exact subset_hull ⟨1, rfl⟩
     have hFiber := Φ.mem_support_rayBoundaryIdeal_hirzebruch_coordinateFiber_iff k₀ b e hΦ r hr 0
-    have hlF : hT.baseCenter (j.succAbove l) ∈ (Φ.rayDivisorIdeal k₀ hΦ (r 1)).support :=
+    have hlF : hT.baseCenter (j.succAbove l) ∈ (Φ.rayIdealSheaf k₀ (r 1)).support :=
       (hFiber _).mpr (h.trans ((hFiber _).mp hjF))
     have hbound : -x.2 (j.succAbove l) + -x.2 j ≤ (C).repr x.1 1 :=
       hT.add_base_orders_le_hirzebruch_fiber_degree k₀ b e hΦ hc r hr g hg 0 hlF hjF hne
@@ -211,7 +213,7 @@ theorem exists_sarkisov_path_of_toric_corner [X[k₀,Φ].IsProjectiveOver k₀]
     (hfirst : ∀ l < j, hT.baseCenter l ≠ hT.baseCenter j) (D : Y.IdealSheafData) :
     let : Nonempty Φ.cones := hc.nonempty_cones
     let : SmoothOfRelativeDimension 2 f[Φ] :=
-      rankTwo(b) ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+      rankTwo(b) ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
     let : IsNoetherian X[k₀,Φ] := isNoetherian_of_finiteType f[Φ]
     let : Y.Over S := ⟨T.toBase ≫ f[Φ]⟩
     let : T.toBase.IsOver S := ⟨rfl⟩
@@ -221,7 +223,7 @@ theorem exists_sarkisov_path_of_toric_corner [X[k₀,Φ].IsProjectiveOver k₀]
     let : IsModification T.toBase := hT.isModification_of_smoothOfRelativeDimension_two f[Φ]
     let x := coordinates(T,hT,g,f[Φ])
     let β := (C).repr x.1 1
-    ∀ hpole : B[Φ,hc].comap T.toBase = D * ramificationIdealSheaf k₀ T.toBase,
+    ∀ hpole : B[Φ].comap T.toBase = D * ramificationIdealSheaf k₀ T.toBase,
     let A : L[D] := ⟨Φ, hΦ, hc, T.toBase, inferInstance, inferInstance, hpole⟩
     ∃ (B : L[D]) (path : Fan.LogarithmicProjection.SarkisovPath A B)
       (d : Basis (Fin 2) ℤ N) (r' : Fin 4 ≃ B.fan.Ray)
@@ -235,11 +237,11 @@ theorem exists_sarkisov_path_of_toric_corner [X[k₀,Φ].IsProjectiveOver k₀]
       (k.inv ≫ g) ≫ (P ↘ S) = U.toBase ≫ f[B.fan] ∧
       Scheme.BirationalOver (k.inv ≫ g) (𝟙 P) ∧
       let : SmoothOfRelativeDimension 2 f[B.fan] :=
-        rankTwo(b) ▸ B.fan.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ B.isRegular
+        rankTwo(b) ▸ B.isRegular.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
       let : IsNoetherian X[k₀,B.fan] := by
         let : Smooth f[B.fan] := SmoothOfRelativeDimension.smooth 2 _
         exact isNoetherian_of_finiteType f[B.fan]
-      B[B.fan,B.isComplete].comap U.toBase =
+      B[B.fan].comap U.toBase =
         D.comap k.inv * hU.ramificationIdealSheafToBase k₀ ∧
       (∃ τ : B.fan.cones, τ.val = hull ℝ {i (d 1), i (-d 0)} ∧
         hU.baseCenter (Fin.castAdd n (0 : Fin 1)) = (B.fan.distinguishedSection (R := k₀) τ) pt) ∧
@@ -249,9 +251,9 @@ theorem exists_sarkisov_path_of_toric_corner [X[k₀,Φ].IsProjectiveOver k₀]
         ∃ c' : k₀ˣ, hU.baseCenter (l.natAdd 1) = center[d,r' 3,c'] ∧
           ((∀ m < j.succAbove l, hT.baseCenter m ≠ hT.baseCenter (j.succAbove l)) →
             ∀ m < l.natAdd 1, hU.baseCenter m ≠ hU.baseCenter (l.natAdd 1))) ∧
-      hU.strictTransformCoefficients (B.fan.rayDivisorIdeal k₀ B.isRegular (r' 0)) =
+      hU.strictTransformCoefficients (B.fan.rayIdealSheaf k₀ (r' 0)) =
         Fin.append (0 : Fin 1 → ℤ)
-          (hT.strictTransformCoefficients (Φ.rayDivisorIdeal k₀ hΦ (r 0)) ∘ j.succAbove) ∧
+          (hT.strictTransformCoefficients (Φ.rayIdealSheaf k₀ (r 0)) ∘ j.succAbove) ∧
       let y := coordinates(U,hU,k.inv ≫ g,f[B.fan])
       let C' := B.fan.hirzebruchPicardBasis k₀ d (e + 1) B.isRegular r' hr'
       let β' := C'.repr y.1 1
@@ -295,7 +297,7 @@ theorem exists_sarkisov_path_of_toric_corner [X[k₀,Φ].IsProjectiveOver k₀]
   let : Nonempty F.cones := hcF.nonempty_cones
   let : Nonempty Ψ.cones := hcΨ.nonempty_cones
   let : SmoothOfRelativeDimension 2 f[Ψ] :=
-    rankTwo(b) ▸ Ψ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΨ
+    rankTwo(b) ▸ hΨ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
   let : IsNoetherian X[k₀,Ψ] := by
     let : Smooth f[Ψ] := SmoothOfRelativeDimension.smooth 2 _
     exact isNoetherian_of_finiteType f[Ψ]
@@ -322,8 +324,8 @@ theorem exists_sarkisov_path_of_toric_corner [X[k₀,Φ].IsProjectiveOver k₀]
   · have hσ₀ : (r 0).toCone ≤ σ := ((r 0).toCone_le_iff σ).mpr (by
       rw [congrFun hr 0, hσ]
       exact subset_hull (Set.mem_range_self (0 : Fin 2)))
-    exact hT.strictTransformCoefficients_toric_corner k₀ hU b d e hΦ hΨ r r' hr hr'
-      hF s t q k hq hq' hd₀ σ hσ₀ j hj hfirst
+    exact hT.strictTransformCoefficients_toric_corner k₀ hU b d e hΦ hΨ r r' hr hr' s t q k hq hq'
+      hd₀ σ hσ₀ j hj hfirst
       (fun x ↦ by simpa only [zero_smul, zero_add, one_smul] using (hcoord 0 1 x).1)
   · obtain ⟨hclass, hsum, hlt⟩ := hcoord ((C).repr x.1 0) β x.2
     obtain ⟨ha, hβ, horders, hsum', hlt'⟩ := corner_bidegree_comparison k₀ b e hΦ hc r hr hT g hg hU

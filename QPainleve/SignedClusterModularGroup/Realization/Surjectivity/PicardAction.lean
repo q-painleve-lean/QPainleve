@@ -58,7 +58,7 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 
 local instance instSurjectivityNonemptyCones : Nonempty Q.fan.cones := Q.complete.nonempty_cones
 local instance instSurjectivityPrestableBoundary :
-    PrestableFamily ((Q.fan.toricBoundaryIdeal k₀ Q.complete.nonempty_cones).subscheme ↘ S) :=
+    PrestableFamily ((Q.fan.boundaryIdealSheaf k₀).subscheme ↘ S) :=
   Q.prestable
 local instance instSurjectivityNeZeroLength : NeZero Q.length := Q.neZero
 

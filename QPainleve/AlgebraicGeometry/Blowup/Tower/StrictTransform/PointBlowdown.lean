@@ -69,7 +69,7 @@ theorem mem_range_pullback_iff_classIntersectionNumber_eq_zero_of_pointBlowdown
       (I[p]).pullback_blowupExceptionalClass_of_comap_eq e.hom hE (by rw [← comap_comp, he, hF])
     have h := congrArg Additive.toMul hab
     dsimp only [T] at h
-    rw [picardHom_snoc_apply_toMul, picardHom_nil, toMul_ofMul] at h
+    rw [picardHom_snoc_toMul, Function.comp_def, picardHom_nil, toMul_ofMul] at h
     have hcoord : pullback f a.toMul * c ^ b (Fin.last 0) = L := by
       simpa only [pullback_mul, pullback_zpow, pullback_comp, he, hclass, Iso.hom_inv_id,
         pullback_id] using congrArg (pullback e.hom) h
@@ -119,7 +119,7 @@ theorem pullback_primeDivisorClass_pointBlowdown (f : X ⟶ Y) [f.IsOver S(k)]
   let m : ℤ := -(↑((P[r.val]).stalkOrder p).toNat)
   have h := congrArg Additive.toMul
     (picardHom_primeDivisorClass_pointBlowup g[k,Y] hp r q' hq')
-  rw [picardHom_snoc_apply_toMul, picardHom_nil, toMul_ofMul, toMul_ofMul] at h
+  rw [picardHom_snoc_toMul, Function.comp_def, picardHom_nil, toMul_ofMul, toMul_ofMul] at h
   have ha : pullback f (primeDivisorClass r) * primeDivisorClass z ^ m = primeDivisorClass q := by
     simpa only [pullback_mul, pullback_zpow, pullback_comp, he, hclass, q', m,
       pullback_primeDivisorClass_mapOfIsOpenImmersion] using congrArg (pullback e.hom) h

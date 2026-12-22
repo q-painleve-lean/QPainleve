@@ -69,6 +69,7 @@ local notation "node(" A ", " i ")" => Scheme.NodalCycleNumbering.ambientNode A 
 local notation "β(" E ", " x ")" =>
   subschemeMap (R(E, x)) E (π(x)) (le_map_iff_comap_le.mpr (le_radical _))
 
+omit [X.IsProjectiveOver k] in
 private theorem exists_numbering_pointBlowup (A : Scheme.NodalCycleNumbering p n)
     (hD : D.IsEffectiveCartier) (i : ZMod n) :
     let x := node(A, i)

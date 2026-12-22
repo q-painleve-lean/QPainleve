@@ -13,12 +13,13 @@ public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Line
 
 import QPainleve.AlgebraicGeometry.CartierDivisor.Comparison
 import QPainleve.AlgebraicGeometry.CartierDivisor.Support
-import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.ClosedImmersion
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Cartier
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Morphisms
 import Mathlib.AlgebraicGeometry.Morphisms.FiniteType
 import Mathlib.FieldTheory.IsAlgClosed.Basic
+import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.ClosedPoint
+import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Factorial
 import TauCeti.AlgebraicGeometry.RationalPoint.AlgClosed
 import TauCeti.AlgebraicGeometry.ResidueDegree
 import QPainleve.AlgebraicGeometry.WeilDivisor.Basic
@@ -64,7 +65,7 @@ variable {k : Type u} [Field k] [IsAlgClosed k] {X : Scheme.{u}}
 
 local notation "S" => Spec (CommRingCat.of k)
 local notation "B" => Chow.classIntersectionNumber k X
-local notation "K" => LineBundleClass.mk (canonicalBundle k X 2)
+local notation "K" => LineBundleClass.mk (Scheme.canonicalBundle k X 2)
 local notation "P" => LineBundleClass.primeDivisorClass
 local notation "cl" => weilToLineBundleClassHom
 local notation "A(" h ")" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
@@ -135,7 +136,8 @@ private theorem exists_prime_component_of_canonical_degree_neg
     ∃ p ∈ W.support, B (P p) K < 0 := by
   classical
   by_contra! hn
-  rw [Chow.classIntersectionNumber_comm, classIntersectionNumber_weilToLineBundleClassHom k hX K W,
+  rw [Chow.classIntersectionNumber_comm,
+    classIntersectionNumber_weilToLineBundleClassHom_right k hX.le K W,
     Finsupp.sum] at hcan
   exact hcan.not_ge (Finset.sum_nonneg fun p hp ↦
     mul_nonneg (hW p) (by rw [Chow.classIntersectionNumber_comm]; exact hn p hp))
@@ -163,7 +165,7 @@ private theorem square_eq_zero_and_canonical_degree_eq_neg_two
   have hgen : J.subscheme.genus k = 0 := by omega
   have hne : B (P p) (P p) ≠ -1 := fun hz ↦ hmin J
     ((hJ.isExceptionalCurveOfFirstKind_iff_genus_eq_zero_and_classIntersectionNumber
-      (k := k) hX.le).mpr ⟨hgen, by simpa only [hclass] using hz⟩)
+      (k := k)).mpr ⟨hgen, by simpa only [hclass] using hz⟩)
   omega
 
 variable {I : X.IdealSheafData}
@@ -196,7 +198,8 @@ theorem exists_eq_vanishingIdeal_of_isNef_of_self_eq_zero
     (hclass.symm ▸ hnef)).mp (hclass.symm ▸ hclass.symm ▸ hsq) p hp
   -- Every other prime component contributes a nonnegative intersection.
   have hle : B (P p) (P p) ≤ 0 := by
-    rw [Chow.classIntersectionNumber_comm, classIntersectionNumber_weilToLineBundleClassHom k hX,
+    rw [Chow.classIntersectionNumber_comm,
+      classIntersectionNumber_weilToLineBundleClassHom_right k hX.le,
       Finsupp.sum, ← Finset.sum_erase_add _ _ hp] at horth
     have hnonneg : 0 ≤ ∑ q ∈ W.support.erase p, W q * B (P p) (P q) :=
       Finset.sum_nonneg fun q hq ↦ mul_nonneg (hW q)
@@ -299,7 +302,7 @@ theorem exists_to_projectiveLine_of_square_zero_rational_curve
     rw [← intersectionNumber_pullback, LineBundleClass.intersectionNumber_def,
       eulerDegree_pullback_of_isIso e.inv (comp_over e.inv S),
       ← LineBundleClass.intersectionNumber_def,
-      ← classIntersectionNumber_eq_intersectionNumber_subschemeι k hX.le hI hC, hL, hsq]
+      ← classIntersectionNumber_eq_intersectionNumber_subschemeι k hI hC, hL, hsq]
   obtain ⟨hglob, hdim⟩ :=
     hI.isGloballyGenerated_and_finrank_globalSections_dual_of_projectiveLine e.symm
       (X.subsingleton_cohomology_trivial_of_isRationalOver k (i := 1) Nat.one_pos) (d := 0) hdeg

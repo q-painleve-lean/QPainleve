@@ -46,7 +46,7 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 
 local notation "Z" => (Φ.finiteFanScheme k)
 local notation "fZ" => ((Φ.finiteFanScheme k) ↘ (Spec (CommRingCat.of k)))
-local notation "Dtor" => Φ.toricBoundaryIdeal k inferInstance
+local notation "Dtor" => Φ.boundaryIdealSheaf k
 local notation "Pic(" S ")" => Additive (LineBundleClass S)
 
 variable [(Φ.finiteFanScheme k).IsProjectiveOver k]
@@ -55,7 +55,7 @@ variable [(Φ.finiteFanScheme k).IsProjectiveOver k]
   (hm : ∀ j, m j (s j).primitiveGenerator = 0) (hprim : ∀ j, Function.Surjective (m j))
   (c : Fin n → kˣ)
   (J : Fin n →
-    {I : (Φ.toricBoundaryIdeal k inferInstance).subscheme.IdealSheafData // I.IsEffectiveCartier})
+    {I : (Φ.boundaryIdealSheaf k).subscheme.IdealSheafData // I.IsEffectiveCartier})
   (hJ : ∀ j, (J j).val = ((s j).binomialCenterOnBoundary k hdim (hm j) (hprim j) (c j)).ker)
 
 local notation "model" => (alongBoundary (subschemeι Dtor) J)
@@ -66,7 +66,7 @@ local notation "Dint" => Scheme.Hom.ker (WithBoundary.boundaryι (Sigma.snd mode
 local notation "smoothZ" =>
   cast (congrArg (fun d ↦ SmoothOfRelativeDimension d fZ) hdim)
     (Eq.mpr (congrArg (SmoothOfRelativeDimension _) (Φ.finiteFanScheme_over k))
-      (Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k hΦ))
+      (hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k))
 local notation "A₁" =>
   (@Chow.intersectionBilinForm k _ Z inferInstance inferInstance inferInstance smoothZ)
 local notation "S₁" => LinearMap.range (markedBoundaryMap k hΦ s)
@@ -75,12 +75,12 @@ variable {X Y : Scheme} [X.Over (Spec (.of k))] [X.IsProjectiveOver k] [IsIntegr
   [SmoothOfRelativeDimension 2 (X ↘ (Spec (.of k)))]
   {D : X.IdealSheafData} {d : ℕ} {T : TauCeti.AlgebraicGeometry.BlowupTower X d Y}
   (hT : IsNodalBoundaryTower D (X ↘ (Spec (.of k))) (𝟙 X) T)
-  (e : Y ≅ (alongBoundary (Φ.toricBoundaryIdeal k inferInstance).subschemeι J).1)
+  (e : Y ≅ (alongBoundary (Φ.boundaryIdealSheaf k).subschemeι J).1)
   (he : e.inv ≫ T.toBase ≫ (X ↘ (Spec (.of k))) =
-    (alongBoundary (Φ.toricBoundaryIdeal k inferInstance).subschemeι J).2.toTower.toBase ≫
+    (alongBoundary (Φ.boundaryIdealSheaf k).subschemeι J).2.toTower.toBase ≫
       ((Φ.finiteFanScheme k) ↘ (Spec (.of k))))
   (hD : ((D.comap T.toBase).comap e.inv).support =
-    (alongBoundary (Φ.toricBoundaryIdeal k inferInstance).subschemeι J).2.boundaryι.ker.support)
+    (alongBoundary (Φ.boundaryIdealSheaf k).subschemeι J).2.boundaryι.ker.support)
 
 local notation "fX" => (X ↘ (Spec (CommRingCat.of k)))
 local notation "A₀" => Chow.intersectionBilinForm k X
@@ -104,7 +104,7 @@ private def resolutionMarking :
 
 local notation "E" => resolutionMarking k hΦ hdim s m hm hprim c J hJ hT e
 
-omit [(Φ.finiteFanScheme k).IsProjectiveOver k] in
+omit [(Φ.finiteFanScheme k).IsProjectiveOver k] [IsAlgClosed k] in
 include hJ hT in
 private theorem internal_picardHom_resolutionMarking (a : Pic(X) × (Fin d → ℤ)) :
     (U).picardHom (E a) = Additive.ofMul (pullback e.inv (T.picardHom a).toMul) := by
@@ -129,7 +129,7 @@ private def internalMarking : Pic(Y) ≃ₗ[ℤ] (Pic(Z) × (Fin n → ℤ)) :=
 
 local notation "F" => internalMarking k hΦ hdim s m hm hprim c J hJ e
 
-omit [(Φ.finiteFanScheme k).IsProjectiveOver k] in
+omit [(Φ.finiteFanScheme k).IsProjectiveOver k] [IsAlgClosed k] in
 include hΦ hJ in
 private theorem internal_picardHom_internalMarking (a : Pic(Y)) :
     (U).picardHom (F a) = Additive.ofMul (pullback e.inv a.toMul) := by
@@ -154,8 +154,9 @@ private theorem internalMarking_mem_markedBoundary_iff [IsNoetherian Y] [IsInteg
   have hUopen : e.inv ⁻¹ᵁ V₀ = V₁ := by
     rw [← compl_support_comap, hD]
   have hspan := map_range_markedBoundaryMap_picardHom k hΦ hdim s m hm hprim c J hJ hU
-  have hmap := Submodule.comap_map_eq_of_injective ((hU).bijective_picardHom fZ).injective S₁
-  rw [← hmap, Submodule.mem_comap, hspan,
+  have hmap := Submodule.comap_map_eq_of_injective
+    (f := (U).picardHom.toIntLinearMap) ((hU).bijective_picardHom fZ).injective S₁
+  rw [← hmap, Submodule.mem_comap, hspan, AddMonoidHom.coe_toIntLinearMap,
     ← primeDivisorSpanCompl_internalBlowup k hΦ hdim s m hm hprim c J hJ,
     internal_picardHom_internalMarking k hΦ hdim s m hm hprim c J hJ e,
     ← hUopen, ← Submodule.Quotient.mk_eq_zero,
@@ -168,7 +169,7 @@ private def orthogonalMarking : (A₀).orthogonal M₀ ≃ₗ[ℤ] (B₁).orthog
   let : IsNoetherian X := isNoetherian_of_finiteType fX
   let : IsNoetherian Y := T.isNoetherian
   let : Y.Over (Spec (.of k)) := ⟨T.toBase ≫ fX⟩
-  let : Y.IsProjectiveOver k := T.isProjectiveOver k
+  let : Y.IsProjectiveOver k := T.isProjectiveOver k (h := ⟨rfl⟩)
   let : IsIntegral Y := hT.isClosedPointTower.isIntegral fX
   let : SmoothOfRelativeDimension 2 (Y ↘ (Spec (.of k))) :=
     hT.isClosedPointTower.smoothOfRelativeDimension fX
@@ -207,7 +208,7 @@ private theorem coe_orthogonalMarking (κ : (A₀).orthogonal M₀) :
   change F (hT.boundaryOrthogonalIsometry k κ : Pic(Y)) = _
   apply ((hU).bijective_picardHom fZ).injective
   rw [internal_picardHom_internalMarking, hT.boundaryOrthogonalIsometry_apply k,
-    internal_picardHom_resolutionMarking, picardHom_apply_zero, toMul_ofMul]
+    internal_picardHom_resolutionMarking, picardHom_apply_zero_right, toMul_ofMul]
 
 variable [LinearMap.IsPerfPair (Chow.intersectionBilinForm k X)]
 
@@ -261,7 +262,8 @@ theorem picardHom_boundaryOrthogonalEquivChargeKernel_symm (x : (rayChargeMap s)
   rw [coe_markedChargeKernelEquiv_symm k hΦ hdim s m hm hprim c J hJ hT e he hD]
   have h := internal_picardHom_resolutionMarking k hΦ hdim s m hm hprim c J hJ hT e
     (((q).symm x).val, 0)
-  simpa only [picardHom_apply_zero, toMul_ofMul, pullback_comp] using congrArg Additive.toMul h
+  simpa only [picardHom_apply_zero_right, toMul_ofMul, pullback_comp] using
+    congrArg Additive.toMul h
 
 include hJ hT he hD in
 /-- The inverse charge comparison pulls back to the toric class of the prescribed boundary
@@ -306,10 +308,10 @@ exceptional class at label `j` gives its `j`-th charge coordinate. -/
   let z := E (κ.val, 0)
   have hz := internal_picardHom_resolutionMarking k hΦ hdim s m hm hprim c J hJ hT e (κ.val, 0)
   have hκ : ((U).picardHom z).toMul = pullback (e.inv ≫ T.toBase) κ.val.toMul := by
-    simpa only [z, picardHom_apply_zero, toMul_ofMul, pullback_comp] using
+    simpa only [z, picardHom_apply_zero_right, toMul_ofMul, pullback_comp] using
       congrArg Additive.toMul hz
   have hx : ((U).picardHom (0, Pi.single j 1)).toMul = (U).exceptionalClass j := by
-    simpa only [zpow_one] using (U).picardHom_apply_single j 1
+    rw [picardHom_apply_single, toMul_ofMul]
   dsimp only
   rw [Chow.classIntersectionNumber_comm, ← hx, ← hκ,
     ← picardMarking_apply U hU fZ, ← picardMarking_apply U hU fZ,
@@ -398,8 +400,8 @@ theorem chargeKernelIntersectionForm_eq_classIntersectionNumber_sub_dotProduct
         pullback (e.inv ≫ T.toBase) ((q).symm z).val.toMul) :
       E (((q).symm z).val, 0) = (L, -(z : Fin n → ℤ)) := by
     apply ((hU).bijective_picardHom fZ).injective
-    rw [internal_picardHom_resolutionMarking k hΦ hdim s m hm hprim c J hJ hT e]
-    simp only [picardHom_apply_zero, pullback_comp] at hz ⊢
+    rw [internal_picardHom_resolutionMarking k hΦ hdim s m hm hprim c J hJ hT e,
+      picardHom_apply_zero_right, toMul_ofMul, pullback_comp]
     exact (congrArg Additive.ofMul hz).symm
   have hp := pairing_resolutionMarking k hΦ hdim s m hm hprim c J hJ hT e he
     (((q).symm x).val, 0) (((q).symm y).val, 0)
@@ -474,7 +476,7 @@ local notation "dim" => (Eq.trans (Module.finrank_eq_card_basis b) (Fintype.card
 local notation "J[" c "]" => (fun j ↦ Ray.internalCenter k b (s j) (c j))
 local notation "hJ[" c "]" => (fun j ↦ Ray.internalCenter_val k b (s j) (c j))
 local notation "M[" c "]" =>
-  alongBoundary (subschemeι (Fan.toricBoundaryIdeal k Φ inferInstance)) (J[c])
+  alongBoundary (subschemeι (Fan.boundaryIdealSheaf Φ k)) (J[c])
 local notation "U[" c "]" => WithBoundary.toTower (Sigma.snd (M[c]))
 local notation "m" =>
   (fun j ↦ LinearMap.toAddMonoidHom (Module.Basis.detDualEquiv b (Ray.primitiveGenerator (s j))))
@@ -486,7 +488,7 @@ local notation "fZ" => ((Φ.finiteFanScheme k) ↘ (Spec (CommRingCat.of k)))
 local notation "smoothZ" =>
   cast (congrArg (fun d ↦ SmoothOfRelativeDimension d fZ) dim)
     (Eq.mpr (congrArg (SmoothOfRelativeDimension _) (Φ.finiteFanScheme_over k))
-      (Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k hΦ))
+      (hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k))
 
 variable [(Φ.finiteFanScheme k).IsProjectiveOver k]
   {c d : Fin n → kˣ}
@@ -501,23 +503,23 @@ variable [(Φ.finiteFanScheme k).IsProjectiveOver k]
     {Q : TauCeti.AlgebraicGeometry.BlowupTower Y l' W'}
   (hP : IsNodalBoundaryTower D (X ↘ (Spec (.of k))) (𝟙 X) P)
   (hQ : IsNodalBoundaryTower E (Y ↘ (Spec (.of k))) (𝟙 Y) Q)
-  (p : W ≅ (alongBoundary (Φ.toricBoundaryIdeal k inferInstance).subschemeι
+  (p : W ≅ (alongBoundary (Φ.boundaryIdealSheaf k).subschemeι
     (fun j ↦ (s j).internalCenter k b (c j))).1)
-  (q : W' ≅ (alongBoundary (Φ.toricBoundaryIdeal k inferInstance).subschemeι
+  (q : W' ≅ (alongBoundary (Φ.boundaryIdealSheaf k).subschemeι
     (fun j ↦ (s j).internalCenter k b (d j))).1)
   (hp : p.inv ≫ P.toBase ≫ (X ↘ (Spec (.of k))) =
-    (alongBoundary (Φ.toricBoundaryIdeal k inferInstance).subschemeι
+    (alongBoundary (Φ.boundaryIdealSheaf k).subschemeι
       (fun j ↦ (s j).internalCenter k b (c j))).2.toTower.toBase ≫
       ((Φ.finiteFanScheme k) ↘ (Spec (.of k))))
   (hq : q.inv ≫ Q.toBase ≫ (Y ↘ (Spec (.of k))) =
-    (alongBoundary (Φ.toricBoundaryIdeal k inferInstance).subschemeι
+    (alongBoundary (Φ.boundaryIdealSheaf k).subschemeι
       (fun j ↦ (s j).internalCenter k b (d j))).2.toTower.toBase ≫
       ((Φ.finiteFanScheme k) ↘ (Spec (.of k))))
   (hDs : ((D.comap P.toBase).comap p.inv).support =
-    (alongBoundary (Φ.toricBoundaryIdeal k inferInstance).subschemeι
+    (alongBoundary (Φ.boundaryIdealSheaf k).subschemeι
       (fun j ↦ (s j).internalCenter k b (c j))).2.boundaryι.ker.support)
   (hEs : ((E.comap Q.toBase).comap q.inv).support =
-    (alongBoundary (Φ.toricBoundaryIdeal k inferInstance).subschemeι
+    (alongBoundary (Φ.boundaryIdealSheaf k).subschemeι
       (fun j ↦ (s j).internalCenter k b (d j))).2.boundaryι.ker.support)
 
 local notation "a" => (Iso.inv p ≫ TauCeti.AlgebraicGeometry.BlowupTower.toBase P)
@@ -582,11 +584,11 @@ local notation "hprim" => (fun j ↦ Ray.surjective_detCharacter (s j) b)
 local notation "J[" c "]" => (fun j ↦ Ray.internalCenter k b (s j) (c j))
 local notation "hJ[" c "]" => (fun j ↦ Ray.internalCenter_val k b (s j) (c j))
 
-omit [IsAlgClosed k] in
+omit [Nonempty Φ.cones] [IsAlgClosed k] in
 /-- Transport the structural map and boundary support across an equality of tower presentations. -/
 theorem transport_boundaryPresentation {X Y : Scheme} [X.Over (Spec (.of k))] {D : X.IdealSheafData}
     {length : ℕ} {P : TauCeti.AlgebraicGeometry.BlowupTower X length Y}
-    {U W : Σ Z, WithBoundary (Φ.toricBoundaryIdeal k inferInstance).subschemeι n Z}
+    {U W : Σ Z, WithBoundary (Φ.boundaryIdealSheaf k).subschemeι n Z}
     (h : U = W) (e : Y ≅ W.1)
     (he : e.inv ≫ P.toBase ≫ (X ↘ (Spec (.of k))) =
       W.2.toTower.toBase ≫ ((Φ.finiteFanScheme k) ↘ (Spec (.of k))))
@@ -606,14 +608,14 @@ variable {c : Fin n → kˣ}
   [LinearMap.IsPerfPair (Chow.intersectionBilinForm k X)]
   {D : X.IdealSheafData} {d : ℕ} {T : TauCeti.AlgebraicGeometry.BlowupTower X d Y}
   (hT : IsNodalBoundaryTower D (X ↘ (Spec (.of k))) (𝟙 X) T)
-  (e : Y ≅ (alongBoundary (Φ.toricBoundaryIdeal k inferInstance).subschemeι
+  (e : Y ≅ (alongBoundary (Φ.boundaryIdealSheaf k).subschemeι
       (fun j ↦ (s j).internalCenter k b (c j))).1)
   (he : e.inv ≫ T.toBase ≫ (X ↘ (Spec (.of k))) =
-    (alongBoundary (Φ.toricBoundaryIdeal k inferInstance).subschemeι
+    (alongBoundary (Φ.boundaryIdealSheaf k).subschemeι
       (fun j ↦ (s j).internalCenter k b (c j))).2.toTower.toBase ≫
       ((Φ.finiteFanScheme k) ↘ (Spec (.of k))))
   (hD : ((D.comap T.toBase).comap e.inv).support =
-    (alongBoundary (Φ.toricBoundaryIdeal k inferInstance).subschemeι
+    (alongBoundary (Φ.boundaryIdealSheaf k).subschemeι
       (fun j ↦ (s j).internalCenter k b (c j))).2.boundaryι.ker.support)
 
 local notation "charge" =>
@@ -641,7 +643,7 @@ variable {a : Y ≅ (internalBlowupTower k b s c).1}
   (hb : ((D.comap T.toBase).comap a.inv).support =
     (internalBlowupTower k b s c).2.boundaryι.ker.support)
 
-local notation "M" => alongBoundary (subschemeι (Fan.toricBoundaryIdeal k Φ inferInstance)) (J[c])
+local notation "M" => alongBoundary (subschemeι (Fan.boundaryIdealSheaf Φ k)) (J[c])
 
 /-- The total exceptional coefficients of a pulled-back boundary-orthogonal class
 are the negatives of its charge coordinates. -/
@@ -653,7 +655,7 @@ theorem internalBlowupPicardMarking_symm_pullback_snd_eq_neg_charge
     ((internalBlowupPicardMarking k b s c hΦ).symm
         (Additive.ofMul (pullback (a.inv ≫ T.toBase) κ.val.toMul))).2 =
       -(markedBoundaryChargeEquiv k hΦ b s hT a' hp.1 hp.2 κ : Fin n → ℤ) := by
-  suffices coords : ∀ (U : Σ Z, WithBoundary (Φ.toricBoundaryIdeal k inferInstance).subschemeι n Z)
+  suffices coords : ∀ (U : Σ Z, WithBoundary (Φ.boundaryIdealSheaf k).subschemeι n Z)
       (h : U = M) (a : Y ≅ U.1)
       (ha : a.inv ≫ T.toBase ≫ (X ↘ (Spec (.of k))) =
         U.2.toTower.toBase ≫ ((Φ.finiteFanScheme k) ↘ (Spec (.of k))))
@@ -675,7 +677,7 @@ theorem internalBlowupPicardMarking_symm_pullback_snd_eq_neg_charge
   let f := (Φ.finiteFanScheme k) ↘ (Spec (.of k))
   let : SmoothOfRelativeDimension 2 f := by
     rw [show f = Φ.finiteFanSchemeToSpec k from Φ.finiteFanScheme_over k]
-    exact rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k hΦ
+    exact rankTwo ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k
   have hU := isClosedPointTower_alongBoundary_binomialCenters k rankTwo s m hm hprim c
     (J[c]) (hJ[c])
   exact congrArg Prod.snd ((hU.bijective_picardHom f).injective

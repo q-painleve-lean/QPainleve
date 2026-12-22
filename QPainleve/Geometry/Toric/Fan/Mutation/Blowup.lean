@@ -433,8 +433,8 @@ open Scheme.IdealSheafData
 local notation "F₀" => Nonempty.intro (Ray.toCone Φ ρ)
 local notation "F₁" =>
   Nonempty.intro (Ray.toCone (Ψ) (Φ.mutationFanRayEquiv b hv hp hOpp ρ))
-local notation "D₀" => Φ.toricBoundaryIdeal K F₀
-local notation "D₁" => toricBoundaryIdeal K (Ψ) F₁
+local notation "D₀" => Φ.boundaryIdealSheaf K
+local notation "D₁" => boundaryIdealSheaf (Ψ) K
 local notation "B₀" => Scheme.Hom.ker (Scheme.IdealSheafData.blowupMap (J₀) (subschemeι (D₀)))
 local notation "B₁" => Scheme.Hom.ker (Scheme.IdealSheafData.blowupMap (J₁) (subschemeι (D₁)))
 
@@ -455,7 +455,7 @@ private theorem comap_strictBoundary_mutationComplement :
 
 /-- The global pivot blowup isomorphism identifies the scheme-theoretic strict
 transforms of the two reduced toric boundaries. -/
-theorem Ray.comap_strictBoundary_mutationBlowupIso (hΦ : Φ.IsRegular) :
+theorem Ray.comap_strictBoundary_mutationBlowupIso :
     (B₁).comap (ρ.mutationBlowupIso b hOpp c).hom = B₀ := by
   refine ext_of_comap_openCover (𝒰) fun (j : Bool) ↦ ?_
   have hj : (S j).ι ≫ (ρ.mutationBlowupIso b hOpp c).hom =
@@ -465,7 +465,7 @@ theorem Ray.comap_strictBoundary_mutationBlowupIso (hΦ : Φ.IsRegular) :
     (B₀).comap (S j).ι
   rw [← comap_comp, hj, comap_comp]
   cases j
-  · exact ρ.comap_boundaryIdeal_mutationPivotIso b hOpp c hΦ
+  · exact ρ.comap_boundaryIdeal_mutationPivotIso b hOpp c
   · obtain ⟨hTarget, hSource⟩ := comap_strictBoundary_mutationComplement b ρ hOpp c
     rw [hTarget, hSource, ← comap_comp]
     exact comap_boundaryIdeal_mutationComplementIso (Φ := Φ) b hv hp hOpp c F₀ F₁

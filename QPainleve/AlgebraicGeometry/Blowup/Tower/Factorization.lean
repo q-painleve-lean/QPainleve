@@ -9,6 +9,7 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.Resolution
 public import TauCeti.AlgebraicGeometry.Morphisms.IsoLocus
 public import TauCeti.AlgebraicGeometry.Morphisms.Modification.Basic
 
+import Mathlib.AlgebraicGeometry.ZariskisMainTheorem
 import QPainleve.AlgebraicGeometry.Blowup.Modification
 import QPainleve.AlgebraicGeometry.Blowup.Point.Contraction
 import QPainleve.AlgebraicGeometry.Blowup.Point.Factorization
@@ -16,10 +17,15 @@ import QPainleve.AlgebraicGeometry.Blowup.Tower.Lift
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Projective
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
+import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus
 import QPainleve.AlgebraicGeometry.Morphisms.Modification.Birational
-import QPainleve.AlgebraicGeometry.Morphisms.Modification.IsoLocus
+import TauCeti.AlgebraicGeometry.Morphisms.Dominant
+import TauCeti.AlgebraicGeometry.Morphisms.Modification.Centre
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
+import TauCeti.AlgebraicGeometry.Morphisms.Modification.FunctionField
+import TauCeti.AlgebraicGeometry.Morphisms.Modification.IsoLocus
 import TauCeti.AlgebraicGeometry.Noetherian
+import TauCeti.AlgebraicGeometry.Scheme.Normal
 
 /-!
 # Factorization and common resolutions of projective surfaces
@@ -75,7 +81,7 @@ theorem exists_comp_pointBlowup_eq_of_mem_centre (f : X ⟶ Y) [IsModification f
     have : IsModification b := J.isModification_blowupToBase_of_closedPoint hq
       (Y.ker_fromSpecResidueField_eq_vanishingIdeal q).symm
     have : IsModification (g ≫ b) := hg.symm ▸ ‹IsModification f›
-    exact ⟨g, IsModification.of_comp_right g b, hg⟩
+    exact ⟨g, IsModification.of_comp g b, hg⟩
   · -- The target point stays in the centre after precomposing with the source tower.
     let sW := T.toBase ≫ sX
     have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian sX
@@ -205,7 +211,7 @@ theorem exists_common_pointBlowup_resolution
   have : IsModification g := hT.isModification_of_resolved_partialIso sX sY a g hg hga.symm
   let : V.Over (Spec (.of k)) := ⟨T.toBase ≫ sX⟩
   have : SmoothOfRelativeDimension 2 (V ↘ Spec (.of k)) := hT.smoothOfRelativeDimension sX
-  have : V.IsProjectiveOver k := T.isProjectiveOver k
+  have : V.IsProjectiveOver k := T.isProjectiveOver k (h := ⟨rfl⟩)
   have : g.IsOver (Spec (.of k)) := ⟨hg⟩
   obtain ⟨n, W, U, e, hU, he⟩ :=
     g.exists_isClosedPointTower_factorization (k := k) (IsModification.birationalOver g)

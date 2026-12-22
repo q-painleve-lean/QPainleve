@@ -125,10 +125,10 @@ private theorem exists_det_between_neg_one_and_one [NeZero n] :
   have hv : 0 < sq v[j] := hpos (u j).primitiveGenerator_ne_zero
   have hpar : sq (v[j - 1] + v[j + 1]) + sq (v[j - 1] - v[j + 1]) =
       2 * sq v[j - 1] + 2 * sq v[j + 1] := by
-    simp only [sq, map_add, map_sub, Finsupp.add_apply, Finsupp.sub_apply]
+    simp only [sq, map_add, map_sub, add_apply, sub_apply]
     ring
   have hsmul (m : ℤ) (x : N) : sq (m • x) = m ^ 2 * sq x := by
-    simp only [sq, map_zsmul, Finsupp.smul_apply, Int.zsmul_eq_mul]
+    simp only [sq, map_zsmul, smul_apply, Int.zsmul_eq_mul]
     ring
   rw [add_primitiveGenerator_eq_det_smul u b hΦ hu j, hsmul] at hpar
   have hlt : a[j] ^ 2 * sq v[j] < 4 * sq v[j] := by

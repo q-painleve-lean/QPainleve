@@ -81,7 +81,7 @@ theorem exists_isEffectiveCartier_comap_eq_exceptionalClass (hT : IsClosedPointT
       rw [comap_comp]
       have hB := (I[p].blowupToBase ≫ s).nontrivial_of_smoothOfRelativeDimension
         (n := 2) two_ne_zero
-      exact (hV.isEffectiveCartier_totalTransform hB hE).comap e.hom
+      exact (V.isEffectiveCartier_comap_toBase hE).comap e.hom
     refine ⟨he ▸ hEf, ?_⟩
     rw [← hclass, pullback_comp, blowupExceptionalClass_def, pullback_inv,
       hE.pullback_mk_toInvertibleSheaf hEf]

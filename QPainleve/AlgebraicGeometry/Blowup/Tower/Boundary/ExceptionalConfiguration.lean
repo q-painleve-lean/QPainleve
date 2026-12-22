@@ -152,7 +152,7 @@ theorem exceptionalCurveOfFirstKind_alongBoundary [SmoothOfRelativeDimension 2 f
             Set.disjoint_right.mp (hlastMap a) hpA'
       have h := exceptionalCurveOfFirstKind_snoc i f P hp hlocal
       rw [← hpA] at h
-      exact ⟨h, (exceptionalClass_snoc_last _ _).symm⟩
+      exact ⟨h, ((exceptionalClass_snoc_last _ _).trans (blowupExceptionalClass_def _)).symm⟩
     · obtain ⟨hF, hclass⟩ := ih C hC hdC a
       let F := ((C a).val.map i).comap P.toTower.toBase
       have hsep : Disjoint (F.support : Set U.1) ((A.val.map P.boundaryι).support : Set U.1) := by

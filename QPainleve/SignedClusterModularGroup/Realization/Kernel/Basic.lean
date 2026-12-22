@@ -43,26 +43,26 @@ local notation "X[" coeff "," r "]" => scheme coeff (Fin r →₀ ℤ)
 local notation "sX[" k "," r "]" => structureMap k (Fin r →₀ ℤ)
 local notation "T[" coeff "," M "]" => Grp.X (groupScheme coeff (FGCommGrpCat.of
   (Multiplicative M)))
-local notation "Dtor[" coeff "," Φ "," h "]" => Scheme.IdealSheafData.subscheme
-  (Fan.toricBoundaryIdeal coeff Φ h)
+local notation "Dtor[" coeff "," Φ "]" => Scheme.IdealSheafData.subscheme
+  (Fan.boundaryIdealSheaf Φ coeff)
 local notation "F[" E "," w "]" =>
   Quiver.Path.xRationalMap k₀ (End.asHom (Subtype.val (w : inversionFreeLoops E)))
 
 variable [Smooth T[k₀,A].hom] [(Φ.finiteFanScheme k₀).IsProjectiveOver k₀] [B.IsPerfPair]
   {P : Point T[k₀,A] → MarkedSurface k₀ n B X[k₀,r]}
   {b : Module.Basis (Fin 2) ℤ N} {s : Fin r → Φ.Ray} {hΦ : Φ.IsRegular}
-  [PrestableFamily (Dtor[k₀,Φ,hΦ₀] ↘ Spec (.of k₀))] {γ : Type*} {a : γ →
-    (Dtor[k₀,Φ,hΦ₀] ↘ Spec (.of k₀)).smoothLocus}
+  [PrestableFamily (Dtor[k₀,Φ] ↘ Spec (.of k₀))] {γ : Type*} {a : γ →
+    (Dtor[k₀,Φ] ↘ Spec (.of k₀)).smoothLocus}
   {T : NodalCycleNumbering a m} {origin : ZMod m}
   {ι : L →ₗ[ℤ] Additive (LineBundleClass (Φ.finiteFanScheme k₀)) × (Fin r → ℤ)}
   (centers : Point T[k₀,A] → Multiplicative (Fin r → ℤ) →* k₀ˣ)
 
 variable (hc : Φ.IsComplete) (u : ZMod m ≃ Φ.Ray)
-  (hvertices : ∀ j, Dtor[k₀,Φ,hΦ₀].dualGraphVertexEquiv a (T.vertex j) =
-    Φ.boundaryNormalizationComponentEquiv k₀ hΦ (u j))
+  (hvertices : ∀ j, Dtor[k₀,Φ].dualGraphVertexEquiv a (T.vertex j) =
+    Φ.boundaryNormalizationComponentEquiv k₀ (u j))
   (hdet : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1)
   (hnodes : ∀ j, ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ ∧
-    (Fan.toricBoundaryIdeal k₀ Φ hΦ₀).subschemeι (Dtor[k₀,Φ,hΦ₀].dualGraphEdgeEquiv a
+    (Fan.boundaryIdealSheaf Φ k₀).subschemeι (Dtor[k₀,Φ].dualGraphEdgeEquiv a
       (T.edge j)).val =
       (Φ.distinguishedSection (R := k₀) σ) (IsLocalRing.closedPoint k₀))
   (survives : Set Φ.Ray)

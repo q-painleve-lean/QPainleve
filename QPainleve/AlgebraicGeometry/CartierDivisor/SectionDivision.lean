@@ -8,17 +8,16 @@ module
 public import TauCeti.AlgebraicGeometry.LineBundle.BaseIdeal.Division
 public import QPainleve.AlgebraicGeometry.CartierDivisor.ZeroDivisor
 import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.Product
-import QPainleve.AlgebraicGeometry.IdealSheaf.Image
-import TauCeti.AlgebraicGeometry.IdealSheaf.Colon
 
 /-!
 # Dividing sections by an effective Cartier divisor
 
-If a section of a line bundle vanishes along an effective Cartier divisor, it comes from a
-unique section of the line bundle twisted by the divisor's ideal sheaf. The inclusion is
-the tensor product of the ideal inclusion with the identity on the original line bundle.
-This is the section form of the effective Cartier divisor correspondence in the Stacks
-Project, [Lemma 31.15.10](https://stacks.math.columbia.edu/tag/01X0).
+Tau Ceti divides a section of a line bundle that vanishes along an effective Cartier divisor
+by that divisor. The zero ideal of a section is the product of the zero ideal of its quotient
+with the divisor's ideal. The zero ideal of a nonzero section is characterized by the frame of
+the twisted bundle obtained by dividing by it. This is the section form of the effective Cartier
+divisor correspondence in the Stacks Project,
+[Lemma 31.15.10](https://stacks.math.columbia.edu/tag/01X0).
 -/
 
 public noncomputable section
@@ -31,22 +30,6 @@ universe u
 namespace TauCeti.AlgebraicGeometry.InvertibleSheaf
 
 variable {X : Scheme.{u}} (L : InvertibleSheaf X) {I : X.IdealSheafData}
-
--- Use the dual sheaf in the monoidal category of scheme modules.
-private def sectionToFunctional :
-    Γ(L.obj, ⊤) ≃ ((ihom L.obj).obj (𝟙_ X.Modules) ⟶ 𝟙_ X.Modules) :=
-  L.obj.unitHomEquivTop.symm.trans (dualHomUnitEquiv L.obj).symm
-
-/-- A section lies in the effective Cartier twist exactly when its zero ideal is contained
-in the divisor ideal. The section of the twist is unique. -/
-theorem existsUnique_idealTwist_section_iff (hI : I.IsEffectiveCartier)
-    (s : Γ(L.obj, ⊤)) :
-    (∃! t : Γ((hI.toInvertibleSheaf.tensorProduct L).obj, ⊤),
-        (L.idealTwistInclusion hI).app ⊤ t = s) ↔ L.zeroIdeal s ≤ I := by
-  exact ⟨fun ⟨t, ht, _⟩ ↦ (L.exists_idealTwistInclusion_app_eq_iff hI s).mp ⟨t, ht⟩,
-    fun h ↦ by
-      obtain ⟨t, ht⟩ := (L.exists_idealTwistInclusion_app_eq_iff hI s).mpr h
-      exact ⟨t, ht, fun _ hu ↦ L.idealTwistInclusion_app_injective hI (hu.trans ht.symm)⟩⟩
 
 private theorem exists_iso_tensorLift_iff (φ : (ihom L.obj).obj (𝟙_ X.Modules) ⟶ 𝟙_ X.Modules)
     [Mono φ] :
@@ -78,69 +61,47 @@ private theorem exists_iso_tensorLift_iff (φ : (ihom L.obj).obj (𝟙_ X.Module
     exact ⟨asIso _, (heval ψ).symm.trans
       (congrArg (dualHomUnitEquiv M) φ.toImageIdealSheaf_ι)⟩
 
-private theorem sectionToFunctional_mono [IsIntegral X] {s : Γ(L.obj, ⊤)} (hs : s ≠ 0) :
-    Mono (sectionToFunctional L s) := by
-  let D : InvertibleSheaf X := dual L
-  let e : D.obj ≅ (ihom L.obj).obj (𝟙_ X.Modules) := eqToIso (dual_obj L)
-  let f := e.hom ≫ sectionToFunctional L s
-  have h : f ≠ 0 := by
-    intro hf
-    apply hs
-    have hz : sectionToFunctional L s = 0 :=
-      (cancel_epi e.hom).mp (hf.trans (Limits.comp_zero (f := e.hom)).symm)
-    apply L.obj.unitHomEquivTop.symm.injective
-    exact ((dualHomUnitEquiv L.obj).apply_symm_apply _).symm.trans
-      ((congrArg (dualHomUnitEquiv L.obj) hz).trans
-        ((dualHomUnitEquiv_zero L.obj).trans
-          (L.obj.unitHomEquivTop.symm_apply_eq.mpr (unitHomEquivTop_zero L.obj).symm).symm))
-  have : Mono f := D.mono_of_ne_zero_to_unit f h
-  have hfac : e.inv ≫ f = sectionToFunctional L s := e.inv_hom_id_assoc _
-  rw [← hfac]
-  infer_instance
-
 /-- The zero ideal of a nonzero section is the ideal for which division yields a frame
 of the twisted line bundle. -/
-theorem zeroIdeal_eq_iff_exists_iso_tensorLift [IsIntegral X]
+theorem zeroIdealSheaf_eq_iff_exists_iso_tensorLift [IsIntegral X]
     {s : Γ(L.obj, ⊤)} (hs : s ≠ 0) :
-    L.zeroIdeal s = I ↔
+    L.zeroIdealSheaf s = I ↔
       ∃ e : 𝟙_ X.Modules ≅ I.sheaf ⊗ L.obj,
         e.hom ≫ I.sheafι ▷ L.obj ≫ (λ_ L.obj).hom = L.obj.unitHomEquivTop.symm s := by
-  let φ := sectionToFunctional L s
-  have : Mono φ := sectionToFunctional_mono L hs
+  let φ := L.evaluationEquiv s
+  have : Mono φ := L.mono_evaluationEquiv hs
   have heval : dualHomUnitEquiv L.obj φ = L.obj.unitHomEquivTop.symm s :=
-    (dualHomUnitEquiv L.obj).apply_symm_apply _
-  have hzero : L.zeroIdeal s = φ.imageIdealSheaf := L.zeroIdeal_eq_imageIdealSheaf_evaluation s
-  rw [hzero, ← heval]
+    (congrArg _ (L.evaluationEquiv_apply s)).trans ((dualHomUnitEquiv L.obj).apply_symm_apply _)
+  rw [L.zeroIdealSheaf_def, ← heval]
   exact (exists_iso_tensorLift_iff L φ).symm
 
 /-- The zero ideal of a section mapped through the Cartier twist inclusion is the
 product of its original zero ideal with the divisor ideal. -/
-theorem zeroIdeal_idealTwistInclusion [IsIntegral X] (hI : I.IsEffectiveCartier)
+theorem zeroIdealSheaf_idealTwistInclusion [IsIntegral X] (hI : I.IsEffectiveCartier)
     (t : Γ((hI.toInvertibleSheaf.tensorProduct L).obj, ⊤)) :
-    L.zeroIdeal ((L.idealTwistInclusion hI).app ⊤ t) =
-      ((hI.toInvertibleSheaf.tensorProduct L).zeroIdeal t) * I := by
+    L.zeroIdealSheaf ((L.idealTwistInclusion hI).app ⊤ t) =
+      ((hI.toInvertibleSheaf.tensorProduct L).zeroIdealSheaf t) * I := by
   let H := hI.toInvertibleSheaf.tensorProduct L
   let s := (L.idealTwistInclusion hI).app ⊤ t
   by_cases hs : s = 0
-  · have hLift := (L.existsUnique_idealTwist_section_iff hI 0).mpr (by simp)
-    have ht : t = 0 := hLift.unique hs (map_zero _)
-    have ht' : L.zeroIdeal s = ⊥ := hs ▸ L.zeroIdeal_zero
+  · have ht : t = 0 := L.idealTwistInclusion_app_injective hI (hs.trans (map_zero _).symm)
+    have ht' : L.zeroIdealSheaf s = ⊥ := hs ▸ L.zeroIdealSheaf_zero
     calc
       _ = ⊥ := ht'
       _ = _ := by
-        rw [ht, zeroIdeal_zero]
+        rw [ht, zeroIdealSheaf_zero]
         ext U a
         simp only [Scheme.IdealSheafData.ideal_mul, Pi.mul_apply,
           Scheme.IdealSheafData.ideal_bot, Pi.bot_apply, Ideal.bot_mul]
   have ht : t ≠ 0 := fun h ↦ hs
     ((congrArg ((L.idealTwistInclusion hI).app ⊤) h).trans (map_zero _))
-  let J := H.zeroIdeal t
-  obtain ⟨e, he⟩ := (H.zeroIdeal_eq_iff_exists_iso_tensorLift (I := J) ht).mp rfl
+  let J := H.zeroIdealSheaf t
+  obtain ⟨e, he⟩ := (H.zeroIdealSheaf_eq_iff_exists_iso_tensorLift (I := J) ht).mp rfl
   let i := L.idealTwistIso hI
-  have := J.isIso_sheafMul_of_isEffectiveCartier I hI
+  have := J.isIso_sheafMul hI
   let d := e ≪≫ whiskerLeftIso J.sheaf i ≪≫ (α_ J.sheaf I.sheaf L.obj).symm ≪≫
     whiskerRightIso (asIso (J.sheafMul I)) L.obj
-  refine (L.zeroIdeal_eq_iff_exists_iso_tensorLift (I := J * I) hs).mpr ⟨d, ?_⟩
+  refine (L.zeroIdealSheaf_eq_iff_exists_iso_tensorLift (I := J * I) hs).mpr ⟨d, ?_⟩
   have hs' : (H.obj.unitHomEquivTop.symm t : 𝟙_ X.Modules ⟶ H.obj) ≫
       L.idealTwistInclusion hI = L.obj.unitHomEquivTop.symm s := by
     apply L.obj.unitHomEquivTop.injective
@@ -155,25 +116,5 @@ theorem zeroIdeal_idealTwistInclusion [IsIntegral X] (hI : I.IsEffectiveCartier)
   let j : J.sheaf ⟶ 𝟙_ X.Modules := J.sheafι
   exact ((Category.assoc e.hom (j ▷ H.obj ≫ (λ_ H.obj).hom) _).trans
     (congrArg (e.hom ≫ ·) (Category.assoc (j ▷ H.obj) (λ_ H.obj).hom _))).symm
-
-/-- If the common zero ideal of a family of sections is effective Cartier, dividing
-by that ideal gives sections whose nonvanishing loci cover the scheme. -/
-theorem exists_idealTwist_sections_of_cartier_base_ideal [IsIntegral X] {ι : Type*}
-    (s : ι → Γ(L.obj, ⊤)) (hI : (⨆ i, L.zeroIdeal (s i)).IsEffectiveCartier) :
-    let K := hI.toInvertibleSheaf.tensorProduct L
-    ∃ t : ι → Γ(K.obj, ⊤),
-      (∀ i, (L.idealTwistInclusion hI).app ⊤ (t i) = s i) ∧
-      (⨆ i, Scheme.Modules.nonvanishingLocus K.obj (t i)) = ⊤ := by
-  let J := ⨆ i, L.zeroIdeal (s i)
-  let K := hI.toInvertibleSheaf.tensorProduct L
-  choose t ht using fun i ↦
-    ((L.existsUnique_idealTwist_section_iff hI (s i)).mpr
-      (le_iSup (fun j ↦ L.zeroIdeal (s j)) i)).exists
-  refine ⟨t, ht, (K.iSup_nonvanishingLocus_eq_top_iff t).mpr ?_⟩
-  have hmul : (⨆ i, K.zeroIdeal (t i)) * J = J := by
-    rw [(J.gc_mul_colon).l_iSup]
-    exact iSup_congr fun i ↦ (L.zeroIdeal_idealTwistInclusion hI (t i)).symm.trans
-      (congrArg L.zeroIdeal (ht i))
-  exact hI.mul_left_cancel (by simpa only [mul_comm, Scheme.IdealSheafData.top_mul] using hmul)
 
 end TauCeti.AlgebraicGeometry.InvertibleSheaf

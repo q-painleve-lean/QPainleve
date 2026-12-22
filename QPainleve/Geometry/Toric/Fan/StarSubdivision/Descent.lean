@@ -96,12 +96,11 @@ theorem IsSubdivision.isProjectiveOver_of_common_pointBlowup {F Ψ : Fan i}
     J.blowup.IsProjectiveOver k) hker).mp hprojective
 
 private theorem exists_rayBoundaryIdeal_of_exceptional_comap
-    {Y : Scheme} {J : Y.IdealSheafData}
-    (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (e : (Φ.finiteFanScheme k) ≅ Y)
+    {Y : Scheme} {J : Y.IdealSheafData} (hc : Φ.IsComplete) (e : (Φ.finiteFanScheme k) ≅ Y)
     (hJ : J.IsExceptionalCurveOfFirstKind)
     (hle : ((J.comap e.hom).support : Set (Φ.finiteFanScheme k)) ⊆
-      (Φ.toricBoundaryIdeal k hc.nonempty_cones).support) :
-    ∃ r : Φ.Ray, J.comap e.hom = Φ.rayDivisorIdeal k hΦ r := by
+      (Φ.boundaryIdealSheaf k).support) :
+    ∃ r : Φ.Ray, J.comap e.hom = Φ.rayIdealSheaf k r := by
   let := hJ.isIntegral_subscheme
   let K := J.comap e.hom
   have : IsIntegral K.subscheme :=
@@ -110,14 +109,15 @@ private theorem exists_rayBoundaryIdeal_of_exceptional_comap
   have hK := hJ.isEffectiveCartier.comap e.hom
   let q : CodimensionOnePoint (Φ.finiteFanScheme k) :=
     ⟨K.subschemeι (genericPoint K.subscheme), hK.coheight_subschemeι_genericPoint⟩
-  have hq : q ∈ Set.range (Φ.rayBoundaryChartPoint (R := k) hΦ) := by
-    rw [Φ.range_rayBoundaryChartPoint (R := k) hΦ (Φ.bot_mem hc.nonempty_cones.some.property),
+  have hq : q ∈ Set.range (Φ.rayGenericPoint k) := by
+    rw [Fan.range_rayGenericPoint k (Φ.bot_mem hc.nonempty_cones.some.property),
       Set.mem_ofPred, ← Set.mem_compl_iff,
-      ← Φ.support_toricBoundaryIdeal k hc.nonempty_cones]
+      ← Φ.coe_support_boundaryIdealSheaf k (h₀ := hc.nonempty_cones)]
     exact hle (by rw [← range_subschemeι]; exact Set.mem_range_self _)
   obtain ⟨r, hr⟩ := hq
   refine ⟨r, ?_⟩
-  rw [rayDivisorIdeal_def k, hr, vanishingIdeal_closure_subschemeι_genericPoint]
+  rw [rayIdealSheaf_eq_vanishingIdeal_rayGenericPoint _ k, hr,
+    vanishingIdeal_closure_subschemeι_genericPoint]
 
 section Point
 
@@ -135,8 +135,8 @@ private theorem exists_exceptional_ray_of_pointBlowup
     (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (hp : IsClosed ({p} : Set X))
     (e : (Φ.finiteFanScheme k) ≅ (I).blowup) (he : e.hom ≫ π ≫ f = s[Φ])
     (hle : (((E).comap e.hom).support : Set (Φ.finiteFanScheme k)) ⊆
-      (Φ.toricBoundaryIdeal k hc.nonempty_cones).support) :
-    ∃ r : Φ.Ray, (E).comap e.hom = Φ.rayDivisorIdeal k hΦ r ∧
+      (Φ.boundaryIdealSheaf k).support) :
+    ∃ r : Φ.Ray, (E).comap e.hom = Φ.rayIdealSheaf k r ∧
       Φ.rayBoundarySelfIntersection k hΦ r = -1 := by
   let : (I).blowup.Over S := ⟨π ≫ f⟩
   let : e.hom.IsOver S := ⟨he⟩
@@ -144,19 +144,20 @@ private theorem exists_exceptional_ray_of_pointBlowup
   have hdim := ((smoothOfRelativeDimension_iff_ringKrullDim_stalk_eq f 2).mp inferInstance).2 p hp
   have := isRegularLocalRing_stalk_of_smooth f p
   have hE := isExceptionalCurveOfFirstKind_comap_blowupToBase_of_closedPoint p hp hdim
-  obtain ⟨r, hr⟩ := exists_rayBoundaryIdeal_of_exceptional_comap k hΦ hc e hE hle
+  obtain ⟨r, hr⟩ := exists_rayBoundaryIdeal_of_exceptional_comap k hc e hE hle
   have : Nonempty Φ.cones := hc.nonempty_cones
-  let := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := k) hΦ
+  let := hΦ.uniqueFactorizationMonoid_stalk k
   have hclass := hE.isEffectiveCartier.pullback_mk_toInvertibleSheaf (g := e.hom)
-    (hr.symm ▸ Φ.isEffectiveCartier_rayDivisorIdeal k hΦ r)
-  rw [mk_toInvertibleSheaf_congr _ (Φ.isEffectiveCartier_rayDivisorIdeal k hΦ r) hr] at hclass
+    (hr.symm ▸ Φ.isEffectiveCartier_rayIdealSheaf k hΦ r)
+  rw [mk_toInvertibleSheaf_congr _ (Φ.isEffectiveCartier_rayIdealSheaf k hΦ r) hr] at hclass
   have hproj : (I).blowup.IsProjectiveOver k := (I).isProjectiveOver_blowup_of_isNoetherianRing k
   refine ⟨r, hr, ?_⟩
-  let K := (Φ.isEffectiveCartier_rayDivisorIdeal k hΦ r).toInvertibleSheaf
+  let K := (Φ.isEffectiveCartier_rayIdealSheaf k hΦ r).toInvertibleSheaf
   have hprime : (LineBundleClass.mk K)⁻¹ =
-      primeDivisorClass (Φ.rayBoundaryChartPoint (R := k) hΦ r) := by
+      primeDivisorClass (Φ.rayGenericPoint k r) := by
     dsimp only [K]
-    rw [primeDivisorClass_def, mk_toInvertibleSheaf_congr _ _ (Φ.rayDivisorIdeal_def k hΦ r)]
+    rw [primeDivisorClass_def, mk_toInvertibleSheaf_congr _ _
+      (Φ.rayIdealSheaf_eq_vanishingIdeal_rayGenericPoint k r)]
   rw [rayBoundarySelfIntersection_def k, ← hprime, ← hclass, ← pullback_inv,
     Chow.classIntersectionNumber_pullback_of_isIso k e.hom]
   simpa only [blowupExceptionalClass_def, pullback_one, one_mul, zpow_one,
@@ -185,7 +186,7 @@ private theorem exists_baseIso_comp_eq_of_toric_centres
     exact hs
   have hN : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
   have : SmoothOfRelativeDimension 2 s[Ψ] :=
-    hN ▸ Ψ.smoothOfRelativeDimension_finiteFanSchemeToSpec k hΨ
+    hN ▸ hΨ.smoothOfRelativeDimension_finiteFanSchemeToSpec k
   have : Smooth f := SmoothOfRelativeDimension.smooth 2 f
   have : Smooth s[Ψ] := SmoothOfRelativeDimension.smooth 2 s[Ψ]
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
@@ -203,7 +204,7 @@ private theorem exists_baseIso_of_exceptional_ray
     (b : Basis (Fin 2) ℤ N) (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
     (hp : IsClosed ({p} : Set X)) (e : (Φ.finiteFanScheme k) ≅ (I).blowup)
     (hover : e.hom ≫ π ≫ f = s[Φ])
-    (r : Φ.Ray) (hr : (E).comap e.hom = Φ.rayDivisorIdeal k hΦ r)
+    (r : Φ.Ray) (hr : (E).comap e.hom = Φ.rayIdealSheaf k r)
     (hsq : Φ.rayBoundarySelfIntersection k hΦ r = -1) :
     ∃ (Ψ : Fan i) (_ : Ψ.IsRegular) (_ : Ψ.IsComplete) (h : Φ.IsSubdivision Ψ)
       (g : X ≅ (Ψ.finiteFanScheme k)),
@@ -221,7 +222,7 @@ private theorem exists_baseIso_of_exceptional_ray
     (Ψ.distinguishedSection (R := k) σ).ker_eq_ker_fromSpecResidueField
   have ht' : ∃ t' : (Φ.finiteFanScheme k) ≅ J.blowup,
       t'.hom ≫ J.blowupToBase = h.toFanHom.finiteFanSchemeHom k ∧
-        (J.comap J.blowupToBase).comap t'.hom = Φ.rayDivisorIdeal k hΦ r := by
+        (J.comap J.blowupToBase).comap t'.hom = Φ.rayIdealSheaf k r := by
     generalize (Ψ.distinguishedSection (R := k) σ).ker = L at t ht htE hJ
     subst L
     exact ⟨t, ht, htE⟩
@@ -262,15 +263,15 @@ theorem exists_toric_base_of_pointBlowup (b : Basis (Fin 2) ℤ N)
     (hp : IsClosed ({p} : Set X)) (hpD : p ∈ D.support)
     (e : (Φ.finiteFanScheme k) ≅ (I).blowup) (hover : e.hom ≫ π ≫ f = s[Φ])
     (hD : (((D.comap π).comap e.hom).support : Set (Φ.finiteFanScheme k)) =
-      (Φ.toricBoundaryIdeal k hc.nonempty_cones).support) :
-    ∃ (Ψ : Fan i) (_ : Ψ.IsRegular) (hc' : Ψ.IsComplete) (h : Φ.IsSubdivision Ψ)
+      (Φ.boundaryIdealSheaf k).support) :
+    ∃ (Ψ : Fan i) (_ : Ψ.IsRegular) (_ : Ψ.IsComplete) (h : Φ.IsSubdivision Ψ)
       (g : (Ψ.finiteFanScheme k) ≅ X),
       e.hom ≫ π = h.toFanHom.finiteFanSchemeHom k ≫ g.hom ∧ g.hom ≫ f = s[Ψ] ∧
-      (D.comap g.hom).support = (Ψ.toricBoundaryIdeal k hc'.nonempty_cones).support := by
+      (D.comap g.hom).support = (Ψ.boundaryIdealSheaf k).support := by
   have hle : ((I).support : Set X) ⊆ D.support :=
     (Scheme.support_ker_fromSpecResidueField_of_isClosed hp).symm ▸ Set.singleton_subset_iff.mpr hpD
   have hE : (((E).comap e.hom).support : Set (Φ.finiteFanScheme k)) ⊆
-      (Φ.toricBoundaryIdeal k hc.nonempty_cones).support := by
+      (Φ.boundaryIdealSheaf k).support := by
     rw [← hD, support_comap, support_comap, support_comap, support_comap]
     exact Set.preimage_mono (Set.preimage_mono hle)
   obtain ⟨r, hr, hs⟩ := exists_exceptional_ray_of_pointBlowup k hΦ hc hp e hover hE
@@ -295,7 +296,7 @@ theorem exists_toric_base_of_pointBlowup (b : Basis (Fin 2) ℤ N)
   apply (h.toFanHom.finiteFanSchemeHom k).surjective.preimage_injective
   have hB := congrArg (fun J : (Φ.finiteFanScheme k).IdealSheafData ↦
       (J.support : Set (Φ.finiteFanScheme k)))
-    (h.radical_comap_toricBoundaryIdeal k hc.nonempty_cones hc'.nonempty_cones)
+    (h.radical_comap_boundaryIdealSheaf k)
   rw [support_radical, support_comap, Closeds.coe_preimage] at hB
   rw [hB, ← hD, ← comap_comp, hπ, comap_comp, support_comap, Closeds.coe_preimage]
   simp only [Iso.symm_hom, support_comap, Closeds.coe_preimage]
@@ -311,11 +312,11 @@ theorem exists_toric_base_of_nodal_tower [IsAlgClosed k] (b : Basis (Fin 2) ℤ 
     (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (e : (Φ.finiteFanScheme k) ≅ Y)
     (he : e.hom ≫ T.toBase ≫ X ↘ S = s[Φ])
     (hD : (((D.comap T.toBase).comap e.hom).support : Set (Φ.finiteFanScheme k)) =
-      (Φ.toricBoundaryIdeal k hc.nonempty_cones).support) :
-    ∃ (Ψ : Fan i) (_ : Ψ.IsRegular) (hc' : Ψ.IsComplete) (h : Φ.IsSubdivision Ψ)
+      (Φ.boundaryIdealSheaf k).support) :
+    ∃ (Ψ : Fan i) (_ : Ψ.IsRegular) (_ : Ψ.IsComplete) (h : Φ.IsSubdivision Ψ)
       (g : (Ψ.finiteFanScheme k) ≅ X),
       e.hom ≫ T.toBase = h.toFanHom.finiteFanSchemeHom k ≫ g.hom ∧ g.hom ≫ X ↘ S = s[Ψ] ∧
-      (D.comap g.hom).support = (Ψ.toricBoundaryIdeal k hc'.nonempty_cones).support := by
+      (D.comap g.hom).support = (Ψ.boundaryIdealSheaf k).support := by
   induction hT generalizing Φ with
   | nil =>
     refine ⟨Φ, hΦ, hc, IsSubdivision.refl Φ, e, by simp, by simpa using he, ?_⟩
@@ -324,7 +325,8 @@ theorem exists_toric_base_of_nodal_tower [IsAlgClosed k] (b : Basis (Fin 2) ℤ 
     subst J
     let : W.Over S := ⟨T.toBase ≫ X ↘ S⟩
     have hW : W ↘ S = T.toBase ≫ X ↘ S := rfl
-    let : W.IsProjectiveOver k := T.isProjectiveOver k
+    have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian (X ↘ S)
+    let : W.IsProjectiveOver k := T.isProjectiveOver k (h := ⟨rfl⟩)
     have : SmoothOfRelativeDimension 2 (W ↘ S) :=
       hT.isClosedPointTower.smoothOfRelativeDimension (X ↘ S)
     have hpD : p ∈ (D.comap T.toBase).support := by
@@ -353,9 +355,9 @@ theorem exists_toric_of_boundaryComplexity_zero [IsAlgClosed k] [Nonempty Φ.con
       (internalBlowupTower k b s c).2.toTower.toBase ≫ s[Φ])
     (hD : ((D.comap T.toBase).comap e.inv).support =
       (Scheme.Hom.ker (internalBlowupTower k b s c).2.boundaryι).support) :
-    ∃ (Ψ : Fan i) (_ : Ψ.IsRegular) (hc' : Ψ.IsComplete) (g : (Ψ.finiteFanScheme k) ≅ X),
+    ∃ (Ψ : Fan i) (_ : Ψ.IsRegular) (_ : Ψ.IsComplete) (g : (Ψ.finiteFanScheme k) ≅ X),
       g.hom ≫ X ↘ S = s[Ψ] ∧
-        (D.comap g.hom).radical = Ψ.toricBoundaryIdeal k hc'.nonempty_cones := by
+        (D.comap g.hom).radical = Ψ.boundaryIdealSheaf k := by
   have hlen := boundaryComplexity_eq_length_of_toricPresentation k hΦ b s c hc hCartier hT e hD
   have hn : n = 0 := by omega
   subst n
@@ -364,14 +366,15 @@ theorem exists_toric_of_boundaryComplexity_zero [IsAlgClosed k] [Nonempty Φ.con
   intro e he hD
   have hover : e.inv ≫ T.toBase ≫ X ↘ S = s[Φ] := by simpa using he
   have hs : (((D.comap T.toBase).comap e.inv).support : Set (Φ.finiteFanScheme k)) =
-      (Φ.toricBoundaryIdeal k hc.nonempty_cones).support := by
+      (Φ.boundaryIdealSheaf k).support := by
     have hD' := congrArg (fun J : Closeds (Φ.finiteFanScheme k) ↦
       (J : Set (Φ.finiteFanScheme k))) hD
     simpa only [WithBoundary.boundaryι_nil, ker_subschemeι] using hD'
   obtain ⟨Ψ, hΨ, hc', _, g, -, hg, hsupport⟩ :=
     exists_toric_base_of_nodal_tower k b hT hΦ hc e.symm hover hs
   refine ⟨Ψ, hΨ, hc', g, hg, ?_⟩
-  rw [← vanishingIdeal_support, hsupport, Ψ.toricBoundaryIdeal_def k]
+  let : Nonempty Ψ.cones := hc'.nonempty_cones
+  rw [← vanishingIdeal_support, hsupport, Ψ.boundaryIdealSheaf_eq_vanishingIdeal k]
   congr 1
 
 end TauCeti.Toric.Fan

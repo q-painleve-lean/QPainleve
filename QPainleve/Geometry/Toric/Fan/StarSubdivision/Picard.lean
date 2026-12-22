@@ -13,7 +13,8 @@ import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Residual
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.Geometry.Toric.Fan.Boundary.Subdivision
 import QPainleve.Geometry.Toric.BaseChange.FiniteType
-import QPainleve.Geometry.Toric.Fan.Boundary.Ideal
+import QPainleve.Geometry.Toric.BaseChange.Boundary.RayDivisor
+import QPainleve.Geometry.Toric.BaseChange.Boundary.StrictTransform
 import TauCeti.AlgebraicGeometry.RationalPoint.Basic
 import TauCeti.AlgebraicGeometry.Morphisms.Smooth.Regular
 import TauCeti.AlgebraicGeometry.Morphisms.Smooth.RelativeDimension
@@ -42,7 +43,7 @@ local notation "X[" Δ "]" => Fan.finiteFanScheme k Δ
 local notation "p[" σ "]" =>
   Fan.distinguishedSection (R := k) _ σ (IsLocalRing.closedPoint k)
 
-local notation "D[" h "," ρ "]" => Fan.rayDivisorIdeal k _ h ρ
+local notation "D[" ρ "]" => Fan.rayIdealSheaf _ k ρ
 local notation "R[" h "," ρ "]" => Fan.rayChartDivisorToPicard k _ h (Pi.single ρ 1)
 
 private theorem pullback_rayChartDivisorToPicard_single_of_closedPoint
@@ -52,27 +53,27 @@ private theorem pullback_rayChartDivisorToPicard_single_of_closedPoint
     {I : (X[Φ]).IdealSheafData} (hI : I = vanishingIdeal ⟨closure {p}, isClosed_closure⟩)
     (e : X[Ψ] ≅ I.blowup) (he : e.hom ≫ I.blowupToBase = (s.toFanHom.finiteFanSchemeHom k)) :
     let pull := (pullbackHom (s.toFanHom.finiteFanSchemeHom k)).toAdditive.toIntLinearMap
-    pull R[hΦ, ρ] = R[hΨ, s.liftRay ρ] + (D[hΦ, ρ].stalkOrder p).toNat •
+    pull R[hΦ, ρ] = R[hΨ, s.liftRay ρ] + (D[ρ].stalkOrder p).toNat •
       Additive.ofMul (pullback e.hom I.blowupExceptionalClass) := by
   classical
   subst I
   let f := Φ.finiteFanSchemeToSpec k
   let : SmoothOfRelativeDimension 2 f :=
-    hN ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k hΦ
+    hN ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k
   let : Smooth f := SmoothOfRelativeDimension.smooth 2 f
   let : IsNoetherian X[Φ] := isNoetherian_of_finiteType f
   let : IsRegularLocalRing (X[Φ].presheaf.stalk p) := isRegularLocalRing_stalk_of_smooth f p
   have hdim := ((smoothOfRelativeDimension_iff_ringKrullDim_stalk_eq f 2).mp inferInstance).2 p hp
   have hcodim := coheight_eq_of_isClosed_of_smoothOfRelativeDimension (n := 2) f hp
-  have hout : (Φ.rayBoundaryChartPoint (R := k) hΦ ρ).val ∉
+  have hout : (Φ.rayGenericPoint k ρ).val ∉
       ((vanishingIdeal ⟨closure {p}, isClosed_closure⟩).support : Set X[Φ]) := by
     rw [coe_support_vanishingIdeal, Closeds.coe_mk, hp.closure_eq, Set.mem_singleton_iff]
     intro heq
-    have hh := (Φ.rayBoundaryChartPoint (R := k) hΦ ρ).property
+    have hh := (Φ.rayGenericPoint k ρ).property
     rw [heq, hcodim] at hh
     exact (by decide : (2 : ℕ∞) ≠ 1) hh
-  have hstrict := s.comap_ker_blowupMap_rayDivisorIdeal k hΨ hΦ e he ρ hout
-  have hD := Φ.isEffectiveCartier_rayDivisorIdeal k hΦ ρ
+  have hstrict := s.comap_ker_blowupMap_rayIdealSheaf k e he ρ hout
+  have hD := Φ.isEffectiveCartier_rayIdealSheaf k hΦ ρ
   have hS := hD.strictTransform_pointBlowup hp hdim
   have hclass := congrArg (pullback e.hom)
     (hD.toLineBundleClass_strictTransform_pointBlowup hp hdim)
@@ -81,11 +82,12 @@ private theorem pullback_rayChartDivisorToPicard_single_of_closedPoint
   erw [he] at hclass
   simp only [pullback_pow, pullback_inv] at hclass
   rw [IsEffectiveCartier.pullback_mk_toInvertibleSheaf _ (hS.comap e.hom),
-    mk_toInvertibleSheaf_congr _ (Ψ.isEffectiveCartier_rayDivisorIdeal k hΨ _) hstrict] at hclass
-  let := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := k) hΦ
-  let := Ψ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := k) hΨ
+    mk_toInvertibleSheaf_congr _ (Ψ.isEffectiveCartier_rayIdealSheaf k hΨ _) hstrict] at hclass
+  let := hΦ.uniqueFactorizationMonoid_stalk k
+  let := hΨ.uniqueFactorizationMonoid_stalk k
   simp only [rayChartDivisorToPicard_single, one_smul, primeDivisorClass_def,
-    ← Φ.rayDivisorIdeal_def k hΦ, ← Ψ.rayDivisorIdeal_def k hΨ]
+    ← Φ.rayIdealSheaf_eq_vanishingIdeal_rayGenericPoint k,
+    ← Ψ.rayIdealSheaf_eq_vanishingIdeal_rayGenericPoint k]
   apply Additive.toMul.injective
   simp only [AddMonoidHom.coe_toIntLinearMap,
     MonoidHom.toAdditive_apply_apply, pullbackHom_apply, toMul_ofMul, toMul_add, toMul_nsmul]
@@ -116,7 +118,8 @@ theorem IsSubdivision.pullback_rayDivisorToPicard_single_of_pointBlowup
   have h := pullback_rayChartDivisorToPicard_single_of_closedPoint k s hΦ hΨ hN
     (isClosed_singleton_of_section (Φ.distinguishedSection_comp_finiteFanSchemeToSpec σ)) ρ hI e he
   dsimp only at h
-  rw [Φ.stalkOrder_rayBoundaryIdeal_distinguishedPoint k hΦ] at h
+  have hs := Φ.stalkOrder_rayDivisor_distinguishedPoint k hΦ σ ρ (IsLocalRing.closedPoint k)
+  rw [hs] at h
   split_ifs at h ⊢ <;> simpa only [ENat.toNat_one, ENat.toNat_zero, one_nsmul, zero_nsmul,
     one_zsmul, zero_zsmul] using h
 

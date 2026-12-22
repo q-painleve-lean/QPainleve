@@ -161,8 +161,8 @@ private theorem mutationWallRelation (hc : Φ.IsComplete)
   let : ((Ψ).finiteFanScheme K).IsProjectiveOver K := hTarget
   have hwall' := (Ψ).rayBoundaryPoint_selfIntersection_smul_add_sum_eq_zero K hΨ hdim (r ρ)
   rw [hfilter, Finset.sum_pair ((r).injective.ne hne)] at hwall'
-  simp only [← rayBoundarySelfIntersection_def] at hwall'
-  rw [← rayBoundarySelfIntersection_def] at hwall
+  simp only [← rayBoundarySelfIntersection_def _ hΨ] at hwall'
+  rw [← rayBoundarySelfIntersection_def _ hΦ] at hwall
   refine ⟨prev, next, hprev, hnext, hneigh, hwall, ?_⟩
   calc
     _ = (d' (r ρ) • (r ρ).primitiveGenerator +
@@ -250,7 +250,7 @@ local notation "A[" Ξ "," hΞ "," hProjective "]" =>
       (Eq.mp (congrArg
         (fun n ↦ SmoothOfRelativeDimension n (Fan.finiteFanSchemeToSpec K Ξ))
         (Eq.trans (Module.finrank_eq_card_basis b) (Fintype.card_fin 2)))
-        (Fan.smoothOfRelativeDimension_finiteFanSchemeToSpec Ξ K hΞ))))
+        (Fan.IsRegular.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΞ))))
 local notation "D[" hΞ "," ρ "]" =>
   (Fan.rayChartDivisorToPicard K _ hΞ (@Pi.single _ (fun _ ↦ ℤ) _ (Classical.decEq _) ρ 1))
 local notation "F" => mutationFiberClass K b p hΦ
@@ -270,7 +270,7 @@ private theorem intersection_mutationFiberClass_ray (ρ : Φ.Ray) :
   let : Nonempty Φ.cones := ⟨p.toCone⟩
   obtain ⟨prev, next, hprev, hnext, hneigh, hwall⟩ :=
     Φ.exists_rayBoundaryPoint_selfIntersection_relation K b hΦ hc ρ
-  rw [← rayBoundarySelfIntersection_def] at hwall
+  rw [← rayBoundarySelfIntersection_def _ hΦ] at hwall
   have hconePrev := ((hneigh prev).mpr (Or.inl rfl)).2
   have hconeNext := ((hneigh next).mpr (Or.inr rfl)).2
   have hprev' : b.detDualEquiv prev.primitiveGenerator ρ.primitiveGenerator = 1 := by
@@ -278,7 +278,7 @@ private theorem intersection_mutationFiberClass_ray (ρ : Φ.Ray) :
   let : SmoothOfRelativeDimension 2 (Φ.finiteFanScheme K ↘ Spec (CommRingCat.of K)) := by
     rw [Φ.finiteFanScheme_over K]
     simpa only [Module.finrank_eq_card_basis b, Fintype.card_fin] using
-      Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ
+      hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K
   dsimp only
   rw [mutationFiberClass_eq_positiveCharacter,
     Φ.intersectionBilinForm_rayChartDivisorToPicard_single K (decEq := Classical.decEq _) hΦ b hc f
@@ -324,10 +324,10 @@ private theorem intersection_rayDivisor_mutation (hc : Φ.IsComplete)
   have hN : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
   let : SmoothOfRelativeDimension 2 (Φ.finiteFanScheme K ↘ Spec (CommRingCat.of K)) := by
     rw [Φ.finiteFanScheme_over K]
-    exact hN ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ
+    exact hN ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K
   let : SmoothOfRelativeDimension 2 ((Ψ).finiteFanScheme K ↘ Spec (CommRingCat.of K)) := by
     rw [(Ψ).finiteFanScheme_over K]
-    exact hN ▸ (Ψ).smoothOfRelativeDimension_finiteFanSchemeToSpec K hΨ
+    exact hN ▸ (hΨ).smoothOfRelativeDimension_finiteFanSchemeToSpec K
   dsimp only
   rw [(Ψ).intersectionBilinForm_rayChartDivisorToPicard_single_single K
       (decEq := Classical.decEq _) hΨ hN (r ρ) (r τ),

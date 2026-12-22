@@ -8,8 +8,8 @@ module
 public import QPainleve.AlgebraicGeometry.Blowup.Disjoint
 public import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Composition
 
-import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Reduced
 import QPainleve.AlgebraicGeometry.IdealSheaf.Restriction
+import TauCeti.AlgebraicGeometry.Blowup.StrictTransform.Reduced
 import TauCeti.AlgebraicGeometry.IdealSheaf.Locality
 
 /-!
@@ -62,7 +62,7 @@ theorem comap_ker_blowupMap_blowupCommOfDisjoint (I J D : X.IdealSheafData)
     dsimp only [I', b]
     rw [compl_support_comap, Scheme.Hom.comp_preimage]
   rw [ha, hb]
-  rw [comap_map_of_isPullback_of_isOpenImmersion _ (isPullback_morphismRestrict e.hom V).flip,
+  rw [comap_map_of_isPullback_of_flat _ _ (isPullback_morphismRestrict e.hom V).flip,
     ← comap_comp, morphismRestrict_ι, ← comap_comp, Category.assoc, hbase, comap_comp, hV]
 
 /-- If the support of a factor is disjoint from the center, taking a strict
@@ -90,8 +90,8 @@ theorem ker_blowupMap_mul_of_disjoint (I D E : X.IdealSheafData)
   have hV :
       (I.blowupMap (D * E).subschemeι).ker.comap V.ι =
         ((I.blowupMap D.subschemeι).ker * E.comap b).comap V.ι := by
-    rw [comap_mul, comap_ker_blowupMap_subschemeι_exceptionalCompl,
-      comap_ker_blowupMap_subschemeι_exceptionalCompl, comap_mul, comap_mul]
+    rw [comap_mul, comap_ker_blowupMap_subschemeι_compl_support_eq_comap,
+      comap_ker_blowupMap_subschemeι_compl_support_eq_comap, comap_mul, comap_mul]
   -- On the complement of the other factor, that factor restricts to the unit ideal.
   have hW :
       (I.blowupMap (D * E).subschemeι).ker.comap W.ι =
@@ -99,8 +99,8 @@ theorem ker_blowupMap_mul_of_disjoint (I D E : X.IdealSheafData)
     have hE : (E.comap b).comap W.ι = ⊤ :=
       (comap_eq_top_iff _ _).mpr (Scheme.Opens.ι_preimage_self W)
     rw [comap_mul, hE, ← one_eq_top, mul_one,
-      comap_ker_blowupMap_subschemeι_eq_map_comap_of_isOpenImmersion,
-      comap_ker_blowupMap_subschemeι_eq_map_comap_of_isOpenImmersion]
+      comap_ker_blowupMap_subschemeι_eq_map_comap,
+      comap_ker_blowupMap_subschemeι_eq_map_comap]
     rw [comap_mul, comap_comp E, hE, ← one_eq_top, mul_one]
   refine ext_of_comap_openCover (I.blowup.openCoverOfIsOpenCover U hU) ?_
   rintro (_ | _)
@@ -143,9 +143,9 @@ theorem comap_ker_blowupMap_reduced_total_blowupCommOfDisjoint
     (S[I',(D.comap J.blowupToBase).radical]).comap (I.blowupCommOfDisjoint J h).hom =
       ((S[I,D]).comap J'.blowupToBase).radical := by
   dsimp only
-  have := I.isReduced_subscheme_ker_blowupMap D
-  rw [J.radical_comap_blowupToBase_eq_ker_blowupMap_subschemeι_mul D hJ,
-    (J.comap I.blowupToBase).radical_comap_blowupToBase_eq_ker_blowupMap_subschemeι_mul _ hJ']
+  have := I.isReduced_subscheme_ker_blowupMap_subschemeι D
+  rw [J.radical_comap_blowupToBase_eq_ker_blowupMap_mul D hJ,
+    (J.comap I.blowupToBase).radical_comap_blowupToBase_eq_ker_blowupMap_mul _ hJ']
   exact comap_ker_blowupMap_adjoin_exceptional_blowupCommOfDisjoint I J D h
 
 /-- Interchanging blowups at disjoint centers identifies the boundaries obtained

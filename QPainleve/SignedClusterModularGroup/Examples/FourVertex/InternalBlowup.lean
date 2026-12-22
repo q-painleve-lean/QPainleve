@@ -126,20 +126,22 @@ include hΦ in
 omit [IsAlgClosed k₀] in
 private theorem smooth_base : SmoothOfRelativeDimension 2 f := by
   rw [Fan.finiteFanScheme_over k₀]
-  simpa only [rank_two] using Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+  simpa only [rank_two] using hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
 
+omit [Nonempty Φ.cones] in
 include hΦ in
 private theorem smooth_model : SmoothOfRelativeDimension 2 g :=
   let := smooth_base (k₀ := k₀) hΦ
   (hT).smoothOfRelativeDimension f
 
 include hΦ hc in
-omit [IsAlgClosed k₀] in
+omit [Nonempty Φ.cones] [IsAlgClosed k₀] in
 private theorem isProjectiveOver_model :
     letI : (Y).Over S := ⟨g⟩
     (Y).IsProjectiveOver k₀ := by
   let : (X).IsProjectiveOver k₀ := Φ.isProjectiveOver_finiteFanScheme_of_isComplete k₀ hΦ hc b₂
-  exact (T).isProjectiveOver k₀
+  let : (Y).Over S := ⟨g⟩
+  exact (T).isProjectiveOver k₀ (h := ⟨rfl⟩)
 
 open Classical in
 private theorem marking_boundaryPrime (j : ZMod 8) :
@@ -207,6 +209,7 @@ private def numberedPrime : ZMod 8 ↪ CodimensionOnePoint Y :=
   (v.trans (Fan.internalBlowupBoundaryPrimeEquiv k₀ hΦ b₂ s c)).toEmbedding.trans
     (D).boundaryPrimeEmbedding
 
+omit [Nonempty Φ.cones] in
 private theorem mem_support_iff_mem_range_numberedPrime (p : CodimensionOnePoint Y) :
     p.val ∈ (D).support ↔ p ∈ Set.range (numberedPrime v hΦ c) := by
   have he : Set.range (numberedPrime v hΦ c) = Set.range (D).boundaryPrimeEmbedding := by
@@ -289,12 +292,12 @@ variable {Ω : Fan i₂} [Nonempty Ω.cones]
   (hΩ : Ω.IsRegular) (hcΩ : Ω.IsComplete) (r : Fin 4 ≃ Ω.Ray)
   (hr : (fun j ↦ (r j).primitiveGenerator) = ![b₂ 0, b₂ 1, -b₂ 0, (0 : ℤ) • b₂ 0 - b₂ 1])
   {W : Scheme} {T₀ : BlowupTower (Ω.finiteFanScheme k₀) 4 W} {H : Φ.IsSubdivision Ω}
-  (hT₀ : IsNodalBoundaryTower (Ω.toricBoundaryIdeal k₀ inferInstance)
+  (hT₀ : IsNodalBoundaryTower (Ω.boundaryIdealSheaf k₀)
     (Ω.finiteFanSchemeToSpec k₀) (𝟙 _) T₀)
   (a : (Φ.finiteFanScheme k₀) ≅ W) (ha : a.hom ≫ T₀.toBase = (H.toFanHom.finiteFanSchemeHom k₀))
 
 local notation "Q" => (Ω.finiteFanScheme k₀)
-local notation "P" => Ω.toricBoundaryIdeal k₀ inferInstance
+local notation "P" => Ω.boundaryIdealSheaf k₀
 
 omit [Nonempty Φ.cones] [Nonempty Ω.cones] in
 include a ha in
@@ -307,7 +310,7 @@ private theorem base_over :
     a.hom ≫ (W ↘ S) = (a.hom ≫ T₀.toBase) ≫ (Q ↘ S) := (Category.assoc _ _ _).symm
     _ = (X ↘ S) := ha.symm ▸ comp_over (H.toFanHom.finiteFanSchemeHom k₀) S⟩
 
-omit [Nonempty Φ.cones] in
+omit [Nonempty Ω.cones] [Nonempty Φ.cones] in
 include hΩ hT₀ a ha hcΩ in
 omit [IsAlgClosed k₀] in
 private theorem rational_of_octagon :
@@ -350,7 +353,7 @@ theorem exists_four_vertex_internal_blowup (parameters : Fin 4 → k₀ˣ) :
           dsimp only [base]
           rw [Fan.finiteFanScheme_over k₀]
           simpa only [finrank_pi, Fintype.card_fin] using
-            Ψ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΨ
+            hΨ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
         exact (Fan.isClosedPointTower_internalBlowupTower k₀ b₂ centers parameters)
           |>.smoothOfRelativeDimension base
       letI := (P.1 ↘ S).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
@@ -360,7 +363,8 @@ theorem exists_four_vertex_internal_blowup (parameters : Fin 4 → k₀ˣ) :
         exchangeMatrix.matrix ∧
       (Fan.rayChargeMap centers).range.toAddSubgroup.index = 2 ∧
       ∃ (hD : boundary.IsEffectiveCartier) (_ : PrestableFamily (boundary.subscheme ↘ S)),
-        LineBundleClass.mk hD.toInvertibleSheaf = LineBundleClass.mk (canonicalBundle k₀ P.1 2) ∧
+        LineBundleClass.mk hD.toInvertibleSheaf =
+          LineBundleClass.mk (Scheme.canonicalBundle k₀ P.1 2) ∧
         TauCeti.IsPrimitive (Additive.ofMul δ(hD)) ∧ δ(hD).IsNef k₀ projection ∧
         classIntersectionNumber k₀ P.1 δ(hD) δ(hD) = 0 ∧
         ∃ A : Cycle(boundary.subscheme),
@@ -383,7 +387,7 @@ theorem exists_four_vertex_internal_blowup (parameters : Fin 4 → k₀ˣ) :
   let : Scheme.IsRationalOver ((Ψ.finiteFanScheme k₀) ↘ S) :=
     rational_of_octagon hΩ hcΩ hT₀ a ha
   let := smooth_base (k₀ := k₀) hΨ
-  let hD₀ := Ψ.isEffectiveCartier_boundaryIdeal k₀ hΨ hcΨ rank_two
+  let hD₀ := Ψ.isEffectiveCartier_boundaryIdealSheaf k₀ hΨ
   let hD := Fan.isEffectiveCartier_internalBlowupBoundary k₀ b₂ (diagonalRay rays) hΨ parameters hD₀
   obtain ⟨_, hpre, _, A, _, _, _, hA⟩ := Fan.exists_numbering_internalBlowup_of_cyclicRays k₀
     hΨ hcΨ b₂ (diagonalRay rays) parameters rays hnext hD

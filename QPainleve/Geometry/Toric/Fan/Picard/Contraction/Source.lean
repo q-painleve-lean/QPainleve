@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.AffineSpace.Dimension
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.InternalCurve
-public import QPainleve.Geometry.Toric.Fan.Boundary.Node
+public import QPainleve.Geometry.Toric.BaseChange.Boundary.Node.Basic
 public import QPainleve.Geometry.Toric.Fan.Presentation.Basic
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.ExceptionalConfiguration
@@ -45,7 +45,7 @@ variable {k : Type u} [Field k] [IsAlgClosed k] {N V : Type u}
 
 local notation "SpecC" => Spec (CommRingCat.of k)
 local notation "g(" X ")" => (X ↘ SpecC)
-local notation "K(" X ")" => LineBundleClass.mk (canonicalBundle k X 2)
+local notation "K(" X ")" => LineBundleClass.mk (Scheme.canonicalBundle k X 2)
 local notation "rankTwo" => (Eq.trans (Module.finrank_eq_card_basis b) (Fintype.card_fin 2))
 local notation "RootFree(" Y ", " B ")" =>
   (¬ ∃ (C : Scheme) (j : C ⟶ Y) (_ : IsClosedImmersion j) (_ : IsIntegral C)
@@ -59,7 +59,7 @@ private theorem contraction_baseCenters_of_root_free (hΦ : Φ.IsRegular) (hc : 
     {r : ℕ} (s : Fin r → Φ.Ray) (c : Fin r → kˣ)
     {Y : Scheme} [Y.Over (Spec (.of k))] (B : Y.IdealSheafData) (hroot : RootFree(Y, B)) :
     let : Nonempty Φ.cones := hc.nonempty_cones
-    let D := Φ.toricBoundaryIdeal k hc.nonempty_cones
+    let D := Φ.boundaryIdealSheaf k
     let M := internalBlowupTower k b s c
     ∀ (a : Y ≅ M.1),
       a.hom ≫ M.2.toTower.toBase ≫ Φ.finiteFanSchemeToSpec k = g(Y) →
@@ -75,7 +75,7 @@ private theorem contraction_baseCenters_of_root_free (hΦ : Φ.IsRegular) (hc : 
   let : SmoothOfRelativeDimension 2 g((Φ.finiteFanScheme k)) := by
     rw [Φ.finiteFanScheme_over k]
     exact ((Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)) ▸
-      Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k hΦ
+      hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k
   let J (j : Fin r) := (s j).internalCenter k b (c j)
   choose p hp hsm hpJ using fun j ↦ (s j).exists_closedPoint_formallySmooth_internalCenter k b (c j)
   have hJ (j : Fin r) : ∃ q : D.subscheme, IsClosed ({q} : Set D.subscheme) ∧
@@ -142,7 +142,7 @@ theorem exists_toric_contraction_of_root_free_presentation
       (m : ℕ) (Y : Scheme) (T : BlowupTower X m Y),
       IsNodalBoundaryTower D g(X) (𝟙 X) T ∧
       let : Nonempty Φ.cones := hc.nonempty_cones
-      let I := Φ.toricBoundaryIdeal k hc.nonempty_cones
+      let I := Φ.boundaryIdealSheaf k
       let E := (D.comap T.toBase).radical
       let M := Fan.internalBlowupTower k b s c
       let H := Fan.isClosedPointTower_internalBlowupTower k b s c
@@ -158,7 +158,7 @@ theorem exists_toric_contraction_of_root_free_presentation
           v.hom ≫ I.subschemeι = E.subschemeι ≫ a.hom ≫ M.2.toTower.toBase := by
   obtain ⟨r, ⟨Φ, hΦ, hc, s, c, m, Y, T, hT, e, he, hB⟩⟩ := (hasToricPresentation_iff ..).mp h
   let : Nonempty Φ.cones := hc.nonempty_cones
-  let I := Φ.toricBoundaryIdeal k hc.nonempty_cones
+  let I := Φ.boundaryIdealSheaf k
   let E := (D.comap T.toBase).radical
   let M := Fan.internalBlowupTower k b s c
   let : Y.Over SpecC := ⟨T.toBase ≫ g(X)⟩

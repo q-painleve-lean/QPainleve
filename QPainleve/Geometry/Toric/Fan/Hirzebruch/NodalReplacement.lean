@@ -194,7 +194,7 @@ private theorem exists_numbered_hirzebruch_model_of_bisection_plane
     {n : ℕ} [NeZero n] {m : Empty → (A.subscheme ↘ S).smoothLocus}
     (B : Scheme.NodalCycleNumbering m n) (j : ZMod n) (hA : A.IsEffectiveCartier)
     (hcan : LineBundleClass.mk hA.toInvertibleSheaf =
-      LineBundleClass.mk (canonicalBundle k₀ Plane 2)) :
+      LineBundleClass.mk (Scheme.canonicalBundle k₀ Plane 2)) :
     let q := B.ambientNode j
     ∃ (Ψ : Fan i) (hΨ : Ψ.IsRegular) (hcΨ : Ψ.IsComplete) (d : Basis (Fin 2) ℤ N)
       (r' : Fin 4 ≃ Ψ.Ray) (f : (Ψ.finiteFanScheme k₀) ≅ (I[q]).blowup),
@@ -203,13 +203,14 @@ private theorem exists_numbered_hirzebruch_model_of_bisection_plane
       letI : SmoothOfRelativeDimension 2 (X' ↘ S) := by
         rw [finiteFanScheme_over]
         exact ((finrank_eq_card_basis d).trans (Fintype.card_fin 2)) ▸
-          Ψ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΨ
+          hΨ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
       let E := (RN[A,q]).comap f.hom
       (fun l ↦ (r' l).primitiveGenerator) = ![d 0, d 1, -d 0, d 0 - d 1] ∧
       f.hom ≫ π[q] ≫ Plane ↘ S = X' ↘ S ∧
       ∃ (hE : E.IsEffectiveCartier) (hPre : PrestableFamily (E.subscheme ↘ S)),
         letI := hPre
-        LineBundleClass.mk hE.toInvertibleSheaf = LineBundleClass.mk (canonicalBundle k₀ X' 2) ∧
+        LineBundleClass.mk hE.toInvertibleSheaf =
+          LineBundleClass.mk (Scheme.canonicalBundle k₀ X' 2) ∧
         Nonempty (Scheme.NodalCycleNumbering (Empty.elim : Empty → (E.subscheme ↘ S).smoothLocus)
           (n + 1)) := by
   intro q
@@ -332,12 +333,11 @@ theorem exists_hirzebruch_one_nodal_replacement_of_bisection
     {D : (Φ.finiteFanScheme k₀).IdealSheafData} [PrestableFamily (D.subscheme ↘ S)]
     (hD : D.IsEffectiveCartier)
     (hK : LineBundleClass.mk hD.toInvertibleSheaf =
-      LineBundleClass.mk (canonicalBundle k₀ (Φ.finiteFanScheme k₀) 2))
+      LineBundleClass.mk (Scheme.canonicalBundle k₀ (Φ.finiteFanScheme k₀) 2))
     (t : D.boundaryPrimes)
     (ht : (Φ.hirzebruchPicardBasis k₀ b 1 hΦ r hr).repr
       (Additive.ofMul (@primeDivisorClass _ _ _
-        (Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R :=
-          k₀) hΦ) (D.boundaryPrimeEmbedding t))) 1
+        (hΦ.uniqueFactorizationMonoid_stalk k₀) (D.boundaryPrimeEmbedding t))) 1
       = 2)
     {n : ℕ} [NeZero n] {α : Type*} {m : α → (D.subscheme ↘ S).smoothLocus}
     (B : Scheme.NodalCycleNumbering m n) (j : ZMod n) :
@@ -354,7 +354,7 @@ theorem exists_hirzebruch_one_nodal_replacement_of_bisection
       letI : SmoothOfRelativeDimension 2 (X' ↘ S) := by
         rw [finiteFanScheme_over]
         exact ((finrank_eq_card_basis d).trans (Fintype.card_fin 2)) ▸
-          Ψ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΨ
+          hΨ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
       IsClosed ({p} : Set Plane) ∧ IsClosed ({q} : Set Plane) ∧
       (a.hom ≫ π[p]) x = q ∧ p ≠ q ∧
       a.hom ≫ π[p] ≫ Plane ↘ S = X ↘ S ∧ f.hom ≫ π[q] ≫ Plane ↘ S = X' ↘ S ∧
@@ -367,7 +367,8 @@ theorem exists_hirzebruch_one_nodal_replacement_of_bisection
       E.boundaryComplexity + 1 = D.boundaryComplexity ∧
       ∃ (hE : E.IsEffectiveCartier) (hPre : PrestableFamily (E.subscheme ↘ S)),
         letI := hPre
-        LineBundleClass.mk hE.toInvertibleSheaf = LineBundleClass.mk (canonicalBundle k₀ X' 2) ∧
+        LineBundleClass.mk hE.toInvertibleSheaf =
+          LineBundleClass.mk (Scheme.canonicalBundle k₀ X' 2) ∧
         Nonempty (Scheme.NodalCycleNumbering (Empty.elim : Empty → (E.subscheme ↘ S).smoothLocus)
           (n + 1)) := by
   intro X x

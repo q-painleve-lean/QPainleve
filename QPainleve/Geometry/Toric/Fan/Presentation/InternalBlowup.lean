@@ -43,14 +43,14 @@ universe u
 
 variable (K : Type u) [Field K] [IsAlgClosed K]
   {N V : Type u} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
-  {i : N →+ V} {Φ : Fan i} [h₀ : Nonempty Φ.cones]
+  {i : N →+ V} {Φ : Fan i}
   (b : Module.Basis (Fin 2) ℤ N) (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
   {m : ℕ} (ρ : Fin m → Φ.Ray) (c : Fin m → Kˣ)
   {X : Scheme} {s : X ⟶ Spec (.of K)} {D : X.IdealSheafData}
   {p : D.subscheme}
 
 local notation "A" => internalBlowupTower K b ρ c
-local notation "B" => Φ.toricBoundaryIdeal K h₀
+local notation "B" => Φ.boundaryIdealSheaf K
 local notation "j" => WithBoundary.boundaryι (Sigma.snd A)
 local notation "J" =>
   Scheme.Hom.ker (Scheme.fromSpecResidueField (Scheme.IdealSheafData.subscheme D) p)
@@ -158,7 +158,6 @@ private theorem exists_isPullback_snoc_internalBlowupTower [IsReduced D.subschem
   have : IsClosedImmersion (j' ≫ (I).blowupToBase) := hj'.symm ▸ inferInstance
   have : IsClosedImmersion (U.boundaryι ≫ l) := hj'l.symm ▸ inferInstance
   have : IsReduced (B).subscheme := by
-    rw [Φ.toricBoundaryIdeal_def K]
     infer_instance
   refine ⟨l, g, hpb, ?_, ?_⟩
   · rw [WithBoundary.toTower_snoc, toBase_snoc]
@@ -218,7 +217,7 @@ theorem exists_toric_presentation_of_internal_blowup
     (by simpa only [Category.assoc, f] using he) (by simpa only [f, comap_comp] using hD)
     hp hs hJ hfiso
   obtain ⟨Z, R, g, hR, hg⟩ := hT.exists_isPullback_blowup_of_avoids_nodes I hI E
-    (comap_ker_blowupMap_subschemeι_exceptionalCompl I D)
+    (comap_ker_blowupMap_subschemeι_compl_support_eq_comap I D)
   -- Both the appended toric model and the lifted nodal model realize this fiber product.
   have hpb : IsPullback (l ≫ e.hom) v T.toBase (I).blowupToBase :=
     hv.of_iso' (Iso.refl _) e.symm (Iso.refl _) (Iso.refl _)

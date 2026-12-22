@@ -9,13 +9,16 @@ public import Mathlib.LinearAlgebra.BilinearForm.IsometryEquiv
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Numerical
 public import QPainleve.AlgebraicGeometry.CartierDivisor.Excision
 public import TauCeti.LinearAlgebra.BilinearForm.Prod
+import Mathlib.AlgebraicGeometry.ZariskisMainTheorem
 import QPainleve.AlgebraicGeometry.Blowup.Point.Fiber
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
-import QPainleve.AlgebraicGeometry.Morphisms.Modification.IsoLocus
 import QPainleve.AlgebraicGeometry.Morphisms.Smooth.Factorial
 import Mathlib.LinearAlgebra.Projection
+import TauCeti.AlgebraicGeometry.Morphisms.Dominant
+import TauCeti.AlgebraicGeometry.Morphisms.Modification.IsoLocus
 import TauCeti.AlgebraicGeometry.Morphisms.Smooth.Regular
+import TauCeti.AlgebraicGeometry.Scheme.Normal
 
 /-!
 # Picard markings for specified contractions
@@ -80,7 +83,7 @@ theorem IsClosedPointTower.pullback_exceptionalClass_eq_one_of_mapsTo_isoLocus
         Set.mem_compl_iff, not_not]
       simpa only [toBase_snoc, Scheme.Hom.comp_apply, J, SetLike.mem_coe] using hg a
     refine Fin.lastCases ?_ (fun l ↦ ?_) j
-    · rw [exceptionalClass_snoc_last, ← J.blowupExceptionalClass_def]
+    · rw [exceptionalClass_snoc_last]
       apply J.pullback_blowupExceptionalClass_eq_one
       rw [J.comap_eq_top_iff, ← top_le_iff]
       intro a _
@@ -98,7 +101,7 @@ end ExceptionalRestriction
 
 section ExceptionalSpan
 
-variable (k : Type u) [Field k] [PerfectField k] [Z.Over (Spec (.of k))]
+variable (k : Type u) [Field k] [Z.Over (Spec (.of k))]
   [SmoothOfRelativeDimension 2 (f(k,Z))] [IsIntegral Z] [IsNoetherian Z]
 
 /-- The span of the total exceptional classes of `T`, expressed in the marking of `U`
@@ -124,7 +127,7 @@ theorem markedExceptionalSpan_eq_span_range :
   funext j
   apply (U.picardMarking hU (f(k,Z))).injective
   rw [LinearEquiv.apply_symm_apply, picardMarking_apply, picardHom_picardEquivOfCommonResolution,
-    picardHom_apply_single T j 1, zpow_one]
+    picardHom_apply_single T j, toMul_ofMul]
 
 /-- The span of the exceptional classes is the pure exceptional summand in the
 coordinates of the contraction tower. -/
@@ -148,6 +151,7 @@ theorem mem_markedExceptionalSpan_iff (a : Pic(Z) × (Fin n → ℤ)) :
     simpa only [L, LinearMap.comp_apply, LinearMap.inr_apply, LinearEquiv.coe_toLinearMap, ha]
       using (E).apply_symm_apply a
 
+variable [PerfectField k] in
 include hT in
 /-- The total exceptional span in the ordered marking is the span of the actual
 prime divisors contracted by the projection, expressed in that same marking. -/
@@ -157,7 +161,7 @@ theorem markedExceptionalSpan_eq_comap_primeDivisorSpanCompl :
     let : IsIntegral W := hU.isIntegral (f(k,Z))
     let := hU.smoothOfRelativeDimension (f(k,Z))
     let := (U.toBase ≫ f(k,Z)).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
-    P = ((p ⁻¹ᵁ T.toBase.isoLocus).primeDivisorSpanCompl).comap U.picardHom := by
+    P = ((p ⁻¹ᵁ T.toBase.isoLocus).primeDivisorSpanCompl).comap U.picardHom.toIntLinearMap := by
   intro p _ _ _ _
   classical
   let O := T.toBase.isoLocus
@@ -180,15 +184,16 @@ theorem markedExceptionalSpan_eq_comap_primeDivisorSpanCompl :
     rw [morphismRestrict_comp]
     exact IsIso.comp_isIso' (inferInstance : IsIso (e.hom ∣_ T.toBase ⁻¹ᵁ O)) hIso
   have hbase (a : Pic(X)) : U.picardHom (E (a, 0)) ∈ V.primeDivisorSpanCompl ↔ a = 0 := by
-    rw [picardHom_picardEquivOfCommonResolution, picardHom_apply_zero, pullback_comp,
-      ← Submodule.Quotient.mk_eq_zero, ← p.quotientPrimeDivisorSpanComplEquiv_mk O,
+    rw [picardHom_picardEquivOfCommonResolution, picardHom_apply_zero_right, toMul_ofMul,
+      pullback_comp, ← Submodule.Quotient.mk_eq_zero, ← p.quotientPrimeDivisorSpanComplEquiv_mk O,
       ofMul_toMul, LinearEquiv.map_eq_zero_iff, Submodule.Quotient.mk_eq_zero, hO,
       Submodule.mem_bot]
-  have hsub : P ≤ V.primeDivisorSpanCompl.comap U.picardHom := by
+  have hsub : P ≤ V.primeDivisorSpanCompl.comap U.picardHom.toIntLinearMap := by
     rw [markedExceptionalSpan_eq_span_range k hT hU e, Submodule.span_le]
     rintro _ ⟨j, rfl⟩
-    rw [SetLike.mem_coe, Submodule.mem_comap, picardHom_picardEquivOfCommonResolution,
-      picardHom_apply_single T j 1, zpow_one]
+    rw [SetLike.mem_coe, Submodule.mem_comap, AddMonoidHom.coe_toIntLinearMap,
+      picardHom_picardEquivOfCommonResolution,
+      picardHom_apply_single T j, toMul_ofMul]
     apply (V.mem_primeDivisorSpanCompl_iff _).mpr
     rw [pullback_comp]
     apply hT.pullback_exceptionalClass_eq_one_of_mapsTo_isoLocus (f(k,X))
@@ -220,8 +225,8 @@ local notation "F(" S "," d ")" =>
   LinearMap.BilinForm.prod (B(S)) (-(dotProductBilin ℤ ℤ : LinearMap.BilinForm ℤ (Fin d → ℤ)))
 local notation "noeth(" S ")" => isNoetherian_of_finiteType (f(k,S))
 local notation "E" =>
-  @picardEquivOfCommonResolution X Y Z W m n T U k _ _ _ _ _ _ _ _ (noeth(X)) (noeth(Z)) hT hU e
-local notation "P" => @markedExceptionalSpan X Y Z W m n U k _ _ _ _ _ (noeth(Z)) hU T e
+  @picardEquivOfCommonResolution X Y Z W m n T U k _ _ _ _ _ _ _ (noeth(X)) (noeth(Z)) hT hU e
+local notation "P" => @markedExceptionalSpan X Y Z W m n U k _ _ _ _ (noeth(Z)) hU T e
 local notation "K" => LinearMap.BilinForm.orthogonal (F(Z,n)) P
 
 include he in
@@ -303,7 +308,7 @@ theorem picardHom_contractedPicardMarking_symm (a : Pic(X)) :
   let : IsNoetherian X := isNoetherian_of_finiteType (f(k,X))
   let : IsNoetherian Z := isNoetherian_of_finiteType (f(k,Z))
   rw [coe_contractedPicardMarking_symm_apply, picardHom_picardEquivOfCommonResolution,
-    picardHom_apply_zero, pullback_comp]
+    picardHom_apply_zero_right, toMul_ofMul, pullback_comp]
 
 include hT he in
 /-- The marked pullback lattice of the base and the marked exceptional span are complements. -/

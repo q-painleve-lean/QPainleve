@@ -39,7 +39,7 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {b : Module.Basis (Fin 2) ℤ N} {s : Fin r → Φ.Ray} {hΦ : Φ.IsRegular}
 
 local notation "S" => Spec (CommRingCat.of k)
-local notation "D[" Φ "," h "]" => Scheme.IdealSheafData.subscheme (Fan.toricBoundaryIdeal k Φ h)
+local notation "D[" Φ "]" => Scheme.IdealSheafData.subscheme (Fan.boundaryIdealSheaf Φ k)
 local notation "XTor[" r "]" => Spec (CommRingCat.of (TauCeti.LaurentRing k (Fin r)))
 local notation "Pic[" Φ "," r "]" =>
   Additive (LineBundleClass (Fan.finiteFanScheme k Φ)) × (Fin r → ℤ)
@@ -47,8 +47,8 @@ local notation "opBasis" b:arg => Module.Basis.reindex b (Equiv.swap 0 1)
 local notation "centers" c:arg => (fun j ↦ c (ofAdd (Pi.single j 1)))
 local notation "tower(" b "," s "," c ")" => internalBlowupTower k b s (centers c)
 
-variable [PrestableFamily ((Φ.toricBoundaryIdeal k h₀).subscheme ↘ Spec (.of k))]
-  {γ : Type*} {a : γ → ((Φ.toricBoundaryIdeal k h₀).subscheme ↘ Spec (.of k)).smoothLocus}
+variable [PrestableFamily ((Φ.boundaryIdealSheaf k).subscheme ↘ Spec (.of k))]
+  {γ : Type*} {a : γ → ((Φ.boundaryIdealSheaf k).subscheme ↘ Spec (.of k)).smoothLocus}
   {T : Scheme.NodalCycleNumbering a m} {o : ZMod m}
   {J : L →ₗ[ℤ] Additive (LineBundleClass (Φ.finiteFanScheme k)) × (Fin r → ℤ)}
 

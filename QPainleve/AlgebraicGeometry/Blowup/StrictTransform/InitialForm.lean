@@ -36,13 +36,6 @@ local notation "π" => Proj.toSpecCoeff (grade J)
 local notation "hU" => (U.property : IsAffineOpen U.val)
 local notation "ι" => I.blowupChart hU
 
--- Choose the additive group used by the associated graded ring in the Proj model.
-local instance {A : Type u} [CommRing A] (L : Ideal A) :
-    AddSubgroupClass (Submodule (A ⧸ L) L.AssociatedGraded) L.AssociatedGraded :=
-  @Submodule.addSubgroupClass (A ⧸ L) L.AssociatedGraded
-    (Ideal.Quotient.commRing L).toRing (DirectSum.commRing L.GradedPiece).toAddCommGroup
-    Algebra.toModule
-
 private theorem toSpecCoeff_preimage_basicOpen_rees (a : R) :
     π ⁻¹ᵁ (PrimeSpectrum.basicOpen a : (Spec R).Opens) =
       Proj.basicOpen (grade J) (algebraMap R (_root_.reesAlgebra J) a) := by

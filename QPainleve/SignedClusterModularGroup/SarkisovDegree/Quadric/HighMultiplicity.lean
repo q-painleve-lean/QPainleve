@@ -52,7 +52,7 @@ local notation "fP" => (P ↘ S)
 local notation "H" => mk (Proj.symmetricAlgebraTwistingBundle k₀ (Fin 3 → k₀) 1)
 local notation "degree" => Basis.picardTwistEquiv (Pi.basisFun k₀ (Fin 3))
 local notation "rankTwo" => Eq.trans (finrank_eq_card_basis b) (Fintype.card_fin 2)
-local notation "B[" Δ "," h "]" => Fan.toricBoundaryIdeal k₀ Δ (Fan.IsComplete.nonempty_cones h)
+local notation "B[" Δ "]" => Fan.boundaryIdealSheaf Δ k₀
 local notation "Π[" d "]" => Fan.projectiveSpace d (Fan.lattice Φ)
 local notation "hcΠ[" d "]" => Fan.isComplete_projectiveSpace d (Fan.lattice Φ)
 local notation "planeIso[" d "]" =>
@@ -74,7 +74,7 @@ private theorem two_mul_plane_degree_lt_of_unique_high_order
     (j : Fin n) :
     let : Nonempty Φ.cones := hc.nonempty_cones
     let : SmoothOfRelativeDimension 2 f[Φ] :=
-      rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+      rankTwo ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
     let x := mark[T,hT,f[Φ],g]
     let β := (Φ.hirzebruchPicardBasis k₀ b 0 hΦ r hr).repr x.1 0
     let α := (Φ.hirzebruchPicardBasis k₀ b 0 hΦ r hr).repr x.1 1
@@ -101,7 +101,7 @@ private theorem transverse_degree_lt_sum_of_two_high_orders
     {j l : Fin n} (hjl : j ≠ l) :
     let : Nonempty Φ.cones := hc.nonempty_cones
     let : SmoothOfRelativeDimension 2 f[Φ] :=
-      rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+      rankTwo ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
     let x := mark[T,hT,f[Φ],g]
     let β := (Φ.hirzebruchPicardBasis k₀ b 0 hΦ r hr).repr x.1 1
     let α := (Φ.hirzebruchPicardBasis k₀ b 0 hΦ r hr).repr x.1 0
@@ -132,7 +132,7 @@ theorem exists_sarkisov_path_decrease_of_quadric_high_fiber_centers
     {D : Y.IdealSheafData} :
     let : Nonempty Φ.cones := hc.nonempty_cones
     let : SmoothOfRelativeDimension 2 f[Φ] :=
-      rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+      rankTwo ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
     let : Y.Over S := ⟨T.toBase ≫ f[Φ]⟩
     let : SmoothOfRelativeDimension 2 (Y ↘ S) := hT.smoothOfRelativeDimension f[Φ]
     let : IsIntegral Y := hT.isIntegral f[Φ]
@@ -140,7 +140,7 @@ theorem exists_sarkisov_path_decrease_of_quadric_high_fiber_centers
     let β := (Φ.hirzebruchPicardBasis k₀ b 0 hΦ r hr).repr x.1 1
     let m := fun j ↦ -x.2 j
     let high := Finset.univ.filter (fun j ↦ β < 2 * m j)
-    B[Φ,hc].comap T.toBase = D * hT.ramificationIdealSheafToBase k₀ →
+    B[Φ].comap T.toBase = D * hT.ramificationIdealSheafToBase k₀ →
     high.Nonempty →
     (∃ fiber : (↑high : Type) ↪ Fin 2, ∀ j : high,
       (∀ k < j.val, hT.baseCenter k ≠ hT.baseCenter j) ∧
@@ -151,7 +151,7 @@ theorem exists_sarkisov_path_decrease_of_quadric_high_fiber_centers
         (hU : IsClosedPointTower P U) (e : Y ≅ Z),
         B.fan = Π[d] ∧ B.hom ≍ e.hom ≫ U.toBase ≫ (planeIso[d]).inv ∧
         (e.inv ≫ g) ≫ fP = U.toBase ≫ fP ∧ Scheme.BirationalOver (e.inv ≫ g) (𝟙 P) ∧
-        (B[Π[d],hcΠ[d]].comap (planeIso[d]).inv).comap U.toBase =
+        (B[Π[d]].comap (planeIso[d]).inv).comap U.toBase =
           D.comap e.inv * hU.ramificationIdealSheafToBase k₀ ∧
         let y := mark[U,hU,fP,e.inv ≫ g]
         0 < degree y.1 ∧ ∀ M' M, planeSarkisovBidegree (degree y.1).toNat M' <
@@ -165,8 +165,8 @@ theorem exists_sarkisov_path_decrease_of_quadric_high_fiber_centers
         (e.inv ≫ g) ≫ fP = U.toBase ≫ f[Ω] ∧ Scheme.BirationalOver (e.inv ≫ g) (𝟙 P) ∧
         let : Nonempty Ω.cones := hcΩ.nonempty_cones
         let : SmoothOfRelativeDimension 2 f[Ω] :=
-          rankTwo ▸ Ω.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΩ
-        B[Ω,hcΩ].comap U.toBase = D.comap e.inv * hU.ramificationIdealSheafToBase k₀ ∧
+          rankTwo ▸ hΩ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
+        B[Ω].comap U.toBase = D.comap e.inv * hU.ramificationIdealSheafToBase k₀ ∧
         let y := mark[U,hU,f[Ω],e.inv ≫ g]
         let β' := (Ω.hirzebruchPicardBasis k₀ d 0 hΩ s hs).repr y.1 1
         0 < β' ∧ ∀ M' M, hirzebruchSarkisovBidegree β'.toNat M' <

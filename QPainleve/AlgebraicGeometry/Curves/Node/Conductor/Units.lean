@@ -11,7 +11,6 @@ public import TauCeti.AlgebraicGeometry.Curves.Node.Blowup
 import QPainleve.AlgebraicGeometry.Morphisms.Etale.GlobalSections
 import TauCeti.AlgebraicGeometry.Curves.Node.FiniteEtale
 import TauCeti.AlgebraicGeometry.Morphisms.Etale.Basic
-import TauCeti.AlgebraicGeometry.Morphisms.FormallyUnramified
 import TauCeti.AlgebraicGeometry.ResidueField
 
 /-!

@@ -70,7 +70,7 @@ local notation "smooth" Ξ:arg h:arg =>
   Eq.mpr (congrArg (SmoothOfRelativeDimension 2) (Fan.finiteFanScheme_over k₀ Ξ))
     (Eq.mp (congrArg
       (fun n ↦ SmoothOfRelativeDimension n (Fan.finiteFanSchemeToSpec k₀ Ξ)) rankTwo)
-      (Fan.smoothOfRelativeDimension_finiteFanSchemeToSpec Ξ k₀ h))
+      (Fan.IsRegular.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ h))
 local notation "B[" Ξ "," h "," p "]" =>
   LinearMap.BilinForm.prod
     (@intersectionBilinForm k₀ _ (Fan.finiteFanScheme k₀ Ξ)
@@ -166,17 +166,17 @@ The auxiliary-coordinate identity is the one supplied by
 theorem contractedPicardMarkingOfRaySet_symm_pullback_mutation
     [pΨ : @Scheme.IsProjectiveOver k₀ _ (Fan.finiteFanScheme k₀ Ψ)
       (Fan.finiteFanSchemeOver k₀ Ψ)]
-    (u : (internalBlowupTower k₀ (h₀ := nΦ) b s c).1 ≅ Y)
-    (v : (internalBlowupTower k₀ (h₀ := nΨ) b (t) d).1 ≅ Y')
+    (u : (internalBlowupTower k₀ b s c).1 ≅ Y)
+    (v : (internalBlowupTower k₀ b (t) d).1 ≅ Y')
     (hu : u.hom ≫ T.toBase ≫ (X ↘ S) =
-      (internalBlowupTower k₀ (h₀ := nΦ) b s c).2.toTower.toBase ≫ (Φ.finiteFanSchemeToSpec k₀))
+      (internalBlowupTower k₀ b s c).2.toTower.toBase ≫ (Φ.finiteFanSchemeToSpec k₀))
     (hv' : v.hom ≫ T'.toBase ≫ (X' ↘ S) =
-      (internalBlowupTower k₀ (h₀ := nΨ) b (t) d).2.toTower.toBase ≫
+      (internalBlowupTower k₀ b (t) d).2.toTower.toBase ≫
         (Fan.finiteFanSchemeToSpec k₀ (Ψ)))
     (hD : (D.comap (u.hom ≫ T.toBase)).support =
-      (internalBlowupTower k₀ (h₀ := nΦ) b s c).2.boundaryι.ker.support)
+      (internalBlowupTower k₀ b s c).2.boundaryι.ker.support)
     (hD' : (D'.comap (v.hom ≫ T'.toBase)).support =
-      (internalBlowupTower k₀ (h₀ := nΨ) b (t) d).2.boundaryι.ker.support)
+      (internalBlowupTower k₀ b (t) d).2.boundaryι.ker.support)
     (R : Set Φ.Ray)
     (hR : R = contractedRaySet k₀ (h₀ := nΦ) hΦ b s c hT u hD)
     (hR' : r '' R = contractedRaySet k₀ (h₀ := nΨ) hΨ b (t) d hT' v hD')

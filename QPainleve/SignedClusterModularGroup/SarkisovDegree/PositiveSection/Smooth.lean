@@ -81,13 +81,13 @@ theorem exists_sarkisov_path_of_marked_positive_section_smooth_center
     {ι : Type*} (fiber : ι → Fin 2) (mark : ι → Fin (n + 1)) :
     let : Nonempty A.fan.cones := A.isComplete.nonempty_cones
     let : SmoothOfRelativeDimension 2 f[A] :=
-      rankTwo[b] ▸ A.fan.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ A.isRegular
+      rankTwo[b] ▸ A.isRegular.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
     let : IsNoetherian (A.fan.finiteFanScheme k₀) := by
       let : Smooth f[A] := SmoothOfRelativeDimension.smooth 2 _
       exact isNoetherian_of_finiteType f[A]
     let x := coords[T,hT,f[A],g]
     let basis := A.fan.hirzebruchPicardBasis k₀ b (e + 1 : ℕ) A.isRegular r hr
-    let sectionCenters := hT.strictTransformCenterIndices (A.fan.rayDivisorIdeal k₀ A.isRegular
+    let sectionCenters := hT.strictTransformCenterIndices (A.fan.rayIdealSheaf k₀
       (r 2))
     j ∈ sectionCenters →
     (∀ a, (∀ l < mark a, hT.baseCenter l ≠ hT.baseCenter (mark a)) ∧
@@ -103,14 +103,14 @@ theorem exists_sarkisov_path_of_marked_positive_section_smooth_center
       Scheme.BirationalOver (k.inv ≫ g) (𝟙 P) ∧
       let : Nonempty C.fan.cones := C.isComplete.nonempty_cones
       let : SmoothOfRelativeDimension 2 f[C] :=
-        rankTwo[d] ▸ C.fan.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ C.isRegular
+        rankTwo[d] ▸ C.isRegular.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
       let : IsNoetherian (C.fan.finiteFanScheme k₀) := by
         let : Smooth f[C] := SmoothOfRelativeDimension.smooth 2 _
         exact isNoetherian_of_finiteType f[C]
       let y := coords[U,hU,f[C],k.inv ≫ g]
       let basis' := C.fan.hirzebruchPicardBasis k₀ d e C.isRegular t ht
       let sectionCenters' :=
-        hU.strictTransformCenterIndices (C.fan.rayDivisorIdeal k₀ C.isRegular (t 2))
+        hU.strictTransformCenterIndices (C.fan.rayIdealSheaf k₀ (t 2))
       basis'.repr y.1 1 = basis.repr x.1 1 ∧ basis'.repr y.1 0 = basis.repr x.1 0 + x.2 j ∧
       y.2 = Fin.addCases (fun _ : Fin 1 ↦ -basis.repr x.1 1 - x.2 j) (x.2 ∘ j.succAbove) ∧
       sectionCenters' =
@@ -133,11 +133,11 @@ theorem exists_sarkisov_path_of_marked_positive_section_smooth_center
   let : T.toBase.IsOver S := ⟨rfl⟩
   let : u.hom.IsOver S := ⟨(Category.assoc _ _ _).symm.trans (hA ▸ comp_over A.hom S)⟩
   let E := D.comap u.inv
-  have hpole : (A.fan.toricBoundaryIdeal k₀ A.isComplete.nonempty_cones).comap T.toBase =
+  have hpole : (A.fan.boundaryIdealSheaf k₀).comap T.toBase =
       E * hT.ramificationIdealSheafToBase k₀ := by
     rw [hT.ramificationIdealSheafToBase_def k₀]
     have h := comap_eq_mul_ramificationIdealSheaf_comp_iff_of_isIso k₀ u.hom T.toBase 2
-      (D := A.fan.toricBoundaryIdeal k₀ A.isComplete.nonempty_cones) (Q := D)
+      (D := A.fan.boundaryIdealSheaf k₀) (Q := D)
     rw [IsIso.inv_eq_of_hom_inv_id u.hom_inv_id] at h
     exact h.mp (by simpa only [hA] using A.comap_boundaryIdeal)
   have hlink := hT.exists_sarkisov_path_of_smooth_section k₀ b (e + 1) A.isRegular A.isComplete

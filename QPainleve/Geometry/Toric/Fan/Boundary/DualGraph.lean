@@ -11,7 +11,7 @@ public import QPainleve.Geometry.Toric.Fan.CyclicOrder.Basic
 public import TauCeti.AlgebraicGeometry.Curves.DualGraph.Cycle
 
 import QPainleve.Geometry.Toric.Fan.Boundary.Intersection
-import QPainleve.Geometry.Toric.Fan.Boundary.Node
+import QPainleve.Geometry.Toric.BaseChange.Boundary.Node.Basic
 
 /-!
 # The oriented dual graph of a toric boundary
@@ -36,16 +36,17 @@ variable (k : Type u) [Field k] [IsSepClosed k] {N : Type u} {V : Type*}
   {i : N →+ V} {Φ : Fan i} [Nonempty Φ.cones]
 
 local notation "X" => Φ.finiteFanScheme k
-local notation "D" => Φ.toricBoundaryIdeal k inferInstance
+local notation "D" => Φ.boundaryIdealSheaf k
 local notation "C" => Scheme.IdealSheafData.subscheme D
 local notation "ν" => Scheme.IdealSheafData.blowupToBase (Scheme.singularLocus k C)
 local notation "base" => Spec (CommRingCat.of k)
 local notation "point" => (IsLocalRing.closedPoint k : base)
 local notation "G(" p ")" => Scheme.dualGraph (K := k) C p
 
-variable [PrestableFamily ((Φ.toricBoundaryIdeal k inferInstance).subscheme ↘ Spec (.of k))]
+variable [PrestableFamily ((Φ.boundaryIdealSheaf k).subscheme ↘ Spec (.of k))]
 variable {ι : Type*} (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (hdim : Module.finrank ℤ N = 2)
 
+omit [Nonempty Φ.cones] in
 include hΦ hc hdim in
 /-- The two-ray cones of a complete regular rank-two fan index the edges of the
 native dual graph via their distinguished points. -/
@@ -85,7 +86,8 @@ theorem exists_boundaryDualGraphEdgeEquiv (p : ι → (C ↘ base).smoothLocus) 
     refine ⟨⟨σ, hσ⟩, ((C).dualGraphEdgeEquiv p).injective (Subtype.ext ?_)⟩
     exact (D).subschemeι.isClosedEmbedding.injective ((hg ⟨σ, hσ⟩).trans he)
 
-include hdim in
+omit [Nonempty Φ.cones] in
+include hΦ hdim in
 private theorem exists_endpoint_of_distinguishedPoint (p : ι → (C ↘ base).smoothLocus)
     {σ : Φ.cones} {ρ τ : Φ.Ray}
     (hne : ρ ≠ τ) (hρ : ρ.toCone ≤ σ) (hτ : τ.toCone ≤ σ)
@@ -93,23 +95,23 @@ private theorem exists_endpoint_of_distinguishedPoint (p : ι → (C ↘ base).s
     (he : (D).subschemeι ((C).dualGraphEdgeEquiv p e).val =
       Φ.distinguishedSection (R := k) σ point) :
     ∃ b, (C).dualGraphVertexEquiv p ((G(p)).endpoint e b) =
-      Φ.boundaryNormalizationComponentEquiv k hΦ ρ := by
+      Φ.boundaryNormalizationComponentEquiv k ρ := by
   let z := ((C).dualGraphEdgeEquiv p e).val
-  let v := Φ.boundaryNormalizationComponentEquiv k hΦ ρ
+  let v := Φ.boundaryNormalizationComponentEquiv k ρ
   let U := (C).blowupComponent (K := k) v
   have hp : Φ.distinguishedSection (R := k) σ point ∈
-      ((Φ.rayDivisorIdeal k hΦ ρ ⊔ Φ.rayDivisorIdeal k hΦ τ).support : Set X) := by
-    rw [Φ.sup_rayBoundaryIdeal_eq_ker_distinguishedPoint k hΦ hdim hne σ hρ hτ,
+      ((Φ.rayIdealSheaf k ρ ⊔ Φ.rayIdealSheaf k τ).support : Set X) := by
+    rw [Φ.sup_rayIdealSheaf_eq_ker_distinguishedSection k hΦ hdim hne σ hρ hτ,
       Scheme.Hom.support_ker]
     exact subset_closure (Set.mem_range_self _)
   rw [support_sup, Closeds.coe_inf] at hp
-  have hz : z ∈ Set.range (ρ.boundaryComponentι k hΦ) := by
-    obtain ⟨x, hx⟩ := (range_subschemeι (Φ.rayDivisorIdeal k hΦ ρ)).symm ▸ hp.1
+  have hz : z ∈ Set.range (ρ.rayDivisorToBoundary k) := by
+    obtain ⟨x, hx⟩ := (range_subschemeι (Φ.rayIdealSheaf k ρ)).symm ▸ hp.1
     refine ⟨x, (D).subschemeι.isClosedEmbedding.injective ?_⟩
-    rw [← Scheme.Hom.comp_apply, ρ.boundaryComponentι_subschemeι k, he]
+    rw [← Scheme.Hom.comp_apply, ρ.rayDivisorToBoundary_subschemeι k, he]
     exact hx
   have hz' : z ∈ Set.range (U.ι ≫ ν) :=
-    (Φ.range_boundaryNormalizationComponentEquiv k hΦ ρ).symm ▸ hz
+    (Φ.range_boundaryNormalizationComponentEquiv k ρ).symm ▸ hz
   obtain ⟨x, hx⟩ := hz'
   obtain ⟨b, hb⟩ := ((C).branchPointEquiv ((C).dualGraphEdgeEquiv p e)).surjective
     ⟨U.ι x, (Scheme.Hom.comp_apply U.ι ν x).symm.trans hx⟩
@@ -117,7 +119,8 @@ private theorem exists_endpoint_of_distinguishedPoint (p : ι → (C ↘ base).s
   rw [congrArg Subtype.val hb, ← (C).coe_blowupComponent v]
   exact x.property
 
-include hc in
+omit [Nonempty Φ.cones] in
+include hΦ hc in
 /-- A positive cyclic numbering of the rays gives the oriented cycle on the actual
 dual graph of the reduced toric boundary. Each vertex is the normalized ray component,
 and edge `j` is the distinguished point of the cone containing rays `j` and `j + 1`. -/
@@ -130,7 +133,7 @@ theorem exists_toric_boundary_dualGraph_cycle (p : ι → (C ↘ base).smoothLoc
       (w : ZMod n ≃ (G(p)).Vertex),
       (∀ j k, (G(p)).endpoint (e j) (o (e j) k) =
         w ((DualGraph.cycle n).endpoint j k)) ∧
-      (∀ j, (C).dualGraphVertexEquiv p (w j) = Φ.boundaryNormalizationComponentEquiv k hΦ (u j)) ∧
+      (∀ j, (C).dualGraphVertexEquiv p (w j) = Φ.boundaryNormalizationComponentEquiv k (u j)) ∧
       ∀ j, ∃ σ : {σ : Φ.cones // Nat.card (ToricRay σ.val) = 2},
         (u j).toCone ≤ σ.val ∧ (u (j + 1)).toCone ≤ σ.val ∧
         (D).subschemeι ((C).dualGraphEdgeEquiv p (e j)).val =
@@ -139,10 +142,10 @@ theorem exists_toric_boundary_dualGraph_cycle (p : ι → (C ↘ base).smoothLoc
   have hdim : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
   obtain ⟨g, hg⟩ := exists_boundaryDualGraphEdgeEquiv k hΦ hc hdim p
   let e := c.trans g
-  let w := u.trans ((Φ.boundaryNormalizationComponentEquiv k hΦ).trans
+  let w := u.trans ((Φ.boundaryNormalizationComponentEquiv k).trans
     ((C).dualGraphVertexEquiv p).symm)
   have hw (j) : (C).dualGraphVertexEquiv p (w j) =
-      Φ.boundaryNormalizationComponentEquiv k hΦ (u j) := by simp only [w, Equiv.trans_apply,
+      Φ.boundaryNormalizationComponentEquiv k (u j) := by simp only [w, Equiv.trans_apply,
         Equiv.apply_symm_apply]
   have hne (j) : u j ≠ u (j + 1) := by
     intro h
@@ -155,7 +158,7 @@ theorem exists_toric_boundary_dualGraph_cycle (p : ι → (C ↘ base).smoothLoc
     (hne j).symm (hcone j).2 (hcone j).1 (e j) (hg (c j))
   let f (j : ZMod n) : Fin 2 → Fin 2 := ![l j, r j]
   have hf (j) : Function.Injective (f j) := Matrix.injective_pair_iff_ne.mpr fun h ↦
-    hne j ((Φ.boundaryNormalizationComponentEquiv k hΦ).injective
+    hne j ((Φ.boundaryNormalizationComponentEquiv k).injective
       ((hl j).symm.trans (h ▸ hr j)))
   let o (a : (G(p)).Edge) : Equiv.Perm (Fin 2) :=
     Equiv.ofBijective (f (e.symm a)) (Finite.injective_iff_bijective.mp (hf (e.symm a)))
@@ -182,8 +185,8 @@ variable (k : Type u) [Field k] [IsSepClosed k] {N N' : Type u} {V V' : Type*}
 variable [hΦ₀ : Nonempty Φ.cones] [hΨ₀ : Nonempty Ψ.cones]
 
 local notation "base" => Spec (CommRingCat.of k)
-local notation "D₁" => Fan.toricBoundaryIdeal k Φ hΦ₀
-local notation "D₂" => Fan.toricBoundaryIdeal k Ψ hΨ₀
+local notation "D₁" => Fan.boundaryIdealSheaf Φ k
+local notation "D₂" => Fan.boundaryIdealSheaf Ψ k
 local notation "C₁" => Scheme.IdealSheafData.subscheme D₁
 local notation "C₂" => Scheme.IdealSheafData.subscheme D₂
 local notation "g" => e.boundaryIso k hΦ₀ hΨ₀

@@ -219,7 +219,7 @@ theorem centre_eq_singleton_distinguishedSection_of_blowup
     f.centre = {Φ.distinguishedSection (R := k) σ pt} := by
   let s := Φ.finiteFanSchemeToSpec k
   let : SmoothOfRelativeDimension 2 s :=
-    hN ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec (R := k) hΦ
+    hN ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k
   exact Scheme.Hom.centre_eq_singleton_of_blowup_at_rational_point s
     (Φ.distinguishedSection (R := k) σ) w hw
 

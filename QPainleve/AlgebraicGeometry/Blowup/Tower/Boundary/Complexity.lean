@@ -29,7 +29,7 @@ namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
 open QPainleve
 
 variable {X Y : Scheme.{u}} {n : ℕ} {T : BlowupTower X n Y}
-  (k : Type u) [Field k] [PerfectField k] [IsIntegral X] [IsNoetherian X]
+  (k : Type u) [Field k] [IsIntegral X] [IsNoetherian X]
   [X.Over (Spec (.of k))] [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]
 
 include k in

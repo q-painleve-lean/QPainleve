@@ -9,11 +9,10 @@ public import QPainleve.AlgebraicGeometry.Blowup.Descent
 public import TauCeti.AlgebraicGeometry.Morphisms.IsoLocus
 public import TauCeti.AlgebraicGeometry.Morphisms.Smooth.RelativeDimension
 import QPainleve.AlgebraicGeometry.Blowup.Smooth
-import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Dimension
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus
-import TauCeti.AlgebraicGeometry.Blowup.ExceptionalDivisor
-import TauCeti.AlgebraicGeometry.Blowup.Restriction
+import TauCeti.AlgebraicGeometry.Blowup.Cohomology
+import TauCeti.AlgebraicGeometry.Blowup.Point.ExceptionalCurve
 
 /-!
 # Connected fibers of a point blowup
@@ -38,40 +37,6 @@ local notation "Iₚ" =>
   vanishingIdeal (Closeds.mk (closure (Set.singleton p)) isClosed_closure)
 local notation "πₚ" => blowupToBase Iₚ
 local notation "Eₚ" => comap Iₚ πₚ
-
-/-- The blowup of a regular closed point of local dimension two is an isomorphism
-precisely away from that point. -/
-theorem centre_blowupToBase_closed_point (hp : IsClosed ({p} : Set X))
-    (hdim : ringKrullDim (X.presheaf.stalk p) = 2) : (πₚ).centre = {p} := by
-  have hs : ((Iₚ).support : Set X) = {p} :=
-    (coe_support_vanishingIdeal _).trans hp.closure_eq
-  apply Set.Subset.antisymm
-  · intro x hx
-    by_contra hxp
-    rw [Hom.centre_def, Set.mem_compl_iff] at hx
-    apply hx
-    apply (πₚ).le_isoLocus_iff.mpr (Iₚ).isIso_blowupToBase_restrict_compl_support
-    simpa only [← SetLike.mem_coe, Closeds.coe_compl, hs, Set.mem_compl_iff] using hxp
-  · rw [Set.singleton_subset_iff, Hom.centre_def, Set.mem_compl_iff]
-    intro hi
-    have : Surjective πₚ := surjective_blowupToBase_point hp hdim
-    obtain ⟨x, hx⟩ := (πₚ).surjective p
-    have hE : ((Eₚ).support : Set (Iₚ).blowup) = πₚ ⁻¹' {p} := by
-      rw [← range_subschemeι, range_subschemeι_comap_pointBlowup hp]
-    have hmem : x ∈ (Eₚ).support := by
-      rw [← SetLike.mem_coe, hE]
-      exact hx
-    have : IsLocallyNoetherian (Iₚ).blowup :=
-      LocallyOfFiniteType.isLocallyNoetherian πₚ
-    obtain ⟨q, hq, _⟩ :=
-      (Iₚ).isEffectiveCartier_comap_blowupToBase.mem_support_iff_exists_codimensionOnePoint.mp hmem
-    have heq : πₚ (q : (Iₚ).blowup) = p := by
-      rw [← SetLike.mem_coe, hE] at hq
-      exact hq
-    have hc := (πₚ).coheight_eq_of_apply_mem_isoLocus (x := q) (heq.symm ▸ hi)
-    rw [heq, q.property] at hc
-    rw [ringKrullDim_stalk_eq_coheight, hc] at hdim
-    norm_num at hdim
 
 /-- Blowing up a regular closed point of local dimension two has connected fibers. -/
 theorem isConnected_preimage_singleton_blowup_closed_point (hp : IsClosed ({p} : Set X))
@@ -113,9 +78,9 @@ theorem surjective_and_centre_blowupToBase_of_closedPoint (hx : IsClosed ({x} : 
   obtain ⟨hs, hdim⟩ := (smoothOfRelativeDimension_iff_ringKrullDim_stalk_eq s 2).mp inferInstance
   have := LocallyOfFiniteType.isLocallyNoetherian s
   have := isRegularLocalRing_stalk_of_smooth s x
-  rw [X.ker_fromSpecResidueField_eq_vanishingIdeal]
-  exact ⟨IdealSheafData.surjective_blowupToBase_point hx (hdim x hx),
-    IdealSheafData.centre_blowupToBase_closed_point hx (hdim x hx)⟩
+  have := IdealSheafData.isContraction_blowupToBase_ker_fromSpecResidueField hx (hdim x hx)
+  exact ⟨inferInstance,
+    IdealSheafData.centre_blowupToBase_ker_fromSpecResidueField hx (hdim x hx)⟩
 
 /-- A blowup of a closed rational point of a smooth surface has that point as its
 non-isomorphism locus. -/

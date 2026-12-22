@@ -69,11 +69,9 @@ theorem exists_connecting_word_of_pair_iso
   obtain ⟨R⟩ := Q₀.nonempty_commonOrderedModels_of_pair_iso Q₁ h₀ h₁ e hD₀ hD₁
   let : R.surface.Over S := R.over
   let : SmoothOfRelativeDimension 2 (R.surface ↘ S) := R.smooth
-  let : R.surface.IsProjectiveOver k₀ := by
-    have h := R.structureMap_eq.trans (congrArg (· ≫ M₀.surface ↘ S) R.projection_eq_toBase)
-    have hover := congrArg (fun f ↦ (⟨f⟩ : R.surface.Over S)) h
-    exact Eq.mp (congrArg (fun o ↦ @Scheme.IsProjectiveOver k₀ _ R.surface o) hover.symm)
-      (R.tower.isProjectiveOver k₀)
+  let : R.surface.IsProjectiveOver k₀ :=
+    R.tower.isProjectiveOver k₀ (h := ⟨(R.structureMap_eq.trans
+      (congrArg (· ≫ M₀.surface ↘ S) R.projection_eq_toBase)).symm⟩)
   let : IsIntegral R.surface := R.integral
   let : IsNoetherian R.surface := R.tower.isNoetherian
   let : IsModification R.projection := R.isModification_projection

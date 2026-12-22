@@ -8,15 +8,15 @@ module
 public import TauCeti.AlgebraicGeometry.Curves.Node.DualGraph.Basic
 public import TauCeti.AlgebraicGeometry.Morphisms.IsoLocus
 
-import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
-import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus
-import TauCeti.AlgebraicGeometry.Blowup.ExceptionalDivisor
-import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.SchematicDensity
 import TauCeti.AlgebraicGeometry.IdealSheaf.VanishingIdeal
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Finite
 import TauCeti.AlgebraicGeometry.Noetherian
 import TauCeti.Topology.NoetherianSpace.IrreducibleComponents
 import TauCeti.Topology.Sober
+import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
+import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus
+import TauCeti.AlgebraicGeometry.Blowup.ExceptionalDivisor
+import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.SchematicDensity
 
 /-!
 # Normal components of nodal curves
@@ -44,26 +44,6 @@ local notation "ν" => IdealSheafData.blowupToBase I
 local notation "N" => IdealSheafData.blowup I
 local notation "V" => irreducibleComponents N
 local notation "η" => genericPoints.ofComponent
-
-/-- The normalization components form an open cover. -/
-theorem iSup_blowupComponent : ⨆ a : V, C.blowupComponent (K := k) a = ⊤ := by
-  have : IsRegular N := C.isRegular_blowup_singularLocus
-    (PrestableFamily.atWorstNodalOfRelativeDimensionOne (f := C ↘ Spec (.of k)))
-  apply top_unique
-  intro x _
-  exact TopologicalSpace.Opens.mem_iSup.mpr ⟨irreducibleComponentOf x,
-    (SetLike.mem_coe.mp (by rw [C.coe_blowupComponent]; exact mem_irreducibleComponentOf x))⟩
-
-/-- Distinct normalization components are disjoint opens. -/
-theorem pairwise_disjoint_blowupComponent :
-    Pairwise (Function.onFun Disjoint (C.blowupComponent (K := k))) := by
-  have : IsRegular N := C.isRegular_blowup_singularLocus
-    (PrestableFamily.atWorstNodalOfRelativeDimensionOne (f := C ↘ Spec (.of k)))
-  intro a b hab
-  apply TopologicalSpace.Opens.coe_disjoint.mp
-  simp only [C.coe_blowupComponent]
-  exact Set.disjoint_left.mpr fun _ ha hb ↦ hab
-    ((irreducibleComponentOf_eq_iff.mpr ha).symm.trans (irreducibleComponentOf_eq_iff.mpr hb))
 
 /-- Each normalization component's generic point maps to the smooth locus. -/
 theorem blowupComponentGeneric_mem_smoothLocus (v : V) :
@@ -99,7 +79,7 @@ open Order in
 theorem coheight_blowupComponentGeneric (v : V) : coheight (ν (η v)) = 0 := by
   have hv : IsMax (η v : N) := fun y hy ↦
     le_of_eq (TauCeti.mem_genericPoints_iff.mp (η v).property y (Scheme.le_iff_specializes.mp hy))
-  exact ((ν).coheight_eq_of_apply_mem_isoLocus (C.blowupComponentGeneric_mem_isoLocus v)).trans
+  exact ((ν).coheight_apply_of_mem_isoLocus (C.blowupComponentGeneric_mem_isoLocus v)).trans
     hv.coheight_eq_zero
 
 /-- The image of a normalization component under the normalization followed by a

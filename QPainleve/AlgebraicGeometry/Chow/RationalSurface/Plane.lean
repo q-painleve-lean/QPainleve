@@ -7,8 +7,8 @@ module
 
 public import QPainleve.AlgebraicGeometry.Chow.RationalSurface.RankOne
 public import QPainleve.AlgebraicGeometry.Curves.GenusZero
-public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Sections.TwistingSheaf
 public import TauCeti.AlgebraicGeometry.LineBundle.GlobalGeneration.Basic
+public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.CoordinateSection
 
 import QPainleve.AlgebraicGeometry.Chow.PrimeDivisor
 import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Effectivity
@@ -49,7 +49,7 @@ variable {k : Type u} [Field k] [IsAlgClosed k] {X : Scheme.{u}}
   [hRat : Scheme.IsRationalOver (X ↘ Spec (.of k))]
 
 local notation "S" => Spec (CommRingCat.of k)
-local notation "K" => LineBundleClass.mk (canonicalBundle k X 2)
+local notation "K" => LineBundleClass.mk (Scheme.canonicalBundle k X 2)
 local notation "B" => Chow.classIntersectionNumber k X
 local notation "O(" h ")" => InvertibleSheaf.dual (IsEffectiveCartier.toInvertibleSheaf h)
 
@@ -101,7 +101,7 @@ private theorem intersectionNumber_dual_eq_one_of_iso_projectiveLine
   rw [← intersectionNumber_pullback, intersectionNumber_def,
     eulerDegree_pullback_of_isIso e.hom (HomIsOver.comp_over (f := e.hom)),
     ← intersectionNumber_def,
-    ← Chow.classIntersectionNumber_eq_intersectionNumber_subschemeι k hX.le hI hdim,
+    ← Chow.classIntersectionNumber_eq_intersectionNumber_subschemeι k hI hdim,
     inv_mk]
   exact hsq
 

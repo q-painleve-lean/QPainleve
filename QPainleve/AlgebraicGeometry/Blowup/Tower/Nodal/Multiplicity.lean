@@ -66,14 +66,14 @@ theorem mem_centre_iff_two_le_stalkOrder (hT : IsNodalBoundaryTower D s (𝟙 X)
     have htwo := D.subschemeι.stalkOrder_eq_two_of_node
       (by simpa only [Scheme.IdealSheafData.ker_subschemeι] using hD) hnodal z hsing
     rw [Scheme.IdealSheafData.ker_subschemeι, hz] at htwo
-    exact htwo.ge.trans (D.stalkOrder_le_comap T.toBase (x : Y))
+    exact htwo.ge.trans (D.stalkOrder_le_stalkOrder_comap T.toBase (x : Y))
   · intro hx
     by_contra h
     have ho : T.toBase x ∈ T.toBase.isoLocus := by simpa [Scheme.Hom.centre_def] using h
     have := T.toBase.isIso_stalkMap_of_mem_isoLocus ho
     rw [D.stalkOrder_comap_of_isIso_stalkMap] at hx
     let y : CodimensionOnePoint X :=
-      ⟨T.toBase x, (T.toBase.coheight_eq_of_apply_mem_isoLocus ho).trans x.property⟩
+      ⟨T.toBase x, (T.toBase.coheight_apply_of_mem_isoLocus ho).trans x.property⟩
     have : IsRegularLocalRing (X.presheaf.stalk (y : X)) := isRegularLocalRing_stalk_of_smooth s _
     have := CodimensionOnePoint.isDiscreteValuationRing_stalk y
     exact not_le_of_gt (by decide : (1 : ℕ∞) < 2)
@@ -115,8 +115,7 @@ theorem toBase_mem_boundaryPrimes_iff_boundaryCoeff_eq_one
     (p : (D.comap T.toBase).boundaryPrimes) :
     letI := hT.isClosedPointTower.isIntegral s
     letI := T.isNoetherian
-    let htotal := hT.isClosedPointTower.isEffectiveCartier_totalTransform
-      (s.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero) hD
+    let htotal := T.isEffectiveCartier_comap_toBase hD
     T.toBase p.val ∈ D.boundaryPrimes ↔ htotal.boundaryCoeff p = 1 := by
   intro htotal
   let : IsIntegral Y := hT.isClosedPointTower.isIntegral s
@@ -153,7 +152,7 @@ theorem exceptional_divisors_eq_of_totalTransform_eq {X' W : Scheme.{u}}
     T.toBase x ∈ T.toBase.centre ↔ U.toBase (e.hom x) ∈ U.toBase.centre := by
   have he := e.hom.isoLocus_eq_top_iff.mpr inferInstance
   have hxe : coheight (e.hom x) = 1 :=
-    (e.hom.coheight_eq_of_apply_mem_isoLocus (x := x) (by simp [he])).trans hx
+    (e.hom.coheight_apply_of_mem_isoLocus (x := x) (by simp [he])).trans hx
   rw [hT.mem_centre_iff_two_le_stalkOrder hD hnodal ⟨x, hx⟩,
     hU.mem_centre_iff_two_le_stalkOrder hD' hnodal' ⟨e.hom x, hxe⟩]
   exact Iff.of_eq (congrArg (fun J : Y.IdealSheafData ↦ 2 ≤ J.stalkOrder x) h) |>.trans

@@ -42,7 +42,7 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "X[" Δ "]" => Fan.finiteFanScheme k₀ Δ
 local notation "f[" Δ "]" => (X[Δ] ↘ S)
-local notation "B[" Δ "," h "]" => Fan.toricBoundaryIdeal k₀ Δ (Fan.IsComplete.nonempty_cones h)
+local notation "B[" Δ "]" => Fan.boundaryIdealSheaf Δ k₀
 local notation "rankTwo(" b ")" => Eq.trans (finrank_eq_card_basis b) (Fintype.card_fin 2)
 local notation "P" => Proj (homogeneousSubmodule k₀ (Fin 3 → k₀))
 local notation "H" => mk (Proj.symmetricAlgebraTwistingBundle k₀ (Fin 3 → k₀) 1)
@@ -83,7 +83,7 @@ theorem exists_sarkisov_path_of_positive_corner [X[Φ].IsProjectiveOver k₀]
     (hfirst : ∀ l < j, hT.baseCenter l ≠ hT.baseCenter j) (D : Y.IdealSheafData) :
     let : Nonempty Φ.cones := hc.nonempty_cones
     let : SmoothOfRelativeDimension 2 f[Φ] :=
-      rankTwo(b) ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+      rankTwo(b) ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
     let : IsNoetherian X[Φ] := isNoetherian_of_finiteType f[Φ]
     let : Y.Over S := ⟨T.toBase ≫ f[Φ]⟩
     let : T.toBase.IsOver S := ⟨rfl⟩
@@ -93,7 +93,7 @@ theorem exists_sarkisov_path_of_positive_corner [X[Φ].IsProjectiveOver k₀]
     let : IsModification T.toBase := hT.isModification_of_smoothOfRelativeDimension_two f[Φ]
     let x := coordinates(T,hT,g,f[Φ])
     let C := Φ.hirzebruchPicardBasis k₀ b (e : ℤ) hΦ r hr
-    ∀ hpole : B[Φ,hc].comap T.toBase = D * ramificationIdealSheaf k₀ T.toBase,
+    ∀ hpole : B[Φ].comap T.toBase = D * ramificationIdealSheaf k₀ T.toBase,
     let A : Fan.LogarithmicProjection k₀ i D :=
       ⟨Φ, hΦ, hc, T.toBase, inferInstance, inferInstance, hpole⟩
     ∃ (B : Fan.LogarithmicProjection k₀ i D) (path : Fan.LogarithmicProjection.SarkisovPath A B)
@@ -109,11 +109,11 @@ theorem exists_sarkisov_path_of_positive_corner [X[Φ].IsProjectiveOver k₀]
       (k.inv ≫ g) ≫ (P ↘ S) = U.toBase ≫ f[B.fan] ∧
       Scheme.BirationalOver (k.inv ≫ g) (𝟙 P) ∧
       let : SmoothOfRelativeDimension 2 f[B.fan] :=
-        rankTwo(b) ▸ B.fan.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ B.isRegular
+        rankTwo(b) ▸ B.isRegular.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
       let : IsNoetherian X[B.fan] := by
         let : Smooth f[B.fan] := SmoothOfRelativeDimension.smooth 2 _
         exact isNoetherian_of_finiteType f[B.fan]
-      B[B.fan,B.isComplete].comap U.toBase =
+      B[B.fan].comap U.toBase =
         D.comap k.inv * hU.ramificationIdealSheafToBase k₀ ∧
       let y := coordinates(U,hU,k.inv ≫ g,f[B.fan])
       let C' := B.fan.hirzebruchPicardBasis k₀ d ((e - 1 : ℕ) : ℤ) B.isRegular s hs
@@ -129,9 +129,9 @@ theorem exists_sarkisov_path_of_positive_corner [X[Φ].IsProjectiveOver k₀]
         ∃ c' : k₀ˣ, hU.baseCenter (l.natAdd 1) = center[d,s 3,c'] ∧
           ((∀ m < j.succAbove l, hT.baseCenter m ≠ hT.baseCenter (j.succAbove l)) →
             ∀ m < l.natAdd 1, hU.baseCenter m ≠ hU.baseCenter (l.natAdd 1))) ∧
-      hU.strictTransformCoefficients (B.fan.rayDivisorIdeal k₀ B.isRegular (s 2)) =
+      hU.strictTransformCoefficients (B.fan.rayIdealSheaf k₀ (s 2)) =
         Fin.append (0 : Fin 1 → ℤ)
-          (hT.strictTransformCoefficients (Φ.rayDivisorIdeal k₀ hΦ (r 2)) ∘ j.succAbove) ∧
+          (hT.strictTransformCoefficients (Φ.rayIdealSheaf k₀ (r 2)) ∘ j.succAbove) ∧
       let f := ruling[b,(e : ℤ),r,hr]
       let q := ruling[d,((e - 1 : ℕ) : ℤ),s,hs]
       ∀ l : Fin n, hT.baseCenter (j.succAbove l) ≠ hT.baseCenter j →
@@ -173,7 +173,7 @@ theorem exists_sarkisov_path_of_positive_corner [X[Φ].IsProjectiveOver k₀]
   intro y C' first
   have hdimB : SmoothOfRelativeDimension 2 (B.fan.finiteFanSchemeToSpec k₀) := by
     simpa only [rankTwo(b)] using
-      B.fan.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ B.isRegular
+      B.isRegular.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
   let : SmoothOfRelativeDimension 2 f[B.fan] :=
     (Fan.finiteFanScheme_over k₀ (Φ := B.fan)).symm ▸ hdimB
   rw [(hrepr' y.1).1, (hrepr' y.1).2, ha, hβ, (hrepr x.1).1, (hrepr x.1).2]

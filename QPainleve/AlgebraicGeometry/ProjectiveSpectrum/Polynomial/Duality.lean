@@ -83,11 +83,11 @@ private theorem nonempty_iso_internalHom_planeCanonicalTwist
     Nonempty ((ihom L.obj).obj Ω₂ ≅ twistingSheaf 𝒜 (-3 - m)) := by
   let K := planeCanonicalBundle k
   let F := L.dual.tensorProduct K
-  have hK : mk K = mk (polynomialTwistingBundle (-3)) := by
+  have hK : LineBundleClass.mk K = .mk (polynomialTwistingBundle (-3)) := by
     apply mk_eq_mk_iff.mpr
     rw [polynomialTwistingBundle_obj]
     exact ⟨differentialFormsTwoIsoTwistingSheaf k⟩
-  have hF : mk F = mk (polynomialTwistingBundle (-3 - m)) := by
+  have hF : LineBundleClass.mk F = .mk (polynomialTwistingBundle (-3 - m)) := by
     rw [mk_tensorProduct, ← inv_mk, hK, mk_eq_mk_iff.mpr ⟨e⟩,
       mk_polynomialTwistingBundle_eq_zpow (-3 - m), mk_polynomialTwistingBundle_eq_zpow (-3),
       mk_polynomialTwistingBundle_eq_zpow m, ← zpow_neg, ← zpow_add]

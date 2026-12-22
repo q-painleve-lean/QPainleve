@@ -41,7 +41,7 @@ variable (K : Type u) [Field K] [PerfectField K] {N : Type u} {V : Type*}
 local notation "M" => Sigma.fst (internalBlowupTower K b s c)
 local notation "B" =>
   Scheme.Hom.ker (WithBoundary.boundaryι (Sigma.snd (internalBlowupTower K b s c)))
-local notation "A" => internalBlowupPicardBoundaryAut K b s c hΦ
+local notation "A" => internalBlowupPicardBoundaryAut K b s c
 local notation "Chars" => (Multiplicative (N ⧸ LinearMap.range (rayChargeMap s)) →* Kˣ)
 
 variable {X Y : Scheme} (f : X ⟶ Spec (.of K))
@@ -54,7 +54,7 @@ variable {X Y : Scheme} (f : X ⟶ Spec (.of K))
 
 local notation "toTop" => Aut.autMulEquivOfIso (Iso.symm e)
 
-include he hB in
+include hΦ he hB in
 private theorem conjugate_internalBlowupPicardBoundaryAut_iff (g : Aut M) :
     g ∈ A ↔
       (toTop g).asIso.hom ≫ T.toBase ≫ f = T.toBase ≫ f ∧
@@ -63,7 +63,7 @@ private theorem conjugate_internalBlowupPicardBoundaryAut_iff (g : Aut M) :
         (toTop g).asIso.hom y.val = y.val := by
   have hcomm : (toTop g).asIso.hom ≫ e.hom = e.hom ≫ g.asIso.hom := by
     simp
-  rw [mem_internalBlowupPicardBoundaryAut_iff_fixes_boundary_primes]
+  rw [mem_internalBlowupPicardBoundaryAut_iff_fixes_boundary_primes K b s c hΦ]
   refine and_congr ?_ (and_congr ?_ ?_)
   · rw [← he, reassoc_of% hcomm, cancel_epi]
   · constructor
@@ -96,24 +96,25 @@ variable [IsIntegral X] [IsNoetherian X] [SmoothOfRelativeDimension 2 f]
   (hT : IsClosedPointTower X T)
 
 include f hT in
+omit [Nonempty Φ.cones] in
 private theorem existsUnique_descend_model_aut (g : A) :
     ∃! a : X ≅ X, IsLift a T T (toTop (g : Aut M)).asIso ∧
       ∀ L, pullback a.hom L = L := by
   apply hT.existsUnique_isLift_of_picard_trivial f
   intro L
-  have hPic := ((mem_internalBlowupPicardBoundaryAut K b s c hΦ g.val).mp g.property).2.1
+  have hPic := ((mem_internalBlowupPicardBoundaryAut K b s c g.val).mp g.property).2.1
   obtain ⟨L', rfl⟩ := (pullbackEquiv e).surjective L
   rw [pullbackEquiv_apply, pullback_comp, Aut.autMulEquivOfIso_apply_asIso]
   simp only [Iso.trans_hom, Iso.symm_hom, Iso.symm_inv, Category.assoc, Iso.inv_hom_id,
     Category.comp_id, ← pullback_comp, hPic]
 
 private def descendModelAut : A →* Aut X where
-  toFun g := Aut.of (existsUnique_descend_model_aut K b s c hΦ f e hT g).exists.choose
+  toFun g := Aut.of (existsUnique_descend_model_aut K b s c f e hT g).exists.choose
   map_one' := by
     have := hT.epi_toBase f
     apply Aut.ext
     apply Iso.ext
-    have hlift := (existsUnique_descend_model_aut K b s c hΦ f e hT
+    have hlift := (existsUnique_descend_model_aut K b s c f e hT
       (1 : A)).exists.choose_spec.1
     apply (cancel_epi T.toBase).mp
     simpa only [Subgroup.coe_one, map_one, Aut.one_asIso, Iso.refl_hom, Category.id_comp,
@@ -123,7 +124,7 @@ private def descendModelAut : A →* Aut X where
     apply Aut.ext
     apply Iso.ext
     have lift (a : A) :=
-      (existsUnique_descend_model_aut K b s c hΦ f e hT a).exists.choose_spec.1
+      (existsUnique_descend_model_aut K b s c f e hT a).exists.choose_spec.1
     apply (cancel_epi T.toBase).mp
     have h : (toTop ((g * g' : A) : Aut M)).asIso =
         (toTop (g' : Aut M)).asIso ≪≫ (toTop (g : Aut M)).asIso := by
@@ -135,7 +136,7 @@ private def descendModelAut : A →* Aut X where
 /-- Quotient characters act on the original surface of a toric presentation by
 descending their lifts to the ordered internal blowups. -/
 def toricPresentationCharacterHom (hc : Φ.IsComplete) : Chars →* Aut X :=
-  (descendModelAut K b s c hΦ f e hT).comp
+  (descendModelAut K b s c f e hT).comp
     (internalBlowupPicardBoundaryAutMulEquiv K b s c hΦ hc).toMonoidHom
 
 variable (hc : Φ.IsComplete)
@@ -145,7 +146,7 @@ character action on the internal blowup model. -/
 theorem toricPresentationCharacterHom_isLift (z : Chars) :
     IsLift (toricPresentationCharacterHom K b s c hΦ f e hT hc z).asIso T T
       (toTop ((internalBlowupPicardBoundaryAutMulEquiv K b s c hΦ hc z : A) : Aut M)).asIso :=
-  (existsUnique_descend_model_aut K b s c hΦ f e hT
+  (existsUnique_descend_model_aut K b s c f e hT
     (internalBlowupPicardBoundaryAutMulEquiv K b s c hΦ hc z)).exists.choose_spec.1
 
 /-- A quotient character is determined by its descended automorphism. -/

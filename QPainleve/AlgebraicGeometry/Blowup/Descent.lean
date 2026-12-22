@@ -11,8 +11,10 @@ public import TauCeti.AlgebraicGeometry.Blowup.IdealSheaf
 import Mathlib.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
 import QPainleve.AlgebraicGeometry.Blowup.Point.Cohomology
 import QPainleve.Data.Set.Function
+import TauCeti.AlgebraicGeometry.Blowup.Cohomology
 import TauCeti.AlgebraicGeometry.Blowup.Restriction
 import TauCeti.AlgebraicGeometry.Descent.Contraction
+import TauCeti.AlgebraicGeometry.IdealSheaf.ResidueField
 import TauCeti.AlgebraicGeometry.Morphisms.Epi
 
 /-!
@@ -94,22 +96,14 @@ variable [IsLocallyNoetherian X] [IsRegularLocalRing (X.presheaf.stalk p)]
 surjective. It is proper and scheme-theoretically dominant by the section isomorphisms. -/
 theorem surjective_blowupToBase_point (hp : IsClosed ({p} : Set X))
     (hdim : ringKrullDim (X.presheaf.stalk p) = 2) : Surjective πₚ := by
-  have : IsSchemeTheoreticallyDominant πₚ := by
-    constructor
-    apply IdealSheafData.ext
-    funext U
-    rw [Scheme.Hom.ker_apply, ideal_bot, Pi.bot_apply, ← RingHom.injective_iff_ker_eq_bot]
-    have := isIso_app_blowupToBase_vanishingIdeal_closure_singleton hp hdim U.val
-    exact (ConcreteCategory.bijective_of_isIso ((πₚ).app U.val)).1
-  infer_instance
+  have := isContraction_blowupToBase_ker_fromSpecResidueField hp hdim
+  exact X.ker_fromSpecResidueField_eq_vanishingIdeal p ▸ inferInstance
 
 /-- The point blowup projection is an epimorphism of schemes. -/
 theorem epi_blowupToBase_point (hp : IsClosed ({p} : Set X))
     (hdim : ringKrullDim (X.presheaf.stalk p) = 2) : Epi πₚ := by
-  have := surjective_blowupToBase_point hp hdim
-  exact (πₚ).epi_of_surjective_of_app_injective fun U ↦ by
-    have := isIso_app_blowupToBase_vanishingIdeal_closure_singleton hp hdim U
-    exact (ConcreteCategory.bijective_of_isIso ((πₚ).app U)).1
+  have := isContraction_blowupToBase_ker_fromSpecResidueField hp hdim
+  exact X.ker_fromSpecResidueField_eq_vanishingIdeal p ▸ inferInstance
 
 /-- A morphism out of the blowup of a regular closed point of local dimension two descends
 uniquely when it is constant on the exceptional fiber. -/

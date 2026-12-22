@@ -55,14 +55,15 @@ theorem classIntersectionNumber_pullback_of_birational (f : X ⟶ Y)
 birational morphism of smooth projective surfaces. -/
 theorem classIntersectionNumber_pullback_canonicalBundle_of_birational (f : X ⟶ Y)
     [f.IsOver S] (hf : Scheme.BirationalOver f (𝟙 Y)) (a : LineBundleClass Y) :
-    Chow.classIntersectionNumber k X (pullback f a) (LineBundleClass.mk (canonicalBundle k X 2)) =
-      Chow.classIntersectionNumber k Y a (LineBundleClass.mk (canonicalBundle k Y 2)) := by
+    Chow.classIntersectionNumber k X (pullback f a)
+        (LineBundleClass.mk (Scheme.canonicalBundle k X 2)) =
+      Chow.classIntersectionNumber k Y a (LineBundleClass.mk (Scheme.canonicalBundle k Y 2)) := by
   obtain ⟨n, Z, T, e, hT, he⟩ := f.exists_isClosedPointTower_factorization (k := k) hf
   let : Z.Over S := ⟨T.toBase ≫ (Y ↘ S)⟩
   have : e.hom.IsOver S := ⟨(Category.assoc _ _ _).symm.trans (he ▸ comp_over f S)⟩
   have : SmoothOfRelativeDimension 2 (Z ↘ S) := hT.smoothOfRelativeDimension (Y ↘ S)
-  have hK : pullback e.hom (LineBundleClass.mk (canonicalBundle k Z 2)) =
-      LineBundleClass.mk (canonicalBundle k X 2) := by
+  have hK : pullback e.hom (LineBundleClass.mk (Scheme.canonicalBundle k Z 2)) =
+      LineBundleClass.mk (Scheme.canonicalBundle k X 2) := by
     rw [pullback_mk, mk_pullback_canonicalBundle]
   rw [← he, ← pullback_comp, ← hK, Chow.classIntersectionNumber_pullback_of_isIso k]
   exact hT.classIntersectionNumber_pullback_canonicalBundle k a

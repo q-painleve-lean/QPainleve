@@ -7,7 +7,7 @@ module
 
 public import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
 public import TauCeti.Algebra.AlgebraicGroup.DiagonalizableGroup.Scheme.Points
-public import TauCeti.AlgebraicGeometry.GroupScheme.Kernel
+public import TauCeti.AlgebraicGeometry.GroupScheme.Kernel.Basic
 public import TauCeti.AlgebraicGeometry.Morphisms.Flat.Rank
 
 import Mathlib.GroupTheory.FiniteAbelian.Duality

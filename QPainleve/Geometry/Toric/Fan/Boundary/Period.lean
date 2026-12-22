@@ -39,20 +39,20 @@ universe u
 
 variable (k : Type u) [Field k] {N V : Type u}
   [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
-  {i : N →+ V} {Φ : Fan i} [Nonempty Φ.cones] (hΦ : Φ.IsRegular)
+  {i : N →+ V} {Φ : Fan i} (hΦ : Φ.IsRegular)
   (ρ : Φ.Ray) (hdim : Module.finrank ℤ N = 2) {m : N →+ ℤ}
   (hm : m ρ.primitiveGenerator = 0) (hprim : Function.Surjective m)
 
 local notation "S" => Spec (CommRingCat.of k)
-local notation "D" => Φ.toricBoundaryIdeal k inferInstance
+local notation "D" => Φ.boundaryIdealSheaf k
 local notation "C" => Scheme.IdealSheafData.subscheme (D)
 local notation "I₀" => Scheme.singularLocus k C
 local notation "ν" => Scheme.IdealSheafData.blowupToBase I₀
 
-variable [PrestableFamily ((Φ.toricBoundaryIdeal k inferInstance).subscheme ↘ Spec (.of k))]
+variable [PrestableFamily ((Φ.boundaryIdealSheaf k).subscheme ↘ Spec (.of k))]
 
 local notation "U[" τ "]" =>
-  Scheme.blowupComponent (K := k) C (Φ.boundaryNormalizationComponentEquiv k hΦ τ)
+  Scheme.blowupComponent (K := k) C (Φ.boundaryNormalizationComponentEquiv k τ)
 local notation "P" =>
   ρ.boundaryNormalizationComponentIso k hΦ ≪≫
     ρ.boundaryIsoProjectiveLine k hΦ hdim hm hprim
@@ -94,15 +94,16 @@ private theorem rayCenter_comap_isEffectiveCartier (a : kˣ) (τ : Φ.Ray) :
 
 private theorem exists_rayCenter_evalIso (a : kˣ) :
     ∃ u : (InvertibleSheaf.dual L).obj ≅ (pullback (U[ρ]).ι).obj ((pullback ν).obj (J[a]).sheaf),
-      u.hom ≫ inc[(U[ρ]).ι, a] = (L).dualSectionEquiv.symm s[a] := by
+      u.hom ≫ inc[(U[ρ]).ι, a] = (L).sectionFunctional s[a] := by
   have h := ρ.comap_ker_binomialCenterOnBoundary_normalizationComponent k hΦ hdim hm hprim a
-  have hC := rayCenter_comap_isEffectiveCartier (k := k) hΦ ρ hdim hm hprim a ρ
+  have hC := rayCenter_comap_isEffectiveCartier (k := k) ρ hdim hm hprim a ρ
   have hs : s[a] ≠ 0 := by
     intro hz
     have hzero := ((L).zeroIdealSheaf_eq_bot_iff s[a]).mpr hz
     obtain ⟨x⟩ : Nonempty (U[ρ]).toScheme := inferInstance
     exact (hC.stalkIdeal_ne_bot x) (by rw [h.trans hzero, stalkIdeal_bot])
-  obtain ⟨u, hu⟩ := (L).exists_iso_pullbackSheaf_of_zeroIdeal ((U[ρ]).ι ≫ ν) (cartier[a]) hs h.symm
+  obtain ⟨u, hu⟩ := (L).exists_iso_pullbackSheaf_of_zeroIdealSheaf ((U[ρ]).ι ≫ ν)
+    (cartier[a]) hs h.symm
   let A := pullbackComp (U[ρ]).ι ν
   refine ⟨u ≪≫ (A.app _).symm, ?_⟩
   exact (Category.assoc _ _ _).trans
@@ -124,10 +125,11 @@ private theorem exists_rayCenterRatio_on_ray (c d : kˣ) :
   have huv : u.hom ≫ (u.symm ≪≫ v).hom = v.hom := u.hom_inv_id_assoc v.hom
   rw [← Functor.map_comp_assoc, huv, ← Functor.map_comp_assoc, hv]
   rw [← Functor.map_comp_assoc, hu]
-  exact (L).pullback_map_dualSectionEquiv_symm_eq_smul _ _
+  exact (L).pullback_map_sectionFunctional_eq_smul _ _
     (ρ.pullbackSections_binomialCenter_eq_smul_at_normalizationEndpoint k
       hΦ hdim hm hprim a d c)
 
+include hΦ in
 private theorem exists_rayCenterRatio_off_ray (τ : Φ.Ray) (hτ : ρ ≠ τ) (c d : kˣ) :
     ∃ u : (pullback (U[τ]).ι).obj ((pullback ν).obj (J[c]).sheaf) ≅
         (pullback (U[τ]).ι).obj ((pullback ν).obj (J[d]).sheaf),
@@ -219,10 +221,10 @@ private theorem exists_rayCenterRatio_normalizationIso (c d : kˣ) :
   have ha : a ρ = u := dite_eq_left rfl
   have hb (τ : Φ.Ray) (hτ : ρ ≠ τ) : a τ = v τ hτ := dite_eq_right hτ
   have hcov : ⨆ τ, U[τ] = ⊤ :=
-    (Φ.boundaryNormalizationComponentEquiv k hΦ).iSup_comp.trans ((C).iSup_blowupComponent)
+    (Φ.boundaryNormalizationComponentEquiv k).iSup_comp.trans ((C).iSup_blowupComponent_eq_top _)
   have hdisj : Pairwise fun τ σ : Φ.Ray ↦ Disjoint U[τ] U[σ] :=
-    fun _ _ h ↦ (C).pairwise_disjoint_blowupComponent
-      ((Φ.boundaryNormalizationComponentEquiv k hΦ).injective.ne h)
+    fun _ _ h ↦ (C).pairwise_disjoint_blowupComponent _
+      ((Φ.boundaryNormalizationComponentEquiv k).injective.ne h)
   obtain ⟨A, hA⟩ := Scheme.Modules.exists_iso_of_pairwise_disjoint_openCover
     (X := (I₀).blowup) (fun τ : Φ.Ray ↦ U[τ]) hcov hdisj
     (M := (pullback ν).obj (J[c]).sheaf) (N := (pullback ν).obj (J[d]).sheaf) a
@@ -232,24 +234,24 @@ private theorem exists_rayCenterRatio_normalizationIso (c d : kˣ) :
     rw [hA, ha]
     simpa only [apply_ite, Units.val_one] using hu t
   · intro τ hτ z hz
-    apply rayCenterRatio_branch_off_ray (k := k) hΦ ρ hdim hm hprim A τ z hz
+    apply rayCenterRatio_branch_off_ray (k := k) ρ hdim hm hprim A τ z hz
     rw [hA, hb τ hτ]
     exact hv τ hτ
 
 variable {ι : Type*}
-  {ps : ι → ((Φ.toricBoundaryIdeal k inferInstance).subscheme ↘ Spec (.of k)).smoothLocus}
+  {ps : ι → ((Φ.boundaryIdealSheaf k).subscheme ↘ Spec (.of k)).smoothLocus}
   {n : ℕ} [NeZero n]
-  {e : ZMod n ≃ ((Φ.toricBoundaryIdeal k inferInstance).subscheme.dualGraph ps).Edge}
-  {o : ((Φ.toricBoundaryIdeal k inferInstance).subscheme.dualGraph ps).Edge → Equiv.Perm (Fin 2)}
-  {w : ZMod n ≃ ((Φ.toricBoundaryIdeal k inferInstance).subscheme.dualGraph ps).Vertex}
+  {e : ZMod n ≃ ((Φ.boundaryIdealSheaf k).subscheme.dualGraph ps).Edge}
+  {o : ((Φ.boundaryIdealSheaf k).subscheme.dualGraph ps).Edge → Equiv.Perm (Fin 2)}
+  {w : ZMod n ≃ ((Φ.boundaryIdealSheaf k).subscheme.dualGraph ps).Vertex}
   (r : ZMod n ≃ Φ.Ray)
 local notation "flag[" t "," b "]" => Scheme.dualGraphBranchEquiv C ps (e t, o (e t) b)
 local notation "t₀" => r.symm ρ
 
-variable (hw : ∀ t b, ((Φ.toricBoundaryIdeal k inferInstance).subscheme.dualGraph ps).endpoint
+variable (hw : ∀ t b, ((Φ.boundaryIdealSheaf k).subscheme.dualGraph ps).endpoint
     (e t) (o (e t) b) = w ((TauCeti.DualGraph.cycle n).endpoint t b))
-  (hcomp : ∀ t, (Φ.toricBoundaryIdeal k inferInstance).subscheme.dualGraphVertexEquiv ps (w t) =
-    Φ.boundaryNormalizationComponentEquiv k hΦ (r t))
+  (hcomp : ∀ t, (Φ.boundaryIdealSheaf k).subscheme.dualGraphVertexEquiv ps (w t) =
+    Φ.boundaryNormalizationComponentEquiv k (r t))
 
 include hw hcomp in
 private theorem toric_boundary_branch_mem_numbered_component (t : ZMod n) (b : Fin 2) :
@@ -286,7 +288,7 @@ theorem Ray.exists_binomialCenterRatio_nodalPicardCycleMulEquiv (c d : kˣ) (b :
     · rw [ite_eq_right h]
       apply hoff (r t) (fun ht ↦ h (r.injective (ht.symm.trans (r.apply_symm_apply ρ).symm)))
       simpa only [TauCeti.DualGraph.cycle, ite_true] using
-        toric_boundary_branch_mem_numbered_component (k := k) hΦ r hw hcomp t 0
+        toric_boundary_branch_mem_numbered_component (k := k) r hw hcomp t 0
   have hright (t : ZMod n) : v flag[t,1] = if t = t₀ - 1 then factor[b.rev,c,d] else 1 := by
     by_cases h : t = t₀ - 1
     · rw [ite_eq_left h, h]
@@ -296,7 +298,7 @@ theorem Ray.exists_binomialCenterRatio_nodalPicardCycleMulEquiv (c d : kˣ) (b :
         have hh := r.injective (ht.symm.trans (r.apply_symm_apply ρ).symm)
         exact eq_sub_of_add_eq hh))
       simpa only [TauCeti.DualGraph.cycle, (one_ne_zero : (1 : Fin 2) ≠ 0), ite_false] using
-        toric_boundary_branch_mem_numbered_component (k := k) hΦ r hw hcomp t 1
+        toric_boundary_branch_mem_numbered_component (k := k) r hw hcomp t 1
   -- Fold the branch evaluation to use the two indicator formulas.
   change (∏ t, v flag[t,1] / v flag[t,0]) = _
   simp only [hleft, hright, Finset.prod_div_distrib, Finset.prod_ite_eq', Finset.mem_univ, ite_true]
@@ -324,7 +326,7 @@ private theorem toric_boundary_branch_eq_endpoint (t : ZMod n) (a side : Fin 2) 
     hρ τ hτ a ha
   · rw [(U[ρ]).range_ι, ← hside]
     exact SetLike.mem_coe.mpr
-      (toric_boundary_branch_mem_numbered_component (k := k) hΦ r hw hcomp t side)
+      (toric_boundary_branch_mem_numbered_component (k := k) r hw hcomp t side)
   · exact toric_boundary_branch_at_node (k := k) t side hσ
 
 variable (b : Module.Basis (Fin 2) ℤ N)
@@ -332,7 +334,7 @@ variable (b : Module.Basis (Fin 2) ℤ N)
 local notation "rankTwo" => (Eq.trans (Module.finrank_eq_card_basis b) (Fintype.card_fin 2))
 local notation "χ[" τ "]" => LinearMap.toAddMonoidHom (b.detDualEquiv (Ray.primitiveGenerator τ))
 
-include hw hcomp in
+include hΦ hw hcomp in
 /-- In a positively numbered toric boundary, the quotient of the center ideal classes
 has multidegree zero and period `d / c`. The numbered nodes are the fixed points of
 the cones between successive rays. -/
@@ -376,7 +378,7 @@ theorem exists_internalCenterRatio_nodalPicardCycleMulEquiv
     (LineBundleClass.mk_toInvertibleSheaf_congr _ _ (ρ.internalCenter_val k b c).symm)
     (LineBundleClass.mk_toInvertibleSheaf_congr _ _ (ρ.internalCenter_val k b d).symm)
 
-include hw hcomp in
+include hΦ hw hcomp in
 /-- A weighted product of center-ideal quotients belongs to the normalization kernel.
 Its period in the positive determinant orientation is the product of the inverse
 center ratios to the same integer powers. -/
@@ -416,7 +418,7 @@ theorem exists_toric_boundary_period_of_cyclicRayNumbering (hc : Φ.IsComplete)
       (hw : ∀ t a, ((C).dualGraph ps).endpoint (e t) (o (e t) a) =
         w ((TauCeti.DualGraph.cycle n).endpoint t a)),
       (∀ t, (C).dualGraphVertexEquiv ps (w t) =
-        Φ.boundaryNormalizationComponentEquiv k hΦ (r t)) ∧
+        Φ.boundaryNormalizationComponentEquiv k (r t)) ∧
       ∀ (ρ : Φ.Ray) (c d : kˣ), ∃ x : (LineBundleClass.pullbackHom ν).ker,
         x.val = LineBundleClass.mk (ρ.internalCenter k b c).property.toInvertibleSheaf /
           LineBundleClass.mk (ρ.internalCenter k b d).property.toInvertibleSheaf ∧

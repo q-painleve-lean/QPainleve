@@ -10,10 +10,10 @@ public import Mathlib.AlgebraicGeometry.Morphisms.Flat
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.SymmetricAlgebra
 public import TauCeti.AlgebraicGeometry.Scheme.Normal
 
-import QPainleve.AlgebraicGeometry.Morphisms.Finite
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Integral
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Smooth
 import TauCeti.AlgebraicGeometry.Morphisms.Flat.Normal
+import TauCeti.AlgebraicGeometry.Morphisms.LocallyQuasiFinite
 import TauCeti.AlgebraicGeometry.Morphisms.Smooth.RelativeDimension
 import TauCeti.AlgebraicGeometry.Scheme.Regular.Scheme
 
@@ -51,7 +51,7 @@ theorem flat_of_isFinite_to_polynomialPlane (f : X ⟶ P[k]) [IsFinite f]
   have : SmoothOfRelativeDimension 2 s := Proj.smoothOfRelativeDimension_toSpecCoeff k 2
   have : Smooth s := SmoothOfRelativeDimension.smooth 2 s
   have hP := topologicalKrullDim_eq_of_smoothOfRelativeDimension s (n := 2)
-  have : IsDominant f := f.isDominant_of_isFinite_of_topologicalKrullDim_le
+  have : IsDominant f := f.isDominant_of_locallyQuasiFinite_of_topologicalKrullDim_le
     (by rw [hP]; decide) (hP.symm ▸ hX)
   have : IsRegular P[k] := IsRegular.of_smooth s
   have : IsLocallyNoetherian P[k] := LocallyOfFiniteType.isLocallyNoetherian s

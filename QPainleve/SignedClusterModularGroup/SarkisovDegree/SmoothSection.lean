@@ -81,8 +81,8 @@ local notation "μ" =>
   Scheme.PartialMap.toRationalMap (Φ.mutationPartialMap K b (c : K) hv hp hOpp)
 local notation "reorder(" j "," x ")" =>
   (Fin.addCases (fun _ : Fin 1 ↦ x j) (x ∘ Fin.succAbove j) : Fin (1 + n) → ℤ)
-local notation "sectionCenters(" h "," hreg "," τ ")" =>
-  IsClosedPointTower.strictTransformCenterIndices h (Fan.rayDivisorIdeal K _ hreg τ)
+local notation "sectionCenters(" h "," τ ")" =>
+  IsClosedPointTower.strictTransformCenterIndices h (Fan.rayIdealSheaf _ K τ)
 
 private theorem isClosed_mutationSourcePoint :
     IsClosed ({center (IsLocalRing.closedPoint K)} : Set X) :=
@@ -184,12 +184,12 @@ theorem Ray.exists_sarkisov_decrease_of_smooth_section_center (j : Fin (n + 1))
     let : Nonempty Φ.cones := ⟨ρ.toCone⟩
     let : Nonempty (Ψ).cones := ⟨(r ρ).toCone⟩
     let : ∀ x : X, UniqueFactorizationMonoid ((X).presheaf.stalk x) :=
-      Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := K) hΦ
+      hΦ.uniqueFactorizationMonoid_stalk K
     let : ∀ x : X', UniqueFactorizationMonoid ((X').presheaf.stalk x) :=
-      (Ψ).uniqueFactorizationMonoid_stalk_finiteFanScheme (R := K) hΨ
+      (hΨ).uniqueFactorizationMonoid_stalk K
     let : SmoothOfRelativeDimension 2 (X ↘ B) := by
       rw [Fan.finiteFanScheme_over]
-      exact rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ
+      exact rankTwo ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K
     let : IsIntegral W := hT₀.isIntegral (X ↘ B)
     let : IsModification T₀.toBase :=
       hT₀.isModification_of_smoothOfRelativeDimension_two (X ↘ B)
@@ -201,13 +201,13 @@ theorem Ray.exists_sarkisov_decrease_of_smooth_section_center (j : Fin (n + 1))
       (∀ l : Fin n, ∃ p : (I₀).blowup,
         (I₀).blowupToBase p = hT₀.baseCenter (j.succAbove l) ∧
         (I₁).blowupToBase ((E).hom p) = hU.baseCenter (l.natAdd 1)) ∧
-      sectionCenters(hU,hΨ,r ρ) =
+      sectionCenters(hU,r ρ) =
         (Finset.univ.filter fun l : Fin n ↦
-          j.succAbove l ∈ sectionCenters(hT₀,hΦ,ρ)).map (Fin.natAddEmb 1) ∧
+          j.succAbove l ∈ sectionCenters(hT₀,ρ)).map (Fin.natAddEmb 1) ∧
       ∀ (onSection : Bool) (a d : ℤ) (x : Fin (n + 1) → ℤ),
         let τ := if onSection then ρ else q
-        let S := Additive.ofMul (primeDivisorClass (Φ.rayBoundaryChartPoint (R := K) hΦ τ))
-        let S' := Additive.ofMul (primeDivisorClass ((Ψ).rayBoundaryChartPoint (R := K) hΨ (r τ)))
+        let S := Additive.ofMul (primeDivisorClass (Φ.rayGenericPoint K τ))
+        let S' := Additive.ofMul (primeDivisorClass ((Ψ).rayGenericPoint K (r τ)))
         let x' := Function.update (reorder(j,x)) k (-d - x j)
         pullback e.inv (T₀.picardHom (a • F + d • S, x)).toMul =
           (U.picardHom ((a + x j + (if onSection then d else 0)) • F' + d • S', x')).toMul ∧

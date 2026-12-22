@@ -46,8 +46,7 @@ variable (Q : CompleteToricPresentation k₀ i b r L γ)
 
 local instance : Nonempty Q.fan.cones := Q.complete.nonempty_cones
 local instance : NeZero Q.length := Q.neZero
-local instance : PrestableFamily ((Q.fan.toricBoundaryIdeal k₀
-  Q.complete.nonempty_cones).subscheme ↘ S) :=
+local instance : PrestableFamily ((Q.fan.boundaryIdealSheaf k₀).subscheme ↘ S) :=
   Q.prestable
 
 /-- The Picard intersection form of the toric surface with one exceptional summand

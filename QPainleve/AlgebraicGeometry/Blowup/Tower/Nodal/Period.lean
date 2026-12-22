@@ -54,7 +54,7 @@ private def reducedBoundaryOrthogonalEquiv :
     let : IsNoetherian X := isNoetherian_of_finiteType s[k,X]
     let : Y.Over S[k] := ⟨T.toBase ≫ s[k,X]⟩
     let : IsIntegral Y := hT.isClosedPointTower.isIntegral (s[k,X])
-    let : Y.IsProjectiveOver k := T.isProjectiveOver k
+    let : Y.IsProjectiveOver k := T.isProjectiveOver k (h := ⟨rfl⟩)
     let : SmoothOfRelativeDimension 2 s[k,Y] :=
       hT.isClosedPointTower.smoothOfRelativeDimension s[k,X]
     K[k,D] ≃ₗ[ℤ] K[k,R[D,T]] := by
@@ -67,7 +67,7 @@ private theorem reducedBoundaryOrthogonalEquiv_apply :
     let : IsNoetherian X := isNoetherian_of_finiteType s[k,X]
     let : Y.Over S[k] := ⟨T.toBase ≫ s[k,X]⟩
     let : IsIntegral Y := hT.isClosedPointTower.isIntegral (s[k,X])
-    let : Y.IsProjectiveOver k := T.isProjectiveOver k
+    let : Y.IsProjectiveOver k := T.isProjectiveOver k (h := ⟨rfl⟩)
     let : SmoothOfRelativeDimension 2 s[k,Y] :=
       hT.isClosedPointTower.smoothOfRelativeDimension s[k,X]
     ∀ x : K[k,D],
@@ -87,7 +87,7 @@ private theorem boundaryPeriod_reducedBoundaryOrthogonalEquiv
     let : IsNoetherian X := isNoetherian_of_finiteType s[k,X]
     let : Y.Over S[k] := ⟨T.toBase ≫ s[k,X]⟩
     let : IsIntegral Y := hT.isClosedPointTower.isIntegral (s[k,X])
-    let : Y.IsProjectiveOver k := T.isProjectiveOver k
+    let : Y.IsProjectiveOver k := T.isProjectiveOver k (h := ⟨rfl⟩)
     let : SmoothOfRelativeDimension 2 s[k,Y] :=
       hT.isClosedPointTower.smoothOfRelativeDimension s[k,X]
     ∀ [PrestableFamily ((R[D,T]).subscheme ↘ S[k])]
@@ -140,8 +140,8 @@ theorem boundaryPeriod_congr_iff_of_nodal_towers
     let : W.Over S[k] := ⟨U.toBase ≫ s[k,Z]⟩
     let : IsIntegral Y := hT.isClosedPointTower.isIntegral (s[k,X])
     let : IsIntegral W := hU.isClosedPointTower.isIntegral (s[k,Z])
-    let : Y.IsProjectiveOver k := T.isProjectiveOver k
-    let : W.IsProjectiveOver k := U.isProjectiveOver k
+    let : Y.IsProjectiveOver k := T.isProjectiveOver k (h := ⟨rfl⟩)
+    let : W.IsProjectiveOver k := U.isProjectiveOver k (h := ⟨rfl⟩)
     let : SmoothOfRelativeDimension 2 s[k,Y] :=
       hT.isClosedPointTower.smoothOfRelativeDimension s[k,X]
     let : SmoothOfRelativeDimension 2 s[k,W] :=

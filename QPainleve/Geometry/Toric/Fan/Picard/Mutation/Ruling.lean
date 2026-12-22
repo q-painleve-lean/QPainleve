@@ -89,18 +89,18 @@ private theorem mutationPicardEquiv_section (onSection : Bool) :
     let ρ := if onSection then s k else q
     letI : Nonempty Φ.cones := ⟨(s k).toCone⟩
     letI : Nonempty (Ψ).cones := ⟨(r (s k)).toCone⟩
-    letI := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := K) hΦ
-    letI := (Ψ).uniqueFactorizationMonoid_stalk_finiteFanScheme (R := K) hΨ
+    letI := hΦ.uniqueFactorizationMonoid_stalk K
+    letI := (hΨ).uniqueFactorizationMonoid_stalk K
     I (Additive.ofMul (LineBundleClass.primeDivisorClass
-        ((Ψ).rayBoundaryChartPoint (R := K) hΨ (r ρ))), 0) =
-      (Additive.ofMul (LineBundleClass.primeDivisorClass (Φ.rayBoundaryChartPoint (R := K) hΦ ρ)) +
+        ((Ψ).rayGenericPoint K (r ρ))), 0) =
+      (Additive.ofMul (LineBundleClass.primeDivisorClass (Φ.rayGenericPoint K ρ)) +
         (if onSection then 0 else F), -(Pi.single k (1 : ℤ))) := by
   classical
   intro ρ
   let : Nonempty Φ.cones := ⟨(s k).toCone⟩
   let : Nonempty (Ψ).cones := ⟨(r (s k)).toCone⟩
-  let := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := K) hΦ
-  let := (Ψ).uniqueFactorizationMonoid_stalk_finiteFanScheme (R := K) hΨ
+  let := hΦ.uniqueFactorizationMonoid_stalk K
+  let := (hΨ).uniqueFactorizationMonoid_stalk K
   have hn : q ≠ s k := by
     intro h
     have hg := congrArg Ray.primitiveGenerator h
@@ -120,12 +120,12 @@ theorem mutationPicardEquiv_symm_apply_ruling (onSection : Bool) (a d : ℤ) (e 
     let ρ := if onSection then s k else q
     letI : Nonempty Φ.cones := ⟨(s k).toCone⟩
     letI : Nonempty (Ψ).cones := ⟨(r (s k)).toCone⟩
-    letI := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := K) hΦ
-    letI := (Ψ).uniqueFactorizationMonoid_stalk_finiteFanScheme (R := K) hΨ
+    letI := hΦ.uniqueFactorizationMonoid_stalk K
+    letI := (hΨ).uniqueFactorizationMonoid_stalk K
     let S := Additive.ofMul (LineBundleClass.primeDivisorClass
-      (Φ.rayBoundaryChartPoint (R := K) hΦ ρ))
+      (Φ.rayGenericPoint K ρ))
     let S' := Additive.ofMul (LineBundleClass.primeDivisorClass
-      ((Ψ).rayBoundaryChartPoint (R := K) hΨ (r ρ)))
+      ((Ψ).rayGenericPoint K (r ρ)))
     (I).symm (a • F + d • S, e) =
       ((a + e k + (if onSection then d else 0)) • F' + d • S',
         Function.update e k (-d - e k)) := by

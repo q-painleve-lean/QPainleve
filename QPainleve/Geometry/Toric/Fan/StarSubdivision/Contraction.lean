@@ -77,17 +77,17 @@ blowup identification matches the reduced total transform of the toric boundary.
 theorem exists_iso_blowup_of_ray_self_intersection_neg_one
     (b : Basis (Fin 2) ℤ N) (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (r : Φ.Ray)
     (hself : Φ.rayBoundarySelfIntersection k hΦ r = -1) :
-    ∃ (Ψ : Fan i) (_ : Ψ.IsRegular) (hΨc : Ψ.IsComplete) (σ : Ψ.cones)
+    ∃ (Ψ : Fan i) (_ : Ψ.IsRegular) (_ : Ψ.IsComplete) (σ : Ψ.cones)
       (_ : Nat.card (ToricRay σ.val) = 2) (h : Φ.IsSubdivision Ψ)
       (e : (Φ.finiteFanScheme k) ≅ (Ψ.distinguishedSection (R := k) σ).ker.blowup),
       e.hom ≫ (Ψ.distinguishedSection (R := k) σ).ker.blowupToBase =
         h.toFanHom.finiteFanSchemeHom k ∧
       (((Ψ.distinguishedSection (R := k) σ).ker).comap
         (Ψ.distinguishedSection (R := k) σ).ker.blowupToBase).comap e.hom =
-          Φ.rayDivisorIdeal k hΦ r ∧
-      (((Ψ.toricBoundaryIdeal k hΨc.nonempty_cones).comap
+          Φ.rayIdealSheaf k r ∧
+      (((Ψ.boundaryIdealSheaf k).comap
         (Ψ.distinguishedSection (R := k) σ).ker.blowupToBase).radical).comap e.hom =
-          Φ.toricBoundaryIdeal k hc.nonempty_cones := by
+          Φ.boundaryIdealSheaf k := by
   obtain ⟨Ψ, hΨ, σ, hσ, hΨc, h, hr⟩ :=
     exists_star_subdivision_of_ray_self_intersection_neg_one k b hΦ hc r hself
   subst Φ
@@ -97,8 +97,8 @@ theorem exists_iso_blowup_of_ray_self_intersection_neg_one
   have hr' : Ψ.starSubdivisionAlongRay hΨ σ.property h₀ = r := Subtype.ext (Subtype.ext hr)
   refine ⟨Ψ, hΨ, hΨc, σ, hσ, hsub, e, he, ?_, ?_⟩
   · rw [← comap_comp, he, ← hr']
-    exact comap_ker_distinguishedSection_eq_rayDivisorIdeal k hΨ σ h₀ hN hσ e he
-  · exact hsub.radical_comap_toricBoundaryIdeal_of_iso k hc.nonempty_cones hΨc.nonempty_cones
+    exact comap_ker_distinguishedSection_eq_rayIdealSheaf k hΨ σ h₀ hN hσ e he
+  · exact hsub.radical_comap_boundaryIdealSheaf_of_iso k
       _ e he
 
 end TauCeti.Toric.Fan

@@ -46,39 +46,40 @@ local notation "S" => Spec (CommRingCat.of k)
 local notation "Pic(" X ")" => Additive (LineBundleClass X)
 local notation "B(" X ")" => Chow.intersectionBilinForm k X
 local notation "rankTwo(" b ")" => Eq.trans (Module.finrank_eq_card_basis b) (Fintype.card_fin 2)
-local notation "rayClass(" A ", " h ", " r ")" =>
-  Additive.ofMul (LineBundleClass.primeDivisorClass (Fan.rayBoundaryChartPoint (R := k) A h r))
+local notation "rayClass(" A ", " r ")" =>
+  Additive.ofMul (LineBundleClass.primeDivisorClass (Fan.rayGenericPoint (Φ := A) k r))
 local notation "cartierClass(" h ")" => Additive.ofMul (LineBundleClass.mk
   (Scheme.IdealSheafData.IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 
 omit [IsAlgClosed k] in
 private theorem rayClass_eq_cartierClass (hΦ : Φ.IsRegular) (r : Φ.Ray) :
     let : Nonempty Φ.cones := ⟨r.toCone⟩
-    let := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := k) hΦ
-    rayClass(Φ, hΦ, r) = cartierClass(Φ.isEffectiveCartier_rayDivisorIdeal k hΦ r) := by
+    let := hΦ.uniqueFactorizationMonoid_stalk k
+    rayClass(Φ,r) = cartierClass(Φ.isEffectiveCartier_rayIdealSheaf k hΦ r) := by
   intro _ _
-  rw [primeDivisorClass_def, mk_toInvertibleSheaf_congr _ _ (Φ.rayDivisorIdeal_def k hΦ r).symm]
+  rw [primeDivisorClass_def, mk_toInvertibleSheaf_congr _ _
+    (Φ.rayIdealSheaf_eq_vanishingIdeal_rayGenericPoint k r).symm]
 
 omit [IsAlgClosed k] in
 private theorem pullback_eq_of_rayClasses [Nonempty Ψ.cones]
     (hΦ : Φ.IsRegular) (hΨ : Ψ.IsRegular)
     (f : FanEquiv Φ Ψ)
     (e₀ : Pic((Ψ.finiteFanScheme k)) →ₗ[ℤ] Pic((Φ.finiteFanScheme k)))
-    (he₀ : let := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := k) hΦ
-           let := Ψ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := k) hΨ
-           ∀ r : Φ.Ray, e₀ rayClass(Ψ, hΨ, f.rayEquiv r) = rayClass(Φ, hΦ, r))
+    (he₀ : let := hΦ.uniqueFactorizationMonoid_stalk k
+           let := hΨ.uniqueFactorizationMonoid_stalk k
+           ∀ r : Φ.Ray, e₀ rayClass(Ψ,f.rayEquiv r) = rayClass(Φ,r))
     (a : Pic((Ψ.finiteFanScheme k))) :
     e₀ a = Additive.ofMul (pullback (f.toFanHom.finiteFanSchemeHom k) a.toMul) := by
-  let := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := k) hΦ
-  let := Ψ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := k) hΨ
+  let := hΦ.uniqueFactorizationMonoid_stalk k
+  let := hΨ.uniqueFactorizationMonoid_stalk k
   let := Fintype.ofFinite Ψ.Ray
   obtain ⟨x, rfl⟩ := Ψ.rayChartDivisorToPicard_surjective k hΨ a
   let p := (pullbackHom (f.toFanHom.finiteFanSchemeHom k)).toAdditive
-  have hp (r : Ψ.Ray) : e₀ rayClass(Ψ, hΨ, r) = p rayClass(Ψ, hΨ, r) := by
+  have hp (r : Ψ.Ray) : e₀ rayClass(Ψ,r) = p rayClass(Ψ,r) := by
     obtain ⟨s, rfl⟩ := f.rayEquiv.surjective r
     rw [he₀ s]
     simpa only [p, MonoidHom.toAdditive_apply_apply, pullbackHom_apply, toMul_ofMul] using
-      congrArg Additive.ofMul (f.pullback_primeDivisorClass_rayBoundaryChartPoint k hΦ hΨ s).symm
+      congrArg Additive.ofMul (f.pullback_primeDivisorClass_rayGenericPoint k hΦ hΨ s).symm
   calc
     e₀ (Ψ.rayChartDivisorToPicard k hΨ x) = p (Ψ.rayChartDivisorToPicard k hΨ x) := by
       simp only [Ψ.rayChartDivisorToPicard_apply k hΨ, map_sum, map_zsmul, hp]
@@ -110,16 +111,16 @@ theorem existsUnique_fanEquiv_of_strictRayBoundaryClasses
       let : Nonempty Ψ.cones := hc'.nonempty_cones
       let : SmoothOfRelativeDimension 2 s(Φ) := by
         rw [Φ.finiteFanScheme_over k]
-        exact rankTwo(b) ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k hΦ
+        exact rankTwo(b) ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k
       let : SmoothOfRelativeDimension 2 s(Ψ) := by
         rw [Ψ.finiteFanScheme_over k]
-        exact rankTwo(b') ▸ Ψ.smoothOfRelativeDimension_finiteFanSchemeToSpec k hΨ
+        exact rankTwo(b') ▸ hΨ.smoothOfRelativeDimension_finiteFanSchemeToSpec k
       let : IsNoetherian (Φ.finiteFanScheme k) := isNoetherian_of_finiteType s(Φ)
       let : IsNoetherian (Ψ.finiteFanScheme k) := isNoetherian_of_finiteType s(Ψ)
       let : Y.Over S := ⟨T.toBase ≫ s(Φ)⟩
       let : W.Over S := ⟨U.toBase ≫ s(Ψ)⟩
-      let : Y.IsProjectiveOver k := T.isProjectiveOver k
-      let : W.IsProjectiveOver k := U.isProjectiveOver k
+      let : Y.IsProjectiveOver k := T.isProjectiveOver k (h := ⟨rfl⟩)
+      let : W.IsProjectiveOver k := U.isProjectiveOver k (h := ⟨rfl⟩)
       let : IsIntegral Y := hT.isIntegral s(Φ)
       let : IsIntegral W := hU.isIntegral s(Ψ)
       let : SmoothOfRelativeDimension 2 (Y ↘ S) := hT.smoothOfRelativeDimension s(Φ)
@@ -139,30 +140,30 @@ theorem existsUnique_fanEquiv_of_strictRayBoundaryClasses
   let : Nonempty Ψ.cones := hc'.nonempty_cones
   let : SmoothOfRelativeDimension 2 s(Φ) := by
     rw [Φ.finiteFanScheme_over k]
-    exact rankTwo(b) ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k hΦ
+    exact rankTwo(b) ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k
   let : SmoothOfRelativeDimension 2 s(Ψ) := by
     rw [Ψ.finiteFanScheme_over k]
-    exact rankTwo(b') ▸ Ψ.smoothOfRelativeDimension_finiteFanSchemeToSpec k hΨ
-  let := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := k) hΦ
-  let := Ψ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := k) hΨ
+    exact rankTwo(b') ▸ hΨ.smoothOfRelativeDimension_finiteFanSchemeToSpec k
+  let := hΦ.uniqueFactorizationMonoid_stalk k
+  let := hΨ.uniqueFactorizationMonoid_stalk k
   obtain ⟨e₀, hdesc, -⟩ := (existsUnique_picardIsometryCongr_eq hU hT e).mpr he
-  have hbase (j : ZMod m) : e₀ rayClass(Ψ, hΨ, v j) = rayClass(Φ, hΦ, u j) := by
+  have hbase (j : ZMod m) : e₀ rayClass(Ψ,v j) = rayClass(Φ,u j) := by
     have h := hD j
     rw [← hdesc,
       strictRayBoundaryClass_eq k hΨ rankTwo(b') U hU (v j)
         (hU.isEffectiveCartier_strictTransform s(Ψ)
-          (Ψ.isEffectiveCartier_rayDivisorIdeal k hΨ (v j))),
+          (Ψ.isEffectiveCartier_rayIdealSheaf k hΨ (v j))),
       strictRayBoundaryClass_eq k hΦ rankTwo(b) T hT (u j)
         (hT.isEffectiveCartier_strictTransform s(Φ)
-          (Φ.isEffectiveCartier_rayDivisorIdeal k hΦ (u j)))] at h
+          (Φ.isEffectiveCartier_rayIdealSheaf k hΦ (u j)))] at h
     obtain ⟨hr, -⟩ :=
       (picardIsometryCongr_strictTransform_eq_iff k hU hT e₀
-        (Ψ.isEffectiveCartier_rayDivisorIdeal k hΨ (v j))
-        (Φ.isEffectiveCartier_rayDivisorIdeal k hΦ (u j))).mp h
-    simpa only [rayClass_eq_cartierClass] using hr
+        (Ψ.isEffectiveCartier_rayIdealSheaf k hΨ (v j))
+        (Φ.isEffectiveCartier_rayIdealSheaf k hΦ (u j))).mp h
+    simpa only [rayClass_eq_cartierClass k hΦ, rayClass_eq_cartierClass k hΨ] using hr
   have hs (j : ZMod m) : Φ.rayBoundarySelfIntersection k hΦ (u j) =
       Ψ.rayBoundarySelfIntersection k hΨ (v j) := by
-    have h := e₀.map_app rayClass(Ψ, hΨ, v j) rayClass(Ψ, hΨ, v j)
+    have h := e₀.map_app rayClass(Ψ,v j) rayClass(Ψ,v j)
     simpa only [hbase, Chow.intersectionBilinForm_apply, toMul_ofMul,
       rayBoundarySelfIntersection_def] using h
   obtain ⟨f, hf, huniq⟩ :=

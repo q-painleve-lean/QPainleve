@@ -10,9 +10,9 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.Picard
 public import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef.Basic
 
 import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Basic
-import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.ClosedImmersion
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import TauCeti.AlgebraicGeometry.Curves.Normalization
+import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.ClosedPoint
 
 /-!
 # Bounding base orders by intersection with a curve
@@ -123,7 +123,7 @@ private theorem exists_curve_lift_intersectionNumber_picardHom_le (hT : IsClosed
       (Scheme.IsCurveOver.topologicalKrullDim_eq_one k) hp
     refine ⟨I.blowupLift j h, I.isClosedImmersion_blowupLift j h, ?_, ?_⟩
     · rw [toBase_snoc, I.blowupLift_blowupToBase_assoc, hcomp]
-    · rw [picardHom_snoc_apply_toMul]
+    · rw [picardHom_snoc_toMul, Function.comp_def]
       have hstep := intersectionNumber_blowupLift_twist_le (k := k) j hp
         (U.picardHom (Additive.ofMul a, fun l ↦ -(m l.castSucc : ℤ))).toMul
         (m (Fin.last d)) hpj h

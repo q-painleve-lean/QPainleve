@@ -60,11 +60,12 @@ theorem exists_linearForm_of_projectivePlane_degree_eq_one (p : CodimensionOnePo
     apply (degree).injective
     exact hp.trans (TauCeti.SymmetricAlgebra.picardTwistEquiv_mk_twistingSheaf
       (k := k) (V := Fin 3 → k) (by simp) 1).symm
-  obtain ⟨u, hu⟩ := hI.exists_zeroIdeal_eq_dual
+  obtain ⟨u, hu⟩ := hI.toInvertibleSheaf.dual.exists_zeroIdealSheaf_eq hI
+      (by rw [← LineBundleClass.inv_mk, inv_inv])
   obtain ⟨f⟩ := mk_eq_mk_iff.mp hclass
   let s := f.hom.app ⊤ u
-  have hI' : (L).zeroIdeal s = I :=
-    (hI.toInvertibleSheaf.dual.zeroIdeal_hom_app f u).trans hu
+  have hI' : (L).zeroIdealSheaf s = I :=
+    (hI.toInvertibleSheaf.dual.zeroIdealSheaf_hom_app f u).trans hu
   let e := TauCeti.SymmetricAlgebra.homogeneousSubmoduleLinearEquivTwistingSheafTop 1 std
   let v := TauCeti.SymmetricAlgebra.homogeneousSubmoduleOneEquiv k V₃ (e.symm s)
   refine ⟨v, fun x ↦ ?_⟩
@@ -83,7 +84,7 @@ theorem exists_linearForm_of_projectivePlane_degree_eq_one (p : CodimensionOnePo
     change (Proj.twistingSheaf 𝒜 ((1 : ℕ) : ℤ)).nonvanishingLocus
       (Proj.toTwistingSheaf 𝒜 rfl ⊤ w) = _
     simpa only [v, w, TauCeti.SymmetricAlgebra.ι_homogeneousSubmoduleOneEquiv_apply] using! h
-  rw [← hopen, (L).mem_nonvanishingLocus_iff_notMem_support_zeroIdeal, hI']
+  rw [← hopen, ← (L).notMem_support_zeroIdealSheaf_iff, hI']
   simp only [I, ← SetLike.mem_coe, coe_support_vanishingIdeal, Closeds.coe_mk]
 
 end TauCeti.AlgebraicGeometry.CodimensionOnePoint

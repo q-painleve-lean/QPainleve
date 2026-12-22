@@ -74,8 +74,8 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 
 local notation "Charge" => LinearMap.ker (Fan.rayChargeMap s)
 
-variable [PrestableFamily ((Φ.toricBoundaryIdeal k₀ h₀).subscheme ↘ Spec (.of k₀))]
-  {γ : Type*} {a : γ → ((Φ.toricBoundaryIdeal k₀ h₀).subscheme ↘ Spec (.of k₀)).smoothLocus}
+variable [PrestableFamily ((Φ.boundaryIdealSheaf k₀).subscheme ↘ Spec (.of k₀))]
+  {γ : Type*} {a : γ → ((Φ.boundaryIdealSheaf k₀).subscheme ↘ Spec (.of k₀)).smoothLocus}
   {T : NodalCycleNumbering a m}
   [(Φ.finiteFanScheme k₀).IsProjectiveOver k₀]
   [SmoothOfRelativeDimension 2 ((Φ.finiteFanScheme k₀) ↘ Spec (.of k₀))]
@@ -86,13 +86,13 @@ local notation "center" c:arg => (fun j : Fin r ↦ c (ofAdd (Pi.single j 1)))
 local notation "period[" c "]" => Fan.orderedBoundaryPeriod k₀ hΦ b s T (center c)
 
 variable (u : ZMod m ≃ Φ.Ray)
-  (hvertices : ∀ j, Scheme.dualGraphVertexEquiv (Φ.toricBoundaryIdeal k₀ h₀).subscheme a
+  (hvertices : ∀ j, Scheme.dualGraphVertexEquiv (Φ.boundaryIdealSheaf k₀).subscheme a
     (T.vertex j) =
-    Φ.boundaryNormalizationComponentEquiv k₀ hΦ (u j))
+    Φ.boundaryNormalizationComponentEquiv k₀ (u j))
   (hdet : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1)
   (hnodes : ∀ j, ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ ∧
-    (Φ.toricBoundaryIdeal k₀ h₀).subschemeι
-      (Scheme.dualGraphEdgeEquiv (Φ.toricBoundaryIdeal k₀ h₀).subscheme a (T.edge j)).val =
+    (Φ.boundaryIdealSheaf k₀).subschemeι
+      (Scheme.dualGraphEdgeEquiv (Φ.boundaryIdealSheaf k₀).subscheme a (T.edge j)).val =
       (Φ.distinguishedSection (R := k₀) σ) (IsLocalRing.closedPoint k₀))
 
 include hvertices hdet hnodes in
@@ -102,7 +102,7 @@ private theorem period_mul_centerCharacter (c : Multiplicative A →* k₀ˣ) (x
     (center c) 1 x
   have hone : (center (1 : Multiplicative A →* k₀ˣ)) = (1 : Fin r → k₀ˣ) := by
     funext j
-    simp only [MonoidHom.one_apply, Pi.one_apply]
+    simp only [one_apply, Pi.one_apply]
   simpa only [torusCharacter_of_pi_single, torusCharacter_one, mul_one, hone] using h
 
 end PeriodFactor
@@ -113,8 +113,8 @@ variable {N₀ V₀ : Type} [AddCommGroup N₀] [AddCommGroup V₀] [Module ℝ 
   {B₀ : LinearMap.BilinForm ℤ L₀}
   {b₀ : Module.Basis (Fin 2) ℤ N₀} {s₀ : Fin r → Φ₀.Ray} {hΦ₀ : Φ₀.IsRegular}
 
-variable [PrestableFamily ((Φ₀.toricBoundaryIdeal k₀ hNonempty₀).subscheme ↘ Spec (.of k₀))]
-  {γ₀ : Type*} {a₀ : γ₀ → ((Φ₀.toricBoundaryIdeal k₀ hNonempty₀).subscheme ↘ Spec
+variable [PrestableFamily ((Φ₀.boundaryIdealSheaf k₀).subscheme ↘ Spec (.of k₀))]
+  {γ₀ : Type*} {a₀ : γ₀ → ((Φ₀.boundaryIdealSheaf k₀).subscheme ↘ Spec
     (.of k₀)).smoothLocus}
   {T₀ : NodalCycleNumbering a₀ m₀} {origin₀ : ZMod m₀}
   {ι₀ : L₀ →ₗ[ℤ] Additive (LineBundleClass (Φ₀.finiteFanScheme k₀)) × (Fin r → ℤ)}
@@ -137,8 +137,8 @@ variable {N₁ V₁ : Type} [AddCommGroup N₁] [AddCommGroup V₁] [Module ℝ 
   {B₁ : LinearMap.BilinForm ℤ L₁}
   {b₁ : Module.Basis (Fin 2) ℤ N₁} {s₁ : Fin r → Φ₁.Ray} {hΦ₁ : Φ₁.IsRegular}
 
-variable [PrestableFamily ((Φ₁.toricBoundaryIdeal k₀ hNonempty₁).subscheme ↘ Spec (.of k₀))]
-  {γ₁ : Type*} {a₁ : γ₁ → ((Φ₁.toricBoundaryIdeal k₀ hNonempty₁).subscheme ↘ Spec
+variable [PrestableFamily ((Φ₁.boundaryIdealSheaf k₀).subscheme ↘ Spec (.of k₀))]
+  {γ₁ : Type*} {a₁ : γ₁ → ((Φ₁.boundaryIdealSheaf k₀).subscheme ↘ Spec
     (.of k₀)).smoothLocus}
   {T₁ : NodalCycleNumbering a₁ m₁} {origin₁ : ZMod m₁}
   {ι₁ : L₁ →ₗ[ℤ] Additive (LineBundleClass (Φ₁.finiteFanScheme k₀)) × (Fin r → ℤ)}
@@ -224,21 +224,21 @@ theorem exponentEquiv_eq_signed_picard_pullback
     (hC : C.hom = C.domain.ι ≫ (w.centerIso k₀).hom)
     (u₀ : ZMod m₀ ≃ Φ₀.Ray)
     (hvertices₀ : ∀ j,
-      (Φ₀.toricBoundaryIdeal k₀ hNonempty₀).subscheme.dualGraphVertexEquiv a₀ (T₀.vertex j) =
-        Φ₀.boundaryNormalizationComponentEquiv k₀ hΦ₀ (u₀ j))
+      (Φ₀.boundaryIdealSheaf k₀).subscheme.dualGraphVertexEquiv a₀ (T₀.vertex j) =
+        Φ₀.boundaryNormalizationComponentEquiv k₀ (u₀ j))
     (hdet₀ : ∀ j, b₀.detDualEquiv (u₀ j).primitiveGenerator (u₀ (j + 1)).primitiveGenerator = 1)
     (hnodes₀ : ∀ j, ∃ σ : Φ₀.cones, (u₀ j).toCone ≤ σ ∧ (u₀ (j + 1)).toCone ≤ σ ∧
-      (Φ₀.toricBoundaryIdeal k₀ hNonempty₀).subschemeι
-        ((Φ₀.toricBoundaryIdeal k₀ hNonempty₀).subscheme.dualGraphEdgeEquiv a₀ (T₀.edge j)).val =
+      (Φ₀.boundaryIdealSheaf k₀).subschemeι
+        ((Φ₀.boundaryIdealSheaf k₀).subscheme.dualGraphEdgeEquiv a₀ (T₀.edge j)).val =
       (Φ₀.distinguishedSection (R := k₀) σ) (IsLocalRing.closedPoint k₀))
     (u₁ : ZMod m₁ ≃ Φ₁.Ray)
     (hvertices₁ : ∀ j,
-      (Φ₁.toricBoundaryIdeal k₀ hNonempty₁).subscheme.dualGraphVertexEquiv a₁ (T₁.vertex j) =
-        Φ₁.boundaryNormalizationComponentEquiv k₀ hΦ₁ (u₁ j))
+      (Φ₁.boundaryIdealSheaf k₀).subscheme.dualGraphVertexEquiv a₁ (T₁.vertex j) =
+        Φ₁.boundaryNormalizationComponentEquiv k₀ (u₁ j))
     (hdet₁ : ∀ j, b₁.detDualEquiv (u₁ j).primitiveGenerator (u₁ (j + 1)).primitiveGenerator = 1)
     (hnodes₁ : ∀ j, ∃ σ : Φ₁.cones, (u₁ j).toCone ≤ σ ∧ (u₁ (j + 1)).toCone ≤ σ ∧
-      (Φ₁.toricBoundaryIdeal k₀ hNonempty₁).subschemeι
-        ((Φ₁.toricBoundaryIdeal k₀ hNonempty₁).subscheme.dualGraphEdgeEquiv a₁ (T₁.edge j)).val =
+      (Φ₁.boundaryIdealSheaf k₀).subschemeι
+        ((Φ₁.boundaryIdealSheaf k₀).subscheme.dualGraphEdgeEquiv a₁ (T₁.edge j)).val =
       (Φ₁.distinguishedSection (R := k₀) σ) (IsLocalRing.closedPoint k₀))
     (models₀ : ∀ p : DomainPoint, Nonempty (fiber₀[src[p]]) ∧
       (letI := (P₀ (src[p])).prestable_boundaryImage
@@ -272,8 +272,8 @@ theorem exponentEquiv_eq_signed_picard_pullback
       AddEquiv.coe_toAddMonoidHom, LinearEquiv.coe_toAddEquiv, LinearEquiv.coe_addEquiv_apply]
   have hperiod := R.period_eq_of_signedPicard hmark₀ hmark₁ e₀ e₁ he₀ he₁ p M N gM gN x
   rw [hp] at hperiod
-  have hs := period_mul_centerCharacter u₀ hvertices₀ hdet₀ hnodes₀ c y
-  have ht := period_mul_centerCharacter u₁ hvertices₁ hdet₁ hnodes₁ χ[dst[p]] (e₁ x)
+  have hs := period_mul_centerCharacter (hΦ := hΦ₀) u₀ hvertices₀ hdet₀ hnodes₀ c y
+  have ht := period_mul_centerCharacter (hΦ := hΦ₁) u₁ hvertices₁ hdet₁ hnodes₁ χ[dst[p]] (e₁ x)
   rw [hperiod, hz] at ht
   -- The source period cancels from the ratio of the two reference-period values.
   rw [← ht, ← hs, mul_div_mul_left_eq_div, div_mul_cancel]

@@ -5,15 +5,24 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.IntersectionNumber.ExceptionalCurve.Blowup
-public import QPainleve.AlgebraicGeometry.IntersectionNumber.ExceptionalCurve.NormalModel
+public import TauCeti.AlgebraicGeometry.Blowup.IdealSheaf
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Over
+public import TauCeti.AlgebraicGeometry.IntersectionNumber.ExceptionalCurve.Basic
+public import TauCeti.AlgebraicGeometry.Morphisms.IsoLocus
+public import TauCeti.AlgebraicGeometry.Morphisms.Modification.Basic
 public import TauCeti.AlgebraicGeometry.Morphisms.Smooth.RelativeDimension
+public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 
-import QPainleve.AlgebraicGeometry.IntersectionNumber.ExceptionalCurve.CompletedStalk
-import QPainleve.AlgebraicGeometry.IntersectionNumber.ExceptionalCurve.Numerical
-import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus
+import QPainleve.AlgebraicGeometry.Blowup.Modification
+import QPainleve.AlgebraicGeometry.LineBundle.Ample
+import QPainleve.AlgebraicGeometry.Morphisms.Smooth.RelativeDimension
+import TauCeti.AlgebraicGeometry.IntersectionNumber.ExceptionalCurve.Castelnuovo
+import TauCeti.AlgebraicGeometry.IntersectionNumber.ExceptionalCurve.Numerical.Basic
+import TauCeti.AlgebraicGeometry.IntersectionNumber.ExceptionalCurve.RegularContraction
+import TauCeti.AlgebraicGeometry.IntersectionNumber.ExceptionalCurve.Surface
+import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
 import TauCeti.AlgebraicGeometry.Morphisms.Smooth.Regular
+import TauCeti.AlgebraicGeometry.SchemeTheoreticImage.Basic
 
 /-!
 # Smooth projective contractions of exceptional curves
@@ -56,29 +65,32 @@ theorem exists_smooth_projective_contraction (hE : E.IsExceptionalCurveOfFirstKi
         ∃ e : X ≅ (Z.fromSpecResidueField p).ker.blowup,
           e.hom ≫ (Z.fromSpecResidueField p).ker.blowupToBase = f := by
   have : IsRegular X := IsRegular.of_smooth (X ↘ Spec (.of k))
-  obtain ⟨ι, _, Z, j, f, p, hZ, _, _, hs, hmod, hp, _, hF, hc, hΓ, hproj⟩ :=
-    hE.exists_normal_model_collapsing_exceptional_curve k
-  let t := j ≫ Proj.toSpecCoeff (MvPolynomial.homogeneousSubmodule ι k)
+  obtain ⟨a, ha⟩ := X.exists_isAmple_of_isProjectiveOver k
+  obtain ⟨Z, f, t, p, hf, hproj, hft, hp, hc, hF, -, -⟩ :=
+    hE.exists_contraction_of_isAmple (X ↘ Spec (.of k)) ha
   let : Z.Over (Spec (.of k)) := ⟨t⟩
-  have : f.IsOver (Spec (.of k)) := ⟨hs⟩
-  have : IsNoetherian Z := isNoetherian_of_finiteType (Z ↘ Spec (.of k))
+  let : Z.IsProjectiveOver k := hproj
+  have : f.IsOver (Spec (.of k)) := ⟨hft⟩
   have : LocallyOfFiniteType t := inferInstanceAs (LocallyOfFiniteType (Z ↘ Spec (.of k)))
-  have hU : ((Z.fromSpecResidueField p).ker.support).compl ≤ f.isoLocus := by
-    rw [← SetLike.coe_subset_coe, Closeds.coe_compl,
-      support_ker_fromSpecResidueField_of_isClosed hp, ← hc, Scheme.Hom.compl_centre]
-  obtain ⟨e, he⟩ := hE.exists_iso_projectiveLine_over (k := k)
-  obtain ⟨hr, hd⟩ := hE.isRegularLocalRing_and_ringKrullDim_eq_of_contraction e f hp hF hU
-    (fun V ↦ hΓ V.val)
-  have : IsRegular Z := f.isRegular_of_isRegularLocalRing_of_mem_centre fun y hy ↦ by
-    rw [hc, Set.mem_singleton_iff] at hy
-    exact hy ▸ hr
-  have : Smooth t := t.smooth_of_isRegularLocalRing_stalk
-  have hdim : SmoothOfRelativeDimension 2 t := smoothOfRelativeDimension_of_topologicalKrullDim_eq t
-    ((ringKrullDim_stalk_eq_topologicalKrullDim_of_isClosed t hp).symm.trans hd)
-  let I := (Z.fromSpecResidueField p).ker
-  have := hE.isIso_blowupLift_of_regular_contraction_point f hc hd hF
-  exact ⟨Z, t, f, p, hZ, hproj, hdim, inferInstance, hmod, hp, hc, hF, hΓ,
-    asIso (I.blowupLift f (hF.symm ▸ hE.isEffectiveCartier)),
-    I.blowupLift_blowupToBase f _⟩
+  have : IsLocallyNoetherian Z := LocallyOfFiniteType.isLocallyNoetherian t
+  have : IsIntegral Z := f.isIntegral_of_isSchemeTheoreticallyDominant
+  have : IsProper (E.subscheme ↘ Spec (.of k)) :=
+    inferInstanceAs (IsProper (E.subschemeι ≫ X ↘ Spec (.of k)))
+  obtain ⟨e, _⟩ := hE.exists_iso_projectiveLine (k := k)
+  have : e.symm.hom.IsOver (Spec (.of k)) := inferInstanceAs (e.inv.IsOver (Spec (.of k)))
+  have hdim : SmoothOfRelativeDimension 2 (Z ↘ Spec (.of k)) :=
+    smoothOfRelativeDimension_two_of_isContraction_minusOneCurve k hE f hc hF e.symm
+  let e := isoBlowupOfIsContraction hE f hc hF
+  have he : e.hom ≫ (Z.fromSpecResidueField p).ker.blowupToBase = f :=
+    isoBlowupOfIsContraction_hom_comp hE f hc hF
+  have : SmoothOfRelativeDimension 2 t := hdim
+  have : Nontrivial Z := t.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero
+  have : IsModification (Z.fromSpecResidueField p).ker.blowupToBase :=
+    isModification_blowupToBase_of_closedPoint _ hp rfl
+  have hmod : IsModification (e.hom ≫ (Z.fromSpecResidueField p).ker.blowupToBase) :=
+    inferInstance
+  rw [he] at hmod
+  exact ⟨Z, t, f, p, inferInstance, hproj, hdim, inferInstance, hmod, hp, hc, hF,
+    fun U ↦ IsContraction.isIso_app U, e, he⟩
 
 end AlgebraicGeometry.Scheme.IdealSheafData.IsExceptionalCurveOfFirstKind

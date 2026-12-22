@@ -217,7 +217,7 @@ theorem exists_isPullback_alongBoundary_of_avoids_nodes [IsLocallyNoetherian X]
           (U.2.boundaryι.ker.comap I.blowupToBase).comap V.ι := by
       dsimp only [U']
       rw [WithBoundary.ker_boundaryι_snoc, ker_blowupMap_eq_ker_blowupMap_subschemeι,
-        comap_ker_blowupMap_subschemeι_exceptionalCompl]
+        comap_ker_blowupMap_subschemeι_compl_support_eq_comap]
     obtain ⟨Z, R, g, hR, hg⟩ :=
       exists_isPullback_blowup_of_avoids_nodes hL I hI U'.boundaryι.ker hboundary
     rw [alongBoundary_succ i]

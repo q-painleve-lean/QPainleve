@@ -54,14 +54,13 @@ local notation "degree" => Module.Basis.picardTwistEquiv coords
 local notation "H" => mk (Proj.symmetricAlgebraTwistingBundle k₀ (Fin 3 → k₀) 1)
 local notation "X[" coeff "," Φ "]" => Fan.finiteFanScheme coeff Φ
 local notation "f[" Φ "]" => (X[k₀,Φ] ↘ S)
-local notation "B[" Φ "," hc "]" => Fan.toricBoundaryIdeal k₀ Φ (Fan.IsComplete.nonempty_cones hc)
+local notation "B[" Φ "]" => Fan.boundaryIdealSheaf Φ k₀
 local notation "Π[" b "," hi "]" => Fan.projectiveSpace b hi
 local notation "eP[" b "," hi "]" =>
   Fan.projectivePlaneIso k₀ b hi ≪≫ Module.Basis.polynomialProjIso coords
 local notation "E[" coeff "," b "," hi "]" =>
   Scheme.IdealSheafData.comap
-    (Fan.toricBoundaryIdeal coeff (Π[b,hi])
-      (Fan.IsComplete.nonempty_cones (Fan.isComplete_projectiveSpace b hi)))
+    (Fan.boundaryIdealSheaf (Π[b,hi]) coeff)
     (Iso.inv (Fan.projectivePlaneIso coeff b hi ≪≫
       Module.Basis.polynomialProjIso (Pi.basisFun coeff (Fin 3))))
 local notation "mark[" coeff "," T "," h "," f "," g "]" =>
@@ -102,7 +101,7 @@ private theorem plane_baseCenter_cases
   let : Nonempty (Π).cones := Fan.IsComplete.nonempty_cones hc
   let : SmoothOfRelativeDimension 2 f[Π] :=
     by simpa only [rankTwo, Fan.finiteFanScheme_over k₀] using
-      (Π).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ reg
+      (reg).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
   let : Smooth f[Π] := SmoothOfRelativeDimension.smooth 2 _
   let := Fan.projectivePlaneIso_trans_polynomialProjIso_hom_isOver k₀ d hi coords
   let L := T.transport (eP).symm
@@ -123,7 +122,7 @@ private theorem plane_baseCenter_cases
       ramificationIdealSheaf_comp k₀ L.tower.toBase (eP).hom 2,
       ramificationIdealSheaf_eq_top_of_isOpenImmersion k₀ (eP).hom, comap_top, mul_top,
       ramificationIdealSheafToBase_def]
-  have hle' : (B[Π,hc]).comap L.tower.toBase ≤ hL.ramificationIdealSheafToBase k₀ := by
+  have hle' : (B[Π]).comap L.tower.toBase ≤ hL.ramificationIdealSheafToBase k₀ := by
     have h := comap_mono (f := L.iso.inv) hle
     dsimp only at h
     rwa [hram', ← comap_comp, ← comap_comp, he, Category.assoc,
@@ -162,7 +161,7 @@ inductive ResolvesPlaneSarkisovLink : ℕ → (Ψ : Fan i) → (A ⟶ X[k₀,Ψ]
           ρ.hull_primitiveGenerator_mem hOpp
         a.toRationalMap.comp μ.toRationalMap = p.toRationalMap)
       (hpole : letI := pOver
-        (B[mut[b,ρ,hOpp],hcΨ]).comap p = J * ramificationIdealSheaf k₀ p) :
+        (B[mut[b,ρ,hOpp]]).comap p = J * ramificationIdealSheaf k₀ p) :
       ResolvesPlaneSarkisovLink 0 (mut[b,ρ,hOpp])
         (p ≫ ((Fan.quadricRulingExchange b' hΨ hcΨ r hr).toFanHom.finiteFanSchemeHom k₀))
 
@@ -215,7 +214,7 @@ structure PlaneSarkisovDecrease where
   first_pole : let : resolving.Over S := ⟨first ≫ f[Φ(vertexIndex)]⟩
     let : Smooth (resolving ↘ S) := smooth.smooth
     let : first.IsOver S := ⟨rfl⟩
-    (B[Φ(vertexIndex),hcΦ(vertexIndex,vertexCone_ne_bot)]).comap first =
+    (B[Φ(vertexIndex)]).comap first =
       (D.comap refinement).radical * ramificationIdealSheaf k₀ first
   /-- The returned fan. -/
   fan : Fan i
@@ -255,8 +254,8 @@ structure PlaneSarkisovDecrease where
   model_pole : let : Nonempty fan.cones := complete.nonempty_cones
     let : SmoothOfRelativeDimension 2 f[fan] :=
       Eq.mp (congrArg (fun n ↦ SmoothOfRelativeDimension n f[fan]) rankTwo)
-        (fan.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ regular)
-    (B[fan,complete]).comap modelTower.toBase =
+        (regular.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀)
+    (B[fan]).comap modelTower.toBase =
       ((D.comap refinement).radical.comap modelIso.inv) * closedPoint.ramificationIdealSheafToBase
         k₀
   /-- The transported morphism to the target plane is over the base field. -/
@@ -267,7 +266,7 @@ structure PlaneSarkisovDecrease where
   decreases : let : Nonempty fan.cones := complete.nonempty_cones
     let : SmoothOfRelativeDimension 2 f[fan] :=
       Eq.mp (congrArg (fun n ↦ SmoothOfRelativeDimension n f[fan]) rankTwo)
-        (fan.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ regular)
+        (regular.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀)
     let w := mark[k₀,T,hT,s,g]
     let u := mark[k₀,modelTower,closedPoint,f[fan],(modelIso.inv ≫ refinement ≫ g)]
     let b := (fan.hirzebruchPicardBasis k₀ basis index regular rays rayGenerators).repr u.1 1
@@ -305,7 +304,7 @@ private theorem plane_vertex_decrease (v : Option (Fin 2)) (hj : hT.baseCenter j
   let : Nonempty (Φ(v)).cones := (hcΦ(v,hσ)).nonempty_cones
   let : SmoothOfRelativeDimension 2 f[Φ(v)] :=
     Eq.mp (congrArg (fun n ↦ SmoothOfRelativeDimension n f[Φ(v)]) rankTwo)
-      ((Φ(v)).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ (regΦ(v)))
+      ((regΦ(v)).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀)
   let : IsIntegral Y := hT.isIntegral s
   let : IsModification U.toBase :=
     hU.isModification_of_smoothOfRelativeDimension_two f[Φ(v)]
@@ -485,7 +484,7 @@ theorem PlaneSarkisovDecrease.target_pole (R : PlaneSarkisovDecrease k₀ d hi h
     let : Nonempty R.fan.cones := R.complete.nonempty_cones
     let : SmoothOfRelativeDimension 2 f[R.fan] :=
       Eq.mp (congrArg (fun n ↦ SmoothOfRelativeDimension n f[R.fan]) rankTwo)
-        (R.fan.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ R.regular)
+        (R.regular.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀)
     let : R.model.Over S := ⟨R.modelTower.toBase ≫ f[R.fan]⟩
     let : Smooth (R.model ↘ S) := (R.closedPoint.smoothOfRelativeDimension f[R.fan]).smooth
     let : (R.modelIso.inv ≫ R.refinement ≫ g).IsOver S := ⟨R.target_over⟩
@@ -516,7 +515,7 @@ theorem PlaneSarkisovDecrease.target_pole (R : PlaneSarkisovDecrease k₀ d hi h
   let : Nonempty R.fan.cones := R.complete.nonempty_cones
   let : SmoothOfRelativeDimension 2 f[R.fan] :=
     Eq.mp (congrArg (fun n ↦ SmoothOfRelativeDimension n f[R.fan]) rankTwo)
-      (R.fan.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ R.regular)
+      (R.regular.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀)
   let : R.model.Over S := ⟨R.modelTower.toBase ≫ f[R.fan]⟩
   let : SmoothOfRelativeDimension 2 (R.model ↘ S) :=
     R.closedPoint.smoothOfRelativeDimension f[R.fan]
@@ -552,7 +551,7 @@ theorem exists_toric_factorization_or_sarkisov_decrease_of_logarithmic_plane
       let : Nonempty R.fan.cones := R.complete.nonempty_cones
       let : SmoothOfRelativeDimension 2 f[R.fan] :=
         Eq.mp (congrArg (fun n ↦ SmoothOfRelativeDimension n f[R.fan]) rankTwo)
-          (R.fan.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ R.regular)
+          (R.regular.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀)
       let : R.model.Over S := ⟨R.modelTower.toBase ≫ f[R.fan]⟩
       let : Smooth (R.model ↘ S) := (R.closedPoint.smoothOfRelativeDimension f[R.fan]).smooth
       let : (R.modelIso.inv ≫ R.refinement ≫ g).IsOver S := ⟨R.target_over⟩

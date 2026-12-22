@@ -39,7 +39,7 @@ variable {X Y W : Scheme.{u}} {m n : ℕ}
 variable (k : Type u) [Field k] [IsAlgClosed k]
 
 local notation "base" => Spec (CommRingCat.of k)
-local notation "K[" Z "]" => mk (canonicalBundle k Z 2)
+local notation "K[" Z "]" => mk (Scheme.canonicalBundle k Z 2)
 local notation "euler[" Z ", " a "]" =>
   (2 * (eulerCharBelow k a 3 - eulerCharBelow (X := Z) k 1 3))
 local notation "numerator[" Z ", " a "]" =>

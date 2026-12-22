@@ -67,9 +67,9 @@ theorem contractedPicardMarking_symm_boundaryPrime_eq_projectOffNegOnes
     let : SmoothOfRelativeDimension 2 (Z ↘ S) :=
       (Φ.finiteFanScheme_over k).symm ▸
         (((Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)) ▸
-          Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k hΦ)
+          hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k)
     let : IsNoetherian Z := isNoetherian_of_finiteType (Z ↘ S)
-    let := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := k) hΦ
+    let := hΦ.uniqueFactorizationMonoid_stalk k
     let := (X ↘ S).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
     let : IsModification p := isModification_orderedContraction k hΦ b s c hT e
     let ρ := contractedBoundaryRayEmbedding k hΦ b s c p hD

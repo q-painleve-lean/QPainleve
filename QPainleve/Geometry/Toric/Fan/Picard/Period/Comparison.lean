@@ -39,7 +39,7 @@ local notation "dim" => (Eq.trans (Module.finrank_eq_card_basis b) (Fintype.card
 local notation "J[" c "]" => (fun j ↦ Ray.internalCenter K b (s j) (c j))
 local notation "hJ[" c "]" => (fun j ↦ Ray.internalCenter_val K b (s j) (c j))
 local notation "M[" c "]" =>
-  alongBoundary (subschemeι (Fan.toricBoundaryIdeal K Φ inferInstance)) (J[c])
+  alongBoundary (subschemeι (Fan.boundaryIdealSheaf Φ K)) (J[c])
 local notation "U[" c "]" => WithBoundary.toTower (Sigma.snd (M[c]))
 local notation "m" =>
   (fun j ↦ LinearMap.toAddMonoidHom (Module.Basis.detDualEquiv b (Ray.primitiveGenerator (s j))))
@@ -50,7 +50,7 @@ local notation "hU[" z "]" =>
 local notation "fZ" => (Φ.finiteFanSchemeToSpec K)
 local notation "smoothZ" =>
   cast (congrArg (fun d ↦ SmoothOfRelativeDimension d fZ) dim)
-    (Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ)
+    (hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K)
 
 variable [(Φ.finiteFanScheme K).IsProjectiveOver K]
   {c d : Fin n → Kˣ}
@@ -63,23 +63,23 @@ variable [(Φ.finiteFanScheme K).IsProjectiveOver K]
   {P : BlowupTower X l W} {Q : BlowupTower Y l' W'}
   (hP : IsNodalBoundaryTower D (X ↘ Spec (.of K)) (𝟙 X) P)
   (hQ : IsNodalBoundaryTower E (Y ↘ Spec (.of K)) (𝟙 Y) Q)
-  (p : W ≅ (alongBoundary (Φ.toricBoundaryIdeal K inferInstance).subschemeι
+  (p : W ≅ (alongBoundary (Φ.boundaryIdealSheaf K).subschemeι
     (fun j ↦ (s j).internalCenter K b (c j))).1)
-  (q : W' ≅ (alongBoundary (Φ.toricBoundaryIdeal K inferInstance).subschemeι
+  (q : W' ≅ (alongBoundary (Φ.boundaryIdealSheaf K).subschemeι
     (fun j ↦ (s j).internalCenter K b (d j))).1)
   (hp : p.inv ≫ P.toBase ≫ (X ↘ Spec (.of K)) =
-    (alongBoundary (Φ.toricBoundaryIdeal K inferInstance).subschemeι
+    (alongBoundary (Φ.boundaryIdealSheaf K).subschemeι
       (fun j ↦ (s j).internalCenter K b (c j))).2.toTower.toBase ≫
       ((Φ.finiteFanScheme K) ↘ Spec (.of K)))
   (hq : q.inv ≫ Q.toBase ≫ (Y ↘ Spec (.of K)) =
-    (alongBoundary (Φ.toricBoundaryIdeal K inferInstance).subschemeι
+    (alongBoundary (Φ.boundaryIdealSheaf K).subschemeι
       (fun j ↦ (s j).internalCenter K b (d j))).2.toTower.toBase ≫
       ((Φ.finiteFanScheme K) ↘ Spec (.of K)))
   (hDs : ((D.comap P.toBase).comap p.inv).support =
-    (alongBoundary (Φ.toricBoundaryIdeal K inferInstance).subschemeι
+    (alongBoundary (Φ.boundaryIdealSheaf K).subschemeι
       (fun j ↦ (s j).internalCenter K b (c j))).2.boundaryι.ker.support)
   (hEs : ((E.comap Q.toBase).comap q.inv).support =
-    (alongBoundary (Φ.toricBoundaryIdeal K inferInstance).subschemeι
+    (alongBoundary (Φ.boundaryIdealSheaf K).subschemeι
       (fun j ↦ (s j).internalCenter K b (d j))).2.boundaryι.ker.support)
 
 local notation "a" => (Iso.inv p ≫ BlowupTower.toBase P)
@@ -143,6 +143,6 @@ theorem markedBoundaryPeriod_eq_of_pullback_marking
   simp only [toAdd_ofAdd] at hperiod
   rw [heq, ← hsource, ← htarget] at hperiod
   simp only [swap, decide_eq_true_eq] at hperiod
-  split_ifs at hperiod ⊢ <;> simpa only [MonoidHom.inv_apply] using hperiod
+  split_ifs at hperiod ⊢ <;> simpa only [inv_apply] using hperiod
 
 end TauCeti.Toric.Fan

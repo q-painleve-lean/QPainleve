@@ -7,6 +7,7 @@ module
 
 public import QPainleve.Algebra.Cluster.Tropical.Basic
 public import QPainleve.Geometry.Toric.Fan.Mutation.Pullback
+import TauCeti.Geometry.Toric.Algebraic.BaseChange.CharacterDivisor
 import QPainleve.Geometry.Toric.Fan.Boundary.Binomial
 import QPainleve.Geometry.Toric.Fan.Mutation.Charge
 import TauCeti.AlgebraicGeometry.WeilDivisor.Scheme.Order
@@ -29,7 +30,6 @@ public noncomputable section
 
 open AlgebraicGeometry CategoryTheory AddMonoidAlgebra Multiplicative
 open TauCeti.AlgebraicGeometry (CodimensionOnePoint)
-open TauCeti.AlgebraicGeometry.Scheme (ord_functionFieldMap)
 
 namespace TauCeti.Toric.Fan
 
@@ -42,23 +42,22 @@ theorem rayBoundaryPoint_mem_mutationComplement (hv : v ≠ 0)
     (h : ∀ σ : Φ.cones,
       (∀ x ∈ σ.val, 0 ≤ Φ.lattice.realCharacter (b.detDualEquiv v).toAddMonoidHom x) ∨
         ∀ x ∈ σ.val, Φ.lattice.realCharacter (b.detDualEquiv v).toAddMonoidHom x ≤ 0)
-    (hΦ : Φ.IsRegular) (ρ : Φ.Ray) :
-    (Φ.rayBoundaryChartPoint (R := K) hΦ ρ).val ∈ Φ.mutationComplement b h (c : K) := by
+    (ρ : Φ.Ray) :
+    (Φ.rayGenericPoint K ρ).val ∈ Φ.mutationComplement b h (c : K) := by
   let σ := ρ.toCone
   let hσ := Φ.isToricCone σ.property
-  let hreg := (isRegular_iff.1 hΦ) _ σ.property
   let r := ρ.toToricRay Φ σ le_rfl
   obtain ⟨side, hs⟩ := Φ.exists_mutationChartCharacter_mem_dualSemigroup b σ (h σ)
   let q : dualSemigroup Φ.lattice σ.val := ⟨mutationChartCharacter b side, hs⟩
   have hq : q ≠ 0 := fun h ↦
     hv ((mutationChartCharacter_eq_zero_iff b side).mp (congrArg Subtype.val h))
   have ha : (cond side (c : K) 1) ≠ 0 := by cases side <;> simp
-  have hp := hreg.rayChartPoint_mem_basicOpen_binomial K Φ.lattice hσ r hq ha
+  have hp := single_add_single_notMem_rayChartIdeal K Φ.lattice hσ r hq ha
     (cond side 1 (c : K))
-  change (hreg.rayChartPoint Φ.lattice hσ r K).val ∈
+  change (⟨rayChartIdeal Φ.lattice hσ K r, inferInstance⟩ : PrimeSpectrum _) ∈
     PrimeSpectrum.basicOpen (Φ.mutationChartBinomial side (c : K) q) at hp
   rw [← Φ.affineChartι_preimage_mutationComplement b σ side hs (c : K) h] at hp
-  rw [coe_rayBoundaryChartPoint]
+  rw [coe_rayGenericPoint_eq_affineChartι K ρ σ le_rfl]
   exact (Scheme.Hom.mem_preimage _).mp hp
 
 variable (hv : v ≠ 0) (hpos : PointedCone.hull ℝ {i v} ∈ Φ.cones)
@@ -85,28 +84,29 @@ private theorem ord_mutationComplementPullback (x : (U₀).toScheme) :
   let := Φ.isIntegral_mutationComplement_source b (c : K) hv hpos hneg
   let := Φ.isIntegral_mutationComplement_target b (c : K) hv hpos hneg
   have := isLocallyNoetherian_of_isOpenImmersion (U₀).ι
-  rw [← ord_functionFieldMap (U₀).ι, ← ord_functionFieldMap ((e).hom ≫ (U₁).ι)]
+  rw [← Scheme.Hom.ord_functionFieldMap_of_isIso_stalkMap (U₀).ι,
+    ← Scheme.Hom.ord_functionFieldMap_of_isIso_stalkMap ((e).hom ≫ (U₁).ι)]
   exact congrArg (fun g ↦ (U₀).toScheme.ord g x) (by
     simpa only [CommRingCat.comp_apply] using ConcreteCategory.congr_hom
       (Φ.mutationComplementPullback_comp_functionFieldMap b (c : K) hv hpos hneg) f)
 
 include hv hpos hneg in
-private theorem ord_mutationComplementPullback_character (hΦ : Φ.IsRegular) (ρ : Φ.Ray)
+private theorem ord_mutationComplementPullback_character (ρ : Φ.Ray)
     (a : N →+ ℤ) :
     letI : Nonempty Φ.cones := ⟨⟨_, hpos⟩⟩
     letI : Nonempty (Ψ).cones := ⟨Φ.mutationFanConeEquiv b hv hpos hneg ⟨_, hpos⟩⟩
     (Φ.finiteFanScheme K).ord (pb ((Ψ).functionFieldCharacter K (ofAdd a)))
-        (Φ.rayBoundaryChartPoint (R := K) hΦ ρ).val =
+        (Φ.rayGenericPoint K ρ).val =
       a (Φ.mutationFanRayEquiv b hv hpos hneg ρ).primitiveGenerator := by
   let : Nonempty Φ.cones := ⟨⟨_, hpos⟩⟩
   let : Nonempty (Ψ).cones := ⟨Φ.mutationFanConeEquiv b hv hpos hneg ⟨_, hpos⟩⟩
   have hm : mutationChartCharacter b (v := v) false ≠ 0 := by simpa only
     [ne_eq, mutationChartCharacter_eq_zero_iff] using hv
-  obtain ⟨hne, ho⟩ := Φ.ord_rayBoundaryChartPoint_one_add_mul_character K hΦ ρ c c.ne_zero
+  obtain ⟨hne, ho⟩ := Φ.ord_rayGenericPoint_one_add_mul_character K ρ c c.ne_zero
     (by simpa only [mutationChartCharacter_false] using hm)
   have ha := (Φ.functionFieldCharacter K (ofAdd a)).ne_zero
   rw [mutationComplementPullback_character, Scheme.ord_mul ha (zpow_ne_zero _ hne),
-    Scheme.ord_zpow, ord_rayBoundaryChartPoint_character K, ho,
+    Scheme.ord_zpow, ord_functionFieldCharacter_rayGenericPoint K, ho,
     mutationFanRayEquiv_primitiveGenerator, map_add, map_zsmul]
   have h := b.detDualEquiv_swap v ρ.primitiveGenerator
   simp only [LinearMap.toAddMonoidHom_coe, Module.Basis.detDualEquiv_apply] at h ⊢
@@ -119,40 +119,39 @@ private theorem ord_mutationComplementPullback_character (hΦ : Φ.IsRegular) (�
 include hv hpos hneg in
 /-- The mutation isomorphism takes the generic point of a ray divisor to the generic
 point of the sheared ray divisor. -/
-theorem mutationComplementIso_hom_rayBoundaryPoint (hΦ : Φ.IsRegular) (ρ : Φ.Ray) :
+theorem mutationComplementIso_hom_rayBoundaryPoint (ρ : Φ.Ray) :
     ((e).hom ≫ (U₁).ι)
-        ⟨(Φ.rayBoundaryChartPoint (R := K) hΦ ρ).val,
-          Φ.rayBoundaryPoint_mem_mutationComplement b c hv h₀ hΦ ρ⟩ =
-      ((Ψ).rayBoundaryChartPoint (R := K) ((Φ.isRegular_mutationFan_iff b hv hpos hneg).mpr hΦ)
+        ⟨(Φ.rayGenericPoint K ρ).val,
+          Φ.rayBoundaryPoint_mem_mutationComplement b c hv h₀ ρ⟩ =
+      ((Ψ).rayGenericPoint K
         (Φ.mutationFanRayEquiv b hv hpos hneg ρ)).val := by
   let j := (e).hom ≫ (U₁).ι
-  let x : (U₀).toScheme := ⟨_, Φ.rayBoundaryPoint_mem_mutationComplement b c hv h₀ hΦ ρ⟩
-  have hx : (U₀).ι x = (Φ.rayBoundaryChartPoint (R := K) hΦ ρ).val := Scheme.Opens.ι_apply _ _
-  let hΨ := (Φ.isRegular_mutationFan_iff b hv hpos hneg).mpr hΦ
+  let x : (U₀).toScheme := ⟨_, Φ.rayBoundaryPoint_mem_mutationComplement b c hv h₀ ρ⟩
+  have hx : (U₀).ι x = (Φ.rayGenericPoint K ρ).val := Scheme.Opens.ι_apply _ _
   let τ := Φ.mutationFanRayEquiv b hv hpos hneg ρ
   let hΦ₀ : Nonempty Φ.cones := ⟨ρ.toCone⟩
   let hΨ₀ : Nonempty (Ψ).cones := ⟨τ.toCone⟩
   have hx' : Order.coheight x = 1 := by
     rw [← coheight_eq_of_isOpenImmersion (U₀).ι, hx]
-    exact (Φ.rayBoundaryChartPoint (R := K) hΦ ρ).property
+    exact (Φ.rayGenericPoint K ρ).property
   let y := CodimensionOnePoint.mapOfIsOpenImmersion j ⟨x, hx'⟩
   let hbot := (Ψ).bot_mem hΨ₀.some.property
   have hy : y.val ∉ Set.range ((Ψ).affineChartι K ⟨⊥, hbot⟩) := by
     have ht := Φ.mutationComplementIso_preimage_range_denseTorusι b (c : K)
       hv hpos hneg hΦ₀ hΨ₀
     rw [CodimensionOnePoint.coe_mapOfIsOpenImmersion]
-    exact fun h ↦ Φ.rayBoundaryChartPoint_notMem_zeroChart (R := K) hΦ ρ
+    exact fun h ↦ Fan.rayGenericPoint_notMem_range_affineChartι_bot K ρ
       (Φ.bot_mem hΦ₀.some.property)
       (hx ▸ (Set.ext_iff.mp ht x).mp h)
-  obtain ⟨σ, hσ⟩ : y ∈ Set.range ((Ψ).rayBoundaryChartPoint (R := K) hΨ) :=
-    ((Ψ).range_rayBoundaryChartPoint (R := K) hΨ hbot).symm ▸ hy
-  have hpoint : ((Ψ).rayBoundaryChartPoint (R := K) hΨ σ).val = j x :=
+  obtain ⟨σ, hσ⟩ : y ∈ Set.range ((Ψ).rayGenericPoint K) :=
+    (Fan.range_rayGenericPoint K hbot).symm ▸ hy
+  have hpoint : ((Ψ).rayGenericPoint K σ).val = j x :=
     (congrArg Subtype.val hσ).trans (CodimensionOnePoint.coe_mapOfIsOpenImmersion j _)
   have hgen (a : N →+ ℤ) : a σ.primitiveGenerator = a τ.primitiveGenerator := by
     let := hΨ₀
-    rw [← (Ψ).ord_rayBoundaryChartPoint_character K hΨ σ, hpoint,
+    rw [← (Ψ).ord_functionFieldCharacter_rayGenericPoint K σ, hpoint,
       ← ord_mutationComplementPullback Φ b c hv hpos hneg x, hx]
-    exact Φ.ord_mutationComplementPullback_character b c hv hpos hneg hΦ ρ a
+    exact Φ.ord_mutationComplementPullback_character b c hv hpos hneg ρ a
   have hστ : σ = τ := Ray.primitiveGenerator_injective <|
     b.ext_elem_iff.mpr (fun k ↦ hgen (b.coord k).toAddMonoidHom)
   simpa only [hστ] using hpoint.symm
@@ -160,17 +159,17 @@ theorem mutationComplementIso_hom_rayBoundaryPoint (hΦ : Φ.IsRegular) (ρ : Φ
 include hv hpos hneg in
 /-- Orders of rational functions at toric boundary rays are transported by the
 mutation isomorphism, with ray labels given by the integral shear. -/
-theorem ord_mutationComplementPullback_rayBoundaryPoint (hΦ : Φ.IsRegular) (ρ : Φ.Ray) :
+theorem ord_mutationComplementPullback_rayBoundaryPoint (ρ : Φ.Ray) :
     letI : Nonempty Φ.cones := ⟨⟨_, hpos⟩⟩
     letI : Nonempty (Ψ).cones := ⟨Φ.mutationFanConeEquiv b hv hpos hneg ⟨_, hpos⟩⟩
     ∀ f : ((Ψ).finiteFanScheme K).functionField,
-      (Φ.finiteFanScheme K).ord (pb f) (Φ.rayBoundaryChartPoint (R := K) hΦ ρ).val =
+      (Φ.finiteFanScheme K).ord (pb f) (Φ.rayGenericPoint K ρ).val =
         ((Ψ).finiteFanScheme K).ord f
-          ((Ψ).rayBoundaryChartPoint (R := K) ((Φ.isRegular_mutationFan_iff b hv hpos hneg).mpr hΦ)
+          ((Ψ).rayGenericPoint K
             (Φ.mutationFanRayEquiv b hv hpos hneg ρ)).val := by
   intro f
-  let x : (U₀).toScheme := ⟨_, Φ.rayBoundaryPoint_mem_mutationComplement b c hv h₀ hΦ ρ⟩
-  have hx : (U₀).ι x = (Φ.rayBoundaryChartPoint (R := K) hΦ ρ).val := Scheme.Opens.ι_apply _ _
+  let x : (U₀).toScheme := ⟨_, Φ.rayBoundaryPoint_mem_mutationComplement b c hv h₀ ρ⟩
+  have hx : (U₀).ι x = (Φ.rayGenericPoint K ρ).val := Scheme.Opens.ι_apply _ _
   rw [← hx, ord_mutationComplementPullback, mutationComplementIso_hom_rayBoundaryPoint]
 
 section CenterRays
@@ -192,7 +191,7 @@ local notation "d" => b.detDualEquiv
 source boundary valuation row. The target center parameters can be any nonzero
 scalars, since constants have order zero along every boundary ray. -/
 theorem ord_mutationComplementPullback_centerCharacter (B : SkewExchangeMatrix ι)
-    (hB : ∀ j, B.matrix j k = d v(j) v(k)) (hΦ : Φ.IsRegular) (ρ : Φ.Ray)
+    (hB : ∀ j, B.matrix j k = d v(j) v(k)) (ρ : Φ.Ray)
     (cₖ : Kˣ) (a : ι → Kˣ) :
     letI : Nonempty Φ.cones := ⟨(s k).toCone⟩
     letI : Nonempty (Φ').cones := ⟨(ρ'(ρ)).toCone⟩
@@ -200,13 +199,13 @@ theorem ord_mutationComplementPullback_centerCharacter (B : SkewExchangeMatrix �
       (Φ.mutationComplementPullback b (cₖ : K) hvₖ h₊ hOpp
         (algebraMap K ((Φ').finiteFanScheme K).functionField (a j : K) *
           (Φ').functionFieldCharacter K (ofAdd (d ((s') j).primitiveGenerator).toAddMonoidHom)))
-      (Φ.rayBoundaryChartPoint (R := K) hΦ ρ).val =
+      (Φ.rayGenericPoint K ρ).val =
       (Generator.mutate k).tropical B (fun l ↦ d v(l) ρ.primitiveGenerator) j := by
   let : Nonempty Φ.cones := ⟨(s k).toCone⟩
   let : Nonempty (Φ').cones := ⟨(ρ'(ρ)).toCone⟩
   intro j
   rw [ord_mutationComplementPullback_rayBoundaryPoint,
-    ord_rayBoundaryChartPoint_mul_character K _ _ _ (a j) (a j).ne_zero,
+    ord_rayGenericPoint_mul_character K _ _ (a j) (a j).ne_zero,
     tropical_mutate_eq_rayPairing_mutationFanRayEquiv Φ b s k hOpp B hB ρ]
   rfl
 

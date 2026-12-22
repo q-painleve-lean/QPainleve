@@ -49,7 +49,7 @@ private theorem pullback_exceptionalClass_eq_one (hT : IsNodalBoundaryTower D s 
       rwa [toBase_snoc, Category.assoc I.blowupToBase R.toBase π,
         ← Category.assoc g I.blowupToBase] at hg
     refine Fin.lastCases ?_ (fun i ↦ ?_) j
-    · rw [exceptionalClass_snoc_last, ← I.blowupExceptionalClass_def]
+    · rw [exceptionalClass_snoc_last]
       apply I.pullback_blowupExceptionalClass_eq_one
       rw [D.comap_comp (g ≫ I.blowupToBase), Scheme.IdealSheafData.comap_eq_top_iff] at hg'
       rw [I.comap_eq_top_iff, ← top_le_iff, ← hg']
@@ -97,7 +97,9 @@ theorem picardHom_mem_primeDivisorSpanCompl_iff
   have ha : Additive.ofMul (pullback T.toBase a.toMul) ∈ N ↔ a ∈ M := by
     rw [← Submodule.Quotient.mk_eq_zero, ← hT.boundaryQuotientEquiv_mk a.toMul, ofMul_toMul,
       LinearEquiv.map_eq_zero_iff, Submodule.Quotient.mk_eq_zero]
-  rw [picardHom_apply, Submodule.add_mem_iff_left _ hb, ha]
+  have hsplit : T.picardHom (a, b) = Additive.ofMul (pullback T.toBase a.toMul) +
+      ∑ j, b j • Additive.ofMul (T.exceptionalClass j) := Additive.toMul.injective (by simp)
+  rw [hsplit, Submodule.add_mem_iff_left _ hb, ha]
 
 end Span
 
@@ -119,7 +121,7 @@ theorem picardHom_mem_boundaryOrthogonal_iff (a : Pic(X)) (b : Fin n → ℤ) :
     let : IsNoetherian X := isNoetherian_of_finiteType f₀
     let : IsNoetherian Y := T.isNoetherian
     let : Y.Over (Spec (.of k)) := ⟨f₁⟩
-    let : Y.IsProjectiveOver k := T.isProjectiveOver k
+    let : Y.IsProjectiveOver k := T.isProjectiveOver k (h := ⟨rfl⟩)
     let : IsIntegral Y := hT.isClosedPointTower.isIntegral (f₀)
     let : SmoothOfRelativeDimension 2 (Y ↘ Spec (.of k)) :=
       hT.isClosedPointTower.smoothOfRelativeDimension f₀
@@ -139,7 +141,7 @@ theorem picardHom_mem_boundaryOrthogonal_iff (a : Pic(X)) (b : Fin n → ℤ) :
     refine ⟨mem_orthogonal_iff.mpr fun a' ha' ↦ ?_, funext fun j ↦ ?_⟩
     · have hz := mem_orthogonal_iff.mp h _
         ((hT.picardHom_mem_primeDivisorSpanCompl_iff a' 0).mpr ha')
-      simpa [hpair] using hz
+      simpa [-picardHom_apply_toMul, -picardHom_apply_zero_right, hpair] using hz
     · have hz := mem_orthogonal_iff.mp h _
         ((hT.picardHom_mem_primeDivisorSpanCompl_iff 0 (Pi.single j 1)).mpr (Submodule.zero_mem _))
       rw [hpair, ← dotProduct, single_dotProduct] at hz
@@ -148,7 +150,7 @@ theorem picardHom_mem_boundaryOrthogonal_iff (a : Pic(X)) (b : Fin n → ℤ) :
     refine mem_orthogonal_iff.mpr fun z hz ↦ ?_
     obtain ⟨⟨a', b'⟩, rfl⟩ := (hT.isClosedPointTower.bijective_picardHom f₀).surjective z
     have h := mem_orthogonal_iff.mp ha _ ((hT.picardHom_mem_primeDivisorSpanCompl_iff a' b').mp hz)
-    simpa [hpair] using h
+    simpa [-picardHom_apply_toMul, -picardHom_apply_zero_right, hpair] using h
 
 /-- Pullback along a nodal blowup tower is an integral isometry of the boundary orthogonal
 complements, including when the restricted forms are degenerate. -/
@@ -156,7 +158,7 @@ def boundaryOrthogonalIsometry :
     let : IsNoetherian X := isNoetherian_of_finiteType f₀
     let : IsNoetherian Y := T.isNoetherian
     let : Y.Over (Spec (.of k)) := ⟨f₁⟩
-    let : Y.IsProjectiveOver k := T.isProjectiveOver k
+    let : Y.IsProjectiveOver k := T.isProjectiveOver k (h := ⟨rfl⟩)
     let : IsIntegral Y := hT.isClosedPointTower.isIntegral (f₀)
     let : SmoothOfRelativeDimension 2 (Y ↘ Spec (.of k)) :=
       hT.isClosedPointTower.smoothOfRelativeDimension f₀
@@ -167,7 +169,7 @@ def boundaryOrthogonalIsometry :
     ((A₀).restrict ((A₀).orthogonal M)).IsometryEquiv ((A₁).restrict ((A₁).orthogonal N)) := by
   intro _ _ _ _ _ _ _ _
   let e : (A₀).orthogonal M →ₗ[ℤ] (A₁).orthogonal N :=
-    ((T.picardHom.comp (LinearMap.inl ℤ (Pic(X)) (Fin n → ℤ))).domRestrict
+    ((T.picardHom.toIntLinearMap.comp (LinearMap.inl ℤ (Pic(X)) (Fin n → ℤ))).domRestrict
       ((A₀).orthogonal M)).codRestrict ((A₁).orthogonal N)
         (fun a ↦ (picardHom_mem_boundaryOrthogonal_iff k hT a 0).mpr ⟨a.property, rfl⟩)
   have hmark := hT.isClosedPointTower.bijective_picardHom f₀
@@ -197,7 +199,7 @@ def boundaryOrthogonalIsometry :
   intro _ _ a
   -- Coercion into the Picard group forgets the membership proof of the restricted map.
   change T.picardHom (a.val, 0) = Additive.ofMul (pullback T.toBase a.val.toMul)
-  exact congrArg Additive.ofMul (T.picardHom_apply_zero _)
+  exact T.picardHom_apply_zero_right _
 
 end Isometry
 

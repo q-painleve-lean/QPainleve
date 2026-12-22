@@ -173,7 +173,7 @@ theorem existsUnique_iso_of_eq_exceptional_divisors
     hU.existsUnique_comp_eq_toBase_of_exceptional_divisors_subset g (e.inv ≫ T.toBase) hX.le
       (fun y hy ↦ by
         have htop := e.inv.isoLocus_eq_top_iff.mpr inferInstance
-        have hy' := (e.inv.coheight_eq_of_apply_mem_isoLocus (x := y)
+        have hy' := (e.inv.coheight_apply_of_mem_isoLocus (x := y)
           (by simp [htop])).trans hy.2
         refine ⟨hcentreT ▸ (hE (e.inv y) hy').mpr ?_, hy.2⟩
         simpa only [← Scheme.Hom.comp_apply, Iso.inv_hom_id, Category.id_comp] using hy.1)

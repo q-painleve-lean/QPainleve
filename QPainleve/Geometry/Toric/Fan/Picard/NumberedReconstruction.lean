@@ -41,7 +41,7 @@ variable {N N' V V' : Type} [AddCommGroup N] [AddCommGroup N']
 
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "C[" coeff "," A "]" => Scheme.IdealSheafData.subscheme
-  (Fan.toricBoundaryIdeal coeff A inferInstance)
+  (Fan.boundaryIdealSheaf A coeff)
 local notation "s(" A ")" => (Fan.finiteFanScheme k₀ A ↘ S)
 local notation "Pic(" X ")" => Additive (LineBundleClass X)
 local notation "B(" X ")" => Chow.intersectionBilinForm k₀ X
@@ -66,15 +66,15 @@ theorem existsUnique_fanEquiv_of_numbered_strictRayBoundaryClasses
     (hU : IsClosedPointTower (Ψ.finiteFanScheme k₀) U)
     (e :
       let : SmoothOfRelativeDimension 2 s(Φ) :=
-        rankTwo(b) ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+        rankTwo(b) ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
       let : SmoothOfRelativeDimension 2 s(Ψ) :=
-        rankTwo(b') ▸ Ψ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΨ
+        rankTwo(b') ▸ hΨ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
       let : IsNoetherian (Φ.finiteFanScheme k₀) := isNoetherian_of_finiteType s(Φ)
       let : IsNoetherian (Ψ.finiteFanScheme k₀) := isNoetherian_of_finiteType s(Ψ)
       let : Y.Over S := ⟨T.toBase ≫ s(Φ)⟩
       let : W.Over S := ⟨U.toBase ≫ s(Ψ)⟩
-      let : Y.IsProjectiveOver k₀ := T.isProjectiveOver k₀
-      let : W.IsProjectiveOver k₀ := U.isProjectiveOver k₀
+      let : Y.IsProjectiveOver k₀ := T.isProjectiveOver k₀ (h := ⟨rfl⟩)
+      let : W.IsProjectiveOver k₀ := U.isProjectiveOver k₀ (h := ⟨rfl⟩)
       let : IsIntegral Y := hT.isIntegral s(Φ)
       let : IsIntegral W := hU.isIntegral s(Ψ)
       let : SmoothOfRelativeDimension 2 (Y ↘ S) := hT.smoothOfRelativeDimension s(Φ)
@@ -82,17 +82,17 @@ theorem existsUnique_fanEquiv_of_numbered_strictRayBoundaryClasses
       B(W).IsometryEquiv B(Y))
     (he : ∀ j, e (Additive.ofMul (U.exceptionalClass j)) = Additive.ofMul (T.exceptionalClass j))
     (hD : ∀ j,
-      e (strictRayBoundaryClass k₀ hΨ rankTwo(b') U hU (Ψ.rayEquivOfNodalCycleNumbering k₀ hΨ
+      e (strictRayBoundaryClass k₀ hΨ rankTwo(b') U hU (Ψ.rayEquivOfNodalCycleNumbering k₀
         A' j)) =
-        strictRayBoundaryClass k₀ hΦ rankTwo(b) T hT (Φ.rayEquivOfNodalCycleNumbering k₀ hΦ A j)) :
+        strictRayBoundaryClass k₀ hΦ rankTwo(b) T hT (Φ.rayEquivOfNodalCycleNumbering k₀ A j)) :
     ∃! f : FanEquiv Φ Ψ,
       (f.boundaryIso k₀ hΦ₀ hΨ₀).boundaryCycleAction A A' = 1 ∧
       ∀ (a : Pic((Ψ.finiteFanScheme k₀))) (t : Fin n → ℤ),
         e (U.picardHom (a, t)) =
           T.picardHom (Additive.ofMul (pullback (f.toFanHom.finiteFanSchemeHom k₀) a.toMul),
             t) := by
-  let u := Φ.rayEquivOfNodalCycleNumbering k₀ hΦ A
-  let v := Ψ.rayEquivOfNodalCycleNumbering k₀ hΨ A'
+  let u := Φ.rayEquivOfNodalCycleNumbering k₀ A
+  let v := Ψ.rayEquivOfNodalCycleNumbering k₀ A'
   obtain ⟨d, -, hu, hnodes⟩ := Φ.exists_positive_ray_numbering_of_nodalCycleNumbering k₀ b hΦ hc A
   obtain ⟨d', -, hv, hnodes'⟩ := Ψ.exists_positive_ray_numbering_of_nodalCycleNumbering k₀ b'
     hΨ hc' A'
@@ -105,21 +105,21 @@ theorem existsUnique_fanEquiv_of_numbered_strictRayBoundaryClasses
   obtain ⟨f, ⟨hf, hpic⟩, huniq⟩ :=
     existsUnique_fanEquiv_of_strictRayBoundaryClasses k₀ d d' hΦ hΨ hc hc' u v
       (fun j ↦ ⟨hu j, hcone j⟩) (fun j ↦ ⟨hv j, hcone' j⟩) hT hU e he hD
-  have hA (j : ZMod m) : A.component j = Φ.boundaryNormalizationComponentEquiv k₀ hΦ (u j) :=
-    (boundaryNormalizationComponentEquiv_rayEquivOfNodalCycleNumbering k₀ hΦ A j).symm
-  have hA' (j : ZMod m) : A'.component j = Ψ.boundaryNormalizationComponentEquiv k₀ hΨ (v j) :=
-    (boundaryNormalizationComponentEquiv_rayEquivOfNodalCycleNumbering k₀ hΨ A' j).symm
+  have hA (j : ZMod m) : A.component j = Φ.boundaryNormalizationComponentEquiv k₀ (u j) :=
+    (boundaryNormalizationComponentEquiv_rayEquivOfNodalCycleNumbering k₀ A j).symm
+  have hA' (j : ZMod m) : A'.component j = Ψ.boundaryNormalizationComponentEquiv k₀ (v j) :=
+    (boundaryNormalizationComponentEquiv_rayEquivOfNodalCycleNumbering k₀ A' j).symm
   -- The first two matched rays determine the determinant sign in the chosen bases.
   have hdet := f.detDualEquiv_of_matching_adjacent_rays d d' hΦ (hf 0) (hf (0 + 1))
     (hu 0) (hv 0) (hcone 0)
   have haction : (f.boundaryIso k₀ hΦ₀ hΨ₀).boundaryCycleAction A A' = 1 := by
-    have h := f.boundaryIso_boundaryCycleAction k₀ hΦ hΨ A A' hA hA' d d' hu hv false
+    have h := f.boundaryIso_boundaryCycleAction k₀ A A' hA hA' d d' hu hv false
       (by simpa only [Bool.false_eq_true, ↓reduceIte] using hdet)
     simpa only [Bool.false_eq_true, ↓reduceIte, hf, Equiv.symm_apply_apply,
       ← DihedralGroup.one_def] using h
   refine ⟨f, ⟨haction, hpic⟩, fun g hg ↦ huniq g ⟨?_, hg.2⟩⟩
   intro j
-  have h := g.boundaryIso_cycleVertexPerm k₀ hΦ hΨ A A' hA hA' j
+  have h := g.boundaryIso_cycleVertexPerm k₀ A A' hA hA' j
   simpa only [hg.1, map_one, Equiv.Perm.one_apply] using h.symm
 
 end TauCeti.Toric.Fan

@@ -5,14 +5,16 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Chow.ProperIntersection
+public import QPainleve.AlgebraicGeometry.Chow.SurfaceIntersection
 public import QPainleve.AlgebraicGeometry.Curves.Node.Intersection
 public import QPainleve.AlgebraicGeometry.Curves.Node.NumberedPrime
 public import QPainleve.AlgebraicGeometry.Modules.Differentials.Canonical
+public import TauCeti.AlgebraicGeometry.Chow.SurfaceIntersection.ProperIntersection
 
 import QPainleve.AlgebraicGeometry.CartierDivisor.Support
 import QPainleve.AlgebraicGeometry.Curves.DualGraph.Cycle.Basic
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
+import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Dimension
 
 /-!
 # Intersection numbers of nodal divisor components
@@ -63,7 +65,8 @@ theorem classIntersectionNumber_eq_ncard_of_nodal
   have hsupport : ((P ⊔ Q).support : Set X) = closure {(p : X)} ∩ closure {(q : X)} := by
     simp only [P, Q, support_sup, Closeds.coe_inf, coe_support_vanishingIdeal, Closeds.coe_mk]
   rw [LineBundleClass.primeDivisorClass_def, LineBundleClass.primeDivisorClass_def, ← hsupport]
-  apply classIntersectionNumber_eq_ncard_of_stalkIdeal_sup_eq_maximalIdeal k hdim.le hP hQ hPQ
+  apply classIntersectionNumber_inv_mk_toInvertibleSheaf_eq_ncard_of_stalkIdeal_sup_eq_maximalIdeal
+    k hP hQ (hQ.topologicalKrullDim_subscheme_le (d := 1) hdim.le) hPQ
   intro x hx
   have hx' : x ∈ closure {(p : X)} ∩ closure {(q : X)} :=
     hsupport ▸ (SetLike.mem_coe.mpr hx)
@@ -111,7 +114,7 @@ theorem intersectionBilinForm_boundaryPrime_of_ne
 variable {k : Type u} [Field k] [IsAlgClosed k]
 
 local notation "S(" k ")" => Spec (CommRingCat.of k)
-local notation "K[" k "," X "]" => LineBundleClass.mk (canonicalBundle k X 2)
+local notation "K[" k "," X "]" => LineBundleClass.mk (Scheme.canonicalBundle k X 2)
 local notation "g[" k "," X "]" => (X ↘ S(k))
 
 variable {X : Scheme.{u}} [X.Over S(k)] [X.IsProjectiveOver k] [IsIntegral X]

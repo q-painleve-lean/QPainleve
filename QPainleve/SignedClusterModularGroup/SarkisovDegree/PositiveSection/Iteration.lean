@@ -46,7 +46,7 @@ open Scheme.IdealSheafData
 
 namespace TauCeti.Toric.Fan.LogarithmicProjection
 
-variable {k₀ : Type} [Field k₀] [IsAlgClosed k₀]
+variable {k₀ : Type} [Field k₀]
 
 open scoped Sarkisov
 
@@ -113,12 +113,10 @@ variable {A B : LogarithmicProjection k₀ i D} {b' : Basis (Fin 2) ℤ N}
   {hi : IsIntegralLattice i} {e n : ℕ} (M : HirzebruchPlaneResolution A B b' hi e n)
 
 include M in
-omit [IsAlgClosed k₀] in
 private theorem smooth : SmoothOfRelativeDimension 2 f[A] :=
-  rankTwo[M.basis] ▸ A.fan.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ A.isRegular
+  rankTwo[M.basis] ▸ A.isRegular.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
 
 include M in
-omit [IsAlgClosed k₀] in
 private theorem noetherian : IsNoetherian (A.fan.finiteFanScheme k₀) :=
   let : SmoothOfRelativeDimension 2 f[A] := M.smooth
   let : Smooth f[A] := SmoothOfRelativeDimension.smooth 2 _
@@ -173,15 +171,14 @@ theorem order_def (j : Fin n) : M.order j = -M.lineClass.2 j := (rfl)
 section. At index zero, the marking still specifies this section by its ray. -/
 def sectionCenters : Finset (Fin n) :=
   let : Nonempty A.fan.cones := A.isComplete.nonempty_cones
-  M.closed.strictTransformCenterIndices (A.fan.rayDivisorIdeal k₀ A.isRegular (M.rays 2))
+  M.closed.strictTransformCenterIndices (A.fan.rayIdealSheaf k₀ (M.rays 2))
 
-omit [IsAlgClosed k₀] in
 /-- A stage lies on the marked section exactly when it lies on its strict
 transform at that stage of the tower. -/
 theorem sectionCenters_def :
     let : Nonempty A.fan.cones := A.isComplete.nonempty_cones
     M.sectionCenters =
-      M.closed.strictTransformCenterIndices (A.fan.rayDivisorIdeal k₀ A.isRegular (M.rays 2)) :=
+      M.closed.strictTransformCenterIndices (A.fan.rayIdealSheaf k₀ (M.rays 2)) :=
   (rfl)
 
 /-- The strictly positive orders among the stages on the marked section. -/
@@ -197,12 +194,12 @@ def ruling : (A.fan.finiteFanScheme k₀) ⟶ projectiveLine k₀ :=
   A.fan.characterRuling k₀ (M.basis.coord 1).toAddMonoidHom
     (Fan.nonneg_or_nonpos_hirzebruch_ruling_character M.basis e M.rays M.rays_eq)
 
-omit [IsAlgClosed k₀] in
 /-- The ruling is induced by the second coordinate in the lattice frame. -/
 theorem ruling_def :
     M.ruling = A.fan.characterRuling k₀ (M.basis.coord 1).toAddMonoidHom
       (Fan.nonneg_or_nonpos_hirzebruch_ruling_character M.basis e M.rays M.rays_eq) := (rfl)
 
+variable [IsAlgClosed k₀] in
 /-- An earliest maximal positive order is attained at a first proper center on
 the marked section. It lies at a corner on one of the invariant fibers or in
 the section's open orbit. -/
@@ -219,7 +216,7 @@ theorem exists_first_max_of_positiveCenters_nonempty (h : M.positiveCenters.None
   let : Nonempty A.fan.cones := A.isComplete.nonempty_cones
   let : SmoothOfRelativeDimension 2 f[A] := M.smooth
   let : IsNoetherian (A.fan.finiteFanScheme k₀) := M.noetherian
-  let C := A.fan.rayDivisorIdeal k₀ A.isRegular (M.rays 2)
+  let C := A.fan.rayIdealSheaf k₀ (M.rays 2)
   have hmem (l : Fin n) : l ∈ M.positiveCenters ↔
       M.closed.strictTransformCoefficients C l ≠ 0 ∧ 0 < M.order l := by
     rw [mem_positiveCenters, sectionCenters_def, M.closed.mem_strictTransformCenterIndices]
@@ -326,6 +323,7 @@ end PositiveSectionMarking
 
 section Pivot
 
+variable [IsAlgClosed k₀]
 variable {A B : LogarithmicProjection k₀ i D} {b' : Basis (Fin 2) ℤ N}
   {hi : IsIntegralLattice i} {e n : ℕ} {ι : Type*}
 
@@ -344,7 +342,7 @@ private theorem HirzebruchPlaneResolution.iso_isOver
 private theorem HirzebruchPlaneResolution.source_pole
     (M : HirzebruchPlaneResolution A B b' hi e n) :
     let : SmoothOfRelativeDimension 2 f[A] := M.smooth
-    (A.fan.toricBoundaryIdeal k₀ A.isComplete.nonempty_cones).comap M.tower.toBase =
+    (A.fan.boundaryIdealSheaf k₀).comap M.tower.toBase =
       (D.comap M.iso.inv) * M.closed.ramificationIdealSheafToBase k₀ := by
   intro hdim
   let := hdim
@@ -354,10 +352,10 @@ private theorem HirzebruchPlaneResolution.source_pole
   let : M.iso.hom.IsOver S := M.iso_isOver
   let : Smooth (X ↘ S) := SmoothOfRelativeDimension.smooth 2 _
   have h := comap_eq_mul_ramificationIdealSheaf_comp_iff_of_isIso k₀ M.iso.hom M.tower.toBase 2
-    (D := A.fan.toricBoundaryIdeal k₀ A.isComplete.nonempty_cones) (Q := D)
+    (D := A.fan.boundaryIdealSheaf k₀) (Q := D)
   rw [IsIso.inv_eq_of_hom_inv_id M.iso.hom_inv_id] at h
   rw [M.closed.ramificationIdealSheafToBase_def k₀]
-  have hcomap := congrArg (A.fan.toricBoundaryIdeal k₀ A.isComplete.nonempty_cones).comap
+  have hcomap := congrArg (A.fan.boundaryIdealSheaf k₀).comap
     M.source_hom
   exact h.mp (hcomap.symm.trans (A.comap_boundaryIdeal.trans
     (congrArg (D * ·) (ramificationIdealSheaf_congr k₀ M.source_hom))))
@@ -510,6 +508,7 @@ private theorem exists_positive_section_pivot_of_smooth [PreirreducibleSpace X]
     fun h ↦ s.off_section a (hl ▸ (htail l).mp h), ?_⟩
   rw [horder, hl]
 
+omit [IsAlgClosed k₀] in
 private theorem ruling_coordinate_of_reframing
     {M : HirzebruchPlaneResolution A B b' hi e n} (s : PositiveSectionMarking M ι)
     (q : (A.fan.finiteFanScheme k₀) ⟶ projectiveLine k₀) (t : Fin 2)
@@ -600,6 +599,7 @@ private theorem exists_positive_section_pivot_of_corner [PreirreducibleSpace X]
 
 end Pivot
 
+variable [IsAlgClosed k₀] in
 /-- Compose the resolved positive-section pivots on the common surface.
 The earliest maximal proper center is chosen at each positive index. The
 resulting quadric keeps the ruling degree and reaches the prepared fiber

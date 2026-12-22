@@ -57,7 +57,7 @@ local notation "rays[" Δ "]" => Set.range (Fan.Ray.primitiveGenerator (Phi := �
 local notation "I[" σ "]" => Scheme.Hom.ker (Fan.distinguishedSection (R := K) _ σ)
 local notation "S" => Spec (CommRingCat.of K)
 local notation "π[" s "]" => FanHom.finiteFanSchemeHom K (Fan.IsSubdivision.toFanHom s)
-local notation "B[" F "," hc "]" => Fan.toricBoundaryIdeal K F (Fan.IsComplete.nonempty_cones hc)
+local notation "B[" F "]" => Fan.boundaryIdealSheaf F K
 local notation "rankTwo(" b ")" =>
   Eq.trans (Module.finrank_eq_card_basis b) (Fintype.card_fin 2)
 local notation "pt" => IsLocalRing.closedPoint K
@@ -167,7 +167,7 @@ theorem exists_sarkisov_decrease_of_toric_corner
     (hbir : Scheme.BirationalOver g (𝟙 P)) :
     let : Nonempty Φ.cones := hc.nonempty_cones
     let hdim : SmoothOfRelativeDimension 2 f[Φ] :=
-      rankTwo(b) ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ
+      rankTwo(b) ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K
     let : IsIntegral Y := hT.isIntegral f[Φ]
     let : IsModification T.toBase := hT.isModification_of_smoothOfRelativeDimension_two f[Φ]
     ∃ (Ψ F : Fan i) (hΨ : Ψ.IsRegular) (_ : F.IsRegular)
@@ -227,16 +227,16 @@ theorem exists_sarkisov_decrease_of_toric_corner
          exact hdim
        letI : SmoothOfRelativeDimension 2 (X[Ψ] ↘ S) := by
          rw [Fan.finiteFanScheme_over]
-         exact rankTwo(b) ▸ Ψ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΨ
+         exact rankTwo(b) ▸ hΨ.smoothOfRelativeDimension_finiteFanSchemeToSpec K
        letI : Y.Over S := ⟨T.toBase ≫ X[Φ] ↘ S⟩
        letI : Smooth (Y ↘ S) := (hT.smoothOfRelativeDimension (X[Φ] ↘ S)).smooth
        ∃ (_ : q.IsOver S) (_ : (k.hom ≫ U.toBase).IsOver S),
          ∀ D : Y.IdealSheafData,
-           B[Φ,hc].comap T.toBase = D * hT.ramificationIdealSheafToBase K →
-             B[F,hcF].comap q = D * ramificationIdealSheaf K q ∧
-             B[Ψ,hc'].comap (k.hom ≫ U.toBase) =
+           B[Φ].comap T.toBase = D * hT.ramificationIdealSheafToBase K →
+             B[F].comap q = D * ramificationIdealSheaf K q ∧
+             B[Ψ].comap (k.hom ≫ U.toBase) =
                D * ramificationIdealSheaf K (k.hom ≫ U.toBase) ∧
-             B[Ψ,hc'].comap U.toBase = D.comap k.inv * hU.ramificationIdealSheafToBase K) ∧
+             B[Ψ].comap U.toBase = D.comap k.inv * hU.ramificationIdealSheafToBase K) ∧
       let C := Fan.hirzebruchPicardBasis K b e hΦ r hr
       let C' := Fan.hirzebruchPicardBasis K d (e + 1) hΨ r' hr'
       ∀ (a β : ℤ) (x : Fin (n + 1) → ℤ),
@@ -322,7 +322,7 @@ theorem exists_sarkisov_decrease_of_toric_corner
   let : Nonempty Ψ.cones := hc'.nonempty_cones
   have : IsModification π[s] := isModification_corner_projection σ s v hv
   have : IsModification (q ≫ π[s]) := hq ▸ inferInstance
-  have hmodq : IsModification q := IsModification.of_comp_right q π[s]
+  have hmodq : IsModification q := IsModification.of_comp q π[s]
   have hlink : T.toBase.toRationalMap.comp (Scheme.PartialIso.ofDenseOpenImmersions
     (Fan.zeroConeChartι K Φ) (Fan.zeroConeChartι K Ψ)).toRationalMap =
       (k'.hom ≫ U.toBase).toRationalMap := by
@@ -340,8 +340,8 @@ theorem exists_sarkisov_decrease_of_toric_corner
     exact hdim
   let : SmoothOfRelativeDimension 2 (X[Ψ] ↘ S) := by
     rw [Fan.finiteFanScheme_over]
-    exact rankTwo(b) ▸ Ψ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΨ
-  refine ⟨s.pole_ideal_of_blowup_towers K t hΦ hF hΨ hc hcF hc' rankTwo(b) hT hU q k' hq hq', ?_⟩
+    exact rankTwo(b) ▸ hΨ.smoothOfRelativeDimension_finiteFanSchemeToSpec K
+  refine ⟨s.pole_ideal_of_blowup_towers K t hΦ hF hΨ hc hc' rankTwo(b) hT hU q k' hq hq', ?_⟩
   -- Read the degree in the new marking and undo the permutation in the old order sum.
   intro C C' a β x x'
   obtain ⟨hclass, hsum, hlt⟩ := hcoord a β (x j) (x ∘ j.succAbove)

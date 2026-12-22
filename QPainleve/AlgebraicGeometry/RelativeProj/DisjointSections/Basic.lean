@@ -13,6 +13,7 @@ import Mathlib.LinearAlgebra.Basis.Prod
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.SymmetricAlgebra.DisjointSections
 import TauCeti.AlgebraicGeometry.Modules.AffineGlobalSections
 import TauCeti.AlgebraicGeometry.Modules.Tensor.Product
+import TauCeti.AlgebraicGeometry.VectorBundle.Affine.Frame
 
 /-!
 # Splitting a projective bundle along two disjoint quotient sections
@@ -156,8 +157,8 @@ theorem isIso_biprod_lift_of_disjoint_quotient_sections
     rw [TopologicalSpace.Opens.isBasis_iff_nbhd]
     intro W x hx
     obtain ⟨U, hU, hxU, hUW, hb⟩ :=
-      exists_isAffineOpen_basis_sections_family_le bundle hx
-    exact ⟨U, ⟨⟨⟨U, hU⟩, hb⟩, rfl⟩, hxU, hUW⟩
+      exists_isAffineOpen_basis_sections_pi bundle hx
+    exact ⟨U, ⟨⟨⟨U, hU⟩, fun i ↦ (hb i).map (·.reindex Equiv.ulift.symm)⟩, rfl⟩, hxU, hUW⟩
   let f₁ : E.obj.obj ⟶ L₁.obj.obj := under[q₁]
   let f₂ : E.obj.obj ⟶ L₂.obj.obj := under[q₂]
   have hi : IsIso (biprod.lift f₁ f₂) :=

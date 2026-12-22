@@ -68,12 +68,12 @@ local notation "j₁" => Ray.mutationTargetBoundaryι b (ρ) hOpp (c)
 local notation "G" => Ray.mutationBlowupIso b (ρ) hOpp (c)
 local notation "t" => Φ.mutationFanCenterRays b s k hOpp
 local notation "d′" => fun j : Fin (n + 1) ↦ (χ′) (ofAdd (Pi.single j 1))
-local notation "A" => internalBlowupTower k₀ (h₀ := hΦ₀) b s (d)
-local notation "B" => internalBlowupTower k₀ (h₀ := hΨ₀) b (t) (d′)
+local notation "A" => internalBlowupTower k₀ b s (d)
+local notation "B" => internalBlowupTower k₀ b (t) (d′)
 local notation "A₁" => alongBoundary (j₀)
-  (fun l ↦ Ray.internalCenter k₀ (h₀ := hΦ₀) b (s (Fin.succAbove k l)) ((d) (Fin.succAbove k l)))
+  (fun l ↦ Ray.internalCenter k₀ b (s (Fin.succAbove k l)) ((d) (Fin.succAbove k l)))
 local notation "B₁" => alongBoundary (j₁)
-  (fun l ↦ Ray.internalCenter k₀ (h₀ := hΨ₀) b (t (Fin.succAbove k l)) (d′ (Fin.succAbove k l)))
+  (fun l ↦ Ray.internalCenter k₀ b (t (Fin.succAbove k l)) (d′ (Fin.succAbove k l)))
 
 private theorem mutated_parameter_of_ne {j : Fin (n + 1)} (hj : j ≠ k) :
     d′ j = d j * c ^ max (b.det ![(s j).primitiveGenerator, v]) 0 := by
@@ -88,9 +88,9 @@ private theorem exists_iso_mutation_tail
     (hopp : ∀ j, j ≠ k → (s j).primitiveGenerator = -v → (d) j * c ≠ 1) :
     ∃ g : (A₁).1 ≅ (B₁).1, IsLift (G) (A₁).2.toTower (B₁).2.toTower g := by
   have htail (l : Fin n) : k.succAbove l ≠ k := Fin.succAbove_ne _ _
-  have ht : (fun l : Fin n ↦ (t (k.succAbove l)).internalCenter k₀ (h₀ := hΨ₀) b
+  have ht : (fun l : Fin n ↦ (t (k.succAbove l)).internalCenter k₀ b
       (d′ (k.succAbove l))) =
-      fun l ↦ (r (s (k.succAbove l))).internalCenter k₀ (h₀ := hΨ₀) b
+      fun l ↦ (r (s (k.succAbove l))).internalCenter k₀ b
         ((d) (k.succAbove l) *
           (c) ^ max (b.det ![(s (k.succAbove l)).primitiveGenerator, v]) 0) := by
     funext l
@@ -117,8 +117,8 @@ private theorem mutation_center_ne_pivot
 
 include hOpp in
 private theorem mutation_target_center :
-    ((t k).internalCenter k₀ (h₀ := hΨ₀) b (d′ k)).val.map
-      (Fan.toricBoundaryIdeal k₀ (Ψ) hΨ₀).subschemeι = I₁ := by
+    ((t k).internalCenter k₀ b (d′ k)).val.map
+      (Fan.boundaryIdealSheaf (Ψ) k₀).subschemeι = I₁ := by
   simp only [centerMutation_character_apply_self, Ray.map_internalCenter_subschemeι,
     Ray.mutationTargetCenterIdeal_eq,
     mutationFanCenterRays_self]
@@ -181,8 +181,8 @@ theorem exists_iso_ordered_mutation_picard_marking
   have hsource (l : Fin (n + 1)) (hl : l < k) : (s l, (d) l) ≠ (s k, c) := by
     intro h
     exact hsame l hl.ne (congrArg (Ray.primitiveGenerator ∘ Prod.fst) h) (congrArg Prod.snd h)
-  have hI₀ : ((ρ).internalCenter k₀ (h₀ := hΦ₀) b (c)).val.map
-      (Fan.toricBoundaryIdeal k₀ Φ hΦ₀).subschemeι = I₀ := by
+  have hI₀ : ((ρ).internalCenter k₀ b (c)).val.map
+      (Fan.boundaryIdealSheaf Φ k₀).subschemeι = I₀ := by
     rw [Ray.mutationSourceCenterIdeal_eq, Ray.map_internalCenter_subschemeι]
   obtain ⟨e₀, hπ₀, -, hm₀⟩ := exists_iso_internalBlowupTower_split_at k₀ b s (d) k hsource hI₀
     ((ρ).mutationSourceBoundaryι_blowupToBase b (c))
@@ -207,7 +207,7 @@ theorem exists_iso_ordered_mutation_picard_marking
     rw [← pullback_comp, pullback_picardHom_mutation_tail k₀ b hΦ s χ k hOpp hg, hm₀]
   · have := (ρ).isModification_mutationSourceBlowupToBase k₀ b hOpp (c)
     have : IsDominant (f ≫ (I₀).blowupToBase) := hf ▸ inferInstanceAs (IsDominant (πA))
-    have : IsDominant f := IsModification.isDominant_of_comp f (I₀).blowupToBase
+    have : IsDominant f := IsModification.isDominant_of_isDominant_comp (I₀).blowupToBase f
     simpa only [hf, ← he] using Φ.mutationBlowupIso_xEvaluation k₀ b s k χ hOpp f
 
 end Mutation

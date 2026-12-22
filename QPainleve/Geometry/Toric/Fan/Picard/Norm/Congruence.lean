@@ -56,7 +56,7 @@ theorem boundaryOrthogonal_norm_modEq (s : ι → Φ.Ray) :
     let _ : Surface := by
       rw [Φ.finiteFanScheme_over k]
       have hN : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
-      exact hN ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k hΦ
+      exact hN ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k
     ∀ (y : BilinForm.orthogonal Q (LinearMap.range (markedBoundaryMap k hΦ s)))
       {d : ℤ}, (∀ j k, d ∣ det (gen (s j)) (gen (s k))) →
         (Q) y.val y.val ≡ -∑ j, (y.val.2 j) ^ 2 [ZMOD d] := by
@@ -78,7 +78,7 @@ theorem boundaryOrthogonalEquivChargeKernel_symm_norm_modEq (s : ι → Φ.Ray) 
     let _ : Surface := by
       rw [Φ.finiteFanScheme_over k]
       have hN : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
-      exact hN ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k hΦ
+      exact hN ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k
     ∀ [LinearMap.IsPerfPair Q] (x : (rayChargeMap s).ker) {d : ℤ},
       (∀ j k, d ∣ det (gen (s j)) (gen (s k))) →
         let y := (boundaryOrthogonalEquivChargeKernel k hΦ s Q).symm x

@@ -7,8 +7,14 @@ module
 
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Stalk
 
+public import Mathlib.AlgebraicGeometry.ZariskisMainTheorem
 public import QPainleve.AlgebraicGeometry.CartierDivisor.Support
-public import QPainleve.AlgebraicGeometry.Morphisms.Modification.IsoLocus
+public import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus
+public import TauCeti.AlgebraicGeometry.Morphisms.Dominant
+public import TauCeti.AlgebraicGeometry.Morphisms.Modification.Centre
+public import TauCeti.AlgebraicGeometry.Morphisms.Modification.FunctionField
+public import TauCeti.AlgebraicGeometry.Morphisms.Modification.IsoLocus
+public import TauCeti.AlgebraicGeometry.Scheme.Normal
 
 import QPainleve.AlgebraicGeometry.IdealSheaf.Stalk
 import TauCeti.AlgebraicGeometry.CartierDivisor.Effectivity

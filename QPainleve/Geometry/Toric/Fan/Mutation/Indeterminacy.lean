@@ -134,7 +134,7 @@ section Ordered
 
 variable [Nonempty Φ.cones] {n : ℕ} (rays : Fin n → Φ.Ray) (parameters : Fin n → Kˣ)
 
-local notation "D" => Φ.toricBoundaryIdeal K inferInstance
+local notation "D" => Φ.boundaryIdealSheaf K
 local notation "M" => internalBlowupTower K b rays parameters
 local notation "F" =>
   TauCeti.AlgebraicGeometry.BlowupTower.toBase

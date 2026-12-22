@@ -10,7 +10,7 @@ public import QPainleve.Geometry.Toric.Fan.Boundary.InternalCenter
 public import QPainleve.Geometry.Toric.Fan.Boundary.ProjectiveLine
 public import QPainleve.Geometry.Toric.Fan.Picard.FiniteFanScheme
 
-import QPainleve.Geometry.Toric.Fan.Boundary.Node
+import QPainleve.Geometry.Toric.BaseChange.Boundary.Node.Basic
 
 /-!
 # Base orders above the open orbit of a toric boundary component
@@ -41,12 +41,11 @@ variable (K : Type u) [Field K] [IsAlgClosed K] {N : Type u} {V : Type*}
 
 local notation "X" => Φ.finiteFanScheme K
 local notation "S" => Spec (CommRingCat.of K)
-local notation "D" => Φ.toricBoundaryIdeal K inferInstance
+local notation "D" => Φ.boundaryIdealSheaf K
 local notation "d₂" => Eq.trans (finrank_eq_card_basis b) (Fintype.card_fin 2)
 local notation "p[" c "]" => ρ.binomialCenter K d₂ (b.detDualEquiv_self ρ.primitiveGenerator)
   (ρ.surjective_detCharacter b) c (IsLocalRing.closedPoint K)
 
-include hc in
 open Classical in
 /-- Selected orders above binomial points of a single ray sum to at most the degree
 on that ray. The resolved line class is nef, with nonnegative orders given by the
@@ -55,7 +54,7 @@ theorem sum_base_orders_le_ray_degree {Y : Scheme} {n : ℕ} {T : BlowupTower X 
     (hT : IsClosedPointTower X T) :
     letI : SmoothOfRelativeDimension 2 (X ↘ S) :=
       (Φ.finiteFanScheme_over K).symm ▸
-        (d₂ ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ)
+        (d₂ ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K)
     (D).comap T.toBase ≤ hT.ramificationIdealSheafToBase K →
     ∀ (a : Additive (LineBundleClass X)) (m : Fin n → ℤ) (s : Finset (Fin n)),
       (∀ j, 0 ≤ m j) →
@@ -66,14 +65,14 @@ theorem sum_base_orders_le_ray_degree {Y : Scheme} {n : ℕ} {T : BlowupTower X 
   intro hlog a m s hm hnef hs
   let : SmoothOfRelativeDimension 2 (X ↘ S) :=
     (Φ.finiteFanScheme_over K).symm ▸
-      (d₂ ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ)
-  let C := Φ.rayDivisorIdeal K hΦ ρ
-  let hC := Φ.isEffectiveCartier_rayDivisorIdeal K hΦ ρ
-  let hD := Φ.isEffectiveCartier_boundaryIdeal K hΦ hc d₂
-  have hDC : D ≤ C := Φ.boundaryIdeal_le_rayBoundaryIdeal K ρ hΦ
+      (d₂ ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K)
+  let C := Φ.rayIdealSheaf K ρ
+  let hC := Φ.isEffectiveCartier_rayIdealSheaf K hΦ ρ
+  let hD := Φ.isEffectiveCartier_boundaryIdealSheaf K hΦ
+  have hDC : D ≤ C := Φ.boundaryIdealSheaf_le_rayIdealSheaf K ρ
   let : C.subscheme.IsProjectiveOver K :=
     Scheme.IsProjectiveOver.of_isClosedImmersion K C.subschemeι
-  let : TauCeti.AlgebraicGeometry.IsRegular C.subscheme := Φ.isRegular_rayBoundary K hΦ ρ
+  let : TauCeti.AlgebraicGeometry.IsRegular C.subscheme := Φ.isRegular_rayDivisor K hΦ ρ
   let : C.subscheme.IsCurveOver K := ρ.isCurveOver_boundaryComponent K hΦ d₂
     (b.detDualEquiv_self ρ.primitiveGenerator) (ρ.surjective_detCharacter b)
   have h := hT.sum_base_orders_le_intersection_of_logarithmic_tower hD hC hDC
@@ -86,10 +85,10 @@ theorem sum_base_orders_le_ray_degree {Y : Scheme} {n : ℕ} {T : BlowupTower X 
     exact ⟨Finset.mem_univ _, ρ.binomialCenter_mem_support_sdiff_colon K hΦ d₂
       (b.detDualEquiv_self ρ.primitiveGenerator) (ρ.surjective_detCharacter b) c⟩
   refine (Finset.sum_le_sum_of_subset_of_nonneg hsub (fun j _ _ ↦ hm j)).trans ?_
-  have := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := K) hΦ
+  have := hΦ.uniqueFactorizationMonoid_stalk K
   rw [intersectionBilinForm_apply, Fan.rayChartDivisorToPicard_single, one_zsmul, toMul_ofMul,
     primeDivisorClass_def,
-    mk_toInvertibleSheaf_congr _ hC (Φ.rayDivisorIdeal_def K hΦ ρ).symm]
+    mk_toInvertibleSheaf_congr _ hC (Φ.rayIdealSheaf_eq_vanishingIdeal_rayGenericPoint K ρ).symm]
   exact h
 
 end TauCeti.Toric.Fan.Ray

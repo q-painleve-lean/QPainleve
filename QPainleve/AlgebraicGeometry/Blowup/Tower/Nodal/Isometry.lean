@@ -192,7 +192,7 @@ theorem picardIsometryCongr_nodal_boundaryPrimes
         prime(l (.inr PUnit.unit)) (by simpa only [coe_boundaryPrimeEmbedding] using hlp) hp hdp,
       primeDivisorClass_eq_blowupExceptionalClass_of_over_center
         prime(r (.inr PUnit.unit)) (by simpa only [coe_boundaryPrimeEmbedding] using hrq) hq hdq]
-    simpa only [T, U, exceptionalClass_snoc_last, ← blowupExceptionalClass_def] using
+    simpa only [T, U, exceptionalClass_snoc_last] using
       picardIsometryCongr_exceptionalClass k hT hU e (Fin.last 0)
 
 include hcenter in

@@ -35,14 +35,14 @@ degree of a line in the target projective plane. -/
 def sarkisovSecondaryDegree (k : Type u) [Field k] {X : Scheme.{u}}
     [X.Over (Spec (.of k))] [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]
     (L : LineBundleClass X) : ℤ :=
-  -classIntersectionNumber k X L (mk (canonicalBundle k X 2)) - 3
+  -classIntersectionNumber k X L (mk (Scheme.canonicalBundle k X 2)) - 3
 
 /-- The secondary degree in terms of the intersection pairing and canonical class. -/
 theorem sarkisovSecondaryDegree_def (k : Type u) [Field k] {X : Scheme.{u}}
     [X.Over (Spec (.of k))] [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]
     (L : LineBundleClass X) :
     sarkisovSecondaryDegree k L =
-      -classIntersectionNumber k X L (mk (canonicalBundle k X 2)) - 3 :=
+      -classIntersectionNumber k X L (mk (Scheme.canonicalBundle k X 2)) - 3 :=
   (rfl)
 
 end QPainleve

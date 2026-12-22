@@ -164,8 +164,7 @@ theorem exists_hirzebruch_fiber_iso_with_degree [IsAlgClosed K] (y : PL)
     Φ.isProjectiveOver_finiteFanScheme_of_isComplete K hΦ hc b
   let : SmoothOfRelativeDimension 2 (X ↘ S) :=
     (Eq.trans (finrank_eq_card_basis b) (Fintype.card_fin 2)) ▸
-      Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ
-  let d := topologicalKrullDim_eq_of_smoothOfRelativeDimension (X ↘ S) (n := 2)
+      hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K
   obtain ⟨hI, hclass⟩ := Φ.toLineBundleClass_hirzebruch_characterRuling_fiber K b e hΦ r hr p hp
   have hFC := congrArg Additive.toMul hclass
   simp only [toMul_ofMul] at hFC
@@ -175,7 +174,7 @@ theorem exists_hirzebruch_fiber_iso_with_degree [IsAlgClosed K] (y : PL)
   · rw [← Category.assoc, hf.isoPullback_hom_fst, hover]
   · intro L
     rw [hf.isoPullback_hom_fst,
-      ← Chow.classIntersectionNumber_eq_intersectionNumber_of_isEffectiveCartier_ker K d.le u
+      ← Chow.classIntersectionNumber_eq_intersectionNumber_of_isEffectiveCartier_ker K u
         (Scheme.IsCurveOver.topologicalKrullDim_eq_one K) hD,
       mk_toInvertibleSheaf_congr _ hI hker, hFC]
     simpa only [Chow.intersectionBilinForm_apply, toMul_ofMul] using
@@ -187,7 +186,7 @@ include hΦ hc in
 every closed fiber of the Hirzebruch ruling. -/
 theorem exists_hirzebruch_polarized_projectiveLine_fibers [IsAlgClosed K] :
     let : Nonempty Φ.cones := hc.nonempty_cones
-    let L := (Φ.isEffectiveCartier_rayDivisorIdeal K hΦ (r 0)).toInvertibleSheaf.dual
+    let L := (Φ.isEffectiveCartier_rayIdealSheaf K hΦ (r 0)).toInvertibleSheaf.dual
     ∀ y : PL, IsClosed ({y} : Set PL) →
       ∃ a : PL ≅ Scheme.Hom.fiber q y,
         a.hom ≫ Scheme.Hom.fiberι q y ≫ X ↘ S = PL ↘ S ∧
@@ -195,12 +194,13 @@ theorem exists_hirzebruch_polarized_projectiveLine_fibers [IsAlgClosed K] :
   classical
   intro hcone L y hy
   let := hcone
-  let := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := K) hΦ
+  let := hΦ.uniqueFactorizationMonoid_stalk K
   obtain ⟨a, hover, hdeg⟩ := exists_hirzebruch_fiber_iso_with_degree K b e hΦ hc r hr y hy
   have hL : (Φ.hirzebruchPicardBasis K b e hΦ r hr) 1 = Additive.ofMul (LineBundleClass.mk L) := by
     rw [hirzebruchPicardBasis_apply_one, rayChartDivisorToPicard_single, one_zsmul,
       primeDivisorClass_def,
-      mk_toInvertibleSheaf_congr _ _ (Φ.rayDivisorIdeal_def K hΦ (r 0)).symm, inv_mk]
+      mk_toInvertibleSheaf_congr _ _ (Φ.rayIdealSheaf_eq_vanishingIdeal_rayGenericPoint K
+      (r 0)).symm, inv_mk]
   refine ⟨a, hover, ?_⟩
   rw [hdeg, ← hL, Basis.repr_self]
   simp

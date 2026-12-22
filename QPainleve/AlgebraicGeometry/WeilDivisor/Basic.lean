@@ -27,6 +27,6 @@ theorem single_one_le_of_coeff_pos {X : Type*} {D : WeilDivisor X} (hD : 0 ≤ D
   rcases eq_or_ne q p with rfl | hq
   · rw [Finsupp.single_eq_same]
     omega
-  · simpa only [Finsupp.single_eq_of_ne hq, Finsupp.zero_apply] using hD q
+  · simpa only [Finsupp.single_eq_of_ne hq, zero_apply] using hD q
 
 end TauCeti.AlgebraicGeometry.WeilDivisor

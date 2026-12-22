@@ -56,7 +56,7 @@ local notation "P" => Proj (homogeneousSubmodule k₀ (Fin 3 → k₀))
 local notation "f[" Γ "]" => (X[k₀,Γ] ↘ S)
 local notation "fP" => (P ↘ S)
 local notation "rankTwo" => Eq.trans (finrank_eq_card_basis b) (Fintype.card_fin 2)
-local notation "B[" Γ "," h "]" => Fan.toricBoundaryIdeal k₀ Γ (Fan.IsComplete.nonempty_cones h)
+local notation "B[" Γ "]" => Fan.boundaryIdealSheaf Γ k₀
 local notation "Π[" d "]" => Fan.projectiveSpace d (Fan.lattice Ψ)
 local notation "hcΠ[" d "]" => Fan.isComplete_projectiveSpace d (Fan.lattice Ψ)
 local notation "π[" s "]" => FanHom.finiteFanSchemeHom k₀ (Fan.IsSubdivision.toFanHom s)
@@ -83,16 +83,16 @@ omit [IsAlgClosed k₀] in
 private theorem exists_quadric_plane_sarkisov_path
     (p₀ : Y ⟶ X[k₀,Φ]) [p₀.IsOver S] [IsDominant p₀]
     (hPole : letI : Smooth (Y ↘ S) := SmoothOfRelativeDimension.smooth 2 _
-      B[Φ,hc].comap p₀ = D * ramificationIdealSheaf k₀ p₀)
+      B[Φ].comap p₀ = D * ramificationIdealSheaf k₀ p₀)
     (c : k₀ˣ) (m : Y ⟶ X[k₀,Ψ]) [m.IsOver S] [IsDominant m]
     (hm : p₀.toRationalMap.comp mutationMap[c] = m.toRationalMap)
     (hmPole : letI : Smooth (Y ↘ S) := SmoothOfRelativeDimension.smooth 2 _
-      B[Ψ,hcΨ].comap m = D * ramificationIdealSheaf k₀ m)
+      B[Ψ].comap m = D * ramificationIdealSheaf k₀ m)
     (d : Basis (Fin 2) ℤ N) (hs : (Π[d]).IsTwoRayStarSubdivision Ψ)
     (h₂ : letI : Nonempty (Fan.cones Ψ) := (hcΨ).nonempty_cones
       letI : Nonempty (Π[d]).cones := (hcΠ[d]).nonempty_cones
       letI : Smooth (Y ↘ S) := SmoothOfRelativeDimension.smooth 2 _
-      B[Π[d],hcΠ[d]].comap (m ≫ π[hs.isSubdivision]) =
+      B[Π[d]].comap (m ≫ π[hs.isSubdivision]) =
         D * ramificationIdealSheaf k₀ (m ≫ π[hs.isSubdivision])) :
     letI : Nonempty (Fan.cones Ψ) := (hcΨ).nonempty_cones
     letI : Nonempty (Π[d]).cones := (hcΠ[d]).nonempty_cones
@@ -133,7 +133,7 @@ theorem exists_sarkisov_path_of_quadric_smooth_center
     letI : Nonempty (Fan.cones Ψ) := (hcΨ).nonempty_cones
     letI : SmoothOfRelativeDimension 2 f[Φ] := by
       rw [Fan.finiteFanScheme_over k₀]
-      exact rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+      exact rankTwo ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
     letI : Y.Over S := ⟨T.toBase ≫ f[Φ]⟩
     letI : SmoothOfRelativeDimension 2 (Y ↘ S) := hT.smoothOfRelativeDimension f[Φ]
     letI : IsNoetherian X[k₀,Φ] := by
@@ -144,7 +144,7 @@ theorem exists_sarkisov_path_of_quadric_smooth_center
     let b₀ := (Φ.hirzebruchPicardBasis k₀ b 0 hΦ r hr).repr x.1 0
     let a₀ := (Φ.hirzebruchPicardBasis k₀ b 0 hΦ r hr).repr x.1 1
     let m := fun l ↦ -x.2 l
-    B[Φ,hc].comap T.toBase = D * hT.ramificationIdealSheafToBase k₀ →
+    B[Φ].comap T.toBase = D * hT.ramificationIdealSheafToBase k₀ →
     ∃ (d : Basis (Fin 2) ℤ N) (hs : (Π[d]).IsTwoRayStarSubdivision Ψ)
       (A B : LogarithmicProjection k₀ i D) (p : SarkisovPath A B)
       (Z : Scheme) (U : BlowupTower P (1 + (1 + n)) Z) (hU : IsClosedPointTower P U)
@@ -154,7 +154,7 @@ theorem exists_sarkisov_path_of_quadric_smooth_center
       B.hom ≍ e.hom ≫ U.toBase ≫ planeIso[d].inv ∧ p.length = 2 ∧
       p.rationalMap ≍ mutationMap[c].comp (π[hs.isSubdivision]).toRationalMap ∧
       (e.inv ≫ g) ≫ fP = U.toBase ≫ fP ∧ Scheme.BirationalOver (e.inv ≫ g) (𝟙 P) ∧
-      (B[Π[d],hcΠ[d]].comap planeIso[d].inv).comap U.toBase =
+      (B[Π[d]].comap planeIso[d].inv).comap U.toBase =
         D.comap e.inv * hU.ramificationIdealSheafToBase k₀ ∧
       let y := (U.picardMarking hU fP).symm (Additive.ofMul (pullback (e.inv ≫ g) H))
       degree y.1 = b₀ + a₀ - m j ∧
@@ -166,7 +166,7 @@ theorem exists_sarkisov_path_of_quadric_smooth_center
   let : Nonempty (Fan.cones Ψ) := (hcΨ).nonempty_cones
   let : SmoothOfRelativeDimension 2 f[Φ] := by
     rw [Fan.finiteFanScheme_over k₀]
-    exact rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+    exact rankTwo ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
   let : Y.Over S := ⟨T.toBase ≫ f[Φ]⟩
   let : SmoothOfRelativeDimension 2 (Y ↘ S) := hT.smoothOfRelativeDimension f[Φ]
   let : IsNoetherian X[k₀,Φ] := by
@@ -190,7 +190,7 @@ theorem exists_sarkisov_path_of_quadric_smooth_center
   obtain ⟨hMutPole, hContractPole, hPlanePole⟩ := hPoles hPole
   let : SmoothOfRelativeDimension 2 f[Ψ] := by
     rw [Fan.finiteFanScheme_over k₀]
-    exact rankTwo ▸ (Ψ).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΨ
+    exact rankTwo ▸ (hΨ).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
   let : IsModification U.toBase := hU.isModification_of_smoothOfRelativeDimension_two f[Ψ]
   let : IsDominant m' := inferInstanceAs (IsDominant (e.hom ≫ U.toBase))
   obtain ⟨B, p, hB, hBhom, hlen, hpath⟩ :=

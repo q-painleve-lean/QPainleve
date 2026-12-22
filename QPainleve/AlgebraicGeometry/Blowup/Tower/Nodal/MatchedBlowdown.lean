@@ -48,7 +48,7 @@ variable {k : Type u} [Field k] [IsAlgClosed k] [NeZero (2 : k)]
 
 local notation "S(" k ")" => Spec (CommRingCat.of k)
 local notation "g(" k ", " X ")" => (X ↘ S(k))
-local notation "K(" k ", " X ")" => LineBundleClass.mk (canonicalBundle k X 2)
+local notation "K(" k ", " X ")" => LineBundleClass.mk (Scheme.canonicalBundle k X 2)
 local notation "I(" p ")" => Scheme.Hom.ker (Scheme.fromSpecResidueField _ p)
 local notation "P(" D ", " a ")" => Additive.ofMul (primeDivisorClass (boundaryPrimeEmbedding D a))
 local notation "C(" a ")" => vanishingIdeal (Closeds.mk (closure {Subtype.val a}) isClosed_closure)

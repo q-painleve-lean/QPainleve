@@ -70,7 +70,7 @@ theorem hasToricPresentation (h : Q.HasNodalModel c M) :
 theorem canonicalClass (h : Q.HasNodalModel c M) (hD : (D[M]).IsEffectiveCartier) :
     letI : SmoothOfRelativeDimension 2 (M.surface ↘ S) := M.smooth
     LineBundleClass.mk hD.toInvertibleSheaf =
-      LineBundleClass.mk (canonicalBundle k M.surface 2) := by
+      LineBundleClass.mk (Scheme.canonicalBundle k M.surface 2) := by
   let : SmoothOfRelativeDimension 2 (M.surface ↘ S) := M.smooth
   let : IsIntegral M.surface := M.integral
   let : M.surface.IsProjectiveOver k := M.projective

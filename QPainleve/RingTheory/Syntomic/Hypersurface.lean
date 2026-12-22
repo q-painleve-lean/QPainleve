@@ -53,7 +53,8 @@ theorem isStandardSyntomicOfRelativeDimension_quotient_span_singleton
         exact (RingHom.comap_ker (Ideal.Quotient.mk (Ideal.span {f})) e.toRingHom).symm.trans
           (congrArg (Ideal.comap e.toRingHom) (Ideal.mk_ker))
       rw [hk, ← Ideal.map_symm e, Ideal.map_span, Set.image_singleton]
-      rw [show e.symm f = C f from isEmptyAlgEquiv_symm_apply A f, Set.range_const] }
+      rw [Set.range_const]
+      exact congrArg (fun p ↦ Ideal.span {p}) (isEmptyAlgEquiv_symm_apply A f).symm }
   apply (Q.comp P.toPresentation).isStandardSyntomicOfRelativeDimension_of_ringKrullDim_le
   · simp only [Nat.card_sum, Nat.card_unique, Nat.card_of_isEmpty, zero_add]
     simp only [Algebra.Presentation.dimension] at hP

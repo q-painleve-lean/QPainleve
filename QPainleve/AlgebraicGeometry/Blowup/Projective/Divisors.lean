@@ -57,7 +57,7 @@ local notation "F" =>
 private theorem comap_baseDivisor_SpecMap {A : Type u} [CommRing A] (g : R →+* A) :
     (F).comap (Spec.map (CommRingCat.ofHom g)) = 𝓘(g f) := by
   rw [Scheme.Hom.ker_Spec_map, CommRingCat.hom_ofHom, Ideal.mk_ker,
-    IdealSheafData.comap_ofIdealTop_map_ΓSpecIso_inv, Ideal.map_span, Set.image_singleton,
+    IdealSheafData.comap_ofIdealSpec, Ideal.map_span, Set.image_singleton,
     CommRingCat.hom_ofHom]
 
 /-- The total transform of the opposite coordinate section is effective Cartier. -/

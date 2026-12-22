@@ -264,13 +264,13 @@ choice of the four nonzero center parameters. -/
 def internalBlowupPicardIsometry :
     letI : IsIntegral Y := Fan.isIntegral_internalBlowupTower k₀ b₂ (diagonalRay v) c hΦ
     letI : (Y).Over S := ⟨(T).toBase ≫ f⟩
-    letI : (Y).IsProjectiveOver k₀ := (T).isProjectiveOver k₀
+    letI : (Y).IsProjectiveOver k₀ := (T).isProjectiveOver k₀ (h := ⟨rfl⟩)
     letI : SmoothOfRelativeDimension 2 (Y ↘ S) := (hT).smoothOfRelativeDimension f
     intersectionForm.IsometryEquiv (intersectionBilinForm k₀ Y) := by
   let A := I
   letI : IsIntegral Y := Fan.isIntegral_internalBlowupTower k₀ b₂ (diagonalRay v) c hΦ
   letI : (Y).Over S := ⟨(T).toBase ≫ f⟩
-  letI : (Y).IsProjectiveOver k₀ := (T).isProjectiveOver k₀
+  letI : (Y).IsProjectiveOver k₀ := (T).isProjectiveOver k₀ (h := ⟨rfl⟩)
   letI : SmoothOfRelativeDimension 2 (Y ↘ S) := (hT).smoothOfRelativeDimension f
   refine { A.toLinearEquiv.trans M with map_app' := fun x y ↦ ?_ }
   have h := classIntersectionNumber_picardMarking k₀ (hT) (A x) (A y)

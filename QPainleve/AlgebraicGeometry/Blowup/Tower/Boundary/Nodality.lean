@@ -43,7 +43,7 @@ variable (k : Type u) [Field k] [IsAlgClosed k] [NeZero (2 : k)] {X Y : Scheme.{
 
 local notation "S" => Spec (CommRingCat.of k)
 local notation "s" => (X ↘ S)
-local notation "K(" W ")" => LineBundleClass.mk (QPainleve.canonicalBundle k W 2)
+local notation "K(" W ")" => LineBundleClass.mk (Scheme.canonicalBundle k W 2)
 
 /-- The schematic image of a nodal anticanonical boundary along a specified
 closed-point blowup tower is nodal. The centers can be infinitely near. -/
@@ -69,14 +69,14 @@ theorem atWorstNodalOfRelativeDimensionOne_anticanonical_boundary_blowdown
     let : W.Over S := ⟨U.toBase ≫ s⟩
     let : SmoothOfRelativeDimension 2 (W ↘ S) := hU.smoothOfRelativeDimension s
     have : IsIntegral W := hU.isIntegral (s)
-    have : W.IsProjectiveOver k := U.isProjectiveOver k
+    have : W.IsProjectiveOver k := U.isProjectiveOver k (h := ⟨rfl⟩)
     dsimp only
     intro hcan
     -- The top structure map is indexed by the tower projection in the induction.
     have hclass (f : I.blowup ⟶ S) (hf : f = I.blowupToBase ≫ (W ↘ S))
         (hs : SmoothOfRelativeDimension 2 f) :
-        @QPainleve.canonicalBundle k _ I.blowup ⟨f⟩ 2 hs =
-          @QPainleve.canonicalBundle k _ I.blowup ⟨I.blowupToBase ≫ (W ↘ S)⟩ 2
+        @Scheme.canonicalBundle k _ I.blowup ⟨f⟩ 2 hs =
+          @Scheme.canonicalBundle k _ I.blowup ⟨I.blowupToBase ≫ (W ↘ S)⟩ 2
             (smoothOfRelativeDimension_blowup_closed_point (W ↘ S) hp) := by
       subst f
       rfl
@@ -119,7 +119,7 @@ theorem anticanonical_nodal_boundary_blowdown
   have hcan' : LineBundleClass.mk hB'.toInvertibleSheaf = K(Y) := by
     rw [← hB.pullback_mk_toInvertibleSheaf hB', hcan, pullback_mk, mk_pullback_canonicalBundle]
   have hBmap := congrArg (fun A : Z.IdealSheafData ↦ A.comap a.inv)
-    (B.comap_map_of_isOpenImmersion a.hom)
+    (B.comap_map_of_flat_of_mono a.hom)
   rw [← comap_comp, Iso.inv_hom_id, comap_id] at hBmap
   have hnodalD := hT.atWorstNodalOfRelativeDimensionOne_anticanonical_boundary_blowdown k
     hB' hnodal' hcan'

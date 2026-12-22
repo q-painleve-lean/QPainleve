@@ -5,10 +5,11 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.AlgebraicGeometry.CartierDivisor.Support
 public import TauCeti.AlgebraicGeometry.WeilDivisor.Scheme.BaseIdeal
 public import QPainleve.AlgebraicGeometry.CartierDivisor.ZeroDivisor
-public import QPainleve.AlgebraicGeometry.WeilDivisor.IdealSheaf
 public import TauCeti.AlgebraicGeometry.WeilDivisor.LinearSystem.FixedPart
+public import TauCeti.AlgebraicGeometry.WeilDivisor.Scheme.IdealSheaf
 
 import QPainleve.AlgebraicGeometry.IdealSheaf.Stalk
 import TauCeti.Topology.NoetherianSpace.ClosedPoints
@@ -49,16 +50,16 @@ theorem baseIdeal_range_toWeilDivisor_zeroDivisor (L : InvertibleSheaf X) {ι : 
     baseIdeal (Set.range fun i ↦ (L.zeroDivisor (hs i)).toWeilDivisor)
       (fun _ ⟨i, hi⟩ ↦ hi ▸
         (Scheme.CartierDivisor.isEffective_iff_toWeilDivisor_nonneg _).mp
-          (L.isEffective_zeroDivisor (hs i))) = ⨆ i, L.zeroIdeal (s i) := by
+          (L.isEffective_zeroDivisor (hs i))) = L.baseIdeal s := by
   have hzero (i : ι) :
       idealSheaf (L.zeroDivisor (hs i)).toWeilDivisor
         ((Scheme.CartierDivisor.isEffective_iff_toWeilDivisor_nonneg _).mp
-          (L.isEffective_zeroDivisor (hs i))) = L.zeroIdeal (s i) :=
+          (L.isEffective_zeroDivisor (hs i))) = L.zeroIdealSheaf (s i) :=
     (idealSheaf_toWeilDivisor (L.isEffective_zeroDivisor (hs i))).trans
       (L.idealSheaf_zeroDivisor (hs i))
   apply eq_of_forall_ge_iff
   intro I
-  rw [baseIdeal_le_iff, iSup_le_iff]
+  rw [baseIdeal_le_iff, L.baseIdeal_le_iff]
   constructor
   · intro h i
     exact (hzero i).symm.trans_le (h _ (Set.mem_range_self i))

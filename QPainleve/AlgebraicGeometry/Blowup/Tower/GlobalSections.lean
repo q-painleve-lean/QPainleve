@@ -62,7 +62,8 @@ theorem nonempty_pushforwardExceptionalTwistIso
     obtain ⟨A, hA⟩ := mk_surjective (U.picardHom (Additive.ofMul (mk L),
       fun j ↦ b j.castSucc)).toMul
     obtain ⟨e⟩ := ih (fun j ↦ b j.castSucc) (fun j ↦ hb j.castSucc) A hA
-    rw [picardHom_snoc_apply_toMul, ← hA] at hM
+    rw [picardHom_snoc_toMul, Function.comp_def, ← hA] at hM
+    dsimp only at hM
     let m := (b (Fin.last d)).toNat
     have hm : (m : ℤ) = b (Fin.last d) := Int.toNat_of_nonneg (hb _)
     rw [← hm, Scheme.IdealSheafData.blowupExceptionalClass_def, inv_zpow'] at hM

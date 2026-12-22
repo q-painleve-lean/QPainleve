@@ -12,10 +12,10 @@ public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.LocalTr
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.LineBundle.GlobalGeneration
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.SymmetricAlgebra
-import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Sections.TwistingSheaf
 import TauCeti.AlgebraicGeometry.Curves.ProjectiveLine.Basic
 import TauCeti.AlgebraicGeometry.IdealSheaf.VanishingIdeal
 import TauCeti.AlgebraicGeometry.LineBundle.LocalRing
+import TauCeti.AlgebraicGeometry.LineBundle.ProjectiveMap.TwistingSheaf
 import TauCeti.AlgebraicGeometry.Morphisms.Dominant
 import TauCeti.AlgebraicGeometry.Scheme.GenericPoint.Basic
 
@@ -84,19 +84,19 @@ theorem exists_to_projectiveLine_of_basis [X.Over S] (L : InvertibleSheaf X)
       LineBundleClass.pullback f (LineBundleClass.mk T) = LineBundleClass.mk L := by
   let b := (Pi.basisFun k (Fin 2)).reindex Equiv.ulift.symm
   let hcover := hglob.iSup_nonvanishingLocus_basis_eq_top v
-  let g := L.obj.toProjectiveSpace (X ↘ S) v hcover
+  let c := ((Scheme.ΓSpecIso (.of k)).inv ≫ (X ↘ S).appTop).hom
+  let g := L.projectiveMap v c hcover
   let f := g ≫ b.polynomialProjIso.hom
   have hbase : b.polynomialProjIso.hom ≫ (projectiveLine k ↘ S) =
       Proj.toSpecCoeff (MvPolynomial.homogeneousSubmodule (ULift.{u} (Fin 2)) k) :=
     b.polynomialProjIso_hom_over
   have hf : f ≫ (projectiveLine k ↘ S) = X ↘ S := by
-    rw [Category.assoc, hbase,
-      L.obj.toProjectiveSpace_toSpecCoeff (X ↘ S) v hcover]
-  obtain ⟨a, -⟩ := L.obj.exists_iso_pullbackTwistingSheaf_toProjectiveSpace (X ↘ S) v hcover
+    rw [Category.assoc, hbase, L.projectiveMap_appTop_toSpecCoeff v hcover]
   refine ⟨f, ⟨hf⟩, ?_⟩
   dsimp only [f]
   rw [← pullback_comp, pullback_mk, pullback_mk]
   exact mk_eq_mk_iff.mpr ⟨
-    (Scheme.Modules.pullback g).mapIso (b.polynomialProjIsoPullbackTwistingSheafIso 1) ≪≫ a⟩
+    (Scheme.Modules.pullback g).mapIso (b.polynomialProjIsoPullbackTwistingSheafIso 1) ≪≫
+      L.projectiveMapPullbackTwistingSheafIso v c hcover⟩
 
 end TauCeti.AlgebraicGeometry.InvertibleSheaf

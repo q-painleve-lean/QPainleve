@@ -98,7 +98,7 @@ theorem Ray.exists_ordered_pivot_factorization_of_resolves
   obtain ⟨k, hk₀, hk₁, hfirst⟩ :=
     ρ.exists_first_internalBlowupTower_center_of_resolves K b hOpp c s d r hr
   have hI : ((s k).internalCenter K b (d k)).val.map
-      (Φ.toricBoundaryIdeal K hΦ).subschemeι = J₀ := by
+      (Φ.boundaryIdealSheaf K).subschemeι = J₀ := by
     rw [hk₀, hk₁, Ray.mutationSourceCenterIdeal_eq, Ray.map_internalCenter_subschemeι]
   obtain ⟨e, he, hb, hpic⟩ := exists_iso_internalBlowupTower_split_at K b s d k
     (fun a ha h ↦ hfirst a ha (h.trans (Prod.ext hk₀ hk₁)))
@@ -115,7 +115,7 @@ local notation "param(" a ")" =>
   d a * c ^ max (Module.Basis.det b ![Ray.primitiveGenerator (s a), v]) 0
 local notation "hΨ" => Nonempty.intro (Φ.mutationFanConeEquiv b hv hp hOpp (Subtype.mk _ hp))
 local notation "targetTail(" k ")" => alongBoundary (ρ.mutationTargetBoundaryι b hOpp c)
-  (fun a ↦ Ray.internalCenter K (h₀ := hΨ) b (ray(Fin.succAbove k a)) (param(Fin.succAbove k a)))
+  (fun a ↦ Ray.internalCenter K b (ray(Fin.succAbove k a)) (param(Fin.succAbove k a)))
 
 /-- A specified morphism resolving the elementary transformation is the projection
 of the transported tower followed by the target pivot projection. The first
@@ -136,7 +136,7 @@ theorem Ray.exists_ordered_mutation_factorization_of_resolves
         M.2.boundaryι ≫ e.hom = (tail(k)).2.boundaryι ∧
         e.hom ≫ g.hom ≫ (targetTail(k)).2.toTower.toBase ≫ (J₁).blowupToBase = r ∧
         (tail(k)).2.boundaryι ≫ g.hom =
-          (ρ.mutationBoundaryIso b hOpp c hΦreg).hom ≫ (targetTail(k)).2.boundaryι ∧
+          (ρ.mutationBoundaryIso b hOpp c).hom ≫ (targetTail(k)).2.boundaryι ∧
         ∀ a x, pullback e.hom ((tail(k)).2.toTower.picardHom
           ((P₀).picardHom (a, fun _ ↦ x k), x ∘ k.succAbove)).toMul =
             (M.2.toTower.picardHom (a, x)).toMul := by
@@ -145,7 +145,7 @@ theorem Ray.exists_ordered_mutation_factorization_of_resolves
   obtain ⟨k, hk₀, hk₁, hk, e, he, hb, hr', hpic⟩ :=
     ρ.exists_ordered_pivot_factorization_of_resolves K b c s d hOpp r hr
   obtain ⟨g, hg, hgb⟩ := ρ.exists_isLift_mutation_alongBoundary K b hOpp c
-    (fun a ↦ s (Fin.succAbove k a)) (fun a ↦ d (Fin.succAbove k a)) hΦreg
+    (fun a ↦ s (Fin.succAbove k a)) (fun a ↦ d (Fin.succAbove k a))
   refine ⟨k, hk₀, hk₁, hk, e, g, hg, he, hb, ?_, hgb, hpic⟩
   rw [hg.hom_toBase_assoc, hr']
 

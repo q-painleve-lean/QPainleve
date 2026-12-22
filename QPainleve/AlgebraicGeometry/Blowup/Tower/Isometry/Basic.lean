@@ -58,8 +58,8 @@ def picardIsometryCongr (e : B(k, X).IsometryEquiv B(k, Z)) :
     let : IsNoetherian Z := isNoetherian_of_finiteType (g(k, Z))
     let : Y.Over (Spec (.of k)) := ⟨T.toBase ≫ g(k, X)⟩
     let : W.Over (Spec (.of k)) := ⟨U.toBase ≫ g(k, Z)⟩
-    let : Y.IsProjectiveOver k := T.isProjectiveOver k
-    let : W.IsProjectiveOver k := U.isProjectiveOver k
+    let : Y.IsProjectiveOver k := T.isProjectiveOver k (h := ⟨rfl⟩)
+    let : W.IsProjectiveOver k := U.isProjectiveOver k (h := ⟨rfl⟩)
     let : IsIntegral Y := hT.isIntegral (g(k, X))
     let : IsIntegral W := hU.isIntegral (g(k, Z))
     let : SmoothOfRelativeDimension 2 (g(k, Y)) := hT.smoothOfRelativeDimension (g(k, X))
@@ -116,8 +116,8 @@ theorem picardIsometryCongr_snoc_apply {I : Y.IdealSheafData} {J : W.IdealSheafD
     let : IsNoetherian Z := isNoetherian_of_finiteType (g(k, Z))
     let : Y.Over (Spec (.of k)) := ⟨T.toBase ≫ g(k, X)⟩
     let : W.Over (Spec (.of k)) := ⟨U.toBase ≫ g(k, Z)⟩
-    let : Y.IsProjectiveOver k := T.isProjectiveOver k
-    let : W.IsProjectiveOver k := U.isProjectiveOver k
+    let : Y.IsProjectiveOver k := T.isProjectiveOver k (h := ⟨rfl⟩)
+    let : W.IsProjectiveOver k := U.isProjectiveOver k (h := ⟨rfl⟩)
     let : IsIntegral Y := hT.isIntegral (g(k, X))
     let : IsIntegral W := hU.isIntegral (g(k, Z))
     let : SmoothOfRelativeDimension 2 (g(k, Y)) := hT.smoothOfRelativeDimension (g(k, X))
@@ -145,9 +145,9 @@ theorem picardIsometryCongr_pullback (a : LineBundleClass X) :
     picardIsometryCongr k hT hU e (Additive.ofMul (pullback T.toBase a)) =
       Additive.ofMul (pullback U.toBase (e (Additive.ofMul a)).toMul) := by
   have hp : T.picardHom (Additive.ofMul a, 0) = Additive.ofMul (pullback T.toBase a) :=
-    Additive.toMul.injective (T.picardHom_apply_zero _)
+    Additive.toMul.injective (T.picardHom_apply_zero_right _)
   rw [← hp, picardIsometryCongr_picardHom]
-  exact Additive.toMul.injective (U.picardHom_apply_zero _)
+  exact Additive.toMul.injective (U.picardHom_apply_zero_right _)
 
 /-- Each total exceptional class is sent to the class from the same stage on the other side. -/
 @[simp]
@@ -156,21 +156,21 @@ theorem picardIsometryCongr_exceptionalClass (j : Fin n) :
       Additive.ofMul (U.exceptionalClass j) := by
   classical
   have hp : T.picardHom (0, Pi.single j 1) = Additive.ofMul (T.exceptionalClass j) :=
-    Additive.toMul.injective (by rw [picardHom_apply_single, zpow_one, toMul_ofMul])
+    Additive.toMul.injective (by rw [picardHom_apply_single])
   rw [← hp, picardIsometryCongr_picardHom, map_zero]
-  exact Additive.toMul.injective (by rw [picardHom_apply_single, zpow_one, toMul_ofMul])
+  exact Additive.toMul.injective (by rw [picardHom_apply_single])
 
 /-- The canonical classes on the final surfaces correspond if the canonical classes on
 the base surfaces correspond. -/
 theorem picardIsometryCongr_canonicalClass
-    (he : e (Additive.ofMul (mk (canonicalBundle k X 2))) =
-      Additive.ofMul (mk (canonicalBundle k Z 2))) :
+    (he : e (Additive.ofMul (mk (Scheme.canonicalBundle k X 2))) =
+      Additive.ofMul (mk (Scheme.canonicalBundle k Z 2))) :
     letI : Y.Over (Spec (.of k)) := ⟨T.toBase ≫ g(k, X)⟩
     letI : W.Over (Spec (.of k)) := ⟨U.toBase ≫ g(k, Z)⟩
     let : SmoothOfRelativeDimension 2 (g(k, Y)) := hT.smoothOfRelativeDimension (g(k, X))
     let : SmoothOfRelativeDimension 2 (g(k, W)) := hU.smoothOfRelativeDimension (g(k, Z))
-    picardIsometryCongr k hT hU e (Additive.ofMul (mk (canonicalBundle k Y 2))) =
-      Additive.ofMul (mk (canonicalBundle k W 2)) := by
+    picardIsometryCongr k hT hU e (Additive.ofMul (mk (Scheme.canonicalBundle k Y 2))) =
+      Additive.ofMul (mk (Scheme.canonicalBundle k W 2)) := by
   have : IsNoetherian X := isNoetherian_of_finiteType (g(k, X))
   have : IsNoetherian Z := isNoetherian_of_finiteType (g(k, Z))
   let : Y.Over (Spec (.of k)) := ⟨T.toBase ≫ g(k, X)⟩

@@ -102,7 +102,7 @@ private theorem exists_signed_comparison_with_survivors
     Fan.exists_oriented_numbering_of_contracted_toric_boundary k₀ hΦ hc b₂ (v ∘ ρ ∘ o) c v
       hT.isClosedPointTower e hv' he hsupp hD f
       (fun k ↦ (hsurv (ZMod.finEquiv _ k)).trans (hf k).symm)
-  let : PrestableFamily ((Φ.toricBoundaryIdeal k₀ (inferInstance : Nonempty Φ.cones)).subscheme ↘
+  let : PrestableFamily ((Φ.boundaryIdealSheaf k₀).subscheme ↘
     S) :=
     htor
   let : g.IsOver S := hgOver

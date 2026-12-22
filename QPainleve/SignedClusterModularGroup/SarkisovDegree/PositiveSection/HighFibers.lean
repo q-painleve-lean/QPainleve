@@ -63,14 +63,14 @@ local notation "planeIso[" d "," h "]" =>
   (Fan.projectivePlaneIso k₀ d h ≪≫ Basis.polynomialProjIso (Pi.basisFun k₀ (Fin 3)))
 local notation "rankTwo" => Eq.trans (finrank_eq_card_basis b) (Fintype.card_fin 2)
 local notation "B" => Fan.hirzebruchPicardBasis k₀ b e hΦ r hr
-local notation "C" => Φ.rayDivisorIdeal k₀ hΦ (r 2)
+local notation "C" => Φ.rayIdealSheaf k₀ (r 2)
 local notation "fiberRay[" t "]" => r ((![1, 3] : Fin 2 → Fin 4) t)
 local notation "z" => (IsLocalRing.closedPoint k₀ : S)
 local notation "center[" ρ "," c "]" => Fan.Ray.binomialCenter ρ k₀ rankTwo
   (Basis.detDualEquiv_self b (Fan.Ray.primitiveGenerator ρ))
   (Fan.Ray.surjective_detCharacter ρ b) c z
 
-include hc in
+include hΦ hc in
 /-- Centers over open invariant fiber orbits are disjoint from the stages on
 the successive strict transforms of the marked positive section. -/
 theorem disjoint_sectionCenters_of_fiberCenters
@@ -80,11 +80,11 @@ theorem disjoint_sectionCenters_of_fiberCenters
   let : Nonempty Φ.cones := hc.nonempty_cones
   refine Finset.disjoint_left.mpr fun {j} hj hk ↦ ?_
   have hsec := hT.baseCenter_mem_support_of_strictTransformCoefficients_ne_zero f
-    (Φ.isEffectiveCartier_rayDivisorIdeal k₀ hΦ (r 2))
+    (Φ.isEffectiveCartier_rayIdealSheaf k₀ hΦ (r 2))
     ((hT.mem_strictTransformCenterIndices C j).mp hj)
   obtain ⟨t, c, hp⟩ := hJ j hk
   rw [hp] at hsec
-  have he := ((fiberRay[t]).binomialCenter_mem_support_rayBoundaryIdeal_iff k₀ hΦ rankTwo
+  have he := ((fiberRay[t]).binomialCenter_mem_support_rayBoundaryIdeal_iff k₀ rankTwo
     (b.detDualEquiv_self _) ((fiberRay[t]).surjective_detCharacter b) c (r 2)).mp hsec
   have he' := r.injective he
   fin_cases t <;> contradiction
@@ -107,15 +107,15 @@ theorem exists_positiveSection_preparation_of_high_fiber_centers
     (hbir : Scheme.BirationalOver g (𝟙 P)) (D : Y.IdealSheafData) :
     let : Nonempty Φ.cones := hc.nonempty_cones
     let : SmoothOfRelativeDimension 2 f :=
-      rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+      rankTwo ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
     letI : Smooth f := SmoothOfRelativeDimension.smooth 2 f
     let : IsNoetherian X := isNoetherian_of_finiteType f
     letI : Y.Over S := ⟨T.toBase ≫ f⟩
     letI : Smooth (Y ↘ S) := (hT.smoothOfRelativeDimension f).smooth
     letI : g.IsOver S := ⟨hg⟩
-    (Φ.toricBoundaryIdeal k₀ hc.nonempty_cones).comap T.toBase =
+    (Φ.boundaryIdealSheaf k₀).comap T.toBase =
       D * hT.ramificationIdealSheafToBase k₀ →
-    ((plane[d,hi]).toricBoundaryIdeal k₀ (Fan.isComplete_projectiveSpace d hi).nonempty_cones).comap
+    ((plane[d,hi]).boundaryIdealSheaf k₀).comap
       (g ≫ (planeIso[d,hi]).inv) = D * ramificationIdealSheaf k₀ g →
     let v := (T.picardMarking hT f).symm (Additive.ofMul (pullback g H))
     let a := (B).repr v.1 0

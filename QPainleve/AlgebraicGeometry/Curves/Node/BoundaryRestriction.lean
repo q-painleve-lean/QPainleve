@@ -54,7 +54,8 @@ theorem range_blowupComponent_comp_subschemeι [IsLocallyNoetherian X]
     ∃ p : CodimensionOnePoint X, (p : X) ∈ D.support ∧
       Set.range (((C).blowupComponent v).ι ≫ ν ≫ D.subschemeι) = closure {(p : X)} := by
   let p : CodimensionOnePoint X := ⟨D.subschemeι (ν (η v)),
-    hD.coheight_subschemeι_of_coheight_eq_zero ((C).coheight_blowupComponentGeneric v)⟩
+    hD.coheight_subschemeι_of_isMax
+      (Order.coheight_eq_zero.mp ((C).coheight_blowupComponentGeneric v))⟩
   exact ⟨p, D.range_subschemeι.le ⟨_, rfl⟩,
     (C).range_blowupComponent_comp v D.subschemeι D.subschemeι.isClosedMap⟩
 
@@ -146,7 +147,7 @@ private theorem eulerDegree_pullback_blowupComponent_eq_zero_iff
   dsimp only [f] at hfac
   rw [← hfac, ← pullback_comp, hdegree,
     Chow.classIntersectionNumber_comm,
-    Chow.classIntersectionNumber_primeDivisorClass_eq_intersectionNumber k hX,
+    Chow.classIntersectionNumber_primeDivisorClass_right k hX.le,
     intersectionNumber_def, mul_eq_zero]
   simp only [Nat.cast_eq_zero, hn.ne', false_or, P]
 

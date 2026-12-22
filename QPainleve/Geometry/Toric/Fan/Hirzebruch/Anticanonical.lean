@@ -134,10 +134,10 @@ local notation "S" => Spec (CommRingCat.of K)
 local notation "C" => Φ.hirzebruchPicardBasis K b e hΦ r hr
 local notation "P" p:arg =>
   Additive.ofMul
-    (@primeDivisorClass X _ _ (Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := K) hΦ) p)
-local notation "S₀" => Φ.rayBoundaryChartPoint (R := K) hΦ (r 0)
+    (@primeDivisorClass X _ _ (hΦ.uniqueFactorizationMonoid_stalk K) p)
+local notation "S₀" => Φ.rayGenericPoint K (r 0)
 local notation "canonicalClass" =>
-  Additive.ofMul (LineBundleClass.mk (QPainleve.canonicalBundle K X 2))
+  Additive.ofMul (LineBundleClass.mk (Scheme.canonicalBundle K X 2))
 
 omit [IsAlgClosed K] in
 include b e hΦ r hr in
@@ -158,15 +158,15 @@ theorem sum_hirzebruch_boundary_prime_coordinates
     {D : (X).IdealSheafData} [IsReduced D.subscheme] [Fintype D.boundaryPrimes]
     (hD : D.IsEffectiveCartier)
     (hK : LineBundleClass.mk hD.toInvertibleSheaf =
-      LineBundleClass.mk (QPainleve.canonicalBundle K X 2)) (j : Fin 2) :
+      LineBundleClass.mk (Scheme.canonicalBundle K X 2)) (j : Fin 2) :
     ∑ k : D.boundaryPrimes, (C).repr (P (D.boundaryPrimeEmbedding k)) j =
       (![e + 2, 2] : Fin 2 → ℤ) j := by
-  let := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := K) hΦ
+  let := hΦ.uniqueFactorizationMonoid_stalk K
   have hsum : ∑ k : D.boundaryPrimes, P (D.boundaryPrimeEmbedding k) = -canonicalClass := by
     rw [← hD.ofMul_inv_toInvertibleSheaf_eq_sum_primeDivisorClass D.boundaryPrimeEmbedding
       (fun q ↦ D.range_boundaryPrimeEmbedding.symm ▸ Iff.rfl), hK]
     rfl
-  rw [← Finsupp.finsetSum_apply, ← map_sum, hsum]
+  rw [← sum_apply, ← map_sum, hsum]
   obtain ⟨h₀, h₁⟩ := hirzebruch_anticanonical_coordinates K b e hΦ r hr hc
   fin_cases j
   · simpa using h₀
@@ -185,15 +185,15 @@ theorem exists_boundaryPrimes_of_hirzebruch_boundaryComplexity_zero (he : 0 ≤ 
     let : SmoothOfRelativeDimension 2 (X ↘ S) := by
       rw [finiteFanScheme_over K]
       exact ((finrank_eq_card_basis b).trans (Fintype.card_fin 2)) ▸
-        Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ
-    LineBundleClass.mk hD.toInvertibleSheaf = LineBundleClass.mk (QPainleve.canonicalBundle K X 2) →
+        hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K
+    LineBundleClass.mk hD.toInvertibleSheaf = LineBundleClass.mk (Scheme.canonicalBundle K X 2) →
     ∃ s t : D.boundaryPrimes, s ≠ t ∧
       P (D.boundaryPrimeEmbedding s) = C 1 ∧
       P (D.boundaryPrimeEmbedding t) = e • C 0 + C 1 ∧
       (∀ p : D.boundaryPrimes, p ≠ s → p ≠ t → P (D.boundaryPrimeEmbedding p) = C 0) ∧
       Disjoint (closure {(s : X)}) (closure {(t : X)}) ∧
       (0 < e → D.boundaryPrimeEmbedding s = S₀) := by
-  let := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := K) hΦ
+  let := hΦ.uniqueFactorizationMonoid_stalk K
   intro hSmooth hK
   let := hSmooth
   classical
@@ -249,7 +249,7 @@ theorem exists_ruling_fiber_pair_of_hirzebruch_boundary
       D = I[D.boundaryPrimeEmbedding s] * I[D.boundaryPrimeEmbedding t] *
         (y.ker.comap q) * (z.ker.comap q) := by
   classical
-  let := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := K) hΦ
+  let := hΦ.uniqueFactorizationMonoid_stalk K
   let : Fintype D.boundaryPrimes := hD.finite_boundaryPrimes.fintype
   let p := D.boundaryPrimeEmbedding
   have hcard := card_boundaryPrimes_of_hirzebruch_boundaryComplexity_zero K b e hΦ r hr hzero
@@ -308,8 +308,8 @@ theorem exists_sections_and_fibers_of_hirzebruch_boundaryComplexity_zero (he : 0
     let : SmoothOfRelativeDimension 2 (X ↘ S) := by
       rw [finiteFanScheme_over K]
       exact ((finrank_eq_card_basis b).trans (Fintype.card_fin 2)) ▸
-        Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ
-    LineBundleClass.mk hD.toInvertibleSheaf = LineBundleClass.mk (QPainleve.canonicalBundle K X 2) →
+        hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K
+    LineBundleClass.mk hD.toInvertibleSheaf = LineBundleClass.mk (Scheme.canonicalBundle K X 2) →
     ∃ s t : D.boundaryPrimes, IsIso g[D.boundaryPrimeEmbedding s] ∧
       IsIso g[D.boundaryPrimeEmbedding t] ∧ Disjoint (closure {(s : X)}) (closure {(t : X)}) ∧
       ∃ y z : Spec (CommRingCat.of K) ⟶ projectiveLine K,
@@ -328,7 +328,7 @@ theorem exists_sections_and_fibers_of_hirzebruch_boundaryComplexity_zero (he : 0
   · rw [hs, Basis.repr_self]
     simp
   · rw [ht, map_add, map_smul]
-    simp only [Finsupp.add_apply, Finsupp.smul_apply, Basis.repr_self]
+    simp only [add_apply, smul_apply, Basis.repr_self]
     simp
 
 end TauCeti.Toric.Fan

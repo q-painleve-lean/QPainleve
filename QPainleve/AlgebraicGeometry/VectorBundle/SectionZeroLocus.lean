@@ -93,7 +93,7 @@ theorem imageIdealSheaf_evaluation_pullback_section (s : Γ(E.obj, ⊤)) (f : X 
   let t : 𝟙_ Y.Modules ⟶ E.obj := (Scheme.Modules.unitHomEquivTop E.obj).symm s
   let eval := fun t' : 𝟙_ X.Modules ⟶ (Scheme.Modules.pullback f).obj E.obj ↦
     ((Scheme.Modules.dualHomUnitEquiv _).symm t').imageIdealSheaf
-  exact (congrArg eval (f.unitHomEquivTop_symm_pullbackSections s)).trans
+  exact (congrArg eval (Scheme.Modules.unitHomEquivTop_symm_pullbackSections f _ s)).trans
     (E.imageIdealSheaf_evaluation_pullback t f)
 
 /-- A point lies in the zero locus of a section exactly when the section pulled back to

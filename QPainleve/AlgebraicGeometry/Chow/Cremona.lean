@@ -36,7 +36,7 @@ variable (k : Type u) [Field k] (X : Scheme.{u})
 
 local notation "Pic" => Additive (LineBundleClass X)
 local notation "B" => intersectionBilinForm k X
-local notation "K" => Additive.ofMul (LineBundleClass.mk (QPainleve.canonicalBundle k X 2))
+local notation "K" => Additive.ofMul (LineBundleClass.mk (Scheme.canonicalBundle k X 2))
 
 /-- The subgroup of Picard isometries fixing the canonical class and preserving
 the effective classes in both directions. -/

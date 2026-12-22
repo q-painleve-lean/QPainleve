@@ -74,7 +74,7 @@ theorem exists_sarkisov_path_decrease_of_no_high_multiplicity
     let : Nonempty Φ.cones := hc.nonempty_cones
     let : Y.Over S := ⟨T.toBase ≫ f[Φ]⟩
     let : SmoothOfRelativeDimension 2 (X[k₀,Φ] ↘ S) :=
-      rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+      rankTwo ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
     let : SmoothOfRelativeDimension 2 (Y ↘ S) := hT.smoothOfRelativeDimension f[Φ]
     let : IsIntegral Y := hT.isIntegral f[Φ]
     let x := mark[T,hT,f[Φ],g]

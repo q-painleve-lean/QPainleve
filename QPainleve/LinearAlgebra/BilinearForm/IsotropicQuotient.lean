@@ -194,8 +194,8 @@ theorem IsSymm.isPerfPair_orthogonalQuotientForm (hB : B.IsSymm) [B.IsPerfPair]
     (B.orthogonalQuotientForm hB (R ∙ δ)).IsPerfPair := by
   have hsplit := hB.isCompl_span_pair_orthogonal_of_isotropic hδ hδf
   have hsep : B.SeparatingRight := (inferInstance : B.IsPerfPair).separatingRight
-  have hC := B.isPerfPair_restrict_of_isCompl_orthogonal hB (B.orthogonal (plane[R, δ, f])) (by
-    rw [B.orthogonal_orthogonal_of_isCompl hB.isRefl hsep _ hsplit]
+  have hC := B.isPerfPair_restrict_of_isCompl_orthogonal (B.orthogonal (plane[R, δ, f])) (by
+    rw [B.orthogonal_orthogonal_of_sup_eq_top hB.isRefl hsep _ hsplit.sup_eq_top]
     exact hsplit.symm)
   let e := hB.isometryEquivOrthogonalQuotient hδ hδf
   exact LinearMap.IsPerfPair.congr _ e.toLinearEquiv.symm e.toLinearEquiv.symm _

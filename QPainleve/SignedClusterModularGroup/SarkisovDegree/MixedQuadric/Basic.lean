@@ -56,7 +56,7 @@ local notation "X[" coeff "," Δ "]" => Fan.finiteFanScheme coeff Δ
 local notation "f[" Δ "]" => Fan.finiteFanSchemeToSpec k₀ Δ
 local notation "I[" σ "]" => Scheme.Hom.ker (Fan.distinguishedSection (R := k₀) _ σ)
 local notation "π[" H "]" => FanHom.finiteFanSchemeHom k₀ (Fan.IsSubdivision.toFanHom H)
-local notation "D[" Δ "," hc "]" => Fan.toricBoundaryIdeal k₀ Δ (Fan.IsComplete.nonempty_cones hc)
+local notation "D[" Δ "]" => Fan.boundaryIdealSheaf Δ k₀
 local notation "R[" f "]" => ramificationIdealSheaf k₀ f
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "P" => Proj (homogeneousSubmodule k₀ (Fin 3 → k₀))
@@ -80,6 +80,7 @@ variable (b : Basis (Fin 2) ℤ N) (hΦ : Φ.IsRegular) (hcΦ : Φ.IsComplete)
 local notation "C[" b "," e "," h "," r "," hr "]" => Fan.hirzebruchPicardBasis k₀ b e h r hr
 local notation "C₀" => C[b,0,hΦ,r,hr]
 
+omit [IsAlgClosed k₀] in
 include hσ in
 private theorem exists_hirzebruchOne_resolution_of_corner_with_smooth_center
     (j l : Fin (n + 2))
@@ -90,7 +91,7 @@ private theorem exists_hirzebruchOne_resolution_of_corner_with_smooth_center
     (L : LineBundleClass Y) :
     let : Nonempty Φ.cones := hcΦ.nonempty_cones
     let : SmoothOfRelativeDimension 2 f[Φ] :=
-      dim(b) ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+      dim(b) ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
     let x := (T.picardMarking hT f[Φ]).symm (Additive.ofMul L)
     ∃ (Ψ F : Fan i) (hΨ : Ψ.IsRegular) (hcΨ : Ψ.IsComplete) (_ : F.IsRegular)
       (s : F.IsSubdivision Φ) (t : F.IsSubdivision Ψ) (τ : Ψ.cones)
@@ -106,7 +107,7 @@ private theorem exists_hirzebruchOne_resolution_of_corner_with_smooth_center
       hU.baseCenter k = p[d,r' 2,c'] pt ∧ (∀ m < k, hU.baseCenter m ≠ p[d,r' 2,c'] pt) ∧
       let : Nonempty Ψ.cones := hcΨ.nonempty_cones
       let : SmoothOfRelativeDimension 2 f[Ψ] :=
-        dim(d) ▸ Ψ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΨ
+        dim(d) ▸ hΨ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
       let y := (U.picardMarking hU f[Ψ]).symm (Additive.ofMul (pullback e.inv L))
       C[d,1,hΨ,r',hr'].repr y.1 0 = (C₀).repr x.1 0 + (C₀).repr x.1 1 + x.2 j ∧
       C[d,1,hΨ,r',hr'].repr y.1 1 = (C₀).repr x.1 1 ∧
@@ -114,7 +115,7 @@ private theorem exists_hirzebruchOne_resolution_of_corner_with_smooth_center
   intro _ _ x
   let : Nonempty Φ.cones := hcΦ.nonempty_cones
   let : SmoothOfRelativeDimension 2 f[Φ] :=
-    dim(b) ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+    dim(b) ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
   have hrays : Set.range (Fan.Ray.primitiveGenerator (Phi := Φ)) =
       {b 0, b 1, -b 0, (0 : ℤ) • b 0 - b 1} := by
     rw [← r.surjective.range_comp, Function.comp_def, hr]
@@ -158,7 +159,7 @@ private theorem exists_hirzebruchOne_resolution_of_corner_with_smooth_center
   intro _ _ y
   let : Nonempty Ψ.cones := hcΨ.nonempty_cones
   let : SmoothOfRelativeDimension 2 f[Ψ] :=
-    dim(d) ▸ Ψ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΨ
+    dim(d) ▸ hΨ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
   let a := (C₀).repr x.1 0
   let β := (C₀).repr x.1 1
   let x' : Fin (1 + (n + 1)) → ℤ :=
@@ -197,7 +198,7 @@ local notation "rays[" Ψ "," d "," r "," hr "]" =>
 local notation "μ[" Ψ "," d "," r "," hr "," c "]" =>
   Scheme.PartialMap.toRationalMap (Fan.mutationPartialMap k₀ Ψ d (c : k₀) hv[r] hp[r] opp[d,r,hr])
 
-include b hΦ hT in
+include b hΦ hcΦ hT in
 private theorem mixedQuadric_poleIdeals_before_mutation [Nonempty Φ.cones]
     {Ψ F : Fan i} (hΨ : Ψ.IsRegular) (hcΨ : Ψ.IsComplete) (hF : F.IsRegular)
     (s : F.IsSubdivision Φ) (t : F.IsSubdivision Ψ)
@@ -207,30 +208,30 @@ private theorem mixedQuadric_poleIdeals_before_mutation [Nonempty Φ.cones]
     (hU : IsClosedPointTower X[k₀,Ψ] U) (e : Y ≅ Z)
     (q : Y ⟶ X[k₀,F]) [q.IsOver S] [(e.hom ≫ U.toBase).IsOver S]
     (hq : q ≫ π[s] = T.toBase) (hq' : q ≫ π[t] = e.hom ≫ U.toBase)
-    (D : Y.IdealSheafData) (hpole : D[Φ,hcΦ].comap T.toBase = D * R[T.toBase]) :
-    D[F,s.isComplete_iff.mpr hcΦ].comap q = D * R[q] ∧
-      D[Ψ,hcΨ].comap (e.hom ≫ U.toBase) = D * R[e.hom ≫ U.toBase] ∧
-      D[Ψ,hcΨ].comap U.toBase = D.comap e.inv * hU.ramificationIdealSheafToBase k₀ := by
+    (D : Y.IdealSheafData) (hpole : D[Φ].comap T.toBase = D * R[T.toBase]) :
+    D[F].comap q = D * R[q] ∧
+      D[Ψ].comap (e.hom ≫ U.toBase) = D * R[e.hom ≫ U.toBase] ∧
+      D[Ψ].comap U.toBase = D.comap e.inv * hU.ramificationIdealSheafToBase k₀ := by
   let : IsIntegral Y := hT.isIntegral (X[k₀,Φ] ↘ S)
   let : IsModification T.toBase := hT.isModification_of_smoothOfRelativeDimension_two
     (X[k₀,Φ] ↘ S)
   have : IsDominant (q ≫ π[s]) := hq ▸ inferInstanceAs (IsDominant T.toBase)
   obtain ⟨_, _, A, a, hA, ha, -⟩ :=
-    s.exists_toric_subdivision_blowup_tower k₀ hΦ hF hcΦ.nonempty_cones dim(b)
+    s.exists_toric_subdivision_blowup_tower k₀ hΦ hF dim(b)
   have : IsModification A.toBase :=
     hA.isClosedPointTower.isModification_of_smoothOfRelativeDimension_two (X[k₀,Φ] ↘ S)
   have : IsModification π[s] := ha ▸ inferInstanceAs (IsModification (a.hom ≫ A.toBase))
-  have : IsDominant q := IsModification.isDominant_of_comp q π[s]
-  have hbase : D[Φ,hcΦ].comap (q ≫ π[s]) = D * R[q ≫ π[s]] :=
-    (congrArg (D[Φ,hcΦ].comap ·) hq).trans
+  have : IsDominant q := IsModification.isDominant_of_isDominant_comp π[s] q
+  have hbase : D[Φ].comap (q ≫ π[s]) = D * R[q ≫ π[s]] :=
+    (congrArg (D[Φ].comap ·) hq).trans
       (hpole.trans (congrArg (D * ·) (ramificationIdealSheaf_congr k₀ hq).symm))
   have hFpole :=
     (s.comap_boundaryIdeal_eq_mul_ramificationIdealSheaf_comp_iff k₀ hΦ hF hcΦ dim(b) q D).mp hbase
   have hΨpole :=
     (t.comap_boundaryIdeal_eq_mul_ramificationIdealSheaf_comp_iff k₀ hΨ hF hcΨ dim(b) q D).mpr
       hFpole
-  have hbefore : D[Ψ,hcΨ].comap (e.hom ≫ U.toBase) = D * R[e.hom ≫ U.toBase] :=
-    (congrArg (D[Ψ,hcΨ].comap ·) hq'.symm).trans
+  have hbefore : D[Ψ].comap (e.hom ≫ U.toBase) = D * R[e.hom ≫ U.toBase] :=
+    (congrArg (D[Ψ].comap ·) hq'.symm).trans
       (hΨpole.trans (congrArg (D * ·) (ramificationIdealSheaf_congr k₀ hq')))
   refine ⟨hFpole, hbefore, ?_⟩
   rw [← hU.comap_ramificationIdealSheafToBase k₀ e (f := e.hom ≫ U.toBase) rfl] at hbefore
@@ -238,7 +239,7 @@ private theorem mixedQuadric_poleIdeals_before_mutation [Nonempty Φ.cones]
     Scheme.IdealSheafData.comap_id] using congrArg (·.comap e.inv) hbefore
 
 private theorem mixedQuadric_poleIdeals_after_mutation
-    {Θ : Fan i} (hcΘ : Θ.IsComplete)
+    {Θ : Fan i}
     {Z W : Scheme} {m : ℕ} {U : BlowupTower X[k₀,Θ] m W} (hU : IsClosedPointTower X[k₀,Θ] U)
     [Y.Over S] [Z.Over S] [SmoothOfRelativeDimension 2 (Y ↘ S)]
     [SmoothOfRelativeDimension 2 (Z ↘ S)] [SmoothOfRelativeDimension 2 (X[k₀,Θ] ↘ S)]
@@ -247,20 +248,20 @@ private theorem mixedQuadric_poleIdeals_after_mutation
     (p : Z ⟶ X[k₀,Θ]) [p.IsOver S] (τ : X[k₀,Θ] ⟶ X[k₀,Θ])
     [τ.IsOver S] [IsOpenImmersion τ] {g : Y ⟶ X[k₀,Θ]} [g.IsOver S]
     (hstep : (e.hom ≫ p) ≫ τ = g) (ha : a.hom ≫ U.toBase = g)
-    (D : Y.IdealSheafData) (hp : D[Θ,hcΘ].comap p = D.comap e.inv * R[p])
-    (hτ : D[Θ,hcΘ].comap τ = D[Θ,hcΘ]) :
-    D[Θ,hcΘ].comap (e.hom ≫ p) = D * R[e.hom ≫ p] ∧
-      D[Θ,hcΘ].comap g = D * R[g] ∧
-      D[Θ,hcΘ].comap U.toBase = D.comap a.inv * hU.ramificationIdealSheafToBase k₀ := by
-  have hmut : D[Θ,hcΘ].comap (e.hom ≫ p) = D * R[e.hom ≫ p] := by
+    (D : Y.IdealSheafData) (hp : D[Θ].comap p = D.comap e.inv * R[p])
+    (hτ : D[Θ].comap τ = D[Θ]) :
+    D[Θ].comap (e.hom ≫ p) = D * R[e.hom ≫ p] ∧
+      D[Θ].comap g = D * R[g] ∧
+      D[Θ].comap U.toBase = D.comap a.inv * hU.ramificationIdealSheafToBase k₀ := by
+  have hmut : D[Θ].comap (e.hom ≫ p) = D * R[e.hom ≫ p] := by
     apply comap_eq_mul_ramificationIdealSheaf_comp k₀ e.hom p 2 hp
     simp only [← comap_comp, Iso.hom_inv_id, Scheme.IdealSheafData.comap_id,
       ramificationIdealSheaf_eq_top_of_isOpenImmersion, mul_top]
-  have hexchange : D[Θ,hcΘ].comap τ = D[Θ,hcΘ] * R[τ] := by
+  have hexchange : D[Θ].comap τ = D[Θ] * R[τ] := by
     rw [ramificationIdealSheaf_eq_top_of_isOpenImmersion, mul_top, hτ]
   have hafter := comap_eq_mul_ramificationIdealSheaf_comp k₀ _ τ 2 hexchange hmut
-  have hlast : D[Θ,hcΘ].comap g = D * R[g] :=
-    (congrArg (D[Θ,hcΘ].comap ·) hstep.symm).trans
+  have hlast : D[Θ].comap g = D * R[g] :=
+    (congrArg (D[Θ].comap ·) hstep.symm).trans
       (hafter.trans (congrArg (D * ·) (ramificationIdealSheaf_congr k₀ hstep)))
   refine ⟨hmut, hlast, ?_⟩
   rw [← hU.comap_ramificationIdealSheafToBase k₀ a ha, ← ha] at hlast
@@ -292,7 +293,7 @@ theorem exists_quadric_resolution_of_corner_and_smooth_centers
     (hlfirst : ∀ k < l, hT.baseCenter k ≠ p[b,r 2,c] pt) :
     let : Nonempty Φ.cones := hcΦ.nonempty_cones
     let : SmoothOfRelativeDimension 2 f[Φ] :=
-      dim(b) ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+      dim(b) ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
     let x := (T.picardMarking hT f[Φ]).symm (Additive.ofMul (pullback g H))
     let β := (C₀).repr x.1 0
     let a := (C₀).repr x.1 1
@@ -316,9 +317,9 @@ theorem exists_quadric_resolution_of_corner_and_smooth_centers
       let : Nonempty Ψ.cones := hcΨ.nonempty_cones
       let : Nonempty Θ.cones := hcΘ.nonempty_cones
       let : SmoothOfRelativeDimension 2 f[Ψ] :=
-        dim(d) ▸ Ψ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΨ
+        dim(d) ▸ hΨ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
       let : SmoothOfRelativeDimension 2 f[Θ] :=
-        dim(d) ▸ Θ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΘ
+        dim(d) ▸ hΘ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
       let : IsIntegral Z := hU.isIntegral f[Ψ]
       let : IsModification U.toBase := hU.isModification_of_smoothOfRelativeDimension_two f[Ψ]
       ∃ (b' : Basis (Fin 2) ℤ N)
@@ -340,11 +341,11 @@ theorem exists_quadric_resolution_of_corner_and_smooth_centers
         0 < (C[b',0,hΘ,s',hs']).repr z.1 1 ∧
         letI : SmoothOfRelativeDimension 2 (X[k₀,Φ] ↘ S) := by
           simpa only [Fan.finiteFanScheme_over k₀] using
-            (dim(b) ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ :
+            (dim(b) ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ :
               SmoothOfRelativeDimension 2 f[Φ])
         letI : SmoothOfRelativeDimension 2 (X[k₀,Θ] ↘ S) := by
           simpa only [Fan.finiteFanScheme_over k₀] using
-            (dim(d) ▸ Θ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΘ :
+            (dim(d) ▸ hΘ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ :
               SmoothOfRelativeDimension 2 f[Θ])
         letI : Y.Over S := ⟨T.toBase ≫ (X[k₀,Φ] ↘ S)⟩
         letI : Smooth (Y ↘ S) := (hT.smoothOfRelativeDimension (X[k₀,Φ] ↘ S)).smooth
@@ -352,14 +353,14 @@ theorem exists_quadric_resolution_of_corner_and_smooth_centers
         ∃ (_ : q.IsOver S) (_ : (e.hom ≫ U.toBase).IsOver S)
           (_ : (e.hom ≫ u₀.hom ≫ V₀.toBase).IsOver S)
           (_ : (e.hom ≫ k₁.hom ≫ V.toBase).IsOver S),
-          ∀ D : Y.IdealSheafData, D[Φ,hcΦ].comap T.toBase = D * R[T.toBase] →
-            D[F,s.isComplete_iff.mpr hcΦ].comap q = D * R[q] ∧
-            D[Ψ,hcΨ].comap (e.hom ≫ U.toBase) = D * R[e.hom ≫ U.toBase] ∧
-            D[Θ,hcΘ].comap (e.hom ≫ u₀.hom ≫ V₀.toBase) =
+          ∀ D : Y.IdealSheafData, D[Φ].comap T.toBase = D * R[T.toBase] →
+            D[F].comap q = D * R[q] ∧
+            D[Ψ].comap (e.hom ≫ U.toBase) = D * R[e.hom ≫ U.toBase] ∧
+            D[Θ].comap (e.hom ≫ u₀.hom ≫ V₀.toBase) =
               D * R[e.hom ≫ u₀.hom ≫ V₀.toBase] ∧
-            D[Θ,hcΘ].comap (e.hom ≫ k₁.hom ≫ V.toBase) =
+            D[Θ].comap (e.hom ≫ k₁.hom ≫ V.toBase) =
               D * R[e.hom ≫ k₁.hom ≫ V.toBase] ∧
-            D[Θ,hcΘ].comap V.toBase =
+            D[Θ].comap V.toBase =
               D.comap (e ≪≫ k₁).inv * hV.ramificationIdealSheafToBase k₀ := by
   intro hcones hdim x β a m
   let := hcones
@@ -464,19 +465,20 @@ theorem exists_quadric_resolution_of_corner_and_smooth_centers
     obtain ⟨hFpole, hbefore, hU'⟩ :=
       mixedQuadric_poleIdeals_before_mutation k₀ b hΦ hcΦ hT hΨ hcΨ hF s t hU e q hq hq' D hpole
     obtain ⟨hOver, hiff⟩ := (r' 2).mutation_resolution_poleIdeal_iff k₀ d opp[d,r',hr'] c'
-      hU hΨ hcΨ (u₀.hom ≫ V₀.toBase) (D.comap e.inv) hμ
+      hU hΨ (u₀.hom ≫ V₀.toBase) (D.comap e.inv) hμ
     let : (u₀.hom ≫ V₀.toBase).IsOver S := hOver
     have hz : (Z ↘ S) = U.toBase ≫ (X[k₀,Ψ] ↘ S) := rfl
     have : e.hom.IsOver S := ⟨by
       rw [hz, hy]
       simpa only [Fan.finiteFanScheme_over k₀] using h₀⟩
     let p := u₀.hom ≫ V₀.toBase
-    have hexchange : D[Θ,hcΘ].comap τq = D[Θ,hcΘ] :=
-      FanEquiv.comap_toricBoundaryIdeal_finiteFanSchemeHom k₀
-        (Fan.quadricRulingExchange b' hΘ hcΘ s' hs') _ _
+    have hexchange : D[Θ].comap τq = D[Θ] :=
+      FanEquiv.comap_boundaryIdealSheaf_finiteFanSchemeHom k₀
+        (Fan.quadricRulingExchange b' hΘ hcΘ s' hs')
+        hcΘ.nonempty_cones hcΘ.nonempty_cones
     have heq : (e ≪≫ k₁).hom ≫ R.tower.toBase = e.hom ≫ k₁.hom ≫ R.tower.toBase := by
       simp only [Iso.trans_hom, Category.assoc]
-    obtain ⟨hmut, hlast, hpull⟩ := mixedQuadric_poleIdeals_after_mutation k₀ hcΘ
+    obtain ⟨hmut, hlast, hpull⟩ := mixedQuadric_poleIdeals_after_mutation k₀
       (R.isLift.isClosedPointTower hV₀) e (e ≪≫ k₁) p τq hstep heq D (hiff.mp hU') hexchange
     exact ⟨hFpole, hbefore, hmut, hlast, hpull⟩
 

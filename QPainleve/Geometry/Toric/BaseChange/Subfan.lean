@@ -9,7 +9,7 @@ public import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
 public import QPainleve.Geometry.Toric.BaseChange.Fan.Map
 public import TauCeti.AlgebraicGeometry.Morphisms.IsoLocus
 public import TauCeti.Geometry.Toric.Algebraic.Fan.Preimage
-public import TauCeti.Geometry.Toric.Algebraic.Fan.Subdivision
+public import TauCeti.Geometry.Toric.Algebraic.Fan.Subdivision.Basic
 
 /-!
 # Open subfans of toric schemes over a coefficient ring
@@ -112,8 +112,8 @@ theorem preimage_range_faceAffineChartMap_inf_ker {σ : PointedCone ℝ V} {τ :
         (PointedCone.isFaceOf_inf_ker ((mem_dualSemigroup hi _).1
           (dualSemigroupMap hi hi' f g hfg hστ m).property))) := by
   ext x
-  rw [Set.mem_preimage, range_faceAffineChartMap R hi' hτ m,
-    range_faceAffineChartMap R hi hσ, affineChartMap_def, Spec.map_apply]
+  rw [Set.mem_preimage, range_faceAffineChartMap R hi' hτ _ m rfl,
+    range_faceAffineChartMap R hi hσ _ _ rfl, affineChartMap_def, Spec.map_apply]
   change (single m (1 : R) ∉ Ideal.comap _ x.asIdeal) ↔ _
   rw [Ideal.mem_comap, CommRingCat.hom_ofHom, AlgHom.toRingHom_eq_coe, RingHom.coe_coe,
     mapDomainAlgHom_apply, mapDomain_single]

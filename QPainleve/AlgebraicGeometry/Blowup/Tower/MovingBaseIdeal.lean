@@ -142,7 +142,7 @@ private theorem isEffectiveCartier_removedBaseIdeal (hT : IsClosedPointTower X T
     have : Nontrivial W := g.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero
     have hU : (I.support.compl : Set W).Nonempty :=
       hI ▸ W.nonempty_compl_support_ker_fromSpecResidueField hp
-    have : IsIntegral I.blowup := I.isIntegral_blowup_of_nonempty_compl_support hU.to_subtype
+    have : IsIntegral I.blowup := I.isIntegral_blowup fun h ↦ by simp [h] at hU
     have : IsModification I.blowupToBase := I.isModification_blowupToBase_of_closedPoint hp hI
     rw [removedBaseIdeal_snoc hS J p hp hI]
     exact TauCeti.isEffectiveCartier_mul (ih.comap_of_isDominant _)
@@ -221,10 +221,10 @@ private theorem picardHom_removedBaseIdeal (hT : IsClosedPointTower X T)
     have : Nontrivial W := g.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero
     have hU : (I.support.compl : Set W).Nonempty :=
       hI ▸ W.nonempty_compl_support_ker_fromSpecResidueField hp
-    have : IsIntegral I.blowup := I.isIntegral_blowup_of_nonempty_compl_support hU.to_subtype
+    have : IsIntegral I.blowup := I.isIntegral_blowup fun h ↦ by simp [h] at hU
     have : IsModification I.blowupToBase := I.isModification_blowupToBase_of_closedPoint hp hI
     let hP := hF.comap_of_isDominant I.blowupToBase
-    rw [picardHom_snoc_apply_toMul]
+    rw [picardHom_snoc_toMul, Function.comp_def]
     simp only [baseMultiplicities_snoc_castSucc]
     rw [ih, baseMultiplicities_snoc_last hS J p hp hI, blowupExceptionalClass_def,
       zpow_neg, zpow_natCast, inv_pow, inv_inv, toBase_snoc, pullback_mul, ← pullback_comp,

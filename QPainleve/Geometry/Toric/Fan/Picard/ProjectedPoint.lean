@@ -64,9 +64,9 @@ private theorem first_base_order_eq_of_common_subdivision
     (j : Fin n) (hj : hT.baseCenter j = pt(b,ρ,c))
     (hfirst : ∀ l < j, hT.baseCenter l ≠ pt(b,ρ,c)) (L : LineBundleClass Y) :
     let : SmoothOfRelativeDimension 2 f[Φ] :=
-      rankTwo(b) ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec F hΦ
+      rankTwo(b) ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec F
     let : SmoothOfRelativeDimension 2 f[Ψ] :=
-      rankTwo(b) ▸ Ψ.smoothOfRelativeDimension_finiteFanSchemeToSpec F hΨ
+      rankTwo(b) ▸ hΨ.smoothOfRelativeDimension_finiteFanSchemeToSpec F
     let : IsNoetherian X[Φ] := isNoetherian_of_finiteType f[Φ]
     let : IsNoetherian X[Ψ] := isNoetherian_of_finiteType f[Ψ]
     let a := (T.picardMarking hT f[Φ]).symm (Additive.ofMul L)
@@ -123,9 +123,9 @@ theorem base_order_eq_of_common_subdivision (hT : IsClosedPointTower X[Φ] T)
     (j : Fin n) (hj : hT.baseCenter j = pt(b,ρ,c))
     (hfirst : ∀ l < j, hT.baseCenter l ≠ pt(b,ρ,c)) (L : LineBundleClass Y) :
     let : SmoothOfRelativeDimension 2 f[Φ] :=
-      rankTwo(b) ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec F hΦ
+      rankTwo(b) ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec F
     let : SmoothOfRelativeDimension 2 f[Ψ] :=
-      rankTwo(b) ▸ Ψ.smoothOfRelativeDimension_finiteFanSchemeToSpec F hΨ
+      rankTwo(b) ▸ hΨ.smoothOfRelativeDimension_finiteFanSchemeToSpec F
     let : IsNoetherian X[Φ] := isNoetherian_of_finiteType f[Φ]
     let : IsNoetherian X[Ψ] := isNoetherian_of_finiteType f[Ψ]
     let a := (T.picardMarking hT f[Φ]).symm (Additive.ofMul L)
@@ -166,9 +166,9 @@ theorem base_order_eq_zero_or_exists_of_common_subdivision (hT : IsClosedPointTo
     (j : Fin m) (hj : hU.baseCenter j = pt(b,τ,c))
     (hfirst : ∀ l < j, hU.baseCenter l ≠ pt(b,τ,c)) (L : LineBundleClass Y) :
     let : SmoothOfRelativeDimension 2 f[Φ] :=
-      rankTwo(b) ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec F hΦ
+      rankTwo(b) ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec F
     let : SmoothOfRelativeDimension 2 f[Ψ] :=
-      rankTwo(b) ▸ Ψ.smoothOfRelativeDimension_finiteFanSchemeToSpec F hΨ
+      rankTwo(b) ▸ hΨ.smoothOfRelativeDimension_finiteFanSchemeToSpec F
     let : IsNoetherian X[Φ] := isNoetherian_of_finiteType f[Φ]
     let : IsNoetherian X[Ψ] := isNoetherian_of_finiteType f[Ψ]
     let a := (T.picardMarking hT f[Φ]).symm (Additive.ofMul L)

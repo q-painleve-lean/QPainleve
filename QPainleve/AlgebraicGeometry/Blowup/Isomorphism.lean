@@ -47,6 +47,6 @@ theorem comap_blowupIso_hom (J : Y.IdealSheafData) (e : X ≅ Y) {I : X.IdealShe
     (h : J.comap e.hom = I) :
     (J.comap J.blowupToBase).comap (blowupIso e h.symm).hom = I.comap I.blowupToBase := by
   subst I
-  simpa only [blowupIso_hom_comap] using J.comap_comap_blowupMap e.hom
+  simpa only [blowupIso_hom_comap] using J.comap_comap_blowupMap e.hom J
 
 end AlgebraicGeometry.Scheme.IdealSheafData

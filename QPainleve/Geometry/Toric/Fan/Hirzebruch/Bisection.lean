@@ -53,8 +53,8 @@ local notation "S" => Spec (CommRingCat.of K)
 local notation "C" => Fan.hirzebruchPicardBasis K b e hΦ r hr
 local notation "P" p:arg =>
   Additive.ofMul
-    (@primeDivisorClass X _ _ (Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := K) hΦ) p)
-local notation "S₀" => Φ.rayBoundaryChartPoint (R := K) hΦ (r 0)
+    (@primeDivisorClass X _ _ (hΦ.uniqueFactorizationMonoid_stalk K) p)
+local notation "S₀" => Φ.rayGenericPoint K (r 0)
 local notation "I[" p "]" => vanishingIdeal (Closeds.mk (closure {(p : X)}) isClosed_closure)
 local notation "q" => Fan.characterRuling K Φ (LinearMap.toAddMonoidHom (Basis.coord b 1))
   (nonneg_or_nonpos_hirzebruch_ruling_character b e r hr)
@@ -64,7 +64,7 @@ variable [((Φ.finiteFanScheme K)).IsProjectiveOver K]
 
 variable {D : (Φ.finiteFanScheme K).IdealSheafData} [AlgebraicGeometry.IsReduced (subscheme D)]
   (hD : D.IsEffectiveCartier) (hK : LineBundleClass.mk hD.toInvertibleSheaf =
-    LineBundleClass.mk (QPainleve.canonicalBundle K (Φ.finiteFanScheme K) 2))
+    LineBundleClass.mk (Scheme.canonicalBundle K (Φ.finiteFanScheme K) 2))
 
 local notation "p[" j "]" => boundaryPrimeEmbedding D j
 local notation "a[" j "]" => Basis.repr (C) (P p[j]) 0
@@ -161,7 +161,7 @@ omit [IsAlgClosed K] in
 private theorem disjoint_hirzebruch_bisection_section {s : D.boundaryPrimes} (hs : d[s] = 2)
     (ha : a[s] = 2 * e) :
     Disjoint (closure {(s : X)}) (closure {(S₀ : X)}) := by
-  let := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := K) hΦ
+  let := hΦ.uniqueFactorizationMonoid_stalk K
   have hne : p[s] ≠ S₀ := by
     intro h
     rw [h, (hirzebruch_section_coordinates K b e hΦ r hr).2] at hs
@@ -187,7 +187,7 @@ theorem exists_fiber_of_hirzebruch_one_anticanonical_bisection (he : e = 1)
       y ≫ (projectiveLine K ↘ S) = 𝟙 S ∧
       I[p[t]] = y.ker.comap q ∧ D = I[p[s]] * (y.ker.comap q) := by
   classical
-  let := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := K) hΦ
+  let := hΦ.uniqueFactorizationMonoid_stalk K
   obtain ⟨hall, ha⟩ := hirzebruch_one_bisection_coordinates K b e hΦ hc r hr hD hK he s t hs hst
   have ht :=
     hirzebruch_boundary_prime_degree_eq_zero_of_bisection K b e hΦ hc r hr hD hK hs hst.symm
@@ -223,7 +223,7 @@ local notation "𝒜" => MvPolynomial.homogeneousSubmodule (Fin 3) K
 local notation "Plane" => Proj 𝒜
 local notation "J[" p "]" => Scheme.IdealSheafData.vanishingIdeal
   (Closeds.mk (closure {(p : Plane)}) isClosed_closure)
-local notation "E" => Φ.rayDivisorIdeal K hΦ (r 0)
+local notation "E" => Φ.rayIdealSheaf K (r 0)
 local instance : SmoothOfRelativeDimension 2 (Plane ↘ S) :=
   smoothOfRelativeDimension_toSpecCoeff K 2
 
@@ -242,7 +242,7 @@ theorem exists_plane_internalBlowdown_of_hirzebruch_one_anticanonical_bisection
       IsClosed ({p} : Set Plane) ∧ f ≫ (Plane ↘ S) = (X ↘ S) ∧ (J[p]).comap f = E ∧
       ∃ hA : A.IsEffectiveCartier,
         LineBundleClass.mk hA.toInvertibleSheaf =
-          LineBundleClass.mk (QPainleve.canonicalBundle K Plane 2) ∧
+          LineBundleClass.mk (Scheme.canonicalBundle K Plane 2) ∧
         AtWorstNodalOfRelativeDimensionOne (A.subschemeι ≫ Plane ↘ S) ∧
         A.stalkOrder p = 1 ∧ A.comap f = D * E ∧
         ((J[p]).comap A.subschemeι).IsEffectiveCartier ∧
@@ -284,7 +284,7 @@ theorem exists_plane_internalBlowdown_of_hirzebruch_one_anticanonical_bisection
     intro hsub
     apply hirzebruch_section_notMem_boundary_support_of_bisection K b e hΦ hc r hr hD hK hs
     apply hsub
-    rw [← SetLike.mem_coe, coe_support_rayDivisorIdeal]
+    rw [← SetLike.mem_coe, coe_support_rayIdealSheaf]
     exact subset_closure (Set.mem_singleton _)
   obtain ⟨hA, hcan, hnode, hm, htotal, hcenter, hsmooth, u, hu⟩ :=
     hD.internalBlowdown_of_anticanonical_of_blowupIso K hp f a.symm

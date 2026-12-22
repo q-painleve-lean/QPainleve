@@ -41,25 +41,24 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   (hm : ∀ j, m j (s j).primitiveGenerator = 0) (hprim : ∀ j, Function.Surjective (m j))
   (c : Fin n → Fˣ)
   (J : Fin n →
-    {I : (Φ.toricBoundaryIdeal F inferInstance).subscheme.IdealSheafData // I.IsEffectiveCartier})
+    {I : (Φ.boundaryIdealSheaf F).subscheme.IdealSheafData // I.IsEffectiveCartier})
   (hJ : ∀ j, (J j).val = ((s j).binomialCenterOnBoundary F hdim (hm j) (hprim j) (c j)).ker)
   {X Y : Scheme} [X.Over (Spec (.of F))] [X.IsProjectiveOver F]
   [SmoothOfRelativeDimension 2 (X ↘ Spec (.of F))]
   {D : X.IdealSheafData} {d : ℕ} {T : TauCeti.AlgebraicGeometry.BlowupTower X d Y}
   (hT : IsNodalBoundaryTower D (X ↘ Spec (.of F)) (𝟙 X) T)
-  (e : Y ≅ (alongBoundary (Φ.toricBoundaryIdeal F inferInstance).subschemeι J).1)
+  (e : Y ≅ (alongBoundary (Φ.boundaryIdealSheaf F).subschemeι J).1)
   (he : e.inv ≫ T.toBase ≫ (X ↘ Spec (.of F)) =
-    (alongBoundary (Φ.toricBoundaryIdeal F inferInstance).subschemeι J).2.toTower.toBase ≫
+    (alongBoundary (Φ.boundaryIdealSheaf F).subschemeι J).2.toTower.toBase ≫
       ((Φ.finiteFanScheme F) ↘ Spec (.of F)))
   (hD : ((D.comap T.toBase).comap e.inv).support =
-    (alongBoundary (Φ.toricBoundaryIdeal F inferInstance).subschemeι J).2.boundaryι.ker.support)
+    (alongBoundary (Φ.boundaryIdealSheaf F).subschemeι J).2.boundaryι.ker.support)
 
 local notation "Pic(" S ")" => Additive (LineBundleClass S)
 local notation "A" => Chow.intersectionBilinForm F X
 local notation "fX" => (X ↘ Spec (CommRingCat.of F))
 
 variable (hc : Φ.IsComplete) [rational : Scheme.IsRationalOver (X ↘ Spec (.of F))]
-
 
 local notation "M" =>
   Scheme.Opens.primeDivisorSpanCompl (Closeds.compl (Scheme.IdealSheafData.support D))
@@ -76,7 +75,7 @@ variable {k : ℕ} [NeZero k] (C : ZMod k → Pic(X))
       (if l = j + 1 then 1 else 0) + (if l = j - 1 then 1 else 0))
 
 local notation "δ" => ∑ j, C j
-local notation "KX" => LineBundleClass.mk (QPainleve.canonicalBundle F X 2)
+local notation "KX" => LineBundleClass.mk (Scheme.canonicalBundle F X 2)
 
 include hGram in
 private theorem finrank_picard_eq_ten_of_anticanonical_cycle (hcan : δ = -Additive.ofMul KX) :

@@ -49,7 +49,7 @@ local notation "m" => (fun j ↦ LinearMap.toAddMonoidHom
 local notation "hm" => (fun j ↦ b.detDualEquiv_self (Ray.primitiveGenerator (s j)))
 local notation "hprim" => (fun j ↦ Ray.surjective_detCharacter (s j) b)
 local notation "Model" =>
-  (Σ Y, WithBoundary (subschemeι (Φ.toricBoundaryIdeal k inferInstance)) n Y)
+  (Σ Y, WithBoundary (subschemeι (Φ.boundaryIdealSheaf k)) n Y)
 local notation "model" c => internalBlowupTower k b s c
 local notation "U" c => WithBoundary.toTower (Sigma.snd (model c))
 local notation "hU" c => isClosedPointTower_internalBlowupTower k b s c
@@ -95,7 +95,7 @@ theorem markedExceptionalSpan_eq_span_compl_survivingRays :
     let : IsNormalScheme X := (X ↘ S).isNormalScheme_of_smoothOfRelativeDimension_two
     let : SmoothOfRelativeDimension 2 fZ :=
       (Φ.finiteFanScheme_over k).symm ▸
-        (d₂ ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k hΦ)
+        (d₂ ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k)
     let : IsModification p := isModification_orderedContraction k hΦ b s c hT e
     markedExceptionalSpan k (hU c) T e =
       Submodule.span ℤ ((fun ρ ↦ cl ρ) ''
@@ -105,7 +105,7 @@ theorem markedExceptionalSpan_eq_span_compl_survivingRays :
     (D.comap (f.hom ≫ T.toBase)).support = M.2.boundaryι.ker.support →
     markedExceptionalSpan k hM T f =
       Submodule.span ℤ ((fun ρ ↦ cl ρ) '' {ρ |
-        Disjoint ((M.2.toTower.strictTransform (Φ.rayDivisorIdeal k hΦ ρ)).support : Set M.1)
+        Disjoint ((M.2.toTower.strictTransform (Φ.rayIdealSheaf k ρ)).support : Set M.1)
           ((f.hom ≫ T.toBase) ⁻¹ᵁ T.toBase.isoLocus)})
   have hspan : Span (model c) := by
     rw [internalBlowupTower_eq_alongBoundary]
@@ -132,8 +132,8 @@ theorem markedExceptionalSpan_eq_span_compl_survivingRays :
         («U» := (p).isoLocus) Set.Subset.rfl).mapsTo hyiso
       exact ⟨⟨_, hx.1⟩, (contractedBoundaryRayEmbedding_eq_iff k hΦ b s c p hD _ ρ).mpr rfl⟩
   rw [Set.mem_compl_iff, hor, Scheme.Hom.isoLocus_comp_of_isIso e.hom T.toBase, Set.mem_ofPred_eq]
-  let j := ρ.boundaryComponentι k hΦ ≫ (model c).2.boundaryι
-  rw [← ker_boundaryComponentι_internalBlowupTower k b s c hΦ,
+  let j := ρ.rayDivisorToBoundary k ≫ (model c).2.boundaryι
+  rw [← ker_rayDivisorToBoundary_internalBlowupTower k b s c,
     j.support_ker,
     j.isClosedEmbedding.isClosed_range.closure_eq,
     range_rayComponent_internalBlowupBoundaryPrimeEquiv k hΦ b s c, Set.disjoint_left]
@@ -156,9 +156,9 @@ theorem contractedPicardMarking_symm_boundaryPrime (x : D.boundaryPrimes) :
     let : IsNormalScheme X := (X ↘ S).isNormalScheme_of_smoothOfRelativeDimension_two
     let : SmoothOfRelativeDimension 2 fZ :=
       (Φ.finiteFanScheme_over k).symm ▸
-        (d₂ ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k hΦ)
+        (d₂ ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k)
     let : IsNoetherian Z := isNoetherian_of_finiteType fZ
-    let := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := k) hΦ
+    let := hΦ.uniqueFactorizationMonoid_stalk k
     let := (X ↘ S).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
     let : IsModification p := isModification_orderedContraction k hΦ b s c hT e
     let P := markedExceptionalSpan k (hU c) T e
@@ -179,7 +179,7 @@ theorem contractedPicardMarking_symm_boundaryPrime (x : D.boundaryPrimes) :
   have hsub : a.val - cl (ρₓ x) ∈ P := by
     apply (SetLike.ext_iff.mp (markedExceptionalSpan_eq_comap_primeDivisorSpanCompl k
       hT.isClosedPointTower (hU c) e) _).mpr
-    rw [Submodule.mem_comap, map_sub,
+    rw [Submodule.mem_comap, AddMonoidHom.coe_toIntLinearMap, map_sub,
       picardHom_markedBoundaryMap_single_eq_primeDivisorClass k hΦ b s c]
     have hpull : (U c).picardHom a.val =
         Additive.ofMul (pullback p (primeDivisorClass (prime(x)))) := by
@@ -197,7 +197,6 @@ theorem contractedPicardMarking_symm_boundaryPrime (x : D.boundaryPrimes) :
       exact (p).mem_isoLocus_of_coheight_eq_one (mem_boundaryPrimes.mp x.property).2
   have hzero := Submodule.projectionOnto_apply_of_mem_right hP hsub
   simpa only [map_sub, Submodule.projectionOnto_apply_left, sub_eq_zero] using hzero
-
 
 variable {X' Y' : Scheme} [X'.Over (Spec (.of k))] [X'.IsProjectiveOver k] [IsIntegral X']
   [SmoothOfRelativeDimension 2 (X' ↘ Spec (.of k))]
@@ -235,7 +234,7 @@ theorem exists_picardIsometry_of_same_survivingRays :
   intro _ _ _ _ _ _ _ _ hR
   let : SmoothOfRelativeDimension 2 fZ :=
     (Φ.finiteFanScheme_over k).symm ▸
-        (d₂ ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k hΦ)
+        (d₂ ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k)
   let : IsNoetherian Z := isNoetherian_of_finiteType fZ
   let P := markedExceptionalSpan k (hU c) T e
   let P' := markedExceptionalSpan k (hU c') T' e'
@@ -269,7 +268,6 @@ theorem exists_picardIsometry_of_same_survivingRays :
   apply congrArg ν
   rw [contractedPicardMarking_symm_boundaryPrime k hΦ b s c hT e he hD x,
     contractedPicardMarking_symm_boundaryPrime k hΦ b s c' hT' e' he' hD' y, hproj, hxy]
-
 
 local notation "δ(" h ")" => ((LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹)
 local notation "χ(" X ")" => Chow.classIntersectionNumber k X

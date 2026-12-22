@@ -66,7 +66,7 @@ theorem ker_blowupMap_ker_blowupMap (I D : X.IdealSheafData) (J : I.blowup.Ideal
         compl_support_comap, compl_support_comap]
       simp only [← comap_comp, c, U, V, p]
     _ = ((((D.comap I.blowupToBase).comap U.ι).comap (w ≫ p ∣_ U)).map v).map V.ι := by
-      rw [comap_map_of_isPullback_of_isOpenImmersion _ hpb]
+      rw [comap_map_of_isPullback_of_flat _ _ hpb]
     _ = ((D.comap (p ≫ I.blowupToBase)).comap W.ι).map W.ι := by
       rw [← map_comp, hv, ← comap_comp, hc]
       simp only [← comap_comp, Category.assoc]

@@ -31,9 +31,9 @@ universe u
 
 variable (k : Type u) [Field k] {N V : Type u}
   [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
-  {i : N →+ V} {Φ : Fan i} [hΦ : Nonempty Φ.cones]
+  {i : N →+ V} {Φ : Fan i}
 
-local notation "D₀" => Φ.toricBoundaryIdeal k hΦ
+local notation "D₀" => Φ.boundaryIdealSheaf k
 local notation "base" => Φ.finiteFanSchemeToSpec k
 
 private theorem not_isNodeAt_mem_support_internalCenter (b : Module.Basis (Fin 2) ℤ N)
@@ -89,7 +89,6 @@ theorem exists_isPullback_nodalBoundaryTower_internalBlowupTower
       IsNodalBoundaryTower U.2.boundaryι.ker (U.2.toTower.toBase ≫ base) (𝟙 U.1) R ∧
       IsPullback g R.toBase T.toBase U.2.toTower.toBase := by
   have hD : IsReduced (D₀).subscheme := by
-    rw [Fan.toricBoundaryIdeal_def k]
     infer_instance
   have hb : IsNodalBoundaryTower (D₀).subschemeι.ker base (𝟙 _) T := by
     simpa only [Scheme.IdealSheafData.ker_subschemeι] using hT

@@ -14,10 +14,8 @@ import Mathlib.Logic.Equiv.Fin.Basic
 import Mathlib.Logic.Equiv.Option
 import QPainleve.AlgebraicGeometry.Curves.Node.Conductor.Lift
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
-import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
 import TauCeti.AlgebraicGeometry.IrreducibleOfConnectedDomainStalk
-import TauCeti.AlgebraicGeometry.Morphisms.Proper
 import TauCeti.Topology.Sober
 
 /-!
@@ -126,8 +124,7 @@ local notation "exc" => hD.exceptionalNormalizationComponent (k := k) hc
 
 section
 
-variable [QuasiCompact (X ↘ Spec (.of k))]
-
+omit [IsIntegral X] in
 include hp hc hCOver hBOver in
 private theorem generic_mem_range_strictNormalization {v : irreducibleComponents N[B]}
     (hv : v ≠ (exc)) : (genericPoints.ofComponent v : N[B]) ∈ Set.range (s) := by
@@ -163,6 +160,7 @@ private theorem generic_mem_range_strictNormalization {v : irreducibleComponents
   have hL := (B).blowupComponentGeneric_mem_isoLocus (k := k) v
   exact ⟨x, (ν[B]).injOn_preimage_isoLocus (by rwa [Set.mem_preimage, hν]) hL hν⟩
 
+omit [IsIntegral X] in
 include hD hc hp hCOver hBOver in
 /-- The image of the original normalization consists of the strict components
 of the normalized reduced total boundary. -/
@@ -237,14 +235,13 @@ private theorem strictBranch_mem_range (q : (C).branchScheme k) :
 
 section
 
-variable [QuasiCompact (X ↘ Spec (.of k))]
-
 include hD hp hc hCOver hBOver in
 private theorem exceptionalBranch_mem_range (q : centerBranch) :
     ((excBranch) q).val ∈ Set.range b[B] := by
   rw [(B).range_branchSchemeToBlowup]
   exact ((excBranch) q).property.2
 
+omit [IsIntegral X] in
 include hD hp hc hCOver hBOver in
 private theorem exists_lift_with_exceptional_value (q : centerBranch) :
     ∃ g : N[B] ⟶ N[C], g ≫ ν[C] = ν[B] ≫ (β) ∧
@@ -320,8 +317,7 @@ private theorem image_point_mem_normalizationComponent
     (isClosed_of_mem_irreducibleComponents _ (irreducibleComponentOf _).property)
     (mem_irreducibleComponentOf _)
 
-variable [QuasiCompact (X ↘ Spec (.of k))] in
-omit [IsAlgClosed k] in
+omit [IsAlgClosed k] [IsIntegral X] in
 include hD hc hp hCOver hBOver in
 private theorem strictComponent_bijective {g : N[B] ⟶ N[C]}
     (hg : g ≫ ν[C] = ν[B] ≫ (β)) :
@@ -364,8 +360,6 @@ variable (D)
 
 section
 
-variable [QuasiCompact (X ↘ Spec (.of k))]
-
 include hc hp hCOver hBOver in
 /-- Every old normalized component corresponds to a unique strict normalized component
 of the reduced total boundary. The only additional component is exceptional. -/
@@ -375,6 +369,7 @@ def strictNormalizationComponentEquiv :
   let h := (β).exists_nodal_normalization_lift (k := k)
   exact Equiv.ofBijective _ (strictComponent_bijective hc hp hCOver hBOver hD h.choose_spec.w.symm)
 
+omit [IsIntegral X] in
 include hc hp hCOver hBOver in
 /-- The old normalized component maps into its strict counterpart under the strict lift. -/
 theorem normalizationToNodalBlowup_mem_strictNormalizationComponentEquiv
@@ -397,8 +392,6 @@ theorem branchSchemeToBlowup_strictNormalizationBranch (q : (C).branchScheme k) 
   Equiv.apply_ofInjective_symm _ _
 
 section
-
-variable [QuasiCompact (X ↘ Spec (.of k))]
 
 /-- The exceptional-side branch at the attachment labelled by an original branch at the center. -/
 def exceptionalSideBranch (q : centerBranch) : (B).branchScheme k :=
@@ -439,8 +432,6 @@ private theorem strictNormalizationBranch_injective : Function.Injective (strBra
   simpa only [branchSchemeToBlowup_strictNormalizationBranch] using congrArg (b[B]) heq
 
 section
-
-variable [QuasiCompact (X ↘ Spec (.of k))]
 
 private theorem exceptionalSideBranch_injective : Function.Injective (newBranch) := by
   intro q q' heq
@@ -598,8 +589,6 @@ private theorem numberedStrictNode_one_ne (a : ZMod n) :
   have ha := (oldNode).injective ((J[C]).subschemeι.injective he)
   subst a
   exact D.numberedStrictNode_center_ne hc hp hCOver hBOver hD A i hi h
-
-variable [QuasiCompact (X ↘ Spec (.of k))]
 
 private theorem mem_range_numberedStrictNode (z : (J[B]).subscheme) :
     ∃ a b, (nodeAt) a b = z := by
@@ -916,6 +905,7 @@ private theorem isOrientedCycleSubdivision_subdivisionNumbering
       simp only [orderedBranch, Option.elim_none, ite_eq_right h10, ite_true]
       exact (hstr ((oldBranch) (i, 1))).trans (hexc ((atCenter) 1)).symm
 
+omit [IsIntegral X] in
 private theorem normalizationToNodalBlowup_genericPoint (v : irreducibleComponents N[C]) :
     (s) (genericPoints.ofComponent v) =
       genericPoints.ofComponent

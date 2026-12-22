@@ -44,7 +44,7 @@ local notation "m" => ENat.toNat (D.stalkOrder p)
 variable (k : Type u) [Field k] [PerfectField k] [IsIntegral X] [IsNoetherian X]
   [X.Over (Spec (.of k))] [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]
 
-local notation "K(" Y ")" => LineBundleClass.mk (QPainleve.canonicalBundle k Y 2)
+local notation "K(" Y ")" => LineBundleClass.mk (Scheme.canonicalBundle k Y 2)
 
 /-- The logarithmic canonical class of a smooth surface with Cartier divisor changes
 under a point blowup by `(1 - m)E` when the new boundary is the strict transform.

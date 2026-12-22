@@ -73,7 +73,7 @@ theorem mutationChartCharacter_eq_zero_iff (side : Bool) :
 private theorem mutationChartCharacter_at_pivot (side : Bool) :
     mutationChartCharacter b (v := v) side v = 0 := by
   cases side <;> simp only [mutationChartCharacter_false, mutationChartCharacter_true,
-    AddMonoidHom.neg_apply, LinearMap.toAddMonoidHom_coe, Module.Basis.detDualEquiv_self, neg_zero]
+    neg_apply, LinearMap.toAddMonoidHom_coe, Module.Basis.detDualEquiv_self, neg_zero]
 
 /-- A cone on either side of the pivot line admits a regular signed pivot character. -/
 theorem exists_mutationChartCharacter_mem_dualSemigroup (σ : Φ.cones)

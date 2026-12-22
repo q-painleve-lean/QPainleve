@@ -16,8 +16,8 @@ import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Dimension
 import QPainleve.AlgebraicGeometry.IdealSheaf.ClosedImmersion
 import QPainleve.AlgebraicGeometry.IntersectionNumber.Ample
 import QPainleve.AlgebraicGeometry.IntersectionNumber.GlobalGeneration
-import QPainleve.AlgebraicGeometry.Morphisms.Finite
 import TauCeti.AlgebraicGeometry.Cohomology.Genus
+import TauCeti.AlgebraicGeometry.Morphisms.LocallyQuasiFinite
 
 /-!
 # The square-one branch of the minimal rational surface classification
@@ -48,7 +48,7 @@ variable {k : Type u} [Field k] [IsAlgClosed k] {X : Scheme.{u}}
 
 local notation "S" => Spec (CommRingCat.of k)
 local notation "B" => Chow.classIntersectionNumber k X
-local notation "K" => LineBundleClass.mk (canonicalBundle k X 2)
+local notation "K" => LineBundleClass.mk (Scheme.canonicalBundle k X 2)
 local notation "cl(" h ")" =>
   LineBundleClass.mk (InvertibleSheaf.dual (IsEffectiveCartier.toInvertibleSheaf h))
 
@@ -80,9 +80,9 @@ private theorem isAmple_of_self_pos_of_integral_members
     rw [hD.mk_idealSheaf_eq_inv, inv_inv, L.toLineBundleClass_zeroDivisor hs]
   have : IsIntegral J.subscheme := hmem J hJ (by rwa [← inv_mk])
   have hcomap : J.comap i = ⊥ := by
-    have hJzero : J = L.zeroIdeal s := L.idealSheaf_zeroDivisor hs
-    rw [hJzero, ← L.zeroIdeal_pullbackSections, hzero]
-    exact zeroIdeal_zero _
+    have hJzero : J = L.zeroIdealSheaf s := L.idealSheaf_zeroDivisor hs
+    rw [hJzero, ← L.zeroIdealSheaf_pullbackSections, hzero]
+    exact zeroIdealSheaf_zero _
   have hle : J.subschemeι.ker ≤ i.ker := by
     rw [J.ker_subschemeι, ← Scheme.IdealSheafData.map_bot, le_map_iff_comap_le, hcomap]
   let j := IsClosedImmersion.lift J.subschemeι i hle
@@ -91,14 +91,14 @@ private theorem isAmple_of_self_pos_of_integral_members
   have : IsClosedImmersion j := IsClosedImmersion.of_comp j J.subschemeι
   have hdim := Scheme.IsCurveOver.topologicalKrullDim_eq_one k (X := C)
   have hJdim := hJ.topologicalKrullDim_subscheme_le (d := 1) (by simpa using hX.le)
-  have : IsDominant j := j.isDominant_of_isFinite_of_topologicalKrullDim_le
+  have : IsDominant j := j.isDominant_of_locallyQuasiFinite_of_topologicalKrullDim_le
     (ne_top_of_le_ne_top (by decide : (1 : WithBot ℕ∞) ≠ ⊤) hJdim) (hdim ▸ hJdim)
   have : Surjective j :=
     ⟨Set.range_eq_univ.mp (j.isClosedEmbedding.isClosed_range.dense_iff.mp j.denseRange)⟩
   have : IsIso j := isIso_of_isClosedImmersion_of_surjective j
   have hker : i.ker = J := by rw [← hj, Scheme.Hom.ker_comp_of_isIso, J.ker_subschemeι]
   have hinter := Chow.classIntersectionNumber_eq_intersectionNumber_of_isEffectiveCartier_ker
-    k hX.le i hdim (hker.symm ▸ hJ) (LineBundleClass.mk L)
+    k i hdim (hker.symm ▸ hJ) (LineBundleClass.mk L)
   rw [mk_toInvertibleSheaf_congr _ hJ hker, hclass] at hinter
   omega
 

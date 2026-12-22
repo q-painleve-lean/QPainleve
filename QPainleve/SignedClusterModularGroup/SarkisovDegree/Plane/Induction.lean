@@ -189,7 +189,7 @@ theorem exists_sarkisov_path_or_decrease_of_logarithmic_plane
     have hRank := (finrank_eq_card_basis b).trans (Fintype.card_fin 2)
     let : SmoothOfRelativeDimension 2 over((Fan.finiteFanScheme k₀ (plane[b,hi]))) := by
       simpa only [hRank, Fan.finiteFanScheme_over k₀] using
-        (plane[b,hi]).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hreg
+        hreg.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
     simp only [comap_comp, ramificationIdealSheaf_comp k₀ T.toBase (planeIso[b,hi]).inv 2,
       ramificationIdealSheaf_eq_top_of_isOpenImmersion, comap_top, mul_top,
       ← hT.ramificationIdealSheafToBase_def k₀] at haPole

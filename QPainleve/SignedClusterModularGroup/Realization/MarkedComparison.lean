@@ -52,8 +52,8 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {B₁ : LinearMap.BilinForm ℤ L₁}
   {b : Module.Basis (Fin 2) ℤ N} {s : Fin r → Φ.Ray} {hΦ : Φ.IsRegular}
 
-local notation "Dtor[" Φ "," h₀ "]" =>
-  Scheme.IdealSheafData.subscheme (Fan.toricBoundaryIdeal k Φ h₀)
+local notation "Dtor[" Φ "]" =>
+  Scheme.IdealSheafData.subscheme (Fan.boundaryIdealSheaf Φ k)
 local notation "center" c:arg => (fun j : Fin r ↦ c (ofAdd (Pi.single j 1)))
 local notation "Model[" b "," s "," c "]" => Fan.internalBlowupTower k b s (center c)
 local notation "prime[" b "," s "," hΦ "," c "]" =>
@@ -61,8 +61,8 @@ local notation "prime[" b "," s "," hΦ "," c "]" =>
 local notation "Pic[" Φ "," r "]" =>
   (Additive (LineBundleClass (Fan.finiteFanScheme k Φ)) × (Fin r → ℤ))
 
-variable [PrestableFamily ((Φ.toricBoundaryIdeal k h₀).subscheme ↘ Spec (.of k))]
-  {γ : Type*} {a : γ → ((Φ.toricBoundaryIdeal k h₀).subscheme ↘ Spec (.of k)).smoothLocus}
+variable [PrestableFamily ((Φ.boundaryIdealSheaf k).subscheme ↘ Spec (.of k))]
+  {γ : Type*} {a : γ → ((Φ.boundaryIdealSheaf k).subscheme ↘ Spec (.of k)).smoothLocus}
   {T : NodalCycleNumbering a m} {origin : ZMod m}
   {ι : L₁ →ₗ[ℤ] Additive (LineBundleClass (Φ.finiteFanScheme k)) × (Fin r → ℤ)}
   {c d : Multiplicative (Fin r → ℤ) →* kˣ}
@@ -86,8 +86,8 @@ theorem isOrientedCycleSubdivision_comp_boundaryImage :
 
 variable (u : ZMod m ≃ Φ.Ray)
   (hvertices : ∀ j,
-    (Φ.toricBoundaryIdeal k h₀).subscheme.dualGraphVertexEquiv a (T.vertex j) =
-    Φ.boundaryNormalizationComponentEquiv k hΦ (u j))
+    (Φ.boundaryIdealSheaf k).subscheme.dualGraphVertexEquiv a (T.vertex j) =
+    Φ.boundaryNormalizationComponentEquiv k (u j))
 
 include p hvertices in
 private theorem projection_prime_origin :
@@ -102,8 +102,8 @@ private theorem projection_prime_origin :
 variable [(Φ.finiteFanScheme k).IsProjectiveOver k] [B₁.IsPerfPair]
   (hdet : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1)
   (hnodes : ∀ j, ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ ∧
-    (Φ.toricBoundaryIdeal k h₀).subschemeι
-      ((Φ.toricBoundaryIdeal k h₀).subscheme.dualGraphEdgeEquiv a (T.edge j)).val =
+    (Φ.boundaryIdealSheaf k).subschemeι
+      ((Φ.boundaryIdealSheaf k).subscheme.dualGraphEdgeEquiv a (T.edge j)).val =
       (Φ.distinguishedSection (R := k) σ) (IsLocalRing.closedPoint k))
 
 include hvertices hdet hnodes in
@@ -214,12 +214,12 @@ theorem GeometricRealization.xMap_eq_of_marked_actions_eq
           (QPainleve.CharacterTorus.evaluationAtCenter k v t.left (Over.w t)).toRationalMap)
     (hc : Φ.IsComplete) (u : ZMod m ≃ Φ.Ray)
     (hvertices : ∀ j,
-    (Φ.toricBoundaryIdeal k h₀).subscheme.dualGraphVertexEquiv a (T.vertex j) =
-      Φ.boundaryNormalizationComponentEquiv k hΦ (u j))
+    (Φ.boundaryIdealSheaf k).subscheme.dualGraphVertexEquiv a (T.vertex j) =
+      Φ.boundaryNormalizationComponentEquiv k (u j))
     (hdet : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1)
     (hnodes : ∀ j, ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ ∧
-      (Φ.toricBoundaryIdeal k h₀).subschemeι
-      ((Φ.toricBoundaryIdeal k h₀).subscheme.dualGraphEdgeEquiv a (T.edge j)).val =
+      (Φ.boundaryIdealSheaf k).subschemeι
+      ((Φ.boundaryIdealSheaf k).subscheme.dualGraphEdgeEquiv a (T.edge j)).val =
         (Φ.distinguishedSection (R := k) σ) (IsLocalRing.closedPoint k))
     (centers : Point T₁ → (Multiplicative (Fin r → ℤ) →* kˣ)) (survives : Set Φ.Ray)
     (hC : GeometricRealization.HasNodalToricTargetModels (T₀ := (Torus[A]).X) (T₁ := T₁)
@@ -270,8 +270,8 @@ local notation "src[" C "," x "]" =>
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {Φ : Fan i} [hΦ₀ : Nonempty Φ.cones] {m : ℕ} [NeZero m]
   {b : Module.Basis (Fin 2) ℤ N} {s : Fin l → Φ.Ray} {hΦ : Φ.IsRegular}
-  [PrestableFamily ((Φ.toricBoundaryIdeal k hΦ₀).subscheme ↘ Spec (.of k))]
-  {γ : Type*} {a : γ → ((Φ.toricBoundaryIdeal k hΦ₀).subscheme ↘ Spec (.of k)).smoothLocus}
+  [PrestableFamily ((Φ.boundaryIdealSheaf k).subscheme ↘ Spec (.of k))]
+  {γ : Type*} {a : γ → ((Φ.boundaryIdealSheaf k).subscheme ↘ Spec (.of k)).smoothLocus}
   {τ : NodalCycleNumbering a m} {origin : ZMod m}
   {ι : L →ₗ[ℤ] Additive (LineBundleClass (Φ.finiteFanScheme k)) × (Fin l → ℤ)}
   {P : Point (Over.mk (structureMap k (Fin l → ℤ))) →
@@ -355,12 +355,12 @@ theorem xMap_eq_of_marked_actions_on_center_domains
     (R : GeometricRealization P P C F) (R' : GeometricRealization P P C' G)
     [(Φ.finiteFanScheme k).IsProjectiveOver k] [B.IsPerfPair]
     (hcΦ : Φ.IsComplete) (u : ZMod m ≃ Φ.Ray)
-    (hvertices : ∀ j, (Φ.toricBoundaryIdeal k hΦ₀).subscheme.dualGraphVertexEquiv a (τ.vertex j) =
-      Φ.boundaryNormalizationComponentEquiv k hΦ (u j))
+    (hvertices : ∀ j, (Φ.boundaryIdealSheaf k).subscheme.dualGraphVertexEquiv a (τ.vertex j) =
+      Φ.boundaryNormalizationComponentEquiv k (u j))
     (hdet : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1)
     (hnodes : ∀ j, ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ ∧
-      (Φ.toricBoundaryIdeal k hΦ₀).subschemeι
-        ((Φ.toricBoundaryIdeal k hΦ₀).subscheme.dualGraphEdgeEquiv a (τ.edge j)).val =
+      (Φ.boundaryIdealSheaf k).subschemeι
+        ((Φ.boundaryIdealSheaf k).subscheme.dualGraphEdgeEquiv a (τ.edge j)).val =
         (Φ.distinguishedSection (R := k) σ) (IsLocalRing.closedPoint k))
     (pSource : ∀ x : CenterPoint (U := T) (V := T) C, fiberAt (src[C,x]))
     (survives : Set Φ.Ray)

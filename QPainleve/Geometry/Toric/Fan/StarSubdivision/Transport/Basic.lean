@@ -42,11 +42,11 @@ theorem exists_toric_subdivision_of_nodal_boundary_tower_of_iso
     {s : X ⟶ S} {n : ℕ} {T : BlowupTower X n Y}
     (hT : IsNodalBoundaryTower D s (𝟙 X) T)
     (q : Φ.finiteFanScheme k ≅ X) (hq : q.hom ≫ s = Φ.finiteFanSchemeToSpec k)
-    (hD : (D.comap q.hom).support = (Φ.toricBoundaryIdeal k hc.nonempty_cones).support) :
-    ∃ (Ψ : Fan i) (_ : Ψ.IsRegular) (hΨ : Ψ.IsComplete) (H : Ψ.IsSubdivision Φ)
+    (hD : (D.comap q.hom).support = (Φ.boundaryIdealSheaf k).support) :
+    ∃ (Ψ : Fan i) (_ : Ψ.IsRegular) (_ : Ψ.IsComplete) (H : Ψ.IsSubdivision Φ)
       (r : Ψ.finiteFanScheme k ≅ Y),
       r.hom ≫ T.toBase = H.toFanHom.finiteFanSchemeHom k ≫ q.hom ∧
-      ((D.comap T.toBase).radical).comap r.hom = Ψ.toricBoundaryIdeal k hΨ.nonempty_cones := by
+      ((D.comap T.toBase).radical).comap r.hom = Ψ.boundaryIdealSheaf k := by
   let P := T.transport q.symm
   obtain ⟨Ψ, hreg, H, t, ht, -⟩ :=
     exists_toric_subdivision_of_nodal_boundary_tower k hΦ hc hN (hT.transport q hq hD)
@@ -58,6 +58,6 @@ theorem exists_toric_subdivision_of_nodal_boundary_tower_of_iso
   refine ⟨Ψ, hreg, H.isComplete_iff.mpr hc, H, r, hr, ?_⟩
   rw [← radical_comap_of_isOpenImmersion, ← comap_comp, hr, comap_comp,
     radical_comap_eq_of_support_eq _ hD]
-  exact H.radical_comap_toricBoundaryIdeal k _ _
+  exact H.radical_comap_boundaryIdealSheaf k
 
 end TauCeti.Toric.Fan

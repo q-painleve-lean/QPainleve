@@ -48,7 +48,7 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 local instance instNonemptyCompositionCones : Nonempty Q.fan.cones := Q.complete.nonempty_cones
 local instance instNeZeroCompositionBoundaryLength : NeZero Q.length := Q.neZero
 local instance instPrestableCompositionToricBoundary :
-    PrestableFamily ((Q.fan.toricBoundaryIdeal k₀ Q.complete.nonempty_cones).subscheme ↘ S) :=
+    PrestableFamily ((Q.fan.boundaryIdealSheaf k₀).subscheme ↘ S) :=
   Q.prestable
 
 local notation "fiber[" M "," c "]" =>

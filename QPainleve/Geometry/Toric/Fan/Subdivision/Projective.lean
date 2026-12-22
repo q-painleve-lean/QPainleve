@@ -8,6 +8,7 @@ module
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 public import QPainleve.Geometry.Toric.BaseChange.Fan.Map
 
+import TauCeti.Geometry.Toric.Algebraic.BaseChange.FieldFibres
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Projective
 import QPainleve.Geometry.Toric.BaseChange.ProjectiveSpace
 import QPainleve.Geometry.Toric.Fan.CommonRefinement
@@ -52,7 +53,7 @@ theorem IsSubdivision.isProjectiveOver_iff (h : Ψ.IsSubdivision Φ)
       have := (smoothOfRelativeDimension_isStableUnderBaseChange.{u} 2).respectsIso
       rw [← MorphismProperty.cancel_left_of_respectsIso (@SmoothOfRelativeDimension 2) e.hom,
         ← Category.assoc, he, H.toFanHom.finiteFanSchemeHom_comp_finiteFanSchemeToSpec k]
-      exact hN ▸ Δ.smoothOfRelativeDimension_finiteFanSchemeToSpec (R := k) hΔ)
+      exact hN ▸ hΔ.smoothOfRelativeDimension_finiteFanSchemeToSpec k)
   let : Y.Over S := ⟨T.toBase ≫ Φ.finiteFanSchemeToSpec k⟩
   let : e.hom.IsOver S := ⟨by
     change e.hom ≫ T.toBase ≫ Φ.finiteFanSchemeToSpec k = Ψ.finiteFanSchemeToSpec k
@@ -63,7 +64,7 @@ theorem IsSubdivision.isProjectiveOver_iff (h : Ψ.IsSubdivision Φ)
     have hY : Y.IsProjectiveOver k := Scheme.IsProjectiveOver.of_isClosedImmersion k e.inv
     exact hT.isProjectiveOver_base hY
   · intro hproj
-    let : Y.IsProjectiveOver k := T.isProjectiveOver k
+    let : Y.IsProjectiveOver k := T.isProjectiveOver k (h := ⟨rfl⟩)
     exact Scheme.IsProjectiveOver.of_isClosedImmersion k e.hom
 
 /-- The scheme of a complete regular rank-two fan is projective over the coefficient field. -/

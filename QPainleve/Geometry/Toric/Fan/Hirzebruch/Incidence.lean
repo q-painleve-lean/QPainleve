@@ -41,7 +41,7 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 
 local notation "X[" Δ "]" => Fan.finiteFanScheme K Δ
 local notation "f[" Δ "]" => Fan.finiteFanSchemeToSpec K Δ
-local notation "D[" h "," r "]" => Fan.rayDivisorIdeal K _ h (r 0)
+local notation "D[" r "]" => Fan.rayIdealSheaf _ K (r 0)
 local notation "H[" b "," a "," h "," r "," hr "]" =>
   Fan.hirzebruchPicardBasis K b a h r hr
 
@@ -58,16 +58,18 @@ local notation "C" => H[b,a,hΦ,r,hr]
 local notation "C'" => H[d,a + 1,hΨ,r',hr']
 local notation "classOf(" h ")" => Additive.ofMul (LineBundleClass.mk (toInvertibleSheaf h))⁻¹
 
+include hΦ in
 private theorem strictTransformCoefficients_section_of_corner
     (σ : Φ.cones) (hσ : (r 0).toCone ≤ σ) (j : Fin (n + 1))
     (hj : hT.baseCenter j = (Φ.distinguishedSection (R := K) σ) (IsLocalRing.closedPoint K))
     (hfirst : ∀ l < j, hT.baseCenter l ≠ hT.baseCenter j)
     [SmoothOfRelativeDimension 2 f[Φ]] [IsNoetherian X[Φ]] :
-    hT.strictTransformCoefficients (D[hΦ,r]) j = -1 := by
+    hT.strictTransformCoefficients (D[r]) j = -1 := by
   rw [hT.strictTransformCoefficients_eq_neg_baseMultiplicities f[Φ]
-    (Φ.isEffectiveCartier_rayDivisorIdeal K hΦ (r 0)),
-    hT.baseMultiplicities_eq_stalkOrder_toNat_of_first (D[hΦ,r]) j hfirst, hj,
-    Φ.stalkOrder_rayBoundaryIdeal_distinguishedPoint K hΦ, ite_eq_left hσ]
+    (Φ.isEffectiveCartier_rayIdealSheaf K hΦ (r 0)),
+    hT.baseMultiplicities_eq_stalkOrder_toNat_of_first (D[r]) j hfirst, hj,
+    Φ.stalkOrder_rayDivisor_distinguishedPoint K hΦ σ (r 0) (IsLocalRing.closedPoint K),
+    ite_eq_left hσ]
   rfl
 
 variable
@@ -85,39 +87,39 @@ variable
         Fin.append (fun _ : Fin 1 ↦ -1 - x j) (x ∘ j.succAbove))).toMul =
         (T.picardHom (source 1, x)).toMul)
 
-include hr hr' hΩ hg hg' hd hσ hj hfirst hmark in
+include hr hr' hg hg' hd hσ hj hfirst hmark in
 /-- The exceptional coefficients of the strict section after a resolved toric
 corner link are obtained by removing the pivot coefficient and inserting zero
 at the reverse corner. The Picard comparison is the section case of the
 coordinate formula in `exists_sarkisov_decrease_of_toric_corner`. The formula
 applies to every retained center, in its original relative order. -/
 theorem strictTransformCoefficients_toric_corner :
-    hU.strictTransformCoefficients (D[hΨ,r']) =
-      Fin.append (0 : Fin 1 → ℤ) (hT.strictTransformCoefficients (D[hΦ,r]) ∘ j.succAbove) := by
+    hU.strictTransformCoefficients (D[r']) =
+      Fin.append (0 : Fin 1 → ℤ) (hT.strictTransformCoefficients (D[r]) ∘ j.succAbove) := by
   have hN : finrank ℤ N = 2 := (finrank_eq_card_basis b).trans (Fintype.card_fin 2)
   let : SmoothOfRelativeDimension 2 f[Φ] := hN ▸
-    Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ
+    hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K
   let : SmoothOfRelativeDimension 2 f[Ψ] := hN ▸
-    Ψ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΨ
+    hΨ.smoothOfRelativeDimension_finiteFanSchemeToSpec K
   let : Smooth f[Φ] := SmoothOfRelativeDimension.smooth 2 f[Φ]
   let : Smooth f[Ψ] := SmoothOfRelativeDimension.smooth 2 f[Ψ]
   let : IsNoetherian X[Φ] := isNoetherian_of_finiteType f[Φ]
   let : IsNoetherian X[Ψ] := isNoetherian_of_finiteType f[Ψ]
-  let x := hT.strictTransformCoefficients (D[hΦ,r])
+  let x := hT.strictTransformCoefficients (D[r])
   have hx : x j = -1 :=
     strictTransformCoefficients_section_of_corner K hT hΦ r σ hσ j hj hfirst
   have hgen : (r 0).primitiveGenerator = (r' 0).primitiveGenerator :=
     (congrFun hr 0).trans (hd.symm.trans (congrFun hr' 0).symm)
-  have hstrict := s.comap_strictTransform_rayBoundaryIdeal K t hΦ hΨ hΩ hN hT hU g e hg hg'
+  have hstrict := s.comap_strictTransform_rayBoundaryIdeal K t hΦ hΨ hN hT hU g e hg hg'
     (r 0) (r' 0) hgen
-  let hD := Φ.isEffectiveCartier_rayDivisorIdeal K hΦ (r 0)
-  let hD' := Ψ.isEffectiveCartier_rayDivisorIdeal K hΨ (r' 0)
+  let hD := Φ.isEffectiveCartier_rayIdealSheaf K hΦ (r 0)
+  let hD' := Ψ.isEffectiveCartier_rayIdealSheaf K hΨ (r' 0)
   have hsrc : C 1 = classOf(hD) := by
     simp only [Fan.hirzebruchPicardBasis_apply_one, Fan.rayChartDivisorToPicard_single, one_smul,
-      primeDivisorClass_def, ← Φ.rayDivisorIdeal_def K hΦ]
+      primeDivisorClass_def, ← Φ.rayIdealSheaf_eq_vanishingIdeal_rayGenericPoint K]
   have htgt : C' 1 = classOf(hD') := by
     simp only [Fan.hirzebruchPicardBasis_apply_one, Fan.rayChartDivisorToPicard_single, one_smul,
-      primeDivisorClass_def, ← Ψ.rayDivisorIdeal_def K hΨ]
+      primeDivisorClass_def, ← Ψ.rayIdealSheaf_eq_vanishingIdeal_rayGenericPoint K]
   have hclass := hmark x
   dsimp only at hclass
   rw [hx, add_neg_cancel, zero_smul, zero_add, sub_self, hsrc, htgt] at hclass
@@ -136,16 +138,16 @@ theorem strictTransformCoefficients_toric_corner :
     (Additive.toMul.injective ((pullbackEquiv e).injective hclass))
   exact (congrArg Prod.snd heq).symm
 
-include hr hr' hΩ hg hg' hd hσ hj hfirst hmark in
+include hr hr' hg hg' hd hσ hj hfirst hmark in
 /-- The section-center indices after a resolved toric corner link consist of
 the original section-center indices other than the selected pivot, reindexed
 in their retained order after the reverse corner. -/
 theorem strictTransformCenterIndices_toric_corner :
-    hU.strictTransformCenterIndices (D[hΨ,r']) =
+    hU.strictTransformCenterIndices (D[r']) =
       (Finset.univ.filter fun l : Fin n ↦
-        j.succAbove l ∈ hT.strictTransformCenterIndices (D[hΦ,r])).map (Fin.natAddEmb 1) := by
+        j.succAbove l ∈ hT.strictTransformCenterIndices (D[r])).map (Fin.natAddEmb 1) := by
   exact hT.strictTransformCenterIndices_eq_map_of_coefficients_eq_append_zero hU j.succAbove
-    (hT.strictTransformCoefficients_toric_corner K hU b d a hΦ hΨ r r' hr hr'
-      hΩ s t g e hg hg' hd σ hσ j hj hfirst hmark)
+    (hT.strictTransformCoefficients_toric_corner K hU b d a hΦ hΨ r r' hr hr' s t g e hg hg' hd σ
+    hσ j hj hfirst hmark)
 
 end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

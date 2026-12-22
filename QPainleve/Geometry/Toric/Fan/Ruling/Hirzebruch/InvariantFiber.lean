@@ -43,12 +43,13 @@ local notation "q" =>
     (nonneg_or_nonpos_hirzebruch_ruling_character b e r hr)
 local notation "sec[" j "]" => r ((![0, 2] : Fin 2 → Fin 4) j)
 local notation "fib[" j "]" => r ((![1, 3] : Fin 2 → Fin 4) j)
-local notation "I[" ρ "]" => Φ.rayDivisorIdeal K hΦ ρ
+local notation "I[" ρ "]" => Φ.rayIdealSheaf K ρ
 local notation "rankTwo" => Eq.trans (finrank_eq_card_basis b) (Fintype.card_fin 2)
 local notation "center[" ρ "," c "]" =>
   (Fan.Ray.binomialCenter ρ K rankTwo (b.detDualEquiv_self (Fan.Ray.primitiveGenerator ρ))
     (Fan.Ray.surjective_detCharacter ρ b) c) z
 
+include hΦ in
 omit [IsAlgClosed K] in
 /-- A point lies on the invariant fiber ray divisor exactly when its ruling
 value is the corresponding coordinate point of the projective line. -/
@@ -57,7 +58,7 @@ theorem mem_support_hirzebruch_fiber_iff (j : Fin 2) (x : X) :
   let : Nonempty Φ.cones := ⟨(r 0).toCone⟩
   exact Φ.mem_support_rayBoundaryIdeal_hirzebruch_coordinateFiber_iff K b e hΦ r hr j x
 
-include hc in
+include hΦ hc in
 /-- On a complete regular Hirzebruch surface, a closed point over a ruling
 coordinate point and off one of the two invariant sections is either in
 the open orbit of the fiber or at its corner on the other section. -/
@@ -81,14 +82,14 @@ theorem hirzebruch_ruling_eq_coordinatePoint_and_notMem_section_iff
         intro he
         apply hoff
         rw [hp, ← he]
-        exact (Φ.distinguishedPoint_mem_support_rayBoundaryIdeal_iff K hΦ σ (sec[a])).mpr ha
+        exact (Φ.distinguishedPoint_mem_support_rayDivisor_iff K σ (sec[a]) _).mpr ha
       fin_cases a <;> fin_cases s <;> simp_all
     exact Or.inr ⟨σ, hσ, hf, has ▸ ha, hp⟩
   · intro h
     refine ⟨hfib.mp (hclass.mpr (h.imp id (fun ⟨σ, hσ, hf, _, hp⟩ ↦ ⟨σ, hσ, hf, hp⟩))), ?_⟩
     rcases h with ⟨c, rfl⟩ | ⟨σ, _, _, hs, rfl⟩
     · intro hmem
-      have he := ((fib[j]).binomialCenter_mem_support_rayBoundaryIdeal_iff K hΦ rankTwo
+      have he := ((fib[j]).binomialCenter_mem_support_rayBoundaryIdeal_iff K rankTwo
         (b.detDualEquiv_self _) ((fib[j]).surjective_detCharacter b) c (sec[s.rev])).mp hmem
       have he' := r.injective he
       fin_cases j <;> fin_cases s <;> contradiction
@@ -102,7 +103,7 @@ theorem hirzebruch_ruling_eq_coordinatePoint_and_notMem_section_iff
       have hd' : Disjoint (I[sec[s]].support : Set X) I[sec[s.rev]].support := by
         rw [Set.disjoint_iff_inter_eq_empty, ← TopologicalSpace.Closeds.coe_inf,
           disjoint_iff.mp hd, TopologicalSpace.Closeds.coe_bot]
-      exact (Set.disjoint_left.mp hd') ((Φ.distinguishedPoint_mem_support_rayBoundaryIdeal_iff
-        K hΦ σ (sec[s])).mpr hs)
+      exact (Set.disjoint_left.mp hd') ((Φ.distinguishedPoint_mem_support_rayDivisor_iff
+        K σ (sec[s]) _).mpr hs)
 
 end TauCeti.Toric.Fan

@@ -8,15 +8,15 @@ module
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Sections.RationalMap
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Embedding
 public import QPainleve.AlgebraicGeometry.RationalMap.ClosedImmersion
-public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Sections.TwistingSheaf
 public import QPainleve.AlgebraicGeometry.CartierDivisor.ZeroDivisor
 public import TauCeti.AlgebraicGeometry.LineBundle.Functoriality
+public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.CoordinateSection
 
 import QPainleve.AlgebraicGeometry.CartierDivisor.Pullback
+import QPainleve.AlgebraicGeometry.LineBundle.Pullback
 import QPainleve.AlgebraicGeometry.Modules.Pullback.Sections
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Sections.Domain
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Sections.Extension
-import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Sections.Pullback
 import QPainleve.AlgebraicGeometry.RationalMap.Composition.Basic
 import TauCeti.AlgebraicGeometry.Morphisms.Separated
 
@@ -49,29 +49,29 @@ namespace TauCeti.AlgebraicGeometry.InvertibleSheaf
 
 /-- The pullback of the base ideal of a projective section presentation is effective Cartier
 exactly when the precomposed rational map has a unique morphism representing it over the base. -/
-theorem isEffectiveCartier_comap_iSup_zeroIdeal_iff_existsUnique_projective_morphism
+theorem isEffectiveCartier_comap_baseIdeal_iff_existsUnique_projective_morphism
     [IsIntegral X] [Nonempty Y]
     (L : InvertibleSheaf Y) (f : Y ⟶ Spec (.of R)) (s : ι → Γ(L.obj, ⊤))
     (i : ι) (hi : Dense (L.obj.nonvanishingLocus (s i) : Set Y))
     (g : X ⟶ Y) [IsDominant g] :
-    ((⨆ j, L.zeroIdeal (s j)).comap g).IsEffectiveCartier ↔
+    ((L.baseIdeal s).comap g).IsEffectiveCartier ↔
       ∃! h : X ⟶ ℙ, h ≫ Proj.toSpecCoeff 𝒜 = g ≫ f ∧
         h.toRationalMap = g.toRationalMap.comp
-          (L.obj.partialMapToProjectiveSpace f s i hi).toRationalMap := by
+          (L.partialMapToProjectiveSpace f s i hi).toRationalMap := by
   let M := (pullback g).obj L
   let t (j : ι) := g.pullbackSectionsLE L.obj ⊤ ⊤ (Eq.ge (g.preimage_top)) (s j)
   have hd : Dense (M.obj.nonvanishingLocus (t i) : Set X) :=
     L.obj.dense_nonvanishingLocus_pullbackSectionsLE_top g hi
-  have he : (M.obj.partialMapToProjectiveSpace (g ≫ f) t i hd).toRationalMap =
-      g.toRationalMap.comp (L.obj.partialMapToProjectiveSpace f s i hi).toRationalMap :=
-    L.obj.toRationalMap_partialMapToProjectiveSpace_pullback f s g i hi
-  have hI : (⨆ j, M.zeroIdeal (t j)) = (⨆ j, L.zeroIdeal (s j)).comap g := by
+  have he : (M.partialMapToProjectiveSpace (g ≫ f) t i hd).toRationalMap =
+      g.toRationalMap.comp (L.partialMapToProjectiveSpace f s i hi).toRationalMap :=
+    L.toRationalMap_partialMapToProjectiveSpace_pullback f s g (fun _ ↦ rfl) i hi hd
+  have hI : (M.baseIdeal t) = (L.baseIdeal s).comap g := by
     simpa only [t, Scheme.Hom.pullbackSectionsLE_top] using
-      L.iSup_zeroIdeal_pullbackSections g s
+      L.baseIdeal_pullbackSections g s
   rw [← hI, ← he]
   refine ⟨M.exists_projective_morphism_of_cartier_base_ideal (g ≫ f) t i hd, ?_⟩
   rintro ⟨h, ⟨-, hh⟩, -⟩
-  apply M.isEffectiveCartier_iSup_zeroIdeal_of_domain_eq_top (g ≫ f) t hd
+  apply M.isEffectiveCartier_baseIdeal_of_domain_eq_top (g ≫ f) t hd
   rw [← hh]
   exact top_unique h.toPartialMap.le_domain_toRationalMap
 
@@ -85,26 +85,27 @@ theorem pullback_twistingSheafOne_eq_of_resolving
     (g : X ⟶ Y) [IsDominant g] (h : X ⟶ ℙ)
     (hover : h ≫ Proj.toSpecCoeff 𝒜 = g ≫ f)
     (hrep : h.toRationalMap = g.toRationalMap.comp
-      (L.obj.partialMapToProjectiveSpace f s i hi).toRationalMap) :
-    ∃ hI : ((⨆ j, L.zeroIdeal (s j)).comap g).IsEffectiveCartier,
+      (L.partialMapToProjectiveSpace f s i hi).toRationalMap) :
+    ∃ hI : ((L.baseIdeal s).comap g).IsEffectiveCartier,
       LineBundleClass.pullback h
           (LineBundleClass.mk (⟨Proj.twistingSheaf 𝒜 1, inferInstance⟩ : InvertibleSheaf ℙ)) =
         LineBundleClass.pullback g (LineBundleClass.mk L) *
           LineBundleClass.mk hI.toInvertibleSheaf := by
   let : (ℙ).IsSeparated := Scheme.IsSeparated.of_isSeparated (Proj.toSpecCoeff 𝒜)
-  have hI := (L.isEffectiveCartier_comap_iSup_zeroIdeal_iff_existsUnique_projective_morphism
+  have hI := (L.isEffectiveCartier_comap_baseIdeal_iff_existsUnique_projective_morphism
     f s i hi g).mpr ⟨h, ⟨hover, hrep⟩, fun h' hh' ↦
       Scheme.Hom.toRationalMap_injective (hh'.2.trans hrep.symm)⟩
   let M := (pullback g).obj L
   let t (j : ι) := g.pullbackSectionsLE L.obj ⊤ ⊤ g.preimage_top.ge (s j)
-  have hsum : (⨆ j, M.zeroIdeal (t j)) = (⨆ j, L.zeroIdeal (s j)).comap g := by
+  have hsum : (M.baseIdeal t) = (L.baseIdeal s).comap g := by
     simpa only [t, Scheme.Hom.pullbackSectionsLE_top] using
-      L.iSup_zeroIdeal_pullbackSections g s
-  have hIt : (⨆ j, M.zeroIdeal (t j)).IsEffectiveCartier := hsum.symm ▸ hI
+      L.baseIdeal_pullbackSections g s
+  have hIt : (M.baseIdeal t).IsEffectiveCartier := hsum.symm ▸ hI
   have hd : Dense (M.obj.nonvanishingLocus (t i) : Set X) :=
     L.obj.dense_nonvanishingLocus_pullbackSectionsLE_top g hi
-  have hr : h.toRationalMap = (M.obj.partialMapToProjectiveSpace (g ≫ f) t i hd).toRationalMap :=
-    hrep.trans (L.obj.toRationalMap_partialMapToProjectiveSpace_pullback f s g i hi).symm
+  have hr : h.toRationalMap = (M.partialMapToProjectiveSpace (g ≫ f) t i hd).toRationalMap :=
+    hrep.trans
+      (L.toRationalMap_partialMapToProjectiveSpace_pullback f s g (fun _ ↦ rfl) i hi hd).symm
   obtain ⟨e, -⟩ := M.exists_iso_pullbackTwistingSheaf_of_cartier_base_ideal (g ≫ f) t i hd hIt h hr
   refine ⟨hI, ?_⟩
   rw [LineBundleClass.pullback_mk, LineBundleClass.pullback_mk, mul_comm,
@@ -118,17 +119,17 @@ namespace AlgebraicGeometry.Scheme.RationalMap
 /-- A dominant morphism from an integral scheme resolves a rational map into a closed
 subscheme of projective space exactly when it makes the base ideal of the chosen presentation
 effective Cartier. The resolving morphism is unique and preserves the base morphism. -/
-theorem isEffectiveCartier_comap_iSup_zeroIdeal_iff_existsUnique_hom_comp
+theorem isEffectiveCartier_comap_baseIdeal_iff_existsUnique_hom_comp
     [IsIntegral X] [Nonempty Y] (q : Y ⤏ Z)
     (f : Y ⟶ Spec (.of R)) (e : Z ⟶ ℙ) [IsClosedImmersion e]
     (L : InvertibleSheaf Y) (s : ι → Γ(L.obj, ⊤))
     (i : ι) (hi : Dense (L.obj.nonvanishingLocus (s i) : Set Y))
-    (hq : (L.obj.partialMapToProjectiveSpace f s i hi).toRationalMap = q.compHom e)
+    (hq : (L.partialMapToProjectiveSpace f s i hi).toRationalMap = q.compHom e)
     (g : X ⟶ Y) [IsDominant g] :
-    ((⨆ j, L.zeroIdeal (s j)).comap g).IsEffectiveCartier ↔
+    ((L.baseIdeal s).comap g).IsEffectiveCartier ↔
       ∃! h : X ⟶ Z, h ≫ e ≫ Proj.toSpecCoeff 𝒜 = g ≫ f ∧
         h.toRationalMap = g.toRationalMap.comp q := by
-  rw [L.isEffectiveCartier_comap_iSup_zeroIdeal_iff_existsUnique_projective_morphism f s i hi g,
+  rw [L.isEffectiveCartier_comap_baseIdeal_iff_existsUnique_projective_morphism f s i hi g,
     hq, ← comp_compHom]
   let r := g.toRationalMap.comp q
   constructor
@@ -159,7 +160,7 @@ theorem exists_section_family_for_resolution
     ∃ (ι : Type u) (_ : Finite ι) (L : InvertibleSheaf Y) (s : ι → Γ(L.obj, ⊤)),
       (∃ i, s i ≠ 0) ∧
       ∀ {W : Scheme.{u}} [IsIntegral W] (g : W ⟶ Y) [IsDominant g],
-        ((⨆ j, L.zeroIdeal (s j)).comap g).IsEffectiveCartier ↔
+        ((L.baseIdeal s).comap g).IsEffectiveCartier ↔
           ∃! h : W ⟶ Z, h ≫ (Z ↘ Spec (.of R)) = g ≫ f ∧
             h.toRationalMap = g.toRationalMap.comp q := by
   obtain ⟨ι, hfin, e, he, he'⟩ := Z.exists_isClosedImmersion_polynomial_of_isProjectiveOver R
@@ -172,6 +173,6 @@ theorem exists_section_family_for_resolution
     exact hi.nonempty.ne_empty rfl
   · intro W _ g _
     simpa only [he'] using
-      q.isEffectiveCartier_comap_iSup_zeroIdeal_iff_existsUnique_hom_comp f e L s i hi hq g
+      q.isEffectiveCartier_comap_baseIdeal_iff_existsUnique_hom_comp f e L s i hi hq g
 
 end AlgebraicGeometry.Scheme.RationalMap

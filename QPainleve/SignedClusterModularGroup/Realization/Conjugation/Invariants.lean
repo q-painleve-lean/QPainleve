@@ -70,7 +70,7 @@ local instance instNonemptyConjugationCones (Q : CompleteToricPresentation k₀ 
 local instance instNeZeroConjugationBoundaryLength (Q : CompleteToricPresentation k₀ i b r L γ) :
     NeZero Q.length := Q.neZero
 local instance instPrestableConjugationBoundary (Q : CompleteToricPresentation k₀ i b r L γ) :
-    PrestableFamily ((Q.fan.toricBoundaryIdeal k₀ Q.complete.nonempty_cones).subscheme ↘ S) :=
+    PrestableFamily ((Q.fan.boundaryIdealSheaf k₀).subscheme ↘ S) :=
   Q.prestable
 
 local notation "Fiber[" basis "," Q "," M "," c "]" =>

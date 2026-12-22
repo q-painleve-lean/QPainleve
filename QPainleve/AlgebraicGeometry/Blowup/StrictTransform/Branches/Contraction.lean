@@ -11,11 +11,13 @@ public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 import QPainleve.AlgebraicGeometry.Blowup.Integral
 import QPainleve.AlgebraicGeometry.Blowup.Intersection
 import QPainleve.AlgebraicGeometry.Blowup.Projective.Global
-import QPainleve.AlgebraicGeometry.Chow.ProperIntersection
+import QPainleve.AlgebraicGeometry.Chow.SurfaceIntersection
 import QPainleve.AlgebraicGeometry.Curves.Node.Intersection
 import Mathlib.AlgebraicGeometry.FunctionField
 import Mathlib.AlgebraicGeometry.Noetherian
+import TauCeti.AlgebraicGeometry.Chow.SurfaceIntersection.ProperIntersection
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Basic
+import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Dimension
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.GenericPoint
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.IdealSheaf.Stalk
@@ -89,8 +91,10 @@ theorem IsEffectiveCartier.ncard_strictTransform_inter_exceptional_of_nodal
     rw [stalkIdeal_sup]
     exact hS.stalkIdeal_sup_eq_maximalIdeal_of_nodal_mul hE hnodal hx
   have hdimY := topologicalKrullDim_eq_of_smoothOfRelativeDimension ((I).blowup ↘ S) (n := 2)
-  have hcount := classIntersectionNumber_eq_ncard_of_stalkIdeal_sup_eq_maximalIdeal k
-    hdimY.le hS hE hSE (fun x hx ↦ (stalkIdeal_sup _ _ _).symm.trans (htrans x hx))
+  have hcount :=
+    classIntersectionNumber_inv_mk_toInvertibleSheaf_eq_ncard_of_stalkIdeal_sup_eq_maximalIdeal
+      k hS hE (hE.topologicalKrullDim_subscheme_le (d := 1) hdimY.le) hSE
+      (fun x hx ↦ (stalkIdeal_sup _ _ _).symm.trans (htrans x hx))
   rw [hD.toLineBundleClass_strictTransform_pointBlowup hp hdim] at hcount
   -- The center ideal in the intersection formula is the kernel of the residue-field point.
   let m := (D.stalkOrder p).toNat
@@ -125,7 +129,7 @@ theorem IsEffectiveCartier.exceptional_attachments_of_anticanonical_boundary
     let : SmoothOfRelativeDimension 2 ((I).blowup ↘ S) :=
       smoothOfRelativeDimension_blowup_closed_point s hp
     LineBundleClass.mk hB.toInvertibleSheaf =
-      LineBundleClass.mk (QPainleve.canonicalBundle k (I).blowup 2) →
+      LineBundleClass.mk (Scheme.canonicalBundle k (I).blowup 2) →
     let D := B.map π
     let J := strict(D) ⊔ E
     IsReduced J.subscheme ∧ (J.support : Set (I).blowup).ncard = 2 ∧

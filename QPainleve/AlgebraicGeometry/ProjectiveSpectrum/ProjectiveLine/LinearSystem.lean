@@ -10,14 +10,14 @@ public import TauCeti.AlgebraicGeometry.LineBundle.GlobalGeneration.Basic
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 
 import QPainleve.AlgebraicGeometry.CartierDivisor.ZeroDivisor
-import QPainleve.AlgebraicGeometry.Cohomology.Projective
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Twist
-import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.Restriction
 import QPainleve.AlgebraicGeometry.LineBundle.Pullback
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.GlobalGeneration
 import TauCeti.AlgebraicGeometry.Cohomology.EulerCharacteristic
 import TauCeti.AlgebraicGeometry.Cohomology.Genus
+import TauCeti.AlgebraicGeometry.Cohomology.ProjectiveSpace.Finite
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.ZeroLocus
+import TauCeti.AlgebraicGeometry.IdealSheaf.QuotientSequence
 
 /-!
 # Linear systems of projective-line divisors
@@ -63,7 +63,7 @@ private theorem isGloballyGenerated_dual_of_projectiveLine
     rw [← eulerDegree_mk, ← pullback_mk, ← pullback_mk, pullback_comp,
       ← intersectionNumber_def]
     exact hdeg
-  have hM := M.isGloballyGenerated_of_nonneg_eulerDegree_projectiveLine e hd
+  have hM := projectiveLine.isGloballyGenerated_of_iso e M hd
   have hlift := I.surjective_pullbackSectionsLE_of_subsingleton_cohomology_one
     ((InvertibleSheaf.toFiniteLocallyFree _).obj L) h₁
   refine InvertibleSheaf.isGloballyGenerated_iff.mpr fun x ↦ ?_
@@ -79,8 +79,9 @@ private theorem isGloballyGenerated_dual_of_projectiveLine
     rw [← hs, I.subschemeι.nonvanishingLocus_pullbackSectionsLE (M := L.obj) (by simp) s,
       top_inf_eq] at ht'
     exact ⟨s, I.subschemeι.mem_preimage.mp ht'⟩
-  · obtain ⟨s, hs⟩ := hI.exists_zeroIdeal_eq_dual
-    exact ⟨s, (L.mem_nonvanishingLocus_iff_notMem_support_zeroIdeal s x).mpr (hs.symm ▸ hx)⟩
+  · obtain ⟨s, hs⟩ := hI.toInvertibleSheaf.dual.exists_zeroIdealSheaf_eq hI
+      (by rw [← LineBundleClass.inv_mk, inv_inv])
+    exact ⟨s, (L.notMem_support_zeroIdealSheaf_iff s x).symm.mpr (hs.symm ▸ hx)⟩
 
 /-- A projective-line Cartier divisor of normal degree `d ≥ 0` on an integral projective
 scheme with `H¹(𝒪) = 0` has a base-point-free complete linear system of dimension
@@ -111,7 +112,7 @@ theorem isGloballyGenerated_and_finrank_globalSections_dual_of_projectiveLine [X
       projectiveLine.finrank_cohomology_zero_twistingSheaf]
     omega
   have hfinite (q : ℕ) : Module.Finite k (Cohomology (L.obj ⊗ 𝟙_ X.Modules) q) := by
-    have := moduleFinite_cohomology_of_isProjectiveOver k L.obj q
+    have := finite_cohomology_of_isProjectiveOver k L.obj q
     exact Module.Finite.of_surjective _
       (cohomologyBaseLinearEquivOfIso k (ρ_ L.obj).symm q).surjective
   have hadd := eulerCharBelow_eq_add k (I.shortExact_tensor_toPushforwardSubscheme L.obj) 1

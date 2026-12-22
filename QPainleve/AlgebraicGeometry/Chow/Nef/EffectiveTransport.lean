@@ -17,6 +17,7 @@ import QPainleve.AlgebraicGeometry.Chow.RationalSurface.PositiveCone
 import QPainleve.AlgebraicGeometry.IntersectionNumber.ExceptionalCurve.Numerical
 import QPainleve.AlgebraicGeometry.LineBundle.Ample
 import QPainleve.AlgebraicGeometry.Scheme.LocalDimension
+import TauCeti.AlgebraicGeometry.CartierDivisor.Effective.LineBundleClass
 
 /-!
 # Effective classes for nef square-zero anticanonical boundaries
@@ -57,7 +58,7 @@ local notation "Pic(" X ")" => Additive (LineBundleClass X)
 local notation "B(" X ")" => classIntersectionNumber k X
 local notation "Bℤ(" X ")" => intersectionBilinForm k X
 local notation "Bℝ(" X ")" => realIntersectionBilinForm k X
-local notation "K(" X ")" => mk (canonicalBundle k X 2)
+local notation "K(" X ")" => mk (Scheme.canonicalBundle k X 2)
 local notation "ι(" a ")" => ((1 : ℝ) ⊗ₜ[ℤ] Additive.ofMul a)
 local notation "P" => primeDivisorClass
 local notation "cl(" X ")" => Scheme.CartierDivisor.weilToLineBundleClassHom X
@@ -71,12 +72,6 @@ private theorem intersection_map (a b : LineBundleClass X) :
     B(Y) (e (Additive.ofMul a)).toMul (e (Additive.ofMul b)).toMul = B(X) a b := by
   simpa only [intersectionBilinForm_apply, toMul_ofMul] using
     e.map_app (Additive.ofMul b) (Additive.ofMul a)
-
-private theorem effective_class_of_cartier {I : Y.IdealSheafData} (hI : I.IsEffectiveCartier) :
-    Additive.ofMul (mk hI.toInvertibleSheaf)⁻¹ ∈ Y.effectiveClasses := by
-  exact Scheme.mem_effectiveClasses.mpr
-    ⟨hI.toCartierDivisor, hI.isEffective_toCartierDivisor,
-      by rw [hI.toLineBundleClass_toCartierDivisor]⟩
 
 section Divisors
 
@@ -167,7 +162,8 @@ private theorem effective_image_of_prime_of_self_nonneg
   obtain ⟨I, hI, hIa⟩ :=
     exists_effectiveCartier_of_eulerCharBelow_pos_of_intersection_canonical_mul_inv_neg k
       (by omega) hnef hneg
-  simpa only [hIa, a, ofMul_toMul] using effective_class_of_cartier hI
+  simpa only [hIa, a, ofMul_toMul] using
+    AlgebraicGeometry.Scheme.ofMul_inv_mk_toInvertibleSheaf_mem_effectiveClasses hI
 
 omit [IsReduced D.subscheme] [AlgebraicGeometry.IsNoetherian Y]
   [∀ y : Y, UniqueFactorizationMonoid (Y.presheaf.stalk y)] in
@@ -195,7 +191,7 @@ private theorem effective_image_of_negative_prime_off_boundary
   obtain ⟨hexc, hdeg⟩ | ⟨_, hsq, hdis⟩ := hneg.mp hr
   · have hs : B(X) (P r) (P r) = -1 := hP ▸
       ((hI.isExceptionalCurveOfFirstKind_iff_genus_eq_zero_and_classIntersectionNumber
-        (k := k) hX.le).mp hexc).2
+        (k := k)).mp hexc).2
     let a := (e (Additive.ofMul (P r))).toMul
     have hs' : B(Y) a a = -1 := (intersection_map k e (P r) (P r)).trans hs
     have hdeg' : B(Y) (K(Y))⁻¹ a = 1 := by
@@ -203,7 +199,8 @@ private theorem effective_image_of_negative_prime_off_boundary
         (intersection_map k e (K(X))⁻¹ (P r)).trans hdeg
     obtain ⟨J, hJ, hJa⟩ :=
       exists_effectiveCartier_of_isNef_anticanonical_of_self_eq_neg_one k hs' hdeg' hd' hdd'
-    simpa only [hJa, a, ofMul_toMul] using effective_class_of_cartier hJ
+    simpa only [hJa, a, ofMul_toMul] using
+    AlgebraicGeometry.Scheme.ofMul_inv_mk_toInvertibleSheaf_mem_effectiveClasses hJ
   · exact (hroot r (by simpa only [I, coe_support_vanishingIdeal, Closeds.coe_mk] using hdis)
       hsq).elim
 

@@ -64,7 +64,7 @@ theorem ker_orbitToRayChart :
           k (ρ.toToricRay Φ ρ.toCone le_rfl)).map
             (Scheme.ΓSpecIso (.of (affineChartRing k Φ.lattice ρ.toCone.val))).inv.hom) := by
   rw [orbitToRayChart_def, Scheme.Hom.ker_Spec_map, CommRingCat.hom_ofHom,
-    AlgHom.toRingHom_eq_coe, ← AlgHom.ker_coe, ρ.ker_orbitCoordinateMap]
+    AlgHom.toRingHom_eq_coe, ρ.ker_orbitCoordinateMap]
 
 local notation "S" => dualSemigroup Φ.lattice ρ.toCone.val
 local notation "R" => affineChartRing k Φ.lattice ρ.toCone.val
@@ -103,14 +103,9 @@ private theorem preimage_compl_range_zeroChart :
         k (Ray.toToricRay Φ ρ ρ.toCone le_rfl) : Set R) := by
   let j := Φ.affineChartι k ρ.toCone
   obtain ⟨q, hq, heq⟩ := exists_rayChartEquation (k := k) ρ
-  let P (τ : PointedCone ℝ V) := ∀ h : τ.IsFaceOf ρ.toCone.val,
-    Set.range (faceAffineChartMap k Φ.lattice h) =
-      (PrimeSpectrum.basicOpen (single q (1 : k)) : Set (PrimeSpectrum R))
-  have hP : P (ρ.toCone.val ⊓
-      PointedCone.ofSubmodule (LinearMap.ker (Φ.lattice.realCharacter q))) :=
-    fun _ ↦ range_faceAffineChartMap k Φ.lattice (Φ.isToricCone ρ.toCone.property).fg q
-  rw [inf_ker_eq_bot_of_rayChartEquation ρ q hq] at hP
-  have hrange := hP (Φ.isToricCone ρ.toCone.property).salient.bot_isFaceOf
+  have hrange := range_faceAffineChartMap k Φ.lattice (Φ.isToricCone ρ.toCone.property).fg
+    (Φ.isToricCone ρ.toCone.property).salient.bot_isFaceOf q
+    (inf_ker_eq_bot_of_rayChartEquation ρ q hq)
   rw [← Φ.faceAffineChartMap_comp_affineChartι k
       (τ := ⟨⊥, Φ.bot_mem ρ.toCone.property⟩) (σ := ρ.toCone)
       (Φ.isToricCone ρ.toCone.property).salient.bot_isFaceOf,

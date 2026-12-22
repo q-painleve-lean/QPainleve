@@ -8,6 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Canonical
 public import QPainleve.Geometry.Toric.Fan.StarSubdivision.ProjectivePlane
 
+import TauCeti.Geometry.Toric.Algebraic.BaseChange.FieldFibres
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.Modules.Differentials.Restriction
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ClosedPoints
@@ -96,13 +97,13 @@ theorem exists_hirzebruch_one_model_of_plane_point_blowup {X : Scheme} [X.Over S
     (a : X[Π₀] ≅ X) [a.hom.IsOver S]
     (p : X) (hp : IsClosed ({p} : Set X)) :
     let I := (X.fromSpecResidueField p).ker
-    ∃ (Φ : Fan i) (hΦ : Φ.IsRegular) (_ : Φ.IsComplete) (d : Basis (Fin 2) ℤ N)
+    ∃ (Φ : Fan i) (_ : Φ.IsRegular) (_ : Φ.IsComplete) (d : Basis (Fin 2) ℤ N)
       (r : Φ.Ray) (J : Φ.IsSubdivision Π₀) (e : X[Π₀] ≅ X) (f : X[Φ] ≅ I.blowup),
       e.hom.IsOver S ∧ Set.range (Ray.primitiveGenerator (Phi := Φ)) =
         {d 0, d 1, -d 0, d 0 - d 1} ∧
       r.primitiveGenerator = d 0 ∧
       f.hom ≫ I.blowupToBase = J.toFanHom.finiteFanSchemeHom k ≫ e.hom ∧
-      I.comap (f.hom ≫ I.blowupToBase) = Φ.rayDivisorIdeal k hΦ r := by
+      I.comap (f.hom ≫ I.blowupToBase) = Φ.rayIdealSheaf k r := by
   intro I
   obtain ⟨e, he, hI⟩ := exists_plane_iso_at_closed_point k b hi a p hp
   let hPlane := isRegular_projectiveSpace b hi
@@ -135,11 +136,11 @@ theorem exists_hirzebruch_one_model_of_plane_nodal_blowup {X : Scheme} [X.Over S
       rw [← MorphismProperty.cancel_left_of_respectsIso (@SmoothOfRelativeDimension 2) a.hom,
         comp_over a.hom S, finiteFanScheme_over k]
       have hRank : finrank ℤ N = 2 := (finrank_eq_card_basis b).trans (Fintype.card_fin 2)
-      have hDim := Π₀.smoothOfRelativeDimension_finiteFanSchemeToSpec k
-        (isRegular_projectiveSpace b hi)
+      have hDim :=
+        (isRegular_projectiveSpace b hi).smoothOfRelativeDimension_finiteFanSchemeToSpec k
       exact (congrArg (fun n ↦ SmoothOfRelativeDimension n
         ((projectiveSpace b hi).finiteFanSchemeToSpec k)) hRank).mp hDim
-    LineBundleClass.mk hD.toInvertibleSheaf = LineBundleClass.mk (canonicalBundle k X 2) →
+    LineBundleClass.mk hD.toInvertibleSheaf = LineBundleClass.mk (Scheme.canonicalBundle k X 2) →
     let I := (X.fromSpecResidueField p).ker
     ∃ (Φ : Fan i) (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (d : Basis (Fin 2) ℤ N)
       (r : Φ.Ray) (f : X[Φ] ≅ I.blowup),
@@ -147,14 +148,15 @@ theorem exists_hirzebruch_one_model_of_plane_nodal_blowup {X : Scheme} [X.Over S
         let : Nonempty Φ.cones := hc.nonempty_cones
         rw [finiteFanScheme_over k]
         exact ((finrank_eq_card_basis d).trans (Fintype.card_fin 2)) ▸
-          Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k hΦ
+          hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k
       let π := f.hom ≫ I.blowupToBase
       let E := (D.comap π).radical
       Set.range (Ray.primitiveGenerator (Phi := Φ)) = {d 0, d 1, -d 0, d 0 - d 1} ∧
-      r.primitiveGenerator = d 0 ∧ π.IsOver S ∧ I.comap π = Φ.rayDivisorIdeal k hΦ r ∧
-      E ≤ Φ.rayDivisorIdeal k hΦ r ∧
+      r.primitiveGenerator = d 0 ∧ π.IsOver S ∧ I.comap π = Φ.rayIdealSheaf k r ∧
+      E ≤ Φ.rayIdealSheaf k r ∧
       ∃ hE : E.IsEffectiveCartier,
-        LineBundleClass.mk hE.toInvertibleSheaf = LineBundleClass.mk (canonicalBundle k X[Φ] 2) ∧
+        LineBundleClass.mk hE.toInvertibleSheaf =
+          LineBundleClass.mk (Scheme.canonicalBundle k X[Φ] 2) ∧
         AtWorstNodalOfRelativeDimensionOne (E.subschemeι ≫ X[Φ] ↘ S) := by
   intro hSmooth hDcan I
   let := hSmooth
@@ -180,7 +182,7 @@ theorem exists_hirzebruch_one_model_of_plane_nodal_blowup {X : Scheme} [X.Over S
   let : SmoothOfRelativeDimension 2 (X[Φ] ↘ S) := by
     rw [finiteFanScheme_over k]
     exact ((finrank_eq_card_basis d).trans (Fintype.card_fin 2)) ▸
-      Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k hΦ
+      hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k
   let : e.hom.IsOver S := he
   have hfOver : f.hom ≫ T.toBase ≫ X ↘ S = X[Φ] ↘ S := by
     rw [← Category.assoc, hπ, hf, Category.assoc, comp_over e.hom S, comp_over]
@@ -190,12 +192,12 @@ theorem exists_hirzebruch_one_model_of_plane_nodal_blowup {X : Scheme} [X.Over S
   refine ⟨Φ, hΦ, hc, d, r, f, hd, hr, ⟨by rw [← hπ]; exact comp_over f.hom S⟩, hI, ?_, ?_⟩
   · have hcenter := (D.le_ker_fromSpecResidueField_iff_mem_support hp).mpr
       (mem_support_of_isNodeOfReducedBoundary hn)
-    have hle : D.comap (f.hom ≫ I.blowupToBase) ≤ Φ.rayDivisorIdeal k hΦ r :=
+    have hle : D.comap (f.hom ≫ I.blowupToBase) ≤ Φ.rayIdealSheaf k r :=
       hI ▸ comap_mono (f.hom ≫ I.blowupToBase) hcenter
-    have hred : IsReduced (Φ.rayDivisorIdeal k hΦ r).subscheme :=
-      @isReduced_of_isIntegral _ (Φ.isIntegral_rayDivisor k hΦ r)
+    have hred : IsReduced (Φ.rayIdealSheaf k r).subscheme :=
+      @isReduced_of_isIntegral _ (Φ.isIntegral_rayDivisor k r)
     simpa only [vanishingIdeal_support,
-      (Φ.rayDivisorIdeal k hΦ r).isReduced_subscheme_iff_radical_eq.mp hred] using
+      (Φ.rayIdealSheaf k r).isReduced_subscheme_iff_radical_eq.mp hred] using
       vanishingIdeal_antimono (support_antitone hle)
   rw [hE]
   refine ⟨hR.comap f.hom, ?_, ?_⟩

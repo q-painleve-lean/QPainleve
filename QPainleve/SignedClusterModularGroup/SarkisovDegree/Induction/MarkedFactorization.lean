@@ -57,8 +57,8 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 local notation "sourceMap[" A "]" => Fan.finiteFanScheme k₀ (LogarithmicProjection.fan A) ↘ S
 local notation "sourceSmooth[" A "," b "]" =>
   Eq.mp (congrArg (fun d ↦ SmoothOfRelativeDimension d sourceMap[A]) rank[b])
-    (Fan.smoothOfRelativeDimension_finiteFanSchemeToSpec
-      (LogarithmicProjection.fan A) k₀ (LogarithmicProjection.isRegular A))
+    (Fan.IsRegular.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
+      (LogarithmicProjection.isRegular A))
 local notation "center[" b "," ρ "," c "]" => Fan.Ray.binomialCenter ρ k₀ rank[b]
   (Basis.detDualEquiv_self b (Fan.Ray.primitiveGenerator ρ))
   (Fan.Ray.surjective_detCharacter ρ b) c (IsLocalRing.closedPoint k₀)
@@ -72,7 +72,7 @@ private theorem hirzebruch_marking_boundary_le_ramification
     (hT : IsClosedPointTower (A.fan.finiteFanScheme k₀) T)
     (k : X ≅ Y) (hAh : A.hom = k.hom ≫ T.toBase) :
     let : SmoothOfRelativeDimension 2 sourceMap[A] := sourceSmooth[A,b]
-    (A.fan.toricBoundaryIdeal k₀ A.isComplete.nonempty_cones).comap T.toBase ≤
+    (A.fan.boundaryIdealSheaf k₀).comap T.toBase ≤
       hT.ramificationIdealSheafToBase k₀ := by
   intro hSmoothA
   let := hSmoothA

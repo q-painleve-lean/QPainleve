@@ -51,7 +51,7 @@ corner on the new fiber and the opposite section. -/
 theorem exists_blowup_span_hirzebruch_toric_elementary_transformation
     (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (e : ℤ)
     (hrays : rays[Φ] = {b 0, b 1, -b 0, e • b 0 - b 1}) :
-    ∃ (Ψ F : Fan i) (_ : Ψ.IsRegular) (hF : F.IsRegular)
+    ∃ (Ψ F : Fan i) (_ : Ψ.IsRegular) (_ : F.IsRegular)
       (_ : Ψ.IsComplete) (_ : F.IsComplete) (d : Basis (Fin 2) ℤ N)
       (σ : Φ.cones) (τ : Ψ.cones) (s : F.IsSubdivision Φ) (t : F.IsSubdivision Ψ)
       (g : X[F] ≅ (I[σ]).blowup) (g' : X[F] ≅ (I[τ]).blowup) (a : F.Ray) (r : Φ.Ray),
@@ -60,10 +60,10 @@ theorem exists_blowup_span_hirzebruch_toric_elementary_transformation
       a.primitiveGenerator = b 0 + b 1 ∧ r.primitiveGenerator = b 1 ∧
       g.hom ≫ (I[σ]).blowupToBase = s.toFanHom.finiteFanSchemeHom k ∧
       g'.hom ≫ (I[τ]).blowupToBase = t.toFanHom.finiteFanSchemeHom k ∧
-      (I[σ]).comap (s.toFanHom.finiteFanSchemeHom k) = F.rayDivisorIdeal k hF a ∧
-      (I[τ]).comap (t.toFanHom.finiteFanSchemeHom k) = F.rayDivisorIdeal k hF (s.liftRay r) ∧
-      ((I[σ]).blowupMap (Φ.rayDivisorIdeal k hΦ r).subschemeι).ker.comap g.hom =
-        F.rayDivisorIdeal k hF (s.liftRay r) ∧
+      (I[σ]).comap (s.toFanHom.finiteFanSchemeHom k) = F.rayIdealSheaf k a ∧
+      (I[τ]).comap (t.toFanHom.finiteFanSchemeHom k) = F.rayIdealSheaf k (s.liftRay r) ∧
+      ((I[σ]).blowupMap (Φ.rayIdealSheaf k r).subschemeι).ker.comap g.hom =
+        F.rayIdealSheaf k (s.liftRay r) ∧
       Φ.IsTwoRayStarSubdivision F ∧ Ψ.IsTwoRayStarSubdivision F ∧
       τ.val = hull ℝ {i (d 1), i (-d 0)} := by
   obtain ⟨Ψ, hΨ, σ, τ, hσ, hτ, d, hc', hcone, hd₀, hd₁, hrays', hstar, ha, hr, hτcone⟩ :=
@@ -78,31 +78,31 @@ theorem exists_blowup_span_hirzebruch_toric_elementary_transformation
   let TargetComparison (G : Fan i) : Prop :=
     ∃ (hG : G.IsRegular) (t : G.IsSubdivision Ψ) (g' : X[G] ≅ (I[τ]).blowup) (r' : G.Ray),
       r'.primitiveGenerator = b 1 ∧ g'.hom ≫ (I[τ]).blowupToBase = t.toFanHom.finiteFanSchemeHom k ∧
-      (I[τ]).comap (t.toFanHom.finiteFanSchemeHom k) = G.rayDivisorIdeal k hG r'
+      (I[τ]).comap (t.toFanHom.finiteFanSchemeHom k) = G.rayIdealSheaf k r'
   have htarget : TargetComparison F := by
     -- Transport the entire target-side comparison along equality of the common fans.
     rw [show F = Ψ.starSubdivisionAlong hΨ τ.property from hstar.symm]
     obtain ⟨h₀', g', hg'⟩ := Ψ.exists_iso_blowup_starSubdivisionAlong k hΨ τ hN hτ
-    exact ⟨_, _, g', _, hr, hg',
-      Ψ.comap_ker_distinguishedSection_eq_rayDivisorIdeal k hΨ τ h₀' hN hτ g' hg'⟩
+    exact ⟨Ψ.isRegular_starSubdivisionAlong hΨ τ.property, _, g', _, hr, hg',
+      Ψ.comap_ker_distinguishedSection_eq_rayIdealSheaf k hΨ τ h₀' hN hτ g' hg'⟩
   obtain ⟨_, t, g', r', hr', hg', htarget⟩ := htarget
   obtain ⟨r, hgen⟩ : b 1 ∈ rays[Φ] := by rw [hrays]; simp
   have hLift : s.liftRay r = r' := Ray.primitiveGenerator_injective
     ((s.primitiveGenerator_liftRay r).trans (hgen.trans hr'.symm))
-  have hsource := Φ.comap_ker_distinguishedSection_eq_rayDivisorIdeal k hΦ σ h₀ hN hσ g hg
-  have hnot : (Φ.rayBoundaryChartPoint (R := k) hΦ r).val ∉ ((I[σ]).support : Set X[Φ]) := by
-    rw [← s.finiteFanSchemeHom_rayBoundaryChartPoint_liftRay k hF hΦ r, ← Set.mem_preimage,
+  have hsource := Φ.comap_ker_distinguishedSection_eq_rayIdealSheaf k hΦ σ h₀ hN hσ g hg
+  have hnot : (Φ.rayGenericPoint k r).val ∉ ((I[σ]).support : Set X[Φ]) := by
+    rw [← s.finiteFanSchemeHom_rayGenericPoint_liftRay k r, ← Set.mem_preimage,
       ← Closeds.coe_preimage _ (s.toFanHom.finiteFanSchemeHom k).continuous,
-      ← support_comap, hsource, F.coe_support_rayDivisorIdeal k]
+      ← support_comap, hsource, F.coe_support_rayIdealSheaf k]
     intro hm
-    have he := F.rayBoundaryChartPoint_injective (R := k) hF
+    have he := Fan.rayGenericPoint_injective k
       (CodimensionOnePoint.eq_of_specializes (specializes_iff_mem_closure.mpr hm))
     have hn := congrArg (b.coord 0) (ha.symm.trans
       ((congrArg Ray.primitiveGenerator he).trans (hLift ▸ hr')))
     simp at hn
   refine ⟨Ψ, F, hΨ, hF, hc', hcF, d, σ, τ, s, t, g, g', a, r,
     hcone, hd₀, hd₁, hrays', ha, hgen, hg, hg', hsource,
-    hLift.symm ▸ htarget, s.comap_ker_blowupMap_rayDivisorIdeal k hF hΦ g hg r hnot,
+    hLift.symm ▸ htarget, s.comap_ker_blowupMap_rayIdealSheaf k g hg r hnot,
     .along hΦ σ hσ, ?_, hτcone⟩
   dsimp only [F]
   rw [← hstar]

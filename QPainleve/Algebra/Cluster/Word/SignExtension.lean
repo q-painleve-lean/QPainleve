@@ -127,7 +127,7 @@ private theorem signSplittingOfInvolution_conjAct_eq_one : (t).conjAct = 1 := by
     have h := (t).inl_conjAct (-1) f
     rw [signedInversionSignExtension_inl, signSplittingOfInvolution_neg_one] at h
     have hcomm := Subgroup.mem_center_iff.mp hc (clusterModularGroupInclusion k B f)
-    simpa only [← hcomm, mul_inv_cancel_right, MonoidHom.one_apply, MulAut.one_apply] using h
+    simpa only [← hcomm, mul_inv_cancel_right, one_apply, MulAut.one_apply] using h
 
 include hc in
 /-- Multiplication identifies the signed group with the product of the unsigned group and

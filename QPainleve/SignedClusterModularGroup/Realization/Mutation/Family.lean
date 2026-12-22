@@ -120,24 +120,24 @@ variable {m l : ℕ} [NeZero m] [NeZero l]
   {P₁ : Point (Over.mk (structureMap k₀ (Fin (n + 1) → ℤ))) →
     MarkedSurface k₀ m B₁ (scheme k₀ (Fin (n + 1) →₀ ℤ))}
 
-local notation "Dtor[" coeff "," Φ "," h "]" => Scheme.IdealSheafData.subscheme
-  (Fan.toricBoundaryIdeal coeff Φ h)
+local notation "Dtor[" coeff "," Φ "]" => Scheme.IdealSheafData.subscheme
+  (Fan.boundaryIdealSheaf Φ coeff)
 local notation "Pic[" coeff "," Φ "," n "]" =>
   Additive (LineBundleClass (Fan.finiteFanScheme coeff Φ)) × (Fin (n + 1) → ℤ)
 
-variable [PrestableFamily (Dtor[k₀,Φ,hΦ₀] ↘ Spec (CommRingCat.of k₀))]
-  [PrestableFamily (Dtor[k₀,MutFan[b,s,k,hOpp],hΨ₀] ↘ Spec (CommRingCat.of k₀))]
-  {γ₀ γ₁ : Type*} {a₀ : γ₀ → (Dtor[k₀,Φ,hΦ₀] ↘ Spec (CommRingCat.of k₀)).smoothLocus}
-  {a₁ : γ₁ → (Dtor[k₀,MutFan[b,s,k,hOpp],hΨ₀] ↘ Spec (CommRingCat.of k₀)).smoothLocus}
+variable [PrestableFamily (Dtor[k₀,Φ] ↘ Spec (CommRingCat.of k₀))]
+  [PrestableFamily (Dtor[k₀,MutFan[b,s,k,hOpp]] ↘ Spec (CommRingCat.of k₀))]
+  {γ₀ γ₁ : Type*} {a₀ : γ₀ → (Dtor[k₀,Φ] ↘ Spec (CommRingCat.of k₀)).smoothLocus}
+  {a₁ : γ₁ → (Dtor[k₀,MutFan[b,s,k,hOpp]] ↘ Spec (CommRingCat.of k₀)).smoothLocus}
   {T₀ : Scheme.NodalCycleNumbering a₀ l} {T₁ : Scheme.NodalCycleNumbering a₁ l}
   {o₀ o₁ : ZMod l} {J₀ : L₀ →ₗ[ℤ] Pic[k₀,Φ,n]} {J₁ : L₁ →ₗ[ℤ] Pic[k₀,MutFan[b,s,k,hOpp],n]}
   {r₀ : ZMod l ≃ Φ.Ray} {r₁ : ZMod l ≃ (MutFan[b,s,k,hOpp]).Ray}
 
 local notation "M(" c ")" => P₀ (src(c))
 local notation "M′(" c ")" => P₁ (dst(c))
-local notation "Aux₀(" c ")" => Sigma.fst (internalBlowupTower k₀ (h₀ := hΦ₀) b s
+local notation "Aux₀(" c ")" => Sigma.fst (internalBlowupTower k₀ b s
   center(χ(src(c))))
-local notation "Aux₁(" c ")" => Sigma.fst (internalBlowupTower k₀ (h₀ := hΨ₀) b (t)
+local notation "Aux₁(" c ")" => Sigma.fst (internalBlowupTower k₀ b (t)
   center(χ(dst(c))))
 local notation "Models₀(" c ")" => ContractedToricFiber (h₀ := hΦ₀)
   b s hΦ T₀ o₀ J₀ χ(src(c)) (M(c))
@@ -150,8 +150,8 @@ geometric realization of the typed mutation step. The Picard pullback is the int
 mutation isometry. The action on numbered branches is rotation by the unique index
 whose boundary class pulls back to the class of source component zero. -/
 theorem exists_mutate
-    (hr₀ : ∀ j, T₀.component j = Φ.boundaryNormalizationComponentEquiv k₀ hΦ (r₀ j))
-    (hr₁ : ∀ j, T₁.component j = (Ψ).boundaryNormalizationComponentEquiv k₀ (hΨ) (r₁ j))
+    (hr₀ : ∀ j, T₀.component j = Φ.boundaryNormalizationComponentEquiv k₀ (r₀ j))
+    (hr₁ : ∀ j, T₁.component j = (Ψ).boundaryNormalizationComponentEquiv k₀ (r₁ j))
     (hAdjacent : b.detDualEquiv (r₀ 0).primitiveGenerator (r₀ 1).primitiveGenerator = 1 ∧
       ∃ σ : Φ.cones, (r₀ 0).toCone ≤ σ ∧ (r₀ 1).toCone ≤ σ)
     (hPositive : ∀ j, b.detDualEquiv (r₁ j).primitiveGenerator

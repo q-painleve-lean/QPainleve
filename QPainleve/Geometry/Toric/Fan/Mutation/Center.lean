@@ -53,7 +53,7 @@ private theorem centerEval_single_zsmul (d : Kˣ) (a : S(ρ.toCone)) (r : K) (n 
     (ha : (a : N →+ ℤ) = n • χ(u)) :
     centerEval b ρ d (single a r) = r * (-(↑d⁻¹ : K)) ^ n := by
   have hz : (n • χ(u)) u = 0 := by
-    simp only [AddMonoidHom.zsmul_apply, LinearMap.toAddMonoidHom_coe, b.detDualEquiv_self,
+    simp only [smul_apply, LinearMap.toAddMonoidHom_coe, b.detDualEquiv_self,
       smul_zero]
   have he : a = ρ.chartCharacter hz := Subtype.ext (by simpa only [Ray.coe_chartCharacter] using ha)
   rw [he]
@@ -108,7 +108,7 @@ private theorem signedPivot_mem :
   rw [ρ.mem_rayDualSemigroup_iff]
   by_cases h : pivotChar u < 0
   · simpa only [raySide, h, decide_true, mutationChartCharacter_true,
-      AddMonoidHom.neg_apply, neg_nonneg] using h.le
+      neg_apply, neg_nonneg] using h.le
   · simpa only [raySide, h, decide_false, mutationChartCharacter_false] using not_lt.mp h
 
 local notation "s" => raySide b ρ (v := v)
@@ -151,12 +151,12 @@ private theorem exponentEquiv_char
     rw [coe_mutationFanRayEquiv_primitiveGenerator]
     simp
   by_cases h : pivotChar u < 0
-  · simp only [raySide, h, decide_true, ↓reduceIte, AddMonoidHom.zsmul_apply, hx,
+  · simp only [raySide, h, decide_true, ↓reduceIte, smul_apply, hx,
       targetCharacter_apply_pivot, hdet, max_eq_left (neg_nonneg.mpr h.le), zsmul_eq_mul,
       Int.cast_id]
     ring
   · simp only [raySide, h, decide_false, Bool.false_eq_true, ↓reduceIte,
-      AddMonoidHom.zsmul_apply, hx, max_eq_right (neg_nonpos.mpr (not_lt.mp h)), zero_mul,
+      smul_apply, hx, max_eq_right (neg_nonpos.mpr (not_lt.mp h)), zero_mul,
       add_zero]
 
 variable (c d : Kˣ)
@@ -168,7 +168,7 @@ private theorem centerEval_pivotBinomial_of_ne_zero (h : pivotChar u ≠ 0) :
   have hq : Subtype.val q u ≠ 0 := by
     by_cases hn : pivotChar u < 0
     · simpa only [raySide, hn, decide_true, mutationChartCharacter_true,
-        AddMonoidHom.neg_apply, neg_ne_zero] using h
+        neg_apply, neg_ne_zero] using h
     · simpa only [raySide, hn, decide_false, mutationChartCharacter_false] using h
   rw [mutationChartBinomial_eq, map_add, AlgHom.commutes, centerEval_single_eq_zero _ _ _ _ _ hq,
     add_zero]
@@ -179,7 +179,7 @@ private theorem centerEval_pivotBinomial_of_zsmul (j : ℤ)
     (hj : pivotChar = j • χ(u)) :
     centerEval b ρ d B = 1 + (c : K) * (-(↑d⁻¹ : K)) ^ j := by
   have h : pivotChar u = 0 := by
-    rw [hj, AddMonoidHom.zsmul_apply, LinearMap.toAddMonoidHom_coe, b.detDualEquiv_self, smul_zero]
+    rw [hj, smul_apply, LinearMap.toAddMonoidHom_coe, b.detDualEquiv_self, smul_zero]
   have hq : Subtype.val q = j • χ(u) := by
     simpa only [raySide, h, lt_irrefl, decide_false, mutationChartCharacter_false] using hj
   rw [mutationChartBinomial_eq, map_add, AlgHom.commutes,
@@ -202,7 +202,7 @@ private theorem centerEval_pivotBinomial_ne_zero (hprim : IsPrimitive v)
     · rw [centerEval_pivotBinomial_of_zsmul b ρ c d (-1) (by
         ext x
         simp only [hvu, map_neg, LinearMap.toAddMonoidHom_coe, LinearMap.neg_apply,
-          neg_one_zsmul, AddMonoidHom.neg_apply])]
+          neg_one_zsmul, neg_apply])]
       intro he
       apply hopp (by simp [hvu])
       apply Units.ext
@@ -279,7 +279,7 @@ private theorem mutationChartAlgEquiv_eval (hf : centerEval b ρ d B ≠ 0)
       centerEval_single_zsmul b τ movedParameter a' _ n hn.symm,
       one_mul, one_mul, localizedCenterEval_binomial_zpow]
     have hdeg : a.val v = n * δ := by
-      simpa only [AddMonoidHom.zsmul_apply, zsmul_eq_mul, Int.cast_id, targetCharacter_apply_pivot]
+      simpa only [smul_apply, zsmul_eq_mul, Int.cast_id, targetCharacter_apply_pivot]
         using (DFunLike.congr_fun hn v).symm
     rw [hdeg]
     exact centerEval_movedParameter_zpow b ρ c d n
@@ -338,10 +338,10 @@ the points with ruling coordinate `-c⁻¹`. The formula applies to every other 
 noncollision assumption. -/
 theorem mutationComplementIso_transports_internal_centers (hprim : IsPrimitive v)
     (hsame : u = v → d ≠ c) (hopp : u = -v → d * c ≠ 1) :
-    (((τ).internalCenter K (h₀ := hΨ) b movedParameter).val.map
-        ((Ψ).toricBoundaryIdeal K hΨ).subschemeι).comap ((E).hom ≫ (U₁).ι) =
-      ((ρ.internalCenter K (h₀ := hΦ) b d).val.map
-        (Φ.toricBoundaryIdeal K hΦ).subschemeι).comap (U₀).ι := by
+    (((τ).internalCenter K b movedParameter).val.map
+        ((Ψ).boundaryIdealSheaf K).subschemeι).comap ((E).hom ≫ (U₁).ι) =
+      ((ρ.internalCenter K b d).val.map
+        (Φ.boundaryIdealSheaf K).subschemeι).comap (U₀).ι := by
   obtain ⟨p, hp, hp'⟩ :=
     exists_binomialCenter_mutationComplementIso b ρ hv hpos hneg c d hprim hsame hopp
   let : Nonempty Φ.cones := hΦ

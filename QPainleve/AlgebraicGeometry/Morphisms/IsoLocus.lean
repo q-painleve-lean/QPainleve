@@ -11,8 +11,6 @@ public import Mathlib.AlgebraicGeometry.Morphisms.Separated
 public import TauCeti.AlgebraicGeometry.Morphisms.IsoLocus
 public import TauCeti.AlgebraicGeometry.Scheme.Regular.Scheme
 
-import Mathlib.AlgebraicGeometry.PullbackCarrier
-
 /-!
 # Isomorphism loci of scheme morphisms
 
@@ -139,19 +137,5 @@ theorem first_occurrence_of_projected_points (f : X ⟶ Y) (g : X ⟶ Z) {n : �
       (by rwa [Set.mem_preimage, hproj']) ht hproj'
     exact hfirst k (by simpa only [Fin.lt_def, Fin.val_natAdd, Nat.add_lt_add_iff_left] using hk)
       (hw.symm.trans (congrArg f hpt'))
-
-attribute [local instance] specializationOrder
-
-/-- Codimension is preserved over the isomorphism locus of a morphism. -/
-theorem coheight_eq_of_apply_mem_isoLocus (f : X ⟶ Y) {x : X} (hx : f x ∈ f.isoLocus) :
-    Order.coheight (f x) = Order.coheight x := by
-  let U := f.isoLocus
-  let x' : (f ⁻¹ᵁ U).toScheme := ⟨x, f.mem_preimage.mpr hx⟩
-  have : IsIso (f ∣_ U) := f.le_isoLocus_iff.mp le_rfl
-  have : IsOpenImmersion ((f ⁻¹ᵁ U).ι ≫ f) := by rw [← morphismRestrict_ι]; infer_instance
-  have hι : (f ⁻¹ᵁ U).ι x' = x := (rfl)
-  simpa only [Hom.comp_apply, hι] using
-    (coheight_eq_of_isOpenImmersion ((f ⁻¹ᵁ U).ι ≫ f) (x := x')).trans
-      (coheight_eq_of_isOpenImmersion (f ⁻¹ᵁ U).ι (x := x')).symm
 
 end AlgebraicGeometry.Scheme.Hom

@@ -5,14 +5,21 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Morphisms.Modification.IsoLocus
+public import Mathlib.AlgebraicGeometry.ZariskisMainTheorem
+public import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus
 public import QPainleve.Geometry.Toric.Fan.TorusAction.Evaluation
 public import TauCeti.AlgebraicGeometry.Birational.Irreducible
+public import TauCeti.AlgebraicGeometry.Morphisms.Dominant
+public import TauCeti.AlgebraicGeometry.Morphisms.Modification.Centre
+public import TauCeti.AlgebraicGeometry.Morphisms.Modification.FunctionField
+public import TauCeti.AlgebraicGeometry.Morphisms.Modification.IsoLocus
+public import TauCeti.AlgebraicGeometry.Scheme.Normal
 
 import QPainleve.AlgebraicGeometry.IdealSheaf.Restriction
 import QPainleve.AlgebraicGeometry.Scheme.FunctionField
 import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
+import TauCeti.AlgebraicGeometry.Morphisms.Modification.Lift
 import TauCeti.AlgebraicGeometry.Morphisms.Smooth.GeometricallyReduced
 
 /-!
@@ -68,6 +75,7 @@ structure ContractedToricTranslation
   /-- The lift commutes with the projections to the contractions. -/
   commutes : p ≫ e.hom = iso.hom ≫ q
 
+omit [Nonempty Φ.cones] in
 variable {b s c d} in
 /-- The translating character determines its ordered lift. -/
 @[ext]
@@ -118,7 +126,7 @@ theorem ContractedToricTranslation.comap_boundary
     D'.isReduced_subscheme_iff_radical_eq.mp ‹IsReduced D'.subscheme›] using
     congrArg (vanishingIdeal (X := X)) hsupport
 
-variable {b s c d} [PerfectField K] in
+variable {b s c d} in
 /-- When a translating lift descends to the base surfaces, its pullback identifies
 their Picard classes in the coordinates on the ordered models. -/
 theorem ContractedToricTranslation.pullback_marking {e : X ≅ X'}
@@ -151,8 +159,8 @@ theorem existsUnique_contractedToricTranslation_of_eq_scaled_characters
       letI : IsModification (π d) := isModification_internalBlowupTower_toBase K b s d hΦ
       letI : IrreducibleSpace (Y c) := (IsModification.birational p).irreducibleSpace
       letI : IrreducibleSpace (Y d) := (IsModification.birational q).irreducibleSpace
-      letI : IsIso p.functionFieldMap := p.isIso_functionFieldMap_of_isModification
-      letI : IsIso q.functionFieldMap := q.isIso_functionFieldMap_of_isModification
+      letI : IsIso p.functionFieldMap := IsModification.isIso_functionFieldMap p
+      letI : IsIso q.functionFieldMap := IsModification.isIso_functionFieldMap q
       let e₀ := (π c).functionFieldMap ≫ CategoryTheory.inv (p.functionFieldMap)
       let e₁ := (π d).functionFieldMap ≫ CategoryTheory.inv (q.functionFieldMap)
       ∀ j : Fin n, (e₁ ≫ e.hom.functionFieldMap).hom (C (d j : K) * χ₀ (m j)) =
@@ -166,8 +174,8 @@ theorem existsUnique_contractedToricTranslation_of_eq_scaled_characters
     have := smoothOfRelativeDimension_internalBlowupTower K b s c hΦ
     have : Smooth (π c ≫ base) := SmoothOfRelativeDimension.smooth 2 _
     exact (π c ≫ base).isReduced_of_smooth
-  have := p.isIso_functionFieldMap_of_isModification
-  have : IsIso q.functionFieldMap := q.isIso_functionFieldMap_of_isModification
+  have := IsModification.isIso_functionFieldMap p
+  have : IsIso q.functionFieldMap := IsModification.isIso_functionFieldMap q
   -- Compare the two ordered models over the generic point of the same contraction.
   obtain ⟨f, hf, hfd⟩ := p.exists_isDominant_section_genericPoint
   obtain ⟨g, hg, hgd⟩ := (q ≫ e.inv).exists_isDominant_section_genericPoint
@@ -201,7 +209,7 @@ theorem existsUnique_contractedToricTranslation_of_eq_scaled_characters
       exact hg'.symm
   refine ⟨{ default := ⟨χ, t, ht, htq⟩, uniq := fun u ↦ ContractedToricTranslation.ext K ?_ }⟩
   apply huniq u.character
-  refine ⟨u.iso, u.isLift, q.eq_of_comp_eq_of_isModification ?_⟩
+  refine ⟨u.iso, u.isLift, IsModification.hom_ext q ?_⟩
   rw [Category.assoc, ← u.commutes, ← Category.assoc, hg']
 
 end TauCeti.Toric.Fan

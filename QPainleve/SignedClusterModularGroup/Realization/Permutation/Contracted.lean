@@ -41,8 +41,8 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "XTor[" r "]" => Spec (CommRingCat.of (LaurentRing k₀ (Fin r)))
-local notation "D[" coeff "," Φ "," h "]" => Scheme.IdealSheafData.subscheme
-  (Fan.toricBoundaryIdeal coeff Φ h)
+local notation "D[" coeff "," Φ "]" => Scheme.IdealSheafData.subscheme
+  (Fan.boundaryIdealSheaf Φ coeff)
 local notation "Pic[" coeff "," Φ "," r "]" =>
   Additive (LineBundleClass (Fan.finiteFanScheme coeff Φ)) × (Fin r → ℤ)
 local notation "centers(" c ")" => (fun j : Fin r ↦ c (ofAdd (Pi.single j 1)))
@@ -50,8 +50,8 @@ local notation "model[" s "," c "]" => internalBlowupTower k₀ b s (centers(c))
 local notation "renameX(" σ ")" =>
   Spec.map (CommRingCat.ofHom (AlgHom.toRingHom (rename (R := k₀) (Equiv.toFun σ))))
 
-variable [hpre : PrestableFamily (D[k₀,Φ,h₀] ↘ Spec (.of k₀))] {γ : Type*} {a : γ →
-  (D[k₀,Φ,h₀] ↘ Spec (.of k₀)).smoothLocus}
+variable [hpre : PrestableFamily (D[k₀,Φ] ↘ Spec (.of k₀))] {γ : Type*} {a : γ →
+  (D[k₀,Φ] ↘ Spec (.of k₀)).smoothLocus}
   {T : Scheme.NodalCycleNumbering a m} {o : ZMod m} {J : L →ₗ[ℤ] Pic[k₀,Φ,r]}
 
 variable {c d : Multiplicative (Fin r → ℤ) →* k₀ˣ}

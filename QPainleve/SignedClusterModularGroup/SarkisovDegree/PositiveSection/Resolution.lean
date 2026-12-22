@@ -64,7 +64,7 @@ theorem exists_positiveSection_pivots_with_bidegree_drop
     let : Nonempty Φ.cones := hc.nonempty_cones
     let : SmoothOfRelativeDimension 2 f :=
       (by simpa using Module.finrank_eq_card_basis b : Module.finrank ℤ N = 2) ▸
-        Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+        hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
     let : IsNoetherian X := isNoetherian_of_finiteType f
     let v := (T.picardMarking hT f).symm (Additive.ofMul (pullback g H))
     let a := (C).repr v.1 0

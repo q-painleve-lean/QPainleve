@@ -8,11 +8,6 @@ module
 public import Mathlib.AlgebraicGeometry.Artinian
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Stalk
 
-import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
-import QPainleve.AlgebraicGeometry.Scheme.Stalk
-import TauCeti.AlgebraicGeometry.IdealSheaf.Affine
-import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
-
 /-!
 # Stalks of ideal sheaves
 
@@ -72,15 +67,6 @@ theorem isReduced_subscheme_of_stalkIdeal_eq_maximalIdeal (I : X.IdealSheafData)
     infer_instance
   exact isReduced_of_isReduced_stalk I.subscheme
 
-/-- An ideal sheaf is determined by its pullbacks to the spectra of the local rings. -/
-theorem eq_of_comap_fromSpecStalk_eq {I J : X.IdealSheafData}
-    (h : ∀ x : X, I.comap (X.fromSpecStalk x) = J.comap (X.fromSpecStalk x)) : I = J := by
-  have hlocal (R : Type u) [CommRing R] [IsLocalRing R] (g : Spec (.of R) ⟶ X) :
-      I.comap g = J.comap g := by
-    rw [← Scheme.Spec_stalkClosedPointTo_fromSpecStalk g, comap_comp, comap_comp, h]
-  exact le_antisymm (le_of_comap_Spec_isLocalRing fun R _ _ g ↦ (hlocal R g).le)
-    (le_of_comap_Spec_isLocalRing fun R _ _ g ↦ (hlocal R g).ge)
-
 /-- A nonzero ideal sheaf on an integral locally Noetherian scheme has finite order at every
 point. -/
 theorem stalkOrder_lt_top_of_ne_bot [IsIntegral X] [IsLocallyNoetherian X]
@@ -103,77 +89,10 @@ theorem stalkOrder_lt_top_of_ne_bot [IsIntegral X] [IsLocallyNoetherian X]
 
 variable {Y : Scheme.{u}}
 
-/-- Extending an ideal along a scheme morphism can only increase its stalk order. -/
-theorem stalkOrder_le_comap (J : Y.IdealSheafData) (f : X ⟶ Y) (x : X) :
-    J.stalkOrder (f x) ≤ (J.comap f).stalkOrder x := by
-  refine ENat.forall_natCast_le_iff_le.mp fun n hn ↦ ?_
-  rw [J.natCast_le_stalkOrder_iff] at hn
-  rw [natCast_le_stalkOrder_iff, stalkIdeal_comap]
-  let φ := (f.stalkMap x).hom
-  refine (Ideal.map_mono (f := φ) hn).trans ?_
-  rw [Ideal.map_pow]
-  exact Ideal.pow_right_mono (IsLocalRing.map_maximalIdeal_le φ) _
-
-/-- An isomorphism on local rings preserves the order of an inverse-image ideal. -/
-theorem stalkOrder_comap_of_isIso_stalkMap (J : Y.IdealSheafData)
-    (f : X ⟶ Y) (x : X) [IsIso (f.stalkMap x)] :
-    (J.comap f).stalkOrder x = J.stalkOrder (f x) := by
-  rw [stalkOrder_def, stalkIdeal_comap, J.stalkOrder_def]
-  exact Ideal.localOrder_map_equiv _ (asIso (f.stalkMap x)).commRingCatIsoToRingEquiv
-
-/-- In a commutative square of closed subschemes, if the induced map of closed subschemes
-is an isomorphism and the ambient stalk map at a point of the source subscheme is an isomorphism,
-then the inverse-image ideal and the source ideal have the same stalk at that point. -/
-theorem stalkIdeal_comap_eq_of_isIso_stalkMap (J : Y.IdealSheafData) {I : X.IdealSheafData}
-    (f : X ⟶ Y) (g : I.subscheme ⟶ J.subscheme)
-    (w : I.subschemeι ≫ f = g ≫ J.subschemeι) [IsIso g] (z : I.subscheme)
-    [IsIso (f.stalkMap (I.subschemeι z))] :
-    (J.comap f).stalkIdeal (I.subschemeι z) = I.stalkIdeal (I.subschemeι z) := by
-  have hy : f (I.subschemeι z) = J.subschemeι (g z) := congr($(w) z)
-  let c := (Y.presheaf.stalkCongr (.of_eq hy)).hom
-  have hc : f.stalkMap (I.subschemeι z) ≫ I.subschemeι.stalkMap z =
-      (c ≫ J.subschemeι.stalkMap (g z)) ≫ g.stalkMap z := by
-    have h := Scheme.Hom.stalkMap_congr_hom _ _ w z
-    simp only [Scheme.Hom.stalkMap_comp] at h
-    exact h.trans (Category.assoc c (J.subschemeι.stalkMap (g z)) (g.stalkMap z)).symm
-  have hker := congrArg (fun a : Y.presheaf.stalk (f (I.subschemeι z)) ⟶
-    I.subscheme.presheaf.stalk z ↦ RingHom.ker a.hom) hc
-  rw [CommRingCat.hom_comp, CommRingCat.hom_comp,
-    RingHom.ker_comp_of_injective _ (ConcreteCategory.bijective_of_isIso (g.stalkMap z)).injective,
-    CommRingCat.hom_comp, ← RingHom.comap_ker, ← RingHom.comap_ker,
-    I.subschemeι.ker_stalkMap_of_isClosedImmersion, J.subschemeι.ker_stalkMap_of_isClosedImmersion,
-    ker_subschemeι, ker_subschemeι] at hker
-  have htransport {y y' : Y} (h : y = y') :
-      (J.stalkIdeal y').comap (Y.presheaf.stalkCongr (.of_eq h)).hom.hom = J.stalkIdeal y := by
-    subst y'
-    simp
-  unfold c at hker
-  rw [htransport hy] at hker
-  rw [stalkIdeal_comap, ← hker, Ideal.map_comap_of_surjective _
-    (ConcreteCategory.bijective_of_isIso (f.stalkMap (I.subschemeι z))).surjective]
-
 end AlgebraicGeometry.Scheme.IdealSheafData
 
 namespace AlgebraicGeometry.Scheme.Hom
 
 open IdealSheafData TauCeti.AlgebraicGeometry
-
-/-- Localizing over a closed point preserves closed subschemes supported in its fiber. -/
-theorem isIso_subschemeMap_comap_pullback_fst_of_support_le
-    {X Y : Scheme.{u}} (f : X ⟶ Y) {p : Y} {E : X.IdealSheafData}
-    (hp : IsClosed ({p} : Set Y)) (hE : (Y.fromSpecResidueField p).ker.comap f = E)
-    (J : X.IdealSheafData) (hJ : J.support ≤ E.support)
-    {J' : (pullback f (Y.fromSpecStalk p)).IdealSheafData}
-    (hJ' : J' = J.comap (pullback.fst f (Y.fromSpecStalk p))) :
-    IsIso (subschemeMap J' J (pullback.fst f (Y.fromSpecStalk p)) (hJ' ▸ J.le_map_comap _)) := by
-  have h := isPullback_subschemeMap_of_eq hJ' (IsPullback.of_hasPullback f (Y.fromSpecStalk p))
-  apply h.isIso_fst_of_fromSpecStalk
-  intro x
-  have hx : J.subschemeι x ∈ (E.support : Set X) := hJ (by
-    rw [← SetLike.mem_coe, ← J.range_subschemeι]
-    exact Set.mem_range_self x)
-  rw [← hE, support_comap, Closeds.coe_preimage,
-    support_ker_fromSpecResidueField_of_isClosed hp, Set.mem_preimage, Set.mem_singleton_iff] at hx
-  exact specializes_of_eq ((Hom.comp_apply _ _ _).trans hx)
 
 end AlgebraicGeometry.Scheme.Hom

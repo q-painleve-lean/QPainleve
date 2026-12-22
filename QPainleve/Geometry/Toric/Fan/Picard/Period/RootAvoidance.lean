@@ -42,27 +42,27 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   (hΦ : Φ.IsRegular) (b : Module.Basis (Fin 2) ℤ N) (s : Fin n → Φ.Ray)
 
 local notation "ChargeKernel" => LinearMap.ker (rayChargeMap s)
-local notation "C" => IdealSheafData.subscheme (Φ.toricBoundaryIdeal F inferInstance)
+local notation "C" => IdealSheafData.subscheme (Φ.boundaryIdealSheaf F)
 
 variable [(Φ.finiteFanScheme F).IsProjectiveOver F]
   {c : Fin n → Fˣ} {X Y : Scheme} [X.Over (Spec (.of F))] [X.IsProjectiveOver F]
   [SmoothOfRelativeDimension 2 (X ↘ Spec (.of F))]
   {D : X.IdealSheafData} {d : ℕ} {T : BlowupTower X d Y}
   (hT : IsNodalBoundaryTower D (X ↘ Spec (.of F)) (𝟙 X) T)
-  (e : Y ≅ (alongBoundary (Φ.toricBoundaryIdeal F inferInstance).subschemeι
+  (e : Y ≅ (alongBoundary (Φ.boundaryIdealSheaf F).subschemeι
     (fun j ↦ (s j).internalCenter F b (c j))).1)
   (he : e.inv ≫ T.toBase ≫ (X ↘ Spec (.of F)) =
-    (alongBoundary (Φ.toricBoundaryIdeal F inferInstance).subschemeι
+    (alongBoundary (Φ.boundaryIdealSheaf F).subschemeι
       (fun j ↦ (s j).internalCenter F b (c j))).2.toTower.toBase ≫
       ((Φ.finiteFanScheme F) ↘ Spec (.of F)))
   (hD : ((D.comap T.toBase).comap e.inv).support =
-    (alongBoundary (Φ.toricBoundaryIdeal F inferInstance).subschemeι
+    (alongBoundary (Φ.boundaryIdealSheaf F).subschemeι
       (fun j ↦ (s j).internalCenter F b (c j))).2.boundaryι.ker.support)
   (hCartier : D.IsEffectiveCartier)
 
-variable [PrestableFamily ((Φ.toricBoundaryIdeal F inferInstance).subscheme ↘ Spec (.of F))]
+variable [PrestableFamily ((Φ.boundaryIdealSheaf F).subscheme ↘ Spec (.of F))]
   {α : Type*}
-  {p : α → ((Φ.toricBoundaryIdeal F inferInstance).subscheme ↘ Spec (.of F)).smoothLocus}
+  {p : α → ((Φ.boundaryIdealSheaf F).subscheme ↘ Spec (.of F)).smoothLocus}
   {a : ℕ} [NeZero a]
   (A : NodalCycleNumbering p a)
 
@@ -88,10 +88,10 @@ class. In each model the labeled centers have disjoint supports on the toric bou
 theorem exists_root_avoiding_ordered_boundary_periods [CharZero F]
     (r : ZMod a ≃ Φ.Ray)
     (hr : ∀ j, (C).dualGraphVertexEquiv p (A.vertex j) =
-      Φ.boundaryNormalizationComponentEquiv F hΦ (r j))
+      Φ.boundaryNormalizationComponentEquiv F (r j))
     (hdet : ∀ j, b.detDualEquiv (r j).primitiveGenerator (r (j + 1)).primitiveGenerator = 1)
     (hnodes : ∀ j, ∃ σ : Φ.cones, (r j).toCone ≤ σ ∧ (r (j + 1)).toCone ≤ σ ∧
-      (Φ.toricBoundaryIdeal F inferInstance).subschemeι ((C).dualGraphEdgeEquiv p (A.edge j)).val =
+      (Φ.boundaryIdealSheaf F).subschemeι ((C).dualGraphEdgeEquiv p (A.edge j)).val =
         (Φ.distinguishedSection (R := F) σ) (IsLocalRing.closedPoint F))
     (hprim : IsPrimitive δ) (hnef : (δ).toMul.IsNef F (X ↘ Spec (.of F)))
     (hsq : let : Smooth (X ↘ Spec (.of F)) := SmoothOfRelativeDimension.smooth 2 _
@@ -104,7 +104,7 @@ theorem exists_root_avoiding_ordered_boundary_periods [CharZero F]
     let : SmoothOfRelativeDimension 2 ((Φ.finiteFanScheme F) ↘ Spec (.of F)) := by
       have hrank : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
       rw [finiteFanScheme_over]
-      exact hrank ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec F hΦ
+      exact hrank ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec F
     let : LinearMap.IsPerfPair toricForm :=
       isPerfPair_internal_markedForm F hΦ (by simpa using Module.finrank_eq_card_basis b) s
         (fun j ↦ (b.detDualEquiv (s j).primitiveGenerator).toAddMonoidHom)

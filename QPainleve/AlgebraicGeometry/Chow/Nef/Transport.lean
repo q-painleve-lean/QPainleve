@@ -49,7 +49,7 @@ variable (k : Type u) [Field k] [IsAlgClosed k] {X Y : Scheme.{u}}
 variable [TopologicalSpace V(X)] [IsModuleTopology ℝ V(X)]
   [TopologicalSpace V(Y)] [IsModuleTopology ℝ V(Y)]
 
-local notation "K(" X ")" => mk (canonicalBundle k X 2)
+local notation "K(" X ")" => mk (Scheme.canonicalBundle k X 2)
 local notation "I(" X ")" => classIntersectionNumber k X
 
 /-- A Picard isometry matching the nonempty reduced nef square-zero anticanonical

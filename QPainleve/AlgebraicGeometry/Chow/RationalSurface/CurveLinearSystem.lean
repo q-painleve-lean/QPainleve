@@ -52,7 +52,7 @@ local notation "I(" p ")" => IdealSheafData.vanishingIdeal (X := X)
 local notation "cl(" h ")" =>
   (LineBundleClass.mk (IdealSheafData.IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 local notation "N(" a "," b ")" => classIntersectionNumber k X a b
-local notation "K" => LineBundleClass.mk (QPainleve.canonicalBundle k X 2)
+local notation "K" => LineBundleClass.mk (Scheme.canonicalBundle k X 2)
 local notation "P(" p ")" => primeDivisorClass p
 
 section LocallyFactorial
@@ -71,7 +71,7 @@ private theorem exists_canonical_negative_component {D : SchemeWeilDivisor X} (h
       W(D) = Additive.ofMul (P(q)) + W(D - WeilDivisor.ofPoint q) := by
   have hex : ∃ q ∈ D.support, N(K,P(q)) < 0 := by
     by_contra! h
-    rw [classIntersectionNumber_weilToLineBundleClassHom k dim₂] at hneg
+    rw [classIntersectionNumber_weilToLineBundleClassHom_right k (dim₂).le] at hneg
     exact hneg.not_ge (Finsupp.sum_nonneg fun p hp ↦ mul_nonneg (hD p) (h p hp))
   obtain ⟨q, hq, hqK⟩ := hex
   have hle : WeilDivisor.ofPoint q ≤ D := by
@@ -133,7 +133,7 @@ private theorem canonical_negative_component_is_rational
     intro hs
     apply hmin J
     apply (hJ.isExceptionalCurveOfFirstKind_iff_genus_eq_zero_and_classIntersectionNumber
-      (k := k) (dim₂).le).mpr
+      (k := k)).mpr
     exact ⟨hgen, by simpa only [primeDivisorClass_def] using hs⟩
   exact ⟨by omega, genus_eq_zero_iff_exists_iso_projectiveLine.mp hgen⟩
 
@@ -171,7 +171,7 @@ private theorem eq_ofPoint_of_minimal_rational_curve
       N(P(r),P(q)) ≤ N(P(r),P(p)) := by
     have h := congrArg (B (Additive.ofMul (P(r)))) hdecomp
     simp only [map_add, classIntersectionForm_apply, toMul_ofMul] at h
-    rw [classIntersectionNumber_weilToLineBundleClassHom k dim₂] at h
+    rw [classIntersectionNumber_weilToLineBundleClassHom_right k (dim₂).le] at h
     exact h ▸ le_add_of_nonneg_right
       (Finsupp.sum_nonneg fun s _ ↦ mul_nonneg (hE s) (nonneg r hr s))
   have hpq := hbound p hp.prop.1

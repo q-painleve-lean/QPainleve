@@ -54,8 +54,7 @@ variable {N N' : Type u} {V V' : Type*} [AddCommGroup N] [AddCommGroup V] [Modul
   {i : N →+ V} {i' : N' →+ V'}
 
 local notation "D(" b "," h ")" =>
-  Fan.toricBoundaryIdeal k (Fan.projectiveSpace b h)
-    (Fan.IsComplete.nonempty_cones (Fan.isComplete_projectiveSpace b h))
+  Fan.boundaryIdealSheaf (Fan.projectiveSpace b h) k
 
 /-- The terminal map of a specified degree-one resolution with a common pole ideal
 is a unique fan equivalence followed by a unique torus translation. The two plane
@@ -99,7 +98,7 @@ theorem existsUnique_toric_factorization_of_plane_degree_one
       (inferInstanceAs ((e₀.hom ≫ f.hom ≫ e₁.inv).IsOver S))
   have ⟨hrad₀, hrad₁⟩ : D(b,hi).radical = D(b,hi) ∧ D(b',hi').radical = D(b',hi') := by
     constructor <;> apply (isReduced_subscheme_iff_radical_eq _).mp <;>
-      rw [Fan.toricBoundaryIdeal_def k] <;> infer_instance
+      infer_instance
   have he : D(b',hi').comap e.hom = D(b,hi) := by
     have h := congrArg (fun I : (P).IdealSheafData ↦ I.comap e₀.hom) hboundary
     simpa only [e, Iso.trans_hom, Iso.symm_hom, radical_comap_of_isOpenImmersion,

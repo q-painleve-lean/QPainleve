@@ -46,50 +46,50 @@ variable {N N' : Type u} {V V' : Type*} [AddCommGroup N] [AddCommGroup N']
   {i : N →+ V} {i' : N' →+ V'} {Φ : Fan i} {Ψ : Fan i'}
 
 local notation "X[" A "]" => Fan.finiteFanScheme k A
-local notation "D[" A "," h "]" => Fan.toricBoundaryIdeal k A h
-local notation "p[" A "," h "," r "]" => Fan.rayBoundaryChartPoint (R := k) A h r
-local notation "I[" A "," h "," r "]" => Fan.rayDivisorIdeal k A h r
+local notation "D[" A "]" => Fan.boundaryIdealSheaf A k
+local notation "p[" A "," r "]" => Fan.rayGenericPoint (Φ := A) k r
+local notation "I[" A "," r "]" => Fan.rayIdealSheaf A k r
 
 section BoundaryRays
 
 variable [Nonempty Φ.cones] [Nonempty Ψ.cones]
   (hΦ : Φ.IsRegular) (hΨ : Ψ.IsRegular)
   (e : Φ.finiteFanScheme k ≅ Ψ.finiteFanScheme k)
-  (he : (Ψ.toricBoundaryIdeal k inferInstance).comap e.hom = Φ.toricBoundaryIdeal k inferInstance)
+  (he : (Ψ.boundaryIdealSheaf k).comap e.hom = Φ.boundaryIdealSheaf k)
 
 include he in
 private theorem exists_rayBoundaryPoint_image (ρ : Φ.Ray) :
-    ∃ τ : Ψ.Ray, e.hom (p[Φ,hΦ,ρ]).val = (p[Ψ,hΨ,τ]).val := by
-  have h := Φ.rayBoundaryChartPoint_notMem_zeroChart (R := k) hΦ ρ
+    ∃ τ : Ψ.Ray, e.hom (p[Φ,ρ]).val = (p[Ψ,τ]).val := by
+  have h := Fan.rayGenericPoint_notMem_range_affineChartι_bot k ρ
     (Φ.bot_mem (Nonempty.some (inferInstance : Nonempty Φ.cones)).property)
-  have hmem : (p[Φ,hΦ,ρ]).val ∈
-      (((D[Ψ,inferInstance]).comap e.hom).support : Set X[Φ]) := by
-    rwa [he, Fan.support_toricBoundaryIdeal k]
+  have hmem : (p[Φ,ρ]).val ∈
+      (((D[Ψ]).comap e.hom).support : Set X[Φ]) := by
+    rwa [he, Fan.coe_support_boundaryIdealSheaf k]
   rw [support_comap, TopologicalSpace.Closeds.coe_preimage] at hmem
-  let q := CodimensionOnePoint.mapOfIsOpenImmersion e.hom p[Φ,hΦ,ρ]
-  have hq : q ∈ Set.range (Ψ.rayBoundaryChartPoint (R := k) hΨ) := by
-    rw [Ψ.range_rayBoundaryChartPoint (R := k) hΨ
+  let q := CodimensionOnePoint.mapOfIsOpenImmersion e.hom p[Φ,ρ]
+  have hq : q ∈ Set.range (Ψ.rayGenericPoint k) := by
+    rw [Fan.range_rayGenericPoint k
       (Ψ.bot_mem (Nonempty.some (inferInstance : Nonempty Ψ.cones)).property)]
     simpa only [q, Set.mem_ofPred_eq, CodimensionOnePoint.coe_mapOfIsOpenImmersion,
-      ← Set.mem_compl_iff, ← Fan.support_toricBoundaryIdeal k, Set.mem_preimage] using hmem
+      ← Set.mem_compl_iff, ← Fan.coe_support_boundaryIdealSheaf k, Set.mem_preimage] using hmem
   obtain ⟨τ, hτ⟩ := hq
   exact ⟨τ, by simpa only [q, CodimensionOnePoint.coe_mapOfIsOpenImmersion] using
     (congrArg Subtype.val hτ).symm⟩
 
 include he in
 private theorem exists_boundary_ray_equiv :
-    ∃ r : Φ.Ray ≃ Ψ.Ray, ∀ ρ, e.hom (p[Φ,hΦ,ρ]).val = (p[Ψ,hΨ,r ρ]).val := by
+    ∃ r : Φ.Ray ≃ Ψ.Ray, ∀ ρ, e.hom (p[Φ,ρ]).val = (p[Ψ,r ρ]).val := by
   classical
-  choose r hr using exists_rayBoundaryPoint_image k hΦ hΨ e he
-  have hinv : (D[Φ,inferInstance]).comap e.inv = D[Ψ,inferInstance] := by
+  choose r hr using exists_rayBoundaryPoint_image k e he
+  have hinv : (D[Φ]).comap e.inv = D[Ψ] := by
     rw [← he, ← comap_comp, Iso.inv_hom_id, comap_id]
   refine ⟨Equiv.ofBijective r ⟨?_, ?_⟩, hr⟩
   · intro ρ τ h
-    apply Φ.rayBoundaryChartPoint_injective (R := k) hΦ
+    apply Fan.rayGenericPoint_injective k
     exact Subtype.ext (e.hom.isOpenEmbedding.injective (by rw [hr, hr, h]))
   · intro τ
-    obtain ⟨ρ, hρ⟩ := exists_rayBoundaryPoint_image k hΨ hΦ e.symm hinv τ
-    refine ⟨ρ, Ψ.rayBoundaryChartPoint_injective (R := k) hΨ (Subtype.ext ?_)⟩
+    obtain ⟨ρ, hρ⟩ := exists_rayBoundaryPoint_image k e.symm hinv τ
+    refine ⟨ρ, Fan.rayGenericPoint_injective k (Subtype.ext ?_)⟩
     rw [← hr, ← hρ, ← Scheme.Hom.comp_apply, Iso.symm_hom, Iso.inv_hom_id]
     simp
 
@@ -101,8 +101,8 @@ variable [Nonempty Φ.cones] [Nonempty Ψ.cones]
   (hΦ : Φ.IsRegular) (hΨ : Ψ.IsRegular)
   (e : Φ.finiteFanScheme k ≅ Ψ.finiteFanScheme k)
   (r : Φ.Ray ≃ Ψ.Ray)
-  (hr : ∀ ρ, e.hom (Φ.rayBoundaryChartPoint (R := k) hΦ ρ).val =
-    (Ψ.rayBoundaryChartPoint (R := k) hΨ (r ρ)).val)
+  (hr : ∀ ρ, e.hom (Φ.rayGenericPoint k ρ).val =
+    (Ψ.rayGenericPoint k (r ρ)).val)
 
 local notation "C[" F "]" => AddMonoidHom.toIntLinearMap (Fan.characterToRayDivisor F)
 local notation "P[" F "," h "]" => AddMonoidHom.toIntLinearMap (Fan.rayChartDivisorToPicard k F h)
@@ -114,17 +114,17 @@ private theorem pullback_rayDivisorToPicard (x : Ψ.Ray → ℤ) :
       P[Φ,hΦ] (pull x) := by
   let := Fintype.ofFinite Φ.Ray
   let := Fintype.ofFinite Ψ.Ray
-  let := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := k) hΦ
-  let := Ψ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := k) hΨ
+  let := hΦ.uniqueFactorizationMonoid_stalk k
+  let := hΨ.uniqueFactorizationMonoid_stalk k
   have hprime (ρ : Φ.Ray) :
-      CodimensionOnePoint.mapOfIsOpenImmersion e.hom p[Φ,hΦ,ρ] = p[Ψ,hΨ,r ρ] :=
+      CodimensionOnePoint.mapOfIsOpenImmersion e.hom p[Φ,ρ] = p[Ψ,r ρ] :=
     Subtype.ext (by simpa only [CodimensionOnePoint.coe_mapOfIsOpenImmersion] using hr ρ)
   have hclass (ρ : Φ.Ray) :
-      LineBundleClass.pullback e.hom (LineBundleClass.primeDivisorClass p[Ψ,hΨ,r ρ]) =
-        LineBundleClass.primeDivisorClass p[Φ,hΦ,ρ] := by
+      LineBundleClass.pullback e.hom (LineBundleClass.primeDivisorClass p[Ψ,r ρ]) =
+        LineBundleClass.primeDivisorClass p[Φ,ρ] := by
     rw [← hprime, LineBundleClass.pullback_primeDivisorClass_mapOfIsOpenImmersion]
   have hsum := r.sum_comp
-    (fun τ ↦ x τ • Additive.ofMul (LineBundleClass.primeDivisorClass p[Ψ,hΨ,τ]))
+    (fun τ ↦ x τ • Additive.ofMul (LineBundleClass.primeDivisorClass p[Ψ,τ]))
   rw [AddMonoidHom.coe_toIntLinearMap, AddMonoidHom.coe_toIntLinearMap,
     Fan.rayChartDivisorToPicard_apply, Fan.rayChartDivisorToPicard_apply, ← hsum]
   rw [← LineBundleClass.pullbackHom_apply, ← MonoidHom.toAdditive_apply_apply, map_sum]
@@ -134,7 +134,7 @@ private theorem pullback_rayDivisorToPicard (x : Ψ.Ray → ℤ) :
   simp only [MonoidHom.toAdditive_apply_apply, LineBundleClass.pullbackHom_apply, toMul_ofMul,
     hclass, LinearEquiv.funCongrLeft_apply, LinearMap.funLeft_apply]
 
-include hr in
+include hΦ hΨ hr in
 private theorem exists_latticeEquiv_of_boundary_image (hc : Φ.IsComplete) (hc' : Ψ.IsComplete) :
     ∃ f : N ≃+ N', ∀ ρ, f ρ.primitiveGenerator = (r ρ).primitiveGenerator := by
   let := Φ.lattice.free
@@ -184,7 +184,7 @@ private theorem exists_fanEquiv_of_boundary_image [Nonempty Φ.cones] [Nonempty 
     (hΦ : Φ.IsRegular) (hΨ : Ψ.IsRegular) (hc : Φ.IsComplete) (hc' : Ψ.IsComplete)
     (hN' : Module.finrank ℤ N' = 2)
     (e : X[Φ] ≅ X[Ψ]) (r : Φ.Ray ≃ Ψ.Ray)
-    (hr : ∀ ρ, e.hom (p[Φ,hΦ,ρ]).val = (p[Ψ,hΨ,r ρ]).val) :
+    (hr : ∀ ρ, e.hom (p[Φ,ρ]).val = (p[Ψ,r ρ]).val) :
     ∃ f : FanEquiv Φ Ψ, f.rayEquiv = r := by
   obtain ⟨l, hl⟩ := exists_latticeEquiv_of_boundary_image k hΦ hΨ e r hr hc hc'
   let Ω := Φ.mapEquiv Ψ.lattice l
@@ -214,13 +214,13 @@ theorem existsUnique_toric_factorization_of_boundary_iso
     (hΦ : Φ.IsRegular) (hΨ : Ψ.IsRegular) (hc : Φ.IsComplete) (hc' : Ψ.IsComplete)
     (_hN : Module.finrank ℤ N = 2) (hN' : Module.finrank ℤ N' = 2)
     (e : X[Φ] ≅ X[Ψ]) [e.hom.IsOver (Spec (.of k))]
-    (he : (D[Ψ,hc'.nonempty_cones]).comap e.hom = D[Φ,hc.nonempty_cones]) :
+    (he : (D[Ψ]).comap e.hom = D[Φ]) :
     letI := hc'.nonempty_cones
     ∃! q : FanEquiv Φ Ψ × (Multiplicative (N' →+ ℤ) →* kˣ),
       q.1.toFanHom.finiteFanSchemeHom k ≫ (Ψ.torusTranslationIso k q.2).hom = e.hom := by
   let := hc.nonempty_cones
   let := hc'.nonempty_cones
-  obtain ⟨r, hr⟩ := exists_boundary_ray_equiv k hΦ hΨ e he
+  obtain ⟨r, hr⟩ := exists_boundary_ray_equiv k e he
   obtain ⟨f, hfr⟩ := exists_fanEquiv_of_boundary_image k hΦ hΨ hc hc' hN' e r hr
   let a := asIso (f.toFanHom.finiteFanSchemeHom k)
   let t := a.symm ≪≫ e
@@ -228,18 +228,18 @@ theorem existsUnique_toric_factorization_of_boundary_iso
     inferInstanceAs ((f.toFanHom.finiteFanSchemeHom k).IsOver (Spec (.of k)))
   have : t.hom.IsOver (Spec (.of k)) :=
     inferInstanceAs ((a.inv ≫ e.hom).IsOver (Spec (.of k)))
-  have hfix (ρ : Ψ.Ray) : (I[Ψ,hΨ,ρ]).comap t.hom = I[Ψ,hΨ,ρ] := by
-    apply (Ψ.comap_rayDivisorIdeal_eq_iff k hΨ t ρ).mpr
+  have hfix (ρ : Ψ.Ray) : (I[Ψ,ρ]).comap t.hom = I[Ψ,ρ] := by
+    apply (Ψ.comap_rayIdealSheaf_eq_iff k t ρ).mpr
     obtain ⟨τ, rfl⟩ := f.rayEquiv.surjective ρ
-    have hτ : a.hom (p[Φ,hΦ,τ]).val = (p[Ψ,hΨ,f.rayEquiv τ]).val :=
-      f.finiteFanSchemeHom_rayBoundaryChartPoint k hΦ hΨ τ
+    have hτ : a.hom (p[Φ,τ]).val = (p[Ψ,f.rayEquiv τ]).val :=
+      f.finiteFanSchemeHom_rayGenericPoint k τ
     dsimp only [t]
     rw [Iso.trans_hom, Iso.symm_hom, Scheme.Hom.comp_apply, ← hτ,
       ← Scheme.Hom.comp_apply a.hom a.inv, a.hom_inv_id]
     rw [hτ, hfr]
     simpa using hr τ
   obtain ⟨χ, hχ, huniq⟩ :=
-    Ψ.existsUnique_torusTranslation_of_comap_rayBoundaryIdeal_eq k hΨ hc' t hfix
+    Ψ.existsUnique_torusTranslation_of_comap_rayBoundaryIdeal_eq k hc' t hfix
   refine ⟨⟨f, χ⟩, ?_, ?_⟩
   · dsimp only
     rw [hχ, Iso.trans_hom, Iso.symm_hom]
@@ -248,13 +248,13 @@ theorem existsUnique_toric_factorization_of_boundary_iso
     have hg : g.rayEquiv = r := by
       apply Equiv.ext
       intro ρ
-      apply Ψ.rayBoundaryChartPoint_injective (R := k) hΨ
+      apply Fan.rayGenericPoint_injective k
       apply Subtype.ext
-      have hp := congrArg (fun (m : X[Φ] ⟶ X[Ψ]) ↦ m (p[Φ,hΦ,ρ]).val) hψ
-      rw [Scheme.Hom.comp_apply, g.finiteFanSchemeHom_rayBoundaryChartPoint k hΦ hΨ, hr] at hp
+      have hp := congrArg (fun (m : X[Φ] ⟶ X[Ψ]) ↦ m (p[Φ,ρ]).val) hψ
+      rw [Scheme.Hom.comp_apply, g.finiteFanSchemeHom_rayGenericPoint k, hr] at hp
       rw [← hp]
-      exact ((Ψ.comap_rayDivisorIdeal_eq_iff k hΨ (Ψ.torusTranslationIso k ψ) (g.rayEquiv ρ)).mp
-        (Ψ.comap_rayBoundaryIdeal_torusTranslation_hom k hΨ ψ (g.rayEquiv ρ))).symm
+      exact ((Ψ.comap_rayIdealSheaf_eq_iff k (Ψ.torusTranslationIso k ψ) (g.rayEquiv ρ)).mp
+        (Ψ.comap_rayBoundaryIdeal_torusTranslation_hom k ψ (g.rayEquiv ρ))).symm
     have hgf := FanEquiv.eq_of_rayEquiv_eq hc (hg.trans hfr.symm)
     subst g
     congr 1

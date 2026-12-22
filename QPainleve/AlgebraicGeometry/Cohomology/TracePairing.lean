@@ -12,8 +12,8 @@ public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 public import QPainleve.AlgebraicGeometry.Modules.InternalHom.Sections
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Dimension
 import QPainleve.AlgebraicGeometry.CartierDivisor.Support
-import QPainleve.AlgebraicGeometry.Cohomology.Projective
 import QPainleve.AlgebraicGeometry.Cohomology.Support
+import TauCeti.AlgebraicGeometry.Cohomology.ProjectiveSpace.Finite
 import TauCeti.AlgebraicGeometry.Cohomology.PushforwardAcyclic.Affine
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.ZeroLocus
 import TauCeti.Topology.KrullDimension.Irreducible
@@ -204,7 +204,7 @@ theorem surjective_cohomologyMap_of_ne_zero (L K : InvertibleSheaf X)
     (Homeomorph.setCongr I.range_subschemeι)
   have hdim' : topologicalKrullDim I.subscheme < q :=
     e.isHomeomorph.topologicalKrullDim_eq.trans_lt (hs'.trans_le hdim)
-  exact subsingleton_cohomology_of_projective_dim_lt (k := k) _ hdim'
+  exact subsingleton_cohomology_of_topologicalKrullDim_lt k _ hdim'
 
 /-- A nonzero top-degree trace on a line bundle separates global sections of
 the internal Hom from any other line bundle on an integral projective scheme. -/
@@ -220,8 +220,8 @@ theorem isPerfPair_cohomologyTracePairing_iff_finrank (L K : InvertibleSheaf X)
     (hdim : topologicalKrullDim X ≤ q) (tr : Cohomology K.obj q →ₗ[k] k) (htr : tr ≠ 0) :
     (cohomologyTracePairing (M := L.obj) k q tr).IsPerfPair ↔
       Module.finrank k (Cohomology L.obj q) = Module.finrank k Γ((ihom L.obj).obj K.obj, ⊤) := by
-  have := moduleFinite_cohomology_of_isProjectiveOver k L.obj q
-  have := moduleFinite_cohomology_of_isProjectiveOver k (K.tensorProduct L.dual).obj 0
+  have := finite_cohomology_of_isProjectiveOver k L.obj q
+  have := finite_cohomology_of_isProjectiveOver k (K.tensorProduct L.dual).obj 0
   have := Module.Finite.equiv (L.sectionsInternalHomLinearEquiv k K).symm
   constructor
   · intro h

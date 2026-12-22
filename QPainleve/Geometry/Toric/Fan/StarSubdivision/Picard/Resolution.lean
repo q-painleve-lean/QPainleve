@@ -10,6 +10,7 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.Incidence
 public import QPainleve.Geometry.Toric.Fan.Ruling.Subdivision
 public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Picard.Hirzebruch
 
+import QPainleve.Geometry.Toric.BaseChange.Boundary.RayDivisor
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Centres.First
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.Geometry.Toric.Fan.Ruling.FixedPoint
@@ -115,8 +116,8 @@ theorem exists_hirzebruch_toric_link_resolution_of_absent_corner
           ∀ x ∈ γ.val, Ψ.lattice.realCharacter m x ≤ 0) (j : Fin n),
         Ψ.characterRuling K m h₁ (hU'.baseCenter (j.natAdd 1)) =
           Φ.characterRuling K m h₀ (hT.baseCenter j)) ∧
-      hU'.strictTransformCenterIndices (Ψ.rayDivisorIdeal K hΨ (r' 0)) =
-        (hT.strictTransformCenterIndices (Φ.rayDivisorIdeal K hΦ (r 0))).map
+      hU'.strictTransformCenterIndices (Ψ.rayIdealSheaf K (r' 0)) =
+        (hT.strictTransformCenterIndices (Φ.rayIdealSheaf K (r 0))).map
           (Fin.natAddEmb 1) ∧
       (∀ j : Fin n, hU'.baseCenter (j.natAdd 1) ≠ hU'.baseCenter (0 : Fin (1 + n)) →
         (∀ l < j, hT.baseCenter l ≠ hT.baseCenter j) →
@@ -183,10 +184,11 @@ theorem exists_hirzebruch_toric_link_resolution_of_absent_corner
   · have hray : (r 0).primitiveGenerator = (r' 0).primitiveGenerator :=
       (congrFun hr 0).trans (hd₀.symm.trans (congrFun hr' 0).symm)
     have hcoeff := hT.strictTransformCoefficients_of_prepended_toric_link K
-      ((finrank_eq_card_basis b).trans (Fintype.card_fin 2)) hΦ hΨ hF σ τ s t g g' hg hg'
+      ((finrank_eq_card_basis b).trans (Fintype.card_fin 2)) hΦ hΨ σ τ s t g g' hg hg'
       (r 0) (r' 0) hray hL hU R.iso R.isLift hq hA f hf hE hTail
     classical
-    rw [Ψ.stalkOrder_rayBoundaryIdeal_distinguishedPoint K hΨ, ite_eq_right hOff] at hcoeff
+    rw [Ψ.stalkOrder_rayDivisor_distinguishedPoint K hΨ τ (r' 0) (IsLocalRing.closedPoint K),
+      ite_eq_right hOff] at hcoeff
     ext j
     rw [mem_strictTransformCenterIndices, hcoeff]
     refine Fin.addCases (fun l ↦ ?_) (fun l ↦ ?_) j

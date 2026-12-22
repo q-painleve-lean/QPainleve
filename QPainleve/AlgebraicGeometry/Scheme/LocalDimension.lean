@@ -8,6 +8,7 @@ module
 public import TauCeti.AlgebraicGeometry.IdealSheaf.VanishingIdeal
 public import TauCeti.AlgebraicGeometry.Scheme.CodimensionOnePoint
 public import TauCeti.AlgebraicGeometry.Scheme.LocalDimension
+import TauCeti.AlgebraicGeometry.Chow.TopDimension
 import TauCeti.AlgebraicGeometry.Morphisms.ClosedImmersion.Basic
 
 /-!
@@ -32,14 +33,12 @@ public theorem coheight_apply_genericPoint_eq_one_of_dim_eq_two
     (k : Type u) [Field k] [X.Over (Spec (.of k))] [LocallyOfFiniteType (X ↘ Spec (.of k))]
     [IrreducibleSpace X] (hX : topologicalKrullDim X = 2)
     (hC : topologicalKrullDim C = 1) : Order.coheight (i (genericPoint C)) = 1 := by
-  have hdim := coheight_add_height_eq_topologicalKrullDim k (i (genericPoint C))
-  rw [i.height_apply_eq_height, height_eq_topologicalKrullDim_closure_singleton,
-    (genericPoint_spec C).def, (Homeomorph.Set.univ C).isHomeomorph.topologicalKrullDim_eq,
-    hC, hX] at hdim
-  apply ENat.add_left_injective_of_ne_top (n := 1) (by simp)
-  exact WithBot.coe_injective (by
-    simpa only [WithBot.coe_add, WithBot.coe_one] using hdim.trans
-      (by decide : (2 : WithBot ℕ∞) = 1 + 1))
+  obtain ⟨c, d, hc, hd, h⟩ := exists_coheight_height k (n := 2) (by exact_mod_cast hX)
+    (i (genericPoint C))
+  have h1 := (genericPoint_spec C).height_eq_topologicalKrullDim
+  rw [← i.height_apply_eq_height, hd, hC] at h1
+  obtain rfl : d = 1 := by exact_mod_cast h1
+  rw [hc]; norm_cast; omega
 
 end AlgebraicGeometry.Scheme.Hom
 
@@ -55,18 +54,9 @@ public theorem topologicalKrullDim_vanishingIdeal_subscheme
     (p : CodimensionOnePoint X) :
     topologicalKrullDim
       (vanishingIdeal ⟨closure {(p : X)}, isClosed_closure⟩).subscheme = 1 := by
-  let I := vanishingIdeal (X := X) ⟨closure {(p : X)}, isClosed_closure⟩
-  have hrange : Set.range I.subschemeι = closure {(p : X)} := by
-    rw [I.range_subschemeι, coe_support_vanishingIdeal, Closeds.coe_mk]
-  have hdim := coheight_add_height_eq_topologicalKrullDim k (p : X)
-  rw [p.property, hX] at hdim
-  have hheight : Order.height (p : X) = 1 := by
-    apply ENat.add_right_injective_of_ne_top (n := 1) (by simp)
-    exact WithBot.coe_injective (by
-      simpa only [WithBot.coe_add, WithBot.coe_one] using hdim.trans
-        (by decide : (2 : WithBot ℕ∞) = 1 + 1))
-  rw [← topologicalKrullDim_range_of_isPreimmersion I.subschemeι, hrange,
-    ← height_eq_topologicalKrullDim_closure_singleton, hheight]
-  rfl
+  obtain ⟨c, d, hc, hd, h⟩ := exists_coheight_height k (n := 2) (by exact_mod_cast hX) (p : X)
+  obtain rfl : c = 1 := by exact_mod_cast hc.symm.trans p.property
+  exact_mod_cast Chow.topologicalKrullDim_subscheme_vanishingIdeal_closure_of_mem_pointsOfDimension
+    (d := 1) (Chow.mem_pointsOfDimension.mpr ⟨d, hd, by omega⟩)
 
 end QPainleve

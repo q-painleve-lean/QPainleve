@@ -9,9 +9,9 @@ public import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Effectivity
 public import TauCeti.AlgebraicGeometry.LineBundle.Ample
 
 import QPainleve.AlgebraicGeometry.Chow.Ample
-import QPainleve.AlgebraicGeometry.Curves.Degree.Components
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.GlobalGeneration
-import QPainleve.AlgebraicGeometry.IntersectionNumber.Ample
+import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Ample
+import TauCeti.AlgebraicGeometry.IntersectionNumber.Ample
 
 /-!
 # Nakai–Moishezon for smooth projective rational surfaces
@@ -68,21 +68,18 @@ theorem isAmple_iff_self_pos_and_intersectionNumber_pos (a : LineBundleClass X) 
       exists_effectiveCartier_pow_of_isNef_of_self_pos k a hnef hself
     have hdual : mk hI.toInvertibleSheaf.dual = a ^ m := by
       rwa [← inv_mk]
-    have hpower {C : Scheme.{u}} [C.Over (Spec (.of k))] [C.IsCurveOver k]
-        (i : C ⟶ X) [IsClosedImmersion i] (hi : C ↘ Spec (.of k) = i ≫ X ↘ Spec (.of k)) :
-        0 < intersectionNumber k i (mk hI.toInvertibleSheaf.dual) := by
-      have hC := Scheme.IsCurveOver.topologicalKrullDim_eq_one (X := C) k
-      have : RelativeDimensionLE 1 (C ↘ Spec (.of k)) :=
-        (relativeDimensionLE_iff_of_field _).mpr hC.le
-      rw [hdual, intersectionNumber_pow_of_isIntegral]
-      exact mul_pos (Int.natCast_pos.mpr hm) (hpos i hi)
-    have hrestriction := hI.isAmple_pullback_of_intersectionNumber_pos hX.le _ hpower
+    have hpos' : ∀ (C : Scheme.{u}) [IsIntegral C] [C.Over (Spec (.of k))]
+        [IsProper (C ↘ Spec (.of k))] (i : C ⟶ X) [IsClosedImmersion i],
+        C ↘ Spec (.of k) = i ≫ X ↘ Spec (.of k) → topologicalKrullDim C = 1 →
+          0 < intersectionNumber k i a := fun C _ _ _ i _ hi hdim ↦ by
+      have : C.IsCurveOver k := ⟨hdim⟩
+      exact hpos i hi
+    have hrestriction : (pullback I.subschemeι (mk hI.toInvertibleSheaf.dual)).IsAmple := by
+      rw [hdual, pullback_pow]
+      exact (hI.isAmple_pullback_subschemeι_of_intersectionNumber_pos hX.le a hpos').pow hm
     obtain ⟨n, hgen, hn⟩ := ((hI.eventually_isGloballyGenerated_of_isAmple k hrestriction).and
       (eventually_gt_atTop (0 : ℕ))).exists
-    have hAmple :=
-      InvertibleSheaf.isAmple_of_isGloballyGenerated_tensorPow_of_intersectionNumber_pos
-        hn hgen hpower
-    rw [hdual] at hAmple
-    exact hAmple.of_pow hm
+    exact (isAmple_iff_intersectionNumber_pos_of_pow_eq_mk (Nat.mul_pos hm hn)
+      (by rw [pow_mul, ← hdual, mk_tensorPow]) hgen).mpr hpos'
 
 end TauCeti.AlgebraicGeometry.LineBundleClass

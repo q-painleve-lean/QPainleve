@@ -39,7 +39,7 @@ private noncomputable def canonicalClass {Z : Scheme.{u}} (g : Z ⟶ Spec (.of k
     (hg : SmoothOfRelativeDimension 2 g) : LineBundleClass Z :=
   letI : Z.Over (Spec (.of k)) := ⟨g⟩
   letI : SmoothOfRelativeDimension 2 (Z ↘ Spec (.of k)) := hg
-  mk (canonicalBundle k Z 2)
+  mk (Scheme.canonicalBundle k Z 2)
 
 private theorem mk_canonicalBundle_picardHom_aux (hT : IsClosedPointTower X T) :
     ∀ (g : Y ⟶ Spec (.of k)), g = T.toBase ≫ f →
@@ -62,7 +62,7 @@ private theorem mk_canonicalBundle_picardHom_aux (hT : IsClosedPointTower X T) :
     let : W.Over (Spec (.of k)) := ⟨g⟩
     have hgsmooth : SmoothOfRelativeDimension 2 g := hU.smoothOfRelativeDimension f
     let : SmoothOfRelativeDimension 2 (W ↘ Spec (.of k)) := hgsmooth
-    rw [picardHom_snoc_apply_toMul, ← ih g rfl hgsmooth, zpow_one]
+    rw [picardHom_snoc_toMul, Function.comp_def, ← ih g rfl hgsmooth, zpow_one]
     -- This is the single-blowup comparison on the same reduced center ideal.
     exact Scheme.IdealSheafData.mk_canonicalBundle_pointBlowup k hp
 
@@ -70,8 +70,8 @@ private theorem mk_canonicalBundle_picardHom_aux (hT : IsClosedPointTower X T) :
 class as its base coordinate and coefficient one at every total-transform exceptional divisor. -/
 theorem mk_canonicalBundle_picardHom (hT : IsClosedPointTower X T)
     [Y.Over S] [T.toBase.IsOver S] [SmoothOfRelativeDimension 2 (Y ↘ S)] :
-    mk (canonicalBundle k Y 2) =
-      (T.picardHom (Additive.ofMul (mk (canonicalBundle k X 2)), fun _ ↦ 1)).toMul :=
+    mk (Scheme.canonicalBundle k Y 2) =
+      (T.picardHom (Additive.ofMul (mk (Scheme.canonicalBundle k X 2)), fun _ ↦ 1)).toMul :=
   mk_canonicalBundle_picardHom_aux k hT (Y ↘ S) (comp_over T.toBase S).symm inferInstance
 
 end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

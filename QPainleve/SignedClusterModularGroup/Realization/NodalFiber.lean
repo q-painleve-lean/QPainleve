@@ -53,7 +53,7 @@ theorem CompleteToricPresentation.smoothOfRelativeDimension_fan
     SmoothOfRelativeDimension 2 ((Q.fan.finiteFanScheme k) ↘ S) := by
   have hN : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
   rw [← hN, Q.fan.finiteFanScheme_over k]
-  exact Q.fan.smoothOfRelativeDimension_finiteFanSchemeToSpec k Q.regular
+  exact Q.regular.smoothOfRelativeDimension_finiteFanSchemeToSpec k
 
 namespace CompleteToricPresentation
 
@@ -65,7 +65,7 @@ variable (Q : CompleteToricPresentation k i b r L γ)
 local instance : Nonempty Q.fan.cones := Q.complete.nonempty_cones
 local instance : NeZero Q.length := Q.neZero
 local instance :
-    PrestableFamily ((Q.fan.toricBoundaryIdeal k Q.complete.nonempty_cones).subscheme ↘ S) :=
+    PrestableFamily ((Q.fan.boundaryIdealSheaf k).subscheme ↘ S) :=
   Q.prestable
 
 local notation "Fiber" => ContractedToricFiber

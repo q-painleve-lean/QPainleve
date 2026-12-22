@@ -59,7 +59,7 @@ theorem contractedXEvaluation_reindex_swap
   let := isIntegral_internalBlowupTower k b s (center c) hΦ
   let := isModification_internalBlowupTower_toBase k bᵣ s (center (c⁻¹)) hΦ
   let := isModification_internalBlowupTower_toBase k b s (center c) hΦ
-  have transfer (U V : Σ Y, WithBoundary (Φ.toricBoundaryIdeal k inferInstance).subschemeι m Y)
+  have transfer (U V : Σ Y, WithBoundary (Φ.boundaryIdealSheaf k).subschemeι m Y)
       (h : U = V) (f : V.1 ⟶ X) (g : U.1 ⟶ X)
       [IsIntegral U.1] [IsIntegral V.1] [IsDominant f] [IsDominant g]
       [IsDominant U.2.toTower.toBase] [IsDominant V.2.toTower.toBase]

@@ -56,7 +56,7 @@ private theorem exists_compOfDefined_nil (U : OrderedToricModel A m) :
   simpa only [Quiver.Path.xRationalMap_nil, Scheme.RationalMap.compHom_id] using
     U.xEvaluation.compOfDefined_toRationalMap (𝟙 _)
 
-omit [IsIntegral Z] in
+omit [IsAlgClosed k₀] [IsIntegral Z] in
 private theorem exists_iso_of_tower_eq (U : OrderedToricModel A m)
     (b : Basis (Fin 2) ℤ N) (c : Fin m → k₀ˣ)
     (h : U.fan.internalBlowupTower k₀ b U.rays c = U.tower) :
@@ -231,12 +231,11 @@ private theorem exists_word_of_mutation_in_frame (U : OrderedToricModel A m)
     refine hwSign.symm ▸ ?_
     let pivot := U.subdivision.liftRay ρ
     let pivotOpp := U.subdivision.hull_neg_primitiveGenerator_liftRay_mem ρ opp
-    let boundaryIso := Ray.mutationBoundaryIso U.basis pivot pivotOpp c U.regular
+    let boundaryIso := Ray.mutationBoundaryIso U.basis pivot pivotOpp c
     apply U.hasBoundarySign_of_boundaryIso W boundaryIso hBranch 1
     intro _ _ _ n hn P Q u v hP hQ hu hv
     exact Ray.cycleOrientationSign_mutationBoundaryIso k₀
-      (hΨ₀ := W.subdivision.nonempty_cones_of_nonempty B.isComplete.nonempty_cones)
-      U.basis pivot pivotOpp c U.regular
+      U.basis pivot pivotOpp c
       P Q hP hQ (by simpa only [zero_add] using hu 0) hv
   · simp only [OrderedToricModel.xEvaluation_def]
     exact hEval

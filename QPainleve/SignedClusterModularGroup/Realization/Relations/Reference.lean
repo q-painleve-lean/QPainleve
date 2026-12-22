@@ -56,7 +56,7 @@ local instance instNonemptyReferenceRelationCones : Nonempty Q.fan.cones :=
   Q.complete.nonempty_cones
 local instance instNeZeroReferenceRelationLength : NeZero Q.length := Q.neZero
 local instance instPrestableReferenceRelationBoundary :
-    PrestableFamily ((Q.fan.toricBoundaryIdeal k₀ Q.complete.nonempty_cones).subscheme ↘ S) :=
+    PrestableFamily ((Q.fan.boundaryIdealSheaf k₀).subscheme ↘ S) :=
   Q.prestable
 
 local notation "fiber[" M "," c "]" =>

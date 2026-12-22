@@ -7,14 +7,15 @@ module
 
 public import QPainleve.Geometry.Toric.Fan.Mutation.Complement
 public import QPainleve.Geometry.Toric.Fan.Ruling.Centers
-public import QPainleve.Geometry.Toric.Fan.Boundary.Ideal
+public import QPainleve.Geometry.Toric.BaseChange.Boundary.RayDivisor
+public import QPainleve.Geometry.Toric.BaseChange.Boundary.StrictTransform
 public import QPainleve.Geometry.Toric.Fan.Boundary.InternalCenter
 public import TauCeti.AlgebraicGeometry.Blowup.Pullback
 
 import QPainleve.Algebra.Polynomial.Laurent
 import QPainleve.AlgebraicGeometry.Blowup.Projective.Divisors
 import QPainleve.AlgebraicGeometry.Blowup.Projective.Sections
-import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Reduced
+import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Basic
 import QPainleve.AlgebraicGeometry.IdealSheaf.Restriction
 import QPainleve.Geometry.Toric.Fan.Ruling.Boundary
 import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
@@ -143,8 +144,8 @@ open AlgebraicGeometry.Scheme.IdealSheafData
 
 local notation "hΦ" => Nonempty.intro (Ray.toCone Φ ρ)
 local notation "hΨ" => Nonempty.intro (Φ.mutationFanConeEquiv b hv hp hOpp (Subtype.mk _ hp))
-local notation "D₀" => Φ.toricBoundaryIdeal K hΦ
-local notation "D₁" => toricBoundaryIdeal K (Ψ) hΨ
+local notation "D₀" => Φ.boundaryIdealSheaf K
+local notation "D₁" => boundaryIdealSheaf (Ψ) K
 local notation "I₀" => Ray.mutationSourceCenterIdeal b ρ c
 local notation "I₁" => Ray.mutationTargetCenterIdeal b ρ hOpp c
 
@@ -255,7 +256,7 @@ theorem Ray.comap_exceptionalIdeal_mutationPivotSourceBlowupι :
     ((ρ.mutationSourceCenterIdeal b c).comap
       (ρ.mutationSourceCenterIdeal b c).blowupToBase).comap
       (ρ.mutationPivotSourceBlowupι b hOpp c) = (I₀).comap (I₀).blowupToBase :=
-  (ρ.mutationSourceCenterIdeal b c).comap_comap_blowupMap (π₀)
+  (ρ.mutationSourceCenterIdeal b c).comap_comap_blowupMap (π₀) _
 
 /-- Restricting the target blowup to the ruling torus preserves its exceptional ideal. -/
 @[simp]
@@ -263,7 +264,7 @@ theorem Ray.comap_exceptionalIdeal_mutationPivotTargetBlowupι :
     ((ρ.mutationTargetCenterIdeal b hOpp c).comap
       (ρ.mutationTargetCenterIdeal b hOpp c).blowupToBase).comap
       (ρ.mutationPivotTargetBlowupι b hOpp c) = (I₁).comap (I₁).blowupToBase :=
-  (ρ.mutationTargetCenterIdeal b hOpp c).comap_comap_blowupMap (π₁)
+  (ρ.mutationTargetCenterIdeal b hOpp c).comap_comap_blowupMap (π₁) _
 
 private theorem exists_pivotBasis : ∃ d : Basis (Fin 2) ℤ N,
     d 0 = v ∧ m = (d.coord 1).toAddMonoidHom :=
@@ -461,8 +462,8 @@ local notation "S(" I ", " D ")" =>
 variable (hΦ : Φ.IsRegular) (τ : Φ.Ray)
 
 local notation "hΨ" => Iff.mpr (Φ.isRegular_mutationFan_iff b hv hp hOpp) hΦ
-local notation "D₀" => comap (Φ.rayDivisorIdeal K hΦ τ) π₀
-local notation "D₁" => comap (rayDivisorIdeal K (Ψ) hΨ (r τ)) π₁
+local notation "D₀" => comap (Φ.rayIdealSheaf K τ) π₀
+local notation "D₁" => comap (rayIdealSheaf (Ψ) K (r τ)) π₁
 
 private theorem comap_sourceLaurentBlowupIso_strictTransform
     (A : (projectiveLine L).IdealSheafData) :
@@ -514,25 +515,24 @@ theorem Ray.comap_rayBoundaryIdeal_mutationPivotIso (j : Fin 2)
     (S(I₁, D₁)).comap (ρ.mutationPivotIso b hOpp c).hom = S(I₀, D₀) := by
   have ht := mutationFanRayEquiv_primitiveGenerator_eq b ρ hOpp τ j hτ
   have hD₀ := τ.comap_coordinateSection_characterRulingLaurentIso K h₀ d
-    (pivotBasis_coord_one b ρ) ep₀ en₀ hΦ j (by simpa only [pivotBasis_zero] using hτ)
+    (pivotBasis_coord_one b ρ) ep₀ en₀ j (by simpa only [pivotBasis_zero] using hτ)
   have hD₁ := (r τ).comap_coordinateSection_characterRulingLaurentIso K h₁ d
-    (pivotBasis_coord_one b ρ) ep₁ en₁ hΨ j (by simpa only [pivotBasis_zero] using ht)
+    (pivotBasis_coord_one b ρ) ep₁ en₁ j (by simpa only [pivotBasis_zero] using ht)
   rw [← hD₀, ← hD₁]
   exact comap_mutationPivotIso_strictTransform b ρ hOpp c (D(j))
     (projectiveLine.comap_ker_blowupMap_coordinateSectionCenter_elementaryTransform
       f 0 (pivotBinomial_ne_zero c) j)
 
-local notation "B₀" => Φ.toricBoundaryIdeal K (Nonempty.intro (Ray.toCone Φ ρ))
-local notation "B₁" => toricBoundaryIdeal K (Ψ) (Nonempty.intro (Ray.toCone (Ψ) (r ρ)))
+local notation "B₀" => Φ.boundaryIdealSheaf K
+local notation "B₁" => boundaryIdealSheaf (Ψ) K
 
-include hΦ in
 private theorem comap_restrictedBoundaryIdeal_mutationPivotIso :
     (S(I₁, comap (B₁) π₁)).comap (ρ.mutationPivotIso b hOpp c).hom =
       S(I₀, comap (B₀) π₀) := by
   have hB₀ := Φ.comap_boundaryIdeal_characterRulingLaurentIso K h₀ d
-    (pivotBasis_coord_one b ρ) ep₀ en₀ hΦ
+    (pivotBasis_coord_one b ρ) ep₀ en₀
   have hB₁ := (Ψ).comap_boundaryIdeal_characterRulingLaurentIso K h₁ d
-    (pivotBasis_coord_one b ρ) ep₁ en₁ hΨ
+    (pivotBasis_coord_one b ρ) ep₁ en₁
   rw [hB₀, hB₁]
   apply comap_mutationPivotIso_strictTransform b ρ hOpp c
   have : IsReduced (D(0)).subscheme :=
@@ -546,7 +546,6 @@ private theorem comap_restrictedBoundaryIdeal_mutationPivotIso :
     (projectiveLine.comap_ker_blowupMap_coordinateSectionCenter_elementaryTransform
       f 0 (pivotBinomial_ne_zero c) 1)
 
-include hΦ in
 /-- Over the base torus of the pivot ruling, mutation identifies the restrictions
 of the strict-transform ideals of the full reduced toric boundaries. -/
 theorem Ray.comap_boundaryIdeal_mutationPivotIso :
@@ -554,12 +553,12 @@ theorem Ray.comap_boundaryIdeal_mutationPivotIso :
         (ρ.mutationPivotTargetBlowupι b hOpp c)).comap (ρ.mutationPivotIso b hOpp c).hom =
       (S(Ray.mutationSourceCenterIdeal b ρ c, B₀)).comap
         (ρ.mutationPivotSourceBlowupι b hOpp c) := by
-  have hSource := comap_ker_blowupMap_subschemeι_blowupMap_of_isOpenImmersion
+  have hSource := comap_ker_blowupMap_subschemeι_blowupMap_of_flat
     (ρ.mutationSourceCenterIdeal b c) (B₀) (π₀)
-  have hTarget := comap_ker_blowupMap_subschemeι_blowupMap_of_isOpenImmersion
+  have hTarget := comap_ker_blowupMap_subschemeι_blowupMap_of_flat
     (ρ.mutationTargetCenterIdeal b hOpp c) (B₁) (π₁)
   exact (congrArg (fun A ↦ A.comap (ρ.mutationPivotIso b hOpp c).hom) hTarget).trans
-    ((comap_restrictedBoundaryIdeal_mutationPivotIso b ρ hOpp c hΦ).trans hSource.symm)
+    ((comap_restrictedBoundaryIdeal_mutationPivotIso b ρ hOpp c).trans hSource.symm)
 
 end Boundary
 
@@ -632,7 +631,7 @@ private theorem polynomialPoint_twist :
   congr 1
   simp only [AlgHom.toRingHom_eq_coe, RingHom.coe_coe, AlgEquiv.toAlgHom_apply]
   rw [mutationTorusChartAlgEquiv_single, laurentEval_pivotBinomial,
-    AddMonoidHom.neg_apply, ha, neg_neg, zpow_one, mul_comm]
+    neg_apply, ha, neg_neg, zpow_one, mul_comm]
 
 private def sourcePolynomialLift : 𝕋 ⟶ (projectiveLine.coordinateSectionCenter f 0).blowup :=
   Spec.map (CommRingCat.ofHom (Polynomial.eval₂RingHom (AlgHom.toRingHom k) z(-a))) ≫

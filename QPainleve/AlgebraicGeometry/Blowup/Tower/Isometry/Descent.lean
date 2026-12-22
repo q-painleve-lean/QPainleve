@@ -51,8 +51,8 @@ variable (e :
    let : IsNoetherian Z := isNoetherian_of_finiteType (g(k, Z))
    let : Y.Over (Spec (.of k)) := ⟨T.toBase ≫ g(k, X)⟩
    let : W.Over (Spec (.of k)) := ⟨U.toBase ≫ g(k, Z)⟩
-   let : Y.IsProjectiveOver k := T.isProjectiveOver k
-   let : W.IsProjectiveOver k := U.isProjectiveOver k
+   let : Y.IsProjectiveOver k := T.isProjectiveOver k (h := ⟨rfl⟩)
+   let : W.IsProjectiveOver k := U.isProjectiveOver k (h := ⟨rfl⟩)
    let : IsIntegral Y := hT.isIntegral (g(k, X))
    let : IsIntegral W := hU.isIntegral (g(k, Z))
    let : SmoothOfRelativeDimension 2 (g(k, Y)) := hT.smoothOfRelativeDimension (g(k, X))
@@ -67,8 +67,8 @@ private theorem classIntersectionNumber_map (a b : Pic(Y)) :
   intro _ _
   let : IsNoetherian X := isNoetherian_of_finiteType (g(k, X))
   let : IsNoetherian Z := isNoetherian_of_finiteType (g(k, Z))
-  let : Y.IsProjectiveOver k := T.isProjectiveOver k
-  let : W.IsProjectiveOver k := U.isProjectiveOver k
+  let : Y.IsProjectiveOver k := T.isProjectiveOver k (h := ⟨rfl⟩)
+  let : W.IsProjectiveOver k := U.isProjectiveOver k (h := ⟨rfl⟩)
   let : IsIntegral Y := hT.isIntegral (g(k, X))
   let : IsIntegral W := hU.isIntegral (g(k, Z))
   let : SmoothOfRelativeDimension 2 (g(k, Y)) := hT.smoothOfRelativeDimension (g(k, X))
@@ -97,7 +97,8 @@ private theorem exists_linearEquiv_picardHom :
   let : IsNoetherian X := isNoetherian_of_finiteType (g(k, X))
   let : IsNoetherian Z := isNoetherian_of_finiteType (g(k, Z))
   let m := U.picardMarking hU (g(k, Z))
-  let E := m.symm.toLinearMap ∘ₗ e.toLinearEquiv.toLinearMap ∘ₗ T.picardHom
+  let E := m.symm.toLinearMap ∘ₗ e.toLinearEquiv.toLinearMap ∘ₗ
+    T.picardHom.toIntLinearMap
   have hE (a : Pic(X) × (Fin n → ℤ)) : U.picardHom (E a) = e (T.picardHom a) := by
     rw [← picardMarking_apply U hU (g(k, Z))]
     exact m.apply_symm_apply _
@@ -115,9 +116,9 @@ private theorem exists_linearEquiv_picardHom :
       have hj : E (0, Pi.single j 1) = (0, Pi.single j 1) := by
         apply (hU.bijective_picardHom (g(k, Z))).injective
         have hsT : T.picardHom (0, Pi.single j 1) = Additive.ofMul (T.exceptionalClass j) :=
-          Additive.toMul.injective (by rw [picardHom_apply_single, zpow_one, toMul_ofMul])
+          picardHom_apply_single _ _
         have hsU : U.picardHom (0, Pi.single j 1) = Additive.ofMul (U.exceptionalClass j) :=
-          Additive.toMul.injective (by rw [picardHom_apply_single, zpow_one, toMul_ofMul])
+          picardHom_apply_single _ _
         rw [hE, hsT, hsU, he]
       simp only [LinearMap.comp_apply, LinearMap.inr_apply, Pi.basisFun_apply, hj,
         LinearMap.prodMap_apply, map_zero, LinearMap.id_apply]
@@ -144,7 +145,8 @@ theorem existsUnique_picardIsometryCongr_eq :
       map_app' := by
         intro x y
         have h := classIntersectionNumber_map hT hU e (T.picardHom (x, 0)) (T.picardHom (y, 0))
-        simp only [hf, picardHom_apply_zero,
+        rw [hf, hf] at h
+        simp only [picardHom_apply_zero_right, toMul_ofMul,
           IsClosedPointTower.classIntersectionNumber_pullback k hT,
           IsClosedPointTower.classIntersectionNumber_pullback k hU] at h
         simpa only [Chow.intersectionBilinForm_apply, LinearEquiv.toFun_eq_coe] using h }

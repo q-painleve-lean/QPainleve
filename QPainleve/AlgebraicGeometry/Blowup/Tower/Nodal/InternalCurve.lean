@@ -14,8 +14,9 @@ public import QPainleve.AlgebraicGeometry.Chow.CurveCone
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.Chow.NegativeCurve
-import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.ClosedImmersion
 import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
+import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.ClosedPoint
+import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Factorial
 import TauCeti.AlgebraicGeometry.Morphisms.ClosedImmersion.IsoLocus
 import TauCeti.AlgebraicGeometry.Morphisms.IsoLocus
 import QPainleve.AlgebraicGeometry.Morphisms.Pullback.IsoLocus
@@ -149,12 +150,14 @@ theorem exists_internal_minus_two_curve_iff (hT : IsNodalBoundaryTower D f₀ (�
   constructor
   · rintro ⟨C, i, hi, hC, hiC, hdim, hdisj, hneg⟩
     obtain ⟨hj, hker⟩ := hT.isClosedImmersion_comp_and_ker_eq_comap i hdisj
-    have hjC := (i ≫ π).isEffectiveCartier_ker_of_isRegular_of_dim_eq_two k hX hdim
+    have hjC := (i ≫ π).isEffectiveCartier_ker_of_topologicalKrullDim_eq k (n := 1)
+      (mod_cast hX) (mod_cast hdim)
     exact ⟨C, i ≫ π, hj, hC, hjC, hdim, (hdisjComp i).mpr hdisj,
       (hsq hiC hjC hker).symm.trans hneg⟩
   · rintro ⟨C, j, hj, hC, hjC, hdim, hdisj, hneg⟩
     obtain ⟨i, hi, hpb⟩ := hT.exists_isPullback_of_disjoint_boundary j hdisj
-    have hiC := i.isEffectiveCartier_ker_of_isRegular_of_dim_eq_two k hY hdim
+    have hiC := i.isEffectiveCartier_ker_of_topologicalKrullDim_eq k (n := 1)
+      (mod_cast hY) (mod_cast hdim)
     have hcomm : i ≫ π = j := by simpa only [Category.id_comp] using hpb.w
     exact ⟨C, i, hi, hC, hiC, hdim, (hdisjComp i).mp (hcomm.symm ▸ hdisj),
       (hsq hiC hjC (ker_eq_comap_of_isPullback j hpb).symm).trans hneg⟩
@@ -167,10 +170,10 @@ theorem forall_realPrimeDivisorClass_self_ne_neg_two_iff
     (hT : IsNodalBoundaryTower D f₀ (𝟙 X) T)
     (hD : D.IsEffectiveCartier)
     (hN : AtWorstNodalOfRelativeDimensionOne (D.subschemeι ≫ f₀))
-    (hcan : mk hD.toInvertibleSheaf = mk (QPainleve.canonicalBundle k X 2)) :
+    (hcan : mk hD.toInvertibleSheaf = mk (Scheme.canonicalBundle k X 2)) :
     letI : IsNoetherian X := isNoetherian_of_finiteType f₀
     letI : Y.Over (Spec (.of k)) := ⟨π ≫ f₀⟩
-    letI : Y.IsProjectiveOver k := T.isProjectiveOver k
+    letI : Y.IsProjectiveOver k := T.isProjectiveOver k (h := ⟨rfl⟩)
     letI : IsIntegral Y := hT.isClosedPointTower.isIntegral (f₀)
     letI : SmoothOfRelativeDimension 2 (Y ↘ Spec (.of k)) :=
       hT.isClosedPointTower.smoothOfRelativeDimension f₀
@@ -182,14 +185,14 @@ theorem forall_realPrimeDivisorClass_self_ne_neg_two_iff
         (Chow.realPrimeDivisorClass k q) ≠ -2) := by
   let : Y.Over (Spec (.of k)) := ⟨π ≫ f₀⟩
   have : IsNoetherian X := isNoetherian_of_finiteType f₀
-  have : Y.IsProjectiveOver k := T.isProjectiveOver k
+  have : Y.IsProjectiveOver k := T.isProjectiveOver k (h := ⟨rfl⟩)
   have : IsIntegral Y := hT.isClosedPointTower.isIntegral (f₀)
   have : SmoothOfRelativeDimension 2 (Y ↘ Spec (.of k)) :=
     hT.isClosedPointTower.smoothOfRelativeDimension f₀
   have : Scheme.IsRationalOver (Y ↘ Spec (.of k)) := hT.isClosedPointTower.isRationalOver f₀
   let R := (D.comap π).radical
   have hR : R.IsEffectiveCartier := (hT.radical_comap_toBase hD hN).1
-  have hcanR : mk hR.toInvertibleSheaf = mk (QPainleve.canonicalBundle k Y 2) :=
+  have hcanR : mk hR.toInvertibleSheaf = mk (Scheme.canonicalBundle k Y 2) :=
     (hT.canonicalClass_radical_comap_toBase_iff hD hN).mpr hcan
   have hX := Chow.exists_realPrimeDivisorClass_self_eq_neg_two_iff k hD hcan
   have hY := Chow.exists_realPrimeDivisorClass_self_eq_neg_two_iff k hR hcanR

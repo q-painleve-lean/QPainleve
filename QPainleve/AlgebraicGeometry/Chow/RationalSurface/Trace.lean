@@ -37,7 +37,7 @@ variable (k : Type u) [Field k]
 local notation "S" => Spec (CommRingCat.of k)
 local notation "𝒜" => MvPolynomial.homogeneousSubmodule (Fin 3) k
 local notation "Ppoly" => Proj 𝒜
-local notation "ω[" X "]" => canonicalBundle k X 2
+local notation "ω[" X "]" => Scheme.canonicalBundle k X 2
 local notation "Ω₂" => Functor.obj (SheafOfModules.exteriorPower (Scheme.sheaf Ppoly) 2)
   (Scheme.relativeDifferentials k Ppoly)
 

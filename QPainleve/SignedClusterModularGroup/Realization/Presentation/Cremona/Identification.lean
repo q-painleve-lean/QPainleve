@@ -54,7 +54,7 @@ structure CremonaGroupIdentification {i : N →+ V} {r : ℕ}
   picard : PicardGroupIdentification R hD
   /-- The boundary ideal represents the canonical class. -/
   canonicalClass_eq : LineBundleClass.mk hD.toInvertibleSheaf =
-    LineBundleClass.mk (QPainleve.canonicalBundle k₀ X 2)
+    LineBundleClass.mk (Scheme.canonicalBundle k₀ X 2)
   /-- The anticanonical boundary class is nef. -/
   nef : δ[hD].IsNef k₀ (X ↘ S)
   /-- The total boundary class has self-intersection zero. -/

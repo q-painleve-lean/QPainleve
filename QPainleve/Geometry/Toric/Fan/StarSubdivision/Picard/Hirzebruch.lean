@@ -51,17 +51,18 @@ open Classical in
 private theorem exceptionalClass_eq_rayClass
     [Nonempty F.cones] (hF : F.IsRegular)
     {I : (X[Φ]).IdealSheafData} (g : X[F] ≅ I.blowup) (ρ : F.Ray)
-    (h : (I.comap I.blowupToBase).comap g.hom = F.rayDivisorIdeal k hF ρ) :
+    (h : (I.comap I.blowupToBase).comap g.hom = F.rayIdealSheaf k ρ) :
     Additive.ofMul (pullback g.hom I.blowupExceptionalClass) = R[hF, ρ] := by
-  let := F.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := k) hF
+  let := hF.uniqueFactorizationMonoid_stalk k
   rw [rayChartDivisorToPicard_single, one_smul, primeDivisorClass_def]
   apply congrArg Additive.ofMul
   have hCartier : ((I.comap I.blowupToBase).comap g.hom).IsEffectiveCartier :=
-    h.symm ▸ F.isEffectiveCartier_rayDivisorIdeal k hF ρ
+    h.symm ▸ F.isEffectiveCartier_rayIdealSheaf k hF ρ
   rw [blowupExceptionalClass_def, pullback_inv,
     I.isEffectiveCartier_comap_blowupToBase.pullback_mk_toInvertibleSheaf
       hCartier,
-    mk_toInvertibleSheaf_congr _ _ (h.trans (F.rayDivisorIdeal_def k hF ρ))]
+    mk_toInvertibleSheaf_congr _ _ (h.trans (F.rayIdealSheaf_eq_vanishingIdeal_rayGenericPoint k
+    ρ))]
 
 private theorem hirzebruchLink_cornerMembership (b d : Basis (Fin 2) ℤ N)
     (σ : Φ.cones) (τ : Ψ.cones) (r : Fin 4 ≃ Φ.Ray) (r' : Fin 4 ≃ Ψ.Ray)
@@ -102,8 +103,8 @@ private theorem hirzebruchLink_pullback_classes
     (ha : a.primitiveGenerator = b 0 + b 1) (hf : f.primitiveGenerator = b 1)
     (hg : g.hom ≫ (I[σ]).blowupToBase = s.toFanHom.finiteFanSchemeHom k)
     (hg' : g'.hom ≫ (I[τ]).blowupToBase = t.toFanHom.finiteFanSchemeHom k)
-    (hE : (I[σ]).comap (s.toFanHom.finiteFanSchemeHom k) = F.rayDivisorIdeal k hF a)
-    (hE' : (I[τ]).comap (t.toFanHom.finiteFanSchemeHom k) = F.rayDivisorIdeal k hF (s.liftRay f)) :
+    (hE : (I[σ]).comap (s.toFanHom.finiteFanSchemeHom k) = F.rayIdealSheaf k a)
+    (hE' : (I[τ]).comap (t.toFanHom.finiteFanSchemeHom k) = F.rayIdealSheaf k (s.liftRay f)) :
     let C := hirzebruchPicardBasis k b e hΦ r hr
     let C' := hirzebruchPicardBasis k d (e + 1) hΨ r' hr'
     let E := Additive.ofMul (pullback g.hom (I[σ]).blowupExceptionalClass)
@@ -150,7 +151,7 @@ theorem exists_hirzebruch_toric_elementary_transform_picard_coordinates
     (hrays : rays[Φ] = {b 0, b 1, -b 0, e • b 0 - b 1})
     (σ : Φ.cones) (hσ : σ.val = hull ℝ (Set.range (i ∘ b))) :
     letI : Nonempty Φ.cones := hc.nonempty_cones
-    ∃ (Ψ F : Fan i) (hΨ : Ψ.IsRegular) (hF : F.IsRegular)
+    ∃ (Ψ F : Fan i) (hΨ : Ψ.IsRegular) (_ : F.IsRegular)
       (hc' : Ψ.IsComplete) (_ : F.IsComplete) (d : Basis (Fin 2) ℤ N)
       (τ : Ψ.cones) (s : F.IsSubdivision Φ) (t : F.IsSubdivision Ψ)
       (g : X[F] ≅ (I[σ]).blowup) (g' : X[F] ≅ (I[τ]).blowup)
@@ -161,7 +162,7 @@ theorem exists_hirzebruch_toric_elementary_transform_picard_coordinates
       g.hom ≫ (I[σ]).blowupToBase = s.toFanHom.finiteFanSchemeHom k ∧
       g'.hom ≫ (I[τ]).blowupToBase = t.toFanHom.finiteFanSchemeHom k ∧
       Φ.IsTwoRayStarSubdivision F ∧ Ψ.IsTwoRayStarSubdivision F ∧
-      (I[τ]).comap (t.toFanHom.finiteFanSchemeHom k) = F.rayDivisorIdeal k hF (s.liftRay (r 1)) ∧
+      (I[τ]).comap (t.toFanHom.finiteFanSchemeHom k) = F.rayIdealSheaf k (s.liftRay (r 1)) ∧
       ¬ (r' 0).toCone ≤ τ ∧
       letI : Nonempty Ψ.cones := hc'.nonempty_cones
       let C := hirzebruchPicardBasis k b e hΦ r hr
@@ -188,7 +189,8 @@ theorem exists_hirzebruch_toric_elementary_transform_picard_coordinates
   obtain ⟨hs, ht, hst⟩ := hirzebruchLink_pullback_classes k b d e hΦ hΨ hF σ τ s t g g' a f
     r r' hr hr' hCorners hd₀ hd₁ ha hf hg hg' hE hE'
   apply Additive.ofMul.injective
-  simp only [picardHom_snoc_apply_toMul, picardHom_nil, pullback_mul, pullback_comp, hg, hg',
+  simp only [picardHom_snoc_toMul, Function.comp_def, picardHom_nil, pullback_mul,
+    pullback_comp, hg, hg',
     pullback_zpow, ofMul_mul, ofMul_zpow]
   have hpb {A B : Scheme} (f : A ⟶ B) (L : Additive (LineBundleClass B)) :
       Additive.ofMul (pullback f L.toMul) = pb[f] L := by

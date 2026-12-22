@@ -110,7 +110,7 @@ private theorem exists_snoc_tower (E : Fin (n + 1) → X.IdealSheafData)
   · rw [hS.baseCenter_snoc, hS.lastCenter_eq (a.hom p) hclosed rfl]
   · have htotal : (J.comap J.blowupToBase).comap b.hom = E (Fin.last n) := by
       rw [← comap_comp, hb, comap_comp, hJ, hF]
-    rw [BlowupTower.exceptionalClass_snoc_last, pullback_inv,
+    rw [BlowupTower.exceptionalClass_snoc_last, J.blowupExceptionalClass_def, pullback_inv,
       J.isEffectiveCartier_comap_blowupToBase.pullback_mk_toInvertibleSheaf
         (htotal.symm ▸ hE _), mk_toInvertibleSheaf_congr _ _ htotal]
   · rw [BlowupTower.exceptionalClass_snoc_castSucc, pullback_comp, hb, ← pullback_comp,

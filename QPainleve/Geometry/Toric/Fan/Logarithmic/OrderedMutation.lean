@@ -98,7 +98,7 @@ theorem exists_ordered_toric_mutation_models
           e.hom ≫ A.hom = base[U] ≫ π[H] ∧
           e.hom ≫ r = g.hom ≫ base[W] ≫ π[mutationSubdivision(H)] ∧
           P.comap e.hom = U.2.boundaryι.ker ∧
-          U.2.boundaryι ≫ g.hom = (σ.mutationBoundaryIso b opp c hΩ).hom ≫ W.2.boundaryι ∧
+          U.2.boundaryι ≫ g.hom = (σ.mutationBoundaryIso b opp c).hom ≫ W.2.boundaryι ∧
           ∀ d z x,
             let y := mutationPicardEquiv K b (fun _ : Fin 1 ↦ σ) 0 opp hΩ (d, fun _ ↦ z)
             pullback g.hom (W.2.toTower.picardHom (d, Fin.cons z x)).toMul =

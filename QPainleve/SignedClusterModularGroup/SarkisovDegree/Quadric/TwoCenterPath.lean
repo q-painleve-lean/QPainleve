@@ -50,7 +50,7 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "X[" Δ "]" => Fan.finiteFanScheme k₀ Δ
 local notation "f[" Δ "]" => (X[Δ] ↘ S)
-local notation "B[" Δ "," h "]" => Fan.toricBoundaryIdeal k₀ Δ (Fan.IsComplete.nonempty_cones h)
+local notation "B[" Δ "]" => Fan.boundaryIdealSheaf Δ k₀
 local notation "P" => Proj (homogeneousSubmodule k₀ (Fin 3 → k₀))
 local notation "fP" => (P ↘ S)
 local notation "H" => mk (Proj.symmetricAlgebraTwistingBundle k₀ (Fin 3 → k₀) 1)
@@ -84,7 +84,7 @@ local notation "μ₁[" d "]" =>
 
 variable {Y : Scheme}
 
-include hΦ in
+include hc hΦ in
 omit [IsAlgClosed k₀] in
 private theorem exists_two_smooth_center_path
     [Y.Over S] [SmoothOfRelativeDimension 2 (Y ↘ S)] [PreirreducibleSpace Y]
@@ -97,10 +97,10 @@ private theorem exists_two_smooth_center_path
     (h₂ : p₁.toRationalMap.comp μ₁[d] = p₂.toRationalMap)
     (h₃ : p₃ = p₂ ≫ (τ.toFanHom.finiteFanSchemeHom k₀))
     (hpoles : letI : Smooth (Y ↘ S) := SmoothOfRelativeDimension.smooth 2 _
-      B[Φ,hc].comap p₀ = D * ramificationIdealSheaf k₀ p₀ ∧
-      B[Ψ,hcΨ].comap p₁ = D * ramificationIdealSheaf k₀ p₁ ∧
-      B[Ω,hcΩ].comap p₂ = D * ramificationIdealSheaf k₀ p₂ ∧
-      B[Ω,hcΩ].comap p₃ = D * ramificationIdealSheaf k₀ p₃) :
+      B[Φ].comap p₀ = D * ramificationIdealSheaf k₀ p₀ ∧
+      B[Ψ].comap p₁ = D * ramificationIdealSheaf k₀ p₁ ∧
+      B[Ω].comap p₂ = D * ramificationIdealSheaf k₀ p₂ ∧
+      B[Ω].comap p₃ = D * ramificationIdealSheaf k₀ p₃) :
     ∃ (A A₁ A₂ C : LogarithmicProjection k₀ i D) (path : SarkisovPath A C),
       A.fan = Φ ∧ A.hom ≍ p₀ ∧ C.fan = Ω ∧ C.hom ≍ p₃ ∧
       path.vertices = [A, A₁, A₂, C] ∧
@@ -151,9 +151,9 @@ theorem exists_sarkisov_path_of_quadric_two_smooth_centers
     let : Nonempty (Ψ).cones := Fan.IsComplete.nonempty_cones hcΨ
     let : Nonempty (Ω).cones := Fan.IsComplete.nonempty_cones hcΩ
     let : SmoothOfRelativeDimension 2 f[Φ] :=
-      rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+      rankTwo ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
     let : SmoothOfRelativeDimension 2 f[Ω] :=
-      rankTwo ▸ (Ω).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΩ
+      rankTwo ▸ (hΩ).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
     let : Y.Over S := ⟨T.toBase ≫ f[Φ]⟩
     let : T.toBase.IsOver S := ⟨rfl⟩
     let : SmoothOfRelativeDimension 2 (Y ↘ S) := hT.smoothOfRelativeDimension f[Φ]
@@ -163,7 +163,7 @@ theorem exists_sarkisov_path_of_quadric_two_smooth_centers
     let x := (T.picardMarking hT f[Φ]).symm (Additive.ofMul (pullback g H))
     let β := (Φ.hirzebruchPicardBasis k₀ b 0 hΦ r hr).repr x.1 0
     let orders := fun k ↦ -x.2 k
-    B[Φ,hc].comap T.toBase = D * ramificationIdealSheaf k₀ T.toBase →
+    B[Φ].comap T.toBase = D * ramificationIdealSheaf k₀ T.toBase →
     (Φ.hirzebruchPicardBasis k₀ b 0 hΦ r hr).repr x.1 1 < orders j + orders (j.succAbove l) →
     ∃ (a : Basis (Fin 2) ℤ N)
       (ht : (fun k ↦ ((t) k).primitiveGenerator) = ![a 0, a 1, -a 0, (0 : ℤ) • a 0 - a 1])
@@ -180,7 +180,7 @@ theorem exists_sarkisov_path_of_quadric_two_smooth_centers
       path.rationalMap ≍ (μ₀[c].comp μ₁[d]).comp (τ.toFanHom.finiteFanSchemeHom k₀).toRationalMap ∧
       X[Ω].IsProjectiveOver k₀ ∧
       g' ≫ fP = U.toBase ≫ f[Ω] ∧ Scheme.BirationalOver g' (𝟙 P) ∧
-      B[Ω,hcΩ].comap U.toBase = D.comap e.inv * hU.ramificationIdealSheafToBase k₀ ∧
+      B[Ω].comap U.toBase = D.comap e.inv * hU.ramificationIdealSheafToBase k₀ ∧
       0 < β' ∧
       β' = β + (Φ.hirzebruchPicardBasis k₀ b 0 hΦ r hr).repr x.1 1 - orders j -
         orders (j.succAbove l) ∧
@@ -206,7 +206,7 @@ theorem exists_sarkisov_path_of_quadric_two_smooth_centers
   let q := V₀.transport (asIso (τ.toFanHom.finiteFanSchemeHom k₀))
   let E := e ≪≫ k ≪≫ q.iso
   let : SmoothOfRelativeDimension 2 f[Ψ] :=
-    rankTwo ▸ (Ψ).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΨ
+    rankTwo ▸ (hΨ).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
   let : IsModification U.toBase := hU.isModification_of_smoothOfRelativeDimension_two f[Ψ]
   let : IsModification V₀.toBase := hV.isModification_of_smoothOfRelativeDimension_two f[Ω]
   let hQ := q.isLift.isClosedPointTower hV

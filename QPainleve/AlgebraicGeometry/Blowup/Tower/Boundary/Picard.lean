@@ -54,13 +54,14 @@ theorem pullback_exceptionalClass_alongBoundary (j : Fin n) :
     let C := J (Fin.last n)
     dsimp only [P, Sigma.snd]
     refine Fin.lastCases ?_ (fun k ↦ ?_) j
-    · simp only [WithBoundary.toTower_snoc, exceptionalClass_snoc_last, pullback_inv]
+    · simp only [WithBoundary.toTower_snoc, exceptionalClass_snoc_last]
       let I := C.val.map T.boundaryι
       let g := (T.snoc C.val C.property).boundaryι
       have heq : (I.comap I.blowupToBase).comap g = C.val :=
         T.comap_exceptional_boundaryι_snoc C.val C.property
       let hE := I.isEffectiveCartier_comap_blowupToBase
       let h := heq.symm ▸ C.property
+      rw [I.blowupExceptionalClass_def, pullback_inv]
       exact congrArg Inv.inv
         ((hE.pullback_mk_toInvertibleSheaf h).trans (mk_toInvertibleSheaf_congr _ _ heq))
     · simpa only [WithBoundary.toTower_snoc, exceptionalClass_snoc_castSucc, pullback_comp,

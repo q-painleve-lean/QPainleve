@@ -45,7 +45,7 @@ local notation "S" => Spec (CommRingCat.of k₀)
 local notation "X[" Δ "]" => Fan.finiteFanScheme k₀ Δ
 local notation "s[" Δ "]" => Fan.finiteFanSchemeToSpec k₀ Δ
 local notation "π[" H "]" => FanHom.finiteFanSchemeHom k₀ (IsSubdivision.toFanHom H)
-local notation "B[" Δ "," h "]" => Fan.toricBoundaryIdeal k₀ Δ (IsComplete.nonempty_cones h)
+local notation "B[" Δ "]" => Fan.boundaryIdealSheaf Δ k₀
 
 variable {X : Scheme} [X.Over (Spec (.of k₀))] [IsIntegral X] [X.IsProjectiveOver k₀]
   [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k₀))] {D : X.IdealSheafData}
@@ -61,14 +61,14 @@ private theorem resolved_toric_projection
     (g : Z ⟶ X[Ω]) [IsDominant g] (p : Z ⟶ X[Φ]) [IsModification p] [p.IsOver S]
     (he : g ≫ π[J] = p) (P : Z.IdealSheafData)
     (hPole : letI : Smooth (Z ↘ S) := SmoothOfRelativeDimension.smooth 2 _
-      (B[Φ,hc]).comap p = P * ramificationIdealSheaf k₀ p) :
+      (B[Φ]).comap p = P * ramificationIdealSheaf k₀ p) :
     let q := g ≫ π[L]
     p.toRationalMap.comp (Scheme.PartialIso.ofDenseOpenImmersions
       (Fan.zeroConeChartι k₀ Φ) (Fan.zeroConeChartι k₀ Δ)).toRationalMap = q.toRationalMap ∧
     ∃ hOver : q ≫ s[Δ] = Z ↘ S,
       letI : q.IsOver S := ⟨hOver⟩
       letI : Smooth (Z ↘ S) := SmoothOfRelativeDimension.smooth 2 (Z ↘ S)
-      Δ.IsRegular → IsModification q ∧ (Δ.toricBoundaryIdeal k₀ inferInstance).comap q =
+      Δ.IsRegular → IsModification q ∧ (Δ.boundaryIdealSheaf k₀).comap q =
         P * ramificationIdealSheaf k₀ q := by
   subst p
   have hg : g ≫ s[Ω] = Z ↘ S := by
@@ -103,7 +103,7 @@ theorem exists_common_nodal_resolution_of_toric_changes
     (hD : D.IsEffectiveCartier)
     (hN : AtWorstNodalOfRelativeDimensionOne (D.subschemeι ≫ X ↘ S))
     (hPole : letI : Smooth (X ↘ S) := SmoothOfRelativeDimension.smooth 2 _
-      ∀ j, (B[Φ j,hcΦ j]).comap (f j) = D * ramificationIdealSheaf k₀ (f j)) :
+      ∀ j, (B[Φ j]).comap (f j) = D * ramificationIdealSheaf k₀ (f j)) :
     letI : IsNoetherian X := isNoetherian_of_finiteType (X ↘ S)
     ∃ (n : ℕ) (Z : Scheme) (T : BlowupTower X n Z)
       (hT : IsNodalBoundaryTower D (X ↘ S) (𝟙 X) T),
@@ -129,7 +129,7 @@ theorem exists_common_nodal_resolution_of_toric_changes
             letI : q.IsOver S := ⟨hOver⟩
             letI : Smooth (Z ↘ S) := SmoothOfRelativeDimension.smooth 2 (Z ↘ S)
             Δ.IsRegular → IsModification q ∧
-              (Δ.toricBoundaryIdeal k₀ inferInstance).comap q =
+              (Δ.boundaryIdealSheaf k₀).comap q =
                 (D.comap T.toBase).radical * ramificationIdealSheaf k₀ q := by
   classical
   let := Fintype.ofFinite ι
@@ -164,7 +164,7 @@ theorem exists_common_nodal_resolution_of_toric_changes
   let : IsModification U.toBase :=
     hU.isClosedPointTower.isModification_of_smoothOfRelativeDimension_two (X ↘ S)
   let : U.toBase.IsOver S := ⟨rfl⟩
-  let : Z.IsProjectiveOver k₀ := U.isProjectiveOver k₀
+  let : Z.IsProjectiveOver k₀ := U.isProjectiveOver k₀ (h := ⟨rfl⟩)
   let : Nonempty (Ω j).cones := (J j).nonempty_cones_of_nonempty inferInstance
   let g' := (e.hom ≫ L.toBase) ≫ g j
   let : IsDominant (g j) := hg j
@@ -175,7 +175,7 @@ theorem exists_common_nodal_resolution_of_toric_changes
     (Module.finrank_eq_card_basis (b j)).trans (Fintype.card_fin 2)
   let : SmoothOfRelativeDimension 2 (X[Φ j] ↘ S) :=
     Eq.mpr (congrArg (SmoothOfRelativeDimension 2) ((Φ j).finiteFanScheme_over k₀))
-          (hRank ▸ (Φ j).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ (hΦ j))
+          (hRank ▸ (hΦ j).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀)
   have hRefined := hU.comap_eq_radical_mul_ramificationIdealSheaf_of_iso hD hN
     (Iso.refl Z) U.toBase (Category.id_comp _)
   have hPull := comap_eq_mul_ramificationIdealSheaf_comp k₀ U.toBase (f j) 2 (hPole j) hRefined

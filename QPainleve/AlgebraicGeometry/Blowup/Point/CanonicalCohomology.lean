@@ -60,7 +60,7 @@ theorem bijective_cohomologyMap_topDifferentialFormsMap_pointBlowup
     letI : (π).IsOver (Spec (.of k)) := ⟨rfl⟩
     letI : SmoothOfRelativeDimension 2 (Y ↘ Spec (.of k)) :=
       smoothOfRelativeDimension_blowup_closed_point (X ↘ Spec (.of k)) hp
-    Function.Bijective (cohomologyMap (topDifferentialFormsMap k π 2) q) := by
+    Function.Bijective (cohomologyMap ((π).canonicalBundleMap k 2).hom q) := by
   let : SmoothOfRelativeDimension 2 (Y ↘ Spec (.of k)) :=
     smoothOfRelativeDimension_blowup_closed_point (X ↘ Spec (.of k)) hp
   have := SmoothOfRelativeDimension.smooth 2 (X ↘ Spec (.of k))
@@ -68,8 +68,8 @@ theorem bijective_cohomologyMap_topDifferentialFormsMap_pointBlowup
   have : IsRegular X := IsRegular.of_smooth (X ↘ Spec (.of k))
   have hdim := ((smoothOfRelativeDimension_iff_ringKrullDim_stalk_eq
     (X ↘ Spec (.of k)) 2).mp inferInstance).2 p hp
-  let ω := canonicalBundle k Y 2
-  let d := topDifferentialFormsMap k π 2
+  let ω := Scheme.canonicalBundle k Y 2
+  let d := ((π).canonicalBundleMap k 2).hom
   have hram := ramificationIdealSheaf_blowup_of_smoothSurface k hp
   have : Mono d :=
     mono_topDifferentialFormsMap_of_ramification k π 2
@@ -78,7 +78,7 @@ theorem bijective_cohomologyMap_topDifferentialFormsMap_pointBlowup
     (Iₚ).isEffectiveCartier_comap_blowupToBase hram
   have hvan (i : ℕ) : Subsingleton (Cohomology (cokernel d) i) := by
     have h := subsingleton_cohomology_pointBlowup_exceptional_quotient_of_twist_one hp hdim
-      (LineBundleClass.mk (canonicalBundle k X 2)) ω (mk_canonicalBundle_pointBlowup k hp) i
+      (LineBundleClass.mk (Scheme.canonicalBundle k X 2)) ω (mk_canonicalBundle_pointBlowup k hp) i
     exact @Function.Injective.subsingleton _ _ _
       ((cohomologyFunctor _ i).mapIso e).addCommGroupIsoToAddEquiv.injective h
   exact bijective_cohomologyMap_of_subsingleton_quotient
@@ -91,7 +91,8 @@ def cohomologyCanonicalBundlePointBlowupLinearEquiv
     letI : (Y).Over (Spec (.of k)) := ⟨π ≫ X ↘ Spec (.of k)⟩
     letI : SmoothOfRelativeDimension 2 (Y ↘ Spec (.of k)) :=
       smoothOfRelativeDimension_blowup_closed_point (X ↘ Spec (.of k)) hp
-    Cohomology (canonicalBundle k X 2).obj q ≃ₗ[k] Cohomology (canonicalBundle k Y 2).obj q := by
+    Cohomology (Scheme.canonicalBundle k X 2).obj q ≃ₗ[k]
+      Cohomology (Scheme.canonicalBundle k Y 2).obj q := by
   letI : SmoothOfRelativeDimension 2 (Y ↘ Spec (.of k)) :=
     smoothOfRelativeDimension_blowup_closed_point (X ↘ Spec (.of k)) hp
   have := SmoothOfRelativeDimension.smooth 2 (X ↘ Spec (.of k))
@@ -99,9 +100,9 @@ def cohomologyCanonicalBundlePointBlowupLinearEquiv
   have : IsRegular X := IsRegular.of_smooth (X ↘ Spec (.of k))
   have hdim := ((smoothOfRelativeDimension_iff_ringKrullDim_stalk_eq
     (X ↘ Spec (.of k)) 2).mp inferInstance).2 p hp
-  let d := topDifferentialFormsMap k π 2
+  let d := ((π).canonicalBundleMap k 2).hom
   let pull := pointBlowupCohomologyLinearEquiv k hp hdim
-    ((InvertibleSheaf.toFiniteLocallyFree X).obj (canonicalBundle k X 2)) q
+    ((InvertibleSheaf.toFiniteLocallyFree X).obj (Scheme.canonicalBundle k X 2)) q
   refine pull.trans (LinearEquiv.ofBijective (cohomologyMapBaseLinear k Y d q) ?_)
   rw [coe_cohomologyMapBaseLinear]
   exact bijective_cohomologyMap_topDifferentialFormsMap_pointBlowup k hp q
@@ -109,7 +110,7 @@ def cohomologyCanonicalBundlePointBlowupLinearEquiv
 /-- The forward blowup comparison is the acyclic pullback comparison followed by the
 cohomology map induced by the actual pullback of top differential forms. -/
 theorem cohomologyCanonicalBundlePointBlowupLinearEquiv_apply
-    (hp : IsClosed ({p} : Set X)) (q : ℕ) (x : Cohomology (canonicalBundle k X 2).obj q) :
+    (hp : IsClosed ({p} : Set X)) (q : ℕ) (x : Cohomology (Scheme.canonicalBundle k X 2).obj q) :
     letI : (Y).Over (Spec (.of k)) := ⟨π ≫ X ↘ Spec (.of k)⟩
     letI : (π).IsOver (Spec (.of k)) := ⟨rfl⟩
     let : SmoothOfRelativeDimension 2 (Y ↘ Spec (.of k)) :=
@@ -121,8 +122,8 @@ theorem cohomologyCanonicalBundlePointBlowupLinearEquiv_apply
     let hdim := ((smoothOfRelativeDimension_iff_ringKrullDim_stalk_eq
       (X ↘ Spec (.of k)) 2).mp inferInstance).2 p hp
     cohomologyCanonicalBundlePointBlowupLinearEquiv k hp q x =
-      cohomologyMapBaseLinear k Y (topDifferentialFormsMap k π 2) q
+      cohomologyMapBaseLinear k Y ((π).canonicalBundleMap k 2).hom q
         (pointBlowupCohomologyLinearEquiv k hp hdim
-          ((InvertibleSheaf.toFiniteLocallyFree X).obj (canonicalBundle k X 2)) q x) := (rfl)
+          ((InvertibleSheaf.toFiniteLocallyFree X).obj (Scheme.canonicalBundle k X 2)) q x) := (rfl)
 
 end AlgebraicGeometry.Scheme.IdealSheafData

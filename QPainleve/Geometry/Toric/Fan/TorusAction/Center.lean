@@ -8,6 +8,7 @@ module
 public import QPainleve.Geometry.Toric.Fan.Boundary.InternalCenter
 public import QPainleve.Geometry.Toric.BaseChange.Translation
 
+import TauCeti.Algebra.Algebra.Hom.Ker
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 import TauCeti.AlgebraicGeometry.IdealSheaf.VanishingIdeal
 
@@ -34,12 +35,12 @@ universe u
 
 section Boundary
 
-variable (R : Type u) [CommRing R] {N : Type u} {V : Type*}
+variable (R : Type u) [CommRing R] [_root_.IsReduced R] {N : Type u} {V : Type*}
   [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {Φ : Fan i} [h₀ : Nonempty Φ.cones]
 
 local notation "Chars" => (Multiplicative (N →+ ℤ) →* Rˣ)
-local notation "boundary" => Φ.toricBoundaryIdeal R h₀
+local notation "boundary" => Φ.boundaryIdealSheaf R
 
 /-- Translation preserves the reduced closed complement of the dense torus. -/
 @[simp]
@@ -49,7 +50,7 @@ theorem comap_boundaryIdeal_torusTranslation_hom (χ : Chars) :
   let σ : Φ.cones := ⟨⊥, Φ.bot_mem h₀.some.property⟩
   let j := Φ.affineChartι R σ
   have hpre := Φ.preimage_range_affineChartι_torusTranslationIso R χ σ
-  rw [toricBoundaryIdeal_def, comap_vanishingIdeal_of_isOpenImmersion]
+  rw [boundaryIdealSheaf_eq_vanishingIdeal, comap_vanishingIdeal_of_isOpenImmersion]
   apply congrArg vanishingIdeal
   apply SetLike.coe_injective
   -- The two closed sets are given by their carriers in the same fan scheme.
@@ -142,33 +143,34 @@ private theorem binomialCenterEval_comp_charTwist (χ : Chars)
     dsimp only [src, AlgHom.comp_apply, AlgEquiv.coe_toAlgHom, twist]
     rw [AddMonoidAlgebra.charTwist_single, ← AddMonoidAlgebra.smul_single', map_smul]
     rfl
-  have hker : RingHom.ker dst ≤ RingHom.ker src := by
+  have hker : RingHom.ker (RingHomClass.toRingHom dst) ≤
+      RingHom.ker (RingHomClass.toRingHom src) := by
     dsimp only [dst]
     rw [ρ.ker_binomialCenterEval k, sup_le_iff]
     constructor
     · apply (rayChartIdeal_le_iff _ _ _ _ _).mpr
       intro a ha
       have hle : rayChartIdeal Φ.lattice (Φ.isToricCone ρ.toCone.property)
-          k (Ray.toToricRay Φ ρ ρ.toCone le_rfl) ≤ RingHom.ker e := by
+          k (Ray.toToricRay Φ ρ ρ.toCone le_rfl) ≤
+            RingHom.ker (RingHomClass.toRingHom e) := by
         dsimp only [e]
         rw [ρ.ker_binomialCenterEval k]
         exact le_sup_left
       have hz := RingHom.mem_ker.mp ((rayChartIdeal_le_iff _ _ _ _ _).mp hle a ha)
-      exact RingHom.mem_ker.mpr ((hmon a).trans (by rw [hz, mul_zero]))
+      exact RingHom.mem_ker.mpr ((hmon a).trans (by rw [← RingHom.coe_coe e, hz, mul_zero]))
     · rw [Ideal.span_le, Set.singleton_subset_iff]
       apply RingHom.mem_ker.mpr
-      rw [map_add, map_one, map_mul, src.commutes, hmon, ρ.coe_chartCharacter]
+      rw [RingHom.coe_coe, map_add, map_one, map_mul, src.commutes, hmon, ρ.coe_chartCharacter]
       rw [ρ.binomialCenterEval_character]
       have hprod : (c / χ (ofAdd m)) * (χ (ofAdd m) * c⁻¹) = 1 := by
         rw [← mul_assoc, div_mul_cancel, mul_inv_cancel]
       rw [Algebra.algebraMap_self_apply, mul_neg, mul_neg, ← Units.val_mul, ← Units.val_mul,
         hprod, Units.val_one, add_neg_cancel]
-  apply AlgHom.ext
-  intro x
-  have hx : x - algebraMap k R (dst x) ∈ RingHom.ker dst :=
-    RingHom.mem_ker.mpr (by rw [map_sub, dst.commutes, Algebra.algebraMap_self_apply, sub_self])
-  have h := RingHom.mem_ker.mp (hker hx)
-  rwa [map_sub, src.commutes, Algebra.algebraMap_self_apply, sub_eq_zero] at h
+  -- Both kernels are maximal, and a homomorphism to the base field is determined by its kernel.
+  have hmax : (RingHom.ker (RingHomClass.toRingHom dst)).IsMaximal :=
+    RingHom.ker_isMaximal_of_surjective _ fun a ↦ ⟨algebraMap k _ a, dst.commutes a⟩
+  exact (AlgHom.ker_injective_of_surjective Function.surjective_id
+    (hmax.eq_of_le (RingHom.ker_ne_top _) hker)).symm
 
 /-- Translation on the fan scheme carries the binomial point with parameter `c` to the
 point with parameter `c / χ(m)`. -/
@@ -200,7 +202,7 @@ theorem comap_internalCenter_boundaryTranslation_hom (b : Module.Basis (Fin 2) �
   let d := c / χ (ofAdd (b.detDualEquiv ρ.primitiveGenerator).toAddMonoidHom)
   have h : ρ.binomialCenterOnBoundary k hdim hm hprim c ≫ (boundaryTranslation k χ).hom =
       ρ.binomialCenterOnBoundary k hdim hm hprim d := by
-    apply (cancel_mono (Φ.toricBoundaryIdeal k inferInstance).subschemeι).mp
+    apply (cancel_mono (Φ.boundaryIdealSheaf k).subschemeι).mp
     rw [Category.assoc, boundaryTranslation_hom_subschemeι, ← Category.assoc,
       ρ.binomialCenterOnBoundary_comp_subschemeι k hdim hm hprim c,
       ρ.binomialCenterOnBoundary_comp_subschemeι k hdim hm hprim d]

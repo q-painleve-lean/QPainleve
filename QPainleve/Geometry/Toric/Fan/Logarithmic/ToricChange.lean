@@ -145,7 +145,7 @@ theorem exists_nodal_resolution_of_toric_change_of_boundary_comap_eq [IsAlgClose
     (hΨ : Ψ.IsRegular) (hcΨ : Ψ.IsComplete)
     (hf : Scheme.BirationalOver f (𝟙 X[Φ])) (hD : D.IsEffectiveCartier) :
     let _ : Nonempty Φ.cones := hcΦ.nonempty_cones
-    let B := Φ.toricBoundaryIdeal k₀ hcΦ.nonempty_cones
+    let B := Φ.boundaryIdealSheaf k₀
     (B.comap f).IsEffectiveCartier →
       (let _ := SmoothOfRelativeDimension.smooth 2 s(X)
        (ramificationIdealSheaf k₀ f).IsEffectiveCartier) →
@@ -169,7 +169,7 @@ theorem exists_nodal_resolution_of_toric_change_of_boundary_comap_eq [IsAlgClose
               let : Smooth s(Z) :=
                 (hT.isClosedPointTower.smoothOfRelativeDimension s(X)).smooth
               Δ.IsRegular →
-              (Δ.toricBoundaryIdeal k₀ inferInstance).comap (g ≫ π[L]) =
+              (Δ.boundaryIdealSheaf k₀).comap (g ≫ π[L]) =
                 (D.comap T.toBase).radical * ramificationIdealSheaf k₀ (g ≫ π[L]) := by
   intro _ B hTotal hRam hpole
   let : Nonempty Φ.cones := hcΦ.nonempty_cones
@@ -189,7 +189,7 @@ theorem exists_nodal_resolution_of_toric_change_of_boundary_comap_eq [IsAlgClose
   let A := Ξ.internalBlowupTower k₀ b ρ c
   obtain ⟨d, hd⟩ := D.exists_iso_of_comap_eq_ker e A.2.boundaryι hboundary
   have hdOver : d.hom ≫ D.subschemeι ≫ s(X) =
-      (Ξ.toricBoundaryIdeal k₀ inferInstance).subschemeι ≫ s[Ξ] := by
+      (Ξ.boundaryIdealSheaf k₀).subschemeι ≫ s[Ξ] := by
     rw [reassoc_of% hd, ← hfOver, reassoc_of% he, WithBoundary.boundaryι_toBase_assoc,
       H.toFanHom.finiteFanSchemeHom_comp_finiteFanSchemeToSpec k₀]
   have hNΞ := Ξ.atWorstNodalOfRelativeDimensionOne_toricBoundary k₀ hΞ (H.isComplete_iff.mpr hcΦ) hN
@@ -197,7 +197,7 @@ theorem exists_nodal_resolution_of_toric_change_of_boundary_comap_eq [IsAlgClose
   rw [← hdOver, Iso.inv_hom_id_assoc] at hND
   let : SmoothOfRelativeDimension 2 s(X[Φ]) :=
     Eq.mpr (congrArg (SmoothOfRelativeDimension 2) (Φ.finiteFanScheme_over k₀))
-          (hN ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ)
+          (hN ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀)
   let : IsNoetherian X := isNoetherian_of_finiteType s(X)
   let : Z.Over S := ⟨T.toBase ≫ s(X)⟩
   let : T.toBase.IsOver S := ⟨rfl⟩

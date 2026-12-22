@@ -6,12 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Point
-import QPainleve.AlgebraicGeometry.Blowup.Picard
-import QPainleve.AlgebraicGeometry.Blowup.Exceptional.FirstKind
+public import TauCeti.AlgebraicGeometry.Blowup.Tower.Picard
 import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.LinearAlgebra.Pi
-import QPainleve.AlgebraicGeometry.Morphisms.Smooth.Factorial
-import TauCeti.AlgebraicGeometry.Morphisms.RelativeDimension
 import TauCeti.LinearAlgebra.FreeModule.PID
 
 /-!
@@ -24,9 +20,9 @@ coordinates are compatible with concatenation and with isomorphisms matching the
 ordered centers. A common resolution compares the stabilized Picard groups and transfers
 finite generation and freeness.
 
-The marking iterates `Scheme.IdealSheafData.picardBlowupEquiv`, the single-blowup
-decomposition in P. Hacking, *583C Lecture notes (Compact Complex Surfaces)*,
-Proposition 7.1.
+The homomorphism is Tau Ceti's `BlowupTower.picardHom`, and its bijectivity is
+`BlowupTower.IsRegularPointTower.bijective_picardHom`. The single-blowup decomposition is
+P. Hacking, *583C Lecture notes (Compact Complex Surfaces)*, Proposition 7.1.
 -/
 
 public noncomputable section
@@ -44,55 +40,6 @@ section Marking
 
 variable {X Y Z X' Y' : Scheme.{u}} {m n : ℕ}
 
-/-- Pull back a class from the base and add the indicated integral multiples of the
-total-transform exceptional classes of the tower. -/
-def picardHom (T : BlowupTower X n Y) :
-    Additive (LineBundleClass X) × (Fin n → ℤ) →ₗ[ℤ] Additive (LineBundleClass Y) :=
-  (pullbackHom T.toBase).toAdditive.toIntLinearMap.coprod
-    (LinearMap.lsum ℤ (fun _ : Fin n ↦ ℤ) ℤ
-      (fun j ↦ (zmultiplesHom _ (Additive.ofMul (T.exceptionalClass j))).toIntLinearMap))
-
-/-- In additive coordinates, the marking adds the indicated multiples of the total exceptional
-classes to the pullback from the base. -/
-theorem picardHom_apply (T : BlowupTower X n Y)
-    (a : Additive (LineBundleClass X)) (b : Fin n → ℤ) :
-    T.picardHom (a, b) =
-      Additive.ofMul (pullback T.toBase a.toMul) +
-        ∑ j, b j • Additive.ofMul (T.exceptionalClass j) := by
-  simp only [picardHom, LinearMap.coprod_apply, AddMonoidHom.coe_toIntLinearMap,
-    MonoidHom.toAdditive_apply_apply, pullbackHom_apply,
-    LinearMap.lsum_apply, LinearMap.sum_apply, LinearMap.comp_apply, LinearMap.proj_apply,
-    zmultiplesHom_apply]
-
-/-- The tower map is the pullback of the base class tensored with the product of the exceptional
-line bundles to their specified powers. -/
-theorem picardHom_apply_toMul (T : BlowupTower X n Y)
-    (a : Additive (LineBundleClass X)) (b : Fin n → ℤ) :
-    (T.picardHom (a, b)).toMul =
-      pullback T.toBase a.toMul * ∏ j, T.exceptionalClass j ^ b j := by
-  simp only [picardHom_apply, toMul_add, toMul_sum, toMul_zsmul, toMul_ofMul]
-
-/-- The base summand maps to the pullback along the projection of the tower. -/
-@[simp]
-theorem picardHom_apply_zero (T : BlowupTower X n Y) (a : Additive (LineBundleClass X)) :
-    (T.picardHom (a, 0)).toMul = pullback T.toBase a.toMul := by
-  simp [picardHom_apply_toMul]
-
-/-- A coefficient supported at one stage gives the corresponding power of its exceptional class. -/
-@[simp]
-theorem picardHom_apply_single (T : BlowupTower X n Y) (j : Fin n) (b : ℤ) :
-    (T.picardHom (0, Pi.single j b)).toMul = T.exceptionalClass j ^ b := by
-  rw [picardHom_apply_toMul, toMul_zero, pullback_one, one_mul]
-  classical
-  rw [Finset.prod_eq_single j (fun i _ hi ↦ by rw [Pi.single_eq_of_ne hi, zpow_zero])
-    (by simp), Pi.single_eq_same]
-
-@[simp]
-theorem picardHom_nil (a : Additive (LineBundleClass X)) (b : Fin 0 → ℤ) :
-    (nil (X := X)).picardHom (a, b) = a := by
-  apply Additive.toMul.injective
-  simp [picardHom_apply_toMul]
-
 /-- Marking a concatenated tower first uses the coordinates for the initial tower and then
 uses the coordinates for the following tower. -/
 theorem picardHom_append (T : BlowupTower X m Y) (U : BlowupTower Y n Z)
@@ -104,20 +51,6 @@ theorem picardHom_append (T : BlowupTower X m Y) (U : BlowupTower Y n Z)
     exceptionalClass_append_castAdd, exceptionalClass_append_natAdd, ← pullback_comp,
     pullback_mul, ← pullback_zpow, mul_assoc]
   rw [← pullbackHom_apply (f := U.toBase) (a := ∏ j : Fin m, _), map_prod]
-  simp only [pullbackHom_apply]
-
-/-- At a new stage the earlier coordinates are pulled back and the last coordinate gives
-the power of the new exceptional divisor. -/
-theorem picardHom_snoc_apply_toMul (T : BlowupTower X n Y) (I : Y.IdealSheafData)
-    (a : Additive (LineBundleClass X)) (b : Fin (n + 1) → ℤ) :
-    ((T.snoc I).picardHom (a, b)).toMul =
-      pullback I.blowupToBase (T.picardHom (a, fun j ↦ b j.castSucc)).toMul *
-        I.blowupExceptionalClass ^ b (Fin.last n) := by
-  simp only [picardHom_apply_toMul, toBase_snoc, Fin.prod_univ_castSucc,
-    exceptionalClass_snoc_castSucc, exceptionalClass_snoc_last,
-    Scheme.IdealSheafData.blowupExceptionalClass_def, ← pullback_comp, pullback_mul,
-    ← pullback_zpow, mul_assoc]
-  rw [← pullbackHom_apply (f := I.blowupToBase) (a := ∏ j : Fin n, _), map_prod]
   simp only [pullbackHom_apply]
 
 /-- A morphism over a base map that preserves the ordered total exceptional classes
@@ -141,82 +74,31 @@ theorem IsLift.pullback_picardHom {T : BlowupTower X n Y} {T' : BlowupTower X' n
       (T.picardHom (Additive.ofMul (pullback e.hom a.toMul), b)).toMul :=
   BlowupTower.pullback_picardHom h.hom_toBase h.pullback_exceptionalClass a b
 
-private theorem bijective_picardHom_snoc {T : BlowupTower X n Y}
-    (hT : Function.Bijective T.picardHom) [IsIntegral Y] [IsNoetherian Y]
-    (I : Y.IdealSheafData) [∀ y : Y, UniqueFactorizationMonoid (Y.presheaf.stalk y)]
-    [∀ y : I.blowup, UniqueFactorizationMonoid (I.blowup.presheaf.stalk y)] {p : Y}
-    (hI : (I.support : Set Y) = {p}) (hp : 1 < coheight p)
-    (hE : (I.comap I.blowupToBase).IsExceptionalCurveOfFirstKind) :
-    Function.Bijective (T.snoc I).picardHom := by
-  let split : (Fin (n + 1) → ℤ) ≃ (Fin n → ℤ) × ℤ :=
-    ((Equiv.piCongrLeft' (fun _ ↦ ℤ) finSuccEquivLast).trans
-      Equiv.piOptionEquivProd).trans (Equiv.prodComm _ _)
-  let e := ((Equiv.refl (Additive (LineBundleClass X))).prodCongr split).trans
-    (Equiv.prodAssoc _ _ _).symm
-  let P := I.picardBlowupEquiv hI hp hE
-  have heq : (T.snoc I).picardHom =
-      P ∘ Prod.map T.picardHom id ∘ e := by
-    funext a
-    apply Additive.toMul.injective
-    rw [Function.comp_apply, Function.comp_apply, I.picardBlowupEquiv_apply_toMul,
-      picardHom_snoc_apply_toMul, Scheme.IdealSheafData.blowupExceptionalClass_def]
-    simp [e, split, Equiv.piCongrLeft'_apply]
-  rw [heq]
-  exact P.bijective.comp ((hT.prodMap Function.bijective_id).comp e.bijective)
-
 /-- The tower map is bijective for a tower of closed point blowups of an integral
 Noetherian smooth surface over a perfect field. -/
-theorem IsClosedPointTower.bijective_picardHom {k : Type u} [Field k] [PerfectField k]
+theorem IsClosedPointTower.bijective_picardHom {k : Type u} [Field k]
     [IsIntegral X] [IsNoetherian X] {T : BlowupTower X n Y} (hT : IsClosedPointTower X T)
     (f : X ⟶ Spec (.of k)) [SmoothOfRelativeDimension 2 f] :
     Function.Bijective T.picardHom := by
-  induction hT with
-  | nil =>
-    convert (Equiv.prodUnique (Additive (LineBundleClass X)) (Fin 0 → ℤ)).bijective using 1
-    ext a
-    exact picardHom_nil a.1 a.2
-  | @snoc _ W S I hS p hp hI ih =>
-    subst I
-    let g := S.toBase ≫ f
-    let I := (W.fromSpecResidueField p).ker
-    have : IsNoetherian W := S.isNoetherian
-    have : IsIntegral W := hS.isIntegral f
-    have : SmoothOfRelativeDimension 2 g := hS.smoothOfRelativeDimension f
-    have : Smooth g := SmoothOfRelativeDimension.smooth 2 g
-    have : IsRegular W := IsRegular.of_smooth g
-    have : IsClosedImmersion (W.fromSpecResidueField p) :=
-      isClosed_singleton_iff_isClosedImmersion.mp hp
-    have hdim := ((smoothOfRelativeDimension_iff_ringKrullDim_stalk_eq g 2).mp inferInstance).2 p hp
-    have hcodim := coheight_eq_of_isClosed_of_smoothOfRelativeDimension (n := 2) g hp
-    have := g.uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
-    have : IsIntegral I.blowup := (hS.snoc p hp rfl).isIntegral f
-    have : SmoothOfRelativeDimension 2 (I.blowupToBase ≫ g) := by
-      rw [← Category.assoc, ← toBase_snoc]
-      exact (hS.snoc p hp rfl).smoothOfRelativeDimension f
-    have : Smooth (I.blowupToBase ≫ g) := SmoothOfRelativeDimension.smooth 2 _
-    have : IsRegular I.blowup := IsRegular.of_smooth (I.blowupToBase ≫ g)
-    apply bijective_picardHom_snoc ih I (p := p)
-    · simp [I, Scheme.Hom.support_ker, Scheme.range_fromSpecResidueField]
-    · rw [hcodim]
-      norm_num
-    · exact Scheme.IdealSheafData.isExceptionalCurveOfFirstKind_comap_blowupToBase_of_closedPoint
-        p hp hdim
+  have : Smooth f := SmoothOfRelativeDimension.smooth 2 f
+  have : IsRegular X := IsRegular.of_smooth f
+  exact (hT.isRegularPointTower f).bijective_picardHom
 
 /-- Pullback along an ordered tower of closed point blowups is injective on Picard classes. -/
-theorem IsClosedPointTower.injective_pullback_toBase {k : Type u} [Field k] [PerfectField k]
+theorem IsClosedPointTower.injective_pullback_toBase {k : Type u} [Field k]
     {X Y : Scheme.{u}} {n : ℕ} {T : BlowupTower X n Y} [IsIntegral X] [IsNoetherian X]
     (hT : IsClosedPointTower X T) (f : X ⟶ Spec (.of k)) [SmoothOfRelativeDimension 2 f] :
     Function.Injective (pullback T.toBase) := by
   intro L M h
   have h' : (T.picardHom (Additive.ofMul L, 0)).toMul =
       (T.picardHom (Additive.ofMul M, 0)).toMul := by
-    simpa only [picardHom_apply_zero, toMul_ofMul] using h
+    simpa only [picardHom_apply_zero_right, toMul_ofMul] using h
   exact Additive.ofMul.injective (congrArg Prod.fst
     ((hT.bijective_picardHom f).injective (Additive.toMul.injective h')))
 
 /-- For an automorphism lifting through an ordered point blowup tower, pullback acts
 trivially on the final Picard group exactly when it acts trivially on the base Picard group. -/
-theorem IsLift.forall_pullback_eq_iff {k : Type u} [Field k] [PerfectField k]
+theorem IsLift.forall_pullback_eq_iff {k : Type u} [Field k]
     {X Y : Scheme.{u}} {n : ℕ} {T : BlowupTower X n Y} [IsIntegral X] [IsNoetherian X]
     (f : X ⟶ Spec (.of k)) [SmoothOfRelativeDimension 2 f] {a : X ≅ X} {g : Y ≅ Y}
     (h : IsLift a T T g) (hT : IsClosedPointTower X T) :
@@ -232,14 +114,14 @@ theorem IsLift.forall_pullback_eq_iff {k : Type u} [Field k] [PerfectField k]
     have hb' : (T.picardHom (b, c)).toMul = L := congrArg Additive.toMul hb
     rw [← hb', h.pullback_picardHom, ha, ofMul_toMul]
 
-variable {k : Type u} [Field k] [PerfectField k] [IsIntegral X] [IsNoetherian X]
+variable {k : Type u} [Field k] [IsIntegral X] [IsNoetherian X]
   (T : BlowupTower X n Y) (hT : IsClosedPointTower X T)
   (f : X ⟶ Spec (.of k)) [SmoothOfRelativeDimension 2 f]
 
 /-- The canonical integral Picard marking for an ordered tower of point blowups. -/
 def picardMarking : (Additive (LineBundleClass X) × (Fin n → ℤ)) ≃ₗ[ℤ]
     Additive (LineBundleClass Y) :=
-  LinearEquiv.ofBijective T.picardHom (hT.bijective_picardHom f)
+  LinearEquiv.ofBijective T.picardHom.toIntLinearMap (hT.bijective_picardHom f)
 
 @[simp]
 theorem picardMarking_apply (a : Additive (LineBundleClass X) × (Fin n → ℤ)) :
@@ -252,7 +134,7 @@ Picard coordinates and gives zero at each newly appended exceptional class. -/
 theorem IsClosedPointTower.picardMarking_symm_pullback_append
     {X Y : Scheme.{u}} {n : ℕ} {T : BlowupTower X n Y} (hT : IsClosedPointTower X T)
     {r : ℕ} {Z : Scheme.{u}} {R : BlowupTower Y r Z} (hR : IsClosedPointTower Y R)
-    {k : Type u} [Field k] [PerfectField k] [IsIntegral X] [IsNoetherian X]
+    {k : Type u} [Field k] [IsIntegral X] [IsNoetherian X]
     (s : X ⟶ Spec (.of k)) [SmoothOfRelativeDimension 2 s] (L : LineBundleClass Y) :
     let a := (T.picardMarking hT s).symm (Additive.ofMul L)
     ((T.append R).picardMarking (hT.append hR) s).symm
@@ -262,8 +144,8 @@ theorem IsClosedPointTower.picardMarking_symm_pullback_append
   apply Additive.toMul.injective
   rw [LinearEquiv.apply_symm_apply, picardMarking_apply, picardHom_append]
   simp only [Fin.append_left, Fin.append_right, toMul_ofMul]
-  rw [← picardMarking_apply T hT s, LinearEquiv.apply_symm_apply, picardHom_apply_zero,
-    toMul_ofMul]
+  rw [← picardMarking_apply T hT s, LinearEquiv.apply_symm_apply, picardHom_apply_zero_right,
+    toMul_ofMul, toMul_ofMul]
 
 section CommonResolution
 
@@ -279,7 +161,7 @@ variable {X Y Z W : Scheme.{u}} {m n : ℕ}
 local notation "fX" => (X ↘ Spec (CommRingCat.of k))
 local notation "fZ" => (Z ↘ Spec (CommRingCat.of k))
 
-variable [PerfectField k] [IsNoetherian X] [IsNoetherian Z]
+variable [IsNoetherian X] [IsNoetherian Z]
 
 /-- The two Picard markings on a common resolution identify the base Picard groups after
 adding one integral coordinate for each point blowup on the respective side. -/
@@ -299,7 +181,8 @@ theorem picardHom_picardEquivOfCommonResolution
     U.picardHom (picardEquivOfCommonResolution k hT hU e a) =
       Additive.ofMul (LineBundleClass.pullback e.hom (T.picardHom a).toMul) := by
   rw [← U.picardMarking_apply hU fZ, ← T.picardMarking_apply hT fX]
-  simp [picardEquivOfCommonResolution, LineBundleClass.pullbackEquiv_apply]
+  simp [-picardMarking_apply, picardEquivOfCommonResolution,
+    LineBundleClass.pullbackEquiv_apply]
 
 include k in
 /-- Finite generation of the integral Picard group transfers across a common
@@ -332,12 +215,9 @@ include k in
 of closed point blowups. -/
 theorem finrank_picard [Module.Finite ℤ (Pic(X))] (hT : IsClosedPointTower X T) :
     Module.finrank ℤ (Pic(Y)) = Module.finrank ℤ (Pic(X)) + m := by
-  let p := LinearMap.fst ℤ (Pic(X)) (Fin m → ℤ)
-  have h := p.ker.finrank_quotient_add_finrank
-  rw [(p.quotKerEquivOfSurjective LinearMap.fst_surjective).finrank_eq,
-    LinearMap.ker_fst, LinearMap.finrank_range_of_inj LinearMap.inr_injective] at h
-  rw [← (T.picardMarking hT fX).finrank_eq]
-  simpa using h.symm
+  have : Smooth fX := SmoothOfRelativeDimension.smooth 2 _
+  have : IsRegular X := IsRegular.of_smooth fX
+  exact (hT.isRegularPointTower fX).finrank_picard
 
 end CommonResolution
 

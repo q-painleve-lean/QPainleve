@@ -67,7 +67,7 @@ variable (k : Type u) [Field k] [PerfectField k] [X.Over (Spec (.of k))]
 closed point has divisor `-Dˢᵗʳ + (1 - m)E`, where `m` is the stalk order of `D`.
 In particular its order at the generic point of the exceptional divisor is `1 - m`. -/
 theorem pullbackTopFormDivisor_pointBlowup (hD : D.IsEffectiveCartier)
-    (e : hD.toInvertibleSheaf ≅ QPainleve.canonicalBundle k X 2)
+    (e : hD.toInvertibleSheaf ≅ Scheme.canonicalBundle k X 2)
     (hp : IsClosed ({p} : Set X)) :
     let : (B).Over (Spec (.of k)) := ⟨π ≫ X ↘ Spec (.of k)⟩
     letI : (π).IsOver (Spec (.of k)) := ⟨rfl⟩

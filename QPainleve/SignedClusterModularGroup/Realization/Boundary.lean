@@ -21,7 +21,7 @@ import QPainleve.AlgebraicGeometry.Chow.Nef.Boundary
 import QPainleve.AlgebraicGeometry.Curves.Node.BoundaryRestriction
 import QPainleve.AlgebraicGeometry.Curves.Node.Cartier
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Dimension
-import QPainleve.AlgebraicGeometry.IdealSheaf.Image.Over
+import TauCeti.AlgebraicGeometry.IdealSheaf.Over
 import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef.Pullback
 import QPainleve.LinearAlgebra.BilinearForm.Isometry
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
@@ -89,7 +89,7 @@ def boundaryPrime (hM : M.pair.hom.left.ker.IsEffectiveCartier) (j : ZMod n) :
     (coheight_eq_of_isOpenImmersion f.toImage (x := x)).trans hx
   have hf : f.imageι (f.toImage x) = f x := by
     rw [← Scheme.Hom.comp_apply, Scheme.Hom.toImage_imageι]
-  exact ⟨f x, hf ▸ hM.coheight_subschemeι_of_coheight_eq_zero hxi⟩
+  exact ⟨f x, hf ▸ hM.coheight_subschemeι_of_isMax (coheight_eq_zero.mp hxi)⟩
 
 /-- On underlying points the boundary prime is the image of the component's generic point. -/
 @[simp]
@@ -651,8 +651,8 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 
 local notation "D[" M "]" => Scheme.Hom.ker (Over.Hom.left (Arrow.hom (MarkedSurface.pair M)))
 
-variable [PrestableFamily ((Φ.toricBoundaryIdeal k h₀).subscheme ↘ Spec (.of k))] {γ : Type*}
-  {a : γ → ((Φ.toricBoundaryIdeal k h₀).subscheme ↘ Spec (.of k)).smoothLocus}
+variable [PrestableFamily ((Φ.boundaryIdealSheaf k).subscheme ↘ Spec (.of k))] {γ : Type*}
+  {a : γ → ((Φ.boundaryIdealSheaf k).subscheme ↘ Spec (.of k)).smoothLocus}
   {T : NodalCycleNumbering a m} {origin : ZMod m}
   {ι : L →ₗ[ℤ] (Additive (LineBundleClass (Φ.finiteFanScheme k)) × (Fin r → ℤ))}
   {c : Multiplicative (Fin r → ℤ) →* kˣ} {M : MarkedSurface k n B (scheme k (Fin r →₀ ℤ))}

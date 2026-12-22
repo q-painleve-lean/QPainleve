@@ -5,10 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.Blowup.Tower.Basic
+public import TauCeti.AlgebraicGeometry.Blowup.Tower.Picard
 
 public import QPainleve.AlgebraicGeometry.Blowup.Exceptional.Class
-import TauCeti.AlgebraicGeometry.Noetherian
 
 /-!
 # Ordered towers of blowups
@@ -43,12 +42,8 @@ open QPainleve
 variable {X Y Z X' Y' Z' : Scheme.{u}} {m n : ℕ}
 
 /-- The final scheme of a blowup tower on a Noetherian scheme is Noetherian. -/
-theorem isNoetherian (T : BlowupTower X n Y) [IsNoetherian X] : IsNoetherian Y := by
-  induction T with
-  | nil => infer_instance
-  | snoc _ I ih =>
-    have := ih
-    exact isNoetherian_of_finiteType I.blowupToBase
+theorem isNoetherian (T : BlowupTower X n Y) [IsNoetherian X] : IsNoetherian Y :=
+  isNoetherian_of_finiteType T.toBase
 
 /-- The union in the base of the images of the successive center supports. -/
 noncomputable def projectedCenterSupports {X : Scheme.{u}} :
@@ -93,31 +88,6 @@ theorem projectedCenterSupports_append (T : BlowupTower X m Y) (U : BlowupTower 
     rw [append_snoc, projectedCenterSupports_snoc, projectedCenterSupports_snoc, ih,
       toBase_append, Set.image_union, Set.image_image, Set.union_assoc]
     rfl
-
-/-- The class of the exceptional divisor of a stage, pulled back to the final scheme. The
-stage order numbers the first blowup by zero. The inverse of the exceptional ideal's line
-bundle class gives the positive divisor class. -/
-def exceptionalClass :
-    {n : ℕ} → {Y : Scheme.{u}} → BlowupTower X n Y → Fin n → LineBundleClass Y
-  | _, _, .nil => Fin.elim0
-  | _, _, .snoc T I => Fin.lastCases
-      I.blowupExceptionalClass
-      (fun i ↦ LineBundleClass.pullback I.blowupToBase (T.exceptionalClass i))
-
-/-- At the last index, the marking is the class of the new exceptional divisor. -/
-@[simp]
-theorem exceptionalClass_snoc_last (T : BlowupTower X n Y) (I : Y.IdealSheafData) :
-    (T.snoc I).exceptionalClass (Fin.last n) =
-      (LineBundleClass.mk I.isEffectiveCartier_comap_blowupToBase.toInvertibleSheaf)⁻¹ := by
-  simp [exceptionalClass, Scheme.IdealSheafData.blowupExceptionalClass_def]
-
-/-- At each earlier index, the marking pulls back along the last projection. -/
-@[simp]
-theorem exceptionalClass_snoc_castSucc (T : BlowupTower X n Y) (I : Y.IdealSheafData)
-    (i : Fin n) :
-    (T.snoc I).exceptionalClass i.castSucc =
-      LineBundleClass.pullback I.blowupToBase (T.exceptionalClass i) := by
-  simp [exceptionalClass]
 
 /-- The exceptional classes from the first tower pull back along the second tower. -/
 @[simp]

@@ -73,8 +73,9 @@ theorem Ray.isProjectiveOver_mutationFan [(Φ.finiteFanScheme K).IsProjectiveOve
     (ρ.mutationTargetCenterIdeal_eq b hOpp (1 : Kˣ)).trans p.ker_eq_ker_fromSpecResidueField
   let : SmoothOfRelativeDimension 2 (X' ↘ S) := by
     rw [Fan.finiteFanScheme_over K]
-    exact hdim ▸ (Ψ).smoothOfRelativeDimension_finiteFanSchemeToSpec K
-      ((Φ.isRegular_mutationFan_iff b hv hp hOpp).mpr hΦ)
+    exact hdim ▸
+      ((Φ.isRegular_mutationFan_iff b hv hp hOpp).mpr
+        hΦ).smoothOfRelativeDimension_finiteFanSchemeToSpec K
   apply Scheme.IsProjectiveOver.of_pointBlowup _ hpClosed
   exact (congrArg (fun J : (X').IdealSheafData ↦
     let : J.blowup.Over S := ⟨J.blowupToBase ≫ (X' ↘ S)⟩

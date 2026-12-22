@@ -64,7 +64,7 @@ theorem exists_fiber_degree_lt_two_mul_or_of_hirzebruch_resolution
     let : Nonempty Φ.cones := hc.nonempty_cones
     let : SmoothOfRelativeDimension 2 f :=
       (by simpa using Module.finrank_eq_card_basis b : Module.finrank ℤ N = 2) ▸
-        Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+        hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
     let : IsNoetherian X := isNoetherian_of_finiteType f
     let v : Additive (LineBundleClass X) × (Fin n → ℤ) :=
       (T.picardMarking (k := k₀) hT f).symm (Additive.ofMul (pullback g H))

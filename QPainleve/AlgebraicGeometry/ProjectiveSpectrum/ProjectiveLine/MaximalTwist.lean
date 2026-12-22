@@ -10,14 +10,14 @@ public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Points
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.Basic
 public import TauCeti.AlgebraicGeometry.VectorBundle.FiniteLocallyFree
 
-import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.ClosedImmersion
-import QPainleve.AlgebraicGeometry.IdealSheaf.Quotient
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.IntersectionNumber.ClosedPoint
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.SymmetricAlgebra
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.GlobalGeneration
 import QPainleve.AlgebraicGeometry.VectorBundle.SectionZeroLocus
 import TauCeti.AlgebraicGeometry.Cohomology.ProjectiveSpace.TwistingSheaf
+import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.ClosedPoint
+import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Factorial
 import TauCeti.AlgebraicGeometry.LineBundle.ProjectiveLine.Basic
 import TauCeti.AlgebraicGeometry.Modules.FinitePresentation.Instances
 import TauCeti.AlgebraicGeometry.Modules.Pullback.Monoidal.Basic
@@ -148,8 +148,8 @@ private theorem exists_nonzero_twisting_hom_of_imageIdealSheaf_ne_top
   let J := ((P).fromSpecResidueField p).ker
   have : TauCeti.AlgebraicGeometry.IsRegular P := ⟨fun _ ↦ inferInstance⟩
   have hJ : J.IsEffectiveCartier :=
-    (P).isEffectiveCartier_ker_fromSpecResidueField_of_dim_eq_one hclosed
-      (Scheme.IsCurveOver.topologicalKrullDim_eq_one k)
+    (P).isEffectiveCartier_ker_fromSpecResidueField_of_topologicalKrullDim_eq_one
+      (Scheme.IsCurveOver.topologicalKrullDim_eq_one k) hclosed
   have hIJ : I ≤ J := (le_ker_fromSpecResidueField_iff_mem_support _ hclosed).mpr hp
   let Q := (InvertibleSheaf.toFiniteLocallyFree P).obj hJ.toInvertibleSheaf
   let eJ : Q.obj ≅ J.sheaf := eqToIso hJ.toInvertibleSheaf_obj

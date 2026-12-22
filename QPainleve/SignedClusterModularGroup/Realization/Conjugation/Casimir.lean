@@ -57,7 +57,7 @@ local instance instNeZeroCasimirBoundaryLength (Q : CompleteToricPresentation k�
     NeZero Q.length := Q.neZero
 
 local instance instPrestableCasimirToricBoundary (Q : CompleteToricPresentation k₀ i b r L γ) :
-    PrestableFamily ((Q.fan.toricBoundaryIdeal k₀ Q.complete.nonempty_cones).subscheme ↘ S) :=
+    PrestableFamily ((Q.fan.boundaryIdealSheaf k₀).subscheme ↘ S) :=
   Q.prestable
 
 local instance (Q : CompleteToricPresentation k₀ i b r L γ) :

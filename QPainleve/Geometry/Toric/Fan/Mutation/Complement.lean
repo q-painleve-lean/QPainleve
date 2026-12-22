@@ -8,6 +8,7 @@ module
 public import QPainleve.Geometry.Toric.BaseChange.Boundary.StrictTransform
 public import QPainleve.Geometry.Toric.Fan.Mutation.Chart
 public import QPainleve.Geometry.Toric.Fan.Ruling.Basic
+import QPainleve.Geometry.Toric.BaseChange.Fan.Integral
 import QPainleve.AlgebraicGeometry.Gluing
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Basic
 import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
@@ -264,7 +265,8 @@ private theorem isDominant_mutationTorusι [IsDomain K] (hv : v ≠ 0) (h₀ : N
     have hc := congrArg (fun a : G ↦ a.coeff 0) he
     simp [AddMonoidAlgebra.coeff_single, hm.symm] at hc
   let f := (Algebra.algHom K G T).comp toTorusRing
-  have := Function.Injective.isAddTorsionFree (AddMonoidHom.coeFn N ℤ) DFunLike.coe_injective
+  have := Function.Injective.isAddTorsionFree
+    (FunLike.coeAddMonoidHom (N →+ ℤ)) DFunLike.coe_injective
   have hinj : Function.Injective f :=
     (IsLocalization.injective T (powers_le_nonZeroDivisors_of_noZeroDivisors hp)).comp
       (mapDomain_injective Subtype.val_injective)
@@ -685,13 +687,13 @@ theorem comap_boundaryIdeal_mutationComplementIso
     {v : N} (hv : v ≠ 0) (hpos : PointedCone.hull ℝ {i v} ∈ Φ.cones)
     (hneg : PointedCone.hull ℝ {i (-v)} ∈ Φ.cones) (c : Kˣ) (hΦ : Nonempty Φ.cones)
     (hΨ : Nonempty (Φ.mutationFan b hv hpos hneg).cones) :
-    ((Φ.mutationFan b hv hpos hneg).toricBoundaryIdeal K hΨ).comap
+    ((Φ.mutationFan b hv hpos hneg).boundaryIdealSheaf K).comap
       ((Φ.mutationComplementIso b (c : K) hv hpos hneg).hom ≫
         (mutationComplement (Φ.mutationFan b hv hpos hneg) b
           (Φ.mutationDetCharacter_nonneg_or_nonpos b hv hpos hneg) (c : K)).ι) =
-      (Φ.toricBoundaryIdeal K hΦ).comap
+      (Φ.boundaryIdealSheaf K).comap
         (Φ.mutationComplement b (Φ.detCharacter_nonneg_or_nonpos b hv hpos hneg) (c : K)).ι := by
-  rw [toricBoundaryIdeal_def K, toricBoundaryIdeal_def K,
+  rw [boundaryIdealSheaf_eq_vanishingIdeal K, boundaryIdealSheaf_eq_vanishingIdeal K,
     Scheme.IdealSheafData.comap_vanishingIdeal_of_isOpenImmersion,
     Scheme.IdealSheafData.comap_vanishingIdeal_of_isOpenImmersion]
   congr 1

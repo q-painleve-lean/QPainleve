@@ -44,7 +44,7 @@ local notation "E" => comap I π
 local notation "strict(" D ")" => Scheme.Hom.ker (blowupMap I (subschemeι D))
 local notation "S" => Spec (CommRingCat.of k)
 local notation "s" => (X ↘ S)
-local notation "K(" W ")" => LineBundleClass.mk (QPainleve.canonicalBundle k W 2)
+local notation "K(" W ")" => LineBundleClass.mk (Scheme.canonicalBundle k W 2)
 
 variable (k) [IsAlgClosed k] [NeZero (2 : k)] [X.IsProjectiveOver k] [IsIntegral X]
 

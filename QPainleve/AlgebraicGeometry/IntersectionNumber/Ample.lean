@@ -6,16 +6,14 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.IntersectionNumber.Ample
-public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Sections.TwistingSheaf
 public import TauCeti.AlgebraicGeometry.Curves.Basic
 public import TauCeti.AlgebraicGeometry.IntersectionNumber.Basic
 public import TauCeti.AlgebraicGeometry.LineBundle.Ample
 public import TauCeti.AlgebraicGeometry.LineBundle.GlobalGeneration.Basic
-import QPainleve.AlgebraicGeometry.Curves.Degree.Ample
-import QPainleve.AlgebraicGeometry.LineBundle.Ample
+public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.CoordinateSection
 import QPainleve.AlgebraicGeometry.LineBundle.GlobalGeneration
-import QPainleve.AlgebraicGeometry.Morphisms.Finite
-import TauCeti.AlgebraicGeometry.Curves.Normalization
+import TauCeti.AlgebraicGeometry.LineBundle.ProjectiveMap.Finite
+import TauCeti.AlgebraicGeometry.LineBundle.ProjectiveMap.TwistingSheaf
 
 /-!
 # Ampleness of globally generated line bundles positive on curves
@@ -33,10 +31,6 @@ open AlgebraicGeometry CategoryTheory CategoryTheory.Limits TopologicalSpace
 open TauCeti.AlgebraicGeometry
 
 universe u
-
-namespace AlgebraicGeometry.Scheme.Hom
-
-end AlgebraicGeometry.Scheme.Hom
 
 namespace TauCeti.AlgebraicGeometry.InvertibleSheaf
 
@@ -58,21 +52,17 @@ theorem exists_finite_toProjectiveSpace_of_intersectionNumber_pos
       LineBundleClass.pullback p (LineBundleClass.mk H) = LineBundleClass.mk L := by
   intro A H
   let f := X ↘ Spec (.of k)
-  let p := L.obj.toProjectiveSpace f s hcover
-  let q := Proj.toSpecCoeff A
-  have : IsProper q := by
-    dsimp only [q, A]
+  let c := ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop).hom
+  let p := L.projectiveMap s c hcover
+  have hcomp : p ≫ Proj.toSpecCoeff A = f := L.projectiveMap_appTop_toSpecCoeff s hcover f
+  have : IsProper p := L.isProper_projectiveMap_appTop s hcover f
+  have : IsProper (Proj.toSpecCoeff A) := by
     rw [← Proj.over_polynomial]
     infer_instance
-  have hcomp : p ≫ q = f := L.obj.toProjectiveSpace_toSpecCoeff f s hcover
-  have : IsProper (p ≫ q) := hcomp.symm ▸ ‹IsProper f›
-  have : IsProper p := .of_comp p q
-  have : CompactSpace (Proj A) := QuasiCompact.compactSpace_of_compactSpace q
-  obtain ⟨e, -⟩ := L.obj.exists_iso_pullbackTwistingSheaf_toProjectiveSpace f s hcover
+  have : CompactSpace (Proj A) := QuasiCompact.compactSpace_of_compactSpace (Proj.toSpecCoeff A)
   have hclass : LineBundleClass.pullback p (LineBundleClass.mk H) = LineBundleClass.mk L := by
     rw [LineBundleClass.pullback_mk]
-    exact LineBundleClass.mk_eq_mk_iff.mpr ⟨
-      eqToIso (InvertibleSheaf.pullback_obj_obj p H) ≪≫ e⟩
+    exact LineBundleClass.mk_eq_mk_iff.mpr ⟨L.projectiveMapPullbackTwistingSheafIso s c hcover⟩
   refine ⟨p, hcomp, p.isFinite_of_intersectionNumber_pullback_pos (k := k)
     (LineBundleClass.mk H) ?_, hclass⟩
   intro C _ _ _ i _ hi hdim
@@ -100,57 +90,5 @@ theorem exists_finite_to_projectivePlane
   refine L.exists_finite_toProjectiveSpace_of_intersectionNumber_pos b hcover ?_
   intro C _ _ i _ _
   exact hA.intersectionNumber_pos (k := k) i (Scheme.IsCurveOver.topologicalKrullDim_eq_one k)
-
-/-- A globally generated line bundle on a proper scheme over a field is ample if
-its intersection number with every integral closed curve is positive. -/
-theorem isAmple_of_isGloballyGenerated_of_intersectionNumber_pos
-    {k : Type u} [Field k] {X : Scheme.{u}} [X.Over (Spec (.of k))]
-    [IsProper (X ↘ Spec (.of k))] {L : InvertibleSheaf X} (hL : L.IsGloballyGenerated)
-    (hpos : ∀ {C : Scheme.{u}} [C.Over (Spec (.of k))] [C.IsCurveOver k]
-      (i : C ⟶ X) [IsClosedImmersion i], C ↘ Spec (.of k) = i ≫ X ↘ Spec (.of k) →
-        0 < LineBundleClass.intersectionNumber k i (LineBundleClass.mk L)) :
-    (LineBundleClass.mk L).IsAmple := by
-  classical
-  let f := X ↘ Spec (.of k)
-  let U (s : Γ(L.obj, ⊤)) := L.obj.nonvanishingLocus s
-  have : CompactSpace X := QuasiCompact.compactSpace_of_compactSpace f
-  have hc : IsCompactElement (⊤ : X.Opens) := (Opens.isCompactElement_iff _).mpr isCompact_univ
-  obtain ⟨T, hT⟩ := (isCompactElement_iff_exists_le_iSup_of_le_iSup _).mp hc _ U
-    (isGloballyGenerated_iff_iSup_nonvanishingLocus_eq_top.mp hL).ge
-  have hcover : (⨆ s : T, U s) = ⊤ := top_le_iff.mp (by
-    simpa only [iSup_subtype, Finset.sup_eq_iSup] using hT)
-  obtain ⟨p, -, hp, hclass⟩ := L.exists_finite_toProjectiveSpace_of_intersectionNumber_pos
-    Subtype.val hcover hpos
-  let A := MvPolynomial.homogeneousSubmodule (↑T) k
-  have : IsProper (Proj.toSpecCoeff A) := by
-    rw [← Proj.over_polynomial]
-    infer_instance
-  have : CompactSpace (Proj A) := QuasiCompact.compactSpace_of_compactSpace (Proj.toSpecCoeff A)
-  let M : InvertibleSheaf (Proj A) := ⟨Proj.twistingSheaf _ 1, inferInstance⟩
-  have hM : (LineBundleClass.mk M).IsAmple :=
-    Proj.isAmple_twistingSheaf (fun s : T ↦ MvPolynomial.X s)
-      (fun s ↦ (MvPolynomial.mem_homogeneousSubmodule ..).mpr (MvPolynomial.isHomogeneous_X k s))
-      (Proj.iSup_basicOpen_eq_top _ _ (MvPolynomial.irrelevant_eq_span_X _ _).le) Nat.one_pos
-  have hclass' : LineBundleClass.pullback p (LineBundleClass.mk M) = LineBundleClass.mk L := hclass
-  exact hclass' ▸ hM.pullback p
-
-/-- A line bundle with a globally generated positive tensor power is ample if
-its intersection number with every integral closed curve is positive. -/
-theorem isAmple_of_isGloballyGenerated_tensorPow_of_intersectionNumber_pos
-    {k : Type u} [Field k] {X : Scheme.{u}} [X.Over (Spec (.of k))]
-    [IsProper (X ↘ Spec (.of k))] {L : InvertibleSheaf X} {n : ℕ} (hn : 0 < n)
-    (hL : (TauCeti.tensorPow L n).IsGloballyGenerated)
-    (hpos : ∀ {C : Scheme.{u}} [C.Over (Spec (.of k))] [C.IsCurveOver k]
-      (i : C ⟶ X) [IsClosedImmersion i], C ↘ Spec (.of k) = i ≫ X ↘ Spec (.of k) →
-        0 < LineBundleClass.intersectionNumber k i (LineBundleClass.mk L)) :
-    (LineBundleClass.mk L).IsAmple := by
-  apply LineBundleClass.IsAmple.of_pow hn
-  rw [← LineBundleClass.mk_tensorPow]
-  apply isAmple_of_isGloballyGenerated_of_intersectionNumber_pos (k := k) hL
-  intro C _ _ i _ hi
-  have : RelativeDimensionLE 1 (C ↘ Spec (.of k)) :=
-    (relativeDimensionLE_iff_of_field _).mpr (Scheme.IsCurveOver.topologicalKrullDim_eq_one k).le
-  rw [LineBundleClass.mk_tensorPow, LineBundleClass.intersectionNumber_pow_of_isIntegral]
-  exact mul_pos (Int.natCast_pos.mpr hn) (hpos i hi)
 
 end TauCeti.AlgebraicGeometry.InvertibleSheaf

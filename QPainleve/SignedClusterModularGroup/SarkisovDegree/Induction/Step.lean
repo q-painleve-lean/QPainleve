@@ -205,7 +205,7 @@ private theorem model_marking_of_plane_decrease
   let : Nonempty R.fan.cones := R.complete.nonempty_cones
   let f := ((R.fan.finiteFanScheme k₀) ↘ S)
   let : SmoothOfRelativeDimension 2 f :=
-    rankTwo ▸ R.fan.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ R.regular
+    rankTwo ▸ R.regular.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
   let e := R.refinementIso.symm ≪≫ R.modelIso
   let g' := R.modelIso.inv ≫ R.refinement ≫ g
   let x := mark[R.modelTower,R.closedPoint,f,g']
@@ -314,7 +314,7 @@ local notation "rankTwo" => Eq.trans (finrank_eq_card_basis b) (Fintype.card_fin
 local notation "fA" => ((A.fan.finiteFanScheme k₀) ↘ S)
 local notation "quadricSmooth" =>
   Eq.mp (congrArg (fun n ↦ SmoothOfRelativeDimension n fA) rankTwo)
-    (A.fan.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ A.isRegular)
+    (A.isRegular.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀)
 
 omit [IsIntegral X] [AlgebraicGeometry.IsNoetherian X] in
 private theorem exists_path_with_smaller_marking_of_quadric
@@ -339,7 +339,7 @@ private theorem exists_path_with_smaller_marking_of_quadric
   let := hInt
   let : (A.fan.finiteFanScheme k₀).IsProjectiveOver k₀ :=
     A.fan.isProjectiveOver_quadric k₀ b A.isRegular A.isComplete r hr
-  have hpole : (A.fan.toricBoundaryIdeal k₀ A.isComplete.nonempty_cones).comap T.toBase =
+  have hpole : (A.fan.boundaryIdealSheaf k₀).comap T.toBase =
       J * hT.ramificationIdealSheafToBase k₀ := by
     rcases L with ⟨Φ, hreg, hc, l, hl, hdom, hpole⟩
     dsimp only at hL hhL
@@ -367,7 +367,7 @@ private theorem exists_path_with_smaller_marking_of_quadric
     let : Nonempty C.fan.cones := C.isComplete.nonempty_cones
     let : SmoothOfRelativeDimension 2 ((C.fan.finiteFanScheme k₀) ↘ S) := by
       simpa only [← Fan.finiteFanScheme_over k₀, rankTwo] using
-        C.fan.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ C.isRegular
+        C.isRegular.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
     refine ⟨_, ?_, C, ⟨hStart ▸ p⟩,
       .hirzebruch c b' a hi t ht hR U hU e (e.inv ≫ g) hhC (targetHom e) hgo hgb⟩
     dsimp only [d]
@@ -428,7 +428,7 @@ local notation "rankTwo" => Eq.trans (finrank_eq_card_basis b) (Fintype.card_fin
 local notation "fA" => ((A.fan.finiteFanScheme k₀) ↘ S)
 local notation "sourceSmooth" =>
   Eq.mp (congrArg (fun n ↦ SmoothOfRelativeDimension n fA) rankTwo)
-    (A.fan.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ A.isRegular)
+    (A.isRegular.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀)
 
 /-- A marked positive-index Hirzebruch-to-plane resolution with all orders at most
 half the ruling degree gives a strictly decreasing plane-target induction step.

@@ -79,9 +79,9 @@ theorem retained_corner_of_toric_link
   let sΦ := Φ.finiteFanSchemeToSpec k
   let sΨ := Ψ.finiteFanSchemeToSpec k
   let : SmoothOfRelativeDimension 2 sΦ :=
-    hN ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec (R := k) hΦ
+    hN ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k
   let : SmoothOfRelativeDimension 2 sΨ :=
-    hN ▸ Ψ.smoothOfRelativeDimension_finiteFanSchemeToSpec (R := k) hΨ
+    hN ▸ hΨ.smoothOfRelativeDimension_finiteFanSchemeToSpec k
   have hcentreΦ := Scheme.Hom.centre_eq_singleton_of_blowup_at_rational_point
     sΦ (Φ.distinguishedSection (R := k) σ) v hv
   have hcentreΨ := Scheme.Hom.centre_eq_singleton_of_blowup_at_rational_point

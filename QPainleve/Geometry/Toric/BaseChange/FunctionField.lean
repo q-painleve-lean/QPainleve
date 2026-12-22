@@ -13,8 +13,8 @@ public import TauCeti.AlgebraicGeometry.Morphisms.Dominant
 public import TauCeti.AlgebraicGeometry.Scheme.CodimensionOnePoint
 public import TauCeti.Geometry.Toric.Algebraic.BaseChange.FieldFibres
 
-import QPainleve.AlgebraicGeometry.Scheme.Factorial
 import QPainleve.AlgebraicGeometry.Scheme.FunctionField
+import QPainleve.AlgebraicGeometry.Scheme.Factorial
 import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
 import QPainleve.Geometry.Toric.RegularChart
 import QPainleve.LinearAlgebra.Determinant.Dual
@@ -36,7 +36,7 @@ public noncomputable section
 open AlgebraicGeometry CategoryTheory Multiplicative
 open TauCeti.AlgebraicGeometry (CodimensionOnePoint)
 open TauCeti.AlgebraicGeometry.Scheme
-  (exists_unit_germToFunctionField_eq_of_ord_eq_zero_of_isIntegrallyClosed ord_functionFieldMap)
+  (exists_unit_germToFunctionField_eq_of_ord_eq_zero_of_isIntegrallyClosed)
 
 namespace TauCeti.Toric.Fan
 
@@ -118,32 +118,6 @@ theorem functionFieldCharacter_detDualEquiv_reindex_swap
     simp
   rw [h, ofAdd_neg, map_inv]
 
-/-- A character regular on a cone is represented by its monomial on that cone's chart. -/
-theorem functionFieldMap_affineChartι_character (σ : Φ.cones)
-    (m : dualSemigroup Φ.lattice σ.val) :
-    let A := CommRingCat.of (affineChartRing R Φ.lattice σ.val)
-    letI : Algebra A (Spec A).functionField := instAlgebraCarrierFunctionFieldSpec A
-    (Φ.affineChartι R σ).functionFieldMap (Φ.functionFieldCharacter R (ofAdd m.val)) =
-      algebraMap A (Spec A).functionField (AddMonoidAlgebra.single m 1) := by
-  dsimp only
-  have hface := (Φ.isToricCone σ.property).salient.bot_isFaceOf
-  let a := CommRingCat.ofHom (faceAffineChartRingMap R Φ.lattice hface).toRingHom
-  have : IsDominant (Spec.map a) := by
-    rw [← faceAffineChartMap_def R Φ.lattice hface]
-    infer_instance
-  have hcomp : Spec.map a ≫ Φ.affineChartι R σ = torusChart := by
-    rw [← faceAffineChartMap_def R Φ.lattice hface]
-    exact Φ.faceAffineChartMap_bot_comp_affineChartι R σ
-  apply (Spec.map a).functionFieldMap.hom.injective
-  rw [← CommRingCat.comp_apply, ← Scheme.Hom.functionFieldMap_comp,
-    Scheme.Hom.functionFieldMap_congr hcomp, functionFieldMap_zeroConeChartι_character,
-    Scheme.Hom.functionFieldMap_SpecMap_algebraMap]
-  congr 1
-  rw [show a (AddMonoidAlgebra.single m 1) =
-    AddMonoidAlgebra.single (AddSubmonoid.inclusion (dualSemigroup_anti Φ.lattice hface.le) m) 1
-    from faceAffineChartRingMap_single R Φ.lattice hface m 1]
-  exact congrArg (fun z ↦ AddMonoidAlgebra.single z (1 : R)) (Subtype.ext rfl)
-
 /-- An algebra homomorphism out of the toric function field is determined by its values
 on the lattice characters. -/
 theorem functionFieldCharacter_algHom_ext {K : Type*} [Semiring K] [Algebra R K]
@@ -188,82 +162,6 @@ theorem functionFieldCharacter_algHom_ext {K : Type*} [Semiring K] [Algebra R K]
   intro x
   simpa only [f', g', AlgHom.comp_apply, AlgEquiv.coe_toAlgHom, AlgEquiv.symm_apply_apply] using
     congrArg (fun a : (Spec B).functionField →ₐ[R] K ↦ a (e x)) he
-
-section Orders
-
-variable [IsNoetherianRing R]
-
-local notation "𝒳" => (Φ.finiteFanScheme R)
-local notation "T" => (Spec B)
-local notation "j" => torusChart
-
-local instance : IsLocallyNoetherian T :=
-  isLocallyNoetherian_of_isOpenImmersion j
-
-/-- A lattice character has order zero at every codimension-one point of the zero-cone chart. -/
-theorem ord_functionFieldCharacter_eq_zero_of_mem_range_zeroChart
-    (m : N →+ ℤ) {x : CodimensionOnePoint 𝒳} (hx : x.val ∈ Set.range j) :
-    (𝒳).ord (Φ.functionFieldCharacter R (ofAdd m)) x.val = 0 := by
-  obtain ⟨y, rfl⟩ := (CodimensionOnePoint.mem_range_mapOfIsOpenImmersion j).2 hx
-  rw [CodimensionOnePoint.coe_mapOfIsOpenImmersion,
-    ← ord_functionFieldMap j, Φ.functionFieldMap_zeroConeChartι_character R]
-  let e : dualSemigroup Φ.lattice (⊥ : PointedCone ℝ V) := ⟨m, by simp⟩
-  have hm := isUnit_single_bot (R := R) Φ.lattice e
-  have hmono :
-      @algebraMap B (T).functionField _ _ (instAlgebraCarrierFunctionFieldSpec B)
-          (AddMonoidAlgebra.single e (1 : R)) =
-        ((Scheme.ΓSpecIso B).inv ≫ (T).germToFunctionField ⊤)
-          (AddMonoidAlgebra.single e (1 : R)) := by
-    rw [Scheme.ΓSpecIso_inv]
-    rfl
-  rw [hmono]
-  exact (T).ord_of_isUnit (hm.map (Scheme.ΓSpecIso B).inv.hom) trivial
-
-variable [UniqueFactorizationMonoid R]
-
-/-- A nonzero rational function with no zero or pole on the torus is a character
-times a unit of the coefficient ring. The base ring is a Noetherian factorial domain. -/
-theorem exists_eq_unit_mul_functionFieldCharacter (f : (𝒳).functionFieldˣ)
-    (hf : ∀ y : CodimensionOnePoint T,
-      (T).ord ((j).functionFieldMap (f : (𝒳).functionField)) y.val = 0) :
-    ∃ (c : Rˣ) (m : N →+ ℤ),
-      (f : (𝒳).functionField) = algebraMap R (𝒳).functionField (c : R) *
-        Φ.functionFieldCharacter R (ofAdd m) := by
-  let hreg := isRegularCone_bot Φ.lattice
-  have : UniqueFactorizationMonoid B := hreg.uniqueFactorizationMonoid_affineChartRing R Φ.lattice
-  obtain ⟨u, hu⟩ := exists_unit_germToFunctionField_eq_of_ord_eq_zero_of_isIntegrallyClosed
-    (X := T) (U := ⊤) (f := Units.map (j).functionFieldMap.hom.toMonoidHom f)
-    (fun y _ ↦ by
-      let p : PrimeSpectrum B := y
-      have : UniqueFactorizationMonoid ((T).presheaf.stalk y) :=
-        uniqueFactorizationMonoid_stalk_Spec B p
-      infer_instance)
-    (fun y _ ↦ hf y)
-  let τ := Scheme.ΓSpecIso B
-  let uB := Units.map τ.hom.hom.toMonoidHom u
-  let c := (AddMonoidAlgebra.unitsEquiv uB).1
-  let a : dualSemigroup Φ.lattice (⊥ : PointedCone ℝ V) :=
-    (AddMonoidAlgebra.unitsEquiv uB).2.toAdd
-  let m := (a : N →+ ℤ)
-  refine ⟨c, m, (j).functionFieldMap.hom.injective ?_⟩
-  have hs : (uB : B) = algebraMap R B (c : R) * AddMonoidAlgebra.single a 1 := by
-    change (uB : B) = AddMonoidAlgebra.single 0 (c : R) * AddMonoidAlgebra.single a 1
-    rw [AddMonoidAlgebra.single_mul_single, zero_add, mul_one]
-    exact AddMonoidAlgebra.val_eq_single_unitsEquiv uB
-  have hunit : τ.inv (uB : B) = (u : Γ(T, ⊤)) := by
-    simpa only [uB, Units.coe_map, RingHom.toMonoidHom_eq_coe, MonoidHom.coe_ofClass,
-      CommRingCat.comp_apply, CommRingCat.id_apply] using
-      ConcreteCategory.congr_hom τ.hom_inv_id (u : Γ(T, ⊤))
-  rw [map_mul, (j).functionFieldMap_algebraMap R, Φ.functionFieldMap_zeroConeChartι_character R,
-    Scheme.Spec.algebraMap_functionField_base]
-  simp only [Units.coe_map, RingHom.toMonoidHom_eq_coe, MonoidHom.coe_ofClass] at hu
-  rw [← hu, ← hunit]
-  change (τ.inv ≫ (T).germToFunctionField ⊤) (uB : B) =
-    (τ.inv ≫ (T).germToFunctionField ⊤) (algebraMap R B (c : R)) * _
-  rw [hs, map_mul]
-  rfl
-
-end Orders
 
 end TauCeti.Toric.Fan
 
