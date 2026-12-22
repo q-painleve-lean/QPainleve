@@ -57,7 +57,7 @@ theorem isNef_fst_of_isNef_picardHom (hT : IsClosedPointTower X T)
   let : IsNoetherian X := isNoetherian_of_finiteType f
   let : Y.Over S := ⟨T.toBase ≫ f⟩
   have : IsIntegral Y := hT.isIntegral (f)
-  have : Y.IsProjectiveOver k := T.isProjectiveOver k
+  have : Y.IsProjectiveOver k := T.isProjectiveOver k (h := ⟨rfl⟩)
   have : SmoothOfRelativeDimension 2 (Y ↘ S) := hT.smoothOfRelativeDimension f
   have := (X ↘ S).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
   have := (Y ↘ S).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
@@ -67,13 +67,12 @@ theorem isNef_fst_of_isNef_picardHom (hT : IsClosedPointTower X T)
   intro p
   let D := vanishingIdeal (X := X) ⟨closure {(p : X)}, isClosed_closure⟩
   have hD : D.IsEffectiveCartier := isEffectiveCartier_vanishingIdeal_closure_singleton p.property
-  have hE := hT.isEffectiveCartier_totalTransform
-    ((f).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero) hD
+  have hE := T.isEffectiveCartier_comap_toBase hD
   have h := classIntersectionNumber_nonneg_of_isNef_of_isEffectiveCartier k hY ha hE
   have hclass : primeDivisorClass p = (mk hD.toInvertibleSheaf)⁻¹ := primeDivisorClass_def p
   have hpair :=
     classIntersectionNumber_picardMarking k hT a (Additive.ofMul (primeDivisorClass p), 0)
-  simp only [picardMarking_apply, picardHom_apply_zero, toMul_ofMul, Pi.zero_apply,
+  simp only [picardMarking_apply, picardHom_apply_zero_right, toMul_ofMul, Pi.zero_apply,
     mul_zero, Finset.sum_const_zero, sub_zero] at hpair
   rw [← hD.pullback_mk_toInvertibleSheaf hE, ← pullback_inv, ← hclass, hpair] at h
   exact h
@@ -88,7 +87,7 @@ theorem exceptionalCoeff_nonpos_of_isNef_picardHom (hT : IsClosedPointTower X T)
   let : IsNoetherian X := isNoetherian_of_finiteType f
   let : Y.Over S := ⟨T.toBase ≫ f⟩
   have : IsIntegral Y := hT.isIntegral (f)
-  have : Y.IsProjectiveOver k := T.isProjectiveOver k
+  have : Y.IsProjectiveOver k := T.isProjectiveOver k (h := ⟨rfl⟩)
   have : SmoothOfRelativeDimension 2 (Y ↘ S) := hT.smoothOfRelativeDimension f
   have := (Y ↘ S).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
   have hY := topologicalKrullDim_eq_of_smoothOfRelativeDimension (Y ↘ S) (n := 2)
@@ -108,20 +107,19 @@ theorem neg_exceptionalCoeff_le_classIntersectionNumber_of_mem_support
   let : IsNoetherian X := isNoetherian_of_finiteType f
   let : Y.Over S := ⟨T.toBase ≫ f⟩
   have : IsIntegral Y := hT.isIntegral (f)
-  have : Y.IsProjectiveOver k := T.isProjectiveOver k
+  have : Y.IsProjectiveOver k := T.isProjectiveOver k (h := ⟨rfl⟩)
   have : SmoothOfRelativeDimension 2 (Y ↘ S) := hT.smoothOfRelativeDimension f
   have := (Y ↘ S).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
   have hY := topologicalKrullDim_eq_of_smoothOfRelativeDimension (Y ↘ S) (n := 2)
   obtain ⟨E, hE, hExc, hle⟩ := hT.exists_isEffectiveCartier_exceptionalClass f j
-  have hTotal := hT.isEffectiveCartier_totalTransform
-    ((f).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero) hD
+  have hTotal := T.isEffectiveCartier_comap_toBase hD
   obtain ⟨R, hR, hProd⟩ := (hTotal.le_iff_exists_eq_mul hE.locallyPrincipal).mp (hle D hj)
   have hClass := (mk_toInvertibleSheaf_congr hTotal
     (TauCeti.isEffectiveCartier_mul hR hE) hProd).trans (mk_toInvertibleSheaf_mul hR hE)
   have hBound := classIntersectionNumber_nonneg_of_isNef_of_isEffectiveCartier k hY ha hR
   have hPair := classIntersectionNumber_picardMarking k hT a
     (Additive.ofMul (mk hD.toInvertibleSheaf)⁻¹, 0)
-  simp only [picardMarking_apply, picardHom_apply_zero, toMul_ofMul, Pi.zero_apply,
+  simp only [picardMarking_apply, picardHom_apply_zero_right, toMul_ofMul, Pi.zero_apply,
     mul_zero, Finset.sum_const_zero, sub_zero] at hPair
   rw [pullback_inv, hD.pullback_mk_toInvertibleSheaf hTotal, hClass, mul_inv_rev,
     classIntersectionNumber_mul_right k hY.le, hExc,

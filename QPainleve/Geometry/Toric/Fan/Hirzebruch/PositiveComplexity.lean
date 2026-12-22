@@ -50,7 +50,7 @@ local notation "J[" x "]" => vanishingIdeal (Closeds.mk (closure ({x} : Set _)) 
 local notation "π[" x "]" => blowupToBase (I[x])
 local notation "T[" x "]" => BlowupTower.nil.snoc (I[x])
 local notation "R[" D "," x "]" => radical (comap D (π[x]))
-local notation "K[" X "]" => LineBundleClass.mk (canonicalBundle k₀ X 2)
+local notation "K[" X "]" => LineBundleClass.mk (Scheme.canonicalBundle k₀ X 2)
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {Φ : Fan i} [Nonempty Φ.cones]
@@ -61,7 +61,7 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 local notation "X" => (Φ.finiteFanScheme k₀)
 local notation "C" => Φ.hirzebruchPicardBasis k₀ b e hΦ r hr
 local notation "P[" p "]" => Additive.ofMul
-  (@primeDivisorClass X _ _ (Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := k₀) hΦ) p)
+  (@primeDivisorClass X _ _ (hΦ.uniqueFactorizationMonoid_stalk k₀) p)
 local notation "χ[" b "]" => LinearMap.toAddMonoidHom (Basis.coord b 1)
 local notation "f[" b "," e "," r "," hr "]" =>
   Φ.characterRuling k₀ χ[b] (nonneg_or_nonpos_hirzebruch_ruling_character b e r hr)
@@ -85,7 +85,7 @@ variable [(Φ.finiteFanScheme k₀).IsProjectiveOver k₀]
   {D : (Φ.finiteFanScheme k₀).IdealSheafData}
   [PrestableFamily (D.subscheme ↘ Spec (CommRingCat.of k₀))] (hD : D.IsEffectiveCartier)
   (hK : LineBundleClass.mk hD.toInvertibleSheaf =
-    LineBundleClass.mk (canonicalBundle k₀ (Φ.finiteFanScheme k₀) 2))
+    LineBundleClass.mk (Scheme.canonicalBundle k₀ (Φ.finiteFanScheme k₀) 2))
   {n : ℕ} [NeZero n] {α : Type*} {p : α → (D.subscheme ↘ Spec
     (CommRingCat.of k₀)).smoothLocus}
   (A : Scheme.NodalCycleNumbering p n)
@@ -259,7 +259,7 @@ theorem exists_hirzebruch_positive_complexity_reduction (he : 0 ≤ e)
     let : SmoothOfRelativeDimension 2 (Y ↘ S) := by
       rw [finiteFanScheme_over]
       exact ((finrank_eq_card_basis b').trans (Fintype.card_fin 2)) ▸
-        Ψ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΨ
+        hΨ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
     have hr₁ : (fun j ↦ (r' j).primitiveGenerator) =
         ![b' 0, b' 1, -b' 0, (1 : ℤ) • b' 0 - b' 1] := by simpa only [one_zsmul] using hr'
     let f := Ψ.characterRuling k₀ χ[b'] (nonneg_or_nonpos_hirzebruch_ruling_character b' 1 r' hr₁)

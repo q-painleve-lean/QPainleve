@@ -34,7 +34,7 @@ variable (K : Type) [Field K] [IsAlgClosed K]
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {Φ : Fan i} [Nonempty Φ.cones] {n : ℕ}
 
-local notation "Dtor" => Φ.toricBoundaryIdeal K inferInstance
+local notation "Dtor" => Φ.boundaryIdealSheaf K
 local notation "Pic(" S ")" => Additive (LineBundleClass S)
 
 section Presentation
@@ -43,14 +43,14 @@ variable {X Y : Scheme}
     {D : X.IdealSheafData} {d : ℕ}
     {T : TauCeti.AlgebraicGeometry.BlowupTower X d Y}
   (J : Fin n →
-    {I : (Φ.toricBoundaryIdeal K inferInstance).subscheme.IdealSheafData // I.IsEffectiveCartier})
-  (e : Y ≅ (alongBoundary (Φ.toricBoundaryIdeal K inferInstance).subschemeι J).1)
+    {I : (Φ.boundaryIdealSheaf K).subscheme.IdealSheafData // I.IsEffectiveCartier})
+  (e : Y ≅ (alongBoundary (Φ.boundaryIdealSheaf K).subschemeι J).1)
 
 local notation "model" => alongBoundary (subschemeι Dtor) J
 local notation "boundaryι" => WithBoundary.boundaryι (Sigma.snd model)
 
 variable (hD : ((D.comap T.toBase).comap e.inv).support =
-  (alongBoundary (Φ.toricBoundaryIdeal K inferInstance).subschemeι J).2.boundaryι.ker.support)
+  (alongBoundary (Φ.boundaryIdealSheaf K).subschemeι J).2.boundaryι.ker.support)
 
 omit [IsAlgClosed K] in
 /-- In a toric presentation, the projection from the internal blowup model to the
@@ -58,7 +58,6 @@ original surface maps the fixed reduced toric boundary into the original boundar
 def toricBoundaryToBase : (Dtor).subscheme ⟶ D.subscheme :=
   IsClosedImmersion.lift D.subschemeι (boundaryι ≫ e.inv ≫ T.toBase) (by
     have : IsReduced (Dtor).subscheme := by
-      rw [Φ.toricBoundaryIdeal_def K]
       infer_instance
     rw [ker_subschemeι]
     refine (le_support_iff_le_vanishingIdeal.mp le_rfl).trans
@@ -70,14 +69,14 @@ def toricBoundaryToBase : (Dtor).subscheme ⟶ D.subscheme :=
     simpa only [← hD, support_comap, Closeds.coe_preimage, Set.mem_preimage,
       Scheme.Hom.comp_apply] using hy)
 
-omit [IsAlgClosed K] in
+omit [Nonempty Φ.cones] [IsAlgClosed K] in
 /-- The map on boundaries commutes with their embeddings in the two surfaces. -/
 @[reassoc (attr := simp)]
 theorem toricBoundaryToBase_comp_subschemeι :
     toricBoundaryToBase K J e hD ≫ D.subschemeι = boundaryι ≫ e.inv ≫ T.toBase :=
   IsClosedImmersion.lift_fac _ _ _
 
-omit [IsAlgClosed K] in
+omit [Nonempty Φ.cones] [IsAlgClosed K] in
 /-- The toric boundary projection is over any base for which the presentation
 identification commutes with the two projections to that base. -/
 theorem isOver_toricBoundaryToBase {X Y Z : Scheme} [X.Over Z]
@@ -107,7 +106,7 @@ variable [(Φ.finiteFanScheme K).IsProjectiveOver K]
   [LinearMap.IsPerfPair (Chow.intersectionBilinForm K X)]
   (hT : IsNodalBoundaryTower D (X ↘ Spec (.of K)) (𝟙 X) T)
   (he : e.inv ≫ T.toBase ≫ (X ↘ Spec (.of K)) =
-    (alongBoundary (Φ.toricBoundaryIdeal K inferInstance).subschemeι J).2.toTower.toBase ≫
+    (alongBoundary (Φ.boundaryIdealSheaf K).subschemeι J).2.toTower.toBase ≫
       ((Φ.finiteFanScheme K) ↘ Spec (.of K)))
 
 local notation "chargeEquiv" =>
@@ -165,23 +164,23 @@ variable [(Φ.finiteFanScheme K).IsProjectiveOver K]
     {T₁ : TauCeti.AlgebraicGeometry.BlowupTower X₁ d₁ Y₁}
   (hT₀ : IsNodalBoundaryTower D₀ (X₀ ↘ Spec (.of K)) (𝟙 X₀) T₀)
   (hT₁ : IsNodalBoundaryTower D₁ (X₁ ↘ Spec (.of K)) (𝟙 X₁) T₁)
-  (e₀ : Y₀ ≅ (alongBoundary (Φ.toricBoundaryIdeal K inferInstance).subschemeι
+  (e₀ : Y₀ ≅ (alongBoundary (Φ.boundaryIdealSheaf K).subschemeι
       (fun j ↦ (s j).internalCenter K b (c₀ j))).1)
-  (e₁ : Y₁ ≅ (alongBoundary (Φ.toricBoundaryIdeal K inferInstance).subschemeι
+  (e₁ : Y₁ ≅ (alongBoundary (Φ.boundaryIdealSheaf K).subschemeι
       (fun j ↦ (s j).internalCenter K b (c₁ j))).1)
   (he₀ : e₀.inv ≫ T₀.toBase ≫ (X₀ ↘ Spec (.of K)) =
-    (alongBoundary (Φ.toricBoundaryIdeal K inferInstance).subschemeι
+    (alongBoundary (Φ.boundaryIdealSheaf K).subschemeι
       (fun j ↦ (s j).internalCenter K b (c₀ j))).2.toTower.toBase ≫
       ((Φ.finiteFanScheme K) ↘ Spec (.of K)))
   (he₁ : e₁.inv ≫ T₁.toBase ≫ (X₁ ↘ Spec (.of K)) =
-    (alongBoundary (Φ.toricBoundaryIdeal K inferInstance).subschemeι
+    (alongBoundary (Φ.boundaryIdealSheaf K).subschemeι
       (fun j ↦ (s j).internalCenter K b (c₁ j))).2.toTower.toBase ≫
       ((Φ.finiteFanScheme K) ↘ Spec (.of K)))
   (hD₀ : ((D₀.comap T₀.toBase).comap e₀.inv).support =
-    (alongBoundary (Φ.toricBoundaryIdeal K inferInstance).subschemeι
+    (alongBoundary (Φ.boundaryIdealSheaf K).subschemeι
       (fun j ↦ (s j).internalCenter K b (c₀ j))).2.boundaryι.ker.support)
   (hD₁ : ((D₁.comap T₁.toBase).comap e₁.inv).support =
-    (alongBoundary (Φ.toricBoundaryIdeal K inferInstance).subschemeι
+    (alongBoundary (Φ.boundaryIdealSheaf K).subschemeι
       (fun j ↦ (s j).internalCenter K b (c₁ j))).2.boundaryι.ker.support)
 
 local notation "g₀" => toricBoundaryToBase K (J[c₀]) e₀ hD₀

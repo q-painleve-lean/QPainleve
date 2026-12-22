@@ -18,6 +18,7 @@ import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.AffineLine
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 import TauCeti.AlgebraicGeometry.IdealSheaf.Extension
 import TauCeti.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
+import TauCeti.AlgebraicGeometry.SchemeTheoreticImage.FlatBaseChange
 import TauCeti.Data.Fin.Rev
 import TauCeti.RingTheory.Node.CoordinateOpen
 import TauCeti.RingTheory.Node.Reduced
@@ -106,7 +107,7 @@ theorem coordinateSectionCenter_eq_ker_polynomialPoint_of_surjective
 theorem coordinateSectionCenter_comap_polynomialChartι :
     (coordinateSectionCenter f i).comap (polynomialChartι R i) =
       IdealSheafData.ofIdealTop ((J).map (Scheme.ΓSpecIso (.of P)).inv.hom) :=
-  (affineCenter f).comap_map_of_isOpenImmersion _
+  (affineCenter f).comap_map_of_flat_of_mono _
 
 /-- The center is disjoint from the opposite chart. -/
 @[simp]
@@ -196,7 +197,7 @@ theorem comap_coordinateSectionCenter_zero_polynomialPoint {S : Type u} [CommRin
     (g : R →+* S) (a : S) : (D(i)).comap (polynomialPoint R g i a) = 𝓘(a) := by
   rw [polynomialPoint_def, IdealSheafData.comap_comp,
     coordinateSectionCenter_zero_comap_polynomialChartι,
-    IdealSheafData.comap_ofIdealTop_map_ΓSpecIso_inv, Ideal.map_span, Set.image_singleton,
+    IdealSheafData.comap_ofIdealSpec, Ideal.map_span, Set.image_singleton,
     CommRingCat.hom_ofHom, coe_eval₂RingHom, eval₂_X]
 
 /-- The full coordinate section pulls back to the empty subscheme at an opposite-chart point. -/

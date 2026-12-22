@@ -30,7 +30,7 @@ variable {N : Type u} {V : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ 
 
 /-- The exceptional classes of the tower, pulled back to the subdividing fan scheme,
 are the total pullbacks of new ray divisor classes from the corresponding star subdivisions. -/
-abbrev HasToricExceptionalClasses (R : Type u) [CommRing R] [IsDomain R] [IsNoetherianRing R]
+abbrev HasToricExceptionalClasses (R : Type u) [CommRing R]
     (Φ Λ : Fan i) {n : ℕ} {Y : Scheme}
     (T : TauCeti.AlgebraicGeometry.BlowupTower (Φ.finiteFanScheme R) n Y)
     (f : Λ.finiteFanScheme R ⟶ Y) : Prop :=
@@ -42,7 +42,7 @@ abbrev HasToricExceptionalClasses (R : Type u) [CommRing R] [IsDomain R] [IsNoet
     ∃ (_ : Δ.IsSubdivision Φ) (G : Λ.IsSubdivision Ω),
       LineBundleClass.pullback f (T.exceptionalClass j) =
         LineBundleClass.pullback (G.toFanHom.finiteFanSchemeHom R)
-          (LineBundleClass.mk (Ω.isEffectiveCartier_rayDivisorIdeal R hΩ ρ).toInvertibleSheaf)⁻¹
+          (LineBundleClass.mk (Ω.isEffectiveCartier_rayIdealSheaf R hΩ ρ).toInvertibleSheaf)⁻¹
 
 variable (k : Type u) [Field k]
 
@@ -61,7 +61,7 @@ theorem IsSubdivision.toric_blowup_tower_snoc (H : Ψ.IsSubdivision Φ)
       (_ : g.hom ≫ I.blowupToBase = F.toFanHom.finiteFanSchemeHom k ≫ e.hom)
       (_ : LineBundleClass.pullback g.hom I.blowupExceptionalClass =
         (LineBundleClass.mk
-          (Ω.isEffectiveCartier_rayDivisorIdeal k (Ψ.isRegular_starSubdivisionAlong hΨ σ.property)
+          (Ω.isEffectiveCartier_rayIdealSheaf k (Ψ.isRegular_starSubdivisionAlong hΨ σ.property)
             (Ψ.starSubdivisionAlongRay hΨ σ.property h₀)).toInvertibleSheaf)⁻¹),
       HasToricExceptionalClasses k Φ Ψ T e.hom →
       g.hom ≫ (T.snoc I).toBase = (F.trans H).toFanHom.finiteFanSchemeHom k ∧
@@ -71,7 +71,7 @@ theorem IsSubdivision.toric_blowup_tower_snoc (H : Ψ.IsSubdivision Φ)
   · rw [toBase_snoc, ← Category.assoc, hg, Category.assoc, he,
       ← FanHom.finiteFanSchemeHom_comp, ← IsSubdivision.toFanHom_trans F H]
   · refine ⟨Ψ, hΨ, σ, hσ, H, IsSubdivision.refl _, ?_⟩
-    rwa [exceptionalClass_snoc_last, ← blowupExceptionalClass_def, IsSubdivision.toFanHom_refl,
+    rwa [exceptionalClass_snoc_last, IsSubdivision.toFanHom_refl,
       FanHom.finiteFanSchemeHom_id, LineBundleClass.pullback_id]
   · obtain ⟨Δ, hΔ, τ, hτ, hΔΦ, G, hclass⟩ := hclasses j
     refine ⟨Δ, hΔ, τ, hτ, hΔΦ, F.trans G, ?_⟩

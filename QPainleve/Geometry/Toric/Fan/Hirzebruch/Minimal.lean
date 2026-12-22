@@ -5,7 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Fan.Boundary.Ideal
+public import QPainleve.Geometry.Toric.BaseChange.Boundary.RayDivisor
+public import QPainleve.Geometry.Toric.BaseChange.Boundary.StrictTransform
 public import TauCeti.AlgebraicGeometry.IntersectionNumber.ExceptionalCurve.Basic
 
 import Mathlib.AlgebraicGeometry.FunctionField
@@ -52,9 +53,9 @@ local notation "C" => Φ.hirzebruchPicardBasis K b (n : ℤ) hΦ r hr
 local notation "B" => Chow.intersectionBilinForm K X
 local notation "P" p:arg =>
   Additive.ofMul
-    (@primeDivisorClass X _ _ (Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := K) hΦ) p)
-local notation "p₀" => Φ.rayBoundaryChartPoint (R := K) hΦ (r 0)
-local notation "J" => Φ.rayDivisorIdeal K hΦ (r 0)
+    (@primeDivisorClass X _ _ (hΦ.uniqueFactorizationMonoid_stalk K) p)
+local notation "p₀" => Φ.rayGenericPoint K (r 0)
+local notation "J" => Φ.rayIdealSheaf K (r 0)
 local notation "S" => Spec (CommRingCat.of K)
 
 include hc hr in
@@ -87,22 +88,22 @@ omit [IsAlgClosed K] in
 private theorem section_selfIntersection [Nonempty Φ.cones]
     [(Φ.finiteFanScheme K).IsProjectiveOver K] :
     Chow.classIntersectionNumber K X
-      (LineBundleClass.mk (Φ.isEffectiveCartier_rayDivisorIdeal K hΦ (r 0)).toInvertibleSheaf)⁻¹
-      (LineBundleClass.mk (Φ.isEffectiveCartier_rayDivisorIdeal K hΦ (r 0)).toInvertibleSheaf)⁻¹ =
+      (LineBundleClass.mk (Φ.isEffectiveCartier_rayIdealSheaf K hΦ (r 0)).toInvertibleSheaf)⁻¹
+      (LineBundleClass.mk (Φ.isEffectiveCartier_rayIdealSheaf K hΦ (r 0)).toInvertibleSheaf)⁻¹ =
         -(n : ℤ) := by
   classical
-  let := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := K) hΦ
+  let := hΦ.uniqueFactorizationMonoid_stalk K
   have hclass : C 1 = P p₀ := by
     rw [hirzebruchPicardBasis_apply_one, rayChartDivisorToPicard_single, one_zsmul]
   have hsq := Φ.hirzebruchPicardBasis_intersection K b n hΦ r hr hc 1 1
-  have hJ := Φ.isEffectiveCartier_rayDivisorIdeal K hΦ (r 0)
+  have hJ := Φ.isEffectiveCartier_rayIdealSheaf K hΦ (r 0)
   have hprime : primeDivisorClass p₀ = (LineBundleClass.mk hJ.toInvertibleSheaf)⁻¹ := by
     rw [primeDivisorClass_def, mk_toInvertibleSheaf_congr _ hJ
-      (Φ.rayDivisorIdeal_def K hΦ (r 0)).symm]
+      (Φ.rayIdealSheaf_eq_vanishingIdeal_rayGenericPoint K (r 0)).symm]
   rw [hclass, Chow.intersectionBilinForm_apply, toMul_ofMul, hprime] at hsq
   simpa using hsq
 
-include hc hr in
+include hΦ hc hr in
 /-- The exceptional curves of the first kind on a Hirzebruch surface are exactly
 the distinguished invariant section in index one. The equality identifies the
 actual ideal sheaf of the curve. -/
@@ -112,10 +113,10 @@ theorem isExceptionalCurveOfFirstKind_iff_of_hirzebruch (I : (X).IdealSheafData)
   let : (X).IsProjectiveOver K := Φ.isProjectiveOver_finiteFanScheme_of_isComplete K hΦ hc b
   have hN : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
   let : SmoothOfRelativeDimension 2 (X ↘ S) :=
-    hN ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ
+    hN ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K
   have hdim := topologicalKrullDim_eq_of_smoothOfRelativeDimension (X ↘ S) (n := 2)
-  let := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := K) hΦ
-  have hJ := Φ.isEffectiveCartier_rayDivisorIdeal K hΦ (r 0)
+  let := hΦ.uniqueFactorizationMonoid_stalk K
+  have hJ := Φ.isEffectiveCartier_rayIdealSheaf K hΦ (r 0)
   have hself := section_selfIntersection K b n hΦ hc r hr
   constructor
   · intro hI
@@ -127,7 +128,7 @@ theorem isExceptionalCurveOfFirstKind_iff_of_hirzebruch (I : (X).IdealSheafData)
       ⟨inferInstance, inferInstance, hI.topologicalKrullDim_subscheme⟩
     have hC := hI.isEffectiveCartier
     have hsquare := ((hC.isExceptionalCurveOfFirstKind_iff_genus_eq_zero_and_classIntersectionNumber
-      (k := K) hdim.le).mp hI).2
+      (k := K)).mp hI).2
     let p : CodimensionOnePoint X :=
       ⟨I.subschemeι (genericPoint I.subscheme), hC.coheight_subschemeι_genericPoint⟩
     have hp : vanishingIdeal ⟨closure {(p : X)}, isClosed_closure⟩ = I :=
@@ -138,7 +139,8 @@ theorem isExceptionalCurveOfFirstKind_iff_of_hirzebruch (I : (X).IdealSheafData)
       rw [Chow.intersectionBilinForm_apply, toMul_ofMul, hclass, hsquare]
       decide
     have heq : I = J := by
-      rw [← hp, rayDivisorIdeal_def K, eq_section_of_selfIntersection_neg K b n hΦ hc r hr p hpneg]
+      rw [← hp, rayIdealSheaf_eq_vanishingIdeal_rayGenericPoint _ K,
+        eq_section_of_selfIntersection_neg K b n hΦ hc r hr p hpneg]
     rw [mk_toInvertibleSheaf_congr hC hJ heq, hself] at hsquare
     exact ⟨by omega, heq⟩
   · rintro ⟨hn, rfl⟩
@@ -153,6 +155,6 @@ theorem isExceptionalCurveOfFirstKind_iff_of_hirzebruch (I : (X).IdealSheafData)
     have hgenus : (J).subscheme.genus K = 0 :=
       Scheme.genus_eq_zero_iff_exists_iso_projectiveLine.mpr ⟨e, inferInstance⟩
     exact (hJ.isExceptionalCurveOfFirstKind_iff_genus_eq_zero_and_classIntersectionNumber
-      (k := K) hdim.le).mpr ⟨hgenus, by simpa only [hn, Nat.cast_one] using hself⟩
+      (k := K)).mpr ⟨hgenus, by simpa only [hn, Nat.cast_one] using hself⟩
 
 end TauCeti.Toric.Fan

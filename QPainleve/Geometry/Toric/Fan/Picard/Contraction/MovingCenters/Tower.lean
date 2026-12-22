@@ -64,7 +64,7 @@ universe u
 variable (k : Type u) [Field k]
 
 local notation "S" => Spec (CommRingCat.of k)
-local notation "K[" X "]" => LineBundleClass.mk (canonicalBundle k X 2)
+local notation "K[" X "]" => LineBundleClass.mk (Scheme.canonicalBundle k X 2)
 local notation "I[" p "]" =>
   vanishingIdeal (Closeds.mk (closure (Singleton.singleton p)) isClosed_closure)
 local notation "singleTower[" p "]" => BlowupTower.nil.snoc (I[p])
@@ -81,7 +81,7 @@ private structure NodalAnticanonicalSurface where
   nodal : AtWorstNodalOfRelativeDimensionOne
     (boundary.subschemeι ≫ CategoryTheory.over surface S over)
   canonical : LineBundleClass.mk cartier.toInvertibleSheaf =
-    LineBundleClass.mk (@canonicalBundle k _ surface over 2 smooth)
+    LineBundleClass.mk (@Scheme.canonicalBundle k _ surface over 2 smooth)
 
 attribute [local instance] NodalAnticanonicalSurface.over NodalAnticanonicalSurface.integral
   NodalAnticanonicalSurface.projective NodalAnticanonicalSurface.smooth
@@ -117,7 +117,7 @@ private abbrev CenterContraction.projection {c : Fin r → kˣ} {m : ℕ}
 include hc in
 private def centerSurface (c : Fin r → kˣ) : NodalAnticanonicalSurface k := by
   let : SmoothOfRelativeDimension 2 (Φ.finiteFanSchemeToSpec k) :=
-      (rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k hΦ)
+      (rankTwo ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k)
   let : (Z).IsProjectiveOver k := Φ.isProjectiveOver_finiteFanScheme_of_isComplete k hΦ hc b
   let : SmoothOfRelativeDimension 2 (Z ↘ S) :=
     (Φ.finiteFanScheme_over k).symm ▸ inferInstance
@@ -127,13 +127,13 @@ private def centerSurface (c : Fin r → kˣ) : NodalAnticanonicalSurface k := b
   let : Scheme.IsRationalOver (Z ↘ S) := by
     let := hc.nonempty_cones
     infer_instance
-  let hBase := Φ.isEffectiveCartier_boundaryIdeal k hΦ hc rankTwo
+  let hBase := Φ.isEffectiveCartier_boundaryIdealSheaf k hΦ
   let hB := isEffectiveCartier_internalBlowupBoundary k b s hΦ c hBase
   exact
     { surface := Y[c]
       over := inferInstance
       integral := isIntegral_internalBlowupTower k b s c hΦ
-      projective := (WithBoundary.toTower (Sigma.snd (Model[c]))).isProjectiveOver k
+      projective := (WithBoundary.toTower (Sigma.snd (Model[c]))).isProjectiveOver k (h := ⟨rfl⟩)
       smooth := inferInstance
       rational := hT.isRationalOver (Z ↘ S)
       boundary := B[c]
@@ -142,7 +142,7 @@ private def centerSurface (c : Fin r → kˣ) : NodalAnticanonicalSurface k := b
       canonical := canonicalClass_internalBlowupTower k b s c hΦ hBase hB
         (Φ.canonicalClass_boundaryIdeal k hΦ hc b hBase) }
 
-omit [IsAlgClosed k] in
+omit [Nonempty Φ.cones] [IsAlgClosed k] in
 private theorem exists_prepend {c : Fin r → kˣ} {m n : ℕ}
     {A C : NodalAnticanonicalSurface k} (P : CenterContraction k b s c m A)
     {W : Scheme} {U : BlowupTower C.surface n W}
@@ -163,7 +163,6 @@ private theorem exists_prepend {c : Fin r → kˣ} {m n : ℕ}
     exact P.over
   · rw [hproj, comap_comp, support_comap, hs, ← support_comap]
     exact P.support
-
 
 omit [IsAlgClosed k] in
 private theorem map_canonical_of_boundaryPrimes {A B : NodalAnticanonicalSurface k}
@@ -260,7 +259,7 @@ private theorem projectsTo_boundaryPrime_iff
     simp only [hx, mem_boundaryPrimes, h, (by decide : ((2 : ℕ) : ℕ∞) ≠ 1),
       and_false, ne_eq, not_true_eq_false]
   · rw [and_iff_left hx, mem_boundaryPrimes, mem_boundaryPrimes,
-      ← f.coheight_eq_of_apply_mem_isoLocus (hiso _ hx), ← hB, support_comap]
+      ← f.coheight_apply_of_mem_isoLocus (hiso _ hx), ← hB, support_comap]
     rfl
 
 variable [NeZero (2 : k)] in
@@ -331,7 +330,9 @@ private abbrev prefixSurface (A : NodalAnticanonicalSurface k) {m : ℕ} {Y : Sc
     { surface := Y
       over := ⟨T.toBase ≫ A.surface ↘ S⟩
       integral := hT.isClosedPointTower.isIntegral (A.surface ↘ S)
-      projective := T.isProjectiveOver k
+      projective :=
+        let : Y.Over S := ⟨T.toBase ≫ A.surface ↘ S⟩
+        T.isProjectiveOver k (h := ⟨rfl⟩)
       smooth := hT.isClosedPointTower.smoothOfRelativeDimension (A.surface ↘ S)
       rational := hT.isClosedPointTower.isRationalOver (A.surface ↘ S)
       boundary := (A.boundary.comap T.toBase).radical
@@ -347,6 +348,7 @@ private abbrev extendPrefix {A : NodalAnticanonicalSurface k} {l : ℕ} {Y : Sch
       ((T.toBase ≫ 𝟙 A.surface) ≫ (A.surface ↘ S)) p) :=
   hT.snoc p hp (I := (Y.fromSpecResidueField p).ker) rfl hn
 
+omit [Nonempty Φ.cones] in
 private theorem exists_prepend_last_step {c : Fin r → kˣ} {l m : ℕ}
     {A : NodalAnticanonicalSurface k} {Y : Scheme} {T : BlowupTower A.surface l Y}
     (hT : IsNodalBoundaryTower A.boundary (A.surface ↘ S) (𝟙 A.surface) T)
@@ -497,7 +499,7 @@ private theorem exists_matching_contractionAux {c d : Fin r → kˣ}
       rw [hproj, Category.assoc] at hh
       simpa only [toBase_snoc] using hh⟩
 
-
+omit [Nonempty Φ.cones] in
 private theorem exists_nilContraction (c : Fin r → kˣ) (A : NodalAnticanonicalSurface k)
     (e : Y[c] ≅ A.surface) (he : e.hom ≫ (A.surface ↘ S) = base[c])
     (hs : (A.boundary.comap e.hom).support = (B[c]).support) :
@@ -519,7 +521,7 @@ private theorem prestableFamily_contractedBoundary {d : Fin r → kˣ} {m : ℕ}
     {C : NodalAnticanonicalSurface k} (W : CenterContraction k b s d m C) :
     PrestableFamily (C.boundary.subscheme ↘ S) := by
   let j := WithBoundary.boundaryι (Sigma.snd (Model[d]))
-  let E := Φ.toricBoundaryIdeal k ‹Nonempty Φ.cones›
+  let E := Φ.boundaryIdealSheaf k
   have : GeometricallyConnected (E.subschemeι ≫ Φ.finiteFanSchemeToSpec k) :=
     Φ.geometricallyConnected_boundary k hΦ hc rankTwo
   have : ConnectedSpace E.subscheme :=

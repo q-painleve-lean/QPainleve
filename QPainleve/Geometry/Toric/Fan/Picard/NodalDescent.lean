@@ -49,17 +49,17 @@ variable (k : Type u) [Field k] [PerfectField k] {N : Type u} {V : Type*}
   (hm : ∀ j, m j (s j).primitiveGenerator = 0) (hprim : ∀ j, Function.Surjective (m j))
   (c : Fin n → kˣ)
 
-local notation "toricBoundary" => Φ.toricBoundaryIdeal k inferInstance
+local notation "toricBoundary" => Φ.boundaryIdealSheaf k
 
 variable (J : Fin n →
-  {K : (Φ.toricBoundaryIdeal k inferInstance).subscheme.IdealSheafData // K.IsEffectiveCartier})
+  {K : (Φ.boundaryIdealSheaf k).subscheme.IdealSheafData // K.IsEffectiveCartier})
   (hJ : ∀ j, (J j).val = ((s j).binomialCenterOnBoundary k hdim (hm j) (hprim j) (c j)).ker)
 
 local notation "model" => alongBoundary (subschemeι toricBoundary) J
 local notation "internalTower" => WithBoundary.toTower (Sigma.snd model)
 local notation "internalBoundary" => Scheme.Hom.ker (WithBoundary.boundaryι (Sigma.snd model))
 local notation "toricMap" => Φ.finiteFanSchemeToSpec k
-local notation "strictIdeal" ρ:arg => strictTransform (Φ.rayDivisorIdeal k hΦ ρ) internalTower
+local notation "strictIdeal" ρ:arg => strictTransform (Φ.rayIdealSheaf k ρ) internalTower
 
 local notation "internalPoints" =>
   isClosedPointTower_alongBoundary_binomialCenters k hdim s m hm hprim c J hJ
@@ -67,11 +67,11 @@ local notation "internalPoints" =>
 local notation "strictClass" => strictRayBoundaryClass k hΦ hdim internalTower internalPoints
 
 include hJ in
-omit [PerfectField k] in
+omit [Nonempty Φ.cones] [PerfectField k] in
 private theorem isEffectiveCartier_comap_center (j : Fin n) (ρ : Φ.Ray) :
-    ((J j).val.comap (ρ.boundaryComponentι k hΦ)).IsEffectiveCartier := by
+    ((J j).val.comap (ρ.rayDivisorToBoundary k)).IsEffectiveCartier := by
   rw [hJ j]
-  exact (s j).isEffectiveCartier_comap_ker_binomialCenterOnBoundary k hΦ
+  exact (s j).isEffectiveCartier_comap_ker_binomialCenterOnBoundary k
     hdim (hm j) (hprim j) (c j) ρ
 
 include hJ in
@@ -84,13 +84,13 @@ theorem primeDivisorSpanCompl_eq_span_strictRayBoundaryClass
     V.primeDivisorSpanCompl = Submodule.span ℤ
       (strictClass '' {ρ : Φ.Ray | Disjoint ((strictIdeal ρ).support : Set (model).1) V}) := by
   let : SmoothOfRelativeDimension 2 toricMap :=
-    hdim ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k hΦ
-  have hcenters := isEffectiveCartier_comap_center k hΦ hdim s m hm hprim c J hJ
+    hdim ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k
+  have hcenters := isEffectiveCartier_comap_center k hdim s m hm hprim c J hJ
   let (ρ : Φ.Ray) : IsIntegral (strictIdeal ρ).subscheme :=
-    isIntegral_strictTransform_rayBoundaryIdeal k hΦ J ρ (fun j ↦ hcenters j ρ)
+    isIntegral_strictTransform_rayBoundaryIdeal k J ρ (fun j ↦ hcenters j ρ)
   let hCartier (ρ : Φ.Ray) : (strictIdeal ρ).IsEffectiveCartier :=
     (internalPoints).isEffectiveCartier_strictTransform toricMap
-      (Φ.isEffectiveCartier_rayDivisorIdeal k hΦ ρ)
+      (Φ.isEffectiveCartier_rayIdealSheaf k hΦ ρ)
   let η (ρ : Φ.Ray) : CodimensionOnePoint (model).1 :=
     ⟨(strictIdeal ρ).subschemeι (genericPoint (strictIdeal ρ).subscheme),
       (hCartier ρ).coheight_subschemeι_genericPoint⟩
@@ -108,7 +108,7 @@ theorem primeDivisorSpanCompl_eq_span_strictRayBoundaryClass
         by_contra hn
         apply hx (hV ?_)
         simpa only [← SetLike.mem_coe, Closeds.coe_compl, Set.mem_compl_iff] using hn
-      rw [support_ker_alongBoundary_boundaryι k hΦ J hcenters, Set.mem_iUnion] at hb
+      rw [support_ker_alongBoundary_boundaryι k J hcenters, Set.mem_iUnion] at hb
       obtain ⟨ρ, hρ⟩ := hb
       rw [(strictIdeal ρ).support_eq_closure_subschemeι_genericPoint] at hρ
       have hxρ : η ρ = x :=
@@ -132,13 +132,13 @@ theorem primeDivisorSpanCompl_internalBlowup
     Scheme.Opens.primeDivisorSpanCompl (X := (model).1) (Closeds.compl (internalBoundary).support) =
       Submodule.span ℤ (Set.range strictClass) := by
   rw [primeDivisorSpanCompl_eq_span_strictRayBoundaryClass k hΦ hdim s m hm hprim c J hJ _ le_rfl]
-  have hcenters := isEffectiveCartier_comap_center k hΦ hdim s m hm hprim c J hJ
+  have hcenters := isEffectiveCartier_comap_center k hdim s m hm hprim c J hJ
   have h : {ρ : Φ.Ray | Disjoint ((strictIdeal ρ).support : Set (model).1)
       (↑(Closeds.compl (internalBoundary).support) : Set (model).1)} = Set.univ := by
     rw [Set.eq_univ_iff_forall]
     intro ρ
     rw [Set.mem_ofPred_eq, Closeds.coe_compl, Set.disjoint_compl_right_iff_subset,
-      support_ker_alongBoundary_boundaryι k hΦ J hcenters]
+      support_ker_alongBoundary_boundaryι k J hcenters]
     exact Set.subset_iUnion (fun r : Φ.Ray ↦ ((strictIdeal r).support : Set (model).1)) ρ
   rw [h, Set.image_univ]
 
@@ -147,9 +147,9 @@ variable {X Y : Scheme} [IsIntegral X] [IsNoetherian X]
   {D : X.IdealSheafData} {f : X ⟶ Spec (.of k)} {d : ℕ}
     {T : TauCeti.AlgebraicGeometry.BlowupTower X d Y}
   (hT : IsNodalBoundaryTower D f (𝟙 X) T)
-  (e : Y ≅ (alongBoundary (Φ.toricBoundaryIdeal k inferInstance).subschemeι J).1)
+  (e : Y ≅ (alongBoundary (Φ.boundaryIdealSheaf k).subschemeι J).1)
   (hD : ((D.comap T.toBase).comap e.inv).support =
-    (alongBoundary (Φ.toricBoundaryIdeal k inferInstance).subschemeι J).2.boundaryι.ker.support)
+    (alongBoundary (Φ.boundaryIdealSheaf k).subschemeι J).2.boundaryι.ker.support)
 
 local notation "boundaryCompl" => (Closeds.compl (Scheme.IdealSheafData.support D) : Scheme.Opens X)
 local notation "modelToBase" => (Iso.inv e ≫ TauCeti.AlgebraicGeometry.BlowupTower.toBase T)
@@ -164,7 +164,7 @@ def picardBoundaryQuotientEquivDualChargeCokernel :
     (Additive (LineBundleClass X) ⧸ Scheme.Opens.primeDivisorSpanCompl (X := X) boundaryCompl) ≃ₗ[ℤ]
       (Module.Dual ℤ (Fin n → ℤ) ⧸ (rayChargeMap s).dualMap.range) := by
   letI : SmoothOfRelativeDimension 2 toricMap :=
-    hdim ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k hΦ
+    hdim ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k
   letI : IsIntegral (model).1 := (internalPoints).isIntegral toricMap
   letI : IsNoetherian (model).1 := (internalTower).isNoetherian
   let fModel := (internalTower).toBase ≫ toricMap

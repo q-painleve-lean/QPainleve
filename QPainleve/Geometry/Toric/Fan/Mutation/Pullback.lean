@@ -150,6 +150,11 @@ local notation "D" => L(Φ,s,hs')
 local notation "j" => mutationComplementChartι Φ b s false hs' c h'
 local notation "U" => mutationComplement Φ b h' c
 
+-- Name the instance: finding it through the open immersion exceeds the default search bound.
+private instance isDominant_localizedChart [IsDomain D] : IsDominant (j ≫ (U).ι) := by
+  rw [Φ.mutationComplementChartι_comp_ι b s false hs' c h']
+  infer_instance
+
 private theorem localizedChart_functionFieldMap_character (a : dualSemigroup Φ.lattice s.val) :
     ∀ [IsDomain D],
       (j ≫ (U).ι).functionFieldMap (Φ.functionFieldCharacter K (ofAdd a.val)) =
@@ -157,7 +162,7 @@ private theorem localizedChart_functionFieldMap_character (a : dualSemigroup Φ.
   intro
   rw [Scheme.Hom.functionFieldMap_congr (Φ.mutationComplementChartι_comp_ι b s false hs' c h'),
     Scheme.Hom.functionFieldMap_comp, CommRingCat.comp_apply,
-    Φ.functionFieldMap_affineChartι_character K s a,
+    Φ.functionFieldMap_affineChartι_functionFieldCharacter K s a,
     Scheme.Hom.functionFieldMap_SpecMap_algebraMap]
   rfl
 

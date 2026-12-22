@@ -51,7 +51,7 @@ local notation "π" c:arg => toBase (WithBoundary.toTower (Sigma.snd (M c)))
 local notation "ι" c:arg => WithBoundary.boundaryι (Sigma.snd (M c))
 local notation "mark" c:arg => internalBlowupPicardMarking K b s (center c) hΦ
 local notation "prime" c:arg => internalBlowupBoundaryPrimeEquiv K hΦ b s (center c)
-local notation "Dtor" => Φ.toricBoundaryIdeal K h₀
+local notation "Dtor" => Φ.boundaryIdealSheaf K
 
 section SameCenter
 
@@ -137,12 +137,12 @@ variable (c d : Multiplicative (Fin r → ℤ) →* Kˣ)
   [QuasiCompact (X ↘ Spec (.of K))] [QuasiCompact (X' ↘ Spec (.of K))]
   {D : X.IdealSheafData} {D' : X'.IdealSheafData}
   [PrestableFamily (D.subscheme ↘ Spec (.of K))] [PrestableFamily (D'.subscheme ↘ Spec (.of K))]
-  [PrestableFamily ((Φ.toricBoundaryIdeal K h₀).subscheme ↘ Spec (.of K))]
+  [PrestableFamily ((Φ.boundaryIdealSheaf K).subscheme ↘ Spec (.of K))]
   {m m' : ℕ} {T : BlowupTower X m Y} {U : BlowupTower X' m' Y'}
   {n a : ℕ} [NeZero n] [NeZero a] {α β γ : Type*}
   {p₀ : α → (D.subscheme ↘ Spec (.of K)).smoothLocus}
   {p₁ : β → (D'.subscheme ↘ Spec (.of K)).smoothLocus}
-  {pT : γ → ((Φ.toricBoundaryIdeal K h₀).subscheme ↘ Spec (.of K)).smoothLocus}
+  {pT : γ → ((Φ.boundaryIdealSheaf K).subscheme ↘ Spec (.of K)).smoothLocus}
 
 local notation "p[" e "]" => (Iso.inv e ≫ toBase T)
 local notation "q[" e "]" => (Iso.inv e ≫ toBase U)

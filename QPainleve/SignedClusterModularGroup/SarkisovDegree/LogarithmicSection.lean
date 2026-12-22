@@ -54,7 +54,7 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "X[" coeff "," A "]" => Fan.finiteFanScheme coeff A
 local notation "f[" A "]" => (X[k₀,A] ↘ S)
-local notation "B[" A "," h "]" => Fan.toricBoundaryIdeal k₀ A (Fan.IsComplete.nonempty_cones h)
+local notation "B[" A "]" => Fan.boundaryIdealSheaf A k₀
 local notation "P" => Proj (homogeneousSubmodule k₀ (Fin 3 → k₀))
 local notation "H" => mk (Proj.symmetricAlgebraTwistingBundle k₀ (Fin 3 → k₀) 1)
 local notation "rankTwo" => Eq.trans (finrank_eq_card_basis b) (Fintype.card_fin 2)
@@ -163,17 +163,17 @@ theorem exists_sarkisov_link_of_logarithmic_smooth_section
     (D : Y.IdealSheafData) :
     let : Nonempty Φ.cones := hc.nonempty_cones
     let : SmoothOfRelativeDimension 2 f[Φ] :=
-      rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+      rankTwo ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
     let : IsNoetherian X[k₀,Φ] := inferInstance
     let : IsIntegral Y := hT.isIntegral f[Φ]
     let : IsModification T.toBase := hT.isModification_of_smoothOfRelativeDimension_two f[Φ]
     let x := (T.picardMarking hT f[Φ]).symm (Additive.ofMul (pullback g H))
     let a := (C).repr x.1 0
     let β := (C).repr x.1 1
-    B[Φ,hc].comap T.toBase = D * hT.ramificationIdealSheafToBase k₀ →
+    B[Φ].comap T.toBase = D * hT.ramificationIdealSheafToBase k₀ →
     let : Nonempty (Ψ).cones := (hcΨ).nonempty_cones
     let : SmoothOfRelativeDimension 2 f[Ψ] :=
-      rankTwo ▸ (Ψ).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΨ
+      rankTwo ▸ (hΨ).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
     let : IsNoetherian X[k₀,Ψ] := inferInstance
     X[k₀,Ψ].IsProjectiveOver k₀ ∧
     ∃ (d : Basis (Fin 2) ℤ N)
@@ -184,15 +184,15 @@ theorem exists_sarkisov_link_of_logarithmic_smooth_section
       k.hom ≫ U.toBase ≫ f[Ψ] = T.toBase ≫ f[Φ] ∧
       (k.inv ≫ g) ≫ (P ↘ S) = U.toBase ≫ f[Ψ] ∧
       Scheme.BirationalOver (k.inv ≫ g) (𝟙 P) ∧
-      B[Ψ,hcΨ].comap U.toBase = D.comap k.inv * hU.ramificationIdealSheafToBase k₀ ∧
+      B[Ψ].comap U.toBase = D.comap k.inv * hU.ramificationIdealSheafToBase k₀ ∧
       (∀ (l : Fin n) (hl : hT.baseCenter (j.succAbove l) ∈ sourceOpen),
         let z : (sourceOpen).toScheme := ⟨hT.baseCenter (j.succAbove l), hl⟩
         hU.baseCenter (l.natAdd 1) = (targetOpen).ι ((complementIso).hom z) ∧
           ((∀ a < j.succAbove l, hT.baseCenter a ≠ hT.baseCenter (j.succAbove l)) →
             ∀ a < l.natAdd 1, hU.baseCenter a ≠ hU.baseCenter (l.natAdd 1))) ∧
-      hU.strictTransformCenterIndices ((Ψ).rayDivisorIdeal k₀ hΨ (rayEquiv ρ)) =
+      hU.strictTransformCenterIndices ((Ψ).rayIdealSheaf k₀ (rayEquiv ρ)) =
         (Finset.univ.filter fun l : Fin n ↦
-          j.succAbove l ∈ hT.strictTransformCenterIndices (Φ.rayDivisorIdeal k₀ hΦ ρ)).map
+          j.succAbove l ∈ hT.strictTransformCenterIndices (Φ.rayIdealSheaf k₀ ρ)).map
             (Fin.natAddEmb 1) ∧
       (let q := ruling[Φ,b,e,r,hr]
        let q' := ruling[Ψ,d,e',r',hr']
@@ -231,7 +231,7 @@ theorem exists_sarkisov_link_of_logarithmic_smooth_section
     Scheme.BirationalOver.trans (sY := g)
       ⟨.ofIso k.symm, by simp [Scheme.PartialIso.IsOver, Scheme.PartialIso.ofIso]⟩ hbir
   refine ⟨d, hr', Z, U, hU, k, hlink, hk, hg', hbir',
-    ρ.mutation_projection_poleIdeal k₀ b hOpp c hT hΦ hc hU k hlink D hD,
+    ρ.mutation_projection_poleIdeal k₀ b hOpp c hT hΦ hU k hlink D hD,
     fun l ↦ ρ.baseCenter_of_mutation_of_mem_complement k₀ b hOpp c hT hU j l hreverse hcenters,
     hsection, ?ruling, ?_⟩
   case ruling =>
@@ -255,14 +255,14 @@ theorem exists_sarkisov_link_of_logarithmic_smooth_section
       onSection hρ d hd₀ hd₁ hr'
   obtain ⟨hL, -⟩ := hpic onSection a β x.2
   -- Read the pullback in the transported marking, using the two Hirzebruch basis vectors.
-  let := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := k₀) hΦ
-  let := (Ψ).uniqueFactorizationMonoid_stalk_finiteFanScheme (R := k₀) hΨ
-  have hS : (C) 1 = Additive.ofMul (primeDivisorClass (Φ.rayBoundaryChartPoint (R := k₀) hΦ
+  let := hΦ.uniqueFactorizationMonoid_stalk k₀
+  let := (hΨ).uniqueFactorizationMonoid_stalk k₀
+  have hS : (C) 1 = Additive.ofMul (primeDivisorClass (Φ.rayGenericPoint k₀
     (r 0))) := by
     classical
     rw [Fan.hirzebruchPicardBasis_apply_one, Fan.rayChartDivisorToPicard_single, one_zsmul]
   have hS' : C' 1 =
-      Additive.ofMul (primeDivisorClass ((Ψ).rayBoundaryChartPoint (R := k₀) hΨ (rayEquiv
+      Additive.ofMul (primeDivisorClass ((Ψ).rayGenericPoint k₀ (rayEquiv
         (r 0)))) := by
     classical
     simp only [C', Fan.hirzebruchPicardBasis_apply_one, Fan.rayChartDivisorToPicard_single,

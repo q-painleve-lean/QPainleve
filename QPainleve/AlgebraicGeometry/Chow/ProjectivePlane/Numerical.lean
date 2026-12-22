@@ -12,7 +12,6 @@ public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Canonica
 public import Mathlib.LinearAlgebra.PerfectPairing.Basic
 
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Integral
-import TauCeti.AlgebraicGeometry.Scheme.Regular.Scheme
 import TauCeti.LinearAlgebra.Matrix.Dual.Basic
 
 /-!
@@ -44,13 +43,14 @@ local notation "P" => Proj 𝒮
 local notation "f" => P ↘ Spec (CommRingCat.of k)
 local notation "basis" => Pi.basisFun k (Fin 3)
 local notation "degree" => Module.Basis.picardTwistEquiv (Pi.basisFun k (Fin 3))
-local notation "K" => LineBundleClass.mk (canonicalBundle k P 2)
+local notation "K" => LineBundleClass.mk (Scheme.canonicalBundle k P 2)
 
 /-- The structure sheaf of the projective plane has Euler characteristic one. -/
 theorem LineBundleClass.eulerCharBelow_one_projectivePlane :
     eulerCharBelow k (1 : LineBundleClass P) 3 = 1 := by
-  rw [eulerCharBelow_projectivePlane]
-  norm_num
+  have h := two_mul_eulerCharBelow_projectivePlane k (1 : LineBundleClass P)
+  rw [ofMul_one, map_zero] at h
+  omega
 
 local instance planeIntegral : IsIntegral P := by
   let := Proj.isIntegral_polynomialProj (R := k) (σ := Fin 3)
@@ -76,32 +76,19 @@ theorem Chow.isPerfPair_classIntersectionForm_projectivePlane :
   rw [classIntersectionNumber_projectivePlane (by simp)]
   simp [e, LinearEquiv.funUnique_apply]
 
-/-- The canonical class of the projective plane has self-intersection nine. -/
-theorem Chow.classIntersectionNumber_canonicalBundle_projectivePlane :
-    classIntersectionNumber k P K K = 9 := by
-  rw [classIntersectionNumber_projectivePlane (by simp),
-    LineBundleClass.mk_canonicalBundle_projectivePlane]
-  change degree (Additive.ofMul _) * degree (Additive.ofMul _) = 9
-  erw [TauCeti.SymmetricAlgebra.picardTwistEquiv_mk_twistingSheaf
-      (k := k) (V := Fin 3 → k) (by simp)]
-  norm_num
-
 /-- The projective-plane Riemann–Roch formula, multiplied by two to retain the parity
 of the intersection numerator. -/
 theorem LineBundleClass.eulerCharBelow_eq_riemannRoch_projectivePlane
     (a : LineBundleClass P) :
     2 * (eulerCharBelow k a 3 - 1) =
       Chow.classIntersectionNumber k P a a - Chow.classIntersectionNumber k P a K := by
-  rw [eulerCharBelow_projectivePlane, Chow.classIntersectionNumber_projectivePlane (by simp),
+  rw [mul_sub, two_mul_eulerCharBelow_projectivePlane,
+    Chow.classIntersectionNumber_projectivePlane (by simp),
     Chow.classIntersectionNumber_projectivePlane (by simp), mk_canonicalBundle_projectivePlane]
   let d := degree (Additive.ofMul a)
-  change 2 * ((d + 1) * (d + 2) / 2 - 1) = d * d - d * degree (Additive.ofMul _)
+  change (d + 1) * (d + 2) - 2 * 1 = d * d - d * degree (Additive.ofMul _)
   erw [TauCeti.SymmetricAlgebra.picardTwistEquiv_mk_twistingSheaf
       (k := k) (V := Fin 3 → k) (by simp)]
-  have hd : 2 ∣ (d + 1) * (d + 2) := by
-    convert Int.two_dvd_mul_add_one (d + 1) using 2
-    ring
-  have h := Int.ediv_mul_cancel hd
-  nlinarith only [h]
+  ring
 
 end TauCeti.AlgebraicGeometry

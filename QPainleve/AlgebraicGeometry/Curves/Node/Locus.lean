@@ -165,9 +165,9 @@ theorem isNodeAt_of_singularLocus_stalkIdeal_eq_maximalIdeal
     intro b
     obtain ⟨a, ha⟩ := J.subschemeι.stalkMap_surjective z b
     exact ⟨a, (Hom.stalkMapAlgHom_apply _ _ _).trans ha⟩
-  have hk : RingHom.ker π = maximalIdeal (C.presheaf.stalk (J.subschemeι z)) := by
+  have hk : RingHom.ker π.toRingHom = maximalIdeal (C.presheaf.stalk (J.subschemeι z)) := by
     dsimp only [π]
-    rw [AlgHom.ker_coe, J.subschemeι.stalkMapAlgHom_toRingHom,
+    rw [AlgHom.toRingHom_eq_coe, J.subschemeι.stalkMapAlgHom_toRingHom,
       J.subschemeι.ker_stalkMap_of_isClosedImmersion,
       ker_subschemeι, hx]
   let e : C.residueField (J.subschemeι z) ≃ₐ[k] J.subscheme.presheaf.stalk z :=

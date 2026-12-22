@@ -87,8 +87,7 @@ theorem exists_sarkisov_path_of_plane_degree_one
     let := (Fan.isComplete_projectiveSpace d hi).nonempty_cones
     have hRank := (finrank_eq_card_basis d).trans (Fintype.card_fin 2)
     simpa only [hRank, Fan.finiteFanScheme_over k₀] using
-      (Fan.projectiveSpace d hi).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
-        (Fan.isRegular_projectiveSpace d hi)
+      (Fan.isRegular_projectiveSpace d hi).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
   let := hdim b
   let := hdim b'
   let : T.toBase.IsOver S := ⟨rfl⟩

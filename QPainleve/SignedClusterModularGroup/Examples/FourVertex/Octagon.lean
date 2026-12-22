@@ -7,7 +7,8 @@ module
 
 public import QPainleve.Geometry.Toric.Fan.Boundary.SelfIntersection
 public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Factorization
-public import QPainleve.Geometry.Toric.Fan.Boundary.Ideal
+public import QPainleve.Geometry.Toric.BaseChange.Boundary.RayDivisor
+public import QPainleve.Geometry.Toric.BaseChange.Boundary.StrictTransform
 public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Nodal
 public import QPainleve.LinearAlgebra.Determinant.Dual
 
@@ -198,9 +199,8 @@ private theorem octagonGenerator_relation (j : ZMod 8) :
   revert j
   decide
 
-variable (K : Type) [Field K] [IsAlgClosed K]
+variable (K : Type) [Field K]
 
-omit [IsAlgClosed K] in
 /-- The coordinate rays of the octagon have self-intersection `-2` and its
 diagonal rays have self-intersection `-1`. -/
 theorem rayBoundarySelfIntersection_eq_of_octagon (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
@@ -240,7 +240,6 @@ local notation "R" j:arg => Φ.rayChartDivisorToPicard K hΦ (Pi.single (v j) 1)
 
 include hv hΦ hc hnext in
 open Classical in
-omit [IsAlgClosed K] in
 /-- In the toric octagon the axial ray classes have square `-2`, the diagonal
 ray classes have square `-1`, and distinct ray classes meet once precisely for
 consecutive rays. -/
@@ -284,12 +283,12 @@ private theorem octagon_tower_length {Ψ : Fan i₂}
   have h₂ : finrank ℤ L = 2 := (finrank_eq_card_basis b₂).trans (Fintype.card_fin 2)
   let : SmoothOfRelativeDimension 2 ((Φ.finiteFanScheme K) ↘ S) := by
     rw [Fan.finiteFanScheme_over]
-    simpa only [h₂] using Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ
+    simpa only [h₂] using hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K
   let : Module.Finite ℤ Pic[(Φ.finiteFanScheme K)] :=
     Module.Finite.of_surjective (Φ.rayChartDivisorToPicard K hΦ).toIntLinearMap
       (Φ.rayChartDivisorToPicard_surjective K hΦ)
-  have h₄ := Φ.finrank_picard_add_finrank_eq_natCard_ray K hΦ hc
-  have h₈ := Ψ.finrank_picard_add_finrank_eq_natCard_ray K hΨ hcΨ
+  have h₄ := hc.finrank_lineBundleClass_add_finrank K hΦ
+  have h₈ := hcΨ.finrank_lineBundleClass_add_finrank K hΨ
   rw [h₂, ← Nat.card_congr r, Nat.card_fin] at h₄
   rw [h₂, ← Nat.card_congr v, Nat.card_zmod] at h₈
   have hY := finrank_picard K hT
@@ -300,16 +299,16 @@ private theorem octagon_tower_length {Ψ : Fan i₂}
 boundary. The comparison identifies the projection and the reduced total
 boundary, with rays numbered by the explicit positive octagon. -/
 theorem exists_four_vertex_octagon_blowup :
-    ∃ (Φ : Fan i₂) (_ : Φ.IsRegular) (hc : Φ.IsComplete) (r : Fin 4 ≃ Φ.Ray),
+    ∃ (Φ : Fan i₂) (_ : Φ.IsRegular) (_ : Φ.IsComplete) (r : Fin 4 ≃ Φ.Ray),
       (fun j ↦ (r j).primitiveGenerator) = ![b₂ 0, b₂ 1, -b₂ 0, (0 : ℤ) • b₂ 0 - b₂ 1] ∧
       ∃ (Ψ : Fan i₂) (hΨ : Ψ.IsRegular) (hcΨ : Ψ.IsComplete) (v : ZMod 8 ≃ Ψ.Ray)
         (h : Ψ.IsSubdivision Φ) (Y : Scheme) (T : BlowupTower (Φ.finiteFanScheme K) 4 Y)
         (e : (Ψ.finiteFanScheme K) ≅ Y),
-        IsNodalBoundaryTower (Φ.toricBoundaryIdeal K hc.nonempty_cones) (Φ.finiteFanSchemeToSpec K)
+        IsNodalBoundaryTower (Φ.boundaryIdealSheaf K) (Φ.finiteFanSchemeToSpec K)
           (𝟙 _) T ∧
         e.hom ≫ T.toBase = (h.toFanHom.finiteFanSchemeHom K) ∧
-        ((Φ.toricBoundaryIdeal K hc.nonempty_cones).comap T.toBase).radical.comap e.hom =
-          Ψ.toricBoundaryIdeal K hcΨ.nonempty_cones ∧
+        ((Φ.boundaryIdealSheaf K).comap T.toBase).radical.comap e.hom =
+          Ψ.boundaryIdealSheaf K ∧
         (∀ j, (v j).primitiveGenerator = octagonGenerator j) ∧
         (∀ j, Basis.detDualEquiv b₂ (v j).primitiveGenerator (v (j + 1)).primitiveGenerator = 1 ∧
           ∃ σ : Ψ.cones, (v j).toCone ≤ σ ∧ (v (j + 1)).toCone ≤ σ) ∧
@@ -322,9 +321,8 @@ theorem exists_four_vertex_octagon_blowup :
   let h := Fan.isSubdivision_of_starSubdivision_chain hpath
   have h₂ : finrank ℤ L = 2 := (finrank_eq_card_basis b₂).trans (Fintype.card_fin 2)
   obtain ⟨n, Y, T, e, hT, he, -⟩ :=
-    h.exists_toric_subdivision_blowup_tower K hΦ hΨ hc.nonempty_cones h₂
-  have hboundary := h.radical_comap_toricBoundaryIdeal_of_iso K
-    hcΨ.nonempty_cones hc.nonempty_cones T.toBase e he
+    h.exists_toric_subdivision_blowup_tower K hΦ hΨ h₂
+  have hboundary := h.radical_comap_boundaryIdealSheaf_of_iso K T.toBase e he
   have hn := octagon_tower_length K hΦ hc r hΨ hcΨ v hT.isClosedPointTower e
   subst n
   refine ⟨Φ, hΦ, hc, r, hr, Ψ, hΨ, hcΨ, v, h, Y, T, e, hT, he, hboundary, hv, hnext, ?_⟩

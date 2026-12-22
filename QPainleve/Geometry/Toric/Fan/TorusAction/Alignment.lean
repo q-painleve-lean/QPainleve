@@ -28,7 +28,7 @@ namespace TauCeti.Toric.Fan
 
 universe u
 
-variable (K : Type u) [Field K] [PerfectField K] [RootableBy Kˣ ℕ]
+variable (K : Type u) [Field K] [PerfectField K] [IsRootableBy Kˣ ℕ]
   {N : Type u} {V : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {Φ : Fan i} [Nonempty Φ.cones] {n : ℕ}
   (hΦ : Φ.IsRegular) (b : Module.Basis (Fin 2) ℤ N) (s : Fin n → Φ.Ray)

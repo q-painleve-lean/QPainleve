@@ -69,7 +69,7 @@ local notation "fX" => (X ↘ S)
 local notation "fX'" => (X' ↘ S)
 local notation "fP" => (P ↘ S)
 local notation "C" => Fan.hirzebruchPicardBasis k₀ b 0 hΦ r hr
-local notation "B[" A "," h "]" => Fan.toricBoundaryIdeal k₀ A (Fan.IsComplete.nonempty_cones h)
+local notation "B[" A "]" => Fan.boundaryIdealSheaf A k₀
 local notation "Plane[" d "]" => Fan.projectiveSpace d (Fan.lattice Ψ)
 local notation "hcPlane[" d "]" => Fan.isComplete_projectiveSpace d (Fan.lattice Ψ)
 local notation "planeIso[" d "]" =>
@@ -90,7 +90,7 @@ section PoleIdeal
 
 variable [Nonempty Φ.cones] [IsIntegral Y] [IsDominant T.toBase]
 
-include hΦ in
+include hc hΦ in
 private theorem quadric_mutation_poleIdeal (c : k₀ˣ)
     {Z W : Scheme} {U : BlowupTower X' (1 + n) Z} (e : Y ≅ Z)
     (d : Basis (Fin 2) ℤ N) (s₀ : (Ψ).IsSubdivision Plane[d])
@@ -100,7 +100,7 @@ private theorem quadric_mutation_poleIdeal (c : k₀ˣ)
     (D : Y.IdealSheafData) :
     letI : SmoothOfRelativeDimension 2 fX := by
       rw [Fan.finiteFanScheme_over k₀]
-      exact rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+      exact rankTwo ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
     letI : Y.Over S := ⟨T.toBase ≫ fX⟩
     letI : Smooth (Y ↘ S) := (hT.smoothOfRelativeDimension fX).smooth
     let p₁ := e.hom ≫ U.toBase
@@ -108,27 +108,27 @@ private theorem quadric_mutation_poleIdeal (c : k₀ˣ)
     ∃ (hp₁ : p₁.IsOver S) (hp₂ : p₂.IsOver S),
       letI := hp₁
       letI := hp₂
-      B[Φ,hc].comap T.toBase = D * hT.ramificationIdealSheafToBase k₀ →
-        B[Ψ,hcΨ].comap p₁ = D * ramificationIdealSheaf k₀ p₁ ∧
-        B[Plane[d],hcPlane[d]].comap p₂ = D * ramificationIdealSheaf k₀ p₂ ∧
-        (B[Plane[d],hcPlane[d]].comap planeIso[d].inv).comap V₀.toBase =
+      B[Φ].comap T.toBase = D * hT.ramificationIdealSheafToBase k₀ →
+        B[Ψ].comap p₁ = D * ramificationIdealSheaf k₀ p₁ ∧
+        B[Plane[d]].comap p₂ = D * ramificationIdealSheaf k₀ p₂ ∧
+        (B[Plane[d]].comap planeIso[d].inv).comap V₀.toBase =
           D.comap (e ≪≫ k).inv * hV.ramificationIdealSheafToBase k₀ := by
   intro p₁ p₂
   let : Nonempty (Ψ).cones := (hcΨ).nonempty_cones
   let : SmoothOfRelativeDimension 2 fX := by
     rw [Fan.finiteFanScheme_over k₀]
-    exact rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+    exact rankTwo ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
   let : Y.Over S := ⟨T.toBase ≫ fX⟩
   let : SmoothOfRelativeDimension 2 (Y ↘ S) := hT.smoothOfRelativeDimension fX
   let : Smooth (Y ↘ S) := SmoothOfRelativeDimension.smooth 2 _
   let hReg := Fan.isRegular_projectiveSpace d (Ψ).lattice
   let : SmoothOfRelativeDimension 2 fX' := by
     rw [Fan.finiteFanScheme_over k₀]
-    exact rankTwo ▸ (Ψ).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΨ
+    exact rankTwo ▸ (hΨ).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
   let : SmoothOfRelativeDimension 2 ((Plane[d].finiteFanScheme k₀) ↘ S) := by
     simpa only [Fan.finiteFanScheme_over k₀, rankTwo] using
-      (Plane[d]).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hReg
-  obtain ⟨hp₁, hpole⟩ := (r 0).mutation_resolution_poleIdeal_iff k₀ b hop c hT hΦ hc p₁ D hmap
+      hReg.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
+  obtain ⟨hp₁, hpole⟩ := (r 0).mutation_resolution_poleIdeal_iff k₀ b hop c hT hΦ p₁ D hmap
   let : p₁.IsOver S := hp₁
   let : p₂.IsOver S := inferInstanceAs ((p₁ ≫ (s₀.toFanHom.finiteFanSchemeHom k₀)).IsOver S)
   refine ⟨hp₁, ‹_›, fun hD ↦ ?_⟩
@@ -148,7 +148,7 @@ private theorem quadric_mutation_poleIdeal (c : k₀ˣ)
       congrArg (fun f ↦ e.hom ≫ f) hproj
   let : Smooth ((Plane[d].finiteFanScheme k₀) ↘ S) := SmoothOfRelativeDimension.smooth 2 _
   -- The plane coordinate isomorphism has unit ramification ideal.
-  have hPole : (B[Plane[d],hcPlane[d]].comap a.inv).comap (p₂ ≫ a.hom) =
+  have hPole : (B[Plane[d]].comap a.inv).comap (p₂ ≫ a.hom) =
       D * ramificationIdealSheaf k₀ (p₂ ≫ a.hom) := by
     rw [← comap_comp, Category.assoc, Iso.hom_inv_id, Category.comp_id,
       ramificationIdealSheaf_comp k₀ p₂ a.hom 2,
@@ -183,10 +183,10 @@ theorem exists_plane_resolution_of_quadric_mutation
     let : Nonempty (Ψ).cones := (hcΨ).nonempty_cones
     let : SmoothOfRelativeDimension 2 fX := by
       rw [Fan.finiteFanScheme_over k₀]
-      exact rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+      exact rankTwo ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
     let : IsNoetherian X := by
       let : Smooth (Φ.finiteFanSchemeToSpec k₀) :=
-        Φ.smooth_finiteFanSchemeToSpec k₀ hΦ
+        hΦ.smooth_finiteFanSchemeToSpec k₀
       exact isNoetherian_of_finiteType (Φ.finiteFanSchemeToSpec k₀)
     let : IsIntegral Y := hT.isIntegral fX
     let : IsModification T.toBase := hT.isModification_of_smoothOfRelativeDimension_two fX
@@ -213,10 +213,10 @@ theorem exists_plane_resolution_of_quadric_mutation
          ∃ (hp₁ : p₁.IsOver S) (hp₂ : p₂.IsOver S),
            letI := hp₁
            letI := hp₂
-           B[Φ,hc].comap T.toBase = D * hT.ramificationIdealSheafToBase k₀ →
-             B[Ψ,hcΨ].comap p₁ = D * ramificationIdealSheaf k₀ p₁ ∧
-             B[Plane[d],hcPlane[d]].comap p₂ = D * ramificationIdealSheaf k₀ p₂ ∧
-             (B[Plane[d],hcPlane[d]].comap planeIso[d].inv).comap V₀.toBase =
+           B[Φ].comap T.toBase = D * hT.ramificationIdealSheafToBase k₀ →
+             B[Ψ].comap p₁ = D * ramificationIdealSheaf k₀ p₁ ∧
+             B[Plane[d]].comap p₂ = D * ramificationIdealSheaf k₀ p₂ ∧
+             (B[Plane[d]].comap planeIso[d].inv).comap V₀.toBase =
                D.comap (e ≪≫ k).inv * hV.ramificationIdealSheafToBase k₀) ∧
       let y := (V₀.picardMarking hV fP).symm (Additive.ofMul (pullback (k.inv ≫ e.inv ≫ g) H))
       degree y.1 = b₀ + a₀ - m j ∧

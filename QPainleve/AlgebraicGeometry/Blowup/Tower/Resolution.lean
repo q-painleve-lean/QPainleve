@@ -58,7 +58,7 @@ theorem exists_isClosedPointTower_resolving {k : Type u} [Field k] [IsAlgClosed 
   obtain ⟨A, hA⟩ := X.exists_isAmple_of_isProjectiveOver k
   obtain ⟨ι, _, L, s, hs, hres⟩ := q.exists_section_family_for_resolution f hA
   obtain ⟨n, Y, T, hT, hI, hrestrict⟩ :=
-    L.exists_isClosedPointTower_principalizing_iSup_zeroIdeal k s hs
+    L.exists_isClosedPointTower_principalizing_baseIdeal k s hs
   have : IsIntegral Y := hT.isIntegral f
   have : Surjective T.toBase := hT.surjective
     (f.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)

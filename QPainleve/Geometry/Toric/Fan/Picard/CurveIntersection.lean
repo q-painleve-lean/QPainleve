@@ -7,7 +7,8 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.CurveIntersection
 public import QPainleve.AlgebraicGeometry.Chow.SurfaceIntersection
-public import QPainleve.Geometry.Toric.Fan.Boundary.Ideal
+public import QPainleve.Geometry.Toric.BaseChange.Boundary.RayDivisor
+public import QPainleve.Geometry.Toric.BaseChange.Boundary.StrictTransform
 public import QPainleve.Geometry.Toric.Fan.Picard.FiniteFanScheme
 public import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
 
@@ -40,7 +41,7 @@ variable {N V : Type u} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 
 local notation "X" => (Φ.finiteFanScheme K)
 local notation "S" => Spec (CommRingCat.of K)
-local notation "C" => Φ.rayDivisorIdeal K hΦ ρ
+local notation "C" => Φ.rayIdealSheaf K ρ
 local notation "d₂" => Eq.trans (finrank_eq_card_basis b) (Fintype.card_fin 2)
 
 omit [IsAlgClosed K] in
@@ -57,23 +58,24 @@ theorem sum_first_base_orders_le_ray_degree {Y : Scheme.{u}} {n : ℕ} {T : Blow
     (hnef : (T.picardHom (a, fun j ↦ -(m j : ℤ))).toMul.IsNef K (T.toBase ≫ (X ↘ S))) :
     let : SmoothOfRelativeDimension 2 (X ↘ S) := by
       rw [Fan.finiteFanScheme_over K]
-      exact d₂ ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ
+      exact d₂ ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K
     ∑ j ∈ s, (m j : ℤ) ≤
       intersectionBilinForm K X a ((Φ.rayChartDivisorToPicard K hΦ) (Pi.single ρ 1)) := by
   intro hdim
   let := hdim
   have : IsProper (Φ.finiteFanSchemeToSpec K) := inferInstanceAs (IsProper (X ↘ S))
-  let : TauCeti.AlgebraicGeometry.IsRegular (C).subscheme := Φ.isRegular_rayBoundary K hΦ ρ
+  let : TauCeti.AlgebraicGeometry.IsRegular (C).subscheme := Φ.isRegular_rayDivisor K hΦ ρ
   let : (C).subscheme.IsCurveOver K := ρ.isCurveOver_boundaryComponent K hΦ d₂
     (b.detDualEquiv_self ρ.primitiveGenerator) (ρ.surjective_detCharacter b)
-  have hC := Φ.isEffectiveCartier_rayDivisorIdeal K hΦ ρ
-  let := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := K) hΦ
+  have hC := Φ.isEffectiveCartier_rayIdealSheaf K hΦ ρ
+  let := hΦ.uniqueFactorizationMonoid_stalk K
   have hdimX := topologicalKrullDim_eq_of_smoothOfRelativeDimension (X ↘ S) (n := 2)
   have hpair := classIntersectionNumber_eq_intersectionNumber_subschemeι
-    K hdimX.le hC (Scheme.IsCurveOver.topologicalKrullDim_eq_one K) a.toMul
+    K hC (Scheme.IsCurveOver.topologicalKrullDim_eq_one K) a.toMul
   rw [intersectionBilinForm_apply, Fan.rayChartDivisorToPicard_single, one_zsmul, toMul_ofMul,
     primeDivisorClass_def,
-    mk_toInvertibleSheaf_congr _ hC (Φ.rayDivisorIdeal_def K hΦ ρ).symm, hpair]
+    mk_toInvertibleSheaf_congr _ hC (Φ.rayIdealSheaf_eq_vanishingIdeal_rayGenericPoint K ρ).symm,
+    hpair]
   exact hT.sum_first_base_orders_le_curve_intersection (C).subschemeι (X ↘ S) rfl
     a.toMul m s (fun j hj ↦ ⟨(C).range_subschemeι.symm ▸ (hs j hj).1, (hs j hj).2⟩)
     (by simpa only [ofMul_toMul] using hnef)

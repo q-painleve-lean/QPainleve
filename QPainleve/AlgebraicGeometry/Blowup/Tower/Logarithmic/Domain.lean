@@ -126,8 +126,8 @@ common divisor has a positive part. -/
 theorem compl_support_le_domain_of_pullbackTopFormDivisor_eq
     {D : X.IdealSheafData} {B : Z.IdealSheafData}
     (hD : D.IsEffectiveCartier) (hB : B.IsEffectiveCartier)
-    (ω : hD.toInvertibleSheaf ≅ canonicalBundle k X 2)
-    (η : hB.toInvertibleSheaf ≅ canonicalBundle k Z 2)
+    (ω : hD.toInvertibleSheaf ≅ Scheme.canonicalBundle k X 2)
+    (η : hB.toInvertibleSheaf ≅ Scheme.canonicalBundle k Z 2)
     (hD' : (D.comap π).IsEffectiveCartier) (hB' : (B.comap g).IsEffectiveCartier)
     (q : X ⤏ Z)
     (hq : letI := hT.isModification_of_smoothOfRelativeDimension_two sX

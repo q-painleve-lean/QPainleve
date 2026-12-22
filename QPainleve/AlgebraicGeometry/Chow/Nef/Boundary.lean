@@ -10,7 +10,6 @@ public import QPainleve.AlgebraicGeometry.Chow.Nef.Basic
 public import TauCeti.Algebra.Module.Primitive.Basic
 
 import QPainleve.AlgebraicGeometry.CartierDivisor.Support
-import QPainleve.AlgebraicGeometry.Chow.BoundaryMultiplicity
 import QPainleve.AlgebraicGeometry.IdealSheaf.Boundary.Picard
 
 /-!
@@ -184,13 +183,9 @@ theorem primeDivisorClass_injOn_of_isPreconnected_of_isNef
     letI : ∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x) :=
       (s).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
     Set.InjOn primeDivisorClass {p : CodimensionOnePoint X | (p : X) ∈ D.support} := by
-  classical
   let : IsNoetherian X := isNoetherian_of_finiteType s
   let : ∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x) :=
     (s).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
-  intro p hp q hq hclass
-  by_contra hne
-  have hpq : p ≠ q := hne
   have hX := topologicalKrullDim_eq_of_smoothOfRelativeDimension s (n := 2)
   have : IsNormalScheme X := IsNormalScheme.of_uniqueFactorizationMonoid_stalk
   let W := hD.toCartierDivisor.toWeilDivisor
@@ -202,32 +197,19 @@ theorem primeDivisorClass_injOn_of_isPreconnected_of_isNef
   have hWD : W.idealSheaf hW = D :=
     (SchemeWeilDivisor.idealSheaf_toWeilDivisor hD.isEffective_toCartierDivisor).trans
       hD.idealSheaf_toCartierDivisor
-  have hmem (r : CodimensionOnePoint X) : r ∈ W.support ↔ (r : X) ∈ D.support := by
+  have hmem (r : CodimensionOnePoint X) : (r : X) ∈ D.support → r ∈ W.support := by
     rw [Finsupp.mem_support_iff, ← WeilDivisor.coeff, ← hWD]
-    exact (not_congr (W.coeff_eq_zero_iff_notMem_support hW r)).trans not_not
-  let E : SchemeWeilDivisor X := Finsupp.single p 1 - Finsupp.single q 1
-  have hpW := (hmem p).mpr hp
-  have hqW := (hmem q).mpr hq
-  have hE : E.support ⊆ W.support := by
-    intro r hr
-    by_contra hrW
-    have hrp : r ≠ p := fun h ↦ hrW (h.symm ▸ hpW)
-    have hrq : r ≠ q := fun h ↦ hrW (h.symm ▸ hqW)
-    exact (Finsupp.mem_support_iff.mp hr) (by
-      simp [E, hrp, hrq])
-  have hclassE : cl E = 0 := by
-    simp only [E, map_sub, Scheme.CartierDivisor.weilToLineBundleClassHom_single,
-      ← LineBundleClass.primeDivisorClass_def, one_zsmul, hclass, sub_self]
-  have horth (r : CodimensionOnePoint X) (_ : r ∈ W.support) :
-      b (cl E).toMul (primeDivisorClass r) = 0 := by
-    rw [hclassE, toMul_zero, classIntersectionNumber_one_left]
-  -- The difference is orthogonal to the boundary, so its coefficients are proportional to W.
-  have hcoeff := mul_coeff_eq_mul_coeff_of_orthogonal_of_nef_square_zero k hX hW
-    (hWD.symm ▸ hconn) (hline.symm ▸ hnef) (hline.symm ▸ hsq) hE horth p q
-  simp [E, hpq, hpq.symm] at hcoeff
-  have hpPos : 0 < W p := (hW p).lt_of_ne (Finsupp.mem_support_iff.mp hpW).symm
-  have hqPos : 0 < W q := (hW q).lt_of_ne (Finsupp.mem_support_iff.mp hqW).symm
-  omega
+    exact fun h h₀ ↦ (W.coeff_eq_zero_iff_notMem_support hW r).mp h₀ h
+  have hsupp : ⋃ η ∈ W.support, closure {(η : X)} = (D.support : Set X) := by
+    ext x
+    simp only [Set.mem_iUnion, exists_prop, ← hWD, SetLike.mem_coe,
+      SchemeWeilDivisor.mem_support_idealSheaf_iff hW, specializes_iff_mem_closure]
+  have hli := linearIndependent_primeDivisorClass k hX hW
+    ((weilToLineBundleClassHom_mem_orthogonal_boundaryLattice_iff_of_isNef k hX hW
+      (hline.symm ▸ hnef)).mpr (hline.symm ▸ hsq)) (hsupp.symm ▸ hconn)
+  intro p hp q hq h
+  exact congrArg Subtype.val (hli.injective (a₁ := ⟨p, hmem p hp⟩) (a₂ := ⟨q, hmem q hq⟩)
+    (congrArg Additive.ofMul h))
 
 /-- A Picard-trivial automorphism preserving a nef square-zero boundary with
 connected support fixes all its prime components. -/

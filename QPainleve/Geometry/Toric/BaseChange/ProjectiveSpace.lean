@@ -7,7 +7,7 @@ module
 
 public import QPainleve.Geometry.Toric.BaseChange.Fan.Map
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.Basic
-public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.SymmetricAlgebra
+public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.SymmetricAlgebra.Basic
 public import TauCeti.Geometry.Toric.Algebraic.Fan.ProjectiveSpace.Coordinates
 public import TauCeti.LinearAlgebra.SymmetricAlgebra.Grading
 public import TauCeti.RingTheory.GradedAlgebra.HomogeneousLocalization.Basic
@@ -518,7 +518,7 @@ private theorem affineChartι_mem_range_of_mem_basicOpen {k : Option ι}
   have hl := (projectiveSpaceMaximalCone b hi l).property
   have hy' : y ∈ Set.range (faceAffineChartMap R hi
       (PointedCone.isFaceOf_inf_ker ((mem_dualSemigroup hi m).1 m.property))) := by
-    rw [range_faceAffineChartMap R hi (Φ.isToricCone hk).fg m]
+    rw [range_faceAffineChartMap R hi (Φ.isToricCone hk).fg _ m rfl]
     exact (projectiveFanChartToProj_preimage_basicOpen R k l).le hy
   obtain ⟨z, rfl⟩ := hy'
   have hT := projectiveSpaceCone_inf_ker_ratioCharacter b hi k l

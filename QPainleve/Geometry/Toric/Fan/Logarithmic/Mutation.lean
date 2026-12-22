@@ -41,7 +41,7 @@ local notation "S" => Spec (CommRingCat.of K)
 local notation "X[" Δ "]" => Fan.finiteFanScheme K Δ
 local notation "π[" H "]" => FanHom.finiteFanSchemeHom K (IsSubdivision.toFanHom H)
 local notation "rankTwo" => Eq.trans (Module.finrank_eq_card_basis b) (Fintype.card_fin 2)
-local notation "D" => Φ.toricBoundaryIdeal K hc.nonempty_cones
+local notation "D" => Φ.boundaryIdealSheaf K
 local notation "M[" Δ "," r "," h "]" =>
   Fan.mutationFan Δ b (Ray.primitiveGenerator_ne_zero r) (Ray.hull_primitiveGenerator_mem r) h
 local notation "μ[" Δ "," r "," h "]" =>
@@ -67,9 +67,9 @@ theorem exists_toric_internal_mutation_factorization_of_pullbackTopFormDivisor
     letI : Nonempty Φ.cones := hc.nonempty_cones
     letI : SmoothOfRelativeDimension 2 (X[Φ] ↘ Spec (.of K)) :=
       (Φ.finiteFanScheme_over K).symm ▸
-        (rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ)
-    let hD := Φ.isEffectiveCartier_boundaryIdeal K hΦ hc rankTwo
-    ∀ (ω : hD.toInvertibleSheaf ≅ canonicalBundle K X[Φ] 2)
+        (rankTwo ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K)
+    let hD := Φ.isEffectiveCartier_boundaryIdealSheaf K hΦ
+    ∀ (ω : hD.toInvertibleSheaf ≅ Scheme.canonicalBundle K X[Φ] 2)
       (hTotal : ((D).comap f).IsEffectiveCartier)
       (hRam : letI := SmoothOfRelativeDimension.smooth 2 (Z ↘ Spec (.of K))
         (ramificationIdealSheaf K f).IsEffectiveCartier),
@@ -96,7 +96,7 @@ theorem exists_toric_internal_mutation_factorization_of_pullbackTopFormDivisor
   let : Nonempty Φ.cones := hc.nonempty_cones
   let : SmoothOfRelativeDimension 2 (X[Φ] ↘ Spec (.of K)) :=
     (Φ.finiteFanScheme_over K).symm ▸
-        (rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ)
+        (rankTwo ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K)
   obtain ⟨Ω, hΩ, H, n, a, u, e, he, hboundary⟩ :=
     exists_toric_internal_factorization_of_pullbackTopFormDivisor K b hΦ hc hf hP ω hTotal hRam hdiv
   let σ := H.liftRay ρ

@@ -44,7 +44,7 @@ theorem IsSubdivision.exists_iso_starSubdivision_of_isNodeOfReducedBoundary
     (hΨ : Ψ.IsRegular) (hN : Module.finrank ℤ N = 2) {Y : Scheme}
     (f : Y ⟶ X[Φ]) (e : X[Ψ] ≅ Y) (he : e.hom ≫ f = h.toFanHom.finiteFanSchemeHom k)
     {p : Y} {I : Y.IdealSheafData} (hI : I = (Y.fromSpecResidueField p).ker)
-    (hp : ((Φ.toricBoundaryIdeal k hc.nonempty_cones).comap f).IsNodeOfReducedBoundary
+    (hp : ((Φ.boundaryIdealSheaf k).comap f).IsNodeOfReducedBoundary
       (f ≫ s[Φ]) p) :
     ∃ (σ : Ψ.cones) (hσ : Nat.card (ToricRay σ.val) = 2),
       let Ω := Ψ.starSubdivisionAlong hΨ σ.property
@@ -55,12 +55,12 @@ theorem IsSubdivision.exists_iso_starSubdivision_of_isNodeOfReducedBoundary
       ∃ g : X[Ω] ≅ I.blowup,
         g.hom ≫ I.blowupToBase = F.toFanHom.finiteFanSchemeHom k ≫ e.hom ∧
         LineBundleClass.pullback g.hom I.blowupExceptionalClass =
-          classOf(Ω.isEffectiveCartier_rayDivisorIdeal k hΩ ρ) := by
+          classOf(Ω.isEffectiveCartier_rayIdealSheaf k hΩ ρ) := by
   let x := e.inv p
   have hx : e.hom x = p := by simp [x]
   let : Nonempty Ψ.cones := h.nonempty_cones_of_nonempty hc.nonempty_cones
-  have hnode : (Ψ.toricBoundaryIdeal k inferInstance).IsNodeOfReducedBoundary s[Ψ] x :=
-    (h.isNodeOfReducedBoundary_iff_of_iso k hc.nonempty_cones inferInstance f e he x).mpr
+  have hnode : (Ψ.boundaryIdealSheaf k).IsNodeOfReducedBoundary s[Ψ] x :=
+    (h.isNodeOfReducedBoundary_iff_of_iso k f e he x).mpr
       (hx.symm ▸ hp)
   obtain ⟨σ, ⟨hσ, hpoint⟩, -⟩ :=
     (Ψ.isNodeOfReducedBoundary_iff_existsUnique_twoRayCone k hΨ

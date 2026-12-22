@@ -6,17 +6,17 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.Cohomology.Basic
+public import TauCeti.AlgebraicGeometry.Cohomology.ProjectiveSpectrum
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Quasicoherent
-import Mathlib.FieldTheory.RatFunc.AsPolynomial
 import Mathlib.RingTheory.Flat.FaithfullyFlat.Basic
-import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.AffineCover.Basic
 import TauCeti.AlgebraicGeometry.Cohomology.ClosedImmersion.Basic
-import TauCeti.AlgebraicGeometry.Cohomology.FiniteCover
-import TauCeti.AlgebraicGeometry.Cohomology.FlatBaseChange
 import TauCeti.AlgebraicGeometry.Modules.FinitePresentation.Basic
 import TauCeti.AlgebraicGeometry.Modules.SchemeTheoreticSupport
-import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.SymmetricBaseChange
+import Mathlib.FieldTheory.RatFunc.AsPolynomial
+import TauCeti.AlgebraicGeometry.Cohomology.FiniteCover
+import TauCeti.AlgebraicGeometry.Cohomology.FlatBaseChange
+import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.SymmetricAlgebra.BaseChange
 import TauCeti.AlgebraicGeometry.Scheme.KrullDimension
 
 /-!
@@ -49,77 +49,6 @@ universe u
 
 namespace AlgebraicGeometry.Scheme.Modules
 
-/-- Quasi-coherent cohomology on a projective scheme over an infinite field vanishes
-above the dimension of the scheme, regardless of the dimension of the embedding. -/
-private theorem subsingleton_cohomology_of_projective_dim_lt_of_infinite
-    {k : Type u} [Field k] [Infinite k]
-    {X : Scheme.{u}} [X.Over (Spec (.of k))] [X.IsProjectiveOver k]
-    (F : X.Modules) [F.IsQuasicoherent] {q : ℕ} (hdim : topologicalKrullDim X < q) :
-    Subsingleton (Cohomology F q) := by
-  classical
-  obtain ⟨U, hU, hcover⟩ := X.exists_affineCover_of_dim_lt (k := k) hdim
-  cases q with
-  | zero =>
-    have htop : (⊤ : X.Opens) = ⊥ := hcover.symm.trans (iSup_of_empty _)
-    let A : TopCat.Sheaf AddCommGrpCat X :=
-      (SheafOfModules.toSheaf X.ringCatSheaf).obj F
-    have := AddCommGrpCat.subsingleton_of_isZero (Limits.isZero_zero AddCommGrpCat)
-    have hsections := (A.isTerminalOfEqEmpty htop).uniqueUpToIso
-      (Limits.isZero_zero AddCommGrpCat).isTerminal
-    let : Subsingleton Γ(F, ⊤) := hsections.addCommGroupIsoToAddEquiv.toEquiv.subsingleton
-    exact (cohomologyZeroEquiv F).toEquiv.subsingleton
-  | succ q =>
-    have : IsSeparated (terminal.from X) := by
-      rw [← terminal.comp_from (X ↘ Spec (.of k))]
-      infer_instance
-    exact subsingleton_cohomology_of_isAffineOpen_of_card_le F Finset.univ_nonempty U
-      (fun j _ ↦ hU j) (by simpa [Finset.sup_univ_eq_iSup] using hcover) (q + 1) (by simp)
-
-/-- Quasi-coherent cohomology on a projective scheme over a field vanishes above the
-dimension of the scheme. -/
-theorem subsingleton_cohomology_of_projective_dim_lt {k : Type u} [Field k]
-    {X : Scheme.{u}} [X.Over (Spec (.of k))] [X.IsProjectiveOver k]
-    (F : X.Modules) [F.IsQuasicoherent] {q : ℕ} (hdim : topologicalKrullDim X < q) :
-    Subsingleton (Cohomology F q) := by
-  -- The rational function field is infinite even when the coefficient field is finite.
-  let K := RatFunc k
-  have : Infinite K := Infinite.of_injective _ (RatFunc.algebraMap_injective k)
-  let h := Spec.map (CommRingCat.ofHom (algebraMap k K))
-  let p := X ↘ Spec (.of k)
-  obtain ⟨M, _, _, _, j, hj, hjS⟩ :=
-    Scheme.IsProjectiveOver.exists_isClosedImmersion (R := k) (X := X)
-  let A := TauCeti.SymmetricAlgebra.homogeneousSubmodule k M
-  let A' := TauCeti.SymmetricAlgebra.homogeneousSubmodule K (K ⊗[k] M)
-  let projection : Proj A' ⟶ Proj A :=
-    (Proj.symmetricAlgebraScalarTensorIso k K M).hom ≫ Proj.baseChangeProjection A K
-  let H := Proj.isPullback_symmetricAlgebra_baseChange k K M
-  let Y := Limits.pullback j projection
-  let g : Y ⟶ X := pullback.fst _ _
-  let j' : Y ⟶ Proj A' := pullback.snd _ _
-  let q' : Y ⟶ Spec (.of K) := j' ≫ TauCeti.SymmetricAlgebra.projToSpec K (K ⊗[k] M)
-  let : Y.Over (Spec (.of K)) := ⟨q'⟩
-  let hj' : j'.IsOver (Spec (.of K)) := ⟨rfl⟩
-  have : Y.IsProjectiveOver K := Scheme.IsProjectiveOver.of_isClosedImmersion K j'
-  have H' : IsPullback g q' p h := by
-    have H₀ : IsPullback g j' j projection := IsPullback.of_hasPullback _ _
-    have hjp : j ≫ TauCeti.SymmetricAlgebra.projToSpec k M = p := by
-      rw [← TauCeti.SymmetricAlgebra.over_eq_projToSpec]
-      exact CategoryTheory.comp_over j (Spec (.of k))
-    simpa only [q', hjp] using H₀.paste_vert H
-  have : LocallyOfFiniteType p := inferInstance
-  have hd : topologicalKrullDim Y < q := by
-    let e := Scheme.homeoOfIso H'.isoPullback
-    rw [e.isHomeomorph.topologicalKrullDim_eq _, topologicalKrullDim_pullback_Spec_map_of_field]
-    exact hdim
-  have hvan := subsingleton_cohomology_of_projective_dim_lt_of_infinite (k := K)
-    ((Scheme.Modules.pullback g).obj F) hd
-  have : CompactSpace X := QuasiCompact.compactSpace_of_compactSpace p
-  have : QuasiSeparatedSpace X := quasiSeparatedSpace_of_quasiSeparated p
-  let e := cohomologyBaseChangeLinearEquiv H' F q
-  let : Subsingleton (K ⊗[k] Cohomology F q) := @Equiv.subsingleton _ _ e.toEquiv hvan
-  exact (Module.FaithfullyFlat.subsingleton_tensorProduct_iff_right k K).mp
-    (inferInstance : Subsingleton (K ⊗[k] Cohomology F q))
-
 /-- On a projective scheme over a field, the cohomology of a quasi-coherent
 module of finite type vanishes in every degree strictly greater than the Krull dimension
 of the set of points with nonzero stalk. -/
@@ -147,7 +76,7 @@ theorem subsingleton_cohomology_of_support_dim_lt {k : Type u} [Field k]
     ⟨adj.unit.app F, (pushforward i).map ((adj.homEquiv _ G).symm e.hom) ≫ e.inv, by
       rw [← Category.assoc, ← adj.homEquiv_unit, Equiv.apply_symm_apply, e.hom_inv_id]⟩
   have : Subsingleton (Cohomology ((pullback i).obj F) q) :=
-    subsingleton_cohomology_of_projective_dim_lt (k := k) _ hdim'
+    subsingleton_cohomology_of_topologicalKrullDim_lt k _ hdim'
   let eH := cohomologyPushforwardIso i ((pullback i).obj F) q
   have hinj := (AddCommGrpCat.mono_iff_injective (j.map (cohomologyFunctor X q)).i).mp inferInstance
   exact (eH.addCommGroupIsoToAddEquiv.injective.comp hinj).subsingleton

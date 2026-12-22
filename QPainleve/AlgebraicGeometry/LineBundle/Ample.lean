@@ -9,27 +9,17 @@ public import TauCeti.AlgebraicGeometry.LineBundle.Ample
 public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Invertible
 public import TauCeti.AlgebraicGeometry.CartierDivisor.Factorial
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.Basic
-public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.SymmetricAlgebra
+public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.SymmetricAlgebra.Basic
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 public import Mathlib.AlgebraicGeometry.Morphisms.Proper
 import QPainleve.AlgebraicGeometry.CartierDivisor.ZeroDivisor
-import QPainleve.AlgebraicGeometry.LineBundle.GlobalGeneration
-import QPainleve.AlgebraicGeometry.LineBundle.Pullback
-import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Sections.Affine
-import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Sections.TwistingSheaf
 import TauCeti.AlgebraicGeometry.Morphisms.RelativeDimension
-import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.Pullback
-import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.Ample
+import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Ample
 
 /-!
 # Positive powers of ample line bundles
 
-An ample line bundle on a scheme proper over an affine base has a positive power which
-pulls back from the tautological line bundle on projective space along a finite morphism.
-Choose the sections of the power to have affine nonvanishing opens. The resulting
-projective morphism is affine on the standard cover, and properness then makes it finite.
-
-Conversely, a projective scheme over an affine base has an ample line bundle.
+A projective scheme over an affine base has an ample line bundle.
 
 On a positive-dimensional proper integral scheme over a field, some positive power of
 an ample class is the class of a nonempty effective Cartier divisor. This uses the
@@ -41,16 +31,14 @@ and nonzero.
 
 public section
 
-open AlgebraicGeometry CategoryTheory MonoidalCategory TopologicalSpace
-open TauCeti.AlgebraicGeometry TauCeti.SymmetricAlgebra
+open AlgebraicGeometry CategoryTheory TopologicalSpace
+open TauCeti.AlgebraicGeometry
 
 universe u
 
 namespace TauCeti.AlgebraicGeometry.LineBundleClass.IsAmple
 
-attribute [local instance] MvPolynomial.gradedAlgebra
-
-variable {X : Scheme.{u}} {R : Type u} [CommRing R]
+variable {X : Scheme.{u}}
 
 /-- On a positive-dimensional proper integral scheme over a field, a positive power of
 an ample line-bundle class is represented by a nonempty effective Cartier divisor. -/
@@ -64,16 +52,16 @@ theorem exists_effectiveCartier_pow_ne_top {k : Type u} [Field k] {a : LineBundl
   have hs : s ≠ 0 := by
     intro hz
     simp [hz, Scheme.Modules.nonvanishingLocus_zero] at hx
-  let I := L.zeroIdeal s
-  let hI := L.isEffectiveCartier_zeroIdeal hs
+  let I := L.zeroIdealSheaf s
+  let hI := L.isEffectiveCartier_zeroIdealSheaf hs
   refine ⟨n, hn, I, hI, ?_, ?_⟩
   · intro htop
-    have hsupport : (L.zeroIdeal s).support = ⊥ :=
+    have hsupport : (L.zeroIdealSheaf s).support = ⊥ :=
       (Scheme.IdealSheafData.support_eq_bot_iff _).mpr htop
     have hU : L.obj.nonvanishingLocus s = ⊤ := by
       apply top_unique
       intro y _
-      exact (L.mem_nonvanishingLocus_iff_notMem_support_zeroIdeal s y).mpr (by
+      exact (L.notMem_support_zeroIdealSheaf_iff s y).symm.mpr (by
         rw [hsupport]
         exact Set.notMem_empty y)
     have : IsAffine (↑(⊤ : X.Opens)) := hU ▸ hAffine
@@ -109,58 +97,6 @@ theorem exists_effectiveWeilDivisor_pow_eq {k : Type u} [Field k] {X : Scheme.{u
   · rw [Scheme.CartierDivisor.weilToLineBundleClassHom_toWeilDivisor, toMul_ofMul]
     exact hI.toLineBundleClass_toCartierDivisor.trans hclass
 
-/-- Some positive power of an ample line bundle on a scheme proper over an affine base is
-the pullback of 𝒪(1) along a finite morphism to projective space over the base. -/
-theorem exists_finite_to_proj_tensorPow {L : InvertibleSheaf X}
-    (hL : (LineBundleClass.mk L).IsAmple) (f : X ⟶ Spec (.of R)) [IsProper f] :
-    ∃ (d : ℕ) (_ : 0 < d) (ι : Type u) (_ : Finite ι)
-      (g : X ⟶ Proj (homogeneousSubmodule R (ι →₀ R))),
-      IsFinite g ∧ g ≫ projToSpec R (ι →₀ R) = f ∧
-      Nonempty ((TauCeti.tensorPow L d).obj ≅ (Scheme.Modules.pullback g).obj
-        (Proj.twistingSheaf (homogeneousSubmodule R (ι →₀ R)) 1)) := by
-  classical
-  obtain ⟨d, hd, S, hS, hCover⟩ := hL.exists_finset_isAffineOpen_nonvanishingLocus_tensorPow
-  let P := TauCeti.tensorPow L d
-  let M : X.Modules := P.obj
-  have hM : TauCeti.AlgebraicGeometry.SheafOfModules.isInvertible X M := P.property
-  choose hAffine s hs using fun i : S ↦ hCover i i.property
-  let D (i : S) := @Scheme.Modules.nonvanishingLocus X M hM ⊤ (s i)
-  have hs' (i : S) : D i = i := hs i
-  have h : (⨆ i : S, D i) = ⊤ := by
-    simp_rw [hs']
-    exact (sSup_eq_iSup' (S : Set X.Opens)).symm.trans hS
-  let p := @Scheme.Modules.toProjectiveSpace X M hM R _ f S s h
-  let φ := MvPolynomial.symmetricPresentation R (S : Type u)
-  have hφ := MvPolynomial.symmetricPresentation_surjective R (S : Type u)
-  let hIrrel := HomogeneousIdeal.irrelevant_le_map_of_surjective _ hφ
-  let j := Proj.map φ hIrrel
-  have hj : j ≫ projToSpec R (S →₀ R) =
-      Proj.toSpecCoeff (MvPolynomial.homogeneousSubmodule (S : Type u) R) := by
-    rw [projToSpec_def, ← Proj.toSpecCoeff_def]
-    apply Proj.map_toSpecCoeff
-    intro r
-    apply Subtype.ext
-    exact MvPolynomial.symmetricPresentation_algebraMap R _ r
-  let g := p ≫ j
-  have hg : g ≫ projToSpec R (S →₀ R) = f := by
-    rw [Category.assoc, hj]
-    exact @Scheme.Modules.toProjectiveSpace_toSpecCoeff X M hM R _ f S s h
-  have hD (i : S) : IsAffineOpen (D i) := (hs' i).symm ▸ hAffine i
-  have : IsAffineHom p :=
-    (@Scheme.Modules.isAffineHom_toProjectiveSpace_iff X R _ S M hM f s h).mpr hD
-  have : IsClosedImmersion j := Proj.isClosedImmersion_map φ hIrrel hφ
-  have : IsAffineHom g := inferInstanceAs (IsAffineHom (p ≫ j))
-  have : IsProper (g ≫ projToSpec R (S →₀ R)) := hg.symm ▸ ‹IsProper f›
-  have hfinite : IsFinite g := IsFinite.iff_isProper_and_isAffineHom.mpr
-    ⟨IsProper.of_comp g (projToSpec R (S →₀ R)), inferInstance⟩
-  obtain ⟨e, _⟩ :=
-    @Scheme.Modules.exists_iso_pullbackTwistingSheaf_toProjectiveSpace R _ S X M hM f s h
-  let b : Module.Basis S R (S →₀ R) := Finsupp.basisSingleOne
-  let e' := Proj.pullbackTwistingSheafIso φ hIrrel (SymmetricAlgebra.ι R (S →₀ R) ∘ b)
-    (fun _ ↦ ι_mem_homogeneousSubmodule R (S →₀ R) _) (iSup_basicOpen_ι_eq_top R _ b b.span_eq) 1
-  exact ⟨d, hd, S, inferInstance, g, hfinite, hg, ⟨e.symm ≪≫
-    (Scheme.Modules.pullback p).mapIso e'.symm ≪≫ (Scheme.Modules.pullbackComp p j).app _⟩⟩
-
 end TauCeti.AlgebraicGeometry.LineBundleClass.IsAmple
 
 namespace AlgebraicGeometry.Scheme
@@ -168,9 +104,7 @@ namespace AlgebraicGeometry.Scheme
 /-- A scheme projective over an affine base has an ample line bundle class. -/
 theorem exists_isAmple_of_isProjectiveOver (X : Scheme.{u}) (R : Type u) [CommRing R]
     [X.Over (Spec (.of R))] [X.IsProjectiveOver R] :
-    ∃ A : LineBundleClass X, A.IsAmple := by
-  obtain ⟨M, _, _, _, i, _, _⟩ := IsProjectiveOver.exists_isClosedImmersion (R := R) (X := X)
-  have h := TauCeti.SymmetricAlgebra.isAmple_twistingSheaf R M Nat.one_pos
-  exact ⟨_, h.pullback i⟩
+    ∃ A : LineBundleClass X, A.IsAmple :=
+  (IsProjectiveOver.exists_isAmple R X).imp' _ fun _ ↦ id
 
 end AlgebraicGeometry.Scheme

@@ -33,7 +33,7 @@ universe u
 namespace AlgebraicGeometry.Scheme.IdealSheafData
 
 variable {k : Type u} [Field k] [IsAlgClosed k] {X : Scheme.{u}}
-  [X.Over (Spec (.of k))] [IsIntegral X] [QuasiCompact (X ↘ Spec (.of k))]
+  [X.Over (Spec (.of k))] [IsIntegral X]
   [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]
   {D : X.IdealSheafData} [D.subscheme.Over (Spec (.of k))]
   [PrestableFamily (D.subscheme ↘ Spec (.of k))]
@@ -203,6 +203,7 @@ variable [IsReduced D.subscheme]
 
 omit [D.subscheme.Over (Spec (.of k))] [PrestableFamily (D.subscheme ↘ Spec (.of k))]
   [NeZero n] in
+omit [IsIntegral X] in
 include ht in
 private theorem branch_notMem_exceptional (i : ZMod (n + 1)) (a : Fin 2) :
     (b[B]) (A.branch (i, a)) ∉ ((exc) : Set N[B]) ↔
@@ -342,6 +343,7 @@ private def descendedComponents : ZMod n ≃ irreducibleComponents N[C] :=
     ((A.component.subtypeEquiv (fun j ↦ not_congr (by rw [← ht, A.component.injective.eq_iff])))
       |>.trans (components).symm)
 
+omit [IsIntegral X] in
 private theorem descendedComponent_strict (j : ZMod n) :
     ((components) (descendedComponents hc hp hCOver hBOver hD A t ht j)).val =
       A.component (survivingIndices t j).val := by
@@ -519,6 +521,7 @@ variable {m : ℕ} [NeZero m] {ι : Type*}
   (A : Scheme.NodalCycleNumbering pB m)
   {q : Type*} (pC : q → (D.subscheme ↘ (Spec (.of k))).smoothLocus)
 
+omit [IsIntegral X] in
 variable [IsReduced D.subscheme] in
 include hc hp hCOver hBOver hD A in
 private theorem cycleLength_eq_succ_card_strict :

@@ -11,9 +11,9 @@ public import QPainleve.AlgebraicGeometry.Morphisms.Smooth.Factorial
 public import TauCeti.AlgebraicGeometry.CartierDivisor.Excision
 
 import QPainleve.Data.Fin.Finset
-import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Reduced
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Stalk
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
+import TauCeti.AlgebraicGeometry.Blowup.StrictTransform.Reduced
 import TauCeti.AlgebraicGeometry.Morphisms.Smooth.Regular
 import TauCeti.AlgebraicGeometry.ResidueField
 
@@ -216,7 +216,7 @@ theorem picardMarking_strictTransform (hT : IsClosedPointTower X T) (hD : D.IsEf
     have hbase : I = Scheme.IdealSheafData.vanishingIdeal
         ⟨closure {p}, isClosed_closure⟩ := hI.trans (W.ker_fromSpecResidueField_eq_vanishingIdeal p)
     apply Additive.toMul.injective
-    rw [picardMarking_apply, picardHom_snoc_apply_toMul]
+    rw [picardMarking_apply, picardHom_snoc_toMul, Function.comp_def]
     simp only [strictTransformCoefficients_snoc_castSucc]
     rw [← picardMarking_apply S hS f, ih,
       strictTransformCoefficients_snoc_last D (hS.snoc p hp hI) p hp hI,

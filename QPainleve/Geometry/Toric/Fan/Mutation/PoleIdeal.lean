@@ -11,7 +11,7 @@ public import QPainleve.Geometry.Toric.Fan.Mutation.Boundary
 import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Residual
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Stalk
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
-import QPainleve.Geometry.Toric.Fan.Boundary.Node
+import QPainleve.Geometry.Toric.BaseChange.Boundary.Node.Basic
 import QPainleve.AlgebraicGeometry.CartierDivisor.Support
 import TauCeti.AlgebraicGeometry.Morphisms.Smooth.Regular
 import TauCeti.AlgebraicGeometry.Morphisms.Smooth.RelativeDimension
@@ -42,12 +42,12 @@ variable (K : Type) [Field K] {N V : Type} [AddCommGroup N] [AddCommGroup V] [Mo
 local notation "X" => Φ.finiteFanScheme K
 local notation "B" => Spec (CommRingCat.of K)
 local notation "n₂" => Eq.trans (Module.finrank_eq_card_basis b) (Fintype.card_fin 2)
-local notation "D" => Φ.toricBoundaryIdeal K (Nonempty.intro (Ray.toCone Φ ρ))
+local notation "D" => Φ.boundaryIdealSheaf K
 local notation "a" =>
   Ray.binomialCenter ρ K n₂ (Basis.detDualEquiv_self b ρ.primitiveGenerator)
     (Ray.surjective_detCharacter ρ b) c
 
-private theorem stalkOrder_boundary_binomialCenter (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) :
+private theorem stalkOrder_boundary_binomialCenter (hΦ : Φ.IsRegular) :
     (D).stalkOrder ((a) (IsLocalRing.closedPoint K)) = 1 := by
   let : Nonempty Φ.cones := ⟨ρ.toCone⟩
   let z : B := IsLocalRing.closedPoint K
@@ -61,11 +61,11 @@ private theorem stalkOrder_boundary_binomialCenter (hΦ : Φ.IsRegular) (hc : Φ
     rw [Ray.internalCenter_val]
     exact q.range_subset_ker_support (Set.mem_range_self z)
   have : Smooth (Φ.finiteFanSchemeToSpec K) :=
-    (Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ).smooth
+    (hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K).smooth
   have := isRegularLocalRing_stalk_of_smooth (Φ.finiteFanSchemeToSpec K)
     ((D).subschemeι (q z))
   rw [← hp]
-  exact ((Φ.isEffectiveCartier_boundaryIdeal K hΦ hc n₂).stalkOrder_eq_one_iff_isRegularLocalRing
+  exact ((Φ.isEffectiveCartier_boundaryIdealSheaf K hΦ).stalkOrder_eq_one_iff_isRegularLocalRing
     (q z)).mpr (ρ.isRegularLocalRing_stalk_of_mem_support_internalCenter K b c hq)
 
 private theorem isClosed_binomialCenter :
@@ -78,7 +78,7 @@ private theorem isClosedPointTower_binomialCenter :
   IsClosedPointTower.nil.snoc _ (isClosed_binomialCenter K b ρ c)
     (a).ker_eq_ker_fromSpecResidueField
 
-private theorem binomialCenter_boundary_transforms (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) :
+private theorem binomialCenter_boundary_transforms (hΦ : Φ.IsRegular) :
     let I := (a).ker
     let S := (I.blowupMap (D).subschemeι).ker
     S.IsEffectiveCartier ∧ (D).comap I.blowupToBase = S * (I.comap I.blowupToBase) := by
@@ -89,16 +89,16 @@ private theorem binomialCenter_boundary_transforms (hΦ : Φ.IsRegular) (hc : Φ
     (a).ker_eq_ker_fromSpecResidueField.trans (Scheme.ker_fromSpecResidueField_eq_vanishingIdeal p)
   let : Nonempty Φ.cones := ⟨ρ.toCone⟩
   have hSmooth : SmoothOfRelativeDimension 2 (Φ.finiteFanSchemeToSpec K) :=
-    (n₂) ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ
+    (n₂) ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K
   have : Smooth (Φ.finiteFanSchemeToSpec K) := hSmooth.smooth
   have : IsNoetherian X := isNoetherian_of_finiteType (Φ.finiteFanSchemeToSpec K)
   have := isRegularLocalRing_stalk_of_smooth (Φ.finiteFanSchemeToSpec K) p
   have hdim := ((smoothOfRelativeDimension_iff_ringKrullDim_stalk_eq
     (Φ.finiteFanSchemeToSpec K) 2).mp hSmooth).2 p hp
   rw [hI]
-  have hD := Φ.isEffectiveCartier_boundaryIdeal K hΦ hc n₂
+  have hD := Φ.isEffectiveCartier_boundaryIdealSheaf K hΦ
   refine ⟨hD.strictTransform_pointBlowup hp hdim, ?_⟩
-  simpa only [p, stalkOrder_boundary_binomialCenter K b ρ c hΦ hc, ENat.toNat_one, pow_one] using
+  simpa only [p, stalkOrder_boundary_binomialCenter K b ρ c hΦ, ENat.toNat_one, pow_one] using
     (hD.comap_blowupToBase_eq_pow_mul_ker_blowupMap_of_isClosed hp).trans (mul_comm _ _)
 
 variable (hOpp : hull ℝ {i (-ρ.primitiveGenerator)} ∈ Φ.cones)
@@ -108,28 +108,27 @@ local notation "hv" => Ray.primitiveGenerator_ne_zero ρ
 local notation "hp" => Ray.hull_primitiveGenerator_mem ρ
 local notation "Ψ" => Φ.mutationFan b hv hp hOpp
 local notation "D'" =>
-  Fan.toricBoundaryIdeal K Ψ (Nonempty.intro (Φ.mutationFanConeEquiv b hv hp hOpp ρ.toCone))
+  Fan.boundaryIdealSheaf Ψ K
 local notation "I" => Ray.mutationSourceCenterIdeal b ρ c
 local notation "J" => Ray.mutationTargetCenterIdeal b ρ hOpp c
 local notation "e" => Ray.mutationBlowupIso b ρ hOpp c
 local notation "E" => Scheme.Hom.ker (ρ.mutationSourceBoundaryι b c)
 
 private theorem mutationBlowupIso_boundary_transforms
-    (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) :
+    (hΦ : Φ.IsRegular) :
     (E).IsEffectiveCartier ∧
     (D).comap (I).blowupToBase = E * ((I).comap (I).blowupToBase) ∧
     (D').comap ((e).hom ≫ (J).blowupToBase) =
       E * ((J).comap ((e).hom ≫ (J).blowupToBase)) := by
   have hΨ := (Φ.isRegular_mutationFan_iff b hv hp hOpp).mpr hΦ
-  have hc' := (Φ.isComplete_mutationFan_iff b hv hp hOpp).mpr hc
-  obtain ⟨hE, hs⟩ := binomialCenter_boundary_transforms K b ρ c hΦ hc
+  obtain ⟨hE, hs⟩ := binomialCenter_boundary_transforms K b ρ c hΦ
   let τ := Φ.mutationFanCenterRays b (fun _ : Unit ↦ ρ) () hOpp ()
-  have ht := (binomialCenter_boundary_transforms K b τ c⁻¹ hΨ hc').2
+  have ht := (binomialCenter_boundary_transforms K b τ c⁻¹ hΨ).2
   rw [← ρ.mutationSourceCenterIdeal_eq b c] at hE hs
   rw [← ρ.mutationTargetCenterIdeal_eq b hOpp c] at ht
   rw [Ray.ker_mutationSourceBoundaryι]
   refine ⟨hE, hs, ?_⟩
-  rw [comap_comp, ht, comap_mul, ρ.comap_strictBoundary_mutationBlowupIso b hOpp c hΦ,
+  rw [comap_comp, ht, comap_mul, ρ.comap_strictBoundary_mutationBlowupIso b hOpp c,
     ← comap_comp]
 
 local notation "X'" => Fan.finiteFanScheme K Ψ
@@ -138,14 +137,14 @@ local notation "X'" => Fan.finiteFanScheme K Ψ
 the common pole ideal. Pulling back either reduced toric boundary gives this ideal
 times the ramification ideal of the corresponding projection, with the target
 ramification pulled back along the pivot isomorphism. -/
-theorem Ray.mutationBlowupIso_pole_ideal [PerfectField K] (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) :
+theorem Ray.mutationBlowupIso_pole_ideal [PerfectField K] (hΦ : Φ.IsRegular) :
     let : SmoothOfRelativeDimension 2 (X ↘ B) := by
       rw [Fan.finiteFanScheme_over]
-      exact (n₂) ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ
+      exact (n₂) ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K
     let : SmoothOfRelativeDimension 2 (X' ↘ B) := by
       rw [Fan.finiteFanScheme_over]
       have hΨ := (Φ.isRegular_mutationFan_iff b hv hp hOpp).mpr hΦ
-      exact (n₂) ▸ (Ψ).smoothOfRelativeDimension_finiteFanSchemeToSpec K hΨ
+      exact (n₂) ▸ hΨ.smoothOfRelativeDimension_finiteFanSchemeToSpec K
     ∃ (hI : IsClosedPointTower X (.snoc .nil I))
       (hJ : IsClosedPointTower X' (.snoc .nil J)),
       (E).IsEffectiveCartier ∧
@@ -158,7 +157,7 @@ theorem Ray.mutationBlowupIso_pole_ideal [PerfectField K] (hΦ : Φ.IsRegular) (
   have hJ := isClosedPointTower_binomialCenter K b τ c⁻¹
   rw [← ρ.mutationSourceCenterIdeal_eq b c] at hI
   rw [← ρ.mutationTargetCenterIdeal_eq b hOpp c] at hJ
-  obtain ⟨hE, hs, ht⟩ := mutationBlowupIso_boundary_transforms K b ρ c hOpp hΦ hc
+  obtain ⟨hE, hs, ht⟩ := mutationBlowupIso_boundary_transforms K b ρ c hOpp hΦ
   have hIram := IsClosedPointTower.ramificationIdealSheafToBase_snoc K hI
   have hJram := IsClosedPointTower.ramificationIdealSheafToBase_snoc K hJ
   simp only [IsClosedPointTower.ramificationIdealSheafToBase_nil, comap_top, mul_top] at hIram hJram

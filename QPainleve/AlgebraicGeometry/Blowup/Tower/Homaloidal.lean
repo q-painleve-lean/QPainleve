@@ -49,7 +49,7 @@ local notation "f" => (X ↘ S)
 local notation "P" => Proj (homogeneousSubmodule k (Fin 3 → k))
 local notation "H" => mk (Proj.symmetricAlgebraTwistingBundle k (Fin 3 → k) 1)
 local notation "B(" Z ")" => classIntersectionNumber k Z
-local notation "K(" Z ")" => mk (canonicalBundle k Z 2)
+local notation "K(" Z ")" => mk (Scheme.canonicalBundle k Z 2)
 
 section MovingPresentation
 
@@ -72,13 +72,13 @@ theorem picardMarking_symm_pullback_hyperplane_of_baseIdeal (hT : IsClosedPointT
       let : Surjective T.toBase := hT.surjective
         ((f).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
       (g ≫ b.polynomialProjIso.inv).toRationalMap = T.toBase.toRationalMap.comp
-        (L.obj.partialMapToProjectiveSpace f (s ∘ ULift.down) (ULift.up i) hi).toRationalMap)
-    (hmove : ∀ p : CodimensionOnePoint X, (p : X) ∉ (⨆ j, L.zeroIdeal (s j)).support) :
+        (L.partialMapToProjectiveSpace f (s ∘ ULift.down) (ULift.up i) hi).toRationalMap)
+    (hmove : ∀ p : CodimensionOnePoint X, (p : X) ∉ (L.baseIdeal s).support) :
     let : IsNoetherian X := isNoetherian_of_finiteType f
-    ((⨆ j, L.zeroIdeal (s j)).comap T.toBase).IsEffectiveCartier ∧
+    ((L.baseIdeal s).comap T.toBase).IsEffectiveCartier ∧
       (T.picardMarking hT f).symm (Additive.ofMul (pullback g H)) =
         (Additive.ofMul (mk L),
-          fun j ↦ -(hT.baseMultiplicities (⨆ l, L.zeroIdeal (s l)) j : ℤ)) := by
+          fun j ↦ -(hT.baseMultiplicities (L.baseIdeal s) j : ℤ)) := by
   let : IsNoetherian X := isNoetherian_of_finiteType f
   have : IsIntegral Y := hT.isIntegral (f)
   have : Surjective T.toBase := hT.surjective
@@ -93,9 +93,9 @@ theorem picardMarking_symm_pullback_hyperplane_of_baseIdeal (hT : IsClosedPointT
     exact hg
   obtain ⟨hI, hclass⟩ := L.pullback_twistingSheafOne_eq_of_resolving f
     (s ∘ ULift.down) (ULift.up i) hi T.toBase (g ≫ b.polynomialProjIso.inv) hover hrep
-  have hbase : (⨆ j : ULift.{u} (Fin 3), L.zeroIdeal (s j.down)) = ⨆ j, L.zeroIdeal (s j) := by
-    rw [iSup_ulift]
-  have hJ : ((⨆ j, L.zeroIdeal (s j)).comap T.toBase).IsEffectiveCartier :=
+  have hbase : L.baseIdeal (fun j : ULift.{u} (Fin 3) ↦ s j.down) = L.baseIdeal s :=
+    L.baseIdeal_comp_of_surjective s ULift.down_surjective
+  have hJ : ((L.baseIdeal s).comap T.toBase).IsEffectiveCartier :=
     hbase ▸ hI
   have hJclass := mk_toInvertibleSheaf_congr hI hJ
     (congrArg (fun J : X.IdealSheafData ↦ J.comap T.toBase) hbase)
@@ -128,7 +128,7 @@ theorem homaloidal_intersection_identities (hT : IsClosedPointTower X T)
       (∑ j, -v.2 j) = -B(X) v.1.toMul K(X) - 3 := by
   let : IsNoetherian X := isNoetherian_of_finiteType f
   let : Y.Over S := ⟨T.toBase ≫ f⟩
-  have : Y.IsProjectiveOver k := T.isProjectiveOver k
+  have : Y.IsProjectiveOver k := T.isProjectiveOver k (h := ⟨rfl⟩)
   have : IsIntegral Y := hT.isIntegral (f)
   have : SmoothOfRelativeDimension 2 (Y ↘ S) := hT.smoothOfRelativeDimension f
   have : g.IsOver S := ⟨hg⟩
@@ -198,9 +198,9 @@ theorem homaloidal_intersection_identities_baseIdeal (hT : IsClosedPointTower X 
       let : Surjective T.toBase := hT.surjective
         ((f).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
       (g ≫ b.polynomialProjIso.inv).toRationalMap = T.toBase.toRationalMap.comp
-        (L.obj.partialMapToProjectiveSpace f (s ∘ ULift.down) (ULift.up i) hi).toRationalMap)
-    (hmove : ∀ p : CodimensionOnePoint X, (p : X) ∉ (⨆ j, L.zeroIdeal (s j)).support) :
-    let m := hT.baseMultiplicities (⨆ j, L.zeroIdeal (s j))
+        (L.partialMapToProjectiveSpace f (s ∘ ULift.down) (ULift.up i) hi).toRationalMap)
+    (hmove : ∀ p : CodimensionOnePoint X, (p : X) ∉ (L.baseIdeal s).support) :
+    let m := hT.baseMultiplicities (L.baseIdeal s)
     (∑ j, (m j : ℤ) ^ 2) = B(X) (mk L) (mk L) - 1 ∧
       (∑ j, (m j : ℤ)) = -B(X) (mk L) K(X) - 3 := by
   have hv := (hT.picardMarking_symm_pullback_hyperplane_of_baseIdeal L s i hi g hg hrep hmove).2

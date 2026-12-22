@@ -12,6 +12,7 @@ public import TauCeti.RingTheory.Node.Branches
 import QPainleve.AlgebraicGeometry.Curves.Node.Split
 import QPainleve.AlgebraicGeometry.IdealSheaf.ClosedImmersion
 import QPainleve.Geometry.Toric.Cone.TwoDimensional
+import QPainleve.Geometry.Toric.Fan.Boundary.Ray.Ideal
 import QPainleve.Geometry.Toric.Fan.TwoDimensional
 import QPainleve.RingTheory.Node.Basic
 import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
@@ -93,17 +94,15 @@ private theorem comap_boundaryIdeal_eq_ker_nodeChart (hΦ : Φ.IsRegular) (σ : 
     (hr : ∀ j, rayChartIdeal Φ.lattice (Φ.isToricCone σ.property) k (r j) =
       Ideal.span {e.symm (MvPolynomial.X j)}) :
     let a := (NodeAlgebra.mk 0).comp e.toAlgHom
-    (Φ.toricBoundaryIdeal k ⟨σ⟩).comap (Φ.affineChartι k σ) =
+    (Φ.boundaryIdealSheaf k).comap (Φ.affineChartι k σ) =
       (Spec.map (CommRingCat.ofHom a.toRingHom)).ker := by
   classical
-  let : Nonempty Φ.cones := ⟨σ⟩
-  let : Fintype Φ.Ray := Fintype.ofFinite _
   let : Fintype (ToricRay σ.val) := Fintype.ofEquiv _ r
   intro a
-  rw [Φ.toricBoundaryIdeal_eq_prod_rayDivisorIdeal k hΦ,
-    Φ.comap_prod_rayDivisorIdeal k hΦ σ, Scheme.Hom.ker_Spec_map, CommRingCat.hom_ofHom]
+  rw [Φ.comap_affineChartι_boundaryIdealSheaf_of_isRegularCone k σ
+    (isRegular_iff.mp hΦ _ σ.property), Scheme.Hom.ker_Spec_map, CommRingCat.hom_ofHom]
   rw [← Fintype.prod_equiv r _ _ (fun _ ↦ rfl), Fin.prod_univ_two, hr, hr,
-    ← ofIdealTop_mul, ← Ideal.map_mul, Ideal.span_singleton_mul_span_singleton]
+    Ideal.span_singleton_mul_span_singleton]
   rw [show RingHom.ker a.toRingHom = _ from NodeAlgebra.ker_mk_zero_comp_algEquiv e]
 
 /-- The reduced boundary on the chart of a two-ray cone is the split node. The
@@ -111,9 +110,9 @@ comparison is a pullback of the ambient affine toric chart along the boundary in
 theorem exists_isPullback_boundaryIdeal_splitNode (hΦ : Φ.IsRegular) (σ : Φ.cones)
     (hN : Module.finrank ℤ N = 2) (hc : Nat.card (ToricRay σ.val) = 2) :
     ∃ (q : Spec (.of (NodeAlgebra k 0)) ⟶ affineChart k Φ.lattice σ.val)
-      (b : Spec (.of (NodeAlgebra k 0)) ⟶ (Φ.toricBoundaryIdeal k ⟨σ⟩).subscheme),
-      IsPullback q b (Φ.affineChartι k σ) (Φ.toricBoundaryIdeal k ⟨σ⟩).subschemeι ∧
-      b ≫ (Φ.toricBoundaryIdeal k ⟨σ⟩).subschemeι ≫ (Φ.finiteFanSchemeToSpec k) =
+      (b : Spec (.of (NodeAlgebra k 0)) ⟶ (Φ.boundaryIdealSheaf k).subscheme),
+      IsPullback q b (Φ.affineChartι k σ) (Φ.boundaryIdealSheaf k).subschemeι ∧
+      b ≫ (Φ.boundaryIdealSheaf k).subschemeι ≫ (Φ.finiteFanSchemeToSpec k) =
         Spec.map (CommRingCat.ofHom (algebraMap k (NodeAlgebra k 0))) ∧
       Spec.map (CommRingCat.ofHom (NodeAlgebra.origin k).toRingHom) ≫ q ≫
         Φ.affineChartι k σ = Φ.distinguishedSection (R := k) σ := by
@@ -123,7 +122,7 @@ theorem exists_isPullback_boundaryIdeal_splitNode (hΦ : Φ.IsRegular) (σ : Φ.
   let q : Spec (.of (NodeAlgebra k 0)) ⟶ affineChart k Φ.lattice σ.val :=
     Spec.map (CommRingCat.ofHom a.toRingHom)
   let j := Φ.affineChartι k σ
-  let D := Φ.toricBoundaryIdeal k ⟨σ⟩
+  let D := Φ.boundaryIdealSheaf k
   have : IsClosedImmersion q :=
     IsClosedImmersion.spec_of_surjective _ ((NodeAlgebra.mk_surjective 0).comp e.surjective)
   have hker : D.comap j = q.ker := comap_boundaryIdeal_eq_ker_nodeChart k hΦ σ r e hr
@@ -154,10 +153,10 @@ theorem exists_isPullback_boundaryIdeal_splitNode (hΦ : Φ.IsRegular) (σ : Φ.
 node of the reduced toric boundary. This holds for noncomplete fans as well. -/
 theorem isNodeOfReducedBoundary_distinguishedSection (hΦ : Φ.IsRegular) (σ : Φ.cones)
     (hN : Module.finrank ℤ N = 2) (hc : Nat.card (ToricRay σ.val) = 2) :
-    (Φ.toricBoundaryIdeal k ⟨σ⟩).IsNodeOfReducedBoundary (Φ.finiteFanSchemeToSpec k)
+    (Φ.boundaryIdealSheaf k).IsNodeOfReducedBoundary (Φ.finiteFanSchemeToSpec k)
       (Φ.distinguishedSection (R := k) σ (IsLocalRing.closedPoint k)) := by
   obtain ⟨q, b, hpb, hbase, ho⟩ := Φ.exists_isPullback_boundaryIdeal_splitNode k hΦ σ hN hc
-  let D := Φ.toricBoundaryIdeal k ⟨σ⟩
+  let D := Φ.boundaryIdealSheaf k
   let x := Spec.map (CommRingCat.ofHom (NodeAlgebra.origin k).toRingHom)
     (IsLocalRing.closedPoint k)
   have : IsOpenImmersion b := MorphismProperty.of_isPullback (P := @IsOpenImmersion)
@@ -179,7 +178,7 @@ boundary belongs to a ray chart. -/
 theorem exists_rayChart_of_not_isNodeOfReducedBoundary
     (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (hdim : Module.finrank ℤ N = 2)
     {x : (Φ.finiteFanScheme k)}
-    (hn : ¬ (Φ.toricBoundaryIdeal k hc.nonempty_cones).IsNodeOfReducedBoundary
+    (hn : ¬ (Φ.boundaryIdealSheaf k).IsNodeOfReducedBoundary
       (Φ.finiteFanSchemeToSpec k) x) :
     ∃ ρ : Φ.Ray, x ∈ Set.range (Φ.affineChartι k ρ.toCone) := by
   obtain ⟨σ, hσ, y, rfl⟩ := Φ.exists_twoRayChart_apply_eq k hΦ hc hdim x
@@ -198,9 +197,7 @@ theorem exists_rayChart_of_not_isNodeOfReducedBoundary
   obtain ⟨r, hrt, -⟩ := (Nat.card_eq_two_iff' t).mp hσ
   exact ⟨Ray.ofToricRay Φ σ r, Φ.mem_range_rayChart_of_not_mem_otherRayIdeal k σ hΦ hσ hrt y ht⟩
 
-variable [Nonempty Φ.cones]
-
-local notation "D" => Φ.toricBoundaryIdeal k inferInstance
+local notation "D" => Φ.boundaryIdealSheaf k
 local notation "boundaryMap" => subschemeι D ≫ (Φ.finiteFanSchemeToSpec k)
 
 /-- The reduced boundary of a complete regular surface fan is nodal over the coefficient field. -/

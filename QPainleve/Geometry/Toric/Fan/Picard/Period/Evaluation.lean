@@ -49,12 +49,12 @@ local notation "π" t:arg => toBase (WithBoundary.toTower (Sigma.snd (M t)))
 local notation "ι" t:arg => WithBoundary.boundaryι (Sigma.snd (M t))
 local notation "mark" t:arg => internalBlowupPicardMarking K b s (center t) hΦ
 local notation "prime" t:arg => internalBlowupBoundaryPrimeEquiv K hΦ b s (center t)
-local notation "Dtor" => Scheme.IdealSheafData.subscheme (Φ.toricBoundaryIdeal K h₀)
+local notation "Dtor" => Scheme.IdealSheafData.subscheme (Φ.boundaryIdealSheaf K)
 
 local notation "base" => (Φ.finiteFanSchemeToSpec K)
 local notation "rankTwo" => (Eq.trans (Module.finrank_eq_card_basis b) (Fintype.card_fin 2))
 local notation "smoothBase" => cast (congrArg (fun n ↦ SmoothOfRelativeDimension n base) rankTwo)
-    (Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ)
+    (hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K)
 
 variable {X Y W Z : Scheme} [X.Over (Spec (.of K))] [Y.Over (Spec (.of K))]
   [IsIntegral X] [IsIntegral Y]
@@ -64,7 +64,7 @@ variable {X Y W Z : Scheme} [X.Over (Spec (.of K))] [Y.Over (Spec (.of K))]
   [LinearMap.IsPerfPair (Chow.intersectionBilinForm K Y)]
   {D : X.IdealSheafData} {E : Y.IdealSheafData}
   [PrestableFamily (D.subscheme ↘ Spec (.of K))] [PrestableFamily (E.subscheme ↘ Spec (.of K))]
-  [PrestableFamily ((Φ.toricBoundaryIdeal K h₀).subscheme ↘ Spec (.of K))]
+  [PrestableFamily ((Φ.boundaryIdealSheaf K).subscheme ↘ Spec (.of K))]
   {l l' : ℕ} {P : BlowupTower X l W} {Q : BlowupTower Y l' Z}
   (hP : IsNodalBoundaryTower D (X ↘ Spec (.of K)) (𝟙 X) P)
   (hQ : IsNodalBoundaryTower E (Y ↘ Spec (.of K)) (𝟙 Y) Q)
@@ -77,7 +77,7 @@ local notation "q" => (Iso.inv e' ≫ toBase Q)
 variable {n m : ℕ} [NeZero n] [NeZero m] {α β γ : Type*}
   {a : α → (D.subscheme ↘ Spec (.of K)).smoothLocus}
   {a' : β → (E.subscheme ↘ Spec (.of K)).smoothLocus}
-  {t : γ → ((Φ.toricBoundaryIdeal K h₀).subscheme ↘ Spec (.of K)).smoothLocus}
+  {t : γ → ((Φ.boundaryIdealSheaf K).subscheme ↘ Spec (.of K)).smoothLocus}
   (A : NodalCycleNumbering a n) (B : NodalCycleNumbering a' n) (C : NodalCycleNumbering t m)
 
 /-- A pair isomorphism with matching Picard coordinates intertwines the X evaluations if
@@ -91,10 +91,10 @@ theorem comp_contractedXEvaluation_eq_of_matching_markings
     (hE : ((E.comap Q.toBase).comap e'.inv).support = (ι d).ker.support)
     (u : ZMod m ≃ Φ.Ray)
     (hvertices : ∀ j, (Dtor).dualGraphVertexEquiv t (C.vertex j) =
-      Φ.boundaryNormalizationComponentEquiv K hΦ (u j))
+      Φ.boundaryNormalizationComponentEquiv K (u j))
     (hdet : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1)
     (hnodes : ∀ j, ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ ∧
-      (Φ.toricBoundaryIdeal K h₀).subschemeι ((Dtor).dualGraphEdgeEquiv t (C.edge j)).val =
+      (Φ.boundaryIdealSheaf K).subschemeι ((Dtor).dualGraphEdgeEquiv t (C.edge j)).val =
         (Φ.distinguishedSection (R := K) σ) (IsLocalRing.closedPoint K))
     (hCartierD : D.IsEffectiveCartier) (hCartierE : E.IsEffectiveCartier)
     (gD : ∀ v : irreducibleComponents (D.subscheme.singularLocus K).blowup,

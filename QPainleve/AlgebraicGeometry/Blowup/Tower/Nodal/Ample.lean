@@ -53,7 +53,7 @@ open QPainleve
 local notation "S(" k ")" => Spec (CommRingCat.of k)
 local notation "g(" k ", " X ")" => (X ↘ S(k))
 local notation "V(" X ")" => (ℝ ⊗[ℤ] Additive (LineBundleClass X))
-local notation "K(" k ", " X ")" => mk (canonicalBundle k X 2)
+local notation "K(" k ", " X ")" => mk (Scheme.canonicalBundle k X 2)
 local notation "B(" k ", " X ")" => Chow.intersectionBilinForm k X
 local notation "P(" D ", " p ")" => Additive.ofMul (primeDivisorClass
   (Scheme.IdealSheafData.boundaryPrimeEmbedding D p))
@@ -101,8 +101,8 @@ theorem image_nefCone_eq_and_isAmple_iff_picardIsometryCongr_of_nodal
     let : IsNoetherian Z := isNoetherian_of_finiteType (g(k, Z))
     let : Y.Over S(k) := ⟨T.toBase ≫ g(k, X)⟩
     let : W.Over S(k) := ⟨U.toBase ≫ g(k, Z)⟩
-    let : Y.IsProjectiveOver k := T.isProjectiveOver k
-    let : W.IsProjectiveOver k := U.isProjectiveOver k
+    let : Y.IsProjectiveOver k := T.isProjectiveOver k (h := ⟨rfl⟩)
+    let : W.IsProjectiveOver k := U.isProjectiveOver k (h := ⟨rfl⟩)
     let : IsIntegral Y := hT.isClosedPointTower.isIntegral (g(k, X))
     let : IsIntegral W := hU.isClosedPointTower.isIntegral (g(k, Z))
     let : SmoothOfRelativeDimension 2 (g(k, Y)) :=
@@ -209,8 +209,8 @@ theorem image_nefCone_eq_and_isAmple_iff_picardIsometryCongr_of_matching_nodes
     let hU : IsClosedPointTower Z T(q) := .snoc .nil q hq rfl
     let : Y(p).Over S(k) := ⟨(T(p)).toBase ≫ g(k, X)⟩
     let : Y(q).Over S(k) := ⟨(T(q)).toBase ≫ g(k, Z)⟩
-    let : Y(p).IsProjectiveOver k := (T(p)).isProjectiveOver k
-    let : Y(q).IsProjectiveOver k := (T(q)).isProjectiveOver k
+    let : Y(p).IsProjectiveOver k := (T(p)).isProjectiveOver k (h := ⟨rfl⟩)
+    let : Y(q).IsProjectiveOver k := (T(q)).isProjectiveOver k (h := ⟨rfl⟩)
     let : IsIntegral Y(p) := hT.isIntegral (g(k, X))
     let : IsIntegral Y(q) := hU.isIntegral (g(k, Z))
     let : SmoothOfRelativeDimension 2 (g(k, Y(p))) := hT.smoothOfRelativeDimension (g(k, X))

@@ -28,7 +28,7 @@ proof of Theorem 1.8](https://arxiv.org/html/1211.6367v5#S2).
 public section
 
 open AlgebraicGeometry CategoryTheory TauCeti.AlgebraicGeometry.BlowupTower
-open QPainleve (canonicalBundle BlowupTower)
+open QPainleve (BlowupTower)
 open TauCeti.AlgebraicGeometry LineBundleClass Scheme.IdealSheafData
 open scoped TensorProduct
 
@@ -46,7 +46,7 @@ variable (k : Type u) [Field k] [IsAlgClosed k] {N : Type u} {V : Type*}
 local notation "S" => Spec (CommRingCat.of k)
 local notation "Pic(" X ")" => Additive (LineBundleClass X)
 local notation "V(" X ")" => (ℝ ⊗[ℤ] Pic(X))
-local notation "K(" X ")" => LineBundleClass.mk (canonicalBundle k X 2)
+local notation "K(" X ")" => LineBundleClass.mk (Scheme.canonicalBundle k X 2)
 local notation "B(" X ")" => Chow.intersectionBilinForm k X
 local notation "primeClass(" D "," p ")" =>
   Additive.ofMul (primeDivisorClass (boundaryPrimeEmbedding D p))
@@ -121,7 +121,7 @@ theorem exists_transported_toric_contraction_of_nefCone_isometry
     isNoetherian_of_finiteType ((Φ.finiteFanScheme k) ↘ S)
   let : SmoothOfRelativeDimension 2 ((Φ.finiteFanScheme k) ↘ S) := by
     rw [finiteFanScheme_over k]
-    exact rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k hΦ
+    exact rankTwo ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k
   have hcomplex : D.boundaryComplexity = n := calc
     _ = (D.comap a.inv).boundaryComplexity := (boundaryComplexity_comap_iso a.symm D).symm
     _ = (ι).ker.boundaryComplexity := boundaryComplexity_eq_of_support_eq hbound
@@ -130,7 +130,7 @@ theorem exists_transported_toric_contraction_of_nefCone_isometry
   revert a ha hbound
   rw [internalBlowupTower_eq_alongBoundary]
   intro a ha hbound
-  let Btor := Φ.toricBoundaryIdeal k ‹Nonempty Φ.cones›
+  let Btor := Φ.boundaryIdealSheaf k
   let J (j : Fin n) := (s j).internalCenter k b (c j)
   have hJ (j : Fin n) : ∃ p : Btor.subscheme, IsClosed ({p} : Set Btor.subscheme) ∧
       (J j).val = (Btor.subscheme.fromSpecResidueField p).ker := by

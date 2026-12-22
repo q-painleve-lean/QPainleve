@@ -190,7 +190,7 @@ theorem exists_sarkisovPath_of_twoRayStarSubdivisions {Φ Ψ F : Fan i}
     [SmoothOfRelativeDimension 2 (W ↘ Spec (.of k))]
     {D : W.IdealSheafData} (a : W ⟶ X[F]) [a.IsOver (Spec (.of k))] [IsDominant a]
     (hpole : letI : Smooth (W ↘ S) := SmoothOfRelativeDimension.smooth 2 _
-      (Φ.toricBoundaryIdeal k hc.nonempty_cones).comap (a ≫ s.toFanHom.finiteFanSchemeHom k) =
+      (Φ.boundaryIdealSheaf k).comap (a ≫ s.toFanHom.finiteFanSchemeHom k) =
         D * ramificationIdealSheaf k (a ≫ s.toFanHom.finiteFanSchemeHom k)) :
     ∃ (A B : LogarithmicProjection k i D) (path : SarkisovPath A B),
       A.fan = Φ ∧ A.hom ≍ a ≫ s.toFanHom.finiteFanSchemeHom k ∧

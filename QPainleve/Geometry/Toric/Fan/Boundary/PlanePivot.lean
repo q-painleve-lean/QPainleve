@@ -59,11 +59,11 @@ theorem exists_first_max_base_order_on_ray (ρ : Φ.Ray) {Y : Scheme} {n : ℕ}
     let : Nonempty Φ.cones := hc.nonempty_cones
     let : SmoothOfRelativeDimension 2 f :=
       (Φ.finiteFanScheme_over k).symm ▸
-        (rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k hΦ)
+        (rankTwo ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k)
     let : IsNoetherian X := by
       let : Smooth f := SmoothOfRelativeDimension.smooth 2 f
       exact isNoetherian_of_finiteType f
-    let C := Φ.rayDivisorIdeal k hΦ ρ
+    let C := Φ.rayIdealSheaf k ρ
     let v := (T.picardMarking hT f).symm (Additive.ofMul (pullback g H))
     (∃ j, hT.strictTransformCoefficients C j ≠ 0 ∧ 0 < -v.2 j) →
     ∃ a : Fin n, hT.strictTransformCoefficients C a ≠ 0 ∧ 0 < -v.2 a ∧
@@ -79,7 +79,7 @@ theorem exists_first_max_base_order_on_ray (ρ : Φ.Ray) {Y : Scheme} {n : ℕ}
   let := hNoetherian
   let : (X).IsProjectiveOver k := Φ.isProjectiveOver_finiteFanScheme_of_isComplete k hΦ hc b
   obtain ⟨a, ha, hpos, hmax, hleast, hfirst, hmem⟩ :=
-    hT.exists_first_max_base_order_on_strict_transform (Φ.isEffectiveCartier_rayDivisorIdeal k hΦ ρ)
+    hT.exists_first_max_base_order_on_strict_transform (Φ.isEffectiveCartier_rayIdealSheaf k hΦ ρ)
       g hg hne
   refine ⟨a, ha, hpos, hmax, hleast, hfirst, ?_⟩
   rcases (Φ.mem_support_rayBoundaryIdeal_iff k b hΦ hc ρ (hT.isClosed_baseCenter a)).mp hmem with

@@ -10,7 +10,7 @@ public import QPainleve.Geometry.Toric.Fan.Ruling.Quadric
 
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Basic
 import QPainleve.Geometry.Toric.Fan.Boundary.Intersection
-import QPainleve.Geometry.Toric.Fan.Boundary.Node
+import QPainleve.Geometry.Toric.BaseChange.Boundary.Node.Basic
 import QPainleve.Geometry.Toric.Fan.Picard.Ruling
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 import TauCeti.AlgebraicGeometry.IdealSheaf.Product
@@ -52,8 +52,9 @@ local notation "S" => Spec (CommRingCat.of K)
 local notation "m" => LinearMap.toAddMonoidHom (b.coord 1)
 local notation "signCondition" => nonneg_or_nonpos_hirzebruch_ruling_character b e r hr
 local notation "q" => Φ.characterRuling K m signCondition
-local notation "I[" j "]" => Φ.rayDivisorIdeal K hΦ (r j)
+local notation "I[" j "]" => Φ.rayIdealSheaf K (r j)
 
+include hΦ in
 omit [IsAlgClosed K] in
 /-- The scheme-theoretic fibers at the two coordinate points of a Hirzebruch
 ruling are the reduced ray divisors indexed by 1 and 3, respectively. -/
@@ -65,23 +66,23 @@ theorem rayBoundaryIdeal_hirzebruch_eq_coordinateFiber (k : Fin 2) :
     (Spec.map_id (CommRingCat.of K))
   let hF := Φ.isEffectiveCartier_characterRuling_fiber K m signCondition
     (hirzebruch_ruling_character_ne_zero b) p[k] hP
-  let hR := Φ.isEffectiveCartier_rayDivisorIdeal K hΦ (r j)
-  have := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := K) hΦ
+  let hR := Φ.isEffectiveCartier_rayIdealSheaf K hΦ (r j)
+  have := hΦ.uniqueFactorizationMonoid_stalk K
   apply (hR.toCartierDivisor_eq_iff hF).mp
   apply toWeilDivisor_injective
   rw [Φ.toWeilDivisor_characterRuling_coordinateFiber K m signCondition
-    (hirzebruch_ruling_character_ne_zero b) k hΦ,
+    (hirzebruch_ruling_character_ne_zero b) k,
     hirzebruch_ruling_coordinateFiber_coefficients b e r hr k]
   -- A prime ray ideal is the reduced closure of its generic point.
   have hRW : hR.toCartierDivisor.toWeilDivisor = WeilDivisor.ofPoint
-      (Φ.rayBoundaryChartPoint (R := K) hΦ (r j)) := by
-    simpa only [hR, rayDivisorIdeal_def K] using
+      (Φ.rayGenericPoint K (r j)) := by
+    simpa only [hR, rayIdealSheaf_eq_vanishingIdeal_rayGenericPoint _ K] using
       toWeilDivisor_toCartierDivisor_vanishingIdeal_closure_singleton
-        (Φ.rayBoundaryChartPoint (R := K) hΦ (r j))
+        (Φ.rayGenericPoint K (r j))
   rw [hRW]
   apply WeilDivisor.ext
   intro x
-  by_cases hx : x ∈ Set.range (Φ.rayBoundaryChartPoint (R := K) hΦ)
+  by_cases hx : x ∈ Set.range (Φ.rayGenericPoint K)
   · obtain ⟨ρ, rfl⟩ := hx
     rw [Φ.coeff_rayChartDivisorToWeilDivisor K]
     by_cases hρ : ρ = r j
@@ -89,11 +90,12 @@ theorem rayBoundaryIdeal_hirzebruch_eq_coordinateFiber (k : Fin 2) :
       simp [j]
     · change _ = (Pi.single (r j) 1 : Φ.Ray → ℤ) ρ
       rw [WeilDivisor.coeff_ofPoint_of_ne
-          (fun h ↦ hρ (Φ.rayBoundaryChartPoint_injective (R := K) hΦ h)),
+          (fun h ↦ hρ (Fan.rayGenericPoint_injective K h)),
         Pi.single_eq_of_ne hρ]
-  · rw [Φ.coeff_rayChartDivisorToWeilDivisor_of_notMem_range K hΦ _ hx,
+  · rw [Φ.coeff_rayChartDivisorToWeilDivisor_of_notMem_range K _ hx,
       WeilDivisor.coeff_ofPoint_of_ne (fun h ↦ hx ⟨r j, h.symm⟩)]
 
+include hΦ in
 omit [IsAlgClosed K] in
 /-- A point lies on an invariant fiber exactly when its ruling value is the
 corresponding coordinate point of the projective line. -/
@@ -102,6 +104,7 @@ theorem mem_support_rayBoundaryIdeal_hirzebruch_coordinateFiber_iff (k : Fin 2) 
   rw [rayBoundaryIdeal_hirzebruch_eq_coordinateFiber K b e hΦ r hr k]
   exact projectiveLine.mem_support_comap_ker_polynomialPoint_iff K q x k 0
 
+include hΦ in
 omit [IsAlgClosed K] in
 private theorem isIso_hirzebruch_ruling_invariant_section (hc : Φ.IsComplete) (k : Fin 2) :
     IsIso (I[(![0, 2] : Fin 2 → Fin 4) k].subschemeι ≫ q) := by
@@ -111,13 +114,14 @@ private theorem isIso_hirzebruch_ruling_invariant_section (hc : Φ.IsComplete) (
   have hdim : finrank ℤ N = 2 := (finrank_eq_card_basis b).trans (Fintype.card_fin 2)
   let : SmoothOfRelativeDimension 2 (X ↘ S) := by
     rw [finiteFanScheme_over K]
-    exact hdim ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ
-  rw [rayDivisorIdeal_def K]
+    exact hdim ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K
+  rw [rayIdealSheaf_eq_vanishingIdeal_rayGenericPoint _ K]
   apply isIso_hirzebruch_ruling_prime_of_degree_one K b e hΦ hc r hr
   fin_cases k
   · exact (hirzebruch_section_coordinates K b e hΦ r hr).2
   · exact (hirzebruch_opposite_section_coordinates K b e hΦ r hr).2
 
+include hΦ in
 omit [IsAlgClosed K] in
 /-- The toric boundary of a complete regular Hirzebruch fan consists of two
 disjoint invariant sections and the two coordinate fibers, with equality of ideal sheaves. -/
@@ -126,7 +130,7 @@ theorem exists_hirzebruch_toric_boundary_sections_and_fibers (hc : Φ.IsComplete
       (∀ k, s k ≫ q = 𝟙 _) ∧
       (∀ k, (s k).ker = I[(![0, 2] : Fin 2 → Fin 4) k]) ∧
       Disjoint (s 0).ker.support (s 1).ker.support ∧
-      Φ.toricBoundaryIdeal K inferInstance =
+      Φ.boundaryIdealSheaf K =
         (s 0).ker * (s 1).ker * (p[0].ker.comap q) * (p[1].ker.comap q) := by
   classical
   let ι (k : Fin 2) := (I[(![0, 2] : Fin 2 → Fin 4) k]).subschemeι
@@ -137,14 +141,14 @@ theorem exists_hirzebruch_toric_boundary_sections_and_fibers (hc : Φ.IsComplete
   refine ⟨s, fun k ↦ by simp [s], hs, ?_, ?_⟩
   · rw [hs 0, hs 1, ← sup_eq_top_iff_disjoint_support]
     change I[0] ⊔ I[2] = ⊤
-    apply Φ.sup_rayBoundaryIdeal_eq_top K hΦ
+    apply Φ.sup_rayIdealSheaf_eq_top K
     rintro ⟨σ, h₀, h₂⟩
     have hpos : i (b 0) ∈ σ.val := by simpa [congrFun hr 0] using h₀ (r 0).primitiveGenerator_mem
     have hneg : -i (b 0) ∈ σ.val := by simpa [congrFun hr 2] using h₂ (r 2).primitiveGenerator_mem
     exact (Φ.isToricCone σ.property).salient _ hpos
       (fun hz ↦ b.ne_zero 0 (Φ.lattice.injective (hz.trans (map_zero i).symm))) hneg
   · let := Fintype.ofFinite Φ.Ray
-    rw [Φ.toricBoundaryIdeal_eq_prod_rayDivisorIdeal K hΦ,
+    rw [hΦ.boundaryIdealSheaf_eq_prod K,
       ← r.prod_comp, Fin.prod_univ_four, hs 0, hs 1,
       ← rayBoundaryIdeal_hirzebruch_eq_coordinateFiber K b e hΦ r hr 0,
       ← rayBoundaryIdeal_hirzebruch_eq_coordinateFiber K b e hΦ r hr 1]
@@ -172,7 +176,7 @@ include hΦ hr in
 /-- The toric boundary ideal on the quadric is the product of the two coordinate
 fiber ideals in each of its two rulings. -/
 theorem boundaryIdeal_eq_four_coordinate_fibers :
-    Φ.toricBoundaryIdeal K inferInstance =
+    Φ.boundaryIdealSheaf K =
       (p[0].ker.comap q₀) * (p[1].ker.comap q₀) *
         (p[0].ker.comap q₁) * (p[1].ker.comap q₁) := by
   let := Fintype.ofFinite Φ.Ray
@@ -183,7 +187,7 @@ theorem boundaryIdeal_eq_four_coordinate_fibers :
   have hr₂ : r' (![1, 3] (1 : Fin 2)) = r 2 := congrArg r (by decide)
   rw [hr₀] at h₀
   rw [hr₂] at h₂
-  rw [Φ.toricBoundaryIdeal_eq_prod_rayDivisorIdeal K hΦ,
+  rw [hΦ.boundaryIdealSheaf_eq_prod K,
     ← r.prod_comp, Fin.prod_univ_four, ← h₀, ← h₂,
     ← rayBoundaryIdeal_hirzebruch_eq_coordinateFiber K b 0 hΦ r hr 0,
     ← rayBoundaryIdeal_hirzebruch_eq_coordinateFiber K b 0 hΦ r hr 1]

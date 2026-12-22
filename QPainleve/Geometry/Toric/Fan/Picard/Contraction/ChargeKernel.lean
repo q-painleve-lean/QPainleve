@@ -79,8 +79,8 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "Z" => (Φ.finiteFanScheme k₀)
 local notation "d₂" => Eq.trans (Module.finrank_eq_card_basis b) (Fintype.card_fin 2)
-local notation "J" => (fun j ↦ Ray.internalCenter k₀ (h₀ := h₀) b (s j) (c j))
-local notation "hJ" => (fun j ↦ Ray.internalCenter_val k₀ (h₀ := h₀) b (s j) (c j))
+local notation "J" => (fun j ↦ Ray.internalCenter k₀ b (s j) (c j))
+local notation "hJ" => (fun j ↦ Ray.internalCenter_val k₀ b (s j) (c j))
 local notation "m" => (fun j ↦ LinearMap.toAddMonoidHom
   (Basis.detDualEquiv b (Ray.primitiveGenerator (s j))))
 local notation "hm" => (fun j ↦ Basis.detDualEquiv_self b (Ray.primitiveGenerator (s j)))
@@ -88,7 +88,7 @@ local notation "hprim" => (fun j ↦ Ray.surjective_detCharacter (s j) b)
 local notation "smoothZ" =>
   Eq.mpr (congrArg (SmoothOfRelativeDimension 2) (Fan.finiteFanScheme_over k₀ Φ))
     (Eq.mp (congrArg (fun d ↦ SmoothOfRelativeDimension d (Φ.finiteFanSchemeToSpec k₀)) d₂)
-      (Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ))
+      (hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀))
 local notation "F" => LinearMap.BilinForm.prod (@intersectionBilinForm k₀ _ Z _ _ _ smoothZ)
   (-(dotProductBilin ℤ ℤ : BilinForm ℤ (Fin n → ℤ)))
 
@@ -103,12 +103,12 @@ local notation "KX" => BilinForm.orthogonal (intersectionBilinForm k₀ X)
     (LocallyOfFiniteType.isLocallyNoetherian (X ↘ S)) inferInstance
     (Scheme.Hom.uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two (X ↘ S))
     (TopologicalSpace.Closeds.compl (Scheme.IdealSheafData.support D)))
-local notation "Model" => (Σ W, WithBoundary (subschemeι (Fan.toricBoundaryIdeal k₀ Φ h₀)) n W)
+local notation "Model" => (Σ W, WithBoundary (subschemeι (Fan.boundaryIdealSheaf Φ k₀)) n W)
 local notation "U" A:arg => WithBoundary.toTower (Sigma.snd A)
 
 include hT in
 private theorem exists_chargeEquiv_of_internalModel
-    (A : Model) (hA : A = alongBoundary (Φ.toricBoundaryIdeal k₀ h₀).subschemeι J)
+    (A : Model) (hA : A = alongBoundary (Φ.boundaryIdealSheaf k₀).subschemeι J)
     (u : A.1 ≅ Y)
     (hu : u.hom ≫ T.toBase ≫ (X ↘ S) = (U A).toBase ≫ (Φ.finiteFanSchemeToSpec k₀))
     (hD : (D.comap (u.hom ≫ T.toBase)).support = A.2.boundaryι.ker.support) :

@@ -139,7 +139,7 @@ theorem exists_isEffectiveCartier_exceptionalClass {k : Type u} [Field k]
   | @snoc m W U I hU p hp hI ih =>
     refine Fin.lastCases ?_ (fun l ↦ ?_) j
     · refine ⟨_, I.isEffectiveCartier_comap_blowupToBase,
-        (exceptionalClass_snoc_last U I).symm, fun D hD ↦ ?_⟩
+        ((exceptionalClass_snoc_last U I).trans I.blowupExceptionalClass_def).symm, fun D hD ↦ ?_⟩
       rw [baseCenter_snoc_last, lastCenter_eq _ p hp hI] at hD
       have hmem : p ∈ (D.comap U.toBase).support := by
         rw [← SetLike.mem_coe, support_comap, Closeds.coe_preimage, Set.mem_preimage]
@@ -153,8 +153,7 @@ theorem exists_isEffectiveCartier_exceptionalClass {k : Type u} [Field k]
       have : SmoothOfRelativeDimension 2 g := hU.smoothOfRelativeDimension f
       have : IsIntegral W := hU.isIntegral f
       have : IsNoetherian W := U.isNoetherian
-      have hE := (IsClosedPointTower.nil.snoc p hp hI).isEffectiveCartier_totalTransform
-        (g.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero) hD
+      have hE := (BlowupTower.nil.snoc I).isEffectiveCartier_comap_toBase hD
       rw [toBase_snoc, toBase_nil, Category.comp_id] at hE
       refine ⟨_, hE, ?_, fun J hJ ↦ ?_⟩
       · rw [exceptionalClass_snoc_castSucc, ← hclass, LineBundleClass.pullback_inv,

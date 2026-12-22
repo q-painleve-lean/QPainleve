@@ -246,38 +246,35 @@ theorem toMul_weilToLineBundleClassHom_pointBlowupTransform (D : S) :
 section Intersection
 
 variable (k : Type u) [Field k] [IsAlgClosed k] [X.Over (Spec (.of k))]
-  [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]
+  [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))] [X.IsProjectiveOver k]
 
 /-- The self-intersection of each transformed member drops by the square of the common
 base-point multiplicity. -/
 theorem classIntersectionNumber_pointBlowupTransform (D : S) :
     let _ : (P).blowup.Over (Spec (.of k)) := ⟨π ≫ X ↘ Spec (.of k)⟩
-    (P).blowup.IsProjectiveOver k →
-      let a := (Scheme.CartierDivisor.weilToLineBundleClassHom X D.val).toMul
-      let b := (Scheme.CartierDivisor.weilToLineBundleClassHom (P).blowup
-        (pointBlowupTransform p hS hne hp hdim D)).toMul
-      Chow.classIntersectionNumber k (P).blowup b b =
-        Chow.classIntersectionNumber k X a a - (m : ℤ) ^ 2 := by
+    let a := (Scheme.CartierDivisor.weilToLineBundleClassHom X D.val).toMul
+    let b := (Scheme.CartierDivisor.weilToLineBundleClassHom (P).blowup
+      (pointBlowupTransform p hS hne hp hdim D)).toMul
+    Chow.classIntersectionNumber k (P).blowup b b =
+      Chow.classIntersectionNumber k X a a - (m : ℤ) ^ 2 := by
   dsimp only
-  intro hproj
   rw [toMul_weilToLineBundleClassHom_pointBlowupTransform]
   let a := (Scheme.CartierDivisor.weilToLineBundleClassHom X D.val).toMul
-  simpa only [zpow_neg, zpow_natCast, inv_pow, inv_inv, neg_mul, mul_neg, neg_neg, pow_two]
-    using Chow.classIntersectionNumber_pointBlowup_of_projective_blowup p k hp a a
-      (-(m : ℤ)) (-(m : ℤ)) hproj
+  simpa only [blowupExceptionalClass_def, zpow_neg, zpow_natCast, inv_pow, inv_inv, neg_mul,
+    mul_neg, neg_neg, pow_two]
+    using Chow.classIntersectionNumber_pointBlowup_of_isAlgClosed p k hp a a
+      (-(m : ℤ)) (-(m : ℤ))
 
 /-- At a base point the transformed system has strictly smaller self-intersection. -/
 theorem classIntersectionNumber_pointBlowupTransform_lt (D : S)
     (hbase : p ∈ (baseIdeal S hS).support) :
     let _ : (P).blowup.Over (Spec (.of k)) := ⟨π ≫ X ↘ Spec (.of k)⟩
-    (P).blowup.IsProjectiveOver k →
-      let a := (Scheme.CartierDivisor.weilToLineBundleClassHom X D.val).toMul
-      let b := (Scheme.CartierDivisor.weilToLineBundleClassHom (P).blowup
-        (pointBlowupTransform p hS hne hp hdim D)).toMul
-      Chow.classIntersectionNumber k (P).blowup b b < Chow.classIntersectionNumber k X a a := by
+    let a := (Scheme.CartierDivisor.weilToLineBundleClassHom X D.val).toMul
+    let b := (Scheme.CartierDivisor.weilToLineBundleClassHom (P).blowup
+      (pointBlowupTransform p hS hne hp hdim D)).toMul
+    Chow.classIntersectionNumber k (P).blowup b b < Chow.classIntersectionNumber k X a a := by
   dsimp only
-  intro hproj
-  rw [classIntersectionNumber_pointBlowupTransform p hS hne hp hdim k D hproj]
+  rw [classIntersectionNumber_pointBlowupTransform p hS hne hp hdim k D]
   have hm : (0 : ℤ) < m := by
     have h := (one_le_stalkOrder_iff (baseIdeal S hS) p).mpr hbase
     rw [stalkOrder_baseIdeal_eq_natCast p hS hne] at h

@@ -54,7 +54,7 @@ section CommRing
 variable [CommRing k]
 
 private theorem coeff_zero_of_mem_irrelevant {x : A} (hx : x ∈ P) : x.coeff 0 = 0 := by
-  let l := (Finsupp.lapply (R := k) (M := k) (0 : M)).comp (coeffLinearEquiv k).toLinearMap
+  let l := (FunLike.evalLinearMap k (M →₀ k) (0 : M)).comp (coeffLinearEquiv k).toLinearMap
   have hle : (P).toAddSubmonoid ≤ l.ker.toAddSubmonoid := by
     apply (HomogeneousIdeal.toAddSubmonoid_irrelevant_le _).mpr
     intro j hj y hy
@@ -96,7 +96,8 @@ theorem linearIndependent_toCotangent_single :
   have hsum : (∑ j ∈ s, g j • v j : P) ∈ LinearMap.ker (P).toCotangent := by
     rw [LinearMap.mem_ker]
     simpa only [map_sum, LinearMap.map_smul_of_tower] using hg
-  let l : A →ₗ[k] k := (Finsupp.lapply m.val).comp (coeffLinearEquiv k).toLinearMap
+  let l : A →ₗ[k] k :=
+    (FunLike.evalLinearMap k (M →₀ k) m.val).comp (coeffLinearEquiv k).toLinearMap
   have h : l (∑ j ∈ s, g j • (v j : A)) = 0 := by
     have h' : l ((∑ j ∈ s, g j • v j : P) : A) = 0 :=
       coeff_eq_zero_of_mem_irrelevant_sq d hd m.property ((P).mem_toCotangent_ker.mp hsum)

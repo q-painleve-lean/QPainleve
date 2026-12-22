@@ -62,7 +62,7 @@ private theorem pivotCharacter_ne_zero : χ(u p) ≠ 0 := by
   apply b.detDualEquiv.injective
   ext x
   simpa only [map_zero, LinearMap.zero_apply, LinearMap.toAddMonoidHom_coe,
-    AddMonoidHom.zero_apply] using DFunLike.congr_fun h x
+    zero_apply] using DFunLike.congr_fun h x
 
 /-- Specialization of the localized X chart at a fixed center character. The pivot binomial
 is nonzero because the pivot ray has a nonzero primitive generator. -/
@@ -211,13 +211,13 @@ private theorem comp_eval_unitX_self :
   let : Nonempty (Fan.cones Ψ) := hΨ
   have hchar : χ(-(u p)) = -χ(u p) := by
     ext x
-    simp only [LinearMap.toAddMonoidHom_coe, AddMonoidHom.neg_apply, map_neg,
+    simp only [LinearMap.toAddMonoidHom_coe, neg_apply, map_neg,
       LinearMap.neg_apply]
   simp only [val_xMutationChartUnitX, mutationChartEval_X]
   rw [mutationFanCenterRays_primitiveGenerator_self,
     centerMutation_character_apply_self, map_mul, AlgHom.commutes,
     mutationComplementPullbackAlgHom_apply, mutationComplementPullback_character, hchar]
-  simp only [AddMonoidHom.neg_apply, LinearMap.toAddMonoidHom_coe, b.detDualEquiv_self, neg_zero,
+  simp only [neg_apply, LinearMap.toAddMonoidHom_coe, b.detDualEquiv_self, neg_zero,
     zpow_zero, one_mul, Units.val_inv_eq_inv_val, map_inv₀, ofAdd_neg, map_inv, mul_inv_rev,
     mul_comm]
 
@@ -239,7 +239,7 @@ private theorem comp_eval_unitX_of_ne {j : ι} (hj : j ≠ p) :
     simp [LinearMap.add_apply, LinearMap.smul_apply, b.detDualEquiv_self]
   have hchar : χ(u j + n • u p) = χ(u j) + n • χ(u p) := by
     ext x
-    simp only [LinearMap.toAddMonoidHom_coe, AddMonoidHom.add_apply, AddMonoidHom.zsmul_apply,
+    simp only [LinearMap.toAddMonoidHom_coe, add_apply, smul_apply,
       map_add, map_zsmul, LinearMap.add_apply, LinearMap.smul_apply]
   simp only [val_xMutationChartUnitX, mutationChartEval_X]
   rw [centerMutation_character_apply_of_ne _ _ _ k hω c hj,

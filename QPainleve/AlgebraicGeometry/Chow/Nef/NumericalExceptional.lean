@@ -41,7 +41,7 @@ variable (k : Type u) [Field k] [algClosed : IsAlgClosed k]
   [rational : Scheme.IsRationalOver (X ↘ Spec (.of k))]
 
 local notation "f" => (X ↘ Spec (CommRingCat.of k))
-local notation "K" => mk (canonicalBundle k X 2)
+local notation "K" => mk (Scheme.canonicalBundle k X 2)
 local notation "B" => classIntersectionNumber k X
 local notation "cl" => Scheme.CartierDivisor.weilToLineBundleClassHom X
 

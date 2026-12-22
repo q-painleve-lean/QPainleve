@@ -117,21 +117,20 @@ private theorem exists_lift_xRationalMap_mutate_of_subdivision {Ω : Fan i} [Non
   · rw [Category.assoc, hl', hc, ← htarget, Category.assoc, IsIso.inv_hom_id_assoc]
 
 private theorem ord_mutation_of_subdivision {Ω : Fan i} (h : Ω.IsSubdivision Φ)
-    (hΦ : Φ.IsRegular) (hΩ : Ω.IsRegular) [Nonempty Φ.cones] (pivot : Ω.Ray)
+    [Nonempty Φ.cones] (pivot : Ω.Ray)
     (hopp : hull ℝ {i (-pivot.primitiveGenerator)} ∈ Ω.cones) (c : k₀ˣ) :
     let hv := pivot.isPrimitiveGenerator.ne_zero
     let hpos := pivot.hull_primitiveGenerator_mem
     let Ψ := Ω.mutationFan b hv hpos hopp
-    let hΨ := (Ω.isRegular_mutationFan_iff b hv hpos hopp).2 hΩ
     letI : Nonempty Ω.cones := ⟨pivot.toCone⟩
     letI : Nonempty Ψ.cones := ⟨((Ω.mutationFanRayEquiv b hv hpos hopp) pivot).toCone⟩
     ∃ q : K(Ψ) ≃ₐ[k₀] K(Φ),
       (∀ a, (h.toFanHom.finiteFanSchemeHom k₀).functionFieldMap (q a) =
         Ω.mutationComplementPullback b (c : k₀) hv hpos hopp a) ∧
       ∀ (ρ : Φ.Ray) (a : K(Ψ)),
-      (Φ.finiteFanScheme k₀).ord (q a) (Φ.rayBoundaryChartPoint (R := k₀) hΦ ρ).val =
+      (Φ.finiteFanScheme k₀).ord (q a) (Φ.rayGenericPoint k₀ ρ).val =
         (Ψ.finiteFanScheme k₀).ord a
-          (Ψ.rayBoundaryChartPoint (R := k₀) hΨ
+          (Ψ.rayGenericPoint k₀
             (Ω.mutationFanRayEquiv b hv hpos hopp (h.liftRay ρ))).val := by
   dsimp only
   let hv := pivot.isPrimitiveGenerator.ne_zero
@@ -158,13 +157,13 @@ private theorem ord_mutation_of_subdivision {Ω : Fan i} (h : Ω.IsSubdivision �
             (sub.functionFieldMap_algebraMap k₀ z).symm
   refine ⟨q, he, fun ρ a ↦ ?_⟩
   have hs : sub.functionFieldMap (q a) = m a := he _
-  rw [← h.ord_functionFieldMap_liftRay k₀ hΩ hΦ, hs]
-  exact Ω.ord_mutationComplementPullback_rayBoundaryPoint b c hv hpos hopp hΩ (h.liftRay ρ) a
+  rw [← h.ord_functionFieldMap_liftRay k₀, hs]
+  exact Ω.ord_mutationComplementPullback_rayBoundaryPoint b c hv hpos hopp (h.liftRay ρ) a
 
 private theorem exists_toric_boundary_valuation_transport_mutate {B : SkewExchangeMatrix ι}
     (P : ChargeSeed B N) (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (s : ι → Φ.Ray)
     (hform : P.form = b.detDualEquiv.toLinearMap) (hcharge : P.charge = rayChargeMap s) (p : ι) :
-    ∃ (Ψ : Fan i) (hΨ : Ψ.IsRegular) (hΨc : Ψ.IsComplete) (t : ι → Ψ.Ray) (f : Φ.Ray ↪ Ψ.Ray),
+    ∃ (Ψ : Fan i) (_ : Ψ.IsRegular) (hΨc : Ψ.IsComplete) (t : ι → Ψ.Ray) (f : Φ.Ray ↪ Ψ.Ray),
       (Step.chargeTarget ((Generator.mutate p).toStep B) P).charge = rayChargeMap t ∧
       (∀ ρ, rayBoundaryOrders b t (f ρ) =
         (Generator.mutate p).tropical B (rayBoundaryOrders b s ρ)) ∧
@@ -172,8 +171,8 @@ private theorem exists_toric_boundary_valuation_transport_mutate {B : SkewExchan
       letI : Nonempty Ψ.cones := hΨc.nonempty_cones
       ∃ q : χ → (K(Ψ) ≃ₐ[k₀] K(Φ)),
         (∀ (c : χ) (ρ : Φ.Ray) (a : K(Ψ)),
-          (Φ.finiteFanScheme k₀).ord (q c a) (Φ.rayBoundaryChartPoint (R := k₀) hΦ ρ).val =
-            (Ψ.finiteFanScheme k₀).ord a (Ψ.rayBoundaryChartPoint (R := k₀) hΨ (f ρ)).val) ∧
+          (Φ.finiteFanScheme k₀).ord (q c a) (Φ.rayGenericPoint k₀ ρ).val =
+            (Ψ.finiteFanScheme k₀).ord a (Ψ.rayGenericPoint k₀ (f ρ)).val) ∧
         ∀ c : χ, let F := ((Generator.mutate p).toStep B).toPath.xRationalMap k₀
           ∃ l : Spec K(Φ) ⟶ F.toPartialMap.domain,
             l ≫ F.toPartialMap.domain.ι = eval(Φ,b,s,c) ∧
@@ -211,7 +210,7 @@ private theorem exists_toric_boundary_valuation_transport_mutate {B : SkewExchan
     funext j
     simpa only [rayBoundaryOrders_apply, Basis.detDualEquiv_apply, t, hf] using congrFun h.symm j
   · have := hc.nonempty_cones
-    have h (c : χ) := ord_mutation_of_subdivision k₀ b hΩ hΦ hreg (s₀ p) hopp₀
+    have h (c : χ) := ord_mutation_of_subdivision k₀ b hΩ (s₀ p) hopp₀
       (c (ofAdd (Pi.single p 1)))
     choose q hq hval using h
     refine ⟨q, fun c ρ a ↦ by simpa only [hf, Ψ] using hval c ρ a, fun c ↦ ?_⟩
@@ -275,7 +274,7 @@ private theorem exists_toric_boundary_valuation_transport_step {B C : SkewExchan
     (P : ChargeSeed B N) (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (s : ι → Φ.Ray)
     (hform : P.form = b.detDualEquiv.toLinearMap) (hcharge : P.charge = rayChargeMap s) :
     let b' := if e.generator.inversionCount = 0 then b else swapBasis b
-    ∃ (Ψ : Fan i) (hΨ : Ψ.IsRegular) (hΨc : Ψ.IsComplete) (t : ι → Ψ.Ray) (f : Φ.Ray ↪ Ψ.Ray),
+    ∃ (Ψ : Fan i) (_ : Ψ.IsRegular) (hΨc : Ψ.IsComplete) (t : ι → Ψ.Ray) (f : Φ.Ray ↪ Ψ.Ray),
       (Step.chargeTarget e P).form = b'.detDualEquiv.toLinearMap ∧
       (Step.chargeTarget e P).charge = rayChargeMap t ∧
       (∀ ρ, rayBoundaryOrders b' t (f ρ) = Step.tropical e (rayBoundaryOrders b s ρ)) ∧
@@ -283,8 +282,8 @@ private theorem exists_toric_boundary_valuation_transport_step {B C : SkewExchan
       letI : Nonempty Ψ.cones := hΨc.nonempty_cones
       ∃ q : χ → (K(Ψ) ≃ₐ[k₀] K(Φ)),
         (∀ (c : χ) (ρ : Φ.Ray) (a : K(Ψ)),
-          (Φ.finiteFanScheme k₀).ord (q c a) (Φ.rayBoundaryChartPoint (R := k₀) hΦ ρ).val =
-            (Ψ.finiteFanScheme k₀).ord a (Ψ.rayBoundaryChartPoint (R := k₀) hΨ (f ρ)).val) ∧
+          (Φ.finiteFanScheme k₀).ord (q c a) (Φ.rayGenericPoint k₀ ρ).val =
+            (Ψ.finiteFanScheme k₀).ord a (Ψ.rayGenericPoint k₀ (f ρ)).val) ∧
         ∀ c : χ, let F := e.toPath.xRationalMap k₀
           ∃ l : Spec K(Φ) ⟶ F.toPartialMap.domain,
             l ≫ F.toPartialMap.domain.ι = eval(Φ,b,s,c) ∧
@@ -359,7 +358,7 @@ theorem exists_toric_boundary_valuation_transport {B C : SkewExchangeMatrix ι}
     (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (s : ι → Φ.Ray)
     (hform : P.form = b.detDualEquiv.toLinearMap) (hcharge : P.charge = rayChargeMap s) :
     let b' := if Even w.inversionCount then b else swapBasis b
-    ∃ (Ψ : Fan i) (hΨ : Ψ.IsRegular) (hΨc : Ψ.IsComplete) (t : ι → Ψ.Ray) (f : Φ.Ray ↪ Ψ.Ray),
+    ∃ (Ψ : Fan i) (_ : Ψ.IsRegular) (hΨc : Ψ.IsComplete) (t : ι → Ψ.Ray) (f : Φ.Ray ↪ Ψ.Ray),
       (w.chargeTarget P).form = b'.detDualEquiv.toLinearMap ∧
       (w.chargeTarget P).charge = rayChargeMap t ∧
       (∀ ρ, rayBoundaryOrders b' t (f ρ) =
@@ -368,8 +367,8 @@ theorem exists_toric_boundary_valuation_transport {B C : SkewExchangeMatrix ι}
       letI : Nonempty Ψ.cones := hΨc.nonempty_cones
       ∃ q : χ → (K(Ψ) ≃ₐ[k₀] K(Φ)),
         (∀ (c : χ) (ρ : Φ.Ray) (a : K(Ψ)),
-          (Φ.finiteFanScheme k₀).ord (q c a) (Φ.rayBoundaryChartPoint (R := k₀) hΦ ρ).val =
-            (Ψ.finiteFanScheme k₀).ord a (Ψ.rayBoundaryChartPoint (R := k₀) hΨ (f ρ)).val) ∧
+          (Φ.finiteFanScheme k₀).ord (q c a) (Φ.rayGenericPoint k₀ ρ).val =
+            (Ψ.finiteFanScheme k₀).ord a (Ψ.rayGenericPoint k₀ (f ρ)).val) ∧
         ∀ c : χ, let F := w.xRationalMap k₀
           ∃ l : Spec K(Φ) ⟶ F.toPartialMap.domain,
             l ≫ F.toPartialMap.domain.ι = eval(Φ,b,s,c) ∧

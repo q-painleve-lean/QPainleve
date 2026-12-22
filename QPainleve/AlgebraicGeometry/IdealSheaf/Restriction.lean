@@ -8,6 +8,7 @@ module
 public import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Comap
 public import TauCeti.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
+public import TauCeti.AlgebraicGeometry.SchemeTheoreticImage.FlatBaseChange
 
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import TauCeti.AlgebraicGeometry.IdealSheaf.VanishingIdeal
@@ -50,19 +51,6 @@ theorem subschemeMap_comp {X Y Z : Scheme.{u}}
           (by rw [comap_comp]; exact (comap_mono g hf).trans hg)) := by
   rw [← cancel_mono D.subschemeι]
   simp [Category.assoc]
-
-/-- Forming the scheme-theoretic image of a closed subscheme under a quasi-compact morphism
-commutes with restriction to an open of the target. -/
-theorem comap_map_of_isPullback_of_isOpenImmersion {Y W Y' W' : Scheme.{u}}
-    (D : Y.IdealSheafData) {j : Y ⟶ W} [QuasiCompact j]
-    {c : W' ⟶ W} [IsOpenImmersion c] {j' : Y' ⟶ W'} {e : Y' ⟶ Y}
-    (sq : IsPullback j' e c j) :
-    (D.map j).comap c = (D.comap e).map j' := by
-  have hs := (IsPullback.of_hasPullback e D.subschemeι).paste_horiz sq
-  unfold IdealSheafData.map
-  rw [← ker_eq_comap_of_isPullback_of_isOpenImmersion c hs,
-    ← D.comapIso_hom_fst e, Category.assoc,
-    Scheme.Hom.ker_comp_of_isIso (D.comapIso e).hom]
 
 /-- A closed immersion and its restriction to a schematically dense inverse image of an open
 have the same scheme-theoretic image in the original ambient scheme. -/

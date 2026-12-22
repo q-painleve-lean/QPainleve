@@ -10,12 +10,10 @@ public import TauCeti.AlgebraicGeometry.Curves.Node.Relative
 public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.FinitePresentation
 
 import QPainleve.AlgebraicGeometry.Blowup.Exceptional.FirstKind
-import QPainleve.AlgebraicGeometry.Blowup.Picard
 import QPainleve.AlgebraicGeometry.Morphisms.Smooth.Factorial
 import QPainleve.AlgebraicGeometry.Morphisms.Smooth.Regular
 import QPainleve.AlgebraicGeometry.Modules.Differentials.Restriction
 import QPainleve.AlgebraicGeometry.WeilDivisor.Excision
-import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Reduced
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Dimension
 import Mathlib.AlgebraicGeometry.FunctionField
 import Mathlib.AlgebraicGeometry.Noetherian
@@ -26,6 +24,7 @@ import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Stalk
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import Mathlib.AlgebraicGeometry.IdealSheaf.Subscheme
 import TauCeti.AlgebraicGeometry.IdealSheaf.GenericPoint
+import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
 import TauCeti.AlgebraicGeometry.IdealSheaf.Stalk
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.IdealSheaf.Restriction
@@ -35,6 +34,7 @@ import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
 import TauCeti.AlgebraicGeometry.IdealSheaf.Extension
 import TauCeti.AlgebraicGeometry.Morphisms.Smooth.Regular
 import TauCeti.AlgebraicGeometry.SchemeTheoreticImage.Basic
+import TauCeti.AlgebraicGeometry.SchemeTheoreticImage.FlatBaseChange
 
 /-!
 # Anticanonical boundaries under point blowdown
@@ -66,7 +66,7 @@ local notation "E" => comap I π
 local notation "strict(" D ")" => Scheme.Hom.ker (blowupMap I (subschemeι D))
 local notation "S(" k ")" => Spec (CommRingCat.of k)
 local notation "base[" k "," X "]" => (X ↘ Spec (CommRingCat.of k))
-local notation "K(" k "," Y ")" => LineBundleClass.mk (QPainleve.canonicalBundle k Y 2)
+local notation "K(" k "," Y ")" => LineBundleClass.mk (Scheme.canonicalBundle k Y 2)
 
 variable (k : Type u) [Field k] [PerfectField k] [X.Over S(k)]
   [hSmooth : SmoothOfRelativeDimension 2 (base[k,X])] [IsNoetherian X]
@@ -110,10 +110,10 @@ private theorem strictTransform_imageOff_pow {B : (I).blowup.IdealSheafData}
     infer_instance
   let C := (B.comap j).map j
   have hC : strict(imageOff(B)) = C := by
-    rw [ker_blowupMap_subschemeι_eq_map_comap, ← comap_comp, comap_map_of_isOpenImmersion]
+    rw [ker_blowupMap_subschemeι_eq_map_comap, ← comap_comp, comap_map_of_flat_of_mono]
   by_cases hE : (E).support ≤ B.support
   · refine ⟨1, le_rfl, iff_of_true rfl hE, ?_⟩
-    rw [pow_one, ← inf_ker_blowupMap_subschemeι_exceptional, hC]
+    rw [pow_one, ← ker_blowupMap_subschemeι_inf_comap_blowupToBase, hC]
     have hsup : C.support ⊔ (E).support = B.support := by
       dsimp only [C]
       rw [support_map, support_comap B j]
@@ -330,7 +330,7 @@ theorem IsEffectiveCartier.exists_comap_map_eq_mul_pow_of_pointBlowdown [IsInteg
       dsimp only [C]
       calc
         B.comap e.inv = ((B.map e.hom).comap e.hom).comap e.inv :=
-          congrArg (fun J ↦ J.comap e.inv) (B.comap_map_of_isOpenImmersion e.hom).symm
+          congrArg (fun J ↦ J.comap e.inv) (B.comap_map_of_flat_of_mono e.hom).symm
         _ = B.map e.hom := by rw [← comap_comp, Iso.inv_hom_id, comap_id]
     rw [hCmap]
   have : Smooth (base[k,X]) := SmoothOfRelativeDimension.smooth 2 _
@@ -393,7 +393,7 @@ private theorem exists_smoothPoint_and_isEffectiveCartier_comap_of_stalkOrder_eq
   let f := D.subschemeι ≫ base[k,X]
   have : LocallyOfFinitePresentation f :=
     TauCeti.locallyOfFinitePresentation_subschemeι_comp_of_isEffectiveCartier hD
-  have hqS := f.mem_smoothLocus_of_isRegularLocalRing_over_perfectField q
+  have hqS := f.mem_smoothLocus_of_isRegularLocalRing_stalk (x := q)
   refine ⟨q, hq, hqS, ?_⟩
   let V := f.smoothLocus
   let q' : V.toScheme := ⟨q, hqS⟩
@@ -408,7 +408,7 @@ private theorem exists_smoothPoint_and_isEffectiveCartier_comap_of_stalkOrder_eq
         (D.subschemeι.comap_ker_fromSpecResidueField_apply q))
   have hdim := ((smoothOfRelativeDimension_iff_ringKrullDim_stalk_eq (base[k,X]) 2).mp
     inferInstance).2 _ (hq.symm ▸ hp)
-  have hdimq := hD.ringKrullDim_stalk_add_one q
+  have hdimq := hD.ringKrullDim_stalk_subscheme_add_one q
   rw [hdim, ringKrullDim_stalk_eq_coheight] at hdimq
   have hqcodim : Order.coheight q = 1 := by
     apply WithBot.coe_injective

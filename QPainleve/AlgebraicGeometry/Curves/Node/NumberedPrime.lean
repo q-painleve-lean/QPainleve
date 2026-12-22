@@ -96,9 +96,9 @@ variable [IsLocallyNoetherian X]
 def boundaryPrimeEquiv (hD : D.IsEffectiveCartier) : ZMod n ≃ D.boundaryPrimes := by
   let f : ZMod n → D.boundaryPrimes := fun j ↦
     ⟨D.subschemeι (A.componentGenericPoint j), mem_boundaryPrimes.mpr
-      ⟨D.range_subschemeι.le ⟨_, rfl⟩, hD.coheight_subschemeι_of_coheight_eq_zero
-        (by rw [componentGenericPoint_def]; exact
-          (C).coheight_blowupComponentGeneric (A.component j))⟩⟩
+      ⟨D.range_subschemeι.le ⟨_, rfl⟩, hD.coheight_subschemeι_of_isMax
+        (Order.coheight_eq_zero.mp (by rw [componentGenericPoint_def]; exact
+          (C).coheight_blowupComponentGeneric (A.component j)))⟩⟩
   refine Equiv.ofBijective f ⟨?_, ?_⟩
   · intro a b h
     exact A.componentGenericPoint_injective
@@ -144,7 +144,7 @@ private theorem exists_ambientNode_of_mem_closure_boundaryPrimes (hD : D.IsEffec
     apply ((C).mem_support_singularLocus_iff_notMem_smoothLocus _).mpr
     intro hm
     have h := (C).eq_of_blowupToBase_singularLocus_eq_of_mem_smoothLocus he hm
-    have hd := (C).pairwise_disjoint_blowupComponent (A.component.injective.ne hij)
+    have hd := (C).pairwise_disjoint_blowupComponent _ (A.component.injective.ne hij)
     have hz' : ((C).blowupComponent (A.component j)).ι z ∈
         (C).blowupComponent (A.component j) := z.property
     have hy' : ((C).blowupComponent (A.component i)).ι y ∈

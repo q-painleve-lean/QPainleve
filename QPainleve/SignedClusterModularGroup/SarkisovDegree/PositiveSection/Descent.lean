@@ -68,7 +68,7 @@ private theorem PositiveSectionMarking.exists_sarkisov_step
   let : Nonempty C.fan.cones := C.isComplete.nonempty_cones
   let : SmoothOfRelativeDimension 2 f[C] := by
     rw [← rankTwo[W.basis], Fan.finiteFanScheme_over k₀]
-    exact C.fan.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ C.isRegular
+    exact C.isRegular.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
   let : Smooth f[C] := SmoothOfRelativeDimension.smooth 2 _
   let : IsNoetherian (C.fan.finiteFanScheme k₀) := isNoetherian_of_finiteType f[C]
   have hexit := exists_sarkisov_step_of_prepared_quadric_ruling_values W.rays W.rays_eq
@@ -111,7 +111,7 @@ theorem HirzebruchPlaneResolution.exists_sarkisov_step_of_high_fibers
   let : Nonempty A.fan.cones := A.isComplete.nonempty_cones
   let : SmoothOfRelativeDimension 2 f[A] := by
     rw [← rankTwo[M.basis], Fan.finiteFanScheme_over k₀]
-    exact A.fan.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ A.isRegular
+    exact A.isRegular.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
   let : Smooth f[A] := SmoothOfRelativeDimension.smooth 2 _
   let : IsNoetherian (A.fan.finiteFanScheme k₀) := isNoetherian_of_finiteType f[A]
   have hinit := exists_positiveSection_selection_of_marked_high_fibers M.rays M.rays_eq

@@ -15,7 +15,6 @@ import QPainleve.AlgebraicGeometry.Blowup.Projective.Global
 import QPainleve.AlgebraicGeometry.Chow.Isomorphism
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 
-
 /-!
 # Sarkisov degree under contraction of the negative section
 
@@ -67,7 +66,7 @@ section
 variable [Nonempty Φ.cones] [(Φ.finiteFanScheme k₀).IsProjectiveOver k₀]
 
 omit [Nonempty Φ.cones] [(Φ.finiteFanScheme k₀).IsProjectiveOver k₀] in
-include b hc hr in
+include b hΦ hc hr in
 omit [IsAlgClosed k₀] in
 private theorem hirzebruchOne_plane_blowup :
     ∃ (d : Basis (Fin 2) ℤ N) (s : Φ.IsSubdivision (Fan.projectiveSpace d Φ.lattice))
@@ -79,7 +78,7 @@ private theorem hirzebruchOne_plane_blowup :
       e.hom ≫ (Scheme.fromSpecResidueField P p).ker.blowupToBase ≫ fP = fX ∧
       ((Scheme.fromSpecResidueField P p).ker.comap
         (e.hom ≫ (Scheme.fromSpecResidueField P p).ker.blowupToBase)) =
-        Φ.rayDivisorIdeal k₀ hΦ (r 0) ∧
+        Φ.rayIdealSheaf k₀ (r 0) ∧
       (Fan.projectiveSpace d Φ.lattice).IsTwoRayStarSubdivision Φ := by
   have hrays : Set.range (Fan.Ray.primitiveGenerator (Phi := Φ)) =
       {b 0, b 1, -b 0, b 0 - b 1} := by
@@ -123,7 +122,6 @@ private theorem hirzebruchOne_plane_blowup :
     rw [hJ']
     simpa only [comap_comp] using hE
 
-
 section Marking
 
 variable {p : (Proj (homogeneousSubmodule k₀ (Fin 3 → k₀)))}
@@ -135,24 +133,24 @@ local notation "U₀" => BlowupTower.snoc BlowupTower.nil J
 omit [(Φ.finiteFanScheme k₀).IsProjectiveOver k₀] in
 omit [IsAlgClosed k₀] in
 private theorem hirzebruchOne_section_class (e : X ≅ W)
-    (hE : (J).comap (e.hom ≫ π) = Φ.rayDivisorIdeal k₀ hΦ (r 0)) :
+    (hE : (J).comap (e.hom ≫ π) = Φ.rayIdealSheaf k₀ (r 0)) :
     pullback e.hom (J).blowupExceptionalClass = (C 1).toMul := by
   classical
-  let := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := k₀) hΦ
-  let hD := Φ.isEffectiveCartier_rayDivisorIdeal k₀ hΦ (r 0)
+  let := hΦ.uniqueFactorizationMonoid_stalk k₀
+  let hD := Φ.isEffectiveCartier_rayIdealSheaf k₀ hΦ (r 0)
   rw [blowupExceptionalClass_def, pullback_inv,
     (J).isEffectiveCartier_comap_blowupToBase.pullback_mk_toInvertibleSheaf (by
       rwa [← comap_comp, hE])]
   rw [mk_toInvertibleSheaf_congr _ hD (by rw [← comap_comp, hE]),
     Fan.hirzebruchPicardBasis_apply_one, Fan.rayChartDivisorToPicard_single, one_smul]
   rw [toMul_ofMul, primeDivisorClass_def,
-    mk_toInvertibleSheaf_congr _ _ (Φ.rayDivisorIdeal_def k₀ hΦ (r 0))]
+    mk_toInvertibleSheaf_congr _ _ (Φ.rayIdealSheaf_eq_vanishingIdeal_rayGenericPoint k₀ (r 0))]
 
 include hc in
 private theorem hirzebruchOne_section_coefficient [SmoothOfRelativeDimension 2 fX]
     (hp : IsClosed ({p} : Set P))
     (e : X ≅ W) (he : e.hom ≫ π ≫ fP = fX)
-    (hE : (J).comap (e.hom ≫ π) = Φ.rayDivisorIdeal k₀ hΦ (r 0))
+    (hE : (J).comap (e.hom ≫ π) = Φ.rayIdealSheaf k₀ (r 0))
     (L : Additive (LineBundleClass P)) (c : Fin 1 → ℤ) :
     let M := Additive.ofMul (pullback e.hom ((U₀).picardHom (L, c)).toMul)
     c 0 = (C).repr M 1 - (C).repr M 0 := by
@@ -167,17 +165,18 @@ private theorem hirzebruchOne_section_coefficient [SmoothOfRelativeDimension 2 f
     classIntersectionNumber_pullback_of_isIso k₀ e.hom] at h
   have hpull := classIntersectionNumber_pointBlowup_of_isAlgClosed p k₀ hp L.toMul 1 (c 0) 1
   rw [classIntersectionNumber_one_right] at hpull
-  simp only [picardHom_snoc_apply_toMul, picardHom_nil, Fin.last_zero] at h ⊢
+  simp only [picardHom_snoc_toMul, Function.comp_def, picardHom_nil, Fin.last_zero] at h ⊢
   simp only [pullback_one, one_mul, zpow_one, mul_one, zero_sub] at hpull
   omega
 
+omit [IsAlgClosed k₀] in
 private theorem prepend_picard_coordinates {Y Z : Scheme} {n : ℕ}
     {T : BlowupTower X n Y} {U : BlowupTower W n Z}
     (hT : IsClosedPointTower X T) (e : X ≅ W) {k : Y ≅ Z} (hk : IsLift e T U k)
     (g : Y ⟶ P) (hU : IsClosedPointTower P ((U₀).append U)) :
     let : SmoothOfRelativeDimension 2 fX :=
       (by simpa using Module.finrank_eq_card_basis b : Module.finrank ℤ N = 2) ▸
-        Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+        hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
     let : IsNoetherian X := isNoetherian_of_finiteType fX
     let v : Additive (LineBundleClass X) × (Fin n → ℤ) :=
       (T.picardMarking hT fX).symm (Additive.ofMul (pullback g H))
@@ -200,7 +199,7 @@ theorem hirzebruchOne_resolution_coordinates {Y Z : Scheme} {n : ℕ}
     {T : BlowupTower X n Y} {U : BlowupTower W n Z}
     (hT : IsClosedPointTower X T) (hp : IsClosed ({p} : Set P))
     (e : X ≅ W) (he : e.hom ≫ π ≫ fP = fX)
-    (hE : (J).comap (e.hom ≫ π) = Φ.rayDivisorIdeal k₀ hΦ (r 0))
+    (hE : (J).comap (e.hom ≫ π) = Φ.rayIdealSheaf k₀ (r 0))
     {k : Y ≅ Z} (hk : IsLift e T U k)
     (g : Y ⟶ P) (hg : g ≫ fP = T.toBase ≫ fX)
     (hbir : Scheme.BirationalOver g (𝟙 P))
@@ -209,7 +208,7 @@ theorem hirzebruchOne_resolution_coordinates {Y Z : Scheme} {n : ℕ}
     (hbir' : Scheme.BirationalOver (k.inv ≫ g) (𝟙 P)) :
     let : SmoothOfRelativeDimension 2 fX :=
       (by simpa using Module.finrank_eq_card_basis b : Module.finrank ℤ N = 2) ▸
-        Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+        hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
     let : IsNoetherian X := isNoetherian_of_finiteType fX
     let v : Additive (LineBundleClass X) × (Fin n → ℤ) :=
       (T.picardMarking hT fX).symm (Additive.ofMul (pullback g H))
@@ -265,8 +264,8 @@ theorem exists_plane_resolution_of_hirzebruchOne {Y : Scheme} {n : ℕ}
     let : Nonempty Φ.cones := hc.nonempty_cones
     let : SmoothOfRelativeDimension 2 fX :=
       (by simpa using Module.finrank_eq_card_basis b : Module.finrank ℤ N = 2) ▸
-        Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
-    let : Smooth fX := Φ.smooth_finiteFanSchemeToSpec k₀ hΦ
+        hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
+    let : Smooth fX := hΦ.smooth_finiteFanSchemeToSpec k₀
     let : IsNoetherian X := isNoetherian_of_finiteType fX
     let v : Additive (LineBundleClass X) × (Fin n → ℤ) :=
       (T.picardMarking hT fX).symm (Additive.ofMul (pullback g H))

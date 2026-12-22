@@ -10,7 +10,7 @@ public import QPainleve.Geometry.Toric.Fan.Boundary.InternalCenter
 
 import Mathlib.AlgebraicGeometry.AlgClosed.Basic
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
-import QPainleve.Geometry.Toric.Fan.Boundary.Node
+import QPainleve.Geometry.Toric.BaseChange.Boundary.Node.Basic
 
 /-!
 # Binomial coordinates of smooth toric boundary points
@@ -42,15 +42,15 @@ local notation "χ(" ρ ")" => LinearMap.toAddMonoidHom (b.detDualEquiv (Ray.pri
 is a binomial center ideal in any chosen oriented lattice basis. -/
 theorem exists_internalCenter_eq_ker_fromSpecResidueField
     (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
-    (p : (Φ.toricBoundaryIdeal k hc.nonempty_cones).subscheme) (hp : IsClosed ({p} : Set _))
-    (hs : (((Φ.toricBoundaryIdeal k hc.nonempty_cones).subschemeι ≫
+    (p : (Φ.boundaryIdealSheaf k).subscheme) (hp : IsClosed ({p} : Set _))
+    (hs : (((Φ.boundaryIdealSheaf k).subschemeι ≫
       (Φ.finiteFanSchemeToSpec k)).stalkMap p).hom.FormallySmooth) :
     let := hc.nonempty_cones
     ∃ (ρ : Φ.Ray) (a : kˣ),
       (ρ.internalCenter k b a).val =
-        ((Φ.toricBoundaryIdeal k hc.nonempty_cones).subscheme.fromSpecResidueField p).ker := by
+        ((Φ.boundaryIdealSheaf k).subscheme.fromSpecResidueField p).ker := by
   let := hc.nonempty_cones
-  let D := Φ.toricBoundaryIdeal k hc.nonempty_cones
+  let D := Φ.boundaryIdealSheaf k
   let s := D.subschemeι ≫ (Φ.finiteFanSchemeToSpec k)
   have hnodal := Φ.atWorstNodalOfRelativeDimensionOne_toricBoundary k hΦ hc rankTwo
   have := hnodal.syntomic
@@ -83,14 +83,14 @@ specified by a unique ray and binomial parameter, at the level of the reduced po
 on the surface. -/
 theorem existsUnique_internalCenter_of_mem_boundary_of_not_isNode
     (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) {p : X} (hp : IsClosed ({p} : Set X))
-    (hmem : p ∈ (Φ.toricBoundaryIdeal k hc.nonempty_cones).support)
-    (hn : ¬ (Φ.toricBoundaryIdeal k hc.nonempty_cones).IsNodeOfReducedBoundary f p) :
+    (hmem : p ∈ (Φ.boundaryIdealSheaf k).support)
+    (hn : ¬ (Φ.boundaryIdealSheaf k).IsNodeOfReducedBoundary f p) :
     letI := hc.nonempty_cones
     ∃! a : Φ.Ray × kˣ, (a.1.internalCenter k b a.2).val.map
-      (Φ.toricBoundaryIdeal k hc.nonempty_cones).subschemeι =
+      (Φ.boundaryIdealSheaf k).subschemeι =
         (Scheme.fromSpecResidueField X p).ker := by
   let : Nonempty Φ.cones := hc.nonempty_cones
-  let D := Φ.toricBoundaryIdeal k hc.nonempty_cones
+  let D := Φ.boundaryIdealSheaf k
   have hn' : AtWorstNodalOfRelativeDimensionOne (D.subschemeι ≫ f) :=
     Φ.atWorstNodalOfRelativeDimensionOne_toricBoundary k hΦ hc rankTwo
   have : IsReduced D.subscheme := by

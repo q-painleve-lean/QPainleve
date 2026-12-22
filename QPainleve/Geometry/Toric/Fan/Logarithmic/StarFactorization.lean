@@ -68,7 +68,7 @@ structure LogarithmicProjection (i : N →+ V) {Z : Scheme.{u}} [Z.Over S]
   isDominant : IsDominant hom
   /-- The pulled-back toric boundary is the pole ideal times the ramification ideal. -/
   comap_boundaryIdeal : letI : Smooth (Z ↘ S) := SmoothOfRelativeDimension.smooth 2 _
-    (fan.toricBoundaryIdeal k isComplete.nonempty_cones).comap hom =
+    (fan.boundaryIdealSheaf k).comap hom =
       D * ramificationIdealSheaf k hom
 
 namespace LogarithmicProjection
@@ -113,7 +113,7 @@ theorem StarStep.isModification_target (step : StarStep A B)
     let : IsModification π[H] :=
       H.isModification_finiteFanSchemeHom k A.isRegular B.isRegular A.isComplete.nonempty_cones hN
     let : IsModification (B.hom ≫ π[H]) := comm.symm ▸ hA
-    exact IsModification.of_comp_right B.hom π[H]
+    exact IsModification.of_comp B.hom π[H]
   | blowdown h comm =>
     let H := h.isSubdivision
     let : IsModification A.hom := hA
@@ -210,10 +210,10 @@ def coarsen (C : LogarithmicProjection k i D) {Φ : Fan i}
   let : Nonempty Φ.cones := hc.nonempty_cones
   let : SmoothOfRelativeDimension 2 (X[C.fan] ↘ S) := by
     rw [C.fan.finiteFanScheme_over k, ← hN]
-    exact C.fan.smoothOfRelativeDimension_finiteFanSchemeToSpec k C.isRegular
+    exact C.isRegular.smoothOfRelativeDimension_finiteFanSchemeToSpec k
   let : SmoothOfRelativeDimension 2 (X[Φ] ↘ S) := by
     rw [Φ.finiteFanScheme_over k, ← hN]
-    exact Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k hΦ
+    exact hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k
   exact
     { fan := Φ
       isRegular := hΦ
@@ -331,18 +331,18 @@ theorem comap_boundaryIdeal_of_eq_iso_comp
     {Φ : Fan i} (hc : Φ.IsComplete) (p : W ⟶ Φ.finiteFanScheme k) [p.IsOver S]
     (hfan : A.fan = Φ) (hhom : A.hom ≍ e.hom ≫ p) :
     letI : Smooth (W ↘ S) := SmoothOfRelativeDimension.smooth 2 _
-    (Φ.toricBoundaryIdeal k hc.nonempty_cones).comap p =
+    (Φ.boundaryIdealSheaf k).comap p =
       D.comap e.inv * ramificationIdealSheaf k p := by
   subst Φ
   let : SmoothOfRelativeDimension 2 (A.fan.finiteFanScheme k ↘ S) := by
     rw [A.fan.finiteFanScheme_over k, ← hRank]
-    exact A.fan.smoothOfRelativeDimension_finiteFanSchemeToSpec k A.isRegular
+    exact A.isRegular.smoothOfRelativeDimension_finiteFanSchemeToSpec k
   let : Smooth (X ↘ S) := SmoothOfRelativeDimension.smooth 2 _
   have heq := eq_of_heq hhom
   have h := comap_eq_mul_ramificationIdealSheaf_comp_iff_of_isIso k e.hom p 2
-    (D := A.fan.toricBoundaryIdeal k hc.nonempty_cones) (Q := D)
+    (D := A.fan.boundaryIdealSheaf k) (Q := D)
   rw [IsIso.inv_eq_of_hom_inv_id e.hom_inv_id] at h
-  exact h.mp ((congrArg (A.fan.toricBoundaryIdeal k hc.nonempty_cones).comap heq).symm.trans
+  exact h.mp ((congrArg (A.fan.boundaryIdealSheaf k).comap heq).symm.trans
     (A.comap_boundaryIdeal.trans (congrArg (D * ·) (ramificationIdealSheaf_congr k heq))))
 
 variable {W : Scheme.{u}} [W.Over (Spec (.of k))]
@@ -358,7 +358,7 @@ The target fan is unchanged. -/
 def precomposeProjection (A : LogarithmicProjection k i D) : LogarithmicProjection k i E := by
   let : SmoothOfRelativeDimension 2 (X[A.fan] ↘ S) := by
     rw [A.fan.finiteFanScheme_over k, ← hN]
-    exact A.fan.smoothOfRelativeDimension_finiteFanSchemeToSpec k A.isRegular
+    exact A.isRegular.smoothOfRelativeDimension_finiteFanSchemeToSpec k
   exact
     { fan := A.fan
       isRegular := A.isRegular

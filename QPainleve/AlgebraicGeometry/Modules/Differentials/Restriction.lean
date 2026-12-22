@@ -34,7 +34,7 @@ variable (R : Type u) [CommRing R] {X Y : Scheme.{u}}
 
 /-- For an open immersion the map on canonical bundles is invertible. -/
 instance isIso_topDifferentialFormsMap_of_isOpenImmersion :
-    IsIso (topDifferentialFormsMap R f n) := by
+    IsIso (f.canonicalBundleMap R n).hom := by
   have hCotangent := isIso_cotangentMap_of_isOpenImmersion R f
   have hExterior := @Functor.map_isIso _ _ _ _ _ _
     (SheafOfModules.exteriorPower X.sheaf n) (cotangentMap R f) hCotangent
@@ -56,8 +56,8 @@ instance isIso_topDifferentialFormsMap_of_isOpenImmersion :
 /-- The canonical class restricts to the canonical class under an open immersion over the base. -/
 @[simp]
 theorem _root_.TauCeti.AlgebraicGeometry.LineBundleClass.mk_pullback_canonicalBundle :
-    LineBundleClass.mk ((InvertibleSheaf.pullback f).obj (canonicalBundle R Y n)) =
-      LineBundleClass.mk (canonicalBundle R X n) := by
+    LineBundleClass.mk ((InvertibleSheaf.pullback f).obj (Scheme.canonicalBundle R Y n)) =
+      LineBundleClass.mk (Scheme.canonicalBundle R X n) := by
   rw [LineBundleClass.mk_eq_mk_iff]
   exact ⟨@asIso _ _ _ _ _ (isIso_topDifferentialFormsMap_of_isOpenImmersion R f n)⟩
 

@@ -47,9 +47,8 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V] {i : N �
 local notation "S" => Spec (CommRingCat.of k)
 local notation "X[" Φ "]" => Fan.finiteFanScheme k Φ
 local notation "π[" H "]" => FanHom.finiteFanSchemeHom k (IsSubdivision.toFanHom H)
-local notation "tower[" H "," b "," r "," c "]" =>
-  @Fan.internalBlowupTower k _ _ _ _ _ _ _ _ (IsSubdivision.nonempty_cones_of_nonempty H
-    inferInstance) b _ r c
+local notation "tower[" b "," r "," c "]" =>
+  Fan.internalBlowupTower k b r c
 local notation "base[" T "]" =>
   TauCeti.AlgebraicGeometry.BlowupTower.toBase (WithBoundary.toTower (Sigma.snd T))
 
@@ -73,11 +72,11 @@ structure OrderedToricModel (A : LogarithmicProjection k i D) (m : ℕ) where
   /-- The binomial parameters, in the same order. -/
   parameters : Fin m → kˣ
   /-- The identification of the last blowup with the resolving surface. -/
-  iso : (tower[subdivision,basis,rays,parameters]).1 ≅ Z
+  iso : (tower[basis,rays,parameters]).1 ≅ Z
   /-- The given regular projection factors through the ordered tower. -/
-  hom_eq : iso.hom ≫ A.hom = base[tower[subdivision,basis,rays,parameters]] ≫ π[subdivision]
+  hom_eq : iso.hom ≫ A.hom = base[tower[basis,rays,parameters]] ≫ π[subdivision]
   /-- The strict boundary is the preimage of the common pole ideal. -/
-  pole_eq : D.comap iso.hom = (tower[subdivision,basis,rays,parameters]).2.boundaryι.ker
+  pole_eq : D.comap iso.hom = (tower[basis,rays,parameters]).2.boundaryι.ker
 
 open scoped Sarkisov
 
@@ -98,6 +97,7 @@ def picardMarking (U : OrderedToricModel A m) :
   (U.fan.internalBlowupPicardMarking k U.basis U.rays U.parameters U.regular).trans
     (LineBundleClass.pullbackEquiv U.iso.symm).toAdditive.toIntLinearEquiv
 
+omit [IsAlgClosed k] in
 /-- The ordered marking pulls the marked classes of the internal blowup tower
 to the specified resolving surface. -/
 @[simp]
@@ -221,12 +221,12 @@ theorem exists_model_of_mutation_in_basis [IsIntegral Z]
             σ.hull_primitiveGenerator_mem opp (a (pivot.succAbove l)))
       let params : Fin (n + 1) → kˣ := Fin.cons c⁻¹ (fun l ↦ u (pivot.succAbove l) *
         c ^ max (b.det ![(a (pivot.succAbove l)).primitiveGenerator, σ.primitiveGenerator]) 0)
-      let T := tower[K,b,rays,params]
+      let T := tower[b,rays,params]
       a pivot = σ ∧ u pivot = c ∧
         ∃ (e : T.1 ≅ Z) (he : e.hom ≫ B.hom = base[T] ≫ π[K])
           (hP : D.comap e.hom = T.2.boundaryι.ker),
           let W : OrderedToricModel B (n + 1) := ⟨Ψ, hreg, K, b, rays, params, e, he, hP⟩
-          (Ray.mutationBoundaryIso b σ opp c U.regular).hom ≫ W.tower.2.boundaryι ≫ W.iso.hom =
+          (Ray.mutationBoundaryIso b σ opp c).hom ≫ W.tower.2.boundaryι ≫ W.iso.hom =
             U.tower.2.boundaryι ≫ U.iso.hom ∧
           ∃ step : SarkisovStep U.refinedProjection W.refinedProjection,
             step.rationalMap = (U.fan.mutationPartialMap k b (c : k)
@@ -293,7 +293,7 @@ theorem exists_model_of_iso [IsIntegral Z]
     let s := F.rayEquiv ∘ U.rays
     let c := fun j ↦ U.parameters j / χ (Multiplicative.ofAdd
       (b.detDualEquiv (s j).primitiveGenerator).toAddMonoidHom)
-    let T := tower[K,b,s,c]
+    let T := tower[b,s,c]
     ∃ (e : T.1 ≅ Z) (he : e.hom ≫ B.hom = base[T] ≫ π[K])
       (hP : D.comap e.hom = T.2.boundaryι.ker),
       let W : OrderedToricModel B m := ⟨Θ, F.isRegular_iff.mpr U.regular, K, b, s, c, e, he, hP⟩

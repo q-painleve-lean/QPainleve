@@ -84,7 +84,7 @@ theorem functionFieldMatrix_xCoordinate [Fintype κ] [DecidableEq κ]
     have hj := Matrix.repr_toLin Finsupp.basisSingleOne Finsupp.basisSingleOne M
       (Finsupp.single i 1)
     simpa only [Finsupp.basisSingleOne_repr, LinearEquiv.refl_apply,
-      Finsupp.single_eq_pi_single, Matrix.mulVec_single_one, Finsupp.coe_equivFunOnFinite_symm]
+      Finsupp.coe_single, Matrix.mulVec_single_one, Finsupp.coe_equivFunOnFinite_symm]
       using congrFun hj j
   rw [xCoordinate_def, IsFractionRing.algEquivOfAlgEquiv_algebraMap,
     AddMonoidAlgebra.domCongr_single, ← monomial_ofAdd, he, monomial_eq_prod_zpow_xCoordinate]
@@ -122,7 +122,7 @@ theorem chargeMutationEquiv_reindex {κ : Type*} [Fintype κ] [DecidableEq κ]
       (congrFun (congrFun (Matrix.submatrix_neg ε) e.symm) e.symm).symm
   rw [hneg,
     matrixMutationRight_submatrix (Function.Embedding.refl ι) (-ε) 1
-      (row' := Function.Embedding.refl κ) (f := e.symm) e.symm.injective (fun _ ↦ rfl),
+      (row' := Function.Embedding.refl κ) (f := e.symm) e.symm.injective (e k) rfl,
     e.symm_apply_apply, Matrix.submatrix_mulVec_equiv _ _ _ e.symm]
   simp [Function.comp_assoc]
 

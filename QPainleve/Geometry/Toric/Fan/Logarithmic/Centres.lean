@@ -9,7 +9,7 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.Logarithmic.Centres
 public import QPainleve.Geometry.Toric.Fan.Boundary.SmoothPoint
 public import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
 
-import QPainleve.Geometry.Toric.Fan.Boundary.Node
+import QPainleve.Geometry.Toric.BaseChange.Boundary.Node.Basic
 
 /-!
 # Projected centers of logarithmic toric resolutions
@@ -52,8 +52,8 @@ theorem baseCenter_cases_of_totalTransform_le_ramification
     (hT : TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower X T) :
     letI := hc.nonempty_cones
     letI : SmoothOfRelativeDimension 2 (X ↘ S) :=
-      rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ
-    let D := Φ.toricBoundaryIdeal K hc.nonempty_cones
+      rankTwo ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K
+    let D := Φ.boundaryIdealSheaf K
     D.comap T.toBase ≤ hT.ramificationIdealSheafToBase K →
     ∀ j : Fin n, let p := hT.baseCenter j
       (∃! σ : Φ.cones, Nat.card (ToricRay σ.val) = 2 ∧
@@ -64,9 +64,9 @@ theorem baseCenter_cases_of_totalTransform_le_ramification
   intro D h j p
   let : Nonempty Φ.cones := hc.nonempty_cones
   let : SmoothOfRelativeDimension 2 (X ↘ S) :=
-    rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ
+    rankTwo ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K
   have hp : IsClosed ({p} : Set X) := hT.isClosed_baseCenter j
-  have hD := Φ.isEffectiveCartier_boundaryIdeal K hΦ hc rankTwo
+  have hD := Φ.isEffectiveCartier_boundaryIdealSheaf K hΦ
   have hmem : p ∈ D.support :=
     hT.range_baseCenter_subset_support_of_totalTransform_le_ramification K hD h ⟨j, rfl⟩
   by_cases hn : D.IsNodeOfReducedBoundary f p

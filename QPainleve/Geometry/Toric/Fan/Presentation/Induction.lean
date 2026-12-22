@@ -55,7 +55,7 @@ namespace TauCeti.Toric.Fan
 variable (k₀ : Type) [Field k₀] [IsAlgClosed k₀] [NeZero (2 : k₀)]
 
 local notation "S" => Spec (CommRingCat.of k₀)
-local notation "K[" X "]" => LineBundleClass.mk (canonicalBundle k₀ X 2)
+local notation "K[" X "]" => LineBundleClass.mk (Scheme.canonicalBundle k₀ X 2)
 local notation "J[" x "]" => Scheme.Hom.ker (Scheme.fromSpecResidueField _ x)
 local notation "T[" x "]" => BlowupTower.nil.snoc J[x]
 local notation "X[" Φ "]" => Fan.finiteFanScheme k₀ Φ
@@ -68,7 +68,7 @@ private theorem smoothOfRelativeDimension_two {Φ : Fan i} (hΦ : Φ.IsRegular)
     (d : Basis (Fin 2) ℤ N) : SmoothOfRelativeDimension 2 (X[Φ] ↘ S) := by
   rw [finiteFanScheme_over]
   exact ((finrank_eq_card_basis d).trans (Fintype.card_fin 2)) ▸
-    Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+    hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
 
 variable {b}
 

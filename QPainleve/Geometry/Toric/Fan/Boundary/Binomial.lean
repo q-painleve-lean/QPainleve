@@ -7,6 +7,7 @@ module
 
 public import QPainleve.Geometry.Toric.Fan.Boundary.Character
 
+import TauCeti.Geometry.Toric.Algebraic.BaseChange.CharacterDivisor
 import TauCeti.AlgebraicGeometry.WeilDivisor.Scheme.Order
 
 /-!
@@ -30,15 +31,14 @@ variable (A : Type u) [CommRing A] [IsDomain A] [IsNoetherianRing A]
   {N : Type u} {V : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V}
 
-/-- A binomial with nonzero constant coefficient and nontrivial exponent is a unit
-at the generic point of any ray of its regular cone chart. -/
-theorem IsRegularCone.rayChartPoint_mem_basicOpen_binomial {σ : PointedCone ℝ V}
-    (hreg : IsRegularCone i σ) (hi : IsIntegralLattice i) (hσ : IsToricCone i σ)
+omit [IsDomain A] [IsNoetherianRing A] in
+/-- A binomial with nonzero constant coefficient and nontrivial exponent does not lie in
+any ray ideal. -/
+theorem single_add_single_notMem_rayChartIdeal {σ : PointedCone ℝ V}
+    (hi : IsIntegralLattice i) (hσ : IsToricCone i σ)
     (ρ : ToricRay σ) {m : dualSemigroup hi σ} (hm : m ≠ 0) {a : A} (ha : a ≠ 0) (c : A) :
-    (hreg.rayChartPoint hi hσ ρ A).val ∈ PrimeSpectrum.basicOpen
-      (single 0 a + single m c) := by
+    single 0 a + single m c ∉ rayChartIdeal hi hσ A ρ := by
   intro hf
-  rw [hreg.rayChartPoint_asIdeal] at hf
   classical
   have hcoeff := (mem_rayChartIdeal_iff hi hσ A ρ _).mp hf 0 (by simp)
   exact ha (by simpa [hm, Finsupp.single_apply] using hcoeff)
@@ -51,17 +51,16 @@ local notation "X₀" => Φ.finiteFanScheme A
 local notation "K" => Scheme.functionField X₀
 local notation "C" => algebraMap A K
 
-private theorem ord_add_mul_character_nonneg (hΦ : Φ.IsRegular) (ρ : Φ.Ray)
+private theorem ord_add_mul_character_nonneg (ρ : Φ.Ray)
     {a : A} (ha : a ≠ 0) (c : A) {m : N →+ ℤ} (hm : m ≠ 0)
     (hpos : 0 ≤ m ρ.primitiveGenerator) :
     (X₀).ord (C a + C c * Φ.functionFieldCharacter A (ofAdd m))
-      (Φ.rayBoundaryChartPoint (R := A) hΦ ρ).val = 0 := by
+      (Φ.rayGenericPoint A ρ).val = 0 := by
   classical
   let σ := ρ.toCone
   let hσ := Φ.isToricCone σ.property
-  let hreg := (isRegular_iff.1 hΦ) _ σ.property
   let r := Ray.toToricRay Φ ρ σ le_rfl
-  let x := hreg.rayChartPoint Φ.lattice hσ r A
+  let x := rayChartPoint Φ.lattice hσ A (Ray.toPointedCone_toToricRay Φ ρ σ le_rfl)
   let R := CommRingCat.of (affineChartRing A Φ.lattice σ.val)
   let X := Spec R
   let b : dualSemigroup Φ.lattice σ.val := ⟨m, by
@@ -77,19 +76,21 @@ private theorem ord_add_mul_character_nonneg (hΦ : Φ.IsRegular) (ρ : Φ.Ray)
     rw [← Algebra.smul_def, AddMonoidAlgebra.smul_single, smul_eq_mul, mul_one]
     rfl
   have hf : f ∉ x.val.asIdeal := by
-    rw [heq]
-    exact hreg.rayChartPoint_mem_basicOpen_binomial A Φ.lattice hσ r hb ha c
+    rw [heq, rayChartPoint_asIdeal]
+    exact single_add_single_notMem_rayChartIdeal A Φ.lattice hσ r hb ha c
   have hpull : j.functionFieldMap (C a + C c * Φ.functionFieldCharacter A (ofAdd m)) =
       X.germToFunctionField ⊤ s := by
     rw [map_add, map_mul, j.functionFieldMap_algebraMap A, j.functionFieldMap_algebraMap A,
-      Φ.functionFieldMap_affineChartι_character A σ b, Scheme.Spec.algebraMap_functionField_base,
+      Φ.functionFieldMap_affineChartι_functionFieldCharacter A σ b,
+      Scheme.Spec.algebraMap_functionField_base,
       Scheme.Spec.algebraMap_functionField_base]
     let : Algebra R X.functionField := instAlgebraCarrierFunctionFieldSpec R
     -- Identify the chart functions with the corresponding sections of `Spec R`.
     simp only [s, f, map_add, map_mul, ConcreteCategory.comp_apply]
     rfl
   have := hσ.isNoetherianRing_affineChartRing A Φ.lattice
-  rw [coe_rayBoundaryChartPoint, ← TauCeti.AlgebraicGeometry.Scheme.ord_functionFieldMap, hpull]
+  rw [coe_rayGenericPoint_eq_rayChartPoint,
+    ← AlgebraicGeometry.Scheme.Hom.ord_functionFieldMap_of_isIso_stalkMap, hpull]
   have hmem : x.val ∈ X.basicOpen s := by
     rw [basicOpen_eq_of_affine]
     exact hf
@@ -97,18 +98,18 @@ private theorem ord_add_mul_character_nonneg (hΦ : Φ.IsRegular) (ρ : Φ.Ray)
 
 /-- A nontrivial character cannot cancel the constant term of a binomial at a boundary ray.
 The binomial is nonzero, and its order is the minimum of zero and the character's order. -/
-theorem ord_rayBoundaryChartPoint_one_add_mul_character (hΦ : Φ.IsRegular) (ρ : Φ.Ray)
+theorem ord_rayGenericPoint_one_add_mul_character (ρ : Φ.Ray)
     (c : A) (hc : c ≠ 0) {m : N →+ ℤ} (hm : m ≠ 0) :
     1 + C c * Φ.functionFieldCharacter A (ofAdd m) ≠ 0 ∧
       (X₀).ord (1 + C c * Φ.functionFieldCharacter A (ofAdd m))
-        (Φ.rayBoundaryChartPoint (R := A) hΦ ρ).val = min 0 (m ρ.primitiveGenerator) := by
+        (Φ.rayGenericPoint A ρ).val = min 0 (m ρ.primitiveGenerator) := by
   have hne := Φ.one_add_mul_functionFieldCharacter_ne_zero A c hm
   refine ⟨hne, ?_⟩
   by_cases hpos : 0 ≤ m ρ.primitiveGenerator
   · simpa only [map_one, min_eq_left hpos] using
-      Φ.ord_add_mul_character_nonneg A hΦ ρ one_ne_zero c hm hpos
+      Φ.ord_add_mul_character_nonneg A ρ one_ne_zero c hm hpos
   · have hneg : m ρ.primitiveGenerator < 0 := lt_of_not_ge hpos
-    have ho := Φ.ord_add_mul_character_nonneg A hΦ ρ hc 1 (neg_ne_zero.mpr hm)
+    have ho := Φ.ord_add_mul_character_nonneg A ρ hc 1 (neg_ne_zero.mpr hm)
       (by simpa using hneg.le)
     rw [map_one, one_mul] at ho
     let f : (Φ.finiteFanScheme A).functionField := Φ.functionFieldCharacter A (ofAdd m)
@@ -120,7 +121,7 @@ theorem ord_rayBoundaryChartPoint_one_add_mul_character (hΦ : Φ.IsRegular) (ρ
     have hg : C c + Φ.functionFieldCharacter A (ofAdd (-m)) ≠ 0 :=
       (mul_ne_zero_iff.mp (heq ▸ hne)).2
     change (X₀).ord (1 + C c * f) _ = _
-    rw [heq, Scheme.ord_mul hf hg, ho, add_zero, Φ.ord_rayBoundaryChartPoint_character A hΦ,
+    rw [heq, Scheme.ord_mul hf hg, ho, add_zero, Φ.ord_functionFieldCharacter_rayGenericPoint A,
       min_eq_right hneg.le]
 
 end Fan

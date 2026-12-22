@@ -54,6 +54,7 @@ local notation "P" => internalBlowupTower K b s c
 local notation "B" => Scheme.Hom.ker (WithBoundary.boundaryι (Sigma.snd P))
 local notation "rankTwo" => (Eq.trans (Module.finrank_eq_card_basis b) (Fintype.card_fin 2))
 
+omit [Nonempty Φ.cones] in
 include hΦ in
 /-- The strict-transform boundary of the ordered internal blowup model has one prime
 for each original ray, including when some centers are infinitely near. -/
@@ -66,11 +67,11 @@ include hΦ in
 /-- The boundary complexity of the ordered toric blowup model equals its number of centers. -/
 theorem boundaryComplexity_internalBlowupTower (hc : Φ.IsComplete) :
     (B).boundaryComplexity = (n : ℤ) := by
-  have h := finrank_picard_add_finrank_eq_natCard_ray K hΦ hc
+  have h := hc.finrank_lineBundleClass_add_finrank K hΦ
   rw [rankTwo] at h
   let : SmoothOfRelativeDimension 2 ((Φ.finiteFanScheme K) ↘ Spec (.of K)) := by
     rw [finiteFanScheme_over K]
-    exact rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ
+    exact rankTwo ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K
   let := Fintype.ofFinite Φ.Ray
   let : Module.Finite ℤ (Additive (LineBundleClass (Φ.finiteFanScheme K))) :=
     Module.Finite.of_surjective (Φ.rayChartDivisorToPicard K hΦ).toIntLinearMap
@@ -105,7 +106,7 @@ end
 variable [IsAlgClosed K]
 
 local notation "S" => Spec (CommRingCat.of K)
-local notation "K[" X "]" => LineBundleClass.mk (QPainleve.canonicalBundle K X 2)
+local notation "K[" X "]" => LineBundleClass.mk (Scheme.canonicalBundle K X 2)
 local notation "δ[" h "]" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 
 /-- A toric presentation of a numbered square-zero anticanonical cycle on a smooth
@@ -122,9 +123,9 @@ theorem centerCount_eq_of_square_zero
     (s : Fin r → Φ.Ray) (u : Fin r → Kˣ) {W : Scheme.{u}}
     {T : TauCeti.AlgebraicGeometry.BlowupTower X k W}
     (hT : IsNodalBoundaryTower D (X ↘ S) (𝟙 X) T)
-    (e : (internalBlowupTower K (h₀ := hc.nonempty_cones) b s u).1 ≅ W)
+    (e : (internalBlowupTower K b s u).1 ≅ W)
     (hker : ((D.comap T.toBase).radical).comap e.hom =
-      (internalBlowupTower K (h₀ := hc.nonempty_cones) b s u).2.boundaryι.ker)
+      (internalBlowupTower K b s u).2.boundaryι.ker)
     (A : Scheme.NodalCycleNumbering (k := K) (X := D.subscheme)
       (Empty.elim : Empty → (D.subscheme ↘ S).smoothLocus) n)
     (hD : D.IsEffectiveCartier) (hcan : LineBundleClass.mk hD.toInvertibleSheaf = K[X])

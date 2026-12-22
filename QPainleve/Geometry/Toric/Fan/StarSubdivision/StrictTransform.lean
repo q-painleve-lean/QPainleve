@@ -9,9 +9,9 @@ public import QPainleve.Geometry.Toric.BaseChange.Boundary.Basic
 public import TauCeti.AlgebraicGeometry.Blowup.StrictTransform.Basic
 public import TauCeti.Geometry.Toric.Algebraic.Fan.StarSubdivision
 
-import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Reduced
 import QPainleve.Geometry.Toric.BaseChange.Boundary.Subdivision
 import QPainleve.Geometry.Toric.BaseChange.Point.Blowup.Basic
+import TauCeti.AlgebraicGeometry.Blowup.StrictTransform.Reduced
 
 /-!
 # Strict transforms of toric boundaries under point blowups
@@ -42,19 +42,19 @@ local notation "I" => Scheme.Hom.ker s
 /-- The reduced boundary on the star subdivision at a two-dimensional cone is the
 strict transform of the old boundary plus the exceptional divisor. The equality
 uses the scheme-theoretic strict transform on the native point blowup. -/
-theorem comap_strictTransform_mul_exceptional_eq_toricBoundaryIdeal
-    (hN : Module.finrank ℤ N = 2) (hn : Nonempty (Ψ).cones)
+theorem comap_strictTransform_mul_exceptional_eq_boundaryIdealSheaf
+    (hN : Module.finrank ℤ N = 2)
     (e : (Ψ).finiteFanScheme k ≅ (I).blowup) (he : e.hom ≫ (I).blowupToBase = π) :
-    let D := Φ.toricBoundaryIdeal k ⟨σ⟩
+    let D := Φ.boundaryIdealSheaf k
     (((I).blowupMap D.subschemeι).ker * (I).comap (I).blowupToBase).comap e.hom =
-      (Ψ).toricBoundaryIdeal k hn := by
-  let D := Φ.toricBoundaryIdeal k ⟨σ⟩
-  have : IsReduced D.subscheme := Φ.isReduced_toricBoundary k ⟨σ⟩
+      (Ψ).boundaryIdealSheaf k := by
+  let D := Φ.boundaryIdealSheaf k
+  have : IsReduced D.subscheme := Φ.isReduced_toricBoundary k
   have := Φ.isIntegral_exceptional_distinguishedSection k hΦ σ hN
-  have hrad := radical_comap_blowupToBase_eq_ker_blowupMap_subschemeι_mul I D
-    (Φ.toricBoundaryIdeal_le_ker_distinguishedSection k σ h₀)
+  have hrad := radical_comap_blowupToBase_eq_ker_blowupMap_mul I D
+    (Φ.boundaryIdealSheaf_le_ker_distinguishedSection k σ h₀)
   change (((I).blowupMap D.subschemeι).ker * (I).comap (I).blowupToBase).comap e.hom = _
   rw [← hrad]
-  exact (F).radical_comap_toricBoundaryIdeal_of_iso k hn ⟨σ⟩ (I).blowupToBase e he
+  exact (F).radical_comap_boundaryIdealSheaf_of_iso k (I).blowupToBase e he
 
 end TauCeti.Toric.Fan

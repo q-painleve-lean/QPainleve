@@ -17,6 +17,7 @@ import QPainleve.AlgebraicGeometry.IdealSheaf.Restriction
 import QPainleve.AlgebraicGeometry.Morphisms.Modification.Birational
 import QPainleve.AlgebraicGeometry.RationalMap.Composition.Basic
 import QPainleve.AlgebraicGeometry.RationalMap.Restriction
+import TauCeti.AlgebraicGeometry.Blowup.Modification
 
 /-!
 # Resolving the toric mutation rational map
@@ -155,8 +156,9 @@ include hOpp in
 /-- The blowup at the original pivot center is integral. -/
 theorem Ray.isIntegral_mutationSourceBlowup : IsIntegral (I₀).blowup := by
   let : Nonempty Φ.cones := hs
-  exact (I₀).isIntegral_blowup_of_nonempty_compl_support
-    (Set.nonempty_coe_sort.mpr (dense_source_pivot_compl K b ρ hOpp a).nonempty)
+  refine (I₀).isIntegral_blowup fun h ↦ ?_
+  have hne := (dense_source_pivot_compl K b ρ hOpp a).nonempty
+  simp [h] at hne
 
 /-- The blowup at the opposite pivot center is integral. -/
 theorem Ray.isIntegral_mutationTargetBlowup : IsIntegral (I₁).blowup := by
@@ -222,7 +224,7 @@ theorem Ray.mutationPartialMap_resolved_of_comp_eq {W : Scheme} [IsIntegral W]
   let := hcones
   have := ρ.isIntegral_mutationSourceBlowup K b hOpp a
   have := ρ.isModification_mutationSourceBlowupToBase K b hOpp a
-  have : IsDominant f := IsModification.isDominant_of_comp f (I₀).blowupToBase
+  have : IsDominant f := IsModification.isDominant_of_isDominant_comp (I₀).blowupToBase f
   calc
     _ = (f.toRationalMap.comp (I₀).blowupToBase.toRationalMap).comp q := by
       simp only [Scheme.RationalMap.comp_toRationalMap, Scheme.Hom.toRationalMap_compHom]

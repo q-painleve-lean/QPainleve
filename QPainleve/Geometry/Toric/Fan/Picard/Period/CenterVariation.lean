@@ -43,7 +43,7 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {Φ : Fan i} [Nonempty Φ.cones] {n : ℕ}
   (hΦ : Φ.IsRegular) (b : Module.Basis (Fin 2) ℤ N) (s : Fin n → Φ.Ray)
 
-local notation "Dtor" => Fan.toricBoundaryIdeal K Φ inferInstance
+local notation "Dtor" => Fan.boundaryIdealSheaf Φ K
 local notation "C" => IdealSheafData.subscheme Dtor
 local notation "ChargeKernel" => LinearMap.ker (rayChargeMap s)
 local notation "rankTwo" => (Eq.trans (Module.finrank_eq_card_basis b) (Fintype.card_fin 2))
@@ -58,7 +58,7 @@ local notation "P[" W "]" => MonoidHom.ker (LineBundleClass.pullbackHom ν[K,W])
 local notation "F[" k "," W "]" => Scheme.branchSchemeToBlowup k W
 local notation "nodes[" k "," W "]" => IdealSheafData.subscheme (Scheme.singularLocus k W)
 local notation "boundaryOf(" k "," φ ")" =>
-  IdealSheafData.subscheme (Fan.toricBoundaryIdeal k φ inferInstance)
+  IdealSheafData.subscheme (Fan.boundaryIdealSheaf φ k)
 
 variable [(Φ.finiteFanScheme K).IsProjectiveOver K]
 
@@ -70,14 +70,14 @@ variable {c : Fin n → Kˣ}
   [LinearMap.IsPerfPair (Chow.intersectionBilinForm K X)]
   {D : X.IdealSheafData} {d : ℕ} {T : TauCeti.AlgebraicGeometry.BlowupTower X d Y}
   (hT : IsNodalBoundaryTower D (X ↘ Spec (.of K)) (𝟙 X) T)
-  (e : Y ≅ (alongBoundary (Φ.toricBoundaryIdeal K inferInstance).subschemeι
+  (e : Y ≅ (alongBoundary (Φ.boundaryIdealSheaf K).subschemeι
       (fun j ↦ (s j).internalCenter K b (c j))).1)
   (he : e.inv ≫ T.toBase ≫ (X ↘ Spec (.of K)) =
-    (alongBoundary (Φ.toricBoundaryIdeal K inferInstance).subschemeι
+    (alongBoundary (Φ.boundaryIdealSheaf K).subschemeι
       (fun j ↦ (s j).internalCenter K b (c j))).2.toTower.toBase ≫
       ((Φ.finiteFanScheme K) ↘ Spec (.of K)))
   (hD : ((D.comap T.toBase).comap e.inv).support =
-    (alongBoundary (Φ.toricBoundaryIdeal K inferInstance).subschemeι
+    (alongBoundary (Φ.boundaryIdealSheaf K).subschemeι
       (fun j ↦ (s j).internalCenter K b (c j))).2.boundaryι.ker.support)
 
 local notation "charge" =>
@@ -165,23 +165,23 @@ variable {c₀ c₁ : Fin n → Kˣ}
     {T₁ : TauCeti.AlgebraicGeometry.BlowupTower X₁ d₁ Y₁}
   (hT₀ : IsNodalBoundaryTower D₀ (X₀ ↘ Spec (.of K)) (𝟙 X₀) T₀)
   (hT₁ : IsNodalBoundaryTower D₁ (X₁ ↘ Spec (.of K)) (𝟙 X₁) T₁)
-  (e₀ : Y₀ ≅ (alongBoundary (Φ.toricBoundaryIdeal K inferInstance).subschemeι
+  (e₀ : Y₀ ≅ (alongBoundary (Φ.boundaryIdealSheaf K).subschemeι
       (fun j ↦ (s j).internalCenter K b (c₀ j))).1)
-  (e₁ : Y₁ ≅ (alongBoundary (Φ.toricBoundaryIdeal K inferInstance).subschemeι
+  (e₁ : Y₁ ≅ (alongBoundary (Φ.boundaryIdealSheaf K).subschemeι
       (fun j ↦ (s j).internalCenter K b (c₁ j))).1)
   (he₀ : e₀.inv ≫ T₀.toBase ≫ (X₀ ↘ Spec (.of K)) =
-    (alongBoundary (Φ.toricBoundaryIdeal K inferInstance).subschemeι
+    (alongBoundary (Φ.boundaryIdealSheaf K).subschemeι
       (fun j ↦ (s j).internalCenter K b (c₀ j))).2.toTower.toBase ≫
       ((Φ.finiteFanScheme K) ↘ Spec (.of K)))
   (he₁ : e₁.inv ≫ T₁.toBase ≫ (X₁ ↘ Spec (.of K)) =
-    (alongBoundary (Φ.toricBoundaryIdeal K inferInstance).subschemeι
+    (alongBoundary (Φ.boundaryIdealSheaf K).subschemeι
       (fun j ↦ (s j).internalCenter K b (c₁ j))).2.toTower.toBase ≫
       ((Φ.finiteFanScheme K) ↘ Spec (.of K)))
   (hD₀ : ((D₀.comap T₀.toBase).comap e₀.inv).support =
-    (alongBoundary (Φ.toricBoundaryIdeal K inferInstance).subschemeι
+    (alongBoundary (Φ.boundaryIdealSheaf K).subschemeι
       (fun j ↦ (s j).internalCenter K b (c₀ j))).2.boundaryι.ker.support)
   (hD₁ : ((D₁.comap T₁.toBase).comap e₁.inv).support =
-    (alongBoundary (Φ.toricBoundaryIdeal K inferInstance).subschemeι
+    (alongBoundary (Φ.boundaryIdealSheaf K).subschemeι
       (fun j ↦ (s j).internalCenter K b (c₁ j))).2.boundaryι.ker.support)
 
 variable [PrestableFamily (D₀.subscheme ↘ Spec (.of K))]
@@ -203,13 +203,12 @@ variable [PrestableFamily (boundaryOf(K,Φ) ↘ Spec (.of K))]
   {k : ℕ} [NeZero k]
   (B : NodalCycleNumbering q k) (r : ZMod k ≃ Φ.Ray)
   (hcomp : ∀ j, boundaryOf(K,Φ).dualGraphVertexEquiv q (B.vertex j) =
-    Φ.boundaryNormalizationComponentEquiv K hΦ (r j))
+    Φ.boundaryNormalizationComponentEquiv K (r j))
   (hdet : ∀ j, b.detDualEquiv (r j).primitiveGenerator (r (j + 1)).primitiveGenerator = 1)
   (hnodes : ∀ j, ∃ σ : Φ.cones, (r j).toCone ≤ σ ∧ (r (j + 1)).toCone ≤ σ ∧
-    (Φ.toricBoundaryIdeal K inferInstance).subschemeι
-      ((Φ.toricBoundaryIdeal K inferInstance).subscheme.dualGraphEdgeEquiv q (B.edge j)).val =
+    (Φ.boundaryIdealSheaf K).subschemeι
+      ((Φ.boundaryIdealSheaf K).subscheme.dualGraphEdgeEquiv q (B.edge j)).val =
       (Φ.distinguishedSection (R := K) σ) (IsLocalRing.closedPoint K))
-
 
 variable
     {gν₀ : (boundaryOf(K,Φ).singularLocus K).blowup ⟶

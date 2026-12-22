@@ -8,8 +8,8 @@ module
 public import QPainleve.Geometry.Toric.BaseChange.Boundary.Subdivision
 public import TauCeti.AlgebraicGeometry.Blowup.StrictTransform.Basic
 
-import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Reduced
 import QPainleve.AlgebraicGeometry.IdealSheaf.VanishingIdeal
+import TauCeti.AlgebraicGeometry.Blowup.StrictTransform.Reduced
 
 /-!
 # Strict transforms of toric ray divisors
@@ -33,19 +33,21 @@ variable (R : Type u) [CommRing R] [IsDomain R] [IsNoetherianRing R]
 
 /-- A surviving ray whose generic point lies outside the blowup center defines the
 strict transform of its original ray divisor. -/
-theorem comap_ker_blowupMap_rayDivisorIdeal (hregΦ : Φ.IsRegular) (hregΨ : Ψ.IsRegular)
+theorem comap_ker_blowupMap_rayIdealSheaf
     {I : (Ψ.finiteFanScheme R).IdealSheafData} (e : Φ.finiteFanScheme R ≅ I.blowup)
     (he : e.hom ≫ I.blowupToBase = h.toFanHom.finiteFanSchemeHom R) (ρ : Ψ.Ray)
-    (hρ : (Ψ.rayBoundaryChartPoint (R := R) hregΨ ρ).val ∉ I.support) :
-    (I.blowupMap (Ψ.rayDivisorIdeal R hregΨ ρ).subschemeι).ker.comap e.hom =
-      Φ.rayDivisorIdeal R hregΦ (h.liftRay ρ) := by
-  let x := (Φ.rayBoundaryChartPoint (R := R) hregΦ (h.liftRay ρ)).val
-  have hx : I.blowupToBase (e.hom x) = (Ψ.rayBoundaryChartPoint (R := R) hregΨ ρ).val := by
+    (hρ : (Ψ.rayGenericPoint R ρ).val ∉ I.support) :
+    (I.blowupMap (Ψ.rayIdealSheaf R ρ).subschemeι).ker.comap e.hom =
+      Φ.rayIdealSheaf R (h.liftRay ρ) := by
+  let x := (Φ.rayGenericPoint R (h.liftRay ρ)).val
+  have hx : I.blowupToBase (e.hom x) = (Ψ.rayGenericPoint R ρ).val := by
     rw [← Scheme.Hom.comp_apply, he]
-    exact h.finiteFanSchemeHom_rayBoundaryChartPoint_liftRay R hregΦ hregΨ ρ
+    exact h.finiteFanSchemeHom_rayGenericPoint_liftRay R ρ
   have houtside : e.hom x ∉ ((I.comap I.blowupToBase).support : Set I.blowup) := by
     rwa [support_comap, Closeds.coe_preimage, Set.mem_preimage, hx]
-  rw [Ψ.rayDivisorIdeal_def R, ← hx, I.ker_blowupMap_vanishingIdeal_closure_singleton houtside,
-    comap_vanishingIdeal_closure_singleton_apply, Φ.rayDivisorIdeal_def R]
+  rw [Ψ.rayIdealSheaf_eq_vanishingIdeal_rayGenericPoint R, ← hx,
+    I.ker_blowupMap_vanishingIdeal_closure_singleton houtside,
+    comap_vanishingIdeal_closure_singleton_apply,
+    Φ.rayIdealSheaf_eq_vanishingIdeal_rayGenericPoint R]
 
 end TauCeti.Toric.Fan.IsSubdivision

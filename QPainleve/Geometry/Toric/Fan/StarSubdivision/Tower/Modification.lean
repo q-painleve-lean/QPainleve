@@ -8,6 +8,7 @@ module
 public import QPainleve.Geometry.Toric.BaseChange.Fan.Map
 public import TauCeti.AlgebraicGeometry.Morphisms.Modification.Basic
 
+import TauCeti.Geometry.Toric.Algebraic.BaseChange.FieldFibres
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Basic
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
@@ -42,7 +43,7 @@ theorem IsSubdivision.isModification_finiteFanSchemeHom (h : Ψ.IsSubdivision Φ
   obtain ⟨_, _, T, e, hT, he, -⟩ := h.exists_toric_subdivision_blowup_tower_with k hΦ hΨ hN
     s (fun {_} _ _ ↦ True) (by intros; trivial)
   let : SmoothOfRelativeDimension 2 s :=
-    hN ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec (R := k) hΦ
+    hN ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k
   have : IsModification T.toBase :=
     hT.isClosedPointTower.isModification_of_smoothOfRelativeDimension_two s
   rw [← he]

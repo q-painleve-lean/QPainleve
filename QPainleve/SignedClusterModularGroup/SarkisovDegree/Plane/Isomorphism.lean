@@ -74,7 +74,8 @@ theorem pullback_hyperplane_eq_of_plane_degree_one (hT : IsClosedPointTower P T)
   calc
     pullback g H = (T.picardHom (v.1, v.2)).toMul := by
       simpa only [picardMarking_apply, ofMul_toMul, toMul_ofMul, Prod.mk.eta] using hv.symm
-    _ = pullback T.toBase H := by rw [hv₁, hv₂, picardHom_apply_zero, toMul_ofMul]
+    _ = pullback T.toBase H := by
+      rw [hv₁, hv₂, picardHom_apply_zero_right, toMul_ofMul, toMul_ofMul]
 
 /-- A positive-degree plane resolution has degree one if none of its nonnegative base
 orders exceeds one third of the plane degree. Orders include infinitely near centers. -/
@@ -89,7 +90,7 @@ theorem plane_degree_eq_one_of_no_high_multiplicity (hT : IsClosedPointTower P T
   have hsq : ∑ j, (v.2 j) ^ 2 = classIntersectionNumber k P v.1.toMul v.1.toMul - 1 :=
     (hT.homaloidal_intersection_identities g hg hbir).1
   have hsum : (∑ j, -v.2 j) = -classIntersectionNumber k P v.1.toMul
-      (mk (canonicalBundle k P 2)) - 3 :=
+      (mk (Scheme.canonicalBundle k P 2)) - 3 :=
     (hT.homaloidal_intersection_identities g hg hbir).2
   rw [classIntersectionNumber_projectivePlane (by simp), ofMul_toMul, ← pow_two] at hsq
   erw [classIntersectionNumber_projectivePlane (by simp), ofMul_toMul,
@@ -112,7 +113,7 @@ theorem existsUnique_iso_of_plane_degree_one (hT : IsClosedPointTower P T)
     degree v.1 = 1 → ∃! e : P ≅ P, T.toBase ≫ e.hom = g ∧ e.hom ≫ s = s := by
   intro _ v hd
   let : Y.Over S := ⟨T.toBase ≫ s⟩
-  have : Y.IsProjectiveOver k := T.isProjectiveOver k
+  have : Y.IsProjectiveOver k := T.isProjectiveOver k (h := ⟨rfl⟩)
   have : IsIntegral Y := hT.isIntegral (s)
   have : SmoothOfRelativeDimension 2 (Y ↘ S) := hT.smoothOfRelativeDimension s
   have : g.IsOver S := ⟨hg⟩

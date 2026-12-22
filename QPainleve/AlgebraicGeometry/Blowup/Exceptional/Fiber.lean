@@ -7,11 +7,11 @@ module
 
 public import TauCeti.AlgebraicGeometry.Blowup.CenterFiber
 public import Mathlib.RingTheory.RegularLocalRing.Defs
-public import QPainleve.RingTheory.ReesAlgebra.AssociatedGraded
 public import TauCeti.AlgebraicGeometry.Blowup.Exceptional
 public import TauCeti.AlgebraicGeometry.Blowup.IdealSheaf
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Points
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.Basic
+public import TauCeti.RingTheory.ReesAlgebra.AssociatedGraded
 public import TauCeti.RingTheory.Regular.AssociatedGraded
 
 import QPainleve.AlgebraicGeometry.Blowup.RegularPair
@@ -119,14 +119,11 @@ theorem preimage_basicOpen_affineBlowupExceptionalIsoProjectiveLine (j : Fin 2) 
   intro hj
   refine preimage_basicOpen_affineBlowupExceptionalIsoProjectiveLine_of_symbol h hI
     (monomialDegreeOne hj) (projectiveLine.coord S j) ?_
-  rw [affineBlowupParameterAlgebraEquiv_coord h hI j, toAssociatedGraded_monomialDegreeOne]
+  rw [affineBlowupParameterAlgebraEquiv_coord h hI j]
+  have h : monomialDegreeOne hj = ⟨Polynomial.monomial 1 _, monomial_mem.mpr (by rwa [pow_one])⟩ :=
+    Subtype.ext (coe_monomialDegreeOne hj)
+  rw [h, toAssociatedGraded_monomial]
 
 end RegularPair
 
 end QPainleve
-
-namespace AlgebraicGeometry.Scheme.IdealSheafData
-
-open QPainleve RingTheory.Sequence
-
-end AlgebraicGeometry.Scheme.IdealSheafData

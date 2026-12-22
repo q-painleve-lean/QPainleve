@@ -44,8 +44,8 @@ local notation "XTor[" l "]" => Spec (CommRingCat.of (LaurentRing k₀ (Fin l)))
 local notation "D[" M "]" => Scheme.Hom.ker (Over.Hom.left (Arrow.hom (MarkedSurface.pair M)))
 local notation "center" c:arg => (fun j : Fin _ ↦ c (ofAdd (Pi.single j 1)))
 
-variable [PrestableFamily ((Φ.toricBoundaryIdeal k₀ h₀).subscheme ↘ Spec (.of k₀))]
-  {γ : Type*} {a : γ → ((Φ.toricBoundaryIdeal k₀ h₀).subscheme ↘ Spec (.of k₀)).smoothLocus}
+variable [PrestableFamily ((Φ.boundaryIdealSheaf k₀).subscheme ↘ Spec (.of k₀))]
+  {γ : Type*} {a : γ → ((Φ.boundaryIdealSheaf k₀).subscheme ↘ Spec (.of k₀)).smoothLocus}
   {T : NodalCycleNumbering a m} {origin : ZMod m}
   {ι : L →ₗ[ℤ] Additive (LineBundleClass (Φ.finiteFanScheme k₀)) × (Fin r → ℤ)}
 
@@ -60,16 +60,16 @@ variable {c d : Multiplicative (Fin r → ℤ) →* k₀ˣ} {P Q : MarkedSurface
   (p : ContractedToricFiber b s hΦ T origin ι c P)
   (q : ContractedToricFiber b s hΦ T origin ι d Q)
 
-local notation "rayAt" => Φ.rayFinEquivOfNodalCycleNumbering k₀ hΦ T origin
+local notation "rayAt" => Φ.rayFinEquivOfNodalCycleNumbering k₀ T origin
 
 private theorem strictMono_boundaryRayOffset (hP : D[P].IsEffectiveCartier) :
     StrictMono fun j : Fin n ↦ (rayAt).symm (p.numberedBoundaryRays hP (ZMod.finEquiv n j)) := by
   let : PrestableFamily (P.boundary ↘ S) := P.prestable
-  let e := Φ.rayEquivOfNodalCycleNumbering k₀ hΦ T
-  have he (j : ZMod m) : (Φ.boundaryNormalizationComponentEquiv k₀ hΦ).symm (T.component j) =
+  let e := Φ.rayEquivOfNodalCycleNumbering k₀ T
+  have he (j : ZMod m) : (Φ.boundaryNormalizationComponentEquiv k₀).symm (T.component j) =
       e j :=
     (Equiv.symm_apply_eq _).mpr
-      (Φ.boundaryNormalizationComponentEquiv_rayEquivOfNodalCycleNumbering k₀ hΦ T j).symm
+      (Φ.boundaryNormalizationComponentEquiv_rayEquivOfNodalCycleNumbering k₀ T j).symm
   let u := (p.numberedBoundaryRays hP).trans e.symm.toEmbedding
   have hzero : u 0 = origin := by
     simp only [u, Function.Embedding.trans_apply, Equiv.toEmbedding_apply,
@@ -218,7 +218,7 @@ theorem boundaryClass_eq_of_range_numberedBoundaryRays_eq
   have hN : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
   let : SmoothOfRelativeDimension 2 ((Φ.finiteFanScheme k₀) ↘ S) := by
     rw [← hN, Φ.finiteFanScheme_over k₀]
-    exact Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+    exact hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
   let : IsModification (e.inv ≫ A.toBase) := he.symm ▸ p.modification
   let : IsModification (f.inv ≫ U.toBase) := hf.symm ▸ q.modification
   have hsurvives :

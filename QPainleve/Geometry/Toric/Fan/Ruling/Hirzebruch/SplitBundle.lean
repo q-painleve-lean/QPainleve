@@ -6,7 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.RelativeProj.ProjectiveLineCharts.Overlap
-public import QPainleve.Geometry.Toric.Fan.Boundary.Ideal
+public import QPainleve.Geometry.Toric.BaseChange.Boundary.RayDivisor
+public import QPainleve.Geometry.Toric.BaseChange.Boundary.StrictTransform
 public import QPainleve.Geometry.Toric.Fan.Ruling.Hirzebruch.Gluing
 
 import QPainleve.Geometry.Toric.Fan.Hirzebruch.CoordinateBoundary
@@ -201,7 +202,7 @@ local notation "q" => Φ.characterRuling K (LinearMap.toAddMonoidHom (Basis.coor
   (nonneg_or_nonpos_hirzebruch_ruling_character b e r hr)
 local notation "E[" k "]" => hirzebruchRulingAffineIso K b e r hr hΦ hc k
 local notation "v[" k "]" => Iso.inv (E[k]) ≫ pullback.fst q j[k]
-local notation "I[" l "]" => Φ.rayDivisorIdeal K hΦ (r ((![0, 2] : Fin 2 → Fin 4) l))
+local notation "I[" l "]" => Φ.rayIdealSheaf K (r ((![0, 2] : Fin 2 → Fin 4) l))
 
 private def rulingCover : (X).OpenCover :=
   (Scheme.Cover.mkOfCovers (Fin 2) (fun k ↦ A[k]) (projectiveLineAffineFanι K)
@@ -244,7 +245,7 @@ theorem exists_hirzebruch_boundary_iso_of_split_twisting
       (∀ l : Fin 2, (σ[a,b';l]).ker.comap f.hom = I[l]) ∧
       let π := B[a,b'].relativeProjToBase
       let D := (σ[a,b';0]).ker * (σ[a,b';1]).ker * (p₀[0].ker.comap π) * (p₀[1].ker.comap π)
-      D.comap f.hom = Φ.toricBoundaryIdeal K hc.nonempty_cones := by
+      D.comap f.hom = Φ.boundaryIdealSheaf K := by
   let := hc.nonempty_cones
   obtain ⟨f, ⟨hbase, hcharts⟩, -⟩ := existsUnique_hirzebruch_ruling_iso_of_overlap_transition
     K B[a,b'].relativeProjToBase b e r hr hΦ hc (fun k ↦ u[a,b';k])
@@ -263,14 +264,14 @@ identifies the toric boundary with the two summand sections and coordinate fiber
 theorem exists_hirzebruch_model_of_split_twisting
     (hi : IsIntegralLattice i) (a b' : ℤ) :
     let n := (b' - a).natAbs
-    ∃ (Ψ : Fan i) (_ : Ψ.IsRegular) (hΨc : Ψ.IsComplete) (s : Fin 4 ≃ Ψ.Ray)
+    ∃ (Ψ : Fan i) (_ : Ψ.IsRegular) (_ : Ψ.IsComplete) (s : Fin 4 ≃ Ψ.Ray)
       (hs : (fun j ↦ (s j).primitiveGenerator) = ![b 0, b 1, -b 0, (n : ℤ) • b 0 - b 1])
       (f : (Ψ.finiteFanScheme K) ≅ B[a,b'].relativeProj),
       f.hom ≫ B[a,b'].relativeProjToBase = Ψ.characterRuling K (b.coord 1).toAddMonoidHom
         (nonneg_or_nonpos_hirzebruch_ruling_character b (n : ℤ) s hs) ∧
       let π := B[a,b'].relativeProjToBase
       let D := (σ[a,b';0]).ker * (σ[a,b';1]).ker * (p₀[0].ker.comap π) * (p₀[1].ker.comap π)
-      D.comap f.hom = Ψ.toricBoundaryIdeal K hΨc.nonempty_cones := by
+      D.comap f.hom = Ψ.boundaryIdealSheaf K := by
   dsimp only
   let n := (b' - a).natAbs
   obtain ⟨Ψ, ⟨hΨ, hΨc, hrange⟩, -⟩ := existsUnique_hirzebruch_fan b hi n

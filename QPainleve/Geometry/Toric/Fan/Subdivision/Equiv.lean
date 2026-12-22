@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Fan.Equiv
-public import TauCeti.Geometry.Toric.Algebraic.Fan.Subdivision
+public import TauCeti.Geometry.Toric.Algebraic.Fan.Subdivision.Basic
 
 /-!
 # Transport of fan subdivisions

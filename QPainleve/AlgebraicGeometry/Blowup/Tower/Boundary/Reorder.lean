@@ -295,8 +295,7 @@ private theorem Reordered.snoc {T U : Σ Y, WithBoundary i n Y} {σ : Fin n → 
     rw [hf, Category.assoc, he]
   · intro j
     refine Fin.lastCases ?_ (fun a ↦ ?_) j
-    · simp only [Fin.snoc_last, WithBoundary.toTower_snoc, exceptionalClass_snoc_last,
-        ← blowupExceptionalClass_def]
+    · simp only [Fin.snoc_last, WithBoundary.toTower_snoc, exceptionalClass_snoc_last]
       exact hEf
     · simp only [Fin.snoc_castSucc, Function.comp_apply, WithBoundary.toTower_snoc,
         exceptionalClass_snoc_castSucc]
@@ -318,10 +317,10 @@ private theorem reordered_swapLastTwo (T : Σ Y, WithBoundary i n Y) (J K : Cent
   · intro j
     refine Fin.lastCases ?_ (fun a ↦ Fin.lastCases ?_ (fun b ↦ ?_) a) j
     · simpa only [swapLastTwo, Fin.snoc_last, WithBoundary.toTower_snoc,
-        exceptionalClass_snoc_castSucc, exceptionalClass_snoc_last, ← blowupExceptionalClass_def]
+        exceptionalClass_snoc_castSucc, exceptionalClass_snoc_last]
         using hJ
     · simpa only [swapLastTwo, Fin.snoc_castSucc, Fin.snoc_last, WithBoundary.toTower_snoc,
-        exceptionalClass_snoc_castSucc, exceptionalClass_snoc_last, ← blowupExceptionalClass_def]
+        exceptionalClass_snoc_castSucc, exceptionalClass_snoc_last]
         using hK
     · simp only [swapLastTwo, Fin.snoc_castSucc, Function.comp_apply, WithBoundary.toTower_snoc,
         exceptionalClass_snoc_castSucc, pullback_comp, ← he]

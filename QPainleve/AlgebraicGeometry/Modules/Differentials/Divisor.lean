@@ -42,20 +42,20 @@ variable (R : Type u) [CommRing R] {X Y : Scheme.{u}}
 /-- The numerator of the pullback of a top form with a specified Cartier denominator
 has zero ideal equal to the ramification ideal. -/
 theorem imageIdealSheaf_twistedToUnit_pullback_topForm
-    {L : InvertibleSheaf Y} (e : L ≅ canonicalBundle R Y n) :
+    {L : InvertibleSheaf Y} (e : L ≅ Scheme.canonicalBundle R Y n) :
     letI := SmoothOfRelativeDimension.smooth n (X ↘ Spec (.of R))
     let F := InvertibleSheaf.pullback f
-    ((F.obj L).twistedToUnit (canonicalBundle R X n)
-      ((F.map e.hom).hom ≫ topDifferentialFormsMap R f n)).imageIdealSheaf =
+    ((F.obj L).twistedToUnit (Scheme.canonicalBundle R X n)
+      ((F.map e.hom).hom ≫ (f.canonicalBundleMap R n).hom)).imageIdealSheaf =
         ramificationIdealSheaf R f := by
   let F := InvertibleSheaf.pullback f
   let e' := (SheafOfModules.isInvertible X).ι.mapIso (F.mapIso e)
   exact (InvertibleSheaf.imageIdealSheaf_twistedToUnit_comp_iso e'
-    (topDifferentialFormsMap R f n)).trans
-      (ramificationIdealSheaf_eq_imageIdealSheaf_topDifferentialFormsMap R f n).symm
+    (f.canonicalBundleMap R n).hom).trans
+      (ramificationIdealSheaf_eq_imageIdealSheaf_twistedToUnit_canonicalBundleMap R f n).symm
 
 variable [IsIntegral X] {D : Y.IdealSheafData}
-  (hD : D.IsEffectiveCartier) (e : hD.toInvertibleSheaf ≅ canonicalBundle R Y n)
+  (hD : D.IsEffectiveCartier) (e : hD.toInvertibleSheaf ≅ Scheme.canonicalBundle R Y n)
   (hTotal : (D.comap f).IsEffectiveCartier)
 
 /-- The divisor of the pulled-back top form specified by `e`. Its numerator is the
@@ -67,8 +67,8 @@ def pullbackTopFormDivisor
     CartierDivisor X :=
   letI := SmoothOfRelativeDimension.smooth n (X ↘ Spec (.of R))
   let F := InvertibleSheaf.pullback f
-  let numerator := ((F.obj hD.toInvertibleSheaf).twistedToUnit (canonicalBundle R X n)
-    ((F.map e.hom).hom ≫ topDifferentialFormsMap R f n)).imageIdealSheaf
+  let numerator := ((F.obj hD.toInvertibleSheaf).twistedToUnit (Scheme.canonicalBundle R X n)
+    ((F.map e.hom).hom ≫ (f.canonicalBundleMap R n).hom)).imageIdealSheaf
   let hNum : numerator.IsEffectiveCartier :=
     Eq.mpr (congrArg Scheme.IdealSheafData.IsEffectiveCartier
       (imageIdealSheaf_twistedToUnit_pullback_topForm R f n e)) hRam

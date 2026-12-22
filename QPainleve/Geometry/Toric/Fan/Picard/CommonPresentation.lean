@@ -97,8 +97,8 @@ theorem exists_common_toric_presentation_of_picard_isometry
     (e :
       letI : (X).Over S := ⟨(tower[b, s, c]).toBase ≫ ((Φ.finiteFanScheme k₀) ↘ S)⟩
       letI : (Y).Over S := ⟨(tower[b', s', d]).toBase ≫ ((Ψ.finiteFanScheme k₀) ↘ S)⟩
-      letI : (X).IsProjectiveOver k₀ := (tower[b, s, c]).isProjectiveOver k₀
-      letI : (Y).IsProjectiveOver k₀ := (tower[b', s', d]).isProjectiveOver k₀
+      letI : (X).IsProjectiveOver k₀ := (tower[b, s, c]).isProjectiveOver k₀ (h := ⟨rfl⟩)
+      letI : (Y).IsProjectiveOver k₀ := (tower[b', s', d]).isProjectiveOver k₀ (h := ⟨rfl⟩)
       letI := isIntegral_internalBlowupTower k₀ b s c hΦ
       letI := isIntegral_internalBlowupTower k₀ b' s' d hΨ
       letI : SmoothOfRelativeDimension 2 (X ↘ S) :=
@@ -125,7 +125,7 @@ theorem exists_common_toric_presentation_of_picard_isometry
     (fun r ↦ by obtain ⟨j, rfl⟩ := u.surjective r; rw [hf]; exact hD j)
   have hdet := f.detDualEquiv_of_matching_adjacent_rays b b' hΦ (hf 0) (hf (0 + 1))
     (hu 0).1 (hv 0).1 (hu 0).2
-  have hlift := f.existsUnique_isLift_internalBlowupTower k₀ b b' hdet s d hΦ
+  have hlift := f.existsUnique_isLift_internalBlowupTower k₀ b b' hdet s d
   rw [hcenters] at hlift
   obtain ⟨g, ⟨hg, hboundary⟩, -⟩ := hlift
   refine ⟨f, ⟨hf, hcenters, g, hg, hboundary, ?_⟩, ?_⟩

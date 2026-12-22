@@ -54,9 +54,9 @@ local notation "j₁" => Ray.mutationTargetBoundaryι b ρ hOpp c
 variable {n : ℕ}
 
 local notation "targetModel(" t "," d ")" =>
-  internalBlowupTower K (h₀ := hΨ₀) b (Fin.cons reverseRay t) (Fin.cons c⁻¹ d)
+  internalBlowupTower K b (Fin.cons reverseRay t) (Fin.cons c⁻¹ d)
 local notation "targetTail(" t "," d ")" =>
-  alongBoundary (j₁) (fun l ↦ Ray.internalCenter K (h₀ := hΨ₀) b (t l) (d l))
+  alongBoundary (j₁) (fun l ↦ Ray.internalCenter K b (t l) (d l))
 
 omit hΦ₀ in
 omit [PerfectField K] in
@@ -69,12 +69,12 @@ private theorem exists_iso_targetModel_targetTail (t : Fin n → (Ψ).Ray) (d : 
         ((P₁).picardHom (a, fun _ ↦ z), x)).toMul =
           ((targetModel(t,d)).2.toTower.picardHom (a, Fin.cons z x)).toMul := by
   let : Nonempty (Ψ).cones := hΨ₀
-  let J := Ray.internalCenter K (h₀ := hΨ₀) b (reverseRay) c⁻¹
-  have hJ : J.val.map ((Ψ).toricBoundaryIdeal K hΨ₀).subschemeι = I₁ := by
+  let J := Ray.internalCenter K b (reverseRay) c⁻¹
+  have hJ : J.val.map ((Ψ).boundaryIdealSheaf K).subschemeι = I₁ := by
     rw [Ray.mutationTargetCenterIdeal_eq]
     exact Ray.map_internalCenter_subschemeι K b _ _
-  let D := (Ψ).toricBoundaryIdeal K hΨ₀
-  let K := fun l : Fin n ↦ Ray.internalCenter K (h₀ := hΨ₀) b (t l) (d l)
+  let D := (Ψ).boundaryIdealSheaf K
+  let K := fun l : Fin n ↦ Ray.internalCenter K b (t l) (d l)
   have hmodel : targetModel(t,d) = alongBoundary D.subschemeι (Fin.cons J K) := by
     rw [internalBlowupTower_eq_alongBoundary]
     congr 1
@@ -112,7 +112,7 @@ theorem Ray.exists_ordered_target_model_of_resolves (hΦ : Φ.IsRegular)
       let B := targetModel(rays(k),params(k))
       ∃ e : A.1 ≅ B.1, e.hom ≫ B.2.toTower.toBase = r ∧
         A.2.boundaryι ≫ e.hom =
-          (ρ.mutationBoundaryIso b hOpp c hΦ).hom ≫ B.2.boundaryι ∧
+          (ρ.mutationBoundaryIso b hOpp c).hom ≫ B.2.boundaryι ∧
         ∀ a z x,
           let y := mutationPicardEquiv K b (fun _ : Fin 1 ↦ ρ) 0 hOpp hΦ (a, fun _ ↦ z)
           pullback e.hom (B.2.toTower.picardHom (a, Fin.cons z x)).toMul =

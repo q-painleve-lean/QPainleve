@@ -18,7 +18,6 @@ import QPainleve.Geometry.Toric.Fan.Picard.StrictTransform
 import QPainleve.Geometry.Toric.Fan.Rationality
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 
-
 /-!
 # Nodal contractions after moving internal centers
 
@@ -52,7 +51,7 @@ local notation "T[" c "]" => WithBoundary.toTower (Sigma.snd (model[c]))
 local notation "B[" c "]" => Scheme.Hom.ker (WithBoundary.boundaryι (Sigma.snd (model[c])))
 local notation "hT[" c "]" => isClosedPointTower_internalBlowupTower k b s c
 local notation "rankTwo" => Eq.trans (finrank_eq_card_basis b) (Fintype.card_fin 2)
-local notation "K[" X "]" => LineBundleClass.mk (canonicalBundle k X 2)
+local notation "K[" X "]" => LineBundleClass.mk (Scheme.canonicalBundle k X 2)
 local notation "I[" p "]" =>
   vanishingIdeal (Closeds.mk (closure (Singleton.singleton p)) isClosed_closure)
 local notation "bp[" c "," ρ "]" => internalBlowupBoundaryPrimeEquiv k hΦ b s c ρ
@@ -70,7 +69,7 @@ theorem isExceptionalCurveOfFirstKind_internalBlowupRay_iff
   classical
   let : SmoothOfRelativeDimension 2 (Z ↘ S) := by
     rw [Φ.finiteFanScheme_over k]
-    exact rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k hΦ
+    exact rankTwo ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k
   let : (Z).IsProjectiveOver k := Φ.isProjectiveOver_finiteFanScheme_of_isComplete k hΦ hc b
   let : IsIntegral Z := inferInstance
   let : Y[c].Over S := ⟨(T[c]).toBase ≫ Z ↘ S⟩
@@ -81,8 +80,8 @@ theorem isExceptionalCurveOfFirstKind_internalBlowupRay_iff
   let : SmoothOfRelativeDimension 2 (Y[d] ↘ S) := (hT[d]).smoothOfRelativeDimension (Z ↘ S)
   let : IsIntegral Y[c] := isIntegral_internalBlowupTower k b s c hΦ
   let : IsIntegral Y[d] := isIntegral_internalBlowupTower k b s d hΦ
-  let : Y[c].IsProjectiveOver k := (T[c]).isProjectiveOver k
-  let : Y[d].IsProjectiveOver k := (T[d]).isProjectiveOver k
+  let : Y[c].IsProjectiveOver k := (T[c]).isProjectiveOver k (h := ⟨rfl⟩)
+  let : Y[d].IsProjectiveOver k := (T[d]).isProjectiveOver k (h := ⟨rfl⟩)
   let : Scheme.IsRationalOver (Z ↘ S) := by
     let := hc.nonempty_cones
     infer_instance
@@ -120,6 +119,7 @@ theorem isExceptionalCurveOfFirstKind_internalBlowupRay_iff
   have h := hc'.trans (Iff.trans (by rw [hsq, hpair]) hd'.symm)
   exact h
 
+omit [Nonempty Φ.cones] in
 private theorem bijOn_surviving_rays (d : Fin r → kˣ) (ρ : Φ.Ray) :
     Set.BijOn (fun τ ↦ (bp[d,τ]).val) {τ | τ ≠ ρ}
       ((B[d]).boundaryPrimes \ (C[d,ρ]).support) := by
@@ -170,12 +170,12 @@ theorem exists_matching_nodal_boundary_blowdown
   intro _
   let : SmoothOfRelativeDimension 2 (Z ↘ S) := by
     rw [Φ.finiteFanScheme_over k]
-    exact rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k hΦ
+    exact rankTwo ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k
   let : (Z).IsProjectiveOver k := Φ.isProjectiveOver_finiteFanScheme_of_isComplete k hΦ hc b
   let : IsIntegral Y[d] := isIntegral_internalBlowupTower k b s d hΦ
-  let : Y[d].IsProjectiveOver k := (T[d]).isProjectiveOver k
+  let : Y[d].IsProjectiveOver k := (T[d]).isProjectiveOver k (h := ⟨rfl⟩)
   let : SmoothOfRelativeDimension 2 (Y[d] ↘ S) := (hT[d]).smoothOfRelativeDimension (Z ↘ S)
-  let hBase := Φ.isEffectiveCartier_boundaryIdeal k hΦ hc rankTwo
+  let hBase := Φ.isEffectiveCartier_boundaryIdealSheaf k hΦ
   let hB := isEffectiveCartier_internalBlowupBoundary k b s hΦ d hBase
   have hcan : LineBundleClass.mk hB.toInvertibleSheaf = K[Y[d]] :=
     canonicalClass_internalBlowupTower k b s d hΦ hBase hB

@@ -8,9 +8,13 @@ module
 public import QPainleve.Geometry.Toric.Fan.Boundary.Transport
 public import QPainleve.Geometry.Toric.Fan.Evaluation
 
+import Mathlib.AlgebraicGeometry.ZariskisMainTheorem
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Reorder
-import QPainleve.AlgebraicGeometry.Morphisms.Modification.IsoLocus
 import QPainleve.AlgebraicGeometry.RationalMap.Composition.Basic
+import TauCeti.AlgebraicGeometry.Morphisms.Dominant
+import TauCeti.AlgebraicGeometry.Morphisms.Modification.FunctionField
+import TauCeti.AlgebraicGeometry.Morphisms.Modification.Lift
+import TauCeti.AlgebraicGeometry.Scheme.Normal
 
 /-!
 # Marked reindexing of toric blowups
@@ -34,6 +38,7 @@ variable (K : Type) [Field K] [PerfectField K]
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {Φ : Fan i} [h₀ : Nonempty Φ.cones] {n : ℕ}
 
+omit [PerfectField K] in
 /-- Reordering the centers preserves the strict boundary and carries the total exceptional
 coordinates along the permutation, provided that coincident centers retain their order. -/
 theorem exists_iso_internalBlowupPicardMarking_reindex (b : Basis (Fin 2) ℤ N)
@@ -49,12 +54,12 @@ theorem exists_iso_internalBlowupPicardMarking_reindex (b : Basis (Fin 2) ℤ N)
           (internalBlowupPicardMarking K b s c hΦ (a, x)).toMul := by
   let J (j : Fin n) := (s j).internalCenter K b (c j)
   have hd (a b : Fin n) (hab : a < b) (hba : σ b < σ a) :
-      Disjoint ((J (σ a)).val.support : Set (Φ.toricBoundaryIdeal K h₀).subscheme)
+      Disjoint ((J (σ a)).val.support : Set (Φ.boundaryIdealSheaf K).subscheme)
         ((J (σ b)).val.support : Set _) := by
     simpa only [J, Scheme.IdealSheafData.map_id] using
       (disjoint_support_map_internalCenter_iff K _ (𝟙 _) _ _ _ _).mpr (h a b hab hba)
   have hm := exists_iso_alongBoundary_reindex_of_disjoint_inversions
-    (i := (Φ.toricBoundaryIdeal K h₀).subschemeι) J σ hd
+    (i := (Φ.boundaryIdealSheaf K).subschemeι) J σ hd
   have hJ : J ∘ σ = (fun j ↦ ((s ∘ σ) j).internalCenter K b ((c ∘ σ) j)) := rfl
   dsimp only at hm
   rw [hJ, ← internalBlowupTower_eq_alongBoundary K b s c,
@@ -76,6 +81,7 @@ variable {N N' V V' : Type} [AddCommGroup N] [AddCommGroup N']
 local notation "t" σ:arg => e.rayEquiv ∘ s ∘ σ
 local notation "φ" => e.toFanHom.finiteFanSchemeHom K
 
+omit [PerfectField K] in
 /-- A determinant-preserving fan equivalence and an order-preserving matching of
 coincident centers transport the strict boundary and all total exceptional coordinates. -/
 theorem exists_iso_transport_internalBlowupPicardMarking
@@ -98,7 +104,7 @@ theorem exists_iso_transport_internalBlowupPicardMarking
   obtain ⟨f, hf, hfB, hmark⟩ :=
     Fan.exists_iso_internalBlowupPicardMarking_reindex K b s c hΦ σ h
   obtain ⟨f', ⟨hf', hf'B⟩, -⟩ :=
-    e.existsUnique_isLift_internalBlowupTower K b b' hdet (s ∘ σ) (c ∘ σ) hΦ
+    e.existsUnique_isLift_internalBlowupTower K b b' hdet (s ∘ σ) (c ∘ σ)
   refine ⟨f ≪≫ f', ?_, ?_, ?_⟩
   · rw [Iso.trans_hom, Category.assoc, hf'.hom_toBase, finiteFanSchemeIso_hom, ← Category.assoc, hf]
   · rw [Iso.trans_hom, ← Category.assoc, hfB, hf'B]
@@ -138,7 +144,7 @@ theorem internalBlowupPicardMarking_symm_pullback_inv_of_reindex
   have := Fan.isIntegral_internalBlowupTower K b s c hΦ
   have := Fan.isModification_internalBlowupTower_toBase K b s c hΦ
   have : IsModification π := Fan.isModification_internalBlowupTower_toBase K b' ρ c' hΨ
-  have hfe : f.hom = f'.hom := π.eq_of_comp_eq_of_isModification (hf.trans he.symm)
+  have hfe : f.hom = f'.hom := IsModification.hom_ext π (hf.trans he.symm)
   have happly (x : Fin n → ℤ) : (x ∘ σ) ∘ σ.symm = x := by ext j; simp
   dsimp only
   apply (Fan.internalBlowupPicardMarking K b' ρ c' hΨ).injective

@@ -70,7 +70,7 @@ theorem rulingExchange_bidegree_lt_of_no_high_multiplicity
     (hbir : Scheme.BirationalOver g (𝟙 P)) :
     let : SmoothOfRelativeDimension 2 f := by
       rw [Fan.finiteFanScheme_over K]
-      exact rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ
+      exact rankTwo ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K
     let q := Q(T)
     let hQ := q.isLift.isClosedPointTower hT
     let g' := q.iso.inv ≫ g

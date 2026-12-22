@@ -129,8 +129,8 @@ theorem pullbackSections_binomialSection_zero_eq_smul (i : Fin 2) (c : R) (d : R
     have h := ((Scheme.ΓSpecIso (.of R)).inv.hom).map_mul (c * (↑d⁻¹ : R)) (↑d : R)
     rw [← h, mul_assoc, Units.inv_mul, mul_one]
 
-private theorem zeroIdeal_binomialSection_comap (c : R) (i : Fin 2) :
-    ((L).zeroIdeal (binomialSection R c)).comap j[i] =
+private theorem zeroIdealSheaf_binomialSection_comap (c : R) (i : Fin 2) :
+    ((L).zeroIdealSheaf (binomialSection R c)).comap j[i] =
       (if i = 0 then 1 + C c * X else X + C c : R[X]).zeroIdealSheaf := by
   let U : (P).affineOpens := ⟨U[i], isAffineOpen_basicOpen_coord R i⟩
   let V : (Spec (.of R[X])).affineOpens := ⟨⊤, isAffineOpen_top _⟩
@@ -140,7 +140,7 @@ private theorem zeroIdeal_binomialSection_comap (c : R) (i : Fin 2) :
     (show equivOfIsAffine _ = equivOfIsAffine _ from ?_)
   rw [← equivOfIsAffine_symm_apply, OrderRingIso.apply_symm_apply, equivOfIsAffine_apply]
   rw [ideal_comap_of_le _ j[i] U V (preimage_polynomialChartι_basicOpen_self R i).ge,
-    (L).zeroIdeal_ideal_eq_span_singleton _ U frame[i]
+    (L).zeroIdealSheaf_ideal_eq_span_singleton _ U frame[i]
       (by
         change U[i] ≤ (M).nonvanishingLocus frame[i]
         rw [Proj.twistingSheaf.nonvanishingLocus_chartGenerator]),
@@ -165,8 +165,8 @@ private theorem ker_polynomialPoint_comap_chart (i : Fin 2) (a : R) :
 
 /-- The zero scheme of `X₀ + c X₁` is the actual closed point section `[1 : −c⁻¹]`
 over the coefficient ring. -/
-theorem zeroIdeal_binomialSection (c : Rˣ) :
-    (L).zeroIdeal (binomialSection R (c : R)) =
+theorem zeroIdealSheaf_binomialSection (c : Rˣ) :
+    (L).zeroIdealSheaf (binomialSection R (c : R)) =
       (polynomialPoint R (RingHom.id R) 0 (-(↑c⁻¹ : R))).ker := by
   let cover : (P).OpenCover := Scheme.Cover.mkOfCovers (Fin 2) _ (polynomialChartι R) fun x ↦ by
     have hx : x ∈ Set.range (j[0]) ∪ Set.range (j[1]) := by
@@ -175,12 +175,12 @@ theorem zeroIdeal_binomialSection (c : Rˣ) :
     rcases hx with ⟨y, hy⟩ | ⟨y, hy⟩
     · exact ⟨0, y, hy⟩
     · exact ⟨1, y, hy⟩
-  suffices h : ∀ i : Fin 2, ((L).zeroIdeal (binomialSection R (c : R))).comap j[i] =
+  suffices h : ∀ i : Fin 2, ((L).zeroIdealSheaf (binomialSection R (c : R))).comap j[i] =
       (polynomialPoint R (RingHom.id R) 0 (-(↑c⁻¹ : R))).ker.comap j[i] from
     ext_of_comap_openCover cover h
   rw [Fin.forall_fin_two]
   constructor
-  · rw [zeroIdeal_binomialSection_comap, ite_eq_left rfl, ker_polynomialPoint_comap_chart,
+  · rw [zeroIdealSheaf_binomialSection_comap, ite_eq_left rfl, ker_polynomialPoint_comap_chart,
       Polynomial.zeroIdealSheaf_eq_ofIdealTop, Polynomial.zeroIdealSheaf_eq_ofIdealTop]
     have hc : 1 + C (c : R) * X = C (c : R) * (X - C (-(↑c⁻¹ : R))) := by
       rw [mul_sub, ← map_mul]
@@ -190,7 +190,7 @@ theorem zeroIdeal_binomialSection (c : Rˣ) :
     have hp' : polynomialPoint R (RingHom.id R) 0 (-(↑c⁻¹ : R)) =
         polynomialPoint R (RingHom.id R) 1 (-(c : R)) := by
       simpa using hp
-    rw [zeroIdeal_binomialSection_comap, ite_eq_right (by decide : (1 : Fin 2) ≠ 0), hp',
+    rw [zeroIdealSheaf_binomialSection_comap, ite_eq_right (by decide : (1 : Fin 2) ≠ 0), hp',
       ker_polynomialPoint_comap_chart]
     simp only [map_neg, sub_neg_eq_add]
 

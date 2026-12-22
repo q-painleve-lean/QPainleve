@@ -48,8 +48,8 @@ local notation "Centers" => Over.mk (structureMap k₀ A)
 local notation "XTor" => scheme k₀ (Fin (n + 1) →₀ ℤ)
 local notation "χ(" c ")" => pointsEquiv k₀ A
   (Subtype.mk (CommaMorphism.left (c : Point Centers)) (Over.w (c : Point Centers)))
-local notation "Dtor[" Φ "," h "]" => Scheme.IdealSheafData.subscheme
-  (Fan.toricBoundaryIdeal k₀ Φ h)
+local notation "Dtor[" Φ "]" => Scheme.IdealSheafData.subscheme
+  (Fan.boundaryIdealSheaf Φ k₀)
 
 variable {E : SkewExchangeMatrix (Fin (n + 1))} (P : ChargeSeed E N)
   (hform : P.form = b.detDualEquiv.toLinearMap) (hcharge : P.charge = rayChargeMap Q.rays)
@@ -121,7 +121,7 @@ theorem exists_mutated_presentation
       (fun c : CenterPoint (U := Centers) (V := Centers) C' ↦ χ(src(c)))
       (fun c ↦ M (src(c))) p hΩ Q.complete (fun c ↦ ⟨Y c, d c, W c, e c, hW c, he c⟩)
       Q.rayOrder Q.component_eq Q.positive
-  let : PrestableFamily (Dtor[Ω,hcΩ.nonempty_cones] ↘ S) := hpre
+  let : PrestableFamily (Dtor[Ω] ↘ S) := hpre
   let : NeZero l' := hl'
   obtain ⟨T₀, o₀, v₀, hv₀, hpos₀, -, -, hmodels₀⟩ := hnumbering Empty.elim
   have hcharge₀ : P.charge = rayChargeMap s₀ := hcharge.trans (h.rayChargeMap_liftRay Q.rays).symm

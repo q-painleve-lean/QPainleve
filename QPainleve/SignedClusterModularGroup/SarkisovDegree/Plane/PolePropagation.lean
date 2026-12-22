@@ -47,7 +47,7 @@ local notation "J[" coeff "," p "]" => Scheme.Hom.ker
   (Scheme.fromSpecResidueField (Proj (homogeneousSubmodule coeff (Fin 3 → coeff))) p)
 local notation "X[" coeff "," U "]" => Fan.finiteFanScheme coeff U
 local notation "f[" U "]" => (X[k₀,U] ↘ S)
-local notation "B[" U "," h "]" => Fan.toricBoundaryIdeal k₀ U (Fan.IsComplete.nonempty_cones h)
+local notation "B[" U "]" => Fan.boundaryIdealSheaf U k₀
 local notation "π[" s "]" => FanHom.finiteFanSchemeHom k₀ (Fan.IsSubdivision.toFanHom s)
 
 variable {Y : Scheme} {n : ℕ} {T : BlowupTower (Proj (homogeneousSubmodule k₀ (Fin 3 → k₀)))
@@ -87,7 +87,7 @@ local notation "μ" =>
   Scheme.PartialMap.toRationalMap (Fan.mutationPartialMap k₀ Φ b (c : k₀) hv hPivotCone hOpp)
 local notation "C'[" d' "," hd' "]" => Fan.hirzebruchPicardBasis k₀ d' 0 regΨ s hd'
 
-include regΦ b in
+include regΦ hcΦ b in
 private theorem plane_edge_vertex_pole {Δ : Fan i}
     (regΔ : Δ.IsRegular) (hcΔ : Δ.IsComplete) (t : Φ.IsSubdivision Δ)
     (eP : X[k₀,Δ] ≅ Plane) [eP.hom.IsOver (Spec (.of k₀))]
@@ -95,26 +95,26 @@ private theorem plane_edge_vertex_pole {Δ : Fan i}
     (a : A ⟶ X[k₀,Φ]) [a.IsOver S] [IsDominant a] (f : A ⟶ Plane) [f.IsOver S]
     (hf : a ≫ π[t] ≫ eP.hom = f) (D : A.IdealSheafData) :
     letI : Smooth (A ↘ S) := SmoothOfRelativeDimension.smooth 2 _
-    (B[Δ,hcΔ].comap eP.inv).comap f = D * ramificationIdealSheaf k₀ f →
-      B[Φ,hcΦ].comap a = D * ramificationIdealSheaf k₀ a := by
+    (B[Δ].comap eP.inv).comap f = D * ramificationIdealSheaf k₀ f →
+      B[Φ].comap a = D * ramificationIdealSheaf k₀ a := by
   let : Nonempty Φ.cones := hcΦ.nonempty_cones
   let : Nonempty Δ.cones := hcΔ.nonempty_cones
   let : Smooth (A ↘ S) := SmoothOfRelativeDimension.smooth 2 _
   let : SmoothOfRelativeDimension 2 f[Φ] :=
-    rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ regΦ
+    rankTwo ▸ regΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
   let : SmoothOfRelativeDimension 2 f[Δ] :=
-    rankTwo ▸ Δ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ regΔ
+    rankTwo ▸ regΔ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
   let : Smooth f[Φ] := SmoothOfRelativeDimension.smooth 2 _
   let : Smooth f[Δ] := SmoothOfRelativeDimension.smooth 2 _
   intro hpole
   let g := π[t] ≫ eP.hom
-  have hBoundary : (B[Δ,hcΔ].comap eP.inv).comap eP.hom = B[Δ,hcΔ] := by
+  have hBoundary : (B[Δ].comap eP.inv).comap eP.hom = B[Δ] := by
     rw [← comap_comp, eP.hom_inv_id, Scheme.IdealSheafData.comap_id]
   have hRam : ramificationIdealSheaf k₀ g = ramificationIdealSheaf k₀ π[t] := by
     dsimp only [g]
     rw [ramificationIdealSheaf_comp k₀ π[t] eP.hom 2,
       ramificationIdealSheaf_eq_top_of_isOpenImmersion k₀ eP.hom, comap_top, mul_top]
-  have hB : (B[Δ,hcΔ].comap eP.inv).comap g = B[Φ,hcΦ] * ramificationIdealSheaf k₀ g := by
+  have hB : (B[Δ].comap eP.inv).comap g = B[Φ] * ramificationIdealSheaf k₀ g := by
     rw [comap_comp, hBoundary, hRam]
     exact t.comap_boundaryIdeal_eq_mul_ramificationIdealSheaf k₀ regΔ regΦ hcΔ rankTwo
   have hCart : ((ramificationIdealSheaf k₀ g).comap a).IsEffectiveCartier := by
@@ -123,7 +123,7 @@ private theorem plane_edge_vertex_pole {Δ : Fan i}
       rankTwo).comap_of_isDominant a
   have hcomp : a ≫ g = f := hf
   apply (comap_eq_mul_ramificationIdealSheaf_comp_iff k₀ a g 2 hCart hB).mp
-  exact (congrArg (B[Δ,hcΔ].comap eP.inv).comap hcomp).trans
+  exact (congrArg (B[Δ].comap eP.inv).comap hcomp).trans
     (hpole.trans (congrArg (D * ·) (ramificationIdealSheaf_congr k₀ hcomp).symm))
 
 variable (j : Fin (n + 1)) (g : Y ⟶ (Proj (homogeneousSubmodule k₀ (Fin 3 → k₀))))
@@ -134,7 +134,7 @@ variable (j : Fin (n + 1)) (g : Y ⟶ (Proj (homogeneousSubmodule k₀ (Fin 3 �
   {Δ : Fan i} (regΔ : Δ.IsRegular) (hcΔ : Δ.IsComplete) (t : Φ.IsSubdivision Δ)
   (eP : X[k₀,Δ] ≅ (Proj (homogeneousSubmodule k₀ (Fin 3 → k₀)))) [eP.hom.IsOver (Spec (.of k₀))]
 
-local notation "E" => Scheme.IdealSheafData.comap B[Δ,hcΔ] (Iso.inv eP)
+local notation "E" => Scheme.IdealSheafData.comap B[Δ] (Iso.inv eP)
 local notation "planeMark[" T "," h "," g "]" =>
   LinearEquiv.symm (BlowupTower.picardMarking T h fP) (Additive.ofMul (pullback g H))
 
@@ -150,10 +150,10 @@ private theorem isNodeOfReducedBoundary_plane_vertex (σ : Δ.cones)
   have hx (x : X[k₀,Δ]) : eP.inv (eP.hom x) = x := by
     rw [← Scheme.Hom.comp_apply, eP.hom_inv_id]
     rfl
-  exact (B[Δ,hcΔ].isNodeOfReducedBoundary_comap_iff_of_isOpenImmersion f[Δ] eP.inv _).mpr
+  exact (B[Δ].isNodeOfReducedBoundary_comap_iff_of_isOpenImmersion f[Δ] eP.inv _).mpr
     (by simpa only [hx, Fan.finiteFanScheme_over k₀] using hn)
 
-include hg hbir regΔ in
+include hg hbir regΔ hcΔ in
 /-- At a proper high-order center on a plane edge, the opposite-vertex blowup,
 mutation and ruling exchange are regular on one nodal refinement. Each partial
 composite has pole ideal the reduced total transform of the original pole
@@ -161,7 +161,7 @@ divisor. The final tower has the same pole factorization in its own coordinates,
 and its resolving morphism to the plane has smaller Sarkisov bidegree. -/
 theorem exists_sarkisov_decrease_of_logarithmic_plane_edge
     (hπ : π = π[t] ≫ eP.hom)
-    (hE : (J[k₀,p₀]).comap π = Φ.rayDivisorIdeal k₀ regΦ (r 0))
+    (hE : (J[k₀,p₀]).comap π = Φ.rayIdealSheaf k₀ (r 0))
     (σ : Δ.cones) (hσ : Nat.card (ToricRay σ.val) = 2)
     (hvertex : eP.hom ((Δ.distinguishedSection (R := k₀) σ) (IsLocalRing.closedPoint k₀)) = p₀)
     (hj : hT.baseCenter j = π u)
@@ -174,7 +174,7 @@ theorem exists_sarkisov_decrease_of_logarithmic_plane_edge
     letI : Nonempty (Ψ).cones := (hcΨ).nonempty_cones
     letI : SmoothOfRelativeDimension 2 f[Ψ] :=
       Eq.mp (congrArg (fun d ↦ SmoothOfRelativeDimension d f[Ψ]) rankTwo)
-      ((Ψ).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ regΨ)
+      ((regΨ).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀)
     ∃ (A : Scheme) (q : A ⟶ Y) (a : A ⟶ X[k₀,Φ])
       (d' : Basis (Fin 2) ℤ N)
       (hd' : (fun l ↦ (s l).primitiveGenerator) = ![d' 0, d' 1, -d' 0, (0 : ℤ) • d' 0 - d' 1])
@@ -194,10 +194,10 @@ theorem exists_sarkisov_decrease_of_logarithmic_plane_edge
         a ≫ π[t] ≫ eP.hom = q ≫ T.toBase ∧
         a.toRationalMap.comp μ = p.toRationalMap ∧
         e.hom ≫ U.toBase = p ≫ τ ∧
-        B[Φ,hcΦ].comap a = D' * ramificationIdealSheaf k₀ a ∧
-        B[Ψ,hcΨ].comap p = D' * ramificationIdealSheaf k₀ p ∧
-        B[Ψ,hcΨ].comap (p ≫ τ) = D' * ramificationIdealSheaf k₀ (p ≫ τ) ∧
-        B[Ψ,hcΨ].comap U.toBase = D'.comap e.inv * hU.ramificationIdealSheafToBase k₀ ∧
+        B[Φ].comap a = D' * ramificationIdealSheaf k₀ a ∧
+        B[Ψ].comap p = D' * ramificationIdealSheaf k₀ p ∧
+        B[Ψ].comap (p ≫ τ) = D' * ramificationIdealSheaf k₀ (p ≫ τ) ∧
+        B[Ψ].comap U.toBase = D'.comap e.inv * hU.ramificationIdealSheafToBase k₀ ∧
         g' ≫ fP = U.toBase ≫ f[Ψ] ∧ Scheme.BirationalOver g' (𝟙 Plane) ∧
         let w := planeMark[T,hT,g]
         let y := (U.picardMarking hU f[Ψ]).symm (Additive.ofMul (pullback g' H))
@@ -208,10 +208,10 @@ theorem exists_sarkisov_decrease_of_logarithmic_plane_edge
   let : Nonempty Φ.cones := hcΦ.nonempty_cones
   let : Nonempty (Ψ).cones := (hcΨ).nonempty_cones
   let : SmoothOfRelativeDimension 2 f[Φ] :=
-    rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ regΦ
+    rankTwo ▸ regΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
   let : SmoothOfRelativeDimension 2 f[Ψ] :=
     Eq.mp (congrArg (fun d ↦ SmoothOfRelativeDimension d f[Ψ]) rankTwo)
-      ((Ψ).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ regΨ)
+      ((regΨ).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀)
   have hπOver : π ≫ fP = f[Φ] := by
     rw [hπ, Category.assoc, comp_over eP.hom S, comp_over π[t] S]
   have hsection : ((Δ.distinguishedSection (R := k₀) σ) ≫ eP.hom) ≫ fP = 𝟙 S := by
@@ -225,7 +225,7 @@ theorem exists_sarkisov_decrease_of_logarithmic_plane_edge
     habase, hmut, hτ, hg', hb', hdegree, hpos, hlt⟩ :=
     hT.exists_sarkisov_decrease_of_plane_edge k₀ j g hg hbir regΦ hcΦ b r hr c hp₀ e₀
       hπOver hE hj hfirst hhigh
-  have hnode := isNodeOfReducedBoundary_plane_vertex k₀ b regΔ hcΔ eP σ hσ
+  have hnode := isNodeOfReducedBoundary_plane_vertex k₀ b regΔ eP σ hσ
   rw [hvertex] at hnode
   obtain ⟨k, W, R, e₁, hk, hR, he₁⟩ :=
     hT.exists_nodal_refinement_of_point_preparation q hnode hpole hqIso hqBlowup
@@ -249,15 +249,16 @@ theorem exists_sarkisov_decrease_of_logarithmic_plane_edge
     ((hT.ramificationIdealSheafToBase_def k₀) ▸ hpole) hqPole
   have habase' : a ≫ π[t] ≫ eP.hom = q ≫ T.toBase := hπ ▸ habase
   have haPole := plane_edge_vertex_pole k₀ regΦ hcΦ b regΔ hcΔ t eP a _ habase' D' hBasePole
-  obtain ⟨hp, hiff⟩ := (ρ).mutation_resolution_poleIdeal_iff k₀ b hOpp c hR' regΦ hcΦ p D' hmut
+  obtain ⟨hp, hiff⟩ := (ρ).mutation_resolution_poleIdeal_iff k₀ b hOpp c hR' regΦ p D' hmut
   have hpPole := hiff.mp ((hR'.ramificationIdealSheafToBase_def k₀).symm ▸ haPole)
   let := hp
   let F := Fan.quadricRulingExchange d' regΨ hcΨ s hd'
   let τ := (F.toFanHom.finiteFanSchemeHom k₀)
-  have hτPole := comap_eq_mul_ramificationIdealSheaf_comp k₀ p τ 2 (D := B[Ψ,hcΨ])
-    (P := B[Ψ,hcΨ]) (by
+  have hτPole := comap_eq_mul_ramificationIdealSheaf_comp k₀ p τ 2 (D := B[Ψ])
+    (P := B[Ψ]) (by
       rw [ramificationIdealSheaf_eq_top_of_isOpenImmersion, mul_top]
-      exact F.comap_toricBoundaryIdeal_finiteFanSchemeHom k₀ _ _) hpPole
+      exact F.comap_boundaryIdealSheaf_finiteFanSchemeHom k₀ (hcΨ).nonempty_cones
+        (hcΨ).nonempty_cones) hpPole
   have hUPole := congrArg (fun I : A.IdealSheafData ↦ I.comap e.inv) hτPole
   rw [comap_mul, ← hU.comap_ramificationIdealSheafToBase k₀ e hτ,
     ← comap_comp, ← hτ, e.inv_hom_id_assoc, ← comap_comp, e.inv_hom_id,

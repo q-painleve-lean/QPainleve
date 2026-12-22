@@ -5,14 +5,14 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.WeilDivisor.IdealSheaf
-
 import Mathlib.Data.Finsupp.Order
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Dimension
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Reduced
 import QPainleve.AlgebraicGeometry.IdealSheaf.Restriction
 import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
 import TauCeti.AlgebraicGeometry.IdealSheaf.VanishingIdeal
+public import QPainleve.AlgebraicGeometry.CartierDivisor.Support
+public import TauCeti.AlgebraicGeometry.WeilDivisor.Scheme.IdealSheaf
 
 /-!
 # Excision for effective Cartier divisors

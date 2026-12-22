@@ -55,6 +55,7 @@ variable {X X' Y Y' : Scheme.{u}} [IsIntegral X] [IsIntegral X']
   {p : (internalBlowupTower K b s c).1 ⟶ X}
   {q : (internalBlowupTower K b' s' d).1 ⟶ X'}
 
+omit [Nonempty Φ.cones] [Nonempty Ψ.cones] in
 /-- An isomorphism of ordered toric models carrying the strict primes according to a
 ray equivalence descends if and only if that equivalence matches the surviving rays.
 The descent is unique, is over the base field, and identifies the reduced boundaries.

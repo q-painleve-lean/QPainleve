@@ -171,7 +171,7 @@ theorem boundary_orthogonal_norm_eq_sum_det :
     let _ : Surface := by
       rw [Φ.finiteFanScheme_over K]
       have hN : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
-      exact hN ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ
+      exact hN ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K
     ∀ y : BilinForm.orthogonal Q (LinearMap.range (markedBoundaryMap K hΦ s)),
       (Q) y.val y.val = -(∑ k, (y.val.2 k) ^ 2) -
         ∑ k, ∑ l with pos(l) < pos(k), det (v(k)) (v(l)) * y.val.2 k * y.val.2 l := by

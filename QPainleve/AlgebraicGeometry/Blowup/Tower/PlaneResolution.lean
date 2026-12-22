@@ -62,8 +62,8 @@ private theorem exists_moving_plane_presentation (hT : IsClosedPointTower X T)
     ∃ (L : InvertibleSheaf X) (s : Fin 3 → Γ(L.obj, ⊤)) (i : Fin 3)
       (hi : Dense (L.obj.nonvanishingLocus (s i) : Set X)),
       (g ≫ b.polynomialProjIso.inv).toRationalMap = T.toBase.toRationalMap.comp
-        (L.obj.partialMapToProjectiveSpace f (s ∘ ULift.down) (ULift.up i) hi).toRationalMap ∧
-      ∀ p : CodimensionOnePoint X, (p : X) ∉ (⨆ j, L.zeroIdeal (s j)).support := by
+        (L.partialMapToProjectiveSpace f (s ∘ ULift.down) (ULift.up i) hi).toRationalMap ∧
+      ∀ p : CodimensionOnePoint X, (p : X) ∉ (L.baseIdeal s).support := by
   intro hNoeth hIntegral hSurj b
   let := hNoeth
   let := hIntegral
@@ -90,9 +90,9 @@ private theorem exists_moving_plane_presentation (hT : IsClosedPointTower X T)
   · have hreindex : ((ULift.up : Fin 3 → ULift.{u} (Fin 3)) ∘ ULift.down) = id :=
       funext ULift.up_down
     simpa only [Function.comp_assoc, hreindex, Function.comp_id, ht, hs] using hq.symm
-  · have hsum : (⨆ j : Fin 3, M.zeroIdeal (t (ULift.up j))) = ⨆ j, M.zeroIdeal (t j) := by
-      rw [iSup_ulift]
-    simp only [Function.comp_apply, hsum, hbase]
+  · have hsum : M.baseIdeal (fun j : Fin 3 ↦ t (ULift.up j)) = M.baseIdeal t :=
+      M.baseIdeal_comp_of_surjective t ULift.up_surjective
+    rw [show t ∘ ULift.up = fun j : Fin 3 ↦ t (ULift.up j) from rfl, hsum, hbase]
     have hsi : s i ≠ 0 := by
       intro hzero
       rw [hzero, Scheme.Modules.nonvanishingLocus_zero] at hi
@@ -124,23 +124,23 @@ theorem exists_moving_base_ideal_of_plane_resolution (hT : IsClosedPointTower X 
   obtain ⟨L, s, i, hi, hrep, hmove⟩ := hT.exists_moving_plane_presentation g hg
   obtain ⟨hI, hv⟩ :=
     hT.picardMarking_symm_pullback_hyperplane_of_baseIdeal L s i hi g hg hrep hmove
-  let J := ⨆ j, L.zeroIdeal (s j)
+  let J := L.baseIdeal s
   have hJ : J ≠ ⊥ := by
     intro h
     apply hI.genericPoint_notMem_support
-    have h' : (⨆ j, L.zeroIdeal (s j)) = ⊥ := h
+    have h' : (L.baseIdeal s) = ⊥ := h
     rw [h', Scheme.IdealSheafData.comap_bot, Scheme.IdealSheafData.support_bot]
     exact Set.mem_univ _
   let b : Module.Basis (ULift.{u} (Fin 3)) k (Fin 3 → k) :=
     (Pi.basisFun k (Fin 3)).reindex Equiv.ulift.symm
-  let φ := (L.obj.partialMapToProjectiveSpace f (s ∘ ULift.down) (ULift.up i) hi).toRationalMap
+  let φ := (L.partialMapToProjectiveSpace f (s ∘ ULift.down) (ULift.up i) hi).toRationalMap
   refine ⟨φ.compHom b.polynomialProjIso.hom, J, ?_, ?_, hJ, hmove, hI, fun j ↦ ?_⟩
   · have hφ : T.toBase.toRationalMap.comp φ = (g ≫ b.polynomialProjIso.inv).toRationalMap :=
       hrep.symm
     rw [← Scheme.RationalMap.comp_compHom, hφ, Scheme.Hom.toRationalMap_compHom,
       Category.assoc, Iso.inv_hom_id, Category.comp_id]
-  · have hbase : (⨆ j : ULift.{u} (Fin 3), L.zeroIdeal ((s ∘ ULift.down) j)) = J :=
-      iSup_ulift _
+  · have hbase : L.baseIdeal (s ∘ ULift.down.{u}) = J :=
+      L.baseIdeal_comp_of_surjective s ULift.down_surjective
     ext x
     rw [Scheme.RationalMap.domain_compHom_of_isClosedImmersion]
     exact (L.mem_domain_partialMapToProjectiveSpace_iff_notMem_support f (s ∘ ULift.down) hi

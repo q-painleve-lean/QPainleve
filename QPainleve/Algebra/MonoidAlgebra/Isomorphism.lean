@@ -131,7 +131,7 @@ theorem charTwistDomCongrEquiv_symm (p : (G →* kˣ) × (G ≃* H)) :
   apply (charTwistDomCongrEquiv p).injective
   rw [AlgEquiv.apply_symm_apply, ← AlgEquiv.trans_apply, charTwistDomCongrEquiv_trans]
   have h : (p.1.comp p.2.symm.toMonoidHom)⁻¹ * p.1.comp p.2.symm.toMonoidHom = 1 :=
-    MonoidHom.ext fun a ↦ by simp [MonoidHom.mul_apply]
+    MonoidHom.ext fun a ↦ by simp
   simp only [h, MulEquiv.symm_trans_self, charTwistDomCongrEquiv_refl]
   rfl
 

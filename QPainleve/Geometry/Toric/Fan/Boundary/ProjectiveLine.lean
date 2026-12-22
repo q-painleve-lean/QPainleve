@@ -44,7 +44,7 @@ namespace Fan
 
 variable {Φ : Fan i} (hΦ : Φ.IsRegular) (ρ : Φ.Ray)
 
-local notation "D" => Φ.rayDivisorIdeal k hΦ ρ
+local notation "D" => Φ.rayIdealSheaf k ρ
 
 local notation "base" => Spec (CommRingCat.of k)
 local notation "Gm" => Spec (CommRingCat.of (LaurentPolynomial k))
@@ -52,7 +52,7 @@ local notation "Gm" => Spec (CommRingCat.of (LaurentPolynomial k))
 variable (hdim : Module.finrank ℤ N = 2) {m : N →+ ℤ}
   (hm : m ρ.primitiveGenerator = 0) (hprim : Function.Surjective m)
 
-local notation "j" => ρ.orbitToComponent k hΦ hdim hm hprim
+local notation "j" => ρ.orbitToComponent k hdim hm hprim
 local notation "t" => projectiveLine.torusInclusion k
 
 private instance : (t).IsOver base := ⟨projectiveLine.torusInclusion_over k⟩
@@ -64,23 +64,23 @@ private def rayBoundaryFunctionFieldEquiv :
   (AlgEquiv.ofCommutes eP ((t).functionFieldMap_algebraMap k)).trans
     (AlgEquiv.ofCommutes eD ((j).functionFieldMap_algebraMap k)).symm
 
-variable [hproper : IsProper ((Φ.rayDivisorIdeal k hΦ ρ).subscheme ↘ Spec (.of k))]
+variable [hproper : IsProper ((Φ.rayIdealSheaf k ρ).subscheme ↘ Spec (.of k))]
 
 /-- A proper reduced ray divisor of a regular toric surface is a projective line.
 The coordinate is normalized by the given primitive character on the open orbit. -/
 def Ray.boundaryIsoProjectiveLine : (D).subscheme ≅ projectiveLine k :=
-  letI := Φ.isRegular_rayBoundary k hΦ ρ
+  letI := Φ.isRegular_rayDivisor k hΦ ρ
   (D).subscheme.isoProjectiveLine
     ((projectiveLine.functionFieldEquiv k).symm.trans
-      (rayBoundaryFunctionFieldEquiv k hΦ ρ hdim hm hprim))
+      (rayBoundaryFunctionFieldEquiv k ρ hdim hm hprim))
 
 instance Ray.isOver_boundaryIsoProjectiveLine_hom :
     (ρ.boundaryIsoProjectiveLine k hΦ hdim hm hprim).hom.IsOver base := by
-  let := Φ.isRegular_rayBoundary k hΦ ρ
+  let := Φ.isRegular_rayDivisor k hΦ ρ
   unfold Ray.boundaryIsoProjectiveLine
   infer_instance
 
-include hdim hm hprim in
+include hΦ hdim hm hprim in
 /-- A proper ray divisor of a regular toric surface is a curve over the coefficient field. -/
 theorem Ray.isCurveOver_boundaryComponent : (D).subscheme.IsCurveOver k := by
   let p := ρ.boundaryIsoProjectiveLine k hΦ hdim hm hprim
@@ -92,7 +92,7 @@ theorem Ray.isCurveOver_boundaryComponent : (D).subscheme.IsCurveOver k := by
 @[reassoc (attr := simp)]
 theorem Ray.orbitToComponent_comp_boundaryIsoProjectiveLine :
     j ≫ (ρ.boundaryIsoProjectiveLine k hΦ hdim hm hprim).hom = t := by
-  let := Φ.isRegular_rayBoundary k hΦ ρ
+  let := Φ.isRegular_rayDivisor k hΦ ρ
   apply Scheme.Hom.ext_of_functionFieldMap_eq base
   ext x
   rw [Scheme.Hom.functionFieldMap_comp, CommRingCat.comp_apply]
@@ -106,7 +106,7 @@ theorem Ray.orbitToComponent_comp_boundaryIsoProjectiveLine :
 `[-c⁻¹ : 1]` in the projective coordinate extending its primitive character. -/
 @[reassoc]
 theorem Ray.binomialCenterOnComponent_comp_boundaryIsoProjectiveLine (c : kˣ) :
-    ρ.binomialCenterOnComponent k hΦ hdim hm hprim c ≫
+    ρ.binomialCenterOnComponent k hdim hm hprim c ≫
       (ρ.boundaryIsoProjectiveLine k hΦ hdim hm hprim).hom =
         projectiveLine.polynomialPoint k (RingHom.id k) 1
           (((-1 : kˣ) * c⁻¹ : kˣ) : k) := by
@@ -227,7 +227,7 @@ private theorem polynomialPoint_comp_boundaryIsoProjectiveLine_inv_subschemeι
     exact hs
   let w := Spec.map (CommRingCat.ofHom d.toRingHom)
   have hk : D ≤ (Φ.distinguishedSection (R := k) σ).ker :=
-    le_sup_left.trans_eq (Φ.sup_rayBoundaryIdeal_eq_ker_distinguishedPoint k hΦ hdim
+    le_sup_left.trans_eq (Φ.sup_rayIdealSheaf_eq_ker_distinguishedSection k hΦ hdim
       hne σ hρ hτ)
   let p := IsClosedImmersion.lift (D).subschemeι (Φ.distinguishedSection (R := k) σ)
     (by rwa [ker_subschemeι])

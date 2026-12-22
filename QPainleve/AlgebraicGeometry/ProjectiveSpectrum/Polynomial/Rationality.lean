@@ -8,9 +8,9 @@ module
 public import QPainleve.AlgebraicGeometry.AffineSpace.Dimension
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.SymmetricAlgebra
 public import TauCeti.AlgebraicGeometry.Morphisms.Smooth.RelativeDimension
-import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Chart
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Integral
 import TauCeti.AlgebraicGeometry.Morphisms.Dominant
+import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.Smooth
 
 /-!
 # Projective-space models for rational schemes
@@ -23,7 +23,7 @@ with both the polynomial and the symmetric-algebra presentations of projective s
 
 public noncomputable section
 
-open CategoryTheory
+open CategoryTheory TauCeti.SymmetricAlgebra
 
 namespace AlgebraicGeometry
 
@@ -44,10 +44,21 @@ theorem birationalOver_affineSpace [IsDomain R] :
     Scheme.BirationalOver (toSpecCoeff (MvPolynomial.homogeneousSubmodule (Fin (d + 1)) R))
       (𝔸(ULift.{u} (Fin d); Spec (.of R)) ↘ _) := by
   have := isIntegral_polynomialProj (R := R) (σ := Fin (d + 1))
+  let b := Pi.basisFun R (Fin (d + 1))
   let i : Fin (d + 1) := 0
-  let e := basicOpenIsoAffineSpace (R := R) i
-  exact ((e.inv ≫ (basicOpen 𝒜 (MvPolynomial.X i)).ι).birationalOver _ _
-    ((Category.assoc _ _ _).trans (basicOpenIsoAffineSpace_inv_toSpecCoeff i))).symm
+  let e := (b.symmetricAlgebraAwayEquiv i).trans
+    (MvPolynomial.renameEquiv R ((finSuccAboveEquiv i).symm.trans Equiv.ulift.symm))
+  let c := (AffineSpace.SpecIso (ULift.{u} (Fin d)) (.of R)).hom ≫
+    Spec.map (CommRingCat.ofHom e.toRingEquiv.toRingHom)
+  have : IsIso (Spec.map (CommRingCat.ofHom e.toRingEquiv.toRingHom)) :=
+    inferInstanceAs (IsIso (Scheme.Spec.map e.toRingEquiv.toCommRingCatIso.hom.op))
+  refine ((c ≫ awayι _ _ (ι_mem_homogeneousSubmodule R _ (b i)) one_pos ≫
+    b.polynomialProjIso.inv).birationalOver _ _ ?_).symm
+  have h (r : R) : e.toRingEquiv.toRingHom (algebraMap R _ r) = MvPolynomial.C r := e.commutes r
+  rw [← b.polynomialProjIso_hom_over, Category.assoc, Category.assoc, Category.assoc,
+    Iso.inv_hom_id_assoc, awayι_projToSpec, ← Iso.eq_inv_comp, AffineSpace.SpecIso_inv_over,
+    ← Spec.map_comp, Spec.map_inj]
+  exact CommRingCat.hom_ext (RingHom.ext h)
 
 end Proj
 

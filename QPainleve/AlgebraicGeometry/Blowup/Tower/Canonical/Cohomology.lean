@@ -43,8 +43,8 @@ private def cohomologyCanonicalBundleLinearEquivStep {W : Scheme.{u}}
     (hsmooth : SmoothOfRelativeDimension 2 (I.blowupToBase ≫ W ↘ Spec (.of k))) (q : ℕ) :
     letI : I.blowup.Over (Spec (.of k)) := ⟨I.blowupToBase ≫ W ↘ Spec (.of k)⟩
     letI : SmoothOfRelativeDimension 2 (I.blowup ↘ Spec (.of k)) := hsmooth
-    Cohomology (canonicalBundle k W 2).obj q ≃ₗ[k]
-      Cohomology (canonicalBundle k I.blowup 2).obj q := by
+    Cohomology (Scheme.canonicalBundle k W 2).obj q ≃ₗ[k]
+      Cohomology (Scheme.canonicalBundle k I.blowup 2).obj q := by
   have hcenter := hI.trans (W.ker_fromSpecResidueField_eq_vanishingIdeal p)
   clear hI
   subst I
@@ -55,7 +55,8 @@ private def cohomologyCanonicalBundleLinearEquivOfComp
     (hg : g = T.toBase ≫ X ↘ Spec (.of k)) (hsmooth : SmoothOfRelativeDimension 2 g) :
     letI : Z.Over (Spec (.of k)) := ⟨g⟩
     letI : SmoothOfRelativeDimension 2 (Z ↘ Spec (.of k)) := hsmooth
-    Cohomology (canonicalBundle k X 2).obj q ≃ₗ[k] Cohomology (canonicalBundle k Z 2).obj q := by
+    Cohomology (Scheme.canonicalBundle k X 2).obj q ≃ₗ[k]
+      Cohomology (Scheme.canonicalBundle k Z 2).obj q := by
   induction T with
   | nil =>
     rw [toBase_nil, Category.id_comp] at hg
@@ -79,7 +80,8 @@ def cohomologyCanonicalBundleLinearEquiv
     [T.toBase.IsOver (Spec (.of k))] (q : ℕ) :
     let : SmoothOfRelativeDimension 2 (Z ↘ Spec (.of k)) :=
       comp_over T.toBase (Spec (.of k)) ▸ hT.smoothOfRelativeDimension (X ↘ Spec (.of k))
-    Cohomology (canonicalBundle k X 2).obj q ≃ₗ[k] Cohomology (canonicalBundle k Z 2).obj q :=
+    Cohomology (Scheme.canonicalBundle k X 2).obj q ≃ₗ[k]
+      Cohomology (Scheme.canonicalBundle k Z 2).obj q :=
   cohomologyCanonicalBundleLinearEquivOfComp k hT q (Z ↘ Spec (.of k))
     (comp_over T.toBase (Spec (.of k))).symm
     (comp_over T.toBase (Spec (.of k)) ▸ hT.smoothOfRelativeDimension (X ↘ Spec (.of k)))
@@ -91,7 +93,8 @@ def cohomologyCanonicalBundleLinearEquivOfCommonResolution
     [Y.Over (Spec (.of k))] [SmoothOfRelativeDimension 2 (Y ↘ Spec (.of k))]
     (hT : IsClosedPointTower X T) (hU : IsClosedPointTower Y U) (e : W ≅ Z)
     (he : e.hom ≫ T.toBase ≫ X ↘ Spec (.of k) = U.toBase ≫ Y ↘ Spec (.of k)) (q : ℕ) :
-    Cohomology (canonicalBundle k X 2).obj q ≃ₗ[k] Cohomology (canonicalBundle k Y 2).obj q := by
+    Cohomology (Scheme.canonicalBundle k X 2).obj q ≃ₗ[k]
+      Cohomology (Scheme.canonicalBundle k Y 2).obj q := by
   let S := Spec (CommRingCat.of k)
   let : Z.Over S := ⟨T.toBase ≫ X ↘ S⟩
   let : W.Over S := ⟨U.toBase ≫ Y ↘ S⟩

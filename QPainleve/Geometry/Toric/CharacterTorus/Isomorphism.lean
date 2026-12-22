@@ -126,7 +126,7 @@ theorem algEquivToSchemeIso_charTwist (χ : G →* kˣ) :
     WithConv.ofConv_toConv, AlgHom.comp_apply, AlgEquiv.coe_toAlgHom,
     MonoidAlgebra.charTwist_single,
     comp_leftTranslation_hom, map_mul, schemePointsMulEquiv_toUnit_comp_pointOfCharacter]
-  simp only [MonoidHom.mul_apply, MonoidHom.comp_apply, Units.val_mul, Units.coe_map,
+  simp only [mul_apply, MonoidHom.comp_apply, Units.val_mul, Units.coe_map,
     schemePointsMulEquiv_apply_coe, mul_one]
   rw [MonoidAlgebra.single_eq_algebraMap_mul_of, MonoidAlgebra.of_apply, map_mul, AlgHom.commutes]
   rfl

@@ -6,12 +6,13 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.SymmetricAlgebra
-public import QPainleve.AlgebraicGeometry.VectorBundle.Affine
 public import TauCeti.AlgebraicGeometry.RelativeProj.Map
 public import TauCeti.AlgebraicGeometry.RelativeProj.TwistingSheaf
+public import TauCeti.AlgebraicGeometry.VectorBundle.FixedRank
 public import TauCeti.AlgebraicGeometry.VectorBundle.Quasicoherent
 
 import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.Pullback
+import TauCeti.AlgebraicGeometry.VectorBundle.Affine.Frame
 
 /-!
 # Affine charts of projective bundles
@@ -460,12 +461,13 @@ theorem exists_relativeProjPolynomialChart {X : Scheme.{u}} {r : ℕ} (E : Fixed
         IsPullback (toSpecCoeff P ≫ U.property.isoSpec.inv) j U.toOpens.ι A.relativeProjToBase ∧
         ∀ n : ℤ, Nonempty ((Scheme.Modules.pullback j).obj (A.relativeProjTwistingSheaf n) ≅
           twistingSheaf P n) := by
-  obtain ⟨V, hV, hxV, hVW, ⟨b⟩⟩ := E.exists_isAffineOpen_basis_sections_le hx
+  obtain ⟨V, hV, hxV, hVW, ⟨b⟩⟩ := E.exists_isAffineOpen_basis_sections hx
   let U : X.AffineZariskiSite := ⟨V, hV⟩
   let F := (FiniteLocallyFreeSheaf.toQuasicoherent X).obj E.obj
   have b' : Module.Basis (ULift.{u} (Fin r)) Γ(X, V)
       ((Scheme.Modules.sectionsFunctor V).obj F.obj) := by
-    simpa only [F, FiniteLocallyFreeSheaf.toQuasicoherent_obj_obj] using b
+    rw [FiniteLocallyFreeSheaf.toQuasicoherent_obj_obj]
+    exact b.reindex Equiv.ulift.symm
   exact ⟨U, hxV, hVW, F.relativeProjPolynomialChart U b',
     F.isPullback_relativeProjPolynomialChart U b',
     fun n ↦ ⟨F.relativeProjPolynomialChartPullbackTwistingSheafIso U b' n⟩⟩

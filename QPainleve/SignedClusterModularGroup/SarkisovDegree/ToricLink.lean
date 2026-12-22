@@ -76,7 +76,7 @@ theorem exists_hirzebruch_toric_link_resolution
     {n : ℕ} {Y : Scheme} {T : BlowupTower (I[σ]).blowup n Y}
     (hT : IsClosedPointTower (I[σ]).blowup T) :
     letI : Nonempty Φ.cones := hc.nonempty_cones
-    ∃ (Ψ F : Fan i) (hΨ : Ψ.IsRegular) (hF : F.IsRegular)
+    ∃ (Ψ F : Fan i) (hΨ : Ψ.IsRegular) (_ : F.IsRegular)
       (hc' : Ψ.IsComplete) (_ : F.IsComplete) (d : Basis (Fin 2) ℤ N)
       (τ : Ψ.cones) (s : F.IsSubdivision Φ) (t : F.IsSubdivision Ψ)
       (g : X[F] ≅ (I[σ]).blowup) (g' : X[F] ≅ (I[τ]).blowup)
@@ -90,7 +90,7 @@ theorem exists_hirzebruch_toric_link_resolution
       g.hom ≫ (I[σ]).blowupToBase = (s.toFanHom.finiteFanSchemeHom K) ∧
       g'.hom ≫ (I[τ]).blowupToBase = (t.toFanHom.finiteFanSchemeHom K) ∧
       Φ.IsTwoRayStarSubdivision F ∧ Ψ.IsTwoRayStarSubdivision F ∧
-      (I[τ]).comap (t.toFanHom.finiteFanSchemeHom K) = F.rayDivisorIdeal K hF (s.liftRay (r 1)) ∧
+      (I[τ]).comap (t.toFanHom.finiteFanSchemeHom K) = F.rayIdealSheaf K (s.liftRay (r 1)) ∧
       k.hom ≫ U'.toBase = T.toBase ≫ g.inv ≫ (t.toFanHom.finiteFanSchemeHom K) ∧
       hU'.baseCenter (Fin.castAdd n (0 : Fin 1)) =
         (Ψ.distinguishedSection (R := K) τ) (IsLocalRing.closedPoint K) ∧

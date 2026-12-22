@@ -100,9 +100,9 @@ theorem exists_iso_of_matching_toric_models_of_latticeEquiv
     letI : Nonempty Ω.cones := hΨ₀.map g.coneEquiv
     letI : Nonempty Δ.cones := hΔΦ.nonempty_cones_of_nonempty hΦ₀
     ∃ f : X ≅ X', f.hom ≫ t = s ∧ E.comap f.hom = D ∧
-      (hΔΦ.boundaryMap k₀ inferInstance hΦ₀ ≫ (internalBlowupTower k₀ b ρ centers(c)).2.boundaryι ≫
+      (hΔΦ.boundaryMap k₀ ≫ (internalBlowupTower k₀ b ρ centers(c)).2.boundaryι ≫
         a.inv ≫ P.toBase) ≫ f.hom =
-          hΔΩ.boundaryMap k₀ inferInstance inferInstance ≫
+          hΔΩ.boundaryMap k₀ ≫
           (g.boundaryIso k₀ hΨ₀ inferInstance).inv ≫
             (internalBlowupTower k₀ b' τ centers(d)).2.boundaryι ≫ a'.inv ≫ Q.toBase ∧
       f.hom.toRationalMap.comp (contractedXEvaluation k₀ b' τ d hΨ (a'.inv ≫ Q.toBase)) =
@@ -133,11 +133,11 @@ theorem exists_iso_of_matching_toric_models_of_latticeEquiv
       b'.detDualEquiv x y := by
     simpa only [g, mapEquivIso_latticeEquiv, LinearEquiv.coe_addEquiv_apply,
       LinearEquiv.apply_symm_apply] using (hdet (e.symm x) (e.symm y)).symm
-  have h := g.exists_iso_reindex_transport_internalBlowupTower k₀ b' b hdet' τ centers(d) hΨ σ
+  have h := g.exists_iso_reindex_transport_internalBlowupTower k₀ b' b hdet' τ centers(d) σ
   dsimp only at h
   rw [hc] at h
   obtain ⟨f, hf, hfB, hstrict⟩ := h
-  let B := internalBlowupTower k₀ (h₀ := hΩ₀) b τ' centers(c)
+  let B := internalBlowupTower k₀ b τ' centers(c)
   have ha'' : (a' ≪≫ f).hom ≫ B.2.toTower.toBase ≫ (Ω.finiteFanSchemeToSpec k₀) =
       Q.toBase ≫ t := by
     rw [Iso.trans_hom, Category.assoc]
@@ -205,7 +205,7 @@ theorem exists_iso_of_equal_endpoint_exchange_matrix
     (Scheme.Hom.uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two s)
     (TopologicalSpace.Closeds.compl (Scheme.IdealSheafData.support D))) =
       Submodule.span ℤ (Set.range C))
-    (hcan : ∑ j, C j = -Additive.ofMul (LineBundleClass.mk (canonicalBundle k₀ X 2)))
+    (hcan : ∑ j, C j = -Additive.ofMul (LineBundleClass.mk (Scheme.canonicalBundle k₀ X 2)))
     (hδ : TauCeti.IsPrimitive (∑ j, C j))
     (hmat : chargeExchangeMatrix b.detDualEquiv.toLinearMap (rayChargeMap ρ) =
       chargeExchangeMatrix b'.detDualEquiv.toLinearMap (rayChargeMap (τ ∘ σ))) :

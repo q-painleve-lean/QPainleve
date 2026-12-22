@@ -44,7 +44,7 @@ variable {k : Type u} [Field k] [IsAlgClosed k] [NeZero (2 : k)] {X Y Z : Scheme
   {m n : ℕ} [NeZero m] [NeZero n]
 
 local notation "S" => Spec (CommRingCat.of k)
-local notation "K[" W "]" => mk (QPainleve.canonicalBundle k W 2)
+local notation "K[" W "]" => mk (Scheme.canonicalBundle k W 2)
 
 variable (hB : B.IsEffectiveCartier) (A : Scheme.NodalCycleNumbering a m)
   {f : Z ⟶ X} (s : Fin n ↪o Fin m)

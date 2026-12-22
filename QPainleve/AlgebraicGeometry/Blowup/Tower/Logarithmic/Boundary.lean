@@ -9,8 +9,8 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.Logarithmic.Basic
 public import QPainleve.AlgebraicGeometry.Curves.Node.Order
 
 import QPainleve.AlgebraicGeometry.Blowup.Smooth
-import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Reduced
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.CurvePoint
+import TauCeti.AlgebraicGeometry.Blowup.StrictTransform.Reduced
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
 import TauCeti.AlgebraicGeometry.Morphisms.Smooth.Regular
 
@@ -81,7 +81,7 @@ theorem poleIdeal_snoc_of_nodal_boundary (hD : D.IsEffectiveCartier)
     rw [ite_eq_left hnode] at hm
     have heq : P' = (P.comap I.blowupToBase).radical := by
       dsimp only [P']
-      rw [hformula, hm, I.radical_comap_blowupToBase_eq_ker_blowupMap_subschemeι_mul P hPI]
+      rw [hformula, hm, I.radical_comap_blowupToBase_eq_ker_blowupMap_mul P hPI]
       simp [P]
     have hred : IsReduced P'.subscheme := by
       rw [heq, ← vanishingIdeal_support]
@@ -103,7 +103,7 @@ theorem poleIdeal_snoc_of_nodal_boundary (hD : D.IsEffectiveCartier)
       exact (P.subschemeι ≫ s).isEffectiveCartier_ker_fromSpecResidueField_of_mem_smoothLocus hc hs
     have hred : IsReduced P'.subscheme := by
       rw [heq]
-      exact I.isReduced_subscheme_ker_blowupMap P
+      exact I.isReduced_subscheme_ker_blowupMap_subschemeι P
     exact ⟨hpP, hred, Or.inr ⟨hnode, heq, hcart⟩⟩
 
 end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

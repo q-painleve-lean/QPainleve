@@ -8,13 +8,14 @@ module
 public import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Canonical
 public import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Node
 
+import TauCeti.AlgebraicGeometry.Blowup.StrictTransform.Reduced
+import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
 import TauCeti.RingTheory.Etale.Field
 import QPainleve.AlgebraicGeometry.Blowup.Descent
 import QPainleve.AlgebraicGeometry.Blowup.Exceptional.FirstKind
 import QPainleve.AlgebraicGeometry.Blowup.Integral
 import QPainleve.AlgebraicGeometry.Blowup.Smooth
 import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Branches.Intersection
-import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Reduced
 import QPainleve.AlgebraicGeometry.CartierDivisor.Support
 import QPainleve.AlgebraicGeometry.Curves.Node.Transverse
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
@@ -226,7 +227,7 @@ private theorem exists_nodal_neighbourhood_radical_comap (z : (R).subscheme)
         (D.range_subschemeι.le (Set.mem_range_self p))).trans
           (X.ker_fromSpecResidueField_eq_vanishingIdeal (x)).le
     have hR : (R) = (S) * (E) :=
-      (I).radical_comap_blowupToBase_eq_ker_blowupMap_subschemeι_mul D hDI
+      (I).radical_comap_blowupToBase_eq_ker_blowupMap_mul D hDI
     by_cases hz : y ∈ (S).support
     · apply exists_nodal_neighbourhood_attachment hnodal hD hp hR z hnode
       rw [← SetLike.mem_coe, support_sup, Closeds.coe_inf]
@@ -293,7 +294,7 @@ theorem mem_strictTransform_of_notMem_smoothLocus
     ((D.le_ker_fromSpecResidueField_iff_mem_support hp).mpr
       (D.range_subschemeι.le (Set.mem_range_self p))).trans
       (X.ker_fromSpecResidueField_eq_vanishingIdeal (x)).le
-  have hR := (I).radical_comap_blowupToBase_eq_ker_blowupMap_subschemeι_mul D hDI
+  have hR := (I).radical_comap_blowupToBase_eq_ker_blowupMap_mul D hDI
   let U : (I).blowup.Opens := (S).support.compl
   have hS : (S).comap U.ι = ⊤ := (comap_eq_top_iff _ _).mpr (Scheme.Opens.ι_preimage_self _)
   have heq : (R).comap U.ι = (E).comap U.ι := by rw [hR, comap_mul, hS, top_mul]
@@ -329,7 +330,7 @@ local notation "P" => vanishingIdeal (Closeds.mk (closure (Singleton.singleton p
 local notation "π" => blowupToBase P
 local notation "E" => comap P π
 local notation "R" => radical (D.comap π)
-local notation "K(" Y ")" => LineBundleClass.mk (QPainleve.canonicalBundle k Y 2)
+local notation "K(" Y ")" => LineBundleClass.mk (Scheme.canonicalBundle k Y 2)
 
 /-- At a closed node of a nodal anticanonical Cartier divisor on a smooth surface,
 the reduced total transform is again nodal and anticanonical. Its ideal is contained
@@ -368,7 +369,7 @@ theorem IsEffectiveCartier.isAnticanonical_reducedTotalTransform_of_node
     obtain ⟨z, hz, -⟩ := (D.isNodeOfReducedBoundary_iff_of_isReduced _ _).mp hn
     subst p
     exact atWorstNodalOfRelativeDimensionOne_radical_comap_blowupToBase_of_node hN hD hp hn
-  have hEq := (P).radical_comap_blowupToBase_eq_ker_blowupMap_subschemeι_mul D hDI
+  have hEq := (P).radical_comap_blowupToBase_eq_ker_blowupMap_mul D hDI
   have hLe : R ≤ E := hEq.trans_le (mul_le_of_le_one_left' le_top)
   obtain ⟨hOld, hc, ht⟩ := h
   refine ⟨hEq.symm ▸ hOld, ?_, ?_, hLe, hN'⟩

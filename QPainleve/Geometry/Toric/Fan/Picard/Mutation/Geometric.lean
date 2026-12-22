@@ -9,7 +9,6 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.Picard
 public import QPainleve.Geometry.Toric.Fan.Mutation.Boundary
 public import QPainleve.Geometry.Toric.Fan.Picard.Mutation.Pivot
 
-import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Reduced
 import QPainleve.Geometry.Toric.Fan.InternalBlowup
 import QPainleve.Geometry.Toric.Fan.Picard.Mutation.Ruling
 import QPainleve.Geometry.Toric.Fan.Picard.StrictTransform
@@ -57,28 +56,28 @@ local notation "P(" I ")" =>
 private theorem exists_strictRayClass_blowup_binomialCenter [Nonempty Φ.cones]
     [DecidableEq Φ.Ray] (u : Φ.Ray) (I : (Φ.finiteFanScheme K).IdealSheafData)
     (hI : I = ρ.mutationSourceCenterIdeal b c) :
-    ∃ h : (I.blowupMap (Φ.rayDivisorIdeal K hΦ u).subschemeι).ker.IsEffectiveCartier,
+    ∃ h : (I.blowupMap (Φ.rayIdealSheaf K u).subschemeι).ker.IsEffectiveCartier,
       (LineBundleClass.mk h.toInvertibleSheaf)⁻¹ =
         ((P(I)).picardHom (markedBoundaryMap K hΦ (fun _ : Fin 1 ↦ ρ) (Pi.single u 1))).toMul := by
   let d := Eq.trans (Module.finrank_eq_card_basis b) (Fintype.card_fin 2)
   let J : Fin 1 → _ := fun _ ↦ ρ.internalCenter K b c
   let m : Fin 1 → N →+ ℤ := fun _ ↦ (b.detDualEquiv v).toAddMonoidHom
-  let T := alongBoundary (Φ.toricBoundaryIdeal K inferInstance).subschemeι J
+  let T := alongBoundary (Φ.boundaryIdealSheaf K).subschemeι J
   let hT := isClosedPointTower_alongBoundary_binomialCenters K d (fun _ ↦ ρ) m
     (fun _ ↦ b.detDualEquiv_self v) (fun _ ↦ ρ.surjective_detCharacter b)
     (fun _ ↦ c) J (fun _ ↦ ρ.internalCenter_val K b c)
   have hdim : SmoothOfRelativeDimension 2 (Φ.finiteFanSchemeToSpec K) :=
-    d ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ
+    d ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K
   have hS := hT.isEffectiveCartier_strictTransform (Φ.finiteFanSchemeToSpec K)
-    (Φ.isEffectiveCartier_rayDivisorIdeal K hΦ u)
+    (Φ.isEffectiveCartier_rayIdealSheaf K hΦ u)
   have hmark := picardHom_markedBoundaryMap_single K hΦ d (fun _ ↦ ρ) m
     (fun _ ↦ b.detDualEquiv_self v) (fun _ ↦ ρ.surjective_detCharacter b)
     (fun _ ↦ c) J (fun _ ↦ ρ.internalCenter_val K b c) hT u
   rw [strictRayBoundaryClass_eq K hΦ d T.2.toTower hT u hS] at hmark
-  let D := (Φ.toricBoundaryIdeal K inferInstance).subschemeι
+  let D := (Φ.boundaryIdealSheaf K).subschemeι
   let a := markedBoundaryMap K hΦ (fun _ : Fin 1 ↦ ρ) (Pi.single u 1)
   let statement (A : Σ Y, WithBoundary D 1 Y) :=
-    ∃ h : (A.2.toTower.strictTransform (Φ.rayDivisorIdeal K hΦ u)).IsEffectiveCartier,
+    ∃ h : (A.2.toTower.strictTransform (Φ.rayIdealSheaf K u)).IsEffectiveCartier,
       (LineBundleClass.mk h.toInvertibleSheaf)⁻¹ = (A.2.toTower.picardHom a).toMul
   let extend (A : Σ Y, WithBoundary D 0 Y) : Σ Y, WithBoundary D 1 Y :=
     ⟨_, A.2.snoc (J 0).val (J 0).property⟩
@@ -96,8 +95,8 @@ private theorem exists_strictRayClass_blowup_binomialCenter [Nonempty Φ.cones]
   have hTower : (extend ⟨_, WithBoundary.nil D⟩).2.toTower = P(center) := by
     simp only [extend, WithBoundary.toTower_snoc, WithBoundary.toTower_nil, center]
   have hStrict : (extend ⟨_, WithBoundary.nil D⟩).2.toTower.strictTransform
-      (Φ.rayDivisorIdeal K hΦ u) =
-        (center.blowupMap (Φ.rayDivisorIdeal K hΦ u).subschemeι).ker := by
+      (Φ.rayIdealSheaf K u) =
+        (center.blowupMap (Φ.rayIdealSheaf K u).subschemeι).ker := by
     rw [hTower, strictTransform_snoc, strictTransform_nil]
   refine ⟨hStrict ▸ hS', ?_⟩
   rw [← LineBundleClass.mk_toInvertibleSheaf_congr hS' _ hStrict, hclass', hTower]
@@ -131,7 +130,7 @@ private theorem pullback_mutationBlowupIso_markedBoundaryMap [DecidableEq Φ.Ray
     funext j
     rw [Subsingleton.elim j 0]
   rw [hsingle] at hclassT
-  have hRay := ρ.comap_strictRayBoundary_mutationBlowupIso b hOpp c hΦ u
+  have hRay := ρ.comap_strictRayBoundary_mutationBlowupIso b hOpp c u
   let hPull := hRay.symm ▸ hS
   rw [← hclassT, pullback_inv, hT.pullback_mk_toInvertibleSheaf hPull,
     LineBundleClass.mk_toInvertibleSheaf_congr hPull hS hRay, hclassS]
@@ -142,9 +141,10 @@ private theorem pullback_mutationBlowupIso_picardHom_pivot :
       ((P₀).picardHom ((M) (0, Pi.single (0 : Fin 1) 1))).toMul := by
   rw [mutationPicardEquiv_exceptional_pivot, picardHom_apply_single]
   have hE : (P₁).exceptionalClass 0 = (I₁).blowupExceptionalClass := by
-    rw [← Fin.last_zero, exceptionalClass_snoc_last, blowupExceptionalClass_def]
-  rw [hE, zpow_one, picardHom_snoc_apply_toMul, picardHom_nil, Fin.last_zero,
-    Pi.neg_apply, Pi.single_eq_same, zpow_neg_one, ← div_eq_mul_inv]
+    rw [← Fin.last_zero, exceptionalClass_snoc_last]
+  rw [hE, toMul_ofMul, picardHom_snoc_toMul, Function.comp_def, picardHom_nil, Fin.last_zero]
+  dsimp only
+  rw [Pi.neg_apply, Pi.single_eq_same, zpow_neg_one, ← div_eq_mul_inv]
   simpa only [blowupExceptionalClass_def] using
     ρ.pullback_blowupExceptionalClass_mutationBlowupIso K b hOpp c hΦ
 
@@ -156,8 +156,8 @@ theorem Ray.pullback_mutationBlowupIso_picardHom
   classical
   let : Nonempty Φ.cones := hΦ₀
   let : Nonempty (Ψ).cones := hΨ₀
-  let f := (pullbackHom (G).hom).toAdditive.toIntLinearMap.comp ((P₁).picardHom)
-  let g := ((P₀).picardHom).comp (M).toLinearMap
+  let f := (pullbackHom (G).hom).toAdditive.toIntLinearMap.comp (P₁).picardHom.toIntLinearMap
+  let g := (P₀).picardHom.toIntLinearMap.comp (M).toLinearMap
   have hD : f.comp (markedBoundaryMap K (hΨ) (t)) = g.comp (markedBoundaryMap K (hΨ) (t)) := by
     apply (Pi.basisFun ℤ (Ψ).Ray).ext
     intro u
@@ -264,12 +264,12 @@ theorem picardHom_transport_mutation (onSection : Bool) (a d : ℤ)
     let : Nonempty Φ.cones := ⟨ρ.toCone⟩
     let : Nonempty (Ψ).cones := ⟨(r ρ).toCone⟩
     let : ∀ x : X, UniqueFactorizationMonoid ((X).presheaf.stalk x) :=
-      Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := K) hΦ
+      hΦ.uniqueFactorizationMonoid_stalk K
     let : ∀ x : X', UniqueFactorizationMonoid ((X').presheaf.stalk x) :=
-      (Ψ).uniqueFactorizationMonoid_stalk_finiteFanScheme (R := K) hΨ
+      (hΨ).uniqueFactorizationMonoid_stalk K
     let τ := if onSection then ρ else q
-    let S := Additive.ofMul (primeDivisorClass (Φ.rayBoundaryChartPoint (R := K) hΦ τ))
-    let S' := Additive.ofMul (primeDivisorClass ((Ψ).rayBoundaryChartPoint (R := K) hΨ (r τ)))
+    let S := Additive.ofMul (primeDivisorClass (Φ.rayGenericPoint K τ))
+    let S' := Additive.ofMul (primeDivisorClass ((Ψ).rayGenericPoint K (r τ)))
     pullback (R₁).iso.inv ((A).picardHom (a • F + d • S, x)).toMul =
       ((U₁).picardHom ((a + x k + (if onSection then d else 0)) • F' + d • S',
         Function.update x k (-d - x k))).toMul := by

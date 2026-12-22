@@ -12,7 +12,7 @@ import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.Ramification
 import QPainleve.AlgebraicGeometry.IdealSheaf.ClosedImmersion
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
-import QPainleve.Geometry.Toric.Fan.Boundary.Node
+import QPainleve.Geometry.Toric.BaseChange.Boundary.Node.Basic
 import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
 
@@ -47,7 +47,7 @@ variable (K : Type u) [Field K] [PerfectField K] {N V : Type u}
   (b : Module.Basis (Fin 2) ℤ N) {n : ℕ} (s : Fin n → Φ.Ray) (c : Fin n → Kˣ)
 
 local notation "S" => Spec (CommRingCat.of K)
-local notation "D" => Φ.toricBoundaryIdeal K h₀
+local notation "D" => Φ.boundaryIdealSheaf K
 local notation "U" => internalBlowupTower K b s c
 local notation "π" => toBase (WithBoundary.toTower (Sigma.snd U))
 local notation "closedTower" => isClosedPointTower_internalBlowupTower K b s c
@@ -60,12 +60,12 @@ theorem comap_boundaryIdeal_internalBlowupTower
     (hΦ : Φ.IsRegular) (hcart : (D).IsEffectiveCartier) :
     letI : SmoothOfRelativeDimension 2 (Φ.finiteFanScheme K ↘ S) := by
       rw [finiteFanScheme_over K]
-      exact rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ
+      exact rankTwo ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K
     (D).comap π = (U).2.boundaryι.ker *
       (isClosedPointTower_internalBlowupTower K b s c).ramificationIdealSheafToBase K := by
   classical
   have : SmoothOfRelativeDimension 2 base :=
-    rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ
+    rankTwo ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K
   have : Smooth base := SmoothOfRelativeDimension.smooth 2 _
   have : SmoothOfRelativeDimension 2 (Φ.finiteFanScheme K ↘ S) := by
     rwa [finiteFanScheme_over K]
@@ -110,18 +110,18 @@ theorem canonicalClass_internalBlowupTower (hΦ : Φ.IsRegular) (hD : (D).IsEffe
     (hStrict : (U).2.boundaryι.ker.IsEffectiveCartier) :
     letI : SmoothOfRelativeDimension 2 (Φ.finiteFanScheme K ↘ S) := by
       rw [finiteFanScheme_over K]
-      exact rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ
+      exact rankTwo ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K
     letI : (U).1.Over S := ⟨π ≫ (Φ.finiteFanScheme K ↘ S)⟩
     letI : SmoothOfRelativeDimension 2 ((U).1 ↘ S) :=
       (closedTower).smoothOfRelativeDimension (Φ.finiteFanScheme K ↘ S)
     LineBundleClass.mk hD.toInvertibleSheaf =
-        LineBundleClass.mk (QPainleve.canonicalBundle K (Φ.finiteFanScheme K) 2) →
+        LineBundleClass.mk (Scheme.canonicalBundle K (Φ.finiteFanScheme K) 2) →
       LineBundleClass.mk hStrict.toInvertibleSheaf =
-        LineBundleClass.mk (QPainleve.canonicalBundle K (U).1 2) := by
+        LineBundleClass.mk (Scheme.canonicalBundle K (U).1 2) := by
   intro hK
   have : SmoothOfRelativeDimension 2 (Φ.finiteFanScheme K ↘ S) := by
     rw [finiteFanScheme_over K]
-    exact rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ
+    exact rankTwo ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K
   let : (U).1.Over S := ⟨π ≫ (Φ.finiteFanScheme K ↘ S)⟩
   let : SmoothOfRelativeDimension 2 ((U).1 ↘ S) :=
     (closedTower).smoothOfRelativeDimension (Φ.finiteFanScheme K ↘ S)
@@ -130,8 +130,8 @@ theorem canonicalClass_internalBlowupTower (hΦ : Φ.IsRegular) (hD : (D).IsEffe
   let : IsNoetherian (Φ.finiteFanScheme K) := isNoetherian_of_finiteType
     (Φ.finiteFanScheme K ↘ S)
   let hRam := (closedTower).isEffectiveCartier_ramificationIdealSheafToBase K
-  let hTot := (closedTower).isEffectiveCartier_totalTransform
-    ((Φ.finiteFanScheme K ↘ S).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero) hD
+  let hTot := BlowupTower.isEffectiveCartier_comap_toBase
+    (internalBlowupTower K b s c).2.toTower hD
   have hI := comap_boundaryIdeal_internalBlowupTower K b s c hΦ hD
   have hPic : LineBundleClass.pullback π (LineBundleClass.mk hD.toInvertibleSheaf) =
       LineBundleClass.mk hStrict.toInvertibleSheaf * LineBundleClass.mk hRam.toInvertibleSheaf := by
@@ -140,14 +140,15 @@ theorem canonicalClass_internalBlowupTower (hΦ : Φ.IsRegular) (hD : (D).IsEffe
         (TauCeti.isEffectiveCartier_mul hStrict hRam) hI,
       LineBundleClass.mk_toInvertibleSheaf_mul]
   have hR := (closedTower).ramificationIdealSheafToBase_def K
-  have hK' := QPainleve.mk_canonicalBundle_eq_pullback_mul_inv_ramification K π 2 (hR ▸ hRam)
+  have hK' := TauCeti.AlgebraicGeometry.mk_canonicalBundle_eq_pullback_mul_inv_ramification K π 2
+    (hR ▸ hRam)
   rw [← LineBundleClass.mk_toInvertibleSheaf_congr hRam _ hR, ← hK, hPic,
     mul_inv_cancel_right] at hK'
   exact hK'.symm
 
 variable {Z : Scheme.{u}} {P : Z.IdealSheafData}
 
-omit [PerfectField K] in
+omit h₀ [PerfectField K] in
 /-- An ideal with the same support as the strict boundary of an ordered internal
 model has the pulled-back strict boundary ideal as its radical. -/
 theorem radical_eq_comap_internalBlowupBoundary_of_support_eq
@@ -176,13 +177,13 @@ theorem exists_internalBlowupLogarithmicProjection (hΦ : Φ.IsRegular) (hc : Φ
   refine ⟨⟨Φ, hΦ, hc, g, inferInstance, inferInstance, ?_⟩, rfl, HEq.rfl, ‹IsModification g›⟩
   have : SmoothOfRelativeDimension 2 (Φ.finiteFanScheme K ↘ S) := by
     rw [finiteFanScheme_over K]
-    exact rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ
+    exact rankTwo ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K
   have hpole := radical_eq_comap_internalBlowupBoundary_of_support_eq K b s c e hP
   let hT := isClosedPointTower_internalBlowupTower K b s c
   have hram := hT.comap_ramificationIdealSheafToBase K e (f := g) rfl
   have ht := congrArg (fun I : (U).1.IdealSheafData ↦ I.comap e.hom)
     (comap_boundaryIdeal_internalBlowupTower K b s c hΦ
-      (Φ.isEffectiveCartier_boundaryIdeal K hΦ hc rankTwo))
+      (Φ.isEffectiveCartier_boundaryIdealSheaf K hΦ))
   simpa only [g, comap_mul, ← comap_comp, ← hpole, hram] using ht
 
 end TauCeti.Toric.Fan

@@ -96,7 +96,7 @@ theorem affineBlowupExceptionalIdeal_comap_chartOfSpanPair (hI : Ideal.span {a, 
   rw [affineBlowupExceptionalIdeal_eq_comap_toSpecZero, ← comap_comp,
     RingEquiv.toCommRingCatIso_hom,
     affineBlowupChartOfSpanPair_toSpecZero,
-    comap_ofIdealTop_map_ΓSpecIso_inv, CommRingCat.hom_ofHom,
+    comap_ofIdealSpec, CommRingCat.hom_ofHom,
     I.map_algebraMap_adjoinRoot_of_span_pair hI]
 
 private theorem exceptionalChartMap_ker (hI : Ideal.span {a, b} = I)

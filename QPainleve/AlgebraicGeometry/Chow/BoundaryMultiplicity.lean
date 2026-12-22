@@ -5,12 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.AlgebraicGeometry.CartierDivisor.Support
 public import QPainleve.AlgebraicGeometry.Chow.Nef.Basic
-public import QPainleve.AlgebraicGeometry.WeilDivisor.IdealSheaf
-import QPainleve.AlgebraicGeometry.Chow.ProperIntersection
-import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Dimension
-import TauCeti.LinearAlgebra.Matrix.NegSemidef
-import TauCeti.Topology.Connected.Basic
+public import TauCeti.AlgebraicGeometry.WeilDivisor.Scheme.IdealSheaf
 
 /-!
 # Multiplicities of connected nef divisors of square zero
@@ -53,41 +50,18 @@ private theorem intersection_mulVec_eq_zero (hX : topologicalKrullDim X = 2)
       (fun p : D.support ↦ E p) = 0 := by
   funext p
   have hp := hE p p.property
-  rw [classIntersectionNumber_comm, classIntersectionNumber_weilToLineBundleClassHom k hX,
+  rw [classIntersectionNumber_comm, classIntersectionNumber_weilToLineBundleClassHom_right k hX.le,
     Finsupp.sum, Finset.sum_subset hED (fun q _ hq ↦ by simp [Finsupp.notMem_support_iff.mp hq]),
     ← Finset.sum_coe_sort] at hp
   simpa only [Matrix.mulVec, dotProduct, Pi.zero_apply, primeIntersectionMatrix_apply, mul_comm]
     using hp
 
-private theorem intersection_connected (hX : topologicalKrullDim X = 2)
-    (D : SchemeWeilDivisor X) (hD : 0 ≤ D)
-    (hconnected : IsPreconnected ((D.idealSheaf hD).support : Set X))
-    (p q : D.support) :
-    Relation.ReflTransGen (fun a b : D.support ↦ a ≠ b ∧
-      0 < classIntersectionNumber k X (primeClass a) (primeClass b)) p q := by
-  let C (a : D.support) : Set X := closure {((a : CodimensionOnePoint X) : X)}
-  have hmem (r : CodimensionOnePoint X) :
-      r ∈ D.support ↔ (r : X) ∈ (D.idealSheaf hD).support := by
-    simpa only [Finsupp.mem_support_iff, WeilDivisor.coeff, not_not] using
-      not_congr (D.coeff_eq_zero_iff_notMem_support hD r)
-  have hcover : (⋃ a, C a) = ((D.idealSheaf hD).support : Set X) := by
-    let hI := D.isEffectiveCartier_idealSheaf hD
-    ext x
-    rw [Set.mem_iUnion, SetLike.mem_coe, hI.mem_support_iff_exists_codimensionOnePoint]
-    constructor
-    · rintro ⟨r, hr⟩
-      exact ⟨r, (hmem r).mp r.property, specializes_iff_mem_closure.mpr hr⟩
-    · rintro ⟨r, hr, hrx⟩
-      exact ⟨⟨r, (hmem r).mpr hr⟩, specializes_iff_mem_closure.mp hrx⟩
-  have hpre : IsPreconnected (⋃ a, C a) := hcover.symm ▸ hconnected
-  have hchain := hpre.transGen_of_iUnion_of_isClosed (locallyFinite_of_finite C)
-    (fun _ ↦ isClosed_closure) p q (Set.singleton_nonempty _).closure
-    (Set.singleton_nonempty _).closure
-  refine Relation.reflTransGen_closed (fun a b hab ↦ ?_) p q hchain.to_reflTransGen
-  by_cases h : a = b
-  · exact h ▸ .refl
-  · have hne : (a : CodimensionOnePoint X) ≠ b := fun h' ↦ h (Subtype.ext h')
-    exact .single ⟨h, (classIntersectionNumber_primeDivisorClass_pos_iff k hX.le hne).mpr hab⟩
+omit [X.IsProjectiveOver k] [X.Over (Spec (.of k))] in
+private theorem biUnion_closure_eq_support_idealSheaf {D : SchemeWeilDivisor X} (hD : 0 ≤ D) :
+    ⋃ η ∈ D.support, closure {(η : X)} = ((D.idealSheaf hD).support : Set X) := by
+  ext x
+  simp only [Set.mem_iUnion, exists_prop, SetLike.mem_coe,
+    SchemeWeilDivisor.mem_support_idealSheaf_iff hD, specializes_iff_mem_closure]
 
 private theorem mul_eq_mul_of_intersection_mulVec_eq_zero
     (hX : topologicalKrullDim X = 2) {D : SchemeWeilDivisor X}
@@ -97,26 +71,9 @@ private theorem mul_eq_mul_of_intersection_mulVec_eq_zero
     {w : D.support → ℤ}
     (hw : primeIntersectionMatrix k (Subtype.val : D.support → CodimensionOnePoint X) *ᵥ w = 0) :
     ∀ p q : D.support, D q * w p = D p * w q := by
-  let A := primeIntersectionMatrix k (Subtype.val : D.support → CodimensionOnePoint X)
-  have hsymm : A.IsSymm := by
-    ext a b
-    simp only [transpose_apply, A, primeIntersectionMatrix_apply,
-      classIntersectionNumber_comm (k := k) (primeClass (b : CodimensionOnePoint X))]
-  have hnonneg (a b : D.support) (hab : a ≠ b) : 0 ≤ A a b := by
-    simpa only [A, primeIntersectionMatrix_apply] using
-      classIntersectionNumber_primeDivisorClass_nonneg_of_ne k hX.le (fun h ↦ hab (Subtype.ext h))
-  have hconn (a b : D.support) : Relation.ReflTransGen (fun i j ↦ i ≠ j ∧ 0 < A i j) a b := by
-    simpa only [A, primeIntersectionMatrix_apply] using
-      intersection_connected k hX D hD hconnected a b
-  have hm (p : D.support) : 0 < D p :=
-    (hD p).lt_of_ne (Finsupp.mem_support_iff.mp p.property).symm
-  have hAm : A *ᵥ (fun p : D.support ↦ D p) = 0 :=
-    intersection_mulVec_eq_zero k hX D D subset_rfl
-      ((classIntersectionNumber_weilToLineBundleClassHom_self_eq_zero_iff k hX hD hnef).mp hzero)
-  have hmA : (fun p : D.support ↦ D p) ᵥ* A = 0 := by
-    rw [← hsymm.eq, Matrix.vecMul_transpose, hAm]
-  have hquad : w ⬝ᵥ A *ᵥ w = 0 := by rw [show A *ᵥ w = 0 from hw, dotProduct_zero]
-  exact (Matrix.dotProduct_mulVec_eq_zero_iff_of_mulVec_eq_zero hnonneg hconn hm hAm hmA w).mp hquad
+  exact (primeIntersectionMatrix_mulVec_eq_zero_iff k hX.le hD
+    ((weilToLineBundleClassHom_mem_orthogonal_boundaryLattice_iff_of_isNef k hX hD hnef).mpr hzero)
+    ((biUnion_closure_eq_support_idealSheaf hD).symm ▸ hconnected) w).mp hw
 
 /-- Let `D` be a nef effective divisor of square zero with preconnected support.
 Any Weil divisor `E` supported on `D` that is orthogonal to its prime components

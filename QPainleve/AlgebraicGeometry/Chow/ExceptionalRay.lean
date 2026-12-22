@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Chow.ExtremalDivisor
-import QPainleve.AlgebraicGeometry.Chow.ProperIntersection
+import TauCeti.AlgebraicGeometry.Chow.SurfaceIntersection.ProperIntersection
 
 /-!
 # Disjoint exceptional curves on extremal rays
@@ -43,7 +43,7 @@ configuration of pairwise disjoint exceptional curves of the first kind. -/
 theorem exists_pairwise_disjoint_exceptionalCurves_of_extremal_rays [IsAlgClosed k]
     [hRat : Scheme.IsRationalOver f] {J : Type*} (a : J → LineBundleClass X)
     (hsquare : ∀ j, B (a j) (a j) = -1)
-    (hK : ∀ j, B (a j) (LineBundleClass.mk (canonicalBundle k X 2)) = -1)
+    (hK : ∀ j, B (a j) (LineBundleClass.mk (Scheme.canonicalBundle k X 2)) = -1)
     (horth : Pairwise (fun i j ↦ B (a i) (a j) = 0)) :
     let : Smooth f := SmoothOfRelativeDimension.smooth 2 f
     let : IsIntegral X := hRat.isIntegral_of_smooth

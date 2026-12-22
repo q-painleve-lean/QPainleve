@@ -7,8 +7,6 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Exceptional.FirstKind
 public import TauCeti.AlgebraicGeometry.LineBundle.Functoriality
-import TauCeti.AlgebraicGeometry.LineBundle.LocalRing
-import TauCeti.AlgebraicGeometry.LineBundle.ProjectiveLine.Basic
 
 /-!
 # Restriction to the exceptional projective line
@@ -54,24 +52,11 @@ theorem exists_iso_projectiveLine_residueField_exceptional_twist
         LineBundleClass.mk M = twist[a, m] →
         Nonempty (((InvertibleSheaf.pullback (e.hom ≫ ι)).obj M).obj ≅
           Proj.twistingSheaf 𝒜κ (-m)) := by
-  let κ := X.residueField p
-  obtain ⟨e, he, hconormal, -⟩ :=
-    exists_iso_projectiveLine_pullback_exceptionalIdeal_of_closedPoint p hp hdim
+  obtain ⟨e, he, hL⟩ := exists_blowupExceptionalIsoProjectiveLine_of_closedPoint p hp hdim
   refine ⟨e, he, fun a m M hM ↦ ?_⟩
-  have ha : LineBundleClass.pullback (e.hom ≫ ι) (LineBundleClass.pullback π a) = 1 := by
-    rw [LineBundleClass.pullback_comp, he.w, ← LineBundleClass.pullback_comp]
-    have h : LineBundleClass.pullback (X.fromSpecResidueField p) a = 1 := Subsingleton.elim _ _
-    rw [h, LineBundleClass.pullback_one]
-  let : Fact (∀ x : projectiveLine κ, Order.coheight x ≤ 1) :=
-    ⟨Scheme.IsCurveOver.coheight_le_one (k := κ)⟩
-  have hd : LineBundleClass.eulerDegree κ
-      (LineBundleClass.pullback (e.hom ≫ ι) (LineBundleClass.mk 𝒥)) = 1 := by
-    rw [LineBundleClass.pullback_mk, LineBundleClass.eulerDegree_mk]
-    exact (projectiveLine.nonempty_iso_twistingSheaf_iff κ _ 1).mp hconormal
-  apply (projectiveLine.nonempty_iso_twistingSheaf_iff κ _ (-m)).mpr
-  rw [← LineBundleClass.eulerDegree_mk, ← LineBundleClass.pullback_mk, hM,
-    LineBundleClass.pullback_mul, ha, one_mul, LineBundleClass.pullback_zpow,
-    LineBundleClass.eulerDegree_zpow, hd, mul_one]
+  have h := lineBundleClass_pullback_blowupToBase_mul_zpow_eq_twistingSheaf _ _ he.w hL a m
+  rw [← hM, LineBundleClass.pullback_mk] at h
+  exact LineBundleClass.mk_eq_mk_iff.mp h
 
 /-- Tensoring the `mE` twist by the exceptional ideal gives the preceding twist.
 This identifies the first term of the actual tensor Cartier sequence. -/

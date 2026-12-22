@@ -42,7 +42,8 @@ local notation "S" => Spec (CommRingCat.of K)
 /-- A nodal Cartier boundary with a toric presentation is anticanonical. -/
 theorem HasToricPresentation.canonicalClass (h : D.HasToricPresentation (X ↘ S) b i)
     (hD : D.IsEffectiveCartier) (hN : AtWorstNodalOfRelativeDimensionOne (D.subschemeι ≫ X ↘ S)) :
-    LineBundleClass.mk hD.toInvertibleSheaf = LineBundleClass.mk (canonicalBundle K X 2) := by
+    LineBundleClass.mk hD.toInvertibleSheaf =
+      LineBundleClass.mk (Scheme.canonicalBundle K X 2) := by
   obtain ⟨n, ⟨Φ, hΦ, hc, rays, c, m, Y, T, hT, e, he, hB⟩⟩ := (hasToricPresentation_iff ..).mp h
   let := hc.nonempty_cones
   let rankTwo := (finrank_eq_card_basis b).trans (Fintype.card_fin 2)
@@ -50,7 +51,7 @@ theorem HasToricPresentation.canonicalClass (h : D.HasToricPresentation (X ↘ S
   let : A.1.Over S := ⟨A.2.toTower.toBase ≫ (Φ.finiteFanScheme K) ↘ S⟩
   let : SmoothOfRelativeDimension 2 ((Φ.finiteFanScheme K) ↘ S) := by
     rw [Fan.finiteFanScheme_over K]
-    exact rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ
+    exact rankTwo ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K
   let : SmoothOfRelativeDimension 2 (A.1 ↘ S) := by
     exact (Fan.isClosedPointTower_internalBlowupTower K b rays c).smoothOfRelativeDimension _
   have hStructure : A.1 ↘ S = A.2.toTower.toBase ≫ (Φ.finiteFanSchemeToSpec K) :=
@@ -58,7 +59,7 @@ theorem HasToricPresentation.canonicalClass (h : D.HasToricPresentation (X ↘ S
   have he' : e.hom ≫ T.toBase ≫ X ↘ S = A.1 ↘ S := he.trans hStructure.symm
   let hF : A.2.boundaryι.ker.IsEffectiveCartier :=
     hB ▸ (hT.radical_comap_toBase hD hN).1.comap e.hom
-  let hBase := Φ.isEffectiveCartier_boundaryIdeal K hΦ hc rankTwo
+  let hBase := Φ.isEffectiveCartier_boundaryIdealSheaf K hΦ
   exact (hT.canonicalClass_radical_comap_toBase_iff_of_iso hD hN e he' hF hB).mp
     (Fan.canonicalClass_internalBlowupTower K b rays c hΦ hBase hF
       (Φ.canonicalClass_boundaryIdeal K hΦ hc b hBase))

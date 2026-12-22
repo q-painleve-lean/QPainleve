@@ -16,6 +16,7 @@ import QPainleve.AlgebraicGeometry.Modules.Differentials.Restriction
 import QPainleve.AlgebraicGeometry.Scheme.LocalDimension
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
 import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
+import TauCeti.AlgebraicGeometry.IdealSheaf.ResidueField
 import TauCeti.AlgebraicGeometry.Morphisms.IsoLocus
 import TauCeti.AlgebraicGeometry.Morphisms.Smooth.Regular
 
@@ -51,7 +52,7 @@ variable {k : Type u} [Field k] [IsAlgClosed k] [NeZero (2 : k)]
   {B : Y.IdealSheafData}
 
 local notation "S" => Spec (CommRingCat.of k)
-local notation "K[" W "]" => LineBundleClass.mk (canonicalBundle k W 2)
+local notation "K[" W "]" => LineBundleClass.mk (Scheme.canonicalBundle k W 2)
 local notation "J[" p "]" => vanishingIdeal (Closeds.mk (closure {p}) isClosed_closure)
 local notation "T[" p "]" => BlowupTower.nil.snoc (J[p])
 

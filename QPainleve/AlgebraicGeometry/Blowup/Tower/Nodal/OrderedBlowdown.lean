@@ -38,7 +38,7 @@ namespace AlgebraicGeometry.Scheme.NodalCycleNumbering
 variable {k : Type u} [Field k]
 
 local notation "S(" k ")" => Spec (CommRingCat.of k)
-local notation "K[" k "," X "]" => LineBundleClass.mk (canonicalBundle k X 2)
+local notation "K[" k "," X "]" => LineBundleClass.mk (Scheme.canonicalBundle k X 2)
 local notation "g[" k "," X "]" => (X ↘ Spec (CommRingCat.of k))
 local notation "B[" k "," X "]" => Chow.intersectionBilinForm k X
 local notation "J[" x "]" => vanishingIdeal (Closeds.mk (closure {x}) isClosed_closure)
@@ -92,7 +92,7 @@ private theorem exists_snoc_numbered_blowdown {Y Z W : Scheme.{u}}
   · intro i
     rw [exceptionalClass_snoc_castSucc, pullback_comp, Iso.trans_hom, Category.assoc,
       hb, ← Category.assoc, he, pullback_comp]
-  · rw [exceptionalClass_snoc_last, ← blowupExceptionalClass_def, Iso.trans_hom, ← pullback_comp,
+  · rw [exceptionalClass_snoc_last, Iso.trans_hom, ← pullback_comp,
       hbClass]
 
 private theorem pullback_primeDivisorClass_eraseBoundaryPrimeEquiv

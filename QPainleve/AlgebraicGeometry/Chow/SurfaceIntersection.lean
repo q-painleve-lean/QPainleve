@@ -8,19 +8,17 @@ module
 public import TauCeti.AlgebraicGeometry.Chow.SurfaceIntersection.Boundary
 public import TauCeti.AlgebraicGeometry.Chow.SurfaceIntersection.CartierTwist
 public import TauCeti.AlgebraicGeometry.Chow.SurfaceIntersection.Bilinear
+public import TauCeti.AlgebraicGeometry.Chow.SurfaceIntersection.Nef
+public import TauCeti.AlgebraicGeometry.Chow.SurfaceIntersection.Restriction
+public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.ClosedPoint
+public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Factorial
 public import TauCeti.AlgebraicGeometry.IntersectionNumber.Basic
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Over
 public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
-public import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.ClosedImmersion
 public import QPainleve.AlgebraicGeometry.CartierDivisor.Excision
 public import QPainleve.AlgebraicGeometry.Morphisms.Smooth.Factorial
 public import QPainleve.AlgebraicGeometry.Scheme.LocalDimension
-import TauCeti.AlgebraicGeometry.Curves.Normalization
-import TauCeti.AlgebraicGeometry.LineBundle.BaseChange
-import QPainleve.AlgebraicGeometry.Cohomology.Support
 import QPainleve.AlgebraicGeometry.IdealSheaf.ClosedImmersion
-import QPainleve.AlgebraicGeometry.IdealSheaf.EulerCharacteristic
-import QPainleve.AlgebraicGeometry.IdealSheaf.Image.Over
 
 /-!
 # Surface intersection and restriction to a curve
@@ -51,130 +49,34 @@ namespace TauCeti.AlgebraicGeometry.Chow
 section
 
 variable (k : Type u) [Field k] {X : Scheme.{u}}
-  [X.Over (Spec (.of k))] [IsIntegral X] [IsNoetherian X]
-  [∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x)]
-
-end
-
-section
-
-variable (k : Type u) [Field k] {X : Scheme.{u}}
   [X.Over (Spec (.of k))] [X.IsProjectiveOver k]
-
-private theorem eulerCharBelow_three_eq_two {C : Scheme.{u}}
-    [C.Over (Spec (.of k))] [C.IsProjectiveOver k] (hC : topologicalKrullDim C = 1)
-    (a : LineBundleClass C) :
-    LineBundleClass.eulerCharBelow k a 3 = LineBundleClass.eulerCharBelow k a 2 := by
-  obtain ⟨L, rfl⟩ := LineBundleClass.mk_surjective a
-  have := subsingleton_cohomology_of_projective_dim_lt (k := k) L.obj (q := 2) (by rw [hC]; decide)
-  simp only [LineBundleClass.eulerCharBelow_mk, eulerCharBelow_succ k L.obj 2,
-    Module.finrank_zero_of_subsingleton, Nat.cast_zero, mul_zero, add_zero]
-
-omit [X.Over (Spec (.of k))] [X.IsProjectiveOver k] in
-private theorem intersectionNumber_eq_eulerCharBelow_sub {C : Scheme.{u}}
-    [C.Over (Spec (.of k))] (i : C ⟶ X) (a : LineBundleClass X) :
-    LineBundleClass.intersectionNumber k i a =
-      LineBundleClass.eulerCharBelow k (LineBundleClass.pullback i a) 2 -
-      LineBundleClass.eulerCharBelow k (1 : LineBundleClass C) 2 := by
-  obtain ⟨L, rfl⟩ := LineBundleClass.mk_surjective a
-  rw [LineBundleClass.intersectionNumber_mk_eq_eulerCharBelow_sub,
-    LineBundleClass.pullback_mk, LineBundleClass.eulerCharBelow_mk,
-    ← LineBundleClass.eulerCharBelow_mk k ((InvertibleSheaf.pullback i).obj
-      (InvertibleSheaf.trivial X)), ← LineBundleClass.pullback_mk,
-    LineBundleClass.mk_trivial, LineBundleClass.pullback_one]
-
-/-- Twisting the second class by an integral effective Cartier curve adds the
-degree of the first class restricted to that curve. -/
-public theorem classIntersectionNumber_mul_inv_mk_toInvertibleSheaf
-    (hX : topologicalKrullDim X ≤ 2) {I : X.IdealSheafData} (hI : I.IsEffectiveCartier)
-    [IsIntegral I.subscheme] (hC : topologicalKrullDim I.subscheme = 1)
-    (a b : LineBundleClass X) :
-    classIntersectionNumber k X a (b * (LineBundleClass.mk hI.toInvertibleSheaf)⁻¹) =
-      classIntersectionNumber k X a b + LineBundleClass.intersectionNumber k I.subschemeι a := by
-  have : I.subscheme.IsProjectiveOver k :=
-    Scheme.IsProjectiveOver.of_isClosedImmersion k I.subschemeι
-  have hdim : topologicalKrullDim X < 3 := hX.trans_lt (by decide)
-  have hχ (c : LineBundleClass X) :=
-    hI.eulerCharBelow_eq_add_restriction (k := k) c hdim
-  simp only [eulerCharBelow_three_eq_two k hC] at hχ
-  have hdeg := LineBundleClass.intersectionNumber_mul_of_isClosedImmersion k I.subschemeι
-    (comp_over I.subschemeι _).symm hC a⁻¹ b⁻¹
-  rw [LineBundleClass.intersectionNumber_inv_of_isClosedImmersion k I.subschemeι
-    (comp_over I.subschemeι _).symm hC a] at hdeg
-  simp only [intersectionNumber_eq_eulerCharBelow_sub k I.subschemeι] at hdeg
-  rw [classIntersectionNumber_eq, classIntersectionNumber_eq, mul_inv_rev, inv_inv,
-    mul_comm (LineBundleClass.mk hI.toInvertibleSheaf) b⁻¹, ← mul_assoc,
-    intersectionNumber_eq_eulerCharBelow_sub]
-  linarith [hχ b⁻¹, hχ (a⁻¹ * b⁻¹)]
 
 /-- The surface intersection with the class of an integral effective Cartier curve equals
 the degree of restriction to that curve. -/
 public theorem classIntersectionNumber_eq_intersectionNumber_subschemeι
-    (hX : topologicalKrullDim X ≤ 2) {I : X.IdealSheafData} (hI : I.IsEffectiveCartier)
+    {I : X.IdealSheafData} (hI : I.IsEffectiveCartier)
     [IsIntegral I.subscheme] (hC : topologicalKrullDim I.subscheme = 1) (a : LineBundleClass X) :
     classIntersectionNumber k X a (LineBundleClass.mk hI.toInvertibleSheaf)⁻¹ =
-      LineBundleClass.intersectionNumber k I.subschemeι a := by
-  simpa only [one_mul, classIntersectionNumber_one_right, zero_add] using
-    classIntersectionNumber_mul_inv_mk_toInvertibleSheaf k hX hI hC a 1
+      LineBundleClass.intersectionNumber k I.subschemeι a :=
+  (classIntersectionNumber_comm _ _).trans
+    (classIntersectionNumber_inv_mk_toInvertibleSheaf k I hI hC.le a)
 
 /-- The surface intersection with a closed integral Cartier curve equals the degree on the
 given curve, with its specified immersion over the base field. -/
 public theorem classIntersectionNumber_eq_intersectionNumber_of_isEffectiveCartier_ker
-    (hX : topologicalKrullDim X ≤ 2) {C : Scheme.{u}} [C.Over (Spec (.of k))]
+    {C : Scheme.{u}} [C.Over (Spec (.of k))]
     [IsIntegral C] (i : C ⟶ X) [IsClosedImmersion i] [i.IsOver (Spec (.of k))]
     (hC : topologicalKrullDim C = 1) (hi : i.ker.IsEffectiveCartier) (a : LineBundleClass X) :
     classIntersectionNumber k X a (LineBundleClass.mk hi.toInvertibleSheaf)⁻¹ =
-      LineBundleClass.intersectionNumber k i a := by
-  have hdim := IsHomeomorph.topologicalKrullDim_eq _ i.toImage.homeomorph.isHomeomorph
-  have : IsIntegral i.ker.subscheme := IsIntegral.of_isIso i.toImage
-  rw [classIntersectionNumber_eq_intersectionNumber_subschemeι k hX hi (hdim.symm.trans hC)]
-  calc
-    _ = LineBundleClass.intersectionNumber k (i.toImage ≫ i.imageι) a := by
-      rw [← LineBundleClass.intersectionNumber_pullback]
-      simp only [LineBundleClass.intersectionNumber_def]
-      exact (LineBundleClass.eulerDegree_pullback_of_isIso (k := k)
-        i.toImage (comp_over i.toImage _) _).symm
-    _ = _ := by rw [i.toImage_imageι]
-
-/-- On a regular integral projective surface, intersection with the class of any closed integral
-curve equals degree on the curve. Its class is the inverse of the class of its ideal sheaf. -/
-public theorem classIntersectionNumber_eq_intersectionNumber
-    [IrreducibleSpace X] [IsRegular X] (hX : topologicalKrullDim X = 2)
-    {C : Scheme.{u}} [C.Over (Spec (.of k))] [IsIntegral C]
-    (i : C ⟶ X) [IsClosedImmersion i] [i.IsOver (Spec (.of k))]
-    (hC : topologicalKrullDim C = 1) (a : LineBundleClass X) :
-    classIntersectionNumber k X a
-        (LineBundleClass.mk
-          (i.isEffectiveCartier_ker_of_isRegular_of_dim_eq_two k hX hC).toInvertibleSheaf)⁻¹ =
       LineBundleClass.intersectionNumber k i a :=
-  classIntersectionNumber_eq_intersectionNumber_of_isEffectiveCartier_ker k hX.le i hC _ a
+  (classIntersectionNumber_comm _ _).trans
+    (classIntersectionNumber_inv_mk_ker k i (comp_over i _).symm hi hC.le a)
 
 open Scheme.IdealSheafData
 
 section Factorial
 
 variable [IsIntegral X] [∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x)]
-
-private theorem classIntersectionNumber_mul_primeDivisorClass [IsLocallyNoetherian X]
-    (hX : topologicalKrullDim X = 2) (p : CodimensionOnePoint X) (a b : LineBundleClass X) :
-    classIntersectionNumber k X a (b * LineBundleClass.primeDivisorClass p) =
-      classIntersectionNumber k X a b +
-      LineBundleClass.intersectionNumber k
-        (vanishingIdeal ⟨closure {(p : X)}, isClosed_closure⟩).subschemeι a := by
-  rw [LineBundleClass.primeDivisorClass_def]
-  exact classIntersectionNumber_mul_inv_mk_toInvertibleSheaf k hX.le
-    (isEffectiveCartier_vanishingIdeal_closure_singleton p.property)
-    (QPainleve.topologicalKrullDim_vanishingIdeal_subscheme k hX p) a b
-
-/-- Intersecting with a prime divisor class gives the degree on its reduced closed curve. -/
-public theorem classIntersectionNumber_primeDivisorClass_eq_intersectionNumber
-    [IsLocallyNoetherian X] (hX : topologicalKrullDim X = 2) (p : CodimensionOnePoint X)
-    (a : LineBundleClass X) :
-    classIntersectionNumber k X a (LineBundleClass.primeDivisorClass p) =
-      LineBundleClass.intersectionNumber k
-        (vanishingIdeal ⟨closure {(p : X)}, isClosed_closure⟩).subschemeι a := by
-  simpa only [one_mul, classIntersectionNumber_one_right, zero_add] using
-    classIntersectionNumber_mul_primeDivisorClass k hX p a 1
 
 /-- Intersection with the prime class of an integral closed curve computes the degree
 on that curve with its given closed immersion. -/
@@ -193,53 +95,19 @@ public theorem classIntersectionNumber_primeDivisorClass_eq_intersectionNumber_o
   have he := i.ker_eq_vanishingIdeal_closure_genericPoint
   have hi : i.ker.IsEffectiveCartier := he ▸ hp
   rw [LineBundleClass.primeDivisorClass_def, ← LineBundleClass.mk_toInvertibleSheaf_congr hi hp he]
-  exact classIntersectionNumber_eq_intersectionNumber_of_isEffectiveCartier_ker k hX.le i hC hi a
+  exact classIntersectionNumber_eq_intersectionNumber_of_isEffectiveCartier_ker k i hC hi a
 
 /-- Intersecting with the `n`th tensor power scales the intersection by `n`. -/
 public theorem classIntersectionNumber_pow_right (hX : topologicalKrullDim X = 2)
     (a b : LineBundleClass X) (n : ℕ) :
     classIntersectionNumber k X a (b ^ n) = (n : ℤ) * classIntersectionNumber k X a b := by
-  let l := classIntersectionForm k hX.le (Additive.ofMul a)
-  simpa only [l, classIntersectionForm_apply, toMul_zsmul, toMul_ofMul,
-    Int.zsmul_eq_mul, zpow_natCast] using l.map_smul (n : ℤ) (Additive.ofMul b)
+  simpa only [zpow_natCast] using classIntersectionNumber_zpow_right k hX.le a b n
 
 /-- The intersection of an `n`th tensor power with another class scales by `n`. -/
 public theorem classIntersectionNumber_pow_left (hX : topologicalKrullDim X = 2)
     (a b : LineBundleClass X) (n : ℕ) :
     classIntersectionNumber k X (a ^ n) b = (n : ℤ) * classIntersectionNumber k X a b := by
-  rw [classIntersectionNumber_comm (a ^ n) b, classIntersectionNumber_pow_right k hX,
-    classIntersectionNumber_comm b a]
-
-/-- Intersection with the class of a Weil divisor is the sum of the intersections with
-its prime divisors weighted by their multiplicities. -/
-public theorem classIntersectionNumber_weilToLineBundleClassHom
-    [IsNoetherian X] (hX : topologicalKrullDim X = 2) (a : LineBundleClass X)
-    (D : SchemeWeilDivisor X) :
-    classIntersectionNumber k X a (Scheme.CartierDivisor.weilToLineBundleClassHom X D).toMul =
-      D.sum (fun p n ↦
-        n * classIntersectionNumber k X a (LineBundleClass.primeDivisorClass p)) := by
-  let f := classIntersectionForm k hX.le (Additive.ofMul a)
-  calc
-    _ = f (Scheme.CartierDivisor.weilToLineBundleClassHom X D) :=
-      (classIntersectionForm_apply k hX.le _ _).symm
-    _ = f (Scheme.CartierDivisor.weilToLineBundleClassHom X (D.sum Finsupp.single)) := by
-      rw [Finsupp.sum_single]
-    _ = _ := by
-      rw [map_finsuppSum, map_finsuppSum]
-      simp only [Scheme.CartierDivisor.weilToLineBundleClassHom_single, map_zsmul, f,
-        classIntersectionForm_apply, LineBundleClass.primeDivisorClass_def, toMul_ofMul,
-        Int.zsmul_eq_mul]
-
-/-- An effective Weil divisor meets a prime outside its support nonnegatively. -/
-public theorem classIntersectionNumber_primeDivisorClass_nonneg_of_notMem_support
-    [IsNoetherian X] (hX : topologicalKrullDim X = 2) {D : SchemeWeilDivisor X} (hD : 0 ≤ D)
-    {p : CodimensionOnePoint X} (hp : p ∉ D.support) :
-    0 ≤ classIntersectionNumber k X (Scheme.CartierDivisor.weilToLineBundleClassHom X D).toMul
-      (LineBundleClass.primeDivisorClass p) := by
-  rw [classIntersectionNumber_comm, classIntersectionNumber_weilToLineBundleClassHom k hX]
-  refine Finsupp.sum_nonneg fun q hq ↦ mul_nonneg (hD q) ?_
-  exact classIntersectionNumber_primeDivisorClass_nonneg_of_ne k hX.le
-    (fun he ↦ hp (he.symm ▸ hq))
+  simpa only [zpow_natCast] using classIntersectionNumber_zpow_left k hX.le a b n
 
 end Factorial
 

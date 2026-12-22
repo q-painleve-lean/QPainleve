@@ -14,13 +14,14 @@ public import TauCeti.AlgebraicGeometry.Cohomology.HigherDirectImage.Basic
 public import TauCeti.AlgebraicGeometry.Cohomology.Module.Base
 public import TauCeti.AlgebraicGeometry.LineBundle.Pullback
 public import TauCeti.AlgebraicGeometry.VectorBundle.FiniteLocallyFree
+import TauCeti.AlgebraicGeometry.Cohomology.HigherDirectImage.ProjectionFormula
+import TauCeti.AlgebraicGeometry.Cohomology.PushforwardAcyclic.Linear
+import TauCeti.AlgebraicGeometry.Cohomology.PushforwardAcyclic.Pullback
 import QPainleve.AlgebraicGeometry.Blowup.RegularPair
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.Modules.Pullback.FiniteLocallyFree
 import TauCeti.AlgebraicGeometry.Cohomology.HigherDirectImage.Affine
-import TauCeti.AlgebraicGeometry.Cohomology.HigherDirectImage.ProjectionFormula
 import TauCeti.AlgebraicGeometry.Cohomology.OpenImmersion
-import TauCeti.AlgebraicGeometry.Cohomology.PushforwardAcyclic.Linear
 import TauCeti.AlgebraicGeometry.IdealSheaf.Affine
 import TauCeti.AlgebraicGeometry.Morphisms.Flat.StructureSheaf
 
@@ -55,32 +56,15 @@ variable {X : Scheme.{u}} {p : X} [IsLocallyNoetherian X]
 local notation "Iₚ" => vanishingIdeal (Closeds.mk (closure (Set.singleton p)) isClosed_closure)
 local notation "π" => blowupToBase Iₚ
 
-/-- The canonical map from the structure sheaf to its direct image along the blowup of
-a regular closed point of local dimension two is an isomorphism. -/
-theorem isIso_unitToPushforwardObjUnit_pointBlowup
-    (hp : IsClosed ({p} : Set X)) [IsRegularLocalRing (X.presheaf.stalk p)]
-    (hdim : ringKrullDim (X.presheaf.stalk p) = 2) :
-    IsIso (SheafOfModules.unitToPushforwardObjUnit (π).toRingCatSheafHom) :=
-  (π).isIso_unitToPushforwardObjUnit_of_isIso_app
-    (isIso_app_blowupToBase_vanishingIdeal_closure_singleton hp hdim)
-
 /-- The adjunction unit identifies a finite locally free sheaf with the direct image of its
 pullback to the blowup of a regular closed point of local dimension two. -/
 noncomputable def pointBlowupPushforwardPullbackIso
     (hp : IsClosed ({p} : Set X)) [IsRegularLocalRing (X.presheaf.stalk p)]
     (hdim : ringKrullDim (X.presheaf.stalk p) = 2) (E : FiniteLocallyFreeSheaf X) :
     E.obj ≅ (pushforward π).obj ((Scheme.Modules.pullback π).obj E.obj) :=
-  have := (π).isIso_unit_app_of_isFiniteLocallyFree
-    (isIso_app_blowupToBase_vanishingIdeal_closure_singleton hp hdim) E
-  asIso ((pullbackPushforwardAdjunction π).unit.app E.obj)
-
-/-- The forward point-blowup comparison is the adjunction unit. -/
-@[simp]
-theorem pointBlowupPushforwardPullbackIso_hom
-    (hp : IsClosed ({p} : Set X)) [IsRegularLocalRing (X.presheaf.stalk p)]
-    (hdim : ringKrullDim (X.presheaf.stalk p) = 2) (E : FiniteLocallyFreeSheaf X) :
-    (pointBlowupPushforwardPullbackIso hp hdim E).hom =
-      (pullbackPushforwardAdjunction π).unit.app E.obj := (rfl)
+  (π).pushforwardPullbackIsoOfIsIsoApp
+    (isIso_app_blowupToBase_vanishingIdeal_closure_singleton hp hdim) E ≪≫
+      (pushforward π).mapIso (eqToIso (FiniteLocallyFreeSheaf.pullback_obj_obj π E))
 
 /-- Blowup at a regular closed point of local dimension two preserves cohomology of finite
 locally free sheaves as modules over the base ring, in every degree. -/
@@ -89,38 +73,14 @@ noncomputable def pointBlowupCohomologyLinearEquiv
     (hp : IsClosed ({p} : Set X)) [IsRegularLocalRing (X.presheaf.stalk p)]
     (hdim : ringKrullDim (X.presheaf.stalk p) = 2) (E : FiniteLocallyFreeSheaf X) (n : ℕ) :
     let : ((Iₚ).blowup).Over (Spec (.of R)) := ⟨π ≫ X ↘ Spec (.of R)⟩
-    Cohomology E.obj n ≃ₗ[R] Cohomology ((Scheme.Modules.pullback π).obj E.obj) n := by
+    Cohomology E.obj n ≃ₗ[R] Cohomology ((Scheme.Modules.pullback π).obj E.obj) n :=
   let : ((Iₚ).blowup).Over (Spec (.of R)) := ⟨π ≫ X ↘ Spec (.of R)⟩
   have : (π).IsOver (Spec (.of R)) := ⟨rfl⟩
-  have hvan (q : ℕ) : IsZero (((π).higherDirectImage (q + 1)).obj
-      ((Scheme.Modules.pullback π).obj E.obj)) := by
-    simpa only [FiniteLocallyFreeSheaf.pullback_obj_obj] using
-      FiniteLocallyFreeSheaf.isZero_higherDirectImage_pullback π E (q + 1)
-        (isZero_higherDirectImage_blowupToBase_vanishingIdeal_closure_singleton hp hdim q)
-  exact (cohomologyBaseLinearEquivOfIso R (pointBlowupPushforwardPullbackIso hp hdim E) n).trans
-    ((π).cohomologyPushforwardBaseLinearEquivOfIsZeroHigherDirectImage R _ hvan n)
-
-/-- The cohomology comparison for a point blowup commutes with a map between finite locally
-free coefficient sheaves. -/
-theorem pointBlowupCohomologyLinearEquiv_naturality
-    (R : Type u) [CommRing R] [X.Over (Spec (.of R))]
-    (hp : IsClosed ({p} : Set X)) [IsRegularLocalRing (X.presheaf.stalk p)]
-    (hdim : ringKrullDim (X.presheaf.stalk p) = 2) {E F : FiniteLocallyFreeSheaf X}
-    (a : E.obj ⟶ F.obj) (q : ℕ) (x : Cohomology E.obj q) :
-    let : ((Iₚ).blowup).Over (Spec (.of R)) := ⟨π ≫ X ↘ Spec (.of R)⟩
-    pointBlowupCohomologyLinearEquiv R hp hdim F q (cohomologyMapBaseLinear R X a q x) =
-      cohomologyMapBaseLinear R (Iₚ).blowup ((Scheme.Modules.pullback π).map a) q
-        (pointBlowupCohomologyLinearEquiv R hp hdim E q x) := by
-  intro _
-  let : (π).IsOver (Spec (.of R)) := ⟨rfl⟩
-  simp only [pointBlowupCohomologyLinearEquiv, LinearEquiv.trans_apply,
-    cohomologyBaseLinearEquivOfIso_apply, pointBlowupPushforwardPullbackIso_hom]
-  have h := (pullbackPushforwardAdjunction π).unit.naturality a
-  simp only [Functor.id_map, Functor.comp_map] at h
-  have hc := congrArg (fun b ↦ cohomologyMapBaseLinear R X b q x) h
-  simp only [cohomologyMapBaseLinear_comp, LinearMap.comp_apply] at hc
-  rw [hc]
-  exact (π).cohomologyPushforwardBaseLinearEquivOfIsZeroHigherDirectImage_naturality R _ _ _ q _
+  ((π).cohomologyPullbackLinearEquivOfIsIsoApp R
+    (isIso_app_blowupToBase_vanishingIdeal_closure_singleton hp hdim)
+    (isZero_higherDirectImage_blowupToBase_vanishingIdeal_closure_singleton hp hdim) E n).trans
+      (cohomologyBaseLinearEquivOfIso R
+        (eqToIso (FiniteLocallyFreeSheaf.pullback_obj_obj π E)) n)
 
 end Point
 

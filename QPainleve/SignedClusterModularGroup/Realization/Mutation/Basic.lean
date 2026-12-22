@@ -68,11 +68,11 @@ local notation "χ′" => MonoidHom.comp χ (AddMonoidHom.toMultiplicative
 local notation "d" => center χ
 local notation "c" => (d) k
 local notation "d′" => center χ′
-local notation "A" => internalBlowupTower k₀ (h₀ := hΦ₀) b s (d)
-local notation "B" => internalBlowupTower k₀ (h₀ := hΨ₀) b (t) (d′)
+local notation "A" => internalBlowupTower k₀ b s (d)
+local notation "B" => internalBlowupTower k₀ b (t) (d′)
 local notation "ιA" => WithBoundary.boundaryι (Sigma.snd A)
 local notation "ιB" => WithBoundary.boundaryι (Sigma.snd B)
-local notation "u" => Ray.mutationBoundaryIso b ρ hOpp c hΦ
+local notation "u" => Ray.mutationBoundaryIso b ρ hOpp c
 local notation "classOf(" h ")" =>
   (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 
@@ -80,12 +80,12 @@ variable {m l : ℕ} [NeZero m] [NeZero l]
   {L₀ L₁ : Type} [AddCommGroup L₀] [AddCommGroup L₁]
   {B₀ : LinearMap.BilinForm ℤ L₀} {B₁ : LinearMap.BilinForm ℤ L₁}
   {M : MarkedSurface k₀ m B₀ Xtor[k₀,n + 1]} {N' : MarkedSurface k₀ m B₁ Xtor[k₀,n + 1]}
-  [PrestableFamily ((Φ.toricBoundaryIdeal k₀ hΦ₀).subscheme ↘ Spec (.of k₀))]
+  [PrestableFamily ((Φ.boundaryIdealSheaf k₀).subscheme ↘ Spec (.of k₀))]
   [PrestableFamily (((Φ.mutationFan b (s k).primitiveGenerator_ne_zero
-    (s k).hull_primitiveGenerator_mem hOpp).toricBoundaryIdeal k₀ hΨ₀).subscheme ↘ Spec (.of k₀))]
-  {γ₀ γ₁ : Type*} {a₀ : γ₀ → ((Φ.toricBoundaryIdeal k₀ hΦ₀).subscheme ↘ Spec (.of k₀)).smoothLocus}
+    (s k).hull_primitiveGenerator_mem hOpp).boundaryIdealSheaf k₀).subscheme ↘ Spec (.of k₀))]
+  {γ₀ γ₁ : Type*} {a₀ : γ₀ → ((Φ.boundaryIdealSheaf k₀).subscheme ↘ Spec (.of k₀)).smoothLocus}
   {a₁ : γ₁ → (((Φ.mutationFan b (s k).primitiveGenerator_ne_zero
-    (s k).hull_primitiveGenerator_mem hOpp).toricBoundaryIdeal k₀ hΨ₀).subscheme ↘ Spec
+    (s k).hull_primitiveGenerator_mem hOpp).boundaryIdealSheaf k₀).subscheme ↘ Spec
       (.of k₀)).smoothLocus}
   {T₀ : Scheme.NodalCycleNumbering a₀ l} {T₁ : Scheme.NodalCycleNumbering a₁ l}
   {o₀ o₁ : ZMod l}
@@ -104,11 +104,9 @@ variable {m l : ℕ} [NeZero m] [NeZero l]
 variable {r₀ : ZMod l ≃ Φ.Ray}
   {r₁ : ZMod l ≃ (Φ.mutationFan b (s k).primitiveGenerator_ne_zero
     (s k).hull_primitiveGenerator_mem hOpp).Ray}
-  (hr₀ : ∀ j, T₀.component j = Φ.boundaryNormalizationComponentEquiv k₀ hΦ (r₀ j))
+  (hr₀ : ∀ j, T₀.component j = Φ.boundaryNormalizationComponentEquiv k₀ (r₀ j))
   (hr₁ : ∀ j, T₁.component j = (Φ.mutationFan b (s k).primitiveGenerator_ne_zero
-    (s k).hull_primitiveGenerator_mem hOpp).boundaryNormalizationComponentEquiv k₀
-      ((Φ.isRegular_mutationFan_iff b (s k).primitiveGenerator_ne_zero
-        (s k).hull_primitiveGenerator_mem hOpp).mpr hΦ) (r₁ j))
+    (s k).hull_primitiveGenerator_mem hOpp).boundaryNormalizationComponentEquiv k₀ (r₁ j))
   (hAdjacent : b.detDualEquiv (r₀ 0).primitiveGenerator (r₀ 1).primitiveGenerator = 1 ∧
     ∃ σ : Φ.cones, (r₀ 0).toCone ≤ σ ∧ (r₀ 1).toCone ≤ σ)
   (hPositive : ∀ j, b.detDualEquiv (r₁ j).primitiveGenerator (r₁ (j + 1)).primitiveGenerator = 1)
@@ -130,11 +128,11 @@ private theorem mutation_boundaryAction (e : (A).1 ≅ (B).1) (g : M.pair ≅ N'
     apply (cancel_mono N'.pair.hom.left).mp
     simp only [Category.assoc, q.boundary_comp, MarkedSurface.boundaryIso_hom_comp,
       reassoc_of% p.boundary_comp, ← Category.assoc (u).hom, ← he, Category.assoc, hg]
-  have hsign := (ρ).cycleOrientationSign_of_mutationBoundaryIso_descends k₀ b hOpp c hΦ
+  have hsign := (ρ).cycleOrientationSign_of_mutationBoundaryIso_descends k₀ b hOpp c
     T₀ T₁ hr₀ hr₁ hAdjacent hPositive M.cycle N'.cycle (boundaryIso g)
     p.orientedSubdivision q.orientedSubdivision hsquare
   refine ⟨_, (eq_r_iff_cycleVertexPerm_zero_eq hsign).mpr rfl, ?_⟩
-  have hray := (ρ).mutationBoundaryIso_cycleVertexPerm k₀ b hOpp c hΦ T₀ T₁ hr₀ hr₁ o₀
+  have hray := (ρ).mutationBoundaryIso_cycleVertexPerm k₀ b hOpp c T₀ T₁ hr₀ hr₁ o₀
   have hlabel := congrArg r₁.symm hray
   rw [Equiv.symm_apply_apply] at hlabel
   rw [← (boundaryIso g).apply_componentGenericPoint M.cycle N'.cycle, ← p.component_zero,

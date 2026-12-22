@@ -69,8 +69,8 @@ theorem existsUnique_picardIsometry_of_pointBlowdowns {p : X} {q : Z}
   let : IsNoetherian Z := isNoetherian_of_finiteType g(k, Z)
   let : (I(p)).blowup.Over S(k) := ⟨T.toBase ≫ g(k, X)⟩
   let : (I(q)).blowup.Over S(k) := ⟨U.toBase ≫ g(k, Z)⟩
-  let : (I(p)).blowup.IsProjectiveOver k := T.isProjectiveOver k
-  let : (I(q)).blowup.IsProjectiveOver k := U.isProjectiveOver k
+  let : (I(p)).blowup.IsProjectiveOver k := T.isProjectiveOver k (h := ⟨rfl⟩)
+  let : (I(q)).blowup.IsProjectiveOver k := U.isProjectiveOver k (h := ⟨rfl⟩)
   let : IsIntegral (I(p)).blowup := hT.isIntegral (g(k, X))
   let : IsIntegral (I(q)).blowup := hU.isIntegral (g(k, Z))
   let : SmoothOfRelativeDimension 2 g(k, (I(p)).blowup) := hT.smoothOfRelativeDimension g(k, X)
@@ -97,7 +97,7 @@ theorem existsUnique_picardIsometry_of_pointBlowdowns {p : X} {q : Z}
     apply (show Function.Injective C from C.injective)
     rw [hE]
     simpa only [A, C, Chow.picardPullbackIsometry_apply, T, U, exceptionalClass_snoc_last,
-      ← Scheme.IdealSheafData.blowupExceptionalClass_def, toMul_ofMul] using he)
+      toMul_ofMul] using he)
   have hpull (c : Additive (LineBundleClass X)) :
       e (Additive.ofMul (pullback f c.toMul)) =
         Additive.ofMul (pullback h (e₀ c).toMul) := by

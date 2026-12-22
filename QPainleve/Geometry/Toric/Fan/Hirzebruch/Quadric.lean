@@ -45,7 +45,7 @@ local notation "X" => Fan.finiteFanScheme k₀ Φ
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "C" => Fan.hirzebruchPicardBasis k₀ b 0 hΦ r hr
 local notation "P" p:arg => Additive.ofMul
-  (@primeDivisorClass X _ _ (Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := k₀) hΦ) p)
+  (@primeDivisorClass X _ _ (hΦ.uniqueFactorizationMonoid_stalk k₀) p)
 local notation "I[" p "]" => vanishingIdeal (Closeds.mk (closure {(p : X)}) isClosed_closure)
 local notation "q" =>
   Fan.characterRuling k₀ Φ (LinearMap.toAddMonoidHom (Basis.coord b 1))
@@ -85,7 +85,7 @@ local notation "d[" j "]" => Basis.repr (C) (P p[j]) 1
 include hc hD in
 private theorem quadric_bisection_components
     (hK : LineBundleClass.mk hD.toInvertibleSheaf =
-      LineBundleClass.mk (QPainleve.canonicalBundle k₀ X 2)) {s t : D.boundaryPrimes}
+      LineBundleClass.mk (Scheme.canonicalBundle k₀ X 2)) {s t : D.boundaryPrimes}
     (hs : d[s] = 2) (hst : s ≠ t) (hta : a[t] = 1)
     (hvertical : ∀ j : D.boundaryPrimes, j ≠ s → d[j] = 0) :
     a[s] = 1 ∧ (∀ j : D.boundaryPrimes, j = s ∨ j = t) := by
@@ -120,7 +120,7 @@ another prime is the bisection plus a single scheme-theoretic fiber. Both
 components map isomorphically to the base of the transverse ruling. -/
 theorem quadric_bisection_transverse_sections
     (hK : LineBundleClass.mk hD.toInvertibleSheaf =
-      LineBundleClass.mk (QPainleve.canonicalBundle k₀ X 2))
+      LineBundleClass.mk (Scheme.canonicalBundle k₀ X 2))
     {s t : D.boundaryPrimes} (hs : d[s] = 2) (hst : s ≠ t) :
     IsIso (I[p[s]].subschemeι ≫ q') ∧ IsIso (I[p[t]].subschemeι ≫ q') ∧
     ∃ y : S ⟶ projectiveLine k₀,
@@ -138,7 +138,7 @@ theorem quadric_bisection_transverse_sections
     rw [hirzebruchPicardBasis_quadric_swap k₀ b hΦ r hr, Basis.repr_reindex_apply]
     exact hj
   refine ⟨hsection s ha, hsection t ht, y, hy, hf, ?_⟩
-  let := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := k₀) hΦ
+  let := hΦ.uniqueFactorizationMonoid_stalk k₀
   rw [← hf]
   simpa only [coe_boundaryPrimeEmbedding] using hD.eq_mul_vanishingIdeal_of_boundaryPrimes hst hall
 

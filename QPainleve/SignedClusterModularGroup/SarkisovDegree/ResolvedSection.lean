@@ -48,7 +48,7 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "X[" coeff "," Δ "]" => Fan.finiteFanScheme coeff Δ
 local notation "f[" Δ "]" => (X[k₀,Δ] ↘ S)
-local notation "B[" Δ "," h "]" => Fan.toricBoundaryIdeal k₀ Δ (Fan.IsComplete.nonempty_cones h)
+local notation "B[" Δ "]" => Fan.boundaryIdealSheaf Δ k₀
 local notation "P" => Proj (homogeneousSubmodule k₀ (Fin 3 → k₀))
 local notation "H" => mk (Proj.symmetricAlgebraTwistingBundle k₀ (Fin 3 → k₀) 1)
 local notation "rankTwo" => Eq.trans (finrank_eq_card_basis b) (Fintype.card_fin 2)
@@ -107,7 +107,7 @@ private theorem invariant_fiber_ne_section_rays (l : Fin 2)
   apply hfiber
   rw [h, map_neg, hsection, neg_zero]
 
-include hΦ in
+include hc hΦ in
 private theorem exists_sarkisov_path_of_resolved_section (c : k₀ˣ)
     (hOpp : hull ℝ {i (-pivot)} ∈ Φ.cones)
     [Nonempty Φ.cones] [SmoothOfRelativeDimension 2 f[Φ]]
@@ -115,8 +115,8 @@ private theorem exists_sarkisov_path_of_resolved_section (c : k₀ˣ)
     [IsIntegral Y]
     {Z : Scheme} {U : BlowupTower X[k₀,Ψ[hOpp]] (1 + n) Z} (hU : IsClosedPointTower X[k₀,Ψ[hOpp]] U)
     (k : Y ≅ Z) (hOver : k.hom ≫ U.toBase ≫ f[Ψ[hOpp]] = T.toBase ≫ f[Φ])
-    (D : Y.IdealSheafData) (hD : B[Φ,hc].comap T.toBase = D * hT.ramificationIdealSheafToBase k₀)
-    (hPole : B[Ψ[hOpp],comp[hOpp]].comap U.toBase =
+    (D : Y.IdealSheafData) (hD : B[Φ].comap T.toBase = D * hT.ramificationIdealSheafToBase k₀)
+    (hPole : B[Ψ[hOpp]].comap U.toBase =
       D.comap k.inv * hU.ramificationIdealSheafToBase k₀) :
     let : Y.Over S := ⟨T.toBase ≫ f[Φ]⟩
     let : SmoothOfRelativeDimension 2 (Y ↘ S) := hT.smoothOfRelativeDimension f[Φ]
@@ -137,7 +137,7 @@ private theorem exists_sarkisov_path_of_resolved_section (c : k₀ˣ)
   let : (k.hom ≫ U.toBase).IsOver S := ⟨(Category.assoc _ _ _).trans hOver⟩
   -- Compare both boundary pullbacks on the original resolving surface.
   have hram := hU.comap_ramificationIdealSheafToBase k₀ k (f := k.hom ≫ U.toBase) rfl
-  have hD' : B[Ψ[hOpp],comp[hOpp]].comap (k.hom ≫ U.toBase) =
+  have hD' : B[Ψ[hOpp]].comap (k.hom ≫ U.toBase) =
       D * ramificationIdealSheaf k₀ (k.hom ≫ U.toBase) := by
     rw [comap_comp, hPole, comap_mul, hram, ← comap_comp, k.hom_inv_id,
       Scheme.IdealSheafData.comap_id]
@@ -178,14 +178,14 @@ theorem exists_sarkisov_path_of_smooth_section
     (D : Y.IdealSheafData) :
     let : Nonempty Φ.cones := hc.nonempty_cones
     let : SmoothOfRelativeDimension 2 f[Φ] :=
-      rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+      rankTwo ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
     let : IsNoetherian X[k₀,Φ] := inferInstance
     let : Y.Over S := ⟨T.toBase ≫ f[Φ]⟩
     let : SmoothOfRelativeDimension 2 (Y ↘ S) := hT.smoothOfRelativeDimension f[Φ]
     let : IsIntegral Y := hT.isIntegral f[Φ]
     let x := (T.picardMarking hT f[Φ]).symm (Additive.ofMul (pullback g H))
     let β := (Fan.hirzebruchPicardBasis k₀ b e hΦ r hr).repr x.1 1
-    B[Φ,hc].comap T.toBase = D * hT.ramificationIdealSheafToBase k₀ →
+    B[Φ].comap T.toBase = D * hT.ramificationIdealSheafToBase k₀ →
     let hOpp : hull ℝ {i (-pivot)} ∈ Φ.cones := by
       fin_cases s
       · exact Fan.hull_neg_primitiveGenerator_mem_of_hirzebruch b e r hr
@@ -193,7 +193,7 @@ theorem exists_sarkisov_path_of_smooth_section
     let Ψ := Ψ[hOpp]
     let : Nonempty Ψ.cones := (comp[hOpp]).nonempty_cones
     let : SmoothOfRelativeDimension 2 f[Ψ] :=
-      rankTwo ▸ Ψ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ (reg[hOpp])
+      rankTwo ▸ (reg[hOpp]).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
     let : IsNoetherian X[k₀,Ψ] := inferInstance
     X[k₀,Ψ].IsProjectiveOver k₀ ∧
     ∃ (Z : Scheme) (U : BlowupTower X[k₀,Ψ] (1 + n) Z) (hU : IsClosedPointTower X[k₀,Ψ] U)
@@ -203,7 +203,7 @@ theorem exists_sarkisov_path_of_smooth_section
         ![d 0, d 1, -d 0, (Int.natAbs e' : ℤ) • d 0 - d 1]),
       (k.inv ≫ g) ≫ (P ↘ S) = U.toBase ≫ f[Ψ] ∧
       Scheme.BirationalOver (k.inv ≫ g) (𝟙 P) ∧
-      B[Ψ,comp[hOpp]].comap U.toBase = D.comap k.inv * hU.ramificationIdealSheafToBase k₀ ∧
+      B[Ψ].comap U.toBase = D.comap k.inv * hU.ramificationIdealSheafToBase k₀ ∧
       (∃ (A B : LogarithmicProjection k₀ i D) (p : SarkisovPath A B),
         A.fan = Φ ∧ A.hom ≍ T.toBase ∧ B.fan = Ψ ∧ B.hom ≍ k.hom ≫ U.toBase ∧
         p.length = 1 ∧ p.rationalMap ≍ μ[c,hOpp]) ∧
@@ -221,9 +221,9 @@ theorem exists_sarkisov_path_of_smooth_section
           ((∀ u < j.succAbove m, hT.baseCenter u ≠ hT.baseCenter (j.succAbove m)) →
             ∀ u < m.natAdd 1, hU.baseCenter u ≠ hU.baseCenter (m.natAdd 1))) ∧
       hU.strictTransformCenterIndices
-          (Ψ.rayDivisorIdeal k₀ (reg[hOpp]) ((Φ.mutationFanRayEquiv b hv hp hOpp) ρ)) =
+          (Ψ.rayIdealSheaf k₀ ((Φ.mutationFanRayEquiv b hv hp hOpp) ρ)) =
         (Finset.univ.filter fun l : Fin n ↦
-          j.succAbove l ∈ hT.strictTransformCenterIndices (Φ.rayDivisorIdeal k₀ hΦ ρ)).map
+          j.succAbove l ∈ hT.strictTransformCenterIndices (Φ.rayIdealSheaf k₀ ρ)).map
             (Fin.natAddEmb 1) ∧
       (let q := ruling[Φ,b,e,r,hr]
        let q' := ruling[Ψ,d,Int.natAbs e',t,ht]

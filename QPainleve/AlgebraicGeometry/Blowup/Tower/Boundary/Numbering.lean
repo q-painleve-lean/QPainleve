@@ -44,7 +44,7 @@ namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
 variable {k : Type u} [Field k] [IsAlgClosed k]
 
 local notation "SpecK" => Spec (CommRingCat.of k)
-local notation "K[" X "]" => mk (QPainleve.canonicalBundle k X 2)
+local notation "K[" X "]" => mk (Scheme.canonicalBundle k X 2)
 
 variable {X : Scheme.{u}} [X.Over (Spec (.of k))] [X.IsProjectiveOver k]
   [IsIntegral X] [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]
@@ -52,6 +52,7 @@ variable {X : Scheme.{u}} [X.Over (Spec (.of k))] [X.IsProjectiveOver k]
 local notation "J[" p "]" =>
   vanishingIdeal (Closeds.mk (closure ({p} : Set X)) isClosed_closure)
 
+omit [X.IsProjectiveOver k] in
 private theorem exists_numbering_nodal_step {p : X} (hp : IsClosed ({p} : Set X))
     {D : X.IdealSheafData} [PrestableFamily (D.subscheme ↘ SpecK)]
     (hD : D.IsEffectiveCartier) (hnode : D.IsNodeOfReducedBoundary (X ↘ SpecK) p)
@@ -178,7 +179,7 @@ theorem exists_numbering_of_anticanonical_boundary_tower_blowdown
     let : W.Over SpecK := ⟨U.toBase ≫ (X ↘ SpecK)⟩
     let : SmoothOfRelativeDimension 2 (W ↘ SpecK) := hU.smoothOfRelativeDimension (X ↘ SpecK)
     have : IsIntegral W := hU.isIntegral (X ↘ SpecK)
-    have : W.IsProjectiveOver k := U.isProjectiveOver k
+    have : W.IsProjectiveOver k := U.isProjectiveOver k (h := ⟨rfl⟩)
     dsimp only
     intro hs hpre m hm ι a A hcan
     rw [toBase_snoc, map_comp]
@@ -258,7 +259,7 @@ variable {X Z : Scheme.{u}} [X.Over (Spec (.of k))] [X.IsProjectiveOver k] [IsIn
   {p : X} {f : Z ⟶ X} [f.IsOver (Spec (.of k))] {B : Z.IdealSheafData}
 
 local notation "S" => Spec (CommRingCat.of k)
-local notation "K[" Y "]" => LineBundleClass.mk (QPainleve.canonicalBundle k Y 2)
+local notation "K[" Y "]" => LineBundleClass.mk (Scheme.canonicalBundle k Y 2)
 
 local notation "I" => Scheme.Hom.ker (X.fromSpecResidueField p)
 

@@ -6,7 +6,7 @@ Authors: Yuma Mizuno
 module
 
 public import TauCeti.Geometry.Toric.Algebraic.Fan.Equiv
-public import TauCeti.Geometry.Toric.Algebraic.Fan.Subdivision
+public import TauCeti.Geometry.Toric.Algebraic.Fan.Subdivision.Basic
 
 import QPainleve.Geometry.Toric.Cone.Coordinates
 import QPainleve.Geometry.Toric.Fan.HalfPlane

@@ -54,12 +54,12 @@ structure ToricPresentation (D : X.IdealSheafData) (s : X ⟶ S)
   tower : BlowupTower X nodalLength surface
   isNodal : IsNodalBoundaryTower D s (𝟙 X) tower
   /-- The isomorphism from the internal model to the nodal model. -/
-  iso : (Fan.internalBlowupTower K (h₀ := complete.nonempty_cones) b rays parameters).1 ≅ surface
+  iso : (Fan.internalBlowupTower K b rays parameters).1 ≅ surface
   iso_over :
-    let A := Fan.internalBlowupTower K (h₀ := complete.nonempty_cones) b rays parameters
+    let A := Fan.internalBlowupTower K b rays parameters
     iso.hom ≫ tower.toBase ≫ s = A.2.toTower.toBase ≫ fan.finiteFanSchemeToSpec K
   iso_boundary :
-    let A := Fan.internalBlowupTower K (h₀ := complete.nonempty_cones) b rays parameters
+    let A := Fan.internalBlowupTower K b rays parameters
     ((D.comap tower.toBase).radical).comap iso.hom = A.2.boundaryι.ker
 
 /-- The pair admits a toric presentation in the frame `b`. -/
@@ -84,7 +84,7 @@ and its toric boundary has a toric presentation with empty blowup towers. -/
 theorem hasToricPresentation_of_toric_boundary {D : X.IdealSheafData}
     {s : X ⟶ S} {Φ : Fan i} (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
     (e : Φ.finiteFanScheme K ≅ X) (he : e.hom ≫ s = Φ.finiteFanSchemeToSpec K)
-    (hD : D.comap e.hom = Φ.toricBoundaryIdeal K hc.nonempty_cones) :
+    (hD : D.comap e.hom = Φ.boundaryIdealSheaf K) :
     D.HasToricPresentation s b i := by
   let : Nonempty Φ.cones := hc.nonempty_cones
   let A := Fan.internalBlowupTower K b (Fin.elim0 : Fin 0 → Φ.Ray) Fin.elim0

@@ -9,8 +9,9 @@ public import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus
 public import TauCeti.AlgebraicGeometry.Morphisms.Modification.Basic
 public import TauCeti.AlgebraicGeometry.Scheme.Normal
 
-import QPainleve.AlgebraicGeometry.Morphisms.Modification.IsoLocus
-import QPainleve.Topology.KrullDimension
+import TauCeti.AlgebraicGeometry.Morphisms.Dominant
+import TauCeti.AlgebraicGeometry.Morphisms.Modification.IsoLocus
+import TauCeti.Topology.KrullDimension.Basic
 import TauCeti.Topology.NoetherianSpace.ClosedPoints
 import TauCeti.AlgebraicGeometry.Birational.Irreducible
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Centre
@@ -87,11 +88,11 @@ theorem encard_exceptional_divisors_comp (f : X ⟶ Y) (g : Y ⟶ Z)
   have hb : Set.BijOn f B C := by
     refine ⟨?_, ?_, ?_⟩
     · rintro x ⟨hx, hg, hc⟩
-      exact ⟨hx, hg, (f.coheight_eq_of_apply_mem_isoLocus hx).trans hc⟩
+      exact ⟨hx, hg, (f.coheight_apply_of_mem_isoLocus hx).trans hc⟩
     · exact f.injOn_preimage_isoLocus.mono fun _ hx ↦ hx.1
     · rintro y ⟨hy, hg, hc⟩
       obtain ⟨x, rfl⟩ := f.surjective y
-      exact ⟨x, ⟨hy, hg, (f.coheight_eq_of_apply_mem_isoLocus hy).symm.trans hc⟩, rfl⟩
+      exact ⟨x, ⟨hy, hg, (f.coheight_apply_of_mem_isoLocus hy).symm.trans hc⟩, rfl⟩
   rw [hdecomp, Set.encard_union_eq hd]
   exact congrArg (A.encard + ·)
     (hb.injOn.encard_image.symm.trans (congrArg Set.encard hb.image_eq))
@@ -157,7 +158,7 @@ theorem exists_preimage_coheight_eq_one_of_mem_centre (f : X ⟶ Y) [IsReduced X
   have hxTwo : 2 ≤ coheight x :=
     (ENat.add_one_le_iff (by simp : (1 : ℕ∞) ≠ ⊤)).mpr hxOne
   exact mem_closedPoints_iff.mpr
-    (QPainleve.isClosed_singleton_of_le_coheight_of_topologicalKrullDim_le hX hxTwo)
+    (TauCeti.isClosed_singleton_of_topologicalKrullDim_le_of_le_coheight hX hxTwo)
 
 /-- A modification with reduced Noetherian source of dimension at most two and normal integral
 target is an isomorphism exactly when there are no exceptional prime divisors. -/

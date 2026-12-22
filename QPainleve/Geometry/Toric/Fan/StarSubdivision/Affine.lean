@@ -63,7 +63,7 @@ private def basisChar (j : Fin 2) : dualSemigroup hi (basisCone b i) :=
 
 private theorem basisChar_apply (j k : Fin 2) :
     (basisChar hi b j : N →+ ℤ) (b k) = if k = j then 1 else 0 := by
-  simp [basisChar, Module.Basis.coord_apply, Finsupp.single_apply]
+  simp [basisChar, Module.Basis.coord_apply, Finsupp.single_apply, eq_comm]
 
 private def blowupInclusion (j : Fin 2) :
     dualSemigroup hi (basisCone b i) →+ dualSemigroup hi (blowupCone b i j) :=
@@ -471,8 +471,7 @@ private theorem mem_range_starSubdivisionChart_of_mem_basicOpen {σ : PointedCon
         (LinearMap.ker (hi.realCharacter (blowupRatio hi b j))) = κ') :
       Set.range (faceAffineChartMap k hi hκ') =
         (PrimeSpectrum.basicOpen (ratioMonomial hi b k j) : Set (PrimeSpectrum (B j))) := by
-    subst κ'
-    exact range_faceAffineChartMap k hi hfg (blowupRatio hi b j)
+    exact range_faceAffineChartMap k hi hfg hκ' (blowupRatio hi b j) hκ
   have hr := hRange hf' (he.trans h₂.symm)
   have hmap : faceAffineChartMap k hi hface ≫ (starChartIso hi b k hσ e hb j).hom =
       faceAffineChartMap k hi hf' :=

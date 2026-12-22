@@ -12,8 +12,9 @@ public import TauCeti.AlgebraicGeometry.Scheme.CodimensionOnePoint
 public import TauCeti.AlgebraicGeometry.Scheme.Normal
 
 import Mathlib.Data.Set.Card
-import QPainleve.AlgebraicGeometry.Morphisms.Modification.IsoLocus
 import TauCeti.AlgebraicGeometry.IdealSheaf.VanishingIdeal
+import TauCeti.AlgebraicGeometry.Morphisms.Dominant
+import TauCeti.AlgebraicGeometry.Morphisms.Modification.IsoLocus
 
 /-!
 # Boundary primes of ideal sheaves
@@ -189,7 +190,7 @@ theorem bijOn_boundaryPrimes_comap_of_subset_isoLocus (D : X.IdealSheafData) (π
     obtain ⟨h, hc⟩ := mem_boundaryPrimes.mp hy.1
     rw [support_comap] at h
     exact ⟨mem_boundaryPrimes.mpr
-      ⟨h, (π.coheight_eq_of_apply_mem_isoLocus (hU hy.2)).trans hc⟩, hy.2⟩
+      ⟨h, (π.coheight_apply_of_mem_isoLocus (hU hy.2)).trans hc⟩, hy.2⟩
   · intro x hx
     obtain ⟨hxD, hxc⟩ := mem_boundaryPrimes.mp hx.1
     let W := π.isoLocus
@@ -200,7 +201,7 @@ theorem bijOn_boundaryPrimes_comap_of_subset_isoLocus (D : X.IdealSheafData) (π
     have hyU : π ((π ⁻¹ᵁ W).ι y) ∈ U := hxy.symm ▸ hx.2
     have hyD : π ((π ⁻¹ᵁ W).ι y) ∈ D.support := hxy.symm ▸ hxD
     refine ⟨_, ⟨mem_boundaryPrimes.mpr ⟨?_,
-      (π.coheight_eq_of_apply_mem_isoLocus (hU hyU)).symm.trans (hxy.symm ▸ hxc)⟩, hyU⟩, hxy⟩
+      (π.coheight_apply_of_mem_isoLocus (hU hyU)).symm.trans (hxy.symm ▸ hxc)⟩, hyU⟩, hxy⟩
     simpa only [← SetLike.mem_coe, support_comap, Closeds.coe_preimage, Set.mem_preimage] using hyD
 
 /-- A boundary prime of the inverse image under a modification projects to a
@@ -252,6 +253,6 @@ theorem bijOn_boundaryPrimes_map (B : Y.IdealSheafData) (π : Y ⟶ X)
   rw [hsupport] at hy'
   obtain ⟨x, hx, rfl⟩ := hy'
   refine ⟨x, ⟨mem_boundaryPrimes.mpr ⟨hx, ?_⟩, hy⟩, rfl⟩
-  exact (π.coheight_eq_of_apply_mem_isoLocus (hiso hy)).symm.trans (mem_boundaryPrimes.mp hy).2
+  exact (π.coheight_apply_of_mem_isoLocus (hiso hy)).symm.trans (mem_boundaryPrimes.mp hy).2
 
 end AlgebraicGeometry.Scheme.IdealSheafData

@@ -49,7 +49,7 @@ local notation "S" => Spec (CommRingCat.of K)
 local notation "C" => Φ.hirzebruchPicardBasis K b e hΦ r hr
 local notation "P" p:arg =>
   Additive.ofMul
-    (@primeDivisorClass X _ _ (Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := K) hΦ) p)
+    (@primeDivisorClass X _ _ (hΦ.uniqueFactorizationMonoid_stalk K) p)
 local notation "deg" p:arg => Basis.repr C (P p) (1 : Fin 2)
 local notation "m" => LinearMap.toAddMonoidHom (b.coord 1)
 local notation "hR" => nonneg_or_nonpos_hirzebruch_ruling_character b e r hr
@@ -70,7 +70,7 @@ local notation "horizontalNodes" =>
   Finset.univ.filter (fun j : ZMod n ↦ 0 < d[j] ∧ 0 < d[j + 1])
 
 variable (hK : LineBundleClass.mk hD.toInvertibleSheaf =
-  LineBundleClass.mk (QPainleve.canonicalBundle K (Φ.finiteFanScheme K) 2))
+  LineBundleClass.mk (Scheme.canonicalBundle K (Φ.finiteFanScheme K) 2))
 
 include hc A hD hK in
 private theorem sum_numbered_fiber_degrees : ∑ j : ZMod n, d[j] = 2 := by
@@ -193,7 +193,7 @@ private theorem exists_ruling_fiber_omitted_of_node_degrees (j : ZMod n)
   have hm : m ≠ 0 := by
     intro h
     simpa [Basis.coord_apply] using DFunLike.congr_fun h (b 1)
-  have := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := K) hΦ
+  have := hΦ.uniqueFactorizationMonoid_stalk K
   have hCartier := Φ.isEffectiveCartier_characterRuling_fiber K m hR hm y hy
   obtain ⟨p', hp', hspec⟩ := hCartier.mem_support_iff_exists_codimensionOnePoint.mp hx
   let u : D.boundaryPrimes := ⟨p', mem_boundaryPrimes.mpr ⟨hle hp', p'.property⟩⟩
@@ -232,14 +232,14 @@ theorem exists_hirzebruch_horizontal_node_or_boundary_cases
     norm_num
   · exact Or.inr (Or.inr h₂)
 
-include hc A hD hK in
+include hΦ hc A hD hK in
 /-- If the distinguished section belongs to a numbered anticanonical cycle of
 positive complexity, a numbered node lies on a ruling fiber omitted by the
 boundary. The distinguished section rules out the bisection case. -/
 theorem exists_hirzebruch_node_on_omitted_fiber_of_section_mem_support
     (hOver : D.subscheme ↘ S = D.subschemeι ≫ X ↘ S)
     (hpos : 0 < D.boundaryComplexity)
-    (hsection : (Φ.rayBoundaryChartPoint (R := K) hΦ (r 0) : X) ∈ D.support) :
+    (hsection : (Φ.rayGenericPoint K (r 0) : X) ∈ D.support) :
     ∃ (j : ZMod n) (y : S ⟶ projectiveLine K),
       IsClosed ({A.ambientNode j} : Set X) ∧
       D.IsNodeOfReducedBoundary (X ↘ S) (A.ambientNode j) ∧

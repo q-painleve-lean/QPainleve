@@ -52,8 +52,8 @@ local notation "c" => (center χ) k
 local notation "ε" => chargeExchangeMatrix b.detDualEquiv.toLinearMap (rayChargeMap s)
 local notation "χ′" => MonoidHom.comp χ (AddMonoidHom.toMultiplicative
   (AddEquiv.toAddMonoidHom (LinearEquiv.toAddEquiv (chargeMutationEquiv ε k))))
-local notation "A" => internalBlowupTower k₀ (h₀ := hΦ₀) b s (center χ)
-local notation "B" => internalBlowupTower k₀ (h₀ := hΨ₀) b (t) (center χ′)
+local notation "A" => internalBlowupTower k₀ b s (center χ)
+local notation "B" => internalBlowupTower k₀ b (t) (center χ′)
 local notation "πA" => toBase (WithBoundary.toTower (Sigma.snd A))
 local notation "πB" => toBase (WithBoundary.toTower (Sigma.snd B))
 local notation "I₀" => Ray.mutationSourceCenterIdeal b ρ c
@@ -88,7 +88,7 @@ theorem compOfDefined_contractedXEvaluation_mutate
   have := isModification_internalBlowupTower_toBase k₀ b (t) (center χ′) (hΨ)
   have := Ray.isModification_mutationSourceBlowupToBase k₀ b ρ hOpp c
   have : IsDominant (f ≫ (I₀).blowupToBase) := hf ▸ inferInstanceAs (IsDominant πA)
-  have : IsDominant f := IsModification.isDominant_of_comp f (I₀).blowupToBase
+  have : IsDominant f := IsModification.isDominant_of_isDominant_comp (I₀).blowupToBase f
   obtain ⟨a, a', ha, ha', hm⟩ := Φ.exists_xEvaluation_of_mutation_contraction k₀ b s k χ hOpp p g f
   have h₀ : a.compHom incl = a₀ := by
     apply comp_left_injective p.toRationalMap

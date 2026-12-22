@@ -7,11 +7,13 @@ module
 
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.Induction.Step
 
+import QPainleve.Geometry.Toric.BaseChange.Boundary.RayDivisor
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Nef
 import QPainleve.AlgebraicGeometry.Curves.Degree.Ample
 import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef.Pullback
 import QPainleve.Geometry.Toric.Fan.Picard.CurveIntersection
 import QPainleve.SignedClusterModularGroup.SarkisovDegree.MixedQuadric.Marking
+import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.Ample
 
 /-!
 # The mixed exit after positive-section preparation
@@ -67,7 +69,7 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 local notation "fA" => ((A.fan.finiteFanScheme k₀) ↘ S)
 local notation "smooth[" b "]" =>
   (Eq.mp (congrArg (fun m ↦ SmoothOfRelativeDimension m fA) rankTwo[b])
-    (A.fan.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ A.isRegular))
+    (A.isRegular.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀))
 local notation "C" => A.fan.hirzebruchPicardBasis k₀ b 0 A.isRegular r hr
 local notation "orders[" j "]" => -(Prod.snd (mark[T,hT,fA,g])) j
 local notation "onFiber[" t "," j "]" =>
@@ -80,8 +82,8 @@ include hr in
 private theorem sum_first_orders_le_section_degree [Nonempty A.fan.cones]
     [SmoothOfRelativeDimension 2 fA]
     (hg : g ≫ (P ↘ S) = T.toBase ≫ fA) {j l : Fin (n + 2)} (hjl : j ≠ l)
-    (hj : hT.baseCenter j ∈ (A.fan.rayDivisorIdeal k₀ A.isRegular (r 0)).support)
-    (hl : hT.baseCenter l ∈ (A.fan.rayDivisorIdeal k₀ A.isRegular (r 0)).support)
+    (hj : hT.baseCenter j ∈ (A.fan.rayIdealSheaf k₀ (r 0)).support)
+    (hl : hT.baseCenter l ∈ (A.fan.rayIdealSheaf k₀ (r 0)).support)
     (hjfirst : ∀ q < j, hT.baseCenter q ≠ hT.baseCenter j)
     (hlfirst : ∀ q < l, hT.baseCenter q ≠ hT.baseCenter l) :
     orders[j] + orders[l] ≤ (C).repr (mark[T,hT,fA,g]).1 0 := by
@@ -188,9 +190,9 @@ theorem open_fiber_centers_or_sarkisov_step_of_prepared_quadric
     · have hmem {q : Fin (n + 2)} {θ : A.fan.cones}
           (hq : hT.baseCenter q = (A.fan.distinguishedSection (R := k₀) θ) pt)
           (hθ : (r 0).toCone ≤ θ) :
-          hT.baseCenter q ∈ (A.fan.rayDivisorIdeal k₀ A.isRegular (r 0)).support :=
-        hq ▸ (A.fan.distinguishedPoint_mem_support_rayBoundaryIdeal_iff k₀ A.isRegular θ
-          (r 0)).mpr hθ
+          hT.baseCenter q ∈ (A.fan.rayIdealSheaf k₀ (r 0)).support :=
+        hq ▸ (A.fan.distinguishedPoint_mem_support_rayDivisor_iff k₀ θ
+          (r 0) _).mpr hθ
       exact (not_lt_of_ge (sum_first_orders_le_section_degree r hr hT g hg hjl
         (hmem hj hσsection) (hmem hl hτsection) hjfirst hlfirst) hsum).elim
 

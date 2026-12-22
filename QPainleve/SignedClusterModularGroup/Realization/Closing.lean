@@ -36,8 +36,8 @@ variable {k₀ : Type} [Field k₀] [IsAlgClosed k₀]
 
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "D[" M "]" => Scheme.Hom.ker (Over.Hom.left (Arrow.hom (MarkedSurface.pair M)))
-local notation "Dtor[" Φ "," h "]" => Scheme.IdealSheafData.subscheme
-  (Fan.toricBoundaryIdeal k₀ Φ h)
+local notation "Dtor[" Φ "]" => Scheme.IdealSheafData.subscheme
+  (Fan.boundaryIdealSheaf Φ k₀)
 local notation "classOf(" h ")" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 
 variable {m n : ℕ} [NeZero n]
@@ -109,9 +109,9 @@ variable (e : N ≃ₗ[ℤ] N') {Δ : Fan i}
 local notation "g" => Fan.mapEquivIso Q'.fan Q.fan.lattice e.symm
 local notation "hΩ" => Nonempty.map (FanEquiv.coneEquiv g) Q₀'
 local notation "hΔ₀" => Fan.IsSubdivision.nonempty_cones_of_nonempty hΔQ Q₀
-local notation "leftBoundary" => Fan.IsSubdivision.boundaryMap k₀ hΔQ hΔ₀ Q₀
+local notation "leftBoundary" => Fan.IsSubdivision.boundaryMap k₀ hΔQ
 local notation "rightBoundary" =>
-  Fan.IsSubdivision.boundaryMap k₀ hΔQ' hΔ₀ hΩ ≫ Iso.inv (FanEquiv.boundaryIso k₀ g Q₀' hΩ)
+  Fan.IsSubdivision.boundaryMap k₀ hΔQ' ≫ Iso.inv (FanEquiv.boundaryIso k₀ g Q₀' hΩ)
 
 omit [IsAlgClosed k₀] in
 private theorem rename_refl_toRationalMap :
@@ -132,8 +132,8 @@ theorem exists_comp_marked_toric_endpoint_comparison
     (hΔ : Δ.IsRegular)
     (hcharge : ∀ j, e (Q.rays j).primitiveGenerator = (Q'.rays j).primitiveGenerator)
     (hdet : ∀ x y, b'.detDualEquiv (e x) (e y) = b.detDualEquiv x y)
-    [PrestableFamily (Dtor[Δ,hΔ₀] ↘ S)] {k : ℕ} [NeZero k] {β : Type*}
-    {a : β → (Dtor[Δ,hΔ₀] ↘ S).smoothLocus} (U : Scheme.NodalCycleNumbering a k)
+    [PrestableFamily (Dtor[Δ] ↘ S)] {k : ℕ} [NeZero k] {β : Type*}
+    {a : β → (Dtor[Δ] ↘ S).smoothLocus} (U : Scheme.NodalCycleNumbering a k)
     (hleft : letI := Q.prestable; letI := Q.neZero
       (leftBoundary).IsOrientedCycleSubdivision U Q.cycle)
     (hright : letI := Q'.prestable; letI := Q'.neZero
@@ -162,8 +162,8 @@ theorem exists_comp_marked_toric_endpoint_comparison
       T.picard (d (T.boundaryPerm 0)) = d₀ := by
   let : Nonempty Q.fan.cones := Q₀
   let : Nonempty Q'.fan.cones := Q₀'
-  let : PrestableFamily (Dtor[Q.fan,Q₀] ↘ S) := Q.prestable
-  let : PrestableFamily (Dtor[Q'.fan,Q₀'] ↘ S) := Q'.prestable
+  let : PrestableFamily (Dtor[Q.fan] ↘ S) := Q.prestable
+  let : PrestableFamily (Dtor[Q'.fan] ↘ S) := Q'.prestable
   let : NeZero Q.length := Q.neZero
   let : NeZero Q'.length := Q'.neZero
   refine exists_comp_fiber_rotations R d₀ d hd hcart₀ hcart₂ hmark₀ hmark₂ _ fun c ↦ ?_

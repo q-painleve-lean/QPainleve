@@ -65,7 +65,7 @@ private theorem exists_numberedAuxIsometry (hv : (∀ j,
     let : SmoothOfRelativeDimension 2 (Z ↘ S) :=
       (Φ.finiteFanScheme_over k).symm ▸
         (((finrank_eq_card_basis b).trans (Fintype.card_fin 2)) ▸
-          Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k hΦ)
+          hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k)
     ∃ g : B.IsometryEquiv Aux, ∀ j, g (R.mkQ (strict j)) = rayClass j := by
   intro _ _
   obtain ⟨q, hq⟩ := numberedInternalBlowupPicardIsometry k b hΦ v o ρ c hc hv B hR hB
@@ -121,7 +121,7 @@ theorem exists_numberedContractedPicardIsometry (hv : (∀ j,
   let : SmoothOfRelativeDimension 2 (Z ↘ S) :=
     (Φ.finiteFanScheme_over k).symm ▸
       (((finrank_eq_card_basis b).trans (Fintype.card_fin 2)) ▸
-        Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k hΦ)
+        hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k)
   let : IsNoetherian Z := isNoetherian_of_finiteType (Z ↘ S)
   let hU := isClosedPointTower_internalBlowupTower k b s c
   let E := markedExceptionalSpan k hU T e

@@ -53,7 +53,7 @@ theorem isExceptionalCurveOfFirstKind_iff_primeDivisorClass (p : CodimensionOneP
     let J := vanishingIdeal (Closeds.mk (closure {(p : X)}) isClosed_closure)
     let a := primeDivisorClass p
     J.IsExceptionalCurveOfFirstKind ↔ classIntersectionNumber k X a a = -1 ∧
-      classIntersectionNumber k X a (mk (canonicalBundle k X 2)) = -1 := by
+      classIntersectionNumber k X a (mk (Scheme.canonicalBundle k X 2)) = -1 := by
   intro _ _ _ _ J a
   have hX := topologicalKrullDim_eq_of_smoothOfRelativeDimension (X ↘ Spec (.of k)) (n := 2)
   have hJ : J.IsEffectiveCartier := isEffectiveCartier_vanishingIdeal_closure_singleton p.property
@@ -62,11 +62,11 @@ theorem isExceptionalCurveOfFirstKind_iff_primeDivisorClass (p : CodimensionOneP
   let : J.subscheme.IsCurveOver k := Scheme.isCurveOver_iff.mpr
     ⟨inferInstance, inferInstance, topologicalKrullDim_vanishingIdeal_subscheme k hX p⟩
   have hnum := hJ.isExceptionalCurveOfFirstKind_iff_genus_eq_zero_and_classIntersectionNumber
-    (k := k) hX.le
+    (k := k)
   have hclass : a = (mk hJ.toInvertibleSheaf)⁻¹ := by simp only [a, primeDivisorClass_def]
   have hadj : 2 * (J.subscheme.genus k : ℤ) - 2 =
       classIntersectionNumber k X a a +
-        classIntersectionNumber k X a (mk (canonicalBundle k X 2)) :=
+        classIntersectionNumber k X a (mk (Scheme.canonicalBundle k X 2)) :=
     two_mul_genus_sub_two_eq_intersection_primeDivisorClass k p
   dsimp only at hnum
   rw [← hclass] at hnum
@@ -80,7 +80,7 @@ namespace AlgebraicGeometry.Scheme.NodalCycleNumbering
 variable {k : Type u} [Field k] [IsAlgClosed k]
 
 local notation "S(" k ")" => Spec (CommRingCat.of k)
-local notation "K[" k "," X "]" => LineBundleClass.mk (canonicalBundle k X 2)
+local notation "K[" k "," X "]" => LineBundleClass.mk (Scheme.canonicalBundle k X 2)
 local notation "g[" k "," X "]" => (X ↘ S(k))
 local notation "J[" p "]" => vanishingIdeal (Closeds.mk (closure {p}) isClosed_closure)
 

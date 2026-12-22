@@ -12,8 +12,6 @@ public import TauCeti.AlgebraicGeometry.Morphisms.Modification.Basic
 
 import QPainleve.AlgebraicGeometry.AffineSpace.Dimension
 import QPainleve.AlgebraicGeometry.Blowup.Modification
-import QPainleve.AlgebraicGeometry.CartierDivisor.Support
-import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.Morphisms.Modification.Birational
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
 
@@ -93,15 +91,6 @@ theorem surjective [IsLocallyNoetherian X] [IrreducibleSpace X]
   have := hT.isModification
   infer_instance
 
-/-- Pullback along a closed-point blowup tower preserves effective Cartier divisors. -/
-theorem isEffectiveCartier_totalTransform [IsIntegral X] [IsLocallyNoetherian X]
-    (hT : IsClosedPointTower X T) (hX : Nontrivial X) {D : X.IdealSheafData}
-    (hD : D.IsEffectiveCartier) : (D.comap T.toBase).IsEffectiveCartier := by
-  have : IsIntegral Y := hT.isIntegral_of_nontrivial hX
-  let := hX
-  have := hT.isModification
-  exact hD.comap_of_isDominant T.toBase
-
 /-- Blowing up another closed point on a smooth surface tower preserves birationality. -/
 theorem birationalOver_blowupToBase_comp {k : Type u} [Field k] [PerfectField k]
     [IsIntegral X] [IsNoetherian X] (hT : IsClosedPointTower X T)
@@ -124,9 +113,8 @@ theorem isRationalOver (hT : IsClosedPointTower X T)
     Scheme.IsRationalOver (T.toBase ≫ f) := by
   have : Smooth f := SmoothOfRelativeDimension.smooth 2 f
   have : IsIntegral X := hRat.isIntegral_of_smooth
-  have := hT.isModification_of_smoothOfRelativeDimension_two f
-  obtain ⟨U, hU, hpre, _⟩ := IsModification.exists_isIso_morphismRestrict (f := T.toBase)
-  exact (T.toBase.birationalOver_of_isIso_morphismRestrict f U hU hpre).isRationalOver _ _
+  have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
+  exact (hT.isRegularPointTower f).isRationalOver f
 
 /-- A smooth integral surface is rational if its blowup at a closed point is isomorphic
 over the field to a closed point blowup tower over a rational smooth surface. -/

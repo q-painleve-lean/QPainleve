@@ -59,8 +59,8 @@ theorem projectivePlane_baseCenter_cases_of_totalTransform_le_ramification
       by
         have hdim : finrank ℤ N = 2 := rankTwo
         simpa only [hdim, Fan.finiteFanScheme_over k₀] using
-          (Φ).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ reg
-    let D := (Φ).toricBoundaryIdeal k₀ (IsComplete.nonempty_cones hc)
+          (reg).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
+    let D := (Φ).boundaryIdealSheaf k₀
     D.comap T.toBase ≤ hT.ramificationIdealSheafToBase k₀ →
     ∀ j : Fin n, let p := hT.baseCenter j
       (∃ k : Option (Fin 2), (Φ).distinguishedSection (R := k₀) (σ(k)) point = p) ∨
@@ -79,7 +79,7 @@ theorem projectivePlane_baseCenter_cases_of_totalTransform_le_ramification
   have hdim : finrank ℤ N = 2 := rankTwo
   let : SmoothOfRelativeDimension 2 (X ↘ S) := by
     simpa only [hdim, Fan.finiteFanScheme_over k₀] using
-      (Φ).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ reg
+      (reg).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
   rcases (Φ).baseCenter_cases_of_totalTransform_le_ramification k₀ d reg hc hT h j with
     ⟨σ, ⟨hσ, hp⟩, -⟩ | ⟨-, ⟨⟨ρ, c⟩, hI, -⟩⟩
   · obtain ⟨k, rfl⟩ := exists_eq_projectiveSpaceMaximalCone_of_card_toricRay_eq_two d hi σ hσ

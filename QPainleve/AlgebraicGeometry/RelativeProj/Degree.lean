@@ -14,11 +14,11 @@ public import TauCeti.AlgebraicGeometry.RelativeProj.Proper
 
 import QPainleve.AlgebraicGeometry.LineBundle.Fiber
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Degree
-import QPainleve.AlgebraicGeometry.RelativeProj.Smooth
 import TauCeti.AlgebraicGeometry.Curves.ProjectiveLine.Basic
 import TauCeti.AlgebraicGeometry.Fibers.Composition
 import TauCeti.AlgebraicGeometry.LineBundle.BaseChange
 import TauCeti.AlgebraicGeometry.Morphisms.Smooth.GeometricallyReduced
+import TauCeti.AlgebraicGeometry.ProjectiveBundle.Projection
 
 /-!
 # Degree-one comparisons with a projective bundle
@@ -65,7 +65,8 @@ theorem isIso_of_degree_one_to_relativeProj [CompactSpace S] [IsReduced S] [Jaco
         (LineBundleClass.pullback (g.fiberι s) (LineBundleClass.pullback f 𝒪₁)) = 1) :
     IsIso f := by
   subst g
-  have : SmoothOfRelativeDimension 1 p := E.smoothOfRelativeDimension_relativeProjToBase
+  have : SmoothOfRelativeDimension 1 p :=
+    ProjectiveBundles.projectiveBundle.smoothOfRelativeDimension_projection E
   have : Smooth p := SmoothOfRelativeDimension.smooth 1 p
   have : IsReduced P := Scheme.Hom.isReduced_of_smooth p
   have : (ObjectProperty.FullSubcategory.obj F).IsFiniteType := by

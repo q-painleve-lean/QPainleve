@@ -311,8 +311,7 @@ private theorem hasBoundaryWeights_toBase
       simpa only [isNodeOfReducedBoundary_radical, Category.comp_id] using hnode
     obtain ⟨j, hj⟩ := C.exists_ambientNode_eq hxB (B[U]).over_eq_subschemeι_comp
     have hcenter : I = (Z.fromSpecResidueField (C.ambientNode j)).ker := by rw [hj, hI]
-    let hP := hU.isClosedPointTower.isEffectiveCartier_totalTransform
-      ((s).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero) hD
+    let hP := U.isEffectiveCartier_comap_toBase hD
     have hstep : IsClosedPointTower Z ((BlowupTower.nil (X := Z)).snoc I) :=
       .snoc .nil x hx hI
     have : SmoothOfRelativeDimension 2 (I.blowupToBase ≫ f) := by
@@ -343,8 +342,7 @@ theorem exists_boundaryWeightRecurrence
     (A : Scheme.NodalCycleNumbering p n) :
     letI := hT.isClosedPointTower.isIntegral (s)
     letI := T.isNoetherian
-    let hP := hT.isClosedPointTower.isEffectiveCartier_totalTransform
-      ((s).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero) hD
+    let hP := T.isEffectiveCartier_comap_toBase hD
     ∃ (e : Fin (n + m) ≃ (P[T]).boundaryPrimes) (r : BoundaryWeightRecurrence n m),
       r.IsTotalTransform D original(A,hD) T e hP :=
   hasBoundaryWeights_toBase hT hD A _

@@ -9,10 +9,8 @@ public import Mathlib.AlgebraicGeometry.Morphisms.QuasiFinite
 public import TauCeti.AlgebraicGeometry.IntersectionNumber.ExceptionalCurve.Basic
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Colon
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Stalk
-import QPainleve.AlgebraicGeometry.CartierDivisor.Support
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Trivial
-import QPainleve.AlgebraicGeometry.IdealSheaf.Stalk
-import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Stalk
+import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Colon
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Subtraction
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.TensorProduct
 import TauCeti.AlgebraicGeometry.IdealSheaf.Comap
@@ -63,25 +61,13 @@ theorem pullback_mk_toInvertibleSheaf_subschemeι
       LineBundleClass.pullback E.subschemeι
         (LineBundleClass.mk hE.isEffectiveCartier.toInvertibleSheaf) := by
   obtain ⟨k, _, p, -⟩ := hE.exists_iso
-  let S := Spec (.of k)
-  let π := (projectiveLine k) ↘ S
-  let : E.subscheme.Over S := ⟨p.inv ≫ π⟩
-  let : F.subscheme.Over S := ⟨e.inv ≫ p.inv ≫ π⟩
-  have hp : p.hom ≫ (E.subscheme ↘ S) = π := p.hom_inv_id_assoc π
-  have he : e.hom ≫ (F.subscheme ↘ S) = E.subscheme ↘ S :=
-    e.hom_inv_id_assoc (p.inv ≫ π)
-  have : e.hom.IsOver S := ⟨he⟩
-  have hEdeg := hE.intersectionNumber_mk_toInvertibleSheaf k
-  have hFdeg := hF.intersectionNumber_mk_toInvertibleSheaf k
-  rw [← e.hom.finrank_cohomology_trivial_of_isIso k 0] at hFdeg
   apply (LineBundleClass.pullbackEquiv p).injective
   refine Additive.ofMul.injective ((projectiveLine.picardDegreeEquiv k).injective ?_)
   simp only [projectiveLine.picardDegreeEquiv_apply, toMul_ofMul,
-    LineBundleClass.pullbackEquiv_apply]
-  rw [LineBundleClass.eulerDegree_pullback_of_isIso p.hom hp,
-    LineBundleClass.eulerDegree_pullback_of_isIso p.hom hp,
-    ← LineBundleClass.pullback_comp, LineBundleClass.eulerDegree_pullback_of_isIso e.hom he]
-  simpa only [LineBundleClass.intersectionNumber_def] using hFdeg.trans hEdeg.symm
+    LineBundleClass.pullbackEquiv_apply, LineBundleClass.pullback_comp]
+  simpa only [LineBundleClass.intersectionNumber_def, Iso.trans_hom, Category.assoc] using
+    (hF.intersectionNumber_comp_mk_toInvertibleSheaf (p ≪≫ e)).trans
+      (hE.intersectionNumber_comp_mk_toInvertibleSheaf p).symm
 
 /-- Suppose a morphism identifies two exceptional curves of the first kind and its total pullback
 of the target divisor is Cartier. If the pulled-back ideal agrees with the source exceptional
@@ -94,55 +80,31 @@ theorem disjoint_support_colon_comap_of_exceptional_curve_isomorphism
     (z : E.subscheme)
     (hz : (F.comap f).stalkIdeal (E.subschemeι z) = E.stalkIdeal (E.subschemeι z)) :
     Disjoint (((F.comap f).colon E).support : Set X) (E.support : Set X) := by
-  let T := F.comap f
-  let R := T.colon E
-  have hle : T ≤ E := by
-    apply le_map_iff_comap_le.mp
-    rw [map, he, Scheme.Hom.ker_comp_of_isIso, F.ker_subschemeι]
-  have hR : R.IsEffectiveCartier := hT.colon hE.isEffectiveCartier.locallyPrincipal hle
-  have hprod : T = R * E := T.eq_colon_mul E hE.isEffectiveCartier.locallyPrincipal hle
-  have hRz : E.subschemeι z ∉ R.support := by
-    let x := E.subschemeι z
-    obtain ⟨U, hU, hxU, -⟩ := exists_isAffineOpen_mem_and_subset (Opens.mem_top x)
+  have hl := hE.isEffectiveCartier.locallyPrincipal
+  have hle : F.comap f ≤ E := le_map_iff_comap_le.mp (by
+    rw [map, he, Scheme.Hom.ker_comp_of_isIso, F.ker_subschemeι])
+  have hR := hT.colon hl hle
+  have hRz : E.subschemeι z ∉ ((F.comap f).colon E).support := by
+    obtain ⟨U, hU, hxU, -⟩ := exists_isAffineOpen_mem_and_subset (Opens.mem_top (E.subschemeι z))
     obtain ⟨a, ha, hspan⟩ := hE.isEffectiveCartier.exists_map_germ_eq_span_singleton
       ⟨U, hU⟩ hxU
-    have hmul := congrArg (fun I : X.IdealSheafData ↦ I.stalkIdeal x) hprod
-    rw [stalkIdeal_mul, hz, E.stalkIdeal_eq_map ⟨U, hU⟩ x hxU, hspan] at hmul
-    rw [R.mem_support_iff_stalkIdeal_ne_top, not_not]
-    apply ha.span_singleton_mul_right_inj.mp
-    simpa only [mul_comm (Ideal.span {a}), Ideal.top_mul] using hmul.symm
-  -- The residual pulls back to an effective Cartier divisor on the source curve.
+    have hmul := congrArg (·.stalkIdeal (E.subschemeι z)) ((F.comap f).eq_colon_mul E hl hle)
+    simp only [stalkIdeal_mul, hz, E.stalkIdeal_eq_map ⟨U, hU⟩ _ hxU, hspan] at hmul
+    rw [mem_support_iff_stalkIdeal_ne_top, not_not]
+    exact ha.span_singleton_mul_right_inj.mp (by rw [mul_comm, ← hmul, Ideal.mul_top])
   have := hE.isIntegral_subscheme
-  have hRη : E.subschemeι (genericPoint E.subscheme) ∉ R.support :=
-    (genericPoint_specializes z).map E.subschemeι.continuous |>.mem_open
-      R.support.isClosed.isOpen_compl hRz
-  have hRC : (R.comap E.subschemeι).IsEffectiveCartier :=
-    hR.comap_of_isIntegral _ hRη
-  have hC := hR.pullback_mk_toInvertibleSheaf hRC
-  have hcompare : LineBundleClass.pullback E.subschemeι
-      (LineBundleClass.mk hT.toInvertibleSheaf) =
-        LineBundleClass.pullback E.subschemeι
-          (LineBundleClass.mk hE.isEffectiveCartier.toInvertibleSheaf) := by
-    rw [← hF.isEffectiveCartier.pullback_mk_toInvertibleSheaf hT,
-      LineBundleClass.pullback_comp, he]
-    exact hE.pullback_mk_toInvertibleSheaf_subschemeι hF e
-  have hmul : LineBundleClass.mk hT.toInvertibleSheaf =
-      LineBundleClass.mk hR.toInvertibleSheaf *
-        LineBundleClass.mk hE.isEffectiveCartier.toInvertibleSheaf :=
-    (LineBundleClass.mk_toInvertibleSheaf_congr hT
-      (TauCeti.isEffectiveCartier_mul hR hE.isEffectiveCartier) hprod).trans
-        (LineBundleClass.mk_toInvertibleSheaf_mul hR hE.isEffectiveCartier)
-  -- The two equal conormal classes cancel, leaving a trivial residual ideal bundle.
-  rw [hmul, LineBundleClass.pullback_mul, hC, mul_eq_right] at hcompare
-  have htop := hRC.eq_top_of_isField_of_mk_toInvertibleSheaf_eq_one
-    hE.isField_globalSections hcompare
+  have hRC := hR.comap_of_isIntegral E.subschemeι
+    fun h ↦ hRz (((genericPoint_specializes z).map E.subschemeι.continuous).mem_closed
+      (Closeds.isClosed _) h)
+  have htop := hRC.eq_top_of_isField_of_mk_toInvertibleSheaf_eq_one hE.isField_globalSections (by
+    rw [← hR.pullback_mk_toInvertibleSheaf hRC,
+      LineBundleClass.mk_toInvertibleSheaf_colon hT hE.isEffectiveCartier hle,
+      LineBundleClass.pullback_mul, LineBundleClass.pullback_inv,
+      ← hF.isEffectiveCartier.pullback_mk_toInvertibleSheaf hT, LineBundleClass.pullback_comp, he,
+      hE.pullback_mk_toInvertibleSheaf_subschemeι hF e, mul_inv_cancel])
   refine Set.disjoint_left.mpr fun x hxR hxE ↦ ?_
-  rw [← E.range_subschemeι] at hxE
-  obtain ⟨w, rfl⟩ := hxE
-  have hw : w ∈ ((R.comap E.subschemeι).support : Set E.subscheme) := by
-    rw [support_comap, Closeds.coe_preimage, Set.mem_preimage]
-    exact hxR
-  simp only [htop, support_top, Closeds.coe_bot, Set.mem_empty_iff_false] at hw
+  obtain ⟨w, rfl⟩ := E.range_subschemeι.ge hxE
+  exact ((comap_eq_top_iff _ _).mp htop).ge (Set.mem_univ w) hxR
 
 /-- If a locally finite type morphism identifies two exceptional curves of the first kind
 and the Cartier pullback agrees with the source exceptional ideal at one stalk on the
@@ -203,33 +165,5 @@ namespace AlgebraicGeometry.Scheme.Hom
 open IdealSheafData
 
 variable {X Y : Scheme.{u}} {I : X.IdealSheafData} {J : Y.IdealSheafData}
-
-/-- If a dominant morphism identifies two exceptional curves of the first kind and induces an
-isomorphism on ambient stalks at one point of the source curve, then on a neighborhood of that
-curve the inverse image of the target curve is exactly the source curve as a closed subscheme. -/
-theorem exists_comap_eq_on_open_of_isExceptionalCurveOfFirstKind
-    (f : X ⟶ Y) [IsIntegral X] [IsIntegral Y] [IsDominant f]
-    (hI : I.IsExceptionalCurveOfFirstKind) (hJ : J.IsExceptionalCurveOfFirstKind)
-    (g : I.subscheme ⟶ J.subscheme) [IsIso g]
-    (w : I.subschemeι ≫ f = g ≫ J.subschemeι)
-    (z₀ : I.subscheme) [IsIso (f.stalkMap (I.subschemeι z₀))] :
-    ∃ U : X.Opens, (I.support : Set X) ⊆ U ∧ (J.comap f).comap U.ι = I.comap U.ι := by
-  have hle : J.comap f ≤ I := le_map_iff_comap_le.mp (by
-    rw [IdealSheafData.map, w, Scheme.Hom.ker_comp_of_isIso, ker_subschemeι])
-  have hD : (J.comap f).IsEffectiveCartier := by
-    apply hJ.isEffectiveCartier.comap_of_isIntegral f
-    rw [f.genericPoint_eq_of_isDominant]
-    exact hJ.isEffectiveCartier.genericPoint_notMem_support
-  let R := (J.comap f).colon I
-  have hprod : J.comap f = R * I :=
-    (J.comap f).eq_colon_mul I hI.isEffectiveCartier.locallyPrincipal hle
-  have hd : Disjoint (R.support : Set X) (I.support : Set X) :=
-    hI.disjoint_support_colon_comap_of_exceptional_curve_isomorphism hJ f hD (asIso g) w z₀
-      (J.stalkIdeal_comap_eq_of_isIso_stalkMap f g w z₀)
-  refine ⟨R.support.compl, ?_, ?_⟩
-  · intro x hx hxR
-    exact Set.disjoint_left.mp hd hxR hx
-  · rw [hprod, comap_mul, (comap_eq_top_iff _ _).mpr
-      (Scheme.Opens.ι_preimage_self _), ← one_eq_top, one_mul]
 
 end AlgebraicGeometry.Scheme.Hom

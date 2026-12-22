@@ -5,7 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Fan.Boundary.Ideal
+public import QPainleve.Geometry.Toric.BaseChange.Boundary.RayDivisor
+public import QPainleve.Geometry.Toric.BaseChange.Boundary.StrictTransform
 public import QPainleve.Geometry.Toric.BaseChange.Translation
 public import QPainleve.Geometry.Toric.Fan.Boundary.Character
 
@@ -23,14 +24,13 @@ cycle*, Proposition 2.6.
 
 The boundary orders recover the exponent from its values on all primitive ray
 generators. The classification of rational functions with zero order on the dense
-torus comes from `Fan.exists_eq_unit_mul_functionFieldCharacter`.
+torus comes from `Fan.exists_eq_algebraMap_mul_functionFieldCharacter`.
 -/
 
 public noncomputable section
 
 open AlgebraicGeometry CategoryTheory Multiplicative
 open TauCeti.AlgebraicGeometry (CodimensionOnePoint)
-open TauCeti.AlgebraicGeometry.Scheme (ord_functionFieldMap)
 
 namespace TauCeti.Toric.Fan
 
@@ -49,45 +49,41 @@ variable [h₀ : Nonempty Φ.cones]
 local notation "zeroCone" =>
   (Subtype.mk (⊥ : PointedCone ℝ V) (Φ.bot_mem (Subtype.property (Nonempty.some h₀))) : Φ.cones)
 
-private theorem functionFieldMap_character_eq_const_mul (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
-    (e : X ≅ X) (he : ∀ ρ, e.hom (Φ.rayBoundaryChartPoint (R := R) hΦ ρ).val =
-      (Φ.rayBoundaryChartPoint (R := R) hΦ ρ).val)
+private theorem functionFieldMap_character_eq_const_mul (hc : Φ.IsComplete)
+    (e : X ≅ X) (he : ∀ ρ, e.hom (Φ.rayGenericPoint R ρ).val =
+      (Φ.rayGenericPoint R ρ).val)
     (m : N →+ ℤ) :
     ∃ c : Rˣ, e.hom.functionFieldMap (Φ.functionFieldCharacter R (ofAdd m)) =
       C (c : R) * Φ.functionFieldCharacter R (ofAdd m) := by
-  let T := affineChart R Φ.lattice (⊥ : PointedCone ℝ V)
-  let j := Φ.zeroConeChartι R
-  have hj : j = Φ.affineChartι R zeroCone := Φ.zeroConeChartι_def R (Subtype.property zeroCone)
-  have : IsLocallyNoetherian T := isLocallyNoetherian_of_isOpenImmersion j
   let z := Units.map e.hom.functionFieldMap.hom.toMonoidHom
     (Φ.functionFieldCharacter R (ofAdd m))
-  have hz (y : CodimensionOnePoint T) :
-      T.ord (j.functionFieldMap (z : (X).functionField)) y.val = 0 := by
-    let y' := CodimensionOnePoint.mapOfIsOpenImmersion (j ≫ e.hom) y
-    have hy : y'.val ∈ Set.range j := by
+  have hz (x : CodimensionOnePoint X) (hx : x.val ∈ Set.range (Φ.affineChartι R zeroCone)) :
+      (X).ord (z : (X).functionField) x.val = 0 := by
+    let y := CodimensionOnePoint.mapOfIsOpenImmersion e.hom x
+    have hy : y.val ∈ Set.range (Φ.affineChartι R zeroCone) := by
       by_contra h
-      have hrange : y'.val ∉ Set.range (Φ.affineChartι R zeroCone) := by
-        simpa only [hj] using h
-      obtain ⟨ρ, hr⟩ : y' ∈ Set.range (Φ.rayBoundaryChartPoint (R := R) hΦ) :=
-        (Φ.range_rayBoundaryChartPoint (R := R) hΦ (Subtype.property zeroCone)).symm ▸ hrange
-      have hx : e.hom (Φ.rayBoundaryChartPoint (R := R) hΦ ρ).val = e.hom (j y.val) :=
-        (he ρ).trans ((congrArg Subtype.val hr).trans (by
-          rw [CodimensionOnePoint.coe_mapOfIsOpenImmersion, Scheme.Hom.comp_apply]))
-      exact Φ.rayBoundaryChartPoint_notMem_zeroChart (R := R) hΦ ρ (Subtype.property zeroCone)
-        ⟨y.val, by rw [← hj]; exact (e.hom.isOpenEmbedding.injective hx).symm⟩
-    rw [ord_functionFieldMap j]
+      obtain ⟨ρ, hr⟩ : y ∈ Set.range (Φ.rayGenericPoint R) :=
+        (Fan.range_rayGenericPoint R (Subtype.property zeroCone)).symm ▸ h
+      have hxρ : e.hom (Φ.rayGenericPoint R ρ).val = e.hom x.val :=
+        (he ρ).trans ((congrArg Subtype.val hr).trans
+          (CodimensionOnePoint.coe_mapOfIsOpenImmersion e.hom x))
+      exact Fan.rayGenericPoint_notMem_range_affineChartι_bot R ρ
+        (Subtype.property zeroCone)
+        (e.hom.isOpenEmbedding.injective hxρ ▸ hx)
     -- The unit is the pullback of the rational character along the automorphism.
-    change (X).ord (e.hom.functionFieldMap (Φ.functionFieldCharacter R (ofAdd m))) (j y.val) = 0
-    rw [ord_functionFieldMap e.hom]
-    simpa only [y', CodimensionOnePoint.coe_mapOfIsOpenImmersion, Scheme.Hom.comp_apply] using
-      Φ.ord_functionFieldCharacter_eq_zero_of_mem_range_zeroChart R m hy
-  obtain ⟨c, m', h⟩ := Φ.exists_eq_unit_mul_functionFieldCharacter R z hz
+    change (X).ord (e.hom.functionFieldMap (Φ.functionFieldCharacter R (ofAdd m))) x.val = 0
+    rw [Scheme.Hom.ord_functionFieldMap_of_isIso_stalkMap e.hom]
+    simpa only [y, CodimensionOnePoint.coe_mapOfIsOpenImmersion] using
+      Φ.ord_functionFieldCharacter R (Subtype.property zeroCone) m hy
+  obtain ⟨c, m', h⟩ := Φ.exists_eq_algebraMap_mul_functionFieldCharacter R
+    (Subtype.property zeroCone) z hz
   have hpull : e.hom.functionFieldMap (Φ.functionFieldCharacter R (ofAdd m)) =
       C (c : R) * Φ.functionFieldCharacter R (ofAdd m') := h
   have hval (ρ : Φ.Ray) : m' ρ.primitiveGenerator = m ρ.primitiveGenerator := by
-    have hρ := congrArg (fun f ↦ (X).ord f (Φ.rayBoundaryChartPoint (R := R) hΦ ρ).val) hpull
-    rw [ord_functionFieldMap e.hom, he ρ, Φ.ord_rayBoundaryChartPoint_character R hΦ,
-      Φ.ord_rayBoundaryChartPoint_mul_character R hΦ ρ c c.ne_zero] at hρ
+    have hρ := congrArg (fun f ↦ (X).ord f (Φ.rayGenericPoint R ρ).val) hpull
+    rw [Scheme.Hom.ord_functionFieldMap_of_isIso_stalkMap e.hom, he ρ,
+      Φ.ord_functionFieldCharacter_rayGenericPoint R,
+      Φ.ord_rayGenericPoint_mul_character R ρ c c.ne_zero] at hρ
     exact hρ.symm
   have hzero := Φ.character_eq_zero_of_nonneg_primitiveGenerator hc (m' - m)
     (fun ρ ↦ by simp [hval ρ])
@@ -95,14 +91,14 @@ private theorem functionFieldMap_character_eq_const_mul (hΦ : Φ.IsRegular) (hc
 
 /-- An automorphism fixing every ray divisor of a regular complete fan scales its
 rational characters by the values of a unique torus point. -/
-private theorem existsUnique_functionFieldMap_character (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
+private theorem existsUnique_functionFieldMap_character (hc : Φ.IsComplete)
     (e : X ≅ X)
-    (he : ∀ ρ, (Φ.rayDivisorIdeal R hΦ ρ).comap e.hom = Φ.rayDivisorIdeal R hΦ ρ) :
+    (he : ∀ ρ, (Φ.rayIdealSheaf R ρ).comap e.hom = Φ.rayIdealSheaf R ρ) :
     ∃! χ : Multiplicative (N →+ ℤ) →* Rˣ, ∀ m,
       e.hom.functionFieldMap (Φ.functionFieldCharacter R m) =
         C (χ m : R) * Φ.functionFieldCharacter R m := by
-  have hex (m : Multiplicative (N →+ ℤ)) := Φ.functionFieldMap_character_eq_const_mul R hΦ hc e
-    (fun ρ ↦ (Φ.comap_rayDivisorIdeal_eq_iff R hΦ e ρ).mp (he ρ)) m.toAdd
+  have hex (m : Multiplicative (N →+ ℤ)) := Φ.functionFieldMap_character_eq_const_mul R hc e
+    (fun ρ ↦ (Φ.comap_rayIdealSheaf_eq_iff R e ρ).mp (he ρ)) m.toAdd
   choose c h using hex
   simp only [ofAdd_toAdd] at h
   let B := CommRingCat.of (affineChartRing R Φ.lattice (⊥ : PointedCone ℝ V))
@@ -146,33 +142,34 @@ private theorem existsUnique_functionFieldMap_character (hΦ : Φ.IsRegular) (hc
 local notation "S" => Spec (CommRingCat.of R)
 
 omit [UniqueFactorizationMonoid R] in
-private theorem torusTranslation_fixes_rayBoundaryPoint (hΦ : Φ.IsRegular)
+private theorem torusTranslation_fixes_rayBoundaryPoint
     (χ : Multiplicative (N →+ ℤ) →* Rˣ) (ρ : Φ.Ray) :
-    (Φ.torusTranslationIso R χ).hom (Φ.rayBoundaryChartPoint (R := R) hΦ ρ).val =
-      (Φ.rayBoundaryChartPoint (R := R) hΦ ρ).val := by
+    (Φ.torusTranslationIso R χ).hom (Φ.rayGenericPoint R ρ).val =
+      (Φ.rayGenericPoint R ρ).val := by
   let j := Φ.zeroConeChartι R
   have hj : j = Φ.affineChartι R zeroCone := Φ.zeroConeChartι_def R (Subtype.property zeroCone)
   let t : X ⟶ X := (Φ.torusTranslationIso R χ).hom
   have : IsIso t := (Φ.torusTranslationIso R χ).isIso_hom
-  let y := CodimensionOnePoint.mapOfIsOpenImmersion t (Φ.rayBoundaryChartPoint (R := R) hΦ ρ)
+  let y := CodimensionOnePoint.mapOfIsOpenImmersion t (Φ.rayGenericPoint R ρ)
   have hy : y.val ∉ Set.range j := by
     intro hy
-    have h := Φ.rayBoundaryChartPoint_notMem_zeroChart (R := R) hΦ ρ
+    have h := Fan.rayGenericPoint_notMem_range_affineChartι_bot R ρ
       (Subtype.property zeroCone)
     apply h
     rw [← Φ.preimage_range_affineChartι_torusTranslationIso R χ zeroCone]
     simpa only [Set.mem_preimage, y, t, hj, CodimensionOnePoint.coe_mapOfIsOpenImmersion] using hy
   have hrange : y.val ∉ Set.range (Φ.affineChartι R zeroCone) := by simpa only [hj] using hy
-  obtain ⟨τ, hτ⟩ : y ∈ Set.range (Φ.rayBoundaryChartPoint (R := R) hΦ) :=
-    (Φ.range_rayBoundaryChartPoint (R := R) hΦ (Subtype.property zeroCone)).symm ▸ hrange
-  have hx : (Φ.rayBoundaryChartPoint (R := R) hΦ τ).val =
-      t (Φ.rayBoundaryChartPoint (R := R) hΦ ρ).val := by
+  obtain ⟨τ, hτ⟩ : y ∈ Set.range (Φ.rayGenericPoint R) :=
+    (Fan.range_rayGenericPoint R (Subtype.property zeroCone)).symm ▸ hrange
+  have hx : (Φ.rayGenericPoint R τ).val =
+      t (Φ.rayGenericPoint R ρ).val := by
     rw [hτ, CodimensionOnePoint.coe_mapOfIsOpenImmersion]
   have hval (m : N →+ ℤ) : m τ.primitiveGenerator = m ρ.primitiveGenerator := by
-    rw [← Φ.ord_rayBoundaryChartPoint_character R hΦ τ, hx, ← ord_functionFieldMap t]
-    exact (congrArg (fun f ↦ (X).ord f (Φ.rayBoundaryChartPoint (R := R) hΦ ρ).val)
+    rw [← Φ.ord_functionFieldCharacter_rayGenericPoint R τ, hx,
+      ← Scheme.Hom.ord_functionFieldMap_of_isIso_stalkMap t]
+    exact (congrArg (fun f ↦ (X).ord f (Φ.rayGenericPoint R ρ).val)
       (Φ.functionFieldMap_torusTranslationIso_character R χ m)).trans
-      (Φ.ord_rayBoundaryChartPoint_mul_character R hΦ ρ _ (χ (ofAdd m)).ne_zero m)
+      (Φ.ord_rayGenericPoint_mul_character R ρ _ (χ (ofAdd m)).ne_zero m)
   have := Φ.lattice.free
   let b := Module.Free.chooseBasis ℤ N
   have hgen : τ.primitiveGenerator = ρ.primitiveGenerator :=
@@ -183,20 +180,20 @@ private theorem torusTranslation_fixes_rayBoundaryPoint (hΦ : Φ.IsRegular)
 omit [UniqueFactorizationMonoid R] in
 /-- Every torus translation preserves the reduced ideal sheaf of each ray divisor. -/
 @[simp]
-theorem comap_rayBoundaryIdeal_torusTranslation_hom (hΦ : Φ.IsRegular)
+theorem comap_rayBoundaryIdeal_torusTranslation_hom
     (χ : Multiplicative (N →+ ℤ) →* Rˣ) (ρ : Φ.Ray) :
-    (Φ.rayDivisorIdeal R hΦ ρ).comap (Φ.torusTranslationIso R χ).hom =
-      Φ.rayDivisorIdeal R hΦ ρ :=
-  (Φ.comap_rayDivisorIdeal_eq_iff R hΦ (Φ.torusTranslationIso R χ) ρ).mpr
-    (Φ.torusTranslation_fixes_rayBoundaryPoint R hΦ χ ρ)
+    (Φ.rayIdealSheaf R ρ).comap (Φ.torusTranslationIso R χ).hom =
+      Φ.rayIdealSheaf R ρ :=
+  (Φ.comap_rayIdealSheaf_eq_iff R (Φ.torusTranslationIso R χ) ρ).mpr
+    (Φ.torusTranslation_fixes_rayBoundaryPoint R χ ρ)
 
 /-- A base-preserving automorphism of a regular complete fan scheme that fixes every
 ray divisor is translation by a unique torus point. -/
-theorem existsUnique_torusTranslation_of_comap_rayBoundaryIdeal_eq
-    (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (e : X ≅ X) [e.hom.IsOver S]
-    (he : ∀ ρ, (Φ.rayDivisorIdeal R hΦ ρ).comap e.hom = Φ.rayDivisorIdeal R hΦ ρ) :
+theorem existsUnique_torusTranslation_of_comap_rayBoundaryIdeal_eq (hc : Φ.IsComplete) (e : X ≅ X)
+    [e.hom.IsOver S]
+    (he : ∀ ρ, (Φ.rayIdealSheaf R ρ).comap e.hom = Φ.rayIdealSheaf R ρ) :
     ∃! χ : Multiplicative (N →+ ℤ) →* Rˣ, Φ.torusTranslationIso R χ = e := by
-  obtain ⟨χ, hχ, huniq⟩ := Φ.existsUnique_functionFieldMap_character R hΦ hc e he
+  obtain ⟨χ, hχ, huniq⟩ := Φ.existsUnique_functionFieldMap_character R hc e he
   refine ⟨χ, ?_, fun ψ hψ ↦ huniq ψ ?_⟩
   · have : IsSeparated (X ↘ S) := by
       rw [Φ.finiteFanScheme_over R]

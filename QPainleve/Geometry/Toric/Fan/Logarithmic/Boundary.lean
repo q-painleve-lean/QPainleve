@@ -47,7 +47,7 @@ variable [Z.Over (Spec (.of k₀))] [SmoothOfRelativeDimension 2 (Z ↘ Spec (.o
   {D : Z.IdealSheafData} {A B : LogarithmicProjection k₀ i D} {m l : ℕ}
 
 local notation "C[" U "]" => Scheme.IdealSheafData.subscheme
-  (Fan.toricBoundaryIdeal k₀ (OrderedToricModel.fan U) inferInstance)
+  (Fan.boundaryIdealSheaf (OrderedToricModel.fan U) k₀)
 
 /-- The strict boundary of an ordered model is identified with the pole boundary
 on the resolving surface. -/
@@ -66,7 +66,7 @@ omit [IsAlgClosed k₀] in
 @[reassoc]
 theorem boundaryIso_hom_subschemeι_comp_hom (U : OrderedToricModel A m) :
     U.boundaryIso.hom ≫ D.subschemeι ≫ U.hom =
-      (U.fan.toricBoundaryIdeal k₀ inferInstance).subschemeι := by
+      (U.fan.boundaryIdealSheaf k₀).subschemeι := by
   rw [U.boundaryIso_hom_subschemeι_assoc, U.hom_def, Iso.hom_inv_id_assoc,
     WithBoundary.boundaryι_toBase]
 
@@ -80,14 +80,14 @@ omit [IsAlgClosed k₀] in
 theorem boundaryIso_trans_of_hom_comp (U : OrderedToricModel A m) (W : OrderedToricModel B l)
     (e : C[U] ≅ C[W]) {f : (U.fan.finiteFanScheme k₀) ⟶ (W.fan.finiteFanScheme k₀)}
     (hf : U.hom ≫ f = W.hom)
-    (he : e.hom ≫ (W.fan.toricBoundaryIdeal k₀ inferInstance).subschemeι =
-      (U.fan.toricBoundaryIdeal k₀ inferInstance).subschemeι ≫ f) :
+    (he : e.hom ≫ (W.fan.boundaryIdealSheaf k₀).subschemeι =
+      (U.fan.boundaryIdealSheaf k₀).subschemeι ≫ f) :
     e ≪≫ W.boundaryIso = U.boundaryIso := by
   have heq : U.boundaryIso.hom ≫ D.subschemeι ≫ W.hom =
-      e.hom ≫ (W.fan.toricBoundaryIdeal k₀ inferInstance).subschemeι := by
+      e.hom ≫ (W.fan.boundaryIdealSheaf k₀).subschemeι := by
     rw [he, ← hf, U.boundaryIso_hom_subschemeι_comp_hom_assoc]
   have hh : e.hom = U.boundaryIso.hom ≫ W.boundaryIso.inv := by
-    apply (cancel_mono (W.fan.toricBoundaryIdeal k₀ inferInstance).subschemeι).mp
+    apply (cancel_mono (W.fan.boundaryIdealSheaf k₀).subschemeι).mp
     rw [heq.symm, Category.assoc, ← W.boundaryIso_hom_subschemeι_comp_hom,
       Iso.inv_hom_id_assoc]
   ext
@@ -130,7 +130,7 @@ def IsPositiveBoundaryNumbering (U : OrderedToricModel A m) {n : ℕ} [NeZero n]
   let := U.prestableFamily_boundary
   ∃ (P : Cycle[k₀,C[U],n]) (u : ZMod n ≃ U.fan.Ray),
     T = U.boundaryIso.mapNodalCycleNumbering P ∧
-      (∀ j, P.component j = U.fan.boundaryNormalizationComponentEquiv k₀ U.regular (u j)) ∧
+      (∀ j, P.component j = U.fan.boundaryNormalizationComponentEquiv k₀ (u j)) ∧
       ∀ j, U.basis.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
         ∃ σ : U.fan.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ
 
@@ -140,7 +140,7 @@ theorem isPositiveBoundaryNumbering_map_boundaryIso (U : OrderedToricModel A m)
     {n : ℕ} [NeZero n] :
     let := U.prestableFamily_boundary
     ∀ (P : Cycle[k₀,C[U],n]) (u : ZMod n ≃ U.fan.Ray),
-      (∀ j, P.component j = U.fan.boundaryNormalizationComponentEquiv k₀ U.regular (u j)) →
+      (∀ j, P.component j = U.fan.boundaryNormalizationComponentEquiv k₀ (u j)) →
       (∀ j, U.basis.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
         ∃ σ : U.fan.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ) →
       U.IsPositiveBoundaryNumbering (U.boundaryIso.mapNodalCycleNumbering P) :=
@@ -161,7 +161,7 @@ theorem exists_isPositiveBoundaryNumbering (U : OrderedToricModel A m) :
     U.fan.exists_toric_boundary_dualGraph_cycle k₀ U.regular hc Empty.elim U.basis u hu
   let P : Cycle[k₀,C[U],Nat.card U.fan.Ray] := ⟨vertex, edge, order, hend⟩
   have hP (j : ZMod (Nat.card U.fan.Ray)) :
-      P.component j = U.fan.boundaryNormalizationComponentEquiv k₀ U.regular (u j) := by
+      P.component j = U.fan.boundaryNormalizationComponentEquiv k₀ (u j) := by
     rw [P.component_apply]
     exact hcomp j
   exact ⟨_, inferInstance, _, U.isPositiveBoundaryNumbering_map_boundaryIso P u hP hu⟩
@@ -185,12 +185,12 @@ theorem exists_positiveBoundaryNumbering_of_subdivision
     ∃ (j : ℕ) (_ : NeZero j) (Q : Cycle[k₀,E.subscheme,j]),
       V.IsPositiveBoundaryNumbering Q ∧ g.IsOrientedCycleSubdivision Q P := by
   obtain ⟨P₀, u, rfl, hu, hpos⟩ := hP
-  let : PrestableFamily ((U.fan.toricBoundaryIdeal k₀ inferInstance).subscheme ↘ S) :=
+  let : PrestableFamily ((U.fan.boundaryIdealSheaf k₀).subscheme ↘ S) :=
     U.prestableFamily_boundary
   obtain ⟨_, j, hj, hLift⟩ := H.exists_positive_boundary_subdivision_numbering k₀
     (δ := Empty) U.basis U.regular V.regular (U.subdivision.isComplete_iff.mpr A.isComplete)
     P₀ u hu hpos (u 0)
-  let : PrestableFamily ((V.fan.toricBoundaryIdeal k₀ inferInstance).subscheme ↘ S) :=
+  let : PrestableFamily ((V.fan.boundaryIdealSheaf k₀).subscheme ↘ S) :=
     V.prestableFamily_boundary
   let : NeZero j := hj
   obtain ⟨Q₀, v, hQ₀, -, hv, hpos'⟩ := hLift Empty.elim
@@ -209,9 +209,9 @@ theorem exists_positiveBoundaryNumbering_of_subdivision
     P₀ (U.boundaryIso.mapNodalCycleNumbering P₀ (q := Empty.elim)) (by
       rw [hp, map_one])
   have hg' :
-      V.boundaryIso.hom ≫ g = H.boundaryMap k₀ inferInstance inferInstance ≫ U.boundaryIso.hom := by
+      V.boundaryIso.hom ≫ g = H.boundaryMap k₀ ≫ U.boundaryIso.hom := by
     rw [← cancel_mono U.boundaryIso.inv,
-      ← cancel_mono (U.fan.toricBoundaryIdeal k₀ inferInstance).subschemeι]
+      ← cancel_mono (U.fan.boundaryIdealSheaf k₀).subschemeι]
     simp only [Category.assoc, Iso.hom_inv_id_assoc, IsSubdivision.boundaryMap_comp_subschemeι]
     rw [← U.boundaryIso_hom_subschemeι_comp_hom, Iso.inv_hom_id_assoc, reassoc_of% hg, hf,
       V.boundaryIso_hom_subschemeι_comp_hom_assoc]
@@ -294,7 +294,7 @@ private theorem IsPositiveBoundaryNumbering.cycleOrientationSign_of_toricIso
   refine (congrArg cycleOrientationSign (U.boundaryCycleAction_map_boundaryIso W
     (g ≪≫ t) he P Q)).trans ?_
   rw [hgt, ht, one_mul]
-  have hs := f.cycleOrientationSign_boundaryIso k₀ U.regular W.regular P Q hP hQ U.basis W.basis
+  have hs := f.cycleOrientationSign_boundaryIso k₀ P Q hP hQ U.basis W.basis
     (fun j ↦ (hu j).1) (fun j ↦ (hv j).1)
   rcases Int.units_eq_one_or η with rfl | rfl
   · exact hs false (by simpa only [Units.val_one, one_mul, Bool.false_eq_true, ↓reduceIte]
@@ -369,8 +369,8 @@ theorem hasBoundarySign_of_boundaryIso (U : OrderedToricModel A m) (W : OrderedT
       let := W.prestableFamily_boundary
       ∀ {n : ℕ} [NeZero n] (P : Cycle[k₀,C[U],n]) (Q : Cycle[k₀,C[W],n])
         (u : ZMod n ≃ U.fan.Ray) (v : ZMod n ≃ W.fan.Ray),
-        (∀ j, P.component j = U.fan.boundaryNormalizationComponentEquiv k₀ U.regular (u j)) →
-        (∀ j, Q.component j = W.fan.boundaryNormalizationComponentEquiv k₀ W.regular (v j)) →
+        (∀ j, P.component j = U.fan.boundaryNormalizationComponentEquiv k₀ (u j)) →
+        (∀ j, Q.component j = W.fan.boundaryNormalizationComponentEquiv k₀ (v j)) →
         (∀ j, U.basis.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
           ∃ σ : U.fan.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ) →
         (∀ j, W.basis.detDualEquiv (v j).primitiveGenerator (v (j + 1)).primitiveGenerator = 1) →

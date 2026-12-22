@@ -10,8 +10,8 @@ public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Degree.EulerChar
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 
 import Mathlib.AlgebraicGeometry.AlgClosed.Basic
-import QPainleve.AlgebraicGeometry.Cohomology.Projective
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
+import TauCeti.AlgebraicGeometry.Cohomology.ProjectiveSpace.Finite
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.TensorProduct
 
 /-!
@@ -60,9 +60,9 @@ theorem eulerDegree_mk_comap_point (p : D) (hp : IsClosed ({p} : Set D))
     have : IsIso (s.ker.subschemeι ≫ f) := by
       rw [← isIso_comp_left_iff s.toImage, ← Category.assoc, Scheme.Hom.toImage_imageι]
       infer_instance
-    have := Scheme.Modules.moduleFinite_cohomology_of_isProjectiveOver k
+    have := Scheme.Modules.finite_cohomology_of_isProjectiveOver k
       (InvertibleSheaf.trivial C).obj 0
-    have := Scheme.Modules.moduleFinite_cohomology_of_isProjectiveOver k
+    have := Scheme.Modules.finite_cohomology_of_isProjectiveOver k
       (InvertibleSheaf.trivial C).obj 1
     rw [mk_toInvertibleSheaf_congr h hC hker, eulerDegree_mk,
       hC.eulerDegree_toInvertibleSheaf k _ default, Scheme.Hom.finrank_eq_one_of_isIso]

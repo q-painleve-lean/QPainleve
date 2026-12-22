@@ -63,7 +63,7 @@ theorem exists_line_bundle_of_projectiveLine_fibers [X.Over S] [X.IsProjectiveOv
     have hker := ker_comp_of_isIso d.hom (f.fiberι y)
     let hJ : (d.hom ≫ f.fiberι y).ker.IsEffectiveCartier := hker ▸ hI
     rw [← hclass, ← mk_toInvertibleSheaf_congr hJ hI hker]
-    exact Chow.classIntersectionNumber_eq_intersectionNumber_of_isEffectiveCartier_ker k hdim.le
+    exact Chow.classIntersectionNumber_eq_intersectionNumber_of_isEffectiveCartier_ker k
       (d.hom ≫ f.fiberι y) (Scheme.IsCurveOver.topologicalKrullDim_eq_one k) hJ M
   obtain ⟨y, -, hy'⟩ :=
     nonempty_inter_closedPoints (Set.univ_nonempty (α := P)) isClosed_univ.isLocallyClosed

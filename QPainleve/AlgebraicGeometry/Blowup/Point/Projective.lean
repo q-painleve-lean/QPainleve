@@ -8,19 +8,18 @@ module
 public import QPainleve.AlgebraicGeometry.Blowup.Smooth
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 
-import QPainleve.AlgebraicGeometry.Blowup.Descent
-import QPainleve.AlgebraicGeometry.Blowup.Exceptional.FirstKind
 import QPainleve.AlgebraicGeometry.Blowup.Integral
-import QPainleve.AlgebraicGeometry.IntersectionNumber.ExceptionalCurve.NormalModel
-import QPainleve.AlgebraicGeometry.Descent.Contraction
-import TauCeti.AlgebraicGeometry.Morphisms.Contraction
+import QPainleve.AlgebraicGeometry.LineBundle.Ample
+import TauCeti.AlgebraicGeometry.Blowup.Point.ExceptionalCurve
+import TauCeti.AlgebraicGeometry.Fibers.Composition
+import TauCeti.AlgebraicGeometry.IntersectionNumber.ExceptionalCurve.Castelnuovo
 
 /-!
 # Projectivity descends from a smooth point blowup
 
-The exceptional curve of a projective point blowup has a normal projective
-contraction. The contraction and the blowup projection identify the same
-fibers and induce isomorphisms on sections, so their targets are isomorphic.
+Castelnuovo's theorem contracts the exceptional curve of a projective point blowup
+to a point of a projective scheme. The contraction and the blowup projection collapse
+the same curve, so their targets are isomorphic.
 -/
 
 public section
@@ -31,10 +30,8 @@ namespace AlgebraicGeometry.Scheme.IsProjectiveOver
 
 universe u
 
-attribute [local instance] MvPolynomial.gradedAlgebra
-
 variable {k : Type u} [Field k]
-  {X : Scheme.{u}} [X.Over (Spec (.of k))] [IsIntegral X] [IsNoetherian X]
+  {X : Scheme.{u}} [X.Over (Spec (.of k))] [IsIntegral X]
   [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]
 
 local notation "S" => Spec (CommRingCat.of k)
@@ -45,53 +42,30 @@ at a closed point is projective. -/
 theorem of_pointBlowup (p : X) (hp : IsClosed ({p} : Set X)) :
     let : (I[p]).blowup.Over S := ⟨(I[p]).blowupToBase ≫ (X ↘ S)⟩
     (I[p]).blowup.IsProjectiveOver k → X.IsProjectiveOver k := by
-  rw [X.ker_fromSpecResidueField_eq_vanishingIdeal]
   intro hOver hproj
   let := hOver
   let := hproj
-  let I := IdealSheafData.vanishingIdeal
-    (Closeds.mk (closure (Set.singleton p)) isClosed_closure)
-  let B := I.blowup
-  let E := I.comap I.blowupToBase
   let : Smooth (X ↘ S) := SmoothOfRelativeDimension.smooth 2 _
   let : IsRegular X := IsRegular.of_smooth (X ↘ S)
   have hdim := ((smoothOfRelativeDimension_iff_ringKrullDim_stalk_eq (X ↘ S) 2).mp
     inferInstance).2 p hp
-  have : IsRegular B := IdealSheafData.isRegular_blowup_closed_point hdim hp
-  have : QuasiCompact (X ↘ S) := quasiCompact_of_compactSpace _
-  have : IsIntegral B := IdealSheafData.isIntegral_blowup_closed_point (X ↘ S) hp
+  have : IsIntegral (I[p]).blowup := X.ker_fromSpecResidueField_eq_vanishingIdeal p ▸
+    IdealSheafData.isIntegral_blowup_closed_point (X ↘ S) hp
   have hE := IdealSheafData.isExceptionalCurveOfFirstKind_comap_blowupToBase_of_closedPoint
     p hp hdim
-  change (((I[p]).comap (I[p]).blowupToBase).IsExceptionalCurveOfFirstKind) at hE
-  rw [X.ker_fromSpecResidueField_eq_vanishingIdeal] at hE
-  obtain ⟨ι, _, Z, j, f, q, _, _, _, hs, hmod, _, hfiber, _, hcentre, hΓ, hZproj⟩ :=
-    hE.exists_normal_model_collapsing_exceptional_curve k
-  let t := j ≫ Proj.toSpecCoeff (MvPolynomial.homogeneousSubmodule ι k)
-  let : Z.Over S := ⟨t⟩
+  obtain ⟨a, ha⟩ := (I[p]).blowup.exists_isAmple_of_isProjectiveOver k
+  obtain ⟨Z, c, g, q, _, hZproj, hg, hq, hc, hfib, -, -⟩ :=
+    hE.exists_contraction_of_isAmple ((I[p]).blowup ↘ S) ha
+  have hfib' : c ⁻¹' {q} = (I[p]).blowupToBase ⁻¹' {p} := by
+    rw [← Scheme.Hom.coe_support_comap_ker_fromSpecResidueField c hq, hfib,
+      Scheme.Hom.coe_support_comap_ker_fromSpecResidueField _ hp]
+  obtain ⟨e, he, -⟩ :=
+    IdealSheafData.existsUnique_iso_blowupToBase_of_isContraction hp hdim c hc hfib'
+  let : Z.Over S := ⟨g⟩
   let : Z.IsProjectiveOver k := hZproj
-  let π := I.blowupToBase
-  have hπ : Set.range E.subschemeι = π ⁻¹' {p} :=
-    IdealSheafData.range_subschemeι_comap_pointBlowup hp
-  have hsame : f ⁻¹' {q} = π ⁻¹' {p} :=
-    hfiber.trans (E.range_subschemeι.symm.trans hπ)
-  have hconst : Set.Subsingleton (Set.range (E.subschemeι ≫ f)) := by
-    refine (Set.subsingleton_singleton (a := q)).anti ?_
-    rintro z ⟨x, rfl⟩
-    change E.subschemeι x ∈ f ⁻¹' {q}
-    rw [hsame, ← hπ]
-    exact Set.mem_range_self x
-  obtain ⟨a, ⟨ha, haOver⟩, -⟩ :=
-    IdealSheafData.existsUnique_comp_eq_pointBlowup_over hp hdim f hs hconst
-  have := surjective_of_isDominant_of_isClosed_range f f.isClosedMap.isClosed_range
-  obtain ⟨b, hb, -⟩ := f.existsUnique_comp_eq_of_centre_eq_singleton hcentre hΓ π
-    (z := p) (fun {x} hx ↦ (Set.ext_iff.mp hsame x).mp hx)
-  have : IsContraction f := ⟨hΓ⟩
-  have hπepi : Epi π := IdealSheafData.epi_blowupToBase_point hp hdim
-  let e : X ≅ Z :=
-    ⟨a, b, (cancel_epi π).mp (by rw [← Category.assoc, ha, hb, Category.comp_id]),
-      (cancel_epi f).mp (by rw [← Category.assoc, hb, ha, Category.comp_id])⟩
-  have : e.hom.IsOver S := haOver
-  have : IsIso e.hom := e.isIso_hom
-  exact of_isClosedImmersion k e.hom
+  have : e.inv.IsOver S := ⟨by
+    rw [Iso.inv_comp_eq, ← cancel_epi c, reassoc_of% he]
+    exact hg⟩
+  exact of_isClosedImmersion k e.inv
 
 end AlgebraicGeometry.Scheme.IsProjectiveOver

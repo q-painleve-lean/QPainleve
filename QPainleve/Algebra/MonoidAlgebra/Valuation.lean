@@ -72,7 +72,7 @@ private theorem weightedSeries_coeff_ne_zero_iff (w : M →+ Γ) (p : R) (g : Γ
       (Finset.mem_filter.mp ha).2).elim
   · rintro ⟨a, ha, hw⟩ h
     have hcoeff := congrArg (fun q : R => q.coeff a) h
-    rw [coeff_sum, Finset.sum_apply', Finset.sum_eq_single a] at hcoeff
+    rw [coeff_sum, sum_apply, Finset.sum_eq_single a] at hcoeff
     · exact Finsupp.mem_support_iff.mp ha (by simpa [coeff_single] using hcoeff)
     · intro b _ hba
       exact Finsupp.single_eq_of_ne hba.symm

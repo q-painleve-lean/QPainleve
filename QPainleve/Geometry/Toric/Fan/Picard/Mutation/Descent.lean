@@ -52,13 +52,14 @@ variable (c d : Fin n → k₀ˣ)
 local notation "nΦ" => Nonempty.intro (Ray.toCone Φ (s k))
 local notation "nΨ" => Nonempty.intro (Ray.toCone (Ψ) (r (s k)))
 
-local notation "A" => internalBlowupTower k₀ (h₀ := nΦ) b s c
-local notation "B" => internalBlowupTower k₀ (h₀ := nΨ) b s' d
+local notation "A" => internalBlowupTower k₀ b s c
+local notation "B" => internalBlowupTower k₀ b s' d
 local notation "U" => WithBoundary.toTower (Sigma.snd A)
 local notation "W" => WithBoundary.toTower (Sigma.snd B)
 local notation "μ₀" => internalBlowupPicardMarking k₀ (h₀ := nΦ) b s c hΦ
 local notation "μ₁" => internalBlowupPicardMarking k₀ (h₀ := nΨ) b s' d hΨ
 
+omit [IsAlgClosed k₀] in
 /-- For a commuting contraction square, the pullback on the original surfaces has the
 same full toric marking formula as the isomorphism of the ordered blowup models. -/
 theorem pullback_nodal_mutation_picard_marking
@@ -98,28 +99,28 @@ local notation "χ" t => (fun j ↦ LinearMap.toAddMonoidHom (b.detDualEquiv
   (Ray.primitiveGenerator (t j))))
 local notation "χzero" t => (fun j ↦ b.detDualEquiv_self (Ray.primitiveGenerator (t j)))
 local notation "χsurj" t => (fun j ↦ Ray.surjective_detCharacter (t j) b)
-local notation "J(" hn "," t "," c₀ ")" =>
-  (fun j ↦ Ray.internalCenter k₀ (h₀ := hn) b (t j) (c₀ j))
-local notation "hJ(" hn "," t "," c₀ ")" =>
-  (fun j ↦ Ray.internalCenter_val k₀ (h₀ := hn) b (t j) (c₀ j))
+local notation "J(" t "," c₀ ")" =>
+  (fun j ↦ Ray.internalCenter k₀ b (t j) (c₀ j))
+local notation "hJ(" t "," c₀ ")" =>
+  (fun j ↦ Ray.internalCenter_val k₀ b (t j) (c₀ j))
 -- This is the model in the domain of the boundary-orthogonal charge comparison.
 -- `internalBlowupTower_eq_alongBoundary` identifies it with the ordered internal blowups.
 local notation "A₀" =>
-  alongBoundary (Scheme.IdealSheafData.subschemeι (Φ.toricBoundaryIdeal k₀ nΦ)) J(nΦ, s, c)
+  alongBoundary (Scheme.IdealSheafData.subschemeι (Φ.boundaryIdealSheaf k₀)) J(s,c)
 local notation "A₁" =>
-  alongBoundary (Scheme.IdealSheafData.subschemeι (Fan.toricBoundaryIdeal k₀ (Ψ) nΨ)) J(nΨ, s', d)
+  alongBoundary (Scheme.IdealSheafData.subschemeι (Fan.boundaryIdealSheaf (Ψ) k₀)) J(s',d)
 local notation "U₀" => WithBoundary.toTower (Sigma.snd A₀)
 local notation "U₁" => WithBoundary.toTower (Sigma.snd A₁)
 local notation "hU₀" => isClosedPointTower_alongBoundary_binomialCenters k₀
-  rankTwo s (χ s) (χzero s) (χsurj s) c J(nΦ, s, c) hJ(nΦ, s, c)
+  rankTwo s (χ s) (χzero s) (χsurj s) c J(s,c) hJ(s,c)
 local notation "hU₁" => isClosedPointTower_alongBoundary_binomialCenters k₀
-  rankTwo s' (χ s') (χzero s') (χsurj s') d J(nΨ, s', d) hJ(nΨ, s', d)
+  rankTwo s' (χ s') (χzero s') (χsurj s') d J(s',d) hJ(s',d)
 local notation "K₀" a:arg ha:arg hD:arg =>
   picardBoundaryOrthogonalEquivChargeKernel k₀ hΦ rankTwo s (χ s) (χzero s)
-    (χsurj s) c J(nΦ, s, c) hJ(nΦ, s, c) hP a ha hD
+    (χsurj s) c J(s,c) hJ(s,c) hP a ha hD
 local notation "K₁" a:arg ha:arg hD:arg =>
   picardBoundaryOrthogonalEquivChargeKernel k₀ hΨ rankTwo s' (χ s') (χzero s')
-    (χsurj s') d J(nΨ, s', d) hJ(nΨ, s', d) hQ a ha hD
+    (χsurj s') d J(s',d) hJ(s',d) hQ a ha hD
 local notation "transport" => mutationFanChargeKernelEquiv b s k hop
 
 /-- In the original surfaces, mutation pulls the boundary-orthogonal class of a target
@@ -145,9 +146,9 @@ theorem pullback_nodal_mutation_chargeKernel
   let : Nonempty Φ.cones := nΦ
   let : Nonempty (Ψ).cones := nΨ
   let smooth₀ : SmoothOfRelativeDimension 2 ((Φ.finiteFanScheme k₀) ↘ S) :=
-    rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+    rankTwo ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
   let smooth₁ : SmoothOfRelativeDimension 2 ((Fan.finiteFanScheme k₀ (Ψ)) ↘ S) :=
-    rankTwo ▸ (Ψ).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΨ
+    rankTwo ▸ (hΨ).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
   let T₀ := @Chow.intersectionBilinForm k₀ _ (Φ.finiteFanScheme k₀) _ _ _ smooth₀
   let T₁ := @Chow.intersectionBilinForm k₀ _ (Fan.finiteFanScheme k₀ (Ψ)) _ _ _ smooth₁
   let negDot := -(dotProductBilin ℤ ℤ : LinearMap.BilinForm ℤ (Fin n → ℤ))
@@ -155,10 +156,10 @@ theorem pullback_nodal_mutation_chargeKernel
   let C₁ := T₁.prod negDot
   let : C₀.IsPerfPair :=
     isPerfPair_internal_markedForm k₀ hΦ rankTwo s (χ s) (χzero s) (χsurj s)
-      c J(nΦ, s, c) hJ(nΦ, s, c) hP a ha
+      c J(s,c) hJ(s,c) hP a ha
   let : C₁.IsPerfPair :=
     isPerfPair_internal_markedForm k₀ hΨ rankTwo s' (χ s') (χzero s') (χsurj s')
-      d J(nΨ, s', d) hJ(nΨ, s', d) hQ a' ha'
+      d J(s',d) hJ(s',d) hQ a' ha'
   have hOver : e.hom ≫ (U₁).toBase ≫ ((Fan.finiteFanScheme k₀ (Ψ)) ↘ S) =
       (U₀).toBase ≫ ((Φ.finiteFanScheme k₀) ↘ S) := by
     rw [← ha', ← Category.assoc a'.inv Q.toBase, ← Category.assoc e.hom, hsquare,
@@ -179,9 +180,9 @@ theorem pullback_nodal_mutation_chargeKernel
   have hK := mutationPicardEquiv_boundaryOrthogonalEquivChargeKernel_symm k₀
     b s k hop hΦ C₀ C₁ hI x
   have hsource := picardHom_boundaryOrthogonalEquivChargeKernel_symm k₀
-    hΦ rankTwo s (χ s) (χzero s) (χsurj s) c J(nΦ, s, c) hJ(nΦ, s, c) hP a ha hD (transport x)
+    hΦ rankTwo s (χ s) (χzero s) (χsurj s) c J(s,c) hJ(s,c) hP a ha hD (transport x)
   have htarget := picardHom_boundaryOrthogonalEquivChargeKernel_symm k₀
-    hΨ rankTwo s' (χ s') (χzero s') (χsurj s') d J(nΨ, s', d) hJ(nΨ, s', d) hQ a' ha' hD' x
+    hΨ rankTwo s' (χ s') (χzero s') (χsurj s') d J(s',d) hJ(s',d) hQ a' ha' hD' x
   let : IsNoetherian X := isNoetherian_of_finiteType (X ↘ S)
   apply hP.isClosedPointTower.injective_pullback_toBase (X ↘ S)
   apply (pullbackEquiv a.symm).injective

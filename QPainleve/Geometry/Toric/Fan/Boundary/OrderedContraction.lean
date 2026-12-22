@@ -68,7 +68,8 @@ theorem exists_numbered_contraction_of_square_neg_one
         Scheme.IsRationalOver (X ↘ S) ∧
         ∃ (D : X.IdealSheafData) (hD : D.IsEffectiveCartier)
           (_ : PrestableFamily (D.subscheme ↘ S)),
-          LineBundleClass.mk hD.toInvertibleSheaf = LineBundleClass.mk (canonicalBundle K X 2) ∧
+          LineBundleClass.mk hD.toInvertibleSheaf =
+            LineBundleClass.mk (Scheme.canonicalBundle K X 2) ∧
           ∃ (W : Scheme) (T : BlowupTower X l.length W) (e : Y ≅ W),
             IsNodalBoundaryTower D (X ↘ S) (𝟙 X) T ∧
             e.hom ≫ T.toBase ≫ (X ↘ S) = (T₀).toBase ≫ Φ.finiteFanSchemeToSpec K ∧
@@ -83,19 +84,19 @@ theorem exists_numbered_contraction_of_square_neg_one
   have hdim : finrank ℤ N = 2 := (finrank_eq_card_basis b).trans (Fintype.card_fin 2)
   let : SmoothOfRelativeDimension 2 (Z ↘ S) := by
     rw [Φ.finiteFanScheme_over K]
-    exact hdim ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ
+    exact hdim ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K
   let : Scheme.IsRationalOver (Z ↘ S) := by
     let := hc.nonempty_cones
     infer_instance
   let hU := Fan.isClosedPointTower_internalBlowupTower K b s c
   let : (Y).Over S := ⟨(T₀).toBase ≫ (Z ↘ S)⟩
   let : IsIntegral Y := Fan.isIntegral_internalBlowupTower K b s c hΦ
-  let : (Y).IsProjectiveOver K := (T₀).isProjectiveOver K
+  let : (Y).IsProjectiveOver K := (T₀).isProjectiveOver K (h := ⟨rfl⟩)
   let : SmoothOfRelativeDimension 2 (Y ↘ S) := hU.smoothOfRelativeDimension (Z ↘ S)
   let : Scheme.IsRationalOver (Y ↘ S) := hU.isRationalOver (Z ↘ S)
   let : IsNoetherian Y := isNoetherian_of_finiteType (Y ↘ S)
   let := (Y ↘ S).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
-  have hZ := Φ.isEffectiveCartier_boundaryIdeal K hΦ hc hdim
+  have hZ := Φ.isEffectiveCartier_boundaryIdealSheaf K hΦ
   have hY := Fan.isEffectiveCartier_internalBlowupBoundary K b s hΦ c hZ
   have hcan := Fan.canonicalClass_internalBlowupTower K b s c hΦ hZ hY
     (Φ.canonicalClass_boundaryIdeal K hΦ hc b hZ)

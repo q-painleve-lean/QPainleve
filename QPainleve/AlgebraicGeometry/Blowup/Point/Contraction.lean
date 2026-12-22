@@ -17,6 +17,7 @@ import QPainleve.AlgebraicGeometry.Blowup.Point.Lift
 import QPainleve.AlgebraicGeometry.Blowup.Smooth
 import Mathlib.AlgebraicGeometry.FunctionField
 import Mathlib.AlgebraicGeometry.Noetherian
+import TauCeti.AlgebraicGeometry.Blowup.Regular
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Basic
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.GenericPoint
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
@@ -79,10 +80,10 @@ theorem range_exceptional_subsingleton_of_mem_centre [IsRegular X] [IsRegular Y]
   have : IsModification π_q := 𝔪[q].isModification_blowupToBase_of_closedPoint hq
     (Y.ker_fromSpecResidueField_eq_vanishingIdeal q).symm
   have : IsModification (g ≫ π_q) := hcomm.symm ▸ inferInstanceAs (IsModification (πₚ ≫ f))
-  have : IsModification g := IsModification.of_comp_right g π_q
+  have : IsModification g := IsModification.of_comp g π_q
   have : IrreducibleSpace 𝔪[q].blowup := (IsModification.birational π_q).irreducibleSpace
-  have : IsRegular 𝔪[p].blowup := isRegular_blowup_closed_point hdp hp
-  have : IsRegular 𝔪[q].blowup := isRegular_blowup_closed_point hdq hq
+  have : IsRegular 𝔪[p].blowup := isRegular_blowup_vanishingIdeal_closure_singleton hp hdp
+  have : IsRegular 𝔪[q].blowup := isRegular_blowup_vanishingIdeal_closure_singleton hq hdq
   have : IsIntegral Y := isIntegral_of_irreducibleSpace_of_isReduced Y
   have : IsIntegral 𝔪[q].blowup := isIntegral_of_irreducibleSpace_of_isReduced _
   have : Surjective πₚ := surjective_blowupToBase_point hp hdp

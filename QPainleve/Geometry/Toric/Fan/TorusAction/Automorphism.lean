@@ -54,7 +54,7 @@ local notation "T" => WithBoundary.toTower (Sigma.snd (internalBlowupTower K b s
 local notation "j" => WithBoundary.boundaryι (Sigma.snd (internalBlowupTower K b s c))
 local notation "p" => toBase T
 local notation "base" => Φ.finiteFanSchemeToSpec K
-local notation "a" ρ:arg => (Ray.boundaryComponentι K ρ hΦ ≫ j)
+local notation "a" ρ:arg => (Ray.rayDivisorToBoundary K ρ ≫ j)
 local notation "Chars" => (Multiplicative (N →+ ℤ) →* Kˣ)
 local notation "m" k:arg => LinearMap.toAddMonoidHom (b.detDualEquiv (Ray.primitiveGenerator (s k)))
 
@@ -63,8 +63,8 @@ trivially on its Picard group and preserve the ideal of each strict ray divisor.
 def internalBlowupPicardBoundaryAut : Subgroup (Aut Y) where
   carrier := {g | g.asIso.hom ≫ p ≫ base = p ≫ base ∧
     (∀ L, pullback g.asIso.hom L = L) ∧
-    ∀ ρ, (strictTransform (Φ.rayDivisorIdeal K hΦ ρ) T).comap g.asIso.hom =
-      strictTransform (Φ.rayDivisorIdeal K hΦ ρ) T}
+    ∀ ρ, (strictTransform (Φ.rayIdealSheaf K ρ) T).comap g.asIso.hom =
+      strictTransform (Φ.rayIdealSheaf K ρ) T}
   one_mem' := by simp [pullback_id]
   mul_mem' := by
     rintro g₁ g₂ ⟨h₁, hPic₁, hD₁⟩ ⟨h₂, hPic₂, hD₂⟩
@@ -82,38 +82,40 @@ def internalBlowupPicardBoundaryAut : Subgroup (Aut Y) where
     · simpa only [Aut.inv_asIso, Iso.symm_hom, ← comap_comp, Iso.inv_hom_id, comap_id] using
         (congrArg (fun I ↦ I.comap g.asIso.inv) (hD ρ)).symm
 
+omit [Nonempty Φ.cones] in
 /-- Membership in the subgroup is tested by the structure morphism, Picard pullback, and
 the strict-transform ideal sheaves. -/
 @[simp]
 theorem mem_internalBlowupPicardBoundaryAut (g : Aut Y) :
-    g ∈ internalBlowupPicardBoundaryAut K b s c hΦ ↔
+    g ∈ internalBlowupPicardBoundaryAut K b s c ↔
       g.asIso.hom ≫ p ≫ base = p ≫ base ∧ (∀ L, pullback g.asIso.hom L = L) ∧
-        ∀ ρ, (strictTransform (Φ.rayDivisorIdeal K hΦ ρ) T).comap g.asIso.hom =
-          strictTransform (Φ.rayDivisorIdeal K hΦ ρ) T := (Iff.rfl)
+        ∀ ρ, (strictTransform (Φ.rayIdealSheaf K ρ) T).comap g.asIso.hom =
+          strictTransform (Φ.rayIdealSheaf K ρ) T := (Iff.rfl)
 
+include hΦ in
 variable [PerfectField K] in
 /-- Membership in the boundary-fixing subgroup can be tested at the generic points
 of the prime curves in the boundary. -/
 theorem mem_internalBlowupPicardBoundaryAut_iff_fixes_boundary_primes (g : Aut Y) :
-    g ∈ internalBlowupPicardBoundaryAut K b s c hΦ ↔
+    g ∈ internalBlowupPicardBoundaryAut K b s c ↔
       g.asIso.hom ≫ p ≫ base = p ≫ base ∧ (∀ L, pullback g.asIso.hom L = L) ∧
       ∀ y : CodimensionOnePoint Y, y.val ∈ (j).ker.support → g.asIso.hom y.val = y.val := by
-  let I (ρ : Φ.Ray) := strictTransform (Φ.rayDivisorIdeal K hΦ ρ) T
+  let I (ρ : Φ.Ray) := strictTransform (Φ.rayIdealSheaf K ρ) T
   let f := g.asIso.hom
   have : IsNoetherian Y := (T).isNoetherian
   have hN : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
   have : SmoothOfRelativeDimension 2 base :=
-    hN ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ
+    hN ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K
   have hCartier (ρ : Φ.Ray) : (I ρ).IsEffectiveCartier :=
     (isClosedPointTower_internalBlowupTower K b s c).isEffectiveCartier_strictTransform base
-      (Φ.isEffectiveCartier_rayDivisorIdeal K hΦ ρ)
+      (Φ.isEffectiveCartier_rayIdealSheaf K hΦ ρ)
   have hcover : ((j).ker.support : Set (Y : Scheme)) = ⋃ ρ, ((I ρ).support : Set (Y : Scheme)) :=
-    support_ker_internalBlowupTower_boundaryι K b s c hΦ
+    support_ker_internalBlowupTower_boundaryι K b s c
   let (ρ : Φ.Ray) : IsIntegral (I ρ).subscheme := by
     dsimp only [I]
     rw [internalBlowupTower_eq_alongBoundary]
-    exact isIntegral_strictTransform_rayBoundaryIdeal K hΦ _ ρ
-      (fun k ↦ (s k).isEffectiveCartier_comap_internalCenter K b (c k) hΦ ρ)
+    exact isIntegral_strictTransform_rayBoundaryIdeal K _ ρ
+      (fun k ↦ (s k).isEffectiveCartier_comap_internalCenter K b (c k) ρ)
   rw [mem_internalBlowupPicardBoundaryAut]
   refine and_congr_right fun _ ↦ and_congr_right fun _ ↦ ?_
   constructor
@@ -137,37 +139,39 @@ theorem mem_internalBlowupPicardBoundaryAut_iff_fixes_boundary_primes (g : Aut Y
     rw [← SetLike.mem_coe, hcover]
     exact Set.mem_iUnion.mpr ⟨ρ, hy⟩
 
-private theorem map_ker_boundaryComponentι_toBase (ρ : Φ.Ray) :
-    (a ρ).ker.map p = Φ.rayDivisorIdeal K hΦ ρ := by
-  rw [map_ker, Category.assoc, WithBoundary.boundaryι_toBase, Ray.boundaryComponentι_subschemeι,
+omit [Nonempty Φ.cones] in
+private theorem map_ker_rayDivisorToBoundary_toBase (ρ : Φ.Ray) :
+    (a ρ).ker.map p = Φ.rayIdealSheaf K ρ := by
+  rw [map_ker, Category.assoc, WithBoundary.boundaryι_toBase, Ray.rayDivisorToBoundary_subschemeι,
     ker_subschemeι]
 
+omit [Nonempty Φ.cones] in
 private theorem comap_rayBoundaryIdeal_of_isLift {e : X ≅ X} {g : Y ≅ Y}
     (hg : IsLift e T T g) (ρ : Φ.Ray) (hD : (a ρ).ker.comap g.hom = (a ρ).ker) :
-    (Φ.rayDivisorIdeal K hΦ ρ).comap e.hom = Φ.rayDivisorIdeal K hΦ ρ := by
+    (Φ.rayIdealSheaf K ρ).comap e.hom = Φ.rayIdealSheaf K ρ := by
   have hmap : (a ρ).ker.map g.hom = (a ρ).ker := by
     calc
       _ = ((a ρ).ker.comap g.hom).map g.hom := congrArg (fun J ↦ J.map g.hom) hD.symm
       _ = _ := by rw [map_comap_of_isClosedImmersion ((a ρ).ker) g.hom,
         Scheme.Hom.ker_eq_bot_of_isIso g.hom, sup_bot_eq]
   have ht := congrArg (fun I : Scheme.IdealSheafData Y ↦ I.map p) hmap
-  rw [← map_comp, hg.hom_toBase, map_comp, map_ker_boundaryComponentι_toBase] at ht
+  rw [← map_comp, hg.hom_toBase, map_comp, map_ker_rayDivisorToBoundary_toBase] at ht
   exact (congrArg (fun I ↦ I.comap e.hom) ht.symm).trans
     (comap_map_of_isClosedImmersion_comp _ _)
 
-private theorem comap_ker_boundaryComponentι_of_translation {g : Y ≅ Y} (χ : Chars)
+private theorem comap_ker_rayDivisorToBoundary_of_translation {g : Y ≅ Y} (χ : Chars)
     (hg : j ≫ g.hom = (boundaryTranslation K χ).hom ≫ j) (ρ : Φ.Ray) :
     (a ρ).ker.comap g.hom = (a ρ).ker := by
   let d := boundaryTranslation (Φ := Φ) K χ
   let t := Φ.torusTranslationIso K χ
-  let k := ρ.boundaryComponentι K hΦ
-  let I := Φ.rayDivisorIdeal K hΦ ρ
-  let l := (Φ.toricBoundaryIdeal K inferInstance).subschemeι
-  have hk : k ≫ l = I.subschemeι := ρ.boundaryComponentι_subschemeι K hΦ
+  let k := ρ.rayDivisorToBoundary K
+  let I := Φ.rayIdealSheaf K ρ
+  let l := (Φ.boundaryIdealSheaf K).subschemeι
+  have hk : k ≫ l = I.subschemeι := ρ.rayDivisorToBoundary_subschemeι K
   have ht : I.map t.hom = I := by
     calc
       _ = (I.comap t.hom).map t.hom :=
-        congrArg (fun J ↦ J.map t.hom) (Φ.comap_rayBoundaryIdeal_torusTranslation_hom K hΦ χ ρ).symm
+        congrArg (fun J ↦ J.map t.hom) (Φ.comap_rayBoundaryIdeal_torusTranslation_hom K χ ρ).symm
       _ = _ := by rw [map_comap_of_isClosedImmersion, Scheme.Hom.ker_eq_bot_of_isIso, sup_bot_eq]
   have hmap : k.ker.map d.hom = k.ker := by
     have h : (k.ker.map d.hom).map l = k.ker.map l := by
@@ -181,8 +185,10 @@ private theorem comap_ker_boundaryComponentι_of_translation {g : Y ≅ Y} (χ :
 
 variable [PerfectField K]
 
+omit [PerfectField K] in
+include hΦ in
 private theorem existsUnique_lift_fixed_centres (χ : Chars) (hχ : ∀ k, χ (ofAdd (m k)) = 1) :
-    ∃! g : internalBlowupPicardBoundaryAut K b s c hΦ,
+    ∃! g : internalBlowupPicardBoundaryAut K b s c,
       IsLift (Φ.torusTranslationIso K χ) T T (g : Aut Y).asIso := by
   obtain ⟨g, ⟨hg, hb, hPic⟩, -⟩ := exists_unique_internal_blowup_torus_translation K b s hΦ
     χ c c (fun k ↦ by simp [hχ k])
@@ -192,16 +198,18 @@ private theorem existsUnique_lift_fixed_centres (χ : Chars) (hχ : ∀ k, χ (o
     obtain ⟨x, hx⟩ := (internalBlowupPicardMarking K b s c hΦ).surjective (Additive.ofMul L)
     simpa only [hx, toMul_ofMul] using hPic x
   refine ⟨⟨Aut.of g, ⟨hOver, hPic', fun ρ ↦
-    by simpa only [ker_boundaryComponentι_internalBlowupTower] using
-      comap_ker_boundaryComponentι_of_translation K b s c hΦ χ hb ρ⟩⟩, hg, ?_⟩
+    by simpa only [ker_rayDivisorToBoundary_internalBlowupTower] using
+      comap_ker_rayDivisorToBoundary_of_translation K b s c χ hb ρ⟩⟩, hg, ?_⟩
   intro g' hg'
   exact Subtype.ext (Aut.ext (hg'.unique hg))
 
+omit [PerfectField K] in
+include hΦ in
 /-- An ordered lift of a torus translation from an internal blowup tower to itself
 acts trivially on Picard classes and fixes each strict ray divisor. -/
 theorem mem_internalBlowupPicardBoundaryAut_of_isLift_torusTranslation
     {χ : Chars} {g : Aut Y} (hg : IsLift (Φ.torusTranslationIso K χ) T T g.asIso) :
-    g ∈ internalBlowupPicardBoundaryAut K b s c hΦ := by
+    g ∈ internalBlowupPicardBoundaryAut K b s c := by
   have hcentres := (exists_isLift_internalBlowupTower_torusTranslation_iff K b s c c χ).mp
     ⟨g.asIso, hg⟩
   have hχ (k : Fin n) : χ (ofAdd (m k)) = 1 :=
@@ -210,20 +218,21 @@ theorem mem_internalBlowupPicardBoundaryAut_of_isLift_torusTranslation
   have he : g = g'.val := Aut.ext (hg.unique hg')
   exact he.symm ▸ g'.property
 
+include hΦ in
 private theorem existsUnique_translation_of_internalBlowupAut (hc : Φ.IsComplete)
-    (g : internalBlowupPicardBoundaryAut K b s c hΦ) :
+    (g : internalBlowupPicardBoundaryAut K b s c) :
     ∃! χ : Chars, IsLift (Φ.torusTranslationIso K χ) T T (g : Aut Y).asIso ∧
       ∀ k, χ (ofAdd (m k)) = 1 := by
   let H := isClosedPointTower_internalBlowupTower K b s c
   have hN : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
   have : SmoothOfRelativeDimension 2 base :=
-    hN ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ
+    hN ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K
   obtain ⟨e, ⟨he, hePic, heOver⟩, heUnique⟩ :=
     H.existsUnique_isLift_over_of_picard_trivial base (g : Aut Y).asIso g.property.2.1 g.property.1
   have : e.hom.IsOver (Spec (.of K)) := ⟨by simpa only [Φ.finiteFanScheme_over K] using heOver⟩
-  obtain ⟨χ, rfl, hUniq⟩ := Φ.existsUnique_torusTranslation_of_comap_rayBoundaryIdeal_eq K hΦ hc e
-    (fun ρ ↦ comap_rayBoundaryIdeal_of_isLift K b s c hΦ he ρ (by
-      simpa only [ker_boundaryComponentι_internalBlowupTower] using g.property.2.2 ρ))
+  obtain ⟨χ, rfl, hUniq⟩ := Φ.existsUnique_torusTranslation_of_comap_rayBoundaryIdeal_eq K hc e
+    (fun ρ ↦ comap_rayBoundaryIdeal_of_isLift K b s c he ρ (by
+      simpa only [ker_rayDivisorToBoundary_internalBlowupTower] using g.property.2.2 ρ))
   refine ⟨χ, ⟨he, fun k ↦ ?_⟩, ?_⟩
   · have hparam :=
       (exists_isLift_internalBlowupTower_torusTranslation_iff K b s c c χ).mp ⟨_, he⟩ k
@@ -252,7 +261,7 @@ private theorem mem_translationKernel_iff (z : Multiplicative N →* Kˣ) :
     have he : z.comp (AddMonoidHom.toMultiplicative Charge) = 1 := hz
     simpa only [MonoidHom.comp_apply, AddMonoidHom.coe_toMultiplicative,
       Function.comp_apply, toAdd_ofAdd, LinearMap.toAddMonoidHom_coe, rayChargeMap_single,
-      MonoidHom.one_apply] using DFunLike.congr_fun he (ofAdd (Pi.single k 1))
+      one_apply] using DFunLike.congr_fun he (ofAdd (Pi.single k 1))
   · intro hz
     apply MonoidHom.toAdditiveRight.injective
     apply AddMonoidHom.toIntLinearMap_injective
@@ -269,12 +278,14 @@ private theorem translate_mem_iff (z : Multiplicative N →* Kˣ) :
     congrArg (fun v : N ↦ z (ofAdd v)) ((detCharacterEquiv b).symm_apply_eq.mpr (hm k).symm)
   simp only [hval]
 
+omit [PerfectField K] in
+include hΦ in
 private theorem existsUnique_lift_translation (z : Stabilizer) :
-    ∃! g : internalBlowupPicardBoundaryAut K b s c hΦ,
+    ∃! g : internalBlowupPicardBoundaryAut K b s c,
       IsLift (Φ.torusTranslationIso K (translate z.val)) T T (g : Aut Y).asIso :=
   existsUnique_lift_fixed_centres K b s c hΦ _ ((translate_mem_iff K b s _).mp z.property)
 
-private def liftTranslation : Stabilizer →* internalBlowupPicardBoundaryAut K b s c hΦ where
+private def liftTranslation : Stabilizer →* internalBlowupPicardBoundaryAut K b s c where
   toFun z := (existsUnique_lift_translation K b s c hΦ z).exists.choose
   map_one' := by
     apply (existsUnique_lift_translation K b s c hΦ 1).unique
@@ -289,9 +300,10 @@ private def liftTranslation : Stabilizer →* internalBlowupPicardBoundaryAut K 
     exact (existsUnique_lift_translation K b s c hΦ w).exists.choose_spec.trans
       (existsUnique_lift_translation K b s c hΦ z).exists.choose_spec
 
+omit [PerfectField K] in
 private theorem liftTranslation_isLift (z : Stabilizer) :
     IsLift (Φ.torusTranslationIso K (translate z.val)) T T
-      ((liftTranslation K b s c hΦ z : internalBlowupPicardBoundaryAut K b s c hΦ) : Aut Y).asIso :=
+      ((liftTranslation K b s c hΦ z : internalBlowupPicardBoundaryAut K b s c) : Aut Y).asIso :=
   (existsUnique_lift_translation K b s c hΦ z).exists.choose_spec
 
 private theorem liftTranslation_bijective (hc : Φ.IsComplete) :
@@ -328,7 +340,7 @@ isomorphic to the group of Picard-trivial automorphisms of the ordered internal 
 that fix every strict boundary divisor. The charge map may have any rank. -/
 def internalBlowupPicardBoundaryAutMulEquiv (hc : Φ.IsComplete) :
     (Multiplicative (N ⧸ (rayChargeMap s).range) →* Kˣ) ≃*
-      internalBlowupPicardBoundaryAut K b s c hΦ :=
+      internalBlowupPicardBoundaryAut K b s c :=
   (chargeQuotientCharacterEquiv K s).symm.trans
     (MulEquiv.ofBijective (liftTranslation K b s c hΦ) (liftTranslation_bijective K b s c hΦ hc))
 
@@ -341,7 +353,7 @@ theorem internalBlowupPicardBoundaryAutMulEquiv_isLift (hc : Φ.IsComplete)
         (z.comp ((Submodule.mkQ (rayChargeMap s).range).toAddMonoidHom.toMultiplicative.comp
           (b.detDualEquiv.trans (addMonoidHomLequivInt ℤ).symm).symm.toAddEquiv.toMultiplicative)))
       T T ((internalBlowupPicardBoundaryAutMulEquiv K b s c hΦ hc z :
-        internalBlowupPicardBoundaryAut K b s c hΦ) : Aut Y).asIso := by
+        internalBlowupPicardBoundaryAut K b s c) : Aut Y).asIso := by
   exact liftTranslation_isLift K b s c hΦ ((chargeQuotientCharacterEquiv K s).symm z)
 
 end TauCeti.Toric.Fan

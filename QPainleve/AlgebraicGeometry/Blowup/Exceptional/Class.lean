@@ -77,7 +77,7 @@ class of the base-changed center. -/
 theorem pullback_blowupExceptionalClass_blowupMap (I : X.IdealSheafData) (f : Y ⟶ X) :
     LineBundleClass.pullback (I.blowupMap f) I.blowupExceptionalClass =
       (I.comap f).blowupExceptionalClass := by
-  have heq := I.comap_comap_blowupMap f
+  have heq := I.comap_comap_blowupMap f I
   let h := (I.comap f).isEffectiveCartier_comap_blowupToBase
   simp only [blowupExceptionalClass_def, LineBundleClass.pullback_inv]
   rw [I.isEffectiveCartier_comap_blowupToBase.pullback_mk_toInvertibleSheaf (heq.symm ▸ h)]

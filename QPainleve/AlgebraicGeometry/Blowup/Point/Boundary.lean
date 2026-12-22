@@ -53,7 +53,7 @@ private theorem eq_of_same_exceptional_prime {I : X.IdealSheafData}
   have hiso : g.hom y ∈ g.hom.isoLocus := by
     rw [(g.hom.isoLocus_eq_top_iff).mpr inferInstance]
     exact Opens.mem_top _
-  have hheight := (g.hom.coheight_eq_of_apply_mem_isoLocus hiso).trans y.property
+  have hheight := (g.hom.coheight_apply_of_mem_isoLocus hiso).trans y.property
   exact ((hE.mem_support_iff_eq_subschemeι_genericPoint hheight).mp (hmem (hgy.trans hy))).trans
     ((hE.mem_support_iff_eq_subschemeι_genericPoint y.property).mp (hmem hy)).symm
 
@@ -102,7 +102,7 @@ theorem fixes_codimensionOne_preimage_blowup_iff {p : X} (hp : IsClosed ({p} : S
       rw [← heq, x.property] at htwo
       exact (by decide : (1 : ℕ∞) ≠ 2) htwo
     obtain ⟨y, hy⟩ := π.surjective x
-    have hcodim := (π.coheight_eq_of_apply_mem_isoLocus (hy ▸ hiso hne)).symm
+    have hcodim := (π.coheight_apply_of_mem_isoLocus (hy ▸ hiso hne)).symm
     let z : CodimensionOnePoint I.blowup := ⟨y, hcodim.trans (hy ▸ x.property)⟩
     exact (congrArg e.hom hy).symm.trans
       ((hcomm y).symm.trans ((congrArg π (h z (hy ▸ hx))).trans hy))
@@ -116,7 +116,7 @@ theorem fixes_codimensionOne_preimage_blowup_iff {p : X} (hp : IsClosed ({p} : S
         I.isEffectiveCartier_comap_blowupToBase hsupport g y hj hcomm'
     · have hπ := hiso hj
       let x : CodimensionOnePoint X :=
-        ⟨π y, (π.coheight_eq_of_apply_mem_isoLocus hπ).trans y.property⟩
+        ⟨π y, (π.coheight_apply_of_mem_isoLocus hπ).trans y.property⟩
       have hh : π (g.hom y) = π y := (hcomm y).trans (h x hy)
       have hi : π (g.hom y) ∈ π.isoLocus := by rwa [hh]
       exact π.injOn_preimage_isoLocus hi hπ hh

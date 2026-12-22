@@ -64,7 +64,7 @@ theorem exists_isAmple_picardHom (hH : H.IsAmple) (hG : G.IsAmple)
         simpa only [c, Fin.lastCases_castSucc, Pi.smul_apply] using hneg
       refine ⟨N * M, c, Nat.mul_pos hN hM, hc, ?_, ?_⟩
       all_goals
-        rw [picardHom_snoc_apply_toMul]
+        rw [picardHom_snoc_toMul, Function.comp_def]
         simp only [c, Fin.lastCases_castSucc, Fin.lastCases_last, zpow_neg_one, pow_mul]
         rw [ofMul_pow M, ← Prod.smul_mk, map_nsmul, toMul_nsmul, pullback_pow]
       · exact hTI

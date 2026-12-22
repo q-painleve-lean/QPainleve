@@ -71,7 +71,7 @@ theorem exists_sarkisov_path_of_quadric_corner
     let : Nonempty Φ.cones := hc.nonempty_cones
     let : SmoothOfRelativeDimension 2 f[Φ] := by
       rw [Fan.finiteFanScheme_over k₀, ← rankTwo]
-      exact Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+      exact hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
     let : Y.Over S := ⟨T.toBase ≫ f[Φ]⟩
     let : SmoothOfRelativeDimension 2 (Y ↘ S) := hT.smoothOfRelativeDimension f[Φ]
     let : IsIntegral Y := hT.isIntegral f[Φ]
@@ -197,7 +197,7 @@ theorem exists_sarkisov_step_of_quadric_corner
     let : Nonempty A.fan.cones := A.isComplete.nonempty_cones
     let : SmoothOfRelativeDimension 2 fA := by
       rw [Fan.finiteFanScheme_over k₀, ← rankTwo]
-      exact A.fan.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ A.isRegular
+      exact A.isRegular.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
     let x := mark[T,hT,fA,g]
     let C := A.fan.hirzebruchPicardBasis k₀ b 0 A.isRegular r hr
     let β := C.repr x.1 1

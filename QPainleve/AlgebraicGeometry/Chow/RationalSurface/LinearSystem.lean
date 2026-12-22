@@ -73,7 +73,7 @@ private theorem three_lt_finrank_globalSections_dual
     Scheme.genus_eq_zero_iff_exists_iso_projectiveLine.mpr ⟨e, inferInstance⟩
   obtain ⟨H, hH⟩ := X.exists_isAmple_of_isProjectiveOver k
   have hdegree : 0 < B H cl(hI) := by
-    rw [← inv_mk, Chow.classIntersectionNumber_eq_intersectionNumber_subschemeι k hX.le hI hdim]
+    rw [← inv_mk, Chow.classIntersectionNumber_eq_intersectionNumber_subschemeι k hI hdim]
     exact hH.intersectionNumber_pos (k := k) I.subschemeι hdim
   have := X.subsingleton_cohomology_two_of_self_pos_of_intersection_pos k (O(hI)) hH
     (by omega) hdegree
@@ -106,11 +106,12 @@ theorem classIntersectionNumber_self_le_one_of_regular_linear_system
   have : Module.Finite k (X.presheaf.stalk x ⧸ IsLocalRing.maximalIdeal (X.presheaf.stalk x) ^ 2) :=
     Module.finite_of_finrank_pos (hdim.symm ▸ by decide)
   have hsections := hI.three_lt_finrank_globalSections_dual e hsq
-  obtain ⟨s, hs, hord⟩ := (O(hI)).exists_two_le_stalkOrder_zeroIdeal_of_finrank_lt
+  obtain ⟨s, hs, hord⟩ := (O(hI)).exists_two_le_stalkOrder_zeroIdealSheaf_of_finrank_lt
     (k := k) x (hdim.symm ▸ hsections)
-  let J := (O(hI)).zeroIdeal s
-  let hJ := (O(hI)).isEffectiveCartier_zeroIdeal hs
-  have : IsRegular J.subscheme := hregular J hJ ((O(hI)).mk_dual_toInvertibleSheaf_zeroIdeal hs)
+  let J := (O(hI)).zeroIdealSheaf s
+  let hJ := (O(hI)).isEffectiveCartier_zeroIdealSheaf hs
+  have : IsRegular J.subscheme := hregular J hJ (by
+    rw [← LineBundleClass.inv_mk, (O(hI)).mk_toInvertibleSheaf_zeroIdealSheaf hs, inv_inv])
   have hxJ : x ∈ J.support := (J.one_le_stalkOrder_iff x).mp (one_le_two.trans hord)
   obtain ⟨q, rfl⟩ := J.range_subschemeι.ge hxJ
   have horder : J.stalkOrder (J.subschemeι q) = 1 :=

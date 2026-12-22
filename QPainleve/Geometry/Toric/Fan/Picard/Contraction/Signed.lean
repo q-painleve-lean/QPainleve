@@ -23,7 +23,7 @@ relative to the reversed orientation for a reflection.
 public section
 
 open AlgebraicGeometry CategoryTheory TauCeti.AlgebraicGeometry.BlowupTower
-open QPainleve (BlowupTower canonicalBundle)
+open QPainleve (BlowupTower)
 open DihedralGroup
 open TauCeti.AlgebraicGeometry LineBundleClass Scheme.IdealSheafData
 
@@ -40,7 +40,7 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 
 local notation "SpecC" => Spec (CommRingCat.of k₀)
 local notation "g(" X ")" => (X ↘ SpecC)
-local notation "K(" X ")" => LineBundleClass.mk (canonicalBundle k₀ X 2)
+local notation "K(" X ")" => LineBundleClass.mk (Scheme.canonicalBundle k₀ X 2)
 local notation "B(" X ")" => Chow.intersectionBilinForm k₀ X
 local notation "P(" D ", " p ")" => Additive.ofMul (primeDivisorClass (boundaryPrimeEmbedding D p))
 local notation "R(" D ", " T ")" => radical (comap D (BlowupTower.toBase T))
@@ -118,8 +118,8 @@ theorem exists_transported_toric_contraction_of_signed_boundary_isometry
         PrestableFamily.atWorstNodalOfRelativeDimensionOne
       let hE := (hT.radical_comap_toBase hD nd).1
       let hG := (hU.radical_comap_toBase hF nf).1
-      let : Y.IsProjectiveOver k₀ := T.isProjectiveOver k₀
-      let : W.IsProjectiveOver k₀ := U.isProjectiveOver k₀
+      let : Y.IsProjectiveOver k₀ := T.isProjectiveOver k₀ (h := ⟨rfl⟩)
+      let : W.IsProjectiveOver k₀ := U.isProjectiveOver k₀ (h := ⟨rfl⟩)
       let : IsIntegral Y := hT.isClosedPointTower.isIntegral g(X)
       let : IsIntegral W := hU.isClosedPointTower.isIntegral g(Z)
       let : SmoothOfRelativeDimension 2 g(Y) := hT.isClosedPointTower.smoothOfRelativeDimension _

@@ -46,19 +46,19 @@ variable (K : Type u) [Field K] {N : Type u} {V : Type*}
 
 section BinomialCenters
 
-variable [Nonempty Φ.cones] {n : ℕ} (hdim : Module.finrank ℤ N = 2)
+variable {n : ℕ} (hdim : Module.finrank ℤ N = 2)
   (s : Fin n → Φ.Ray) (m : Fin n → N →+ ℤ)
   (hm : ∀ j, m j (s j).primitiveGenerator = 0) (hprim : ∀ j, Function.Surjective (m j))
   (c : Fin n → Kˣ)
   (J : Fin n →
-    {I : (Φ.toricBoundaryIdeal K inferInstance).subscheme.IdealSheafData // I.IsEffectiveCartier})
+    {I : (Φ.boundaryIdealSheaf K).subscheme.IdealSheafData // I.IsEffectiveCartier})
   (hJ : ∀ j, (J j).val = ((s j).binomialCenterOnBoundary K hdim (hm j) (hprim j) (c j)).ker)
 
 include hJ in
 /-- An ordered family of binomial centers gives a tower of reduced closed point blowups. -/
 theorem isClosedPointTower_alongBoundary_binomialCenters :
     IsClosedPointTower (Φ.finiteFanScheme K)
-      (alongBoundary (Φ.toricBoundaryIdeal K inferInstance).subschemeι J).2.toTower := by
+      (alongBoundary (Φ.boundaryIdealSheaf K).subschemeι J).2.toTower := by
   apply isClosedPointTower_alongBoundary
   intro j
   rw [hJ j]
@@ -66,9 +66,9 @@ theorem isClosedPointTower_alongBoundary_binomialCenters :
 
 end BinomialCenters
 
-variable [h₀ : Nonempty Φ.cones] (b : Module.Basis (Fin 2) ℤ N)
+variable (b : Module.Basis (Fin 2) ℤ N)
 
-local notation "boundary" => Φ.toricBoundaryIdeal K h₀
+local notation "boundary" => Φ.boundaryIdealSheaf K
 local notation "Pic(" X ")" => Additive (LineBundleClass X)
 local notation "rankTwo" => (Eq.trans (Module.finrank_eq_card_basis b) (Fintype.card_fin 2))
 
@@ -150,16 +150,20 @@ theorem smoothOfRelativeDimension_internalBlowupTower [PerfectField K] (hΦ : Φ
     SmoothOfRelativeDimension 2 ((internalBlowupTower K b s c).2.toTower.toBase ≫
       (Φ.finiteFanSchemeToSpec K)) := by
   have : SmoothOfRelativeDimension 2 (Φ.finiteFanSchemeToSpec K) :=
-    rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ
+    rankTwo ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K
   exact (isClosedPointTower_internalBlowupTower K b s c).smoothOfRelativeDimension
     (Φ.finiteFanSchemeToSpec K)
+
+section Marking
+
+variable [h₀ : Nonempty Φ.cones]
 
 /-- The projection of the ordered internal blowups of a regular toric surface
 is a modification. -/
 theorem isModification_internalBlowupTower_toBase (hΦ : Φ.IsRegular) :
     IsModification (internalBlowupTower K b s c).2.toTower.toBase := by
   have : SmoothOfRelativeDimension 2 (Φ.finiteFanSchemeToSpec K) :=
-    rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ
+    rankTwo ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K
   exact
     (isClosedPointTower_internalBlowupTower K b s c).isModification_of_smoothOfRelativeDimension_two
       (Φ.finiteFanSchemeToSpec K)
@@ -177,17 +181,17 @@ theorem isIntegral_internalBlowupTower [PerfectField K] (hΦ : Φ.IsRegular) :
 
 /-- The Picard group of the model is marked by the original toric classes and the full
 transforms of the exceptional classes, with coordinates in the given center order. -/
-def internalBlowupPicardMarking [PerfectField K] (hΦ : Φ.IsRegular) :
+def internalBlowupPicardMarking (hΦ : Φ.IsRegular) :
     (Pic((Φ.finiteFanScheme K)) × (Fin n → ℤ)) ≃ₗ[ℤ]
       Pic((internalBlowupTower K b s c).1) := by
   have : SmoothOfRelativeDimension 2 (Φ.finiteFanSchemeToSpec K) :=
-    rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ
+    rankTwo ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K
   exact (internalBlowupTower K b s c).2.toTower.picardMarking
     (isClosedPointTower_internalBlowupTower K b s c) (Φ.finiteFanSchemeToSpec K)
 
 /-- The marking pulls back the toric class and adds the indicated total exceptional classes. -/
 @[simp]
-theorem internalBlowupPicardMarking_apply [PerfectField K] (hΦ : Φ.IsRegular)
+theorem internalBlowupPicardMarking_apply (hΦ : Φ.IsRegular)
     (a : Pic((Φ.finiteFanScheme K)) × (Fin n → ℤ)) :
     internalBlowupPicardMarking K b s c hΦ a =
       (internalBlowupTower K b s c).2.toTower.picardHom a := by
@@ -197,7 +201,7 @@ open LineBundleClass in
 /-- Identifying the blowup models for opposite orientations sends the strict
 boundary identically to itself, preserves the projection to the fan, and pulls
 back every marked Picard class to the class with the same coordinates. -/
-theorem internalBlowupTower_reindex_swap_iso [PerfectField K]
+theorem internalBlowupTower_reindex_swap_iso
     {l : N →+ V} {Φ : Fan l} [h₀ : Nonempty Φ.cones]
     (b : Module.Basis (Fin 2) ℤ N) {n : ℕ} (s : Fin n → Φ.Ray) (c : Fin n → Kˣ)
     (hΦ : Φ.IsRegular) :
@@ -211,7 +215,7 @@ theorem internalBlowupTower_reindex_swap_iso [PerfectField K]
           (internalBlowupPicardMarking K b s c hΦ a).toMul := by
   dsimp only
   simp only [internalBlowupPicardMarking_apply]
-  have compare (A B : Σ Y, WithBoundary (Φ.toricBoundaryIdeal K h₀).subschemeι n Y) (h : A = B) :
+  have compare (A B : Σ Y, WithBoundary (Φ.boundaryIdealSheaf K).subschemeι n Y) (h : A = B) :
       let e := eqToIso (congrArg Sigma.fst h)
       e.hom ≫ B.2.toTower.toBase = A.2.toTower.toBase ∧
         A.2.boundaryι ≫ e.hom = B.2.boundaryι ∧
@@ -220,6 +224,8 @@ theorem internalBlowupTower_reindex_swap_iso [PerfectField K]
     subst B
     simp
   exact compare _ _ (internalBlowupTower_reindex_swap K b s c).symm
+
+end Marking
 
 open LineBundleClass in
 /-- Move the first occurrence of a binomial center to the beginning of the marked
@@ -239,7 +245,7 @@ theorem exists_iso_internalBlowupTower_move_to_front
       ∀ (a : Additive (LineBundleClass (Φ.finiteFanScheme K))) (x : Fin (n + 1) → ℤ),
         pullback e.hom (B.2.toTower.picardHom (a, x ∘ σ)).toMul =
           (A.2.toTower.picardHom (a, x)).toMul := by
-  let D := Φ.toricBoundaryIdeal K inferInstance
+  let D := Φ.boundaryIdealSheaf K
   let J (j : Fin (n + 1)) := (s j).internalCenter K b (c j)
   have hd (j : Fin (n + 1)) (hj : j < k) :
       Disjoint ((J j).val.support : Set D.subscheme) ((J k).val.support : Set D.subscheme) := by

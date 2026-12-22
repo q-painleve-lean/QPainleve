@@ -59,15 +59,17 @@ theorem isNodeAt_of_isUnit_discrim [PerfectField k] (hD : D.IsEffectiveCartier)
   have : SyntomicOfRelativeDimension 1 (D.subscheme ↘ S[k]) :=
     hD.syntomicOfRelativeDimension_subschemeι_comp (s := s)
   have : Algebra.EssFiniteType k (D.subscheme.presheaf.stalk p) :=
-    D.subscheme.essFiniteType_stalk k p
+    TauCeti.AlgebraicGeometry.essFiniteType_stalk k D.subscheme p
   let π := D.subschemeι.stalkMapAlgHom (k := k) p
   have hπ : Function.Surjective π := by
     intro b
     obtain ⟨a, ha⟩ := D.subschemeι.stalkMap_surjective p b
     exact ⟨a, (Hom.stalkMapAlgHom_apply _ _ _).trans ha⟩
-  have hker : RingHom.ker π = Ideal.span {a * x ^ 2 + b * x * y + c * y ^ 2} := by
+  have hker : RingHom.ker
+      (π : X.presheaf.stalk (D.subschemeι p) →+* D.subscheme.presheaf.stalk p) =
+        Ideal.span {a * x ^ 2 + b * x * y + c * y ^ 2} := by
     dsimp only [π]
-    rw [AlgHom.ker_coe, D.subschemeι.stalkMapAlgHom_toRingHom,
+    rw [D.subschemeι.stalkMapAlgHom_toRingHom,
       D.subschemeι.ker_stalkMap_of_isClosedImmersion,
       ker_subschemeι, hf]
   obtain ⟨basis⟩ := X.nonempty_basis_kaehlerDifferential_stalk (k := k) 2 (D.subschemeι p)

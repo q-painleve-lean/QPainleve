@@ -40,22 +40,9 @@ public theorem isNef_iff_classIntersectionNumber_nonneg [IsLocallyNoetherian X]
     LineBundleClass.IsNef k (X ↘ Spec (.of k)) a ↔
       ∀ p : CodimensionOnePoint X, 0 ≤
         classIntersectionNumber k X a (LineBundleClass.primeDivisorClass p) := by
-  constructor
-  · intro ha p
-    let I := vanishingIdeal (X := X) ⟨closure {(p : X)}, isClosed_closure⟩
-    have : I.subscheme.IsProjectiveOver k :=
-      Scheme.IsProjectiveOver.of_isClosedImmersion k I.subschemeι
-    have : I.subscheme.IsCurveOver k := Scheme.isCurveOver_iff.mpr
-      ⟨inferInstance, inferInstance, QPainleve.topologicalKrullDim_vanishingIdeal_subscheme k hX p⟩
-    rw [classIntersectionNumber_primeDivisorClass_eq_intersectionNumber k hX]
-    exact ha.intersectionNumber_nonneg I.subschemeι (comp_over _ _).symm
-      (Scheme.IsCurveOver.topologicalKrullDim_eq_one k)
-  · intro ha
-    refine (LineBundleClass.isNef_iff k _ a).mpr fun _ _ _ _ i _ hi hC ↦ ?_
-    let : i.IsOver (Spec (.of k)) := ⟨hi.symm⟩
-    rw [← classIntersectionNumber_primeDivisorClass_eq_intersectionNumber_of_isClosedImmersion
-      k hX i hC a]
-    exact ha _
+  have := isNoetherian_of_finiteType (X ↘ Spec (.of k))
+  simpa only [classIntersectionNumber_comm a] using
+    isNef_iff_classIntersectionNumber_primeDivisorClass_nonneg k hX
 
 /-- The intersection of a nef class with an effective Cartier divisor is nonnegative. -/
 public theorem classIntersectionNumber_nonneg_of_isNef_of_isEffectiveCartier
@@ -63,42 +50,11 @@ public theorem classIntersectionNumber_nonneg_of_isNef_of_isEffectiveCartier
     (ha : LineBundleClass.IsNef k (X ↘ Spec (.of k)) a)
     {I : X.IdealSheafData} (hI : I.IsEffectiveCartier) :
     0 ≤ classIntersectionNumber k X a (LineBundleClass.mk hI.toInvertibleSheaf)⁻¹ := by
-  have : IsNoetherian X := isNoetherian_of_finiteType (X ↘ Spec (.of k))
-  have : IsNormalScheme X := IsNormalScheme.of_uniqueFactorizationMonoid_stalk
-  let D := hI.toCartierDivisor
-  have hD := (Scheme.CartierDivisor.isEffective_iff_toWeilDivisor_nonneg D).mp
-    hI.isEffective_toCartierDivisor
-  have hclass := congrArg Additive.toMul
-    (Scheme.CartierDivisor.weilToLineBundleClassHom_toWeilDivisor D)
-  simp only [toMul_ofMul, D, IsEffectiveCartier.toLineBundleClass_toCartierDivisor]
-    at hclass
-  rw [← hclass, classIntersectionNumber_weilToLineBundleClassHom k hX, Finsupp.sum]
-  exact Finset.sum_nonneg fun p _ ↦ mul_nonneg (hD p)
-    ((isNef_iff_classIntersectionNumber_nonneg k hX a).mp ha p)
+  have := isNoetherian_of_finiteType (X ↘ Spec (.of k))
+  rw [classIntersectionNumber_comm]
+  exact ha.classIntersectionNumber_inv_mk_toInvertibleSheaf_nonneg hX hI
 
 variable [IsNoetherian X]
-
-/-- A prime divisor of nonnegative self-intersection on a locally factorial projective
-surface is nef. -/
-public theorem isNef_primeDivisorClass_of_self_nonneg
-    (hX : topologicalKrullDim X = 2) (p : CodimensionOnePoint X)
-    (hp : 0 ≤ classIntersectionNumber k X
-      (LineBundleClass.primeDivisorClass p) (LineBundleClass.primeDivisorClass p)) :
-    LineBundleClass.IsNef k (X ↘ Spec (.of k)) (LineBundleClass.primeDivisorClass p) := by
-  classical
-  have h : Scheme.CartierDivisor.weilToLineBundleClassHom X (Finsupp.single p 1) =
-      Additive.ofMul (LineBundleClass.primeDivisorClass p) := by
-    rw [Scheme.CartierDivisor.weilToLineBundleClassHom_single, one_smul,
-      LineBundleClass.primeDivisorClass_def]
-  have hn := (isNef_weilToLineBundleClassHom_iff k hX
-    (D := Finsupp.single p 1) (by simp)).mpr
-  rw [h, toMul_ofMul] at hn
-  apply hn
-  intro q hq
-  have he : q = p := by
-    simpa only [Finsupp.support_single _ one_ne_zero, Finset.mem_singleton] using hq
-  subst q
-  exact hp
 
 /-- A nef effective Weil divisor has square zero exactly when its class is orthogonal to
 each prime divisor in its support. -/
@@ -111,14 +67,8 @@ public theorem classIntersectionNumber_weilToLineBundleClassHom_self_eq_zero_iff
       ∀ p ∈ D.support, classIntersectionNumber k X
         (Scheme.CartierDivisor.weilToLineBundleClassHom X D).toMul
         (LineBundleClass.primeDivisorClass p) = 0 := by
-  rw [classIntersectionNumber_weilToLineBundleClassHom k hX _ D]
-  have hnonneg := (isNef_weilToLineBundleClassHom_iff k hX hD).mp hnef
-  rw [Finsupp.sum, Finset.sum_eq_zero_iff_of_nonneg]
-  · refine forall₂_congr fun p hp ↦ ?_
-    simp only [mul_eq_zero, Finsupp.mem_support_iff.mp hp, false_or]
-  · intro p hp
-    apply mul_nonneg (hD p)
-    rw [classIntersectionNumber_comm]
-    exact hnonneg p hp
+  rw [← weilToLineBundleClassHom_mem_orthogonal_boundaryLattice_iff_of_isNef k hX hD hnef,
+    mem_orthogonal_boundaryLattice_iff k hX.le]
+  simp only [classIntersectionNumber_comm (LineBundleClass.primeDivisorClass _)]
 
 end TauCeti.AlgebraicGeometry.Chow

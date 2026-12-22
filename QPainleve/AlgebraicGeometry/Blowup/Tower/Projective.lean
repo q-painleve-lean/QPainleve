@@ -6,18 +6,17 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Centres
+public import TauCeti.AlgebraicGeometry.Blowup.Tower.Projective
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 
 import QPainleve.AlgebraicGeometry.Blowup.Point.Projective
-import QPainleve.AlgebraicGeometry.Blowup.Projective.Global
 
 /-!
 # Projectivity along blowup towers
 
-A finite tower of blowups over a projective scheme is projective over the
-same Noetherian coefficient ring. For a smooth integral surface over a
-perfect field, projectivity also descends through a tower of
-closed point blowups by `Scheme.IsProjectiveOver.of_pointBlowup`.
+Tau Ceti's `BlowupTower.isProjectiveOver` lifts projectivity to the top of a blowup tower.
+For a smooth integral surface over a perfect field, projectivity also descends through a
+tower of closed point blowups by `Scheme.IsProjectiveOver.of_pointBlowup`.
 -/
 
 public section
@@ -30,24 +29,6 @@ namespace TauCeti.AlgebraicGeometry.BlowupTower
 open QPainleve
 
 universe u
-
-/-- The final scheme of a finite blowup tower over a projective scheme is projective
-over the original Noetherian coefficient ring. -/
-theorem isProjectiveOver {X Y : Scheme.{u}} {n : ℕ} (T : BlowupTower X n Y)
-    (R : Type u) [CommRing R] [IsNoetherianRing R] [X.Over (Spec (.of R))] [X.IsProjectiveOver R] :
-    let : Y.Over (Spec (.of R)) := ⟨T.toBase ≫ (X ↘ Spec (.of R))⟩
-    Y.IsProjectiveOver R := by
-  induction T with
-  | nil =>
-    dsimp only
-    rw [toBase_nil, Category.id_comp]
-    exact (inferInstance : X.IsProjectiveOver R)
-  | @snoc _ Z U I ih =>
-    let : Z.Over (Spec (.of R)) := ⟨U.toBase ≫ (X ↘ Spec (.of R))⟩
-    have : Z.IsProjectiveOver R := ih
-    dsimp only
-    rw [toBase_snoc, Category.assoc]
-    exact I.isProjectiveOver_blowup_of_isNoetherianRing R
 
 /-- Projectivity descends through a tower of closed point blowups over a field
 when each surface carrying a center is smooth of dimension two and integral. -/

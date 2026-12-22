@@ -47,7 +47,6 @@ variable {Z : Scheme} [Z.Over (Spec (.of k₀))] [SmoothOfRelativeDimension 2 (Z
   {n : ℕ} {W : Scheme} {T : TauCeti.AlgebraicGeometry.BlowupTower Z n W}
 
 local notation "model[" H "]" => Fan.internalBlowupTower k₀
-  (h₀ := IsSubdivision.nonempty_cones_of_nonempty H inferInstance)
   U.basis (IsSubdivision.liftRay H ∘ U.rays) U.parameters
 
 omit [IsIntegral Z] in

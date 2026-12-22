@@ -86,8 +86,8 @@ theorem exists_split_relativeProj_of_hirzebruch_boundaryComplexity_zero (he : 0 
     let : SmoothOfRelativeDimension 2 (X ↘ S) := by
       rw [finiteFanScheme_over K]
       exact ((finrank_eq_card_basis b).trans (Fintype.card_fin 2)) ▸
-        Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ
-    LineBundleClass.mk hD.toInvertibleSheaf = LineBundleClass.mk (QPainleve.canonicalBundle K X 2) →
+        hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K
+    LineBundleClass.mk hD.toInvertibleSheaf = LineBundleClass.mk (Scheme.canonicalBundle K X 2) →
     ∃ (a d : ℤ) (g : P ≅ P) (u : X ≅ A[a,d].relativeProj),
       g.hom ≫ P ↘ S = P ↘ S ∧ u.hom ≫ π[a,d] = q ≫ g.hom ∧ D[a,d].comap u.hom = D := by
   intro hSmooth hK
@@ -127,11 +127,11 @@ theorem exists_toric_of_hirzebruch_boundaryComplexity_zero (he : 0 ≤ e)
     let : SmoothOfRelativeDimension 2 (X ↘ S) := by
       rw [finiteFanScheme_over K]
       exact ((finrank_eq_card_basis b).trans (Fintype.card_fin 2)) ▸
-        Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ
-    LineBundleClass.mk hD.toInvertibleSheaf = LineBundleClass.mk (QPainleve.canonicalBundle K X 2) →
-    ∃ (Ψ : Fan i) (_ : Ψ.IsRegular) (hΨc : Ψ.IsComplete) (f : (Ψ.finiteFanScheme K) ≅ X),
+        hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K
+    LineBundleClass.mk hD.toInvertibleSheaf = LineBundleClass.mk (Scheme.canonicalBundle K X 2) →
+    ∃ (Ψ : Fan i) (_ : Ψ.IsRegular) (_ : Ψ.IsComplete) (f : (Ψ.finiteFanScheme K) ≅ X),
       f.hom ≫ X ↘ S = (Ψ.finiteFanScheme K) ↘ S ∧
-      D.comap f.hom = Ψ.toricBoundaryIdeal K hΨc.nonempty_cones := by
+      D.comap f.hom = Ψ.boundaryIdealSheaf K := by
   intro _ hK
   obtain ⟨a, d, g, u, hg, hu, hDu⟩ :=
     exists_split_relativeProj_of_hirzebruch_boundaryComplexity_zero K b e hΦ hc r hr he hD hzero hK

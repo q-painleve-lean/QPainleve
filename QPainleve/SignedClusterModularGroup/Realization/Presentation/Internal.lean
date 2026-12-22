@@ -13,9 +13,9 @@ public import QPainleve.SignedClusterModularGroup.Realization.Tropical
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Intersection
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Projective
 import QPainleve.AlgebraicGeometry.Curves.Node.Reindex
-import QPainleve.AlgebraicGeometry.IdealSheaf.Image.Over
+import TauCeti.AlgebraicGeometry.IdealSheaf.Over
 import QPainleve.Geometry.Toric.Fan.Boundary.InternalBlowup
-import QPainleve.Geometry.Toric.Fan.Boundary.Node
+import QPainleve.Geometry.Toric.BaseChange.Boundary.Node.Basic
 import QPainleve.Geometry.Toric.Fan.Presentation.Genus
 import QPainleve.SignedClusterModularGroup.Realization.Anticanonical
 import QPainleve.SignedClusterModularGroup.Realization.Surface.Boundary
@@ -57,7 +57,7 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V] {i : N �
 local instance instNonemptyInternalModelCones : Nonempty Q.fan.cones := Q.complete.nonempty_cones
 local instance instNeZeroInternalModelBoundaryLength : NeZero Q.length := Q.neZero
 local instance instPrestableInternalModelToricBoundary :
-    PrestableFamily ((Q.fan.toricBoundaryIdeal k₀ Q.complete.nonempty_cones).subscheme ↘ S) :=
+    PrestableFamily ((Q.fan.boundaryIdealSheaf k₀).subscheme ↘ S) :=
   Q.prestable
 
 local notation "X" => (Q.fan.finiteFanScheme k₀)
@@ -67,9 +67,9 @@ local instance : (X).IsProjectiveOver k₀ :=
 local instance : SmoothOfRelativeDimension 2 (X ↘ S) :=
   (Fan.finiteFanScheme_over k₀ Q.fan).symm ▸
     ((finrank_eq_card_basis b).trans (Fintype.card_fin 2) ▸
-      Q.fan.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ Q.regular)
+      Q.regular.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀)
 
-local notation "Dtor" => Q.fan.toricBoundaryIdeal k₀ Q.complete.nonempty_cones
+local notation "Dtor" => Q.fan.boundaryIdealSheaf k₀
 local notation "Aux" => LinearMap.BilinForm.prod (Chow.intersectionBilinForm k₀ X)
   (-(dotProductBilin ℤ ℤ : LinearMap.BilinForm ℤ (Fin r → ℤ)))
 
@@ -88,7 +88,7 @@ local instance : (Y).Over S := ⟨modelStructure⟩
 
 local instance : IsIntegral Y := Fan.isIntegral_internalBlowupTower k₀ b Q.rays param[c] Q.regular
 
-local instance : (Y).IsProjectiveOver k₀ := (T).isProjectiveOver k₀
+local instance : (Y).IsProjectiveOver k₀ := (T).isProjectiveOver k₀ (h := ⟨rfl⟩)
 
 local instance : SmoothOfRelativeDimension 2 (Y ↘ S) :=
   (Fan.isClosedPointTower_internalBlowupTower k₀ b Q.rays param[c]).smoothOfRelativeDimension
@@ -197,7 +197,7 @@ theorem exists_nodal_model_of_internalBlowup
   have hN : Module.finrank ℤ N = 2 := (finrank_eq_card_basis b).trans (Fintype.card_fin 2)
   have hD : (D).IsEffectiveCartier :=
     Fan.isEffectiveCartier_internalBlowupBoundary k₀ b Q.rays Q.regular param[c]
-      (Q.fan.isEffectiveCartier_boundaryIdeal k₀ Q.regular Q.complete hN)
+      (Q.fan.isEffectiveCartier_boundaryIdealSheaf k₀ Q.regular)
   have hker : D[M] = D := MarkedSurface.ofBoundary_ker ..
   have hM : D[M].IsEffectiveCartier := hker.symm ▸ hD
   have htower : IsNodalBoundaryTower D[M] (M.surface ↘ S) (𝟙 M.surface)
@@ -216,7 +216,7 @@ theorem exists_nodal_model_of_internalBlowup
     exact ⟨hM, hmodel.hasToricPresentation.genus_blowupComponent_eq_zero hM,
       0, Y, .nil, htower, Iso.refl _, hprojection.symm⟩
   refine ⟨M, p, hmodel, inferInstanceAs (IsIso (𝟙 Y)), hnodal, hM, fun j ↦ ⟨?_, ?_⟩⟩
-  · rw [← Equiv.symm_apply_apply (Q.fan.boundaryNormalizationComponentEquiv k₀ Q.regular)
+  · rw [← Equiv.symm_apply_apply (Q.fan.boundaryNormalizationComponentEquiv k₀)
       (Q.rayOrder (j + Q.origin)), ← Q.component_eq]
     exact (p.numberedBoundaryRays_eq_iff hM j (j + Q.origin)).mpr (hgen j)
   · -- Compare the marked class with the strict ray prime on the same surface.

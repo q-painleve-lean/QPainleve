@@ -41,8 +41,8 @@ local notation "hp" => Ray.hull_primitiveGenerator_mem ρ
 local notation "Ψ" => Φ.mutationFan b hv hp hOpp
 local notation "hΦ₀" => Nonempty.intro (Ray.toCone Φ ρ)
 local notation "hΨ₀" => Nonempty.intro (Φ.mutationFanConeEquiv b hv hp hOpp (Subtype.mk _ hp))
-local notation "D₀" => Φ.toricBoundaryIdeal K hΦ₀
-local notation "D₁" => toricBoundaryIdeal K (Ψ) hΨ₀
+local notation "D₀" => Φ.boundaryIdealSheaf K
+local notation "D₁" => boundaryIdealSheaf (Ψ) K
 local notation "I₀" => Ray.mutationSourceCenterIdeal b ρ c
 local notation "I₁" => Ray.mutationTargetCenterIdeal b ρ hOpp c
 local notation "eB" => Ray.mutationBlowupIso b ρ hOpp c
@@ -95,7 +95,7 @@ theorem Ray.commonBoundary_comp_mutationBlowupIso :
 
 variable (hΦ : Φ.IsRegular) (u : Φ.Ray) (d : Kˣ)
 
-local notation "a" => Ray.mutationBoundaryIso b ρ hOpp c hΦ
+local notation "a" => Ray.mutationBoundaryIso b ρ hOpp c
 local notation "r" => Φ.mutationFanRayEquiv b hv hp hOpp
 local notation "hΨ" => Iff.mpr (Φ.isRegular_mutationFan_iff b hv hp hOpp) hΦ
 local notation "char" => LinearMap.toAddMonoidHom (b.detDualEquiv v)
@@ -147,19 +147,19 @@ private theorem binomialCenterOnBoundary_comp_mutationBoundaryIso_of_horizontal
   let : Nonempty (Ψ).cones := hΨ₀
   let p := u.binomialCenterOnBoundary K rankTwo hm₀ (ρ.surjective_detCharacter b) d
   let q := (r u).binomialCenterOnBoundary K rankTwo hm₁ (ρ.surjective_detCharacter b) d
-  have hp' : (u.boundaryComponentι K hΦ).ker ≤ p.ker := by
+  have hp' : (u.rayDivisorToBoundary K).ker ≤ p.ker := by
     dsimp only [p]
-    rw [← u.binomialCenterOnComponent_boundaryComponentι K hΦ rankTwo hm₀
+    rw [← u.binomialCenterOnComponent_rayDivisorToBoundary K rankTwo hm₀
       (ρ.surjective_detCharacter b) d]
     exact Scheme.Hom.le_ker_comp _ _
-  have hq' : ((r u).boundaryComponentι K hΨ).ker ≤ q.ker := by
+  have hq' : ((r u).rayDivisorToBoundary K).ker ≤ q.ker := by
     dsimp only [q]
-    rw [← (r u).binomialCenterOnComponent_boundaryComponentι K hΨ rankTwo hm₁
+    rw [← (r u).binomialCenterOnComponent_rayDivisorToBoundary K rankTwo hm₁
       (ρ.surjective_detCharacter b) d]
     exact Scheme.Hom.le_ker_comp _ _
-  have htransport : ((r u).boundaryComponentι K hΨ).ker ≤ (p ≫ (a).hom).ker := by
+  have htransport : ((r u).rayDivisorToBoundary K).ker ≤ (p ≫ (a).hom).ker := by
     rw [Scheme.Hom.ker_comp, le_map_iff_comap_le,
-      ρ.comap_ker_boundaryComponentι_mutationBoundaryIso b hOpp c hΦ u]
+      ρ.comap_ker_rayDivisorToBoundary_mutationBoundaryIso b hOpp c u]
     exact hp'
   obtain ⟨B, hB, hcoord⟩ := b.exists_basis_zero_eq_coord_one_eq
     ρ.isPrimitiveGenerator.isPrimitive (b.detDualEquiv_self v) (ρ.surjective_detCharacter b)
@@ -174,12 +174,12 @@ private theorem binomialCenterOnBoundary_comp_mutationBoundaryIso_of_horizontal
   apply (cancel_mono (D₁).subschemeι).mp
   rw [Category.assoc]
   refine (r u).eq_of_characterRuling_eq_of_le_ker K
-    (Φ.mutationDetCharacter_nonneg_or_nonpos b hv hp hOpp) B hcoord hpos hneg hΨ j
+    (Φ.mutationDetCharacter_nonneg_or_nonpos b hv hp hOpp) B hcoord hpos hneg j
     (by simpa only [hB] using hu') ?_ ?_
     (projectiveLineTorusPoint K ((-1 : Kˣ) * d⁻¹)) ?_ ?_
-  · simpa only [map_ker, Ray.boundaryComponentι_subschemeι, ker_subschemeι, Category.assoc]
+  · simpa only [map_ker, Ray.rayDivisorToBoundary_subschemeι, ker_subschemeι, Category.assoc]
       using map_mono (D₁).subschemeι htransport
-  · simpa only [map_ker, Ray.boundaryComponentι_subschemeι, ker_subschemeι]
+  · simpa only [map_ker, Ray.rayDivisorToBoundary_subschemeι, ker_subschemeι]
       using map_mono (D₁).subschemeι hq'
   · rw [Category.assoc, Category.assoc (a).hom, mutationBoundaryIso_comp_ruling,
       ← Category.assoc, Ray.binomialCenterOnBoundary_comp_subschemeι,
@@ -199,7 +199,7 @@ theorem Ray.binomialCenterOnBoundary_comp_mutationBoundaryIso :
       rw [← b.detDualEquiv_apply, hpos, b.detDualEquiv_self]
     have hpos' : (r u).primitiveGenerator = v := by
       rw [mutationFanRayEquiv_primitiveGenerator, hd, max_self, zero_smul, add_zero, hpos]
-    have he := binomialCenterOnBoundary_comp_mutationBoundaryIso_of_horizontal K b ρ hOpp c hΦ u d
+    have he := binomialCenterOnBoundary_comp_mutationBoundaryIso_of_horizontal K b ρ hOpp c u d
       0 (by simpa using hpos')
       (by rw [hpos]; exact b.detDualEquiv_self v)
       (by rw [hpos']; exact b.detDualEquiv_self v)
@@ -216,7 +216,7 @@ theorem Ray.binomialCenterOnBoundary_comp_mutationBoundaryIso :
       rw [hneg, map_neg, LinearMap.toAddMonoidHom_coe, b.detDualEquiv_self, neg_zero]
     have hm₁ : char (r u).primitiveGenerator = 0 := by
       rw [hneg', map_neg, LinearMap.toAddMonoidHom_coe, b.detDualEquiv_self, neg_zero]
-    have he := binomialCenterOnBoundary_comp_mutationBoundaryIso_of_horizontal K b ρ hOpp c hΦ u d⁻¹
+    have he := binomialCenterOnBoundary_comp_mutationBoundaryIso_of_horizontal K b ρ hOpp c u d⁻¹
       1 (by simpa using hneg') hm₀ hm₁
     dsimp only at he
     rw [← u.binomialCenterOnBoundary_neg_inv K rankTwo hm₀ (ρ.surjective_detCharacter b) d⁻¹,
@@ -225,18 +225,18 @@ theorem Ray.binomialCenterOnBoundary_comp_mutationBoundaryIso :
     simp only [hd, max_self, zpow_zero, mul_one]
     simp only [inv_inv] at he
     convert he using 2 <;> congr 1 <;> ext x <;> simp [hneg, hneg']
-  exact binomialCenterOnBoundary_comp_mutationBoundaryIso_of_avoids_pivot K b ρ hOpp c hΦ u d
+  exact binomialCenterOnBoundary_comp_mutationBoundaryIso_of_avoids_pivot K b ρ hOpp c u d
     (fun h ↦ (hpos h).elim) (fun h ↦ (hneg h).elim)
 
 /-- The ideal of each transported binomial center pulls back to the original
 center ideal on the entire strict boundary. -/
 theorem Ray.mutationBoundaryIso_transports_internal_centers :
-    (((r u).internalCenter (h₀ := hΨ₀) K b δ).val).comap (a).hom =
-      (u.internalCenter (h₀ := hΦ₀) K b d).val := by
+    (((r u).internalCenter K b δ).val).comap (a).hom =
+      (u.internalCenter K b d).val := by
   let : Nonempty Φ.cones := hΦ₀
   let : Nonempty (Ψ).cones := hΨ₀
   rw [Ray.internalCenter_val, Ray.internalCenter_val,
-    ← ρ.binomialCenterOnBoundary_comp_mutationBoundaryIso K b hOpp c hΦ u d,
+    ← ρ.binomialCenterOnBoundary_comp_mutationBoundaryIso K b hOpp c u d,
     Scheme.Hom.comap_ker_comp_of_isClosedImmersion]
 
 end TauCeti.Toric.Fan

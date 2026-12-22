@@ -13,7 +13,7 @@ public import TauCeti.AlgebraicGeometry.LineBundle.ProjectiveLine.Basic
 import Mathlib.AlgebraicGeometry.AlgClosed.Basic
 import QPainleve.AlgebraicGeometry.CartierDivisor.Support
 import QPainleve.AlgebraicGeometry.Chow.EffectiveClass
-import QPainleve.AlgebraicGeometry.Cohomology.Projective
+import TauCeti.AlgebraicGeometry.Cohomology.ProjectiveSpace.Finite
 import TauCeti.AlgebraicGeometry.Curves.Basic
 import TauCeti.AlgebraicGeometry.Curves.Morphism
 import TauCeti.AlgebraicGeometry.Morphisms.Finite.Flat.Degree
@@ -23,7 +23,7 @@ import QPainleve.AlgebraicGeometry.LineBundle.Ample
 import QPainleve.AlgebraicGeometry.WeilDivisor.Basic
 import QPainleve.Geometry.Toric.Fan.Picard.FiberDegree
 import QPainleve.Geometry.Toric.Fan.Picard.Ruling
-import TauCeti.AlgebraicGeometry.Curves.Degree.Pullback
+import TauCeti.AlgebraicGeometry.Curves.Degree.Pullback.Basic
 import TauCeti.AlgebraicGeometry.RationalPoint.IdealSheaf
 
 /-!
@@ -54,7 +54,7 @@ local notation "S" => Spec (CommRingCat.of K)
 local notation "C" => Φ.hirzebruchPicardBasis K b e hΦ r hr
 local notation "P" p:arg =>
   Additive.ofMul
-    (@primeDivisorClass X _ _ (Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := K) hΦ) p)
+    (@primeDivisorClass X _ _ (hΦ.uniqueFactorizationMonoid_stalk K) p)
 variable [((Φ.finiteFanScheme K)).IsProjectiveOver K]
   [SmoothOfRelativeDimension 2 ((Φ.finiteFanScheme K) ↘ Spec (CommRingCat.of K))]
 
@@ -71,11 +71,11 @@ omit [IsAlgClosed K] in
 degree-one line class, is the section coefficient of the curve. -/
 theorem eulerDegree_hirzebruch_ruling_prime (p : CodimensionOnePoint X) :
     eulerDegree K (pullback g[p] H) = (C).repr (P p) 1 := by
-  let := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := K) hΦ
+  let := hΦ.uniqueFactorizationMonoid_stalk K
   have hdim := topologicalKrullDim_eq_of_smoothOfRelativeDimension (X ↘ S) (n := 2)
   rw [← intersectionNumber_def, ← intersectionNumber_pullback,
     ← Φ.hirzebruchPicardBasis_zero_eq_pullback_characterRuling K b e hΦ r hr,
-    ← Chow.classIntersectionNumber_primeDivisorClass_eq_intersectionNumber K hdim,
+    ← Chow.classIntersectionNumber_primeDivisorClass_right K hdim.le,
     Chow.classIntersectionNumber_comm, ← toMul_ofMul (primeDivisorClass p),
     ← Chow.intersectionBilinForm_apply]
   exact (Φ.hirzebruchPicardBasis_intersection_repr K b e hΦ r hr hc (P p)).1
@@ -129,7 +129,7 @@ theorem hirzebruch_ruling_prime_degree_of_isDominant
     Scheme.IsCurveOver.valuationRing_stalk K _
   have : IsFinite g[p] := g[p].isFinite_of_isDominant_of_isCurveOver (k := K)
   have : Flat g[p] := g[p].flat_of_isDominant_of_valuationRing
-  have (j : ℕ) := Scheme.Modules.moduleFinite_cohomology_of_isProjectiveOver K
+  have (j : ℕ) := Scheme.Modules.finite_cohomology_of_isProjectiveOver K
     (InvertibleSheaf.trivial Y).obj j
   refine ⟨inferInstance, inferInstance, fun y ↦ ?_⟩
   rw [eulerDegree_pullback_of_isDominant K g[p],
@@ -178,10 +178,10 @@ omit [IsAlgClosed K] in
 private theorem primeClass_eq_fiber_of_le (p : CodimensionOnePoint X)
     (hp : (C).repr (P p) 1 = 0) (W : SchemeWeilDivisor X)
     (hle : Finsupp.single p 1 ≤ W)
-    (hW : let := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := K) hΦ
+    (hW : let := hΦ.uniqueFactorizationMonoid_stalk K
       Scheme.CartierDivisor.weilToLineBundleClassHom X W = C 0) :
     P p = C 0 := by
-  let := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := K) hΦ
+  let := hΦ.uniqueFactorizationMonoid_stalk K
   let cl := Scheme.CartierDivisor.weilToLineBundleClassHom X
   let a := (C).repr (P p) 0
   have hrepr : P p = a • C 0 := by
@@ -218,7 +218,7 @@ theorem hirzebruch_ruling_fiber_of_degree_zero
     {y : Spec (CommRingCat.of K) ⟶ projectiveLine K}
     (hy : y ≫ (projectiveLine K ↘ S) = 𝟙 S) (hz : (p : X) ∈ (y.ker.comap q).support) :
     P p = C 0 ∧ I[p] = y.ker.comap q := by
-  let := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := K) hΦ
+  let := hΦ.uniqueFactorizationMonoid_stalk K
   have hdim := topologicalKrullDim_eq_of_smoothOfRelativeDimension (X ↘ S) (n := 2)
   have hm := hirzebruch_ruling_character_ne_zero b
   let hI := Φ.isEffectiveCartier_characterRuling_fiber K m

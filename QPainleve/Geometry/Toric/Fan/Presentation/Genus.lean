@@ -50,7 +50,7 @@ theorem HasToricPresentation.genus_blowupComponent_eq_zero
     (D.subscheme.blowupComponent v).toScheme.genus K = 0 := by
   obtain ⟨m, ⟨Φ, hΦ, hc, rays, c, n, Y, T, hT, e, he, hB⟩⟩ := (hasToricPresentation_iff ..).mp h
   let := hc.nonempty_cones
-  let B := Φ.toricBoundaryIdeal K hc.nonempty_cones
+  let B := Φ.boundaryIdealSheaf K
   let A := Fan.internalBlowupTower K b rays c
   let R := (D.comap T.toBase).radical
   let : Y.Over S := ⟨T.toBase ≫ X ↘ S⟩

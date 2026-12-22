@@ -10,7 +10,7 @@ public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Scalin
 
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.GlobalSections
 import TauCeti.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
-import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.CoordinateMap
+import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.Coordinate.Map
 
 /-!
 # Polynomial comparison for the projective line

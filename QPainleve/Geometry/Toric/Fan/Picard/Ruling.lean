@@ -29,7 +29,6 @@ public noncomputable section
 
 open AlgebraicGeometry CategoryTheory Multiplicative
 open TauCeti.AlgebraicGeometry
-open TauCeti.AlgebraicGeometry.Scheme (ord_functionFieldMap)
 open TauCeti.AlgebraicGeometry.Scheme.CartierDivisor
 
 namespace TauCeti.Toric.Fan
@@ -118,17 +117,18 @@ private theorem coeff_toWeilDivisor_coordinateFiber_of_nonneg_chart
       Φ.comap_ker_characterRuling_polynomialPoint K m h σ k hσ 0
   have : IsLocallyNoetherian (affineChart K Φ.lattice σ) := isLocallyNoetherian_of_isOpenImmersion j
   rw [D[k].coeff_toWeilDivisor_eq_ord_of_comap_eq_span_singleton j y b hlocal,
-    CodimensionOnePoint.coe_mapOfIsOpenImmersion, ← ord_functionFieldMap j,
-    Φ.functionFieldMap_affineChartι_character K σ a]
+    CodimensionOnePoint.coe_mapOfIsOpenImmersion,
+    ← Scheme.Hom.ord_functionFieldMap_of_isIso_stalkMap j,
+    Φ.functionFieldMap_affineChartι_functionFieldCharacter K σ a]
   rfl
 
-private theorem coeff_toWeilDivisor_coordinateFiber_ray (hΦ : Φ.IsRegular) (ρ : Φ.Ray) :
-    WeilDivisor.coeff D[k].toCartierDivisor.toWeilDivisor (Φ.rayBoundaryChartPoint (R := K) hΦ ρ) =
+private theorem coeff_toWeilDivisor_coordinateFiber_ray (ρ : Φ.Ray) :
+    WeilDivisor.coeff D[k].toCartierDivisor.toWeilDivisor (Φ.rayGenericPoint K ρ) =
       max (m[k] ρ.primitiveGenerator) 0 := by
-  have hx := (Φ.rayBoundaryChartPoint_mem_range_affineChartι_iff (R := K) hΦ ρ ρ.toCone).2 le_rfl
+  have hx := (Fan.rayGenericPoint_mem_range_affineChartι_iff K ρ ρ.toCone).2 le_rfl
   rcases nonneg_or_nonpos_coordinateCharacter Φ m h k ρ.toCone with hpos | hneg
   · rw [coeff_toWeilDivisor_coordinateFiber_of_nonneg_chart K Φ m h hm k ρ.toCone
-      ((mem_dualSemigroup Φ.lattice _).2 hpos) _ hx, Φ.ord_rayBoundaryChartPoint_character K hΦ]
+      ((mem_dualSemigroup Φ.lattice _).2 hpos) _ hx, Φ.ord_functionFieldCharacter_rayGenericPoint K]
     refine (max_eq_left ?_).symm
     exact_mod_cast (Φ.lattice.realCharacter_apply m[k] _ ▸ hpos _ ρ.primitiveGenerator_mem)
   · have hmem : m[k.rev] ∈
@@ -137,7 +137,7 @@ private theorem coeff_toWeilDivisor_coordinateFiber_ray (hΦ : Φ.IsRegular) (ρ
       intro x hx
       rw [coordinateCharacter_rev m k]
       simpa using hneg x hx
-    have ht : f (Φ.rayBoundaryChartPoint (R := K) hΦ ρ).val ∈
+    have ht : f (Φ.rayGenericPoint K ρ).val ∈
         Set.range (projectiveLine.polynomialChartι K k.rev) := by
       obtain ⟨y, hy⟩ := hx
       rw [← hy, ← Scheme.Hom.comp_apply, Φ.affineToricChartι_comp_characterRuling K m h
@@ -151,26 +151,24 @@ private theorem coeff_toWeilDivisor_coordinateFiber_ray (hΦ : Φ.IsRegular) (ρ
 /-- At the origin of either polynomial chart of the base, the fiber has
 multiplicities given by the positive part of the corresponding signed character
 on the primitive ray generators. -/
-theorem toWeilDivisor_characterRuling_coordinateFiber (hΦ : Φ.IsRegular) :
+theorem toWeilDivisor_characterRuling_coordinateFiber :
     D[k].toCartierDivisor.toWeilDivisor =
-      Φ.rayChartDivisorToWeilDivisor K hΦ (fun ρ ↦ max (m[k] ρ.primitiveGenerator) 0) := by
+      Φ.rayChartDivisorToWeilDivisor K (fun ρ ↦ max (m[k] ρ.primitiveGenerator) 0) := by
   apply WeilDivisor.ext
   intro x
-  by_cases hx : x ∈ Set.range (Φ.rayBoundaryChartPoint (R := K) hΦ)
+  by_cases hx : x ∈ Set.range (Φ.rayGenericPoint K)
   · obtain ⟨ρ, rfl⟩ := hx
     rw [Φ.coeff_rayChartDivisorToWeilDivisor K,
       coeff_toWeilDivisor_coordinateFiber_ray K Φ m h hm k]
-  · rw [Φ.coeff_rayChartDivisorToWeilDivisor_of_notMem_range K hΦ _ hx]
+  · rw [Φ.coeff_rayChartDivisorToWeilDivisor_of_notMem_range K _ hx]
     let σ : Φ.cones :=
       ⟨⊥, Φ.bot_mem (Nonempty.some (inferInstance : Nonempty Φ.cones)).property⟩
     have hx' : x.val ∈ Set.range (Φ.affineChartι K σ) := by
       by_contra hnot
-      exact hx (by rwa [Φ.range_rayBoundaryChartPoint (R := K) hΦ σ.property])
+      exact hx (by rwa [Fan.range_rayGenericPoint K σ.property])
     have hσ : m[k] ∈ dualSemigroup Φ.lattice σ.val := by simp [σ]
-    have hzero : (x.val : Φ.finiteFanScheme K) ∈ Set.range (Φ.zeroConeChartι K) := by
-      rwa [Φ.zeroConeChartι_def K σ.property]
     rw [coeff_toWeilDivisor_coordinateFiber_of_nonneg_chart K Φ m h hm k σ hσ x hx',
-      Φ.ord_functionFieldCharacter_eq_zero_of_mem_range_zeroChart K m[k] hzero]
+      Φ.ord_functionFieldCharacter K σ.property m[k] hx']
 
 end CoordinateFiber
 
@@ -203,8 +201,8 @@ theorem toLineBundleClass_characterRuling_fiber (hΦ : Φ.IsRegular) :
   have hc := congrArg (LineBundleClass.pullback f) heq
   rw [h₁.pullback_mk_toInvertibleSheaf (Φ.isEffectiveCartier_characterRuling_fiber K m h hm p hp),
     h₀.pullback_mk_toInvertibleSheaf (D₀)] at hc
-  have := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := K) hΦ
-  have hzero := Φ.toWeilDivisor_characterRuling_coordinateFiber K m h hm 0 hΦ
+  have := hΦ.uniqueFactorizationMonoid_stalk K
+  have hzero := Φ.toWeilDivisor_characterRuling_coordinateFiber K m h hm 0
   simp only [ite_true] at hzero
   rw [Φ.rayChartDivisorToPicard_def K, ← hzero, weilToLineBundleClassHom_toWeilDivisor]
   rw [Scheme.IdealSheafData.IsEffectiveCartier.toLineBundleClass_toCartierDivisor,

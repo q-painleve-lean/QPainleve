@@ -43,7 +43,7 @@ variable (k : Type u) [Field k] [IsAlgClosed k]
 
 local notation "S" => Spec (CommRingCat.of k)
 local notation "P" => Proj (homogeneousSubmodule k (Fin 3 → k))
-local notation "ω[" Y "]" => canonicalBundle k Y 2
+local notation "ω[" Y "]" => Scheme.canonicalBundle k Y 2
 
 /-- The space of global sections of any positive tensor power of the canonical bundle
 of a smooth projective rational surface over an algebraically closed field vanishes. -/

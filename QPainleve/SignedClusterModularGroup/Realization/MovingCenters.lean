@@ -10,7 +10,7 @@ public import QPainleve.SignedClusterModularGroup.Realization.Presentation
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Numbering
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Canonical
 import QPainleve.AlgebraicGeometry.Curves.Node.Reindex
-import QPainleve.AlgebraicGeometry.IdealSheaf.Image.Over
+import TauCeti.AlgebraicGeometry.IdealSheaf.Over
 import QPainleve.AlgebraicGeometry.IdealSheaf.VanishingIdeal
 import QPainleve.Geometry.Toric.Fan.Boundary.Canonical
 import QPainleve.Geometry.Toric.Fan.Logarithmic.InternalBlowup
@@ -60,11 +60,10 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 local instance instNonemptyMovingCentersCones : Nonempty Q.fan.cones := Q.complete.nonempty_cones
 local instance instNeZeroMovingCentersLength : NeZero Q.length := Q.neZero
 local instance instPrestableMovingCentersBoundary :
-    PrestableFamily ((Q.fan.toricBoundaryIdeal k₀ Q.complete.nonempty_cones).subscheme ↘ SpecC) :=
+    PrestableFamily ((Q.fan.boundaryIdealSheaf k₀).subscheme ↘ SpecC) :=
   Q.prestable
 
-local notation "ToricBoundary" => subscheme (Fan.toricBoundaryIdeal k₀ Q.fan
-  Q.complete.nonempty_cones)
+local notation "ToricBoundary" => subscheme (Fan.boundaryIdealSheaf Q.fan k₀)
 local notation "A[" c "]" => Fan.internalBlowupTower k₀ b Q.rays centers[k₀,c]
 local notation "R[" c "]" => Scheme.Hom.ker (WithBoundary.boundaryι (Sigma.snd (A[c])))
 
@@ -173,7 +172,7 @@ private theorem exists_nodal_model_of_numbered_contraction
   have hker : D[P] = E := ker_subschemeι E
   have hvOver : v.IsOver SpecC := ⟨by
     rw [E.over_eq_subschemeι_comp, reassoc_of% hv, he, WithBoundary.boundaryι_toBase_assoc,
-      (Fan.toricBoundaryIdeal k₀ Q.fan Q.complete.nonempty_cones).over_eq_subschemeι_comp,
+      (Fan.boundaryIdealSheaf Q.fan k₀).over_eq_subschemeι_comp,
       Fan.finiteFanScheme_over k₀]⟩
   let q : ContractedToricFiber b Q.rays Q.regular Q.cycle Q.origin Q.inclusion χ[k₀,d] P :=
     { projection := proj
@@ -211,7 +210,7 @@ private theorem exists_descended_numbering [PrestableFamily (E.subscheme ↘ Spe
   let hrank := (Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)
   let : SmoothOfRelativeDimension 2 ((Q.fan.finiteFanScheme k₀) ↘ SpecC) :=
     (Fan.finiteFanScheme_over k₀ Q.fan).symm ▸
-      (hrank ▸ Q.fan.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ Q.regular)
+      (hrank ▸ Q.regular.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀)
   let : SmoothOfRelativeDimension 2 ((Z) ↘ SpecC) :=
     (Fan.isClosedPointTower_internalBlowupTower k₀ b Q.rays
       centers[k₀,d]).smoothOfRelativeDimension _
@@ -220,7 +219,7 @@ private theorem exists_descended_numbering [PrestableFamily (E.subscheme ↘ Spe
   let : (ιd).IsOver SpecC := ⟨by
     change ιd ≫ πd ≫ ((Q.fan.finiteFanScheme k₀) ↘ SpecC) = ToricBoundary ↘ SpecC
     rw [WithBoundary.boundaryι_toBase_assoc,
-      (Fan.toricBoundaryIdeal k₀ Q.fan Q.complete.nonempty_cones).over_eq_subschemeι_comp]⟩
+      (Fan.boundaryIdealSheaf Q.fan k₀).over_eq_subschemeι_comp]⟩
   let isoB : ToricBoundary ≅ R[d].subscheme := asIso (ιd).toImage
   have hBcomp : isoB.hom ≫ R[d].subschemeι = ιd := (ιd).toImage_imageι
   let hB : isoB.hom.IsOver SpecC := inferInstanceAs ((ιd).toImage.IsOver SpecC)
@@ -237,7 +236,7 @@ private theorem exists_descended_numbering [PrestableFamily (E.subscheme ↘ Spe
     rw [← radical_comap_of_isOpenImmersion (E.comap U.toBase) e.hom, ← comap_comp, hrad]
   let : IsNoetherian X := isNoetherian_of_finiteType (X ↘ SpecC)
   let hF : R[d].IsEffectiveCartier := hR ▸ (hU.radical_comap_toBase hCart hN).1.comap e.hom
-  let hI := Q.fan.isEffectiveCartier_boundaryIdeal k₀ Q.regular Q.complete hrank
+  let hI := Q.fan.isEffectiveCartier_boundaryIdealSheaf k₀ Q.regular
   have hK := Fan.canonicalClass_internalBlowupTower k₀ b Q.rays centers[k₀,d] Q.regular hI hF
     (Q.fan.canonicalClass_boundaryIdeal k₀ Q.regular Q.complete b hI)
   let C₀ := isoB.mapNodalCycleNumbering Q.cycle

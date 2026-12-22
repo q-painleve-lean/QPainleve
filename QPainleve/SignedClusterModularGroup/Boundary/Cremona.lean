@@ -40,7 +40,7 @@ open LineBundleClass Scheme.IdealSheafData
 universe u
 
 local notation "B(" k ", " X ")" => Chow.intersectionBilinForm k X
-local notation "K(" k ", " X ")" => LineBundleClass.mk (QPainleve.canonicalBundle k X 2)
+local notation "K(" k ", " X ")" => LineBundleClass.mk (Scheme.canonicalBundle k X 2)
 local notation "I(" k ", " X ")" => Chow.classIntersectionNumber k X
 local notation "P" => primeDivisorClass
 local notation "δ(" k ", " X ")" => Additive.ofMul (K(k, X))⁻¹

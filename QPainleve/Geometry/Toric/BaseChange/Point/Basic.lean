@@ -15,6 +15,7 @@ import TauCeti.AlgebraicGeometry.IdealSheaf.Extension
 import TauCeti.AlgebraicGeometry.IdealSheaf.OfIdealTop
 import TauCeti.AlgebraicGeometry.IdealSheaf.Section
 import TauCeti.AlgebraicGeometry.RationalPoint.Basic
+import TauCeti.AlgebraicGeometry.SchemeTheoreticImage.FlatBaseChange
 
 /-!
 # Distinguished sections of toric schemes
@@ -43,8 +44,8 @@ private theorem vanishesOnFace_add_iff (m n : dualSemigroup hi σ) :
   simp only [AddSubmonoid.coe_add, map_add, LinearMap.add_apply]
   constructor
   · intro hsum
-    exact ⟨fun y hy ↦ (add_eq_zero_iff_of_nonneg (h m y hy) (h n y hy)).mp (hsum y hy) |>.1,
-      fun y hy ↦ (add_eq_zero_iff_of_nonneg (h m y hy) (h n y hy)).mp (hsum y hy) |>.2⟩
+    exact ⟨fun y hy ↦ (add_eq_zero_iff_of_nonneg_left (h m y hy) (h n y hy)).mp (hsum y hy) |>.1,
+      fun y hy ↦ (add_eq_zero_iff_of_nonneg_left (h m y hy) (h n y hy)).mp (hsum y hy) |>.2⟩
   · rintro ⟨hm, hn⟩ y hy
     simp [hm y hy, hn y hy]
 
@@ -150,8 +151,7 @@ private theorem notMem_range_faceAffineChartMap_distinguishedSection
     exact inf_eq_left.mpr fun y hy ↦ LinearMap.mem_ker.mpr (han y hy)
   have heval := facePointAlgebraHom_single Φ.lattice (⊤ : σ.Face) R ⟨m, hm⟩ 1
   simp only [hmem, ite_false] at heval
-  subst τ
-  rw [range_faceAffineChartMap R Φ.lattice hσ.fg ⟨m, hm⟩]
+  rw [range_faceAffineChartMap R Φ.lattice hσ.fg h ⟨m, hm⟩ he]
   intro hx
   have hy := (PrimeSpectrum.mem_basicOpen _ _).mp hx
   apply hy
@@ -188,7 +188,7 @@ theorem comap_ker_distinguishedSection (σ : Φ.cones) :
       ofIdealTop ((RingHom.ker
         (facePointAlgebraHom Φ.lattice (⊤ : σ.val.Face) R).toRingHom).map
         (Scheme.ΓSpecIso (.of (affineChartRing R Φ.lattice σ.val))).inv.hom) := by
-  rw [distinguishedSection_def, Scheme.Hom.ker_comp, comap_map_of_isOpenImmersion,
+  rw [distinguishedSection_def, Scheme.Hom.ker_comp, comap_map_of_flat_of_mono,
     Scheme.Hom.ker_Spec_map]
   rfl
 

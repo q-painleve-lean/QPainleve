@@ -50,7 +50,7 @@ local instance (Q : CompleteToricPresentation k₀ i b r L γ) : Nonempty Q.fan.
   Q.complete.nonempty_cones
 local instance (Q : CompleteToricPresentation k₀ i b r L γ) : NeZero Q.length := Q.neZero
 local instance (Q : CompleteToricPresentation k₀ i b r L γ) :
-    PrestableFamily ((Q.fan.toricBoundaryIdeal k₀ Q.complete.nonempty_cones).subscheme ↘ S) :=
+    PrestableFamily ((Q.fan.boundaryIdealSheaf k₀).subscheme ↘ S) :=
   Q.prestable
 
 local notation "pointChar(" c ")" => pointsEquiv k₀ _

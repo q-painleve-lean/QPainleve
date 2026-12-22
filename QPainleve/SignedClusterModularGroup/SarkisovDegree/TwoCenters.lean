@@ -14,6 +14,7 @@ import QPainleve.Geometry.Toric.Fan.Mutation.Logarithmic
 import QPainleve.Geometry.Toric.Fan.Mutation.PointTower
 import QPainleve.Geometry.Toric.Fan.Picard.Quadric
 import TauCeti.Data.Fin.Basic
+import TauCeti.Data.Fin.SuccAbove
 import QPainleve.AlgebraicGeometry.Modules.Differentials.PoleIdeal
 import QPainleve.AlgebraicGeometry.RationalMap.Composition.Basic
 
@@ -72,7 +73,7 @@ local notation "fP" => (P ↘ S)
 local notation "C" => Fan.hirzebruchPicardBasis k₀ b 0 hΦ r hr
 local notation "C'" => Fan.hirzebruchPicardBasis k₀ b 1 hΨ s hs
 local notation "rankTwo" => Eq.trans (finrank_eq_card_basis b) (Fintype.card_fin 2)
-local notation "B[" Δ "," hcΔ "]" => Fan.toricBoundaryIdeal k₀ Δ (Fan.IsComplete.nonempty_cones hcΔ)
+local notation "B[" Δ "]" => Fan.boundaryIdealSheaf Δ k₀
 local notation "center[" u "," c "]" =>
   (Fan.Ray.binomialCenter u k₀ rankTwo (b.detDualEquiv_self (Fan.Ray.primitiveGenerator u))
     (Fan.Ray.surjective_detCharacter u b) c)
@@ -180,7 +181,7 @@ private theorem quadric_mutationRuling_ne_of_lt_sum_first_base_orders
     let : Nonempty Φ.cones := hc.nonempty_cones
     let : SmoothOfRelativeDimension 2 fX := by
       rw [Fan.finiteFanScheme_over k₀]
-      exact rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+      exact rankTwo ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
     let x : Additive (LineBundleClass X) × (Fin (n + 1) → ℤ) :=
       (T.picardMarking hT fX).symm (Additive.ofMul (pullback g H))
     let α := (C).repr x.1 1
@@ -266,13 +267,13 @@ theorem exists_quadric_resolution_of_two_smooth_centers
     let : Nonempty (Ω).cones := (hcΩ).nonempty_cones
     let : SmoothOfRelativeDimension 2 fX := by
       rw [Fan.finiteFanScheme_over k₀]
-      exact rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+      exact rankTwo ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
     let : SmoothOfRelativeDimension 2 fX' := by
       rw [Fan.finiteFanScheme_over k₀]
-      exact rankTwo ▸ (Ψ).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΨ
+      exact rankTwo ▸ (hΨ).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
     let : SmoothOfRelativeDimension 2 fX'' := by
       rw [Fan.finiteFanScheme_over k₀]
-      exact rankTwo ▸ (Ω).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΩ
+      exact rankTwo ▸ (hΩ).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
     let : IsIntegral Y := hT.isIntegral fX
     let : IsModification T.toBase := hT.isModification_of_smoothOfRelativeDimension_two fX
     let x : Additive (LineBundleClass X) × (Fin (n + 2) → ℤ) :=
@@ -308,11 +309,11 @@ theorem exists_quadric_resolution_of_two_smooth_centers
            letI := hp₁
            letI := hp₂
            letI := hp₃
-           B[Φ,hc].comap T.toBase = D * ramificationIdealSheaf k₀ T.toBase →
-             B[Ψ,hcΨ].comap p₁ = D * ramificationIdealSheaf k₀ p₁ ∧
-             B[Ω,hcΩ].comap p₂ = D * ramificationIdealSheaf k₀ p₂ ∧
-             B[Ω,hcΩ].comap p₃ = D * ramificationIdealSheaf k₀ p₃ ∧
-             B[Ω,hcΩ].comap q.tower.toBase =
+           B[Φ].comap T.toBase = D * ramificationIdealSheaf k₀ T.toBase →
+             B[Ψ].comap p₁ = D * ramificationIdealSheaf k₀ p₁ ∧
+             B[Ω].comap p₂ = D * ramificationIdealSheaf k₀ p₂ ∧
+             B[Ω].comap p₃ = D * ramificationIdealSheaf k₀ p₃ ∧
+             B[Ω].comap q.tower.toBase =
                D.comap (e ≪≫ k ≪≫ q.iso).inv * hQ.ramificationIdealSheafToBase k₀) ∧
       let y := (q.tower.picardMarking hQ fX'').symm (Additive.ofMul (pullback g' H))
       let C'' := Fan.hirzebruchPicardBasis k₀ a 0 hΩ t ht
@@ -382,7 +383,7 @@ theorem exists_quadric_resolution_of_two_smooth_centers
     let : T.toBase.IsOver S := ⟨rfl⟩
     let : SmoothOfRelativeDimension 2 (Y ↘ S) := hT.smoothOfRelativeDimension fX
     let : Smooth (Y ↘ S) := SmoothOfRelativeDimension.smooth 2 _
-    obtain ⟨hp₁, hpole₁⟩ := (r 0).mutation_resolution_poleIdeal_iff k₀ b hop c hT hΦ hc p₁ D hmap
+    obtain ⟨hp₁, hpole₁⟩ := (r 0).mutation_resolution_poleIdeal_iff k₀ b hop c hT hΦ p₁ D hmap
     let : p₁.IsOver S := hp₁
     have he : e.hom ≫ U.toBase ≫ fX' = Y ↘ S :=
       (Category.assoc _ _ _).symm.trans (comp_over p₁ S)
@@ -394,15 +395,15 @@ theorem exists_quadric_resolution_of_two_smooth_centers
     have h₁ := hpole₁.mp (by simpa only [hT.ramificationIdealSheafToBase_def k₀] using hpole)
     have h₂ := hpole₂.mp h₁
     let : Smooth fX'' := hdim''.smooth
-    have hτ : B[Ω,hcΩ].comap τ[a,ht] = B[Ω,hcΩ] * ramificationIdealSheaf k₀ τ[a,ht] := by
+    have hτ : B[Ω].comap τ[a,ht] = B[Ω] * ramificationIdealSheaf k₀ τ[a,ht] := by
       rw [ramificationIdealSheaf_eq_top_of_isOpenImmersion k₀ (τ[a,ht]), mul_top]
-      exact (Fan.quadricRulingExchange a hΩ hcΩ t ht).comap_toricBoundaryIdeal_finiteFanSchemeHom
-        k₀ _ _
+      exact (Fan.quadricRulingExchange a hΩ hcΩ t ht).comap_boundaryIdealSheaf_finiteFanSchemeHom
+        k₀ (hcΩ).nonempty_cones (hcΩ).nonempty_cones
     have hram : ramificationIdealSheaf k₀ p₃ = ramificationIdealSheaf k₀ (p₂ ≫ τ[a,ht]) :=
       ramificationIdealSheaf_congr k₀ hthird
-    have h₃ : B[Ω,hcΩ].comap p₃ = D * ramificationIdealSheaf k₀ p₃ := by
+    have h₃ : B[Ω].comap p₃ = D * ramificationIdealSheaf k₀ p₃ := by
       rw [hram]
-      exact (congrArg (Scheme.IdealSheafData.comap B[Ω,hcΩ]) hthird).trans
+      exact (congrArg (Scheme.IdealSheafData.comap B[Ω]) hthird).trans
         (comap_eq_mul_ramificationIdealSheaf_comp k₀ p₂ τ[a,ht] 2 hτ h₂)
     refine ⟨h₁, h₂, h₃, ?_⟩
     -- The next block uses the pole ideal on the top of the returned point tower.

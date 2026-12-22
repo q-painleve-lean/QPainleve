@@ -14,7 +14,7 @@ public import Mathlib.LinearAlgebra.Dual.Lemmas
 import Mathlib.Algebra.Exact.Basic
 import Mathlib.Algebra.Module.Projective
 import Mathlib.GroupTheory.FiniteAbelian.Basic
-import TauCeti.Algebra.Module.Submodule.Quotient
+import TauCeti.Algebra.Module.Submodule.Quotient.Basic
 import TauCeti.GroupTheory.Torsion.Basic
 import TauCeti.LinearAlgebra.FreeModule.Int
 import TauCeti.LinearAlgebra.Quotient.Prod
@@ -86,7 +86,7 @@ private theorem map_range_dualMap_dualKerProdEquiv :
     · simp [LinearMap.dualMap_apply, LinearMap.mem_ker.mp x.property]
     · exact congrArg φ (congrArg Subtype.val (LinearMap.congr_fun hs x))
   ext ⟨φ, ψ⟩
-  simp [LinearMap.mem_range, h, eq_comm (a := (0 : Dual R f.ker))]
+  simp [h, eq_comm (a := (0 : Dual R f.ker))]
 
 /-- A section onto the image splits the cokernel of the dual map. The factors are
 the dual of the kernel and the cokernel of restriction to the image. -/

@@ -46,7 +46,7 @@ variable (k : Type u) [Field k] [IsAlgClosed k] [NeZero (2 : k)] {N V : Type u}
 
 local notation "S" => Spec (CommRingCat.of k)
 local notation "Z" => Φ.finiteFanScheme k
-local notation "C₀" => Scheme.IdealSheafData.subscheme (Φ.toricBoundaryIdeal k h₀)
+local notation "C₀" => Scheme.IdealSheafData.subscheme (Φ.boundaryIdealSheaf k)
 local notation "U" => internalBlowupTower k b s c
 local notation "J" => WithBoundary.boundaryι (Sigma.snd U)
 local notation "B" => Scheme.Hom.ker J
@@ -79,7 +79,7 @@ theorem exists_oriented_numbering_of_contracted_toric_boundary
       (C : Scheme.NodalCycleNumbering (k := k) (X := C₀) (Empty.elim : Empty → _) m)
       (A : Scheme.NodalCycleNumbering (k := k) (X := D.subscheme) (Empty.elim : Empty → _) n)
       (g : C₀ ⟶ D.subscheme),
-      Φ.rayEquivOfNodalCycleNumbering k hΦ C = v ∧
+      Φ.rayEquivOfNodalCycleNumbering k C = v ∧
       ((D.comap T.toBase).radical).comap e.hom = B ∧
       g ≫ D.subschemeι = J ≫ π ∧ g.IsOver S ∧ g.IsOrientedCycleSubdivision C A ∧
       ∀ j : Fin n, π ((prime[a j]).val) = (A.boundaryPrimeEquiv hD (ZMod.finEquiv n j)).val := by
@@ -91,10 +91,10 @@ theorem exists_oriented_numbering_of_contracted_toric_boundary
   have hdim : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
   let : SmoothOfRelativeDimension 2 (Z ↘ S) := by
     rw [Φ.finiteFanScheme_over k]
-    exact hdim ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k hΦ
+    exact hdim ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k
   let hU := isClosedPointTower_internalBlowupTower k b s c
   let : SmoothOfRelativeDimension 2 ((U).1 ↘ S) := hU.smoothOfRelativeDimension (Z ↘ S)
-  let hBase := Φ.isEffectiveCartier_boundaryIdeal k hΦ hc hdim
+  let hBase := Φ.isEffectiveCartier_boundaryIdealSheaf k hΦ
   let hB := isEffectiveCartier_internalBlowupBoundary k b s hΦ c hBase
   have hcan := canonicalClass_internalBlowupTower k b s c hΦ hBase hB
     (Φ.canonicalClass_boundaryIdeal k hΦ hc b hBase)

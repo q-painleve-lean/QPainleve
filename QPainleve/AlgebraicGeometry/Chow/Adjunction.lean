@@ -9,7 +9,8 @@ public import QPainleve.AlgebraicGeometry.Chow.SurfaceIntersection
 public import QPainleve.AlgebraicGeometry.Modules.Differentials.Canonical
 public import QPainleve.AlgebraicGeometry.IdealSheaf.EulerCharacteristic
 
-import QPainleve.AlgebraicGeometry.IdealSheaf.Image.Over
+import TauCeti.AlgebraicGeometry.IdealSheaf.Over
+import TauCeti.AlgebraicGeometry.Chow.SurfaceIntersection.Adjunction
 import TauCeti.AlgebraicGeometry.Cohomology.ClosedImmersion.Linear
 import TauCeti.AlgebraicGeometry.Geometrically.GlobalSections
 
@@ -34,7 +35,7 @@ universe u
 namespace AlgebraicGeometry.Scheme.IdealSheafData.IsEffectiveCartier
 
 variable {k : Type u} [Field k] {X : Scheme.{u}}
-  [X.Over (Spec (.of k))] [X.IsProjectiveOver k]
+  [X.Over (Spec (.of k))] [X.IsProjectiveOver k] [IsIntegral X]
   {I : X.IdealSheafData} [I.subscheme.IsCurveOver k]
 
 /-- Arithmetic adjunction for the effective curve is equivalent to the doubled Riemann–Roch
@@ -44,36 +45,23 @@ theorem two_mul_genus_sub_two_eq_intersection_iff_riemannRoch (hI : I.IsEffectiv
     [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]
     (hconst : Function.Surjective (Scheme.Modules.baseRingToGlobalSections k I.subscheme)) :
     let J := LineBundleClass.mk hI.toInvertibleSheaf
-    let K := LineBundleClass.mk (QPainleve.canonicalBundle k X 2)
+    let K := LineBundleClass.mk (Scheme.canonicalBundle k X 2)
     let B := Chow.classIntersectionNumber k X
     2 * (I.subscheme.genus k : ℤ) - 2 = B J⁻¹ J⁻¹ + B J⁻¹ K ↔
       2 * (eulerCharBelow k J 3 - eulerCharBelow k (1 : LineBundleClass X) 3) = B J J - B J K := by
   intro J K B
-  have : Nonempty X := Nonempty.map I.subschemeι inferInstance
-  have hX := topologicalKrullDim_eq_of_smoothOfRelativeDimension (X ↘ Spec (.of k)) (n := 2)
-  have hcomm (a b : LineBundleClass X) : B a b = B b a :=
-    Chow.classIntersectionNumber_comm a b
-  have hC := Scheme.IsCurveOver.topologicalKrullDim_eq_one (X := I.subscheme) k
-  have hneg (a : LineBundleClass X) : B a J = -B a J⁻¹ := by
-    have h := Chow.classIntersectionNumber_mul_zpow_inv_mk_toInvertibleSheaf
-      k hI hC.le a 1 (-1)
-    simpa only [J, B, one_mul, zpow_neg_one, inv_inv, Chow.classIntersectionNumber_one_right,
-      zero_add, neg_one_mul, ← Chow.classIntersectionNumber_eq_intersectionNumber_subschemeι
-        k hX.le hI hC] using h
-  have hself : B J J = B J⁻¹ J⁻¹ := by
-    rw [hneg J, hcomm J J⁻¹, hneg J⁻¹, neg_neg]
-  have hcan : B J K = -B J⁻¹ K := by
-    rw [hcomm J K, hneg K, hcomm K J⁻¹]
-  rw [hI.eulerCharBelow_sub_eulerCharBelow_one_eq_genus_sub_one
-    (hX.trans_lt (by decide)) hconst, hself, hcan]
-  omega
+  have hK : K = _ := LineBundleClass.mk_canonicalBundle_eq_mk_det (R := k) (X := X) (n := 2)
+  rw [hK]
+  exact
+  two_mul_genus_sub_two_eq_classIntersectionNumber_iff_two_mul_eulerCharBelow_sub_eulerCharBelow_eq
+    hI hconst
 
 end AlgebraicGeometry.Scheme.IdealSheafData.IsEffectiveCartier
 
 namespace AlgebraicGeometry.Scheme.Hom
 
 variable {k : Type u} [Field k] [IsAlgClosed k] {C X : Scheme.{u}}
-  [X.Over (Spec (.of k))] [X.IsProjectiveOver k]
+  [X.Over (Spec (.of k))] [X.IsProjectiveOver k] [IsIntegral X]
   [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]
   [C.Over (Spec (.of k))] [C.IsCurveOver k]
 
@@ -83,7 +71,7 @@ The genus is that of the source of the specified closed immersion. -/
 theorem two_mul_genus_sub_two_eq_intersection_iff_riemannRoch (i : C ⟶ X)
     [IsClosedImmersion i] [i.IsOver (Spec (.of k))] (hI : i.ker.IsEffectiveCartier) :
     let J := LineBundleClass.mk hI.toInvertibleSheaf
-    let K := LineBundleClass.mk (QPainleve.canonicalBundle k X 2)
+    let K := LineBundleClass.mk (Scheme.canonicalBundle k X 2)
     let B := Chow.classIntersectionNumber k X
     2 * (C.genus k : ℤ) - 2 = B J⁻¹ J⁻¹ + B J⁻¹ K ↔
       2 * (eulerCharBelow k J 3 - eulerCharBelow k (1 : LineBundleClass X) 3) = B J J - B J K := by

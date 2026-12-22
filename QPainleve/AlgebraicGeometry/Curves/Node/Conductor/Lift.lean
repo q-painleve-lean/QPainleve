@@ -82,7 +82,7 @@ local notation "ι[" v "]" => Scheme.Opens.ι (X.blowupComponent (K := k) v)
 private theorem exists_glue_normalizationComponents (g : ∀ v : V, comp[v] ⟶ N[Y]) :
     ∃ lift : N[X] ⟶ N[Y], ∀ v : V, ι[v] ≫ lift = g v := by
   let cover := (N[X]).openCoverOfIsOpenCover (X.blowupComponent (K := k))
-    (X.iSup_blowupComponent (k := k))
+    (X.iSup_blowupComponent_eq_top k)
   have hglue (v w : V) :
       pullback.fst (ι[v]) (ι[w]) ≫ g v = pullback.snd _ _ ≫ g w := by
     by_cases h : v = w
@@ -91,7 +91,7 @@ private theorem exists_glue_normalizationComponents (g : ∀ v : V, comp[v] ⟶ 
     · have hempty : IsEmpty ↥(pullback (ι[v]) (ι[w])) := by
         apply Scheme.isEmpty_pullback
         simpa only [Scheme.Opens.range_ι, ← TopologicalSpace.Opens.coe_disjoint]
-          using X.pairwise_disjoint_blowupComponent h
+          using X.pairwise_disjoint_blowupComponent _ h
       exact (isInitialOfIsEmpty (X := pullback (ι[v]) (ι[w]))).hom_ext _ _
   exact ⟨cover.glueMorphisms g hglue, cover.ι_glueMorphisms g hglue⟩
 
@@ -114,7 +114,7 @@ theorem existsUnique_lift_to_nodal_normalization
   have hg (v : V) : g v ≫ ν[Y] = ι[v] ≫ f := (hlocal v).exists.choose_spec
   obtain ⟨lift, hl⟩ := exists_glue_normalizationComponents g
   let cover := (N[X]).openCoverOfIsOpenCover (X.blowupComponent (K := k))
-    (X.iSup_blowupComponent (k := k))
+    (X.iSup_blowupComponent_eq_top k)
   refine ⟨lift, cover.hom_ext _ _ (fun (v : V) ↦ ?_), ?_⟩
   · exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ ν[Y]) (hl v)).trans (hg v))
   · intro g' (hg' : g' ≫ ν[Y] = f)
@@ -203,7 +203,7 @@ theorem existsUnique_nodal_normalization_lift
   have hg (v : V) := (hlocal v).exists.choose_spec
   obtain ⟨lift, hl⟩ := exists_glue_normalizationComponents g
   let cover := (N[X]).openCoverOfIsOpenCover (X.blowupComponent (K := k))
-    (X.iSup_blowupComponent (k := k))
+    (X.iSup_blowupComponent_eq_top k)
   refine ⟨lift, ⟨?_, ?_⟩, ?_⟩
   · refine cover.hom_ext _ _ (fun (v : V) ↦ ?_)
     exact ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ ν[Y]) (hl v))).trans (hg v).1

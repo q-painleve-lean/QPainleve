@@ -9,6 +9,7 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.Logarithmic.PlaneDegree
 public import QPainleve.Geometry.Toric.Fan.Picard.Hirzebruch
 public import QPainleve.Geometry.Toric.Fan.ProjectiveSpace.Boundary
 
+import QPainleve.Geometry.Toric.BaseChange.Boundary.RayDivisor
 import QPainleve.AlgebraicGeometry.Scheme.LocalDimension
 import QPainleve.Geometry.Toric.Fan.Boundary.Component
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
@@ -56,8 +57,8 @@ local notation "coords" => Pi.basisFun k₀ (Fin 3)
 local notation "plane[" b "," h "]" => Fan.projectiveSpace b h
 local notation "planeIso[" b "," h "]" =>
   (Fan.projectivePlaneIso k₀ b h ≪≫ Module.Basis.polynomialProjIso coords)
-local notation "D[" Ψ "," h "]" => Fan.toricBoundaryIdeal k₀ Ψ (Fan.IsComplete.nonempty_cones h)
-local notation "C" => Φ.rayDivisorIdeal k₀ hΦ (r 2)
+local notation "D[" Ψ "]" => Fan.boundaryIdealSheaf Ψ k₀
+local notation "C" => Φ.rayIdealSheaf k₀ (r 2)
 local notation "rankTwo" => Eq.trans (finrank_eq_card_basis b) (Fintype.card_fin 2)
 
 /-- The total base order on the successive strict transforms of the positive
@@ -70,14 +71,14 @@ theorem section_order_sum_of_hirzebruch_plane
     (D : Y.IdealSheafData) :
     let : Nonempty Φ.cones := hc.nonempty_cones
     let : SmoothOfRelativeDimension 2 f :=
-      rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+      rankTwo ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
     letI : Smooth f := SmoothOfRelativeDimension.smooth 2 f
     let : IsNoetherian X := isNoetherian_of_finiteType f
     let : Y.Over S := ⟨T.toBase ≫ f⟩
     letI : Smooth (Y ↘ S) := (hT.smoothOfRelativeDimension f).smooth
     letI : g.IsOver S := ⟨hg⟩
-    D[Φ,hc].comap T.toBase = D * hT.ramificationIdealSheafToBase k₀ →
-    (D[plane[d,hi], Fan.isComplete_projectiveSpace d hi].comap (planeIso[d,hi]).inv).comap g =
+    D[Φ].comap T.toBase = D * hT.ramificationIdealSheafToBase k₀ →
+    (D[plane[d,hi]].comap (planeIso[d,hi]).inv).comap g =
       D * ramificationIdealSheaf k₀ g →
     let v := (T.picardMarking hT f).symm (Additive.ofMul (pullback g H))
     let a := (Φ.hirzebruchPicardBasis k₀ b e hΦ r hr).repr v.1 0
@@ -91,31 +92,31 @@ theorem section_order_sum_of_hirzebruch_plane
   let := hOver
   let : (X).IsProjectiveOver k₀ :=
     Φ.isProjectiveOver_finiteFanScheme_of_isComplete k₀ hΦ hc b
-  let : IsRegular (C).subscheme := Φ.isRegular_rayBoundary k₀ hΦ (r 2)
+  let : IsRegular (C).subscheme := Φ.isRegular_rayDivisor k₀ hΦ (r 2)
   have hdim : topologicalKrullDim (C).subscheme = 1 := by
-    rw [Φ.rayDivisorIdeal_def k₀ hΦ (r 2)]
+    rw [Φ.rayIdealSheaf_eq_vanishingIdeal_rayGenericPoint k₀ (r 2)]
     exact QPainleve.topologicalKrullDim_vanishingIdeal_subscheme k₀
       (topologicalKrullDim_eq_of_smoothOfRelativeDimension f (n := 2)) _
   have htriangle := Fan.projectivePlaneIso_comap_coordinateTriangle k₀ d hi
-    (Fan.isComplete_projectiveSpace d hi).nonempty_cones
   simp only [← htriangle, ← comap_comp, Iso.trans_inv, Category.assoc,
     Iso.inv_hom_id, Category.comp_id] at hplane
   have hsupport := congrArg Scheme.IdealSheafData.support hplane
   rw [support_mul] at hsupport
   have hbounds := hT.section_order_sum_of_triangle
-    (Φ.isEffectiveCartier_rayDivisorIdeal k₀ hΦ (r 2))
+    (Φ.isEffectiveCartier_rayIdealSheaf k₀ hΦ (r 2))
     hdim
-    (Fan.boundaryIdeal_le_rayBoundaryIdeal k₀ (r 2) hΦ) g hg hbir hpole
+    (Fan.boundaryIdealSheaf_le_rayIdealSheaf k₀ (r 2)) g hg hbir hpole
     (le_sup_left.trans_eq hsupport.symm)
-  let := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := k₀) hΦ
+  let := hΦ.uniqueFactorizationMonoid_stalk k₀
   let basis := Φ.hirzebruchPicardBasis k₀ b e hΦ r hr
   let pairing := intersectionBilinForm k₀ X
   let sectionClass :=
-    Additive.ofMul (mk (Φ.isEffectiveCartier_rayDivisorIdeal k₀ hΦ (r 2)).toInvertibleSheaf)⁻¹
+    Additive.ofMul (mk (Φ.isEffectiveCartier_rayIdealSheaf k₀ hΦ (r 2)).toInvertibleSheaf)⁻¹
   have hclass : sectionClass =
-      Additive.ofMul (primeDivisorClass (Φ.rayBoundaryChartPoint (R := k₀) hΦ (r 2))) := by
+      Additive.ofMul (primeDivisorClass (Φ.rayGenericPoint k₀ (r 2))) := by
     dsimp only [sectionClass]
-    rw [primeDivisorClass_def, mk_toInvertibleSheaf_congr _ _ (Φ.rayDivisorIdeal_def k₀ hΦ (r 2))]
+    rw [primeDivisorClass_def, mk_toInvertibleSheaf_congr _ _
+      (Φ.rayIdealSheaf_eq_vanishingIdeal_rayGenericPoint k₀ (r 2))]
   obtain ⟨h₀, h₁⟩ := Φ.hirzebruch_opposite_section_coordinates k₀ b e hΦ r hr
   rw [← hclass] at h₀ h₁
   have hexpand : sectionClass = (e : ℤ) • basis 0 + basis 1 := by

@@ -69,7 +69,7 @@ theorem translationFiberEquiv_symm_apply (v : A →+ N) (z₀ : Multiplicative N
 /-- Two centers are related by a translation exactly when their characters agree on the
 charge kernel. The existence direction extends their ratio from the charge image to the
 ambient group for any rootable commutative group of character values. -/
-theorem exists_center_translation_iff {G : Type*} [CommGroup G] [RootableBy G ℕ]
+theorem exists_center_translation_iff {G : Type*} [CommGroup G] [IsRootableBy G ℕ]
     (v : A →+ N) (c₁ c₂ : Multiplicative A →* G) :
     (∃ z : Multiplicative N →* G, c₁ * z.comp v.toMultiplicative = c₂) ↔
       ∀ a ∈ v.ker, c₁ (ofAdd a) = c₂ (ofAdd a) := by
@@ -82,11 +82,10 @@ theorem exists_center_translation_iff {G : Type*} [CommGroup G] [RootableBy G �
       rw [AddMonoidHom.ker_rangeRestrict]
       intro a ha
       simp [ratio, h a ha]
-    let : DivisibleBy (Additive G) ℕ :=
-      ⟨RootableBy.root (A := G), RootableBy.root_zero (A := G),
-        fun a hn ↦ RootableBy.root_cancel (A := G) a hn⟩
-    let : DivisibleBy (Additive G) ℤ := AddGroup.divisibleByIntOfDivisibleByNat _
-    obtain ⟨u, hu⟩ := (Module.Baer.of_divisible (Additive G)).extension_property_addMonoidHom
+    have : IsDivisibleBy (Additive G) ℕ :=
+      ⟨fun a _ hn ↦ (IsRootableBy.exists_root a.toMul hn).imp fun _ h ↦ congrArg Additive.ofMul h⟩
+    obtain ⟨u, hu⟩ :=
+      (Module.Baer.of_isDivisibleBy (A := Additive G)).extension_property_addMonoidHom
       v.range.subtype Subtype.val_injective
       (v.rangeRestrict.liftOfSurjective v.rangeRestrict_surjective ⟨ratio, hker⟩)
     refine ⟨MonoidHom.toAdditiveRight.symm u, ?_⟩

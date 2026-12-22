@@ -10,7 +10,6 @@ public import QPainleve.AlgebraicGeometry.Chow.Nef.Basic
 public import QPainleve.AlgebraicGeometry.IdealSheaf.Boundary.Primes
 
 import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Contraction
-import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Reduced
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Contraction
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.InternalCurve
@@ -19,6 +18,7 @@ import QPainleve.AlgebraicGeometry.Blowup.Tower.TotalTransform
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.IdealSheaf.Restriction
 import QPainleve.AlgebraicGeometry.Modules.Differentials.Restriction
+import TauCeti.AlgebraicGeometry.Blowup.StrictTransform.Reduced
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
 import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
 import TauCeti.AlgebraicGeometry.Morphisms.Smooth.Regular
@@ -67,7 +67,7 @@ variable {k : Type u} [Field k] [PerfectField k] {X Y W : Scheme.{u}}
   {n : ℕ} {T : BlowupTower X n W} {D : X.IdealSheafData} {E : Y.IdealSheafData}
 
 local notation "S" => Spec (CommRingCat.of k)
-local notation "K(" Z ")" => mk (canonicalBundle k Z 2)
+local notation "K(" Z ")" => mk (Scheme.canonicalBundle k Z 2)
 local notation "I(" y ")" => Scheme.Hom.ker (Scheme.fromSpecResidueField _ y)
 local notation "J(" y ")" => vanishingIdeal (Closeds.mk (closure ({y} : Set _)) isClosed_closure)
 
@@ -102,7 +102,7 @@ theorem map_radical_comap_toBase_of_eq_strictTransform
   have hBcomap : (D.comap T.toBase).radical.comap a.inv = B := by
     rw [← hstrict, ← comap_comp, Iso.inv_hom_id, comap_id]
   have hB : B.IsEffectiveCartier := hBcomap ▸ hCartier.comap a.inv
-  have : IsReduced B.subscheme := isReduced_subscheme_ker_blowupMap (J(y)) E
+  have : IsReduced B.subscheme := isReduced_subscheme_ker_blowupMap_subschemeι (J(y)) E
   have hKB : mk hB.toInvertibleSheaf = K((J(y)).blowup) := by
     have hclass := (hCartier.pullback_mk_toInvertibleSheaf (hCartier.comap a.inv)).trans
       (mk_toInvertibleSheaf_congr _ hB hBcomap)

@@ -41,8 +41,8 @@ open GeometricRealization (Point CenterPoint)
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "Centers[" r "]" => Over.mk (structureMap k₀ (Fin r → ℤ))
 local notation "XTor[" r "]" => scheme k₀ (Fin r →₀ ℤ)
-local notation "Dtor[" Φ "," h "]" => Scheme.IdealSheafData.subscheme
-  (Fan.toricBoundaryIdeal k₀ Φ h)
+local notation "Dtor[" Φ "]" => Scheme.IdealSheafData.subscheme
+  (Fan.boundaryIdealSheaf Φ k₀)
 local notation "D[" M "]" => Scheme.Hom.ker (Over.Hom.left (Arrow.hom (MarkedSurface.pair M)))
 local notation "classOf(" h ")" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 
@@ -137,7 +137,6 @@ theorem exists_realize_signed_word_with_oriented_refinement
           (∀ j, e' (Q'.rays j).primitiveGenerator = (Q₁.rays j).primitiveGenerator) →
           (∀ x y, b₁.detDualEquiv (e' x) (e' y) = b'.detDualEquiv x y) → e' = e) ∧
         let g := Q₁.fan.mapEquivIso Q'.fan.lattice e.symm
-        let hQ' := Q'.complete.nonempty_cones
         let hQ := Q₁.complete.nonempty_cones
         let hΩ := Nonempty.map g.coneEquiv hQ
         letI := Q'.prestable
@@ -146,13 +145,12 @@ theorem exists_realize_signed_word_with_oriented_refinement
         letI := Q₁.neZero
         ∃ (Δ : Fan i) (hΔQ' : Δ.IsSubdivision Q'.fan)
           (hΔΩ : Δ.IsSubdivision (Q₁.fan.mapEquiv Q'.fan.lattice e.symm)),
-          let hΔ₀ := hΔQ'.nonempty_cones_of_nonempty hQ'
-          ∃ (_ : Δ.IsRegular) (hpre : PrestableFamily (Dtor[Δ,hΔ₀] ↘ S))
+          ∃ (_ : Δ.IsRegular) (hpre : PrestableFamily (Dtor[Δ] ↘ S))
             (l : ℕ) (_ : NeZero l),
             letI := hpre
-            ∃ U : NodalCycleNumbering (Empty.elim : Empty → (Dtor[Δ,hΔ₀] ↘ S).smoothLocus) l,
-              (hΔQ'.boundaryMap k₀ hΔ₀ hQ').IsOrientedCycleSubdivision U Q'.cycle ∧
-              (hΔΩ.boundaryMap k₀ hΔ₀ hΩ ≫ (g.boundaryIso k₀ hQ hΩ).inv).IsOrientedCycleSubdivision
+            ∃ U : NodalCycleNumbering (Empty.elim : Empty → (Dtor[Δ] ↘ S).smoothLocus) l,
+              (hΔQ'.boundaryMap k₀).IsOrientedCycleSubdivision U Q'.cycle ∧
+              (hΔΩ.boundaryMap k₀ ≫ (g.boundaryIso k₀ hQ hΩ).inv).IsOrientedCycleSubdivision
                 U Q₁.cycle := by
   obtain ⟨γ', Q', M', R, hform', hc', hpic, hact, hmodels⟩ :=
     exists_realize_signed_word w P Q hform hcharge M models

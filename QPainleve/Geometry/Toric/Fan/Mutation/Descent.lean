@@ -8,7 +8,6 @@ module
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Contraction
 public import QPainleve.Geometry.Toric.Fan.Mutation.OrderedBlowup
 
-
 /-!
 # Descent of toric mutation through nodal blowups
 
@@ -42,8 +41,8 @@ local notation "hp" => Ray.hull_primitiveGenerator_mem ρ
 local notation "Ψ" => Φ.mutationFan b hv hp hOpp
 local notation "hΦ₀" => Nonempty.intro (Ray.toCone Φ ρ)
 local notation "hΨ₀" => Nonempty.intro (Φ.mutationFanConeEquiv b hv hp hOpp (Subtype.mk _ hp))
-local notation "D₀" => Φ.toricBoundaryIdeal k₀ hΦ₀
-local notation "D₁" => Fan.toricBoundaryIdeal k₀ (Ψ) hΨ₀
+local notation "D₀" => Φ.boundaryIdealSheaf k₀
+local notation "D₁" => Fan.boundaryIdealSheaf (Ψ) k₀
 local notation "I₀" => Ray.mutationSourceCenterIdeal b ρ c
 local notation "I₁" => Ray.mutationTargetCenterIdeal b ρ hOpp c
 local notation "π₀" => Scheme.IdealSheafData.blowupToBase (I₀)
@@ -60,9 +59,9 @@ local notation "r" => Φ.mutationFanRayEquiv b hv hp hOpp
 local notation "param′" j:arg =>
   params j * c ^ max (Module.Basis.det b ![Ray.primitiveGenerator (rays j), v]) 0
 local notation "A" => alongBoundary (j₀)
-  (fun j ↦ Ray.internalCenter k₀ (h₀ := hΦ₀) b (rays j) (params j))
+  (fun j ↦ Ray.internalCenter k₀ b (rays j) (params j))
 local notation "B" => alongBoundary (j₁)
-  (fun j ↦ Ray.internalCenter k₀ (h₀ := hΨ₀) b ((r) (rays j)) (param′ j))
+  (fun j ↦ Ray.internalCenter k₀ b ((r) (rays j)) (param′ j))
 local notation "f₀" => toBase (WithBoundary.toTower (Sigma.snd (A))) ≫ (π₀) ≫
   (Φ.finiteFanSchemeToSpec k₀)
 local notation "f₁" => toBase (WithBoundary.toTower (Sigma.snd (B))) ≫ (π₁) ≫
@@ -85,7 +84,7 @@ of the ordered models of connected nef square-zero pairs. The comparison on the
 ordered models lifts the global pivot isomorphism, and the descended isomorphism
 is the unique isomorphism of pairs over the coefficient field making the
 contraction square commute. -/
-theorem exists_iso_of_nodal_mutation (hΦ : Φ.IsRegular)
+theorem exists_iso_of_nodal_mutation
     (hsame : ∀ j, (rays j).primitiveGenerator = v → params j ≠ c)
     (hopp : ∀ j, (rays j).primitiveGenerator = -v → params j * c ≠ 1)
     (hP : IsNodalBoundaryTower D s (𝟙 X) P)
@@ -116,7 +115,7 @@ theorem exists_iso_of_nodal_mutation (hΦ : Φ.IsRegular)
   have hstructure : P.toBase ≫ s = f.hom ≫ Q.toBase ≫ t := by
     simp only [f, Iso.trans_hom, Iso.symm_hom, Category.assoc, ← ha', Iso.inv_hom_id_assoc,
       hover, ha]
-  have hboundary := ρ.comap_strictBoundary_mutationBlowupIso_lift k₀ b hOpp c hΦ he
+  have hboundary := ρ.comap_strictBoundary_mutationBlowupIso_lift k₀ b hOpp c he
   have hsupport :
       (D.comap P.toBase).support = ((E.comap Q.toBase).comap f.hom).support := by
     rw [support_comap (E.comap Q.toBase), ← hb', ← support_comap, ← comap_comp, ← hb]

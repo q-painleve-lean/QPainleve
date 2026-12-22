@@ -14,6 +14,7 @@ import QPainleve.Geometry.Toric.Fan.Adjacency
 import QPainleve.Geometry.Toric.Fan.Boundary.Intersection
 import QPainleve.Geometry.Toric.Fan.Mutation.Valuation
 import TauCeti.AlgebraicGeometry.IdealSheaf.Extension
+import TauCeti.AlgebraicGeometry.SchemeTheoreticImage.FlatBaseChange
 
 /-!
 # The oriented toric boundary under mutation
@@ -113,18 +114,18 @@ theorem distinguishedPointHom_mem_mutationComplement (hΦ : Φ.IsRegular) (hv : 
 
 /-- The mutation isomorphism on the pivot-fiber complement pulls each image ray divisor
 back to its source ray divisor. At a node this identifies the branch on the specified ray. -/
-theorem comap_rayBoundaryIdeal_mutationComplementIso (hΦ : Φ.IsRegular) (ρ : Φ.Ray) :
-    ((Ψ).rayDivisorIdeal K ((Φ.isRegular_mutationFan_iff b hv hp hn).mpr hΦ) (r ρ)).comap
+theorem comap_rayBoundaryIdeal_mutationComplementIso (ρ : Φ.Ray) :
+    ((Ψ).rayIdealSheaf K (r ρ)).comap
         ((e).hom ≫ (U₁).ι) =
-      (Φ.rayDivisorIdeal K hΦ ρ).comap (U₀).ι := by
-  let x : (U₀).toScheme := ⟨(Φ.rayBoundaryChartPoint (R := K) hΦ ρ).val,
-    Φ.rayBoundaryPoint_mem_mutationComplement b c hv h₀ hΦ ρ⟩
-  have hx : (U₀).ι x = (Φ.rayBoundaryChartPoint (R := K) hΦ ρ).val := Scheme.Opens.ι_apply _ _
+      (Φ.rayIdealSheaf K ρ).comap (U₀).ι := by
+  let x : (U₀).toScheme := ⟨(Φ.rayGenericPoint K ρ).val,
+    Φ.rayBoundaryPoint_mem_mutationComplement b c hv h₀ ρ⟩
+  have hx : (U₀).ι x = (Φ.rayGenericPoint K ρ).val := Scheme.Opens.ι_apply _ _
   have hy : ((e).hom ≫ (U₁).ι) x =
-      ((Ψ).rayBoundaryChartPoint (R := K)
-        ((Φ.isRegular_mutationFan_iff b hv hp hn).mpr hΦ) (r ρ)).val :=
-    Φ.mutationComplementIso_hom_rayBoundaryPoint b c hv hp hn hΦ ρ
-  rw [rayDivisorIdeal_def K, rayDivisorIdeal_def K, ← hx, ← hy,
+      ((Ψ).rayGenericPoint K (r ρ)).val :=
+    Φ.mutationComplementIso_hom_rayBoundaryPoint b c hv hp hn ρ
+  rw [rayIdealSheaf_eq_vanishingIdeal_rayGenericPoint _ K,
+    rayIdealSheaf_eq_vanishingIdeal_rayGenericPoint _ K, ← hx, ← hy,
     comap_vanishingIdeal_closure_singleton_apply _ x,
     comap_vanishingIdeal_closure_singleton_apply _ x]
 
@@ -148,16 +149,16 @@ theorem mutationComplementIso_comp_distinguishedPointHom (hΦ : Φ.IsRegular)
     exact (Φ.mutationFanConeEquiv b hv hp hn).monotone hτ
   have hker : ((Ψ).distinguishedSection (R := K) σ').ker.comap ((e).hom ≫ (U₁).ι) =
       (Φ.distinguishedSection (R := K) σ).ker.comap (U₀).ι := by
-    rw [← (Ψ).sup_rayBoundaryIdeal_eq_ker_distinguishedPoint K hΨ hdim
+    rw [← (Ψ).sup_rayIdealSheaf_eq_ker_distinguishedSection K hΨ hdim
         ((r).injective.ne hne) σ' hρ' hτ',
-      ← Φ.sup_rayBoundaryIdeal_eq_ker_distinguishedPoint K hΦ hdim hne σ hρ hτ]
-    rw [comap_sup, comap_sup, Φ.comap_rayBoundaryIdeal_mutationComplementIso b hv hp hn c hΦ ρ,
-      Φ.comap_rayBoundaryIdeal_mutationComplementIso b hv hp hn c hΦ τ]
+      ← Φ.sup_rayIdealSheaf_eq_ker_distinguishedSection K hΦ hdim hne σ hρ hτ]
+    rw [comap_sup, comap_sup, Φ.comap_rayBoundaryIdeal_mutationComplementIso b hv hp hn c ρ,
+      Φ.comap_rayBoundaryIdeal_mutationComplementIso b hv hp hn c τ]
   let f := (e).hom ≫ (U₁).ι
   let q := (Ψ).distinguishedSection (R := K) σ'
   have hle : q.ker ≤ (p ≫ f).ker := by
     rw [Scheme.Hom.ker_comp, le_map_iff_comap_le, hker, ← h, Scheme.Hom.ker_comp,
-      comap_map_of_isOpenImmersion]
+      comap_map_of_flat_of_mono]
   have hq := (Ψ).isClosedImmersion_distinguishedSection (R := K) σ'
   let l := IsClosedImmersion.lift q (p ≫ f) hle
   have hl : l ≫ q = p ≫ f := IsClosedImmersion.lift_fac _ _ _
@@ -276,11 +277,11 @@ variable (hΦ : Φ.IsRegular)
 local notation "hΦ₀" => Nonempty.intro (Ray.toCone Φ pivot)
 local notation "hΨ₀" => Nonempty.intro ((coneEquiv)
   (Subtype.mk _ (Ray.hull_primitiveGenerator_mem pivot)))
-local notation "D₀" => Φ.toricBoundaryIdeal K hΦ₀
-local notation "D₁" => toricBoundaryIdeal K (Sheared) hΨ₀
+local notation "D₀" => Φ.boundaryIdealSheaf K
+local notation "D₁" => boundaryIdealSheaf (Sheared) K
 local notation "C₀" => Scheme.IdealSheafData.subscheme (D₀)
 local notation "C₁" => Scheme.IdealSheafData.subscheme (D₁)
-local notation "E" => Ray.mutationBoundaryIso b pivot hOpp c hΦ
+local notation "E" => Ray.mutationBoundaryIso b pivot hOpp c
 local notation "hΨ" => Iff.mpr (Φ.isRegular_mutationFan_iff b
   (Ray.primitiveGenerator_ne_zero pivot) (Ray.hull_primitiveGenerator_mem pivot) hOpp) hΦ
 local notation "s" => Φ.mutationFanRayEquiv b (Ray.primitiveGenerator_ne_zero pivot)
@@ -309,13 +310,14 @@ variable [hN₀ : Nonempty Φ.cones]
 local notation "ν[" C "]" => Scheme.IdealSheafData.blowupToBase (Scheme.singularLocus K C)
 local notation "j[" C "]" => Scheme.branchSchemeToBlowup K C
 
+omit hN₀ hN₁ in
 private theorem image_rayComponent_mutationBoundaryIso (u : Φ.Ray) :
-    (E).hom '' Set.range (u.boundaryComponentι K hΦ) =
-      Set.range ((s u).boundaryComponentι K (hΨ)) := by
-  let f := u.boundaryComponentι K hΦ
-  let g := (s u).boundaryComponentι K (hΨ)
+    (E).hom '' Set.range (u.rayDivisorToBoundary K) =
+      Set.range ((s u).rayDivisorToBoundary K) := by
+  let f := u.rayDivisorToBoundary K
+  let g := (s u).rayDivisorToBoundary K
   have hk : g.ker.comap (E).hom = f.ker :=
-    pivot.comap_ker_boundaryComponentι_mutationBoundaryIso b hOpp c hΦ u
+    pivot.comap_ker_rayDivisorToBoundary_mutationBoundaryIso b hOpp c u
   have heq : (E).hom ⁻¹' Set.range g = Set.range f := by
     simpa only [support_comap, TopologicalSpace.Closeds.coe_preimage, Scheme.Hom.support_ker,
       f.isClosedEmbedding.isClosed_range.closure_eq, g.isClosedEmbedding.isClosed_range.closure_eq]
@@ -324,20 +326,21 @@ private theorem image_rayComponent_mutationBoundaryIso (u : Φ.Ray) :
     simpa only [Scheme.coe_homeoOfIso] using (Scheme.homeoOfIso E).surjective
   exact (congrArg (fun Z ↦ (E).hom '' Z) heq.symm).trans (Set.image_preimage_eq _ he)
 
-variable [PrestableFamily ((Φ.toricBoundaryIdeal K hN₀).subscheme ↘ Spec (.of K))]
+variable [PrestableFamily ((Φ.boundaryIdealSheaf K).subscheme ↘ Spec (.of K))]
   [PrestableFamily (((Φ.mutationFan b pivot.primitiveGenerator_ne_zero
-    pivot.hull_primitiveGenerator_mem hOpp).toricBoundaryIdeal K hN₁).subscheme ↘ Spec (.of K))]
+    pivot.hull_primitiveGenerator_mem hOpp).boundaryIdealSheaf K).subscheme ↘ Spec (.of K))]
 
+omit hN₀ hN₁ in
 /-- On the normalization, mutation maps the entire component of an original ray
 onto the component of the sheared ray. -/
 theorem Ray.image_boundaryNormalizationComponent_mutationBoundaryIso (u : Φ.Ray) :
     ((E).singularLocusBlowupIso (R := K)).hom ''
-      (Φ.boundaryNormalizationComponentEquiv K hΦ u : Set (Scheme.singularLocus K C₀).blowup) =
-      ((Sheared).boundaryNormalizationComponentEquiv K (hΨ) (s u) :
+      (Φ.boundaryNormalizationComponentEquiv K u : Set (Scheme.singularLocus K C₀).blowup) =
+      ((Sheared).boundaryNormalizationComponentEquiv K (s u) :
         Set (Scheme.singularLocus K C₁).blowup) := by
   let H := Scheme.homeoOfIso ((E).singularLocusBlowupIso (R := K))
-  let A := Φ.boundaryNormalizationComponentEquiv K hΦ u
-  let B := (Sheared).boundaryNormalizationComponentEquiv K (hΨ) (s u)
+  let A := Φ.boundaryNormalizationComponentEquiv K u
+  let B := (Sheared).boundaryNormalizationComponentEquiv K (s u)
   have hW := image_mem_irreducibleComponents_of_isPreirreducible_fiber H H.continuous H.isOpenMap
     (fun _ ↦ (Set.subsingleton_singleton.preimage H.injective).isPreirreducible)
     H.surjective A.property
@@ -356,15 +359,17 @@ theorem Ray.image_boundaryNormalizationComponent_mutationBoundaryIso (u : Φ.Ray
       _ = (E).hom '' (ν[C₀] '' (A : Set _)) := by
         rw [Set.image_image, Set.image_image]
         exact Set.image_congr (fun x _ ↦ hcomp x)
-      _ = (E).hom '' Set.range (u.boundaryComponentι K hΦ) := by
-        rw [← Φ.range_boundaryNormalizationComponentEquiv K hΦ u]
+      _ = (E).hom '' Set.range (u.rayDivisorToBoundary K) := by
+        rw [← Φ.range_boundaryNormalizationComponentEquiv K u]
         simp only [Scheme.Hom.comp_base, TopCat.coe_comp, Set.range_comp, Scheme.Opens.range_ι,
           Scheme.coe_blowupComponent, A]
-      _ = Set.range ((s u).boundaryComponentι K (hΨ)) :=
-        image_rayComponent_mutationBoundaryIso b pivot hOpp c hΦ u
-      _ = _ := ((Sheared).range_boundaryNormalizationComponentEquiv K (hΨ) (s u)).symm
+      _ = Set.range ((s u).rayDivisorToBoundary K) :=
+        image_rayComponent_mutationBoundaryIso b pivot hOpp c u
+      _ = _ := ((Sheared).range_boundaryNormalizationComponentEquiv K (s u)).symm
   exact congrArg Subtype.val ((C₁).eq_of_range_blowupComponent_subset (k := K) h.le)
 
+omit hN₀ hN₁ in
+include hΦ in
 /-- An actual branch over a distinguished node, on a given normalized ray component,
 maps to the branch over the sheared node on the corresponding component. For two
 adjacent rays the determinant comparison preserves their ordering. -/
@@ -377,8 +382,8 @@ theorem Ray.mutationBoundaryIso_maps_branch
       (Sheared).distinguishedSection (R := K) ((coneEquiv) σ)) ∧
       ∀ x : Spec (.of K),
         j[C₀] (q x) ∈
-          (Φ.boundaryNormalizationComponentEquiv K hΦ u : Set (Scheme.singularLocus K C₀).blowup) →
-        j[C₁] (q' x) ∈ ((Sheared).boundaryNormalizationComponentEquiv K (hΨ) (s u) :
+          (Φ.boundaryNormalizationComponentEquiv K u : Set (Scheme.singularLocus K C₀).blowup) →
+        j[C₁] (q' x) ∈ ((Sheared).boundaryNormalizationComponentEquiv K (s u) :
           Set (Scheme.singularLocus K C₁).blowup) := by
   dsimp only
   constructor
@@ -389,9 +394,11 @@ theorem Ray.mutationBoundaryIso_maps_branch
   · intro x hx
     rw [← Scheme.Hom.comp_apply, Category.assoc, Iso.branchSchemeIso_hom_branchSchemeToBlowup,
       ← Category.assoc, Scheme.Hom.comp_apply,
-      ← pivot.image_boundaryNormalizationComponent_mutationBoundaryIso b hOpp c hΦ u]
+      ← pivot.image_boundaryNormalizationComponent_mutationBoundaryIso b hOpp c u]
     exact ⟨_, hx, by rw [Scheme.Hom.comp_apply]⟩
 
+omit hN₀ hN₁ in
+include hΦ in
 /-- Mutation identifies the two branch sections selected by corresponding node and
 ray labels. The labels specify the branch itself on the normalization. -/
 theorem Ray.mutationBoundaryIso_branchSchemeIso_apply
@@ -403,8 +410,8 @@ theorem Ray.mutationBoundaryIso_branchSchemeIso_apply
       (Sheared).distinguishedSection (R := K) ((coneEquiv) σ))
     (x : Spec (.of K))
     (hu : j[C₀] (q x) ∈
-      (Φ.boundaryNormalizationComponentEquiv K hΦ u : Set (Scheme.singularLocus K C₀).blowup))
-    (hu' : j[C₁] (q' x) ∈ ((Sheared).boundaryNormalizationComponentEquiv K (hΨ) (s u) :
+      (Φ.boundaryNormalizationComponentEquiv K u : Set (Scheme.singularLocus K C₀).blowup))
+    (hu' : j[C₁] (q' x) ∈ ((Sheared).boundaryNormalizationComponentEquiv K (s u) :
       Set (Scheme.singularLocus K C₁).blowup)) :
     ((E).branchSchemeIso (R := K)).hom (q x) = q' x := by
   obtain ⟨hnode, hray⟩ := pivot.mutationBoundaryIso_maps_branch b hOpp c hΦ hne hρ hτ u q hq

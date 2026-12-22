@@ -42,8 +42,8 @@ local notation "S" => Spec (CommRingCat.of k₀)
 local notation "X[" coeff "," r "]" => scheme coeff (Fin r →₀ ℤ)
 local notation "Centers[" r "]" => Over.mk (structureMap k₀ (Fin r → ℤ))
 local notation "D[" M "]" => Scheme.Hom.ker (Over.Hom.left (Arrow.hom (MarkedSurface.pair M)))
-local notation "ToricBoundary[" coeff "," Φ "," h "]" =>
-  Scheme.IdealSheafData.subscheme (Fan.toricBoundaryIdeal coeff Φ h)
+local notation "ToricBoundary[" coeff "," Φ "]" =>
+  Scheme.IdealSheafData.subscheme (Fan.boundaryIdealSheaf Φ coeff)
 local notation "R[" D "," π "]" => radical (comap D π)
 local notation "E[" b "," s "]" =>
   chargeExchangeMatrix (LinearEquiv.toLinearMap (Module.Basis.detDualEquiv b)) (Fan.rayChargeMap s)
@@ -55,8 +55,8 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V] {i : N �
 namespace ContractedToricFiber
 
 variable {Φ : Fan i} [h₀ : Nonempty Φ.cones] {hΦ : Φ.IsRegular} {s : Fin r → Φ.Ray}
-  [PrestableFamily (ToricBoundary[k₀,Φ,h₀] ↘ Spec (.of k₀))] {m : ℕ} [NeZero m]
-  {γ : Type} {a : γ → (ToricBoundary[k₀,Φ,h₀] ↘ Spec (.of k₀)).smoothLocus}
+  [PrestableFamily (ToricBoundary[k₀,Φ] ↘ Spec (.of k₀))] {m : ℕ} [NeZero m]
+  {γ : Type} {a : γ → (ToricBoundary[k₀,Φ] ↘ Spec (.of k₀)).smoothLocus}
   {C : Scheme.NodalCycleNumbering a m} {origin : ZMod m}
   {ι : L →ₗ[ℤ] Additive (LineBundleClass (Φ.finiteFanScheme k₀)) × (Fin r → ℤ)}
   {c : Multiplicative (Fin r → ℤ) →* k₀ˣ} {M : MarkedSurface k₀ n H X[k₀,r]}

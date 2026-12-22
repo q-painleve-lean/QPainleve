@@ -14,6 +14,7 @@ public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.Basic
 
 import QPainleve.AlgebraicGeometry.Cohomology.CartierPairing
 import TauCeti.AlgebraicGeometry.LineBundle.ProjectiveLine.Basic
+import TauCeti.AlgebraicGeometry.LineBundle.ProjectiveLine.Cohomology
 
 /-!
 # Cohomology on a projective-line subscheme
@@ -66,30 +67,13 @@ theorem subsingleton_cohomology_one_tensor_pushforwardSubscheme_of_projectiveLin
     (M : InvertibleSheaf X) {κ : Type u} [Field κ] (e : projectiveLine κ ≅ E.subscheme)
     (hdeg : -1 ≤ intersectionNumber κ (e.hom ≫ E.subschemeι) (LineBundleClass.mk M)) :
     Subsingleton (Cohomology (M.obj ⊗ E.pushforwardSubscheme) 1) := by
-  let i := E.subschemeι
-  let N := (Scheme.Modules.pullback i).obj M.obj
-  let P := (InvertibleSheaf.pullback (e.hom ≫ i)).obj M
-  let d := intersectionNumber κ (e.hom ≫ i) (LineBundleClass.mk M)
-  have hP : InvertibleSheaf.eulerDegree κ P = d := by
-    simp only [d, P, intersectionNumber_def, pullback_mk, eulerDegree_mk]
-  obtain ⟨t⟩ := (projectiveLine.nonempty_iso_twistingSheaf_iff κ P d).mpr hP
-  let t' := ((Scheme.Modules.pullbackComp e.hom i).app M.obj) ≪≫
-    eqToIso (InvertibleSheaf.pullback_obj_obj (e.hom ≫ i) M).symm ≪≫ t
-  let F := (InvertibleSheaf.toFiniteLocallyFree _).obj M
-  have : IsIso (E.tensorPushforwardSubschemeHom M.obj) := by
-    change IsIso (E.tensorPushforwardSubschemeHom F.obj)
-    exact E.isIso_tensorPushforwardSubschemeHom F
-  let c := (cohomologyFunctor _ 1).mapIso (asIso (E.tensorPushforwardSubschemeHom M.obj)) ≪≫
-    cohomologyPushforwardIso i N 1
-  let c' := (cohomologyFunctor _ 1).mapIso ((e.hom.pullbackIsoPushforwardInv).app N) ≪≫
-    cohomologyPushforwardIso (inv e.hom) N 1
-  let b := Pi.basisFun κ (Fin 2)
-  have hd : -1 ≤ d := hdeg
-  have hz : Subsingleton (Cohomology (Proj.twistingSheaf
-      (TauCeti.SymmetricAlgebra.homogeneousSubmodule κ (Fin 2 → κ)) d) 1) :=
-    b.subsingleton_cohomology_twistingSheaf_of_neg_card_lt (by omega : -2 < d)
-      Nat.one_pos
-  let h := c ≪≫ c'.symm ≪≫ (cohomologyFunctor _ 1).mapIso t'
-  exact @Function.Injective.subsingleton _ _ _ h.addCommGroupIsoToAddEquiv.injective hz
+  let N := (InvertibleSheaf.pullback E.subschemeι).obj M
+  have h : -1 ≤ ((InvertibleSheaf.pullback e.hom).obj N).eulerDegree κ := by
+    rwa [intersectionNumber_def, ← pullback_comp, pullback_mk, pullback_mk, eulerDegree_mk] at hdeg
+  have hs := projectiveLine.subsingleton_cohomology_one_of_iso e N h
+  refine (E.subsingleton_cohomology_tensor_pushforwardSubscheme_iff
+    ((InvertibleSheaf.toFiniteLocallyFree _).obj M) 1).mpr ?_
+  rw [FiniteLocallyFreeSheaf.pullback_obj_obj]
+  exact InvertibleSheaf.pullback_obj_obj E.subschemeι M ▸ hs
 
 end AlgebraicGeometry.Scheme.IdealSheafData

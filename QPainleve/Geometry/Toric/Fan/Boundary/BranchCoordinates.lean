@@ -37,20 +37,20 @@ universe u
 
 variable (k : Type u) [Field k] {N : Type u} {V : Type*}
   [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
-  {i : N →+ V} {Φ : Fan i} [Nonempty Φ.cones] (hΦ : Φ.IsRegular) (ρ : Φ.Ray)
+  {i : N →+ V} {Φ : Fan i} (hΦ : Φ.IsRegular) (ρ : Φ.Ray)
   (hdim : Module.finrank ℤ N = 2) {m : N →+ ℤ}
   (hm : m ρ.primitiveGenerator = 0) (hprim : Function.Surjective m)
 
 local notation "S" => Spec (CommRingCat.of k)
-local notation "D" => Φ.toricBoundaryIdeal k inferInstance
+local notation "D" => Φ.boundaryIdealSheaf k
 local notation "C" => Scheme.IdealSheafData.subscheme D
 local notation "I" => Scheme.singularLocus k C
 local notation "ν" => Scheme.IdealSheafData.blowupToBase I
 
-variable [PrestableFamily ((Φ.toricBoundaryIdeal k inferInstance).subscheme ↘ Spec (.of k))]
+variable [PrestableFamily ((Φ.boundaryIdealSheaf k).subscheme ↘ Spec (.of k))]
 
 local notation "U" =>
-  Scheme.blowupComponent (K := k) C (Φ.boundaryNormalizationComponentEquiv k hΦ ρ)
+  Scheme.blowupComponent (K := k) C (Φ.boundaryNormalizationComponentEquiv k ρ)
 local notation "e" =>
   (ρ.boundaryNormalizationComponentIso k hΦ ≪≫
     ρ.boundaryIsoProjectiveLine k hΦ hdim hm hprim)
@@ -62,15 +62,16 @@ local notation "nodal" => PrestableFamily.atWorstNodalOfRelativeDimensionOne (f 
 local notation "L" => Proj.symmetricAlgebraTwistingBundle k (Fin 2 → k) 1
 local notation "s[" c "]" => projectiveLine.binomialSection k (Units.val ((c : kˣ)⁻¹))
 
+include hΦ in
 /-- On every other normalization component, the binomial center ideal restricts to
 the unit ideal. -/
 theorem Ray.comap_ker_binomialCenterOnBoundary_normalizationComponent_eq_top_of_ne
     (τ : Φ.Ray) (h : ρ ≠ τ) (c : kˣ) :
     (ρ.binomialCenterOnBoundary k hdim hm hprim c).ker.comap
-      (((C).blowupComponent (K := k) (Φ.boundaryNormalizationComponentEquiv k hΦ τ)).ι ≫
+      (((C).blowupComponent (K := k) (Φ.boundaryNormalizationComponentEquiv k τ)).ι ≫
         ν) = ⊤ := by
-  rw [← τ.boundaryNormalizationComponentIso_hom_boundaryComponentι k hΦ, comap_comp,
-    ρ.comap_ker_binomialCenterOnBoundary_eq_top_of_ne k hΦ hdim hm hprim c τ h, comap_top]
+  rw [← τ.boundaryNormalizationComponentIso_hom_rayDivisorToBoundary k hΦ, comap_comp,
+    ρ.comap_ker_binomialCenterOnBoundary_eq_top_of_ne k hdim hm hprim c τ h, comap_top]
 
 attribute [local instance] Ray.isProper_boundaryComponent_of_prestableFamily
 
@@ -78,16 +79,16 @@ attribute [local instance] Ray.isProper_boundaryComponent_of_prestableFamily
 ideal of `X₀ + c⁻¹ X₁` in the projective coordinate of that component. -/
 theorem Ray.comap_ker_binomialCenterOnBoundary_normalizationComponent (c : kˣ) :
     (ρ.binomialCenterOnBoundary k hdim hm hprim c).ker.comap ((U).ι ≫ ν) =
-      ((InvertibleSheaf.pullback (e).hom).obj L).zeroIdeal
+      ((InvertibleSheaf.pullback (e).hom).obj L).zeroIdealSheaf
         ((e).hom.pullbackSections (L).obj ⊤ s[c]) := by
   calc
     _ = ((ρ.binomialCenterOnBoundary k hdim hm hprim c).ker.comap
-        (ρ.boundaryComponentι k hΦ)).comap (ρ.boundaryNormalizationComponentIso k hΦ).hom := by
-      rw [← comap_comp, ρ.boundaryNormalizationComponentIso_hom_boundaryComponentι k]
+        (ρ.rayDivisorToBoundary k)).comap (ρ.boundaryNormalizationComponentIso k hΦ).hom := by
+      rw [← comap_comp, ρ.boundaryNormalizationComponentIso_hom_rayDivisorToBoundary k hΦ]
     _ = _ := by
-      rw [ρ.comap_ker_binomialCenterOnBoundary_eq_zeroIdeal k hΦ hdim hm hprim c,
-        InvertibleSheaf.zeroIdeal_pullbackSections, ← comap_comp, ← Iso.trans_hom]
-      exact (InvertibleSheaf.zeroIdeal_pullbackSections L _ s[c]).symm
+      rw [ρ.comap_ker_binomialCenterOnBoundary_eq_zeroIdealSheaf k hΦ hdim hm hprim c,
+        InvertibleSheaf.zeroIdealSheaf_pullbackSections, ← comap_comp, ← Iso.trans_hom]
+      exact (InvertibleSheaf.zeroIdealSheaf_pullbackSections L _ s[c]).symm
 
 variable {σ : Φ.cones} (hρ : ρ.toCone ≤ σ) (τ : Φ.Ray) (hτ : τ.toCone ≤ σ)
   (a : Fin 2) (ha : 0 < (if a = 1 then 1 else -1 : ℤ) * m τ.primitiveGenerator)
@@ -100,7 +101,7 @@ theorem Ray.polynomialPoint_comp_boundaryNormalizationComponent_subschemeι :
     p[a] ≫ (e).inv ≫ (U).ι ≫ ν ≫ (D).subschemeι = Φ.distinguishedSection (R := k) σ := by
   rw [Iso.trans_inv, Category.assoc,
     ρ.boundaryNormalizationComponentIso_inv_ι_blowupToBase_assoc k,
-    ρ.boundaryComponentι_subschemeι k]
+    ρ.rayDivisorToBoundary_subschemeι k]
   fin_cases a
   · apply ρ.polynomialPoint_comp_boundaryIsoProjectiveLine_inv_subschemeι_of_neg k hΦ hdim hm hprim
       hρ τ hτ
@@ -172,9 +173,9 @@ theorem Ray.branchRationalPoint_comp_toBlowup_eq_normalizationEndpoint
   let f := (U).ι ≫ ν ≫ (D).subschemeι
   have hf : Function.Injective f := by
     dsimp only [f]
-    rw [← ρ.boundaryNormalizationComponentIso_hom_boundaryComponentι_assoc k,
-      ρ.boundaryComponentι_subschemeι k]
-    exact ((Φ.rayDivisorIdeal k hΦ ρ).subschemeι).isClosedEmbedding.injective.comp
+    rw [← ρ.boundaryNormalizationComponentIso_hom_rayDivisorToBoundary_assoc k hΦ,
+      ρ.rayDivisorToBoundary_subschemeι k]
+    exact ((Φ.rayIdealSheaf k ρ).subschemeι).isClosedEmbedding.injective.comp
       (ρ.boundaryNormalizationComponentIso k hΦ).hom.isClosedEmbedding.injective
   have hproj₀ : l₀ ≫ f = Φ.distinguishedSection (R := k) σ := by
     simpa only [l₀, f, Category.assoc] using hnode₀

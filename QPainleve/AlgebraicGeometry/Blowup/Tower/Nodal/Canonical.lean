@@ -54,7 +54,7 @@ variable {k : Type u} [Field k] [PerfectField k] {X Y : Scheme.{u}}
   (hN : AtWorstNodalOfRelativeDimensionOne (D.subschemeι ≫ X ↘ Spec (.of k)))
 
 local notation "s" => (X ↘ Spec (CommRingCat.of k))
-local notation "K(" Z ")" => mk (canonicalBundle k Z 2)
+local notation "K(" Z ")" => mk (Scheme.canonicalBundle k Z 2)
 
 include hD hN in
 /-- On a nodal tower, the total boundary ideal is the reduced total boundary
@@ -107,8 +107,7 @@ theorem logCanonicalClass_radical_comap_toBase :
     hT.isClosedPointTower.smoothOfRelativeDimension s
   let hRam := hT.isClosedPointTower.isEffectiveCartier_ramificationIdealSheafToBase k
   let hR := (hT.radical_comap_toBase hD hN).1
-  let hTot := hT.isClosedPointTower.isEffectiveCartier_totalTransform
-    ((s).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero) hD
+  let hTot := T.isEffectiveCartier_comap_toBase hD
   have hProd := TauCeti.isEffectiveCartier_mul hR hRam
   have hIdeal := hT.comap_toBase_eq_radical_mul_ramification hD hN
   have hPic : pullback T.toBase (mk hD.toInvertibleSheaf) =

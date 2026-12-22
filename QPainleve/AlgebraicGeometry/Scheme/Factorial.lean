@@ -7,6 +7,7 @@ module
 
 public import Mathlib.AlgebraicGeometry.OpenImmersion
 public import Mathlib.RingTheory.UniqueFactorizationDomain.Defs
+public import TauCeti.AlgebraicGeometry.StructureSheaf.Stalk.Basic
 
 import Mathlib.GroupTheory.MonoidLocalization.UniqueFactorization
 
@@ -21,20 +22,12 @@ public section
 
 namespace AlgebraicGeometry
 
-/-- Stalks of the spectrum of a factorial ring are factorial. -/
-theorem uniqueFactorizationMonoid_stalk_Spec (R : CommRingCat) [UniqueFactorizationMonoid R]
-    (x : Spec R) : UniqueFactorizationMonoid ((Spec R).presheaf.stalk x) := by
-  have : x.asIdeal.IsPrime := x.isPrime
-  let : Algebra R ((Spec R).presheaf.stalk x) := StructureSheaf.stalkAlgebra R x
-  have : IsLocalization.AtPrime ((Spec R).presheaf.stalk x) x.asIdeal :=
-    StructureSheaf.IsLocalization.to_stalk R x
-  exact UniqueFactorizationMonoid.of_isLocalization x.asIdeal.primeCompl _
-
 /-- A point in an open affine chart with factorial coordinate ring has a factorial stalk. -/
 theorem Scheme.Hom.uniqueFactorizationMonoid_stalk_of_affineChart {X : Scheme} {R : CommRingCat}
     (j : Spec R ⟶ X) [IsOpenImmersion j] [UniqueFactorizationMonoid R] (x : Spec R) :
     UniqueFactorizationMonoid (X.presheaf.stalk (j x)) :=
   (CategoryTheory.asIso (j.stalkMap x)).commRingCatIsoToRingEquiv.toMulEquiv.symm
-    |>.uniqueFactorizationMonoid (uniqueFactorizationMonoid_stalk_Spec R x)
+    |>.uniqueFactorizationMonoid
+      (TauCeti.AlgebraicGeometry.StructureSheaf.uniqueFactorizationMonoid_stalk x)
 
 end AlgebraicGeometry

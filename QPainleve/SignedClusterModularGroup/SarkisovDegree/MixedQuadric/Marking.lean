@@ -78,7 +78,7 @@ theorem exists_sarkisov_step_of_quadric_corner_and_smooth_centers
     let : Nonempty A.fan.cones := A.isComplete.nonempty_cones
     let : SmoothOfRelativeDimension 2 fA := by
       rw [Fan.finiteFanScheme_over k₀, ← rankTwo]
-      exact A.fan.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ A.isRegular
+      exact A.isRegular.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
     let x := mark[T,hT,fA,g]
     let C := A.fan.hirzebruchPicardBasis k₀ b 0 A.isRegular r hr
     C.repr x.1 0 < -x.2 j + -x.2 l →

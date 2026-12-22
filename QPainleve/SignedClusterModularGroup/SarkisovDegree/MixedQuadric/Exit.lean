@@ -42,7 +42,7 @@ local notation "fP" => (P ↘ S)
 local notation "H" => mk (Proj.symmetricAlgebraTwistingBundle k₀ (Fin 3 → k₀) 1)
 local notation "X[" coeff "," Δ "]" => Fan.finiteFanScheme coeff Δ
 local notation "f[" Δ "]" => (X[k₀,Δ] ↘ S)
-local notation "B[" Δ "," h "]" => Fan.toricBoundaryIdeal k₀ Δ (Fan.IsComplete.nonempty_cones h)
+local notation "B[" Δ "]" => Fan.boundaryIdealSheaf Δ k₀
 local notation "rankTwo(" b ")" => Eq.trans (finrank_eq_card_basis b) (Fintype.card_fin 2)
 local notation "pt" => IsLocalRing.closedPoint k₀
 local notation "center[" b "," ρ "," c "]" =>
@@ -84,7 +84,7 @@ theorem exists_sarkisov_path_of_quadric_opposite_corner_and_smooth_center
     letI : Nonempty Φ.cones := hc.nonempty_cones
     letI : SmoothOfRelativeDimension 2 f[Φ] := by
       rw [Fan.finiteFanScheme_over k₀, ← rankTwo(b)]
-      exact Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+      exact hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
     letI : Y.Over S := ⟨T.toBase ≫ f[Φ]⟩
     letI : SmoothOfRelativeDimension 2 (Y ↘ S) := hT.smoothOfRelativeDimension f[Φ]
     letI : IsIntegral Y := hT.isIntegral f[Φ]
@@ -98,8 +98,8 @@ theorem exists_sarkisov_path_of_quadric_opposite_corner_and_smooth_center
         (e.inv ≫ g) ≫ fP = U.toBase ≫ f[Q.fan] ∧ Scheme.BirationalOver (e.inv ≫ g) (𝟙 P) ∧
         letI : SmoothOfRelativeDimension 2 f[Q.fan] := by
           rw [Fan.finiteFanScheme_over k₀, ← rankTwo(b)]
-          exact Q.fan.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ Q.isRegular
-        B[Q.fan,Q.isComplete].comap U.toBase =
+          exact Q.isRegular.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
+        B[Q.fan].comap U.toBase =
           D.comap e.inv * hU.ramificationIdealSheafToBase k₀ ∧
         let y := mark[U,hU,f[Q.fan],e.inv ≫ g]
         let β' := (Q.fan.hirzebruchPicardBasis k₀ d 0 Q.isRegular t ht).repr y.1 1

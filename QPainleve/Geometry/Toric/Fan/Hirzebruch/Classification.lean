@@ -86,7 +86,7 @@ theorem exists_iso_projectivePlane_or_hirzebruch (X : Scheme) [X.Over S]
     f.exists_hirzebruch_model_of_projectiveLine_fibers K b hi hfibers
   refine Or.inr ⟨Φ, hΦ, hc, n, r, e, ?_, hr, ?_⟩
   · intro hn
-    let J := Φ.rayDivisorIdeal K hΦ (r 0)
+    let J := Φ.rayIdealSheaf K (r 0)
     have hJ : J.IsExceptionalCurveOfFirstKind :=
       (Φ.isExceptionalCurveOfFirstKind_iff_of_hirzebruch K b n hΦ hc r hr J).2 ⟨hn, rfl⟩
     exact hmin (J.comap e.inv) (hJ.comap_of_isIso e.inv)

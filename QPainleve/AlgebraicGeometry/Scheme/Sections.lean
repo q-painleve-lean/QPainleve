@@ -13,8 +13,7 @@ public import Mathlib.AlgebraicGeometry.Restrict
 # Global functions on a disjoint open cover
 
 Restriction to a pairwise disjoint open cover identifies the ring of global functions
-with the product of the rings of functions on the covering open subschemes. A scheme
-whose global sections form a field has singleton image under any map into an affine open.
+with the product of the rings of functions on the covering open subschemes.
 -/
 
 public noncomputable section
@@ -79,7 +78,3 @@ theorem globalSectionsEquivOfDisjointCover_apply (hcover : ⨆ i, U i = ⊤)
   (rfl)
 
 end AlgebraicGeometry.Scheme
-
-namespace AlgebraicGeometry.Scheme.Hom
-
-end AlgebraicGeometry.Scheme.Hom

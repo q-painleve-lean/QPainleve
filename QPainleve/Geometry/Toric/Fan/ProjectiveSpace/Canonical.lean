@@ -20,7 +20,6 @@ import QPainleve.AlgebraicGeometry.Morphisms.Smooth.Factorial
 import QPainleve.AlgebraicGeometry.Modules.Differentials.Restriction
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Integral
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Canonical
-import QPainleve.Geometry.Toric.Fan.Boundary.Ideal
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.TensorProduct
 import TauCeti.AlgebraicGeometry.IdealSheaf.Locality
 import TauCeti.AlgebraicGeometry.IdealSheaf.Product
@@ -58,8 +57,8 @@ local notation "𝒫" => MvPolynomial.homogeneousSubmodule (Fin 3) k
 local notation "P" => Proj 𝒫
 local notation "Φ" => projectiveSpace b hi
 local notation "X" => Fan.finiteFanScheme k Φ
-local notation "D" => Fan.toricBoundaryIdeal k Φ inferInstance
-local notation "K" => LineBundleClass.mk (QPainleve.canonicalBundle k P 2)
+local notation "D" => Fan.boundaryIdealSheaf Φ k
+local notation "K" => LineBundleClass.mk (Scheme.canonicalBundle k P 2)
 local notation "H" => Proj.coordinateHyperplaneIdeal (k := k) (n := 2)
 local notation "hH" => Proj.isEffectiveCartier_coordinateHyperplaneIdeal (k := k) (n := 2)
 
@@ -83,16 +82,17 @@ private theorem coordinateHyperplane_genericPoint_injective :
   rw [hz] at hp
   exact hp.stalkIdeal_ne_bot (genericPoint (H l).subscheme) (stalkIdeal_bot _)
 
+omit [Nonempty (Φ).cones] in
 /-- The ideal sheaf of the reduced toric boundary on the projective plane
 represents the canonical class. -/
 theorem mk_toInvertibleSheaf_boundaryIdeal_projectivePlane
     [SmoothOfRelativeDimension 2 (X ↘ S)] (hD : (D).IsEffectiveCartier) :
     LineBundleClass.mk hD.toInvertibleSheaf =
-      LineBundleClass.mk (QPainleve.canonicalBundle k X 2) := by
+      LineBundleClass.mk (Scheme.canonicalBundle k X 2) := by
   classical
   let e := projectivePlaneIso k b hi
   let J : (P).IdealSheafData := (∏ j : Fin 3, H j).radical
-  have hDe : J.comap e.hom = D := projectivePlaneIso_comap_coordinateTriangle k b hi inferInstance
+  have hDe : J.comap e.hom = D := projectivePlaneIso_comap_coordinateTriangle k b hi
   have hDe' : (D).comap e.inv = J := by rw [← hDe, ← comap_comp, e.inv_hom_id, comap_id]
   let hJ : J.IsEffectiveCartier := hDe' ▸ hD.comap e.inv
   let : (P).Over S := ⟨Proj.toSpecCoeff 𝒫⟩
@@ -101,7 +101,7 @@ theorem mk_toInvertibleSheaf_boundaryIdeal_projectivePlane
     change e.hom ≫ Proj.toSpecCoeff 𝒫 = _
     rw [projectivePlaneIso_hom_toSpecCoeff k, finiteFanScheme_over k]⟩
   have : SmoothOfRelativeDimension 2 (P ↘ S) :=
-    Proj.smoothOfRelativeDimension_polynomial k
+    Proj.smoothOfRelativeDimension_toSpecCoeff k 2
   have : QuasiCompact (P ↘ S) := Proj.quasiCompact_toSpecCoeff 𝒫
   have : Smooth (P ↘ S) := SmoothOfRelativeDimension.smooth 2 _
   have : IsIntegral P := Proj.isIntegral_polynomialProj

@@ -157,7 +157,7 @@ theorem exists_marked_positive_section_corner_pivot
     (hpivot : ∀ a, index a ≠ j) :
     let : Nonempty A.fan.cones := A.isComplete.nonempty_cones
     let : SmoothOfRelativeDimension 2 f[A.fan] :=
-      rankTwo[b] ▸ A.fan.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ A.isRegular
+      rankTwo[b] ▸ A.isRegular.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
     let : IsNoetherian X[A.fan] := by
       let : Smooth f[A.fan] := SmoothOfRelativeDimension.smooth 2 _
       exact isNoetherian_of_finiteType f[A.fan]
@@ -174,7 +174,7 @@ theorem exists_marked_positive_section_corner_pivot
       g' ≫ (P ↘ S) = U.toBase ≫ f[C.fan] ∧ Scheme.BirationalOver g' (𝟙 P) ∧
       let : Nonempty C.fan.cones := C.isComplete.nonempty_cones
       let : SmoothOfRelativeDimension 2 f[C.fan] :=
-        rankTwo[b] ▸ C.fan.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ C.isRegular
+        rankTwo[b] ▸ C.isRegular.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
       let : IsNoetherian X[C.fan] := by
         let : Smooth f[C.fan] := SmoothOfRelativeDimension.smooth 2 _
         exact isNoetherian_of_finiteType f[C.fan]
@@ -182,8 +182,8 @@ theorem exists_marked_positive_section_corner_pivot
       let C₁ := C.fan.hirzebruchPicardBasis k₀ d ((e - 1 : ℕ) : ℤ) C.isRegular s hs
       C₁.repr y.1 0 = C₀.repr x.1 0 + x.2 j ∧ C₁.repr y.1 1 = C₀.repr x.1 1 ∧
       y.2 = Fin.append (fun _ : Fin 1 ↦ -C₀.repr x.1 1 - x.2 j) (x.2 ∘ j.succAbove) ∧
-      let c := hT.strictTransformCoefficients (A.fan.rayDivisorIdeal k₀ A.isRegular (r 2))
-      let c' := hU.strictTransformCoefficients (C.fan.rayDivisorIdeal k₀ C.isRegular (s 2))
+      let c := hT.strictTransformCoefficients (A.fan.rayIdealSheaf k₀ (r 2))
+      let c' := hU.strictTransformCoefficients (C.fan.rayIdealSheaf k₀ (s 2))
       c' = Fin.append (0 : Fin 1 → ℤ) (c ∘ j.succAbove) ∧
       (∀ a, ∀ l < index' a, hU.baseCenter l ≠ hU.baseCenter (index' a)) ∧
       (∀ a, (ruling[C.fan,d,(e - 1 : ℕ),s,hs] ≫ baseMap[t])
@@ -210,10 +210,10 @@ theorem exists_marked_positive_section_corner_pivot
     A.fan.exists_hirzebruch_section_corner_picardBasis_ruling k₀ b (e : ℤ) r hr
       A.isRegular A.isComplete σ hσ hsec
   let E := D.comap k.inv
-  have hPole : (A.fan.toricBoundaryIdeal k₀ A.isComplete.nonempty_cones).comap T.toBase =
+  have hPole : (A.fan.boundaryIdealSheaf k₀).comap T.toBase =
       E * ramificationIdealSheaf k₀ T.toBase := by
     have h := comap_eq_mul_ramificationIdealSheaf_comp_iff_of_isIso k₀ k.hom T.toBase 2
-      (D := A.fan.toricBoundaryIdeal k₀ A.isComplete.nonempty_cones) (Q := D)
+      (D := A.fan.boundaryIdealSheaf k₀) (Q := D)
     rw [IsIso.inv_eq_of_hom_inv_id k.hom_inv_id] at h
     exact h.mp (by simpa only [hA] using A.comap_boundaryIdeal)
   -- Perform the link in tower coordinates and put its path back on the prescribed surface.

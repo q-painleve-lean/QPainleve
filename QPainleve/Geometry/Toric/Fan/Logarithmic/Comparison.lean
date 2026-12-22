@@ -7,12 +7,17 @@ module
 
 public import QPainleve.Geometry.Toric.Fan.Logarithmic.Morphism
 
+import Mathlib.AlgebraicGeometry.ZariskisMainTheorem
 import QPainleve.AlgebraicGeometry.Morphisms.Modification.Birational
-import QPainleve.AlgebraicGeometry.Morphisms.Modification.IsoLocus
 import QPainleve.Geometry.Toric.Fan.Logarithmic.Subdivision
 import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Modification
 import QPainleve.Geometry.Toric.Fan.Subdivision.FunctionField
 import QPainleve.Geometry.Toric.Fan.TwoDimensional
+import TauCeti.AlgebraicGeometry.Morphisms.Dominant
+import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
+import TauCeti.AlgebraicGeometry.Morphisms.Modification.FunctionField
+import TauCeti.AlgebraicGeometry.Morphisms.Modification.Lift
+import TauCeti.AlgebraicGeometry.Scheme.Normal
 
 /-!
 # Ordered logarithmic models over a toric subdivision
@@ -42,7 +47,7 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 local notation "S" => Spec (CommRingCat.of K)
 local notation "X[" A "]" => Fan.finiteFanScheme K A
 local notation "π[" H "]" => FanHom.finiteFanSchemeHom K (IsSubdivision.toFanHom H)
-local notation "D[" A "," h "]" => Fan.toricBoundaryIdeal K A (IsComplete.nonempty_cones h)
+local notation "D[" A "]" => Fan.boundaryIdealSheaf A K
 
 variable {f : X ⟶ Φ.finiteFanScheme K} {g : X ⟶ Ψ.finiteFanScheme K}
   (b : Module.Basis (Fin 2) ℤ N)
@@ -103,7 +108,7 @@ theorem IsSubdivision.exists_common_toric_internal_factorization [IsAlgClosed K]
     (H : Ψ.IsSubdivision Φ) (hΦ : Φ.IsRegular) (hΨ : Ψ.IsRegular) (hc : Φ.IsComplete)
     (hfg : g ≫ π[H] = f)
     (hPole : letI := SmoothOfRelativeDimension.smooth 2 (X ↘ S)
-      (D[Φ,hc]).comap f = P * ramificationIdealSheaf K f) :
+      (D[Φ]).comap f = P * ramificationIdealSheaf K f) :
     ∃ (Θ : Fan i) (_ : Θ.IsRegular) (L : Θ.IsSubdivision Ψ),
       letI := (L.trans H).nonempty_cones_of_nonempty hc.nonempty_cones
       ∃ (m : ℕ) (r : Fin m → Θ.Ray) (c : Fin m → Kˣ),
@@ -119,7 +124,7 @@ theorem IsSubdivision.exists_common_toric_internal_factorization [IsAlgClosed K]
   have hN : Module.finrank ℤ N = 2 :=
     (Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)
   let : IsModification π[H] := H.isModification_finiteFanSchemeHom K hΦ hΨ hc.nonempty_cones hN
-  let : IsModification g := IsModification.of_comp_right g π[H]
+  let : IsModification g := IsModification.of_comp g π[H]
   let : g.IsOver S := ⟨by
     rw [Ψ.finiteFanScheme_over K,
       ← H.toFanHom.finiteFanSchemeHom_comp_finiteFanSchemeToSpec K,
@@ -142,7 +147,7 @@ theorem IsSubdivision.exists_lift_of_toric_internal_factorization [IsAlgClosed K
     (hΘ : Θ.IsRegular) (J : Θ.IsSubdivision Φ) {m : ℕ} (r : Fin m → Θ.Ray) (c : Fin m → Kˣ)
     (hfg : g ≫ π[H] = f)
     (hPole : letI := SmoothOfRelativeDimension.smooth 2 (X ↘ S)
-      (D[Φ,hc]).comap f = P * ramificationIdealSheaf K f) :
+      (D[Φ]).comap f = P * ramificationIdealSheaf K f) :
     letI := J.nonempty_cones_of_nonempty hc.nonempty_cones
     let A := Θ.internalBlowupTower K b r c
     ∀ (e : A.1 ≅ X),
@@ -163,11 +168,11 @@ theorem IsSubdivision.exists_lift_of_toric_internal_factorization [IsAlgClosed K
     (Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)
   let : IsModification π[H] := H.isModification_finiteFanSchemeHom K hΦ hΨ hc.nonempty_cones hN
   let : IsModification (g ≫ π[H]) := hfg.symm ▸ ‹IsModification f›
-  let : IsModification g := IsModification.of_comp_right g π[H]
+  let : IsModification g := IsModification.of_comp g π[H]
   let : IsIntegral A.1 := Θ.isIntegral_internalBlowupTower K b r c hΘ
   let : IsModification A.2.toTower.toBase :=
     Θ.isModification_internalBlowupTower_toBase K b r c hΘ
-  refine ⟨L, Scheme.Hom.eq_of_comp_eq_of_isModification π[H] ?_⟩
+  refine ⟨L, IsModification.hom_ext π[H] ?_⟩
   rw [Category.assoc, hfg, he, Category.assoc, ← FanHom.finiteFanSchemeHom_comp K,
     ← IsSubdivision.toFanHom_trans L H]
 

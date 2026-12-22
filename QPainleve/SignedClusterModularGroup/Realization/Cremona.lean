@@ -52,7 +52,7 @@ local notation "Cr" => Chow.cremonaIsometryGroup k M.surface
 variable [IsRationalOver (M.surface ↘ Spec (CommRingCat.of k))]
   (hcan : letI : SmoothOfRelativeDimension 2 (M.surface ↘ Spec (CommRingCat.of k)) := M.smooth
     (LineBundleClass.mk M.isEffectiveCartier_boundaryIdeal.toInvertibleSheaf)⁻¹ =
-      (LineBundleClass.mk (QPainleve.canonicalBundle k M.surface 2))⁻¹)
+      (LineBundleClass.mk (Scheme.canonicalBundle k M.surface 2))⁻¹)
   (hnef : (LineBundleClass.mk M.isEffectiveCartier_boundaryIdeal.toInvertibleSheaf)⁻¹.IsNef k
     (M.surface ↘ Spec (CommRingCat.of k)))
   (hsq : let a := (LineBundleClass.mk M.isEffectiveCartier_boundaryIdeal.toInvertibleSheaf)⁻¹
@@ -252,7 +252,7 @@ local instance (x : M.surface) : UniqueFactorizationMonoid (M.surface.presheaf.s
 
 variable [IsRationalOver (M.surface ↘ Spec (CommRingCat.of K))]
   (hcan : (LineBundleClass.mk M.isEffectiveCartier_boundaryIdeal.toInvertibleSheaf)⁻¹ =
-    (LineBundleClass.mk (QPainleve.canonicalBundle K M.surface 2))⁻¹)
+    (LineBundleClass.mk (Scheme.canonicalBundle K M.surface 2))⁻¹)
   (hnef : (LineBundleClass.mk M.isEffectiveCartier_boundaryIdeal.toInvertibleSheaf)⁻¹.IsNef K
     (M.surface ↘ Spec (CommRingCat.of K)))
   (hsq : let a := (LineBundleClass.mk M.isEffectiveCartier_boundaryIdeal.toInvertibleSheaf)⁻¹

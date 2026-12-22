@@ -34,7 +34,7 @@ theorem fittingIdeal_kaehlerDifferential_eq_map_span_of_ker_eq_span_mul
     (b : Basis (Fin 2) P Ω[P⁄k]) {x y : P}
     (hx : b 0 = D k P x) (hy : b 1 = D k P y)
     (f : P →ₐ[k] A) (hf : Function.Surjective f)
-    (hker : RingHom.ker f = Ideal.span {x * y}) :
+    (hker : RingHom.ker (f : P →+* A) = Ideal.span {x * y}) :
     fittingIdeal A Ω[A⁄k] 1 = (Ideal.span {x, y}).map (f : P →+* A) := by
   let Q := P ⧸ Ideal.span {x * y}
   let := Module.Finite.of_basis (b.baseChange Q)

@@ -40,7 +40,7 @@ variable {k : Type u} [Field k] {X Y : Scheme.{u}} [IsIntegral X]
   [SmoothOfRelativeDimension 2 (Y ↘ Spec (.of k))]
   {f : X ⟶ Y} [f.IsOver (Spec (.of k))]
   {D : Y.IdealSheafData} (hD : D.IsEffectiveCartier)
-  (ω : hD.toInvertibleSheaf ≅ canonicalBundle k Y 2)
+  (ω : hD.toInvertibleSheaf ≅ Scheme.canonicalBundle k Y 2)
   {P : X.IdealSheafData} (hP : P.IsEffectiveCartier)
   (hTotal : (D.comap f).IsEffectiveCartier)
   (hRam : letI := SmoothOfRelativeDimension.smooth 2 (X ↘ Spec (.of k))

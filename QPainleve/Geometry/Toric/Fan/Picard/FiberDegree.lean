@@ -116,7 +116,7 @@ theorem exists_isEffectiveCartier_mem_support_hirzebruchPicardBasis_zero [IsAlgC
     change SmoothOfRelativeDimension 2 (X[Φ] ↘ S)
     rw [Φ.finiteFanScheme_over k₀]
     exact ((Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)) ▸
-      Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+      hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
   let : Smooth f := hdim.smooth
   let q := Φ.characterRuling k₀ m h
   let p := pointOfClosedPoint f x hx ≫ q
@@ -162,7 +162,7 @@ theorem hirzebruch_fiber_degree_eq_classIntersectionNumber [IsAlgClosed k₀]
     (hT : IsClosedPointTower X[Φ] T) (L : LineBundleClass Y) :
     let : SmoothOfRelativeDimension 2 f[Φ] := by
       rw [Fan.finiteFanScheme_over k₀]
-      exact rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+      exact rankTwo ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
     let : Y.Over S := ⟨T.toBase ≫ f[Φ]⟩
     let v := (T.picardMarking hT f[Φ]).symm (Additive.ofMul L)
     (C[Φ,e,hΦ,r,hr]).repr v.1 1 =
@@ -177,7 +177,7 @@ theorem hirzebruch_fiber_degree_eq_classIntersectionNumber [IsAlgClosed k₀]
     congrArg Additive.toMul ((T.picardMarking hT f[Φ]).apply_symm_apply (Additive.ofMul L))
   dsimp only at hmark
   rw [hv] at hmark
-  simp only [picardMarking_apply, picardHom_apply_zero, Pi.zero_apply, mul_zero,
+  simp only [picardMarking_apply, picardHom_apply_zero_right, Pi.zero_apply, mul_zero,
     Finset.sum_const_zero, sub_zero] at hmark
   have hdegree := (Fan.hirzebruchPicardBasis_intersection_repr k₀ b e hΦ r hr hc v.1).1
   rw [Chow.intersectionBilinForm_apply] at hdegree
@@ -188,12 +188,12 @@ theorem hirzebruch_fiber_degree_eq_classIntersectionNumber [IsAlgClosed k₀]
 omit [(Φ.finiteFanScheme k₀).IsProjectiveOver k₀] in
 /-- Further closed-point blowups of a specified Hirzebruch resolution preserve
 the fiber degree of a pulled-back class. -/
-theorem hirzebruch_fiber_degree_eq_of_append [PerfectField k₀]
+theorem hirzebruch_fiber_degree_eq_of_append
     (hT : IsClosedPointTower X[Φ] T) {a : ℕ} {W : Scheme} {A : BlowupTower Y a W}
     (hA : IsClosedPointTower Y A) (L : LineBundleClass Y) :
     let : SmoothOfRelativeDimension 2 f[Φ] := by
       rw [Fan.finiteFanScheme_over k₀]
-      exact rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+      exact rankTwo ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
     let v := (T.picardMarking hT f[Φ]).symm (Additive.ofMul L)
     let w := ((T.append A).picardMarking (hT.append hA) f[Φ]).symm
       (Additive.ofMul (pullback A.toBase L))
@@ -206,7 +206,7 @@ theorem hirzebruch_fiber_degree_eq_of_append [PerfectField k₀]
     apply (LinearEquiv.symm_apply_eq _).mpr
     apply Additive.toMul.injective
     simp only [toMul_ofMul, picardMarking_apply, picardHom_append, Fin.append_left,
-      Fin.append_right, Prod.mk.eta, picardHom_apply_zero, hv]
+      Fin.append_right, Prod.mk.eta, picardHom_apply_zero_right, hv]
   rw [hw]
 
 variable {Ψ : Fan i} [Nonempty Ψ.cones] [(Ψ.finiteFanScheme k₀).IsProjectiveOver k₀]
@@ -226,10 +226,10 @@ theorem hirzebruch_fiber_degree_eq_of_common_ruling [IsAlgClosed k₀]
     (L : LineBundleClass Z) :
     let : SmoothOfRelativeDimension 2 f[Φ] := by
       rw [Fan.finiteFanScheme_over k₀]
-      exact rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+      exact rankTwo ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
     let : SmoothOfRelativeDimension 2 f[Ψ] := by
       rw [Fan.finiteFanScheme_over k₀]
-      exact rankTwo ▸ Ψ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΨ
+      exact rankTwo ▸ hΨ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
     let v := (T.picardMarking hT f[Φ]).symm (Additive.ofMul (pullback k.hom L))
     let w := (U.picardMarking hU f[Ψ]).symm (Additive.ofMul L)
     (C[Φ,e,hΦ,r,hr]).repr v.1 1 = (C[Ψ,d,hΨ,s,hs]).repr w.1 1 := by
@@ -257,10 +257,10 @@ theorem hirzebruch_fiber_degree_eq_of_common_subdivision [IsAlgClosed k₀]
     (hq' : q ≫ K.toFanHom.finiteFanSchemeHom k₀ = k.hom ≫ U.toBase) (L : LineBundleClass Y) :
     let : SmoothOfRelativeDimension 2 f[Φ] := by
       rw [Fan.finiteFanScheme_over k₀]
-      exact rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+      exact rankTwo ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
     let : SmoothOfRelativeDimension 2 f[Ψ] := by
       rw [Fan.finiteFanScheme_over k₀]
-      exact rankTwo ▸ Ψ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΨ
+      exact rankTwo ▸ hΨ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
     let v := (T.picardMarking hT f[Φ]).symm (Additive.ofMul L)
     let w := (U.picardMarking hU f[Ψ]).symm (Additive.ofMul (pullback (k.inv ≫ A.toBase) L))
     (C[Φ,e,hΦ,r,hr]).repr v.1 1 = (C[Ψ,d,hΨ,s,hs]).repr w.1 1 := by
@@ -316,7 +316,7 @@ theorem neg_exceptionalCoeff_le_hirzebruch_fiber_degree [IsAlgClosed k₀]
   let := hcones
   let : SmoothOfRelativeDimension 2 f := by
     rw [Φ.finiteFanScheme_over k₀]
-    exact rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+    exact rankTwo ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
   let : IsNoetherian X[Φ] := isNoetherian_of_finiteType f
   obtain ⟨D, hD, hj, hClass⟩ := Φ.exists_isEffectiveCartier_mem_support_hirzebruchPicardBasis_zero
     k₀ b e hΦ r hr _ (hT.isClosed_baseCenter j)
@@ -338,7 +338,7 @@ theorem base_order_le_hirzebruch_fiber_degree [IsAlgClosed k₀]
     let : Nonempty Φ.cones := hc.nonempty_cones
     let : SmoothOfRelativeDimension 2 f := by
       rw [Φ.finiteFanScheme_over k₀]
-      exact rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+      exact rankTwo ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
     let : IsNoetherian X[Φ] := isNoetherian_of_finiteType f
     let v : Additive (LineBundleClass X[Φ]) × (Fin n → ℤ) :=
       (T.picardMarking hT f).symm (Additive.ofMul (pullback g H))

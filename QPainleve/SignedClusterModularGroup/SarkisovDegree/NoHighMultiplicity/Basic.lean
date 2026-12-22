@@ -51,7 +51,7 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "X[" coeff "," A "]" => Fan.finiteFanScheme coeff A
 local notation "f[" A "]" => (X[k₀,A] ↘ S)
-local notation "B[" A "," h "]" => Fan.toricBoundaryIdeal k₀ A (Fan.IsComplete.nonempty_cones h)
+local notation "B[" A "]" => Fan.boundaryIdealSheaf A k₀
 local notation "P" => Proj (homogeneousSubmodule k₀ (Fin 3 → k₀))
 local notation "fP" => (P ↘ S)
 local notation "H" => mk (Proj.symmetricAlgebraTwistingBundle k₀ (Fin 3 → k₀) 1)
@@ -82,7 +82,7 @@ the Sarkisov bidegree decreases, independently of the resulting total base order
 theorem exists_sarkisov_decrease_of_no_high_multiplicity (D : Y.IdealSheafData) :
     let : Nonempty Φ.cones := hc.nonempty_cones
     let : SmoothOfRelativeDimension 2 f[Φ] :=
-      rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+      rankTwo ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
     let : Y.Over S := ⟨T.toBase ≫ f[Φ]⟩
     let : T.toBase.IsOver S := ⟨rfl⟩
     let : SmoothOfRelativeDimension 2 (Y ↘ S) := hT.smoothOfRelativeDimension f[Φ]
@@ -90,7 +90,7 @@ theorem exists_sarkisov_decrease_of_no_high_multiplicity (D : Y.IdealSheafData) 
     let x := (T.picardMarking hT f[Φ]).symm (Additive.ofMul (pullback g H))
     let M := (∑ j, -x.2 j).toNat
     let β := (C).repr x.1 1
-    B[Φ,hc].comap T.toBase = D * ramificationIdealSheaf k₀ T.toBase →
+    B[Φ].comap T.toBase = D * ramificationIdealSheaf k₀ T.toBase →
     (∀ j, 2 * (-x.2 j) ≤ β) →
     (∃ (hr₀ : (fun j ↦ (r j).primitiveGenerator) = ![b 0, b 1, -b 0, (0 : ℤ) • b 0 - b 1])
       (Z : Scheme) (U : BlowupTower X[k₀,Φ] n Z) (hU : IsClosedPointTower X[k₀,Φ] U) (k : Y ≅ Z),
@@ -98,7 +98,7 @@ theorem exists_sarkisov_decrease_of_no_high_multiplicity (D : Y.IdealSheafData) 
       k.hom ≫ U.toBase = T.toBase ≫ τ[hr₀] ∧
       (k.inv ≫ g) ≫ fP = U.toBase ≫ f[Φ] ∧
       Scheme.BirationalOver (k.inv ≫ g) (𝟙 P) ∧
-      B[Φ,hc].comap (T.toBase ≫ τ[hr₀]) = D * ramificationIdealSheaf k₀ (T.toBase ≫ τ[hr₀]) ∧
+      B[Φ].comap (T.toBase ≫ τ[hr₀]) = D * ramificationIdealSheaf k₀ (T.toBase ≫ τ[hr₀]) ∧
       let y := (U.picardMarking hU f[Φ]).symm (Additive.ofMul (pullback (k.inv ≫ g) H))
       let β' := (Fan.hirzebruchPicardBasis k₀ b 0 hΦ r hr₀).repr y.1 1
       0 < β' ∧ ∀ M', hirzebruchSarkisovBidegree β'.toNat M' <
@@ -110,7 +110,7 @@ theorem exists_sarkisov_decrease_of_no_high_multiplicity (D : Y.IdealSheafData) 
       k.hom ≫ U.toBase = T.toBase ≫ π[s] ≫ planeIso[d].hom ∧
       (k.inv ≫ g) ≫ fP = U.toBase ≫ fP ∧
       Scheme.BirationalOver (k.inv ≫ g) (𝟙 P) ∧
-      B[Plane[d],Fan.isComplete_projectiveSpace d Φ.lattice].comap (T.toBase ≫ π[s]) =
+      B[Plane[d]].comap (T.toBase ≫ π[s]) =
         D * ramificationIdealSheaf k₀ (T.toBase ≫ π[s]) ∧
       let y := (U.picardMarking hU fP).symm (Additive.ofMul (pullback (k.inv ≫ g) H))
       0 < degree y.1 ∧ ∀ M', planeSarkisovBidegree (degree y.1).toNat M' <
@@ -138,8 +138,8 @@ theorem exists_sarkisov_decrease_of_no_high_multiplicity (D : Y.IdealSheafData) 
     refine Or.inl ⟨hr, _, q.tower, hQ, q.iso, rfl, hproj, hg', hbir', ?_, hpos, fun M' ↦ ?_⟩
     · apply comap_eq_mul_ramificationIdealSheaf_comp k₀ T.toBase τ 2 _ hpole
       rw [ramificationIdealSheaf_eq_top_of_isOpenImmersion, mul_top]
-      exact (Fan.quadricRulingExchange b hΦ hc r hr).comap_toricBoundaryIdeal_finiteFanSchemeHom
-        k₀ _ _
+      exact (Fan.quadricRulingExchange b hΦ hc r hr).comap_boundaryIdealSheaf_finiteFanSchemeHom
+        k₀ hc.nonempty_cones hc.nonempty_cones
     · have hswap := (hT.picardMarking_symm_rulingExchange k₀ b hΦ hc r hr (pullback g H)).1 1
       rw [pullback_comp, Equiv.swap_apply_right] at hswap
       rw [hswap, Prod.Lex.lt_iff, ofLex_hirzebruchSarkisovBidegree,
@@ -153,7 +153,7 @@ theorem exists_sarkisov_decrease_of_no_high_multiplicity (D : Y.IdealSheafData) 
       hproj, hg', hbir', ?_, ?_, fun M' ↦ ?_⟩
     · let : SmoothOfRelativeDimension 2 f[Plane[d]] := by
         simpa only [Fan.finiteFanScheme_over k₀, rankTwo] using
-          (Plane[d]).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hReg
+          hReg.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
       exact comap_eq_mul_ramificationIdealSheaf_comp k₀ T.toBase π[s] 2
         (s.comap_boundaryIdeal_eq_mul_ramificationIdealSheaf k₀ hReg hΦ
           (Fan.isComplete_projectiveSpace d Φ.lattice) rankTwo) hpole

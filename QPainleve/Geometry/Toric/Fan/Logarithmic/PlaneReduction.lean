@@ -41,7 +41,7 @@ local notation "S" => Spec (CommRingCat.of k₀)
 local notation "X[" Δ "]" => Fan.finiteFanScheme k₀ Δ
 local notation "s[" Δ "]" => Fan.finiteFanSchemeToSpec k₀ Δ
 local notation "π[" H "]" => FanHom.finiteFanSchemeHom k₀ (IsSubdivision.toFanHom H)
-local notation "B[" Δ "," h "]" => Fan.toricBoundaryIdeal k₀ Δ (IsComplete.nonempty_cones h)
+local notation "B[" Δ "]" => Fan.boundaryIdealSheaf Δ k₀
 
 attribute [local instance] MvPolynomial.gradedAlgebra
 
@@ -57,7 +57,7 @@ private theorem factor_plane_projection
     (p : Z ⟶ X[projectiveSpace b hi]) [p.IsOver S] [IsModification p]
     {D : Z.IdealSheafData}
     (hpole : letI : Smooth (Z ↘ S) := SmoothOfRelativeDimension.smooth 2 _
-      (B[projectiveSpace b hi,isComplete_projectiveSpace b hi]).comap p =
+      (B[projectiveSpace b hi]).comap p =
         D * ramificationIdealSheaf k₀ p) :
     let e := planeIso(b,hi)
     let q := p ≫ e.hom
@@ -66,7 +66,7 @@ private theorem factor_plane_projection
       ∃ hover : q ≫ P ↘ S = Z ↘ S,
         letI : q.IsOver S := ⟨hover⟩
         letI : Smooth (Z ↘ S) := SmoothOfRelativeDimension.smooth 2 _
-        ((B[projectiveSpace b hi,isComplete_projectiveSpace b hi]).comap e.inv).comap q =
+        ((B[projectiveSpace b hi]).comap e.inv).comap q =
           D * ramificationIdealSheaf k₀ q := by
   intro e q
   have he : e.hom ≫ (P ↘ S) = s[projectiveSpace b hi] := by
@@ -85,8 +85,7 @@ private theorem factor_plane_projection
     (Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)
   let : SmoothOfRelativeDimension 2 (X[projectiveSpace b hi] ↘ S) := by
     simpa only [hRank, finiteFanScheme_over k₀] using
-      (projectiveSpace b hi).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
-        (isRegular_projectiveSpace b hi)
+      (isRegular_projectiveSpace b hi).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
   let : Smooth (X[projectiveSpace b hi] ↘ S) := SmoothOfRelativeDimension.smooth 2 _
   obtain ⟨n, Y, U, a, hU, ha⟩ :=
     q.exists_isClosedPointTower_factorization (k := k₀) (IsModification.birationalOver q)
@@ -118,11 +117,11 @@ theorem exists_common_nodal_plane_reduction
         (Module.finrank_eq_card_basis (b j)).trans (Fintype.card_fin 2)
       letI : SmoothOfRelativeDimension 2 (X[Φ j] ↘ S) :=
         Eq.mpr (congrArg (SmoothOfRelativeDimension 2) ((Φ j).finiteFanScheme_over k₀))
-          (hRank ▸ (Φ j).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ (hΦ j))
+          (hRank ▸ (hΦ j).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀)
       letI : Nonempty (Φ j).cones := (hcΦ j).nonempty_cones
-      let hB := (Φ j).isEffectiveCartier_boundaryIdeal k₀ (hΦ j) (hcΦ j) hRank
-      ∃ (ω : hB.toInvertibleSheaf ≅ canonicalBundle k₀ X[Φ j] 2)
-        (hTotal : ((B[Φ j,hcΦ j]).comap (f j)).IsEffectiveCartier)
+      let hB := (Φ j).isEffectiveCartier_boundaryIdealSheaf k₀ (hΦ j)
+      ∃ (ω : hB.toInvertibleSheaf ≅ Scheme.canonicalBundle k₀ X[Φ j] 2)
+        (hTotal : ((B[Φ j]).comap (f j)).IsEffectiveCartier)
         (hRam : letI := SmoothOfRelativeDimension.smooth 2 (X ↘ S)
           (ramificationIdealSheaf k₀ (f j)).IsEffectiveCartier),
         pullbackTopFormDivisor k₀ (f j) 2 hB ω hTotal hRam = -hD.toCartierDivisor) :
@@ -153,18 +152,18 @@ theorem exists_common_nodal_plane_reduction
             IsClosedPointTower P U ∧ a.hom ≫ U.toBase = q ∧
             ∃ hover : q ≫ P ↘ S = Z ↘ S,
               letI : q.IsOver S := ⟨hover⟩
-              ((B[Ψ,isComplete_projectiveSpace (b j) (Φ j).lattice]).comap e.inv).comap q =
+              ((B[Ψ]).comap e.inv).comap q =
                 (D.comap T.toBase).radical * ramificationIdealSheaf k₀ q := by
   let Ψ j := projectiveSpace (b j) (Φ j).lattice
   have hΨ j : (Ψ j).IsRegular := isRegular_projectiveSpace (b j) (Φ j).lattice
   have hcΨ j : (Ψ j).IsComplete := isComplete_projectiveSpace (b j) (Φ j).lattice
   have hPole (j : ι) :
       letI : Smooth (X ↘ S) := SmoothOfRelativeDimension.smooth 2 _
-      (B[Φ j,hcΦ j]).comap (f j) = D * ramificationIdealSheaf k₀ (f j) := by
+      (B[Φ j]).comap (f j) = D * ramificationIdealSheaf k₀ (f j) := by
     let hRank := (Module.finrank_eq_card_basis (b j)).trans (Fintype.card_fin 2)
     let : SmoothOfRelativeDimension 2 (X[Φ j] ↘ S) :=
       Eq.mpr (congrArg (SmoothOfRelativeDimension 2) ((Φ j).finiteFanScheme_over k₀))
-          (hRank ▸ (Φ j).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ (hΦ j))
+          (hRank ▸ (hΦ j).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀)
     obtain ⟨ω, hTotal, hRam, hω⟩ := hdiv j
     exact (QPainleve.pullbackTopFormDivisor_eq_neg_iff k₀ (f j) 2 _ ω hTotal hD hRam).mp hω
   obtain ⟨n, Z, T, hT, h⟩ := exists_common_nodal_resolution_of_toric_changes k₀
@@ -174,7 +173,7 @@ theorem exists_common_nodal_plane_reduction
     hT.isClosedPointTower.smoothOfRelativeDimension (X ↘ S)
   let : IsNoetherian X := isNoetherian_of_finiteType (X ↘ S)
   let : IsIntegral Z := hT.isClosedPointTower.isIntegral (X ↘ S)
-  let : Z.IsProjectiveOver k₀ := T.isProjectiveOver k₀
+  let : Z.IsProjectiveOver k₀ := T.isProjectiveOver k₀ (h := ⟨rfl⟩)
   refine ⟨n, Z, T, hT, fun j ↦ ?_⟩
   obtain ⟨Ω, J, K, g, hΩ, hchain, hchain', hproj, hΔ⟩ := h j
   refine ⟨Ω, J, K, g, hΩ, hchain, hchain', hproj, fun Δ _ L ↦ (hΔ Δ L).1, ?_⟩

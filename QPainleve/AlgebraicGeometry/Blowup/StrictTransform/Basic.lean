@@ -9,12 +9,10 @@ public import TauCeti.AlgebraicGeometry.Blowup.StrictTransform.Restriction
 public import TauCeti.AlgebraicGeometry.Blowup.StrictTransform.Basic
 public import QPainleve.AlgebraicGeometry.Blowup.Isomorphism
 import QPainleve.AlgebraicGeometry.IdealSheaf.Restriction
-import TauCeti.AlgebraicGeometry.Blowup.ExceptionalDivisor
 import TauCeti.AlgebraicGeometry.Blowup.Restriction
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
-import TauCeti.AlgebraicGeometry.IdealSheaf.Colon
-import TauCeti.AlgebraicGeometry.IdealSheaf.Extension
 import TauCeti.AlgebraicGeometry.IdealSheaf.Locality
+import TauCeti.AlgebraicGeometry.SchemeTheoreticImage.FlatBaseChange
 
 /-!
 # Strict transforms of closed subschemes
@@ -77,56 +75,6 @@ theorem ker_blowupMap_eq_ker_blowupMap_subschemeι {D X : Scheme.{u}}
     rw [Category.assoc, blowupMap_blowupToBase, blowupIso_hom_blowupToBase_assoc, he]
   rw [← hcomp, Scheme.Hom.ker_comp_of_isIso]
 
-/-- The intersection of the strict-transform ideal and the exceptional ideal equals
-their product. The strict-transform ideal is saturated with respect to the locally
-principal exceptional ideal. -/
-theorem inf_ker_blowupMap_subschemeι_exceptional {X : Scheme.{u}} (I D : X.IdealSheafData) :
-    (I.blowupMap D.subschemeι).ker ⊓ I.comap I.blowupToBase =
-      (I.blowupMap D.subschemeι).ker * I.comap I.blowupToBase := by
-  let S := (I.blowupMap D.subschemeι).ker
-  let E := I.comap I.blowupToBase
-  change S ⊓ E = S * E
-  let j := Scheme.Opens.ι (E.support.compl)
-  have hS : S = ((D.comap I.blowupToBase).comap j).map j :=
-    ker_blowupMap_subschemeι_eq_map_comap I D
-  have hEj : E.comap j = ⊤ :=
-    (comap_eq_top_iff _ _).mpr (Scheme.Opens.ι_preimage_self _)
-  rw [inf_eq_colon_mul _ _ I.isEffectiveCartier_comap_blowupToBase.locallyPrincipal]
-  congr 1
-  apply le_antisymm _ (le_colon _ _)
-  have hcomap : ((S.colon E) * E).comap j ≤ S.comap j :=
-    comap_mono j (colon_mul_le S E)
-  rw [comap_mul, hEj, ← one_eq_top, mul_one] at hcomap
-  have ht : S.comap j ≤ (D.comap I.blowupToBase).comap j := by
-    rw [hS]
-    exact comap_map_le _ _
-  exact ((le_map_iff_comap_le).mpr (hcomap.trans ht)).trans_eq hS.symm
-
-/-- Restricting the strict transform to an open of the blowup computes the
-scheme-theoretic closure of the restricted total transform off the exceptional divisor. -/
-theorem comap_ker_blowupMap_subschemeι_eq_map_comap_of_isOpenImmersion
-    {X : Scheme.{u}} [IsLocallyNoetherian X]
-    (I D : X.IdealSheafData) {Y : Scheme.{u}} (j : Y ⟶ I.blowup) [IsOpenImmersion j] :
-    let V := j ⁻¹ᵁ (I.comap I.blowupToBase).support.compl
-    (I.blowupMap D.subschemeι).ker.comap j =
-      ((D.comap (j ≫ I.blowupToBase)).comap V.ι).map V.ι := by
-  let U := (I.comap I.blowupToBase).support.compl
-  have : IsLocallyNoetherian I.blowup := LocallyOfFiniteType.isLocallyNoetherian I.blowupToBase
-  dsimp only
-  rw [ker_blowupMap_subschemeι_eq_map_comap,
-    comap_map_of_isPullback_of_isOpenImmersion _ (isPullback_morphismRestrict j U).flip]
-  simp only [← comap_comp, U, morphismRestrict_ι_assoc]
-
-/-- Strict-transform ideals commute with restriction to an open subscheme of the base. -/
-theorem comap_ker_blowupMap_subschemeι_blowupMap_of_isOpenImmersion
-    {X Y : Scheme.{u}} [IsLocallyNoetherian X] (I D : X.IdealSheafData)
-    (f : Y ⟶ X) [IsOpenImmersion f] :
-    (I.blowupMap D.subschemeι).ker.comap (I.blowupMap f) =
-      ((I.comap f).blowupMap (D.comap f).subschemeι).ker := by
-  rw [comap_ker_blowupMap_subschemeι_eq_map_comap_of_isOpenImmersion,
-    ker_blowupMap_subschemeι_eq_map_comap, blowupMap_blowupToBase, comap_comp D,
-    ← compl_support_comap, comap_comap_blowupMap]
-
 /-- A base isomorphism identifying center ideals carries strict transforms to strict
 transforms of the inverse-image ideals. -/
 theorem comap_ker_blowupMap_subschemeι_blowupIso {X Y : Scheme.{u}}
@@ -167,19 +115,8 @@ theorem comap_ker_blowupMap_subschemeι_of_comap_eq_top {X Y : Scheme.{u}}
     ext x
     simp
   have : IsIso (Scheme.Opens.ι (⊤ : Y.Opens)) := Y.topIso.isIso_hom
-  rw [comap_ker_blowupMap_subschemeι_eq_map_comap_of_isOpenImmersion, hW,
+  rw [comap_ker_blowupMap_subschemeι_eq_map_comap, hW,
     map_comap_of_isClosedImmersion, Scheme.Hom.ker_eq_bot_of_isIso, sup_bot_eq]
-
-/-- The strict transform agrees with the total transform on the complement of
-the exceptional divisor. -/
-theorem comap_ker_blowupMap_subschemeι_exceptionalCompl
-    {X : Scheme.{u}} [IsLocallyNoetherian X] (I J : X.IdealSheafData) :
-    let W : I.blowup.Opens := (I.comap I.blowupToBase).support.compl
-    (I.blowupMap J.subschemeι).ker.comap W.ι = (J.comap I.blowupToBase).comap W.ι := by
-  let W : I.blowup.Opens := (I.comap I.blowupToBase).support.compl
-  have : IsLocallyNoetherian I.blowup := LocallyOfFiniteType.isLocallyNoetherian I.blowupToBase
-  have he := comap_map_of_isOpenImmersion ((J.comap I.blowupToBase).comap W.ι) W.ι
-  simpa only [ker_blowupMap_subschemeι_eq_map_comap] using he
 
 /-- On an open of a blowup, a factor of the total transform obtained by removing a power
 of the exceptional ideal defines the strict transform if the exceptional complement in
@@ -208,7 +145,7 @@ theorem comap_ker_blowupMap_subschemeι_eq_of_factor {X V Z : Scheme.{u}}
     rw [hU, ← comap_comp]
     exact hd
   rw [ker_blowupMap_subschemeι_eq_map_comap,
-    comap_map_of_isPullback_of_isOpenImmersion _ (isPullback_morphismRestrict c W).flip,
+    comap_map_of_isPullback_of_flat _ _ (isPullback_morphismRestrict c W).flip,
     ← comap_comp, ← hcomp, comap_comp, htotal, map_comap_ker_of_isSchemeTheoreticallyDominant]
 
 /-- If the center restricts to an effective Cartier divisor on a closed subscheme,
@@ -217,17 +154,8 @@ theorem exists_subschemeIso_of_strictTransform_eq {X : Scheme.{u}} (I : X.IdealS
     {D : X.IdealSheafData} {B : I.blowup.IdealSheafData} (h : (I.blowupMap D.subschemeι).ker = B)
     (hJ : (I.comap D.subschemeι).IsEffectiveCartier) :
     ∃ e : B.subscheme ≅ D.subscheme, e.hom ≫ D.subschemeι = B.subschemeι ≫ I.blowupToBase := by
-  let g := I.blowupMap D.subschemeι
-  let π := (I.comap D.subschemeι).blowupToBase
-  have : IsIso π := (isIso_blowupToBase_iff _).mpr hJ
-  have hB : B.subschemeι.ker = g.ker := B.ker_subschemeι.trans h.symm
-  let j := IsClosedImmersion.lift B.subschemeι g hB.le
-  have : IsIso j := IsClosedImmersion.isIso_lift _ _ hB
-  refine ⟨(asIso j).symm ≪≫ asIso π, ?_⟩
-  have hj : j ≫ B.subschemeι = I.blowupMap D.subschemeι := IsClosedImmersion.lift_fac _ _ _
-  change (asIso j).inv ≫ π ≫ D.subschemeι = B.subschemeι ≫ I.blowupToBase
-  rw [← I.blowupMap_blowupToBase, ← hj]
-  simp only [Category.assoc, asIso_inv, IsIso.inv_hom_id_assoc]
+  subst h
+  exact ⟨I.blowupStrictTransformIso _ hJ, I.blowupStrictTransformIso_hom_comp _ hJ⟩
 
 variable {D X : Scheme.{u}} (I : X.IdealSheafData) (i : D ⟶ X)
 

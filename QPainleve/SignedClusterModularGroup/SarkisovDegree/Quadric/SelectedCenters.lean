@@ -45,7 +45,7 @@ local notation "P" => Proj (homogeneousSubmodule k₀ (Fin 3 → k₀))
 local notation "fP" => (P ↘ S)
 local notation "H" => mk (Proj.symmetricAlgebraTwistingBundle k₀ (Fin 3 → k₀) 1)
 local notation "rankTwo" => Eq.trans (finrank_eq_card_basis b) (Fintype.card_fin 2)
-local notation "B[" Δ "," h "]" => Fan.toricBoundaryIdeal k₀ Δ (Fan.IsComplete.nonempty_cones h)
+local notation "B[" Δ "]" => Fan.boundaryIdealSheaf Δ k₀
 local notation "fiberRay[" t "]" => r ((![1, 3] : Fin 2 → Fin 4) t)
 local notation "center[" a "," ρ "," c "]" => Fan.Ray.binomialCenter ρ k₀
   (Eq.trans (finrank_eq_card_basis a) (Fintype.card_fin 2))
@@ -72,14 +72,14 @@ theorem exists_sarkisov_path_of_quadric_two_smooth_fiber_centers
     {D : Y.IdealSheafData} :
     let : Nonempty Φ.cones := hc.nonempty_cones
     let : SmoothOfRelativeDimension 2 f[Φ] :=
-      rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+      rankTwo ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
     let : Y.Over S := ⟨T.toBase ≫ f[Φ]⟩
     let : SmoothOfRelativeDimension 2 (Y ↘ S) := hT.smoothOfRelativeDimension f[Φ]
     let : IsIntegral Y := hT.isIntegral f[Φ]
     let x := mark[T,hT,f[Φ],g]
     let α := (Φ.hirzebruchPicardBasis k₀ b 0 hΦ r hr).repr x.1 0
     let β := (Φ.hirzebruchPicardBasis k₀ b 0 hΦ r hr).repr x.1 1
-    B[Φ,hc].comap T.toBase = D * hT.ramificationIdealSheafToBase k₀ →
+    B[Φ].comap T.toBase = D * hT.ramificationIdealSheafToBase k₀ →
     α < -x.2 j + -x.2 l →
     ∃ (A Q : LogarithmicProjection k₀ i D) (_ : SarkisovPath A Q)
       (a : Basis (Fin 2) ℤ N) (s : Fin 4 ≃ Q.fan.Ray)
@@ -90,8 +90,8 @@ theorem exists_sarkisov_path_of_quadric_two_smooth_fiber_centers
       X[k₀,Q.fan].IsProjectiveOver k₀ ∧
       (e.inv ≫ g) ≫ fP = U.toBase ≫ f[Q.fan] ∧ Scheme.BirationalOver (e.inv ≫ g) (𝟙 P) ∧
       let : SmoothOfRelativeDimension 2 f[Q.fan] :=
-        rankTwo ▸ Q.fan.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ Q.isRegular
-      B[Q.fan,Q.isComplete].comap U.toBase = D.comap e.inv * hU.ramificationIdealSheafToBase k₀ ∧
+        rankTwo ▸ Q.isRegular.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
+      B[Q.fan].comap U.toBase = D.comap e.inv * hU.ramificationIdealSheafToBase k₀ ∧
       let y := mark[U,hU,f[Q.fan],e.inv ≫ g]
       let β' := (Q.fan.hirzebruchPicardBasis k₀ a 0 Q.isRegular s hs).repr y.1 1
       0 < β' ∧ β' = α + β + x.2 j + x.2 l ∧ β' < β := by

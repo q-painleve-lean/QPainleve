@@ -21,6 +21,7 @@ import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Pullback
 import TauCeti.AlgebraicGeometry.IdealSheaf.Extension
 import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
 import TauCeti.AlgebraicGeometry.Noetherian
+import TauCeti.AlgebraicGeometry.SchemeTheoreticImage.FlatBaseChange
 
 /-!
 # Toric presentations along closed-point towers
@@ -49,7 +50,7 @@ namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
 variable (k₀ : Type) [Field k₀] [IsAlgClosed k₀] [NeZero (2 : k₀)]
 
 local notation "S" => Spec (CommRingCat.of k₀)
-local notation "K(" W ")" => LineBundleClass.mk (QPainleve.canonicalBundle k₀ W 2)
+local notation "K(" W ")" => LineBundleClass.mk (Scheme.canonicalBundle k₀ W 2)
 
 variable {b} [X.Over (Spec (.of k₀))] [X.IsProjectiveOver k₀] [IsIntegral X]
   [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k₀))] {n : ℕ} {T : BlowupTower X n Y}
@@ -81,7 +82,7 @@ theorem hasToricPresentation_of_closedPointTower (hT : IsClosedPointTower X T)
     let : W.Over S := ⟨U.toBase ≫ s⟩
     let : SmoothOfRelativeDimension 2 (W ↘ S) := hU.smoothOfRelativeDimension s
     have : IsIntegral W := hU.isIntegral s
-    have : W.IsProjectiveOver k₀ := U.isProjectiveOver k₀
+    have : W.IsProjectiveOver k₀ := U.isProjectiveOver k₀ (h := ⟨rfl⟩)
     have : IsNoetherian W := U.isNoetherian
     intro _ _ hcan h
     have hbase : (U.snoc I).toBase ≫ s = π ≫ (W ↘ S) := by
@@ -90,8 +91,8 @@ theorem hasToricPresentation_of_closedPointTower (hT : IsClosedPointTower X T)
     -- Pointwise descent uses the last blowup followed by the intermediate structure map.
     have hclass (f : I.blowup ⟶ S) (hf : f = π ≫ (W ↘ S))
         (hs : SmoothOfRelativeDimension 2 f) :
-        @QPainleve.canonicalBundle k₀ _ I.blowup ⟨f⟩ 2 hs =
-          @QPainleve.canonicalBundle k₀ _ I.blowup ⟨π ≫ (W ↘ S)⟩ 2
+        @Scheme.canonicalBundle k₀ _ I.blowup ⟨f⟩ 2 hs =
+          @Scheme.canonicalBundle k₀ _ I.blowup ⟨π ≫ (W ↘ S)⟩ 2
             (smoothOfRelativeDimension_blowup_closed_point (W ↘ S) hp) := by
       subst f
       rfl
@@ -145,7 +146,7 @@ theorem hasToricPresentation_of_closedPointTower_of_iso (hT : IsClosedPointTower
       mk_pullback_canonicalBundle]
   have hmap : B' = B.map a.hom := by
     have hcomap := congrArg (fun J : Z.IdealSheafData ↦ J.comap a.inv)
-      (B.comap_map_of_isOpenImmersion a.hom)
+      (B.comap_map_of_flat_of_mono a.hom)
     rw [← comap_comp, Iso.inv_hom_id, comap_id] at hcomap
     exact hcomap.symm
   have h' : (B'.map T.toBase).HasToricPresentation s b i := by rwa [hmap, ← map_comp]

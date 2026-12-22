@@ -127,10 +127,11 @@ base surfaces. -/
 theorem finrank_picard_add_canonical_square_of_common_resolution
     [Module.Finite ℤ (Pic(X))] [Module.Free ℤ (Pic(X))] :
     (Module.finrank ℤ (Pic(X)) : ℤ) +
-        Chow.classIntersectionNumber k X (mk (canonicalBundle k X 2)) (mk (canonicalBundle k X 2)) =
+        Chow.classIntersectionNumber k X (mk (Scheme.canonicalBundle k X 2))
+          (mk (Scheme.canonicalBundle k X 2)) =
       (Module.finrank ℤ (Pic(Z)) : ℤ) +
-        Chow.classIntersectionNumber k Z (mk (canonicalBundle k Z 2))
-          (mk (canonicalBundle k Z 2)) := by
+        Chow.classIntersectionNumber k Z (mk (Scheme.canonicalBundle k Z 2))
+          (mk (Scheme.canonicalBundle k Z 2)) := by
   have : IsNoetherian X := isNoetherian_of_finiteType fX
   have : IsNoetherian Z := isNoetherian_of_finiteType fZ
   have : Module.Free ℤ (Pic(Z)) := (free_picard_iff_of_common_resolution k hT hU e).mp ‹_›
@@ -141,7 +142,7 @@ theorem finrank_picard_add_canonical_square_of_common_resolution
   have : SmoothOfRelativeDimension 2 (Y ↘ Spec (.of k)) := hT.smoothOfRelativeDimension fX
   have : SmoothOfRelativeDimension 2 (W ↘ Spec (.of k)) := hU.smoothOfRelativeDimension fZ
   have hc := Chow.classIntersectionNumber_pullback_of_isIso k e.hom
-    (mk (canonicalBundle k Y 2)) (mk (canonicalBundle k Y 2))
+    (mk (Scheme.canonicalBundle k Y 2)) (mk (Scheme.canonicalBundle k Y 2))
   rw [LineBundleClass.pullback_mk, LineBundleClass.mk_pullback_canonicalBundle,
     classIntersectionNumber_canonicalBundle k hU,
     classIntersectionNumber_canonicalBundle k hT] at hc

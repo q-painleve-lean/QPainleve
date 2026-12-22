@@ -8,11 +8,8 @@ module
 public import QPainleve.LinearAlgebra.Determinant.Dual
 public import TauCeti.Geometry.Toric.Algebraic.DualSemigroup.Basic
 public import TauCeti.Geometry.Toric.Algebraic.Fan.Ray
-public import TauCeti.Geometry.Toric.Algebraic.Fan.Subdivision
+public import TauCeti.Geometry.Toric.Algebraic.Fan.Subdivision.Basic
 public import TauCeti.Geometry.Toric.Algebraic.Ray.Primitive
-
-import Mathlib.Tactic.FinCases
-import TauCeti.Geometry.Toric.Algebraic.Ray.Generation
 
 /-!
 # Primitive generators of fan rays
@@ -103,7 +100,7 @@ theorem Ray.eq_or_eq_neg_of_detCharacter_eq_zero (ρ : Φ.Ray) (b : Module.Basis
   have hvn : n • u = v := by
     apply b.detDualEquiv.injective
     ext x
-    simpa only [map_zsmul, LinearMap.smul_apply, AddMonoidHom.zsmul_apply,
+    simpa only [map_zsmul, LinearMap.smul_apply, smul_apply,
       LinearMap.toAddMonoidHom_coe] using DFunLike.congr_fun hn x
   obtain ⟨f, hf⟩ := isPrimitive_def.mp hprim
   have hunit : IsUnit n :=
@@ -119,21 +116,6 @@ theorem Ray.toCone_le_iff (ρ : Φ.Ray) (σ : Φ.cones) :
     Set.singleton_subset_iff]
   rfl
 
-/-- A subdivision retains every ray of the original fan. -/
-theorem IsSubdivision.ray_mem (h : Ψ.IsSubdivision Φ) (ρ : Φ.Ray) :
-    ρ.toCone.val ∈ Ψ.cones := by
-  let x := i ρ.primitiveGenerator
-  have hx : x ∈ Φ.support := Φ.subset_support ρ.toCone.property ρ.primitiveGenerator_mem
-  obtain ⟨σ, hσ, hxσ⟩ := Ψ.mem_support.mp (h.support_eq.symm ▸ hx)
-  obtain ⟨τ, hτ, hστ⟩ := h.exists_cone_le hσ
-  have hρσ : ρ.toCone.val ≤ σ := by
-    rw [ρ.toCone_eq_hull_primitiveGenerator, Submodule.span_singleton_le_iff_mem]
-    exact hxσ
-  have hface := (Φ.isFaceOf_of_le hτ ρ.toCone.property (hρσ.trans hστ)).inf
-    (PointedCone.IsFaceOf.refl σ)
-  rw [inf_eq_right.mpr hστ, inf_eq_left.mpr hρσ] at hface
-  exact Ψ.mem_of_isFaceOf hσ hface
-
 /-- A primitive lattice vector lying in a ray is its canonical generator. -/
 theorem Ray.primitiveGenerator_eq_of_mem_of_isPrimitive (ρ : Φ.Ray) {v : N}
     (hm : i v ∈ ρ.toCone.val) (hp : IsPrimitive v) : ρ.primitiveGenerator = v :=
@@ -142,7 +124,7 @@ theorem Ray.primitiveGenerator_eq_of_mem_of_isPrimitive (ρ : Φ.Ray) {v : N}
 /-- An old ray, viewed as a ray of the subdividing fan. Its underlying cone is definitionally
 the original cone, so the two affine charts share a coordinate ring. -/
 @[expose] def IsSubdivision.liftRay (h : Φ.IsSubdivision Ψ) (ρ : Ψ.Ray) : Φ.Ray :=
-  ⟨⟨ρ.toCone.val, h.ray_mem ρ⟩, ρ.property⟩
+  ⟨⟨ρ.toCone.val, h.ray_mem_cones ρ⟩, ρ.property⟩
 
 /-- The ray of the subdivision is the same cone. -/
 @[simp]

@@ -40,8 +40,8 @@ theorem tropical_finsupp_apply (g : Generator ι) (B : SkewExchangeMatrix ι)
     by_cases h : i = k
     · subst i
       simp
-    · simp only [tropical_mutate_of_ne_smul B _ h, Finsupp.sub_apply, Finsupp.add_apply,
-        Finsupp.smul_apply, Finsupp.inf_apply, Finsupp.zero_apply]
+    · simp only [tropical_mutate_of_ne_smul B _ h, sub_apply, add_apply,
+        smul_apply, Finsupp.inf_apply, zero_apply]
   | permute σ => simp
   | invert => simp
 

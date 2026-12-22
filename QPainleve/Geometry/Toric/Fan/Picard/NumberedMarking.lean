@@ -109,8 +109,9 @@ private theorem numberedPicardCoordinates_apply (x : A) :
 /-- Interpret the numbered ray coefficients as pulled-back toric divisors and the
 center coefficients as the full transforms of the exceptional divisors. -/
 def numberedInternalBlowupPicardMap : A →ₗ[ℤ] Pic Y :=
-  (T).picardHom ∘ₗ numberedPicardCoordinates K hΦ e o
+  (T).picardHom.toIntLinearMap ∘ₗ numberedPicardCoordinates K hΦ e o
 
+omit [PerfectField K] in
 /-- The numbered map in the ordered tower marking. -/
 theorem numberedInternalBlowupPicardMap_apply (x : A) :
     numberedInternalBlowupPicardMap K b hΦ e o ρ c x =
@@ -119,6 +120,7 @@ theorem numberedInternalBlowupPicardMap_apply (x : A) :
   rw [internalBlowupPicardMarking_apply]
   exact congrArg (T).picardHom (numberedPicardCoordinates_apply K hΦ e o x)
 
+omit [PerfectField K] in
 /-- The numbered divisor and exceptional coefficients generate the Picard group. -/
 theorem numberedInternalBlowupPicardMap_surjective :
     Function.Surjective (numberedInternalBlowupPicardMap K b hΦ e o ρ c) := by
@@ -160,16 +162,17 @@ private theorem ker_numberedPicardCoordinates :
   · rintro ⟨χ, rfl⟩
     exact ⟨⟨χ.toAddMonoidHom, funext fun j ↦ by simp⟩, rfl⟩
 
+omit [PerfectField K] in
 /-- The two coordinate character divisors, with zero exceptional coefficients,
 generate all the relations in the numbered Picard presentation. -/
 theorem ker_numberedInternalBlowupPicardMap :
     ker (numberedInternalBlowupPicardMap K b hΦ e o ρ c) =
       Submodule.span ℤ (Set.range fun a : Fin 2 ↦
         Sum.elim (fun j ↦ b.repr (e j).primitiveGenerator a) 0) := by
-  have hinj : Function.Injective (T).picardHom := by
+  have hinj : Function.Injective (T).picardHom.toIntLinearMap := by
     intro x y h
     apply (internalBlowupPicardMarking K b (e ∘ ρ ∘ o) c hΦ).injective
-    simpa only [internalBlowupPicardMarking_apply] using h
+    simpa only [internalBlowupPicardMarking_apply, AddMonoidHom.coe_toIntLinearMap] using h
   rw [numberedInternalBlowupPicardMap, ker_comp_of_ker_eq_bot _ (ker_eq_bot_of_injective hinj),
     ker_numberedPicardCoordinates, ← Submodule.map_top, ← b.dualBasis.span_eq,
     Submodule.map_span, ← Set.range_comp]
@@ -223,7 +226,7 @@ wall matrix on the rays and an orthogonal negative identity on the centers. -/
 theorem numberedInternalBlowupPicardMap_intersection :
     let : (Z).IsProjectiveOver K := Φ.isProjectiveOver_finiteFanScheme_of_isComplete K hΦ hc b
     let : (Y).Over S := ⟨(T).toBase ≫ Z ↘ S⟩
-    let : (Y).IsProjectiveOver K := (T).isProjectiveOver K
+    let : (Y).IsProjectiveOver K := (T).isProjectiveOver K (h := ⟨rfl⟩)
     let : IsIntegral Y := isIntegral_internalBlowupTower K b (e ∘ ρ ∘ o) c hΦ
     let : SmoothOfRelativeDimension 2 (Y ↘ S) := Eq.mp
       (congrArg (fun f ↦ SmoothOfRelativeDimension 2 ((T).toBase ≫ f))
@@ -234,7 +237,7 @@ theorem numberedInternalBlowupPicardMap_intersection :
   have hdim : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
   let : SmoothOfRelativeDimension 2 (Z ↘ S) := by
     rw [finiteFanScheme_over K, ← hdim]
-    exact Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ
+    exact hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K
   have hmark (x y : Pic Z × (Fin n → ℤ)) := classIntersectionNumber_picardMarking K
     (isClosedPointTower_internalBlowupTower K b (e ∘ ρ ∘ o) c) x y
   simp only [picardMarking_apply] at hmark
@@ -284,7 +287,7 @@ theorem numberedInternalBlowupPicardIsometry
     (hQ : Q.compl₁₂ R.mkQ R.mkQ = Matrix.toBilin' G) :
     let : (Z).IsProjectiveOver K := Φ.isProjectiveOver_finiteFanScheme_of_isComplete K hΦ hc b
     let : (Y).Over S := ⟨(T).toBase ≫ Z ↘ S⟩
-    let : (Y).IsProjectiveOver K := (T).isProjectiveOver K
+    let : (Y).IsProjectiveOver K := (T).isProjectiveOver K (h := ⟨rfl⟩)
     let : IsIntegral Y := isIntegral_internalBlowupTower K b (e ∘ ρ ∘ o) c hΦ
     let : SmoothOfRelativeDimension 2 (Y ↘ S) := Eq.mp
       (congrArg (fun f ↦ SmoothOfRelativeDimension 2 ((T).toBase ≫ f))

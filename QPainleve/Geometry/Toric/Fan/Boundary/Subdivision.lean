@@ -8,12 +8,12 @@ module
 public import Mathlib.AlgebraicGeometry.IdealSheaf.Functorial
 public import QPainleve.Geometry.Toric.BaseChange.Boundary.Subdivision
 public import QPainleve.Geometry.Toric.Fan.Boundary.InternalCenter
-public import QPainleve.Geometry.Toric.Fan.Boundary.Ideal
+public import QPainleve.Geometry.Toric.BaseChange.Boundary.RayDivisor
+public import QPainleve.Geometry.Toric.BaseChange.Boundary.StrictTransform
 public import QPainleve.Geometry.Toric.Fan.Subdivision.FunctionField
 public import TauCeti.AlgebraicGeometry.Blowup.StrictTransform.Basic
 public import TauCeti.AlgebraicGeometry.Morphisms.IsoLocus
 
-import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Reduced
 import QPainleve.AlgebraicGeometry.IdealSheaf.Restriction
 import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus
 import QPainleve.AlgebraicGeometry.Morphisms.Pullback.IsoLocus
@@ -22,7 +22,7 @@ import QPainleve.Geometry.Toric.BaseChange.FiniteType
 import QPainleve.Geometry.Toric.BaseChange.Subfan
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 import TauCeti.AlgebraicGeometry.WeilDivisor.Scheme.Order
-import TauCeti.RingTheory.LocalRing.Basic
+import TauCeti.Algebra.Algebra.Hom.Ker
 
 /-!
 # The boundary under a fan subdivision
@@ -55,15 +55,15 @@ variable {N : Type u} {V : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ 
 
 /-- The subdivision morphism restricted to the reduced toric boundaries. -/
 noncomputable def boundaryMap :
-    (Φ.toricBoundaryIdeal k hΦ).subscheme ⟶ (Ψ.toricBoundaryIdeal k hΨ).subscheme :=
+    (Φ.boundaryIdealSheaf k).subscheme ⟶ (Ψ.boundaryIdealSheaf k).subscheme :=
   subschemeMap _ _ (h.toFanHom.finiteFanSchemeHom k) (le_map_iff_comap_le.mpr
-    ((le_radical _).trans_eq (h.radical_comap_toricBoundaryIdeal k hΦ hΨ)))
+    ((le_radical _).trans_eq (h.radical_comap_boundaryIdealSheaf k)))
 
 /-- The boundary map commutes with the ambient toric morphism. -/
 @[reassoc (attr := simp)]
 theorem boundaryMap_comp_subschemeι :
-    (h.boundaryMap k hΦ hΨ) ≫ (Ψ.toricBoundaryIdeal k hΨ).subschemeι =
-      (Φ.toricBoundaryIdeal k hΦ).subschemeι ≫ (h.toFanHom.finiteFanSchemeHom k) :=
+    (h.boundaryMap k) ≫ (Ψ.boundaryIdealSheaf k).subschemeι =
+      (Φ.boundaryIdealSheaf k).subschemeι ≫ (h.toFanHom.finiteFanSchemeHom k) :=
   subschemeMap_subschemeι _ _ _ _
 
 end Boundary
@@ -75,7 +75,7 @@ variable {N : Type u} {V : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ 
   (hΦ : Nonempty Φ.cones) (hΨ : Nonempty Ψ.cones)
 
 /-- A toric subdivision restricts to a morphism of boundaries over the ground field. -/
-instance isOver_boundaryMap : (h.boundaryMap k hΦ hΨ).IsOver (Spec (.of k)) := ⟨by
+instance isOver_boundaryMap : (h.boundaryMap k).IsOver (Spec (.of k)) := ⟨by
   rw [over_eq_subschemeι_comp, ← Category.assoc, boundaryMap_comp_subschemeι,
     Category.assoc, Ψ.finiteFanScheme_over k,
     FanHom.finiteFanSchemeHom_comp_finiteFanSchemeToSpec k,
@@ -89,34 +89,34 @@ variable {N : Type u} {V : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ 
   {i : N →+ V} {Φ Ψ : Fan i} (h : Φ.IsSubdivision Ψ)
 
 /-- Subdivision preserves the order of every rational function along each old boundary ray. -/
-theorem ord_functionFieldMap_liftRay [Nonempty Φ.cones] [Nonempty Ψ.cones]
-    (hΦ : Φ.IsRegular) (hΨ : Ψ.IsRegular) (ρ : Ψ.Ray)
+theorem ord_functionFieldMap_liftRay [Nonempty Φ.cones] [Nonempty Ψ.cones] (ρ : Ψ.Ray)
     (g : (Ψ.finiteFanScheme k).functionField) :
     (Φ.finiteFanScheme k).ord ((h.toFanHom.finiteFanSchemeHom k).functionFieldMap g)
-        (Φ.rayBoundaryChartPoint (R := k) hΦ (h.liftRay ρ)).val =
-      (Ψ.finiteFanScheme k).ord g (Ψ.rayBoundaryChartPoint (R := k) hΨ ρ).val := by
+        (Φ.rayGenericPoint k (h.liftRay ρ)).val =
+      (Ψ.finiteFanScheme k).ord g (Ψ.rayGenericPoint k ρ).val := by
   let j := Φ.affineChartι k (h.liftRay ρ).toCone
   let j' : affineChart k Φ.lattice (h.liftRay ρ).toCone.val ⟶ (Ψ.finiteFanScheme k) :=
     Ψ.affineChartι k ρ.toCone
   have : IsOpenImmersion j' := inferInstanceAs (IsOpenImmersion (Ψ.affineChartι k ρ.toCone))
   let X := affineChart k Φ.lattice (h.liftRay ρ).toCone.val
   let x : AlgebraicGeometry.CodimensionOnePoint X :=
-    (isRegular_iff.1 hΦ _ (h.ray_mem ρ)).rayChartPoint Φ.lattice
-      (Φ.isToricCone (h.ray_mem ρ)) ((h.liftRay ρ).toToricRay Φ (h.liftRay ρ).toCone le_rfl) k
+    rayChartPoint Φ.lattice (Φ.isToricCone (h.ray_mem_cones ρ)) k
+      (Ray.toPointedCone_toToricRay Φ (h.liftRay ρ) (h.liftRay ρ).toCone le_rfl)
   have hchart : j ≫ (h.toFanHom.finiteFanSchemeHom k) = j' :=
-    h.affineChartι_comp_finiteFanSchemeHom k (h.ray_mem ρ) ρ.toCone.property
-  have hx : j x.val = (Φ.rayBoundaryChartPoint (R := k) hΦ (h.liftRay ρ)).val :=
-    (Fan.coe_rayBoundaryChartPoint (R := k) _ _ _).symm
-  have hy : j' x.val = (Ψ.rayBoundaryChartPoint (R := k) hΨ ρ).val := by
+    h.affineChartι_comp_finiteFanSchemeHom k (h.ray_mem_cones ρ) ρ.toCone.property
+  have hx : j x.val = (Φ.rayGenericPoint k (h.liftRay ρ)).val :=
+    (Fan.coe_rayGenericPoint_eq_rayChartPoint k _).symm
+  have hy : j' x.val = (Ψ.rayGenericPoint k ρ).val := by
     calc
       j' x.val = (h.toFanHom.finiteFanSchemeHom k) (j x.val) :=
         (congrArg (fun f ↦ f x.val) hchart.symm).trans (Scheme.Hom.comp_apply _ _ _)
-      _ = _ := by rw [hx, h.finiteFanSchemeHom_rayBoundaryChartPoint_liftRay k hΦ hΨ]
+      _ = _ := by rw [hx, h.finiteFanSchemeHom_rayGenericPoint_liftRay k]
   have : Nonempty X := ⟨x.val⟩
   have : IsIntegral X := isIntegral_of_isOpenImmersion j
   have : IsLocallyNoetherian X := isLocallyNoetherian_of_isOpenImmersion j
-  rw [← hx, ← hy, ← TauCeti.AlgebraicGeometry.Scheme.ord_functionFieldMap j _ x.val,
-    ← TauCeti.AlgebraicGeometry.Scheme.ord_functionFieldMap j' _ x.val]
+  rw [← hx, ← hy,
+    ← AlgebraicGeometry.Scheme.Hom.ord_functionFieldMap_of_isIso_stalkMap j (w := x.val),
+    ← AlgebraicGeometry.Scheme.Hom.ord_functionFieldMap_of_isIso_stalkMap j' (w := x.val)]
   exact congrArg (fun a ↦ (affineChart k Φ.lattice (h.liftRay ρ).toCone.val).ord a x.val)
     (ConcreteCategory.congr_hom ((Scheme.Hom.functionFieldMap_comp j _).symm.trans
       (Scheme.Hom.functionFieldMap_congr hchart)) g)
@@ -142,7 +142,8 @@ private theorem binomialCenterEval_liftRay :
   let a := (h.liftRay ρ).binomialCenterEval k hdim
     ((congrArg m (h.primitiveGenerator_liftRay ρ)).trans hm) hp c
   let b := ρ.binomialCenterEval k hdim hm hp c
-  have hker : RingHom.ker a = RingHom.ker b := by
+  have hker : RingHom.ker (RingHomClass.toRingHom a) =
+      RingHom.ker (RingHomClass.toRingHom b) := by
     dsimp only [a, b]
     rw [Ray.ker_binomialCenterEval, Ray.ker_binomialCenterEval]
     have hχ : (h.liftRay ρ).chartCharacter
@@ -150,12 +151,7 @@ private theorem binomialCenterEval_liftRay :
       Subtype.ext (by simp only [Ray.coe_chartCharacter])
     rw [h.liftRay_toToricRay, hχ]
     rfl
-  let r := Algebra.ofId k (_root_.IsLocalRing.ResidueField k)
-  have he : r.comp a = r.comp b := by
-    apply TauCeti.IsLocalRing.algHom_residueField_eq_of_ker_eq
-    exact (RingHom.ker_comp_of_injective a.toRingHom r.toRingHom.injective).trans
-      (hker.trans (RingHom.ker_comp_of_injective b.toRingHom r.toRingHom.injective).symm)
-  exact AlgHom.ext fun x ↦ r.toRingHom.injective (congrArg (fun e ↦ e x) he)
+  exact AlgHom.ker_injective_of_surjective Function.surjective_id hker
 
 /-- The subdivision morphism agrees on old ray centers with the identification of their charts. -/
 @[reassoc (attr := simp)]
@@ -163,7 +159,7 @@ theorem binomialCenter_comp_finiteFanSchemeHom :
     s' ≫ (h.toFanHom.finiteFanSchemeHom k) = s := by
   have hchart : Φ.affineChartι k (h.liftRay ρ).toCone ≫ (h.toFanHom.finiteFanSchemeHom k) =
       Ψ.affineChartι k ρ.toCone :=
-    h.affineChartι_comp_finiteFanSchemeHom k (h.ray_mem ρ) ρ.toCone.property
+    h.affineChartι_comp_finiteFanSchemeHom k (h.ray_mem_cones ρ) ρ.toCone.property
   rw [Ray.binomialCenter_def, Category.assoc, hchart, Ray.binomialCenter_def,
     h.binomialCenterEval_liftRay k ρ hdim hm hp c]
   rfl
@@ -173,7 +169,7 @@ theorem range_binomialCenter_subset_isoLocus :
     Set.range s ⊆ (h.toFanHom.finiteFanSchemeHom k).isoLocus := by
   rw [Ray.binomialCenter_def, Scheme.Hom.comp_base, TopCat.coe_comp]
   exact (Set.range_comp_subset_range _ _).trans
-    (h.range_affineChartι_subset_isoLocus k (h.ray_mem ρ) ρ.toCone.property)
+    (h.range_affineChartι_subset_isoLocus k (h.ray_mem_cones ρ) ρ.toCone.property)
 
 /-- The binomial section in the subdividing fan is the scheme-theoretic inverse image of
 the original section. -/
@@ -189,9 +185,9 @@ theorem isPullback_binomialCenter :
 theorem binomialCenterOnBoundary_comp_boundaryMap :
     Ray.binomialCenterOnBoundary (h.liftRay ρ) k hdim (m := m)
         ((congrArg m (h.primitiveGenerator_liftRay ρ)).trans hm) hp c ≫
-      h.boundaryMap k ⟨(h.liftRay ρ).toCone⟩ ⟨ρ.toCone⟩ =
+      h.boundaryMap k =
         ρ.binomialCenterOnBoundary k hdim hm hp c := by
-  apply (cancel_mono (Ψ.toricBoundaryIdeal k ⟨ρ.toCone⟩).subschemeι).mp
+  apply (cancel_mono (Ψ.boundaryIdealSheaf k).subschemeι).mp
   rw [Category.assoc, boundaryMap_comp_subschemeι, ← Category.assoc,
     Ray.binomialCenterOnBoundary_comp_subschemeι, Ray.binomialCenterOnBoundary_comp_subschemeι]
   exact h.binomialCenter_comp_finiteFanSchemeHom k ρ hdim hm hp c
@@ -227,9 +223,9 @@ theorem binomialCenter_liftRay_comp_finiteFanSchemeHom
 
 /-- Pullback to the refined boundary preserves each binomial center ideal on a lifted ray. -/
 theorem comap_internalCenter {N : Type u} {V : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
-    {i : N →+ V} {Φ Ψ : Fan i} [hΦ₀ : Nonempty Φ.cones] [hΨ₀ : Nonempty Ψ.cones]
+    {i : N →+ V} {Φ Ψ : Fan i}
     (h : Ψ.IsSubdivision Φ) (b : Module.Basis (Fin 2) ℤ N) (ρ : Φ.Ray) (c : kˣ) :
-    (ρ.internalCenter k b c).val.comap (h.boundaryMap k hΨ₀ hΦ₀) =
+    (ρ.internalCenter k b c).val.comap (h.boundaryMap k) =
       ((h.liftRay ρ).internalCenter k b c).val := by
   have hdim := (Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)
   let τ := h.liftRay ρ
@@ -245,24 +241,24 @@ theorem comap_internalCenter {N : Type u} {V : Type*} [AddCommGroup N] [AddCommG
       (ρ.surjective_detCharacter b) c) :=
     ρ.isClosedImmersion_binomialCenter k hdim (b.detDualEquiv_self _)
       (ρ.surjective_detCharacter b) c
-  have hpcomp : p ≫ (Φ.toricBoundaryIdeal k hΦ₀).subschemeι =
+  have hpcomp : p ≫ (Φ.boundaryIdealSheaf k).subschemeι =
       ρ.binomialCenter k hdim (m := μ) (b.detDualEquiv_self _)
         (ρ.surjective_detCharacter b) c :=
     ρ.binomialCenterOnBoundary_comp_subschemeι k hdim (b.detDualEquiv_self _)
       (ρ.surjective_detCharacter b) c
-  have hqcomp : q ≫ (Ψ.toricBoundaryIdeal k hΨ₀).subschemeι =
+  have hqcomp : q ≫ (Ψ.boundaryIdealSheaf k).subschemeι =
       τ.binomialCenter k hdim (m := μ)
         ((congrArg μ (h.primitiveGenerator_liftRay ρ)).trans (b.detDualEquiv_self _))
         (ρ.surjective_detCharacter b) c :=
     τ.binomialCenterOnBoundary_comp_subschemeι k hdim _ _ c
-  have hp : (p ≫ (Φ.toricBoundaryIdeal k hΦ₀).subschemeι).ker.comap
-      (h.toFanHom.finiteFanSchemeHom k) = (q ≫ (Ψ.toricBoundaryIdeal k hΨ₀).subschemeι).ker := by
+  have hp : (p ≫ (Φ.boundaryIdealSheaf k).subschemeι).ker.comap
+      (h.toFanHom.finiteFanSchemeHom k) = (q ≫ (Ψ.boundaryIdealSheaf k).subschemeι).ker := by
     rw [hpcomp, hqcomp]
     exact (ker_eq_comap_of_isPullback _
       (h.isPullback_binomialCenter k ρ hdim (m := μ) (b.detDualEquiv_self _)
         (ρ.surjective_detCharacter b) c)).symm
-  have hker : p.ker.comap (h.boundaryMap k hΨ₀ hΦ₀) = q.ker := by
-    rw [← p.comap_ker_comp_of_isClosedImmersion (Φ.toricBoundaryIdeal k hΦ₀).subschemeι,
+  have hker : p.ker.comap (h.boundaryMap k) = q.ker := by
+    rw [← p.comap_ker_comp_of_isClosedImmersion (Φ.boundaryIdealSheaf k).subschemeι,
       ← comap_comp, h.boundaryMap_comp_subschemeι k, comap_comp, hp,
       q.comap_ker_comp_of_isClosedImmersion]
   rw [Ray.internalCenter_val, Ray.internalCenter_val]
@@ -293,10 +289,10 @@ local notation "p[" b "," ρ "," c "]" =>
 /-- A lift of a binomial center to a common refinement projects to the distinguished
 point on the other fan if the second subdivision contracts the lifted ray to that point. -/
 theorem finiteFanSchemeHom_eq_distinguishedSection_of_binomialCenter
-    (s : F.IsSubdivision Φ) (t : F.IsSubdivision Ψ) [Nonempty F.cones]
+    (s : F.IsSubdivision Φ) (t : F.IsSubdivision Ψ)
     (b : Module.Basis (Fin 2) ℤ N) (hF : F.IsRegular) (τ : Ψ.cones) (ρ : Φ.Ray)
     (hcontract : (Ψ.distinguishedSection (R := k) τ).ker.comap π[t] =
-      F.rayDivisorIdeal k hF (s.liftRay ρ))
+      F.rayIdealSheaf k (s.liftRay ρ))
     (c : kˣ) {z : X[F]} (hz : π[s] z = p[b,ρ,c] pt) :
     π[t] z = Ψ.distinguishedSection (R := k) τ pt := by
   let q := p[b,s.liftRay ρ,c] pt

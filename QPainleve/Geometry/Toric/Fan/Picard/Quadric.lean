@@ -151,8 +151,8 @@ theorem hirzebruchPicardBasis_repr_pullback_quadricRulingExchange
     (C).repr (Additive.ofMul (pullback τ L.toMul)) j = (C).repr L (Equiv.swap 0 1 j) := by
   let P := (pullbackHom τ).toAdditive.toIntLinearMap
   have hP (k : Fin 2) : P (C k) = C (Equiv.swap 0 1 k) := by
-    have h₀ := (E).pullback_primeDivisorClass_rayBoundaryChartPoint K hΦ hΦ (r 0)
-    have h₁ := (E).pullback_primeDivisorClass_rayBoundaryChartPoint K hΦ hΦ (r 1)
+    have h₀ := (E).pullback_primeDivisorClass_rayGenericPoint K hΦ hΦ (r 0)
+    have h₁ := (E).pullback_primeDivisorClass_rayGenericPoint K hΦ hΦ (r 1)
     simp only [quadricRulingExchange_rayEquiv, sub_zero, sub_self] at h₀ h₁
     fin_cases k
     · simpa [P, rayChartDivisorToPicard_single] using congrArg Additive.ofMul h₀
@@ -197,13 +197,14 @@ local notation "rankTwo" => Eq.trans (Module.finrank_eq_card_basis b) (Fintype.c
 variable {Y : Scheme.{0}} {n : ℕ} {T : BlowupTower (Φ.finiteFanScheme K) n Y}
   (hT : IsClosedPointTower (Φ.finiteFanScheme K) T)
 
+omit [PerfectField K] in
 /-- On transport of a closed point tower by the toric ruling exchange, the base
 coordinates of a line bundle are transposed and its total exceptional coefficients
 are unchanged. The transported line bundle is pulled back along the inverse lift. -/
 theorem picardMarking_symm_rulingExchange (L : LineBundleClass Y) :
     let : SmoothOfRelativeDimension 2 f := by
       rw [Fan.finiteFanScheme_over]
-      exact rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ
+      exact rankTwo ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K
     let q := Q(T)
     let hQ := q.isLift.isClosedPointTower hT
     let v : Pic × (Fin n → ℤ) := (T.picardMarking hT f).symm (Additive.ofMul L)
@@ -229,7 +230,7 @@ theorem picardMarking_symm_rulingExchange (L : LineBundleClass Y) :
 local notation "Plane" => Proj (TauCeti.SymmetricAlgebra.homogeneousSubmodule K (Fin 3 → K))
 
 variable [IsAlgClosed K] in
-omit [Nonempty Φ.cones] in
+omit [Nonempty Φ.cones] [PerfectField K] in
 /-- Every base order of a resolved plane line system on a toric quadric is bounded
 by its fiber degree in the exchanged ruling. This degree is the first Hirzebruch
 Picard coordinate in the given frame. -/
@@ -238,7 +239,7 @@ theorem base_order_le_quadric_exchanged_fiber_degree [(Φ.finiteFanScheme K).IsP
     let : Nonempty Φ.cones := hc.nonempty_cones
     let : SmoothOfRelativeDimension 2 f := by
       rw [Fan.finiteFanScheme_over]
-      exact rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ
+      exact rankTwo ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K
     let H := mk (Proj.symmetricAlgebraTwistingBundle K (Fin 3 → K) 1)
     let v := (T.picardMarking hT f).symm (Additive.ofMul (pullback g H))
     (-v.2 j) ≤ (C).repr v.1 0 := by
@@ -258,7 +259,6 @@ theorem base_order_le_quadric_exchanged_fiber_degree [(Φ.finiteFanScheme K).IsP
   exact hbound
 
 section
-
 
 open _root_.CategoryTheory.Limits Chow
 
@@ -287,7 +287,7 @@ private theorem quadric_intersection_section (L : Additive (LineBundleClass X)) 
     classIntersectionNumber K X L.toMul (C 1).toMul = (C).repr L 0 := by
   let : SmoothOfRelativeDimension 2 (X ↘ S) :=
       (by simpa using Module.finrank_eq_card_basis b : Module.finrank ℤ N = 2) ▸
-        Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ
+        hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K
   let B := intersectionBilinForm K X
   rw [← intersectionBilinForm_apply]
   calc
@@ -331,7 +331,7 @@ private theorem exists_quadric_transverse_fiber (t : Kˣ) :
   have hm : m ≠ 0 := by
     intro hz
     have hd : m (b 0) = 1 := by simp
-    rw [hz, AddMonoidHom.zero_apply] at hd
+    rw [hz, zero_apply] at hd
     norm_num at hd
   have hker : j.ker = (p(t)).ker.comap ruling := by
     dsimp only [j]
@@ -346,11 +346,11 @@ private theorem exists_quadric_transverse_fiber (t : Kˣ) :
   have hdim : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
   have : SmoothOfRelativeDimension 2 (X ↘ S) := by
     rw [Fan.finiteFanScheme_over]
-    exact hdim ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ
+    exact hdim ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K
   have : j.IsOver S := ⟨hbase⟩
   have hjcart : j.ker.IsEffectiveCartier := hker.symm ▸ hcart
   rw [← classIntersectionNumber_eq_intersectionNumber_of_isEffectiveCartier_ker K
-    (topologicalKrullDim_eq_of_smoothOfRelativeDimension (X ↘ S) (n := 2)).le j
+    j
     (Scheme.IsCurveOver.topologicalKrullDim_eq_one K) hjcart L.toMul]
   have heq := mk_toInvertibleSheaf_congr hjcart hcart hker
   have hpic := congrArg Additive.toMul hclass
@@ -376,6 +376,7 @@ theorem sum_first_base_orders_le_quadric_transverse_fiber_degree
 
 local notation "H" => mk (Proj.symmetricAlgebraTwistingBundle K (Fin 3 → K) 1)
 
+omit [PerfectField K] in
 variable [IsAlgClosed K] in
 include hc in
 /-- Two first centers of a resolved quadric-to-plane map lie on different
@@ -389,7 +390,7 @@ theorem ne_quadric_transverse_ruling_of_lt_sum_first_base_orders
     (t : Kˣ) (ht : ruling (hT.baseCenter j) ∈ Set.range (p(t))) :
     let : SmoothOfRelativeDimension 2 f :=
       (by simpa using Module.finrank_eq_card_basis b : Module.finrank ℤ N = 2) ▸
-        Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ
+        hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K
     let v := (T.picardMarking hT f).symm (Additive.ofMul (pullback g H))
     (C).repr v.1 0 < -v.2 j + -v.2 l →
     ruling (hT.baseCenter j) ≠ ruling (hT.baseCenter l) := by

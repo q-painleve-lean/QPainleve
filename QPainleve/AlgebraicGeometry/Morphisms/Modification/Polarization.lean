@@ -5,14 +5,19 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Morphisms.Modification.IsoLocus
+public import Mathlib.AlgebraicGeometry.ZariskisMainTheorem
+public import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus
 public import QPainleve.AlgebraicGeometry.Scheme.LocalDimension
 public import TauCeti.AlgebraicGeometry.IntersectionNumber.Basic
 public import TauCeti.AlgebraicGeometry.LineBundle.Ample
+public import TauCeti.AlgebraicGeometry.Morphisms.Dominant
+public import TauCeti.AlgebraicGeometry.Morphisms.Modification.Centre
+public import TauCeti.AlgebraicGeometry.Morphisms.Modification.FunctionField
+public import TauCeti.AlgebraicGeometry.Morphisms.Modification.IsoLocus
+public import TauCeti.AlgebraicGeometry.Scheme.Normal
 import QPainleve.AlgebraicGeometry.Curves.Degree.Ample
-import QPainleve.AlgebraicGeometry.IdealSheaf.Image.Over
+import TauCeti.AlgebraicGeometry.IdealSheaf.Over
 import TauCeti.AlgebraicGeometry.Curves.Basic
-import TauCeti.AlgebraicGeometry.Curves.Image
 import TauCeti.AlgebraicGeometry.SchemeTheoreticImage.Basic
 
 /-!

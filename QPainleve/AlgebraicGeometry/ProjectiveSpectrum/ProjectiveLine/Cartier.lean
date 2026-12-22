@@ -5,8 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.ClosedImmersion
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.SymmetricAlgebra
+public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.ClosedPoint
+public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Factorial
 public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Invertible
 public import TauCeti.AlgebraicGeometry.LineBundle.Functoriality
 public import TauCeti.AlgebraicGeometry.LineBundle.ProjectiveLine.Basic
@@ -48,8 +49,8 @@ theorem exists_cartier_fiber_class_eq_pullback_twistingBundle
   let j := P.fromSpecResidueField y
   have : IsClosedImmersion j := isClosed_singleton_iff_isClosedImmersion.mp hy
   have : TauCeti.AlgebraicGeometry.IsRegular P := ⟨fun _ ↦ inferInstance⟩
-  have hP := P.isEffectiveCartier_ker_fromSpecResidueField_of_dim_eq_one hy
-    (Scheme.IsCurveOver.topologicalKrullDim_eq_one k)
+  have hP := P.isEffectiveCartier_ker_fromSpecResidueField_of_topologicalKrullDim_eq_one
+      (Scheme.IsCurveOver.topologicalKrullDim_eq_one k) hy
   have ht : (LineBundleClass.mk hP.toInvertibleSheaf)⁻¹ =
       LineBundleClass.mk (Proj.symmetricAlgebraTwistingBundle k (Fin 2 → k) 1) := by
     apply Additive.ofMul.injective

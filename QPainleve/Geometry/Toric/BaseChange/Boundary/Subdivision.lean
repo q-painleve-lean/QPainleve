@@ -31,37 +31,51 @@ universe u
 
 variable (R : Type u) [CommRing R] {N : Type u} {V : Type*} [AddCommGroup N]
   [AddCommGroup V] [Module ℝ V] {i : N →+ V} {Φ Ψ : Fan i}
-  (h : Φ.IsSubdivision Ψ) (hΦ : Nonempty Φ.cones) (hΨ : Nonempty Ψ.cones)
+  (h : Φ.IsSubdivision Ψ)
+
+section Reduced
+
+variable [IsReduced R]
 
 /-- Taking the reduced inverse image of the toric boundary gives the subdividing fan's boundary. -/
-theorem radical_comap_toricBoundaryIdeal :
-    ((Ψ.toricBoundaryIdeal R hΨ).comap (h.toFanHom.finiteFanSchemeHom R)).radical =
-      Φ.toricBoundaryIdeal R hΦ := by
-  rw [Ψ.toricBoundaryIdeal_def R hΨ, Φ.toricBoundaryIdeal_def R hΦ, radical_comap_vanishingIdeal]
+theorem radical_comap_boundaryIdealSheaf :
+    ((Ψ.boundaryIdealSheaf R).comap (h.toFanHom.finiteFanSchemeHom R)).radical =
+      Φ.boundaryIdealSheaf R := by
+  rcases isEmpty_or_nonempty Φ.cones with hΦ | hΦ
+  · have : IsEmpty (Φ.finiteFanScheme R) := ⟨fun x ↦
+      hΦ.false (Φ.exists_affineChartι_apply_eq R x).choose⟩
+    exact Subsingleton.elim _ _
+  have hΨ : Nonempty Ψ.cones := ⟨⟨_, h.toFanHom.leastCone_mem hΦ.some.property⟩⟩
+  rw [Ψ.boundaryIdealSheaf_eq_vanishingIdeal R, Φ.boundaryIdealSheaf_eq_vanishingIdeal R,
+    radical_comap_vanishingIdeal]
   exact congrArg vanishingIdeal (Closeds.ext (congrArg (·ᶜ) (h.preimage_range_affineChartι R
     (Φ.bot_mem hΦ.some.property) (Ψ.bot_mem hΨ.some.property))))
 
 /-- An isomorphism over a subdivision identifies the reduced inverse image of the
 original toric boundary with the boundary of the subdividing fan. -/
-theorem radical_comap_toricBoundaryIdeal_of_iso {Y : Scheme.{u}}
+theorem radical_comap_boundaryIdealSheaf_of_iso {Y : Scheme.{u}}
     (f : Y ⟶ Ψ.finiteFanScheme R) (e : Φ.finiteFanScheme R ≅ Y)
     (he : e.hom ≫ f = h.toFanHom.finiteFanSchemeHom R) :
-    (((Ψ.toricBoundaryIdeal R hΨ).comap f).radical).comap e.hom = Φ.toricBoundaryIdeal R hΦ := by
+    (((Ψ.boundaryIdealSheaf R).comap f).radical).comap e.hom = Φ.boundaryIdealSheaf R := by
   rw [← radical_comap_of_isOpenImmersion, ← comap_comp, he,
-    h.radical_comap_toricBoundaryIdeal R hΦ hΨ]
+    h.radical_comap_boundaryIdealSheaf R]
+
+end Reduced
 
 variable [IsDomain R] [IsNoetherianRing R]
 
 /-- The generic point of a surviving ray maps to the original ray point. -/
-theorem finiteFanSchemeHom_rayBoundaryChartPoint_liftRay
-    (hregΦ : Φ.IsRegular) (hregΨ : Ψ.IsRegular) (ρ : Ψ.Ray) :
-    h.toFanHom.finiteFanSchemeHom R (Φ.rayBoundaryChartPoint (R := R) hregΦ (h.liftRay ρ)).val =
-      (Ψ.rayBoundaryChartPoint (R := R) hregΨ ρ).val := by
+theorem finiteFanSchemeHom_rayGenericPoint_liftRay (ρ : Ψ.Ray) :
+    h.toFanHom.finiteFanSchemeHom R (Φ.rayGenericPoint R (h.liftRay ρ)).val =
+      (Ψ.rayGenericPoint R ρ).val := by
   have hchart : Φ.affineChartι R (h.liftRay ρ).toCone ≫ h.toFanHom.finiteFanSchemeHom R =
       Ψ.affineChartι R ρ.toCone :=
-    h.affineChartι_comp_finiteFanSchemeHom R (h.ray_mem ρ) ρ.toCone.property
-  rw [Fan.coe_rayBoundaryChartPoint, ← Scheme.Hom.comp_apply, hchart,
-    Fan.coe_rayBoundaryChartPoint, h.liftRay_toToricRay]
+    h.affineChartι_comp_finiteFanSchemeHom R (h.ray_mem_cones ρ) ρ.toCone.property
+  rw [Fan.coe_rayGenericPoint_eq_affineChartι R _ _ le_rfl,
+    Fan.coe_rayGenericPoint_eq_affineChartι R _ _ le_rfl]
+  refine (congrArg (fun f : affineChart R Φ.lattice (h.liftRay ρ).toCone.val ⟶
+    Ψ.finiteFanScheme R ↦ f _) hchart).trans ?_
+  simp only [h.liftRay_toToricRay]
   rfl
 
 end Fan.IsSubdivision

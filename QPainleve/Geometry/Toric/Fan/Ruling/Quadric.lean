@@ -375,9 +375,9 @@ variable [Nonempty Φ.cones]
 
 /-- The ruling exchange preserves the reduced toric boundary as a closed subscheme. -/
 @[simp]
-theorem comap_boundaryIdeal_quadricRulingExchange :
-    (Φ.toricBoundaryIdeal k inferInstance).comap τ = Φ.toricBoundaryIdeal k inferInstance :=
-  (E).comap_toricBoundaryIdeal_finiteFanSchemeHom k _ _
+theorem comap_boundaryIdeal_quadricRulingExchange [_root_.IsReduced k] :
+    (Φ.boundaryIdealSheaf k).comap τ = Φ.boundaryIdealSheaf k :=
+  (E).comap_boundaryIdealSheaf_finiteFanSchemeHom k ‹_› ‹_›
 
 omit [Nonempty Φ.cones] in
 /-- On the cyclic ray indices, the ruling exchange reverses the cycle and sends

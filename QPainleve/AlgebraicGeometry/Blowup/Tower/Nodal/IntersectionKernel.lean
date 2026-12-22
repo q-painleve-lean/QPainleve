@@ -57,8 +57,7 @@ theorem intKernelGenerator_eq_totalTransform_and_surviving
     letI := (hT.isClosedPointTower.smoothOfRelativeDimension s)
     letI (y : Y) :=
       (T.toBase ≫ s).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two y
-    let htotal := hT.isClosedPointTower.isEffectiveCartier_totalTransform
-      ((s).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero) hD
+    let htotal := T.isEffectiveCartier_comap_toBase hD
     let E := D.comap T.toBase
     (Chow.primeIntersectionMatrix k (E.boundaryPrimeEmbedding ∘ e)).intKernelGenerator i =
         some (htotal.boundaryCoeff ∘ e) ∧

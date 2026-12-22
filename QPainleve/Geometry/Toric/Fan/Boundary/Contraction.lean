@@ -5,12 +5,18 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Morphisms.Modification.IsoLocus
+public import Mathlib.AlgebraicGeometry.ZariskisMainTheorem
+public import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus
 public import QPainleve.Geometry.Toric.Fan.Boundary.Prime
 public import QPainleve.Geometry.Toric.Fan.Boundary.Valuation
 public import QPainleve.Geometry.Toric.BaseChange.Translation
+public import TauCeti.AlgebraicGeometry.Morphisms.Dominant
+public import TauCeti.AlgebraicGeometry.Morphisms.Modification.Centre
+public import TauCeti.AlgebraicGeometry.Morphisms.Modification.FunctionField
+public import TauCeti.AlgebraicGeometry.Morphisms.Modification.IsoLocus
+public import TauCeti.AlgebraicGeometry.Scheme.Normal
 
-import QPainleve.AlgebraicGeometry.OrderOfVanishing.IsoLocus
+import TauCeti.AlgebraicGeometry.WeilDivisor.Scheme.Order
 import QPainleve.Geometry.Toric.Fan.Boundary.Automorphism
 
 /-!
@@ -124,20 +130,22 @@ model, has the same order along a contracted boundary prime as along its present
 theorem ord_contracted_toric_boundary (x : D.boundaryPrimes) (a : (F).functionField) :
     let := isIntegral_internalBlowupTower K b s c hΦ
     let := isModification_internalBlowupTower_toBase K b s c hΦ
-    let := p.isIso_functionFieldMap_of_isModification
+    let := IsModification.isIso_functionFieldMap p
     X.ord (CategoryTheory.inv p.functionFieldMap ((π).functionFieldMap a)) x.val =
-      (F).ord a (Φ.rayBoundaryChartPoint (R := K) hΦ (ρₓ x)).val := by
+      (F).ord a (Φ.rayGenericPoint K (ρₓ x)).val := by
   intro _ _ _
   have : IsNoetherian (P).1 := (WithBoundary.toTower (Sigma.snd P)).isNoetherian
   let y := ((primeEquiv) (ρₓ x)).val
   have hpy : p y = x.val := contraction_internalBlowupBoundaryPrimeEquiv K hΦ b s c p hD x
-  have hπy : π y = (Φ.rayBoundaryChartPoint (R := K) hΦ (ρₓ x)).val :=
+  have hπy : π y = (Φ.rayGenericPoint K (ρₓ x)).val :=
     toBase_internalBlowupBoundaryPrimeEquiv K hΦ b s c _
   have hp := p.mem_isoLocus_of_coheight_eq_one (mem_boundaryPrimes.mp x.property).2
   have hπ := (π).mem_isoLocus_of_coheight_eq_one
-    (Φ.rayBoundaryChartPoint (R := K) hΦ (ρₓ x)).property
-  rw [← hpy, ← p.ord_functionFieldMap_of_mem_isoLocus (hpy.symm ▸ hp), IsIso.inv_hom_id_apply]
-  rw [(π).ord_functionFieldMap_of_mem_isoLocus (hπy.symm ▸ hπ), hπy]
+    (Φ.rayGenericPoint K (ρₓ x)).property
+  have := p.isIso_stalkMap_of_mem_isoLocus (hpy.symm ▸ hp)
+  have := (π).isIso_stalkMap_of_mem_isoLocus (hπy.symm ▸ hπ)
+  rw [← hpy, ← p.ord_functionFieldMap_of_isIso_stalkMap, IsIso.inv_hom_id_apply,
+    (π).ord_functionFieldMap_of_isIso_stalkMap, hπy]
 
 local notation "Xchar" l:arg =>
   algebraMap K (Scheme.functionField F) (c l : K) *
@@ -149,12 +157,12 @@ order vector of the corresponding ray. -/
 theorem ord_contracted_toric_boundary_chargeCharacter (x : D.boundaryPrimes) (l : Fin n) :
     let := isIntegral_internalBlowupTower K b s c hΦ
     let := isModification_internalBlowupTower_toBase K b s c hΦ
-    let := p.isIso_functionFieldMap_of_isModification
+    let := IsModification.isIso_functionFieldMap p
     X.ord (CategoryTheory.inv p.functionFieldMap ((π).functionFieldMap (Xchar l))) x.val =
       rayBoundaryOrders b s (ρₓ x) l := by
   intro _ _ _
   rw [ord_contracted_toric_boundary K hΦ b s c p hD,
-    ord_rayBoundaryChartPoint_chargeCharacter b s K hΦ (ρₓ x) (c l) (c l).ne_zero]
+    ord_rayGenericPoint_chargeCharacter b s K (ρₓ x) (c l) (c l).ne_zero]
 
 /-- Searching the rays of a numbered contracted boundary recovers the index of a prime
 exactly when its scaled charge functions have the specified orders. The finite-index
@@ -164,7 +172,7 @@ theorem boundaryRayOfOrders_eq_some_iff_ord_contracted
     (hindex : (rayChargeMap s).range.toAddSubgroup.index ≠ 0) (j : Fin m) :
     let := isIntegral_internalBlowupTower K b s c hΦ
     let := isModification_internalBlowupTower_toBase K b s c hΦ
-    let := p.isIso_functionFieldMap_of_isModification
+    let := IsModification.isIso_functionFieldMap p
     boundaryRayOfOrders b s (boundary.trans (contractedBoundaryRayEmbedding K hΦ b s c p hD))
       orders = some j ↔ ∀ l,
       X.ord (CategoryTheory.inv p.functionFieldMap ((π).functionFieldMap (Xchar l)))
@@ -201,15 +209,15 @@ theorem apply_internalBlowupBoundaryPrimeEquiv_of_isLift_torusTranslation
   have := isModification_internalBlowupTower_toBase K b s a' hΦ
   let x := (internalBlowupBoundaryPrimeEquiv K hΦ b s a ρ).val
   let y := (internalBlowupBoundaryPrimeEquiv K hΦ b s a' ρ).val
-  have hfix := (Φ.comap_rayDivisorIdeal_eq_iff K hΦ (Φ.torusTranslationIso K χ) ρ).mp
-    (Φ.comap_rayBoundaryIdeal_torusTranslation_hom K hΦ χ ρ)
-  have hx : (π₁) (t.hom x) = (Φ.rayBoundaryChartPoint (R := K) hΦ ρ).val := by
+  have hfix := (Φ.comap_rayIdealSheaf_eq_iff K (Φ.torusTranslationIso K χ) ρ).mp
+    (Φ.comap_rayBoundaryIdeal_torusTranslation_hom K χ ρ)
+  have hx : (π₁) (t.hom x) = (Φ.rayGenericPoint K ρ).val := by
     have h := congrArg (fun f : (M a).1 ⟶ F ↦ f x) ht.hom_toBase
     simpa only [x, Scheme.Hom.comp_apply, toBase_internalBlowupBoundaryPrimeEquiv, hfix]
       using h
-  have hy : (π₁) y = (Φ.rayBoundaryChartPoint (R := K) hΦ ρ).val :=
+  have hy : (π₁) y = (Φ.rayGenericPoint K ρ).val :=
     toBase_internalBlowupBoundaryPrimeEquiv K hΦ b s a' ρ
-  have hρ := (π₁).mem_isoLocus_of_coheight_eq_one (Φ.rayBoundaryChartPoint (R := K) hΦ ρ).property
+  have hρ := (π₁).mem_isoLocus_of_coheight_eq_one (Φ.rayGenericPoint K ρ).property
   exact (π₁).injOn_preimage_isoLocus (Set.mem_preimage.mpr (hx.symm ▸ hρ))
     (Set.mem_preimage.mpr (hy.symm ▸ hρ)) (hx.trans hy.symm)
 

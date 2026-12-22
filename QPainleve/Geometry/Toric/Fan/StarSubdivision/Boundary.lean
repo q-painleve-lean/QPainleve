@@ -9,6 +9,7 @@ public import QPainleve.AlgebraicGeometry.Blowup.Exceptional.Class
 public import QPainleve.Geometry.Toric.BaseChange.Boundary.Basic
 public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Global
 
+import QPainleve.Geometry.Toric.Fan.Boundary.Ray.Ideal
 import Mathlib.AlgebraicGeometry.FunctionField
 import Mathlib.AlgebraicGeometry.Noetherian
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Basic
@@ -90,21 +91,22 @@ private theorem pos_on_newRay_of_pos_on_ray (m : dualSemigroup Φ.lattice σ.val
   rw [Φ.lattice.realCharacter_apply] at hz'
   exact hm.ne' (Int.cast_eq_zero.mp hz')
 
-private theorem finiteFanSchemeHom_rayBoundaryChartPoint_starSubdivisionAlong
+private theorem finiteFanSchemeHom_rayGenericPoint_starSubdivisionAlong
     (hfull : Nat.card (ToricRay σ.val) = Module.finrank ℤ N) :
-    π ((Ψ).rayBoundaryChartPoint (R := k) hΨ ρ).val = s (IsLocalRing.closedPoint k) := by
+    π ((Ψ).rayGenericPoint k ρ).val = s (IsLocalRing.closedPoint k) := by
   let C := (ρ).toCone
   let hC := (Ψ).isToricCone C.property
   let r := (ρ).toToricRay Ψ C le_rfl
-  let hreg := isRegular_iff.1 hΨ _ C.property
   let x : PrimeSpectrum (affineChartRing k (Ψ).lattice C.val) :=
-    (hreg.rayChartPoint (Ψ).lattice hC r k).val
+    ⟨rayChartIdeal (Ψ).lattice hC k r, inferInstance⟩
   let hmaps : Set.MapsTo (F).toFanHom.realMap (C.val : Set V) (σ.val : Set V) := by
     rw [IsSubdivision.toFanHom_realMap]
     exact newRay_le_centerCone hΦ σ h₀
-  rw [(Ψ).coe_rayBoundaryChartPoint, ← Scheme.Hom.comp_apply,
-    (F).toFanHom.affineChartι_comp_finiteFanSchemeHom k C σ hmaps,
-    Φ.distinguishedSection_def (R := k), Scheme.Hom.comp_apply,
+  rw [coe_rayGenericPoint_eq_affineChartι k ρ C le_rfl]
+  refine (congrArg (fun f : affineChart k (Ψ).lattice C.val ⟶ Φ.finiteFanScheme k ↦ f x)
+    ((F).toFanHom.affineChartι_comp_finiteFanSchemeHom k C σ hmaps)).trans ?_
+  rw [Φ.distinguishedSection_def (R := k),
+    Scheme.Hom.comp_apply _ _ (show affineChart k (Ψ).lattice C.val from x),
     Scheme.Hom.comp_apply _ _ (show Spec (.of k) from IsLocalRing.closedPoint k)]
   refine congrArg (fun z : affineChart k Φ.lattice σ.val ↦ Φ.affineChartι k σ z) ?_
   rw [affineChartMap_def, Spec.map_apply, Spec.map_apply]
@@ -124,7 +126,7 @@ private theorem finiteFanSchemeHom_rayBoundaryChartPoint_starSubdivisionAlong
     AddMonoidAlgebra.mapDomain_single
   -- The subdivision leaves the lattice unchanged.
   have hchar := pos_on_newRay_of_pos_on_ray hΦ σ h₀ m t hm
-  rw [show f.toRingHom (single m 1) = single m' 1 from hsingle, hreg.rayChartPoint_asIdeal,
+  rw [show f.toRingHom (single m 1) = single m' 1 from hsingle,
     single_mem_rayChartIdeal_iff]
   right
   have hprim : primitiveGenerator (Ψ).lattice hC r = (ρ).primitiveGenerator :=
@@ -134,12 +136,12 @@ private theorem finiteFanSchemeHom_rayBoundaryChartPoint_starSubdivisionAlong
 
 /-- In a regular rank-two fan, the new ray divisor of a star subdivision at a
 two-dimensional cone is the schematic inverse image of the reduced distinguished point. -/
-theorem comap_ker_distinguishedSection_eq_rayDivisorIdeal
+theorem comap_ker_distinguishedSection_eq_rayIdealSheaf
     (hN : Module.finrank ℤ N = 2) (hc : Nat.card (ToricRay σ.val) = 2)
     (e : (Ψ).finiteFanScheme k ≅ (I).blowup) (he : e.hom ≫ (I).blowupToBase = π) :
-    (I).comap π = (Ψ).rayDivisorIdeal k hΨ ρ := by
+    (I).comap π = (Ψ).rayIdealSheaf k ρ := by
   let E := (I).comap (I).blowupToBase
-  let q := (Ψ).rayBoundaryChartPoint (R := k) hΨ ρ
+  let q := (Ψ).rayGenericPoint k ρ
   let q' := CodimensionOnePoint.mapOfIsOpenImmersion e.hom q
   have : IsIntegral E.subscheme := Φ.isIntegral_exceptional_distinguishedSection k hΦ σ hN
   have : Nonempty Φ.cones := ⟨σ⟩
@@ -147,7 +149,7 @@ theorem comap_ker_distinguishedSection_eq_rayDivisorIdeal
     LocallyOfFiniteType.isLocallyNoetherian (I).blowupToBase
   have hq' : (q' : (I).blowup) ∈ E.support := by
     rw [← SetLike.mem_coe, support_comap, Closeds.coe_preimage, Set.mem_preimage]
-    have hpoint := finiteFanSchemeHom_rayBoundaryChartPoint_starSubdivisionAlong k hΦ σ h₀
+    have hpoint := finiteFanSchemeHom_rayGenericPoint_starSubdivisionAlong k hΦ σ h₀
       (hc.trans hN.symm)
     rw [CodimensionOnePoint.coe_mapOfIsOpenImmersion, ← Scheme.Hom.comp_apply, he, hpoint]
     exact (s).range_subset_ker_support ⟨_, rfl⟩
@@ -158,7 +160,8 @@ theorem comap_ker_distinguishedSection_eq_rayDivisorIdeal
   rw [← he, comap_comp]
   change E.comap e.hom = _
   rw [← hE, CodimensionOnePoint.coe_mapOfIsOpenImmersion,
-    comap_vanishingIdeal_closure_singleton_apply, (Ψ).rayDivisorIdeal_def k]
+    comap_vanishingIdeal_closure_singleton_apply,
+    (Ψ).rayIdealSheaf_eq_vanishingIdeal_rayGenericPoint k]
 
 /-- The exceptional class of a single point blowup corresponds to the positive class
 of the new ray divisor under the comparison over the toric projection. -/
@@ -166,11 +169,11 @@ theorem pullback_blowupExceptionalClass_starSubdivisionAlong
     (hN : Module.finrank ℤ N = 2) (hc : Nat.card (ToricRay σ.val) = 2)
     (e : (Ψ).finiteFanScheme k ≅ (I).blowup) (he : e.hom ≫ (I).blowupToBase = π) :
     LineBundleClass.pullback e.hom (I).blowupExceptionalClass =
-      (LineBundleClass.mk ((Ψ).isEffectiveCartier_rayDivisorIdeal k hΨ ρ).toInvertibleSheaf)⁻¹ := by
+      (LineBundleClass.mk ((Ψ).isEffectiveCartier_rayIdealSheaf k hΨ ρ).toInvertibleSheaf)⁻¹ := by
   apply (I).pullback_blowupExceptionalClass_of_comap_eq e.hom
-    ((Ψ).isEffectiveCartier_rayDivisorIdeal k hΨ ρ)
+    ((Ψ).isEffectiveCartier_rayIdealSheaf k hΨ ρ)
   rw [← comap_comp, he]
-  exact comap_ker_distinguishedSection_eq_rayDivisorIdeal k hΦ σ h₀ hN hc e he
+  exact comap_ker_distinguishedSection_eq_rayIdealSheaf k hΦ σ h₀ hN hc e he
 
 end
 
@@ -189,7 +192,7 @@ theorem exists_iso_blowup_starSubdivisionAlong_of_comap_eq
     ∃ g : Ω.finiteFanScheme k ≅ I.blowup,
       g.hom ≫ I.blowupToBase = F.toFanHom.finiteFanSchemeHom k ≫ e.hom ∧
       LineBundleClass.pullback g.hom I.blowupExceptionalClass =
-        (LineBundleClass.mk (Ω.isEffectiveCartier_rayDivisorIdeal k hΩ ρ).toInvertibleSheaf)⁻¹ := by
+        (LineBundleClass.mk (Ω.isEffectiveCartier_rayIdealSheaf k hΩ ρ).toInvertibleSheaf)⁻¹ := by
   obtain ⟨_, d, hd⟩ := exists_iso_blowup_starSubdivisionAlong k hΦ σ hN hσ
   refine ⟨d ≪≫ blowupIso e hI.symm, ?_, ?_⟩
   · rw [Iso.trans_hom, Category.assoc, blowupIso_hom_blowupToBase, ← Category.assoc, hd]

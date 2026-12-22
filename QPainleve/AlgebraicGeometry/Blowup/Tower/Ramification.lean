@@ -185,7 +185,6 @@ theorem isEffectiveCartier_ramificationIdealSheafToBase [IsIntegral X] [IsNoethe
     rw [ramificationIdealSheafToBase_snoc k (hS.snoc p hp hI)]
     apply TauCeti.isEffectiveCartier_mul I.isEffectiveCartier_comap_blowupToBase
     simpa only [U, toBase_snoc, toBase_nil, Category.comp_id] using
-      hU.isEffectiveCartier_totalTransform
-        ((W ↘ Spec (.of k)).nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero) ih
+      U.isEffectiveCartier_comap_toBase ih
 
 end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

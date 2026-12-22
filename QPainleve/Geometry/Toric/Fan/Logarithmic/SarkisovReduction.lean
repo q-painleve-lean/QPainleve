@@ -58,7 +58,7 @@ private theorem exists_star_path_to_coarsening
         letI : (g ≫ π[K]).IsOver S := ⟨hOver⟩
         letI : Smooth (Z ↘ S) := SmoothOfRelativeDimension.smooth 2 _
         IsModification (g ≫ π[K]) ∧
-          (Ψ.toricBoundaryIdeal k₀ inferInstance).comap (g ≫ π[K]) =
+          (Ψ.boundaryIdealSheaf k₀).comap (g ≫ π[K]) =
             D * ramificationIdealSheaf k₀ (g ≫ π[K])) :
     ∃ C : LogarithmicProjection k₀ i D,
       C.fan = Ψ ∧ IsModification C.hom ∧ Nonempty (Quiver.Path A C) := by
@@ -72,7 +72,7 @@ private theorem exists_star_path_to_coarsening
   let : IsModification π[J] :=
     J.isModification_finiteFanSchemeHom k₀ A.isRegular hΩ A.isComplete.nonempty_cones hN
   let : IsDominant (g ≫ π[J]) := he.symm ▸ A.isDominant
-  let : IsDominant g := IsModification.isDominant_of_comp g π[J]
+  let : IsDominant g := IsModification.isDominant_of_isDominant_comp π[J] g
   obtain ⟨p, -, -⟩ :=
     exists_resolved_toric_star_factorization A C hN hΩ J K g he (rfl : g ≫ π[K] = C.hom)
   exact ⟨C, rfl, hMod, ⟨p⟩⟩
@@ -116,7 +116,7 @@ theorem exists_resolved_sarkisov_factorization_of_plane
   let : IsIntegral Y := hT.isClosedPointTower.isIntegral (Z ↘ S)
   let : SmoothOfRelativeDimension 2 (Y ↘ S) :=
     hT.isClosedPointTower.smoothOfRelativeDimension (Z ↘ S)
-  let : Y.IsProjectiveOver k₀ := T.isProjectiveOver k₀
+  let : Y.IsProjectiveOver k₀ := T.isProjectiveOver k₀ (h := ⟨rfl⟩)
   let : T.toBase.IsOver S := ⟨rfl⟩
   let : IsModification T.toBase :=
     hT.isClosedPointTower.isModification_of_smoothOfRelativeDimension_two (Z ↘ S)

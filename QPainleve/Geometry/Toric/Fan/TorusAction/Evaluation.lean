@@ -7,8 +7,11 @@ module
 
 public import QPainleve.Geometry.Toric.Fan.TorusAction.InternalBlowup
 
-import QPainleve.AlgebraicGeometry.Morphisms.Modification.IsoLocus
 import QPainleve.RingTheory.IntegralClosure.Units
+import TauCeti.AlgebraicGeometry.Morphisms.Dominant
+import TauCeti.AlgebraicGeometry.Morphisms.Modification.FunctionField
+import TauCeti.AlgebraicGeometry.Morphisms.Modification.Lift
+import TauCeti.AlgebraicGeometry.Scheme.Normal
 import TauCeti.RingTheory.IntegralClosure.IntegrallyClosed
 
 /-!
@@ -69,7 +72,7 @@ private theorem existsUnique_character_scale_of_eq_scaled_characters
     rw [map_mul, map_mul, f.functionFieldMap_algebraMap K,
       g.functionFieldMap_algebraMap K] at hj
     dsimp only [r]
-    rw [MonoidHom.div_apply, map_div, div_eq_div_iff_mul_eq_mul, mul_comm (F (m j)) (ι (d j))]
+    rw [div_apply, map_div, div_eq_div_iff_mul_eq_mul, mul_comm (F (m j)) (ι (d j))]
     apply Units.ext
     exact hj
   have hH (a : Multiplicative (N →+ ℤ)) (ha : a ∈ H.map e.toMonoidHom) : r a ∈ ι.range := by
@@ -98,7 +101,7 @@ private theorem existsUnique_character_scale_of_eq_scaled_characters
     simp only [MonoidHom.comp_apply]
     apply forall_congr'
     intro a
-    rw [MonoidHom.div_apply, eq_div_iff_mul_eq', Units.ext_iff]
+    rw [div_apply, eq_div_iff_mul_eq', Units.ext_iff]
     simp only [ι, F, G, Units.val_mul, MonoidHom.comp_apply, Units.coe_map,
       RingHom.toMonoidHom_eq_coe]
     exact eq_comm
@@ -187,7 +190,7 @@ theorem existsUnique_isLift_of_eq_scaled_characters_of_dominant
       (ht' : IsLift (Φ.torusTranslationIso K ψ) (T c) (T d) t') :
       (f ≫ t'.hom) ≫ π d = (f ≫ π c) ≫ (Φ.torusTranslationIso K ψ).hom := by
     simp only [Category.assoc, ht'.hom_toBase]
-  refine ⟨χ, ⟨t, ht, (π d).eq_of_comp_eq_of_isModification ((hproj ht).trans hχ.symm)⟩, ?_⟩
+  refine ⟨χ, ⟨t, ht, IsModification.hom_ext (π d) ((hproj ht).trans hχ.symm)⟩, ?_⟩
   rintro ψ ⟨t', ht', hfg⟩
   exact huniq ψ ⟨hfg ▸ hproj ht',
     (exists_isLift_internalBlowupTower_torusTranslation_iff K b s c d ψ).mp ⟨t', ht'⟩⟩

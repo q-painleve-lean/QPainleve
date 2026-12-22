@@ -57,6 +57,7 @@ theorem exponent_eq_of_proportional_on_open {k ι : Type u} [Field k] [IsSepClos
   apply hv
   -- The comap of the affine point tests membership after evaluation.
   change e f ∈ p.asIdeal
-  simp [e, f, hp, DiagonalizableGroup.point_single, hc]
+  rw [hp, Ideal.mem_bot]
+  simp [e, f, DiagonalizableGroup.point_single, hc]
 
 end QPainleve.CharacterTorus

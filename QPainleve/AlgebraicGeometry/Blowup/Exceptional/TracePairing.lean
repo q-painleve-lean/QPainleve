@@ -10,10 +10,10 @@ public import QPainleve.AlgebraicGeometry.Cohomology.Duality.Cartier
 
 import QPainleve.AlgebraicGeometry.Blowup.Exceptional.Restriction
 import QPainleve.AlgebraicGeometry.Blowup.Projective.Global
-import QPainleve.AlgebraicGeometry.Cohomology.Projective
 import QPainleve.AlgebraicGeometry.Cohomology.Support
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import TauCeti.AlgebraicGeometry.Cohomology.ProjectiveLine.Differentials
+import TauCeti.AlgebraicGeometry.Cohomology.ProjectiveSpace.Finite
 import TauCeti.AlgebraicGeometry.Curves.Differentials
 import TauCeti.AlgebraicGeometry.Geometrically.Irreducible
 
@@ -50,7 +50,7 @@ local notation "E" => comap J π
 local notation "i" => subschemeι E
 local notation "F" => pullback i
 local notation "hE" => isEffectiveCartier_comap_blowupToBase J
-local notation "K[" W "]" => QPainleve.canonicalBundle k W 2
+local notation "K[" W "]" => Scheme.canonicalBundle k W 2
 local notation "P" => projectiveLine k
 local notation "Δ" =>
   InvertibleSheaf.tensorProduct (K[Y])
@@ -170,10 +170,10 @@ private theorem isPerfPair_next_exceptional_twist
   have : ((F).obj M.obj).IsQuasicoherent :=
     hA ▸ (inferInstance : A.obj.IsQuasicoherent)
   have hvan : Subsingleton (Cohomology ((F).obj M.obj) 2) :=
-    subsingleton_cohomology_of_projective_dim_lt (k := k) _ (by rw [hdim]; norm_num)
+    subsingleton_cohomology_of_topologicalKrullDim_lt k _ (by rw [hdim]; norm_num)
   let L := M.tensorProduct (IsEffectiveCartier.toInvertibleSheaf hE)
-  have := moduleFinite_cohomology_of_isProjectiveOver k L.obj 2
-  have := moduleFinite_cohomology_of_isProjectiveOver k M.obj 2
+  have := finite_cohomology_of_isProjectiveOver k L.obj 2
+  have := finite_cohomology_of_isProjectiveOver k M.obj 2
   let b : L.obj ≅ M.obj ⊗ (E).sheaf :=
     M.tensorProductObjIso _ ≪≫ (tensorLeft M.obj).mapIso
       (eqToIso (IsEffectiveCartier.toInvertibleSheaf_obj hE))

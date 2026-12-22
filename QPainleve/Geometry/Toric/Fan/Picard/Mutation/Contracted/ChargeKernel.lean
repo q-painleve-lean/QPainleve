@@ -52,7 +52,7 @@ local notation "smooth" Ξ:arg h:arg =>
   Eq.mpr (congrArg (SmoothOfRelativeDimension 2) (Fan.finiteFanScheme_over k₀ Ξ))
     (Eq.mp (congrArg
       (fun n ↦ SmoothOfRelativeDimension n (Fan.finiteFanSchemeToSpec k₀ Ξ)) rankTwo)
-      (Fan.smoothOfRelativeDimension_finiteFanSchemeToSpec Ξ k₀ h))
+      (Fan.IsRegular.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ h))
 local notation "B[" Ξ "," h "," p "]" =>
   LinearMap.BilinForm.prod
     (@intersectionBilinForm k₀ _ (Fan.finiteFanScheme k₀ Ξ)

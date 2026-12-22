@@ -242,7 +242,7 @@ equivalent to nonnegativity on every prime divisor class. -/
 theorem nonneg_on_closedCurveCone_iff (l : V(X) →L[ℝ] ℝ) :
     (∀ x ∈ closedCurveCone k, 0 ≤ l x) ↔ ∀ p, 0 ≤ l (c p) := by
   refine ⟨fun h p ↦ h _ (realPrimeDivisorClass_mem_closedCurveCone k p), fun h x hx ↦ ?_⟩
-  let C := (ProperCone.positive ℝ ℝ).comap l
+  let C := (ProperCone.nonneg ℝ ℝ).comap l
   have hle : PointedCone.hull ℝ (Set.range c) ≤ C.toPointedCone :=
     Submodule.span_le.mpr (by rintro _ ⟨p, rfl⟩; exact h p)
   rw [← SetLike.mem_coe, coe_closedCurveCone] at hx

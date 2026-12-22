@@ -37,8 +37,8 @@ theorem isIso_pushforwardBaseChange_morphismRestrict (U : Y.Opens) (M : X.Module
   have hW : U.ι ⁻¹ᵁ W = V := U.ι.preimage_image_eq V
   have hw : W ≤ U.ι.opensRange := U.ι.image_le_opensRange _
   rw [← hW, ConcreteCategory.isIso_iff_bijective]
-  have ha := U.ι.bijective_pullbackSections_of_isOpenImmersion ((pushforward f).obj M) W hw
-  have hb := (f ⁻¹ᵁ U).ι.bijective_pullbackSections_of_isOpenImmersion M (f ⁻¹ᵁ W) (by
+  have ha := U.ι.bijective_pullbackSections_of_le_opensRange ((pushforward f).obj M) W hw
+  have hb := (f ⁻¹ᵁ U).ι.bijective_pullbackSections_of_le_opensRange M (f ⁻¹ᵁ W) (by
     simpa only [Scheme.Opens.opensRange_ι] using f.preimage_mono hw)
   have he : (f ∣_ U) ⁻¹ᵁ (U.ι ⁻¹ᵁ W) = (f ⁻¹ᵁ U).ι ⁻¹ᵁ (f ⁻¹ᵁ W) := by
     rw [← Scheme.Hom.comp_preimage, ← w.w, Scheme.Hom.comp_preimage]

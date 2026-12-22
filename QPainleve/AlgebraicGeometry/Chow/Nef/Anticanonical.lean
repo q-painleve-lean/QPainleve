@@ -43,14 +43,14 @@ local notation "Pic(" S ")" => Additive (LineBundleClass S)
 local notation "V(" S ")" => (ℝ ⊗[ℤ] Pic(S))
 local notation "B(" S ")" => realIntersectionBilinForm k S
 local notation "b(" S ")" => classIntersectionNumber k S
-local notation "K(" S ")" => LineBundleClass.mk (QPainleve.canonicalBundle k S 2)
+local notation "K(" S ")" => LineBundleClass.mk (Scheme.canonicalBundle k S 2)
 local notation "ι" => (fun a : LineBundleClass _ ↦ (1 : ℝ) ⊗ₜ[ℤ] Additive.ofMul a)
 local notation "c" => realPrimeDivisorClass k
 
 variable [rational : Scheme.IsRationalOver (X ↘ Spec (.of k))] {D : X.IdealSheafData}
   (hD : D.IsEffectiveCartier)
   (hcan : LineBundleClass.mk hD.toInvertibleSheaf =
-    LineBundleClass.mk (QPainleve.canonicalBundle k X 2))
+    LineBundleClass.mk (Scheme.canonicalBundle k X 2))
 
 variable [TopologicalSpace V(X)] [IsModuleTopology ℝ V(X)]
 
@@ -123,7 +123,7 @@ variable {Y : Scheme.{u}} [Y.Over (Spec (.of k))] [Y.IsProjectiveOver k]
   [TopologicalSpace V(Y)] [IsModuleTopology ℝ V(Y)]
   {E : Y.IdealSheafData} (hE : E.IsEffectiveCartier)
   (hcanY : LineBundleClass.mk hE.toInvertibleSheaf =
-    LineBundleClass.mk (QPainleve.canonicalBundle k Y 2))
+    LineBundleClass.mk (Scheme.canonicalBundle k Y 2))
 
 local instance : IsTopologicalAddGroup V(Y) := IsModuleTopology.isTopologicalAddGroup ℝ _
 

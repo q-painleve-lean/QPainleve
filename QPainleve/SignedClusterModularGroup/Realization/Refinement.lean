@@ -11,7 +11,7 @@ public import QPainleve.Geometry.Toric.Fan.Picard.Subdivision
 public import QPainleve.SignedClusterModularGroup.Realization.Agreement
 
 import QPainleve.AlgebraicGeometry.Morphisms.Modification.Birational
-import QPainleve.Geometry.Toric.Fan.Boundary.Node
+import QPainleve.Geometry.Toric.BaseChange.Boundary.Node.Basic
 import QPainleve.Geometry.Toric.Fan.Subdivision.NodalRefinement
 
 /-!
@@ -47,13 +47,13 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {hΦ : Φ.IsRegular}
 
 local notation "S" => Spec (CommRingCat.of k₀)
-local notation "D[" coeff "," Φ "," h "]" => Scheme.IdealSheafData.subscheme
-  (Fan.toricBoundaryIdeal coeff Φ h)
+local notation "D[" coeff "," Φ "]" => Scheme.IdealSheafData.subscheme
+  (Fan.boundaryIdealSheaf Φ coeff)
 local notation "Pic[" coeff "," Φ "," r "]" =>
   Additive (LineBundleClass (Fan.finiteFanScheme coeff Φ)) × (Fin r → ℤ)
 
-variable [PrestableFamily (D[k₀,Φ,hΦ₀] ↘ Spec (.of k₀))]
-  {γ δ : Type*} {a : γ → (D[k₀,Φ,hΦ₀] ↘ Spec (.of k₀)).smoothLocus}
+variable [PrestableFamily (D[k₀,Φ] ↘ Spec (.of k₀))]
+  {γ δ : Type*} {a : γ → (D[k₀,Φ] ↘ Spec (.of k₀)).smoothLocus}
   {T : Scheme.NodalCycleNumbering a m}
   {o : ZMod m} {J : L →ₗ[ℤ] Pic[k₀,Φ,r]}
   {c : Multiplicative (Fin r → ℤ) →* k₀ˣ}
@@ -66,7 +66,7 @@ local notation "A'" => internalBlowupTower k₀ b (h.liftRay ∘ s) (centers c)
 local notation "π" => toBase (WithBoundary.toTower (Sigma.snd (A)))
 local notation "π'" => toBase (WithBoundary.toTower (Sigma.snd (A')))
 local notation "f" => (h.toFanHom.finiteFanSchemeHom k₀)
-local notation "β" => h.boundaryMap k₀ hΨ₀ hΦ₀
+local notation "β" => h.boundaryMap k₀
 local notation "J'" => LinearMap.comp (Fan.IsSubdivision.internalBlowupPicardPullback k₀ h) J
 
 open Scheme.RationalMap in
@@ -101,8 +101,8 @@ private theorem marked_pullback_subdivision (hΨ : Ψ.IsRegular) (g : (A').1 ⟶
 
 section Numbering
 
-variable [PrestableFamily (D[k₀,Ψ,hΨ₀] ↘ Spec (.of k₀))] {l : ℕ} [NeZero l]
-  {a' : δ → (D[k₀,Ψ,hΨ₀] ↘ Spec (.of k₀)).smoothLocus} {U : Scheme.NodalCycleNumbering a' l}
+variable [PrestableFamily (D[k₀,Ψ] ↘ Spec (.of k₀))] {l : ℕ} [NeZero l]
+  {a' : δ → (D[k₀,Ψ] ↘ Spec (.of k₀)).smoothLocus} {U : Scheme.NodalCycleNumbering a' l}
   {o' : ZMod l}
 
 /-- The same contracted marked surface admits the refined presentation. Its contraction
@@ -185,8 +185,8 @@ private theorem subdivision_family_of_orientedCycleSubdivision {C : Type*}
         (e : Y ≅ (internalBlowupTower k₀ b s (fun j ↦ χ t (ofAdd (Pi.single j 1)))).1),
       IsNodalBoundaryTower Dₘ[P t] ((P t).surface ↘ S) (𝟙 _) R ∧
         (p t).projection = e.inv ≫ R.toBase)
-    [PrestableFamily (D[k₀,Ψ,hΨ₀] ↘ S)] {l : ℕ} [NeZero l]
-    {a' : δ → (D[k₀,Ψ,hΨ₀] ↘ S).smoothLocus}
+    [PrestableFamily (D[k₀,Ψ] ↘ S)] {l : ℕ} [NeZero l]
+    {a' : δ → (D[k₀,Ψ] ↘ S).smoothLocus}
     (U : Scheme.NodalCycleNumbering a' l) (o' : ZMod l)
     (hU : (β).IsOrientedCycleSubdivision U T)
     (ho' : β (U.componentGenericPoint o') = T.componentGenericPoint o) :
@@ -209,14 +209,14 @@ surface with the same X evaluation and the same ordered centers on the lifted ra
 theorem exists_subdivision_family {C : Type*} (χ : C → Multiplicative (Fin r → ℤ) →* k₀ˣ)
     (P : C → MarkedSurface k₀ n B (Spec (CommRingCat.of (LaurentRing k₀ (Fin r)))))
     (p : ∀ t, ContractedToricFiber b s hΦ T o J (χ t) (P t))
-    (hΨ : Ψ.IsRegular) (hc : Φ.IsComplete)
+    (hΨ : Ψ.IsRegular)
     (hP : ∀ t, ∃ (Y : Scheme) (j : ℕ) (R : BlowupTower (P t).surface j Y)
         (e : Y ≅ (internalBlowupTower k₀ b s (fun j ↦ χ t (ofAdd (Pi.single j 1)))).1),
       IsNodalBoundaryTower Dₘ[P t] ((P t).surface ↘ S) (𝟙 _) R ∧
         (p t).projection = e.inv ≫ R.toBase) :
-    ∃ (hpre : PrestableFamily (D[k₀,Ψ,hΨ₀] ↘ S)) (l : ℕ) (_ : NeZero l),
+    ∃ (hpre : PrestableFamily (D[k₀,Ψ] ↘ S)) (l : ℕ) (_ : NeZero l),
       letI := hpre
-      ∀ a' : δ → (D[k₀,Ψ,hΨ₀] ↘ S).smoothLocus,
+      ∀ a' : δ → (D[k₀,Ψ] ↘ S).smoothLocus,
         ∃ (U : Scheme.NodalCycleNumbering a' l) (o' : ZMod l),
           (β).IsOrientedCycleSubdivision U T ∧
           β (U.componentGenericPoint o') = T.componentGenericPoint o ∧
@@ -227,14 +227,14 @@ theorem exists_subdivision_family {C : Type*} (χ : C → Multiplicative (Fin r 
             IsNodalBoundaryTower Dₘ[P t] ((P t).surface ↘ S) (𝟙 _) R ∧
             q.projection = e.inv ≫ R.toBase ∧ q.boundaryMap = β ≫ (p t).boundaryMap := by
   have hN := (Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)
-  have hD := Φ.isEffectiveCartier_boundaryIdeal k₀ hΦ hc hN
+  have hD := Φ.isEffectiveCartier_boundaryIdealSheaf k₀ hΦ
   obtain ⟨hpre, l, hl, hnumbering⟩ :=
     h.exists_isOrientedCycleSubdivision_boundaryMap k₀ (δ := δ) T hΦ hΨ hD hN
-  let : PrestableFamily (D[k₀,Ψ,hΨ₀] ↘ S) := hpre
+  let : PrestableFamily (D[k₀,Ψ] ↘ S) := hpre
   refine ⟨hpre, l, hl, ?_⟩
   intro a'
   obtain ⟨U, hU⟩ := hnumbering a'
-  obtain ⟨o', ho'⟩ := h.exists_componentGenericPoint_lift k₀ T hΦ hΨ U o
+  obtain ⟨o', ho'⟩ := h.exists_componentGenericPoint_lift k₀ T U o
   exact ⟨U, o', hU, ho',
     subdivision_family_of_orientedCycleSubdivision h χ P p hΨ hP U o' hU ho'⟩
 
@@ -251,14 +251,14 @@ theorem exists_positive_subdivision_family {C : Type*} (χ : C → Multiplicativ
       IsNodalBoundaryTower Dₘ[P t] ((P t).surface ↘ S) (𝟙 _) R ∧
         (p t).projection = e.inv ≫ R.toBase)
     (u : ZMod m ≃ Φ.Ray)
-    (hu : ∀ j, T.component j = Φ.boundaryNormalizationComponentEquiv k₀ hΦ (u j))
+    (hu : ∀ j, T.component j = Φ.boundaryNormalizationComponentEquiv k₀ (u j))
     (hpos : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
       ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ) :
-    ∃ (hpre : PrestableFamily (D[k₀,Ψ,hΨ₀] ↘ S)) (l : ℕ) (_ : NeZero l),
+    ∃ (hpre : PrestableFamily (D[k₀,Ψ] ↘ S)) (l : ℕ) (_ : NeZero l),
       letI := hpre
-      ∀ a' : δ → (D[k₀,Ψ,hΨ₀] ↘ S).smoothLocus,
+      ∀ a' : δ → (D[k₀,Ψ] ↘ S).smoothLocus,
         ∃ (U : Scheme.NodalCycleNumbering a' l) (o' : ZMod l) (v : ZMod l ≃ Ψ.Ray),
-          (∀ j, U.component j = Ψ.boundaryNormalizationComponentEquiv k₀ hΨ (v j)) ∧
+          (∀ j, U.component j = Ψ.boundaryNormalizationComponentEquiv k₀ (v j)) ∧
           (∀ j, b.detDualEquiv (v j).primitiveGenerator (v (j + 1)).primitiveGenerator = 1 ∧
             ∃ σ : Ψ.cones, (v j).toCone ≤ σ ∧ (v (j + 1)).toCone ≤ σ) ∧
           (β).IsOrientedCycleSubdivision U T ∧
@@ -271,10 +271,10 @@ theorem exists_positive_subdivision_family {C : Type*} (χ : C → Multiplicativ
             q.projection = e.inv ≫ R.toBase ∧ q.boundaryMap = β ≫ (p t).boundaryMap := by
   obtain ⟨hpre, l, hl, hnumbering⟩ :=
     h.exists_positive_boundary_subdivision_numbering k₀ b hΦ hΨ hc T u hu hpos (u o)
-  let : PrestableFamily (D[k₀,Ψ,hΨ₀] ↘ S) := hpre
+  let : PrestableFamily (D[k₀,Ψ] ↘ S) := hpre
   refine ⟨hpre, l, hl, fun a' ↦ ?_⟩
   obtain ⟨U, v, hU, -, hv, hpos'⟩ := hnumbering a'
-  obtain ⟨o', ho'⟩ := h.exists_componentGenericPoint_lift k₀ T hΦ hΨ U o
+  obtain ⟨o', ho'⟩ := h.exists_componentGenericPoint_lift k₀ T U o
   exact ⟨U, o', v, hv, hpos', hU, ho',
     subdivision_family_of_orientedCycleSubdivision h χ P p hΨ hP U o' hU ho'⟩
 

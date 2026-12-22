@@ -182,13 +182,13 @@ theorem exists_effectiveWeilDivisor_of_exceptional_extremalRay [IsAlgClosed k]
     (hface : (PointedCone.hull ℝ {ι (Additive.ofMul a)}).IsFaceOf (C).toPointedCone)
     (hsq : classIntersectionNumber k X a a = -1)
     (hcan : classIntersectionNumber k X a
-      (LineBundleClass.mk (QPainleve.canonicalBundle k X 2)) = -1) :
+      (LineBundleClass.mk (Scheme.canonicalBundle k X 2)) = -1) :
     let : IsNoetherian X := isNoetherian_of_finiteType f
     let : ∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x) :=
       (f).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
     ∃ D : SchemeWeilDivisor X, 0 ≤ D ∧ (cl D).toMul = a := by
   intro _ _
-  let K := LineBundleClass.mk (QPainleve.canonicalBundle k X 2)
+  let K := LineBundleClass.mk (Scheme.canonicalBundle k X 2)
   let P := LineBundleClass.primeDivisorClass (X := X)
   let I := classIntersectionNumber k X
   obtain ⟨p, r, hr, he⟩ := exists_realPrimeDivisorClass_eq_pos_smul_of_isFaceOf_hull_singleton
@@ -232,7 +232,7 @@ theorem existsUnique_exceptionalPrimeDivisor_of_effective_extremalRay [IsAlgClos
     (hface : (PointedCone.hull ℝ {ι (Additive.ofMul a)}).IsFaceOf (C).toPointedCone)
     (hsq : classIntersectionNumber k X a a = -1)
     (hcan : classIntersectionNumber k X a
-      (LineBundleClass.mk (QPainleve.canonicalBundle k X 2)) = -1) :
+      (LineBundleClass.mk (Scheme.canonicalBundle k X 2)) = -1) :
     letI : IsNoetherian X := isNoetherian_of_finiteType f
     letI := (f).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
     (∃ D : SchemeWeilDivisor X, 0 ≤ D ∧ (cl D).toMul = a) →
@@ -257,11 +257,11 @@ theorem existsUnique_exceptionalPrimeDivisor_of_effective_extremalRay [IsAlgClos
       classIntersectionNumber k X (LineBundleClass.primeDivisorClass p)
         (LineBundleClass.primeDivisorClass p) +
       classIntersectionNumber k X (LineBundleClass.primeDivisorClass p)
-        (LineBundleClass.mk (QPainleve.canonicalBundle k X 2)) :=
+        (LineBundleClass.mk (Scheme.canonicalBundle k X 2)) :=
     two_mul_genus_sub_two_eq_intersection_primeDivisorClass k p
   rw [hp, hsq, hcan] at hadj
   have hex := hJ.isExceptionalCurveOfFirstKind_iff_genus_eq_zero_and_classIntersectionNumber
-    (k := k) hX.le
+    (k := k)
   dsimp only at hex
   rw [hclass, hsq] at hex
   exact hex.mpr ⟨by omega, rfl⟩

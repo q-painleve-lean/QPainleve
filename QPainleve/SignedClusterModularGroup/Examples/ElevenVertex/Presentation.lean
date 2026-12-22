@@ -17,6 +17,7 @@ import QPainleve.Geometry.Toric.Fan.Boundary.InternalBlowup
 import QPainleve.Geometry.Toric.Fan.Boundary.Prestable
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 import TauCeti.AlgebraicGeometry.IdealSheaf.Extension
+import TauCeti.AlgebraicGeometry.SchemeTheoreticImage.FlatBaseChange
 
 /-!
 # The ordered toric presentation of the eleven-vertex seed
@@ -47,13 +48,13 @@ local notation "S" => Spec (CommRingCat.of k₀)
 local instance : Nonempty (Φ).cones := Fan.IsComplete.nonempty_cones hc
 local instance : SmoothOfRelativeDimension 2 (Plane ↘ S) := by
   rw [finiteFanScheme_over]
-  simpa using (Φ).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+  simpa using (hΦ).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
 
 local notation "Y[" c "]" => Sigma.fst (planeBlowup c)
 local notation "T[" c "]" => WithBoundary.toTower (Sigma.snd (planeBlowup c))
 local notation "B[" c "]" => Scheme.Hom.ker (WithBoundary.boundaryι (Sigma.snd (planeBlowup c)))
 local notation "J[" x "]" => Scheme.Hom.ker (Scheme.fromSpecResidueField _ x)
-local notation "K[" X "]" => LineBundleClass.mk (canonicalBundle k₀ X 2)
+local notation "K[" X "]" => LineBundleClass.mk (Scheme.canonicalBundle k₀ X 2)
 local notation "δ[" h "]" =>
   (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 
@@ -108,7 +109,7 @@ private theorem exists_nodal_tower_for_triangle {Z W : Scheme} [W.Over S]
   let : a.inv.IsOver S := ⟨ha'⟩
   let B' := (B[c]).comap a.inv
   have hmap : B'.map R.toBase = B[c].map (f ≫ g) := by
-    have h := congrArg (fun D ↦ D.comap a.inv) (B[c].comap_map_of_isOpenImmersion a.hom)
+    have h := congrArg (fun D ↦ D.comap a.inv) (B[c].comap_map_of_flat_of_mono a.hom)
     rw [← comap_comp, Iso.inv_hom_id, comap_id] at h
     rw [← ha, map_comp, h]
   let hB' := hB.comap a.inv
@@ -149,7 +150,7 @@ theorem exists_eleven_vertex_toric_presentation :
         IsNodalBoundaryTower D (W ↘ S) (𝟙 _) R ∧
         a.hom ≫ R.toBase ≫ s = (T[c]).toBase ≫ Fan.finiteFanSchemeToSpec k₀ Φ ∧
         ((D.comap R.toBase).radical).comap a.hom = B[c] ∧
-        D = (strictTransform (Fan.rayDivisorIdeal k₀ Φ hΦ (planeBoundaryRay 2)) (T[c])).map
+        D = (strictTransform (Fan.rayIdealSheaf Φ k₀ (planeBoundaryRay 2)) (T[c])).map
           (a.hom ≫ R.toBase) ∧
         β ≫ D.subschemeι = (B[c]).subschemeι ≫ a.hom ≫ R.toBase ∧
         β.IsOrientedCycleSubdivision A₀ A₁ ∧
@@ -171,7 +172,7 @@ theorem exists_eleven_vertex_toric_presentation :
   let : PrestableFamily ((((B[c]).map f).map g).subscheme ↘ S) := hpre
   have hB : B[c].IsEffectiveCartier :=
     isEffectiveCartier_internalBlowupBoundary k₀ b planeCenterRay hΦ c
-      ((Φ).isEffectiveCartier_boundaryIdeal k₀ hΦ hc (by simp))
+      ((Φ).isEffectiveCartier_boundaryIdealSheaf k₀ hΦ)
   have hcard := (Nat.card_congr (A.boundaryPrimeEquiv hB)).symm.trans (Nat.card_zmod 3)
   have hcard' := (Nat.card_congr (A'.boundaryPrimeEquiv hD)).symm.trans (Nat.card_zmod 1)
   rw [Nat.card_coe_set_eq] at hcard hcard'

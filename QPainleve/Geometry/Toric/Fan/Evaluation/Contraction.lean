@@ -5,10 +5,16 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Morphisms.Modification.IsoLocus
+public import Mathlib.AlgebraicGeometry.ZariskisMainTheorem
+public import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus
 public import QPainleve.Geometry.Toric.Fan.Evaluation
 public import QPainleve.Geometry.Toric.Fan.InternalBlowup
+public import TauCeti.AlgebraicGeometry.Morphisms.Dominant
+public import TauCeti.AlgebraicGeometry.Morphisms.Modification.Centre
 public import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
+public import TauCeti.AlgebraicGeometry.Morphisms.Modification.FunctionField
+public import TauCeti.AlgebraicGeometry.Morphisms.Modification.IsoLocus
+public import TauCeti.AlgebraicGeometry.Scheme.Normal
 
 import QPainleve.AlgebraicGeometry.RationalMap.Composition.Basic
 import QPainleve.AlgebraicGeometry.RationalMap.Modification
@@ -91,13 +97,13 @@ transported through the function field isomorphism of the contraction. -/
 theorem fromFunctionField_contractedXEvaluation :
     letI := isIntegral_internalBlowupTower K b s (center c) hΦ
     letI := isModification_internalBlowupTower_toBase K b s (center c) hΦ
-    letI := p.isIso_functionFieldMap_of_isModification
+    letI := IsModification.isIso_functionFieldMap p
     (contractedXEvaluation K b s c hΦ p).fromFunctionField =
       Spec.map ((CommRingCat.ofHom (Φ.xEval K b s c).toRingHom) ≫
         (π c).functionFieldMap ≫ inv p.functionFieldMap) := by
   have := isIntegral_internalBlowupTower K b s (center c) hΦ
   have := isModification_internalBlowupTower_toBase K b s (center c) hΦ
-  have := p.isIso_functionFieldMap_of_isModification
+  have := IsModification.isIso_functionFieldMap p
   have h := congrArg Scheme.RationalMap.fromFunctionField
     (comp_contractedXEvaluation K b s c hΦ p)
   simp only [Scheme.RationalMap.fromFunctionField_comp,

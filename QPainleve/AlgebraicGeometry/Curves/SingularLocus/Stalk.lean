@@ -31,7 +31,7 @@ is the stalk ideal of its singular subscheme. -/
 theorem singularLocus_stalkIdeal_eq_fittingIdeal
     {k : Type u} [CommRing k] {C : Scheme.{u}} [C.Over (Spec (.of k))]
     [SyntomicOfRelativeDimension 1 (C ↘ Spec (.of k))] (p : C) :
-    letI := C.essFiniteType_stalk k p
+    letI := TauCeti.AlgebraicGeometry.essFiniteType_stalk k C p
     (C.singularLocus k).stalkIdeal p =
       fittingIdeal (C.presheaf.stalk p) Ω[C.presheaf.stalk p⁄k] 1 := by
   obtain ⟨U, hU, hpU, -⟩ := exists_isAffineOpen_mem_and_subset (Opens.mem_top p)
@@ -45,7 +45,7 @@ theorem singularLocus_stalkIdeal_eq_fittingIdeal
   have : IsLocalization q.primeCompl L := hU.isLocalization_stalk ⟨p, hpU⟩
   have : Algebra.FormallyEtale A L := .of_isLocalization q.primeCompl
   have : Algebra.FiniteType k A := finiteType_sections_of_locallyOfFiniteType k C V
-  have : Algebra.EssFiniteType k L := C.essFiniteType_stalk k p
+  have : Algebra.EssFiniteType k L := TauCeti.AlgebraicGeometry.essFiniteType_stalk k C p
   rw [(C.singularLocus k).stalkIdeal_eq_map V p hpU, C.singularLocus_ideal (R := k) V,
     (KaehlerDifferential.isBaseChange_of_formallyEtale k A L).fittingIdeal_eq_map 1,
     C.presheaf.stalk_open_algebraMap ⟨p, hpU⟩]

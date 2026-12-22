@@ -38,7 +38,7 @@ variable {k₀ : Type} [Field k₀] [IsAlgClosed k₀] [NeZero (2 : k₀)]
 
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "g(" X ")" => (X ↘ S)
-local notation "K(" X ")" => LineBundleClass.mk (canonicalBundle k₀ X 2)
+local notation "K(" X ")" => LineBundleClass.mk (Scheme.canonicalBundle k₀ X 2)
 local notation "P(" D "," p ")" => Additive.ofMul (primeDivisorClass (boundaryPrimeEmbedding D p))
 
 local macro "withRationalSurface[" k:term "," X:term "," body:term "]" : term =>

@@ -12,9 +12,6 @@ public import Mathlib.AlgebraicGeometry.ResidueField
 public import QPainleve.AlgebraicGeometry.IdealSheaf.ClosedImmersion
 public import TauCeti.AlgebraicGeometry.Morphisms.IsoLocus
 
-import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus
-import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
-import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
 import TauCeti.AlgebraicGeometry.ResidueField
 
 /-!
@@ -81,6 +78,25 @@ theorem Hom.map_ker_fromSpecResidueField {X Y : Scheme} (i : X ⟶ Y) [IsClosedI
   rw [IdealSheafData.map_ker, ← i.SpecMap_residueFieldMap_fromSpecResidueField p,
     Hom.ker_comp_of_isIso]
 
+/-- If a point lies over a closed point in the isomorphism locus, its residue-field
+ideal is the inverse image of the ideal of that closed point. -/
+theorem Hom.comap_ker_fromSpecResidueField_of_mem_isoLocus {X Y : Scheme}
+    (f : Y ⟶ X) {q : Y} (hq : IsClosed ({f q} : Set X)) (hqU : f q ∈ f.isoLocus) :
+    (X.fromSpecResidueField (f q)).ker.comap f = (Y.fromSpecResidueField q).ker := by
+  have : IsClosedImmersion (X.fromSpecResidueField (f q)) :=
+    isClosed_singleton_iff_isClosedImmersion.mp hq
+  have : IsIso (f.stalkMap q) := f.isIso_stalkMap_of_mem_isoLocus hqU
+  have : IsIso (f.residueFieldMap q) := (ConcreteCategory.isIso_iff_bijective _).mpr
+    ⟨RingHom.injective _, fun z ↦ by
+      obtain ⟨z, rfl⟩ := IsLocalRing.residue_surjective z
+      obtain ⟨w, rfl⟩ := (ConcreteCategory.bijective_of_isIso (f.stalkMap q)).surjective z
+      exact ⟨IsLocalRing.residue _ w, rfl⟩⟩
+  have h := f.isPullback_of_isIso_of_range_subset_isoLocus
+    (f.SpecMap_residueFieldMap_fromSpecResidueField q).symm
+    (by rw [Scheme.range_fromSpecResidueField]; rintro _ rfl; exact hqU)
+  rw [← Scheme.IdealSheafData.ker_fst_of_isClosedImmersion, ← h.isoPullback_hom_fst,
+    Scheme.Hom.ker_comp_of_isIso]
+
 /-- Over an open on which a morphism is an isomorphism, the inverse image of a reduced
 closed point is a reduced closed point, with its residue-field ideal. -/
 theorem Hom.exists_comap_ker_fromSpecResidueField_of_isIso_morphismRestrict
@@ -88,48 +104,14 @@ theorem Hom.exists_comap_ker_fromSpecResidueField_of_isIso_morphismRestrict
     (U : X.Opens) (hU : p ∈ U) [IsIso (f ∣_ U)] :
     ∃ q : Y, IsClosed ({q} : Set Y) ∧ f q = p ∧
       (X.fromSpecResidueField p).ker.comap f = (Y.fromSpecResidueField q).ker := by
-  let s := X.fromSpecResidueField p
-  have : IsClosedImmersion s := isClosed_singleton_iff_isClosedImmersion.mp hp
-  let t := IsOpenImmersion.lift U.ι s (by
-    simpa [s, Scheme.range_fromSpecResidueField, hp.closure_eq, Scheme.Opens.range_ι] using hU)
-  let g := f ∣_ U
-  let a := t ≫ inv g ≫ (f ⁻¹ᵁ U).ι
-  have hsmall : IsPullback (t ≫ inv g) (𝟙 _) g t :=
-    .of_vert_isIso ⟨by simp⟩
-  have hpb : IsPullback a (𝟙 _) f s := by
-    simpa only [a, Category.assoc, IsOpenImmersion.lift_fac, t] using
-      hsmall.paste_horiz (isPullback_morphismRestrict f U).flip
-  have : IsClosedImmersion a := MorphismProperty.of_isPullback hpb.flip inferInstance
-  let x := IsLocalRing.closedPoint (X.residueField p)
-  let q := a x
-  have hrange : Set.range a = {q} := Set.range_eq_singleton fun y ↦
-    congrArg a (Subsingleton.elim y x)
-  refine ⟨q, hrange ▸ a.isClosedEmbedding.isClosed_range, ?_, ?_⟩
-  · calc
-      f q = (a ≫ f) x := (Hom.comp_apply _ _ _).symm
-      _ = (𝟙 _ ≫ s) x := congrArg (fun m : _ ⟶ X ↦ m x) hpb.w
-      _ = p := by
-        rw [Category.id_comp]
-        exact fromSpecResidueField_apply p x
-  · rw [← IdealSheafData.ker_fst_of_isClosedImmersion s f]
-    calc
-      (pullback.fst f s).ker = (hpb.isoPullback.hom ≫ pullback.fst f s).ker :=
-        (Hom.ker_comp_of_isIso _ _).symm
-      _ = a.ker := congrArg Hom.ker hpb.isoPullback_hom_fst
-      _ = _ := a.ker_eq_ker_fromSpecResidueField
-
-/-- If a point lies over a closed point in the isomorphism locus, its residue-field
-ideal is the inverse image of the ideal of that closed point. -/
-theorem Hom.comap_ker_fromSpecResidueField_of_mem_isoLocus {X Y : Scheme}
-    (f : Y ⟶ X) {q : Y} (hq : IsClosed ({f q} : Set X)) (hqU : f q ∈ f.isoLocus) :
-    (X.fromSpecResidueField (f q)).ker.comap f = (Y.fromSpecResidueField q).ker := by
-  have : IsIso (f ∣_ f.isoLocus) := f.le_isoLocus_iff.mp le_rfl
-  obtain ⟨q', -, hq', hker⟩ := f.exists_comap_ker_fromSpecResidueField_of_isIso_morphismRestrict
-    (f q) hq _ hqU
-  have hx' : f q' ∈ f.isoLocus := hq'.symm ▸ hqU
-  have heq : q' = q := f.injOn_preimage_isoLocus hx' hqU hq'
-  subst q'
-  exact hker
+  have hp' : p ∈ f.isoLocus := f.le_isoLocus_iff.mpr ‹_› hU
+  obtain ⟨q, rfl⟩ : ∃ q, f q = p := by
+    obtain ⟨q, hq⟩ := (f ∣_ U).homeomorph.surjective ⟨p, hU⟩
+    exact ⟨(f ⁻¹ᵁ U).ι q, by
+      rw [← Scheme.Hom.comp_apply, ← morphismRestrict_ι]; exact congrArg U.ι hq⟩
+  refine ⟨q, ?_, rfl, f.comap_ker_fromSpecResidueField_of_mem_isoLocus hp hp'⟩
+  rw [← (f.subsingleton_preimage_singleton_of_mem_isoLocus hp').eq_singleton_of_mem rfl]
+  exact hp.preimage f.continuous
 
 /-- An ideal vanishes on a closed point exactly when its support contains that point. -/
 theorem IdealSheafData.le_ker_fromSpecResidueField_iff_mem_support {X : Scheme}

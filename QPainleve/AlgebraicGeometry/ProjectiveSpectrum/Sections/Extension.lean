@@ -7,10 +7,10 @@ module
 
 public import QPainleve.AlgebraicGeometry.CartierDivisor.SectionDivision
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Sections.RationalMap
-public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Sections.TwistingSheaf
+public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.CoordinateSection
 import QPainleve.AlgebraicGeometry.LineBundle.NonvanishingLocus
-import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Sections.Comparison
 import QPainleve.AlgebraicGeometry.RationalMap.Composition.Basic
+import TauCeti.AlgebraicGeometry.LineBundle.ProjectiveMap.TwistingSheaf
 import TauCeti.AlgebraicGeometry.Morphisms.Separated
 import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.Proper
 
@@ -44,16 +44,19 @@ local notation "𝒜" => MvPolynomial.homogeneousSubmodule ι R
 private theorem exists_projective_morphism_with_cartier_twist
     (L : InvertibleSheaf X) (f : X ⟶ Spec (.of R)) (s : ι → Γ(L.obj, ⊤))
     (i : ι) (hi : Dense (Scheme.Modules.nonvanishingLocus L.obj (s i) : Set X))
-    (hI : (⨆ j, L.zeroIdeal (s j)).IsEffectiveCartier) :
+    (hI : (L.baseIdeal s).IsEffectiveCartier) :
     ∃ g : X ⟶ Proj 𝒜, g ≫ Proj.toSpecCoeff 𝒜 = f ∧
       g.toRationalMap =
-        (Scheme.Modules.partialMapToProjectiveSpace L.obj f s i hi).toRationalMap ∧
+        (L.partialMapToProjectiveSpace f s i hi).toRationalMap ∧
       ∃ e : (Scheme.Modules.pullback g).obj (Proj.twistingSheaf 𝒜 1) ≅
           (hI.toInvertibleSheaf.tensorProduct L).obj,
         ∀ j, (L.idealTwistInclusion hI).app ⊤
           (e.hom.app ⊤ (g.pullbackSections (Proj.twistingSheaf 𝒜 1) ⊤
             (Proj.polynomialCoordinateSection ⊤ j))) = s j := by
-  obtain ⟨t, ht, hcover⟩ := L.exists_idealTwist_sections_of_cartier_base_ideal s hI
+  let t (j : ι) := L.divideSection hI (s j) ((L.baseIdeal_le_iff s _).mp le_rfl j)
+  have ht (j : ι) : (L.idealTwistInclusion hI).app ⊤ (t j) = s j :=
+    L.idealTwistInclusion_app_divideSection hI _ _
+  have hcover := L.iSup_nonvanishingLocus_divideSection s hI rfl
   let K := hI.toInvertibleSheaf.tensorProduct L
   obtain ⟨x, hx⟩ := hi.nonempty
   have hs : s i ≠ 0 := (L.genericPoint_mem_nonvanishingLocus_iff _).mp
@@ -65,26 +68,28 @@ private theorem exists_projective_morphism_with_cartier_twist
   have hd : Dense (Scheme.Modules.nonvanishingLocus K.obj (t i) : Set X) :=
     (Scheme.Modules.nonvanishingLocus K.obj (t i)).isOpen.dense
       ⟨genericPoint X, (K.genericPoint_mem_nonvanishingLocus_iff _).mpr ht_ne⟩
-  let g := Scheme.Modules.toProjectiveSpace K.obj f t hcover
+  let c := ((Scheme.ΓSpecIso (.of R)).inv ≫ f.appTop).hom
+  let g := K.projectiveMap t c hcover
   have hg : g ≫ Proj.toSpecCoeff 𝒜 = f :=
-    Scheme.Modules.toProjectiveSpace_toSpecCoeff K.obj f t hcover
+    K.projectiveMap_appTop_toSpecCoeff t hcover f
   have heq : g.toRationalMap =
-      (Scheme.Modules.partialMapToProjectiveSpace L.obj f s i hi).toRationalMap :=
-    (Scheme.Modules.toRationalMap_partialMapToProjectiveSpace K.obj f t hcover i hd).symm.trans
-      (Scheme.Modules.toRationalMap_partialMapToProjectiveSpace_eq_of_hom f t s
+      (L.partialMapToProjectiveSpace f s i hi).toRationalMap :=
+    (K.toRationalMap_partialMapToProjectiveSpace f t hcover i hd).symm.trans
+      (toRationalMap_partialMapToProjectiveSpace_eq_of_hom f t s
         (L.idealTwistInclusion hI) ht i hd hi)
-  obtain ⟨e, he⟩ := K.obj.exists_iso_pullbackTwistingSheaf_toProjectiveSpace f t hcover
-  exact ⟨g, hg, heq, e, fun j ↦ (congrArg ((L.idealTwistInclusion hI).app ⊤) (he j)).trans (ht j)⟩
+  exact ⟨g, hg, heq, K.projectiveMapPullbackTwistingSheafIso t c hcover, fun j ↦
+    (congrArg ((L.idealTwistInclusion hI).app ⊤)
+      (K.projectiveMapPullbackTwistingSheafIso_hom_coordinate_top t c hcover j)).trans (ht j)⟩
 
 /-- A projective presentation with effective Cartier base ideal extends to a unique
 morphism over the base, agreeing with the given presentation as a rational map. -/
 theorem exists_projective_morphism_of_cartier_base_ideal
     (L : InvertibleSheaf X) (f : X ⟶ Spec (.of R)) (s : ι → Γ(L.obj, ⊤))
     (i : ι) (hi : Dense (Scheme.Modules.nonvanishingLocus L.obj (s i) : Set X))
-    (hI : (⨆ j, L.zeroIdeal (s j)).IsEffectiveCartier) :
+    (hI : (L.baseIdeal s).IsEffectiveCartier) :
     ∃! g : X ⟶ Proj 𝒜, g ≫ Proj.toSpecCoeff 𝒜 = f ∧
       g.toRationalMap =
-        (Scheme.Modules.partialMapToProjectiveSpace L.obj f s i hi).toRationalMap := by
+        (L.partialMapToProjectiveSpace f s i hi).toRationalMap := by
   obtain ⟨g, hg, heq, -⟩ := L.exists_projective_morphism_with_cartier_twist f s i hi hI
   let : (Proj 𝒜).IsSeparated := Scheme.IsSeparated.of_isSeparated (Proj.toSpecCoeff 𝒜)
   exact ⟨g, ⟨hg, heq⟩, fun g' hg' ↦ Scheme.Hom.toRationalMap_injective (hg'.2.trans heq.symm)⟩
@@ -95,9 +100,9 @@ the twist inclusion the pulled-back coordinates are the original sections. -/
 theorem exists_iso_pullbackTwistingSheaf_of_cartier_base_ideal
     (L : InvertibleSheaf X) (f : X ⟶ Spec (.of R)) (s : ι → Γ(L.obj, ⊤))
     (i : ι) (hi : Dense (Scheme.Modules.nonvanishingLocus L.obj (s i) : Set X))
-    (hI : (⨆ j, L.zeroIdeal (s j)).IsEffectiveCartier) (g : X ⟶ Proj 𝒜)
+    (hI : (L.baseIdeal s).IsEffectiveCartier) (g : X ⟶ Proj 𝒜)
     (hg : g.toRationalMap =
-      (Scheme.Modules.partialMapToProjectiveSpace L.obj f s i hi).toRationalMap) :
+      (L.partialMapToProjectiveSpace f s i hi).toRationalMap) :
     ∃ e : (Scheme.Modules.pullback g).obj (Proj.twistingSheaf 𝒜 1) ≅
         (hI.toInvertibleSheaf.tensorProduct L).obj,
       ∀ j, (L.idealTwistInclusion hI).app ⊤

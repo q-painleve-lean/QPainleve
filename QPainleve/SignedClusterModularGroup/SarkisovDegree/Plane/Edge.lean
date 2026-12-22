@@ -90,6 +90,7 @@ local notation "reorder(" x ")" =>
   (Fin.addCases (fun _ : Fin 1 ↦ x j) (x ∘ Fin.succAbove j) : Fin (1 + n) → ℤ)
 local notation "newCoeffs(" d "," x ")" => Function.update (reorder(x)) k (-d - x j)
 
+omit [IsAlgClosed k₀] in
 private theorem edgeLink_coordinates
     (d : Basis (Fin 2) ℤ N)
     (hd : (fun l : Fin 4 ↦ ((s) l).primitiveGenerator) =
@@ -103,11 +104,11 @@ private theorem edgeLink_coordinates
             newCoeffs(β,x))).toMul)
     (hU : IsClosedPointTower X' U) (L : LineBundleClass W) :
     let : SmoothOfRelativeDimension 2 f :=
-      rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+      rankTwo ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
     let : Nonempty (Ψ).cones := (hc').nonempty_cones
     let : SmoothOfRelativeDimension 2 f' :=
       Eq.mp (congrArg (fun d ↦ SmoothOfRelativeDimension d f') rankTwo)
-        ((Ψ).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΨ)
+        ((hΨ).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀)
     let x := (T.picardMarking hT f).symm (Additive.ofMul L)
     let τ := ((Fan.quadricRulingExchange d hΨ hc' s hd).toFanHom.finiteFanSchemeHom k₀)
     let q := U.transport (asIso τ)
@@ -136,7 +137,7 @@ private theorem edgeLink_coordinates
   have hcoord : (C'(d,hd)).repr z.1 0 = a + x.2 j ∧ (C'(d,hd)).repr z.1 1 = β := by
     rw [hz]
     constructor <;>
-      norm_num only [map_add, map_smul, Finsupp.add_apply, Finsupp.smul_apply, Basis.repr_self,
+      norm_num only [map_add, map_smul, add_apply, smul_apply, Basis.repr_self,
         Finsupp.single_apply, smul_eq_mul, Fin.zero_ne_one, (by decide : (1 : Fin 2) ≠ 0),
         ite_true, ite_false, mul_one, mul_zero, add_zero, zero_add]
   have hswap : (∀ l : Fin 2, (C'(d,hd)).repr y.1 l =
@@ -154,7 +155,7 @@ private theorem edgeMutation_marking
     (hd : (fun l : Fin 4 ↦ ((s) l).primitiveGenerator) =
       ![d 0, d 1, -d 0, (0 : ℤ) • d 0 - d 1]) :
     let : SmoothOfRelativeDimension 2 f :=
-      rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+      rankTwo ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
     let : IsIntegral W := hT.isIntegral f
     let : IsModification T.toBase := hT.isModification_of_smoothOfRelativeDimension_two f
     let : Nonempty (Ψ).cones := (hc').nonempty_cones
@@ -200,7 +201,7 @@ private theorem edge_bidegree_lt [(X).IsProjectiveOver k₀]
     (g : W ⟶ P) (hg : g ≫ (P ↘ S) = T.toBase ≫ f)
     (hbir : Scheme.BirationalOver g (𝟙 P)) :
     let : SmoothOfRelativeDimension 2 f :=
-      rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+      rankTwo ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
     let x := (T.picardMarking hT f).symm (Additive.ofMul (pullback g H))
     let a := (C).repr x.1 0
     let β := (C).repr x.1 1
@@ -240,13 +241,13 @@ theorem exists_quadric_resolution_of_plane_edge_link [(X).IsProjectiveOver k₀]
     (g : W ⟶ P) (hg : g ≫ (P ↘ S) = T.toBase ≫ f)
     (hbir : Scheme.BirationalOver g (𝟙 P)) :
     let : SmoothOfRelativeDimension 2 f :=
-      rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+      rankTwo ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
     let : IsIntegral W := hT.isIntegral f
     let : IsModification T.toBase := hT.isModification_of_smoothOfRelativeDimension_two f
     let : Nonempty (Ψ).cones := (hc').nonempty_cones
     let : SmoothOfRelativeDimension 2 f' :=
       Eq.mp (congrArg (fun d ↦ SmoothOfRelativeDimension d f') rankTwo)
-        ((Ψ).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΨ)
+        ((hΨ).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀)
     let x := (T.picardMarking hT f).symm (Additive.ofMul (pullback g H))
     let a := (C).repr x.1 0
     let β := (C).repr x.1 1

@@ -40,7 +40,7 @@ local notation "smoothZ" =>
   Eq.mpr (congrArg (SmoothOfRelativeDimension 2) (Fan.finiteFanScheme_over k Φ))
     (Eq.mp (congrArg
       (fun m ↦ SmoothOfRelativeDimension m (Fan.finiteFanSchemeToSpec k Φ)) rankTwo)
-      (Fan.smoothOfRelativeDimension_finiteFanSchemeToSpec Φ k hΦ))
+      (hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k))
 local notation "F" =>
   LinearMap.BilinForm.prod (@intersectionBilinForm k _ Z _ _ _ smoothZ)
     (-(dotProductBilin ℤ ℤ : LinearMap.BilinForm ℤ (Fin n → ℤ)))

@@ -37,14 +37,14 @@ variable (k : Type u) [Field k]
   {X Y W : Scheme} {n : ℕ} {T : BlowupTower X n W}
 
 local notation "S" => Spec (CommRingCat.of k)
-local notation "B[" h "]" => Φ.toricBoundaryIdeal k (IsComplete.nonempty_cones h)
+local notation "B" => Φ.boundaryIdealSheaf k
 
-private theorem toric_center_not_node (hc : Φ.IsComplete) {E : X.IdealSheafData}
+private theorem toric_center_not_node {E : X.IdealSheafData}
     (t : X ⟶ S) [LocallyOfFinitePresentation (E.subschemeι ≫ t)]
     (a : X ≅ (Φ.finiteFanScheme k)) (ha : a.hom ≫ Φ.finiteFanSchemeToSpec k = t)
-    (h : (B[hc]).comap a.hom = E) [IsReduced E.subscheme] {q : E.subscheme}
+    (h : (B).comap a.hom = E) [IsReduced E.subscheme] {q : E.subscheme}
     (hq : q ∈ (E.subschemeι ≫ t).smoothLocus) :
-    ¬ (B[hc]).IsNodeOfReducedBoundary (Φ.finiteFanSchemeToSpec k)
+    ¬ (B).IsNodeOfReducedBoundary (Φ.finiteFanSchemeToSpec k)
       (a.hom (E.subschemeι q)) := by
   have hnot : ¬ E.IsNodeOfReducedBoundary t (E.subschemeι q) := by
     rw [E.isNodeOfReducedBoundary_iff_of_isReduced]
@@ -52,7 +52,7 @@ private theorem toric_center_not_node (hc : Φ.IsComplete) {E : X.IdealSheafData
     exact (E.subschemeι ≫ t).not_isNodeAt_of_mem_smoothLocus
       (E.subschemeι.isClosedEmbedding.injective hz ▸ hq) hn
   have hnode := isNodeOfReducedBoundary_comap_iff_of_isOpenImmersion
-    (B[hc]) (Φ.finiteFanSchemeToSpec k) a.hom (E.subschemeι q)
+    (B) (Φ.finiteFanSchemeToSpec k) a.hom (E.subschemeι q)
   rw [ha, h] at hnode
   exact fun hn ↦ hnot (hnode.mpr hn)
 
@@ -66,7 +66,7 @@ theorem exists_ordered_toric_model_of_boundary_contraction [IsAlgClosed k]
     (t : X ⟶ S) [LocallyOfFinitePresentation (E.subschemeι ≫ t)]
     (hT : T.IsClosedPointTower X) (d : Y ≅ W) (a : X ≅ (Φ.finiteFanScheme k))
     (ha : a.hom ≫ Φ.finiteFanSchemeToSpec k = t)
-    (hB : (B[hc]).comap a.hom = E)
+    (hB : (B).comap a.hom = E)
     (v : D.subscheme ≅ E.subscheme) (hv : v.hom ≫ E.subschemeι = D.subschemeι ≫ d.hom ≫ T.toBase)
     (hinj : Function.Injective hT.baseCenter)
     (hcenters : ∀ j, ∃ q : E.subscheme, E.subschemeι q = hT.baseCenter j ∧
@@ -74,7 +74,7 @@ theorem exists_ordered_toric_model_of_boundary_contraction [IsAlgClosed k]
     letI := hc.nonempty_cones
     ∃ (s : Fin n → Φ.Ray) (c : Fin n → kˣ),
       let M := internalBlowupTower k b s c
-      ∃ (e : M.1 ≅ Y) (eB : (B[hc]).subscheme ≅ D.subscheme),
+      ∃ (e : M.1 ≅ Y) (eB : (B).subscheme ≅ D.subscheme),
         IsLift a T M.2.toTower (d.symm ≪≫ e.symm) ∧
         e.hom ≫ d.hom ≫ T.toBase ≫ t = M.2.toTower.toBase ≫ Φ.finiteFanSchemeToSpec k ∧
         eB.hom ≫ D.subschemeι = M.2.boundaryι ≫ e.hom ∧
@@ -82,25 +82,25 @@ theorem exists_ordered_toric_model_of_boundary_contraction [IsAlgClosed k]
         ∀ j, pullback e.hom (pullback d.hom (T.exceptionalClass j)) =
           M.2.toTower.exceptionalClass j := by
   let := hc.nonempty_cones
-  obtain ⟨u, hu⟩ := (B[hc]).exists_iso_of_comap_eq_ker a E.subschemeι
+  obtain ⟨u, hu⟩ := (B).exists_iso_of_comap_eq_ker a E.subschemeι
     (hB.trans E.ker_subschemeι.symm)
-  let : IsReduced (B[hc]).subscheme := inferInstance
+  let : IsReduced (B).subscheme := inferInstance
   let : IsReduced E.subscheme := isReduced_of_isOpenImmersion u.hom
   let eB := u.symm ≪≫ v.symm
   let f := eB.hom ≫ D.subschemeι ≫ d.hom
-  have hf : f ≫ T.toBase ≫ a.hom = (B[hc]).subschemeι := by
+  have hf : f ≫ T.toBase ≫ a.hom = (B).subschemeι := by
     simp only [f, eB, Iso.trans_hom, Iso.symm_hom, Category.assoc]
     rw [← reassoc_of% hv, Iso.inv_hom_id_assoc, ← hu, Iso.inv_hom_id_assoc]
-  have hmem (j : Fin n) : a.hom (hT.baseCenter j) ∈ (B[hc]).support := by
+  have hmem (j : Fin n) : a.hom (hT.baseCenter j) ∈ (B).support := by
     obtain ⟨q, hq, _⟩ := hcenters j
     rw [← SetLike.mem_coe, ← range_subschemeι]
     exact ⟨u.hom q, by simpa only [Scheme.Hom.comp_apply, hq] using
       (congrArg (fun g : E.subscheme ⟶ (Φ.finiteFanScheme k) ↦ g q) hu)⟩
-  have hn (j : Fin n) : ¬ (B[hc]).IsNodeOfReducedBoundary (Φ.finiteFanSchemeToSpec k)
+  have hn (j : Fin n) : ¬ (B).IsNodeOfReducedBoundary (Φ.finiteFanSchemeToSpec k)
       (a.hom (hT.baseCenter j)) := by
     obtain ⟨q, hq, hs⟩ := hcenters j
     rw [← hq]
-    exact toric_center_not_node k hc t a ha hB hs
+    exact toric_center_not_node k t a ha hB hs
   obtain ⟨z, ⟨-, ⟨g, ⟨hg, hgf⟩, -⟩⟩, -⟩ :=
     existsUnique_ordered_toric_model_of_disjoint_blowup_tower k (Φ := Φ)
       b hΦ hc hT a hinj hmem hn f hf

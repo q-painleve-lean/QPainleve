@@ -58,7 +58,7 @@ local notation "rankTwo" => Eq.trans (finrank_eq_card_basis b) (Fintype.card_fin
 local notation "fA" => ((A.fan.finiteFanScheme k₀) ↘ S)
 local notation "hirzebruchSmooth" =>
   Eq.mp (congrArg (fun d ↦ SmoothOfRelativeDimension d fA) rankTwo)
-    (A.fan.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ A.isRegular)
+    (A.isRegular.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀)
 local notation "center[" ρ "," c "]" => Fan.Ray.binomialCenter ρ k₀ rankTwo
   (Basis.detDualEquiv_self b (Fan.Ray.primitiveGenerator ρ))
   (Fan.Ray.surjective_detCharacter ρ b) c (IsLocalRing.closedPoint k₀)
@@ -111,7 +111,7 @@ theorem exists_sarkisov_step_of_hirzebruch_corner_or_section_marking
   let : Nonempty C.fan.cones := C.isComplete.nonempty_cones
   let : SmoothOfRelativeDimension 2 ((C.fan.finiteFanScheme k₀) ↘ S) := by
     simpa only [← Fan.finiteFanScheme_over k₀, rankTwo] using
-      C.fan.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ C.isRegular
+      C.isRegular.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
   refine HasPlaneTargetDecrease.of_path_on_iso rankTwo hD hNode k ?_ p
     (precomposeSarkisovOfIso_obj_fan ..) (precomposeSarkisovOfIso_obj_hom ..)
     (precomposeSarkisovOfIso_obj_fan ..) (precomposeSarkisovOfIso_obj_hom ..) hm

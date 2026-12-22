@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Boundary
 public import QPainleve.AlgebraicGeometry.Morphisms.Smooth.RelativeDimension
+public import TauCeti.AlgebraicGeometry.Blowup.Tower.RegularPoint
 import QPainleve.AlgebraicGeometry.Blowup.Integral
 import QPainleve.AlgebraicGeometry.Blowup.Modification
 import QPainleve.AlgebraicGeometry.Blowup.Smooth
@@ -19,7 +20,8 @@ import TauCeti.AlgebraicGeometry.Scheme.GenericPoint.Basic
 
 A tower of closed point blowups has a reduced closed point as its center on each
 intermediate scheme. The final scheme is again an integral smooth surface when the
-base is one. In a tower built along a fixed boundary, closed point centers on the
+base is one, and over a perfect field the tower is one of Tau Ceti's regular point towers.
+In a tower built along a fixed boundary, closed point centers on the
 boundary give closed point centers on each current surface.
 -/
 
@@ -109,6 +111,25 @@ theorem smoothOfRelativeDimension {k : Type u} [Field k] [PerfectField k]
     rw [toBase_snoc, Category.assoc, W.ker_fromSpecResidueField_eq_vanishingIdeal]
     exact Scheme.IdealSheafData.smoothOfRelativeDimension_blowup_closed_point (S.toBase ≫ f) hp
 
+/-- Over a smooth surface, every closed point is regular of dimension two, so a tower of
+closed point blowups is a regular point tower. -/
+theorem isRegularPointTower {k : Type u} [Field k]
+    (hT : IsClosedPointTower X T) (f : X ⟶ Spec (.of k)) [SmoothOfRelativeDimension 2 f] :
+    IsRegularPointTower X T := by
+  have : Smooth f := SmoothOfRelativeDimension.smooth 2 f
+  have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
+  induction hT with
+  | nil => exact .nil
+  | @snoc _ W S I _ p hp hI ih =>
+    have := S.isProper_toBase
+    have hx : IsClosed ({S.toBase p} : Set X) := by
+      simpa using S.toBase.isClosedMap _ hp
+    obtain ⟨h₁, h₂⟩ := ih.isRegularLocalRing_stalk_and_ringKrullDim_eq_two hp
+      (isRegularLocalRing_stalk_of_smooth f _)
+      (((smoothOfRelativeDimension_iff_ringKrullDim_stalk_eq f 2).mp inferInstance).2 _ hx)
+    exact IsRegularPointTower.snoc_iff.mpr
+      ⟨ih, p, hp, h₁, h₂, hI.trans (W.ker_fromSpecResidueField_eq_vanishingIdeal p)⟩
+
 /-- Closed-point blowups preserve integrality on a nontrivial integral locally Noetherian scheme. -/
 theorem isIntegral_of_nontrivial [IsIntegral X] [IsLocallyNoetherian X]
     (hT : IsClosedPointTower X T) (hX : Nontrivial X) : IsIntegral Y := by
@@ -124,16 +145,14 @@ theorem isIntegral_of_nontrivial [IsIntegral X] [IsLocallyNoetherian X]
     have h : (I.support.compl : Set W).Nonempty :=
       hI ▸ W.nonempty_compl_support_ker_fromSpecResidueField hp
     have := I.isModification_blowupToBase_of_closedPoint hp hI
-    exact ⟨I.isIntegral_blowup_of_nonempty_compl_support h.to_subtype,
+    exact ⟨I.isIntegral_blowup fun hs ↦ by simp [hs] at h,
       I.blowupToBase.surjective.nontrivial⟩
 
 /-- A tower of closed point blowups over an integral smooth surface is integral. -/
 theorem isIntegral [IsIntegral X] (hT : IsClosedPointTower X T)
     {k : Type u} [Field k] (f : X ⟶ Spec (.of k)) [SmoothOfRelativeDimension 2 f] :
-    IsIntegral Y := by
-  have : Smooth f := SmoothOfRelativeDimension.smooth 2 f
-  have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
-  exact hT.isIntegral_of_nontrivial (f.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero)
+    IsIntegral Y :=
+  (hT.isRegularPointTower f).isIntegral
 
 end IsClosedPointTower
 

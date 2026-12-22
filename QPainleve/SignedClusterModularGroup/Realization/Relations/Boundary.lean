@@ -44,8 +44,8 @@ local notation "χ[" c "]" => pointsEquiv k₀ (Fin r → ℤ)
 local notation "src[" C "," x "]" => x ≫ PartialMap.domainSource (X := T) (Y := T) C
 local notation "dst[" C "," x "]" => x ≫ PartialMap.domainTarget (X := T) (Y := T) C
 
-variable [PrestableFamily ((Φ.toricBoundaryIdeal k₀ hΦ₀).subscheme ↘ Spec (.of k₀))]
-  {γ : Type*} {a : γ → ((Φ.toricBoundaryIdeal k₀ hΦ₀).subscheme ↘ Spec (.of k₀)).smoothLocus}
+variable [PrestableFamily ((Φ.boundaryIdealSheaf k₀).subscheme ↘ Spec (.of k₀))]
+  {γ : Type*} {a : γ → ((Φ.boundaryIdealSheaf k₀).subscheme ↘ Spec (.of k₀)).smoothLocus}
   {τ : NodalCycleNumbering a m} {origin : ZMod m}
   {ι : L →ₗ[ℤ] Additive (LineBundleClass (Φ.finiteFanScheme k₀)) × (Fin r → ℤ)}
   {P : Point (Over.mk (structureMap k₀ (Fin r → ℤ))) →

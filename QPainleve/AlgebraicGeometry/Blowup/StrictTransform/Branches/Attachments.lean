@@ -11,12 +11,12 @@ import QPainleve.AlgebraicGeometry.Blowup.Descent
 import QPainleve.AlgebraicGeometry.Blowup.Integral
 import QPainleve.AlgebraicGeometry.Blowup.Smooth
 import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Nodality
-import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Reduced
 import QPainleve.AlgebraicGeometry.CartierDivisor.Support
 import QPainleve.AlgebraicGeometry.Curves.Node.Conductor.Etale
 import QPainleve.AlgebraicGeometry.Curves.Node.Conductor.FixedBranches
 import Mathlib.AlgebraicGeometry.FunctionField
 import Mathlib.AlgebraicGeometry.Noetherian
+import TauCeti.AlgebraicGeometry.Blowup.StrictTransform.Reduced
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Basic
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.GenericPoint
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
@@ -105,7 +105,7 @@ theorem attachment_mem_closure_sides [IsReduced D.subscheme] {z : B} (hzS : (j) 
     (D.le_ker_fromSpecResidueField_iff_mem_support hc).mpr
       (D.range_subschemeι.le (Set.mem_range_self _))
   have hcover : (totalBoundary).support = (S).support ⊔ (E).support := by
-    rw [(I).radical_comap_blowupToBase_eq_ker_blowupMap_subschemeι_mul D hDI, support_mul]
+    rw [(I).radical_comap_blowupToBase_eq_ker_blowupMap_mul D hDI, support_mul]
   have hdiv := hD.exists_strictTransform_cartierDivisor hc hdim (hD.comap_of_isDominant (π))
   let q := (E).subschemeι (genericPoint (E).subscheme)
   have hq : q ∈ (E).support := (E).range_subschemeι.le (Set.mem_range_self _)

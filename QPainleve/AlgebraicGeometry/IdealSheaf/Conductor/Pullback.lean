@@ -8,11 +8,10 @@ module
 public import Mathlib.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Conductor.Basic
 
-import QPainleve.Topology.Sheaves.Pullback
-
 import TauCeti.AlgebraicGeometry.IdealSheaf.Affine
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 import TauCeti.RingTheory.Ideal.Quotient.Pullback
+import TauCeti.Topology.Sheaves.SheafCondition.Sites
 
 /-!
 # Sections of conductor squares
@@ -142,7 +141,7 @@ theorem isPullback_presheaf_of_ker_eq_conductor {P Y Z X : Scheme.{u}}
     apply TopCat.Sheaf.hom_ext (F := X.presheaf) (F' := H) hb
     intro U
     exact (hU U).w⟩
-  exact (TopCat.Sheaf.isPullback_of_isPullback_basis hsq hb hU).map
+  exact (TopCat.Sheaf.isPullback_of_isBasis hsq.w hb hU).map
     (sheafToPresheaf (Opens.grothendieckTopology X.carrier) CommRingCat)
 
 end CategoryTheory.IsPullback

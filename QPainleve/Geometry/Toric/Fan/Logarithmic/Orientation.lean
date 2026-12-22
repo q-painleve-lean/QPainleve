@@ -37,7 +37,7 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {Φ Ψ : Fan i} [Nonempty Ψ.cones] {X : Scheme}
 
 local notation "S" => Spec (CommRingCat.of K)
-local notation "B" => (Ψ.toricBoundaryIdeal K inferInstance)
+local notation "B" => (Ψ.boundaryIdealSheaf K)
 local notation "C" => Scheme.IdealSheafData.subscheme B
 local notation "ν[" Y "]" => Scheme.IdealSheafData.blowupToBase (Scheme.singularLocus K Y)
 
@@ -45,14 +45,15 @@ variable [X.Over (Spec (.of K))] {P : X.IdealSheafData}
   [PrestableFamily (P.subscheme ↘ Spec (.of K))]
   {ι : Type*} (p : ι → (P.subscheme ↘ Spec (.of K)).smoothLocus)
 
+omit [Nonempty Ψ.cones] in
 private theorem range_numberedComponent_of_boundaryIso
-    [PrestableFamily (C ↘ S)] (hΨ : Ψ.IsRegular) (d : C ≅ P.subscheme) [d.hom.IsOver S]
+    [PrestableFamily (C ↘ S)] (d : C ≅ P.subscheme) [d.hom.IsOver S]
     {n : ℕ} [NeZero n] {ι' : Type*} {q : ι' → (C ↘ S).smoothLocus}
     (W : Scheme.NodalCycleNumbering q n) (j : ZMod n) (r : Ψ.Ray)
-    (hw : W.component j = Ψ.boundaryNormalizationComponentEquiv K hΨ r) :
+    (hw : W.component j = Ψ.boundaryNormalizationComponentEquiv K r) :
     Set.range ((P.subscheme.blowupComponent ((d.mapNodalCycleNumbering W (q := p)).component j)).ι
       ≫ ν[P.subscheme] ≫ P.subschemeι) =
-      Set.range (r.boundaryComponentι K hΨ ≫ d.hom ≫ P.subschemeι) := by
+      Set.range (r.rayDivisorToBoundary K ≫ d.hom ≫ P.subschemeι) := by
   let g := (d.singularLocusBlowupIso (R := K)).hom
   let g' := ν[P.subscheme] ≫ P.subschemeι
   have hg : g ≫ g' = ν[C] ≫ d.hom ≫ P.subschemeι := by simp [g, g']
@@ -69,7 +70,7 @@ private theorem range_numberedComponent_of_boundaryIso
       simp only [Scheme.Hom.comp_base, TopCat.coe_comp, Set.range_comp,
         Set.image_comp, Scheme.Opens.range_ι, Scheme.coe_blowupComponent]
       rw [congrArg Subtype.val hw]
-      have hr := Ψ.range_boundaryNormalizationComponentEquiv K hΨ r
+      have hr := Ψ.range_boundaryNormalizationComponentEquiv K r
       simpa only [Scheme.Hom.comp_base, TopCat.coe_comp, Set.range_comp, Scheme.Opens.range_ι,
         Scheme.coe_blowupComponent] using
         congrArg (fun s : Set C ↦ P.subschemeι '' (d.hom '' s)) hr
@@ -78,6 +79,7 @@ variable (b : Module.Basis (Fin 2) ℤ N) (hΨ : Ψ.IsRegular) (hc : Φ.IsComple
   (H : Ψ.IsSubdivision Φ) {m : ℕ} (ρ : Fin m → Ψ.Ray) (u : Fin m → Kˣ)
   {f : X ⟶ Φ.finiteFanScheme K} [f.IsOver (Spec (.of K))]
 
+omit [Nonempty Ψ.cones] in
 include hΨ hc in
 /-- A specified logarithmic factorization numbers the actual boundary cycle of the source
 starting at any chosen boundary prime. The first branch at node `j` is on the prime for
@@ -116,9 +118,9 @@ theorem exists_oriented_boundary_of_logarithmic_factorization
   let W : Scheme.NodalCycleNumbering q (Nat.card Ψ.Ray) := ⟨w, E, o, hw⟩
   refine ⟨_, inferInstance, d.mapNodalCycleNumbering W, v, ?_, fun j ↦ ⟨(hv j).1, ?_⟩⟩
   · exact (congrArg R hv₀).trans (R.apply_symm_apply p₀)
-  · have hW : W.component j = Ψ.boundaryNormalizationComponentEquiv K hΨ (v j) := by
+  · have hW : W.component j = Ψ.boundaryNormalizationComponentEquiv K (v j) := by
       simpa only [Scheme.NodalCycleNumbering.component_apply, W] using hw' j
-    rw [range_numberedComponent_of_boundaryIso K p hΨ d W j (v j) hW, hd]
+    rw [range_numberedComponent_of_boundaryIso K p d W j (v j) hW, hd]
     simpa only [Category.assoc] using
       range_rayComponent_internalBlowupBoundaryPrimeEquivOfIso K hΨ b ρ u e hs (v j)
 
@@ -135,12 +137,11 @@ theorem exists_oriented_boundary_of_pullbackTopFormDivisor
     let _ : SmoothOfRelativeDimension 2 ((Φ.finiteFanScheme K) ↘ S) :=
       (Φ.finiteFanScheme_over K).symm ▸
         (((Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)) ▸
-          Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ)
+          hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K)
     let _ : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian (X ↘ S)
-    let hD := Φ.isEffectiveCartier_boundaryIdeal K hΦ hc
-      ((Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2))
-    ∀ (ω : hD.toInvertibleSheaf ≅ canonicalBundle K (Φ.finiteFanScheme K) 2)
-      (hTotal : ((Φ.toricBoundaryIdeal K inferInstance).comap f).IsEffectiveCartier)
+    let hD := Φ.isEffectiveCartier_boundaryIdealSheaf K hΦ
+    ∀ (ω : hD.toInvertibleSheaf ≅ Scheme.canonicalBundle K (Φ.finiteFanScheme K) 2)
+      (hTotal : ((Φ.boundaryIdealSheaf K).comap f).IsEffectiveCartier)
       (hRam : let _ := SmoothOfRelativeDimension.smooth 2 (X ↘ S)
         (ramificationIdealSheaf K f).IsEffectiveCartier),
       pullbackTopFormDivisor K f 2 hD ω hTotal hRam = -hP.toCartierDivisor →

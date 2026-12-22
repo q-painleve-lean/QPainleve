@@ -76,7 +76,7 @@ theorem exists_sarkisov_path_decrease_of_hirzebruch_corner_or_section
     {D : Y.IdealSheafData} :
     let : Nonempty Φ.cones := hc.nonempty_cones
     let : SmoothOfRelativeDimension 2 f[Φ] :=
-      dimTwo(b) ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+      dimTwo(b) ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
     let : IsNoetherian X[k₀,Φ] := isNoetherian_of_finiteType f[Φ]
     let : Y.Over S := ⟨T.toBase ≫ f[Φ]⟩
     let : SmoothOfRelativeDimension 2 (Y ↘ S) := hT.smoothOfRelativeDimension f[Φ]
@@ -97,11 +97,11 @@ theorem exists_sarkisov_path_decrease_of_hirzebruch_corner_or_section
       (k.inv ≫ g) ≫ (P ↘ S) = U.toBase ≫ f[B.fan] ∧
       Scheme.BirationalOver (k.inv ≫ g) (𝟙 P) ∧
       let : SmoothOfRelativeDimension 2 f[B.fan] :=
-        dimTwo(d) ▸ B.fan.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ B.isRegular
+        dimTwo(d) ▸ B.isRegular.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
       let : IsNoetherian X[k₀,B.fan] := by
         let : Smooth f[B.fan] := SmoothOfRelativeDimension.smooth 2 _
         exact isNoetherian_of_finiteType f[B.fan]
-      (B.fan.toricBoundaryIdeal k₀ B.isComplete.nonempty_cones).comap U.toBase =
+      (B.fan.boundaryIdealSheaf k₀).comap U.toBase =
         D.comap k.inv * hU.ramificationIdealSheafToBase k₀ ∧
       let y := coords[U,hU,f[B.fan],k.inv ≫ g]
       let β' := (B.fan.hirzebruchPicardBasis k₀ d a B.isRegular t ht).repr y.1 1

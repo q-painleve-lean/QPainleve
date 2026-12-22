@@ -14,7 +14,6 @@ import QPainleve.AlgebraicGeometry.Blowup.Projective.Global
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Reorder
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 
-
 /-!
 # Sarkisov degree under a plane vertex blowup
 
@@ -90,7 +89,7 @@ theorem exists_vertex_blowup_comparison :
           hσ).toFanHom.finiteFanSchemeHom k₀) ≫
         (D).hom ∧
       e.hom ≫ (J).blowupToBase ≫ fP = fX ∧
-      (J).comap (e.hom ≫ (J).blowupToBase) = (Φ).rayDivisorIdeal k₀ hΦ (r 0) ∧
+      (J).comap (e.hom ≫ (J).blowupToBase) = (Φ).rayIdealSheaf k₀ (r 0) ∧
       (Ψ).starSubdivisionAlongRay hΨ (σ).property hσ = r 0 := by
   obtain ⟨hσ, b, e₀, hrays, hgen, he₀, hE, -⟩ :=
     Fan.exists_blowup_projectivePlane_vertex_hirzebruchOne k₀ d hi a
@@ -155,8 +154,8 @@ theorem exists_hirzebruch_resolution_of_plane_vertex {Y : Scheme} {n : ℕ}
       let : SmoothOfRelativeDimension 2 fX := by
         have hdim : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
         simpa only [hdim, Fan.finiteFanScheme_over k₀] using
-          (Φ).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
-      let : Smooth fX := (Φ).smooth_finiteFanSchemeToSpec k₀ hΦ
+          (hΦ).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
+      let : Smooth fX := (hΦ).smooth_finiteFanSchemeToSpec k₀
       let : IsNoetherian X := isNoetherian_of_finiteType fX
       let v := (T.picardMarking hT fX).symm (Additive.ofMul (pullback (k.inv ≫ g) H))
       let C := (Φ).hirzebruchPicardBasis k₀ b 1 hΦ r hr
@@ -176,8 +175,8 @@ theorem exists_hirzebruch_resolution_of_plane_vertex {Y : Scheme} {n : ℕ}
   let : SmoothOfRelativeDimension 2 fX := by
     have hdim : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
     simpa only [hdim, Fan.finiteFanScheme_over k₀] using
-      (Φ).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
-  let : Smooth fX := (Φ).smooth_finiteFanSchemeToSpec k₀ hΦ
+      (hΦ).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
+  let : Smooth fX := (hΦ).smooth_finiteFanSchemeToSpec k₀
   let : (W).Over S := ⟨(J).blowupToBase ≫ fP⟩
   let : e.hom.IsOver S := ⟨hover⟩
   let : (W).IsProjectiveOver k₀ := (J).isProjectiveOver_blowup_of_isNoetherianRing k₀
@@ -283,8 +282,8 @@ theorem exists_sarkisov_decrease_of_plane_vertex {Y : Scheme} {n : ℕ}
       let : SmoothOfRelativeDimension 2 fX := by
         have hdim := (Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)
         simpa only [hdim, Fan.finiteFanScheme_over k₀] using
-          (Φ).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
-      let : Smooth fX := (Φ).smooth_finiteFanSchemeToSpec k₀ hΦ
+          (hΦ).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
+      let : Smooth fX := (hΦ).smooth_finiteFanSchemeToSpec k₀
       let : IsNoetherian X := isNoetherian_of_finiteType fX
       let v := (U.picardMarking hU fX).symm (Additive.ofMul (pullback (k.inv ≫ g) H))
       let C := (Φ).hirzebruchPicardBasis k₀ b 1 hΦ r hr
@@ -331,7 +330,7 @@ theorem exists_sarkisov_decrease_of_plane_vertex {Y : Scheme} {n : ℕ}
     have hdim := (Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)
     let : SmoothOfRelativeDimension 2 fX := by
       simpa only [hdim, Fan.finiteFanScheme_over k₀] using
-        (Φ).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+        (hΦ).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
     let : IsModification U.toBase := hU.isModification_of_smoothOfRelativeDimension_two fX
     infer_instance
   refine ⟨hσ, b, r, hr, Z, U, hU, e ≪≫ k, hq, comp_vertexLink_eq k₀ d hi a hσ q hq, ?_, ?_, ?_⟩
@@ -376,8 +375,8 @@ theorem exists_prepend_plane_vertex_blowup {Y : Scheme} {n : ℕ}
       let : SmoothOfRelativeDimension 2 fX := by
         have hdim : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
         simpa only [hdim, Fan.finiteFanScheme_over k₀] using
-          (Φ).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
-      let : Smooth fX := (Φ).smooth_finiteFanSchemeToSpec k₀ hΦ
+          (hΦ).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
+      let : Smooth fX := (hΦ).smooth_finiteFanSchemeToSpec k₀
       let : IsNoetherian X := isNoetherian_of_finiteType fX
       let w := (U.picardMarking hU fX).symm (Additive.ofMul (pullback g' H))
       let C := (Φ).hirzebruchPicardBasis k₀ b 1 hΦ r hr

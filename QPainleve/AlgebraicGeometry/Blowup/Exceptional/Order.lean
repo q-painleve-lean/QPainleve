@@ -8,13 +8,14 @@ module
 public import QPainleve.AlgebraicGeometry.Blowup.Exceptional.Multiplicity
 
 import QPainleve.AlgebraicGeometry.Blowup.Exceptional.FirstKind
-import QPainleve.AlgebraicGeometry.Blowup.Picard
 import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Residual
 import QPainleve.AlgebraicGeometry.Curves.Degree.Multiplicity
-import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.ClosedImmersion
 import Mathlib.AlgebraicGeometry.FunctionField
 import Mathlib.AlgebraicGeometry.Noetherian
+import TauCeti.AlgebraicGeometry.Blowup.Picard
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Basic
+import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.ClosedPoint
+import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Factorial
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.GenericPoint
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.IdealSheaf.Stalk
@@ -81,8 +82,8 @@ private theorem stalkOrder_residual_le_of_cartier {D : X.IdealSheafData} (hD : D
     rw [← j.injective.preimage_image {q}, Set.image_singleton, hq]
     exact hy.preimage j.continuous
   have : AlgebraicGeometry.IsRegular L := ⟨fun _ ↦ inferInstance⟩
-  have hpoint := L.isEffectiveCartier_ker_fromSpecResidueField_of_dim_eq_one hqClosed
-    (Scheme.IsCurveOver.topologicalKrullDim_eq_one κ)
+  have hpoint := L.isEffectiveCartier_ker_fromSpecResidueField_of_topologicalKrullDim_eq_one
+      (Scheme.IsCurveOver.topologicalKrullDim_eq_one κ) hqClosed
   have := L.moduleFinite_residueField_of_isClosed (k := κ) hqClosed
   have hκ : (1 : ℤ) ≤ ((L ↘ Spec (.of κ)).residueDegree q : ℤ) := by
     rw [Scheme.Hom.residueDegree_eq_finrank, ← Scheme.residueFieldBaseAlgebra_eq_compHom]
@@ -94,13 +95,13 @@ private theorem stalkOrder_residual_le_of_cartier {D : X.IdealSheafData} (hD : D
     have htriv (a : LineBundleClass X) : pullback (j ≫ π) a = 1 := by
       dsimp only [j]
       rw [Category.assoc, ← pullback_comp,
-        (P).pullback_exceptionalSubschemeι_comp_blowupToBase hbase, pullback_one]
+        (P).pullback_exceptionalSubschemeι_comp_blowupToBase_eq_one hbase, pullback_one]
     rw [← hR.pullback_mk_toInvertibleSheaf hC, ← pullback_inv,
       hD.toLineBundleClass_comap_blowupToBase_colon_exceptional_pow p hp hdim m hm',
       pullback_mul, pullback_comp, htriv, one_mul, pullback_pow, ← zpow_natCast,
       eulerDegree_zpow_of_isCurveOver, pullback_mk, eulerDegree_mk, hEdeg, mul_one]
   refine ENat.forall_natCast_le_iff_le.mp fun n hn ↦ ENat.natCast_le_natCast.mpr ?_
-  have hqOrder := (R.stalkOrder_le_comap j q)
+  have hqOrder := (R.stalkOrder_le_stalkOrder_comap j q)
   rw [hq] at hqOrder
   have hbound := hC.mul_residueDegree_le_eulerDegree_of_le_stalkOrder (k := κ) hqClosed
     hpoint (hn.trans hqOrder)
@@ -166,7 +167,7 @@ private theorem stalkOrder_residual_le_on_affineOpen [IsIntegral X] [IsLocallyNo
     (u.isIso_morphismRestrict_of_le_opensRange U.val.opensRange_ι.ge) hpU
   have hP : P' = (U.val.toScheme.fromSpecResidueField q).ker :=
     u.comap_ker_fromSpecResidueField_of_mem_isoLocus (q := q) hp hqIso
-  have hC : (E).comap v = P'.comap P'.blowupToBase := (P).comap_comap_blowupMap u
+  have hC : (E).comap v = P'.comap P'.blowupToBase := (P).comap_comap_blowupMap u _
   have hJ : (J.comap π).comap v = (J.comap u).comap P'.blowupToBase := by
     rw [← comap_comp, blowupMap_blowupToBase, comap_comp]
   have hz' : z ∈ (P'.comap P'.blowupToBase).support := by

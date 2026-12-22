@@ -51,7 +51,7 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 local instance instDihedralNonemptyCones : Nonempty Q.fan.cones := Q.complete.nonempty_cones
 local instance instDihedralNeZeroLength : NeZero Q.length := Q.neZero
 local instance instDihedralPrestableBoundary :
-    PrestableFamily ((Q.fan.toricBoundaryIdeal k₀ Q.complete.nonempty_cones).subscheme ↘ S) :=
+    PrestableFamily ((Q.fan.boundaryIdealSheaf k₀).subscheme ↘ S) :=
   Q.prestable
 
 local notation "Models[" M "," C "]" =>

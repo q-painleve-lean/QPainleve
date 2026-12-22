@@ -41,7 +41,7 @@ variable (k : Type u) [Field k] [algClosed : IsAlgClosed k]
 
 local notation "S" => Spec (CommRingCat.of k)
 local notation "P" => Proj (homogeneousSubmodule k (Fin 3 → k))
-local notation "ω[" Y "]" => canonicalBundle k Y 2
+local notation "ω[" Y "]" => Scheme.canonicalBundle k Y 2
 local notation "K[" Y "]" => LineBundleClass.mk (ω[Y])
 local notation "degree" => Module.Basis.picardTwistEquiv (Pi.basisFun k (Fin 3))
 local notation "L†" L:arg => InvertibleSheaf.tensorProduct (ω[_]) (InvertibleSheaf.dual L)

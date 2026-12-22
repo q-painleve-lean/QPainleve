@@ -34,7 +34,6 @@ universe u
 namespace AlgebraicGeometry.Scheme.IdealSheafData
 
 variable {k : Type u} [Field k] [IsAlgClosed k] {X : Scheme.{u}} [X.Over (Spec (.of k))]
-  [IsIntegral X] [QuasiCompact (X ↘ Spec (.of k))]
   [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]
   {D : X.IdealSheafData} [D.subscheme.Over (Spec (.of k))]
   [PrestableFamily (D.subscheme ↘ Spec (.of k))]
@@ -73,8 +72,7 @@ local notation "s" => D.normalizationToNodalBlowup hc hp hCOver hBOver
 local notation "exc" => hD.exceptionalNormalizationComponent (k := k) hc
 local notation "strict" => D.strictNormalizationComponentEquiv hc hp hCOver hBOver hD
 
-omit [IsIntegral X] [QuasiCompact (X ↘ Spec (.of k))]
-  [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))] in
+omit [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))] in
 include hc hp hCOver hBOver in
 private theorem isClosedImmersion_normalizationToNodalBlowup : IsClosedImmersion (s) := by
   let : (β).IsOver S :=
@@ -94,7 +92,7 @@ private theorem surjOn_normalizationToNodalBlowup_strictComponent [IsReduced C]
     (v : irreducibleComponents N[k,C]) :
     Set.SurjOn (s) (v : Set N[k,C]) (((strict) v).val : Set N[k,B]) := by
   intro y hy
-  have hdis := (B).pairwise_disjoint_blowupComponent (k := k) ((strict) v).property
+  have hdis := (B).pairwise_disjoint_blowupComponent k ((strict) v).property
   have hd : Disjoint ((B).blowupComponent ((strict) v).val : Set N[k,B])
       ((B).blowupComponent (exc) : Set N[k,B]) :=
     TopologicalSpace.Opens.coe_disjoint.mpr hdis

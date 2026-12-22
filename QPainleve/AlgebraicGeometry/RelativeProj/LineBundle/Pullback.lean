@@ -103,7 +103,7 @@ instance epi_pullbackLineQuotient [Epi q'.hom] : Epi (E'.pullbackLineQuotient f 
 base change of the original section. -/
 theorem isPullback_relativeProjSectionOfQuotient_pullback [Epi q'.hom] :
     IsPullback s[L,E'.pullbackLineQuotient f q'] f
-      (F'.relativeProjPullbackProjection f) s[E',q'] := by
+      (ProjectiveBundles.projectiveBundle.pullbackHom f F') s[E',q'] := by
   rw [← QuasicoherentSheaf.projectivizationProjectionOfPullback_refl]
   exact (L).isPullback_relativeProjSectionOfQuotient f E'
     (Iso.refl _) linePullbackIso _ q' (by
@@ -115,7 +115,7 @@ the section of the pulled-back quotient. -/
 @[simp]
 theorem ker_relativeProjSectionOfQuotient_pullback [Epi q'.hom] :
     s[L,E'.pullbackLineQuotient f q'].ker =
-      s[E',q'].ker.comap (F'.relativeProjPullbackProjection f) :=
+      s[E',q'].ker.comap (ProjectiveBundles.projectiveBundle.pullbackHom f F') :=
   ker_eq_comap_of_isPullback _ (E'.isPullback_relativeProjSectionOfQuotient_pullback f q')
 
 end TauCeti.AlgebraicGeometry.FiniteLocallyFreeSheaf.FixedRank

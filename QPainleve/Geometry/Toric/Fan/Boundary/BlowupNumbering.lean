@@ -11,7 +11,7 @@ public import QPainleve.Geometry.Toric.Fan.Boundary.Numbering
 public import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Projective
-import QPainleve.AlgebraicGeometry.IdealSheaf.Image.Over
+import TauCeti.AlgebraicGeometry.IdealSheaf.Over
 import QPainleve.Geometry.Toric.Fan.Boundary.Prestable
 
 /-!
@@ -36,12 +36,13 @@ variable (K : Type u) [Field K] [IsAlgClosed K]
 variable {N V : Type u} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {Φ : Fan i} [h₀ : Nonempty Φ.cones]
 
-local notation "D" => Scheme.IdealSheafData.subscheme (Fan.toricBoundaryIdeal K Φ h₀)
+local notation "D" => Scheme.IdealSheafData.subscheme (Fan.boundaryIdealSheaf Φ K)
 
 variable {r : ℕ}
 
 local notation "S" => Spec (CommRingCat.of K)
 
+omit h₀ in
 /-- Number the toric boundary by the given positive ray order, and transport this
 numbering to the strict boundary of an ordered internal blowup. The intervening
 boundary isomorphism preserves the numbered nodes and branches. -/
@@ -63,7 +64,7 @@ theorem exists_numbering_internalBlowup_of_cyclicRays
         (A : Scheme.NodalCycleNumbering (k := K) (X := E.subscheme)
           (Empty.elim : Empty → (E.subscheme ↘ S).smoothLocus) m),
         let e : D ≅ E.subscheme := asIso U.2.boundaryι.toImage
-        Φ.rayEquivOfNodalCycleNumbering K hΦ C = v ∧
+        Φ.rayEquivOfNodalCycleNumbering K C = v ∧
         ∃ (_ : e.hom.IsOver S), e.boundaryCycleAction C A = 1 ∧
           ∀ j, A.boundaryPrimeEquiv hE j = internalBlowupBoundaryPrimeEquiv K hΦ b s c (v j) := by
   intro U E hE
@@ -78,7 +79,7 @@ theorem exists_numbering_internalBlowup_of_cyclicRays
   let : U.1.Over S := ⟨U.2.toTower.toBase ≫ ((Φ.finiteFanScheme K) ↘ S)⟩
   let j := U.2.boundaryι
   let : j.IsOver S := ⟨by
-    rw [(Φ.toricBoundaryIdeal K h₀).over_eq_subschemeι_comp]
+    rw [(Φ.boundaryIdealSheaf K).over_eq_subschemeι_comp]
     exact U.2.boundaryι_toBase_assoc ((Φ.finiteFanScheme K) ↘ S)⟩
   let e : D ≅ E.subscheme := asIso j.toImage
   let : e.hom.IsOver S := inferInstanceAs (j.toImage.IsOver S)
@@ -91,13 +92,13 @@ theorem exists_numbering_internalBlowup_of_cyclicRays
   let P : Scheme.NodalCycleNumbering (k := K) (X := D) marks m := ⟨vertex, edge, order, hend⟩
   let A := e.mapNodalCycleNumbering P (q := fun x : Empty ↦ x.elim)
   have hcomponent (i : ZMod m) :
-      P.component i = Φ.boundaryNormalizationComponentEquiv K hΦ (v i) :=
+      P.component i = Φ.boundaryNormalizationComponentEquiv K (v i) :=
     (P.component_apply i).trans (hcomp i)
   have hact : e.boundaryCycleAction P A = 1 := e.boundaryCycleAction_mapNodalCycleNumbering P
   refine ⟨inferInstance, inferInstance, P, A, ?_, inferInstance, hact, fun i ↦ Subtype.ext ?_⟩
   · apply Equiv.ext
     intro i
-    apply (Φ.boundaryNormalizationComponentEquiv K hΦ).injective
+    apply (Φ.boundaryNormalizationComponentEquiv K).injective
     rw [boundaryNormalizationComponentEquiv_rayEquivOfNodalCycleNumbering K, hcomponent]
   · have hgen := e.apply_componentGenericPoint P A i
     rw [hact, map_one, Equiv.Perm.one_apply] at hgen

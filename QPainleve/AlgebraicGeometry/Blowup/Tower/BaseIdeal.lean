@@ -15,8 +15,8 @@ import QPainleve.AlgebraicGeometry.Blowup.Projective.Global
 import QPainleve.AlgebraicGeometry.CartierDivisor.Support
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.Morphisms.Smooth.Factorial
+import TauCeti.AlgebraicGeometry.Chow.SurfaceIntersection.LinearSystem
 import TauCeti.AlgebraicGeometry.WeilDivisor.Scheme.BaseIdeal
-import QPainleve.AlgebraicGeometry.WeilDivisor.LinearSystem.Intersection
 import TauCeti.AlgebraicGeometry.Blowup.Restriction
 import TauCeti.AlgebraicGeometry.IdealSheaf.Comap
 
@@ -119,14 +119,16 @@ private theorem exists_isClosedPointTower_of_moving_bound (bound : ℕ)
     have hne' : (Set.range transform).Nonempty := hne.to_subtype.elim fun D ↦
       ⟨transform D, Set.mem_range_self D⟩
     -- The new family is moving, so the smaller self-intersection is still nonnegative.
+    have hfix : WeilDivisor.fixedPart _ hS' = 0 := (WeilDivisor.fixedPart_eq_zero_iff hne' hS').mpr
+      fun y ↦ (notMem_support_baseIdeal_iff hS').mp (hmove' y)
     let next := (sq[Y, a']).toNat
     have hnext : (next : ℤ) = sq[Y, a'] := Int.toNat_of_nonneg
-      (Chow.classIntersectionNumber_self_nonneg_of_no_fixed_components k hY hS' hne' hclass' hmove')
+      (Chow.classIntersectionNumber_self_nonneg_of_fixedPart_eq_zero k hS' hY hne' hfix hclass')
     have hlt : sq[Y, a'] < sq[X, a] := by
       have hmember := hne
       obtain ⟨D, hD⟩ := hmember
       have hlt := classIntersectionNumber_pointBlowupTransform_lt p hS hne hp hdim
-        k ⟨D, hD⟩ hpB hproj
+        k ⟨D, hD⟩ hpB
       rw [hclass' _ (Set.mem_range_self ⟨D, hD⟩), hclass _ hD] at hlt
       exact hlt
     have hnextlt : next < bound := by
@@ -190,7 +192,7 @@ theorem exists_isClosedPointTower_principalizing_baseIdeal
     simpa only [← toMul_add, ← map_add] using hclass (D + F)
       ((WeilDivisor.mem_movingPart_iff hS).mp hD)
   have hX := topologicalKrullDim_eq_of_smoothOfRelativeDimension (X ↘ Spec (.of k)) (n := 2)
-  have hnonneg := Chow.classIntersectionNumber_movingPart_self_nonneg k hX hS hne hclass
+  have hnonneg := Chow.classIntersectionNumber_div_fixedPart_self_nonneg k hS hX hne hclass
   have hcast : ((sq[X, b]).toNat : ℤ) = sq[X, b] := Int.toNat_of_nonneg hnonneg
   obtain ⟨n, Y, T, hT, hn, hM, hrestrict⟩ :=
     exists_isClosedPointTower_of_moving_bound k (sq[X, b]).toNat
@@ -224,15 +226,15 @@ open SchemeWeilDivisor
 projective surface becomes effective Cartier after a finite tower of closed point blowups.
 The projection is an isomorphism over an open precisely when the original base ideal is
 effective Cartier there. At least one section must be nonzero. -/
-theorem exists_isClosedPointTower_principalizing_iSup_zeroIdeal
+theorem exists_isClosedPointTower_principalizing_baseIdeal
     {X : Scheme.{u}} (L : InvertibleSheaf X) (k : Type u) [Field k] [IsAlgClosed k]
     [X.Over (Spec (.of k))] [X.IsProjectiveOver k] [IsIntegral X]
     [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]
     {ι : Type*} (s : ι → Γ(L.obj, ⊤)) (hs : ∃ i, s i ≠ 0) :
     ∃ (n : ℕ) (Y : Scheme.{u}) (T : BlowupTower X n Y),
-      IsClosedPointTower X T ∧ ((⨆ i, L.zeroIdeal (s i)).comap T.toBase).IsEffectiveCartier ∧
+      IsClosedPointTower X T ∧ ((L.baseIdeal s).comap T.toBase).IsEffectiveCartier ∧
         ∀ U : X.Opens, IsIso (T.toBase ∣_ U) ↔
-          ((⨆ i, L.zeroIdeal (s i)).comap U.ι).IsEffectiveCartier := by
+          ((L.baseIdeal s).comap U.ι).IsEffectiveCartier := by
   let f := X ↘ Spec (.of k)
   have : Smooth f := SmoothOfRelativeDimension.smooth 2 f
   have : IsNoetherian X := isNoetherian_of_finiteType f
@@ -253,13 +255,17 @@ theorem exists_isClosedPointTower_principalizing_iSup_zeroIdeal
     dsimp only [D]
     rw [Scheme.CartierDivisor.weilToLineBundleClassHom_toWeilDivisor, toMul_ofMul,
       toLineBundleClass_zeroDivisor]
-  have hsum : SchemeWeilDivisor.baseIdeal (Set.range D) hS = ⨆ i, L.zeroIdeal (s i) := by
+  have hsum : SchemeWeilDivisor.baseIdeal (Set.range D) hS = L.baseIdeal s := by
     refine (baseIdeal_range_toWeilDivisor_zeroDivisor L (fun i : {i // s i ≠ 0} ↦ s i)
       (fun i ↦ i.property)).trans ?_
-    simpa only [iSup_subtype, ne_eq, zeroIdealSheaf_eq_bot_iff] using
-      iSup_ne_bot_subtype (fun i ↦ L.zeroIdeal (s i))
+    -- Zero sections contribute the zero ideal.
+    refine le_antisymm ((L.baseIdeal_le_iff _ _).mpr fun i ↦
+      (L.baseIdeal_le_iff s _).mp le_rfl i) ((L.baseIdeal_le_iff _ _).mpr fun i ↦ ?_)
+    by_cases hi : s i = 0
+    · simp [hi]
+    · exact (L.baseIdeal_le_iff (fun i : {i // s i ≠ 0} ↦ s i) _).mp le_rfl ⟨i, hi⟩
   obtain ⟨n, Y, T, hT, _, hI, hrestrict⟩ :=
-    exists_isClosedPointTower_principalizing_baseIdeal k hS hne hclass
+    SchemeWeilDivisor.exists_isClosedPointTower_principalizing_baseIdeal k hS hne hclass
   exact ⟨n, Y, T, hT, hsum ▸ hI, hsum ▸ hrestrict⟩
 
 end TauCeti.AlgebraicGeometry.InvertibleSheaf

@@ -54,7 +54,7 @@ theorem Ray.exists_binomialCenter_eq_of_basis (ρ : Φ.Ray) (d : Module.Basis (F
   let : Nonempty Φ.cones := ⟨ρ.toCone⟩
   let p := ρ.binomialCenterOnBoundary k rankTwo (d.detDualEquiv_self ρ.primitiveGenerator)
     (ρ.surjective_detCharacter d) c
-  let D := Φ.toricBoundaryIdeal k ⟨ρ.toCone⟩
+  let D := Φ.boundaryIdealSheaf k
   have hp : p ≫ D.subschemeι =
       ρ.binomialCenter k rankTwo (d.detDualEquiv_self ρ.primitiveGenerator)
         (ρ.surjective_detCharacter d) c :=
@@ -77,9 +77,7 @@ theorem Ray.exists_binomialCenter_eq_of_basis (ρ : Φ.Ray) (d : Module.Basis (F
     (b.detDualEquiv_self ρ.primitiveGenerator) (ρ.surjective_detCharacter b) a
   exact he.symm.trans ((congrArg (· ≫ D.subschemeι) ha).trans hp)
 
-variable [h₀ : Nonempty Φ.cones]
-
-local notation "boundary" => Φ.toricBoundaryIdeal k h₀
+local notation "boundary" => Φ.boundaryIdealSheaf k
 local notation "χ(" ρ ")" => LinearMap.toAddMonoidHom (b.detDualEquiv (Ray.primitiveGenerator ρ))
 
 /-- The Cartier ideal on the reduced boundary with orbit coordinate `z^v = -c⁻¹`,
@@ -154,11 +152,10 @@ theorem Ray.isRegularLocalRing_stalk_of_mem_support_internalCenter (ρ : Φ.Ray)
       Φ.finiteFanSchemeToSpec k) q)
 
 /-- An internal center restricts to an effective Cartier ideal on every ray divisor. -/
-theorem Ray.isEffectiveCartier_comap_internalCenter (ρ : Φ.Ray) (c : kˣ)
-    (hΦ : Φ.IsRegular) (τ : Φ.Ray) :
-    ((ρ.internalCenter k b c).val.comap (τ.boundaryComponentι k hΦ)).IsEffectiveCartier := by
+theorem Ray.isEffectiveCartier_comap_internalCenter (ρ : Φ.Ray) (c : kˣ) (τ : Φ.Ray) :
+    ((ρ.internalCenter k b c).val.comap (τ.rayDivisorToBoundary k)).IsEffectiveCartier := by
   rw [Ray.internalCenter_val]
-  exact ρ.isEffectiveCartier_comap_ker_binomialCenterOnBoundary k hΦ rankTwo
+  exact ρ.isEffectiveCartier_comap_ker_binomialCenterOnBoundary k rankTwo
     (b.detDualEquiv_self _) (ρ.surjective_detCharacter b) c τ
 
 /-- Reversing the ordered basis and inverting the parameter gives the same Cartier
@@ -201,7 +198,7 @@ theorem Ray.exists_internalCenter_eq_of_basis (ρ : Φ.Ray)
     ∃ a : kˣ, ρ.internalCenter k b a = ρ.internalCenter k d c := by
   obtain ⟨a, ha⟩ := ρ.exists_binomialCenter_eq_of_basis k b d c
   refine ⟨a, Subtype.ext ?_⟩
-  let ι := (Φ.toricBoundaryIdeal k h₀).subschemeι
+  let ι := (Φ.boundaryIdealSheaf k).subschemeι
   have hpoint (e : Module.Basis (Fin 2) ℤ N) (u : kˣ) :
       let h := e.detDualEquiv_self ρ.primitiveGenerator
       let hs := ρ.surjective_detCharacter e

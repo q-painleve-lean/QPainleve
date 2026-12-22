@@ -8,11 +8,8 @@ module
 public import Mathlib.AlgebraicGeometry.Morphisms.Smooth
 public import QPainleve.Algebra.MonoidAlgebra.Smooth
 public import TauCeti.Geometry.Toric.Algebraic.BaseChange.AffineChart
+public import TauCeti.Geometry.Toric.Algebraic.BaseChange.RegularChart
 public import TauCeti.Geometry.Toric.Algebraic.DualSemigroup.Regular
-
-import QPainleve.Algebra.MvPolynomial.Laurent.Factorial
-import QPainleve.AlgebraicGeometry.Morphisms.Smooth.Affine
-import TauCeti.Algebra.Bialgebra.MonoidAlgebra.Equiv
 
 /-!
 # Algebraic coordinates of a regular toric chart
@@ -73,47 +70,5 @@ theorem affineChartRingEquivMvPolynomial_rayCoord (ρ : ToricRay σ) :
     ← AddMonoidAlgebra.one_def, ← MvPolynomial.X_pow_eq_monomial, pow_one]
 
 end Coordinates
-
-/-- A regular chart over a factorial ring is factorial. -/
-theorem IsRegularCone.uniqueFactorizationMonoid_affineChartRing (R : Type*) [CommRing R]
-    [UniqueFactorizationMonoid R] (hσ : IsRegularCone i σ) (hi : IsIntegralLattice i) :
-    UniqueFactorizationMonoid (affineChartRing R hi σ) := by
-  obtain ⟨l, b, hb⟩ := hσ.exists_basis_sum
-  exact (affineChartRingEquivMvPolynomial hi hσ.toIsToricCone hb R).toMulEquiv.symm
-    |>.uniqueFactorizationMonoid inferInstance
-
-/-- The coordinate algebra of a regular cone is standard smooth over the coefficient ring,
-of relative dimension the rank of the lattice. -/
-theorem IsRegularCone.isStandardSmoothOfRelativeDimension_affineChartRing
-    (R : Type*) [CommRing R] (hσ : IsRegularCone i σ) (hi : IsIntegralLattice i) :
-    IsStandardSmoothOfRelativeDimension (Module.finrank ℤ N) R (affineChartRing R hi σ) := by
-  classical
-  obtain ⟨l, b, hb⟩ := hσ.exists_basis_sum
-  let := ToricRay.finite_of_fg hσ.fg
-  let := Fintype.ofFinite (ToricRay σ)
-  let A := AddMonoidAlgebra R (Fin l →₀ ℤ)
-  let S := MvPolynomial (ToricRay σ) A
-  have hdim : Module.finrank ℤ N = Nat.card (ToricRay σ) + l := by
-    simpa [Nat.card_sum] using Module.finrank_eq_card_basis b
-  have : IsStandardSmoothOfRelativeDimension l R A := by
-    simpa [A] using AddMonoidAlgebra.isStandardSmoothOfRelativeDimension_finsupp_int R (Fin l)
-  have : IsStandardSmoothOfRelativeDimension (Nat.card (ToricRay σ)) A S :=
-    IsStandardSmoothOfRelativeDimension.mvPolynomial A (ToricRay σ)
-  have : IsStandardSmoothOfRelativeDimension (Nat.card (ToricRay σ) + l) R S :=
-    IsStandardSmoothOfRelativeDimension.trans (n := l) (m := Nat.card (ToricRay σ)) R A S
-  rw [hdim]
-  exact IsStandardSmoothOfRelativeDimension.of_algEquiv _
-    (affineChartRingEquivMvPolynomial hi hσ.toIsToricCone hb R).symm
-
-open _root_.AlgebraicGeometry CategoryTheory in
-/-- A regular affine chart is smooth over the coefficient ring of relative dimension the
-lattice rank. -/
-theorem IsRegularCone.smoothOfRelativeDimension_affineChart
-    {R N : Type u} [CommRing R] {V : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
-    {i : N →+ V} {σ : PointedCone ℝ V} (hσ : IsRegularCone i σ) (hi : IsIntegralLattice i) :
-    SmoothOfRelativeDimension (Module.finrank ℤ N)
-      (Spec.algebraMap R (affineChartRing R hi σ)) := by
-  let := hσ.isStandardSmoothOfRelativeDimension_affineChartRing R hi
-  exact smoothOfRelativeDimension_spec_algebraMap _ _ _
 
 end TauCeti.Toric

@@ -36,7 +36,8 @@ theorem fittingIdeal_eq_maximalIdeal_iff_isUnit_discrim
     [Algebra.EssFiniteType k A]
     (basis : Module.Basis (Fin 2) P Ω[P⁄k]) (π : P →ₐ[k] A) (hπ : Function.Surjective π)
     {x y a b c f : P} (hxy : Ideal.span {x, y} = maximalIdeal P)
-    (hker : RingHom.ker π = Ideal.span {f}) (hf : f = a * x ^ 2 + b * x * y + c * y ^ 2) :
+    (hker : RingHom.ker (π : P →+* A) = Ideal.span {f})
+    (hf : f = a * x ^ 2 + b * x * y + c * y ^ 2) :
     fittingIdeal A Ω[A⁄k] 1 = maximalIdeal A ↔ IsUnit (discrim a b c) := by
   let e := (Ideal.quotientEquivAlgOfEq k hker.symm).trans
     (Ideal.quotientKerAlgEquivOfSurjective hπ)
@@ -52,7 +53,7 @@ theorem fittingIdeal_eq_maximalIdeal_iff_isUnit_discrim
     basis.exists_basis_kaehlerDifferential_of_formallyUnramified_quotient z hmem
   have hder (i j : Fin 2) : (basis'.coord i).compDer (D k P) (z j) =
       if i = j then 1 else 0 := by
-    simp [← hb, Finsupp.single_apply, eq_comm]
+    simp [← hb, Finsupp.single_apply]
   have heq := comap_fittingIdeal_kaehlerDifferential_eq_maximalIdeal_iff (f := f) basis' hz hb
   have : IsLocalRing (P ⧸ Ideal.span {f}) := e.symm.toRingEquiv.isLocalRing
   have : IsLocalHom (Ideal.Quotient.mk (Ideal.span {f})) :=
@@ -63,7 +64,7 @@ theorem fittingIdeal_eq_maximalIdeal_iff_isUnit_discrim
   rw [hfit, ← map_maximalIdeal_of_surjective e.toRingHom e.surjective]
   -- Both ideals are mapped by the same algebra equivalence, viewed as a ring homomorphism.
   change (Ideal.map e.toRingHom _ = Ideal.map e.toRingHom _) ↔ _
-  have hk : RingHom.ker e.toRingHom = ⊥ := RingHom.ker_equiv e.toRingEquiv
+  have hk : RingHom.ker e.toRingHom = ⊥ := RingHom.ker_coe_equiv e.toRingEquiv
   rw [Ideal.map_eq_iff_sup_ker_eq_of_surjective e.toRingHom e.surjective,
     hk, sup_bot_eq, sup_bot_eq,
     ← (Ideal.comap_injective_of_surjective (Ideal.Quotient.mk (Ideal.span {f}))

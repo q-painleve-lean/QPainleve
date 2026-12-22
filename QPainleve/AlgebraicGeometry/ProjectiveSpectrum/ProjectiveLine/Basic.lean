@@ -120,9 +120,8 @@ theorem polynomialChartι_preimage_basicOpen_of_mem {p : SymmetricAlgebra R (Fin
     Proj.awayι_preimage_basicOpen 𝒜 (coord_mem R j) one_pos hp one_pos,
     SpecMap_preimage_basicOpen]
   congr 1
-  simpa only [RingEquiv.toCommRingCatIso_hom, CommRingCat.hom_ofHom,
-    RingEquiv.coe_toRingHom, AlgEquiv.coe_toRingEquiv, Away.isLocalizationElem, pow_one]
-    using awayEquivPolynomial_mk R j (n := 1) (a := p) (by simpa only [one_nsmul] using hp)
+  simp only [Away.isLocalizationElem, pow_one]
+  exact awayEquivPolynomial_mk R j (n := 1) (a := p) (by simpa only [one_nsmul] using hp)
 
 /-- On the first affine chart the form `X₀ + c X₁` becomes `1 + cX`. -/
 theorem dehomogenize_coord_zero_add_smul (c : R) :

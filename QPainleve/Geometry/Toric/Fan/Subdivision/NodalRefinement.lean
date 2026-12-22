@@ -56,6 +56,7 @@ variable [hΦ₀ : Nonempty Φ.cones] [hΨ₀ : Nonempty Ψ.cones]
 
 local notation "model" => internalBlowupTower k b
 
+omit hΦ₀ hΨ₀ in
 /-- A regular subdivision induces a nodal blowup projection of the ordered internal
 model. Its reduced total boundary is the strict boundary of the refined internal model,
 its restriction to the strict boundaries is the toric subdivision map, and the square
@@ -71,13 +72,13 @@ theorem IsSubdivision.exists_nodal_refinement_internalBlowupTower
       IsPullback (e.hom ≫ T.toBase) A.2.toTower.toBase
         B.2.toTower.toBase (h.toFanHom.finiteFanSchemeHom k) ∧
       ((B.2.boundaryι.ker.comap T.toBase).radical).comap e.hom = A.2.boundaryι.ker ∧
-      A.2.boundaryι ≫ e.hom ≫ T.toBase = h.boundaryMap k hΦ₀ hΨ₀ ≫ B.2.boundaryι := by
+      A.2.boundaryι ≫ e.hom ≫ T.toBase = h.boundaryMap k ≫ B.2.boundaryι := by
   dsimp only
   let A := model (h.liftRay ∘ ρ) c
   let B := model ρ c
   have hrank := (Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)
   obtain ⟨m, Y, R, a, hR, ha, -⟩ :=
-    h.exists_toric_subdivision_blowup_tower k hΨ hΦ hΨ₀ hrank
+    h.exists_toric_subdivision_blowup_tower k hΨ hΦ hrank
   obtain ⟨Z, T, g, hT, hg⟩ :=
     Ψ.exists_isPullback_nodalBoundaryTower_internalBlowupTower k hR b ρ c
   obtain ⟨g', hg', hb, -⟩ := h.exists_isPullback_internalBlowupTower k b ρ c
@@ -91,19 +92,20 @@ theorem IsSubdivision.exists_nodal_refinement_internalBlowupTower
   rw [← radical_comap_of_isOpenImmersion, ← comap_comp, he]
   exact h.radical_comap_internalBlowupTower_boundary k b ρ c g' hg' hb
 
+omit hΦ₀ hΨ₀ in
 /-- For matching labelled generators and center parameters, the ordered model on a
 specified common regular subdivision projects to both original internal models by
 nodal blowup towers. Each projection is cartesian over the corresponding fan
 subdivision and identifies the reduced total boundary with the strict boundary. -/
 theorem exists_common_nodal_refinement_internalBlowupTower
-    {Ω : Fan i} [hΩ₀ : Nonempty Ω.cones]
+    {Ω : Fan i}
     (hΩΦ : Ω.IsSubdivision Φ) (hΩΨ : Ω.IsSubdivision Ψ)
     (hΩ : Ω.IsRegular) (hΦ : Φ.IsRegular) (hΨ : Ψ.IsRegular)
     (ρ : Fin n → Φ.Ray) (τ : Fin n → Ψ.Ray) (c : Fin n → kˣ)
     (hρτ : ∀ j, (ρ j).primitiveGenerator = (τ j).primitiveGenerator) :
     let B := model ρ c
     let C := model τ c
-    let A := internalBlowupTower k (h₀ := hΩ₀) b (hΩΦ.liftRay ∘ ρ) c
+    let A := internalBlowupTower k b (hΩΦ.liftRay ∘ ρ) c
     ∃ (m l : ℕ) (Y Z : Scheme) (T : BlowupTower B.1 m Y) (U : BlowupTower C.1 l Z)
       (e : A.1 ≅ Y) (f : A.1 ≅ Z),
       IsNodalBoundaryTower B.2.boundaryι.ker
@@ -116,8 +118,8 @@ theorem exists_common_nodal_refinement_internalBlowupTower
         C.2.toTower.toBase (hΩΨ.toFanHom.finiteFanSchemeHom k) ∧
       ((B.2.boundaryι.ker.comap T.toBase).radical).comap e.hom = A.2.boundaryι.ker ∧
       ((C.2.boundaryι.ker.comap U.toBase).radical).comap f.hom = A.2.boundaryι.ker ∧
-      A.2.boundaryι ≫ e.hom ≫ T.toBase = hΩΦ.boundaryMap k hΩ₀ hΦ₀ ≫ B.2.boundaryι ∧
-      A.2.boundaryι ≫ f.hom ≫ U.toBase = hΩΨ.boundaryMap k hΩ₀ hΨ₀ ≫ C.2.boundaryι := by
+      A.2.boundaryι ≫ e.hom ≫ T.toBase = hΩΦ.boundaryMap k ≫ B.2.boundaryι ∧
+      A.2.boundaryι ≫ f.hom ≫ U.toBase = hΩΨ.boundaryMap k ≫ C.2.boundaryι := by
   dsimp only
   have hmatch := hΩΦ.liftRay_comp_eq_of_primitiveGenerator_eq hΩΨ ρ τ hρτ
   obtain ⟨m, Y, T, e, hT, he, hD, hboundary⟩ :=
@@ -137,22 +139,22 @@ variable (ρ : Fin n → Φ.Ray) (c : Fin n → kˣ) (hΦ : Φ.IsRegular) (hc : 
 local notation "s[" Δ "]" => Fan.finiteFanSchemeToSpec k Δ
 local notation "π[" A "]" => toBase (WithBoundary.toTower (Sigma.snd A))
 local notation "I[" A "]" => Scheme.Hom.ker (WithBoundary.boundaryι (Sigma.snd A))
-local notation "A" => internalBlowupTower k (h₀ := hc.nonempty_cones) b ρ c
-local notation "D" => Φ.toricBoundaryIdeal k hc.nonempty_cones
+local notation "A" => internalBlowupTower k b ρ c
+local notation "D" => Φ.boundaryIdealSheaf k
 local notation "map[" H "]" => FanHom.finiteFanSchemeHom k (IsSubdivision.toFanHom H)
 
-include hΦ in
+include hc hΦ in
 private theorem exists_pointBlowup_internalBlowupTower_of_node
     {p : (A).1} {J : (A).1.IdealSheafData} (hJ : J = ((A).1.fromSpecResidueField p).ker)
     (hp : I[A].IsNodeOfReducedBoundary (π[A] ≫ s[Φ]) p) :
     ∃ (Ψ : Fan i) (_ : Ψ.IsRegular) (H : Ψ.IsSubdivision Φ),
-      let B := internalBlowupTower k (h₀ := H.nonempty_cones_of_nonempty hc.nonempty_cones)
+      let B := internalBlowupTower k
         b (H.liftRay ∘ ρ) c
       ∃ e : B.1 ≅ J.blowup,
         IsPullback (e.hom ≫ J.blowupToBase) π[B] π[A] map[H] ∧
         ((I[A].comap J.blowupToBase).radical).comap e.hom = I[B] := by
   let : Nonempty Φ.cones := hc.nonempty_cones
-  have : IsReduced (D).subscheme := by rw [Φ.toricBoundaryIdeal_def k]; infer_instance
+  have : IsReduced (D).subscheme := inferInstance
   obtain ⟨q, rfl, hq⟩ :=
     ((A).2.boundaryι.isNodeOfReducedBoundary_ker_iff _ _).mp hp
   rw [← Category.assoc, WithBoundary.boundaryι_toBase] at hq
@@ -185,7 +187,7 @@ private theorem exists_pointBlowup_internalBlowupTower_of_node
   let Ψ := Φ.starSubdivisionAlong hΦ σ.property
   let H := Φ.starSubdivisionAlong_isSubdivision hΦ σ.property h₀
   let : Nonempty Ψ.cones := H.nonempty_cones_of_nonempty hc.nonempty_cones
-  let B := internalBlowupTower k (h₀ := H.nonempty_cones_of_nonempty hc.nonempty_cones)
+  let B := internalBlowupTower k
     b (H.liftRay ∘ ρ) c
   obtain ⟨g, hg, hb, -⟩ := H.exists_isPullback_internalBlowupTower k b ρ c
   have hpb : ∃ t : J.blowup ⟶ (Ψ.finiteFanScheme k),
@@ -202,7 +204,7 @@ private theorem exists_pointBlowup_internalBlowupTower_of_node
   rw [← radical_comap_of_isOpenImmersion, ← comap_comp, he]
   exact H.radical_comap_internalBlowupTower_boundary k b ρ c g hg hb
 
-include hΦ in
+include hc hΦ in
 /-- Every specified nodal blowup tower on an ordered internal model is the
 pullback of a regular fan subdivision. The refined model uses the same ordered
 parameters on the lifted rays, and its strict boundary is the reduced total
@@ -211,7 +213,7 @@ theorem exists_subdivision_of_nodalBoundaryTower_internalBlowupTower
     {n : ℕ} {Z : Scheme} {T : BlowupTower (A).1 n Z}
     (hT : IsNodalBoundaryTower I[A] (π[A] ≫ s[Φ]) (𝟙 _) T) :
     ∃ (Ψ : Fan i) (_ : Ψ.IsRegular) (H : Ψ.IsSubdivision Φ),
-      let B := internalBlowupTower k (h₀ := H.nonempty_cones_of_nonempty hc.nonempty_cones)
+      let B := internalBlowupTower k
         b (H.liftRay ∘ ρ) c
       ∃ e : B.1 ≅ Z,
         IsPullback (e.hom ≫ T.toBase) π[B] π[A] map[H] ∧
@@ -223,14 +225,14 @@ theorem exists_subdivision_of_nodalBoundaryTower_internalBlowupTower
     refine ⟨Φ, hΦ, IsSubdivision.refl Φ, ?_⟩
     dsimp only
     rw [hρ, toBase_nil, IsSubdivision.toFanHom_refl, FanHom.finiteFanSchemeHom_id k]
-    have : IsReduced (D).subscheme := by rw [Φ.toricBoundaryIdeal_def k]; infer_instance
+    have : IsReduced (D).subscheme := inferInstance
     have : IsReduced (I[A]).subscheme := Scheme.Hom.isReduced_image (A).2.boundaryι
     exact ⟨Iso.refl _, by simpa using IsPullback.of_horiz_isIso (f := π[A]) ⟨by simp⟩,
       by simp [(I[A]).isReduced_subscheme_iff_radical_eq.mp inferInstance]⟩
   | @snoc n Y T J hT p hp hJ hnode ih =>
     obtain ⟨Ψ, hΨ, H, e, hpb, hboundary⟩ := ih
     let hB := H.nonempty_cones_of_nonempty hc.nonempty_cones
-    let B := internalBlowupTower k (h₀ := hB) b (H.liftRay ∘ ρ) c
+    let B := internalBlowupTower k b (H.liftRay ∘ ρ) c
     let J' := J.comap e.hom
     have hpoint : e.hom (e.inv p) = p := by simp
     have hJ' : J' = (B.1.fromSpecResidueField (e.inv p)).ker := by

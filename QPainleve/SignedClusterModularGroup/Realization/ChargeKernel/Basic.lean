@@ -54,8 +54,8 @@ variable {C : (scheme k₀ (Fin r → ℤ)).PartialMap (scheme k₀ (Fin r → �
 local notation "src[" p "]" => p ≫ PartialMap.domainSource (X := Tcent) (Y := Tcent) C
 local notation "dst[" p "]" => p ≫ PartialMap.domainTarget (X := Tcent) (Y := Tcent) C
 
-variable [PrestableFamily ((Φ.toricBoundaryIdeal k₀ h₀).subscheme ↘ Spec (.of k₀))]
-  {γ : Type*} {a : γ → ((Φ.toricBoundaryIdeal k₀ h₀).subscheme ↘ Spec (.of k₀)).smoothLocus}
+variable [PrestableFamily ((Φ.boundaryIdealSheaf k₀).subscheme ↘ Spec (.of k₀))]
+  {γ : Type*} {a : γ → ((Φ.boundaryIdealSheaf k₀).subscheme ↘ Spec (.of k₀)).smoothLocus}
   {T : NodalCycleNumbering a m} {origin : ZMod m}
   {ι : L →ₗ[ℤ] Additive (LineBundleClass (Φ.finiteFanScheme k₀)) × (Fin r → ℤ)}
   [(Φ.finiteFanScheme k₀).IsProjectiveOver k₀]
@@ -67,13 +67,13 @@ variable [PrestableFamily ((Φ.toricBoundaryIdeal k₀ h₀).subscheme ↘ Spec 
 local notation "aux" => (LinearEquiv.symm (Fan.boundaryOrthogonalEquivChargeKernel k₀ hΦ s Qform))
 
 variable (u : ZMod m ≃ Φ.Ray)
-  (hvertices : ∀ j, Scheme.dualGraphVertexEquiv (Φ.toricBoundaryIdeal k₀ h₀).subscheme a
+  (hvertices : ∀ j, Scheme.dualGraphVertexEquiv (Φ.boundaryIdealSheaf k₀).subscheme a
     (T.vertex j) =
-    Φ.boundaryNormalizationComponentEquiv k₀ hΦ (u j))
+    Φ.boundaryNormalizationComponentEquiv k₀ (u j))
   (hdet : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1)
   (hnodes : ∀ j, ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ ∧
-    (Φ.toricBoundaryIdeal k₀ h₀).subschemeι
-      (Scheme.dualGraphEdgeEquiv (Φ.toricBoundaryIdeal k₀ h₀).subscheme a (T.edge j)).val =
+    (Φ.boundaryIdealSheaf k₀).subschemeι
+      (Scheme.dualGraphEdgeEquiv (Φ.boundaryIdealSheaf k₀).subscheme a (T.edge j)).val =
       (Φ.distinguishedSection (R := k₀) σ) (IsLocalRing.closedPoint k₀))
 
 variable {P : Point (Over.mk (structureMap k₀ (Fin r → ℤ))) →

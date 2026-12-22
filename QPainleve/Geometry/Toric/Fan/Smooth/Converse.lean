@@ -88,7 +88,7 @@ theorem isRegular_iff_smooth_finiteFanSchemeToSpec (Φ : Fan i)
     (hN : finrank ℤ N = 2) :
     Φ.IsRegular ↔ Smooth (Φ.finiteFanSchemeToSpec k) :=
   ⟨fun hΦ ↦
-      have := Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec (R := k) hΦ
+      have := hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k
       SmoothOfRelativeDimension.smooth (finrank ℤ N) _,
     fun _ ↦ Φ.isRegular_of_smooth_finiteFanSchemeToSpec k hN⟩
 

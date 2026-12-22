@@ -5,14 +5,15 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.Restriction
+public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Invertible
+public import TauCeti.AlgebraicGeometry.IdealSheaf.QuotientSequence
 public import TauCeti.AlgebraicGeometry.LineBundle.Power
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 
 import Mathlib.Order.OrderIsoNat
 import QPainleve.AlgebraicGeometry.Cohomology.CartierPairing
-import QPainleve.AlgebraicGeometry.Cohomology.Projective
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Twist
+import TauCeti.AlgebraicGeometry.Cohomology.ProjectiveSpace.Finite
 
 /-!
 # Lifting sections after twisting along a Cartier divisor
@@ -88,7 +89,7 @@ private theorem eventually_injective_cohomologyMap_tensorIdeal (k : Type u) [Fie
       LinearEquiv.coe_toLinearMap, coe_cohomologyMapBaseLinear] using
       (tgt n).surjective.comp (hs.comp (src n).surjective)
   have hfinite (n : ℕ) : Module.Finite k (Cohomology (M n).obj 1) :=
-    moduleFinite_cohomology_of_isProjectiveOver k _ _
+    finite_cohomology_of_isProjectiveOver k _ _
   have hstep : ∀ᶠ n : ℕ in atTop, d (n + 1) ≤ d n := hmaps.mono fun n hn ↦ by
     have := hfinite n
     exact LinearMap.finrank_le_finrank_of_surjective hn

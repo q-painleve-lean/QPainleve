@@ -59,15 +59,15 @@ variable (k : Type u) [Field k] {N : Type u} {V : Type*}
 /-- The self-intersection of the prime boundary divisor associated to a ray. -/
 noncomputable def rayBoundarySelfIntersection (hΦ : Φ.IsRegular) (ρ : Φ.Ray) : ℤ :=
   letI : Nonempty Φ.cones := ⟨ρ.toCone⟩
-  letI := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := k) hΦ
-  let D := LineBundleClass.primeDivisorClass (Φ.rayBoundaryChartPoint (R := k) hΦ ρ)
+  letI := hΦ.uniqueFactorizationMonoid_stalk k
+  let D := LineBundleClass.primeDivisorClass (Φ.rayGenericPoint k ρ)
   classIntersectionNumber k (Φ.finiteFanScheme k) D D
 
 /-- The boundary self-intersection is computed in the native Picard intersection pairing. -/
 theorem rayBoundarySelfIntersection_def (hΦ : Φ.IsRegular) (ρ : Φ.Ray) :
     letI : Nonempty Φ.cones := ⟨ρ.toCone⟩
-    letI := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := k) hΦ
-    let D := LineBundleClass.primeDivisorClass (Φ.rayBoundaryChartPoint (R := k) hΦ ρ)
+    letI := hΦ.uniqueFactorizationMonoid_stalk k
+    let D := LineBundleClass.primeDivisorClass (Φ.rayGenericPoint k ρ)
     Φ.rayBoundarySelfIntersection k hΦ ρ = classIntersectionNumber k (Φ.finiteFanScheme k) D D :=
   (rfl)
 
@@ -163,8 +163,8 @@ theorem exists_rayBoundaryPoint_selfIntersection_relation
     [(Φ.finiteFanScheme k).IsProjectiveOver k]
     (b : Module.Basis (Fin 2) ℤ N) (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (ρ : Φ.Ray) :
     letI : Nonempty Φ.cones := ⟨ρ.toCone⟩
-    letI := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := k) hΦ
-    let D := LineBundleClass.primeDivisorClass (Φ.rayBoundaryChartPoint (R := k) hΦ ρ)
+    letI := hΦ.uniqueFactorizationMonoid_stalk k
+    let D := LineBundleClass.primeDivisorClass (Φ.rayGenericPoint k ρ)
     ∃ prev next : Φ.Ray,
       b.detDualEquiv ρ.primitiveGenerator prev.primitiveGenerator = -1 ∧
       b.detDualEquiv ρ.primitiveGenerator next.primitiveGenerator = 1 ∧

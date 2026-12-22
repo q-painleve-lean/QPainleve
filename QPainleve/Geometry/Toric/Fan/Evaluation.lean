@@ -95,7 +95,7 @@ theorem xEval_reindex_swap :
     ext x
     simp
   rw [hchar, ofAdd_neg, map_inv]
-  simp only [MonoidHom.inv_apply, map_units_inv, Units.val_inv_eq_inv_val, mul_inv_rev, mul_comm]
+  simp only [inv_apply, map_units_inv, Units.val_inv_eq_inv_val, mul_inv_rev, mul_comm]
 
 variable (Φ)
 
@@ -211,7 +211,7 @@ theorem torusTranslation_comp_xEvaluation (b : Module.Basis (Fin 2) ℤ N)
   congr 1
   apply LaurentRing.algHom_ext
   intro j
-  simp only [AlgHom.comp_apply, xEval_X, MonoidHom.div_apply, MonoidHom.comp_apply,
+  simp only [AlgHom.comp_apply, xEval_X, div_apply, MonoidHom.comp_apply,
     AddMonoidHom.coe_toMultiplicative, Function.comp_apply, toAdd_ofAdd,
     LinearMap.toAddMonoidHom_coe, LinearMap.comp_apply,
     rayChargeMap_single, LinearEquiv.coe_toLinearMap, Scheme.Hom.functionFieldAlgHom_apply,

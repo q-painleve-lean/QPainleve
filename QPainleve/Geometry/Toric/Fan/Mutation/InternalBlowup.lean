@@ -63,8 +63,8 @@ variable [hΦ : Nonempty Φ.cones]
 local notation "hΨ" =>
   Nonempty.intro (Φ.mutationFanConeEquiv b hv hpos hneg (Subtype.mk _ hpos))
 
-local notation "J₀" => Φ.toricBoundaryIdeal K hΦ
-local notation "J₁" => toricBoundaryIdeal K (Ψ) hΨ
+local notation "J₀" => Φ.boundaryIdealSheaf K
+local notation "J₁" => boundaryIdealSheaf (Ψ) K
 local notation "J" => comap (J₀) (f₀)
 local notation "boundaryToSource" => subschemeMap (J) (J₀) (f₀) (le_map_comap (J₀) (f₀))
 local notation "boundaryToTarget" => subschemeMap (J) (J₁) (f₁) (le_map_iff_comap_le.mpr
@@ -85,6 +85,7 @@ local notation "d₁" =>
 local notation "s₀" => fun j ↦ center(s j, d j)
 local notation "s₁" => fun j ↦ center((r) (s j), (d₁) j)
 
+omit hΦ in
 private theorem exists_common_boundaryCenter
     {j₀ : (J).subscheme ⟶ (J₀).subscheme} {j₁ : (J).subscheme ⟶ (J₁).subscheme}
     (h₀ : IsPullback (J).subschemeι j₀ (f₀) (J₀).subschemeι)
@@ -128,7 +129,7 @@ theorem exists_common_internalBlowupTower_mutationComplement (hprim : IsPrimitiv
     (hsame : ∀ j, (s j).primitiveGenerator = v → d j ≠ c)
     (hopp : ∀ j, (s j).primitiveGenerator = -v → d j * c ≠ 1) :
     let A := internalBlowupTower K b s d
-    let B := internalBlowupTower (Φ := Ψ) (h₀ := hΨ) K b ((r) ∘ s) (d₁)
+    let B := internalBlowupTower (Φ := Ψ) K b ((r) ∘ s) (d₁)
     ∃ (Z : Scheme) (q : Z ⟶ (U₀).toScheme) (g₀ : Z ⟶ A.1) (g₁ : Z ⟶ B.1)
         (j : (J).subscheme ⟶ Z),
       IsPullback g₀ q A.2.toTower.toBase (f₀) ∧
@@ -168,12 +169,12 @@ theorem exists_common_internalBlowupTower_mutationComplement (hprim : IsPrimitiv
   obtain ⟨g₁, hg₁, hb₁, -⟩ := exists_isPullback_alongBoundary h₁.w (s₁) s' hs₁ hC₁ hs' himage₁
   dsimp only at hg₀ hb₀ hg₁ hb₁ ⊢
   rw [internalBlowupTower_eq_alongBoundary K b s d,
-    internalBlowupTower_eq_alongBoundary (h₀ := hΨ) K b ((r) ∘ s) (d₁)]
+    internalBlowupTower_eq_alongBoundary K b ((r) ∘ s) (d₁)]
   have hinput₀ : (fun j ↦ ⟨((s₀) j).ker, hC₀ j⟩) = fun j ↦ (s j).internalCenter K b (d j) :=
     funext fun j ↦ Subtype.ext ((s j).internalCenter_val K b (d j)).symm
   have hinput₁ : (fun j ↦ ⟨((s₁) j).ker, hC₁ j⟩) =
-      fun j ↦ (((r) ∘ s) j).internalCenter (h₀ := hΨ) K b ((d₁) j) :=
-    funext fun j ↦ Subtype.ext (((r) (s j)).internalCenter_val (h₀ := hΨ) K b ((d₁) j)).symm
+      fun j ↦ (((r) ∘ s) j).internalCenter K b ((d₁) j) :=
+    funext fun j ↦ Subtype.ext (((r) (s j)).internalCenter_val K b ((d₁) j)).symm
   rw [← hinput₀, ← hinput₁]
   exact ⟨_, _, g₀, g₁, _, hg₀, hg₁,
     WithBoundary.isPullback_boundaryι h₀ hg₀ hb₀,

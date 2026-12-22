@@ -35,7 +35,7 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   (hΦ : Φ.IsRegular) (b : Module.Basis (Fin 2) ℤ N) (s : Fin n → Φ.Ray)
   (c d : Multiplicative (Fin n → ℤ) →* Fˣ)
 
-local notation "C" => Scheme.IdealSheafData.subscheme (Fan.toricBoundaryIdeal F Φ inferInstance)
+local notation "C" => Scheme.IdealSheafData.subscheme (Fan.boundaryIdealSheaf Φ F)
 local notation "center" a:arg => (fun j : Fin n ↦ a (ofAdd (Pi.single j 1)))
 local notation "M" a:arg => internalBlowupTower F b s (center a)
 local notation "π" a:arg => toBase (WithBoundary.toTower (Sigma.snd (M a)))
@@ -43,14 +43,14 @@ local notation "strict[" a "]" => Scheme.Hom.ker (WithBoundary.boundaryι (Sigma
 local notation "prime[" a "]" => internalBlowupBoundaryPrimeEquiv F hΦ b s (center a)
 local notation "base" => (Φ.finiteFanSchemeToSpec F)
 
-variable [PrestableFamily ((Φ.toricBoundaryIdeal F inferInstance).subscheme ↘ Spec (.of F))]
+variable [PrestableFamily ((Φ.boundaryIdealSheaf F).subscheme ↘ Spec (.of F))]
   [(Φ.finiteFanScheme F).IsProjectiveOver F]
   [SmoothOfRelativeDimension 2 ((Φ.finiteFanScheme F) ↘ Spec (.of F))]
   [LinearMap.IsPerfPair
     ((Chow.intersectionBilinForm F (Φ.finiteFanScheme F)).prod
       (-(dotProductBilin ℤ ℤ : LinearMap.BilinForm ℤ (Fin n → ℤ))))]
   {α : Type*}
-  {p₀ : α → ((Φ.toricBoundaryIdeal F inferInstance).subscheme ↘ Spec (.of F)).smoothLocus}
+  {p₀ : α → ((Φ.boundaryIdealSheaf F).subscheme ↘ Spec (.of F)).smoothLocus}
   {a : ℕ} [NeZero a] (A : NodalCycleNumbering p₀ a)
 
 variable {X X' Y Y' : Scheme} [IsIntegral X] [IsIntegral X']
@@ -70,10 +70,10 @@ The centers can repeat, and the charge image can have any rank. -/
 theorem exists_iso_of_eq_orderedBoundaryPeriod
     (r : ZMod a ≃ Φ.Ray)
     (hcomp : ∀ j, (C).dualGraphVertexEquiv p₀ (A.vertex j) =
-      Φ.boundaryNormalizationComponentEquiv F hΦ (r j))
+      Φ.boundaryNormalizationComponentEquiv F (r j))
     (hdet : ∀ j, b.detDualEquiv (r j).primitiveGenerator (r (j + 1)).primitiveGenerator = 1)
     (hnodes : ∀ j, ∃ σ : Φ.cones, (r j).toCone ≤ σ ∧ (r (j + 1)).toCone ≤ σ ∧
-      (Φ.toricBoundaryIdeal F inferInstance).subschemeι ((C).dualGraphEdgeEquiv p₀ (A.edge j)).val =
+      (Φ.boundaryIdealSheaf F).subschemeι ((C).dualGraphEdgeEquiv p₀ (A.edge j)).val =
         (Φ.distinguishedSection (R := F) σ) (IsLocalRing.closedPoint F))
     (hT : IsNodalBoundaryTower D f (𝟙 X) T) (hU : IsNodalBoundaryTower D' g (𝟙 X') U)
     (e : Y ≅ (M c).1) (e' : Y' ≅ (M d).1)

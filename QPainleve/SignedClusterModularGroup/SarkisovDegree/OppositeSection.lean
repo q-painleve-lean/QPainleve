@@ -77,6 +77,7 @@ local notation "τ[" d "," hs "]" =>
 local notation "orders[" j "," x "," β "]" =>
   Function.update (Fin.addCases (fun _ : Fin 1 ↦ x j) (x ∘ Fin.succAbove j)) first (-β - x j)
 
+omit [IsAlgClosed k₀] in
 private theorem quadricReturn_coordinates {d : Basis (Fin 2) ℤ N}
     (hs : (fun k ↦ (s k).primitiveGenerator) = ![d 0, d 1, -d 0, (0 : ℤ) • d 0 - d 1])
     [Nonempty (Ψ).cones] [SmoothOfRelativeDimension 2 fX']
@@ -122,10 +123,10 @@ theorem exists_quadric_resolution_of_hirzebruchOne_mutation
     let : Nonempty (Ψ).cones := (hcΨ).nonempty_cones
     let : SmoothOfRelativeDimension 2 fX := by
       rw [Fan.finiteFanScheme_over k₀]
-      exact rankTwo ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+      exact rankTwo ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
     let : SmoothOfRelativeDimension 2 fX' := by
       rw [Fan.finiteFanScheme_over k₀]
-      exact rankTwo ▸ (Ψ).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΨ
+      exact rankTwo ▸ (hΨ).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
     let : IsIntegral Y := hT.isIntegral fX
     let : IsModification T.toBase := hT.isModification_of_smoothOfRelativeDimension_two fX
     ∃ (d : Basis (Fin 2) ℤ N)

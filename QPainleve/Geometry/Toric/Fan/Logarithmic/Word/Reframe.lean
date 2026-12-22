@@ -84,7 +84,7 @@ theorem exists_reframe_of_latticeEquiv (U : OrderedToricModel A m)
   let : Nonempty B.fan.cones := B.isComplete.nonempty_cones
   let T := B.fan.internalBlowupTower k₀ b t U.parameters
   obtain ⟨g, ⟨hg, hgB⟩, -⟩ := f.existsUnique_isLift_internalBlowupTower k₀ U.basis b
-    (U.basis.detDualEquiv_map f.latticeEquiv.toIntLinearEquiv) U.rays U.parameters U.regular
+    (U.basis.detDualEquiv_map f.latticeEquiv.toIntLinearEquiv) U.rays U.parameters
   let w : T.1 ≅ Z := g.symm ≪≫ U.iso
   have hB : B.hom = U.hom ≫ (f.toFanHom.finiteFanSchemeHom k₀) := eq_of_heq hB
   have hbase : g.hom ≫ T.2.toTower.toBase =
@@ -96,7 +96,8 @@ theorem exists_reframe_of_latticeEquiv (U : OrderedToricModel A m)
         Category.assoc] using hbase.symm)
   have pole : D.comap w.hom = T.2.boundaryι.ker := by
     have hker : T.2.boundaryι.ker.comap g.hom = U.tower.2.boundaryι.ker := by
-      rw [← Scheme.Hom.ker_comp_of_isIso (f := (f.boundaryIso k₀ _ _).hom) (g := T.2.boundaryι),
+      rw [← Scheme.Hom.ker_comp_of_isIso (f :=
+        (f.boundaryIso k₀ inferInstance B.isComplete.nonempty_cones).hom) (g := T.2.boundaryι),
         ← hgB, Scheme.Hom.comap_ker_comp_of_isClosedImmersion]
     simp only [w, Iso.trans_hom, Iso.symm_hom]
     rw [comap_comp, U.pole_eq, ← hker, ← comap_comp, Iso.inv_hom_id, comap_id]

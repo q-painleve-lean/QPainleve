@@ -134,7 +134,7 @@ theorem exists_regular_subdivision_containing_rays (Φ : Fan i) (hΦ : Φ.IsRegu
     refine ⟨Ω, hΩ.trans hΨ, hΩreg, fun v hv ↦ ?_⟩
     rcases Set.mem_insert_iff.mp hv with rfl | hv
     · exact hnew
-    · exact hΩ.ray_mem ⟨⟨_, hrays _ hv⟩, finrank_span_coe_hull_singleton
+    · exact hΩ.ray_mem_cones ⟨⟨_, hrays _ hv⟩, finrank_span_coe_hull_singleton
         (map_ne_zero_iff i Ψ.lattice.injective |>.mpr (hs _ (Set.mem_insert_of_mem _ hv)).1)⟩
 
 /-- A complete regular surface fan has a complete regular subdivision containing

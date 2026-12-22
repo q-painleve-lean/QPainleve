@@ -11,10 +11,11 @@ public import TauCeti.AlgebraicGeometry.IntersectionNumber.Basic
 public import TauCeti.AlgebraicGeometry.LineBundle.ProjectiveLine.Basic
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 
-import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.ClosedImmersion
 import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.SectionLifting
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Cohomology
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.GlobalGeneration
+import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.ClosedPoint
+import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Factorial
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Pullback
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.TensorProduct
 import TauCeti.AlgebraicGeometry.LineBundle.GlobalGeneration.Basic
@@ -74,7 +75,7 @@ private theorem exists_twist_section_of_cartier_fiber (f : X ⟶ Y) (L : Inverti
     simp only [i, ← pullback_mk, hM, pullback_mul, pullback_pow, pullback_inv, htriv,
       inv_one, one_pow, mul_one]
   have hglob : ((InvertibleSheaf.pullback i).obj L).IsGloballyGenerated := by
-    apply InvertibleSheaf.isGloballyGenerated_of_nonneg_eulerDegree_projectiveLine _ e
+    apply projectiveLine.isGloballyGenerated_of_iso e
     simpa only [i, ← eulerDegree_mk, ← pullback_mk, ← pullback_comp, intersectionNumber_def] using
       hdeg
   obtain ⟨r⟩ := mk_eq_mk_iff.mp hres
@@ -159,7 +160,7 @@ theorem epi_ruling_evaluation (f : X ⟶ projectiveLine k) [IsProper f] [Flat f]
     Epi ((Scheme.Modules.pullbackPushforwardAdjunction f).counit.app L.obj) := by
   have : TauCeti.AlgebraicGeometry.IsRegular (projectiveLine k) := ⟨fun _ ↦ inferInstance⟩
   exact f.epi_counit_of_projectiveLine_fibers f.isClosedMap L
-    (fun _ hy ↦ (projectiveLine k).isEffectiveCartier_ker_fromSpecResidueField_of_dim_eq_one
-      hy (Scheme.IsCurveOver.topologicalKrullDim_eq_one k)) hF
+    (fun _ hy ↦ Scheme.isEffectiveCartier_ker_fromSpecResidueField_of_topologicalKrullDim_eq_one
+      (Scheme.IsCurveOver.topologicalKrullDim_eq_one k) hy) hF
 
 end AlgebraicGeometry.Scheme.Hom

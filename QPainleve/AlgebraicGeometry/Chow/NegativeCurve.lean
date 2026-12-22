@@ -9,7 +9,6 @@ public import QPainleve.AlgebraicGeometry.Chow.CurveCone
 public import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Basic
 public import TauCeti.AlgebraicGeometry.IntersectionNumber.ExceptionalCurve.Basic
 
-import QPainleve.AlgebraicGeometry.Cohomology.Projective
 import QPainleve.AlgebraicGeometry.IdealSheaf.ClosedImmersion
 import QPainleve.AlgebraicGeometry.IntersectionNumber.ExceptionalCurve.Numerical
 import QPainleve.AlgebraicGeometry.Scheme.LocalDimension
@@ -43,7 +42,7 @@ variable {k : Type u} [Field k] [IsAlgClosed k] {X : Scheme.{u}}
   {I D : X.IdealSheafData} [I.subscheme.IsCurveOver k]
 
 local notation "B" => Chow.classIntersectionNumber k X
-local notation "K" => LineBundleClass.mk (canonicalBundle k X 2)
+local notation "K" => LineBundleClass.mk (Scheme.canonicalBundle k X 2)
 
 /-- A negative integral curve outside the components of an effective anticanonical
 divisor is either an exceptional curve of the first kind of boundary degree one, or a
@@ -64,13 +63,13 @@ theorem classIntersectionNumber_self_neg_iff_of_anticanonical
   have : Nonempty X := Nonempty.map i inferInstance
   have hX := topologicalKrullDim_eq_of_smoothOfRelativeDimension (X ↘ Spec (.of k)) (n := 2)
   have hdegree (b : LineBundleClass X) : B b a = intersectionNumber k i b :=
-    Chow.classIntersectionNumber_eq_intersectionNumber_subschemeι k hX.le hI hdim b
+    Chow.classIntersectionNumber_eq_intersectionNumber_subschemeι k hI hdim b
   have : I.subscheme.IsProjectiveOver k := Scheme.IsProjectiveOver.of_isClosedImmersion k i
   have : RelativeDimensionLE 1 (I.subscheme ↘ Spec (.of k)) :=
     (relativeDimensionLE_iff_of_field _).mpr hdim.le
   have hfinite (q : ℕ) :
       FiniteDimensional k (Scheme.Modules.Cohomology (InvertibleSheaf.trivial I.subscheme).obj q) :=
-    Scheme.Modules.moduleFinite_cohomology_of_isProjectiveOver k _ q
+    Scheme.Modules.finite_cohomology_of_isProjectiveOver k _ q
   have := hfinite 0
   have := hfinite 1
   have hD' := hD.comap_of_isIntegral i hproper
@@ -94,7 +93,7 @@ theorem classIntersectionNumber_self_neg_iff_of_anticanonical
   have hadj' : 2 * (I.subscheme.genus k : ℤ) - 2 = B a a + B a K := hadj
   rw [hanti, ← sub_eq_add_neg] at hadj'
   have hexc : I.IsExceptionalCurveOfFirstKind ↔ I.subscheme.genus k = 0 ∧ B a a = -1 :=
-    hI.isExceptionalCurveOfFirstKind_iff_genus_eq_zero_and_classIntersectionNumber (k := k) hX.le
+    hI.isExceptionalCurveOfFirstKind_iff_genus_eq_zero_and_classIntersectionNumber (k := k)
   constructor
   · intro hneg
     have hg : I.subscheme.genus k = 0 := by omega
@@ -121,14 +120,14 @@ variable (k : Type u) [Field k] [IsAlgClosed k] {X : Scheme.{u}}
 
 local notation "B(" S ")" => realIntersectionBilinForm k S
 local notation "b(" S ")" => classIntersectionNumber k S
-local notation "K(" S ")" => LineBundleClass.mk (QPainleve.canonicalBundle k S 2)
+local notation "K(" S ")" => LineBundleClass.mk (Scheme.canonicalBundle k S 2)
 local notation "ι" => (fun a : LineBundleClass _ ↦ (1 : ℝ) ⊗ₜ[ℤ] Additive.ofMul a)
 local notation "c" => realPrimeDivisorClass k
 
 variable [rational : Scheme.IsRationalOver (X ↘ Spec (.of k))] {D : X.IdealSheafData}
   (hD : D.IsEffectiveCartier)
   (hcan : LineBundleClass.mk hD.toInvertibleSheaf =
-    LineBundleClass.mk (QPainleve.canonicalBundle k X 2))
+    LineBundleClass.mk (Scheme.canonicalBundle k X 2))
 
 include rational hD hcan in
 /-- A negative prime class off an anticanonical boundary either has square and
@@ -160,7 +159,7 @@ theorem negativePrimeDivisorClass_cases [IsIntegral X] (p : CodimensionOnePoint 
   rcases (hI.classIntersectionNumber_self_neg_iff_of_anticanonical hD hcan hoff).mp hneg with
     ⟨he, hd⟩ | ⟨_, hsq, hdisjoint⟩
   · have hsq := ((hI.isExceptionalCurveOfFirstKind_iff_genus_eq_zero_and_classIntersectionNumber
-      (k := k) hX.le).mp he).2
+      (k := k)).mp he).2
     have hc := (intersectionBilinForm k X (Additive.ofMul a)).map_neg (Additive.ofMul K(X))
     have hd' : b(X) a K(X) = -1 := by
       simp only [intersectionBilinForm_apply, toMul_neg, toMul_ofMul] at hc

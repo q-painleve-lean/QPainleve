@@ -8,15 +8,17 @@ module
 public import Mathlib.AlgebraicGeometry.Fiber
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 import Mathlib.AlgebraicGeometry.Morphisms.Proper
-import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.AffineCover.Basic
+import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.FiniteSet
 
 /-!
-# Affine covers near fibers of projective schemes
+# Affine covers of projective schemes and of their fibers
 
-For a morphism from a projective scheme to a separated scheme over an infinite field, a bound
-on the dimension of a scheme-theoretic fiber gives an affine cover of the same size over an
-affine neighborhood of that fiber. In relative dimension one, the two opens and their affine
-intersection give the cover used in cohomology and base change.
+A projective scheme of dimension below `n` over a field is covered by `n` affine opens. For a
+morphism from a projective scheme to a separated scheme, a bound on the dimension of a
+scheme-theoretic fiber gives an affine cover of the same size over an affine neighborhood of
+that fiber. In relative dimension one, the two opens and their affine intersection give the
+cover used in cohomology and base change. The homogeneous elements defining the covers come from
+Tau Ceti's `Scheme.Hom.exists_iSup_preimage_basicOpen_eq_top_of_topologicalKrullDim_lt`.
 -/
 
 public section
@@ -25,6 +27,22 @@ open CategoryTheory TopologicalSpace
 open TauCeti.SymmetricAlgebra (homogeneousSubmodule)
 
 universe u
+
+namespace AlgebraicGeometry.Scheme
+
+/-- A projective scheme over a field of dimension strictly below `n` has a cover by `n` affine
+opens. In particular a projective `d`-fold has a cover by `d + 1` affine opens. -/
+theorem exists_affineCover_of_dim_lt {k : Type u} [Field k] {X : Scheme.{u}}
+    [X.Over (Spec (.of k))] [X.IsProjectiveOver k] {n : ℕ} (hdim : topologicalKrullDim X < n) :
+    ∃ U : Fin n → X.Opens, (∀ j, IsAffineOpen (U j)) ∧ (⨆ j, U j) = ⊤ := by
+  obtain ⟨M, _, _, _, f, hf, _⟩ :=
+    IsProjectiveOver.exists_isClosedImmersion (R := k) (X := X)
+  have : NoetherianSpace X := f.isClosedEmbedding.isInducing.noetherianSpace
+  obtain ⟨a, ha, hcov⟩ := f.exists_iSup_preimage_basicOpen_eq_top_of_topologicalKrullDim_lt hdim
+  choose m hm ham using ha
+  exact ⟨_, fun j ↦ (Proj.isAffineOpen_basicOpen _ _ (ham j) (hm j)).preimage f, hcov⟩
+
+end AlgebraicGeometry.Scheme
 
 namespace AlgebraicGeometry.Scheme.Hom
 
@@ -35,21 +53,20 @@ variable {k : Type u} [Field k] {X Y : Scheme.{u}}
 /-- A fiber of dimension strictly less than `n` has an affine neighborhood in the base
 whose inverse image is covered by `n` affine opens. The neighborhood can be chosen
 inside any prescribed open containing the base point. -/
-theorem exists_affineCover_of_fiber_dim_lt [Infinite k] [X.IsProjectiveOver k]
+theorem exists_affineCover_of_fiber_dim_lt [X.IsProjectiveOver k]
     {y : Y} {V : Y.Opens} (hyV : y ∈ V) {n : ℕ} (hdim : topologicalKrullDim (f.fiber y) < n) :
     ∃ (W : Y.Opens), y ∈ W ∧ W ≤ V ∧ IsAffineOpen W ∧
       ∃ U : Fin n → (f ⁻¹ᵁ W).toScheme.Opens, (∀ j, IsAffineOpen (U j)) ∧ (⨆ j, U j) = ⊤ := by
   obtain ⟨M, _, _, _, j, hj, _⟩ :=
     IsProjectiveOver.exists_isClosedImmersion (R := k) (X := X)
-  let : AddCommGroup M := Module.addCommMonoidToAddCommGroup k
   let : NoetherianSpace (f.fiber y) :=
     ((f.fiberι y ≫ j).isEmbedding.isInducing).noetherianSpace
-  obtain ⟨v, hv⟩ := (f.fiberι y ≫ j).exists_basicOpen_ι_cover_of_dim_lt hdim
-  let U (a : Fin n) := j ⁻¹ᵁ Proj.basicOpen (homogeneousSubmodule k M)
-    (SymmetricAlgebra.ι k M (v a))
+  obtain ⟨v, hv', hv⟩ :=
+    (f.fiberι y ≫ j).exists_iSup_preimage_basicOpen_eq_top_of_topologicalKrullDim_lt hdim
+  choose m hm hvm using hv'
+  let U (a : Fin n) := j ⁻¹ᵁ Proj.basicOpen (homogeneousSubmodule k M) (v a)
   have hU (a : Fin n) : IsAffineOpen (U a) :=
-    (Proj.isAffineOpen_basicOpen _ _
-      (TauCeti.SymmetricAlgebra.ι_mem_homogeneousSubmodule k M (v a)) Nat.one_pos).preimage j
+    (Proj.isAffineOpen_basicOpen _ _ (hvm a) (hm a)).preimage j
   have hproper : IsProper f := by
     have : IsProper (f ≫ Y ↘ Spec (.of k)) := by rw [comp_over f (Spec (.of k))]; infer_instance
     exact IsProper.of_comp f (Y ↘ Spec (.of k))

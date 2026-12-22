@@ -159,7 +159,7 @@ theorem mem_basisHull_iff (b : Basis (Fin 2) ℝ V) {x : V} :
   rw [hset, Submodule.mem_span_pair]
   constructor
   · rintro ⟨a, d, rfl⟩
-    simpa [← Nonneg.coe_smul, Basis.coord_apply] using And.intro a.property d.property
+    simpa [← Nonneg.coe_smul, Basis.coord_apply] using And.intro a.val_nonneg d.val_nonneg
   · rintro ⟨h0, h1⟩
     refine ⟨⟨_, h0⟩, ⟨_, h1⟩, ?_⟩
     simpa only [Nonneg.mk_smul, Fin.sum_univ_two, Basis.coord_apply] using b.sum_repr x
@@ -278,14 +278,14 @@ theorem face_inter_basisHull_of_not_le (b : Basis (Fin 2) ℝ V)
     obtain ⟨a, d, rfl⟩ := Submodule.mem_span_pair.1 hx.2
     have ha : (a : ℝ) = 0 := by
       by_contra hne
-      have hpos : 0 < (a : ℝ) := lt_of_le_of_ne a.property (Ne.symm hne)
+      have hpos : 0 < (a : ℝ) := lt_of_le_of_ne a.val_nonneg (Ne.symm hne)
       apply hnot
       refine (hcharts j).2.mem_of_smul_add_mem (subset_hull (Set.mem_insert _ _))
-        ((hull ℝ {b 0 + b 1, b j}).smul_mem d.property
+        ((hull ℝ {b 0 + b 1, b j}).smul_mem d.val_nonneg
           (subset_hull (Set.mem_insert_of_mem _ rfl))) hpos ?_
       simpa only [Nonneg.coe_smul] using hx
     simpa only [← Nonneg.coe_smul, ha, zero_smul, zero_add] using
-      (hull ℝ {b j}).smul_mem d.property (subset_hull rfl)
+      (hull ℝ {b j}).smul_mem d.val_nonneg (subset_hull rfl)
   have hj : (hull ℝ {b j}).IsFaceOf (hull ℝ (Set.range b)) := by
     simpa only [Set.image_singleton] using
       isFaceOf_hull_image b.linearIndependent rfl {j}

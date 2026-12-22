@@ -123,15 +123,16 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V] {i : N �
   (hΦ : Φ.IsRegular) (s : Fin r → Φ.Ray)
   (c : GeometricRealization.Point (Over.mk (structureMap k₀ (Fin r → ℤ))))
 
-local notation "TorBoundary" => IdealSheafData.subscheme (Φ.toricBoundaryIdeal k₀ h₀)
+local notation "TorBoundary" => IdealSheafData.subscheme (Φ.boundaryIdealSheaf k₀)
 local notation "U" => Fan.internalBlowupTower k₀ b s param[c]
 
+omit h₀ in
 private theorem exists_boundary_subdivision (hD : D.IsEffectiveCartier)
     (hT : IsNodalBoundaryTower D (X ↘ S) (𝟙 X) T)
     (e : U.1 ≅ W) (hbase : e.hom ≫ T.toBase ≫ (X ↘ S) =
       U.2.toTower.toBase ≫ (Φ.finiteFanSchemeToSpec k₀))
     (hker : ((D.comap T.toBase).radical).comap e.hom = U.2.boundaryι.ker)
-    [PrestableFamily ((Φ.toricBoundaryIdeal k₀ h₀).subscheme ↘ S)] :
+    [PrestableFamily ((Φ.boundaryIdealSheaf k₀).subscheme ↘ S)] :
     letI : NeZero (n + k) := ⟨by have := NeZero.ne n; omega⟩
     ∃ (C : Scheme.NodalCycleNumbering (X := TorBoundary)
         (Empty.elim : Empty → (TorBoundary ↘ S).smoothLocus) (n + k))
@@ -151,7 +152,7 @@ private theorem exists_boundary_subdivision (hD : D.IsEffectiveCartier)
   let : a.hom.IsOver S := ⟨by
     rw [E.over_eq_subschemeι_comp, ← Category.assoc, ha]
     exact ((U.2.boundaryι_toBase_assoc _).trans
-      ((Φ.toricBoundaryIdeal k₀ h₀).over_eq_subschemeι_comp.trans
+      ((Φ.boundaryIdealSheaf k₀).over_eq_subschemeι_comp.trans
         (by rw [Φ.finiteFanScheme_over k₀])).symm)⟩
   obtain ⟨hpre, hnumber⟩ :=
     hT.exists_isOrientedCycleSubdivision_nodalBoundaryTower_of_iso hD A e rfl hπ
@@ -173,6 +174,8 @@ private theorem exists_boundary_subdivision (hD : D.IsEffectiveCartier)
     (a.isOrientedCycleSubdivision_of_cycleOrientationSign_eq_one C' C hsign).comp hsub⟩
   rw [Category.assoc, subschemeMap_subschemeι, ← Category.assoc, ha]
 
+omit h₀ in
+include hΦ in
 private theorem exists_positive_boundary_subdivision (hD : D.IsEffectiveCartier)
     (hT : IsNodalBoundaryTower D (X ↘ S) (𝟙 X) T)
     (e : U.1 ≅ W) (hbase : e.hom ≫ T.toBase ≫ (X ↘ S) =
@@ -186,7 +189,7 @@ private theorem exists_positive_boundary_subdivision (hD : D.IsEffectiveCartier)
       g ≫ D.subschemeι = U.2.boundaryι ≫ e.hom ≫ T.toBase ∧
         g.IsOver S ∧ g.IsOrientedCycleSubdivision C A ∧
         (a = b ∨ a = b.reindex (Equiv.swap 0 1)) ∧
-        ∀ j, let v := Φ.rayEquivOfNodalCycleNumbering k₀ hΦ C
+        ∀ j, let v := Φ.rayEquivOfNodalCycleNumbering k₀ C
           a.detDualEquiv (v j).primitiveGenerator (v (j + 1)).primitiveGenerator = 1 ∧
             ∃ σ : Φ.cones, (v j).toCone ≤ σ ∧ (v (j + 1)).toCone ≤ σ := by
   obtain ⟨C, g, hg, hgOver, hsub⟩ := exists_boundary_subdivision A s c hD hT e hbase hker
@@ -196,7 +199,7 @@ private theorem exists_positive_boundary_subdivision (hD : D.IsEffectiveCartier)
   obtain ⟨σ, h₀, h₁, _⟩ := hnodes j
   exact ⟨hpos j, σ.val, h₀, h₁⟩
 
-omit [IsIntegral X] [X.IsProjectiveOver k₀] [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k₀))] in
+omit h₀ [IsIntegral X] [X.IsProjectiveOver k₀] [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k₀))] in
 private theorem exists_boundary_origin [PrestableFamily (TorBoundary ↘ S)] [NeZero (n + k)]
     (C : Scheme.NodalCycleNumbering (X := TorBoundary)
       (Empty.elim : Empty → (TorBoundary ↘ S).smoothLocus) (n + k))
@@ -217,6 +220,7 @@ private theorem exists_boundary_origin [PrestableFamily (TorBoundary ↘ S)] [Ne
     rwa [← Scheme.Hom.comp_apply, hg, Scheme.Hom.comp_apply]⟩
   exact A.exists_componentGenericPoint_over C g 0
 
+include hΦ in
 /-- Choose the reference fiber in a specified frame and boundary numbering when the
 given oriented subdivision already has positive cyclic ray order in that frame. -/
 theorem exists_marked_reference_fiber_of_numbered_model
@@ -224,13 +228,13 @@ theorem exists_marked_reference_fiber_of_numbered_model
     (e : U.1 ≅ W) (hbase : e.hom ≫ T.toBase ≫ (X ↘ S) =
       U.2.toTower.toBase ≫ (Φ.finiteFanSchemeToSpec k₀))
     (hker : ((D.comap T.toBase).radical).comap e.hom = U.2.boundaryι.ker)
-    [PrestableFamily ((Φ.toricBoundaryIdeal k₀ h₀).subscheme ↘ S)] [NeZero (n + k)]
+    [PrestableFamily ((Φ.boundaryIdealSheaf k₀).subscheme ↘ S)] [NeZero (n + k)]
     (C : Scheme.NodalCycleNumbering (X := TorBoundary)
       (Empty.elim : Empty → (TorBoundary ↘ S).smoothLocus) (n + k))
     (g : TorBoundary ⟶ D.subscheme) [g.IsOver S]
     (hg : g ≫ D.subschemeι = U.2.boundaryι ≫ e.hom ≫ T.toBase)
     (hsub : g.IsOrientedCycleSubdivision C A)
-    (hpos : ∀ j, let u := Φ.rayEquivOfNodalCycleNumbering k₀ hΦ C
+    (hpos : ∀ j, let u := Φ.rayEquivOfNodalCycleNumbering k₀ C
       b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
         ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ) :
     ∃ R : MarkedReferenceFiber k₀ i b r A μ,
@@ -256,9 +260,9 @@ theorem exists_marked_reference_fiber_of_numbered_model
     cycle := C
     origin := o
     inclusion := ι
-    rayOrder := Φ.rayEquivOfNodalCycleNumbering k₀ hΦ C
+    rayOrder := Φ.rayEquivOfNodalCycleNumbering k₀ C
     component_eq := fun j ↦
-      (Fan.boundaryNormalizationComponentEquiv_rayEquivOfNodalCycleNumbering k₀ hΦ C j).symm
+      (Fan.boundaryNormalizationComponentEquiv_rayEquivOfNodalCycleNumbering k₀ C j).symm
     positive := hpos }
   let f := Fan.contractedXEvaluation k₀ b s χ[c] hΦ π
   let M := MarkedSurface.ofBoundary D A μ f
@@ -287,18 +291,19 @@ theorem exists_marked_reference_fiber_of_numbered_model
       rwa [MarkedSurface.ofBoundary_ker], rfl⟩
   exact ⟨⟨Q, c, f, hmodel⟩, rfl, rfl, rfl⟩
 
+include hΦ in
 private theorem exists_reference_with_swapped_basis
     (hc : Φ.IsComplete) (hT : IsNodalBoundaryTower D (X ↘ S) (𝟙 X) T)
     (e : U.1 ≅ W) (hbase : e.hom ≫ T.toBase ≫ (X ↘ S) =
       U.2.toTower.toBase ≫ (Φ.finiteFanSchemeToSpec k₀))
     (hker : ((D.comap T.toBase).radical).comap e.hom = U.2.boundaryι.ker)
-    [PrestableFamily ((Φ.toricBoundaryIdeal k₀ h₀).subscheme ↘ S)] [NeZero (n + k)]
+    [PrestableFamily ((Φ.boundaryIdealSheaf k₀).subscheme ↘ S)] [NeZero (n + k)]
     (C : Scheme.NodalCycleNumbering (X := TorBoundary)
       (Empty.elim : Empty → (TorBoundary ↘ S).smoothLocus) (n + k))
     (g : TorBoundary ⟶ D.subscheme) [g.IsOver S]
     (hg : g ≫ D.subschemeι = U.2.boundaryι ≫ e.hom ≫ T.toBase)
     (hsub : g.IsOrientedCycleSubdivision C A)
-    (hpositive : ∀ j, let v := Φ.rayEquivOfNodalCycleNumbering k₀ hΦ C
+    (hpositive : ∀ j, let v := Φ.rayEquivOfNodalCycleNumbering k₀ C
       (b.reindex (Equiv.swap 0 1)).detDualEquiv (v j).primitiveGenerator
         (v (j + 1)).primitiveGenerator = 1 ∧
           ∃ σ : Φ.cones, (v j).toCone ≤ σ ∧ (v (j + 1)).toCone ≤ σ) :
@@ -352,12 +357,12 @@ variable {Φ : Fan i} (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
     {r k : ℕ} (s : Fin r → Φ.Ray) (u : Fin r → k₀ˣ)
     {W : Scheme} {T : BlowupTower X k W}
     (hT : IsNodalBoundaryTower D (X ↘ Spec (.of k₀)) (𝟙 X) T)
-    (e : (Fan.internalBlowupTower k₀ (h₀ := hc.nonempty_cones) b s u).1 ≅ W)
+    (e : (Fan.internalBlowupTower k₀ b s u).1 ≅ W)
     (hbase : e.hom ≫ T.toBase ≫ (X ↘ Spec (.of k₀)) =
-      (Fan.internalBlowupTower k₀ (h₀ := hc.nonempty_cones) b s u).2.toTower.toBase ≫
+      (Fan.internalBlowupTower k₀ b s u).2.toTower.toBase ≫
         (Φ.finiteFanSchemeToSpec k₀))
     (hker : ((D.comap T.toBase).radical).comap e.hom =
-      (Fan.internalBlowupTower k₀ (h₀ := hc.nonempty_cones) b s u).2.boundaryι.ker)
+      (Fan.internalBlowupTower k₀ b s u).2.boundaryι.ker)
     (hD : D.IsEffectiveCartier)
     (A : Scheme.NodalCycleNumbering (X := D.subscheme)
       (Empty.elim : Empty → (D.subscheme ↘ Spec (.of k₀)).smoothLocus) n)
@@ -398,9 +403,9 @@ private theorem exists_marked_reference_fibers :
       rw [hcenter]
   · subst a
     have hray (j : ZMod (n + k)) :
-        Φ.rayEquivOfNodalCycleNumbering k₀ hΦ C.reverse j =
-          Φ.rayEquivOfNodalCycleNumbering k₀ hΦ C (-j) := by
-      apply (Φ.boundaryNormalizationComponentEquiv k₀ hΦ).injective
+        Φ.rayEquivOfNodalCycleNumbering k₀ C.reverse j =
+          Φ.rayEquivOfNodalCycleNumbering k₀ C (-j) := by
+      apply (Φ.boundaryNormalizationComponentEquiv k₀).injective
       simp only [Fan.boundaryNormalizationComponentEquiv_rayEquivOfNodalCycleNumbering,
         NodalCycleNumbering.reverse_component]
     have hswap : (b.reindex (Equiv.swap 0 1)).reindex (Equiv.swap 0 1) = b := by
@@ -408,7 +413,7 @@ private theorem exists_marked_reference_fibers :
       intro j
       simp only [Module.Basis.reindex_apply, Equiv.symm_swap, Equiv.swap_apply_self]
     have hpositive' (j : ZMod (n + k)) :
-        let u := Φ.rayEquivOfNodalCycleNumbering k₀ hΦ C.reverse
+        let u := Φ.rayEquivOfNodalCycleNumbering k₀ C.reverse
         b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
           ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ := by
       simpa only [hray, hswap] using

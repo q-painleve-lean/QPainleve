@@ -31,7 +31,7 @@ proof of Theorem 1.8][GHK].
 public section
 
 open AlgebraicGeometry CategoryTheory TauCeti.AlgebraicGeometry.BlowupTower
-open QPainleve (BlowupTower canonicalBundle)
+open QPainleve (BlowupTower)
 open TauCeti.AlgebraicGeometry LineBundleClass Scheme.IdealSheafData
 open scoped TensorProduct
 
@@ -50,7 +50,7 @@ local notation "base" => Spec (CommRingCat.of k)
 local notation "g(" X ")" => (X ↘ base)
 local notation "Pic(" X ")" => Additive (LineBundleClass X)
 local notation "V(" X ")" => (ℝ ⊗[ℤ] Pic(X))
-local notation "K(" X ")" => LineBundleClass.mk (canonicalBundle k X 2)
+local notation "K(" X ")" => LineBundleClass.mk (Scheme.canonicalBundle k X 2)
 local notation "B(" X ")" => Chow.intersectionBilinForm k X
 local notation "P(" D ", " p ")" => Additive.ofMul (primeDivisorClass (boundaryPrimeEmbedding D p))
 local notation "R(" D ", " T ")" => radical (comap D (BlowupTower.toBase T))
@@ -124,8 +124,8 @@ theorem exists_transported_toric_contraction_of_numbered_nodal_tower
         PrestableFamily.atWorstNodalOfRelativeDimensionOne
       let hE := (hT.radical_comap_toBase hD nd).1
       let hG := (hU.radical_comap_toBase hF nf).1
-      let : Y.IsProjectiveOver k := T.isProjectiveOver k
-      let : W.IsProjectiveOver k := U.isProjectiveOver k
+      let : Y.IsProjectiveOver k := T.isProjectiveOver k (h := ⟨rfl⟩)
+      let : W.IsProjectiveOver k := U.isProjectiveOver k (h := ⟨rfl⟩)
       let : IsIntegral Y := hT.isClosedPointTower.isIntegral g(X)
       let : IsIntegral W := hU.isClosedPointTower.isIntegral g(Z)
       let : SmoothOfRelativeDimension 2 g(Y) := hT.isClosedPointTower.smoothOfRelativeDimension _

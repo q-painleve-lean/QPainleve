@@ -37,8 +37,8 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {T : BlowupTower X n W}
 
 local notation "S" => Spec (CommRingCat.of K)
-local notation "I[" h "]" => Fan.toricBoundaryIdeal K Φ (IsComplete.nonempty_cones h)
-local notation "C[" h "]" => subscheme I[h]
+local notation "I" => Fan.boundaryIdealSheaf Φ K
+local notation "C" => subscheme I
 
 variable [X.Over (Spec (.of K))] [Y.Over (Spec (.of K))] [IsLocallyNoetherian Y]
   [∀ y : Y, IsDomain (Y.presheaf.stalk y)]
@@ -58,26 +58,26 @@ theorem exists_numbered_toric_model_of_boundary_contraction
     {E : X.IdealSheafData} [LocallyOfFinitePresentation (E.subschemeι ≫ X ↘ S)]
     (hT : T.IsClosedPointTower X) (d : Y ≅ W) (a : X ≅ Φ.finiteFanScheme K)
     (ha : a.hom ≫ (Φ.finiteFanSchemeToSpec K) = X ↘ S)
-    (hB : (I[hc]).comap a.hom = E)
+    (hB : (I).comap a.hom = E)
     (hf : (d.hom ≫ T.toBase).IsOver S)
     (v : D.subscheme ≅ E.subscheme) (hv : v.hom ≫ E.subschemeι = D.subschemeι ≫ d.hom ≫ T.toBase)
     (hinj : Function.Injective hT.baseCenter)
     (hcenters : ∀ j, ∃ q : E.subscheme, E.subschemeι q = hT.baseCenter j ∧
       q ∈ (E.subschemeι ≫ X ↘ S).smoothLocus) :
     let := hc.nonempty_cones
-    ∃ (hpre : PrestableFamily (C[hc] ↘ S)) (b' : Module.Basis (Fin 2) ℤ N)
+    ∃ (hpre : PrestableFamily (C ↘ S)) (b' : Module.Basis (Fin 2) ℤ N)
       (s : Fin n → Φ.Ray) (c : Fin n → Kˣ),
       let := hpre
       let M := internalBlowupTower K b' s c
-      ∃ (e : M.1 ≅ Y) (eB : C[hc] ≅ D.subscheme) (hover : eB.hom.IsOver S)
-        (B : Scheme.NodalCycleNumbering (Empty.elim : Empty → (C[hc] ↘ S).smoothLocus) m),
+      ∃ (e : M.1 ≅ Y) (eB : C ≅ D.subscheme) (hover : eB.hom.IsOver S)
+        (B : Scheme.NodalCycleNumbering (Empty.elim : Empty → (C ↘ S).smoothLocus) m),
         let := hover
-        let u := Φ.rayEquivOfNodalCycleNumbering K hΦ B
+        let u := Φ.rayEquivOfNodalCycleNumbering K B
         (b' = b ∨ b' = b.reindex (Equiv.swap 0 1)) ∧
         (∀ j, b'.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1) ∧
         (∀ j, ∃ σ : {σ : Φ.cones // Nat.card (ToricRay σ.val) = 2},
           (u j).toCone ≤ σ.val ∧ (u (j + 1)).toCone ≤ σ.val ∧
-          (I[hc]).subschemeι ((C[hc]).dualGraphEdgeEquiv Empty.elim (B.edge j)).val =
+          (I).subschemeι ((C).dualGraphEdgeEquiv Empty.elim (B.edge j)).val =
             (Φ.distinguishedSection (R := K) σ.val) (IsLocalRing.closedPoint K)) ∧
         IsLift a T M.2.toTower (d.symm ≪≫ e.symm) ∧
         e.hom ≫ (Y ↘ S) = M.2.toTower.toBase ≫ (Φ.finiteFanSchemeToSpec K) ∧
@@ -94,16 +94,16 @@ theorem exists_numbered_toric_model_of_boundary_contraction
   let := hf
   have hDbase : D.subschemeι ≫ (d.hom ≫ T.toBase) ≫ (X ↘ S) = D.subscheme ↘ S := by
     rw [comp_over (d.hom ≫ T.toBase) S, D.over_eq_subschemeι_comp]
-  obtain ⟨z, hz⟩ := (I[hc]).exists_iso_of_comap_eq_ker a E.subschemeι
+  obtain ⟨z, hz⟩ := (I).exists_iso_of_comap_eq_ker a E.subschemeι
     (hB.trans E.ker_subschemeι.symm)
   let eB := z.symm ≪≫ v.symm
-  have hBbase : eB.hom ≫ D.subschemeι ≫ d.hom ≫ T.toBase ≫ a.hom = (I[hc]).subschemeι := by
+  have hBbase : eB.hom ≫ D.subschemeι ≫ d.hom ≫ T.toBase ≫ a.hom = (I).subschemeι := by
     simp only [eB, Iso.trans_hom, Iso.symm_hom, Category.assoc]
     rw [← reassoc_of% hv, Iso.inv_hom_id_assoc, ← hz, Iso.inv_hom_id_assoc]
   let : eB.hom.IsOver S := ⟨by
-    rw [(I[hc]).over_eq_subschemeι_comp, Φ.finiteFanScheme_over K, ← reassoc_of% hBbase,
+    rw [(I).over_eq_subschemeι_comp, Φ.finiteFanScheme_over K, ← reassoc_of% hBbase,
       ha, ← Category.assoc d.hom, hDbase]⟩
-  let : PrestableFamily (C[hc] ↘ S) := by
+  let : PrestableFamily (C ↘ S) := by
     rw [← comp_over eB.hom S]
     exact (MorphismProperty.cancel_left_of_respectsIso (P := @PrestableFamily)
       eB.hom _).2 inferInstance
@@ -137,7 +137,7 @@ theorem exists_numbered_toric_model_of_boundary_contraction
     hboundary, heD, hact, hexc, fun j ↦ ?_⟩
   have hj : eB.hom (B.componentGenericPoint j) = A.componentGenericPoint j := by
     simpa only [hact, map_one, Equiv.Perm.one_apply] using eB.apply_componentGenericPoint B A j
-  have hcomponent := boundaryNormalizationComponentEquiv_rayEquivOfNodalCycleNumbering K hΦ B j
+  have hcomponent := boundaryNormalizationComponentEquiv_rayEquivOfNodalCycleNumbering K B j
   exact pullback_numbered_boundaryPrime_eq_strictRayBoundaryClass K b' hΦ s c B A hD e eB
     hboundary _ j j hcomponent.symm hj
 

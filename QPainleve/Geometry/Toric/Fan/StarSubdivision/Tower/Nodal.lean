@@ -48,18 +48,17 @@ local notation "s[" Δ "]" => (finiteFanSchemeToSpec k Δ)
 of blowups of boundary nodes. Each exceptional class is pulled back from the new ray divisor
 of a star subdivision between the base and final fans. -/
 theorem IsSubdivision.exists_toric_subdivision_blowup_tower
-    (h : Ψ.IsSubdivision Φ) (hΦ : Φ.IsRegular) (hΨ : Ψ.IsRegular)
-    (hΦ₀ : Nonempty Φ.cones) (hN : Module.finrank ℤ N = 2) :
+    (h : Ψ.IsSubdivision Φ) (hΦ : Φ.IsRegular) (hΨ : Ψ.IsRegular) (hN : Module.finrank ℤ N = 2) :
     ∃ (n : ℕ) (Y : Scheme) (T : TauCeti.AlgebraicGeometry.BlowupTower (Φ.finiteFanScheme k) n Y)
       (e : (Ψ.finiteFanScheme k) ≅ Y),
-      IsNodalBoundaryTower (Φ.toricBoundaryIdeal k hΦ₀) (Φ.finiteFanSchemeToSpec k)
+      IsNodalBoundaryTower (Φ.boundaryIdealSheaf k) (Φ.finiteFanSchemeToSpec k)
         (𝟙 _) T ∧
       e.hom ≫ T.toBase = h.toFanHom.finiteFanSchemeHom k ∧
       HasToricExceptionalClasses k Φ Ψ T e.hom := by
   apply h.exists_toric_subdivision_blowup_tower_with k hΦ hΨ hN
   intro Δ H hΔ σ hc Y f e he
   rw [Category.comp_id]
-  exact (H.isNodeOfReducedBoundary_iff_of_iso k hΦ₀ ⟨σ⟩ f e he _).mp
+  exact (H.isNodeOfReducedBoundary_iff_of_iso k f e he _).mp
     (Δ.isNodeOfReducedBoundary_distinguishedSection k hΔ σ hN hc)
 
 /-- Realize a specified nodal tower over a complete regular toric surface by a
@@ -69,7 +68,7 @@ total pullback of the new ray divisor at the corresponding star subdivision. -/
 theorem exists_toric_subdivision_of_nodal_boundary_tower
     (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (hN : Module.finrank ℤ N = 2)
     {n : ℕ} {Y : Scheme} {T : TauCeti.AlgebraicGeometry.BlowupTower X[Φ] n Y}
-    (hT : IsNodalBoundaryTower (Φ.toricBoundaryIdeal k hc.nonempty_cones) s[Φ] (𝟙 _) T) :
+    (hT : IsNodalBoundaryTower (Φ.boundaryIdealSheaf k) s[Φ] (𝟙 _) T) :
     ∃ (Ψ : Fan i) (_ : Ψ.IsRegular) (h : Ψ.IsSubdivision Φ) (e : X[Ψ] ≅ Y),
       e.hom ≫ T.toBase = h.toFanHom.finiteFanSchemeHom k ∧
       HasToricExceptionalClasses k Φ Ψ T e.hom := by
@@ -81,7 +80,7 @@ theorem exists_toric_subdivision_of_nodal_boundary_tower
     exact ⟨Φ, hΦ, h, Iso.refl _, he, fun j ↦ j.elim0⟩
   | @snoc n Y T I hT p hp hI hnode ih =>
     obtain ⟨Δ, hΔ, H, e, he, hclasses⟩ := ih
-    let D := (Φ.toricBoundaryIdeal k hc.nonempty_cones).comap T.toBase
+    let D := (Φ.boundaryIdealSheaf k).comap T.toBase
     have hnode' : D.IsNodeOfReducedBoundary (T.toBase ≫ s[Φ]) p := by
       simpa only [Category.comp_id] using hnode
     obtain ⟨σ, hσ, g, hg, hlast⟩ :=

@@ -92,7 +92,7 @@ theorem exists_word_of_resolved_sarkisov_factorization
   let : IsIntegral Y := hL.isClosedPointTower.isIntegral (Z ↘ S)
   let : SmoothOfRelativeDimension 2 (Y ↘ S) :=
     hL.isClosedPointTower.smoothOfRelativeDimension (Z ↘ S)
-  let : Y.IsProjectiveOver k₀ := L.isProjectiveOver k₀
+  let : Y.IsProjectiveOver k₀ := L.isProjectiveOver k₀ (h := ⟨rfl⟩)
   let : Z.IsSeparated := Scheme.IsSeparated.of_isSeparated (Z ↘ S)
   let : IsModification L.toBase :=
     hL.isClosedPointTower.isModification_of_smoothOfRelativeDimension_two (Z ↘ S)

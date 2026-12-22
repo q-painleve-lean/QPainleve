@@ -13,6 +13,7 @@ import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.BasicOpen
 import TauCeti.AlgebraicGeometry.Cohomology.ClosedImmersion.Linear
 import TauCeti.AlgebraicGeometry.Cohomology.ProjectiveSpace.TopDual
 import TauCeti.CategoryTheory.Limits.Lattice
+import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Basic
 
 /-!
 # The coordinate residue on the projective plane
@@ -171,7 +172,7 @@ private theorem residueValue_add (s t : Γ(T, polynomialPlaneOverlap R)) :
     twistingSheaf.const_add ..
   rw [hadd]
   simp only [residueValue_planeFraction, fractionCoeff, AddMonoidAlgebra.coeff_add,
-    Finsupp.add_apply]
+    _root_.add_apply]
 
 private theorem smul_planeFraction (r : R) {k j : ℕ} (h : (j : ℤ) = (k * 3 : ℕ) - 3)
     (p : A) (hp : p ∈ 𝒜 j) :
@@ -199,7 +200,7 @@ private def overlapResidue :
     obtain ⟨k, j, h, p, hp, rfl⟩ := exists_planeFraction R s
     refine (congrArg (residueValue R) (smul_planeFraction R r h p hp)).trans ?_
     simp only [residueValue_planeFraction, fractionCoeff, AddMonoidAlgebra.coeff_smul,
-      RingHom.id_apply, Finsupp.smul_apply]
+      RingHom.id_apply, _root_.smul_apply]
 
 private theorem coordProduct_univ_eq_mul_erase (i : Fin 3) :
     coordProduct R univ = X i * coordProduct R (univ.erase i) := by
@@ -273,19 +274,18 @@ private theorem iSup_planeCover : ⨆ i, planeCover R i = ⊤ := by
 private theorem planeOverlap_eq_product :
     polynomialPlaneOverlap R = ∏ᶜ (planeCover R ∘ planeOrder) := by
   rw [polynomialPlaneOverlap, basicOpen_coordProduct,
-    CategoryTheory.Limits.CompleteLattice.finite_product_eq_finset_image_inf]
-  rw [Finset.inf_image]
+    CompleteLattice.finite_product_eq_finset_univ_inf]
   rfl
 
 private theorem planeFace_eq_product (i : Fin 3) :
     basicOpen 𝒜 (coordProduct R (univ.erase i)) =
       ∏ᶜ fun j : Fin 2 ↦ (planeCover R ∘ planeOrder) (i.succAbove j) := by
   rw [basicOpen_coordProduct,
-    CategoryTheory.Limits.CompleteLattice.finite_product_eq_finset_image_inf]
+    CompleteLattice.finite_product_eq_finset_univ_inf]
   have hi : univ.image i.succAbove = univ.erase i := by
     ext j
     simp
-  rw [Finset.inf_image, ← hi, Finset.inf_image]
+  rw [← hi, Finset.inf_image]
   rfl
 
 private def planeOverlapToProduct (M : (P).Modules) :

@@ -12,6 +12,7 @@ import QPainleve.AlgebraicGeometry.Blowup.Tower.Nef
 import QPainleve.AlgebraicGeometry.Chow.Nef.Basic
 import QPainleve.AlgebraicGeometry.Curves.Degree.Ample
 import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef.Pullback
+import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.Ample
 
 /-!
 # Homaloidal identities and degree bounds in Hirzebruch coordinates
@@ -62,7 +63,7 @@ theorem homaloidal_intersection_identities_of_hirzebruch {Y : Scheme} {n : ℕ}
     let : SmoothOfRelativeDimension 2 f := by
       rw [Φ.finiteFanScheme_over k₀]
       exact (by simpa using Module.finrank_eq_card_basis b : Module.finrank ℤ N = 2) ▸
-        Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+        hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
     let : IsNoetherian X := isNoetherian_of_finiteType f
     let v := (T.picardMarking hT f).symm (Additive.ofMul (pullback g H))
     let a := (C).repr v.1 0
@@ -72,12 +73,12 @@ theorem homaloidal_intersection_identities_of_hirzebruch {Y : Scheme} {n : ℕ}
   have hN : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
   let : SmoothOfRelativeDimension 2 f := by
     rw [Φ.finiteFanScheme_over k₀]
-    exact hN ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+    exact hN ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
   let : IsNoetherian X := isNoetherian_of_finiteType f
   let v := (T.picardMarking hT f).symm (Additive.ofMul (pullback g H))
   let a := (C).repr v.1 0
   let d := (C).repr v.1 1
-  let K := Additive.ofMul (mk (canonicalBundle k₀ X 2))
+  let K := Additive.ofMul (mk (Scheme.canonicalBundle k₀ X 2))
   have hv : v.1 = a • C 0 + d • C 1 := by
     simpa only [a, d, Fin.sum_univ_two] using ((C).sum_repr v.1).symm
   have hsq : B v.1 v.1 = 2 * a * d - (e : ℤ) * d ^ 2 := by
@@ -113,7 +114,7 @@ theorem hirzebruch_resolution_degree_bounds (hT : IsClosedPointTower X T)
     let : SmoothOfRelativeDimension 2 f := by
       rw [Φ.finiteFanScheme_over k₀]
       exact (by simpa using Module.finrank_eq_card_basis b : Module.finrank ℤ N = 2) ▸
-        Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+        hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
     let : IsNoetherian X := isNoetherian_of_finiteType f
     let v : Additive (LineBundleClass X) × (Fin n → ℤ) :=
       (T.picardMarking (k := k₀) hT f).symm (Additive.ofMul (pullback g H))
@@ -136,16 +137,16 @@ theorem hirzebruch_resolution_degree_bounds (hT : IsClosedPointTower X T)
     hv.symm ▸ hNefH
   have hbase := hT.isNef_fst_of_isNef_picardHom hnef
   have hX := topologicalKrullDim_eq_of_smoothOfRelativeDimension f (n := 2)
-  have := Φ.uniqueFactorizationMonoid_stalk_finiteFanScheme (R := k₀) hΦ
+  have := hΦ.uniqueFactorizationMonoid_stalk k₀
   have hnonneg := (isNef_iff_classIntersectionNumber_nonneg k₀ hX _).mp hbase
   have hF : 0 ≤ B v.1 (C 0) := by
     simpa only [Fan.hirzebruchPicardBasis_apply_zero, Fan.rayChartDivisorToPicard_single,
       one_zsmul, intersectionBilinForm_apply, toMul_ofMul] using
-      hnonneg (Φ.rayBoundaryChartPoint (R := k₀) hΦ (r 1))
+      hnonneg (Φ.rayGenericPoint k₀ (r 1))
   have hB : 0 ≤ B v.1 (C 1) := by
     simpa only [Fan.hirzebruchPicardBasis_apply_one, Fan.rayChartDivisorToPicard_single,
       one_zsmul, intersectionBilinForm_apply, toMul_ofMul] using
-      hnonneg (Φ.rayBoundaryChartPoint (R := k₀) hΦ (r 0))
+      hnonneg (Φ.rayGenericPoint k₀ (r 0))
   obtain ⟨hd, ha⟩ := Fan.hirzebruchPicardBasis_intersection_repr k₀ b e hΦ r hr hc v.1
   rw [hd] at hF
   rw [ha] at hB

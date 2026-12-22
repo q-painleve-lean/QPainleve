@@ -79,7 +79,7 @@ variable (Q : CompleteToricPresentation k₀ i b r L γ)
 local instance periodFanNonempty : Nonempty Q.fan.cones := Q.complete.nonempty_cones
 local instance periodCycleNeZero : NeZero Q.length := Q.neZero
 local instance periodFanPrestable :
-    PrestableFamily ((Q.fan.toricBoundaryIdeal k₀ Q.complete.nonempty_cones).subscheme ↘ S) :=
+    PrestableFamily ((Q.fan.boundaryIdealSheaf k₀).subscheme ↘ S) :=
   Q.prestable
 
 local notation "ChargeKernel" => LinearMap.ker (rayChargeMap Q.rays)

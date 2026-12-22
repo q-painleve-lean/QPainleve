@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.SymmetricAlgebra
+public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.SymmetricAlgebra.Basic
 public import TauCeti.LinearAlgebra.SymmetricAlgebra.Functoriality
 
 import Mathlib.RingTheory.Ideal.Quotient.Operations
@@ -115,10 +115,7 @@ private theorem exists_same_projectivePoint_of_proportional_quotients
   simp only [ProjectiveSpectrum.comapFun_asHomogeneousIdeal, HomogeneousIdeal.toIdeal_comap,
     zeroPoint, HomogeneousIdeal.toIdeal_bot, Ideal.mem_comap, Ideal.mem_bot]
   have hx := RingHom.congr_fun hcomp x
-  rw [RingHom.comp_apply, RingHom.comp_apply, RingHom.comp_apply] at hx
-  simp only [GradedRingHom.coe_toRingHom] at hx
-  rw [hx]
-  exact (map_eq_zero_iff (map K scale) hscale).symm
+  exact (Eq.congr_left hx).trans (map_eq_zero_iff (map K scale) hscale) |>.symm
 
 /-- Surjective maps onto two free rank-one modules are jointly surjective if
 the lines they define in the projective spectrum have disjoint images. -/

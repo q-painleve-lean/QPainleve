@@ -52,7 +52,7 @@ theorem fittingIdeal_stalk_mul_eq_maximalIdeal_of_stalkIdeal_sup_eq
     let _ : LocallyOfFiniteType ((I * J).subscheme ↘ Spec (.of k)) := by
       rw [(I * J).over_eq_subschemeι_comp]
       infer_instance
-    let := (I * J).subscheme.essFiniteType_stalk k p
+    let := TauCeti.AlgebraicGeometry.essFiniteType_stalk k (I * J).subscheme p
     fittingIdeal ((I * J).subscheme.presheaf.stalk p) Ω[(I * J).subscheme.presheaf.stalk p⁄k] 1 =
       maximalIdeal ((I * J).subscheme.presheaf.stalk p) := by
   dsimp only
@@ -64,7 +64,8 @@ theorem fittingIdeal_stalk_mul_eq_maximalIdeal_of_stalkIdeal_sup_eq
   have : LocallyOfFiniteType ((I * J).subscheme ↘ Spec (.of k)) := by
     rw [(I * J).over_eq_subschemeι_comp]
     infer_instance
-  have : Algebra.EssFiniteType k L := (I * J).subscheme.essFiniteType_stalk k p
+  have : Algebra.EssFiniteType k L :=
+    TauCeti.AlgebraicGeometry.essFiniteType_stalk k (I * J).subscheme p
   obtain ⟨U, hU, hxU, _⟩ := exists_isAffineOpen_mem_and_subset (Opens.mem_top x)
   obtain ⟨a, _, ha⟩ := hI.exists_map_germ_eq_span_singleton ⟨U, hU⟩ hxU
   obtain ⟨b, _, hb⟩ := hJ.exists_map_germ_eq_span_singleton ⟨U, hU⟩ hxU
@@ -90,8 +91,9 @@ theorem fittingIdeal_stalk_mul_eq_maximalIdeal_of_stalkIdeal_sup_eq
     intro y
     obtain ⟨a, ha⟩ := i.stalkMap_surjective p y
     exact ⟨a, (i.stalkMapAlgHom_apply (k := k) p a).trans ha⟩
-  have hker : RingHom.ker f = Ideal.span {a * b} := by
-    rw [AlgHom.ker_coe, i.stalkMapAlgHom_toRingHom, i.ker_stalkMap_of_isClosedImmersion,
+  have hker : RingHom.ker
+      (f : X.presheaf.stalk (i p) →+* (I * J).subscheme.presheaf.stalk p) = Ideal.span {a * b} := by
+    rw [i.stalkMapAlgHom_toRingHom, i.ker_stalkMap_of_isClosedImmersion,
       ker_subschemeι, stalkIdeal_mul, ha', hb', Ideal.span_singleton_mul_span_singleton]
   rw [c.fittingIdeal_kaehlerDifferential_eq_map_span_of_ker_eq_span_mul
     (x := a) (y := b) (hc 0) (hc 1) f hsurj hker, hab]

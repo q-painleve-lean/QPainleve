@@ -86,7 +86,7 @@ local instance (Q : CompleteToricPresentation k₀ i₂ b₂ 4 L Empty) : Nonemp
 local instance (Q : CompleteToricPresentation k₀ i₂ b₂ 4 L Empty) :
     NeZero (CompleteToricPresentation.length Q) := Q.neZero
 local instance (Q : CompleteToricPresentation k₀ i₂ b₂ 4 L Empty) :
-    PrestableFamily ((Q.fan.toricBoundaryIdeal k₀ Q.complete.nonempty_cones).subscheme ↘ S) :=
+    PrestableFamily ((Q.fan.boundaryIdealSheaf k₀).subscheme ↘ S) :=
   Q.prestable
 
 local instance (Q : CompleteToricPresentation k₀ i₂ b₂ 4 L Empty) :
@@ -97,7 +97,7 @@ local instance (Q : CompleteToricPresentation k₀ i₂ b₂ 4 L Empty) :
     SmoothOfRelativeDimension 2 ((Q.fan.finiteFanScheme k₀) ↘ S) := by
   rw [Fan.finiteFanScheme_over k₀]
   simpa only [Module.finrank_pi, Fintype.card_fin] using
-    Q.fan.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ Q.regular
+    Q.regular.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
 
 local notation "χ[" c "]" => pointsEquiv k₀ _ (Subtype.mk (Over.Hom.left c) (Over.w c))
 local notation "fiber[" M "," c "]" => ContractedToricFiber b₂ Q.rays Q.regular Q.cycle
@@ -170,7 +170,7 @@ private theorem exists_markedPicardEquiv :
   let : SmoothOfRelativeDimension 2 ((Φ.finiteFanScheme k₀) ↘ S) := by
     rw [Fan.finiteFanScheme_over k₀]
     simpa only [Module.finrank_pi, Fintype.card_fin] using
-      Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+      hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
   let I := picardCoordinateIsometry k₀ hΦ v hv hc hnext
   obtain ⟨Q, P, M, hD, _, _, _, _, hι, hform, hcharge, hindex, horders, hnodes, hfiber⟩ :=
     exists_four_vertex_marked_presentation hΦ hc v hv hnext I

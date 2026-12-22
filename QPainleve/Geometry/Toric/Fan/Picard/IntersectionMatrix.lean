@@ -111,11 +111,10 @@ variable [NeZero m] (b : Basis (Fin 2) ℤ N) (hΦ : Φ.IsRegular) (hc : Φ.IsCo
   (e : ZMod m ≃ Φ.Ray) (s : Fin r → Φ.Ray) (c : Fin r → Kˣ)
 
 local notation "Base" => (Φ.finiteFanScheme K)
-local notation "P" => internalBlowupTower K (h₀ := Fan.IsComplete.nonempty_cones hc) b s c
+local notation "P" => internalBlowupTower K b s c
 local notation "Y" => Sigma.fst P
 local notation "T" => WithBoundary.toTower (Sigma.snd P)
-local notation "hT" => isClosedPointTower_internalBlowupTower K
-  (h₀ := Fan.IsComplete.nonempty_cones hc) b s c
+local notation "hT" => isClosedPointTower_internalBlowupTower K b s c
 local notation "f" => (Base ↘ S)
 local notation "J" => Scheme.Hom.ker (WithBoundary.boundaryι (Sigma.snd P))
 local notation "prime[" ρ "]" => boundaryPrimeEmbedding J
@@ -142,7 +141,7 @@ private theorem classIntersectionNumber_markedBoundaryMap_single_single
   let : SmoothOfRelativeDimension 2 f := by
     have hdim := (Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)
     rw [finiteFanScheme_over K, ← hdim]
-    exact Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ
+    exact hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K
   let l := ZMod.finEquiv m d
   have hself := Φ.rayBoundarySelfIntersection_eq_of_positiveRayCoordinates K hΦ hc b e he
   have hpair := Φ.markedBoundaryMap_single_pairing_eq_strictBoundaryRayDegree K
@@ -171,7 +170,7 @@ theorem primeIntersectionMatrix_internalBlowupBoundaryPrime_eq
     letI : IsIntegral Y := isIntegral_internalBlowupTower K (h₀ := hc.nonempty_cones) b s c hΦ
     letI : IsNoetherian Y := BlowupTower.isNoetherian T
     letI : SmoothOfRelativeDimension 2 (BlowupTower.toBase T ≫ f) :=
-      smoothOfRelativeDimension_internalBlowupTower K (h₀ := hc.nonempty_cones) b s c hΦ
+      smoothOfRelativeDimension_internalBlowupTower K b s c hΦ
     letI := (BlowupTower.toBase T ≫ f)
       |>.uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
     primeIntersectionMatrix K (fun a : Fin m ↦ prime[e (ZMod.finEquiv m a)]) = A := by

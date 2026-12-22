@@ -45,8 +45,8 @@ local notation "hp" => Ray.hull_primitiveGenerator_mem ρ
 local notation "Ψ" => Φ.mutationFan b hv hp hOpp
 local notation "hΦ₀" => Nonempty.intro (Ray.toCone Φ ρ)
 local notation "hΨ" => Nonempty.intro (Φ.mutationFanConeEquiv b hv hp hOpp (Subtype.mk _ hp))
-local notation "D₀" => Φ.toricBoundaryIdeal K hΦ₀
-local notation "D₁" => toricBoundaryIdeal K (Ψ) hΨ
+local notation "D₀" => Φ.boundaryIdealSheaf K
+local notation "D₁" => boundaryIdealSheaf (Ψ) K
 local notation "I₀" => Ray.mutationSourceCenterIdeal b ρ c
 local notation "I₁" => Ray.mutationTargetCenterIdeal b ρ hOpp c
 local notation "eB" => Ray.mutationBlowupIso b ρ hOpp c
@@ -55,15 +55,15 @@ local notation "j₁" => Ray.mutationTargetBoundaryι b ρ hOpp c
 
 /-- An ordered lift of the global pivot isomorphism identifies the full strict-boundary
 ideals. The tower may contain repeated centers. -/
-theorem Ray.comap_strictBoundary_mutationBlowupIso_lift (hΦ : Φ.IsRegular) {n : ℕ}
+theorem Ray.comap_strictBoundary_mutationBlowupIso_lift {n : ℕ}
     {J : Fin n → {K : (D₀).subscheme.IdealSheafData // K.IsEffectiveCartier}}
     {J' : Fin n → {K : (D₁).subscheme.IdealSheafData // K.IsEffectiveCartier}}
     {e : (alongBoundary (j₀) J).1 ≅ (alongBoundary (j₁) J').1}
     (he : IsLift (eB) (alongBoundary (j₀) J).2.toTower (alongBoundary (j₁) J').2.toTower e) :
     ((alongBoundary (j₁) J').2.boundaryι.ker).comap e.hom =
       (alongBoundary (j₀) J).2.boundaryι.ker := by
-  let u := ρ.mutationBoundaryIso b hOpp c hΦ
-  have h := (he.alongBoundary u (ρ.mutationBoundaryIso_hom_comp_boundaryι b hOpp c hΦ).symm).2
+  let u := ρ.mutationBoundaryIso b hOpp c
+  have h := (he.alongBoundary u (ρ.mutationBoundaryIso_hom_comp_boundaryι b hOpp c).symm).2
   rw [← Scheme.Hom.ker_comp_of_isIso u.hom, ← h,
     Scheme.Hom.comap_ker_comp_of_isClosedImmersion]
 
@@ -89,14 +89,14 @@ local notation "δ" j:arg =>
 All remaining centers follow the sheared rays, including repeated centers on
 either horizontal component over the pivot fiber. The lift identifies the final
 strict boundaries and preserves the order of the centers. -/
-theorem Ray.exists_isLift_mutation_alongBoundary (hΦ : Φ.IsRegular) :
-    let A := alongBoundary (j₀) (fun j ↦ (s j).internalCenter (h₀ := hΦ₀) K b (d j))
-    let B := alongBoundary (j₁) (fun j ↦ ((r) (s j)).internalCenter (h₀ := hΨ) K b (δ j))
+theorem Ray.exists_isLift_mutation_alongBoundary :
+    let A := alongBoundary (j₀) (fun j ↦ (s j).internalCenter K b (d j))
+    let B := alongBoundary (j₁) (fun j ↦ ((r) (s j)).internalCenter K b (δ j))
     ∃ e : A.1 ≅ B.1, IsLift (eB) A.2.toTower B.2.toTower e ∧
-      A.2.boundaryι ≫ e.hom = (ρ.mutationBoundaryIso b hOpp c hΦ).hom ≫ B.2.boundaryι :=
-  exists_isLift_alongBoundary (eB) (ρ.mutationBoundaryIso b hOpp c hΦ)
-    (ρ.mutationBoundaryIso_hom_comp_boundaryι b hOpp c hΦ).symm _ _
-    (fun j ↦ ρ.mutationBoundaryIso_transports_internal_centers K b hOpp c hΦ (s j) (d j))
+      A.2.boundaryι ≫ e.hom = (ρ.mutationBoundaryIso b hOpp c).hom ≫ B.2.boundaryι :=
+  exists_isLift_alongBoundary (eB) (ρ.mutationBoundaryIso b hOpp c)
+    (ρ.mutationBoundaryIso_hom_comp_boundaryι b hOpp c).symm _ _
+    (fun j ↦ ρ.mutationBoundaryIso_transports_internal_centers K b hOpp c (s j) (d j))
 
 local notation "rankTwo" => Eq.trans (Module.finrank_eq_card_basis b) (Fintype.card_fin 2)
 local notation "hχ(" τ ")" => Module.Basis.detDualEquiv_self b (Ray.primitiveGenerator τ)
@@ -110,9 +110,9 @@ theorem exists_iso_mutation_internal_blowup_tower
     (hsame : ∀ j, (s j).primitiveGenerator = v → d j ≠ c)
     (hopp : ∀ j, (s j).primitiveGenerator = -v → d j * c ≠ 1) :
     let A := alongBoundary (ρ.mutationSourceBoundaryι b c)
-      (fun j ↦ (s j).internalCenter (h₀ := hΦ₀) K b (d j))
+      (fun j ↦ (s j).internalCenter K b (d j))
     let B := alongBoundary (ρ.mutationTargetBoundaryι b hOpp c)
-      (fun j ↦ ((r) (s j)).internalCenter (h₀ := hΨ) K b (δ j))
+      (fun j ↦ ((r) (s j)).internalCenter K b (δ j))
     ∃ e : A.1 ≅ B.1, IsLift (eB) A.2.toTower B.2.toTower e ∧
       (d₀) ≫ A.2.boundaryι ≫ e.hom = (d₁) ≫ B.2.boundaryι := by
   let : Nonempty Φ.cones := hΦ₀
@@ -132,39 +132,39 @@ theorem exists_iso_mutation_internal_blowup_tower
   have hJ₀ : (fun j ↦ ⟨(s₀ j).ker, hC₀ j⟩) = fun j ↦ (s j).internalCenter K b (d j) :=
     funext fun j ↦ Subtype.ext ((s j).internalCenter_val K b (d j)).symm
   have hJ₁ : (fun j ↦ ⟨(s₁ j).ker, hC₁ j⟩) =
-      fun j ↦ ((r) (s j)).internalCenter (h₀ := hΨ) K b (δ j) :=
-    funext fun j ↦ Subtype.ext (((r) (s j)).internalCenter_val (h₀ := hΨ) K b (δ j)).symm
+      fun j ↦ ((r) (s j)).internalCenter K b (δ j) :=
+    funext fun j ↦ Subtype.ext (((r) (s j)).internalCenter_val K b (δ j)).symm
   dsimp only
   rw [← hJ₀, ← hJ₁]
   exact h
 
-local notation "A" => internalBlowupTower (h₀ := hΦ₀) K b s d
-local notation "targetModel(" t ", " e ")" => internalBlowupTower (h₀ := hΨ) K b t e
+local notation "A" => internalBlowupTower K b s d
+local notation "targetModel(" t ", " e ")" => internalBlowupTower K b t e
 
 /-- A map of the ordered models restricts to the pivot boundary isomorphism
 when its projections satisfy the elementary transformation square. The source and target
 models can have arbitrary ordered internal centers. -/
 @[reassoc]
 theorem boundaryι_comp_of_ordered_mutation {m : ℕ}
-    (targetRays : Fin m → (Ψ).Ray) (targetParams : Fin m → Kˣ) (hΦ : Φ.IsRegular)
+    (targetRays : Fin m → (Ψ).Ray) (targetParams : Fin m → Kˣ)
     {g : (A).1 ⟶ (targetModel(targetRays, targetParams)).1} {f : (A).1 ⟶ (I₀).blowup}
     (hf : f ≫ (I₀).blowupToBase = (A).2.toTower.toBase)
     (hg : g ≫ (targetModel(targetRays, targetParams)).2.toTower.toBase =
       f ≫ (eB).hom ≫ (I₁).blowupToBase) :
     (A).2.boundaryι ≫ g =
-      (ρ.mutationBoundaryIso b hOpp c hΦ).hom ≫
+      (ρ.mutationBoundaryIso b hOpp c).hom ≫
         (targetModel(targetRays, targetParams)).2.boundaryι := by
   let B := targetModel(targetRays, targetParams)
   let : Nonempty Φ.cones := hΦ₀
   let : Nonempty (Ψ).cones := hΨ
-  let a := (ρ.mutationBoundaryIso b hOpp c hΦ).hom
+  let a := (ρ.mutationBoundaryIso b hOpp c).hom
   have hA : (A).2.boundaryι ≫ f = (j₀) := by
     apply (I₀).blowup_hom_ext
     · simp only [Category.assoc, hf, WithBoundary.boundaryι_toBase,
         Ray.mutationSourceBoundaryι_blowupToBase]
     · rw [Category.assoc, hf, WithBoundary.boundaryι_toBase, Ray.mutationSourceCenterIdeal_eq,
         ← Ray.map_internalCenter_subschemeι, comap_map_of_isClosedImmersion_comp]
-      exact (ρ.internalCenter (h₀ := hΦ₀) K b c).property
+      exact (ρ.internalCenter K b c).property
   let j := (D₁).subschemeι
   have hB : ((A).2.boundaryι ≫ g) ≫ (B).2.toTower.toBase = a ≫ j := by
     rw [Category.assoc, hg, ← Category.assoc (A).2.boundaryι f, hA,
@@ -177,7 +177,7 @@ theorem boundaryι_comp_of_ordered_mutation {m : ℕ}
   simp only [B, internalBlowupTower_eq_alongBoundary]
   intro p hproj
   exact eq_comp_boundaryι_of_comp_toBase_eq j _ a (fun l ↦
-    ((targetRays l).internalCenter (h₀ := hΨ) K b (targetParams l)).property.comap a) p hproj
+    ((targetRays l).internalCenter K b (targetParams l)).property.comap a) p hproj
 
 variable (rays : Fin n → Φ.Ray) (params : Fin n → Kˣ)
 
@@ -188,11 +188,11 @@ modification. In particular it can be used as a dominant refinement in the
 fixed-center X-evaluation comparison. -/
 theorem Ray.isModification_toBase_alongMutationSourceBoundary [PerfectField K] (hΦ : Φ.IsRegular) :
     IsModification (alongBoundary (j₀)
-      (fun j ↦ Ray.internalCenter (h₀ := hΦ₀) K b (rays j) (params j))).2.toTower.toBase := by
+      (fun j ↦ Ray.internalCenter K b (rays j) (params j))).2.toTower.toBase := by
   let : Nonempty Φ.cones := hΦ₀
   have hdim := (Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)
   have : SmoothOfRelativeDimension 2 (Φ.finiteFanSchemeToSpec K) :=
-    hdim ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ
+    hdim ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K
   let pt := ρ.binomialCenter K hdim (b.detDualEquiv_self v) (ρ.surjective_detCharacter b) c
   let x := pt (IsLocalRing.closedPoint K)
   have hx : IsClosed ({x} : Set (Φ.finiteFanScheme K)) :=

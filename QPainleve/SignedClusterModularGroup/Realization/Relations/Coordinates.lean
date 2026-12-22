@@ -55,12 +55,12 @@ local instance instNonemptyCoordinateRelationCones : Nonempty Q.fan.cones :=
   Q.complete.nonempty_cones
 local instance instNeZeroCoordinateRelationLength : NeZero Q.length := Q.neZero
 local instance instPrestableCoordinateRelationBoundary :
-    PrestableFamily ((Q.fan.toricBoundaryIdeal k₀ Q.complete.nonempty_cones).subscheme ↘ S) :=
+    PrestableFamily ((Q.fan.boundaryIdealSheaf k₀).subscheme ↘ S) :=
   Q.prestable
 
 local notation "raysFromOrigin" =>
-  Q.fan.rayEquivOfNodalCycleNumbering k₀ Q.regular (Q.cycle.rotate Q.origin)
-local notation "rayAt" => Q.fan.rayFinEquivOfNodalCycleNumbering k₀ Q.regular Q.cycle Q.origin
+  Q.fan.rayEquivOfNodalCycleNumbering k₀ (Q.cycle.rotate Q.origin)
+local notation "rayAt" => Q.fan.rayFinEquivOfNodalCycleNumbering k₀ Q.cycle Q.origin
 local notation "fiber[" M "," c "]" =>
   ContractedToricFiber b Q.rays Q.regular Q.cycle Q.origin Q.inclusion χ[c] M
 

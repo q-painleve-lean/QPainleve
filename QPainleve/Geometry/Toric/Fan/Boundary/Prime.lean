@@ -12,8 +12,10 @@ import Mathlib.AlgebraicGeometry.FunctionField
 import Mathlib.AlgebraicGeometry.Noetherian
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Basic
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.GenericPoint
-import QPainleve.AlgebraicGeometry.Morphisms.Modification.IsoLocus
 import QPainleve.Geometry.Toric.Fan.Boundary.Component
+import TauCeti.AlgebraicGeometry.Morphisms.Dominant
+import TauCeti.AlgebraicGeometry.Morphisms.Modification.IsoLocus
+import TauCeti.AlgebraicGeometry.Scheme.Normal
 
 /-!
 # Ray primes of ordered toric blowups
@@ -43,34 +45,35 @@ variable (k : Type u) [Field k] {N : Type u} {V : Type*}
 local notation "P" => internalBlowupTower k b s c
 local notation "j" => WithBoundary.boundaryι (Sigma.snd P)
 local notation "π" => toBase (WithBoundary.toTower (Sigma.snd P))
-local notation "d" ρ:arg => Φ.rayDivisorIdeal k hΦ ρ
-local notation "e" ρ:arg => Ray.boundaryComponentι k ρ hΦ ≫ j
+local notation "d" ρ:arg => Φ.rayIdealSheaf k ρ
+local notation "e" ρ:arg => Ray.rayDivisorToBoundary k ρ ≫ j
 
+include hΦ in
 private theorem rayBoundaryIdeal_genericPoint (ρ : Φ.Ray) :
-    (d ρ).subschemeι (genericPoint (d ρ).subscheme) = Φ.rayBoundaryChartPoint (R := k) hΦ ρ := by
+    (d ρ).subschemeι (genericPoint (d ρ).subscheme) = Φ.rayGenericPoint k ρ := by
   symm
-  apply (Φ.isEffectiveCartier_rayDivisorIdeal k hΦ ρ).mem_support_iff_eq_subschemeι_genericPoint
-    (Φ.rayBoundaryChartPoint (R := k) hΦ ρ).property |>.mp
-  rw [← SetLike.mem_coe, coe_support_rayDivisorIdeal k]
+  apply (Φ.isEffectiveCartier_rayIdealSheaf k hΦ ρ).mem_support_iff_eq_subschemeι_genericPoint
+    (Φ.rayGenericPoint k ρ).property |>.mp
+  rw [← SetLike.mem_coe, coe_support_rayIdealSheaf k]
   exact subset_closure (Set.mem_singleton _)
 
-variable [Nonempty Φ.cones]
-
+include hΦ in
 private theorem toBase_rayComponent_genericPoint (ρ : Φ.Ray) :
-    π ((e ρ) (genericPoint (d ρ).subscheme)) = Φ.rayBoundaryChartPoint (R := k) hΦ ρ := by
+    π ((e ρ) (genericPoint (d ρ).subscheme)) = Φ.rayGenericPoint k ρ := by
   rw [← Scheme.Hom.comp_apply, Category.assoc, WithBoundary.boundaryι_toBase,
-    Ray.boundaryComponentι_subschemeι k, rayBoundaryIdeal_genericPoint k]
+    Ray.rayDivisorToBoundary_subschemeι k, rayBoundaryIdeal_genericPoint k hΦ]
 
 variable [PerfectField k]
 
 private def internalBlowupRayPoint (ρ : Φ.Ray) : CodimensionOnePoint (P).1 := by
+  have : Nonempty Φ.cones := ⟨ρ.toCone⟩
   have := isIntegral_internalBlowupTower k b s c hΦ
   have := isModification_internalBlowupTower_toBase k b s c hΦ
   let x := (e ρ) (genericPoint (d ρ).subscheme)
-  have hπ : π x = (Φ.rayBoundaryChartPoint (R := k) hΦ ρ).val :=
+  have hπ : π x = (Φ.rayGenericPoint k ρ).val :=
     toBase_rayComponent_genericPoint k hΦ b s c ρ
-  have hx : Order.coheight (π x) = 1 := hπ.symm ▸ (Φ.rayBoundaryChartPoint (R := k) hΦ ρ).property
-  exact ⟨x, ((π).coheight_eq_of_apply_mem_isoLocus
+  have hx : Order.coheight (π x) = 1 := hπ.symm ▸ (Φ.rayGenericPoint k ρ).property
+  exact ⟨x, ((π).coheight_apply_of_mem_isoLocus
     ((π).mem_isoLocus_of_coheight_eq_one hx)).symm.trans hx⟩
 
 private theorem range_rayComponent_internalBlowupRayPoint (ρ : Φ.Ray) :
@@ -82,7 +85,7 @@ private theorem range_rayComponent_internalBlowupRayPoint (ρ : Φ.Ray) :
 private theorem support_internalBlowup_boundary : ((j).ker.support : Set (P).1) =
     ⋃ ρ : Φ.Ray, closure {(internalBlowupRayPoint k hΦ b s c ρ : (P).1)} := by
   rw [(j).support_ker, (j).isClosedEmbedding.isClosed_range.closure_eq, ← Set.image_univ (f := j),
-    ← iUnion_range_boundaryComponentι k hΦ, Set.image_iUnion]
+    ← iUnion_range_rayDivisorToBoundary k, Set.image_iUnion]
   refine Set.iUnion_congr fun ρ ↦ ?_
   rw [← Set.range_comp, ← TopCat.coe_comp, ← Scheme.Hom.comp_base]
   exact range_rayComponent_internalBlowupRayPoint k hΦ b s c ρ
@@ -96,7 +99,7 @@ def internalBlowupBoundaryPrimeEquiv : Φ.Ray ≃ (j).ker.boundaryPrimes := by
   · rw [hr]
     exact Set.mem_range_self ρ
   · intro ρ τ h
-    apply Φ.rayBoundaryChartPoint_injective (R := k) hΦ
+    apply Fan.rayGenericPoint_injective k
     apply Subtype.ext
     exact (toBase_rayComponent_genericPoint k hΦ b s c ρ).symm.trans
       ((congrArg (fun x : (j).ker.boundaryPrimes ↦ π x.val) h).trans
@@ -119,7 +122,7 @@ theorem coe_support_ker_boundaryι_eq_iUnion_closure :
 /-- The strict boundary prime indexed by a ray projects to the original toric ray prime. -/
 @[simp]
 theorem toBase_internalBlowupBoundaryPrimeEquiv (ρ : Φ.Ray) :
-    π (internalBlowupBoundaryPrimeEquiv k hΦ b s c ρ).val = Φ.rayBoundaryChartPoint (R := k) hΦ ρ :=
+    π (internalBlowupBoundaryPrimeEquiv k hΦ b s c ρ).val = Φ.rayGenericPoint k ρ :=
   toBase_rayComponent_genericPoint k hΦ b s c ρ
 
 section Iso

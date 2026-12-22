@@ -265,7 +265,7 @@ theorem affineBlowupExceptionalIdeal_comap_elementaryTransformNodeChart
     (affineBlowupExceptionalIdeal I).comap (elementaryTransformNodeChart t ht i) =
       ofIdealTop ((Ideal.span {coord t i}).map (Scheme.ΓSpecIso (.of N)).inv.hom) := by
   rw [elementaryTransformNodeChart, comap_comp,
-    affineBlowupExceptionalIdeal_comap_chartOfSpanPair, comap_ofIdealTop_map_ΓSpecIso_inv,
+    affineBlowupExceptionalIdeal_comap_chartOfSpanPair, comap_ofIdealSpec,
     Ideal.map_span, Set.image_singleton]
   -- The image of the generator is computed in the coordinate ring.
   change ofIdealTop ((Ideal.span {e(i) xB}).map _) = _
@@ -278,7 +278,7 @@ theorem affineBlowupExceptionalIdeal_comap_elementaryTransformOuterChart
     (affineBlowupExceptionalIdeal I).comap (elementaryTransformOuterChart t ht) =
       ofIdealTop ((Ideal.span {C t}).map (Scheme.ΓSpecIso (.of R[X])).inv.hom) := by
   rw [elementaryTransformOuterChart, comap_comp,
-    affineBlowupExceptionalIdeal_comap_chartOfSpanPair, comap_ofIdealTop_map_ΓSpecIso_inv,
+    affineBlowupExceptionalIdeal_comap_chartOfSpanPair, comap_ofIdealSpec,
     Ideal.map_span, Set.image_singleton]
   -- The image of the generator is computed in the coordinate ring.
   change ofIdealTop ((Ideal.span {e' (AdjoinRoot.of g (C t))}).map _) = _

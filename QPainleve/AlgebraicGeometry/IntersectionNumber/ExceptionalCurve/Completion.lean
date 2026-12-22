@@ -5,10 +5,12 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.IntersectionNumber.ExceptionalCurve.Cohomology
 public import Mathlib.RingTheory.AdicCompletion.Algebra
 public import TauCeti.AlgebraicGeometry.IdealSheaf.OfIdealTop
+public import TauCeti.AlgebraicGeometry.IntersectionNumber.ExceptionalCurve.Basic
+public import TauCeti.AlgebraicGeometry.Morphisms.IsoLocus
 import QPainleve.RingTheory.AdicCompletion.Lifting
+import TauCeti.AlgebraicGeometry.IntersectionNumber.ExceptionalCurve.LocalContraction
 import TauCeti.RingTheory.Length
 
 /-!
@@ -38,16 +40,8 @@ variable {R : Type u} [CommRing R] [IsLocalRing R]
 local notation "𝔪" => maximalIdeal R
 local notation "𝔐" => ofIdealTop (Ideal.map
   (CommRingCat.Hom.hom (Iso.inv (Scheme.ΓSpecIso (CommRingCat.of R)))) (maximalIdeal R))
-local notation "powLE" => pow_le_pow_right_of_le_one' (a := E)
+local notation "powLE" => pow_le_pow_right_of_le_one (a := E)
   (le_of_le_of_eq le_top (Eq.symm (one_eq_top (X := X))))
-
-private theorem pow_le_ker_appTop_thickening (f : X ⟶ Spec (.of R))
-    (hI : (𝔐).comap f ≤ E) (n : ℕ) :
-    𝔪 ^ n ≤ RingHom.ker ((Scheme.ΓSpecIso (.of R)).inv ≫
-      ((E ^ n).subschemeι ≫ f).appTop).hom := by
-  rw [CommRingCat.hom_comp, ← RingHom.comap_ker, ← Ideal.map_le_iff_le_comap,
-    ← ofIdealTop_le_ker_iff, Ideal.map_pow, ofIdealTop_pow]
-  exact pow_le_map_pow hI n
 
 variable [IsNoetherianRing R]
 
@@ -63,41 +57,27 @@ theorem exists_completion_lift_of_fiber_thickenings (hE : E.IsExceptionalCurveOf
     ∃ x : AdicCompletion 𝔪 R, ∀ (n : ℕ) (r : R),
       AdicCompletion.evalₐ 𝔪 (n + 1) x = Ideal.Quotient.mk _ r →
         ((E ^ (n + 1)).subschemeι ≫ f).appTop ((Scheme.ΓSpecIso (.of R)).inv r) = s n := by
-  let j (n : ℕ) := (E ^ (n + 1)).subschemeι ≫ f
-  let a (n : ℕ) := ((Scheme.ΓSpecIso (.of R)).inv ≫ (j n).appTop).hom
-  let q (n : ℕ) := Ideal.Quotient.lift (𝔪 ^ (n + 1)) (a n)
-    (pow_le_ker_appTop_thickening f hI.le (n + 1))
-  let i (n : ℕ) := inclusion (powLE (Nat.le_succ (n + 1)))
-  let t (n : ℕ) := (i n).appTop.hom
-  have hq (n : ℕ) : Function.Surjective (q n) := by
-    let g := subschemeMap (E ^ (n + 1)) (𝔐 ^ (n + 1)) f (pow_le_map_pow hI.le (n + 1))
-    have hg : Function.Surjective g.appTop :=
-      hE.surjective_appTop_subschemeMap_pow_of_contraction f hI hU
-        (isAffineOpen_top _) le_top n
-    have hsurj := IsClosedImmersion.isAffine_surjective_of_isAffine (𝔐 ^ (n + 1)).subschemeι
-    have hj : Function.Surjective (j n).appTop := by
-      dsimp only [j]
-      rw [← subschemeMap_subschemeι _ _ f (pow_le_map_pow hI.le (n + 1)), Scheme.Hom.comp_appTop]
-      exact hg.comp hsurj.2
-    intro y
-    have hΓ := (ConcreteCategory.bijective_of_isIso (Scheme.ΓSpecIso (.of R)).inv).2
-    obtain ⟨r, hr⟩ := hj.comp hΓ y
-    exact ⟨Ideal.Quotient.mk _ r, hr⟩
+  have : IsIso f.appTop := ‹IsIso (f.app ⊤)›
+  let q (n : ℕ) := (hE.quotientMaximalIdealPowRingEquiv f hI hU (n + 1)).toRingHom
+  let t (n : ℕ) := (inclusion (powLE (Nat.le_succ (n + 1)))).appTop.hom
+  have hq (n : ℕ) : Function.Surjective (q n) := RingEquiv.surjective _
+  have hmk (n : ℕ) (r : R) : q n (Ideal.Quotient.mk _ r) =
+      ((E ^ (n + 1)).subschemeι ≫ f).appTop ((Scheme.ΓSpecIso (.of R)).inv r) := by
+    rw [Scheme.Hom.comp_appTop]
+    exact hE.quotientMaximalIdealPowRingEquiv_mk f hI hU (n + 1) r
   have ht (n : ℕ) : (t n).comp (q (n + 1)) = (q n).comp
       (Ideal.Quotient.factor (Ideal.pow_le_pow_right (Nat.le_succ (n + 1)))) := by
     apply Ideal.Quotient.ringHom_ext
     refine RingHom.ext fun r ↦ ?_
-    have hj : i n ≫ j (n + 1) = j n := by simp [i, j, ← Category.assoc]
-    have hj' := congrArg Scheme.Hom.appTop hj
-    rw [Scheme.Hom.comp_appTop] at hj'
-    simp only [q, RingHom.comp_apply, Ideal.Quotient.factor_mk]
-    exact ConcreteCategory.congr_hom hj' ((Scheme.ΓSpecIso (.of R)).inv r)
+    have hj := congrArg Scheme.Hom.appTop
+      (inclusion_subschemeι_assoc (powLE (Nat.le_succ (n + 1))) f)
+    rw [Scheme.Hom.comp_appTop] at hj
+    simp only [RingHom.comp_apply, Ideal.Quotient.factor_mk, hmk]
+    exact ConcreteCategory.congr_hom hj ((Scheme.ΓSpecIso (.of R)).inv r)
   let (n : ℕ) : IsArtinian R (R ⧸ 𝔪 ^ (n + 1)) :=
     (isFiniteLength_iff_isNoetherian_isArtinian.mp
       (TauCeti.isFiniteLength_quotient_maximalIdeal_pow (n + 1))).2
   obtain ⟨x, hx⟩ := AdicCompletion.exists_evalₐ_eq_of_compatible_quotients 𝔪 q t hq ht s hs
-  refine ⟨x, fun n r hr ↦ ?_⟩
-  exact ((congrArg (q n) hr).symm.trans (hx n) :
-    q n (Ideal.Quotient.mk _ r) = s n)
+  exact ⟨x, fun n r hr ↦ (hmk n r).symm.trans ((congrArg (q n) hr).symm.trans (hx n))⟩
 
 end AlgebraicGeometry.Scheme.IdealSheafData.IsExceptionalCurveOfFirstKind

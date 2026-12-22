@@ -53,7 +53,7 @@ a commuting square on their specified boundary restrictions. -/
 theorem commSq_boundaryTranslation_of_isLift
     {X Y U V : Scheme} {iU : U ⟶ X} {iV : V ⟶ Y} [Mono iV]
     {p : (M c).1 ⟶ X} {q : (M d).1 ⟶ Y}
-    {f : (Φ.toricBoundaryIdeal k h₀).subscheme ⟶ U} {g : (Φ.toricBoundaryIdeal k h₀).subscheme ⟶ V}
+    {f : (Φ.boundaryIdealSheaf k).subscheme ⟶ U} {g : (Φ.boundaryIdealSheaf k).subscheme ⟶ V}
     {e : X ⟶ Y} {eB : U ⟶ V}
     (hf : f ≫ iU = ι c ≫ p) (hg : g ≫ iV = ι d ≫ q)
     (heB : eB ≫ iV = iU ≫ e)
@@ -73,16 +73,16 @@ variable {X Y : Scheme} [X.Over (Spec (.of k))] [Y.Over (Spec (.of k))]
   {p : (internalBlowupTower k b s (fun j : Fin r ↦ c (ofAdd (Pi.single j 1)))).1 ⟶ X}
   {q : (internalBlowupTower k b s (fun j : Fin r ↦ d (ofAdd (Pi.single j 1)))).1 ⟶ Y}
 
-variable [PrestableFamily ((Φ.toricBoundaryIdeal k h₀).subscheme ↘ Spec (.of k))]
+variable [PrestableFamily ((Φ.boundaryIdealSheaf k).subscheme ↘ Spec (.of k))]
   [PrestableFamily (D.subscheme ↘ Spec (.of k))] [PrestableFamily (E.subscheme ↘ Spec (.of k))]
   {n m : ℕ} [NeZero n] [NeZero m] {α β γ : Type*}
   {a₀ : α → (D.subscheme ↘ Spec (.of k)).smoothLocus}
   {a₁ : β → (E.subscheme ↘ Spec (.of k)).smoothLocus}
-  {aT : γ → ((Φ.toricBoundaryIdeal k h₀).subscheme ↘ Spec (.of k)).smoothLocus}
+  {aT : γ → ((Φ.boundaryIdealSheaf k).subscheme ↘ Spec (.of k)).smoothLocus}
   (A : NodalCycleNumbering a₀ n) (B : NodalCycleNumbering a₁ n) (T : NodalCycleNumbering aT m)
 
-variable {f : (Φ.toricBoundaryIdeal k h₀).subscheme ⟶ D.subscheme}
-  {g : (Φ.toricBoundaryIdeal k h₀).subscheme ⟶ E.subscheme}
+variable {f : (Φ.boundaryIdealSheaf k).subscheme ⟶ D.subscheme}
+  {g : (Φ.boundaryIdealSheaf k).subscheme ⟶ E.subscheme}
   [f.IsOver (Spec (.of k))] [g.IsOver (Spec (.of k))]
   (hf : f ≫ D.subschemeι =
     (internalBlowupTower k b s (fun j : Fin r ↦ c (ofAdd (Pi.single j 1)))).2.boundaryι ≫ p)

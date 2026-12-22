@@ -6,8 +6,9 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Differentials.Canonical
-public import QPainleve.Geometry.Toric.Fan.Boundary.Node
+public import QPainleve.Geometry.Toric.BaseChange.Boundary.Node.Basic
 
+import TauCeti.Geometry.Toric.Algebraic.BaseChange.FieldFibres
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Canonical
 import QPainleve.Geometry.Toric.BaseChange.Boundary.Subdivision
 import QPainleve.Geometry.Toric.Fan.CommonRefinement
@@ -42,16 +43,16 @@ variable (F : Type u) [Field F] [PerfectField F] {N V : Type u}
 local notation "S" => Spec (CommRingCat.of F)
 local notation "X[" Φ "]" => Fan.finiteFanScheme F Φ
 local notation "s[" Φ "]" => (X[Φ] ↘ S)
-local notation "D[" Φ "," h "]" => Fan.toricBoundaryIdeal F Φ (Fan.IsComplete.nonempty_cones h)
-local notation "K[" X "]" => LineBundleClass.mk (canonicalBundle F X 2)
+local notation "D[" Φ "]" => Fan.boundaryIdealSheaf Φ F
+local notation "K[" X "]" => LineBundleClass.mk (Scheme.canonicalBundle F X 2)
 
 /-- The reduced toric boundary is anticanonical before a regular subdivision
 of a complete rank-two fan exactly when it is anticanonical after it. -/
 theorem IsSubdivision.canonicalClass_boundaryIdeal_iff (H : Ψ.IsSubdivision Φ)
     (hΦ : Φ.IsRegular) (hΨ : Ψ.IsRegular) (hc : Φ.IsComplete)
     (hN : finrank ℤ N = 2)
-    (hD : (D[Φ,hc]).IsEffectiveCartier)
-    (hE : (D[Ψ,H.isComplete_iff.mpr hc]).IsEffectiveCartier)
+    (hD : (D[Φ]).IsEffectiveCartier)
+    (hE : (D[Ψ]).IsEffectiveCartier)
     [SmoothOfRelativeDimension 2 s[Φ]] [SmoothOfRelativeDimension 2 s[Ψ]] :
     LineBundleClass.mk hE.toInvertibleSheaf = K[X[Ψ]] ↔
       LineBundleClass.mk hD.toInvertibleSheaf = K[X[Φ]] := by
@@ -59,13 +60,12 @@ theorem IsSubdivision.canonicalClass_boundaryIdeal_iff (H : Ψ.IsSubdivision Φ)
   let : Smooth s[Φ] := SmoothOfRelativeDimension.smooth 2 _
   let : IsNoetherian X[Φ] := isNoetherian_of_finiteType s[Φ]
   obtain ⟨_, _, T, e, hT, he, -⟩ :=
-    H.exists_toric_subdivision_blowup_tower F hΦ hΨ hc.nonempty_cones hN
-  have hB := H.radical_comap_toricBoundaryIdeal_of_iso F
-    (H.isComplete_iff.mpr hc).nonempty_cones hc.nonempty_cones T.toBase e he
+    H.exists_toric_subdivision_blowup_tower F hΦ hΨ hN
+  have hB := H.radical_comap_boundaryIdealSheaf_of_iso F T.toBase e he
   have ht : e.hom ≫ T.toBase ≫ s[Φ] = s[Ψ] := by
     rw [← Category.assoc, he, finiteFanScheme_over F, finiteFanScheme_over F,
       FanHom.finiteFanSchemeHom_comp_finiteFanSchemeToSpec F]
-  have hNodal : AtWorstNodalOfRelativeDimensionOne ((D[Φ,hc]).subschemeι ≫ s[Φ]) := by
+  have hNodal : AtWorstNodalOfRelativeDimensionOne ((D[Φ]).subschemeι ≫ s[Φ]) := by
     rw [finiteFanScheme_over F]
     exact Φ.atWorstNodalOfRelativeDimensionOne_toricBoundary F hΦ hc hN
   have hT' := (Φ.finiteFanScheme_over F).symm ▸ hT
@@ -74,7 +74,7 @@ theorem IsSubdivision.canonicalClass_boundaryIdeal_iff (H : Ψ.IsSubdivision Φ)
 /-- The Cartier ideal of the reduced boundary on a complete regular toric
 surface represents its canonical class. -/
 theorem canonicalClass_boundaryIdeal (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
-    (b : Basis (Fin 2) ℤ N) (hD : (D[Φ,hc]).IsEffectiveCartier)
+    (b : Basis (Fin 2) ℤ N) (hD : (D[Φ]).IsEffectiveCartier)
     [SmoothOfRelativeDimension 2 s[Φ]] :
     LineBundleClass.mk hD.toInvertibleSheaf = K[X[Φ]] := by
   let P := projectiveSpace b Φ.lattice
@@ -88,12 +88,12 @@ theorem canonicalClass_boundaryIdeal (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
   let := co.nonempty_cones
   let : SmoothOfRelativeDimension 2 s[P] := by
     rw [finiteFanScheme_over F]
-    exact rankTwo ▸ P.smoothOfRelativeDimension_finiteFanSchemeToSpec F hp
+    exact rankTwo ▸ hp.smoothOfRelativeDimension_finiteFanSchemeToSpec F
   let : SmoothOfRelativeDimension 2 s[Ω] := by
     rw [finiteFanScheme_over F]
-    exact rankTwo ▸ Ω.smoothOfRelativeDimension_finiteFanSchemeToSpec F hΩ
-  let hP := P.isEffectiveCartier_boundaryIdeal F hp cp rankTwo
-  let hO := Ω.isEffectiveCartier_boundaryIdeal F hΩ co rankTwo
+    exact rankTwo ▸ hΩ.smoothOfRelativeDimension_finiteFanSchemeToSpec F
+  let hP := P.isEffectiveCartier_boundaryIdealSheaf F hp
+  let hO := Ω.isEffectiveCartier_boundaryIdealSheaf F hΩ
   exact (H.canonicalClass_boundaryIdeal_iff F hΦ hΩ hc rankTwo hD hO).mp
     ((J.canonicalClass_boundaryIdeal_iff F hp hΩ cp rankTwo hP hO).mpr
       (mk_toInvertibleSheaf_boundaryIdeal_projectivePlane F b Φ.lattice hP))

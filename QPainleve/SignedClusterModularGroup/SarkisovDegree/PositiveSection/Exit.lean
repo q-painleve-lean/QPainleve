@@ -59,7 +59,7 @@ local notation "q" =>
   Fan.characterRuling K A.fan (LinearMap.toAddMonoidHom (b.coord 1))
     (Fan.nonneg_or_nonpos_hirzebruch_ruling_character b 0 r hr)
 local notation "C" => A.fan.hirzebruchPicardBasis K b 0 A.isRegular r hr
-local notation "Jsec" => A.fan.rayDivisorIdeal K A.isRegular (r 2)
+local notation "Jsec" => A.fan.rayIdealSheaf K (r 2)
 
 /-- A prepared quadric has a decreasing block for the original plane map
 when the retained first centers have distinct invariant ruling values and
@@ -77,7 +77,7 @@ theorem exists_sarkisov_step_of_prepared_quadric_ruling_values
     (hvalue : ∀ a, q (hT.baseCenter (index a)) = p[fiber a] pt) (m : ℕ) :
     let : Nonempty A.fan.cones := A.isComplete.nonempty_cones
     let : SmoothOfRelativeDimension 2 fA :=
-      rankTwo ▸ A.fan.smoothOfRelativeDimension_finiteFanSchemeToSpec K A.isRegular
+      rankTwo ▸ A.isRegular.smoothOfRelativeDimension_finiteFanSchemeToSpec K
     let : IsNoetherian (A.fan.finiteFanScheme K) := by
       let : Smooth fA := SmoothOfRelativeDimension.smooth 2 fA
       exact isNoetherian_of_finiteType fA
@@ -126,7 +126,7 @@ theorem exists_sarkisov_step_of_prepared_quadric_ruling_values
       apply hoff a
       exact (hT.mem_strictTransformCenterIndices _ _).mpr
         ((hT.strictTransformCoefficients_ne_zero_iff_of_first fA
-          (A.fan.isEffectiveCartier_rayDivisorIdeal K A.isRegular (r 2)) (hfirst a)).mpr hmem)
+          (A.fan.isEffectiveCartier_rayIdealSheaf K A.isRegular (r 2)) (hfirst a)).mpr hmem)
     have h := (A.fan.hirzebruch_ruling_eq_coordinatePoint_and_notMem_section_iff K
       b 0 A.isRegular A.isComplete r hr (fiber a) 0 (hT.isClosed_baseCenter (index a))).mp
       ⟨hvalue a, hnot⟩

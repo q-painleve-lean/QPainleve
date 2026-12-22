@@ -47,7 +47,7 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V] {i : N �
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "X[" coeff "," Φ "]" => Fan.finiteFanScheme coeff Φ
 local notation "f[" Φ "]" => (X[k₀,Φ] ↘ S)
-local notation "B[" Φ "," hc "]" => Fan.toricBoundaryIdeal k₀ Φ (Fan.IsComplete.nonempty_cones hc)
+local notation "B[" Φ "]" => Fan.boundaryIdealSheaf Φ k₀
 local notation "R[" p "]" => ramificationIdealSheaf k₀ p
 local notation "π[" s "]" => FanHom.finiteFanSchemeHom k₀ (Fan.IsSubdivision.toFanHom s)
 local notation "P" => Proj (homogeneousSubmodule k₀ (Fin 3 → k₀))
@@ -142,7 +142,7 @@ theorem exists_sarkisov_path_of_quadric_corner_and_smooth_centers
     let : Nonempty Φ.cones := hc.nonempty_cones
     let : SmoothOfRelativeDimension 2 f[Φ] := by
       rw [Φ.finiteFanScheme_over k₀, ← dim(b)]
-      exact Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΦ
+      exact hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
     let : Y.Over S := ⟨T.toBase ≫ f[Φ]⟩
     let : SmoothOfRelativeDimension 2 (Y ↘ S) := hT.smoothOfRelativeDimension f[Φ]
     let : IsIntegral Y := hT.isIntegral f[Φ]
@@ -161,8 +161,8 @@ theorem exists_sarkisov_path_of_quadric_corner_and_smooth_centers
       g' ≫ (P ↘ S) = U.toBase ≫ f[B.fan] ∧ Scheme.BirationalOver g' (𝟙 P) ∧
       let : SmoothOfRelativeDimension 2 f[B.fan] := by
         rw [B.fan.finiteFanScheme_over k₀, ← dim(b)]
-        exact B.fan.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ B.isRegular
-      B[B.fan,B.isComplete].comap U.toBase = D.comap e.inv * hU.ramificationIdealSheafToBase k₀ ∧
+        exact B.isRegular.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
+      B[B.fan].comap U.toBase = D.comap e.inv * hU.ramificationIdealSheafToBase k₀ ∧
       let y := (U.picardMarking hU f[B.fan]).symm (Additive.ofMul (pullback g' H))
       let C' := C[b',0,B.isRegular,r',hr']
       let β' := C'.repr y.1 1
@@ -202,10 +202,10 @@ theorem exists_sarkisov_path_of_quadric_corner_and_smooth_centers
   let : Nonempty Θ.cones := hcΘ.nonempty_cones
   let : SmoothOfRelativeDimension 2 f[Ψ] := by
     rw [Ψ.finiteFanScheme_over k₀, ← dim(d)]
-    exact Ψ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΨ
+    exact hΨ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
   let : SmoothOfRelativeDimension 2 f[Θ] := by
     rw [Θ.finiteFanScheme_over k₀, ← dim(d)]
-    exact Θ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀ hΘ
+    exact hΘ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
   let : IsIntegral Z := hU.isIntegral f[Ψ]
   let : IsModification U.toBase := hU.isModification_of_smoothOfRelativeDimension_two f[Ψ]
   obtain ⟨b', hr₂, _, U₀, u₀, W, U', hU', k₁, hμ, hτ, hg', hbir', ha', hβ', horders, hpos,
@@ -221,8 +221,8 @@ theorem exists_sarkisov_path_of_quadric_corner_and_smooth_centers
   let : IsModification U'.toBase := hU'.isModification_of_smoothOfRelativeDimension_two f[Θ]
   let : IsDominant (p ≫ (τ.toFanHom.finiteFanSchemeHom k₀)) :=
     hp'.symm ▸ inferInstanceAs (IsDominant p')
-  have hpDom : IsDominant p := IsModification.isDominant_of_comp p
-    (τ.toFanHom.finiteFanSchemeHom k₀)
+  have hpDom : IsDominant p := IsModification.isDominant_of_isDominant_comp
+    (τ.toFanHom.finiteFanSchemeHom k₀) p
   let L : LogarithmicProjection k₀ i D :=
     ⟨Ψ, hΨ, hcΨ, e.hom ≫ U.toBase, hLOver, inferInstance, hLpole⟩
   let M : LogarithmicProjection k₀ i D := ⟨Θ, hΘ, hcΘ, p, hMOver, hpDom, hMpole⟩
@@ -232,7 +232,7 @@ theorem exists_sarkisov_path_of_quadric_corner_and_smooth_centers
   let : Nonempty F.cones := (s.isComplete_iff.mpr hc).nonempty_cones
   let : IsModification π[s] := s.isModification_finiteFanSchemeHom k₀ hΦ hF hc.nonempty_cones dim(b)
   let : IsDominant (q ≫ π[s]) := hq.symm ▸ hfDom
-  let : IsDominant q := IsModification.isDominant_of_comp q π[s]
+  let : IsDominant q := IsModification.isDominant_of_isDominant_comp π[s] q
   have hμ' : (q ≫ π[t]).toRationalMap.comp
       (Ψ.mutationPartialMap k₀ d (c' : k₀) ρ.primitiveGenerator_ne_zero
         ρ.hull_primitiveGenerator_mem hOpp).toRationalMap ≍ M.hom.toRationalMap := by

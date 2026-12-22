@@ -43,7 +43,7 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {D : X.IdealSheafData} [PrestableFamily (D.subscheme ↘ Spec (.of k₀))]
   {n : ℕ} [NeZero n]
 
-local notation "K" => LineBundleClass.mk (canonicalBundle k₀ X 2)
+local notation "K" => LineBundleClass.mk (Scheme.canonicalBundle k₀ X 2)
 /-- A numbered primitive nef square-zero anticanonical cycle on a smooth projective
 rational surface admits a toric seed on `Fin (12 - n)`. Its signed and
 unsigned opposite cluster modular groups identify with the signed boundary

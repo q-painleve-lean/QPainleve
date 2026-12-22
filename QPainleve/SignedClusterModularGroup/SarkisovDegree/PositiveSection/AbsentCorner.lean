@@ -17,7 +17,7 @@ import QPainleve.AlgebraicGeometry.Blowup.Tower.Centres.First
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.PoleIdeal
 import QPainleve.AlgebraicGeometry.Morphisms.Modification.Birational
-import QPainleve.Geometry.Toric.Fan.Boundary.Node
+import QPainleve.Geometry.Toric.BaseChange.Boundary.Node.Basic
 import QPainleve.Geometry.Toric.Fan.StarSubdivision.Picard.Resolution
 import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Modification
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
@@ -53,7 +53,7 @@ variable {K : Type} [Field K] [PerfectField K]
 local notation "S" => Spec (CommRingCat.of K)
 local notation "X[" Δ "]" => Fan.finiteFanScheme K Δ
 local notation "f[" Δ "]" => (X[Δ] ↘ S)
-local notation "B[" Δ "," h "]" => Fan.toricBoundaryIdeal K Δ (Fan.IsComplete.nonempty_cones h)
+local notation "B[" Δ "]" => Fan.boundaryIdealSheaf Δ K
 local notation "π[" s "]" => FanHom.finiteFanSchemeHom K (Fan.IsSubdivision.toFanHom s)
 local notation "I[" σ "]" => Scheme.Hom.ker (Fan.distinguishedSection (R := K) _ σ)
 local notation "P" => Proj (homogeneousSubmodule K (Fin 3 → K))
@@ -69,13 +69,13 @@ local notation "ruling[" b "," e "," r "," h "]" =>
     (Fan.nonneg_or_nonpos_hirzebruch_ruling_character b e r h)
 
 private theorem absent_corner_nodal_refinement
-    (b : Basis (Fin 2) ℤ N) (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
+    (b : Basis (Fin 2) ℤ N) (hΦ : Φ.IsRegular)
     [SmoothOfRelativeDimension 2 f[Φ]]
     (ρ τ : Φ.Ray) (hne : ρ ≠ τ) (σ : Φ.cones)
     (hρ : ρ.toCone ≤ σ) (hτ : τ.toCone ≤ σ)
     {Y : Scheme} {n : ℕ} {T : BlowupTower X[Φ] n Y} (hT : IsClosedPointTower X[Φ] T)
     (hp : (Φ.distinguishedSection (R := K) σ) pt ∉ Set.range hT.baseCenter)
-    {D : Y.IdealSheafData} (hpole : B[Φ,hc].comap T.toBase = D * hT.ramificationIdealSheafToBase K)
+    {D : Y.IdealSheafData} (hpole : B[Φ].comap T.toBase = D * hT.ramificationIdealSheafToBase K)
     {q : Y} (hq : IsClosed ({q} : Set Y))
     (hqp : T.toBase q = (Φ.distinguishedSection (R := K) σ) pt)
     (hI : (I[σ]).comap T.toBase = (Y.fromSpecResidueField q).ker) :
@@ -86,6 +86,7 @@ private theorem absent_corner_nodal_refinement
   have h := hT.isNodeOfReducedBoundary_of_notMem_range_baseCenter hp hqp hnode hpole
   exact .snoc .nil q hq hI (by simpa only [toBase_nil, Category.id_comp, comap_id] using h)
 
+omit [PerfectField K] in
 private theorem absent_corner_target_marking {Ψ : Fan i} [Nonempty Ψ.cones]
     {Y Z W : Scheme} (p : W ⟶ Y) (k : W ≅ Z) (g : Y ⟶ P)
     {n : ℕ} {T : BlowupTower X[Ψ] n Z} (hT : IsClosedPointTower X[Ψ] T)
@@ -108,15 +109,15 @@ private theorem absent_corner_pole_on_target
     (B : Fan.LogarithmicProjection K i D) {n : ℕ} {U : BlowupTower X[B.fan] n Z}
     (hU : IsClosedPointTower X[B.fan] U) (k : W ≅ Z) (hB : B.hom = k.hom ≫ U.toBase)
     [SmoothOfRelativeDimension 2 f[B.fan]] :
-    B[B.fan,B.isComplete].comap U.toBase = D.comap k.inv * hU.ramificationIdealSheafToBase K := by
+    B[B.fan].comap U.toBase = D.comap k.inv * hU.ramificationIdealSheafToBase K := by
   let : Z.Over S := ⟨U.toBase ≫ f[B.fan]⟩
   let : U.toBase.IsOver S := ⟨rfl⟩
   let : k.hom.IsOver S := ⟨(Category.assoc _ _ _).symm.trans (hB ▸ comp_over B.hom S)⟩
   let : SmoothOfRelativeDimension 2 (Z ↘ S) := hU.smoothOfRelativeDimension f[B.fan]
   let : Smooth (W ↘ S) := SmoothOfRelativeDimension.smooth 2 _
-  have hcomp : B[B.fan,B.isComplete].comap (k.hom ≫ U.toBase) =
+  have hcomp : B[B.fan].comap (k.hom ≫ U.toBase) =
       D * ramificationIdealSheaf K (k.hom ≫ U.toBase) :=
-    (congrArg B[B.fan,B.isComplete].comap hB.symm).trans
+    (congrArg B[B.fan].comap hB.symm).trans
       (B.comap_boundaryIdeal.trans (congrArg (D * ·) (ramificationIdealSheaf_congr K hB)))
   simpa only [IsIso.inv_eq_of_hom_inv_id k.hom_inv_id, hU.ramificationIdealSheafToBase_def K]
     using (comap_eq_mul_ramificationIdealSheaf_comp_iff_of_isIso K k.hom U.toBase 2).mp hcomp
@@ -144,7 +145,7 @@ theorem exists_sarkisov_path_of_absent_corner
     (hNode : AtWorstNodalOfRelativeDimensionOne (D.subschemeι ≫ T.toBase ≫ f[Φ])) :
     let : Nonempty Φ.cones := hc.nonempty_cones
     let : SmoothOfRelativeDimension 2 f[Φ] :=
-      rankTwo(b) ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ
+      rankTwo(b) ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K
     let : IsNoetherian X[Φ] := by
       let : Smooth f[Φ] := SmoothOfRelativeDimension.smooth 2 _
       exact isNoetherian_of_finiteType f[Φ]
@@ -156,7 +157,7 @@ theorem exists_sarkisov_path_of_absent_corner
     let D' := (D.comap R.toBase).radical
     let x := mark[T,hT,f[Φ],g]
     let C := Φ.hirzebruchPicardBasis K b e hΦ r hr
-    B[Φ,hc].comap T.toBase = D * hT.ramificationIdealSheafToBase K →
+    B[Φ].comap T.toBase = D * hT.ramificationIdealSheafToBase K →
     ∃ hR : IsNodalBoundaryTower D (T.toBase ≫ f[Φ]) (𝟙 Y) R,
       let : J.blowup.Over S := ⟨R.toBase ≫ T.toBase ≫ f[Φ]⟩
       let : SmoothOfRelativeDimension 2 (J.blowup ↘ S) :=
@@ -178,8 +179,8 @@ theorem exists_sarkisov_path_of_absent_corner
           Φ.IsTwoRayStarSubdivision F ∧ B.fan.IsTwoRayStarSubdivision F ∧
           ∀ j : Fin n, ∃ z : X[F],
             π[s] z = hT.baseCenter j ∧ π[t] z = hU.baseCenter (j.natAdd 1)) ∧
-        hU.strictTransformCenterIndices (B.fan.rayDivisorIdeal K B.isRegular (r' 0)) =
-          (hT.strictTransformCenterIndices (Φ.rayDivisorIdeal K hΦ (r 0))).map
+        hU.strictTransformCenterIndices (B.fan.rayIdealSheaf K (r' 0)) =
+          (hT.strictTransformCenterIndices (Φ.rayIdealSheaf K (r 0))).map
             (Fin.natAddEmb 1) ∧
         (let f := ruling[b,e,r,hr]
          let f' := ruling[d,e + 1,r',hr']
@@ -189,8 +190,8 @@ theorem exists_sarkisov_path_of_absent_corner
           (∀ l < j, hT.baseCenter l ≠ hT.baseCenter j) →
           ∀ l < j.natAdd 1, hU.baseCenter l ≠ hU.baseCenter (j.natAdd 1)) ∧
         let : SmoothOfRelativeDimension 2 f[B.fan] :=
-          rankTwo(b) ▸ B.fan.smoothOfRelativeDimension_finiteFanSchemeToSpec K B.isRegular
-        B[B.fan,B.isComplete].comap U.toBase =
+          rankTwo(b) ▸ B.isRegular.smoothOfRelativeDimension_finiteFanSchemeToSpec K
+        B[B.fan].comap U.toBase =
           D'.comap k.inv * hU.ramificationIdealSheafToBase K ∧
         let : IsNoetherian X[B.fan] := by
           let : Smooth f[B.fan] := SmoothOfRelativeDimension.smooth 2 _
@@ -220,7 +221,7 @@ theorem exists_sarkisov_path_of_absent_corner
   have hle (l : Fin 2) : (r l.castSucc.castSucc).toCone ≤ σ := by
     rw [(r l.castSucc.castSucc).toCone_le_iff σ, hσ, congrFun hr l.castSucc.castSucc]
     exact subset_hull ⟨l, by fin_cases l <;> rfl⟩
-  have hR := absent_corner_nodal_refinement b hΦ hc (r 0) (r 1)
+  have hR := absent_corner_nodal_refinement b hΦ (r 0) (r 1)
     (r.injective.ne (by decide)) σ (hle 0) (hle 1) hT hp hpole hq hqp hJ
   refine ⟨hR, ?_⟩
   -- The resolving surface has one added node blowup. Its two projections factor through
@@ -253,14 +254,14 @@ theorem exists_sarkisov_path_of_absent_corner
     rfl⟩
   let : IsModification π[s] := s.isModification_finiteFanSchemeHom K hΦ hF hcones rankTwo(b)
   let : IsModification (q' ≫ π[s]) := hq₀ ▸ inferInstance
-  let : IsModification q' := IsModification.of_comp_right q' π[s]
+  let : IsModification q' := IsModification.of_comp q' π[s]
   have hRLog := hR.comap_eq_radical_mul_ramificationIdealSheaf_of_iso hD hNode
     (Iso.refl J.blowup) R.toBase (Category.id_comp _)
   have hLog := comap_eq_mul_ramificationIdealSheaf_comp K R.toBase T.toBase 2
     ((hT.ramificationIdealSheafToBase_def K) ▸ hpole) hRLog
-  have hqLog : B[Φ,hc].comap (q' ≫ π[s]) = D' * ramificationIdealSheaf K (q' ≫ π[s]) := by
+  have hqLog : B[Φ].comap (q' ≫ π[s]) = D' * ramificationIdealSheaf K (q' ≫ π[s]) := by
     simpa only [hq₀, ramificationIdealSheaf_congr K hq₀] using
-      (congrArg (B[Φ,hc]).comap hq₀).trans hLog
+      (congrArg (B[Φ]).comap hq₀).trans hLog
   obtain ⟨A, B, path, hA, hAq, hB, hBq, hlen, hrat⟩ :=
     Fan.LogarithmicProjection.exists_sarkisovPath_of_twoRayStarSubdivisions
       rankTwo(b) hΦ hc hΨ hF s t hs ht q' hqLog
@@ -327,7 +328,7 @@ theorem exists_sarkisov_path_of_absent_positive_corner
     (hNode : AtWorstNodalOfRelativeDimensionOne (D.subschemeι ≫ T.toBase ≫ f[Φ])) :
     let : Nonempty Φ.cones := hc.nonempty_cones
     let : SmoothOfRelativeDimension 2 f[Φ] :=
-      rankTwo(b) ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ
+      rankTwo(b) ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K
     let : IsNoetherian X[Φ] := by
       let : Smooth f[Φ] := SmoothOfRelativeDimension.smooth 2 _
       exact isNoetherian_of_finiteType f[Φ]
@@ -339,7 +340,7 @@ theorem exists_sarkisov_path_of_absent_positive_corner
     let D' := (D.comap R.toBase).radical
     let x := mark[T,hT,f[Φ],g]
     let C := Φ.hirzebruchPicardBasis K b (e : ℤ) hΦ r hr
-    B[Φ,hc].comap T.toBase = D * hT.ramificationIdealSheafToBase K →
+    B[Φ].comap T.toBase = D * hT.ramificationIdealSheafToBase K →
     ∃ hR : IsNodalBoundaryTower D (T.toBase ≫ f[Φ]) (𝟙 Y) R,
       let : J.blowup.Over S := ⟨R.toBase ≫ T.toBase ≫ f[Φ]⟩
       let : SmoothOfRelativeDimension 2 (J.blowup ↘ S) :=
@@ -362,12 +363,12 @@ theorem exists_sarkisov_path_of_absent_positive_corner
           Φ.IsTwoRayStarSubdivision F ∧ B.fan.IsTwoRayStarSubdivision F ∧
           ∀ j : Fin n, ∃ z : X[F],
             π[s] z = hT.baseCenter j ∧ π[t] z = hU.baseCenter (j.natAdd 1)) ∧
-        hU.strictTransformCenterIndices (B.fan.rayDivisorIdeal K B.isRegular (r' 2)) =
-          (hT.strictTransformCenterIndices (Φ.rayDivisorIdeal K hΦ (r 2))).map
+        hU.strictTransformCenterIndices (B.fan.rayIdealSheaf K (r' 2)) =
+          (hT.strictTransformCenterIndices (Φ.rayIdealSheaf K (r 2))).map
             (Fin.natAddEmb 1) ∧
         let : SmoothOfRelativeDimension 2 f[B.fan] :=
-          rankTwo(b) ▸ B.fan.smoothOfRelativeDimension_finiteFanSchemeToSpec K B.isRegular
-        B[B.fan,B.isComplete].comap U.toBase =
+          rankTwo(b) ▸ B.isRegular.smoothOfRelativeDimension_finiteFanSchemeToSpec K
+        B[B.fan].comap U.toBase =
           D'.comap k.inv * hU.ramificationIdealSheafToBase K ∧
         let : IsNoetherian X[B.fan] := by
           let : Smooth f[B.fan] := SmoothOfRelativeDimension.smooth 2 _

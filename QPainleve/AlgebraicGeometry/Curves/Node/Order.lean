@@ -48,7 +48,7 @@ theorem fittingIdeal_stalk_of_atWorstNodal
     {k : Type u} [CommRing k] {C : Scheme.{u}} [C.Over (Spec (.of k))]
     (hnodal : AtWorstNodalOfRelativeDimensionOne (C ↘ Spec (.of k))) (p : C) :
     let := hnodal.syntomic
-    let := C.essFiniteType_stalk k p
+    let := TauCeti.AlgebraicGeometry.essFiniteType_stalk k C p
     (C.singularLocus k).stalkIdeal p =
         fittingIdeal (C.presheaf.stalk p) Ω[C.presheaf.stalk p⁄k] 1 ∧
       Algebra.FormallyUnramified k ((C.presheaf.stalk p) ⧸
@@ -65,7 +65,7 @@ theorem fittingIdeal_stalk_of_atWorstNodal
   have : IsLocalization q.primeCompl L := hU.isLocalization_stalk ⟨p, hpU⟩
   have : Algebra.FormallyEtale A L := .of_isLocalization q.primeCompl
   have : Algebra.FiniteType k A := finiteType_sections_of_locallyOfFiniteType k C V
-  have : Algebra.EssFiniteType k L := C.essFiniteType_stalk k p
+  have : Algebra.EssFiniteType k L := TauCeti.AlgebraicGeometry.essFiniteType_stalk k C p
   have haff := C.singularLocus_ideal (R := k) V
   refine ⟨C.singularLocus_stalkIdeal_eq_fittingIdeal p, ?_⟩
   have : Algebra.FormallyUnramified k (A ⧸ fittingIdeal A Ω[A⁄k] 1) :=
@@ -95,25 +95,25 @@ theorem stalkOrder_eq_two_of_node
   let L := C.presheaf.stalk p
   obtain ⟨bP⟩ := X.nonempty_basis_kaehlerDifferential_stalk (k := k) 2 (i p)
   have := SmoothOfRelativeDimension.smooth 2 (X ↘ Spec (.of k))
-  have : Algebra.EssFiniteType k P := X.essFiniteType_stalk k (i p)
+  have : Algebra.EssFiniteType k P := TauCeti.AlgebraicGeometry.essFiniteType_stalk k X (i p)
   have : IsNoetherianRing P := Algebra.EssFiniteType.isNoetherianRing k P
   let π := i.stalkMapAlgHom (k := k) p
   have hπring : (π : P →+* L) = (i.stalkMap p).hom := i.stalkMapAlgHom_toRingHom (k := k) p
   obtain ⟨f, -, hf⟩ := hi.exists_map_germ_eq_span_singleton ⟨U, hU⟩ hpU
-  have hker : RingHom.ker π = Ideal.span {f} := by
-    rw [AlgHom.ker_coe, hπring, i.ker_stalkMap_of_isClosedImmersion p,
+  have hker : RingHom.ker (π : P →+* L) = Ideal.span {f} := by
+    rw [hπring, i.ker_stalkMap_of_isClosedImmersion p,
       i.ker.stalkIdeal_eq_map ⟨U, hU⟩ (i p) hpU, hf]
   have hπ : Function.Surjective π := by
     intro y
     simpa only [π, stalkMapAlgHom_apply] using i.stalkMap_surjective p y
-  have : Algebra.EssFiniteType k L := C.essFiniteType_stalk k p
+  have : Algebra.EssFiniteType k L := TauCeti.AlgebraicGeometry.essFiniteType_stalk k C p
   obtain ⟨hfit, hunram⟩ := C.fittingIdeal_stalk_of_atWorstNodal hnodal p
   have hproper : fittingIdeal L Ω[L⁄k] 1 ≠ ⊤ :=
     hfit ▸ ((C.singularLocus k).mem_support_iff_stalkIdeal_ne_top p).mp hp
   have horder := QPainleve.localOrder_ker_eq_two_of_fittingIdeal (IsNoetherian.noetherian _)
     bP π hπ hker hproper
   rw [i.ker.stalkOrder_def, ← i.ker_stalkMap_of_isClosedImmersion p]
-  rw [AlgHom.ker_coe, hπring] at horder
+  rw [hπring] at horder
   exact horder
 
 end Hom

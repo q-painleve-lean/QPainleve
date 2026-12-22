@@ -73,12 +73,14 @@ private theorem span_pair_eq_maximalIdeal_of_nodal {D : X.IdealSheafData}
   let π := D.subschemeι.stalkMapAlgHom (k := k) z
   have hπring : (π : _ →+* _) = (D.subschemeι.stalkMap z).hom :=
     D.subschemeι.stalkMapAlgHom_toRingHom (k := k) z
-  have hker : RingHom.ker π = Ideal.span {f} := by
-    rw [AlgHom.ker_coe, hπring, D.subschemeι.ker_stalkMap_of_isClosedImmersion, ker_subschemeι, hf]
+  have hker : RingHom.ker
+      (π : X.presheaf.stalk (D.subschemeι z) →+* D.subscheme.presheaf.stalk z) =
+        Ideal.span {f} := by
+    rw [hπring, D.subschemeι.ker_stalkMap_of_isClosedImmersion, ker_subschemeι, hf]
   have hπ : Function.Surjective π := by
     intro y
     simpa only [π, Hom.stalkMapAlgHom_apply] using D.subschemeι.stalkMap_surjective z y
-  let := D.subscheme.essFiniteType_stalk k z
+  let := TauCeti.AlgebraicGeometry.essFiniteType_stalk k D.subscheme z
   let := (D.subscheme.fittingIdeal_stalk_of_atWorstNodal hnodal z).2
   exact b.span_pair_eq_maximalIdeal_of_formallyUnramified π hπ hker ha hc hdiv
 

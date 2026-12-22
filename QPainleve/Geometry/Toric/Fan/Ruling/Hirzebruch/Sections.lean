@@ -5,7 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Fan.Boundary.Ideal
+public import QPainleve.Geometry.Toric.BaseChange.Boundary.RayDivisor
+public import QPainleve.Geometry.Toric.BaseChange.Boundary.StrictTransform
 public import QPainleve.Geometry.Toric.Fan.Ruling.Hirzebruch.Trivialization
 
 import QPainleve.Geometry.Toric.Fan.Hirzebruch.CoordinateBoundary
@@ -21,7 +22,7 @@ equality of ideal sheaves, so it can be used to compare the full boundary
 with the summand sections of a split projective bundle.
 
 The affine calculation uses `Fan.comap_ker_characterRuling_polynomialPoint`
-and `rayChartIdeal_eq_span_of_apply_eq_one` on the chart of a single ray.
+and `rayChartIdeal_eq_span_singleton` on the chart of a single ray.
 -/
 
 public noncomputable section
@@ -54,7 +55,7 @@ local notation "u" =>
   Iso.hom (hirzebruchRulingAffineIso K b e r hr hΦ hc k) ≫ pullback.fst p baseMap
 local notation "Rₛ" => r ((![0, 2] : Fin 2 → Fin 4) j)
 local notation "q" => projectiveLine.polynomialPoint K (RingHom.id K) j 0
-local notation "I" => Φ.rayDivisorIdeal K hΦ Rₛ
+local notation "I" => Φ.rayIdealSheaf K Rₛ
 
 include hr in
 private theorem horizontalRay_mem_affineFan :
@@ -105,11 +106,11 @@ private theorem rayChart_comp_affineIso_comap :
   let τ := (Rₛ).toToricRay Φ (Rₛ).toCone le_rfl
   have hgen := (Rₛ).primitiveGenerator_toToricRay (Rₛ).toCone le_rfl
   rw [hu, (U).comap_ker_characterRuling_polynomialPoint K n hn (σ) j hmem 0,
-    Φ.comap_rayDivisorIdeal_eq_ofIdealTop K hΦ Rₛ (Rₛ).toCone le_rfl,
-    rayChartIdeal_eq_span_of_apply_eq_one _ _ (R := K) (ρ := τ) (a := ⟨n', hmem⟩)]
-  · simp [n']
-  · rw [hgen, ← (Rₛ).toCone_eq_hull_primitiveGenerator]
-  · exact (congrArg n' hgen).trans hval
+    Φ.comap_affineChartι_rayIdealSheaf_of_le K Rₛ (Rₛ).toCone le_rfl,
+    rayChartIdeal_eq_span_singleton _ _ K (ρ := τ)
+      (Ray.toPointedCone_toToricRay Φ Rₛ (Rₛ).toCone le_rfl) ⟨n', hmem⟩
+      ((congrArg n' hgen).trans hval)]
+  simp [n']
 
 omit [IsAlgClosed K] in
 include hr in
@@ -120,20 +121,21 @@ private theorem comap_coordinateIdeal_le_horizontalRay :
     rw [Category.assoc, (H).isoPullback_hom_fst,
       affineToricChartι_comp_hirzebruchRulingAffineFanInclusion]
   obtain ⟨x, hx⟩ :=
-    (Φ.rayBoundaryChartPoint_mem_range_affineChartι_iff (R := K) hΦ Rₛ (Rₛ).toCone).2 le_rfl
-  have hxη : π ((v) x) = (Φ.rayBoundaryChartPoint (R := K) hΦ Rₛ).val := by
+    (Fan.rayGenericPoint_mem_range_affineChartι_iff K Rₛ (Rₛ).toCone).2 le_rfl
+  have hxη : π ((v) x) = (Φ.rayGenericPoint K Rₛ).val := by
     rw [← Scheme.Hom.comp_apply, hv, hx]
   have hq : (u) ((v) x) ∈ (q).ker.support := by
     have hx' : x ∈ ((q).ker.comap ((v) ≫ (u))).support := by
       rw [rayChart_comp_affineIso_comap K b e r hr hΦ hc k j, support_comap]
       rw [← SetLike.mem_coe, TopologicalSpace.Closeds.coe_preimage, Set.mem_preimage,
-        Φ.coe_support_rayDivisorIdeal K, hx]
+        Φ.coe_support_rayIdealSheaf K, hx]
       exact subset_closure (Set.mem_singleton _)
     simpa only [← SetLike.mem_coe, support_comap, TopologicalSpace.Closeds.coe_preimage,
       Set.mem_preimage, Scheme.Hom.comp_apply] using hx'
   -- The ray ideal is the vanishing ideal of the closure of this point in the open chart.
   have hπ : IsOpenImmersion π := inferInstanceAs (IsOpenImmersion (pullback.fst g c))
-  rw [Φ.rayDivisorIdeal_def K, ← hxη, comap_vanishingIdeal_closure_singleton_apply,
+  rw [Φ.rayIdealSheaf_eq_vanishingIdeal_rayGenericPoint K, ← hxη,
+    comap_vanishingIdeal_closure_singleton_apply,
     ← le_map_iff_comap_le, map_vanishingIdeal, ← le_support_iff_le_vanishingIdeal]
   exact TopologicalSpace.Closeds.closure_le.mpr <|
     (image_closure_subset_closure_image (u).continuous).trans (by

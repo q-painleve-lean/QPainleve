@@ -92,15 +92,14 @@ theorem exists_etale_affineSpace_origin_pullback {X : Scheme.{u}} (π : X ⟶ S)
     apply CommRingCat.hom_ext
     apply ringHom_ext'
     · ext r : 1
-      simpa only [CommRingCat.hom_comp, CommRingCat.hom_ofHom, RingHom.comp_apply,
-        RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, AlgEquiv.coe_toRingEquiv,
-        htC, eval_C, RingHom.id_apply] using RingHom.congr_fun hφC r
+      change φ.hom (t (C r)) = eval 0 (C r)
+      rw [htC, eval_C]
+      exact RingHom.congr_fun hφC r
     · intro i
       have ha : φ (C (a i)) = a i := RingHom.congr_fun hφC (a i)
-      simp only [CommRingCat.hom_comp, CommRingCat.hom_ofHom, RingHom.comp_apply,
-        RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, AlgEquiv.coe_toRingEquiv,
-        htX, map_sub, ha, eval_X, Pi.zero_apply]
-      exact sub_self (a i)
+      change φ.hom (t (MvPolynomial.X i)) = eval 0 (MvPolynomial.X i)
+      rw [htX, map_sub, eval_X]
+      exact sub_eq_zero.mpr ha.symm
   have : IsClosedImmersion origin(n) :=
     IsClosedImmersion.spec_of_surjective _ fun r ↦ ⟨C r, eval_C _⟩
   have : Etale (g₀ ≫ τ) := inferInstance

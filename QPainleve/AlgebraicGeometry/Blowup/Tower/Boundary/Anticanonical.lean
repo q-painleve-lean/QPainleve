@@ -13,6 +13,7 @@ import QPainleve.AlgebraicGeometry.Modules.Differentials.Restriction
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Pullback
 import TauCeti.AlgebraicGeometry.IdealSheaf.Extension
 import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
+import TauCeti.AlgebraicGeometry.SchemeTheoreticImage.FlatBaseChange
 
 /-!
 # Anticanonical boundaries on closed-point towers
@@ -41,7 +42,7 @@ variable (k : Type u) [Field k] [PerfectField k] {X Y : Scheme.{u}}
 
 local notation "S" => Spec (CommRingCat.of k)
 local notation "s" => (X ↘ S)
-local notation "K(" W ")" => mk (QPainleve.canonicalBundle k W 2)
+local notation "K(" W ")" => mk (Scheme.canonicalBundle k W 2)
 
 /-- A reduced anticanonical divisor on the top of a specified closed-point blowup
 tower has a reduced anticanonical schematic image. Its pullback is the original
@@ -61,7 +62,7 @@ theorem anticanonical_boundary_blowdown (hT : IsClosedPointTower X T)
     have hbase : (BlowupTower.nil (X := X)).toBase ≫ s = s := by
       rw [toBase_nil, Category.id_comp]
     have hclass (f : X ⟶ S) (hf : f = s) (hs : SmoothOfRelativeDimension 2 f) :
-        @QPainleve.canonicalBundle k _ X ⟨f⟩ 2 hs = QPainleve.canonicalBundle k X 2 := by
+        @Scheme.canonicalBundle k _ X ⟨f⟩ 2 hs = Scheme.canonicalBundle k X 2 := by
       subst f
       rfl
     rw [hclass _ hbase (IsClosedPointTower.nil.smoothOfRelativeDimension s)] at hcan
@@ -79,8 +80,8 @@ theorem anticanonical_boundary_blowdown (hT : IsClosedPointTower X T)
     intro hcan
     have hclass (f : I.blowup ⟶ S) (hf : f = I.blowupToBase ≫ (W ↘ S))
         (hs : SmoothOfRelativeDimension 2 f) :
-        @QPainleve.canonicalBundle k _ I.blowup ⟨f⟩ 2 hs =
-          @QPainleve.canonicalBundle k _ I.blowup ⟨I.blowupToBase ≫ (W ↘ S)⟩ 2
+        @Scheme.canonicalBundle k _ I.blowup ⟨f⟩ 2 hs =
+          @Scheme.canonicalBundle k _ I.blowup ⟨I.blowupToBase ≫ (W ↘ S)⟩ 2
             (smoothOfRelativeDimension_blowup_closed_point (W ↘ S) hp) := by
       subst f
       rfl
@@ -119,7 +120,7 @@ theorem anticanonical_boundary_blowdown_of_iso (hT : IsClosedPointTower X T)
     rw [← hB.pullback_mk_toInvertibleSheaf hB', hcan, pullback_mk, mk_pullback_canonicalBundle]
   obtain ⟨hD, hred, hcanD, htotal⟩ := hT.anticanonical_boundary_blowdown k hB' hcan'
   have hBmap := congrArg (fun A : Z.IdealSheafData ↦ A.comap a.inv)
-    (B.comap_map_of_isOpenImmersion a.hom)
+    (B.comap_map_of_flat_of_mono a.hom)
   rw [← comap_comp, Iso.inv_hom_id, comap_id] at hBmap
   dsimp only
   rw [← ha, map_comp, hBmap]

@@ -29,7 +29,7 @@ namespace TauCeti.Toric.Fan
 
 universe u
 
-variable (R : Type u) [CommRing R] {N : Type u} {V : Type*}
+variable (R : Type u) [Field R] {N : Type u} {V : Type*}
   [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i)
 
@@ -78,16 +78,18 @@ theorem mem_range_zeroChart_projectivePlane_iff
 
 /-- The plane comparison pulls back the reduced union of the coordinate
 hyperplanes to the toric boundary ideal. -/
-theorem projectivePlaneIso_comap_coordinateTriangle (h₀ : Nonempty (Φ).cones) :
-    ((∏ j : Fin 3, H[j]).radical).comap g = (Φ).toricBoundaryIdeal R h₀ := by
-  have hred : ((Φ).toricBoundaryIdeal R h₀).radical = (Φ).toricBoundaryIdeal R h₀ :=
+theorem projectivePlaneIso_comap_coordinateTriangle :
+    ((∏ j : Fin 3, H[j]).radical).comap g = (Φ).boundaryIdealSheaf R := by
+  have h₀ : Nonempty (Φ).cones := ⟨⟨⊥, bot_mem_projectiveSpace_cones b hi⟩⟩
+  have hred : ((Φ).boundaryIdealSheaf R).radical = (Φ).boundaryIdealSheaf R :=
     (isReduced_subscheme_iff_radical_eq _).mp inferInstance
   rw [← radical_comap_of_isOpenImmersion, ← hred, ← vanishingIdeal_support,
     ← vanishingIdeal_support]
   congr 1
   apply SetLike.coe_injective
   ext x
-  rw [support_comap, Closeds.coe_preimage, Set.mem_preimage, (Φ).support_toricBoundaryIdeal R]
+  rw [support_comap, Closeds.coe_preimage, Set.mem_preimage,
+    (Φ).coe_support_boundaryIdealSheaf R]
   -- Compare the underlying sets of the two bundled closed loci.
   change g x ∈ ((∏ j : Fin 3, H[j]).support : Set _) ↔
     x ∉ Set.range ((Φ).affineChartι R ⟨⊥, bot_mem_projectiveSpace_cones b hi⟩)

@@ -67,11 +67,12 @@ boundary. The chosen node may be a self-node. -/
 theorem exists_toric_or_hirzebruch_one_of_numbered_plane_boundary
     (e : P ≅ X) [e.hom.IsOver S] (A : Scheme.NodalCycleNumbering p n)
     (hD : D.IsEffectiveCartier)
-    (hcan : LineBundleClass.mk hD.toInvertibleSheaf = LineBundleClass.mk (canonicalBundle K X 2))
+    (hcan : LineBundleClass.mk hD.toInvertibleSheaf =
+      LineBundleClass.mk (Scheme.canonicalBundle K X 2))
     (j : ZMod n) :
     (D.boundaryComplexity = 0 ∧
       ∃ a : X[Π] ≅ X, a.hom.IsOver S ∧
-        D.comap a.hom = (Π).toricBoundaryIdeal K (isComplete_projectiveSpace b hi).nonempty_cones) ∨
+        D.comap a.hom = (Π).boundaryIdealSheaf K) ∨
     (0 < D.boundaryComplexity ∧
       let I := (X.fromSpecResidueField (A.ambientNode j)).ker
       ∃ (Φ : Fan i) (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (d : Basis (Fin 2) ℤ N)
@@ -81,18 +82,18 @@ theorem exists_toric_or_hirzebruch_one_of_numbered_plane_boundary
         letI : SmoothOfRelativeDimension 2 (X[Φ] ↘ S) := by
           rw [finiteFanScheme_over]
           exact ((finrank_eq_card_basis d).trans (Fintype.card_fin 2)) ▸
-            Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ
+            hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K
         letI : NeZero (n + 1) := ⟨Nat.succ_ne_zero n⟩
         let π := f.hom ≫ I.blowupToBase
         let E := (D.comap π).radical
         let q := Φ.characterRuling K (LinearMap.toAddMonoidHom (d.coord 1))
           (nonneg_or_nonpos_hirzebruch_ruling_character d 1 r hr)
-        π.IsOver S ∧ I.comap π = Φ.rayDivisorIdeal K hΦ (r 0) ∧
-        E ≤ Φ.rayDivisorIdeal K hΦ (r 0) ∧ E.boundaryComplexity = D.boundaryComplexity ∧
+        π.IsOver S ∧ I.comap π = Φ.rayIdealSheaf K (r 0) ∧
+        E ≤ Φ.rayIdealSheaf K (r 0) ∧ E.boundaryComplexity = D.boundaryComplexity ∧
         ∃ (hE : E.IsEffectiveCartier) (hpre : PrestableFamily (E.subscheme ↘ S)),
           letI := hpre
           LineBundleClass.mk hE.toInvertibleSheaf =
-            LineBundleClass.mk (canonicalBundle K X[Φ] 2) ∧
+            LineBundleClass.mk (Scheme.canonicalBundle K X[Φ] 2) ∧
           ∃ (B : Scheme.NodalCycleNumbering (Empty.elim : Empty → (E.subscheme ↘ S).smoothLocus)
             (n + 1)) (k : ZMod (n + 1)) (y : S ⟶ projectiveLine K),
             (boundaryMap(D,π)).IsOver S ∧ (boundaryMap(D,π)).IsOrientedCycleSubdivision B A ∧
@@ -144,11 +145,12 @@ theorem exists_toric_or_hirzebruch_one_of_numbered_plane_boundary
   let : SmoothOfRelativeDimension 2 (X[Φ] ↘ S) := by
     rw [finiteFanScheme_over]
     exact ((finrank_eq_card_basis d).trans (Fintype.card_fin 2)) ▸
-      Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ
-  have hle' : E ≤ Φ.rayDivisorIdeal K hΦ (r 0) := hr₀.symm ▸ hle
-  have hsection : (Φ.rayBoundaryChartPoint (R := K) hΦ (r 0) : X[Φ]) ∈ E.support :=
+      hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K
+  have hle' : E ≤ Φ.rayIdealSheaf K (r 0) := hr₀.symm ▸ hle
+  have hsection : (Φ.rayGenericPoint K (r 0) : X[Φ]) ∈ E.support :=
     support_antitone hle' (by
-      rw [rayDivisorIdeal_def, ← SetLike.mem_coe, coe_support_vanishingIdeal]
+      rw [rayIdealSheaf_eq_vanishingIdeal_rayGenericPoint, ← SetLike.mem_coe,
+        coe_support_vanishingIdeal]
       exact subset_closure (Set.mem_singleton _))
   obtain ⟨k, y, hy⟩ := exists_hirzebruch_node_on_omitted_fiber_of_section_mem_support
     K d 1 hΦ hc r hr B hE hK rfl (hEq.symm ▸ hpos) hsection

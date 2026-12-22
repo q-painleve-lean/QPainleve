@@ -13,9 +13,10 @@ public import QPainleve.Geometry.Toric.Fan.Boundary.Equiv
 public import QPainleve.Geometry.Toric.BaseChange.Point.Basic
 public import TauCeti.AlgebraicGeometry.Cohomology.Genus
 
-import QPainleve.Geometry.Toric.Fan.Boundary.Ideal
+import QPainleve.Geometry.Toric.BaseChange.Boundary.RayDivisor
+import QPainleve.Geometry.Toric.BaseChange.Boundary.StrictTransform
 import QPainleve.Geometry.Toric.Fan.Boundary.InternalCenter
-import QPainleve.Geometry.Toric.Fan.Boundary.Node
+import QPainleve.Geometry.Toric.BaseChange.Boundary.Node.Basic
 import QPainleve.Geometry.Toric.Fan.Boundary.ProjectiveLine
 import TauCeti.AlgebraicGeometry.Cohomology.ClosedImmersion.Linear
 import TauCeti.AlgebraicGeometry.Cohomology.ProjectiveLine.Basic
@@ -46,10 +47,10 @@ universe u
 
 variable (k : Type u) [Field k] {N : Type u} {V : Type*}
   [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
-  {i : N →+ V} {Φ : Fan i} [Nonempty Φ.cones] (hΦ : Φ.IsRegular)
+  {i : N →+ V} {Φ : Fan i} (hΦ : Φ.IsRegular)
 
 local notation "X" => Φ.finiteFanScheme k
-local notation "D" => Φ.toricBoundaryIdeal k inferInstance
+local notation "D" => Φ.boundaryIdealSheaf k
 local notation "C" => Scheme.IdealSheafData.subscheme D
 local notation "I" => Scheme.singularLocus k C
 local notation "ν" => Scheme.IdealSheafData.blowupToBase I
@@ -124,25 +125,26 @@ theorem existsUnique_branchScheme_point_of_comp_eq_distinguishedSection
       rw [hl, Φ.finiteFanScheme_over k,
         Φ.distinguishedSection_comp_finiteFanSchemeToSpec (R := k)]
 
-variable [PrestableFamily ((Φ.toricBoundaryIdeal k inferInstance).subscheme ↘ Spec (.of k))]
+variable [PrestableFamily ((Φ.boundaryIdealSheaf k).subscheme ↘ Spec (.of k))]
 
 private theorem range_blowupComponent_subset_ray (v : W) :
     ∃ ρ : Φ.Ray, Set.range (((C).blowupComponent (K := k) v).ι ≫ ν ≫ (D).subschemeι) ⊆
-      closure {((Φ.rayBoundaryChartPoint (R := k) hΦ ρ).val)} := by
+      closure {((Φ.rayGenericPoint k ρ).val)} := by
   have hx : (D).subschemeι (ν (genericPoints.ofComponent v)) ∈ ((D).support : Set X) :=
     (D).range_subschemeι.le (Set.mem_range_self _)
-  rw [Φ.support_toricBoundaryIdeal_eq_iUnion_closure k hΦ inferInstance, Set.mem_iUnion] at hx
+  rw [Φ.coe_support_boundaryIdealSheaf_eq_iUnion_closure k, Set.mem_iUnion] at hx
   obtain ⟨ρ, hρ⟩ := hx
   rw [(C).range_blowupComponent_comp (k := k) _ (D).subschemeι (D).subschemeι.isClosedMap]
   exact ⟨ρ, closure_minimal (Set.singleton_subset_iff.mpr hρ) isClosed_closure⟩
 
 private theorem exists_normalizationComponent (ρ : Φ.Ray) :
     ∃ v : W, Set.range (((C).blowupComponent (K := k) v).ι ≫ ν ≫ (D).subschemeι) =
-      closure {((Φ.rayBoundaryChartPoint (R := k) hΦ ρ).val)} := by
-  have hx : (Φ.rayBoundaryChartPoint (R := k) hΦ ρ).val ∈ ((D).support : Set X) := by
-    rw [Φ.support_toricBoundaryIdeal k]
-    exact Φ.rayBoundaryChartPoint_notMem_zeroChart (R := k) hΦ ρ
-      (Φ.bot_mem (Nonempty.some (α := Φ.cones) inferInstance).property)
+      closure {((Φ.rayGenericPoint k ρ).val)} := by
+  have : Nonempty Φ.cones := ⟨ρ.toCone⟩
+  have hx : (Φ.rayGenericPoint k ρ).val ∈ ((D).support : Set X) := by
+    rw [Φ.coe_support_boundaryIdealSheaf k]
+    exact Fan.rayGenericPoint_notMem_range_affineChartι_bot k ρ
+      (Φ.bot_mem ρ.toCone.property)
   obtain ⟨x, hx⟩ := (D).range_subschemeι.ge hx
   have : Surjective ν := (C).surjective_blowupToBase_singularLocus
     PrestableFamily.atWorstNodalOfRelativeDimensionOne
@@ -151,14 +153,14 @@ private theorem exists_normalizationComponent (ρ : Φ.Ray) :
   have hyv : y ∈ ((C).blowupComponent (K := k) v : Set (I).blowup) := by
     rw [(C).coe_blowupComponent]
     exact mem_irreducibleComponentOf y
-  have hr : (Φ.rayBoundaryChartPoint (R := k) hΦ ρ).val ∈
+  have hr : (Φ.rayGenericPoint k ρ).val ∈
       Set.range (((C).blowupComponent (K := k) v).ι ≫ ν ≫ (D).subschemeι) := by
     let z : ((C).blowupComponent (K := k) v).toScheme := ⟨y, hyv⟩
     refine ⟨z, ?_⟩
     have hz : ((C).blowupComponent v).ι z = y := (rfl)
     rw [Scheme.Hom.comp_apply, Scheme.Hom.comp_apply, hz, hy, hx]
-  obtain ⟨τ, hτ⟩ := range_blowupComponent_subset_ray k hΦ v
-  have he : τ = ρ := Φ.rayBoundaryChartPoint_injective (R := k) hΦ
+  obtain ⟨τ, hτ⟩ := range_blowupComponent_subset_ray k v
+  have he : τ = ρ := Fan.rayGenericPoint_injective k
     (CodimensionOnePoint.eq_of_specializes (specializes_iff_mem_closure.mpr (hτ hr)))
   subst τ
   refine ⟨v, hτ.antisymm ?_⟩
@@ -166,17 +168,17 @@ private theorem exists_normalizationComponent (ρ : Φ.Ray) :
   exact closure_minimal (Set.singleton_subset_iff.mpr hr) isClosed_closure
 
 private theorem normalizationComponent_bijective :
-    Function.Bijective (fun ρ : Φ.Ray ↦ (exists_normalizationComponent k hΦ ρ).choose) := by
-  have hr (ρ : Φ.Ray) := (exists_normalizationComponent k hΦ ρ).choose_spec
+    Function.Bijective (fun ρ : Φ.Ray ↦ (exists_normalizationComponent k ρ).choose) := by
+  have hr (ρ : Φ.Ray) := (exists_normalizationComponent k ρ).choose_spec
   constructor
   · intro ρ τ he
     dsimp only at he
     have h := (hr ρ).symm.trans (he ▸ hr τ)
-    apply Φ.rayBoundaryChartPoint_injective (R := k) hΦ
+    apply Fan.rayGenericPoint_injective k
     apply CodimensionOnePoint.eq_of_specializes
     exact specializes_iff_mem_closure.mpr (h ▸ subset_closure (Set.mem_singleton _))
   · intro v
-    obtain ⟨ρ, hρ⟩ := range_blowupComponent_subset_ray k hΦ v
+    obtain ⟨ρ, hρ⟩ := range_blowupComponent_subset_ray k v
     refine ⟨ρ, ((C).eq_of_range_blowupComponent_subset (k := k) ?_).symm⟩
     rw [← Set.image_subset_image_iff (D).subschemeι.isClosedEmbedding.injective,
       ← Set.range_comp, ← Set.range_comp]
@@ -186,56 +188,57 @@ variable (Φ) in
 /-- The rays index the irreducible components of the normalization of the reduced
 toric boundary. -/
 def boundaryNormalizationComponentEquiv : Φ.Ray ≃ W :=
-  Equiv.ofBijective _ (normalizationComponent_bijective k hΦ)
+  Equiv.ofBijective _ (normalizationComponent_bijective k)
 
 variable (Φ) in
 /-- The component indexed by a ray maps onto the corresponding reduced ray divisor. -/
 theorem range_boundaryNormalizationComponentEquiv (ρ : Φ.Ray) :
     Set.range (((C).blowupComponent (K := k)
-      (Φ.boundaryNormalizationComponentEquiv k hΦ ρ)).ι ≫ ν) =
-      Set.range (ρ.boundaryComponentι k hΦ) := by
+      (Φ.boundaryNormalizationComponentEquiv k ρ)).ι ≫ ν) =
+      Set.range (ρ.rayDivisorToBoundary k) := by
   apply (D).subschemeι.isClosedEmbedding.injective.image_injective
   rw [← Set.range_comp, ← Set.range_comp]
-  have hrange := (exists_normalizationComponent k hΦ ρ).choose_spec
-  have hR : Set.range ((Φ.rayDivisorIdeal k hΦ ρ).subschemeι) =
-      closure {((Φ.rayBoundaryChartPoint (R := k) hΦ ρ).val)} := by
-    rw [range_subschemeι, Φ.coe_support_rayDivisorIdeal k]
+  have hrange := (exists_normalizationComponent k ρ).choose_spec
+  have hR : Set.range ((Φ.rayIdealSheaf k ρ).subschemeι) =
+      closure {((Φ.rayGenericPoint k ρ).val)} := by
+    rw [range_subschemeι, Φ.coe_support_rayIdealSheaf k]
   refine hrange.trans (hR.symm.trans ?_)
-  exact congrArg (fun f : _ ⟶ X ↦ Set.range f) (ρ.boundaryComponentι_subschemeι k hΦ).symm
+  exact congrArg (fun f : _ ⟶ X ↦ Set.range f) (ρ.rayDivisorToBoundary_subschemeι k).symm
 
 private theorem range_normalizationComponent_to_toric (ρ : Φ.Ray) :
-    Set.range (((C).blowupComponent (K := k) (Φ.boundaryNormalizationComponentEquiv k hΦ ρ)).ι ≫
-      ν ≫ (D).subschemeι) = closure {(Φ.rayBoundaryChartPoint (R := k) hΦ ρ).val} := by
+    Set.range (((C).blowupComponent (K := k) (Φ.boundaryNormalizationComponentEquiv k ρ)).ι ≫
+      ν ≫ (D).subschemeι) = closure {(Φ.rayGenericPoint k ρ).val} := by
   rw [← Category.assoc, Scheme.Hom.comp_base, TopCat.coe_comp, Set.range_comp,
-    Φ.range_boundaryNormalizationComponentEquiv k hΦ ρ, ← Set.range_comp, ← TopCat.coe_comp,
-    ← Scheme.Hom.comp_base, ρ.boundaryComponentι_subschemeι k hΦ,
+    Φ.range_boundaryNormalizationComponentEquiv k ρ, ← Set.range_comp, ← TopCat.coe_comp,
+    ← Scheme.Hom.comp_base, ρ.rayDivisorToBoundary_subschemeι k,
     Scheme.IdealSheafData.range_subschemeι,
-    Φ.coe_support_rayDivisorIdeal k]
+    Φ.coe_support_rayIdealSheaf k]
 
 variable [IsSepClosed k] in
 /-- The generic point of a numbered toric boundary component is the prime of
 the corresponding ray, viewed in the ambient surface. -/
 theorem subschemeι_componentGenericPoint_eq_rayBoundaryPoint
     {γ : Type*} {p : γ → (C ↘ base).smoothLocus} {n : ℕ} [NeZero n]
-    (A : Scheme.NodalCycleNumbering p n) (hΦ : Φ.IsRegular) (j : ZMod n) (ρ : Φ.Ray)
-    (hρ : A.component j = Φ.boundaryNormalizationComponentEquiv k hΦ ρ) :
-    (D).subschemeι (A.componentGenericPoint j) = (Φ.rayBoundaryChartPoint (R := k) hΦ ρ).val := by
+    (A : Scheme.NodalCycleNumbering p n) (j : ZMod n) (ρ : Φ.Ray)
+    (hρ : A.component j = Φ.boundaryNormalizationComponentEquiv k ρ) :
+    (D).subschemeι (A.componentGenericPoint j) = (Φ.rayGenericPoint k ρ).val := by
   have h := (C).range_blowupComponent_comp (k := k) (A.component j) (D).subschemeι
     (D).subschemeι.isClosedMap
-  rw [← A.componentGenericPoint_def, hρ, range_normalizationComponent_to_toric k hΦ ρ] at h
+  rw [← A.componentGenericPoint_def, hρ, range_normalizationComponent_to_toric k ρ] at h
   exact isGenericPoint_closure.eq (h.symm ▸ isGenericPoint_closure)
 
 variable (ρ : Φ.Ray)
 
-local notation "R" => Scheme.IdealSheafData.subscheme (Φ.rayDivisorIdeal k hΦ ρ)
+local notation "R" => Scheme.IdealSheafData.subscheme (Φ.rayIdealSheaf k ρ)
 local notation "U" =>
-  Scheme.blowupComponent (K := k) C (Φ.boundaryNormalizationComponentEquiv k hΦ ρ)
+  Scheme.blowupComponent (K := k) C (Φ.boundaryNormalizationComponentEquiv k ρ)
 
+include hΦ in
 private theorem exists_boundaryNormalizationComponentIso :
-    ∃ e : (U).toScheme ≅ R, e.hom ≫ ρ.boundaryComponentι k hΦ = (U).ι ≫ ν := by
-  have : TauCeti.AlgebraicGeometry.IsRegular R := Φ.isRegular_rayBoundary k hΦ ρ
-  exact ((C).existsUnique_blowupComponentIso_of_range_eq (k := k) (ρ.boundaryComponentι k hΦ) _
-    (Φ.range_boundaryNormalizationComponentEquiv k hΦ ρ)).exists
+    ∃ e : (U).toScheme ≅ R, e.hom ≫ ρ.rayDivisorToBoundary k = (U).ι ≫ ν := by
+  have : TauCeti.AlgebraicGeometry.IsRegular R := Φ.isRegular_rayDivisor k hΦ ρ
+  exact ((C).existsUnique_blowupComponentIso_of_range_eq (k := k) (ρ.rayDivisorToBoundary k) _
+    (Φ.range_boundaryNormalizationComponentEquiv k ρ)).exists
 
 /-- The normalized component indexed by a ray is isomorphic to the reduced ray
 divisor, with its projection given by the closed immersion into the boundary. -/
@@ -243,18 +246,19 @@ def Ray.boundaryNormalizationComponentIso : (U).toScheme ≅ R :=
   (exists_boundaryNormalizationComponentIso k hΦ ρ).choose
 
 @[reassoc (attr := simp)]
-theorem Ray.boundaryNormalizationComponentIso_hom_boundaryComponentι :
-    (ρ.boundaryNormalizationComponentIso k hΦ).hom ≫ ρ.boundaryComponentι k hΦ = (U).ι ≫ ν :=
+theorem Ray.boundaryNormalizationComponentIso_hom_rayDivisorToBoundary :
+    (ρ.boundaryNormalizationComponentIso k hΦ).hom ≫ ρ.rayDivisorToBoundary k = (U).ι ≫ ν :=
   (exists_boundaryNormalizationComponentIso k hΦ ρ).choose_spec
 
 @[reassoc (attr := simp)]
 theorem Ray.boundaryNormalizationComponentIso_inv_ι_blowupToBase :
-    (ρ.boundaryNormalizationComponentIso k hΦ).inv ≫ (U).ι ≫ ν = ρ.boundaryComponentι k hΦ := by
-  rw [← Ray.boundaryNormalizationComponentIso_hom_boundaryComponentι, Iso.inv_hom_id_assoc]
+    (ρ.boundaryNormalizationComponentIso k hΦ).inv ≫ (U).ι ≫ ν = ρ.rayDivisorToBoundary k := by
+  rw [← Ray.boundaryNormalizationComponentIso_hom_rayDivisorToBoundary k hΦ, Iso.inv_hom_id_assoc]
 
+include hΦ in
 /-- A point on the normalized ray component is determined by its image in the boundary. -/
 theorem Ray.injOn_blowupToBase_boundaryNormalizationComponent :
-    Set.InjOn ν (Φ.boundaryNormalizationComponentEquiv k hΦ ρ : Set (I).blowup) := by
+    Set.InjOn ν (Φ.boundaryNormalizationComponentEquiv k ρ : Set (I).blowup) := by
   intro x hx y hy hxy
   have hx' : x ∈ Set.range (U).ι := by
     rwa [Scheme.Opens.range_ι, Scheme.coe_blowupComponent]
@@ -263,29 +267,33 @@ theorem Ray.injOn_blowupToBase_boundaryNormalizationComponent :
   obtain ⟨p, rfl⟩ := hx'
   obtain ⟨q, rfl⟩ := hy'
   let e := ρ.boundaryNormalizationComponentIso k hΦ
-  have he : (e.hom ≫ ρ.boundaryComponentι k hΦ) p = (e.hom ≫ ρ.boundaryComponentι k hΦ) q := by
-    simpa only [e, Ray.boundaryNormalizationComponentIso_hom_boundaryComponentι,
+  have he : (e.hom ≫ ρ.rayDivisorToBoundary k) p = (e.hom ≫ ρ.rayDivisorToBoundary k) q := by
+    simpa only [e, Ray.boundaryNormalizationComponentIso_hom_rayDivisorToBoundary,
       Scheme.Hom.comp_apply] using hxy
-  exact congrArg (U).ι ((e.hom ≫ ρ.boundaryComponentι k hΦ).injective he)
+  exact congrArg (U).ι ((e.hom ≫ ρ.rayDivisorToBoundary k).injective he)
+
+omit [PrestableFamily ((Φ.boundaryIdealSheaf k).subscheme ↘ Spec (.of k))] in
+/-- The inclusion of a ray divisor into the toric boundary is a morphism over the base. -/
+private theorem rayDivisorToBoundary_comp_over :
+    ρ.rayDivisorToBoundary k ≫ (C ↘ base) = (R ↘ base) := by
+  calc
+    _ = (ρ.rayDivisorToBoundary k ≫ (D).subschemeι) ≫ (X ↘ base) :=
+      (congrArg (ρ.rayDivisorToBoundary k ≫ ·) ((D).over_eq_subschemeι_comp (S := base))).trans
+        (Category.assoc _ _ _).symm
+    _ = _ := congrArg (· ≫ (X ↘ base)) (ρ.rayDivisorToBoundary_subschemeι k)
 
 instance Ray.isOver_boundaryNormalizationComponentIso_hom :
     (ρ.boundaryNormalizationComponentIso k hΦ).hom.IsOver base := ⟨by
-  have hbase : ρ.boundaryComponentι k hΦ ≫ (C ↘ base) = (R ↘ base) := by
-    calc
-      _ = (ρ.boundaryComponentι k hΦ ≫ (D).subschemeι) ≫ (X ↘ base) :=
-        (congrArg (ρ.boundaryComponentι k hΦ ≫ ·) ((D).over_eq_subschemeι_comp (S := base))).trans
-          (Category.assoc _ _ _).symm
-      _ = _ := congrArg (· ≫ (X ↘ base)) (ρ.boundaryComponentι_subschemeι k hΦ)
   calc
-    _ = (ρ.boundaryNormalizationComponentIso k hΦ).hom ≫ ρ.boundaryComponentι k hΦ ≫ (C ↘ base) :=
-      congrArg ((ρ.boundaryNormalizationComponentIso k hΦ).hom ≫ ·) hbase.symm
-    _ = _ := Ray.boundaryNormalizationComponentIso_hom_boundaryComponentι_assoc k hΦ ρ _⟩
+    _ = (ρ.boundaryNormalizationComponentIso k hΦ).hom ≫ ρ.rayDivisorToBoundary k ≫ (C ↘ base) :=
+      congrArg ((ρ.boundaryNormalizationComponentIso k hΦ).hom ≫ ·)
+        (rayDivisorToBoundary_comp_over k ρ).symm
+    _ = _ := Ray.boundaryNormalizationComponentIso_hom_rayDivisorToBoundary_assoc k hΦ ρ _⟩
 
-/-- A ray divisor of a prestable toric boundary is proper because it is isomorphic to
-a component of the normalization. -/
+/-- A ray divisor of a prestable toric boundary is proper because it is closed in
+the boundary. -/
 theorem Ray.isProper_boundaryComponent_of_prestableFamily : IsProper (R ↘ base) := by
-  let e := ρ.boundaryNormalizationComponentIso k hΦ
-  rw [← MorphismProperty.cancel_left_of_respectsIso @IsProper e.hom, comp_over e.hom base]
+  rw [← rayDivisorToBoundary_comp_over k ρ]
   infer_instance
 
 variable (b : Module.Basis (Fin 2) ℤ N) in
@@ -294,10 +302,10 @@ include hΦ b in
 has genus zero. -/
 theorem boundaryNormalizationComponent_genus_eq_zero (v : W) :
     ((C).blowupComponent v).toScheme.genus k = 0 := by
-  obtain ⟨ρ, rfl⟩ := (Φ.boundaryNormalizationComponentEquiv k hΦ).surjective v
+  obtain ⟨ρ, rfl⟩ := (Φ.boundaryNormalizationComponentEquiv k).surjective v
   let e := ρ.boundaryNormalizationComponentIso k hΦ
-  let : IsProper ((Φ.rayDivisorIdeal k hΦ ρ).subscheme ↘ base) :=
-    ρ.isProper_boundaryComponent_of_prestableFamily k hΦ
+  let : IsProper ((Φ.rayIdealSheaf k ρ).subscheme ↘ base) :=
+    ρ.isProper_boundaryComponent_of_prestableFamily k
   have hdim : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
   let p := ρ.boundaryIsoProjectiveLine k hΦ hdim (b.detDualEquiv_self _)
     (ρ.surjective_detCharacter b)
@@ -320,11 +328,10 @@ variable (k : Type u) [Field k] {N N' : Type u} {V V' : Type*} [AddCommGroup N] 
   {i : N →+ V} {i' : N' →+ V'} {Φ : Fan i} {Ψ : Fan i'} (e : FanEquiv Φ Ψ)
 
 variable [hΦ₀ : Nonempty Φ.cones] [hΨ₀ : Nonempty Ψ.cones]
-  (hΦ : Φ.IsRegular) (hΨ : Ψ.IsRegular)
 
 local notation "base" => Spec (CommRingCat.of k)
-local notation "D₁" => Fan.toricBoundaryIdeal k Φ hΦ₀
-local notation "D₂" => Fan.toricBoundaryIdeal k Ψ hΨ₀
+local notation "D₁" => Fan.boundaryIdealSheaf Φ k
+local notation "D₂" => Fan.boundaryIdealSheaf Ψ k
 local notation "C₁" => Scheme.IdealSheafData.subscheme D₁
 local notation "C₂" => Scheme.IdealSheafData.subscheme D₂
 local notation "I₁" => Scheme.singularLocus k C₁
@@ -336,9 +343,9 @@ local notation "gν" => Iso.hom (Iso.singularLocusBlowupIso (R := k) g)
 onto the component indexed by its image ray. -/
 theorem image_singularLocusBlowupIso_boundaryNormalizationComponent
     [PrestableFamily (C₁ ↘ base)] [PrestableFamily (C₂ ↘ base)] (ρ : Φ.Ray) :
-    (gν) '' ((Φ.boundaryNormalizationComponentEquiv k hΦ ρ) : Set (I₁).blowup) =
-      ((Ψ.boundaryNormalizationComponentEquiv k hΨ (e.rayEquiv ρ)) : Set (I₂).blowup) := by
-  let w := (Φ.boundaryNormalizationComponentEquiv k hΦ ρ)
+    (gν) '' ((Φ.boundaryNormalizationComponentEquiv k ρ) : Set (I₁).blowup) =
+      ((Ψ.boundaryNormalizationComponentEquiv k (e.rayEquiv ρ)) : Set (I₂).blowup) := by
+  let w := (Φ.boundaryNormalizationComponentEquiv k ρ)
   let F := (I₂).blowupToBase ≫ (D₂).subschemeι
   let G := (I₁).blowupToBase ≫ (D₁).subschemeι
   let I := gν
@@ -350,12 +357,12 @@ theorem image_singularLocusBlowupIso_boundaryNormalizationComponent
       I.homeomorph.isOpenMap (fun _ ↦ (Set.subsingleton_singleton.preimage
         I.homeomorph.injective).isPreirreducible) I.homeomorph.surjective w.property
   let w' : irreducibleComponents (I₂).blowup := ⟨I '' w.val, him⟩
-  have hG : G '' (w : Set _) = closure {(Φ.rayBoundaryChartPoint (R := k) hΦ ρ).val} := by
+  have hG : G '' (w : Set _) = closure {(Φ.rayGenericPoint k ρ).val} := by
     rw [← Scheme.coe_blowupComponent (K := k) (C₁) w,
       ← Scheme.Opens.range_ι, ← Set.range_comp, ← TopCat.coe_comp, ← Scheme.Hom.comp_base]
-    exact Fan.range_normalizationComponent_to_toric k hΦ ρ
+    exact Fan.range_normalizationComponent_to_toric k ρ
   have hr :
-      F '' (w' : Set _) = closure {(Ψ.rayBoundaryChartPoint (R := k) hΨ (e.rayEquiv ρ)).val} := by
+      F '' (w' : Set _) = closure {(Ψ.rayGenericPoint k (e.rayEquiv ρ)).val} := by
     have hpoint (x : (I₁).blowup) :
         F (I x) = e.toFanHom.finiteFanSchemeHom k (G x) := by
       simpa only [Scheme.Hom.comp_apply] using
@@ -364,8 +371,8 @@ theorem image_singularLocusBlowupIso_boundaryNormalizationComponent
       ← Set.image_image, hG]
     rw [← (e.toFanHom.finiteFanSchemeHom k).isClosedMap.closure_image_eq_of_continuous
       (e.toFanHom.finiteFanSchemeHom k).continuous, Set.image_singleton,
-      e.finiteFanSchemeHom_rayBoundaryChartPoint k]
-  have hw' : w' = (Ψ.boundaryNormalizationComponentEquiv k hΨ (e.rayEquiv ρ)) := by
+      e.finiteFanSchemeHom_rayGenericPoint k]
+  have hw' : w' = (Ψ.boundaryNormalizationComponentEquiv k (e.rayEquiv ρ)) := by
     apply (C₂).eq_of_range_blowupComponent_subset (k := k)
     rw [← Set.image_subset_image_iff (D₂).subschemeι.isClosedEmbedding.injective,
       ← Set.range_comp, ← Set.range_comp, ← TopCat.coe_comp, ← Scheme.Hom.comp_base,

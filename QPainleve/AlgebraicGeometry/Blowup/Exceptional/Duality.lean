@@ -48,7 +48,7 @@ local notation "J" => vanishingIdeal (Closeds.mk (closure (Set.singleton p)) isC
 local notation "Y" => blowup J
 local notation "π" => blowupToBase J
 local notation "S" => Spec (CommRingCat.of k)
-local notation "K[" W "]" => QPainleve.canonicalBundle k W 2
+local notation "K[" W "]" => Scheme.canonicalBundle k W 2
 
 variable (hp : IsClosed ({p} : Set X))
 

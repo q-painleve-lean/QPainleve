@@ -32,7 +32,7 @@ variable {k : Type} [Field k] [IsAlgClosed k]
 
 local notation "S" => Spec (CommRingCat.of k)
 local notation "Xtor[" r "]" => Spec (CommRingCat.of (LaurentRing k (Fin r)))
-local notation "Dtor[" Φ "," h "]" => Scheme.IdealSheafData.subscheme (Fan.toricBoundaryIdeal k Φ h)
+local notation "Dtor[" Φ "]" => Scheme.IdealSheafData.subscheme (Fan.boundaryIdealSheaf Φ k)
 local notation "D[" M "]" => Scheme.Hom.ker (Over.Hom.left (Arrow.hom (MarkedSurface.pair M)))
 local notation "Pic[" Φ "," r "]" =>
   Additive (LineBundleClass (Fan.finiteFanScheme k Φ)) × (Fin r → ℤ)
@@ -48,8 +48,8 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {M : MarkedSurface k n B (Spec (.of (LaurentRing k (Fin r))))}
   {b : Basis (Fin 2) ℤ N}
   {s : Fin r → Φ.Ray} {hΦ : Φ.IsRegular}
-  [PrestableFamily ((Φ.toricBoundaryIdeal k hΦ₀).subscheme ↘ Spec (.of k))]
-  {α : Type*} {a : α → ((Φ.toricBoundaryIdeal k hΦ₀).subscheme ↘ Spec (.of k)).smoothLocus}
+  [PrestableFamily ((Φ.boundaryIdealSheaf k).subscheme ↘ Spec (.of k))]
+  {α : Type*} {a : α → ((Φ.boundaryIdealSheaf k).subscheme ↘ Spec (.of k)).smoothLocus}
   {T : Scheme.NodalCycleNumbering a m}
   {o : ZMod m} {J : L →ₗ[ℤ] Additive (LineBundleClass (Φ.finiteFanScheme k)) × (Fin r → ℤ)}
   {c : Multiplicative (Fin r → ℤ) →* kˣ}
@@ -67,7 +67,7 @@ theorem isProjectiveOver_toricBase {l : ℕ} {Y : Scheme} {A : BlowupTower M.sur
     (Φ.finiteFanScheme k).IsProjectiveOver k := by
   let P := model[b,s,c]
   let : Y.Over S := ⟨A.toBase ≫ (M.surface ↘ S)⟩
-  let : Y.IsProjectiveOver k := A.isProjectiveOver k
+  let : Y.IsProjectiveOver k := A.isProjectiveOver k (h := ⟨rfl⟩)
   let : P.1.Over S := ⟨P.2.toTower.toBase ≫ ((Φ.finiteFanScheme k) ↘ S)⟩
   have hover : u.inv ≫ A.toBase ≫ (M.surface ↘ S) =
       P.2.toTower.toBase ≫ ((Φ.finiteFanScheme k) ↘ S) := by
@@ -77,7 +77,7 @@ theorem isProjectiveOver_toricBase {l : ℕ} {Y : Scheme} {A : BlowupTower M.sur
   have hdim := (Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)
   let : SmoothOfRelativeDimension 2 ((Φ.finiteFanScheme k) ↘ S) := by
     rw [finiteFanScheme_over]
-    exact hdim ▸ Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec k hΦ
+    exact hdim ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k
   exact (isClosedPointTower_internalBlowupTower k b s centers(c)).isProjectiveOver_base hP
 
 include p in
@@ -92,7 +92,7 @@ theorem chargeIndex_bounds_of_anticanonical_cycle
     (u : Y ≅ (model[b,s,c]).1) (hu : u.inv ≫ A.toBase = p.projection)
     (hD : D[M].IsEffectiveCartier) (hnefD : IsNef k (M.surface ↘ S) classOf(hD))
     (hsqD : Chow.classIntersectionNumber k M.surface classOf(hD) classOf(hD) = 0)
-    (hcan : classOf(hD) = (LineBundleClass.mk (canonicalBundle k M.surface 2))⁻¹)
+    (hcan : classOf(hD) = (LineBundleClass.mk (Scheme.canonicalBundle k M.surface 2))⁻¹)
     (hδ : IsPrimitive (Additive.ofMul classOf(hD))) :
     r + n = 12 ∧ Module.finrank ℤ (Fan.rayChargeMap s).ker = 10 - n ∧
       Module.finrank ℤ (Fan.rayChargeMap s).range = 2 ∧

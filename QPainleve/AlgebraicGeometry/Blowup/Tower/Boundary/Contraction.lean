@@ -91,7 +91,7 @@ variable (k : Type u) [Field k] [PerfectField k] [IsIntegral X] [IsNoetherian X]
 
 local notation "S" => Spec (CommRingCat.of k)
 local notation "s" => (X ↘ S)
-local notation "K(" Z ")" => mk (canonicalBundle k Z 2)
+local notation "K(" Z ")" => mk (Scheme.canonicalBundle k Z 2)
 
 private theorem internalBlowdown_snoc {I : Y.IdealSheafData}
     (hT : IsClosedPointTower X T) (p : Y) (hp : IsClosed ({p} : Set Y))
@@ -168,7 +168,7 @@ theorem internalBlowdown_tower_of_anticanonical (hT : IsClosedPointTower X T)
     · have hbase : (BlowupTower.nil (X := X)).toBase ≫ s = s := by
         rw [toBase_nil, Category.id_comp]
       have hclass (f : X ⟶ S) (hf : f = s) (hs : SmoothOfRelativeDimension 2 f) :
-          @canonicalBundle k _ X ⟨f⟩ 2 hs = canonicalBundle k X 2 := by
+          @Scheme.canonicalBundle k _ X ⟨f⟩ 2 hs = Scheme.canonicalBundle k X 2 := by
         subst f
         rfl
       rw [hclass _ hbase (IsClosedPointTower.nil.smoothOfRelativeDimension s)] at hcan

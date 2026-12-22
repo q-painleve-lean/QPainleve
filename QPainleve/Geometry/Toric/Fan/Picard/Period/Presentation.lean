@@ -35,13 +35,13 @@ local notation "M" t:arg => internalBlowupTower K b s (center t)
 local notation "π" t:arg => toBase (WithBoundary.toTower (Sigma.snd (M t)))
 local notation "ι" t:arg => WithBoundary.boundaryι (Sigma.snd (M t))
 local notation "mark" t:arg => internalBlowupPicardMarking K b s (center t) hΦ
-local notation "Dtor" => Scheme.IdealSheafData.subscheme (Φ.toricBoundaryIdeal K h₀)
+local notation "Dtor" => Scheme.IdealSheafData.subscheme (Φ.boundaryIdealSheaf K)
 
-local notation "Dideal" => Φ.toricBoundaryIdeal K h₀
+local notation "Dideal" => Φ.boundaryIdealSheaf K
 local notation "base" => (Φ.finiteFanSchemeToSpec K)
 local notation "rankTwo" => (Eq.trans (Module.finrank_eq_card_basis b) (Fintype.card_fin 2))
 local notation "smoothBase" => cast (congrArg (fun n ↦ SmoothOfRelativeDimension n base) rankTwo)
-    (Φ.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΦ)
+    (hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K)
 local notation "model[" t "]" => alongBoundary (subschemeι Dideal) (J[t])
 local notation "hModel[" t "]" => isClosedPointTower_alongBoundary_binomialCenters K
   rankTwo s (fun j ↦ LinearMap.toAddMonoidHom (b.detDualEquiv (Ray.primitiveGenerator (s j))))
@@ -49,6 +49,7 @@ local notation "hModel[" t "]" => isClosedPointTower_alongBoundary_binomialCente
     (fun j ↦ Ray.surjective_detCharacter (s j) b) (center t) (J[t])
     (fun j ↦ Ray.internalCenter_val K b (s j) (t (ofAdd (Pi.single j 1))))
 
+omit [PerfectField K] in
 /-- Transport the specified contraction and its Picard coordinates to the presentation
 used to define the marked boundary period. -/
 theorem exists_period_presentation
