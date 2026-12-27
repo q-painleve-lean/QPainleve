@@ -8,7 +8,6 @@ module
 public import QPainleve.LinearAlgebra.Matrix.GeneralLinearGroup.DoubleOrbit.Elementary
 public import TauCeti.RingTheory.LaurentSeries.Basic
 import TauCeti.RingTheory.PowerSeries.Basic
-import Mathlib.LinearAlgebra.Dimension.Constructions
 
 /-!
 # Finite-point contributions to the tangent calculation
@@ -22,9 +21,9 @@ the quotient of these spaces, allowing a common scalar shift of the exponents.
 public noncomputable section
 
 open scoped PowerSeries LaurentSeries
-open Matrix Matrix.GeneralLinearGroup TauCeti.LaurentSeries
+open Matrix Matrix.GeneralLinearGroup
 
-namespace QPainleve.ToricQConnection
+namespace TauCeti.LaurentSeries
 
 variable {K n : Type*} [CommRing K] [Fintype n] [DecidableEq n]
     (s : Set n) (d : n → K⸨X⸩ˣ) {z : K⸨X⸩ˣ}
@@ -42,11 +41,14 @@ def finiteTangentQuotientEquiv :
     ((doubleOrbitTangent ι D) ⧸ regularInDoubleOrbit ι D) ≃ₗ[K] Matrix s ↥(sᶜ) K := by
   refine elementaryTangentQuotientEquiv ι s d (PowerSeries.constantCoeffAlgHom K).toLinearMap
     ?_ (t := PowerSeries.X) ?_ h₀ ?_ ?_
-  · exact HahnSeries.ofPowerSeries_injective
+  · intro x hx
+    rw [HahnSeries.ofPowerSeries_injective (hx.trans (map_zero ι).symm)]
+    exact dvd_zero _
   · intro i hi
     rw [h₁ i hi, Units.val_mul, val_unitX]
     exact congrArg (fun y ↦ z.val * y) PowerSeries.coe_X.symm
-  · exact fun a ↦ ⟨PowerSeries.C a, by simp⟩
+  · simpa only [Function.Surjective, AlgHom.toLinearMap_apply,
+      PowerSeries.constantCoeffAlgHom_apply] using (PowerSeries.constantCoeff_surj (R := K))
   · intro a
     simp [PowerSeries.X_dvd_iff]
 
@@ -68,4 +70,4 @@ theorem finrank_finiteTangentQuotient [Nontrivial K] :
   rw [(finiteTangentQuotientEquiv s d h₁ h₀).finrank_eq, Module.finrank_matrix,
     Module.finrank_self, mul_one, Fintype.card_compl_set, Nat.card_eq_fintype_card]
 
-end QPainleve.ToricQConnection
+end TauCeti.LaurentSeries
