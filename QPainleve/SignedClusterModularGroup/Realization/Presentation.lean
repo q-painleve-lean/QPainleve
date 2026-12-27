@@ -142,16 +142,6 @@ theorem component_eq (Q : CompleteToricPresentation k i b r L γ) (j : ZMod Q.le
   let := Q.neZero
   exact (boundaryNormalizationComponentEquiv_rayEquivOfNodalCycleNumbering k Q.cycle j).symm
 
-/-- The dual graph vertex and its ray give the same normalized boundary component. -/
-theorem vertex_eq (Q : CompleteToricPresentation k i b r L γ) (j : ZMod Q.length) :
-    letI := Q.prestable
-    letI := Q.neZero
-    (Q.fan.boundaryIdealSheaf k).subscheme.dualGraphVertexEquiv Q.marks (Q.cycle.vertex j) =
-      Q.fan.boundaryNormalizationComponentEquiv k (Q.rayOrder j) := by
-  let := Q.prestable
-  let := Q.neZero
-  exact (Q.cycle.component_apply j).symm.trans (Q.component_eq j)
-
 /-- The numbered node is the toric fixed point of the cone between its consecutive rays. -/
 theorem exists_cone_of_numbered_node (Q : CompleteToricPresentation k i b r L γ)
     (j : ZMod Q.length) :

@@ -58,8 +58,7 @@ variable [Smooth T[k₀,A].hom] [(Φ.finiteFanScheme k₀).IsProjectiveOver k₀
   (centers : Point T[k₀,A] → Multiplicative (Fin r → ℤ) →* k₀ˣ)
 
 variable (hc : Φ.IsComplete) (u : ZMod m ≃ Φ.Ray)
-  (hvertices : ∀ j, Dtor[k₀,Φ].dualGraphVertexEquiv a (T.vertex j) =
-    Φ.boundaryNormalizationComponentEquiv k₀ (u j))
+  (hcomp : ∀ j, T.component j = Φ.boundaryNormalizationComponentEquiv k₀ (u j))
   (hdet : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1)
   (hnodes : ∀ j, ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ ∧
     (Fan.boundaryIdealSheaf Φ k₀).subschemeι (Dtor[k₀,Φ].dualGraphEdgeEquiv a
@@ -84,7 +83,7 @@ private theorem isOver_precomp {F : X[k₀,r] ⤏ X[k₀,r]} [F.IsDominant] [F.I
     rw [RationalMap.isOver_iff, Hom.toRationalMap_compHom, he]
   exact RationalMap.isOver_comp e.hom.toRationalMap h F inferInstance
 
-include hvertices hdet hnodes hmodels hmark hc he hchart in
+include hcomp hdet hnodes hmodels hmark hc he hchart in
 /-- A geometric self-realization over a fixed ordered toric presentation with
 distinct marked boundary classes represents the identity X map if its Picard
 pullback is the identity and it preserves the boundary orientation. -/
@@ -109,7 +108,7 @@ theorem xMap_eq_id_of_picard_eq_refl
     (by simpa only [precompEvaluation_picard] using hpic)
     (by simpa only [precompEvaluation_boundaryAction] using
       R.boundaryAction_eq_of_picard_eq_of_orientation_eq R' hmark hmark hinj hpic horient)
-    v sX[k₀,r] C.domain le_rfl le_top (fun c _ ↦ ?_) hc u hvertices hdet hnodes centers survives
+    v sX[k₀,r] C.domain le_rfl le_top (fun c _ ↦ ?_) hc u hcomp hdet hnodes centers survives
     (.of_forall hmodels) (.of_forall hmodels)
   obtain ⟨j, hj, hj'⟩ := hchart c
   let : j.IsDominant := hj
@@ -128,7 +127,7 @@ local instance (w : inversionFreeLoops E) : F[E,w].IsDominant :=
 local instance (w : inversionFreeLoops E) : F[E,w].IsOver sX[k₀,r] sX[k₀,r] :=
   Quiver.Path.instIsOverXRationalMapStructureMapFinsuppInt k₀ (End.asHom w.val)
 
-include hc hvertices hdet hnodes hmodels hmark he hchart in
+include hc hcomp hdet hnodes hmodels hmark he hchart in
 /-- The descended Picard homomorphism of orientation-preserving cluster loops has
 trivial kernel. The ordered toric models share the same surviving rays, and the
 fixed-center evaluations are the fibers of variable-center evaluation on dominant
@@ -161,7 +160,7 @@ theorem picardHom_ker_eq_bot
     intro a
     exact (congrFun (LinearMap.BilinForm.coe_isometryGroupEquivIsometryEquiv_symm B
       (LinearMap.BilinForm.IsometryEquiv.refl B)) a).symm
-  have hF := xMap_eq_id_of_picard_eq_refl centers hc u hvertices hdet hnodes survives hmodels
+  have hF := xMap_eq_id_of_picard_eq_refl centers hc u hcomp hdet hnodes survives hmodels
     D hmark e he v hchart R hinj hI hη
   have hgroup : clusterModularGroupMap k₀ E w = clusterModularGroupMap k₀ E 1 := by
     apply (clusterModularGroupMap_eq_iff k₀ E _ _).mpr

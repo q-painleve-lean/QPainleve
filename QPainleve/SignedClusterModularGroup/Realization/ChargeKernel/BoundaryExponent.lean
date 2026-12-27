@@ -221,8 +221,8 @@ theorem exponentEquiv_totalBoundaryExponent
     (models₁ c).coe_chargeKernelEquiv_apply_eq_totalBoundaryExponent Q₁ hd₁ t₁ rfl
   rw [← ht₀, ← ht₁]
   have h := R.exponentEquiv_eq_signed_picard_pullback hmark₀ hmark₁ e₀ e₁ he₀ he₁ hC
-    Q₀.rayOrder Q₀.vertex_eq Q₀.det_succ Q₀.exists_cone_of_numbered_node
-    Q₁.rayOrder Q₁.vertex_eq Q₁.det_succ Q₁.exists_cone_of_numbered_node
+    Q₀.rayOrder Q₀.component_eq Q₀.det_succ Q₀.exists_cone_of_numbered_node
+    Q₁.rayOrder Q₁.component_eq Q₁.det_succ Q₁.exists_cone_of_numbered_node
     (fun c ↦ ⟨(models₀ c).nonempty_contractedToricFiber,
       (models₀ c).genus_eq_zero_at_boundary_normalization Q₀⟩)
     (fun c ↦ ⟨(models₁ c).nonempty_contractedToricFiber,

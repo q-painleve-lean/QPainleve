@@ -207,7 +207,7 @@ private theorem exists_markedPicardEquiv :
     hρ.apply_of_realization w R (fun x ↦ ⟨p _⟩)
   refine ⟨hρ.sign_apply_word w, ?_, ?_⟩
   · have h := chargeKernelAction_eq_signedOrthogonalRestriction Q.rayOrder
-      Q.vertex_eq Q.det_succ Q.exists_cone_of_numbered_node boundaryClass hD hmark w R
+      Q.component_eq Q.det_succ Q.exists_cone_of_numbered_node boundaryClass hD hmark w R
       (w.centerPartialMap_hom (K := k₀) P) P hcharge hker e he
       (U := Set.univ) (fun _ ↦ ⟨Set.mem_univ _, Set.mem_univ _⟩)
       (fun c _ ↦ (hnodal c).genus_zero) (fun c _ ↦ ⟨p c⟩)

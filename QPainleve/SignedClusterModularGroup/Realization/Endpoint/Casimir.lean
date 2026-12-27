@@ -169,7 +169,7 @@ theorem existsUnique_exchangeKernelEquiv_of_presentation
     rw [hρ w (C := Cw[word,P]) R hmodels]
     refine ⟨?_, ?_⟩
     · have h := chargeKernelAction_eq_signedOrthogonalRestriction Q.rayOrder
-        Q.vertex_eq Q.det_succ Q.exists_cone_of_numbered_node d hD hmark word R
+        Q.component_eq Q.det_succ Q.exists_cone_of_numbered_node d hD hmark word R
         (word.centerPartialMap_hom (K := k₀) P) P hcharge hker e he
         (U := {c : Point Centers[r] | c.left (default : S) ∈ U₀[P]})
         (word.centerPoint_endpoints_mem_noncollision P hker)

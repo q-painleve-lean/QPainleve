@@ -143,8 +143,7 @@ theorem xPullback_eq_iff_signedLoopInvariants_eq {k : Type*} [Field k] [CharZero
     (hE : E.matrix = chargeExchangeMatrix b.detDualEquiv.toLinearMap (Fan.rayChargeMap s))
     (hindex : (Fan.rayChargeMap s).range.toAddSubgroup.index ≠ 0)
     (u : ZMod m ≃ Φ.Ray)
-    (hvertices : ∀ j, (Φ.boundaryIdealSheaf k₀).subscheme.dualGraphVertexEquiv a (τ.vertex j) =
-      Φ.boundaryNormalizationComponentEquiv k₀ (u j))
+    (hcomp : ∀ j, τ.component j = Φ.boundaryNormalizationComponentEquiv k₀ (u j))
     (hdet : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1)
     (hnodes : ∀ j, ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ ∧
       (Φ.boundaryIdealSheaf k₀).subschemeι
@@ -175,10 +174,10 @@ theorem xPullback_eq_iff_signedLoopInvariants_eq {k : Type*} [Field k] [CharZero
   have hker : E.matrix.mulVecLin.ker = Q.charge.ker := by
     rw [hE, hcharge]
     exact Fan.ker_chargeExchangeMatrix_rayChargeMap b s hindex
-  have hcharge₁ := chargeKernelAction_eq_signedOrthogonalRestriction u hvertices hdet hnodes
+  have hcharge₁ := chargeKernelAction_eq_signedOrthogonalRestriction u hcomp hdet hnodes
     D hD hmark w R hC Q hcharge hker e he hU (fun t ht ↦ (hnodal t ht).genus_zero)
     (fun t ht ↦ ⟨p t ht⟩)
-  have hcharge₂ := chargeKernelAction_eq_signedOrthogonalRestriction u hvertices hdet hnodes
+  have hcharge₂ := chargeKernelAction_eq_signedOrthogonalRestriction u hcomp hdet hnodes
     D hD hmark v R' hC' Q hcharge hker e he hU' (fun t ht ↦ (hnodal t ht).genus_zero)
     (fun t ht ↦ ⟨p t ht⟩)
   -- Read the geometric boundary permutations from the same integer table.
@@ -200,7 +199,7 @@ theorem xPullback_eq_iff_signedLoopInvariants_eq {k : Type*} [Field k] [CharZero
     hSymm hB.1 (BoundaryCycle.span_sup_orthogonal_rat hGram hSymm hB)
     horient ((LinearEquiv.autCongr e).injective hres) hj
   exact (Path.xRationalMap_eq_iff k₀ w v).mp
-    (R.xMap_eq_of_marked_actions_on_center_domains R' hcΦ u hvertices hdet hnodes
+    (R.xMap_eq_of_marked_actions_on_center_domains R' hcΦ u hcomp hdet hnodes
       (fun x ↦ p _ (hU x).1) (Set.range p₀.boundaryRayEmbedding)
       (.of_nodalContractions hsep p₀ hnodal₀ p hnodal (fun x ↦ (hU x).2))
       (.of_nodalContractions hsep p₀ hnodal₀ p hnodal (fun x ↦ (hU' x).2)) hpic hboundary)
