@@ -7,6 +7,7 @@ module
 
 public import QPainleve.Algebra.QuantumTorus.IntegralTwist
 import Mathlib.LinearAlgebra.Basis.Bilinear
+import TauCeti.Algebra.Group.Units.Basic
 
 /-!
 # Changes of coordinates for the integral quantum torus
@@ -111,22 +112,17 @@ def baseChange (hr : algebraMap R S (q : R) = (r : S)) :
     (LinearMap.map_mul_iff (extendLinear q r).toLinearMap).mpr <|
     LinearMap.ext_basis ((basis q).baseChange S) ((basis q).baseChange S) fun m n ↦ by
       change extendLinear q r (_ * _) = extendLinear q r _ * extendLinear q r _
-      have h : Units.map (algebraMap R S).toMonoidHom q = r := Units.ext hr
-      have hh (i : ℤ) : algebraMap R S (↑(q ^ i) : R) = ↑(r ^ i) :=
-        congrArg Units.val
-          ((map_zpow (Units.map (algebraMap R S).toMonoidHom) q i).trans (by rw [h]))
       rw [Module.Basis.baseChange_apply, Module.Basis.baseChange_apply, basis_apply,
         basis_apply, extendLinear_Z, extendLinear_Z, Algebra.TensorProduct.tmul_mul_tmul,
-        one_mul, Z_mul, Z_mul, ← TensorProduct.smul_tmul, Algebra.smul_def, hh,
-        ← smul_eq_mul, ← TensorProduct.smul_tmul', map_smul, extendLinear_Z]
+        one_mul, Z_mul, Z_mul, TensorProduct.tmul_smul, algebra_compatible_smul S,
+        map_smul, Units.map_val_zpow hr, extendLinear_Z]
 
 theorem baseChange_one_tmul_Z (m : ℤ × ℤ) :
     baseChange q r hr (1 ⊗ₜ[R] Z q m) = Z r m := extendLinear_Z q r m
 
 @[simp] theorem baseChange_tmul_Z (s : S) (m : ℤ × ℤ) :
     baseChange q r hr (s ⊗ₜ[R] Z q m) = s • Z r m := by
-  rw [← baseChange_one_tmul_Z q r hr m, ← map_smul, TensorProduct.smul_tmul', smul_eq_mul,
-    mul_one]
+  rw [TensorProduct.tmul_eq_smul_one_tmul, map_smul, baseChange_one_tmul_Z]
 
 /-- The transition between two trivializations pulls back to the transition
 with the same lattice map and the scalar extension of the translation. -/
@@ -144,8 +140,8 @@ theorem baseChange_change :
     rw [Module.Basis.baseChange_apply, basis_apply]
     exact h m
   intro m
-  rw [change_Z, ← TensorProduct.smul_tmul, Algebra.smul_def, mul_one, baseChange_tmul_Z,
-    baseChange_one_tmul_Z, change_Z]
+  rw [change_Z, TensorProduct.tmul_smul, algebra_compatible_smul S, map_smul,
+    baseChange_one_tmul_Z, baseChange_one_tmul_Z, change_Z]
   rfl
 
 end Scalars
@@ -169,8 +165,7 @@ def mapCoeffs : Torus q →+* Torus r :=
   let _ := φ.toAlgebra
   change baseChange q r hφ (1 ⊗ₜ[R] (a • x)) =
     φ a • baseChange q r hφ (1 ⊗ₜ[R] x)
-  rw [← TensorProduct.smul_tmul, Algebra.smul_def, mul_one, ← map_smul,
-    TensorProduct.smul_tmul', smul_eq_mul, mul_one]
+  rw [TensorProduct.tmul_smul, algebra_compatible_smul S, map_smul]
   rfl
 
 /-- The images of all normalized monomials characterize extension of coefficients. -/

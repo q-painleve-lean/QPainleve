@@ -175,6 +175,14 @@ def ZUnit (m : ℤ × ℤ) : (Torus q)ˣ :=
 @[simp] theorem val_inv_ZUnit (m : ℤ × ℤ) :
     (↑(ZUnit q m)⁻¹ : Torus q) = ((q ^ ε m : Rˣ) : R) • Z q (-m) := (rfl)
 
+@[simp] theorem ZUnit_zero : ZUnit q 0 = 1 :=
+  Units.ext (Z_zero q)
+
+@[simp] theorem ZUnit_mul (m n : ℤ × ℤ) :
+    ZUnit q m * ZUnit q n =
+      Units.map (algebraMap R (Torus q)) (q ^ twist m n) * ZUnit q (m + n) :=
+  Units.ext <| by simp [Algebra.smul_def, -map_zpow]
+
 /-- Change to the ordered monomials, without adjoining a square root. -/
 def orderedEquiv : Torus q ≃ₐ[R] QuantumTorus R (ℤ × ℤ) q ordered :=
   TwistedMonoidAlgebra.equivOfCoboundary (QuantumTorus.factorSet q ordered) (factor q)
@@ -313,5 +321,11 @@ def operatorEquiv : (Torus q →ₐ[R] A) ≃ Operators q A where
 
 @[simp] theorem operatorEquiv_symm_apply (p : Operators q A) :
     operatorEquiv.symm p = p.lift := (rfl)
+
+@[simp] theorem operators_lift (p : Operators q A) : operators p.lift = p :=
+  operatorEquiv.apply_symm_apply p
+
+@[simp] theorem lift_operators (f : Torus q →ₐ[R] A) : (operators f).lift = f :=
+  operatorEquiv.symm_apply_apply f
 
 end QPainleve.IntegralTorus
