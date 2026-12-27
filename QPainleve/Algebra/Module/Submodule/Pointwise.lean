@@ -43,7 +43,7 @@ theorem units_map_algebraMap_smul (u : Kˣ) (N : Submodule K M) :
   (units_smul_eq_smul_of_val_eq rfl N).trans (smul_eq_self_of_isUnit u.isUnit)
 
 /-- Unit rescaling preserves all powers of a scalar action on a submodule. -/
-theorem units_smul_pow_smul (u : Kˣ) (y : A) (n : ℕ) (L : Submodule K M) :
+@[simp] theorem units_smul_pow_smul (u : Kˣ) (y : A) (n : ℕ) (L : Submodule K M) :
     ((u : K) • y) ^ n • L = y ^ n • L := by
   rw [smul_pow, Algebra.smul_def, mul_smul]
   exact units_map_algebraMap_smul (A := A) (u ^ n) _
