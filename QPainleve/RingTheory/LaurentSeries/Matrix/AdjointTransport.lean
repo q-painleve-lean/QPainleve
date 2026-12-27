@@ -23,7 +23,8 @@ variable {R n : Type*} [CommSemiring R] [Fintype n] [DecidableEq n]
 scaled by `q` and the frame changed by `A`. -/
 def localAdjointTransport (q : Rˣ) (A : (Matrix n n R⸨X⸩)ˣ) :
     Matrix n n R⸨X⸩ ≃ₐ[R] Matrix n n R⸨X⸩ := by
-  letI : Algebra R (Matrix n n R⸨X⸩) := Algebra.ofModule smul_mul_assoc mul_smul_comm
+  -- Match the coefficient action used by rescale.
+  letI : Algebra R R⸨X⸩ := HahnSeries.instAlgebra
   exact (rescale q).mapMatrix.trans ((Matrix.GeneralLinearGroup.innerAut A⁻¹).restrictScalars R)
 
 @[simp] theorem localAdjointTransport_apply (q : Rˣ) (A : (Matrix n n R⸨X⸩)ˣ)
