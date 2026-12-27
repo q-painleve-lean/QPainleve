@@ -9,7 +9,6 @@ public import TauCeti.Algebra.QuantumTorus.Basic
 public import QPainleve.Algebra.MonoidAlgebra.Twisted.BaseChange
 import QPainleve.Algebra.Group.Commute
 import Mathlib.Algebra.Divisibility.Prod
-import TauCeti.LinearAlgebra.Determinant.Cons
 import TauCeti.LinearAlgebra.Determinant.Prod
 public import QPainleve.LinearAlgebra.Determinant.Dual
 
@@ -121,17 +120,11 @@ theorem degree_surjective {u : ℤ × ℤ} (hu : degree v u = 1) :
 the boundary character. -/
 theorem degree_eq_zero_iff {u : ℤ × ℤ} (hu : degree v u = 1) (g : ℤ × ℤ) :
     degree v g = 0 ↔ ∃ k : ℤ, k • (-v.2, v.1) = g := by
-  constructor
-  · intro hg
-    have hd (x : ℤ × ℤ) :
-        (Module.Basis.finTwoProd ℤ).det ![x, (-v.2, v.1)] = degree v x := by
-      rw [← Module.Basis.detDualEquiv_apply, Module.Basis.detDualEquiv_swap]
-      rfl
-    have h := (Module.Basis.finTwoProd ℤ).det_vecCons_fin_two_smul_eq_sub u (-v.2, v.1) g
-    rw [hd, hd, hu, hg, zero_smul, one_smul, zero_sub, ← neg_smul] at h
-    exact ⟨_, h.symm⟩
-  · rintro ⟨k, rfl⟩
-    rw [map_zsmul, degree_boundary, smul_zero]
+  change -((Module.Basis.finTwoProd ℤ).detDualEquiv (-v.2, v.1) g) = 0 ↔ _
+  rw [neg_eq_zero]
+  apply Module.Basis.detDualEquiv_apply_eq_zero_iff (u := -u)
+  rw [map_neg]
+  exact hu
 
 end Degree
 

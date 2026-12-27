@@ -7,7 +7,7 @@ module
 
 public import QPainleve.Algebra.MonoidAlgebra.Twisted.Graded
 public import Mathlib.LinearAlgebra.Pi
-public import TauCeti.Algebra.MonoidAlgebra.Twisted.Basic
+public import TauCeti.RepresentationTheory.ProjectiveRepresentation.Basic
 
 /-!
 # Transport from one grade
@@ -153,15 +153,21 @@ variable {R : Type*} [CommSemiring R] {α : Multiplicative G → Multiplicative 
   [∀ i, AddCommMonoid (W i)] [∀ i, Module R (W i)]
   (A : GradedTranslations d (fun g h ↦ α (ofAdd g) (ofAdd h)) V)
 
+/-- Product translations form a projective representation with the same
+factor set as the translations of the individual grades. -/
+theorem isProjectiveRep_productShift :
+    IsProjectiveRep (fun g : Multiplicative G ↦ A.productShift g.toAdd) α where
+  isFactorSet := inferInstance
+  map_one := A.productShift_zero
+  mul_apply g h := A.productShift_add g.toAdd h.toAdd
+
 /-- The twisted monoid algebra acts by translations on the full product of grades. -/
 def productAction : twistedMonoidAlgebra R (Multiplicative G) α →ₐ[R] Module.End R (∀ i, V i) :=
-  TwistedMonoidAlgebra.lift (fun g ↦ (A.productShift g.toAdd).toLinearMap)
-    (by change (A.productShift 0).toLinearMap = _; rw [A.productShift_zero]; rfl)
-    (fun g h ↦ LinearMap.ext (A.productShift_add g.toAdd h.toAdd))
+  A.isProjectiveRep_productShift.toAlgHom
 
 @[simp] theorem productAction_of (g : Multiplicative G) :
-    A.productAction (TwistedMonoidAlgebra.of g) = (A.productShift g.toAdd).toLinearMap := by
-  rw [productAction, TwistedMonoidAlgebra.lift_of]
+    A.productAction (TwistedMonoidAlgebra.of g) = (A.productShift g.toAdd).toLinearMap :=
+  A.isProjectiveRep_productShift.toAlgHom_of g
 
 /-- A compatible family of linear maps intertwines every algebra element,
 including arbitrary finite linear combinations of characters. -/
