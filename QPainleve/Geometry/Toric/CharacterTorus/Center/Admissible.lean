@@ -36,18 +36,7 @@ variable {N : Type*} {ι : Type u} [AddCommGroup N] [Fintype ι]
 local notation "L" => Fintype.linearCombination ℤ v
 local notation "roots" => Set.ofPred (fun x : (L).ker ↦ relationNorm b v x = 2)
 
-variable (d : (Fintype.linearCombination ℤ v).ker)
-
-/-- With the marked radical as normal exponent, admissibility represents the two
-geometric period conditions using the signed inverse convention. -/
-theorem admissible_periodMap_iff {R : Type*} [CommRing R] (t : ι → Rˣ) :
-    Admissible d roots (periodMap v t) ↔
-      (∀ n : ℕ, 0 < n → IsUnit ((periodMap v t (ofAdd d) : R) ^ n - 1)) ∧
-        AvoidsRootPowers b v t (periodMap v t (ofAdd d)) := by
-  rw [admissible_iff_isUnit_sub, avoidsRootPowers_iff]
-  rfl
-
-variable {b v d}
+variable {b v} {d : (Fintype.linearCombination ℤ v).ker}
 variable {R : Type*} [CommRing R] {t : ι → Rˣ}
 local notation "q" => periodMap v t (ofAdd d)
 
@@ -56,7 +45,8 @@ every base ring. This includes two different translates of the same label. -/
 theorem isUnit_sub_translates (h : Admissible d roots (periodMap v t))
     {i j : ι} (hv : v i = v j) {m n : ℤ} (hne : (i, m) ≠ (j, n)) :
     IsUnit ((↑(t i * q ^ m) : R) - ↑(t j * q ^ n)) := by
-  obtain ⟨hq, hr⟩ := (admissible_periodMap_iff b v d t).mp h
+  rw [admissible_iff_isUnit_sub] at h
+  obtain ⟨hq, hr⟩ := h
   by_cases hij : i = j
   · subst j
     have hmn : m ≠ n := fun he ↦ hne (he ▸ rfl)
@@ -65,8 +55,9 @@ theorem isUnit_sub_translates (h : Admissible d roots (periodMap v t))
     rcases hmn.lt_or_gt with hlt | hgt
     · simpa only [neg_sub] using (Units.isUnit_zpow_sub_zpow_of_lt hq n m hlt).neg
     exact Units.isUnit_zpow_sub_zpow_of_lt hq m n hgt
+  have ha := (avoidsRootPowers_iff b v t q).mpr hr
   exact Units.isUnit_mul_zpow_sub_mul_zpow
-    (hr.isUnit_div_sub_zpow (Ne.symm hij) hv.symm (n - m))
+    (ha.isUnit_div_sub_zpow (Ne.symm hij) hv.symm (n - m))
 
 /-- Inverting the coordinate on an opposite ray also separates all translates. -/
 theorem AvoidsRootPowers.isUnit_sub_translates_inv {z : Rˣ} (h : AvoidsRootPowers b v t z)
