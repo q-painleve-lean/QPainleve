@@ -145,7 +145,108 @@ theorem characterLine_hom_ext {L : S.Modules} (f g : characterLine hZ φ P ⟶ L
   refine Hom.ext_of_coversTop hJ f g P.coversTop fun ⟨T, ⟨p⟩⟩ ↦ ?_
   exact (cancel_epi (characterFrame hZ φ P T p).hom).mp (h T p)
 
+section Frames
+
+variable {L : S.Modules} [SheafOfModules.isInvertible S L]
+    (e : ∀ T : Over S, P.sheaf.obj.obj (op T) → (frameSheaf L hJ).obj.obj (op T))
+    (hn : ∀ {T T' : Over S} (f : T ⟶ T') p,
+      e T (P.sheaf.obj.map f.op p) = (frameSheaf L hJ).obj.map f.op (e T' p))
+    (he : ∀ (T : Over S) (g : G.obj.obj (op T)) p,
+      e T (g • p) = (show (GmGrp S J hJ).obj.obj (op T) from
+        (φ.hom.app (op T) g).down) • e T p)
+
+local notation "F" => frameTorsor L hJ hZ
+
+private def frameFamily : P.sheaf ⟶ (F).ulift.{u + 1}.sheaf :=
+  ObjectProperty.homMk
+    { app T := ↾fun p ↦ (F).uliftSectionsEquiv T (ULift.up (e T.unop p))
+      naturality T T' f := by
+        ext p
+        change (F).uliftSectionsEquiv T' (ULift.up (e _ (P.sheaf.obj.map f p))) =
+          (F).ulift.{u + 1}.sheaf.obj.map f ((F).uliftSectionsEquiv T (ULift.up (e _ p)))
+        rw [Sheaf.Torsor.ulift_map_uliftSectionsEquiv]
+        exact congrArg (fun x ↦ (F).uliftSectionsEquiv.{u + 1} T' (ULift.up x)) (hn f.unop p) }
+
+private def liftedFrameMap : P.map φ ⟶ (F).ulift.{u + 1} :=
+  Sheaf.Torsor.mapLift (frameFamily hZ P e hn) fun T g p ↦ by
+    change (F).uliftSectionsEquiv T (ULift.up (e _ (g • p))) =
+      φ.hom.app T g • (F).uliftSectionsEquiv T (ULift.up (e _ p))
+    rw [Sheaf.Torsor.ulift_smul, he]
+
+private def frameComparison :
+    frameTorsor (characterLine hZ φ P) hJ hZ ≅ F :=
+  Sheaf.Torsor.isoOfUliftIso ((characterFrameIso hZ φ P).symm ≪≫
+    asIso (liftedFrameMap hZ φ P e hn he))
+
+private theorem frameComparison_apply (T : Over S) (p : P.sheaf.obj.obj (op T)) :
+    (frameComparison hZ φ P e hn he).hom.hom.hom.app (op T)
+      (characterFrameSection hZ φ P T p) = e T p := by
+  let a := characterFrameIso hZ φ P
+  have hh : P.toMap φ ≫ (liftedFrameMap hZ φ P e hn he).hom = frameFamily hZ P e hn :=
+    Sheaf.Torsor.toMap_mapLift _ _
+  have hx := congrArg (fun u ↦ u.hom.app (op T) p) hh
+  have ha := congrArg (fun u ↦ u.hom.hom.app (op T) ((P.toMap φ).hom.app (op T) p))
+    a.hom_inv_id
+  simp only [Sheaf.Torsor.comp_hom, Sheaf.Torsor.id_hom, ObjectProperty.FullSubcategory.comp_hom,
+    ObjectProperty.FullSubcategory.id_hom, NatTrans.comp_app, NatTrans.id_app, types_comp_apply,
+    types_id_apply, a] at hx ha
+  rw [frameComparison, Sheaf.Torsor.isoOfUliftIso_hom_app]
+  simp only [Iso.trans_hom,
+    Iso.symm_hom, asIso_hom, Sheaf.Torsor.comp_hom, ObjectProperty.FullSubcategory.comp_hom,
+    NatTrans.comp_app, types_comp_apply]
+  erw [← characterFrameIso_toMap hZ φ P T p, ha, hx]
+  exact congrArg ULift.down ((F).uliftSectionsEquiv.{u + 1} (op T) |>.symm_apply_apply _)
+
+private def coreComparison : (characterLineFunctor hZ φ).obj P ⟶
+    (⟨⟨L, inferInstance⟩⟩ : Core (InvertibleSheaf S)) :=
+  (frameTorsorFunctor hJ hZ).preimage (frameComparison hZ φ P e hn he).hom
+
+/-- A natural equivariant frame over a torsor identifies its character line with the target. -/
+def characterLineIsoOfFrames : characterLine hZ φ P ≅ L :=
+  (SheafOfModules.isInvertible S).ι.mapIso (coreComparison hZ φ P e hn he).iso
+
+/-- The comparison sends the tautological frame to the prescribed frame. -/
+@[simp]
+theorem characterFrame_comp_isoOfFrames (T : Over S) (p : P.sheaf.obj.obj (op T)) :
+    characterFrame hZ φ P T p ≪≫
+      (pullback T.hom).mapIso (characterLineIsoOfFrames hZ φ P e hn he) =
+      frameSheafObjEquiv L T (e T p) := by
+  have hc := frameTorsorFunctor_map_hom_app hJ hZ (coreComparison hZ φ P e hn he)
+    (op T) (characterFrameSection hZ φ P T p)
+  have hm : (frameTorsorFunctor hJ hZ).map (coreComparison hZ φ P e hn he) =
+      (frameComparison hZ φ P e hn he).hom := Functor.map_preimage _ _
+  rw [hm] at hc
+  rw [← frameSheafObjEquiv_characterFrameSection]
+  exact (frameSheafObjEquiv_frameMapOfIso (hJ := hJ)
+    (characterLineIsoOfFrames hZ φ P e hn he) T (characterFrameSection hZ φ P T p)).symm.trans
+      (congrArg (frameSheafObjEquiv L T) (hc.symm.trans
+        (frameComparison_apply hZ φ P e hn he T p)))
+
+/-- The prescribed values on the frames determine the comparison uniquely. -/
+theorem characterLineIsoOfFrames_unique (i : characterLine hZ φ P ≅ L)
+    (hi : ∀ (T : Over S) (p : P.sheaf.obj.obj (op T)),
+      characterFrame hZ φ P T p ≪≫ (pullback T.hom).mapIso i = frameSheafObjEquiv L T (e T p)) :
+    i = characterLineIsoOfFrames hZ φ P e hn he := by
+  apply Iso.ext
+  refine characterLine_hom_ext hZ φ P _ _ fun T p ↦ ?_
+  exact congrArg Iso.hom ((hi T p).trans
+    (characterFrame_comp_isoOfFrames hZ φ P e hn he T p).symm)
+
+end Frames
+
 variable {P} {Q : Sheaf.Torsor G}
+
+/-- The isomorphism of character lines induced by a morphism of torsors. -/
+def characterLineIso (f : P ⟶ Q) : characterLine hZ φ P ≅ characterLine hZ φ Q :=
+  (SheafOfModules.isInvertible S).ι.mapIso ((characterLineFunctor hZ φ).map f).iso
+
+@[simp] theorem characterLineIso_id :
+    characterLineIso hZ φ (𝟙 P) = Iso.refl (characterLine hZ φ P) := by
+  simp [characterLineIso, characterLine]
+
+@[simp] theorem characterLineIso_comp {U : Sheaf.Torsor G} (f : P ⟶ Q) (g : Q ⟶ U) :
+    characterLineIso hZ φ (f ≫ g) = characterLineIso hZ φ f ≪≫ characterLineIso hZ φ g := by
+  simp [characterLineIso, characterLine]
 
 /-- A morphism of torsors transports the associated frame torsors naturally. -/
 theorem characterFrameIso_naturality (f : P ⟶ Q) :
@@ -159,9 +260,8 @@ theorem characterFrameIso_naturality (f : P ⟶ Q) :
 /-- Applying the induced line isomorphism to a frame agrees with transporting
 the section in the original torsor. -/
 theorem characterFrame_naturality (f : P ⟶ Q) (T : Over S) (p : P.sheaf.obj.obj (op T)) :
-    characterFrame hZ φ P T p ≪≫ (pullback T.hom).mapIso
-      ((SheafOfModules.isInvertible S).ι.mapIso ((characterLineFunctor hZ φ).map f).iso) =
-        characterFrame hZ φ Q T (f.hom.hom.app (op T) p) := by
+    characterFrame hZ φ P T p ≪≫ (pullback T.hom).mapIso (characterLineIso hZ φ f) =
+      characterFrame hZ φ Q T (f.hom.hom.app (op T) p) := by
   have hn := congrArg (fun a ↦ a.hom.hom.app (op T) ((P.toMap φ).hom.app (op T) p))
     (characterFrameIso_naturality hZ φ f)
   have ht := congrArg (fun a ↦ a.hom.app (op T) p) (Sheaf.Torsor.toMap_mapFunctor_map φ f)

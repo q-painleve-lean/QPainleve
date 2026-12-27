@@ -41,6 +41,13 @@ def mulIso (m n : M) :
       (χ.weightFrame hJ hZ (m * n) P T p).hom :=
   frameTensor_comp_characterLineMulIso hZ P (χ.character_mul hJ m n) T p
 
+/-- The inverse product takes the frame of a product to the tensor of the frames. -/
+@[reassoc (attr := simp)]
+theorem frame_mul_inv (m n : M) (T : Over S) (p : P.sheaf.obj.obj (op T)) :
+    (χ.weightFrame hJ hZ (m * n) P T p).hom ≫ (pullback T.hom).map (χ.mulIso hJ hZ P m n).inv =
+      frameTensor T.hom (χ.weightFrame hJ hZ m P T p).hom (χ.weightFrame hJ hZ n P T p).hom :=
+  characterFrame_comp_characterLineMulIso_inv hZ P (χ.character_mul hJ m n) T p
+
 /-- The neutral character identifies the structure sheaf with its weight line. -/
 def unitIso : 𝟙_ S.Modules ≅ χ.weightLine hJ hZ 1 P :=
   characterLineUnitIso hZ P (χ.character_one hJ)
@@ -49,5 +56,11 @@ def unitIso : 𝟙_ S.Modules ≅ χ.weightLine hJ hZ 1 P :=
 theorem frame_one (T : Over S) (p : P.sheaf.obj.obj (op T)) :
     (pullback T.hom).map (χ.unitIso hJ hZ P).hom = (χ.weightFrame hJ hZ 1 P T p).hom :=
   pullback_map_characterLineUnitIso_hom hZ P (χ.character_one hJ) T p
+
+/-- The inverse unit carries the neutral frame to the identity. -/
+@[reassoc (attr := simp)]
+theorem frame_one_inv (T : Over S) (p : P.sheaf.obj.obj (op T)) :
+    (χ.weightFrame hJ hZ 1 P T p).hom ≫ (pullback T.hom).map (χ.unitIso hJ hZ P).inv = 𝟙 _ :=
+  characterFrame_comp_characterLineUnitIso_inv hZ P (χ.character_one hJ) T p
 
 end AlgebraicGeometry.Scheme.Modules.WeightEvaluation

@@ -36,7 +36,9 @@ variable {S : Scheme.{u}} {J : GrothendieckTopology Scheme.{u}}
 
 local notation "W" => χ.weightFunctor hJ hZ P
 
-private theorem frame_map {m n : Discrete M} (f : m ⟶ n) (T : Over S)
+/-- Transport along a morphism of discrete weights preserves the local frame. -/
+@[reassoc (attr := simp)]
+theorem frame_map {m n : Discrete M} (f : m ⟶ n) (T : Over S)
     (p : P.sheaf.obj.obj (op T)) :
     (χ.weightFrame hJ hZ m.as P T p).hom ≫ (pullback T.hom).map ((W).map f) =
       (χ.weightFrame hJ hZ n.as P T p).hom := by
