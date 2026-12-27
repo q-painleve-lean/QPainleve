@@ -36,6 +36,8 @@ public section
 open AlgebraicGeometry CategoryTheory DihedralGroup Multiplicative QPainleve
 open TauCeti.AlgebraicGeometry TauCeti.Toric LineBundleClass
 
+open scoped QPainleve.RationalSurface
+
 namespace AlgebraicGeometry.Scheme.IdealSheafData
 
 variable {k₀ : Type} [Field k₀] [IsAlgClosed k₀] [NeZero (2 : k₀)]
@@ -44,15 +46,6 @@ local notation "S" => Spec (CommRingCat.of k₀)
 local notation "g(" X ")" => (X ↘ S)
 local notation "K(" X ")" => LineBundleClass.mk (Scheme.canonicalBundle k₀ X 2)
 local notation "P(" D "," p ")" => Additive.ofMul (primeDivisorClass (boundaryPrimeEmbedding D p))
-
-local macro "withRationalSurface[" k:term "," X:term "," body:term "]" : term =>
-  `(let f := $X ↘ Spec (CommRingCat.of $k)
-    letI : Smooth f := SmoothOfRelativeDimension.smooth 2 f
-    letI : IsIntegral $X := (inferInstance : Scheme.IsRationalOver f).isIntegral_of_smooth
-    letI : IsNoetherian $X := isNoetherian_of_finiteType f
-    letI : ∀ x : $X, UniqueFactorizationMonoid (($X).presheaf.stalk x) :=
-      f.uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
-    $body)
 
 variable {X Y : Scheme} [X.Over (Spec (.of k₀))] [Y.Over (Spec (.of k₀))] [X.IsProjectiveOver k₀]
   [Y.IsProjectiveOver k₀]
@@ -102,12 +95,16 @@ theorem exists_pair_iso_of_root_free_signed_boundary_period
   withRationalSurface[k₀,X,withRationalSurface[k₀,Y,by
   have hpres := D.hasToricPresentation_of_anticanonical_cycle k₀ (Pi.basisFun ℤ (Fin 2))
     (isIntegralLattice_intCast 2) A hD hcanD
+  have gD := hpres.genus_blowupComponent_eq_zero hD
+  have gE := hE.genus_blowupComponent_eq_zero_of_anticanonical C hcanE
   exact D.exists_pair_iso_of_root_free_signed_boundary_period_of_toric_presentation
     k₀ A C hD hE act G hclass hcanD hcanE
     (Chow.prime_self_intersection_ne_neg_two_off_boundary k₀ hD hcanD hrootD)
     (Chow.prime_self_intersection_ne_neg_two_off_boundary k₀ hE hcanE hrootE)
-    (hpres.genus_blowupComponent_eq_zero hD)
-    (hE.genus_blowupComponent_eq_zero_of_anticanonical C hcanE) hperiod hpres hH hGH]]
+    gD gE (fun x y h ↦ by
+      simpa only [hE.anticanonicalBoundaryPeriod_eq_boundaryPeriod C hcanE gE,
+        hD.anticanonicalBoundaryPeriod_eq_boundaryPeriod A hcanD gD] using hperiod x y h)
+    hpres hH hGH]]
 
 /-- For root-free pairs with nef anticanonical boundary of square zero,
 compatibility of the boundary classes and signed periods suffices to realize
@@ -120,11 +117,15 @@ theorem exists_pair_iso_of_root_free_signed_boundary_period_of_nef
   withRationalSurface[k₀,X,withRationalSurface[k₀,Y,by
   have hpres := D.hasToricPresentation_of_anticanonical_cycle k₀ (Pi.basisFun ℤ (Fin 2))
     (isIntegralLattice_intCast 2) A hD hcanD
+  have gD := hpres.genus_blowupComponent_eq_zero hD
+  have gE := hE.genus_blowupComponent_eq_zero_of_anticanonical C hcanE
   exact D.exists_pair_iso_of_root_free_signed_boundary_period_of_toric_presentation_of_nef
     k₀ A C hD hE act G hclass hcanD hcanE
     (Chow.prime_self_intersection_ne_neg_two_off_boundary k₀ hD hcanD hrootD)
     (Chow.prime_self_intersection_ne_neg_two_off_boundary k₀ hE hcanE hrootE)
-    (hpres.genus_blowupComponent_eq_zero hD)
-    (hE.genus_blowupComponent_eq_zero_of_anticanonical C hcanE) hperiod hpres hnefD hnefE hsq]]
+    gD gE (fun x y h ↦ by
+      simpa only [hE.anticanonicalBoundaryPeriod_eq_boundaryPeriod C hcanE gE,
+        hD.anticanonicalBoundaryPeriod_eq_boundaryPeriod A hcanD gD] using hperiod x y h)
+    hpres hnefD hnefE hsq]]
 
 end AlgebraicGeometry.Scheme.IdealSheafData

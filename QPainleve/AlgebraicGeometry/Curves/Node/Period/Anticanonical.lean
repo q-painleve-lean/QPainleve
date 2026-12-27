@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.AffineSpace.Dimension
+public import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Notation
 public import QPainleve.AlgebraicGeometry.Curves.Node.Period.CycleAction
 public import QPainleve.AlgebraicGeometry.Curves.Node.Period.Restriction
 public import QPainleve.AlgebraicGeometry.Modules.Differentials.Canonical
@@ -26,6 +26,8 @@ public section
 open AlgebraicGeometry CategoryTheory QPainleve
 open TauCeti.AlgebraicGeometry TauCeti.Toric LineBundleClass
 
+open scoped QPainleve.RationalSurface
+
 namespace AlgebraicGeometry.Scheme.IdealSheafData
 
 variable {k₀ : Type} [Field k₀] [IsAlgClosed k₀] [NeZero (2 : k₀)]
@@ -33,15 +35,6 @@ variable {k₀ : Type} [Field k₀] [IsAlgClosed k₀] [NeZero (2 : k₀)]
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "g(" X ")" => (X ↘ S)
 local notation "K(" X ")" => LineBundleClass.mk (Scheme.canonicalBundle k₀ X 2)
-
-local macro "withRationalSurface[" k:term "," X:term "," body:term "]" : term =>
-  `(let f := $X ↘ Spec (CommRingCat.of $k)
-    letI : Smooth f := SmoothOfRelativeDimension.smooth 2 f
-    letI : IsIntegral $X := (inferInstance : Scheme.IsRationalOver f).isIntegral_of_smooth
-    letI : IsNoetherian $X := isNoetherian_of_finiteType f
-    letI : ∀ x : $X, UniqueFactorizationMonoid (($X).presheaf.stalk x) :=
-      f.uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
-    $body)
 
 variable {X : Scheme} [X.Over (Spec (.of k₀))] [X.IsProjectiveOver k₀]
   [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k₀))]
@@ -65,7 +58,6 @@ theorem IsEffectiveCartier.genus_blowupComponent_eq_zero_of_anticanonical
 
 /-- The oriented period of a numbered anticanonical cycle on a smooth projective
 rational surface. The numbering fixes the order of the branches. -/
-@[expose]
 noncomputable def IsEffectiveCartier.anticanonicalBoundaryPeriod
     (hK : LineBundleClass.mk hD.toInvertibleSheaf = K(X)) :
     withRationalSurface[k₀,X,Multiplicative (D.boundaryOrthogonal k₀) →* k₀ˣ] :=
