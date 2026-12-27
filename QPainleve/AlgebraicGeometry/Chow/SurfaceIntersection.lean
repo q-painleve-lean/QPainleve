@@ -18,6 +18,8 @@ public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
 public import QPainleve.AlgebraicGeometry.CartierDivisor.Excision
 public import QPainleve.AlgebraicGeometry.Morphisms.Smooth.Factorial
 public import QPainleve.AlgebraicGeometry.Scheme.LocalDimension
+public import TauCeti.LinearAlgebra.BilinearForm.Prod
+import TauCeti.LinearAlgebra.Matrix.Dual.Basic
 import QPainleve.AlgebraicGeometry.IdealSheaf.ClosedImmersion
 
 /-!
@@ -130,6 +132,18 @@ public noncomputable def intersectionBilinForm :
 public theorem intersectionBilinForm_apply (x y : Additive (LineBundleClass X)) :
     intersectionBilinForm k X x y = classIntersectionNumber k X x.toMul y.toMul := by
   simp only [intersectionBilinForm, classIntersectionForm_apply]
+
+/-- The integral intersection pairing of a smooth projective surface is symmetric. -/
+public theorem isSymm_intersectionBilinForm : (intersectionBilinForm k X).IsSymm :=
+  ⟨fun _ _ ↦ by simp only [intersectionBilinForm_apply, classIntersectionNumber_comm]⟩
+
+/-- Symmetry of the intersection pairing in Picard coordinates with one negative
+square per exceptional label. -/
+public theorem isSymm_intersectionBilinForm_prod_neg_dotProductBilin {ι : Type*} [Fintype ι] :
+    ((intersectionBilinForm k X).prod
+      (-(dotProductBilin ℤ ℤ : LinearMap.BilinForm ℤ (ι → ℤ)))).IsSymm :=
+  LinearMap.BilinForm.isSymm_prod_iff.mpr
+    ⟨isSymm_intersectionBilinForm k X, TauCeti.isSymm_dotProductBilin.neg⟩
 
 end SmoothSurface
 

@@ -86,4 +86,26 @@ theorem markedBoundaryMap_single_pairing_eq_strictBoundaryRayDegree
   rw [markedBoundaryMap_single_pairing K, htoric, strictBoundaryRayDegree_apply]
   simp only [Function.comp_apply, Equiv.symm_apply_apply, hsum, j]
 
+open Classical in
+/-- The pairing with a strict boundary ray records the two neighbors and the
+self-intersection corrected by the number of centers on that ray. -/
+theorem markedBoundaryMap_single_pairing_markedBoundaryMap
+    (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : Basis (Fin 2) ℤ N)
+    {n : ℕ} (u : ZMod n ≃ Φ.Ray) {ι : Type*} [Fintype ι] (s : ι → Φ.Ray)
+    (hu : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
+      ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ)
+    (a : Φ.Ray → ℤ) (k : ZMod n) :
+    LinearMap.BilinForm.prod (Chow.intersectionBilinForm K (Φ.finiteFanScheme K))
+        (-(dotProductBilin ℤ ℤ : LinearMap.BilinForm ℤ (ι → ℤ)))
+        (markedBoundaryMap K hΦ s (Pi.single (u k) 1)) (markedBoundaryMap K hΦ s a) =
+      a (u (k - 1)) + (Φ.rayBoundarySelfIntersection K hΦ (u k) -
+        ↑(Finset.univ.filter fun j ↦ s j = u k).card) * a (u k) + a (u (k + 1)) := by
+  rw [markedBoundaryMap_single_pairing K hΦ s _ (u k), markedBoundaryMap_apply K hΦ s a,
+    Φ.intersectionBilinForm_rayChartDivisorToPicard_single K hΦ b hc a
+      (by simpa only [sub_add_cancel] using hu (k - 1)) (hu k)]
+  rw [Finset.sum_eq_card_nsmul (b := -a (u k)) (fun j hj ↦ by
+    change -a (s j) = _
+    rw [(Finset.mem_filter.mp hj).2]), nsmul_eq_mul]
+  ring
+
 end TauCeti.Toric.Fan

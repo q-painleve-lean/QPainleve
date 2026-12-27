@@ -142,6 +142,34 @@ theorem apply_projectOffNegOne_eq_zero {c : M} (hc : B c c = -1) (x : M) :
     B (B.projectOffNegOne c x) c = 0 := by
   simp [hc]
 
+/-- Projecting off a class of square `-1` adds the product of the two incidence numbers. -/
+@[simp↓]
+theorem projectOffNegOne_pairing {c : M} (x y : M) (hc : B c c = -1) :
+    B (B.projectOffNegOne c x) (B.projectOffNegOne c y) =
+      B x y + B x c * B c y := by
+  rw [projectOffNegOne_apply B c y, add_right, smul_right, B.apply_projectOffNegOne_eq_zero hc,
+    mul_zero, add_zero, projectOffNegOne_apply, add_left, smul_left]
+
+open Classical in
+/-- Removing a square −1 vector and projecting preserves a weighted sum
+orthogonal to it. Any enumeration of the surviving labels works. -/
+theorem sum_skip {ι κ : Type*} [Fintype ι] [Fintype κ] {D : ι → M} {w : ι → R}
+    (k : ι) (e : κ ≃ {j // j ≠ k})
+    (hnull : B (∑ j, w j • D j) (D k) = 0) (hk : B (D k) (D k) = -1) :
+    ∑ i : κ, w (e.asEmbedding i) •
+        B.projectOffNegOne (D k) (D (e.asEmbedding i)) =
+      ∑ i, w i • D i := by
+  let P := B.projectOffNegOne (D k)
+  have hP : P (∑ i, w i • D i) = ∑ i, w i • D i := by
+    dsimp only [P]
+    rw [BilinForm.projectOffNegOne_apply, hnull, zero_smul, add_zero]
+  have hh := (Fintype.sum_eq_add_sum_subtype_ne (fun j ↦ w j • D j) k).symm
+  rw [← Equiv.sum_comp e (fun j ↦ w j.val • D j.val)] at hh
+  have hc : P (D k) = 0 := by simp [P, hk]
+  have hm := congrArg P hh
+  rw [hP, map_add, map_smul, hc, smul_zero, zero_add, map_sum] at hm
+  simpa only [map_smul, Equiv.asEmbedding_apply] using hm
+
 private theorem span_map_projectOffNegOne_le_ker (c : M) (l : List M) (hc : B c c = -1) :
     span R {x | x ∈ l.map (B.projectOffNegOne c)} ≤ LinearMap.ker (B.flip c) := by
   apply span_le.mpr
@@ -252,6 +280,16 @@ theorem projectOffNegOnes_eq_projection (hB : B.IsRefl) (l : List M)
   have hp := B.isProj_projectOffNegOnes hB l hsq
   simpa only [hp.range, B.ker_projectOffNegOnes l hsq] using
     IsIdempotentElem.eq_projection hp.isIdempotentElem
+
+/-- Equality of the eliminated spans suffices for equality of the resulting
+linear projections, regardless of how the vectors are listed. -/
+theorem projectOffNegOnes_eq_of_span_eq (hB : B.IsRefl) {l t : List M}
+    (hl : ∀ c ∈ B.orthogonalizeNegOnes l, B c c = -1)
+    (ht : ∀ c ∈ B.orthogonalizeNegOnes t, B c c = -1)
+    (he : Submodule.span R {c | c ∈ l} = Submodule.span R {c | c ∈ t}) :
+    B.projectOffNegOnes l = B.projectOffNegOnes t := by
+  rw [B.projectOffNegOnes_eq_projection hB l hl, B.projectOffNegOnes_eq_projection hB t ht]
+  simp only [he]
 
 variable {C : BilinForm R N} (f : M →ₗ[R] N) (hf : ∀ x y, C (f x) (f y) = B x y)
 

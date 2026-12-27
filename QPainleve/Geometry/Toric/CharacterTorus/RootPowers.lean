@@ -7,6 +7,8 @@ module
 
 public import QPainleve.Geometry.Toric.RelationNorm
 public import QPainleve.Geometry.Toric.CharacterTorus.Period.Map
+import QPainleve.Algebra.Ring.Units
+import TauCeti.LinearAlgebra.QuadraticForm.Basic
 
 /-!
 # Root periods of pairs of toric centers
@@ -101,6 +103,14 @@ theorem AvoidsRootPowers.isUnit_mul_sub_zpow (h : AvoidsRootPowers b v t q)
   rw [mul_sub, Units.mul_inv, sub_mul, one_mul, mul_assoc, Units.inv_mul, mul_one] at he
   simpa only [neg_sub] using he.neg
 
+/-- Inverting the coordinate on an opposite ray also separates all translates. -/
+theorem AvoidsRootPowers.isUnit_sub_translates_inv {z : Rˣ} (h : AvoidsRootPowers b v t z)
+    {i j : ι} (hij : i ≠ j) (hv : v i = -v j) (m n : ℤ) :
+    IsUnit ((↑(t i * z ^ m) : R) - ↑((t j)⁻¹ * z ^ n)) := by
+  apply Units.isUnit_mul_zpow_sub_mul_zpow
+  rw [div_inv_eq_mul]
+  exact h.isUnit_mul_sub_zpow hij hv (n - m)
+
 variable [Nontrivial R]
 
 /-- At every nontrivial point a unit difference excludes equality of periods. -/
@@ -109,6 +119,26 @@ theorem AvoidsRootPowers.ne_zpow (h : AvoidsRootPowers b v t q) (x : (A).ker)
     periodMap v t (ofAdd x) ≠ q ^ n := by
   intro he
   exact (h x hx n).ne_zero (sub_eq_zero.mpr (congrArg Units.val he))
+
+/-- Under root avoidance a relation of power period outside the radical
+has norm at least four. The norm is assumed positive semidefinite. -/
+theorem AvoidsRootPowers.four_le_relationNorm (hG : AvoidsRootPowers b v t q)
+    (hv : ∀ i, ¬ ∃ w, 2 • w = v i) (hQ : ∀ y, 0 ≤ relationNorm b v y)
+    (x : (A).ker) (hx : x ∉ (relationNorm b v).radical)
+    {n : ℤ} (hp : periodMap v t (ofAdd x) = q ^ n) : 4 ≤ relationNorm b v x := by
+  have hn : relationNorm b v x ≠ 0 := by
+    intro he
+    apply hx
+    rw [QuadraticMap.radical_eq_ker_polarBilin_of_isAddTorsionFree]
+    refine (LinearMap.BilinForm.apply_apply_same_eq_zero_iff (relationNorm b v).polarBilin
+      (fun y ↦ ?_) ⟨(relationNorm b v).isSymm_polarBilin.eq⟩).mp ?_
+    · rw [QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar_self, two_smul]
+      exact add_nonneg (hQ y) (hQ y)
+    · rw [QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar_self, he, smul_zero]
+  have hne : relationNorm b v x ≠ 2 := fun he ↦ hG.ne_zpow x he n hp
+  obtain ⟨k, hk⟩ := even_relationNorm b v hv x
+  have := hQ x
+  omega
 
 /-- On one ray the centers are in distinct `q`-orbits. -/
 theorem AvoidsRootPowers.div_ne_zpow (h : AvoidsRootPowers b v t q)
