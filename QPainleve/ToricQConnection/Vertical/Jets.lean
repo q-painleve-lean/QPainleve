@@ -5,8 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.JetRecovery
+public import QPainleve.ToricQConnection.EndpointJets
 public import QPainleve.ToricQConnection.Vertical.Denominator
+import QPainleve.Algebra.Module.Filtration.Orbit.Basic
 
 /-!
 # Vertical denominators on endpoint jets
@@ -29,8 +30,8 @@ variable {R M ι κ : Type*} [CommRing R] [AddCommGroup M] [Module R M]
   {F : M ≃ₗ[R] M}
 
 /-- The two vertical denominators, followed by the same chart power, preserve
-every jet kernel. It suffices to count the larger of the two sets of poles.
-In particular the total number of vertical labels always suffices. -/
+every jet kernel. Each direction counts only the poles needed on that side.
+At an increasing endpoint a polynomial factor costs no extra chart powers. -/
 theorem clear_vertical_jets (ha : ∀ i, Antitone (P i))
     (hf : ∀ i s x, F x ∈ P i (s + a i) ↔ x ∈ P i s)
     (hd : ∀ i s, (P i s).map D ≤ P i (s + b i))
@@ -40,8 +41,10 @@ theorem clear_vertical_jets (ha : ∀ i, Antitone (P i))
     (hF : ∀ j k x, F x ∈ V j (k + ε j) ↔ x ∈ V j k)
     (hc : ∀ j (k : ℤ), ∀ x ∈ V j k,
       D x - ((↑(q ^ ((1 - ε j) / 2 - ε j * k)) : R) * ξ j) • x ∈ V j (k + 1))
-    (hn : ∀ i, |a i| ≤ ((N : ℤ) - max (Finset.univ.filter fun j ↦ ε j = -1).card
-      (Finset.univ.filter fun j ↦ ε j = 1).card) * |b i|) :
+    (hn : ∀ i, 0 ≤ a i + N * |b i| +
+      min 0 ((↑(Finset.univ.filter fun j ↦ ε j = -1).card : ℤ) * b i))
+    (hn' : ∀ i, 0 ≤ -a i + N * |b i| +
+      min 0 ((↑(Finset.univ.filter fun j ↦ ε j = 1).card : ℤ) * b i)) :
     let J := jetStep (⨅ j, V j 0) P b
     (∀ n, J n ≤ (J n).comap (Z ^ N * aeval D (∏ j with ε j = -1,
       (X - C (ξ j))) * F.toLinearMap)) ∧
@@ -50,20 +53,11 @@ theorem clear_vertical_jets (ha : ∀ i, Antitone (P i))
   constructor
   · refine clear_split_jetStep (a := a) ha
       (fun i s ↦ map_le_iff_le_comap.mpr fun {x} hx ↦ (hf i s x).mpr hx) hd hz hu
-      _ ξ (fun x hx ↦ ?_) (fun i ↦ ?_)
-    · simpa using clear_forward hv he hF hc 1 hx
-    · exact (hn i).trans (mul_le_mul_of_nonneg_right
-        (sub_le_sub_left (by exact_mod_cast le_max_left _ _) _) (abs_nonneg _))
-  · refine clear_split_jetStep (a := -a) ha ?_ hd hz hu _ (fun j ↦ (q : R) * ξ j)
-      (fun x hx ↦ ?_) (fun i ↦ ?_)
-    · intro i s
-      apply map_le_iff_le_comap.mpr
-      intro x hx
-      change F.symm x ∈ P i (s + -a i)
-      rwa [← hf, F.apply_symm_apply, neg_add_cancel_right]
-    · simpa using clear_backward hv he hF hc 1 hx
-    · rw [Pi.neg_apply, abs_neg]
-      exact (hn i).trans (mul_le_mul_of_nonneg_right
-        (sub_le_sub_left (by exact_mod_cast le_max_right _ _) _) (abs_nonneg _))
+      _ ξ (fun x hx ↦ ?_) hn
+    simpa using clear_forward hv he hF hc 1 hx
+  · refine clear_split_jetStep (a := -a) ha
+      (fun i s ↦ (LinearEquiv.map_symm_of_mem_step_iff (hf i) s).le) hd hz hu _
+      (fun j ↦ (q : R) * ξ j) (fun x hx ↦ ?_) hn'
+    simpa using clear_backward hv he hF hc 1 hx
 
 end QPainleve.ToricQConnection
