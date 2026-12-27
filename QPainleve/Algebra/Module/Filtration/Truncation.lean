@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
+import TauCeti.Algebra.Module.Submodule.Quotient.Basic
 import TauCeti.LinearAlgebra.Submodule.CompleteFiltration
 
 /-! # Truncating a module exhausted by increasing submodules
@@ -20,7 +21,8 @@ public noncomputable section
 
 namespace Submodule
 
-variable {R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
+section
+variable {R M : Type*} [Semiring R] [AddCommMonoid M] [Module R M]
   {U : ℕ → Submodule R M} {T : Module.End R M}
   (hu : Monotone U) (ht : ∀ n, (U n).map T ≤ U (n + 1))
 
@@ -46,6 +48,12 @@ include ht in
 theorem map_pow_le_add (n k : ℕ) : (U n).map (T ^ k) ≤ U (n + k) := by
   rintro _ ⟨x, hx, rfl⟩
   exact Module.End.pow_apply_mem_of_map_le ht hx k
+
+include ht in
+/-- Every power preserves the union of the stages. -/
+theorem map_iSup_pow_le (k : ℕ) : (H).map (T ^ k) ≤ H := by
+  rw [map_iSup]
+  exact iSup_le fun i ↦ (map_pow_le_add ht i k).trans (le_iSup U _)
 
 variable (hg : (⨆ n, U n) ≤ U 1 ⊔ (⨆ n, U n).map T)
   (hp : ∀ n, (⨆ j, U j) ⊓ (U (n + 1)).comap T ≤ U n)
@@ -74,10 +82,18 @@ theorem inf_map_pow_eq_map (n k : ℕ) : U (n + k) ⊓ (H).map (T ^ k) = (U n).m
     refine le_antisymm ?_ (le_inf ((map_mono (map_pow_le_add ht n k)).trans (ht _))
       (map_mono (map_mono (le_iSup U n))))
     rintro _ ⟨hy, x, hx, rfl⟩
-    have hh : (H).map (T ^ k) ≤ H := by
-      rw [map_iSup]
-      exact iSup_le fun i ↦ (map_pow_le_add ht i k).trans (le_iSup U _)
-    exact mem_map_of_mem (ih.le ⟨hp (n + k) ⟨hh hx, hy⟩, hx⟩)
+    exact mem_map_of_mem (ih.le ⟨hp (n + k) ⟨map_iSup_pow_le ht k hx, hy⟩, hx⟩)
+
+end
+
+variable {R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
+  {U : ℕ → Submodule R M} {T : Module.End R M}
+  (hu : Monotone U) (ht : ∀ n, (U n).map T ≤ U (n + 1))
+
+local notation "H" => (⨆ n, U n)
+
+variable (hg : (⨆ n, U n) ≤ U 1 ⊔ (⨆ n, U n).map T)
+  (hp : ∀ n, (⨆ j, U j) ⊓ (U (n + 1)).comap T ≤ U n)
 
 /-- The inclusion of stage n+k computes the quotient by the kth power.
 This uses no injectivity assumption on the operator. -/
@@ -85,17 +101,19 @@ def truncationEquiv (hu : Monotone U) (ht : ∀ n, (U n).map T ≤ U (n + 1))
     (hg : H ≤ U 1 ⊔ (H).map T) (hp : ∀ n, H ⊓ (U (n + 1)).comap T ≤ U n)
     (n k : ℕ) :
     (U (n + k)).Subquotient ((U n).map (T ^ k)) ≃ₗ[R] (H).Subquotient ((H).map (T ^ k)) := by
-  refine LinearEquiv.ofBijective (Subquotient.map LinearMap.id
-    (show U (n + k) ≤ H from le_iSup U _)
-    (show (U n).map (T ^ k) ≤ (H).map (T ^ k) from map_mono (le_iSup U n))) ⟨?_, ?_⟩
-  · rw [Subquotient.map_injective_iff, comap_id]
-    exact (inf_map_pow_eq_map ht hp n k).le
-  · rw [Subquotient.map_surjective_iff, map_id]
+  have he : H ≤ (H).map (T ^ k) ⊔ U (n + k) := by
+    rw [sup_comm]
     exact (iSup_le_sup_map_pow hu ht hg k).trans (sup_le_sup (hu (Nat.le_add_left k n)) le_rfl)
+  exact (subquotientEquivOfEq _ _ _ _
+    ((inf_comm _ _).trans (inf_map_pow_eq_map ht hp n k)).symm
+    (inf_eq_right.mpr (le_iSup U _)).symm).trans
+      (infSubquotientEquivOfLeSup (map_iSup_pow_le ht k) he)
 
 @[simp] theorem truncationEquiv_mk (n k : ℕ) (x : U (n + k)) :
     truncationEquiv hu ht hg hp n k (Quotient.mk x) =
-      Quotient.mk (inclusion (le_iSup U (n + k)) x) :=
-  Subquotient.map_mk _ _ _ _
+      Quotient.mk (inclusion (le_iSup U (n + k)) x) := by
+  rw [truncationEquiv, LinearEquiv.trans_apply, subquotientEquivOfEq_mk,
+    infSubquotientEquivOfLeSup_apply_mk]
+  rfl
 
 end Submodule

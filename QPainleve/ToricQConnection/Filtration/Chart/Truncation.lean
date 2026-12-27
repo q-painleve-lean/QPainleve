@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.Filtration.ChartRecurrence
+public import QPainleve.ToricQConnection.Filtration.Chart.Recurrence
 public import QPainleve.Algebra.Module.Filtration.Truncation
 
 /-! # Finite presentations of truncated toric charts -/
@@ -51,16 +51,6 @@ theorem inf_poleBound_map_pow (n k : ℕ) :
     U (n + k) ⊓ (H).map (T.toLinearMap ^ k) = (U n).map (T.toLinearMap ^ k) :=
   inf_map_pow_eq_map (map_poleBound_le_succ ha ht)
     (fun j ↦ (iSup_inf_comap_poleBound ha ht j).le) n k
-
-include ht in
-/-- Translate every bound by the degree of the kth power. -/
-theorem map_pow_intersectionStep (a : ι → ℤ) (k : ℕ) :
-    (intersectionStep F a).map (T.toLinearMap ^ k) = intersectionStep F (a + k • b) := by
-  induction k with
-  | zero => simp [Module.End.one_eq_id]
-  | succ k ih =>
-    rw [pow_succ', Module.End.mul_eq_comp, Submodule.map_comp, ih, map_intersectionStep ht,
-      succ_nsmul, add_assoc]
 
 include ht in
 /-- Multiplication by the nth power identifies the opposite pole window
