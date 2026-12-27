@@ -8,6 +8,7 @@ module
 public import Mathlib.RingTheory.Spectrum.Prime.Topology
 
 import Mathlib.Algebra.Regular.Pow
+import TauCeti.RingTheory.Spectrum.Prime.Topology
 
 /-!
 # Regular equations for finite intersections of basic opens
@@ -21,7 +22,7 @@ public section
 namespace PrimeSpectrum
 
 /-- A finite intersection of basic opens of regular elements has a regular equation. -/
-theorem exists_regular_basicOpen_iInf {R ι : Type*} [CommRing R] [Finite ι] (g : ι → R)
+theorem exists_regular_basicOpen_iInf {R ι : Type*} [CommSemiring R] [Finite ι] (g : ι → R)
     (hg : ∀ i, IsRegular (g i)) :
     ∃ f : R, IsRegular f ∧ (⨅ i, basicOpen (g i)) = basicOpen f := by
   let : Fintype ι := Fintype.ofFinite ι
@@ -30,5 +31,14 @@ theorem exists_regular_basicOpen_iInf {R ι : Type*} [CommRing R] [Finite ι] (g
   rw [TopologicalSpace.Opens.coe_iInf]
   let : x.asIdeal.IsPrime := x.isPrime
   simp [Ideal.IsPrime.prod_mem_iff]
+
+/-- The comap of a semiring homomorphism lands in a basic open precisely when
+the defining element maps to a unit. -/
+theorem range_comap_subset_basicOpen_iff {R B : Type*} [CommSemiring R] [CommSemiring B]
+    (f : R →+* B) (r : R) :
+    Set.range (comap f) ⊆ basicOpen r ↔ IsUnit (f r) := by
+  rw [← Set.preimage_eq_univ_iff, ← basicOpen_eq_top_iff, ← comap_basicOpen]
+  rw [← TopologicalSpace.Opens.coe_eq_univ]
+  rfl
 
 end PrimeSpectrum

@@ -8,7 +8,6 @@ module
 public import QPainleve.Geometry.Toric.CharacterTorus.Scheme
 
 import QPainleve.AlgebraicGeometry.Scheme.BasicOpen
-import QPainleve.RingTheory.Spectrum.Prime.Topology
 import TauCeti.Algebra.MonoidAlgebra.Eigenvector
 import TauCeti.Algebra.MonoidAlgebra.Units
 import TauCeti.RingTheory.Spectrum.Prime.Topology
@@ -121,6 +120,11 @@ theorem isAffineOpen_distinctCentersOpen (s : ι → R) :
   rw [he]
   exact IsAffineOpen.Spec_basicOpen (R := .of (AddMonoidAlgebra k A)) f
 
+private theorem range_subset_iInf_iff {I T Y : Type*} [TopologicalSpace Y] [Finite I]
+    (f : T → Y) (U : I → Opens Y) :
+    Set.range f ⊆ (⨅ i, U i : Opens Y) ↔ ∀ i, Set.range f ⊆ U i := by
+  rw [Opens.coe_iInf, Set.subset_iInter_iff]
+
 /-- A family takes values in the distinct-center open exactly when the parameter
 differences on each ray are units on the base. -/
 theorem range_subset_distinctCentersOpen_iff (s : ι → R)
@@ -128,7 +132,7 @@ theorem range_subset_distinctCentersOpen_iff (s : ι → R)
     Set.range f ⊆ distinctCentersOpen k s ↔
       ∀ i j : ι, i ≠ j → s i = s j →
         IsUnit (f.appTop.hom ((Scheme.ΓSpecIso (.of (AddMonoidAlgebra k A))).inv (X i - X j))) := by
-  erw [distinctCentersOpen, TopologicalSpace.Opens.coe_iInf, Set.subset_iInter_iff]
+  erw [distinctCentersOpen, range_subset_iInf_iff]
   simp only [Subtype.forall, Prod.forall, forall_and_index]
   refine forall_congr' fun i ↦ forall_congr' fun j ↦ forall_congr' fun _ ↦
     forall_congr' fun _ ↦ ?_
@@ -140,7 +144,7 @@ theorem range_SpecMap_subset_distinctCentersOpen_iff (s : ι → R)
     {B : Type u} [CommRing B] (f : AddMonoidAlgebra k A →+* B) :
     Set.range (Spec.map (CommRingCat.ofHom f)) ⊆ distinctCentersOpen k s ↔
       ∀ i j : ι, i ≠ j → s i = s j → IsUnit (f (X i) - f (X j)) := by
-  erw [distinctCentersOpen, TopologicalSpace.Opens.coe_iInf, Set.subset_iInter_iff]
+  erw [distinctCentersOpen, range_subset_iInf_iff]
   simp only [Subtype.forall, Prod.forall, forall_and_index]
   refine forall_congr' fun i ↦ forall_congr' fun j ↦ forall_congr' fun _ ↦
     forall_congr' fun _ ↦ ?_
@@ -157,7 +161,7 @@ variable {N : Type u} [AddCommGroup N] (v : (ι → ℤ) →+ N)
 
 /-- The ratio of two center coordinates of the same charge is a period character. -/
 def centerDifference (i j : ι) (h : v (e i) = v (e j)) : v.ker :=
-  ⟨e i - e j, by rw [AddMonoidHom.mem_ker, map_sub, sub_eq_zero, h]⟩
+  ⟨e i - e j, v.sub_mem_ker_iff.mpr h⟩
 
 omit [Finite ι] in
 @[simp]
@@ -186,6 +190,24 @@ theorem mem_distinctPeriodsOpen_iff (x : scheme k v.ker) :
   simp only [Set.mem_iInter, U, SetLike.mem_coe, PrimeSpectrum.mem_basicOpen,
     Subtype.forall, Prod.forall]
   simp [y, forall_and_index]
+
+/-- At a field point, the period character of each difference of equally charged
+labels must be distinct from one. -/
+@[simp]
+theorem point_mem_distinctPeriodsOpen_iff {K : Type u} [Field K]
+    (c : Multiplicative v.ker →* Kˣ) (x : Spec (.of K)) :
+    ((pointsEquiv K v.ker).symm c).val x ∈ distinctPeriodsOpen K v ↔
+      ∀ i j : ι, i ≠ j → ∀ h : v (e i) = v (e j),
+        c (ofAdd (centerDifference v i j h)) ≠ 1 := by
+  rw [mem_distinctPeriodsOpen_iff, pointsEquiv_symm_apply_val]
+  let f := (DiagonalizableGroup.point c).comp
+    (AddMonoidAlgebra.toMultiplicativeAlgEquiv K K v.ker).toAlgHom
+  let y : PrimeSpectrum K := x
+  let := y.isPrime
+  have hy : y.asIdeal = ⊥ := Ideal.eq_bot_of_prime y.asIdeal
+  change (∀ i j : ι, i ≠ j → ∀ h : v (e i) = v (e j),
+    f (AddMonoidAlgebra.single (centerDifference v i j h) 1 - 1) ∉ y.asIdeal) ↔ _
+  simp [f, hy, sub_eq_zero, DiagonalizableGroup.point_single]
 
 /-- A regular equation cuts out the complement of the distinct-center period locus. -/
 theorem exists_regular_distinctPeriodsOpen :
@@ -220,7 +242,7 @@ theorem range_subset_distinctPeriodsOpen_iff
       ∀ i j : ι, i ≠ j → ∀ h : v (e i) = v (e j),
         IsUnit (f.appTop.hom ((Scheme.ΓSpecIso (.of (AddMonoidAlgebra k v.ker))).inv
           (AddMonoidAlgebra.single (centerDifference v i j h) (1 : k) - 1))) := by
-  erw [distinctPeriodsOpen, TopologicalSpace.Opens.coe_iInf, Set.subset_iInter_iff]
+  erw [distinctPeriodsOpen, range_subset_iInf_iff]
   simp only [Subtype.forall, Prod.forall, forall_and_index]
   refine forall_congr' fun i ↦ forall_congr' fun j ↦ forall_congr' fun _ ↦
     forall_congr' fun _ ↦ ?_
@@ -233,7 +255,7 @@ theorem range_SpecMap_subset_distinctPeriodsOpen_iff
     Set.range (Spec.map (CommRingCat.ofHom f)) ⊆ distinctPeriodsOpen k v ↔
       ∀ i j : ι, i ≠ j → ∀ h : v (e i) = v (e j),
         IsUnit (f (AddMonoidAlgebra.single (centerDifference v i j h) 1) - 1) := by
-  erw [distinctPeriodsOpen, TopologicalSpace.Opens.coe_iInf, Set.subset_iInter_iff]
+  erw [distinctPeriodsOpen, range_subset_iInf_iff]
   simp only [Subtype.forall, Prod.forall, forall_and_index]
   refine forall_congr' fun i ↦ forall_congr' fun j ↦ forall_congr' fun _ ↦
     forall_congr' fun _ ↦ ?_
