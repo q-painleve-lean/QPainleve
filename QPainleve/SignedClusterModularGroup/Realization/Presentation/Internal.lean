@@ -5,22 +5,15 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Fan.Picard.StrictTransform
 public import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation
 public import QPainleve.SignedClusterModularGroup.Realization.Tropical
 
-import QPainleve.AlgebraicGeometry.Blowup.Tower.Intersection
-import QPainleve.AlgebraicGeometry.Blowup.Tower.Projective
-import QPainleve.AlgebraicGeometry.Curves.Node.Reindex
-import TauCeti.AlgebraicGeometry.IdealSheaf.Over
 import QPainleve.Geometry.Toric.Fan.Boundary.InternalBlowup
 import QPainleve.Geometry.Toric.BaseChange.Boundary.Node.Basic
-import QPainleve.Geometry.Toric.Fan.Presentation.Genus
-import QPainleve.SignedClusterModularGroup.Realization.Anticanonical
+import QPainleve.SignedClusterModularGroup.Realization.NodalFiber
 import QPainleve.SignedClusterModularGroup.Realization.Surface.Boundary
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
-import TauCeti.AlgebraicGeometry.Morphisms.Modification.Basic
 
 /-!
 # Marked fibers without boundary contractions
@@ -194,28 +187,16 @@ theorem exists_nodal_model_of_internalBlowup
           simp only [internalModelMarking_apply, LinearEquiv.symm_apply_apply,
             LinearEquiv.coe_toLinearMap, LinearMap.BilinForm.IsometryEquiv.coe_toLinearEquiv])
     evaluation_eq := MarkedSurface.ofBoundary_evaluation .. }
-  have hN : Module.finrank ℤ N = 2 := (finrank_eq_card_basis b).trans (Fintype.card_fin 2)
-  have hD : (D).IsEffectiveCartier :=
-    Fan.isEffectiveCartier_internalBlowupBoundary k₀ b Q.rays Q.regular param[c]
-      (Q.fan.isEffectiveCartier_boundaryIdealSheaf k₀ Q.regular)
-  have hker : D[M] = D := MarkedSurface.ofBoundary_ker ..
-  have hM : D[M].IsEffectiveCartier := hker.symm ▸ hD
   have htower : IsNodalBoundaryTower D[M] (M.surface ↘ S) (𝟙 M.surface)
       (BlowupTower.nil : BlowupTower M.surface 0 M.surface) := .nil
   have hprojection : p.projection = (Iso.refl Y).inv ≫
       (BlowupTower.nil : BlowupTower Y 0 Y).toBase := by
     dsimp only [p]
     rw [Iso.refl_inv, Category.id_comp, BlowupTower.toBase_nil]
-  have hmodel : Q.HasNodalModel c M :=
-    (Q.hasNodalModel_iff c M).mpr ⟨p, Y, 0, .nil, Iso.refl _, htower, hprojection⟩
-  have hnodal : p.IsNodalContraction := by
-    let : IsIntegral M.surface := M.integral
-    let : M.surface.IsProjectiveOver k₀ := M.projective
-    let : SmoothOfRelativeDimension 2 (M.surface ↘ S) := M.smooth
-    let : PrestableFamily (D[M].subscheme ↘ S) := M.prestable_boundaryImage
-    exact ⟨hM, hmodel.hasToricPresentation.genus_blowupComponent_eq_zero hM,
-      0, Y, .nil, htower, Iso.refl _, hprojection.symm⟩
-  refine ⟨M, p, hmodel, inferInstanceAs (IsIso (𝟙 Y)), hnodal, hM, fun j ↦ ⟨?_, ?_⟩⟩
+  have hnodal := Q.isNodalContraction_of_tower p .nil (Iso.refl _) htower hprojection
+  have hM := hnodal.cartier
+  refine ⟨M, p, Q.hasNodalModel_of_contraction hnodal, inferInstanceAs (IsIso (𝟙 Y)), hnodal,
+    hM, fun j ↦ ⟨?_, ?_⟩⟩
   · rw [← Equiv.symm_apply_apply (Q.fan.boundaryNormalizationComponentEquiv k₀)
       (Q.rayOrder (j + Q.origin)), ← Q.component_eq]
     exact (p.numberedBoundaryRays_eq_iff hM j (j + Q.origin)).mpr (hgen j)

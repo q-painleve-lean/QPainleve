@@ -5,12 +5,11 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.SignedClusterModularGroup.Realization.MarkedComparison
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation
 
-import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.Geometry.Toric.Fan.ExchangeMatrix
 import QPainleve.Geometry.Toric.Fan.Presentation.Genus
+import QPainleve.Geometry.Toric.Fan.Presentation.Rationality
 import QPainleve.Geometry.Toric.Fan.Rationality
 import QPainleve.SignedClusterModularGroup.Realization.Anticanonical
 
@@ -73,27 +72,13 @@ local notation "Fiber" => ContractedToricFiber
   b Q.rays Q.regular Q.cycle Q.origin Q.inclusion
   χ M
 
-private theorem isRationalOver_fiber (p : Fiber) : IsRationalOver (M.surface ↘ S) := by
-  let : IsRationalOver (Q.fan.finiteFanSchemeToSpec k) :=
-    (Q.fan.finiteFanScheme_over k) ▸ Q.isRationalOver_fan
-  let : SmoothOfRelativeDimension 2 (Q.fan.finiteFanSchemeToSpec k) :=
-    (Q.fan.finiteFanScheme_over k) ▸ Q.smoothOfRelativeDimension_fan
-  let : IsModification p.projection := p.modification
-  let c₀ := pointsEquiv k (Fin r → ℤ) ⟨Over.Hom.left c, Over.w c⟩
-  have hrat := (Fan.isClosedPointTower_internalBlowupTower k b Q.rays
-    (fun j ↦ c₀ (ofAdd (Pi.single j 1)))).isRationalOver (Q.fan.finiteFanSchemeToSpec k)
-  let : IsRationalOver (p.projection ≫ M.surface ↘ S) := p.projection_over.symm ▸ hrat
-  obtain ⟨e, he⟩ := IsModification.birationalOver p.projection
-  have hbir : BirationalOver (p.projection ≫ M.surface ↘ S) (M.surface ↘ S) :=
-    ⟨e, by simpa only [Category.assoc, Category.comp_id] using congrArg (· ≫ M.surface ↘ S) he⟩
-  exact hbir.symm.isRationalOver _ _
-
 variable {Q} in
 /-- A marked fiber with a nodal model is rational over the ground field. -/
 theorem HasNodalModel.isRationalOver (h : Q.HasNodalModel c M) :
     IsRationalOver (M.surface ↘ S) := by
-  obtain ⟨p, _⟩ := (Q.hasNodalModel_iff c M).mp h
-  exact Q.isRationalOver_fiber p
+  let : SmoothOfRelativeDimension 2 (M.surface ↘ S) := M.smooth
+  obtain ⟨_, ⟨P⟩⟩ := (hasToricPresentation_iff ..).mp h.hasToricPresentation
+  exact P.isRationalOver
 
 local notation "classOf(" h ")" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 
@@ -109,7 +94,7 @@ theorem HasNodalModel.chargeIndex_ne_zero (h : Q.HasNodalModel c M)
     (Fan.rayChargeMap Q.rays).range.toAddSubgroup.index ≠ 0 := by
   let : SmoothOfRelativeDimension 2 (M.surface ↘ S) := M.smooth
   obtain ⟨p, _, _, _, e, hW, hp⟩ := (Q.hasNodalModel_iff c M).mp h
-  let : IsRationalOver (M.surface ↘ S) := Q.isRationalOver_fiber p
+  let : IsRationalOver (M.surface ↘ S) := h.isRationalOver
   have hcan := congrArg Inv.inv (h.canonicalClass hD)
   obtain ⟨_, _, _, _, hdiv, _, _⟩ :=
     p.chargeIndex_bounds_of_anticanonical_cycle Q.complete hW e hp.symm hD hnef hsq hcan hprim

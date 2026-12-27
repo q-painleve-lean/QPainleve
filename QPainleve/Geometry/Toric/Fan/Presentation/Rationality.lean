@@ -6,9 +6,9 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Fan.Presentation.Basic
-public import QPainleve.Geometry.Toric.Fan.Rationality
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
+import QPainleve.Geometry.Toric.Fan.Rationality
 
 /-!
 # Rationality from a toric presentation
