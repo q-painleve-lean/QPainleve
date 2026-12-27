@@ -8,6 +8,7 @@ module
 public import QPainleve.ToricQConnection.Filtration.Interval
 import QPainleve.ToricQConnection.Filtration.Universal
 import QPainleve.LinearAlgebra.TensorProduct.Directed
+import QPainleve.LinearAlgebra.TensorProduct.Submodule
 import Mathlib.Data.Pi.Interval
 import Mathlib.Data.Int.Interval
 import TauCeti.Algebra.Module.Submodule.Finite
@@ -81,12 +82,9 @@ private theorem mem_baseChange_next [DecidableEq ι] {j : ι}
     (fun _ ↦ exists_bounds_le_of_nonempty (fun i _ ↦ hd i) ⟨b⟩)).2.2.2 b
   have he' : (toGrade F (rfl : r j = r j)).lTensor S y = 0 := by
     rw [show toGrade F (rfl : r j = r j) = N.mkQ ∘ₗ u by ext x; rw [toGrade_apply]; rfl]
-    rw [lTensor_comp, comp_apply, ← baseChangeSubquotientMap_baseChangeEquivOfInjective hi]
     have hle : F j (r j + 1) ≤ L := ha j (le_add_of_nonneg_right zero_le_one)
-    rw [← mem_ker, ker_baseChangeSubquotientMap hi (Or.inl hle),
-      mem_comap, subtype_apply, baseChangeEquivOfInjective_apply]
-    change L.subtype.lTensor S (u.lTensor S y) ∈ (F j (r j + 1)).baseChange S
-    rw [← comp_apply, ← lTensor_comp, subtype_comp_inclusion]
+    rw [lTensor_comp, comp_apply, mkQ_lTensor_eq_zero_iff hle hi,
+      ← comp_apply, ← lTensor_comp, subtype_comp_inclusion]
     exact hj
   obtain ⟨t, ht⟩ := (lTensor_exact S (exact_toGrade (ha j) (rfl : r j = r j)) hg y).mp he'
   refine ⟨t, ?_⟩

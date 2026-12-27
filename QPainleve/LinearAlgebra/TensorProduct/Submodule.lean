@@ -5,7 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import Mathlib.LinearAlgebra.Quotient.Defs
 public import Mathlib.LinearAlgebra.TensorProduct.Tower
+import TauCeti.LinearAlgebra.TensorProduct.Subquotient
 
 /-! # Tensoring submodule inclusions and cyclic submodules -/
 
@@ -20,6 +22,19 @@ theorem Submodule.injective_lTensor_inclusion {R M A : Type*} [CommSemiring R]
   apply Function.Injective.of_comp (f := Q.subtype.lTensor A)
   rw [← LinearMap.coe_comp, ← LinearMap.lTensor_comp, subtype_comp_inclusion]
   exact hi
+
+open TensorProduct
+
+/-- If the numerator embeds after base change, the tensor projection to a
+subquotient kills precisely the tensors that land in the extended denominator. -/
+theorem Submodule.mkQ_lTensor_eq_zero_iff {R M S : Type*} [CommRing R] [Ring S] [Algebra R S]
+    [AddCommGroup M] [Module R M] {P Q : Submodule R M} (h : Q ≤ P)
+    (hi : Function.Injective (P.subtype.lTensor S)) (y : S ⊗[R] P) :
+    (Q.comap P.subtype).mkQ.lTensor S y = 0 ↔ P.subtype.lTensor S y ∈ Q.baseChange S := by
+  rw [← baseChangeSubquotientMap_baseChangeEquivOfInjective hi Q,
+    ← LinearMap.mem_ker, ker_baseChangeSubquotientMap hi (Or.inl h), mem_comap, subtype_apply,
+    baseChangeEquivOfInjective_apply]
+  rfl
 
 variable {R M : Type*} (A : Type*) [CommSemiring R] [Semiring A] [Algebra R A]
   [AddCommMonoid M] [Module R M]

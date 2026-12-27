@@ -6,9 +6,9 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.LinearAlgebra.Exact
+public import TauCeti.RingTheory.TensorProduct.Finite
 import TauCeti.LinearAlgebra.TensorProduct.Tower
 import Mathlib.LinearAlgebra.TensorProduct.RightExactness
-import TauCeti.RingTheory.TensorProduct.Finite
 
 /-!
 # Additivity of rank after base change
@@ -31,11 +31,11 @@ variable {R A P : Type*} {B : Type b} [CommRing R] [AddCommGroup A] [Module R A]
   [AddCommGroup B] [Module R B] [AddCommGroup P] [Module R P]
 
 /-- Ranks add in a right exact sequence whose first map becomes injective
-after scalar extension. Only the middle term needs to be finite. -/
-theorem finrank_baseChange_add_of_exact [Module.Finite R B]
+after scalar extension. Only the extended middle term needs to be finite. -/
+theorem finrank_baseChange_add_of_exact
     {f : A →ₗ[R] B} {g : B →ₗ[R] P} (he : Function.Exact f g) (hs : Function.Surjective g)
     (K : Type v) [Ring K] [StrongRankCondition K] [HasRankNullity.{max b v} K] [Algebra R K]
-    (hf : Function.Injective (f.lTensor K)) :
+    [Module.Finite K (K ⊗[R] B)] (hf : Function.Injective (f.lTensor K)) :
     finrank K (K ⊗[R] P) + finrank K (K ⊗[R] A) = finrank K (K ⊗[R] B) := by
   have he' : Function.Exact (f.baseChange K) (g.baseChange K) := by
     rw [baseChange_eq_lTensor, baseChange_eq_lTensor]

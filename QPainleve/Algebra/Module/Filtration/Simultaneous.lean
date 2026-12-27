@@ -9,6 +9,7 @@ public import QPainleve.LinearAlgebra.Quotient.Subquotient.Simultaneous
 public import QPainleve.LinearAlgebra.TensorProduct.Pi
 public import Mathlib.LinearAlgebra.Dimension.Constructions
 public import TauCeti.LinearAlgebra.TensorProduct.Subquotient
+import QPainleve.LinearAlgebra.TensorProduct.Submodule
 import TauCeti.Algebra.Module.Submodule.Quotient.Basic
 import TauCeti.LinearAlgebra.LinearMap.Ker
 import TauCeti.LinearAlgebra.TensorProduct.Kernel
@@ -176,11 +177,8 @@ private theorem ker_recomputedProjection :
       | add a b ah bh => simp only [_root_.map_add, Pi.add_apply, ah, bh]
     have hi := hg i (l i) ⟨le_rfl, (s.property.1.trans_lt s.property.2)⟩
     have hz : N.mkQ.lTensor S (u.lTensor S y) = 0 := by
-      rw [← baseChangeSubquotientMap_baseChangeEquivOfInjective hi (F i (r i)),
-        ← mem_ker, ker_baseChangeSubquotientMap hi (Or.inl (ha i (hl i))),
-        mem_comap, subtype_apply, baseChangeEquivOfInjective_apply]
-      change (F i (l i)).subtype.lTensor S (u.lTensor S y) ∈ (F i (r i)).baseChange S
-      rw [← comp_apply, ← lTensor_comp, subtype_comp_inclusion]
+      rw [mkQ_lTensor_eq_zero_iff (ha i (hl i)) hi, ← comp_apply, ← lTensor_comp,
+        subtype_comp_inclusion]
       exact (mem_iInf _).mp hy i
     rw [hc, hz, _root_.map_zero, _root_.map_zero]
     rfl
