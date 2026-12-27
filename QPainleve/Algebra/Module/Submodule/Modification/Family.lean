@@ -69,12 +69,10 @@ theorem unique (h : GluesModifications I s L M N) (h' : GluesModifications I s L
 
 /-- The modification at a single site is recovered from the global submodule
 and the reference by the two-piece gluing construction. -/
-theorem recover (h : GluesModifications I s L M N)
-    (hc : Set.Pairwise (↑s : Set ι) (fun i j ↦ IsCoprime (I i) (I j)))
-    (hm : ∀ i ∈ s, IsModificationAlong (I i) L (M i)) (i : ι) (hi : i ∈ s) :
-    glue (I i) (∏ j ∈ s.erase i, I j) L N = M i := by
-  have hprod := hc.isCoprime_prod_erase
-  exact glue_eq_of_isModificationAlong (hprod i hi) (hm i hi) (h.site i hi).symm
+theorem recover (h : GluesModifications I s L M N) (i : ι) (hi : i ∈ s)
+    (hc : IsCoprime (I i) (∏ j ∈ s.erase i, I j)) (hm : IsModificationAlong (I i) L (M i)) :
+    glue (I i) (∏ j ∈ s.erase i, I j) L N = M i :=
+  glue_eq_of_isModificationAlong hc hm (h.site i hi).symm
 
 /-- With no sites the lattice is unchanged. -/
 @[simp] theorem empty : GluesModifications I ∅ L M N ↔ L = N := by
@@ -83,6 +81,16 @@ theorem recover (h : GluesModifications I s L M N)
     simpa [Ideal.one_eq_top, isModificationAlong_top] using h.total
   · rintro rfl
     exact ⟨.refl _ _, by simp⟩
+
+/-- For a single site, gluing prescribes exactly its modification. -/
+@[simp] theorem singleton {i : ι} :
+    GluesModifications I {i} L M N ↔ IsModificationAlong (I i) L (M i) ∧ N = M i := by
+  constructor
+  · intro h
+    have he : N = M i := by simpa [Ideal.one_eq_top] using h.site i (mem_singleton_self i)
+    exact ⟨by simpa [he] using h.total, he⟩
+  · rintro ⟨hm, rfl⟩
+    exact ⟨by simpa using hm, by simp [Ideal.one_eq_top]⟩
 
 /-- Insert one fresh modification. This is the induction step for the simultaneous
 construction and fixes the orientation of the two-piece operation. -/
@@ -106,21 +114,34 @@ theorem insert (h : GluesModifications I s L M N) {i : ι} (hi : i ∉ s)
 
 end GluesModifications
 
+private theorem exists_gluesModifications_and
+    (hc : Set.Pairwise (↑s : Set ι) (fun i j ↦ IsCoprime (I i) (I j)))
+    (hm : ∀ i ∈ s, IsModificationAlong (I i) L (M i))
+    (p : Submodule R V → Prop) (hL : p L) (hM : ∀ i ∈ s, p (M i))
+    (step : ∀ {I J : Ideal R} {A B : Submodule R V},
+      IsModificationAlong (I * J) A B → IsCoprime I J → p A → p B → p (glue I J A B)) :
+    ∃ N, GluesModifications I s L M N ∧ p N := by
+  induction s using Finset.induction_on with
+  | empty => exact ⟨L, GluesModifications.empty.mpr rfl, hL⟩
+  | insert i s hi ih =>
+    obtain ⟨P, hP, hp⟩ := ih (hc.mono (coe_subset.mpr (subset_insert i s)))
+      (fun j hj ↦ hm j (mem_insert_of_mem hj)) (fun j hj ↦ hM j (mem_insert_of_mem hj))
+    have hi' := mem_insert_self i s
+    have hc₀ : ∀ j ∈ s, IsCoprime (I i) (I j) :=
+      fun j hj ↦ hc hi' (mem_insert_of_mem hj) (by rintro rfl; contradiction)
+    refine ⟨_, hP.insert hi hc₀ (hm i hi'), step ?_ (IsCoprime.prod_right hc₀) hp (hM i hi')⟩
+    rw [mul_comm]
+    exact hP.total.symm.mul (hm i hi')
+
 /-- Pairwise coprime sites with prescribed modifications of a common reference
 admit a unique simultaneous global modification. -/
 theorem existsUnique_gluesModifications
     (hc : Set.Pairwise (↑s : Set ι) (fun i j ↦ IsCoprime (I i) (I j)))
     (hm : ∀ i ∈ s, IsModificationAlong (I i) L (M i)) :
     ∃! N, GluesModifications I s L M N := by
-  induction s using Finset.induction_on with
-  | empty =>
-    exact ⟨L, GluesModifications.empty.mpr rfl, fun _ h ↦ (GluesModifications.empty.mp h).symm⟩
-  | insert i s hi ih =>
-    obtain ⟨N, hN, _⟩ := ih (hc.mono (coe_subset.mpr (subset_insert i s)))
-      (fun j hj ↦ hm j (mem_insert_of_mem hj))
-    have he := hN.insert hi (fun j hj ↦ hc (mem_insert_self ..) (mem_insert_of_mem hj)
-      (by rintro rfl; contradiction)) (hm i (mem_insert_self ..))
-    exact ⟨_, he, fun _ h ↦ h.unique he hc⟩
+  obtain ⟨N, hN, _⟩ := exists_gluesModifications_and hc hm (fun _ ↦ True) trivial
+    (fun _ _ ↦ trivial) (fun _ _ _ _ ↦ trivial)
+  exact ⟨N, hN, fun _ h ↦ h.unique hN hc⟩
 
 /-- Any predicate preserved by two-piece coprime gluing passes to a simultaneous
 modification. This eliminates the need to choose an ordering for induction. -/
@@ -131,22 +152,8 @@ theorem GluesModifications.induction_on (h : GluesModifications I s L M N)
     (step : ∀ {I J : Ideal R} {A B : Submodule R V},
       IsModificationAlong (I * J) A B → IsCoprime I J → p A → p B → p (glue I J A B)) :
     p N := by
-  induction s using Finset.induction_on generalizing N with
-  | empty => exact GluesModifications.empty.mp h ▸ hL
-  | insert i s hi ih =>
-    have hc' := hc.mono (coe_subset.mpr (subset_insert i s))
-    obtain ⟨P, hP, _⟩ := existsUnique_gluesModifications hc'
-      (fun j hj ↦ hm j (mem_insert_of_mem hj))
-    have hi' := mem_insert_self i s
-    have hc₀ : ∀ j ∈ s, IsCoprime (I i) (I j) :=
-      fun j hj ↦ hc hi' (mem_insert_of_mem hj) (by rintro rfl; contradiction)
-    have he := hP.insert hi hc₀ (hm i hi')
-    rw [h.unique he hc]
-    refine step ?_ (IsCoprime.prod_right hc₀) ?_ (hM i hi')
-    · rw [mul_comm]
-      exact hP.total.symm.mul (hm i hi')
-    · exact ih hP hc' (fun j hj ↦ hm j (mem_insert_of_mem hj))
-        (fun j hj ↦ hM j (mem_insert_of_mem hj))
+  obtain ⟨P, hP, hp⟩ := exists_gluesModifications_and hc hm p hL hM step
+  exact hP.unique h hc ▸ hp
 
 namespace GluesModifications
 
@@ -283,7 +290,8 @@ noncomputable def modificationFamilyEquiv (hc : Pairwise fun i j ↦ IsCoprime (
     exact Subtype.ext ((hex (split N)).choose_spec.1.unique (hs N) hc')
   · intro U
     funext i
-    exact Subtype.ext ((hex U).choose_spec.1.recover hc' (fun j _ ↦ (U j).property) i (mem_univ _))
+    exact Subtype.ext ((hex U).choose_spec.1.recover i (mem_univ i)
+      (hprod i (mem_univ i)) (U i).property)
   · intro N P
     exact ⟨fun h ↦ (hs N).le (hs P) hc' le_rfl (fun i _ ↦ h i),
       fun h _ ↦ glue_mono le_rfl h⟩
