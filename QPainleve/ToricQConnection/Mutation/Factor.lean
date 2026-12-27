@@ -84,9 +84,10 @@ theorem zpow_mutation (F : Aˣ) (hf : (↑F⁻¹ : A) * C * F = q • C) (n : �
 
 /-- Transport of the factors along an algebra homomorphism, in particular
 under specialization to a local Laurent chart. -/
-theorem map_mutationFactor {B : Type*} [Ring B] [Algebra R B] (f : A →ₐ[R] B) (n : ℤ)
+theorem map_mutationFactor {B : Type*} [Ring B] [Algebra R B]
+    {F : Type*} [FunLike F A B] [AlgHomClass F R A B] (f : F) (n : ℤ)
     {D : B} (hf : f C = D) (h' : ∀ i : ℤ, IsUnit (1 - q ^ i • D)) :
-    Units.map f.toMonoidHom (mutationFactor h n) = mutationFactor h' n := by
+    Units.map (f : A →* B) (mutationFactor h n) = mutationFactor h' n := by
   unfold mutationFactor
   rw [map_shiftProduct]
   congr 1

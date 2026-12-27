@@ -89,13 +89,12 @@ theorem mutationFactor_add_localization {B : Type*} [CommRing B] [Algebra R B]
           (map_mutationSubmonoid q C e he)).toMonoidHom
           (mutationFactor (isUnit_sub_mutation q C S) v) := by
   let g := IsLocalization.algEquivOfAlgEquiv S T e (map_mutationSubmonoid q C e he)
-  have hg : g.toAlgHom (algebraMap A S C) = q ^ u • algebraMap B T D := by
-    change g (algebraMap A S C) = _
+  have hg : g (algebraMap A S C) = q ^ u • algebraMap B T D := by
     unfold g
     rw [IsLocalization.algEquivOfAlgEquiv_eq, he]
     exact map_smul (IsScalarTower.toAlgHom R B T) (↑(q ^ u) : R) D
   rw [mutationFactor_add]
-  exact congrArg (_ * ·) (map_mutationFactor (isUnit_sub_mutation q C S) g.toAlgHom v hg
+  exact congrArg (_ * ·) (map_mutationFactor (isUnit_sub_mutation q C S) g v hg
     (isUnit_sub_shift (isUnit_sub_mutation q D T) u)).symm
 
 end QPainleve.ToricQConnection

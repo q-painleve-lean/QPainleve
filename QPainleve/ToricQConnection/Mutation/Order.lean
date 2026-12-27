@@ -40,12 +40,12 @@ theorem order_mutationFactor_of_ne_zero (hc : C.order ≠ 0) (n : ℤ) :
     apply WithTop.coe_injective
     rw [order_eq_orderTop_of_ne_zero (h i).ne_zero, sub_eq_add_neg]
     rcases lt_or_gt_of_ne hc with hl | hl
-    · rw [orderTop_add_eq_right, orderTop_neg, orderTop_units_smul, min_eq_right hl.le,
+    · rw [orderTop_add_eq_right, orderTop_neg, orderTop_smul, min_eq_right hl.le,
         order_eq_orderTop_of_ne_zero hn]
-      rw [orderTop_neg, orderTop_units_smul, orderTop_one, ← order_eq_orderTop_of_ne_zero hn]
+      rw [orderTop_neg, orderTop_smul, orderTop_one, ← order_eq_orderTop_of_ne_zero hn]
       exact_mod_cast hl
     · rw [orderTop_add_eq_left, orderTop_one, min_eq_left hl.le, WithTop.coe_zero]
-      rw [orderTop_neg, orderTop_units_smul, orderTop_one]
+      rw [orderTop_neg, orderTop_smul, orderTop_one]
       exact zero_lt_orderTop_of_order hl
   apply Multiplicative.ofAdd.injective
   rw [← unitOrderHom_apply, mutationFactor_def, Int.map_shiftProduct]
@@ -77,9 +77,9 @@ theorem order_mutationFactor_at_orbit (hq : Function.Injective fun i : ℤ ↦ q
         ← single_zero_mul_eq_smul, mul_one]
     suffices (1 - q ^ i • C).order = 0 by rw [this]; rfl
     apply WithTop.coe_injective
-    rw [order_eq_orderTop_of_ne_zero (h i).ne_zero, ← orderTop_units_smul (q ^ j), ha,
+    rw [order_eq_orderTop_of_ne_zero (h i).ne_zero, ← orderTop_smul (q ^ j), ha,
       orderTop_add_eq_left, orderTop_single hu]
-    rw [orderTop_single hu, orderTop_units_smul, WithTop.coe_zero]
+    rw [orderTop_single hu, orderTop_smul, WithTop.coe_zero]
     exact zero_lt_orderTop_of_order hj
   apply Multiplicative.ofAdd.injective
   rw [← unitOrderHom_apply, mutationFactor_def, Int.map_shiftProduct]

@@ -7,25 +7,24 @@ module
 
 public import Mathlib.RingTheory.HahnSeries.Addition
 
-/-! # Unit scalars preserve the order of Hahn series -/
+/-! # Cancellative scalar actions preserve the order of Hahn series -/
 
 public section
 
 namespace HahnSeries
 
-/-- Multiplication by a scalar unit preserves the initial exponent,
-including the value at zero. Cancellation on coefficients is automatic for
-a monoid action. Stating it separately avoids competing scalar actions on V. -/
-@[simp] theorem orderTop_units_smul {Γ R V : Type*} [PartialOrder Γ] [Monoid R]
-    [Zero V] [SMulZeroClass R V] [IsLeftCancelSMul Rˣ V] (u : Rˣ) (z : HahnSeries Γ V) :
-    (u • z).orderTop = z.orderTop := by
+/-- A zero-preserving scalar action with cancellation on coefficients
+preserves the initial exponent, including the value at zero. -/
+@[simp] theorem orderTop_smul {Γ R V : Type*} [PartialOrder Γ] [Zero V]
+    [SMulZeroClass R V] [IsLeftCancelSMul R V] (r : R) (z : HahnSeries Γ V) :
+    (r • z).orderTop = z.orderTop := by
   classical
-  have hu (x : V) : u • x = 0 ↔ x = 0 :=
-    ⟨fun h ↦ IsLeftCancelSMul.left_cancel u x 0 (h.trans (smul_zero u).symm),
-      fun h ↦ h.symm ▸ smul_zero u⟩
-  have hs : (u • z).support = z.support := by
+  have hr (x : V) : r • x = 0 ↔ x = 0 :=
+    ⟨fun h ↦ IsLeftCancelSMul.left_cancel r x 0 (h.trans (smul_zero r).symm),
+      fun h ↦ h.symm ▸ smul_zero r⟩
+  have hs : (r • z).support = z.support := by
     ext i
-    simp only [mem_support, coeff_smul, ne_eq, hu]
+    simp only [mem_support, coeff_smul, ne_eq, hr]
   simp only [orderTop, ← support_eq_empty_iff, hs]
 
 end HahnSeries
