@@ -12,10 +12,11 @@ import QPainleve.Geometry.Toric.Fan.StarSubdivision.RayInsertion
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 import TauCeti.Geometry.Toric.Algebraic.Fan.ProjectiveSpace.Basic
 import QPainleve.Geometry.Toric.Fan.Rationality
-import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Basic
+import QPainleve.AlgebraicGeometry.Chow.RationalSurface.HodgeIndex
+import QPainleve.LinearAlgebra.PerfectPairing.Neg
+import TauCeti.Data.Matrix.DotProduct
+import TauCeti.LinearAlgebra.BilinearForm.Basic
 import TauCeti.LinearAlgebra.Matrix.Dual.Basic
-import TauCeti.LinearAlgebra.BilinearForm.HodgeIndex
-import TauCeti.LinearAlgebra.QuadraticForm.LightCone
 import Mathlib.Algebra.Field.ULift
 
 /-!
@@ -29,7 +30,6 @@ and Cauchy–Schwarz for the exceptional part bound all orthogonal squares.
 
 public section
 
-open scoped TensorProduct
 open AlgebraicGeometry Module TauCeti TauCeti.AlgebraicGeometry TauCeti.AlgebraicGeometry.Chow
 open TauCeti.Toric
 
@@ -37,48 +37,7 @@ namespace QPainleve.Toric
 
 universe u
 
-variable {ι : Type*} [Fintype ι]
-
-private theorem marked_nonpos (K : Type u) [Field K] [IsAlgClosed K] (X : Scheme.{u})
-    [X.Over (Spec (.of K))] [X.IsProjectiveOver K] [IsIntegral X]
-    [SmoothOfRelativeDimension 2 (X ↘ Spec (.of K))] [Scheme.IsRationalOver (X ↘ Spec (.of K))]
-    (a x : Additive (LineBundleClass X)) (d y : ι → ℤ) (hd : d ≠ 0)
-    (hd₀ : intersectionBilinForm K X a a = d ⬝ᵥ d)
-    (hxy : intersectionBilinForm K X a x = d ⬝ᵥ y) :
-    intersectionBilinForm K X x x ≤ y ⬝ᵥ y := by
-  let B := realIntersectionBilinForm K X
-  let v (z : Additive (LineBundleClass X)) := (1 : ℝ) ⊗ₜ[ℤ] z
-  have hv (z w) : B (v z) (v w) = (intersectionBilinForm K X z w : ℝ) := by
-    simp [B, v, intersectionBilinForm_apply]
-  have hpos : 0 < d ⬝ᵥ d := by
-    refine lt_of_le_of_ne (Finset.sum_nonneg fun i _ ↦ mul_self_nonneg (d i)) ?_
-    exact Ne.symm (mt dotProduct_self_eq_zero.mp hd)
-  have ha : 0 < B.toQuadraticMap (v a) := by
-    rw [LinearMap.BilinMap.toQuadraticMap_apply, hv, hd₀]
-    exact_mod_cast hpos
-  have := X.finite_picard_of_isRationalOver K
-  obtain ⟨_, hsig, _⟩ := signature_realIntersectionBilinForm_of_isRationalOver K X
-  have hperp (z) (hz : B z (v a) = 0) : B z z ≤ 0 := by
-    refine QuadraticForm.apply_nonpos_of_mem_orthogonal
-      (QuadraticMap.posDef_restrict_span_singleton ha) ?_ ?_
-    · rw [finrank_span_singleton (show v a ≠ 0 from fun he ↦ by
-        rw [he, map_zero] at ha
-        exact ha.false)]
-      exact hsig.le
-    · refine LinearMap.BilinForm.mem_orthogonal_iff.mpr fun w hw ↦ ?_
-      obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hw
-      rw [QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar_smul_left,
-        polar_realIntersectionBilinForm K, (isSymm_realIntersectionBilinForm K X).eq]
-      rw [show realIntersectionBilinForm K X z (v a) = 0 from hz, mul_zero, smul_zero]
-  have h := LinearMap.BilinForm.apply_mul_apply_le_sq
-    (isSymm_realIntersectionBilinForm K X) ha.le hperp (v x)
-  rw [hv, hv, hv, hd₀, hxy] at h
-  have h' : (d ⬝ᵥ d) * intersectionBilinForm K X x x ≤ (d ⬝ᵥ y) ^ 2 := by exact_mod_cast h
-  apply (mul_le_mul_iff_right₀ hpos).mp
-  exact h'.trans (by simpa only [dotProduct, sq] using
-    Finset.sum_mul_sq_le_sq_mul_sq Finset.univ d y)
-
-variable {N : Type u} [AddCommGroup N] (b : Basis (Fin 2) ℤ N)
+variable {ι : Type*} [Fintype ι] {N : Type u} [AddCommGroup N] (b : Basis (Fin 2) ℤ N)
 
 private theorem nonneg_of_rays (K : Type u) [Field K] [IsAlgClosed K]
     {V : Type*} [AddCommGroup V] [Module ℝ V]
@@ -103,12 +62,8 @@ private theorem nonneg_of_rays (K : Type u) [Field K] [IsAlgClosed K]
   let B := intersectionBilinForm K X
   let E : LinearMap.BilinForm ℤ (ι → ℤ) := dotProductBilin ℤ ℤ
   let Q := B.prod (-E)
-  let : LinearMap.IsPerfPair Q := by
-    refine LinearMap.BilinForm.isPerfPair_prod_iff.mpr
-      ⟨isPerfPair_intersectionBilinForm_of_isRationalOver K X, ?_⟩
-    convert LinearMap.IsPerfPair.compl₁₂ E (LinearEquiv.neg ℤ) (LinearEquiv.refl ℤ _) using 1
-    ext z w
-    simp
+  let : LinearMap.IsPerfPair B := isPerfPair_intersectionBilinForm_of_isRationalOver K X
+  let : LinearMap.IsPerfPair Q := inferInstance
   -- Compare the marked square with the charge pairing using the same ordered labels.
   let e := (Fan.boundaryOrthogonalEquivChargeKernel K hΦ s Q).symm
   let W := (Fintype.linearCombination ℤ v).ker
@@ -127,13 +82,19 @@ private theorem nonneg_of_rays (K : Type u) [Field K] [IsAlgClosed K]
   -- Polarize the square formula on the charge kernel.
   have horth : B (L d).val.1 (L x).val.1 = d.val ⬝ᵥ x.val := by
     have hh := hL (d + x)
-    rw [hdx, ← hL x, map_add, Submodule.coe_add, Prod.fst_add, Submodule.coe_add,
-      add_dotProduct, dotProduct_add, dotProduct_add, dotProduct_comm x.val d.val] at hh
     have hsym : B.IsSymm := isSymm_intersectionBilinForm K X
-    simp only [map_add, LinearMap.add_apply, hsym.eq (L x).val.1 (L d).val.1, hdpos] at hh
+    rw [hdx, ← hL x, map_add, Submodule.coe_add, Prod.fst_add, Submodule.coe_add,
+      hsym.apply_add_self, hdpos] at hh
+    have hs := isSymm_dotProductBilin.apply_add_self d.val x.val
+    simp only [dotProductBilin_apply_apply] at hs
     omega
   have hne : d.val ≠ 0 := fun he ↦ hdne (Subtype.ext he)
-  have hle := marked_nonpos K X _ _ _ _ hne hdpos horth
+  have hpos := Matrix.dotProduct_self_pos_iff.mpr hne
+  have hindex := intersectionBilinForm_mul_apply_le_sq_of_isRationalOver K X
+    (L d).val.1 (L x).val.1 (hdpos.symm ▸ hpos.le)
+  rw [hdpos, horth] at hindex
+  have hle := (mul_le_mul_iff_right₀ hpos).mp
+    (hindex.trans (Matrix.dotProduct_sq_le_dotProduct_self_mul_dotProduct_self d.val x.val))
   rw [← sub_nonpos, hL] at hle
   exact neg_nonpos.mp hle
 
@@ -147,8 +108,7 @@ theorem relationNorm_nonneg_of_radical_ne_bot (v : ι → N) (hv : ∀ j, IsPrim
   let : Module.Finite ℤ N := Module.Finite.of_basis b
   have hN : Module.finrank ℤ N = 2 := by simpa using finrank_eq_card_basis b
   let i := (TensorProduct.mk ℤ ℝ N 1).toAddMonoidHom
-  have hi : IsIntegralLattice i :=
-    isIntegralLattice_iff.mpr ⟨inferInstance, inferInstance, LinearEquiv.refl _ _, fun _ ↦ rfl⟩
+  have hi : IsIntegralLattice i := isIntegralLattice_mk_one
   -- Subdivide once for the set of rays, retaining the original multiplicity labels.
   let Φ := Fan.projectiveSpace b hi
   have hc : Φ.IsComplete := Fan.isComplete_projectiveSpace b hi
@@ -159,8 +119,7 @@ theorem relationNorm_nonneg_of_radical_ne_bot (v : ι → N) (hv : ∀ j, IsPrim
   let s (j : ι) := Fan.Ray.ofPrimitiveGenerator (Φ := Ψ) (hv j) (hm _ ⟨j, rfl⟩)
   have he : Fan.Ray.primitiveGenerator (Phi := Ψ) ∘ s = v :=
     funext fun _ ↦ Fan.Ray.primitiveGenerator_ofPrimitiveGenerator _ _
-  have hh : Ψ.IsComplete := Ψ.isComplete_iff.mpr fun x ↦ Ψ.mem_support.mp
-    (hsub.support_eq.symm ▸ Φ.mem_support.mpr (Φ.isComplete_iff.mp hc x))
+  have hh : Ψ.IsComplete := hsub.isComplete_iff.mpr hc
   have h := nonneg_of_rays b (AlgebraicClosure (ULift.{u} ℚ)) hreg hh s
   dsimp only at h
   rw [he] at h
