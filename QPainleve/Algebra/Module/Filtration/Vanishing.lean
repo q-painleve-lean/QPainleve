@@ -6,7 +6,9 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Module.Filtration.Coefficient
-public import Mathlib.LinearAlgebra.Isomorphisms
+import Mathlib.LinearAlgebra.Isomorphisms
+import Mathlib.Order.SuccPred.Int
+import TauCeti.Algebra.Module.Submodule.Map
 
 /-!
 # Filtration by vanishing of coefficients
@@ -27,27 +29,33 @@ variable {R M V : Type*} [Semiring R] [AddCommMonoid M] [Module R M]
 /-- The simultaneous vanishing of all coefficients below s. -/
 def vanishingStep (s : ℤ) : Submodule R M := ⨅ n < s, ker (e n)
 
+/-- The step as an infimum of kernels indexed by all preceding degrees. -/
+theorem vanishingStep_def (s : ℤ) :
+    vanishingStep e s = ⨅ n < s, ker (e n) := by rfl
+
 @[simp] theorem mem_vanishingStep {s : ℤ} {x : M} :
     x ∈ vanishingStep e s ↔ ∀ n < s, e n x = 0 := by
   simp [vanishingStep]
 
 theorem antitone_vanishingStep : Antitone (vanishingStep e) := by
-  intro s t h x hx
-  exact (mem_vanishingStep e).mpr fun n hn ↦ (mem_vanishingStep e).mp hx n (hn.trans_le h)
+  intro s t h
+  exact biInf_mono fun _ hn ↦ hn.trans_le h
 
 /-- The next step is the kernel of the current coefficient inside this step. -/
 theorem vanishingStep_succ (s : ℤ) :
     vanishingStep e (s + 1) = vanishingStep e s ⊓ ker (e s) := by
-  ext x
-  simp only [mem_vanishingStep, Submodule.mem_inf, mem_ker, Int.lt_add_one_iff]
-  exact ⟨fun h ↦ ⟨fun n hn ↦ h n hn.le, h s le_rfl⟩,
-    fun h n hn ↦ hn.eq_or_lt.elim (fun h' ↦ h' ▸ h.2) (h.1 n)⟩
+  change (⨅ n ∈ Set.Iio (Order.succ s), ker (e n)) = _
+  rw [Order.Iio_succ_eq_insert, iInf_insert, inf_comm]
+  rfl
 
 theorem iInf_vanishingStep :
     (⨅ s, vanishingStep e s) = ⨅ n, ker (e n) := by
-  ext x
-  simp only [Submodule.mem_iInf, mem_vanishingStep, mem_ker]
-  exact ⟨fun h n ↦ h (n + 1) n (by omega), fun h _ n _ ↦ h n⟩
+  simp only [vanishingStep_def]
+  rw [iInf_comm]
+  apply iInf_congr
+  intro n
+  change (⨅ s ∈ Set.Ioi n, ker (e n)) = ker (e n)
+  exact biInf_const Set.nonempty_Ioi
 
 /-- Exhaustivity only requires a lower bound for each individual support. -/
 theorem iSup_vanishingStep_eq_top_iff :
@@ -55,9 +63,8 @@ theorem iSup_vanishingStep_eq_top_iff :
   rw [Submodule.eq_top_iff']
   refine forall_congr' fun x ↦ ?_
   rw [Submodule.mem_iSup_of_directed _ (antitone_vanishingStep e).directed_le]
-  exact exists_congr fun s ↦ (mem_vanishingStep e).trans
-    ⟨fun h n hn ↦ le_of_not_gt fun hlt ↦ hn (h n hlt),
-      fun h n hn ↦ by_contra fun hx ↦ hn.not_ge (h hx)⟩
+  simp only [mem_vanishingStep, bddBelow_iff_subset_Ici, Function.support_subset_iff',
+    Set.mem_Ici, not_le]
 
 section Grade
 
@@ -69,9 +76,8 @@ noncomputable def vanishingGradeEquiv (s : ℤ) :
     (vanishingStep e s).Subquotient (vanishingStep e (s + 1)) ≃ₗ[R]
       range ((e s).domRestrict (vanishingStep e s)) :=
   (Submodule.quotEquivOfEq _ _ (by
-    ext x
-    rw [Submodule.mem_comap, vanishingStep_succ, Submodule.mem_inf, mem_ker, mem_ker]
-    exact and_iff_right x.property)).trans (quotKerEquivRange _)
+    rw [ker_domRestrict, vanishingStep_succ, Submodule.comap_inf, Submodule.comap_subtype_self,
+      top_inf_eq])).trans (quotKerEquivRange _)
 
 @[simp] theorem vanishingGradeEquiv_mk (s : ℤ) (x : vanishingStep e s) :
     (vanishingGradeEquiv e s (Submodule.Quotient.mk x)).val = e s x := by
@@ -89,61 +95,77 @@ theorem mem_vanishingStep_shift {T : M →ₗ[R] M} {b : ℤ}
   exact ⟨fun h n hn ↦ by simpa using h (n + b) (by omega),
     fun h n hn ↦ h (n - b) (by omega)⟩
 
-end LinearMap
-
-namespace LinearMap
+/-- A linear automorphism translating coefficient vanishing by a fixed shift
+transports filtration steps by exactly that shift. -/
+theorem map_vanishingStep_shift {T : M ≃ₗ[R] M} {b : ℤ}
+    (ht : ∀ n x, e n (T x) = 0 ↔ e (n - b) x = 0) (s : ℤ) :
+    (vanishingStep e s).map T.toLinearMap = vanishingStep e (s + b) := by
+  rw [Submodule.map_equiv_eq_iff]
+  exact mem_vanishingStep_shift e (T := T.toLinearMap) ht s
 
 open Module.End
 
-variable {R M V : Type*} [CommRing R] [AddCommGroup M] [Module R M]
+section Scalar
+
+variable {R M V : Type*} [Ring R] [AddCommGroup M] [Module R M]
   [AddCommGroup V] [Module R V] {e : ℤ → M →ₗ[R] V}
-  {D : Module.End R M} {c : ℤ → R} (hd : ∀ n x, e n (D x) = c n • e n x)
+  {D : Module.End R M} {c : ℤ → R} {s : ℤ}
+  (hd : ∀ n ≤ s, ∀ x, e n (D x) = c n • e n x)
 
 include hd
 
 /-- Scalar actions on coefficient values induce the same scalar actions on grades. -/
-theorem sub_smul_mem_vanishingStep (s : ℤ) (x : M) (hx : x ∈ vanishingStep e s) :
+theorem sub_smul_mem_vanishingStep (x : M) (hx : x ∈ vanishingStep e s) :
     D x - c s • x ∈ vanishingStep e (s + 1) := by
   rw [mem_vanishingStep]
   intro n hn
-  rw [map_sub, hd, map_smul]
+  rw [map_sub, hd n (Int.lt_add_one_iff.mp hn), map_smul]
   rcases (Int.lt_add_one_iff.mp hn).eq_or_lt with rfl | h
   · exact sub_self _
   · simp [(mem_vanishingStep e).mp hx n h]
 
+end Scalar
+
+variable {R M V : Type*} [CommRing R] [AddCommGroup M] [Module R M]
+  [AddCommGroup V] [Module R V] {e : ℤ → M →ₗ[R] V}
+  {D : Module.End R M} {c : ℤ → R}
+  (hex : ⨆ n, vanishingStep e n = ⊤)
+  (s : ℤ) (hd : ∀ n ≤ s, ∀ x, e n (D x) = c n • e n x)
+  (hu : ∀ i < s, IsUnit (c s - c i))
+
+include hex hd hu
+
 /-- With separated eigenvalues the original coefficients recover the canonical
 equivariant projection, including its values below the chosen step. -/
-theorem vanishingGradeEquiv_filtrationCoeff (hex : ⨆ n, vanishingStep e n = ⊤)
-    (s : ℤ) (hu : ∀ i < s, IsUnit (c s - c i)) (x : M) :
+theorem vanishingGradeEquiv_filtrationCoeff (x : M) :
     (vanishingGradeEquiv e s
       (filtrationCoeff (antitone_vanishingStep e) hex
-        (fun n _ ↦ sub_smul_mem_vanishingStep hd n) hu x)).val = e s x := by
+        (fun _ hn ↦ sub_smul_mem_vanishingStep (fun i hi ↦ hd i (hi.trans hn))) hu x)).val =
+        e s x := by
   let L := (range ((e s).domRestrict (vanishingStep e s))).subtype ∘ₗ
     (vanishingGradeEquiv e s).toLinearMap
   let p := filtrationCoeff (antitone_vanishingStep e) hex
-    (fun n _ ↦ sub_smul_mem_vanishingStep hd n) hu
+    (fun _ hn ↦ sub_smul_mem_vanishingStep (fun i hi ↦ hd i (hi.trans hn))) hu
   suffices hh : L ∘ₗ p = e s from DFunLike.congr_fun hh x
   apply eq_of_apply_eq_smul_of_eqOn_filtration (antitone_vanishingStep e) hex hu
-    (fun n _ ↦ sub_smul_mem_vanishingStep hd n) _ (hd s)
+    (fun _ hn ↦ sub_smul_mem_vanishingStep (fun i hi ↦ hd i (hi.trans hn.le))) _ (hd s le_rfl)
   · intro y hy
     rw [comp_apply, show p y = Submodule.Quotient.mk (⟨y, hy⟩ : vanishingStep e s) from
       filtrationCoeff_apply_coe (antitone_vanishingStep e) hex
-        (fun n _ ↦ sub_smul_mem_vanishingStep hd n) hu ⟨y, hy⟩]
+        (fun _ hn ↦ sub_smul_mem_vanishingStep (fun i hi ↦ hd i (hi.trans hn))) hu
+        ⟨y, hy⟩]
     exact vanishingGradeEquiv_mk _ _ _
   · intro y
     simp [p]
 
 /-- Every value of the coefficient at s is realized by a vector vanishing
 in all smaller degrees. This needs no surjectivity of the coefficient. -/
-theorem range_domRestrict_vanishingStep (hex : ⨆ n, vanishingStep e n = ⊤)
-    (s : ℤ) (hu : ∀ i < s, IsUnit (c s - c i)) :
+theorem range_domRestrict_vanishingStep :
     range ((e s).domRestrict (vanishingStep e s)) = range (e s) := by
-  refine le_antisymm ?_ ?_
-  · rintro _ ⟨x, rfl⟩
-    exact ⟨x.val, rfl⟩
-  · rintro _ ⟨x, rfl⟩
-    exact (vanishingGradeEquiv_filtrationCoeff hd hex s hu x) ▸
-      (vanishingGradeEquiv e s (filtrationCoeff (antitone_vanishingStep e) hex
-        (fun n _ ↦ sub_smul_mem_vanishingStep hd n) hu x)).property
+  refine le_antisymm ((e s).range_domRestrict_le_range _) ?_
+  rintro _ ⟨x, rfl⟩
+  exact (vanishingGradeEquiv_filtrationCoeff hex s hd hu x) ▸
+    (vanishingGradeEquiv e s (filtrationCoeff (antitone_vanishingStep e) hex
+        (fun _ hn ↦ sub_smul_mem_vanishingStep (fun i hi ↦ hd i (hi.trans hn))) hu x)).property
 
 end LinearMap
