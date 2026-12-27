@@ -56,6 +56,11 @@ theorem glDualNumberReduction_rightLift (F : Matrix n n R) :
     glDualNumberReduction n R (rightLift A F) = A := by
   rw [rightLift, map_inv, glDualNumberReduction_firstOrderMatrix, inv_inv]
 
+/-- Zero variation is scalar extension along the constant-dual-number inclusion. -/
+@[simp] theorem rightLift_zero :
+    rightLift A 0 = GeneralLinearGroup.map (TrivSqZeroExt.inlHom R R) A := by
+  rw [rightLift, firstOrderMatrix_zero_right, map_inv, inv_inv]
+
 /-- The lift has reduction `A` and infinitesimal coefficient `−AF`. -/
 @[simp]
 theorem coe_rightLift (F : Matrix n n R) :
