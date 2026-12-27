@@ -41,9 +41,7 @@ theorem poleBound_succ (b : ι → ℤ) (n : ℕ) :
 
 /-- Increasing the pole allowance weakens each lower bound. -/
 theorem antitone_poleBound (b : ι → ℤ) : Antitone (poleBound b) :=
-  antitone_nat_of_succ_le fun n ↦ by
-    rw [poleBound_succ]
-    exact add_le_of_nonpos_right inf_le_right
+  fun _ _ h ↦ nsmul_le_nsmul_left_of_nonpos (show b ⊓ 0 ≤ 0 from inf_le_right) h
 
 /-- The pole windows form an increasing sequence. -/
 theorem monotone_intersectionStep_poleBound (ha : ∀ i, Antitone (F i)) (b : ι → ℤ) :
