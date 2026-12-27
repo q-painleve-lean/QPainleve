@@ -35,7 +35,8 @@ theorem CompatibleHom.map_extend (hf : D.CompatibleHom E f) (P : Submodule R D.d
   refine eq_of_forall_ge_iff fun Q ↦ ?_
   rw [Submodule.map_le_iff_le_comap, D.gc_extend_contract, E.gc_extend_contract,
     Submodule.map_le_iff_le_comap]
-  simp only [IsMemLE.le_iff_mem_imp_mem, mem_contract, Submodule.mem_comap, hf.coe_descend]
+  simp only [IsMemLE.le_iff_mem_imp_mem, Submodule.mem_submoduleOf,
+    Submodule.restrictScalars_mem, Submodule.mem_comap, hf.coe_descend]
 
 end Semiring
 
@@ -49,17 +50,20 @@ variable {R S M N : Type*} [CommRing R] [CommRing S] [Algebra R S]
 their contractions. -/
 theorem CompatibleHom.map_eq_iff [Module.Flat R S] (he : D.CompatibleHom E e.toLinearMap)
     {P : Submodule S M} {Q : Submodule S N} (hP : D.Stable P) (hQ : E.Stable Q) :
-    P.map e.toLinearMap = Q ↔ (D.contract P).map he.descend = E.contract Q := by
+    P.map e.toLinearMap = Q ↔ ((P.restrictScalars R).submoduleOf D.descended).map he.descend =
+      (Q.restrictScalars R).submoduleOf E.descended := by
   constructor
   · rintro rfl
     ext x
     rw [← he.descendEquiv_toLinearMap]
-    rw [Submodule.mem_map_equiv, mem_contract, mem_contract, Submodule.mem_map_equiv]
+    rw [Submodule.mem_map_equiv, Submodule.mem_submoduleOf, Submodule.restrictScalars_mem,
+      Submodule.mem_submoduleOf, Submodule.restrictScalars_mem, Submodule.mem_map_equiv]
     rw [← LinearEquiv.coe_toLinearMap, he.descendEquiv_symm_toLinearMap]
     simp
   · intro h
     calc
-      _ = (D.extend (D.contract P)).map e.toLinearMap := by rw [hP.extend_contract]
+      _ = (D.extend ((P.restrictScalars R).submoduleOf D.descended)).map e.toLinearMap := by
+        rw [hP.extend_contract]
       _ = Q := by rw [he.map_extend, h, hQ.extend_contract]
 
 variable {B : Type*} [Ring B] [Algebra R B] [Algebra S B] [IsScalarTower R S B]
@@ -92,7 +96,8 @@ def filteredIsoEquiv [Module.Flat R S] (hρ : Compatible A D ρ) (hσ : Compatib
       (∀ b x, e (ρ b x) = σ b (e x)) ∧ ∀ i, (P i).map e.toLinearMap = Q i} ≃
     {u : D.descended ≃ₗ[R] E.descended //
       (∀ b x, u (descendedAction A D ρ hρ b x) = descendedAction A E σ hσ b (u x)) ∧
-      ∀ i, (D.contract (P i)).map u.toLinearMap = E.contract (Q i)} := by
+      ∀ i, (((P i).restrictScalars R).submoduleOf D.descended).map u.toLinearMap =
+        ((Q i).restrictScalars R).submoduleOf E.descended} := by
   refine (Equiv.subtypeSubtypeEquivSubtypeInter _ _).symm.trans
     ((D.isoEquiv E).subtypeEquiv fun e ↦ ?_)
   simp only [isoEquiv_apply, ← LinearEquiv.coe_toLinearMap,
