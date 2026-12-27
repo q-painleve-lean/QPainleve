@@ -100,6 +100,16 @@ theorem twice_orientedTwist (m n : Dual ℤ N) :
   rw [orientedTwist_eq o h he, twice_twist, ← map_add, skew_characterCoordinates o h he,
     parity_coordinates, parity_coordinates, parity_coordinates]
 
+@[simp] theorem orientedTwist_zero (m : Dual ℤ N) : orientedTwist o h m 0 = 0 := by
+  have he := twice_orientedTwist o h m 0
+  simp at he
+  omega
+
+@[simp] theorem zero_orientedTwist (m : Dual ℤ N) : orientedTwist o h 0 m = 0 := by
+  have he := twice_orientedTwist o h 0 m
+  simp at he
+  omega
+
 variable {R : Type*} [CommSemiring R] (q : Rˣ)
 
 /-- The normalized factor on the character group of the oriented lattice. -/
@@ -140,5 +150,10 @@ def coordinateEquiv (hb : b.orientation = o) :
       Z q (characterCoordinates b m) := by
   erw [coordinateEquiv, TwistedMonoidAlgebra.domCongr_of, Z_def]
   rfl
+
+@[simp] theorem coordinateEquiv_symm_Z (hb : b.orientation = o) (p : ℤ × ℤ) :
+    (coordinateEquiv o h q hb).symm (Z q p) =
+      TwistedMonoidAlgebra.of (ofAdd ((characterCoordinates b).symm p)) := by
+  rw [AlgEquiv.symm_apply_eq, coordinateEquiv_of, LinearEquiv.apply_symm_apply]
 
 end QPainleve.IntegralTorus

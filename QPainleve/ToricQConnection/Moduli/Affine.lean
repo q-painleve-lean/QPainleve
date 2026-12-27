@@ -6,8 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.Basic
-public import Mathlib.CategoryTheory.Groupoid
-public import Mathlib.CategoryTheory.Equivalence
 public import QPainleve.Algebra.QuantumTorus.Oriented
 public import QPainleve.ToricQConnection.Filtration.Shift
 
@@ -86,7 +84,7 @@ theorem hom_ext {f g : X ⟶ Y} (h : ∀ x, f.equiv x = g.equiv x) : f = g :=
   Arrow.ext (LinearEquiv.ext h)
 
 /-- Forget the action and all the steps, retaining the underlying linear maps. -/
-@[expose] def forget : FilteredModule.{w, u} o hN v d q t ⥤ ModuleCat.{u} R where
+def forget : FilteredModule.{w, u} o hN v d q t ⥤ ModuleCat.{u} R where
   obj X := X.carrier
   map f := ModuleCat.ofHom f.equiv.toLinearMap
 
@@ -152,8 +150,18 @@ def shiftEquivalence (hh : h ⬝ᵥ d = 0) (hs : shiftCenters q h t = s) :
   rw [← Groupoid.inv_eq_inv]
   rfl
 
-@[simp] theorem forget_map_apply (f : X ⟶ Y) (x : X.carrier) :
-    (forget.map f) x = f.equiv x := (rfl)
+@[simp] theorem forget_obj (X : FilteredModule.{w, u} o hN v d q t) :
+    forget.obj X = X.carrier := (rfl)
+
+@[simp] theorem forget_map (f : X ⟶ Y) :
+    forget.map f = eqToHom (forget_obj X) ≫ ModuleCat.ofHom f.equiv.toLinearMap ≫
+      eqToHom (forget_obj Y).symm := by
+  rfl
+
+@[simp↓] theorem forget_map_apply (f : X ⟶ Y) (x : X.carrier) :
+    (eqToHom (forget_obj X).symm ≫ forget.map f ≫ eqToHom (forget_obj Y)) x =
+      f.equiv x := by
+  rfl
 
 @[simp↓] theorem shiftZero_hom_app_equiv_apply
     (x : X.carrier) :

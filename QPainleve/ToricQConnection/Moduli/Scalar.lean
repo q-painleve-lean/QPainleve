@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.CategoryTheory.Endomorphism
 public import QPainleve.ToricQConnection.Moduli.Affine
 import QPainleve.ToricQConnection.Filtration.Invertible
 
