@@ -92,6 +92,7 @@ variable {f : (Φ.boundaryIdealSheaf k).subscheme ⟶ D.subscheme}
   {e : X ≅ Y} {eB : D.subscheme ≅ E.subscheme} [eB.hom.IsOver (Spec (.of k))]
   (heB : eB.hom ≫ E.subschemeι = D.subschemeι ≫ e.hom)
 
+omit h₀ in
 include hΦ hf hg hfs hgs heB in
 /-- If an isomorphism of contractions lifts to a torus translation, its boundary
 action preserves the orientation induced by the common numbered toric boundary. -/

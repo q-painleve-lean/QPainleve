@@ -9,6 +9,7 @@ public import QPainleve.AlgebraicGeometry.Curves.Node.CycleAction
 public import QPainleve.Geometry.Toric.Fan.Boundary.Branches
 public import QPainleve.Geometry.Toric.Fan.TorusAction.Automorphism
 
+import QPainleve.Geometry.Toric.BaseChange.Boundary.Translation
 import QPainleve.Geometry.Toric.Fan.Boundary.Automorphism
 
 /-!
@@ -32,7 +33,7 @@ universe u
 
 variable (K : Type u) [Field K] [IsAlgClosed K] {N : Type u} {V : Type*}
   [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
-  {i : N →+ V} {Φ : Fan i} [h₀ : Nonempty Φ.cones]
+  {i : N →+ V} {Φ : Fan i}
 
 local notation "D" => Φ.boundaryIdealSheaf K
 local notation "C" => Scheme.IdealSheafData.subscheme D
@@ -49,7 +50,7 @@ theorem branchSchemeIso_boundaryTranslation (hΦ : Φ.IsRegular) (hc : Φ.IsComp
       Iso.refl (Scheme.branchScheme K C) :=
   branchSchemeIso_eq_refl_of_comap_rayBoundaryIdeal_eq K hΦ (Φ.torusTranslationIso K χ)
     (boundaryTranslation K χ) (boundaryTranslation_hom_subschemeι K χ)
-    (Φ.comap_rayBoundaryIdeal_torusTranslation_hom K χ) hc hdim
+    (Φ.comap_rayIdealSheaf_torusTranslationIso_hom K χ) hc hdim
 
 /-- Torus translation induces the identity on any numbering of the toric boundary cycle. -/
 theorem boundaryCycleAction_boundaryTranslation
@@ -90,7 +91,7 @@ theorem branchSchemeIso_eq_refl_of_isLift_internalBlowupTower_torusTranslation
 /-- A Picard-trivial automorphism fixing the strict boundary divisors of an
 ordered internal model restricts to a unique boundary automorphism over the base
 field, and its induced isomorphism of the branch scheme is the identity. -/
-theorem existsUnique_boundaryIso_of_internalBlowupPicardBoundaryAut
+theorem existsUnique_boundaryIso_of_internalBlowupPicardBoundaryAut [Nonempty Φ.cones]
     (hreg : Φ.IsRegular) (hc : Φ.IsComplete)
     (g : internalBlowupPicardBoundaryAut K b s c) :
     ∃! a : C ≅ C, ∃ ha : a.hom.IsOver base,

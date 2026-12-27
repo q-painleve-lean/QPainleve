@@ -5,10 +5,10 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.BaseChange.Boundary.Basic
+public import QPainleve.Geometry.Toric.BaseChange.Boundary.Map
 public import QPainleve.Geometry.Toric.BaseChange.Translation
 
-import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
+import QPainleve.Geometry.Toric.Fan.Boundary.Ray.Ideal
 import TauCeti.AlgebraicGeometry.IdealSheaf.OfIdealTop
 
 /-!
@@ -28,23 +28,6 @@ open Scheme.IdealSheafData
 universe u
 
 namespace TauCeti.Toric
-
-/-- A character twist rescales monomials by units, hence preserves the ideal
-cutting out a toric ray on any affine chart. -/
-theorem rayChartIdeal_map_charTwist {N V : Type*} [AddCommGroup N] [AddCommGroup V]
-    [Module ℝ V] {i : N →+ V} (hi : IsIntegralLattice i)
-    {σ : PointedCone ℝ V} (hσ : IsToricCone i σ) {R : Type*} [CommSemiring R]
-    (χ : Multiplicative (dualSemigroup hi σ) →* Rˣ) (ρ : ToricRay σ) :
-    (rayChartIdeal hi hσ R ρ).map (AddMonoidAlgebra.charTwist χ).toAlgHom.toRingHom =
-      rayChartIdeal hi hσ R ρ := by
-  let f := (AddMonoidAlgebra.charTwist χ).toAlgHom.toRingHom
-  have he : (rayChartIdeal hi hσ R ρ).comap f = rayChartIdeal hi hσ R ρ := by
-    ext x
-    rw [Ideal.mem_comap, mem_rayChartIdeal_iff, mem_rayChartIdeal_iff]
-    change (∀ m : dualSemigroup hi σ, _ → (charTwist χ x).coeff m = 0) ↔ _
-    simp only [coeff_charTwist, ← smul_eq_mul, IsUnit.smul_eq_zero (Units.isUnit _)]
-  exact (congrArg (Ideal.map f) he.symm).trans
-    (Ideal.map_comap_of_surjective f (charTwist χ).surjective _)
 
 namespace Fan
 
@@ -144,40 +127,6 @@ theorem boundaryTranslation_symm (χ : Chars) :
     Category.id_comp]
 
 variable (S : Type u) [CommRing S] [Algebra R S]
-
-/-- The coefficient change morphism restricted to the scheme-theoretic toric boundary. -/
-def boundaryMap : (Φ.boundaryIdealSheaf S).subscheme ⟶ (boundary).subscheme :=
-  subschemeMap _ _ (Φ.finiteFanSchemeMap R S)
-    (le_map_iff_comap_le.mpr (Φ.comap_finiteFanSchemeMap_boundaryIdealSheaf R S).le)
-
-/-- On the boundary the coefficient change morphism lies over the one on the toric model. -/
-@[reassoc (attr := simp)]
-theorem boundaryMap_subschemeι :
-    boundaryMap R (Φ := Φ) S ≫ (boundary).subschemeι =
-      (Φ.boundaryIdealSheaf S).subschemeι ≫ Φ.finiteFanSchemeMap R S :=
-  subschemeMap_subschemeι _ _ _ _
-
-/-- Changing the coefficient ring to itself induces the identity on the boundary. -/
-@[simp]
-theorem boundaryMap_self :
-    boundaryMap R (Φ := Φ) R = 𝟙 (boundary).subscheme := by
-  apply (cancel_mono (boundary).subschemeι).mp
-  simp
-
-/-- Two successive coefficient ring changes induce the composite boundary map. -/
-@[reassoc]
-theorem boundaryMap_comp_boundaryMap (D : Type u) [CommRing D] [Algebra R D] [Algebra S D]
-    [IsScalarTower R S D] :
-    boundaryMap S (Φ := Φ) D ≫ boundaryMap R S = boundaryMap R D := by
-  apply (cancel_mono (boundary).subschemeι).mp
-  simp [finiteFanSchemeMap_comp_finiteFanSchemeMap]
-
-/-- The square along the closed immersion of the toric boundary is cartesian. -/
-theorem isPullback_boundaryMap :
-    IsPullback (Φ.boundaryIdealSheaf S).subschemeι (boundaryMap R (Φ := Φ) S)
-      (Φ.finiteFanSchemeMap R S) (boundary).subschemeι := by
-  apply isPullback_of_isClosedImmersion _ _ _ _ (boundaryMap_subschemeι R S).symm
-  simp
 
 /-- The boundary translations are compatible with any change of the coefficient ring. -/
 @[reassoc]

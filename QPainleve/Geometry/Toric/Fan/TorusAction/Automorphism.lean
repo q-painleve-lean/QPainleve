@@ -8,6 +8,7 @@ module
 public import QPainleve.Geometry.Toric.Fan.Boundary.StrictTransform
 public import QPainleve.Geometry.Toric.Fan.TorusAction.InternalBlowup
 
+import QPainleve.Geometry.Toric.BaseChange.Boundary.Translation
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Automorphism
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Component
 import Mathlib.AlgebraicGeometry.FunctionField
@@ -159,6 +160,7 @@ private theorem comap_rayBoundaryIdeal_of_isLift {e : X ≅ X} {g : Y ≅ Y}
   exact (congrArg (fun I ↦ I.comap e.hom) ht.symm).trans
     (comap_map_of_isClosedImmersion_comp _ _)
 
+omit [Nonempty Φ.cones] in
 private theorem comap_ker_rayDivisorToBoundary_of_translation {g : Y ≅ Y} (χ : Chars)
     (hg : j ≫ g.hom = (boundaryTranslation K χ).hom ≫ j) (ρ : Φ.Ray) :
     (a ρ).ker.comap g.hom = (a ρ).ker := by
@@ -171,7 +173,7 @@ private theorem comap_ker_rayDivisorToBoundary_of_translation {g : Y ≅ Y} (χ 
   have ht : I.map t.hom = I := by
     calc
       _ = (I.comap t.hom).map t.hom :=
-        congrArg (fun J ↦ J.map t.hom) (Φ.comap_rayBoundaryIdeal_torusTranslation_hom K χ ρ).symm
+        congrArg (fun J ↦ J.map t.hom) (Φ.comap_rayIdealSheaf_torusTranslationIso_hom K χ ρ).symm
       _ = _ := by rw [map_comap_of_isClosedImmersion, Scheme.Hom.ker_eq_bot_of_isIso, sup_bot_eq]
   have hmap : k.ker.map d.hom = k.ker := by
     have h : (k.ker.map d.hom).map l = k.ker.map l := by
