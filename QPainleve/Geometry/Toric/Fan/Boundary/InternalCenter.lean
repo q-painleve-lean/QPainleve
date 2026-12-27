@@ -10,7 +10,6 @@ public import QPainleve.LinearAlgebra.Determinant.Dual
 
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import TauCeti.AlgebraicGeometry.RationalPoint.Basic
-import TauCeti.AlgebraicGeometry.ResidueField
 import TauCeti.AlgebraicGeometry.IdealSheaf.Section
 import TauCeti.AlgebraicGeometry.Morphisms.Smooth.Regular
 
@@ -26,6 +25,7 @@ difference of their parameters is a unit.
 public noncomputable section
 
 open AlgebraicGeometry CategoryTheory TauCeti.AlgebraicGeometry
+open MonoidalCategory
 
 namespace TauCeti.Toric.Fan
 
@@ -162,44 +162,6 @@ theorem Ray.internalCenter_injective (ρ : Φ.Ray) :
       (ρ.binomialCenter k rankTwo hc hp d) (ρ.binomialCenter_comp_structureMap k _ _ _ _)
       (ρ.binomialCenter_comp_structureMap k _ _ _ _)).mp hker)
 
-/-- Two binomial sections meet exactly over the vanishing locus of their parameter difference
-on the same ray. -/
-theorem Ray.binomialCenter_apply_eq_iff (ρ τ : Φ.Ray) (c d : kˣ) (x : PrimeSpectrum k) :
-    ρ.binomialCenter k rankTwo (b.detDualEquiv_self _) (ρ.surjective_detCharacter b) c x =
-      τ.binomialCenter k rankTwo (b.detDualEquiv_self _) (τ.surjective_detCharacter b) d x ↔
-      ρ = τ ∧ (c : k) - d ∈ x.asIdeal := by
-  let K := x.asIdeal.ResidueField
-  let u := Units.map (RingHom.toMonoidHom (algebraMap k K))
-  let p (ν : Φ.Ray) (a : Kˣ) :=
-    ν.binomialCenter K rankTwo (m := χ(ν)) (b.detDualEquiv_self _)
-      (ν.surjective_detCharacter b) a
-  have h := TauCeti.AlgebraicGeometry.comp_eq_comp_iff_of_section
-    (ρ.binomialCenter_comp_structureMap k rankTwo (b.detDualEquiv_self _)
-      (ρ.surjective_detCharacter b) c)
-    (τ.binomialCenter_comp_structureMap k rankTwo (b.detDualEquiv_self _)
-      (τ.surjective_detCharacter b) d)
-    (Spec.algebraMap k K) (IsLocalRing.closedPoint K)
-  rw [show (Spec.algebraMap k K) (IsLocalRing.closedPoint K) = x from
-    Spec.map_algebraMap_residueField_closedPoint x] at h
-  rw [← h, ← Ideal.algebraMap_residueField_eq_zero, map_sub, sub_eq_zero,
-    ← (ρ.isPullback_binomialCenter k K rankTwo (b.detDualEquiv_self _)
-      (ρ.surjective_detCharacter b) c).w,
-    ← (τ.isPullback_binomialCenter k K rankTwo (b.detDualEquiv_self _)
-      (τ.surjective_detCharacter b) d).w]
-  constructor
-  · intro he
-    have hh : p ρ (u c) = p τ (u d) :=
-      (Φ.isPullback_finiteFanSchemeMap k K).hom_ext he
-        ((ρ.binomialCenter_comp_structureMap K _ _ _ _).trans
-          (τ.binomialCenter_comp_structureMap K _ _ _ _).symm)
-    have hρ := ρ.eq_of_binomialCenter_eq K rankTwo (b.detDualEquiv_self _)
-      (ρ.surjective_detCharacter b) (u c) (b.detDualEquiv_self _)
-      (τ.surjective_detCharacter b) (u d) hh
-    subst τ
-    exact ⟨rfl, congrArg Units.val (ρ.binomialCenter_injective K _ _ _ hh)⟩
-  rintro ⟨rfl, he⟩
-  exact congrArg (fun z ↦ p ρ z ≫ Φ.finiteFanSchemeMap k K) (show u c = u d from Units.ext he)
-
 /-- Sections on distinct rays are disjoint. On the same ray disjointness means
 that the two parameters stay distinct at every prime of the base. -/
 theorem disjoint_support_map_internalCenter_iff_isUnit {Y : Scheme.{u}}
@@ -207,48 +169,36 @@ theorem disjoint_support_map_internalCenter_iff_isUnit {Y : Scheme.{u}}
     Disjoint (((ρ.internalCenter k b c).val.map j).support : Set Y)
       (((τ.internalCenter k b d).val.map j).support : Set Y) ↔
         ρ ≠ τ ∨ IsUnit ((c : k) - d) := by
-  let center (ρ : Φ.Ray) (c : kˣ) :=
-    ρ.binomialCenterOnBoundary k rankTwo (m := χ(ρ)) (b.detDualEquiv_self _)
-      (ρ.surjective_detCharacter b) c
-  have hsupport (ρ : Φ.Ray) (c : kˣ) :
-      (((ρ.internalCenter k b c).val.map j).support : Set Y) = Set.range (center ρ c ≫ j) := by
-    have : IsClosedImmersion (center ρ c) :=
-      ρ.isClosedImmersion_binomialCenterOnBoundary k rankTwo (b.detDualEquiv_self _)
-        (ρ.surjective_detCharacter b) c
-    rw [Ray.internalCenter_val, Scheme.IdealSheafData.map_ker, Scheme.Hom.support_ker,
-      (center ρ c ≫ j).isClosedEmbedding.isClosed_range.closure_eq]
-  let p (ρ : Φ.Ray) (c : kˣ) :=
-    ρ.binomialCenter k rankTwo (m := χ(ρ)) (b.detDualEquiv_self _)
-      (ρ.surjective_detCharacter b) c
-  have he (ρ : Φ.Ray) (c : kˣ) : center ρ c ≫ (boundary).subschemeι = p ρ c :=
-    ρ.binomialCenterOnBoundary_comp_subschemeι k _ _ _ _
-  have hs (ρ : Φ.Ray) (c : kˣ) : p ρ c ≫ Φ.finiteFanSchemeToSpec k = 𝟙 _ :=
-    ρ.binomialCenter_comp_structureMap k _ _ _ _
-  rw [hsupport, hsupport, Set.disjoint_range_iff]
-  have hpt (ρ : Φ.Ray) (c : kˣ) (x : Spec (.of k)) :
-      (boundary).subschemeι (center ρ c x) = p ρ c x := by
-    rw [← Scheme.Hom.comp_apply, he]
-  have hmeet (x y : Spec (.of k)) :
-      (center ρ c ≫ j) x = (center τ d ≫ j) y ↔ p ρ c x = p τ d y := by
-    rw [Scheme.Hom.comp_apply, Scheme.Hom.comp_apply, j.isClosedEmbedding.injective.eq_iff,
-      ← (boundary).subschemeι.isClosedEmbedding.injective.eq_iff, hpt, hpt]
-  simp only [ne_eq, hmeet]
+  let p (ν : Φ.Ray) (a : kˣ) :=
+    ν.binomialCenter k rankTwo (m := χ(ν)) (b.detDualEquiv_self _)
+      (ν.surjective_detCharacter b) a
+  let sec (ν : Φ.Ray) (a : kˣ) :
+      𝟙_ (Over (Spec (.of k))) ⟶ Over.mk (Φ.finiteFanSchemeToSpec k) :=
+    Over.homMk (p ν a) (ν.binomialCenter_comp_structureMap k _ _ _ _)
+  have hr (ν : Φ.Ray) (a : kˣ) : IsClosed (Set.range (p ν a)) := by
+    have : IsClosedImmersion (p ν a) :=
+      ν.isClosedImmersion_binomialCenter k rankTwo (b.detDualEquiv_self _)
+        (ν.surjective_detCharacter b) a
+    exact (p ν a).isClosedEmbedding.isClosed_range
+  rw [Scheme.IdealSheafData.support_map_of_isClosedImmersion,
+    Scheme.IdealSheafData.support_map_of_isClosedImmersion,
+    Set.disjoint_image_iff j.isClosedEmbedding.injective,
+    ← Set.disjoint_image_iff (boundary).subschemeι.isClosedEmbedding.injective,
+    ← Scheme.IdealSheafData.support_map_of_isClosedImmersion,
+    ← Scheme.IdealSheafData.support_map_of_isClosedImmersion,
+    ρ.map_internalCenter_subschemeι k, τ.map_internalCenter_subschemeι k,
+    Scheme.Hom.support_ker, Scheme.Hom.support_ker,
+    (hr ρ c).closure_eq, (hr τ d).closure_eq]
+  refine (disjoint_range_left_iff (sec ρ c) (sec τ d)).trans ?_
+  rw [← Ideal.span_singleton_eq_top, ← PrimeSpectrum.zeroLocus_empty_iff_eq_top,
+    PrimeSpectrum.zeroLocus_span, Set.eq_empty_iff_forall_notMem]
+  have h (x : Spec (.of k)) :
+      (sec ρ c).left x = (sec τ d).left x ↔ ρ = τ ∧ (c : k) - d ∈ (x : PrimeSpectrum k).asIdeal :=
+    ρ.binomialCenter_apply_eq_iff k rankTwo (fun ν ↦ χ(ν))
+      (fun _ ↦ b.detDualEquiv_self _) (fun ν ↦ ν.surjective_detCharacter b) τ c d x
+  simp only [ne_eq, h, not_and, PrimeSpectrum.mem_zeroLocus, Set.singleton_subset_iff]
   rw [or_iff_not_imp_left, not_not]
-  constructor
-  · intro h hρ
-    subst τ
-    by_contra hn
-    obtain ⟨I, hi, hmem⟩ := exists_max_ideal_of_mem_nonunits hn
-    let x : Spec (.of k) := (⟨I, hi.isPrime⟩ : PrimeSpectrum k)
-    apply h x x
-    exact (ρ.binomialCenter_apply_eq_iff k b ρ c d x).mpr ⟨rfl, hmem⟩
-  intro h x y heq
-  have hxy : x = y := by
-    have hg := congrArg (Φ.finiteFanSchemeToSpec k) heq
-    rwa [section_apply (hs ρ c), section_apply (hs τ d)] at hg
-  subst y
-  obtain ⟨hr, hmem⟩ := (ρ.binomialCenter_apply_eq_iff k b τ c d x).mp heq
-  exact x.isPrime.ne_top (Ideal.eq_top_of_isUnit_mem _ hmem (h hr))
+  exact forall_comm
 
 end
 

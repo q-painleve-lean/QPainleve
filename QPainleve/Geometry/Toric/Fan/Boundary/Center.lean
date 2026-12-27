@@ -19,10 +19,11 @@ import QPainleve.Algebra.MonoidAlgebra.Smooth
 import QPainleve.Algebra.Polynomial.Laurent
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import TauCeti.AlgebraicGeometry.Morphisms.Separated
+import TauCeti.AlgebraicGeometry.RationalPoint.Basic
+import TauCeti.AlgebraicGeometry.ResidueField
 import QPainleve.Geometry.Toric.BaseChange.Subfan
 import QPainleve.Geometry.Toric.RegularChart
 import TauCeti.Algebra.Bialgebra.MonoidAlgebra.Equiv
-import TauCeti.Algebra.MonoidAlgebra.Face
 import TauCeti.AlgebraicGeometry.Curves.SingularLocus.Smooth
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Section
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
@@ -50,7 +51,6 @@ public noncomputable section
 
 open AlgebraicGeometry CategoryTheory LaurentPolynomial TopologicalSpace
 open _root_.AddMonoidAlgebra
-open scoped AlgebraMonoidAlgebra
 
 namespace TauCeti.Toric.Fan.Ray
 
@@ -302,34 +302,7 @@ section BaseChange
 variable (K : Type u) [CommRing K] [Algebra k K] (hdim : Module.finrank ℤ N = 2)
   (hm : m ρ.primitiveGenerator = 0) (hprim : Function.Surjective m) (c : kˣ)
 
-local notation "A" t => affineChartRing t Φ.lattice ρ.toCone.val
 local notation "d" => (Units.map (RingHom.toMonoidHom (algebraMap k K)) c)
-
-/-- Evaluation of the boundary monomials commutes with arbitrary coefficient changes. -/
-theorem binomialCenterEval_comp_algebraMap :
-    (ρ.binomialCenterEval K hdim hm hprim d).toRingHom.comp (algebraMap (A k) (A K)) =
-      (algebraMap k K).comp (ρ.binomialCenterEval k hdim hm hprim c).toRingHom := by
-  apply RingHom.ext
-  intro x
-  induction x using AddMonoidAlgebra.induction_linear with
-  | zero => simp
-  | add x y hx hy => rw [map_add, map_add, hx, hy]
-  | single a r =>
-    simp only [RingHom.comp_apply, AddMonoidAlgebra.algebraMap_def, mapRingHom_single]
-    change ρ.binomialCenterEval K hdim hm hprim d (single a (algebraMap k K r)) =
-      algebraMap k K (ρ.binomialCenterEval k hdim hm hprim c (single a r))
-    by_cases h : a.val ρ.primitiveGenerator = 0
-    · obtain ⟨n, hn⟩ := ρ.exists_zsmul_eq_of_apply_primitiveGenerator_eq_zero hdim hm hprim h
-      have ha : a = ρ.chartCharacter (m := n • m) (by simp [hm]) := by
-        ext1
-        rw [ρ.coe_chartCharacter, hn]
-      rw [ha, binomialCenterEval_single_zsmul, binomialCenterEval_single_zsmul]
-      simp only [map_mul]
-      congr 1
-      simpa only [map_zpow, map_mul, Units.map_neg_one, map_inv] using!
-        Units.coe_map (algebraMap k K : k →* K) (((-1 : kˣ) * c⁻¹) ^ n)
-    rw [binomialCenterEval_single_eq_zero _ _ _ _ _ _ _ _ h,
-      binomialCenterEval_single_eq_zero _ _ _ _ _ _ _ _ h, map_zero]
 
 /-- Pulling a binomial section back to the new toric model transports its unit parameter. -/
 theorem isPullback_binomialCenter :
@@ -345,6 +318,7 @@ theorem isPullback_binomialCenter :
 
 open Scheme.IdealSheafData in
 /-- The ideal defining the ambient section commutes with arbitrary coefficient changes. -/
+@[simp]
 theorem comap_ker_binomialCenter_finiteFanSchemeMap :
     (ρ.binomialCenter k hdim hm hprim c).ker.comap (Φ.finiteFanSchemeMap k K) =
       (ρ.binomialCenter K hdim hm hprim d).ker :=
@@ -515,5 +489,39 @@ theorem eq_of_binomialCenter_eq {τ : Φ.Ray} {m' : N →+ ℤ} (hdim : Module.f
     ρ.toCone_eq_hull_primitiveGenerator.symm).symm.trans
     ((hτ.eq_bot_or_eq_of_hull_singleton _).resolve_left hσ |>.trans
       τ.toCone_eq_hull_primitiveGenerator.symm)
+
+omit [Nontrivial k] in
+/-- Two binomial sections meet exactly over the vanishing locus of their parameter difference
+on the same ray. -/
+theorem binomialCenter_apply_eq_iff (hdim : Module.finrank ℤ N = 2)
+    (m : Φ.Ray → N →+ ℤ) (hm : ∀ ν, m ν ν.primitiveGenerator = 0)
+    (hprim : ∀ ν, Function.Surjective (m ν)) (τ : Φ.Ray) (c d : kˣ) (x : PrimeSpectrum k) :
+    ρ.binomialCenter k hdim (hm ρ) (hprim ρ) c x =
+      τ.binomialCenter k hdim (hm τ) (hprim τ) d x ↔
+      ρ = τ ∧ (c : k) - d ∈ x.asIdeal := by
+  let K := x.asIdeal.ResidueField
+  let u := Units.map (RingHom.toMonoidHom (algebraMap k K))
+  let p (ν : Φ.Ray) (a : Kˣ) :=
+    ν.binomialCenter K hdim (m := m ν) (hm ν) (hprim ν) a
+  have h := TauCeti.AlgebraicGeometry.comp_eq_comp_iff_of_section
+    (ρ.binomialCenter_comp_structureMap k hdim (hm ρ) (hprim ρ) c)
+    (τ.binomialCenter_comp_structureMap k hdim (hm τ) (hprim τ) d)
+    (Spec.algebraMap k K) (IsLocalRing.closedPoint K)
+  rw [show (Spec.algebraMap k K) (IsLocalRing.closedPoint K) = x from
+    Spec.map_algebraMap_residueField_closedPoint x] at h
+  rw [← h, ← Ideal.algebraMap_residueField_eq_zero, map_sub, sub_eq_zero,
+    ← (ρ.isPullback_binomialCenter k K hdim (hm ρ) (hprim ρ) c).w,
+    ← (τ.isPullback_binomialCenter k K hdim (hm τ) (hprim τ) d).w]
+  constructor
+  · intro he
+    have hh : p ρ (u c) = p τ (u d) :=
+      (Φ.isPullback_finiteFanSchemeMap k K).hom_ext he
+        ((ρ.binomialCenter_comp_structureMap K _ _ _ _).trans
+          (τ.binomialCenter_comp_structureMap K _ _ _ _).symm)
+    have hρ := ρ.eq_of_binomialCenter_eq K hdim (hm ρ) (hprim ρ) (u c) (hm τ) (hprim τ) (u d) hh
+    subst τ
+    exact ⟨rfl, congrArg Units.val (ρ.binomialCenter_injective K _ _ _ hh)⟩
+  rintro ⟨rfl, he⟩
+  exact congrArg (fun z ↦ p ρ z ≫ Φ.finiteFanSchemeMap k K) (show u c = u d from Units.ext he)
 
 end TauCeti.Toric.Fan.Ray

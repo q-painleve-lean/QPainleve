@@ -9,6 +9,7 @@ public import QPainleve.Geometry.Toric.Fan.Boundary.Ray.Ideal
 public import QPainleve.Geometry.Toric.Fan.Ray
 public import TauCeti.Algebra.Polynomial.Laurent.Basic
 import QPainleve.Algebra.Polynomial.Laurent
+import TauCeti.Algebra.MonoidAlgebra.MapDomain
 
 /-!
 # Laurent coordinates on ray orbits
@@ -207,6 +208,28 @@ theorem binomialCenterEval_monomial_of_pos
     (ha : 0 < (a : N →+ ℤ) ρ.primitiveGenerator) :
     ρ.binomialCenterEval k hdim hmρ hsurj c (single a 1) = 0 :=
   ρ.binomialCenterEval_single_eq_zero k hdim hmρ hsurj c a 1 ha.ne'
+
+open scoped AlgebraMonoidAlgebra in
+/-- Evaluation of the boundary monomials commutes with arbitrary coefficient changes. -/
+theorem binomialCenterEval_comp_algebraMap (K : Type*) [CommRing K] [Algebra k K]
+    (hdim : Module.finrank ℤ N = 2) (hm : m v = 0) (hprim : Function.Surjective m) (c : kˣ) :
+    let d := Units.map (RingHom.toMonoidHom (algebraMap k K)) c
+    (ρ.binomialCenterEval K hdim hm hprim d).toRingHom.comp
+        (algebraMap R (affineChartRing K Φ.lattice ρ.toCone.val)) =
+      (algebraMap k K).comp (ρ.binomialCenterEval k hdim hm hprim c).toRingHom := by
+  intro d
+  apply RingHom.ext
+  intro x
+  let u := (-1 : kˣ) * c⁻¹
+  change laurentEval ((-1 : Kˣ) * d⁻¹)
+    (ρ.orbitCoordinateMap K hdim hm hprim (mapRingHom _ (algebraMap k K) x)) =
+      ((Algebra.ofId k K).comp (laurentEval u)) (ρ.orbitCoordinateMap k hdim hm hprim x)
+  rw [TauCeti.comp_laurentEval, TauCeti.laurentEval_eq_eval₂, TauCeti.laurentEval_eq_eval₂]
+  simp only [orbitCoordinateMap, AlgHom.comp_apply, AlgEquiv.coe_toAlgHom,
+    AddSubmonoid.faceRestriction_mapRingHom, ← AddMonoidAlgebra.mapRingHom_domCongr,
+    LaurentPolynomial.eval₂_mapRingHom]
+  simp only [u, d, map_mul, Units.map_neg_one, map_inv]
+  rfl
 
 /-- Negating the orbit character inverts the binomial parameter. -/
 theorem binomialCenterEval_neg_inv (hdim : Module.finrank ℤ N = 2)
