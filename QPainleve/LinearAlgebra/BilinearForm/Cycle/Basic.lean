@@ -91,20 +91,12 @@ cycle Laplacian, including both incidences on a digon or a singleton. -/
 theorem HasCyclePairings.gram_eq_neg_cyclicLaplacian_iff :
     (Matrix.of fun i j ↦ B (D i) (D j)) = -cyclicLaplacian n R ↔
       ∀ i, B (D i) (∑ j, D j) = 0 := by
-  let G := Matrix.of fun i j ↦ B (D i) (D j)
-  have he (i) : B (D i) (∑ j, D j) = (G *ᵥ (fun _ ↦ 1)) i := by
-    simp [G, Matrix.mulVec, dotProduct]
-  simp only [he]
-  change G = -_ ↔ _
-  constructor
-  · intro hm i
-    rw [hm, Matrix.neg_mulVec, cyclicLaplacian_mulVec_const, neg_zero, Pi.zero_apply]
-  · intro hx
-    dsimp only [G] at hx ⊢
-    rw [h.gram_eq_diagonal_sub] at hx ⊢
-    simp only [Matrix.sub_mulVec, cyclicLaplacian_mulVec_const, sub_zero, Matrix.mulVec_diagonal,
-      mul_one] at hx
-    simp [hx]
+  rw [h.gram_eq_diagonal_sub, sub_eq_iff_eq_add, neg_add_cancel, Matrix.diagonal_eq_zero,
+    funext_iff]
+  have hrow := h.pairing_sum_smul (fun _ ↦ 1)
+  simp only [one_smul, mul_one, ← one_add_one_eq_two, add_sub_cancel_right, sub_self,
+    sub_zero] at hrow
+  simp only [hrow, Pi.zero_apply]
 
 end Gram
 

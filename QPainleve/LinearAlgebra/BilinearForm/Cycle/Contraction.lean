@@ -137,12 +137,13 @@ theorem HasCyclePairings.exists_contraction_to_constant
     have htotal : B (∑ j, (w j : ℤ) • D j) (D k) = 0 := by
       have hh : B (D k) (∑ j, (w j : ℤ) • D j) = 0 := by
         simpa only [Nat.cast_smul_eq_nsmul] using hnull k
-      rw [hasCyclePairings_iff] at h
+      have hsymm : (Matrix.of fun i j ↦ B (D i) (D j)).IsSymm := by
+        rw [h.gram_eq_diagonal_sub]
+        exact (Matrix.isSymm_diagonal _).sub TauCeti.isSymm_cyclicLaplacian
       rw [← hh, BilinForm.sum_left, BilinForm.sum_right]
       refine Finset.sum_congr rfl fun i _ ↦ ?_
-      by_cases hi : i = k
-      · simp [hi]
-      rw [map_smul, LinearMap.smul_apply, map_smul, h i k hi, h k i (Ne.symm hi), add_comm]
+      rw [map_smul, LinearMap.smul_apply, map_smul, show B (D i) (D k) = B (D k) (D i)
+        from hsymm.apply k i]
     let f := (survivingIndices k).asEmbedding
     let C : ZMod n → M := fun i ↦ B.projectOffNegOne (D k) (D (f i))
     have he : ∑ i, (w ∘ f) i • C i = ∑ i, w i • D i := by
