@@ -35,7 +35,7 @@ def piRightBaseChange :
   exact (piRight R R S M).bijective
 
 /-- Each component is the scalar extension of the corresponding projection. -/
-theorem piRightBaseChange_apply (x : S ⊗[R] (∀ i, M i)) (i : ι) :
+@[simp] theorem piRightBaseChange_apply (x : S ⊗[R] (∀ i, M i)) (i : ι) :
     piRightBaseChange R S M x i = (LinearMap.proj i).baseChange S x := by rfl
 
 @[simp] theorem piRightBaseChange_tmul (a : S) (x : ∀ i, M i) :

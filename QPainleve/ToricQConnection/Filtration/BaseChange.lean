@@ -9,10 +9,12 @@ public import QPainleve.ToricQConnection.Filtration.Interval
 import QPainleve.ToricQConnection.Filtration.Universal
 import QPainleve.LinearAlgebra.TensorProduct.Directed
 import QPainleve.LinearAlgebra.TensorProduct.Submodule
+import TauCeti.Algebra.Order.Pi
 import Mathlib.Data.Pi.Interval
 import Mathlib.Data.Int.Interval
 import TauCeti.Algebra.Module.Submodule.Finite
 import TauCeti.LinearAlgebra.TensorProduct.Directed
+import TauCeti.LinearAlgebra.TensorProduct.Retraction
 
 /-!
 # Scalar extension of positive toric intersections
@@ -49,9 +51,12 @@ theorem injective_lTensor_intersectionStep (A : Type*) [AddCommMonoid A] [Module
     (lt_of_le_of_lt (dotProduct_le_dotProduct_of_nonneg_right (show i ≤ r from inf_le_right) hd) hr)
     hr (show i ≤ r from inf_le_right)
   have hc : (g ∘ₗ inclusion hle) ∘ₗ inclusion hPQ = LinearMap.id := hg
-  apply Function.Injective.of_comp (f := (g ∘ₗ inclusion hle).lTensor A)
-  rw [← LinearMap.coe_comp, ← lTensor_comp, hc, lTensor_id]
-  exact Function.injective_id
+  have hleft : Function.LeftInverse (g ∘ₗ inclusion hle) (inclusion hPQ) :=
+    fun x ↦ DFunLike.congr_fun hc x
+  have hid : Function.LeftInverse (LinearMap.id : A →ₗ[R] A) (LinearMap.id : A →ₗ[R] A) :=
+    fun _ ↦ rfl
+  rw [LinearMap.lTensor_def]
+  exact (TensorProduct.leftInverse_map hid hleft).injective
 
 /-- Every step at or below a positive window also stays embedded after tensoring. -/
 theorem injective_lTensor_step_of_le (A : Type*) [AddCommMonoid A] [Module R A]
@@ -115,10 +120,9 @@ theorem baseChange_intersectionStep :
   have hb' : b ≤ b + Pi.single j 1 :=
     le_add_of_nonneg_right (Pi.single_nonneg.mpr (one_pos.le : (0 : ℤ) ≤ 1))
   have he' : b + Pi.single j 1 ≤ r := by
-    intro i
-    by_cases hij : i = j
-    · simpa [hij] using Int.add_one_le_of_lt h
-    · simpa [hij] using hb i
+    rw [← le_sub_iff_add_le', Pi.single_le_iff_of_nonneg (sub_nonneg.mpr hb), Pi.sub_apply,
+      le_sub_iff_add_le']
+    exact Int.add_one_le_of_lt h
   have hp := lt_of_le_of_lt (dotProduct_le_dotProduct_of_nonneg_right he' hd) hr
   have ht := hf.mem_baseChange_next ha hex hd
     (lt_of_le_of_lt (dotProduct_le_dotProduct_of_nonneg_right hb hd) hr) S hp hx'

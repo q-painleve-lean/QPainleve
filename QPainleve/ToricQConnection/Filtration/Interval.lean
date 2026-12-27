@@ -6,10 +6,11 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Filtration.Grade
-public import QPainleve.Algebra.Module.Filtration.Simultaneous
+public import QPainleve.Algebra.Module.Filtration.Simultaneous.Basic
 public import Mathlib.LinearAlgebra.Matrix.DotProduct
 import QPainleve.LinearAlgebra.Exact.BaseChange
 import QPainleve.LinearAlgebra.TensorProduct.Submodule
+import TauCeti.Algebra.Order.Pi
 import TauCeti.RingTheory.LocalProperties.Fiber.Splitting
 
 /-! # Positive intervals of a toric filtration -/
@@ -68,11 +69,10 @@ theorem hasGradeLifts (hex : ∀ i, ⨆ n, F i n = ⊤) : Subquotient.HasGradeLi
   let b := Function.update r i s
   have hb : b i = s := Function.update_self ..
   have he : b + Pi.single i 1 ≤ r := by
-    intro j
-    by_cases h : j = i
-    · subst j
-      simpa [hb] using Int.add_one_le_of_lt hs.2
-    · simp [b, h]
+    have hb' : b ≤ r := update_le_self_iff.mpr hs.2.le
+    rw [← le_sub_iff_add_le', Pi.single_le_iff_of_nonneg (sub_nonneg.mpr hb'), Pi.sub_apply,
+      le_sub_iff_add_le', hb]
+    exact Int.add_one_le_of_lt hs.2
   have hlt := lt_of_le_of_lt (dotProduct_le_dotProduct_of_nonneg_right he hd) hr
   rw [add_dotProduct, single_dotProduct, one_mul] at hlt
   obtain ⟨y, hy⟩ := (finite_projective_grade ha hex (hd i) hf s
