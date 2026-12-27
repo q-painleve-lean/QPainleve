@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.LaurentSeries.EndpointBlock.Character
+public import QPainleve.Algebra.Module.Filtration.Vanishing
 import QPainleve.Data.ZMod.IntCast
 
 /-!
@@ -18,6 +19,7 @@ threshold defines the filtration even for a nonreduced coefficient ring.
 public noncomputable section
 
 open HahnSeries TauCeti.LaurentSeries
+open LinearMap (vanishingStep mem_vanishingStep)
 open scoped LaurentSeries
 
 namespace QPainleve.EndpointBlock
@@ -42,19 +44,14 @@ omit [NeZero m] in
     degreeCoeff R m s (monomial m τ n s) = (↑(τ ^ (n * (s / m))) : R) := by
   simp [degreeCoeff_apply, monomial_def]
 
+omit [NeZero m] in
 /-- A signed monomial has no coefficient away from its own degree. -/
 theorem degreeCoeff_monomial_of_ne (τ : Rˣ) (n : ℤ) {s k : ℤ} (h : k ≠ s) :
     degreeCoeff R m k (monomial m τ n s) = 0 := by
   rw [degreeCoeff_apply, monomial_def]
   by_cases he : (k : ZMod m) = s
-  · have hd : k / (m : ℤ) ≠ s / m := by
-      intro hd
-      have hh := congrArg (fun i : ZMod m ↦ (i.val : ℤ)) he
-      simp only [ZMod.val_intCast] at hh
-      apply h
-      calc
-        k = k % m + m * (k / m) := (Int.emod_add_mul_ediv _ _).symm
-        _ = s := by rw [hh, hd, Int.emod_add_mul_ediv]
+  · have hd : k / (m : ℤ) ≠ s / m := fun hd ↦
+      h (Int.ext_ediv_modEq hd ((ZMod.intCast_eq_intCast_iff k s m).mp he))
     simp [he, hd]
   · simp [Pi.single_eq_of_ne he]
 
@@ -126,33 +123,26 @@ theorem degreeCoeff_action_Z_infty (h : (m : ℤ) * ℓ + a * n = 1) (s : ℤ) (
   apply (q ^ (-ε v) * c⁻¹).isUnit.mul_right_inj.mp
   rw [← hh, ← mul_assoc, ← Units.val_mul, inv_mul_cancel_right]
 
-omit [NeZero m] in
-/-- The submodule where all residue coefficients below the given bound vanish. -/
-def step (R : Type*) [CommSemiring R] (m : ℕ) (s : ℤ) :
-    Submodule R (ZMod m → R⸨X⸩) :=
-  ⨅ k < s, LinearMap.ker (degreeCoeff R m k)
-
-omit [NeZero m] in
-theorem mem_step_iff {s : ℤ} {x : V} :
-    x ∈ step R m s ↔ ∀ k < s, degreeCoeff R m k x = 0 := by
-  simp only [step, Submodule.mem_iInf, LinearMap.mem_ker]
-
-omit [NeZero m] in
-theorem step_antitone : Antitone (step R m) :=
-  fun _ _ h _ hx ↦ mem_step_iff.mpr fun k hk ↦ mem_step_iff.mp hx k (hk.trans_le h)
-
 /-- The signed coordinate power translates the full filtration. -/
 theorem unitX_smul_mem_step_iff (s k : ℤ) (x : V) :
-    (unitX ^ k : R⸨X⸩ˣ) • x ∈ step R m (s + m * k) ↔ x ∈ step R m s := by
-  rw [mem_step_iff, mem_step_iff, ← (Equiv.addRight ((m : ℤ) * k)).forall_congr_right]
-  simp only [Equiv.coe_addRight, add_lt_add_iff_right, degreeCoeff_unitX]
+    (unitX ^ k : R⸨X⸩ˣ) • x ∈ vanishingStep (degreeCoeff R m) (s + m * k) ↔
+      x ∈ vanishingStep (degreeCoeff R m) s := by
+  refine LinearMap.mem_vanishingStep_shift (degreeCoeff R m) (b := m * k)
+    (T := Algebra.lsmul R R V (unitX ^ k : R⸨X⸩ˣ).val) ?_ s x
+  intro i y
+  rw [← degreeCoeff_unitX (i - m * k) k y, sub_add_cancel]
+  rfl
 
 /-- Frobenius translates the full filtration by a. -/
 theorem frobenius_mem_step_iff (a ℓ n s : ℤ) (x : V) :
-    frobenius m p τ a ℓ n x ∈ step R m (s + a) ↔ x ∈ step R m s := by
-  rw [mem_step_iff, mem_step_iff, ← (Equiv.addRight a).forall_congr_right]
-  simp only [Equiv.coe_addRight, add_lt_add_iff_right, degreeCoeff_frobenius,
-    Units.mul_right_eq_zero]
+    frobenius m p τ a ℓ n x ∈ vanishingStep (degreeCoeff R m) (s + a) ↔
+      x ∈ vanishingStep (degreeCoeff R m) s := by
+  refine LinearMap.mem_vanishingStep_shift (degreeCoeff R m) (b := a)
+    (T := (frobenius m p τ a ℓ n).toLinearMap) ?_ s x
+  intro i y
+  have he := degreeCoeff_frobenius p τ a ℓ n (i - a) y
+  rw [sub_add_cancel] at he
+  rw [LinearEquiv.coe_toLinearMap, he, Units.mul_right_eq_zero]
 
 /-- Recover any coefficient by combining its residue and Laurent exponent. -/
 @[simp↓] theorem degreeCoeff_val_add_mul (i : ZMod m) (k : ℤ) (x : ZMod m → R⸨X⸩) :
@@ -163,13 +153,14 @@ theorem frobenius_mem_step_iff (a ℓ n s : ℤ) (x : V) :
 
 /-- The residue filtration is separated, even with nilpotents in the base. -/
 theorem iInf_step_eq_bot (R : Type*) [CommSemiring R] (m : ℕ) [NeZero m] :
-    ⨅ s, step R m s = ⊥ := by
-  refine eq_bot_iff.mpr fun x hx ↦ ?_
+    ⨅ s, vanishingStep (degreeCoeff R m) s = ⊥ := by
+  rw [LinearMap.iInf_vanishingStep, Submodule.eq_bot_iff]
+  intro x hx
   change x = 0
   funext i
   ext k
   rw [Pi.zero_apply, coeff_zero, ← degreeCoeff_val_add_mul]
-  exact mem_step_iff.mp ((Submodule.mem_iInf _).mp hx _) _ (lt_add_one _)
+  exact (Submodule.mem_iInf _).mp hx _
 
 variable {A : Module.End R (ZMod m → R⸨X⸩)} {c : ℤ → R}
 
@@ -177,8 +168,9 @@ omit [NeZero m] in
 /-- A coefficientwise scalar action preserves every lower bound. -/
 theorem step_le_comap_of_diagonal
     (ha : ∀ i x, degreeCoeff R m i (A x) = c i * degreeCoeff R m i x) (s : ℤ) :
-    step R m s ≤ (step R m s).comap A := by
+    vanishingStep (degreeCoeff R m) s ≤ (vanishingStep (degreeCoeff R m) s).comap A := by
   intro x hx
-  exact mem_step_iff.mpr fun i hi ↦ by rw [ha, mem_step_iff.mp hx i hi, mul_zero]
+  exact (mem_vanishingStep _).mpr fun i hi ↦ by
+    rw [ha, (mem_vanishingStep _).mp hx i hi, mul_zero]
 
 end QPainleve.EndpointBlock
