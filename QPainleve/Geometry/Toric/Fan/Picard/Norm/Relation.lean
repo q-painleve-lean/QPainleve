@@ -8,7 +8,6 @@ module
 public import QPainleve.Geometry.Toric.Fan.RelationNorm
 public import QPainleve.Geometry.Toric.Fan.Picard.Norm.Formula
 
-
 /-!
 # The relation form in marked Picard coordinates
 
@@ -56,7 +55,10 @@ theorem boundaryOrthogonalEquivChargeKernel_symm_norm :
         ⟨x.val, by rw [← rayChargeMap_eq_linearCombination]; exact x.property⟩ := by
   intro _ _ x
   rw [relationNorm_eq_of_cyclicRayNumbering b hΦ u hu s, orderedRelationNorm_apply,
-    chargeNorm_reverse, neg_add]
+    chargeNorm_reverse _ _ _ (by
+      intro i j he
+      simp only [Function.comp_apply]
+      rw [u.symm.injective (ZMod.val_injective n he), b.detDualEquiv_self]), neg_add]
   simpa only [Function.comp_apply, boundaryOrthogonalEquivChargeKernel_symm_snd,
     Pi.neg_apply, neg_sq, mul_neg,
     neg_mul, neg_neg, sub_eq_add_neg] using boundary_orthogonal_norm_eq_sum_det K b hΦ hc u hu s

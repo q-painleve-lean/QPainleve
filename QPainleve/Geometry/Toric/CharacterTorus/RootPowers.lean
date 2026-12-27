@@ -45,7 +45,31 @@ theorem avoidsRootPowers_iff_of_field {K : Type*} [Field K] (t : ι → Kˣ) (q 
       ∀ n : ℤ, periodMap v t (ofAdd x) ≠ q ^ n := by
   simp only [avoidsRootPowers_iff, isUnit_iff_ne_zero, sub_ne_zero, ne_eq, Units.val_inj]
 
-variable {b v t q} [Nontrivial R]
+variable {b v t q}
+
+/-- For centers on the same ray, the ratio differs from each multiplier power by a unit. -/
+theorem AvoidsRootPowers.isUnit_div_sub_zpow (h : AvoidsRootPowers b v t q)
+    {i j : ι} (hij : i ≠ j) (hv : v i = v j) (n : ℤ) :
+    IsUnit (((t j / t i : Rˣ) : R) - ↑(q ^ n : Rˣ)) := by
+  classical
+  obtain ⟨hk, hx⟩ := sub_single_root_of_eq b v (chargeAngle b ∘ v) hij hv
+  rw [← periodMap_sub_single v t hk]
+  exact h ⟨_, hk⟩ (by rw [relationNorm_apply]; exact hx) n
+
+/-- On opposite rays the product differs from every power by a unit.
+Inverting both units preserves unit differences. -/
+theorem AvoidsRootPowers.isUnit_mul_sub_zpow (h : AvoidsRootPowers b v t q)
+    {i j : ι} (hij : i ≠ j) (hv : v i = -v j) (n : ℤ) :
+    IsUnit (((t i * t j : Rˣ) : R) - ↑(q ^ n : Rˣ)) := by
+  classical
+  obtain ⟨hk, hx⟩ := add_single_root_of_neg b v (chargeAngle b ∘ v) hij hv
+  have hh := h ⟨_, hk⟩ (by rw [relationNorm_apply]; exact hx) (-n)
+  rw [periodMap_add_single v t hk, zpow_neg] at hh
+  have he := ((t i * t j).isUnit.mul hh).mul (q ^ n).isUnit
+  rw [mul_sub, Units.mul_inv, sub_mul, one_mul, mul_assoc, Units.inv_mul, mul_one] at he
+  simpa only [neg_sub] using he.neg
+
+variable [Nontrivial R]
 
 /-- At every nontrivial point a unit difference excludes equality of periods. -/
 theorem AvoidsRootPowers.ne_zpow (h : AvoidsRootPowers b v t q) (x : (A).ker)
@@ -58,19 +82,14 @@ theorem AvoidsRootPowers.ne_zpow (h : AvoidsRootPowers b v t q) (x : (A).ker)
 theorem AvoidsRootPowers.div_ne_zpow (h : AvoidsRootPowers b v t q)
     {i j : ι} (hij : i ≠ j) (hv : v i = v j) (n : ℤ) :
     t j / t i ≠ q ^ n := by
-  classical
-  obtain ⟨hk, hx⟩ := sub_single_root_of_eq b v (chargeAngle b ∘ v) hij hv
-  rw [← periodMap_sub_single v t hk]
-  exact h.ne_zpow ⟨_, hk⟩ (by rw [relationNorm_apply]; exact hx) n
+  intro he
+  exact (h.isUnit_div_sub_zpow hij hv n).ne_zero (sub_eq_zero.mpr (congrArg Units.val he))
 
 /-- On opposite rays one center avoids the `q`-orbit of the inverse of the other. -/
 theorem AvoidsRootPowers.mul_ne_zpow (h : AvoidsRootPowers b v t q)
     {i j : ι} (hij : i ≠ j) (hv : v i = -v j) (n : ℤ) :
     t i * t j ≠ q ^ n := by
-  classical
-  obtain ⟨hk, hx⟩ := add_single_root_of_neg b v (chargeAngle b ∘ v) hij hv
   intro he
-  apply h.ne_zpow ⟨_, hk⟩ (by rw [relationNorm_apply]; exact hx) (-n)
-  rw [periodMap_add_single v t hk, he, zpow_neg]
+  exact (h.isUnit_mul_sub_zpow hij hv n).ne_zero (sub_eq_zero.mpr (congrArg Units.val he))
 
 end QPainleve.Toric

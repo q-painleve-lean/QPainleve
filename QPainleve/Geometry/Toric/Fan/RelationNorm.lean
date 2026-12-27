@@ -43,13 +43,13 @@ private theorem chargeAngle_lt_succ_of_ne_min {k : ZMod n} (hk : ∀ j, a(k) ≤
   simp only [chargeAngle_def] at hk ⊢
   have hd := (hu j).1
   have hdet : 0 < (Pi.basisFun ℝ (Fin 2)).detDualEquiv (z(j)) (z(j + 1)) := by
-    rw [detDualEquiv_realCoords, hd, Int.cast_one]
+    rw [b.detDualEquiv_map_equivFun, hd, map_one]
     exact zero_lt_one
   have hz (t : ZMod n) : (z(t)) ≠ 0 := by
     intro he
     have := (hu t).1
-    have hd' := detDualEquiv_realCoords b (r(t)) (r(t + 1))
-    rw [he, map_zero, LinearMap.zero_apply, this, Int.cast_one] at hd'
+    have hd' := b.detDualEquiv_map_equivFun (Int.castRingHom ℝ) (r(t)) (r(t + 1))
+    rw [he, map_zero, LinearMap.zero_apply, this, map_one] at hd'
     exact zero_ne_one hd'
   have step := polarAngle_step hdet
   split at step
@@ -58,7 +58,8 @@ private theorem chargeAngle_lt_succ_of_ne_min {k : ZMod n} (hk : ∀ j, a(k) ≤
     have hs : polarAngle (z(j)) ≤ polarAngle (z(k)) + 2 * Real.pi := by
       exact le_trans (polarAngle_bounds _).2.le (le_add_of_nonneg_left (polarAngle_bounds _).1)
     have hpos := hm.mpr ⟨_, Or.inr rfl, hs, add_le_add_left (hk (j + 1)) _⟩
-    rw [detDualEquiv_realCoords, detDualEquiv_realCoords] at hpos
+    rw [b.detDualEquiv_map_equivFun, b.detDualEquiv_map_equivFun, Int.coe_castRingHom]
+      at hpos
     have h₀ : 0 ≤ b.detDualEquiv (r(j)) (r(k)) := by exact_mod_cast hpos.1
     have h₁ : 0 ≤ b.detDualEquiv (r(k)) (r(j + 1)) := by exact_mod_cast hpos.2
     obtain ⟨σ, hp, hq⟩ := (hu j).2
@@ -111,7 +112,14 @@ theorem relationNorm_eq_of_cyclicRayNumbering (s : ι → Φ.Ray) :
   · ext x
     rw [orderedRelationNorm_apply, relationNorm_apply]
     apply congrArg (fun Q : QuadraticForm ℤ (ι → ℤ) ↦ Q x.val)
-    refine chargeNorm_congr b _ _ _ fun j l _ ↦ ?_
+    symm
+    refine chargeNorm_congr b _ q _ ?_ fun j l _ ↦ ?_
+    · intro i j he
+      simp only [Function.comp_apply]
+      have he' : u.symm (s i) = u.symm (s j) := by
+        simpa [q] using congrArg (· + k) (ZMod.val_injective n he)
+      rw [u.symm.injective he', b.detDualEquiv_self]
+    symm
     simp only [Function.comp_apply, he]
     exact hA.lt_iff_lt (ZMod.val_lt _) (ZMod.val_lt _)
   · intro j l _

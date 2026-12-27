@@ -29,17 +29,6 @@ def chargeAngle (x : N) : ℝ := polarAngle (coord x)
 /-- Real coordinates used to take the polar angle. -/
 theorem chargeAngle_def (x : N) : chargeAngle b x = polarAngle (coord x) := (rfl)
 
-/-- A pair of coordinates has the same determinant as in the marked lattice. -/
-theorem detDualEquiv_realCoords (x y : N) :
-    (Pi.basisFun ℝ (Fin 2)).detDualEquiv (coord x) (coord y) = b.detDualEquiv x y := by
-  rw [(Int.castRingHom ℝ).map_detDualEquiv_pi_basisFun,
-    ← b.detDualEquiv_map b.equivFun]
-  have hb : b.map b.equivFun = Pi.basisFun ℤ (Fin 2) := by
-    ext i
-    simp [Pi.basisFun_apply, Pi.single_apply, eq_comm]
-  rw [hb]
-  rfl
-
 variable [Fintype ι] (v : ι → N)
 
 /-- The norm on the charge kernel, with positive angular order determined by the basis. -/
