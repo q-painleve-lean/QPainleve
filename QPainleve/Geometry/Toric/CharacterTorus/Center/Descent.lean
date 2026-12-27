@@ -35,48 +35,6 @@ local notation "V" => Fintype.linearCombination ℤ v
 local notation "P" => PeriodRing k d roots
 local notation "C" => CenterRing k v d roots
 
-variable {A : Type*} [CommRing A] [Algebra k A]
-
-/-- Pull an admissible period function back to the marked center torus. -/
-def periodPullback : P →ₐ[k] C :=
-  let c := centerPointsEquiv k v d roots (AlgHom.id k C)
-  (periodPointsEquiv k d roots).symm ⟨periodMap v c.val, c.property⟩
-
-/-- The pullback carries a tuple of centers to its signed inverse period character. -/
-@[simp] theorem periodPointsEquiv_comp_periodPullback (f : C →ₐ[k] A) :
-    (periodPointsEquiv k d roots (f.comp (periodPullback k v d roots))).val =
-      periodMap v (centerPointsEquiv k v d roots f).val := by
-  rw [periodPointsEquiv_comp, periodPullback, Equiv.apply_symm_apply]
-  let c := centerPointsEquiv k v d roots (AlgHom.id k C)
-  have hs : (centerPointsEquiv k v d roots f).val =
-      fun i ↦ Units.map f.toMonoidHom (c.val i) := by
-    funext j
-    apply Units.ext
-    simp [c]
-  rw [hs]
-  exact (periodMap_map v _ f.toRingHom).symm
-
-/-- Two admissible tuples lie over the same base point exactly when their periods agree. -/
-theorem comp_periodPullback_eq_iff (x y : C →ₐ[k] A) :
-    x.comp (periodPullback k v d roots) = y.comp (periodPullback k v d roots) ↔
-      periodMap v (centerPointsEquiv k v d roots x).val =
-        periodMap v (centerPointsEquiv k v d roots y).val := by
-  rw [← (periodPointsEquiv k d roots).injective.eq_iff, Subtype.ext_iff,
-    periodPointsEquiv_comp_periodPullback, periodPointsEquiv_comp_periodPullback]
-
-/-- Every admissible period has a lift to centers, functorially in the test algebra. -/
-theorem exists_section_periodPullback [Module.IsTorsionFree ℤ (V).range] :
-    ∃ σ : C →ₐ[k] P, σ.comp (periodPullback k v d roots) = AlgHom.id k P := by
-  let a := periodPointsEquiv k d roots (AlgHom.id k P)
-  obtain ⟨s, hs⟩ := periodMap_surjective v a.val
-  let c : {t : ι → Pˣ // Admissible d roots (periodMap v t)} :=
-    ⟨s, by rw [hs]; exact a.property⟩
-  refine ⟨(centerPointsEquiv k v d roots).symm c, ?_⟩
-  apply (periodPointsEquiv k d roots).injective
-  apply Subtype.ext
-  rw [periodPointsEquiv_comp_periodPullback, Equiv.apply_symm_apply]
-  exact hs
-
 /-- The admissible period torus is the quotient of the admissible center torus by
 translations for affine targets. It suffices to test invariance on algebras in
 the universe of the two coordinate rings when the quotient by the ray span
