@@ -8,7 +8,7 @@ module
 public import Mathlib.Algebra.Polynomial.Roots
 
 /-!
-# Solutions of power equations on units
+# Roots of polynomials and power equations on units
 
 A nonzero integer power of a unit gives a polynomial equation in the unit's
 value, after inverting the target when the exponent is negative.
@@ -32,3 +32,22 @@ theorem Units.finite_setOf_zpow_eq {R : Type*} [CommRing R] [IsDomain R]
     | ofNat m => simpa [w] using hu
     | negSucc m => simpa [w, zpow_negSucc] using congrArg Inv.inv hu
   simpa [IsRoot, sub_eq_zero] using congrArg (fun z : Rˣ ↦ (z : R)) h
+
+open Polynomial in
+/-- A polynomial that vanishes at points with pairwise regular differences
+is divisible by the product of their linear factors. -/
+theorem Polynomial.prod_X_sub_C_dvd_of_regular {R ι : Type*} [CommRing R] {s : Finset ι}
+    {e : ι → R} {p : R[X]} (he : (s : Set ι).Pairwise fun i j ↦ IsRegular (e i - e j))
+    (hp : ∀ i ∈ s, p.eval (e i) = 0) : (∏ i ∈ s, (X - C (e i))) ∣ p := by
+  classical
+  induction s using Finset.induction_on generalizing p with
+  | empty => simp
+  | @insert i s hi ih =>
+    obtain ⟨q, rfl⟩ := dvd_iff_isRoot.mpr (hp i (Finset.mem_insert_self _ _))
+    rw [Finset.prod_insert hi]
+    refine mul_dvd_mul_left _ (ih (he.mono (Finset.coe_subset.mpr (Finset.subset_insert _ _))) ?_)
+    intro j hj
+    have hr := he (Finset.mem_insert_of_mem hj) (Finset.mem_insert_self _ _)
+      (show j ≠ i by rintro rfl; contradiction)
+    apply hr.left
+    simpa using hp j (Finset.mem_insert_of_mem hj)
