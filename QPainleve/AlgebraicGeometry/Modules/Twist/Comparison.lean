@@ -66,7 +66,7 @@ def twistedTotalIsoOfCoboundary : twistedTotal F a ≅ twistedTotal F b := by
     twistedTotalMap a τ ≫ (twistedTotalIsoOfCoboundary G a b c hc).hom =
       (twistedTotalIsoOfCoboundary F a b c hc).hom ≫ twistedTotalMap b τ := by
   ext1
-  apply (twist F a).totalMon_hom_ext
+  apply GradedObject.total_hom_ext (X := (twist F a).gradedMon.X)
   intro i
   erw [Mon.comp_hom, Mon.comp_hom, ιTwistedTotal_twistedTotalMap_hom_assoc,
     ιTwistedTotal_isoOfCoboundary_hom, ιTwistedTotal_isoOfCoboundary_hom_assoc,

@@ -14,6 +14,11 @@ public import TauCeti.CategoryTheory.Monoidal.Functor.Discrete
 A lax monoidal functor on the discrete monoid of weights supplies a unit in degree
 zero and products from each pair of degrees `i, j` to degree `i + j`. We use the
 homogeneous constructor for graded monoids and the lax monoidal total functor.
+
+The underlying object of `F.totalMon` is definitionally the total of `F.gradedMon.X`.
+Use `GradedObject.descTotal (X := F.gradedMon.X) φ` for a map out of the coproduct,
+and `GradedObject.ιTotal_descTotal` to compute it on summands. Extensionality is
+`GradedObject.total_hom_ext`, or `GradedObject.total_tensor_hom_ext` for two inputs.
 -/
 
 public section
@@ -152,28 +157,6 @@ abbrev ιTotalMon (i : M) : F.obj (deg i) ⟶ F.totalMon.X := ιTotal F.gradedMo
     F.map e ≫ F.ιTotalMon j = F.ιTotalMon i := by
   obtain rfl : i = j := Discrete.eq_of_hom e
   rw [Subsingleton.elim e (𝟙 _), F.map_id, Category.id_comp]
-
-/-- Descend a family of maps from the summands to the underlying total object. -/
-def totalMonDesc {A : C} (φ : ∀ i, F.obj (deg i) ⟶ A) : F.totalMon.X ⟶ A :=
-  descTotal (X := F.gradedMon.X) φ
-
-@[reassoc (attr := simp)] theorem ιTotalMon_totalMonDesc {A : C}
-    (φ : ∀ i, F.obj (deg i) ⟶ A) (i : M) :
-    F.ιTotalMon i ≫ F.totalMonDesc φ = φ i :=
-  ιTotal_descTotal (X := F.gradedMon.X) φ i
-
-/-- Maps out of the total monoid are determined on its summands. -/
-lemma totalMon_hom_ext {Y : C} {f g : F.totalMon.X ⟶ Y}
-    (h : ∀ i, F.ιTotalMon i ≫ f = F.ιTotalMon i ≫ g) : f = g :=
-  total_hom_ext (X := F.gradedMon.X) h
-
-/-- Maps from the tensor product of two total objects agree if they agree on each pair
-of homogeneous summands. -/
-theorem totalMon_tensor_hom_ext (G : Discrete M ⥤ C) [G.LaxMonoidal]
-    {A : C} {f g : F.totalMon.X ⊗ G.totalMon.X ⟶ A}
-    (h : ∀ i j, (F.ιTotalMon i ⊗ₘ G.ιTotalMon j) ≫ f =
-      (F.ιTotalMon i ⊗ₘ G.ιTotalMon j) ≫ g) : f = g :=
-  total_tensor_hom_ext (X := F.gradedMon.X) (Y := G.gradedMon.X) h
 
 /-- The unit lies in degree zero. -/
 -- The base rule already simplifies the reassociated form (checked by simpNF).

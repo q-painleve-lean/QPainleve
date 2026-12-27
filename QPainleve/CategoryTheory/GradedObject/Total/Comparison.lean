@@ -75,11 +75,13 @@ def totalMonCompIso : (F ⋙ G).totalMon ≅ G.mapMon.obj F.totalMon := by
   · change MonObj.mul (X := (F ⋙ G).totalMon.X) ≫ (totalComp F G).hom =
       ((totalComp F G).hom ⊗ₘ (totalComp F G).hom) ≫ μ G _ _ ≫
         G.map (MonObj.mul (X := F.totalMon.X))
-    refine (F ⋙ G).totalMon_tensor_hom_ext (F ⋙ G) fun i j ↦ ?_
+    refine total_tensor_hom_ext (X := (F ⋙ G).gradedMon.X) (Y := (F ⋙ G).gradedMon.X)
+      fun i j ↦ ?_
     erw [← Category.assoc, (F ⋙ G).ιTotalMon_tensorHom_ιTotalMon_mul i j,
       Category.assoc, ι_totalComp_hom, comp_μ, tensorHom_comp_tensorHom_assoc,
       ι_totalComp_hom F G i, ι_totalComp_hom F G j, μ_natural_assoc, ← G.map_comp,
       F.ιTotalMon_tensorHom_ιTotalMon_mul i j, G.map_comp, Category.assoc]
+    rfl
 
 @[reassoc (attr := simp)] theorem ιTotalMon_totalMonCompIso_hom (i : M) :
     (F ⋙ G).ιTotalMon i ≫ (F.totalMonCompIso G).hom.hom = G.map (F.ιTotalMon i) :=
@@ -106,7 +108,7 @@ def totalMonCompIso : (F ⋙ G).totalMon ≅ G.mapMon.obj F.totalMon := by
     totalMonMap (whiskerRight τ G) ≫ (F'.totalMonCompIso G).hom =
       (F.totalMonCompIso G).hom ≫ G.mapMon.map (totalMonMap τ) := by
   ext1
-  apply (F ⋙ G).totalMon_hom_ext
+  apply total_hom_ext (X := (F ⋙ G).gradedMon.X)
   intro i
   change (F ⋙ G).ιTotalMon i ≫ (totalMonMap (whiskerRight τ G)).hom ≫
     (F'.totalMonCompIso G).hom.hom =
