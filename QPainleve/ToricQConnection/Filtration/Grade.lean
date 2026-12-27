@@ -35,18 +35,13 @@ theorem exists_bounds_le (hk : ∃ k, k ≠ j ∧ 0 < d k) (hj : h j = s) :
     ∃ b : Bounds d j s, b.val ≤ h := by
   classical
   obtain ⟨k, hkj, hk⟩ := hk
-  let n := max 0 (h ⬝ᵥ d + d j)
-  have hn : 0 ≤ n := le_max_left _ _
-  refine ⟨⟨h - Pi.single k n, ?_, ?_⟩, sub_le_self _ ?_⟩
+  obtain ⟨n, hn⟩ := exists_lt_nsmul hk (h ⬝ᵥ d + d j)
+  rw [nsmul_eq_mul] at hn
+  refine ⟨⟨h - Pi.single k (n : ℤ), ?_, ?_⟩, sub_le_self _ ?_⟩
   · simp [Ne.symm hkj, hj]
   · rw [sub_dotProduct, single_dotProduct]
-    have := (le_max_right 0 (h ⬝ᵥ d + d j)).trans
-      (le_mul_of_one_le_right hn (show 1 ≤ d k by omega))
-    unfold n
     omega
-  · intro i
-    simp only [Pi.zero_apply, Pi.single_apply]
-    split <;> simp [hn]
+  · exact Pi.single_nonneg.mpr (Int.natCast_nonneg _)
 
 /-- The admissible bounds admit common refinements by lowering coordinates. -/
 theorem directed_bounds (hd : 0 ≤ d) :

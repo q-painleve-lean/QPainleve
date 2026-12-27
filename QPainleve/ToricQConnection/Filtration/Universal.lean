@@ -44,12 +44,10 @@ theorem iInf_eq_bot_of_vanishing (ha : ∀ i, Antitone (F i)) (hex : ∀ i, ⨆ 
   refine eq_bot_iff.mpr fun x hx ↦ ?_
   obtain ⟨h, hh⟩ := exists_mem_intersectionStep_of_iSup_eq_top ha hex x
   rw [mem_intersectionStep] at hh
-  let n := max 0 (c + 1 - h ⬝ᵥ d)
-  have hn : c < (h + Pi.single j n) ⬝ᵥ d := by
+  obtain ⟨n, hn⟩ := exists_lt_nsmul hj (c - h ⬝ᵥ d)
+  rw [nsmul_eq_mul] at hn
+  have hn : c < (h + Pi.single j (n : ℤ)) ⬝ᵥ d := by
     rw [add_dotProduct, single_dotProduct]
-    have := (le_max_right 0 (c + 1 - h ⬝ᵥ d)).trans
-      (le_mul_of_one_le_right (le_max_left _ _) (show 1 ≤ d j by omega))
-    unfold n
     omega
   rw [← hz _ hn, mem_iInf]
   rw [← and_forall_ne j]
