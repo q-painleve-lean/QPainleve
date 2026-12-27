@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Pullback
-import TauCeti.AlgebraicGeometry.Blowup.Composition
 
 /-!
 # Simultaneous blowup along disjoint boundary centers
