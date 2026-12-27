@@ -55,10 +55,7 @@ theorem iInf_jetStep_eq_bot (H : Submodule R M) {j : ι} (ha : Antitone (P j))
   refine eq_bot_iff.mpr ?_
   simp only [jetStep_def]
   rw [← hs]
-  apply le_iInf
-  intro s
-  refine (iInf_le _ s.toNat).trans (inf_le_right.trans
-    ((intersectionStep_le P j).trans (ha ?_)))
+  refine iInf_mono' fun s ↦ ⟨s.toNat, inf_le_right.trans ((intersectionStep_le P j).trans (ha ?_))⟩
   exact (Int.self_le_toNat s).trans (le_mul_of_one_le_right (Int.natCast_nonneg _)
     (Int.one_le_abs hb))
 
