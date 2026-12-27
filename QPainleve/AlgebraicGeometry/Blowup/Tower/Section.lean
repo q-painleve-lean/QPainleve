@@ -8,6 +8,7 @@ module
 import Mathlib.Data.Fintype.Pi
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.IsoLocus.Basic
 public import QPainleve.AlgebraicGeometry.Blowup.Section
+import QPainleve.AlgebraicGeometry.Morphisms.Pullback.IsoLocus
 
 /-!
 # Ordered blowups of sections in a family
@@ -116,12 +117,11 @@ theorem exists_of_pairwise_disjoint_of_isClosedImmersion
       (hd.comp_of_injective (Fin.castSucc_injective _)) (fun i ↦ hcl i.castSucc)
     have hdis := hT.range_subset_isoLocus_of_disjoint (s (Fin.last n)) fun i ↦
       hd (Fin.castSucc_ne_last i).symm
-    let t := T.toBase.liftOfRangeSubsetIsoLocus _ hdis
-    have ht : t ≫ T.toBase = s (Fin.last n) := T.toBase.liftOfRangeSubsetIsoLocus_comp _ hdis
+    obtain ⟨t, hpb⟩ :=
+      T.toBase.exists_isPullback_id_of_range_subset_isoLocus (s (Fin.last n)) hdis
+    have ht : t ≫ T.toBase = s (Fin.last n) := by simpa using hpb.w
     have hsec : t ≫ T.toBase ≫ f = 𝟙 S := by rw [← Category.assoc, ht, hs]
     have := hcl (Fin.last n)
-    have hpb := T.toBase.isPullback_of_isIso_of_range_subset_isoLocus
-      (i := t) (e := 𝟙 S) (by simpa using ht) hdis
     have : IsClosedImmersion t := MorphismProperty.of_isPullback hpb.flip inferInstance
     refine ⟨_, T.snoc t.ker, ?_⟩
     have h := hT.snoc t hsec
