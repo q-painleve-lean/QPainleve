@@ -57,11 +57,11 @@ theorem exists_basis_of_pow_eq_X_smul [Module.Finite R⟦X⟧ M]
     (hv : ∀ i, (range (U.restrictScalars R)).mkQ (v i) = b i) :
     ∃ B : Basis (Fin m × ι) R⟦X⟧ M, ∀ j i, B (j, i) = (U ^ (j : Fin m).val) (v i) := by
   have hu : Function.Injective (U.restrictScalars R) :=
-    Module.End.injective_of_pow_eq_smul_equiv (U := U) hm hx e he
+    Module.End.injective_of_pow_eq_smul_of_injective (U := U) hm hx e.toLinearMap e.injective he
   have hr : range (U.restrictScalars R ^ m : Module.End R M) =
       ((X : R⟦X⟧) • (⊤ : Submodule R⟦X⟧ M)).restrictScalars R := by
     rw [← Module.End.restrictScalars_pow, range_restrictScalars,
-      Module.End.range_pow_of_eq_smul_equiv e he]
+      Module.End.range_pow_of_eq_smul_of_surjective e.toLinearMap e.surjective he]
   obtain ⟨B, hB⟩ := exists_basis_ramified hu hx hr b v hv
   exact ⟨B, fun j i ↦ by rw [hB, ← Module.End.restrictScalars_pow]; rfl⟩
 
@@ -88,42 +88,9 @@ theorem apply_mem_X_smul_iff_last_block
     (hB : ∀ j i, B (j, i) = (U ^ (j : Fin (m + 1)).val) (v i)) (y : M) :
     U y ∈ (X : R⟦X⟧) • (⊤ : Submodule R⟦X⟧ M) ↔
       ∀ j : Fin (m + 1), j ≠ Fin.last m → ∀ i, constantCoeff (B.repr y (j, i)) = 0 := by
-  classical
-  -- Modulo X the last block dies and every other block moves one step forward.
-  have shift (j : Fin m) (i : ι) :
-      constantCoeff (B.repr (U y) (j.succ, i)) =
-        constantCoeff (B.repr y (j.castSucc, i)) := by
-    let c := (constantCoeff (R := R)).toSemilinearMap
-    suffices (c.comp (B.coord (j.succ, i))).comp U = c.comp (B.coord (j.castSucc, i)) from
-      LinearMap.congr_fun this y
-    apply B.ext
-    rintro ⟨k, a⟩
-    change constantCoeff (B.repr (U (B (k, a))) (j.succ, i)) =
-      constantCoeff (B.repr (B (k, a)) (j.castSucc, i))
-    cases k using Fin.lastCases with
-    | last =>
-      have hy : U (B (Fin.last m, a)) ∈ (X : R⟦X⟧) • (⊤ : Submodule R⟦X⟧ M) := by
-        rw [← hm, hB, Fin.val_last, ← mul_apply_eq_comp, ← pow_succ']
-        exact mem_range_self _ _
-      obtain ⟨z, _, hz⟩ := hy
-      rw [← hz]
-      simp
-    | cast k =>
-      rw [show U (B (k.castSucc, a)) = B (k.succ, a) by
-        rw [hB, hB, Fin.val_succ, Fin.val_castSucc, pow_succ']; rfl]
-      simp [Finsupp.single_apply]
-  constructor
-  · intro hy j hj i
-    obtain ⟨k, rfl⟩ := Fin.exists_castSucc_eq.mpr hj
-    rw [← shift, ← X_dvd_iff]
-    rw [← hm, Module.End.mem_range_pow_iff_dvd_repr hm B v hB le_rfl] at hy
-    exact hy k.succ k.succ.isLt i
-  intro h
-  have hr : range (U ^ (m + 1)) = (range (U ^ m)).map U :=
-    LinearMap.iterateRange_succ
-  rw [← hm, hr]
-  apply Submodule.mem_map_of_mem
-  rw [Module.End.mem_range_pow_iff_dvd_repr hm B v hB (Nat.le_succ m)]
-  exact fun j hj i ↦ X_dvd_iff.mpr (h j (Fin.lt_last_iff_ne_last.mp hj) i)
+  have hx : (Ideal.span {(X : R⟦X⟧)}).IsSubtractive := by
+    rw [← ker_constantCoeff]
+    exact RingHom.isSubtractive_ker _
+  simpa only [X_dvd_iff] using Module.End.apply_mem_smul_iff_last_block hx hm B v hB y
 
 end PowerSeries
