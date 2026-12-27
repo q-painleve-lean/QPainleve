@@ -116,7 +116,7 @@ jobs:
     with:
       review_ref: 3cc9d0ac780f35d7d173562f7886dfff997c2a09
       tools_repository: q-painleve-lean/TauCetiTools
-      tools_ref: e3bf7df46a85dbf5edd830a5f4f2d3e3d5a29298
+      tools_ref: 10620d6c9e0ee6589f38e4ffe75a4311ea5de644
       pr: ${{ needs.resolve.outputs.pr }}
       merge_backend: ${{ vars.MERGE_BACKEND || 'queue' }}
     # Pass only the App credentials merge-only needs, not all of QPainleve's secrets.

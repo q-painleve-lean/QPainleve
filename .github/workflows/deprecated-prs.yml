@@ -69,10 +69,10 @@ jobs:
             .github
           persist-credentials: false
       - name: Prepare pinned shared tools
-        uses: TauCetiProject/TauCetiTools/.github/actions/setup@e3bf7df46a85dbf5edd830a5f4f2d3e3d5a29298
+        uses: TauCetiProject/TauCetiTools/.github/actions/setup@10620d6c9e0ee6589f38e4ffe75a4311ea5de644
         with:
           tools-repository: TauCetiProject/TauCetiTools
-          tools-ref: e3bf7df46a85dbf5edd830a5f4f2d3e3d5a29298
+          tools-ref: 10620d6c9e0ee6589f38e4ffe75a4311ea5de644
           project-directory: .
       - name: Resolve immutable bump pins
         id: pins

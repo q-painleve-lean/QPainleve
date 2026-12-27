@@ -43,10 +43,10 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-      - uses: q-painleve-lean/TauCetiTools/.github/actions/setup@e3bf7df46a85dbf5edd830a5f4f2d3e3d5a29298
+      - uses: q-painleve-lean/TauCetiTools/.github/actions/setup@10620d6c9e0ee6589f38e4ffe75a4311ea5de644
         with:
           tools-repository: q-painleve-lean/TauCetiTools
-          tools-ref: e3bf7df46a85dbf5edd830a5f4f2d3e3d5a29298
+          tools-ref: 10620d6c9e0ee6589f38e4ffe75a4311ea5de644
       - name: Install elan (trusted, pinned + checksum)
         env:
           ELAN_SHA256: df0b2b3a439961ffcbb3985214365ffe40f49bc871df04dff268c7d8e21ca8b2
