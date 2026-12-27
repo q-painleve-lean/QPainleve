@@ -33,7 +33,7 @@ ref = "87ac8f418f355a02e3416026c6159caf31927168"
 # Review runs from this org's fork: its `downstream` branch is upstream main plus the fixes
 # listed in its DOWNSTREAM.md.
 repo = "q-painleve-lean/TauCetiReview"
-ref = "692c51780c76777e8f6a00cc9ba2b876901f32e5"
+ref = "0059289bbcc70f1662edf22ef2d9703919ee8c68"
 [tools.progress]
 repo = "TauCetiProject/TauCetiProgress"
 ref = "ddaaed27a70d9f376d300edf32d521843c27cc16"
