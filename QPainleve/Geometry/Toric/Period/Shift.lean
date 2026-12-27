@@ -26,6 +26,11 @@ variable {ι : Type*} {R : Type*} [CommRing R]
 def shiftCenters {G : Type*} [Group G] (q : G) (h : ι → ℤ) (t : ι → G) : ι → G :=
   (fun i ↦ q ^ h i) * t
 
+/-- As a tuple, the shift is multiplication by the coordinatewise powers of
+the parameter. This form rewrites directly under `periodMap`. -/
+theorem shiftCenters_def {G : Type*} [Group G] (q : G) (h : ι → ℤ) (t : ι → G) :
+    shiftCenters q h t = (fun i ↦ q ^ h i) * t := by rfl
+
 @[simp] theorem shiftCenters_apply {G : Type*} [Group G] (q : G) (h : ι → ℤ) (t : ι → G) (i : ι) :
     shiftCenters q h t i = q ^ h i * t i := by rfl
 
@@ -46,13 +51,13 @@ variable [Fintype ι] {N : Type*} [AddCommGroup N] (v : ι → N)
 /-- The normal period is unchanged by a shift orthogonal to the relation. -/
 theorem periodMap_shiftCenters_of_orthogonal (hd : h ⬝ᵥ d.val = 0) :
     periodMap v (shiftCenters q h t) (ofAdd d) = periodMap v t (ofAdd d) := by
-  rw [shiftCenters, periodMap_zpow_mul, hd, neg_zero, zpow_zero, mul_one]
+  rw [shiftCenters_def, periodMap_zpow_mul, hd, neg_zero, zpow_zero, mul_one]
 
 /-- A shift pairing to one with the distinguished relation collapses
 the normal period to one. -/
 theorem periodMap_shiftCenters_eq_one (ht : periodMap v t (ofAdd d) = q)
     (hd : h ⬝ᵥ d.val = 1) : periodMap v (shiftCenters q h t) (ofAdd d) = 1 := by
-  rw [shiftCenters, periodMap_zpow_mul, hd, ht, zpow_neg_one, mul_inv_cancel]
+  rw [shiftCenters_def, periodMap_zpow_mul, hd, ht, zpow_neg_one, mul_inv_cancel]
 
 /-- For each relation the shift merely permutes the excluded powers of q.
 The formulation with units also detects collisions in residue fields. -/
@@ -64,7 +69,7 @@ theorem period_avoidance_shift_iff (x : LinearMap.ker (Fintype.linearCombination
   have he (n : ℤ) :
       ((periodMap v (shiftCenters q h t) (ofAdd x) : R) - ↑(q ^ n)) * ↑(q ^ k) =
         (periodMap v t (ofAdd x) : R) - ↑(q ^ (n + k)) := by
-    rw [shiftCenters, periodMap_zpow_mul, sub_mul, Units.val_mul, mul_assoc,
+    rw [shiftCenters_def, periodMap_zpow_mul, sub_mul, Units.val_mul, mul_assoc,
       ← Units.val_mul, ← zpow_add, neg_add_cancel, zpow_zero, Units.val_one, mul_one,
       zpow_add, Units.val_mul]
   refine (Equiv.addRight k).forall_congr fun n ↦ ?_
@@ -75,7 +80,7 @@ well as sufficient for a shift to preserve the normal period. -/
 theorem periodMap_shiftCenters_eq_iff (hq : Function.Injective fun n : ℤ ↦ q ^ n) :
     periodMap v (shiftCenters q h t) (ofAdd d) = periodMap v t (ofAdd d) ↔
       h ⬝ᵥ d.val = 0 := by
-  rw [shiftCenters, periodMap_zpow_mul, mul_eq_left]
+  rw [shiftCenters_def, periodMap_zpow_mul, mul_eq_left]
   simpa using (hq.eq_iff (a := -(h ⬝ᵥ d.val)) (b := 0))
 
 end Period
