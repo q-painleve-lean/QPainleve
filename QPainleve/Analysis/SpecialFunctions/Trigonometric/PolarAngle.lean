@@ -10,6 +10,7 @@ public import QPainleve.LinearAlgebra.Determinant.Dual.Basic
 
 import Mathlib.Geometry.Euclidean.Angle.Unoriented.Basic
 import QPainleve.Analysis.SpecialFunctions.Trigonometric.Basic
+import TauCeti.Analysis.SpecialFunctions.Trigonometric.Angle
 
 /-!
 # Polar angles in the real coordinate plane
@@ -243,5 +244,39 @@ theorem det₂_pos_nonneg_iff_mem_angleIoc {x y v : Fin 2 → ℝ}
     rw [det₂_eq_sin, ← hs t ht]
     exact mul_pos (mul_pos (norm_toLp_pos hx) (norm_toLp_pos hv))
       (Real.sin_pos_of_pos_of_lt_pi (sub_pos.mpr hxt) (by linarith [hab.2]))
+
+/-- Reflecting the second coordinate reverses a nonzero direction on the circle.
+The positive first axis stays at angle zero. -/
+theorem polarAngle_reflection {x y : Fin 2 → ℝ} (hx : x ≠ 0)
+    (h₀ : y 0 = x 0) (h₁ : y 1 = -x 1) :
+    polarAngle y = if polarAngle x = 0 then 0 else 2 * Real.pi - polarAngle x := by
+  have hy : y ≠ 0 := by
+    rintro rfl
+    apply hx
+    ext i
+    fin_cases i
+    · exact h₀.symm
+    · exact neg_eq_zero.mp h₁.symm
+  let θ := if polarAngle x = 0 then 0 else 2 * Real.pi - polarAngle x
+  have hθ : θ ∈ Set.Ico 0 (2 * Real.pi) := by
+    obtain ⟨hl, hu⟩ := polarAngle_bounds x
+    unfold θ
+    split
+    · exact ⟨le_rfl, by positivity⟩
+    · exact ⟨sub_nonneg.mpr hu.le, sub_lt_self _ (hl.lt_of_ne (Ne.symm ‹polarAngle x ≠ 0›))⟩
+  have he := Real.injOn_mul_cos_mul_sin (a := 0) (b := 2 * Real.pi) (by simp)
+    (x₁ := (‖WithLp.toLp 2 y‖, polarAngle y)) ⟨norm_toLp_pos hy, polarAngle_bounds y⟩
+    (x₂ := (‖WithLp.toLp 2 x‖, θ)) ⟨norm_toLp_pos hx, hθ⟩
+  refine congrArg Prod.snd (he ?_)
+  dsimp only
+  rw [norm_mul_cos_polarAngle, norm_mul_sin_polarAngle, h₀, h₁]
+  unfold θ
+  split
+  · have hcos := norm_mul_cos_polarAngle x
+    have hsin := norm_mul_sin_polarAngle x
+    rw [‹polarAngle x = 0›] at hcos hsin
+    rw [← hcos, ← hsin, Real.sin_zero, mul_zero, neg_zero]
+  · rw [Real.cos_two_pi_sub, Real.sin_two_pi_sub, mul_neg,
+      norm_mul_cos_polarAngle, norm_mul_sin_polarAngle]
 
 end QPainleve

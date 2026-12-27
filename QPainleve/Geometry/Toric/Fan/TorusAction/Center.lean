@@ -6,17 +6,16 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Fan.Boundary.InternalCenter
-public import QPainleve.Geometry.Toric.BaseChange.Translation
+public import QPainleve.Geometry.Toric.BaseChange.Boundary.Translation
 
 import TauCeti.Algebra.Algebra.Hom.Ker
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
-import TauCeti.AlgebraicGeometry.IdealSheaf.VanishingIdeal
 
 /-!
 # Translating toric boundary centers
 
-Torus translation preserves the reduced boundary and rescales the coordinate of each
-binomial point by the value of its primitive character. The parameter of that point
+Torus translation preserves the scheme-theoretic boundary and rescales the coordinate
+of each binomial point by the value of its primitive character. The parameter of that point
 therefore transforms by the inverse character value. This gives the ideal-sheaf
 comparison used to transport ordered internal blowups, as in Gross, Hacking and Keel,
 *Moduli of surfaces with an anti-canonical cycle*, Proposition 2.9.
@@ -32,90 +31,6 @@ open Scheme.IdealSheafData
 namespace TauCeti.Toric.Fan
 
 universe u
-
-section Boundary
-
-variable (R : Type u) [CommRing R] [_root_.IsReduced R] {N : Type u} {V : Type*}
-  [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
-  {i : N →+ V} {Φ : Fan i} [h₀ : Nonempty Φ.cones]
-
-local notation "Chars" => (Multiplicative (N →+ ℤ) →* Rˣ)
-local notation "boundary" => Φ.boundaryIdealSheaf R
-
-/-- Translation preserves the reduced closed complement of the dense torus. -/
-@[simp]
-theorem comap_boundaryIdeal_torusTranslation_hom (χ : Chars) :
-    (boundary).comap (Φ.torusTranslationIso R χ).hom = boundary := by
-  let t := (Φ.torusTranslationIso R χ).hom
-  let σ : Φ.cones := ⟨⊥, Φ.bot_mem h₀.some.property⟩
-  let j := Φ.affineChartι R σ
-  have hpre := Φ.preimage_range_affineChartι_torusTranslationIso R χ σ
-  rw [boundaryIdealSheaf_eq_vanishingIdeal, comap_vanishingIdeal_of_isOpenImmersion]
-  apply congrArg vanishingIdeal
-  apply SetLike.coe_injective
-  -- The two closed sets are given by their carriers in the same fan scheme.
-  change t ⁻¹' (Set.range j)ᶜ = (Set.range j)ᶜ
-  rw [Set.preimage_compl, hpre]
-
-private theorem boundaryIdeal_le_map_torusTranslation_hom (χ : Chars) :
-    boundary ≤ (boundary).map (Φ.torusTranslationIso R χ).hom :=
-  le_map_iff_comap_le.mpr (comap_boundaryIdeal_torusTranslation_hom R χ).le
-
-/-- The restriction of torus translation to the reduced toric boundary. -/
-def boundaryTranslation (χ : Chars) : (boundary).subscheme ≅ (boundary).subscheme := by
-  let t := (Φ.torusTranslationIso R χ).hom
-  let g := subschemeMap boundary boundary t (boundaryIdeal_le_map_torusTranslation_hom R χ)
-  have hs : IsPullback (boundary).subschemeι g t (boundary).subschemeι :=
-    isPullback_of_isClosedImmersion (boundary).subschemeι (boundary).subschemeι g t
-      (subschemeMap_subschemeι _ _ _ _).symm
-      (by simp [t])
-  have := hs.isIso_snd_of_isIso
-  exact asIso g
-
-/-- Boundary translation agrees with the ambient translation under the closed immersion. -/
-@[reassoc, simp]
-theorem boundaryTranslation_hom_subschemeι (χ : Chars) :
-    (boundaryTranslation R (Φ := Φ) χ).hom ≫ (boundary).subschemeι =
-      (boundary).subschemeι ≫ (Φ.torusTranslationIso R χ).hom :=
-  subschemeMap_subschemeι _ _ _ (boundaryIdeal_le_map_torusTranslation_hom R χ)
-
-/-- The boundary translation is an isomorphism over the ground field. -/
-instance isOver_boundaryTranslation_hom (χ : Chars) :
-    (boundaryTranslation R (Φ := Φ) χ).hom.IsOver (Spec (.of R)) := ⟨by
-  rw [(boundary).over_eq_subschemeι_comp, boundaryTranslation_hom_subschemeι_assoc, comp_over]⟩
-
-/-- Unit translation restricts to the identity of the boundary. -/
-@[simp]
-theorem boundaryTranslation_one :
-    boundaryTranslation R (Φ := Φ) (1 : Chars) = Iso.refl (boundary).subscheme := by
-  apply Iso.ext
-  apply (cancel_mono (boundary).subschemeι).mp
-  simp
-
-/-- Boundary translations compose by multiplying the translating characters. -/
-theorem boundaryTranslation_trans (χ ψ : Chars) :
-    boundaryTranslation R (Φ := Φ) χ ≪≫ boundaryTranslation R ψ =
-      boundaryTranslation R (χ * ψ) := by
-  apply Iso.ext
-  apply (cancel_mono (boundary).subschemeι).mp
-  simpa only [Iso.trans_hom, Category.assoc, boundaryTranslation_hom_subschemeι,
-    boundaryTranslation_hom_subschemeι_assoc] using
-    congrArg (fun g : Φ.finiteFanScheme R ≅ Φ.finiteFanScheme R ↦
-      (boundary).subschemeι ≫ g.hom) (Φ.torusTranslationIso_trans R χ ψ)
-
-/-- The inverse boundary translation comes from the inverse character. -/
-@[simp]
-theorem boundaryTranslation_symm (χ : Chars) :
-    (boundaryTranslation R (Φ := Φ) χ).symm = boundaryTranslation R χ⁻¹ := by
-  apply Iso.ext
-  apply (cancel_mono (boundary).subschemeι).mp
-  apply (cancel_epi (boundaryTranslation R (Φ := Φ) χ).hom).mp
-  rw [Iso.symm_hom, Iso.hom_inv_id_assoc, ← Category.assoc, ← Iso.trans_hom,
-    boundaryTranslation_trans, (mul_inv_cancel χ : χ * χ⁻¹ = 1), boundaryTranslation_one,
-    Iso.refl_hom,
-    Category.id_comp]
-
-end Boundary
 
 namespace Ray
 
@@ -185,8 +100,6 @@ theorem binomialCenter_comp_torusTranslation_hom (χ : Chars)
     ← Category.assoc, ← Spec.map_comp, ρ.binomialCenter_def]
   congr 2
   exact CommRingCat.hom_ext (congrArg AlgHom.toRingHom heq)
-
-variable [Nonempty Φ.cones]
 
 /-- The actual boundary ideal of an internal center pulls back along translation to the
 center with the original parameter. -/

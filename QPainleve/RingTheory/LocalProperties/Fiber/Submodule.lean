@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.RingTheory.LocalProperties.Fiber
+public import QPainleve.RingTheory.LocalProperties.Fiber.Basic
 public import Mathlib.LinearAlgebra.TensorProduct.Tower
 import TauCeti.Algebra.Module.Submodule.LinearMap.Basic
 
