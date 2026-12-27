@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.BaseChange.Translation
+public import QPainleve.Geometry.Toric.BaseChange.Translation.Basic
 public import TauCeti.AlgebraicGeometry.LineBundle.Functoriality
 
 import QPainleve.Geometry.Toric.BaseChange.Boundary.Translation
