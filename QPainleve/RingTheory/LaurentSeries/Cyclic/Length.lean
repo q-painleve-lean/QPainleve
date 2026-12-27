@@ -9,6 +9,7 @@ public import TauCeti.RingTheory.LaurentSeries.DifferenceEquation.CyclicBlock
 import all TauCeti.RingTheory.LaurentSeries.DifferenceEquation.CyclicBlock
 public import QPainleve.RingTheory.LaurentSeries.WeightedLattice
 import TauCeti.Algebra.BigOperators.Ring.Int
+import TauCeti.Algebra.Module.Submodule.Quotient.Basic
 import QPainleve.Data.ZMod.IntCast
 
 /-!
@@ -39,11 +40,8 @@ def cyclicMatrixLatticeQuotientUncurry (m n : ℕ) (c d : ℚ) :
     cyclicMatrixLatticeQuotient R V m n c d ≃ₗ[R]
       weightedLatticeQuotient R V (cyclicWeight m n) c d := by
   let f := (curryMatrixLinearEquiv R (V := HahnSeries ℤ V) (ZMod m) (ZMod n)).symm
-  have he (z : ℚ) :
-      (cyclicMatrixLattice R V m n z).map f.toLinearMap =
-        weightedLattice R V (cyclicWeight m n) z :=
-    Submodule.map_comap_eq_of_surjective f.surjective _
-  exact Submodule.Subquotient.congr f (he c) (he d)
+  exact f.toLinearMap.comapSubquotientEquivOfSurjective f.surjective
+    (weightedLattice R V (cyclicWeight m n) d) (weightedLattice R V (cyclicWeight m n) c)
 
 /-- On representatives this transport uncurries the underlying matrix. -/
 @[simp] theorem cyclicMatrixLatticeQuotientUncurry_mk (c d : ℚ)
@@ -53,7 +51,7 @@ def cyclicMatrixLatticeQuotientUncurry (m n : ℕ) (c d : ℚ) :
         (⟨Function.uncurry x.val, (mem_cyclicMatrixLattice_iff_uncurry R c _).mp x.property⟩ :
           weightedLattice R V (cyclicWeight m n) c) := by
   unfold cyclicMatrixLatticeQuotientUncurry
-  erw [Submodule.Subquotient.congr_mk]
+  erw [LinearMap.comapSubquotientEquivOfSurjective_apply]
   congr 1
   apply Subtype.ext
   exact curryMatrixLinearEquiv_symm_apply ..
