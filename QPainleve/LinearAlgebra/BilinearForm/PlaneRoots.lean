@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.LinearAlgebra.LinearMap.KernelGenerators
+import Mathlib.LinearAlgebra.Span.Basic
 public import TauCeti.LinearAlgebra.BilinearForm.Orthogonal
 
 /-! # Root generation in a plane presentation -/
@@ -40,7 +40,8 @@ theorem IsSymm.orthogonal_eq_span_roots_of_plane {M ι : Type*} [AddCommGroup M]
       hij.symm, hik.symm, hjk.symm]
   refine le_antisymm ?_ (span_le.mpr fun x hx ↦ mem_orthogonal_span_singleton_iff.mpr hx.1)
   rw [BilinForm.orthogonal, Submodule.orthogonalBilin_span_singleton,
-    ker_eq_span_image_of_comp_eq_id (B δ) (toSpanSingleton ℤ _ (E i)) (by ext; simp [hd]) hgen]
+    LinearMap.ker_eq_range_of_comp_eq_id (g := toSpanSingleton ℤ _ (E i)) (by ext; simp [hd]),
+    ← Submodule.map_top, ← hgen, ← Submodule.span_image]
   apply span_le.mpr
   rintro _ ⟨x, hx, rfl⟩
   change x - B δ x • E i ∈ S

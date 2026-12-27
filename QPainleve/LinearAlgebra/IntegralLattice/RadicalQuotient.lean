@@ -100,8 +100,8 @@ theorem span_vectorsOfNorm_radicalQuotient_restrict {S : Submodule ℤ L} {a : �
   let T := {x : S | L.integralForm x.val x.val = a}
   have ht : span ℤ T = ⊤ := by
     apply (Submodule.span_val_image_eq_iff S T).mp
-    exact (congrArg (span ℤ) (show Subtype.val '' T =
-      {x : L | x ∈ S ∧ L.integralForm x x = a} by ext; simp [T, and_comm])).trans h.symm
+    exact (congrArg (span ℤ) (Subtype.image_preimage_val (S : Set L)
+      {x : L | L.integralForm x x = a})).trans h.symm
   apply top_unique
   rw [← Submodule.span_image_eq_top_of_surjective ht (L.restrictRadicalQuotientMap_surjective S)]
   apply span_mono
