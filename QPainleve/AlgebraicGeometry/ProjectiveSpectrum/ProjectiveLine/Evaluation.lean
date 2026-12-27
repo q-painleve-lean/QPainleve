@@ -72,12 +72,12 @@ theorem isIso_counit_of_isIso_fiberBaseChange
   exact isIso_app_of_isPullback (hs.paste_horiz H) U
 
 /-- On a projective line the canonical comparison on sections is invertible
-after every change of base as soon as evaluation recovers the bundle and its
+after a change of base if evaluation recovers the bundle and the pulled-back
 direct image is finite locally free. -/
 theorem isIso_pushforwardBaseChange_of_isIso_counit
     {X' S' : Scheme.{u}} {p' : X' ⟶ S'} {j : X' ⟶ X} {q : S' ⟶ S}
     (w : IsPullback j p' p q) (M : X.Modules)
-    (hP : isFiniteLocallyFree S ((pushforward p).obj M))
+    (hP : isFiniteLocallyFree S' ((pushforward p ⋙ pullback q).obj M))
     (he : IsIso ((pullbackPushforwardAdjunction p).counit.app M)) :
     IsIso ((pushforwardBaseChange w.toCommSq).app M) :=
   isIso_pushforwardBaseChange_app_of_isIso_counit p w.toCommSq M hP he

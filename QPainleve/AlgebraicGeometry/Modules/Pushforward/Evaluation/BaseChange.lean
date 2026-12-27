@@ -61,18 +61,18 @@ theorem isIso_counit_of_isIso_fiberBaseChange (E : FiniteLocallyFreeSheaf X)
   obtain ⟨V, ⟨e⟩⟩ := ht s
   exact isIso_counit_of_iso_pullback_of_isIso_app _ (hf s) V e
 
-/-- If evaluation recovers a module from a vector bundle of sections, the
-canonical comparison on sections is invertible over any changed base on
-which functions descend. The change of base need not be flat. -/
+/-- If evaluation recovers a module, the comparison on sections is invertible
+over a changed base where functions descend and the pulled-back direct image
+is finite locally free. The change of base need not be flat. -/
 theorem isIso_pushforwardBaseChange_app_of_isIso_counit
     {X' S' : Scheme.{u}} {p : X' ⟶ X} {q : S' ⟶ S} {g : X' ⟶ S'}
     (w : CommSq p g f q) (M : X.Modules)
-    (hP : isFiniteLocallyFree S ((pushforward f).obj M))
+    (hP : isFiniteLocallyFree S' ((pushforward f ⋙ pullback q).obj M))
     (he : IsIso ((pullbackPushforwardAdjunction f).counit.app M))
     (hg : ∀ U, IsIso (g.app U)) :
     IsIso ((pushforwardBaseChange w).app M) := by
   let adj := pullbackPushforwardAdjunction g
-  let V : FiniteLocallyFreeSheaf S' := ⟨_, isFiniteLocallyFree_pullback q hP⟩
+  let V : FiniteLocallyFreeSheaf S' := ⟨_, hP⟩
   let α := (pushforwardBaseChange w).app M
   have ht : IsIso ((adj.homEquiv _ _).symm α) := by
     rw [Adjunction.homEquiv_symm_apply, pullback_map_pushforwardBaseChange_app_comp_counit]
