@@ -75,22 +75,6 @@ open QPainleve.Toric
 local notation "a" => (Ray.primitiveGenerator (Phi := Φ) ∘ s)
 local notation "K" => LinearMap.ker (Fintype.linearCombination ℤ a)
 
-include hΦ b hc hJ hT he hD in
-/-- The diagonal of the transported charge pairing is the negative of the relation
-norm in the chosen orientation. A compatible numbering of all rays exists even if
-the labeled rays do not meet every cone. -/
-theorem chargeKernelIntersectionForm_eq_neg_relationNorm [IsIntegral X]
-    [LinearMap.IsPerfPair (Chow.intersectionBilinForm F X)]
-    (y : (v).ker) :
-    let : (Φ.finiteFanScheme F).IsProjectiveOver F := hproj
-    chargeKernelIntersectionForm F hΦ rankTwo s m hm hprim c J hJ hT e he hD y y =
-      -relationNorm b a ⟨y.val, by rw [← rayChargeMap_eq_linearCombination]; exact y.property⟩ := by
-  intro
-  obtain ⟨n, hn, u, hu⟩ := exists_cyclicRayNumbering b hΦ hc
-  rw [chargeKernelIntersectionForm_eq_internal F hΦ rankTwo s m hm hprim c J hJ hT e he hD y y]
-  let := isPerfPair_internal_markedForm F hΦ rankTwo s m hm hprim c J hJ hT e he
-  exact boundaryOrthogonalEquivChargeKernel_symm_norm F b hΦ hc u hu s y
-
 variable [IsIntegral X]
 
 local notation "fZ" => ((Φ.finiteFanScheme F) ↘ Spec (CommRingCat.of F))
@@ -102,6 +86,24 @@ local notation "hRat" =>
   IsClosedPointTower.isRationalOver_of_common_resolution
     (isClosedPointTower_alongBoundary_binomialCenters F rankTwo s m hm hprim c J hJ)
     (IsPointTowerWith.isClosedPointTower hT) (s := fZ) (t := fX) e he
+
+include hΦ b hc hJ hT he hD in
+/-- The diagonal of the transported charge pairing is the negative of the relation
+norm in the chosen orientation. A compatible numbering of all rays exists even if
+the labeled rays do not meet every cone. -/
+theorem chargeKernelIntersectionForm_eq_neg_relationNorm
+    (y : (v).ker) :
+    let : SmoothOfRelativeDimension 2 fZ := smoothZ
+    let : Scheme.IsRationalOver fX := hRat
+    let : LinearMap.IsPerfPair A := Chow.isPerfPair_intersectionBilinForm_of_isRationalOver F X
+    let : (Φ.finiteFanScheme F).IsProjectiveOver F := hproj
+    chargeKernelIntersectionForm F hΦ rankTwo s m hm hprim c J hJ hT e he hD y y =
+      -relationNorm b a ⟨y.val, by rw [← rayChargeMap_eq_linearCombination]; exact y.property⟩ := by
+  intro hSmooth hRational hPair hProjective
+  obtain ⟨n, hn, u, hu⟩ := exists_cyclicRayNumbering b hΦ hc
+  rw [chargeKernelIntersectionForm_eq_internal F hΦ rankTwo s m hm hprim c J hJ hT e he hD y y]
+  let := isPerfPair_internal_markedForm F hΦ rankTwo s m hm hprim c J hJ hT e he
+  exact boundaryOrthogonalEquivChargeKernel_symm_norm F b hΦ hc u hu s y
 
 variable {k : ℕ} [NeZero k] (C : ZMod k → Pic(X))
   (hGram : ∀ j l : ZMod k, Chow.intersectionBilinForm F X (C j) (C l) =
