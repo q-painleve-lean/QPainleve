@@ -8,7 +8,7 @@ module
 public import QPainleve.Algebra.Module.Filtration.Intersection
 public import Mathlib.Algebra.Module.LocalizedModule.Away
 public import Mathlib.RingTheory.AdicCompletion.Basic
-import Mathlib.Algebra.Module.Submodule.Pointwise
+import Mathlib.RingTheory.Filtration
 import QPainleve.Algebra.Module.Filtration.Localization
 import TauCeti.Algebra.Module.LocalizedModule.Away.Basic
 import TauCeti.RingTheory.Ideal.Operations
@@ -109,11 +109,10 @@ theorem isHausdorff_of_le_step
     {s : ℤ} (hP : P ≤ G s) (ha : Antitone G) (hsep : ⨅ m, G m = ⊥)
     (hs : ∀ m, I • G m ≤ G (m + 1)) : IsHausdorff I P := by
   have hb (n : ℕ) : I ^ n • P ≤ G (s + n) := by
-    induction n with
-    | zero => simpa using hP
-    | succ n ih =>
-      rw [pow_succ', Submodule.mul_smul, Nat.cast_succ, ← add_assoc]
-      exact (smul_mono le_rfl ih).trans (hs _)
+    let F : I.Filtration M := ⟨fun k ↦ G (s + k), fun k ↦ ha (by omega),
+      fun k ↦ by simpa [add_assoc] using hs (s + k)⟩
+    exact (smul_mono_right (I ^ n) hP).trans (show I ^ n • G s ≤ G (s + n) by
+      simpa [F] using F.pow_smul_le n 0)
   refine isHausdorff_iff.mpr fun x hx ↦ Subtype.ext (show (x : M) = 0 from ?_)
   rw [← mem_bot R, ← hsep, mem_iInf]
   intro m
