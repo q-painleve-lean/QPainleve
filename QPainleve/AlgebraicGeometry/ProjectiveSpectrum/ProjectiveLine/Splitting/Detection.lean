@@ -8,7 +8,6 @@ module
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Splitting.Type
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Splitting.Grothendieck
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.RiemannRoch
-import TauCeti.AlgebraicGeometry.VectorBundle.Free.Basic
 
 /-! # Detecting the trivial and degree-one bundles on the projective line -/
 
@@ -27,15 +26,6 @@ local notation "𝒜" => TauCeti.SymmetricAlgebra.homogeneousSubmodule k (Fin 2 
 local notation "P" => projectiveLine k
 local notation "𝒪(" d ")" => Proj.twistingSheaf 𝒜 d
 local notation "Fr" => FiniteLocallyFreeSheaf.FixedRank.free P
-
-/-- Write the standard rank-n bundle as a sum of degree-zero twists. -/
-private noncomputable def freeIsoBiproductZero (R : Type u) [CommRing R] (n : ℕ) :
-    (FiniteLocallyFreeSheaf.FixedRank.free (projectiveLine R) n).obj.obj ≅
-      ⨁ fun _ : Fin n ↦
-        Proj.twistingSheaf (TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R)) 0 :=
-  biproduct.uniqueUpToIso _
-    (FiniteLocallyFreeSheaf.isBilimitFreeBicone (projectiveLine R) (ULift.{u} (Fin n))) ≪≫
-      biproduct.whiskerEquiv Equiv.ulift fun _ ↦ (Proj.unitIsoTwistingSheafZero _).symm
 
 /-- Triviality is equivalent to acyclicity after twisting down by one.
 No prior assumption about degree or positive rank is necessary. -/

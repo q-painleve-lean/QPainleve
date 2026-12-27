@@ -9,6 +9,8 @@ public import TauCeti.AlgebraicGeometry.Cohomology.ProjectiveLine.TwistingSheaf.
 public import TauCeti.AlgebraicGeometry.Cohomology.Biproduct
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.TensorProduct
 public import TauCeti.AlgebraicGeometry.Modules.Biprod
+public import TauCeti.AlgebraicGeometry.VectorBundle.FixedRank
+import TauCeti.AlgebraicGeometry.VectorBundle.Free.Basic
 
 import TauCeti.Algebra.Order.BigOperators.Group.Finset
 import TauCeti.Data.Fintype.Fiber.Basic
@@ -26,6 +28,15 @@ open AlgebraicGeometry CategoryTheory CategoryTheory.Limits MonoidalCategory
 open AlgebraicGeometry.Scheme.Modules TauCeti.AlgebraicGeometry.Scheme.Modules Module
 
 namespace TauCeti.AlgebraicGeometry.projectiveLine
+
+/-- Write the standard rank-n bundle as a sum of degree-zero twists. -/
+noncomputable def freeIsoBiproductZero (R : Type u) [CommRing R] (n : ℕ) :
+    (FiniteLocallyFreeSheaf.FixedRank.free (projectiveLine R) n).obj.obj ≅
+      ⨁ fun _ : Fin n ↦
+        Proj.twistingSheaf (TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R)) 0 :=
+  biproduct.uniqueUpToIso _
+    (FiniteLocallyFreeSheaf.isBilimitFreeBicone (projectiveLine R) (ULift.{u} (Fin n))) ≪≫
+      biproduct.whiskerEquiv Equiv.ulift fun _ ↦ (Proj.unitIsoTwistingSheafZero _).symm
 
 variable {R : Type*} [CommRing R] {J : Type*}
 local notation "𝒜" => TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R)
