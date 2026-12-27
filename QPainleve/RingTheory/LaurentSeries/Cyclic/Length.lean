@@ -190,7 +190,9 @@ abbrev cyclicMatrixShiftExcessWindow (m n : ℕ) (a b : ℤ) (c : ℚ) :=
 
 /-- The number of extra modes is the negative part of the signed determinant,
 including for pairs of periods with a common factor. -/
-theorem card_cyclicMatrixShiftExcessWindow (m n : ℕ) [NeZero m] [NeZero n] (a b : ℤ) (c : ℚ) :
+-- The generic cardinality rule for sigma types would otherwise expand the window first.
+@[simp high] theorem card_cyclicMatrixShiftExcessWindow (m n : ℕ) [NeZero m] [NeZero n]
+    (a b : ℤ) (c : ℚ) :
     Fintype.card (cyclicMatrixShiftExcessWindow m n a b c) = (b * m - a * n).toNat := by
   rw [Fintype.card_sigma]
   simp only [Fintype.card_coe, Int.card_Ico]
@@ -230,5 +232,21 @@ def cyclicMatrixLatticeExcessEquiv (a b : ℤ) (c : ℚ) :
     LinearEquiv.funCongrLeft_apply]
   erw [LinearMap.funLeft_apply, Equiv.symm_apply_apply]
   simp [Sigma.uncurry]
+
+/-- The full list of coefficient slots reconstructs a matrix class with
+arbitrary module coefficients. -/
+@[simp] theorem cyclicMatrixLatticeExcessEquiv_symm_apply (a b : ℤ) (c : ℚ)
+    (Y : cyclicMatrixLattice R V m n (c + min 0 ((a : ℚ) / m - (b : ℚ) / n))) :
+    (cyclicMatrixLatticeExcessEquiv R V a b c).symm
+      (fun i ↦
+        let z := (Fintype.equivFinOfCardEq (card_cyclicMatrixShiftExcessWindow m n a b c)).symm i
+        (Y.val z.1.1 z.1.2).coeff z.2) = Submodule.Quotient.mk Y := by
+  rw [LinearEquiv.symm_apply_eq]
+  funext i
+  obtain ⟨⟨p, k⟩, rfl⟩ :=
+    (Fintype.equivFinOfCardEq (card_cyclicMatrixShiftExcessWindow m n a b c)).surjective i
+  rw [cyclicMatrixLatticeExcessEquiv_mk]
+  dsimp only
+  rw [Equiv.symm_apply_apply]
 
 end TauCeti.LaurentSeries

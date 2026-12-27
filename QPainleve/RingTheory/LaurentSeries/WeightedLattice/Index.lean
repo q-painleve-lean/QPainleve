@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.RingTheory.LaurentSeries.WeightedLattice
+public import QPainleve.RingTheory.LaurentSeries.WeightedLattice.Basic
 public import TauCeti.Algebra.Module.Lattice.LengthIndex
 
 /-!

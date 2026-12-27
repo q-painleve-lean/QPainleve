@@ -7,7 +7,7 @@ module
 
 public import TauCeti.RingTheory.LaurentSeries.DifferenceEquation.CyclicBlock
 public import QPainleve.Data.Set.Function
-public import QPainleve.RingTheory.LaurentSeries.WeightedLattice
+public import QPainleve.RingTheory.LaurentSeries.WeightedLattice.Basic
 public import TauCeti.Algebra.Module.Equiv.AutCongr
 
 /-!
