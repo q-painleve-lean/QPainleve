@@ -8,10 +8,12 @@ module
 public import QPainleve.Geometry.Toric.ChargeNorm
 public import QPainleve.Analysis.SpecialFunctions.Trigonometric.PolarAngle
 /-!
-# The oriented relation norm of a charge family
+# Basis independence of the toric relation form
 
 The chosen lattice basis fixes the orientation. The polar angle gives a canonical
 positive cut before a fan is chosen, with repeated labels at the same position.
+Reflecting the basis reverses both the angle order and determinant signs.
+The resulting form on relations is independent of the chosen basis.
 -/
 
 public noncomputable section
@@ -27,6 +29,17 @@ def chargeAngle (x : N) : ℝ := polarAngle (coord x)
 
 /-- Real coordinates used to take the polar angle. -/
 theorem chargeAngle_def (x : N) : chargeAngle b x = polarAngle (coord x) := (rfl)
+
+/-- Charge angles are unchanged when both basis and charge are transported. -/
+@[simp] theorem chargeAngle_map {N' : Type*} [AddCommGroup N'] (e : N ≃ₗ[ℤ] N') (x : N) :
+    chargeAngle (b.map e) (e x) = chargeAngle b x := by
+  rw [chargeAngle_def, chargeAngle_def, Module.Basis.map_equivFun]
+  simp
+
+/-- Charge angles lie in the half-open interval from zero to one full turn. -/
+theorem chargeAngle_bounds (x : N) :
+    0 ≤ chargeAngle b x ∧ chargeAngle b x < 2 * Real.pi :=
+  polarAngle_bounds _
 
 /-- Ties of charge angles have determinant zero, including zero vectors. -/
 theorem detDualEquiv_eq_zero_of_chargeAngle_eq {x y : N} (h : chargeAngle b x = chargeAngle b y) :
@@ -106,9 +119,8 @@ private theorem chargeAngle_lt_iff_of_pos_det (c : Module.Basis (Fin 2) ℤ N)
   have hz : c 0 ≠ 0 := c.ne_zero _
   rw [← mem_arc_iff b hxy hz, ← hc x, ← hc (c 0),
     mem_arc_iff c (by rwa [hc]) hz, chargeAngle_basis_zero]
-  have hy := (polarAngle_bounds ((Int.castRingHom ℝ) ∘ c.equivFun y)).1
-  change 0 ≤ chargeAngle c y at hy
-  have hx' : 0 ≤ chargeAngle c x := (polarAngle_bounds _).1
+  have hy := (chargeAngle_bounds c y).1
+  have hx' := (chargeAngle_bounds c x).1
   split <;> grind
 variable [Fintype ι] (v : ι → N)
 
@@ -125,9 +137,7 @@ theorem relationNorm_def :
     relationNorm b v x = chargeNorm b v (chargeAngle b ∘ v) x.val :=
   orderedRelationNorm_apply b v _ x
 
-/-- Replacing the integral basis by a basis of the same orientation changes
-only the cut of the charge angles. The norm on relations is unchanged. -/
-theorem relationNorm_eq_of_det_eq_one (c : Module.Basis (Fin 2) ℤ N) (hc : b.det c = 1) :
+private theorem relationNorm_eq_of_det_eq_one (c : Module.Basis (Fin 2) ℤ N) (hc : b.det c = 1) :
     relationNorm c v = relationNorm b v := by
   have hd (x y : N) : c.detDualEquiv x y = b.detDualEquiv x y := by
     have hh := b.det.eq_smul_basis_det c
@@ -151,6 +161,52 @@ theorem relationNorm_eq_of_det_eq_one (c : Module.Basis (Fin 2) ℤ N) (hc : b.d
     split_ifs at * <;> grind
   · have hh := chargeAngle_lt_iff_of_pos_det b c hd h
     split_ifs at * <;> grind
+
+private theorem relationNorm_reflect :
+    relationNorm (b.unitsSMul ![(1 : ℤˣ), -1]) v = relationNorm b v := by
+  let c := b.unitsSMul ![(1 : ℤˣ), -1]
+  have hd (x y : N) : c.detDualEquiv x y = -b.detDualEquiv x y := by
+    simp [c, Module.Basis.detDualEquiv_apply, Module.Basis.det_unitsSMul, Fin.prod_univ_two]
+  have hp (x : N) (hx : x ≠ 0) : chargeAngle c x =
+      if chargeAngle b x = 0 then 0 else 2 * Real.pi - chargeAngle b x := by
+    rw [chargeAngle_def, chargeAngle_def]
+    refine polarAngle_reflection (coord_ne_zero b hx) ?_ ?_ <;>
+      simp [c, Module.Basis.equivFun_apply, Module.Basis.repr_unitsSMul, Units.smul_def]
+  -- Negated angles reverse the order. The ray at zero is now last.
+  let p (i : ι) := -chargeAngle b (v i)
+  have he : orderedRelationNorm c v p = orderedRelationNorm b v (chargeAngle b ∘ v) := by
+    ext x
+    rw [orderedRelationNorm_apply, orderedRelationNorm_apply, chargeNorm_apply, chargeNorm_reverse]
+    simp only [p, neg_lt_neg_iff, hd, neg_mul, Finset.sum_neg_distrib, sub_neg_eq_add,
+      Function.comp_apply]
+  rw [relationNorm_def, relationNorm_def, ← he]
+  change orderedRelationNorm c v (chargeAngle c ∘ v) = _
+  -- Move the cut past zero to put that ray first again.
+  apply orderedRelationNorm_rotate _ _ _ _ 0
+  intro i j hij
+  have hi : v i ≠ 0 := by
+    intro h
+    rw [h, map_zero, LinearMap.zero_apply] at hij
+    exact hij rfl
+  have hj : v j ≠ 0 := by
+    intro h
+    rw [h, map_zero] at hij
+    exact hij rfl
+  simp only [Function.comp_apply, hp _ hi, hp _ hj, p]
+  have hi' := chargeAngle_bounds b (v i)
+  have hj' := chargeAngle_bounds b (v j)
+  split_ifs <;> grind
+
+/-- The norm on relations is independent of the entire integral basis,
+including its orientation. Reversing the orientation reverses the angular
+order and negates the determinant. -/
+theorem relationNorm_eq (c : Module.Basis (Fin 2) ℤ N) :
+    relationNorm c v = relationNorm b v := by
+  rcases Int.isUnit_iff.mp (b.isUnit_det c) with hc | hc
+  · exact relationNorm_eq_of_det_eq_one b v c hc
+  · rw [← relationNorm_reflect b v]
+    apply relationNorm_eq_of_det_eq_one
+    simp [Module.Basis.det_unitsSMul, Fin.prod_univ_two, hc]
 
 /-- In a rank-two charge family nonzero modulo two, every relation has even norm.
 Refining the polar order at a tie leaves the determinant pairing unchanged. -/
