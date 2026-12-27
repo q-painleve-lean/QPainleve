@@ -2,7 +2,7 @@ name: Update configured upstreams
 on:
   workflow_dispatch:
   schedule:
-    - cron: '43 6 * * 1'
+    - cron: '43 6 * * *'
 permissions:
   contents: read
 concurrency:
@@ -43,10 +43,10 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-      - uses: q-painleve-lean/TauCetiTools/.github/actions/setup@87ac8f418f355a02e3416026c6159caf31927168
+      - uses: q-painleve-lean/TauCetiTools/.github/actions/setup@96453fcac4be24d13c0fe4b094d7cb262a5eba50
         with:
           tools-repository: q-painleve-lean/TauCetiTools
-          tools-ref: 87ac8f418f355a02e3416026c6159caf31927168
+          tools-ref: 96453fcac4be24d13c0fe4b094d7cb262a5eba50
       - name: Install elan (trusted, pinned + checksum)
         env:
           ELAN_SHA256: df0b2b3a439961ffcbb3985214365ffe40f49bc871df04dff268c7d8e21ca8b2

@@ -8,9 +8,9 @@ module
 public import Mathlib.AlgebraicGeometry.Birational.Composition
 public import QPainleve.Geometry.Toric.CharacterTorus.Scheme
 public import QPainleve.Geometry.Toric.Fan.Charge
-public import QPainleve.Geometry.Toric.BaseChange.Translation
+public import QPainleve.Geometry.Toric.BaseChange.Translation.Basic
 public import QPainleve.Geometry.Toric.Fan.Subdivision.FunctionField
-public import QPainleve.LinearAlgebra.Determinant.Dual
+public import QPainleve.LinearAlgebra.Determinant.Dual.Basic
 public import TauCeti.Algebra.MvPolynomial.Laurent.Basic
 
 import QPainleve.Algebra.MvPolynomial.Laurent.FiniteType

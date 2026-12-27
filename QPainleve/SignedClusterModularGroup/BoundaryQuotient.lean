@@ -28,6 +28,8 @@ public section
 
 open LinearMap TauCeti.IntegralLattice
 
+open LinearMap.BilinForm (pairing_sum_of_cycleGram)
+
 namespace QPainleve.BoundaryCycle
 
 variable {n : ℕ} {L : Type*} [AddCommGroup L]
@@ -84,7 +86,7 @@ private theorem total_mem_ker :
   apply LinearMap.ext_on (span_range_component D)
   rintro _ ⟨j, rfl⟩
   simpa only [BilinForm.restrict_apply, LinearMap.domRestrict_apply, Submodule.coe_sum,
-    coe_component, LinearMap.zero_apply] using pairing_sum hGram j
+    coe_component, LinearMap.zero_apply] using pairing_sum_of_cycleGram hGram j
 
 /-- The form induced by the intersection pairing on the boundary quotient. -/
 def quotientForm : LinearMap.BilinForm ℤ (BoundaryQuotient D) :=

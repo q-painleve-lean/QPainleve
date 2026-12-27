@@ -1,0 +1,107 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import TauCeti.LinearAlgebra.Quotient.Subquotient
+public import TauCeti.LinearAlgebra.Exact
+public import TauCeti.RingTheory.Flat.Extensions
+import QPainleve.Order.Sequence
+
+/-!
+# Finiteness, projectivity and flatness of successive subquotients
+
+A nested pair gives a short exact sequence that splits over the ground ring
+when its last term is projective.
+-/
+
+public section
+
+namespace Submodule
+
+open Subquotient
+
+variable {A M : Type*} [Ring A] [AddCommGroup M] [Module A M] {L N : Submodule A M}
+
+/-- For a chain `N ≤ L ≤ U`, the canonical maps `L/N → U/N → U/L` form a short
+exact sequence after restriction of scalars. -/
+theorem Subquotient.shortExact_restrictScalars (R : Type*) [Semiring R] [SMul R A] [Module R M]
+    [IsScalarTower R A M] {U : Submodule A M} (h : L ≤ U) (hn : N ≤ L) :
+    let f := (Subquotient.map (p := L) (q := N) (p' := U) (q' := N)
+      LinearMap.id h le_rfl).restrictScalars R
+    let g := (Subquotient.map (p := U) (q := N) (p' := U) (q' := L)
+      LinearMap.id le_rfl hn).restrictScalars R
+    Function.Exact f g ∧ Function.Injective f ∧ Function.Surjective g :=
+  ⟨exact_map_id_map_id h hn, (map_injective_iff ..).2 (by simp),
+    (map_surjective_iff ..).2 (by simp)⟩
+
+variable {R : Type*} [Ring R] [SMul R A] [Module R M] [IsScalarTower R A M]
+
+/-- Finiteness of two consecutive subquotients gives finiteness of the total quotient. -/
+theorem finite_subquotient_trans {U : Submodule A M} (h : L ≤ U) (hn : N ≤ L)
+    [Module.Finite R (U ⧸ L.comap U.subtype)] [Module.Finite R (L ⧸ N.comap L.subtype)] :
+    Module.Finite R (U ⧸ N.comap U.subtype) := by
+  obtain ⟨he, -, hs⟩ := shortExact_restrictScalars R h hn
+  exact Module.Finite.of_exact he hs
+
+/-- Two consecutive projective subquotients give a projective total quotient
+by splitting the sequence over the ground ring. -/
+theorem projective_subquotient_trans {R : Type*} [Semiring R] [SMul R A] [Module R M]
+    [IsScalarTower R A M] {U : Submodule A M} (h : L ≤ U) (hn : N ≤ L)
+    [Module.Projective R (U ⧸ L.comap U.subtype)]
+    [Module.Projective R (L ⧸ N.comap L.subtype)] :
+    Module.Projective R (U ⧸ N.comap U.subtype) := by
+  obtain ⟨he, hi, hs⟩ := shortExact_restrictScalars R h hn
+  obtain ⟨e, _, _⟩ := he.exists_linearEquiv_prod_of_projective hi hs
+  exact Module.Projective.of_equiv e.symm
+
+/-- If the successive quotients of a descending flag are finitely generated over the base,
+then so is the total quotient. -/
+theorem finite_subquotient_flag (L : ℕ → Submodule A M) (d : ℕ)
+    (hle : ∀ i < d, L (i + 1) ≤ L i)
+    (hp : ∀ i < d, Module.Finite R (L i ⧸ (L (i + 1)).comap (L i).subtype)) :
+    L d ≤ L 0 ∧ Module.Finite R (L 0 ⧸ (L d).comap (L 0).subtype) :=
+  QPainleve.descending_flag_induction (α := Submodule A M)
+    (P := fun U N ↦ Module.Finite R (U ⧸ N.comap U.subtype))
+    (fun U ↦ by rw [comap_subtype_self]; infer_instance)
+    (fun h hn _ _ ↦ finite_subquotient_trans h hn) L d hle hp
+
+/-- If the successive quotients of a descending flag are projective over the base,
+then so is the total quotient. -/
+theorem projective_subquotient_flag {R : Type*} [Semiring R] [SMul R A] [Module R M]
+    [IsScalarTower R A M] (L : ℕ → Submodule A M) (d : ℕ)
+    (hle : ∀ i < d, L (i + 1) ≤ L i)
+    (hp : ∀ i < d, Module.Projective R (L i ⧸ (L (i + 1)).comap (L i).subtype)) :
+    L d ≤ L 0 ∧ Module.Projective R (L 0 ⧸ (L d).comap (L 0).subtype) :=
+  QPainleve.descending_flag_induction (α := Submodule A M)
+    (P := fun U N ↦ Module.Projective R (U ⧸ N.comap U.subtype))
+    (fun U ↦ by rw [comap_subtype_self]; infer_instance)
+    (fun h hn _ _ ↦ projective_subquotient_trans h hn) L d hle hp
+
+section Flat
+
+variable {R : Type*} [CommRing R] [SMul R A] [Module R M] [IsScalarTower R A M]
+
+/-- Two consecutive flat subquotients give a flat total quotient over the base. -/
+theorem flat_subquotient_trans {U : Submodule A M} (h : L ≤ U) (hn : N ≤ L)
+    [Module.Flat R (U ⧸ L.comap U.subtype)] [Module.Flat R (L ⧸ N.comap L.subtype)] :
+    Module.Flat R (U ⧸ N.comap U.subtype) := by
+  obtain ⟨he, hi, hs⟩ := shortExact_restrictScalars R h hn
+  exact he.flat_of_injective_of_surjective hi hs
+
+/-- If the successive quotients of a descending flag are flat over the base,
+then so is the total quotient. -/
+theorem flat_subquotient_flag (L : ℕ → Submodule A M) (d : ℕ)
+    (hle : ∀ i < d, L (i + 1) ≤ L i)
+    (hp : ∀ i < d, Module.Flat R (L i ⧸ (L (i + 1)).comap (L i).subtype)) :
+    L d ≤ L 0 ∧ Module.Flat R (L 0 ⧸ (L d).comap (L 0).subtype) :=
+  QPainleve.descending_flag_induction (α := Submodule A M)
+    (P := fun U N ↦ Module.Flat R (U ⧸ N.comap U.subtype))
+    (fun U ↦ by rw [comap_subtype_self]; infer_instance)
+    (fun h hn _ _ ↦ flat_subquotient_trans h hn) L d hle hp
+
+end Flat
+
+end Submodule

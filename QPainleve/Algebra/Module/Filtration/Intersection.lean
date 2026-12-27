@@ -7,6 +7,7 @@ module
 
 public import Mathlib.LinearAlgebra.TensorProduct.RightExactness
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
+import QPainleve.Order.CompleteLattice
 
 /-!
 # Simultaneous lower bounds on decreasing filtrations
@@ -21,7 +22,9 @@ open Module TensorProduct LinearMap
 
 namespace Submodule
 
-variable {R M ι : Type*} [Ring R] [AddCommGroup M] [Module R M]
+section
+
+variable {R M ι : Type*} [Semiring R] [AddCommMonoid M] [Module R M]
   (F : ι → ℤ → Submodule R M)
 
 /-- Impose a separate lower bound on each filtration. -/
@@ -44,14 +47,92 @@ theorem antitone_intersectionStep (ha : ∀ i, Antitone (F i)) :
     Antitone (intersectionStep F) :=
   fun _ _ h ↦ iInf_mono fun i ↦ ha i (h i)
 
+/-- Translating every individual bound translates the intersection, including
+the empty intersection. -/
+theorem map_intersectionStep {F} {T : M ≃ₗ[R] M} {b : ι → ℤ}
+    (ht : ∀ i s, (F i s).map T.toLinearMap = F i (s + b i))
+    (h : ι → ℤ) :
+    (intersectionStep F h).map T.toLinearMap = intersectionStep F (h + b) := by
+  simpa only [intersectionStep, orderIsoMapComap_apply, ht, Pi.add_apply] using
+    (Submodule.orderIsoMapComap T).map_iInf (fun i ↦ F i (h i))
+
+/-- The intersection with a translate imposes the stronger bound at each label. -/
+theorem inf_map_iInf_shift {F : ι → ℤ → Submodule R M} {T : M ≃ₗ[R] M} {b : ι → ℤ}
+    (ht : ∀ i s, (F i s).map T.toLinearMap = F i (s + b i))
+    (ha : ∀ i, Antitone (F i)) (l : ι → ℤ) :
+    (⨅ i, F i (l i)) ⊓ (⨅ i, F i (l i)).map T.toLinearMap =
+      ⨅ i, F i (l i + max 0 (b i)) := by
+  rw [← intersectionStep_def, map_intersectionStep ht, intersectionStep_def,
+    intersectionStep_def, iInf_inf_iInf_eq_iInf_max_of_antitone ha l (l + b)]
+  simp [add_max]
+
+/-- A section in the union of each filtration has simultaneous lower bounds. -/
+theorem exists_mem_intersectionStep_of_mem_iSup {P : ι → ℤ → Submodule R M}
+    (ha : ∀ i, Antitone (P i)) {x : M} (hx : ∀ i, x ∈ ⨆ n, P i n) :
+    ∃ h : ι → ℤ, x ∈ intersectionStep P h := by
+  simp only [mem_intersectionStep]
+  exact Classical.axiomOfChoice fun i ↦
+    (mem_iSup_of_directed _ (ha i).directed_le).mp (hx i)
+
 /-- Exhaustive filtrations give simultaneous lower bounds for every element. -/
 theorem exists_mem_intersectionStep_of_iSup_eq_top {P : ι → ℤ → Submodule R M}
     (ha : ∀ i, Antitone (P i)) (hex : ∀ i, ⨆ n, P i n = ⊤) (x : M) :
-    ∃ h : ι → ℤ, x ∈ intersectionStep P h := by
-  simp only [mem_intersectionStep]
-  exact
-    Classical.axiomOfChoice fun i ↦
-      (mem_iSup_of_directed _ (ha i).directed_le).mp (by rw [hex]; exact mem_top)
+    ∃ h : ι → ℤ, x ∈ intersectionStep P h :=
+  exists_mem_intersectionStep_of_mem_iSup ha (x := x) fun i ↦ by rw [hex]; exact mem_top
+
+end
+
+section
+
+variable {ι : Type*}
+
+section
+
+variable {R M : Type*} [Semiring R] [AddCommMonoid M] [Module R M]
+  {F : ι → ℤ → Submodule R M} {b : ι → ℤ} {z : R}
+
+/-- Multiplication by a parameter of weight `b i` raises the simultaneous
+bounds by the full vector of weights, at every precision. -/
+theorem pow_smul_mem_intersectionStep_iff
+    (hs : ∀ i n x, z • x ∈ F i (n + b i) ↔ x ∈ F i n)
+    (h : ι → ℤ) (n : ℕ) (x : M) :
+    z ^ n • x ∈ intersectionStep F (h + n • b) ↔ x ∈ intersectionStep F h := by
+  have he := Function.iterate_iff (f := Prod.map (· + b) (z • ·))
+    (P := fun p : (ι → ℤ) × M ↦ p.2 ∈ intersectionStep F p.1)
+    (fun p ↦ by simp only [Prod.map, mem_intersectionStep, Pi.add_apply, hs]) n (h, x)
+  simpa only [Prod.map_iterate, Prod.map, add_right_iterate_apply, smul_iterate_apply] using he
+
+end
+
+section
+
+variable {R M : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
+  {F : ι → ℤ → Submodule R M} {b : ι → ℤ} {z : R}
+
+/-- The parameter-adic filtration equals the filtration by weighted bounds.
+This identity also applies to an infinite family of endpoints. -/
+theorem span_pow_smul_intersectionStep
+    (hz : Function.Surjective (fun x : M ↦ z • x))
+    (hs : ∀ i n x, z • x ∈ F i (n + b i) ↔ x ∈ F i n)
+    (h : ι → ℤ) (n : ℕ) :
+    Ideal.span {z} ^ n • intersectionStep F h = intersectionStep F (h + n • b) := by
+  rw [Ideal.span_singleton_pow, ideal_span_singleton_smul, Submodule.pointwise_smul_def]
+  let g := DistribSMul.toLinearMap R M (z ^ n)
+  have he : (intersectionStep F (h + n • b)).comap g = intersectionStep F h := by
+    ext x
+    exact pow_smul_mem_intersectionStep_iff hs h n x
+  have hg : Function.Surjective g := by
+    intro y
+    obtain ⟨x, hx⟩ := hz.iterate n y
+    exact ⟨x, by rwa [smul_iterate_apply] at hx⟩
+  rw [← he, Submodule.map_comap_eq_of_surjective hg]
+
+end
+
+end
+
+variable {R M ι : Type*} [Ring R] [AddCommGroup M] [Module R M]
+  (F : ι → ℤ → Submodule R M)
 
 namespace IntersectionStep
 

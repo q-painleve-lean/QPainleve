@@ -16,6 +16,8 @@ import QPainleve.Algebra.Cluster.ChargeKernel.Index
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Numerical
 import QPainleve.AlgebraicGeometry.Chow.Isomorphism
 import QPainleve.Geometry.Toric.Fan.Picard.Norm.Congruence
+import QPainleve.LinearAlgebra.BilinearForm.Prod
+import QPainleve.LinearAlgebra.PerfectPairing.Neg
 import TauCeti.LinearAlgebra.Matrix.Dual.Basic
 
 /-!
@@ -216,13 +218,8 @@ include hJ hT he in
 /-- The perfect intersection pairing of the original surface gives a perfect pairing
 on the toric Picard marking of its nodal refinement. -/
 theorem isPerfPair_internal_markedForm : (B₁).IsPerfPair := by
-  have hneg : (negDot d).IsPerfPair := by
-    convert LinearMap.IsPerfPair.compl₁₂
-      (dotProductBilin ℤ ℤ : LinearMap.BilinForm ℤ (Fin d → ℤ))
-      (LinearEquiv.neg ℤ) (LinearEquiv.refl ℤ _) using 1
-    ext x y
-    simp
-  let : (B₀).IsPerfPair := LinearMap.BilinForm.isPerfPair_prod_iff.mpr ⟨inferInstance, hneg⟩
+  let : (B₀).IsPerfPair :=
+    LinearMap.BilinForm.isPerfPair_prod_iff.mpr ⟨inferInstance, inferInstance⟩
   apply LinearMap.IsPerfPair.congr B₀ (E).symm (E).symm B₁
   apply LinearMap.ext₂
   intro a b
@@ -337,7 +334,9 @@ the original surface. -/
     LinearMap.BilinForm.restrict_apply, LinearMap.domRestrict_apply]
 
 include hJ hT he hD in
-private theorem chargeKernelIntersectionForm_eq_internal (x y : (rayChargeMap s).ker) :
+/-- The transported form agrees with the intersection form on the internal toric marking
+after lifting the charge coordinates to its boundary orthogonal complement. -/
+theorem chargeKernelIntersectionForm_eq_internal (x y : (rayChargeMap s).ker) :
     let _ := isPerfPair_internal_markedForm k hΦ hdim s m hm hprim c J hJ hT e he
     let lift := (boundaryOrthogonalEquivChargeKernel k hΦ s B₁).symm
     chargeKernelIntersectionForm k hΦ hdim s m hm hprim c J hJ hT e he hD x y =

@@ -8,6 +8,7 @@ module
 public import QPainleve.Geometry.Toric.Fan.CyclicOrder.Basic
 
 import QPainleve.Geometry.Toric.Fan.HalfPlane
+import QPainleve.Data.ZMod.Cyclic.Order
 import TauCeti.Data.ZMod.Induction
 
 /-!
@@ -121,23 +122,6 @@ private theorem exists_det_between_neg_one_and_one [NeZero n] :
   obtain ⟨hlo, hhi⟩ := abs_lt_of_sq_lt_sq' hsq (by decide)
   exact ⟨j, by omega, by omega⟩
 
--- If the height is nonconstant, some maximum sits just before a lower value.
-private theorem exists_max_succ_lt [NeZero n] (f : Φ.Ray → ℤ)
-    (hn : ∃ j k, f (u j) ≠ f (u k)) :
-    ∃ j, (∀ k, f (u k) ≤ f (u j)) ∧ f (u (j + 1)) < f (u j) := by
-  obtain ⟨j, -, hj⟩ := Finset.exists_max_image (Finset.univ : Finset (ZMod n))
-    (f ∘ u) Finset.univ_nonempty
-  simp only [Function.comp_apply] at hj
-  by_contra! h
-  have hstep (k : ZMod n) (hk : f (u k) = f (u j)) : f (u (k + 1)) = f (u j) :=
-    (hj _ (Finset.mem_univ _)).antisymm (hk ▸ h k fun l ↦ hk ▸ hj l (Finset.mem_univ l))
-  have hconst (k : ZMod n) : f (u k) = f (u j) := by
-    have hshift (t : ZMod n) : f (u (t + j)) = f (u j) :=
-      ZMod.induction_on t (by simp) fun t ht ↦ by simpa only [add_right_comm] using hstep _ ht
-    simpa only [sub_add_cancel] using hshift (k - j)
-  obtain ⟨x, y, hxy⟩ := hn
-  exact hxy ((hconst x).trans (hconst y).symm)
-
 include hΦ hu in
 private theorem eq_zero_of_max_with_nonneg_neighbors (hmin : ∀ j, a[j] ≠ 1)
     (f : N →ₗ[ℤ] ℤ) (j : ZMod n)
@@ -198,7 +182,7 @@ private theorem det_pos_iff_of_opposite [NeZero n] (hmin : ∀ j, a[j] ≠ 1)
       rw [he, map_neg, LinearMap.neg_apply] at hdet
       have hneg : -f v[t + 1] = 1 := hdet
       omega
-  obtain ⟨j, hmax, hlt⟩ := exists_max_succ_lt u (fun r ↦ f r.primitiveGenerator)
+  obtain ⟨j, hmax, hlt⟩ := ZMod.exists_max_succ_lt (fun i ↦ f (u i).primitiveGenerator)
     ⟨l, l + 1, by rw [hl, hnext]; exact zero_ne_one⟩
   have hj : 0 < f v[j] := (show 0 < f v[l + 1] by rw [hnext]; decide).trans_le (hmax _)
   have hp : 0 ≤ f v[j - 1] := by
@@ -311,7 +295,7 @@ private theorem range_of_triangle [NeZero n] (hmin : ∀ j, a[j] ≠ 1)
       have := repr_pos_of_outside_triangle u b hΦ hu c hc₀ hc₁ htri h₀ h₁ h₂
       rw [heval]
       omega
-    obtain ⟨k, hk, hlt⟩ := exists_max_succ_lt u (fun r ↦ f r.primitiveGenerator)
+    obtain ⟨k, hk, hlt⟩ := ZMod.exists_max_succ_lt (fun i ↦ f (u i).primitiveGenerator)
       ⟨j - 1, j, by rw [hp, hr]; decide⟩
     have hk₂ : 2 ≤ f v[k] := (hhigh t ht₀ ht₁ ht₂).trans (hk t)
     have hne₀ : k ≠ j - 1 := fun h ↦ by rw [h, hp] at hk₂; omega
@@ -390,12 +374,8 @@ theorem exists_ray_eq_sum_or_exists_basis_ray_generators
       Set.range (Ray.primitiveGenerator (Phi := Φ)) = {c 0, c 1, -c 0 - c 1} ∨
       ∃ e : ℕ, e ≠ 1 ∧ Set.range (Ray.primitiveGenerator (Phi := Φ)) =
         {c 0, c 1, -c 0, (e : ℤ) • c 0 - c 1} := by
-  let : Nontrivial N := ⟨b 0, 0, b.ne_zero 0⟩
-  let : Nonempty Φ.Ray := Φ.nonempty_ray_of_isComplete hc
-  let : NeZero (Nat.card Φ.Ray) := ⟨Nat.card_pos.ne'⟩
-  obtain ⟨u, ⟨-, hu⟩, -⟩ := existsUnique_cyclicRayNumbering b hΦ hc
-    (Classical.choice ‹Nonempty Φ.Ray›)
-  let v (j : ZMod (Nat.card Φ.Ray)) := (u j).primitiveGenerator
+  obtain ⟨n, hn, u, hu⟩ := exists_cyclicRayNumbering b hΦ hc
+  let v (j : ZMod n) := (u j).primitiveGenerator
   by_cases h : ∃ j, b.detDualEquiv (v (j - 1)) (v (j + 1)) = 1
   · obtain ⟨j, hj⟩ := h
     refine Or.inl ⟨u (j - 1), u j, u (j + 1), ?_, hu j, ?_⟩

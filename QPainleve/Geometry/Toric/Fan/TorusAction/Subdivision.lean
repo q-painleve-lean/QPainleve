@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.BaseChange.Translation
+public import QPainleve.Geometry.Toric.BaseChange.Translation.Basic
 
 /-!
 # Torus translations on fan subdivisions
@@ -44,6 +44,8 @@ theorem torusTranslationIso_hom_comp_finiteFanSchemeHom (H : Δ.IsSubdivision Ψ
     f.affineChartι_comp_finiteFanSchemeHom R σ τ hmaps,
     f.affineChartι_comp_finiteFanSchemeHom_assoc R σ τ hmaps,
     Ψ.affineChartι_comp_torusTranslationIso_hom R χ τ, affineChartMap_def,
+    IsIntegralLattice.affineChartTranslationIso_hom,
+    IsIntegralLattice.affineChartTranslationIso_hom,
     ← Category.assoc, ← Category.assoc, ← Spec.map_comp, ← Spec.map_comp]
   congr 2
   rw [← CommRingCat.ofHom_comp, ← CommRingCat.ofHom_comp]
@@ -54,10 +56,12 @@ theorem torusTranslationIso_hom_comp_finiteFanSchemeHom (H : Δ.IsSubdivision Ψ
   let tτ := (charTwist (χ.comp (dualSemigroup Ψ.lattice τ.val).subtype.toMultiplicative)).toAlgHom
   change (tσ.comp a).toRingHom = (a.comp tτ).toRingHom
   apply congrArg AlgHom.toRingHom
-  apply AddMonoidAlgebra.algHom_ext
-  · intro m
-    simp [a, tσ, tτ, f, AddMonoidAlgebra.charTwist_single, AddMonoidAlgebra.mapDomainAlgHom_apply,
-      AddMonoidAlgebra.mapDomain_single]
-  · exact Subsingleton.elim _ _
+  unfold tσ tτ
+  rw [charTwist_toAlgHom, charTwist_toAlgHom]
+  unfold a
+  rw [← mapDomainAlgHom_comp_charTwistAlgHom]
+  congr 2
+  ext x
+  simp [f]
 
 end TauCeti.Toric.Fan.IsSubdivision

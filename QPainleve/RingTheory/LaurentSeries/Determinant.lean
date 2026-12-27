@@ -7,6 +7,8 @@ module
 
 public import TauCeti.RingTheory.LaurentSeries.Lattice
 public import TauCeti.LinearAlgebra.Matrix.EntryFiltration
+import Mathlib.LinearAlgebra.Matrix.ToLin
+import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 /-!
 # Weighted determinant estimates for Laurent matrices
@@ -18,7 +20,7 @@ rounding only after summation. Separable weights use the entry filtration.
 public section
 
 open scoped LaurentSeries
-open Finset
+open Finset HahnSeries Matrix
 
 namespace TauCeti.LaurentSeries
 
@@ -59,5 +61,30 @@ theorem det_mem_lattice_of_weights (A : Matrix ι ι R⸨X⸩) (u v : ι → ℚ
     exact h i j
   simpa only [smul_zero, zero_add, Pi.neg_apply, sum_neg_distrib, sub_neg_eq_add]
     using! Matrix.det_mem_of_mem_entryFiltration he
+
+/-- A Laurent matrix with integral entries has integral determinant. -/
+theorem det_mem_lattice_zero {A : Matrix ι ι R⸨X⸩} (h : ∀ i j, A i j ∈ lattice R R 0) :
+    A.det ∈ lattice R R 0 := by
+  simpa using det_mem_lattice_of_weights A (fun _ ↦ 0) (fun _ ↦ 0)
+    (fun i j ↦ by simpa using h i j)
+
+/-- A constant invertible row operation on each coefficient vector preserves
+every lower bound on the Laurent order of the determinant. -/
+theorem exists_matrix_of_coeff_change
+    (A : Matrix ι ι R⸨X⸩) (E : (ι → R) ≃ₗ[R] (ι → R)) :
+    ∃ B : Matrix ι ι R⸨X⸩, (∀ i j k, (B i j).coeff k = E (fun l ↦ (A l j).coeff k) i) ∧
+      ∀ a, B.det ∈ lattice R R a ↔ A.det ∈ lattice R R a := by
+  let P := E.toLinearMap.toMatrix'
+  refine ⟨C.mapMatrix P * A, ?_, ?_⟩
+  · intro i j k
+    rw [← LinearEquiv.coe_toLinearMap, ← LinearMap.toMatrix'_mulVec]
+    simp only [P, Matrix.mul_apply, RingHom.mapMatrix_apply, Matrix.map_apply,
+      C_mul_eq_smul, coeff_sum, coeff_smul, smul_eq_mul, Matrix.mulVec_apply, Matrix.row_apply,
+      dotProduct]
+  · have hu : IsUnit P.det := (Matrix.isUnit_iff_isUnit_det _).mp
+      (LinearMap.isUnit_toMatrix'_iff.mpr ((Module.End.isUnit_iff _).mpr E.bijective))
+    intro a
+    rw [det_mul, ← RingHom.map_det, C_mul_eq_smul]
+    exact (lattice R R _).smul_mem_iff_of_isUnit hu
 
 end TauCeti.LaurentSeries
