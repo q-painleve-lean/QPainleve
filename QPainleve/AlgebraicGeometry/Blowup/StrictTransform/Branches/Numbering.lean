@@ -404,7 +404,8 @@ private theorem descendedNumbering_isOrientedCycleSubdivision :
         (by simp [DualGraph.cycle])⟩
   obtain ⟨g, hg, hstr, hexc⟩ := D.exists_nodalBlowupNormalizationLift hc hp hCOver hBOver hD q₀
   let keep : (J[C]).subscheme ↪ (J[B]).subscheme :=
-    ((numbering).node.symm.toEmbedding.trans (ZMod.skip t)).trans A.node.toEmbedding
+    ((numbering).node.symm.toEmbedding.trans (survivingIndices t).asEmbedding).trans
+      A.node.toEmbedding
   have hstrict (j : ZMod n) (a : Fin 2) :
       g ((b[B]) (A.branch (survivingFlag t j a))) = (b[C]) ((branchAt) j a) := by
     rw [← strictNormalizationBranch_descendedBranch hc hp hCOver hBOver hD A t ht, hstr]
@@ -413,7 +414,7 @@ private theorem descendedNumbering_isOrientedCycleSubdivision :
   · intro z a
     obtain ⟨j, rfl⟩ := (numbering).node.surjective z
     have hk : keep ((numbering).node j) = A.node (survivingIndices t j).val := by
-      simp [keep, ZMod.skip_apply]
+      simp [keep, Equiv.asEmbedding_apply]
     rw [hk, ← A.branch_eq_branchOrderOfDualGraph,
       ← (numbering).branch_eq_branchOrderOfDualGraph, descendedNumbering_branch]
     have hcases : a = 0 ∨ a = 1 := by fin_cases a <;> decide
@@ -431,7 +432,7 @@ private theorem descendedNumbering_isOrientedCycleSubdivision :
       by_contra! hn
       obtain ⟨l, hl⟩ := (survivingIndices t).surjective ⟨j, hn⟩
       refine hz ⟨(numbering).node l, ?_⟩
-      simpa [keep, ZMod.skip_apply] using congrArg A.node (congrArg Subtype.val hl)
+      simpa [keep, Equiv.asEmbedding_apply] using congrArg A.node (congrArg Subtype.val hl)
     subst j
     rw [← A.branch_eq_branchOrderOfDualGraph, ← A.branch_eq_branchOrderOfDualGraph]
     obtain ⟨q, hq⟩ := exists_exceptionalSideBranch hc hp hCOver hBOver hD A t ht t 0

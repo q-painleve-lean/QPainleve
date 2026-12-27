@@ -9,7 +9,6 @@ public import QPainleve.LinearAlgebra.BilinearForm.NegOneProjection
 public import Mathlib.Algebra.GCDMonoid.Finset
 public import QPainleve.LinearAlgebra.BilinearForm.Cycle.Basic
 public import QPainleve.Data.ZMod.CyclicOrder
-import TauCeti.Data.ZMod.Induction
 
 /-!
 # Contracting a cycle with a positive null combination
@@ -23,7 +22,7 @@ A digon contracts to a singleton with two self-incidences.
 public section
 
 open LinearMap (BilinForm)
-open ZMod (skip skip_ne range_skip skip_incidence survivingIndices)
+open ZMod (skip_incidence survivingIndices)
 open TauCeti (cyclicLaplacian)
 
 namespace LinearMap.BilinForm
@@ -38,18 +37,20 @@ variable {R : Type*} [CommRing R] [Module R M] {B : BilinForm R M}
 /-- Contracting a vertex of square `-1` preserves both cyclic incidences. -/
 theorem HasCyclePairings.contract_pairings {D : ZMod (n + 1) → M} (h : HasCyclePairings B D)
     (k : ZMod (n + 1)) (hk : B (D k) (D k) = -1) :
-    HasCyclePairings B (fun i : ZMod n ↦ B.projectOffNegOne (D k) (D (skip k i))) := by
+    HasCyclePairings B (fun i : ZMod n ↦
+      B.projectOffNegOne (D k) (D ((survivingIndices k).asEmbedding i))) := by
   rw [hasCyclePairings_iff] at h ⊢
   intro i j hij
-  rw [B.projectOffNegOne_pairing _ _ hk, h _ _ ((skip k).injective.ne hij),
-    h _ _ (skip_ne k i), h _ _ (skip_ne k j).symm,
+  have hn (l) : (survivingIndices k).asEmbedding l ≠ k := (survivingIndices k l).property
+  rw [B.projectOffNegOne_pairing _ _ hk, h _ _ ((survivingIndices k).asEmbedding.injective.ne hij),
+    h _ _ (hn i), h _ _ (hn j).symm,
     ← skip_incidence k i j, ← skip_incidence k j i]
-  have hi := (skip k).injective.ne hij
-  have h₁ : (if k = skip k i + 1 then (1 : R) else 0) *
-      (if k = skip k j + 1 then 1 else 0) = 0 := by
+  have hi := (survivingIndices k).asEmbedding.injective.ne hij
+  have h₁ : (if k = (survivingIndices k).asEmbedding i + 1 then (1 : R) else 0) *
+      (if k = (survivingIndices k).asEmbedding j + 1 then 1 else 0) = 0 := by
     split_ifs <;> grind
-  have h₂ : (if skip k i = k + 1 then (1 : R) else 0) *
-      (if skip k j = k + 1 then 1 else 0) = 0 := by
+  have h₂ : (if (survivingIndices k).asEmbedding i = k + 1 then (1 : R) else 0) *
+      (if (survivingIndices k).asEmbedding j = k + 1 then 1 else 0) = 0 := by
     split_ifs <;> grind
   rw [add_mul, mul_add, mul_add, h₁, h₂]
   ring
@@ -58,7 +59,8 @@ theorem HasCyclePairings.contract_pairings {D : ZMod (n + 1) → M} (h : HasCycl
 theorem HasCyclePairings.sum_skip {D : ZMod (n + 1) → M} {w : ZMod (n + 1) → R}
     (h : HasCyclePairings B D) (k : ZMod (n + 1))
     (hnull : B (D k) (∑ j, w j • D j) = 0) (hk : B (D k) (D k) = -1) :
-    ∑ i : ZMod n, w (skip k i) • B.projectOffNegOne (D k) (D (skip k i)) =
+    ∑ i : ZMod n, w ((survivingIndices k).asEmbedding i) •
+        B.projectOffNegOne (D k) (D ((survivingIndices k).asEmbedding i)) =
       ∑ i, w i • D i := by
   rw [hasCyclePairings_iff] at h
   let P := B.projectOffNegOne (D k)
@@ -76,7 +78,7 @@ theorem HasCyclePairings.sum_skip {D : ZMod (n + 1) → M} {w : ZMod (n + 1) →
   have hc : P (D k) = 0 := by simp [P, hk]
   have hm := congrArg P hh
   rw [hP, map_add, map_smul, hc, smul_zero, zero_add, map_sum] at hm
-  simpa only [map_smul, ZMod.skip_apply] using hm
+  simpa only [map_smul, Equiv.asEmbedding_apply] using hm
 
 end General
 
@@ -90,16 +92,8 @@ theorem HasCyclePairings.exists_maximal_neg_one
     (hne : ¬ ∀ i j, w i = w j) :
     ∃ k, (∀ i, w i ≤ w k) ∧ w (k + 1) < w k ∧ B (D k) (D k) = -1 ∧
       w k = w (k - 1) + w (k + 1) := by
-  let A := {i | ∀ j, w j ≤ w i}
-  have hA : A.Nonempty := Finite.exists_max w
-  have hn : A ≠ Set.univ := by
-    intro he
-    have hc (i : ZMod n) : ∀ j, w j ≤ w i := show i ∈ A from he.symm ▸ Set.mem_univ i
-    exact hne fun i j ↦ le_antisymm (hc j i) (hc i j)
-  obtain ⟨k, hk, hnext⟩ := ZMod.exists_mem_add_one_notMem hA hn
-  have hmax : ∀ i, w i ≤ w k := hk
-  have hlt : w (k + 1) < w k :=
-    lt_of_not_ge fun he ↦ hnext fun i ↦ le_trans (hmax i) he
+  push Not at hne
+  obtain ⟨k, hmax, hlt⟩ := ZMod.exists_max_succ_lt w hne
   have hne : k ≠ k + 1 := fun he ↦ hlt.ne (congrArg w he.symm)
   have hrow := hnull k
   have hh := h.pairing_sum_smul (fun j ↦ (w j : ℤ)) k
@@ -165,7 +159,7 @@ theorem HasCyclePairings.exists_contraction_to_constant
       rintro rfl
       exact hc fun i j ↦ congrArg w (@Subsingleton.elim _ (ZMod.subsingleton_iff.mpr rfl) i j)
     let : NeZero n := ⟨hne⟩
-    let f := skip k
+    let f := (survivingIndices k).asEmbedding
     let C : ZMod n → M := fun i ↦ B.projectOffNegOne (D k) (D (f i))
     have he : ∑ i, (w ∘ f) i • C i = ∑ i, w i • D i := by
       simpa only [Nat.cast_smul_eq_nsmul, Function.comp_apply, f, C] using
@@ -176,8 +170,7 @@ theorem HasCyclePairings.exists_contraction_to_constant
       simp only [C, BilinForm.projectOffNegOne_apply, BilinForm.add_left, BilinForm.smul_left,
         hnull, mul_zero, add_zero]
     have hrange (i) : i ∈ Set.range f ↔ i ≠ k := by
-      change i ∈ Set.range (skip k) ↔ _
-      rw [range_skip]
+      rw [show Set.range f = _ from (survivingIndices k).asEmbedding_range]
       exact Iff.rfl
     have hg : Finset.univ.gcd (fun i ↦ w (f i)) = Finset.univ.gcd w := by
       refine Nat.dvd_antisymm ?_ (Finset.dvd_gcd fun j _ ↦ Finset.gcd_dvd (Finset.mem_univ (f j)))
@@ -194,18 +187,17 @@ theorem HasCyclePairings.exists_contraction_to_constant
       exact hd i hi
     obtain ⟨l, m, hm, e, hl, hmem, hr, hmono, hsq, hδ, hgram⟩ :=
       ih (h.contract_pairings k hk) (fun i ↦ hw (f i)) hn'
-    have hf (i) : f i = skip k i := rfl
     have hk' : Finset.univ.gcd w < w k :=
       lt_of_le_of_lt (Nat.le_of_dvd (hw _) (Finset.gcd_dvd (Finset.mem_univ _))) hlt
     rw [hg] at hmem hr hδ
     refine ⟨k :: l.map f, m, hm, e.trans f, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-    · simp [hl.map f.injective, f]
+    · simp [hl.map f.injective, f, fun i ↦ (survivingIndices k i).property]
     · intro i
       by_cases hi : i = k
       · simp [hi, hk']
       have hm := (hrange i).mpr hi
       obtain ⟨j, rfl⟩ := hm
-      simp [f.injective.eq_iff, hmem, show f j ≠ k from skip_ne k j]
+      simp [f.injective.eq_iff, hmem, show f j ≠ k from (survivingIndices k j).property]
     · change Set.range (f ∘ e) = _
       rw [Set.range_comp, hr]
       refine Set.image_preimage_eq_of_subset (f := f) (s := {i | w i = Finset.univ.gcd w}) ?_
@@ -217,9 +209,9 @@ theorem HasCyclePairings.exists_contraction_to_constant
         forall_eq_or_imp]
       exact ⟨hk, hsq⟩
     · rw [← he]
-      simpa only [C, hf, List.map_cons, List.map_map, BilinForm.projectOffNegOnes_cons,
+      simpa only [C, f, List.map_cons, List.map_map, BilinForm.projectOffNegOnes_cons,
         LinearMap.comp_apply, Function.comp_def, Function.Embedding.trans_apply] using hδ
-    · simpa only [C, hf, List.map_cons, List.map_map, BilinForm.projectOffNegOnes_cons,
+    · simpa only [C, f, List.map_cons, List.map_map, BilinForm.projectOffNegOnes_cons,
         LinearMap.comp_apply, Function.comp_def, Function.Embedding.trans_apply] using hgram
 
 end LinearMap.BilinForm
