@@ -60,8 +60,7 @@ theorem splitting_of_maximal_of_split_quotient
   have hd (j : J) : d j ≤ a := by
     by_contra! h
     obtain ⟨g, hg⟩ := @exists_ne _
-      ((nontrivial_hom_iff_eulerDegree_le k (A := ℒ (a + 1)) (B := ℒ (d j))).mpr
-        (by simp only [eulerDegree_twistingSheaf]; omega)) 0
+      ((nontrivial_hom_twistingSheaf_iff k (m := a + 1) (n := d j)).mpr (by omega)) 0
     obtain ⟨f, hf⟩ := lift (a + 1) le_rfl (g ≫ biproduct.ι D j ≫ e.inv)
     apply hg
     simpa [hmax f] using congrArg (· ≫ e.hom ≫ biproduct.π D j) hf.symm
@@ -115,13 +114,8 @@ theorem exists_iso_biproduct_twistingSheaf (E : FiniteLocallyFreeSheaf.FixedRank
     refine ⟨b, ?_, ⟨e ≪≫ (TauCeti.biproductOptionIso F).symm ≪≫
       (biproduct.whiskerEquiv (finSuccEquiv n)
         (Fin.cases (Iso.refl _) fun _ ↦ Iso.refl _)).symm⟩⟩
-    intro x y hxy
-    revert hxy
-    induction x using Fin.cases <;> induction y using Fin.cases
-    · exact fun _ ↦ le_rfl
-    · exact fun _ ↦ hle _
-    · simp
-    · exact fun h ↦ hd (Fin.succ_le_succ_iff.mp h)
+    exact antitone_iff_forall_lt.2 <| (Fin.liftFun_cons (· ≥ ·)).2
+      ⟨hle, antitone_iff_forall_lt.1 hd⟩
 
 /-- A maximal twist splits off as the first summand, with all remaining
 degrees bounded by its degree and in nonincreasing order. -/

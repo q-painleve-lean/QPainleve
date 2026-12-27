@@ -8,10 +8,11 @@ module
 public import QPainleve.AlgebraicGeometry.VectorBundle.SectionZeroLocus
 public import TauCeti.AlgebraicGeometry.VectorBundle.FixedRank
 
+import QPainleve.AlgebraicGeometry.VectorBundle.Cokernel
 import TauCeti.Algebra.Homology.ShortComplex.ShortExact
 import TauCeti.AlgebraicGeometry.LineBundle.Dual
 import TauCeti.AlgebraicGeometry.Modules.Tensor.Product
-import TauCeti.AlgebraicGeometry.VectorBundle.Retract
+import TauCeti.AlgebraicGeometry.VectorBundle.OpenCover
 import TauCeti.AlgebraicGeometry.VectorBundle.ShortExact
 
 /-!
@@ -163,16 +164,6 @@ theorem exists_retraction_pullback_of_fiberwise_ne_zero
       rw [← Category.assoc, hr, Category.id_comp]
       exact (Category.comp_id a.hom).symm
 
-/-- A split subobject of a vector bundle has locally free quotient. -/
-theorem isFiniteLocallyFree_cokernel_of_retraction
-    (E : FiniteLocallyFreeSheaf X) {A : X.Modules} (i : A ⟶ E.obj)
-    {r : E.obj ⟶ A} (hr : i ≫ r = 𝟙 _) :
-    isFiniteLocallyFree X (cokernel i) := by
-  have : Mono i := mono_of_mono_fac hr
-  let S := ShortComplex.cokernelSequence i
-  have hS : S.ShortExact := TauCeti.cokernelSequence_shortExact i
-  let split := ShortComplex.Splitting.ofExactOfRetraction S hS.exact r hr hS.epi_g
-  exact (isFiniteLocallyFree X).prop_of_retract ⟨split.s, S.g, split.s_g⟩ E.property
 
 /-- A line mapping nontrivially on every fibre is a subbundle in any rank. -/
 theorem mono_and_isFiniteLocallyFree_cokernel_of_fiberwise_ne_zero
@@ -210,27 +201,6 @@ theorem rank_cokernel {n : ℕ} (E : FixedRank X (n + 1)) (L : InvertibleSheaf X
     (i : L.obj ⟶ E.obj.obj) [Mono i] (hQ : isFiniteLocallyFree X (cokernel i)) (x : X) :
     rank (X := X) ⟨cokernel i, hQ⟩ x = n :=
   Nat.succ.inj ((E.obj.rank_cokernel_add_one L i hQ x).trans (E.rank_apply x))
-
-/-- The cokernel of a split inclusion of a line bundle into a rank-two bundle
-is a line bundle. -/
-theorem isInvertible_cokernel_of_retraction
-    (E : FixedRank X 2) (L : InvertibleSheaf X) (i : L.obj ⟶ E.obj.obj)
-    {r : E.obj.obj ⟶ L.obj} (hr : i ≫ r = 𝟙 _) :
-    SheafOfModules.isInvertible X (cokernel i) := by
-  have : Mono i := mono_of_mono_fac hr
-  have hQ := E.obj.isFiniteLocallyFree_cokernel_of_retraction i hr
-  let Q : FiniteLocallyFreeSheaf X := ⟨cokernel i, hQ⟩
-  exact Q.isInvertible_iff_forall_rank_eq_one.mpr (E.rank_cokernel L i hQ)
-
-/-- A line bundle map into a rank-two vector bundle that is nonzero in every
-residue-field fiber is injective and has invertible cokernel. -/
-theorem mono_and_isInvertible_cokernel_of_fiberwise_ne_zero
-    (E : FixedRank X 2) (L : InvertibleSheaf X) (i : L.obj ⟶ E.obj.obj)
-    (hi : ∀ x : X, (Scheme.Modules.pullback (X.fromSpecResidueField x)).map i ≠ 0) :
-    Mono i ∧ SheafOfModules.isInvertible X (cokernel i) := by
-  obtain ⟨hi', hQ⟩ := E.obj.mono_and_isFiniteLocallyFree_cokernel_of_fiberwise_ne_zero L i hi
-  let Q : FiniteLocallyFreeSheaf X := ⟨cokernel i, hQ⟩
-  exact ⟨hi', Q.isInvertible_iff_forall_rank_eq_one.mpr (E.rank_cokernel L i hQ)⟩
 
 end FixedRank
 
