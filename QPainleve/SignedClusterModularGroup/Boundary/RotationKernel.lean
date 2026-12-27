@@ -42,7 +42,7 @@ local notation "M" => span ℤ (Set.range D)
 local notation "K" => B.orthogonal M
 local notation "δ" => ∑ i, D i
 local notation "μ" =>
-  BilinForm.HasCyclePairings.degreeMoment (BoundaryCycle.hasCyclePairings_flip hGram)
+  BilinForm.HasCyclePairings.degreeMoment (LinearMap.BilinForm.hasCyclePairings_flip hGram)
     (LinearMap.BilinForm.pairing_sum_of_cycleGram hGram)
 local notation "S" => MonoidHom.ker (signedOrthogonalRestriction B D)
 local notation "T" => AddCommGroup.torsion (L ⧸ M)

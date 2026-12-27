@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 import QPainleve.Data.ZMod.Cyclic.Difference
-public import QPainleve.LinearAlgebra.BilinearForm.Cycle.Shortest
 public import QPainleve.LinearAlgebra.BilinearForm.Cycle.Moment
 public import QPainleve.LinearAlgebra.BilinearForm.Characteristic
 import TauCeti.Data.ZMod.Torsor

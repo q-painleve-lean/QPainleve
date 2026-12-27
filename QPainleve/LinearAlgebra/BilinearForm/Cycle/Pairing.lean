@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.Data.ZMod.Basic
 public import Mathlib.LinearAlgebra.BilinearForm.Hom
 
 import Mathlib.Tactic.Ring

@@ -9,7 +9,6 @@ import QPainleve.Data.ZMod.Cyclic.Difference
 public import Mathlib.Data.ZMod.Basic
 public import TauCeti.LinearAlgebra.Matrix.CyclicLaplacian
 
-import Mathlib.LinearAlgebra.Matrix.Block
 import TauCeti.LinearAlgebra.Matrix.BilinearForm.Rank
 import TauCeti.Data.ZMod.Torsor
 

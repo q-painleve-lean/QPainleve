@@ -48,9 +48,7 @@ open ZMod (eq_zero_index_of_add_one sum_sub_prev)
 
 namespace QPainleve.BoundaryCycle
 
-export LinearMap.BilinForm (hasCyclePairings_flip)
-
-open LinearMap.BilinForm (pairing_sum_of_cycleGram)
+open LinearMap.BilinForm (hasCyclePairings_flip pairing_sum_of_cycleGram)
 
 variable {n : ℕ} [NeZero n]
 

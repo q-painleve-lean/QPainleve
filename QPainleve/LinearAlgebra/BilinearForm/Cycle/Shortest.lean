@@ -26,17 +26,19 @@ open TauCeti Matrix Submodule
 
 namespace LinearMap.BilinForm
 
-variable {M : Type*} [AddCommGroup M] {B : LinearMap.BilinForm ℤ M}
+section
+variable {R : Type*} [CommRing R] [LinearOrder R] [IsStrictOrderedRing R]
+  {M : Type*} [AddCommGroup M] [Module R M] {B : LinearMap.BilinForm R M}
   {n : ℕ} [NeZero n] {D : ZMod n → M} (h : B.HasCyclePairings D)
   (hd : ∀ i, B (D i) (∑ j, D j) = 0)
 
 include h hd in
-/-- Within the boundary span the only isotropic classes are integral
+/-- Within the boundary span the only isotropic classes are scalar
 multiples of the total boundary. -/
 theorem HasCyclePairings.exists_smul_of_self_eq_zero {z : M}
-    (hz : z ∈ span ℤ (Set.range D)) (hz' : B z z = 0) :
-    ∃ c : ℤ, z = c • ∑ i, D i := by
-  obtain ⟨a, rfl⟩ := (mem_span_range_iff_exists_fun ℤ).mp hz
+    (hz : z ∈ span R (Set.range D)) (hz' : B z z = 0) :
+    ∃ c : R, z = c • ∑ i, D i := by
+  obtain ⟨a, rfl⟩ := (mem_span_range_iff_exists_fun R).mp hz
   rw [h.pairing_sum_sum hd, neg_eq_zero] at hz'
   rw [dotProduct_cyclicLaplacian_mulVec] at hz'
   have he (i : ZMod n) : a i = a (i + 1) :=
@@ -44,6 +46,12 @@ theorem HasCyclePairings.exists_smul_of_self_eq_zero {z : M}
       (fun j ↦ a j - a (j + 1))).mp hz' i (Finset.mem_univ _))
   have hc := ZMod.eq_zero_index_of_add_one a (fun i ↦ (he i).symm)
   exact ⟨a 0, by simp only [hc, Finset.smul_sum]⟩
+
+end
+
+variable {M : Type*} [AddCommGroup M] {B : LinearMap.BilinForm ℤ M}
+  {n : ℕ} [NeZero n] {D : ZMod n → M} (h : B.HasCyclePairings D)
+  (hd : ∀ i, B (D i) (∑ j, D j) = 0)
 
 include h hd in
 /-- An effective boundary contribution to a degree-one class of square

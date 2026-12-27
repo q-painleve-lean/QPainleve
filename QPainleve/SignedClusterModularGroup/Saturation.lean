@@ -30,7 +30,7 @@ public noncomputable section
 open LinearMap Submodule TauCeti.IntegralLattice
 open scoped TensorProduct
 
-open LinearMap.BilinForm (pairing_sum_of_cycleGram)
+open LinearMap.BilinForm (hasCyclePairings_flip pairing_sum_of_cycleGram)
 
 namespace QPainleve.BoundaryCycle
 
