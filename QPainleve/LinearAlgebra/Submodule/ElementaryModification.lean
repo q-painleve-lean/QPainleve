@@ -56,6 +56,13 @@ omit [Module R M] [IsScalarTower R S M] in
 private theorem blockProjection_apply (c : Basis (J ⊕ K) S M) (y : M) (j : J) :
     blockProjection ε c y j = ε (c.repr y (.inl j)) := by rfl
 
+omit [Module R M] [IsScalarTower R S M] in
+private theorem blockProjection_inl (c : Basis (J ⊕ K) S M) (j : J) :
+    blockProjection ε c (c (.inl j)) = Finsupp.single j 1 := by
+  change Finsupp.mapRange ε (map_zero ε)
+    (Finsupp.comapDomain Sum.inl (c.repr (c (.inl j))) Sum.inl_injective.injOn) = _
+  rw [Basis.repr_self, Finsupp.comapDomain_single, Finsupp.mapRange_single, map_one]
+
 include hx in
 /-- In a basis fitted to the quotient, the smaller lattice is obtained by multiplying
 the first block by the local equation and leaving the complementary block unchanged. -/
@@ -69,11 +76,14 @@ theorem span_eq_of_basis_lifting (hn : ∀ y, x • y ∈ N) (q : Basis J R (M �
       map_smul' := mkQ_smul_of_section ε N x (fun s ↦ (hx s).mpr) hn }
   have eq : q.repr.toLinearMap.comp g = blockProjection ε c := by
     apply LinearMap.ext_on_range c.span_eq
-    intro a
-    ext l
-    change q.repr (N.mkQ (c a)) l = ε (c.repr (c a) (.inl l))
-    cases a <;> simp only [hl, hr, Basis.repr_self, Finsupp.single_apply, Sum.inl.injEq,
-      reduceCtorEq, ↓reduceIte, map_zero, _root_.zero_apply, apply_ite ε, map_one]
+    rintro (j | i)
+    · change q.repr (N.mkQ (c (.inl j))) = _
+      rw [hl, Basis.repr_self, blockProjection_inl]
+    · change q.repr (N.mkQ (c (.inr i))) = _
+      rw [hr, map_zero]
+      ext l
+      rw [blockProjection_apply, Basis.repr_self, Finsupp.single_eq_of_ne (by simp), map_zero]
+      rfl
   have he (y : M) (j : J) : q.repr (N.mkQ y) j = ε (c.repr y (.inl j)) :=
     DFunLike.congr_fun (DFunLike.congr_fun eq y) j
   ext y
@@ -132,8 +142,9 @@ theorem quotient_of_diagonal :
     rw [show ⇑f = _ from LinearMap.coe_toLinearMapOfMapAlgebraMap _ ε.commutes]
     exact blockProjection_apply ε c y j
   have hs (j : J) : f (c (.inl j)) = Finsupp.basisSingleOne (R := R) (ι := J) j := by
-    ext i
-    simp [hf, Basis.repr_self, Finsupp.single_apply, apply_ite ε]
+    rw [Finsupp.coe_basisSingleOne, show ⇑f = _ from
+      LinearMap.coe_toLinearMapOfMapAlgebraMap _ ε.commutes]
+    exact blockProjection_inl ε c j
   have hsurj := f.surjective_of_span_range_eq_top
     (Finsupp.basisSingleOne (R := R) (ι := J)).span_eq fun j ↦ ⟨_, hs j⟩
   let g := N.mkQ.restrictScalars R
@@ -196,10 +207,10 @@ theorem elementary_iff_diagonal (ε : S →ₐ[R] R) (x : S)
     refine ⟨D.map g.symm, ?_, ?_⟩
     · intro j
       rw [Basis.map_apply, ← hl]
-      exact congrArg Subtype.val (g.apply_symm_apply _)
+      exact LinearEquiv.ofInjective_symm_apply (f := f) (h := hf) _
     · intro i
       rw [Basis.map_apply, ← hr]
-      exact congrArg Subtype.val (g.apply_symm_apply _)
+      exact LinearEquiv.ofInjective_symm_apply (f := f) (h := hf) _
   · rintro ⟨D, hl, hr⟩
     exact ⟨D.map g, fun j ↦ by rw [Basis.map_apply]; exact hl j,
       fun i ↦ by rw [Basis.map_apply]; exact hr i⟩
