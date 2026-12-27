@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.UnitEquations.Solutions
+import TauCeti.LinearAlgebra.LinearEquiv.Basic
 public import TauCeti.RingTheory.LocalProperties.Fiber.KernelBaseChange
 
 /-!
@@ -51,12 +52,9 @@ theorem bijective_tensorKer (hs : D.Separated) (S N : Type*) [CommRing S] [Algeb
   let f := (D.differential M).tensorKer S N
   have he (z : N ⊗[R] ker (D.differential M)) : p (f z).val = (t z).val := by
     rw [show t z = tensorEquiv hs (e z) from rfl, tensorEquiv_val]
-    have hsub : (D.solutions M).subtype ∘ₗ
-        (LinearEquiv.ofEq _ _ (D.ker_differential M)).toLinearMap =
-        (ker (D.differential M)).subtype := rfl
     change p (f z).val = piRightHom R R N _ (((D.solutions M).subtype.lTensor N ∘ₗ
       (LinearEquiv.ofEq _ _ (D.ker_differential M)).toLinearMap.lTensor N) z)
-    rw [← LinearMap.lTensor_comp, hsub]
+    rw [← LinearMap.lTensor_comp, Submodule.subtype_comp_ofEq]
     rw [show (f z).val = _ from LinearMap.tensorKer_coe S N (D.differential M) z]
     rfl
   let K := ker (TensorProduct.AlgebraTensorModule.lTensor S N (D.differential M))
