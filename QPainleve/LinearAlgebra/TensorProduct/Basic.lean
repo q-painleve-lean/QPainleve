@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import Mathlib.RingTheory.TensorProduct.Basic
 public import Mathlib.LinearAlgebra.TensorProduct.RightExactness
 
 /-!
@@ -24,5 +25,14 @@ theorem range_baseChange_toSpanSingleton {R M : Type*} [CommSemiring R] [AddComm
     range ((toSpanSingleton R M e).baseChange T) = Submodule.span T {(1 : T) ⊗ₜ[R] e} := by
   rw [range_baseChange, range_toSpanSingleton, Submodule.baseChange_span]
   simp
+
+/-- If evaluation sends a vector to one, its scalar multiples after base change
+evaluate to the corresponding elements of the scalar algebra. -/
+theorem baseChange_eval_smul {R M A S : Type*} [CommSemiring R] [AddCommMonoid M]
+    [Module R M] [Semiring A] [Algebra R A] [CommSemiring S] [Algebra R S]
+    {ev : M →ₗ[R] A} {e : M} (hev : ev e = 1) (t : S) :
+    ev.baseChange S (t • ((1 : S) ⊗ₜ[R] e)) = algebraMap S (S ⊗[R] A) t := by
+  rw [map_smul, baseChange_tmul, hev, ← Algebra.TensorProduct.one_def,
+    Algebra.algebraMap_eq_smul_one]
 
 end LinearMap

@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.RingTheory.Pure.Basic
+public import QPainleve.RingTheory.Pure.Basic
 
 /-!
 # Pure structure maps with noncommutative target

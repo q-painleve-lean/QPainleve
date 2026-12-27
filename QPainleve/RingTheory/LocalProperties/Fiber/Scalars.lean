@@ -7,6 +7,7 @@ module
 
 public import TauCeti.RingTheory.LocalProperties.Fiber.Homology
 public import QPainleve.RingTheory.Flat.FaithfullyFlat.Noncommutative
+import QPainleve.RingTheory.Pure.Basic
 import QPainleve.LinearAlgebra.TensorProduct.Basic
 import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 import TauCeti.LinearAlgebra.Submodule.Quotient
@@ -63,21 +64,6 @@ variable {A : Type*} [Ring A] [Algebra R A]
   {ev : M →ₗ[R] A} (hev : ev e = 1)
   {S : Type*} [CommRing S] [Algebra R S]
 
-omit [Module.Finite R M] in
-include hev in
-private theorem baseChange_eval_smul (t : S) :
-    ev.baseChange S (t • ((1 : S) ⊗ₜ[R] e)) = algebraMap S (S ⊗[R] A) t := by
-  rw [map_smul, baseChange_tmul, hev, ← Algebra.TensorProduct.one_def,
-    Algebra.algebraMap_eq_smul_one]
-
-omit [Module.Finite R M] in
-private theorem injective_tmul_of_pure_span (hp : (toSpanSingleton R M e).IsPure)
-    (T : Type*) [CommRing T] [Algebra R T] :
-    Function.Injective fun t : T ↦ t ⊗ₜ[R] e := by
-  have hi := (hp.baseChange T).injective.comp (TensorProduct.rid R T).symm.injective
-  simpa only [Function.comp_def, TensorProduct.rid_symm_apply, baseChange_tmul,
-    toSpanSingleton_apply, one_smul] using hi
-
 include he hd
 
 /-- If the distinguished solution generates a pure copy of the ground ring and
@@ -89,12 +75,12 @@ theorem baseChange_eq_zero_iff_existsUnique_smul_of_isPure
   rw [← mem_ker, ker_baseChange_eq_span_singleton_of_finrank_le_one he
     (fun I _ ↦ by
       intro hz
-      exact one_ne_zero (injective_tmul_of_pure_span hp I.ResidueField
+      exact one_ne_zero (hp.injective_tmul I.ResidueField
         (hz.trans (TensorProduct.zero_tmul I.ResidueField e).symm))) hd,
     Submodule.mem_span_singleton]
   constructor
   · rintro ⟨c, hc⟩
-    refine ⟨c, hc.symm, fun y hy ↦ injective_tmul_of_pure_span hp S ?_⟩
+    refine ⟨c, hc.symm, fun y hy ↦ hp.injective_tmul S ?_⟩
     simpa only [TensorProduct.smul_tmul', smul_eq_mul, mul_one] using hy.symm.trans hc.symm
   · rintro ⟨c, rfl, _⟩
     exact ⟨c, rfl⟩
