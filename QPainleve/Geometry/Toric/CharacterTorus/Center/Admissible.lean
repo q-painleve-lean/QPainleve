@@ -9,6 +9,7 @@ public import QPainleve.Geometry.Toric.CharacterTorus.Noncollision
 public import QPainleve.Geometry.Toric.CharacterTorus.RootPowers
 public import QPainleve.Geometry.Toric.CharacterTorus.TorusLocalization
 import QPainleve.Algebra.Ring.Units
+import QPainleve.Geometry.Toric.CharacterTorus.Basic
 
 /-!
 # Separation of the admissible center families
@@ -18,9 +19,7 @@ difference is arbitrary this separates translates of different centers. The norm
 period condition separates translates of a single center. Both arguments yield
 unit differences over arbitrary rings and so give separation in every fiber.
 
-This is the distinct-center step of ToricQConnection §§1.1 and 1.3. We also identify
-the nonzero isotropic marking hypothesis that ensures the localized center ring
-is a normal domain over every normal domain.
+This is the distinct-center step of ToricQConnection §§1.1 and 1.3.
 -/
 
 public noncomputable section
@@ -70,13 +69,12 @@ theorem isUnit_sub_translates (h : Admissible d roots (periodMap v t))
     (hr.isUnit_div_sub_zpow (Ne.symm hij) hv.symm (n - m))
 
 /-- Inverting the coordinate on an opposite ray also separates all translates. -/
-theorem isUnit_sub_translates_inv (h : Admissible d roots (periodMap v t))
+theorem AvoidsRootPowers.isUnit_sub_translates_inv {z : Rˣ} (h : AvoidsRootPowers b v t z)
     {i j : ι} (hij : i ≠ j) (hv : v i = -v j) (m n : ℤ) :
-    IsUnit ((↑(t i * q ^ m) : R) - ↑((t j)⁻¹ * q ^ n)) := by
-  have hr := ((admissible_periodMap_iff b v d t).mp h).2
+    IsUnit ((↑(t i * z ^ m) : R) - ↑((t j)⁻¹ * z ^ n)) := by
   apply Units.isUnit_mul_zpow_sub_mul_zpow
   rw [div_inv_eq_mul]
-  exact hr.isUnit_mul_sub_zpow hij hv (n - m)
+  exact h.isUnit_mul_sub_zpow hij hv (n - m)
 
 section Families
 
@@ -94,39 +92,24 @@ theorem range_translatedCenters_subset_distinctCentersOpen
     let pt := (pointsEquiv B (J → ℤ)).symm (freeAbelianPiCharEquiv.symm t)
     Set.range pt.val ⊆ distinctCentersOpen B (fun j ↦ v (a j).1) := by
   intro t pt
-  rw [Set.range_subset_iff]
-  intro y
-  rw [SetLike.mem_coe, mem_distinctCentersOpen_iff]
-  intro i j hij hs
-  have hh : IsUnit ((t i : B) - t j) := isUnit_sub_translates hc hs
-    (ha.ne hij)
   dsimp only [pt]
-  rw [pointsEquiv_symm_apply_val]
-  let f := (DiagonalizableGroup.point (R := B) (freeAbelianPiCharEquiv.symm t)).comp
-    (AddMonoidAlgebra.toMultiplicativeAlgEquiv B B (J → ℤ)).toAlgHom
-  have hs' (j : J) : f (AddMonoidAlgebra.single (Pi.single j 1) 1) = t j := by
-    simp [f, DiagonalizableGroup.point_single, ← freeAbelianPiCharEquiv_apply]
-  change f (AddMonoidAlgebra.single (Pi.single i 1) 1 -
-    AddMonoidAlgebra.single (Pi.single j 1) 1) ∉ y.asIdeal
-  rw [map_sub, hs', hs']
-  exact fun hmem ↦ y.isPrime.ne_top (Ideal.eq_top_of_isUnit_mem _ hmem hh)
+  rw [pointsEquiv_symm_apply_val, ← algHomCharEquiv_symm_apply B]
+  apply range_map_subset_distinctCentersOpen_of_isUnit_sub
+  intro i j hij hs
+  have hh : IsUnit ((t i : B) - t j) := isUnit_sub_translates hc hs (ha.ne hij)
+  rw [map_sub]
+  change IsUnit ((algHomCharEquiv B (J → ℤ)).symm (freeAbelianPiCharEquiv.symm t)
+      (AddMonoidAlgebra.single (Pi.single i 1) 1) -
+    (algHomCharEquiv B (J → ℤ)).symm (freeAbelianPiCharEquiv.symm t)
+      (AddMonoidAlgebra.single (Pi.single j 1) 1))
+  simpa only [algHomCharEquiv_symm_single, ← freeAbelianPiCharEquiv_apply,
+    MulEquiv.apply_symm_apply] using hh
 
 end Families
 
 section Universal
 
-variable (b v d) (k : Type u) [CommRing k]
-
-/-- Every nonzero isotropic marking gives a normal domain of admissible centers. -/
-theorem centerRing_normal_of_relationNorm (hd : d ≠ 0) (hD : relationNorm b v d = 0)
-    [IsDomain k] [IsIntegrallyClosed k] :
-    IsDomain (CenterRing k v d roots) ∧ IsIntegrallyClosed (CenterRing k v d roots) := by
-  apply centerRing_normal
-  apply zero_notMem_excluded hd (relationNorm b v) hD
-  intro x hx
-  exact (show relationNorm b v x = 2 from hx).trans_ne (by decide)
-
-variable [DecidableEq ι]
+variable (b v d) (k : Type u) [CommRing k] [DecidableEq ι]
 
 local notation "C" => CenterRing k v d roots
 
@@ -134,18 +117,13 @@ local notation "C" => CenterRing k v d roots
 theorem range_centerRing_subset_distinctCentersOpen :
     Set.range (Spec.algebraMap (AddMonoidAlgebra k (ι → ℤ)) C) ⊆ distinctCentersOpen k v := by
   let p := centerPointsEquiv k v d roots (AlgHom.id k C)
-  rw [Set.range_subset_iff]
-  intro y
-  rw [SetLike.mem_coe, mem_distinctCentersOpen_iff]
+  apply range_map_subset_distinctCentersOpen_of_isUnit_sub k v
+    (algebraMap (AddMonoidAlgebra k (ι → ℤ)) C)
   intro i j hij hs
   have hh : IsUnit ((p.val i : C) - p.val j) := by
     simpa using isUnit_sub_translates p.property hs
       (show (i, (0 : ℤ)) ≠ (j, 0) from fun he ↦ hij (congrArg Prod.fst he))
-  have hs' (j : ι) : (p.val j : C) =
-      algebraMap (AddMonoidAlgebra k (ι → ℤ)) C (AddMonoidAlgebra.single (Pi.single j 1) 1) := by
-    simp [p]
-  rw [hs', hs', ← map_sub] at hh
-  exact fun hmem ↦ y.isPrime.ne_top (Ideal.eq_top_of_isUnit_mem _ hmem hh)
+  simpa [p] using hh
 
 end Universal
 
