@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import Mathlib.Algebra.Module.Submodule.EqLocus
 public import Mathlib.LinearAlgebra.Prod
 public import Mathlib.LinearAlgebra.Span.Basic
 
@@ -33,14 +34,14 @@ theorem graph_eq_span_one (f : R →ₗ[R] M) : f.graph = R ∙ ((1 : R), f 1) :
   rw [graph_eq_span_one]
   simp
 
-variable {N : Type*} [AddCommGroup N] [Module R N]
+variable {N : Type*} [AddCommMonoid N] [Module R N]
 
-/-- The intersection is the graph restricted to the kernel of the difference. -/
+/-- The intersection is the graph restricted to the equalizer. -/
 theorem graph_inf_graph (f g : M →ₗ[R] N) :
-    f.graph ⊓ g.graph = (ker (f - g)).map (LinearMap.id.prod f) := by
+    f.graph ⊓ g.graph = (eqLocus f g).map (LinearMap.id.prod f) := by
   ext ⟨x, y⟩
-  simp only [Submodule.mem_inf, mem_graph_iff, Submodule.mem_map, mem_ker, LinearMap.sub_apply,
-    sub_eq_zero, LinearMap.prod_apply]
+  simp only [Submodule.mem_inf, mem_graph_iff, Submodule.mem_map, mem_eqLocus,
+    LinearMap.prod_apply]
   exact ⟨fun h ↦ ⟨x, h.1.symm.trans h.2, Prod.ext rfl h.1.symm⟩, by
     rintro ⟨z, hz, he⟩
     obtain ⟨rfl, rfl⟩ := Prod.mk.inj he

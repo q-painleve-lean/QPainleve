@@ -36,7 +36,7 @@ theorem inf_line_add_eps (t : R[ε]) :
       R[ε] ∙ ((ε : R[ε]), ε * t) := by
   have hk := (TauCeti.dualNumber_mul_eps_exact (R := R)).linearMap_ker_eq.trans
     (LinearMap.range_toSpanSingleton _)
-  rw [← graph_toSpanSingleton, ← graph_toSpanSingleton, graph_inf_graph,
+  rw [← graph_toSpanSingleton, ← graph_toSpanSingleton, graph_inf_graph, eqLocus_eq_ker_sub,
     toSpanSingleton_add, add_sub_cancel_left, hk,
     Submodule.map_span, Set.image_singleton]
   simp

@@ -55,6 +55,7 @@ theorem iff_baseChange_inf_graph :
     Flat R A ↔ ∀ (n : ℕ) (f : (Fin n → R) →ₗ[R] R),
       (f.graph ⊓ (0 : (Fin n → R) →ₗ[R] R).graph).baseChange A =
         f.graph.baseChange A ⊓ (0 : (Fin n → R) →ₗ[R] R).graph.baseChange A := by
-  simp only [baseChange_inf_graph_iff, sub_zero, iff_baseChange_ker_row]
+  simp only [baseChange_inf_graph_iff, eqLocus_eq_ker_sub, ← baseChange_sub, sub_zero,
+    iff_baseChange_ker_row]
 
 end Module.Flat

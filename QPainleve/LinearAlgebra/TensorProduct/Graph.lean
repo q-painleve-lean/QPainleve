@@ -18,7 +18,7 @@ import TauCeti.LinearAlgebra.TensorProduct.Prod
 
 Two graphs in a product have a common complement, so both inclusions
 remain injective under every scalar extension. Their intersection changes
-by the same obstruction as the kernel of the difference of the two maps.
+by the same obstruction as the equalizer of the two maps.
 -/
 
 public section
@@ -78,25 +78,25 @@ end
 
 namespace LinearMap
 
-variable {R M N : Type*} (A : Type*) [CommRing R] [Ring A] [Algebra R A]
-  [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
+variable {R M N : Type*} (A : Type*) [CommSemiring R] [Semiring A] [Algebra R A]
+  [AddCommMonoid M] [Module R M] [AddCommMonoid N] [Module R N]
 
-/-- Recomputing the intersection after extension uses the kernel over the
-new ring, even if the scalar extension fails to preserve the old kernel. -/
+/-- Recomputing the intersection after extension uses the equalizer over the
+new semiring, even if the scalar extension fails to preserve the old equalizer. -/
 theorem baseChange_graph_inf_baseChange_graph (f g : M →ₗ[R] N) :
     f.graph.baseChange A ⊓ g.graph.baseChange A =
-      (ker ((f - g).baseChange A)).map ((LinearMap.id.prod f).baseChange A) := by
+      (eqLocus (f.baseChange A) (g.baseChange A)).map ((LinearMap.id.prod f).baseChange A) := by
   let e := TensorProduct.prodRight R A A M N
   apply Submodule.map_injective_of_injective e.injective
   rw [Submodule.map_inf _ e.injective, map_prodRight_baseChange_graph,
     map_prodRight_baseChange_graph, graph_inf_graph, ← Submodule.map_comp,
-    prodRight_comp_baseChange_graphMap, baseChange_sub]
+    prodRight_comp_baseChange_graphMap]
 
 /-- Scalar extension commutes with the intersection of two graphs exactly
-when it preserves the kernel of their difference as a submodule. -/
+when it preserves the equalizer as a submodule. -/
 theorem baseChange_inf_graph_iff (f g : M →ₗ[R] N) :
     (f.graph ⊓ g.graph).baseChange A = f.graph.baseChange A ⊓ g.graph.baseChange A ↔
-      (ker (f - g)).baseChange A = ker ((f - g).baseChange A) := by
+      (eqLocus f g).baseChange A = eqLocus (f.baseChange A) (g.baseChange A) := by
   rw [baseChange_graph_inf_baseChange_graph, graph_inf_graph, Submodule.baseChange_map]
   apply (Submodule.map_injective_of_injective _).eq_iff
   exact (baseChange_leftInverse (LinearMap.fst_comp_prod LinearMap.id f)).injective
