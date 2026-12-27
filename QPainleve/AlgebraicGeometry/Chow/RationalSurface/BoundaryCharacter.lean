@@ -63,8 +63,7 @@ theorem exists_root_avoiding_boundary_character (hprim : IsPrimitive δ) :
   let : Module.Finite ℤ (Additive (LineBundleClass X)) := X.finite_picard_of_isRationalOver k
   let d : K := ⟨δ, (hD.effectiveCartierClass_mem_boundaryOrthogonal_iff_of_isNef hnef).2
     (by simpa only [Chow.intersectionBilinForm_apply, toMul_ofMul] using hsq)⟩
-  have hs : (B).IsSymm :=
-    ⟨fun x y ↦ by simp only [Chow.intersectionBilinForm_apply, Chow.classIntersectionNumber_comm]⟩
+  have hs := Chow.isSymm_intersectionBilinForm k X
   let : IsNoetherian X := isNoetherian_of_finiteType s
   let := (s).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
   let U : X.Opens := D.support.compl
