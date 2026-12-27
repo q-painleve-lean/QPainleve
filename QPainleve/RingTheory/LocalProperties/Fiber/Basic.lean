@@ -7,6 +7,7 @@ module
 
 public import Mathlib.RingTheory.LocalRing.Module
 import Mathlib.LinearAlgebra.TensorProduct.RightExactness
+import TauCeti.LinearAlgebra.TensorProduct.Quotient
 
 /-!
 # Surjectivity from fibers at maximal ideals
@@ -18,9 +19,17 @@ in `TauCeti.RingTheory.LocalProperties.Fiber`.
 
 public section
 
-open scoped TensorProduct
-
 namespace LinearMap
+
+/-- A fiber fails to be surjective precisely on the support of the cokernel. -/
+theorem notMem_support_cokernel_iff_surjective_baseChange {R M N : Type*} [CommRing R]
+    [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N] [Module.Finite R N]
+    (f : M →ₗ[R] N) (p : PrimeSpectrum R) :
+    p ∉ Module.support R (N ⧸ range f) ↔
+      Function.Surjective (f.baseChange p.asIdeal.ResidueField) := by
+  rw [Module.mem_support_iff_nontrivial_residueField_tensorProduct,
+    not_nontrivial_iff_subsingleton, ← Submodule.baseChange_eq_top_iff_subsingleton,
+    ← LinearMap.range_baseChange, LinearMap.range_eq_top]
 
 /-- A linear map into a finite module is surjective if it is surjective after
 tensoring with the residue field of each maximal ideal. -/
@@ -33,14 +42,8 @@ theorem surjective_of_lTensor_residueField_maximal {R M N : Type*} [CommRing R]
     ← Module.support_eq_empty_iff (R := R)]
   refine Set.eq_empty_iff_forall_notMem.mpr fun p hp ↦ ?_
   obtain ⟨m, hm, hpm⟩ := p.asIdeal.exists_le_maximal p.isPrime.ne_top
-  let := hm
-  have hmem := Module.mem_support_mono (M := N ⧸ range f) (q := ⟨m, hm.isPrime⟩) hpm hp
-  rw [Module.mem_support_iff_nontrivial_residueField_tensorProduct] at hmem
-  have hzero (z : m.ResidueField ⊗[R] (N ⧸ range f)) : z = 0 := by
-    obtain ⟨y, rfl⟩ := lTensor_surjective m.ResidueField (range f).mkQ_surjective z
-    obtain ⟨x, rfl⟩ := h m y
-    rw [← comp_apply, ← lTensor_comp, range_mkQ_comp, lTensor_zero, LinearMap.zero_apply]
-  obtain ⟨x, y, hxy⟩ := hmem.exists_pair_ne
-  exact hxy ((hzero x).trans (hzero y).symm)
+  let q : PrimeSpectrum R := ⟨m, hm.isPrime⟩
+  apply (f.notMem_support_cokernel_iff_surjective_baseChange q).mpr (h m)
+  exact Module.mem_support_mono (M := N ⧸ range f) (q := q) hpm hp
 
 end LinearMap
