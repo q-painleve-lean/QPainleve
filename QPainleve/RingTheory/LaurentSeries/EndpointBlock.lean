@@ -1,0 +1,159 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import TauCeti.RingTheory.LaurentSeries.DifferenceEquation.CyclicBlock
+public import TauCeti.RingTheory.LaurentSeries.Rescale
+import TauCeti.Algebra.BigOperators.ZPow
+import TauCeti.Algebra.Group.Action.CyclicShift
+import TauCeti.LinearAlgebra.Matrix.Determinant.CyclicShift
+import TauCeti.Data.ZMod.Basic
+import Mathlib.Algebra.Order.Floor.BigOperators
+import TauCeti.Data.ZMod.FinEquiv
+import TauCeti.RingTheory.HahnSeries.Addition
+import Mathlib.Tactic.LinearCombination
+
+/-!
+# Local endpoint blocks of toric q-connections
+
+Use the residue basis of the punctured lattice with relation `u^m = τ^n z`. The
+matrix below is the linear factor of Frobenius, i.e. the **inverse** connection
+matrix. All coefficients are taken over an arbitrary commutative ring.
+-/
+
+public noncomputable section
+
+open HahnSeries TauCeti.LaurentSeries
+open scoped LaurentSeries
+
+namespace QPainleve.EndpointBlock
+
+variable {R : Type*} [CommSemiring R] {m : ℕ} [NeZero m]
+
+/-- The arrow out of residue `i` carries a constant from `τ^ℓ` and from each wrap
+around the relation `u^m = τ^n z`. -/
+def weight (τ : Rˣ) (a ℓ n : ℤ) (i : ZMod m) : Rˣ :=
+  τ ^ (ℓ + n * ((a + i.val) / m))
+
+/-- The coordinates of `u^s` in the residue basis, for any signed exponent. -/
+def monomial (m : ℕ) (τ : Rˣ) (n s : ℤ) : ZMod m → R⸨X⸩ :=
+  Pi.single (s : ZMod m) (single (s / m) (↑(τ ^ (n * (s / m))) : R))
+
+/-- The endpoint Frobenius, viewed as an automorphism over the constant ring. -/
+def frobenius (m : ℕ) (p τ : Rˣ) (a ℓ n : ℤ) :
+    (ZMod m → R⸨X⸩) ≃ₗ[R] (ZMod m → R⸨X⸩) :=
+  (Equiv.addRight (a : ZMod m)).monomialRescaleEquiv
+    (fun i ↦ (a + i.val) / m) (weight τ a ℓ n) (fun _ ↦ p)
+
+variable (p τ : Rˣ) (a ℓ n : ℤ)
+
+/-- The linear factor after rescaling is the cyclic monomial matrix. -/
+theorem frobenius_eq_mulVec (x : ZMod m → R⸨X⸩) :
+    frobenius m p τ a ℓ n x =
+      (cyclicMonomialMatrix a (weight τ a ℓ n)).mulVec (rescale p ∘ x) := by
+  funext j
+  obtain ⟨i, rfl⟩ := (Equiv.addRight (a : ZMod m)).surjective j
+  rw [frobenius, Equiv.monomialRescaleEquiv_apply_apply]
+  simp [Matrix.mulVec, dotProduct, cyclicMonomialMatrix_apply]
+
+omit [NeZero m] in
+/-- Semilinearity over the punctured disc. -/
+theorem frobenius_smul (t : R⸨X⸩) (x : ZMod m → R⸨X⸩) :
+    frobenius m p τ a ℓ n (t • x) = rescale p t • frobenius m p τ a ℓ n x := by
+  ext i : 1
+  simp [frobenius, Equiv.monomialRescaleEquiv_apply, mul_left_comm]
+
+/-- At the residue representatives the monomials are exactly the standard basis vectors. -/
+theorem monomial_val (i : ZMod m) :
+    monomial m τ n i.val = Pi.single i 1 := by
+  have hi : (i.val : ℤ) / m = 0 :=
+    Int.ediv_eq_zero_of_lt (by omega) (by exact_mod_cast i.val_lt)
+  rw [monomial, hi, mul_zero, zpow_zero, Units.val_one, single_zero_one,
+    Int.cast_natCast, ZMod.natCast_zmod_val]
+
+/-- One step on all powers of `u`, including negative powers. -/
+theorem frobenius_monomial (m : ℕ) [NeZero m] (s : ℤ) :
+    frobenius m p τ a ℓ n (monomial m τ n s) =
+      (↑(p ^ (s / m)) * (↑(τ ^ ℓ) : R)) • monomial m τ n (s + a) := by
+  have hd : (s + a) / (m : ℤ) = s / m + (a + (s : ZMod m).val) / m := by
+    rw [ZMod.val_intCast, add_comm (s / _),
+      ← Int.add_mul_ediv_left _ _ (Int.natCast_ne_zero.mpr (NeZero.ne m))]
+    congr 1
+    linear_combination -(Int.emod_add_mul_ediv s (m : ℤ))
+  funext j
+  obtain ⟨i, rfl⟩ := (Equiv.addRight (a : ZMod m)).surjective j
+  rw [frobenius, Equiv.monomialRescaleEquiv_apply_apply]
+  by_cases hi : i = (s : ZMod m)
+  · subst i
+    simp only [monomial, Pi.single_eq_same, rescale_single, single_mul_single, Pi.smul_apply,
+      Equiv.coe_addRight, Int.cast_add, hd, weight, ← TauCeti.hahnSeries_single_smul,
+      smul_eq_mul, mul_add, zpow_add, Units.val_mul]
+    rw [add_comm ((a + _) / _)]
+    congr 1
+    simp only [mul_assoc, mul_comm, mul_left_comm]
+  · simp [monomial, hi]
+
+/-- Multiplication by a whole number of turns in the ramified parameter. -/
+theorem monomial_add_mul (m : ℕ) [NeZero m] (s k : ℤ) :
+    monomial m τ n (s + m * k) =
+      (↑(τ ^ (n * k)) : R) • (unitX ^ k : R⸨X⸩ˣ) • monomial m τ n s := by
+  funext i
+  simp only [monomial, Int.add_mul_ediv_left _ _ (Int.natCast_ne_zero.mpr (NeZero.ne m)),
+    Int.cast_add, Int.cast_mul, Int.cast_natCast, ZMod.natCast_self, zero_mul, add_zero,
+    Pi.smul_apply, Units.smul_def, val_unitX_zpow, smul_eq_mul, Pi.single_apply]
+  split
+  · rw [single_mul_single, one_mul, ← TauCeti.hahnSeries_single_smul, smul_eq_mul,
+      mul_add, zpow_add, Units.val_mul, add_comm k, mul_comm]
+  · simp
+
+omit [NeZero m] in
+private theorem unit_step (h : (m : ℤ) * ℓ + a * n = 1) : IsUnit (a : ZMod m) := by
+  have ha : (a : ZMod m) * n = 1 := by
+    simpa using congrArg (Int.cast : ℤ → ZMod m) h
+  exact ⟨⟨a, n, ha, (mul_comm _ _).trans ha⟩, rfl⟩
+
+/-- After removing `z^a`, the full turn has eigenvalue `τ p^(s+(a−1)(m−1)/2)` on `u^s`. -/
+theorem iterate_frobenius_monomial (h : (m : ℤ) * ℓ + a * n = 1) (s : ℤ) :
+    (unitX ^ (-a) : R⸨X⸩ˣ) • (frobenius m p τ a ℓ n)^[m] (monomial m τ n s) =
+      (↑(p ^ (s + (a - 1) * (m - 1 : ℤ) / 2)) * (τ : R)) • monomial m τ n s := by
+  rw [(unit_step a ℓ n h).iterate_eq_of_shift_ediv p (fun _ ↦ (↑(τ ^ ℓ) : R))
+    (frobenius m p τ a ℓ n) (monomial m τ n) (frobenius_monomial p τ a ℓ n m) s,
+    monomial_add_mul, Finset.prod_const, Finset.card_univ, ZMod.card, smul_comm,
+    smul_comm (unitX ^ (-a) : R⸨X⸩ˣ), ← mul_smul, zpow_neg, inv_smul_smul,
+    mul_assoc, ← Units.val_pow_eq_pow_val, ← Units.val_mul, ← zpow_natCast,
+    ← zpow_mul, ← zpow_add, mul_comm ℓ, mul_comm n a, h, zpow_one]
+
+/-- The product of arrow constants recovers the endpoint label by Bézout. -/
+theorem prod_weight (h : (m : ℤ) * ℓ + a * n = 1) :
+    ∏ i : ZMod m, weight τ a ℓ n i = τ := by
+  simp only [weight, Finset.prod_zpow_eq_zpow_sum, Finset.sum_add_distrib, Finset.sum_const,
+    Finset.card_univ, ZMod.card, nsmul_eq_mul, ← Finset.mul_sum]
+  rw [ZMod.sum_val_eq_sum_range (fun i ↦ (a + i) / (m : ℤ)),
+    Int.sum_range_add_ediv a (NeZero.pos m), mul_comm n a, h, zpow_one]
+
+/-- The determinant of the inverse connection matrix, with the cyclic sign retained
+in all characteristics. -/
+theorem det_cyclicMonomialMatrix_weight {S : Type*} [CommRing S] (t : Sˣ)
+    (h : (m : ℤ) * ℓ + a * n = 1) :
+    (cyclicMonomialMatrix a (weight t a ℓ n : ZMod m → Sˣ)).det =
+      (-1) ^ (m - 1) * single a (t : S) := by
+  have he : cyclicMonomialMatrix a (weight t a ℓ n : ZMod m → Sˣ) =
+      (Matrix.diagonal (fun i : ZMod m ↦
+        (C (weight t a ℓ n i : S) : S⸨X⸩) *
+          (↑(unitX ^ ((a + i.val) / m) : S⸨X⸩ˣ) : S⸨X⸩))).submatrix
+          (Equiv.addRight (a : ZMod m)).symm id := by
+    ext i j : 2
+    obtain ⟨k, rfl⟩ := (Equiv.addRight (a : ZMod m)).surjective i
+    rw [Matrix.submatrix_apply, Equiv.symm_apply_apply, cyclicMonomialMatrix_apply]
+    by_cases hk : k = j
+    · subst k
+      simp [C_apply, val_unitX_zpow, single_mul_single]
+    · simp [hk]
+  rw [he, Matrix.det_submatrix_diagonal_addRight, ZMod.sign_addRight_of_isUnit (unit_step a ℓ n h),
+    ← map_prod, ← Units.coe_prod, prod_weight t a ℓ n h, mul_assoc]
+  simp [C_apply, val_unitX_zpow, single_mul_single]
+
+end QPainleve.EndpointBlock
