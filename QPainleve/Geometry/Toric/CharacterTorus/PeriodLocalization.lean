@@ -114,6 +114,46 @@ theorem admissible_iff {F : Type*} [DivisionRing F] (a : Multiplicative K →* F
     not_exists, not_and]
   simp only [ne_comm]
 
+variable (d roots a)
+
+/-- The multiplicative system for the infinite family of period conditions. -/
+def denominators : Submonoid R :=
+  Submonoid.closure (binomial a '' excluded d roots)
+
+theorem denominators_def : denominators d roots a =
+    Submonoid.closure (binomial a '' excluded d roots) := (rfl)
+
+/-- Each excluded binomial belongs to the multiplicative system. -/
+theorem binomial_mem_denominators {x : K} (hx : x ∈ excluded d roots) :
+    binomial a x ∈ denominators d roots a :=
+  Submonoid.subset_closure ⟨x, hx, rfl⟩
+
+variable {d roots a}
+
+/-- The localization only inverts nonzero elements for an injective family with no
+zero exponent among the exclusions. -/
+theorem denominators_le_nonZeroDivisors [IsDomain R]
+    (ha : Function.Injective a) (h : 0 ∉ excluded d roots) :
+    denominators d roots a ≤ nonZeroDivisors R := by
+  apply Submonoid.closure_le.mpr
+  rintro _ ⟨x, hx, rfl⟩
+  rw [SetLike.mem_coe, mem_nonZeroDivisors_iff_ne_zero, binomial_ne_zero_iff, ← map_one a]
+  exact fun he ↦ h ((ofAdd.injective (ha he) : x = 0) ▸ hx)
+
+/-- Inverting all period binomials amounts to admissibility after specialization. -/
+theorem admissible_iff_isUnit (f : R →+* A) :
+    Admissible d roots ((Units.map (f : R →* A)).comp a) ↔
+      ∀ y : denominators d roots a, IsUnit (f y) := by
+  simp only [Admissible, binomial_map]
+  constructor
+  · intro h y
+    have hl : denominators d roots a ≤ (IsUnit.submonoid A).comap f.toMonoidHom := by
+      apply Submonoid.closure_le.mpr
+      rintro _ ⟨x, hx, rfl⟩
+      exact h x hx
+    exact hl y.property
+  · exact fun h _ hx ↦ h ⟨_, binomial_mem_denominators d roots a hx⟩
+
 end Conditions
 
 variable {R : Type u} [CommRing R] {A : Type*} [CommRing A] {d roots} {a : Multiplicative K →* Rˣ}
@@ -135,32 +175,10 @@ theorem admissible_iff_geometric :
 
 variable (d roots a)
 
-/-- The multiplicative system for the infinite family of period conditions. -/
-def denominators : Submonoid R :=
-  Submonoid.closure (binomial a '' excluded d roots)
-
-theorem denominators_def : denominators d roots a =
-    Submonoid.closure (binomial a '' excluded d roots) := (rfl)
-
-/-- Each excluded binomial belongs to the multiplicative system. -/
-theorem binomial_mem_denominators {x : K} (hx : x ∈ excluded d roots) :
-    binomial a x ∈ denominators d roots a :=
-  Submonoid.subset_closure ⟨x, hx, rfl⟩
-
 /-- The localized coordinate algebra. -/
 abbrev Coord := Localization (denominators d roots a)
 
 variable {d roots a}
-
-/-- The localization only inverts nonzero elements for an injective family with no
-zero exponent among the exclusions. -/
-theorem denominators_le_nonZeroDivisors [IsDomain R]
-    (ha : Function.Injective a) (h : 0 ∉ excluded d roots) :
-    denominators d roots a ≤ nonZeroDivisors R := by
-  apply Submonoid.closure_le.mpr
-  rintro _ ⟨x, hx, rfl⟩
-  rw [SetLike.mem_coe, mem_nonZeroDivisors_iff_ne_zero, binomial_ne_zero_iff, ← map_one a]
-  exact fun he ↦ h ((ofAdd.injective (ha he) : x = 0) ▸ hx)
 
 /-- Injective period families with no zero exponent preserve normal domains. -/
 theorem coord_normal [IsDomain R] [IsIntegrallyClosed R]
@@ -168,20 +186,6 @@ theorem coord_normal [IsDomain R] [IsIntegrallyClosed R]
     IsDomain (Coord d roots a) ∧ IsIntegrallyClosed (Coord d roots a) :=
   have hs := denominators_le_nonZeroDivisors ha h
   ⟨IsLocalization.isDomain_localization hs, isIntegrallyClosed_of_isLocalization _ _ hs⟩
-
-/-- Inverting all period binomials amounts to admissibility after specialization. -/
-theorem admissible_iff_isUnit (f : R →+* A) :
-    Admissible d roots ((Units.map (f : R →* A)).comp a) ↔
-      ∀ y : denominators d roots a, IsUnit (f y) := by
-  simp only [Admissible, binomial_map]
-  constructor
-  · intro h y
-    have hl : denominators d roots a ≤ (IsUnit.submonoid A).comap f.toMonoidHom := by
-      apply Submonoid.closure_le.mpr
-      rintro _ ⟨x, hx, rfl⟩
-      exact h x hx
-    exact hl y.property
-  · exact fun h _ hx ↦ h ⟨_, binomial_mem_denominators d roots a hx⟩
 
 /-- The tautological period on the localization satisfies the unit conditions. -/
 theorem admissible_algebraMap :
