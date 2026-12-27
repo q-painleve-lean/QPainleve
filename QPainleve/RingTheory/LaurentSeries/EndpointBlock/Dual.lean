@@ -131,15 +131,10 @@ theorem dualPairing_mem_lattice_iff (y : ZMod m → R⸨X⸩) (s : ℤ) (e : ZMo
   constructor
   · intro h i
     let u := τ ^ (k * (i.val : ℤ))
-    have hx (l : ZMod m) : (Pi.single i (single (e i) (↑u⁻¹ : R)) : ZMod m → R⸨X⸩) l ∈
-        lattice R R (e l) := by
-      by_cases hl : l = i
-      · subst l
-        rw [Pi.single_eq_same]
-        exact single_mem_lattice le_rfl _
-      · rw [Pi.single_eq_of_ne hl]
-        exact Submodule.zero_mem _
-    have ht := h _ hx
+    have hx : (Pi.single i (single (e i) (↑u⁻¹ : R)) : ZMod m → R⸨X⸩) ∈
+        Submodule.pi Set.univ (fun l ↦ lattice R R (e l)) :=
+      Submodule.le_comap_single_pi _ (single_mem_lattice le_rfl _)
+    have ht := h _ fun l ↦ hx l trivial
     simp only [dualPairing_apply, Pi.single_apply, mul_ite, ite_mul, mul_zero, zero_mul,
       Finset.sum_ite_eq', Finset.mem_univ, ite_true] at ht
     rw [C_apply, single_mul_single, zero_add, show (↑(τ ^ (k * i.val)) : R) * ↑u⁻¹ = 1 from
