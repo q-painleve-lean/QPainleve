@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.RingTheory.HahnSeries.Addition
+import TauCeti.RingTheory.HahnSeries.Map
 
 /-! # Cancellative scalar actions preserve the order of Hahn series -/
 
@@ -17,14 +18,8 @@ namespace HahnSeries
 preserves the initial exponent, including the value at zero. -/
 @[simp] theorem orderTop_smul {Γ R V : Type*} [PartialOrder Γ] [Zero V]
     [SMulZeroClass R V] [IsLeftCancelSMul R V] (r : R) (z : HahnSeries Γ V) :
-    (r • z).orderTop = z.orderTop := by
-  classical
-  have hr (x : V) : r • x = 0 ↔ x = 0 :=
-    ⟨fun h ↦ IsLeftCancelSMul.left_cancel r x 0 (h.trans (smul_zero r).symm),
-      fun h ↦ h.symm ▸ smul_zero r⟩
-  have hs : (r • z).support = z.support := by
-    ext i
-    simp only [mem_support, coeff_smul, ne_eq, hr]
-  simp only [orderTop, ← support_eq_empty_iff, hs]
+    (r • z).orderTop = z.orderTop :=
+  orderTop_map_of_injective z (g := SMulZeroClass.toZeroHom V r)
+    (fun x y h ↦ IsLeftCancelSMul.left_cancel r x y h)
 
 end HahnSeries
