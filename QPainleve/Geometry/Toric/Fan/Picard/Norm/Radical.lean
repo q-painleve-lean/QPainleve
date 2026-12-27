@@ -5,9 +5,11 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 public import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Basic
 public import QPainleve.Geometry.Toric.Fan.Picard.Orthogonal
 public import QPainleve.Geometry.Toric.Fan.Picard.Norm.Relation
+public import QPainleve.Geometry.Toric.Fan.Rationality
 public import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 
 import QPainleve.LinearAlgebra.BilinearForm.Radical
@@ -89,12 +91,20 @@ theorem chargeKernelIntersectionForm_eq_neg_relationNorm [IsIntegral X]
   let := isPerfPair_internal_markedForm F hΦ rankTwo s m hm hprim c J hJ hT e he
   exact boundaryOrthogonalEquivChargeKernel_symm_norm F b hΦ hc u hu s y
 
-variable [rational : Scheme.IsRationalOver (X ↘ Spec (.of F))]
+variable [IsIntegral X]
+
+local notation "fZ" => ((Φ.finiteFanScheme F) ↘ Spec (CommRingCat.of F))
+local notation "smoothZ" =>
+  cast (congrArg (fun d ↦ SmoothOfRelativeDimension d fZ) rankTwo)
+    (Eq.mpr (congrArg (SmoothOfRelativeDimension _) (Φ.finiteFanScheme_over F))
+      (hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec F))
+local notation "hRat" =>
+  IsClosedPointTower.isRationalOver_of_common_resolution
+    (isClosedPointTower_alongBoundary_binomialCenters F rankTwo s m hm hprim c J hJ)
+    (IsPointTowerWith.isClosedPointTower hT) (s := fZ) (t := fX) e he
 
 variable {k : ℕ} [NeZero k] (C : ZMod k → Pic(X))
-  (hGram : let : Smooth (X ↘ Spec (.of F)) := SmoothOfRelativeDimension.smooth 2 _
-    let : IsIntegral X := rational.isIntegral_of_smooth
-    ∀ j l : ZMod k, Chow.intersectionBilinForm F X (C j) (C l) =
+  (hGram : ∀ j l : ZMod k, Chow.intersectionBilinForm F X (C j) (C l) =
     (-2 : ℤ) * (if j = l then 1 else 0) +
       (if l = j + 1 then 1 else 0) + (if l = j - 1 then 1 else 0))
 
@@ -102,26 +112,28 @@ local notation "δ" => ∑ j, C j
 
 include hΦ b hc hJ hT he hD hGram in
 /-- The polar radical of the relation norm is the primitive integral line
-marked by the total boundary of the cycle. -/
+marked by the total boundary of the cycle. Rationality of the integral surface
+follows from its common resolution with the toric model. -/
 theorem exists_primitive_radical_relation_of_cycle
     (hspan : let : Smooth fX := SmoothOfRelativeDimension.smooth 2 fX
-      let : IsIntegral X := rational.isIntegral_of_smooth
       let : IsNoetherian X := isNoetherian_of_finiteType fX
       let := (fX).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
       M = Submodule.span ℤ (Set.range C))
     (hδ : TauCeti.IsPrimitive δ) :
     ∃ d : K, TauCeti.IsPrimitive d.val ∧ (relationNorm b a).radical = ℤ ∙ d ∧
       (let : Smooth fX := SmoothOfRelativeDimension.smooth 2 fX
-       let : IsIntegral X := rational.isIntegral_of_smooth
        let : IsNoetherian X := isNoetherian_of_finiteType fX
        let := (fX).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
+       let : SmoothOfRelativeDimension 2 fZ := smoothZ
+       let : Scheme.IsRationalOver fX := hRat
        let : LinearMap.IsPerfPair A := Chow.isPerfPair_intersectionBilinForm_of_isRationalOver F X
        let : (Φ.finiteFanScheme F).IsProjectiveOver F := hproj
        ∃ z : (A).orthogonal M, z.val = δ ∧ (q z).val = d.val) := by
   let : Smooth fX := SmoothOfRelativeDimension.smooth 2 fX
-  let : IsIntegral X := rational.isIntegral_of_smooth
   let : IsNoetherian X := isNoetherian_of_finiteType fX
   let := (fX).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
+  let : SmoothOfRelativeDimension 2 fZ := smoothZ
+  let : Scheme.IsRationalOver fX := hRat
   let : Module.Finite ℤ (Pic(X)) := X.finite_picard_of_isRationalOver F
   let hperfect : LinearMap.IsPerfPair A :=
     Chow.isPerfPair_intersectionBilinForm_of_isRationalOver F X

@@ -116,6 +116,24 @@ theorem isRationalOver (hT : IsClosedPointTower X T)
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
   exact (hT.isRegularPointTower f).isRationalOver f
 
+/-- Rationality descends across an identification of closed point blowup towers
+over a field, provided the target surface is integral. -/
+theorem isRationalOver_of_common_resolution {m : ℕ} {W : Scheme.{u}} {U : BlowupTower Z m W}
+    (hT : IsClosedPointTower X T) (hU : IsClosedPointTower Z U)
+    {k : Type u} [Field k] {s : X ⟶ Spec (.of k)} {t : Z ⟶ Spec (.of k)}
+    [SmoothOfRelativeDimension 2 s] [SmoothOfRelativeDimension 2 t]
+    [Scheme.IsRationalOver s] [IsIntegral Z] (e : W ≅ Y)
+    (he : e.inv ≫ U.toBase ≫ t = T.toBase ≫ s) : Scheme.IsRationalOver t := by
+  have : IsModification U.toBase := hU.isModification_of_smoothOfRelativeDimension_two t
+  have : IsModification (e.inv ≫ U.toBase) := inferInstance
+  have : Scheme.IsRationalOver ((e.inv ≫ U.toBase) ≫ t) := by
+    rw [Category.assoc, he]
+    exact hT.isRationalOver s
+  obtain ⟨p, hp⟩ := IsModification.birationalOver (e.inv ≫ U.toBase)
+  have h : Scheme.BirationalOver ((e.inv ≫ U.toBase) ≫ t) t :=
+    ⟨p, by simpa only [Category.assoc, Category.id_comp] using congrArg (· ≫ t) hp⟩
+  exact h.symm.isRationalOver _ _
+
 /-- A smooth integral surface is rational if its blowup at a closed point is isomorphic
 over the field to a closed point blowup tower over a rational smooth surface. -/
 theorem isRationalOver_of_common_pointBlowup (hT : IsClosedPointTower X T)

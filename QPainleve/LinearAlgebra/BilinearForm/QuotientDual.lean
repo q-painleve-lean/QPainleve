@@ -12,6 +12,7 @@ public import TauCeti.Algebra.Module.Submodule.Saturation
 
 import Mathlib.RingTheory.Localization.BaseChange
 import Mathlib.RingTheory.Localization.FractionRing
+import TauCeti.Algebra.Module.LocalizedModule.Kernel
 import TauCeti.LinearAlgebra.BilinearForm.BaseChange
 import TauCeti.LinearAlgebra.BilinearForm.Orthogonal
 import Mathlib.GroupTheory.FiniteAbelian.Basic
@@ -122,10 +123,9 @@ theorem flip_orthogonal_orthogonal_eq_saturation
       have hh := hy x
       rw [show B x y = 0 from hx y hyS, map_zero] at hh
       exact (smul_eq_zero.mp hh.symm).resolve_left (IsLocalization.map_units K a).ne_zero
-    obtain ⟨a, ha⟩ := (IsLocalizedModule.eq_iff_exists (nonZeroDivisors R) j).mp hz
-    rw [smul_zero, Submonoid.smul_def, ← map_smul, Submodule.mkQ_apply,
-      Submodule.Quotient.mk_eq_zero] at ha
-    exact Submodule.mem_saturation_iff.mpr ⟨a, a.property, ha⟩
+    rw [Submodule.saturation_eq_comap_torsion', Submodule.mem_comap,
+      ← IsLocalizedModule.ker_eq_torsion' (nonZeroDivisors R) j, LinearMap.mem_ker, ← map_zero j]
+    exact hz
   · intro x hx
     obtain ⟨a, ha, hm⟩ := Submodule.mem_saturation_iff.mp hx
     exact Submodule.isClosed_saturation_iff.mp
