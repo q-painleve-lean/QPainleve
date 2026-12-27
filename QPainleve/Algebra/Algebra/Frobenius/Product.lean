@@ -18,19 +18,6 @@ open Module
 
 namespace LinearMap
 
-variable {k A B : Type*} [CommSemiring k] [Semiring A] [Semiring B] [Algebra k A] [Algebra k B]
-
-/-- Pull a Frobenius functional back through an algebra isomorphism. -/
-theorem IsFrobeniusFunctional.comp_algEquiv {φ : B →ₗ[k] k} (h : φ.IsFrobeniusFunctional)
-    (e : A ≃ₐ[k] B) : (φ.comp e.toLinearMap).IsFrobeniusFunctional := by
-  have he : (mul k A).compr₂ (φ.comp e.toLinearMap) =
-      BilinForm.congr e.symm.toLinearEquiv ((mul k B).compr₂ φ) := by
-    ext x y
-    simp
-  rw [isFrobeniusFunctional_iff_nondegenerate_mul] at h
-  rw [isFrobeniusFunctional_iff_nondegenerate_mul, he]
-  exact BilinForm.Nondegenerate.congr e.symm.toLinearEquiv h
-
 /-- Summing a finite family of functionals gives a Frobenius functional on the
 product exactly when each factor functional is Frobenius. -/
 @[simp↓] theorem isFrobeniusFunctional_lsum_iff {ι : Type*} [Fintype ι] [DecidableEq ι]

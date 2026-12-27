@@ -22,4 +22,17 @@ theorem isFrobeniusFunctional_iff_nondegenerate_mul (φ : A →ₗ[k] k) :
     φ.IsFrobeniusFunctional ↔ ((mul k A).compr₂ φ).Nondegenerate := by
   simp [isFrobeniusFunctional_iff, Nondegenerate, SeparatingLeft, SeparatingRight]
 
+variable {B : Type*} [Semiring B] [Algebra k B]
+
+/-- Pull a Frobenius functional back through an algebra isomorphism. -/
+theorem IsFrobeniusFunctional.comp_algEquiv {φ : B →ₗ[k] k} (h : φ.IsFrobeniusFunctional)
+    (e : A ≃ₐ[k] B) : (φ.comp e.toLinearMap).IsFrobeniusFunctional := by
+  have he : (mul k A).compr₂ (φ.comp e.toLinearMap) =
+      BilinForm.congr e.symm.toLinearEquiv ((mul k B).compr₂ φ) := by
+    ext x y
+    simp
+  rw [isFrobeniusFunctional_iff_nondegenerate_mul] at h
+  rw [isFrobeniusFunctional_iff_nondegenerate_mul, he]
+  exact BilinForm.Nondegenerate.congr e.symm.toLinearEquiv h
+
 end LinearMap
