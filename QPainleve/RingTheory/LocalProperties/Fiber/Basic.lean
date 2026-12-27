@@ -12,6 +12,7 @@ import TauCeti.RingTheory.LocalProperties.Fiber.Splitting
 import TauCeti.Algebra.Module.Projective.Complement
 import TauCeti.Algebra.Module.LinearMap.Defs
 import TauCeti.LinearAlgebra.Projection.LeftInverse
+import TauCeti.LinearAlgebra.End.Idempotent
 import TauCeti.RingTheory.LocalRing.Module
 import Mathlib.LinearAlgebra.Dual.BaseChange
 import TauCeti.RingTheory.LocalRing.ResidueField.Ideal
@@ -80,11 +81,10 @@ theorem bijective_of_bijective_lTensor_residueField {R M N : Type*} [CommRing R]
     have : Nontrivial (range p) := Submodule.nontrivial_iff_ne_bot.mpr (range_eq_bot.not.mpr hn)
     obtain ⟨⟨_, z, rfl⟩, d, hd⟩ := Projective.exists_dual_apply_eq_one_of_isLocalRing
       (R := R) (M := range p)
-    have hz : p.rangeRestrict (p z) = p.rangeRestrict z := Subtype.ext congr($hi.eq z)
     change d (p.rangeRestrict z) = 1 at hd
     have he := congrArg (Dual.baseChange (ResidueField R) (d ∘ₗ p.rangeRestrict))
       (DFunLike.congr_fun hp (1 ⊗ₜ[R] z))
-    simp [hz, hd] at he
+    simp [LinearMap.IsIdempotentElem.rangeRestrict_apply_self hi, hd] at he
   exact DFunLike.congr_fun (sub_eq_zero.mp hp0).symm x
 
 end LinearMap
