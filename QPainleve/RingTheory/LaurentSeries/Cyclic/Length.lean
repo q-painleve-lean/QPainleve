@@ -139,14 +139,12 @@ theorem finrank_cyclicMatrixLatticeQuotient [StrongRankCondition R]
         (⌈d - cyclicWeight m n p⌉ - ⌈c - cyclicWeight m n p⌉).toNat) * finrank R V := by
   rw [(cyclicMatrixLatticeQuotientUncurry R V m n c d).finrank_eq, finrank_weightedLatticeQuotient]
 
-/-- The positive part of the signed determinant counts the coefficients lost
-under a cyclic block shift. The initial rational cutoff is arbitrary. -/
-theorem finrank_cyclicMatrixLatticeQuotient_shift [StrongRankCondition R]
-    [Module.Free R V] (m n : ℕ) [NeZero m] [NeZero n] (a b : ℤ) (c : ℚ) :
-    finrank R (cyclicMatrixLatticeQuotient R V m n c (c + ((a : ℚ) / m - (b : ℚ) / n))) =
-      (a * n - b * m).toNat * finrank R V := by
-  rw [finrank_cyclicMatrixLatticeQuotient]
-  congr 1
+/-- The number of coefficient slots lost in a cyclic shift is the positive part
+of the signed determinant, independently of the starting cutoff. -/
+theorem sum_toNat_ceil_sub_cyclicWeight_shift (a b : ℤ) (c : ℚ) :
+    (∑ p : ZMod m × ZMod n,
+      (⌈c + ((a : ℚ) / m - (b : ℚ) / n) - cyclicWeight m n p⌉ -
+        ⌈c - cyclicWeight m n p⌉).toNat) = (a * n - b * m).toNat := by
   rw [← sum_ceil_sub_cyclicWeight_shift (m := m) (n := n) a b c]
   by_cases h : 0 ≤ (a : ℚ) / m - (b : ℚ) / n
   · have hh (p : ZMod m × ZMod n) :
@@ -160,6 +158,14 @@ theorem finrank_cyclicMatrixLatticeQuotient_shift [StrongRankCondition R]
       sub_nonpos.mpr (Int.ceil_mono (sub_le_sub_right (add_le_of_nonpos_right (le_of_not_ge h)) _))
     rw [Int.toNat_of_nonpos (sum_nonpos fun p _ ↦ hh p)]
     exact sum_eq_zero fun p _ ↦ Int.toNat_of_nonpos (hh p)
+
+/-- The positive part of the signed determinant counts the coefficients lost
+under a cyclic block shift. The initial rational cutoff is arbitrary. -/
+theorem finrank_cyclicMatrixLatticeQuotient_shift [StrongRankCondition R]
+    [Module.Free R V] (m n : ℕ) [NeZero m] [NeZero n] (a b : ℤ) (c : ℚ) :
+    finrank R (cyclicMatrixLatticeQuotient R V m n c (c + ((a : ℚ) / m - (b : ℚ) / n))) =
+      (a * n - b * m).toNat * finrank R V := by
+  rw [finrank_cyclicMatrixLatticeQuotient, sum_toNat_ceil_sub_cyclicWeight_shift]
 
 /-- The two directions of a pair of blocks contribute the absolute determinant.
 For scalar coefficients this counts the local length of the unordered pair. -/
@@ -196,11 +202,9 @@ including for pairs of periods with a common factor. -/
     Fintype.card (cyclicMatrixShiftExcessWindow m n a b c) = (b * m - a * n).toNat := by
   rw [Fintype.card_sigma]
   simp only [Fintype.card_coe, Int.card_Ico]
-  -- Count in reverse, from the transported cutoff back to c, with rank-one coefficients.
-  have h := finrank_cyclicMatrixLatticeQuotient_shift ℚ ℚ m n (-a) (-b)
+  have h := sum_toNat_ceil_sub_cyclicWeight_shift (m := m) (n := n) (-a) (-b)
     (c + ((a : ℚ) / m - (b : ℚ) / n))
-  rw [finrank_cyclicMatrixLatticeQuotient, Module.finrank_self, mul_one, mul_one,
-    show c + ((a : ℚ) / m - (b : ℚ) / n) + ((↑(-a) : ℚ) / m - (↑(-b) : ℚ) / n) = c by
+  rw [show c + ((a : ℚ) / m - (b : ℚ) / n) + ((↑(-a) : ℚ) / m - (↑(-b) : ℚ) / n) = c by
       push_cast; ring,
     neg_mul, neg_mul, neg_sub_neg] at h
   rw [← h]
@@ -213,11 +217,10 @@ has one copy of the module per unit of negative cross product. -/
 def cyclicMatrixLatticeExcessEquiv (m n : ℕ) [NeZero m] [NeZero n] (a b : ℤ) (c : ℚ) :
     cyclicMatrixLatticeQuotient R V m n (c + min 0 ((a : ℚ) / m - (b : ℚ) / n)) c ≃ₗ[R]
       (Fin (b * m - a * n).toNat → V) :=
-  (cyclicMatrixLatticeQuotientEquiv R V m n _ c).trans <|
-    (LinearEquiv.piCongrRight fun _ ↦ latticeQuotientEquiv R V _ _).trans <|
-      (LinearEquiv.piCurry R (fun _ (_ : Finset.Ico _ _) ↦ V)).symm.trans <|
-        LinearEquiv.funCongrLeft R V (Fintype.equivFinOfCardEq
-          (card_cyclicMatrixShiftExcessWindow m n a b c)).symm
+  (cyclicMatrixLatticeQuotientUncurry R V m n _ c).trans <|
+    (weightedLatticeCoeffEquiv R V (cyclicWeight m n) (cyclicWeight m n) _ c).trans <|
+      LinearEquiv.funCongrLeft R V (Fintype.equivFinOfCardEq
+        (card_cyclicMatrixShiftExcessWindow m n a b c)).symm
 
 /-- Each slot reads the indicated matrix coefficient, with values in the full module. -/
 @[simp] theorem cyclicMatrixLatticeExcessEquiv_mk (a b : ℤ) (c : ℚ)
@@ -231,7 +234,8 @@ def cyclicMatrixLatticeExcessEquiv (m n : ℕ) [NeZero m] [NeZero n] (a b : ℤ)
   simp only [cyclicMatrixLatticeExcessEquiv, LinearEquiv.trans_apply,
     LinearEquiv.funCongrLeft_apply]
   erw [LinearMap.funLeft_apply, Equiv.symm_apply_apply]
-  simp [Sigma.uncurry]
+  rw [cyclicMatrixLatticeQuotientUncurry_mk, weightedLatticeCoeffEquiv_mk]
+  rfl
 
 /-- The full list of coefficient slots reconstructs a matrix class with
 arbitrary module coefficients. -/
@@ -241,12 +245,15 @@ arbitrary module coefficients. -/
       (fun i ↦
         let z := (Fintype.equivFinOfCardEq (card_cyclicMatrixShiftExcessWindow m n a b c)).symm i
         (Y.val z.1.1 z.1.2).coeff z.2) = Submodule.Quotient.mk Y := by
-  rw [LinearEquiv.symm_apply_eq]
-  funext i
-  obtain ⟨⟨p, k⟩, rfl⟩ :=
-    (Fintype.equivFinOfCardEq (card_cyclicMatrixShiftExcessWindow m n a b c)).surjective i
-  rw [cyclicMatrixLatticeExcessEquiv_mk]
-  dsimp only
-  rw [Equiv.symm_apply_apply]
+  rw [cyclicMatrixLatticeExcessEquiv, LinearEquiv.symm_trans_apply, LinearEquiv.symm_trans_apply]
+  rw [LinearEquiv.symm_apply_eq, cyclicMatrixLatticeQuotientUncurry_mk]
+  rw [← weightedLatticeCoeffEquiv_symm_apply, LinearEquiv.funCongrLeft_symm]
+  congr 1
+  funext z
+  rw [LinearEquiv.funCongrLeft_apply]
+  erw [LinearMap.funLeft_apply]
+  dsimp only [Equiv.symm_symm]
+  erw [Equiv.symm_apply_apply]
+  rfl
 
 end TauCeti.LaurentSeries

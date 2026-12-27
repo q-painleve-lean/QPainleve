@@ -32,10 +32,9 @@ a copy of the coefficient module. -/
 theorem length_weightedLattice_subquotient [Fintype ι] :
     Module.length R ((weightedLattice R V u c).Subquotient (weightedLattice R V v d)) =
       ((∑ i, (⌈d - v i⌉ - ⌈c - u i⌉).toNat : ℕ) : ℕ∞) * Module.length R V := by
-  rw [weightedLattice_eq_pi, weightedLattice_eq_pi,
-    (Subquotient.piEquiv _ _).length_eq, Module.length_pi_of_fintype]
-  simp only [(latticeQuotientEquiv R V _ _).length_eq, Module.length_pi,
-    ENat.card_eq_coe_fintype_card, Fintype.card_coe, Int.card_Ico, Finset.sum_mul, Nat.cast_sum]
+  rw [(weightedLatticeCoeffEquiv R V u v c d).length_eq, Module.length_pi,
+    ENat.card_eq_coe_fintype_card, Fintype.card_sigma]
+  simp only [Fintype.card_coe, Int.card_Ico]
 
 /-- Signed index of two weighted lattices. The two sets of weights may differ.
 The coefficient length is read with the convention of `Submodule.lengthIndex`. -/
