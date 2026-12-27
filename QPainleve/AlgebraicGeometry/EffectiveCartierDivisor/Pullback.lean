@@ -8,12 +8,15 @@ module
 public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.IsoLocus
 public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Basic
 public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Invertible
+public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Relative.Basic
 public import TauCeti.AlgebraicGeometry.LineBundle.Functoriality
 public import TauCeti.AlgebraicGeometry.Morphisms.IsoLocus
 
+import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Pullback
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.TensorProduct
 import TauCeti.AlgebraicGeometry.IdealSheaf.Comap
+import TauCeti.AlgebraicGeometry.IdealSheaf.SubschemeMap
 
 /-!
 # Pullback of Cartier divisors along isomorphisms near the support
@@ -40,6 +43,17 @@ theorem IsEffectiveCartier.comap_of_support_subset_isoLocus {X Y : Scheme.{u}}
     (h : (I.support : Set Y) ⊆ f.isoLocus) :
     (I.comap f).IsEffectiveCartier :=
   (isEffectiveCartier_comap_iff_of_support_subset_isoLocus f h).mpr hI
+
+/-- A morphism which is an isomorphism over the support preserves and
+reflects the relative effective Cartier property. -/
+theorem isRelativeEffectiveCartier_comap_iff_of_support_subset_isoLocus
+    {X Y S : Scheme.{u}} {I : X.IdealSheafData} (f : X ⟶ S)
+    (g : Y ⟶ X) (h : (I.support : Set X) ⊆ g.isoLocus) :
+    (I.comap g).IsRelativeEffectiveCartier (g ≫ f) ↔ I.IsRelativeEffectiveCartier f := by
+  have := I.isIso_subschemeMap_comap_of_support_subset_isoLocus g h
+  rw [isRelativeEffectiveCartier_iff, isRelativeEffectiveCartier_iff,
+    isEffectiveCartier_comap_iff_of_support_subset_isoLocus g h,
+    (I.isPullback_comap_subschemeι g).w_assoc, MorphismProperty.cancel_left_of_respectsIso @Flat]
 
 /-- The ideal class of an effective Cartier divisor pulls back to the trivial class
 along a morphism whose image avoids its support. -/

@@ -12,6 +12,7 @@ public import TauCeti.AlgebraicGeometry.SchemeTheoreticImage.FlatBaseChange
 
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import TauCeti.AlgebraicGeometry.IdealSheaf.VanishingIdeal
+import TauCeti.AlgebraicGeometry.Restrict
 
 /-!
 # Scheme-theoretic images under open restriction
@@ -66,17 +67,9 @@ closed subscheme unchanged, including its scheme structure. -/
 theorem isIso_subschemeMap_comap_of_support_subset {X : Scheme.{u}}
     (I : X.IdealSheafData) {U : X.Opens} (hU : (I.support : Set X) ⊆ U) :
     IsIso (subschemeMap (I.comap U.ι) I U.ι (I.le_map_comap U.ι)) := by
-  let j := IsOpenImmersion.lift U.ι I.subschemeι (by rwa [Scheme.Opens.range_ι, I.range_subschemeι])
-  have hj : j ≫ U.ι = I.subschemeι := IsOpenImmersion.lift_fac _ _ _
-  have H : IsPullback j (𝟙 I.subscheme) U.ι I.subschemeι :=
-    IsPullback.of_vert_isIso_mono ⟨by rw [hj, Category.id_comp]⟩
-  have : IsIso (H.isoPullback.hom ≫ pullback.snd U.ι I.subschemeι) := by
-    rw [H.isoPullback_hom_snd]
-    infer_instance
-  have : IsIso (pullback.snd U.ι I.subschemeι) :=
-    IsIso.of_isIso_comp_left H.isoPullback.hom _
-  rw [← comapIso_hom_snd]
-  infer_instance
+  have h : U ≤ U.ι.isoLocus :=
+    U.ι.le_isoLocus_iff.mpr (U.ι.isIso_morphismRestrict_of_le_opensRange U.opensRange_ι.ge)
+  exact I.isIso_subschemeMap_comap_of_support_subset_isoLocus U.ι (hU.trans h)
 
 /-- If an ideal sheaf pulls back to the unit ideal along a dominant morphism, the
 open complement of its support is dense. -/
