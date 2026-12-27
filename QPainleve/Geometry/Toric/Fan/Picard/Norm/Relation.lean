@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.ChargeNorm
+public import QPainleve.Geometry.Toric.Fan.RelationNorm
 public import QPainleve.Geometry.Toric.Fan.Picard.Norm.Formula
 
 import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
@@ -33,7 +33,7 @@ variable {N : Type u} {V ι : Type*} [AddCommGroup N] [AddCommGroup V] [Module �
 
 /-- Express the fan charge map as the linear combination of the chosen generators. -/
 theorem rayChargeMap_eq_linearCombination (s : ι → Φ.Ray) :
-    rayChargeMap s = Fintype.linearCombination ℤ (fun j ↦ (s j).primitiveGenerator) := by
+    rayChargeMap s = Fintype.linearCombination ℤ (Ray.primitiveGenerator (Phi := Φ) ∘ s) := by
   classical
   ext j
   simp
@@ -60,12 +60,12 @@ theorem boundaryOrthogonalEquivChargeKernel_symm_norm :
       exact hN ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K
     ∀ [LinearMap.IsPerfPair Q] (x : (rayChargeMap s).ker),
       let y := (boundaryOrthogonalEquivChargeKernel K hΦ s Q).symm x
-      (Q) y.val y.val = -relationNorm b (fun j ↦ (s j).primitiveGenerator)
-        (fun j ↦ (u.symm (s j)).val)
+      (Q) y.val y.val = -relationNorm b u s hu
         ⟨x.val, by rw [← rayChargeMap_eq_linearCombination]; exact x.property⟩ := by
   intro _ _ x
   rw [relationNorm_apply, chargeNorm_reverse, neg_add]
-  simpa only [boundaryOrthogonalEquivChargeKernel_symm_snd, Pi.neg_apply, neg_sq, mul_neg,
+  simpa only [Function.comp_apply, boundaryOrthogonalEquivChargeKernel_symm_snd,
+    Pi.neg_apply, neg_sq, mul_neg,
     neg_mul, neg_neg, sub_eq_add_neg] using boundary_orthogonal_norm_eq_sum_det K b hΦ hc u hu s
       ((boundaryOrthogonalEquivChargeKernel K hΦ s Q).symm x)
 

@@ -13,7 +13,8 @@ import QPainleve.Algebra.Cluster.ChargeKernel.Index
 /-!
 # The quadratic form of ordered toric charges
 
-The positions are read in positive cyclic order starting at a chosen cut.
+The ordered form is algebraic and allows arbitrary positions. For a fan the
+positions must be read in positive cyclic order, as in `Fan.relationNorm`.
 The determinant term counts each ordered pair once. Moving the cut past a
 block changes this term by pairings with the total charge, hence has no effect
 on relations. Neither the construction nor the cut calculation needs a fan.
@@ -44,13 +45,13 @@ def chargeNorm : QuadraticForm ℤ (ι → ℤ) :=
   simp only [chargeNorm, sub_apply, sum_apply, smul_apply, linMulLin_apply,
     LinearMap.proj_apply, _root_.sq, smul_eq_mul, mul_assoc]
 
-/-- The intrinsic form on the kernel of the charge map. -/
-def relationNorm : QuadraticForm ℤ (LinearMap.ker V) :=
+/-- Restrict the ordered form to the charge kernel, with the supplied order. -/
+def orderedRelationNorm : QuadraticForm ℤ (LinearMap.ker V) :=
   (chargeNorm b v p).comp (LinearMap.ker V).subtype
 
-/-- The intrinsic norm evaluates on the underlying coefficient vector. -/
-@[simp] theorem relationNorm_apply (x : LinearMap.ker V) :
-    relationNorm b v p x = chargeNorm b v p x.val := (rfl)
+/-- The ordered restriction evaluates on the underlying coefficient vector. -/
+@[simp] theorem orderedRelationNorm_apply (x : LinearMap.ker V) :
+    orderedRelationNorm b v p x = chargeNorm b v p x.val := (rfl)
 
 /-- Reading the opposite order and reversing the orientation cancel. -/
 theorem chargeNorm_reverse (x : ι → ℤ) :
@@ -139,12 +140,12 @@ theorem chargeNorm_sub_of_cut {β : Type*} [LinearOrder β] (q : ι → β) (c :
 
 /-- Starting the order at `a` preserves the norm of every relation. Positions
 before `a` come last, in their original order. -/
-theorem relationNorm_rotate {β : Type*} [LinearOrder β] (q : ι → β) (a : α)
+theorem orderedRelationNorm_rotate {β : Type*} [LinearOrder β] (q : ι → β) (a : α)
     (hq : ∀ i j, D (v i) (v j) ≠ 0 →
       (q i < q j ↔ if (p i < a ↔ p j < a) then p i < p j else p j < a)) :
-    relationNorm b v q = relationNorm b v p := by
+    orderedRelationNorm b v q = orderedRelationNorm b v p := by
   ext x
-  rw [relationNorm_apply, relationNorm_apply, ← sub_eq_zero,
+  rw [orderedRelationNorm_apply, orderedRelationNorm_apply, ← sub_eq_zero,
     chargeNorm_sub_of_cut b v p q (fun i ↦ if p i < a then 1 else 0)]
   · rw [LinearMap.mem_ker.mp x.property, map_zero, mul_zero]
   · intro i j hd
@@ -197,7 +198,7 @@ end Pairs
 /-- A nonzero radical class provides the finite-index hypothesis for the
 finite free cover of a period fiber. -/
 theorem finite_quotient_of_mem_polar_ker {d : (V).ker} (hne : d ≠ 0)
-    (hd : d ∈ (relationNorm b v p).polarBilin.ker) : Finite (N ⧸ (V).range) := by
+    (hd : d ∈ (orderedRelationNorm b v p).polarBilin.ker) : Finite (N ⧸ (V).range) := by
   rw [← radical_eq_ker_polarBilin_of_isAddTorsionFree] at hd
   exact Nat.finite_of_card_ne_zero (index_ne_zero_of_chargeNorm_eq_zero b v p
     (x := d.val) (fun h ↦ hne (Subtype.ext h)) hd.1)
