@@ -5,9 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.RingTheory.LocalRing.Module
 public import Mathlib.RingTheory.Spectrum.Prime.FreeLocus
-import TauCeti.RingTheory.Flat.Reduced.ConstantRank
 import TauCeti.LinearAlgebra.TensorProduct.Quotient
 
 /-!
@@ -31,25 +29,6 @@ theorem notMem_support_cokernel_iff_surjective_baseChange {R M N : Type*} [CommR
   rw [Module.mem_support_iff_nontrivial_residueField_tensorProduct,
     not_nontrivial_iff_subsingleton, ← Submodule.baseChange_eq_top_iff_subsingleton,
     ← LinearMap.range_baseChange, LinearMap.range_eq_top]
-
-open Module Function in
-/-- At a single prime the expected cokernel rank forces maximal rank of the
-fiber map. No condition on the other fibers is required. -/
-theorem maximalRank_fiber_of_rankAtStalk_cokernel
-    {R M N : Type*} [CommRing R] [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
-    {f : M →ₗ[R] N} [Module.Finite R M] [Module.Finite R N]
-    [Projective R M] [Projective R N] [Projective R (N ⧸ range f)] (p : PrimeSpectrum R)
-    (hc : rankAtStalk (N ⧸ range f) p = rankAtStalk N p - rankAtStalk M p) :
-    Injective (f.baseChange p.asIdeal.ResidueField) ∨
-      Surjective (f.baseChange p.asIdeal.ResidueField) := by
-  by_cases hs : rankAtStalk (N ⧸ range f) p = 0
-  · exact Or.inr ((f.notMem_support_cokernel_iff_surjective_baseChange p).mp
-      ((rankAtStalk_eq_zero_iff_notMem_support p).mp hs))
-  · left
-    rw [← ker_eq_bot, ← Submodule.finrank_eq_zero]
-    have he := f.finrank_fiber_quotient_range_add_finrank_fiber p
-    simp only [rankAtStalk_eq] at hc hs
-    omega
 
 /-- A linear map into a finite module is surjective if it is surjective after
 tensoring with the residue field of each maximal ideal. -/
