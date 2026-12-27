@@ -5,11 +5,11 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.RingTheory.LaurentSeries.DifferenceEquation.CyclicBlock
+public import QPainleve.RingTheory.LaurentSeries.CyclicDeterminant
 public import TauCeti.RingTheory.LaurentSeries.Rescale
 import TauCeti.Algebra.BigOperators.ZPow
 import TauCeti.Algebra.Group.Action.CyclicShift
-import TauCeti.LinearAlgebra.Matrix.Determinant.CyclicShift
+import Mathlib.Data.ZMod.Units
 import TauCeti.Data.ZMod.Basic
 import Mathlib.Algebra.Order.Floor.BigOperators
 import TauCeti.Data.ZMod.FinEquiv
@@ -50,18 +50,42 @@ def frobenius (m : ℕ) (p τ : Rˣ) (a ℓ n : ℤ) :
 
 variable (p τ : Rˣ) (a ℓ n : ℤ)
 
+omit [NeZero m] in
+/-- The constant multiplier on the arrow out of residue `i`. -/
+theorem weight_apply (i : ZMod m) :
+    weight τ a ℓ n i = τ ^ (ℓ + n * ((a + i.val) / m)) := by rfl
+
+/-- In residue coordinates only the class of `s` carries a nonzero candidate. -/
+theorem monomial_def (m : ℕ) (s : ℤ) :
+    monomial m τ n s =
+      Pi.single (s : ZMod m) (single (s / m) (↑(τ ^ (n * (s / m))) : R)) := by rfl
+
+omit [NeZero m] in
+/-- The output at the translated residue comes from rescaling the input at `i`. -/
+@[simp] theorem frobenius_apply_add (x : ZMod m → R⸨X⸩) (i : ZMod m) :
+    frobenius m p τ a ℓ n x (i + a) =
+      single ((a + i.val) / m) (weight τ a ℓ n i : R) * rescale p (x i) :=
+  Equiv.monomialRescaleEquiv_apply_apply _ _ _ _ _ i
+
+omit [NeZero m] in
+/-- Reverse the arrow multiplier before undoing the dilation. -/
+@[simp] theorem frobenius_symm_apply (y : ZMod m → R⸨X⸩) (i : ZMod m) :
+    (frobenius m p τ a ℓ n).symm y i =
+      rescale p⁻¹ (single (-((a + i.val) / m)) (↑(weight τ a ℓ n i)⁻¹ : R) * y (i + a)) :=
+  Equiv.monomialRescaleEquiv_symm_apply _ _ _ _ _ i
+
 /-- The linear factor after rescaling is the cyclic monomial matrix. -/
 theorem frobenius_eq_mulVec (x : ZMod m → R⸨X⸩) :
     frobenius m p τ a ℓ n x =
       (cyclicMonomialMatrix a (weight τ a ℓ n)).mulVec (rescale p ∘ x) := by
   funext j
   obtain ⟨i, rfl⟩ := (Equiv.addRight (a : ZMod m)).surjective j
-  rw [frobenius, Equiv.monomialRescaleEquiv_apply_apply]
+  rw [Equiv.coe_addRight, frobenius_apply_add]
   simp [Matrix.mulVec, dotProduct, cyclicMonomialMatrix_apply]
 
 omit [NeZero m] in
 /-- Semilinearity over the punctured disc. -/
-theorem frobenius_smul (t : R⸨X⸩) (x : ZMod m → R⸨X⸩) :
+@[simp] theorem frobenius_smul (t : R⸨X⸩) (x : ZMod m → R⸨X⸩) :
     frobenius m p τ a ℓ n (t • x) = rescale p t • frobenius m p τ a ℓ n x := by
   ext i : 1
   simp [frobenius, Equiv.monomialRescaleEquiv_apply, mul_left_comm]
@@ -75,7 +99,7 @@ theorem monomial_val (i : ZMod m) :
     Int.cast_natCast, ZMod.natCast_zmod_val]
 
 /-- One step on all powers of `u`, including negative powers. -/
-theorem frobenius_monomial (m : ℕ) [NeZero m] (s : ℤ) :
+@[simp] theorem frobenius_monomial (m : ℕ) [NeZero m] (s : ℤ) :
     frobenius m p τ a ℓ n (monomial m τ n s) =
       (↑(p ^ (s / m)) * (↑(τ ^ ℓ) : R)) • monomial m τ n (s + a) := by
   have hd : (s + a) / (m : ℤ) = s / m + (a + (s : ZMod m).val) / m := by
@@ -85,11 +109,11 @@ theorem frobenius_monomial (m : ℕ) [NeZero m] (s : ℤ) :
     linear_combination -(Int.emod_add_mul_ediv s (m : ℤ))
   funext j
   obtain ⟨i, rfl⟩ := (Equiv.addRight (a : ZMod m)).surjective j
-  rw [frobenius, Equiv.monomialRescaleEquiv_apply_apply]
+  rw [Equiv.coe_addRight, frobenius_apply_add]
   by_cases hi : i = (s : ZMod m)
   · subst i
     simp only [monomial, Pi.single_eq_same, rescale_single, single_mul_single, Pi.smul_apply,
-      Equiv.coe_addRight, Int.cast_add, hd, weight, ← TauCeti.hahnSeries_single_smul,
+      Int.cast_add, hd, weight, ← TauCeti.hahnSeries_single_smul,
       smul_eq_mul, mul_add, zpow_add, Units.val_mul]
     rw [add_comm ((a + _) / _)]
     congr 1
@@ -109,17 +133,12 @@ theorem monomial_add_mul (m : ℕ) [NeZero m] (s k : ℤ) :
       mul_add, zpow_add, Units.val_mul, add_comm k, mul_comm]
   · simp
 
-omit [NeZero m] in
-private theorem unit_step (h : (m : ℤ) * ℓ + a * n = 1) : IsUnit (a : ZMod m) := by
-  have ha : (a : ZMod m) * n = 1 := by
-    simpa using congrArg (Int.cast : ℤ → ZMod m) h
-  exact ⟨⟨a, n, ha, (mul_comm _ _).trans ha⟩, rfl⟩
-
 /-- After removing `z^a`, the full turn has eigenvalue `τ p^(s+(a−1)(m−1)/2)` on `u^s`. -/
 theorem iterate_frobenius_monomial (h : (m : ℤ) * ℓ + a * n = 1) (s : ℤ) :
     (unitX ^ (-a) : R⸨X⸩ˣ) • (frobenius m p τ a ℓ n)^[m] (monomial m τ n s) =
       (↑(p ^ (s + (a - 1) * (m - 1 : ℤ) / 2)) * (τ : R)) • monomial m τ n s := by
-  rw [(unit_step a ℓ n h).iterate_eq_of_shift_ediv p (fun _ ↦ (↑(τ ^ ℓ) : R))
+  have ha := (ZMod.isUnit_intCast_iff_isCoprime a m).mpr ⟨ℓ, n, by linear_combination h⟩
+  rw [ha.iterate_eq_of_shift_ediv p (fun _ ↦ (↑(τ ^ ℓ) : R))
     (frobenius m p τ a ℓ n) (monomial m τ n) (frobenius_monomial p τ a ℓ n m) s,
     monomial_add_mul, Finset.prod_const, Finset.card_univ, ZMod.card, smul_comm,
     smul_comm (unitX ^ (-a) : R⸨X⸩ˣ), ← mul_smul, zpow_neg, inv_smul_smul,
@@ -140,20 +159,8 @@ theorem det_cyclicMonomialMatrix_weight {S : Type*} [CommRing S] (t : Sˣ)
     (h : (m : ℤ) * ℓ + a * n = 1) :
     (cyclicMonomialMatrix a (weight t a ℓ n : ZMod m → Sˣ)).det =
       (-1) ^ (m - 1) * single a (t : S) := by
-  have he : cyclicMonomialMatrix a (weight t a ℓ n : ZMod m → Sˣ) =
-      (Matrix.diagonal (fun i : ZMod m ↦
-        (C (weight t a ℓ n i : S) : S⸨X⸩) *
-          (↑(unitX ^ ((a + i.val) / m) : S⸨X⸩ˣ) : S⸨X⸩))).submatrix
-          (Equiv.addRight (a : ZMod m)).symm id := by
-    ext i j : 2
-    obtain ⟨k, rfl⟩ := (Equiv.addRight (a : ZMod m)).surjective i
-    rw [Matrix.submatrix_apply, Equiv.symm_apply_apply, cyclicMonomialMatrix_apply]
-    by_cases hk : k = j
-    · subst k
-      simp [C_apply, val_unitX_zpow, single_mul_single]
-    · simp [hk]
-  rw [he, Matrix.det_submatrix_diagonal_addRight, ZMod.sign_addRight_of_isUnit (unit_step a ℓ n h),
-    ← map_prod, ← Units.coe_prod, prod_weight t a ℓ n h, mul_assoc]
-  simp [C_apply, val_unitX_zpow, single_mul_single]
+  have ha := (ZMod.isUnit_intCast_iff_isCoprime a m).mpr ⟨ℓ, n, by linear_combination h⟩
+  rw [det_cyclicMonomialMatrix, ZMod.sign_addRight_of_isUnit ha, prod_weight t a ℓ n h]
+  simp
 
 end QPainleve.EndpointBlock
