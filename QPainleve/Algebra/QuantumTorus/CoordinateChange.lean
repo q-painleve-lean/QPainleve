@@ -53,13 +53,17 @@ def change (he : ∀ m n, skew (e m) (e n) = skew m n) : Torus q ≃ₐ[R] Torus
     map_smul, TwistedMonoidAlgebra.domCongr_of, Z_def]
   rfl
 
-theorem equiv_ext {f g : Torus q ≃ₐ[R] Torus q} (h : ∀ m, f (Z q m) = g (Z q m)) :
-    f = g := by
-  have H : f.toLinearEquiv = g.toLinearEquiv :=
-    (basis q).ext' fun m ↦ by rw [basis_apply]; exact h m
-  exact AlgEquiv.ext fun a ↦ LinearEquiv.congr_fun H a
+@[simp] theorem change_symm_Z (m : ℤ × ℤ) :
+    (change q e γ he).symm (Z q m) =
+      (↑(γ (ofAdd (e.symm m)))⁻¹ : R) • Z q (e.symm m) := by
+  apply (change q e γ he).injective
+  simp [smul_smul]
 
-theorem change_refl :
+theorem equiv_ext {f g : Torus q ≃ₐ[R] Torus q} (h : ∀ m, f (Z q m) = g (Z q m)) :
+    f = g :=
+  AlgEquiv.coe_toAlgHom_injective <| algHom_ext h
+
+@[simp] theorem change_refl :
     change q (AddEquiv.refl _) 1 (fun _ _ ↦ rfl) = AlgEquiv.refl := by
   apply equiv_ext
   intro m
@@ -82,6 +86,11 @@ theorem change_trans (d : (ℤ × ℤ) ≃+ (ℤ × ℤ)) (hd : ∀ m n, skew (d
 
 /-- Translation with the basis fixed. -/
 def translate : Torus q ≃ₐ[R] Torus q := change q (AddEquiv.refl _) γ fun _ _ ↦ rfl
+
+theorem translate_def :
+    translate q γ = change q (AddEquiv.refl _) γ (fun _ _ ↦ rfl) := (rfl)
+
+@[simp] theorem translate_one : translate q 1 = AlgEquiv.refl := change_refl q
 
 @[simp] theorem translate_Z (m : ℤ × ℤ) :
     translate q γ (Z q m) = (γ (ofAdd m) : R) • Z q m :=
@@ -119,6 +128,10 @@ def baseChange (hr : algebraMap R S (q : R) = (r : S)) :
 
 theorem baseChange_one_tmul_Z (m : ℤ × ℤ) :
     baseChange q r hr (1 ⊗ₜ[R] Z q m) = Z r m := extendLinear_Z q r m
+
+@[simp] theorem baseChange_symm_Z (m : ℤ × ℤ) :
+    (baseChange q r hr).symm (Z r m) = 1 ⊗ₜ[R] Z q m :=
+  (baseChange q r hr).symm_apply_eq.mpr (baseChange_one_tmul_Z q r hr m).symm
 
 @[simp] theorem baseChange_tmul_Z (s : S) (m : ℤ × ℤ) :
     baseChange q r hr (s ⊗ₜ[R] Z q m) = s • Z r m := by
@@ -180,7 +193,7 @@ theorem eq_mapCoeffs (f : Torus q →+* Torus r)
     exact (hz m).trans (mapCoeffs_Z q r φ hφ m).symm
   exact RingHom.ext fun x ↦ LinearMap.congr_fun h x
 
-theorem mapCoeffs_id : mapCoeffs q q (RingHom.id R) rfl = RingHom.id _ :=
+@[simp] theorem mapCoeffs_id : mapCoeffs q q (RingHom.id R) rfl = RingHom.id _ :=
   (eq_mapCoeffs q q _ rfl _ (fun _ _ ↦ rfl) (fun _ ↦ rfl)).symm
 
 theorem mapCoeffs_comp (ψ : S →+* T) (hψ : ψ (r : S) = (t : T)) :

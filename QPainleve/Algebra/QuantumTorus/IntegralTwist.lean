@@ -72,7 +72,7 @@ theorem twice_weight (m : ℤ × ℤ) :
 
 /-- Form for multiplication in the order X then F. -/
 def ordered : LinearMap.BilinForm ℤ (ℤ × ℤ) :=
-  LinearMap.BilinForm.comp (LinearMap.mul ℤ ℤ) (LinearMap.snd ..) (LinearMap.fst ..)
+  LinearMap.BilinForm.linMulLin (LinearMap.snd ..) (LinearMap.fst ..)
 
 theorem ordered_apply (m n : ℤ × ℤ) : ordered m n = m.2 * n.1 := (rfl)
 
@@ -135,6 +135,14 @@ def basis : Module.Basis (ℤ × ℤ) R (Torus q) :=
 @[simp] theorem basis_apply (m : ℤ × ℤ) : basis q m = Z q m := by
   simp [basis, Z]
 
+@[simp] theorem basis_repr_Z (m : ℤ × ℤ) :
+    (basis q).repr (Z q m) = Finsupp.single m 1 := by
+  rw [← basis_apply, Module.Basis.repr_self]
+
+theorem basis_repr_apply (x : Torus q) (m : ℤ × ℤ) :
+    (basis q).repr x m = (TwistedMonoidAlgebra.basis R _ (factor q)).repr x (ofAdd m) :=
+  Module.Basis.repr_reindex_apply ..
+
 @[simp] theorem Z_mul (m n : ℤ × ℤ) :
     Z q m * Z q n = ((q ^ twist m n : Rˣ) : R) • Z q (m + n) :=
   TwistedMonoidAlgebra.of_mul_of ..
@@ -196,6 +204,12 @@ def orderedEquiv : Torus q ≃ₐ[R] QuantumTorus R (ℤ × ℤ) q ordered :=
       ((q ^ weight m : Rˣ) : R) • QuantumTorus.monomial q ordered m :=
   by simp [orderedEquiv, Z, TwistedMonoidAlgebra.equivOfCoboundary_of, QuantumTorus.monomial_def]
 
+@[simp] theorem orderedEquiv_symm_monomial (m : ℤ × ℤ) :
+    (orderedEquiv q).symm (QuantumTorus.monomial q ordered m) =
+      ((q ^ (-weight m) : Rˣ) : R) • Z q m := by
+  apply (orderedEquiv q).injective
+  simp [smul_smul, ← Units.val_mul]
+
 /-- Comparison with the based torus for the negative determinant. -/
 def squareEquiv (u : Rˣ) (hu : q = u ^ 2) :
     Torus q ≃ₐ[R] QuantumTorus R (ℤ × ℤ) u skew :=
@@ -211,6 +225,12 @@ def squareEquiv (u : Rˣ) (hu : q = u ^ 2) :
     squareEquiv q u hu (Z q m) =
       ((u ^ (-ε m) : Rˣ) : R) • QuantumTorus.monomial u skew m :=
   by simp [squareEquiv, Z, TwistedMonoidAlgebra.equivOfCoboundary_of, QuantumTorus.monomial_def]
+
+@[simp] theorem squareEquiv_symm_monomial (u : Rˣ) (hu : q = u ^ 2) (m : ℤ × ℤ) :
+    (squareEquiv q u hu).symm (QuantumTorus.monomial u skew m) =
+      ((u ^ ε m : Rˣ) : R) • Z q m := by
+  apply (squareEquiv q u hu).injective
+  simp [smul_smul, ← Units.val_mul]
 
 variable {A : Type*} [Semiring A] [Algebra R A]
 
@@ -267,6 +287,11 @@ end Operators
 
 variable {q}
 
+/-- Algebra maps are determined by their values on the normalized characters. -/
+@[ext] theorem algHom_ext {f g : Torus q →ₐ[R] A} (h : ∀ m, f (Z q m) = g (Z q m)) :
+    f = g :=
+  TwistedMonoidAlgebra.algHom_ext fun a ↦ h a.toAdd
+
 /-- Read off X and F in ordered coordinates. -/
 def operators (f : Torus q →ₐ[R] A) : Operators q A :=
   let g := f.comp (orderedEquiv q).symm.toAlgHom
@@ -281,23 +306,11 @@ def operators (f : Torus q →ₐ[R] A) : Operators q A :=
 
 @[simp] theorem operators_X (f : Torus q →ₐ[R] A) :
     ((operators f).X : A) = (q : R) • f (Z q (1, 0)) := by
-  simp only [operators, Units.coe_map, QuantumTorus.val_monomialUnit]
-  change f ((orderedEquiv q).symm _) = _
-  rw [← map_smul]
-  congr 1
-  apply (orderedEquiv q).injective
-  rw [AlgEquiv.apply_symm_apply, map_smul, orderedEquiv_Z, weight_x,
-    smul_smul]
-  simp
+  simp [operators]
 
 @[simp] theorem operators_F (f : Torus q →ₐ[R] A) :
     ((operators f).F : A) = f (Z q (0, 1)) := by
-  simp only [operators, Units.coe_map, QuantumTorus.val_monomialUnit]
-  change f ((orderedEquiv q).symm _) = _
-  congr 1
-  apply (orderedEquiv q).injective
-  rw [AlgEquiv.apply_symm_apply, orderedEquiv_Z, weight_y]
-  simp
+  simp [operators]
 
 /-- Giving an algebra action (take A to be the endomorphism ring) is equivalent
 to giving an invertible q-commuting pair. -/
@@ -312,9 +325,9 @@ def operatorEquiv : (Torus q →ₐ[R] A) ≃ Operators q A where
       fin_cases i
       all_goals simp [operators]
     ext a
-    simp [Operators.lift, h]
+    simp [Operators.lift, h, smul_smul]
   right_inv p := by
-    apply Operators.ext <;> apply Units.ext <;> simp [operators, Operators.lift]
+    apply Operators.ext <;> apply Units.ext <;> simp [operators, Operators.lift, smul_smul]
 
 @[simp] theorem operatorEquiv_apply (f : Torus q →ₐ[R] A) :
     operatorEquiv f = operators f := (rfl)
@@ -327,5 +340,12 @@ def operatorEquiv : (Torus q →ₐ[R] A) ≃ Operators q A where
 
 @[simp] theorem lift_operators (f : Torus q →ₐ[R] A) : (operators f).lift = f :=
   operatorEquiv.symm_apply_apply f
+
+/-- The two coordinate characters suffice to determine an algebra action. -/
+theorem algHom_ext_of_generators {f g : Torus q →ₐ[R] A}
+    (hx : f (Z q (1, 0)) = g (Z q (1, 0))) (hf : f (Z q (0, 1)) = g (Z q (0, 1))) :
+    f = g := by
+  apply operatorEquiv.injective
+  apply Operators.ext <;> apply Units.ext <;> simp [hx, hf]
 
 end QPainleve.IntegralTorus
