@@ -6,8 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.LaurentSeries.EndpointBlock.Basic
-public import QPainleve.Algebra.QuantumTorus.PrimitiveWeight
-public import TauCeti.RingTheory.LaurentSeries.Rescale
+public import QPainleve.Algebra.QuantumTorus.IntegralTwist
 import TauCeti.RingTheory.HahnSeries.Addition
 
 /-!
@@ -45,21 +44,31 @@ def operators : IntegralTorus.Operators (p ^ r) (Module.End R V) where
 
 /-- A signed coordinate power acts as multiplication by the corresponding
 Laurent monomial. -/
-theorem operators_X_zpow (k : ℤ) (x : V) :
+@[simp] theorem operators_X_zpow (k : ℤ) (x : V) :
     (↑((operators m p τ a ℓ n r).X ^ k) : Module.End R V) x =
       (unitX ^ (r * k) : R⸨X⸩ˣ) • x := by
   simp only [operators, ← map_zpow, ← zpow_mul]
   rfl
 
+/-- The first generator multiplies by the chosen coordinate power. -/
+@[simp] theorem operators_X_apply (x : V) :
+    (↑(operators m p τ a ℓ n r).X : Module.End R V) x = (unitX ^ r : R⸨X⸩ˣ) • x := by
+  simpa only [zpow_one, mul_one] using operators_X_zpow m p τ a ℓ n r 1 x
+
 /-- Signed powers of the second generator act by integer powers of the
 Frobenius automorphism. -/
-theorem operators_F_zpow (k : ℤ) (x : V) :
+@[simp] theorem operators_F_zpow (k : ℤ) (x : V) :
     (↑((operators m p τ a ℓ n r).F ^ k) : Module.End R V) x =
       (frobenius m p τ a ℓ n ^ k) x := by
   change (LinearMap.GeneralLinearGroup.generalLinearEquiv R V
     ((operators m p τ a ℓ n r).F ^ k)) x = _
   rw [map_zpow]
   rfl
+
+/-- The second generator applies the endpoint Frobenius. -/
+@[simp] theorem operators_F_apply (x : V) :
+    (↑(operators m p τ a ℓ n r).F : Module.End R V) x = frobenius m p τ a ℓ n x := by
+  simpa only [zpow_one] using operators_F_zpow m p τ a ℓ n r 1 x
 
 variable {p r} (q : Rˣ)
 

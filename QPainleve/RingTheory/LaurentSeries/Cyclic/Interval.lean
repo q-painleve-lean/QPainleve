@@ -6,8 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.LaurentSeries.Cyclic.Filtration
-public import TauCeti.LinearAlgebra.Quotient.Subquotient
-import Mathlib.Data.Int.Interval
 
 /-!
 # Signed interval coordinates on a cyclic Laurent block
@@ -35,14 +33,13 @@ private theorem exists_mem_step_coeff (R : Type*) [CommRing R] (m : ℕ) (s t : 
     refine (mem_vanishingStep _).mpr fun k hk ↦ ?_
     unfold x
     rw [map_sum]
-    exact Finset.sum_eq_zero fun i hi ↦ by
-      simp [(hk.trans_le (Finset.mem_Ico.mp hi).1).ne]
+    simp only [degreeCoeff_pi_single_single, Finset.sum_ite_eq, Finset.mem_Ico]
+    simp [hk.not_ge]
   refine ⟨x, hx, fun k hk ↦ ?_⟩
   unfold x
-  rw [map_sum, Finset.sum_eq_single_of_mem k (Finset.mem_Ico.mpr hk)]
-  · simp
-  · intro i _ hi
-    simp [Ne.symm hi]
+  rw [map_sum]
+  simp only [degreeCoeff_pi_single_single, Finset.sum_ite_eq, Finset.mem_Ico]
+  simp [hk.1, hk.2]
 
 /-- Every window, including an empty one, has one copy of R per degree. -/
 def intervalEquiv (R : Type*) [CommRing R] (m : ℕ) (s t : ℤ) :

@@ -50,6 +50,13 @@ theorem ε_eq_zero_iff (m : ℤ × ℤ) : ε m = 0 ↔ Even m := by
 @[simp] theorem ε_neg (m : ℤ × ℤ) : ε (-m) = ε m :=
   ε_map (AddEquiv.neg _) m
 
+/-- The parity correction is one on a primitive character. -/
+theorem ε_of_isCoprime {a m : ℤ} (h : IsCoprime a m) : ε (a, m) = 1 := by
+  rw [ε_def, ite_eq_right]
+  rintro ⟨ha, hm⟩
+  have hd := h.isUnit_of_dvd' (Int.dvd_of_emod_eq_zero ha) (Int.dvd_of_emod_eq_zero hm)
+  exact (by decide : ¬IsUnit (2 : ℤ)) hd
+
 /-- Power of the multiplier in the ordered expression for a normalized monomial. -/
 def weight (m : ℤ × ℤ) : ℤ := (m.1 * m.2 - m.1 + m.2 - ε m) / 2
 
@@ -69,6 +76,25 @@ theorem twice_weight (m : ℤ × ℤ) :
   rcases Int.emod_two_eq_zero_or_one m.1 with h₁ | h₁ <;>
     rcases Int.emod_two_eq_zero_or_one m.2 with h₂ | h₂ <;>
     simp only [h₁, h₂] at h ⊢ <;> norm_num at h ⊢ <;> omega
+
+/-- At the origin the torus normalization cancels the carry in a full turn. -/
+theorem weight_neg_fst_of_isCoprime {a m : ℤ} (h : IsCoprime a m) :
+    weight (-a, m) = -((a - 1) * (m - 1) / 2) := by
+  have he := twice_weight (-a, m)
+  rw [ε_of_isCoprime h.neg_left] at he
+  dsimp only at he
+  ring_nf at he ⊢
+  omega
+
+/-- At infinity the opposite character contributes the degree shift m − 1
+before taking the normalized inverse. -/
+theorem weight_of_isCoprime {a m : ℤ} (h : IsCoprime a m) :
+    weight (a, m) = (a - 1) * (m - 1) / 2 + m - 1 := by
+  have he := twice_weight (a, m)
+  rw [ε_of_isCoprime h] at he
+  dsimp only at he
+  ring_nf at he ⊢
+  omega
 
 @[simp] theorem weight_neg (m : ℤ × ℤ) :
     weight (-m) = weight m + m.1 - m.2 := by
