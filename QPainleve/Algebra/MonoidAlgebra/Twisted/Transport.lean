@@ -6,14 +6,13 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.MonoidAlgebra.Twisted.Graded
-public import Mathlib.LinearAlgebra.Pi
 public import TauCeti.RepresentationTheory.ProjectiveRepresentation.Basic
 
 /-!
-# Transport from one grade
+# Transport on products of grades
 
-A linear map on a single fiber extends uniquely if it intertwines the stabilizer.
-Coordinatewise extensions intertwine the twisted algebra action on products.
+Compatible fiber maps intertwine the projective translations and the induced
+twisted algebra action on the full product of grades.
 -/
 
 public noncomputable section
@@ -24,71 +23,7 @@ variable {G I R : Type*} [AddGroup G] [AddGroup I] [Semiring R]
   {d : G →+ I} {c : G → G → Rˣ} {V W : I → Type*}
   [∀ i, AddCommMonoid (V i)] [∀ i, Module R (V i)]
   [∀ i, AddCommMonoid (W i)] [∀ i, Module R (W i)]
-  (A : GradedTranslations d c V) (B : GradedTranslations d c W)
-
-/-- The fiber maps intertwine every character. -/
-def Compatible (e : ∀ i, V i →ₗ[R] W i) : Prop :=
-  ∀ (g : G) (i j : I) (h : d g + i = j),
-    A.Intertwines B (e i) (e j) g h
-
-theorem compatible_iff (e : ∀ i, V i →ₗ[R] W i) :
-    A.Compatible B e ↔ ∀ (g : G) (i j : I) (h : d g + i = j),
-      A.Intertwines B (e i) (e j) g h := Iff.rfl
-
-variable {A B} {o : I} {f : V o →ₗ[R] W o}
-
-/-- A linear map intertwining the stabilizer at one grade extends uniquely
-to every grade when the degree map is onto. -/
-theorem existsUnique_extension (hd : Function.Surjective d)
-    (hf : ∀ g, ∀ h : d g + o = o, A.Intertwines B f f g h) :
-    ∃! e : ∀ i, V i →ₗ[R] W i, e o = f ∧ A.Compatible B e := by
-  choose t ht using fun i ↦ hd (i - o)
-  have he (i) : d (t i) + o = i := by rw [ht, sub_add_cancel]
-  let e (i) := (B.shift (t i) (he i)).toLinearMap.comp
-    (f.comp (A.shift (t i) (he i)).symm.toLinearMap)
-  have hs (i) : A.Intertwines B f (e i) (t i) (he i) := by
-    rw [intertwines_iff]
-    intro x
-    simp [e]
-  have hall (i) (g : G) (h : d g + o = i) :
-      A.Intertwines B f (e i) g h :=
-    (hs i).of_sub h (hf _ _)
-  refine ⟨e, ⟨?_, ?_⟩, ?_⟩
-  · apply LinearMap.ext
-    intro x
-    simpa using (intertwines_iff ..).mp (hall o 0 (by simp)) x
-  · rw [compatible_iff]
-    intro g i j h
-    exact (hall j (g + t i) (by rw [map_add, add_assoc, he, h])).of_add (hs i)
-  · rintro e' ⟨ho, hc⟩
-    funext i
-    apply LinearMap.ext
-    intro x
-    obtain ⟨y, rfl⟩ := (A.shift (t i) (he i)).surjective x
-    rw [compatible_iff] at hc
-    have hh := (intertwines_iff ..).mp (hc (t i) o i (he i)) y
-    rw [ho] at hh
-    exact hh.trans ((intertwines_iff ..).mp (hs i) y).symm
-
-/-- An isomorphism of one fiber extends to fiber isomorphisms: each translated
-map is the conjugate of the original map by two invertible shifts. -/
-theorem existsUnique_equiv_extension (hd : Function.Surjective d) {f : V o ≃ₗ[R] W o}
-    (hf : ∀ g, ∀ h : d g + o = o, A.Intertwines B f.toLinearMap f.toLinearMap g h) :
-    ∃! e : ∀ i, V i ≃ₗ[R] W i, e o = f ∧ A.Compatible B (fun i ↦ (e i).toLinearMap) := by
-  obtain ⟨e, ⟨ho, he⟩, hu⟩ := existsUnique_extension hd hf
-  have hb (i : I) : Function.Bijective (e i) := by
-    obtain ⟨g, hg⟩ := hd (i - o)
-    have h : d g + o = i := by rw [hg, sub_add_cancel]
-    have hh := (intertwines_iff ..).mp ((compatible_iff ..).mp he g o i h)
-    rw [ho] at hh
-    apply (Function.Bijective.of_comp_iff _ (A.shift g h).bijective).mp
-    rw [show (e i) ∘ A.shift g h = B.shift g h ∘ f from funext hh]
-    exact (B.shift g h).bijective.comp f.bijective
-  refine ⟨fun i ↦ LinearEquiv.ofBijective (e i) (hb i),
-    ⟨LinearEquiv.toLinearMap_injective ho, he⟩, ?_⟩
-  rintro e' ⟨h, hc⟩
-  have he' := hu (fun i ↦ (e' i).toLinearMap) ⟨congrArg LinearEquiv.toLinearMap h, hc⟩
-  exact funext fun i ↦ LinearEquiv.toLinearMap_injective (congrFun he' i)
+  {A : GradedTranslations d c V} {B : GradedTranslations d c W}
 
 /-- Translation on the full product of grades, with output at j read from
 the unique input grade sent to j. -/
