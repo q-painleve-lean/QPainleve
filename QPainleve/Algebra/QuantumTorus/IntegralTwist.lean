@@ -95,6 +95,39 @@ theorem skew_apply (m n : ℤ × ℤ) : skew m n = m.2 * n.1 - n.2 * m.1 := by
 theorem skew_isAlt : skew.IsAlt := by
   exact fun m ↦ neg_eq_zero.mpr ((Module.Basis.finTwoProd ℤ).detDualEquiv_self m)
 
+section Degree
+
+variable {v : ℤ × ℤ}
+
+/-- The degree of a character evaluated on a ray. -/
+def degree (v : ℤ × ℤ) : (ℤ × ℤ) →+ ℤ := (skew (-v.2, v.1)).toAddMonoidHom
+
+theorem degree_apply (v g : ℤ × ℤ) : degree v g = g.1 * v.1 + g.2 * v.2 := by
+  change skew _ _ = _
+  rw [skew_apply]
+  dsimp
+  ring
+
+@[simp] theorem degree_boundary (v : ℤ × ℤ) : degree v (-v.2, v.1) = 0 := by
+  exact skew_isAlt.self_eq_zero (-v.2, v.1)
+
+/-- A character pairing to one with the ray splits the degree map. -/
+theorem degree_surjective {u : ℤ × ℤ} (hu : degree v u = 1) :
+    Function.Surjective (degree v) :=
+  fun i ↦ ⟨i • u, by rw [map_zsmul, hu, smul_eq_mul, mul_one]⟩
+
+/-- The stabilizer of one grade consists precisely of the multiples of
+the boundary character. -/
+theorem degree_eq_zero_iff {u : ℤ × ℤ} (hu : degree v u = 1) (g : ℤ × ℤ) :
+    degree v g = 0 ↔ ∃ k : ℤ, k • (-v.2, v.1) = g := by
+  change -((Module.Basis.finTwoProd ℤ).detDualEquiv (-v.2, v.1) g) = 0 ↔ _
+  rw [neg_eq_zero]
+  apply Module.Basis.detDualEquiv_apply_eq_zero_iff (u := -u)
+  rw [map_neg]
+  exact hu
+
+end Degree
+
 /-- Integral multiplication exponent. -/
 def twist (m n : ℤ × ℤ) : ℤ := ordered m n + weight m + weight n - weight (m + n)
 
@@ -186,8 +219,8 @@ theorem Z_comm (m n : ℤ × ℤ) :
 theorem Z_boundary_mul (v m : ℤ × ℤ) :
     Z q (-v.2, v.1) * Z q m =
       ((q ^ (m.1 * v.1 + m.2 * v.2) : Rˣ) : R) • (Z q m * Z q (-v.2, v.1)) := by
-  rw [Z_comm, skew_apply]
-  simp [mul_comm, sub_eq_add_neg]
+  rw [Z_comm, ← degree_apply]
+  rfl
 
 @[simp] theorem twist_neg (m : ℤ × ℤ) : twist m (-m) = -ε m := by
   have h := twice_twist m (-m)

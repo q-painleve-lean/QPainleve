@@ -6,8 +6,7 @@ Authors: The QPainleve contributors
 module
 
 import TauCeti.Algebra.Order.Floor.BigOperators
-public import QPainleve.RingTheory.LaurentSeries.DifferenceEquation.CyclicBlock
-public import QPainleve.RingTheory.LaurentSeries.WeightedLattice
+public import QPainleve.RingTheory.LaurentSeries.DifferenceEquation.Cyclic.Block
 import TauCeti.Data.ZMod.Torsor
 import TauCeti.Data.ZMod.IntCast
 import TauCeti.Algebra.Module.LinearMap.End

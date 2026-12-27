@@ -1,0 +1,69 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import TauCeti.LinearAlgebra.TensorProduct.ScalarExtension
+
+import TauCeti.LinearAlgebra.Exact
+
+/-!
+# Base change of a kernel with relatively flat quotient
+
+For a short exact sequence of `A`-modules ending in an `R`-flat module, the first
+term pulls back to the kernel of the pulled-back projection along any `R → S`. We use
+the coefficient algebra `A ⊗[R] S` without any flatness condition on `S`.
+-/
+
+public noncomputable section
+
+open scoped TensorProduct
+
+namespace Function.Exact
+
+variable {R A K M Q : Type*} [CommRing R] [CommRing A] [Algebra R A]
+    [AddCommGroup K] [Module A K] [AddCommGroup M] [Module A M]
+    [AddCommGroup Q] [Module A Q] [Module R Q] [IsScalarTower R A Q] [Module.Flat R Q]
+    {i : K →ₗ[A] M} {f : M →ₗ[A] Q} (h : Function.Exact i f)
+    (hi : Function.Injective i) (hf : Function.Surjective f) (S : Type*) [Ring S] [Algebra R S]
+
+include h hf hi in
+/-- In a short exact sequence with relatively flat last term, the first map
+stays injective after an arbitrary change of ground ring. -/
+theorem baseChange_injective_of_surjective_of_flat :
+    Function.Injective (i.baseChange (A ⊗[R] S)) := by
+  let e := h.linearEquivOfInjective hi
+  have he : (LinearMap.ker f).subtype ∘ₗ e.toLinearMap = i :=
+    LinearMap.ext fun x ↦ Function.Exact.coe_linearEquivOfInjective_apply h hi x
+  rw [← he, LinearMap.baseChange_comp]
+  exact (f.baseChange_ker_subtype_injective_of_surjective_of_flat hf S).comp
+    (e.baseChange A (A ⊗[R] S) _ _).injective
+
+/-- Pulling back a short exact sequence ending in a relatively flat module
+identifies its first term with the kernel of the pulled-back surjection.
+Use `LinearMap.exact_subtype_ker_map` for kernels and
+`LinearMap.exact_subtype_mkQ` for submodule quotients. -/
+def kerBaseChangeEquivOfRestrictFlat :
+    (A ⊗[R] S) ⊗[A] K ≃ₗ[A ⊗[R] S] (f.baseChange (A ⊗[R] S)).ker := by
+  refine Function.Exact.linearEquivOfInjective ?_
+    (h.baseChange_injective_of_surjective_of_flat (R := R) hi hf S)
+  rw [LinearMap.baseChange_eq_lTensor, LinearMap.baseChange_eq_lTensor]
+  exact lTensor_exact _ h hf
+
+/-- The comparison induces the original base-changed map on every tensor. -/
+@[simp]
+theorem kerBaseChangeEquivOfRestrictFlat_apply (z : (A ⊗[R] S) ⊗[A] K) :
+    ↑(h.kerBaseChangeEquivOfRestrictFlat hi hf S z) = i.baseChange (A ⊗[R] S) z :=
+  Function.Exact.coe_linearEquivOfInjective_apply _ _ z
+
+/-- The inverse comparison is computed by testing equality in the ambient module. -/
+@[simp]
+theorem kerBaseChangeEquivOfRestrictFlat_symm_apply_eq
+    (z : (f.baseChange (A ⊗[R] S)).ker) (x : (A ⊗[R] S) ⊗[A] K) :
+    (h.kerBaseChangeEquivOfRestrictFlat hi hf S).symm z = x ↔
+      z.val = i.baseChange (A ⊗[R] S) x := by
+  rw [LinearEquiv.symm_apply_eq, Subtype.ext_iff, kerBaseChangeEquivOfRestrictFlat_apply]
+
+end Function.Exact

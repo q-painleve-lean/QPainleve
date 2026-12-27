@@ -41,6 +41,13 @@ open QPainleve
 
 variable {X Y Z X' Y' Z' : Scheme.{u}} {m n : ℕ}
 
+/-- The projections of arbitrary ideal-sheaf blowups are separated, so a
+lift of a quasi-compact map through a tower is again quasi-compact. -/
+instance isSeparated_toBase (T : BlowupTower X n Y) : IsSeparated T.toBase := by
+  induction T with
+  | nil => rw [toBase_nil]; infer_instance
+  | snoc T I ih => rw [toBase_snoc]; infer_instance
+
 /-- The final scheme of a blowup tower on a Noetherian scheme is Noetherian. -/
 theorem isNoetherian (T : BlowupTower X n Y) [IsNoetherian X] : IsNoetherian Y :=
   isNoetherian_of_finiteType T.toBase
