@@ -66,6 +66,47 @@ theorem translationFiberEquiv_symm_apply (v : A →+ N) (z₀ : Multiplicative N
     ((translationFiberEquiv k v z₀).symm j).val (ofAdd x) =
       z₀ (ofAdd x) * j (ofAdd (x : N ⧸ v.range)) := (rfl)
 
+/-- If the charges generate the ambient group, equality of periods determines
+a unique translation over the original group of values. -/
+theorem existsUnique_center_translation_iff {G : Type*} [CommGroup G]
+    (v : A →+ N) (hv : Function.Surjective v) (c₁ c₂ : Multiplicative A →* G) :
+    (∃! z : Multiplicative N →* G, c₁ * z.comp v.toMultiplicative = c₂) ↔
+      ∀ a ∈ v.ker, c₁ (ofAdd a) = c₂ (ofAdd a) := by
+  constructor
+  · rintro ⟨z, rfl, _⟩ a ha
+    simp [AddMonoidHom.mem_ker.mp ha]
+  · intro h
+    let ratio := (c₂ / c₁).toAdditiveRight
+    have hker : v.ker ≤ ratio.ker := by
+      intro a ha
+      simp [ratio, h a ha]
+    let u := v.liftOfSurjective hv ⟨ratio, hker⟩
+    have hu : c₁ * (MonoidHom.toAdditiveRight.symm u).comp v.toMultiplicative = c₂ := by
+      apply MonoidHom.ext
+      intro a
+      apply mul_eq_of_eq_div'
+      change (u (v a.toAdd)).toMul = _
+      simp [u, AddMonoidHom.liftOfSurjective, ratio]
+    refine ⟨_, hu, fun z hz ↦ ?_⟩
+    have hcomp := mul_left_cancel (hz.trans hu.symm)
+    apply MonoidHom.ext
+    intro n
+    obtain ⟨a, ha⟩ := hv n.toAdd
+    simpa [ha] using DFunLike.congr_fun hcomp (ofAdd a)
+
+/-- Equal periods give a canonical ratio on the image of the charge map. -/
+theorem exists_ratio_on_image {G : Type*} [CommGroup G]
+    (v : A →+ N) (c₁ c₂ : Multiplicative A →* G)
+    (h : ∀ a ∈ v.ker, c₁ (ofAdd a) = c₂ (ofAdd a)) :
+    ∃ χ : Multiplicative v.range →* G,
+      ∀ a : A, χ (ofAdd (v.rangeRestrict a)) = c₂ (ofAdd a) / c₁ (ofAdd a) := by
+  obtain ⟨χ, hχ, _⟩ := (existsUnique_center_translation_iff v.rangeRestrict
+    v.rangeRestrict_surjective c₁ c₂).mpr (by rwa [AddMonoidHom.ker_rangeRestrict])
+  refine ⟨χ, fun a ↦ ?_⟩
+  apply eq_div_of_mul_eq'
+  rw [mul_comm]
+  exact DFunLike.congr_fun hχ (ofAdd a)
+
 /-- Two centers are related by a translation exactly when their characters agree on the
 charge kernel. The existence direction extends their ratio from the charge image to the
 ambient group for any rootable commutative group of character values. -/
@@ -77,21 +118,17 @@ theorem exists_center_translation_iff {G : Type*} [CommGroup G] [IsRootableBy G 
   · rintro ⟨z, rfl⟩ a ha
     simp [AddMonoidHom.mem_ker.mp ha]
   · intro h
-    let ratio := (c₂ / c₁).toAdditiveRight
-    have hker : v.rangeRestrict.ker ≤ ratio.ker := by
-      rw [AddMonoidHom.ker_rangeRestrict]
-      intro a ha
-      simp [ratio, h a ha]
+    obtain ⟨χ, hχ⟩ := exists_ratio_on_image v c₁ c₂ h
     have : IsDivisibleBy (Additive G) ℕ :=
       ⟨fun a _ hn ↦ (IsRootableBy.exists_root a.toMul hn).imp fun _ h ↦ congrArg Additive.ofMul h⟩
     obtain ⟨u, hu⟩ :=
       (Module.Baer.of_isDivisibleBy (A := Additive G)).extension_property_addMonoidHom
-      v.range.subtype Subtype.val_injective
-      (v.rangeRestrict.liftOfSurjective v.rangeRestrict_surjective ⟨ratio, hker⟩)
+      v.range.subtype Subtype.val_injective χ.toAdditiveRight
     refine ⟨MonoidHom.toAdditiveRight.symm u, ?_⟩
     apply MonoidHom.ext
     intro a
     apply mul_eq_of_eq_div'
-    simpa [ratio] using congrArg Additive.toMul (DFunLike.congr_fun hu (v.rangeRestrict a.toAdd))
+    exact (congrArg Additive.toMul (DFunLike.congr_fun hu (v.rangeRestrict a.toAdd))).trans
+      (hχ a.toAdd)
 
 end QPainleve.CharacterTorus
