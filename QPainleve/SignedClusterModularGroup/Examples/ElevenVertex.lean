@@ -10,7 +10,7 @@ public import QPainleve.Algebra.Cluster.ChargeKernel.Basic
 public import QPainleve.Algebra.Cluster.Tropical.Basic
 public import QPainleve.Algebra.Cluster.Word.Exponent
 public import QPainleve.Algebra.Cluster.Word.Pullback
-public import QPainleve.LinearAlgebra.Determinant.Dual
+public import QPainleve.LinearAlgebra.Determinant.Dual.Basic
 
 /-!
 # The eleven-vertex seed for a one-component boundary
