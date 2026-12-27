@@ -107,16 +107,13 @@ theorem FullProductCondition.existsUnique_solution_of_mem (h : FullProductCondit
   have solve {d : ℚ} (hd : c ≤ d) (hY : Y ∈ cyclicMatrixLattice R R m n d) :=
     (h.mono hd).exists_solution ha hb (cyclicMatrixLattice_antitone R
       (add_le_of_nonpos_right (min_le_left _ _)) hY)
-  obtain ⟨X, ⟨hx, he, hf⟩, huniq⟩ := solve le_rfl hy
+  obtain ⟨X, ⟨_, he, hf⟩, huniq⟩ := solve le_rfl hy
   refine ⟨X, ⟨he, hf, ?_⟩, fun Z hz ↦ huniq Z ⟨hz.2.2 c hy, hz.1, hz.2.1⟩⟩
   intro d hd
   have hm : Y ∈ cyclicMatrixLattice R R m n (max c d) :=
     (max_choice c d).elim (fun e ↦ e.symm ▸ hy) (fun e ↦ e.symm ▸ hd)
-  obtain ⟨Z, ⟨hz, he', _⟩, _⟩ := solve (le_max_left _ _) hm
-  have heq := (((h.mono (le_max_left c d)).bijOn_symm_sub ha hb).injOn).eq_of_antitone
-    (f := fun W ↦ T.symm W - W) (x := Z) (y := X)
-    (L := fun k ↦ cyclicMatrixLattice R R m n k) (h.bijOn_symm_sub ha hb).injOn
-    (fun _ _ hle ↦ cyclicMatrixLattice_antitone R hle) hz hx (he'.trans he.symm)
+  obtain ⟨Z, ⟨hz, he', hf'⟩, _⟩ := solve (le_max_left _ _) hm
+  have heq := huniq Z ⟨cyclicMatrixLattice_antitone R (le_max_left _ _) hz, he', hf'⟩
   exact heq ▸ cyclicMatrixLattice_antitone R (le_max_right _ _) hz
 
 end TauCeti.LaurentSeries
