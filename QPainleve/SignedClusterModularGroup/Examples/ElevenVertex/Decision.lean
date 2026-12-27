@@ -121,7 +121,8 @@ private theorem xPullback_eq_iff_columns (w v : Word B B) :
     let β := exchangeKernelBasis.map (LinearEquiv.ofEq _ _ hK.symm)
     simpa only [transportedColumns, funext_iff, β, Module.Basis.map_apply,
       LinearEquiv.coe_ofEq_apply, coe_exchangeKernelBasis_apply] using
-      Q.xPullback_eq_iff_exponentEquiv_eq_on_basis_of_squarefree R.hasNodalModel hE
+      Q.xPullback_eq_iff_exponentEquiv_eq_on_basis_of_squarefree
+        (R.presentation.hasNodalModel_of_contraction R.isNodalContraction) hE
         (by rw [hcls]; exact hprim) (by rw [hcls]; exact hnef)
         (by rw [hcls]; exact hsq) squarefree_one k p q β
   rcases hR.basis_parameters with ⟨rfl, _⟩ | ⟨rfl, _⟩

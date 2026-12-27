@@ -102,10 +102,6 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 abbrev markedSurface : MarkedSurface k₀ n B XTor[r] :=
   MarkedSurface.ofBoundary D A μ R.evaluation
 
-/-- The recorded contraction supplies the nodal model used by the moving family. -/
-theorem hasNodalModel : R.presentation.HasNodalModel R.center R.markedSurface :=
-  R.presentation.hasNodalModel_of_contraction R.isNodalContraction
-
 /-- The coordinate units of the center in the oriented frame. -/
 abbrev parameters : Fin r → k₀ˣ :=
   param[R.center]

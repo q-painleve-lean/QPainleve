@@ -86,7 +86,8 @@ theorem nonempty_signedLoopSubstitutions_mulEquiv_of_isometry
   obtain ⟨hp, hn, hs⟩ := (M.primitive_nef_square_zero_iff_of_isometry hM e q hq a
     (fun j ↦ (ha j).trans (congrArg e (congrFun hclass j).symm))).mpr ⟨hprim, hnef, hsq⟩
   obtain ⟨P, _⟩ := R.presentation.exists_picardGroupEquivs_of_nodal_model
-    R.hasNodalModel (Fan.rayExchangeMatrix_matrix b R.presentation.rays) hp hn hs
+    (R.presentation.hasNodalModel_of_contraction R.isNodalContraction)
+    (Fan.rayExchangeMatrix_matrix b R.presentation.rays) hp hn hs
   let f := (signedLoopPullbacksQsfMulEquiv k₀ E).symm.trans
     ((signedLoopPullbacksReindex k₀ E o.symm).trans (by rw [hE]))
   rw [← hclass]

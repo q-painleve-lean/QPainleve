@@ -80,13 +80,10 @@ namespace FiniteMarkedReferenceFiber
 
 variable (R)
 
-/-- The orders of the independent coordinates along the numbered surviving boundary. -/
-def boundaryOrders : Fin n → Fin r → ℤ :=
-  R.reference.contraction.numberedBoundaryOrders cartier[R.reference.markedSurface]
-
 /-- The reference contraction certifies its seed and order table for signed loop comparison. -/
 theorem comparisonInput : (Q).IsSignedLoopComparisonInput R.reference.contraction
-    R.reference.exchangeMatrix R.boundaryOrders :=
+    R.reference.exchangeMatrix
+    (R.reference.contraction.numberedBoundaryOrders cartier[R.reference.markedSurface]) :=
   ⟨Fan.rayExchangeMatrix_matrix R.basis (Q).rays, rfl⟩
 
 end FiniteMarkedReferenceFiber

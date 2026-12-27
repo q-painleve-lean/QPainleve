@@ -67,7 +67,8 @@ theorem FiniteMarkedReferenceFiber.nonempty_picardGroupIdentification [IsIntegra
   have hd : M₀.boundaryClass M₀.isEffectiveCartier_boundaryIdeal = R.marking.symm ∘ d :=
     funext (MarkedSurface.boundaryClass_ofBoundary D A R.marking R.reference.evaluation hD)
   have hgroups := R.reference.presentation.exists_picardGroupEquivs_of_nodal_model (M₀ := M₀)
-    R.reference.hasNodalModel hE (by rwa [hδ]) (by rwa [hδ]) (by rwa [hδ])
+    (R.reference.presentation.hasNodalModel_of_contraction R.reference.isNodalContraction)
+    hE (by rwa [hδ]) (by rwa [hδ]) (by rwa [hδ])
   rw [hd] at hgroups
   obtain ⟨identification, hM⟩ := hgroups
   exact ⟨⟨identification, hM⟩⟩
