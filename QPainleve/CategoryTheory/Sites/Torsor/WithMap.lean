@@ -23,16 +23,18 @@ open CategoryTheory Opposite
 
 universe w v u
 
+-- Spell out the target T ⟶ X so simp indexes the rule without an unop (op T) projection.
 /-- Restricting the section represented by a site morphism is precomposition. -/
+@[simp]
 theorem CategoryTheory.GrothendieckTopology.uliftYonedaMulActionSheafSectionEquiv_symm_map
     {C : Type u} [Category.{v} C] [CartesianMonoidalCategory C]
     {J : GrothendieckTopology C} [J.Subcanonical] (G : Grp C) (X : C) [ModObj G.X X]
     {U V : C} (a : V ⟶ U) (x : U ⟶ X) :
-    (J.uliftYonedaMulActionSheaf.{w} G X).sheaf.obj.map a.op
-      ((GrothendieckTopology.uliftYonedaMulActionSheafSectionEquiv.{w} (J := J)
-          G X (op U)).symm x) =
-        (GrothendieckTopology.uliftYonedaMulActionSheafSectionEquiv.{w} (J := J)
-          G X (op V)).symm (a ≫ x) := by
+    let Y := J.uliftYonedaMulActionSheaf.{w} G X
+    let e (T : C) : Y.sheaf.obj.obj (op T) ≃ (T ⟶ X) :=
+      GrothendieckTopology.uliftYonedaMulActionSheafSectionEquiv.{w} (J := J) G X (op T)
+    Y.sheaf.obj.map a.op ((e U).symm x) = (e V).symm (a ≫ x) := by
+  intro Y e
   simpa only [GrothendieckTopology.uliftYonedaMulActionSheafRepresentableBy_homEquiv] using
     ((GrothendieckTopology.uliftYonedaMulActionSheafRepresentableBy.{w}
       (J := J) G X).homEquiv_comp a x).symm
@@ -51,7 +53,8 @@ noncomputable def trivialHomTrivialEquivOfRepresentable
     (J : GrothendieckTopology C) [J.Subcanonical] (G : Grp C) (X : C) [ModObj G.X X]
     {U : C} (x y : U ⟶ X) :
     let Y := J.uliftYonedaMulActionSheaf.{w} G X
-    let e := uliftYonedaMulActionSheafSectionEquiv.{w} (J := J) G X (op U)
+    let e : Y.sheaf.obj.obj (op U) ≃ (U ⟶ X) :=
+      uliftYonedaMulActionSheafSectionEquiv.{w} (J := J) G X (op U)
     (trivial Y (U := U) (e.symm x) ⟶ trivial Y (U := U) (e.symm y)) ≃
       { g : U ⟶ G.X // g • x = y } := by
   intro Y e
@@ -113,10 +116,11 @@ theorem trivialHomTrivialEquivOfRepresentable_apply_one {x y : U ⟶ X} :
 
 /-- Under the canonical trivializations, pulling back an arrow restricts its
 transporter by precomposition. -/
-theorem trivialHomTrivialEquivOfRepresentable_pullback
+@[simp] theorem trivialHomTrivialEquivOfRepresentable_pullback
     {V : C} (a : V ⟶ U) {x y : U ⟶ X} :
     let Y := J.uliftYonedaMulActionSheaf.{w} G X
-    let e (T : C) := uliftYonedaMulActionSheafSectionEquiv.{w} (J := J) G X (op T)
+    let e (T : C) : Y.sheaf.obj.obj (op T) ≃ (T ⟶ X) :=
+      uliftYonedaMulActionSheafSectionEquiv.{w} (J := J) G X (op T)
     let hx := uliftYonedaMulActionSheafSectionEquiv_symm_map.{w} (J := J) G X a x
     let hy := uliftYonedaMulActionSheafSectionEquiv_symm_map.{w} (J := J) G X a y
     ∀ φ : trivial Y (U := U) ((e U).symm x) ⟶ trivial Y (U := U) ((e U).symm y),
