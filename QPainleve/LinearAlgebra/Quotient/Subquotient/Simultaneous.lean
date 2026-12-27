@@ -38,8 +38,11 @@ theorem simultaneous_injective : Function.Injective (simultaneous P Q) := by
 
 /-- Every class has a representative lying in all numerators and in every
 denominator except possibly its own. -/
-@[expose] def IndependentLifts : Prop :=
+def IndependentLifts : Prop :=
   ∀ i, P i ≤ ((⨅ k, P k) ⊓ ⨅ j, ⨅ _ : j ≠ i, Q j) ⊔ Q i
+
+theorem independentLifts_iff : IndependentLifts P Q ↔
+    ∀ i, P i ≤ ((⨅ k, P k) ⊓ ⨅ j, ⨅ _ : j ≠ i, Q j) ⊔ Q i := by rfl
 
 /-- A preimage of a tuple supported at one index gives an isolated lift. -/
 theorem independentLifts_of_surjective (hs : Function.Surjective (simultaneous P Q)) :
@@ -76,9 +79,7 @@ theorem simultaneous_surjective_iff [Finite ι] :
       exact (mem_iInf _).mp ((mem_iInf _).mp hz' j) hj
   choose z hz using he
   refine ⟨∑ i, z i, ?_⟩
-  rw [map_sum]
-  ext i
-  simp [hz, Finset.sum_apply]
+  simpa only [map_sum, hz] using Finset.univ_sum_single y
 
 /-- Simultaneous restriction as an isomorphism when the lifts exist. -/
 def simultaneousEquiv [Finite ι] (h : IndependentLifts P Q) :

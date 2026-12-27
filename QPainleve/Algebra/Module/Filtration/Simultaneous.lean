@@ -8,7 +8,6 @@ module
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Simultaneous
 public import Mathlib.LinearAlgebra.TensorProduct.Pi
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-public import Mathlib.RingTheory.Finiteness.Defs
 public import Mathlib.LinearAlgebra.Dimension.Constructions
 import Mathlib.Data.Int.Interval
 import Mathlib.Order.SuccPred.Int
@@ -30,14 +29,19 @@ variable {R M ι : Type*} [Ring R] [AddCommGroup M] [Module R M]
   {F : ι → ℤ → Submodule R M} {l r : ι → ℤ}
 
 /-- Keeping all other labels at the upper bound, lift each single grade. -/
-@[expose] def HasGradeLifts (F : ι → ℤ → Submodule R M) (l r : ι → ℤ) : Prop :=
+def HasGradeLifts (F : ι → ℤ → Submodule R M) (l r : ι → ℤ) : Prop :=
   ∀ i, ∀ s ∈ Set.Ico (l i) (r i), ∀ x ∈ F i s,
     ∃ y ∈ F i s, (∀ j, j ≠ i → y ∈ F j (r j)) ∧ x - y ∈ F i (s + 1)
+
+theorem hasGradeLifts_iff : HasGradeLifts F l r ↔
+    ∀ i, ∀ s ∈ Set.Ico (l i) (r i), ∀ x ∈ F i s,
+      ∃ y ∈ F i s, (∀ j, j ≠ i → y ∈ F j (r j)) ∧ x - y ∈ F i (s + 1) := by rfl
 
 /-- Single-grade interpolation is sufficient for independent lifts of whole intervals. -/
 theorem HasGradeLifts.independentLifts (h : HasGradeLifts F l r)
     (ha : ∀ i, Antitone (F i)) (hl : l ≤ r) :
     IndependentLifts (fun i ↦ F i (l i)) (fun i ↦ F i (r i)) := by
+  rw [independentLifts_iff]
   intro i
   let A := (⨅ k, F k (l k)) ⊓ ⨅ j, ⨅ _ : j ≠ i, F j (r j)
   have he (s : ℤ) (hs : s ∈ Set.Ico (l i) (r i)) :
@@ -63,6 +67,7 @@ without changing the other coordinates. -/
 theorem IndependentLifts.hasGradeLifts
     (h : IndependentLifts (fun i ↦ F i (l i)) (fun i ↦ F i (r i)))
     (ha : ∀ i, Antitone (F i)) : HasGradeLifts F l r := by
+  rw [independentLifts_iff] at h
   intro i s hs x hx
   obtain ⟨y, ⟨_, hy⟩, z, hz, he⟩ := mem_sup.mp (h i (ha i hs.1 hx))
   have hz' : x - y ∈ F i (s + 1) := by
@@ -132,11 +137,14 @@ def intervalEquivBaseChange (ha : ∀ i, Antitone (F i)) (hl : l ≤ r) (h : Has
 
 omit [Finite ι] in
 include ha hl h e in
-/-- Over any field of coefficients, sum the lengths weighted by the ranks of
-the grades. This also accounts for empty and negative-degree intervals. -/
-theorem finrank_interval_baseChange [Fintype ι] (K : Type*) [Field K] [Algebra R K]
+/-- When all base-changed grades are finite free, the rank is the sum of the
+interval lengths weighted by their grades’ ranks. -/
+theorem finrank_interval_baseChange [Fintype ι] (K : Type*) [CommRing K] [Nontrivial K]
+    [Algebra R K]
     [∀ i, ∀ s : Set.Ico (l i) (r i),
       Module.Finite K (K ⊗[R] (F i s).Subquotient (F i (s + 1)))]
+    [∀ i, ∀ s : Set.Ico (l i) (r i),
+      Module.Free K (K ⊗[R] (F i s).Subquotient (F i (s + 1)))]
     (d : ι → ℕ) (hd : ∀ i, ∀ s : Set.Ico (l i) (r i),
       Module.finrank K (K ⊗[R] (F i s).Subquotient (F i (s + 1))) = d i) :
     Module.finrank K (K ⊗[R] (⨅ i, F i (l i)).Subquotient (⨅ i, F i (r i))) =
