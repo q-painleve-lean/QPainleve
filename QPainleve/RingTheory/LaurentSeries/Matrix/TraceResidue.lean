@@ -7,6 +7,7 @@ module
 
 public import QPainleve.RingTheory.LaurentSeries.Matrix.AdjointTransport
 public import QPainleve.LinearAlgebra.Matrix.Trace.Orthogonal
+import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.InnerAut
 public import TauCeti.RingTheory.LaurentSeries.CoefficientDuality
 
 /-!
@@ -117,8 +118,13 @@ theorem traceResidue_localAdjointTransport [DecidableEq n] (q : Rˣ) (A : (Matri
         (localAdjointTransport q A F) (localAdjointTransport q A G) =
       traceResidue ((unitX : R⸨X⸩ˣ)⁻¹).val n F G := by
   rw [val_inv_unitX, traceResidue_single_neg_one, traceResidue_single_neg_one,
-    ← map_mul, localAdjointTransport_apply, Matrix.trace_units_conj',
-    ← AddMonoidHom.map_trace, coeff_rescale]
+    ← map_mul]
+  have ht := Matrix.GeneralLinearGroup.trace_innerAut_map (rescale q).toRingHom A⁻¹ (F * G)
+  rw [Matrix.GeneralLinearGroup.innerAut_apply, inv_inv] at ht
+  rw [localAdjointTransport_apply]
+  erw [ht]
+  change (rescale q (F * G).trace).coeff 0 = _
+  rw [coeff_rescale]
   simp
 
 end TauCeti.LaurentSeries

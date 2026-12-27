@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Data.Matrix.Basic
 public import TauCeti.RingTheory.LaurentSeries.Rescale
-import Mathlib.Algebra.Ring.Action.ConjAct
+import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.InnerAut
 
 /-! # Rescaling and conjugating Laurent matrices -/
 
@@ -23,20 +23,20 @@ variable {R n : Type*} [CommSemiring R] [Fintype n] [DecidableEq n]
 scaled by `q` and the frame changed by `A`. -/
 def localAdjointTransport (q : Rˣ) (A : (Matrix n n R⸨X⸩)ˣ) :
     Matrix n n R⸨X⸩ ≃ₐ[R] Matrix n n R⸨X⸩ := by
-  letI : SMulCommClass (Matrix n n R⸨X⸩) R (Matrix n n R⸨X⸩) := SMulCommClass.symm _ _ _
-  exact (rescale q).mapMatrix.trans
-    (MulSemiringAction.toAlgEquiv R _ (ConjAct.toConjAct A⁻¹))
+  refine (rescale q).mapMatrix.trans ?_
+  refine { Matrix.GeneralLinearGroup.innerAut A⁻¹ with map_smul' := ?_ }
+  exact fun r X ↦ (Matrix.GeneralLinearGroup.innerAut A⁻¹).toLinearMap.map_smul_of_tower r X
 
 @[simp] theorem localAdjointTransport_apply (q : Rˣ) (A : (Matrix n n R⸨X⸩)ˣ)
     (F : Matrix n n R⸨X⸩) :
     localAdjointTransport q A F = (A⁻¹).val * F.map (rescale q) * A.val := by
-  simp [localAdjointTransport, ConjAct.units_smul_def]
+  simp [localAdjointTransport, -map_inv, Matrix.GeneralLinearGroup.innerAut_apply]
 
 /-- Inverse transport changes frame back before undoing the rescaling. -/
 @[simp] theorem localAdjointTransport_symm_apply (q : Rˣ) (A : (Matrix n n R⸨X⸩)ˣ)
     (F : Matrix n n R⸨X⸩) :
     (localAdjointTransport q A).symm F = (A.val * F * (A⁻¹).val).map (rescale q⁻¹) := by
-  simp [localAdjointTransport, AlgEquiv.mapMatrix_symm, ConjAct.units_smul_def, map_inv,
+  simp [localAdjointTransport, AlgEquiv.mapMatrix_symm, map_inv,
     AlgEquiv.aut_inv]
 
 end TauCeti.LaurentSeries
