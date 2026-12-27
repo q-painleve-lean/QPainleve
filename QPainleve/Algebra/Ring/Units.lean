@@ -42,5 +42,5 @@ theorem Units.isUnit_mul_zpow_sub_mul_zpow {S : Type*} [CommRing S]
     IsUnit ((↑(x * q ^ m) : S) - ↑(y * q ^ n)) := by
   have he := h.mul (y * q ^ m).isUnit
   rw [sub_mul, ← Units.val_mul, ← Units.val_mul, ← mul_assoc, div_mul_cancel,
-    mul_left_comm (q ^ (n - m)), ← zpow_add, show n - m + m = n by omega] at he
+    mul_left_comm (q ^ (n - m)), ← zpow_add, Int.sub_add_cancel] at he
   exact he

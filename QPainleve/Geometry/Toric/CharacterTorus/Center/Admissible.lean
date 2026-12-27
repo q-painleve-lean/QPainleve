@@ -51,7 +51,7 @@ theorem isUnit_sub_translates (h : Admissible d roots (periodMap v t))
     have hmn : m ≠ n := fun he ↦ hne (he ▸ rfl)
     rw [mul_comm (t i), mul_comm (t i)]
     rcases hmn.lt_or_gt with hlt | hgt
-    · simpa only [neg_sub] using (Units.isUnit_zpow_mul_sub_zpow_mul_of_lt hq (t i) n m hlt).neg
+    · exact IsUnit.sub_iff.mpr (Units.isUnit_zpow_mul_sub_zpow_mul_of_lt hq (t i) n m hlt)
     exact Units.isUnit_zpow_mul_sub_zpow_mul_of_lt hq (t i) m n hgt
   have ha := (avoidsRootPowers_iff b v t q).mpr hr
   exact Units.isUnit_mul_zpow_sub_mul_zpow
