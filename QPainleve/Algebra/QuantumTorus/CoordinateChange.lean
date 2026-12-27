@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.Algebra.MonoidAlgebra.Twisted.Character
 public import QPainleve.Algebra.QuantumTorus.IntegralTwist
 import TauCeti.LinearAlgebra.Determinant.Basic
 public import TauCeti.Algebra.QuantumTorus.Map
@@ -56,15 +57,14 @@ variable (e : (ℤ × ℤ) ≃+ (ℤ × ℤ)) (he : ∀ m n, skew (e m) (e n) = 
 
 /-- Pullback under a change of positive coordinates and origin. -/
 def change (he : ∀ m n, skew (e m) (e n) = skew m n) : Torus q ≃ₐ[R] Torus q :=
-  (TwistedMonoidAlgebra.equivOfCoboundary (factor q) (factor q) γ
-    (fun a b ↦ by rw [map_mul γ])).trans
+  (TwistedMonoidAlgebra.characterAction (factor q) γ).trans
     (TwistedMonoidAlgebra.domCongr (AddEquiv.toMultiplicative e) fun a b ↦ by
       rw [factor_apply, factor_apply]
       exact congrArg (fun i : ℤ ↦ q ^ i) (twist_map e he a.toAdd b.toAdd).symm)
 
 @[simp] theorem change_Z (m : ℤ × ℤ) :
     change q e γ he (Z q m) = (γ (ofAdd m) : R) • Z q (e m) := by
-  rw [change, Z_def, AlgEquiv.trans_apply, TwistedMonoidAlgebra.equivOfCoboundary_of,
+  rw [change, Z_def, AlgEquiv.trans_apply, TwistedMonoidAlgebra.characterAction_of,
     map_smul, TwistedMonoidAlgebra.domCongr_of, Z_def]
   rfl
 
