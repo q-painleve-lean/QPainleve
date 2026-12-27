@@ -78,19 +78,19 @@ theorem FullProductCondition.bijOn_symm_sub (h : FullProductCondition a b u v q 
     simpa using bijOn_symm_sub_cyclicMatrixShift_of_isUnit ha u v q c (h he)
   · exact bijOn_symm_sub_cyclicMatrixShift_of_ne a b u v q he _
 
-/-- On input of weight at least c the inverse of the reverse difference
-preserves the cutoff. The solution for the forward difference is its sum
-with the input. -/
+/-- For input at the target cutoff of the reverse difference, the unique
+solution has weight at least c. Adding the input gives a solution of the
+forward equation. -/
 theorem FullProductCondition.exists_solution (h : FullProductCondition a b u v q c)
     {Y : Matrix (ZMod m) (ZMod n) R⸨X⸩}
-    (hy : Y ∈ cyclicMatrixLattice R R m n c) :
+    (hy : Y ∈ cyclicMatrixLattice R R m n
+      (c + min 0 ((b : ℚ) / n - (a : ℚ) / m))) :
     let T := cyclicMatrixShift a b u v q
     ∃! X, X ∈ cyclicMatrixLattice R R m n c ∧
       T.symm X - X = Y ∧ X + Y - T (X + Y) = Y := by
   intro T
   have ht := h.bijOn_symm_sub ha hb
-  obtain ⟨X, hx, he⟩ := ht.surjOn (cyclicMatrixLattice_antitone R
-    (add_le_of_nonpos_right (min_le_left _ _)) hy)
+  obtain ⟨X, hx, he⟩ := ht.surjOn hy
   refine ⟨X, ⟨hx, he, ?_⟩, fun Z hz ↦ ht.injOn hz.1 hx (hz.2.1.trans he.symm)⟩
   have he' : X + Y = T.symm X := by rw [← he]; exact add_sub_cancel _ _
   rw [he', T.apply_symm_apply]

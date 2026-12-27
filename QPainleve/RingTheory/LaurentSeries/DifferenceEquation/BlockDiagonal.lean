@@ -9,6 +9,7 @@ public import QPainleve.Data.Matrix.BlockBijection
 public import QPainleve.RingTheory.LaurentSeries.DifferenceEquation.PrimitivePair
 public import TauCeti.LinearAlgebra.Matrix.Block.Resolvent
 import TauCeti.Data.Matrix.Block
+public import TauCeti.LinearAlgebra.Matrix.Submatrix.Basic
 
 /-!
 # Twisted conjugation on a sum of primitive endpoint blocks
@@ -37,14 +38,15 @@ variable {S V : Type*} [Semiring S] [AddCommMonoid V] [Module S V]
 specified separately for every source and target. -/
 def blockCutoffs (S V : Type*) [Semiring S] [AddCommMonoid V] [Module S V]
     (m : ι → ℕ) (d : ι → ι → ℚ) :
-    Submodule S (Matrix (Σ i, ZMod (m i)) (Σ i, ZMod (m i)) (HahnSeries ℤ V)) where
-  carrier := {X | ∀ i j,
-    X.submatrix (Sigma.mk i) (Sigma.mk j) ∈ cyclicMatrixLattice S V (m i) (m j) (d i j)}
-  zero_mem' := fun i j ↦ (cyclicMatrixLattice S V (m i) (m j) (d i j)).zero_mem
-  add_mem' hx hy i j := Submodule.add_mem _ (hx i j) (hy i j)
-  smul_mem' r _ hx i j := Submodule.smul_mem _ r (hx i j)
+    Submodule S (Matrix (Σ i, ZMod (m i)) (Σ i, ZMod (m i)) (HahnSeries ℤ V)) :=
+  (⨅ i, ⨅ j, (cyclicMatrixLattice S V (m i) (m j) (d i j)).comap
+    (Matrix.submatrixLinearMap S (Sigma.mk i) (Sigma.mk j))).copy
+      {X | ∀ i j, X.submatrix (Sigma.mk i) (Sigma.mk j) ∈
+        cyclicMatrixLattice S V (m i) (m j) (d i j)} (by
+          ext X
+          simp)
 
-theorem mem_blockCutoffs_iff {d : ι → ι → ℚ} {X : Matrix I I (HahnSeries ℤ V)} :
+@[simp] theorem mem_blockCutoffs_iff {d : ι → ι → ℚ} {X : Matrix I I (HahnSeries ℤ V)} :
     X ∈ blockCutoffs S V m d ↔ ∀ i j,
       X.submatrix (Sigma.mk i) (Sigma.mk j) ∈ cyclicMatrixLattice S V (m i) (m j) (d i j) :=
   Iff.rfl
@@ -53,7 +55,7 @@ theorem blockCutoffs_antitone : Antitone (blockCutoffs S V m) :=
   fun _ _ h _ hx i j ↦ cyclicMatrixLattice_antitone S (h i j) (hx i j)
 
 /-- Two systems of cutoffs hold at once precisely at their pointwise maximum. -/
-theorem blockCutoffs_sup (S V : Type*) [Semiring S] [AddCommMonoid V] [Module S V]
+@[simp] theorem blockCutoffs_sup (S V : Type*) [Semiring S] [AddCommMonoid V] [Module S V]
     (m : ι → ℕ) (d e : ι → ι → ℚ) :
     blockCutoffs S V m (d ⊔ e) = blockCutoffs S V m d ⊓ blockCutoffs S V m e := by
   ext X
