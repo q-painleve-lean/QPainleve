@@ -14,7 +14,8 @@ import TauCeti.LinearAlgebra.TensorProduct.Tower
 
 public noncomputable section
 
-open Module TauCeti TwistedMonoidAlgebra TensorProduct
+open Module TauCeti TensorProduct
+open TwistedMonoidAlgebra (of)
 open CategoryTheory QPainleve.IntegralTorus
 
 universe w u

@@ -19,7 +19,8 @@ grade by the prescribed power of the quantum parameter.
 
 public noncomputable section
 
-open Module TauCeti TwistedMonoidAlgebra Multiplicative
+open Module TauCeti Multiplicative
+open TwistedMonoidAlgebra (of)
 open CategoryTheory QPainleve.IntegralTorus
 
 universe w u

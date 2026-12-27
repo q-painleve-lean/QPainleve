@@ -79,7 +79,7 @@ theorem iff_chart (z : ∀ l, L l) (hz : ∀ l, span R {z l} = ⊤)
       HasToricFiltration.{w} (fun l ↦ a l (z l)) wgt (fun i ↦ a (β i) (z (β i))) d q t P := by
   constructor
   · intro h
-    refine { h.toUniversalSteps with homogeneous := ?_, scalar := ?_ }
+    refine ⟨h.toUniversalSteps, ?_, ?_⟩
     · intro l i n
       rw [← h.homogeneous, ← hz l, map₂_span_singleton_eq_map]
     · intro i n x hx
