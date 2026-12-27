@@ -7,6 +7,7 @@ module
 
 public import TauCeti.RingTheory.PowerSeries.Cartier
 public import TauCeti.RingTheory.AdjoinRoot.Basic
+import TauCeti.RingTheory.RingHom.Basis
 import TauCeti.RingTheory.PowerSeries.Expand
 import TauCeti.RingTheory.PowerSeries.Coordinate.Basic
 
@@ -107,43 +108,34 @@ theorem ramifiedExpansion_injective : Function.Injective (ramifiedExpansion m c)
     rw [funext (TauCeti.FormalCoordinate.substAlgEquiv_homothety_apply c⁻¹)] at hi
     exact hi (expand_injective _ _ he)
 
-/-- Linear combinations of powers of the ramified variable over the image of the
-base give every power series uniquely. -/
-theorem bijective_linearCombination_ramifiedExpansion :
-    Function.Bijective (Fintype.linearCombination (ramifiedExpansion m c).range
-      (fun i : Fin m ↦ (X : R⟦X⟧) ^ (i : ℕ))) := by
-  let e := AlgEquiv.ofInjective (ramifiedExpansion m c) (ramifiedExpansion_injective m c)
-  apply (Function.Bijective.of_comp_iff _ (Function.Bijective.piMap
-    (fun _ : Fin m ↦ e.bijective))).mp
-  simpa only [Function.comp_def, Fintype.linearCombination_apply, Pi.map_apply, Subalgebra.smul_def,
-    smul_eq_mul, e, AlgEquiv.ofInjective_apply] using bijective_sum_ramifiedExpansion_mul_X_pow m c
-
-/-- The free basis of the ramified extension, descending the scalar ring to the image
-of the base parameter map. -/
+/-- The ramified power basis, with scalars acting via the map of the base disc. -/
 def ramifiedBasis :
-    Module.Basis (Fin m) (ramifiedExpansion m c).range R⟦X⟧ :=
-  Module.Basis.ofEquivFun (LinearEquiv.ofBijective _
-    (bijective_linearCombination_ramifiedExpansion m c)).symm
+    letI : Module R⟦X⟧ R⟦X⟧ := (ramifiedExpansion m c).toRingHom.toAlgebra.toModule
+    Module.Basis (Fin m) R⟦X⟧ R⟦X⟧ :=
+  RingHom.basisOfBijectiveSumMul (ramifiedExpansion m c).toRingHom
+    (fun i : Fin m ↦ X ^ (i : ℕ)) (by
+      simpa [mul_comm] using bijective_sum_ramifiedExpansion_mul_X_pow m c)
 
 @[simp]
-theorem ramifiedBasis_apply (i : Fin m) : ramifiedBasis m c i = X ^ (i : ℕ) := by
-  simp [ramifiedBasis, Module.Basis.coe_ofEquivFun, LinearEquiv.ofBijective_apply,
-    Fintype.linearCombination_apply, Pi.single_apply]
+theorem ramifiedBasis_apply (i : Fin m) :
+    letI : Module R⟦X⟧ R⟦X⟧ := (ramifiedExpansion m c).toRingHom.toAlgebra.toModule
+    ramifiedBasis m c i = X ^ (i : ℕ) := by
+  rw [ramifiedBasis, RingHom.basisOfBijectiveSumMul_apply]
 
-/-- The power basis has an explicit inverse: its coordinates are computed by the
-Cartier sections, transported through the base parameter map. -/
+/-- The power basis coordinates are the Cartier sections with the rescaling undone. -/
 theorem ramifiedBasis_repr (f : R⟦X⟧) (i : Fin m) :
-    ↑((ramifiedBasis m c).repr f i) =
-      ramifiedExpansion m c (rescale (c : R) (cartier R m i f)) := by
+    letI : Module R⟦X⟧ R⟦X⟧ := (ramifiedExpansion m c).toRingHom.toAlgebra.toModule
+    (ramifiedBasis m c).repr f i = rescale (c : R) (cartier R m i f) := by
+  let : Module R⟦X⟧ R⟦X⟧ := (ramifiedExpansion m c).toRingHom.toAlgebra.toModule
   obtain ⟨p, rfl⟩ := (bijective_sum_ramifiedExpansion_mul_X_pow m c).surjective f
   rw [rescale_cartier_sum_ramifiedExpansion]
-  let e := AlgEquiv.ofInjective (ramifiedExpansion m c) (ramifiedExpansion_injective m c)
   have he : (∑ j : Fin m, ramifiedExpansion m c (p j) * X ^ (j : ℕ)) =
-      (ramifiedBasis m c).equivFun.symm (fun j ↦ e (p j)) := by
-    simp [Module.Basis.equivFun_symm_apply, Subalgebra.smul_def, e]
+      (ramifiedBasis m c).equivFun.symm p := by
+    rw [Module.Basis.equivFun_symm_apply]
+    simp only [ramifiedBasis_apply, RingHom.smul_toAlgebra]
+    rfl
   dsimp only
   rw [he, ← Module.Basis.equivFun_apply, LinearEquiv.apply_symm_apply]
-  exact AlgEquiv.ofInjective_apply _ _ _
 
 /-- The equation of the finite chart for the parameter `X` on the base. -/
 abbrev ramifiedEquation (m : ℕ) (c : Rˣ) : Polynomial (PowerSeries R) :=
