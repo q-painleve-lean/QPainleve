@@ -6,7 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.Submodule.InvariantComplement
-public import QPainleve.RingTheory.LaurentSeries.EndpointBlock
+public import Mathlib.RingTheory.LaurentSeries
+public import Mathlib.LinearAlgebra.Matrix.ToLin
 
 /-!
 # Multiplicity spaces of invariant Laurent subspaces
@@ -18,17 +19,21 @@ multiplicity subspace, which also computes the intersection with the lattice.
 
 public section
 
-open HahnSeries TauCeti.LaurentSeries
+open HahnSeries
 open scoped LaurentSeries PowerSeries
 
 namespace QPainleve
 
-variable {K ι σ : Type*} [CommSemiring K]
+variable {K ι σ : Type*} [Semiring K]
 
 /-- Every residue and degree carries the same constraint on the copy index. -/
 def HasMultiplicity (W : Submodule K⸨X⸩ (ι → σ → K⸨X⸩))
     (V : Submodule K (ι → K)) : Prop :=
   ∀ x, x ∈ W ↔ ∀ j k, (fun i ↦ (x i j).coeff k) ∈ V
+
+/-- Express multiplicity entirely in terms of coefficient membership. -/
+theorem hasMultiplicity_iff {W : Submodule K⸨X⸩ (ι → σ → K⸨X⸩)} {V : Submodule K (ι → K)} :
+    HasMultiplicity W V ↔ ∀ x, x ∈ W ↔ ∀ j k, (fun i ↦ (x i j).coeff k) ∈ V := Iff.rfl
 
 namespace HasMultiplicity
 
@@ -74,7 +79,7 @@ theorem lattice_mem_iff (h : HasMultiplicity W V) (x : ι → σ → K⟦X⟧) :
     · simp only [PowerSeries.coeff_coe, ite_eq_left (lt_of_not_ge hk)]
       exact V.zero_mem
 
-variable [Fintype ι]
+variable {K : Type*} [CommSemiring K] [Fintype ι]
 
 /-- The same idempotent acts on every coefficient, so its image is cut out
 by the fixed space of the constant matrix. -/
@@ -102,8 +107,12 @@ def RespectsLabels {α : Type*} (u : ι → α) (V : Submodule K (ι → K)) : P
 
 variable {α : Type*} {u : ι → α}
 
+/-- Label stability amounts to closure under all diagonal label multipliers. -/
+theorem respectsLabels_iff {V : Submodule K (ι → K)} :
+    RespectsLabels u V ↔ ∀ x ∈ V, ∀ g : α → K, (fun i ↦ g (u i) * x i) ∈ V := Iff.rfl
+
 /-- A constant matrix with no off-label entries has a label-stable fixed space. -/
-theorem respectsLabels_eqLocus [Fintype ι] {D : Matrix ι ι K}
+theorem respectsLabels_eqLocus {K : Type*} [CommSemiring K] [Fintype ι] {D : Matrix ι ι K}
     (hd : ∀ i j, u i ≠ u j → D i j = 0) :
     RespectsLabels u (D.mulVecLin.eqLocus LinearMap.id) := by
   intro x hx g
@@ -149,15 +158,10 @@ def multiplicitySubmodule [Finite ι] (σ : Type*) (V : Submodule K (ι → K)) 
     exact V.add_mem (hx j k) (hy j k)
   smul_mem' := by
     intro c x hx j k
-    have hu (s : Set ι) (hs : s.Finite) :
-        (⋃ i ∈ s, (x i j).support).IsPWO := by
-      induction s, hs using Set.Finite.induction_on with
-      | empty => simp
-      | @insert i s _ _ ih =>
-        rw [Set.biUnion_insert]
-        exact (x i j).isPWO_support.union ih
     have h : (⋃ i, (x i j).support).IsPWO := by
-      simpa using hu Set.univ (Set.finite_univ)
+      let := Fintype.ofFinite ι
+      simpa using (Finset.isPWO_bUnion Finset.univ (f := fun i ↦ (x i j).support)).mpr
+        (fun i _ ↦ (x i j).isPWO_support)
     have he (i : ι) := coeff_mul_right' (x := c) (y := x i j) (a := k) h
       (Set.subset_iUnion (fun i ↦ (x i j).support) i)
     simp only [Pi.smul_apply, smul_eq_mul, he]
@@ -166,30 +170,15 @@ def multiplicitySubmodule [Finite ι] (σ : Type*) (V : Submodule K (ι → K)) 
     simp_rw [← Finset.sum_apply]
     exact V.sum_mem fun b _ ↦ V.smul_mem (c.coeff b.1) (hx j b.2)
 
-namespace EndpointBlock
-
-variable {m : ℕ} {W : Submodule K⸨X⸩ (ι → ZMod m → K⸨X⸩)}
-    {V : Submodule K (ι → K)} {v : ι → Kˣ}
-
-/-- Conversely the coefficient constraints are invariant, as the weight at
-each residue depends on the copy only through its label. -/
-theorem stable_of_multiplicity (p : Kˣ) (a ℓ n : ℤ)
-    (h : HasMultiplicity W V) (hv : RespectsLabels v V) :
-    Set.MapsTo (fun (x : ι → ZMod m → K⸨X⸩) i ↦ frobenius m p (v i) a ℓ n (x i)) W W := by
-  intro x hx
-  apply (h _).mpr
-  intro j k
-  simp only [frobenius_apply, coeff_single_mul, coeff_rescale, ← mul_assoc]
-  exact hv _ ((h x).mp hx (j - a) (k - ((a + (j - (a : ZMod m)).val) / m)))
-    (fun t ↦ (weight t a ℓ n (j - (a : ZMod m)) : Kˣ).val *
-      (p ^ (k - ((a + (j - (a : ZMod m)).val) / m)) : Kˣ).val)
-
-end EndpointBlock
-
 /-- The submodule constructed from a multiplicity space realizes that space. -/
 theorem hasMultiplicity_multiplicitySubmodule [Finite ι] (σ : Type*)
     (V : Submodule K (ι → K)) :
     HasMultiplicity (multiplicitySubmodule σ V) V := fun _ ↦ Iff.rfl
+
+@[simp] theorem mem_multiplicitySubmodule_iff [Finite ι]
+    {V : Submodule K (ι → K)} {x : ι → σ → K⸨X⸩} :
+    x ∈ multiplicitySubmodule σ V ↔ ∀ j k, (fun i ↦ (x i j).coeff k) ∈ V :=
+  (hasMultiplicity_multiplicitySubmodule σ V).mem_iff x
 
 /-- Coefficientwise extension reflects inclusion by testing constant sections. -/
 @[simp] theorem multiplicitySubmodule_le_iff [Finite ι] [Nonempty σ]
@@ -201,10 +190,7 @@ theorem hasMultiplicity_multiplicitySubmodule [Finite ι] (σ : Type*)
       (h (((hasMultiplicity_multiplicitySubmodule σ V).constant_mem_iff x).mpr hx))
   · exact fun h _ hx j k ↦ h (hx j k)
 
-/-- Classification by multiplicity spaces for simple factors with a constant,
-label-separated commutant. The last hypothesis says the action preserves
-the coefficient constraints, as in `EndpointBlock.stable_of_multiplicity`. -/
-noncomputable def multiplicityOrderIso [Fintype ι] [Nonempty σ]
+variable [Fintype ι] [Nonempty σ]
     (u : ι → α) (F : ι → (σ → L⸨X⸩) →+ (σ → L⸨X⸩))
     (hs : ∀ i, ∀ U : Submodule L⸨X⸩ (σ → L⸨X⸩),
       Set.MapsTo (F i) U U → U = ⊥ ∨ U = ⊤)
@@ -214,7 +200,12 @@ noncomputable def multiplicityOrderIso [Fintype ι] [Nonempty σ]
         ∀ x i, P x i = ∑ j, D i j • x j)
     (ha : ∀ V : Submodule L (ι → L), RespectsLabels u V →
       Set.MapsTo (AddMonoidHom.piMap F) (multiplicitySubmodule σ V)
-        (multiplicitySubmodule σ V)) :
+        (multiplicitySubmodule σ V))
+
+/-- Classification by multiplicity spaces for simple factors with a constant,
+label-separated commutant. The last hypothesis says the action preserves
+the coefficient constraints. -/
+noncomputable def multiplicityOrderIso :
     {V : Submodule L (ι → L) // RespectsLabels u V} ≃o
       {W : Submodule L⸨X⸩ (ι → σ → L⸨X⸩) // Set.MapsTo (AddMonoidHom.piMap F) W W} := by
   refine OrderIso.ofSurjective (OrderEmbedding.ofMapLEIff
@@ -223,5 +214,17 @@ noncomputable def multiplicityOrderIso [Fintype ι] [Nonempty σ]
   intro W
   obtain ⟨V, ⟨h, hv⟩, -⟩ := existsUnique_multiplicity_of_stable F hs hc W.val W.property
   exact ⟨⟨V, hv⟩, Subtype.ext (Submodule.ext fun x ↦ (h x).symm)⟩
+
+@[simp] theorem multiplicityOrderIso_apply
+    (V : {V : Submodule L (ι → L) // RespectsLabels u V}) :
+    (multiplicityOrderIso u F hs hc ha V).val = multiplicitySubmodule σ V.val := by rfl
+
+/-- The inverse order isomorphism recovers the coefficient constraint of a stable space. -/
+theorem hasMultiplicity_multiplicityOrderIso_symm
+    (W : {W : Submodule L⸨X⸩ (ι → σ → L⸨X⸩) // Set.MapsTo (AddMonoidHom.piMap F) W W}) :
+    HasMultiplicity W.val ((multiplicityOrderIso u F hs hc ha).symm W).val := by
+  have h := congrArg Subtype.val ((multiplicityOrderIso u F hs hc ha).apply_symm_apply W)
+  rw [multiplicityOrderIso_apply] at h
+  exact h ▸ hasMultiplicity_multiplicitySubmodule σ _
 
 end QPainleve

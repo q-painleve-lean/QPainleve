@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.LaurentSeries.CyclicDeterminant
+public import QPainleve.RingTheory.LaurentSeries.Multiplicity
 import all TauCeti.RingTheory.LaurentSeries.DifferenceEquation.CyclicBlock
 import all TauCeti.RingTheory.LaurentSeries.Rescale
 import TauCeti.Algebra.BigOperators.ZPow
@@ -169,5 +170,28 @@ theorem det_cyclicMonomialMatrix_weight {S : Type*} [CommRing S] (t : Sˣ)
   have ha := (ZMod.isUnit_intCast_iff_isCoprime a m).mpr ⟨ℓ, n, by linear_combination h⟩
   rw [det_cyclicMonomialMatrix, ZMod.sign_addRight_of_isUnit ha, prod_weight t a ℓ n h]
   simp
+
+section Multiplicity
+
+variable {K ι : Type*} [CommSemiring K]
+
+variable {m : ℕ} {W : Submodule K⸨X⸩ (ι → ZMod m → K⸨X⸩)}
+    {V : Submodule K (ι → K)} {v : ι → Kˣ}
+
+/-- Conversely the coefficient constraints are invariant, as the weight at
+each residue depends on the copy only through its label. -/
+theorem stable_of_multiplicity (p : Kˣ) (a ℓ n : ℤ)
+    (h : HasMultiplicity W V) (hv : RespectsLabels v V) :
+    Set.MapsTo (fun (x : ι → ZMod m → K⸨X⸩) i ↦ frobenius m p (v i) a ℓ n (x i)) W W := by
+  intro x hx
+  apply (h.mem_iff _).mpr
+  intro j k
+  simp only [frobenius_apply, coeff_single_mul, coeff_rescale, ← mul_assoc]
+  exact (respectsLabels_iff.mp hv) _
+    ((h.mem_iff x).mp hx (j - a) (k - ((a + (j - (a : ZMod m)).val) / m)))
+    (fun t ↦ (weight t a ℓ n (j - (a : ZMod m)) : Kˣ).val *
+      (p ^ (k - ((a + (j - (a : ZMod m)).val) / m)) : Kˣ).val)
+
+end Multiplicity
 
 end QPainleve.EndpointBlock

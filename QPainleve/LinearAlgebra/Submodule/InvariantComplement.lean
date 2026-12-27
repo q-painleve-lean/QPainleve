@@ -21,11 +21,14 @@ public section
 
 namespace Submodule
 
-/-- An additive map preserving two submodules also preserves their sum. -/
-theorem mapsTo_sup_of_additive {R M : Type*} [Semiring R] [AddCommMonoid M] [Module R M]
-    {W V : Submodule R M} {f : M →+ M}
-    (hw : Set.MapsTo f W W) (hv : Set.MapsTo f V V) :
-    Set.MapsTo f (W ⊔ V : Submodule R M) (W ⊔ V : Submodule R M) := by
+/-- An additive map carrying each summand into a target submodule carries the sum
+into the corresponding sum. -/
+theorem mapsTo_sup_of_additive {R S M N F : Type*} [Semiring R] [Semiring S]
+    [AddCommMonoid M] [Module R M] [AddCommMonoid N] [Module S N]
+    [FunLike F M N] [AddHomClass F M N] {f : F}
+    {W V : Submodule R M} {W' V' : Submodule S N}
+    (hw : Set.MapsTo f W W') (hv : Set.MapsTo f V V') :
+    Set.MapsTo f (W ⊔ V : Submodule R M) (W' ⊔ V' : Submodule S N) := by
   intro x hx
   obtain ⟨y, hy, z, hz, rfl⟩ := mem_sup.mp hx
   rw [map_add]
@@ -93,11 +96,7 @@ theorem exists_commuting_projection_pi [Finite ι] {V : ι → Type*}
   classical
   have he (i : ι) (x) : AddMonoidHom.piMap f (LinearMap.single R V i x) =
       LinearMap.single R V i (f i x) := by
-    funext j
-    by_cases hj : j = i
-    · subst j
-      simp
-    · simp [hj]
+    exact (Pi.single_op (fun j ↦ ⇑(f j)) (fun j ↦ map_zero (f j)) i x).symm
   suffices hh : ∃ P : Module.End R (∀ i, V i), IsIdempotentElem P ∧ LinearMap.range P = W ∧
       ∀ _ : Unit, Function.Commute P (AddMonoidHom.piMap f) by
     simpa using hh
