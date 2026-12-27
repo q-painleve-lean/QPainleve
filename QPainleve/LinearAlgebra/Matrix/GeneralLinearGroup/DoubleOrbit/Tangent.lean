@@ -7,6 +7,8 @@ module
 
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 import TauCeti.LinearAlgebra.LinearMap.Range
+import TauCeti.LinearAlgebra.Quotient.Subquotient
+import TauCeti.LinearAlgebra.Submodule.Quotient
 import Mathlib.Algebra.Ring.Action.ConjAct
 
 /-!
@@ -49,17 +51,17 @@ def leftFrameMap : Matrix n n R →ₗ[K] Matrix n n S :=
 
 /-- Left and right infinitesimal changes of frame in right-frame coordinates. -/
 def doubleOrbitTangent : Submodule K (Matrix n n S) :=
-  (leftFrameMap f A).range ⊔ regularDirections f n
+  regularDirections f n ⊔ (leftFrameMap f A).range
 
 /-- The right-frame changes are admissible variations of the double orbit. -/
 theorem regularDirections_le_doubleOrbitTangent :
-    regularDirections f n ≤ doubleOrbitTangent f A := le_sup_right
+    regularDirections f n ≤ doubleOrbitTangent f A := le_sup_left
 
 /-- The two frame variations add in right-frame coordinates. -/
 theorem mem_doubleOrbitTangent_iff (F : Matrix n n S) :
     F ∈ doubleOrbitTangent f A ↔ ∃ U V : Matrix n n R,
       F = f.mapMatrix V + (↑(A⁻¹) : Matrix n n S) * f.mapMatrix U * (A : Matrix n n S) := by
-  rw [doubleOrbitTangent, sup_comm, Submodule.mem_sup]
+  rw [doubleOrbitTangent, Submodule.mem_sup]
   constructor
   · rintro ⟨_, ⟨V, rfl⟩, _, ⟨U, rfl⟩, rfl⟩
     exact ⟨U, V, rfl⟩
@@ -81,21 +83,28 @@ variable [CommRing K] [Semiring R] [Ring S] [Algebra K R] [Algebra K S]
 /-- Contribution of the left frame modulo the regular right frame. -/
 def leftFrameClass :
     Matrix n n R →ₗ[K] (doubleOrbitTangent f A) ⧸ regularInDoubleOrbit f A :=
-  (LinearMap.subToSupQuotient (leftFrameMap f A).range (regularDirections f n)).comp
-    (leftFrameMap f A).rangeRestrict
+  letI : AddCommGroup (Matrix n n R) := Module.addCommMonoidToAddCommGroup K
+  (Submodule.quotientComapEquivSupQuotient
+    (regularDirections f n) (leftFrameMap f A)).toLinearMap.comp
+      ((regularDirections f n).comap (leftFrameMap f A)).mkQ
 
 /-- The left frame accounts for all tangent classes. -/
-theorem leftFrameClass_surjective : Function.Surjective (leftFrameClass f A) := by
-  have hs : Function.Surjective
-      (LinearMap.subToSupQuotient (leftFrameMap f A).range (regularDirections f n)) :=
-    (LinearMap.quotientInfEquivSupQuotient_surjective _ _).comp
-      (Submodule.mkQ_surjective _)
-  exact hs.comp (leftFrameMap f A).surjective_rangeRestrict
+theorem leftFrameClass_surjective : Function.Surjective (leftFrameClass f A) :=
+  letI : AddCommGroup (Matrix n n R) := Module.addCommMonoidToAddCommGroup K
+  (Submodule.quotientComapEquivSupQuotient
+    (regularDirections f n) (leftFrameMap f A)).surjective.comp (Submodule.mkQ_surjective _)
+
+private theorem leftFrameClass_apply (U : Matrix n n R) :
+    leftFrameClass f A U = Submodule.Quotient.mk (p := regularInDoubleOrbit f A)
+      ⟨leftFrameMap f A U, Submodule.mem_sup_right ⟨U, rfl⟩⟩ :=
+  letI : AddCommGroup (Matrix n n R) := Module.addCommMonoidToAddCommGroup K
+  Submodule.quotientComapEquivSupQuotient_apply_mk (regularDirections f n) (leftFrameMap f A) U
 
 /-- The regular part of a two-frame representative drops out of the quotient. -/
 theorem mkQ_eq_leftFrameClass (F : doubleOrbitTangent f A) (U V : Matrix n n R)
     (h : F.val = f.mapMatrix V + (↑(A⁻¹) : Matrix n n S) * f.mapMatrix U * (A : Matrix n n S)) :
     (regularInDoubleOrbit f A).mkQ F = leftFrameClass f A U := by
+  rw [leftFrameClass_apply]
   symm
   apply (Submodule.Quotient.eq' (regularInDoubleOrbit f A)).mpr
   rw [mem_regularInDoubleOrbit_iff, mem_regularDirections_iff]
@@ -107,8 +116,10 @@ theorem mkQ_eq_leftFrameClass (F : doubleOrbitTangent f A) (U V : Matrix n n R)
 theorem leftFrameClass_eq_zero_iff (U : Matrix n n R) :
     leftFrameClass f A U = 0 ↔
       ∃ V : Matrix n n R, f.mapMatrix U * (A : Matrix n n S) = A * f.mapMatrix V := by
-  unfold leftFrameClass regularInDoubleOrbit doubleOrbitTangent
-  rw [LinearMap.comp_apply, LinearMap.subToSupQuotient, LinearMap.comp_apply,
+  let : AddCommGroup (Matrix n n R) := Module.addCommMonoidToAddCommGroup K
+  change Submodule.quotientComapEquivSupQuotient (regularDirections f n) (leftFrameMap f A)
+    (((regularDirections f n).comap (leftFrameMap f A)).mkQ U) = 0 ↔ _
+  rw [LinearEquiv.map_eq_zero_iff,
     Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero, Submodule.mem_comap,
     mem_regularDirections_iff]
   change (∃ V, f.mapMatrix V = (↑(A⁻¹) : Matrix n n S) * f.mapMatrix U * (A : Matrix n n S)) ↔ _
@@ -140,6 +151,15 @@ private theorem map_rightFrameChange_regular :
   unfold regularDirections
   exact LinearMap.map_range_eq_range_of_comp_eq _ e.surjective he.symm
 
+private theorem rightFrameChange_leftFrameMap (X : Matrix n n B) :
+    rightFrameChange f R (leftFrameMap f A X) =
+      leftFrameMap f (A') ((L : Matrix n n B) * X * (↑(L⁻¹) : Matrix n n B)) := by
+  change ConjAct.toConjAct (φ R)⁻¹ • leftFrameMap f A X = _
+  simp only [ConjAct.units_smul_def, ConjAct.ofConjAct_toConjAct, inv_inv]
+  have hu (P : GL n B) : f.mapMatrix P.val = (φ P).val := rfl
+  simp only [leftFrameMap_apply, _root_.mul_inv_rev, Units.val_mul, _root_.map_mul, hu, map_inv,
+    _root_.mul_assoc, Units.inv_mul_cancel_left]
+
 private theorem map_rightFrameChange_left :
     (leftFrameMap f A).range.map (rightFrameChange f R).toLinearMap =
       (leftFrameMap f (A')).range := by
@@ -147,12 +167,10 @@ private theorem map_rightFrameChange_left :
   have he : (rightFrameChange f R).toLinearMap.comp (leftFrameMap f A) =
       (leftFrameMap f (A')).comp e.toLinearMap := by
     refine LinearMap.ext fun X ↦ ?_
-    change ConjAct.toConjAct (φ R)⁻¹ • leftFrameMap f A X =
+    change rightFrameChange f R (leftFrameMap f A X) =
       leftFrameMap f (A') (ConjAct.toConjAct L • X)
-    simp only [ConjAct.units_smul_def, ConjAct.ofConjAct_toConjAct, inv_inv]
-    have hu (P : GL n B) : f.mapMatrix P.val = (φ P).val := rfl
-    simp only [leftFrameMap_apply, _root_.mul_inv_rev, Units.val_mul, _root_.map_mul, hu, map_inv,
-      _root_.mul_assoc, Units.inv_mul_cancel_left]
+    rw [ConjAct.units_smul_def]
+    exact rightFrameChange_leftFrameMap f A L R X
   exact LinearMap.map_range_eq_range_of_comp_eq _ e.surjective he.symm
 
 /-- Changing regular frames preserves the quotient of the orbit tangent by
@@ -164,11 +182,7 @@ def tangentQuotientEquivOfFrames :
       doubleOrbitTangent f (A') := by
     rw [doubleOrbitTangent, doubleOrbitTangent, Submodule.map_sup,
       map_rightFrameChange_left, map_rightFrameChange_regular]
-  refine Submodule.Quotient.equiv _ _ ((rightFrameChange f R).ofSubmodules _ _ h) ?_
-  ext X
-  rw [Submodule.mem_map_equiv, mem_regularInDoubleOrbit_iff, mem_regularInDoubleOrbit_iff]
-  change (rightFrameChange f R).symm X.val ∈ regularDirections f n ↔ _
-  exact (Submodule.mem_map_equiv _).symm.trans (by rw [map_rightFrameChange_regular])
+  exact Submodule.Subquotient.congr (rightFrameChange f R) h (map_rightFrameChange_regular f R)
 
 /-- On representatives, transport is conjugation by the inverse right frame. -/
 @[simp] theorem tangentQuotientEquivOfFrames_mk (X : doubleOrbitTangent f A) :
@@ -179,7 +193,15 @@ def tangentQuotientEquivOfFrames :
           rw [doubleOrbitTangent, ← map_rightFrameChange_left, ← map_rightFrameChange_regular,
             ← Submodule.map_sup]
           exact Submodule.mem_map_of_mem X.property⟩ := by
-  rfl
+  exact Submodule.Subquotient.congr_mk _ _ _ X
+
+/-- Left-frame classes are transported by conjugating the infinitesimal left frame. -/
+@[simp] theorem tangentQuotientEquivOfFrames_leftFrameClass (U : Matrix n n B) :
+    tangentQuotientEquivOfFrames f A L R (leftFrameClass f A U) =
+      leftFrameClass f (A') ((L : Matrix n n B) * U * (↑(L⁻¹) : Matrix n n B)) := by
+  rw [leftFrameClass_apply, tangentQuotientEquivOfFrames_mk, leftFrameClass_apply]
+  apply congrArg Submodule.Quotient.mk
+  exact Subtype.ext (rightFrameChange_leftFrameMap f A L R U)
 
 end Transport
 
