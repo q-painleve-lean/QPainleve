@@ -6,21 +6,19 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.LinearAlgebra.TensorProduct.KoszulDiff
+public import Mathlib.RingTheory.Ideal.Quotient.Defs
+public import Mathlib.RingTheory.Ideal.Span
 import TauCeti.RingTheory.AdicCompletion.PolynomialApproximation
-public import Mathlib.Algebra.Module.Torsion.Basic
 import TauCeti.LinearAlgebra.End.Basic
-import TauCeti.RingTheory.Ideal.Quotient.Finite
-public import TauCeti.Algebra.Module.FinitePresentation
 
 /-!
-# Elementary modifications along a relative parameter
+# Koszul differential along a relative parameter
 
 Let `A` be an `R`-algebra and `t` a non-zero-divisor such that every element of
 `A` is congruent to a scalar modulo `t`. A quotient supported on a thickening of
 this section has a Koszul presentation. We prove injectivity for flat families
 by comparing multiplication by the parameter with its nilpotent action on the
-quotient factor. The finiteness argument works for arbitrary finitely generated
-ideals with module-finite quotient, including nonprincipal support.
+quotient factor.
 -/
 
 public section
@@ -31,7 +29,7 @@ open TauCeti
 
 namespace LinearMap
 
-variable {R A M Q : Type*} [CommRing R] [CommRing A] [Algebra R A]
+variable {R A Q : Type*} [CommRing R] [CommRing A] [Algebra R A]
     [AddCommGroup Q] [Module R Q] [Module A Q] [IsScalarTower R A Q] {t : A} {k : ℕ}
 
 /-- Polynomial approximation gives the single relation in the induced presentation
@@ -74,36 +72,3 @@ theorem koszulDiff_injective_of_pow_smul_eq_zero
   rw [smul_zero, hp, hg, LinearMap.zero_apply]
 
 end LinearMap
-
-namespace Module
-
-variable {R A Q : Type*} [CommRing A] [AddCommGroup Q] [Module A Q] {k : ℕ}
-
-/-- A finite module supported on a thickening of a finite closed subscheme
-is finite over the base, provided the defining ideal is finitely generated. -/
-theorem finite_of_section [CommSemiring R] [Algebra R A]
-    [Module R Q] [IsScalarTower R A Q] [Module.Finite A Q]
-    (I : Ideal A) [Module.Finite A I] [Module.Finite R (A ⧸ I)]
-    (ht : Module.IsTorsionBySet A Q (I ^ k : Ideal A)) : Module.Finite R Q := by
-  let := ht.module
-  have : IsScalarTower R (A ⧸ I ^ k) Q := ht.isScalarTower
-  have : Module.Finite R (A ⧸ I ^ k) := Ideal.moduleFinite_quotient_pow I k
-  have : Module.Finite (A ⧸ I ^ k) Q := Module.Finite.of_restrictScalars_finite A _ Q
-  exact Module.Finite.trans (A ⧸ I ^ k) Q
-
-/-- A finitely presented family supported on a thickening of a finite closed
-subscheme is finitely presented over the ambient algebra. -/
-theorem finitePresentation_of_section [CommRing R] [Algebra R A]
-    [Module R Q] [IsScalarTower R A Q] [Module.FinitePresentation R Q]
-    (I : Ideal A) [Module.Finite A I] [Module.Finite R (A ⧸ I)]
-    (ht : Module.IsTorsionBySet A Q (I ^ k : Ideal A)) : Module.FinitePresentation A Q := by
-  have : Module.Finite R (A ⧸ I ^ k) := Ideal.moduleFinite_quotient_pow I k
-  have : Module.FinitePresentation A (A ⧸ I ^ k) :=
-    Module.FinitePresentation.quotient (Ideal.FG.pow (Module.Finite.iff_fg.mp ‹_›))
-  let := ht.module
-  have : IsScalarTower R (A ⧸ I ^ k) Q := ht.isScalarTower
-  have : Module.FinitePresentation (A ⧸ I ^ k) Q :=
-    Module.FinitePresentation.of_restrictScalars_finitePresentation R _ Q
-  exact Module.FinitePresentation.trans A Q (A ⧸ I ^ k)
-
-end Module

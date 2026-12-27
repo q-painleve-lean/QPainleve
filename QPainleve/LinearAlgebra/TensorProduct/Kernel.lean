@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.LinearAlgebra.TensorProduct.ScalarExtension
+import QPainleve.Algebra.Module.Projective.Subquotient
 import TauCeti.Algebra.Module.Submodule.LinearMap.Basic
 import TauCeti.LinearAlgebra.TensorProduct.Kernel
 import TauCeti.LinearAlgebra.TensorProduct.Submodule.Basic
@@ -111,18 +112,7 @@ theorem baseChange_inclusion_injective_of_flag (L : ℕ → Submodule A M) (d : 
     (hle : ∀ i < d, L (i + 1) ≤ L i)
     (hf : ∀ i < d, Module.Flat R (L i ⧸ (L (i + 1)).comap (L i).subtype))
     : ∃ h : L d ≤ L 0, Function.Injective ((inclusion h).baseChange (A ⊗[R] S)) := by
-  induction d with
-  | zero =>
-    refine ⟨le_rfl, ?_⟩
-    rw [show inclusion (le_refl (L 0)) = LinearMap.id from rfl, LinearMap.baseChange_id]
-    exact Function.injective_id
-  | succ d ih =>
-    have hd := Nat.lt_succ_self d
-    have hl := hle d hd
-    obtain ⟨ha, hi⟩ := ih (fun i hi ↦ hle i (hi.trans hd)) (fun i hi ↦ hf i (hi.trans hd))
-    refine ⟨hl.trans ha, ?_⟩
-    let := hf d hd
-    rw [← inclusion_comp_inclusion hl ha, LinearMap.baseChange_comp, LinearMap.coe_comp]
-    exact hi.comp (baseChange_inclusion_injective_of_flat S hl)
+  obtain ⟨hl, hflat⟩ := flat_subquotient_flag L d hle hf
+  exact ⟨hl, baseChange_inclusion_injective_of_flat S hl⟩
 
 end Submodule

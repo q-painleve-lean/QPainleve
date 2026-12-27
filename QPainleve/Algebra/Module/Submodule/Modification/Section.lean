@@ -5,10 +5,12 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Module.Projective.SectionKernel
+import QPainleve.LinearAlgebra.TensorProduct.KoszulDiff
+import TauCeti.RingTheory.Finiteness.Projective
+import Mathlib.LinearAlgebra.TensorProduct.Projective
 public import TauCeti.Algebra.Module.Submodule.Modification.Basic
 import TauCeti.Algebra.Module.Projective.Regular
-import QPainleve.Algebra.Module.Projective.Subquotient
+public import QPainleve.Algebra.Module.Projective.Subquotient
 
 /-!
 # Lattice modification by section quotients
@@ -16,7 +18,7 @@ import QPainleve.Algebra.Module.Projective.Subquotient
 A section supports a finite sequence of elementary modifications of either sign.
 Each elementary quotient is projective over the base and killed by a
 local parameter. Finiteness and projectivity pass from the upper lattice to the
-lower lattice. The parameter bound forces finiteness of the relative quotient over the base.
+lower lattice. The power bound makes the quotient torsion over the ambient ring.
 -/
 
 public section
@@ -50,17 +52,11 @@ theorem finite_projective_of_section_quotient (L : Submodule A M)
     (hs : Function.Surjective ((Ideal.Quotient.mk (Ideal.span {t})).comp (algebraMap R A)))
     (ht : ∀ x : M, t ^ k • x ∈ L) :
     Module.Finite A L ∧ Module.Projective A L := by
+  have := projective_of_section_quotient L hr hs ht
   have ht' := (Module.isTorsionBy_quotient_iff L _).mpr ht
-  let := Module.Finite.of_surjective (Algebra.linearMap R (A ⧸ Ideal.span {t})) hs
-  have hI : Module.IsTorsionBySet A (M ⧸ L) (Ideal.span {t} ^ k : Ideal A) := by
-    rw [Ideal.span_singleton_pow, Module.isTorsionBySet_span_singleton_iff]
-    exact ht'
-  let := Module.finite_of_section (R := R) _ hI
-  let := Module.finitePresentation_of_projective R (M ⧸ L)
-  have := Module.finitePresentation_of_section (R := R) _ hI
-  have hfg := Module.FinitePresentation.fg_ker L.mkQ L.mkQ_surjective
-  rw [ker_mkQ] at hfg
-  exact ⟨Module.Finite.iff_fg.mpr hfg, projective_of_section_quotient L hr hs ht⟩
+  refine ⟨Module.Finite.of_projective_submodule_of_isTorsion_quotient L ?_, ‹_›⟩
+  exact fun {x} ↦
+    ⟨⟨t ^ k, pow_mem (isLeftRegular_iff_isRegular.mp hr).mem_nonZeroDivisors k⟩, @ht' x⟩
 
 /-- A step between submodules in a common ambient space preserves finite
 projectivity by testing just the section quotient. -/
