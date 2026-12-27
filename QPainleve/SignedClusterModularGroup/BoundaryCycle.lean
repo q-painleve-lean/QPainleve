@@ -180,7 +180,9 @@ theorem pairing_sum_sum : B δ δ = 0 := by
   simp only [BilinForm.sum_right, pairing_sum hGram, Finset.sum_const_zero]
 
 include hGram in
-private theorem coeff_eq_const_of_pairing_eq_zero [IsAddTorsionFree R] (a : ZMod n → R)
+/-- A combination orthogonal to every component of a cycle with Laplacian Gram matrix
+has constant coefficients, over any additively torsion-free coefficient ring. -/
+theorem coeff_eq_const_of_pairing_eq_zero [IsAddTorsionFree R] (a : ZMod n → R)
     (ha : ∀ j, B (∑ i, a i • D i) (D j) = 0) (i : ZMod n) : a i = a 0 := by
   let d (j : ZMod n) := a j - a (j - 1)
   have hd (j : ZMod n) : d (j + 1) = d j := by
