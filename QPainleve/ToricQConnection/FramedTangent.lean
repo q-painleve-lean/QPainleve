@@ -7,7 +7,6 @@ module
 
 public import QPainleve.LinearAlgebra.Matrix.GeneralLinearGroup.Difference
 public import TauCeti.Algebra.Module.LinearMap.Pullback
-public import Mathlib.LinearAlgebra.Quotient.Basic
 
 /-!
 # Framed tangent classes of a difference connection
@@ -30,7 +29,7 @@ open Matrix Matrix.GeneralLinearGroup TauCeti
 
 namespace QPainleve.ToricQConnection.FramedTangent
 
-variable {K R S n : Type*} [CommRing K] [CommRing R] [CommRing S]
+variable {K R S n : Type*} [CommSemiring K] [CommRing R] [CommRing S]
     [Algebra K R] [Algebra K S] [Fintype n] [DecidableEq n]
     (A : GL n R) (σ : R →ₐ[K] R) (τ : S →ₐ[K] S) (r : R →ₐ[K] S)
     (J : Submodule K (Matrix n n R)) (H : Submodule K (Matrix n n S))
@@ -52,6 +51,12 @@ The last equation identifies the local connection with the constant lift. -/
 def IsFramedLift (L : GL n (DualNumber R)) (U : GL n (DualNumber S)) : Prop :=
   (∃ F : J, L = rightLift A F) ∧ U ∈ glDualNumberKernel n S ∧
     τ₁ U * rightLift B 0 = r₁ L * U
+
+theorem isFramedLift_def (L : GL n (DualNumber R)) (U : GL n (DualNumber S)) :
+    IsFramedLift A τ r J L U ↔
+      (∃ F : J, L = rightLift A F) ∧ U ∈ glDualNumberKernel n S ∧
+        τ₁ U * rightLift B 0 = r₁ L * U :=
+  Iff.rfl
 
 /-- Every solution of the additive local compatibility condition gives an actual
 invertible lift and a compatible change of local frame, and conversely. -/
@@ -78,16 +83,6 @@ theorem existsUnique_cocycle (L : GL n (DualNumber R)) (U : GL n (DualNumber S))
 variable (hr : τ.comp r = r.comp σ)
     (hJ : ∀ b, twistedDifference A σ b ∈ J)
     (hH : ∀ l ∈ H, twistedDifference (GeneralLinearGroup.map (r : R →+* S) A) τ l = 0)
-
-include hr in
-/-- Twisted differences restrict to the corresponding local twisted differences. -/
-theorem map_twistedDifference (b : Matrix n n R) :
-    r.mapMatrix (twistedDifference A σ b) = δ (r.mapMatrix b) := by
-  have hi : r.mapMatrix (σ.mapMatrix b) = τ.mapMatrix (r.mapMatrix b) := by
-    ext i j
-    exact DFunLike.congr_fun hr.symm (b i j)
-  rw [twistedDifference_apply, twistedDifference_apply, map_sub, map_mul, map_mul, hi]
-  rfl
 
 /-- The first arrow in the framed tangent complex. A global change `b` and a
 horizontal local change `l` contribute `(∂b, r(b) − l)`. -/
@@ -134,11 +129,30 @@ def cocycleEquiv :
   simp only [← Subtype.val_inj, Prod.mk.injEq, eq_comm (b := L), eq_comm (b := U)]
   exact existsUnique_cocycle A τ r J L U h
 
+@[simp]
+theorem cocycleEquiv_val (c : Cocycles A τ r J) :
+    (cocycleEquiv A τ r J c).val = (rightLift A c.val.1, firstOrderMatrix 1 c.val.2) := by rfl
+
 /-- Actual changes of trivialisation and local frame reducing to the identity.
 The local change is constrained to the prescribed infinitesimal subgroup `H`. -/
 def GaugeEquivalent (L L' : GL n (DualNumber R)) (U U' : GL n (DualNumber S)) : Prop :=
   ∃ (g : GL n (DualNumber R)) (l : H), g ∈ glDualNumberKernel n R ∧
     σ₁ g * L = L' * g ∧ U' * firstOrderMatrix 1 l.val = r₁ g * U
+
+theorem gaugeEquivalent_def (L L' : GL n (DualNumber R)) (U U' : GL n (DualNumber S)) :
+    GaugeEquivalent σ r H L L' U U' ↔
+      ∃ (g : GL n (DualNumber R)) (l : H), g ∈ glDualNumberKernel n R ∧
+        σ₁ g * L = L' * g ∧ U' * firstOrderMatrix 1 l.val = r₁ g * U :=
+  Iff.rfl
+
+section Classes
+
+variable {K : Type*} [CommRing K] [Algebra K R] [Algebra K S]
+    (A : GL n R) (σ : R →ₐ[K] R) (τ : S →ₐ[K] S) (r : R →ₐ[K] S)
+    (J : Submodule K (Matrix n n R)) (H : Submodule K (Matrix n n S))
+    (hr : τ.comp r = r.comp σ)
+    (hJ : ∀ b, twistedDifference A σ b ∈ J)
+    (hH : ∀ l ∈ H, twistedDifference (GeneralLinearGroup.map (r : R →+* S) A) τ l = 0)
 
 /-- Two cocycles represent the same class in degree one exactly when the corresponding
 dual-number lifts are related by a change of frames compatible with restriction. -/
@@ -151,7 +165,12 @@ theorem class_eq_iff (x y : Cocycles A τ r J) :
   have he (b : Matrix n n R) (l : H) :
       boundary A σ τ r J H hr hJ hH (b, l) = y - x ↔
         y.val.1.val - x.val.1.val = twistedDifference A σ b ∧
-          y.val.2 + l.val = r.mapMatrix b + x.val.2 := by
+          firstOrderMatrix 1 y.val.2 * firstOrderMatrix 1 l.val =
+            GeneralLinearGroup.map (r.dualNumberMap : DualNumber R →+* DualNumber S)
+              (firstOrderMatrix 1 b) * firstOrderMatrix 1 x.val.2 := by
+    rw [map_firstOrderMatrix, map_one, firstOrderMatrix_mul, firstOrderMatrix_mul,
+      one_mul, inv_one, Units.val_one, one_mul, mul_one, one_mul, mul_one,
+      (firstOrderMatrix_injective _).eq_iff]
     rw [← Subtype.val_inj, boundary_apply, Prod.ext_iff,
       ← Subtype.val_inj]
     change twistedDifference A σ b = y.val.1.val - x.val.1.val ∧
@@ -160,15 +179,12 @@ theorem class_eq_iff (x y : Cocycles A τ r J) :
   constructor
   · rintro ⟨⟨b, l⟩, h⟩
     obtain ⟨h₁, h₂⟩ := (he b l).mp h
-    refine ⟨_, l, firstOrderMatrix_one_mem_glDualNumberKernel b,
-      (rightLift_gauge_iff A σ b _ _).mpr h₁, ?_⟩
-    rw [map_firstOrderMatrix, map_one, firstOrderMatrix_mul, firstOrderMatrix_mul]
-    simp [h₂]
+    exact ⟨_, l, firstOrderMatrix_one_mem_glDualNumberKernel b,
+      (rightLift_gauge_iff A σ b _ _).mpr h₁, h₂⟩
   · rintro ⟨g, l, hg, h₁, h₂⟩
     obtain ⟨b, rfl⟩ := (mem_glDualNumberKernel_iff g).mp hg
-    refine ⟨(b, l), (he b l).mpr ⟨(rightLift_gauge_iff A σ b _ _).mp h₁, ?_⟩⟩
-    simp only [map_firstOrderMatrix, map_one, firstOrderMatrix_mul, one_mul, inv_one,
-      Units.val_one, mul_one] at h₂
-    exact firstOrderMatrix_injective _ h₂
+    exact ⟨(b, l), (he b l).mpr ⟨(rightLift_gauge_iff A σ b _ _).mp h₁, h₂⟩⟩
+
+end Classes
 
 end QPainleve.ToricQConnection.FramedTangent

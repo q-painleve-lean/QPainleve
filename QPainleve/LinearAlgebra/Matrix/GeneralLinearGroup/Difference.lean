@@ -23,7 +23,7 @@ open TauCeti Matrix
 
 namespace Matrix.GeneralLinearGroup
 
-variable {K R S n : Type*} [CommRing K] [CommRing R] [CommRing S]
+variable {K R S n : Type*} [CommSemiring K] [CommRing R] [CommRing S]
     [Algebra K R] [Algebra K S] [Fintype n] [DecidableEq n]
 
 /-- Entrywise coefficient change acts on both the reduction and the infinitesimal
@@ -46,6 +46,16 @@ variable (A : GL n R) (σ : R →ₐ[K] R)
 def rightLift (F : Matrix n n R) : GL n (DualNumber R) :=
   (firstOrderMatrix A⁻¹ F)⁻¹
 
+@[simp]
+theorem inv_rightLift (F : Matrix n n R) :
+    (rightLift A F)⁻¹ = firstOrderMatrix A⁻¹ F :=
+  inv_inv _
+
+@[simp]
+theorem glDualNumberReduction_rightLift (F : Matrix n n R) :
+    glDualNumberReduction n R (rightLift A F) = A := by
+  rw [rightLift, map_inv, glDualNumberReduction_firstOrderMatrix, inv_inv]
+
 /-- The lift has reduction `A` and infinitesimal coefficient `−AF`. -/
 @[simp]
 theorem coe_rightLift (F : Matrix n n R) :
@@ -63,9 +73,7 @@ theorem existsUnique_rightLift (L : GL n (DualNumber R)) (h : glDualNumberReduct
   have he := eq_firstOrderMatrix L⁻¹
   rw [map_inv, h] at he
   refine ⟨_, inv_eq_iff_eq_inv.mp he, ?_⟩
-  intro F hF
-  apply firstOrderMatrix_injective A⁻¹
-  exact (inv_eq_iff_eq_inv.mpr hF).symm.trans he
+  exact fun F hF ↦ rightLift_injective A (hF.symm.trans (inv_eq_iff_eq_inv.mp he))
 
 /-- Scalar extension commutes with the right logarithmic coordinates. -/
 @[simp]
@@ -81,6 +89,17 @@ def twistedDifference : Module.End K (Matrix n n R) :=
 theorem twistedDifference_apply (b : Matrix n n R) :
     twistedDifference A σ b = b - (↑(A⁻¹) : Matrix n n R) * σ.mapMatrix b * (A : Matrix n n R) :=
   by rfl
+
+/-- Twisted differences restrict to the corresponding local twisted differences. -/
+theorem map_twistedDifference (τ : S →ₐ[K] S) (r : R →ₐ[K] S)
+    (hr : τ.comp r = r.comp σ) (b : Matrix n n R) :
+    r.mapMatrix (twistedDifference A σ b) =
+      twistedDifference (GeneralLinearGroup.map (r : R →+* S) A) τ (r.mapMatrix b) := by
+  have hi : r.mapMatrix (σ.mapMatrix b) = τ.mapMatrix (r.mapMatrix b) := by
+    ext i j
+    exact DFunLike.congr_fun hr.symm (b i j)
+  rw [twistedDifference_apply, twistedDifference_apply, map_sub, map_mul, map_mul, hi]
+  rfl
 
 /-- The two-sided twisted gauge equation on invertible lifts is exactly
 translation by the twisted difference of the infinitesimal gauge. -/
