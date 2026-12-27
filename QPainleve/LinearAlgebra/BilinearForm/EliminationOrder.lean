@@ -153,12 +153,13 @@ end General
 variable {ι M : Type*} [Fintype ι] [AddCommGroup M] {B : BilinForm ℤ M}
   {D : ι → M} {w : ι → ℤ}
 
-/-- A label of minimum weight survives every legal sequence, including all
-initial segments. This applies in particular to every label of weight one. -/
-theorem notMem_of_min_weight_of_square_neg_one (hB : B.IsSymm)
-    (hw : B.HasPositiveNullWeights D w) {i : ι} (hi : ∀ j, w i ≤ w j)
-    {l : List ι} (hl : ∀ c ∈ B.orthogonalizeNegOnes (l.map D), B c c = -1) :
-    i ∉ l := by
+/-- All labels of minimum weight survive a contraction, even a partial one. -/
+theorem NegOneContraction.notMem_eliminated_of_min_weight (C : B.NegOneContraction D)
+    (hB : B.IsSymm) (hw : B.HasPositiveNullWeights D w) {i : ι} (hi : ∀ j, w i ≤ w j) :
+    i ∉ C.eliminated := by
+  obtain ⟨l, hl, he, -⟩ := C.exists_order
+  rw [he, Set.mem_ofPred_eq]
+  clear he C
   induction l generalizing D with
   | nil => simp
   | cons k l ih =>
@@ -170,14 +171,6 @@ theorem notMem_of_min_weight_of_square_neg_one (hB : B.IsSymm)
       exact hj.not_ge (he ▸ hi j)
     rw [List.mem_cons, not_or]
     exact ⟨hne, ih (hw.projectOffNegOne hB hl.1) hl.2⟩
-
-/-- All labels of minimum weight survive a contraction, even a partial one. -/
-theorem NegOneContraction.notMem_eliminated_of_min_weight (C : B.NegOneContraction D)
-    (hB : B.IsSymm) (hw : B.HasPositiveNullWeights D w) {i : ι} (hi : ∀ j, w i ≤ w j) :
-    i ∉ C.eliminated := by
-  obtain ⟨l, hl, he, _⟩ := C.exists_order
-  rw [he]
-  exact notMem_of_min_weight_of_square_neg_one hB hw hi hl
 
 /-- Any initially eligible label can be moved to the front of a complete order.
 Only disjoint contractions precede its original position. -/
