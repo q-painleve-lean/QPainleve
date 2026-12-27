@@ -9,6 +9,7 @@ public import Mathlib.Algebra.Group.Hom.Instances
 public import TauCeti.Algebra.MonoidAlgebra.CharacterTwist
 public import QPainleve.Geometry.Toric.BaseChange.FunctionField
 
+import Mathlib.AlgebraicGeometry.Group.Affine
 import QPainleve.AlgebraicGeometry.Scheme.FunctionField
 
 /-!
@@ -31,9 +32,10 @@ variable (R : Type u) [CommRing R] {N : Type u} {V : Type*}
 
 local notation "Chars" => (Multiplicative (N →+ ℤ) →* Rˣ)
 
-local notation "twist[" χ "," σ "]" => AddMonoidAlgebra.charTwist
+local notation "coneTwist[" χ "," σ "]" => AddMonoidAlgebra.charTwist
   (MonoidHom.comp χ (AddMonoidHom.toMultiplicative
-    (AddSubmonoid.subtype (dualSemigroup Φ.lattice (Subtype.val σ)))))
+    (AddSubmonoid.subtype (dualSemigroup Φ.lattice σ))))
+local notation "twist[" χ "," σ "]" => coneTwist[χ, Subtype.val σ]
 
 private def chartTranslate (χ : Chars) (σ : Φ.cones) :
     affineChart R Φ.lattice σ.val ⟶ affineChart R Φ.lattice σ.val :=
@@ -166,6 +168,51 @@ theorem torusTranslationIso_trans (χ ψ : Chars) :
 theorem torusTranslationIso_symm (χ : Chars) :
     (Φ.torusTranslationIso R χ).symm = Φ.torusTranslationIso R χ⁻¹ :=
   Iso.ext rfl
+
+local notation "T₀" => affineChart R Φ.lattice (⊥ : PointedCone ℝ V)
+local notation "torusTwist[" χ "]" => coneTwist[χ, (⊥ : PointedCone ℝ V)]
+
+/-- Translation on the marked torus, in the coordinates of the zero cone. -/
+def zeroConeTranslationIso (χ : Chars) : T₀ ≅ T₀ :=
+  Scheme.Spec.mapIso (torusTwist[χ]).toRingEquiv.toCommRingCatIso.op
+
+/-- Translation on the toric model restricts to translation on its marking. -/
+@[reassoc]
+theorem zeroConeChartι_comp_torusTranslationIso_hom [Nonempty Φ.cones] (χ : Chars) :
+    Φ.zeroConeChartι R ≫ (Φ.torusTranslationIso R χ).hom =
+      (Φ.zeroConeTranslationIso R χ).hom ≫ Φ.zeroConeChartι R := by
+  obtain ⟨σ⟩ := ‹Nonempty Φ.cones›
+  rw [Φ.zeroConeChartι_def R (Φ.bot_mem σ.property)]
+  exact Φ.affineChartι_comp_torusTranslationIso_hom R χ _
+
+/-- The scheme automorphism of the marked torus distinguishes translating
+characters over arbitrary rings, including nilpotent thickenings. -/
+theorem zeroConeTranslationIso_injective : Function.Injective (Φ.zeroConeTranslationIso R) := by
+  intro χ ψ h
+  have hh := congrArg Iso.hom h
+  change Spec.map (CommRingCat.ofHom (torusTwist[χ]).toAlgHom.toRingHom) =
+    Spec.map (CommRingCat.ofHom (torusTwist[ψ]).toAlgHom.toRingHom) at hh
+  rw [Spec.map_inj] at hh
+  apply MonoidHom.ext
+  intro m
+  apply Units.ext
+  let a : dualSemigroup Φ.lattice ⊥ := ⟨m.toAdd, by simp⟩
+  have he : (torusTwist[χ]) (single a 1) = (torusTwist[ψ]) (single a 1) :=
+    congrArg (fun f ↦ f.hom (single a 1)) hh
+  rw [charTwist_single, charTwist_single, mul_one, mul_one] at he
+  exact AddMonoidAlgebra.single_right_inj.mp he
+
+@[simp]
+theorem zeroConeTranslationIso_one :
+    Φ.zeroConeTranslationIso R 1 = Iso.refl T₀ := by
+  apply Iso.ext
+  simpa only [zeroConeTranslationIso, AddMonoidAlgebra.charTwist_one, MonoidHom.one_comp,
+    Scheme.Spec.mapIso_hom] using! Spec.map_id (CommRingCat.of (affineChartRing R Φ.lattice ⊥))
+
+instance isOver_zeroConeTranslationIso_hom (χ : Chars) :
+    (Φ.zeroConeTranslationIso R χ).hom.IsOver (Spec (.of R)) := by
+  change (Spec.map (CommRingCat.ofHom (torusTwist[χ]).toAlgHom.toRingHom)).IsOver (Spec (.of R))
+  infer_instance
 
 section FunctionField
 
