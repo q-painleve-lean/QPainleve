@@ -7,9 +7,6 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Pullback
 import TauCeti.AlgebraicGeometry.Blowup.Composition
-import TauCeti.AlgebraicGeometry.Blowup.ExceptionalDivisor
-import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
-import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Basic
 
 /-!
 # Simultaneous blowup along disjoint boundary centers
