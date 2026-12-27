@@ -47,19 +47,26 @@ theorem preimage_affineEvaluation_single (k : Type u) [CommRing k] (v : A →+ N
   rw [affineEvaluation, preimage_map]
   simp [AddMonoidAlgebra.mapDomainAlgHom]
 
+/-- Evaluation and projection to the center torus agree on all period characters. -/
+@[reassoc]
+theorem affineEvaluation_comp_map_ker_subtype (k : Type u) [CommRing k] (v : A →+ N) :
+    affineEvaluation k v ≫ map k v.ker.subtype =
+      map k (AddMonoidHom.inl A N) ≫ map k v.ker.subtype := by
+  have he : ((AddMonoidHom.id A).prod v).comp v.ker.subtype =
+      (AddMonoidHom.inl A N).comp v.ker.subtype := by
+    ext x
+    · rfl
+    exact x.property
+  rw [affineEvaluation, ← map_comp, ← map_comp, he]
+
 /-- The noncollision locus is invariant under the variable torus action. -/
 theorem preimage_affineEvaluation_distinctCentersOpen (k : Type u) [CommRing k]
     {I : Type u} [Finite I] [DecidableEq I] (v : (I → ℤ) →+ N) :
     affineEvaluation k v ⁻¹ᵁ distinctCentersOpen k (fun i ↦ v (Pi.single i (1 : ℤ))) =
       map k (AddMonoidHom.inl (I → ℤ) N) ⁻¹ᵁ
         distinctCentersOpen k (fun i ↦ v (Pi.single i (1 : ℤ))) := by
-  have he : ((AddMonoidHom.id (I → ℤ)).prod v).comp v.ker.subtype =
-      (AddMonoidHom.inl (I → ℤ) N).comp v.ker.subtype := by
-    ext x
-    · rfl
-    exact x.property
   rw [← preimage_distinctPeriodsOpen, ← Scheme.Hom.comp_preimage, ← Scheme.Hom.comp_preimage,
-    affineEvaluation, ← map_comp, ← map_comp, he]
+    affineEvaluation_comp_map_ker_subtype]
 
 instance isDominant_affineEvaluation (k : Type u) [CommRing k] (v : A →+ N) :
     IsDominant (affineEvaluation k v) := by
