@@ -25,6 +25,8 @@ open scoped Pointwise PowerSeries
 
 namespace PowerSeries
 
+section Construction
+
 variable {R M ι : Type*} [CommRing R] [AddCommGroup M] [Module R M]
     [Module R⟦X⟧ M] [IsScalarTower R R⟦X⟧ M] {m : ℕ}
 
@@ -63,7 +65,10 @@ theorem exists_basis_of_pow_eq_X_smul [Module.Finite R⟦X⟧ M]
   obtain ⟨B, hB⟩ := exists_basis_ramified hu hx hr b v hv
   exact ⟨B, fun j i ↦ by rw [hB, ← Module.End.restrictScalars_pow]; rfl⟩
 
-omit [Module R M] [IsScalarTower R R⟦X⟧ M]
+end Construction
+
+variable {R M ι : Type*} [CommSemiring R] [AddCommMonoid M] [Module R⟦X⟧ M]
+    {U : Module.End R⟦X⟧ M} {m : ℕ}
 
 /-- For the first quotient only the initial block is visible. -/
 theorem mem_range_iff_first_constantCoeff_eq_zero [NeZero m]
