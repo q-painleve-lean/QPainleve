@@ -85,6 +85,29 @@ def chartSectionEquiv (x : U ⟶ centerScheme k v d roots) (T : (Over U)ᵒᵖ) 
         (chart k o v d roots x).left.sheaf.obj.obj T :=
   Equiv.refl _
 
+/-- Restricting a chart section restricts its torus point. -/
+@[simp] theorem chartSectionEquiv_map (x : U ⟶ centerScheme k v d roots)
+    {T T' : (Over U)ᵒᵖ} (f : T ⟶ T')
+    (g : (((Scheme.fppfTopology.over (Spec (CommRingCat.of k))).uliftYonedaGrp.{u + 1}).obj
+      (configurationTorus k N)).obj.obj (op T.unop.left)) :
+    (chart k o v d roots x).left.sheaf.obj.map f
+      (chartSectionEquiv k o v d roots x T g) =
+        chartSectionEquiv k o v d roots x T'
+          ((((Scheme.fppfTopology.over (Spec (CommRingCat.of k))).uliftYonedaGrp.{u + 1}).obj
+            (configurationTorus k N)).obj.map f.unop.left.op g) := by
+  rfl
+
+/-- Left multiplication of torus points translates the corresponding chart section. -/
+@[simp] theorem chartSectionEquiv_mul (x : U ⟶ centerScheme k v d roots)
+    (T : (Over U)ᵒᵖ)
+    (g h : ((((Scheme.fppfTopology.over (Spec (CommRingCat.of k))).uliftYonedaGrp.{u + 1}).obj
+      (configurationTorus k N)).over U).obj.obj T) :
+    chartSectionEquiv k o v d roots x T (g * h) =
+      g • chartSectionEquiv k o v d roots x T h := by
+  let G := ((Scheme.fppfTopology.over (Spec (CommRingCat.of k))).uliftYonedaGrp.{u + 1}).obj
+      (configurationTorus k N)
+  exact (Sheaf.Torsor.trivial_smul (G := G.over U) (U := T) g h).symm
+
 /-- In this trivialization the map to the center scheme is the orbit map. -/
 @[simp] theorem chart_hom_app (x : U ⟶ centerScheme k v d roots) (T : (Over U)ᵒᵖ)
     (g : (((Scheme.fppfTopology.over (Spec (CommRingCat.of k))).uliftYonedaGrp.{u + 1}).obj
