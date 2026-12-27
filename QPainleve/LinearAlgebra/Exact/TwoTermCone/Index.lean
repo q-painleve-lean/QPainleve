@@ -51,7 +51,7 @@ theorem finite_middle [Module.Finite R (ker s)] [IsNoetherian R (U ⧸ range r)]
 
 variable [StrongRankCondition R] [hA : HasRankNullity.{a} R] [hB : HasRankNullity.{b} R]
     [hU : HasRankNullity.{u} R] [hE : HasRankNullity.{e} R]
-    [HasRankNullity.{max b u} R]
+    [hBU : HasRankNullity.{max b u} R]
 
 include h in
 /-- Euler characteristic of the square. For vertical operators acting on rows
@@ -68,19 +68,16 @@ theorem euler_eq_index_sub_index [Module.Finite R (ker r)] [Module.Finite R (ker
     letI : HasRankNullity.{a} R := hA
     exact (onKernels f r s g h).finrank_range_add_finrank_ker
   rw [← (kerProdEquiv f r s g h).finrank_eq] at h₀
-  have h₁ := by
-    letI : HasRankNullity.{b} R := hB
-    exact finrank_eq_finrank_range_add_finrank_range_of_exact _ _
-      (exact_onKernels_fromKernel f r s g h)
-  have h₂ := (exact_fromKernel_toCokernel f r s g h).finrank_eq_finrank_range_add_finrank_range
-  have h₃ := by
+  have hmid := by
     letI : HasRankNullity.{u} R := hU
-    exact finrank_eq_finrank_range_add_finrank_range_of_exact _ _
-      (exact_toCokernel_onCokernels f r s g h)
+    exact LinearMap.finrank_sub_finrank_sub_finrank_of_exact (hRN₁ := hB) (hRN₂ := hBU)
+      (fromKernel f r s g) (toCokernel f r s g) (onCokernels f r s g h) (toTop s g)
+      (exact_fromKernel_toCokernel f r s g h) (exact_toCokernel_onCokernels f r s g h)
+      (exact_onCokernels_toTop f r s g h)
+  rw [(exact_onKernels_fromKernel f r s g h).linearMap_ker_eq] at hmid
   have h₄ := by
     letI : HasRankNullity.{e} R := hE
-    let := finite_quotient_range_coprod s (-g)
-    exact (exact_onCokernels_toTop f r s g h).finrank_eq_finrank_range_add_finrank_range
+    exact (toTop s g).finrank_range_add_finrank_ker
   rw [range_eq_top.mpr (surjective_toTop s g), finrank_top] at h₄
   omega
 

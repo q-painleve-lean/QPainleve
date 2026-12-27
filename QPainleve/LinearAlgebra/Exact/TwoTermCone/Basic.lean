@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
+import TauCeti.Algebra.Exact.Basic
 import TauCeti.LinearAlgebra.Prod.FiberProduct
 import TauCeti.LinearAlgebra.Prod.Ker
 import TauCeti.LinearAlgebra.LinearMap.Range
@@ -166,20 +167,20 @@ theorem exact_prod_coprod_neg_iff :
   rw [LinearMap.exact_iff, le_antisymm_iff,
     and_iff_left (range_prod_le_ker_coprod_neg f r s g h),
     ← Submodule.Subquotient.subsingleton_iff]
+  have hl := Function.Exact.surjective_iff_injective
+    (g := (fromKernel f r s g).toAddMonoidHom) (h := (toCokernel f r s g).toAddMonoidHom)
+    (exact_onKernels_fromKernel f r s g h) (exact_fromKernel_toCokernel f r s g h)
+  have hr := Function.Exact.surjective_iff_injective
+    (g := (toCokernel f r s g).toAddMonoidHom) (h := (onCokernels f r s g h).toAddMonoidHom)
+    (exact_fromKernel_toCokernel f r s g h) (exact_toCokernel_onCokernels f r s g h)
+  refine Iff.trans ?_ (and_congr hl.symm hr)
   constructor
   · intro hm
-    refine ⟨fun x ↦ (exact_onKernels_fromKernel f r s g h x).mp (Subsingleton.elim _ _),
-      (injective_iff_map_eq_zero _).mpr ?_⟩
-    intro x hx
-    obtain ⟨y, rfl⟩ := (exact_toCokernel_onCokernels f r s g h x).mp hx
-    rw [Subsingleton.elim y 0, map_zero]
-  · rintro ⟨hs, hi⟩
+    exact ⟨injective_of_subsingleton _, surjective_to_subsingleton _⟩
+  · rintro ⟨hi, hs⟩
     refine subsingleton_of_forall_eq 0 fun z ↦ ?_
-    have hz : toCokernel f r s g z = 0 := by
-      apply hi
-      rw [map_zero]
-      exact (exact_toCokernel_onCokernels f r s g h _).mpr ⟨z, rfl⟩
-    obtain ⟨w, rfl⟩ := (exact_fromKernel_toCokernel f r s g h z).mp hz
-    exact (exact_onKernels_fromKernel f r s g h w).mpr (hs w)
+    obtain ⟨w, rfl⟩ := hs z
+    exact hi <| ((exact_fromKernel_toCokernel f r s g h).apply_apply_eq_zero w).trans
+      (map_zero (toCokernel f r s g)).symm
 
 end LinearMap.TwoTermCone
