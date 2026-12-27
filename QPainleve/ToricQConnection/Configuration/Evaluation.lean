@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.LineBundle.Weight.Evaluation
-public import QPainleve.AlgebraicGeometry.LineBundle.Weight.Restriction
 public import QPainleve.ToricQConnection.Configuration.Stack
 
 /-!

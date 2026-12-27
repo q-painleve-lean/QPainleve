@@ -41,6 +41,18 @@ namespace WeightEvaluation
 
 variable (χ : WeightEvaluation G M) (hJ : J ≤ fpqcTopology)
 
+/-- Restrict character evaluation to a test scheme using the equivalence of slice sites. -/
+def overScheme (U : Over S) :
+    WeightEvaluation ((U.iteratedSliceBackward.sheafPushforwardContinuous GrpCat.{u + 1}
+      (J.over U.left) ((J.over S).over U)).obj (G.over U)) M where
+  eval T := χ.eval ((Over.map U.hom).obj T)
+  naturality f g m := χ.naturality ((Over.map U.hom).map f) g m
+
+/-- A point on the slice has the same weights as the corresponding point over the base. -/
+@[simp] theorem overScheme_eval (U : Over S) (T : Over U.left)
+    (g : G.obj.obj (op ((Over.map U.hom).obj T))) :
+    (χ.overScheme U).eval T g = χ.eval ((Over.map U.hom).obj T) g := by rfl
+
 /-- Inverse evaluation at a weight as a morphism to the lifted multiplicative group. -/
 def character (m : M) :
     G ⟶ (sheafCompose (J.over S) GrpCat.uliftFunctor.{u + 1}).obj (GmGrp S J hJ) where
