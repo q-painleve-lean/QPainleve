@@ -6,103 +6,60 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.LaurentSeries.EndpointBlock.Basic
-import QPainleve.LinearAlgebra.Submodule.DiagonalInvariant
-import Mathlib.Data.ZMod.Units
-import QPainleve.RingTheory.LaurentSeries.Rescale
+import TauCeti.RingTheory.LaurentSeries.DifferenceEquation.CyclicVector
+import TauCeti.Data.ZMod.FinEquiv
+import Mathlib.Tactic.LinearCombination
 
 /-!
 # Simplicity of a cyclic endpoint block
 
-After a full turn the normalized action is diagonal and semilinear.
-Its coordinate multipliers belong to distinct dilation orbits. Support
-reduction thus extracts a coordinate vector from any nonzero stable subspace.
-The single-step action visits all other residues.
+Transport the primitive shift to finite indices and use cyclicity of every
+nonzero vector. This works even for dilation of finite order.
 -/
 
 public section
 
 open HahnSeries TauCeti.LaurentSeries
-open scoped LaurentSeries
+open scoped LaurentSeries Fin.CommRing
 
 namespace QPainleve.EndpointBlock
 
-variable {R : Type*} [CommSemiring R] {m : ℕ} [NeZero m]
-  (p τ : Rˣ) (a ℓ n : ℤ)
-
-/-- Remove the common scalar and power of the uniformizer from the full turn. -/
-private theorem mem_rescale_of_stable (h : (m : ℤ) * ℓ + a * n = 1)
-    {W : Submodule R⸨X⸩ (ZMod m → R⸨X⸩)}
-    (hw : Set.MapsTo (frobenius m p τ a ℓ n) W W) (x : ZMod m → R⸨X⸩) (hx : x ∈ W) :
-    (fun i : ZMod m ↦ (↑(p ^ i.val) : R) • rescale (p ^ m) (x i)) ∈ W := by
-  let c := p ^ ((a - 1) * (m - 1 : ℤ) / 2) * τ
-  have he : (unitX ^ (-a) : R⸨X⸩ˣ) • (frobenius m p τ a ℓ n)^[m] x =
-      (c : R) • (fun i : ZMod m ↦ (↑(p ^ i.val) : R) • rescale (p ^ m) (x i)) := by
-    funext i
-    rw [iterate_frobenius_apply p τ a ℓ n h, zpow_add, zpow_natCast,
-      Units.val_mul, mul_assoc, Pi.smul_apply, smul_comm, mul_smul]
-    rfl
-  have hm := W.smul_mem (↑(unitX ^ (-a) : R⸨X⸩ˣ) : R⸨X⸩) (hw.iterate m hx)
-  rw [← Units.smul_def, he] at hm
-  exact (W.smul_mem_iff' c).mp hm
-
-/-- Each residue vector generates the cyclic block under forward shifts and
-Laurent scalar multiplication, even over a ring with zero divisors. -/
-theorem eq_top_of_single_mem_of_stable (h : (m : ℤ) * ℓ + a * n = 1)
-    {W : Submodule R⸨X⸩ (ZMod m → R⸨X⸩)}
-    (hw : Set.MapsTo (frobenius m p τ a ℓ n) W W)
-    {i : ZMod m} (hi : Pi.single i (1 : R⸨X⸩) ∈ W) : W = ⊤ := by
-  have hall (r : ℕ) : Pi.single (i + (r : ZMod m) * a) (1 : R⸨X⸩) ∈ W := by
-    induction r with
-    | zero => simpa using hi
-    | succ r ih =>
-      rw [Nat.cast_succ, add_mul, one_mul, ← add_assoc]
-      let j := i + (r : ZMod m) * a
-      let F := frobenius m p τ a ℓ n
-      let y : ZMod m → R⸨X⸩ := Pi.single (j + a) 1
-      have hy : F.symm y = F.symm y j • Pi.single j (1 : R⸨X⸩) := by
-        funext k
-        by_cases e : k = j
-        · subst k
-          simp
-        · simp [F, frobenius_symm_apply, y, e]
-      have hmem : F.symm y ∈ W := hy.symm ▸ W.smul_mem (F.symm y j) ih
-      change y ∈ W
-      rw [← F.apply_symm_apply y]
-      exact hw hmem
-  have ha := (ZMod.isUnit_intCast_iff_isCoprime a m).mpr ⟨ℓ, n, by linear_combination h⟩
-  refine (Submodule.eq_top_iff_forall_basis_mem (Pi.basisFun R⸨X⸩ (ZMod m))).mpr fun j ↦ ?_
-  obtain ⟨r, hr⟩ := (IsUnit.isUnit_iff_mulRight_bijective.mp ha).surjective (j - i)
-  simpa [Pi.basisFun_apply, hr] using hall r.val
-
-variable {K : Type*} [Field K] {p τ : Kˣ} {a ℓ n : ℤ}
+variable {K : Type*} [Field K] {m : ℕ} [NeZero m] {p τ : Kˣ} {a ℓ n : ℤ}
   {W : Submodule K⸨X⸩ (ZMod m → K⸨X⸩)}
 
-/-- In a stable subspace, a nonzero entry forces the corresponding coordinate
-line to lie in the subspace. -/
-theorem single_mem_of_stable (hp : Function.Injective fun k : ℤ ↦ p ^ k)
-    (h : (m : ℤ) * ℓ + a * n = 1) (hw : Set.MapsTo (frobenius m p τ a ℓ n) W W)
-    {x : ZMod m → K⸨X⸩} (hx : x ∈ W) {i : ZMod m} (hi : x i ≠ 0) :
-    Pi.single i (1 : K⸨X⸩) ∈ W := by
-  let T (j : ZMod m) (t : K⸨X⸩) := (↑(p ^ j.val) : K) • rescale (p ^ m) t
-  refine Submodule.single_mem_of_separated_action (T := T)
-    (mem_rescale_of_stable p τ a ℓ n h hw) (by simp [T]) ?_ hx (Set.toFinite _) hi
-  intro j k hjk t ht
-  apply eq_zero_of_rescale_residue p hp hjk t
-  simp only [T, map_one, smul_mul_assoc, one_mul] at ht
-  rw [zpow_sub, zpow_natCast, zpow_natCast, mul_comm (p ^ k.val), Units.val_mul, mul_smul,
-    ← ht, ← mul_smul, Units.inv_mul, one_smul]
-
-/-- For infinite-order dilation a primitive cyclic block has no proper
-nonzero invariant subspace over the Laurent field. Only forward stability
-is needed. No algebraic closure assumption is required. -/
-theorem eq_bot_or_eq_top_of_stable (hp : Function.Injective fun k : ℤ ↦ p ^ k)
+/-- A primitive cyclic block has no proper nonzero forward stable subspace. -/
+theorem eq_bot_or_eq_top_of_stable
     (h : (m : ℤ) * ℓ + a * n = 1) (hw : Set.MapsTo (frobenius m p τ a ℓ n) W W) :
     W = ⊥ ∨ W = ⊤ := by
-  by_cases hb : W = ⊥
-  · exact Or.inl hb
-  obtain ⟨x, hx, hx0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hb
-  obtain ⟨i, hi⟩ := Function.ne_iff.mp hx0
-  exact Or.inr (eq_top_of_single_mem_of_stable p τ a ℓ n h hw
-    (single_mem_of_stable hp h hw hx hi))
+  let e := LinearEquiv.piCongrLeft' K⸨X⸩ (fun _ ↦ K⸨X⸩) (ZMod.finEquiv m).toEquiv
+  let D : AddMonoid.End (Fin m → K⸨X⸩) := e.symm.toLinearMap.toAddMonoidHom.comp
+    ((frobenius m p τ a ℓ n).toAddMonoidHom.comp e.toLinearMap.toAddMonoidHom)
+  have hc : IsCoprime a (m : ℤ) := ⟨n, ℓ, by linear_combination h⟩
+  let u (i : Fin m) : K⸨X⸩ :=
+    single ((a + i.val) / m) (↑(weight τ a ℓ n (ZMod.finEquiv m i)) : K)
+  have hd (x) (i : Fin m) : D x (i + a) = u i * rescale p (x i) := by
+    change e.symm (frobenius m p τ a ℓ n (e x)) (i + a) = _
+    rw [show ∀ y i, e.symm y i = y (ZMod.finEquiv m i) from fun y i ↦ by
+      obtain ⟨z, rfl⟩ := e.surjective y
+      rw [e.symm_apply_apply]
+      exact (congrArg z ((ZMod.finEquiv m).symm_apply_apply i)).symm]
+    rw [map_add, map_intCast, frobenius_apply_add]
+    change _ * rescale p (x ((ZMod.finEquiv m).symm (ZMod.finEquiv m i))) = _
+    rw [RingEquiv.symm_apply_apply]
+    simp only [u, ZMod.finEquiv_apply, ZMod.val_natCast_of_lt i.isLt]
+  have hw' (x) (hx : x ∈ W.comap e.toLinearMap) : D x ∈ W.comap e.toLinearMap := by
+    change e (e.symm _) ∈ W
+    rw [e.apply_symm_apply]
+    exact hw hx
+  have hr := TauCeti.eq_bot_or_eq_top_of_forall_isCyclicVector (fun x hx ↦
+    ⟨m, isCyclicVector_of_rescale_shift ⟨m, NeZero.pos m⟩ a
+      (by simpa using Int.isCoprime_iff_nat_coprime.mp hc) D p u
+      (fun i ↦ orderTop_single (Units.ne_zero _)) hd x hx⟩) _ hw'
+  rw [← Submodule.map_comap_eq_of_surjective e.surjective W]
+  rcases hr with h | h
+  · exact Or.inl (h ▸ Submodule.map_bot _)
+  · right
+    rw [h]
+    exact (Submodule.map_top e.toLinearMap).trans (LinearMap.range_eq_top.mpr e.surjective)
 
 end QPainleve.EndpointBlock

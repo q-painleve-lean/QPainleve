@@ -85,6 +85,35 @@ omit [NeZero m] in
       rescale p⁻¹ (single (-((a + i.val) / m)) (↑(weight τ a ℓ n i)⁻¹ : R) * y (i + a)) :=
   Equiv.monomialRescaleEquiv_symm_apply _ _ _ _ _ i
 
+/-- Each residue vector generates the cyclic block under forward shifts and
+Laurent scalar multiplication, even over a ring with zero divisors. -/
+theorem eq_top_of_single_mem_of_stable (h : (m : ℤ) * ℓ + a * n = 1)
+    {W : Submodule R⸨X⸩ (ZMod m → R⸨X⸩)}
+    (hw : Set.MapsTo (frobenius m p τ a ℓ n) W W)
+    {i : ZMod m} (hi : Pi.single i (1 : R⸨X⸩) ∈ W) : W = ⊤ := by
+  have hall (r : ℕ) : Pi.single (i + (r : ZMod m) * a) (1 : R⸨X⸩) ∈ W := by
+    induction r with
+    | zero => simpa using hi
+    | succ r ih =>
+      rw [Nat.cast_succ, add_mul, one_mul, ← add_assoc]
+      let j := i + (r : ZMod m) * a
+      let F := frobenius m p τ a ℓ n
+      let y : ZMod m → R⸨X⸩ := Pi.single (j + a) 1
+      have hy : F.symm y = F.symm y j • Pi.single j (1 : R⸨X⸩) := by
+        funext k
+        by_cases e : k = j
+        · subst k
+          simp
+        · simp [F, frobenius_symm_apply, y, e]
+      have hmem : F.symm y ∈ W := hy.symm ▸ W.smul_mem (F.symm y j) ih
+      change y ∈ W
+      rw [← F.apply_symm_apply y]
+      exact hw hmem
+  have ha := (ZMod.isUnit_intCast_iff_isCoprime a m).mpr ⟨ℓ, n, by linear_combination h⟩
+  refine (Submodule.eq_top_iff_forall_basis_mem (Pi.basisFun R⸨X⸩ (ZMod m))).mpr fun j ↦ ?_
+  obtain ⟨r, hr⟩ := (IsUnit.isUnit_iff_mulRight_bijective.mp ha).surjective (j - i)
+  simpa [Pi.basisFun_apply, hr] using hall r.val
+
 /-- The linear factor after rescaling is the cyclic monomial matrix. -/
 theorem frobenius_eq_mulVec (x : ZMod m → R⸨X⸩) :
     frobenius m p τ a ℓ n x =
@@ -162,7 +191,7 @@ omit [NeZero m] in
     ← AlgEquiv.coe_pow, ← map_pow]
 
 /-- Coordinate formula for the normalized full turn, on arbitrary Laurent series. -/
-theorem iterate_frobenius_apply (h : (m : ℤ) * ℓ + a * n = 1)
+@[simp↓] theorem iterate_frobenius_apply (h : (m : ℤ) * ℓ + a * n = 1)
     (x : ZMod m → R⸨X⸩) (i : ZMod m) :
     ((unitX ^ (-a) : R⸨X⸩ˣ) • (frobenius m p τ a ℓ n)^[m] x) i =
       (↑(p ^ ((i.val : ℤ) + (a - 1) * (m - 1 : ℤ) / 2)) * (τ : R)) •
