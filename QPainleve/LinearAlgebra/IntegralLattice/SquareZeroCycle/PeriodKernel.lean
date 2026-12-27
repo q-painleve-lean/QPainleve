@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.LinearAlgebra.IntegralLattice.SquareZeroCycle.Rank
-public import Mathlib.GroupTheory.OrderOfElement
+public import QPainleve.LinearAlgebra.IntegralLattice.IsotropicQuotient
 
 /-! # The short vectors in the kernel of a boundary period -/
 
@@ -17,23 +17,6 @@ open Submodule Multiplicative
 namespace TauCeti.IntegralLattice
 
 variable {V : Type*} [AddCommGroup V] [Module ℚ V] {L : IntegralLattice V}
-
-/-- In positive index one, the orthogonal complement of a primitive isotropic
-vector has strictly negative square away from its integral multiples. -/
-theorem integralForm_self_neg_of_notMem_span [L.IsNondegenerate] (hsig : L.sigPos = 1)
-    {δ x : L} (hp : IsPrimitive δ) (h0 : L.integralForm δ δ = 0)
-    (hx : L.integralForm δ x = 0) (hn : x ∉ ℤ ∙ δ) : L.integralForm x x < 0 := by
-  let y : L.integralForm.orthogonal (ℤ ∙ δ) :=
-    ⟨x, LinearMap.BilinForm.mem_orthogonal_span_singleton_iff.mpr hx⟩
-  have hy := (L.isotropicQuotientMap_eq_zero_iff hp y).not.mpr hn
-  have hd := L.isNegDef_isotropicQuotient_of_sigPos_eq_one hsig hp.ne_zero h0
-  have h := (L.isotropicQuotient δ).isNegDef_iff.mp hd _
-    (Submodule.coe_eq_zero.not.mpr hy)
-  have he : (L.isotropicQuotient δ).integralForm (L.isotropicQuotientMap δ y)
-      (L.isotropicQuotientMap δ y) = L.integralForm x x :=
-    L.integralForm_restrictRadicalQuotientMap _ y y
-  rw [← (L.isotropicQuotient δ).integralForm_cast, he] at h
-  exact_mod_cast h
 
 namespace SquareZeroCycle
 
