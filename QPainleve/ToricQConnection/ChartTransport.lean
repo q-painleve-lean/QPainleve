@@ -39,21 +39,14 @@ include h
 power of `q`. This includes the formal parameter at the origin. -/
 theorem zpow_coordinate (i : ℤ) :
     (↑(F ^ i) : A) * X = algebraMap R A (↑(q ^ i)) * X * (↑(F ^ i) : A) := by
-  let T (k : ℤ) := algebraMap R A (↑(q ^ k)) * X
-  have step (k : ℤ) : SemiconjBy (F : A) (T k) (T (k + 1)) := by
-    unfold SemiconjBy T
-    rw [← mul_assoc, ← Algebra.commutes, mul_assoc, h, zpow_add, zpow_one,
-      Units.val_mul, map_mul, ← mul_assoc, ← mul_assoc]
-  induction i using Int.induction_on with
-  | zero => simp
-  | succ i ih =>
-    rw [zpow_add, zpow_one, ((Commute.refl F).zpow_left _).eq, Units.val_mul]
-    exact (step _).mul_left ih
-  | pred i ih =>
-    rw [zpow_sub_one, ((Commute.refl F).zpow_left _).inv_right.eq, Units.val_mul]
-    have hi := (step (-(i : ℤ) - 1)).units_inv_symm_left
-    rw [sub_add_cancel] at hi
-    exact hi.mul_left ih
+  have hs : SemiconjBy X (↑(Units.map (algebraMap R A : R →* A) q * F) : A) (F : A) := by
+    change X * (algebraMap R A (↑q) * (F : A)) = _
+    rw [← mul_assoc, ← Algebra.commutes, h]
+  have hi := (hs.units_zpow_right i).eq
+  rw [(Algebra.commute_units_map_left q F).mul_zpow, ← map_zpow] at hi
+  change X * (algebraMap R A (↑(q ^ i)) * (↑(F ^ i) : A)) = _ at hi
+  rw [← mul_assoc, ← Algebra.commutes] at hi
+  exact hi.symm
 
 /-- Transport by a signed power preserves invariance under the coordinate. -/
 theorem coordinate_smul_zpow {M : Type*} [AddCommMonoid M] [Module R M] [Module A M]
@@ -156,8 +149,7 @@ theorem rescale_sub_coordinate_pow_smul (X : A) (ξ : R) (u : Rˣ) (n : ℕ)
     (L : Submodule R M) :
     (algebraMap R A ↑u * X - algebraMap R A (↑u * ξ)) ^ n • L =
       (X - algebraMap R A ξ) ^ n • L := by
-  rw [rescale_sub_coordinate, smul_pow, Algebra.smul_def, mul_smul]
-  exact Submodule.units_map_algebraMap_smul (A := A) (u ^ n) _
+  rw [rescale_sub_coordinate, Submodule.units_smul_pow_smul]
 
 /-- Transport respects each power of the local parameter on every submodule.
 Consequently any pair of prescribed powers bounding a lattice transports to the
@@ -168,9 +160,9 @@ theorem zpow_sub_coordinate_pow_smul (h : (F : A) * X = algebraMap R A (↑q) * 
       (X - algebraMap R A ξ) ^ n • F ^ i • L := by
   have hc : SemiconjBy (↑(F ^ i) : A) (X - algebraMap R A (↑(q ^ i) * ξ))
       ((↑(q ^ i) : R) • (X - algebraMap R A ξ)) := zpow_sub_coordinate h ξ i
-  rw [Units.smul_def, ← mul_smul, (hc.pow_right n).eq, smul_pow, Algebra.smul_def,
-    mul_smul, mul_smul]
-  exact Submodule.units_map_algebraMap_smul (A := A) ((q ^ i) ^ n) _
+  rw [Units.smul_def, ← mul_smul, (hc.pow_right n).eq, mul_smul,
+    Submodule.units_smul_pow_smul]
+  rfl
 
 /-- The same identity acts on arbitrary powers of a rescaled parameter. In particular,
 a changed chart gives exactly the same transported upper and lower bounds for the

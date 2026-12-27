@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Algebra.Module.Submodule.Pointwise
 public import Mathlib.Algebra.Algebra.Basic
+import TauCeti.Algebra.Module.Submodule.Pointwise
 
 /-!
 # Comparing pointwise translates after restriction of scalars
@@ -21,14 +22,20 @@ namespace Submodule
 variable {R S A M : Type*} [Semiring R] [Semiring S] [AddCommMonoid M]
     [Module R M] [Module S M] [SMul R S] [IsScalarTower R S M]
 
-/-- Actions that agree pointwise give equal translates of a submodule after
-restricting scalars, even when the two scalar monoids are different. -/
-theorem smul_restrictScalars_eq_of_forall {α β : Type*} [Monoid α] [Monoid β]
-    [DistribMulAction α M] [DistribMulAction β M] [SMulCommClass α R M] [SMulCommClass β S M]
-    (x : α) (z : β) (h : ∀ m : M, x • m = z • m) (N : Submodule S M) :
-    x • N.restrictScalars R = (z • N).restrictScalars R := by
-  ext m
-  simp only [mem_smul_pointwise_iff_exists, restrictScalars_mem, h]
+/-- Equivariant maps carry a translate to the corresponding translate of the
+image, even when the source has additional scalars. -/
+theorem smul_map_restrictScalars_of_forall {N α β : Type*} [AddCommMonoid N] [Module R N]
+    [Monoid α] [Monoid β] [DistribMulAction α N] [DistribMulAction β M]
+    [SMulCommClass α R N] [SMulCommClass β S M] (ι : M →ₗ[R] N)
+    (x : α) (z : β) (h : ∀ m : M, x • ι m = ι (z • m)) (L : Submodule S M) :
+    x • (L.restrictScalars R).map ι = ((z • L).restrictScalars R).map ι := by
+  ext n
+  simp only [mem_smul_pointwise_iff_exists, mem_map, restrictScalars_mem]
+  constructor
+  · rintro ⟨_, ⟨m, hm, rfl⟩, rfl⟩
+    exact ⟨_, ⟨m, hm, rfl⟩, (h m).symm⟩
+  · rintro ⟨_, ⟨m, hm, rfl⟩, rfl⟩
+    exact ⟨_, ⟨m, hm, rfl⟩, h m⟩
 
 section Algebra
 
@@ -38,12 +45,14 @@ variable {K : Type*} [CommSemiring K] [Semiring A] [Algebra K A]
 /-- Scalar units embedded into an algebra fix every submodule over the scalar ring. -/
 @[simp]
 theorem units_map_algebraMap_smul (u : Kˣ) (N : Submodule K M) :
-    Units.map (algebraMap K A : K →* A) u • N = N := by
-  have he := smul_restrictScalars_eq_of_forall (R := K)
-    (Units.map (algebraMap K A : K →* A) u) (u : K)
-    (fun m : M ↦ algebraMap_smul A (u : K) m) N
-  rw [smul_eq_self_of_isUnit u.isUnit] at he
-  exact he
+    Units.map (algebraMap K A : K →* A) u • N = N :=
+  (units_smul_eq_smul_of_val_eq rfl N).trans (smul_eq_self_of_isUnit u.isUnit)
+
+/-- Unit rescaling preserves all powers of a scalar action on a submodule. -/
+theorem units_smul_pow_smul (u : Kˣ) (y : A) (n : ℕ) (L : Submodule K M) :
+    ((u : K) • y) ^ n • L = y ^ n • L := by
+  rw [smul_pow, Algebra.smul_def, mul_smul]
+  exact units_map_algebraMap_smul (A := A) (u ^ n) _
 
 end Algebra
 
