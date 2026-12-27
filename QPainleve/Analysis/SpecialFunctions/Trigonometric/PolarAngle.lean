@@ -244,4 +244,44 @@ theorem det₂_pos_nonneg_iff_mem_angleIoc {x y v : Fin 2 → ℝ}
     exact mul_pos (mul_pos (norm_toLp_pos hx) (norm_toLp_pos hv))
       (Real.sin_pos_of_pos_of_lt_pi (sub_pos.mpr hxt) (by linarith [hab.2]))
 
+/-- Reflecting the second coordinate reverses a nonzero direction on the circle.
+The positive first axis stays at angle zero. -/
+theorem polarAngle_reflection {x y : Fin 2 → ℝ} (hx : x ≠ 0)
+    (h₀ : y 0 = x 0) (h₁ : y 1 = -x 1) :
+    polarAngle y = if polarAngle x = 0 then 0 else 2 * Real.pi - polarAngle x := by
+  have hn : ‖WithLp.toLp 2 y‖ = ‖WithLp.toLp 2 x‖ := by
+    refine (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp ?_
+    rw [EuclideanSpace.real_norm_sq_eq, EuclideanSpace.real_norm_sq_eq]
+    simp [Fin.sum_univ_two, h₀, h₁]
+  have hp : ‖WithLp.toLp 2 x‖ ≠ 0 := norm_ne_zero_iff.mpr (mt (WithLp.toLp_eq_zero 2).mp hx)
+  have he : Real.cos (polarAngle y) = Real.cos (polarAngle x) := by
+    apply mul_left_cancel₀ hp
+    rw [← hn, norm_mul_cos_polarAngle, hn, norm_mul_cos_polarAngle, h₀]
+  obtain ⟨hl, hu⟩ := polarAngle_bounds x
+  obtain ⟨hl', hu'⟩ := polarAngle_bounds y
+  rcases lt_trichotomy (x 1) 0 with h | h | h
+  · have hπ := lt_of_not_ge (mt (polarAngle_le_pi_iff x).mp h.not_ge)
+    have hπ' := (polarAngle_le_pi_iff y).mpr (by rw [h₁]; linarith)
+    rw [ite_eq_right (by linarith [Real.pi_pos])]
+    exact Real.injOn_cos ⟨hl', hπ'⟩ ⟨by linarith, by linarith⟩
+      (by rw [Real.cos_two_pi_sub, he])
+  · obtain rfl : x = y := by ext j; fin_cases j <;> simp [h₀, h₁, h]
+    have hπ := (polarAngle_le_pi_iff x).mpr h.ge
+    split
+    · assumption
+    · have hsin := (mul_eq_zero.mp ((norm_mul_sin_polarAngle x).trans h)).resolve_left hp
+      have hpi : polarAngle x = Real.pi := hπ.eq_of_not_lt fun hh ↦
+        (Real.sin_pos_of_pos_of_lt_pi (hl.lt_of_ne (by grind)) hh).ne' hsin
+      linarith
+  · have hπ := (polarAngle_le_pi_iff x).mpr h.le
+    have hπ' := lt_of_not_ge (mt (polarAngle_le_pi_iff y).mp (by rw [h₁]; linarith))
+    rw [ite_eq_right (by
+      intro hx₀
+      have hh := norm_mul_sin_polarAngle x
+      rw [hx₀, Real.sin_zero, mul_zero] at hh
+      exact h.ne hh)]
+    have hh : 2 * Real.pi - polarAngle y = polarAngle x :=
+      Real.injOn_cos ⟨by linarith, by linarith⟩ ⟨hl, hπ⟩ (by rw [Real.cos_two_pi_sub, he])
+    linarith
+
 end QPainleve
