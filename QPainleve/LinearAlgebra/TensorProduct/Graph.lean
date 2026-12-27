@@ -16,9 +16,10 @@ import TauCeti.LinearAlgebra.TensorProduct.Prod
 /-!
 # Scalar extension of intersections of graphs
 
-Two graphs in a product have a common complement, so both inclusions
-remain injective under every scalar extension. Their intersection changes
-by the same obstruction as the equalizer of the two maps.
+First projection retracts each graph inclusion. Scalar extension preserves this left
+inverse, so the inclusions remain injective even over semirings. For modules over
+rings the graphs also have the common complement given by the second factor.
+The intersection changes by the same obstruction as the equalizer of the two maps.
 -/
 
 public section
