@@ -7,6 +7,7 @@ module
 
 public import TauCeti.RingTheory.PowerSeries.Cartier
 public import TauCeti.RingTheory.AdjoinRoot.Basic
+import TauCeti.Algebra.Algebra.Hom.RingHom
 import TauCeti.RingTheory.RingHom.Basis
 import TauCeti.RingTheory.PowerSeries.Expand
 import TauCeti.RingTheory.PowerSeries.Coordinate.Basic
@@ -230,40 +231,43 @@ together with the image of the ramified parameter. -/
 theorem ramifiedExpansion_ext {T : Type*} [Semiring T] {F G : R⟦X⟧ →+* T}
     (h : ∀ f, F (ramifiedExpansion m c f) = G (ramifiedExpansion m c f))
     (hX : F X = G X) : F = G := by
-  apply RingHom.ext
-  intro u
-  obtain ⟨p, rfl⟩ := (bijective_sum_ramifiedExpansion_mul_X_pow m c).surjective u
-  simp only [map_sum, map_mul, map_pow, h, hX]
+  apply (RingHom.cancel_right (f := (ramifiedEquiv m c).toRingEquiv.toRingHom)
+    (ramifiedEquiv m c).surjective).mp
+  refine AdjoinRoot.ringHom_ext (RingHom.ext fun f ↦ ?_) ?_
+  · simpa using h f
+  · simpa using hX
 
 /-- Points over a fixed base point correspond to roots of the ramified equation.
 In particular, this works for maps into arbitrary test rings. -/
 def ramifiedFiberEquiv (g : R⟦X⟧ →+* S) :
     {F : R⟦X⟧ →+* S // ∀ f, F (ramifiedExpansion m c f) = g f} ≃
-      {u : S // u ^ m = g (C (c : R) * X)} where
-  toFun F := ⟨F.val X, by
-    rw [← F.property, map_mul (ramifiedExpansion m c), ramifiedExpansion_C, ramifiedExpansion_X,
-      ← mul_assoc, ← map_mul, Units.mul_inv, map_one, one_mul, map_pow]⟩
-  invFun u :=
-    let h : (ramifiedEquation m c).eval₂ g u.val = 0 := by
-      simp [ramifiedEquation, u.property]
-    ⟨(AdjoinRoot.lift g u.val h).comp (ramifiedEquiv m c).symm.toRingEquiv.toRingHom,
-      fun f ↦ by
-        change AdjoinRoot.lift g u.val h ((ramifiedEquiv m c).symm _) = _
-        rw [ramifiedEquiv_symm_ramifiedExpansion, AdjoinRoot.lift_of]⟩
-  left_inv F := by
-    apply Subtype.ext
-    apply ramifiedExpansion_ext m c
-    · intro f
-      simp [F.property, AdjoinRoot.lift_of]
-    · simp [AdjoinRoot.lift_root]
-  right_inv u := by
-    apply Subtype.ext
-    simp [AdjoinRoot.lift_root]
+      {u : S // u ^ m = g (C (c : R) * X)} := by
+  letI := g.toAlgebra
+  let e : (R⟦X⟧ →+* S) ≃ (AdjoinRoot (ramifiedEquation m c) →+* S) :=
+    ⟨fun F ↦ F.comp (ramifiedEquiv m c).toRingEquiv.toRingHom,
+      fun φ ↦ φ.comp (ramifiedEquiv m c).symm.toRingEquiv.toRingHom,
+      fun F ↦ RingHom.ext fun y ↦ by simp, fun φ ↦ RingHom.ext fun y ↦ by simp⟩
+  refine (e.subtypeEquiv (q := fun φ ↦ φ.comp (algebraMap R⟦X⟧
+      (AdjoinRoot (ramifiedEquation m c))) = algebraMap R⟦X⟧ S) ?_).trans
+    ((AlgHom.equivRingHomSubtype _ _ _).symm.trans
+      ((AdjoinRoot.algHomEquiv S (ramifiedEquation m c)).trans (Equiv.subtypeEquivRight ?_)))
+  · intro F
+    change _ ↔ (F.comp _).comp (AdjoinRoot.of _) = g
+    rw [RingHom.ext_iff]
+    simp
+  · intro u
+    simp only [ramifiedEquation, Polynomial.aeval_sub, map_pow, Polynomial.aeval_X,
+      Polynomial.aeval_C, sub_eq_zero]
+    rfl
 
 @[simp]
 theorem ramifiedFiberEquiv_apply (g : R⟦X⟧ →+* S)
     (F : {F : R⟦X⟧ →+* S // ∀ f, F (ramifiedExpansion m c f) = g f}) :
-    (ramifiedFiberEquiv m c g F).val = F.val X := by rfl
+    (ramifiedFiberEquiv m c g F).val = F.val X := by
+  simp only [ramifiedFiberEquiv, Equiv.trans_apply, Equiv.subtypeEquivRight_apply,
+    AdjoinRoot.coe_algHomEquiv_apply, AlgHom.equivRingHomSubtype_symm_apply]
+  change F.val (ramifiedEquiv m c (AdjoinRoot.root _)) = _
+  rw [ramifiedEquiv_root]
 
 @[simp]
 theorem ramifiedFiberEquiv_symm_apply_X (g : R⟦X⟧ →+* S)
