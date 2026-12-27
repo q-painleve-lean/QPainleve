@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.VectorBundle.FiniteLocallyFree
-import TauCeti.Algebra.Homology.ShortComplex.ShortExact
 import TauCeti.AlgebraicGeometry.VectorBundle.Retract
 
 /-! # Cokernels of split inclusions into vector bundles -/

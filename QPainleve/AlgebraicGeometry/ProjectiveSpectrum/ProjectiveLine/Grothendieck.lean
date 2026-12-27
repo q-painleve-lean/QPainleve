@@ -6,16 +6,12 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.LineBundle.ProjectiveLine.Basic
-public import TauCeti.AlgebraicGeometry.VectorBundle.FixedRank
 
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.MaximalTwist
 import QPainleve.AlgebraicGeometry.VectorBundle.LineSubbundle
-import TauCeti.CategoryTheory.Limits.Shapes.Biproduct.Basic
 import TauCeti.Algebra.Homology.ShortComplex.Splitting
-import TauCeti.Algebra.Homology.ShortComplex.ShortExact
 import TauCeti.AlgebraicGeometry.LineBundle.ProjectiveLine.Hom
 import TauCeti.AlgebraicGeometry.LineBundle.Hom.Lifting
-import TauCeti.AlgebraicGeometry.LineBundle.ProjectiveLine.Cohomology
 
 /-!
 # Grothendieck splitting on the projective line

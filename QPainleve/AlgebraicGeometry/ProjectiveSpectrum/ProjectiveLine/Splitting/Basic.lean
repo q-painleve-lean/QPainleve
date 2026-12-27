@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Grothendieck
-import TauCeti.CategoryTheory.Limits.Shapes.Biproduct.Basic
 
 /-!
 # Splitting line bundle extensions on the projective line
