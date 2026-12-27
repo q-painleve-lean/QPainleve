@@ -44,6 +44,8 @@ theorem torusTranslationIso_hom_comp_finiteFanSchemeHom (H : Δ.IsSubdivision Ψ
     f.affineChartι_comp_finiteFanSchemeHom R σ τ hmaps,
     f.affineChartι_comp_finiteFanSchemeHom_assoc R σ τ hmaps,
     Ψ.affineChartι_comp_torusTranslationIso_hom R χ τ, affineChartMap_def,
+    IsIntegralLattice.affineChartTranslationIso_hom,
+    IsIntegralLattice.affineChartTranslationIso_hom,
     ← Category.assoc, ← Category.assoc, ← Spec.map_comp, ← Spec.map_comp]
   congr 2
   rw [← CommRingCat.ofHom_comp, ← CommRingCat.ofHom_comp]
