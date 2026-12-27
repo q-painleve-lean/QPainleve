@@ -142,6 +142,13 @@ theorem apply_projectOffNegOne_eq_zero {c : M} (hc : B c c = -1) (x : M) :
     B (B.projectOffNegOne c x) c = 0 := by
   simp [hc]
 
+/-- Projecting off a class of square `-1` adds the product of the two incidence numbers. -/
+theorem projectOffNegOne_pairing {c : M} (x y : M) (hc : B c c = -1) :
+    B (B.projectOffNegOne c x) (B.projectOffNegOne c y) =
+      B x y + B x c * B c y := by
+  rw [projectOffNegOne_apply B c y, add_right, smul_right, B.apply_projectOffNegOne_eq_zero hc,
+    mul_zero, add_zero, projectOffNegOne_apply, add_left, smul_left]
+
 private theorem span_map_projectOffNegOne_le_ker (c : M) (l : List M) (hc : B c c = -1) :
     span R {x | x ∈ l.map (B.projectOffNegOne c)} ≤ LinearMap.ker (B.flip c) := by
   apply span_le.mpr
