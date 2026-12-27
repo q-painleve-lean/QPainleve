@@ -42,6 +42,18 @@ variable {X Y : Scheme.{u}} {E : X.IdealSheafData}
 
 namespace IsExceptionalCurveOfFirstKind
 
+/-- A pairwise disjoint family of exceptional curves avoiding the inverse image of
+the centre descends along a universally closed morphism. The images are pairwise
+disjoint and their scheme-theoretic inverse images recover the given curves. -/
+theorem map_pairwise_disjoint_of_disjoint_centre (f : X ⟶ Y) [UniversallyClosed f]
+    {ι : Type*} (C : ι → X.IdealSheafData) (hC : ∀ i, (C i).IsExceptionalCurveOfFirstKind)
+    (h : ∀ i, Disjoint ((C i).support : Set X) (f ⁻¹' f.centre))
+    (hd : Pairwise fun i j ↦ Disjoint ((C i).support : Set X) (C j).support) :
+    (∀ i, ((C i).map f).IsExceptionalCurveOfFirstKind ∧ ((C i).map f).comap f = C i) ∧
+      Pairwise fun i j ↦ Disjoint (((C i).map f).support : Set Y) ((C j).map f).support :=
+  ⟨fun i ↦ ⟨(hC i).map_of_disjoint_centre f (h i), (C i).comap_map_of_disjoint_centre f (h i)⟩,
+    fun i j hij ↦ (C i).disjoint_support_map (C j) f (h i) (h j) (hd hij)⟩
+
 /-- Contracting one member of a pairwise disjoint configuration preserves the remaining
 configuration, with the original scheme-theoretic pullbacks at all surviving labels. -/
 theorem map_pairwise_disjoint_of_contraction {ι : Type*} (C : ι → X.IdealSheafData) (i₀ : ι)
@@ -56,11 +68,10 @@ theorem map_pairwise_disjoint_of_contraction {ι : Type*} (C : ι → X.IdealShe
     have : Disjoint ((C i).support : Set X) (C i₀).support := hpair i.property
     rwa [← hF, support_comap, Closeds.coe_preimage,
       Scheme.support_ker_fromSpecResidueField_of_isClosed (hc ▸ f.isClosed_centre), ← hc] at this
-  exact ⟨fun i ↦ ⟨(hC i).map_of_disjoint_centre f (hd i),
-    (C i).comap_map_of_disjoint_centre f (hd i),
-    fun h ↦ Set.disjoint_left.mp ((C i).disjoint_support_map_centre f (hd i)) h (hc ▸ rfl)⟩,
-    fun i j hij ↦ (C i).disjoint_support_map (C j) f (hd i) (hd j)
-      (hpair fun h ↦ hij (Subtype.ext h))⟩
+  obtain ⟨hm, hp⟩ := map_pairwise_disjoint_of_disjoint_centre f
+    (fun i : {i // i ≠ i₀} ↦ C i) (fun i ↦ hC i) hd (hpair.comp_of_injective Subtype.val_injective)
+  exact ⟨fun i ↦ ⟨(hm i).1, (hm i).2,
+    fun h ↦ Set.disjoint_left.mp ((C i).disjoint_support_map_centre f (hd i)) h (hc ▸ rfl)⟩, hp⟩
 
 end IsExceptionalCurveOfFirstKind
 
