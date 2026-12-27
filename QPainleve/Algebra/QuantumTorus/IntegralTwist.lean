@@ -6,6 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.Algebra.QuantumTorus.Basic
+public import QPainleve.Algebra.MonoidAlgebra.Twisted.BaseChange
+import QPainleve.Algebra.Group.Commute
 import Mathlib.Algebra.Divisibility.Prod
 import TauCeti.LinearAlgebra.Determinant.Prod
 public import QPainleve.LinearAlgebra.Determinant.Dual
@@ -265,15 +267,7 @@ def squareEquiv (u : Rˣ) (hu : q = u ^ 2) :
 theorem ringHom_ext {B : Type*} [Semiring B] {f g : Torus q →+* B}
     (hr : ∀ a, f (algebraMap R _ a) = g (algebraMap R _ a))
     (hz : ∀ m, f (Z q m) = g (Z q m)) : f = g := by
-  have he : f.comp (orderedEquiv q).symm.toRingEquiv.toRingHom =
-      g.comp (orderedEquiv q).symm.toRingEquiv.toRingHom := by
-    apply QuantumTorus.ringHom_ext
-    · intro a
-      simpa using hr a
-    · intro m
-      simp [Algebra.smul_def, hr, hz]
-  exact RingHom.ext fun x ↦ by
-    simpa using DFunLike.congr_fun he (orderedEquiv q x)
+  exact TwistedMonoidAlgebra.ringHom_ext (factor q) hr (fun m ↦ hz m.toAdd)
 
 variable {A : Type*} [Semiring A] [Algebra R A]
 
@@ -291,17 +285,10 @@ variable {q} (p : Operators q A)
 
 theorem zpow_comm (i j : ℤ) :
     p.F ^ i * p.X ^ j = Units.map (algebraMap R A) (q ^ (i * j)) * p.X ^ j * p.F ^ i := by
-  let c : Aˣ := Units.map (algebraMap R A) q
-  have h : SemiconjBy p.F p.X (c * p.X) := p.relation
-  have hj := (h.zpow_right j).eq
-  rw [(Commute.units_of_val (Algebra.commute_algebraMap_left (q : R) (p.X : A))).mul_zpow] at hj
-  have h' : SemiconjBy (p.X ^ j) p.F ((c ^ j)⁻¹ * p.F) := by
-    rw [SemiconjBy, mul_assoc, hj, ← mul_assoc, inv_mul_cancel_left]
-  have hi := (h'.zpow_right i).eq
-  have hqc : Commute c p.F := Commute.units_of_val (Algebra.commute_algebraMap_left _ _)
-  rw [(hqc.zpow_left j).inv_left.mul_zpow,
-    inv_zpow, mul_assoc] at hi
-  rw [map_zpow, mul_comm i j, zpow_mul, mul_assoc, hi, mul_inv_cancel_left]
+  rw [map_zpow]
+  exact Commute.zpow_mul_zpow_of_mul_eq
+    (Commute.units_of_val (Algebra.commute_algebraMap_left _ _))
+    (Commute.units_of_val (Algebra.commute_algebraMap_left _ _)) p.relation i j
 
 /-- The ordered torus acts via the given coordinate and shift. -/
 def orderedHom : QuantumTorus R (ℤ × ℤ) q ordered →ₐ[R] A :=

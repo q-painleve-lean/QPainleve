@@ -7,7 +7,6 @@ module
 
 public import QPainleve.Algebra.QuantumTorus.IntegralTwist
 import TauCeti.LinearAlgebra.Determinant.Basic
-public import TauCeti.Algebra.TensorProduct.BaseChange
 import Mathlib.LinearAlgebra.Basis.Bilinear
 public import TauCeti.Algebra.QuantumTorus.Map
 import TauCeti.Algebra.Group.Units.Basic
@@ -109,47 +108,37 @@ theorem change_trans (d : (ℤ × ℤ) ≃+ (ℤ × ℤ)) (hd : ∀ m n, skew (d
     Units.val_mul, mul_smul]
   rfl
 
+/-- A coefficient homomorphism carrying the parameter transports the integral factor set. -/
+theorem map_factor {S : Type*} [CommSemiring S] {r : Sˣ} {φ : R →+* S}
+    (hφ : φ (q : R) = (r : S)) (a b : Multiplicative (ℤ × ℤ)) :
+    φ (factor q a b : R) = (factor r a b : S) := by
+  rw [factor_apply, factor_apply, Units.map_val_zpow hφ]
+
 section Scalars
 
 variable {S : Type*} [CommSemiring S] [Algebra R S] (r : Sˣ)
   (hr : algebraMap R S (q : R) = (r : S))
 
-private def extendLinear : S ⊗[R] Torus q ≃ₗ[S] Torus r :=
-  ((basis q).baseChange S).equiv (basis r) (Equiv.refl _)
-
-private theorem extendLinear_Z (m : ℤ × ℤ) :
-    extendLinear q r (1 ⊗ₜ[R] Z q m) = Z r m := by
-  rw [← basis_apply, ← Module.Basis.baseChange_apply, extendLinear, Module.Basis.equiv_apply]
-  exact basis_apply r m
-
 /-- Extension of scalars for the integral quantum torus, with no flatness hypothesis. -/
 def baseChange (hr : algebraMap R S (q : R) = (r : S)) :
     S ⊗[R] Torus q ≃ₐ[S] Torus r :=
-  AlgEquiv.ofLinearEquiv (extendLinear q r) <|
-    (LinearMap.map_mul_iff (extendLinear q r).toLinearMap).mpr <|
-    LinearMap.ext_basis ((basis q).baseChange S) ((basis q).baseChange S) fun m n ↦ by
-      change extendLinear q r (_ * _) = extendLinear q r _ * extendLinear q r _
-      rw [Module.Basis.baseChange_apply, Module.Basis.baseChange_apply, basis_apply,
-        basis_apply, extendLinear_Z, extendLinear_Z, Algebra.TensorProduct.tmul_mul_tmul,
-        one_mul, Z_mul, Z_mul, TensorProduct.tmul_smul, algebra_compatible_smul S,
-        map_smul, Units.map_val_zpow hr, extendLinear_Z]
+  TwistedMonoidAlgebra.baseChange (factor q) (factor r) (map_factor q hr)
 
 @[simp] theorem baseChange_tmul_Z (s : S) (m : ℤ × ℤ) :
     baseChange q r hr (s ⊗ₜ[R] Z q m) = s • Z r m := by
-  rw [TensorProduct.tmul_eq_smul_one_tmul, map_smul]
-  exact congrArg (s • ·) (extendLinear_Z q r m)
+  rw [Z_def, Z_def]
+  exact TwistedMonoidAlgebra.baseChange_tmul_of (factor q) (factor r)
+    (map_factor q hr) s (ofAdd m)
 
 @[simp] theorem baseChange_symm_Z (m : ℤ × ℤ) :
     (baseChange q r hr).symm (Z r m) = 1 ⊗ₜ[R] Z q m := by
-  simp [AlgEquiv.symm_apply_eq]
+  rw [Z_def, Z_def]
+  exact TwistedMonoidAlgebra.baseChange_symm_of (factor q) (factor r)
+    (map_factor q hr) (ofAdd m)
 
 /-- Extension along the identity agrees with the left unit constraint. -/
-@[simp] theorem baseChange_self : baseChange q q rfl = Algebra.TensorProduct.lid R _ := by
-  apply AlgEquiv.toLinearEquiv_injective
-  apply ((basis q).baseChange R).ext'
-  intro m
-  rw [Module.Basis.baseChange_apply, basis_apply]
-  simp
+@[simp] theorem baseChange_self : baseChange q q rfl = Algebra.TensorProduct.lid R _ :=
+  TwistedMonoidAlgebra.baseChange_self (factor q)
 
 /-- Extending twice agrees with direct extension along the scalar tower. -/
 theorem baseChange_tower {T : Type*} [CommSemiring T] [Algebra R T] [Algebra S T]
@@ -157,12 +146,9 @@ theorem baseChange_tower {T : Type*} [CommSemiring T] [Algebra R T] [Algebra S T
     (Algebra.TensorProduct.congr (AlgEquiv.refl (R := T) (A₁ := T))
       (baseChange q r hr)).trans (baseChange r t ht) =
       (TauCeti.Algebra.TensorProduct.baseChangeTowerAlgEquiv R S (Torus q) T).trans
-        (baseChange q t (by rw [IsScalarTower.algebraMap_apply R S T, hr, ht])) := by
-  apply AlgEquiv.toLinearEquiv_injective
-  apply (((basis q).baseChange S).baseChange T).ext'
-  intro m
-  rw [Module.Basis.baseChange_apply, Module.Basis.baseChange_apply, basis_apply]
-  simp
+        (baseChange q t (by rw [IsScalarTower.algebraMap_apply R S T, hr, ht])) :=
+  TwistedMonoidAlgebra.baseChange_tower (factor q) (factor r)
+    (map_factor q hr) (factor t) (map_factor r ht)
 
 theorem baseChange_change :
     (Algebra.TensorProduct.congr (AlgEquiv.refl (R := S) (A₁ := S))
@@ -189,34 +175,30 @@ variable {S T : Type*} [CommSemiring S] [CommSemiring T] (r : Sˣ) (t : Tˣ)
 
 /-- The map of integral tori induced by a coefficient homomorphism. -/
 def mapCoeffs : Torus q →+* Torus r :=
-  letI := φ.toAlgebra
-  (baseChange q r hφ).toRingEquiv.toRingHom.comp
-    Algebra.TensorProduct.includeRight.toRingHom
+  TwistedMonoidAlgebra.mapRingHom (factor q) (factor r) φ (map_factor q hφ)
 
 @[simp] theorem mapCoeffs_Z (m : ℤ × ℤ) :
     mapCoeffs q r φ hφ (Z q m) = Z r m := by
-  let _ := φ.toAlgebra
-  exact extendLinear_Z q r m
+  rw [Z_def, Z_def]
+  exact TwistedMonoidAlgebra.mapRingHom_of (factor q) (factor r) φ
+    (map_factor q hφ) (ofAdd m)
 
 @[simp] theorem mapCoeffs_smul (a : R) (x : Torus q) :
-    mapCoeffs q r φ hφ (a • x) = φ a • mapCoeffs q r φ hφ x := by
-  let _ := φ.toAlgebra
-  change baseChange q r hφ (1 ⊗ₜ[R] (a • x)) =
-    φ a • baseChange q r hφ (1 ⊗ₜ[R] x)
-  rw [TensorProduct.tmul_smul, algebra_compatible_smul S, map_smul]
-  rfl
+    mapCoeffs q r φ hφ (a • x) = φ a • mapCoeffs q r φ hφ x :=
+  TwistedMonoidAlgebra.mapRingHom_smul (factor q) (factor r) φ
+    (map_factor q hφ) a x
 
 @[simp] theorem mapCoeffs_algebraMap (a : R) :
-    mapCoeffs q r φ hφ (algebraMap R (Torus q) a) = algebraMap S (Torus r) (φ a) := by
-  simp [Algebra.algebraMap_eq_smul_one]
+    mapCoeffs q r φ hφ (algebraMap R (Torus q) a) = algebraMap S (Torus r) (φ a) :=
+  TwistedMonoidAlgebra.mapRingHom_algebraMap (factor q) (factor r) φ
+    (map_factor q hφ) a
 
 /-- Every coefficient of a finite expansion is transported by the coefficient map. -/
 @[simp] theorem basis_repr_mapCoeffs (x : Torus q) (m : ℤ × ℤ) :
     (basis r).repr (mapCoeffs q r φ hφ x) m = φ ((basis q).repr x m) := by
-  let _ := φ.toAlgebra
-  change (basis r).repr (extendLinear q r (1 ⊗ₜ[R] x)) m = _
-  simp [extendLinear, Module.Basis.equiv, Module.Basis.baseChange_repr_tmul, Algebra.smul_def]
-  rfl
+  rw [basis_repr_apply, basis_repr_apply]
+  exact TwistedMonoidAlgebra.repr_mapRingHom (factor q) (factor r) φ
+    (map_factor q hφ) x (ofAdd m)
 
 /-- Comparison with the ordered model commutes with every coefficient map. -/
 theorem mapCoeffs_ordered (x : Torus q) :
@@ -253,34 +235,24 @@ theorem mapCoeffs_square (u : Rˣ) (hu : q = u ^ 2)
 /-- A pure tensor is evaluated by mapping coefficients, then scaling. -/
 theorem baseChange_tmul {S : Type*} [CommSemiring S] [Algebra R S] (r : Sˣ)
     (hr : algebraMap R S (q : R) = (r : S)) (s : S) (x : Torus q) :
-    baseChange q r hr (s ⊗ₜ[R] x) = s • mapCoeffs q r (algebraMap R S) hr x := by
-  rw [TensorProduct.tmul_eq_smul_one_tmul, map_smul]
-  let J := ‹Algebra R S›
-  have hi : ∀ (i : Algebra R S), i = J →
-      ∀ h : @algebraMap R S _ _ i (q : R) = (r : S),
-      (letI := J; baseChange q r hr (1 ⊗ₜ[R] x)) =
-        (letI := i; baseChange q r h (1 ⊗ₜ[R] x)) := by
-    rintro _ rfl _
-    rfl
-  exact congrArg (s • ·) (hi (algebraMap R S).toAlgebra toAlgebra_algebraMap hr)
+    baseChange q r hr (s ⊗ₜ[R] x) = s • mapCoeffs q r (algebraMap R S) hr x :=
+  TwistedMonoidAlgebra.baseChange_tmul (factor q) (factor r)
+    (map_factor q hr) s x
 
-@[simp] theorem mapCoeffs_id : mapCoeffs q q (RingHom.id R) rfl = RingHom.id _ := by
-  apply ringHom_ext q <;> simp
+@[simp] theorem mapCoeffs_id : mapCoeffs q q (RingHom.id R) rfl = RingHom.id _ :=
+  TwistedMonoidAlgebra.mapRingHom_id (factor q)
 
 theorem mapCoeffs_comp (ψ : S →+* T) (hψ : ψ (r : S) = (t : T)) :
     (mapCoeffs r t ψ hψ).comp (mapCoeffs q r φ hφ) =
-      mapCoeffs q t (ψ.comp φ) ((congrArg ψ hφ).trans hψ) := by
-  apply RingHom.ext
-  intro x
-  have h := DFunLike.congr_fun (QuantumTorus.mapRingHom_comp ordered ψ hψ φ hφ)
-    (orderedEquiv q x)
-  simp only [RingHom.comp_apply] at h
-  apply (orderedEquiv t).injective
-  simp [mapCoeffs_ordered, h]
+      mapCoeffs q t (ψ.comp φ) ((congrArg ψ hφ).trans hψ) :=
+  TwistedMonoidAlgebra.mapRingHom_comp (factor q) (factor r) φ
+    (map_factor q hφ) (factor t) ψ (map_factor r hψ)
 
 theorem mapCoeffs_change (x : Torus q) :
     mapCoeffs q r φ hφ (change q e γ he x) =
       change r e ((Units.map φ.toMonoidHom).comp γ) he (mapCoeffs q r φ hφ x) := by
+  rw [mapCoeffs, TwistedMonoidAlgebra.mapRingHom_apply,
+    TwistedMonoidAlgebra.mapRingHom_apply]
   let _ := φ.toAlgebra
   exact DFunLike.congr_fun (baseChange_change q e he γ r hφ) (1 ⊗ₜ[R] x)
 
