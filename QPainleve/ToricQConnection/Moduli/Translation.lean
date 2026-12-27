@@ -64,6 +64,13 @@ def translate (hs : ∀ i, γ (ofAdd (o.intersectionForm (v i))) * t i = s i) :
     X.step, by exact translate_filtration γ X hs⟩
   map f := ⟨f.equiv, fun a ↦ f.intertwine _, f.map_step⟩
 
+/-- Translation precomposes the representation with the character automorphism. -/
+theorem translate_obj_action
+    (hs : ∀ i, γ (ofAdd (o.intersectionForm (v i))) * t i = s i)
+    (X : FilteredModule.{w, u} o hN v d q t) :
+    ((translate γ hs).obj X).action =
+      X.action.comp (characterAction (orientedFactor o hN q) γ).toAlgHom := (rfl)
+
 /-- In the translated representation each monomial picks up its character value. -/
 @[simp] theorem translate_obj_action_of
     (hs : ∀ i, γ (ofAdd (o.intersectionForm (v i))) * t i = s i)
@@ -159,6 +166,26 @@ variable {Y : FilteredModule.{w, u} o hN v d q s}
 
 @[simp↓] theorem translateEquivalence_inverse_obj_step (Y : FilteredModule.{w, u} o hN v d q s) :
     ((translateEquivalence γ hs).inverse.obj Y).step = Y.step := (rfl)
+
+@[simp↓] theorem translateEquivalence_functor_obj_action_of
+    (X : FilteredModule.{w, u} o hN v d q t) (m : Dual ℤ N) :
+    ((translateEquivalence γ hs).functor.obj X).action (of (ofAdd m)) =
+      (γ (ofAdd m) : R) • X.action (of (ofAdd m)) :=
+  translated_action γ X m
+
+@[simp↓] theorem translateEquivalence_functor_map_equiv
+    {Z : FilteredModule.{w, u} o hN v d q t} (f : X ⟶ Z) :
+    ((translateEquivalence γ hs).functor.map f).equiv = f.equiv := (rfl)
+
+@[simp↓] theorem translateEquivalence_inverse_obj_action_of
+    (Y : FilteredModule.{w, u} o hN v d q s) (m : Dual ℤ N) :
+    ((translateEquivalence γ hs).inverse.obj Y).action (of (ofAdd m)) =
+      ((γ⁻¹) (ofAdd m) : R) • Y.action (of (ofAdd m)) :=
+  translated_action γ⁻¹ Y m
+
+@[simp↓] theorem translateEquivalence_inverse_map_equiv
+    {Z : FilteredModule.{w, u} o hN v d q s} (f : Y ⟶ Z) :
+    ((translateEquivalence γ hs).inverse.map f).equiv = f.equiv := (rfl)
 
 @[simp↓] theorem translateEquivalence_unitIso_hom_app_equiv_apply
     (x : X.carrier) :

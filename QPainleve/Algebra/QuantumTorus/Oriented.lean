@@ -38,6 +38,16 @@ def characterCoordinates (b : Basis (Fin 2) ℤ N) : Dual ℤ N ≃ₗ[ℤ] ℤ 
     characterCoordinates b m = (m (b 0), m (b 1)) := by
   simp [characterCoordinates, LinearEquiv.finTwoArrow_apply, Basis.dualBasis_repr]
 
+@[simp] theorem characterCoordinates_symm_apply_zero (b : Basis (Fin 2) ℤ N) (p : ℤ × ℤ) :
+    (characterCoordinates b).symm p (b 0) = p.1 := by
+  simpa only [characterCoordinates_apply] using
+    congrArg Prod.fst ((characterCoordinates b).apply_symm_apply p)
+
+@[simp] theorem characterCoordinates_symm_apply_one (b : Basis (Fin 2) ℤ N) (p : ℤ × ℤ) :
+    (characterCoordinates b).symm p (b 1) = p.2 := by
+  simpa only [characterCoordinates_apply] using
+    congrArg Prod.snd ((characterCoordinates b).apply_symm_apply p)
+
 variable {o} {b : Basis (Fin 2) ℤ N}
 
 /-- The coordinates of the boundary character have the signs dictated by the orientation. -/

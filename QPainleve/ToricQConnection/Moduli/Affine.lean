@@ -208,6 +208,20 @@ variable (hh : h ⬝ᵥ d = 0) (hs : shiftCenters q h t = s)
   rw [sub_eq_add_neg]
   exact shiftSteps_apply (-h) Y.step i n
 
+@[simp↓] theorem shiftEquivalence_functor_obj_action (X : FilteredModule.{w, u} o hN v d q t) :
+    ((shiftEquivalence hh hs).functor.obj X).action = X.action := (rfl)
+
+@[simp↓] theorem shiftEquivalence_functor_map_equiv
+    {Z : FilteredModule.{w, u} o hN v d q t} (f : X ⟶ Z) :
+    ((shiftEquivalence hh hs).functor.map f).equiv = f.equiv := (rfl)
+
+@[simp↓] theorem shiftEquivalence_inverse_obj_action (Y : FilteredModule.{w, u} o hN v d q s) :
+    ((shiftEquivalence hh hs).inverse.obj Y).action = Y.action := (rfl)
+
+@[simp↓] theorem shiftEquivalence_inverse_map_equiv
+    {Z : FilteredModule.{w, u} o hN v d q s} (f : Y ⟶ Z) :
+    ((shiftEquivalence hh hs).inverse.map f).equiv = f.equiv := (rfl)
+
 @[simp↓] theorem shiftEquivalence_unitIso_hom_app_equiv_apply
     (x : X.carrier) :
     ((shiftEquivalence hh hs).unitIso.hom.app X).equiv x = x := (rfl)
