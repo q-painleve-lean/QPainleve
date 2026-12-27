@@ -8,7 +8,6 @@ module
 public import QPainleve.RingTheory.LaurentSeries.EndpointBlock.Basic
 import TauCeti.RingTheory.LaurentSeries.Rescale
 import QPainleve.Algebra.Group.MonomialFiber
-import TauCeti.LinearAlgebra.Pi
 import Mathlib.Tactic.Ring
 import TauCeti.RingTheory.HahnSeries.Addition
 
@@ -32,12 +31,13 @@ variable {R : Type*} [CommSemiring R] (α γ : Rˣ)
 
 /-- Pull back along z' = α z and u' = γ u on the m residue coordinates. -/
 def residueRescale (m : ℕ) : (ZMod m → R⸨X⸩) ≃ₗ[R] (ZMod m → R⸨X⸩) :=
-  LinearEquiv.piCongrRight fun i ↦
-    (rescale α).toLinearEquiv.trans (LinearEquiv.smulOfUnit (γ ^ i.val))
+  (Equiv.refl (ZMod m)).monomialRescaleEquiv (fun _ ↦ 0) (fun i ↦ γ ^ i.val) (fun _ ↦ α)
 
 @[simp] theorem residueRescale_apply (x : ZMod m → R⸨X⸩) (i : ZMod m) :
     residueRescale α γ m x i = (↑(γ ^ i.val) : R) • rescale α (x i) := by
-  rfl
+  simpa only [residueRescale, Equiv.refl_apply, single_zero_mul_eq_smul] using
+    (Equiv.refl (ZMod m)).monomialRescaleEquiv_apply_apply (fun _ ↦ 0)
+      (fun j ↦ γ ^ j.val) (fun _ ↦ α) x i
 
 /-- Each coefficient is multiplied by a unit with the two coordinate weights. -/
 theorem coeff_residueRescale (x : ZMod m → R⸨X⸩) (i : ZMod m) (k : ℤ) :
@@ -62,8 +62,16 @@ theorem residueRescale_trans (β δ : Rˣ) :
   ext x i k
   simp
 
+@[simp] theorem residueRescale_symm :
+    (residueRescale α γ m).symm = residueRescale α⁻¹ γ⁻¹ m := by
+  apply LinearEquiv.ext
+  intro x
+  apply (residueRescale α γ m).injective
+  rw [LinearEquiv.apply_symm_apply, ← LinearEquiv.trans_apply, residueRescale_trans,
+    mul_inv_cancel, mul_inv_cancel, residueRescale_one, LinearEquiv.refl_apply]
+
 /-- Scalar multiplication is transported by substitution in the Laurent variable. -/
-theorem residueRescale_smul (t : R⸨X⸩) (x : ZMod m → R⸨X⸩) :
+@[simp] theorem residueRescale_smul (t : R⸨X⸩) (x : ZMod m → R⸨X⸩) :
     residueRescale α γ m (t • x) = rescale α t • residueRescale α γ m x := by
   funext i
   simp [mul_smul_comm]
@@ -74,24 +82,20 @@ variable [NeZero m] {δ : Rˣ} (hc : γ ^ (m : ℤ) = α * δ ^ n)
   (τ : Rˣ)
 
 include hc in
-private theorem residue_weight (s : ℤ) :
-    γ ^ (s : ZMod m).val * α ^ (s / m) * δ ^ (n * (s / m)) = γ ^ s := by
-  rw [mul_assoc, zpow_mul, ← mul_zpow, ← hc, ← zpow_mul, ← zpow_natCast,
-    ZMod.val_intCast, ← zpow_add, Int.emod_add_mul_ediv]
-
-include hc in
 /-- Each ramified monomial pulls back with its signed power of the unit γ. -/
 theorem residueRescale_monomial (s : ℤ) :
     residueRescale α γ m (monomial m (δ * τ) n s) =
       (↑(γ ^ s) : R) • monomial m τ n s := by
-  rw [monomial_def, monomial_def, residueRescale, LinearEquiv.piCongrRight_single,
-    ← Pi.single_smul']
-  apply congrArg (Pi.single (s : ZMod m))
-  change (↑(γ ^ (s : ZMod m).val) : R) • rescale α (single _ _) = _
-  simp only [rescale_single, ← TauCeti.hahnSeries_single_smul, smul_eq_mul, mul_zpow,
-    Units.val_mul]
-  rw [← residue_weight α γ hc s]
-  simp only [Units.val_mul, mul_assoc]
+  funext i
+  rw [residueRescale_apply, monomial_def, monomial_def, Pi.smul_apply]
+  by_cases hi : i = (s : ZMod m)
+  · subst i
+    rw [Pi.single_eq_same, Pi.single_eq_same]
+    simp only [rescale_single, ← TauCeti.hahnSeries_single_smul, smul_eq_mul, mul_zpow,
+      Units.val_mul]
+    rw [← MonomialFiber.residue_mul_turns_eq_zpow α γ hc s]
+    simp only [Units.val_mul, mul_assoc]
+  · simp [Pi.single_eq_of_ne hi]
 
 include hc in
 /-- Rescaling intertwines the two Frobenius maps up to the multiplier of y. -/
@@ -101,7 +105,7 @@ theorem residueRescale_frobenius (p : Rˣ) (a ℓ : ℤ) (x : ZMod m → R⸨X�
   funext j
   obtain ⟨i, rfl⟩ := (Equiv.addRight (a : ZMod m)).surjective j
   rw [Equiv.coe_addRight]
-  have hw := residue_weight α γ hc (a + i.val)
+  have hw := MonomialFiber.residue_mul_turns_eq_zpow α γ hc (a + i.val)
   rw [Int.cast_add, Int.cast_natCast, ZMod.natCast_zmod_val, add_comm _ i, zpow_add,
     zpow_natCast] at hw
   ext k
@@ -144,26 +148,5 @@ theorem signed_coordinate_change_frobenius [NeZero m] (ρ η p t : Rˣ)
   rw [mul_zpow, mul_zpow, ← zpow_mul, ← zpow_mul, mul_comm b, he, mul_comm (-a),
     zpow_mul ρ ε, zpow_mul ρ ε]
   exact coordinate_change_frobenius _ _ _ _ h x
-
-/-- Shearing y by z^k adjusts the Bézout coefficient of m and fixes n. -/
-theorem shear_bezout (h : (m : ℤ) * ℓ + a * n = 1) (k : ℤ) :
-    (m : ℤ) * (ℓ - k * n) + (a + k * m) * n = 1 := by
-  linear_combination h
-
-/-- The ramified parameter is unchanged by a shear. The extra turns are
-exactly multiplication by z^k, including negative k. -/
-theorem shear_frobenius [NeZero m] (p τ : Rˣ) (a ℓ n k : ℤ) (x : ZMod m → R⸨X⸩) :
-    frobenius m p τ (a + k * m) (ℓ - k * n) n x =
-      (unitX ^ k : R⸨X⸩ˣ) • frobenius m p τ a ℓ n x := by
-  have he : ((a + k * m : ℤ) : ZMod m) = (a : ZMod m) := by simp
-  funext j
-  obtain ⟨i, rfl⟩ := (Equiv.addRight (a : ZMod m)).surjective j
-  rw [Equiv.coe_addRight, Pi.smul_apply, frobenius_apply_add]
-  conv_lhs => rw [← he, frobenius_apply_add]
-  have hd : (a + k * m + i.val) / (m : ℤ) = (a + i.val) / m + k := by
-    rw [add_right_comm, Int.add_mul_ediv_right _ _ (by exact_mod_cast NeZero.ne m)]
-  rw [weight_apply, weight_apply, hd, show ℓ - k * n + n * ((a + i.val) / (m : ℤ) + k) =
-    ℓ + n * ((a + i.val) / (m : ℤ)) by ring, Units.smul_def, val_unitX_zpow,
-    smul_eq_mul, ← mul_assoc, single_mul_single, one_mul, add_comm k]
 
 end QPainleve.EndpointBlock

@@ -8,6 +8,7 @@ module
 public import Mathlib.Algebra.Group.Basic
 public import Mathlib.Algebra.Group.Int.Defs
 public import Mathlib.Logic.Equiv.Defs
+public import Mathlib.Data.ZMod.Basic
 
 /-!
 # Monomial fibres of a primitive character
@@ -81,5 +82,12 @@ theorem parameter_shift (k : ℤ) {y : G} (hy : z ^ (-a) * y ^ m = τ) :
 theorem character_shift (a ℓ k : ℤ) (τ u : G) :
     τ ^ (ℓ - a * k) * (τ ^ k * u) ^ a = τ ^ ℓ * u ^ a := by
   rw [mul_zpow, ← mul_assoc, ← zpow_mul', ← zpow_add, sub_add_cancel]
+
+/-- Reassemble a signed power from its residue and the contribution from whole turns. -/
+theorem residue_mul_turns_eq_zpow {m : ℕ} [NeZero m] (α γ : G) {δ : G}
+    (hc : γ ^ (m : ℤ) = α * δ ^ n) (s : ℤ) :
+    γ ^ (s : ZMod m).val * α ^ (s / m) * δ ^ (n * (s / m)) = γ ^ s := by
+  rw [mul_assoc, zpow_mul, ← mul_zpow, ← hc, ← zpow_mul, ← zpow_natCast,
+    ZMod.val_intCast, ← zpow_add, Int.emod_add_mul_ediv]
 
 end MonomialFiber
