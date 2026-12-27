@@ -10,6 +10,7 @@ import TauCeti.RingTheory.Finiteness.Projective
 import Mathlib.LinearAlgebra.TensorProduct.Projective
 public import TauCeti.Algebra.Module.Submodule.Modification.Basic
 import TauCeti.Algebra.Module.Projective.Regular
+import TauCeti.Algebra.Module.Submodule.ChainDenominator
 import TauCeti.Algebra.Module.Torsion.Basic
 public import QPainleve.LinearAlgebra.Quotient.Subquotient
 
@@ -86,19 +87,16 @@ theorem finite_projective_of_section_flag (L : ℕ → Submodule A M) (d : ℕ)
     (hp : ∀ i < d, Module.Projective R (L i ⧸ (L (i + 1)).comap (L i).subtype)) :
     Module.Finite A (L d) ∧ Module.Projective A (L d) ∧
       IsModificationAlong (Ideal.span {t}) (L 0) (L d) ∧ L d ≤ L 0 ∧ t ^ d • L 0 ≤ L d := by
-  have hb (x : M) (hx : x ∈ L 0) : ∀ i ≤ d, t ^ i • x ∈ L i := by
-    intro i hi
-    induction i with
-    | zero => simpa using hx
-    | succ i ih =>
-      rw [pow_succ', mul_smul]
-      exact ht i hi _ (ih (Nat.le_of_succ_le hi))
+  have hb (x : M) (hx : x ∈ L 0) : t ^ d • x ∈ L d :=
+    Submodule.pow_smul_mem_of_chain (m := d) (V := fun _ ↦ M)
+      (fun j ↦ (L j.val).restrictScalars (⊤ : Subsemiring A)) (fun _ ↦ x)
+      (fun _ ↦ LinearMap.id) t hx (fun _ ↦ rfl) (fun j ↦ ht j.val j.isLt) (Fin.last d)
   obtain ⟨hl, hp'⟩ := projective_subquotient_flag L d hle hp
   obtain ⟨hF, hP⟩ := finite_projective_of_le_section hl hr hs
-    (fun x hx ↦ ⟨d, hb x hx d le_rfl⟩)
+    (fun x hx ↦ ⟨d, hb x hx⟩)
   exact ⟨hF, hP, isModificationAlong_span_singleton_iff.mpr ⟨d,
-    (fun x hx ↦ hb x hx _ le_rfl), fun x hx ↦ (L 0).smul_mem _ (hl hx)⟩, hl,
-    Submodule.map_le_iff_le_comap.mpr fun _ hx ↦ hb _ hx d le_rfl⟩
+    hb, fun x hx ↦ (L 0).smul_mem _ (hl hx)⟩, hl,
+    Submodule.map_le_iff_le_comap.mpr fun _ hx ↦ hb _ hx⟩
 
 /-- A positive modification can be tested after multiplying the enlarged lattice
 by the section parameter. Its complementary section quotient has to be a vector

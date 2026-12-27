@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.LinearAlgebra.TensorProduct.KoszulDiff
+import all TauCeti.LinearAlgebra.TensorProduct.KoszulDiff
 public import Mathlib.RingTheory.Ideal.Quotient.Defs
 public import Mathlib.RingTheory.Ideal.Span
 import TauCeti.RingTheory.AdicCompletion.PolynomialApproximation
@@ -56,11 +57,9 @@ theorem koszulDiff_injective_of_pow_smul_eq_zero
     Function.Injective (koszulDiff R t Q) := by
   let f := (LinearMap.lsmul A Q t).restrictScalars R
   let g := f.baseChange A
-  have he : koszulDiff R t Q = t • LinearMap.id - g :=
-    TensorProduct.AlgebraTensorModule.ext fun a q ↦ by simp [g, f, TensorProduct.smul_tmul']
   apply (injective_iff_map_eq_zero _).mpr
   intro u hu
-  rw [he, LinearMap.sub_apply, LinearMap.smul_apply, LinearMap.id_apply] at hu
+  change t • u - g u = 0 at hu
   obtain ⟨k, hk⟩ := Module.End.exists_pow_apply_eq_zero_of_tmul (D := g.restrictScalars R)
     (fun a q ↦ by
       obtain ⟨k, hk⟩ := ht q
