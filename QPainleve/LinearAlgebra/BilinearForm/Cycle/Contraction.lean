@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.BilinearForm.NegOneProjection
-public import Mathlib.Algebra.GCDMonoid.Finset
 public import QPainleve.LinearAlgebra.BilinearForm.Cycle.Basic
 public import QPainleve.Data.ZMod.CyclicOrder
 

@@ -5,14 +5,10 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.Data.ZMod.Basic
-
-import Mathlib.Algebra.BigOperators.Ring.Finset
 public import TauCeti.Data.ZMod.FinEquiv
 public import TauCeti.Logic.Equiv.Fin.Basic
 import TauCeti.Data.ZMod.Basic
 import TauCeti.Data.ZMod.Induction
-import Mathlib.Logic.Embedding.Set
 import Mathlib.Data.Fintype.Lattice
 
 /-!

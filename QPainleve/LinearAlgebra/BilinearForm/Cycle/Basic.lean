@@ -7,11 +7,8 @@ module
 
 public import Mathlib.Data.ZMod.Basic
 public import TauCeti.LinearAlgebra.Matrix.CyclicLaplacian
-public import Mathlib.LinearAlgebra.BilinearMap
-public import Mathlib.LinearAlgebra.LinearIndependent.Defs
 
 import Mathlib.LinearAlgebra.Matrix.Block
-import Mathlib.LinearAlgebra.Matrix.ToLin
 
 /-!
 # Cyclic pairings and independence in a cycle of vectors
