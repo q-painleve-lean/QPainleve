@@ -8,7 +8,6 @@ module
 public import QPainleve.RingTheory.LaurentSeries.EndpointBlock.Basic
 import TauCeti.RingTheory.LaurentSeries.DifferenceEquation.CyclicVector
 import TauCeti.Data.ZMod.FinEquiv
-import Mathlib.Tactic.LinearCombination
 
 /-!
 # Simplicity of a cyclic endpoint block

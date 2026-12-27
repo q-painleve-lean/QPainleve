@@ -17,7 +17,6 @@ import TauCeti.Data.ZMod.Basic
 import Mathlib.Algebra.Order.Floor.BigOperators
 import TauCeti.Data.ZMod.FinEquiv
 import TauCeti.RingTheory.HahnSeries.Addition
-import Mathlib.Tactic.LinearCombination
 
 /-!
 # Local endpoint blocks of toric q-connections
