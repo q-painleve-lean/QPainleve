@@ -39,9 +39,15 @@ theorem ε_eq_zero_iff (m : ℤ × ℤ) : ε m = 0 ↔ Even m := by
 
 @[simp] theorem ε_zero : ε 0 = 0 := by decide
 
-@[simp] theorem ε_neg (m : ℤ × ℤ) : ε (-m) = ε m := by
-  simp only [ε, Prod.fst_neg, Prod.snd_neg]
-  split_ifs <;> omega
+theorem ε_map (e : (ℤ × ℤ) ≃+ (ℤ × ℤ)) (m : ℤ × ℤ) : ε (e m) = ε m := by
+  have h : ε (e m) = 0 ↔ ε m = 0 := by
+    rw [ε_eq_zero_iff, ε_eq_zero_iff]
+    exact IsSquare.map_iff (a := ofAdd m) (AddEquiv.toMultiplicative e)
+  rw [ε_def, ε_def] at h ⊢
+  split_ifs at * <;> omega
+
+@[simp] theorem ε_neg (m : ℤ × ℤ) : ε (-m) = ε m :=
+  ε_map (AddEquiv.neg _) m
 
 /-- Power of the multiplier in the ordered expression for a normalized monomial. -/
 def weight (m : ℤ × ℤ) : ℤ := (m.1 * m.2 - m.1 + m.2 - ε m) / 2
@@ -59,8 +65,8 @@ theorem twice_weight (m : ℤ × ℤ) :
     2 * weight m = m.1 * m.2 - m.1 + m.2 - ε m := by
   have h := Int.mul_emod m.1 m.2 2
   unfold weight ε
-  rcases show m.1 % 2 = 0 ∨ m.1 % 2 = 1 by omega with h₁ | h₁ <;>
-    rcases show m.2 % 2 = 0 ∨ m.2 % 2 = 1 by omega with h₂ | h₂ <;>
+  rcases Int.emod_two_eq_zero_or_one m.1 with h₁ | h₁ <;>
+    rcases Int.emod_two_eq_zero_or_one m.2 with h₂ | h₂ <;>
     simp only [h₁, h₂] at h ⊢ <;> norm_num at h ⊢ <;> omega
 
 @[simp] theorem weight_neg (m : ℤ × ℤ) :
@@ -182,6 +188,11 @@ def ZUnit (m : ℤ × ℤ) : (Torus q)ˣ :=
 
 @[simp] theorem val_inv_ZUnit (m : ℤ × ℤ) :
     (↑(ZUnit q m)⁻¹ : Torus q) = ((q ^ ε m : Rˣ) : R) • Z q (-m) := (rfl)
+
+/-- The inverse character in the unit group, including the parity correction. -/
+theorem ZUnit_inv_eq_map_mul (m : ℤ × ℤ) :
+    (ZUnit q m)⁻¹ = Units.map (algebraMap R (Torus q)) (q ^ ε m) * ZUnit q (-m) :=
+  Units.ext <| by simp [Algebra.smul_def, -map_zpow]
 
 @[simp] theorem ZUnit_zero : ZUnit q 0 = 1 :=
   Units.ext (Z_zero q)

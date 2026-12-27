@@ -25,13 +25,6 @@ namespace QPainleve.IntegralTorus
 
 variable {R : Type*} [CommSemiring R] (q : Rˣ)
 
-theorem ε_map (e : (ℤ × ℤ) ≃+ (ℤ × ℤ)) (m : ℤ × ℤ) : ε (e m) = ε m := by
-  have h : ε (e m) = 0 ↔ ε m = 0 := by
-    rw [ε_eq_zero_iff, ε_eq_zero_iff]
-    exact ⟨fun hm ↦ by simpa using hm.map e.symm, fun hm ↦ hm.map e⟩
-  rw [ε_def, ε_def] at h ⊢
-  split_ifs at * <;> omega
-
 theorem twist_map (e : (ℤ × ℤ) ≃+ (ℤ × ℤ)) (he : ∀ m n, skew (e m) (e n) = skew m n)
     (m n : ℤ × ℤ) : twist (e m) (e n) = twist m n := by
   rw [twist_eq, he, ← map_add, ε_map, ε_map, ε_map, twist_eq]
