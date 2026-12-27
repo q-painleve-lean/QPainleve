@@ -7,6 +7,7 @@ module
 
 public import Mathlib.LinearAlgebra.Dual.Defs
 public import Mathlib.LinearAlgebra.Span.Basic
+public import Mathlib.GroupTheory.Index
 import TauCeti.Algebra.Order.BigOperators.Sum.PosPart
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 
@@ -69,17 +70,23 @@ theorem projectionRank_eq_neg_sum (h : ∑ i, w i • v i = 0) :
   rw [← projectionRank_neg x h, projectionRank_eq_sum]
   simp
 
-/-- Positive weights on a spanning family give positive rank along every nonzero character. -/
+/-- For positive weights the rank is positive whenever the rays span a finite-index sublattice
+and the base character is nonzero. -/
 theorem projectionRank_pos (h : ∑ i, w i • v i = 0)
-    (hw : ∀ i, 0 < w i) (hs : Submodule.span ℤ (Set.range v) = ⊤) (hx : x ≠ 0) :
+    (hw : ∀ i, 0 < w i) (hs : (Submodule.span ℤ (Set.range v)).toAddSubgroup.index ≠ 0)
+    (hx : x ≠ 0) :
     0 < projectionRank v w x := by
   have he : ∃ i, x (v i) ≠ 0 := by
     by_contra! hzero
     apply hx
-    apply LinearMap.ker_eq_top.mp
-    rw [← top_le_iff, ← hs, Submodule.span_le]
-    rintro _ ⟨i, rfl⟩
-    exact hzero i
+    have hker : Submodule.span ℤ (Set.range v) ≤ LinearMap.ker x :=
+      Submodule.span_le.mpr (by rintro _ ⟨i, rfl⟩; exact hzero i)
+    apply LinearMap.ext
+    intro u
+    obtain ⟨n, hn, _, hnu⟩ := AddSubgroup.exists_nsmul_mem_of_index_ne_zero hs u
+    have hu : x (n • u) = 0 := hker hnu
+    rw [map_nsmul] at hu
+    exact (smul_eq_zero.mp hu).resolve_left hn.ne'
   obtain ⟨i, hi⟩ := he
   have hpos : 0 < ∑ j, (x (v j)).natAbs * w j :=
     sum_pos' (fun _ _ ↦ Nat.zero_le _) ⟨i, mem_univ _, Nat.mul_pos

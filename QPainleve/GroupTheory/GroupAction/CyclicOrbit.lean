@@ -38,7 +38,7 @@ theorem disjoint_orbit_zpowers_iff :
 
 /-- Distinct labels and distinct translates index distinct points for a free cyclic
 action with disjoint orbits. -/
-theorem injective_zpow_smul_iff {ι X : Type*} [MulAction G X] [IsCancelSMul G X]
+theorem injective_zpow_smul_iff {ι X : Type*} [MulAction G X] [IsCancelSMul (Subgroup.zpowers q) X]
     (t : ι → X) (hq : ¬IsOfFinOrder q) :
     Function.Injective (fun p : ι × ℤ ↦ q ^ p.2 • t p.1) ↔
       Pairwise (fun i j ↦ Disjoint (orbit (Subgroup.zpowers q) (t i))
@@ -54,7 +54,9 @@ theorem injective_zpow_smul_iff {ι X : Type*} [MulAction G X] [IsCancelSMul G X
     by_cases hij : i = j
     · subst j
       exact Prod.ext rfl (injective_zpow_iff_not_isOfFinOrder.mpr hq
-        (IsCancelSMul.right_cancel _ _ _ he))
+        (congrArg Subtype.val (IsCancelSMul.right_cancel
+          (⟨_, Subgroup.zpow_mem_zpowers q m⟩ : Subgroup.zpowers q)
+          ⟨_, Subgroup.zpow_mem_zpowers q n⟩ (t i) he)))
     exact (Set.disjoint_iff_forall_ne.mp (h hij)
       (mem_orbit_zpowers_iff.mpr ⟨m, rfl⟩) (mem_orbit_zpowers_iff.mpr ⟨n, rfl⟩) he).elim
 
