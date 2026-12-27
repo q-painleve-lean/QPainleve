@@ -48,15 +48,38 @@ theorem exists_bounds_le (hk : ∃ k, k ≠ j ∧ 0 < d k) (hj : h j = s) :
     simp only [Pi.zero_apply, Pi.single_apply]
     split <;> simp [hn]
 
-/-- Pointwise minima give upper bounds for pairs of images in the grade. -/
-theorem directed_range_toGrade (ha : ∀ i, Antitone (F i)) (hd : 0 ≤ d) :
-    Directed (· ≤ ·) fun b : Bounds d j s ↦ range (toGrade F b.property.1) := by
+/-- The admissible bounds admit common refinements by lowering coordinates. -/
+theorem directed_bounds (hd : 0 ≤ d) :
+    Directed (· ≥ ·) (fun b : Bounds d j s ↦ b.val) := by
   intro b c
   have he : (b.val ⊓ c.val) j = s := by simp [b.property.1, c.property.1]
   have hl := dotProduct_le_dotProduct_of_nonneg_right
     (show b.val ⊓ c.val ≤ b.val from inf_le_left) hd
   exact ⟨⟨_, he, lt_of_le_of_lt (add_le_add_left hl _) b.property.2⟩,
-    range_toGrade_mono ha _ _ inf_le_left, range_toGrade_mono ha _ _ inf_le_right⟩
+    inf_le_left, inf_le_right⟩
+
+/-- Each element of a fixed step lies in a positive intersection at that step. -/
+theorem exists_mem_intersectionStep (ha : ∀ i, Antitone (F i)) (hex : ∀ i, ⨆ n, F i n = ⊤)
+    (hk : ∃ k, k ≠ j ∧ 0 < d k) {x : M} (hx : x ∈ F j s) :
+    ∃ b : Bounds d j s, x ∈ intersectionStep F b.val := by
+  classical
+  obtain ⟨a, ha'⟩ := exists_intersectionStep_lower_bounds ha hex x
+  obtain ⟨b, hb⟩ := exists_bounds_le hk (Function.update_self j s a)
+  refine ⟨b, ?_⟩
+  apply antitone_intersectionStep F ha hb
+  rw [mem_intersectionStep]
+  intro i
+  by_cases e : i = j
+  · subst i
+    simpa using hx
+  · simpa [e] using ha' i
+
+/-- Pointwise minima give upper bounds for pairs of images in the grade. -/
+theorem directed_range_toGrade (ha : ∀ i, Antitone (F i)) (hd : 0 ≤ d) :
+    Directed (· ≤ ·) fun b : Bounds d j s ↦ range (toGrade F b.property.1) := by
+  intro b c
+  obtain ⟨e, hb, hc⟩ := directed_bounds hd b c
+  exact ⟨e, range_toGrade_mono ha _ _ hb, range_toGrade_mono ha _ _ hc⟩
 
 /-- Every grade class can be represented inside some positive intersection. -/
 theorem iSup_range_toGrade (ha : ∀ i, Antitone (F i)) (hex : ∀ i, ⨆ n, F i n = ⊤)
@@ -65,22 +88,10 @@ theorem iSup_range_toGrade (ha : ∀ i, Antitone (F i)) (hex : ∀ i, ⨆ n, F i
   rw [eq_top_iff]
   intro y _
   obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective _ y
-  have he (i : ι) : ∃ n, (x : M) ∈ F i n :=
-    (mem_iSup_of_directed _ (ha i).directed_le).mp (by rw [hex]; exact mem_top)
-  classical
-  choose a ha' using he
-  obtain ⟨b, hb⟩ := exists_bounds_le hk (Function.update_self j s a)
+  obtain ⟨b, hb⟩ := exists_mem_intersectionStep ha hex hk x.property
   refine le_iSup (fun c : Bounds d j s ↦ range (toGrade F c.property.1)) b
     (show Submodule.Quotient.mk x ∈ range (toGrade F b.property.1) from
-      ⟨⟨x.val, ?_⟩, by rw [toGrade_apply]⟩)
-  apply antitone_intersectionStep F ha hb
-  rw [mem_intersectionStep]
-  intro i
-  by_cases e : i = j
-  · subst i
-    simp
-  · simpa [e] using ha' i
-
+      ⟨⟨x.val, hb⟩, by rw [toGrade_apply]⟩)
 
 variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
   {F : ι → ℤ → Submodule R M}

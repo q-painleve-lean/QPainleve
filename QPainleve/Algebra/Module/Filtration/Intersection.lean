@@ -41,6 +41,13 @@ theorem antitone_intersectionStep (ha : ∀ i, Antitone (F i)) :
     Antitone (intersectionStep F) :=
   fun _ _ h ↦ iInf_mono fun i ↦ ha i (h i)
 
+/-- Exhaustive filtrations give simultaneous lower bounds for every element. -/
+theorem exists_intersectionStep_lower_bounds {P : ι → ℤ → Submodule R M}
+    (ha : ∀ i, Antitone (P i)) (hex : ∀ i, ⨆ n, P i n = ⊤) (x : M) :
+    ∃ h : ι → ℤ, ∀ i, x ∈ P i (h i) :=
+  Classical.axiomOfChoice fun i ↦
+    (mem_iSup_of_directed _ (ha i).directed_le).mp (by rw [hex]; exact mem_top)
+
 namespace IntersectionStep
 
 variable {F} {j : ι} {s : ℤ} {h : ι → ℤ}
