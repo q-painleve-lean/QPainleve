@@ -103,6 +103,14 @@ theorem admissible_iff_isUnit_sub :
       exact hq n hn
     · exact (isUnit_binomial_sub_iff α n).mpr (hr α hα n)
 
+/-- Admissibility is unchanged by a map of exponents that preserves the periods.
+Only the values at the distinguished exponent and the roots enter the criterion. -/
+theorem admissible_image_iff {K' : Type*} [AddCommGroup K']
+    {f : K → K'} {b : Multiplicative K' →* Rˣ}
+    (h : ∀ x, b (ofAdd (f x)) = a (ofAdd x)) :
+    Admissible (f d) (f '' roots) b ↔ Admissible d roots a := by
+  simp only [admissible_iff_isUnit_sub, Set.forall_mem_image, h]
+
 /-- On a division ring, admissibility says that the normal period has infinite order and no
 root period belongs to the subgroup it generates. -/
 theorem admissible_iff {F : Type*} [DivisionRing F] (a : Multiplicative K →* Fˣ) :

@@ -8,6 +8,7 @@ module
 public import QPainleve.Algebra.Cluster.ExchangeMatrix.Factorization
 public import QPainleve.Algebra.Cluster.XMutation.Symmetry
 public import QPainleve.Geometry.Toric.CharacterTorus.Basic
+public import TauCeti.LinearAlgebra.Matrix.Dual.Basic
 
 import Mathlib.LinearAlgebra.Finsupp.VectorSpace
 import TauCeti.Algebra.BigOperators.ZPow
@@ -162,6 +163,25 @@ theorem chargeMutationEquiv_single_of_ne (E : Matrix ι ι ℤ) (p : ι) {i : ι
   · subst j
     simp [chargeMutationEquiv_apply, Matrix.col, hi, Ne.symm hi]
   · simp [hj, Pi.single_apply]
+
+section
+
+variable (E : Matrix ι ι ℤ) (k : ι) (h : ι → ℤ)
+
+local notation "B" => chargeMutationEquiv E k
+
+@[simp↓] theorem transportShift_mutation_self :
+    (B).symm.dotProductContragredient h k = -h k := by
+  simpa [dotProduct_neg] using
+    (B).symm.dotProductContragredient_apply_dotProduct h (Pi.single k 1)
+
+theorem transportShift_mutation_of_ne {i : ι} (hi : i ≠ k) :
+    (B).symm.dotProductContragredient h i = h i + (-E k i)⁺ * h k := by
+  simpa only [dotProduct_single, mul_one, LinearEquiv.symm_symm,
+    chargeMutationEquiv_single_of_ne _ _ hi, dotProduct_add, dotProduct_smul, smul_eq_mul] using
+    (B).symm.dotProductContragredient_apply_dotProduct h (Pi.single i 1)
+
+end
 
 /-- The binomial exponent in an X mutation vanishes on the mutated exchange-matrix kernel. -/
 theorem sum_neg_mul_eq_zero_of_mem_ker_mutation (B : ExchangeMatrix (Function.Embedding.refl ι))
