@@ -10,6 +10,7 @@ public import Mathlib.RingTheory.Ideal.Quotient.Defs
 public import Mathlib.RingTheory.Ideal.Span
 import TauCeti.RingTheory.AdicCompletion.PolynomialApproximation
 import TauCeti.LinearAlgebra.End.Basic
+import TauCeti.LinearAlgebra.End.TensorProduct
 
 /-!
 # Koszul differential along a relative parameter
@@ -55,31 +56,21 @@ theorem koszulDiff_injective_of_pow_smul_eq_zero
     Function.Injective (koszulDiff R t Q) := by
   let f := (LinearMap.lsmul A Q t).restrictScalars R
   let g := f.baseChange A
-  have kill (u : A ⊗[R] Q) : ∃ k : ℕ, (g ^ k) u = 0 := by
-    induction u using TensorProduct.inductionOn with
-    | tmul a q =>
-      obtain ⟨k, hk⟩ := ht q
-      refine ⟨k, ?_⟩
-      rw [← LinearMap.baseChange_pow, baseChange_tmul,
-        ← Module.End.restrictScalars_pow, LinearMap.restrictScalars_apply,
-        Module.End.pow_apply_of_eq_smul (show LinearMap.lsmul A Q t q = t • q from rfl),
-        hk, TensorProduct.tmul_zero]
-    | add u v hu hv =>
-      obtain ⟨i, hi⟩ := hu
-      obtain ⟨j, hj⟩ := hv
-      refine ⟨i + j, ?_⟩
-      rw [map_add, pow_add, mul_apply_eq_comp _ _ v, hj, map_zero, add_zero,
-        ← pow_add, add_comm, pow_add, mul_apply_eq_comp, hi, map_zero]
+  have he : koszulDiff R t Q = t • LinearMap.id - g :=
+    TensorProduct.AlgebraTensorModule.ext fun a q ↦ by simp [g, f, TensorProduct.smul_tmul']
   apply (injective_iff_map_eq_zero _).mpr
   intro u hu
-  -- The imported definition is opaque, so use its public pure-tensor formula.
-  have he : koszulDiff R t Q u = t • u - g u := by
-    clear hu
-    induction u using TensorProduct.inductionOn with
-    | tmul a q => simp [g, f, TensorProduct.smul_tmul']
-    | add u v hu hv => rw [map_add, hu, hv, smul_add, map_add, sub_add_sub_comm]
-  rw [he] at hu
-  obtain ⟨k, hk⟩ := kill u
+  rw [he, LinearMap.sub_apply, LinearMap.smul_apply, LinearMap.id_apply] at hu
+  obtain ⟨k, hk⟩ := Module.End.exists_pow_apply_eq_zero_of_tmul (D := g.restrictScalars R)
+    (fun a q ↦ by
+      obtain ⟨k, hk⟩ := ht q
+      refine ⟨k, ?_⟩
+      rw [← Module.End.restrictScalars_pow, LinearMap.restrictScalars_apply,
+        ← LinearMap.baseChange_pow, baseChange_tmul,
+        ← Module.End.restrictScalars_pow, LinearMap.restrictScalars_apply,
+        Module.End.pow_apply_of_eq_smul (show LinearMap.lsmul A Q t q = t • q from rfl),
+        hk, TensorProduct.tmul_zero]) u
+  rw [← Module.End.restrictScalars_pow, LinearMap.restrictScalars_apply] at hk
   apply hr.pow k
   dsimp only
   rw [smul_zero, ← Module.End.pow_apply_of_eq_smul (sub_eq_zero.mp hu).symm k, hk]
