@@ -12,6 +12,8 @@ import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import TauCeti.LinearAlgebra.BilinearMap.Sum
 import QPainleve.Algebra.Cluster.ChargeKernel.Index
 import TauCeti.LinearAlgebra.QuadraticForm.Diagonal.Basic
+import TauCeti.LinearAlgebra.IntegralLattice.OrderedForm
+import TauCeti.Order.Extension.Refine
 
 /-!
 # The quadratic form of ordered toric charges
@@ -82,6 +84,19 @@ theorem chargeNorm_eq_orderedForm [LinearOrder ι]
   by_cases hd : D (v i) (v j) = 0
   · simp [hd]
   simp [hp i j hd, mul_comm, mul_assoc, mul_left_comm, neg_ite]
+
+/-- Nonzero charges modulo two give even norm on the relation kernel for any
+order in which charges tied in position are collinear. -/
+theorem even_orderedRelationNorm (hv : ∀ i, ¬ ∃ w, 2 • w = v i)
+    (ht : ∀ i j, p i = p j → D (v i) (v j) = 0) (x : (V).ker) :
+    Even (orderedRelationNorm b v p x) := by
+  let := TauCeti.refineLinearOrder p
+  have hp (i j : ι) (h : D (v i) (v j) ≠ 0) : p i < p j ↔ i < j := by
+    simp [TauCeti.refineLinearOrder_lt_iff, mt (ht i j) h]
+  rw [orderedRelationNorm_apply, chargeNorm_eq_orderedForm b v p hp]
+  exact LinearMap.BilinForm.even_orderedForm_self_of_mem_ker (-b.detDualEquiv.toLinearMap)
+    (fun z ↦ by simp [b.detDualEquiv_self]) b
+    (by simp [b.detDualEquiv_apply_basis_zero_one]) hv x.property
 
 /-- Reading the opposite order and reversing the orientation cancel, even
 when tied positions carry linearly independent charges. -/

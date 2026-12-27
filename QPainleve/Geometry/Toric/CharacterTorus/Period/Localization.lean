@@ -132,6 +132,13 @@ def denominators : Submonoid R :=
 theorem denominators_def : denominators d roots a =
     Submonoid.closure (binomial a '' excluded d roots) := (rfl)
 
+/-- A ring homomorphism transports the entire multiplicative system of a character. -/
+theorem denominators_map (f : R →+* A) :
+    Submonoid.map f (denominators d roots a) =
+      denominators d roots ((Units.map (f : R →* A)).comp a) := by
+  rw [denominators_def, denominators_def, MonoidHom.map_mclosure, Set.image_image]
+  simp only [binomial_map]
+
 /-- Each excluded binomial belongs to the multiplicative system. -/
 theorem binomial_mem_denominators {x : K} (hx : x ∈ excluded d roots) :
     binomial a x ∈ denominators d roots a :=

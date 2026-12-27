@@ -19,6 +19,7 @@ public import QPainleve.AlgebraicGeometry.CartierDivisor.Excision
 public import QPainleve.AlgebraicGeometry.Morphisms.Smooth.Factorial
 public import QPainleve.AlgebraicGeometry.Scheme.LocalDimension
 public import TauCeti.LinearAlgebra.BilinearForm.Prod
+import TauCeti.AlgebraicGeometry.IntersectionNumber.CurveImage
 import TauCeti.LinearAlgebra.Matrix.Dual.Basic
 import QPainleve.AlgebraicGeometry.IdealSheaf.ClosedImmersion
 
@@ -45,6 +46,24 @@ open TauCeti.AlgebraicGeometry TauCeti.AlgebraicGeometry.Scheme.Modules
 open AlgebraicGeometry.Scheme.Modules
 
 universe u
+
+namespace AlgebraicGeometry.Scheme.Hom
+
+open LineBundleClass
+
+/-- A prime divisor mapping to a closed point is orthogonal to every pullback. -/
+public theorem classIntersectionNumber_pullback_primeDivisorClass_eq_zero_of_isClosed
+    (k : Type u) [Field k] {X Y : Scheme.{u}} [X.Over (Spec (.of k))]
+    [IsProper (X ↘ Spec (.of k))] [IsIntegral X] [IsLocallyNoetherian X]
+    [∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x)] (f : X ⟶ Y)
+    (hX : topologicalKrullDim X ≤ 2)
+    (q : CodimensionOnePoint X) (hq : IsClosed ({f q.val} : Set Y)) (a : LineBundleClass Y) :
+    Chow.classIntersectionNumber k X (pullback f a) (primeDivisorClass q) = 0 := by
+  rw [Chow.classIntersectionNumber_primeDivisorClass_right k hX]
+  exact intersectionNumber_pullback_eq_zero_of_height_eq_zero k f q.val
+    (Scheme.height_of_isClosed hq) a
+
+end AlgebraicGeometry.Scheme.Hom
 
 namespace TauCeti.AlgebraicGeometry.Chow
 
