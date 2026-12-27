@@ -26,6 +26,14 @@ theorem Units.isUnit_zpow_sub_zpow_of_lt [Ring R] {q : Rˣ}
     Int.toNat_of_nonneg (by omega : 0 ≤ j - i), ← zpow_add, show j - i + i = j by omega] at h
   exact h
 
+/-- Distinct sites of a unit-scaled geometric progression are separated
+when all positive powers are separated from one. -/
+theorem Units.isUnit_zpow_mul_sub_zpow_mul_of_lt [Ring R] {q : Rˣ}
+    (hq : ∀ n : ℕ, 0 < n → IsUnit ((q : R) ^ n - 1)) (t : Rˣ) (j i : ℤ) (hij : i < j) :
+    IsUnit ((↑(q ^ j * t) : R) - ↑(q ^ i * t)) := by
+  rw [Units.val_mul, Units.val_mul, ← sub_mul]
+  exact (Units.isUnit_zpow_sub_zpow_of_lt hq j i hij).mul t.isUnit
+
 /-- Translating two separated orbits by independent powers preserves separation. -/
 theorem Units.isUnit_sub_of_orbit_separation [Ring R] {q : Rˣ} {x y : R}
     (hs : ∀ k : ℤ, IsUnit (x - (↑(q ^ k) : R) * y)) (m n : ℤ) :

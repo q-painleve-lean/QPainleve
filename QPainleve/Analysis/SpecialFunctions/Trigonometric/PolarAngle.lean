@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import QPainleve.LinearAlgebra.Determinant.Dual
+public import QPainleve.LinearAlgebra.Determinant.Dual.Basic
 
 import Mathlib.Geometry.Euclidean.Angle.Unoriented.Basic
 import QPainleve.Analysis.SpecialFunctions.Trigonometric.Basic
@@ -67,6 +67,16 @@ noncomputable def polarAngle (x : Fin 2 → ℝ) : ℝ :=
 @[simp]
 theorem polarAngle_zero : polarAngle 0 = Real.pi / 2 := by
   simp [polarAngle, InnerProductGeometry.angle_zero_right]
+
+/-- The polar angle is measured from the first positive axis. -/
+@[simp] theorem polarAngle_single_zero_one :
+    polarAngle (Pi.single (0 : Fin 2) 1) = 0 := by
+  rw [polarAngle, ite_eq_right (by simp)]
+  have he : WithLp.toLp 2 (Pi.single (0 : Fin 2) (1 : ℝ)) = axis := by
+    ext j
+    simp [Pi.single_apply]
+  rw [he]
+  exact InnerProductGeometry.angle_self (by simp)
 
 /-- Scaling a vector by a positive real number preserves its polar angle. -/
 @[simp]
@@ -206,5 +216,32 @@ theorem det₂_nonneg_iff_mem_angleInterval {x y v : Fin 2 → ℝ}
   · rintro ⟨s, hs, has, hsb⟩
     rw [← hsin₁ s hs, ← hsin₂ s hs]
     constructor <;> apply Real.sin_nonneg_of_nonneg_of_le_pi <;> linarith [hab.2]
+
+/-- A pointed arc of length less than half a turn contains a direction
+strictly after its start and up to its end exactly when the corresponding
+two determinants are positive and nonnegative. -/
+theorem det₂_pos_nonneg_iff_mem_angleIoc {x y v : Fin 2 → ℝ}
+    (hx : x ≠ 0) (hy : y ≠ 0) (hv : v ≠ 0) {b : ℝ}
+    (hb : b = polarAngle y ∨ b = polarAngle y + 2 * Real.pi)
+    (hab : 0 < b - polarAngle x ∧ b - polarAngle x < Real.pi) :
+    0 < det₂ x v ∧ 0 ≤ det₂ v y ↔
+      ∃ t : ℝ, (t = polarAngle v ∨ t = polarAngle v + 2 * Real.pi) ∧
+        polarAngle x < t ∧ t ≤ b := by
+  have he := det₂_nonneg_iff_mem_angleInterval hx hy hv rfl hb hab
+  have hs (t) (ht : t = polarAngle v ∨ t = polarAngle v + 2 * Real.pi) :
+      Real.sin (t - polarAngle x) = Real.sin (polarAngle v - polarAngle x) := by
+    rcases ht with rfl | rfl <;> simp [add_sub_right_comm, Real.sin_add_two_pi]
+  constructor
+  · rintro ⟨hl, hr⟩
+    obtain ⟨t, ht, hxt, hty⟩ := he.mp ⟨hl.le, hr⟩
+    refine ⟨t, ht, hxt.lt_of_ne ?_, hty⟩
+    intro heq
+    rw [det₂_eq_sin, ← hs t ht, ← heq, sub_self, Real.sin_zero, mul_zero] at hl
+    exact hl.false
+  · rintro ⟨t, ht, hxt, hty⟩
+    refine ⟨?_, (he.mpr ⟨t, ht, hxt.le, hty⟩).2⟩
+    rw [det₂_eq_sin, ← hs t ht]
+    exact mul_pos (mul_pos (norm_toLp_pos hx) (norm_toLp_pos hv))
+      (Real.sin_pos_of_pos_of_lt_pi (sub_pos.mpr hxt) (by linarith [hab.2]))
 
 end QPainleve

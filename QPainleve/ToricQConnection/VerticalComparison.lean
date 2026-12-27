@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Module.Filtration.Approximation
-public import QPainleve.Algebra.Module.Filtration.Shift
 import QPainleve.Algebra.Ring.Units
 
 /-!
