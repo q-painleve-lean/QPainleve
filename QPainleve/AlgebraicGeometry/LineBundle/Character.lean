@@ -60,10 +60,16 @@ def characterFrameSection (T : Over S) (p : P.sheaf.obj.obj (op T)) :
     ((characterFrameIso hZ φ P).hom.hom.hom.app (op T) ((P.toMap φ).hom.app (op T) p))).down
 
 /-- The frame of the pulled back character line determined by a torsor section. -/
-@[expose] def characterFrame (T : Over S) (p : P.sheaf.obj.obj (op T)) :
+def characterFrame (T : Over S) (p : P.sheaf.obj.obj (op T)) :
     (pullback T.hom).obj (𝟙_ S.Modules) ≅
       (pullback T.hom).obj (characterLine hZ φ P) :=
   frameSheafObjEquiv _ T (characterFrameSection hZ φ P T p)
+
+/-- Viewing the frame section as a trivialization gives the character frame. -/
+@[simp] theorem frameSheafObjEquiv_characterFrameSection (T : Over S)
+    (p : P.sheaf.obj.obj (op T)) :
+    frameSheafObjEquiv _ T (characterFrameSection hZ φ P T p) = characterFrame hZ φ P T p := by
+  rfl
 
 /-- Extension of the structure group transports translations to the action on frames. -/
 theorem characterFrameSection_smul (T : Over S) (g : G.obj.obj (op T))
@@ -90,7 +96,7 @@ theorem characterFrame_smul (T : Over S) (g : G.obj.obj (op T))
   exact frameSheafObjEquiv_smul _ (op T) _ _
 
 /-- Restricting the torsor section restricts the corresponding frame. -/
-theorem characterFrameSection_map {T T' : Over S} (f : T ⟶ T')
+@[simp] theorem characterFrameSection_map {T T' : Over S} (f : T ⟶ T')
     (p : P.sheaf.obj.obj (op T')) :
     characterFrameSection hZ φ P T (P.sheaf.obj.map f.op p) =
       (frameSheaf (characterLine hZ φ P) hJ).obj.map f.op (characterFrameSection hZ φ P T' p) := by
@@ -125,7 +131,7 @@ theorem characterFrameSection_map {T T' : Over S} (f : T ⟶ T')
 
 /-- The extension map, followed by the frame comparison, sends a torsor
 section to the lift of its associated frame. -/
-theorem characterFrameIso_toMap (T : Over S) (p : P.sheaf.obj.obj (op T)) :
+@[simp] theorem characterFrameIso_toMap (T : Over S) (p : P.sheaf.obj.obj (op T)) :
     (characterFrameIso hZ φ P).hom.hom.hom.app (op T) ((P.toMap φ).hom.app (op T) p) =
       (frameTorsor (characterLine hZ φ P) hJ hZ).uliftSectionsEquiv.{u + 1} (op T)
         (ULift.up (characterFrameSection hZ φ P T p)) := by

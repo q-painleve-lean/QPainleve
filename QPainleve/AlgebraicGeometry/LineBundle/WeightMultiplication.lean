@@ -35,7 +35,7 @@ def mulIso (m n : M) :
   characterLineMulIso hZ P (χ.character_mul hJ m n)
 
 /-- At each origin the frame of a product is the product of the frames. -/
-theorem frame_mul (m n : M) (T : Over S) (p : P.sheaf.obj.obj (op T)) :
+@[reassoc (attr := simp)] theorem frame_mul (m n : M) (T : Over S) (p : P.sheaf.obj.obj (op T)) :
     frameTensor T.hom (χ.weightFrame hJ hZ m P T p).hom (χ.weightFrame hJ hZ n P T p).hom ≫
       (pullback T.hom).map (χ.mulIso hJ hZ P m n).hom =
       (χ.weightFrame hJ hZ (m * n) P T p).hom :=

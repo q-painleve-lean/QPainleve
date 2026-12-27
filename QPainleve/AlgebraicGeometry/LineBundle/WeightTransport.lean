@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.CategoryTheory.Monoidal.NaturalTransformation
 public import QPainleve.AlgebraicGeometry.LineBundle.WeightMonoidal
 
 /-!
@@ -41,7 +40,17 @@ open TauCeti.AlgebraicGeometry TauCeti.AlgebraicGeometry.Descent
 
 variable {P Q : Sheaf.Torsor G} (f : P ⟶ Q)
 
+@[simp] theorem transport_obj (P : Sheaf.Torsor G) :
+    (χ.transport hJ hZ).obj P = χ.weightFunctor hJ hZ P := rfl
+
+/-- The component of transport is the isomorphism induced by the character functor. -/
+theorem transport_map_app (m : Discrete M) :
+    ((χ.transport hJ hZ).map f).app m =
+      ((SheafOfModules.isInvertible S).ι.mapIso
+        ((characterLineFunctor hZ (χ.character hJ m.as)).map f).iso).hom := by rfl
+
 /-- Transport sends the frame of a section to the frame of its image. -/
+@[reassoc (attr := simp↓)]
 theorem frame_transport (m : Discrete M) (T : Over S) (p : P.sheaf.obj.obj (op T)) :
     (χ.weightFrame hJ hZ m.as P T p).hom ≫
       (pullback T.hom).map (((χ.transport hJ hZ).map f).app m) =

@@ -32,6 +32,12 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   map_id _ := uliftMap_id _
   map_comp _ _ := uliftMap_comp _ _
 
+@[simp] theorem uliftFunctor_obj (P : Torsor G) :
+    (uliftFunctor.{w'} G).obj P = P.ulift.{w'} := rfl
+
+@[simp] theorem uliftFunctor_map {P Q : Torsor G} (f : P ⟶ Q) :
+    (uliftFunctor.{w'} G).map f = uliftMap.{w'} f := rfl
+
 instance : (uliftFunctor.{w'} G).Faithful where
   map_injective {P Q} f g h := by
     ext U p
@@ -59,5 +65,8 @@ instance : (uliftFunctor.{w'} G).IsEquivalence where
 @[expose] def uliftEquivalence :
     Torsor G ≌ Torsor ((sheafCompose J GrpCat.uliftFunctor.{w', w}).obj G) :=
   (uliftFunctor.{w'} G).asEquivalence
+
+@[simp] theorem uliftEquivalence_functor :
+    (uliftEquivalence.{w'} G).functor = uliftFunctor.{w'} G := rfl
 
 end CategoryTheory.Sheaf.Torsor

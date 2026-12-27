@@ -62,7 +62,7 @@ def character (m : M) :
         rfl }
 
 /-- The value at a point identifies the inverse character with its unit. -/
-theorem character_apply (m : M) (T : Over S) (g : G.obj.obj (op T)) :
+@[simp↓] theorem character_apply (m : M) (T : Over S) (g : G.obj.obj (op T)) :
     (χ.character hJ m).hom.app (op T) g =
       ULift.up (GmGrpObjEquiv (hJ := hJ) T (χ.eval T g m)⁻¹) := by rfl
 
@@ -92,7 +92,7 @@ abbrev weightFrame (T : Over S) (p : P.sheaf.obj.obj (op T)) :
   characterFrame hZ (χ.character hJ m) P T p
 
 /-- Translating the origin multiplies the weight frame by the evaluated unit. -/
-theorem weightFrame_smul (T : Over S) (g : G.obj.obj (op T)) (p : P.sheaf.obj.obj (op T)) :
+@[simp] theorem weightFrame_smul (T : Over S) (g : G.obj.obj (op T)) (p : P.sheaf.obj.obj (op T)) :
     χ.weightFrame hJ hZ m P T (g • p) =
       asIso (globalSectionsSmul ((pullback T.hom).obj (𝟙_ S.Modules))
         ↑(χ.eval T g m)) ≪≫ χ.weightFrame hJ hZ m P T p := by

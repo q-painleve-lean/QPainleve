@@ -102,6 +102,7 @@ theorem characterFrame_comp_isoOfFrames (T : Over S) (p : P.sheaf.obj.obj (op T)
   have hm : (frameTorsorFunctor hJ hZ).map (coreComparison hZ φ P e hn he) =
       (frameComparison hZ φ P e hn he).hom := Functor.map_preimage _ _
   rw [hm] at hc
+  rw [← frameSheafObjEquiv_characterFrameSection]
   exact (frameSheafObjEquiv_frameMapOfIso (hJ := hJ)
     (characterLineIsoOfFrames hZ φ P e hn he) T (characterFrameSection hZ φ P T p)).symm.trans
       (congrArg (frameSheafObjEquiv L T) (hc.symm.trans
@@ -155,7 +156,8 @@ theorem frameTensor_comp_characterLineMulIso (T : Over S) (p : P.sheaf.obj.obj (
     (fun f p ↦ productFrame_map hZ P f p) (productFrame_smul hZ P hm) T p
   rw [productFrame, frameSheafObjEquiv_frameSheafTensor_hom_app] at h
   have hh := congrArg Iso.hom h
-  rw [Iso.trans_hom, asIso_hom] at hh
+  rw [Iso.trans_hom, asIso_hom, frameSheafObjEquiv_characterFrameSection,
+    frameSheafObjEquiv_characterFrameSection] at hh
   change _ ≫ (pullback T.hom).map (characterLineMulIso hZ P hm).inv =
     frameTensor T.hom (characterFrame hZ φ P T p).hom (characterFrame hZ ψ P T p).hom at hh
   rw [← hh, Category.assoc, ← Functor.map_comp, Iso.inv_hom_id,
