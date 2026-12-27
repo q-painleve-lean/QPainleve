@@ -34,16 +34,23 @@ variable {R : Type*} [CommSemiring R] (q τ σ : Rˣ)
 local notation "T" => cyclicMatrixShift a b (weight τ a ℓ r : ZMod m → Rˣ)
   (weight σ b s t : ZMod n → Rˣ) q
 
+omit [NeZero m] in
 /-- The twisted matrix shift acts on maps by conjugating with the two
 semilinear Frobenius operators. -/
 @[simp] theorem cyclicMatrixShift_mulVec_frobenius (X : Matrix (ZMod m) (ZMod n) R⸨X⸩)
     (x : ZMod n → R⸨X⸩) :
     (T X) *ᵥ frobenius n q σ b s t x = frobenius m q τ a ℓ r (X *ᵥ x) := by
-  rw [frobenius_eq_mulVec, frobenius_eq_mulVec, mulVec_mulVec, cyclicMatrixShift_eq_curry,
-    TauCeti.curryMatrixLinearEquiv_apply, of_curry_cyclicBlockShift_mul_cyclicMonomialMatrix,
-    TauCeti.curryMatrixLinearEquiv_symm_apply, ← mulVec_mulVec]
-  congr 1
-  exact funext fun i ↦ ((rescale q).toRingEquiv.toRingHom.map_mulVec X x i).symm
+  funext i
+  obtain ⟨i, rfl⟩ := (Equiv.addRight (a : ZMod m)).surjective i
+  simp only [Equiv.coe_addRight, frobenius_apply_add, Matrix.mulVec, dotProduct, map_sum, map_mul,
+    Finset.mul_sum]
+  rw [← Equiv.sum_comp (Equiv.addRight (b : ZMod n))]
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
+  simp only [cyclicMatrixShift_eq_curry, TauCeti.curryMatrixLinearEquiv_apply,
+    TauCeti.curryMatrixLinearEquiv_symm_apply, of_apply, Function.curry_apply, Equiv.coe_addRight,
+    cyclicBlockShift_apply_add, frobenius_apply_add, Units.val_mul, Function.uncurry]
+  rw [mul_mul_mul_comm, HahnSeries.single_mul_single]
+  simp [mul_assoc]
 
 end
 
