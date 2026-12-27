@@ -10,7 +10,8 @@ public import TauCeti.AlgebraicGeometry.VectorBundle.FixedRank
 
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.MaximalTwist
 import QPainleve.AlgebraicGeometry.VectorBundle.LineSubbundle
-import QPainleve.CategoryTheory.Limits.BiproductFin
+import TauCeti.CategoryTheory.Limits.Shapes.Biproduct.Basic
+import TauCeti.Algebra.Homology.ShortComplex.Splitting
 import TauCeti.Algebra.Homology.ShortComplex.ShortExact
 import TauCeti.AlgebraicGeometry.LineBundle.ProjectiveLine.Hom
 import TauCeti.AlgebraicGeometry.LineBundle.Hom.Lifting
@@ -73,6 +74,27 @@ theorem splitting_of_maximal_of_split_quotient
   exact ⟨ShortComplex.Splitting.ofExactOfSection _ hS.exact (e.hom ≫ biproduct.desc s)
     (by rw [Category.assoc, ht, e.hom_inv_id]) hS.mono_f⟩
 
+private theorem splitMaximal
+    (ih : ∀ F : FiniteLocallyFreeSheaf.FixedRank P n,
+      ∃ d : Fin n → ℤ, Antitone d ∧ Nonempty (F.obj.obj ≅ ⨁ fun j ↦ 𝒪(d j)))
+    (E : FiniteLocallyFreeSheaf.FixedRank P (n + 1)) (i : 𝒪(a) ⟶ E.obj.obj)
+    (hi : ∀ x : P, (Scheme.Modules.pullback ((projectiveLine k).fromSpecResidueField x)).map i ≠ 0)
+    (hmax : ∀ f : 𝒪(a + 1) ⟶ E.obj.obj, f = 0) :
+    ∃ (d : Fin n → ℤ) (e : E.obj.obj ≅ 𝒪(a) ⊞ ⨁ fun j ↦ 𝒪(d j)),
+      Antitone d ∧ (∀ j, d j ≤ a) ∧ i ≫ e.hom = biprod.inl := by
+  obtain ⟨hi', hQ⟩ := E.obj.mono_and_isFiniteLocallyFree_cokernel_of_fiberwise_ne_zero
+    (ℒ a) i hi
+  let Q : FiniteLocallyFreeSheaf P := ⟨cokernel i, hQ⟩
+  obtain ⟨d, hd, ⟨e⟩⟩ := ih ⟨Q, (FiniteLocallyFreeSheaf.isConstantRank_iff Q n).mpr
+    (E.rank_cokernel (ℒ a) i hQ)⟩
+  have hS : (ShortComplex.mk i (cokernel.π i) (cokernel.condition i)).ShortExact :=
+    TauCeti.cokernelSequence_shortExact i
+  obtain ⟨hle, ⟨s⟩⟩ := splitting_of_maximal_of_split_quotient (a := a) hS hmax d e
+  have hinl : i ≫ s.isoBinaryBiproduct.hom = biprod.inl := s.f_isoBinaryBiproduct_hom
+  refine ⟨d, s.isoBinaryBiproduct ≪≫ biprod.mapIso (Iso.refl _) e, hd, hle, ?_⟩
+  rw [Iso.trans_hom, ← Category.assoc, hinl, biprod.mapIso_hom,
+    biprod.inl_map, Iso.refl_hom, Category.id_comp]
+
 /-- **Birkhoff–Grothendieck theorem.** Every vector bundle of rank `n` on the
 projective line over a field splits as `n` twists in nonincreasing order. -/
 theorem exists_iso_biproduct_twistingSheaf (E : FiniteLocallyFreeSheaf.FixedRank P n) :
@@ -80,27 +102,19 @@ theorem exists_iso_biproduct_twistingSheaf (E : FiniteLocallyFreeSheaf.FixedRank
   induction n with
   | zero =>
     have h := E.obj.isZero_obj_iff_forall_rank_eq_zero.mpr E.rank_apply
-    refine ⟨0, antitone_const, ⟨h.iso ?_⟩⟩
-    exact (IsZero.iff_id_eq_zero _).mpr (biproduct.hom_ext _ _ fun j ↦ Fin.elim0 j)
+    exact ⟨0, antitone_const, ⟨h.iso (TauCeti.isZero_biproduct_of_isEmpty _)⟩⟩
   | succ n ih =>
     have hE : ¬ IsZero E.obj.obj := by
       intro hz
       have h := (E.obj.isZero_obj_iff_forall_rank_eq_zero.mp hz) (infinity k)
       simp [E.rank_apply] at h
     obtain ⟨a, i, _, hmax, hi⟩ := exists_maximal_twisting_hom k E.obj hE
-    obtain ⟨hi', hQ⟩ := E.obj.mono_and_isFiniteLocallyFree_cokernel_of_fiberwise_ne_zero
-      (ℒ a) i hi
-    let Q : FiniteLocallyFreeSheaf P := ⟨cokernel i, hQ⟩
-    have hr (x : P) : Q.rank x = n :=
-      Nat.succ.inj ((E.obj.rank_cokernel_add_one (ℒ a) i hQ x).trans (E.rank_apply x))
-    obtain ⟨d, hd, ⟨e⟩⟩ := ih ⟨Q, (FiniteLocallyFreeSheaf.isConstantRank_iff Q n).mpr hr⟩
-    have hS : (ShortComplex.mk i (cokernel.π i) (cokernel.condition i)).ShortExact :=
-      TauCeti.cokernelSequence_shortExact i
-    obtain ⟨hle, ⟨s⟩⟩ := splitting_of_maximal_of_split_quotient (a := a) hS
-      (hmax _ (by omega)) d e
+    obtain ⟨d, e, hd, hle, _⟩ := splitMaximal ih E i hi (hmax _ (by omega))
     let b : Fin (n + 1) → ℤ := Fin.cons a d
-    refine ⟨b, ?_, ⟨s.isoBinaryBiproduct ≪≫ biprod.mapIso (Iso.refl _) e ≪≫
-      (biproduct.finSuccIso (fun j ↦ 𝒪(b j))).symm⟩⟩
+    let F := fun o : Option (Fin n) ↦ 𝒪(o.elim a d)
+    refine ⟨b, ?_, ⟨e ≪≫ (TauCeti.biproductOptionIso F).symm ≪≫
+      (biproduct.whiskerEquiv (finSuccEquiv n)
+        (Fin.cases (Iso.refl _) fun _ ↦ Iso.refl _)).symm⟩⟩
     intro x y hxy
     revert hxy
     induction x using Fin.cases <;> induction y using Fin.cases
@@ -108,5 +122,15 @@ theorem exists_iso_biproduct_twistingSheaf (E : FiniteLocallyFreeSheaf.FixedRank
     · exact fun _ ↦ hle _
     · simp
     · exact fun h ↦ hd (Fin.succ_le_succ_iff.mp h)
+
+/-- A maximal twist splits off as the first summand, with all remaining
+degrees bounded by its degree and in nonincreasing order. -/
+theorem exists_iso_biproduct_twistingSheaf_of_maximal
+    (E : FiniteLocallyFreeSheaf.FixedRank P (n + 1)) (i : 𝒪(a) ⟶ E.obj.obj)
+    (hi : ∀ x : P, (Scheme.Modules.pullback ((projectiveLine k).fromSpecResidueField x)).map i ≠ 0)
+    (hmax : ∀ f : 𝒪(a + 1) ⟶ E.obj.obj, f = 0) :
+    ∃ (d : Fin n → ℤ) (e : E.obj.obj ≅ 𝒪(a) ⊞ ⨁ fun j ↦ 𝒪(d j)),
+      Antitone d ∧ (∀ j, d j ≤ a) ∧ i ≫ e.hom = biprod.inl :=
+  splitMaximal exists_iso_biproduct_twistingSheaf E i hi hmax
 
 end TauCeti.AlgebraicGeometry.projectiveLine

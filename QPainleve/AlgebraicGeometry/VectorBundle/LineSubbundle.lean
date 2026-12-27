@@ -205,6 +205,12 @@ theorem rank_cokernel_add_one (E : FiniteLocallyFreeSheaf X) (L : InvertibleShea
 
 namespace FixedRank
 
+/-- Removing a line subbundle from a bundle of rank `n+1` leaves constant rank `n`. -/
+theorem rank_cokernel {n : ℕ} (E : FixedRank X (n + 1)) (L : InvertibleSheaf X)
+    (i : L.obj ⟶ E.obj.obj) [Mono i] (hQ : isFiniteLocallyFree X (cokernel i)) (x : X) :
+    rank (X := X) ⟨cokernel i, hQ⟩ x = n :=
+  Nat.succ.inj ((E.obj.rank_cokernel_add_one L i hQ x).trans (E.rank_apply x))
+
 /-- The cokernel of a split inclusion of a line bundle into a rank-two bundle
 is a line bundle. -/
 theorem isInvertible_cokernel_of_retraction
@@ -214,10 +220,7 @@ theorem isInvertible_cokernel_of_retraction
   have : Mono i := mono_of_mono_fac hr
   have hQ := E.obj.isFiniteLocallyFree_cokernel_of_retraction i hr
   let Q : FiniteLocallyFreeSheaf X := ⟨cokernel i, hQ⟩
-  apply Q.isInvertible_iff_forall_rank_eq_one.mpr
-  intro x
-  have h : Q.rank x + 1 = 2 := (E.obj.rank_cokernel_add_one L i hQ x).trans (E.rank_apply x)
-  omega
+  exact Q.isInvertible_iff_forall_rank_eq_one.mpr (E.rank_cokernel L i hQ)
 
 /-- A line bundle map into a rank-two vector bundle that is nonzero in every
 residue-field fiber is injective and has invertible cokernel. -/
@@ -227,9 +230,7 @@ theorem mono_and_isInvertible_cokernel_of_fiberwise_ne_zero
     Mono i ∧ SheafOfModules.isInvertible X (cokernel i) := by
   obtain ⟨hi', hQ⟩ := E.obj.mono_and_isFiniteLocallyFree_cokernel_of_fiberwise_ne_zero L i hi
   let Q : FiniteLocallyFreeSheaf X := ⟨cokernel i, hQ⟩
-  refine ⟨hi', Q.isInvertible_iff_forall_rank_eq_one.mpr fun x ↦ ?_⟩
-  have h : Q.rank x + 1 = 2 := (E.obj.rank_cokernel_add_one L i hQ x).trans (E.rank_apply x)
-  omega
+  exact ⟨hi', Q.isInvertible_iff_forall_rank_eq_one.mpr (E.rank_cokernel L i hQ)⟩
 
 end FixedRank
 
