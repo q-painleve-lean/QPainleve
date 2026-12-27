@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.RingTheory.LaurentSeries.DifferenceEquation.CyclicBlock
-import all TauCeti.RingTheory.LaurentSeries.DifferenceEquation.CyclicBlock
 import QPainleve.Data.ZMod.CyclicGauge
 import TauCeti.Algebra.BigOperators.ZPow
 import TauCeti.Data.ZMod.FinEquiv
@@ -58,7 +57,7 @@ theorem shiftedWeights_apply (i : ZMod m) :
     Int.ediv_eq_zero_of_lt (by omega) (by exact_mod_cast i.val_lt)
   rw [shiftedWeights_apply, Int.cast_zero, add_zero, zero_add, hi, zpow_zero, mul_one]
 
-theorem shiftedWeights_shiftedWeights :
+@[simp] theorem shiftedWeights_shiftedWeights :
     shiftedWeights p h (shiftedWeights p a u) = shiftedWeights p (h + a) u := by
   funext i
   simp only [shiftedWeights_apply, ← zpow_add, mul_assoc, ZMod.ediv_add_val_add_ediv,
@@ -80,6 +79,32 @@ theorem mul_map_cyclicMonomialMatrix :
     ZMod.ediv_add_val_add_ediv, Int.cast_add, add_assoc, shiftedWeights, Pi.mul_apply,
     Units.val_mul, mul_assoc]
 
+/-- The entry at the translated index is the input times the arrow monomial. -/
+@[simp] theorem cyclicMonomialMatrix_mulVec_apply_add (x : ZMod m → R⸨X⸩) (i : ZMod m) :
+    (cyclicMonomialMatrix h g).mulVec x (i + h) =
+      single ((h + i.val) / m) (g i : R) * x i := by
+  simp [Matrix.mulVec, dotProduct, cyclicMonomialMatrix_apply]
+
+/-- Without dilation the arrow constants compose by ordinary translated multiplication. -/
+theorem cyclicMonomialMatrix_mul :
+    cyclicMonomialMatrix a u * cyclicMonomialMatrix h g =
+      cyclicMonomialMatrix (h + a) (fun i ↦ u (i + (h : ZMod m)) * g i) := by
+  have he := mul_map_cyclicMonomialMatrix (1 : Rˣ) a h u g
+  have hr : ⇑(rescale (1 : Rˣ)) = id := by ext x : 1; simp
+  rw [hr, Matrix.map_id] at he
+  rw [he]
+  congr 1
+  funext i
+  simp [shiftedWeights_apply]
+
+@[simp] theorem cyclicMonomialMatrix_zero_one :
+    cyclicMonomialMatrix 0 (1 : ZMod m → Rˣ) = 1 := by
+  ext i j : 2
+  have hj : (j.val : ℤ) / m = 0 :=
+    Int.ediv_eq_zero_of_lt (by omega) (by exact_mod_cast j.val_lt)
+  rw [cyclicMonomialMatrix_apply, zero_add, hj]
+  simp [Matrix.one_apply, single_zero_one]
+
 /-- A cyclic matrix remembers each individual arrow weight. -/
 theorem cyclicMonomialMatrix_injective :
     Function.Injective (cyclicMonomialMatrix a (R := R) (m := m)) := by
@@ -95,12 +120,25 @@ theorem cyclicGauge_iff :
     cyclicMonomialMatrix a u * (cyclicMonomialMatrix h g).map (rescale p) =
       cyclicMonomialMatrix h g * cyclicMonomialMatrix a v ↔
       ∀ i, g (i + a) * v i = shiftedWeights p h u i * g i := by
-  have he := mul_map_cyclicMonomialMatrix (1 : Rˣ) h a g v
-  have hr : ⇑(rescale (1 : Rˣ)) = id := by ext x : 1; simp
-  rw [hr, Matrix.map_id] at he
-  rw [he, mul_map_cyclicMonomialMatrix, add_comm a h,
+  rw [cyclicMonomialMatrix_mul, mul_map_cyclicMonomialMatrix, add_comm a h,
     (cyclicMonomialMatrix_injective _).eq_iff, eq_comm, funext_iff]
-  simp [shiftedWeights]
+  rfl
+
+/-- A horizontal lattice shift forces the label relation even for a nonprimitive step. -/
+theorem prod_eq_of_cyclicGauge
+    (hg : cyclicMonomialMatrix a u * (cyclicMonomialMatrix h g).map (rescale p) =
+      cyclicMonomialMatrix h g * cyclicMonomialMatrix a v) :
+    ∏ i, v i = (∏ i, u i) * p ^ h := by
+  simpa only [prod_shiftedWeights] using
+    ZMod.prod_eq_of_cyclicGauge ((cyclicGauge_iff p a h u v g).mp hg)
+
+/-- For a primitive step the label relation suffices for an unnormalized gauge. -/
+theorem exists_cyclicGauge_iff (ha : IsUnit (a : ZMod m)) :
+    (∃ d : ZMod m → Rˣ,
+      cyclicMonomialMatrix a u * (cyclicMonomialMatrix h d).map (rescale p) =
+        cyclicMonomialMatrix h d * cyclicMonomialMatrix a v) ↔
+      ∏ i, v i = (∏ i, u i) * p ^ h := by
+  simp only [cyclicGauge_iff, ZMod.exists_cyclicGauge_iff ha, prod_shiftedWeights]
 
 /-- A constant diagonal correction to the lattice shift exists uniquely with a specified
 value at one residue if and only if the new label is the old label times `p^h`.
@@ -121,12 +159,11 @@ theorem bijOn_cyclicMonomialMatrix_mulVec (c : ℚ) :
   have he : (cyclicMonomialMatrix h g).mulVec =
       ⇑((Equiv.addRight (h : ZMod m)).monomialRescaleEquiv
         (fun i ↦ (h + i.val) / m) g (fun _ ↦ 1)) := by
-    funext x
-    rw [cyclicMonomialMatrix, LinearMap.toMatrix'_mulVec]
-    funext j
+    funext x j
     obtain ⟨i, rfl⟩ := (Equiv.addRight (h : ZMod m)).surjective j
-    rw [Equiv.monomialRescaleEquiv_apply_apply]
-    simp [val_unitX_zpow, C_apply, single_mul_single]
+    rw [Equiv.monomialRescaleEquiv_apply_apply, Equiv.coe_addRight,
+      cyclicMonomialMatrix_mulVec_apply_add]
+    simp
   rw [he]
   apply Equiv.bijOn_monomialRescaleEquiv
   exact ZMod.ediv_add_val_div h
