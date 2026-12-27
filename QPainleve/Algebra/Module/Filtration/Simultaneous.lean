@@ -7,7 +7,7 @@ module
 
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Simultaneous
 public import Mathlib.LinearAlgebra.TensorProduct.Pi
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 public import Mathlib.LinearAlgebra.Dimension.Constructions
 import Mathlib.Data.Int.Interval
 import Mathlib.Order.SuccPred.Int
