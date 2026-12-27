@@ -49,18 +49,18 @@ theorem range_koszulDiff_of_section
   simpa [TensorProduct.add_tmul, add_smul, mul_smul, ht, TensorProduct.smul_tmul', add_sub_assoc]
     using add_mem hp he
 
-/-- On a relatively flat family killed by a parameter power, the difference
-between multiplication on the coefficient and module factors is injective
-whenever the parameter is regular on the coefficient algebra. -/
-theorem koszulDiff_injective_of_pow_smul_eq_zero [Module.Flat R Q]
-    (hr : IsLeftRegular t) (ht : ∀ w : Q, t ^ k • w = 0) :
+/-- The parameter difference is injective when the action on the coefficient
+factor is regular and the action on the second factor is nilpotent. -/
+theorem koszulDiff_injective_of_pow_smul_eq_zero
+    (hr : IsSMulRegular (A ⊗[R] Q) t) (ht : ∀ w : Q, t ^ k • w = 0) :
     Function.Injective (koszulDiff R t Q) := by
-  let f : Module.End R Q := Algebra.lsmul R R Q t
-  have hf : f ^ k = 0 := LinearMap.ext fun q ↦ by simp [f, ← map_pow, ht]
+  let f := (LinearMap.lsmul A Q t).restrictScalars R
+  have hf : f ^ k = 0 := LinearMap.ext fun q ↦ by
+    rw [← Module.End.restrictScalars_pow, LinearMap.restrictScalars_apply,
+      Module.End.pow_apply_of_eq_smul (show LinearMap.lsmul A Q t q = t • q from rfl), ht,
+      LinearMap.zero_apply]
   let g := f.baseChange A
   have hg : g ^ k = 0 := by rw [← LinearMap.baseChange_pow, hf, LinearMap.baseChange_zero]
-  have hi := Module.Flat.rTensor_preserves_injective_linearMap (M := Q)
-    (mulLeft R (t ^ k)) (hr.pow k)
   apply (injective_iff_map_eq_zero _).mpr
   intro u hu
   have hd : koszulDiff R t Q = t • (LinearMap.id : Module.End A (A ⊗[R] Q)) - g := by
@@ -69,23 +69,18 @@ theorem koszulDiff_injective_of_pow_smul_eq_zero [Module.Flat R Q]
   rw [hd] at hu
   have he : t • u = g u := sub_eq_zero.mp hu
   have hp := (Module.End.pow_apply_of_eq_smul he.symm k).symm
-  apply hi
-  rw [map_zero]
-  change ((Algebra.lsmul R R A (t ^ k)).rTensor Q) u = 0
-  rw [← TensorProduct.AlgebraTensorModule.smul_eq_lsmul_rTensor, hp, hg]
-  rfl
+  apply hr.pow k
+  dsimp only
+  rw [smul_zero, hp, hg, LinearMap.zero_apply]
 
-/-- A finite module annihilated by any power of a section parameter is already finite
-over the base. This does not require the parameter to be regular. -/
+/-- If the parameter cuts out a finite algebra, every finite module killed by
+a power of the parameter is finite over the base. -/
 theorem _root_.Module.finite_of_section [Module.Finite A Q]
-    (hs : Function.Surjective ((Ideal.Quotient.mk (Ideal.span {t})).comp (algebraMap R A)))
+    [Module.Finite R (A ⧸ Ideal.span {t})]
     (ht : ∀ w : Q, t ^ k • w = 0) : Module.Finite R Q := by
-  let I : Ideal A := Ideal.span {t}
-  have : Module.Finite R (A ⧸ I) := Module.Finite.of_surjective
-    (Algebra.linearMap R (A ⧸ I)) hs
   have : Module.Finite R (A ⧸ Ideal.span {t ^ k}) := by
     rw [← Ideal.span_singleton_pow]
-    exact Ideal.moduleFinite_quotient_pow I k
+    exact Ideal.moduleFinite_quotient_pow (Ideal.span {t}) k
   exact Module.IsTorsionBy.finite_of_finite_quotient (f := t ^ k) ht
 
 /-- A finitely presented family supported on a section thickening stays finitely

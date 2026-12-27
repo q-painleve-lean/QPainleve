@@ -42,15 +42,9 @@ def kerBaseChangeEquivOfRestrictFlat (hf : Function.Surjective f) :
 @[simp]
 theorem kerBaseChangeEquivOfRestrictFlat_apply (z : (A ⊗[R] S) ⊗[A] f.ker) :
     ↑(kerBaseChangeEquivOfRestrictFlat f S hf z) = f.ker.subtype.baseChange (A ⊗[R] S) z := by
-  induction z using TensorProduct.inductionOn with
-  | tmul a x => simp [kerBaseChangeEquivOfRestrictFlat]
-  | add z w hz hw => simp [hz, hw]
-
-/-- On pure tensors the kernel comparison is the original inclusion on the second
-factor. -/
-theorem kerBaseChangeEquivOfRestrictFlat_tmul (a : A ⊗[R] S) (x : f.ker) :
-    ↑(kerBaseChangeEquivOfRestrictFlat f S hf (a ⊗ₜ[A] x)) = a ⊗ₜ[A] (x : M) := by
-  rw [kerBaseChangeEquivOfRestrictFlat_apply, LinearMap.baseChange_tmul, Submodule.subtype_apply]
+  simp only [kerBaseChangeEquivOfRestrictFlat, LinearEquiv.trans_apply,
+    Submodule.baseChangeEquivOfInjective_apply, Submodule.toBaseChange]
+  rfl
 
 /-- The inverse comparison removes the original inclusion on a kernel tensor. -/
 @[simp]
@@ -58,7 +52,8 @@ theorem kerBaseChangeEquivOfRestrictFlat_symm_tmul (a : A ⊗[R] S) (x : f.ker)
     (h : a ⊗ₜ[A] (x : M) ∈ (f.baseChange (A ⊗[R] S)).ker) :
     (kerBaseChangeEquivOfRestrictFlat f S hf).symm ⟨a ⊗ₜ[A] (x : M), h⟩ = a ⊗ₜ[A] x := by
   apply (kerBaseChangeEquivOfRestrictFlat f S hf).symm_apply_eq.mpr
-  exact Subtype.ext (kerBaseChangeEquivOfRestrictFlat_tmul f hf S a x).symm
+  apply Subtype.ext
+  simp
 
 end LinearMap
 
@@ -79,16 +74,12 @@ def baseChangeQuotientKerEquiv :
 @[simp]
 theorem baseChangeQuotientKerEquiv_apply (z : (A ⊗[R] S) ⊗[A] N) :
     ↑(N.baseChangeQuotientKerEquiv S z) = N.subtype.baseChange (A ⊗[R] S) z := by
-  induction z using TensorProduct.inductionOn with
-  | tmul a x =>
-    rw [baseChangeQuotientKerEquiv, LinearEquiv.trans_apply, LinearEquiv.baseChange_tmul,
-      LinearMap.kerBaseChangeEquivOfRestrictFlat_tmul, LinearMap.baseChange_tmul]
-    rfl
-  | add z w hz hw => simp [hz, hw]
-
-theorem baseChangeQuotientKerEquiv_tmul (a : A ⊗[R] S) (x : N) :
-    ↑(baseChangeQuotientKerEquiv N S (a ⊗ₜ[A] x)) = a ⊗ₜ[A] (x : M) := by
-  rw [baseChangeQuotientKerEquiv_apply, LinearMap.baseChange_tmul, Submodule.subtype_apply]
+  rw [baseChangeQuotientKerEquiv, LinearEquiv.trans_apply,
+    LinearMap.kerBaseChangeEquivOfRestrictFlat_apply]
+  change ((N.mkQ.ker.subtype.baseChange (A ⊗[R] S)).comp
+    ((LinearEquiv.ofEq _ _ N.ker_mkQ.symm).toLinearMap.baseChange (A ⊗[R] S))) z = _
+  rw [← LinearMap.baseChange_comp]
+  rfl
 
 /-- The inverse quotient-kernel comparison on the tensor of a submodule element. -/
 @[simp]
@@ -96,7 +87,8 @@ theorem baseChangeQuotientKerEquiv_symm_tmul (a : A ⊗[R] S) (x : N)
     (h : a ⊗ₜ[A] (x : M) ∈ (N.mkQ.baseChange (A ⊗[R] S)).ker) :
     (baseChangeQuotientKerEquiv N S).symm ⟨a ⊗ₜ[A] (x : M), h⟩ = a ⊗ₜ[A] x := by
   apply (baseChangeQuotientKerEquiv N S).symm_apply_eq.mpr
-  exact Subtype.ext (baseChangeQuotientKerEquiv_tmul N S a x).symm
+  apply Subtype.ext
+  simp
 
 omit [Module.Flat R (M ⧸ N)] in
 /-- An inclusion with relatively flat quotient stays injective after an arbitrary

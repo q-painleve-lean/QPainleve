@@ -23,7 +23,7 @@ public section
 
 namespace Submodule
 
-open scoped Pointwise
+open scoped Pointwise TensorProduct
 
 variable {R A M : Type*} [CommRing R] [CommRing A] [Algebra R A]
     [AddCommGroup M] [Module A M] [Module R M] [IsScalarTower R A M]
@@ -37,8 +37,16 @@ theorem projective_of_section_quotient (L : Submodule A M)
     (hs : Function.Surjective ((Ideal.Quotient.mk (Ideal.span {t})).comp (algebraMap R A)))
     (ht : ∀ x : M, t ^ k • x ∈ L) : Module.Projective A L := by
   have ht' := (Module.isTorsionBy_quotient_iff L _).mpr ht
+  have hi : IsSMulRegular (A ⊗[R] (M ⧸ L)) t := by
+    have hc := Module.Flat.rTensor_preserves_injective_linearMap (M := M ⧸ L)
+      (LinearMap.mulLeft R t) hr
+    intro x y he
+    apply hc
+    change ((Algebra.lsmul R R A t).rTensor (M ⧸ L)) x =
+      ((Algebra.lsmul R R A t).rTensor (M ⧸ L)) y
+    simpa only [TensorProduct.AlgebraTensorModule.smul_eq_lsmul_rTensor] using he
   exact TauCeti.projective_of_koszulDiff_injective
-    (LinearMap.koszulDiff_injective_of_pow_smul_eq_zero hr ht')
+    (LinearMap.koszulDiff_injective_of_pow_smul_eq_zero hi ht')
     (LinearMap.range_koszulDiff_of_section hs ht')
 
 /-- Projectivity passes down an inclusion with projective section quotient. -/
@@ -60,7 +68,8 @@ theorem finite_projective_of_section_quotient (L : Submodule A M)
     (ht : ∀ x : M, t ^ k • x ∈ L) :
     Module.Finite A L ∧ Module.Projective A L := by
   have ht' := (Module.isTorsionBy_quotient_iff L _).mpr ht
-  let := Module.finite_of_section hs ht'
+  let := Module.Finite.of_surjective (Algebra.linearMap R (A ⧸ Ideal.span {t})) hs
+  let := Module.finite_of_section (R := R) ht'
   let := Module.finitePresentation_of_projective R (M ⧸ L)
   have := Module.finitePresentation_of_section hs ht'
   have hfg := Module.FinitePresentation.fg_ker L.mkQ L.mkQ_surjective

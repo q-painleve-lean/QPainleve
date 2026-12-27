@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Module.Submodule.Modification.Section
-public import Mathlib.Algebra.Polynomial.Div
 import Mathlib.RingTheory.Polynomial.Quotient
 import TauCeti.RingTheory.Polynomial.Projective
 
