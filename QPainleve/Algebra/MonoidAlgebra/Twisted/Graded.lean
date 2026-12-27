@@ -5,8 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.Algebra.Module.Equiv.Basic
-import Mathlib.Algebra.Module.Submodule.Equiv
+public import Mathlib.LinearAlgebra.Pi
 
 /-!
 # Twisted translations of a graded family
@@ -168,6 +167,59 @@ theorem existsUnique_equiv_extension (hd : Function.Surjective d) {f : V o ≃�
   rintro e' ⟨h, hc⟩
   have he' := hu (fun i ↦ (e' i).toLinearMap) ⟨congrArg LinearEquiv.toLinearMap h, hc⟩
   exact funext fun i ↦ LinearEquiv.toLinearMap_injective (congrFun he' i)
+
+/-- Translation on the full product of grades, with output at j read from
+the unique input grade sent to j. -/
+def productShift (A : GradedTranslations d c V) (g : G) :
+    (∀ i, V i) ≃ₗ[R] (∀ i, V i) :=
+  (LinearEquiv.piCongrLeft' R V (Equiv.addLeft (d g))).trans
+    (LinearEquiv.piCongrRight fun j ↦ A.shift g (show d g + _ = j from
+      (Equiv.addLeft (d g)).apply_symm_apply j))
+
+@[simp] theorem productShift_apply (A : GradedTranslations d c V) (g : G) (x : ∀ i, V i) (j : I) :
+    A.productShift g x j = A.shift g (show d g + (-d g + j) = j from add_neg_cancel_left _ _)
+      (x (-d g + j)) := by rfl
+
+/-- Product transport commutes with the full translations. -/
+theorem Compatible.semiconj {e : ∀ i, V i →ₗ[R] W i} (h : A.Compatible B e) (g : G) :
+    Function.Semiconj (LinearMap.piMap e) (A.productShift g) (B.productShift g) := by
+  intro x
+  funext j
+  change e j (A.productShift g x j) = B.productShift g (LinearMap.piMap e x) j
+  rw [productShift_apply, productShift_apply]
+  exact (intertwines_iff ..).mp ((compatible_iff ..).mp h g _ j _) _
+
+theorem productShift_apply_of_eq (A : GradedTranslations d c V) {g : G}
+    {i j : I} (h : d g + i = j) (x : ∀ i, V i) :
+    A.productShift g x j = A.shift g h (x i) := by
+  have he : i = -d g + j := by rw [← h, neg_add_cancel_left]
+  subst i
+  exact A.productShift_apply g x j
+
+/-- An output of an inverse translation is read from the corresponding forward grade. -/
+theorem productShift_symm_apply_of_eq (A : GradedTranslations d c V) {g : G}
+    {i j : I} (h : d g + i = j) (x : ∀ i, V i) :
+    (A.productShift g).symm x i = (A.shift g h).symm (x j) := by
+  rw [LinearEquiv.eq_symm_apply, ← A.productShift_apply_of_eq h, LinearEquiv.apply_symm_apply]
+
+@[simp] theorem productShift_symm_apply (A : GradedTranslations d c V) (g : G)
+    (x : ∀ i, V i) (i : I) :
+    (A.productShift g).symm x i = (A.shift g rfl).symm (x (d g + i)) :=
+  A.productShift_symm_apply_of_eq rfl x
+
+@[simp] theorem productShift_zero (A : GradedTranslations d c V) :
+    A.productShift 0 = LinearEquiv.refl R (∀ i, V i) := by
+  ext x j
+  rw [A.productShift_apply_of_eq (i := j) (by simp), A.zero]
+  rfl
+
+/-- On products, composition has the same multiplier as on individual grades. -/
+theorem productShift_add (A : GradedTranslations d c V) (a b : G) (x : ∀ i, V i) :
+    A.productShift a (A.productShift b x) = (c a b : R) • A.productShift (a + b) x := by
+  funext j
+  rw [productShift_apply, productShift_apply, A.comp, Pi.smul_apply,
+    A.productShift_apply_of_eq (i := -d b + (-d a + j))
+      (by rw [map_add, add_assoc, add_neg_cancel_left, add_neg_cancel_left])]
 
 end GradedTranslations
 

@@ -11,78 +11,18 @@ public import TauCeti.RepresentationTheory.ProjectiveRepresentation.Basic
 /-!
 # Transport on products of grades
 
-Compatible fiber maps intertwine the projective translations and the induced
-twisted algebra action on the full product of grades.
+Product translations form a projective representation. Compatible fiber maps
+intertwine the induced twisted algebra action on the full product of grades.
 -/
 
 public noncomputable section
 
 namespace QPainleve.GradedTranslations
 
-variable {G I R : Type*} [AddGroup G] [AddGroup I] [Semiring R]
-  {d : G →+ I} {c : G → G → Rˣ} {V W : I → Type*}
-  [∀ i, AddCommMonoid (V i)] [∀ i, Module R (V i)]
-  [∀ i, AddCommMonoid (W i)] [∀ i, Module R (W i)]
-  {A : GradedTranslations d c V} {B : GradedTranslations d c W}
-
-/-- Translation on the full product of grades, with output at j read from
-the unique input grade sent to j. -/
-def productShift (A : GradedTranslations d c V) (g : G) :
-    (∀ i, V i) ≃ₗ[R] (∀ i, V i) :=
-  (LinearEquiv.piCongrLeft' R V (Equiv.addLeft (d g))).trans
-    (LinearEquiv.piCongrRight fun j ↦ A.shift g (show d g + _ = j from
-      (Equiv.addLeft (d g)).apply_symm_apply j))
-
-@[simp] theorem productShift_apply (A : GradedTranslations d c V) (g : G) (x : ∀ i, V i) (j : I) :
-    A.productShift g x j = A.shift g (show d g + (-d g + j) = j from add_neg_cancel_left _ _)
-      (x (-d g + j)) := by rfl
-
-/-- Product transport commutes with the full translations. -/
-theorem Compatible.semiconj {e : ∀ i, V i →ₗ[R] W i} (h : A.Compatible B e) (g : G) :
-    Function.Semiconj (LinearMap.piMap e) (A.productShift g) (B.productShift g) := by
-  intro x
-  funext j
-  change e j (A.productShift g x j) = B.productShift g (LinearMap.piMap e x) j
-  rw [productShift_apply, productShift_apply]
-  exact (intertwines_iff ..).mp ((compatible_iff ..).mp h g _ j _) _
-
-theorem productShift_apply_of_eq (A : GradedTranslations d c V) {g : G}
-    {i j : I} (h : d g + i = j) (x : ∀ i, V i) :
-    A.productShift g x j = A.shift g h (x i) := by
-  have he : i = -d g + j := by rw [← h, neg_add_cancel_left]
-  subst i
-  exact A.productShift_apply g x j
-
-/-- An output of an inverse translation is read from the corresponding forward grade. -/
-theorem productShift_symm_apply_of_eq (A : GradedTranslations d c V) {g : G}
-    {i j : I} (h : d g + i = j) (x : ∀ i, V i) :
-    (A.productShift g).symm x i = (A.shift g h).symm (x j) := by
-  rw [LinearEquiv.eq_symm_apply, ← A.productShift_apply_of_eq h, LinearEquiv.apply_symm_apply]
-
-@[simp] theorem productShift_symm_apply (A : GradedTranslations d c V) (g : G)
-    (x : ∀ i, V i) (i : I) :
-    (A.productShift g).symm x i = (A.shift g rfl).symm (x (d g + i)) :=
-  A.productShift_symm_apply_of_eq rfl x
-
-@[simp] theorem productShift_zero (A : GradedTranslations d c V) :
-    A.productShift 0 = LinearEquiv.refl R (∀ i, V i) := by
-  ext x j
-  rw [A.productShift_apply_of_eq (i := j) (by simp), A.zero]
-  rfl
-
-/-- On products, composition has the same multiplier as on individual grades. -/
-theorem productShift_add (A : GradedTranslations d c V) (a b : G) (x : ∀ i, V i) :
-    A.productShift a (A.productShift b x) = (c a b : R) • A.productShift (a + b) x := by
-  funext j
-  rw [productShift_apply, productShift_apply, A.comp, Pi.smul_apply,
-    A.productShift_apply_of_eq (i := -d b + (-d a + j))
-      (by rw [map_add, add_assoc, add_neg_cancel_left, add_neg_cancel_left])]
-
-section Algebra
-
 open TauCeti Multiplicative
 
-variable {R : Type*} [CommSemiring R] {α : Multiplicative G → Multiplicative G → Rˣ}
+variable {G I R : Type*} [AddGroup G] [AddGroup I] [CommSemiring R] {d : G →+ I}
+  {α : Multiplicative G → Multiplicative G → Rˣ}
   [IsFactorSet α] {V W : I → Type*}
   [∀ i, AddCommMonoid (V i)] [∀ i, Module R (V i)]
   [∀ i, AddCommMonoid (W i)] [∀ i, Module R (W i)]
@@ -127,7 +67,5 @@ theorem Compatible.semiconj_productAction
     rw [productAction_of, productAction_of]
     exact he.semiconj g.toAdd x
   exact LinearMap.congr_fun hh z
-
-end Algebra
 
 end QPainleve.GradedTranslations
