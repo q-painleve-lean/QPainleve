@@ -114,6 +114,15 @@ theorem admissible_iff {F : Type*} [DivisionRing F] (a : Multiplicative K →* F
     not_exists, not_and]
   simp only [ne_comm]
 
+/-- An injective field-valued period avoids precisely the excluded
+characters whose exponents are nonzero. -/
+theorem admissible_iff_zero_notMem_excluded {F : Type*} [DivisionRing F]
+    {a : Multiplicative K →* Fˣ} (ha : Function.Injective a) (d : K) (roots : Set K) :
+    Admissible d roots a ↔ 0 ∉ excluded d roots := by
+  simp only [admissible_def, isUnit_iff_ne_zero, binomial_ne_zero_iff, ne_eq,
+    ← map_one a, ha.eq_iff, ofAdd_eq_one]
+  exact ⟨fun h hz ↦ h 0 hz rfl, fun h x hx he ↦ h (he ▸ hx)⟩
+
 variable (d roots a)
 
 /-- The multiplicative system for the infinite family of period conditions. -/
