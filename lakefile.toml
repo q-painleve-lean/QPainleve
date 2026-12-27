@@ -1,5 +1,7 @@
 name = "QPainleve"
 defaultTargets = ["QPainleve"]
+testDriver = "localTest"
+lintDriver = "localLint"
 platformIndependent = true
 
 # TauCeti brings Mathlib transitively; lake-manifest.json carries the exact pins.
@@ -21,3 +23,11 @@ root = "scripts.Axioms"
 [[lean_exe]]
 name = "module-system"
 root = "scripts.ModuleSystem"
+
+[[lean_exe]]
+name = "localTest"
+root = "scripts.LocalTest"
+
+[[lean_exe]]
+name = "localLint"
+root = "scripts.LocalLintMain"
