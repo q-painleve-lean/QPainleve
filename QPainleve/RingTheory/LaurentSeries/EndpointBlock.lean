@@ -14,7 +14,7 @@ import TauCeti.Algebra.Group.Action.CyclicShift
 import Mathlib.Data.ZMod.Units
 import TauCeti.Data.ZMod.Basic
 import Mathlib.Algebra.Order.Floor.BigOperators
-import TauCeti.Data.ZMod.FinEquiv
+import QPainleve.Data.ZMod.IntCast
 import TauCeti.RingTheory.HahnSeries.Addition
 import Mathlib.Tactic.LinearCombination
 
@@ -158,8 +158,7 @@ theorem prod_weight {G : Type*} [CommGroup G] (τ : G) (a ℓ n : ℤ)
     ∏ i : ZMod m, weight τ a ℓ n i = τ := by
   simp only [weight, Finset.prod_zpow_eq_zpow_sum, Finset.sum_add_distrib, Finset.sum_const,
     Finset.card_univ, ZMod.card, nsmul_eq_mul, ← Finset.mul_sum]
-  rw [ZMod.sum_val_eq_sum_range (fun i ↦ (a + i) / (m : ℤ)),
-    Int.sum_range_add_ediv a (NeZero.pos m), mul_comm n a, h, zpow_one]
+  rw [ZMod.sum_add_val_ediv, mul_comm n a, h, zpow_one]
 
 /-- The determinant of the inverse connection matrix, with the cyclic sign retained
 in all characteristics. -/
