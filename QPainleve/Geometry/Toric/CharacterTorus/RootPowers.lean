@@ -110,6 +110,26 @@ theorem AvoidsRootPowers.ne_zpow (h : AvoidsRootPowers b v t q) (x : (A).ker)
   intro he
   exact (h x hx n).ne_zero (sub_eq_zero.mpr (congrArg Units.val he))
 
+/-- Under root avoidance a relation of power period outside the radical
+has norm at least four. The norm is assumed positive semidefinite. -/
+theorem AvoidsRootPowers.four_le_relationNorm (hG : AvoidsRootPowers b v t q)
+    (hv : ∀ i, ¬ ∃ w, 2 • w = v i) (hQ : ∀ y, 0 ≤ relationNorm b v y)
+    (x : (A).ker) (hx : x ∉ (relationNorm b v).radical)
+    {n : ℤ} (hp : periodMap v t (ofAdd x) = q ^ n) : 4 ≤ relationNorm b v x := by
+  have hn : relationNorm b v x ≠ 0 := by
+    intro he
+    apply hx
+    rw [QuadraticMap.radical_eq_ker_polarBilin_of_isAddTorsionFree]
+    refine (LinearMap.BilinForm.apply_apply_same_eq_zero_iff (relationNorm b v).polarBilin
+      (fun y ↦ ?_) ⟨fun y z ↦ QuadraticMap.polar_comm (relationNorm b v) y z⟩).mp ?_
+    · rw [QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar_self, two_smul]
+      exact add_nonneg (hQ y) (hQ y)
+    · rw [QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar_self, he, smul_zero]
+  have hne : relationNorm b v x ≠ 2 := fun he ↦ hG.ne_zpow x he n hp
+  obtain ⟨k, hk⟩ := even_relationNorm b v hv x
+  have := hQ x
+  omega
+
 /-- On one ray the centers are in distinct `q`-orbits. -/
 theorem AvoidsRootPowers.div_ne_zpow (h : AvoidsRootPowers b v t q)
     {i j : ι} (hij : i ≠ j) (hv : v i = v j) (n : ℤ) :

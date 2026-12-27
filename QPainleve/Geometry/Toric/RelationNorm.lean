@@ -7,6 +7,7 @@ module
 
 public import QPainleve.Geometry.Toric.ChargeNorm
 public import QPainleve.Analysis.SpecialFunctions.Trigonometric.PolarAngle
+import TauCeti.LinearAlgebra.IntegralLattice.OrderedForm
 
 /-!
 # The oriented relation norm of a charge family
@@ -152,5 +153,23 @@ theorem relationNorm_eq_of_det_eq_one (c : Module.Basis (Fin 2) ℤ N) (hc : b.d
     split_ifs at * <;> grind
   · have hh := chargeAngle_lt_iff_of_pos_det b c hd h
     split_ifs at * <;> grind
+
+/-- In a rank-two charge family nonzero modulo two, every relation has even norm.
+Refining the polar order at a tie leaves the determinant pairing unchanged. -/
+theorem even_relationNorm (hv : ∀ i, ¬ ∃ w, 2 • w = v i)
+    (x : (Fintype.linearCombination ℤ v).ker) : Even (relationNorm b v x) := by
+  let f (i : ι) := toLex (chargeAngle b (v i), Fintype.equivFin ι i)
+  have hi : Function.Injective f :=
+    fun _ _ he ↦ (Fintype.equivFin ι).injective (congrArg (fun z ↦ (ofLex z).2) he)
+  let := LinearOrder.lift' f hi
+  have hp (i j : ι) (h : b.detDualEquiv (v i) (v j) ≠ 0) :
+      chargeAngle b (v i) < chargeAngle b (v j) ↔ i < j := by
+    change _ ↔ f i < f j
+    rw [Prod.Lex.lt_iff]
+    simp [f, mt (detDualEquiv_eq_zero_of_chargeAngle_eq b) h]
+  rw [relationNorm_apply, chargeNorm_eq_orderedForm b v (chargeAngle b ∘ v) hp]
+  exact LinearMap.BilinForm.even_orderedForm_self_of_mem_ker (-b.detDualEquiv.toLinearMap)
+    (fun z ↦ by simp [b.detDualEquiv_self]) b
+    (by simp [b.detDualEquiv_apply_basis_zero_one]) hv x.property
 
 end QPainleve.Toric
