@@ -1,0 +1,71 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import QPainleve.LinearAlgebra.End.Filtration
+public import QPainleve.RingTheory.Polynomial.ModuleBasis
+
+/-!
+# An affine chart basis from the first two pole bounds
+
+In the chart with parameter `X`, take the increasing filtration obtained by
+allowing more poles at the opposite end. The first step has a basis consisting
+of a distinguished family, its shifts and auxiliary vectors. The chart basis
+keeps the distinguished family and the auxiliary vectors.
+-/
+
+public noncomputable section
+
+open Polynomial Submodule Module
+
+namespace QPainleve.ToricQConnection
+
+variable {R M ι κ : Type*} [CommRing R] [AddCommGroup M] [Module R M]
+  [Module R[X] M] [IsScalarTower R R[X] M] {U : ℕ → Submodule R M}
+  {v : ι → M} {w : κ → M}
+
+local notation "T" => DistribSMul.toLinearMap R M (X : R[X])
+local notation "P" => span R (Set.range v)
+
+/-- A first-step basis breaks into a complement and the image of the initial
+step. Strictness of the first shift gives independence modulo the whole image. -/
+theorem firstStep_decomposition
+    (h₀ : U 0 = span R (Set.range w))
+    (h₁ : U 1 = span R (Set.range (Sum.elim v (T ∘ w))))
+    (hb : LinearIndependent R (Sum.elim v (T ∘ w)))
+    (ht : (U 1).comap T ≤ U 0) :
+    LinearIndependent R v ∧ U 1 = P ⊔ (U 0).map T ∧ Disjoint P (LinearMap.range T) := by
+  obtain ⟨hl, _, hd⟩ := linearIndependent_sum.mp hb
+  have he : U 1 = P ⊔ (U 0).map T := by
+    rw [h₁, Set.Sum.elim_range, span_union, h₀, Submodule.map_span, Set.range_comp]
+  refine ⟨hl, he, Module.End.disjoint_range_of_disjoint_map
+    (le_sup_left.trans he.ge) ht ?_⟩
+  rw [h₀, Submodule.map_span, ← Set.range_comp]
+  exact hd
+
+/-- A first-step basis of the form `(v, X w)`, with `w` spanning the initial
+step inside the span of `v`, yields a polynomial basis `v` of the chart. -/
+def chartBasis (hi : Function.Injective T) (hex : ⨆ n, U n = ⊤)
+    (h₀ : U 0 = span R (Set.range w)) (hv : U 0 ≤ P)
+    (h₁ : U 1 = span R (Set.range (Sum.elim v (T ∘ w))))
+    (hb : LinearIndependent R (Sum.elim v (T ∘ w)))
+    (ht : (U 1).comap T ≤ U 0)
+    (hs : ∀ n, U (n + 2) = U (n + 1) ⊔ (U (n + 1)).map T) :
+    Basis ι R[X] M :=
+  let h := firstStep_decomposition h₀ h₁ hb ht
+  let hu := Module.End.eq_sup_map_of_succ (hv.trans (le_sup_left.trans h.2.1.ge)) h.2.1 hs
+  (Basis.span h.1).ofPolynomialFiltration hi h.2.2 hex hv (fun n ↦ (hu n).le)
+
+@[simp] theorem chartBasis_apply (hi : Function.Injective T) (hex : ⨆ n, U n = ⊤)
+    (h₀ : U 0 = span R (Set.range w)) (hv : U 0 ≤ P)
+    (h₁ : U 1 = span R (Set.range (Sum.elim v (T ∘ w))))
+    (hb : LinearIndependent R (Sum.elim v (T ∘ w)))
+    (ht : (U 1).comap T ≤ U 0)
+    (hs : ∀ n, U (n + 2) = U (n + 1) ⊔ (U (n + 1)).map T) (i : ι) :
+    chartBasis hi hex h₀ hv h₁ hb ht hs i = v i := by
+  simp [chartBasis]
+
+end QPainleve.ToricQConnection
