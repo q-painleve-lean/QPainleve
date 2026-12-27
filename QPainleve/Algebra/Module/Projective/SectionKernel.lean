@@ -8,7 +8,9 @@ module
 public import TauCeti.LinearAlgebra.TensorProduct.KoszulDiff
 import TauCeti.LinearAlgebra.LinearMap.BaseChange
 import TauCeti.RingTheory.AdicCompletion.PolynomialApproximation
-public import Mathlib.RingTheory.Flat.Basic
+import TauCeti.Algebra.Module.Torsion.Finite
+import TauCeti.LinearAlgebra.End.Basic
+import TauCeti.RingTheory.Ideal.Quotient.Finite
 public import Mathlib.Algebra.Module.FinitePresentation
 
 /-!
@@ -66,15 +68,25 @@ theorem koszulDiff_injective_of_pow_smul_eq_zero [Module.Flat R Q]
     simp [g, f, TensorProduct.smul_tmul']
   rw [hd] at hu
   have he : t • u = g u := sub_eq_zero.mp hu
-  have hp (i : ℕ) : t ^ i • u = (g ^ i) u := by
-    induction i with
-    | zero => simp
-    | succ i ih => rw [pow_succ, mul_smul, he, ← map_smul, ih, pow_succ', mul_apply_eq_comp]
+  have hp := (Module.End.pow_apply_of_eq_smul he.symm k).symm
   apply hi
   rw [map_zero]
   change ((Algebra.lsmul R R A (t ^ k)).rTensor Q) u = 0
   rw [← TensorProduct.AlgebraTensorModule.smul_eq_lsmul_rTensor, hp, hg]
   rfl
+
+/-- A finite module annihilated by any power of a section parameter is already finite
+over the base. This does not require the parameter to be regular. -/
+theorem _root_.Module.finite_of_section [Module.Finite A Q]
+    (hs : Function.Surjective ((Ideal.Quotient.mk (Ideal.span {t})).comp (algebraMap R A)))
+    (ht : ∀ w : Q, t ^ k • w = 0) : Module.Finite R Q := by
+  let I : Ideal A := Ideal.span {t}
+  have : Module.Finite R (A ⧸ I) := Module.Finite.of_surjective
+    (Algebra.linearMap R (A ⧸ I)) hs
+  have : Module.Finite R (A ⧸ Ideal.span {t ^ k}) := by
+    rw [← Ideal.span_singleton_pow]
+    exact Ideal.moduleFinite_quotient_pow I k
+  exact Module.IsTorsionBy.finite_of_finite_quotient (f := t ^ k) ht
 
 /-- A finitely presented family supported on a section thickening stays finitely
 presented over the ambient algebra, even for a nonregular equation. -/

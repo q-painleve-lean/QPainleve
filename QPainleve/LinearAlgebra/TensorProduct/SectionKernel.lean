@@ -38,12 +38,19 @@ def kerBaseChangeEquivOfRestrictFlat (hf : Function.Surjective f) :
   exact (f.ker.baseChangeEquivOfInjective hi).trans
     (LinearEquiv.ofEq _ _ (ker_baseChange_of_surjective _ f hf).symm)
 
+/-- The comparison induces the pulled-back inclusion on all tensors. -/
+@[simp]
+theorem kerBaseChangeEquivOfRestrictFlat_apply (z : (A ⊗[R] S) ⊗[A] f.ker) :
+    ↑(kerBaseChangeEquivOfRestrictFlat f S hf z) = f.ker.subtype.baseChange (A ⊗[R] S) z := by
+  induction z using TensorProduct.inductionOn with
+  | tmul a x => simp [kerBaseChangeEquivOfRestrictFlat]
+  | add z w hz hw => simp [hz, hw]
+
 /-- On pure tensors the kernel comparison is the original inclusion on the second
 factor. -/
-@[simp]
 theorem kerBaseChangeEquivOfRestrictFlat_tmul (a : A ⊗[R] S) (x : f.ker) :
     ↑(kerBaseChangeEquivOfRestrictFlat f S hf (a ⊗ₜ[A] x)) = a ⊗ₜ[A] (x : M) := by
-  simp [kerBaseChangeEquivOfRestrictFlat]
+  rw [kerBaseChangeEquivOfRestrictFlat_apply, LinearMap.baseChange_tmul, Submodule.subtype_apply]
 
 /-- The inverse comparison removes the original inclusion on a kernel tensor. -/
 @[simp]
@@ -70,11 +77,18 @@ def baseChangeQuotientKerEquiv :
     (N.mkQ.kerBaseChangeEquivOfRestrictFlat S N.mkQ_surjective)
 
 @[simp]
+theorem baseChangeQuotientKerEquiv_apply (z : (A ⊗[R] S) ⊗[A] N) :
+    ↑(N.baseChangeQuotientKerEquiv S z) = N.subtype.baseChange (A ⊗[R] S) z := by
+  induction z using TensorProduct.inductionOn with
+  | tmul a x =>
+    rw [baseChangeQuotientKerEquiv, LinearEquiv.trans_apply, LinearEquiv.baseChange_tmul,
+      LinearMap.kerBaseChangeEquivOfRestrictFlat_tmul, LinearMap.baseChange_tmul]
+    rfl
+  | add z w hz hw => simp [hz, hw]
+
 theorem baseChangeQuotientKerEquiv_tmul (a : A ⊗[R] S) (x : N) :
     ↑(baseChangeQuotientKerEquiv N S (a ⊗ₜ[A] x)) = a ⊗ₜ[A] (x : M) := by
-  rw [baseChangeQuotientKerEquiv, LinearEquiv.trans_apply, LinearEquiv.baseChange_tmul,
-    LinearMap.kerBaseChangeEquivOfRestrictFlat_tmul]
-  rfl
+  rw [baseChangeQuotientKerEquiv_apply, LinearMap.baseChange_tmul, Submodule.subtype_apply]
 
 /-- The inverse quotient-kernel comparison on the tensor of a submodule element. -/
 @[simp]
@@ -104,20 +118,19 @@ change when all successive quotients are flat over the ground ring. -/
 theorem baseChange_inclusion_injective_of_flag (L : ℕ → Submodule A M) (d : ℕ)
     (hle : ∀ i < d, L (i + 1) ≤ L i)
     (hf : ∀ i < d, Module.Flat R (L i ⧸ (L (i + 1)).comap (L i).subtype))
-    (h : L d ≤ L 0) : Function.Injective ((inclusion h).baseChange (A ⊗[R] S)) := by
+    : ∃ h : L d ≤ L 0, Function.Injective ((inclusion h).baseChange (A ⊗[R] S)) := by
   induction d with
   | zero =>
-    rw [show inclusion h = LinearMap.id from rfl, LinearMap.baseChange_id]
+    refine ⟨le_rfl, ?_⟩
+    rw [show inclusion (le_refl (L 0)) = LinearMap.id from rfl, LinearMap.baseChange_id]
     exact Function.injective_id
   | succ d ih =>
     have hd := Nat.lt_succ_self d
     have hl := hle d hd
-    have ha : L d ≤ L 0 := by
-      exact Nat.decreasingInduction (m := 0) (n := d) (motive := fun i _ ↦ L d ≤ L i)
-        (fun i hi h' ↦ h'.trans (hle i (hi.trans hd))) le_rfl (Nat.zero_le _)
+    obtain ⟨ha, hi⟩ := ih (fun i hi ↦ hle i (hi.trans hd)) (fun i hi ↦ hf i (hi.trans hd))
+    refine ⟨hl.trans ha, ?_⟩
     let := hf d hd
     rw [← inclusion_comp_inclusion hl ha, LinearMap.baseChange_comp, LinearMap.coe_comp]
-    exact (ih (fun i hi ↦ hle i (hi.trans hd)) (fun i hi ↦ hf i (hi.trans hd)) ha).comp
-      (baseChange_inclusion_injective_of_flat S hl)
+    exact hi.comp (baseChange_inclusion_injective_of_flat S hl)
 
 end Submodule

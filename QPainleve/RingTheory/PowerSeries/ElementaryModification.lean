@@ -7,6 +7,7 @@ module
 
 public import QPainleve.Algebra.Module.Submodule.Modification.Section
 public import Mathlib.RingTheory.PowerSeries.Basic
+import TauCeti.RingTheory.PowerSeries.Ideal
 
 /-!
 # Lattice modifications on a formal disc
@@ -31,16 +32,16 @@ the base scalars, including over a nonreduced base. -/
 theorem section_parameter (R : Type*) [CommRing R] :
     IsLeftRegular (X : R⟦X⟧) ∧ Function.Surjective
       ((Ideal.Quotient.mk (Ideal.span {(X : R⟦X⟧)})).comp (algebraMap R R⟦X⟧)) := by
-  refine ⟨X_mul_injective, fun p ↦ ?_⟩
-  obtain ⟨p, rfl⟩ := Ideal.Quotient.mk_surjective p
-  refine ⟨constantCoeff p, Eq.symm (Ideal.Quotient.eq.mpr (Ideal.mem_span_singleton.mpr ?_))⟩
-  exact ⟨_, sub_eq_iff_eq_add.mpr (eq_X_mul_shift_add_const p)⟩
+  refine ⟨X_mul_injective, ?_⟩
+  intro y
+  obtain ⟨x, rfl⟩ := (quotientSpanXAlgEquiv R R).symm.surjective y
+  exact ⟨x, (quotientSpanXAlgEquiv_symm_apply (A := R) x).symm⟩
 
 /-- Lattice changes supported on any thickening of the origin with finite
 projective quotient give finite projective modifications on the disc. -/
 theorem finite_projective_of_le {N L : Submodule R⟦X⟧ M} (h : N ≤ L) {k : ℕ}
     [Module.Finite R⟦X⟧ L] [Module.Projective R⟦X⟧ L]
-    [Module.Finite R (L ⧸ N.comap L.subtype)] [Module.Projective R (L ⧸ N.comap L.subtype)]
+    [Module.Projective R (L ⧸ N.comap L.subtype)]
     (ht : (X : R⟦X⟧) ^ k • L ≤ N) :
     Module.Finite R⟦X⟧ N ∧ Module.Projective R⟦X⟧ N ∧
       IsModificationAlong (Ideal.span {(X : R⟦X⟧)}) L N := by
@@ -50,34 +51,5 @@ theorem finite_projective_of_le {N L : Submodule R⟦X⟧ M} (h : N ≤ L) {k : 
   obtain ⟨hf, hp⟩ := finite_projective_of_le_section h hr hs hb
   exact ⟨hf, hp, isModificationAlong_span_singleton_iff.mpr
     ⟨k, hb, fun x hx ↦ L.smul_mem _ (h hx)⟩⟩
-
-/-- Descending elementary modifications give a finite projective modification
-bounded below by the indicated parameter power. -/
-theorem finite_projective_of_section_flag (L : ℕ → Submodule R⟦X⟧ M) (d : ℕ)
-    [Module.Finite R⟦X⟧ (L 0)] [Module.Projective R⟦X⟧ (L 0)]
-    (hle : ∀ i < d, L (i + 1) ≤ L i)
-    (ht : ∀ i < d, ∀ x ∈ L i, (X : R⟦X⟧) • x ∈ L (i + 1))
-    (hf : ∀ i < d, Module.Finite R (L i ⧸ (L (i + 1)).comap (L i).subtype))
-    (hp : ∀ i < d, Module.Projective R (L i ⧸ (L (i + 1)).comap (L i).subtype)) :
-    Module.Finite R⟦X⟧ (L d) ∧ Module.Projective R⟦X⟧ (L d) ∧
-      IsModificationAlong (Ideal.span {(X : R⟦X⟧)}) (L 0) (L d) ∧
-      L d ≤ L 0 ∧ (X : R⟦X⟧) ^ d • L 0 ≤ L d :=
-  Submodule.finite_projective_of_section_flag L d (section_parameter R).1
-    (section_parameter R).2 hle ht hf hp
-
-/-- Ascending elementary modifications tested on the complementary quotients
-preserve finite projectivity and stay within the predicted parameter powers. -/
-theorem finite_projective_of_section_enlargement_flag (L : ℕ → Submodule R⟦X⟧ M) (d : ℕ)
-    [Module.Finite R⟦X⟧ (L 0)] [Module.Projective R⟦X⟧ (L 0)]
-    (hle : ∀ i < d, L i ≤ L (i + 1))
-    (ht : ∀ i < d, (X : R⟦X⟧) • L (i + 1) ≤ L i)
-    (hreg : Set.InjOn (fun x : M ↦ (X : R⟦X⟧) • x) (L d))
-    (hf : ∀ i < d, Module.Finite R (L i ⧸ ((X : R⟦X⟧) • L (i + 1)).comap (L i).subtype))
-    (hp : ∀ i < d, Module.Projective R (L i ⧸ ((X : R⟦X⟧) • L (i + 1)).comap (L i).subtype)) :
-    Module.Finite R⟦X⟧ (L d) ∧ Module.Projective R⟦X⟧ (L d) ∧
-      IsModificationAlong (Ideal.span {(X : R⟦X⟧)}) (L 0) (L d) ∧
-      L 0 ≤ L d ∧ (X : R⟦X⟧) ^ d • L d ≤ L 0 :=
-  Submodule.finite_projective_of_section_enlargement_flag L d (section_parameter R).1
-    (section_parameter R).2 hle ht hreg hf hp
 
 end PowerSeries
