@@ -33,13 +33,10 @@ theorem Submodule.mkQ_lTensor_eq_zero_iff {R M S : Type*} [CommRing R]
     (hi : Function.Injective (P.subtype.lTensor S)) (y : S ⊗[R] P) :
     (Q.comap P.subtype).mkQ.lTensor S y = 0 ↔
       P.subtype.lTensor S y ∈ LinearMap.range (Q.subtype.lTensor S) := by
-  let e := comapSubtypeEquivOfLe h
-  have he : P.subtype ∘ₗ (Q.comap P.subtype).subtype = Q.subtype ∘ₗ e.toLinearMap := rfl
   have hr : LinearMap.range (P.subtype.lTensor S ∘ₗ (Q.comap P.subtype).subtype.lTensor S) =
       LinearMap.range (Q.subtype.lTensor S) := by
-    rw [← LinearMap.lTensor_comp, he, LinearMap.lTensor_comp,
-      LinearMap.range_comp_of_range_eq_top _ (LinearMap.range_eq_top.mpr
-        (LinearMap.lTensor_surjective S e.surjective))]
+    rw [← LinearMap.lTensor_comp, LinearMap.lTensor_range, LinearMap.range_comp,
+      range_subtype, map_comap_subtype, inf_eq_right.mpr h]
   rw [← LinearMap.mem_ker, lTensor_mkQ, ← hr, LinearMap.range_comp, ← mem_comap,
     comap_map_eq_of_injective hi]
 
