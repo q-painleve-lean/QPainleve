@@ -7,13 +7,15 @@ module
 
 public import TauCeti.Geometry.Toric.Algebraic.BaseChange.RayIdeal
 public import QPainleve.Geometry.Toric.BaseChange.Point.Basic
-public import TauCeti.Algebra.MonoidAlgebra.Face
+public import TauCeti.Algebra.MonoidAlgebra.CharacterTwist
 public import TauCeti.Geometry.Toric.Algebraic.BaseChange.AffineChart
 public import TauCeti.Geometry.Toric.Algebraic.DualSemigroup.Regular
 public import Mathlib.RingTheory.Ideal.Height
 public import TauCeti.RingTheory.Smooth.Regular
 
+import all TauCeti.Geometry.Toric.Algebraic.BaseChange.RayIdeal
 import Mathlib.Algebra.MvPolynomial.Equiv
+import QPainleve.Algebra.MonoidAlgebra.Face
 import QPainleve.Geometry.Toric.Cone.Regularity
 
 /-!
@@ -34,6 +36,15 @@ variable {N V : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   (hi : IsIntegralLattice i) (hσ : IsToricCone i σ) (ρ : ToricRay σ)
 
 variable (R : Type*) [CommSemiring R]
+
+/-- A character twist rescales monomials by units, hence preserves the ideal
+cutting out a toric ray on any affine chart. -/
+@[simp]
+theorem rayChartIdeal_map_charTwist
+    (χ : Multiplicative (dualSemigroup hi σ) →* Rˣ) (ρ : ToricRay σ) :
+    (rayChartIdeal hi hσ R ρ).map (AddMonoidAlgebra.charTwist χ : affineChartRing R hi σ →+* _) =
+      rayChartIdeal hi hσ R ρ := by
+  rw [rayChartIdeal, AddSubmonoid.faceIdeal_def, AddMonoidAlgebra.map_span_of'_charTwist]
 
 section RegularCoordinates
 

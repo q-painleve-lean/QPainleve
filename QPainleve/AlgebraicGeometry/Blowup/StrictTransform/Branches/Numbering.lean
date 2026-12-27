@@ -9,7 +9,7 @@ public import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Branches.Subdiv
 public import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
 
 import Mathlib.SetTheory.Cardinal.NatCard
-import QPainleve.Data.ZMod.CyclicOrder
+import QPainleve.Data.ZMod.Cyclic.Order
 
 /-!
 # Descending cycle numberings through a nodal blowdown

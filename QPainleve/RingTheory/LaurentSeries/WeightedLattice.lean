@@ -7,16 +7,20 @@ module
 
 public import TauCeti.RingTheory.LaurentSeries.WeightedLattice
 public import Mathlib.Data.Matrix.Mul
+public import QPainleve.LinearAlgebra.Quotient.Pi
+import all TauCeti.RingTheory.LaurentSeries.WeightedLattice
+import TauCeti.LinearAlgebra.Dimension.Pi
 
 /-!
-# Diagonal operators on weighted lattices
+# Operators and quotients of weighted lattices
 
-The inverse coefficient multipliers need only be units in the allowed degrees.
+Diagonal operators only require units in the allowed degrees. Reducing a weighted
+lattice modulo another one gives a product of scalar jet spaces.
 -/
 
 public section
 
-open scoped LaurentSeries
+open scoped LaurentSeries Matrix
 open HahnSeries
 
 namespace TauCeti.LaurentSeries
@@ -79,5 +83,73 @@ theorem mul_mem_weightedLattice {S ι κ μ : Type*} [Semiring S] [Fintype κ]
   apply lattice_antitone _ (mul_mem_lattice (hx (i, t)) (hy (t, j)))
   rw [show c + d - (u i - w j) = (c - (u i - v t)) + (d - (v t - w j)) by abel]
   exact Int.ceil_add_le ..
+
+/-- The order bound on a single row adds to the common order bound on a vector.
+Other rows may have unrelated bounds. -/
+theorem mulVec_mem_lattice {R ι κ : Type*} [Semiring R] [Fintype κ]
+    {A : Matrix ι κ R⸨X⸩} {v : κ → R⸨X⸩} {i : ι} {a b : ℤ}
+    (hA : ∀ j, A i j ∈ lattice R R a) (hv : ∀ j, v j ∈ lattice R R b) :
+    (A *ᵥ v) i ∈ lattice R R (a + b) := by
+  rw [Matrix.mulVec_apply, dotProduct]
+  exact Submodule.sum_mem _ fun j _ ↦ mul_mem_lattice (hA j) (hv j)
+
+section Quotient
+
+variable {Γ ι : Type*} [Ring Γ] [LinearOrder Γ] [FloorRing Γ]
+    (R V : Type*) [Ring R] [AddCommGroup V] [Module R V] (w : ι → Γ) (c d : Γ)
+
+/-- The subquotient of two weighted lattices. It vanishes when `d ≤ c`. -/
+abbrev weightedLatticeQuotient :=
+  (weightedLattice R V w c).Subquotient (weightedLattice R V w d)
+
+/-- Each coordinate contributes its own interval of Laurent coefficients,
+even for an infinite family of weights. -/
+noncomputable def weightedLatticeQuotientEquiv :
+    weightedLatticeQuotient R V w c d ≃ₗ[R]
+      ∀ i, latticeQuotient R V ⌈c - w i⌉ ⌈d - w i⌉ :=
+  Submodule.Subquotient.piEquiv (fun i ↦ lattice R V ⌈c - w i⌉) (fun i ↦ lattice R V ⌈d - w i⌉)
+
+/-- On representatives the equivalence takes the indicated component. -/
+@[simp↓] theorem weightedLatticeQuotientEquiv_mk
+    (x : weightedLattice R V w c) (i : ι) :
+    weightedLatticeQuotientEquiv R V w c d (Submodule.Quotient.mk x) i =
+      Submodule.Quotient.mk
+        (⟨x.val i, (mem_weightedLattice_iff_forall_mem_lattice ..).mp x.property i⟩ :
+          lattice R V ⌈c - w i⌉) :=
+  Submodule.Subquotient.piEquiv_mk
+    (fun i ↦ lattice R V ⌈c - w i⌉) (fun i ↦ lattice R V ⌈d - w i⌉) x i
+
+/-- Assemble a family of component jets using any representatives of its entries. -/
+@[simp] theorem weightedLatticeQuotientEquiv_symm_apply
+    (x : ∀ i, lattice R V ⌈c - w i⌉) :
+    (weightedLatticeQuotientEquiv R V w c d).symm (fun i ↦ Submodule.Quotient.mk (x i)) =
+      Submodule.Quotient.mk
+        (⟨fun i ↦ (x i).val, (mem_weightedLattice_iff_forall_mem_lattice ..).mpr
+          fun i ↦ (x i).property⟩ : weightedLattice R V w c) :=
+  Submodule.Subquotient.piEquiv_symm_apply
+    (fun i ↦ lattice R V ⌈c - w i⌉) (fun i ↦ lattice R V ⌈d - w i⌉) x
+
+instance [Finite ι] [Module.Free R V] :
+    Module.Free R (weightedLatticeQuotient R V w c d) := by
+  let := Fintype.ofFinite ι
+  exact .of_equiv (weightedLatticeQuotientEquiv R V w c d).symm
+
+instance [Finite ι] [Module.Finite R V] :
+    Module.Finite R (weightedLatticeQuotient R V w c d) := by
+  let := Fintype.ofFinite ι
+  exact .equiv (weightedLatticeQuotientEquiv R V w c d).symm
+
+/-- Each shifted interval contributes its length times the rank of the
+coefficient module. The upper and lower cutoffs may occur in either order. -/
+theorem finrank_weightedLatticeQuotient [Fintype ι] [StrongRankCondition R] [Module.Free R V] :
+    Module.finrank R (weightedLatticeQuotient R V w c d) =
+      (∑ i, (⌈d - w i⌉ - ⌈c - w i⌉).toNat) * Module.finrank R V := by
+  let f := LinearEquiv.piCongrRight fun i : ι ↦ latticeQuotientEquiv R V ⌈c - w i⌉ ⌈d - w i⌉
+  let g := LinearEquiv.piCurry R fun (i : ι) (_ : Finset.Ico ⌈c - w i⌉ ⌈d - w i⌉) ↦ V
+  rw [(weightedLatticeQuotientEquiv R V w c d).finrank_eq, f.finrank_eq, ← g.finrank_eq,
+    Module.finrank_fun_eq_nat_card_mul, Nat.card_eq_fintype_card, Fintype.card_sigma]
+  simp only [Fintype.card_coe, Int.card_Ico]
+
+end Quotient
 
 end TauCeti.LaurentSeries

@@ -17,6 +17,7 @@ import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Pullback
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.TensorProduct
 import TauCeti.AlgebraicGeometry.IdealSheaf.Comap
 import TauCeti.AlgebraicGeometry.IdealSheaf.SubschemeMap
+import TauCeti.AlgebraicGeometry.IdealSheaf.IsoLocus
 
 /-!
 # Pullback of Cartier divisors along isomorphisms near the support
@@ -54,6 +55,22 @@ theorem isRelativeEffectiveCartier_comap_iff_of_support_subset_isoLocus
   rw [isRelativeEffectiveCartier_iff, isRelativeEffectiveCartier_iff,
     isEffectiveCartier_comap_iff_of_support_subset_isoLocus g h,
     (I.isPullback_comap_subschemeι g).w_assoc, MorphismProperty.cancel_left_of_respectsIso @Flat]
+
+/-- An effective Cartier divisor away from the inverse image of the centre
+has class pulled back from its scheme-theoretic image. -/
+theorem IsEffectiveCartier.inv_mk_toInvertibleSheaf_mem_range_pullback_of_disjoint_centre
+    {X Y : Scheme.{u}} {I : X.IdealSheafData} (hI : I.IsEffectiveCartier) (f : X ⟶ Y)
+    [UniversallyClosed f] (hd : Disjoint (I.support : Set X) (f ⁻¹' f.centre)) :
+    (LineBundleClass.mk hI.toInvertibleSheaf)⁻¹ ∈ Set.range (LineBundleClass.pullback f) := by
+  have he := I.comap_map_of_disjoint_centre f hd
+  have hs : ((I.map f).support : Set Y) ⊆ f.isoLocus := by
+    rw [← f.compl_centre, Set.subset_compl_iff_disjoint_right]
+    exact I.disjoint_support_map_centre f hd
+  have hj : ((I.map f).comap f).IsEffectiveCartier := by rwa [he]
+  have hc := (isEffectiveCartier_comap_iff_of_support_subset_isoLocus f hs).mp hj
+  refine ⟨(LineBundleClass.mk hc.toInvertibleSheaf)⁻¹, ?_⟩
+  rw [LineBundleClass.pullback_inv, hc.pullback_mk_toInvertibleSheaf hj,
+    LineBundleClass.mk_toInvertibleSheaf_congr _ hI he]
 
 /-- The ideal class of an effective Cartier divisor pulls back to the trivial class
 along a morphism whose image avoids its support. -/
