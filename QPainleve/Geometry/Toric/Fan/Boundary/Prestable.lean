@@ -91,13 +91,10 @@ theorem geometricallyConnected_boundary (hΦ : Φ.IsRegular) (hc : Φ.IsComplete
   have := Φ.lattice.free
   have := Φ.lattice.finite
   let b : Module.Basis (Fin 2) ℤ N := hdim ▸ Module.finBasis ℤ N
-  have : Nontrivial N := Module.nontrivial_of_finrank_eq_succ (n := 1) hdim
-  have : Nonempty Φ.Ray := Φ.nonempty_ray_of_isComplete hc
-  have : NeZero (Nat.card Φ.Ray) := ⟨Nat.card_pos.ne'⟩
-  obtain ⟨u, ⟨-, hu⟩, -⟩ := Φ.existsUnique_cyclicRayNumbering b hΦ hc (Nonempty.some ‹_›)
+  obtain ⟨n, hn, u, hu⟩ := exists_cyclicRayNumbering b hΦ hc
   refine ⟨fun K _ p Y g s sq ↦ connectedSpace_iff_univ.mpr ?_⟩
   have : Surjective g := MorphismProperty.of_isPullback sq.flip inferInstance
-  let A (j : ZMod (Nat.card Φ.Ray)) := g ⁻¹' Set.range ((u j).rayDivisorToBoundary k)
+  let A (j : ZMod n) := g ⁻¹' Set.range ((u j).rayDivisorToBoundary k)
   have hcover : (⋃ j, A j) = Set.univ := by
     simp only [A, ← Set.preimage_iUnion]
     rw [u.surjective.iUnion_comp (fun ρ ↦ Set.range (ρ.rayDivisorToBoundary k)),
@@ -105,7 +102,7 @@ theorem geometricallyConnected_boundary (hΦ : Φ.IsRegular) (hc : Φ.IsComplete
   rw [← hcover]
   refine IsConnected.iUnion_of_reflTransGen
     (fun j ↦ isConnected_preimage_range_rayDivisorToBoundary k hdim b (u j) p sq) ?_
-  have hA (j : ZMod (Nat.card Φ.Ray)) : (A j ∩ A (j + 1)).Nonempty := by
+  have hA (j : ZMod n) : (A j ∩ A (j + 1)).Nonempty := by
     obtain ⟨hdet, σ, h₀, h₁⟩ := hu j
     have hne : u j ≠ u (j + 1) := by
       intro he
@@ -117,7 +114,7 @@ theorem geometricallyConnected_boundary (hΦ : Φ.IsRegular) (hc : Φ.IsComplete
   -- Moving forward along the cycle connects any pair of ray components.
   intro j k
   obtain ⟨m, hm⟩ := ZMod.natCast_zmod_surjective (k - j)
-  have hk : k = j + (m : ZMod (Nat.card Φ.Ray)) := by rw [hm, add_sub_cancel]
+  have hk : k = j + (m : ZMod n) := by rw [hm, add_sub_cancel]
   rw [hk]
   clear hm hk
   induction m with

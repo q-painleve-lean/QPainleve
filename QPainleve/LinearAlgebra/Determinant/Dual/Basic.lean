@@ -9,6 +9,7 @@ public import Mathlib.LinearAlgebra.Determinant
 public import TauCeti.Algebra.Module.Primitive.Basic
 import Mathlib.Tactic.FinCases
 import TauCeti.LinearAlgebra.BilinearMap.Multilinear
+import TauCeti.LinearAlgebra.Determinant.Cons
 import TauCeti.LinearAlgebra.PerfectPairing.Basis
 
 /-!
@@ -98,6 +99,20 @@ theorem detDualEquiv_swap (b : Basis (Fin 2) R N) (v w : N) :
     fin_cases j <;> rfl
   simpa only [h, detDualEquiv_apply] using
     b.det.map_swap ![w, v] (by decide : (0 : Fin 2) ≠ 1)
+
+/-- If the determinant pairing with `v` takes the value one, its kernel
+consists precisely of multiples of `v`, even over rings with zero divisors. -/
+theorem detDualEquiv_apply_eq_zero_iff (b : Basis (Fin 2) R N) {v u : N}
+    (h : b.detDualEquiv v u = 1) (g : N) :
+    b.detDualEquiv v g = 0 ↔ ∃ k : R, k • v = g := by
+  constructor
+  · intro hg
+    have he := b.det_vecCons_fin_two_smul_eq_sub v u g
+    simp only [← detDualEquiv_apply, b.detDualEquiv_swap g v, h, hg, neg_zero,
+      one_smul, zero_smul, sub_zero] at he
+    exact ⟨_, he.symm⟩
+  · rintro ⟨k, rfl⟩
+    rw [map_smul, detDualEquiv_self, smul_zero]
 
 /-- Swapping the two basis vectors negates the determinant functional. -/
 @[simp]

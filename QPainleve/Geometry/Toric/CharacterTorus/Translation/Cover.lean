@@ -10,10 +10,9 @@ public import Mathlib.RingTheory.Finiteness.ModuleFinitePresentation
 public import Mathlib.RingTheory.RingHom.FaithfullyFlat
 import TauCeti.Algebra.AlgebraicGroup.DiagonalizableGroup.Fiber
 import Mathlib.Algebra.Algebra.Shrink
-import Mathlib.RingTheory.Finiteness.Small
 
 /-!
-# Finite free covers for translating toric centers
+# Free covers for translating toric centers
 
 A character of a subgroup extends after pulling back the ambient group algebra
 along evaluation at the character. The coset basis survives this base change
@@ -56,6 +55,27 @@ theorem exists_center_translation_with_basis
     (hz (ofAdd (v.rangeRestrict a.toAdd))).trans (congrArg _ (hχ a.toAdd))
   rw [he, ← map_mul, mul_div_cancel]
 
+/-- When the quotient lattice is small, a translating cover with its full coset
+basis exists in the same universe as the coefficient ring. -/
+theorem exists_center_translation_of_small [Small.{u} (N ⧸ v.range)]
+    (h : ∀ a ∈ v.ker, c₁ (ofAdd a) = c₂ (ofAdd a)) :
+    ∃ (S : Type u) (_ : CommRing S) (_ : Algebra R S),
+      Nonempty (Module.Basis (N ⧸ v.range) R S) ∧
+      ∃ z : Multiplicative N →* Sˣ,
+        (Units.map (algebraMap R S).toMonoidHom).comp c₁ * z.comp v.toMultiplicative =
+        (Units.map (algebraMap R S).toMonoidHom).comp c₂ := by
+  obtain ⟨S, _, _, ⟨b⟩, hz⟩ := exists_center_translation_with_basis v c₁ c₂ h
+  have : Small.{u} S := small_map b.repr.toEquiv
+  let e : S ≃ₐ[R] Shrink.{u} S := (Shrink.algEquiv R S).symm
+  let b' := b.map e.toLinearEquiv
+  obtain ⟨z, hz⟩ := hz
+  refine ⟨Shrink.{u} S, inferInstance, inferInstance, ⟨b'⟩,
+    (Units.map e.toAlgHom.toMonoidHom).comp z, ?_⟩
+  apply MonoidHom.ext
+  intro x
+  apply Units.ext
+  simpa using congrArg e (congrArg Units.val (DFunLike.congr_fun hz x))
+
 /-- For a finite-index charge image the translating cover is finite free and fppf.
 Its basis gives the degree even over rings of positive characteristic. -/
 theorem exists_fppf_center_translation_iff [Finite (N ⧸ v.range)] :
@@ -72,21 +92,11 @@ theorem exists_fppf_center_translation_iff [Finite (N ⧸ v.range)] :
     exact Units.map_injective (RingHom.faithfullyFlat_algebraMap_iff.mpr
       (inferInstance : Module.FaithfullyFlat R S)).injective
   · intro h
-    obtain ⟨S, _, _, ⟨b⟩, hz⟩ := exists_center_translation_with_basis v c₁ c₂ h
+    obtain ⟨S, _, _, ⟨b⟩, hz⟩ := exists_center_translation_of_small v c₁ c₂ h
     have := Module.Finite.of_basis b
-    have : Small.{u} S := Module.Finite.small R S
-    let e : S ≃ₐ[R] Shrink.{u} S := (Shrink.algEquiv R S).symm
-    let b' := b.map e.toLinearEquiv
-    have := Module.Finite.of_basis b'
-    have := Module.Free.of_basis b'
-    have := Module.finitePresentation_of_projective R (Shrink.{u} S)
-    obtain ⟨z, hz⟩ := hz
-    refine ⟨Shrink.{u} S, inferInstance, inferInstance, inferInstance, inferInstance,
-      Module.FaithfullyFlat.of_linearEquiv _ _ b'.repr, inferInstance, ⟨b'⟩,
-      (Units.map e.toAlgHom.toMonoidHom).comp z, ?_⟩
-    apply MonoidHom.ext
-    intro x
-    apply Units.ext
-    simpa using congrArg e (congrArg Units.val (DFunLike.congr_fun hz x))
+    have := Module.Free.of_basis b
+    have := Module.finitePresentation_of_projective R S
+    exact ⟨S, inferInstance, inferInstance, inferInstance, inferInstance,
+      Module.FaithfullyFlat.of_linearEquiv _ _ b.repr, inferInstance, ⟨b⟩, hz⟩
 
 end QPainleve.CharacterTorus

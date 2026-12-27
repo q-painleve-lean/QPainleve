@@ -8,19 +8,23 @@ module
 public import Mathlib.Algebra.Module.Torsion.Basic
 public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
 public import Mathlib.LinearAlgebra.PerfectPairing.Basic
+public import TauCeti.Algebra.Module.Submodule.Saturation
 
+import Mathlib.RingTheory.Localization.BaseChange
+import Mathlib.RingTheory.Localization.FractionRing
+import TauCeti.Algebra.Module.LocalizedModule.Kernel
+import TauCeti.LinearAlgebra.BilinearForm.BaseChange
+import TauCeti.LinearAlgebra.BilinearForm.Orthogonal
 import Mathlib.GroupTheory.FiniteAbelian.Basic
 import Mathlib.LinearAlgebra.FreeModule.Finite.Quotient
-import QPainleve.LinearAlgebra.BilinearForm.Quotient.Pairing
 import QPainleve.LinearAlgebra.Dual.Cokernel
 import TauCeti.LinearAlgebra.Dual.Basis
 
 /-!
-# Duals of quotients of perfectly paired modules
+# Orthogonal complements and saturation
 
-The right orthogonal complement of an arbitrary submodule is identified with
-the dual of the quotient. The comparison uses
-`Submodule.orthogonalBilinEquivDualQuotient`.
+Over a domain, the double orthogonal recovers the saturation of a submodule
+under the separation and finiteness hypotheses below.
 
 Over the integers, restriction of functionals has finite-index image, so
 the submodule and its orthogonal complement have complementary ranks.
@@ -34,58 +38,6 @@ open Module
 
 variable {R L : Type*} [CommRing R] [AddCommGroup L] [Module R L]
   (B : LinearMap.BilinForm R L) [LinearMap.IsPerfPair B] (S : Submodule R L)
-
-/-- Over a principal ideal domain, the left orthogonal of the right orthogonal consists
-of the vectors whose classes in the quotient are torsion. -/
-theorem mem_flip_orthogonal_orthogonal_iff_quotient_mem_torsion
-    [IsDomain R] [IsPrincipalIdealRing R] [Module.Finite R L] {x : L} :
-    x ∈ B.flip.orthogonal (B.orthogonal S) ↔
-      Submodule.Quotient.mk x ∈ Submodule.torsion R (L ⧸ S) := by
-  classical
-  let e := S.orthogonalBilinEquivDualQuotient B (IsPerfPair.separatingRight inferInstance)
-    (by rw [LinearMap.range_eq_top.mpr (IsPerfPair.bijective_right B).surjective]; exact le_top)
-  let T := Submodule.torsion R (L ⧸ S)
-  rw [mem_orthogonal_iff]
-  constructor
-  · intro hx
-    by_contra h
-    have hq : T.mkQ (Submodule.Quotient.mk x) ≠ 0 :=
-      fun he ↦ h ((Submodule.Quotient.mk_eq_zero T).mp he)
-    obtain ⟨f, hf⟩ := Module.Projective.exists_dual_ne_zero R hq
-    obtain ⟨y, hy⟩ := e.surjective (f.comp T.mkQ)
-    apply hf
-    rw [← LinearMap.comp_apply, ← hy]
-    unfold e
-    rw [Submodule.orthogonalBilinEquivDualQuotient_apply_mk]
-    exact hx y y.property
-  · intro hx y hy
-    obtain ⟨a, ha⟩ := (Submodule.mem_torsion_iff _).mp hx
-    let f := e ⟨y, hy⟩
-    have hz := congrArg f ha
-    simp only [f, e, Submonoid.smul_def, map_smul, map_zero,
-      Submodule.orthogonalBilinEquivDualQuotient_apply_mk, smul_eq_mul] at hz
-    exact (mul_eq_zero.mp hz).resolve_left (nonZeroDivisors.coe_ne_zero a)
-
-/-- Over a linearly ordered PID, a class belongs to the double orthogonal of a
-family precisely when a positive multiple is a linear combination of the family. -/
-theorem mem_flip_orthogonal_orthogonal_range_iff {Q : Type*}
-    [LinearOrder R] [IsStrictOrderedRing R] [IsPrincipalIdealRing R] [Module.Finite R L]
-    [AddCommGroup Q] [Module R Q] (f : Q →ₗ[R] L) {y : L} :
-    y ∈ B.flip.orthogonal (B.orthogonal f.range) ↔
-      ∃ (m : R) (x : Q), 0 < m ∧ f x = m • y := by
-  rw [mem_flip_orthogonal_orthogonal_iff_quotient_mem_torsion, Submodule.mem_torsion_iff]
-  constructor
-  · rintro ⟨m, hm⟩
-    have hm' : m.val • y ∈ f.range := by
-      apply (Submodule.Quotient.mk_eq_zero _).mp
-      exact hm
-    obtain ⟨x, hx⟩ := hm'
-    rcases lt_or_gt_of_ne (nonZeroDivisors.coe_ne_zero m) with h | h
-    · exact ⟨-m.val, -x, neg_pos.mpr h, by rw [map_neg, hx, neg_smul]⟩
-    exact ⟨m.val, x, h, hx⟩
-  · rintro ⟨m, x, hm, hx⟩
-    exact ⟨⟨m, mem_nonZeroDivisors_of_ne_zero hm.ne'⟩,
-      (Submodule.Quotient.mk_eq_zero _).mpr ⟨x, hx⟩⟩
 
 variable {M : Type*} [AddCommGroup M] [Module.Finite ℤ M]
 
@@ -112,5 +64,96 @@ theorem finrank_add_finrank_orthogonal_int (A : LinearMap.BilinForm ℤ M)
   have hrank := P.subtype.dualMap.range.finiteQuotient_iff.mp hfinite
   have h := f.finrank_range_add_finrank_ker
   rwa [hker, hrange, hrank, TauCeti.Module.dual_finrank_eq] at h
+
+open scoped TensorProduct
+
+omit [B.IsPerfPair] in
+/-- Over a domain, the flipped double orthogonal of a submodule is its saturation.
+Only left separation is needed, since linear functionals on the localized quotient
+can be represented by the pairing after clearing denominators. -/
+theorem flip_orthogonal_orthogonal_eq_saturation
+    [IsDomain R] [Module.Finite R L] (hB : B.SeparatingLeft) :
+    B.flip.orthogonal (B.orthogonal S) = Submodule.saturation (nonZeroDivisors R) S := by
+  let K := FractionRing R
+  let i := TensorProduct.mk R K L 1
+  let C := B.baseChange K
+  have he (x y : L) : C (i x) (i y) = algebraMap R K (B x y) := by
+    exact B.baseChange_one_tmul_one_tmul x y
+  have hC : C.SeparatingLeft := hB.baseChange_of_isLocalization K (nonZeroDivisors R)
+  apply le_antisymm
+  · intro x hx
+    let j := TensorProduct.mk R K (L ⧸ S) 1
+    have hz : j (S.mkQ x) = j 0 := by
+      rw [map_zero, ← Module.forall_dual_apply_eq_zero_iff K]
+      intro φ
+      obtain ⟨v, hv⟩ := LinearMap.flip_surjective_iff₁.mpr hC.injective
+        (φ.comp (S.mkQ.baseChange K))
+      obtain ⟨⟨y, a⟩, ha⟩ := IsLocalizedModule.surj (nonZeroDivisors R) i v
+      change (a : R) • v = i y at ha
+      have hy (z : L) : algebraMap R K (B z y) = algebraMap R K a • φ (j (S.mkQ z)) := by
+        rw [← he, ← ha, ← IsScalarTower.algebraMap_smul K, map_smul, ← LinearMap.flip_apply, hv]
+        change algebraMap R K a • φ (S.mkQ.baseChange K (1 ⊗ₜ[R] z)) = _
+        rw [LinearMap.baseChange_tmul]
+        rfl
+      have hyS : y ∈ B.orthogonal S := by
+        intro z hz
+        apply IsFractionRing.injective R K
+        rw [hy, Submodule.mkQ_apply, (Submodule.Quotient.mk_eq_zero S).mpr hz]
+        simp
+      have hh := hy x
+      rw [show B x y = 0 from hx y hyS, map_zero] at hh
+      exact (smul_eq_zero.mp hh.symm).resolve_left (IsLocalization.map_units K a).ne_zero
+    rw [Submodule.saturation_eq_comap_torsion', Submodule.mem_comap,
+      ← IsLocalizedModule.ker_eq_torsion' (nonZeroDivisors R) j, LinearMap.mem_ker, ← map_zero j]
+    exact hz
+  · intro x hx
+    obtain ⟨a, ha, hm⟩ := Submodule.mem_saturation_iff.mp hx
+    exact Submodule.isClosed_saturation_iff.mp
+      (Submodule.isClosed_saturation_nonZeroDivisors_iff.mpr inferInstance) a ha x
+      (fun y hy ↦ hy _ hm)
+
+omit [B.IsPerfPair] in
+/-- Over a domain, the left orthogonal of the right orthogonal consists
+of the vectors whose classes in the quotient are torsion. -/
+theorem mem_flip_orthogonal_orthogonal_iff_quotient_mem_torsion
+    [IsDomain R] [Module.Finite R L] (hB : B.SeparatingLeft) {x : L} :
+    x ∈ B.flip.orthogonal (B.orthogonal S) ↔
+      Submodule.Quotient.mk x ∈ Submodule.torsion R (L ⧸ S) := by
+  rw [flip_orthogonal_orthogonal_eq_saturation B S hB,
+    Submodule.saturation_eq_comap_torsion', Submodule.mem_comap, Submodule.mkQ_apply]
+
+omit [B.IsPerfPair] in
+/-- Passing to the orthogonal complement saturates the original radical. -/
+theorem orthogonal_inf_flip_orthogonal_eq_saturation
+    [IsDomain R] [Module.Finite R L] (hB : B.SeparatingLeft) :
+    B.orthogonal S ⊓ B.flip.orthogonal (B.orthogonal S) =
+      Submodule.saturation (nonZeroDivisors R) (S ⊓ B.orthogonal S) := by
+  rw [B.flip_orthogonal_orthogonal_eq_saturation S hB]
+  ext x
+  rw [Submodule.mem_inf, Submodule.mem_saturation_iff, Submodule.mem_saturation_iff]
+  constructor
+  · rintro ⟨hx, a, ha, haS⟩
+    exact ⟨a, ha, haS, Submodule.smul_mem _ _ hx⟩
+  · rintro ⟨a, ha, haS, haP⟩
+    exact ⟨Submodule.isClosed_saturation_iff.mp
+      (Submodule.isClosed_saturation_nonZeroDivisors_iff.mpr inferInstance) a ha x haP,
+      a, ha, haS⟩
+
+omit [B.IsPerfPair] in
+/-- Over a linearly ordered domain, a class belongs to the double orthogonal of a
+family precisely when a positive multiple is a linear combination of the family. -/
+theorem mem_flip_orthogonal_orthogonal_range_iff {Q : Type*}
+    [LinearOrder R] [IsStrictOrderedRing R] [Module.Finite R L] (hB : B.SeparatingLeft)
+    [AddCommGroup Q] [Module R Q] (f : Q →ₗ[R] L) {y : L} :
+    y ∈ B.flip.orthogonal (B.orthogonal f.range) ↔
+      ∃ (m : R) (x : Q), 0 < m ∧ f x = m • y := by
+  rw [flip_orthogonal_orthogonal_eq_saturation B _ hB, Submodule.mem_saturation_iff]
+  constructor
+  · rintro ⟨m, hm, x, hx⟩
+    rcases lt_or_gt_of_ne (nonZeroDivisors.ne_zero hm) with h | h
+    · exact ⟨-m, -x, neg_pos.mpr h, by rw [map_neg, hx, neg_smul]⟩
+    exact ⟨m, x, h, hx⟩
+  · rintro ⟨m, x, hm, hx⟩
+    exact ⟨m, mem_nonZeroDivisors_of_ne_zero hm.ne', x, hx⟩
 
 end LinearMap.BilinForm

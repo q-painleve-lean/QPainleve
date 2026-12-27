@@ -154,6 +154,19 @@ theorem existsUnique_cyclicRayNumbering (b : Module.Basis (Fin 2) ℤ N)
   | zero => simpa only [Nat.cast_zero] using hv₀.trans hu₀.symm
   | succ a ih => rw [Nat.cast_succ, hu, ← (hp _ _).mpr (hv _), ih]
 
+/-- A complete regular rank-two fan admits a positive cyclic numbering of nonzero length.
+No choice of starting ray is required. -/
+theorem exists_cyclicRayNumbering (b : Module.Basis (Fin 2) ℤ N)
+    (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) :
+    ∃ n : ℕ, ∃ _ : NeZero n, ∃ u : ZMod n ≃ Φ.Ray,
+      ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
+        ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ := by
+  have : Nontrivial N := b.equivFun.toEquiv.nontrivial
+  have : Nonempty Φ.Ray := Φ.nonempty_ray_of_isComplete hc
+  have : NeZero (Nat.card Φ.Ray) := ⟨Nat.card_pos.ne'⟩
+  obtain ⟨u, -, hu⟩ := (existsUnique_cyclicRayNumbering b hΦ hc (Classical.arbitrary Φ.Ray)).exists
+  exact ⟨Nat.card Φ.Ray, inferInstance, u, hu⟩
+
 /-- A positively oriented ray numbering of a complete regular rank-two fan numbers its
 two-ray cones: cone `j` contains rays `j` and `j + 1`. -/
 theorem exists_cyclicConeNumbering (b : Module.Basis (Fin 2) ℤ N)

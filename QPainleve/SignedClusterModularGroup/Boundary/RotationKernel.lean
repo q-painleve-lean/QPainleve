@@ -94,7 +94,8 @@ include hSymm hGram hprim in
 private theorem quotient_sub_mem_torsion (g : S) (f : L) :
     (Submodule.Quotient.mk (iso[g] f - f) : L ⧸ M) ∈ T := by
   rw [← Submodule.torsion_int, Submodule.mem_toAddSubgroup,
-    ← B.mem_flip_orthogonal_orthogonal_iff_quotient_mem_torsion]
+    ← B.mem_flip_orthogonal_orthogonal_iff_quotient_mem_torsion _
+      (LinearMap.IsPerfPair.separatingLeft inferInstance)]
   refine BilinForm.mem_orthogonal_iff.mpr fun x hx ↦ ?_
   have h := (LinearMap.mem_isometryGroup_iff.mp (toIsometry B D g.val).property) f x
   rw [kernel_fixes_orthogonal hSymm hGram hprim g ⟨x, hx⟩] at h

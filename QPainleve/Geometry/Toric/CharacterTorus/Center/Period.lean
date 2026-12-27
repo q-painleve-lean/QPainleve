@@ -32,6 +32,16 @@ local notation "V" => Fintype.linearCombination ℤ v
 
 variable (s t : ι → Rˣ)
 
+/-- Translation preserves the signed inverse period map for any family of rays. -/
+theorem periodMap_eq_of_translate
+    (γ : Multiplicative N →* Rˣ)
+    (h : ∀ i, s i * γ (ofAdd (v i)) = t i) : periodMap v s = periodMap v t := by
+  classical
+  rw [periodMap_eq_iff]
+  apply periods_eq_of_center_translation _ _ _ (MonoidHom.id Rˣ) Function.injective_id γ
+  rw [eq_translation_iff]
+  simpa using h
+
 /-- For generating rays, transport of centers with equal periods is unique. -/
 theorem existsUnique_translation_iff_periodMap_eq (hv : Function.Surjective V) :
     (∃! z : Multiplicative N →* Rˣ, ∀ i, s i * z (ofAdd (v i)) = t i) ↔

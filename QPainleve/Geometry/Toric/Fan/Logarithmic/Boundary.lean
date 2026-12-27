@@ -152,15 +152,11 @@ theorem exists_isPositiveBoundaryNumbering (U : OrderedToricModel A m) :
       U.IsPositiveBoundaryNumbering T := by
   let := U.prestableFamily_boundary
   have hc := U.subdivision.isComplete_iff.mpr A.isComplete
-  have : Nontrivial N := U.basis.equivFun.toEquiv.nontrivial
-  obtain ⟨ρ⟩ := U.fan.nonempty_ray_of_isComplete hc
-  let : Nonempty U.fan.Ray := ⟨ρ⟩
-  let : NeZero (Nat.card U.fan.Ray) := ⟨Nat.card_pos.ne'⟩
-  obtain ⟨u, ⟨-, hu⟩, -⟩ := U.fan.existsUnique_cyclicRayNumbering U.basis U.regular hc ρ
+  obtain ⟨n, hn, u, hu⟩ := U.fan.exists_cyclicRayNumbering U.basis U.regular hc
   obtain ⟨edge, order, vertex, hend, hcomp, -⟩ :=
     U.fan.exists_toric_boundary_dualGraph_cycle k₀ U.regular hc Empty.elim U.basis u hu
-  let P : Cycle[k₀,C[U],Nat.card U.fan.Ray] := ⟨vertex, edge, order, hend⟩
-  have hP (j : ZMod (Nat.card U.fan.Ray)) :
+  let P : Cycle[k₀,C[U],n] := ⟨vertex, edge, order, hend⟩
+  have hP (j : ZMod n) :
       P.component j = U.fan.boundaryNormalizationComponentEquiv k₀ (u j) := by
     rw [P.component_apply]
     exact hcomp j
