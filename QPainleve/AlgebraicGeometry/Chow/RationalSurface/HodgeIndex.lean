@@ -5,22 +5,20 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Basic
+public import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Orthogonal
 
 import TauCeti.LinearAlgebra.BilinearForm.HodgeIndex
-import TauCeti.LinearAlgebra.QuadraticForm.LightCone
 
 /-!
 # Integral Hodge index inequality for rational surfaces
 
-Extend the Picard pairing to the reals to use its signature. Nondegeneracy and
-positive index one force the orthogonal complement of a class of positive square
-to be negative definite. The resulting numerical inequality descends to ℤ.
+The intersection pairing is negative definite on the orthogonal complement
+of a class of positive square. Apply the bilinear Hodge inequality directly
+over the integers, with a separate argument for square zero.
 -/
 
 public section
 
-open scoped TensorProduct
 open AlgebraicGeometry
 
 namespace TauCeti.AlgebraicGeometry.Chow
@@ -40,24 +38,10 @@ theorem intersectionBilinForm_mul_apply_le_sq_of_isRationalOver
   rcases ha.eq_or_lt with he | ha
   · rw [← he, zero_mul]
     exact sq_nonneg _
-  let B := realIntersectionBilinForm K X
-  let v (z : Additive (LineBundleClass X)) := (1 : ℝ) ⊗ₜ[ℤ] z
-  have hv (z w) : B (v z) (v w) = (intersectionBilinForm K X z w : ℝ) := by
-    simp [B, v, intersectionBilinForm_apply]
-  have ha' : 0 < B.toQuadraticMap (v a) := by
-    rw [LinearMap.BilinMap.toQuadraticMap_apply, hv]
-    exact_mod_cast ha
-  have := X.finite_picard_of_isRationalOver K
-  obtain ⟨hQ, hsig, _⟩ := signature_realIntersectionBilinForm_of_isRationalOver K X
-  have hperp (z) (hz : B z (v a) = 0) : B z z ≤ 0 := by
-    by_contra! h
-    have hz' := QuadraticForm.eq_zero_of_polar_eq_zero_of_nonneg hQ hsig.le ha'
-      (x := z) (by rw [polar_realIntersectionBilinForm K, hz, mul_zero]) h.le
-    rw [hz', map_zero] at h
-    exact h.false
-  have h := LinearMap.BilinForm.apply_mul_apply_le_sq
-    (isSymm_realIntersectionBilinForm K X) ha'.le hperp (v x)
-  rw [hv, hv, hv] at h
-  exact_mod_cast h
+  refine LinearMap.BilinForm.apply_mul_apply_le_sq
+    (isSymm_intersectionBilinForm K X) ha.le (fun d hd ↦ ?_) x
+  by_cases h : d = 0
+  · simp [h]
+  · exact (intersectionBilinForm_neg_of_orthogonal_of_pos K X ha hd h).le
 
 end TauCeti.AlgebraicGeometry.Chow
