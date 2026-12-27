@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.Filtration.ScalarExtension
+public import QPainleve.ToricQConnection.Filtration.Defs
 public import Mathlib.RingTheory.Flat.FaithfullyFlat.Basic
 import QPainleve.RingTheory.Flat.ProjectiveDescent
 import QPainleve.RingTheory.Pure.BaseChange
