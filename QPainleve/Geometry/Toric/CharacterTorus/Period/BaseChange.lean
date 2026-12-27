@@ -67,9 +67,8 @@ theorem periodRing_denominators_le_nonZeroDivisors [Module.IsTorsionFree ℕ K]
   intro x hx
   have hne : x ≠ 0 := fun he ↦ h (he ▸ hx)
   refine ⟨1, x, ?_, ?_⟩
-  · intro hxfin
-    obtain ⟨n, hn, hnx⟩ := hxfin.exists_nsmul_eq_zero
-    exact smul_ne_zero hn.ne' hne hnx
+  · let := HasUniqueDiv.of_isTorsionFree ℕ K
+    exact not_isOfFinAddOrder_of_isAddTorsionFree hne
   rw [pow_one, groupAlgebraUnit_def]
 
 variable {N ι : Type*} [AddCommGroup N] [Fintype ι] (v : ι → N)
@@ -187,34 +186,6 @@ def periodRingTensorEquiv :
     PeriodRing k d roots ⊗[k] B ≃ₐ[k] PeriodRing B d roots :=
   coordTensorEquiv k B d roots _ (map_periodCharacter k B)
 
-/-- Pure tensors of period polynomials map to their scalar multiples over the new base. -/
-@[simp]
-theorem periodRingTensorEquiv_tmul (x : AddMonoidAlgebra k K) (s : B) :
-    periodRingTensorEquiv k B d roots
-      (algebraMap _ (PeriodRing k d roots) x ⊗ₜ[k] s) =
-      algebraMap _ (PeriodRing B d roots) (s • algebraMap _ (AddMonoidAlgebra B K) x) :=
-  coordTensorEquiv_algebraMap_tmul k B d roots _ (map_periodCharacter k B) x s
-
-/-- The period comparison carries the ambient localization map to the new base. -/
-@[simp]
-theorem periodRingTensorEquiv_map (x : AddMonoidAlgebra k K ⊗[k] B) :
-    periodRingTensorEquiv k B d roots
-      (Algebra.TensorProduct.map
-        (IsScalarTower.toAlgHom k (AddMonoidAlgebra k K) (PeriodRing k d roots))
-        (AlgHom.id k B) x) =
-      algebraMap _ (PeriodRing B d roots) (AddMonoidAlgebra.tensorAlgEquiv k B K x) :=
-  coordTensorEquiv_map k B d roots _ (map_periodCharacter k B) x
-
-/-- Compute the inverse period comparison on ambient polynomials. -/
-@[simp]
-theorem periodRingTensorEquiv_symm_algebraMap (x : AddMonoidAlgebra B K) :
-    (periodRingTensorEquiv k B d roots).symm (algebraMap _ (PeriodRing B d roots) x) =
-      Algebra.TensorProduct.map
-        (IsScalarTower.toAlgHom k (AddMonoidAlgebra k K) (PeriodRing k d roots))
-        (AlgHom.id k B)
-        ((AddMonoidAlgebra.tensorAlgEquiv k B K).symm x) :=
-  coordTensorEquiv_symm_algebraMap k B d roots _ (map_periodCharacter k B) x
-
 variable {N ι : Type*} [AddCommGroup N] [Fintype ι] (v : ι → N)
     (d : (Fintype.linearCombination ℤ v).ker) (roots : Set (Fintype.linearCombination ℤ v).ker)
 
@@ -222,35 +193,6 @@ variable {N ι : Type*} [AddCommGroup N] [Fintype ι] (v : ι → N)
 def centerRingTensorEquiv :
     CenterRing k v d roots ⊗[k] B ≃ₐ[k] CenterRing B v d roots :=
   coordTensorEquiv k B d roots _ (map_periodMap_centers k B v)
-
-/-- Pure tensors of center polynomials map to their scalar multiples over the new base. -/
-@[simp]
-theorem centerRingTensorEquiv_tmul (x : AddMonoidAlgebra k (ι → ℤ)) (s : B) :
-    centerRingTensorEquiv k B v d roots
-      (algebraMap _ (CenterRing k v d roots) x ⊗ₜ[k] s) =
-      algebraMap _ (CenterRing B v d roots)
-        (s • algebraMap _ (AddMonoidAlgebra B (ι → ℤ)) x) :=
-  coordTensorEquiv_algebraMap_tmul k B d roots _ (map_periodMap_centers k B v) x s
-
-/-- The center comparison carries the ambient localization map to the new base. -/
-@[simp]
-theorem centerRingTensorEquiv_map (x : AddMonoidAlgebra k (ι → ℤ) ⊗[k] B) :
-    centerRingTensorEquiv k B v d roots
-      (Algebra.TensorProduct.map
-        (IsScalarTower.toAlgHom k (AddMonoidAlgebra k (ι → ℤ)) (CenterRing k v d roots))
-        (AlgHom.id k B) x) =
-      algebraMap _ (CenterRing B v d roots) (AddMonoidAlgebra.tensorAlgEquiv k B (ι → ℤ) x) :=
-  coordTensorEquiv_map k B d roots _ (map_periodMap_centers k B v) x
-
-/-- Compute the inverse center comparison on ambient polynomials. -/
-@[simp]
-theorem centerRingTensorEquiv_symm_algebraMap (x : AddMonoidAlgebra B (ι → ℤ)) :
-    (centerRingTensorEquiv k B v d roots).symm (algebraMap _ (CenterRing B v d roots) x) =
-      Algebra.TensorProduct.map
-        (IsScalarTower.toAlgHom k (AddMonoidAlgebra k (ι → ℤ)) (CenterRing k v d roots))
-        (AlgHom.id k B)
-        ((AddMonoidAlgebra.tensorAlgEquiv k B (ι → ℤ)).symm x) :=
-  coordTensorEquiv_symm_algebraMap k B d roots _ (map_periodMap_centers k B v) x
 
 end BaseChange
 
