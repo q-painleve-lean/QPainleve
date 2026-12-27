@@ -5,13 +5,12 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.RingTheory.Flat.FaithfullyFlat.Basic
-public import QPainleve.RingTheory.Pure.Basic
+public import QPainleve.RingTheory.Flat.FaithfullyFlat.Noncommutative
 
 /-!
-# Faithfully flat descent of purity
+# Descent along pure ring maps
 
-Purity of a linear map can be tested after faithfully flat base change.
+Purity of a linear map can be tested after extension along a pure ring map.
 For submodules the test uses the inclusion of the extended submodule.
 -/
 
@@ -19,17 +18,37 @@ public section
 
 variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
 
-variable {S : Type*} [CommRing S] [Algebra R S] [Module.FaithfullyFlat R S]
+variable {S : Type*} [CommRing S] [Algebra R S]
+
+open TensorProduct
+
+/-- A pure structure map induces a pure inclusion into the extended module. -/
+theorem LinearMap.IsPure.mk_one {S : Type*} [Ring S] [Algebra R S]
+    (hs : (Algebra.linearMap R S).IsPure) :
+    (TensorProduct.mk R S M 1).IsPure := by
+  convert! (hs.rTensor M).comp (TensorProduct.lid R M).symm.isPure using 1
+  ext
+  simp
+
+/-- Extension along a pure ring map detects purity of arbitrary linear maps. -/
+theorem LinearMap.isPure_baseChange_iff_of_isPure (hs : (Algebra.linearMap R S).IsPure)
+    {N : Type*} [AddCommGroup N] [Module R N] {f : M →ₗ[R] N} :
+    (f.baseChange S).IsPure ↔ f.IsPure := by
+  refine ⟨fun h ↦ ?_, fun h ↦ h.baseChange S⟩
+  have he : TensorProduct.mk R S N 1 ∘ₗ f =
+      (f.baseChange S).restrictScalars R ∘ₗ TensorProduct.mk R S M 1 := by
+    ext
+    simp
+  apply IsPure.of_comp (g := TensorProduct.mk R S N 1)
+  rw [he]
+  exact (h.restrictScalars (R := R)).comp hs.mk_one
+
+variable [Module.FaithfullyFlat R S]
 
 /-- A linear map is pure if and only if its faithfully flat base change is pure. -/
 @[simp] theorem LinearMap.isPure_baseChange_iff {N : Type*} [AddCommGroup N] [Module R N]
-    {f : M →ₗ[R] N} : (f.baseChange S).IsPure ↔ f.IsPure := by
-  refine ⟨fun h ↦ isPure_iff.mpr ?_, fun h ↦ h.baseChange S⟩
-  intro P _ _
-  rw [← Module.FaithfullyFlat.lTensor_injective_iff_injective R S, lTensor_lTensor_comm]
-  simp only [coe_comp, LinearEquiv.coe_toLinearMap, EquivLike.comp_injective,
-    EquivLike.injective_comp]
-  exact (h.restrictScalars (R := R)).lTensor_injective P
+    {f : M →ₗ[R] N} : (f.baseChange S).IsPure ↔ f.IsPure :=
+  isPure_baseChange_iff_of_isPure (Module.FaithfullyFlat.isPure_linearMap R S)
 
 /-- Purity of an inclusion can be checked on the extended submodule. -/
 @[simp] theorem Submodule.isPure_subtype_baseChange_iff {U : Submodule R M} :

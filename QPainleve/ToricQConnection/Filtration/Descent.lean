@@ -8,7 +8,6 @@ module
 public import QPainleve.ToricQConnection.Filtration.Defs
 public import Mathlib.RingTheory.Flat.FaithfullyFlat.Basic
 import QPainleve.RingTheory.Flat.ProjectiveDescent
-import QPainleve.RingTheory.Pure.BaseChange
 import QPainleve.LinearAlgebra.TensorProduct.Intersection
 import TauCeti.LinearAlgebra.TensorProduct.Tower
 import TauCeti.LinearAlgebra.TensorProduct.Kernel
@@ -62,7 +61,7 @@ theorem WindowCondition.of_baseChange [Finite ι] {T B : Type*}
       map_cancelBaseChange_iInf_baseChange] at he
     exact he
   · intro h
-    apply iInf_baseChange_eq_bot_of_tower (T := B)
+    apply iInf_baseChange_eq_bot_of_tower (Module.FaithfullyFlat.isPure_linearMap T B)
     rw [← map_cancelBaseChange_iInf_baseChange (S := S), hs.vanish h, Submodule.map_bot]
 
 universe w z
@@ -86,7 +85,8 @@ theorem HasToricFiltration.of_baseChange {S : Type z} [CommRing S] [Algebra R S]
     rw [baseChange_top, baseChange_iSup, hp.exhaustive]
   separated T _ _ i := by
     let : Algebra S (T ⊗[R] S) := Algebra.TensorProduct.rightAlgebra
-    apply iInf_baseChange_eq_bot_of_tower (T := T ⊗[R] S)
+    apply iInf_baseChange_eq_bot_of_tower
+      (Module.FaithfullyFlat.isPure_linearMap T (T ⊗[R] S))
     rw [← map_cancelBaseChange_iInf_baseChange (S := S), hp.separated, Submodule.map_bot]
   homogeneous l i n := by
     apply baseChange_injective (A := S)
