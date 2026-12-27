@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Module.Submodule.Modification.Family
+public import TauCeti.RingTheory.Jacobson.Basic
 import QPainleve.Algebra.Ring.Units
 import Mathlib.Algebra.Polynomial.RingDivision
 
@@ -97,21 +98,24 @@ theorem pairwise_siteIdeal {A : Type*} [CommRing A] [Algebra R A] (x : A)
 variable {A V : Type*} [CommRing A] [Algebra R A] [AddCommMonoid V] [Module A V]
     [DecidableEq ι] (x : A) (q : Rˣ) (ξ : ι → Rˣ)
 
-/-- On any coefficient chart through a chosen translated centre every other section
-is invertible. Therefore the image of the assembled lattice equals the prescribed
-submodule image at that site. -/
+/-- The prescribed local submodule is recovered on any chart where the chosen section
+ideal maps into the Jacobson radical. This includes local rings along the section
+and completions in its defining ideal. -/
 theorem span_image_eq_site {s : Finset (ι × ℤ)} {L N : Submodule A V} {M : ι × ℤ → Submodule A V}
     (hq : ∀ n : ℕ, 0 < n → IsUnit ((q : R) ^ n - 1))
     (hξ : ∀ i j, i ≠ j → ∀ n : ℤ, IsUnit ((ξ i : R) - ↑(q ^ n * ξ j)))
     (h : GluesModifications (siteIdeal x q ξ) s L M N) {p : ι × ℤ} (hp : p ∈ s)
     {B W : Type*} [CommRing B] [Algebra A B] [AddCommMonoid W] [Module A W] [Module B W]
     [IsScalarTower A B W] (f : V →ₗ[A] W)
-    (hx : algebraMap A B x = algebraMap A B (algebraMap R A ↑(q ^ p.2 * ξ p.1))) :
+    (hx : (siteIdeal x q ξ p).map (algebraMap A B) ≤ Ring.jacobson B) :
     span B (f '' N) = span B (f '' M p) := by
   refine h.span_image_eq_site f p hp fun j _ hj ↦ ?_
   have hu := isUnit_sub_translate hq hξ (show (p.1, p.2) ≠ (j.1, j.2) from hj.symm)
-  rw [siteIdeal_def, Ideal.map_span, Set.image_singleton, Ideal.span_singleton_eq_top, map_sub, hx,
-    ← map_sub, ← map_sub]
+  rw [siteIdeal_def, Ideal.map_span, Set.image_singleton, Ideal.span_singleton_le_iff_mem] at hx
+  rw [siteIdeal_def, Ideal.map_span, Set.image_singleton, Ideal.span_singleton_eq_top, map_sub]
+  rw [map_sub] at hx
+  rw [← sub_add_sub_cancel (algebraMap A B x) (algebraMap A B (algebraMap R A ↑(q ^ p.2 * ξ p.1))),
+    add_comm, TauCeti.Ring.isUnit_add_iff_of_mem_jacobson hx, ← map_sub, ← map_sub]
   exact (hu.map (algebraMap R A)).map (algebraMap A B)
 
 end QPainleve.FiniteOrbit

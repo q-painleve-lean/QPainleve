@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.Algebra.Module.Submodule.Modification.Glue
-import Mathlib.RingTheory.Coprime.Lemmas
 
 /-!
 # Simultaneous disjoint modifications of a submodule
@@ -50,20 +49,25 @@ structure GluesModifications (I : ι → Ideal R) (s : Finset ι) (L : Submodule
   /-- At one site only the ideals at the other sites can be discarded. -/
   site : ∀ i ∈ s, IsModificationAlong (∏ j ∈ s.erase i, I j) N (M i)
 
+private theorem coprime_prod_erase_of_pairwise
+    (hc : Set.Pairwise (↑s : Set ι) (fun i j ↦ IsCoprime (I i) (I j))) :
+    ∀ i ∈ s, IsCoprime (I i) (∏ j ∈ s.erase i, I j) := by
+  rw [← Finset.pairwise_subtype_iff_pairwise_finset', pairwise_coprime_iff_coprime_prod] at hc
+  simpa only [sdiff_singleton_eq_erase] using hc
+
 namespace GluesModifications
 
 /-- Two families agreeing on all sites and off their union agree globally. -/
 theorem unique (h : GluesModifications I s L M N) (h' : GluesModifications I s L M P)
     (hc : Set.Pairwise (↑s : Set ι) (fun i j ↦ IsCoprime (I i) (I j))) :
     N = P := by
-  rw [← Finset.pairwise_subtype_iff_pairwise_finset', pairwise_coprime_iff_coprime_prod] at hc
-  simp only [sdiff_singleton_eq_erase] at hc
+  have hprod := coprime_prod_erase_of_pairwise hc
   let J := fun i ↦ ∏ j ∈ s.erase i, I j
   have ht : IsModificationAlong (s.sup J) N P :=
     isModificationAlong_finset_sup.mpr fun i hi ↦ (h.site i hi).trans (h'.site i hi).symm
   apply (h.total.symm.trans h'.total).eq_of_isCoprime ht
   refine Ideal.isCoprime_iff_sup_eq.mpr (Ideal.prod_sup_eq_top fun i hi ↦ ?_)
-  exact top_unique ((Ideal.isCoprime_iff_sup_eq.mp (hc i hi)).ge.trans
+  exact top_unique ((Ideal.isCoprime_iff_sup_eq.mp (hprod i hi)).ge.trans
     (sup_le_sup_left (Finset.le_sup (f := J) hi) _))
 
 /-- The modification at a single site is recovered from the global submodule
@@ -72,9 +76,8 @@ theorem recover (h : GluesModifications I s L M N)
     (hc : Set.Pairwise (↑s : Set ι) (fun i j ↦ IsCoprime (I i) (I j)))
     (hm : ∀ i ∈ s, IsModificationAlong (I i) L (M i)) (i : ι) (hi : i ∈ s) :
     glue (I i) (∏ j ∈ s.erase i, I j) L N = M i := by
-  rw [← Finset.pairwise_subtype_iff_pairwise_finset', pairwise_coprime_iff_coprime_prod] at hc
-  simp only [sdiff_singleton_eq_erase] at hc
-  exact glue_eq_of_isModificationAlong (hc i hi) (hm i hi) (h.site i hi).symm
+  have hprod := coprime_prod_erase_of_pairwise hc
+  exact glue_eq_of_isModificationAlong (hprod i hi) (hm i hi) (h.site i hi).symm
 
 /-- With no sites the lattice is unchanged. -/
 @[simp] theorem empty : GluesModifications I ∅ L M N ↔ L = N := by
@@ -197,11 +200,11 @@ generates exactly the prescribed submodule. -/
 theorem span_image_eq_site (h : GluesModifications I s L M N) (f : V →ₗ[R] W)
     (i : ι) (hi : i ∈ s) (hI : ∀ j ∈ s, j ≠ i → (I j).map (algebraMap R A) = ⊤) :
     span A (f '' N) = span A (f '' M i) := by
-  have he := (h.span_image (A := A) f).site i hi
-  rw [Finset.prod_eq_one (fun j hj ↦
-    (hI j (mem_erase.mp hj).2 (mem_erase.mp hj).1).trans Ideal.one_eq_top.symm),
-    Ideal.one_eq_top] at he
-  exact isModificationAlong_top.mp he
+  refine (h.site i hi).span_image_eq ?_ f
+  rw [← Ideal.mapHom_apply, map_prod]
+  exact (Finset.prod_eq_one fun j hj ↦
+    (hI j (mem_of_mem_erase hj) (ne_of_mem_erase hj)).trans Ideal.one_eq_top.symm).trans
+      Ideal.one_eq_top
 
 section Order
 
@@ -247,9 +250,7 @@ noncomputable def modificationFamilyEquiv (hc : Pairwise fun i j ↦ IsCoprime (
       (∀ i, {U : Submodule R V // IsModificationAlong (I i) L U}) := by
   have hc' : Set.Pairwise (↑(univ : Finset ι) : Set ι)
       (fun i j ↦ IsCoprime (I i) (I j)) := fun _ _ _ _ he ↦ hc he
-  have hprod := hc'
-  rw [← Finset.pairwise_subtype_iff_pairwise_finset', pairwise_coprime_iff_coprime_prod] at hprod
-  simp only [sdiff_singleton_eq_erase] at hprod
+  have hprod := coprime_prod_erase_of_pairwise hc'
   let split (N : {N : Submodule R V // IsModificationAlong (∏ i, I i) L N}) (i : ι) :
       {U : Submodule R V // IsModificationAlong (I i) L U} :=
     ⟨glue (I i) (∏ j ∈ univ.erase i, I j) L N, by
