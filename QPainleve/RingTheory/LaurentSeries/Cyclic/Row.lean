@@ -70,21 +70,16 @@ theorem exists_basis_cyclicRow_bound {w : ℕ} (a : ℤ)
   have he : (fun l ↦ degreeCoeff K m (s + i * a)
       (((fun Y ↦ cyclicMonomialMatrix a u * Y.map (rescale q))^[i] X).col l)) =
       fun l ↦ (((fun Y ↦ cyclicMonomialMatrix a u * Y.map (rescale q))^[i] X) k l).coeff t := by
-    have hk : (k.val : ℤ) / (m : ℤ) = 0 := by
-      rw [← Int.natCast_ediv, Nat.div_eq_of_lt k.val_lt, Nat.cast_zero]
     funext l
-    simp only [degreeCoeff_apply, Matrix.col_apply, s, sub_add_cancel, add_comm ((m : ℤ) * t),
-      Int.add_mul_ediv_left _ _ (Int.natCast_ne_zero.mpr (NeZero.ne m)), hk, zero_add]
-    simp
+    rw [show s + i * a = k.val + m * t by unfold s; rw [sub_add_cancel, add_comm],
+      degreeCoeff_val_add_mul, Matrix.col_apply]
   obtain ⟨z, hz⟩ := degreeCoeff_col_iterate a u q X s i
   rw [← he, hz, map_smul, smul_apply, smul_eq_mul]
   apply mul_eq_zero_of_right
   rcases lt_or_ge s (m * H) with hs' | hs'
   · have hx' : (fun l ↦ degreeCoeff K m s (X.col l)) = 0 := by
       funext l
-      rw [degreeCoeff_apply]
-      exact (mem_lattice_iff ..).mp (hx _ l) _ <|
-        (Int.ediv_lt_iff_lt_mul (by exact_mod_cast NeZero.pos m)).mpr (by rwa [mul_comm H])
+      exact degreeCoeff_eq_zero_of_mem_lattice (fun i ↦ hx i l) hs'
     rw [hx', map_zero]
     rfl
   · have hn : (s - m * H).toNat < (e.symm j).val := by

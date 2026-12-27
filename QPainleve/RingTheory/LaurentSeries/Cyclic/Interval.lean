@@ -5,44 +5,44 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.RingTheory.LaurentSeries.EndpointBlock.Filtration
+public import QPainleve.RingTheory.LaurentSeries.Cyclic.Filtration
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
 import Mathlib.Data.Int.Interval
 
 /-!
-# Signed interval coordinates at an endpoint
+# Signed interval coordinates on a cyclic Laurent block
 
 Every finite interval of the residue filtration has one independent scalar
-per degree. In these coordinates the two boundary characters are diagonal.
+per degree. Interpolation uses single Laurent coefficients in the corresponding residues.
 -/
 
 public noncomputable section
 
-open QPainleve.LaurentSeries Submodule
+open HahnSeries Submodule
 open LinearMap (vanishingStep mem_vanishingStep)
 open scoped LaurentSeries
 
-namespace QPainleve.EndpointBlock
+namespace QPainleve.LaurentSeries
 
 variable {m : ℕ} {R : Type*} [CommRing R]
 
 private theorem exists_mem_step_coeff (R : Type*) [CommRing R] (m : ℕ) (s t : ℤ)
     (v : ℤ → R) :
     ∃ x ∈ vanishingStep (degreeCoeff R m) s, ∀ i ∈ Set.Ico s t, degreeCoeff R m i x = v i := by
-  let x := ∑ i ∈ Finset.Ico s t, v i • monomial m (1 : Rˣ) 0 i
+  let x : ZMod m → R⸨X⸩ := ∑ i ∈ Finset.Ico s t,
+    Pi.single (i : ZMod m) (single (i / m) (v i))
   have hx : x ∈ vanishingStep (degreeCoeff R m) s := by
     refine (mem_vanishingStep _).mpr fun k hk ↦ ?_
     unfold x
     rw [map_sum]
     exact Finset.sum_eq_zero fun i hi ↦ by
-      rw [map_smul, degreeCoeff_monomial_of_ne _ _ (hk.trans_le (Finset.mem_Ico.mp hi).1).ne,
-        smul_zero]
+      simp [(hk.trans_le (Finset.mem_Ico.mp hi).1).ne]
   refine ⟨x, hx, fun k hk ↦ ?_⟩
   unfold x
   rw [map_sum, Finset.sum_eq_single_of_mem k (Finset.mem_Ico.mpr hk)]
   · simp
   · intro i _ hi
-    rw [map_smul, degreeCoeff_monomial_of_ne _ _ (Ne.symm hi), smul_zero]
+    simp [Ne.symm hi]
 
 /-- Every window, including an empty one, has one copy of R per degree. -/
 def intervalEquiv (R : Type*) [CommRing R] (m : ℕ) (s t : ℤ) :
@@ -58,7 +58,7 @@ def intervalEquiv (R : Type*) [CommRing R] (m : ℕ) (s t : ℤ) :
 variable {A : Module.End R (ZMod m → R⸨X⸩)} {c : ℤ → R}
 
 /-- The diagonal action descends to interval coordinates without choosing a lift.
-Apply to the two endpoint characters with their respective signed exponents. -/
+The scalar at each degree is the same on the quotient. -/
 theorem intervalEquiv_map_of_diagonal
     (ha : ∀ i x, degreeCoeff R m i (A x) = c i * degreeCoeff R m i x)
     {s t : ℤ}
@@ -70,4 +70,4 @@ theorem intervalEquiv_map_of_diagonal
   LinearMap.vanishingIntervalEquiv_map_of_diagonal (degreeCoeff R m) s t
     (exists_mem_step_coeff R m s t) ha x i
 
-end QPainleve.EndpointBlock
+end QPainleve.LaurentSeries

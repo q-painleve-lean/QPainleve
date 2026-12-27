@@ -61,12 +61,6 @@ theorem operators_F_zpow (k : ℤ) (x : V) :
   rw [map_zpow]
   rfl
 
-/-- Natural powers of the second generator act by iterated Frobenius. -/
-theorem operators_F_pow (k : ℕ) (x : V) :
-    (↑((operators m p τ a ℓ n r).F ^ k) : Module.End R V) x =
-      (frobenius m p τ a ℓ n)^[k] x := by
-  rw [← zpow_natCast, operators_F_zpow, zpow_natCast, pow_apply_eq_iterate]
-
 variable {p r} (q : Rˣ)
 
 /-- The endpoint action in an ambient torus with specified parameter q. -/
