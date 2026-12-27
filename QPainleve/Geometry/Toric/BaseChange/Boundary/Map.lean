@@ -7,8 +7,6 @@ module
 
 public import QPainleve.Geometry.Toric.BaseChange.Boundary.Basic
 
-import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
-
 /-!
 # Coefficient change on the toric boundary
 
@@ -74,12 +72,5 @@ theorem isPullback_boundaryMap_toSpec :
   rw [(boundary).over_eq_subschemeι_comp,
     (Φ.boundaryIdealSheaf S).over_eq_subschemeι_comp]
   exact (isPullback_boundaryMap R S).flip.paste_vert (Φ.isPullback_finiteFanSchemeMap R S)
-
-/-- The coefficient-change morphism of the boundary lies over the base morphism. -/
-@[reassoc]
-theorem boundaryMap_comp_toSpec :
-    boundaryMap R (Φ := Φ) S ≫ ((boundary).subscheme ↘ Spec (.of R)) =
-      ((Φ.boundaryIdealSheaf S).subscheme ↘ Spec (.of S)) ≫ Spec.algebraMap R S :=
-  (isPullback_boundaryMap_toSpec R S (Φ := Φ)).w
 
 end TauCeti.Toric.Fan

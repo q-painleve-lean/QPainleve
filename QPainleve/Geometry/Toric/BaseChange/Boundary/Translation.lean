@@ -8,8 +8,8 @@ module
 public import QPainleve.Geometry.Toric.BaseChange.Boundary.Map
 public import QPainleve.Geometry.Toric.BaseChange.Translation
 
+import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.Geometry.Toric.Fan.Boundary.Ray.Ideal
-import TauCeti.AlgebraicGeometry.IdealSheaf.OfIdealTop
 
 /-!
 # Torus translation on the relative toric boundary
@@ -48,7 +48,7 @@ theorem comap_rayIdealSheaf_torusTranslationIso_hom (χ : Chars) (ρ : Φ.Ray) :
   by_cases h : ρ.toCone ≤ σ
   · rw [Φ.comap_affineChartι_rayIdealSheaf_of_le R ρ σ h, comap_ofIdealSpec,
       CommRingCat.hom_ofHom]
-    rw [rayChartIdeal_map_charTwist]
+    simp [AlgHom.toRingHom_eq_coe]
   rw [Φ.comap_affineChartι_rayIdealSheaf_of_not_le R ρ σ h, comap_top]
 
 /-- Torus translations preserve every intersection of labeled ray divisors. -/
@@ -68,27 +68,18 @@ theorem comap_boundaryIdeal_torusTranslation_hom (χ : Chars) :
 
 local notation "boundary" => Φ.boundaryIdealSheaf R
 
-private theorem boundaryIdeal_le_map_torusTranslation_hom (χ : Chars) :
-    boundary ≤ (boundary).map (Φ.torusTranslationIso R χ).hom :=
-  le_map_iff_comap_le.mpr (comap_boundaryIdeal_torusTranslation_hom R χ).le
-
 /-- The restriction of torus translation to the scheme-theoretic toric boundary. -/
-def boundaryTranslation (χ : Chars) : (boundary).subscheme ≅ (boundary).subscheme := by
-  let t := (Φ.torusTranslationIso R χ).hom
-  let g := subschemeMap boundary boundary t (boundaryIdeal_le_map_torusTranslation_hom R χ)
-  have hs : IsPullback (boundary).subschemeι g t (boundary).subschemeι :=
-    isPullback_of_isClosedImmersion (boundary).subschemeι (boundary).subschemeι g t
-      (subschemeMap_subschemeι _ _ _ _).symm
-      (by simp [t])
-  have := hs.isIso_snd_of_isIso
-  exact asIso g
+def boundaryTranslation (χ : Chars) : (boundary).subscheme ≅ (boundary).subscheme :=
+  ((boundary).exists_iso_of_comap_eq_ker (Φ.torusTranslationIso R χ) (boundary).subschemeι
+    (by rw [ker_subschemeι, comap_boundaryIdeal_torusTranslation_hom])).choose
 
 /-- Boundary translation agrees with the ambient translation under the closed immersion. -/
-@[reassoc, simp]
+@[reassoc (attr := simp)]
 theorem boundaryTranslation_hom_subschemeι (χ : Chars) :
     (boundaryTranslation R (Φ := Φ) χ).hom ≫ (boundary).subschemeι =
       (boundary).subschemeι ≫ (Φ.torusTranslationIso R χ).hom :=
-  subschemeMap_subschemeι _ _ _ (boundaryIdeal_le_map_torusTranslation_hom R χ)
+  ((boundary).exists_iso_of_comap_eq_ker (Φ.torusTranslationIso R χ) (boundary).subschemeι
+    (by rw [ker_subschemeι, comap_boundaryIdeal_torusTranslation_hom])).choose_spec
 
 /-- The boundary translation is an isomorphism over the coefficient ring. -/
 instance isOver_boundaryTranslation_hom (χ : Chars) :
@@ -119,12 +110,9 @@ theorem boundaryTranslation_trans (χ ψ : Chars) :
 theorem boundaryTranslation_symm (χ : Chars) :
     (boundaryTranslation R (Φ := Φ) χ).symm = boundaryTranslation R χ⁻¹ := by
   apply Iso.ext
-  apply (cancel_mono (boundary).subschemeι).mp
-  apply (cancel_epi (boundaryTranslation R (Φ := Φ) χ).hom).mp
-  rw [Iso.symm_hom, Iso.hom_inv_id_assoc, ← Category.assoc, ← Iso.trans_hom,
-    boundaryTranslation_trans, (mul_inv_cancel χ : χ * χ⁻¹ = 1), boundaryTranslation_one,
-    Iso.refl_hom,
-    Category.id_comp]
+  apply Iso.inv_ext
+  rw [← Iso.trans_hom, boundaryTranslation_trans, (mul_inv_cancel χ : χ * χ⁻¹ = 1),
+    boundaryTranslation_one, Iso.refl_hom]
 
 variable (S : Type u) [CommRing S] [Algebra R S]
 

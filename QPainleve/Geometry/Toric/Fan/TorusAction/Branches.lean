@@ -9,9 +9,6 @@ public import QPainleve.AlgebraicGeometry.Curves.Node.CycleAction
 public import QPainleve.Geometry.Toric.Fan.Boundary.Branches
 public import QPainleve.Geometry.Toric.Fan.TorusAction.Automorphism
 
-import QPainleve.Geometry.Toric.BaseChange.Boundary.Translation
-import QPainleve.Geometry.Toric.Fan.Boundary.Automorphism
-
 /-!
 # Torus translations on the branches of the boundary
 
@@ -91,12 +88,13 @@ theorem branchSchemeIso_eq_refl_of_isLift_internalBlowupTower_torusTranslation
 /-- A Picard-trivial automorphism fixing the strict boundary divisors of an
 ordered internal model restricts to a unique boundary automorphism over the base
 field, and its induced isomorphism of the branch scheme is the identity. -/
-theorem existsUnique_boundaryIso_of_internalBlowupPicardBoundaryAut [Nonempty Φ.cones]
+theorem existsUnique_boundaryIso_of_internalBlowupPicardBoundaryAut
     (hreg : Φ.IsRegular) (hc : Φ.IsComplete)
     (g : internalBlowupPicardBoundaryAut K b s c) :
     ∃! a : C ≅ C, ∃ ha : a.hom.IsOver base,
       ι c ≫ (g.val.asIso).hom = a.hom ≫ ι c ∧
         (letI := ha; a.branchSchemeIso (R := K) = Iso.refl (Scheme.branchScheme K C)) := by
+  have := hc.nonempty_cones
   obtain ⟨z, rfl⟩ := (internalBlowupPicardBoundaryAutMulEquiv K b s c hreg hc).surjective g
   have h := internalBlowupPicardBoundaryAutMulEquiv_isLift K b s c hreg hc z
   have hcomm := boundaryι_comp_of_isLift_internalBlowupTower_torusTranslation K b s c c _ h

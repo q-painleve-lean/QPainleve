@@ -8,7 +8,6 @@ module
 public import QPainleve.Geometry.Toric.Fan.Boundary.StrictTransform
 public import QPainleve.Geometry.Toric.Fan.TorusAction.InternalBlowup
 
-import QPainleve.Geometry.Toric.BaseChange.Boundary.Translation
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Automorphism
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Component
 import Mathlib.AlgebraicGeometry.FunctionField
