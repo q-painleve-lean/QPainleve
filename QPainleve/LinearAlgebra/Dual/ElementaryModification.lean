@@ -7,6 +7,7 @@ module
 
 public import QPainleve.LinearAlgebra.Dual.PrincipalDivisor
 public import Mathlib.LinearAlgebra.Dual.Basis
+import TauCeti.LinearAlgebra.Dual.Basic
 import TauCeti.LinearAlgebra.LinearMap.Ker
 
 /-!
@@ -62,8 +63,10 @@ theorem dualMap_elementary_of_section (hi : Function.Injective f)
       Nonempty (Basis J R (Dual S U ⧸ range f.dualMap)) := by
   classical
   obtain ⟨g, hf, hg⟩ := exists_mul_factor_of_injective hi h
-  refine ⟨injective_dualMap_of_comp_smul hf hr, fun l ↦ ⟨l.comp g, ?_⟩,
+  refine ⟨?_, fun l ↦ ⟨l.comp g, ?_⟩,
     ⟨e.dualBasis.map (dualCokernelEquiv ε hdiv hr hf hg).symm⟩⟩
+  · exact (LinearMap.dualMap_injective_of_surjective f.surjective_rangeRestrict).comp
+      ((range f).dualRestrict_injective_of_forall_exists_smul_mem fun y ↦ ⟨x, hr, h y⟩)
   ext z
   simp only [dualMap_apply, comp_apply, hg, map_smul]
   rfl

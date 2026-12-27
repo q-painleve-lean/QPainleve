@@ -6,8 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.Submodule.ElementaryModification
-public import Mathlib.LinearAlgebra.Dual.Defs
-public import Mathlib.Algebra.Module.Projective
+import TauCeti.Algebra.Algebra.Hom
 import TauCeti.LinearAlgebra.Dual.Divisibility
 
 /-!
@@ -26,25 +25,6 @@ namespace LinearMap
 variable {R S U M : Type*} [CommRing R] [CommRing S] [Algebra R S]
   [AddCommGroup U] [AddCommGroup M] [Module S U] [Module S M]
   {f : U →ₗ[S] M} {g : M →ₗ[S] U} {x : S}
-
-/-- A factorization of multiplication by a regular element gives an injection
-of duals in the opposite direction. -/
-theorem injective_dualMap_of_comp_smul (h : ∀ y, f (g y) = x • y)
-    (hx : IsLeftRegular x) : Function.Injective f.dualMap := by
-  intro l r e
-  ext y
-  apply hx
-  simpa only [dualMap_apply, h, map_smul, smul_eq_mul] using
-    LinearMap.congr_fun e (g y)
-
-/-- The complementary factor to an injection whose cokernel is killed by x. -/
-theorem exists_mul_factor_of_injective (hf : Function.Injective f)
-    (h : ∀ y, x • y ∈ range f) :
-    ∃ g : M →ₗ[S] U, (∀ y, f (g y) = x • y) ∧ ∀ z, g (f z) = x • z := by
-  let g := (x • LinearMap.id : M →ₗ[S] M).codRestrictOfInjective f hf h
-  have hg (y : M) : f (g y) = x • y :=
-    LinearMap.codRestrictOfInjective_comp_apply (x • LinearMap.id : M →ₗ[S] M) f hf h y
-  exact ⟨g, hg, fun z ↦ hf (by rw [hg, map_smul])⟩
 
 variable [Module R M] [IsScalarTower R S M]
   (ε : S →ₐ[R] R) (hx : ε x = 0) (hg : ∀ z, g (f z) = x • z)
@@ -101,10 +81,7 @@ theorem surjective_divisorPairing [Module.Projective S M] :
     Function.Surjective (divisorPairing ε hx hg) := by
   intro l
   let : Module S R := Module.compHom R ε.toRingHom
-  let p : S →ₗ[S] R :=
-    { toFun := ε
-      map_add' := map_add ε
-      map_smul' := fun s t ↦ map_mul ε s t }
+  let p := Module.compHom.toLinearMap ε.toRingHom
   let q : M →ₗ[S] R :=
     { toFun := fun y ↦ l ((range f).mkQ y)
       map_add' := by intros; simp
@@ -112,8 +89,7 @@ theorem surjective_divisorPairing [Module.Projective S M] :
         rw [Submodule.mkQ_smul_of_section ε (range f) x (fun t ↦ (hdiv t).mpr)
           (fun m ↦ ⟨g m, hf m⟩), map_smul]
         rfl }
-  obtain ⟨r, he⟩ := Module.projective_lifting_property p q
-    (fun t ↦ ⟨algebraMap R S t, ε.commutes t⟩)
+  obtain ⟨r, he⟩ := Module.projective_lifting_property p q ε.augmentation_surjective
   have he' (y : M) : ε (r y) = l ((range f).mkQ y) := LinearMap.congr_fun he y
   obtain ⟨t, ht⟩ := exists_smul_eq_of_forall_dvd (f := r.comp f) hr fun z ↦ (hdiv _).mpr (by
     rw [comp_apply, he', Submodule.mkQ_apply, (Submodule.Quotient.mk_eq_zero _).mpr
