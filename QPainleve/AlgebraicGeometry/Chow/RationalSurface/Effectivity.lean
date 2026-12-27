@@ -395,8 +395,7 @@ omit rational algClosed [∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk 
 private theorem exists_positive_class_of_canonical_square_neg {h : Pic}
     (hh : 0 < B h h) (hd₀ : 0 ≤ B h K) (hn : B K K < 0) :
     ∃ y : Pic, 0 < B y y ∧ 0 < B h y ∧ B y K < 0 := by
-  have hsym (a b : Pic) : B a b = B b a := by
-    simp only [intersectionBilinForm_apply, classIntersectionNumber_comm]
+  have hsym := (isSymm_intersectionBilinForm k X).eq
   let q : ℤ := -(B K K)
   let d : ℤ := B h K
   have hq : 0 < q := neg_pos.mpr hn
