@@ -142,6 +142,34 @@ theorem apply_projectOffNegOne_eq_zero {c : M} (hc : B c c = -1) (x : M) :
     B (B.projectOffNegOne c x) c = 0 := by
   simp [hc]
 
+/-- Projecting off a class of square `-1` adds the product of the two incidence numbers. -/
+@[simp↓]
+theorem projectOffNegOne_pairing {c : M} (x y : M) (hc : B c c = -1) :
+    B (B.projectOffNegOne c x) (B.projectOffNegOne c y) =
+      B x y + B x c * B c y := by
+  rw [projectOffNegOne_apply B c y, add_right, smul_right, B.apply_projectOffNegOne_eq_zero hc,
+    mul_zero, add_zero, projectOffNegOne_apply, add_left, smul_left]
+
+open Classical in
+/-- Removing a square −1 vector and projecting preserves a weighted sum
+orthogonal to it. Any enumeration of the surviving labels works. -/
+theorem sum_skip {ι κ : Type*} [Fintype ι] [Fintype κ] {D : ι → M} {w : ι → R}
+    (k : ι) (e : κ ≃ {j // j ≠ k})
+    (hnull : B (∑ j, w j • D j) (D k) = 0) (hk : B (D k) (D k) = -1) :
+    ∑ i : κ, w (e.asEmbedding i) •
+        B.projectOffNegOne (D k) (D (e.asEmbedding i)) =
+      ∑ i, w i • D i := by
+  let P := B.projectOffNegOne (D k)
+  have hP : P (∑ i, w i • D i) = ∑ i, w i • D i := by
+    dsimp only [P]
+    rw [BilinForm.projectOffNegOne_apply, hnull, zero_smul, add_zero]
+  have hh := (Fintype.sum_eq_add_sum_subtype_ne (fun j ↦ w j • D j) k).symm
+  rw [← Equiv.sum_comp e (fun j ↦ w j.val • D j.val)] at hh
+  have hc : P (D k) = 0 := by simp [P, hk]
+  have hm := congrArg P hh
+  rw [hP, map_add, map_smul, hc, smul_zero, zero_add, map_sum] at hm
+  simpa only [map_smul, Equiv.asEmbedding_apply] using hm
+
 private theorem span_map_projectOffNegOne_le_ker (c : M) (l : List M) (hc : B c c = -1) :
     span R {x | x ∈ l.map (B.projectOffNegOne c)} ≤ LinearMap.ker (B.flip c) := by
   apply span_le.mpr
@@ -227,6 +255,35 @@ theorem ker_projectOffNegOnes (l : List M)
   refine le_antisymm (fun x hx ↦ ?_) (span_le.mpr (fun x hx ↦ ?_))
   · simpa only [LinearMap.mem_ker.mp hx, sub_zero] using B.sub_projectOffNegOnes_mem_span l x
   · exact B.projectOffNegOnes_eq_zero_of_mem l hsq hx
+
+section
+
+variable {R M ι κ : Type*} [CommRing R] [AddCommGroup M] [Module R M] [Fintype ι] [Fintype κ]
+  {B : BilinForm R M} {D : ι → M} {w : ι → R} {l : List ι}
+  (hl : ∀ c ∈ B.orthogonalizeNegOnes (l.map D), B c c = -1)
+  (e : κ ≃ {i : ι // i ∉ l})
+local notation "P" => B.projectOffNegOnes (l.map D)
+local notation "C" => (fun j ↦ B.projectOffNegOnes (l.map D) (D (Subtype.val (e j))))
+local notation "total" => ∑ i, w i • D i
+
+include hl in
+/-- The projection of a weighted combination keeps only the surviving labels. -/
+theorem projectOffNegOnes_sum_smul_compl :
+    P total = ∑ j, w (e j).val • C j := by
+  rw [map_sum]
+  refine Eq.symm (Fintype.sum_of_injective (fun j ↦ (e j).val)
+    (Subtype.val_injective.comp e.injective) _ _ ?_ (fun _ ↦ (map_smul _ _ _).symm))
+  intro i hi
+  have hm : i ∈ l := by
+    by_contra hn
+    obtain ⟨j, hj⟩ := e.surjective ⟨i, hn⟩
+    exact hi ⟨j, congrArg Subtype.val hj⟩
+  have hz : P (D i) = 0 := by
+    rw [← LinearMap.mem_ker, ker_projectOffNegOnes _ _ hl]
+    exact Submodule.subset_span (List.mem_map_of_mem hm)
+  rw [map_smul, hz, smul_zero]
+
+end
 
 /-- Successive elimination is an idempotent with range the orthogonal complement of the
 original vectors. -/

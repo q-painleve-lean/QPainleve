@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.CharacterTorus.Basic
-public import QPainleve.Geometry.Toric.CharacterTorus.PeriodLocalization
+public import QPainleve.Geometry.Toric.CharacterTorus.Period.Localization
 public import QPainleve.Geometry.Toric.Period.Map
 import TauCeti.Algebra.MonoidAlgebra.IntegrallyClosed
 public import TauCeti.Algebra.MonoidAlgebra.Units

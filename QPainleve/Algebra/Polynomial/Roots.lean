@@ -6,9 +6,11 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.Algebra.Polynomial.Roots
+import TauCeti.Algebra.BigOperators.Associated
+import Mathlib.Algebra.Regular.Pow
 
 /-!
-# Solutions of power equations on units
+# Roots of polynomials and power equations on units
 
 A nonzero integer power of a unit gives a polynomial equation in the unit's
 value, after inverting the target when the exponent is negative.
@@ -32,3 +34,19 @@ theorem Units.finite_setOf_zpow_eq {R : Type*} [CommRing R] [IsDomain R]
     | ofNat m => simpa [w] using hu
     | negSucc m => simpa [w, zpow_negSucc] using congrArg Inv.inv hu
   simpa [IsRoot, sub_eq_zero] using congrArg (fun z : Rˣ ↦ (z : R)) h
+
+open Polynomial in
+/-- A polynomial that vanishes at points with pairwise regular differences
+is divisible by the product of their linear factors. -/
+theorem Polynomial.prod_X_sub_C_dvd_of_regular {R ι : Type*} [CommRing R] {s : Finset ι}
+    {e : ι → R} {p : R[X]} (he : (s : Set ι).Pairwise fun i j ↦ IsRegular (e i - e j))
+    (hp : ∀ i ∈ s, p.eval (e i) = 0) : (∏ i ∈ s, (X - C (e i))) ∣ p := by
+  classical
+  refine Finset.prod_dvd_of_dvd_cancel_of_forall_dvd (fun i hi y h ↦ ?_)
+    fun i hi ↦ dvd_iff_isRoot.mpr (hp i hi)
+  rw [dvd_iff_isRoot, IsRoot, eval_mul, eval_prod] at h
+  rw [dvd_iff_isRoot, IsRoot]
+  have hr : IsRegular (∏ j ∈ s.erase i, (e i - e j)) :=
+    IsRegular.prod fun j hj ↦ he hi (Finset.mem_of_mem_erase hj) (Finset.ne_of_mem_erase hj).symm
+  apply hr.left
+  simpa using h

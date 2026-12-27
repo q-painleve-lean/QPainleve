@@ -141,52 +141,6 @@ private theorem existsUnique_functionFieldMap_character (hc : Φ.IsComplete)
 
 local notation "S" => Spec (CommRingCat.of R)
 
-omit [UniqueFactorizationMonoid R] in
-private theorem torusTranslation_fixes_rayBoundaryPoint
-    (χ : Multiplicative (N →+ ℤ) →* Rˣ) (ρ : Φ.Ray) :
-    (Φ.torusTranslationIso R χ).hom (Φ.rayGenericPoint R ρ).val =
-      (Φ.rayGenericPoint R ρ).val := by
-  let j := Φ.zeroConeChartι R
-  have hj : j = Φ.affineChartι R zeroCone := Φ.zeroConeChartι_def R (Subtype.property zeroCone)
-  let t : X ⟶ X := (Φ.torusTranslationIso R χ).hom
-  have : IsIso t := (Φ.torusTranslationIso R χ).isIso_hom
-  let y := CodimensionOnePoint.mapOfIsOpenImmersion t (Φ.rayGenericPoint R ρ)
-  have hy : y.val ∉ Set.range j := by
-    intro hy
-    have h := Fan.rayGenericPoint_notMem_range_affineChartι_bot R ρ
-      (Subtype.property zeroCone)
-    apply h
-    rw [← Φ.preimage_range_affineChartι_torusTranslationIso R χ zeroCone]
-    simpa only [Set.mem_preimage, y, t, hj, CodimensionOnePoint.coe_mapOfIsOpenImmersion] using hy
-  have hrange : y.val ∉ Set.range (Φ.affineChartι R zeroCone) := by simpa only [hj] using hy
-  obtain ⟨τ, hτ⟩ : y ∈ Set.range (Φ.rayGenericPoint R) :=
-    (Fan.range_rayGenericPoint R (Subtype.property zeroCone)).symm ▸ hrange
-  have hx : (Φ.rayGenericPoint R τ).val =
-      t (Φ.rayGenericPoint R ρ).val := by
-    rw [hτ, CodimensionOnePoint.coe_mapOfIsOpenImmersion]
-  have hval (m : N →+ ℤ) : m τ.primitiveGenerator = m ρ.primitiveGenerator := by
-    rw [← Φ.ord_functionFieldCharacter_rayGenericPoint R τ, hx,
-      ← Scheme.Hom.ord_functionFieldMap_of_isIso_stalkMap t]
-    exact (congrArg (fun f ↦ (X).ord f (Φ.rayGenericPoint R ρ).val)
-      (Φ.functionFieldMap_torusTranslationIso_character R χ m)).trans
-      (Φ.ord_rayGenericPoint_mul_character R ρ _ (χ (ofAdd m)).ne_zero m)
-  have := Φ.lattice.free
-  let b := Module.Free.chooseBasis ℤ N
-  have hgen : τ.primitiveGenerator = ρ.primitiveGenerator :=
-    b.ext_elem_iff.2 fun l ↦ hval (b.coord l).toAddMonoidHom
-  have hEq := Ray.primitiveGenerator_injective hgen
-  simpa only [hEq] using hx.symm
-
-omit [UniqueFactorizationMonoid R] in
-/-- Every torus translation preserves the reduced ideal sheaf of each ray divisor. -/
-@[simp]
-theorem comap_rayBoundaryIdeal_torusTranslation_hom
-    (χ : Multiplicative (N →+ ℤ) →* Rˣ) (ρ : Φ.Ray) :
-    (Φ.rayIdealSheaf R ρ).comap (Φ.torusTranslationIso R χ).hom =
-      Φ.rayIdealSheaf R ρ :=
-  (Φ.comap_rayIdealSheaf_eq_iff R (Φ.torusTranslationIso R χ) ρ).mpr
-    (Φ.torusTranslation_fixes_rayBoundaryPoint R χ ρ)
-
 /-- A base-preserving automorphism of a regular complete fan scheme that fixes every
 ray divisor is translation by a unique torus point. -/
 theorem existsUnique_torusTranslation_of_comap_rayBoundaryIdeal_eq (hc : Φ.IsComplete) (e : X ≅ X)

@@ -12,7 +12,7 @@ import QPainleve.SignedClusterModularGroup.SarkisovDegree.Plane.Multiplicity
 
 import QPainleve.Geometry.Toric.Fan.Boundary.Component
 import QPainleve.Geometry.Toric.Fan.Mutation.Hirzebruch
-import QPainleve.LinearAlgebra.Determinant.Dual
+import QPainleve.LinearAlgebra.Determinant.Dual.Basic
 import QPainleve.AlgebraicGeometry.Blowup.Projective.Global
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
