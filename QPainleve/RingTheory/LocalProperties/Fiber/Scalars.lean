@@ -113,21 +113,4 @@ theorem baseChange_eq_zero_and_isUnit_iff_existsUnique_units_smul_of_isPure
     rw [← baseChange_eq_zero_iff_existsUnique_smul_of_isPure he hd hev hp]
     rw [map_smul, baseChange_tmul, he, TensorProduct.tmul_zero, smul_zero]
 
-variable [Module.FaithfullyFlat R A]
-
-/-- For a faithfully flat evaluation algebra, every solution is a unique
-scalar multiple of the distinguished solution after arbitrary base change. -/
-theorem baseChange_eq_zero_iff_existsUnique_smul (x : S ⊗[R] M) :
-    d.baseChange S x = 0 ↔ ∃! c : S, x = c • ((1 : S) ⊗ₜ[R] e) := by
-  exact baseChange_eq_zero_iff_existsUnique_smul_of_isPure he hd hev
-    (Module.FaithfullyFlat.isPure_linearMap R A) x
-
-/-- For a faithfully flat evaluation algebra, invertibly evaluated solutions
-are unique unit multiples of the distinguished solution after arbitrary base change. -/
-theorem baseChange_eq_zero_and_isUnit_iff_existsUnique_units_smul (x : S ⊗[R] M) :
-    d.baseChange S x = 0 ∧ IsUnit (ev.baseChange S x) ↔
-      ∃! c : Sˣ, x = c.val • ((1 : S) ⊗ₜ[R] e) := by
-  exact baseChange_eq_zero_and_isUnit_iff_existsUnique_units_smul_of_isPure he hd hev
-    (Module.FaithfullyFlat.isPure_linearMap R A) x
-
 end LinearMap

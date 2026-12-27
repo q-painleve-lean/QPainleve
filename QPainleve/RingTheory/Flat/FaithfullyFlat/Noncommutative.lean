@@ -66,9 +66,7 @@ theorem isPure_linearMap (R A : Type*) [CommRing R] [Ring A] [Algebra R A]
 /-- The structure map of a faithfully flat algebra reflects units, including
 when the algebra is noncommutative. -/
 instance isLocalHom_algebraMap (A : Type*) [Ring A] [Algebra R A] [Module.FaithfullyFlat R A] :
-    IsLocalHom (algebraMap R A) where
-  map_nonunit r h := by
-    apply (surjective_smul_iff_isUnit R A).mp
-    simpa only [Algebra.smul_def] using (IsUnit.isUnit_iff_mulLeft_bijective.mp h).surjective
+    IsLocalHom (algebraMap R A) :=
+  (isPure_linearMap R A).isLocalHom_algebraMap
 
 end Module.FaithfullyFlat
