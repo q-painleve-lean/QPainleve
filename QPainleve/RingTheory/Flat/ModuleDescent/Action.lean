@@ -38,6 +38,13 @@ def baseChangeAction (ρ : B →ₐ[R] Module.End R M) :
   letI := ρ.isScalarTower_compHom (M := M)
   TauCeti.CentralBaseChange.lsmul R S B M
 
+/-- The action of a pure algebra tensor on the entire scalar extension. -/
+theorem baseChangeAction_tmul_eq_smul (ρ : B →ₐ[R] Module.End R M) (s : S) (b : B) :
+    baseChangeAction R S ρ (s ⊗ₜ[R] b) = s • (ρ b).baseChange S := by
+  let := Module.compHom M ρ.toRingHom
+  let := ρ.isScalarTower_compHom (M := M)
+  exact TauCeti.CentralBaseChange.lsmul_tmul (M := M) s b
+
 @[simp] theorem baseChangeAction_tmul (ρ : B →ₐ[R] Module.End R M)
     (s : S) (b : B) (t : S) (x : M) :
     baseChangeAction R S ρ (s ⊗ₜ[R] b) (t ⊗ₜ[R] x) = (s * t) ⊗ₜ[R] ρ b x := by

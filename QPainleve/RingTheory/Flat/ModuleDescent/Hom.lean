@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.RingTheory.Flat.ModuleDescent.Basic
+public import QPainleve.RingTheory.Flat.ModuleDescent.Canonical
 
 /-!
 # Morphisms of module descent data
@@ -101,6 +101,23 @@ def CompatibleHom.descendEquiv (he : D.CompatibleHom E e.toLinearMap) :
 @[simp] theorem CompatibleHom.descendEquiv_symm_toLinearMap (he : D.CompatibleHom E e.toLinearMap) :
     he.descendEquiv.symm.toLinearMap = he.symm.descend := by rfl
 
+theorem compatibleHom_refl (D : ModuleDescent R S M) :
+    D.CompatibleHom D (LinearEquiv.refl S M).toLinearMap :=
+  D.compatibleHom_id
+
+theorem CompatibleHom.trans {e' : N ≃ₗ[S] L} (he : D.CompatibleHom E e.toLinearMap)
+    (he' : E.CompatibleHom F e'.toLinearMap) :
+    D.CompatibleHom F (e.trans e').toLinearMap :=
+  he'.comp he
+
+@[simp] theorem CompatibleHom.descendEquiv_refl (D : ModuleDescent R S M) :
+    D.compatibleHom_refl.descendEquiv = LinearEquiv.refl R D.descended := by rfl
+
+-- As for descend_comp, the two descended maps determine the middle datum.
+@[simp ←] theorem CompatibleHom.descendEquiv_trans {e' : N ≃ₗ[S] L}
+    (he : D.CompatibleHom E e.toLinearMap) (he' : E.CompatibleHom F e'.toLinearMap) :
+    (he.trans he').descendEquiv = he.descendEquiv.trans he'.descendEquiv := by rfl
+
 end Semiring
 
 variable {R S M N : Type*} [CommRing R] [CommRing S] [Algebra R S]
@@ -110,12 +127,31 @@ variable {R S M N : Type*} [CommRing R] [CommRing S] [Algebra R S]
 
 variable [Module.Flat R S]
 
+/-- The comparison is an isomorphism of descent data over the canonical coaction. -/
+theorem compatibleHom_baseChangeEquiv :
+    (baseChange R S D.descended).CompatibleHom D D.baseChangeEquiv.toLinearMap := by
+  intro x
+  induction x using TensorProduct.inductionOn with
+  | tmul s y => simp [smul_tmul']
+  | add x y hx hy => simp only [map_add, hx, hy]
+
 /-- Extend a map on the fixed modules to the local modules. -/
 def extendHom (u : D.descended →ₗ[R] E.descended) : M →ₗ[S] N :=
   D.isBaseChange.lift (E.descended.subtype ∘ₗ u)
 
 @[simp] theorem extendHom_coe (u : D.descended →ₗ[R] E.descended) (x : D.descended) :
     D.extendHom E u x = u x := D.isBaseChange.lift_eq _ x
+
+variable {L : Type*} [AddCommGroup L] [Module R L] [Module S L] [IsScalarTower R S L]
+    (F : ModuleDescent R S L)
+
+@[simp] theorem extendHom_id : D.extendHom D LinearMap.id = LinearMap.id :=
+  D.isBaseChange.algHom_ext _ _ fun x ↦ by simp
+
+@[simp] theorem extendHom_comp (v : E.descended →ₗ[R] F.descended)
+    (u : D.descended →ₗ[R] E.descended) :
+    D.extendHom F (v ∘ₗ u) = E.extendHom F v ∘ₗ D.extendHom E u :=
+  D.isBaseChange.algHom_ext _ _ fun x ↦ by simp
 
 theorem compatibleHom_extendHom (u : D.descended →ₗ[R] E.descended) :
     D.CompatibleHom E (D.extendHom E u) := by
@@ -157,6 +193,15 @@ def extendEquiv (u : D.descended ≃ₗ[R] E.descended) : M ≃ₗ[S] N :=
 
 @[simp] theorem extendEquiv_symm_toLinearMap (u : D.descended ≃ₗ[R] E.descended) :
     (D.extendEquiv E u).symm.toLinearMap = E.extendHom D u.symm.toLinearMap := by rfl
+
+@[simp] theorem extendEquiv_refl :
+    D.extendEquiv D (LinearEquiv.refl R D.descended) = LinearEquiv.refl S M :=
+  LinearEquiv.toLinearMap_injective D.extendHom_id
+
+@[simp] theorem extendEquiv_trans (u : D.descended ≃ₗ[R] E.descended)
+    (v : E.descended ≃ₗ[R] F.descended) :
+    D.extendEquiv F (u.trans v) = (D.extendEquiv E u).trans (E.extendEquiv F v) :=
+  LinearEquiv.toLinearMap_injective (D.extendHom_comp E F v.toLinearMap u.toLinearMap)
 
 /-- Isomorphisms of the fixed modules correspond to compatible local isomorphisms. -/
 def isoEquiv : {e : M ≃ₗ[S] N // D.CompatibleHom E e.toLinearMap} ≃
