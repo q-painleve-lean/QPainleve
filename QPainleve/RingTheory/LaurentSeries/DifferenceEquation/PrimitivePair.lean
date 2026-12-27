@@ -96,4 +96,24 @@ theorem FullProductCondition.exists_solution (h : FullProductCondition a b u v q
   rw [he', T.apply_symm_apply]
   exact he
 
+/-- If the product test holds at one cutoff containing the input, the unique
+solution at that cutoff belongs to every lattice containing the input. -/
+theorem FullProductCondition.existsUnique_solution_of_mem (h : FullProductCondition a b u v q c)
+    {Y : Matrix (ZMod m) (ZMod n) R⸨X⸩} (hy : Y ∈ cyclicMatrixLattice R R m n c) :
+    let T := cyclicMatrixShift a b u v q
+    ∃! X, T.symm X - X = Y ∧ X + Y - T (X + Y) = Y ∧
+      ∀ d : ℚ, Y ∈ cyclicMatrixLattice R R m n d → X ∈ cyclicMatrixLattice R R m n d := by
+  intro T
+  have solve {d : ℚ} (hd : c ≤ d) (hY : Y ∈ cyclicMatrixLattice R R m n d) :=
+    (h.mono hd).exists_solution ha hb (cyclicMatrixLattice_antitone R
+      (add_le_of_nonpos_right (min_le_left _ _)) hY)
+  obtain ⟨X, ⟨_, he, hf⟩, huniq⟩ := solve le_rfl hy
+  refine ⟨X, ⟨he, hf, ?_⟩, fun Z hz ↦ huniq Z ⟨hz.2.2 c hy, hz.1, hz.2.1⟩⟩
+  intro d hd
+  have hm : Y ∈ cyclicMatrixLattice R R m n (max c d) :=
+    (max_choice c d).elim (fun e ↦ e.symm ▸ hy) (fun e ↦ e.symm ▸ hd)
+  obtain ⟨Z, ⟨hz, he', hf'⟩, _⟩ := solve (le_max_left _ _) hm
+  have heq := huniq Z ⟨cyclicMatrixLattice_antitone R (le_max_left _ _) hz, he', hf'⟩
+  exact heq ▸ cyclicMatrixLattice_antitone R (le_max_right _ _) hz
+
 end TauCeti.LaurentSeries
