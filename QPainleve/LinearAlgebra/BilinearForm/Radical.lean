@@ -11,6 +11,7 @@ public import Mathlib.LinearAlgebra.QuadraticForm.Radical
 
 import QPainleve.LinearAlgebra.QuadraticForm.Radical
 import TauCeti.LinearAlgebra.BilinearForm.Basic
+import TauCeti.LinearAlgebra.SesquilinearForm.TorsionFree
 
 /-!
 # Primitive radicals of orthogonal complements
@@ -27,7 +28,7 @@ open Submodule
 namespace LinearMap.BilinForm
 
 variable {L : Type*} [AddCommGroup L] [Module.Finite ℤ L] {B : LinearMap.BilinForm ℤ L}
-  [LinearMap.IsPerfPair B] {S : Submodule ℤ L} {δ : L}
+  [hpair : LinearMap.IsPerfPair B] {S : Submodule ℤ L} {δ : L}
   (hS : S ⊓ B.orthogonal S = ℤ ∙ δ)
 
 include hS in
@@ -35,8 +36,7 @@ include hS in
 has the same integral radical line. No symmetry of the ambient pairing is needed. -/
 theorem orthogonal_inf_flip_orthogonal_eq_span (hp : TauCeti.IsPrimitive δ) :
     B.orthogonal S ⊓ B.flip.orthogonal (B.orthogonal S) = ℤ ∙ δ := by
-  have : Module.IsTorsionFree ℤ L :=
-    (LinearMap.IsPerfPair.bijective_left B).injective.moduleIsTorsionFree B (map_smul B)
+  have : Module.IsTorsionFree ℤ L := hpair.separatingLeft.isTorsionFree
   rw [B.orthogonal_inf_flip_orthogonal_eq_saturation, hS]
   apply le_antisymm _ ((Submodule.saturation _).le_closure _)
   intro x hx
@@ -46,9 +46,11 @@ theorem orthogonal_inf_flip_orthogonal_eq_span (hp : TauCeti.IsPrimitive δ) :
 variable {K : Type*} [AddCommGroup K]
 
 include hS in
-/-- A marking of the orthogonal complement that records negative squares
-takes a primitive radical generator to a primitive generator of the quadratic radical. -/
-theorem radical_eq_span_of_orthogonal_marking (hB : B.IsSymm) (hp : TauCeti.IsPrimitive δ)
+/-- A marking of the orthogonal complement that records negative squares takes
+a primitive radical generator to a primitive generator of the quadratic radical.
+Symmetry is needed only on the orthogonal complement being marked. -/
+theorem radical_eq_span_of_orthogonal_marking
+    (hB : (B.restrict (B.orthogonal S)).IsSymm) (hp : TauCeti.IsPrimitive δ)
     (q : B.orthogonal S ≃ₗ[ℤ] K) {Q : QuadraticForm ℤ K}
     (hQ : ∀ x, Q x = -B (q.symm x).val (q.symm x).val) :
     ∃ d : K, (q.symm d).val = δ ∧ TauCeti.IsPrimitive d ∧ Q.radical = ℤ ∙ d := by
@@ -62,9 +64,16 @@ theorem radical_eq_span_of_orthogonal_marking (hB : B.IsSymm) (hp : TauCeti.IsPr
   · exact TauCeti.IsPrimitive.of_map (g := (B.orthogonal _).subtype) hp
   · have hpol (x y : K) :
         Q.polarBilin x y = -2 * B (q.symm x).val (q.symm y).val := by
-      rw [QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar, hQ, hQ, hQ, map_add]
-      rw [Submodule.coe_add, hB.apply_add_self]
-      ring
+      let P := (B.restrict (B.orthogonal S)).toQuadraticMap
+      have h : Q = -(P.comp q.symm.toLinearMap) := by
+        ext t
+        exact hQ t
+      rw [h, QuadraticMap.polarBilin_apply_apply]
+      change QuadraticMap.polar (-(⇑(P.comp q.symm.toLinearMap))) x y = _
+      rw [QuadraticMap.polar_neg, ← QuadraticMap.polarBilin_apply_apply,
+        QuadraticMap.polarBilin_comp, LinearMap.compl₁₂_apply, QuadraticMap.polarBilin_apply_apply,
+        hB.polar_toQuadraticMap, neg_mul]
+      rfl
     rw [QuadraticMap.radical_eq_ker_polarBilin_of_isAddTorsionFree]
     ext x
     rw [LinearMap.mem_ker, LinearMap.ext_iff, Submodule.mem_span_singleton]
