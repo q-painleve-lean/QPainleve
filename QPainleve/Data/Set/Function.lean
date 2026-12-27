@@ -26,16 +26,20 @@ theorem InjOn.eq_of_apply_eq_of_mem_imp {α β : Type*} {γ : Sort*} {f : α →
   · exact hs hx
   · exact congrArg g (hf hx (show f y ∉ s from hxy ▸ hx) hxy)
 
-/-- Bijections with the same map on two nested domains agree over the
-intersection of their targets. -/
-theorem BijOn.inter_of_subset_or_subset {α β : Type*} {f : α → β} {s t : Set α} {u v : Set β}
-    (hs : BijOn f s u) (ht : BijOn f t v) (h : s ⊆ t ∨ t ⊆ s) :
-    BijOn f (s ∩ t) (u ∩ v) := by
-  apply hs.inter ht
-  rcases h with h | h
-  · rw [union_eq_right.mpr h]
-    exact ht.injOn
-  · rw [union_eq_left.mpr h]
-    exact hs.injOn
+/-- Transport the difference bijection across the inverse of an equivalence. -/
+theorem BijOn.symm_sub_of_sub {α : Type*} [Sub α] {e : α ≃ α} {s t u : Set α}
+    (he : BijOn e s t) (hf : BijOn (fun x ↦ x - e x) s u) :
+    BijOn (fun y ↦ e.symm y - y) t u :=
+  (hf.comp he.equiv_symm).congr fun y _ ↦ by simp
+
+/-- Solutions to the same equation in nested domains coincide. Targets may differ. -/
+theorem BijOn.eq_of_antitone {ι α β : Type*} [LinearOrder ι]
+    {L : ι → Set α} {f : α → β} {c d : ι} {U V : Set β}
+    (hc : BijOn f (L c) U) (hd : BijOn f (L d) V) (hL : Antitone L)
+    {x y : α} (hx : x ∈ L c) (hy : y ∈ L d) (he : f x = f y) :
+    x = y := by
+  rcases le_total c d with h | h
+  · exact hc.injOn hx (hL h hy) he
+  · exact hd.injOn (hL h hx) hy he
 
 end Set
