@@ -9,7 +9,8 @@ public import Mathlib.RingTheory.Spectrum.Prime.FreeLocus
 public import TauCeti.RingTheory.LocalProperties.Fiber
 import Mathlib.RingTheory.Flat.FaithfullyFlat.Basic
 import TauCeti.RingTheory.Spectrum.Prime.Semicontinuity
-import TauCeti.LinearAlgebra.TensorProduct.Quotient
+public import QPainleve.LinearAlgebra.TensorProduct.Bijective
+import TauCeti.RingTheory.Spectrum.Prime.Point
 import Mathlib.RingTheory.SimpleModule.Rank
 
 /-!
@@ -42,56 +43,43 @@ theorem acyclicLocus_def :
 theorem mem_acyclicLocus (p : PrimeSpectrum R) :
     p ∈ f.acyclicLocus ↔ Bijective (f.baseChange p.asIdeal.ResidueField) := by rfl
 
-private theorem bijective_iterated (S K : Type*) [CommRing S] [CommRing K]
-    [Algebra R S] [Algebra R K] [Algebra S K] [IsScalarTower R S K] :
-    Bijective ((f.baseChange S).baseChange K) ↔ Bijective (f.baseChange K) := by
-  rw [baseChange_baseChange, coe_comp, coe_comp]
-  exact (Equiv.comp_bijective _
-    (TensorProduct.AlgebraTensorModule.cancelBaseChange R S K K N).symm.toEquiv).trans
-    (Equiv.bijective_comp (TensorProduct.AlgebraTensorModule.cancelBaseChange R S K K M).toEquiv _)
-
-variable [Module.Finite R M] [Module.Finite R N]
-
-omit [Module.Finite R M] in
-private theorem finrank_coker_zero_iff (K : Type*) [Field K] [Algebra R K] :
-    finrank K (K ⊗[R] (N ⧸ range f)) = 0 ↔ Surjective (f.baseChange K) := by
-  rw [(f.cokernelBaseChangeEquiv (S := K)).finrank_eq, finrank_zero_iff,
-    Submodule.Quotient.subsingleton_iff, range_eq_top]
-
-/-- Over any field, test acyclicity using just the dimensions of the two terms
-and of the cokernel before base change. -/
-theorem bijective_baseChange_field_iff (K : Type*) [Field K] [Algebra R K] :
-    Bijective (f.baseChange K) ↔ finrank K (K ⊗[R] M) = finrank K (K ⊗[R] N) ∧
-      finrank K (K ⊗[R] (N ⧸ range f)) = 0 := by
-  rw [finrank_coker_zero_iff]
-  exact ⟨fun h ↦ ⟨(LinearEquiv.ofBijective _ h).finrank_eq, h.2⟩,
-    fun ⟨he, hs⟩ ↦ OrzechProperty.bijective_of_surjective_of_finrank_le _ hs he.le⟩
-
-omit [Module.Finite R M] [Module.Finite R N] in
 /-- The test at a point can be performed over any extension of its residue field. -/
 theorem mem_acyclicLocus_iff_of_field (p : PrimeSpectrum R) (K : Type*) [Field K] [Algebra R K]
     (hp : (algebraMap R K).ker = p.asIdeal) :
     p ∈ f.acyclicLocus ↔ Bijective (f.baseChange K) := by
-  let φ := Ideal.ResidueField.lift p.asIdeal (algebraMap R K) hp.ge (fun x hx ↦
-    isUnit_iff_ne_zero.mpr (fun he ↦ hx (hp ▸ (show x ∈ (algebraMap R K).ker from he))))
-  let := φ.toAlgebra
-  have : IsScalarTower R p.asIdeal.ResidueField K :=
-    IsScalarTower.of_algebraMap_eq fun x ↦ (Ideal.ResidueField.lift_algebraMap _ _ _ _ _).symm
-  rw [mem_acyclicLocus, ← f.bijective_iterated p.asIdeal.ResidueField K,
+  obtain ⟨_, _⟩ := Ideal.exists_algebra_residueField_isScalarTower p.asIdeal hp
+  rw [mem_acyclicLocus, ← f.bijective_baseChange_baseChange_iff p.asIdeal.ResidueField K,
     baseChange_bijective_iff (A := K) (f := f.baseChange p.asIdeal.ResidueField)]
 
-omit [Module.Finite R M] [Module.Finite R N] in
 /-- The acyclic locus pulls back along any ring map, without flatness or
 projectivity hypotheses. -/
 theorem acyclicLocus_baseChange (S : Type*) [CommRing S] [Algebra R S] :
     (f.baseChange S).acyclicLocus =
       PrimeSpectrum.comap (algebraMap R S) ⁻¹' f.acyclicLocus := by
   ext p
-  rw [Set.mem_preimage, mem_acyclicLocus, f.bijective_iterated S p.asIdeal.ResidueField]
+  rw [Set.mem_preimage, mem_acyclicLocus,
+    f.bijective_baseChange_baseChange_iff S p.asIdeal.ResidueField]
   exact (f.mem_acyclicLocus_iff_of_field _ _ (by
     rw [IsScalarTower.algebraMap_eq R S p.asIdeal.ResidueField, ← RingHom.comap_ker,
       Ideal.ker_algebraMap_residueField]
     rfl)).symm
+
+/-- Isomorphic two-term complexes have identical acyclic loci, without
+finiteness or projectivity assumptions on the modules. -/
+theorem acyclicLocus_congr {M' N' : Type*} [AddCommGroup M'] [Module R M']
+    [AddCommGroup N'] [Module R N'] (eM : M ≃ₗ[R] M') (eN : N ≃ₗ[R] N')
+    (f' : M' →ₗ[R] N') (h : eN.toLinearMap ∘ₗ f = f' ∘ₗ eM.toLinearMap) :
+    f.acyclicLocus = f'.acyclicLocus := by
+  ext p
+  let k := p.asIdeal.ResidueField
+  have he := congrArg (baseChange k) h
+  rw [baseChange_comp, baseChange_comp] at he
+  rw [mem_acyclicLocus, mem_acyclicLocus]
+  refine (Equiv.comp_bijective _ (eN.baseChange R k).toEquiv).symm.trans ?_
+  refine Iff.trans ?_ (Equiv.bijective_comp (eM.baseChange R k).toEquiv _)
+  exact iff_of_eq (congrArg (fun g : _ →ₗ[k] _ ↦ Bijective g) he)
+
+variable [Module.Finite R M] [Module.Finite R N]
 
 /-- For finite flat terms the obstruction consists of the rank mismatch and
 the support of the cokernel. No finiteness of the kernel is needed. -/
@@ -117,9 +105,15 @@ theorem isOpen_acyclicLocus [Projective R N] : IsOpen f.acyclicLocus := by
   rw [rankAtStalk_eq, rankAtStalk_eq] at hn
   have hz : finrank q.asIdeal.ResidueField (q.asIdeal.Fiber (N ⧸ range f)) = 0 :=
     Nat.eq_zero_of_le_zero (Nat.le_of_lt_succ hc)
-  have hs := (f.finrank_coker_zero_iff q.asIdeal.ResidueField).mp hz
+  have hs := (f.finrank_baseChange_coker_eq_zero_iff q.asIdeal.ResidueField).mp hz
   exact OrzechProperty.bijective_of_surjective_of_finrank_le _ hs
     ((Nat.le_of_lt_succ hm).trans_eq (hp.1.trans hn.symm))
+
+/-- Global acyclicity of a map of finite modules with projective target
+is detected by its fibres over all primes. -/
+theorem acyclicLocus_eq_univ_iff [Projective R N] : f.acyclicLocus = Set.univ ↔ Bijective f := by
+  rw [Set.eq_univ_iff_forall, bijective_iff_forall_bijective_lTensor_residueField]
+  rfl
 
 /-- Acyclicity after scalar extension is equivalent to the entire image of
 the test spectrum lying in the acyclic locus. -/
@@ -127,9 +121,7 @@ theorem bijective_baseChange_iff_range_subset_acyclicLocus [Projective R N]
     (S : Type*) [CommRing S] [Algebra R S] :
     Bijective (f.baseChange S) ↔
       Set.range (PrimeSpectrum.comap (algebraMap R S)) ⊆ f.acyclicLocus := by
-  rw [← Set.preimage_eq_univ_iff, ← acyclicLocus_baseChange, Set.eq_univ_iff_forall,
-    bijective_iff_forall_bijective_lTensor_residueField]
-  rfl
+  rw [← Set.preimage_eq_univ_iff, ← acyclicLocus_baseChange, acyclicLocus_eq_univ_iff]
 
 omit [Module.Finite R M] in
 /-- For maps between fibrewise lines with a common source, their acyclic
