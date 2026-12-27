@@ -65,8 +65,7 @@ theorem Intertwines.add (h : A.Intertwines B f l a ha) (h' : A.Intertwines B e f
   intro x
   have he := h (A.shift b hb x)
   rw [h' x, A.comp, B.comp, map_smul] at he
-  simpa only [smul_smul, Units.inv_mul, one_smul] using
-    congrArg (fun y : W k ↦ (↑(c a b)⁻¹ : R) • y) he
+  exact (c a b).isUnit.smul_left_cancel.mp he
 
 /-- Compatibility can be cancelled on the source side because translations
 are surjective. -/
