@@ -36,7 +36,7 @@ include H
 
 /-- After an arbitrary affine change of base the only global functions on the
 projective line come from the base. -/
-theorem isIso_appTop_of_isPullback [IsAffine S] : IsIso p.appTop := by
+private theorem isIso_appTop_of_isPullback [IsAffine S] : IsIso p.appTop := by
   exact TauCeti.AlgebraicGeometry.Scheme.isIso_appTop_of_isPullback_projectiveLine
     (H.paste_horiz (isPullback_baseChangeProjection_of_spec (ULift.{u} ℤ)
       (specULiftZIsTerminal.from (Spec (.of R)))).flip)
