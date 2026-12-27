@@ -38,4 +38,9 @@ def characterAction :
     characterAction α χ (of g) = (χ g : R) • of g := by
   simp [characterAction]
 
+@[simp] theorem characterAction_symm_of (χ : G →* Rˣ) (g : G) :
+    (characterAction α χ).symm (of g) = ((χ g)⁻¹ : Rˣ).val • of g := by
+  rw [← AlgEquiv.aut_inv, ← map_inv, characterAction_of]
+  rfl
+
 end TauCeti.TwistedMonoidAlgebra
