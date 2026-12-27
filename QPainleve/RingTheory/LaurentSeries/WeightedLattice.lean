@@ -93,6 +93,15 @@ theorem mulVec_mem_lattice {R ι κ : Type*} [Semiring R] [Fintype κ]
   rw [Matrix.mulVec_apply, dotProduct]
   exact Submodule.sum_mem _ fun j _ ↦ mul_mem_lattice (hA j) (hv j)
 
+/-- The weighted filtration is the product of ordinary filtrations at the
+coordinatewise rounded cutoffs. -/
+theorem weightedLattice_eq_pi {Γ ι : Type*} [Ring Γ] [LinearOrder Γ] [FloorRing Γ]
+    (u : ι → Γ) (c : Γ) (R V : Type*) [Semiring R] [AddCommMonoid V] [Module R V] :
+    weightedLattice R V u c = Submodule.pi Set.univ (fun i ↦ lattice R V ⌈c - u i⌉) := by
+  ext x
+  simp only [mem_weightedLattice_iff_forall_mem_lattice, Submodule.mem_pi, Set.mem_univ,
+    forall_true_left]
+
 section Quotient
 
 variable {Γ ι : Type*} [Ring Γ] [LinearOrder Γ] [FloorRing Γ]

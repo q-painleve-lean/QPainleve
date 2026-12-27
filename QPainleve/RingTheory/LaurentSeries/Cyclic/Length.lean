@@ -7,7 +7,7 @@ module
 
 public import TauCeti.RingTheory.LaurentSeries.DifferenceEquation.CyclicBlock
 import all TauCeti.RingTheory.LaurentSeries.DifferenceEquation.CyclicBlock
-public import QPainleve.RingTheory.LaurentSeries.WeightedLattice
+public import QPainleve.RingTheory.LaurentSeries.WeightedLattice.Index
 import TauCeti.Algebra.BigOperators.Ring.Int
 import TauCeti.Algebra.Module.Submodule.Quotient.Basic
 import QPainleve.Data.ZMod.IntCast
@@ -170,5 +170,65 @@ theorem finrank_cyclicMatrixLatticeQuotient_add_reverse [StrongRankCondition R]
         (a * n - b * m).natAbs * finrank R V := by
   rw [finrank_cyclicMatrixLatticeQuotient_shift, finrank_cyclicMatrixLatticeQuotient_shift,
     ← add_mul, ← neg_sub (a * n) (b * m), Int.toNat_add_toNat_neg_eq_natAbs]
+
+/-- Signed index of a cyclic block shift, valid for any rational cutoff and
+any translation on each side, including translations with several cycles. -/
+theorem lengthIndex_cyclicMatrixLattice (m n : ℕ) [NeZero m] [NeZero n] (a b : ℤ) (c : ℚ) :
+    (cyclicMatrixLattice R V m n c).lengthIndex
+      (cyclicMatrixLattice R V m n (c + ((a : ℚ) / m - (b : ℚ) / n))) =
+        (a * n - b * m) * (Module.length R V).toNat := by
+  rw [Submodule.lengthIndex_def, (cyclicMatrixLatticeQuotientUncurry R V m n _ _).length_eq,
+    (cyclicMatrixLatticeQuotientUncurry R V m n _ _).length_eq, ← Submodule.lengthIndex_def,
+    lengthIndex_weightedLattice, sum_ceil_sub_cyclicWeight_shift]
+
+/-- Laurent slots of the extra modes of a cyclic matrix shift. A slot identifies
+a matrix entry and the actual Laurent exponent in that entry. -/
+abbrev cyclicMatrixShiftExcessWindow (m n : ℕ) (a b : ℤ) (c : ℚ) :=
+  Σ p : ZMod m × ZMod n,
+    ↥(Finset.Ico ⌈c + min 0 ((a : ℚ) / m - (b : ℚ) / n) - cyclicWeight m n p⌉
+      ⌈c - cyclicWeight m n p⌉)
+
+/-- The number of extra modes is the negative part of the signed determinant,
+including for pairs of periods with a common factor. -/
+theorem card_cyclicMatrixShiftExcessWindow (m n : ℕ) [NeZero m] [NeZero n] (a b : ℤ) (c : ℚ) :
+    Fintype.card (cyclicMatrixShiftExcessWindow m n a b c) = (b * m - a * n).toNat := by
+  rw [Fintype.card_sigma]
+  simp only [Fintype.card_coe, Int.card_Ico]
+  -- Count in reverse, from the transported cutoff back to c, with rank-one coefficients.
+  have h := finrank_cyclicMatrixLatticeQuotient_shift ℚ ℚ m n (-a) (-b)
+    (c + ((a : ℚ) / m - (b : ℚ) / n))
+  rw [finrank_cyclicMatrixLatticeQuotient, Module.finrank_self, mul_one, mul_one,
+    show c + ((a : ℚ) / m - (b : ℚ) / n) + ((↑(-a) : ℚ) / m - (↑(-b) : ℚ) / n) = c by
+      push_cast; ring,
+    neg_mul, neg_mul, neg_sub_neg] at h
+  rw [← h]
+  refine sum_congr rfl fun p _ ↦ ?_
+  rw [add_min, add_zero, ← min_sub_sub_right, Int.ceil_mono.map_min]
+  omega
+
+/-- For arbitrary coefficient modules, the quotient recording excess modes
+has one copy of the module per unit of negative cross product. -/
+def cyclicMatrixLatticeExcessEquiv (a b : ℤ) (c : ℚ) :
+    cyclicMatrixLatticeQuotient R V m n (c + min 0 ((a : ℚ) / m - (b : ℚ) / n)) c ≃ₗ[R]
+      (Fin (b * m - a * n).toNat → V) :=
+  (cyclicMatrixLatticeQuotientEquiv R V m n _ c).trans <|
+    (LinearEquiv.piCongrRight fun _ ↦ latticeQuotientEquiv R V _ _).trans <|
+      (LinearEquiv.piCurry R (fun _ (_ : Finset.Ico _ _) ↦ V)).symm.trans <|
+        LinearEquiv.funCongrLeft R V (Fintype.equivFinOfCardEq
+          (card_cyclicMatrixShiftExcessWindow m n a b c)).symm
+
+/-- Each slot reads the indicated matrix coefficient, with values in the full module. -/
+@[simp] theorem cyclicMatrixLatticeExcessEquiv_mk (a b : ℤ) (c : ℚ)
+    (Y : cyclicMatrixLattice R V m n (c + min 0 ((a : ℚ) / m - (b : ℚ) / n)))
+    (p : ZMod m × ZMod n)
+    (k : Finset.Ico ⌈c + min 0 ((a : ℚ) / m - (b : ℚ) / n) - cyclicWeight m n p⌉
+      ⌈c - cyclicWeight m n p⌉) :
+    cyclicMatrixLatticeExcessEquiv R V a b c (Submodule.Quotient.mk Y)
+      (Fintype.equivFinOfCardEq (card_cyclicMatrixShiftExcessWindow m n a b c) ⟨p, k⟩) =
+        (Y.val p.1 p.2).coeff k := by
+  simp only [cyclicMatrixLatticeExcessEquiv, LinearEquiv.trans_apply,
+    LinearEquiv.funCongrLeft_apply]
+  erw [LinearMap.funLeft_apply, Equiv.symm_apply_apply]
+  simp [Sigma.uncurry]
 
 end TauCeti.LaurentSeries

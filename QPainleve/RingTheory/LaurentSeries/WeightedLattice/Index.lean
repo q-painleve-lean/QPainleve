@@ -25,14 +25,6 @@ namespace TauCeti.LaurentSeries
 variable {Γ ι : Type*} [Ring Γ] [LinearOrder Γ] [FloorRing Γ]
     (u v : ι → Γ) (c d : Γ)
 
-variable (R V : Type*) [Semiring R] [AddCommMonoid V] [Module R V] in
-/-- The weighted filtration is the product of ordinary filtrations at the
-coordinatewise rounded cutoffs. -/
-theorem weightedLattice_eq_pi :
-    weightedLattice R V u c = pi Set.univ (fun i ↦ lattice R V ⌈c - u i⌉) := by
-  ext x
-  simp only [mem_weightedLattice_iff_forall_mem_lattice, mem_pi, Set.mem_univ, forall_true_left]
-
 variable (R V : Type*) [Ring R] [AddCommGroup V] [Module R V]
 
 /-- Count coefficients over a general ring. Each surviving exponent contributes
