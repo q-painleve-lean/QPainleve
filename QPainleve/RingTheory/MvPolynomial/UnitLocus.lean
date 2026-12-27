@@ -10,6 +10,7 @@ public import Mathlib.RingTheory.Flat.FaithfullyFlat.Algebra
 public import Mathlib.RingTheory.Smooth.Basic
 import TauCeti.Algebra.MvPolynomial.Funext
 import Mathlib.RingTheory.Flat.Localization
+import Mathlib.Algebra.MvPolynomial.Monad
 
 /-!
 # Where a polynomial admits a unit value
@@ -90,8 +91,7 @@ theorem range_comap_subset_unitLocus (f : R →+* S) {p : MvPolynomial σ R} {v 
   rintro _ ⟨y, rfl⟩
   refine ⟨comap (eval₂Hom f v) y, ?_, ?_⟩
   · exact Ideal.notMem_of_isUnit y.asIdeal hv
-  · rw [← comap_comp_apply]
-    exact congrArg (fun g ↦ comap g y) (RingHom.ext (eval₂Hom_C f v))
+  · rw [← comap_comp_apply, eval₂Hom_comp_C]
 
 /-- A unit value over a faithfully flat algebra forces the open to cover the base. -/
 theorem unitLocus_eq_univ_of_isUnit [Algebra R S] [Module.FaithfullyFlat R S]
