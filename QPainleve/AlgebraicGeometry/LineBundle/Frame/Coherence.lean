@@ -30,8 +30,8 @@ variable {S T : Scheme.{u}} (h : T ⟶ S) {M N L : S.Modules}
   (b : (pullback h).obj (𝟙_ S.Modules) ⟶ (pullback h).obj N)
   (c : (pullback h).obj (𝟙_ S.Modules) ⟶ (pullback h).obj L)
 
--- Compute after transporting the source unit through the monoidal structure of pullback.
-private lemma frameTensor_eq :
+/-- Compute a tensor frame using the monoidal structure of pullback. -/
+lemma frameTensor_eq :
     frameTensor h a b = η (pullback h) ≫ (λ_ (𝟙_ T.Modules)).inv ≫
       ((ε (pullback h) ≫ a) ⊗ₘ (ε (pullback h) ≫ b)) ≫ μ (pullback h) M N := by
   simp only [frameTensor, Functor.Monoidal.map_leftUnitor_inv, Category.assoc,

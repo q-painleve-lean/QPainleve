@@ -25,7 +25,7 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
     (G : Sheaf J GrpCat.{w})
 
 /-- Lift sections of torsors and their morphisms. -/
-@[expose] def uliftFunctor :
+def uliftFunctor :
     Torsor G ⥤ Torsor ((sheafCompose J GrpCat.uliftFunctor.{w', w}).obj G) where
   obj P := P.ulift
   map f := uliftMap f
@@ -33,10 +33,18 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   map_comp _ _ := uliftMap_comp _ _
 
 @[simp] theorem uliftFunctor_obj (P : Torsor G) :
-    (uliftFunctor.{w'} G).obj P = P.ulift.{w'} := rfl
+    (uliftFunctor.{w'} G).obj P = P.ulift.{w'} := (rfl)
 
-@[simp] theorem uliftFunctor_map {P Q : Torsor G} (f : P ⟶ Q) :
-    (uliftFunctor.{w'} G).map f = uliftMap.{w'} f := rfl
+/-- The comparison with the lifted torsor, without unfolding the functor. -/
+def uliftFunctorObjIso (P : Torsor G) : (uliftFunctor.{w'} G).obj P ≅ P.ulift.{w'} :=
+  eqToIso (uliftFunctor_obj G P)
+
+/-- Under the object comparison the functor acts by lifting the given torsor map. -/
+@[reassoc (attr := simp)] theorem uliftFunctor_map {P Q : Torsor G} (f : P ⟶ Q) :
+    (uliftFunctor.{w'} G).map f ≫ (uliftFunctorObjIso G Q).hom =
+      (uliftFunctorObjIso G P).hom ≫ uliftMap.{w'} f := by
+  change uliftMap.{w'} f ≫ 𝟙 _ = 𝟙 _ ≫ uliftMap.{w'} f
+  rw [Category.comp_id, Category.id_comp]
 
 instance : (uliftFunctor.{w'} G).Faithful where
   map_injective {P Q} f g h := by

@@ -51,7 +51,8 @@ instance : SheafOfModules.isInvertible S (characterLine hZ φ P) :=
 def characterFrameIso :
     P.map φ ≅ (frameTorsor (characterLine hZ φ P) hJ hZ).ulift.{u + 1} :=
   ((frameTorsorFunctor hJ hZ).asEquivalence.trans
-    (Sheaf.Torsor.uliftEquivalence.{u + 1} (GmGrp S J hJ))).counitIso.symm.app (P.map φ)
+    (Sheaf.Torsor.uliftEquivalence.{u + 1} (GmGrp S J hJ))).counitIso.symm.app (P.map φ) ≪≫
+    Sheaf.Torsor.uliftFunctorObjIso (GmGrp S J hJ) _
 
 /-- A point of the torsor gives a frame of its character line. -/
 def characterFrameSection (T : Over S) (p : P.sheaf.obj.obj (op T)) :
@@ -252,10 +253,14 @@ def characterLineIso (f : P ⟶ Q) : characterLine hZ φ P ≅ characterLine hZ 
 theorem characterFrameIso_naturality (f : P ⟶ Q) :
     (Sheaf.Torsor.mapFunctor φ).map f ≫ (characterFrameIso hZ φ Q).hom =
       (characterFrameIso hZ φ P).hom ≫ Sheaf.Torsor.uliftMap.{u + 1}
-        ((frameTorsorFunctor hJ hZ).map ((characterLineFunctor hZ φ).map f)) :=
-  ((frameTorsorFunctor hJ hZ).asEquivalence.trans
+        ((frameTorsorFunctor hJ hZ).map ((characterLineFunctor hZ φ).map f)) := by
+  have hn := ((frameTorsorFunctor hJ hZ).asEquivalence.trans
     (Sheaf.Torsor.uliftEquivalence.{u + 1} (GmGrp S J hJ))).counitIso.inv.naturality
       ((Sheaf.Torsor.mapFunctor φ).map f)
+  unfold characterFrameIso
+  erw [Iso.trans_hom, Iso.trans_hom, ← Category.assoc, hn, Category.assoc, Category.assoc,
+    Sheaf.Torsor.uliftFunctor_map]
+  exact (Category.assoc _ _ _).symm
 
 /-- Applying the induced line isomorphism to a frame agrees with transporting
 the section in the original torsor. -/
