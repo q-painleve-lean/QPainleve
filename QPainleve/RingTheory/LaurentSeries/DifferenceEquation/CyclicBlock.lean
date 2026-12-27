@@ -28,7 +28,7 @@ theorem cyclicMatrixLattice_eq_weightedMatrixLattice (R V : Type*) [Semiring R]
     [AddCommMonoid V] [Module R V] (m n : ℕ) (c : ℚ) :
     cyclicMatrixLattice R V m n c = weightedMatrixLattice R V (cyclicWeight m n) c := by
   ext X
-  rw [mem_cyclicMatrixLattice_iff_uncurry, mem_weightedMatrixLattice_iff]
+  rw [mem_cyclicMatrixLattice_iff_uncurry, mem_weightedMatrixLattice_iff_uncurry]
 
 section Semiring
 
@@ -40,12 +40,10 @@ theorem mul_mem_cyclicMatrixLattice [NeZero n] {S : Type*} [Semiring S] {c d : �
     {X : Matrix (ZMod m) (ZMod n) S⸨X⸩} {Y : Matrix (ZMod n) (ZMod l) S⸨X⸩}
     (hx : X ∈ cyclicMatrixLattice S S m n c) (hy : Y ∈ cyclicMatrixLattice S S n l d) :
     X * Y ∈ cyclicMatrixLattice S S m l (c + d) := by
-  rw [mem_cyclicMatrixLattice_iff_uncurry] at hx hy ⊢
-  have hw (i j : ℕ) : cyclicWeight i j =
-      fun p ↦ (p.1.val : ℚ) / i - (p.2.val : ℚ) / j := funext (cyclicWeight_apply i j)
-  rw [hw] at hx hy ⊢
-  exact mul_mem_weightedLattice (X := X) (Y := Y) (fun i : ZMod m ↦ (i.val : ℚ) / m)
-    (fun j : ZMod n ↦ (j.val : ℚ) / n) (fun k : ZMod l ↦ (k.val : ℚ) / l) hx hy
+  rw [cyclicMatrixLattice_eq_weightedMatrixLattice] at hx hy ⊢
+  exact mul_mem_weightedMatrixLattice hx hy fun _ _ _ ↦ le_of_eq (by
+    simp only [cyclicWeight_apply]
+    abel)
 
 /-- The two weight conventions shift the same filtration by a constant. For
 `ν = 0,1` this converts the roadmap cutoff to the usual cyclic lattice cutoff. -/

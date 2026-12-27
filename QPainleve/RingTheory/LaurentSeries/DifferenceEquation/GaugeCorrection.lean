@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Module.Filtration.GaugeCorrection
+public import QPainleve.LinearAlgebra.Submodule.FilteredPerturbation
 public import QPainleve.RingTheory.LaurentSeries.DifferenceEquation.PositiveWeight
 
 /-!
@@ -30,7 +30,7 @@ variable {S : Type*} [CommRing S] [Fintype ι] [DecidableEq ι]
 target of the difference operator can be absorbed by an error of sufficiently
 high weight. The corrected factor is invertible over the Laurent ring. -/
 theorem existsUnique_weighted_gauge_correction (u : ι → Γ) (w : ι × ι → Γ)
-    {b c : Γ} (hc : 0 < c) (hb : 0 ≤ b)
+    {b c : Γ} (hc : 0 < c)
     (hw : ∀ i, u i.1 - u i.2 ≤ w i ∧ w i ≤ u i.1 - u i.2 + b)
     (T : Module.End S (Matrix ι ι S⸨X⸩)) {e : Matrix ι ι S⸨X⸩}
     (he : e ∈ weightedMatrixLattice S S (fun i ↦ u i.1 - u i.2) (c + b))
@@ -41,22 +41,23 @@ theorem existsUnique_weighted_gauge_correction (u : ι → Γ) (w : ι × ι →
       IsUnit (1 + v) ∧ 1 + v = (1 + e) * (1 + T v) := by
   let a (i : ι × ι) := u i.1 - u i.2
   have hf := isCompleteFiltration_weightedMatrixLattice (R := S) (V := S) hc a c
-  have hg := isCompleteFiltration_weightedMatrixLattice (R := S) (V := S) hc w c
   have hle (d : Γ) : weightedMatrixLattice S S a d ≤ weightedMatrixLattice S S w d :=
     weightedMatrixLattice_le fun i ↦ sub_le_sub_left (hw i).1 _
   have he' : e ∈ weightedMatrixLattice S S w (c + ↑(0 : ℕ) * c) :=
-    hle _ (weightedMatrixLattice_le (w := a) (c := c + b) (fun i ↦ by simp [hb]) he)
+    weightedMatrixLattice_le (w := a) (c := c + b) (fun i ↦ by
+      simp only [Nat.cast_zero, zero_mul, add_zero]
+      exact (sub_le_sub_left (hw i).1 _).trans (sub_le_sub_right
+        (le_add_of_nonneg_right (by simpa using (hw i).1.trans (hw i).2)) _)) he
   suffices ∃! v, v ∈ weightedMatrixLattice S S a (c + ↑(0 : ℕ) * c) ∧
       IsUnit (1 + v) ∧ 1 + v = (1 + e) * (1 + T v) by simpa [a] using this
-  refine hf.existsUnique_gauge_correction hg.antitone hg.eq_zero_of_forall_mem
+  refine hf.existsUnique_gauge_correction
     (fun n ↦ hle _) ?_
     (fun n ↦ hT _ (le_add_of_nonneg_right (by rw [← nsmul_eq_mul]; exact nsmul_nonneg hc.le _)))
     he' ?_
   · intro n x hx y hy
     simp only [Nat.cast_zero, zero_mul, add_zero] at hx
     rw [Nat.cast_succ, add_mul, one_mul, ← add_assoc]
-    exact ⟨mul_mem_weightedMatrixLattice hx hy fun _ _ _ ↦ le_of_eq (by unfold a; abel),
-      mul_mem_weightedMatrixLattice hy hx fun _ _ _ ↦ le_of_eq (by unfold a; abel)⟩
+    exact mul_mem_weightedMatrixLattice hx hy fun _ _ _ ↦ le_of_eq (by unfold a; abel)
   · intro n x hx
     apply hle
     refine mul_mem_weightedMatrixLattice he hx fun i j t ↦ ?_
@@ -80,7 +81,7 @@ theorem existsUnique_cyclic_gauge_correction {m : ℕ} [NeZero m] {a : ℤ}
       simpa using h k ((mul_le_mul_of_nonneg_left hd (Nat.cast_nonneg m)).trans hk)
   rw [cyclicMatrixLattice_eq_weightedMatrixLattice] at he
   have ht := existsUnique_weighted_gauge_correction f (cyclicWeight m m) hc
-    (le_refl (0 : ℚ)) (fun i ↦ by simp [cyclicWeight_apply, f])
+    (b := 0) (fun i ↦ by simp [cyclicWeight_apply, f])
     (cyclicMatrixShift a a u u q).toLinearMap (e := e) (by rwa [heq, add_zero])
     (fun d hd ↦ by rw [heq, ← cyclicMatrixLattice_eq_weightedMatrixLattice]; exact hh d hd)
   rw [heq, ← cyclicMatrixLattice_eq_weightedMatrixLattice] at ht
