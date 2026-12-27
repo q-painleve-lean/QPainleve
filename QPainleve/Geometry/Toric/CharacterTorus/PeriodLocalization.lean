@@ -47,7 +47,9 @@ theorem zero_notMem_excluded [Module.IsTorsionFree ℕ K] {d : K} {roots : Set K
 
 universe u
 
-variable {R : Type u} [CommRing R] {A : Type*} [CommRing A]
+section Conditions
+
+variable {R : Type u} [Ring R] {A : Type*} [Ring A]
     (a : Multiplicative K →* Rˣ)
 
 /-- The period binomial attached to an excluded exponent. -/
@@ -101,25 +103,20 @@ theorem admissible_iff_isUnit_sub :
       exact hq n hn
     · exact (isUnit_binomial_sub_iff α n).mpr (hr α hα n)
 
-/-- On a field, admissibility says that the normal period has infinite order and no
+/-- On a division ring, admissibility says that the normal period has infinite order and no
 root period belongs to the subgroup it generates. -/
-theorem admissible_iff {F : Type*} [Field F] (a : Multiplicative K →* Fˣ) :
+theorem admissible_iff {F : Type*} [DivisionRing F] (a : Multiplicative K →* Fˣ) :
     Admissible d roots a ↔ ¬ IsOfFinOrder (a (ofAdd d)) ∧
       ∀ α ∈ roots, a (ofAdd α) ∉ Subgroup.zpowers (a (ofAdd d)) := by
-  have h (x : K) : IsUnit (binomial a x) ↔ a (ofAdd x) ≠ 1 := by
-    rw [isUnit_iff_ne_zero, binomial_ne_zero_iff]
-  simp only [Admissible, h, mem_excluded, isOfFinOrder_iff_pow_eq_one, Subgroup.mem_zpowers_iff]
-  constructor
-  · intro ha
-    constructor
-    · rintro ⟨n, hn, he⟩
-      exact ha _ (.inl ⟨n, hn, rfl⟩) (by simpa using he)
-    · rintro α hα ⟨n, he⟩
-      exact ha _ (.inr ⟨α, hα, n, rfl⟩) (by simp [he])
-  · rintro ⟨hq, hr⟩ _ (⟨n, hn, rfl⟩ | ⟨α, hα, n, rfl⟩) he
-    · exact hq ⟨n, hn, by simpa using he⟩
-    · simp [div_eq_one] at he
-      exact hr α hα ⟨n, he.symm⟩
+  rw [admissible_iff_isUnit_sub]
+  simp only [isUnit_iff_ne_zero, sub_ne_zero, ← Units.val_pow_eq_pow_val, ne_eq,
+    Units.val_eq_one, Units.val_inj, isOfFinOrder_iff_pow_eq_one, Subgroup.mem_zpowers_iff,
+    not_exists, not_and]
+  simp only [ne_comm]
+
+end Conditions
+
+variable {R : Type u} [CommRing R] {A : Type*} [CommRing A] {d roots} {a : Multiplicative K →* Rˣ}
 
 /-- A ring-valued period is admissible exactly when every geometric point satisfies (G).
 An algebraic closure of each residue field suffices. -/

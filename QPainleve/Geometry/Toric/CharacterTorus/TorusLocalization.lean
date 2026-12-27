@@ -68,20 +68,18 @@ variable {ι N : Type*} [Fintype ι] [AddCommGroup N] (v : ι → N)
 
 local notation "L" => LinearMap.ker (Fintype.linearCombination ℤ v)
 
+section UniversalCenters
+
+variable (k : Type*) [CommSemiring k] {A : Type*} [CommSemiring A] [Algebra k A]
+
 /-- The universal tuple of labelled centres, with one coordinate for each label. -/
 def centers (ι : Type*) [Finite ι] : ι → (AddMonoidAlgebra k (ι → ℤ))ˣ :=
   freeAbelianPiCharEquiv (AddMonoidAlgebra.of k (ι → ℤ)).toHomUnits
 
+@[simp]
 theorem centers_apply {ι : Type*} [Finite ι] [DecidableEq ι] (i : ι) :
     centers k ι i = groupAlgebraUnit k (Pi.single i 1) :=
   by rw [centers, freeAbelianPiCharEquiv_apply, groupAlgebraUnit_def]
-
-/-- Evaluation of the universal centre character on an arbitrary exponent vector. -/
-@[simp]
-theorem torusCharacter_centers (x : ι → ℤ) :
-    torusCharacter (centers k ι) x = groupAlgebraUnit k x := by
-  rw [torusCharacter_def, ← freeAbelianPiCharEquiv_symm_apply_ofAdd, centers,
-    MulEquiv.symm_apply_apply, groupAlgebraUnit_def]
 
 /-- Coordinate units at an algebra-valued point of the centre torus. -/
 theorem map_centers {ι : Type*} [Finite ι] (f : AddMonoidAlgebra k (ι → ℤ) →ₐ[k] A) :
@@ -91,6 +89,15 @@ theorem map_centers {ι : Type*} [Finite ι] (f : AddMonoidAlgebra k (ι → ℤ
   funext i
   rw [centers, algHomCharEquiv_eq, freeAbelianPiCharEquiv_apply, freeAbelianPiCharEquiv_apply]
   rfl
+
+end UniversalCenters
+
+/-- Evaluation of the universal centre character on an arbitrary exponent vector. -/
+@[simp]
+theorem torusCharacter_centers (x : ι → ℤ) :
+    torusCharacter (centers k ι) x = groupAlgebraUnit k x := by
+  rw [torusCharacter_def, ← freeAbelianPiCharEquiv_symm_apply_ofAdd, centers,
+    MulEquiv.symm_apply_apply, groupAlgebraUnit_def]
 
 /-- The signed universal period specializes to the period of the specified centres. -/
 theorem periodMap_map_centers (f : AddMonoidAlgebra k (ι → ℤ) →ₐ[k] A) :
@@ -104,6 +111,7 @@ theorem periodMap_map_centers (f : AddMonoidAlgebra k (ι → ℤ) →ₐ[k] A) 
   simp [Units.map_neg]
 
 /-- The universal signed period has the signed inverse Laurent monomial as its value. -/
+@[simp high]
 theorem periodMap_centers_apply (x : Multiplicative L) :
     periodMap v (centers k ι) x =
       signChar v x * (groupAlgebraUnit k x.toAdd.val)⁻¹ := by
@@ -167,7 +175,7 @@ theorem centerPointsEquiv_apply (f : CenterRing k v d roots →ₐ[k] A) (i : ι
   rw [Units.coe_map]
   exact algHomEquiv_apply _ _
 
-@[simp]
+@[simp↓]
 theorem centerPointsEquiv_symm_apply
     (t : {t : ι → Aˣ // Admissible d roots (periodMap v t)}) (i : ι) :
     Units.map ((centerPointsEquiv k v d roots).symm t : CenterRing k v d roots →* A)

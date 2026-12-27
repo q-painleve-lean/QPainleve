@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Algebra.Group.UniqueProds.TorsionFree
 import TauCeti.Algebra.AlgebraicGroup.SplitTorus.Basic
+import TauCeti.Algebra.Bialgebra.MonoidAlgebra.Equiv
 public import TauCeti.Algebra.AlgebraicGroup.DiagonalizableGroup.Basic
 
 /-!
@@ -34,10 +35,10 @@ open TauCeti Multiplicative
 section Characters
 
 variable (k : Type*) [CommSemiring k] {A : Type*} [Semiring A] [Algebra k A]
-    {K : Type*} [AddCommGroup K]
+    {K : Type*} [AddGroup K]
 
 /-- Tau Ceti's point equivalence in the additive lattice convention. -/
-def algHomCharEquiv (K : Type*) [AddCommGroup K] :
+def algHomCharEquiv (K : Type*) [AddGroup K] :
     (AddMonoidAlgebra k K →ₐ[k] A) ≃ (Multiplicative K →* Aˣ) :=
   (AlgEquiv.arrowCongr (AddMonoidAlgebra.toMultiplicativeAlgEquiv k k K)
     (AlgEquiv.refl : A ≃ₐ[k] A)).trans DiagonalizableGroup.pointEquiv
@@ -49,8 +50,7 @@ theorem val_algHomCharEquiv (f : AddMonoidAlgebra k K →ₐ[k] A) (x : K) :
     AlgEquiv.refl_toAlgHom, AlgHom.id_comp, DiagonalizableGroup.pointEquiv_apply,
     DiagonalizableGroup.charOfPoint_apply_coe, AlgHom.coe_comp, AlgEquiv.coe_toAlgHom,
     Function.comp_apply]
-  exact congrArg f ((AlgEquiv.symm_apply_eq _).mpr
-    (AddMonoidAlgebra.toMultiplicativeAlgEquiv_single x 1).symm)
+  rw [AddMonoidAlgebra.toMultiplicativeAlgEquiv_symm_single, toAdd_ofAdd]
 
 @[simp]
 theorem algHomCharEquiv_symm_single (a : Multiplicative K →* Aˣ) (x : K) :

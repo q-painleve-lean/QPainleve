@@ -8,17 +8,16 @@ module
 public import Mathlib.RingTheory.FiniteType
 
 /-!
-# Noetherian group algebras of finitely generated lattices
+# Noetherian algebras of finitely generated commutative monoids
 -/
 
 public section
 
 namespace AddMonoidAlgebra
 
-/-- A finitely generated additive group has Noetherian group algebra over a Noetherian ring. -/
+/-- A finitely generated commutative monoid gives a Noetherian algebra over a Noetherian ring. -/
 theorem isNoetherianRing_of_finite (k M : Type*) [CommRing k] [IsNoetherianRing k]
-    [AddCommGroup M] [Module.Finite ℤ M] : IsNoetherianRing (AddMonoidAlgebra k M) := by
-  let : IsAddFG M := Module.Finite.iff_addGroup_fg.mp inferInstance
+    [AddCommMonoid M] [IsAddFG M] : IsNoetherianRing (AddMonoidAlgebra k M) := by
   exact Algebra.FiniteType.isNoetherianRing k _
 
 end AddMonoidAlgebra
