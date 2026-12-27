@@ -10,7 +10,7 @@ public import Mathlib.GroupTheory.Torsion
 public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
 public import Mathlib.LinearAlgebra.BilinearForm.TensorProduct
 public import TauCeti.Algebra.Module.Primitive.Basic
-import Mathlib.Algebra.Ring.Periodic
+import QPainleve.LinearAlgebra.BilinearForm.Cycle.Pairing
 import Mathlib.LinearAlgebra.Dimension.Localization
 import Mathlib.RingTheory.Flat.Localization
 import Mathlib.Tactic.Abel
@@ -41,21 +41,12 @@ The radical calculation gives the rational orthogonal decomposition via Tau Ceti
 public section
 
 open LinearMap
+open LinearMap.BilinForm (pairing_sum_smul coeff_eq_const_of_pairing_eq_zero)
+open ZMod (eq_zero_index_of_add_one sum_sub_prev)
 
 namespace QPainleve.BoundaryCycle
 
 variable {n : ℕ} [NeZero n]
-
-private theorem eq_zero_index_of_add_one {A : Type*} (a : ZMod n → A)
-    (ha : ∀ i, a (i + 1) = a i) (i : ZMod n) : a i = a 0 := by
-  have h : Function.Periodic a 1 := ha
-  simpa only [mul_one, ZMod.natCast_zmod_val] using h.nat_mul_eq i.val
-
-private theorem sum_sub_prev {A : Type*} [AddCommGroup A] (a : ZMod n → A) :
-    ∑ i, (a i - a (i - 1)) = 0 := by
-  have h : ∑ i : ZMod n, a (i - 1) = ∑ i, a i :=
-    Equiv.sum_comp (Equiv.subRight (1 : ZMod n)) a
-  rw [Finset.sum_sub_distrib, h, sub_self]
 
 section IntegralGram
 
@@ -132,21 +123,6 @@ local notation "M" => Submodule.span R (Set.range D)
 local notation "δ" => ∑ i, D i
 
 include hGram in
-/-- Pairing a boundary combination with a component takes the second cyclic difference
-of the coefficients. -/
-theorem pairing_sum_smul (a : ZMod n → R) (j : ZMod n) :
-    B (∑ i, a i • D i) (D j) = (a (j + 1) - a j) - (a j - a (j - 1)) := by
-  classical
-  simp only [BilinForm.sum_left, BilinForm.smul_left, hGram, mul_add,
-    Finset.sum_add_distrib, mul_ite, mul_one, mul_zero]
-  have hplus (i : ZMod n) : j = i + 1 ↔ i = j - 1 := by
-    rw [eq_comm, eq_sub_iff_add_eq]
-  have hminus (i : ZMod n) : j = i - 1 ↔ i = j + 1 := by
-    exact ⟨fun h ↦ sub_eq_iff_eq_add.mp h.symm, fun h ↦ (sub_eq_iff_eq_add.mpr h).symm⟩
-  simp only [hplus, hminus, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
-  ring
-
-include hGram in
 /-- The square of a boundary combination is the negative sum of squares of its cyclic
 first differences. -/
 theorem pairing_sum_smul_self (a : ZMod n → R) :
@@ -178,26 +154,6 @@ include hGram in
 /-- The total boundary class has square zero. -/
 theorem pairing_sum_sum : B δ δ = 0 := by
   simp only [BilinForm.sum_right, pairing_sum hGram, Finset.sum_const_zero]
-
-include hGram in
-/-- A combination orthogonal to every component of a cycle with Laplacian Gram matrix
-has constant coefficients, over any additively torsion-free coefficient ring. -/
-theorem coeff_eq_const_of_pairing_eq_zero [IsAddTorsionFree R] (a : ZMod n → R)
-    (ha : ∀ j, B (∑ i, a i • D i) (D j) = 0) (i : ZMod n) : a i = a 0 := by
-  let d (j : ZMod n) := a j - a (j - 1)
-  have hd (j : ZMod n) : d (j + 1) = d j := by
-    have hj := ha j
-    rw [pairing_sum_smul hGram] at hj
-    simpa only [d, add_sub_cancel_right, sub_eq_zero] using hj
-  have hconst := eq_zero_index_of_add_one d hd
-  have hzero : d 0 = 0 := by
-    have hsum : ∑ j, d j = 0 := sum_sub_prev a
-    simp only [hconst, Finset.sum_const, Finset.card_univ, ZMod.card] at hsum
-    exact eq_of_nsmul_eq_nsmul_of_addCommute (NeZero.ne n) (AddCommute.all _ _)
-      (hsum.trans (nsmul_zero n).symm)
-  apply eq_zero_index_of_add_one a _ i
-  intro j
-  simpa [d, sub_eq_zero] using (hconst (j + 1)).trans hzero
 
 include hGram in
 /-- A cycle with nonzero total class is linearly independent over a characteristic-zero domain

@@ -57,18 +57,12 @@ theorem projectOffNegOnes_exceptional_eq_self_iff_weight_one [DecidableEq ι]
       (0, Pi.single t 1) ↔ w (u.symm (s t)) = 1 := by
   have hsymm : (B).IsSymm :=
     Chow.isSymm_intersectionBilinForm_prod_neg_dotProductBilin K (Φ.finiteFanScheme K)
-  refine ⟨fun h ↦ ?_, fun h ↦ projectOffNegOnes_exceptional_eq_self_of_min_weight K hΦ u s
-    hw t (fun j ↦ h ▸ hw.pos j) l hl⟩
-  let D := fun j ↦ R (Pi.single (u j) 1)
-  have he : u.symm (s t) ∉ l := by
-    intro ht
-    have H := ((B).isProj_projectOffNegOnes hsymm.isRefl _ hl).map_mem (0, Pi.single t 1)
-    rw [h] at H
-    have hh := BilinForm.mem_orthogonal_iff.mp H (D (u.symm (s t)))
-      (Submodule.subset_span (List.mem_map_of_mem ht))
-    simp [D, BilinForm.prod_apply, markedBoundaryMap_apply, dotProductBilin_apply_apply,
-      dotProduct_single] at hh
-  refine (hw.notMem_iff_eq_one_of_primitive hsymm hl e hGram ?_ _).mp he
+  have he := projectOffNegOnes_exceptional_eq_self_iff_notMem K hΦ s t (l.map u)
+    (by simpa only [List.map_map, Function.comp_def] using hl)
+  simp only [List.map_map, Function.comp_def] at he
+  have hm : s t ∉ l.map u ↔ u.symm (s t) ∉ l := by
+    simp [List.mem_map, ← u.eq_symm_apply]
+  refine (he.trans hm).trans (hw.notMem_iff_eq_one_of_primitive hsymm hl e hGram ?_ _)
   apply TauCeti.IsPrimitive.of_map (g := LinearMap.snd ℤ _ _)
   convert hp.neg using 1
   ext j
