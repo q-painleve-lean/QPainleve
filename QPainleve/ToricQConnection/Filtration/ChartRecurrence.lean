@@ -6,6 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Filtration.Sum
+import QPainleve.LinearAlgebra.Matrix.DotProduct
+import TauCeti.Data.Set.Finite
 
 /-!
 # Recurrence for the pole windows on a chart
@@ -25,6 +27,11 @@ variable {ι R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
 
 /-- The bound allowing n poles at the opposite end, with multiplicities. -/
 def poleBound (b : ι → ℤ) (n : ℕ) : ι → ℤ := n • (b ⊓ 0)
+
+theorem poleBound_def (b : ι → ℤ) (n : ℕ) : poleBound b n = n • (b ⊓ 0) := by rfl
+
+theorem poleBound_succ (b : ι → ℤ) (n : ℕ) :
+    poleBound b (n + 1) = poleBound b n + (b ⊓ 0) := succ_nsmul _ _
 
 @[simp] theorem poleBound_apply (b : ι → ℤ) (n : ℕ) (i : ι) :
     poleBound b n i = n * min (b i) 0 := by
@@ -47,32 +54,17 @@ theorem mem_iSup_poleBound_iff [Finite ι] (ha : ∀ i, Antitone (F i))
       rcases lt_or_ge (b i) 0 with hi | hi
       · obtain ⟨k, hk⟩ := (mem_iSup_of_directed _ (ha i).directed_le).mp
           (show x ∈ ⨆ n, F i n by rw [hex i hi]; exact mem_top)
-        refine ⟨(-k).toNat, ha i ?_ hk⟩
-        rw [poleBound_apply, min_eq_left hi.le]
-        have := mul_le_mul_of_nonneg_left (show b i ≤ -1 by omega)
-          (Int.natCast_nonneg (-k).toNat)
-        omega
+        obtain ⟨n, hn⟩ := exists_nsmul_lt hi k
+        exact ⟨n, ha i (by simpa [min_eq_left hi.le, nsmul_eq_mul] using hn.le) hk⟩
       · exact ⟨0, by simpa using hx i hi⟩
-    choose n hn using he
-    obtain ⟨N, hN⟩ := (Set.finite_range n).bddAbove
-    refine le_iSup (fun m ↦ intersectionStep F (poleBound b m)) N ?_
-    rw [mem_intersectionStep]
-    intro i
-    apply ha i _ (hn i)
-    simp only [poleBound_apply]
-    exact mul_le_mul_of_nonpos_right (Int.ofNat_le.mpr (hN (Set.mem_range_self i)))
-      (min_le_right _ _)
-
-/-- Translating every individual bound translates the intersection, including
-the empty intersection. -/
-theorem map_intersectionStep (ht : ∀ i s, (F i s).map T.toLinearMap = F i (s + b i))
-    (h : ι → ℤ) :
-    (intersectionStep F h).map T.toLinearMap = intersectionStep F (h + b) := by
-  ext x
-  rw [map_equiv_eq_comap_symm, mem_comap, mem_intersectionStep, mem_intersectionStep]
-  apply forall_congr'
-  intro i
-  rw [Pi.add_apply, ← ht, map_equiv_eq_comap_symm, mem_comap]
+    obtain ⟨N, hN⟩ := Set.finite_univ.exists_forall_of_forall_exists
+      (p := fun i n ↦ x ∈ F i (poleBound b n i)) (fun i _ m n h hm ↦
+        ha i (a := poleBound b n i) (b := poleBound b m i) (by
+          simp only [poleBound_apply]
+          exact mul_le_mul_of_nonpos_right (Int.ofNat_le.mpr h) (min_le_right _ _)) hm)
+      (fun i _ ↦ he i)
+    exact le_iSup (fun m ↦ intersectionStep F (poleBound b m)) N
+      ((mem_intersectionStep F).mpr fun i ↦ hN i (Set.mem_univ _))
 
 /-- Pulling a pole window back by one shift inside the chart lowers the
 allowed pole order by one. -/
@@ -104,11 +96,6 @@ theorem poleBound_dotProduct (b d : ι → ℤ) (n : ℕ) :
     poleBound b n ⬝ᵥ d = (n : ℤ) * ((b ⊓ 0) ⬝ᵥ d) := by
   rw [poleBound, smul_dotProduct, nsmul_eq_mul]
 
-private theorem dotProduct_inf_zero_nonpos (b : ι → ℤ) (hd : 0 ≤ d) :
-    (b ⊓ 0) ⬝ᵥ d ≤ 0 := by
-  simpa using dotProduct_le_dotProduct_of_nonneg_right
-    (show b ⊓ 0 ≤ 0 from inf_le_right) hd
-
 /-- All pole windows have positive expected rank, growing linearly in n. -/
 theorem HasExpectedFibers.pole_rank (hr : HasExpectedFibers F d) (hd : 0 ≤ d)
     (b : ι → ℤ) (n : ℕ) (p : PrimeSpectrum R) :
@@ -134,11 +121,12 @@ theorem HasExpectedFibers.pole_recurrence (hr : HasExpectedFibers F d)
       (intersectionStep F (poleBound b (n + 1))).map T.toLinearMap := by
   let h := poleBound b (n + 1)
   have he : h ⊓ (h + b) = poleBound b (n + 2) := by
-    rw [show poleBound b (n + 2) = h + (b ⊓ 0) from succ_nsmul _ _, add_inf, add_zero, inf_comm]
+    rw [show poleBound b (n + 2) = h + (b ⊓ 0) from poleBound_succ b _,
+      add_inf, add_zero, inf_comm]
   have hu : h ⊔ (h + b) = poleBound b n + b := by
     rw [show h ⊔ (h + b) = h + (0 ⊔ b) by rw [add_sup, add_zero]]
-    unfold h poleBound
-    rw [succ_nsmul, add_assoc, sup_comm, inf_add_sup, add_zero]
+    unfold h
+    rw [poleBound_succ, add_assoc, sup_comm, inf_add_sup, add_zero]
   have hs : (h ⊔ (h + b)) ⬝ᵥ d < 1 := by
     rw [hu, add_dotProduct, hb, add_zero, poleBound_dotProduct]
     have hn := dotProduct_inf_zero_nonpos b hd

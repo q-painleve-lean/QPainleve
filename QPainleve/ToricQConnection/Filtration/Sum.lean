@@ -40,20 +40,15 @@ private theorem inf_image (hr : HasExpectedFibers F d) (ha : ∀ i, Antitone (F 
     (intersectionStep F h).baseChange p.ResidueField ⊓
       (intersectionStep F g).baseChange p.ResidueField =
       (intersectionStep F (h ⊔ g)).baseChange p.ResidueField := by
-  ext x
-  change x ∈ range ((intersectionStep F h).subtype.lTensor p.ResidueField) ∧
-    x ∈ range ((intersectionStep F g).subtype.lTensor p.ResidueField) ↔
-    x ∈ range ((intersectionStep F (h ⊔ g)).subtype.lTensor p.ResidueField)
-  rw [← hr.intersection _ hh, ← hr.intersection _ hg, ← hr.intersection _ hs,
-    mem_iInf, mem_iInf, mem_iInf, ← forall_and]
-  apply forall_congr'
-  intro i
+  apply Submodule.restrictScalars_injective R _ _
+  change range ((intersectionStep F h).subtype.lTensor p.ResidueField) ⊓
+    range ((intersectionStep F g).subtype.lTensor p.ResidueField) =
+    range ((intersectionStep F (h ⊔ g)).subtype.lTensor p.ResidueField)
+  rw [← hr.intersection _ hh, ← hr.intersection _ hg, ← hr.intersection _ hs, ← iInf_inf_eq]
+  refine iInf_congr fun i ↦ ?_
   have hm : Antitone fun n ↦ (F i n).baseChange p.ResidueField :=
     fun _ _ hle ↦ baseChange_mono _ (ha i hle)
-  change x ∈ (F i (h i)).baseChange p.ResidueField ∧
-    x ∈ (F i (g i)).baseChange p.ResidueField ↔
-    x ∈ (F i (h i ⊔ g i)).baseChange p.ResidueField
-  rw [← mem_inf, ← hm.map_sup]
+  exact congrArg (Submodule.restrictScalars R) (hm.map_sup (h i) (g i)).symm
 
 /-- At positive common refinement the pointwise minimum computes the sum. -/
 theorem sup_intersectionStep (hr : HasExpectedFibers F d) (ha : ∀ i, Antitone (F i))

@@ -41,6 +41,15 @@ theorem antitone_intersectionStep (ha : ∀ i, Antitone (F i)) :
     Antitone (intersectionStep F) :=
   fun _ _ h ↦ iInf_mono fun i ↦ ha i (h i)
 
+/-- Translating every individual bound translates the intersection, including
+the empty intersection. -/
+theorem map_intersectionStep {F} {T : M ≃ₗ[R] M} {b : ι → ℤ}
+    (ht : ∀ i s, (F i s).map T.toLinearMap = F i (s + b i))
+    (h : ι → ℤ) :
+    (intersectionStep F h).map T.toLinearMap = intersectionStep F (h + b) := by
+  simpa only [intersectionStep, orderIsoMapComap_apply, ht, Pi.add_apply] using
+    (Submodule.orderIsoMapComap T).map_iInf (fun i ↦ F i (h i))
+
 namespace IntersectionStep
 
 variable {F} {j : ι} {s : ℤ} {h : ι → ℤ}
