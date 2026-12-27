@@ -6,10 +6,9 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import QPainleve.SignedClusterModularGroup.SarkisovDegree.PositiveSection.Selection
 
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Data.Finset.Sort
-import Mathlib.Order.Prod.Lex.Basic
 import Mathlib.Tactic.Linarith
 
 /-!
@@ -34,49 +33,16 @@ namespace QPainleve
 
 variable {ι : Type*}
 
-private theorem exists_ordered_section_prefix [LinearOrder ι]
-    (s : Finset ι) (m : ι → ℤ) (k : ℕ) :
-    ∃ top ⊆ s, top.card = min k s.card ∧
-      (∀ i ∈ top, ∀ j ∈ s, j < i → m i ≤ m j → j ∈ top) ∧
-      ∀ i ∈ top, ∀ j ∈ s, j ∉ top → m j ≤ m i := by
-  let key (j : ι) := toLex (-m j, j)
-  let r (i j : ι) := key i ≤ key j
-  let : DecidableRel r := fun i j ↦ inferInstanceAs (Decidable (key i ≤ key j))
-  let : IsTrans ι r := ⟨fun _ _ _ ↦ le_trans⟩
-  let : Std.Total r := ⟨fun i j ↦ le_total (key i) (key j)⟩
-  let : Std.Antisymm r := ⟨fun _ _ hij hji ↦
-    congrArg (fun x ↦ (ofLex x).2) (le_antisymm hij hji)⟩
-  let ordered := s.sort r
-  let top := (ordered.take k).toFinset
-  have hordered : ordered.Pairwise r := s.pairwise_sort r
-  have hsub : top ⊆ s := fun j hj ↦
-    (Finset.mem_sort r).mp (List.mem_of_mem_take (List.mem_toFinset.mp hj))
-  have hcard : top.card = min k s.card := by
-    rw [List.toFinset_card_of_nodup ((s.sort_nodup r).sublist (List.take_sublist k ordered)),
-      List.length_take, Finset.length_sort]
-  have horder (i) (hi : i ∈ top) (j) (hj : j ∈ s) (hj' : j ∉ top) :
-      -m i ≤ -m j ∧ (-m i = -m j → i ≤ j) := by
-    have hmem : j ∈ ordered.take k ++ ordered.drop k := by
-      rw [List.take_append_drop]
-      exact (Finset.mem_sort r).mpr hj
-    have htail := (List.mem_append.mp hmem).resolve_left (fun h ↦ hj' (List.mem_toFinset.mpr h))
-    exact Prod.Lex.toLex_le_toLex'.mp
-      (hordered.rel_of_mem_take_of_mem_drop (List.mem_toFinset.mp hi) htail)
-  refine ⟨top, hsub, hcard, ?_, fun i hi j hj hj' ↦ neg_le_neg_iff.mp (horder i hi j hj hj').1⟩
-  intro i hi j hj hji hweight
-  by_contra hj'
-  obtain ⟨h₁, h₂⟩ := horder i hi j hj hj'
-  exact hji.not_ge (h₂ (by omega))
-
-private theorem exists_largest_section_orders [LinearOrder ι]
+private theorem exists_section_cutoff [LinearOrder ι]
     (s : Finset ι) (m : ι → ℤ) (k : ℕ) {b : ℤ} (hb : 0 ≤ b)
     (hm : ∀ j ∈ s, 0 ≤ m j ∧ 2 * m j ≤ b) :
-    ∃ (top : Finset ι) (t : ℤ), top ⊆ s ∧ top.card = min k s.card ∧
-      (∀ i ∈ top, ∀ j ∈ s, j < i → m i ≤ m j → j ∈ top) ∧
+    let top := positiveSectionSelection s m k
+    ∃ t : ℤ,
       0 ≤ t ∧ 2 * t ≤ b ∧ (top.card : ℤ) * t = (k : ℤ) * t ∧
       (∀ j ∈ top, t ≤ m j) ∧ (∀ j ∈ s, j ∉ top → m j ≤ t) := by
   classical
-  obtain ⟨top, hsub, hcard, hclosed, horder⟩ := exists_ordered_section_prefix s m k
+  intro top
+  have h := isPositiveSectionSelection s m k
   -- The largest unused order is the cutoff. Zero also covers an empty remainder.
   let rest := insert 0 ((s \ top).image m)
   let hn : rest.Nonempty := ⟨0, Finset.mem_insert_self ..⟩
@@ -86,23 +52,23 @@ private theorem exists_largest_section_orders [LinearOrder ι]
     rest.le_max' _ (Finset.mem_insert_of_mem (Finset.mem_image_of_mem m
       (Finset.mem_sdiff.mpr ⟨hj, hj'⟩)))
   have ht : 0 ≤ t := rest.le_max' _ (Finset.mem_insert_self ..)
-  refine ⟨top, t, hsub, hcard, hclosed, ht, ?_, ?_, ?_, hrest⟩
+  refine ⟨t, ht, ?_, ?_, ?_, hrest⟩
   · rcases Finset.mem_insert.mp hmem with ht | ht
     · omega
     · obtain ⟨j, hj, he⟩ := Finset.mem_image.mp ht
       exact he ▸ (hm j (Finset.mem_sdiff.mp hj).1).2
   · rcases le_total k s.card with hk | hk
-    · rw [hcard, min_eq_left hk]
-    · have he := Finset.eq_of_subset_of_card_le hsub (by rw [hcard, min_eq_right hk])
-      have ht : t = 0 := by simp [t, rest, he]
+    · rw [h.card_eq, min_eq_left hk]
+    · have he := Finset.eq_of_subset_of_card_le h.subset (by rw [h.card_eq, min_eq_right hk])
+      have ht : t = 0 := by simp [t, rest, top, he]
       simp [ht]
   · intro j hj
     rcases Finset.mem_insert.mp hmem with ht | ht
     · rw [ht]
-      exact (hm j (hsub hj)).1
+      exact (hm j (h.subset hj)).1
     · obtain ⟨i, hi, he⟩ := Finset.mem_image.mp ht
       obtain ⟨his, hit⟩ := Finset.mem_sdiff.mp hi
-      exact he ▸ horder j hj i his hit
+      exact he ▸ h.order_le j hj i his hit
 
 private theorem section_deficit_le
     (s top : Finset ι) (m : ι → ℤ) {a b k t : ℤ} (hsub : top ⊆ s) (ht : 2 * t ≤ b)
@@ -198,7 +164,7 @@ of index `k`. Earlier indices with equal order take priority. The section's
 residual line degree is at most one, expressed by the lower bound on its order
 sum. The resulting bound on the prepared degree holds for every choice of
 transported high orders that are at least their original values. -/
-theorem exists_preparation_with_degree_drop [Fintype ι] [LinearOrder ι]
+theorem positiveSectionSelection_degree_drop [Fintype ι] [LinearOrder ι]
     (s high : Finset ι) (m : ι → ℤ) (k : ℕ) {a b : ℤ}
     (hb : 0 < b) (hnef : (k : ℤ) * b ≤ a)
     (hpos : ∀ j, 0 ≤ m j) (hhigh : ∀ j ∈ high, b < 2 * m j ∧ m j ≤ b)
@@ -206,15 +172,14 @@ theorem exists_preparation_with_degree_drop [Fintype ι] [LinearOrder ι]
     (hnonempty : high.Nonempty) (hline : a - 1 ≤ ∑ j ∈ s, m j)
     (hsq : ∑ j, m j ^ 2 = 2 * a * b - (k : ℤ) * b ^ 2 - 1)
     (hsum : ∑ j, m j = 2 * a + (2 - (k : ℤ)) * b - 3) :
-    ∃ top ⊆ s, top.card = min k s.card ∧
-      (∀ i ∈ top, ∀ j ∈ s, j < i → m i ≤ m j → j ∈ top) ∧
-      (∀ i ∈ top, ∀ j ∈ s, j ∉ top → m j ≤ m i) ∧
-      ∀ μ : ι → ℤ, (∀ j ∈ high, m j ≤ μ j) →
-        2 * (a - (∑ j ∈ top, m j) - (∑ j ∈ high, μ j)) < (2 - (high.card : ℤ)) * b := by
+    ∀ μ : ι → ℤ, (∀ j ∈ high, m j ≤ μ j) →
+      2 * (preparedFiberCoefficient s m k a - (∑ j ∈ high, μ j)) <
+        (2 - (high.card : ℤ)) * b := by
+  let top := positiveSectionSelection s m k
+  have hsub := (isPositiveSectionSelection s m k).subset
   have hslo (j) (hj : j ∈ s) := hlow j (Finset.disjoint_left.mp hdisj hj)
-  obtain ⟨top, t, hsub, hcard, hclosed, ht, htb, hpad, htop, hrest⟩ :=
-    exists_largest_section_orders s m k hb.le (fun j hj ↦ ⟨hpos j, hslo j hj⟩)
-  refine ⟨top, hsub, hcard, hclosed, fun i hi j hj h ↦ (hrest j hj h).trans (htop i hi), ?_⟩
+  obtain ⟨t, ht, htb, hpad, htop, hrest⟩ :=
+    exists_section_cutoff s m k hb.le (fun j hj ↦ ⟨hpos j, hslo j hj⟩)
   have hdrop : 2 * (a - (∑ j ∈ top, m j) - (∑ j ∈ high, m j)) < (2 - (high.card : ℤ)) * b := by
     by_cases hone : b = 1
     · subst b
@@ -229,6 +194,8 @@ theorem exists_preparation_with_degree_drop [Fintype ι] [LinearOrder ι]
     by_contra! h
     nlinarith only [total, hdef, ht, (by omega : 2 ≤ b), mul_nonneg hb.le (sub_nonneg.mpr h)]
   intro μ hμ
+  rw [preparedFiberCoefficient_def]
+  dsimp only [top] at hdrop
   have hle := Finset.sum_le_sum hμ
   omega
 
