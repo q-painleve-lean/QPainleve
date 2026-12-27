@@ -48,7 +48,7 @@ def CompatibleHom.descend (hf : D.CompatibleHom E f) : D.descended →ₗ[R] E.d
 @[simp] theorem CompatibleHom.coe_descend (hf : D.CompatibleHom E f) (x : D.descended) :
     (hf.descend x : N) = f x := by rfl
 
-@[simp] theorem CompatibleHom.descend_comp (hg : E.CompatibleHom F g) (hf : D.CompatibleHom E f) :
+theorem CompatibleHom.descend_comp (hg : E.CompatibleHom F g) (hf : D.CompatibleHom E f) :
     (hg.comp hf).descend = hg.descend ∘ₗ hf.descend := by rfl
 
 variable {e : M ≃ₗ[S] N}
