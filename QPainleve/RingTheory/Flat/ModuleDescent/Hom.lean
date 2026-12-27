@@ -1,0 +1,135 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import QPainleve.RingTheory.Flat.ModuleDescent.Basic
+
+/-!
+# Morphisms of module descent data
+
+A linear map commuting with the two coactions restricts to the fixed modules.
+Over a flat algebra every map between fixed modules extends uniquely in this way.
+-/
+
+public noncomputable section
+
+open TensorProduct
+
+namespace QPainleve.ModuleDescent
+
+variable {R S M N L : Type*} [CommRing R] [CommRing S] [Algebra R S]
+  [AddCommGroup M] [Module R M] [Module S M] [IsScalarTower R S M]
+  [AddCommGroup N] [Module R N] [Module S N] [IsScalarTower R S N]
+  [AddCommGroup L] [Module R L] [Module S L] [IsScalarTower R S L]
+  (D : ModuleDescent R S M) (E : ModuleDescent R S N)
+
+/-- Compatibility of a linear map with gluing. -/
+@[expose] def CompatibleHom (f : M →ₗ[S] N) : Prop :=
+  ∀ x, E.coaction (f x) = (f.restrictScalars R).lTensor S (D.coaction x)
+
+variable {D E} {F : ModuleDescent R S L} {f : M →ₗ[S] N} {g : N →ₗ[S] L}
+
+theorem CompatibleHom.comp (hg : E.CompatibleHom F g) (hf : D.CompatibleHom E f) :
+    D.CompatibleHom F (g ∘ₗ f) := by
+  intro x
+  rw [LinearMap.comp_apply, hg, hf, LinearMap.restrictScalars_comp, LinearMap.lTensor_comp]
+  rfl
+
+/-- Restrict a compatible map to the fixed modules. -/
+def CompatibleHom.descend (hf : D.CompatibleHom E f) : D.descended →ₗ[R] E.descended :=
+  ((f.restrictScalars R) ∘ₗ D.descended.subtype).codRestrict E.descended fun x ↦ by
+    change f x ∈ E.descended
+    rw [E.mem_descended_iff, hf, D.mem_descended_iff.mp x.property, LinearMap.lTensor_tmul]
+    rfl
+
+@[simp] theorem CompatibleHom.coe_descend (hf : D.CompatibleHom E f) (x : D.descended) :
+    (hf.descend x : N) = f x := by rfl
+
+@[simp] theorem CompatibleHom.descend_comp (hg : E.CompatibleHom F g) (hf : D.CompatibleHom E f) :
+    (hg.comp hf).descend = hg.descend ∘ₗ hf.descend := by rfl
+
+variable {e : M ≃ₗ[S] N}
+
+/-- The inverse of a compatible isomorphism respects gluing. -/
+theorem CompatibleHom.symm (he : D.CompatibleHom E e.toLinearMap) :
+    E.CompatibleHom D e.symm.toLinearMap := by
+  intro y
+  obtain ⟨x, rfl⟩ := e.surjective y
+  rw [LinearEquiv.coe_toLinearMap, e.symm_apply_apply]
+  change D.coaction x = (e.symm.toLinearMap.restrictScalars R).lTensor S
+    (E.coaction (e.toLinearMap x))
+  rw [he x, ← LinearMap.comp_apply,
+    ← LinearMap.lTensor_comp]
+  have h : (e.symm.toLinearMap.restrictScalars R) ∘ₗ (e.toLinearMap.restrictScalars R) =
+      LinearMap.id := by ext; simp
+  rw [h, LinearMap.lTensor_id, LinearMap.id_apply]
+
+/-- Restrict a compatible isomorphism and its inverse to the two fixed modules. -/
+@[expose] def CompatibleHom.descendEquiv (he : D.CompatibleHom E e.toLinearMap) :
+    D.descended ≃ₗ[R] E.descended :=
+  LinearEquiv.ofLinearMap he.descend he.symm.descend
+    (by ext; simp) (by ext; simp)
+
+@[simp] theorem CompatibleHom.coe_descendEquiv (he : D.CompatibleHom E e.toLinearMap)
+    (x : D.descended) : (he.descendEquiv x : N) = e x := by rfl
+
+variable (D E) [Module.Flat R S]
+
+/-- Extend a map on the fixed modules to the local modules. -/
+def extendHom (u : D.descended →ₗ[R] E.descended) : M →ₗ[S] N :=
+  D.isBaseChange.lift (E.descended.subtype ∘ₗ u)
+
+@[simp] theorem extendHom_coe (u : D.descended →ₗ[R] E.descended) (x : D.descended) :
+    D.extendHom E u x = u x := D.isBaseChange.lift_eq _ x
+
+theorem compatibleHom_extendHom (u : D.descended →ₗ[R] E.descended) :
+    D.CompatibleHom E (D.extendHom E u) := by
+  suffices E.coaction ∘ₗ D.extendHom E u =
+      ((D.extendHom E u).restrictScalars R).baseChange S ∘ₗ D.coaction from
+    LinearMap.congr_fun this
+  apply D.isBaseChange.algHom_ext
+  intro x
+  simp [D.mem_descended_iff.mp x.property, E.mem_descended_iff.mp (u x).property]
+
+/-- Maps on the fixed modules correspond exactly to local maps respecting gluing. -/
+def homEquiv : {f : M →ₗ[S] N // D.CompatibleHom E f} ≃ (D.descended →ₗ[R] E.descended) where
+  toFun f := f.property.descend
+  invFun u := ⟨D.extendHom E u, D.compatibleHom_extendHom E u⟩
+  left_inv f := Subtype.ext (D.isBaseChange.algHom_ext _ _ fun x ↦
+    D.extendHom_coe E f.property.descend x)
+  right_inv u := LinearMap.ext fun x ↦ Subtype.ext (D.extendHom_coe E u x)
+
+@[simp] theorem homEquiv_apply (f : {f : M →ₗ[S] N // D.CompatibleHom E f}) :
+    D.homEquiv E f = f.property.descend := by rfl
+
+@[simp] theorem homEquiv_symm_apply (u : D.descended →ₗ[R] E.descended) :
+    ((D.homEquiv E).symm u).val = D.extendHom E u := by rfl
+
+/-- Extend an isomorphism by extending both it and its inverse. -/
+def extendEquiv (u : D.descended ≃ₗ[R] E.descended) : M ≃ₗ[S] N :=
+  LinearEquiv.ofLinearMap (D.extendHom E u.toLinearMap) (E.extendHom D u.symm.toLinearMap)
+    (E.isBaseChange.algHom_ext _ _ fun y ↦ by simp)
+    (D.isBaseChange.algHom_ext _ _ fun x ↦ by simp)
+
+@[simp] theorem extendEquiv_coe (u : D.descended ≃ₗ[R] E.descended) (x : D.descended) :
+    D.extendEquiv E u x = u x := D.extendHom_coe E u.toLinearMap x
+
+/-- Isomorphisms of the fixed modules correspond to compatible local isomorphisms. -/
+def isoEquiv : {e : M ≃ₗ[S] N // D.CompatibleHom E e.toLinearMap} ≃
+    (D.descended ≃ₗ[R] E.descended) where
+  toFun e := e.property.descendEquiv
+  invFun u := ⟨D.extendEquiv E u, D.compatibleHom_extendHom E u.toLinearMap⟩
+  left_inv e := Subtype.ext (LinearEquiv.toLinearMap_injective
+    (D.isBaseChange.algHom_ext _ _ fun x ↦ D.extendEquiv_coe E e.property.descendEquiv x))
+  right_inv u := LinearEquiv.ext fun x ↦ Subtype.ext (D.extendEquiv_coe E u x)
+
+@[simp] theorem isoEquiv_apply (e : {e : M ≃ₗ[S] N // D.CompatibleHom E e.toLinearMap}) :
+    D.isoEquiv E e = e.property.descendEquiv := by rfl
+
+@[simp] theorem isoEquiv_symm_apply (u : D.descended ≃ₗ[R] E.descended) :
+    ((D.isoEquiv E).symm u).val = D.extendEquiv E u := by rfl
+
+end QPainleve.ModuleDescent
