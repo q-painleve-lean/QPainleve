@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+import Mathlib.GroupTheory.GroupAction.SubMulAction
 public import QPainleve.Geometry.Toric.CharacterTorus.TorusLocalization
 public import TauCeti.Algebra.AlgebraicGroup.DiagonalizableGroup.Scheme.Points
 import QPainleve.Geometry.Toric.CharacterTorus.Center.Period
@@ -75,27 +76,21 @@ local notation "G" => FGCommGrpCat.of (Multiplicative M)
 /-- Translation of an admissible tuple by a point of the diagonalizable group. -/
 @[instance_reducible]
 private def centerTranslation (U : Over (Spec (CommRingCat.of k))) :
-    MulAction (U ⟶ (groupScheme k G).X) ((centerPresheaf k v d roots).obj (op U)) where
-  smul g x := ⟨fun i ↦ schemePointsAlgΓMulEquiv G U g (ofAdd (β (v i))) * x.val i, by
-    have e := periodMap_eq_of_translate v x.val
-      (fun i ↦ schemePointsAlgΓMulEquiv G U g (ofAdd (β (v i))) * x.val i)
-      ((schemePointsAlgΓMulEquiv G U g).comp β.toMultiplicative) (fun i ↦ mul_comm _ _)
-    rw [← e]
-    exact x.property⟩
-  one_smul x := by
-    apply Subtype.ext
-    funext i
-    change schemePointsAlgΓMulEquiv G U 1 (ofAdd (β (v i))) * x.val i = x.val i
-    rw [map_one]
-    exact one_mul _
-  mul_smul g h x := by
-    apply Subtype.ext
-    funext i
-    let eval (a : U ⟶ (groupScheme k G).X) := schemePointsAlgΓMulEquiv G U a (ofAdd (β (v i)))
-    change eval (g * h) * x.val i = eval g * (eval h * x.val i)
-    dsimp only [eval]
-    rw [map_mul]
-    exact mul_assoc _ _ _
+    MulAction (U ⟶ (groupScheme k G).X) ((centerPresheaf k v d roots).obj (op U)) := by
+  let eval : (U ⟶ (groupScheme k G).X) →* (I → Γ(U.left, ⊤)ˣ) :=
+    MonoidHom.pi fun i ↦ (MonoidHom.eval (ofAdd (β (v i)))).comp
+      (schemePointsAlgΓMulEquiv G U).toMonoidHom
+  letI := MulAction.compHom (I → Γ(U.left, ⊤)ˣ) eval
+  let admissible : SubMulAction (U ⟶ (groupScheme k G).X) (I → Γ(U.left, ⊤)ˣ) :=
+    { carrier := {t | Admissible d roots (periodMap v t)}
+      smul_mem' := by
+        intro g x hx
+        have e := periodMap_eq_of_translate v x (g • x)
+          ((schemePointsAlgΓMulEquiv G U g).comp β.toMultiplicative) (fun i ↦ mul_comm _ _)
+        change Admissible d roots (periodMap v (g • x))
+        rw [← e]
+        exact hx }
+  exact SubMulAction.mulAction admissible
 
 private theorem restriction_translation :
     letI := centerTranslation k v d roots β

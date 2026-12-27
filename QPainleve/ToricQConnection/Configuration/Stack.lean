@@ -61,9 +61,6 @@ abbrev configurationStack :
     LocallyDiscrete (Over (Spec (CommRingCat.of k)))ᵒᵖ ⥤ᵖ Cat.{u+1,u+2} :=
   torsorWithMapPseudofunctor (configurationAction k o v d roots)
 
-instance : (configurationStack k o v d roots).IsStack
-    (Scheme.fppfTopology.over (Spec (CommRingCat.of k))) := inferInstance
-
 namespace configurationStack
 
 variable {U : Over (Spec (CommRingCat.of k))}
@@ -98,7 +95,7 @@ theorem exists_covering_chart (A : TorsorWithMap (configurationAction k o v d ro
       ∀ ⦃V⦄ (f : V ⟶ U), S f → ∃ x : V ⟶ centerScheme k v d roots,
         Nonempty (chart k o v d roots x ≅ (TorsorWithMap.overMapPullback f).obj A) := by
   let := centerAction k v d roots o.intersectionForm.toAddMonoidHom
-  exact TorsorWithMap.exists_covering_trivial_iso_of_representable
+  exact TorsorWithMap.exists_covering_trivial_iso_of_representable.{u+1}
     (Scheme.fppfTopology.over (Spec (CommRingCat.of k))) (configurationTorus k N)
     (centerScheme k v d roots) A
 

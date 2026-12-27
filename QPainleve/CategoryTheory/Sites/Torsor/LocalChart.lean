@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+import TauCeti.CategoryTheory.Sites.Descent.GroupoidObject.Quotient.Torsor
 public import TauCeti.CategoryTheory.Sites.NonabelianCohomology.GrpObj
 public import TauCeti.CategoryTheory.Sites.NonabelianCohomology.Torsor.WithMap.Basic
 
@@ -31,19 +32,16 @@ morphism to `X` in the original site. -/
 theorem exists_covering_trivial_iso_of_representable
     {C : Type u} [Category.{v} C] [CartesianMonoidalCategory C]
     (J : GrothendieckTopology C) [J.Subcanonical] (G : Grp C) (X : C) [ModObj G.X X]
-    {U : C} (A : TorsorWithMap (J.uliftYonedaMulActionSheaf.{w} G X) U) :
+    {U : C} (A : TorsorWithMap (J.uliftYonedaMulActionSheaf.{max u w} G X) U) :
     ∃ S ∈ J U, ∀ ⦃V : C⦄ (f : V ⟶ U), S f → ∃ x : V ⟶ X,
-      Nonempty (trivial (J.uliftYonedaMulActionSheaf.{w} G X) (U := V)
-        ((uliftYonedaMulActionSheafSectionEquiv.{w} (J := J) G X (op V)).symm x) ≅
+      Nonempty (trivial (J.uliftYonedaMulActionSheaf.{max u w} G X) (U := V)
+        ((uliftYonedaMulActionSheafSectionEquiv.{max u w} (J := J) G X (op V)).symm x) ≅
           (overMapPullback f).obj A) := by
-  obtain ⟨S, hS, h⟩ :=
-    J.exists_mem_forall_mkIdTerminal_from (A.left.coversTop (Over.mk (𝟙 U)))
+  obtain ⟨S, hS, h⟩ := (isLocallyEssSurj_toTorsorWithMap
+    (J.uliftYonedaMulActionSheaf.{max u w} G X)).exists_covering_lift (U := U) A
   refine ⟨S, hS, fun V f hf ↦ ?_⟩
-  obtain ⟨⟨Z, ⟨p⟩⟩, ⟨b⟩⟩ := h f hf
-  let c : (Over.map f).obj (Over.mk (𝟙 V)) ⟶ Over.mk f := Over.homMk (𝟙 V) (by simp)
-  have he := nonempty_trivial_iso_of_section ((overMapPullback f).obj A)
-    (A.left.sheaf.obj.map (c ≫ b).op p)
-  let e := uliftYonedaMulActionSheafSectionEquiv.{w} (J := J) G X (op V)
-  exact ⟨e _, by rwa [e.symm_apply_apply]⟩
+  obtain ⟨x, hx⟩ := h f hf
+  let e := uliftYonedaMulActionSheafSectionEquiv.{max u w} (J := J) G X (op V)
+  exact ⟨e x.as, by rw [e.symm_apply_apply]; exact hx⟩
 
 end CategoryTheory.Sheaf.MulActionSheaf.TorsorWithMap
