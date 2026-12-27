@@ -61,6 +61,19 @@ theorem finiteTangentQuotientEquiv_leftFrameClass (U : Matrix n n K⟦X⟧) (i :
   erw [finiteTangentQuotientEquiv, elementaryTangentQuotientEquiv_leftFrameClass]
   simp
 
+/-- An admissible Laurent matrix represents the block of its simple-pole
+coefficients in the modified rows and complementary columns. -/
+@[simp] theorem finiteTangentQuotientEquiv_mk (F : doubleOrbitTangent ι D) (i : s) (j : ↥(sᶜ)) :
+    finiteTangentQuotientEquiv s d h₁ h₀ (Submodule.Quotient.mk F) i j =
+      (F.val i j).coeff (-1) := by
+  obtain ⟨U, V, hF⟩ := (mem_doubleOrbitTangent_iff ι D _).mp F.property
+  rw [mkQ_eq_leftFrameClass ι D F U V hF, finiteTangentQuotientEquiv_leftFrameClass, hF]
+  rw [Matrix.add_apply, ← map_inv, coe_diagonal_apply, coe_diagonal_apply, mul_diagonal,
+    diagonal_mul, Pi.inv_apply, h₁ i i.property, h₀ j j.property, _root_.mul_inv_rev, Units.val_mul,
+    _root_.mul_assoc, _root_.mul_comm _ (z : K⸨X⸩), _root_.mul_assoc, Units.inv_mul_cancel_left,
+    val_inv_unitX, HahnSeries.coeff_add, HahnSeries.coeff_single_mul]
+  simp [AlgHom.mapMatrix_apply, PowerSeries.coeff_coe]
+
 /-- The finite-site contribution to the tangent length for a block of
 multiplicity `w = #s` in rank `r` is `w (r − w)`. -/
 theorem finrank_finiteTangentQuotient [Nontrivial K] :
