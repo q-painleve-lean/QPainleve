@@ -8,9 +8,7 @@ module
 public import TauCeti.RingTheory.LaurentSeries.DifferenceEquation.CyclicBlock
 import QPainleve.Data.ZMod.CyclicGauge
 import TauCeti.Algebra.BigOperators.ZPow
-import TauCeti.Data.ZMod.FinEquiv
 import QPainleve.Data.ZMod.IntCast
-import Mathlib.Algebra.Order.Floor.BigOperators
 
 /-!
 # Shifting the lattice of a cyclic block
@@ -43,8 +41,7 @@ def shiftedWeights (p : G) (h : ℤ) (u : ZMod m → G) (i : ZMod m) : G :=
     ∏ i, shiftedWeights p h u i = (∏ i, u i) * p ^ h := by
   simp only [shiftedWeights, Finset.prod_mul_distrib, Finset.prod_zpow_eq_zpow_sum]
   rw [show ∏ i, u (i + h) = ∏ i, u i from Equiv.prod_comp (Equiv.addRight (h : ZMod m)) u,
-    ZMod.sum_val_eq_sum_range (fun i ↦ (h + i) / (m : ℤ)),
-    Int.sum_range_add_ediv h (NeZero.pos m)]
+    ZMod.sum_add_val_ediv]
 
 omit [NeZero m] in
 /-- The arrow out of `i` acquires one factor of `p` per wrap. -/

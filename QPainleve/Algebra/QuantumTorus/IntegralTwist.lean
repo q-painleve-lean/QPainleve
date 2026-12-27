@@ -10,7 +10,7 @@ public import QPainleve.Algebra.MonoidAlgebra.Twisted.BaseChange
 import QPainleve.Algebra.Group.Commute
 import Mathlib.Algebra.Divisibility.Prod
 import TauCeti.LinearAlgebra.Determinant.Prod
-public import QPainleve.LinearAlgebra.Determinant.Dual
+public import QPainleve.LinearAlgebra.Determinant.Dual.Basic
 
 /-!
 # Integral twist of the plane quantum torus
