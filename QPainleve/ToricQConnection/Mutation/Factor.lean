@@ -7,12 +7,16 @@ module
 
 public import QPainleve.Algebra.Group.ShiftProduct
 public import Mathlib.Algebra.Algebra.Hom
+public import TauCeti.Algebra.Ring.QPochhammer.Basic
 
 /-!
 # Signed mutation factors in the localized algebra
 
 Write C for the invariant ratio p/X. The only required property of the
 localization is that the entire orbit of 1 − C consists of units.
+The ordered, unit-valued product supports the signed power identity in
+a noncommutative algebra. In a commutative algebra its value is
+`TauCeti.qPochhammerInt` with initial parameter q • C.
 -/
 
 public noncomputable section
@@ -94,5 +98,49 @@ theorem map_mutationFactor {B : Type*} [Ring B] [Algebra R B]
   funext i
   apply Units.ext
   simp [Units.smul_def, hf]
+
+section Commutative
+
+open TauCeti
+
+variable {R A : Type*} [CommSemiring R] [CommRing A] [Algebra R A]
+    {q : Rˣ} {C : A}
+
+private theorem pochhammerFactor_eq (i : ℤ) :
+    1 - (q • C) * ↑((Units.map (algebraMap R A : R →* A) q) ^ i) = 1 - q ^ (i + 1) • C := by
+  rw [← map_zpow, Units.coe_map, mul_comm, Units.smul_def, zpow_add_one, Units.smul_def,
+    Units.val_mul, mul_smul, Algebra.smul_def (↑(q ^ i) : R)]
+  rfl
+
+/-- Inverting the entire orbit makes the shifted q-Pochhammer product
+defined for every signed index. -/
+theorem mem_qPochhammerIntDomain_of_mutation
+    (h : ∀ i : ℤ, IsUnit (1 - q ^ i • C)) (n : ℤ) :
+    n ∈ qPochhammerIntDomain (q • C) (Units.map (algebraMap R A : R →* A) q) := by
+  rw [mem_qPochhammerIntDomain]
+  intro i _ _
+  rw [pochhammerFactor_eq]
+  exact h _
+
+/-- The commutative mutation factor is the signed q-Pochhammer product.
+The parameter q • C puts the first positive factor at exponent 1. -/
+theorem coe_mutationFactor (h : ∀ i : ℤ, IsUnit (1 - q ^ i • C)) (n : ℤ) :
+    (mutationFactor h n : A) =
+      qPochhammerInt (q • C) (Units.map (algebraMap R A : R →* A) q) n
+        (mem_qPochhammerIntDomain_of_mutation h n) := by
+  let P (i : ℤ) := qPochhammerInt (q • C) (Units.map (algebraMap R A) q) i
+    (mem_qPochhammerIntDomain_of_mutation h i)
+  have step (i : ℤ) :
+      (mutationFactor h (i + 1) : A) = P (i + 1) ↔ (mutationFactor h i : A) = P i := by
+    unfold P
+    rw [mutationFactor_add_one, Units.val_mul, IsUnit.unit_spec,
+      qPochhammerInt_add_one (mem_qPochhammerIntDomain_of_mutation h i), pochhammerFactor_eq,
+      (h _).mul_left_inj]
+  induction n using Int.inductionOn' (b := 0) with
+  | zero => simp
+  | succ i _ ih => exact (step i).mpr ih
+  | pred i _ ih => exact (step (i - 1)).mp (by simpa using ih)
+
+end Commutative
 
 end QPainleve.ToricQConnection
