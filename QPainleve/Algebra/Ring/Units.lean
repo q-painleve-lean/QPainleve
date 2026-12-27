@@ -26,6 +26,14 @@ theorem Units.isUnit_zpow_sub_zpow_of_lt [Ring R] {q : Rˣ}
     Int.toNat_of_nonneg (by omega : 0 ≤ j - i), ← zpow_add, show j - i + i = j by omega] at h
   exact h
 
+/-- Distinct sites of a unit-scaled geometric progression are separated
+when all positive powers are separated from one. -/
+theorem Units.isUnit_zpow_mul_sub_zpow_mul_of_lt [Ring R] {q : Rˣ}
+    (hq : ∀ n : ℕ, 0 < n → IsUnit ((q : R) ^ n - 1)) (t : Rˣ) (j i : ℤ) (hij : i < j) :
+    IsUnit ((↑(q ^ j * t) : R) - ↑(q ^ i * t)) := by
+  rw [Units.val_mul, Units.val_mul, ← sub_mul]
+  exact (Units.isUnit_zpow_sub_zpow_of_lt hq j i hij).mul t.isUnit
+
 /-- A unit difference of ratios becomes a unit difference of the corresponding translates
 after multiplication by the common invertible factor. -/
 theorem Units.isUnit_mul_zpow_sub_mul_zpow {S : Type*} [CommRing S]

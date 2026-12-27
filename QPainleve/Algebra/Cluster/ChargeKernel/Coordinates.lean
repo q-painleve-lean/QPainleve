@@ -7,7 +7,7 @@ module
 
 public import QPainleve.Algebra.Cluster.ChargeKernel.Basic
 public import QPainleve.Algebra.Cluster.Word.Basic
-public import QPainleve.LinearAlgebra.Determinant.Dual
+public import QPainleve.LinearAlgebra.Determinant.Dual.Basic
 
 /-!
 # Exchange matrices from integer charge coordinates
