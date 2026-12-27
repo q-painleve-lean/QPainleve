@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.RelationNorm
+import TauCeti.LinearAlgebra.Finsupp.LinearCombination
 
 /-!
 # Unimodular transport of relations
@@ -80,10 +81,8 @@ def relationNormEquiv (e : N ≃ₗ[ℤ] N') (c : Module.Basis (Fin 2) ℤ N') :
     (relationNorm b v).IsometryEquiv (relationNorm c (e ∘ v)) where
   toLinearEquiv := LinearEquiv.ofEq _ _ (by
     have hh : Fintype.linearCombination ℤ (e ∘ v) =
-        e.toLinearMap.comp (Fintype.linearCombination ℤ v) := by
-      ext x
-      simp only [Fintype.linearCombination_apply, LinearMap.comp_apply, Function.comp_apply,
-        LinearEquiv.coe_toLinearMap, map_sum, map_smul]
+        e.toLinearMap.comp (Fintype.linearCombination ℤ v) :=
+      (e.toLinearMap.comp_fintypeLinearCombination v).symm
     rw [hh, e.ker_comp])
   map_app' x := by
     rw [relationNorm_eq (b.map e) _ c, relationNorm_apply, relationNorm_apply]
