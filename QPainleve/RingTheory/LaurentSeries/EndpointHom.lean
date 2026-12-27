@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.LaurentSeries.EndpointSimple
+import TauCeti.Algebra.Group.Pi.Lemmas
 
 /-!
 # Horizontal morphisms between endpoint blocks
@@ -111,14 +112,6 @@ theorem semiconj_iff_existsUnique_constant :
   · rintro ⟨r, rfl, _⟩ x
     simp
 
-omit h [NeZero m] in
-private theorem coord_single {ι : Type*} [DecidableEq ι] (u : ι → Rˣ) (j : ι)
-    (x : ZMod m → R⸨X⸩) :
-    (fun i ↦ frobenius m p (u i) a ℓ n ((Pi.single j x : ι → ZMod m → R⸨X⸩) i)) =
-      Pi.single j (frobenius m p (u j) a ℓ n x) := by
-  funext i
-  by_cases e : i = j <;> simp [e]
-
 variable {ι κ : Type*} [Fintype ι] (u : ι → Rˣ) (v : κ → Rˣ)
   (B : (ι → ZMod m → R⸨X⸩) →ₗ[R⸨X⸩] (κ → ZMod m → R⸨X⸩))
 
@@ -138,7 +131,8 @@ theorem semiconj_iff_existsUnique_matrix
     have hA (i : κ) (j : ι) : Function.Semiconj (A i j)
         (frobenius m p (u j) a ℓ n) (frobenius m p (v i) a ℓ n) := by
       intro x
-      exact congrFun ((congrArg B (coord_single u j x).symm).trans (hB (Pi.single j x))) i
+      have he := Pi.single_op (fun i ↦ ⇑(frobenius m p (u i) a ℓ n)) (fun _ ↦ map_zero _) j x
+      exact congrFun ((congrArg B he).trans (hB (Pi.single j x))) i
     let D : Matrix κ ι R := fun i j ↦ (A i j (Pi.single 0 1) 0).coeff 0
     have hz (i j) (hne : v i ≠ u j) := eq_zero_of_separated h (hA i j) (hs i j hne)
     have hd (i j) (hne : v i ≠ u j) : D i j = 0 := by simp [D, hz i j hne]
@@ -158,11 +152,10 @@ theorem semiconj_iff_existsUnique_matrix
       ext i j
       have he := hE (Pi.single j (Pi.single 0 1)) i
       simp only [D, A, LinearMap.comp_apply, LinearMap.proj_apply, LinearMap.single_apply]
-      rw [he, Finset.sum_eq_single j]
-      · simp
-      · intro k _ hkj
-        simp [hkj]
-      · simp
+      rw [he]
+      simp only [Pi.single_apply, smul_ite, smul_zero, Finset.sum_ite_eq',
+        Finset.mem_univ, ite_true]
+      simp
   · rintro ⟨D, ⟨hd, he⟩, _⟩ x
     funext i
     simp only [he, map_sum, map_smul]
@@ -189,8 +182,7 @@ theorem eq_zero_of_slope_ne {d : ℕ} [NeZero d] {b r s : ℤ}
     simp only [← Matrix.mulVec_mulVec]
     change X.mulVec (V.mulVec _) = U.mulVec ((X.map (rescale p)).mulVec _)
     have ht : rescale p ∘ (Pi.single i (1 : R⸨X⸩) : ZMod d → R⸨X⸩) = Pi.single i 1 := by
-      ext j : 1
-      simp [Pi.single_apply, apply_ite (rescale p)]
+      rw [TauCeti.map_comp_single, map_one]
     rw [ht] at hh
     unfold X V U
     rw [LinearMap.toMatrix'_mulVec, hh, Matrix.mulVec_single_one]

@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.LaurentSeries.EndpointBlock
+import TauCeti.GroupTheory.GroupAction.Hom
 import QPainleve.LinearAlgebra.Submodule.DiagonalInvariant
 import Mathlib.Data.ZMod.Units
 import Mathlib.Tactic.LinearCombination
@@ -35,11 +36,8 @@ omit [NeZero m] in
 theorem iterate_frobenius_smul (k : ℕ) (t : R⸨X⸩) (x : ZMod m → R⸨X⸩) :
     (frobenius m p τ a ℓ n)^[k] (t • x) =
       rescale (p ^ k) t • (frobenius m p τ a ℓ n)^[k] x := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [Function.iterate_succ_apply', ih, frobenius_smul, pow_succ', map_mul]
-    rfl
+  rw [TauCeti.iterate_smul_of_equivariant (frobenius_smul p τ a ℓ n) t x k,
+    ← AlgEquiv.coe_pow, ← map_pow]
 
 /-- Coordinate formula for the normalized full turn, on arbitrary Laurent series. -/
 theorem iterate_frobenius_apply (h : (m : ℤ) * ℓ + a * n = 1)
@@ -48,9 +46,7 @@ theorem iterate_frobenius_apply (h : (m : ℤ) * ℓ + a * n = 1)
       (↑(p ^ ((i.val : ℤ) + (a - 1) * (m - 1 : ℤ) / 2)) * (τ : R)) •
         rescale (p ^ m) (x i) := by
   have hx : x = ∑ j : ZMod m, x j • monomial m τ n j.val := by
-    funext j
-    simp only [monomial_val]
-    simp [Finset.sum_apply, Pi.single_apply]
+    simp only [monomial_val, ← Pi.single_smul, smul_eq_mul, mul_one, Finset.univ_sum_single]
   conv_lhs => rw [hx, ← pow_apply_eq_iterate, map_sum, Finset.smul_sum, Finset.sum_apply]
   rw [Finset.sum_eq_single i]
   · rw [pow_apply_eq_iterate, iterate_frobenius_smul, smul_comm,
