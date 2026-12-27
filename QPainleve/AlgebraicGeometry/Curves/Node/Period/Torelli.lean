@@ -9,6 +9,7 @@ public import QPainleve.AlgebraicGeometry.Modules.Differentials.Canonical
 public import QPainleve.Geometry.Toric.Fan.Picard.Period.Torelli
 
 import QPainleve.AlgebraicGeometry.Chow.NegativeCurve
+import QPainleve.Geometry.Toric.Fan.Presentation.Genus
 import QPainleve.Geometry.Toric.Fan.Presentation.Induction
 
 /-!
@@ -19,6 +20,10 @@ ample class to an ample class lifts to a pair isomorphism. The isomorphism
 realizes the given dihedral action on the branches, including for boundaries
 with one or two components. For nef boundaries of square zero, the ample-class
 condition follows from the boundary class comparison.
+
+The anticanonical period uses the given numbering for the branch order. A toric
+presentation proves that all normalized components have genus zero, including
+the one-component case. No choice of presentation enters the character.
 
 The proof combines toric presentation existence and the ordered reconstruction
 for a torically presented source. This gives the root-free case of
@@ -64,33 +69,71 @@ variable {X Y : Scheme} [X.Over (Spec (.of k₀))] [Y.Over (Spec (.of k₀))] [X
   (hD : D.IsEffectiveCartier) (hE : E.IsEffectiveCartier)
   (act : DihedralGroup n)
 
-include A C act hD hE in
-/-- Signed Torelli for anticanonical pairs without internal `(-2)`-curves.
-A Picard isometry sending one ample class to an ample class, matching the
-specified boundary components and intertwining the signed periods is induced
-by a pair isomorphism with the given action on the ordered branches. -/
-theorem exists_pair_iso_of_root_free_signed_boundary_period
-    (G : withRationalSurface[k₀,X,withRationalSurface[k₀,Y,LinearMap.BilinForm.IsometryEquiv
+section Anticanonical
+
+variable {D} (hD : D.IsEffectiveCartier) (A : Scheme.NodalCycleNumbering p n)
+
+include A in
+/-- Every normalized component of a numbered anticanonical cycle on a smooth
+projective rational surface has genus zero. -/
+theorem IsEffectiveCartier.genus_blowupComponent_eq_zero_of_anticanonical
+    (hK : LineBundleClass.mk hD.toInvertibleSheaf = K(X))
+    (v : irreducibleComponents (D.subscheme.singularLocus k₀).blowup) :
+    (D.subscheme.blowupComponent (K := k₀) v).toScheme.genus k₀ = 0 := by
+  let : Smooth g(X) := SmoothOfRelativeDimension.smooth 2 _
+  let : IsIntegral X := (inferInstance : Scheme.IsRationalOver g(X)).isIntegral_of_smooth
+  have hpres := D.hasToricPresentation_of_anticanonical_cycle k₀ (Pi.basisFun ℤ (Fin 2))
+    (isIntegralLattice_intCast 2) A hD hK
+  exact hpres.genus_blowupComponent_eq_zero hD v
+
+/-- The oriented period of a numbered anticanonical cycle on a smooth projective
+rational surface. The numbering fixes the order of the branches. -/
+noncomputable def IsEffectiveCartier.anticanonicalBoundaryPeriod
+    (hK : LineBundleClass.mk hD.toInvertibleSheaf = K(X)) :
+    withRationalSurface[k₀,X,Multiplicative (D.boundaryOrthogonal k₀) →* k₀ˣ] :=
+  withRationalSurface[k₀,X,hD.boundaryPeriod
+    (hD.genus_blowupComponent_eq_zero_of_anticanonical A hK) A.endpoint_eq]
+
+/-- The anticanonical character agrees with the general boundary period for any
+proof of genus zero of the normalized components. -/
+theorem IsEffectiveCartier.anticanonicalBoundaryPeriod_eq_boundaryPeriod
+    (hK : LineBundleClass.mk hD.toInvertibleSheaf = K(X))
+    (gD : ∀ v : irreducibleComponents (D.subscheme.singularLocus k₀).blowup,
+      (D.subscheme.blowupComponent (K := k₀) v).toScheme.genus k₀ = 0) :
+    withRationalSurface[k₀,X,
+      hD.anticanonicalBoundaryPeriod A hK = hD.boundaryPeriod gD A.endpoint_eq] :=
+  (rfl)
+
+end Anticanonical
+
+variable
+  (G : withRationalSurface[k₀,X,withRationalSurface[k₀,Y,LinearMap.BilinForm.IsometryEquiv
       (Chow.intersectionBilinForm k₀ Y) (Chow.intersectionBilinForm k₀ X)]])
   (hclass : withRationalSurface[k₀,X,withRationalSurface[k₀,Y,∀ j, G P(E,C.boundaryPrimeEquiv hE
     (cycleVertexPerm act j)) =
     P(D,A.boundaryPrimeEquiv hD j)]])
-  (hcanD : LineBundleClass.mk hD.toInvertibleSheaf = K(X))
-  (hcanE : LineBundleClass.mk hE.toInvertibleSheaf = K(Y))
+  (hcanD : LineBundleClass.mk hD.toInvertibleSheaf =
+    LineBundleClass.mk (Scheme.canonicalBundle k₀ X 2))
+  (hcanE : LineBundleClass.mk hE.toInvertibleSheaf =
+    LineBundleClass.mk (Scheme.canonicalBundle k₀ Y 2))
   (hrootD : withRationalSurface[k₀,X,∀ r : CodimensionOnePoint X,
     Disjoint (closure {(r : X)}) D.support →
     Chow.classIntersectionNumber k₀ X (primeDivisorClass r) (primeDivisorClass r) ≠ -2])
   (hrootE : withRationalSurface[k₀,Y,∀ r : CodimensionOnePoint Y,
     Disjoint (closure {(r : Y)}) E.support →
     Chow.classIntersectionNumber k₀ Y (primeDivisorClass r) (primeDivisorClass r) ≠ -2])
-  (gD : ∀ w : irreducibleComponents (D.subscheme.singularLocus k₀).blowup,
-    (D.subscheme.blowupComponent (K := k₀) w).toScheme.genus k₀ = 0)
-  (gE : ∀ w : irreducibleComponents (E.subscheme.singularLocus k₀).blowup,
-    (E.subscheme.blowupComponent (K := k₀) w).toScheme.genus k₀ = 0)
   (hperiod : withRationalSurface[k₀,X,withRationalSurface[k₀,Y,∀ (x : E.boundaryOrthogonal k₀)
     (y : D.boundaryOrthogonal k₀), G x.val = y.val →
-    hE.boundaryPeriod gE C.endpoint_eq (ofAdd x) =
-      hD.boundaryPeriod gD A.endpoint_eq (ofAdd y) ^ (cycleOrientationSign act : ℤ)]])
+    hE.anticanonicalBoundaryPeriod C hcanE (ofAdd x) =
+      hD.anticanonicalBoundaryPeriod A hcanD (ofAdd y) ^ (cycleOrientationSign act : ℤ)]])
+
+include hclass hcanD hcanE hrootD hrootE hperiod
+
+/-- Signed Torelli for anticanonical pairs without internal `(-2)`-curves.
+A Picard isometry sending one ample class to an ample class, matching the
+specified boundary components and intertwining the signed periods is induced
+by a pair isomorphism with the given action on the ordered branches. -/
+theorem exists_pair_iso_of_root_free_signed_boundary_period
     {H : LineBundleClass Y} (hH : H.IsAmple) (hGH : (G (Additive.ofMul H)).toMul.IsAmple) :
     Nonempty (SignedTorelliPairIso (D := D) (E := E) A C
       (fun L ↦ (G (Additive.ofMul L)).toMul) act) :=
@@ -101,34 +144,13 @@ theorem exists_pair_iso_of_root_free_signed_boundary_period
     k₀ A C hD hE act G hclass hcanD hcanE
     (Chow.prime_self_intersection_ne_neg_two_off_boundary k₀ hD hcanD hrootD)
     (Chow.prime_self_intersection_ne_neg_two_off_boundary k₀ hE hcanE hrootE)
-    gD gE hperiod hpres hH hGH]]
+    (hD.genus_blowupComponent_eq_zero_of_anticanonical A hcanD)
+    (hE.genus_blowupComponent_eq_zero_of_anticanonical C hcanE) hperiod hpres hH hGH]]
 
-include A C act hD hE in
 /-- For root-free pairs with nef anticanonical boundary of square zero,
 compatibility of the boundary classes and signed periods suffices to realize
 the prescribed Picard pullback and branch action. -/
 theorem exists_pair_iso_of_root_free_signed_boundary_period_of_nef
-    (G : withRationalSurface[k₀,X,withRationalSurface[k₀,Y,LinearMap.BilinForm.IsometryEquiv
-      (Chow.intersectionBilinForm k₀ Y) (Chow.intersectionBilinForm k₀ X)]])
-  (hclass : withRationalSurface[k₀,X,withRationalSurface[k₀,Y,∀ j, G P(E,C.boundaryPrimeEquiv hE
-    (cycleVertexPerm act j)) =
-    P(D,A.boundaryPrimeEquiv hD j)]])
-  (hcanD : LineBundleClass.mk hD.toInvertibleSheaf = K(X))
-  (hcanE : LineBundleClass.mk hE.toInvertibleSheaf = K(Y))
-  (hrootD : withRationalSurface[k₀,X,∀ r : CodimensionOnePoint X,
-    Disjoint (closure {(r : X)}) D.support →
-    Chow.classIntersectionNumber k₀ X (primeDivisorClass r) (primeDivisorClass r) ≠ -2])
-  (hrootE : withRationalSurface[k₀,Y,∀ r : CodimensionOnePoint Y,
-    Disjoint (closure {(r : Y)}) E.support →
-    Chow.classIntersectionNumber k₀ Y (primeDivisorClass r) (primeDivisorClass r) ≠ -2])
-  (gD : ∀ w : irreducibleComponents (D.subscheme.singularLocus k₀).blowup,
-    (D.subscheme.blowupComponent (K := k₀) w).toScheme.genus k₀ = 0)
-  (gE : ∀ w : irreducibleComponents (E.subscheme.singularLocus k₀).blowup,
-    (E.subscheme.blowupComponent (K := k₀) w).toScheme.genus k₀ = 0)
-  (hperiod : withRationalSurface[k₀,X,withRationalSurface[k₀,Y,∀ (x : E.boundaryOrthogonal k₀)
-    (y : D.boundaryOrthogonal k₀), G x.val = y.val →
-    hE.boundaryPeriod gE C.endpoint_eq (ofAdd x) =
-      hD.boundaryPeriod gD A.endpoint_eq (ofAdd y) ^ (cycleOrientationSign act : ℤ)]])
     (hnefD : (K(X))⁻¹.IsNef k₀ g(X)) (hnefE : (K(Y))⁻¹.IsNef k₀ g(Y))
     (hsq : Chow.classIntersectionNumber k₀ Y (K(Y))⁻¹ (K(Y))⁻¹ = 0) :
     Nonempty (SignedTorelliPairIso (D := D) (E := E) A C
@@ -140,6 +162,7 @@ theorem exists_pair_iso_of_root_free_signed_boundary_period_of_nef
     k₀ A C hD hE act G hclass hcanD hcanE
     (Chow.prime_self_intersection_ne_neg_two_off_boundary k₀ hD hcanD hrootD)
     (Chow.prime_self_intersection_ne_neg_two_off_boundary k₀ hE hcanE hrootE)
-    gD gE hperiod hpres hnefD hnefE hsq]]
+    (hD.genus_blowupComponent_eq_zero_of_anticanonical A hcanD)
+    (hE.genus_blowupComponent_eq_zero_of_anticanonical C hcanE) hperiod hpres hnefD hnefE hsq]]
 
 end AlgebraicGeometry.Scheme.IdealSheafData
