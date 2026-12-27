@@ -150,6 +150,26 @@ theorem projectOffNegOne_pairing {c : M} (x y : M) (hc : B c c = -1) :
   rw [projectOffNegOne_apply B c y, add_right, smul_right, B.apply_projectOffNegOne_eq_zero hc,
     mul_zero, add_zero, projectOffNegOne_apply, add_left, smul_left]
 
+open Classical in
+/-- Removing a square −1 vector and projecting preserves a weighted sum
+orthogonal to it. Any enumeration of the surviving labels works. -/
+theorem sum_skip {ι κ : Type*} [Fintype ι] [Fintype κ] {D : ι → M} {w : ι → R}
+    (k : ι) (e : κ ≃ {j // j ≠ k})
+    (hnull : B (∑ j, w j • D j) (D k) = 0) (hk : B (D k) (D k) = -1) :
+    ∑ i : κ, w (e.asEmbedding i) •
+        B.projectOffNegOne (D k) (D (e.asEmbedding i)) =
+      ∑ i, w i • D i := by
+  let P := B.projectOffNegOne (D k)
+  have hP : P (∑ i, w i • D i) = ∑ i, w i • D i := by
+    dsimp only [P]
+    rw [BilinForm.projectOffNegOne_apply, hnull, zero_smul, add_zero]
+  have hh := (Fintype.sum_eq_add_sum_subtype_ne (fun j ↦ w j • D j) k).symm
+  rw [← Equiv.sum_comp e (fun j ↦ w j.val • D j.val)] at hh
+  have hc : P (D k) = 0 := by simp [P, hk]
+  have hm := congrArg P hh
+  rw [hP, map_add, map_smul, hc, smul_zero, zero_add, map_sum] at hm
+  simpa only [map_smul, Equiv.asEmbedding_apply] using hm
+
 private theorem span_map_projectOffNegOne_le_ker (c : M) (l : List M) (hc : B c c = -1) :
     span R {x | x ∈ l.map (B.projectOffNegOne c)} ≤ LinearMap.ker (B.flip c) := by
   apply span_le.mpr

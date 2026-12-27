@@ -116,7 +116,7 @@ def survivingIndices {n : ℕ} [NeZero n] (t : ZMod (n + 1)) :
       ((ZMod.finEquiv (n + 1)).toEquiv.trans (Equiv.addRight (t + 1))).subtypeEquiv (by
         intro j
         have hsum : (n : ZMod (n + 1)) + 1 = 0 := by
-          exact_mod_cast ZMod.natCast_self (n + 1)
+          exact ZMod.natCast_sub_one_add_one (Nat.succ_pos n)
         have hlast : (ZMod.finEquiv (n + 1)) (Fin.last n) + (t + 1) = t := by
           rw [ZMod.finEquiv_apply, Fin.val_last, add_left_comm, hsum, add_zero]
         let e := (ZMod.finEquiv (n + 1)).toEquiv.trans (Equiv.addRight (t + 1))
@@ -134,13 +134,13 @@ theorem survivingIndices_succ_sub_one {n : ℕ} [NeZero n]
     (survivingIndices t (j + 1)).val - 1 =
       if j.val + 1 = n then t else (survivingIndices t j).val := by
   have hj := ZMod.val_lt j
-  have hcast : j + 1 = ((j.val + 1 : ℕ) : ZMod n) := by
-    rw [Nat.cast_add, ZMod.natCast_zmod_val, Nat.cast_one]
-  rw [hcast]
   by_cases h : j.val + 1 = n
-  · rw [ite_eq_left h, survivingIndices_val, h, ZMod.natCast_self, ZMod.val_zero, Nat.cast_zero,
-      zero_add, add_sub_cancel_right]
-  · rw [ite_eq_right h, survivingIndices_val, ZMod.val_natCast_of_lt (by omega),
+  · have hh : j + 1 = 0 := by
+      conv_lhs => lhs; rw [← ZMod.natCast_zmod_val j]
+      rw [show j.val = n - 1 by omega, ZMod.natCast_sub_one_add_one (NeZero.pos n)]
+    rw [ite_eq_left h, hh, survivingIndices_val, ZMod.val_zero, Nat.cast_zero, zero_add,
+      add_sub_cancel_right]
+  · rw [ite_eq_right h, survivingIndices_val, ZMod.val_add_one_of_lt (by omega),
       survivingIndices_val, Nat.cast_succ]
     ring
 
@@ -149,9 +149,8 @@ theorem survivingIndices_eq_pred_of_last {n : ℕ} [NeZero n] (t : ZMod (n + 1))
     (j : ZMod n) (hj : j.val + 1 = n) :
     (survivingIndices t j).val = t - 1 := by
   have h : (j.val : ZMod (n + 1)) + 1 + 1 = 0 := by
-    have hh : j.val + 1 + 1 = n + 1 := by omega
-    have hh' : ((j.val + 1 + 1 : ℕ) : ZMod (n + 1)) = 0 := by rw [hh, ZMod.natCast_self]
-    simpa only [Nat.cast_add, Nat.cast_one] using hh'
+    rw [← Nat.cast_succ, Nat.succ_eq_add_one, hj]
+    exact ZMod.natCast_sub_one_add_one (Nat.succ_pos n)
   rw [survivingIndices_val]
   rw [eq_sub_iff_add_eq]
   calc
