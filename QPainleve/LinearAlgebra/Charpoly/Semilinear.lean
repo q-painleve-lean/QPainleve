@@ -7,6 +7,7 @@ module
 
 public import Mathlib.LinearAlgebra.Charpoly.ToMatrix
 public import TauCeti.LinearAlgebra.Basis.Semilinear
+public import Mathlib.Algebra.Polynomial.Lifts
 
 /-!
 # Characteristic polynomials under semilinear transport
@@ -37,3 +38,16 @@ theorem Function.Semiconj.charpoly_map_of_semilinear
     rw [Matrix.map_apply, LinearMap.toMatrix_apply, LinearMap.toMatrix_apply,
       Basis.mapₛₗ_repr, Basis.mapₛₗ_apply, ← h, e.symm_apply_apply]
   rw [← f.charpoly_toMatrix b, ← Matrix.charpoly_map, he, LinearMap.charpoly_toMatrix]
+
+/-- If every fixed scalar descends through a ring map, the characteristic
+polynomial of a commuting endomorphism descends through the same map. -/
+theorem Function.Commute.charpoly_mem_lifts_of_semilinear {k : Type*} [CommRing k]
+    {τ : L →+* L} {τ' : L →+* L} [RingHomInvPair τ τ'] [RingHomInvPair τ' τ]
+    (ι : k →+* L) (hfix : ∀ x, τ x = x → x ∈ Set.range ι)
+    {F : W ≃ₛₗ[τ] W} {f : End L W} (h : Function.Commute F f) :
+    f.charpoly ∈ Polynomial.lifts ι := by
+  apply (Polynomial.lifts_iff_coeff_lifts _).mpr
+  intro i
+  apply hfix
+  have hh := Function.Semiconj.charpoly_map_of_semilinear (e := F) (f := f) (g := f) h
+  simpa only [Polynomial.coeff_map] using! congrArg (fun p ↦ p.coeff i) hh
