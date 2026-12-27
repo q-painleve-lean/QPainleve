@@ -170,7 +170,9 @@ variable {A : Type*} [Ring A] [Algebra R A]
 
 /-- An invertible coordinate and shift with multiplier q. -/
 @[ext] structure Operators (A : Type*) [Ring A] [Algebra R A] where
+  /-- Multiplication by the coordinate, normalized as q times the first character. -/
   X : Aˣ
+  /-- The shift operator associated to the second character. -/
   F : Aˣ
   relation : F * X = Units.map (algebraMap R A) q * X * F
 
