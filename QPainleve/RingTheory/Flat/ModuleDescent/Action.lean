@@ -80,7 +80,7 @@ variable (h : Compatible A D ρ)
 theorem Compatible.mem_descended {A : TauCeti.Algebra.DescentDatum R S B}
     {D : ModuleDescent R S M} {ρ : B →ₐ[S] Module.End S M} (h : Compatible A D ρ)
     (b : A.descended) (x : D.descended) : ρ b x ∈ D.descended := by
-  rw [D.mem_descended_iff, h, A.mem_descended_iff.mp b.property, D.mem_descended_iff.mp x.property,
+  rw [D.mem_descended_iff, h, A.mem_descended_iff.mp b.property, D.coaction_coe_descended x,
     baseChangeAction_tmul, one_mul, restrictAction_apply]
 
 /-- Restrict a compatible representation to the descended algebra and module. -/

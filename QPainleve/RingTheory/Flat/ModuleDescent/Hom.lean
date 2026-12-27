@@ -53,7 +53,7 @@ theorem CompatibleHom.comp (hg : E.CompatibleHom F g) (hf : D.CompatibleHom E f)
 def CompatibleHom.descend (hf : D.CompatibleHom E f) : D.descended →ₗ[R] E.descended :=
   ((f.restrictScalars R) ∘ₗ D.descended.subtype).codRestrict E.descended fun x ↦ by
     change f x ∈ E.descended
-    rw [E.mem_descended_iff, hf, D.mem_descended_iff.mp x.property, LinearMap.lTensor_tmul]
+    rw [E.mem_descended_iff, hf, D.coaction_coe_descended x, LinearMap.lTensor_tmul]
     rfl
 
 @[simp] theorem CompatibleHom.coe_descend (hf : D.CompatibleHom E f) (x : D.descended) :
@@ -124,7 +124,7 @@ theorem compatibleHom_extendHom (u : D.descended →ₗ[R] E.descended) :
     LinearMap.congr_fun this
   apply D.isBaseChange.algHom_ext
   intro x
-  simp [D.mem_descended_iff.mp x.property, E.mem_descended_iff.mp (u x).property]
+  simp
 
 /-- Maps on the fixed modules correspond exactly to local maps respecting gluing. -/
 def homEquiv : {f : M →ₗ[S] N // D.CompatibleHom E f} ≃ (D.descended →ₗ[R] E.descended) where

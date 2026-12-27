@@ -57,6 +57,9 @@ def descended : Submodule R M :=
 @[simp] theorem mem_descended_iff {x : M} : x ∈ D.descended ↔ D.coaction x = 1 ⊗ₜ[R] x :=
   Iff.rfl
 
+@[simp] theorem coaction_coe_descended (x : D.descended) :
+    D.coaction (x : M) = 1 ⊗ₜ[R] (x : M) := D.mem_descended_iff.mp x.property
+
 /-- The extension of the inclusion sends scalar multiples of fixed elements to pure
 tensors under the coaction. -/
 private theorem coaction_liftBaseChange (x : S ⊗[R] D.descended) :
@@ -64,7 +67,7 @@ private theorem coaction_liftBaseChange (x : S ⊗[R] D.descended) :
   have h : D.coaction ∘ₗ D.descended.subtype.liftBaseChange S =
       D.descended.subtype.baseChange S := by
     ext y
-    simp [D.mem_descended_iff.mp y.property]
+    simp
   exact LinearMap.congr_fun h x
 
 end ModuleDescent

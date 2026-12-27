@@ -56,7 +56,7 @@ theorem gc_extend_contract : GaloisConnection D.extend
   change D.extend N ≤ (((D.extend N).restrictScalars R).baseChange S).comap D.coaction
   rw [extend_eq_span, span_le]
   rintro _ ⟨x, hx, rfl⟩
-  rw [SetLike.mem_coe, mem_comap, subtype_apply, D.mem_descended_iff.mp x.property]
+  rw [SetLike.mem_coe, mem_comap, subtype_apply, D.coaction_coe_descended x]
   exact tmul_mem_baseChange_of_mem _ (subset_span (Set.mem_image_of_mem _ hx))
 
 end Semiring
@@ -75,7 +75,7 @@ variable [Module.Flat R S] {D} {P : Submodule S M}
   have he : D.isBaseChange.lift (TensorProduct.mk R S M 1 ∘ₗ D.descended.subtype) = D.coaction := by
     refine D.isBaseChange.algHom_ext _ _ fun x ↦ ?_
     rw [IsBaseChange.lift_eq]
-    exact (D.mem_descended_iff.mp x.property).symm
+    exact (D.coaction_coe_descended x).symm
   refine D.isBaseChange.span_image_comap_eq_of_flat P fun x hx ↦ ?_
   rw [he]
   exact hP x hx
