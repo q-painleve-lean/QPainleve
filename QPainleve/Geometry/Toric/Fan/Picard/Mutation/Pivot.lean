@@ -10,7 +10,7 @@ public import QPainleve.Geometry.Toric.Fan.Mutation.Blowup
 public import QPainleve.Geometry.Toric.Fan.Picard.Mutation.Basic
 
 import QPainleve.Geometry.Toric.Fan.Picard.Ruling
-import QPainleve.LinearAlgebra.Determinant.Dual
+import QPainleve.LinearAlgebra.Determinant.Dual.Basic
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.TensorProduct
 
 /-!
