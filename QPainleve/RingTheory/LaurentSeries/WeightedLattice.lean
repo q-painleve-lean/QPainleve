@@ -7,10 +7,8 @@ module
 
 public import TauCeti.RingTheory.LaurentSeries.WeightedLattice
 public import Mathlib.Data.Matrix.Mul
-public import TauCeti.LinearAlgebra.Quotient.Subquotient
+public import QPainleve.LinearAlgebra.Quotient.Pi
 import all TauCeti.RingTheory.LaurentSeries.WeightedLattice
-import QPainleve.LinearAlgebra.Quotient.Pi
-import TauCeti.LinearAlgebra.Pi
 import TauCeti.LinearAlgebra.Dimension.Pi
 
 /-!
@@ -108,18 +106,8 @@ abbrev weightedLatticeQuotient :=
 even for an infinite family of weights. -/
 noncomputable def weightedLatticeQuotientEquiv :
     weightedLatticeQuotient R V w c d ≃ₗ[R]
-      ∀ i, latticeQuotient R V ⌈c - w i⌉ ⌈d - w i⌉ := by
-  let u (i : ι) := lattice R V ⌈c - w i⌉
-  let v (i : ι) := (lattice R V ⌈d - w i⌉).comap (u i).subtype
-  refine (Submodule.Quotient.equiv _ (Submodule.pi Set.univ v) (Submodule.piEquiv u) ?_).trans
-    (Submodule.quotientPiEquiv v)
-  change Submodule.map (Submodule.piEquiv u).toLinearMap
-    ((weightedLattice R V w d).comap (Submodule.pi Set.univ u).subtype) = Submodule.pi Set.univ v
-  rw [Submodule.map_equiv_eq_comap_symm]
-  ext x
-  simp only [Submodule.mem_comap, Submodule.mem_pi, Set.mem_univ, forall_true_left,
-    LinearEquiv.coe_toLinearMap, Submodule.subtype_apply, Submodule.coe_piEquiv_symm_apply,
-    mem_weightedLattice_iff_forall_mem_lattice, v]
+      ∀ i, latticeQuotient R V ⌈c - w i⌉ ⌈d - w i⌉ :=
+  Submodule.Subquotient.piEquiv (fun i ↦ lattice R V ⌈c - w i⌉) (fun i ↦ lattice R V ⌈d - w i⌉)
 
 /-- On representatives the equivalence takes the indicated component. -/
 @[simp↓] theorem weightedLatticeQuotientEquiv_mk
@@ -127,15 +115,9 @@ noncomputable def weightedLatticeQuotientEquiv :
     weightedLatticeQuotientEquiv R V w c d (Submodule.Quotient.mk x) i =
       Submodule.Quotient.mk
         (⟨x.val i, (mem_weightedLattice_iff_forall_mem_lattice ..).mp x.property i⟩ :
-          lattice R V ⌈c - w i⌉) := by
-  let u (i : ι) := lattice R V ⌈c - w i⌉
-  let v (i : ι) := (lattice R V ⌈d - w i⌉).comap (u i).subtype
-  let y : Submodule.pi Set.univ u := x
-  change Submodule.quotientPiEquiv v (Submodule.Quotient.mk (Submodule.piEquiv u y)) i = _
-  rw [Submodule.quotientPiEquiv_mk]
-  congr 1
-  apply Subtype.ext
-  rw [Submodule.coe_piEquiv_apply]
+          lattice R V ⌈c - w i⌉) :=
+  Submodule.Subquotient.piEquiv_mk
+    (fun i ↦ lattice R V ⌈c - w i⌉) (fun i ↦ lattice R V ⌈d - w i⌉) x i
 
 /-- Assemble a family of component jets using any representatives of its entries. -/
 @[simp] theorem weightedLatticeQuotientEquiv_symm_apply
@@ -143,10 +125,9 @@ noncomputable def weightedLatticeQuotientEquiv :
     (weightedLatticeQuotientEquiv R V w c d).symm (fun i ↦ Submodule.Quotient.mk (x i)) =
       Submodule.Quotient.mk
         (⟨fun i ↦ (x i).val, (mem_weightedLattice_iff_forall_mem_lattice ..).mpr
-          fun i ↦ (x i).property⟩ : weightedLattice R V w c) := by
-  rw [LinearEquiv.symm_apply_eq]
-  funext i
-  rw [weightedLatticeQuotientEquiv_mk]
+          fun i ↦ (x i).property⟩ : weightedLattice R V w c) :=
+  Submodule.Subquotient.piEquiv_symm_apply
+    (fun i ↦ lattice R V ⌈c - w i⌉) (fun i ↦ lattice R V ⌈d - w i⌉) x
 
 instance [Finite ι] [Module.Free R V] :
     Module.Free R (weightedLatticeQuotient R V w c d) := by

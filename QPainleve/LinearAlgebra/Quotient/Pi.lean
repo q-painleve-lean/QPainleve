@@ -6,6 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.LinearAlgebra.Pi.Map
+public import TauCeti.LinearAlgebra.Quotient.Subquotient
+import TauCeti.LinearAlgebra.Pi
 
 /-!
 # Products of quotients of left modules
@@ -44,5 +46,46 @@ noncomputable def quotientPiEquiv (p : ∀ i, Submodule R (M i)) :
   rw [LinearEquiv.symm_apply_eq]
   funext i
   rw [quotientPiEquiv_mk]
+
+namespace Subquotient
+
+variable (p q : ∀ i, Submodule R (M i))
+
+/-- Taking the subquotient of two products reduces to the individual coordinates,
+with no finiteness assumption or inclusion between the two families. -/
+noncomputable def piEquiv :
+    (Submodule.pi Set.univ p).Subquotient (Submodule.pi Set.univ q) ≃ₗ[R]
+      ∀ i, (p i).Subquotient (q i) := by
+  let v (i : ι) := (q i).comap (p i).subtype
+  refine (Submodule.Quotient.equiv _ (Submodule.pi Set.univ v) (Submodule.piEquiv p) ?_).trans
+    (Submodule.quotientPiEquiv v)
+  rw [Submodule.map_equiv_eq_comap_symm]
+  ext x
+  simp only [Submodule.mem_comap, Submodule.mem_pi, Set.mem_univ, forall_true_left,
+    LinearEquiv.coe_toLinearMap, Submodule.subtype_apply, Submodule.coe_piEquiv_symm_apply, v]
+
+/-- A product class reduces to its coordinate classes. -/
+@[simp↓] theorem piEquiv_mk (x : Submodule.pi Set.univ p) (i : ι) :
+    piEquiv p q (Submodule.Quotient.mk x) i =
+      Submodule.Quotient.mk
+        (⟨x.val i, Submodule.mem_pi.mp x.property i (Set.mem_univ _)⟩ : p i) := by
+  let v (i : ι) := (q i).comap (p i).subtype
+  change Submodule.quotientPiEquiv v (Submodule.Quotient.mk (Submodule.piEquiv p x)) i = _
+  rw [Submodule.quotientPiEquiv_mk]
+  congr 1
+  apply Subtype.ext
+  rw [Submodule.coe_piEquiv_apply]
+
+/-- The inverse assembles arbitrary representatives of the coordinate classes. -/
+@[simp] theorem piEquiv_symm_apply (x : ∀ i, p i) :
+    (piEquiv p q).symm (fun i ↦ Submodule.Quotient.mk (x i)) =
+      Submodule.Quotient.mk
+        (⟨fun i ↦ (x i).val, Submodule.mem_pi.mpr fun i _ ↦ (x i).property⟩ :
+          Submodule.pi Set.univ p) := by
+  rw [LinearEquiv.symm_apply_eq]
+  funext i
+  rw [piEquiv_mk]
+
+end Subquotient
 
 end Submodule
