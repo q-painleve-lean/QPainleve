@@ -45,7 +45,8 @@ def traceKernelEquivDualCokernel :
       Submodule R (∀ i, Matrix (n i) (n i) R⸨X⸩)) ≃ₗ[R]
       Module.Dual R ((∀ i, Matrix (n i) (n i) R⸨X⸩) ⧸ range (f.coprod d)) :=
   (LinearEquiv.ofEq _ _ (orthogonalBilin_range_coprod_eq_inf_ker
-    (separatingRight_pi_of_trace w B hB) f hd).symm).trans <|
+    (separatingRight_pi_of_trace (fun i ↦ (w i).val) (fun i ↦ (w i).isUnit.mul_right_injective)
+      B hB) f hd).symm).trans <|
     traceOrthogonalEquivDualQuotient w B hB _ (hL.trans (by rw [range_coprod]; exact le_sup_right))
 
 @[simp] theorem traceKernelEquivDualCokernel_apply_mk

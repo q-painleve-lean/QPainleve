@@ -51,8 +51,9 @@ theorem existsUnique_residueForm_eq_of_lattice_le_ker {a : ℤ}
     apply LinearMap.ext
     intro f
     have hf : f • HahnModule.of R (single (0 : ℤ) (1 : R)) = HahnModule.of R f := by
-      exact HahnModule.ext _ _ (funext fun n ↦ by
-        rw [HahnModule.coeff_smul_single_zero, smul_eq_mul, mul_one, Equiv.symm_apply_apply])
+      apply (HahnModule.of R).symm.injective
+      rw [HahnSeries.of_symm_smul_of_eq_mul, HahnSeries.single_zero_one, mul_one,
+        Equiv.symm_apply_apply]
     have hp := LaurentSeries.residueDual_smul_single_zero_smul_single_zero g f
       (LinearMap.id : R →ₗ[R] R) 1
     rw [he, hf, ← HahnModule.residueDualEquiv_apply, hG] at hp

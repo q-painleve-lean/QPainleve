@@ -29,20 +29,43 @@ namespace TauCeti.LaurentSeries
 variable {ι : Type*} [Fintype ι]
     {n : ι → Type*} [∀ i, Fintype (n i)]
 
-/-- The sum of weighted local trace residues detects the second argument. -/
-theorem separatingRight_pi_of_trace {R : Type*} [CommSemiring R] (w : ι → R⸨X⸩ˣ)
+/-- A sum of local trace residues detects the second argument when each weight
+acts injectively. -/
+theorem separatingRight_pi_of_trace {R : Type*} [CommSemiring R] (w : ι → R⸨X⸩)
+    (hw : ∀ i, Function.Injective (w i * ·))
     (B : ∀ i, LinearMap.BilinForm R (Matrix (n i) (n i) R⸨X⸩))
-    (hB : ∀ i F G, B i F G = ((w i).val * (F * G).trace).coeff (-1)) :
+    (hB : ∀ i F G, B i F G = (w i * (F * G).trace).coeff (-1)) :
     (LinearMap.BilinForm.pi B).SeparatingRight := by
   apply LinearMap.BilinForm.separatingRight_pi_iff.mpr
   intro i G hG
   classical
   refine Matrix.ext fun j k ↦ ?_
-  rw [← Units.mul_right_inj (w i), Matrix.zero_apply, mul_zero]
+  refine hw i ?_
+  simp only [Matrix.zero_apply, mul_zero]
   apply residueForm_nondegenerate.1
   intro x
   rw [← coeff_trace_single_mul, ← hB]
   exact hG _
+
+/-- Orthogonality to the test lattices bounds the weighted entries, even if a
+weight is zero or a zero divisor. -/
+theorem mem_lattice_of_mem_traceOrthogonal {R : Type*} [CommSemiring R] (w : ι → R⸨X⸩)
+    (B : ∀ i, LinearMap.BilinForm R (Matrix (n i) (n i) R⸨X⸩))
+    (hB : ∀ i F G, B i F G = (w i * (F * G).trace).coeff (-1))
+    (S : Submodule R (∀ i, Matrix (n i) (n i) R⸨X⸩))
+    {a : ι → ℤ}
+    (hS : Submodule.pi Set.univ (fun i ↦ (lattice R R (a i)).matrix) ≤ S)
+    (G : S.orthogonalBilin (LinearMap.BilinForm.pi B)) (i : ι) (j k : n i) :
+    w i * G.val i j k ∈ lattice R R (-(a i)) := by
+  classical
+  rw [← residueForm_orthogonal_lattice, LinearMap.BilinForm.mem_orthogonal_iff]
+  intro x hx
+  have he := G.property (Pi.single i (Matrix.single k j x)) (hS (by
+    apply le_comap_single_pi (fun i ↦ (lattice R R (a i)).matrix)
+    exact (Matrix.single_mem_matrix (S := (lattice R R (a i) : Set R⸨X⸩)) (zero_mem _)).mpr hx))
+  rw [LinearMap.BilinForm.pi_apply_single_left, hB, coeff_trace_single_mul,
+    residueForm_isSymm.eq] at he
+  exact he
 
 variable {R : Type*} [CommRing R]
     (w : ι → R⸨X⸩ˣ)
@@ -70,7 +93,9 @@ def traceOrthogonalEquivDualQuotient :
     S.orthogonalBilin (LinearMap.BilinForm.pi B) ≃ₗ[R]
       Module.Dual R ((∀ i, Matrix (n i) (n i) R⸨X⸩) ⧸ S) :=
   S.orthogonalBilinEquivDualQuotient (LinearMap.BilinForm.pi B)
-    (separatingRight_pi_of_trace w B hB) (dualAnnihilator_le_range_flip_pi_of_trace w B hB S hS)
+    (separatingRight_pi_of_trace (fun i ↦ (w i).val) (fun i ↦ (w i).isUnit.mul_right_injective)
+      B hB)
+    (dualAnnihilator_le_range_flip_pi_of_trace w B hB S hS)
 
 @[simp] theorem traceOrthogonalEquivDualQuotient_apply_mk
     (G : S.orthogonalBilin (LinearMap.BilinForm.pi B))
@@ -96,22 +121,5 @@ theorem coeff_traceOrthogonalEquivDualQuotient_symm [DecidableEq ι]
   rw [LinearMap.BilinForm.pi_apply_single_left, hB, coeff_trace_single_mul,
     residueForm_single_right, sub_sub_cancel, mul_one] at he
   exact he
-
-/-- The order bound on a representing matrix is forced by the deep test equations. -/
-theorem mem_lattice_of_mem_traceOrthogonal (G : S.orthogonalBilin (LinearMap.BilinForm.pi B))
-    (i : ι) (j k : n i) :
-    (w i).val * G.val i j k ∈ lattice R R (-(a i)) := by
-  classical
-  rw [mem_lattice_iff]
-  intro d hd
-  let e := traceOrthogonalEquivDualQuotient w B hB S hS
-  have he := coeff_traceOrthogonalEquivDualQuotient_symm w B hB S hS (e G) i j k d
-  change ((w i).val * (e.symm (e G)).val i j k).coeff d = _ at he
-  rw [LinearEquiv.symm_apply_apply] at he
-  rw [he, (Submodule.Quotient.mk_eq_zero S).mpr, map_zero]
-  apply hS
-  apply le_comap_single_pi (fun i ↦ (lattice R R (a i)).matrix)
-  apply (Matrix.single_mem_matrix (S := (lattice R R (a i) : Set R⸨X⸩)) (zero_mem _)).mpr
-  exact single_mem_lattice (by omega) _
 
 end TauCeti.LaurentSeries
