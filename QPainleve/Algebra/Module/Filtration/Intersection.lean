@@ -7,6 +7,7 @@ module
 
 public import Mathlib.LinearAlgebra.TensorProduct.RightExactness
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
+import QPainleve.Order.CompleteLattice
 
 /-!
 # Simultaneous lower bounds on decreasing filtrations
@@ -21,11 +22,16 @@ open Module TensorProduct LinearMap
 
 namespace Submodule
 
-variable {R M ι : Type*} [Ring R] [AddCommGroup M] [Module R M]
+section
+
+variable {R M ι : Type*} [Semiring R] [AddCommMonoid M] [Module R M]
   (F : ι → ℤ → Submodule R M)
 
 /-- Impose a separate lower bound on each filtration. -/
 def intersectionStep (h : ι → ℤ) : Submodule R M := ⨅ i, F i (h i)
+
+/-- Expand simultaneous bounds into the infimum of the individual steps. -/
+theorem intersectionStep_def (h : ι → ℤ) : intersectionStep F h = ⨅ i, F i (h i) := by rfl
 
 @[simp] theorem mem_intersectionStep {h : ι → ℤ} {x : M} :
     x ∈ intersectionStep F h ↔ ∀ i, x ∈ F i (h i) := mem_iInf _
@@ -40,6 +46,39 @@ theorem le_intersectionStep_iff {h : ι → ℤ} {N : Submodule R M} :
 theorem antitone_intersectionStep (ha : ∀ i, Antitone (F i)) :
     Antitone (intersectionStep F) :=
   fun _ _ h ↦ iInf_mono fun i ↦ ha i (h i)
+
+/-- Translating every individual bound translates the intersection, including
+the empty intersection. -/
+theorem map_intersectionStep {F} {T : M ≃ₗ[R] M} {b : ι → ℤ}
+    (ht : ∀ i s, (F i s).map T.toLinearMap = F i (s + b i))
+    (h : ι → ℤ) :
+    (intersectionStep F h).map T.toLinearMap = intersectionStep F (h + b) := by
+  simpa only [intersectionStep, orderIsoMapComap_apply, ht, Pi.add_apply] using
+    (Submodule.orderIsoMapComap T).map_iInf (fun i ↦ F i (h i))
+
+/-- The intersection with a translate imposes the stronger bound at each label. -/
+theorem inf_map_iInf_shift {F : ι → ℤ → Submodule R M} {T : M ≃ₗ[R] M} {b : ι → ℤ}
+    (ht : ∀ i s, (F i s).map T.toLinearMap = F i (s + b i))
+    (ha : ∀ i, Antitone (F i)) (l : ι → ℤ) :
+    (⨅ i, F i (l i)) ⊓ (⨅ i, F i (l i)).map T.toLinearMap =
+      ⨅ i, F i (l i + max 0 (b i)) := by
+  rw [← intersectionStep_def, map_intersectionStep ht, intersectionStep_def,
+    intersectionStep_def, iInf_inf_iInf_eq_iInf_max_of_antitone ha l (l + b)]
+  simp [add_max]
+
+/-- Exhaustive filtrations give simultaneous lower bounds for every element. -/
+theorem exists_mem_intersectionStep_of_iSup_eq_top {P : ι → ℤ → Submodule R M}
+    (ha : ∀ i, Antitone (P i)) (hex : ∀ i, ⨆ n, P i n = ⊤) (x : M) :
+    ∃ h : ι → ℤ, x ∈ intersectionStep P h := by
+  simp only [mem_intersectionStep]
+  exact
+    Classical.axiomOfChoice fun i ↦
+      (mem_iSup_of_directed _ (ha i).directed_le).mp (by rw [hex]; exact mem_top)
+
+end
+
+variable {R M ι : Type*} [Ring R] [AddCommGroup M] [Module R M]
+  (F : ι → ℤ → Submodule R M)
 
 namespace IntersectionStep
 

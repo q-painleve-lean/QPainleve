@@ -9,8 +9,7 @@ public import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Branches.Subdiv
 public import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
 
 import Mathlib.SetTheory.Cardinal.NatCard
-import TauCeti.Data.ZMod.FinEquiv
-import TauCeti.Logic.Equiv.Fin.Basic
+import QPainleve.Data.ZMod.Cyclic.Order
 
 /-!
 # Descending cycle numberings through a nodal blowdown
@@ -26,6 +25,8 @@ in [Gross, Hacking and Keel, *Mirror symmetry for log Calabi–Yau surfaces I*, 
 
 public noncomputable section
 
+open ZMod (survivingIndices survivingIndices_val survivingIndices_succ_sub_one
+  survivingIndices_eq_pred_of_last)
 open CategoryTheory TopologicalSpace TauCeti TauCeti.AlgebraicGeometry
 
 universe u
@@ -78,40 +79,6 @@ local notation "strict" => D.strictNormalizationBranch hc hp hCOver hBOver hD
 local notation "exceptional" => D.exceptionalSideBranch hc hp hCOver hBOver hD
 local notation "components" => D.strictNormalizationComponentEquiv hc hp hCOver hBOver hD
 local notation "branches" => D.normalizationBranchEquiv hc hp hCOver hBOver hD
-
--- Indices start immediately after the exceptional component and stop just before it.
-private def survivingIndices {n : ℕ} [NeZero n] (t : ZMod (n + 1)) :
-    ZMod n ≃ {j : ZMod (n + 1) // j ≠ t} :=
-  (ZMod.finEquiv n).symm.toEquiv.trans <|
-    (finSuccAboveEquiv (Fin.last n)).trans <|
-      ((ZMod.finEquiv (n + 1)).toEquiv.trans (Equiv.addRight (t + 1))).subtypeEquiv (by
-        intro j
-        have hsum : (n : ZMod (n + 1)) + 1 = 0 := by
-          exact_mod_cast ZMod.natCast_self (n + 1)
-        have hlast : (ZMod.finEquiv (n + 1)) (Fin.last n) + (t + 1) = t := by
-          rw [ZMod.finEquiv_apply, Fin.val_last, add_left_comm, hsum, add_zero]
-        let e := (ZMod.finEquiv (n + 1)).toEquiv.trans (Equiv.addRight (t + 1))
-        have he : e (Fin.last n) = t := hlast
-        exact not_congr (e.injective.eq_iff.symm.trans (by rw [he])))
-
-private theorem survivingIndices_val {n : ℕ} [NeZero n] (t : ZMod (n + 1)) (j : ZMod n) :
-    (survivingIndices t j).val = (j.val : ZMod (n + 1)) + (t + 1) := by
-  simp [survivingIndices, add_assoc]
-
-private theorem survivingIndices_succ_sub_one {n : ℕ} [NeZero n]
-    (t : ZMod (n + 1)) (j : ZMod n) :
-    (survivingIndices t (j + 1)).val - 1 =
-      if j.val + 1 = n then t else (survivingIndices t j).val := by
-  have hj := ZMod.val_lt j
-  have hcast : j + 1 = ((j.val + 1 : ℕ) : ZMod n) := by
-    rw [Nat.cast_add, ZMod.natCast_zmod_val, Nat.cast_one]
-  rw [hcast]
-  by_cases h : j.val + 1 = n
-  · rw [ite_eq_left h, survivingIndices_val, h, ZMod.natCast_self, ZMod.val_zero, Nat.cast_zero,
-      zero_add, add_sub_cancel_right]
-  · rw [ite_eq_right h, survivingIndices_val, ZMod.val_natCast_of_lt (by omega),
-      survivingIndices_val, Nat.cast_succ]
-    ring
 
 section Branches
 
@@ -278,15 +245,6 @@ private theorem descendedBranch_projection (j : ZMod n) (a : Fin 2) :
   rw [← D.boundaryMap_strictBranch_node hc hp hCOver hBOver hD,
     strictNormalizationBranch_descendedBranch, A.branchSchemeToSingularLocus_branch]
 
-private theorem survivingIndices_eq_pred_of_last (j : ZMod n) (hj : j.val + 1 = n) :
-    (survivingIndices t j).val = t - 1 := by
-  have h : (j.val : ZMod (n + 1)) + 1 + 1 = 0 := by
-    have hh : j.val + 1 + 1 = n + 1 := by omega
-    have hh' : ((j.val + 1 + 1 : ℕ) : ZMod (n + 1)) = 0 := by rw [hh, ZMod.natCast_self]
-    simpa only [Nat.cast_add, Nat.cast_one] using hh'
-  rw [survivingIndices_val]
-  linear_combination h
-
 private theorem descendedBranch_same_node (j : ZMod n) (a : Fin 2) :
     (α[C]) (descendedBranch hc hp hCOver hBOver hD A t ht j a) =
       (α[C]) (descendedBranch hc hp hCOver hBOver hD A t ht j 0) := by
@@ -446,8 +404,8 @@ private theorem descendedNumbering_isOrientedCycleSubdivision :
         (by simp [DualGraph.cycle])⟩
   obtain ⟨g, hg, hstr, hexc⟩ := D.exists_nodalBlowupNormalizationLift hc hp hCOver hBOver hD q₀
   let keep : (J[C]).subscheme ↪ (J[B]).subscheme :=
-    ((numbering).node.symm.toEmbedding.trans ((survivingIndices t).toEmbedding.trans
-      (Function.Embedding.subtype _))).trans A.node.toEmbedding
+    ((numbering).node.symm.toEmbedding.trans (survivingIndices t).asEmbedding).trans
+      A.node.toEmbedding
   have hstrict (j : ZMod n) (a : Fin 2) :
       g ((b[B]) (A.branch (survivingFlag t j a))) = (b[C]) ((branchAt) j a) := by
     rw [← strictNormalizationBranch_descendedBranch hc hp hCOver hBOver hD A t ht, hstr]
@@ -455,7 +413,8 @@ private theorem descendedNumbering_isOrientedCycleSubdivision :
     keep, ?_, ?_⟩
   · intro z a
     obtain ⟨j, rfl⟩ := (numbering).node.surjective z
-    have hk : keep ((numbering).node j) = A.node (survivingIndices t j).val := by simp [keep]
+    have hk : keep ((numbering).node j) = A.node (survivingIndices t j).val := by
+      simp [keep, Equiv.asEmbedding_apply]
     rw [hk, ← A.branch_eq_branchOrderOfDualGraph,
       ← (numbering).branch_eq_branchOrderOfDualGraph, descendedNumbering_branch]
     have hcases : a = 0 ∨ a = 1 := by fin_cases a <;> decide
@@ -473,7 +432,7 @@ private theorem descendedNumbering_isOrientedCycleSubdivision :
       by_contra! hn
       obtain ⟨l, hl⟩ := (survivingIndices t).surjective ⟨j, hn⟩
       refine hz ⟨(numbering).node l, ?_⟩
-      simpa [keep] using congrArg A.node (congrArg Subtype.val hl)
+      simpa [keep, Equiv.asEmbedding_apply] using congrArg A.node (congrArg Subtype.val hl)
     subst j
     rw [← A.branch_eq_branchOrderOfDualGraph, ← A.branch_eq_branchOrderOfDualGraph]
     obtain ⟨q, hq⟩ := exists_exceptionalSideBranch hc hp hCOver hBOver hD A t ht t 0
