@@ -30,10 +30,9 @@ theorem isHausdorff_of_le_step
     exact (smul_mono_right (I ^ n) hP).trans (show I ^ n • G s ≤ G (s + n) by
       simpa [F] using F.pow_smul_le n 0)
   refine isHausdorff_iff.mpr fun x hx ↦ Subtype.ext (show (x : M) = 0 from ?_)
-  rw [← mem_bot R, ← hsep, mem_iInf]
-  intro m
-  let n := (m - s).toNat
-  exact ha (show m ≤ s + n by unfold n; omega) (hb n
-    ((mem_smul_top_iff _ _ _).mp (SModEq.zero.mp (hx n))))
+  have hle : (⨅ n : ℕ, I ^ n • P) ≤ ⨅ m : ℤ, G m := by
+    refine iInf_mono' fun m ↦ ⟨(m - s).toNat, (hb _).trans (ha (by omega))⟩
+  rw [← mem_bot R, ← hsep]
+  exact hle ((mem_iInf _).mpr fun n ↦ (mem_smul_top_iff _ _ _).mp (SModEq.zero.mp (hx n)))
 
 end Submodule

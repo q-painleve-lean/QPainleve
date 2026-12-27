@@ -81,11 +81,10 @@ theorem pow_smul_mem_intersectionStep_iff
     (hs : ∀ i n x, z • x ∈ F i (n + b i) ↔ x ∈ F i n)
     (h : ι → ℤ) (n : ℕ) (x : M) :
     z ^ n • x ∈ intersectionStep F (h + n • b) ↔ x ∈ intersectionStep F h := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [pow_succ', mul_smul, succ_nsmul, ← add_assoc, ← ih]
-    simp only [mem_intersectionStep, Pi.add_apply, hs]
+  have he := Function.iterate_iff (f := Prod.map (· + b) (z • ·))
+    (P := fun p : (ι → ℤ) × M ↦ p.2 ∈ intersectionStep F p.1)
+    (fun p ↦ by simp only [Prod.map, mem_intersectionStep, Pi.add_apply, hs]) n (h, x)
+  simpa only [Prod.map_iterate, Prod.map, add_right_iterate_apply, smul_iterate_apply] using he
 
 end
 
