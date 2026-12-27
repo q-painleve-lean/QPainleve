@@ -7,7 +7,8 @@ module
 
 public import QPainleve.RingTheory.LocalRing.Cyclic
 import QPainleve.Algebra.Module.Cyclic
-import TauCeti.Algebra.Module.Equiv.SpanSingleton
+import TauCeti.Algebra.Module.SpanRank
+import TauCeti.RingTheory.LocalRing.Module
 public import TauCeti.LinearAlgebra.TensorProduct.Dual
 
 /-!
@@ -95,40 +96,20 @@ theorem exists_generator_dualCokernel [IsLocalRing R]
       rw [map_equiv_eq_comap_symm, mem_comap, mem_ker]
       change d.rTensor k (TensorProduct.comm R k M x) = 0 ↔ d.lTensor k x = 0
       rw [rTensor_comm, EmbeddingLike.map_eq_zero_iff])
-  have : Module.Free k (ker (d.baseChange k)) :=
-    Module.Free.of_divisionRing k (ker (d.baseChange k))
-  obtain ⟨x, hx⟩ := (finrank_le_one_iff (K := k) (V := ker (d.baseChange k))).mp hd
-  let v := e.symm x
-  have hs : span R {v} = ⊤ := by
-    apply e.symm.span_singleton_apply_eq_top_iff.mpr
-    change span R {x} = ⊤
-    rw [← restrictScalars_span R k IsLocalRing.residue_surjective, restrictScalars_eq_top_iff,
-      span_singleton_eq_top_iff]
-    exact hx
-  have hv := (span_singleton_eq_top_iff R v).mp hs
-  by_cases h : v = 0
-  · refine ⟨0, (d.span_dualCokernel_eq_top_iff _).mpr ?_⟩
-    intro y z _
-    obtain ⟨r, rfl⟩ := hv y
-    obtain ⟨s, rfl⟩ := hv z
-    simp [h]
-  let L := tensorEquivDualHom R M k
-  obtain ⟨c, hc⟩ : ∃ c, L v.val c ≠ 0 := by
-    by_contra! hzero
-    exact h (Subtype.ext (L.injective (by ext t; simpa using hzero t)))
-  refine ⟨c, (d.span_dualCokernel_eq_top_iff _).mpr ?_⟩
-  intro y z he
-  obtain ⟨r, rfl⟩ := hv y
-  obtain ⟨s, rfl⟩ := hv z
-  change L (r • v.val) c = L (s • v.val) c at he
-  rw [map_smul, map_smul] at he
-  change r • L v.val c = s • L v.val c at he
-  rw [Algebra.smul_def, Algebra.smul_def s] at he
-  have hrs := mul_right_cancel₀ hc he
-  have hxrs : r • x = s • x := by
-    rw [← IsScalarTower.algebraMap_smul k r, ← IsScalarTower.algebraMap_smul k s, hrs]
-  have hvs := congrArg e.symm hxrs
-  erw [map_smul, map_smul] at hvs
-  exact hvs
+  let e' : ker (d.baseChange k) ≃ₗ[k] ((⊤ : Submodule R Q) →ₗ[R] k) :=
+    @LinearEquiv.extendScalarsOfSurjective R k _ _ _ _ _ _ _ _ _
+      (IsScalarTower.of_algebraMap_smul fun r x ↦
+        Subtype.ext (IsScalarTower.algebraMap_smul k r x.val)) _ _ _ IsLocalRing.residue_surjective
+      ((e.symm.trans (kerRTensorEquivHomDualCokernel k d)).trans
+        ((Submodule.topEquiv : (⊤ : Submodule R Q) ≃ₗ[R] Q).symm.arrowCongr
+          (LinearEquiv.refl R k)))
+  have ht := Module.Finite.fg_top (R := R) (M := Q)
+  have hc : (⊤ : Submodule R Q).spanFinrank ≤ 1 := by
+    rw [spanFinrank_eq_finrank_linearMap_residueField ht, ← e'.finrank_eq]
+    exact hd
+  obtain ⟨f, hf⟩ := (ht.spanFinrank_le_iff_exists_fin_generating_family 1).mp hc
+  rw [Set.range_unique] at hf
+  obtain ⟨c, he⟩ := (range d.dualMap).mkQ_surjective (f default)
+  exact ⟨c, he.symm ▸ hf⟩
 
 end LinearMap

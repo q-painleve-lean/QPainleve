@@ -66,24 +66,6 @@ theorem existsUnique_universal_normalized :
     ∃! x : ker (d.rTensor (R ⧸ I)), tensorEquivDualHom R M (R ⧸ I) x.val c = 1 := by
   rw [existsUnique_normalized_iff d c hc, Ideal.Quotient.algebraMap_eq, Ideal.mk_ker]
 
-section
-
-variable {A U V : Type*} [CommSemiring A] [AddCommMonoid U] [Module A U]
-    [Module.Finite A U] [Module.Projective A U] [AddCommMonoid V] [Module A V]
-    (d : U →ₗ[A] V) (c : Dual A U) (B : Type*) [Semiring B] [Algebra A B]
-
-/-- Pulling a normalized solution along any algebra map preserves both
-the equations and the specified coordinate. -/
-theorem normalized_map {T : Type*} [Semiring T] [Algebra A T] (f : B →ₐ[A] T)
-    (x : ker (d.rTensor B)) (hx : tensorEquivDualHom A U B x.val c = 1) :
-    f.toLinearMap.lTensor U x.val ∈ ker (d.rTensor T) ∧
-      tensorEquivDualHom A U T (f.toLinearMap.lTensor U x.val) c = 1 := by
-  constructor
-  · exact d.lTensor_mem_ker_rTensor _ x.property
-  · rw [tensorEquivDualHom_lTensor, comp_apply, hx, AlgHom.toLinearMap_apply, map_one]
-
-end
-
 include hc in
 omit [Projective R N] in
 /-- Once a normalized section exists, every solution is its multiple by its
