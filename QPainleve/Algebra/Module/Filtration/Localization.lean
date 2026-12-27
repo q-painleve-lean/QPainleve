@@ -66,6 +66,18 @@ end Submodule
 
 namespace IsLocalizedModule
 
+/-- Restricting a localization to finitely many exhaustive filtration bounds
+preserves the localization when denominators can raise each step. -/
+theorem of_iInf_of_exhaustive {R M N ι : Type*} [CommSemiring R] [AddCommMonoid M]
+    [Module R M] [AddCommMonoid N] [Module R N] [Finite ι] (S : Submonoid R)
+    (f : M →ₗ[R] N) [IsLocalizedModule S f] {P : ι → ℤ → Submodule R M}
+    (ha : ∀ i, Antitone (P i)) (hex : ∀ i, ⨆ n, P i n = ⊤)
+    (hs : ∀ i n, ∀ x ∈ P i n, ∃ s : S, s • x ∈ P i (n + 1)) (l : ι → ℤ) :
+    IsLocalizedModule S (f.comp (⨅ i, P i (l i)).subtype) :=
+  of_linearEquiv S ((⨅ i, P i (l i)).toLocalized₀ S f)
+    (LinearEquiv.ofTop _ (Submodule.localized₀_iInf_eq_top_of_exhaustive S f ha hex hs l))
+
+
 variable {R M N : Type*} [CommRing R] [AddCommGroup M] [Module R M] [Module R[X] M]
   [IsScalarTower R R[X] M] [AddCommGroup N] [Module R[X] N]
 
@@ -99,13 +111,11 @@ theorem of_scalar_grades {ι : Type*} [Finite ι] {P : ι → ℤ → Submodule 
     (S : Submonoid R[X]) (hs : ∀ i n, X - C (c i n) ∈ S)
     (f : M →ₗ[R[X]] N) [IsLocalizedModule S f] (l : ι → ℤ) :
     IsLocalizedModule S (f.comp (⨅ i, P i (l i)).subtype) := by
-  have he : (⨅ i, P i (l i)).localized₀ S f = ⊤ := by
-    refine Submodule.localized₀_iInf_eq_top_of_exhaustive S f ha hex ?_ l
-    intro i n x hx
-    refine ⟨⟨_, hs i n⟩, ?_⟩
-    change (X - C (c i n)) • x ∈ _
-    rw [sub_smul, ← Polynomial.algebraMap_eq, IsScalarTower.algebraMap_smul]
-    exact hc i n x hx
-  exact of_linearEquiv S ((⨅ i, P i (l i)).toLocalized₀ S f) (LinearEquiv.ofTop _ he)
+  refine of_iInf_of_exhaustive S f ha hex ?_ l
+  intro i n x hx
+  refine ⟨⟨_, hs i n⟩, ?_⟩
+  change (X - C (c i n)) • x ∈ _
+  rw [sub_smul, ← Polynomial.algebraMap_eq, IsScalarTower.algebraMap_smul]
+  exact hc i n x hx
 
 end IsLocalizedModule

@@ -1,0 +1,75 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import QPainleve.LinearAlgebra.Matrix.Determinant.UnitLocus
+public import QPainleve.LinearAlgebra.Matrix.BaseChange
+
+/-!
+# Invertibility for linear matrix evaluations after scalar extension
+
+A linear evaluation on a module with a finite generating family can be
+tested by one polynomial, even when the generators satisfy relations.
+-/
+
+public noncomputable section
+
+open MvPolynomial PrimeSpectrum Matrix
+
+namespace LinearMap
+
+universe u v
+
+variable {R : Type u} [CommRing R] {M n : Type*} [AddCommMonoid M] [Module R M]
+    {σ : Type v}
+
+variable [Fintype n] [DecidableEq n] [Fintype σ] (E : M →ₗ[R] Matrix n n R)
+    {v : σ → M} (hv : Submodule.span R (Set.range v) = ⊤)
+
+include hv
+
+/-- At every geometric point the determinant open detects whether the
+extended module contains an element with invertible evaluation. -/
+theorem ker_mem_detLinearCombination_iff {K : Type*} [Field K] [Infinite K] [Algebra R K] :
+    (⟨RingHom.ker (algebraMap R K), RingHom.ker_isPrime _⟩ : PrimeSpectrum R) ∈
+        unitLocus (detLinearCombination (E ∘ v)) ↔
+      ∃ x, IsUnit (E.matrixBaseChange K x) := by
+  rw [ker_mem_unitLocus_detLinearCombination_iff, Function.comp_def,
+    ← range_matrixBaseChange K E hv]
+  simp
+
+/-- The determinant open covers the base exactly when an element with
+invertible evaluation exists after a smooth faithfully flat extension. -/
+theorem unitLocus_eq_univ_iff_exists_smooth :
+    unitLocus (detLinearCombination (E ∘ v)) = Set.univ ↔
+      ∃ (T : Type (max u v)) (_ : CommRing T) (_ : Algebra R T),
+        Algebra.Smooth R T ∧ Module.FaithfullyFlat R T ∧
+          ∃ x, IsUnit (E.matrixBaseChange T x) := by
+  constructor
+  · intro h
+    let T := Localization.Away (detLinearCombination (E ∘ v))
+    refine ⟨T, inferInstance, inferInstance, smooth_away _, (faithfullyFlat_away_iff _).mpr h, ?_⟩
+    obtain ⟨G, hG, hu⟩ := (exists_isUnit_span_iff (algebraMap R T) (E ∘ v)).mpr
+      ⟨_, isUnit_aeval_away _⟩
+    have hg : G ∈ range (E.matrixBaseChange T) := by
+      rw [range_matrixBaseChange T E hv]
+      exact hG
+    obtain ⟨x, rfl⟩ := hg
+    exact ⟨x, hu⟩
+  · rintro ⟨T, _, _, _, _, x, hx⟩
+    apply unitLocus_detLinearCombination_eq_univ (S := T)
+    refine ⟨_, ?_, hx⟩
+    rw [Function.comp_def, ← range_matrixBaseChange T E hv]
+    exact mem_range_self _ _
+
+/-- Changing the finite generators does not change the open subscheme. -/
+theorem unitLocus_detLinearCombination_eq {τ : Type*} [Fintype τ] {w : τ → M}
+    (hw : Submodule.span R (Set.range w) = ⊤) :
+    unitLocus (detLinearCombination (E ∘ v)) = unitLocus (detLinearCombination (E ∘ w)) := by
+  apply unitLocus_detLinearCombination_eq_of_span_eq
+  rw [Set.range_comp, Set.range_comp, ← Submodule.map_span, ← Submodule.map_span, hv, hw]
+
+end LinearMap

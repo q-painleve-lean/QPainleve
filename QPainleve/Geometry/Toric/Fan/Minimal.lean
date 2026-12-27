@@ -8,7 +8,7 @@ module
 public import QPainleve.Geometry.Toric.Fan.CyclicOrder.Basic
 
 import QPainleve.Geometry.Toric.Fan.HalfPlane
-import QPainleve.Data.ZMod.CyclicOrder
+import QPainleve.Data.ZMod.Cyclic.Order
 import TauCeti.Data.ZMod.Induction
 
 /-!
