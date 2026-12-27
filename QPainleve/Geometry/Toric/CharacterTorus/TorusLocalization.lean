@@ -55,6 +55,18 @@ theorem val_periodPointsEquiv (f : PeriodRing k d roots →ₐ[k] A) (x : K) :
   change Units.val (algHomCharEquiv k K (algHomEquiv k d roots _ f).val (ofAdd x)) = _
   rw [val_algHomCharEquiv, algHomEquiv_apply]
 
+/-- Composition transports an admissible period by applying the coefficient map. -/
+theorem periodPointsEquiv_comp {R : Type*} [CommRing R] [Algebra k R]
+    (g : A →ₐ[k] R) (f : PeriodRing k d roots →ₐ[k] A) :
+    (periodPointsEquiv k d roots (g.comp f)).val =
+      (Units.map g.toMonoidHom).comp (periodPointsEquiv k d roots f).val := by
+  apply MonoidHom.ext
+  intro x
+  apply Units.ext
+  obtain ⟨x, rfl⟩ := ofAdd.surjective x
+  rw [val_periodPointsEquiv, MonoidHom.comp_apply, Units.coe_map, val_periodPointsEquiv]
+  rfl
+
 @[simp]
 theorem periodPointsEquiv_symm_single
     (a : {a : Multiplicative K →* Aˣ // Admissible d roots a}) (x : K) :

@@ -12,11 +12,11 @@ public import QPainleve.Geometry.Toric.CharacterTorus.TorusLocalization
 # Affine descent along the admissible period map
 
 The signed inverse period map on marked centers admits a section once the ray
-span is torsion-free. When the span has finite index, maps from the admissible
-center locus to any affine target descend uniquely to the period locus exactly
-when they are invariant under translations on test algebras. For the descent
-direction we compare the universal tuple with the section after a finite free
-faithfully flat extension. This includes indices divisible by the characteristic.
+span is torsion-free. Maps from the admissible center locus to any affine
+target descend uniquely to the period locus exactly when they are
+invariant under translations on test algebras. We compare the universal tuple
+with the section after a faithfully flat extension with a basis indexed by the
+quotient lattice. This also applies to spans of infinite index.
 -/
 
 public noncomputable section
@@ -41,18 +41,6 @@ variable {A : Type*} [CommRing A] [Algebra k A]
 def periodPullback : P →ₐ[k] C :=
   let c := centerPointsEquiv k v d roots (AlgHom.id k C)
   (periodPointsEquiv k d roots).symm ⟨periodMap v c.val, c.property⟩
-
-/-- Composition transports an admissible period by applying the coefficient map. -/
-theorem periodPointsEquiv_comp {R : Type*} [CommRing R] [Algebra k R]
-    (g : A →ₐ[k] R) (f : P →ₐ[k] A) :
-    (periodPointsEquiv k d roots (g.comp f)).val =
-      (Units.map g.toMonoidHom).comp (periodPointsEquiv k d roots f).val := by
-  apply MonoidHom.ext
-  intro x
-  apply Units.ext
-  obtain ⟨x, rfl⟩ := ofAdd.surjective x
-  rw [val_periodPointsEquiv, MonoidHom.comp_apply, Units.coe_map, val_periodPointsEquiv]
-  rfl
 
 /-- The pullback carries a tuple of centers to its signed inverse period character. -/
 @[simp] theorem periodPointsEquiv_comp_periodPullback (f : C →ₐ[k] A) :
@@ -89,20 +77,12 @@ theorem exists_section_periodPullback [Module.IsTorsionFree ℤ (V).range] :
   rw [periodPointsEquiv_comp_periodPullback, Equiv.apply_symm_apply]
   exact hs
 
-private theorem periodMap_eq_of_translate (s t : ι → Aˣ)
-    (γ : Multiplicative N →* Aˣ)
-    (h : ∀ i, s i * γ (ofAdd (v i)) = t i) : periodMap v s = periodMap v t := by
-  classical
-  rw [periodMap_eq_iff]
-  apply periods_eq_of_center_translation _ _ _ (MonoidHom.id Aˣ) Function.injective_id γ
-  rw [eq_translation_iff]
-  simpa using h
-
 /-- The admissible period torus is the quotient of the admissible center torus by
 translations for affine targets. It suffices to test invariance on algebras in
-the universe of the two coordinate rings. -/
+the universe of the two coordinate rings when the quotient by the ray span
+is small in this universe. -/
 theorem existsUnique_factor_iff_translationInvariant
-    [Module.IsTorsionFree ℤ (V).range] [Finite (N ⧸ (V).range)]
+    [Module.IsTorsionFree ℤ (V).range] [Small.{max w u} (N ⧸ (V).range)]
     {D : Type*} [CommRing D] [Algebra k D] (f : D →ₐ[k] C) :
     (∃! g : D →ₐ[k] P, (periodPullback k v d roots).comp g = f) ↔
       ∀ (R : Type (max w u)) [CommRing R] [Algebra k R]
@@ -124,14 +104,18 @@ theorem existsUnique_factor_iff_translationInvariant
       have hxy : φ.comp p = (AlgHom.id k C).comp p := by
         rw [show φ = p.comp σ from rfl, AlgHom.comp_assoc, hσ, AlgHom.comp_id, AlgHom.id_comp]
       rw [comp_periodPullback_eq_iff] at hxy
-      obtain ⟨S, _, _, _, _, hflat, _, _, γ, hγ⟩ :=
-        (exists_fppf_translation_iff_periodMap_eq v _ _).mpr hxy
+      have : Small.{max w u} (N ⧸ (V).toAddMonoidHom.range) :=
+        inferInstanceAs (Small.{max w u} (N ⧸ (V).range))
+      obtain ⟨S, _, _, ⟨b⟩, γ, hγ⟩ := exists_center_translation_of_small
+        (V).toAddMonoidHom _ _ ((periodMap_eq_iff v _ _).mp hxy)
+      have hflat : Module.FaithfullyFlat C S := .of_linearEquiv _ _ b.repr
       let : Algebra k S := ((algebraMap C S).comp (algebraMap k C)).toAlgebra
       let : IsScalarTower k C S := IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
       let i := IsScalarTower.toAlgHom k C S
       have he := h S (i.comp φ) (i.comp (AlgHom.id k C)) γ (by
+        classical
         simp only [centerPointsEquiv_apply] at hγ ⊢
-        exact hγ)
+        simpa using! (eq_translation_iff V _ _ (Units.map (algebraMap C S).toMonoidHom) γ).mp hγ)
       rw [AlgHom.comp_assoc i φ, AlgHom.comp_assoc i (AlgHom.id k C), AlgHom.id_comp] at he
       change p.comp (σ.comp f) = f
       rw [← AlgHom.comp_assoc]
