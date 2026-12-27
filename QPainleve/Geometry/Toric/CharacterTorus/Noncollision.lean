@@ -8,6 +8,7 @@ module
 public import QPainleve.Geometry.Toric.CharacterTorus.Scheme
 
 import QPainleve.AlgebraicGeometry.Scheme.BasicOpen
+import QPainleve.Data.Set.Image
 import TauCeti.Algebra.MonoidAlgebra.Eigenvector
 import TauCeti.Algebra.MonoidAlgebra.Units
 import TauCeti.RingTheory.Spectrum.Prime.Topology
@@ -120,14 +121,6 @@ theorem range_SpecMap_subset_distinctCentersOpen_iff (s : ι → R)
   simp only [Subtype.forall, Prod.forall, forall_and_index, map_sub]
   exact Iff.rfl
 
-private theorem fieldPoint_mem_iff {K N : Type u} [Field K] [AddCommGroup N]
-    (c : Multiplicative N →* Kˣ) (x : Spec (.of K)) (U : (scheme K N).Opens) :
-    ((pointsEquiv K N).symm c).val x ∈ U ↔
-      Set.range ((pointsEquiv K N).symm c).val ⊆ U := by
-  rw [Set.range_eq_singleton (fun y ↦ congrArg ((pointsEquiv K N).symm c).val
-    (Subsingleton.elim y x)), Set.singleton_subset_iff]
-  exact Iff.rfl
-
 /-- At a point over a field, the center differences are tested on the coordinate units. -/
 @[simp]
 theorem point_mem_distinctCentersOpen_iff {K : Type u} [Field K] (s : ι → R)
@@ -135,7 +128,9 @@ theorem point_mem_distinctCentersOpen_iff {K : Type u} [Field K] (s : ι → R)
     ((pointsEquiv K A).symm c).val x ∈ distinctCentersOpen K s ↔
       ∀ i j : ι, i ≠ j → s i = s j →
         c (ofAdd (Pi.single i 1)) ≠ c (ofAdd (Pi.single j 1)) := by
-  rw [fieldPoint_mem_iff, pointsEquiv_symm_apply_val]
+  refine (Set.range_subset_iff_of_subsingleton ((pointsEquiv K A).symm c).val x
+    (distinctCentersOpen K s : Set _)).symm.trans ?_
+  rw [pointsEquiv_symm_apply_val]
   let f := (DiagonalizableGroup.point c).comp
     (AddMonoidAlgebra.toMultiplicativeAlgEquiv K K A).toAlgHom
   rw [range_SpecMap_subset_distinctCentersOpen_iff K s f.toRingHom]
@@ -165,6 +160,15 @@ def distinctPeriodsOpen : (scheme k v.ker).Opens :=
   ⨅ p : {p : ι × ι // p.1 ≠ p.2 ∧ v (e p.1) = v (e p.2)},
     PrimeSpectrum.basicOpen
       (AddMonoidAlgebra.single (centerDifference v p.val.1 p.val.2 p.property.2) (1 : k) - 1)
+
+omit [Finite ι] in
+/-- The distinct-period locus is the intersection of the individual ratio opens. -/
+theorem distinctPeriodsOpen_def :
+    distinctPeriodsOpen k v =
+      ⨅ p : {p : ι × ι // p.1 ≠ p.2 ∧ v (e p.1) = v (e p.2)},
+        PrimeSpectrum.basicOpen
+          (AddMonoidAlgebra.single (centerDifference v p.val.1 p.val.2 p.property.2) (1 : k) - 1) :=
+  (rfl)
 
 /-- A period lies in the separation open exactly when none of the relevant ratios
 specialize to one. -/
@@ -215,7 +219,7 @@ theorem range_subset_distinctPeriodsOpen_iff
       ∀ i j : ι, i ≠ j → ∀ h : v (e i) = v (e j),
         IsUnit (f.appTop.hom ((Scheme.ΓSpecIso (.of (AddMonoidAlgebra k v.ker))).inv
           (AddMonoidAlgebra.single (centerDifference v i j h) (1 : k) - 1))) := by
-  erw [distinctPeriodsOpen, Scheme.Hom.range_subset_iInf_basicOpen_iff]
+  erw [distinctPeriodsOpen_def, Scheme.Hom.range_subset_iInf_basicOpen_iff]
   simp only [Subtype.forall, Prod.forall, forall_and_index]
 
 /-- On an affine base the period test uses the images of the period characters. -/
@@ -224,7 +228,7 @@ theorem range_SpecMap_subset_distinctPeriodsOpen_iff
     Set.range (Spec.map (CommRingCat.ofHom f)) ⊆ distinctPeriodsOpen k v ↔
       ∀ i j : ι, i ≠ j → ∀ h : v (e i) = v (e j),
         IsUnit (f (AddMonoidAlgebra.single (centerDifference v i j h) 1) - 1) := by
-  erw [distinctPeriodsOpen, PrimeSpectrum.range_comap_subset_iInf_basicOpen_iff]
+  erw [distinctPeriodsOpen_def, PrimeSpectrum.range_comap_subset_iInf_basicOpen_iff]
   simp only [Subtype.forall, Prod.forall, forall_and_index, map_sub, map_one]
   exact Iff.rfl
 
@@ -236,7 +240,9 @@ theorem point_mem_distinctPeriodsOpen_iff {K : Type u} [Field K]
     ((pointsEquiv K v.ker).symm c).val x ∈ distinctPeriodsOpen K v ↔
       ∀ i j : ι, i ≠ j → ∀ h : v (e i) = v (e j),
         c (ofAdd (centerDifference v i j h)) ≠ 1 := by
-  rw [fieldPoint_mem_iff, pointsEquiv_symm_apply_val]
+  refine (Set.range_subset_iff_of_subsingleton ((pointsEquiv K v.ker).symm c).val x
+    (distinctPeriodsOpen K v : Set _)).symm.trans ?_
+  rw [pointsEquiv_symm_apply_val]
   let f := (DiagonalizableGroup.point c).comp
     (AddMonoidAlgebra.toMultiplicativeAlgEquiv K K v.ker).toAlgHom
   rw [range_SpecMap_subset_distinctPeriodsOpen_iff K v f.toRingHom]
