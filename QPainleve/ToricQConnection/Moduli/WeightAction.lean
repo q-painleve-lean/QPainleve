@@ -41,7 +41,7 @@ theorem hasWeightFiltration_iff_of_action {M : Type*} [AddCommGroup M] [Module R
         (fun i ↦ (Units.mulRightLinearEquiv R (t i)).toLinearMap) d q P ↔
       HasToricFiltration.{w} (fun m ↦ ρ (of (ofAdd m))) (fun (m : Dual ℤ N) i ↦ m (v i))
         (fun i ↦ ρ (of (ofAdd (o.intersectionForm (v i))))) d q t P := by
-  rw [HasWeightFiltration.iff_chart _ _ _ _ _ _ _ (fun _ ↦ 1)
+  rw [HasWeightFiltration.iff_chart (fun _ ↦ 1)
     (fun _ ↦ Ideal.span_singleton_one) t (fun i ↦ one_mul _)]
   simp only [weightAction_one]
 

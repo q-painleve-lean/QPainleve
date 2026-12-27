@@ -25,14 +25,14 @@ variable {N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fin 2
 namespace QPainleve.IntegralTorus
 
 variable {R : Type*} [CommSemiring R] {q : Rˣ}
-    {M : Type*} [AddCommMonoid M] [Module R M]
-    (ρ : OrientedTorus o hN q →ₐ[R] Module.End R M)
+    {A : Type*} [Semiring A] [Algebra R A]
+    (ρ : OrientedTorus o hN q →ₐ[R] A)
 
 /-- Action of a section of a trivialized weight line. -/
-def weightAction (m : Dual ℤ N) : R →ₗ[R] Module.End R M :=
+def weightAction (m : Dual ℤ N) : R →ₗ[R] A :=
   LinearMap.toSpanSingleton R _ (ρ (of (ofAdd m)))
 
-/-- The coordinate of the section scales the operator of its monomial. -/
+/-- The coordinate of the section scales the image of its monomial. -/
 theorem weightAction_eq_smul (m : Dual ℤ N) (b : R) :
     weightAction ρ m b = b • ρ (of (ofAdd m)) := by
   rw [weightAction, LinearMap.toSpanSingleton_apply]
@@ -42,10 +42,10 @@ theorem weightAction_eq_smul (m : Dual ℤ N) (b : R) :
   rw [weightAction_eq_smul, one_smul]
 
 @[simp] theorem weightAction_zero (b : R) :
-    weightAction ρ 0 b = b • (1 : Module.End R M) := by
+    weightAction ρ 0 b = b • (1 : A) := by
   rw [weightAction_eq_smul, ofAdd_zero, of_one, map_one]
 
-/-- Composing operators is the action of the twisted product of their sections. -/
+/-- Multiplication in the target agrees with the twisted product of sections. -/
 theorem weightAction_mul (m n : Dual ℤ N) (b c : R) :
     weightAction ρ m b * weightAction ρ n c =
       weightAction ρ (m + n) (b * c * (q ^ orientedTwist o hN m n : Rˣ).val) := by
@@ -56,13 +56,13 @@ theorem weightAction_mul (m n : Dual ℤ N) (b c : R) :
 /-- The twisted product rule and unit suffice to recover a unique torus
 representation from linear actions of the sections of each weight line. -/
 theorem existsUnique_weightAction_iff (o : Orientation ℤ N (Fin 2)) (hN : finrank ℤ N = 2)
-    (q : Rˣ) (a : Dual ℤ N → R →ₗ[R] Module.End R M) :
-    (∃! ρ : OrientedTorus o hN q →ₐ[R] Module.End R M, weightAction ρ = a) ↔
+    (q : Rˣ) (a : Dual ℤ N → R →ₗ[R] A) :
+    (∃! ρ : OrientedTorus o hN q →ₐ[R] A, weightAction ρ = a) ↔
       a 0 1 = 1 ∧ ∀ m n, a m 1 * a n 1 = a (m + n) (q ^ orientedTwist o hN m n : Rˣ).val := by
   refine ⟨?_, fun ⟨h₁, h⟩ ↦ ?_⟩
   · rintro ⟨ρ, rfl, _⟩
     exact ⟨by simp, fun m n ↦ by simpa only [one_mul] using weightAction_mul ρ m n 1 1⟩
-  let ρ : OrientedTorus o hN q →ₐ[R] Module.End R M :=
+  let ρ : OrientedTorus o hN q →ₐ[R] A :=
     TwistedMonoidAlgebra.lift (fun m ↦ a m.toAdd 1) h₁ fun m n ↦ by
       rw [h, orientedFactor_apply, toAdd_mul, ← map_smul, smul_eq_mul, mul_one]
   refine ⟨ρ, ?_, ?_⟩
@@ -79,7 +79,8 @@ theorem existsUnique_weightAction_iff (o : Orientation ℤ N (Fin 2)) (hN : finr
 
 /-- A linear map intertwines the full actions exactly when it
 intertwines every section of every weight line. -/
-theorem intertwines_iff_weightAction {M' : Type*} [AddCommMonoid M'] [Module R M']
+theorem intertwines_iff_weightAction {M M' : Type*} [AddCommMonoid M] [Module R M]
+    [AddCommMonoid M'] [Module R M'] (ρ : OrientedTorus o hN q →ₐ[R] Module.End R M)
     (σ : OrientedTorus o hN q →ₐ[R] Module.End R M') (e : M →ₗ[R] M') :
     (∀ a, Function.Semiconj e (ρ a) (σ a)) ↔
       ∀ m b, Function.Semiconj e (weightAction ρ m b) (weightAction σ m b) := by

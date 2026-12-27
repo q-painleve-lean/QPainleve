@@ -69,6 +69,8 @@ theorem scalar_iff_normalized
 
 end Scalar
 
+variable {a wgt β p d q P}
+
 /-- This comparison is applied on a chart carrying generators z. The
 global predicate has no such argument and requires no chosen origin. -/
 theorem iff_chart (z : ∀ l, L l) (hz : ∀ l, span R {z l} = ⊤)

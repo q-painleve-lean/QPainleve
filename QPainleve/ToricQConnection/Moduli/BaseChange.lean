@@ -33,34 +33,25 @@ variable (S : Type w) [CommRing S] [Algebra R S]
 
 local notation "φ" => Units.map (algebraMap R S : R →* S)
 
-/-- The extended torus representation acts on the extended module with
-the images of the original steps, even over a nonflat coefficient algebra. -/
-@[expose, implicit_reducible]
-def baseChangeObj (X : FilteredModule.{w, u} o hN v d q t) :
-    FilteredModule.{w, max w u} o hN v d (φ q) (fun i ↦ φ (t i)) where
-  carrier := ModuleCat.of S (S ⊗[R] X.carrier)
-  action := baseChangeAction X.action S
-  step i n := (X.step i n).baseChange S
-  filtration := by
-    simp only [baseChangeAction_of]
-    exact X.filtration.baseChange S
-
-/-- Extending an arrow tensors the underlying equivalence. Compatibility
-on each monomial implies compatibility on the entire new torus. -/
-def Arrow.baseChange (f : X ⟶ Y) : baseChangeObj S X ⟶ baseChangeObj S Y where
-  equiv := LinearEquiv.baseChange R S _ _ f.equiv
-  intertwine := intertwines_baseChangeAction X.action S Y.action f.equiv.toLinearMap f.intertwine
-  map_step i n := by
-    change ((X.step i n).baseChange S).map (f.equiv.toLinearMap.baseChange S) =
-      (Y.step i n).baseChange S
-    rw [← Submodule.baseChange_map, f.map_step]
-
-/-- Scalar extension on the groupoids of filtered modules in fixed origins. -/
+/-- Extend the action, take images of the steps, and tensor the intertwiners.
+This works for any coefficient algebra, including nonflat ones. -/
 @[expose, implicit_reducible]
 def baseChange : FilteredModule.{w, u} o hN v d q t ⥤
     FilteredModule.{w, max w u} o hN v d (φ q) (fun i ↦ φ (t i)) where
-  obj := baseChangeObj S
-  map := Arrow.baseChange S
+  obj X := {
+    carrier := ModuleCat.of S (S ⊗[R] X.carrier)
+    action := baseChangeAction X.action S
+    step i n := (X.step i n).baseChange S
+    filtration := by
+      simp only [baseChangeAction_of]
+      exact X.filtration.baseChange S }
+  map {X Y} f := {
+    equiv := LinearEquiv.baseChange R S _ _ f.equiv
+    intertwine := intertwines_baseChangeAction X.action S Y.action f.equiv.toLinearMap f.intertwine
+    map_step i n := by
+      change ((X.step i n).baseChange S).map (f.equiv.toLinearMap.baseChange S) =
+        (Y.step i n).baseChange S
+      rw [← Submodule.baseChange_map, f.map_step] }
   map_id X := by exact Arrow.ext (LinearEquiv.baseChange_refl R S X.carrier)
   map_comp f g := by exact Arrow.ext (LinearEquiv.baseChange_trans R S _ _ f.equiv g.equiv)
 

@@ -8,7 +8,8 @@ module
 public import QPainleve.ToricQConnection.Filtration.Weight.Basic
 public import QPainleve.LinearAlgebra.TensorProduct.Bilinear
 public import Mathlib.LinearAlgebra.Dual.BaseChange
-public import QPainleve.RingTheory.Pure.BaseChange
+public import Mathlib.RingTheory.Flat.FaithfullyFlat.Basic
+import QPainleve.RingTheory.Pure.BaseChange
 import QPainleve.ToricQConnection.Filtration.ScalarExtension
 import QPainleve.ToricQConnection.Filtration.Descent
 
@@ -34,17 +35,17 @@ variable {A : Type*} [CommSemiring A] (B : Type*) [CommRing B] [Algebra A B]
     {U V : Type*} [AddCommMonoid U] [Module A U] [AddCommGroup V] [Module A V]
 
 /-- Difference between the action of a section and its evaluated scalar action. -/
-def scalarDefect (a : U →ₗ[A] Module.End A V) (p : Module.Dual A U) (c : A) :
+private def scalarDefect (a : U →ₗ[A] Module.End A V) (p : Module.Dual A U) (c : A) :
     U →ₗ[A] Module.End A V :=
   a - p.smulRight (c • LinearMap.id)
 
-@[simp] theorem scalarDefect_apply (a : U →ₗ[A] Module.End A V) (p : Module.Dual A U) (c : A)
+private theorem scalarDefect_apply (a : U →ₗ[A] Module.End A V) (p : Module.Dual A U) (c : A)
     (u : U) (v : V) :
     scalarDefect a p c u v = a u v - (p u * c) • v := by
   simp [scalarDefect, mul_smul]
 
 /-- The bilinear difference with the scalar action commutes with extension of scalars. -/
-theorem scalarDefect_baseChange (a : U →ₗ[A] Module.End A V) (p : Module.Dual A U) (c : A) :
+private theorem scalarDefect_baseChange (a : U →ₗ[A] Module.End A V) (p : Module.Dual A U) (c : A) :
     (scalarDefect a p c).baseChange₂ B =
       scalarDefect (a.baseChange₂ B) (Module.Dual.baseChange B p) (algebraMap A B c) := by
   ext u v
@@ -52,7 +53,7 @@ theorem scalarDefect_baseChange (a : U →ₗ[A] Module.End A V) (p : Module.Dua
     tmul_sub, tmul_smul]
 
 /-- Express a scalar condition as containment of the image of a bilinear map. -/
-theorem scalarDefect_le_iff (a : U →ₗ[A] Module.End A V) (p : Module.Dual A U) (c : A)
+private theorem scalarDefect_le_iff (a : U →ₗ[A] Module.End A V) (p : Module.Dual A U) (c : A)
     (P Q : Submodule A V) :
     map₂ (scalarDefect a p c) ⊤ P ≤ Q ↔
       ∀ x ∈ P, ∀ b : U, a b x - (p b * c) • x ∈ Q := by
@@ -66,7 +67,7 @@ variable {A : Type*} [CommRing A] (B : Type*) [CommRing B] [Algebra A B]
     {U V : Type*} [AddCommMonoid U] [Module A U] [AddCommGroup V] [Module A V]
 
 /-- A pure extension detects the scalar condition on all sections. -/
-theorem scalarDefect_le_baseChange_iff (hp : (Algebra.linearMap A B).IsPure)
+private theorem scalarDefect_le_baseChange_iff (hp : (Algebra.linearMap A B).IsPure)
     (a : U →ₗ[A] Module.End A V) (p : Module.Dual A U) (c : A) (P Q : Submodule A V) :
     (∀ x ∈ P.baseChange B, ∀ b : B ⊗[A] U,
       a.baseChange₂ B b x - (Module.Dual.baseChange B p b * algebraMap A B c) • x ∈

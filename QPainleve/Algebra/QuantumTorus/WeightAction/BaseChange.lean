@@ -58,15 +58,8 @@ theorem intertwines_baseChangeAction {M' : Type*} [AddCommMonoid M'] [Module R M
     (σ : OrientedTorus o hN q →ₐ[R] Module.End R M') (e : M →ₗ[R] M')
     (h : ∀ a, Function.Semiconj e (ρ a) (σ a)) :
     ∀ z, Function.Semiconj (e.baseChange S) (baseChangeAction ρ S z) (baseChangeAction σ S z) := by
-  apply (intertwines_iff_weightAction _ _ _).mpr
-  intro m b
-  rw [weightAction_eq_smul, weightAction_eq_smul, baseChangeAction_of, baseChangeAction_of]
-  let z := of (ofAdd m) (α := orientedFactor o hN q)
-  have hz : e ∘ₗ ρ z = σ z ∘ₗ e := LinearMap.ext (h z)
-  have hS := congrArg (LinearMap.baseChange S) hz
-  rw [LinearMap.baseChange_comp, LinearMap.baseChange_comp] at hS
-  intro x
-  rw [LinearMap.smul_apply, LinearMap.smul_apply, map_smul]
-  exact congrArg (b • ·) (DFunLike.congr_fun hS x)
+  intro z
+  simp only [baseChangeAction, AlgHom.comp_apply]
+  exact CentralBaseChange.intertwines_baseChangeAction R S ρ σ e h _
 
 end QPainleve.IntegralTorus

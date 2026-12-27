@@ -43,11 +43,13 @@ theorem iff_chart_of_faithfullyFlat {a : ∀ l, L l →ₗ[R] Module.End R M} {w
         (fun i n ↦ (P i n).baseChange S) := by
   refine Iff.trans ⟨fun hp ↦ hp.baseChange S, fun hp ↦ HasWeightFiltration.of_baseChange
     (S := S) hp⟩ ?_
-  exact iff_chart _ _ _ _ _ _ _ z hz t ht
+  exact iff_chart z hz t ht
 
 variable (a : ∀ l, L l →ₗ[R] Module.End R M) (wgt : Λ → ι → ℤ)
     (β : ι → Λ) (ev : ∀ i, L (β i) ≃ₗ[R] R)
     (d : ι → ℤ) (q : Rˣ) (P : ι → ℤ → Submodule R M)
+
+variable {a wgt β ev d q P}
 
 /-- Every frame over a faithfully flat extension computes the intrinsic predicate.
 The boundary units are determined by the frame and the original evaluation maps. -/
