@@ -40,11 +40,9 @@ private theorem risingGrades_bijective (hk : ∀ i, k i ≤ h i + 1) :
     exact _root_.uniqueOfSubsingleton 0
   let e (i : {j // h j < k j}) :
       (F i (h i)).Subquotient (F i (k i)) ≃ₗ[R] (F i (h i)).Subquotient (F i (h i + 1)) :=
-    LinearEquiv.ofBijective
-      (Subquotient.map LinearMap.id le_rfl (ha i (Int.add_one_le_of_lt i.property)))
-      ⟨(map_injective_iff ..).mpr
-          (by rw [comap_id]; exact inf_le_of_right_le (ha i (hk i))),
-        (map_surjective_iff ..).mpr (by rw [Submodule.map_id]; exact le_sup_left)⟩
+    Subquotient.congr (LinearEquiv.refl R M) (Submodule.map_id _)
+      ((Submodule.map_id _).trans (congrArg (F i)
+        (le_antisymm (hk i) (Int.add_one_le_of_lt i.property))))
   let E := ((LinearEquiv.piEquivPiSubtypeProd R (fun j ↦ h j < k j)
     fun i ↦ (F i (h i)).Subquotient (F i (k i))).trans
       (LinearEquiv.prodUnique.trans (LinearEquiv.piCongrRight e)))
@@ -52,6 +50,8 @@ private theorem risingGrades_bijective (hk : ∀ i, k i ≤ h i + 1) :
   funext x i
   simp only [E, LinearEquiv.trans_apply, LinearEquiv.piEquivPiSubtypeProd_apply,
     LinearEquiv.prodUnique_apply, LinearEquiv.piCongrRight_apply]
+  unfold e
+  erw [← LinearEquiv.coe_toLinearMap, Subquotient.coe_congr]
   rfl
 
 /-- Restrict a class to the grades at the indices where the bound increased. -/
