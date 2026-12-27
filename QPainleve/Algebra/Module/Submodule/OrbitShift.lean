@@ -9,7 +9,7 @@ public import QPainleve.Algebra.Module.Submodule.Pointwise.Transport
 public import QPainleve.GroupTheory.GroupAction.OrbitJump
 public import TauCeti.Algebra.Module.Lattice.LengthIndex
 public import Mathlib.Algebra.BigOperators.Finprod
-import TauCeti.Algebra.Module.Submodule.Quotient.Basic
+public import TauCeti.LinearAlgebra.Quotient.Subquotient
 
 /-!
 # Submodule families with one jump
@@ -42,9 +42,8 @@ def orbitShiftQuotientEquiv (F : G) (L : ℤ → Submodule R M) (d s : ℤ) :
     (L s ⧸ (F • L (s + 1)).comap (L s).subtype) ≃ₗ[R]
       ((orbitShift F d L (s - d) : Submodule R M) ⧸ (F • orbitShift F d L (s - d + 1)).comap
         (orbitShift F d L (s - d)).subtype) :=
-  (Submodule.smulSubquotientEquiv (F ^ d) (L s) (F • L (s + 1))).trans
-    (Submodule.subquotientEquivOfEq _ _ _ _ (by rw [← smul_orbitShift_sub_add_one])
-      (by rw [orbitShift, sub_add_cancel]))
+  Submodule.Subquotient.congr (DistribMulAction.toLinearEquiv R M (F ^ d))
+    (by rw [orbitShift, sub_add_cancel]; rfl) (by rw [smul_orbitShift_sub_add_one]; rfl)
 
 /-- For the opposite sign, transport identifies the reverse quotient of the
 transported next lattice by its intersection with the current one. -/
@@ -52,9 +51,8 @@ def orbitShiftReverseQuotientEquiv (F : G) (L : ℤ → Submodule R M) (d s : �
     ((F • L (s + 1) : Submodule R M) ⧸ (L s).comap (F • L (s + 1)).subtype) ≃ₗ[R]
       ((F • orbitShift F d L (s - d + 1) : Submodule R M) ⧸
         (orbitShift F d L (s - d)).comap (F • orbitShift F d L (s - d + 1)).subtype) :=
-  (Submodule.smulSubquotientEquiv (F ^ d) (F • L (s + 1)) (L s)).trans
-    (Submodule.subquotientEquivOfEq _ _ _ _ (by rw [orbitShift, sub_add_cancel])
-      (by rw [← smul_orbitShift_sub_add_one]))
+  Submodule.Subquotient.congr (DistribMulAction.toLinearEquiv R M (F ^ d))
+    (by rw [smul_orbitShift_sub_add_one]; rfl) (by rw [orbitShift, sub_add_cancel]; rfl)
 
 namespace HasJumpAt
 
@@ -120,9 +118,9 @@ variable {R M : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
 the orbit, with the original linear transport extended to the new coefficients. -/
 theorem orbitShift_baseChange (d : ℤ) (i : ℤ) :
     (orbitShift F d L i).baseChange S =
-      orbitShift (F.baseChange R S M M) d (fun j ↦ (L j).baseChange S) i := by
-  rw [orbitShift, orbitShift, ← LinearEquiv.baseChange_zpow,
-    Submodule.baseChange_linearEquiv_smul]
+      orbitShift (F.baseChange R S M M) d (fun j ↦ (L j).baseChange S) i :=
+  congrFun (orbitShift_map (E := F.baseChange R S M M) (fun N : Submodule R M ↦ N.baseChange S)
+    (Submodule.baseChange_linearEquiv_smul S F) d L) i
 
 /-- The extension of a family of lattices still has a single jump at the same edge.
 This assertion concerns the submodule images, even if scalar extension loses injectivity. -/

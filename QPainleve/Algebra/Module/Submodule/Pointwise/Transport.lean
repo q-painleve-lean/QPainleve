@@ -6,40 +6,17 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.Algebra.Module.Submodule.Pointwise
-public import Mathlib.LinearAlgebra.Quotient.Basic
 public import Mathlib.LinearAlgebra.TensorProduct.RightExactness
 
 /-!
-# Transport of subquotients by a linear action
+# Transport of submodules under scalar extension
 
-Moving both terms of a subquotient by a group action preserves the quotient up to
-linear equivalence. Taking images in a scalar extension commutes with the action
-of a linear automorphism.
+Taking images in a scalar extension commutes with the action of a linear automorphism.
 -/
 
 public noncomputable section
 
 open scoped Pointwise
-
-namespace Submodule
-
-variable {R M G : Type*} [Ring R] [AddCommGroup M] [Module R M]
-    [Group G] [DistribMulAction G M] [SMulCommClass G R M]
-
-/-- Simultaneous transport identifies the subquotients `A / (A ∩ B)` and
-`g A / (g A ∩ g B)`, with no containment assumption on the pair. -/
-def smulSubquotientEquiv (g : G) (A B : Submodule R M) :
-    (A ⧸ B.comap A.subtype) ≃ₗ[R]
-      (g • A : Submodule R M) ⧸ (g • B).comap (g • A).subtype := by
-  let e := DistribMulAction.toLinearEquiv R M g
-  refine Quotient.equiv _ _ (e.submoduleMap A) ?_
-  apply map_injective_of_injective (g • A : Submodule R M).injective_subtype
-  rw [← map_comp]
-  change ((B.comap A.subtype).map (e.toLinearMap.comp A.subtype)) = _
-  rw [map_comp, map_comap_subtype, map_inf _ e.injective, map_comap_subtype]
-  rfl
-
-end Submodule
 
 variable {R M : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
     (S : Type*) [Semiring S] [Algebra R S]

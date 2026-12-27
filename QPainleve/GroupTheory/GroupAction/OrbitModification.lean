@@ -67,8 +67,7 @@ theorem orbitModification_hasJumpAt (j : ι) {s : ℤ}
     HasJumpAt (F j) (fun i : ℤ ↦
       orbitModification q ξ F d L (q ^ i • (q ^ (-d j) • ξ j))) s := by
   simp only [orbitModification_recenter F d L hinj]
-  exact hj.map (fun x ↦ F j ^ d j • x) (fun _ ↦ by
-    rw [← mul_smul, (Commute.refl (F j)).zpow_left (d j) |>.eq, mul_smul])
+  simpa only [orbitShift, sub_add_cancel] using hj.shift_recenter (d j)
 
 /-- Zero displacement is the identity on the complete family. -/
 theorem orbitModification_zero : orbitModification q ξ F 0 L = L := by
