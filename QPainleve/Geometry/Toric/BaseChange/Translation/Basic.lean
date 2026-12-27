@@ -105,16 +105,11 @@ theorem affineChartTranslationIso_bot_injective :
     Function.Injective (hi.affineChartTranslationIso R ⊥) := by
   intro χ ψ h
   have hh := congrArg Iso.hom h
-  rw [affineChartTranslationIso_hom, affineChartTranslationIso_hom, Spec.map_inj] at hh
+  rw [affineChartTranslationIso_hom, affineChartTranslationIso_hom] at hh
+  have he := AddMonoidAlgebra.specMap_charTwist_injective hh
   apply MonoidHom.ext
   intro m
-  apply Units.ext
-  let a : dualSemigroup hi ⊥ := ⟨m.toAdd, by simp⟩
-  have he : (coneTwist[hi, χ, (⊥ : PointedCone ℝ V)]) (single a 1) =
-      (coneTwist[hi, ψ, (⊥ : PointedCone ℝ V)]) (single a 1) :=
-    congrArg (fun f ↦ f.hom (single a 1)) hh
-  rw [charTwist_single, charTwist_single, mul_one, mul_one] at he
-  exact AddMonoidAlgebra.single_right_inj.mp he
+  exact DFunLike.congr_fun he (ofAdd (⟨m.toAdd, by simp⟩ : dualSemigroup hi ⊥))
 
 end IsIntegralLattice
 

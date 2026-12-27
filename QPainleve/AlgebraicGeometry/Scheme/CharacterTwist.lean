@@ -32,4 +32,19 @@ theorem specMap_charTwist_comp {R M : Type*} [CommRing R] [AddCommMonoid M]
   intro x
   exact charTwist_charTwist _ _ x
 
+/-- Translation on an affine monoid scheme distinguishes characters, even over
+rings with nilpotents. -/
+theorem specMap_charTwist_injective {R M : Type*} [CommRing R] [AddCommMonoid M] :
+    Function.Injective (fun χ : Multiplicative M →* Rˣ ↦
+      Spec.map (CommRingCat.ofHom (charTwist χ).toAlgHom.toRingHom)) := by
+  intro χ ψ h
+  rw [Spec.map_inj] at h
+  apply MonoidHom.ext
+  intro m
+  apply Units.ext
+  have he : charTwist χ (single m.toAdd 1) = charTwist ψ (single m.toAdd 1) :=
+    congrArg (fun f ↦ f.hom (single m.toAdd 1)) h
+  rw [charTwist_single, charTwist_single, mul_one, mul_one] at he
+  exact single_right_inj.mp he
+
 end AddMonoidAlgebra
