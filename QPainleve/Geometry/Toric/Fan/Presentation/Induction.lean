@@ -147,8 +147,10 @@ private theorem hasToricPresentation_of_hirzebruch
     let : f.IsOver S := hfOver
     let : Flat f := hfFlat
     let : Scheme.IsRationalOver (Y ↘ S) :=
-      hT.isClosedPointTower.isRationalOver_of_common_pointBlowup (t := s) hy u
-        (by simpa only [Category.assoc, toBase_snoc, toBase_nil, Category.comp_id] using hg)
+      hT.isClosedPointTower.isRationalOver_of_common_resolution (t := s)
+        (IsClosedPointTower.nil.snoc _ hy rfl) u.symm
+        (by simpa only [Iso.symm_inv, Category.assoc, toBase_snoc, toBase_nil, Category.comp_id]
+          using hg)
     obtain ⟨Ψ, hΨ, hcΨ, k', r', hr', e, hruling⟩ :=
       f.exists_hirzebruch_model_of_projectiveLine_fibers k₀ b Φ.lattice hfiber
     have he : e.hom ≫ Y ↘ S = (Ψ.finiteFanSchemeToSpec k₀) := by

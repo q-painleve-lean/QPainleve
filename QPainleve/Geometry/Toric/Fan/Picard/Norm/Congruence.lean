@@ -61,10 +61,7 @@ theorem boundaryOrthogonal_norm_modEq (s : ι → Φ.Ray) :
       {d : ℤ}, (∀ j k, d ∣ det (gen (s j)) (gen (s k))) →
         (Q) y.val y.val ≡ -∑ j, (y.val.2 j) ^ 2 [ZMOD d] := by
   intro _ y d hd
-  have : Nontrivial N := b.equivFun.toEquiv.nontrivial
-  have : Nonempty Φ.Ray := Φ.nonempty_ray_of_isComplete hc
-  have : NeZero (Nat.card Φ.Ray) := ⟨Nat.card_pos.ne'⟩
-  obtain ⟨u, -, hu⟩ := (existsUnique_cyclicRayNumbering b hΦ hc (Classical.arbitrary Φ.Ray)).exists
+  obtain ⟨n, hn, u, hu⟩ := exists_cyclicRayNumbering b hΦ hc
   rw [boundary_orthogonal_norm_eq_sum_det k b hΦ hc u hu s y]
   apply Int.modEq_iff_dvd.mpr
   rw [sub_sub_cancel]
