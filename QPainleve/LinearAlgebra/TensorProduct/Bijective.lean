@@ -37,24 +37,29 @@ the same bijectivity test as extending directly. -/
 variable {R M N : Type*} [CommRing R] [AddCommMonoid M] [Module R M]
     [AddCommGroup N] [Module R N] (f : M →ₗ[R] N)
 
+/-- The cardinal rank detects a zero cokernel even for infinite-dimensional fibers. -/
+theorem rank_baseChange_coker_eq_zero_iff (K : Type*) [Field K] [Algebra R K] :
+    Module.rank K (K ⊗[R] (N ⧸ range f)) = 0 ↔ Surjective (f.baseChange K) := by
+  rw [rank_zero_iff, (f.cokernelBaseChangeEquiv (S := K)).toEquiv.subsingleton_congr,
+    Submodule.Quotient.subsingleton_iff, range_eq_top]
+
 /-- Over a field, zero dimension of the extended cokernel detects surjectivity
 of the extended map. Only the cokernel fiber needs to be finite. -/
 theorem finrank_baseChange_coker_eq_zero_iff (K : Type*) [Field K] [Algebra R K]
     [Module.Finite K (K ⊗[R] (N ⧸ range f))] :
     finrank K (K ⊗[R] (N ⧸ range f)) = 0 ↔ Surjective (f.baseChange K) := by
-  rw [finrank_zero_iff, (f.cokernelBaseChangeEquiv (S := K)).toEquiv.subsingleton_congr,
-    Submodule.Quotient.subsingleton_iff, range_eq_top]
+  rw [← rank_baseChange_coker_eq_zero_iff, rank_zero_iff, finrank_zero_iff]
 
-/-- Over any field, test acyclicity using just the dimensions of the two terms
-and of the cokernel before base change. -/
+/-- For a finite source fiber, a vanishing cokernel forces the target fiber
+to be finite as well, so equality of dimensions detects bijectivity. -/
 theorem bijective_baseChange_field_iff (K : Type*) [Field K] [Algebra R K]
-    [Module.Finite K (K ⊗[R] M)] [Module.Finite K (K ⊗[R] N)] :
+    [Module.Finite K (K ⊗[R] M)] :
     Bijective (f.baseChange K) ↔ finrank K (K ⊗[R] M) = finrank K (K ⊗[R] N) ∧
-      finrank K (K ⊗[R] (N ⧸ range f)) = 0 := by
-  have : Module.Finite K (K ⊗[R] (N ⧸ range f)) :=
-    Module.Finite.equiv (f.cokernelBaseChangeEquiv (S := K)).symm
-  rw [finrank_baseChange_coker_eq_zero_iff]
-  exact ⟨fun h ↦ ⟨(LinearEquiv.ofBijective _ h).finrank_eq, h.2⟩,
-    fun ⟨he, hs⟩ ↦ OrzechProperty.bijective_of_surjective_of_finrank_le _ hs he.le⟩
+      Module.rank K (K ⊗[R] (N ⧸ range f)) = 0 := by
+  rw [rank_baseChange_coker_eq_zero_iff]
+  refine ⟨fun h ↦ ⟨(LinearEquiv.ofBijective _ h).finrank_eq, h.2⟩, ?_⟩
+  rintro ⟨he, hs⟩
+  have := Module.Finite.of_surjective _ hs
+  exact OrzechProperty.bijective_of_surjective_of_finrank_le _ hs he.le
 
 end LinearMap

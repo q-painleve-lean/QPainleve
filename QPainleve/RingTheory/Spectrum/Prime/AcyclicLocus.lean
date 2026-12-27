@@ -94,7 +94,7 @@ theorem acyclicLocus_eq [Flat R M] [Flat R N] :
   ext p
   rw [mem_acyclicLocus, bijective_baseChange_field_iff, Set.mem_inter_iff, Set.mem_ofPred_eq,
     Set.mem_compl_iff, mem_support_iff_nontrivial_residueField_tensorProduct,
-    not_nontrivial_iff_subsingleton, rankAtStalk_eq, rankAtStalk_eq, finrank_zero_iff]
+    not_nontrivial_iff_subsingleton, rankAtStalk_eq, rankAtStalk_eq, rank_zero_iff]
 
 /-- The acyclic locus is open even if the source is merely finite. -/
 theorem isOpen_acyclicLocus [Projective R N] : IsOpen f.acyclicLocus := by
