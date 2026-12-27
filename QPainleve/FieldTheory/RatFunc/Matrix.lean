@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.FieldTheory.RatFunc.Matrix
-import Mathlib.Algebra.Polynomial.Splits
+import TauCeti.Algebra.Polynomial.Splits
 
 /-!
 # Clearing a matrix denominator on the punctured line
@@ -22,7 +22,24 @@ open Polynomial TauCeti.RationalSpecialization
 
 namespace Matrix
 
-variable {K : Type*} [Field K] {m n : Type*} [Finite m] [Finite n]
+variable {K : Type*} [Field K] {m n : Type*}
+
+/-- A common power of the coordinate clearing the denominators ensures
+regularity at every nonzero point, even for an infinite matrix. -/
+theorem mem_matrix_regularSubring_of_X_pow_smul_eq_map
+    {H : Matrix m n (RatFunc K)} {l : ℕ} {M : Matrix m n K[X]}
+    (h : (RatFunc.X : RatFunc K) ^ l • H = M.map (algebraMap K[X] (RatFunc K)))
+    (x : Kˣ) : H ∈ (regularSubring x.val : Set _).matrix := by
+  intro i j
+  have hi : (RatFunc.X : RatFunc K)⁻¹ ∈ regularSubring x.val := by
+    rw [← RatFunc.algebraMap_X, inv_algebraMap_mem_regularSubring_iff X_ne_zero, eval_X]
+    exact x.ne_zero
+  have hx := congrArg (fun A ↦ A i j) h
+  simp only [Matrix.smul_apply, smul_eq_mul, Matrix.map_apply] at hx
+  rw [← inv_mul_cancel_left₀ (pow_ne_zero l RatFunc.X_ne_zero) (H i j), hx, ← inv_pow]
+  exact mul_mem (pow_mem hi l) (algebraMap_mem_regularSubring _ _)
+
+variable [Finite m] [Finite n]
 
 /-- An entrywise regular rational matrix on the punctured line can be written
 as a polynomial matrix divided by one power of the coordinate, provided all
@@ -32,26 +49,16 @@ theorem forall_mem_matrix_regularSubring_iff_exists_X_pow_smul_eq_map
     (∀ x : Kˣ, H ∈ (regularSubring x.val : Set _).matrix) ↔
     ∃ (l : ℕ) (M : Matrix m n K[X]),
       (RatFunc.X : RatFunc K) ^ l • H = M.map (algebraMap K[X] (RatFunc K)) := by
-  constructor
-  case mpr =>
-    rintro ⟨l, M, h⟩ x i j
-    have hi : (RatFunc.X : RatFunc K)⁻¹ ∈ regularSubring x.val := by
-      rw [← RatFunc.algebraMap_X, inv_algebraMap_mem_regularSubring_iff X_ne_zero, eval_X]
-      exact x.ne_zero
-    have hx := congrArg (fun A ↦ A i j) h
-    simp only [Matrix.smul_apply, smul_eq_mul, Matrix.map_apply] at hx
-    rw [← inv_mul_cancel_left₀ (pow_ne_zero l RatFunc.X_ne_zero) (H i j), hx, ← inv_pow]
-    exact mul_mem (pow_mem hi l) (algebraMap_mem_regularSubring _ _)
+  refine ⟨?_, fun ⟨_, _, h⟩ ↦ mem_matrix_regularSubring_of_X_pow_smul_eq_map h⟩
   intro hreg
-  let d (i : m) (j : n) := (H i j).denom.roots.card
+  let d (i : m) (j : n) := (H i j).denom.natDegree
   have hd (i : m) (j : n) : (H i j).denom = X ^ d i j := by
-    have hr : (H i j).denom.roots = Multiset.replicate (d i j) 0 :=
-      Multiset.eq_replicate_card.mpr fun t ht ↦ by
-        by_contra ht0
-        exact mem_regularSubring_iff.mp (hreg (Units.mk0 t ht0) i j)
-          ((mem_roots (RatFunc.denom_ne_zero _)).mp ht)
-    rw [(hsp i j).eq_prod_roots_of_monic (RatFunc.monic_denom _), hr]
-    simp
+    have hroots : ∀ t ∈ (H i j).denom.roots, t = 0 := by
+      intro t ht
+      by_contra ht0
+      exact mem_regularSubring_iff.mp (hreg (Units.mk0 t ht0) i j)
+        ((mem_roots (RatFunc.denom_ne_zero _)).mp ht)
+    simpa [d] using (hsp i j).eq_X_sub_C_pow_of_forall_mem_roots (RatFunc.monic_denom _) hroots
   let := Fintype.ofFinite m
   let := Fintype.ofFinite n
   let l := Finset.univ.sup (fun p : m × n ↦ d p.1 p.2)
