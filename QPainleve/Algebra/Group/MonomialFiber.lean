@@ -71,6 +71,12 @@ theorem rayFiberEquiv_symm_apply (h : m * ℓ + a * n = 1) (τ z : G)
     (y : {y : G // z ^ (-a) * y ^ m = τ}) :
     ((rayFiberEquiv h τ z).symm y).val = z ^ ℓ * y.val ^ n := by rfl
 
+/-- Shearing the second coordinate preserves the Bézout relation. -/
+theorem shear_bezout (h : m * ℓ + a * n = 1) (k : ℤ) :
+    m * (ℓ - k * n) + (a + k * m) * n = 1 := by
+  rw [mul_sub, add_mul, mul_comm k m, mul_assoc m k n, add_comm (a * n), ← add_assoc,
+    sub_add_cancel, h]
+
 /-- Shifting the Bézout coefficients rescales the inverse parameter by `τ^k`. -/
 theorem parameter_shift (k : ℤ) {y : G} (hy : z ^ (-a) * y ^ m = τ) :
     z ^ (ℓ - a * k) * y ^ (n + m * k) = τ ^ k * (z ^ ℓ * y ^ n) := by

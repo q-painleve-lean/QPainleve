@@ -169,12 +169,6 @@ theorem monomial_add_mul (m : ℕ) [NeZero m] (s k : ℤ) :
     ← TauCeti.hahnSeries_single_smul, smul_eq_mul, mul_add, zpow_add, Units.val_mul,
     add_comm k, mul_comm]
 
-omit [NeZero m] in
-/-- Shearing y by z^k adjusts the Bézout coefficient of m and fixes n. -/
-theorem shear_bezout {a ℓ n : ℤ} (h : (m : ℤ) * ℓ + a * n = 1) (k : ℤ) :
-    (m : ℤ) * (ℓ - k * n) + (a + k * m) * n = 1 := by
-  linear_combination h
-
 /-- The ramified parameter is unchanged by a shear. The extra turns are
 exactly multiplication by z^k, including negative k. -/
 theorem shear_frobenius (p τ : Rˣ) (a ℓ n k : ℤ) (x : ZMod m → R⸨X⸩) :
