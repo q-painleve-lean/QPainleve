@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.Prod.Graph
-public import QPainleve.LinearAlgebra.TensorProduct.Submodule
 public import Mathlib.LinearAlgebra.TensorProduct.Prod
 public import Mathlib.LinearAlgebra.TensorProduct.RightExactness
 public import Mathlib.LinearAlgebra.Dimension.Finrank
@@ -54,18 +53,24 @@ theorem LinearMap.finrank_baseChange_graph (f : M →ₗ[R] N) :
   rw [← LinearEquiv.finrank_map_eq (TensorProduct.prodRight R A A M N),
     map_prodRight_baseChange_graph, finrank_graph]
 
-/-- Equality of extended maps implies equality of the extended graphs. -/
-theorem LinearMap.baseChange_graph_eq {f g : M →ₗ[R] N}
-    (h : f.baseChange A = g.baseChange A) : f.graph.baseChange A = g.graph.baseChange A := by
-  apply Submodule.map_injective_of_injective (TensorProduct.prodRight R A A M N).injective
-  rw [map_prodRight_baseChange_graph, map_prodRight_baseChange_graph, h]
+/-- Equality of the extended graphs detects equality of the extended maps,
+without a flatness assumption. -/
+theorem LinearMap.baseChange_graph_eq_iff {f g : M →ₗ[R] N} :
+    f.graph.baseChange A = g.graph.baseChange A ↔ f.baseChange A = g.baseChange A := by
+  rw [← (Submodule.map_injective_of_injective
+    (TensorProduct.prodRight R A A M N).injective).eq_iff,
+    map_prodRight_baseChange_graph, map_prodRight_baseChange_graph]
+  refine ⟨fun h ↦ ?_, fun h ↦ congrArg LinearMap.graph h⟩
+  apply LinearMap.ext
+  intro x
+  exact ((g.baseChange A).mem_graph_iff (x, f.baseChange A x)).mp
+    (h ▸ ((f.baseChange A).mem_graph_iff _).mpr rfl)
 
 /-- Lines with slopes that agree after scalar extension have the same image. -/
 theorem Submodule.baseChange_line_eq {s t : R} (h : algebraMap R A s = algebraMap R A t) :
     (R ∙ ((1 : R), s)).baseChange A = (R ∙ ((1 : R), t)).baseChange A := by
-  apply Submodule.baseChange_span_singleton_eq
-  apply (TensorProduct.prodRight R A A R R).injective
-  simp only [TensorProduct.prodRight_tmul, Prod.mk.injEq, true_and]
+  rw [← graph_toSpanSingleton, ← graph_toSpanSingleton, baseChange_graph_eq_iff]
+  ext
   apply (TensorProduct.AlgebraTensorModule.rid R A A).injective
   simpa [Algebra.smul_def] using h
 
