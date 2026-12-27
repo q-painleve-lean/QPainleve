@@ -7,7 +7,6 @@ module
 
 public import TauCeti.RingTheory.AdicCompletion.Regular.Basis
 import TauCeti.LinearAlgebra.Basis.ExtendedIdeal
-import TauCeti.LinearAlgebra.Submodule.Quotient
 
 /-!
 # Lifting a specified basis across a regular equation

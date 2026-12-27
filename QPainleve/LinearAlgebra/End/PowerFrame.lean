@@ -7,7 +7,7 @@ module
 
 public import Mathlib.LinearAlgebra.Basis.Basic
 public import Mathlib.RingTheory.Ideal.Span
-public import Mathlib.Algebra.Module.Submodule.Pointwise
+import TauCeti.RingTheory.Ideal.Operations
 
 /-! # Coordinates of the image filtration of an endomorphism -/
 
@@ -61,12 +61,8 @@ theorem mem_range_pow_iff_dvd_repr
       rw [← hB]
       simp [hr]
     · have hp := ha (le_of_not_gt h) (mem_range_self (U ^ (k + l.val)) (v t))
-      rw [hm, mem_smul_pointwise_iff_exists] at hp
-      obtain ⟨z, _, hz⟩ := hp
-      rw [← hz]
-      change B.coord (j, i) (x • z) ∈ Ideal.span {x}
-      rw [map_smul, smul_eq_mul]
-      exact Ideal.mem_span_singleton.mpr (dvd_mul_right ..)
+      rw [hm, ← Submodule.ideal_span_singleton_smul] at hp
+      exact (B.coord (j, i)).apply_mem_of_mem_smul_top hp
   · intro h
     rw [← B.linearCombination_repr y, Finsupp.linearCombination_apply, Finsupp.sum]
     apply Submodule.sum_mem

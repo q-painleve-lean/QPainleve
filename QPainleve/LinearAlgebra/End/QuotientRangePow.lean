@@ -9,7 +9,6 @@ public import Mathlib.LinearAlgebra.Quotient.Basic
 public import Mathlib.LinearAlgebra.Basis.Defs
 import TauCeti.LinearAlgebra.Basis.Exact
 import TauCeti.LinearAlgebra.Quotient.Basic
-import Mathlib.Logic.Equiv.Fin.Basic
 
 /-!
 # Bases modulo powers of an injective endomorphism
