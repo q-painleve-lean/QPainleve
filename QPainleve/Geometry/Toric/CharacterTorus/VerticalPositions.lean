@@ -40,8 +40,7 @@ theorem verticalPosition_def (u : N) (t : G) : verticalPosition y u t = t ^ (-y 
 @[simp]
 theorem verticalPosition_of_one {u : N} (t : G) (h : y u = 1) :
     verticalPosition y u t = t⁻¹ := by
-  rw [verticalPosition, h, show (-1 : ℤ) = Int.negSucc 0 by rfl, zpow_negSucc]
-  simp
+  rw [verticalPosition, h, zpow_neg_one]
 
 /-- A negative vertical label contributes its centre. -/
 @[simp]
