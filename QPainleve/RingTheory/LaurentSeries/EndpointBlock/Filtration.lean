@@ -7,6 +7,7 @@ module
 
 public import QPainleve.RingTheory.LaurentSeries.EndpointBlock.Character
 public import QPainleve.RingTheory.LaurentSeries.Cyclic.Filtration
+import all QPainleve.RingTheory.LaurentSeries.EndpointBlock.Basic
 
 /-!
 # Endpoint coefficients and their transport
@@ -103,11 +104,15 @@ theorem degreeCoeff_action_Z_infty (h : (m : ℤ) * ℓ + a * n = 1) (s : ℤ) (
 theorem frobenius_mem_step_iff (a ℓ n s : ℤ) (x : V) :
     frobenius m p τ a ℓ n x ∈ vanishingStep (degreeCoeff R m) (s + a) ↔
       x ∈ vanishingStep (degreeCoeff R m) s := by
-  refine LinearMap.mem_vanishingStep_shift (degreeCoeff R m) (b := a)
-    (T := (frobenius m p τ a ℓ n).toLinearMap) ?_ s x
-  intro i y
-  have he := degreeCoeff_frobenius p τ a ℓ n (i - a) y
-  rw [sub_add_cancel] at he
-  rw [LinearEquiv.coe_toLinearMap, he, Units.mul_right_eq_zero]
+  rw [vanishingStep_degreeCoeff_eq_weightedLattice, vanishingStep_degreeCoeff_eq_weightedLattice,
+    Int.cast_add, add_div]
+  let w := fun i : ZMod m ↦ (i.val : ℚ) / m
+  have h : Set.BijOn (frobenius m p τ a ℓ n) (weightedLattice R R w ((s : ℚ) / m))
+      (weightedLattice R R w ((s : ℚ) / m + (a : ℚ) / m)) := by
+    unfold frobenius
+    apply Equiv.bijOn_monomialRescaleEquiv
+    exact ZMod.ediv_add_val_div a
+  rw [← SetLike.mem_coe, ← h.image_eq]
+  exact (frobenius m p τ a ℓ n).injective.mem_set_image
 
 end QPainleve.EndpointBlock
