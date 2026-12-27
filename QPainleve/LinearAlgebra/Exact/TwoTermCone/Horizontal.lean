@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.Exact.TwoTermCone.Index
-import QPainleve.Algebra.Module.LinearMap.Index
 
 /-!
 # A finite-dimensional correction to a two-term index
@@ -22,11 +21,13 @@ open Function LinearMap Module Submodule
 
 namespace LinearMap
 
-variable {K A H U : Type*} [Field K] [AddCommGroup A] [Module K A]
+namespace TwoTermCone
+
+section
+
+variable {K A H U : Type*} [Ring K] [AddCommGroup A] [Module K A]
     [AddCommGroup H] [Module K H] [AddCommGroup U] [Module K U]
     (r : A →ₗ[K] U) (t : H →ₗ[K] U)
-
-namespace TwoTermCone
 
 variable {B E : Type*} [AddCommGroup B] [Module K B] [AddCommGroup E] [Module K E]
     (f : A →ₗ[K] B) (s : B →ₗ[K] E) (g : U →ₗ[K] E)
@@ -36,12 +37,15 @@ variable {B E : Type*} [AddCommGroup B] [Module K B] [AddCommGroup E] [Module K 
 by the vertical operator. -/
 theorem comp_fst_eq_comp_coprod (h : s.comp f = g.comp r) (ht : g.comp t = 0) :
     s.comp (f.comp (fst K A H)) = g.comp (r.coprod t) := by
-  apply LinearMap.ext
-  rintro ⟨x, y⟩
-  have ht' := LinearMap.congr_fun ht y
-  have h' := LinearMap.congr_fun h x
-  simpa only [comp_apply, fst_apply, coprod_apply, map_add, show g (t y) = 0 from ht',
-    add_zero] using h'
+  rw [← LinearMap.comp_assoc, h, LinearMap.comp_coprod, ht, LinearMap.coprod_zero_right]
+
+end
+
+variable {K A H U B E : Type*} [DivisionRing K] [AddCommGroup A] [Module K A]
+    [AddCommGroup H] [Module K H] [AddCommGroup U] [Module K U]
+    [AddCommGroup B] [Module K B] [AddCommGroup E] [Module K E]
+    (r : A →ₗ[K] U) (t : H →ₗ[K] U) (f : A →ₗ[K] B) (s : B →ₗ[K] E)
+    (g : U →ₗ[K] E) (h : s.comp f = g.comp r) (ht : g.comp t = 0)
 
 include h ht in
 /-- In a two-row calculation the extra horizontal sections enter in degree zero.

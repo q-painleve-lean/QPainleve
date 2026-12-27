@@ -6,7 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.Exact.TwoTermCone.Basic
-public import Mathlib.Algebra.Module.LinearMap.Index
+public import QPainleve.Algebra.Module.LinearMap.Index
+import TauCeti.LinearAlgebra.Prod.Ker
 import TauCeti.LinearAlgebra.Exact
 
 /-!
@@ -31,16 +32,11 @@ variable {R : Type*} [Ring R] {A : Type a} {B : Type b} {U : Type u} {E : Type e
     (f : A →ₗ[R] B) (r : A →ₗ[R] U) (s : B →ₗ[R] E) (g : U →ₗ[R] E)
     (h : s.comp f = g.comp r)
 
-/-- The top cohomology is a quotient of the second row cokernel. -/
-theorem finite_top [Module.Finite R (E ⧸ range s)] :
-    Module.Finite R (E ⧸ range (s.coprod (-g))) :=
-  Module.Finite.of_surjective _ (surjective_toTop s g)
-
 /-- The bottom cohomology is a submodule of the first row kernel. -/
 theorem finite_bottom [IsNoetherian R (ker r)] :
     Module.Finite R (ker (f.prod r)) :=
   Module.Finite.of_injective
-    (Submodule.inclusion (show ker (f.prod r) ≤ ker r by rw [ker_prod]; exact inf_le_right))
+    (Submodule.inclusion (LinearMap.ker_prod_le_ker_right f r))
     (Submodule.inclusion_injective _)
 
 include h in
@@ -83,7 +79,7 @@ theorem euler_eq_index_sub_index [Module.Finite R (ker r)] [Module.Finite R (ker
       (exact_toCokernel_onCokernels f r s g h)
   have h₄ := by
     letI : HasRankNullity.{e} R := hE
-    let := finite_top s g
+    let := finite_quotient_range_coprod s (-g)
     exact (exact_onCokernels_toTop f r s g h).finrank_eq_finrank_range_add_finrank_range
   rw [range_eq_top.mpr (surjective_toTop s g), finrank_top] at h₄
   omega

@@ -5,9 +5,11 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.Algebra.Exact.Basic
-public import Mathlib.LinearAlgebra.Prod
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
+import TauCeti.LinearAlgebra.Prod.FiberProduct
+import TauCeti.LinearAlgebra.Prod.Ker
+import TauCeti.LinearAlgebra.LinearMap.Range
+import TauCeti.LinearAlgebra.LinearMap.Ker
 
 /-!
 # The kernel and cokernel sequence of a square of modules
@@ -34,14 +36,11 @@ abbrev Middle := (ker (s.coprod (-g))).Subquotient (range (f.prod r))
 
 /-- The column map on row kernels. -/
 def onKernels (h : s.comp f = g.comp r) : ker r →ₗ[R] ker s :=
-  f.restrict fun x hx ↦ by
-    rw [mem_ker, ← LinearMap.comp_apply, h, LinearMap.comp_apply, mem_ker.mp hx, map_zero]
+  f.restrict fun _ hx ↦ LinearMap.map_mem_ker_of_comp_eq f h.symm hx
 
 /-- The column map on row cokernels. -/
 def onCokernels (h : s.comp f = g.comp r) : (U ⧸ range r) →ₗ[R] (E ⧸ range s) :=
-  (range r).mapQ (range s) g (by
-    rintro _ ⟨x, rfl⟩
-    exact ⟨f x, LinearMap.congr_fun h x⟩)
+  (range r).mapQ (range s) g (LinearMap.range_le_comap_range_of_comp_eq h.symm)
 
 @[simp] theorem onKernels_apply (x : ker r) : (onKernels f r s g h x).val = f x.val := by rfl
 
@@ -52,24 +51,25 @@ def onCokernels (h : s.comp f = g.comp r) : (U ⧸ range r) →ₗ[R] (E ⧸ ran
 /-- Insert a section of the second row in degree one of the total complex. -/
 def fromKernel : ker s →ₗ[R] Middle f r s g :=
   ((range (f.prod r)).comap (ker (s.coprod (-g))).subtype).mkQ.comp
-    ((LinearMap.inl R B U).restrict fun x hx ↦ by simp [mem_ker.mp hx])
+    (LinearMap.fiberProductInlOfComp g (LinearMap.exact_subtype_ker_map s).linearMap_comp_eq_zero)
 
 @[simp] theorem fromKernel_apply (x : ker s) :
     fromKernel f r s g x = Submodule.Quotient.mk
       (⟨(x.val, 0), by simp [mem_ker.mp x.property]⟩ : ker (s.coprod (-g))) := by
-  rfl
+  rw [fromKernel, LinearMap.comp_apply, mkQ_apply]
+  exact congrArg Submodule.Quotient.mk (Subtype.ext (LinearMap.coe_fiberProductInlOfComp_apply ..))
 
 /-- Project a cycle to the cokernel of the first row. -/
 def toCokernel : Middle f r s g →ₗ[R] U ⧸ range r :=
-  ((range (f.prod r)).comap (ker (s.coprod (-g))).subtype).liftQ
-    ((range r).mkQ.comp ((LinearMap.snd R B U).domRestrict _)) (by
-      rintro x ⟨a, ha⟩
-      apply LinearMap.mem_ker.mpr
-      exact (Submodule.Quotient.mk_eq_zero _).mpr ⟨a, congrArg Prod.snd ha⟩)
+  ((range (f.prod r)).comap (ker (s.coprod (-g))).subtype).mapQ (range r)
+    ((LinearMap.snd R B U).comp (ker (s.coprod (-g))).subtype) (by
+      rw [Submodule.comap_comp]
+      exact Submodule.comap_mono (LinearMap.range_le_comap_range_of_comp_eq
+        (f := LinearMap.id) (LinearMap.snd_comp_prod f r)))
 
 @[simp] theorem toCokernel_mk (x : ker (s.coprod (-g))) :
     toCokernel f r s g (Submodule.Quotient.mk x) = Submodule.Quotient.mk x.val.2 := by
-  rw [toCokernel, liftQ_apply]
+  rw [toCokernel, mapQ_apply]
   rfl
 
 /-- The cokernel of the second row maps onto degree two of the total complex. -/
@@ -86,14 +86,11 @@ theorem surjective_toTop : Surjective (toTop s g) := by
 /-- The cocycle relation puts every first differential in the second kernel. -/
 theorem range_prod_le_ker_coprod_neg (h : s.comp f = g.comp r) :
     range (f.prod r) ≤ ker (s.coprod (-g)) := by
-  rintro _ ⟨x, rfl⟩
-  rw [mem_ker, coprod_apply, prod_apply, LinearMap.neg_apply, ← sub_eq_add_neg, sub_eq_zero]
-  exact LinearMap.congr_fun h x
+  rw [LinearMap.range_le_ker_iff, LinearMap.coprod_comp_prod, LinearMap.neg_comp, h, add_neg_cancel]
 
 /-- Degree zero of the total complex is the kernel on row kernels. -/
 def kerProdEquiv : ker (f.prod r) ≃ₗ[R] ker (onKernels f r s g h) :=
-  (comapSubtypeEquivOfLe (show ker (f.prod r) ≤ ker r by
-    rw [ker_prod]; exact inf_le_right)).symm.trans
+  (comapSubtypeEquivOfLe (LinearMap.ker_prod_le_ker_right f r)).symm.trans
     (LinearEquiv.ofEq _ _ (by
       rw [onKernels, ker_restrict, ker_prod, comap_inf, comap_subtype_self, inf_top_eq]))
 
@@ -158,21 +155,9 @@ theorem exact_toCokernel_onCokernels :
 
 theorem exact_onCokernels_toTop :
     Exact (onCokernels f r s g h) (toTop s g) := by
-  intro z
-  induction z using Submodule.Quotient.induction_on with
-  | _ y =>
-    rw [toTop_mk, Quotient.mk_eq_zero]
-    constructor
-    · rintro ⟨⟨b, u⟩, rfl⟩
-      refine ⟨Submodule.Quotient.mk (-u), ?_⟩
-      rw [onCokernels_mk, Submodule.Quotient.eq]
-      exact ⟨-b, by simp⟩
-    · rintro ⟨w, hw⟩
-      induction w using Submodule.Quotient.induction_on with
-      | _ u =>
-        rw [onCokernels_mk, Submodule.Quotient.eq] at hw
-        obtain ⟨b, hb⟩ := hw
-        exact ⟨(-b, -u), by simp [hb]⟩
+  rw [LinearMap.exact_iff, onCokernels, toTop, Submodule.factor,
+    ker_mapQ, comap_id, range_mapQ, range_coprod, range_neg, Submodule.map_sup,
+    mkQ_map_self, bot_sup_eq]
 
 /-- Exactness in the middle is equivalent to surjectivity on row kernels
 and injectivity on row cokernels. The end groups may both be nonzero. -/
