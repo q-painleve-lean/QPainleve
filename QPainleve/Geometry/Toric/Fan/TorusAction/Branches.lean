@@ -9,8 +9,6 @@ public import QPainleve.AlgebraicGeometry.Curves.Node.CycleAction
 public import QPainleve.Geometry.Toric.Fan.Boundary.Branches
 public import QPainleve.Geometry.Toric.Fan.TorusAction.Automorphism
 
-import QPainleve.Geometry.Toric.Fan.Boundary.Automorphism
-
 /-!
 # Torus translations on the branches of the boundary
 
@@ -32,7 +30,7 @@ universe u
 
 variable (K : Type u) [Field K] [IsAlgClosed K] {N : Type u} {V : Type*}
   [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
-  {i : N →+ V} {Φ : Fan i} [h₀ : Nonempty Φ.cones]
+  {i : N →+ V} {Φ : Fan i}
 
 local notation "D" => Φ.boundaryIdealSheaf K
 local notation "C" => Scheme.IdealSheafData.subscheme D
@@ -49,7 +47,7 @@ theorem branchSchemeIso_boundaryTranslation (hΦ : Φ.IsRegular) (hc : Φ.IsComp
       Iso.refl (Scheme.branchScheme K C) :=
   branchSchemeIso_eq_refl_of_comap_rayBoundaryIdeal_eq K hΦ (Φ.torusTranslationIso K χ)
     (boundaryTranslation K χ) (boundaryTranslation_hom_subschemeι K χ)
-    (Φ.comap_rayBoundaryIdeal_torusTranslation_hom K χ) hc hdim
+    (Φ.comap_rayIdealSheaf_torusTranslationIso_hom K χ) hc hdim
 
 /-- Torus translation induces the identity on any numbering of the toric boundary cycle. -/
 theorem boundaryCycleAction_boundaryTranslation
@@ -96,6 +94,7 @@ theorem existsUnique_boundaryIso_of_internalBlowupPicardBoundaryAut
     ∃! a : C ≅ C, ∃ ha : a.hom.IsOver base,
       ι c ≫ (g.val.asIso).hom = a.hom ≫ ι c ∧
         (letI := ha; a.branchSchemeIso (R := K) = Iso.refl (Scheme.branchScheme K C)) := by
+  have := hc.nonempty_cones
   obtain ⟨z, rfl⟩ := (internalBlowupPicardBoundaryAutMulEquiv K b s c hreg hc).surjective g
   have h := internalBlowupPicardBoundaryAutMulEquiv_isLift K b s c hreg hc z
   have hcomm := boundaryι_comp_of_isLift_internalBlowupTower_torusTranslation K b s c c _ h

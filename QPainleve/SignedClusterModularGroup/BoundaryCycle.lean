@@ -5,13 +5,13 @@ Authors: Yuma Mizuno
 -/
 module
 
-import QPainleve.Algebra.BigOperators.Finset.Equiv
 public import Mathlib.GroupTheory.SpecificGroups.Cyclic
 public import Mathlib.GroupTheory.Torsion
 public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
 public import Mathlib.LinearAlgebra.BilinearForm.TensorProduct
 public import TauCeti.Algebra.Module.Primitive.Basic
-import Mathlib.Algebra.Ring.Periodic
+import QPainleve.Data.ZMod.Cyclic.Difference
+public import QPainleve.LinearAlgebra.BilinearForm.Cycle.Pairing
 public import QPainleve.LinearAlgebra.BilinearForm.Cycle.Moment
 import Mathlib.LinearAlgebra.Dimension.Localization
 import Mathlib.RingTheory.Flat.Localization
@@ -43,15 +43,17 @@ The radical calculation gives the rational orthogonal decomposition via Tau Ceti
 public section
 
 open LinearMap
+open LinearMap.BilinForm (coeff_eq_const_of_pairing_eq_zero)
+open ZMod (eq_zero_index_of_add_one sum_sub_prev)
 
 namespace QPainleve.BoundaryCycle
 
-variable {n : ℕ} [NeZero n]
+export LinearMap.BilinForm (hasCyclePairings_flip)
 
-private theorem eq_zero_index_of_add_one {A : Type*} (a : ZMod n → A)
-    (ha : ∀ i, a (i + 1) = a i) (i : ZMod n) : a i = a 0 := by
-  have h : Function.Periodic a 1 := ha
-  simpa only [mul_one, ZMod.natCast_zmod_val] using h.nat_mul_eq i.val
+/-- Each boundary component pairs to zero with the total class. -/
+alias pairing_sum := LinearMap.BilinForm.pairing_sum_of_cycleGram
+
+variable {n : ℕ} [NeZero n]
 
 section IntegralGram
 
@@ -128,26 +130,6 @@ local notation "M" => Submodule.span R (Set.range D)
 local notation "δ" => ∑ i, D i
 
 include hGram in
-omit [NeZero n] in
-/-- The signed cycle Gram matrix gives the cycle pairings for the flipped form. -/
-theorem hasCyclePairings_flip : B.flip.HasCyclePairings D := by
-  rw [BilinForm.hasCyclePairings_iff]
-  intro i k hik
-  rw [BilinForm.flip_apply, hGram k i, ite_eq_right hik.symm, mul_zero, zero_add]
-  simp only [eq_sub_iff_add_eq, (eq_comm : i + 1 = k ↔ k = i + 1), add_comm]
-
-include hGram in
-/-- Each boundary component pairs to zero with the total class. -/
-theorem pairing_sum (j : ZMod n) : B δ (D j) = 0 := by
-  apply (hasCyclePairings_flip hGram).gram_eq_neg_cyclicLaplacian_iff.mp _ j
-  rw [(hasCyclePairings_flip hGram).gram_eq_diagonal_sub, sub_eq_iff_eq_add,
-    neg_add_cancel, Matrix.diagonal_eq_zero]
-  funext i
-  rw [Pi.zero_apply, BilinForm.flip_apply, hGram, TauCeti.cyclicLaplacian_apply]
-  simp only [ite_true, mul_one]
-  ring
-
-include hGram in
 /-- The square of a boundary combination is the negative sum of squares of its cyclic
 first differences. -/
 theorem pairing_sum_smul_self (a : ZMod n → R) :
@@ -179,8 +161,7 @@ when the ambient module is torsion-free. -/
 theorem linearIndependent [IsDomain R] [CharZero R] [Module.IsTorsionFree R V]
     (hδ : δ ≠ 0) : LinearIndependent R D := by
   refine Fintype.linearIndependent_iff.mpr fun a ha i ↦ ?_
-  have hconst := (hasCyclePairings_flip hGram).coeff_eq_const_of_pairing_eq_zero
-      (pairing_sum hGram) a (by simp [ha])
+  have hconst := coeff_eq_const_of_pairing_eq_zero hGram a (by simp [ha])
   simp only [hconst, ← Finset.smul_sum] at ha
   exact (hconst i).trans ((smul_eq_zero.mp ha).resolve_right hδ)
 
@@ -201,8 +182,7 @@ theorem span_inf_orthogonal [IsAddTorsionFree R] (hSymm : B.IsSymm) :
   refine le_antisymm ?_ ((Submodule.span_singleton_le_iff_mem _ _).mpr ?_)
   · rintro x ⟨hx, hxorth⟩
     obtain ⟨a, rfl⟩ := (Submodule.mem_span_range_iff_exists_fun R).mp hx
-    have hconst := (hasCyclePairings_flip hGram).coeff_eq_const_of_pairing_eq_zero
-      (pairing_sum hGram) a fun j ↦
+    have hconst := coeff_eq_const_of_pairing_eq_zero hGram a fun j ↦
       (hSymm.eq _ _).trans (hxorth _ (Submodule.subset_span (Set.mem_range_self j)))
     simp only [hconst, ← Finset.smul_sum]
     exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self _)
@@ -423,7 +403,7 @@ private theorem sq_dvd_length_mul_difference_sq {x : L} {k : ℕ} {a : ZMod n �
       _ = ∑ j, (d 0 + (k : ℤ) * b j) := by
         simp [Finset.sum_add_distrib, Finset.mul_sum]
       _ = ∑ j, d j := Finset.sum_congr rfl fun j _ ↦ (hd j).symm
-      _ = 0 := Equiv.sum_sub_comp_eq_zero (Equiv.subRight (1 : ZMod n)) a
+      _ = 0 := sum_sub_prev a
   have hnorm : (k : ℤ) ^ 2 * B x x = -∑ j, d j ^ 2 := by
     have h := pairing_sum_smul_self hGram a
     rw [← Fintype.linearCombination_apply, ha] at h

@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-import QPainleve.Algebra.BigOperators.Finset.Equiv
+import QPainleve.Data.ZMod.Cyclic.Difference
 public import QPainleve.LinearAlgebra.BilinearForm.Cycle.Shortest
 public import QPainleve.LinearAlgebra.BilinearForm.Cycle.Moment
 public import QPainleve.LinearAlgebra.BilinearForm.Characteristic
@@ -37,7 +37,7 @@ theorem HasCyclePairings.exists_mem_span_pairing_iff (v : ZMod n → ℤ) :
     obtain ⟨a, rfl⟩ := (mem_span_range_iff_exists_fun ℤ).mp hz
     constructor
     · simpa [← he, h.boundary_pairing hd] using
-        Equiv.sum_sub_comp_eq_zero (Equiv.subRight (1 : ZMod n)) (fun i ↦ a (i + 1) - a i)
+        ZMod.sum_sub_prev (fun i ↦ a (i + 1) - a i)
     · have hq := congrArg (h.degreeMoment hd) ((Submodule.Quotient.mk_eq_zero _).mpr hz)
       simpa only [HasCyclePairings.degreeMoment_mk, he, map_zero] using hq
   · rintro ⟨hs, hw⟩

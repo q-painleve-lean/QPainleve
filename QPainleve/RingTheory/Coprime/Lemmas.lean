@@ -1,0 +1,25 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import Mathlib.RingTheory.Coprime.Lemmas
+
+/-!
+# Coprimality with complementary products
+-/
+
+public section
+
+open Finset
+
+/-- Each member of a pairwise coprime family is coprime to the product of the
+other members in the finite set. -/
+theorem Set.Pairwise.isCoprime_prod_erase {ι R : Type*} [DecidableEq ι] [CommSemiring R]
+    {s : Finset ι} {f : ι → R}
+    (hc : Set.Pairwise (↑s : Set ι) (fun i j ↦ IsCoprime (f i) (f j))) :
+    ∀ i ∈ s, IsCoprime (f i) (∏ j ∈ s.erase i, f j) := by
+  rw [← Finset.pairwise_subtype_iff_pairwise_finset', pairwise_coprime_iff_coprime_prod] at hc
+  simpa only [sdiff_singleton_eq_erase] using hc

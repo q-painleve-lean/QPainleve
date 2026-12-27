@@ -256,6 +256,35 @@ theorem ker_projectOffNegOnes (l : List M)
   · simpa only [LinearMap.mem_ker.mp hx, sub_zero] using B.sub_projectOffNegOnes_mem_span l x
   · exact B.projectOffNegOnes_eq_zero_of_mem l hsq hx
 
+section
+
+variable {R M ι κ : Type*} [CommRing R] [AddCommGroup M] [Module R M] [Fintype ι] [Fintype κ]
+  {B : BilinForm R M} {D : ι → M} {w : ι → R} {l : List ι}
+  (hl : ∀ c ∈ B.orthogonalizeNegOnes (l.map D), B c c = -1)
+  (e : κ ≃ {i : ι // i ∉ l})
+local notation "P" => B.projectOffNegOnes (l.map D)
+local notation "C" => (fun j ↦ B.projectOffNegOnes (l.map D) (D (Subtype.val (e j))))
+local notation "total" => ∑ i, w i • D i
+
+include hl in
+/-- The projection of a weighted combination keeps only the surviving labels. -/
+theorem projectOffNegOnes_sum_smul_compl :
+    P total = ∑ j, w (e j).val • C j := by
+  rw [map_sum]
+  refine Eq.symm (Fintype.sum_of_injective (fun j ↦ (e j).val)
+    (Subtype.val_injective.comp e.injective) _ _ ?_ (fun _ ↦ (map_smul _ _ _).symm))
+  intro i hi
+  have hm : i ∈ l := by
+    by_contra hn
+    obtain ⟨j, hj⟩ := e.surjective ⟨i, hn⟩
+    exact hi ⟨j, congrArg Subtype.val hj⟩
+  have hz : P (D i) = 0 := by
+    rw [← LinearMap.mem_ker, ker_projectOffNegOnes _ _ hl]
+    exact Submodule.subset_span (List.mem_map_of_mem hm)
+  rw [map_smul, hz, smul_zero]
+
+end
+
 /-- Successive elimination is an idempotent with range the orthogonal complement of the
 original vectors. -/
 theorem isProj_projectOffNegOnes (hB : B.IsRefl) (l : List M)
