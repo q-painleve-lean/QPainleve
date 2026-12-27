@@ -41,3 +41,33 @@ theorem isPerfPair_prod_iff {B : LinearMap.BilinForm R M} {C : LinearMap.BilinFo
   exact ⟨⟨hB, hB'⟩, ⟨hC, hC'⟩⟩
 
 end LinearMap.BilinForm
+
+namespace Submodule
+
+open LinearMap
+
+variable {R : Type*} [CommSemiring R] {ι : Type*} [Fintype ι]
+    {V : ι → Type*} [∀ i, AddCommMonoid (V i)] [∀ i, Module R (V i)]
+    (L : ∀ i, Submodule R (V i)) (C : ∀ i, LinearMap.BilinForm R (V i))
+
+/-- If each component represents functionals killing its test lattice, their
+orthogonal sum represents every functional killing the product lattice. -/
+theorem dualAnnihilator_pi_le_range_flip
+    (h : ∀ i, (L i).dualAnnihilator ≤ (C i).flip.range) :
+    (pi Set.univ L).dualAnnihilator ≤ (LinearMap.BilinForm.pi C).flip.range := by
+  classical
+  intro φ hφ
+  have he (i : ι) : φ.comp (LinearMap.single R V i) ∈ (L i).dualAnnihilator := by
+    refine (mem_dualAnnihilator _).mpr fun x hx ↦ (mem_dualAnnihilator φ).mp hφ _ ?_
+    exact le_comap_single_pi L hx
+  choose Y hY using fun i ↦ show ∃ y, (C i).flip y = φ.comp (LinearMap.single R V i) from
+    h i (he i)
+  refine ⟨Y, LinearMap.ext fun X ↦ ?_⟩
+  change LinearMap.BilinForm.pi C X Y = φ X
+  rw [LinearMap.BilinForm.pi_apply]
+  have hxy (i : ι) : C i (X i) (Y i) = φ (Pi.single i (X i)) :=
+    LinearMap.congr_fun (hY i) (X i)
+  simp_rw [hxy]
+  rw [← map_sum, LinearMap.sum_single_apply]
+
+end Submodule

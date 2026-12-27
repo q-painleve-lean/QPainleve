@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.LaurentSeries.ResidueFunctional
-public import Mathlib.LinearAlgebra.Matrix.Trace
 
 /-!
 # Weighted trace representatives of local functionals
@@ -44,11 +43,8 @@ theorem existsUnique_coeff_trace_mul_eq_of_matrix_le_ker {a : ℤ} (w : R⸨X⸩
       rw [LinearMap.mem_ker, LinearMap.comp_apply, singleLinearMap_apply]
       apply LinearMap.mem_ker.mp
       apply hφ
-      intro k l
-      rw [Matrix.single_apply]
-      split
-      · exact hx
-      · exact zero_mem _)
+      apply (Matrix.single_mem_matrix (S := (lattice R R a : Set R⸨X⸩)) (zero_mem _)).mpr
+      exact hx)
   choose g hg using fun i j ↦ (he i j).exists
   let G := Matrix.of fun j i ↦ (↑w⁻¹ : R⸨X⸩) * g i j
   refine ⟨G, ?_, ?_⟩

@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.LinearAlgebra.SesquilinearForm.Orthogonal
-public import TauCeti.LinearAlgebra.BilinearForm.Prod
 
 /-!
 # Duality for quotients with representable annihilator
@@ -72,31 +71,15 @@ theorem orthogonalBilinEquivDualQuotient_symm_apply_eq_iff (hi : B.SeparatingRig
   obtain ⟨x, rfl⟩ := S.mkQ_surjective y
   rw [mkQ_apply, orthogonalBilinEquivDualQuotient_apply_mk, h]
 
-section Pi
-
-variable {ι : Type*} [Fintype ι] {V : ι → Type*} [∀ i, AddCommGroup (V i)] [∀ i, Module R (V i)]
-    (L : ∀ i, Submodule R (V i)) (C : ∀ i, LinearMap.BilinForm R (V i))
-
-/-- If each component represents functionals killing its test lattice, their
-orthogonal sum represents every functional killing the product lattice. -/
-theorem dualAnnihilator_pi_le_range_flip
-    (h : ∀ i, (L i).dualAnnihilator ≤ (C i).flip.range) :
-    (pi Set.univ L).dualAnnihilator ≤ (LinearMap.BilinForm.pi C).flip.range := by
-  classical
-  intro φ hφ
-  have he (i : ι) : φ.comp (LinearMap.single R V i) ∈ (L i).dualAnnihilator := by
-    refine (mem_dualAnnihilator _).mpr fun x hx ↦ (mem_dualAnnihilator φ).mp hφ _ ?_
-    exact le_comap_single_pi L hx
-  choose Y hY using fun i ↦ show ∃ y, (C i).flip y = φ.comp (LinearMap.single R V i) from
-    h i (he i)
-  refine ⟨Y, LinearMap.ext fun X ↦ ?_⟩
-  change LinearMap.BilinForm.pi C X Y = φ X
-  rw [LinearMap.BilinForm.pi_apply]
-  have hxy (i : ι) : C i (X i) (Y i) = φ (Pi.single i (X i)) :=
-    LinearMap.congr_fun (hY i) (X i)
-  simp_rw [hxy]
-  rw [← map_sum, LinearMap.sum_single_apply]
-
-end Pi
+/-- For an adjoint pair, orthogonality to a sum of two ranges imposes the
+first orthogonality condition and the vanishing of the adjoint of the second map. -/
+theorem orthogonalBilin_range_coprod_eq_inf_ker {R A M N : Type*} [CommSemiring R]
+    [AddCommMonoid A] [Module R A] [AddCommMonoid M] [Module R M] [AddCommMonoid N] [Module R N]
+    {B : M →ₗ[R] N →ₗ[R] R} (hB : B.SeparatingRight) (f : A →ₗ[R] M)
+    {d : M →ₗ[R] M} {d' : N →ₗ[R] N} (hd : ∀ x y, B (d x) y = B x (d' y)) :
+    (range (f.coprod d)).orthogonalBilin B = (range f).orthogonalBilin B ⊓ ker d' := by
+  rw [range_coprod, orthogonalBilin_sup, ← Submodule.map_top d,
+    orthogonalBilin_map_eq_comap_orthogonalBilin hd, orthogonalBilin_top_eq_ker,
+    ker_eq_bot'.mpr (fun y hy ↦ hB y fun x ↦ LinearMap.congr_fun hy x), comap_bot]
 
 end Submodule

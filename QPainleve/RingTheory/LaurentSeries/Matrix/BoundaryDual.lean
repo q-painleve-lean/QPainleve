@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.BilinearForm.QuotientPairing
+public import QPainleve.LinearAlgebra.BilinearForm.Prod
 public import QPainleve.RingTheory.LaurentSeries.Matrix.ResidueFunctional
 
 /-!
@@ -108,10 +109,7 @@ theorem mem_lattice_of_mem_traceOrthogonal (G : S.orthogonalBilin (LinearMap.Bil
   rw [he, (Submodule.Quotient.mk_eq_zero S).mpr, map_zero]
   apply hS
   apply le_comap_single_pi (fun i ↦ (lattice R R (a i)).matrix)
-  intro x y
-  rw [Matrix.single_apply]
-  split
-  · exact single_mem_lattice (by omega) _
-  · exact zero_mem _
+  apply (Matrix.single_mem_matrix (S := (lattice R R (a i) : Set R⸨X⸩)) (zero_mem _)).mpr
+  exact single_mem_lattice (by omega) _
 
 end TauCeti.LaurentSeries

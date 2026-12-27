@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.LaurentSeries.Matrix.BoundaryDual
-public import Mathlib.LinearAlgebra.Prod
 
 /-!
 # The dual of a difference obstruction module
@@ -37,19 +36,7 @@ variable {A : Type*} [AddCommGroup A] [Module R A]
     {a : ι → ℤ}
     (hL : Submodule.pi Set.univ (fun i ↦ (lattice R R (a i)).matrix) ≤ range d)
 
-include hB hd
-
-/-- The orthogonal equations for the last differential separate into the chart
-condition and the adjoint local equation. -/
-theorem orthogonalBilin_range_coprod_eq_inf_ker_of_trace :
-    (range (f.coprod d)).orthogonalBilin (LinearMap.BilinForm.pi B) =
-      (range f).orthogonalBilin (LinearMap.BilinForm.pi B) ⊓ ker d' := by
-  have hi := separatingRight_pi_of_trace w B hB
-  rw [range_coprod, orthogonalBilin_sup, ← Submodule.map_top d,
-    orthogonalBilin_map_eq_comap_orthogonalBilin hd, orthogonalBilin_top_eq_ker,
-    ker_eq_bot.mpr hi.flip_injective, comap_bot]
-
-include hL
+include hB hd hL
 
 /-- The adjoint solutions satisfying the chart relations identify the full dual
 of the cokernel of `(x,u) ↦ f x + d u`. In the difference complex `d = T - 1`. -/
@@ -57,8 +44,8 @@ def traceKernelEquivDualCokernel :
     ((range f).orthogonalBilin (LinearMap.BilinForm.pi B) ⊓ ker d' :
       Submodule R (∀ i, Matrix (n i) (n i) R⸨X⸩)) ≃ₗ[R]
       Module.Dual R ((∀ i, Matrix (n i) (n i) R⸨X⸩) ⧸ range (f.coprod d)) :=
-  (LinearEquiv.ofEq _ _ (orthogonalBilin_range_coprod_eq_inf_ker_of_trace
-    w B hB f d d' hd).symm).trans <|
+  (LinearEquiv.ofEq _ _ (orthogonalBilin_range_coprod_eq_inf_ker
+    (separatingRight_pi_of_trace w B hB) f hd).symm).trans <|
     traceOrthogonalEquivDualQuotient w B hB _ (hL.trans (by rw [range_coprod]; exact le_sup_right))
 
 @[simp] theorem traceKernelEquivDualCokernel_apply_mk
