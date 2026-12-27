@@ -340,11 +340,12 @@ theorem typeASaturationCarrier_eq_intermediateCarrierOfDiscriminantSubgroup (k :
     typeASaturationCarrier hGram hB k =
       (typeARootLattice n).intermediateCarrierOfDiscriminantSubgroup
         (((typeADiscriminantGroupEquiv n).toAddMonoidHom.comp
-          (degreeMoment hGram).toAddMonoidHom).comp
+          ((hasCyclePairings_flip hGram).degreeMoment (pairing_sum hGram)).toAddMonoidHom).comp
           (AddCommGroup.torsion (L ⧸ M)).subtype).range := by
   let A₀ := typeARootLattice n
   let e := typeADiscriminantGroupEquiv n
-  let f := (e.toAddMonoidHom.comp (degreeMoment hGram).toAddMonoidHom).comp
+  let μ := (hasCyclePairings_flip hGram).degreeMoment (pairing_sum hGram)
+  let f := (e.toAddMonoidHom.comp μ.toAddMonoidHom).comp
     (AddCommGroup.torsion (L ⧸ M)).subtype
   let : HasUniqueDiv L := .of_isTorsionFree ℤ L
   have hf : Function.Injective f :=

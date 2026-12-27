@@ -41,6 +41,9 @@ variable {L : Type*} [AddCommGroup L]
 local notation "M" => span ℤ (Set.range D)
 local notation "K" => B.orthogonal M
 local notation "δ" => ∑ i, D i
+local notation "μ" =>
+  BilinForm.HasCyclePairings.degreeMoment (BoundaryCycle.hasCyclePairings_flip hGram)
+    (BoundaryCycle.pairing_sum hGram)
 local notation "S" => MonoidHom.ker (signedOrthogonalRestriction B D)
 local notation "T" => AddCommGroup.torsion (L ⧸ M)
 local notation "iso[" g "]" => Subtype.val (toIsometry B D (Subtype.val (g : S)))
@@ -76,14 +79,15 @@ omit [LinearMap.IsPerfPair B] in
 include hGram in
 private theorem degreeMoment_sub_eq_rotation (g : B.isometryGroup) {f : L} (hf : B f δ = 1)
     (k : ZMod n) (hk : ∀ i, g.val (D i) = D (i + k)) :
-    BoundaryCycle.degreeMoment hGram (Submodule.Quotient.mk (g.val f - f)) = k := by
+    μ (Submodule.Quotient.mk (g.val f - f)) = k := by
   have hpres := LinearMap.mem_isometryGroup_iff.mp g.property
   have hshift (i : ZMod n) : B (g.val f) (D (i + k)) = B f (D i) := by
     rw [← hk, hpres]
   have hsum : ∑ i, (B f (D i) : ZMod n) = 1 := by
     rw [← Int.cast_sum, ← BilinForm.sum_right, hf, Int.cast_one]
   rw [← mkQ_apply, map_sub, map_sub, mkQ_apply, mkQ_apply]
-  simp only [BoundaryCycle.degreeMoment_mk]
+  erw [BilinForm.HasCyclePairings.degreeMoment_mk, BilinForm.HasCyclePairings.degreeMoment_mk]
+  simp only [BilinForm.flip_apply]
   rw [← Equiv.sum_comp (Equiv.addRight k) (fun i ↦ i * (B (g.val f) (D i) : ZMod n))]
   simp only [Equiv.coe_addRight, hshift, add_mul, Finset.sum_add_distrib,
     ← Finset.mul_sum, hsum, mul_one, add_sub_cancel_left]
@@ -127,9 +131,8 @@ noncomputable def restrictionKernelToBoundaryTorsion (f : L) (hf : B f δ = 1) :
     simp only [toAdd_mul, toAdd_ofAdd, AddMonoidHom.comp_apply,
       AddSubgroup.coe_subtype, AddSubgroup.coe_add]
     -- Read the quotient moment through its additive-homomorphism coercion.
-    change BoundaryCycle.degreeMoment hGram (Submodule.Quotient.mk (iso[g * h] f - f)) =
-      BoundaryCycle.degreeMoment hGram
-        (Submodule.Quotient.mk (iso[g] f - f) + Submodule.Quotient.mk (iso[h] f - f))
+    change μ (Submodule.Quotient.mk (iso[g * h] f - f)) =
+      μ (Submodule.Quotient.mk (iso[g] f - f) + Submodule.Quotient.mk (iso[h] f - f))
     simpa only [map_add,
       degreeMoment_sub_eq_rotation hGram (g := toIsometry B D g.val) hf k hk,
       degreeMoment_sub_eq_rotation hGram (g := toIsometry B D h.val) hf l hl]
@@ -138,8 +141,7 @@ noncomputable def restrictionKernelToBoundaryTorsion (f : L) (hf : B f δ = 1) :
 /-- The degree moment of the torsion class recovers the pullback rotation. -/
 theorem degreeMoment_restrictionKernelToBoundaryTorsion (f : L) (hf : B f δ = 1)
     (g : S) (k : ZMod n) (hk : ∀ i, iso[g] (D i) = D (i + k)) :
-    BoundaryCycle.degreeMoment hGram
-      ((restrictionKernelToBoundaryTorsion hSymm hGram hprim f hf g).toAdd : L ⧸ M) = k :=
+    μ ((restrictionKernelToBoundaryTorsion hSymm hGram hprim f hf g).toAdd : L ⧸ M) = k :=
   degreeMoment_sub_eq_rotation hGram (toIsometry B D g.val) hf k hk
 
 /-- The embedding is independent of the degree-one class used to compute it. -/

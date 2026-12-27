@@ -11,8 +11,7 @@ public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
 public import Mathlib.LinearAlgebra.BilinearForm.TensorProduct
 public import TauCeti.Algebra.Module.Primitive.Basic
 import Mathlib.Algebra.Ring.Periodic
-public import QPainleve.LinearAlgebra.BilinearForm.Cycle.Basic
-import QPainleve.LinearAlgebra.BilinearForm.Cycle.Moment
+public import QPainleve.LinearAlgebra.BilinearForm.Cycle.Moment
 import Mathlib.LinearAlgebra.Dimension.Localization
 import Mathlib.RingTheory.Flat.Localization
 import Mathlib.Tactic.Abel
@@ -277,16 +276,8 @@ private theorem sum_val_mul_sub_next (d : ZMod n → ℤ) :
     Finset.sum_ite_eq', Finset.mem_univ, ite_true]
   abel
 
-include hGram in
-/-- The cyclic moment of the boundary degrees descends to the quotient by the boundary span. -/
-noncomputable def degreeMoment : (L ⧸ M) →ₗ[ℤ] ZMod n :=
-  (hasCyclePairings_flip hGram).degreeMoment (pairing_sum hGram)
-
-include hGram in
-/-- Evaluate the degree moment on an ambient class using its pairings with the components. -/
-@[simp] theorem degreeMoment_mk (x : L) :
-    degreeMoment hGram (Submodule.Quotient.mk x) = ∑ j, j * (B x (D j) : ZMod n) := by
-  exact (hasCyclePairings_flip hGram).degreeMoment_mk (pairing_sum hGram) x
+local notation "μ" =>
+  BilinForm.HasCyclePairings.degreeMoment (hasCyclePairings_flip hGram) (pairing_sum hGram)
 
 include hGram in
 private theorem mul_pairing_eq_sub_differences {x : L} {k : ℕ} {a : ZMod n → ℤ}
@@ -325,13 +316,15 @@ private theorem difference_cast_eq_const {x : L} {k : ℕ} {a : ZMod n → ℤ}
 
 include hGram in
 private theorem intCast_sum_val_mul_pairing (x : L) :
-    ((∑ j, (j.val : ℤ) * B x (D j) : ℤ) : ZMod n) = degreeMoment hGram ((M).mkQ x) := by
+    ((∑ j, (j.val : ℤ) * B x (D j) : ℤ) : ZMod n) = μ ((M).mkQ x) := by
   simp only [Int.cast_sum, Int.cast_mul, Int.cast_natCast, ZMod.natCast_zmod_val,
-    Submodule.mkQ_apply, degreeMoment_mk]
+    Submodule.mkQ_apply]
+  erw [BilinForm.HasCyclePairings.degreeMoment_mk]
+  rfl
 
 include hGram in
 private theorem dvd_coeff_sub_of_degreeMoment_eq_zero {x : L} {k : ℕ} (a : ZMod n → ℤ)
-    (ha : Fintype.linearCombination ℤ D a = k • x) (hx : degreeMoment hGram ((M).mkQ x) = 0)
+    (ha : Fintype.linearCombination ℤ D a = k • x) (hx : μ ((M).mkQ x) = 0)
     (i : ZMod n) : (k : ℤ) ∣ a i - a 0 := by
   let d (j : ZMod n) := a j - a (j - 1)
   have hn : (n : ℤ) ∣ ∑ j, (j.val : ℤ) * B x (D j) := by
@@ -355,7 +348,7 @@ private theorem dvd_coeff_sub_of_degreeMoment_eq_zero {x : L} {k : ℕ} (a : ZMo
 include hGram in
 private theorem mem_span_of_nsmul_mem_of_degreeMoment_eq_zero [IsAddTorsionFree L]
     (hPrimitive : TauCeti.IsPrimitive δ) {x : L} {k : ℕ} (hk : k ≠ 0) (hx : k • x ∈ M)
-    (hm : degreeMoment hGram ((M).mkQ x) = 0) : x ∈ M := by
+    (hm : μ ((M).mkQ x) = 0) : x ∈ M := by
   rw [← Fintype.range_linearCombination] at hx ⊢
   obtain ⟨a, ha⟩ := hx
   choose b hb using fun i ↦ dvd_coeff_sub_of_degreeMoment_eq_zero hGram a ha hm i
@@ -391,7 +384,7 @@ include hGram in
 injective if the total boundary class is primitive. -/
 theorem degreeMoment_injective_on_torsion [IsAddTorsionFree L]
     (hPrimitive : TauCeti.IsPrimitive δ) :
-    Function.Injective ((degreeMoment hGram).toAddMonoidHom.comp
+    Function.Injective ((μ).toAddMonoidHom.comp
       (AddCommGroup.torsion (L ⧸ M)).subtype) := by
   apply (AddMonoidHom.ker_eq_bot_iff _).mp
   rw [AddSubgroup.eq_bot_iff_forall]
@@ -410,7 +403,7 @@ theorem torsion_quotient_cyclic [IsAddTorsionFree L]
     (hPrimitive : TauCeti.IsPrimitive δ) :
     Finite (AddCommGroup.torsion (L ⧸ M)) ∧ IsAddCyclic (AddCommGroup.torsion (L ⧸ M)) ∧
       Nat.card (AddCommGroup.torsion (L ⧸ M)) ∣ n := by
-  let f := (degreeMoment hGram).toAddMonoidHom.comp (AddCommGroup.torsion (L ⧸ M)).subtype
+  let f := (μ).toAddMonoidHom.comp (AddCommGroup.torsion (L ⧸ M)).subtype
   have hf : Function.Injective f := degreeMoment_injective_on_torsion hGram hPrimitive
   exact ⟨Finite.of_injective f hf, isAddCyclic_of_injective f hf,
     by simpa only [Nat.card_zmod] using AddSubgroup.card_dvd_of_injective f hf⟩
@@ -454,7 +447,7 @@ private theorem sq_dvd_length_mul_difference_sq {x : L} {k : ℕ} {a : ZMod n �
 include hGram in
 /-- Every torsion class has square-zero degree moment. -/
 theorem degreeMoment_sq_eq_zero_of_isOfFinAddOrder {q : L ⧸ M} (hq : IsOfFinAddOrder q) :
-    degreeMoment hGram q ^ 2 = 0 := by
+    μ q ^ 2 = 0 := by
   obtain ⟨x, rfl⟩ := (M).mkQ_surjective q
   obtain ⟨k, hk, hkill⟩ := isOfFinAddOrder_iff_nsmul_eq_zero.mp hq
   have hmem : k • x ∈ M :=
@@ -480,7 +473,8 @@ theorem natCard_torsion_quotient_sq_dvd [IsAddTorsionFree L]
     Nat.card (AddCommGroup.torsion (L ⧸ M)) ^ 2 ∣ n := by
   obtain ⟨r, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (NeZero.ne n)
   let T := AddCommGroup.torsion (L ⧸ Submodule.span ℤ (Set.range D))
-  let f := (degreeMoment hGram).toAddMonoidHom.comp T.subtype
+  let μ₀ := (hasCyclePairings_flip hGram).degreeMoment (pairing_sum hGram)
+  let f := μ₀.toAddMonoidHom.comp T.subtype
   obtain ⟨t, ht⟩ :=
     isAddCyclic_iff_exists_zmultiples_eq_top.mp (torsion_quotient_cyclic hGram hPrimitive).2.1
   let e := typeADiscriminantGroupEquiv r
