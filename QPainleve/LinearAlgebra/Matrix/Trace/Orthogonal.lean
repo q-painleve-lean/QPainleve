@@ -7,6 +7,7 @@ module
 
 public import Mathlib.LinearAlgebra.Matrix.Trace
 public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
+import TauCeti.LinearAlgebra.SesquilinearForm.Orthogonal
 
 /-!
 # Entrywise dimensions and trace pairings
@@ -62,21 +63,32 @@ theorem IsSymm.matrixTrace {B : LinearMap.BilinForm R M} (h : B.IsSymm) (n : Typ
   rw [matrixTrace_apply, matrixTrace_apply, Finset.sum_comm]
   exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ h.eq _ _
 
+/-- A nonzero matrix is detected by pairing with a single entry on the right
+whenever the scalar form separates on the left. -/
+theorem _root_.LinearMap.SeparatingLeft.matrixTrace {B : LinearMap.BilinForm R M}
+    (h : B.SeparatingLeft) (n : Type*) [Fintype n] : (B.matrixTrace n).SeparatingLeft := by
+  classical
+  intro F hF
+  ext i j
+  exact h _ fun x ↦ by simpa using hF (Matrix.single j i x)
+
+/-- A nonzero matrix is detected by pairing with a single entry on the left
+whenever the scalar form separates on the right. -/
+theorem _root_.LinearMap.SeparatingRight.matrixTrace {B : LinearMap.BilinForm R M}
+    (h : B.SeparatingRight) (n : Type*) [Fintype n] : (B.matrixTrace n).SeparatingRight := by
+  classical
+  intro F hF
+  ext i j
+  exact h _ fun x ↦ by simpa using hF (Matrix.single j i x)
+
 /-- Nondegeneracy passes to all finite matrix sizes, including size zero. -/
 theorem Nondegenerate.matrixTrace {B : LinearMap.BilinForm R M} (h : B.Nondegenerate)
-    (n : Type*) [Fintype n] : (B.matrixTrace n).Nondegenerate := by
-  classical
-  constructor
-  · intro F hF
-    ext i j
-    exact h.1 _ fun x ↦ by simpa using hF (Matrix.single j i x)
-  · intro F hF
-    ext i j
-    exact h.2 _ fun x ↦ by simpa using hF (Matrix.single j i x)
+    (n : Type*) [Fintype n] : (B.matrixTrace n).Nondegenerate :=
+  ⟨h.1.matrixTrace n, h.2.matrixTrace n⟩
 
 /-- Taking a matrix space commutes with the right orthogonal operation
 for the trace pairing. The test matrices may have just one nonzero entry. -/
-theorem matrixTrace_orthogonal_matrix (n : Type*) [Fintype n] (L : Submodule R M) :
+@[simp] theorem matrixTrace_orthogonal_matrix (n : Type*) [Fintype n] (L : Submodule R M) :
     (B.matrixTrace n).orthogonal L.matrix = (B.orthogonal L).matrix := by
   classical
   ext G
@@ -86,13 +98,8 @@ theorem matrixTrace_orthogonal_matrix (n : Type*) [Fintype n] (L : Submodule R M
   · intro h i j
     rw [mem_orthogonal_iff]
     intro x hx
-    have hs : Matrix.single j i x ∈ (L.matrix : Submodule R (Matrix n n M)) := by
-      intro a b
-      rw [Matrix.single_apply]
-      split
-      · exact hx
-      · exact L.zero_mem
-    simpa using h _ hs
+    simpa using h _ ((Matrix.single_mem_matrix (S := (L : Set M)) L.zero_mem
+      (i := j) (j := i)).mpr hx)
   · intro h F hF
     rw [matrixTrace_apply]
     exact Finset.sum_eq_zero fun i _ ↦ Finset.sum_eq_zero fun j _ ↦
@@ -128,15 +135,9 @@ theorem matrixTrace_orthogonal_map_mulLeftRight (P Q : Matrix n n S)
     (L : Submodule R (Matrix n n S)) :
     (B.matrixTrace n).orthogonal (L.map (LinearMap.mulLeftRight R (P, Q))) =
       ((B.matrixTrace n).orthogonal L).comap (LinearMap.mulLeftRight R (Q, P)) := by
-  ext G
-  rw [mem_orthogonal_iff, Submodule.mem_comap, mem_orthogonal_iff]
-  constructor
-  · intro hg F hf
-    rw [LinearMap.mulLeftRight_apply, ← matrixTrace_mulLeftRight ℓ h]
-    exact hg _ (Submodule.mem_map_of_mem hf)
-  · rintro hg _ ⟨F, hf, rfl⟩
-    rw [LinearMap.mulLeftRight_apply, matrixTrace_mulLeftRight ℓ h]
-    exact hg _ hf
+  exact Submodule.orthogonalBilin_map_eq_comap_orthogonalBilin
+    (fun F G ↦ by simpa only [LinearMap.mulLeftRight_apply] using
+      matrixTrace_mulLeftRight ℓ h P Q F G) L
 
 end TraceDual
 

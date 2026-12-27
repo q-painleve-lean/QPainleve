@@ -8,6 +8,7 @@ module
 public import QPainleve.RingTheory.LaurentSeries.Matrix.TraceResidue
 public import TauCeti.RingTheory.LaurentSeries.Rescale
 import QPainleve.LinearAlgebra.BilinearForm.Fixed
+import Mathlib.Algebra.Ring.Action.ConjAct
 
 /-!
 # Local annihilators in the toric tangent complex
@@ -27,7 +28,7 @@ open Matrix HahnSeries TauCeti.LaurentSeries
 
 namespace QPainleve.ToricQConnection
 
-variable {R n : Type*} [CommRing R] [Fintype n] [DecidableEq n]
+variable {R n : Type*} [CommSemiring R] [Fintype n] [DecidableEq n]
 
 /-- At a finite site, a weight and its inverse are regular. A matrix annihilates
 all admissible finite-site variations precisely when it is regular on both sides
@@ -46,12 +47,23 @@ theorem mem_finite_tangent_annihilator_iff {w : R⸨X⸩ˣ}
 /-- Adjoint transport on local endomorphisms, with the variable
 scaled by `q` and the frame changed by `A`. -/
 def localAdjointTransport (q : Rˣ) (A : (Matrix n n R⸨X⸩)ˣ) :
-    Module.End R (Matrix n n R⸨X⸩) :=
-  (LinearMap.mulLeftRight R (↑(A⁻¹), ↑A)).comp (rescale q).mapMatrix.toLinearMap
+    Matrix n n R⸨X⸩ ≃ₐ[R] Matrix n n R⸨X⸩ := by
+  let : SMulCommClass (ConjAct (Matrix n n R⸨X⸩)ˣ) R (Matrix n n R⸨X⸩) :=
+    ⟨fun g t Y ↦ by simp [ConjAct.units_smul_def]⟩
+  exact (rescale q).mapMatrix.trans
+    (MulSemiringAction.toAlgEquiv R _ (ConjAct.toConjAct A⁻¹))
 
-theorem localAdjointTransport_apply (q : Rˣ) (A : (Matrix n n R⸨X⸩)ˣ)
+@[simp] theorem localAdjointTransport_apply (q : Rˣ) (A : (Matrix n n R⸨X⸩)ˣ)
     (F : Matrix n n R⸨X⸩) :
-    localAdjointTransport q A F = (A⁻¹).val * F.map (rescale q) * A.val := by rfl
+    localAdjointTransport q A F = (A⁻¹).val * F.map (rescale q) * A.val := by
+  simp [localAdjointTransport, ConjAct.units_smul_def]
+
+/-- Inverse transport changes frame back before undoing the rescaling. -/
+@[simp] theorem localAdjointTransport_symm_apply (q : Rˣ) (A : (Matrix n n R⸨X⸩)ˣ)
+    (F : Matrix n n R⸨X⸩) :
+    (localAdjointTransport q A).symm F = (A.val * F * (A⁻¹).val).map (rescale q⁻¹) := by
+  simp [localAdjointTransport, AlgEquiv.mapMatrix_symm, ConjAct.units_smul_def, map_inv,
+    AlgEquiv.aut_inv]
 
 /-- At a logarithmic puncture, the trace residue form is preserved by the
 combined change of coordinate and change of frame. -/
@@ -61,29 +73,20 @@ theorem traceResidue_localAdjointTransport (q : Rˣ) (A : (Matrix n n R⸨X⸩)�
         (localAdjointTransport q A F) (localAdjointTransport q A G) =
       traceResidue ((unitX : R⸨X⸩ˣ)⁻¹).val n F G := by
   rw [val_inv_unitX, traceResidue_single_neg_one, traceResidue_single_neg_one,
-    localAdjointTransport_apply,
-    localAdjointTransport_apply, mul_assoc _ A.val,
-    ← mul_assoc A.val, ← mul_assoc A.val, Units.mul_inv, one_mul, Matrix.trace_mul_cycle,
-    Units.mul_inv_cancel_right, Matrix.trace_mul_comm]
-  have e : F.map (rescale q) * G.map (rescale q) = (F * G).map (rescale q) :=
-    (map_mul (rescale q).mapMatrix F G).symm
-  rw [e, ← AddMonoidHom.map_trace, coeff_rescale]
+    ← map_mul, localAdjointTransport_apply, Matrix.trace_units_conj',
+    ← AddMonoidHom.map_trace, coeff_rescale]
   simp
+
+variable {R : Type*} [CommRing R]
 
 /-- At an endpoint, annihilating the formal differences and the test lattice
 amounts to horizontality and the complementary degree bound. -/
 theorem mem_endpoint_annihilator_iff (q : Rˣ) (A : (Matrix n n R⸨X⸩)ˣ)
     (a : ℤ) (G : Matrix n n R⸨X⸩) :
     G ∈ (traceResidue ((unitX : R⸨X⸩ˣ)⁻¹).val n).orthogonal
-      ((LinearMap.id - localAdjointTransport q A).range ⊔ (lattice R R a).matrix) ↔
+      ((LinearMap.id - (localAdjointTransport q A).toLinearMap).range ⊔ (lattice R R a).matrix) ↔
         (A⁻¹).val * G.map (rescale q) * A.val = G ∧
           ∀ i j, G i j ∈ lattice R R (1 - a) := by
-  have hs : Function.Surjective (localAdjointTransport q A) := by
-    intro Y
-    obtain ⟨X, hX⟩ := (rescale q).mapMatrix.surjective (A.val * Y * (A⁻¹).val)
-    refine ⟨X, ?_⟩
-    rw [localAdjointTransport_apply, ← AlgEquiv.mapMatrix_apply, hX, ← mul_assoc,
-      ← mul_assoc, Units.inv_mul, one_mul, Units.inv_mul_cancel_right]
   have h := traceResidue_nondegenerate (unitX : R⸨X⸩ˣ)⁻¹ n
   have hw : ((unitX : R⸨X⸩ˣ)⁻¹).val ∈ lattice R R (-1) := by
     rw [← zpow_neg_one unitX, val_unitX_zpow]
@@ -92,11 +95,11 @@ theorem mem_endpoint_annihilator_iff (q : Rˣ) (A : (Matrix n n R⸨X⸩)ˣ)
     rw [inv_inv, val_unitX]
     exact single_mem_lattice (by decide) _
   rw [LinearMap.BilinForm.orthogonal, Submodule.orthogonalBilin_sup, Submodule.mem_inf]
-  change G ∈ (traceResidue _ n).orthogonal (LinearMap.range _) ∧
-    G ∈ (traceResidue _ n).orthogonal _ ↔ _
-  rw [LinearMap.BilinForm.mem_orthogonal_range_id_sub_iff h.2 hs
-    (traceResidue_localAdjointTransport q A), localAdjointTransport_apply,
-    traceResidue_orthogonal_matrix_lattice _ hw hinv, show -a - -1 = 1 - a by omega]
+  rw [Submodule.mem_orthogonalBilin_range_id_sub_iff h.2
+    (localAdjointTransport q A).surjective (traceResidue_localAdjointTransport q A)]
+  change localAdjointTransport q A G = G ∧ G ∈ (traceResidue _ n).orthogonal _ ↔ _
+  rw [localAdjointTransport_apply, traceResidue_orthogonal_matrix_lattice _ hw hinv,
+    show -a - -1 = 1 - a by omega]
   rfl
 
 end QPainleve.ToricQConnection

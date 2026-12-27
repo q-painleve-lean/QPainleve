@@ -31,12 +31,29 @@ def traceResidue (w : R⸨X⸩) (n : Type*) [Fintype n] :
     LinearMap.BilinForm R (Matrix n n R⸨X⸩) :=
   ((residueForm R).comp .id (LinearMap.mulLeft R w)).matrixTrace n
 
+private theorem residueForm_comp_mulLeft_apply (w a b : R⸨X⸩) :
+    ((residueForm R).comp .id (LinearMap.mulLeft R w)) a b =
+      ((HahnSeries.coeff.linearMap (-1)).comp (LinearMap.mulLeft R w)) (a * b) := by
+  simp [mul_left_comm]
+
 theorem traceResidue_apply (w : R⸨X⸩) (F G : Matrix n n R⸨X⸩) :
     traceResidue w n F G = (w * (F * G).trace).coeff (-1) := by
-  apply LinearMap.BilinForm.matrixTrace_eq_trace_mul
-    ((HahnSeries.coeff.linearMap (-1)).comp (LinearMap.mulLeft R w))
-  intro a b
-  simp [mul_left_comm]
+  exact LinearMap.BilinForm.matrixTrace_eq_trace_mul _ (residueForm_comp_mulLeft_apply w) F G
+
+/-- The adjoint of two-sided multiplication exchanges the two factors for
+every residue weight, including weights that are not units. -/
+theorem traceResidue_mulLeftRight (w : R⸨X⸩) (P Q F G : Matrix n n R⸨X⸩) :
+    traceResidue w n (P * F * Q) G = traceResidue w n F (Q * G * P) := by
+  exact LinearMap.BilinForm.matrixTrace_mulLeftRight _ (residueForm_comp_mulLeft_apply w) P Q F G
+
+/-- The residue annihilator of the two-sided image is the inverse image
+under multiplication by the exchanged factors. -/
+@[simp] theorem traceResidue_orthogonal_map_mulLeftRight (w : R⸨X⸩) (P Q : Matrix n n R⸨X⸩)
+    (L : Submodule R (Matrix n n R⸨X⸩)) :
+    (traceResidue w n).orthogonal (L.map (LinearMap.mulLeftRight R (P, Q))) =
+      ((traceResidue w n).orthogonal L).comap (LinearMap.mulLeftRight R (Q, P)) := by
+  exact LinearMap.BilinForm.matrixTrace_orthogonal_map_mulLeftRight _
+    (residueForm_comp_mulLeft_apply w) P Q L
 
 /-- The weighted trace pairing is symmetric for every differential. -/
 theorem traceResidue_isSymm (w : R⸨X⸩) (n : Type*) [Fintype n] :
@@ -87,17 +104,12 @@ theorem mem_traceResidue_orthogonal_lattice_sup_map {w : R⸨X⸩ˣ} {k : ℤ}
         (LinearMap.mulLeftRight R (P, Q))) ↔
       (∀ i j, F i j ∈ lattice R R (-a - k)) ∧
         ∀ i j, (Q * F * P) i j ∈ lattice R R (-b - k) := by
-  let ℓ := (HahnSeries.coeff.linearMap (R := R) (-1 : ℤ)).comp (LinearMap.mulLeft R w.val)
-  have he (f g : R⸨X⸩) :
-      ((residueForm R).comp .id (LinearMap.mulLeft R w.val)) f g = ℓ (f * g) := by
-    simp [ℓ, mul_left_comm]
   change F ∈ Submodule.orthogonalBilin (traceResidue w.val n) _ ↔ _
   rw [Submodule.orthogonalBilin_sup, Submodule.mem_inf]
   change F ∈ (traceResidue w.val n).orthogonal (lattice R R a).matrix ∧
     F ∈ (traceResidue w.val n).orthogonal _ ↔ _
-  rw [traceResidue_orthogonal_matrix_lattice _ hw hinv, traceResidue,
-    LinearMap.BilinForm.matrixTrace_orthogonal_map_mulLeftRight ℓ he, Submodule.mem_comap,
-    ← traceResidue, traceResidue_orthogonal_matrix_lattice _ hw hinv]
+  rw [traceResidue_orthogonal_matrix_lattice _ hw hinv, traceResidue_orthogonal_map_mulLeftRight,
+    Submodule.mem_comap, traceResidue_orthogonal_matrix_lattice _ hw hinv]
   rfl
 
 /-- At the two ends of the scaling chart the differential is logarithmic,
