@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Module.Submodule.Pointwise
+public import QPainleve.Algebra.Module.Submodule.Pointwise.Transport
 public import QPainleve.GroupTheory.GroupAction.OrbitJump
 public import TauCeti.Algebra.Module.Lattice.LengthIndex
 public import Mathlib.Algebra.BigOperators.Finprod
@@ -36,16 +36,25 @@ theorem _root_.Submodule.lengthIndex_smul (g : G) (U V : Submodule R M) :
     (g • U).lengthIndex (g • V) = U.lengthIndex V :=
   Submodule.lengthIndex_map (f := DistribSMul.toLinearMap R M g) (MulAction.injective g) U V
 
-/-- Recentring the jump transports both original submodules by the same linear
-automorphism. Thus the quotient in either order is preserved and any local freeness
-of the quotient carries over to the new site. -/
-def orbitShiftQuotientEquiv (F : G) (L : ℤ → Submodule R M) (d i j : ℤ) :
-    (L i ⧸ (L j).comap (L i).subtype) ≃ₗ[R]
-      ((orbitShift F d L (i - d) : Submodule R M) ⧸ (orbitShift F d L (j - d)).comap
-        (orbitShift F d L (i - d)).subtype) :=
-  (Submodule.smulSubquotientEquiv (F ^ d) (L i) (L j)).trans
-    (Submodule.subquotientEquivOfEq _ _ _ _ (by rw [orbitShift, sub_add_cancel])
+/-- Recentring carries the quotient of the current lattice by its intersection with
+the transported next lattice to the corresponding quotient at the new jump. -/
+def orbitShiftQuotientEquiv (F : G) (L : ℤ → Submodule R M) (d s : ℤ) :
+    (L s ⧸ (F • L (s + 1)).comap (L s).subtype) ≃ₗ[R]
+      ((orbitShift F d L (s - d) : Submodule R M) ⧸ (F • orbitShift F d L (s - d + 1)).comap
+        (orbitShift F d L (s - d)).subtype) :=
+  (Submodule.smulSubquotientEquiv (F ^ d) (L s) (F • L (s + 1))).trans
+    (Submodule.subquotientEquivOfEq _ _ _ _ (by rw [← smul_orbitShift_sub_add_one])
       (by rw [orbitShift, sub_add_cancel]))
+
+/-- For the opposite sign, transport identifies the reverse quotient of the
+transported next lattice by its intersection with the current one. -/
+def orbitShiftReverseQuotientEquiv (F : G) (L : ℤ → Submodule R M) (d s : ℤ) :
+    ((F • L (s + 1) : Submodule R M) ⧸ (L s).comap (F • L (s + 1)).subtype) ≃ₗ[R]
+      ((F • orbitShift F d L (s - d + 1) : Submodule R M) ⧸
+        (orbitShift F d L (s - d)).comap (F • orbitShift F d L (s - d + 1)).subtype) :=
+  (Submodule.smulSubquotientEquiv (F ^ d) (F • L (s + 1)) (L s)).trans
+    (Submodule.subquotientEquivOfEq _ _ _ _ (by rw [orbitShift, sub_add_cancel])
+      (by rw [← smul_orbitShift_sub_add_one]))
 
 namespace HasJumpAt
 

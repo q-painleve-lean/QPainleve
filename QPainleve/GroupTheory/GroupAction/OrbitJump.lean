@@ -55,6 +55,13 @@ theorem orbitTransport_orbitShift (i : ℤ) :
     orbitTransport F (orbitShift F d L) i = orbitTransport F L (i + d) := by
   rw [orbitTransport, orbitShift, ← mul_smul, ← zpow_add, orbitTransport]
 
+/-- The transported next entry at a translated edge is the common translate
+of the original transported next entry. -/
+theorem smul_orbitShift_sub_add_one :
+    F • orbitShift F d L (s - d + 1) = F ^ d • (F • L (s + 1)) := by
+  rw [orbitShift, add_right_comm, sub_add_cancel, ← mul_smul,
+    ((Commute.refl F).zpow_right d).eq, mul_smul]
+
 /-- Moving a jump changes its position from `s` to `s-d` in the old numbering. -/
 theorem HasJumpAt.shift {F : G} {L : ℤ → α} {s : ℤ} (h : HasJumpAt F L s) (d : ℤ) :
     HasJumpAt F (orbitShift F d L) (s - d) := by
