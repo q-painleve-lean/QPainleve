@@ -59,13 +59,13 @@ local notation "trop[" w "]" =>
   Equiv.toFun (CategoryTheory.Functor.map (Paths.lift (tropicalPrefunctor (A := ℤ) (Fin 4))) w)
 local notation "Centers" => Over.mk (structureMap k₀ Exponents)
 local notation "XTor" => scheme k₀ (Fin 4 →₀ ℤ)
-local notation "D[" M "]" => Scheme.Hom.ker (Over.Hom.left (Arrow.hom (MarkedSurface.pair M)))
 local notation "classOf(" h ")" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 local notation "δ" => ∑ j : ZMod 8, boundaryClass j
 local notation "eK" => boundaryOrthogonalEquivExchangeKernel
 
 private theorem markedBoundaryNumerics (M : MarkedSurface k₀ 8 H XTor)
-    (hD : D[M].IsEffectiveCartier) (hmark : ∀ j, M.boundaryClass hD j = boundaryClass j) :
+    (hD : M.boundaryIdeal.IsEffectiveCartier)
+    (hmark : ∀ j, M.boundaryClass hD j = boundaryClass j) :
     IsPrimitive (Additive.ofMul classOf(hD)) ∧ classOf(hD).IsNef k₀ (M.surface ↘ S) ∧
       Chow.classIntersectionNumber k₀ M.surface classOf(hD) classOf(hD) = 0 := by
   rw [M.primitive_nef_square_zero_iff hD, funext hmark]
@@ -125,7 +125,8 @@ private theorem exchangeKernel_action
     Path.coe_exchangeKernelEquiv_apply] using hx.symm
 
 private theorem boundary_pullback
-    (M : Point Centers → MarkedSurface k₀ 8 H XTor) (hD : ∀ c, D[M c].IsEffectiveCartier)
+    (M : Point Centers → MarkedSurface k₀ 8 H XTor)
+    (hD : ∀ c, (M c).boundaryIdeal.IsEffectiveCartier)
     (hmark : ∀ c j, (M c).boundaryClass (hD c) j = boundaryClass j)
     (p : ∀ c, fiber[M,c])
     (horders : ∀ c (j : Fin 8), Fan.rayBoundaryOrders b₂ Q.rays

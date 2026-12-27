@@ -37,7 +37,6 @@ variable {k₀ : Type} [Field k₀] [IsAlgClosed k₀]
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "Centers[" r "]" => Over.mk (structureMap k₀ (Fin r → ℤ))
 local notation "XTor[" r "]" => scheme k₀ (Fin r →₀ ℤ)
-local notation "D[" M "]" => Scheme.Hom.ker (Over.Hom.left (Arrow.hom (MarkedSurface.pair M)))
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {b : Basis (Fin 2) ℤ N} {r n : ℕ} [NeZero n]
@@ -86,7 +85,7 @@ boundary class at every label. This holds also for repeated centers and cycles
 with one or two components. -/
 theorem boundaryClass_eq_of_matching_nodal_models {c d : GeometricRealization.Point Centers[r]}
     {M P : MarkedSurface k₀ n H XTor[r]} (hc : Q.HasNodalModel c M) (hd : Q.HasNodalModel d P)
-    (hM : D[M].IsEffectiveCartier) (hP : D[P].IsEffectiveCartier) :
+    (hM : M.boundaryIdeal.IsEffectiveCartier) (hP : P.boundaryIdeal.IsEffectiveCartier) :
     M.boundaryClass hM = P.boundaryClass hP := by
   obtain ⟨p, hp⟩ := hc.exists_isNodalContraction hM
   obtain ⟨q, hq⟩ := hd.exists_isNodalContraction hP

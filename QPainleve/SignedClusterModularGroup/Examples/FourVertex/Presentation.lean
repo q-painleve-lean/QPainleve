@@ -36,7 +36,6 @@ local notation "b₂" => Pi.basisFun ℤ (Fin 2)
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "Centers" => Over.mk (structureMap k₀ (Fin 4 → ℤ))
 local notation "XTor" => scheme k₀ (Fin 4 →₀ ℤ)
-local notation "D[" M "]" => Scheme.Hom.ker (Over.Hom.left (Arrow.hom (MarkedSurface.pair M)))
 
 variable {Φ : Fan i₂} (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
 
@@ -67,7 +66,7 @@ theorem exists_four_vertex_marked_presentation
     ∃ (Q : CompleteToricPresentation k₀ i₂ b₂ 4 L Empty)
       (P : ChargeSeed exchangeMatrix N)
       (M : GeometricRealization.Point Centers → MarkedSurface k₀ 8 H XTor)
-      (hD : ∀ c, D[M c].IsEffectiveCartier),
+      (hD : ∀ c, (M c).boundaryIdeal.IsEffectiveCartier),
       Q.length = 8 ∧ Q.origin = 0 ∧
       (∀ j : ZMod Q.length, (Q.rayOrder j).primitiveGenerator = octagonGenerator (j.val : ZMod 8)) ∧
       (∃ hfan : Q.fan = Φ, hfan ▸ Q.rays = diagonalRay v) ∧

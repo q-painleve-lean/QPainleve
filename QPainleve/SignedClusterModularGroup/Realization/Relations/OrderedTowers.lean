@@ -48,7 +48,9 @@ variable {X : Scheme} [X.Over (Spec (.of k₀))] [X.IsProjectiveOver k₀]
 
 local notation "Pic" => Additive (LineBundleClass X)
 
-local notation "cartier[" M "]" => MarkedSurface.isEffectiveCartier_boundaryIdeal M
+local notation "cartier[" M "]" =>
+  NumberedSurfacePair.isEffectiveCartier_boundaryIdeal
+    (MarkedPair.toNumberedSurfacePair (MarkedSurface.toMarkedPair M))
 
 /-- The reference contraction and boundary hypotheses for the integer comparison of signed
 loops. The chosen marked reference fiber supplies the seed, and the contraction supplies
@@ -230,7 +232,7 @@ theorem FiniteMarkedReferenceFiber.nonempty_orderedToricRelationCriterion [IsInt
   let hD' := cartier[R.reference.markedSurface]
   obtain ⟨p₀, hnodal₀⟩ := R.reference.hasNodalModel.exists_isNodalContraction hD'
   have hδ : classOf(hD') = classOf(hD) :=
-    MarkedSurface.ofBoundary_boundaryIdeal_class D A R.marking R.reference.evaluation hD' hD
+    MarkedPair.ofBoundary_boundaryIdeal_class D A R.marking hD' hD
   exact ⟨⟨p₀, hnodal₀, by rwa [hδ], by rwa [hδ], by rwa [hδ]⟩⟩
 
 variable [Scheme.IsRationalOver (X ↘ Spec (.of k₀))]

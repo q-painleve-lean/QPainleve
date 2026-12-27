@@ -40,7 +40,6 @@ local notation "S" => Spec (CommRingCat.of k)
 local notation "A[" r "]" => (Fin r → ℤ)
 local notation "Centers[" r "]" => Over.mk (structureMap k A[r])
 local notation "XTor[" r "]" => scheme k (Fin r →₀ ℤ)
-local notation "D[" M "]" => Scheme.Hom.ker (Over.Hom.left (Arrow.hom (MarkedSurface.pair M)))
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V] {i : N →+ V}
   {b : Basis (Fin 2) ℤ N} {r n : ℕ} [NeZero n] {L γ : Type}
@@ -51,7 +50,7 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V] {i : N �
 /-- The ordered nodal model of a marked fiber gives a toric presentation
 of its actual boundary ideal. -/
 theorem hasToricPresentation (h : Q.HasNodalModel c M) :
-    (D[M]).HasToricPresentation (M.surface ↘ S) b i := by
+    (M.boundaryIdeal).HasToricPresentation (M.surface ↘ S) b i := by
   let := Q.complete.nonempty_cones
   let := Q.prestable
   let := Q.neZero
@@ -67,15 +66,9 @@ theorem hasToricPresentation (h : Q.HasNodalModel c M) :
     simpa only [Iso.refl_hom, comap_id] using hR
 
 /-- The Cartier boundary of an ordered marked nodal fiber is anticanonical. -/
-theorem canonicalClass (h : Q.HasNodalModel c M) (hD : (D[M]).IsEffectiveCartier) :
-    letI : SmoothOfRelativeDimension 2 (M.surface ↘ S) := M.smooth
+theorem canonicalClass (h : Q.HasNodalModel c M) (hD : (M.boundaryIdeal).IsEffectiveCartier) :
     LineBundleClass.mk hD.toInvertibleSheaf =
       LineBundleClass.mk (Scheme.canonicalBundle k M.surface 2) := by
-  let : SmoothOfRelativeDimension 2 (M.surface ↘ S) := M.smooth
-  let : IsIntegral M.surface := M.integral
-  let : M.surface.IsProjectiveOver k := M.projective
-  let : IsNoetherian M.surface := isNoetherian_of_finiteType (M.surface ↘ S)
-  let : PrestableFamily ((D[M]).subscheme ↘ S) := M.prestable_boundaryImage
   exact h.hasToricPresentation.canonicalClass hD (by
     rw [← over_eq_subschemeι_comp]
     exact PrestableFamily.atWorstNodalOfRelativeDimensionOne)

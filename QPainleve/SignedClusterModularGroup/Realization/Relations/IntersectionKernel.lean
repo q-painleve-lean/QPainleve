@@ -161,8 +161,9 @@ local notation "S" => Spec (CommRingCat.of k₀)
 local notation "Centers[" r "]" => Over.mk (structureMap k₀ (Fin r → ℤ))
 local notation "XTor[" r "]" => scheme k₀ (Fin r →₀ ℤ)
 local notation "χ[" c "]" => pointsEquiv k₀ _ (Subtype.mk (Over.Hom.left c) (Over.w c))
-local notation "D[" M "]" => Scheme.Hom.ker (Over.Hom.left (Arrow.hom (MarkedSurface.pair M)))
-local notation "cartier[" M "]" => MarkedSurface.isEffectiveCartier_boundaryIdeal M
+local notation "cartier[" M "]" =>
+  NumberedSurfacePair.isEffectiveCartier_boundaryIdeal
+    (MarkedPair.toNumberedSurfacePair (MarkedSurface.toMarkedPair M))
 local notation "classOf(" h ")" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
@@ -243,20 +244,16 @@ private theorem survivingRayOffsetsOfIntersectionMatrix_eq
     survivingRayOffsetsOfIntersectionMatrix canonicalMatrix =
       some (p₀.survivingBoundaryRayOffsets cartier[M₀]) := by
   obtain ⟨_, Y, T, hT, e, he⟩ := hnodal₀.exists_tower
-  let E := (D[M₀]).comap T.toBase
+  let E := (M₀.boundaryIdeal).comap T.toBase
   have hE : (E.comap e.inv).support = (J[c₀]).support := by
     dsimp only [E]
     rw [← comap_comp, he, p₀.support_comap]
   let enum := (eFin).toEquiv.trans ((u).trans
     (Fan.internalBlowupBoundaryPrimeEquivOfIso k₀ Q.regular b Q.rays center[c₀] e.symm hE))
-  let : M₀.surface.IsProjectiveOver k₀ := M₀.projective
-  let : SmoothOfRelativeDimension 2 (M₀.surface ↘ S) := M₀.smooth
-  let : PrestableFamily (D[M₀].subscheme ↘ S) := M₀.prestable_boundaryImage
-  let : ConnectedSpace D[M₀].subscheme :=
-    GeometricallyConnected.connectedSpace_of_subsingleton (D[M₀].subscheme ↘ S)
-  have hconn : _root_.IsConnected (D[M₀].support : Set M₀.surface) := by
-    simpa only [range_subschemeι] using isConnected_range D[M₀].subschemeι.continuous
-  let : IsNoetherian M₀.surface := isNoetherian_of_finiteType (M₀.surface ↘ S)
+  let : ConnectedSpace M₀.boundaryIdeal.subscheme :=
+    GeometricallyConnected.connectedSpace_of_subsingleton (M₀.boundaryIdeal.subscheme ↘ S)
+  have hconn : _root_.IsConnected (M₀.boundaryIdeal.support : Set M₀.surface) := by
+    simpa only [range_subschemeι] using isConnected_range M₀.boundaryIdeal.subschemeι.continuous
   let : Y.Over S := ⟨T.toBase ≫ (M₀.surface ↘ S)⟩
   let : IsIntegral Y := hT.isClosedPointTower.isIntegral (M₀.surface ↘ S)
   let : IsNoetherian Y := T.isNoetherian

@@ -41,7 +41,9 @@ local notation "S" => Spec (CommRingCat.of k₀)
 local notation "Centers[" r "]" => Over.mk (structureMap k₀ (Fin r → ℤ))
 local notation "XTor[" r "]" => scheme k₀ (Fin r →₀ ℤ)
 local notation "χ[" c "]" => pointsEquiv k₀ _ (Subtype.mk (Over.Hom.left c) (Over.w c))
-local notation "cartier[" M "]" => MarkedSurface.isEffectiveCartier_boundaryIdeal M
+local notation "cartier[" M "]" =>
+  NumberedSurfacePair.isEffectiveCartier_boundaryIdeal
+    (MarkedPair.toNumberedSurfacePair (MarkedSurface.toMarkedPair M))
 local notation "classOf(" h ")" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
@@ -99,8 +101,6 @@ theorem xPullback_eq_iff_signedLoopInvariants_eq {p₀ : fiber[M₀,c₀]}
   intro hinvariants
   obtain ⟨A⟩ := Q.nonempty_signedLoopPicardComparison_of_nodal_contraction
     p₀ hnodal₀ h.matrix_eq hprim hnef hsq
-  let : M₀.surface.IsProjectiveOver k₀ := M₀.projective
-  let : SmoothOfRelativeDimension 2 (M₀.surface ↘ S) := M₀.smooth
   let : IsRationalOver (M₀.surface ↘ S) := href.isRationalOver
   let : Module.Free ℤ (Additive (LineBundleClass M₀.surface)) :=
     M₀.surface.free_picard_of_isRationalOver k₀

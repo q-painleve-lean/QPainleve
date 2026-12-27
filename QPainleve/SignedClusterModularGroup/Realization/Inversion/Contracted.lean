@@ -99,7 +99,6 @@ def invert : ContractedToricFiber (h₀ := h₀) (opBasis b) s hΦ T.reverse (-o
   have hboundary_forward : (tower(opBasis b,s,c⁻¹)).2.boundaryι ≫ e.hom =
       (tower(b,s,c)).2.boundaryι := by
     rw [← hboundary_inv, Category.assoc, Iso.inv_hom_id, Category.comp_id]
-  let : PrestableFamily (M.boundary ↘ S) := M.prestable
   refine {
     projection := e.hom ≫ p.projection
     modification := inferInstanceAs (IsModification (e.hom ≫ p.projection))

@@ -45,8 +45,9 @@ variable {k₀ : Type} [Field k₀] [IsAlgClosed k₀]
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "Centers[" r "]" => Over.mk (structureMap k₀ (Fin r → ℤ))
 local notation "XTor[" r "]" => scheme k₀ (Fin r →₀ ℤ)
-local notation "D[" M "]" => Scheme.Hom.ker (Over.Hom.left (Arrow.hom (MarkedSurface.pair M)))
-local notation "cartier(" M ")" => MarkedSurface.isEffectiveCartier_boundaryIdeal M
+local notation "cartier(" M ")" =>
+  NumberedSurfacePair.isEffectiveCartier_boundaryIdeal
+    (MarkedPair.toNumberedSurfacePair (MarkedSurface.toMarkedPair M))
 local notation "classOf(" h ")" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 local notation "orth[" H "," d "]" =>
   LinearMap.BilinForm.orthogonal H (Submodule.span ℤ (Set.range d))
@@ -98,13 +99,8 @@ private theorem HasNodalModel.coe_chargeKernelEquiv_apply_eq_totalBoundaryExpone
 private theorem HasNodalModel.genus_eq_zero_at_boundary_normalization
     {c : GeometricRealization.Point Centers[r]} {M : MarkedSurface k₀ n H XTor[r]}
     (h : Q.HasNodalModel c M) :
-    letI := M.prestable_boundaryImage
-    ∀ v : irreducibleComponents (D[M].subscheme.singularLocus k₀).blowup,
-      (D[M].subscheme.blowupComponent (K := k₀) v).toScheme.genus k₀ = 0 := by
-  let : IsIntegral M.surface := M.integral
-  let : M.surface.IsProjectiveOver k₀ := M.projective
-  let : SmoothOfRelativeDimension 2 (M.surface ↘ S) := M.smooth
-  let : PrestableFamily (D[M].subscheme ↘ S) := M.prestable_boundaryImage
+    ∀ v : irreducibleComponents (M.boundaryIdeal.subscheme.singularLocus k₀).blowup,
+      (M.boundaryIdeal.subscheme.blowupComponent (K := k₀) v).toScheme.genus k₀ = 0 := by
   exact h.hasToricPresentation.genus_blowupComponent_eq_zero (cartier(M))
 
 /-- The total boundary exponent is a charge relation whenever the total class is
@@ -125,9 +121,6 @@ private theorem mem_orthogonal_total_boundary
     (hnef : classOf(cartier(M)).IsNef k₀ (M.surface ↘ S))
     (hsq : Chow.classIntersectionNumber k₀ M.surface classOf(cartier(M)) classOf(cartier(M)) = 0) :
     total[d] ∈ orth[H,d] := by
-  let : IsIntegral M.surface := M.integral
-  let : M.surface.IsProjectiveOver k₀ := M.projective
-  let : SmoothOfRelativeDimension 2 (M.surface ↘ S) := M.smooth
   rw [← hd, ← M.picardMarking_mem_boundaryOrthogonal_iff (cartier(M)),
     M.picardMarking_sum_boundaryClass (cartier(M))]
   exact ((cartier(M)).effectiveCartierClass_mem_boundaryOrthogonal_iff_of_isNef hnef).mpr hsq

@@ -73,9 +73,8 @@ structure PresentationPicardLoopRealization (M : Point Centers[k,r] → MarkedSu
   pairIso : SignedPicardPairIso (M sourceCenter) (M targetCenter) g
   /-- The loop with the prescribed Picard action and fixed-center evaluation. -/
   loop :
-    letI : IsIntegral (M sourceCenter).surface := (M sourceCenter).integral
     PicardLoopRealization ρ g (M sourceCenter).evaluation
-      ((MarkedSurface.surfaceIso pairIso.iso).hom.toRationalMap.comp (M targetCenter).evaluation)
+      ((SurfacePair.surfaceIso pairIso.iso).hom.toRationalMap.comp (M targetCenter).evaluation)
   /-- The source center belongs to the loop's noncollision open. -/
   source_mem_centerOpen : sourceCenter.left (default : S[k]) ∈ loop.word.centerOpen k P
 

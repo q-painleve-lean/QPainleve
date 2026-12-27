@@ -32,7 +32,6 @@ variable {k₀ : Type} [Field k₀] [IsAlgClosed k₀]
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "Centers[" r "]" => Over.mk (structureMap k₀ (Fin r → ℤ))
 local notation "XTor[" r "]" => scheme k₀ (Fin r →₀ ℤ)
-local notation "D[" M "]" => Scheme.Hom.ker (Over.Hom.left (Arrow.hom (MarkedSurface.pair M)))
 local notation "classOf(" h ")" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 local notation "Cw[" w "," P "]" => Quiver.Path.centerPartialMap k₀ w P
 local notation "Cnil[" P "]" => Quiver.Path.centerPartialMap k₀ Quiver.Path.nil P
@@ -57,7 +56,7 @@ theorem exists_realize_signed_loop
     (models : ∀ c : CenterPoint (U := Centers[r]) (V := Centers[r]) Cnil[P],
       Q.HasNodalModel (dst(Cnil[P],c)) (M (dst(Cnil[P],c))))
     {c₀ : Point Centers[r]} (hmodel : Q.HasNodalModel c₀ (M c₀))
-    (hD : ∀ c, D[M c].IsEffectiveCartier)
+    (hD : ∀ c, (M c).boundaryIdeal.IsEffectiveCartier)
     (hnef : (classOf(hD c₀)).IsNef k₀ ((M c₀).surface ↘ S))
     (hsq : Chow.classIntersectionNumber k₀ (M c₀).surface classOf(hD c₀) classOf(hD c₀) = 0)
     (hprim : IsPrimitive (Additive.ofMul classOf(hD c₀)))

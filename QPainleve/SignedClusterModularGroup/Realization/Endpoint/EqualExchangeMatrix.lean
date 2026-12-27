@@ -37,7 +37,6 @@ local notation "S" => Spec (CommRingCat.of k₀)
 local notation "Xtor[" r "]" => Spec (CommRingCat.of (LaurentRing k₀ (Fin r)))
 local notation "Dtor[" coeff "," Φ "]" => Scheme.IdealSheafData.subscheme
   (Fan.boundaryIdealSheaf Φ coeff)
-local notation "D[" M "]" => Scheme.Hom.ker (Over.Hom.left (Arrow.hom (MarkedSurface.pair M)))
 local notation "Pic[" coeff "," Φ "," r "]" =>
   Additive (LineBundleClass (Fan.finiteFanScheme coeff Φ)) × (Fin r → ℤ)
 local notation "centers(" c ")" => (fun j ↦ c (ofAdd (Pi.single j 1)))
@@ -60,8 +59,6 @@ variable {N N' V V' : Type} [AddCommGroup N] [AddCommGroup N']
   {c : Multiplicative (Fin r → ℤ) →* k₀ˣ}
   (p : ContractedToricFiber b s hΦ T o J c M)
 
-local instance : SmoothOfRelativeDimension 2 (M.surface ↘ S) := M.smooth
-
 include p in
 /-- An equal exchange matrix identifies the ambient lattice of an ordered presentation
 of a primitive nef square-zero anticanonical cycle. The equivalence is unique,
@@ -70,9 +67,9 @@ theorem existsUnique_rayChargeEquiv_of_equal_exchange_matrix
     [Scheme.IsRationalOver (M.surface ↘ S)]
     (hcΦ : Φ.IsComplete)
     {l : ℕ} {Y : Scheme} {A : BlowupTower M.surface l Y}
-    (hA : IsNodalBoundaryTower D[M] (M.surface ↘ S) (𝟙 _) A)
+    (hA : IsNodalBoundaryTower M.boundaryIdeal (M.surface ↘ S) (𝟙 _) A)
     (u : Y ≅ (model[b,s,c]).1) (hu : u.inv ≫ A.toBase = p.projection)
-    (hD : D[M].IsEffectiveCartier) (hnefD : IsNef k₀ (M.surface ↘ S) classOf(hD))
+    (hD : M.boundaryIdeal.IsEffectiveCartier) (hnefD : IsNef k₀ (M.surface ↘ S) classOf(hD))
     (hsqD : Chow.classIntersectionNumber k₀ M.surface classOf(hD) classOf(hD) = 0)
     (hcan : classOf(hD) = (LineBundleClass.mk (Scheme.canonicalBundle k₀ M.surface 2))⁻¹)
     (hδ : IsPrimitive (Additive.ofMul classOf(hD)))
@@ -113,11 +110,11 @@ theorem exists_marked_endpoint_comparison_of_equal_exchange_matrix
       (s' (σ j), centers(d) (σ j)) ≠ (s' (σ l), centers(d) (σ l)))
     {l l' : ℕ} {Y Y' : Scheme}
     {A : BlowupTower M.surface l Y} {A' : BlowupTower M'.surface l' Y'}
-    (hA : IsNodalBoundaryTower D[M] (M.surface ↘ S) (𝟙 _) A)
-    (hA' : IsNodalBoundaryTower D[M'] (M'.surface ↘ S) (𝟙 _) A')
+    (hA : IsNodalBoundaryTower M.boundaryIdeal (M.surface ↘ S) (𝟙 _) A)
+    (hA' : IsNodalBoundaryTower M'.boundaryIdeal (M'.surface ↘ S) (𝟙 _) A')
     (u : Y ≅ (model[b,s,c]).1) (u' : Y' ≅ (model[b',s',d]).1)
     (hu : u.inv ≫ A.toBase = p.projection) (hu' : u'.inv ≫ A'.toBase = q.projection)
-    (hD : D[M].IsEffectiveCartier) (hE : D[M'].IsEffectiveCartier)
+    (hD : M.boundaryIdeal.IsEffectiveCartier) (hE : M'.boundaryIdeal.IsEffectiveCartier)
     (hnefD : IsNef k₀ (M.surface ↘ S) classOf(hD))
     (hnefE : IsNef k₀ (M'.surface ↘ S) classOf(hE))
     (hsqD : Chow.classIntersectionNumber k₀ M.surface classOf(hD) classOf(hD) = 0)

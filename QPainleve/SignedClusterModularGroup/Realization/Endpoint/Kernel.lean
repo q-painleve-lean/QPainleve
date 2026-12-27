@@ -44,7 +44,6 @@ variable {k₀ : Type} [Field k₀] [IsAlgClosed k₀]
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "Centers[" r "]" => Over.mk (structureMap k₀ (Fin r → ℤ))
 local notation "XTor[" r "]" => scheme k₀ (Fin r →₀ ℤ)
-local notation "D[" M "]" => Scheme.Hom.ker (Over.Hom.left (Arrow.hom (MarkedSurface.pair M)))
 local notation "classOf(" h ")" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 local notation "Cw[" w "," P "]" => Path.centerPartialMap k₀ w P
 local notation "Cnil[" P "]" => Path.centerPartialMap k₀ Path.nil P
@@ -114,7 +113,7 @@ variable {P : ChargeSeed E N} {M : Point (Over.mk (structureMap k₀ (Fin r → 
   (p : ∀ c ∈ U, ContractedToricFiber b Q.rays Q.regular Q.cycle Q.origin Q.inclusion
     (pointsEquiv k₀ _ ⟨c.left, c.w⟩) (M c))
   (hnodal : ∀ c hc, (p c hc).IsNodalContraction)
-  (hD : ∀ c, D[M c].IsEffectiveCartier)
+  (hD : ∀ c, (M c).boundaryIdeal.IsEffectiveCartier)
   (d : ZMod n → L) (hmark : ∀ c j, (M c).boundaryClass (hD c) j = d j)
 
 include hnodal hmark in
@@ -182,7 +181,7 @@ theorem existsUnique_faithful_signedPicardHom_of_presentation
     (models : ∀ c : Point Centers[r], c.left (default : S) ∈ U₀[P] →
       Q.HasNodalModel c (M c))
     {c₀ : Point Centers[r]} (href : Q.HasNodalModel c₀ (M c₀))
-    (hD : ∀ c, D[M c].IsEffectiveCartier)
+    (hD : ∀ c, (M c).boundaryIdeal.IsEffectiveCartier)
     (hnef : classOf(hD c₀).IsNef k₀ ((M c₀).surface ↘ S))
     (hsq : Chow.classIntersectionNumber k₀ (M c₀).surface classOf(hD c₀) classOf(hD c₀) = 0)
     (hprim : IsPrimitive (Additive.ofMul classOf(hD c₀)))

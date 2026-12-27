@@ -82,8 +82,6 @@ theorem card_ker_exchangeKernelAction_dvd_boundaryTorsion (k : Type*) [Field k] 
       Subgroup.card_map_of_injective specialization.symm.injective]
   obtain ⟨A⟩ := Q.nonempty_casimirActionComparison_of_nodal_model href hE hprim hnef hsq
   let : Scheme.IsRationalOver (M.surface ↘ S) := href.isRationalOver
-  let : M.surface.IsProjectiveOver k₀ := M.projective
-  let : SmoothOfRelativeDimension 2 (M.surface ↘ S) := M.smooth
   let : LinearMap.IsPerfPair B := M.isPerfPair_of_isRationalOver
   let : Module.Finite ℤ (Additive (LineBundleClass M.surface)) :=
     M.surface.finite_picard_of_isRationalOver k₀
@@ -126,8 +124,6 @@ omit [Uncountable k₀] [CharZero k₀] in
 private theorem card_boundaryTorsion_eq_one_of_squarefree (hn : Squarefree n) :
     Nat.card (AddCommGroup.torsion (L ⧸ Submodule.span ℤ (Set.range D))) = 1 := by
   let : Scheme.IsRationalOver (M.surface ↘ S) := href.isRationalOver
-  let : M.surface.IsProjectiveOver k₀ := M.projective
-  let : SmoothOfRelativeDimension 2 (M.surface ↘ S) := M.smooth
   have hp := M.isPerfPair_of_isRationalOver
   let : Module.IsTorsionFree ℤ L := hp.nondegenerate.1.isTorsionFree
   let : HasUniqueDiv L := HasUniqueDiv.of_isTorsionFree ℤ L

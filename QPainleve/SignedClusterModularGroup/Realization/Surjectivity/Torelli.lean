@@ -37,13 +37,12 @@ namespace QPainleve.SignedClusterModularGroup.CompleteToricPresentation
 variable {k₀ : Type} [Field k₀] [IsAlgClosed k₀] [Uncountable k₀] [NeZero (2 : k₀)]
 
 open GeometricRealization (Point)
-open MarkedSurface (boundaryIso surfaceIso)
+open SurfacePair (boundaryIso surfaceIso)
 open SignedBoundaryIsometryGroup
 
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "Centers[" r "]" => Over.mk (structureMap k₀ (Fin r → ℤ))
 local notation "XTor[" r "]" => scheme k₀ (Fin r →₀ ℤ)
-local notation "D[" M "]" => Scheme.Hom.ker (Over.Hom.left (Arrow.hom (MarkedSurface.pair M)))
 local notation "classOf(" h ")" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
@@ -59,7 +58,7 @@ forward boundary action on ordered branches, including for one and two component
 theorem exists_root_free_pair_iso_of_signed_boundary_isometry
     (Q : CompleteToricPresentation k₀ i b r L γ) {E : SkewExchangeMatrix (Fin r)}
     (P : ChargeSeed E N) (hcharge : P.charge.ker ≤ (Fan.rayChargeMap Q.rays).ker)
-    (hD : ∀ c, D[M c].IsEffectiveCartier)
+    (hD : ∀ c, (M c).boundaryIdeal.IsEffectiveCartier)
     {d : ZMod n → L} (hmark : ∀ c, (M c).boundaryClass (hD c) = d)
     {c : Point Centers[r]} (href : Q.HasNodalModel c (M c))
     (hprim : IsPrimitive (Additive.ofMul classOf(hD c)))
@@ -76,12 +75,13 @@ theorem exists_root_free_pair_iso_of_signed_boundary_isometry
       (classOf(hD c₀)).IsNef k₀ ((M c₀).surface ↘ S) ∧
       Chow.classIntersectionNumber k₀ (M c₀).surface classOf(hD c₀) classOf(hD c₀) = 0 ∧
       (∀ z : CodimensionOnePoint (M c₀).surface,
-        ¬Disjoint (closure {(z : (M c₀).surface)}) (D[M c₀].support : Set (M c₀).surface)) ∧
+        ¬Disjoint (closure {(z : (M c₀).surface)})
+          ((M c₀).boundaryIdeal.support : Set (M c₀).surface)) ∧
       (∀ z : CodimensionOnePoint (M c₁).surface,
-        ¬Disjoint (closure {(z : (M c₁).surface)}) (D[M c₁].support : Set (M c₁).surface)) ∧
+        ¬Disjoint (closure {(z : (M c₁).surface)})
+          ((M c₁).boundaryIdeal.support : Set (M c₁).surface)) ∧
       ∃ e : (M c₀).pair ≅ (M c₁).pair,
         (letI : PrestableFamily ((M c₀).boundary ↘ S) := (M c₀).prestable
-         letI : PrestableFamily ((M c₁).boundary ↘ S) := (M c₁).prestable
          (boundaryIso e).boundaryCycleAction (M c₀).cycle (M c₁).cycle =
            boundaryAction B d hd (op g)) ∧
         ∀ z, (M c₀).picardMarking ((toIsometry B d g).val z) =
@@ -92,7 +92,8 @@ theorem exists_root_free_pair_iso_of_signed_boundary_isometry
   obtain ⟨c₀, c₁, hm₀, hm₁, hword, hroot₀, hroot₁, hg₀, hg₁, hperiod⟩ :=
     Q.exists_root_free_fibers_with_compatible_periods P hcharge hD hmark g hmodels
   have hnum (c' : Point Centers[r]) :=
-    ((M c).primitive_nef_square_zero_iff_of_boundaryClass_eq (M c') (hD c) (hD c')
+    ((M c).primitive_nef_square_zero_iff_of_boundaryClass_eq
+      (M c').toMarkedPair (hD c) (hD c')
       (fun j ↦ congrFun ((hmark c).trans (hmark c').symm) j)).mp ⟨hprim, hnef, hsq⟩
   obtain ⟨hprim₀, hnef₀, hsq₀⟩ := hnum c₀
   obtain ⟨_, hnef₁, hsq₁⟩ := hnum c₁

@@ -36,7 +36,6 @@ open GeometricRealization
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "Centers[" r "]" => Over.mk (structureMap k₀ (Fin r → ℤ))
 local notation "XTor[" r "]" => scheme k₀ (Fin r →₀ ℤ)
-local notation "D[" M "]" => Scheme.Hom.ker (Over.Hom.left (Arrow.hom (MarkedSurface.pair M)))
 local notation "classOf(" h ")" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 local notation "χ[" c "]" => pointsEquiv k₀ _ (Subtype.mk (Over.Hom.left c) (Over.w c))
 
@@ -75,7 +74,7 @@ theorem exists_picardIsometryEquiv_of_nodal_model
     (hn : 3 ≤ n) :
     let d := M₀.boundaryClass M₀.isEffectiveCartier_boundaryIdeal
     ∃ (M : Point Centers[r] → MarkedSurface k₀ n B XTor[r])
-      (hD : ∀ z, D[M z].IsEffectiveCartier)
+      (hD : ∀ z, (M z).boundaryIdeal.IsEffectiveCartier)
       (hmark : ∀ z j, (M z).boundaryClass (hD z) j = d j)
       (Ψ : (SignedClusterModularGroup k₀ E)ᵐᵒᵖ ≃* (toIsometry B d).range),
       M c = M₀ ∧ (∀ z, Q.HasNodalModel z (M z)) ∧

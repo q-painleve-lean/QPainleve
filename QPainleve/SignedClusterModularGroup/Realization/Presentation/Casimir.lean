@@ -290,8 +290,6 @@ theorem nonempty_casimirReflection_of_nodal_model [NeZero n]
     Nonempty (Q.CasimirReflection E B (M.boundaryClass M.isEffectiveCartier_boundaryIdeal)) := by
   obtain ⟨A⟩ := Q.nonempty_casimirActionComparison_of_nodal_model href hE hprim hnef hsq
   let : Scheme.IsRationalOver (M.surface ↘ S) := href.isRationalOver
-  let : M.surface.IsProjectiveOver k₀ := M.projective
-  let : SmoothOfRelativeDimension 2 (M.surface ↘ S) := M.smooth
   let : Module.Free ℤ (Additive (LineBundleClass M.surface)) :=
     M.surface.free_picard_of_isRationalOver k₀
   let : Module.Free ℤ L := Module.Free.of_equiv M.picardMarking.symm

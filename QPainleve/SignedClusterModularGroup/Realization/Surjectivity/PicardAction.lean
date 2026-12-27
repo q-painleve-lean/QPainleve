@@ -36,13 +36,12 @@ namespace QPainleve.SignedClusterModularGroup.GeometricRealization
 
 variable {k₀ : Type} [Field k₀] [IsAlgClosed k₀] [Uncountable k₀] [NeZero (2 : k₀)]
 
-open MarkedSurface (boundaryIso surfaceIso)
+open SurfacePair (boundaryIso surfaceIso)
 open SignedBoundaryIsometryGroup (sign cycleOrientationSign_boundaryAction)
 
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "Centers[" r "]" => Over.mk (structureMap k₀ (Fin r → ℤ))
 local notation "XTor[" r "]" => scheme k₀ (Fin r →₀ ℤ)
-local notation "D[" M "]" => Scheme.Hom.ker (Over.Hom.left (Arrow.hom (MarkedSurface.pair M)))
 local notation "classOf(" h ")" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 local notation "χ[" c "]" => pointsEquiv k₀ _ (Subtype.mk (Over.Hom.left c) (Over.w c))
 local notation "eval[" E "," w "]" => op (signedClusterModularGroupMap k₀ E (End.of w))
@@ -53,7 +52,7 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {E : SkewExchangeMatrix (Fin r)} {Q : CompleteToricPresentation k₀ i b r L γ}
   {M : Point (Over.mk (QPainleve.CharacterTorus.structureMap k₀ (Fin r → ℤ))) →
     MarkedSurface k₀ n B (QPainleve.CharacterTorus.scheme k₀ (Fin r →₀ ℤ))}
-  {d : ZMod n → L} {hD : ∀ c, D[M c].IsEffectiveCartier}
+  {d : ZMod n → L} {hD : ∀ c, (M c).boundaryIdeal.IsEffectiveCartier}
   {hmark : ∀ c j, (M c).boundaryClass (hD c) j = d j}
 
 local instance instSurjectivityNonemptyCones : Nonempty Q.fan.cones := Q.complete.nonempty_cones
@@ -95,8 +94,6 @@ theorem nonempty_presentationPicardLoopRealization
     Q.exists_root_free_pair_iso_of_signed_boundary_isometry P hK hD
       (fun c' ↦ funext (hmark c')) href hprim hnef hsq models g
   have hsgn :
-      letI : PrestableFamily ((M c₀).boundary ↘ S) := (M c₀).prestable
-      letI : PrestableFamily ((M c₁).boundary ↘ S) := (M c₁).prestable
       DihedralGroup.cycleOrientationSign ((boundaryIso e).boundaryCycleAction
         (M c₀).cycle (M c₁).cycle) = sign B d g := by
     rw [hact, cycleOrientationSign_boundaryAction]

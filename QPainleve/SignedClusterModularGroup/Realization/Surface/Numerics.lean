@@ -27,40 +27,26 @@ public section
 open AlgebraicGeometry CategoryTheory
 open Scheme Scheme.IdealSheafData TauCeti TauCeti.AlgebraicGeometry
 
-namespace QPainleve.SignedClusterModularGroup.MarkedSurface
+namespace QPainleve.SignedClusterModularGroup.MarkedPair
 
 universe u
 
 variable {k : Type u} [Field k] [IsSepClosed k] {n : ℕ} [NeZero n]
-  {L : Type u} [AddCommGroup L] {B : LinearMap.BilinForm ℤ L} {X : Scheme.{u}}
-  (M : MarkedSurface k n B X) (hD : M.pair.hom.left.ker.IsEffectiveCartier)
+  {L : Type u} [AddCommGroup L] {B : LinearMap.BilinForm ℤ L}
+  (M : MarkedPair k n B) (hD : M.pair.hom.left.ker.IsEffectiveCartier)
 
 local notation "S" => Spec (CommRingCat.of k)
 local notation "δ" => (LineBundleClass.mk hD.toInvertibleSheaf)⁻¹
 local notation "d" => M.boundaryClass hD
 
-private theorem pairing_picardMarking (x y : L) :
-    B x y =
-      Chow.classIntersectionNumber k M.surface (M.picardMarking x).toMul
-        (M.picardMarking y).toMul := by
-  let : M.surface.IsProjectiveOver k := M.projective
-  let : SmoothOfRelativeDimension 2 (M.surface ↘ S) := M.smooth
-  exact (M.intersectionBilinForm_picardMarking x y).symm.trans
-    (Chow.intersectionBilinForm_apply k M.surface _ _)
-
 /-- The total class of a marked boundary is nef exactly when it pairs
 nonnegatively with every numbered component in the Picard marking. -/
 theorem isNef_iff_nonneg_boundaryClass :
     LineBundleClass.IsNef k (M.surface ↘ S) δ ↔ ∀ j, 0 ≤ B (∑ i, d i) (d j) := by
-  let : M.surface.IsProjectiveOver k := M.projective
-  let : IsIntegral M.surface := M.integral
-  let : SmoothOfRelativeDimension 2 (M.surface ↘ S) := M.smooth
-  let : IsNoetherian M.surface := isNoetherian_of_finiteType (M.surface ↘ S)
-  let := (M.surface ↘ S).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
   have hpair (j : ZMod n) : B (∑ i, d i) (d j) = Chow.classIntersectionNumber k M.surface δ
       (LineBundleClass.primeDivisorClass (M.boundaryPrime hD j)) := by
-    rw [M.pairing_picardMarking, M.picardMarking_sum_boundaryClass, M.picardMarking_boundaryClass,
-      toMul_ofMul, toMul_ofMul]
+    rw [← M.classIntersectionNumber_picardMarking, M.picardMarking_sum_boundaryClass,
+      M.picardMarking_boundaryClass, toMul_ofMul, toMul_ofMul]
   rw [hD.isNef_inv_mk_toInvertibleSheaf_iff
     (topologicalKrullDim_eq_of_smoothOfRelativeDimension (M.surface ↘ S) (n := 2))]
   simp only [← M.mem_range_boundaryPrime_iff hD, Set.forall_mem_range, hpair]
@@ -72,9 +58,9 @@ theorem primitive_nef_square_zero_iff :
       Chow.classIntersectionNumber k M.surface δ δ = 0) ↔
     IsPrimitive (∑ j, d j) ∧ (∀ j, 0 ≤ B (∑ i, d i) (d j)) ∧
       B (∑ j, d j) (∑ j, d j) = 0 := by
-  have hsq := M.pairing_picardMarking (∑ j, d j) (∑ j, d j)
+  have hsq := M.classIntersectionNumber_picardMarking (∑ j, d j) (∑ j, d j)
   rw [M.picardMarking_sum_boundaryClass, toMul_ofMul] at hsq
-  rw [M.isNef_iff_nonneg_boundaryClass hD, ← hsq, ← M.picardMarking_sum_boundaryClass hD,
+  rw [M.isNef_iff_nonneg_boundaryClass hD, hsq, ← M.picardMarking_sum_boundaryClass hD,
     M.picardMarking.isPrimitive_iff]
 
 /-- Given an isometry into an ambient bilinear space and a surjective
@@ -103,4 +89,4 @@ theorem primitive_nef_square_zero_iff_of_isometry
   rw [M.primitive_nef_square_zero_iff hD, hprim]
   simp only [hnef, hsq]
 
-end QPainleve.SignedClusterModularGroup.MarkedSurface
+end QPainleve.SignedClusterModularGroup.MarkedPair

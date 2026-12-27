@@ -37,7 +37,6 @@ variable {k₀ : Type} [Field k₀] [IsAlgClosed k₀]
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "Centers[" r "]" => Over.mk (structureMap k₀ (Fin r → ℤ))
 local notation "XTor[" r "]" => scheme k₀ (Fin r →₀ ℤ)
-local notation "D[" M "]" => Scheme.Hom.ker (Over.Hom.left (Arrow.hom (MarkedSurface.pair M)))
 
 variable {N₀ V₀ N₁ V₁ : Type} [AddCommGroup N₀] [AddCommGroup V₀] [Module ℝ V₀]
   [AddCommGroup N₁] [AddCommGroup V₁] [Module ℝ V₁] {i₀ : N₀ →+ V₀} {i₁ : N₁ →+ V₁}
@@ -55,24 +54,19 @@ theorem exists_connecting_word_of_pair_iso
     {c₀ c₁ : GeometricRealization.Point Centers[r]}
     {M₀ : MarkedSurface k₀ n H₀ XTor[r]} {M₁ : MarkedSurface k₀ n H₁ XTor[r]}
     (h₀ : Q₀.HasNodalModel c₀ M₀) (h₁ : Q₁.HasNodalModel c₁ M₁)
-    (e : M₀.pair ≅ M₁.pair) (hD₀ : D[M₀].IsEffectiveCartier) (hD₁ : D[M₁].IsEffectiveCartier) :
-    letI : IsIntegral M₀.surface := M₀.integral
+    (e : M₀.pair ≅ M₁.pair)
+    (hD₀ : M₀.boundaryIdeal.IsEffectiveCartier) (hD₁ : M₁.boundaryIdeal.IsEffectiveCartier) :
     ∃ w : Word (Fan.rayExchangeMatrix b₀ Q₀.rays) (Fan.rayExchangeMatrix b₁ Q₁.rays),
       ∃ h, M₀.evaluation.compOfDefined (w.xRationalMap k₀) h =
-        (MarkedSurface.surfaceIso e).hom.toRationalMap.comp M₁.evaluation := by
-  let : IsIntegral M₀.surface := M₀.integral
-  let : IsIntegral M₁.surface := M₁.integral
-  let : M₀.surface.IsProjectiveOver k₀ := M₀.projective
-  let : SmoothOfRelativeDimension 2 (M₀.surface ↘ S) := M₀.smooth
+        (SurfacePair.surfaceIso e).hom.toRationalMap.comp M₁.evaluation := by
   let : Smooth (M₀.surface ↘ S) := SmoothOfRelativeDimension.smooth 2 _
-  let : IsNoetherian M₀.surface := isNoetherian_of_finiteType (M₀.surface ↘ S)
   obtain ⟨R⟩ := Q₀.nonempty_commonOrderedModels_of_pair_iso Q₁ h₀ h₁ e hD₀ hD₁
   let : R.surface.Over S := R.over
   let : SmoothOfRelativeDimension 2 (R.surface ↘ S) := R.smooth
+  let : IsIntegral R.surface := R.integral
   let : R.surface.IsProjectiveOver k₀ :=
     R.tower.isProjectiveOver k₀ (h := ⟨(R.structureMap_eq.trans
       (congrArg (· ≫ M₀.surface ↘ S) R.projection_eq_toBase)).symm⟩)
-  let : IsIntegral R.surface := R.integral
   let : IsNoetherian R.surface := R.tower.isNoetherian
   let : IsModification R.projection := R.isModification_projection
   let : IsModification R.sourceProjection.hom := R.isModification_sourceProjection

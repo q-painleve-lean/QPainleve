@@ -35,7 +35,6 @@ namespace QPainleve.SignedClusterModularGroup.GeometricRealization
 variable {k₀ : Type} [Field k₀] [IsAlgClosed k₀]
 
 local notation "S" => Spec (CommRingCat.of k₀)
-local notation "D[" M "]" => Scheme.Hom.ker (Over.Hom.left (Arrow.hom (MarkedSurface.pair M)))
 local notation "Dtor[" Φ "]" => Scheme.IdealSheafData.subscheme
   (Fan.boundaryIdealSheaf Φ k₀)
 local notation "classOf(" h ")" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
@@ -66,8 +65,8 @@ local notation "dst(" c ")" => (c) ≫ domainTarget (X := Centers[m]) (Y := Cent
 private theorem exists_comp_fiber_rotations
     (R : GeometricRealization P₀ P₁ C F)
     (d₀ : L₀) (d : ZMod n → L₂) (hd : Function.Injective d)
-    (hcart₀ : ∀ c : PointC, D[P₀ (src(c))].IsEffectiveCartier)
-    (hcart₂ : ∀ c : PointC, D[P₂ (dst(c))].IsEffectiveCartier)
+    (hcart₀ : ∀ c : PointC, (P₀ (src(c))).boundaryIdeal.IsEffectiveCartier)
+    (hcart₂ : ∀ c : PointC, (P₂ (dst(c))).boundaryIdeal.IsEffectiveCartier)
     (hmark₀ : ∀ c : PointC, (P₀ (src(c))).boundaryClass (hcart₀ c) 0 = d₀)
     (hmark₂ : ∀ (c : PointC) j, (P₂ (dst(c))).boundaryClass (hcart₂ c) j = d j)
     (compare : L₁ → L₂ → Prop)
@@ -140,8 +139,8 @@ theorem exists_comp_marked_toric_endpoint_comparison
       (rightBoundary).IsOrientedCycleSubdivision U Q'.cycle)
     (hmodel₁ : ∀ c : PointC, Q.HasNodalModel (dst(c)) (P₁ (dst(c))))
     (hmodel₂ : ∀ c : PointC, Q'.HasNodalModel (dst(c)) (P₂ (dst(c))))
-    (hcart₀ : ∀ c : PointC, D[P₀ (src(c))].IsEffectiveCartier)
-    (hcart₂ : ∀ c : PointC, D[P₂ (dst(c))].IsEffectiveCartier)
+    (hcart₀ : ∀ c : PointC, (P₀ (src(c))).boundaryIdeal.IsEffectiveCartier)
+    (hcart₂ : ∀ c : PointC, (P₂ (dst(c))).boundaryIdeal.IsEffectiveCartier)
     (hnef₀ : ∀ c : PointC, IsNef k₀ ((P₀ (src(c))).surface ↘ S) classOf(hcart₀ c))
     (hnef₂ : ∀ c : PointC, IsNef k₀ ((P₂ (dst(c))).surface ↘ S) classOf(hcart₂ c))
     (hsq₀ : ∀ c : PointC, Chow.classIntersectionNumber k₀ (P₀ (src(c))).surface
@@ -169,7 +168,7 @@ theorem exists_comp_marked_toric_endpoint_comparison
   refine exists_comp_fiber_rotations R d₀ d hd hcart₀ hcart₂ hmark₀ hmark₂ _ fun c ↦ ?_
   obtain ⟨p, _, _, _, u, hp, hpu⟩ := (Q.hasNodalModel_iff _ _).mp (hmodel₁ c)
   obtain ⟨q, _, _, _, v, hq, hqv⟩ := (Q'.hasNodalModel_iff _ _).mp (hmodel₂ c)
-  obtain ⟨hcart₁, hnef₁, hsq₁⟩ := MarkedSurface.exists_nef_square_zero_boundary_of_pairIso
+  obtain ⟨hcart₁, hnef₁, hsq₁⟩ := NumberedSurfacePair.exists_nef_square_zero_boundary_of_pairIso
     (R.fiber c).iso (hcart₀ c) (hnef₀ c) (hsq₀ c)
   obtain ⟨comparison⟩ := p.nonempty_markedToricEndpointComparison q e hΔQ hΔQ' hΔ
     (Equiv.refl _) (Function.comp_id _) (fun j ↦ hcharge j) hdet

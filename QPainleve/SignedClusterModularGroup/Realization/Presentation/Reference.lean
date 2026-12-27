@@ -67,7 +67,8 @@ structure MarkedReferenceFiber {N V : Type} [AddCommGroup N] [AddCommGroup V] [M
   /-- The rational X evaluation on the original surface. -/
   evaluation : X ⤏ XTor[r]
   /-- The reference surface with this evaluation has the indicated nodal model. -/
-  hasNodalModel : presentation.HasNodalModel center (MarkedSurface.ofBoundary D A μ evaluation)
+  hasNodalModel : presentation.HasNodalModel center
+    (MarkedSurface.mk (MarkedPair.ofBoundary D A μ) evaluation)
 
 namespace MarkedReferenceFiber
 
@@ -85,7 +86,7 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 /-- The original numbered surface with its marked rational X evaluation. -/
 -- The underlying schemes must reduce to the original surface and boundary.
 abbrev markedSurface : MarkedSurface k₀ n B XTor[r] :=
-  MarkedSurface.ofBoundary D A μ R.evaluation
+  MarkedSurface.mk (MarkedPair.ofBoundary D A μ) R.evaluation
 
 /-- The coordinate units of the center in the oriented frame. -/
 abbrev parameters : Fin r → k₀ˣ :=
@@ -265,14 +266,14 @@ theorem exists_marked_reference_fiber_of_numbered_model
       (Fan.boundaryNormalizationComponentEquiv_rayEquivOfNodalCycleNumbering k₀ C j).symm
     positive := hpos }
   let f := Fan.contractedXEvaluation k₀ b s χ[c] hΦ π
-  let M := MarkedSurface.ofBoundary D A μ f
+  let M := MarkedSurface.mk (MarkedPair.ofBoundary D A μ) f
   let p : ContractedToricFiber b s hΦ C o ι χ[c] M := {
     projection := π
     modification := hπ
     projection_over := (Category.assoc _ _ _).trans hbase
     support_comap := by
       dsimp only [M]
-      rw [MarkedSurface.ofBoundary_ker]
+      rw [MarkedPair.ofBoundary_ker]
       exact hsupp
     boundaryMap := g
     boundary_comp := hg
@@ -281,14 +282,14 @@ theorem exists_marked_reference_fiber_of_numbered_model
     component_zero := ho
     marked_pullback := fun x ↦ by
       dsimp only [M]
-      rw [MarkedSurface.ofBoundary_picardMarking]
+      rw [MarkedPair.ofBoundary_picardMarking]
       simp [ι]
       rfl
-    evaluation_eq := MarkedSurface.ofBoundary_evaluation .. }
+    evaluation_eq := rfl }
   have hmodel : Q.HasNodalModel c M := (Q.hasNodalModel_iff c M).mpr
     ⟨p, W, k, T, e.symm, by
       dsimp only [M]
-      rwa [MarkedSurface.ofBoundary_ker], rfl⟩
+      rwa [SurfacePair.boundaryIdeal, MarkedPair.ofBoundary_ker], rfl⟩
   exact ⟨⟨Q, c, f, hmodel⟩, rfl, rfl, rfl⟩
 
 include hΦ in

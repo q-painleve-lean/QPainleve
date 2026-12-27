@@ -10,8 +10,8 @@ public import QPainleve.SignedClusterModularGroup.Realization.Surface
 /-!
 # Constructing marked surfaces from a numbered boundary
 
-The closed immersion of a numbered boundary, its surface's Picard marking, and
-a rational evaluation give a marked surface on the original schemes.
+The closed immersion and Picard marking give a marked pair on the original
+schemes, before any choice of rational evaluation.
 -/
 
 public noncomputable section
@@ -31,15 +31,16 @@ variable {X : Scheme.{u}} [X.Over (Spec (CommRingCat.of K))] [IsIntegral X] [X.I
   [SmoothOfRelativeDimension 2 (X ↘ Spec (CommRingCat.of K))] {n : ℕ} [NeZero n]
   {L : Type u} [AddCommGroup L] {B : LinearMap.BilinForm ℤ L}
 
-/-- Package a numbered closed boundary and a Picard marking with a rational evaluation. -/
+variable (D : X.IdealSheafData)
+  [PrestableFamily (D.subscheme ↘ Spec (.of K))]
+  (A : Scheme.NodalCycleNumbering (X := D.subscheme)
+    (Empty.elim : Empty → (D.subscheme ↘ Spec (.of K)).smoothLocus) n)
+  (μ : B.IsometryEquiv (Chow.intersectionBilinForm K X))
+
+/-- Package a numbered closed boundary and a Picard marking on the original surface. -/
 -- The underlying surface and boundary must reduce to their given schemes.
-@[expose, simps pair evaluation]
-def MarkedSurface.ofBoundary (D : X.IdealSheafData)
-    [PrestableFamily (D.subscheme ↘ S)]
-    (A : Scheme.NodalCycleNumbering (X := D.subscheme)
-      (Empty.elim : Empty → (D.subscheme ↘ S).smoothLocus) n)
-    (μ : B.IsometryEquiv (Chow.intersectionBilinForm K X))
-    {Y : Scheme.{u}} (f : X ⤏ Y) : MarkedSurface K n B Y where
+@[expose]
+def MarkedPair.ofBoundary : MarkedPair K n B where
   pair := Arrow.mk (Over.homMk (U := Over.mk (D.subscheme ↘ S)) (V := Over.mk (X ↘ S))
     D.subschemeι (D.over_eq_subschemeι_comp.symm))
   closedImmersion := inferInstanceAs (IsClosedImmersion D.subschemeι)
@@ -49,53 +50,32 @@ def MarkedSurface.ofBoundary (D : X.IdealSheafData)
   prestable := inferInstanceAs (PrestableFamily (D.subscheme ↘ S))
   cycle := A
   marking := μ
-  evaluation := f
 
 /-- The Picard marking of a packaged boundary is the supplied isometry. -/
 @[simp]
-theorem MarkedSurface.ofBoundary_picardMarking (D : X.IdealSheafData)
-    [PrestableFamily (D.subscheme ↘ S)]
-    (A : Scheme.NodalCycleNumbering (X := D.subscheme)
-      (Empty.elim : Empty → (D.subscheme ↘ S).smoothLocus) n)
-    (μ : B.IsometryEquiv (Chow.intersectionBilinForm K X))
-    {Y : Scheme.{u}} (f : X ⤏ Y) (x : L) :
-    (MarkedSurface.ofBoundary D A μ f).picardMarking x = μ x := by
-  rw [MarkedSurface.picardMarking_apply]
+theorem MarkedPair.ofBoundary_picardMarking (x : L) :
+    (MarkedPair.ofBoundary D A μ).picardMarking x = μ x := by
+  rw [MarkedPair.picardMarking_apply]
   rfl
 
 /-- The defining ideal of the packaged boundary is the original ideal. -/
 @[simp]
-theorem MarkedSurface.ofBoundary_ker (D : X.IdealSheafData)
-    [PrestableFamily (D.subscheme ↘ S)]
-    (A : Scheme.NodalCycleNumbering (X := D.subscheme)
-      (Empty.elim : Empty → (D.subscheme ↘ S).smoothLocus) n)
-    (μ : B.IsometryEquiv (Chow.intersectionBilinForm K X))
-    {Y : Scheme.{u}} (f : X ⤏ Y) :
-    (MarkedSurface.ofBoundary D A μ f).pair.hom.left.ker = D :=
+theorem MarkedPair.ofBoundary_ker :
+    (MarkedPair.ofBoundary D A μ).pair.hom.left.ker = D :=
   D.ker_subschemeι
 
 /-- The line bundle of the packaged boundary has the class of the original Cartier divisor. -/
-theorem MarkedSurface.ofBoundary_boundaryIdeal_class (D : X.IdealSheafData)
-    [PrestableFamily (D.subscheme ↘ S)]
-    (A : Scheme.NodalCycleNumbering (X := D.subscheme)
-      (Empty.elim : Empty → (D.subscheme ↘ S).smoothLocus) n)
-    (μ : B.IsometryEquiv (Chow.intersectionBilinForm K X))
-    {Y : Scheme.{u}} (f : X ⤏ Y)
-    (hD' : (MarkedSurface.ofBoundary D A μ f).pair.hom.left.ker.IsEffectiveCartier)
+theorem MarkedPair.ofBoundary_boundaryIdeal_class
+    (hD' : (MarkedPair.ofBoundary D A μ).pair.hom.left.ker.IsEffectiveCartier)
     (hD : D.IsEffectiveCartier) :
     (LineBundleClass.mk hD'.toInvertibleSheaf)⁻¹ = (LineBundleClass.mk hD.toInvertibleSheaf)⁻¹ :=
   congrArg Inv.inv (LineBundleClass.mk_toInvertibleSheaf_congr _ _
-    (MarkedSurface.ofBoundary_ker D A μ f))
+    (MarkedPair.ofBoundary_ker D A μ))
 
 /-- The packaged cycle retains the specified numbering on the closed boundary. -/
 @[simp]
-theorem MarkedSurface.ofBoundary_cycle (D : X.IdealSheafData)
-    [PrestableFamily (D.subscheme ↘ S)]
-    (A : Scheme.NodalCycleNumbering (X := D.subscheme)
-      (Empty.elim : Empty → (D.subscheme ↘ S).smoothLocus) n)
-    (μ : B.IsometryEquiv (Chow.intersectionBilinForm K X))
-    {Y : Scheme.{u}} (f : X ⤏ Y) :
-    (MarkedSurface.ofBoundary D A μ f).cycle = A :=
+theorem MarkedPair.ofBoundary_cycle :
+    (MarkedPair.ofBoundary D A μ).cycle = A :=
   (rfl)
 
 end QPainleve.SignedClusterModularGroup

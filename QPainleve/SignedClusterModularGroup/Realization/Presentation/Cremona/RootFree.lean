@@ -47,7 +47,8 @@ local notation "Centers[" r "]" => Over.mk (structureMap k₀ (Fin r → ℤ))
 local notation "XTor[" r "]" => scheme k₀ (Fin r →₀ ℤ)
 local notation "δ[" M "]" =>
   (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf
-    (MarkedSurface.isEffectiveCartier_boundaryIdeal M)))⁻¹
+    (NumberedSurfacePair.isEffectiveCartier_boundaryIdeal
+    (MarkedPair.toNumberedSurfacePair (MarkedSurface.toMarkedPair M)))))⁻¹
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {b : Module.Basis (Fin 2) ℤ N} {r n : ℕ} [NeZero n]
@@ -69,8 +70,6 @@ theorem NodalPicardGroupIdentification.exists_root_free_cremonaComparison
     (hsq : Chow.classIntersectionNumber k₀ (G.family c).surface δ[G.family c] δ[G.family c] = 0) :
     ∃ a : Point Centers[r],
       let M := G.family a
-      letI : SmoothOfRelativeDimension 2 (M.surface ↘ S) := M.smooth
-      letI : M.surface.IsProjectiveOver k₀ := M.projective
       (∀ ⦃F : SkewExchangeMatrix (Fin r)⦄ (w : Word E F),
         a.left (default : S) ∈ w.centerOpen k₀ (Fan.rayChargeSeed b Q.rays hE)) ∧
       (∀ p : CodimensionOnePoint M.surface,
@@ -91,19 +90,18 @@ theorem NodalPicardGroupIdentification.exists_root_free_cremonaComparison
     Q.exists_root_free_fibers_with_compatible_periods P hcharge hD hmark
       (1 : signedBoundaryIsometryGroup B d) (fun z _ ↦ G.hasNodalModel z)
   let M := G.family a
-  let : SmoothOfRelativeDimension 2 (M.surface ↘ S) := M.smooth
-  let : M.surface.IsProjectiveOver k₀ := M.projective
   let : IsRationalOver (M.surface ↘ S) := ha.isRationalOver
   obtain ⟨hprim', hnef', hsq'⟩ :=
-    ((G.family c).primitive_nef_square_zero_iff_of_boundaryClass_eq M (hD c) (hD a)
+    ((G.family c).primitive_nef_square_zero_iff_of_boundaryClass_eq
+      M.toMarkedPair (hD c) (hD a)
       (congrFun ((hmark c).trans (hmark a).symm))).mp
       ⟨hprim, hnef, hsq⟩
   let C := M.clusterCremonaComparison (congrArg Inv.inv (ha.canonicalClass (hD a)))
     hnef' hsq' (fun p hp ↦ (hroot p hp).elim) (hmark a)
     G.signedEquiv G.sign_ker_unop
   refine ⟨a, fun _ w ↦ (hopen w).1, hroot, hprim', hnef', hsq', C, fun x ↦ ⟨?_, ?_⟩⟩
-  · simp only [C, M, MarkedSurface.val_clusterCremonaComparison_projection_apply]
-  · simp only [C, MarkedSurface.clusterCremonaComparison_sign_apply]
+  · simp only [C, M, MarkedPair.val_clusterCremonaComparison_projection_apply]
+  · simp only [C, MarkedPair.clusterCremonaComparison_sign_apply]
 
 /-- One primitive nef square-zero nodal model yields a Cremona comparison on a
 root-free fiber of its marked toric family, while retaining the given reference
@@ -120,8 +118,6 @@ theorem exists_cluster_cremona_comparison_of_root_free_fiber
       G.family c = M₀ ∧
       ∃ a : Point Centers[r],
         let M := G.family a
-        letI : SmoothOfRelativeDimension 2 (M.surface ↘ S) := M.smooth
-        letI : M.surface.IsProjectiveOver k₀ := M.projective
         (∀ ⦃F : SkewExchangeMatrix (Fin r)⦄ (w : Word E F),
           a.left (default : S) ∈ w.centerOpen k₀ (Fan.rayChargeSeed b Q.rays hE)) ∧
         (∀ p : CodimensionOnePoint M.surface,

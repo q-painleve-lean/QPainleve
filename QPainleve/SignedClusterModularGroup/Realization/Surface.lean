@@ -18,9 +18,10 @@ import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 /-!
 # Marked surfaces with numbered nodal boundary
 
-A surface at a fixed center carries its actual closed boundary, a numbering of the
-normalized components and ordered branches, an integral intersection marking,
-and a rational evaluation into the independent X-coordinate scheme.
+The closed immersion, boundary numbering, Picard isometry and evaluation live in
+successive structures. Changing the target of an evaluation preserves the entire
+marked pair definitionally. In particular its Picard group and numbered branches
+can be used without a change of coordinates.
 -/
 
 public noncomputable section
@@ -31,14 +32,12 @@ universe u
 
 namespace QPainleve.SignedClusterModularGroup
 
-variable (k : Type u) [Field k] [IsSepClosed k] (n : ℕ) [NeZero n]
-  {L : Type u} [AddCommGroup L] (B : LinearMap.BilinForm ℤ L) (X : Scheme.{u})
+variable (k : Type u) [Field k]
 
 local notation "S" => Spec (CommRingCat.of k)
 
-/-- A fixed-center surface with its marked Picard group, numbered closed boundary
-and rational X evaluation. Families of such surfaces may be specified pointwise. -/
-structure MarkedSurface where
+/-- A smooth projective integral surface with a closed boundary over the ground field. -/
+structure SurfacePair where
   /-- The boundary immersion in schemes over the ground field. -/
   pair : Arrow (Over S)
   /-- The boundary is a closed subscheme. -/
@@ -49,152 +48,42 @@ structure MarkedSurface where
   [smooth : SmoothOfRelativeDimension 2 pair.right.hom]
   /-- The surface is projective. -/
   [projective : @Scheme.IsProjectiveOver k _ pair.right.left ⟨pair.right.hom⟩]
-  /-- The boundary is a prestable curve. -/
-  [prestable : PrestableFamily pair.left.hom]
-  /-- Numbered components, nodes, and branch orders of the unmarked boundary. -/
-  cycle :
-    letI : pair.left.left.Over S := ⟨pair.left.hom⟩
-    letI : PrestableFamily (pair.left.left ↘ S) := prestable
-    Scheme.NodalCycleNumbering (k := k) (X := pair.left.left)
-      (Empty.elim : Empty → (pair.left.left ↘ S).smoothLocus) n
-  /-- The marking identifies the fixed integral form with the surface intersection pairing. -/
-  marking :
-    letI : pair.right.left.Over S := ⟨pair.right.hom⟩
-    letI : SmoothOfRelativeDimension 2 (pair.right.left ↘ S) := smooth
-    B.IsometryEquiv (Chow.intersectionBilinForm k pair.right.left)
-  /-- The evaluation in independent X coordinates as a rational map of the surface. -/
-  evaluation : pair.right.left ⤏ X
 
-namespace MarkedSurface
+namespace SurfacePair
 
-variable {k n B X} (M : MarkedSurface k n B X)
+variable {k} (M : SurfacePair k)
 
-/-- The underlying surface of a fixed-center model. -/
+/-- The ambient surface of the pair. -/
 abbrev surface : Scheme := M.pair.right.left
 
-/-- The boundary curve of a fixed-center model. -/
+/-- The closed boundary of the pair. -/
 abbrev boundary : Scheme := M.pair.left.left
 
-instance : M.surface.Over S := ⟨M.pair.right.hom⟩
-instance : M.boundary.Over S := ⟨M.pair.left.hom⟩
-attribute [instance] integral
+/-- The ideal cutting out the closed boundary in the surface. -/
+abbrev boundaryIdeal : M.surface.IdealSheafData := M.pair.hom.left.ker
+
+attribute [instance] integral closedImmersion projective
+
+instance : SmoothOfRelativeDimension 2 (M.surface ↘ S) := M.smooth
+
 instance : M.surface.IsSeparated := by
-  let : M.surface.IsProjectiveOver k := M.projective
   rw [Scheme.isSeparated_iff, ← Limits.terminal.comp_from (M.surface ↘ S)]
   infer_instance
 
-instance : IsLocallyNoetherian M.surface := by
-  let : SmoothOfRelativeDimension 2 (M.surface ↘ S) := M.smooth
-  let : Smooth (M.surface ↘ S) := SmoothOfRelativeDimension.smooth 2 _
-  exact LocallyOfFiniteType.isLocallyNoetherian (M.surface ↘ S)
+instance : IsNoetherian M.surface := isNoetherian_of_finiteType (M.surface ↘ S)
 
-/-- The smooth surface underlying a marked pair is normal. -/
+instance (p : M.surface) : UniqueFactorizationMonoid (M.surface.presheaf.stalk p) :=
+  (M.surface ↘ S).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two p
+
+/-- The ambient surface is normal by smoothness over the field. -/
 instance : IsNormalScheme M.surface := by
-  let : SmoothOfRelativeDimension 2 (M.surface ↘ S) := M.smooth
   let : Smooth (M.surface ↘ S) := SmoothOfRelativeDimension.smooth 2 _
   let : IsRegular M.surface := IsRegular.of_smooth (M.surface ↘ S)
   exact IsRegular.isNormal
 
-/-- Equip the same marked pair with a new rational evaluation. -/
-@[expose, simps pair evaluation]
-def withEvaluation {Y : Scheme.{u}} (f : M.surface ⤏ Y) : MarkedSurface k n B Y where
-  pair := M.pair
-  closedImmersion := M.closedImmersion
-  integral := M.integral
-  smooth := M.smooth
-  projective := M.projective
-  prestable := M.prestable
-  cycle := M.cycle
-  marking := M.marking
-  evaluation := f
+variable {M} {N O : SurfacePair k}
 
-/-- Postcompose the evaluation of a marked surface by a regular morphism. -/
-@[expose, simps! pair evaluation]
-def compEvaluation {Y : Scheme.{u}} (g : X ⟶ Y) : MarkedSurface k n B Y :=
-  M.withEvaluation (M.evaluation.compHom g)
-
-/-- The underlying Picard marking, with tensor product written additively. -/
-def picardMarking : L ≃ₗ[ℤ] Additive (LineBundleClass M.surface) :=
-  M.marking.toLinearEquiv
-
-/-- The underlying Picard marking evaluates to the same class as the intersection marking. -/
-theorem picardMarking_apply (a : L) :
-    letI : SmoothOfRelativeDimension 2 (M.surface ↘ S) := M.smooth
-    M.picardMarking a = M.marking a :=
-  (rfl)
-
-/-- The Picard marking sends the fixed form to the intersection form on the surface. -/
-@[simp]
-theorem intersectionBilinForm_picardMarking (x y : L) :
-    letI : SmoothOfRelativeDimension 2 (M.surface ↘ S) := M.smooth
-    letI : M.surface.IsProjectiveOver k := M.projective
-    Chow.intersectionBilinForm k M.surface (M.picardMarking x) (M.picardMarking y) = B x y :=
-  M.marking.map_app y x
-
-include M in
-/-- The form of a marked surface is symmetric. -/
-theorem isSymm : B.IsSymm := by
-  let : SmoothOfRelativeDimension 2 (M.surface ↘ S) := M.smooth
-  let : M.surface.IsProjectiveOver k := M.projective
-  have hpair (x y : L) : B x y =
-      Chow.classIntersectionNumber k M.surface (M.picardMarking x).toMul
-        (M.picardMarking y).toMul :=
-    (M.intersectionBilinForm_picardMarking x y).symm.trans (Chow.intersectionBilinForm_apply ..)
-  exact ⟨fun x y ↦
-    (hpair x y).trans ((Chow.classIntersectionNumber_comm _ _).trans (hpair y x).symm)⟩
-
-/-- Replacing the evaluation preserves the Picard marking. -/
-@[simp]
-theorem withEvaluation_picardMarking {Y : Scheme.{u}} (f : M.surface ⤏ Y) (a : L) :
-    (M.withEvaluation f).picardMarking a = M.picardMarking a := (rfl)
-
-@[simp]
-theorem compEvaluation_picardMarking {Y : Scheme.{u}} (g : X ⟶ Y) (a : L) :
-    (M.compEvaluation g).picardMarking a = M.picardMarking a :=
-  M.withEvaluation_picardMarking (M.evaluation.compHom g) a
-
-/-- A perfect pairing on the marked lattice gives a perfect Picard intersection pairing. -/
-theorem isPerfPair_intersectionForm [B.IsPerfPair] :
-    letI : SmoothOfRelativeDimension 2 (M.surface ↘ S) := M.smooth
-    letI : M.surface.IsProjectiveOver k := M.projective
-    (Chow.intersectionBilinForm k M.surface).IsPerfPair := by
-  let : SmoothOfRelativeDimension 2 (M.surface ↘ S) := M.smooth
-  let : M.surface.IsProjectiveOver k := M.projective
-  refine LinearMap.IsPerfPair.congr B M.marking.toLinearEquiv.symm
-    M.marking.toLinearEquiv.symm _ (LinearMap.ext₂ fun x y ↦ ?_)
-  simpa only [LinearMap.compl₁₂_apply, LinearEquiv.symm_symm, LinearEquiv.coe_toLinearMap,
-    LinearMap.BilinForm.IsometryEquiv.coe_toLinearEquiv] using M.marking.map_app y x
-
-/-- The marked lattice of a rational surface over an algebraically closed field has a
-perfect pairing. -/
-theorem isPerfPair_of_isRationalOver [IsAlgClosed k] [Scheme.IsRationalOver (M.surface ↘ S)] :
-    B.IsPerfPair := by
-  let : M.surface.IsProjectiveOver k := M.projective
-  let : SmoothOfRelativeDimension 2 (M.surface ↘ S) := M.smooth
-  let := Chow.isPerfPair_intersectionBilinForm_of_isRationalOver k M.surface
-  refine LinearMap.IsPerfPair.congr (Chow.intersectionBilinForm k M.surface)
-    M.picardMarking M.picardMarking B
-    (LinearMap.ext₂ fun x y ↦ ?_)
-  change B (M.marking.symm x) (M.marking.symm y) = _
-  exact M.marking.symm.map_app y x
-
-/-- The closed subscheme defined by the boundary ideal is at worst nodal over the ground field. -/
-theorem boundaryIdeal_nodal :
-    AtWorstNodalOfRelativeDimensionOne
-      (M.pair.hom.left.ker.subschemeι ≫ (M.surface ↘ S)) := by
-  have : IsClosedImmersion M.pair.hom.left := M.closedImmersion
-  have : PrestableFamily M.pair.left.hom := M.prestable
-  have hi : M.pair.hom.left.toImage ≫ M.pair.hom.left.ker.subschemeι = M.pair.hom.left :=
-    M.pair.hom.left.toImage_imageι
-  have hOver : M.pair.hom.left ≫ (M.surface ↘ S) = M.pair.left.hom := Over.w M.pair.hom
-  rw [← MorphismProperty.cancel_left_of_respectsIso (P := @AtWorstNodalOfRelativeDimensionOne)
-    M.pair.hom.left.toImage, ← Category.assoc, hi, hOver]
-  exact PrestableFamily.atWorstNodalOfRelativeDimensionOne
-
-variable {M} {L' : Type u} [AddCommGroup L'] {B' : LinearMap.BilinForm ℤ L'} {X' : Scheme.{u}}
-  {N : MarkedSurface k n B' X'}
-
-/-- The surface isomorphism underlying an isomorphism of marked surface pairs. -/
+/-- The surface isomorphism underlying an isomorphism of surface pairs. -/
 @[expose]
 def surfaceIso (e : M.pair ≅ N.pair) : M.surface ≅ N.surface :=
   (Arrow.rightFunc ⋙ Over.forget S).mapIso e
@@ -206,8 +95,6 @@ theorem exists_pairIso_of_boundaryIdeal (g : M.surface ≅ N.surface)
     (hover : g.hom ≫ (N.surface ↘ S) = M.surface ↘ S)
     (hker : N.pair.hom.left.ker.comap g.hom = M.pair.hom.left.ker) :
     ∃ e : M.pair ≅ N.pair, (surfaceIso e).hom = g.hom := by
-  have : IsClosedImmersion M.pair.hom.left := M.closedImmersion
-  have : IsClosedImmersion N.pair.hom.left := N.closedImmersion
   obtain ⟨d, hd⟩ := N.pair.hom.left.ker.exists_iso_of_comap_eq_ker g M.pair.hom.left hker
   let d' := d ≪≫ (asIso N.pair.hom.left.toImage).symm
   have hi : N.pair.hom.left.toImage ≫ N.pair.hom.left.ker.subschemeι = N.pair.hom.left :=
@@ -221,20 +108,21 @@ theorem exists_pairIso_of_boundaryIdeal (g : M.surface ≅ N.surface)
   let e := Arrow.isoMk (Over.isoMk d' hdOver) (Over.isoMk g hover) (by ext1; exact hd')
   exact ⟨e, rfl⟩
 
-/-- The boundary isomorphism underlying an isomorphism of marked surface pairs. -/
+/-- The boundary isomorphism underlying an isomorphism of surface pairs. -/
+@[expose]
 def boundaryIso (e : M.pair ≅ N.pair) : M.boundary ≅ N.boundary :=
   (Arrow.leftFunc ⋙ Over.forget S).mapIso e
 
 instance (e : M.pair ≅ N.pair) : (surfaceIso e).hom.IsOver S :=
   ⟨Over.w e.hom.right⟩
 
-/-- An isomorphism of marked pairs intertwines the two boundary immersions. -/
+/-- An isomorphism of surface pairs intertwines the two boundary immersions. -/
 @[reassoc]
 theorem boundaryIso_hom_comp (e : M.pair ≅ N.pair) :
     (boundaryIso e).hom ≫ N.pair.hom.left = M.pair.hom.left ≫ (surfaceIso e).hom :=
   congrArg (fun f ↦ f.left) (Arrow.w e.hom)
 
-/-- A marked pair isomorphism pulls the ideal of the target boundary back to
+/-- A surface pair isomorphism pulls the ideal of the target boundary back to
 the ideal of the source boundary. -/
 @[simp]
 theorem comap_boundaryIdeal_surfaceIso (e : M.pair ≅ N.pair) :
@@ -255,36 +143,6 @@ theorem boundaryIso_refl : boundaryIso (M := M) (N := M) (Iso.refl M.pair) =
     Iso.refl M.boundary :=
   Functor.mapIso_refl _ _
 
-/-- Changing the evaluation preserves the action of the identity on the numbered branches. -/
-theorem boundaryCycleAction_withEvaluation_refl {Y : Scheme.{u}} (f : M.surface ⤏ Y) :
-    letI : PrestableFamily (M.boundary ↘ S) := M.prestable
-    letI : PrestableFamily ((M.withEvaluation f).boundary ↘ S) := (M.withEvaluation f).prestable
-    letI : (boundaryIso (M := M) (N := M.withEvaluation f) (Iso.refl M.pair)).hom.IsOver S :=
-      ⟨by erw [boundaryIso_refl (M := M), Iso.refl_hom]; exact Category.id_comp _⟩
-    (boundaryIso (M := M) (N := M.withEvaluation f) (Iso.refl M.pair)).boundaryCycleAction
-      M.cycle (M.withEvaluation f).cycle = 1 := by
-  let : PrestableFamily (M.boundary ↘ S) := M.prestable
-  let e : M.boundary ≅ M.boundary := boundaryIso (M := M) (N := M.withEvaluation f) (.refl M.pair)
-  have he : e = Iso.refl M.boundary := boundaryIso_refl (M := M)
-  let : e.hom.IsOver S := ⟨by
-    rw [he, Iso.refl_hom]
-    exact Category.id_comp _⟩
-  let : (Iso.refl M.boundary).hom.IsOver S := by
-    rw [Iso.refl_hom]
-    infer_instance
-  exact (e.boundaryCycleAction_congr M.cycle M.cycle _ he).trans
-    (Iso.boundaryCycleAction_refl (X := M.boundary) M.cycle)
-
-/-- Postcomposing the evaluation preserves the action of the identity on the numbered branches. -/
-theorem boundaryCycleAction_compEvaluation_refl {Y : Scheme.{u}} (g : X ⟶ Y) :
-    letI : PrestableFamily (M.boundary ↘ S) := M.prestable
-    letI : PrestableFamily ((M.compEvaluation g).boundary ↘ S) := (M.compEvaluation g).prestable
-    letI : (boundaryIso (M := M) (N := M.compEvaluation g) (Iso.refl M.pair)).hom.IsOver S :=
-      ⟨by erw [boundaryIso_refl (M := M), Iso.refl_hom]; exact Category.id_comp _⟩
-    (boundaryIso (M := M) (N := M.compEvaluation g) (Iso.refl M.pair)).boundaryCycleAction
-      M.cycle (M.compEvaluation g).cycle = 1 :=
-  M.boundaryCycleAction_withEvaluation_refl (M.evaluation.compHom g)
-
 @[simp]
 theorem surfaceIso_symm (e : M.pair ≅ N.pair) :
     surfaceIso (M := N) (N := M) e.symm = (surfaceIso e).symm :=
@@ -295,9 +153,6 @@ theorem boundaryIso_symm (e : M.pair ≅ N.pair) :
     boundaryIso (M := N) (N := M) e.symm = (boundaryIso e).symm :=
   Functor.mapIso_symm (Arrow.leftFunc ⋙ Over.forget S) e
 
-variable {L'' : Type u} [AddCommGroup L''] {B'' : LinearMap.BilinForm ℤ L''} {X'' : Scheme.{u}}
-  {O : MarkedSurface k n B'' X''}
-
 @[simp]
 theorem surfaceIso_trans (e : M.pair ≅ N.pair) (f : N.pair ≅ O.pair) :
     surfaceIso (M := M) (N := O) (e ≪≫ f) = surfaceIso e ≪≫ surfaceIso f :=
@@ -307,6 +162,139 @@ theorem surfaceIso_trans (e : M.pair ≅ N.pair) (f : N.pair ≅ O.pair) :
 theorem boundaryIso_trans (e : M.pair ≅ N.pair) (f : N.pair ≅ O.pair) :
     boundaryIso (M := M) (N := O) (e ≪≫ f) = boundaryIso e ≪≫ boundaryIso f :=
   Functor.mapIso_trans _ _ _
+
+end SurfacePair
+
+open SurfacePair
+
+variable [IsSepClosed k] (n : ℕ) [NeZero n]
+  {L : Type u} [AddCommGroup L] (B : LinearMap.BilinForm ℤ L) (X : Scheme.{u})
+
+/-- A surface pair whose nodal boundary has numbered components and branches. -/
+structure NumberedSurfacePair extends SurfacePair k where
+  /-- The boundary is a prestable curve. -/
+  [prestable : PrestableFamily (toSurfacePair.boundary ↘ S)]
+  /-- Numbered components, nodes, and branch orders of the unmarked boundary. -/
+  cycle : Scheme.NodalCycleNumbering (k := k) (X := toSurfacePair.boundary)
+    (Empty.elim : Empty → (toSurfacePair.boundary ↘ S).smoothLocus) n
+
+namespace NumberedSurfacePair
+
+variable {k n} (M : NumberedSurfacePair k n)
+
+attribute [instance] prestable
+
+/-- The closed subscheme defined by the boundary ideal is at worst nodal over the ground field. -/
+theorem boundaryIdeal_nodal :
+    AtWorstNodalOfRelativeDimensionOne
+      (M.pair.hom.left.ker.subschemeι ≫ (M.surface ↘ S)) := by
+  have : PrestableFamily M.pair.left.hom := M.prestable
+  have hi : M.pair.hom.left.toImage ≫ M.pair.hom.left.ker.subschemeι = M.pair.hom.left :=
+    M.pair.hom.left.toImage_imageι
+  have hOver : M.pair.hom.left ≫ (M.surface ↘ S) = M.pair.left.hom := Over.w M.pair.hom
+  rw [← MorphismProperty.cancel_left_of_respectsIso (P := @AtWorstNodalOfRelativeDimensionOne)
+    M.pair.hom.left.toImage, ← Category.assoc, hi, hOver]
+  exact PrestableFamily.atWorstNodalOfRelativeDimensionOne
+
+/-- The identity on a numbered pair preserves its numbered branches. -/
+theorem boundaryCycleAction_refl (M : NumberedSurfacePair k n) :
+    (boundaryIso (Iso.refl M.pair)).boundaryCycleAction M.cycle M.cycle = 1 := by
+  let : (Iso.refl M.boundary).hom.IsOver S := by
+    rw [Iso.refl_hom]
+    infer_instance
+  exact (Iso.boundaryCycleAction_congr _ M.cycle M.cycle _
+    boundaryIso_refl).trans (Iso.boundaryCycleAction_refl M.cycle)
+
+/-- The identity induces the reflection fixing zero when the numbering is reversed. -/
+theorem boundaryCycleAction_reverse_refl :
+    (boundaryIso (Iso.refl M.pair)).boundaryCycleAction M.cycle M.cycle.reverse =
+      DihedralGroup.sr 0 := by
+  have hf : (Iso.refl M.boundary).hom.IsOver (Spec (.of k)) := by
+    rw [Iso.refl_hom]
+    infer_instance
+  exact (Iso.boundaryCycleAction_congr _ M.cycle M.cycle.reverse _ boundaryIso_refl).trans
+    (Iso.boundaryCycleAction_refl_reverse (X := M.boundary) M.cycle)
+
+end NumberedSurfacePair
+
+/-- A numbered pair with a fixed isometry from the integral lattice to its Picard group. -/
+structure MarkedPair extends NumberedSurfacePair k n where
+  /-- The marking identifies the fixed integral form with the surface intersection pairing. -/
+  marking :
+    letI : SmoothOfRelativeDimension 2 (toNumberedSurfacePair.surface ↘ S) := smooth
+    B.IsometryEquiv (Chow.intersectionBilinForm k toNumberedSurfacePair.surface)
+
+namespace MarkedPair
+
+variable {k n B} (M : MarkedPair k n B)
+
+/-- The underlying Picard marking, with tensor product written additively. -/
+def picardMarking : L ≃ₗ[ℤ] Additive (LineBundleClass M.surface) :=
+  M.marking.toLinearEquiv
+
+/-- The underlying Picard marking evaluates to the same class as the intersection marking. -/
+theorem picardMarking_apply (a : L) :
+    M.picardMarking a = M.marking a :=
+  (rfl)
+
+/-- The Picard marking sends the fixed form to the intersection form on the surface. -/
+theorem intersectionBilinForm_picardMarking (x y : L) :
+    Chow.intersectionBilinForm k M.surface (M.picardMarking x) (M.picardMarking y) = B x y :=
+  M.marking.map_app y x
+
+/-- The intersection number of two marked classes is their lattice pairing. -/
+@[simp]
+theorem classIntersectionNumber_picardMarking (x y : L) :
+    Chow.classIntersectionNumber k M.surface (M.picardMarking x).toMul
+      (M.picardMarking y).toMul = B x y :=
+  (Chow.intersectionBilinForm_apply k M.surface _ _).symm.trans
+    (M.intersectionBilinForm_picardMarking x y)
+
+include M in
+/-- The form of a marked pair is symmetric. -/
+theorem isSymm : B.IsSymm :=
+  ⟨fun x y ↦ (M.classIntersectionNumber_picardMarking x y).symm.trans
+    ((Chow.classIntersectionNumber_comm _ _).trans (M.classIntersectionNumber_picardMarking y x))⟩
+
+/-- A perfect pairing on the marked lattice gives a perfect Picard intersection pairing. -/
+theorem isPerfPair_intersectionForm [B.IsPerfPair] :
+    (Chow.intersectionBilinForm k M.surface).IsPerfPair := by
+  refine LinearMap.IsPerfPair.congr B M.marking.toLinearEquiv.symm
+    M.marking.toLinearEquiv.symm _ (LinearMap.ext₂ fun x y ↦ ?_)
+  simpa only [LinearMap.compl₁₂_apply, LinearEquiv.symm_symm, LinearEquiv.coe_toLinearMap,
+    LinearMap.BilinForm.IsometryEquiv.coe_toLinearEquiv] using M.marking.map_app y x
+
+/-- The marked lattice of a rational surface over an algebraically closed field has a
+perfect pairing. -/
+theorem isPerfPair_of_isRationalOver [IsAlgClosed k] [Scheme.IsRationalOver (M.surface ↘ S)] :
+    B.IsPerfPair := by
+  let := Chow.isPerfPair_intersectionBilinForm_of_isRationalOver k M.surface
+  refine LinearMap.IsPerfPair.congr (Chow.intersectionBilinForm k M.surface)
+    M.picardMarking M.picardMarking B
+    (LinearMap.ext₂ fun x y ↦ ?_)
+  change B (M.marking.symm x) (M.marking.symm y) = _
+  exact M.marking.symm.map_app y x
+
+end MarkedPair
+
+/-- A marked pair equipped with a rational evaluation into the independent X coordinates. -/
+structure MarkedSurface extends MarkedPair k n B where
+  /-- The evaluation on the fixed surface. -/
+  evaluation : toMarkedPair.surface ⤏ X
+
+namespace MarkedSurface
+
+variable {k n B X} (M : MarkedSurface k n B X)
+
+/-- Equip the same marked pair with a new rational evaluation. -/
+@[expose, simps toMarkedPair evaluation]
+def withEvaluation {Y : Scheme.{u}} (f : M.surface ⤏ Y) : MarkedSurface k n B Y :=
+  ⟨M.toMarkedPair, f⟩
+
+/-- Postcompose the evaluation of a marked surface by a regular morphism. -/
+@[expose, simps! toMarkedPair evaluation]
+def compEvaluation {Y : Scheme.{u}} (g : X ⟶ Y) : MarkedSurface k n B Y :=
+  M.withEvaluation (M.evaluation.compHom g)
 
 end MarkedSurface
 
@@ -330,7 +318,6 @@ independent X coordinates inverted. The underlying pair is definitionally the
 same so its Picard classes and rational maps have the same source. -/
 @[expose]
 def invert : MarkedSurface k n B (QPainleve.CharacterTorus.scheme k (ι →₀ ℤ)) :=
-  letI : PrestableFamily (M.boundary ↘ Spec (.of k)) := M.prestable
   { M.compEvaluation invX with cycle := M.cycle.reverse }
 
 @[simp]
@@ -346,30 +333,7 @@ theorem invert_picardMarking (a : L) :
 
 @[simp]
 theorem invert_cycle :
-    let : PrestableFamily (M.boundary ↘ Spec (.of k)) := M.prestable
     M.invert.cycle = M.cycle.reverse := (rfl)
-
-/-- The identity pair isomorphism reverses the numbered boundary of the inverted frame. -/
-theorem boundaryCycleAction_invert_refl :
-    letI : PrestableFamily (M.boundary ↘ Spec (.of k)) := M.prestable
-    letI : PrestableFamily (M.invert.boundary ↘ Spec (.of k)) := M.invert.prestable
-    letI : (boundaryIso (M := M) (N := M.invert) (Iso.refl M.pair)).hom.IsOver
-        (Spec (.of k)) := ⟨by
-          erw [boundaryIso_refl (M := M), Iso.refl_hom]
-          exact Category.id_comp (M.boundary ↘ Spec (.of k))⟩
-    (boundaryIso (M := M) (N := M.invert) (Iso.refl M.pair)).boundaryCycleAction
-      M.cycle M.invert.cycle = DihedralGroup.sr 0 := by
-  let : PrestableFamily (M.boundary ↘ Spec (.of k)) := M.prestable
-  have he : (boundaryIso (M := M) (N := M.invert) (Iso.refl M.pair)).hom.IsOver
-      (Spec (.of k)) := ⟨by
-        erw [boundaryIso_refl (M := M), Iso.refl_hom]
-        exact Category.id_comp (M.boundary ↘ Spec (.of k))⟩
-  have hf : (Iso.refl M.boundary).hom.IsOver (Spec (.of k)) := by
-    rw [Iso.refl_hom]
-    infer_instance
-  exact (Iso.boundaryCycleAction_congr _ M.cycle M.cycle.reverse _
-    (boundaryIso_refl (M := M))).trans
-    (Iso.boundaryCycleAction_refl_reverse (X := M.boundary) M.cycle)
 
 end MarkedSurface
 

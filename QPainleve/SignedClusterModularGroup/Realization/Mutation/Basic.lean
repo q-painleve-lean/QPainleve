@@ -35,7 +35,7 @@ namespace QPainleve.SignedClusterModularGroup
 
 variable {k₀ : Type} [Field k₀] [IsAlgClosed k₀]
 
-open MarkedSurface (surfaceIso boundaryIso)
+open SurfacePair (surfaceIso boundaryIso)
 
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "Xtor[" coeff "," r "]" => Spec (CommRingCat.of (LaurentRing coeff (Fin r)))
@@ -115,18 +115,13 @@ include hr₀ hr₁ hAdjacent hPositive
 private theorem mutation_boundaryAction (e : (A).1 ≅ (B).1) (g : M.pair ≅ N'.pair)
     (he : (ιA) ≫ e.hom = (u).hom ≫ (ιB))
     (hg : p.projection ≫ (surfaceIso g).hom = e.hom ≫ q.projection) :
-    letI : PrestableFamily (M.boundary ↘ S) := M.prestable
-    letI : PrestableFamily (N'.boundary ↘ S) := N'.prestable
     ∃ j : ZMod m, (boundaryIso g).boundaryCycleAction M.cycle N'.cycle = DihedralGroup.r j ∧
       q.boundaryMap (T₁.componentGenericPoint (r₁.symm (shear (r₀ o₀)))) =
         N'.cycle.componentGenericPoint j := by
-  let : PrestableFamily (M.boundary ↘ S) := M.prestable
-  let : PrestableFamily (N'.boundary ↘ S) := N'.prestable
-  have : IsClosedImmersion N'.pair.hom.left := N'.closedImmersion
   have hsquare : CommSq (u).hom p.boundaryMap q.boundaryMap (boundaryIso g).hom := by
     constructor
     apply (cancel_mono N'.pair.hom.left).mp
-    simp only [Category.assoc, q.boundary_comp, MarkedSurface.boundaryIso_hom_comp,
+    simp only [Category.assoc, q.boundary_comp, SurfacePair.boundaryIso_hom_comp,
       reassoc_of% p.boundary_comp, ← Category.assoc (u).hom, ← he, Category.assoc, hg]
   have hsign := (ρ).cycleOrientationSign_of_mutationBoundaryIso_descends k₀ b hOpp c
     T₀ T₁ hr₀ hr₁ hAdjacent hPositive M.cycle N'.cycle (boundaryIso g)
@@ -184,18 +179,12 @@ theorem FiberRealization.exists_mutate
     (hsq' : Chow.classIntersectionNumber k₀ N'.surface classOf(hD') classOf(hD') = 0)
     (E : SkewExchangeMatrix (Fin (n + 1))) (hE : ∀ j, E.matrix j k = ε j k) :
     let F := ((Generator.mutate k).toStep E).toPath.xRationalMap k₀
-    letI : PrestableFamily (N'.boundary ↘ S) := N'.prestable
     ∃ (j : ZMod m) (R : FiberRealization M N' F I (DihedralGroup.r j)) (e : (A).1 ≅ (B).1),
       (ιA) ≫ e.hom = (u).hom ≫ (ιB) ∧
       p.projection ≫ (surfaceIso R.iso).hom = e.hom ≫ q.projection ∧
       q.boundaryMap (T₁.componentGenericPoint (r₁.symm (shear (r₀ o₀)))) =
         N'.cycle.componentGenericPoint j := by
-  let : M.surface.IsProjectiveOver k₀ := M.projective
-  let : N'.surface.IsProjectiveOver k₀ := N'.projective
-  let : SmoothOfRelativeDimension 2 (M.surface ↘ S) := M.smooth
-  let : SmoothOfRelativeDimension 2 (N'.surface ↘ S) := N'.smooth
   have : PrestableFamily M.pair.left.hom := M.prestable
-  have : IsClosedImmersion M.pair.hom.left := M.closedImmersion
   let : ConnectedSpace M.boundary :=
     GeometricallyConnected.connectedSpace_of_subsingleton (f := M.pair.left.hom)
   have hconn : _root_.IsConnected (M.pair.hom.left.ker.support : Set M.surface) := by
@@ -211,7 +200,7 @@ theorem FiberRealization.exists_mutate
       (by simpa only [← support_comap, ← comap_comp, hq₁, Iso.hom_inv_id_assoc] using
         congrArg (·.preimage e₁.hom.continuous) q.support_comap.symm)
       hD hD' M.boundaryIdeal_nodal N'.boundaryIdeal_nodal hconn hnef hnef' hsq hsq' E hE
-  obtain ⟨f, hf⟩ := M.exists_pairIso_of_boundaryIdeal N' g hover hker
+  obtain ⟨f, hf⟩ := M.exists_pairIso_of_boundaryIdeal N'.toSurfacePair g hover hker
   have hcomm : p.projection ≫ (surfaceIso f).hom = e.hom ≫ q.projection := by
     simpa only [hp₀, hq₁, hf] using hg
   obtain ⟨j, hAction, hj⟩ :=

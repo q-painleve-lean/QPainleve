@@ -30,7 +30,6 @@ variable {k₀ : Type} [Field k₀] [IsAlgClosed k₀]
 
 local notation "Centers[" r "]" => Over.mk (structureMap k₀ (Fin r → ℤ))
 local notation "XTor[" r "]" => scheme k₀ (Fin r →₀ ℤ)
-local notation "D[" M "]" => Scheme.Hom.ker (Over.Hom.left (Arrow.hom (MarkedSurface.pair M)))
 local notation "χ[" c "]" => pointsEquiv k₀ _ (Subtype.mk (Over.Hom.left c) (Over.w c))
 local notation "eval[" E "," w "]" => op (signedClusterModularGroupMap k₀ E (End.of w))
 
@@ -45,7 +44,7 @@ realizations, has the inversion sign of each representative, and has the unsigne
 group as its sign kernel on point maps. -/
 structure IsSignedPicardAction
     (M : Point Centers[r] → MarkedSurface k₀ n H XTor[r])
-    {d : ZMod n → L} (hD : ∀ c, D[M c].IsEffectiveCartier)
+    {d : ZMod n → L} (hD : ∀ c, (M c).boundaryIdeal.IsEffectiveCartier)
     (hmark : ∀ c j, (M c).boundaryClass (hD c) j = d j)
     (ρ : (SignedClusterModularGroup k₀ E)ᵐᵒᵖ →* signedBoundaryIsometryGroup H d) : Prop where
   /-- The sign of the Picard action is the inversion parity of the representing word. -/

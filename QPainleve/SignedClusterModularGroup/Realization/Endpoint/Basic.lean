@@ -38,7 +38,6 @@ local notation "S" => Spec (CommRingCat.of k₀)
 local notation "Xtor[" r "]" => Spec (CommRingCat.of (LaurentRing k₀ (Fin r)))
 local notation "Dtor[" coeff "," Φ "]" => Scheme.IdealSheafData.subscheme
   (Fan.boundaryIdealSheaf Φ coeff)
-local notation "D[" M "]" => Scheme.Hom.ker (Over.Hom.left (Arrow.hom (MarkedSurface.pair M)))
 local notation "Pic[" coeff "," Φ "," r "]" =>
   Additive (LineBundleClass (Fan.finiteFanScheme coeff Φ)) × (Fin r → ℤ)
 local notation "centers(" c ")" => (fun j ↦ c (ofAdd (Pi.single j 1)))
@@ -90,7 +89,7 @@ structure MarkedToricEndpointComparison (σ : Equiv.Perm (Fin r)) where
   /-- The fixed-center realization inducing the stated Picard pullback and rotation. -/
   fiber : FiberRealization M M' (renameX(σ.symm)).toRationalMap picard (DihedralGroup.r rotation)
   /-- The endpoint isomorphism intertwines the two maps from the subdivided boundary. -/
-  boundary_comp : (leftBoundary ≫ p.boundaryMap) ≫ (MarkedSurface.boundaryIso fiber.iso).hom =
+  boundary_comp : (leftBoundary ≫ p.boundaryMap) ≫ (SurfacePair.boundaryIso fiber.iso).hom =
     rightBoundary ≫ q.boundaryMap
   /-- Pullback matches the toric and ordered exceptional coordinates on the subdivision. -/
   picard_apply_eq_iff (x : L) (y : L') : picard y = x ↔
@@ -101,8 +100,6 @@ structure MarkedToricEndpointComparison (σ : Equiv.Perm (Fin r)) where
       (J' y).2 ∘ σ)
   /-- A point over the initial surviving component maps to its forward boundary label. -/
   componentGenericPoint_eq :
-    letI : PrestableFamily (M.boundary ↘ S) := M.prestable
-    letI : PrestableFamily (M'.boundary ↘ S) := M'.prestable
     ∀ x : Dtor[k₀,Δ], leftBoundary x = T.componentGenericPoint o →
       (rightBoundary ≫ q.boundaryMap) x = M'.cycle.componentGenericPoint rotation
 
@@ -135,18 +132,14 @@ private theorem exists_endpoint_rotation
     (hleft : (leftBoundary).IsOrientedCycleSubdivision U T)
     (hright : (rightBoundary).IsOrientedCycleSubdivision U T')
     (f : M.pair ≅ M'.pair)
-    (hcomm : (leftBoundary ≫ p.boundaryMap) ≫ (MarkedSurface.boundaryIso f).hom =
+    (hcomm : (leftBoundary ≫ p.boundaryMap) ≫ (SurfacePair.boundaryIso f).hom =
       rightBoundary ≫ q.boundaryMap) :
-    letI : PrestableFamily (M.boundary ↘ S) := M.prestable
-    letI : PrestableFamily (M'.boundary ↘ S) := M'.prestable
     ∃ j : ZMod n,
-      (MarkedSurface.boundaryIso f).boundaryCycleAction M.cycle M'.cycle = DihedralGroup.r j ∧
+      (SurfacePair.boundaryIso f).boundaryCycleAction M.cycle M'.cycle = DihedralGroup.r j ∧
       ∀ x : Dtor[k₀,Δ], leftBoundary x = T.componentGenericPoint o →
         (rightBoundary ≫ q.boundaryMap) x = M'.cycle.componentGenericPoint j := by
-  let : PrestableFamily (M.boundary ↘ S) := M.prestable
-  let : PrestableFamily (M'.boundary ↘ S) := M'.prestable
   let : Nonempty Δ.cones := hΔ₀
-  let E := MarkedSurface.boundaryIso f
+  let E := SurfacePair.boundaryIso f
   let j := cycleVertexPerm (E.boundaryCycleAction M.cycle M'.cycle) 0
   have hpoint (x : Dtor[k₀,Δ]) (hx : leftBoundary x = T.componentGenericPoint o) :
       (rightBoundary ≫ q.boundaryMap) x = M'.cycle.componentGenericPoint j := by
@@ -176,11 +169,11 @@ theorem nonempty_markedToricEndpointComparison
       (s' (σ j), centers(d) (σ j)) ≠ (s' (σ l), centers(d) (σ l)))
     {l l' : ℕ} {Y Y' : Scheme}
     {A : BlowupTower M.surface l Y} {A' : BlowupTower M'.surface l' Y'}
-    (hA : IsNodalBoundaryTower D[M] (M.surface ↘ S) (𝟙 _) A)
-    (hA' : IsNodalBoundaryTower D[M'] (M'.surface ↘ S) (𝟙 _) A')
+    (hA : IsNodalBoundaryTower M.boundaryIdeal (M.surface ↘ S) (𝟙 _) A)
+    (hA' : IsNodalBoundaryTower M'.boundaryIdeal (M'.surface ↘ S) (𝟙 _) A')
     (u : Y ≅ (model[b,s,c]).1) (u' : Y' ≅ (model[b',s',d]).1)
     (hu : u.inv ≫ A.toBase = p.projection) (hu' : u'.inv ≫ A'.toBase = q.projection)
-    (hD : D[M].IsEffectiveCartier) (hE : D[M'].IsEffectiveCartier)
+    (hD : M.boundaryIdeal.IsEffectiveCartier) (hE : M'.boundaryIdeal.IsEffectiveCartier)
     (hnefD : IsNef k₀ (M.surface ↘ S) classOf(hD))
     (hnefE : IsNef k₀ (M'.surface ↘ S) classOf(hE))
     (hsqD : Chow.classIntersectionNumber k₀ M.surface classOf(hD) classOf(hD) = 0)
@@ -190,15 +183,10 @@ theorem nonempty_markedToricEndpointComparison
     (hleft : (leftBoundary).IsOrientedCycleSubdivision U T)
     (hright : (rightBoundary).IsOrientedCycleSubdivision U T') :
     Nonempty (MarkedToricEndpointComparison p q e hΔΦ hΔΩ σ) := by
-  let : SmoothOfRelativeDimension 2 (M.surface ↘ S) := M.smooth
-  let : SmoothOfRelativeDimension 2 (M'.surface ↘ S) := M'.smooth
-  let : M.surface.IsProjectiveOver k₀ := M.projective
-  let : M'.surface.IsProjectiveOver k₀ := M'.projective
-  let : PrestableFamily (D[M].subscheme ↘ S) := M.prestable_boundaryImage
-  let : ConnectedSpace D[M].subscheme :=
-    GeometricallyConnected.connectedSpace_of_subsingleton (D[M].subscheme ↘ S)
-  have hconn : _root_.IsConnected (D[M].support : Set M.surface) := by
-    simpa only [range_subschemeι] using isConnected_range D[M].subschemeι.continuous
+  let : ConnectedSpace M.boundaryIdeal.subscheme :=
+    GeometricallyConnected.connectedSpace_of_subsingleton (M.boundaryIdeal.subscheme ↘ S)
+  have hconn : _root_.IsConnected (M.boundaryIdeal.support : Set M.surface) := by
+    simpa only [range_subschemeι] using isConnected_range M.boundaryIdeal.subschemeι.continuous
   have hp : u.hom ≫ p.projection = A.toBase := by rw [← hu, Iso.hom_inv_id_assoc]
   have hq : u'.hom ≫ q.projection = A'.toBase := by rw [← hu', Iso.hom_inv_id_assoc]
   obtain ⟨f, hf, hideal, hboundary, heval, hpic⟩ :=
@@ -211,21 +199,20 @@ theorem nonempty_markedToricEndpointComparison
       (by rw [← hq, comap_comp, Scheme.IdealSheafData.support_comap,
         Scheme.IdealSheafData.support_comap, q.support_comap])
       hD hE M.boundaryIdeal_nodal M'.boundaryIdeal_nodal hconn hnefD hnefE hsqD hsqE
-  obtain ⟨f', hf'⟩ := M.exists_pairIso_of_boundaryIdeal M' f hf hideal
-  have he : f = MarkedSurface.surfaceIso f' := Iso.ext hf'.symm
+  obtain ⟨f', hf'⟩ := M.exists_pairIso_of_boundaryIdeal M'.toSurfacePair f hf hideal
+  have he : f = SurfacePair.surfaceIso f' := Iso.ext hf'.symm
   subst f
-  have : IsClosedImmersion M'.pair.hom.left := M'.closedImmersion
-  have hcomm : (leftBoundary ≫ p.boundaryMap) ≫ (MarkedSurface.boundaryIso f').hom =
+  have hcomm : (leftBoundary ≫ p.boundaryMap) ≫ (SurfacePair.boundaryIso f').hom =
       rightBoundary ≫ q.boundaryMap := by
     rw [← cancel_mono M'.pair.hom.left]
-    simpa only [← hu, ← hu', Category.assoc, MarkedSurface.boundaryIso_hom_comp,
+    simpa only [← hu, ← hu', Category.assoc, SurfacePair.boundaryIso_hom_comp,
       reassoc_of% p.boundary_comp, q.boundary_comp] using hboundary
   obtain ⟨j, hrotation, hpoint⟩ := exists_endpoint_rotation p q e hΔΦ hΔΩ U hleft hright f' hcomm
   let I := M'.marking.trans
-    ((Chow.picardPullbackIsometry k₀ (MarkedSurface.surfaceIso f')).trans M.marking.symm)
+    ((Chow.picardPullbackIsometry k₀ (SurfacePair.surfaceIso f')).trans M.marking.symm)
   have hI (y : L') : M.picardMarking (I y) =
-      Additive.ofMul (pullback (MarkedSurface.surfaceIso f').hom (M'.picardMarking y).toMul) := by
-    simp only [MarkedSurface.picardMarking_apply, I, LinearMap.BilinForm.IsometryEquiv.trans_apply,
+      Additive.ofMul (pullback (SurfacePair.surfaceIso f').hom (M'.picardMarking y).toMul) := by
+    simp only [MarkedPair.picardMarking_apply, I, LinearMap.BilinForm.IsometryEquiv.trans_apply,
       LinearMap.BilinForm.IsometryEquiv.apply_symm_apply, Chow.picardPullbackIsometry_apply]
   refine ⟨{ picard := I
             rotation := j

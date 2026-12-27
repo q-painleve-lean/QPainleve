@@ -27,7 +27,7 @@ universe u
 
 namespace QPainleve.SignedClusterModularGroup.GeometricRealization
 
-open MarkedSurface (surfaceIso)
+open SurfacePair (surfaceIso)
 
 variable {k : Type u} [Field k] [IsSepClosed k]
   {A N : Type u} [AddCommGroup A] [AddCommGroup N] [IsAddFG A] [IsAddFG N]

@@ -57,7 +57,6 @@ include hq in
 the lift of its ray before subdivision. -/
 theorem numberedBoundaryRays_subdivision (j : ZMod n) :
     q.numberedBoundaryRays hM j = h.liftRay (p.numberedBoundaryRays hM j) := by
-  let : PrestableFamily (M.boundary ↘ S) := M.prestable
   let ρ := p.numberedBoundaryRays hM j
   obtain ⟨k, hk⟩ := T.component.surjective (Φ.boundaryNormalizationComponentEquiv k₀ ρ)
   obtain ⟨k', hk'⟩ :=

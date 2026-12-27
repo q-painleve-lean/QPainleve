@@ -48,7 +48,6 @@ local notation "Centers[" r "]" => Over.mk (structureMap k₀ (Fin r → ℤ))
 local notation "XTor[" r "]" => scheme k₀ (Fin r →₀ ℤ)
 local notation "χ[" c "]" => pointsEquiv k₀ _ (Subtype.mk (Over.Hom.left c) (Over.w c))
 local notation "param[" c "]" => (fun j ↦ χ[c] (ofAdd (Pi.single j 1)))
-local notation "D[" M "]" => Scheme.Hom.ker (Over.Hom.left (Arrow.hom (MarkedSurface.pair M)))
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V] {i : N →+ V}
   {b : Basis (Fin 2) ℤ N} {r : ℕ} {L γ : Type} [AddCommGroup L] {H : LinearMap.BilinForm ℤ L}
@@ -119,7 +118,7 @@ theorem exists_nodal_model_of_internalBlowup
     ∃ (M : MarkedSurface k₀ Q.length H XTor[r])
       (p : ContractedToricFiber b Q.rays Q.regular Q.cycle Q.origin Q.inclusion χ[c] M),
       Q.HasNodalModel c M ∧ IsIso p.projection ∧ p.IsNodalContraction ∧
-        ∃ hD : D[M].IsEffectiveCartier, ∀ j,
+        ∃ hD : M.boundaryIdeal.IsEffectiveCartier, ∀ j,
           p.numberedBoundaryRays hD j = Q.rayOrder (j + Q.origin) ∧
             M.boundaryClass hD j =
               e.symm (Q.fan.markedBoundaryMap k₀ Q.regular Q.rays
@@ -139,7 +138,7 @@ theorem exists_nodal_model_of_internalBlowup
   let marks : Empty → ((D).subscheme ↘ S).smoothLocus := Empty.elim
   let C := a.mapNodalCycleNumbering (Q.cycle.rotate Q.origin) (q := marks)
   let f := Fan.contractedXEvaluation k₀ b Q.rays χ[c] Q.regular (𝟙 Y)
-  let M := MarkedSurface.ofBoundary D C (Q.internalModelMarking c e) f
+  let M := MarkedSurface.mk (MarkedPair.ofBoundary D C (Q.internalModelMarking c e)) f
   let : (Iso.refl (Dtor).subscheme).hom.IsOver S := by
     rw [Iso.refl_hom]
     infer_instance
@@ -166,7 +165,7 @@ theorem exists_nodal_model_of_internalBlowup
       change 𝟙 Y ≫ modelStructure = _
       rw [Category.id_comp, Fan.finiteFanScheme_over]
     support_comap := by
-      have hker : D[M] = D := MarkedSurface.ofBoundary_ker ..
+      have hker : M.boundaryIdeal = D := MarkedPair.ofBoundary_ker ..
       -- Unfold the target surface for the identity pullback.
       exact congrArg IdealSheafData.support ((congrArg (fun J : (Y).IdealSheafData ↦
         J.comap (𝟙 Y)) hker).trans (comap_id D))
@@ -187,20 +186,20 @@ theorem exists_nodal_model_of_internalBlowup
     marked_pullback := fun x ↦ by
       -- Identify the packaged Picard marking before simplifying the identity pullback.
       have hmark : M.picardMarking x = Q.internalModelMarking c e x :=
-        MarkedSurface.ofBoundary_picardMarking ..
+        MarkedPair.ofBoundary_picardMarking ..
       exact (congrArg (fun u : Additive (LineBundleClass Y) ↦ (μ).symm
         (Additive.ofMul (LineBundleClass.pullback (𝟙 Y) u.toMul))) hmark).trans (by
           rw [LineBundleClass.pullback_id, ofMul_toMul, ← he]
           simp only [internalModelMarking_apply, LinearEquiv.symm_apply_apply,
             LinearEquiv.coe_toLinearMap, LinearMap.BilinForm.IsometryEquiv.coe_toLinearEquiv])
-    evaluation_eq := MarkedSurface.ofBoundary_evaluation .. }
+    evaluation_eq := rfl }
   have hN : Module.finrank ℤ N = 2 := (finrank_eq_card_basis b).trans (Fintype.card_fin 2)
   have hD : (D).IsEffectiveCartier :=
     Fan.isEffectiveCartier_internalBlowupBoundary k₀ b Q.rays Q.regular param[c]
       (Q.fan.isEffectiveCartier_boundaryIdealSheaf k₀ Q.regular)
-  have hker : D[M] = D := MarkedSurface.ofBoundary_ker ..
-  have hM : D[M].IsEffectiveCartier := hker.symm ▸ hD
-  have htower : IsNodalBoundaryTower D[M] (M.surface ↘ S) (𝟙 M.surface)
+  have hker : M.boundaryIdeal = D := MarkedPair.ofBoundary_ker ..
+  have hM : M.boundaryIdeal.IsEffectiveCartier := hker.symm ▸ hD
+  have htower : IsNodalBoundaryTower M.boundaryIdeal (M.surface ↘ S) (𝟙 M.surface)
       (BlowupTower.nil : BlowupTower M.surface 0 M.surface) := .nil
   have hprojection : p.projection = (Iso.refl Y).inv ≫
       (BlowupTower.nil : BlowupTower Y 0 Y).toBase := by
@@ -209,10 +208,6 @@ theorem exists_nodal_model_of_internalBlowup
   have hmodel : Q.HasNodalModel c M :=
     (Q.hasNodalModel_iff c M).mpr ⟨p, Y, 0, .nil, Iso.refl _, htower, hprojection⟩
   have hnodal : p.IsNodalContraction := by
-    let : IsIntegral M.surface := M.integral
-    let : M.surface.IsProjectiveOver k₀ := M.projective
-    let : SmoothOfRelativeDimension 2 (M.surface ↘ S) := M.smooth
-    let : PrestableFamily (D[M].subscheme ↘ S) := M.prestable_boundaryImage
     exact ⟨hM, hmodel.hasToricPresentation.genus_blowupComponent_eq_zero hM,
       0, Y, .nil, htower, Iso.refl _, hprojection.symm⟩
   refine ⟨M, p, hmodel, inferInstanceAs (IsIso (𝟙 Y)), hnodal, hM, fun j ↦ ⟨?_, ?_⟩⟩
@@ -231,7 +226,7 @@ theorem exists_nodal_model_of_internalBlowup
       -- Evaluate the image factorization on the corresponding generic point.
       change (D).subschemeι (C.componentGenericPoint j) = _
       rw [← hgen j, ← Scheme.Hom.comp_apply, hboundary]
-    rw [hprime, MarkedSurface.ofBoundary_picardMarking]
+    rw [hprime, MarkedPair.ofBoundary_picardMarking]
     rw [internalModelMarking_apply, LinearMap.BilinForm.IsometryEquiv.apply_symm_apply]
     let z := Fan.internalBlowupBoundaryPrimeEquiv k₀ Q.regular b Q.rays param[c]
       (Q.rayOrder (j + Q.origin))

@@ -35,15 +35,15 @@ open Scheme Scheme.IdealSheafData TopologicalSpace
 
 namespace QPainleve.SignedClusterModularGroup
 
-open MarkedSurface (surfaceIso boundaryIso boundaryImageIso_hom_comp imagePairIso
-  imagePairIso_hom_comp imagePairIso_boundaryAction)
+open SurfacePair (boundaryImageIso_hom_comp surfaceIso boundaryIso imagePairIso
+  imagePairIso_hom_comp)
+open NumberedSurfacePair (imagePairIso_boundaryAction)
 
 variable {k : Type} [Field k] [IsAlgClosed k]
 
 local notation "S" => Spec (CommRingCat.of k)
 local notation "Xtor[" r "]" => Spec (CommRingCat.of (LaurentRing k (Fin r)))
 
-local notation "D[" P "]" => Scheme.Hom.ker (Over.Hom.left (Arrow.hom (MarkedSurface.pair P)))
 section Toric
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
@@ -72,14 +72,12 @@ variable [PrestableFamily ((Φ.boundaryIdealSheaf k).subscheme ↘ Spec (.of k))
 
 namespace ContractedToricFiber
 
-private instance : PrestableFamily (D[P].subscheme ↘ S) := P.prestable_boundaryImage
+private instance : PrestableFamily (P.boundaryIdeal.subscheme ↘ S) := P.prestable_boundaryImage
 
 /-- The toric boundary projection remains an oriented subdivision after identifying the
 marked boundary with the closed subscheme cut out by its ideal. -/
 theorem isOrientedCycleSubdivision_comp_boundaryImage :
-    letI : PrestableFamily (D[P].subscheme ↘ S) := P.prestable_boundaryImage
     (p.boundaryMap ≫ P.boundaryImageIso.hom).IsOrientedCycleSubdivision T P.imageCycle := by
-  let : PrestableFamily (P.boundary ↘ S) := P.prestable
   exact p.orientedSubdivision.comp
     (P.boundaryImageIso.isOrientedCycleSubdivision_of_cycleOrientationSign_eq_one _ _
       (by rw [P.boundaryCycleAction_boundaryImageIso, map_one]))
@@ -91,10 +89,8 @@ variable (u : ZMod m ≃ Φ.Ray)
 
 include p hvertices in
 private theorem projection_prime_origin :
-    letI : PrestableFamily (P.boundary ↘ S) := P.prestable
     p.projection (prime[b,s,hΦ,c] (u origin)).val =
       P.pair.hom.left (P.cycle.componentGenericPoint 0) := by
-  let : PrestableFamily (P.boundary ↘ S) := P.prestable
   have hprime := Fan.internalBlowupBoundaryPrime_val k hΦ b s (center c) (u origin)
   rw [← hvertices origin, ← T.component_apply origin, ← T.componentGenericPoint_def] at hprime
   rw [hprime, ← Hom.comp_apply, ← p.boundary_comp, Hom.comp_apply, p.component_zero]
@@ -117,15 +113,8 @@ theorem comp_evaluation_eq_of_marked_actions
     (hPic : ∀ a, LineBundleClass.pullback (surfaceIso e).hom (Q.picardMarking a).toMul =
       (P.picardMarking a).toMul)
     (hact : letI : PrestableFamily (P.boundary ↘ S) := P.prestable
-            letI : PrestableFamily (Q.boundary ↘ S) := Q.prestable
             (boundaryIso e).boundaryCycleAction P.cycle Q.cycle = 1) :
     (surfaceIso e).hom.toRationalMap.comp Q.evaluation = P.evaluation := by
-  let : PrestableFamily (P.boundary ↘ S) := P.prestable
-  let : PrestableFamily (Q.boundary ↘ S) := Q.prestable
-  let : SmoothOfRelativeDimension 2 (P.surface ↘ S) := P.smooth
-  let : SmoothOfRelativeDimension 2 (Q.surface ↘ S) := Q.smooth
-  let : P.surface.IsProjectiveOver k := P.projective
-  let : Q.surface.IsProjectiveOver k := Q.projective
   let := P.isPerfPair_intersectionForm
   let := Q.isPerfPair_intersectionForm
   let vB := imagePairIso e
@@ -136,13 +125,13 @@ theorem comp_evaluation_eq_of_marked_actions
   obtain ⟨_, _, B, hB', eQ, heQ⟩ := hq.exists_tower
   let f := p.boundaryMap ≫ P.boundaryImageIso.hom
   let g := q.boundaryMap ≫ Q.boundaryImageIso.hom
-  have hf : f ≫ D[P].subschemeι = (Model[b,s,c]).2.boundaryι ≫ p.projection := by
+  have hf : f ≫ P.boundaryIdeal.subschemeι = (Model[b,s,c]).2.boundaryι ≫ p.projection := by
     simpa only [f, Category.assoc, boundaryImageIso_hom_comp] using p.boundary_comp
-  have hg : g ≫ D[Q].subschemeι = (Model[b,s,d]).2.boundaryι ≫ q.projection := by
+  have hg : g ≫ Q.boundaryIdeal.subschemeι = (Model[b,s,d]).2.boundaryι ≫ q.projection := by
     simpa only [g, Category.assoc, boundaryImageIso_hom_comp] using q.boundary_comp
-  let x : D[P].boundaryPrimes :=
+  let x : P.boundaryIdeal.boundaryPrimes :=
     ⟨P.boundaryPrime hp.cartier 0, P.boundaryPrime_mem_boundaryPrimes hp.cartier 0⟩
-  let y : D[Q].boundaryPrimes :=
+  let y : Q.boundaryIdeal.boundaryPrimes :=
     ⟨Q.boundaryPrime hq.cartier 0, Q.boundaryPrime_mem_boundaryPrimes hq.cartier 0⟩
   rw [p.evaluation_eq, q.evaluation_eq]
   simpa only [heP, heQ] using

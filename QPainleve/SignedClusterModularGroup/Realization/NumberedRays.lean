@@ -41,7 +41,6 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "XTor[" l "]" => Spec (CommRingCat.of (LaurentRing k₀ (Fin l)))
-local notation "D[" M "]" => Scheme.Hom.ker (Over.Hom.left (Arrow.hom (MarkedSurface.pair M)))
 local notation "center" c:arg => (fun j : Fin _ ↦ c (ofAdd (Pi.single j 1)))
 
 variable [PrestableFamily ((Φ.boundaryIdealSheaf k₀).subscheme ↘ Spec (.of k₀))]
@@ -62,9 +61,8 @@ variable {c d : Multiplicative (Fin r → ℤ) →* k₀ˣ} {P Q : MarkedSurface
 
 local notation "rayAt" => Φ.rayFinEquivOfNodalCycleNumbering k₀ T origin
 
-private theorem strictMono_boundaryRayOffset (hP : D[P].IsEffectiveCartier) :
+private theorem strictMono_boundaryRayOffset (hP : P.boundaryIdeal.IsEffectiveCartier) :
     StrictMono fun j : Fin n ↦ (rayAt).symm (p.numberedBoundaryRays hP (ZMod.finEquiv n j)) := by
-  let : PrestableFamily (P.boundary ↘ S) := P.prestable
   let e := Φ.rayEquivOfNodalCycleNumbering k₀ T
   have he (j : ZMod m) : (Φ.boundaryNormalizationComponentEquiv k₀).symm (T.component j) =
       e j :=
@@ -87,18 +85,20 @@ private theorem strictMono_boundaryRayOffset (hP : D[P].IsEffectiveCartier) :
 
 /-- The finite offsets of surviving toric rays in the contracted boundary numbering,
 starting at the ray of component zero. -/
-noncomputable def numberedBoundaryRayOffsets (hP : D[P].IsEffectiveCartier) : Fin n ↪o Fin m :=
+noncomputable def numberedBoundaryRayOffsets (hP : P.boundaryIdeal.IsEffectiveCartier) :
+    Fin n ↪o Fin m :=
   OrderEmbedding.ofStrictMono _ (p.strictMono_boundaryRayOffset hP)
 
 /-- The offset of a component is the inverse ray index applied to its surviving ray. -/
 @[simp]
-theorem numberedBoundaryRayOffsets_apply (hP : D[P].IsEffectiveCartier) (j : Fin n) :
+theorem numberedBoundaryRayOffsets_apply (hP : P.boundaryIdeal.IsEffectiveCartier) (j : Fin n) :
     p.numberedBoundaryRayOffsets hP j =
       (rayAt).symm (p.numberedBoundaryRays hP (ZMod.finEquiv n j)) :=
   (rfl)
 
 /-- Membership in the offset range is equivalent to survival of the corresponding ray. -/
-theorem mem_range_numberedBoundaryRayOffsets_iff (hP : D[P].IsEffectiveCartier) (k : Fin m) :
+theorem mem_range_numberedBoundaryRayOffsets_iff
+    (hP : P.boundaryIdeal.IsEffectiveCartier) (k : Fin m) :
     k ∈ Set.range (p.numberedBoundaryRayOffsets hP) ↔
       rayAt k ∈ Set.range (p.numberedBoundaryRays hP) := by
   simp only [Set.mem_range, numberedBoundaryRayOffsets_apply, Equiv.symm_apply_eq]
@@ -106,13 +106,13 @@ theorem mem_range_numberedBoundaryRayOffsets_iff (hP : D[P].IsEffectiveCartier) 
     (p := fun j ↦ p.numberedBoundaryRays hP j = rayAt k)).symm
 
 /-- The offsets of the surviving rays, with cardinality given by the contracted boundary. -/
-noncomputable def survivingBoundaryRayOffsets (hP : D[P].IsEffectiveCartier) :
+noncomputable def survivingBoundaryRayOffsets (hP : P.boundaryIdeal.IsEffectiveCartier) :
     Set.powersetCard (Fin m) n :=
   Set.powersetCard.ofFinEmbEquiv (p.numberedBoundaryRayOffsets hP)
 
 /-- An offset belongs to the survivor set exactly when its ray survives. -/
 @[simp]
-theorem mem_survivingBoundaryRayOffsets (hP : D[P].IsEffectiveCartier) (k : Fin m) :
+theorem mem_survivingBoundaryRayOffsets (hP : P.boundaryIdeal.IsEffectiveCartier) (k : Fin m) :
     k ∈ p.survivingBoundaryRayOffsets hP ↔
       rayAt k ∈ Set.range (p.numberedBoundaryRays hP) :=
   (Set.powersetCard.mem_ofFinEmbEquiv_iff_mem_range _ _).trans
@@ -120,14 +120,14 @@ theorem mem_survivingBoundaryRayOffsets (hP : D[P].IsEffectiveCartier) (k : Fin 
 
 /-- Sorting the survivor set recovers the offsets in the contracted boundary numbering. -/
 @[simp]
-theorem orderEmbOfFin_survivingBoundaryRayOffsets (hP : D[P].IsEffectiveCartier) :
+theorem orderEmbOfFin_survivingBoundaryRayOffsets (hP : P.boundaryIdeal.IsEffectiveCartier) :
     (p.survivingBoundaryRayOffsets hP).val.orderEmbOfFin
       (p.survivingBoundaryRayOffsets hP).prop = p.numberedBoundaryRayOffsets hP := by
   rw [← Set.powersetCard.ofFinEmbEquiv_symm_apply, survivingBoundaryRayOffsets,
     Equiv.symm_apply_apply]
 
 /-- A set of the required cardinality is the survivor set if every listed ray survives. -/
-theorem eq_survivingBoundaryRayOffsets_iff (hP : D[P].IsEffectiveCartier)
+theorem eq_survivingBoundaryRayOffsets_iff (hP : P.boundaryIdeal.IsEffectiveCartier)
     (survivors : Set.powersetCard (Fin m) n) :
     survivors = p.survivingBoundaryRayOffsets hP ↔
       ∀ k ∈ survivors, rayAt k ∈ Set.range (p.numberedBoundaryRays hP) := by
@@ -136,7 +136,8 @@ theorem eq_survivingBoundaryRayOffsets_iff (hP : D[P].IsEffectiveCartier)
 
 /-- The contracted boundary numbering enumerates the surviving offsets in increasing order
 from the ray of component zero. -/
-theorem numberedBoundaryRays_eq_orderEmbOfFin (hP : D[P].IsEffectiveCartier) (j : Fin n) :
+theorem numberedBoundaryRays_eq_orderEmbOfFin
+    (hP : P.boundaryIdeal.IsEffectiveCartier) (j : Fin n) :
     p.numberedBoundaryRays hP (ZMod.finEquiv n j) =
       rayAt ((p.survivingBoundaryRayOffsets hP).val.orderEmbOfFin
         (p.survivingBoundaryRayOffsets hP).prop j) := by
@@ -146,7 +147,7 @@ theorem numberedBoundaryRays_eq_orderEmbOfFin (hP : D[P].IsEffectiveCartier) (j 
 /-- The same set of surviving rays gives the same numbered rays for two contractions
 with the same oriented source cycle and initial component. -/
 theorem numberedBoundaryRays_eq_of_range_eq
-    (hP : D[P].IsEffectiveCartier) (hQ : D[Q].IsEffectiveCartier)
+    (hP : P.boundaryIdeal.IsEffectiveCartier) (hQ : Q.boundaryIdeal.IsEffectiveCartier)
     (hrange : Set.range (p.numberedBoundaryRays hP) = Set.range (q.numberedBoundaryRays hQ)) :
     p.numberedBoundaryRays hP = q.numberedBoundaryRays hQ := by
   have hr : Set.range (p.numberedBoundaryRayOffsets hP) =
@@ -168,10 +169,6 @@ theorem numberedBoundaryRays_eq_of_nodalContractions
     [SmoothOfRelativeDimension 2 ((Φ.finiteFanScheme k₀) ↘ S)]
     (hp : p.IsNodalContraction) (hq : q.IsNodalContraction) (hsep : (F).SeparatingRight) :
     p.numberedBoundaryRays hp.cartier = q.numberedBoundaryRays hq.cartier := by
-  let : SmoothOfRelativeDimension 2 (P.surface ↘ S) := P.smooth
-  let : SmoothOfRelativeDimension 2 (Q.surface ↘ S) := Q.smooth
-  let : P.surface.IsProjectiveOver k₀ := P.projective
-  let : Q.surface.IsProjectiveOver k₀ := Q.projective
   obtain ⟨_, _, A, hA, e, he⟩ := hp.exists_tower
   obtain ⟨_, _, U, hU, f, hf⟩ := hq.exists_tower
   let G (x : LineBundleClass Q.surface) :=
@@ -203,12 +200,6 @@ theorem boundaryClass_eq_of_range_numberedBoundaryRays_eq
       Set.range (q.numberedBoundaryRays hq.cartier)) :
     P.boundaryClass hp.cartier = Q.boundaryClass hq.cartier := by
   classical
-  let : SmoothOfRelativeDimension 2 (P.surface ↘ S) := P.smooth
-  let : SmoothOfRelativeDimension 2 (Q.surface ↘ S) := Q.smooth
-  let : P.surface.IsProjectiveOver k₀ := P.projective
-  let : Q.surface.IsProjectiveOver k₀ := Q.projective
-  let := (P.surface ↘ S).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
-  let := (Q.surface ↘ S).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
   obtain ⟨_, _, A, hA, e, he⟩ := hp.exists_tower
   obtain ⟨_, _, U, hU, f, hf⟩ := hq.exists_tower
   have hover := he.symm ▸ p.projection_over
@@ -248,7 +239,7 @@ theorem boundaryClass_eq_of_range_numberedBoundaryRays_eq
   all_goals
     apply congrArg LineBundleClass.primeDivisorClass
     apply Subtype.ext
-    simp only [MarkedSurface.numberedBoundaryPrimes_apply_val]
+    simp only [NumberedSurfacePair.numberedBoundaryPrimes_apply_val]
 
 end ContractedToricFiber
 

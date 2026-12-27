@@ -106,7 +106,6 @@ theorem HasNodalModel.chargeIndex_ne_zero (h : Q.HasNodalModel c M)
     (hsq : Chow.classIntersectionNumber k M.surface classOf(hD) classOf(hD) = 0)
     (hprim : IsPrimitive (Additive.ofMul classOf(hD))) :
     (Fan.rayChargeMap Q.rays).range.toAddSubgroup.index ≠ 0 := by
-  let : SmoothOfRelativeDimension 2 (M.surface ↘ S) := M.smooth
   obtain ⟨p, _, _, _, e, hW, hp⟩ := (Q.hasNodalModel_iff c M).mp h
   let : IsRationalOver (M.surface ↘ S) := Q.isRationalOver_fiber p
   have hcan := congrArg Inv.inv (h.canonicalClass hD)
@@ -141,9 +140,6 @@ theorem HasNodalModel.exists_isNodalContraction (h : Q.HasNodalModel c M)
     letI := Q.prestable
     letI := Q.neZero
     ∃ p : Fiber, p.IsNodalContraction := by
-  let : IsIntegral M.surface := M.integral
-  let : M.surface.IsProjectiveOver k := M.projective
-  let : SmoothOfRelativeDimension 2 (M.surface ↘ S) := M.smooth
   let : PrestableFamily ((Scheme.Hom.ker (Over.Hom.left (Arrow.hom M.pair))).subscheme ↘ S) :=
     M.prestable_boundaryImage
   obtain ⟨p, Y, l, T, e, hT, hp⟩ := (Q.hasNodalModel_iff c M).mp h

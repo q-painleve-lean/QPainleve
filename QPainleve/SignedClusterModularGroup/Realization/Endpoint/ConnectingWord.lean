@@ -33,7 +33,6 @@ variable {k₀ : Type} [Field k₀] [IsAlgClosed k₀]
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "Centers[" r "]" => Over.mk (structureMap k₀ (Fin r → ℤ))
 local notation "XTor[" r "]" => scheme k₀ (Fin r →₀ ℤ)
-local notation "D[" M "]" => Scheme.Hom.ker (Over.Hom.left (Arrow.hom (MarkedSurface.pair M)))
 local notation "classOf(" h ")" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 local notation "Cw[" w "," P "]" => Path.centerPartialMap k₀ w P
 local notation "Cnil[" P "]" => Path.centerPartialMap k₀ Path.nil P
@@ -70,7 +69,8 @@ theorem exists_realize_signed_word_to_presentation
     (models₁ : ∀ c : CenterPoint (U := Centers[r]) (V := Centers[r]) Cnil[P₁],
       Q₁.HasNodalModel (dst(Cnil[P₁],c)) (M₁ (dst(Cnil[P₁],c))))
     {a₀ a₁ : Point Centers[r]} (href₁ : Q₁.HasNodalModel a₁ (M₁ a₁))
-    (hD₀ : ∀ c, D[M₀ c].IsEffectiveCartier) (hD₁ : ∀ c, D[M₁ c].IsEffectiveCartier)
+    (hD₀ : ∀ c, (M₀ c).boundaryIdeal.IsEffectiveCartier)
+    (hD₁ : ∀ c, (M₁ c).boundaryIdeal.IsEffectiveCartier)
     (hnef₀ : (classOf(hD₀ a₀)).IsNef k₀ ((M₀ a₀).surface ↘ S))
     (hnef₁ : (classOf(hD₁ a₁)).IsNef k₀ ((M₁ a₁).surface ↘ S))
     (hsq₀ : Chow.classIntersectionNumber k₀ (M₀ a₀).surface classOf(hD₀ a₀) classOf(hD₀ a₀) = 0)
@@ -95,10 +95,12 @@ theorem exists_realize_signed_word_to_presentation
     rw [← funext (hmark₁ a₁)]
     exact (M₁ a₁).boundaryClass_injective_of_nef_square_zero (hD₁ a₁) hnef₁ hsq₁
   have hprop₀ (c : Point Centers[r]) :=
-    ((M₀ a₀).primitive_nef_square_zero_iff_of_boundaryClass_eq (M₀ c) (hD₀ a₀) (hD₀ c)
+    ((M₀ a₀).primitive_nef_square_zero_iff_of_boundaryClass_eq
+      (M₀ c).toMarkedPair (hD₀ a₀) (hD₀ c)
       (fun j ↦ (hmark₀ a₀ j).trans (hmark₀ c j).symm)).mp ⟨hprim₀, hnef₀, hsq₀⟩
   have hprop₁ (c : Point Centers[r]) :=
-    ((M₁ a₁).primitive_nef_square_zero_iff_of_boundaryClass_eq (M₁ c) (hD₁ a₁) (hD₁ c)
+    ((M₁ a₁).primitive_nef_square_zero_iff_of_boundaryClass_eq
+      (M₁ c).toMarkedPair (hD₁ a₁) (hD₁ c)
       (fun j ↦ (hmark₁ a₁ j).trans (hmark₁ c j).symm)).mp ⟨hprim₁, hnef₁, hsq₁⟩
   obtain ⟨_, R, -, hsign, -, hclass⟩ := exists_comp_marked_toric_endpoint_comparison
     Q Q₁ e hΔQ hΔΩ A hΔ hcharges hdet U hleft hright

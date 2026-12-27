@@ -38,7 +38,6 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "T" => Over.mk (structureMap k₀ (Fin r → ℤ))
-local notation "D[" M "]" => Scheme.Hom.ker (Over.Hom.left (Arrow.hom (MarkedSurface.pair M)))
 local notation "χ[" c "]" => pointsEquiv k₀ (Fin r → ℤ)
   (Subtype.mk (Over.Hom.left (c : Point T)) (Over.w c))
 local notation "src[" C "," x "]" => x ≫ PartialMap.domainSource (X := T) (Y := T) C
@@ -73,7 +72,7 @@ theorem tropicalBoundaryLabel_eq_some
     (hindex : (Fan.rayChargeMap s).range.toAddSubgroup.index ≠ 0)
     {c₀ : Point T} (p₀ : fiberAt[c₀]) (hnodal₀ : p₀.IsNodalContraction)
     (p : fiberAt[src[C,x]]) (q : fiberAt[dst[C,x]]) (hnodal : q.IsNodalContraction)
-    (h₀ : D[P (src[C,x])].IsEffectiveCartier) :
+    (h₀ : (P (src[C,x])).boundaryIdeal.IsEffectiveCartier) :
     let orders := p₀.numberedBoundaryOrders hnodal₀.cartier
     w.tropicalBoundaryLabel orders (orders 0) =
       some ((ZMod.finEquiv n).toEquiv.symm (R.boundaryPerm 0)) := by

@@ -25,7 +25,7 @@ universe u
 
 namespace QPainleve.SignedClusterModularGroup
 
-open MarkedSurface (boundaryIso surfaceIso)
+open SurfacePair (boundaryIso surfaceIso)
 open SignedBoundaryIsometryGroup (sign toIsometry)
 
 variable {k : Type u} [Field k] [IsSepClosed k] {n : ℕ} [NeZero n]
@@ -43,8 +43,6 @@ structure SignedPicardPairIso (M : MarkedSurface k n B X) (N : MarkedSurface k n
   iso : M.pair ≅ N.pair
   /-- The geometric branch sign equals the specified sign. -/
   sign_eq :
-    letI : PrestableFamily (M.boundary ↘ S) := M.prestable
-    letI : PrestableFamily (N.boundary ↘ S) := N.prestable
     cycleOrientationSign ((boundaryIso iso).boundaryCycleAction M.cycle N.cycle) = sign B d g
   /-- The pullback in the fixed markings is the specified isometry. -/
   picard_eq (a : L) :

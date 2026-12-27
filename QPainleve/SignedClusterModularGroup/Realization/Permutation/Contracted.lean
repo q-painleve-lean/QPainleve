@@ -152,9 +152,7 @@ theorem ContractedToricFiber.exists_reindex (hc : centers(d) = centers(c) ∘ σ
     marked_pullback := fun x ↦ by
       have h := marked_pullback_reindex p σ e (fun y ↦ by
         simpa only [Prod.mk.eta] using hm y.1 y.2) x
-      convert h using 1
-      rw [MarkedSurface.compEvaluation_picardMarking]
-      rfl
+      exact h
     evaluation_eq := evaluation_eq_reindex p σ hc e he
   }, e, rfl, rfl⟩
 
@@ -228,7 +226,6 @@ variable (F : Point (Over.mk (QPainleve.CharacterTorus.structureMap k₀ (Fin r 
 
 local notation "G" => fun y ↦ MarkedSurface.compEvaluation
   (F (y ≫ CategoryTheory.Iso.inv (Quiver.Path.centerIsoOver k₀ w))) (renameX(σ))
-local notation "Dₘ(" M ")" => Scheme.Hom.ker (Over.Hom.left (Arrow.hom (MarkedSurface.pair M)))
 
 variable {U : (scheme k₀ (Fin r → ℤ)).Opens}
 
@@ -249,7 +246,8 @@ theorem exists_permute_contracted (hcharge : P.charge = rayChargeMap s)
       ∃ p : ContractedToricFiber b s hΦ T o J χ(src'[hU,hle](x)) (F (src'[hU,hle](x))),
       ∃ (Y : Scheme) (l : ℕ) (Q : BlowupTower (F (src'[hU,hle](x))).surface l Y)
         (e : Y ≅ (model[s,χ(src'[hU,hle](x))]).1),
-        IsNodalBoundaryTower Dₘ(F (src'[hU,hle](x))) ((F (src'[hU,hle](x))).surface ↘ S) (𝟙 _) Q ∧
+        IsNodalBoundaryTower (F (src'[hU,hle](x))).boundaryIdeal
+          ((F (src'[hU,hle](x))).surface ↘ S) (𝟙 _) Q ∧
         p.projection = e.inv ≫ Q.toBase) :
     ∃ R : GeometricRealization (T₀ := Centers[r]) (T₁ := Centers[r]) F (G) (C'[hU,hle])
         ((w).xRationalMap k₀),
@@ -258,7 +256,7 @@ theorem exists_permute_contracted (hcharge : P.charge = rayChargeMap s)
         ∃ q : ContractedToricFiber b (s ∘ σ) hΦ T o J' χ(dst'[hU,hle](x)) ((G) (dst'[hU,hle](x))),
         ∃ (Y : Scheme) (l : ℕ) (Q : BlowupTower ((G) (dst'[hU,hle](x))).surface l Y)
           (e : Y ≅ (model[s ∘ σ,χ(dst'[hU,hle](x))]).1),
-          IsNodalBoundaryTower Dₘ((G) (dst'[hU,hle](x)))
+          IsNodalBoundaryTower ((G) (dst'[hU,hle](x))).boundaryIdeal
             (((G) (dst'[hU,hle](x))).surface ↘ S) (𝟙 _) Q ∧
           q.projection = e.inv ≫ Q.toBase := by
   let lift (x : CenterPoint (U := Centers[r]) (V := Centers[r]) (C'[hU,hle])) :

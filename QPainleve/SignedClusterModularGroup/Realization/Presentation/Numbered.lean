@@ -82,7 +82,7 @@ theorem nonempty_signedLoopSubstitutions_mulEquiv_of_isometry
   let M := R.markedSurface
   let hM := M.isEffectiveCartier_boundaryIdeal
   have hclass : M.boundaryClass hM = d :=
-    funext (MarkedSurface.boundaryClass_ofBoundary D A μ R.evaluation hD)
+    funext (MarkedPair.boundaryClass_ofBoundary D A μ hD)
   obtain ⟨hp, hn, hs⟩ := (M.primitive_nef_square_zero_iff_of_isometry hM e q hq a
     (fun j ↦ (ha j).trans (congrArg e (congrFun hclass j).symm))).mpr ⟨hprim, hnef, hsq⟩
   obtain ⟨P, _⟩ := R.presentation.exists_picardGroupEquivs_of_nodal_model

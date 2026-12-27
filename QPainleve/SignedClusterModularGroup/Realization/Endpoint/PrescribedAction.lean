@@ -31,14 +31,15 @@ namespace QPainleve.SignedClusterModularGroup.GeometricRealization
 
 variable {k₀ : Type} [Field k₀] [IsAlgClosed k₀]
 
-open MarkedSurface (surfaceIso boundaryIso)
+open SurfacePair (surfaceIso boundaryIso)
 
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "Centers[" r "]" => Over.mk (structureMap k₀ (Fin r → ℤ))
 local notation "XTor[" r "]" => scheme k₀ (Fin r →₀ ℤ)
 local notation "boundaryClassOf[" M "]" =>
   (LineBundleClass.mk
-    (IsEffectiveCartier.toInvertibleSheaf (MarkedSurface.isEffectiveCartier_boundaryIdeal M)))⁻¹
+    (IsEffectiveCartier.toInvertibleSheaf (NumberedSurfacePair.isEffectiveCartier_boundaryIdeal
+    (MarkedPair.toNumberedSurfacePair (MarkedSurface.toMarkedPair M)))))⁻¹
 local notation "Cw[" w "," P "]" => Path.centerPartialMap k₀ w P
 local notation "Cnil[" P "]" => Path.centerPartialMap k₀ Path.nil P
 local notation "src(" C "," c ")" =>
@@ -92,14 +93,13 @@ theorem exists_realize_signed_word_with_pair_iso_action
         Additive.ofMul
           (LineBundleClass.pullback (surfaceIso e).hom ((M₁ c₁).picardMarking a).toMul)) ∧
       (letI : PrestableFamily ((M₀ c₀).boundary ↘ S) := (M₀ c₀).prestable
-       letI : PrestableFamily ((M₁ c₁).boundary ↘ S) := (M₁ c₁).prestable
        let act := (boundaryIso e).boundaryCycleAction (M₀ c₀).cycle (M₁ c₁).cycle
        act = R.boundaryAction ∧ cycleOrientationSign act = (-1 : ℤˣ) ^ w.inversionCount) ∧
       ∀ c : CenterPoint (U := Centers[r]) (V := Centers[r]) Cw[w,P₀],
         Q₁.HasNodalModel (dst(Cw[w,P₀],c)) (M₁ (dst(Cw[w,P₀],c))) := by
-  obtain ⟨hD₁, hnef₁, hsq₁⟩ := MarkedSurface.exists_nef_square_zero_boundary_of_pairIso
+  obtain ⟨hD₁, hnef₁, hsq₁⟩ := NumberedSurfacePair.exists_nef_square_zero_boundary_of_pairIso
     e (M₀ c₀).isEffectiveCartier_boundaryIdeal hnef₀ hsq₀
-  have hpull := MarkedSurface.pullback_boundaryLineBundleClass e.symm
+  have hpull := NumberedSurfacePair.pullback_boundaryLineBundleClass e.symm
   have hprim₁ : IsPrimitive (Additive.ofMul boundaryClassOf[M₁ c₁]) := by
     let f : Additive (LineBundleClass (M₀ c₀).surface) ≃ₗ[ℤ]
         Additive (LineBundleClass (M₁ c₁).surface) :=
@@ -126,7 +126,6 @@ theorem exists_realize_signed_word_with_pair_iso_action
   obtain ⟨p⟩ := (hmodels c).nonempty_contractedToricFiber
   obtain ⟨q⟩ := hm₁.nonempty_contractedToricFiber
   subst c₀
-  let : IsIntegral (M₀ (src(Cw[w,P₀],c))).surface := (M₀ (src(Cw[w,P₀],c))).integral
   obtain ⟨hpic, hb⟩ := (R.fiber c).marked_actions_eq_of_compOfDefined
     p q e Q₁.complete (Q₁.inclusion_injective hm₁) hindex heval
   have hsign' := (congrArg cycleOrientationSign hb).trans (R.orientation_def.symm.trans hsign)

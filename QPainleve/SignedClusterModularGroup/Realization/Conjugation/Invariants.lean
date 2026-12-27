@@ -41,7 +41,9 @@ local notation "src(" C "," x ")" =>
   x ≫ Scheme.PartialMap.domainSource (X := Centers[_]) (Y := Centers[_]) C
 local notation "dst(" C "," x ")" =>
   x ≫ Scheme.PartialMap.domainTarget (X := Centers[_]) (Y := Centers[_]) C
-local notation "cartier(" M ")" => MarkedSurface.isEffectiveCartier_boundaryIdeal M
+local notation "cartier(" M ")" =>
+  NumberedSurfacePair.isEffectiveCartier_boundaryIdeal
+    (MarkedPair.toNumberedSurfacePair (MarkedSurface.toMarkedPair M))
 local notation "χ[" c "]" => pointsEquiv k₀ _ (Subtype.mk (Over.Hom.left c) (Over.w c))
 local notation "trop[" w "]" =>
   DFunLike.coe (F := Equiv.Perm (Fin _ → ℤ))

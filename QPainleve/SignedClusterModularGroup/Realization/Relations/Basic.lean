@@ -41,13 +41,12 @@ variable {l n : ℕ} [NeZero n] {L : Type} [AddCommGroup L]
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "Cent" => (Fin l → ℤ)
 local notation "T" => Over.mk (structureMap k₀ Cent)
-local notation "D[" M "]" => Scheme.Hom.ker (Over.Hom.left (Arrow.hom (MarkedSurface.pair M)))
 local notation "eval[" w "]" => op (signedClusterModularGroupMap k₀ E (End.of w))
 local notation "η[" w "]" => ((-1 : ℤˣ) ^ (Path.inversionCount w))
 
 variable {P : Point (Over.mk (structureMap k₀ (Fin l → ℤ))) →
     MarkedSurface k₀ n B (Spec (CommRingCat.of (LaurentRing k₀ (Fin l))))}
-  (D : ZMod n → L) (hD : ∀ c, D[P c].IsEffectiveCartier)
+  (D : ZMod n → L) (hD : ∀ c, (P c).boundaryIdeal.IsEffectiveCartier)
   (hmark : ∀ c j, (P c).boundaryClass (hD c) j = D j)
 
 local notation "M" => Submodule.span ℤ (Set.range D)

@@ -40,7 +40,9 @@ local notation "S" => Spec (CommRingCat.of k₀)
 local notation "Centers" => Over.mk (structureMap k₀ (Fin 11 → ℤ))
 local notation "XTor" => scheme k₀ (Fin 11 →₀ ℤ)
 local notation "χ[" c "]" => pointsEquiv k₀ _ (Subtype.mk (Over.Hom.left c) (Over.w c))
-local notation "cartier[" M "]" => MarkedSurface.isEffectiveCartier_boundaryIdeal M
+local notation "cartier[" M "]" =>
+  NumberedSurfacePair.isEffectiveCartier_boundaryIdeal
+    (MarkedPair.toNumberedSurfacePair (MarkedSurface.toMarkedPair M))
 local notation "classOf(" h ")" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
@@ -57,7 +59,8 @@ local instance (Q : CompleteToricPresentation k₀ i b 11 L γ) :
     PrestableFamily ((Q.fan.boundaryIdealSheaf k₀).subscheme ↘ S) :=
   Q.prestable
 
-local notation "classes[" M "]" => MarkedSurface.boundaryClass M cartier[M]
+local notation "classes[" M "]" =>
+  MarkedPair.boundaryClass (MarkedSurface.toMarkedPair M) cartier[M]
 
 /-- The signed Picard equivalence in a marked one-component model of the
 eleven-vertex seed, with its geometric loop formulas and central sign involution. -/
@@ -110,19 +113,12 @@ theorem nonempty_involutionPicardIdentification_of_nodal_contraction
     p₀ hnodal₀ hE hprim hnef hsq
   let G := A.identification
   let : IsRationalOver (M₀.surface ↘ S) := (Q.hasNodalModel_of_contraction hnodal₀).isRationalOver
-  let : M₀.surface.IsProjectiveOver k₀ := M₀.projective
-  let : SmoothOfRelativeDimension 2 (M₀.surface ↘ S) := M₀.smooth
   let : Module.Free ℤ (Additive (LineBundleClass M₀.surface)) :=
     M₀.surface.free_picard_of_isRationalOver k₀
   let : Module.Finite ℤ (Additive (LineBundleClass M₀.surface)) :=
     M₀.surface.finite_picard_of_isRationalOver k₀
   let : Module.Free ℤ L := Module.Free.of_equiv M₀.picardMarking.symm
   let : Module.Finite ℤ L := Module.Finite.of_surjective _ M₀.picardMarking.symm.surjective
-  have hpair (x y : L) : H x y = Chow.classIntersectionNumber k₀ M₀.surface
-      (M₀.picardMarking x).toMul (M₀.picardMarking y).toMul :=
-    (M₀.intersectionBilinForm_picardMarking x y).symm.trans (Chow.intersectionBilinForm_apply ..)
-  have hSymm : H.IsSymm :=
-    ⟨fun x y ↦ (hpair x y).trans ((Chow.classIntersectionNumber_comm _ _).trans (hpair y x).symm)⟩
   have hsign := (SignedBoundaryIsometryGroup.sign_apply H classes[M₀] _).trans
     (G.sign_signedEquiv_apply_word involutionWord)
   rw [inversionCount_involutionWord, pow_one] at hsign
@@ -135,7 +131,7 @@ theorem nonempty_involutionPicardIdentification_of_nodal_contraction
     apply e.injective
     simpa only [e, LinearEquiv.autCongr_apply_apply, LinearEquiv.symm_apply_apply, map_neg,
       involutionWord_exchangeKernelEquiv_apply] using DFunLike.congr_fun hact.symm (e x)
-  have hz := eq_centralSign_of_signedOrthogonalRestriction hSymm
+  have hz := eq_centralSign_of_signedOrthogonalRestriction M₀.isSymm
     M₀.isPerfPair_of_isRationalOver.nondegenerate (M₀.intersectionForm_boundaryClass _ hnef hsq)
     _ hsign hneg
   exact ⟨⟨G.family, A.family_center, G.hasNodalModel, G.boundaryClass_eq, G.signedEquiv, hz,

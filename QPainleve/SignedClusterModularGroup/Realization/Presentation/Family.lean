@@ -40,7 +40,6 @@ open GeometricRealization (Point)
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "Centers[" r "]" => Over.mk (structureMap k₀ (Fin r → ℤ))
 local notation "XTor[" r "]" => scheme k₀ (Fin r →₀ ℤ)
-local notation "D[" M "]" => Scheme.Hom.ker (Over.Hom.left (Arrow.hom (MarkedSurface.pair M)))
 local notation "χ[" c "]" => pointsEquiv k₀ _ (Subtype.mk (Over.Hom.left c) (Over.w c))
 local notation "centers[" c "]" => (fun j ↦ χ[c] (ofAdd (Pi.single j 1)))
 
@@ -58,15 +57,12 @@ local instance : PrestableFamily ((Q.fan.boundaryIdealSheaf k₀).subscheme ↘ 
 
 variable [NeZero (2 : k₀)] in
 private theorem exists_nodal_model_at_center
-    (h : Q.HasNodalModel c M) (hD : D[M].IsEffectiveCartier) (d : Point Centers[r]) :
-    ∃ (P : MarkedSurface k₀ n H XTor[r]), D[P].IsEffectiveCartier ∧ Q.HasNodalModel d P := by
-  let : IsIntegral M.surface := M.integral
-  let : M.surface.IsProjectiveOver k₀ := M.projective
-  let : SmoothOfRelativeDimension 2 (M.surface ↘ S) := M.smooth
+    (h : Q.HasNodalModel c M) (hD : M.boundaryIdeal.IsEffectiveCartier) (d : Point Centers[r]) :
+    ∃ (P : MarkedSurface k₀ n H XTor[r]),
+      P.boundaryIdeal.IsEffectiveCartier ∧ Q.HasNodalModel d P := by
   let : Scheme.IsRationalOver (M.surface ↘ S) := h.isRationalOver
-  let : PrestableFamily (D[M].subscheme ↘ S) := M.prestable_boundaryImage
   obtain ⟨p, _, _, T, a, hT, hp⟩ := (Q.hasNodalModel_iff c M).mp h
-  have hn : AtWorstNodalOfRelativeDimensionOne (D[M].subschemeι ≫ M.surface ↘ S) := by
+  have hn : AtWorstNodalOfRelativeDimensionOne (M.boundaryIdeal.subschemeι ≫ M.surface ↘ S) := by
     rw [← over_eq_subschemeι_comp]
     exact PrestableFamily.atWorstNodalOfRelativeDimensionOne
   have hover :
@@ -95,14 +91,14 @@ variable [NeZero (2 : k₀)] in
 keeping the given model at the reference center. The Cartier boundary components
 have constant classes in the common Picard lattice. -/
 theorem exists_marked_family_of_nodal_model
-    (h : Q.HasNodalModel c M) (hD : D[M].IsEffectiveCartier) :
+    (h : Q.HasNodalModel c M) (hD : M.boundaryIdeal.IsEffectiveCartier) :
     ∃ (P : Point Centers[r] → MarkedSurface k₀ n H XTor[r])
-      (hP : ∀ d, D[P d].IsEffectiveCartier),
+      (hP : ∀ d, (P d).boundaryIdeal.IsEffectiveCartier),
       P c = M ∧ ∀ d, Q.HasNodalModel d (P d) ∧ (P d).boundaryClass (hP d) = M.boundaryClass hD := by
   classical
   have hex (d : Point Centers[r]) :
       ∃ P : MarkedSurface k₀ n H XTor[r],
-        D[P].IsEffectiveCartier ∧ Q.HasNodalModel d P ∧ (d = c → P = M) := by
+        P.boundaryIdeal.IsEffectiveCartier ∧ Q.HasNodalModel d P ∧ (d = c → P = M) := by
     by_cases hd : d = c
     · subst d
       exact ⟨M, hD, h, fun _ ↦ rfl⟩

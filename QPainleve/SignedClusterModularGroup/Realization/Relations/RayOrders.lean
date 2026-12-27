@@ -49,7 +49,6 @@ theorem boundaryOrderTable_apply {ι : Type*} {m n : ℕ} (charge : ι → Fin 2
 namespace ContractedToricFiber
 
 local notation "S" => Spec (CommRingCat.of k₀)
-local notation "D[" M "]" => Scheme.Hom.ker (Over.Hom.left (Arrow.hom (MarkedSurface.pair M)))
 
 variable {N V L : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V] [AddCommGroup L]
   {i : N →+ V} {Φ : Fan i} [h₀ : Nonempty Φ.cones] {r m n : ℕ} [NeZero m] [NeZero n]
@@ -60,7 +59,7 @@ variable {N V L : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V] [AddCom
   {μ : L →ₗ[ℤ] Additive (LineBundleClass (Φ.finiteFanScheme k₀)) × (Fin r → ℤ)}
   {c : Multiplicative (Fin r → ℤ) →* k₀ˣ}
   {M : MarkedSurface k₀ n B (Spec (CommRingCat.of (LaurentRing k₀ (Fin r))))}
-  (p : ContractedToricFiber b s hΦ T origin μ c M) (hD : D[M].IsEffectiveCartier)
+  (p : ContractedToricFiber b s hΦ T origin μ c M) (hD : M.boundaryIdeal.IsEffectiveCartier)
 
 local notation "rayAt" => Φ.rayFinEquivOfNodalCycleNumbering k₀ T origin
 

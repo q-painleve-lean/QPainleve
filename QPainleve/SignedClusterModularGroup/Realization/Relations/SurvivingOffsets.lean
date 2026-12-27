@@ -54,7 +54,6 @@ theorem mem_survivingRayOffsets {m : ℕ} [NeZero m] {ι : Type*} [Fintype ι]
 namespace ContractedToricFiber
 
 local notation "S" => Spec (CommRingCat.of k₀)
-local notation "D[" M "]" => Scheme.Hom.ker (Over.Hom.left (Arrow.hom (MarkedSurface.pair M)))
 
 variable {N V L : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V] [AddCommGroup L]
   {i : N →+ V} {Φ : Fan i} [h₀ : Nonempty Φ.cones]
@@ -82,8 +81,6 @@ private theorem markedBoundaryMap_pairing_pos_iff_mem_range
     (0 < (F) (Fan.markedBoundaryMap k₀ hΦ s (Pi.single ρ 1))
         (μ (M.picardMarking.symm (Additive.ofMul H)))) ↔
       ρ ∈ Set.range (p.numberedBoundaryRays hp.cartier) := by
-  let : M.surface.IsProjectiveOver k₀ := M.projective
-  let : SmoothOfRelativeDimension 2 (M.surface ↘ S) := M.smooth
   obtain ⟨_, _, A, hA, e, he⟩ := hp.exists_tower
   have h := Fan.markedBoundaryMap_single_pairing_pullback_pos_iff k₀ hΦ b s (center) hA e.symm
     (by rw [Iso.symm_hom, reassoc_of% he]; exact p.projection_over)

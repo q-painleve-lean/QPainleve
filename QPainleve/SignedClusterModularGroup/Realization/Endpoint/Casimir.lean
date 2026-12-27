@@ -42,7 +42,6 @@ variable {k₀ : Type} [Field k₀] [IsAlgClosed k₀]
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "Centers[" r "]" => Over.mk (structureMap k₀ (Fin r → ℤ))
 local notation "XTor[" r "]" => scheme k₀ (Fin r →₀ ℤ)
-local notation "D[" M "]" => Scheme.Hom.ker (Over.Hom.left (Arrow.hom (MarkedSurface.pair M)))
 local notation "classOf(" h ")" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 local notation "Cw[" w "," P "]" => Path.centerPartialMap k₀ w P
 local notation "U₀[" P "]" => Path.centerOpen k₀ Path.nil P
@@ -69,15 +68,12 @@ local notation "TargetModels[" M "," C "]" =>
 
 private theorem sign_eq_one_of_mem_ker_signedOrthogonalRestriction
     (P : MarkedSurface k₀ n H XTor[r]) [IsRationalOver (P.surface ↘ S)]
-    (hD : D[P].IsEffectiveCartier) (hnef : (classOf(hD)).IsNef k₀ (P.surface ↘ S))
+    (hD : P.boundaryIdeal.IsEffectiveCartier) (hnef : (classOf(hD)).IsNef k₀ (P.surface ↘ S))
     (hsq : Chow.classIntersectionNumber k₀ P.surface classOf(hD) classOf(hD) = 0)
     (hprim : IsPrimitive (Additive.ofMul classOf(hD)))
     {d : ZMod n → L} (hd : P.boundaryClass hD = d)
     {g : signedBoundaryIsometryGroup H d} (hg : g ∈ (signedOrthogonalRestriction H d).ker) :
     sign H d g = 1 := by
-  let : IsIntegral P.surface := P.integral
-  let : P.surface.IsProjectiveOver k₀ := P.projective
-  let : SmoothOfRelativeDimension 2 (P.surface ↘ S) := P.smooth
   let : Module.Free ℤ (Additive (LineBundleClass P.surface)) :=
     P.surface.free_picard_of_isRationalOver k₀
   let : HasUniqueDiv (Additive (LineBundleClass P.surface)) := .of_isTorsionFree ℤ _
@@ -102,7 +98,7 @@ theorem existsUnique_exchangeKernelEquiv_of_presentation
     (P : ChargeSeed E N) (hform : P.form = b.detDualEquiv.toLinearMap)
     (hcharge : P.charge = Fan.rayChargeMap Q.rays)
     (M : Point Centers[r] → MarkedSurface k₀ n H XTor[r])
-    (hD : ∀ c, D[M c].IsEffectiveCartier)
+    (hD : ∀ c, (M c).boundaryIdeal.IsEffectiveCartier)
     {c₀ : Point Centers[r]} (href : Q.HasNodalModel c₀ (M c₀))
     (models : ∀ c : Point Centers[r], c.left (default : S) ∈ U₀[P] → Q.HasNodalModel c (M c))
     (hnef : (classOf(hD c₀)).IsNef k₀ ((M c₀).surface ↘ S))
@@ -175,10 +171,6 @@ theorem existsUnique_exchangeKernelEquiv_of_presentation
         (U := {c : Point Centers[r] | c.left (default : S) ∈ U₀[P]})
         (word.centerPoint_endpoints_mem_noncollision P hker)
         (fun c hc ↦ by
-          let : IsIntegral (M c).surface := (M c).integral
-          let : (M c).surface.IsProjectiveOver k₀ := (M c).projective
-          let : SmoothOfRelativeDimension 2 ((M c).surface ↘ S) := (M c).smooth
-          let : PrestableFamily (D[M c].subscheme ↘ S) := (M c).prestable_boundaryImage
           exact (models c hc).hasToricPresentation.genus_blowupComponent_eq_zero (hD c))
         (fun c hc ↦ ⟨((Q.hasNodalModel_iff c (M c)).mp (models c hc)).choose⟩)
       have hw : (End.of word : Loops[E]) = w := End.ext rfl

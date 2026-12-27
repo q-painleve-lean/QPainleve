@@ -59,12 +59,14 @@ local notation "classOf(" h ")" =>
   (LineBundleClass.mk (Scheme.IdealSheafData.IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 
 local notation "cartier(" M ")" =>
-  MarkedSurface.isEffectiveCartier_boundaryIdeal M
+  NumberedSurfacePair.isEffectiveCartier_boundaryIdeal
+    (MarkedPair.toNumberedSurfacePair (MarkedSurface.toMarkedPair M))
 local notation "fiber[" Q "," M "," c "]" =>
   ContractedToricFiber b (CompleteToricPresentation.rays Q) (CompleteToricPresentation.regular Q)
     (CompleteToricPresentation.cycle Q) (CompleteToricPresentation.origin Q)
     (CompleteToricPresentation.inclusion Q) (pointChar(c)) (M c)
-local notation "boundaryClasses[" M "," c₀ "]" => MarkedSurface.boundaryClass (M c₀) (cartier(M c₀))
+local notation "boundaryClasses[" M "," c₀ "]" =>
+  MarkedPair.boundaryClass (MarkedSurface.toMarkedPair (M c₀)) (cartier(M c₀))
 
 /-- In a marked toric presentation of a primitive nef square-zero anticanonical
 cycle, the boundary search succeeds for every signed loop. If it returns the
@@ -100,8 +102,6 @@ theorem exists_realize_signed_loop_with_boundary_label
             d (η • (l - (ZMod.finEquiv n).toEquiv j)) := by
   dsimp only
   have hreference := Q.hasNodalModel_of_contraction hnodal₀
-  let : (M c₀).surface.IsProjectiveOver k₀ := (M c₀).projective
-  let : SmoothOfRelativeDimension 2 ((M c₀).surface ↘ S) := (M c₀).smooth
   have hindex := hreference.chargeIndex_ne_zero (cartier(M c₀)) hnef hsq hprim
   have hE := P.matrix_eq.symm.trans (congrArg₂ chargeExchangeMatrix hform hcharge)
   have hker : E.matrix.mulVecLin.ker = P.charge.ker := by

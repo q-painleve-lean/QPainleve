@@ -36,7 +36,6 @@ variable {k₀ : Type} [Field k₀] [IsAlgClosed k₀]
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "Centers[" r "]" => Over.mk (structureMap k₀ (Fin r → ℤ))
 local notation "XTor[" r "]" => scheme k₀ (Fin r →₀ ℤ)
-local notation "D[" M "]" => Scheme.Hom.ker (Over.Hom.left (Arrow.hom (MarkedSurface.pair M)))
 local notation "classOf(" h ")" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 local notation "Cw[" w "," P "]" => Path.centerPartialMap k₀ w P
 local notation "Cnil[" P "]" => Path.centerPartialMap k₀ Path.nil P
@@ -57,7 +56,8 @@ variable {r n : ℕ} [NeZero n] {E₀ E₁ : SkewExchangeMatrix (Fin r)}
   {M₁ : Point (Over.mk (QPainleve.CharacterTorus.structureMap k₀ (Fin r → ℤ))) →
     MarkedSurface k₀ n H₁ (QPainleve.CharacterTorus.scheme k₀ (Fin r →₀ ℤ))}
   {d₀ : ZMod n → L₀} {d₁ : ZMod n → L₁}
-  {hD₀ : ∀ c, D[M₀ c].IsEffectiveCartier} {hD₁ : ∀ c, D[M₁ c].IsEffectiveCartier}
+  {hD₀ : ∀ c, (M₀ c).boundaryIdeal.IsEffectiveCartier}
+  {hD₁ : ∀ c, (M₁ c).boundaryIdeal.IsEffectiveCartier}
   {hmark₀ : ∀ c j, (M₀ c).boundaryClass (hD₀ c) j = d₀ j}
   {hmark₁ : ∀ c j, (M₁ c).boundaryClass (hD₁ c) j = d₁ j}
 
@@ -75,7 +75,7 @@ variable {N V L γ : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V] [Add
   {H : LinearMap.BilinForm ℤ L} {d : ZMod n → L}
   {M : Point (Over.mk (QPainleve.CharacterTorus.structureMap k₀ (Fin r → ℤ))) →
     MarkedSurface k₀ n H (QPainleve.CharacterTorus.scheme k₀ (Fin r →₀ ℤ))}
-  {hD : ∀ c, D[M c].IsEffectiveCartier}
+  {hD : ∀ c, (M c).boundaryIdeal.IsEffectiveCartier}
 
 private theorem exists_realize_loop_with_picard_eq
     (P : ChargeSeed E N) (Q : CompleteToricPresentation k₀ i b r L γ)

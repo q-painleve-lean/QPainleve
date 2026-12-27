@@ -45,7 +45,6 @@ variable {k₀ : Type} [Field k₀] [IsAlgClosed k₀]
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "Centers[" r "]" => Over.mk (structureMap k₀ (Fin r → ℤ))
 local notation "XTor[" r "]" => scheme k₀ (Fin r →₀ ℤ)
-local notation "D[" M "]" => Scheme.Hom.ker (Over.Hom.left (Arrow.hom (MarkedSurface.pair M)))
 local notation "classOf(" h ")" =>
   (LineBundleClass.mk (Scheme.IdealSheafData.IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 local notation "χ[" c "]" => pointsEquiv k₀ _
@@ -57,7 +56,7 @@ local notation "dst[" C "," x "]" =>
 local notation "eval[" E "," w "]" => op (signedClusterModularGroupMap k₀ E (End.of w))
 local notation "Cw[" w "," P "]" => Quiver.Path.centerPartialMap k₀ w P
 
-open MarkedSurface (surfaceIso)
+open SurfacePair (surfaceIso)
 open SignedBoundaryIsometryGroup (sign)
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
@@ -66,7 +65,7 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {E : SkewExchangeMatrix (Fin r)}
   {M : Point (Over.mk (QPainleve.CharacterTorus.structureMap k₀ (Fin r → ℤ))) →
     MarkedSurface k₀ n B (QPainleve.CharacterTorus.scheme k₀ (Fin r →₀ ℤ))}
-  {d : ZMod n → L} {hD : ∀ c, D[M c].IsEffectiveCartier}
+  {d : ZMod n → L} {hD : ∀ c, (M c).boundaryIdeal.IsEffectiveCartier}
   {hmark : ∀ c j, (M c).boundaryClass (hD c) j = d j}
   {Q : CompleteToricPresentation k₀ i b r L γ}
 
@@ -105,8 +104,6 @@ theorem signedPicardHom_apply_of_pair_iso_on_resolution
     (he : ∃ h, (π.comp (M (src[C,x])).evaluation).compOfDefined (w.xRationalMap k₀) h =
       π.comp ((surfaceIso e.iso).hom.toRationalMap.comp (M c₁).evaluation)) :
     ρ eval[E,w] = g := by
-  let : IsIntegral (M (src[C,x])).surface := (M (src[C,x])).integral
-  let : (M (src[C,x])).surface.IsProjectiveOver k₀ := (M (src[C,x])).projective
   obtain ⟨hI, hbranch⟩ := (R.fiber x).marked_actions_eq_of_compOfDefined p q e.iso Q.complete hι
     hindex ((π.compOfDefined_eq_iff_of_dominant _ _ _).mp he)
   rw [hρ]
@@ -230,10 +227,8 @@ theorem nonempty_picardLoopRealization_of_comp_evaluation_eq
     (heval : letI : IsIntegral (M c₀).surface := (M c₀).integral
       ∃ h, (M c₀).evaluation.compOfDefined (w.xRationalMap k₀) h =
         (surfaceIso e.iso).hom.toRationalMap.comp (M c₁).evaluation) :
-    letI : IsIntegral (M c₀).surface := (M c₀).integral
     Nonempty (PicardLoopRealization ρ g (M c₀).evaluation
       ((surfaceIso e.iso).hom.toRationalMap.comp (M c₁).evaluation)) := by
-  let : IsIntegral (M c₀).surface := (M c₀).integral
   let := Q.complete.nonempty_cones
   let := Q.neZero
   let := Q.prestable

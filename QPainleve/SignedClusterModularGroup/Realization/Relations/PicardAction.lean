@@ -41,7 +41,9 @@ local notation "S" => Spec (CommRingCat.of k₀)
 local notation "Centers[" r "]" => Over.mk (structureMap k₀ (Fin r → ℤ))
 local notation "XTor[" r "]" => scheme k₀ (Fin r →₀ ℤ)
 local notation "χ[" c "]" => pointsEquiv k₀ _ (Subtype.mk (Over.Hom.left c) (Over.w c))
-local notation "cartier[" M "]" => MarkedSurface.isEffectiveCartier_boundaryIdeal M
+local notation "cartier[" M "]" =>
+  NumberedSurfacePair.isEffectiveCartier_boundaryIdeal
+    (MarkedPair.toNumberedSurfacePair (MarkedSurface.toMarkedPair M))
 local notation "classOf(" h ")" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 local notation "eval[" w "]" => op (signedClusterModularGroupMap k₀ _ (End.of w))
 
@@ -62,7 +64,8 @@ local instance instPrestablePicardActionToricBoundary :
 local notation "fiber[" M "," c "]" =>
   ContractedToricFiber b Q.rays Q.regular Q.cycle Q.origin Q.inclusion χ[c] M
 local notation "K" => E.matrix.mulVecLin.ker
-local notation "classes[" M "]" => MarkedSurface.boundaryClass M cartier[M]
+local notation "classes[" M "]" =>
+  MarkedPair.boundaryClass (MarkedSurface.toMarkedPair M) cartier[M]
 
 /-- The signed Picard and Casimir identifications for a specified reference fiber,
 together with the forward tropical boundary search and its Picard pullback formula. -/

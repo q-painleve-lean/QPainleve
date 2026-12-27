@@ -50,13 +50,11 @@ theorem intersectionForm_boundaryClass (hD : (D).IsEffectiveCartier)
     B (M.boundaryClass hD i) (M.boundaryClass hD j) =
       (-2 : ℤ) * (if i = j then 1 else 0) +
         (if j = i + 1 then 1 else 0) + (if j = i - 1 then 1 else 0) := by
-  let : M.surface.IsProjectiveOver k := M.projective
   let : SmoothOfRelativeDimension 2 f := M.smooth
   let : PrestableFamily ((D).subscheme ↘ S) := M.prestable_boundaryImage
   let A := M.imageCycle
   let p := (A.boundaryPrimeEquiv hD).toEmbedding.trans (D).boundaryPrimeEmbedding
   have hp (a : ZMod n) : p a = M.boundaryPrime hD a := by
-    let : PrestableFamily (M.boundary ↘ S) := M.prestable
     apply Subtype.ext
     simp only [p, Function.Embedding.trans_apply, Equiv.toEmbedding_apply,
       coe_boundaryPrimeEmbedding, NodalCycleNumbering.boundaryPrimeEquiv_apply_val,
@@ -88,7 +86,6 @@ theorem isCharacteristic_sum_boundaryClass (hD : (D).IsEffectiveCartier)
     (hcan : letI : SmoothOfRelativeDimension 2 f := M.smooth
       classOf(hD) = K⁻¹) :
     B.IsCharacteristic (δ[hD]) := by
-  let : M.surface.IsProjectiveOver k := M.projective
   let : SmoothOfRelativeDimension 2 f := M.smooth
   let : Smooth f := SmoothOfRelativeDimension.smooth 2 f
   let := (f).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
@@ -118,7 +115,6 @@ theorem nonempty_cycleReversingInvolution
     (hprim : IsPrimitive (Additive.ofMul classOf(cartier))) :
     Nonempty (CycleReversingInvolution B d[cartier]) := by
   let hD := cartier
-  let : M.surface.IsProjectiveOver k := M.projective
   let : SmoothOfRelativeDimension 2 f := M.smooth
   let : B.IsPerfPair := M.isPerfPair_of_isRationalOver
   let : Module.Free ℤ (Additive (LineBundleClass M.surface)) :=

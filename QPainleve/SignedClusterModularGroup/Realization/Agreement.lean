@@ -28,7 +28,7 @@ open TauCeti TauCeti.AlgebraicGeometry.BlowupTower TauCeti.AlgebraicGeometry Tau
 
 namespace QPainleve.SignedClusterModularGroup
 
-open MarkedSurface (surfaceIso boundaryIso)
+open SurfacePair (surfaceIso boundaryIso)
 
 section ContractedToric
 
@@ -80,11 +80,9 @@ structure ContractedToricFiber (c : Multiplicative (Fin r → ℤ) →* kˣ)
   [boundary_over : boundaryMap.IsOver S]
   /-- The restriction is a subdivision with respect to the two oriented numberings. -/
   orientedSubdivision :
-    letI : PrestableFamily (P.boundary ↘ S) := P.prestable
     boundaryMap.IsOrientedCycleSubdivision T P.cycle
   /-- The fixed toric component gives the initial component of the contracted cycle. -/
   component_zero :
-    letI : PrestableFamily (P.boundary ↘ S) := P.prestable
     boundaryMap (T.componentGenericPoint origin) = P.cycle.componentGenericPoint 0
   /-- The contracted marking pulls back to the fixed inclusion in the auxiliary lattice. -/
   marked_pullback (a : L₁) :
@@ -107,15 +105,10 @@ private theorem boundaryCycleAction_eq_one_of_translation
     {χ : Multiplicative (N →+ ℤ) →* kˣ} {t : (Model[b,s,c]).1 ≅ (Model[b,s,d]).1}
     (ht : IsLift (Φ.torusTranslationIso k χ) (Model[b,s,c]).2.toTower (Model[b,s,d]).2.toTower t)
     (he : p.projection ≫ (surfaceIso e).hom = t.hom ≫ q.projection) :
-    letI : PrestableFamily (P.boundary ↘ S) := P.prestable
-    letI : PrestableFamily (Q.boundary ↘ S) := Q.prestable
     (boundaryIso e).boundaryCycleAction P.cycle Q.cycle = 1 := by
-  let : PrestableFamily (P.boundary ↘ S) := P.prestable
-  let : PrestableFamily (Q.boundary ↘ S) := Q.prestable
   let τ := Fan.boundaryTranslation k (Φ := Φ) χ
-  have : IsClosedImmersion Q.pair.hom.left := Q.closedImmersion
   have hτ := Fan.commSq_boundaryTranslation_of_isLift k b s c d p.boundary_comp q.boundary_comp
-    (MarkedSurface.boundaryIso_hom_comp e) ht he
+    (SurfacePair.boundaryIso_hom_comp e) ht he
   have hτaction : τ.boundaryCycleAction T T = 1 :=
     Fan.boundaryCycleAction_boundaryTranslation k hΦ hc
       ((Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)) T χ
@@ -144,9 +137,7 @@ theorem ContractedToricFiber.marked_actions_of_comp_evaluation_eq
     (∀ a, LineBundleClass.pullback (surfaceIso e).hom (Q.picardMarking a).toMul =
       (P.picardMarking a).toMul) ∧
     (let : PrestableFamily (P.boundary ↘ S) := P.prestable
-     letI : PrestableFamily (Q.boundary ↘ S) := Q.prestable
      (boundaryIso e).boundaryCycleAction P.cycle Q.cycle = 1) := by
-  have : Q.surface.IsProjectiveOver k := Q.projective
   rw [p.evaluation_eq, q.evaluation_eq] at heval
   obtain ⟨lift⟩ :=
     Fan.existsUnique_contractedToricTranslation_of_comp_contractedXEvaluation_eq k b s c d hΦ
@@ -179,7 +170,6 @@ theorem FiberRealization.marked_actions_eq_of_compOfDefined
     (∀ a, M.picardMarking (I a) =
       Additive.ofMul (LineBundleClass.pullback (surfaceIso e).hom (Q.picardMarking a).toMul)) ∧
     (letI : PrestableFamily (M.boundary ↘ S) := M.prestable
-     letI : PrestableFamily (Q.boundary ↘ S) := Q.prestable
      (boundaryIso e).boundaryCycleAction M.cycle Q.cycle = g) := by
   obtain ⟨hpic, hbranch⟩ := p.marked_actions_of_comp_evaluation_eq q (R.targetIso e) hc hι hindex
     (R.comp_targetEvaluation_of_evaluation_eq e he)
