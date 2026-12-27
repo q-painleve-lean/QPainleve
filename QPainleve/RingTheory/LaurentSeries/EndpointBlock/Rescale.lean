@@ -6,9 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.LaurentSeries.EndpointBlock.Basic
-import TauCeti.RingTheory.LaurentSeries.Rescale
 import QPainleve.Algebra.Group.MonomialFiber
-import Mathlib.Tactic.Ring
 import TauCeti.RingTheory.HahnSeries.Addition
 
 /-!
