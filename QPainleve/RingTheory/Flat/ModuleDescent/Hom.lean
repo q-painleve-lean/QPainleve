@@ -176,6 +176,15 @@ def homEquiv : {f : M →ₗ[S] N // D.CompatibleHom E f} ≃ (D.descended →�
 @[simp] theorem homEquiv_symm_apply (u : D.descended →ₗ[R] E.descended) :
     ((D.homEquiv E).symm u).val = D.extendHom E u := by rfl
 
+@[simp] theorem CompatibleHom.extendHom_descend {D : ModuleDescent R S M}
+    {E : ModuleDescent R S N} {f : M →ₗ[S] N} (hf : D.CompatibleHom E f) :
+    D.extendHom E hf.descend = f :=
+  congrArg Subtype.val ((D.homEquiv E).symm_apply_apply ⟨f, hf⟩)
+
+@[simp] theorem descend_extendHom (u : D.descended →ₗ[R] E.descended) :
+    (D.compatibleHom_extendHom E u).descend = u :=
+  (D.homEquiv E).apply_symm_apply u
+
 /-- Extend an isomorphism by extending both it and its inverse. -/
 def extendEquiv (u : D.descended ≃ₗ[R] E.descended) : M ≃ₗ[S] N :=
   LinearEquiv.ofLinearMap (D.extendHom E u.toLinearMap) (E.extendHom D u.symm.toLinearMap)
@@ -203,11 +212,15 @@ def extendEquiv (u : D.descended ≃ₗ[R] E.descended) : M ≃ₗ[S] N :=
     D.extendEquiv F (u.trans v) = (D.extendEquiv E u).trans (E.extendEquiv F v) :=
   LinearEquiv.toLinearMap_injective (D.extendHom_comp E F v.toLinearMap u.toLinearMap)
 
+theorem compatibleHom_extendEquiv (u : D.descended ≃ₗ[R] E.descended) :
+    D.CompatibleHom E (D.extendEquiv E u).toLinearMap :=
+  D.compatibleHom_extendHom E u.toLinearMap
+
 /-- Isomorphisms of the fixed modules correspond to compatible local isomorphisms. -/
 def isoEquiv : {e : M ≃ₗ[S] N // D.CompatibleHom E e.toLinearMap} ≃
     (D.descended ≃ₗ[R] E.descended) where
   toFun e := e.property.descendEquiv
-  invFun u := ⟨D.extendEquiv E u, D.compatibleHom_extendHom E u.toLinearMap⟩
+  invFun u := ⟨D.extendEquiv E u, D.compatibleHom_extendEquiv E u⟩
   left_inv e := Subtype.ext (LinearEquiv.toLinearMap_injective
     (D.isBaseChange.algHom_ext _ _ fun x ↦ D.extendEquiv_coe E e.property.descendEquiv x))
   right_inv u := LinearEquiv.ext fun x ↦ Subtype.ext (D.extendEquiv_coe E u x)
@@ -217,5 +230,14 @@ def isoEquiv : {e : M ≃ₗ[S] N // D.CompatibleHom E e.toLinearMap} ≃
 
 @[simp] theorem isoEquiv_symm_apply (u : D.descended ≃ₗ[R] E.descended) :
     ((D.isoEquiv E).symm u).val = D.extendEquiv E u := by rfl
+
+@[simp] theorem CompatibleHom.extendEquiv_descendEquiv {D : ModuleDescent R S M}
+    {E : ModuleDescent R S N} {e : M ≃ₗ[S] N} (he : D.CompatibleHom E e.toLinearMap) :
+    D.extendEquiv E he.descendEquiv = e :=
+  congrArg Subtype.val ((D.isoEquiv E).symm_apply_apply ⟨e, he⟩)
+
+@[simp] theorem descendEquiv_extendEquiv (u : D.descended ≃ₗ[R] E.descended) :
+    (D.compatibleHom_extendEquiv E u).descendEquiv = u :=
+  (D.isoEquiv E).apply_symm_apply u
 
 end QPainleve.ModuleDescent
