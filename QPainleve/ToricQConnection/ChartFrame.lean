@@ -7,6 +7,7 @@ module
 
 public import QPainleve.LinearAlgebra.Basis.ResidueExtension
 import Mathlib.LinearAlgebra.LinearIndependent.Lemmas
+import TauCeti.Logic.Equiv.Sum
 
 /-!
 # The first pole bound of a toric chart
@@ -53,9 +54,7 @@ theorem exists_chart_frame (U : Submodule R M) [Module.Finite R U] [Module.Flat 
   obtain ⟨s, b, hb, hp'⟩ := Basis.exists_extension_of_linearIndependent_residue w hw p hp
   let σ : Option Unit ⊕ s ≃ (Unit ⊕ s) ⊕ Unit :=
     (Equiv.sumCongr (Equiv.optionEquivSumPUnit Unit) (Equiv.refl s)).trans
-      ((Equiv.sumAssoc _ _ _).trans
-        ((Equiv.sumCongr (Equiv.refl Unit) (Equiv.sumComm _ _)).trans
-          (Equiv.sumAssoc _ _ _).symm))
+      (Equiv.sumRightComm Unit Unit s)
   let c := b.reindex σ
   let v : Unit ⊕ s → M := Sum.elim (fun _ ↦ e) (fun j : s ↦ p j)
   have hc : U.subtype ∘ c = Sum.elim v (fun _ : Unit ↦ T e) := by
