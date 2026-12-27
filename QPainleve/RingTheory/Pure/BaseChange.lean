@@ -27,9 +27,8 @@ open TensorProduct
 theorem LinearMap.IsPure.mk_one {S : Type*} [Ring S] [Algebra R S]
     (hs : (Algebra.linearMap R S).IsPure) :
     (TensorProduct.mk R S M 1).IsPure := by
-  convert! (hs.rTensor M).comp (TensorProduct.lid R M).symm.isPure using 1
-  ext
-  simp
+  rw [TensorProduct.mk_one_eq_rTensor_comp_lid_symm]
+  exact (hs.rTensor M).comp (TensorProduct.lid R M).symm.isPure
 
 /-- Extension along a pure ring map detects purity of arbitrary linear maps. -/
 theorem LinearMap.isPure_baseChange_iff_of_isPure (hs : (Algebra.linearMap R S).IsPure)
