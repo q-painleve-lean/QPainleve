@@ -108,6 +108,26 @@ def chartOverMapPullbackIso {V : Over (Spec (CommRingCat.of k))}
   exact TorsorWithMap.trivialOverMapPullbackIso f ((e U).symm x) ((e V).symm (f ≫ x))
     (restrict_chart_section k o v d roots f x)
 
+/-- The comparison preserves every torsor section, including the origin. -/
+@[simp] theorem chartOverMapPullbackIso_hom_left_hom_hom_app
+    {V : Over (Spec (CommRingCat.of k))} (f : V ⟶ U) (x : U ⟶ centerScheme k v d roots)
+    (T : (Over V)ᵒᵖ)
+    (g : (((Scheme.fppfTopology.over (Spec (CommRingCat.of k))).uliftYonedaGrp.{u + 1}).obj
+      (configurationTorus k N)).obj.obj (op T.unop.left)) :
+    (chartOverMapPullbackIso k o v d roots f x).hom.left.hom.hom.app T g = g := by
+  unfold chartOverMapPullbackIso
+  exact TorsorWithMap.trivialOverMapPullbackIso_hom_left_hom_hom_app _ _ _ _ _ _
+
+/-- The inverse comparison preserves every torsor section, including the origin. -/
+@[simp] theorem chartOverMapPullbackIso_inv_left_hom_hom_app
+    {V : Over (Spec (CommRingCat.of k))} (f : V ⟶ U) (x : U ⟶ centerScheme k v d roots)
+    (T : (Over V)ᵒᵖ)
+    (g : (((Scheme.fppfTopology.over (Spec (CommRingCat.of k))).uliftYonedaGrp.{u + 1}).obj
+      (configurationTorus k N)).obj.obj (op T.unop.left)) :
+    (chartOverMapPullbackIso k o v d roots f x).inv.left.hom.hom.app T g = g := by
+  unfold chartOverMapPullbackIso
+  exact TorsorWithMap.trivialOverMapPullbackIso_inv_left_hom_hom_app _ _ _ _ _ _
+
 /-- Every configuration has an origin locally for the fppf topology. -/
 theorem exists_covering_chart (A : TorsorWithMap (configurationAction k o v d roots) U) :
     ∃ S ∈ (Scheme.fppfTopology.over (Spec (CommRingCat.of k))) U,
