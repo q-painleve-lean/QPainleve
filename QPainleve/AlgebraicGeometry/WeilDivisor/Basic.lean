@@ -8,10 +8,11 @@ module
 public import TauCeti.AlgebraicGeometry.WeilDivisor.Basic
 
 /-!
-# Coefficients of effective Weil divisors
+# Coefficients and weighted degrees of Weil divisors
 
 A positive coefficient allows one copy of the corresponding prime divisor to be removed
-from an effective Weil divisor.
+from an effective Weil divisor. Partial weighted sums give lower bounds for the
+degree when the omitted coefficients and weights are nonnegative.
 -/
 
 public section
@@ -28,5 +29,20 @@ theorem single_one_le_of_coeff_pos {X : Type*} {D : WeilDivisor X} (hD : 0 ≤ D
   · rw [Finsupp.single_eq_same]
     omega
   · simpa only [Finsupp.single_eq_of_ne hq, zero_apply] using hD q
+
+/-- A partial weighted sum bounds the degree from below if the coefficients and
+weights are nonnegative outside the summation set. Both may be signed inside. -/
+theorem sum_coeff_mul_le_weightedDegree {X : Type*} {w : X → ℤ}
+    (D : WeilDivisor X) (s : Finset X) (hw : ∀ x ∉ s, 0 ≤ w x)
+    (hout : ∀ x ∉ s, 0 ≤ D.coeff x) :
+    ∑ x ∈ s, D.coeff x * w x ≤ weightedDegree w D := by
+  classical
+  rw [weightedDegree_apply]
+  calc
+    _ ≤ ∑ x ∈ s ∪ D.support, D x * w x :=
+      Finset.sum_le_sum_of_subset_of_nonneg Finset.subset_union_left fun x _ hx ↦
+        mul_nonneg (hout x hx) (hw x hx)
+    _ = _ := (Finsupp.sum_of_support_subset D Finset.subset_union_right
+      (fun x n ↦ n * w x) (fun _ _ ↦ zero_mul _)).symm
 
 end TauCeti.AlgebraicGeometry.WeilDivisor

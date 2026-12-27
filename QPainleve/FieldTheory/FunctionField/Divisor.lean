@@ -7,6 +7,7 @@ module
 
 public import Mathlib.LinearAlgebra.Determinant
 public import TauCeti.FieldTheory.FunctionField.Divisor.Principal
+import QPainleve.AlgebraicGeometry.WeilDivisor.Basic
 import TauCeti.FieldTheory.FunctionField.Divisor.ProductFormula
 
 /-! # Degree bounds and changes of frame over function fields -/
@@ -24,15 +25,8 @@ if all omitted coefficients are nonnegative. -/
 theorem sum_coeff_mul_degree_le_degree (D : Divisor K F) (s : Finset (Place K F))
     (hout : ∀ P ∉ s, 0 ≤ D.coeff P) :
     ∑ P ∈ s, D.coeff P * (P.degree : ℤ) ≤ Divisor.degree D := by
-  classical
-  calc
-    _ ≤ ∑ P ∈ s ∪ D.support, D P * (P.degree : ℤ) :=
-      sum_le_sum_of_subset_of_nonneg subset_union_left fun P _ hP ↦
-        mul_nonneg (hout P hP) (Int.natCast_nonneg _)
-    _ = Divisor.degree D := by
-      rw [Divisor.degree_apply]
-      exact (Finsupp.sum_of_support_subset D subset_union_right
-        (fun P n ↦ n * (P.degree : ℤ)) (fun _ _ ↦ zero_mul _)).symm
+  rw [degree_eq_weightedDegree]
+  exact WeilDivisor.sum_coeff_mul_le_weightedDegree D s (fun _ _ ↦ Int.natCast_nonneg _) hout
 
 /-- At places of degree one the sum of coefficients is bounded by the degree
 when every coefficient outside the chosen set is nonnegative. Poles inside
