@@ -7,6 +7,8 @@ module
 
 public import QPainleve.RingTheory.LaurentSeries.EndpointBlock.Basic
 import TauCeti.RingTheory.LaurentSeries.Rescale
+import QPainleve.Algebra.Group.MonomialFiber
+import TauCeti.LinearAlgebra.Pi
 import Mathlib.Tactic.Ring
 import TauCeti.RingTheory.HahnSeries.Addition
 
@@ -25,31 +27,7 @@ open scoped LaurentSeries
 
 namespace QPainleve.EndpointBlock
 
-variable {G : Type*} [CommGroup G] {m : ℕ} {a ℓ n : ℤ}
-
-section Weights
-
-variable (α η : G) (h : (m : ℤ) * ℓ + a * n = 1)
-
-include h in
-/-- The multiplier of u respects the equation relating its m-th power to z. -/
-theorem parameter_mul_pow :
-    (α ^ ℓ * η ^ n) ^ (m : ℤ) = α * (α ^ (-a) * η ^ (m : ℤ)) ^ n := by
-  rw [mul_zpow, mul_zpow, ← zpow_mul, ← zpow_mul, ← zpow_mul, ← zpow_mul,
-    ← mul_assoc, mul_comm n]
-  congr 1
-  rw [show ℓ * (m : ℤ) = 1 + -a * n by linear_combination h, zpow_add, zpow_one]
-
-include h in
-/-- The local expression for y has multiplier η. -/
-theorem parameter_mul_weight :
-    (α ^ (-a) * η ^ (m : ℤ)) ^ ℓ * (α ^ ℓ * η ^ n) ^ a = η := by
-  rw [mul_zpow, mul_zpow, mul_mul_mul_comm, ← zpow_mul, ← zpow_mul, ← zpow_mul,
-    ← zpow_mul, ← zpow_add, ← zpow_add, mul_comm n, h, neg_mul, mul_comm ℓ,
-    neg_add_cancel, zpow_zero, one_mul, zpow_one]
-
-end Weights
-
+variable {m : ℕ} {a ℓ n : ℤ}
 variable {R : Type*} [CommSemiring R] (α γ : Rˣ)
 
 /-- Pull back along z' = α z and u' = γ u on the m residue coordinates. -/
@@ -106,14 +84,14 @@ include hc in
 theorem residueRescale_monomial (s : ℤ) :
     residueRescale α γ m (monomial m (δ * τ) n s) =
       (↑(γ ^ s) : R) • monomial m τ n s := by
-  funext i
-  by_cases e : i = (s : ZMod m)
-  · subst i
-    simp only [residueRescale_apply, monomial_def, Pi.single_eq_same, rescale_single,
-      Pi.smul_apply, ← TauCeti.hahnSeries_single_smul, smul_eq_mul, mul_zpow, Units.val_mul]
-    rw [← residue_weight α γ hc s]
-    simp only [Units.val_mul, mul_assoc]
-  · simp [monomial_def, e]
+  rw [monomial_def, monomial_def, residueRescale, LinearEquiv.piCongrRight_single,
+    ← Pi.single_smul']
+  apply congrArg (Pi.single (s : ZMod m))
+  change (↑(γ ^ (s : ZMod m).val) : R) • rescale α (single _ _) = _
+  simp only [rescale_single, ← TauCeti.hahnSeries_single_smul, smul_eq_mul, mul_zpow,
+    Units.val_mul]
+  rw [← residue_weight α γ hc s]
+  simp only [Units.val_mul, mul_assoc]
 
 include hc in
 /-- Rescaling intertwines the two Frobenius maps up to the multiplier of y. -/
@@ -147,7 +125,12 @@ theorem coordinate_change_frobenius [NeZero m] (η p τ : Rˣ)
     residueRescale α (α ^ ℓ * η ^ n) m
         (frobenius m p (α ^ (-a) * η ^ (m : ℤ) * τ) a ℓ n x) =
       (η : R) • frobenius m p τ a ℓ n (residueRescale α (α ^ ℓ * η ^ n) m x) := by
-  rw [residueRescale_frobenius _ _ (parameter_mul_pow α η h), parameter_mul_weight α η h]
+  let e := MonomialFiber.rayFiberEquiv h (α ^ (-a) * η ^ (m : ℤ)) α
+  have he := congrArg Subtype.val (e.apply_symm_apply ⟨η, rfl⟩)
+  simp only [e, MonomialFiber.rayFiberEquiv_apply, MonomialFiber.rayFiberEquiv_symm_apply] at he
+  rw [residueRescale_frobenius _ _ (by
+    rw [mul_comm α]
+    exact MonomialFiber.parameterEquation h _ α (y := η) rfl), he]
 
 /-- For either end, z = x^ε and τ = t^ε, where ε is the sign of b.
 Scaling x by ρ scales the original center by ρ^(-a) η^b. -/
