@@ -7,6 +7,7 @@ module
 
 public import Mathlib.LinearAlgebra.TensorProduct.RightExactness
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
+import QPainleve.Order.CompleteLattice
 
 /-!
 # Simultaneous lower bounds on decreasing filtrations
@@ -54,6 +55,16 @@ theorem map_intersectionStep {F} {T : M ≃ₗ[R] M} {b : ι → ℤ}
     (intersectionStep F h).map T.toLinearMap = intersectionStep F (h + b) := by
   simpa only [intersectionStep, orderIsoMapComap_apply, ht, Pi.add_apply] using
     (Submodule.orderIsoMapComap T).map_iInf (fun i ↦ F i (h i))
+
+/-- The intersection with a translate imposes the stronger bound at each label. -/
+theorem inf_map_iInf_shift {F : ι → ℤ → Submodule R M} {T : M ≃ₗ[R] M} {b : ι → ℤ}
+    (ht : ∀ i s, (F i s).map T.toLinearMap = F i (s + b i))
+    (ha : ∀ i, Antitone (F i)) (l : ι → ℤ) :
+    (⨅ i, F i (l i)) ⊓ (⨅ i, F i (l i)).map T.toLinearMap =
+      ⨅ i, F i (l i + max 0 (b i)) := by
+  rw [← intersectionStep_def, map_intersectionStep ht, intersectionStep_def,
+    intersectionStep_def, iInf_inf_iInf_eq_iInf_max_of_antitone ha l (l + b)]
+  simp [add_max]
 
 /-- Exhaustive filtrations give simultaneous lower bounds for every element. -/
 theorem exists_mem_intersectionStep_of_iSup_eq_top {P : ι → ℤ → Submodule R M}
