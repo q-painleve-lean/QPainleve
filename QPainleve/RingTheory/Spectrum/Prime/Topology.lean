@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.RingTheory.Spectrum.Prime.Topology
+import QPainleve.Topology.Sets.Opens
 
 import Mathlib.Algebra.Regular.Pow
 import TauCeti.RingTheory.Spectrum.Prime.Topology
@@ -40,5 +41,14 @@ theorem range_comap_subset_basicOpen_iff {R B : Type*} [CommSemiring R] [CommSem
   rw [← Set.preimage_eq_univ_iff, ← basicOpen_eq_top_iff, ← comap_basicOpen]
   rw [← TopologicalSpace.Opens.coe_eq_univ]
   rfl
+
+/-- A semiring homomorphism sends a finite family to units precisely when
+its map on spectra lands in the intersection of their basic opens. -/
+theorem range_comap_subset_iInf_basicOpen_iff {R B I : Type*} [CommSemiring R] [CommSemiring B]
+    [Finite I] (f : R →+* B) (g : I → R) :
+    Set.range (comap f) ⊆ (⨅ i, basicOpen (g i) : TopologicalSpace.Opens (PrimeSpectrum R)) ↔
+      ∀ i, IsUnit (f (g i)) := by
+  rw [TopologicalSpace.Opens.subset_iInf_iff]
+  exact forall_congr' fun i ↦ range_comap_subset_basicOpen_iff f (g i)
 
 end PrimeSpectrum

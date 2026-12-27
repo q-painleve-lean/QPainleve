@@ -60,6 +60,7 @@ theorem affineEvaluation_comp_map_ker_subtype (k : Type u) [CommRing k] (v : A �
   rw [affineEvaluation, ← map_comp, ← map_comp, he]
 
 /-- The noncollision locus is invariant under the variable torus action. -/
+@[simp]
 theorem preimage_affineEvaluation_distinctCentersOpen (k : Type u) [CommRing k]
     {I : Type u} [Finite I] [DecidableEq I] (v : (I → ℤ) →+ N) :
     affineEvaluation k v ⁻¹ᵁ distinctCentersOpen k (fun i ↦ v (Pi.single i (1 : ℤ))) =

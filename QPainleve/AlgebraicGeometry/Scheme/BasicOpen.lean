@@ -8,6 +8,7 @@ module
 public import Mathlib.AlgebraicGeometry.Scheme
 public import QPainleve.RingTheory.Spectrum.Prime.Topology
 
+import QPainleve.Topology.Sets.Opens
 import TauCeti.AlgebraicGeometry.Scheme.SectionValue
 import TauCeti.AlgebraicGeometry.Scheme.Opens
 
@@ -37,11 +38,16 @@ theorem Scheme.Hom.range_subset_basicOpen_iff {Y Z : Scheme.{u}} (f : Y ⟶ Z) (
   · intro h
     rw [Scheme.preimage_basicOpen_top, Y.basicOpen_of_isUnit h]
 
-/-- The affine basic-open test uses only the homomorphism of coordinate rings. -/
-theorem range_SpecMap_subset_basicOpen_iff {R B : Type u} [CommRing R] [CommRing B]
-    (f : R →+* B) (r : R) :
-    Set.range (Spec.map (CommRingCat.ofHom f)) ⊆
-      (PrimeSpectrum.basicOpen r : Set (PrimeSpectrum R)) ↔ IsUnit (f r) :=
-  PrimeSpectrum.range_comap_subset_basicOpen_iff f r
+/-- A morphism to an affine scheme lands in a finite intersection of basic opens
+exactly when each defining function pulls back to a unit. -/
+theorem Scheme.Hom.range_subset_iInf_basicOpen_iff {Y : Scheme.{u}} {R : Type u} [CommRing R]
+    {I : Type*} [Finite I] (f : Y ⟶ Spec (.of R)) (g : I → R) :
+    Set.range f ⊆ ((⨅ i, PrimeSpectrum.basicOpen (g i) :
+      TopologicalSpace.Opens (PrimeSpectrum R)) : Set (PrimeSpectrum R)) ↔
+      ∀ i, IsUnit (f.appTop.hom ((Scheme.ΓSpecIso (.of R)).inv (g i))) := by
+  erw [TopologicalSpace.Opens.subset_iInf_iff]
+  refine forall_congr' fun i ↦ ?_
+  rw [← Scheme.Hom.range_subset_basicOpen_iff, basicOpen_eq_of_affine]
+  exact Iff.rfl
 
 end AlgebraicGeometry

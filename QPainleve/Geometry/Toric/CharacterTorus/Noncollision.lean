@@ -63,25 +63,6 @@ theorem distinctCentersOpen_comp_of_injective {S : Type*} (s : ι → R) {f : R 
   intro x
   simp only [mem_distinctCentersOpen_iff, Function.comp_apply, hf.eq_iff]
 
-/-- At a point over a field, the center differences are tested on the coordinate units. -/
-@[simp]
-theorem point_mem_distinctCentersOpen_iff {K : Type u} [Field K] (s : ι → R)
-    (c : Multiplicative A →* Kˣ) (x : Spec (.of K)) :
-    ((pointsEquiv K A).symm c).val x ∈ distinctCentersOpen K s ↔
-      ∀ i j : ι, i ≠ j → s i = s j →
-        c (ofAdd (Pi.single i 1)) ≠ c (ofAdd (Pi.single j 1)) := by
-  rw [mem_distinctCentersOpen_iff, pointsEquiv_symm_apply_val]
-  let f := (DiagonalizableGroup.point c).comp
-    (AddMonoidAlgebra.toMultiplicativeAlgEquiv K K A).toAlgHom
-  let y : PrimeSpectrum K := x
-  let := y.isPrime
-  have hy : y.asIdeal = ⊥ := Ideal.eq_bot_of_prime y.asIdeal
-  -- On the affine presentation the image point is the inverse image of the zero ideal.
-  change (∀ i j : ι, i ≠ j → s i = s j →
-    f (AddMonoidAlgebra.single (Pi.single i 1) 1 - AddMonoidAlgebra.single (Pi.single j 1) 1)
-      ∉ y.asIdeal) ↔ _
-  simp [f, hy, sub_eq_zero, ← Units.ext_iff, DiagonalizableGroup.point_single]
-
 local notation "e" j:arg => (Pi.single j (1 : ℤ) : A)
 
 omit [Finite ι] in
@@ -120,11 +101,6 @@ theorem isAffineOpen_distinctCentersOpen (s : ι → R) :
   rw [he]
   exact IsAffineOpen.Spec_basicOpen (R := .of (AddMonoidAlgebra k A)) f
 
-private theorem range_subset_iInf_iff {I T Y : Type*} [TopologicalSpace Y] [Finite I]
-    (f : T → Y) (U : I → Opens Y) :
-    Set.range f ⊆ (⨅ i, U i : Opens Y) ↔ ∀ i, Set.range f ⊆ U i := by
-  rw [Opens.coe_iInf, Set.subset_iInter_iff]
-
 /-- A family takes values in the distinct-center open exactly when the parameter
 differences on each ray are units on the base. -/
 theorem range_subset_distinctCentersOpen_iff (s : ι → R)
@@ -132,23 +108,38 @@ theorem range_subset_distinctCentersOpen_iff (s : ι → R)
     Set.range f ⊆ distinctCentersOpen k s ↔
       ∀ i j : ι, i ≠ j → s i = s j →
         IsUnit (f.appTop.hom ((Scheme.ΓSpecIso (.of (AddMonoidAlgebra k A))).inv (X i - X j))) := by
-  erw [distinctCentersOpen, range_subset_iInf_iff]
+  erw [distinctCentersOpen, Scheme.Hom.range_subset_iInf_basicOpen_iff]
   simp only [Subtype.forall, Prod.forall, forall_and_index]
-  refine forall_congr' fun i ↦ forall_congr' fun j ↦ forall_congr' fun _ ↦
-    forall_congr' fun _ ↦ ?_
-  rw [← Scheme.Hom.range_subset_basicOpen_iff, basicOpen_eq_of_affine]
-  exact Iff.rfl
 
 /-- For an affine base the unit test is computed directly in its ring. -/
 theorem range_SpecMap_subset_distinctCentersOpen_iff (s : ι → R)
     {B : Type u} [CommRing B] (f : AddMonoidAlgebra k A →+* B) :
     Set.range (Spec.map (CommRingCat.ofHom f)) ⊆ distinctCentersOpen k s ↔
       ∀ i j : ι, i ≠ j → s i = s j → IsUnit (f (X i) - f (X j)) := by
-  erw [distinctCentersOpen, range_subset_iInf_iff]
-  simp only [Subtype.forall, Prod.forall, forall_and_index]
-  refine forall_congr' fun i ↦ forall_congr' fun j ↦ forall_congr' fun _ ↦
-    forall_congr' fun _ ↦ ?_
-  erw [range_SpecMap_subset_basicOpen_iff, map_sub]
+  erw [distinctCentersOpen, PrimeSpectrum.range_comap_subset_iInf_basicOpen_iff]
+  simp only [Subtype.forall, Prod.forall, forall_and_index, map_sub]
+  exact Iff.rfl
+
+private theorem fieldPoint_mem_iff {K N : Type u} [Field K] [AddCommGroup N]
+    (c : Multiplicative N →* Kˣ) (x : Spec (.of K)) (U : (scheme K N).Opens) :
+    ((pointsEquiv K N).symm c).val x ∈ U ↔
+      Set.range ((pointsEquiv K N).symm c).val ⊆ U := by
+  rw [Set.range_eq_singleton (fun y ↦ congrArg ((pointsEquiv K N).symm c).val
+    (Subsingleton.elim y x)), Set.singleton_subset_iff]
+  exact Iff.rfl
+
+/-- At a point over a field, the center differences are tested on the coordinate units. -/
+@[simp]
+theorem point_mem_distinctCentersOpen_iff {K : Type u} [Field K] (s : ι → R)
+    (c : Multiplicative A →* Kˣ) (x : Spec (.of K)) :
+    ((pointsEquiv K A).symm c).val x ∈ distinctCentersOpen K s ↔
+      ∀ i j : ι, i ≠ j → s i = s j →
+        c (ofAdd (Pi.single i 1)) ≠ c (ofAdd (Pi.single j 1)) := by
+  rw [fieldPoint_mem_iff, pointsEquiv_symm_apply_val]
+  let f := (DiagonalizableGroup.point c).comp
+    (AddMonoidAlgebra.toMultiplicativeAlgEquiv K K A).toAlgHom
+  rw [range_SpecMap_subset_distinctCentersOpen_iff K s f.toRingHom]
+  simp [f, isUnit_iff_ne_zero, sub_eq_zero, ← Units.ext_iff, DiagonalizableGroup.point_single]
 
 /-- A nontrivial coefficient ring admits a point of the distinct-center open. -/
 theorem nonempty_distinctCentersOpen {K : Type u} [CommRing K] [Nontrivial K] (s : ι → R) :
@@ -191,24 +182,6 @@ theorem mem_distinctPeriodsOpen_iff (x : scheme k v.ker) :
     Subtype.forall, Prod.forall]
   simp [y, forall_and_index]
 
-/-- At a field point, the period character of each difference of equally charged
-labels must be distinct from one. -/
-@[simp]
-theorem point_mem_distinctPeriodsOpen_iff {K : Type u} [Field K]
-    (c : Multiplicative v.ker →* Kˣ) (x : Spec (.of K)) :
-    ((pointsEquiv K v.ker).symm c).val x ∈ distinctPeriodsOpen K v ↔
-      ∀ i j : ι, i ≠ j → ∀ h : v (e i) = v (e j),
-        c (ofAdd (centerDifference v i j h)) ≠ 1 := by
-  rw [mem_distinctPeriodsOpen_iff, pointsEquiv_symm_apply_val]
-  let f := (DiagonalizableGroup.point c).comp
-    (AddMonoidAlgebra.toMultiplicativeAlgEquiv K K v.ker).toAlgHom
-  let y : PrimeSpectrum K := x
-  let := y.isPrime
-  have hy : y.asIdeal = ⊥ := Ideal.eq_bot_of_prime y.asIdeal
-  change (∀ i j : ι, i ≠ j → ∀ h : v (e i) = v (e j),
-    f (AddMonoidAlgebra.single (centerDifference v i j h) 1 - 1) ∉ y.asIdeal) ↔ _
-  simp [f, hy, sub_eq_zero, DiagonalizableGroup.point_single]
-
 /-- A regular equation cuts out the complement of the distinct-center period locus. -/
 theorem exists_regular_distinctPeriodsOpen :
     ∃ f : AddMonoidAlgebra k v.ker, IsRegular f ∧
@@ -242,12 +215,8 @@ theorem range_subset_distinctPeriodsOpen_iff
       ∀ i j : ι, i ≠ j → ∀ h : v (e i) = v (e j),
         IsUnit (f.appTop.hom ((Scheme.ΓSpecIso (.of (AddMonoidAlgebra k v.ker))).inv
           (AddMonoidAlgebra.single (centerDifference v i j h) (1 : k) - 1))) := by
-  erw [distinctPeriodsOpen, range_subset_iInf_iff]
+  erw [distinctPeriodsOpen, Scheme.Hom.range_subset_iInf_basicOpen_iff]
   simp only [Subtype.forall, Prod.forall, forall_and_index]
-  refine forall_congr' fun i ↦ forall_congr' fun j ↦ forall_congr' fun _ ↦
-    forall_congr' fun _ ↦ ?_
-  rw [← Scheme.Hom.range_subset_basicOpen_iff, basicOpen_eq_of_affine]
-  exact Iff.rfl
 
 /-- On an affine base the period test uses the images of the period characters. -/
 theorem range_SpecMap_subset_distinctPeriodsOpen_iff
@@ -255,11 +224,23 @@ theorem range_SpecMap_subset_distinctPeriodsOpen_iff
     Set.range (Spec.map (CommRingCat.ofHom f)) ⊆ distinctPeriodsOpen k v ↔
       ∀ i j : ι, i ≠ j → ∀ h : v (e i) = v (e j),
         IsUnit (f (AddMonoidAlgebra.single (centerDifference v i j h) 1) - 1) := by
-  erw [distinctPeriodsOpen, range_subset_iInf_iff]
-  simp only [Subtype.forall, Prod.forall, forall_and_index]
-  refine forall_congr' fun i ↦ forall_congr' fun j ↦ forall_congr' fun _ ↦
-    forall_congr' fun _ ↦ ?_
-  erw [range_SpecMap_subset_basicOpen_iff, map_sub, map_one]
+  erw [distinctPeriodsOpen, PrimeSpectrum.range_comap_subset_iInf_basicOpen_iff]
+  simp only [Subtype.forall, Prod.forall, forall_and_index, map_sub, map_one]
+  exact Iff.rfl
+
+/-- At a field point, the period character of each difference of equally charged
+labels must be distinct from one. -/
+@[simp]
+theorem point_mem_distinctPeriodsOpen_iff {K : Type u} [Field K]
+    (c : Multiplicative v.ker →* Kˣ) (x : Spec (.of K)) :
+    ((pointsEquiv K v.ker).symm c).val x ∈ distinctPeriodsOpen K v ↔
+      ∀ i j : ι, i ≠ j → ∀ h : v (e i) = v (e j),
+        c (ofAdd (centerDifference v i j h)) ≠ 1 := by
+  rw [fieldPoint_mem_iff, pointsEquiv_symm_apply_val]
+  let f := (DiagonalizableGroup.point c).comp
+    (AddMonoidAlgebra.toMultiplicativeAlgEquiv K K v.ker).toAlgHom
+  rw [range_SpecMap_subset_distinctPeriodsOpen_iff K v f.toRingHom]
+  simp [f, isUnit_iff_ne_zero, sub_eq_zero, DiagonalizableGroup.point_single]
 
 /-- The pairwise-distinct locus descends to the period torus over an arbitrary ring. -/
 @[simp]
