@@ -1,0 +1,107 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import Mathlib.Data.Fintype.EquivFin
+public import Mathlib.Algebra.Group.Basic
+public import Mathlib.Algebra.Group.Action.Defs
+
+/-!
+# Multiplicative transport along a system of equations
+
+An edge of weight `u` from `i` to `j` prescribes the equation `x j = u • x i`.
+The walk relation records the product of the multipliers encountered along
+a path, inverting them whenever an edge is traversed backwards.
+-/
+
+public section
+
+namespace QPainleve
+
+/-- A system of homogeneous equations indexed by edges, together with a set
+of coordinates required to vanish. Parallel edges and loops are allowed. -/
+structure UnitEquations (ι E G : Type*) where
+  /-- Index on the right of each equation, multiplied by its weight. -/
+  src : E → ι
+  /-- Index on the left of each equation. -/
+  dst : E → ι
+  /-- Multiplier attached to each directed edge. -/
+  weight : E → G
+  /-- Coordinates on which a zero boundary condition is imposed. -/
+  pinned : Set ι
+
+namespace UnitEquations
+
+variable {ι E G : Type*} [Group G] (D : UnitEquations ι E G)
+
+/-- The weight of transport from the first vertex to the second, allowing
+arbitrary compositions and reversals. -/
+inductive Walk : ι → ι → G → Prop
+  | edge (e : E) : Walk (D.src e) (D.dst e) (D.weight e)
+  | refl (i : ι) : Walk i i 1
+  | symm {i j : ι} {u : G} : Walk i j u → Walk j i u⁻¹
+  | trans {i j k : ι} {u v : G} : Walk i j u → Walk j k v → Walk i k (v * u)
+
+/-- Connectedness of the underlying undirected graph. -/
+def connected : Setoid ι where
+  r i j := ∃ u, D.Walk i j u
+  iseqv := ⟨fun i ↦ ⟨1, .refl i⟩, fun ⟨_, h⟩ ↦ ⟨_, h.symm⟩,
+    fun ⟨_, h⟩ ⟨_, h'⟩ ↦ ⟨_, h.trans h'⟩⟩
+
+/-- Connected components, including isolated variables. -/
+abbrev Component := Quotient D.connected
+
+/-- The component containing a variable. -/
+def component (i : ι) : D.Component := Quotient.mk _ i
+
+variable {D} {i j : ι} {u v : G}
+
+theorem component_eq_iff : D.component i = D.component j ↔ ∃ u, D.Walk i j u :=
+  Quotient.eq
+
+@[simp] theorem component_out (c : D.Component) : D.component c.out = c := Quotient.out_eq c
+
+theorem Walk.component_eq (h : D.Walk i j u) : D.component i = D.component j :=
+  component_eq_iff.mpr ⟨u, h⟩
+
+/-- A component is free if no coordinate is pinned and every closed walk
+has identity multiplier. It suffices to test loops at one representative. -/
+def IsFree (D : UnitEquations ι E G) (c : D.Component) : Prop :=
+  (∀ i, D.component i = c → i ∉ D.pinned) ∧ ∀ u, D.Walk c.out c.out u → u = 1
+
+theorem isFree_iff {c : D.Component} : D.IsFree c ↔
+    (∀ i, D.component i = c → i ∉ D.pinned) ∧ ∀ u, D.Walk c.out c.out u → u = 1 := by rfl
+
+/-- Transport from a representative is independent of the chosen walk on a free component. -/
+theorem IsFree.weight_eq {c : D.Component} (hc : D.IsFree c)
+    (hu : D.Walk c.out i u) (hv : D.Walk c.out i v) : u = v :=
+  inv_mul_eq_one.mp (hc.2 _ (hu.trans hv.symm)) |>.symm
+
+/-- The free components index the independent values of a solution. -/
+abbrev FreeComponent (D : UnitEquations ι E G) := {c : D.Component // D.IsFree c}
+
+/-- Edge equations on one component propagate along all walks in that component. -/
+theorem Walk.transport {A : Type*} [MulAction G A] (h : D.Walk i j u)
+    {c : D.Component} (hi : D.component i = c) (a : ι → A)
+    (ha : ∀ e, D.component (D.src e) = c → a (D.dst e) = D.weight e • a (D.src e)) :
+    a j = u • a i := by
+  induction h with
+  | edge e => exact ha e hi
+  | refl => simp
+  | symm h ih => rw [ih (h.component_eq.trans hi), inv_smul_smul]
+  | trans h _ ih ih' => rw [ih' (h.component_eq.symm.trans hi), ih hi, mul_smul]
+
+/-- A group-valued potential on an unpinned component detects trivial monodromy.
+It is enough to check the edge equations on that component. -/
+theorem isFree_of_potential {c : D.Component} (hp : ∀ i, D.component i = c → i ∉ D.pinned)
+    (a : ι → G) (ha : ∀ e, D.component (D.src e) = c →
+      a (D.dst e) = D.weight e * a (D.src e)) : D.IsFree c := by
+  refine isFree_iff.mpr ⟨hp, fun u hu ↦ ?_⟩
+  have he : a c.out = u * a c.out := hu.transport (component_out c) a ha
+  exact mul_right_cancel (he.symm.trans (one_mul _).symm)
+
+end UnitEquations
+end QPainleve
