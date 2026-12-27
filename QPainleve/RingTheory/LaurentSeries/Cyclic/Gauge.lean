@@ -94,6 +94,16 @@ theorem cyclicMonomialMatrix_mul :
   funext i
   simp [shiftedWeights_apply]
 
+/-- A scalar Laurent monomial translates the cyclic exponent by a
+multiple of the rank and multiplies each arrow by the same coefficient. -/
+theorem single_smul_cyclicMonomialMatrix (k a : ℤ) (c : Rˣ) (u : ZMod m → Rˣ) :
+    single k (c : R) • cyclicMonomialMatrix a u =
+      cyclicMonomialMatrix (a + k * m) (fun j ↦ c * u j) := by
+  ext i j : 2
+  rw [Matrix.smul_apply, cyclicMonomialMatrix_apply, cyclicMonomialMatrix_apply,
+    add_right_comm a (k * m), Int.add_mul_ediv_right _ _ (by exact_mod_cast NeZero.ne m)]
+  simp [smul_eq_mul, mul_ite, single_mul_single, add_comm k]
+
 @[simp] theorem cyclicMonomialMatrix_zero_one :
     cyclicMonomialMatrix 0 (1 : ZMod m → Rˣ) = 1 := by
   ext i j : 2

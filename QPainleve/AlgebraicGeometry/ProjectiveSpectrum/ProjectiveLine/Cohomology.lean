@@ -13,11 +13,16 @@ public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Points
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.Basic
 
 import QPainleve.AlgebraicGeometry.Cohomology.CartierPairing
+import QPainleve.AlgebraicGeometry.Cohomology.Free
 import TauCeti.AlgebraicGeometry.LineBundle.ProjectiveLine.Basic
 import TauCeti.AlgebraicGeometry.LineBundle.ProjectiveLine.Cohomology
 
 /-!
-# Cohomology on a projective-line subscheme
+# Cohomology of projective lines and their restrictions
+
+On a scheme isomorphic to a projective line over a field, the structure sheaf
+has vanishing first cohomology. For an isomorphism over the field, the space
+of sections of a trivial bundle has dimension equal to its rank.
 
 The cohomology of a line bundle restricted to a projective-line subscheme
 agrees with the cohomology of the twist of the same degree on the projective
@@ -26,11 +31,36 @@ line. In particular, first cohomology vanishes in degrees at least `-1`.
 
 public section
 
-open CategoryTheory MonoidalCategory
+open CategoryTheory MonoidalCategory AlgebraicGeometry
 open TauCeti.AlgebraicGeometry TauCeti.AlgebraicGeometry.Scheme.Modules
 open AlgebraicGeometry.Scheme.Modules
 
 universe u
+
+namespace TauCeti.AlgebraicGeometry.projectiveLine
+
+/-- The structure sheaf of a scheme isomorphic to a projective line has
+no first cohomology. The isomorphism need not respect a given base. -/
+theorem subsingleton_cohomology_one_unit_of_iso {K : Type u} [Field K]
+    {Y : Scheme.{u}} (e : projectiveLine K ≅ Y) :
+    Subsingleton (Cohomology (SheafOfModules.unit Y.ringCatSheaf) 1) := by
+  apply (subsingleton_cohomology_congr (InvertibleSheaf.trivialObjIsoUnit Y) 1).mp
+  apply projectiveLine.subsingleton_cohomology_one_of_iso e (InvertibleSheaf.trivial Y)
+  rw [InvertibleSheaf.eulerDegree_congr K (InvertibleSheaf.pullbackTrivialObjIso e.hom),
+    InvertibleSheaf.eulerDegree_trivial]
+  exact neg_nonpos.mpr zero_le_one
+
+/-- A trivial bundle of rank indexed by I on a projective line has
+precisely that many independent sections. -/
+theorem finrank_cohomology_zero_of_iso_free {K : Type u} [Field K]
+    {Y : Scheme.{u}} [Y.Over (Spec (.of K))] (e : projectiveLine K ≅ Y)
+    [e.hom.IsOver (Spec (.of K))] {I : Type u} [Finite I]
+    {M : Y.Modules} (h : M ≅ SheafOfModules.free I) :
+    Module.finrank K (Cohomology M 0) = Nat.card I := by
+  rw [finrank_cohomology_free K h, ← e.hom.finrank_cohomology_trivial_of_isIso K,
+    projectiveLine.finrank_cohomology_zero_trivial, mul_one]
+
+end TauCeti.AlgebraicGeometry.projectiveLine
 
 namespace AlgebraicGeometry.Scheme.IdealSheafData
 

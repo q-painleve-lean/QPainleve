@@ -5,8 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.Algebra.Group.Hom.Instances
-public import TauCeti.Algebra.MonoidAlgebra.CharacterTwist
+public import QPainleve.AlgebraicGeometry.Scheme.CharacterTwist
 public import QPainleve.Geometry.Toric.BaseChange.FunctionField
 
 import QPainleve.AlgebraicGeometry.Scheme.FunctionField
@@ -22,70 +21,150 @@ public noncomputable section
 
 open AlgebraicGeometry CategoryTheory AddMonoidAlgebra Multiplicative
 
-namespace TauCeti.Toric.Fan
-
 universe u
 
+namespace TauCeti.Toric
+
 variable (R : Type u) [CommRing R] {N : Type u} {V : Type*}
-  [AddCommGroup N] [AddCommGroup V] [Module ℝ V] {i : N →+ V} (Φ : Fan i)
+  [AddCommGroup N] [AddCommGroup V] [Module ℝ V] {i : N →+ V}
 
 local notation "Chars" => (Multiplicative (N →+ ℤ) →* Rˣ)
 
-local notation "twist[" χ "," σ "]" => AddMonoidAlgebra.charTwist
+local notation "coneTwist[" L "," χ "," σ "]" => AddMonoidAlgebra.charTwist
   (MonoidHom.comp χ (AddMonoidHom.toMultiplicative
-    (AddSubmonoid.subtype (dualSemigroup Φ.lattice (Subtype.val σ)))))
+    (AddSubmonoid.subtype (dualSemigroup L σ))))
 
-private def chartTranslate (χ : Chars) (σ : Φ.cones) :
-    affineChart R Φ.lattice σ.val ⟶ affineChart R Φ.lattice σ.val :=
-  Spec.map (CommRingCat.ofHom (twist[χ, σ]).toAlgHom.toRingHom)
+namespace IsIntegralLattice
 
-private theorem faceAffineChartMap_comp_chartTranslate (χ : Chars) {τ σ : Φ.cones}
-    (h : τ.val.IsFaceOf σ.val) :
-    faceAffineChartMap R Φ.lattice h ≫ Φ.chartTranslate R χ σ =
-      Φ.chartTranslate R χ τ ≫ faceAffineChartMap R Φ.lattice h := by
-  rw [chartTranslate, chartTranslate, faceAffineChartMap_def,
+variable (hi : IsIntegralLattice i) (σ : PointedCone ℝ V)
+
+/-- Translation on the affine chart of a cone, given by twisting its monomials. -/
+def affineChartTranslationIso (χ : Chars) : affineChart R hi σ ≅ affineChart R hi σ :=
+  Scheme.Spec.mapIso (coneTwist[hi, χ, σ]).toRingEquiv.toCommRingCatIso.op
+
+/-- On each cone chart translation is the spectrum map of the character twist. -/
+theorem affineChartTranslationIso_hom (χ : Chars) :
+    (hi.affineChartTranslationIso R σ χ).hom =
+      Spec.map (CommRingCat.ofHom (coneTwist[hi, χ, σ]).toAlgHom.toRingHom) := by
+  rfl
+
+@[simp]
+theorem affineChartTranslationIso_one :
+    hi.affineChartTranslationIso R σ 1 = Iso.refl (affineChart R hi σ) := by
+  apply Iso.ext
+  simpa only [affineChartTranslationIso, AddMonoidAlgebra.charTwist_one, MonoidHom.one_comp,
+    Scheme.Spec.mapIso_hom] using! Spec.map_id (CommRingCat.of (affineChartRing R hi σ))
+
+/-- Composing translations on a cone chart multiplies their characters. -/
+theorem affineChartTranslationIso_trans (χ ψ : Chars) :
+    hi.affineChartTranslationIso R σ χ ≪≫ hi.affineChartTranslationIso R σ ψ =
+      hi.affineChartTranslationIso R σ (χ * ψ) := by
+  apply Iso.ext
+  rw [Iso.trans_hom, affineChartTranslationIso_hom, affineChartTranslationIso_hom,
+    affineChartTranslationIso_hom, specMap_charTwist_comp]
+
+/-- The inverse translation on a cone chart uses the inverse character. -/
+@[simp]
+theorem affineChartTranslationIso_symm (χ : Chars) :
+    (hi.affineChartTranslationIso R σ χ).symm = hi.affineChartTranslationIso R σ χ⁻¹ := by
+  apply Iso.ext
+  rw [Iso.symm_hom, affineChartTranslationIso_hom]
+  change Spec.map (CommRingCat.ofHom (coneTwist[hi, χ, σ]).symm.toAlgHom.toRingHom) = _
+  rw [charTwist_symm, ← MonoidHom.inv_comp]
+
+instance isOver_affineChartTranslationIso_hom (χ : Chars) :
+    (hi.affineChartTranslationIso R σ χ).hom.IsOver (Spec (.of R)) := by
+  rw [affineChartTranslationIso_hom]
+  infer_instance
+
+/-- Face inclusions commute with translation by any common character. -/
+@[reassoc]
+theorem faceAffineChartMap_comp_affineChartTranslationIso_hom (χ : Chars)
+    {τ σ : PointedCone ℝ V}
+    (h : τ.IsFaceOf σ) :
+    faceAffineChartMap R hi h ≫ (hi.affineChartTranslationIso R σ χ).hom =
+      (hi.affineChartTranslationIso R τ χ).hom ≫ faceAffineChartMap R hi h := by
+  rw [affineChartTranslationIso_hom, affineChartTranslationIso_hom, faceAffineChartMap_def,
     ← Spec.map_comp, ← Spec.map_comp, Spec.map_inj]
   apply CommRingCat.hom_ext
-  change ((faceAffineChartRingMap R Φ.lattice h).comp
-      (twist[χ, σ]).toAlgHom).toRingHom =
-    ((twist[χ, τ]).toAlgHom.comp (faceAffineChartRingMap R Φ.lattice h)).toRingHom
+  change ((faceAffineChartRingMap R hi h).comp
+      (coneTwist[hi, χ, σ]).toAlgHom).toRingHom =
+    ((coneTwist[hi, χ, τ]).toAlgHom.comp (faceAffineChartRingMap R hi h)).toRingHom
   apply congrArg AlgHom.toRingHom
-  apply AddMonoidAlgebra.algHom_ext
-  · intro m
-    simp only [AlgHom.comp_apply, AlgEquiv.coe_toAlgHom,
-      AddMonoidAlgebra.charTwist_single, faceAffineChartRingMap_single]
-    rfl
-  · exact Subsingleton.elim _ _
+  have hmap : faceAffineChartRingMap R hi h =
+      mapDomainAlgHom R R (AddSubmonoid.inclusion (dualSemigroup_anti hi h.le)) :=
+    AlgHom.toRingHom_injective (faceAffineChartRingMap_toRingHom R hi h)
+  rw [hmap, charTwist_toAlgHom, charTwist_toAlgHom]
+  exact AddMonoidAlgebra.mapDomainAlgHom_comp_charTwistAlgHom
+    (AddSubmonoid.inclusion (dualSemigroup_anti hi h.le))
+    ((Units.coeHom R).comp (χ.comp (dualSemigroup hi τ).subtype.toMultiplicative))
+
+/-- The scheme automorphism of the marked torus distinguishes translating
+characters over arbitrary rings, including nilpotent thickenings. -/
+theorem affineChartTranslationIso_bot_injective :
+    Function.Injective (hi.affineChartTranslationIso R ⊥) := by
+  intro χ ψ h
+  have hh := congrArg Iso.hom h
+  rw [affineChartTranslationIso_hom, affineChartTranslationIso_hom] at hh
+  have he := AddMonoidAlgebra.specMap_charTwist_injective hh
+  apply MonoidHom.ext
+  intro m
+  exact DFunLike.congr_fun he (ofAdd (⟨m.toAdd, by simp⟩ : dualSemigroup hi ⊥))
+
+open scoped AlgebraMonoidAlgebra in
+/-- Translation on a cone chart commutes with extension of the coefficient ring. -/
+@[reassoc]
+theorem affineChartTranslationIso_hom_comp_algebraMap (S : Type u) [CommRing S] [Algebra R S]
+    (χ : Chars) :
+    (hi.affineChartTranslationIso S σ ((Units.map (algebraMap R S).toMonoidHom).comp χ)).hom ≫
+        Spec.algebraMap (affineChartRing R hi σ) (affineChartRing S hi σ) =
+      Spec.algebraMap (affineChartRing R hi σ) (affineChartRing S hi σ) ≫
+        (hi.affineChartTranslationIso R σ χ).hom := by
+  rw [affineChartTranslationIso_hom, affineChartTranslationIso_hom, Spec.algebraMap,
+    ← Spec.map_comp, ← Spec.map_comp, Spec.map_inj]
+  apply CommRingCat.hom_ext
+  apply RingHom.ext
+  intro x
+  apply AddMonoidAlgebra.ext
+  apply Finsupp.ext
+  intro m
+  simp only [CommRingCat.hom_comp, CommRingCat.hom_ofHom, RingHom.comp_apply,
+    AddMonoidAlgebra.algebraMap_def, AlgHom.toRingHom_eq_coe, RingHom.coe_coe,
+    coeff_mapRingHom]
+  simp [AlgEquiv.coe_toAlgHom]
+
+end IsIntegralLattice
+
+namespace Fan
+
+variable (Φ : Fan i)
+
+local notation "twist[" χ "," σ "]" => coneTwist[Φ.lattice, χ, Subtype.val σ]
 
 private theorem chartTranslate_compatible (χ : Chars) {τ σ : Φ.cones} (h : τ ≤ σ) :
     faceAffineChartMap R Φ.lattice (Φ.isFaceOf_of_le σ.property τ.property h) ≫
-        (Φ.chartTranslate R χ σ ≫ Φ.affineChartι R σ) =
-      Φ.chartTranslate R χ τ ≫ Φ.affineChartι R τ := by
+        ((Φ.lattice.affineChartTranslationIso R σ.val χ).hom ≫ Φ.affineChartι R σ) =
+      (Φ.lattice.affineChartTranslationIso R τ.val χ).hom ≫ Φ.affineChartι R τ := by
   let hf := Φ.isFaceOf_of_le σ.property τ.property h
-  rw [← Category.assoc, Φ.faceAffineChartMap_comp_chartTranslate R χ hf,
+  rw [← Category.assoc,
+    Φ.lattice.faceAffineChartMap_comp_affineChartTranslationIso_hom R χ hf,
     Category.assoc, Φ.faceAffineChartMap_comp_affineChartι R hf]
 
 private def translateBy (χ : Chars) : Φ.finiteFanScheme R ⟶ Φ.finiteFanScheme R :=
-  Φ.finiteFanSchemeDesc R (fun σ ↦ Φ.chartTranslate R χ σ ≫ Φ.affineChartι R σ)
+  Φ.finiteFanSchemeDesc R
+    (fun σ ↦ (Φ.lattice.affineChartTranslationIso R σ.val χ).hom ≫ Φ.affineChartι R σ)
     (Φ.chartTranslate_compatible R χ)
 
 private theorem affineChartι_comp_translateBy (χ : Chars) (σ : Φ.cones) :
     Φ.affineChartι R σ ≫ Φ.translateBy R χ =
-      Spec.map (CommRingCat.ofHom (twist[χ, σ]).toAlgHom.toRingHom) ≫
-        Φ.affineChartι R σ :=
+      (Φ.lattice.affineChartTranslationIso R σ.val χ).hom ≫ Φ.affineChartι R σ :=
   Φ.affineChartι_finiteFanSchemeDesc R _ (Φ.chartTranslate_compatible R χ) σ
 
 private theorem translateBy_one : Φ.translateBy R (1 : Chars) = 𝟙 (Φ.finiteFanScheme R) := by
   apply Φ.finiteFanScheme_hom_ext R
   intro σ
   rw [affineChartι_comp_translateBy, Category.comp_id]
-  have h : (twist[(1 : Chars), σ]).toAlgHom = AlgHom.id R _ := by
-    apply AddMonoidAlgebra.algHom_ext
-    · intro m
-      simp
-    · exact Subsingleton.elim _ _
-  rw [h]
-  simp
+  rw [IsIntegralLattice.affineChartTranslationIso_one, Iso.refl_hom, Category.id_comp]
 
 private theorem translateBy_comp (χ ψ : Chars) :
     Φ.translateBy R χ ≫ Φ.translateBy R ψ = Φ.translateBy R (χ * ψ) := by
@@ -93,17 +172,7 @@ private theorem translateBy_comp (χ ψ : Chars) :
   intro σ
   rw [← Category.assoc, affineChartι_comp_translateBy, Category.assoc,
     affineChartι_comp_translateBy, ← Category.assoc, affineChartι_comp_translateBy,
-    ← Spec.map_comp]
-  congr 2
-  apply CommRingCat.hom_ext
-  change ((twist[χ, σ]).toAlgHom.comp
-      (twist[ψ, σ]).toAlgHom).toRingHom =
-    (twist[(χ * ψ), σ]).toAlgHom.toRingHom
-  apply congrArg AlgHom.toRingHom
-  apply AddMonoidAlgebra.algHom_ext
-  · intro m
-    simp
-  · exact Subsingleton.elim _ _
+    ← Iso.trans_hom, IsIntegralLattice.affineChartTranslationIso_trans]
 
 /-- The translation automorphism defined by a character with values in coefficient units. -/
 def torusTranslationIso (χ : Chars) : Φ.finiteFanScheme R ≅ Φ.finiteFanScheme R where
@@ -121,17 +190,15 @@ instance isOver_torusTranslationIso_hom (χ : Chars) :
   apply Φ.finiteFanScheme_hom_ext R
   intro σ
   rw [← Category.assoc, affineChartι_comp_translateBy, Category.assoc,
-    affineChartι_finiteFanSchemeToSpec,
-    Spec.algebraMap, ← Spec.map_comp, ← CommRingCat.ofHom_comp]
-  exact congrArg (fun f ↦ Spec.map (CommRingCat.ofHom f))
-    (twist[χ, σ]).toAlgHom.comp_algebraMap
+    affineChartι_finiteFanSchemeToSpec]
+  exact HomIsOver.comp_over (S := Spec (.of R))
+    (f := (Φ.lattice.affineChartTranslationIso R σ.val χ).hom)
 
 /-- Translation restricts to the character twist on each cone chart. -/
 @[reassoc]
 theorem affineChartι_comp_torusTranslationIso_hom (χ : Chars) (σ : Φ.cones) :
     Φ.affineChartι R σ ≫ (Φ.torusTranslationIso R χ).hom =
-      Spec.map (CommRingCat.ofHom (twist[χ, σ]).toAlgHom.toRingHom) ≫
-        Φ.affineChartι R σ :=
+      (Φ.lattice.affineChartTranslationIso R σ.val χ).hom ≫ Φ.affineChartι R σ :=
   Φ.affineChartι_comp_translateBy R χ σ
 
 section Coefficients
@@ -152,18 +219,7 @@ theorem torusTranslationIso_hom_comp_finiteFanSchemeMap (χ : Chars) :
   conv_rhs =>
     rw [← Category.assoc, Φ.affineChartι_finiteFanSchemeMap R S, Category.assoc,
       affineChartι_comp_torusTranslationIso_hom]
-  rw [← Category.assoc, ← Category.assoc, Spec.algebraMap, ← Spec.map_comp, ← Spec.map_comp,
-    cancel_mono, Spec.map_inj]
-  apply CommRingCat.hom_ext
-  apply RingHom.ext
-  intro x
-  apply AddMonoidAlgebra.ext
-  apply Finsupp.ext
-  intro m
-  simp only [CommRingCat.hom_comp, CommRingCat.hom_ofHom, RingHom.comp_apply,
-    AddMonoidAlgebra.algebraMap_def, AlgHom.toRingHom_eq_coe, RingHom.coe_coe,
-    coeff_mapRingHom]
-  simp [AlgEquiv.coe_toAlgHom]
+  rw [IsIntegralLattice.affineChartTranslationIso_hom_comp_algebraMap_assoc]
 
 end Coefficients
 
@@ -173,7 +229,7 @@ theorem preimage_range_affineChartι_torusTranslationIso (χ : Chars) (σ : Φ.c
       Set.range (Φ.affineChartι R σ) := by
   let t := (Φ.torusTranslationIso R χ).hom
   let j := Φ.affineChartι R σ
-  let q := Scheme.Spec.mapIso (twist[χ, σ]).toRingEquiv.toCommRingCatIso.op
+  let q := Φ.lattice.affineChartTranslationIso R σ.val χ
   have hcomp : j ≫ t = q.hom ≫ j := Φ.affineChartι_comp_torusTranslationIso_hom R χ σ
   have hrange : t '' Set.range j = Set.range j := by
     rw [← Set.range_comp, ← show ⇑(j ≫ t) = ⇑t ∘ ⇑j from funext (Scheme.Hom.comp_apply j t),
@@ -216,8 +272,7 @@ theorem functionFieldMap_torusTranslationIso_character (χ : Chars)
   let j : Spec B ⟶ Φ.finiteFanScheme R := Φ.affineChartι R σ
   let b := CommRingCat.ofHom (twist[χ, σ]).toAlgHom.toRingHom
   let q := Spec.map b
-  have : IsIso q := (Scheme.Spec.mapIso
-    (twist[χ, σ]).toRingEquiv.toCommRingCatIso.op).isIso_hom
+  have : IsIso q := (Φ.lattice.affineChartTranslationIso R σ.val χ).isIso_hom
   let t := (Φ.torusTranslationIso R χ).hom
   have ht : j ≫ t = q ≫ j := Φ.affineChartι_comp_translateBy R χ σ
   have : j.IsOver (Spec (.of R)) := Φ.isOver_affineChartι R σ
@@ -253,4 +308,6 @@ theorem functionFieldMap_torusTranslationIso_character (χ : Chars)
 
 end FunctionField
 
-end TauCeti.Toric.Fan
+end Fan
+
+end TauCeti.Toric

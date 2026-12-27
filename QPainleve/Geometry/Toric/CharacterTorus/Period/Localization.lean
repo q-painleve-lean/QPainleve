@@ -103,6 +103,14 @@ theorem admissible_iff_isUnit_sub :
       exact hq n hn
     · exact (isUnit_binomial_sub_iff α n).mpr (hr α hα n)
 
+/-- Admissibility is unchanged by a map of exponents that preserves the periods.
+Only the values at the distinguished exponent and the roots enter the criterion. -/
+theorem admissible_image_iff {K' : Type*} [AddCommGroup K']
+    {f : K → K'} {b : Multiplicative K' →* Rˣ}
+    (h : ∀ x, b (ofAdd (f x)) = a (ofAdd x)) :
+    Admissible (f d) (f '' roots) b ↔ Admissible d roots a := by
+  simp only [admissible_iff_isUnit_sub, Set.forall_mem_image, h]
+
 /-- On a division ring, admissibility says that the normal period has infinite order and no
 root period belongs to the subgroup it generates. -/
 theorem admissible_iff {F : Type*} [DivisionRing F] (a : Multiplicative K →* Fˣ) :
@@ -113,6 +121,15 @@ theorem admissible_iff {F : Type*} [DivisionRing F] (a : Multiplicative K →* F
     Units.val_eq_one, Units.val_inj, isOfFinOrder_iff_pow_eq_one, Subgroup.mem_zpowers_iff,
     not_exists, not_and]
   simp only [ne_comm]
+
+/-- An injective field-valued period avoids precisely the excluded
+characters whose exponents are nonzero. -/
+theorem admissible_iff_zero_notMem_excluded {F : Type*} [DivisionRing F]
+    {a : Multiplicative K →* Fˣ} (ha : Function.Injective a) (d : K) (roots : Set K) :
+    Admissible d roots a ↔ 0 ∉ excluded d roots := by
+  simp only [admissible_def, isUnit_iff_ne_zero, binomial_ne_zero_iff, ne_eq,
+    ← map_one a, ha.eq_iff, ofAdd_eq_one]
+  exact ⟨fun h hz ↦ h 0 hz rfl, fun h x hx he ↦ h (he ▸ hx)⟩
 
 variable (d roots a)
 

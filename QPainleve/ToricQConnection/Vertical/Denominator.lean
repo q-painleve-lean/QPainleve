@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Module.Filtration.Denominator
+import QPainleve.Algebra.Module.Filtration.Orbit.Basic
 
 /-!
 # Denominators of vertical shifts
@@ -56,12 +57,10 @@ and continuing through q^n ξ. -/
 theorem clear_backward (n : ℕ) {x : M} (hx : x ∈ ⨅ i, P i 0) :
     aeval D (∏ k ∈ Finset.range n, ∏ i with a i = 1,
       (X - C ((↑(q ^ (k + 1)) : R) * ξ i))) ((F.symm.toLinearMap ^ n) x) ∈ ⨅ i, P i 0 := by
-  have hb (i : ι) (k : ℤ) (y : M) (hy : y ∈ P i k) : F.symm y ∈ P i (k - a i) := by
-    rw [← hf, F.apply_symm_apply, sub_add_cancel]
-    exact hy
   have h := Module.End.clear_shift (T := F.symm.toLinearMap) (a := -a) ha
     (fun i ↦ by simp only [Pi.neg_apply]; have := hs i; omega)
-    (fun i k y hy ↦ by simpa [sub_eq_add_neg] using hb i k y hy) hc n hx
+    (fun i k _ hy ↦ (LinearEquiv.map_symm_of_mem_step_iff (hf i) k).le
+      (Submodule.mem_map_of_mem hy)) hc n hx
   simp only [Pi.neg_apply, neg_inj] at h
   convert h using 3
   apply Finset.prod_congr rfl

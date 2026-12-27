@@ -5,8 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.RingTheory.LaurentSeries.Cyclic.Gauge
-import QPainleve.Data.ZMod.IntCast
+public import QPainleve.RingTheory.LaurentSeries.Cyclic.Coefficient
 public import QPainleve.LinearAlgebra.Basis.CoefficientFlag
 
 /-!
@@ -27,37 +26,22 @@ namespace QPainleve.LaurentSeries
 
 variable {K : Type*} [Field K] {m : ℕ} [NeZero m] {ι : Type*}
 
-private def rowCoeff (Y : Matrix (ZMod m) ι K⸨X⸩) (s : ℤ) : ι → K :=
-  fun j ↦ (Y s j).coeff (s / m)
-
-private theorem rowCoeff_step (a : ℤ) (u : ZMod m → Kˣ) (q : Kˣ)
-    (Y : Matrix (ZMod m) ι K⸨X⸩) (s : ℤ) :
-    rowCoeff (cyclicMonomialMatrix a u * Y.map (rescale q)) (s + a) =
-      (↑(u s * q ^ (s / m : ℤ)) : K) • rowCoeff Y s := by
-  funext j
-  have he : (s + a) / (m : ℤ) - (a + (s : ZMod m).val) / (m : ℤ) =
-      s / (m : ℤ) := by
-    exact sub_eq_iff_eq_add'.mpr (by
-      simpa using (ZMod.ediv_add_val_add_ediv a s (0 : ZMod m)).symm)
-  unfold rowCoeff
-  rw [Int.cast_add, ← Matrix.col_apply (A := cyclicMonomialMatrix a u * Y.map (rescale q)),
-    Matrix.col_mul_eq_mulVec_col,
-    cyclicMonomialMatrix_mulVec_apply_add, coeff_single_mul, he]
-  simp only [Matrix.col_apply, Matrix.map_apply, coeff_rescale, Units.val_mul,
-    Pi.smul_apply, smul_eq_mul, mul_assoc]
-
-private theorem rowCoeff_iterate (a : ℤ) (u : ZMod m → Kˣ) (q : Kˣ)
+private theorem degreeCoeff_col_iterate (a : ℤ) (u : ZMod m → Kˣ) (q : Kˣ)
     (Y : Matrix (ZMod m) ι K⸨X⸩) (s : ℤ) (i : ℕ) :
     ∃ c : Kˣ,
-      rowCoeff ((fun X ↦ cyclicMonomialMatrix a u * X.map (rescale q))^[i] Y)
-        (s + i * a) = (c : K) • rowCoeff Y s := by
+      (fun j ↦ degreeCoeff K m (s + i * a)
+        (((fun X ↦ cyclicMonomialMatrix a u * X.map (rescale q))^[i] Y).col j)) =
+        (c : K) • fun j ↦ degreeCoeff K m s (Y.col j) := by
   induction i with
   | zero => exact ⟨1, by simp⟩
   | succ i ih =>
     obtain ⟨c, hc⟩ := ih
+    refine ⟨u ((s + i * a : ℤ) : ZMod m) * q ^ ((s + i * a) / m : ℤ) * c, ?_⟩
+    funext j
     rw [Function.iterate_succ_apply', Nat.cast_succ, add_mul, one_mul, ← add_assoc,
-      rowCoeff_step, hc, smul_smul]
-    exact ⟨_ * c, rfl⟩
+      Matrix.col_mul_eq_mulVec_col, Matrix.col_map, degreeCoeff_cyclicMonomialMatrix_mulVec,
+      congrFun hc j, Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul]
+    simp only [Units.val_mul, mul_assoc]
 
 /-- Suppose a vector of split block coefficients vanishes below order `H`.
 One constant basis of its multiplicity space puts every column `F^i X`
@@ -72,7 +56,7 @@ theorem exists_basis_cyclicRow_bound {w : ℕ} (a : ℤ)
       (t : ℚ) < H + (j.val + i * (a : ℚ) - k.val) / m →
       B.repr (fun l ↦
         (((fun Y ↦ cyclicMonomialMatrix a u * Y.map (rescale q))^[i] X) k l).coeff t) j = 0 := by
-  let f (n : ℕ) := rowCoeff X (m * H + n)
+  let f (n : ℕ) := fun j ↦ degreeCoeff K m (m * H + n) (X.col j)
   obtain ⟨b, hb⟩ := Basis.exists_repr_eq_zero_of_lt K f
   let e : Fin (finrank K (Fin w → K)) ≃ Fin w := finCongr (by simp)
   refine ⟨b.reindex e, ?_⟩
@@ -83,23 +67,19 @@ theorem exists_basis_cyclicRow_bound {w : ℕ} (a : ℤ)
     field_simp at ht
     unfold s
     exact_mod_cast (show (m : ℚ) * t + k.val - i * (a : ℚ) < m * H + j.val by linarith)
-  have he : rowCoeff
-      ((fun Y ↦ cyclicMonomialMatrix a u * Y.map (rescale q))^[i] X) (s + i * a) =
+  have he : (fun l ↦ degreeCoeff K m (s + i * a)
+      (((fun Y ↦ cyclicMonomialMatrix a u * Y.map (rescale q))^[i] X).col l)) =
       fun l ↦ (((fun Y ↦ cyclicMonomialMatrix a u * Y.map (rescale q))^[i] X) k l).coeff t := by
-    have hk : (k.val : ℤ) / (m : ℤ) = 0 := by
-      rw [← Int.natCast_ediv, Nat.div_eq_of_lt k.val_lt, Nat.cast_zero]
     funext l
-    simp only [rowCoeff, s, sub_add_cancel, add_comm ((m : ℤ) * t),
-      Int.add_mul_ediv_left _ _ (Int.natCast_ne_zero.mpr (NeZero.ne m)), hk, zero_add]
-    simp
-  obtain ⟨z, hz⟩ := rowCoeff_iterate a u q X s i
+    rw [show s + i * a = k.val + m * t by unfold s; rw [sub_add_cancel, add_comm],
+      degreeCoeff_val_add_mul, Matrix.col_apply]
+  obtain ⟨z, hz⟩ := degreeCoeff_col_iterate a u q X s i
   rw [← he, hz, map_smul, smul_apply, smul_eq_mul]
   apply mul_eq_zero_of_right
   rcases lt_or_ge s (m * H) with hs' | hs'
-  · have hx' : rowCoeff X s = 0 := by
+  · have hx' : (fun l ↦ degreeCoeff K m s (X.col l)) = 0 := by
       funext l
-      exact (mem_lattice_iff ..).mp (hx _ l) _ <|
-        (Int.ediv_lt_iff_lt_mul (by exact_mod_cast NeZero.pos m)).mpr (by rwa [mul_comm H])
+      exact degreeCoeff_eq_zero_of_mem_lattice (fun i ↦ hx i l) hs'
     rw [hx', map_zero]
     rfl
   · have hn : (s - m * H).toNat < (e.symm j).val := by

@@ -116,27 +116,22 @@ theorem isRationalOver (hT : IsClosedPointTower X T)
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
   exact (hT.isRegularPointTower f).isRationalOver f
 
-/-- A smooth integral surface is rational if its blowup at a closed point is isomorphic
-over the field to a closed point blowup tower over a rational smooth surface. -/
-theorem isRationalOver_of_common_pointBlowup (hT : IsClosedPointTower X T)
+/-- Rationality descends across an identification of closed point blowup towers
+over a field, provided the target surface is integral. -/
+theorem isRationalOver_of_common_resolution {m : ℕ} {W : Scheme.{u}} {U : BlowupTower Z m W}
+    (hT : IsClosedPointTower X T) (hU : IsClosedPointTower Z U)
     {k : Type u} [Field k] {s : X ⟶ Spec (.of k)} {t : Z ⟶ Spec (.of k)}
     [SmoothOfRelativeDimension 2 s] [SmoothOfRelativeDimension 2 t]
-    [Scheme.IsRationalOver s] [IsIntegral Z]
-    {z : Z} (hz : IsClosed ({z} : Set Z)) (e : Y ≅ (Z.fromSpecResidueField z).ker.blowup)
-    (he : e.hom ≫ (Z.fromSpecResidueField z).ker.blowupToBase ≫ t = T.toBase ≫ s) :
-    Scheme.IsRationalOver t := by
-  have : Scheme.IsRationalOver (T.toBase ≫ s) := hT.isRationalOver s
-  let I := (Z.fromSpecResidueField z).ker
-  have : Smooth t := SmoothOfRelativeDimension.smooth 2 t
-  have : IsLocallyNoetherian Z := LocallyOfFiniteType.isLocallyNoetherian t
-  have : Nontrivial Z := t.nontrivial_of_smoothOfRelativeDimension (n := 2) two_ne_zero
-  have : IsModification I.blowupToBase := I.isModification_blowupToBase_of_closedPoint hz rfl
-  have : IsModification (e.hom ≫ I.blowupToBase) := inferInstance
-  let a := e.hom ≫ I.blowupToBase
-  obtain ⟨U, hU, hpre, _⟩ := IsModification.exists_isIso_morphismRestrict (f := a)
-  have hbir : Scheme.BirationalOver (T.toBase ≫ s) t := by
-    simpa only [a, I, Category.assoc, he] using
-      a.birationalOver_of_isIso_morphismRestrict t U hU hpre
-  exact hbir.symm.isRationalOver t (T.toBase ≫ s)
+    [Scheme.IsRationalOver s] [IsIntegral Z] (e : W ≅ Y)
+    (he : e.inv ≫ U.toBase ≫ t = T.toBase ≫ s) : Scheme.IsRationalOver t := by
+  have : IsModification U.toBase := hU.isModification_of_smoothOfRelativeDimension_two t
+  have : IsModification (e.inv ≫ U.toBase) := inferInstance
+  have : Scheme.IsRationalOver ((e.inv ≫ U.toBase) ≫ t) := by
+    rw [Category.assoc, he]
+    exact hT.isRationalOver s
+  obtain ⟨p, hp⟩ := IsModification.birationalOver (e.inv ≫ U.toBase)
+  have h : Scheme.BirationalOver ((e.inv ≫ U.toBase) ≫ t) t :=
+    ⟨p, by simpa only [Category.assoc, Category.id_comp] using congrArg (· ≫ t) hp⟩
+  exact h.symm.isRationalOver _ _
 
 end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

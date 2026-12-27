@@ -97,6 +97,7 @@ theorem binomialCenter_comp_torusTranslation_hom (χ : Chars)
       ρ.binomialCenter k hdim hm hprim (c / χ (ofAdd m)) := by
   have heq := ρ.binomialCenterEval_comp_charTwist k χ hdim hm hprim c
   rw [binomialCenter_def, Category.assoc, Φ.affineChartι_comp_torusTranslationIso_hom k,
+    IsIntegralLattice.affineChartTranslationIso_hom,
     ← Category.assoc, ← Spec.map_comp, ρ.binomialCenter_def]
   congr 2
   exact CommRingCat.hom_ext (congrArg AlgHom.toRingHom heq)

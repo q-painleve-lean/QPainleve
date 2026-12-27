@@ -68,3 +68,56 @@ theorem Function.Commute.exists_eq_smul_one_of_semilinear
     have hx := LinearMap.mem_ker.mp (show x ∈ LinearMap.ker d.val by rw [ht]; exact trivial)
     change ι c • x - f x = 0 at hx
     exact (sub_eq_zero.mp hx).symm
+
+namespace Function.Semiconj
+
+variable {L V W : Type*} [Field L] [AddCommGroup V] [Module L V] [FiniteDimensional L V]
+  [AddCommGroup W] [Module L W] [FiniteDimensional L W] {σ : L →+* L}
+  {H : W →ₛₗ[σ] W} {f g : V →ₗ[L] W}
+
+/-- A nonzero intertwiner from a simple semilinear operator to an operator of the
+same finite rank is bijective. Only the source operator needs to be simple. -/
+theorem bijective_of_semilinear {F : V →ₛₗ[σ] V} (h : Function.Semiconj f F H)
+    (hs : ∀ U : Submodule L V, Set.MapsTo F U U → U = ⊥ ∨ U = ⊤)
+    (hd : finrank L V = finrank L W) (hf : f ≠ 0) : Function.Bijective f := by
+  have hk : Set.MapsTo F (LinearMap.ker f) (LinearMap.ker f) := by
+    intro x hx
+    rw [SetLike.mem_coe, LinearMap.mem_ker, h, show f x = 0 from hx, map_zero]
+  rcases hs _ hk with hb | ht
+  · have hi := LinearMap.ker_eq_bot.mp hb
+    exact ⟨hi, (LinearMap.injective_iff_surjective_of_finrank_eq_finrank hd).mp hi⟩
+  · exact (hf (LinearMap.ker_eq_top.mp ht)).elim
+
+/-- Over algebraically closed constants, a nonzero intertwiner from a simple
+semilinear equivalence generates all intertwiners to an operator of the same
+finite rank, with a unique scalar in the fixed field. -/
+theorem iff_existsUnique_smul_of_semilinear {k : Type*} [Field k] [IsAlgClosed k]
+    (ι : k →+* L) {τ : L →+* L} [RingHomInvPair σ τ] [RingHomInvPair τ σ]
+    (hσ : ∀ z, σ z = z ↔ z ∈ Set.range ι)
+    {F : V ≃ₛₗ[σ] V}
+    (hs : ∀ U : Submodule L V, Set.MapsTo F U U → U = ⊥ ∨ U = ⊤)
+    (hd : finrank L V = finrank L W) (h : Function.Semiconj f F H) (hf : f ≠ 0) :
+    Function.Semiconj g F H ↔ ∃! c : k, g = ι c • f := by
+  constructor
+  case mpr =>
+    rintro ⟨c, rfl, _⟩ x
+    rw [LinearMap.smul_apply, LinearMap.smul_apply, h x, map_smulₛₗ, (hσ _).mpr ⟨c, rfl⟩]
+  intro hg
+  have hi := bijective_of_semilinear (F := F.toLinearMap) h hs hd hf
+  let e := LinearEquiv.ofBijective f hi
+  let d := e.symm.toLinearMap.comp g
+  have hd' (x) : f (d x) = g x := e.apply_symm_apply _
+  have hc : Function.Commute F d := by
+    intro x
+    apply hi.injective
+    rw [h, hd', hd', hg]
+  obtain ⟨c, hc⟩ := Function.Commute.exists_eq_smul_one_of_semilinear
+    (F := F) (f := d) ι hσ hs hc
+  have he : g = ι c • f := by
+    refine LinearMap.ext fun x ↦ ?_
+    rw [LinearMap.smul_apply, ← hd', hc]
+    simp
+  refine ⟨c, he, fun y hy ↦ ?_⟩
+  exact ι.injective (smul_left_injective L hf (hy.symm.trans he))
+
+end Function.Semiconj

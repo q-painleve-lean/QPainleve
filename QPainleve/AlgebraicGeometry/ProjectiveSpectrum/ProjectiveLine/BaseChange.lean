@@ -5,14 +5,18 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import TauCeti.AlgebraicGeometry.Morphisms.RelativeDimension
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Points
 
+import TauCeti.AlgebraicGeometry.Curves.ProjectiveLine.Basic
+
 /-!
-# Composition of projective-line base changes
+# Base change and fibers of projective lines
 
 The native coefficient extensions of the projective line compose along a tower
 of algebras. This identifies successive chart restrictions with a single
-restriction on the coefficients.
+restriction on the coefficients. The fiber over a point of an affine base is the
+projective line over its residue field.
 -/
 
 public section
@@ -40,4 +44,37 @@ theorem baseChangeProjection_comp_baseChangeProjection :
   · intro m
     simp [GradedRingHom.coe_toRingHom, ← IsScalarTower.algebraMap_apply R A B]
 
+local notation "π" => (projectiveLine R ↘ Spec (CommRingCat.of R))
+
+/-- The projective line over the residue field represents the scheme fiber.
+Both projections are specified, to transport coefficient sheaves and the
+residue-field action on sections. -/
+theorem exists_fiber_iso (s : Spec (.of R)) :
+    let := (Spec (.of R)).fromSpecResidueField s
+    let A := (Spec (.of R)).residueField s
+    let : Algebra R A := (Spec.preimage this).hom.toAlgebra
+    ∃ e : projectiveLine A ≅ (π).fiber s,
+      e.hom ≫ (π).fiberι s = baseChangeProjection R A ∧
+      e.hom ≫ (π).fiberToSpecResidueField s = (projectiveLine A ↘ Spec (.of A)) := by
+  intro t A _
+  let H := (isPullback_baseChangeProjection_of_spec R t).flip
+  let W := IsPullback.of_hasPullback π t
+  exact ⟨H.isoIsPullback _ _ W, H.isoIsPullback_hom_fst _ _ W, H.isoIsPullback_hom_snd _ _ W⟩
+
 end TauCeti.AlgebraicGeometry.projectiveLine
+
+open TauCeti.AlgebraicGeometry
+
+namespace AlgebraicGeometry.Scheme.Hom
+
+/-- An abstract projective-line description on each residue fiber implies
+relative dimension at most one. -/
+theorem relativeDimensionLE_one_of_projectiveLine_fibers {X S : Scheme.{u}} (f : X ⟶ S)
+    (hP : ∀ s : S, Nonempty (projectiveLine (S.residueField s) ≅ f.fiber s)) :
+    RelativeDimensionLE 1 f := by
+  refine ⟨fun s ↦ ?_⟩
+  obtain ⟨e⟩ := hP s
+  rw [← e.hom.homeomorph.isHomeomorph.topologicalKrullDim_eq]
+  exact (projectiveLine.isCurveOver (S.residueField s)).topologicalKrullDim_eq_one.le
+
+end AlgebraicGeometry.Scheme.Hom

@@ -10,7 +10,7 @@ public import QPainleve.Geometry.Toric.Fan.Ruling.Hirzebruch.SplitBundle
 public import TauCeti.AlgebraicGeometry.IntersectionNumber.ExceptionalCurve.Basic
 
 import QPainleve.AlgebraicGeometry.Chow.RationalSurface.MinimalModel
-import QPainleve.Geometry.Toric.Fan.Hirzebruch.Minimal
+import QPainleve.Geometry.Toric.Fan.Hirzebruch.Minimal.Basic
 
 /-!
 # Hirzebruch models of rational ruled surfaces

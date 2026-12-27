@@ -334,7 +334,9 @@ the original surface. -/
     LinearMap.BilinForm.restrict_apply, LinearMap.domRestrict_apply]
 
 include hJ hT he hD in
-private theorem chargeKernelIntersectionForm_eq_internal (x y : (rayChargeMap s).ker) :
+/-- The transported form agrees with the intersection form on the internal toric marking
+after lifting the charge coordinates to its boundary orthogonal complement. -/
+theorem chargeKernelIntersectionForm_eq_internal (x y : (rayChargeMap s).ker) :
     let _ := isPerfPair_internal_markedForm k hΦ hdim s m hm hprim c J hJ hT e he
     let lift := (boundaryOrthogonalEquivChargeKernel k hΦ s B₁).symm
     chargeKernelIntersectionForm k hΦ hdim s m hm hprim c J hJ hT e he hD x y =
