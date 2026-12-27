@@ -7,8 +7,6 @@ module
 
 public import TauCeti.Data.ZMod.IntCast
 public import Mathlib.Data.Rat.Floor
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
 import TauCeti.Data.ZMod.Basic
 import Mathlib.Tactic.LinearCombination
 
