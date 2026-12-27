@@ -7,11 +7,12 @@ module
 
 public import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Basic
 public import QPainleve.Geometry.Toric.Fan.Picard.Orthogonal
-public import QPainleve.Geometry.Toric.Fan.RelationNorm
+public import QPainleve.Geometry.Toric.Fan.Picard.Norm.Relation
 public import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 
 import QPainleve.LinearAlgebra.BilinearForm.Radical
 import QPainleve.SignedClusterModularGroup.BoundaryCycle
+import TauCeti.LinearAlgebra.QuadraticForm.Radical
 
 /-!
 # The primitive relation marked by a boundary cycle
@@ -83,14 +84,10 @@ theorem chargeKernelIntersectionForm_eq_neg_relationNorm [IsIntegral X]
     chargeKernelIntersectionForm F hΦ rankTwo s m hm hprim c J hJ hT e he hD y y =
       -relationNorm b a ⟨y.val, by rw [← rayChargeMap_eq_linearCombination]; exact y.property⟩ := by
   intro
-  have : Nontrivial N := b.equivFun.toEquiv.nontrivial
-  have : Nonempty Φ.Ray := Φ.nonempty_ray_of_isComplete hc
-  have : NeZero (Nat.card Φ.Ray) := ⟨Nat.card_pos.ne'⟩
-  obtain ⟨u, -, hu⟩ := (existsUnique_cyclicRayNumbering b hΦ hc (Classical.arbitrary Φ.Ray)).exists
-  rw [chargeKernelIntersectionForm_norm_eq_sum_det F hΦ rankTwo s m hm hprim c J hJ hT e he hD
-    b hc u hu, relationNorm_eq_of_cyclicRayNumbering b hΦ u hu s, orderedRelationNorm_apply,
-    chargeNorm_reverse, neg_add]
-  simp only [Function.comp_apply, sub_eq_add_neg]
+  obtain ⟨n, hn, u, hu⟩ := exists_cyclicRayNumbering b hΦ hc
+  rw [chargeKernelIntersectionForm_eq_internal F hΦ rankTwo s m hm hprim c J hJ hT e he hD y y]
+  let := isPerfPair_internal_markedForm F hΦ rankTwo s m hm hprim c J hJ hT e he
+  exact boundaryOrthogonalEquivChargeKernel_symm_norm F b hΦ hc u hu s y
 
 variable [rational : Scheme.IsRationalOver (X ↘ Spec (.of F))]
 
@@ -126,25 +123,28 @@ theorem exists_primitive_radical_relation_of_cycle
   let : IsNoetherian X := isNoetherian_of_finiteType fX
   let := (fX).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
   let : Module.Finite ℤ (Pic(X)) := X.finite_picard_of_isRationalOver F
-  let : LinearMap.IsPerfPair A := Chow.isPerfPair_intersectionBilinForm_of_isRationalOver F X
+  let hperfect : LinearMap.IsPerfPair A :=
+    Chow.isPerfPair_intersectionBilinForm_of_isRationalOver F X
   let j : (v).ker ≃ₗ[ℤ] K :=
     LinearEquiv.ofEq _ _ (congrArg LinearMap.ker (rayChargeMap_eq_linearCombination s))
   let : (Φ.finiteFanScheme F).IsProjectiveOver F := hproj
   let p := (q).trans j
   have hnorm (x : K) :
-      relationNorm b a x = -A (p.symm x).val (p.symm x).val := by
+      (-relationNorm b a) x = A (p.symm x).val (p.symm x).val := by
     let y := j.symm x
     have hh := chargeKernelIntersectionForm_eq_neg_relationNorm
       F hΦ b hc s m hm hprim c J hJ hT e he hD y
     dsimp only at hh
     rw [chargeKernelIntersectionForm_apply] at hh
-    exact (neg_eq_iff_eq_neg.mp hh.symm)
+    exact hh.symm
   have hB := Chow.isSymm_intersectionBilinForm F X
   have hrad : M ⊓ (A).orthogonal M = ℤ ∙ δ := by
     rw [hspan]
     exact QPainleve.BoundaryCycle.span_inf_orthogonal hGram hB
   obtain ⟨d, hd, hp, hr⟩ :=
-    LinearMap.BilinForm.radical_eq_span_of_orthogonal_marking hrad (hB.restrict _) hδ p hnorm
+    LinearMap.BilinForm.radical_eq_span_of_orthogonal_marking hperfect.separatingLeft hrad
+      (hB.restrict _) hδ p hnorm
+  rw [QuadraticMap.radical_neg] at hr
   refine ⟨d, ?_, hr, p.symm d, hd, ?_⟩
   · let : Module.IsTorsionFree ℤ N := b.isTorsionFree
     let : HasUniqueDiv N := .of_isTorsionFree ℤ N
