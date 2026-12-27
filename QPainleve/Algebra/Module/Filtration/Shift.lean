@@ -35,23 +35,15 @@ variable (h k : ι → ℤ) {α : Type*} (P : ι → ℤ → α)
   funext i
   exact TauCeti.Graded.shift_zero (P i)
 
-theorem shiftSteps_add : shiftSteps (h + k) P = shiftSteps h (shiftSteps k P) := by
+@[simp] theorem shiftSteps_add : shiftSteps h (shiftSteps k P) = shiftSteps (h + k) P := by
   funext i
-  exact (TauCeti.Graded.shift_shift (P i) (k i) (h i)).symm
+  exact TauCeti.Graded.shift_shift (P i) (k i) (h i)
 
 /-- A fixed homogeneous action has the same degrees after any reindexing. -/
 theorem shiftSteps_map (P : ι → ℤ → Submodule R M) {A : Module.End R M} {w : ι → ℤ}
     (ha : ∀ i n, (P i n).map A = P i (n + w i)) (i : ι) (n : ℤ) :
     (shiftSteps h P i n).map A = shiftSteps h P i (n + w i) := by
   rw [shiftSteps_apply, shiftSteps_apply, ha, add_right_comm]
-
-/-- Shift commutes with the image of scalar extension. -/
-theorem shiftSteps_baseChange {R M : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
-    (P : ι → ℤ → Submodule R M) (S : Type*) [Semiring S] [Algebra R S] :
-    shiftSteps h (fun i n ↦ (P i n).baseChange S) =
-      fun i n ↦ (shiftSteps h P i n).baseChange S := by
-  funext i n
-  simp only [shiftSteps_apply]
 
 /-- The same linear map carries every step onto its counterpart after
 translation precisely when it did so before translation. In particular

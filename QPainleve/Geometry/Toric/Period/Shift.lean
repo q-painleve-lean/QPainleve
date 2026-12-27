@@ -16,9 +16,9 @@ the negative pairing.
 
 public section
 
-open Multiplicative TauCeti.SplitTorus
+open Multiplicative
 
-namespace QPainleve.ToricQConnection
+namespace TauCeti.SplitTorus
 
 variable {ι : Type*} {R : Type*} [CommRing R]
 
@@ -32,8 +32,8 @@ def shiftCenters {G : Type*} [Group G] (q : G) (h : ι → ℤ) (t : ι → G) :
 @[simp] theorem shiftCenters_zero {G : Type*} [Group G] (q : G) (t : ι → G) :
     shiftCenters q 0 t = t := by funext i; simp
 
-theorem shiftCenters_add {G : Type*} [Group G] (q : G) (h k : ι → ℤ) (t : ι → G) :
-    shiftCenters q (h + k) t = shiftCenters q h (shiftCenters q k t) := by
+@[simp] theorem shiftCenters_add {G : Type*} [Group G] (q : G) (h k : ι → ℤ) (t : ι → G) :
+    shiftCenters q h (shiftCenters q k t) = shiftCenters q (h + k) t := by
   funext i
   simp [zpow_add, mul_assoc]
 
@@ -43,16 +43,22 @@ variable [Fintype ι] {N : Type*} [AddCommGroup N] (v : ι → N)
   (d : LinearMap.ker (Fintype.linearCombination ℤ v))
   (q : Rˣ) (t : ι → Rˣ) (h : ι → ℤ)
 
+/-- Shifting every center multiplies the period of any relation by the inverse
+power of the shift parameter given by its pairing with the shift. -/
+@[simp↓] theorem periodMap_shiftCenters (x : LinearMap.ker (Fintype.linearCombination ℤ v)) :
+    periodMap v (shiftCenters q h t) (ofAdd x) = periodMap v t (ofAdd x) * q ^ (-(h ⬝ᵥ x.val)) :=
+  periodMap_zpow_mul v t q h x
+
 /-- The normal period is unchanged by a shift orthogonal to the relation. -/
-theorem normalPeriod_shift (hd : h ⬝ᵥ d.val = 0) :
+theorem periodMap_shiftCenters_of_orthogonal (hd : h ⬝ᵥ d.val = 0) :
     periodMap v (shiftCenters q h t) (ofAdd d) = periodMap v t (ofAdd d) := by
-  rw [shiftCenters, periodMap_zpow_mul, hd, neg_zero, zpow_zero, mul_one]
+  rw [periodMap_shiftCenters, hd, neg_zero, zpow_zero, mul_one]
 
 /-- A shift pairing to one with the distinguished relation collapses
 the normal period to one. -/
-theorem normalPeriod_shift_one (ht : periodMap v t (ofAdd d) = q)
+theorem periodMap_shiftCenters_eq_one (ht : periodMap v t (ofAdd d) = q)
     (hd : h ⬝ᵥ d.val = 1) : periodMap v (shiftCenters q h t) (ofAdd d) = 1 := by
-  rw [shiftCenters, periodMap_zpow_mul, hd, ht, zpow_neg_one, mul_inv_cancel]
+  rw [periodMap_shiftCenters, hd, ht, zpow_neg_one, mul_inv_cancel]
 
 /-- For each relation the shift merely permutes the excluded powers of q.
 The formulation with units also detects collisions in residue fields. -/
@@ -64,21 +70,18 @@ theorem period_avoidance_shift_iff (x : LinearMap.ker (Fintype.linearCombination
   have he (n : ℤ) :
       ((periodMap v (shiftCenters q h t) (ofAdd x) : R) - ↑(q ^ n)) * ↑(q ^ k) =
         (periodMap v t (ofAdd x) : R) - ↑(q ^ (n + k)) := by
-    rw [shiftCenters, periodMap_zpow_mul, sub_mul, Units.val_mul, mul_assoc,
+    rw [periodMap_shiftCenters, sub_mul, Units.val_mul, mul_assoc,
       ← Units.val_mul, ← zpow_add, neg_add_cancel, zpow_zero, Units.val_one, mul_one,
       zpow_add, Units.val_mul]
-  refine Iff.trans (b := ∀ n : ℤ, IsUnit ((periodMap v t (ofAdd x) : R) - ↑(q ^ (n + k))))
-    (forall_congr' fun n ↦ ?_) ?_
-  · rw [← he, (q ^ k).isUnit.mul_right_iff]
-  exact (Equiv.addRight k).forall_congr_right
-    (q := fun n ↦ IsUnit ((periodMap v t (ofAdd x) : R) - ↑(q ^ n)))
+  refine (Equiv.addRight k).forall_congr fun n ↦ ?_
+  rw [Equiv.coe_addRight, ← he, (q ^ k).isUnit.mul_right_iff]
 
 /-- For q of infinite order the orthogonality condition is necessary as
 well as sufficient for a shift to preserve the normal period. -/
-theorem normalPeriod_shift_eq_iff (hq : Function.Injective fun n : ℤ ↦ q ^ n) :
+theorem periodMap_shiftCenters_eq_iff (hq : Function.Injective fun n : ℤ ↦ q ^ n) :
     periodMap v (shiftCenters q h t) (ofAdd d) = periodMap v t (ofAdd d) ↔
       h ⬝ᵥ d.val = 0 := by
-  rw [shiftCenters, periodMap_zpow_mul, mul_eq_left]
+  rw [periodMap_shiftCenters, mul_eq_left]
   simpa using (hq.eq_iff (a := -(h ⬝ᵥ d.val)) (b := 0))
 
 end Period
@@ -90,4 +93,4 @@ theorem map_shiftCenters {G G' : Type*} [Group G] [Group G'] (f : G →* G') (q 
   funext i
   simp
 
-end QPainleve.ToricQConnection
+end TauCeti.SplitTorus
