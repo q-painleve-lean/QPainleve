@@ -8,6 +8,7 @@ module
 public import QPainleve.Algebra.Group.ShiftProduct
 public import Mathlib.Algebra.Algebra.Hom
 public import TauCeti.Algebra.Ring.QPochhammer.Basic
+import QPainleve.Algebra.Algebra.Units
 
 /-!
 # Signed mutation factors in the localized algebra
@@ -112,9 +113,7 @@ variable {R A : Type*} [CommSemiring R] [CommRing A] [Algebra R A]
 
 private theorem pochhammerFactor_eq (i : ℤ) :
     1 - (q • C) * ↑((Units.map (algebraMap R A : R →* A) q) ^ i) = 1 - q ^ (i + 1) • C := by
-  rw [← map_zpow, Units.coe_map, mul_comm, Units.smul_def, zpow_add_one, Units.smul_def,
-    Units.val_mul, mul_smul, Algebra.smul_def (↑(q ^ i) : R)]
-  rfl
+  rw [mul_comm, Units.coe_map_algebraMap_zpow_mul, ← mul_smul, ← zpow_add_one]
 
 /-- Inverting the entire orbit makes the shifted q-Pochhammer product
 defined for every signed index. -/
