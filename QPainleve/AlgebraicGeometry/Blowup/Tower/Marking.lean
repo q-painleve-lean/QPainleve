@@ -14,6 +14,7 @@ import QPainleve.AlgebraicGeometry.Blowup.Point.Fiber
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.Morphisms.Smooth.Factorial
+import QPainleve.LinearAlgebra.BilinearForm.NegativeSummand
 import Mathlib.LinearAlgebra.Projection
 import TauCeti.AlgebraicGeometry.Morphisms.Dominant
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.IsoLocus
@@ -243,6 +244,10 @@ def picardIsometryOfCommonResolution : (F(X,m)).IsometryEquiv (F(Z,n)) :=
 theorem picardIsometryOfCommonResolution_apply (a : Pic(X) × (Fin m → ℤ)) :
     picardIsometryOfCommonResolution k hT hU e he a = E a := (rfl)
 
+@[simp]
+theorem picardIsometryOfCommonResolution_symm_apply (x : Pic(Z) × (Fin n → ℤ)) :
+    (picardIsometryOfCommonResolution k hT hU e he).symm x = (E).symm x := by rfl
+
 include he in
 /-- Orthogonality to the contracted exceptional classes is equivalent to vanishing
 of the exceptional coordinates in the marking of the contraction tower. -/
@@ -309,6 +314,38 @@ theorem picardHom_contractedPicardMarking_symm (a : Pic(X)) :
   let : IsNoetherian Z := isNoetherian_of_finiteType (f(k,Z))
   rw [coe_contractedPicardMarking_symm_apply, picardHom_picardEquivOfCommonResolution,
     picardHom_apply_zero_right, toMul_ofMul, pullback_comp]
+
+include he in
+/-- Contraction preserves the square exactly when the original class is orthogonal
+to the exceptional lattice. -/
+theorem intersectionBilinForm_fst_picardEquivOfCommonResolution_symm_eq_iff
+    (x : Pic(Z) × (Fin n → ℤ)) :
+    (B(X)) ((E).symm x).1 ((E).symm x).1 = (F(Z,n)) x x ↔ x ∈ K := by
+  rw [mem_orthogonal_markedExceptionalSpan_iff k hT hU e he]
+  exact (picardIsometryOfCommonResolution k hT hU e he).symm.toIsometry
+    |>.apply_fst_prod_neg_dotProductBilin_eq_iff x
+
+include hT he in
+/-- A class descends to the contracted surface exactly when it is orthogonal to the
+marked exceptional lattice. -/
+theorem exists_pullback_eq_picardHom_iff_mem_orthogonal_markedExceptionalSpan
+    (x : Pic(Z) × (Fin n → ℤ)) :
+    (∃ L : LineBundleClass X, Additive.ofMul (LineBundleClass.pullback (e.hom ≫ T.toBase) L) =
+      U.picardHom x) ↔ x ∈ K := by
+  let : IsNoetherian Z := noeth(Z)
+  constructor
+  · rintro ⟨L, h⟩
+    let x' := (contractedPicardMarking k hT hU e he).symm (Additive.ofMul L)
+    have h' : U.picardHom x'.val = U.picardHom x :=
+      (picardHom_contractedPicardMarking_symm k hT hU e he (Additive.ofMul L)).trans h
+    rw [← (hU.bijective_picardHom (f(k,Z))).1 h']
+    exact x'.property
+  intro hx
+  let μ := contractedPicardMarking k hT hU e he
+  let z : K := ⟨x, hx⟩
+  refine ⟨(μ z).toMul, ?_⟩
+  refine (picardHom_contractedPicardMarking_symm k hT hU e he (μ z)).symm.trans ?_
+  exact congrArg (fun y ↦ U.picardHom y.val) (μ.symm_apply_apply z)
 
 include hT he in
 /-- The marked pullback lattice of the base and the marked exceptional span are complements. -/
