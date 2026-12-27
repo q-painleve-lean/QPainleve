@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Fan.Picard.Contraction.Marking
-import QPainleve.AlgebraicGeometry.Morphisms.Smooth.Factorial
 import QPainleve.LinearAlgebra.BilinearForm.NegativeSummand
 
 /-!
@@ -29,7 +28,7 @@ universe u
 
 namespace TauCeti.Toric.Fan
 
-variable (k : Type u) [Field k] [IsAlgClosed k]
+variable (k : Type u) [Field k] [PerfectField k]
   {N : Type u} {V : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {Φ : Fan i} [h₀ : Nonempty Φ.cones] {n : ℕ}
   (hΦ : Φ.IsRegular) (b : Basis (Fin 2) ℤ N) (s : Fin n → Φ.Ray)
@@ -88,6 +87,8 @@ theorem exceptional_mem_orthogonal_markedExceptionalSpan_iff (j : Fin n) :
     simpa using h hmem
   intro h ρ hmem
   simp [show s j ≠ ρ from fun he ↦ h (he.symm ▸ hmem)]
+
+variable [IsAlgClosed k]
 
 /-- The downstairs class of an exceptional label has square minus one precisely
 when its marked ray survives. -/

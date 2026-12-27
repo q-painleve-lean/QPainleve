@@ -22,8 +22,8 @@ public section
 
 namespace LinearMap.BilinForm.Isometry
 
-variable {R M N ι : Type*} [CommRing R] [AddCommGroup M] [Module R M]
-  [AddCommGroup N] [Module R N] [Fintype ι]
+variable {R M N ι : Type*} [CommRing R] [AddCommMonoid M] [Module R M]
+  [AddCommMonoid N] [Module R N] [Fintype ι]
   {B : LinearMap.BilinForm R M} {C : LinearMap.BilinForm R N}
   (f : B →bᵢ (C.prod (-(dotProductBilin R R : LinearMap.BilinForm R (ι → R)))))
 
