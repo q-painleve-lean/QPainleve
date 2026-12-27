@@ -45,23 +45,18 @@ theorem eq_bot_or_eq_top_of_index_bound {K V : Type*} [DivisionRing K] [AddCommG
         periodMap v t (ofAdd x) = q ^ n ∧ relationNorm b v x ≤ 2)
     (W : Submodule K V) (hW : Set.MapsTo F W W) : W = ⊥ ∨ W = ⊤ := by
   by_contra! h
-  obtain ⟨U, ⟨hne, hU, hle⟩, hmin⟩ := exists_minimal_of_wellFoundedLT
-    (fun U : Submodule K V ↦ U ≠ ⊥ ∧ Set.MapsTo F U U ∧ U ≤ W)
-    ⟨W, h.1, hW, le_rfl⟩
+  obtain ⟨U, hle, hmin⟩ := exists_minimal_le_of_wellFoundedLT
+    (fun U : Submodule K V ↦ U ≠ ⊥ ∧ Set.MapsTo F U U) W ⟨h.1, hW⟩
   have hlt : U ≠ ⊤ := ne_top_of_le_ne_top h.2 hle
-  obtain ⟨x, n, hdim, hp, hi⟩ := hlocal U hlt
-    ⟨⟨hne, hU⟩, fun _ hs hsU ↦ hmin ⟨hs.1, hs.2, hsU.trans hle⟩ hsU⟩
+  obtain ⟨x, n, hdim, hp, hi⟩ := hlocal U hlt hmin
   have hx : x ∉ (relationNorm b v).radical := by
     suffices hn : x ∉ ℤ ∙ d from fun hx ↦ hn (hd hx)
     rw [Submodule.mem_span_singleton]
     rintro ⟨a, rfl⟩
     rw [map_smul, hr, smul_eq_mul] at hdim
-    have hl := Submodule.finrank_lt hlt
-    have hu : 0 < finrank K U := Nat.pos_of_ne_zero (mt Submodule.finrank_eq_zero.mp hne)
-    have hpos : (0 : ℤ) < finrank K V := by omega
-    have ha : 0 < a := (Int.mul_lt_mul_right hpos).mp (by rw [zero_mul, hdim]; omega)
-    have hb : a < 1 := (Int.mul_lt_mul_right hpos).mp (by rw [one_mul, hdim]; omega)
-    omega
+    exact Nat.not_dvd_of_pos_of_lt (Submodule.one_le_finrank_iff.mpr hmin.1.1)
+      (Submodule.finrank_lt hlt)
+      (Int.natCast_dvd_natCast.mp (dvd_iff_exists_eq_mul_left.mpr ⟨a, hdim.symm⟩))
   exact (by decide : ¬ (4 : ℤ) ≤ 2) ((hG.four_le_relationNorm hv hQ x hx hp).trans hi)
 
 end QPainleve.ToricQConnection

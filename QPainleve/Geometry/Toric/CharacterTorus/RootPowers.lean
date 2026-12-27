@@ -7,6 +7,7 @@ module
 
 public import QPainleve.Geometry.Toric.RelationNorm
 public import QPainleve.Geometry.Toric.CharacterTorus.PeriodMap
+import TauCeti.LinearAlgebra.QuadraticForm.Basic
 
 /-!
 # Root periods of pairs of toric centers
@@ -121,7 +122,7 @@ theorem AvoidsRootPowers.four_le_relationNorm (hG : AvoidsRootPowers b v t q)
     apply hx
     rw [QuadraticMap.radical_eq_ker_polarBilin_of_isAddTorsionFree]
     refine (LinearMap.BilinForm.apply_apply_same_eq_zero_iff (relationNorm b v).polarBilin
-      (fun y ↦ ?_) ⟨fun y z ↦ QuadraticMap.polar_comm (relationNorm b v) y z⟩).mp ?_
+      (fun y ↦ ?_) ⟨(relationNorm b v).isSymm_polarBilin.eq⟩).mp ?_
     · rw [QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar_self, two_smul]
       exact add_nonneg (hQ y) (hQ y)
     · rw [QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar_self, he, smul_zero]
