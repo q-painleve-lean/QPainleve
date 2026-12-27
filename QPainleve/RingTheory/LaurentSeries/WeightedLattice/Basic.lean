@@ -219,9 +219,8 @@ omit [IsOrderedAddMonoid Γ] in
 theorem weightedLattice_le {w w' : ι → Γ} {c d : Γ}
     (h : ∀ i, d - w' i ≤ c - w i) :
     weightedLattice R V w c ≤ weightedLattice R V w' d := by
-  intro X hx
-  rw [mem_weightedLattice_iff_forall_mem_lattice] at hx ⊢
-  exact fun i ↦ lattice_antitone (Int.ceil_le_ceil (h i)) (hx i)
+  rw [weightedLattice_eq_pi, weightedLattice_eq_pi]
+  exact Submodule.pi_mono fun i _ ↦ lattice_antitone (Int.ceil_le_ceil (h i))
 
 omit [IsOrderedAddMonoid Γ] in
 /-- Comparison for matrices with independently varying entry bounds. -/

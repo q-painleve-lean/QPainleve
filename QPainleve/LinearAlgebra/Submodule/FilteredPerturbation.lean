@@ -34,9 +34,8 @@ theorem bijOn_sub_of_bijOn (hF : IsCompleteFiltration F) {f g : M →+ N}
     rw [← (hf n).image_eq, ← (hf m).image_eq]
     exact Set.image_mono (hF.antitone h)
   have hs (y : N) (hy : ∀ n, y ∈ G n) : y = 0 := by
-    have hinj := (hf 0).injOn.mono (Set.iUnion_subset fun n ↦
-      show (F n : Set M) ⊆ F 0 from hF.antitone (Nat.zero_le n))
-    obtain ⟨x, hx, rfl⟩ := Set.surjOn_iInter_iInter (fun n ↦ (hf n).surjOn) hinj
+    have hanti : Antitone fun n ↦ (F n : Set M) := fun _ _ h ↦ hF.antitone h
+    obtain ⟨x, hx, rfl⟩ := (Set.bijOn_iInter_of_directed hanti.directed_le hf).surjOn
       (Set.mem_iInter.mpr hy)
     rw [hF.eq_zero_of_forall_mem x (Set.mem_iInter.mp hx), map_zero]
   refine (hF.restrictScalars ℤ).bijOn_of_graded (G := fun n ↦ (G n).restrictScalars ℤ)
