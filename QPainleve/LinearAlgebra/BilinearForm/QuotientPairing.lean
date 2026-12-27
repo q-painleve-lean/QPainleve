@@ -67,10 +67,11 @@ theorem orthogonalBilinEquivDualQuotient_symm_apply_eq_iff (hi : B.SeparatingRig
 
 /-- For an adjoint pair, orthogonality to a sum of two ranges imposes the
 first orthogonality condition and the vanishing of the adjoint of the second map. -/
-theorem orthogonalBilin_range_coprod_eq_inf_ker {R A M N M' N' : Type*} [CommSemiring R]
+theorem orthogonalBilin_range_coprod_eq_inf_ker {R A M N M' N' P : Type*} [CommSemiring R]
     [AddCommMonoid A] [Module R A] [AddCommMonoid M] [Module R M] [AddCommMonoid N] [Module R N]
     [AddCommMonoid M'] [Module R M'] [AddCommMonoid N'] [Module R N']
-    {B : M →ₗ[R] N →ₗ[R] R} {C : M' →ₗ[R] N' →ₗ[R] R} (hC : C.SeparatingRight)
+    [AddCommMonoid P] [Module R P]
+    {B : M →ₗ[R] N →ₗ[R] P} {C : M' →ₗ[R] N' →ₗ[R] P} (hC : C.SeparatingRight)
     (f : A →ₗ[R] M) {d : M' →ₗ[R] M} {d' : N →ₗ[R] N'} (hd : ∀ x y, B (d x) y = C x (d' y)) :
     (range (f.coprod d)).orthogonalBilin B = (range f).orthogonalBilin B ⊓ ker d' := by
   rw [range_coprod, orthogonalBilin_sup, ← Submodule.map_top d,
