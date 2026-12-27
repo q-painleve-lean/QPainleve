@@ -135,10 +135,8 @@ theorem exchangeKernelEquiv_toLinearMap_eq_smul_picard_pullback
   have h₁ (x : Orth[B₁,d₁]) : (f₁ x : Fin r → ℤ) = e₁ x := by simp [f₁, he₁ x]
   have htransport (x : Orth[B₁,d₁]) :=
     R.exponentEquiv_eq_signed_picard_pullback hmark₀ hmark₁ f₀ f₁ hf₀ hf₁ hC
-      Q₀.rayOrder (fun j ↦ (Q₀.cycle.component_apply j).symm.trans (Q₀.component_eq j))
-      (fun j ↦ (Q₀.positive j).1) Q₀.exists_cone_of_numbered_node
-      Q₁.rayOrder (fun j ↦ (Q₁.cycle.component_apply j).symm.trans (Q₁.component_eq j))
-      (fun j ↦ (Q₁.positive j).1) Q₁.exists_cone_of_numbered_node
+      Q₀.rayOrder Q₀.vertex_eq Q₀.det_succ Q₀.exists_cone_of_numbered_node
+      Q₁.rayOrder Q₁.vertex_eq Q₁.det_succ Q₁.exists_cone_of_numbered_node
       (fun q ↦ by
         obtain ⟨P, hP⟩ :=
           (models₀ q).exists_isNodalContraction (M₀ _).isEffectiveCartier_boundaryIdeal

@@ -59,6 +59,24 @@ theorem boundaryNormalizationComponentEquiv_rayEquivOfNodalCycleNumbering
       A.component j :=
   Equiv.apply_symm_apply _ _
 
+/-- The numbered components determine the ray order uniquely. -/
+theorem rayEquivOfNodalCycleNumbering_eq
+    (A : NodalCycleNumbering (k := k) (X := C[Φ]) p n) (v : ZMod n ≃ Φ.Ray)
+    (h : ∀ j, A.component j = Φ.boundaryNormalizationComponentEquiv k (v j)) :
+    Φ.rayEquivOfNodalCycleNumbering k A = v := by
+  refine Equiv.ext fun j ↦ (Φ.boundaryNormalizationComponentEquiv k).injective ?_
+  rw [boundaryNormalizationComponentEquiv_rayEquivOfNodalCycleNumbering, h]
+
+/-- Reversing the numbered boundary negates the ray index. -/
+@[simp]
+theorem rayEquivOfNodalCycleNumbering_reverse_apply
+    (A : NodalCycleNumbering (k := k) (X := C[Φ]) p n) (j : ZMod n) :
+    Φ.rayEquivOfNodalCycleNumbering k A.reverse j =
+      Φ.rayEquivOfNodalCycleNumbering k A (-j) := by
+  apply (Φ.boundaryNormalizationComponentEquiv k).injective
+  simp only [boundaryNormalizationComponentEquiv_rayEquivOfNodalCycleNumbering,
+    NodalCycleNumbering.reverse_component]
+
 /-- Rotating the boundary numbering translates the ray labels by the same offset. -/
 @[simp]
 theorem rayEquivOfNodalCycleNumbering_rotate_apply
