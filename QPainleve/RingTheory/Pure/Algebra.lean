@@ -41,7 +41,6 @@ theorem LinearMap.IsPure.isLocalHom_algebraMap (hp : (Algebra.linearMap R A).IsP
     have hinj := (hp.algebraMap_tensorProduct (R ⧸ I)).injective
     have := Function.Injective.nontrivial hinj
     have hy := h.map (Algebra.TensorProduct.includeRight (R := R) (A := R ⧸ I) (B := A))
-    rw [Algebra.TensorProduct.includeRight_apply,
-      ← mul_one (algebraMap R A r), ← Algebra.smul_def, ← TensorProduct.smul_tmul,
-      Algebra.smul_def, hzero, zero_mul, TensorProduct.zero_tmul] at hy
+    rw [AlgHom.commutes, IsScalarTower.algebraMap_apply R (R ⧸ I) ((R ⧸ I) ⊗[R] A),
+      hzero, map_zero] at hy
     exact not_isUnit_zero hy

@@ -78,12 +78,9 @@ theorem baseChange_eq_zero_iff_existsUnique_smul_of_isPure
       exact one_ne_zero (hp.injective_tmul I.ResidueField
         (hz.trans (TensorProduct.zero_tmul I.ResidueField e).symm))) hd,
     Submodule.mem_span_singleton]
-  constructor
-  · rintro ⟨c, hc⟩
-    refine ⟨c, hc.symm, fun y hy ↦ hp.injective_tmul S ?_⟩
-    simpa only [TensorProduct.smul_tmul', smul_eq_mul, mul_one] using hy.symm.trans hc.symm
-  · rintro ⟨c, rfl, _⟩
-    exact ⟨c, rfl⟩
+  simp_rw [← TensorProduct.tmul_eq_smul_one_tmul]
+  rw [← (hp.injective_tmul S).existsUnique_iff_exists (b := x)]
+  simp only [eq_comm]
 
 include hev in
 /-- On every test algebra the solutions with invertible evaluation are precisely
@@ -94,9 +91,7 @@ theorem baseChange_eq_zero_and_isUnit_iff_existsUnique_units_smul_of_isPure
       ∃! c : Sˣ, x = c.val • ((1 : S) ⊗ₜ[R] e) := by
   have hp' : (toSpanSingleton R M e).IsPure := by
     apply IsPure.of_comp (g := ev)
-    rwa [comp_toSpanSingleton, hev, show toSpanSingleton R A 1 = Algebra.linearMap R A by
-      ext
-      simp]
+    rwa [comp_toSpanSingleton, hev, toSpanSingleton_one_eq_algebraLinearMap]
   let := (hp.algebraMap_tensorProduct S).isLocalHom_algebraMap
   rw [baseChange_eq_zero_iff_existsUnique_smul_of_isPure he hd hp']
   constructor
