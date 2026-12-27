@@ -290,7 +290,7 @@ local notation "p[" b "," ρ "," c "]" =>
 point on the other fan if the second subdivision contracts the lifted ray to that point. -/
 theorem finiteFanSchemeHom_eq_distinguishedSection_of_binomialCenter
     (s : F.IsSubdivision Φ) (t : F.IsSubdivision Ψ)
-    (b : Module.Basis (Fin 2) ℤ N) (hF : F.IsRegular) (τ : Ψ.cones) (ρ : Φ.Ray)
+    (b : Module.Basis (Fin 2) ℤ N) (τ : Ψ.cones) (ρ : Φ.Ray)
     (hcontract : (Ψ.distinguishedSection (R := k) τ).ker.comap π[t] =
       F.rayIdealSheaf k (s.liftRay ρ))
     (c : kˣ) {z : X[F]} (hz : π[s] z = p[b,ρ,c] pt) :
@@ -303,7 +303,7 @@ theorem finiteFanSchemeHom_eq_distinguishedSection_of_binomialCenter
       (ρ.surjective_detCharacter b) c (Set.mem_range_self pt)
   have hqz : q = z := (π[s]).injOn_preimage_isoLocus (by rwa [Set.mem_preimage, hq])
     (by rwa [Set.mem_preimage, hz]) (hq.trans hz.symm)
-  have hs := ((s.liftRay ρ).binomialCenter_mem_support_sdiff_colon k hF dim(b)
+  have hs := ((s.liftRay ρ).binomialCenter_mem_support_sdiff_colon k dim(b)
     (b.detDualEquiv_self _) ((s.liftRay ρ).surjective_detCharacter b) c pt).1
   let : IsClosedImmersion (Ψ.distinguishedSection (R := k) τ) :=
     Ψ.isClosedImmersion_distinguishedSection (R := k) τ

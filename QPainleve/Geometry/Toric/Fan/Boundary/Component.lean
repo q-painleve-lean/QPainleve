@@ -12,7 +12,7 @@ public import QPainleve.Geometry.Toric.BaseChange.Boundary.StrictTransform
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Colon
 
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Section
-import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Subtraction
+import TauCeti.AlgebraicGeometry.IdealSheaf.Product
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 import TauCeti.AlgebraicGeometry.IdealSheaf.OfIdealTop
 import TauCeti.AlgebraicGeometry.IdealSheaf.VanishingIdeal
@@ -42,7 +42,7 @@ variable (k : Type u) {N : Type u} {V : Type*}
 
 local notation "D" => Φ.boundaryIdealSheaf k
 
-variable (ρ : Φ.Ray) (hΦ : Φ.IsRegular)
+variable (ρ : Φ.Ray)
 
 variable (hdim : Module.finrank ℤ N = 2) {m : N →+ ℤ}
   (hm : m ρ.primitiveGenerator = 0) (hprim : Function.Surjective m)
@@ -184,35 +184,29 @@ variable (c : kˣ) (τ : Φ.Ray)
 
 local notation "center" => Ray.binomialCenterOnBoundary ρ k hdim hm hprim c
 
-include hΦ in
 /-- Over every prime, the binomial section avoids the residual toric boundary. -/
 theorem Ray.binomialCenter_mem_support_sdiff_colon (x : PrimeSpectrum k) :
     ρ.binomialCenter k hdim hm hprim c x ∈
       ((Φ.rayIdealSheaf k ρ).support : Set (Φ.finiteFanScheme k)) \
         ((D).colon (Φ.rayIdealSheaf k ρ)).support := by
-  let j := Φ.affineChartι k ρ.toCone
-  let C := Φ.rayIdealSheaf k ρ
-  have hDC : D ≤ C := boundaryIdealSheaf_le_rayIdealSheaf k ρ
-  have hC := Φ.isEffectiveCartier_rayIdealSheaf k hΦ ρ
-  have hcart : (C.comap j).IsEffectiveCartier := hC.comap j
-  have heq : (D).comap j = C.comap j := by
-    rw [comap_rayBoundaryIdeal_eq_ker_orbitToRayChart k ρ hdim hm hprim]
-    simpa only [ker_subschemeι] using
-      ker_eq_comap_of_isPullback _ (ρ.isPullback_orbitToBoundary k hdim hm hprim) |>.symm
-  have hres : ((D).colon C).comap j = ⊤ := by
-    rw [comap_colon _ _ hC.locallyPrincipal hDC j hcart, heq, colon_self]
-  constructor
-  · exact (ρ.binomialCenter_apply_mem_support_rayBoundaryIdeal_iff k hdim hm hprim c ρ x).mpr rfl
-  · have hx : ρ.binomialCenter k hdim hm hprim c x ∈ Set.range j := by
-      rw [Ray.binomialCenter_def]
-      exact Set.mem_range_self _
-    obtain ⟨y, hy⟩ := hx
-    rw [← hy]
-    intro hmem
-    have hx' : y ∈ (((D).colon C).comap j).support := by
-      simpa only [← SetLike.mem_coe, support_comap, Closeds.coe_preimage, Set.mem_preimage]
-        using hmem
-    rwa [hres, support_top] at hx'
+  classical
+  let _ := Fintype.ofFinite Φ.Ray
+  let J (τ : {τ : Φ.Ray // τ ≠ ρ}) := Φ.rayIdealSheaf k τ
+  have hJ : ∏ τ, J τ ≤ (D).colon (Φ.rayIdealSheaf k ρ) := by
+    rw [le_colon_iff, boundaryIdealSheaf_def]
+    refine le_iInf fun τ ↦ ?_
+    by_cases h : τ = ρ
+    · subst τ
+      exact mul_le_of_le_one_left bot_le le_top
+    exact (mul_le_of_le_one_right bot_le le_top).trans
+      (finset_prod_le_of_mem J (Finset.mem_univ ⟨τ, h⟩))
+  refine ⟨(ρ.binomialCenter_apply_mem_support_rayBoundaryIdeal_iff k hdim hm hprim c ρ x).mpr rfl,
+    fun h ↦ ?_⟩
+  have hmem := support_antitone hJ h
+  rw [← SetLike.mem_coe, coe_support_prod, Set.mem_iUnion] at hmem
+  obtain ⟨τ, hτ⟩ := hmem
+  exact τ.property ((ρ.binomialCenter_apply_mem_support_rayBoundaryIdeal_iff
+    k hdim hm hprim c τ x).mp hτ).symm
 
 /-- On a different ray, the restricted binomial center ideal is the unit ideal. -/
 theorem Ray.comap_ker_binomialCenterOnBoundary_eq_top_of_ne (hne : ρ ≠ τ) :
