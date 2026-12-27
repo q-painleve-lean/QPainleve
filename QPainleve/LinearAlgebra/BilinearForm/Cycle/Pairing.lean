@@ -7,7 +7,6 @@ module
 
 public import Mathlib.LinearAlgebra.BilinearForm.Hom
 
-import Mathlib.Tactic.Ring
 public import QPainleve.LinearAlgebra.BilinearForm.Cycle.Basic
 
 /-!

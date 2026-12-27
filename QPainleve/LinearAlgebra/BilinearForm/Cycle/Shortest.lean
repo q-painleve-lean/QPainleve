@@ -9,6 +9,7 @@ public import QPainleve.LinearAlgebra.BilinearForm.Cycle.Basic
 public import Mathlib.LinearAlgebra.BilinearForm.Properties
 import QPainleve.Data.ZMod.Cyclic.Difference
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Linarith
 import QPainleve.LinearAlgebra.Matrix.CycleEnergy
 import TauCeti.LinearAlgebra.BilinearForm.Basic
 
@@ -47,25 +48,25 @@ theorem HasCyclePairings.exists_smul_of_self_eq_zero {z : M}
   have hc := ZMod.eq_zero_index_of_add_one a (fun i ↦ (he i).symm)
   exact ⟨a 0, by simp only [hc, Finset.smul_sum]⟩
 
+include h hd in
+/-- A boundary contribution vanishes if it meets both classes nonnegatively,
+does not increase the square and the original class has nonzero degree. -/
+theorem HasCyclePairings.eq_zero_of_self_add_le {e z : M} (hs : B.IsSymm)
+    (hz : z ∈ span R (Set.range D)) (he : B e (∑ i, D i) ≠ 0)
+    (hez : 0 ≤ B e z) (hz' : 0 ≤ B (e + z) z)
+    (hsq : B (e + z) (e + z) ≤ B e e) : z = 0 := by
+  rw [map_add, LinearMap.add_apply] at hz'
+  rw [hs.apply_add_self] at hsq
+  have hez' : B e z = 0 := by linarith
+  obtain ⟨c, rfl⟩ := h.exists_smul_of_self_eq_zero hd hz (by linarith)
+  rw [map_smul, smul_eq_mul] at hez'
+  rw [(mul_eq_zero.mp hez').resolve_right he, zero_smul]
+
 end
 
 variable {M : Type*} [AddCommGroup M] {B : LinearMap.BilinForm ℤ M}
   {n : ℕ} [NeZero n] {D : ZMod n → M} (h : B.HasCyclePairings D)
   (hd : ∀ i, B (D i) (∑ j, D j) = 0)
-
-include h hd in
-/-- An effective boundary contribution to a degree-one class of square
-minus one vanishes under the two nonnegative intersection inequalities. -/
-theorem HasCyclePairings.eq_zero_of_add_self_eq_neg_one {e z : M} (hs : B.IsSymm)
-    (hz : z ∈ span ℤ (Set.range D)) (he : B e (∑ i, D i) = 1)
-    (he' : -1 ≤ B e e) (hez : 0 ≤ B e z) (hz' : 0 ≤ B (e + z) z)
-    (hsq : B (e + z) (e + z) = -1) : z = 0 := by
-  rw [map_add, LinearMap.add_apply] at hz'
-  rw [hs.apply_add_self] at hsq
-  have hez' : B e z = 0 := by omega
-  obtain ⟨c, rfl⟩ := h.exists_smul_of_self_eq_zero hd hz (by omega)
-  simp [he] at hez'
-  simp [hez']
 
 variable (hs : B.IsSymm) {x y : M} {i j : ZMod n}
 

@@ -7,7 +7,6 @@ module
 
 import QPainleve.Data.ZMod.Cyclic.Difference
 public import QPainleve.LinearAlgebra.BilinearForm.Cycle.Basic
-public import Mathlib.LinearAlgebra.Quotient.Basic
 import TauCeti.Data.ZMod.Torsor
 
 /-! # The cyclic moment of an integral null cycle -/
@@ -51,5 +50,29 @@ variable (h : B.HasCyclePairings D) (hd : ∀ i, B (D i) (∑ j, D j) = 0)
 @[simp] theorem degreeMoment_mk (x : M) :
     h.degreeMoment hd (Submodule.Quotient.mk x) = ∑ i, i * (B (D i) x : ZMod n) := by
   simp [degreeMoment]
+
+include h hd in
+/-- A multidegree is obtained from the boundary precisely when both its
+total and its cyclic weighted residue vanish. -/
+theorem exists_mem_span_pairing_iff (v : ZMod n → ℤ) :
+    (∃ z ∈ span ℤ (Set.range D), ∀ i, B (D i) z = v i) ↔
+      (∑ i, v i) = 0 ∧ (∑ i, i * (v i : ZMod n)) = 0 := by
+  constructor
+  · rintro ⟨z, hz, he⟩
+    obtain ⟨a, rfl⟩ := (mem_span_range_iff_exists_fun ℤ).mp hz
+    constructor
+    · simpa only [← he, h.boundary_pairing hd, sub_add_cancel] using
+        ZMod.sum_sub_prev (n := n) (fun i ↦ a (i + 1) - a i)
+    · have hq := congrArg (h.degreeMoment hd) ((Submodule.Quotient.mk_eq_zero _).mpr hz)
+      simpa only [HasCyclePairings.degreeMoment_mk, he, map_zero] using hq
+  · rintro ⟨hs, hw⟩
+    obtain ⟨b, hb, hv⟩ := exists_sum_eq_zero_and_sub_sub_one_eq v hs hw
+    obtain ⟨a, ha⟩ := exists_forall_vadd_one_eq_add (n := n) hb
+    have hdiff (i : ZMod n) : a (i + 1) - a i = b i := by
+      rw [add_comm, ← vadd_eq_add, ha, add_sub_cancel_left]
+    refine ⟨_, (mem_span_range_iff_exists_fun ℤ).mpr ⟨a, rfl⟩, fun i ↦ ?_⟩
+    have he := hdiff (i - 1)
+    rw [sub_add_cancel] at he
+    rw [h.boundary_pairing hd, hdiff, he, hv]
 
 end LinearMap.BilinForm.HasCyclePairings

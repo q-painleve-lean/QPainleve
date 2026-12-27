@@ -5,10 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-import QPainleve.Data.ZMod.Cyclic.Difference
 public import QPainleve.LinearAlgebra.BilinearForm.Cycle.Moment
 public import QPainleve.LinearAlgebra.BilinearForm.Characteristic
-import TauCeti.Data.ZMod.Torsor
 import TauCeti.Algebra.BigOperators.Ring.Int
 import TauCeti.Algebra.Order.BigOperators.Group.Finset
 
@@ -25,29 +23,6 @@ variable {M : Type*} [AddCommGroup M] {B : LinearMap.BilinForm ℤ M}
   (hd : ∀ i, B (D i) (∑ j, D j) = 0)
 
 include h hd
-
-/-- A multidegree is obtained from the boundary precisely when both its
-total and its cyclic weighted residue vanish. -/
-theorem HasCyclePairings.exists_mem_span_pairing_iff (v : ZMod n → ℤ) :
-    (∃ z ∈ span ℤ (Set.range D), ∀ i, B (D i) z = v i) ↔
-      (∑ i, v i) = 0 ∧ (∑ i, i * (v i : ZMod n)) = 0 := by
-  constructor
-  · rintro ⟨z, hz, he⟩
-    obtain ⟨a, rfl⟩ := (mem_span_range_iff_exists_fun ℤ).mp hz
-    constructor
-    · simpa only [← he, h.boundary_pairing hd, sub_add_cancel] using
-        ZMod.sum_sub_prev (n := n) (fun i ↦ a (i + 1) - a i)
-    · have hq := congrArg (h.degreeMoment hd) ((Submodule.Quotient.mk_eq_zero _).mpr hz)
-      simpa only [HasCyclePairings.degreeMoment_mk, he, map_zero] using hq
-  · rintro ⟨hs, hw⟩
-    obtain ⟨b, hb, hv⟩ := exists_sum_eq_zero_and_sub_sub_one_eq v hs hw
-    obtain ⟨a, ha⟩ := exists_forall_vadd_one_eq_add (n := n) hb
-    have hdiff (i : ZMod n) : a (i + 1) - a i = b i := by
-      rw [add_comm, ← vadd_eq_add, ha, add_sub_cancel_left]
-    refine ⟨_, (mem_span_range_iff_exists_fun ℤ).mpr ⟨a, rfl⟩, fun i ↦ ?_⟩
-    have he := hdiff (i - 1)
-    rw [sub_add_cancel] at he
-    rw [h.boundary_pairing hd, hdiff, he, hv]
 
 variable (hs : B.IsSymm) (hc : B.IsCharacteristic (∑ i, D i))
 
