@@ -7,6 +7,7 @@ module
 
 public import QPainleve.LinearAlgebra.Quotient.Projected
 public import QPainleve.RingTheory.Flat.CokernelPoint
+public import QPainleve.RingTheory.TensorProduct.LiftEquiv
 
 /-! # Recovering the function field from the projected presentation -/
 

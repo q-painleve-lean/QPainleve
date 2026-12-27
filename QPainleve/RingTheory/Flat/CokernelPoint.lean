@@ -7,8 +7,6 @@ module
 
 public import QPainleve.RingTheory.Flat.PointDescent
 public import TauCeti.RingTheory.Flat.Annihilator
-import TauCeti.RingTheory.TensorProduct.LiftEquiv
-import TauCeti.Algebra.Algebra.Hom
 public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
 
 /-! # Recovering coordinates from a finite cokernel -/
@@ -55,27 +53,5 @@ theorem bijective_algebraMap_of_cokernel_annihilator (p : A →ₐ[K] L)
   rw [hg] at he
   exact ⟨(algebraMap K L).injective, fun x ↦
     IntermediateField.mem_bot.mp (he (show x ∈ ⊤ from trivial))⟩
-
-section
-
-variable {B F C Q : Type*} [CommRing B] [Field F] [CommRing C] [Algebra B C] [Algebra B F]
-    [AddCommMonoid Q] [Module (F ⊗[B] C) Q] [Nontrivial Q]
-
-/-- It suffices to check scalar action on algebra generators. The nonzero
-module need not be finite or cyclic. -/
-theorem ker_liftEquiv_eq_annihilator_of_smul (p : C →ₐ[B] F)
-    {s : Set C} (hs : Algebra.adjoin B s = ⊤)
-    (h : ∀ a ∈ s, ∀ z : Q, (1 ⊗ₜ[B] a : F ⊗[B] C) • z = (p a ⊗ₜ[B] (1 : C)) • z) :
-    RingHom.ker (liftEquiv B F C F p).toRingHom = Module.annihilator (F ⊗[B] C) Q := by
-  let f := liftEquiv B F C F p
-  apply (AlgHom.ker_isMaximal f).eq_of_le
-  · rw [Ne, Module.annihilator_eq_top_iff]
-    exact not_subsingleton _
-  refine (p.ker_liftEquiv_eq_span_of_adjoin_eq_top hs).le.trans (Ideal.span_le.mpr ?_)
-  rintro _ ⟨a, ha, rfl⟩
-  let := Module.addCommMonoidToAddCommGroup (F ⊗[B] C) (M := Q)
-  exact Module.mem_annihilator.mpr fun z ↦ by simp only [sub_smul, h a ha, sub_self]
-
-end
 
 end AlgHom
