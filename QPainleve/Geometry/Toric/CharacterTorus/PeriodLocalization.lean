@@ -1,0 +1,199 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import Mathlib.RingTheory.Localization.Basic
+public import Mathlib.LinearAlgebra.QuadraticForm.Basic
+public import Mathlib.FieldTheory.IsAlgClosed.Basic
+import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+
+/-!
+# Localizing a family of periods
+
+For a period character on a lattice, invert all the binomials cutting out forbidden
+values. This works for the universal character of the period torus and for its pullback
+to the centre torus. In general the set of binomials is infinite.
+
+The unit condition on arbitrary rings agrees with the pointwise condition on all geometric
+fibres, including for nonreduced bases.
+-/
+
+public noncomputable section
+
+namespace QPainleve.CharacterTorus.Period
+
+open Multiplicative
+
+variable {K : Type*} [AddCommGroup K] (d : K) (roots : Set K)
+
+/-- The positive multiples of the null class and the translates of all roots. -/
+def excluded : Set K :=
+  {x | (∃ n : ℕ, 0 < n ∧ x = n • d) ∨ ∃ α ∈ roots, ∃ n : ℤ, x = α - n • d}
+
+theorem mem_excluded {x : K} : x ∈ excluded d roots ↔
+    (∃ n : ℕ, 0 < n ∧ x = n • d) ∨ ∃ α ∈ roots, ∃ n : ℤ, x = α - n • d := Iff.rfl
+
+/-- Nonzero isotropic classes and roots of nonzero norm give distinct exponents. -/
+theorem zero_notMem_excluded [Module.IsTorsionFree ℕ K] {d : K} {roots : Set K}
+    (hd : d ≠ 0) (Q : QuadraticForm ℤ K) (hQ : Q d = 0)
+    (hr : ∀ α ∈ roots, Q α ≠ 0) : 0 ∉ excluded d roots := by
+  rintro (⟨n, hn, he⟩ | ⟨α, hα, n, he⟩)
+  · exact smul_ne_zero hn.ne' hd he.symm
+  · exact hr α hα (by rw [sub_eq_zero.mp he.symm, Q.map_smul, hQ, smul_zero])
+
+universe u
+
+variable {R : Type u} [CommRing R] {A : Type*} [CommRing A]
+    (a : Multiplicative K →* Rˣ)
+
+/-- The period binomial attached to an excluded exponent. -/
+def binomial (x : K) : R := ↑(a (ofAdd x)) - 1
+
+@[simp]
+theorem binomial_map (f : R →+* A) (x : K) :
+    binomial ((Units.map (f : R →* A)).comp a) x = f (binomial a x) := by
+  simp [binomial]
+
+/-- Nonvanishing of a period binomial can be tested in the unit group. -/
+theorem binomial_ne_zero_iff (x : K) : binomial a x ≠ 0 ↔ a (ofAdd x) ≠ 1 := by
+  rw [binomial, sub_ne_zero, ← Units.val_one]
+  exact not_congr Units.val_inj
+
+/-- Over any test ring the period binomials must be units. -/
+def Admissible : Prop := ∀ x ∈ excluded d roots, IsUnit (binomial a x)
+
+variable {d roots a}
+
+theorem Admissible.map (ha : Admissible d roots a) (f : R →+* A) :
+    Admissible d roots ((Units.map (f : R →* A)).comp a) := by
+  intro x hx
+  rw [binomial_map]
+  exact (ha x hx).map f
+
+/-- The excluded translates invert exactly the root differences used in (G).
+Dividing by a power of the normal period does not change the unit condition. -/
+theorem isUnit_binomial_sub_iff (α : K) (n : ℤ) :
+    IsUnit (binomial a (α - n • d)) ↔ IsUnit ((a (ofAdd α) : R) - ↑(a (ofAdd d) ^ n)) := by
+  rw [← Units.isUnit_mul_units _ (a (ofAdd d) ^ n)]
+  simp [binomial, sub_mul, div_eq_mul_inv, mul_assoc]
+
+/-- Admissibility is equivalent to inverting the original two families of binomials. -/
+theorem admissible_iff_isUnit_sub :
+    Admissible d roots a ↔ (∀ n : ℕ, 0 < n → IsUnit ((a (ofAdd d) : R) ^ n - 1)) ∧
+      ∀ α ∈ roots, ∀ n : ℤ, IsUnit ((a (ofAdd α) : R) - ↑(a (ofAdd d) ^ n)) := by
+  have hp (n : ℕ) : binomial a (n • d) = (a (ofAdd d) : R) ^ n - 1 := by simp [binomial]
+  constructor
+  · intro h
+    exact ⟨fun n hn ↦ hp n ▸ h _ (.inl ⟨n, hn, rfl⟩),
+      fun α hα n ↦ (isUnit_binomial_sub_iff α n).mp (h _ (.inr ⟨α, hα, n, rfl⟩))⟩
+  · rintro ⟨hq, hr⟩ _ (⟨n, hn, rfl⟩ | ⟨α, hα, n, rfl⟩)
+    · rw [hp]
+      exact hq n hn
+    · exact (isUnit_binomial_sub_iff α n).mpr (hr α hα n)
+
+/-- On a field, admissibility says that the normal period has infinite order and no
+root period belongs to the subgroup it generates. -/
+theorem admissible_iff {F : Type*} [Field F] (a : Multiplicative K →* Fˣ) :
+    Admissible d roots a ↔ ¬ IsOfFinOrder (a (ofAdd d)) ∧
+      ∀ α ∈ roots, a (ofAdd α) ∉ Subgroup.zpowers (a (ofAdd d)) := by
+  have h (x : K) : IsUnit (binomial a x) ↔ a (ofAdd x) ≠ 1 := by
+    rw [isUnit_iff_ne_zero, binomial_ne_zero_iff]
+  simp only [Admissible, h, mem_excluded, isOfFinOrder_iff_pow_eq_one, Subgroup.mem_zpowers_iff]
+  constructor
+  · intro ha
+    constructor
+    · rintro ⟨n, hn, he⟩
+      exact ha _ (.inl ⟨n, hn, rfl⟩) (by simpa using he)
+    · rintro α hα ⟨n, he⟩
+      exact ha _ (.inr ⟨α, hα, n, rfl⟩) (by simp [he])
+  · rintro ⟨hq, hr⟩ _ (⟨n, hn, rfl⟩ | ⟨α, hα, n, rfl⟩) he
+    · exact hq ⟨n, hn, by simpa using he⟩
+    · simp [div_eq_one] at he
+      exact hr α hα ⟨n, he.symm⟩
+
+/-- A ring-valued period is admissible exactly when every geometric point satisfies (G).
+An algebraic closure of each residue field suffices. -/
+theorem admissible_iff_geometric :
+    Admissible d roots a ↔ ∀ (F : Type u) [Field F] [IsAlgClosed F] (f : R →+* F),
+      Admissible d roots ((Units.map (f : R →* F)).comp a) := by
+  refine ⟨fun h _ _ _ f ↦ h.map f, fun h x hx ↦ ?_⟩
+  by_contra hn
+  obtain ⟨m, hm, hmem⟩ := exists_max_ideal_of_mem_nonunits hn
+  let := Ideal.Quotient.field m
+  let F := AlgebraicClosure (R ⧸ m)
+  let f := (algebraMap (R ⧸ m) F).comp (Ideal.Quotient.mk m)
+  have he := h F f x hx
+  rw [binomial_map, isUnit_iff_ne_zero] at he
+  exact he (by simp [f, Ideal.Quotient.eq_zero_iff_mem.mpr hmem])
+
+variable (d roots a)
+
+/-- The multiplicative system for the infinite family of period conditions. -/
+def denominators : Submonoid R :=
+  Submonoid.closure (binomial a '' excluded d roots)
+
+/-- The localized coordinate algebra. -/
+abbrev Coord := Localization (denominators d roots a)
+
+variable {d roots a}
+
+/-- The localization only inverts nonzero elements for an injective family with no
+zero exponent among the exclusions. -/
+theorem denominators_le_nonZeroDivisors [IsDomain R]
+    (ha : Function.Injective a) (h : 0 ∉ excluded d roots) :
+    denominators d roots a ≤ nonZeroDivisors R := by
+  apply Submonoid.closure_le.mpr
+  rintro _ ⟨x, hx, rfl⟩
+  rw [SetLike.mem_coe, mem_nonZeroDivisors_iff_ne_zero, binomial_ne_zero_iff, ← map_one a]
+  exact fun he ↦ h ((ofAdd.injective (ha he) : x = 0) ▸ hx)
+
+/-- Inverting all period binomials amounts to admissibility after specialization. -/
+theorem admissible_iff_isUnit (f : R →+* A) :
+    Admissible d roots ((Units.map (f : R →* A)).comp a) ↔
+      ∀ y : denominators d roots a, IsUnit (f y) := by
+  simp only [Admissible, binomial_map]
+  constructor
+  · intro h y
+    have hl : denominators d roots a ≤ (IsUnit.submonoid A).comap f.toMonoidHom := by
+      apply Submonoid.closure_le.mpr
+      rintro _ ⟨x, hx, rfl⟩
+      exact h x hx
+    exact hl y.property
+  · exact fun h x hx ↦ h ⟨_, Submonoid.subset_closure ⟨x, hx, rfl⟩⟩
+
+/-- The tautological period on the localization satisfies the unit conditions. -/
+theorem admissible_algebraMap :
+    Admissible d roots ((Units.map
+      (algebraMap R (Coord d roots a) : R →* Coord d roots a)).comp a) :=
+  (admissible_iff_isUnit _).mpr (IsLocalization.map_units _)
+
+variable {k : Type*} [CommSemiring k] [Algebra k R] [Algebra k A]
+
+/-- The localization represents exactly those specializations with admissible period. -/
+def algHomEquiv (k : Type*) [CommSemiring k] [Algebra k R] [Algebra k A]
+    (d : K) (roots : Set K) (a : Multiplicative K →* Rˣ) :
+    (Coord d roots a →ₐ[k] A) ≃
+      {f : R →ₐ[k] A // Admissible d roots ((Units.map (f : R →* A)).comp a)} where
+  toFun f := ⟨f.comp (Algebra.algHom k R _),
+    (admissible_iff_isUnit _).mpr (IsLocalization.isUnit_comp _ f.toRingHom)⟩
+  invFun f := IsLocalization.liftAlgHom (f := f.val)
+    ((admissible_iff_isUnit _).mp f.property)
+  left_inv f := by
+    apply IsLocalization.algHom_ext (denominators d roots a)
+    exact AlgHom.ext fun x ↦ IsLocalization.lift_eq _ x
+  right_inv f := Subtype.ext (AlgHom.ext fun x ↦ IsLocalization.lift_eq _ x)
+
+@[simp]
+theorem algHomEquiv_apply (f : Coord d roots a →ₐ[k] A) (x : R) :
+    (algHomEquiv k d roots a f).val x = f (algebraMap R _ x) := (rfl)
+
+@[simp]
+theorem algHomEquiv_symm_algebraMap
+    (f : {f : R →ₐ[k] A // Admissible d roots ((Units.map (f : R →* A)).comp a)}) (x : R) :
+    (algHomEquiv k d roots a).symm f (algebraMap R _ x) = f.val x := by
+  rw [← algHomEquiv_apply, Equiv.apply_symm_apply]
+
+end QPainleve.CharacterTorus.Period
