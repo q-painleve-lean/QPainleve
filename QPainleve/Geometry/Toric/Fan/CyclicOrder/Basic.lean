@@ -29,28 +29,6 @@ namespace TauCeti.Toric.Fan
 variable {N V : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {Φ : Fan i}
 
-/-- A nonnegative integral combination of two rays of a cone defines a ray of
-the same cone whenever the sum is a primitive generator. -/
-theorem ray_toCone_le_of_eq_nonneg_smul_add (r : Φ.Ray) (σ : Φ.cones)
-    {p q : Φ.Ray} (hp : p.toCone ≤ σ) (hq : q.toCone ≤ σ) {x y : ℤ}
-    (hx : 0 ≤ x) (hy : 0 ≤ y)
-    (hr : r.primitiveGenerator = x • p.primitiveGenerator + y • q.primitiveGenerator) :
-    r.toCone ≤ σ := by
-  rw [r.toCone_le_iff, hr, map_add, map_zsmul, map_zsmul,
-    ← Int.cast_smul_eq_zsmul ℝ, ← Int.cast_smul_eq_zsmul ℝ]
-  exact σ.val.add_mem (σ.val.smul_mem (by exact_mod_cast hx) (hp p.primitiveGenerator_mem))
-    (σ.val.smul_mem (by exact_mod_cast hy) (hq q.primitiveGenerator_mem))
-
-/-- The determinant-one condition separates consecutive rays of a cyclic marking. -/
-theorem cyclicRay_ne_succ {n : ℕ} (u : ZMod n ≃ Φ.Ray) (b : Module.Basis (Fin 2) ℤ N)
-    (hu : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
-      ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ) (j : ZMod n) :
-    u j ≠ u (j + 1) := by
-  intro h
-  have hd := (hu j).1
-  rw [← h, b.detDualEquiv_self] at hd
-  omega
-
 private theorem exists_ray_succPerm (b : Module.Basis (Fin 2) ℤ N)
     (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) :
     ∃ p : Equiv.Perm Φ.Ray, ∀ ρ τ : Φ.Ray, p ρ = τ ↔

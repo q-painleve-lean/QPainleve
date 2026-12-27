@@ -7,7 +7,6 @@ module
 
 public import QPainleve.Geometry.Toric.RelationNorm
 public import QPainleve.Geometry.Toric.CharacterTorus.PeriodMap
-import Mathlib.RingTheory.Ideal.Quotient.Basic
 
 /-!
 # Root periods of pairs of toric centers

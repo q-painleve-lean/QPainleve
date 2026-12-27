@@ -51,7 +51,8 @@ private theorem exists_basis_of_cyclic_succ (j : ZMod n) :
     ∃ c : Basis (Fin 2) ℤ N, c 0 = v[j] ∧ c 1 = v[j + 1] := by
   obtain ⟨σ, hp, hq⟩ := (hu j).2
   exact exists_basis_of_ray_ne_of_le ((isRegular_iff.mp hΦ) _ σ.property)
-    (by simpa using Module.finrank_eq_card_basis b) (cyclicRay_ne_succ u b hu j) hp hq
+    (by simpa using Module.finrank_eq_card_basis b)
+    (Ray.ne_of_detDualEquiv_ne_zero b ((hu j).1.trans_ne one_ne_zero)) hp hq
 
 include hu in
 private theorem det_prev (j : ZMod n) : b.detDualEquiv v[j] v[j - 1] = -1 := by
@@ -270,7 +271,7 @@ private theorem repr_pos_of_outside_triangle {j t : ZMod n} (c : Basis (Fin 2) �
     rintro ⟨hx, hy⟩
     obtain ⟨σ, hp, hr⟩ := (hu (j - 1)).2
     rw [sub_add_cancel] at hr
-    have hne := cyclicRay_ne_succ u b hu (j - 1)
+    have hne := Ray.ne_of_detDualEquiv_ne_zero b ((hu (j - 1)).1.trans_ne one_ne_zero)
     rw [sub_add_cancel] at hne
     rcases ray_eq_or_eq_of_le ((isRegular_iff.mp hΦ) _ σ.property) hN hne hp hr
       (ray_toCone_le_of_eq_nonneg_smul_add (u t) σ hp hr hx hy ht) with he | he
@@ -283,7 +284,7 @@ private theorem repr_pos_of_outside_triangle {j t : ZMod n} (c : Basis (Fin 2) �
       abel
     obtain ⟨σ, hr, hq⟩ := (hu j).2
     rcases ray_eq_or_eq_of_le ((isRegular_iff.mp hΦ) _ σ.property) hN
-      (cyclicRay_ne_succ u b hu j) hr hq
+      (Ray.ne_of_detDualEquiv_ne_zero b ((hu j).1.trans_ne one_ne_zero)) hr hq
       (ray_toCone_le_of_eq_nonneg_smul_add (u t) σ hr hq (sub_nonneg.mpr hy)
         (neg_nonneg.mpr hx) ht') with he | he
     · exact ht₁ (u.injective he)

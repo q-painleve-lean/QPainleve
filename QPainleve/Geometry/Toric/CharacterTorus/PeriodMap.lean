@@ -35,6 +35,7 @@ theorem map_periodMap {S : Type*} [CommRing S] (f : R →+* S) (x : Multiplicati
 variable [DecidableEq ι]
 
 /-- The signed period for a difference on coincident rays. -/
+@[simp high]
 theorem periodMap_sub_single {i j : ι}
     (h : Pi.single i 1 - Pi.single j 1 ∈ (V).ker) :
     periodMap v t (ofAdd ⟨Pi.single i 1 - Pi.single j 1, h⟩) = t j / t i := by
@@ -42,6 +43,7 @@ theorem periodMap_sub_single {i j : ι}
     torusCharacter_single, zpow_one, zpow_one, neg_div_neg_eq, inv_div_inv]
 
 /-- The signed period for a sum on opposite rays. -/
+@[simp high]
 theorem periodMap_add_single {i j : ι}
     (h : Pi.single i 1 + Pi.single j 1 ∈ (V).ker) :
     periodMap v t (ofAdd ⟨Pi.single i 1 + Pi.single j 1, h⟩) = (t i * t j)⁻¹ := by

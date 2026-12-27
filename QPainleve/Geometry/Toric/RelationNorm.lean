@@ -52,7 +52,9 @@ private theorem coord_ne_zero {x : N} (h : x ≠ 0) : (coord x) ≠ 0 := by
   have hj := congrFun he j
   simpa using hj
 
-private theorem mem_arc_iff {x y z : N} (h : 0 < b.detDualEquiv x y) (hz : z ≠ 0) :
+/-- The oriented half-open angular interval from `x` to `y`, allowing a wrap across
+the positive axis, is cut out by two determinant inequalities. -/
+theorem mem_arc_iff {x y z : N} (h : 0 < b.detDualEquiv x y) (hz : z ≠ 0) :
     0 < b.detDualEquiv x z ∧ 0 ≤ b.detDualEquiv z y ↔
       if chargeAngle b y < chargeAngle b x then
         chargeAngle b x < chargeAngle b z ∨ chargeAngle b z ≤ chargeAngle b y
