@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.RingTheory.Localization.Basic
+public import Mathlib.RingTheory.IntegralClosure.IntegrallyClosed
 public import Mathlib.LinearAlgebra.QuadraticForm.Basic
 public import Mathlib.FieldTheory.IsAlgClosed.Basic
 import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
@@ -33,6 +34,7 @@ variable {K : Type*} [AddCommGroup K] (d : K) (roots : Set K)
 def excluded : Set K :=
   {x | (∃ n : ℕ, 0 < n ∧ x = n • d) ∨ ∃ α ∈ roots, ∃ n : ℤ, x = α - n • d}
 
+/-- Membership in the excluded locus is witnessed by a positive multiple or a root translate. -/
 theorem mem_excluded {x : K} : x ∈ excluded d roots ↔
     (∃ n : ℕ, 0 < n ∧ x = n • d) ∨ ∃ α ∈ roots, ∃ n : ℤ, x = α - n • d := Iff.rfl
 
@@ -52,6 +54,8 @@ variable {R : Type u} [CommRing R] {A : Type*} [CommRing A]
 /-- The period binomial attached to an excluded exponent. -/
 def binomial (x : K) : R := ↑(a (ofAdd x)) - 1
 
+theorem binomial_def (x : K) : binomial a x = ↑(a (ofAdd x)) - 1 := (rfl)
+
 @[simp]
 theorem binomial_map (f : R →+* A) (x : K) :
     binomial ((Units.map (f : R →* A)).comp a) x = f (binomial a x) := by
@@ -65,8 +69,12 @@ theorem binomial_ne_zero_iff (x : K) : binomial a x ≠ 0 ↔ a (ofAdd x) ≠ 1 
 /-- Over any test ring the period binomials must be units. -/
 def Admissible : Prop := ∀ x ∈ excluded d roots, IsUnit (binomial a x)
 
+theorem admissible_def :
+    Admissible d roots a ↔ ∀ x ∈ excluded d roots, IsUnit (binomial a x) := Iff.rfl
+
 variable {d roots a}
 
+/-- Admissibility is stable under coefficient maps. -/
 theorem Admissible.map (ha : Admissible d roots a) (f : R →+* A) :
     Admissible d roots ((Units.map (f : R →* A)).comp a) := by
   intro x hx
@@ -135,6 +143,14 @@ variable (d roots a)
 def denominators : Submonoid R :=
   Submonoid.closure (binomial a '' excluded d roots)
 
+theorem denominators_def : denominators d roots a =
+    Submonoid.closure (binomial a '' excluded d roots) := (rfl)
+
+/-- Each excluded binomial belongs to the multiplicative system. -/
+theorem binomial_mem_denominators {x : K} (hx : x ∈ excluded d roots) :
+    binomial a x ∈ denominators d roots a :=
+  Submonoid.subset_closure ⟨x, hx, rfl⟩
+
 /-- The localized coordinate algebra. -/
 abbrev Coord := Localization (denominators d roots a)
 
@@ -150,6 +166,13 @@ theorem denominators_le_nonZeroDivisors [IsDomain R]
   rw [SetLike.mem_coe, mem_nonZeroDivisors_iff_ne_zero, binomial_ne_zero_iff, ← map_one a]
   exact fun he ↦ h ((ofAdd.injective (ha he) : x = 0) ▸ hx)
 
+/-- Injective period families with no zero exponent preserve normal domains. -/
+theorem coord_normal [IsDomain R] [IsIntegrallyClosed R]
+    (ha : Function.Injective a) (h : 0 ∉ excluded d roots) :
+    IsDomain (Coord d roots a) ∧ IsIntegrallyClosed (Coord d roots a) :=
+  have hs := denominators_le_nonZeroDivisors ha h
+  ⟨IsLocalization.isDomain_localization hs, isIntegrallyClosed_of_isLocalization _ _ hs⟩
+
 /-- Inverting all period binomials amounts to admissibility after specialization. -/
 theorem admissible_iff_isUnit (f : R →+* A) :
     Admissible d roots ((Units.map (f : R →* A)).comp a) ↔
@@ -162,7 +185,7 @@ theorem admissible_iff_isUnit (f : R →+* A) :
       rintro _ ⟨x, hx, rfl⟩
       exact h x hx
     exact hl y.property
-  · exact fun h x hx ↦ h ⟨_, Submonoid.subset_closure ⟨x, hx, rfl⟩⟩
+  · exact fun h _ hx ↦ h ⟨_, binomial_mem_denominators d roots a hx⟩
 
 /-- The tautological period on the localization satisfies the unit conditions. -/
 theorem admissible_algebraMap :

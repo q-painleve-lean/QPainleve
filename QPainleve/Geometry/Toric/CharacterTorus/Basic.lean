@@ -11,6 +11,7 @@ public import Mathlib.LinearAlgebra.FreeModule.Basic
 public import Mathlib.RingTheory.Localization.FractionRing
 public import TauCeti.Algebra.Group.UniqueProds.TorsionFree
 import TauCeti.Algebra.AlgebraicGroup.SplitTorus.Basic
+public import TauCeti.Algebra.AlgebraicGroup.DiagonalizableGroup.Basic
 
 /-!
 # Character tori and their function fields
@@ -31,6 +32,54 @@ namespace QPainleve.CharacterTorus
 /-- The multivariate Laurent polynomial algebra with finitely supported integer exponents. -/
 abbrev LaurentPolynomials (k : Type*) (ι : Type*) [CommSemiring k] :=
   AddMonoidAlgebra k (ι →₀ ℤ)
+
+open TauCeti Multiplicative
+
+section Characters
+
+variable (k : Type*) [CommSemiring k] {A : Type*} [Semiring A] [Algebra k A]
+    {K : Type*} [AddCommGroup K]
+
+/-- Tau Ceti's point equivalence in the additive lattice convention. -/
+def algHomCharEquiv (K : Type*) [AddCommGroup K] :
+    (AddMonoidAlgebra k K →ₐ[k] A) ≃ (Multiplicative K →* Aˣ) :=
+  (AlgEquiv.arrowCongr (AddMonoidAlgebra.toMultiplicativeAlgEquiv k k K)
+    (AlgEquiv.refl : A ≃ₐ[k] A)).trans DiagonalizableGroup.pointEquiv
+
+@[simp]
+theorem val_algHomCharEquiv (f : AddMonoidAlgebra k K →ₐ[k] A) (x : K) :
+    ↑(algHomCharEquiv k K f (ofAdd x)) = f (AddMonoidAlgebra.single x 1) := by
+  simp only [algHomCharEquiv, Equiv.trans_apply, AlgEquiv.arrowCongr_apply,
+    AlgEquiv.refl_toAlgHom, AlgHom.id_comp, DiagonalizableGroup.pointEquiv_apply,
+    DiagonalizableGroup.charOfPoint_apply_coe, AlgHom.coe_comp, AlgEquiv.coe_toAlgHom,
+    Function.comp_apply]
+  exact congrArg f ((AlgEquiv.symm_apply_eq _).mpr
+    (AddMonoidAlgebra.toMultiplicativeAlgEquiv_single x 1).symm)
+
+@[simp]
+theorem algHomCharEquiv_symm_single (a : Multiplicative K →* Aˣ) (x : K) :
+    (algHomCharEquiv k K).symm a (AddMonoidAlgebra.single x 1) = a (ofAdd x) := by
+  rw [← val_algHomCharEquiv, Equiv.apply_symm_apply]
+
+/-- Evaluation of an additive character point in multiplicative group algebra coordinates. -/
+theorem algHomCharEquiv_symm_apply (a : Multiplicative K →* Aˣ) :
+    (algHomCharEquiv k K).symm a = (DiagonalizableGroup.point a).comp
+      (AddMonoidAlgebra.toMultiplicativeAlgEquiv k k K).toAlgHom := by
+  simp only [algHomCharEquiv, Equiv.symm_trans_apply, DiagonalizableGroup.pointEquiv_symm_apply,
+    AlgEquiv.arrowCongr_symm, AlgEquiv.arrowCongr_apply, AlgEquiv.symm_symm, AlgEquiv.refl_symm,
+    AlgEquiv.refl_toAlgHom, AlgHom.id_comp]
+
+/-- The character of a point is specialization of the universal monomial. -/
+theorem algHomCharEquiv_eq (f : AddMonoidAlgebra k K →ₐ[k] A) :
+    algHomCharEquiv k K f =
+      (Units.map f.toMonoidHom).comp (AddMonoidAlgebra.of k K).toHomUnits := by
+  apply MonoidHom.ext
+  intro x
+  apply Units.ext
+  rw [← ofAdd_toAdd x, val_algHomCharEquiv]
+  rfl
+
+end Characters
 
 end QPainleve.CharacterTorus
 

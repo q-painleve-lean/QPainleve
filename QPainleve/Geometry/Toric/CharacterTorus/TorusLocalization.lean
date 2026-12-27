@@ -5,14 +5,14 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.Geometry.Toric.CharacterTorus.Basic
 public import QPainleve.Geometry.Toric.CharacterTorus.PeriodLocalization
+public import QPainleve.Algebra.MonoidAlgebra.Noetherian
 public import TauCeti.Algebra.Group.FreeAbelianCharacter
 public import TauCeti.Geometry.Toric.Algebraic.Surface.Period.Map
-public import Mathlib.RingTheory.IntegralClosure.IntegrallyClosed
 import TauCeti.Algebra.MonoidAlgebra.IntegrallyClosed
 public import TauCeti.Algebra.MonoidAlgebra.Units
 import Mathlib.RingTheory.Localization.Submodule
-import TauCeti.Algebra.AlgebraicGroup.DiagonalizableGroup.Basic
 
 /-!
 # The admissible period and centre tori
@@ -29,44 +29,6 @@ namespace QPainleve.CharacterTorus
 
 open TauCeti TauCeti.SplitTorus Multiplicative
 
-section Characters
-
-variable (k : Type*) [CommSemiring k] {A : Type*} [Semiring A] [Algebra k A]
-    {K : Type*} [AddCommGroup K]
-
-/-- Tau Ceti's point equivalence in the additive lattice convention. -/
-def algHomCharEquiv (K : Type*) [AddCommGroup K] :
-    (AddMonoidAlgebra k K →ₐ[k] A) ≃ (Multiplicative K →* Aˣ) :=
-  (AlgEquiv.arrowCongr (AddMonoidAlgebra.toMultiplicativeAlgEquiv k k K)
-    (AlgEquiv.refl : A ≃ₐ[k] A)).trans DiagonalizableGroup.pointEquiv
-
-@[simp]
-theorem val_algHomCharEquiv (f : AddMonoidAlgebra k K →ₐ[k] A) (x : K) :
-    ↑(algHomCharEquiv k K f (ofAdd x)) = f (AddMonoidAlgebra.single x 1) := by
-  simp only [algHomCharEquiv, Equiv.trans_apply, AlgEquiv.arrowCongr_apply,
-    AlgEquiv.refl_toAlgHom, AlgHom.id_comp, DiagonalizableGroup.pointEquiv_apply,
-    DiagonalizableGroup.charOfPoint_apply_coe, AlgHom.coe_comp, AlgEquiv.coe_toAlgHom,
-    Function.comp_apply]
-  exact congrArg f ((AlgEquiv.symm_apply_eq _).mpr
-    (AddMonoidAlgebra.toMultiplicativeAlgEquiv_single x 1).symm)
-
-@[simp]
-theorem algHomCharEquiv_symm_single (a : Multiplicative K →* Aˣ) (x : K) :
-    (algHomCharEquiv k K).symm a (AddMonoidAlgebra.single x 1) = a (ofAdd x) := by
-  rw [← val_algHomCharEquiv, Equiv.apply_symm_apply]
-
-/-- The character of a point is specialization of the universal monomial. -/
-theorem algHomCharEquiv_eq (f : AddMonoidAlgebra k K →ₐ[k] A) :
-    algHomCharEquiv k K f =
-      (Units.map f.toMonoidHom).comp (AddMonoidAlgebra.of k K).toHomUnits := by
-  apply MonoidHom.ext
-  intro x
-  apply Units.ext
-  rw [← ofAdd_toAdd x, val_algHomCharEquiv]
-  rfl
-
-end Characters
-
 namespace Period
 
 variable (k : Type*) [CommRing k] {A : Type*} [CommRing A] [Algebra k A]
@@ -75,20 +37,11 @@ variable (k : Type*) [CommRing k] {A : Type*} [CommRing A] [Algebra k A]
 /-- The coordinate ring of the admissible locus of the period torus. -/
 abbrev PeriodRing := Coord d roots (AddMonoidAlgebra.of k K).toHomUnits
 
-/-- The excluded periods give nonzero binomials in the universal character algebra. -/
-theorem periodDenominators_le_nonZeroDivisors [IsDomain k] [Module.IsTorsionFree ℤ K]
-    (h : 0 ∉ excluded d roots) :
-    denominators d roots (AddMonoidAlgebra.of k K).toHomUnits ≤
-      nonZeroDivisors (AddMonoidAlgebra k K) :=
-  denominators_le_nonZeroDivisors (fun _ _ he ↦ AddMonoidAlgebra.of_injective
-    (congrArg Units.val he)) h
-
 /-- The admissible period ring is a normal domain over every normal domain. -/
 theorem periodRing_normal [IsDomain k] [IsIntegrallyClosed k] [Module.IsTorsionFree ℤ K]
     (h : 0 ∉ excluded d roots) :
     IsDomain (PeriodRing k d roots) ∧ IsIntegrallyClosed (PeriodRing k d roots) :=
-  have hs := periodDenominators_le_nonZeroDivisors k d roots h
-  ⟨IsLocalization.isDomain_localization hs, isIntegrallyClosed_of_isLocalization _ _ hs⟩
+  coord_normal (fun _ _ he ↦ AddMonoidAlgebra.of_injective (congrArg Units.val he)) h
 
 /-- Admissible periods are represented on the relation lattice itself. -/
 def periodPointsEquiv :
@@ -121,7 +74,6 @@ local notation "L" => LinearMap.ker (Fintype.linearCombination ℤ v)
 def centers (ι : Type*) [Finite ι] : ι → (AddMonoidAlgebra k (ι → ℤ))ˣ :=
   freeAbelianPiCharEquiv (AddMonoidAlgebra.of k (ι → ℤ)).toHomUnits
 
-@[simp]
 theorem centers_apply {ι : Type*} [Finite ι] [DecidableEq ι] (i : ι) :
     centers k ι i = groupAlgebraUnit k (Pi.single i 1) :=
   by rw [centers, freeAbelianPiCharEquiv_apply, groupAlgebraUnit_def]
@@ -141,6 +93,17 @@ theorem map_centers {ι : Type*} [Finite ι] (f : AddMonoidAlgebra k (ι → ℤ
   funext i
   rw [centers, algHomCharEquiv_eq, freeAbelianPiCharEquiv_apply, freeAbelianPiCharEquiv_apply]
   rfl
+
+/-- The signed universal period specializes to the period of the specified centres. -/
+theorem periodMap_map_centers (f : AddMonoidAlgebra k (ι → ℤ) →ₐ[k] A) :
+    (Units.map (f : AddMonoidAlgebra k (ι → ℤ) →* A)).comp (periodMap v (centers k ι)) =
+      periodMap v (freeAbelianPiCharEquiv (algHomCharEquiv k (ι → ℤ) f)) := by
+  rw [← map_centers]
+  apply MonoidHom.ext
+  intro x
+  simp only [MonoidHom.comp_apply, periodMap_apply]
+  refine (map_torusCharacter f.toRingHom _ _).trans ?_
+  simp [Units.map_neg]
 
 /-- The universal signed period has the signed inverse Laurent monomial as its value. -/
 theorem periodMap_centers_apply (x : Multiplicative L) :
@@ -177,17 +140,10 @@ variable (d : LinearMap.ker (Fintype.linearCombination ℤ v))
 /-- Coordinate ring of the locus of centres satisfying the period conditions. -/
 abbrev CenterRing := Coord d roots (periodMap v (centers k ι))
 
-/-- The signed binomials on the centre torus all have distinct exponents. -/
-theorem centerDenominators_le_nonZeroDivisors [IsDomain k] (h : 0 ∉ excluded d roots) :
-    denominators d roots (periodMap v (centers k ι)) ≤
-      nonZeroDivisors (AddMonoidAlgebra k (ι → ℤ)) :=
-  denominators_le_nonZeroDivisors (periodMap_centers_injective k v) h
-
 /-- The centre ring is a normal domain over every normal domain. -/
 theorem centerRing_normal [IsDomain k] [IsIntegrallyClosed k] (h : 0 ∉ excluded d roots) :
     IsDomain (CenterRing k v d roots) ∧ IsIntegrallyClosed (CenterRing k v d roots) :=
-  have hs := centerDenominators_le_nonZeroDivisors k v d roots h
-  ⟨IsLocalization.isDomain_localization hs, isIntegrallyClosed_of_isLocalization _ _ hs⟩
+  coord_normal (periodMap_centers_injective k v) h
 
 /-- Coordinates on the admissible centre torus over any coefficient algebra. -/
 def centerPointsEquiv :
@@ -197,13 +153,7 @@ def centerPointsEquiv :
       fun f ↦ by
         change Admissible d roots _ ↔ Admissible d roots
           (periodMap v (freeAbelianPiCharEquiv (algHomCharEquiv k (ι → ℤ) f)))
-        rw [← map_centers]
-        refine iff_of_eq (congrArg (Admissible d roots) ?_)
-        apply MonoidHom.ext
-        intro x
-        simp only [MonoidHom.comp_apply, periodMap_apply]
-        refine (map_torusCharacter f.toRingHom _ _).trans ?_
-        simp [Units.map_neg])
+        rw [periodMap_map_centers])
 
 @[simp]
 theorem centerPointsEquiv_apply (f : CenterRing k v d roots →ₐ[k] A) (i : ι) :
@@ -229,16 +179,6 @@ theorem centerPointsEquiv_symm_apply
   rw [← centerPointsEquiv_apply, Equiv.apply_symm_apply]
 
 end Centers
-
-/-- Finite rank is enough for the ascending chain condition, even with infinitely many
-excluded exponents. -/
-theorem coord_isNoetherianRing [IsNoetherianRing k]
-    {M : Type*} [AddCommGroup M] [Module.Finite ℤ M]
-    (a : Multiplicative K →* (AddMonoidAlgebra k M)ˣ) :
-    IsNoetherianRing (Coord d roots a) := by
-  let : IsAddFG M := Module.Finite.iff_addGroup_fg.mp inferInstance
-  let := Algebra.FiniteType.isNoetherianRing k (AddMonoidAlgebra k M)
-  infer_instance
 
 end Period
 end QPainleve.CharacterTorus
