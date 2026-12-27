@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.RingTheory.LaurentSeries.Lattice
-public import Mathlib.Algebra.Order.Floor.Ring
 
 /-!
 # Rounded Laurent lattice bounds

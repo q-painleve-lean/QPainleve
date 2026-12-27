@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.LinearAlgebra.Submodule.CompleteFiltration
-import Mathlib.Data.Set.Lattice.Image
 
 /-!
 # Perturbations of filtered isomorphisms
