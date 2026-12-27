@@ -7,7 +7,7 @@ module
 
 public import QPainleve.Algebra.QuantumTorus.IntegralTwist
 public import QPainleve.Algebra.MonoidAlgebra.Twisted.Transport
-import Mathlib.Tactic.LinearCombination
+public import QPainleve.LinearAlgebra.Pi
 
 /-!
 # Reconstructing the completed torus action from one grade
@@ -24,40 +24,6 @@ open TauCeti Multiplicative
 namespace QPainleve.IntegralTorus
 
 variable {v : ℤ × ℤ}
-
-/-- The degree of a character evaluated on a ray. -/
-def degree (v : ℤ × ℤ) : (ℤ × ℤ) →+ ℤ := (skew (-v.2, v.1)).toAddMonoidHom
-
-theorem degree_apply (v g : ℤ × ℤ) : degree v g = g.1 * v.1 + g.2 * v.2 := by
-  change skew _ _ = _
-  rw [skew_apply]
-  dsimp
-  ring
-
-@[simp] theorem degree_boundary (v : ℤ × ℤ) : degree v (-v.2, v.1) = 0 := by
-  rw [degree_apply]
-  dsimp
-  ring
-
-/-- A character pairing to one with the ray splits the degree map. -/
-theorem degree_surjective {u : ℤ × ℤ} (hu : degree v u = 1) :
-    Function.Surjective (degree v) :=
-  fun i ↦ ⟨i • u, by rw [map_zsmul, hu, smul_eq_mul, mul_one]⟩
-
-/-- The stabilizer of one grade consists precisely of the multiples of
-the boundary character. -/
-theorem degree_eq_zero_iff {u : ℤ × ℤ} (hu : degree v u = 1) (g : ℤ × ℤ) :
-    degree v g = 0 ↔ ∃ k : ℤ, k • (-v.2, v.1) = g := by
-  constructor
-  · intro hg
-    rw [degree_apply] at hu hg
-    refine ⟨skew g u, ?_⟩
-    rw [skew_apply]
-    ext <;> simp only [Prod.smul_fst, Prod.smul_snd, smul_eq_mul]
-    · linear_combination g.1 * hu - u.1 * hg
-    · linear_combination g.2 * hu - u.2 * hg
-  · rintro ⟨k, rfl⟩
-    rw [map_zsmul, degree_boundary, smul_zero]
 
 variable {R : Type*} [CommSemiring R] {q : Rˣ}
   {V W : ℤ → Type*} [∀ i, AddCommMonoid (V i)] [∀ i, Module R (V i)]
@@ -111,21 +77,32 @@ theorem semiconj_productAction {e : ∀ i, V i ≃ₗ[R] W i} (he : A.Compatible
     exact he.semiconj g x
   exact LinearMap.congr_fun hh z
 
+/-- Matching the boundary operator on one grade yields an equivariant
+isomorphism of the full products preserving all lower bounds. -/
+theorem exists_product_equiv {u : ℤ × ℤ} (hu : degree v u = 1)
+    {o : ℤ} (f : V o ≃ₗ[R] W o)
+    (hf : A.Intertwines B f.toLinearMap f.toLinearMap (-v.2, v.1) (by simp)) :
+    ∃ E : (∀ i, V i) ≃ₗ[R] (∀ i, W i), (∀ x, E x o = f (x o)) ∧
+      (∀ z, Function.Semiconj E (productAction A z) (productAction B z)) ∧
+      ∀ k : ℤ, Set.BijOn E {x | ∀ i < k, x i = 0} {y | ∀ i < k, y i = 0} := by
+  obtain ⟨e, ⟨ho, he⟩, _⟩ := existsUnique_graded_extension A B hu f hf
+  exact ⟨LinearEquiv.piCongrRight e, fun x ↦ by rw [LinearEquiv.piCongrRight_apply, ho],
+    semiconj_productAction A B he, fun k ↦
+      LinearEquiv.bijOn_piCongrRight_zero e (Set.Iio k)⟩
+
 /-- If the boundary acts by the same scalar at the chosen grade, every
 identification there gives an equivariant product isomorphism preserving
 all lower bounds. -/
-theorem exists_product_equiv {u : ℤ × ℤ} (hu : degree v u = 1)
+theorem exists_product_equiv_of_scalar {u : ℤ × ℤ} (hu : degree v u = 1)
     {o : ℤ} (f : V o ≃ₗ[R] W o) {t : R}
     (hA : ∀ x : V o, A.shift (-v.2, v.1) (show degree v _ + o = o by simp) x = t • x)
     (hB : ∀ x : W o, B.shift (-v.2, v.1) (show degree v _ + o = o by simp) x = t • x) :
     ∃ E : (∀ i, V i) ≃ₗ[R] (∀ i, W i), (∀ x, E x o = f (x o)) ∧
       (∀ z, Function.Semiconj E (productAction A z) (productAction B z)) ∧
       ∀ k : ℤ, Set.BijOn E {x | ∀ i < k, x i = 0} {y | ∀ i < k, y i = 0} := by
-  obtain ⟨e, ⟨ho, he⟩, _⟩ := existsUnique_graded_extension A B hu f (by
-    intro x
-    rw [hA, hB, map_smul])
-  exact ⟨LinearEquiv.piCongrRight e, fun x ↦ by rw [LinearEquiv.piCongrRight_apply, ho],
-    semiconj_productAction A B he, fun k ↦
-      GradedTranslations.bijOn_piCongrRight_zero e (Set.Iio k)⟩
+  apply exists_product_equiv A B hu f
+  rw [GradedTranslations.intertwines_iff]
+  intro x
+  rw [hA, hB, map_smul]
 
 end QPainleve.IntegralTorus

@@ -19,16 +19,20 @@ public noncomputable section
 
 namespace QPainleve.GradedTranslations
 
-variable {G I R : Type*} [AddGroup G] [AddGroup I] [CommSemiring R]
+variable {G I R : Type*} [AddGroup G] [AddGroup I] [Semiring R]
   {d : G →+ I} {c : G → G → Rˣ} {V W : I → Type*}
   [∀ i, AddCommMonoid (V i)] [∀ i, Module R (V i)]
   [∀ i, AddCommMonoid (W i)] [∀ i, Module R (W i)]
   (A : GradedTranslations d c V) (B : GradedTranslations d c W)
 
 /-- The fiber equivalences intertwine every character. -/
-@[expose] def Compatible (e : ∀ i, V i ≃ₗ[R] W i) : Prop :=
+def Compatible (e : ∀ i, V i ≃ₗ[R] W i) : Prop :=
   ∀ (g : G) (i j : I) (h : d g + i = j),
     A.Intertwines B (e i).toLinearMap (e j).toLinearMap g h
+
+theorem compatible_iff (e : ∀ i, V i ≃ₗ[R] W i) :
+    A.Compatible B e ↔ ∀ (g : G) (i j : I) (h : d g + i = j),
+      A.Intertwines B (e i).toLinearMap (e j).toLinearMap g h := Iff.rfl
 
 variable {A B} {o : I} {f : V o ≃ₗ[R] W o}
 
@@ -41,6 +45,7 @@ theorem existsUnique_extension (hd : Function.Surjective d)
   have he (i) : d (t i) + o = i := by rw [ht, sub_add_cancel]
   let e (i) := ((A.shift (t i) (he i)).symm.trans f).trans (B.shift (t i) (he i))
   have hs (i) : A.Intertwines B f.toLinearMap (e i).toLinearMap (t i) (he i) := by
+    rw [intertwines_iff]
     intro x
     simp [e]
   have hall (i) (g : G) (h : d g + o = i) :
@@ -48,16 +53,18 @@ theorem existsUnique_extension (hd : Function.Surjective d)
     (hs i).of_sub h (hf _ _)
   refine ⟨e, ⟨?_, ?_⟩, ?_⟩
   · ext x
-    simpa [A.zero, B.zero] using hall o 0 (by simp) x
-  · intro g i j h
+    simpa using (intertwines_iff ..).mp (hall o 0 (by simp)) x
+  · rw [compatible_iff]
+    intro g i j h
     exact (hall j (g + t i) (by rw [map_add, add_assoc, he, h])).of_add (hs i)
   · rintro e' ⟨ho, hc⟩
     funext i
     ext x
     obtain ⟨y, rfl⟩ := (A.shift (t i) (he i)).surjective x
-    have hh := hc (t i) o i (he i) y
+    rw [compatible_iff] at hc
+    have hh := (intertwines_iff ..).mp (hc (t i) o i (he i)) y
     rw [ho] at hh
-    exact hh.trans (hs i y).symm
+    exact hh.trans ((intertwines_iff ..).mp (hs i) y).symm
 
 /-- Translation on the full product of grades, with output at j read from
 the unique input grade sent to j. -/
@@ -67,7 +74,7 @@ def productShift (A : GradedTranslations d c V) (g : G) :
     (LinearEquiv.piCongrRight fun j ↦ A.shift g (show d g + _ = j from
       (Equiv.addLeft (d g)).apply_symm_apply j))
 
-theorem productShift_apply (A : GradedTranslations d c V) (g : G) (x : ∀ i, V i) (j : I) :
+@[simp] theorem productShift_apply (A : GradedTranslations d c V) (g : G) (x : ∀ i, V i) (j : I) :
     A.productShift g x j = A.shift g (show d g + (-d g + j) = j from add_neg_cancel_left _ _)
       (x (-d g + j)) := by rfl
 
@@ -78,16 +85,7 @@ theorem Compatible.semiconj {e : ∀ i, V i ≃ₗ[R] W i} (h : A.Compatible B e
   funext j
   rw [LinearEquiv.piCongrRight_apply, productShift_apply, productShift_apply,
     LinearEquiv.piCongrRight_apply]
-  exact h g _ j _ _
-
-omit [AddGroup I] in
-/-- Vanishing off any prescribed set is preserved and reflected, in particular
-for the tails corresponding to regular lattices and their shifts. -/
-theorem bijOn_piCongrRight_zero (e : ∀ i, V i ≃ₗ[R] W i) (s : Set I) :
-    Set.BijOn (LinearEquiv.piCongrRight e) {x | ∀ i ∈ s, x i = 0} {y | ∀ i ∈ s, y i = 0} := by
-  apply (LinearEquiv.piCongrRight e).toEquiv.bijOn
-  intro x
-  simp
+  exact (intertwines_iff ..).mp ((compatible_iff ..).mp h g _ j _) _
 
 theorem productShift_apply_of_eq (A : GradedTranslations d c V) {g : G}
     {i j : I} (h : d g + i = j) (x : ∀ i, V i) :
