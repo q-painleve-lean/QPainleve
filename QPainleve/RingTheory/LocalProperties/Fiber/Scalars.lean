@@ -6,8 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.RingTheory.LocalProperties.Fiber.Homology
-public import QPainleve.RingTheory.Flat.FaithfullyFlat.Noncommutative
-import QPainleve.RingTheory.Pure.Basic
+public import TauCeti.RingTheory.Pure.Basic
+import QPainleve.RingTheory.Pure.Algebra
 import QPainleve.LinearAlgebra.TensorProduct.Basic
 import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 import TauCeti.LinearAlgebra.Submodule.Quotient
