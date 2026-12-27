@@ -43,6 +43,21 @@ theorem slopeSpread_def (r : ℕ) (s : ℕ → R) :
 @[simp] theorem slopeSpread_zero (s : ℕ → R) : slopeSpread 0 s = 0 := by
   simp [slopeSpread]
 
+/-- Permuting the first `r` slopes preserves the spread, regardless of the
+values of either list outside the range. -/
+theorem slopeSpread_eq_of_perm (r : ℕ) {s p : ℕ → R} (σ : Equiv.Perm (Fin r))
+    (hs : ∀ i : Fin r, s i = p (σ i)) : slopeSpread r s = slopeSpread r p := by
+  have he (f : ℕ → R) :
+      slopeSpread r f = ∑ i : Fin r, ∑ j ∈ Ioi i, |f i - f j| := by
+    rw [slopeSpread_def, ← Fin.sum_univ_eq_sum_range, ← sum_sum_Iio_eq_sum_sum_Ioi]
+    refine sum_congr rfl fun i _ ↦ ?_
+    rw [← Nat.Iio_eq_range, ← Fin.map_valEmbedding_Iio, sum_map]
+    rfl
+  rw [he, he]
+  simp only [hs]
+  exact TauCeti.sum_sum_Ioi_comp_perm (fun i j : Fin r ↦ |p i - p j|) σ
+    (fun _ _ ↦ abs_sub_comm ..)
+
 variable [IsOrderedAddMonoid R]
 
 /-- The order-independent contribution of the slopes to twice the degree bound. -/
@@ -99,17 +114,8 @@ theorem sub_slopeSpread_le_perm (r : ℕ) (p : ℕ → R) (σ : Equiv.Perm (Fin 
     rw [← Fin.sum_univ_eq_sum_range, ← Fin.sum_univ_eq_sum_range]
     simp only [hs]
     exact Equiv.sum_comp σ (fun i ↦ p i.val)
-  have he (f : ℕ → R) : 2 * slopeSpread r f =
-      ∑ i : Fin r, ∑ j : Fin r, |f i - f j| := by
-    rw [twice_slopeSpread, ← Fin.sum_univ_eq_sum_range]
-    exact sum_congr rfl fun i _ ↦ (Fin.sum_univ_eq_sum_range (fun j ↦ |f i - f j|) r).symm
-  have ht : slopeSpread r s = slopeSpread r p := by
-    rw [← nsmul_right_inj (show (2 : ℕ) ≠ 0 by decide), two_smul, two_smul,
-      ← two_mul, ← two_mul, he, he]
-    simp only [hs]
-    exact Fintype.sum_equiv σ _ _ fun i ↦ Equiv.sum_comp σ (fun j ↦ |p (σ i) - p j.val|)
   have h := sub_slopeSpread_le r s
-  rw [hsum, ht] at h
+  rw [hsum, slopeSpread_eq_of_perm r σ hs] at h
   conv_rhs at h => rw [← Fin.sum_univ_eq_sum_range]
   simpa only [hs] using h
 
