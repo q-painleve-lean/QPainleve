@@ -7,7 +7,7 @@ module
 
 public import Mathlib.RingTheory.LocalRing.Module
 import TauCeti.LinearAlgebra.LinearIndependent.Extend
-import Mathlib.LinearAlgebra.TensorProduct.Tower
+import TauCeti.LinearAlgebra.TensorProduct.Submodule.Basic
 
 /-!
 # Extending a family independent in the closed fiber
@@ -32,7 +32,7 @@ theorem exists_extension_of_linearIndependent_residue {κ : Type*} (v : ι → M
   let k := ResidueField R
   let π := TensorProduct.mk R k M 1
   have hs : Submodule.span k (Set.range (π ∘ e)) = ⊤ := by
-    rw [Set.range_comp, ← Submodule.baseChange_span, he, Submodule.baseChange_top]
+    exact TauCeti.span_one_tmul_eq_top (A := k) he
   obtain ⟨s, hi, ht⟩ := h.exists_linearIndependent_sumElim hs
   let w := Sum.elim v (fun j : s ↦ e j)
   have hw : π ∘ w = Sum.elim (π ∘ v) (fun j : s ↦ π (e j)) := by

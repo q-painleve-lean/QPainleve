@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.Basis.ResidueExtension
-import Mathlib.LinearAlgebra.LinearIndependent.Lemmas
+import TauCeti.LinearAlgebra.Basis.Basic
 import TauCeti.Logic.Equiv.Sum
 
 /-!
@@ -61,13 +61,13 @@ theorem exists_chart_frame (U : Submodule R M) [Module.Finite R U] [Module.Flat 
     funext i
     rcases i with (⟨⟩ | j) | ⟨⟩ <;> simp [c, σ, v, hb, hp', w]
   have := Module.Finite.finite_basis c
-  have hs : Finite s := Finite.of_injective (fun i : s ↦ Sum.inl (Sum.inr i : Unit ⊕ s) :
-    s → (Unit ⊕ s) ⊕ Unit) (Sum.inl_injective.comp Sum.inr_injective)
+  have : Finite (Unit ⊕ s) := Finite.sum_left Unit
+  have hs : Finite s := Finite.sum_right Unit
   refine ⟨s, v, hs, rfl, fun _ ↦ rfl, ?_, ?_, ?_⟩
-  · rw [← hc, Set.range_comp, ← Submodule.map_span, c.span_eq, Submodule.map_top,
-      range_subtype]
   · rw [← hc]
-    exact c.linearIndependent.map' _ (ker_subtype U)
+    exact c.span_range_coe.symm
+  · rw [← hc]
+    exact c.linearIndependent_coe_basis
   · rw [finrank_eq_nat_card_basis c, Nat.card_sum]
     simp
 
