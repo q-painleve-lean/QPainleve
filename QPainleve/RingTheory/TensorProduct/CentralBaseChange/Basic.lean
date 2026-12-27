@@ -25,15 +25,13 @@ attribute [local instance low] TauCeti.CentralBaseChange.module
 /-- The central action on the extended regular module is multiplication. -/
 @[simp] theorem lsmul_eq_mul {A : Type*} [Semiring A] [Algebra R A]
     (r x : S ⊗[R] A) : lsmul R S A A r x = r * x := by
-  induction r using TensorProduct.inductionOn with
-  | add r s hr hs => rw [map_add, LinearMap.add_apply, hr, hs, add_mul]
-  | tmul s a =>
-    induction x using TensorProduct.inductionOn with
-    | add x y hx hy => rw [map_add, hx, hy, mul_add]
-    | tmul u b =>
-      rw [lsmul_tmul, LinearMap.smul_apply, LinearMap.baseChange_tmul,
-        Algebra.TensorProduct.tmul_mul_tmul, TensorProduct.smul_tmul']
-      rfl
+  have he : lsmul R S A A = Algebra.lmul S (S ⊗[R] A) := by
+    refine Algebra.TensorProduct.ext' fun s a ↦ AlgebraTensorModule.ext fun u b ↦ ?_
+    change lsmul R S A A (s ⊗ₜ[R] a) (u ⊗ₜ[R] b) = (s ⊗ₜ[R] a) * (u ⊗ₜ[R] b)
+    rw [Algebra.TensorProduct.tmul_mul_tmul]
+    exact tmul_smul_tmul s u a b
+  rw [he]
+  rfl
 
 variable {A M : Type*} [CommSemiring A] [Algebra R A]
   [AddCommMonoid M] [Module R M] [Module A M] [IsScalarTower R A M]
