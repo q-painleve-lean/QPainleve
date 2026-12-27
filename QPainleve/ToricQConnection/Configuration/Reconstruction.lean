@@ -12,8 +12,8 @@ public import QPainleve.ToricQConnection.Configuration.Period
 # Configurations from boundary evaluations
 
 Fix a torsor over a test scheme. A family of evaluations on its boundary weight lines
-determines center coordinates at every local origin. If these coordinates satisfy (G),
-they define an equivariant map to the open scheme of centers. This is inverse to taking
+determines center coordinates at every local origin. If they pass the chosen exclusions,
+they define an equivariant map to the localized scheme of centers. This is inverse to taking
 boundary evaluations, and the maps of torsors preserving the evaluations are precisely
 the arrows between the resulting configurations.
 -/
@@ -64,7 +64,7 @@ theorem evaluationTuple_apply (T : Over U.left) (p : (P₀).sheaf.obj.obj (op T)
     evaluationTuple k o v P e T p i =
       (((χ).evaluationEquiv hJ hZ ((β) i) P₀).symm (e i)).app T p := by rfl
 
-/-- Condition (G) for an evaluation family, tested at every local origin. -/
+/-- The chosen period exclusions at every local origin. Taking all roots gives condition (G). -/
 def EvaluationsAdmissible : Prop :=
   ∀ (T : Over U.left) (p : (P₀).sheaf.obj.obj (op T)),
     Admissible d roots (SplitTorus.periodMap v (evaluationTuple k o v P e T p))
