@@ -29,23 +29,19 @@ variable {ι N G : Type*} [AddCommGroup N] (x y : Dual ℤ N) (v : ι → N)
 
 section Position
 
-variable [Group G]
+variable [DivInvMonoid G]
 
 /-- The finite position attached to a vertical label, in the chosen fibre coordinate. -/
 def verticalPosition (y : Dual ℤ N) (u : N) (t : G) : G := t ^ (-y u)
 
 theorem verticalPosition_def (u : N) (t : G) : verticalPosition y u t = t ^ (-y u) := (rfl)
 
-/-- Evaluation of the finite position commutes with homomorphisms on the coefficient group. -/
-@[simp]
-theorem map_verticalPosition {H F : Type*} [Group H] [FunLike F G H] [MonoidHomClass F G H]
-    (f : F) (u : N) (t : G) : f (verticalPosition y u t) = verticalPosition y u (f t) :=
-  map_zpow f t _
-
 /-- A positive vertical label contributes the reciprocal of its centre. -/
 @[simp]
 theorem verticalPosition_of_one {u : N} (t : G) (h : y u = 1) :
-    verticalPosition y u t = t⁻¹ := by simp [verticalPosition, h]
+    verticalPosition y u t = t⁻¹ := by
+  rw [verticalPosition, h, show (-1 : ℤ) = Int.negSucc 0 by rfl, zpow_negSucc]
+  simp
 
 /-- A negative vertical label contributes its centre. -/
 @[simp]
@@ -68,14 +64,26 @@ theorem shiftedPosition_apply (p : {i // x (v i) = 0} × ℤ) :
     shiftedPosition x y v t q p =
       q ^ p.2 * verticalPosition y (v p.1) (t p.1) := (rfl)
 
+end Position
+
+section Map
+
+variable [Group G] (t : ι → G) (q : G)
+
+/-- Evaluation of the finite position commutes with homomorphisms on the coefficient group. -/
+@[simp]
+theorem map_verticalPosition {H F : Type*} [DivisionMonoid H] [FunLike F G H] [MonoidHomClass F G H]
+    (f : F) (u : N) (t : G) : f (verticalPosition y u t) = verticalPosition y u (f t) :=
+  map_zpow f t _
+
 /-- Evaluation commutes with the full family of translates along every vertical label. -/
 @[simp]
-theorem map_shiftedPosition {H F : Type*} [Group H] [FunLike F G H] [MonoidHomClass F G H]
+theorem map_shiftedPosition {H F : Type*} [DivisionMonoid H] [FunLike F G H] [MonoidHomClass F G H]
     (f : F) (p : {i // x (v i) = 0} × ℤ) :
     f (shiftedPosition x y v t q p) = shiftedPosition x y v (f ∘ t) (f q) p := by
   simp [shiftedPosition]
 
-end Position
+end Map
 
 variable [CommGroup G] (t : ι → G) (q : G)
 

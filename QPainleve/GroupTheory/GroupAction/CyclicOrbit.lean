@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.GroupTheory.OrderOfElement
-import Mathlib.GroupTheory.Coset.Basic
 public import TauCeti.GroupTheory.GroupAction.Orbit.Basic
 import Mathlib.GroupTheory.GroupAction.Blocks
 
@@ -47,17 +46,17 @@ theorem injective_zpow_smul_iff (t : ι → X) :
   have he (i : ι) : orbit (Subgroup.zpowers q) (t i) =
       Set.range (fun n : ℤ ↦ q ^ n • t i) :=
     Set.ext fun _ ↦ mem_orbit_zpowers_iff
-  simp only [he, Set.disjoint_range_iff, Pairwise]
+  have hi (ht : ∀ i, Function.Injective (fun n : ℤ ↦ q ^ n • t i)) := by
+    simpa only [Set.image_univ, Set.PairwiseDisjoint, Set.pairwise_univ, Set.univ_prod_univ,
+      Set.injOn_univ] using Set.pairwiseDisjoint_image_right_iff
+        (f := fun i (n : ℤ) ↦ q ^ n • t i) (s := Set.univ) (t := Set.univ) (fun i _ ↦ ht i)
+  simp only [he]
   constructor
-  · exact fun h ↦
-      ⟨fun i j hij m n hmn ↦ hij (congrArg Prod.fst
-        (h (a₁ := (i, m)) (a₂ := (j, n)) hmn)),
-       fun i m n hmn ↦ congrArg Prod.snd (h (a₁ := (i, m)) (a₂ := (i, n)) hmn)⟩
-  · rintro ⟨hp, ht⟩ ⟨i, m⟩ ⟨j, n⟩ (heq : q ^ m • t i = q ^ n • t j)
-    by_cases hij : i = j
-    · subst j
-      exact Prod.ext rfl (ht i heq)
-    exact (hp hij m n heq).elim
+  · intro h
+    have ht (i : ι) : Function.Injective (fun n : ℤ ↦ q ^ n • t i) :=
+      fun m n heq ↦ congrArg Prod.snd (h (a₁ := (i, m)) (a₂ := (i, n)) heq)
+    exact ⟨(hi ht).mpr h, ht⟩
+  · exact fun ⟨hd, ht⟩ ↦ (hi ht).mp hd
 
 /-- Distinct labels and distinct translates index distinct points for a free cyclic
 action with disjoint orbits. -/

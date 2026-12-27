@@ -80,6 +80,13 @@ theorem projectionRank_eq_neg_sum (h : ∑ i, x (v i) * w i = 0) :
   rw [← projectionRank_neg x h, projectionRank_eq_sum]
   simp
 
+/-- Under projected balance, nonzero weight on either side suffices for positivity. -/
+theorem projectionRank_pos_iff_of_sum_eq_zero (h : ∑ i, x (v i) * w i = 0) :
+    0 < projectionRank v w x ↔ ∃ i, x (v i) ≠ 0 ∧ 0 < w i := by
+  rw [← Nat.mul_pos_iff_of_pos_left (show 0 < 2 by decide), two_mul_projectionRank x h,
+    sum_pos_iff_of_nonneg (fun _ _ ↦ Nat.zero_le _)]
+  simp [Int.natAbs_pos]
+
 /-- For positive weights the rank is positive whenever the rays span a finite-index sublattice
 and the base character is nonzero. -/
 theorem projectionRank_pos (h : ∑ i, w i • v i = 0)
@@ -98,9 +105,6 @@ theorem projectionRank_pos (h : ∑ i, w i • v i = 0)
     rw [map_nsmul] at hu
     exact (smul_eq_zero.mp hu).resolve_left hn.ne'
   obtain ⟨i, hi⟩ := he
-  rcases lt_or_gt_of_ne hi with hn | hp
-  · rw [← projectionRank_neg x (sum_projection_eq_zero x h)]
-    exact (projectionRank_pos_iff ..).mpr ⟨i, by simpa using hn, hw i⟩
-  · exact (projectionRank_pos_iff ..).mpr ⟨i, hp, hw i⟩
+  exact (projectionRank_pos_iff_of_sum_eq_zero x (sum_projection_eq_zero x h)).mpr ⟨i, hi, hw i⟩
 
 end QPainleve.Toric
