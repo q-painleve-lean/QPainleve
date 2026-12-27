@@ -5,16 +5,13 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Matrix.ToLin
 public import TauCeti.LinearAlgebra.BilinearForm.Prod
-import TauCeti.LinearAlgebra.Matrix.Dual.Basic
 
 /-!
 # Perfectness of a product of bilinear forms
 
 Perfectness descends to both orthogonal factors. The comparison uses Mathlib's
-`Module.dualProdDualEquivDual` for the dual of a product. For a negative dot product
-factor, negating the left input carries the perfect dot pairing to the required form.
+`Module.dualProdDualEquivDual` for the dual of a product.
 -/
 
 public section
@@ -42,14 +39,5 @@ theorem isPerfPair_prod_iff {B : LinearMap.BilinForm R M} {C : LinearMap.BilinFo
   obtain ⟨hB, hC⟩ := factors B C h.bijective_left
   obtain ⟨hB', hC'⟩ := factors B.flip C.flip (flip_prod B C ▸ h.bijective_right)
   exact ⟨⟨hB, hB'⟩, ⟨hC, hC'⟩⟩
-
-/-- The negative dot product is a perfect pairing on any finite coordinate module. -/
-theorem isPerfPair_neg_dotProductBilin {R ι : Type*} [CommRing R] [Fintype ι] :
-    (-(dotProductBilin R R : LinearMap.BilinForm R (ι → R))).IsPerfPair := by
-  convert LinearMap.IsPerfPair.compl₁₂
-    (dotProductBilin R R : LinearMap.BilinForm R (ι → R))
-    (LinearEquiv.neg R) (LinearEquiv.refl R _) using 1
-  ext x y
-  simp
 
 end LinearMap.BilinForm

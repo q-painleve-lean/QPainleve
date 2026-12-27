@@ -17,6 +17,8 @@ import QPainleve.AlgebraicGeometry.Blowup.Tower.Numerical
 import QPainleve.AlgebraicGeometry.Chow.Isomorphism
 import QPainleve.Geometry.Toric.Fan.Picard.Norm.Congruence
 import QPainleve.LinearAlgebra.BilinearForm.Prod
+import QPainleve.LinearAlgebra.PerfectPairing.Neg
+import TauCeti.LinearAlgebra.Matrix.Dual.Basic
 
 /-!
 # The boundary orthogonal lattice of a toric presentation
@@ -216,9 +218,8 @@ include hJ hT he in
 /-- The perfect intersection pairing of the original surface gives a perfect pairing
 on the toric Picard marking of its nodal refinement. -/
 theorem isPerfPair_internal_markedForm : (B₁).IsPerfPair := by
-  have hneg : (negDot d).IsPerfPair := by
-    exact LinearMap.BilinForm.isPerfPair_neg_dotProductBilin
-  let : (B₀).IsPerfPair := LinearMap.BilinForm.isPerfPair_prod_iff.mpr ⟨inferInstance, hneg⟩
+  let : (B₀).IsPerfPair :=
+    LinearMap.BilinForm.isPerfPair_prod_iff.mpr ⟨inferInstance, inferInstance⟩
   apply LinearMap.IsPerfPair.congr B₀ (E).symm (E).symm B₁
   apply LinearMap.ext₂
   intro a b

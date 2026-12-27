@@ -31,16 +31,16 @@ variable {ι R M : Type*} [Fintype ι] [CommRing R] [LinearOrder R] [IsStrictOrd
 
 /-- A zero coefficient next to a positive one forces positive pairing with the
 total combination when the coefficients and off-diagonal entries are nonnegative. -/
-theorem pairing_pos_of_zero_coeff_of_neighbor
-    (hoff : ∀ i j, i ≠ j → 0 ≤ B (D i) (D j))
-    (ha : ∀ i, 0 ≤ a i) {i j : ι} (hi : a i = 0) (hj : 0 < a j) (hij : 0 < B (D i) (D j)) :
+theorem pairing_pos_of_zero_coeff_of_neighbor {i j : ι}
+    (hoff : ∀ k, i ≠ k → 0 ≤ B (D i) (D k))
+    (ha : ∀ i, 0 ≤ a i) (hi : a i = 0) (hj : 0 < a j) (hij : 0 < B (D i) (D j)) :
     0 < B (D i) (∑ j, a j • D j) := by
   rw [map_sum]
   refine Finset.sum_pos' (fun k _ ↦ ?_) ⟨j, Finset.mem_univ _, ?_⟩
   · by_cases hk : i = k
     · simp [← hk, hi]
     rw [map_smul, smul_eq_mul]
-    exact mul_nonneg (ha k) (hoff i k hk)
+    exact mul_nonneg (ha k) (hoff k hk)
   · rw [map_smul, smul_eq_mul]
     exact mul_pos hj hij
 
@@ -100,13 +100,12 @@ theorem pos_coeff_of_connected_of_nonneg_pairings
       (fun he ↦ hj.not_ge (show j ∈ {i | 0 ≤ a i} from he.symm ▸ Set.mem_univ j))
     have hu : u p = 0 := max_eq_right (neg_nonpos.mpr hp)
     have hv : 0 < u q := lt_of_lt_of_le (neg_pos.mpr (not_le.mp hq)) (le_max_left _ _)
-    exact (pairing_pos_of_zero_coeff_of_neighbor (a := u) hoff (fun _ ↦ le_max_right _ _)
-      hu hv hpq).ne
-      (h0 p).symm
+    exact (pairing_pos_of_zero_coeff_of_neighbor (a := u) (hoff p)
+      (fun _ ↦ le_max_right _ _) hu hv hpq).ne (h0 p).symm
   by_contra! hi
   obtain ⟨p, hp, q, hq, hpq⟩ := hconn {i | a i = 0} ⟨i, le_antisymm hi (ha i)⟩
     (fun he ↦ hk.ne (show a k = 0 from show k ∈ {i | a i = 0} from he.symm ▸ Set.mem_univ k).symm)
   exact (show a p = 0 from hp).not_gt (hpos p
-    (pairing_pos_of_zero_coeff_of_neighbor hoff ha hp (lt_of_le_of_ne (ha q) (Ne.symm hq)) hpq))
+    (pairing_pos_of_zero_coeff_of_neighbor (hoff p) ha hp (lt_of_le_of_ne (ha q) (Ne.symm hq)) hpq))
 
 end LinearMap.BilinForm

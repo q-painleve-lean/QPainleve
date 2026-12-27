@@ -10,6 +10,8 @@ public import QPainleve.Geometry.Toric.Fan.Boundary.SelfIntersection
 import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Orthogonal
 import QPainleve.LinearAlgebra.BilinearForm.PositiveCoefficients
 import QPainleve.LinearAlgebra.BilinearForm.Prod
+import QPainleve.LinearAlgebra.PerfectPairing.Neg
+import TauCeti.LinearAlgebra.Matrix.Dual.Basic
 import QPainleve.Geometry.Toric.Fan.Rationality
 import TauCeti.Data.ZMod.Induction
 
@@ -111,8 +113,6 @@ theorem exists_pos_boundary_multiple_of_mem_radical [Nonempty ι]
       (∀ j, c (s j) = m * (-y.val.2 j)) ∧ ∀ ρ, 0 < c ρ := by
   let : Module.Finite ℤ (Additive (LineBundleClass X)) := (X).finite_picard_of_isRationalOver K
   let : (A).IsPerfPair := Chow.isPerfPair_intersectionBilinForm_of_isRationalOver K X
-  let : (-(dotProductBilin ℤ ℤ : BilinForm ℤ (ι → ℤ))).IsPerfPair := by
-    exact LinearMap.BilinForm.isPerfPair_neg_dotProductBilin
   have hm : y.val ∈ (B).flip.orthogonal ((B).orthogonal M) :=
     BilinForm.mem_orthogonal_iff.mpr fun z hz ↦ hrad ⟨z, hz⟩
   obtain ⟨m, c, hm, hc⟩ :=
@@ -151,14 +151,15 @@ theorem exists_pos_boundary_weights_of_mem_radical [Nonempty ι]
       ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ)
     (y : (B).orthogonal M) (hy : ∀ j, 0 < -y.val.2 j)
     (hrad : ∀ z : (B).orthogonal M, B y.val z.val = 0) :
-    ∃ (m : ℤ) (c : Φ.Ray → ℤ), 0 < m ∧ (∀ ρ, 0 < c ρ) ∧
+    ∃ (m : ℤ) (c : Φ.Ray → ℤ), 0 < m ∧ markedBoundaryMap K hΦ s c = m • y.val ∧
+      (∀ ρ, 0 < c ρ) ∧
       (∀ j, c (s j) = m * (-y.val.2 j)) ∧
       ∀ k, c (u (k - 1)) + (Φ.rayBoundarySelfIntersection K hΦ (u k) -
         ↑(Finset.univ.filter fun j ↦ s j = u k).card) * c (u k) + c (u (k + 1)) = 0 := by
   have hrank : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
   obtain ⟨m, c, hm, he, hj, hp⟩ :=
     exists_pos_boundary_multiple_of_mem_radical K hΦ s u (fun j ↦ (hu j).2) hrank y hy hrad
-  refine ⟨m, c, hm, hp, hj, ?_⟩
+  refine ⟨m, c, hm, he, hp, hj, ?_⟩
   intro k
   have ho : markedBoundaryMap K hΦ s c ∈ (B).orthogonal M := by
     rw [he]

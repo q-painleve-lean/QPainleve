@@ -10,7 +10,9 @@ public import QPainleve.SignedClusterModularGroup.Realization.Presentation
 
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 import QPainleve.LinearAlgebra.BilinearForm.Prod
+import QPainleve.LinearAlgebra.PerfectPairing.Neg
 import QPainleve.SignedClusterModularGroup.Realization.NodalFiber
+import TauCeti.LinearAlgebra.Matrix.Dual.Basic
 
 /-!
 # Constancy of the marked boundary in a toric presentation
@@ -56,9 +58,9 @@ theorem isPerfPair_auxiliaryPicardForm
     (LinearMap.BilinForm.prod (Chow.intersectionBilinForm k₀ (Q.fan.finiteFanScheme k₀))
       (-(dotProductBilin ℤ ℤ : LinearMap.BilinForm ℤ (Fin r → ℤ)))).IsPerfPair := by
   let : IsRationalOver ((Q.fan.finiteFanScheme k₀) ↘ S) := Q.isRationalOver_fan
-  refine LinearMap.BilinForm.isPerfPair_prod_iff.mpr
-    ⟨Chow.isPerfPair_intersectionBilinForm_of_isRationalOver k₀ (Q.fan.finiteFanScheme k₀), ?_⟩
-  exact LinearMap.BilinForm.isPerfPair_neg_dotProductBilin
+  exact LinearMap.BilinForm.isPerfPair_prod_iff.mpr
+    ⟨Chow.isPerfPair_intersectionBilinForm_of_isRationalOver k₀ (Q.fan.finiteFanScheme k₀),
+      inferInstance⟩
 
 local notation "Fiber[" c "," M "]" =>
   ContractedToricFiber b Q.rays Q.regular Q.cycle Q.origin Q.inclusion
