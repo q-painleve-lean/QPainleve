@@ -9,13 +9,12 @@ public import TauCeti.LinearAlgebra.TensorProduct.ScalarExtension
 
 import QPainleve.LinearAlgebra.Quotient.Subquotient
 import Mathlib.LinearAlgebra.TensorProduct.RightExactness
-import TauCeti.Algebra.Module.Submodule.LinearMap.Basic
 
 /-!
 # Base change of a kernel with relatively flat quotient
 
-If a surjection of `A`-modules has target flat over the ground ring `R`, then pulling
-the kernel back along any `R → S` gives the kernel of the pulled-back map. We use
+For a short exact sequence of `A`-modules ending in an `R`-flat module, the first
+term pulls back to the kernel of the pulled-back projection along any `R → S`. We use
 the coefficient algebra `A ⊗[R] S` without any flatness condition on `S`.
 -/
 
@@ -23,87 +22,69 @@ public noncomputable section
 
 open scoped TensorProduct
 
-namespace LinearMap
+namespace Function.Exact
 
-variable {R A M Q : Type*} [CommRing R] [CommRing A] [Algebra R A]
-    [AddCommGroup M] [Module A M] [AddCommGroup Q] [Module A Q] [Module R Q]
-    [IsScalarTower R A Q] [Module.Flat R Q]
-    (f : M →ₗ[A] Q) (S : Type*) [Ring S] [Algebra R S]
+variable {R A K M Q : Type*} [CommRing R] [CommRing A] [Algebra R A]
+    [AddCommGroup K] [Module A K] [AddCommGroup M] [Module A M]
+    [AddCommGroup Q] [Module A Q] [Module R Q] [IsScalarTower R A Q] [Module.Flat R Q]
+    {i : K →ₗ[A] M} {f : M →ₗ[A] Q} (h : Function.Exact i f)
+    (hi : Function.Injective i) (hf : Function.Surjective f) (S : Type*) [Ring S] [Algebra R S]
 
-/-- Pullback of a kernel whose quotient is flat over the base, as a linear equivalence
-onto the actual kernel inside the new ambient module. -/
-def kerBaseChangeEquivOfRestrictFlat (hf : Function.Surjective f) :
-    (A ⊗[R] S) ⊗[A] f.ker ≃ₗ[A ⊗[R] S] (f.baseChange (A ⊗[R] S)).ker := by
-  refine Function.Exact.linearEquivOfInjective
-    (f := f.ker.subtype.baseChange (A ⊗[R] S)) ?_
-    (f.baseChange_ker_subtype_injective_of_surjective_of_flat (R := R) hf S)
-  rw [baseChange_eq_lTensor, baseChange_eq_lTensor]
-  exact lTensor_exact _ f.exact_subtype_ker_map hf
+include h hf hi in
+/-- In a short exact sequence with relatively flat last term, the first map
+stays injective after an arbitrary change of ground ring. -/
+theorem baseChange_injective_of_surjective_of_flat :
+    Function.Injective (i.baseChange (A ⊗[R] S)) := by
+  let : Module R K := Module.compHom K (algebraMap R A)
+  let : Module R M := Module.compHom M (algebraMap R A)
+  have : IsScalarTower R A K := IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
+  have : IsScalarTower R A M := IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
+  rw [LinearMap.baseChange_eq_lTensor]
+  exact (LinearMap.injective_lTensor_iff_injective_lTensor_restrictScalars S _).mpr
+    (LinearMap.lTensor_injective_of_exact_of_flat (f.restrictScalars R) hf _ hi h S)
 
-variable (hf : Function.Surjective f)
+/-- Pulling back a short exact sequence ending in a relatively flat module
+identifies its first term with the kernel of the pulled-back surjection.
+Use `LinearMap.exact_subtype_ker_map` for kernels and
+`LinearMap.exact_subtype_mkQ` for submodule quotients. -/
+def kerBaseChangeEquivOfRestrictFlat :
+    (A ⊗[R] S) ⊗[A] K ≃ₗ[A ⊗[R] S] (f.baseChange (A ⊗[R] S)).ker := by
+  refine Function.Exact.linearEquivOfInjective ?_
+    (h.baseChange_injective_of_surjective_of_flat (R := R) hi hf S)
+  rw [LinearMap.baseChange_eq_lTensor, LinearMap.baseChange_eq_lTensor]
+  exact lTensor_exact _ h hf
 
-/-- The comparison induces the pulled-back inclusion on all tensors. -/
+/-- The comparison induces the original base-changed map on every tensor. -/
 @[simp]
-theorem kerBaseChangeEquivOfRestrictFlat_apply (z : (A ⊗[R] S) ⊗[A] f.ker) :
-    ↑(kerBaseChangeEquivOfRestrictFlat f S hf z) = f.ker.subtype.baseChange (A ⊗[R] S) z :=
+theorem kerBaseChangeEquivOfRestrictFlat_apply (z : (A ⊗[R] S) ⊗[A] K) :
+    ↑(h.kerBaseChangeEquivOfRestrictFlat hi hf S z) = i.baseChange (A ⊗[R] S) z :=
   Function.Exact.coe_linearEquivOfInjective_apply _ _ z
 
-/-- The inverse comparison removes the original inclusion on a kernel tensor. -/
+/-- The inverse comparison is computed by testing equality in the ambient module. -/
 @[simp]
-theorem kerBaseChangeEquivOfRestrictFlat_symm_tmul (a : A ⊗[R] S) (x : f.ker)
-    (h : a ⊗ₜ[A] (x : M) ∈ (f.baseChange (A ⊗[R] S)).ker) :
-    (kerBaseChangeEquivOfRestrictFlat f S hf).symm ⟨a ⊗ₜ[A] (x : M), h⟩ = a ⊗ₜ[A] x := by
-  unfold kerBaseChangeEquivOfRestrictFlat
-  exact Function.Exact.linearEquivOfInjective_symm_mk _ _ (a ⊗ₜ[A] x) h
+theorem kerBaseChangeEquivOfRestrictFlat_symm_apply_eq
+    (z : (f.baseChange (A ⊗[R] S)).ker) (x : (A ⊗[R] S) ⊗[A] K) :
+    (h.kerBaseChangeEquivOfRestrictFlat hi hf S).symm z = x ↔
+      z.val = i.baseChange (A ⊗[R] S) x := by
+  rw [LinearEquiv.symm_apply_eq, Subtype.ext_iff, kerBaseChangeEquivOfRestrictFlat_apply]
 
-end LinearMap
+end Function.Exact
 
 namespace Submodule
 
 variable {R A M : Type*} [CommRing R] [CommRing A] [Algebra R A]
     [AddCommGroup M] [Module A M] [Module R M] [IsScalarTower R A M]
-    (N : Submodule A M) [Module.Flat R (M ⧸ N)] (S : Type*) [Ring S] [Algebra R S]
+    (S : Type*) [Ring S] [Algebra R S]
 
-/-- Pulling a relatively flat quotient back along the base preserves the submodule
-as the full kernel of the pulled-back projection. Flatness of the quotient over
-`R` suffices even when both rings in the coefficient square have zero-divisors. -/
-def baseChangeQuotientKerEquiv :
-    (A ⊗[R] S) ⊗[A] N ≃ₗ[A ⊗[R] S] (N.mkQ.baseChange (A ⊗[R] S)).ker := by
-  refine Function.Exact.linearEquivOfInjective (f := N.subtype.baseChange (A ⊗[R] S)) ?_ ?_
-  · rw [LinearMap.baseChange_eq_lTensor, LinearMap.baseChange_eq_lTensor]
-    exact lTensor_exact _ (LinearMap.exact_subtype_mkQ N) N.mkQ_surjective
-  · have hi := N.mkQ.baseChange_ker_subtype_injective_of_surjective_of_flat
-      (R := R) N.mkQ_surjective S
-    rwa [ker_mkQ] at hi
-
-@[simp]
-theorem baseChangeQuotientKerEquiv_apply (z : (A ⊗[R] S) ⊗[A] N) :
-    ↑(N.baseChangeQuotientKerEquiv S z) = N.subtype.baseChange (A ⊗[R] S) z :=
-  Function.Exact.coe_linearEquivOfInjective_apply _ _ z
-
-/-- The inverse quotient-kernel comparison on the tensor of a submodule element. -/
-@[simp]
-theorem baseChangeQuotientKerEquiv_symm_tmul (a : A ⊗[R] S) (x : N)
-    (h : a ⊗ₜ[A] (x : M) ∈ (N.mkQ.baseChange (A ⊗[R] S)).ker) :
-    (baseChangeQuotientKerEquiv N S).symm ⟨a ⊗ₜ[A] (x : M), h⟩ = a ⊗ₜ[A] x := by
-  unfold baseChangeQuotientKerEquiv
-  exact Function.Exact.linearEquivOfInjective_symm_mk _ _ (a ⊗ₜ[A] x) h
-
-omit [Module.Flat R (M ⧸ N)] in
 /-- An inclusion with relatively flat quotient stays injective after an arbitrary
 change of ground ring, even if the new algebra is nonflat. -/
 theorem baseChange_inclusion_injective_of_flat {N L : Submodule A M} (h : N ≤ L)
     [Module.Flat R (L ⧸ N.comap L.subtype)] :
     Function.Injective ((inclusion h).baseChange (A ⊗[R] S)) := by
-  let e := (comapSubtypeEquivOfLe h).symm
-  have he : inclusion h = (N.comap L.subtype).subtype.comp e.toLinearMap := rfl
-  rw [he, LinearMap.baseChange_comp, LinearMap.coe_comp]
-  have hi := (N.comap L.subtype).mkQ.baseChange_ker_subtype_injective_of_surjective_of_flat
-    (R := R) (N.comap L.subtype).mkQ_surjective S
-  rw [ker_mkQ] at hi
-  exact hi.comp (LinearEquiv.baseChange _ _ _ _ e).injective
+  have he : Function.Exact (inclusion h) (N.comap L.subtype).mkQ := by
+    rw [LinearMap.exact_iff, ker_mkQ, range_inclusion]
+  exact he.baseChange_injective_of_surjective_of_flat (inclusion_injective h) (mkQ_surjective _) S
 
-omit [Module.Flat R (M ⧸ N)] in
 /-- The composite inclusion along a descending flag remains injective after base
 change when all successive quotients are flat over the ground ring. -/
 theorem baseChange_inclusion_injective_of_flag (L : ℕ → Submodule A M) (d : ℕ)
