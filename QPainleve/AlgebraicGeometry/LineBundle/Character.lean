@@ -1,0 +1,169 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import TauCeti.AlgebraicGeometry.LineBundle.FrameTorsor.Equivalence
+public import QPainleve.CategoryTheory.Sites.Torsor.ULift
+
+/-!
+# The line bundle associated to a character
+
+A character extends the structure group of a torsor to the multiplicative group.
+Each local section gives a frame of the resulting line bundle. With the left
+action on frames, translation precomposes the frame with the inverse character.
+-/
+
+public noncomputable section
+
+open CategoryTheory Opposite MonoidalCategory TauCeti.AlgebraicGeometry
+open Pseudofunctor.LocallyDiscreteOpToCat TauCeti.AlgebraicGeometry.Descent
+
+universe u
+
+namespace AlgebraicGeometry.Scheme.Modules
+
+variable {S : Scheme.{u}} {J : GrothendieckTopology Scheme.{u}} {hJ : J ≤ fpqcTopology}
+    (hZ : zariskiTopology ≤ J) {G : Sheaf (J.over S) GrpCat.{u + 1}}
+    (φ : G ⟶ (sheafCompose (J.over S) GrpCat.uliftFunctor.{u + 1}).obj (GmGrp S J hJ))
+    (P : Sheaf.Torsor G)
+
+-- Specify the lifting universe in the large-site local bijectivity instance.
+local instance : (J.over S).WEqualsLocallyBijective (Type (u + 1)) :=
+  GrothendieckTopology.wEqualsLocallyBijective_type_max.{u + 1} _
+
+/-- Extension along the character followed by the inverse of the frame equivalence. -/
+def characterLineFunctor : Sheaf.Torsor G ⥤ Core (InvertibleSheaf S) :=
+  Sheaf.Torsor.mapFunctor φ ⋙
+    (Sheaf.Torsor.uliftEquivalence.{u + 1} (GmGrp S J hJ)).inverse ⋙
+      (frameTorsorFunctor hJ hZ).asEquivalence.inverse
+
+/-- The line bundle associated to a torsor by a character. -/
+@[expose] def characterLine : S.Modules :=
+  ((characterLineFunctor hZ φ).obj P).of.obj
+
+instance : SheafOfModules.isInvertible S (characterLine hZ φ P) :=
+  ((characterLineFunctor hZ φ).obj P).of.property
+
+/-- Extension along the character identifies the associated torsor with lifted frames. -/
+def characterFrameIso :
+    P.map φ ≅ (frameTorsor (characterLine hZ φ P) hJ hZ).ulift.{u + 1} :=
+  ((frameTorsorFunctor hJ hZ).asEquivalence.trans
+    (Sheaf.Torsor.uliftEquivalence.{u + 1} (GmGrp S J hJ))).counitIso.symm.app (P.map φ)
+
+/-- A point of the torsor gives a frame of its character line. -/
+def characterFrameSection (T : Over S) (p : P.sheaf.obj.obj (op T)) :
+    (frameSheaf (characterLine hZ φ P) hJ).obj.obj (op T) :=
+  (((frameTorsor (characterLine hZ φ P) hJ hZ).uliftSectionsEquiv (op T)).symm
+    ((characterFrameIso hZ φ P).hom.hom.hom.app (op T) ((P.toMap φ).hom.app (op T) p))).down
+
+/-- The frame of the pulled back character line determined by a torsor section. -/
+@[expose] def characterFrame (T : Over S) (p : P.sheaf.obj.obj (op T)) :
+    (pullback T.hom).obj (𝟙_ S.Modules) ≅
+      (pullback T.hom).obj (characterLine hZ φ P) :=
+  frameSheafObjEquiv _ T (characterFrameSection hZ φ P T p)
+
+/-- Extension of the structure group transports translations to the action on frames. -/
+theorem characterFrameSection_smul (T : Over S) (g : G.obj.obj (op T))
+    (p : P.sheaf.obj.obj (op T)) :
+    characterFrameSection hZ φ P T (g • p) =
+      (show (GmGrp S J hJ).obj.obj (op T) from (φ.hom.app (op T) g).down) •
+        characterFrameSection hZ φ P T p := by
+  let Q := frameTorsor (characterLine hZ φ P) hJ hZ
+  let e := Q.uliftSectionsEquiv.{u + 1} (op T)
+  apply (Equiv.ulift.symm.trans e).injective
+  simp only [Equiv.trans_apply, Equiv.ulift_symm_apply]
+  rw [← Sheaf.Torsor.ulift_smul Q (φ.hom.app (op T) g)]
+  simp only [characterFrameSection, e, Q, ULift.up_down, Equiv.apply_symm_apply,
+    Sheaf.Torsor.toMap_smul, Sheaf.Torsor.Hom.map_smul]
+
+/-- A translated section gives a frame precomposed by the inverse of its character. -/
+theorem characterFrame_smul (T : Over S) (g : G.obj.obj (op T))
+    (p : P.sheaf.obj.obj (op T)) :
+    characterFrame hZ φ P T (g • p) =
+      asIso (globalSectionsSmul ((pullback T.hom).obj (𝟙_ S.Modules))
+        ↑((GmGrpObjEquiv (hJ := hJ) T).symm (φ.hom.app (op T) g).down)⁻¹) ≪≫
+          characterFrame hZ φ P T p := by
+  rw [characterFrame, characterFrameSection_smul]
+  exact frameSheafObjEquiv_smul _ (op T) _ _
+
+/-- Restricting the torsor section restricts the corresponding frame. -/
+theorem characterFrameSection_map {T T' : Over S} (f : T ⟶ T')
+    (p : P.sheaf.obj.obj (op T')) :
+    characterFrameSection hZ φ P T (P.sheaf.obj.map f.op p) =
+      (frameSheaf (characterLine hZ φ P) hJ).obj.map f.op (characterFrameSection hZ φ P T' p) := by
+  let Q := frameTorsor (characterLine hZ φ P) hJ hZ
+  let e := Q.uliftSectionsEquiv.{u + 1} (op T)
+  apply (Equiv.ulift.symm.trans e).injective
+  simp only [Equiv.trans_apply, Equiv.ulift_symm_apply]
+  rw [← Sheaf.Torsor.ulift_map_uliftSectionsEquiv Q f.op]
+  simp only [characterFrameSection, e, Q, ULift.up_down, Equiv.apply_symm_apply]
+  exact NatTrans.naturality_apply
+    ((P.toMap φ).hom ≫ (characterFrameIso hZ φ P).hom.hom.hom) f.op p
+
+/-- Formation of a character frame commutes with pullback on the site. -/
+@[simp] theorem characterFrame_map_hom {T T' : Over S} (f : T ⟶ T')
+    (p : P.sheaf.obj.obj (op T')) :
+    (characterFrame hZ φ P T (P.sheaf.obj.map f.op p)).hom =
+      pullHom (F := modulesPseudofunctor) (M₁ := 𝟙_ S.Modules) (M₂ := characterLine hZ φ P)
+        (f₁ := T'.hom) (f₂ := T'.hom) (characterFrame hZ φ P T' p).hom f.left T.hom T.hom
+        (Over.w f) (Over.w f) := by
+  rw [characterFrame, characterFrameSection_map]
+  exact frameSheafObjEquiv_map_hom _ f _
+
+/-- The inverse trivialization likewise commutes with pullback. -/
+@[simp] theorem characterFrame_map_inv {T T' : Over S} (f : T ⟶ T')
+    (p : P.sheaf.obj.obj (op T')) :
+    (characterFrame hZ φ P T (P.sheaf.obj.map f.op p)).inv =
+      pullHom (F := modulesPseudofunctor) (M₁ := characterLine hZ φ P) (M₂ := 𝟙_ S.Modules)
+        (f₁ := T'.hom) (f₂ := T'.hom) (characterFrame hZ φ P T' p).inv f.left T.hom T.hom
+        (Over.w f) (Over.w f) := by
+  rw [characterFrame, characterFrameSection_map]
+  exact frameSheafObjEquiv_map_inv _ f _
+
+/-- The extension map, followed by the frame comparison, sends a torsor
+section to the lift of its associated frame. -/
+theorem characterFrameIso_toMap (T : Over S) (p : P.sheaf.obj.obj (op T)) :
+    (characterFrameIso hZ φ P).hom.hom.hom.app (op T) ((P.toMap φ).hom.app (op T) p) =
+      (frameTorsor (characterLine hZ φ P) hJ hZ).uliftSectionsEquiv.{u + 1} (op T)
+        (ULift.up (characterFrameSection hZ φ P T p)) := by
+  simp only [characterFrameSection, ULift.up_down, Equiv.apply_symm_apply]
+
+variable {P} {Q : Sheaf.Torsor G}
+
+/-- A morphism of torsors transports the associated frame torsors naturally. -/
+theorem characterFrameIso_naturality (f : P ⟶ Q) :
+    (Sheaf.Torsor.mapFunctor φ).map f ≫ (characterFrameIso hZ φ Q).hom =
+      (characterFrameIso hZ φ P).hom ≫ Sheaf.Torsor.uliftMap.{u + 1}
+        ((frameTorsorFunctor hJ hZ).map ((characterLineFunctor hZ φ).map f)) :=
+  ((frameTorsorFunctor hJ hZ).asEquivalence.trans
+    (Sheaf.Torsor.uliftEquivalence.{u + 1} (GmGrp S J hJ))).counitIso.inv.naturality
+      ((Sheaf.Torsor.mapFunctor φ).map f)
+
+/-- Applying the induced line isomorphism to a frame agrees with transporting
+the section in the original torsor. -/
+theorem characterFrame_naturality (f : P ⟶ Q) (T : Over S) (p : P.sheaf.obj.obj (op T)) :
+    characterFrame hZ φ P T p ≪≫ (pullback T.hom).mapIso
+      ((SheafOfModules.isInvertible S).ι.mapIso ((characterLineFunctor hZ φ).map f).iso) =
+        characterFrame hZ φ Q T (f.hom.hom.app (op T) p) := by
+  have hn := congrArg (fun a ↦ a.hom.hom.app (op T) ((P.toMap φ).hom.app (op T) p))
+    (characterFrameIso_naturality hZ φ f)
+  have ht := congrArg (fun a ↦ a.hom.app (op T) p) (Sheaf.Torsor.toMap_mapFunctor_map φ f)
+  change ((Sheaf.Torsor.mapFunctor φ).map f).hom.hom.app (op T)
+    ((P.toMap φ).hom.app (op T) p) = (Q.toMap φ).hom.app (op T) (f.hom.hom.app (op T) p) at ht
+  change (characterFrameIso hZ φ Q).hom.hom.hom.app (op T)
+    (((Sheaf.Torsor.mapFunctor φ).map f).hom.hom.app (op T) ((P.toMap φ).hom.app (op T) p)) =
+    (Sheaf.Torsor.uliftMap.{u + 1} ((frameTorsorFunctor hJ hZ).map
+      ((characterLineFunctor hZ φ).map f))).hom.hom.app (op T)
+        ((characterFrameIso hZ φ P).hom.hom.hom.app (op T) ((P.toMap φ).hom.app (op T) p)) at hn
+  erw [ht, characterFrameIso_toMap, characterFrameIso_toMap,
+    Sheaf.Torsor.uliftMap_hom_app_uliftSectionsEquiv] at hn
+  have hu := ULift.up_injective
+    (((frameTorsor (characterLine hZ φ Q) hJ hZ).uliftSectionsEquiv.{u + 1} (op T)).injective hn)
+  erw [frameTorsorFunctor_map_hom_app] at hu
+  erw [characterFrame, characterFrame, hu, frameSheafObjEquiv_frameMapOfIso]
+  rfl
+
+end AlgebraicGeometry.Scheme.Modules
