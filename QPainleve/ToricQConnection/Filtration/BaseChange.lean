@@ -8,11 +8,11 @@ module
 public import QPainleve.ToricQConnection.Filtration.Interval
 import QPainleve.ToricQConnection.Filtration.Universal
 import QPainleve.LinearAlgebra.TensorProduct.Directed
-import Mathlib.Order.Preorder.Finite
 import Mathlib.Data.Pi.Interval
 import Mathlib.Data.Int.Interval
 import TauCeti.Algebra.Module.Submodule.Finite
 import TauCeti.LinearAlgebra.TensorProduct.Directed
+import TauCeti.LinearAlgebra.TensorProduct.Subquotient
 
 /-!
 # Scalar extension of positive toric intersections
@@ -73,19 +73,16 @@ private theorem mem_baseChange_next [DecidableEq ι] {j : ι}
   let u := inclusion (show intersectionStep F r ≤ L from intersectionStep_le F j)
   have hi := hf.injective_lTensor_step_of_le ha hex hd hr S j le_rfl
   obtain ⟨y, rfl⟩ := hx
-  obtain ⟨z, hz⟩ := hj
-  let w := (F j (r j + 1)).inclusion (ha j (le_add_of_nonneg_right zero_le_one))
-  have he : u.lTensor S y = w.lTensor S z := by
-    apply hi
-    rw [← comp_apply, ← lTensor_comp, subtype_comp_inclusion,
-      ← comp_apply, ← lTensor_comp, subtype_comp_inclusion]
-    exact hz.symm
   have hg := (finite_projective_grade ha hex hd hf (r j) ⟨b⟩).2.2.2 b
   have he' : (toGrade F (rfl : r j = r j)).lTensor S y = 0 := by
     rw [show toGrade F (rfl : r j = r j) = N.mkQ ∘ₗ u by ext x; rw [toGrade_apply]; rfl]
-    rw [lTensor_comp, comp_apply, he, ← comp_apply, ← lTensor_comp,
-      show N.mkQ ∘ₗ w = 0 by ext x; exact (Quotient.mk_eq_zero _).mpr x.property]
-    simp
+    rw [lTensor_comp, comp_apply, ← baseChangeSubquotientMap_baseChangeEquivOfInjective hi]
+    have hle : F j (r j + 1) ≤ L := ha j (le_add_of_nonneg_right zero_le_one)
+    rw [← mem_ker, ker_baseChangeSubquotientMap hi (Or.inl hle),
+      mem_comap, subtype_apply, baseChangeEquivOfInjective_apply]
+    change L.subtype.lTensor S (u.lTensor S y) ∈ (F j (r j + 1)).baseChange S
+    rw [← comp_apply, ← lTensor_comp, subtype_comp_inclusion]
+    exact hj
   obtain ⟨t, ht⟩ := (lTensor_exact S (exact_toGrade (ha j) (rfl : r j = r j)) hg y).mp he'
   refine ⟨t, ?_⟩
   rw [← ht, baseChange_eq_lTensor, baseChange_eq_lTensor, ← comp_apply, ← lTensor_comp]
