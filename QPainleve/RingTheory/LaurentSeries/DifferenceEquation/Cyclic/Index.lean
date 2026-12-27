@@ -32,9 +32,9 @@ theorem lengthIndex_cyclicMatrixLattice (R V : Type*) [Ring R] [AddCommGroup V] 
     (cyclicMatrixLattice R V m n c).lengthIndex
       (cyclicMatrixLattice R V m n (c + ((a : ℚ) / m - (b : ℚ) / n))) =
         (a * n - b * m) * (Module.length R V).toNat := by
-  rw [← map_weightedLattice_curryMatrixLinearEquiv, ← map_weightedLattice_curryMatrixLinearEquiv,
-    Submodule.lengthIndex_map (LinearEquiv.injective _), lengthIndex_weightedLattice,
-    sum_ceil_sub_cyclicWeight_shift]
+  rw [Submodule.lengthIndex_def, (cyclicMatrixLatticeQuotientUncurry R V m n _ _).length_eq,
+    (cyclicMatrixLatticeQuotientUncurry R V m n _ _).length_eq, ← Submodule.lengthIndex_def,
+    lengthIndex_weightedLattice, sum_ceil_sub_cyclicWeight_shift]
 
 /-- Laurent slots of the extra modes of a cyclic matrix shift. A slot identifies
 a matrix entry and the actual Laurent exponent in that entry. -/

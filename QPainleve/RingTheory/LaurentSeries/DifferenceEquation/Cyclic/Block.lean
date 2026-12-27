@@ -79,17 +79,6 @@ theorem cyclicMatrixShift_symm_eq_curry (a b : ℤ)
   rw [cyclicMatrixShift, ← LinearEquiv.coe_inv, ← map_inv, LinearEquiv.autCongr_apply_apply]
   rfl
 
-/-- Passing between arrays and matrices preserves both weighted bounds. -/
-theorem map_weightedLattice_curryMatrixLinearEquiv (S V : Type*) [Semiring S] [AddCommMonoid V]
-    [Module S V] (m n : ℕ) (c : ℚ) :
-    (weightedLattice S V (cyclicWeight m n) c).map
-      (curryMatrixLinearEquiv S (ZMod m) (ZMod n)).toLinearMap =
-        cyclicMatrixLattice S V m n c := by
-  rw [Submodule.map_equiv_eq_comap_symm]
-  ext X
-  rw [mem_cyclicMatrixLattice_iff_uncurry, Submodule.mem_comap, LinearEquiv.coe_toLinearMap,
-    curryMatrixLinearEquiv_symm_apply]
-
 /-- Transfer a filtered bijection from arrays to matrices. -/
 theorem bijOn_matrix_of_block {S V : Type*} [Semiring S] [AddCommMonoid V] [Module S V]
     {c d : ℚ}
