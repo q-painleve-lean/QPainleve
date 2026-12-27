@@ -11,11 +11,9 @@ public import QPainleve.Geometry.Toric.Fan.Picard.NodalDescent
 public import QPainleve.Geometry.Toric.Fan.Picard.Norm.Relation
 public import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
 
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.Data.Fin.Tuple.Reflection
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Numerical
 import QPainleve.AlgebraicGeometry.Chow.Isomorphism
-import QPainleve.Geometry.Toric.Fan.Picard.Norm.Congruence
 import QPainleve.LinearAlgebra.BilinearForm.Prod
 import QPainleve.LinearAlgebra.PerfectPairing.Neg
 import TauCeti.LinearAlgebra.Matrix.Dual.Basic
@@ -348,38 +346,6 @@ theorem chargeKernelIntersectionForm_eq_internal (x y : (rayChargeMap s).ker) :
     pairing_resolutionMarking k hΦ hdim s m hm hprim c J hJ hT e he]
   simp only [chargeKernelIntersectionForm_apply, LinearMap.BilinForm.prod_apply,
     map_zero, add_zero]
-
-include hJ hT he hD in
-/-- In charge coordinates on the original surface, the norm is the negative sum of the
-squared coordinates minus the determinant sum in clockwise order on the presenting fan.
-The orders are read from any positive cyclic ray numbering. -/
-theorem chargeKernelIntersectionForm_norm_eq_sum_det (b : Module.Basis (Fin 2) ℤ N)
-    (hc : Φ.IsComplete) {r : ℕ} [NeZero r] (u : ZMod r ≃ Φ.Ray)
-    (hu : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
-      ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ)
-    (x : (rayChargeMap s).ker) :
-    chargeKernelIntersectionForm k hΦ hdim s m hm hprim c J hJ hT e he hD x x =
-      -(∑ k, x.val k ^ 2) - ∑ k, ∑ l with (u.symm (s l)).val < (u.symm (s k)).val,
-        b.detDualEquiv (s k).primitiveGenerator (s l).primitiveGenerator * x.val k * x.val l := by
-  let := isPerfPair_internal_markedForm k hΦ hdim s m hm hprim c J hJ hT e he
-  let y := (boundaryOrthogonalEquivChargeKernel k hΦ s B₁).symm x
-  have h := boundary_orthogonal_norm_eq_sum_det k b hΦ hc u hu s y
-  rw [chargeKernelIntersectionForm_eq_internal k hΦ hdim s m hm hprim c J hJ hT e he hD x x]
-  simpa only [y, boundaryOrthogonalEquivChargeKernel_symm_snd, Pi.neg_apply, neg_sq, mul_neg,
-    neg_mul, neg_neg] using h
-
-include hJ hT he hD in
-/-- The square of a charge relation on the original surface is congruent to the
-negative sum of its coordinate squares modulo every common divisor of the charge
-determinants. The congruence survives the nodal contractions. -/
-theorem chargeKernelIntersectionForm_norm_modEq (b : Module.Basis (Fin 2) ℤ N)
-    (hc : Φ.IsComplete) (x : (rayChargeMap s).ker) {a : ℤ}
-    (ha : ∀ j k, a ∣ b.detDualEquiv (s j).primitiveGenerator (s k).primitiveGenerator) :
-    chargeKernelIntersectionForm k hΦ hdim s m hm hprim c J hJ hT e he hD x x ≡
-      -∑ j, x.val j ^ 2 [ZMOD a] := by
-  rw [chargeKernelIntersectionForm_eq_internal k hΦ hdim s m hm hprim c J hJ hT e he hD x x]
-  let := isPerfPair_internal_markedForm k hΦ hdim s m hm hprim c J hJ hT e he
-  exact boundaryOrthogonalEquivChargeKernel_symm_norm_modEq k b hΦ hc s x ha
 
 include hJ hT he hD in
 /-- In the internal model, the charge pairing is the intersection of the toric coordinates
