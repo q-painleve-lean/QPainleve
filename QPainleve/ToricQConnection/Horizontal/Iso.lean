@@ -5,9 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.Horizontal.Basic
+public import TauCeti.RingTheory.LaurentSeries.RatFunc
 public import QPainleve.FieldTheory.FunctionField.Divisor.LocalFrames
-import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import QPainleve.LinearAlgebra.End.SemilinearCentralizer
 
 /-!
 # Nonzero horizontal maps on geometric fibres
