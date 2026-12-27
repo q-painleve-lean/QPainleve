@@ -136,8 +136,8 @@ private theorem isEffectiveCartier_comap_comap_mul_fst
   apply Set.Subset.trans _ (Scheme.Hom.preimage_isoLocus_le_of_isPullback _
     (I.isPullback_blowupMulFst_of_disjoint J hd))
   rw [support_comap]
-  exact Set.preimage_mono (f := I.blowupToBase) (hd.subset_compl_right.trans
-    (J.blowupToBase.le_isoLocus_iff.mpr J.isIso_blowupToBase_restrict_compl_support))
+  exact Set.preimage_mono (f := I.blowupToBase)
+    (I.support_subset_isoLocus_blowupToBase_of_disjoint J hd)
 
 /-- For disjoint supports, compatibility of each blowup with a given base change
 implies compatibility of the blowup of the product with the same base change. -/
