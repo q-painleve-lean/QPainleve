@@ -7,7 +7,7 @@ module
 
 public import QPainleve.Algebra.QuantumTorus.IntegralTwist
 public import QPainleve.Algebra.MonoidAlgebra.Twisted.Transport
-import QPainleve.LinearAlgebra.Pi
+import QPainleve.LinearAlgebra.Pi.Basic
 
 /-!
 # Reconstructing the completed torus action from one grade
