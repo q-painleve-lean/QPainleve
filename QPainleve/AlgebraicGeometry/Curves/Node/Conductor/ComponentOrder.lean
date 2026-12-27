@@ -11,7 +11,7 @@ public import QPainleve.AlgebraicGeometry.Curves.Node.Reindex
 
 import Mathlib.Order.Preorder.Finite
 import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus
-import QPainleve.Data.ZMod.CyclicOrder
+import QPainleve.Data.ZMod.Cyclic.Order
 import TauCeti.Data.ZMod.FinEquiv
 
 /-!

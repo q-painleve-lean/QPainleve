@@ -73,6 +73,21 @@ public theorem isIso_comp_of_ker_eq_section {Z X S : Scheme.{u}} (g : Z ⟶ X)
   rw [← he, Category.assoc, hp, Category.comp_id]
   infer_instance
 
+/-- For closed immersions with pairwise disjoint images, the supports of
+their kernel ideals are pairwise disjoint. The sources may vary with the index. -/
+public theorem pairwiseDisjoint_support_ker {ι : Type*} {X : Scheme.{u}} {S : ι → Scheme.{u}}
+    (s : ∀ i, S i ⟶ X) (t : Set ι) (hcl : ∀ i ∈ t, IsClosedImmersion (s i))
+    (hd : t.PairwiseDisjoint fun i ↦ Set.range (s i)) :
+    t.PairwiseDisjoint (fun i ↦ ((s i).ker.support : Set X)) := by
+  intro i hi j hj hij
+  have := hcl i hi
+  have := hcl j hj
+  change Disjoint ((s i).ker.support : Set X) (s j).ker.support
+  rw [support_ker (s i), support_ker (s j),
+    (s i).isClosedEmbedding.isClosed_range.closure_eq,
+    (s j).isClosedEmbedding.isClosed_range.closure_eq]
+  exact hd hi hj hij
+
 end AlgebraicGeometry.Scheme.Hom
 
 namespace AlgebraicGeometry.Scheme.IdealSheafData

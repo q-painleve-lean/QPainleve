@@ -47,7 +47,7 @@ local notation "π" a:arg => toBase (WithBoundary.toTower (Sigma.snd (M a)))
 local notation "ι" a:arg => WithBoundary.boundaryι (Sigma.snd (M a))
 local notation "prime[" a "]" => internalBlowupBoundaryPrimeEquiv k hΦ b s (center a)
 
-omit [IsAlgClosed k] in
+omit [IsAlgClosed k] h₀ in
 /-- A lift of a torus translation that descends to the two surfaces induces
 a commuting square on their specified boundary restrictions. -/
 theorem commSq_boundaryTranslation_of_isLift
@@ -92,6 +92,7 @@ variable {f : (Φ.boundaryIdealSheaf k).subscheme ⟶ D.subscheme}
   {e : X ≅ Y} {eB : D.subscheme ≅ E.subscheme} [eB.hom.IsOver (Spec (.of k))]
   (heB : eB.hom ≫ E.subschemeι = D.subschemeι ≫ e.hom)
 
+omit h₀ in
 include hΦ hf hg hfs hgs heB in
 /-- If an isomorphism of contractions lifts to a torus translation, its boundary
 action preserves the orientation induced by the common numbered toric boundary. -/
@@ -106,6 +107,7 @@ theorem cycleOrientationSign_eq_one_of_isLift_torusTranslation
   rw [hsign, boundaryCycleAction_boundaryTranslation k hΦ hc
     ((Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)), map_one]
 
+omit h₀ in
 include hΦ hf hg hfs hgs heB in
 /-- A translating lift acts by rotation by `j` if a common ray maps to component
 zero of the source and component `j` of the target under the boundary projections. -/
@@ -116,6 +118,7 @@ theorem boundaryCycleAction_of_translation_of_common_ray
     (hρ : p (prime[c] ρ).val = D.subschemeι (A.componentGenericPoint 0))
     (hρ' : q (prime[d] ρ).val = E.subschemeι (B.componentGenericPoint j)) :
     eB.boundaryCycleAction A B = DihedralGroup.r j := by
+  have := hc.nonempty_cones
   have hsign := cycleOrientationSign_eq_one_of_isLift_torusTranslation k b s c d hΦ A B T
     hf hg hfs hgs heB hc ht htq
   apply (DihedralGroup.eq_r_iff_cycleVertexPerm_zero_eq hsign).mpr
@@ -130,6 +133,7 @@ theorem boundaryCycleAction_of_translation_of_common_ray
 variable [IsIntegral X] [IsIntegral Y] [IsNormalScheme X] [IsNormalScheme Y]
   [IsLocallyNoetherian X] [IsLocallyNoetherian Y] [IsModification p] [IsModification q]
 
+omit h₀ in
 include hΦ hf hg hfs hgs heB in
 /-- A translating lift acts by rotation by `j` exactly when component zero
 of the source and component `j` of the target represent the same surviving ray. -/
@@ -142,9 +146,11 @@ theorem boundaryCycleAction_eq_r_iff_of_isLift_torusTranslation
     (j : ZMod n) (x : D.boundaryPrimes) (y : E.boundaryPrimes)
     (hx : x.val = D.subschemeι (A.componentGenericPoint 0))
     (hy : y.val = E.subschemeι (B.componentGenericPoint j)) :
+    letI := hc.nonempty_cones
     eB.boundaryCycleAction A B = DihedralGroup.r j ↔
       contractedBoundaryRayEmbedding k hΦ b s (center c) p hD x =
         contractedBoundaryRayEmbedding k hΦ b s (center d) q hE y := by
+  have := hc.nonempty_cones
   have hsign := cycleOrientationSign_eq_one_of_isLift_torusTranslation k b s c d hΦ A B T
     hf hg hfs hgs heB hc ht htq
   let a := eB.boundaryCycleAction A B

@@ -31,6 +31,20 @@ namespace AlgebraicGeometry.Scheme.IdealSheafData
 
 variable {X Y : Scheme.{u}}
 
+/-- The comparison to the base-changed blowup is an isomorphism exactly when
+the square of the two blowup projections is cartesian. -/
+theorem isIso_blowupBaseChangeHom_iff_isPullback (I : X.IdealSheafData) (g : Y ⟶ X) :
+    IsIso (I.blowupBaseChangeHom g) ↔
+      IsPullback (I.comap g).blowupToBase (I.blowupMap g) g I.blowupToBase := by
+  constructor
+  · intro h
+    exact I.isPullback_blowupMap_of_isIso g
+  · intro h
+    have he : I.blowupBaseChangeHom g = h.isoPullback.hom := by
+      apply pullback.hom_ext <;> simp
+    rw [he]
+    infer_instance
+
 /-- The blowup comparison is cartesian exactly when the center pulls back to an
 effective Cartier divisor on the fiber product. -/
 theorem isPullback_blowupMap_iff (I : X.IdealSheafData) (g : Y ⟶ X) :
@@ -50,9 +64,7 @@ theorem isPullback_blowupMap_iff (I : X.IdealSheafData) (g : Y ⟶ X) :
       · rwa [Category.assoc, blowupBaseChangeHom_fst_assoc, reassoc_of% hfst, comap_comp]
     have hIso : IsIso (I.blowupBaseChangeHom g) :=
       ⟨lift, (cancel_mono (I.blowupBaseChangeHom g)).mp (by simp [Category.assoc, hcomp]), hcomp⟩
-    exact IsPullback.of_iso_pullback ⟨(I.blowupMap_blowupToBase g).symm⟩
-      (asIso (I.blowupBaseChangeHom g)) (I.blowupBaseChangeHom_fst g)
-      (I.blowupBaseChangeHom_snd g)
+    exact (I.isIso_blowupBaseChangeHom_iff_isPullback g).mp hIso
 
 /-- A flat morphism along which the center is already Cartier identifies its source
 with the base change of the blowup. -/

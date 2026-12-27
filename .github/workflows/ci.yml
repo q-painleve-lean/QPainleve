@@ -68,10 +68,10 @@ jobs:
           fetch-depth: 0
 
       - name: Prepare pinned shared tools
-        uses: q-painleve-lean/TauCetiTools/.github/actions/setup@87ac8f418f355a02e3416026c6159caf31927168
+        uses: q-painleve-lean/TauCetiTools/.github/actions/setup@477a6f3cc803587398ebcfe43f91ba5c469f76a0
         with:
           tools-repository: q-painleve-lean/TauCetiTools
-          tools-ref: 87ac8f418f355a02e3416026c6159caf31927168
+          tools-ref: 477a6f3cc803587398ebcfe43f91ba5c469f76a0
           project-directory: .
           source-mirror-enabled: false
       - name: Import-boundary guard (QPainleve/ and QPainleve.lean ⊬ roadmap/review)
@@ -490,7 +490,7 @@ jobs:
     uses: ./.github/workflows/publish-lake-cache.yml
     with:
       tools_repository: q-painleve-lean/TauCetiTools
-      tools_ref: 87ac8f418f355a02e3416026c6159caf31927168
+      tools_ref: 477a6f3cc803587398ebcfe43f91ba5c469f76a0
       revision: ${{ github.sha }}
       artifact-name: lake-cache-staging
       reported-toolchain: ${{ needs.build.outputs.reported-toolchain }}
