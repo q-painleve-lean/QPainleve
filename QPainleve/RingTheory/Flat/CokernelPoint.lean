@@ -1,0 +1,57 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import QPainleve.RingTheory.Flat.PointDescent
+public import TauCeti.RingTheory.Flat.Annihilator
+
+/-! # Recovering coordinates from a finite cokernel -/
+
+public section
+
+open TensorProduct Function Module LinearMap
+attribute [local instance low] Algebra.TensorProduct.rightAlgebra
+
+namespace AlgHom
+
+variable {R S A M N : Type*} [CommRing R] [CommRing S] [CommRing A]
+    [Algebra R S] [Algebra R A] [Module.FaithfullyFlat R S]
+    [AddCommMonoid M] [AddCommGroup N] [Module A M] [Module A N]
+
+/-- If a point is cut out by the annihilator of a base changed finite
+cokernel, then its coordinates descend simultaneously. Only the cokernel
+has to be finite. -/
+theorem existsUnique_of_cokernel_annihilator (p : A →ₐ[R] S)
+    (f : M →ₗ[A] N) [Module.Finite A (N ⧸ range f)]
+    (h : RingHom.ker (liftEquiv R S A S p).toRingHom =
+      Module.annihilator (S ⊗[R] A) (((S ⊗[R] A) ⊗[A] N) ⧸ range (f.baseChange (S ⊗[R] A)))) :
+    ∃! q : A →ₐ[R] R, (Algebra.ofId R S).comp q = p := by
+  have : Module.Flat A (S ⊗[R] A) :=
+    Module.Flat.of_linearEquiv (Algebra.TensorProduct.commRight R A S).symm.toLinearEquiv
+  let := Module.addCommMonoidToAddCommGroup A (M := M)
+  rw [cokernel_annihilator_flat_baseChange] at h
+  exact p.existsUnique_of_ker_liftEquiv (Module.annihilator A (N ⧸ range f)) h
+
+variable {K L : Type*} [Field K] [Field L] [Algebra K L] [Algebra K A]
+
+/-- If the recovered coordinates generate the extension as a field, there
+is no residual extension, including in positive characteristic. -/
+theorem bijective_algebraMap_of_cokernel_annihilator (p : A →ₐ[K] L)
+    (f : M →ₗ[A] N) [Module.Finite A (N ⧸ range f)]
+    (h : RingHom.ker (liftEquiv K L A L p).toRingHom =
+      Module.annihilator (L ⊗[K] A) (((L ⊗[K] A) ⊗[A] N) ⧸ range (f.baseChange (L ⊗[K] A))))
+    (hg : IntermediateField.adjoin K (Set.range p) = ⊤) :
+    Bijective (algebraMap K L) := by
+  obtain ⟨q, hq, _⟩ := p.existsUnique_of_cokernel_annihilator f h
+  have he : IntermediateField.adjoin K (Set.range p) ≤ ⊥ := by
+    refine IntermediateField.adjoin_le_iff.mpr ?_
+    rintro _ ⟨a, rfl⟩
+    exact IntermediateField.mem_bot.mpr ⟨q a, DFunLike.congr_fun hq a⟩
+  rw [hg] at he
+  exact ⟨(algebraMap K L).injective, fun x ↦
+    IntermediateField.mem_bot.mp (he (show x ∈ ⊤ from trivial))⟩
+
+end AlgHom
