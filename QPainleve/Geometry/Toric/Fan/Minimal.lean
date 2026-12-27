@@ -374,12 +374,8 @@ theorem exists_ray_eq_sum_or_exists_basis_ray_generators
       Set.range (Ray.primitiveGenerator (Phi := Φ)) = {c 0, c 1, -c 0 - c 1} ∨
       ∃ e : ℕ, e ≠ 1 ∧ Set.range (Ray.primitiveGenerator (Phi := Φ)) =
         {c 0, c 1, -c 0, (e : ℤ) • c 0 - c 1} := by
-  let : Nontrivial N := ⟨b 0, 0, b.ne_zero 0⟩
-  let : Nonempty Φ.Ray := Φ.nonempty_ray_of_isComplete hc
-  let : NeZero (Nat.card Φ.Ray) := ⟨Nat.card_pos.ne'⟩
-  obtain ⟨u, ⟨-, hu⟩, -⟩ := existsUnique_cyclicRayNumbering b hΦ hc
-    (Classical.choice ‹Nonempty Φ.Ray›)
-  let v (j : ZMod (Nat.card Φ.Ray)) := (u j).primitiveGenerator
+  obtain ⟨n, hn, u, hu⟩ := exists_cyclicRayNumbering b hΦ hc
+  let v (j : ZMod n) := (u j).primitiveGenerator
   by_cases h : ∃ j, b.detDualEquiv (v (j - 1)) (v (j + 1)) = 1
   · obtain ⟨j, hj⟩ := h
     refine Or.inl ⟨u (j - 1), u j, u (j + 1), ?_, hu j, ?_⟩
