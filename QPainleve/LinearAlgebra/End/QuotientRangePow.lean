@@ -40,9 +40,8 @@ theorem exists_basis_quotient_range_pow (hu : Function.Injective U)
     exact ⟨Basis.empty _, fun j ↦ Fin.elim0 j⟩
   | succ m ih =>
     obtain ⟨B, hB⟩ := ih
-    have hr : range (U ^ (m + 1)) = (range (U ^ m)).map U := by
-      rw [pow_succ', ← range_comp]
-      rfl
+    have hr : range (U ^ (m + 1)) = (range (U ^ m)).map U :=
+      LinearMap.iterateRange_succ
     have hc : range (U ^ m) = (range (U ^ (m + 1))).comap U := by
       rw [hr, comap_map_eq_of_injective hu]
     have hl : range (U ^ (m + 1)) ≤ range U := by rw [hr]; exact map_le_range

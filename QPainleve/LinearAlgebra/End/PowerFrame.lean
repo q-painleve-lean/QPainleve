@@ -21,6 +21,21 @@ namespace Module.End
 variable {S M ι : Type*} [CommSemiring S] [AddCommMonoid M] [Module S M]
   {U : End S M} {m k : ℕ} {x : S}
 
+/-- A scalar multiple of an automorphism has image the full scalar multiple
+of the ambient module. No regularity of the scalar is needed. -/
+theorem range_pow_of_eq_smul_equiv (e : M ≃ₗ[S] M) (he : U ^ m = x • e.toLinearMap) :
+    range (U ^ m) = x • (⊤ : Submodule S M) := by
+  rw [he]
+  apply SetLike.coe_injective
+  change Set.range (fun y : M ↦ x • e y) = x • (Set.univ : Set M)
+  rw [Set.range_smul, Set.range_eq_univ.mpr e.surjective]
+
+/-- A positive power acting as an automorphism times a regular scalar
+forces the endomorphism itself to be injective. -/
+theorem injective_of_pow_eq_smul_equiv (hm : 0 < m) (hx : IsSMulRegular M x)
+    (e : M ≃ₗ[S] M) (he : U ^ m = x • e.toLinearMap) : Function.Injective U :=
+  Module.End.injective_of_iterate_injective hm.ne' (by rw [he]; exact hx.comp e.injective)
+
 /-- In a consecutive frame, membership in the k-th image means divisibility
 of the first k blocks by the base parameter. -/
 theorem mem_range_pow_iff_dvd_repr
@@ -30,10 +45,8 @@ theorem mem_range_pow_iff_dvd_repr
     (hk : k ≤ m) (y : M) :
     y ∈ range (U ^ k) ↔ ∀ j : Fin m, j.val < k → ∀ i, x ∣ B.repr y (j, i) := by
   classical
-  have ha {a b : ℕ} (hab : a ≤ b) : range (U ^ b) ≤ range (U ^ a) := by
-    obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hab
-    rw [pow_add]
-    exact range_comp_le_range (U ^ d) (U ^ a)
+  have ha {a b : ℕ} (hab : a ≤ b) : range (U ^ b) ≤ range (U ^ a) :=
+    (LinearMap.iterateRange U).monotone hab
   constructor
   · intro hy j hj i
     let P := Submodule.comap (B.coord (j, i)) (Ideal.span {x})

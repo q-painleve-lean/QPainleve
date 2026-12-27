@@ -8,7 +8,7 @@ module
 public import QPainleve.LinearAlgebra.End.PowerFrame
 public import QPainleve.LinearAlgebra.End.QuotientRangePow
 public import QPainleve.LinearAlgebra.Basis.RegularLift
-public import TauCeti.RingTheory.PowerSeries.Coinvariants
+public import TauCeti.RingTheory.PowerSeries.Ideal
 
 /-!
 # Consecutive frames for a ramified parameter
@@ -53,26 +53,16 @@ theorem exists_basis_of_pow_eq_X_smul [Module.Finite R⟦X⟧ M]
     (b : Basis ι R (M ⧸ range (U.restrictScalars R))) (v : ι → M)
     (hv : ∀ i, (range (U.restrictScalars R)).mkQ (v i) = b i) :
     ∃ B : Basis (Fin m × ι) R⟦X⟧ M, ∀ j i, B (j, i) = (U ^ (j : Fin m).val) (v i) := by
-  have hi : Function.Injective (U ^ m) := by
-    rw [he]
-    exact hx.comp e.injective
-  obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hm.ne'
-  rw [pow_succ] at hi
   have hu : Function.Injective (U.restrictScalars R) :=
-    Function.Injective.of_comp (f := U ^ k) (g := U) hi
+    Module.End.injective_of_pow_eq_smul_equiv (U := U) hm hx e he
   have hp (n : ℕ) : (U.restrictScalars R ^ n : Module.End R M) =
       (U ^ n).restrictScalars R := by
     ext x
     simp only [pow_apply_eq_iterate, restrictScalars_apply]
     rfl
-  have hr : range (U.restrictScalars R ^ (k + 1) : Module.End R M) =
+  have hr : range (U.restrictScalars R ^ m : Module.End R M) =
       ((X : R⟦X⟧) • (⊤ : Submodule R⟦X⟧ M)).restrictScalars R := by
-    rw [hp, range_restrictScalars, he]
-    congr 1
-    ext y
-    simp only [mem_smul_pointwise_iff_exists, mem_top, true_and, LinearMap.mem_range,
-      LinearMap.smul_apply, LinearEquiv.coe_toLinearMap]
-    exact (e.surjective.exists (p := fun x ↦ (X : R⟦X⟧) • x = y)).symm
+    rw [hp, range_restrictScalars, Module.End.range_pow_of_eq_smul_equiv e he]
   obtain ⟨B, hB⟩ := exists_basis_ramified hu hx hr b v hv
   exact ⟨B, fun j i ↦ by rw [hB, hp]; rfl⟩
 
@@ -95,9 +85,8 @@ theorem apply_mem_X_smul_iff_last_block (hu : Function.Injective U)
     (hB : ∀ j i, B (j, i) = (U ^ (j : Fin (m + 1)).val) (v i)) (y : M) :
     U y ∈ (X : R⟦X⟧) • (⊤ : Submodule R⟦X⟧ M) ↔
       ∀ j : Fin (m + 1), j ≠ Fin.last m → ∀ i, constantCoeff (B.repr y (j, i)) = 0 := by
-  have hr : range (U ^ (m + 1)) = (range (U ^ m)).map U := by
-    rw [pow_succ', ← range_comp]
-    rfl
+  have hr : range (U ^ (m + 1)) = (range (U ^ m)).map U :=
+    LinearMap.iterateRange_succ
   rw [← hm, hr, ← Submodule.mem_comap, comap_map_eq_of_injective hu,
     Module.End.mem_range_pow_iff_dvd_repr hm B v hB (Nat.le_succ m)]
   simp_rw [X_dvd_iff]

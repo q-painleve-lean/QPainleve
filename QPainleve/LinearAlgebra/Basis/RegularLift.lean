@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.RingTheory.AdicCompletion.Regular.Basis
+import TauCeti.LinearAlgebra.Basis.ExtendedIdeal
 import TauCeti.LinearAlgebra.Submodule.Quotient
 
 /-!
@@ -29,12 +30,11 @@ theorem exists_basis_of_regular_lift [Module.Finite S M] [IsHausdorff I S]
     (hv : ∀ i, Submodule.Quotient.mk (v i) = b i) (hI : I = Ideal.span {x})
     (hx : IsSMulRegular M x) (hj : I ≤ Ring.jacobson S) :
     ∃ B : Basis ι S M, ∀ i, B i = v i := by
-  have hspan : ⊤ ≤ span S (Set.range v) := by
-    apply Submodule.le_of_map_mkQ_le_map_mkQ_of_le_jacobson Module.Finite.fg_top hj
-    have hc : (I • (⊤ : Submodule S M)).mkQ ∘ v = b := funext hv
-    rw [Submodule.map_mkQ_span_eq_restrictScalars_span, ← Set.range_comp, hc, b.span_eq]
-    exact le_top
-  exact ⟨Basis.mk (b.linearIndependent_lift v hv hI hx) hspan, fun _ ↦ Basis.mk_apply ..⟩
+  subst I
+  have := (Module.free_quotSMulTop_iff_free_of_isHausdorff S M
+    (hj (Ideal.mem_span_singleton_self x)) hx).mp
+      (.of_basis (b.map (QuotSMulTop.quotSpanSingletonSMulTopEquiv x M)))
+  exact ⟨liftOfLeJacobson hj b v hv, liftOfLeJacobson_apply hj b v hv⟩
 
 /-- A basis over the coefficient ring of a section may be lifted through
 the same quotient viewed over the ambient ring. -/
