@@ -6,8 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Filtration.Sum
-import QPainleve.LinearAlgebra.Matrix.DotProduct
-import TauCeti.Data.Set.Finite
+import Mathlib.LinearAlgebra.Matrix.DotProduct
+import Mathlib.Data.Set.Finite.Lattice
 
 /-!
 # Recurrence for the pole windows on a chart
@@ -27,8 +27,6 @@ variable {ι R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
 
 /-- The bound allowing n poles at the opposite end, with multiplicities. -/
 def poleBound (b : ι → ℤ) (n : ℕ) : ι → ℤ := n • (b ⊓ 0)
-
-theorem poleBound_def (b : ι → ℤ) (n : ℕ) : poleBound b n = n • (b ⊓ 0) := by rfl
 
 theorem poleBound_succ (b : ι → ℤ) (n : ℕ) :
     poleBound b (n + 1) = poleBound b n + (b ⊓ 0) := succ_nsmul _ _
@@ -66,12 +64,12 @@ theorem mem_iSup_poleBound_iff [Finite ι] (ha : ∀ i, Antitone (F i))
         obtain ⟨n, hn⟩ := exists_nsmul_lt hi k
         exact ⟨n, ha i (by simpa [min_eq_left hi.le, nsmul_eq_mul] using hn.le) hk⟩
       · exact ⟨0, by simpa using hx i hi⟩
-    obtain ⟨N, hN⟩ := Set.finite_univ.exists_forall_of_forall_exists
-      (p := fun i n ↦ x ∈ F i (poleBound b n i)) (fun i _ m n h hm ↦
-        ha i (antitone_poleBound b h i) hm)
-      (fun i _ ↦ he i)
-    exact le_iSup (fun m ↦ intersectionStep F (poleBound b m)) N
-      ((mem_intersectionStep F).mpr fun i ↦ hN i (Set.mem_univ _))
+    change x ∈ (↑(⨆ n, intersectionStep F (poleBound b n)) : Set M)
+    rw [coe_iSup_of_directed _ (monotone_intersectionStep_poleBound ha b).directed_le]
+    simp only [intersectionStep_def, coe_iInf]
+    rw [Set.iUnion_iInter_of_monotone (s := fun i n ↦ (F i (poleBound b n i) : Set M))
+      (fun i _ _ h ↦ ha i (antitone_poleBound b h i))]
+    exact Set.mem_iInter.mpr fun i ↦ Set.mem_iUnion.mpr (he i)
 
 /-- Pulling a pole window back by one shift inside the chart lowers the
 allowed pole order by one. -/
@@ -108,7 +106,9 @@ theorem poleBound_dotProduct_lt_one (b : ι → ℤ) (hd : 0 ≤ d) (n : ℕ) :
     poleBound b n ⬝ᵥ d < 1 := by
   rw [poleBound_dotProduct]
   exact lt_of_le_of_lt (mul_nonpos_of_nonneg_of_nonpos (by positivity)
-    (dotProduct_inf_zero_nonpos b hd)) zero_lt_one
+    (by
+      simpa only [zero_dotProduct] using dotProduct_le_dotProduct_of_nonneg_right
+        (show b ⊓ 0 ≤ 0 from inf_le_right) hd)) zero_lt_one
 
 /-- All pole windows have positive expected rank, growing linearly in n. -/
 theorem HasExpectedFibers.pole_rank (hr : HasExpectedFibers F d) (hd : 0 ≤ d)
@@ -116,7 +116,9 @@ theorem HasExpectedFibers.pole_rank (hr : HasExpectedFibers F d) (hd : 0 ≤ d)
     Module.finrank p.asIdeal.ResidueField
       (TensorProduct R p.asIdeal.ResidueField (intersectionStep F (poleBound b n))) =
       1 + n * (-((b ⊓ 0) ⬝ᵥ d)).toNat := by
-  have hn := dotProduct_inf_zero_nonpos b hd
+  have hn : (b ⊓ 0) ⬝ᵥ d ≤ 0 := by
+    simpa only [zero_dotProduct] using dotProduct_le_dotProduct_of_nonneg_right
+      (show b ⊓ 0 ≤ 0 from inf_le_right) hd
   rw [hr.rank _ (poleBound_dotProduct_lt_one b hd n) p, poleBound_dotProduct]
   · rw [sub_eq_add_neg, ← mul_neg, Int.toNat_add (by decide)
       (mul_nonneg (by positivity) (neg_nonneg.mpr hn)), Int.toNat_mul (by positivity)
