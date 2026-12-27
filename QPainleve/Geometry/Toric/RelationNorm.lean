@@ -7,7 +7,6 @@ module
 
 public import QPainleve.Geometry.Toric.ChargeNorm
 public import QPainleve.Analysis.SpecialFunctions.Trigonometric.PolarAngle
-
 /-!
 # Basis independence of the toric relation form
 
@@ -208,5 +207,12 @@ theorem relationNorm_eq (c : Module.Basis (Fin 2) ℤ N) :
   · rw [← relationNorm_reflect b v]
     apply relationNorm_eq_of_det_eq_one
     simp [Module.Basis.det_unitsSMul, Fin.prod_univ_two, hc]
+
+/-- In a rank-two charge family nonzero modulo two, every relation has even norm.
+Refining the polar order at a tie leaves the determinant pairing unchanged. -/
+theorem even_relationNorm (hv : ∀ i, ¬ ∃ w, 2 • w = v i)
+    (x : (Fintype.linearCombination ℤ v).ker) : Even (relationNorm b v x) := by
+  exact even_orderedRelationNorm b v (chargeAngle b ∘ v) hv
+    (fun _ _ ↦ detDualEquiv_eq_zero_of_chargeAngle_eq b) x
 
 end QPainleve.Toric

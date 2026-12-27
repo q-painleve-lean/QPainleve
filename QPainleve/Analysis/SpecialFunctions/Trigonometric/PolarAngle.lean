@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import QPainleve.LinearAlgebra.Determinant.Dual
+public import QPainleve.LinearAlgebra.Determinant.Dual.Basic
 
 import Mathlib.Geometry.Euclidean.Angle.Unoriented.Basic
 import QPainleve.Analysis.SpecialFunctions.Trigonometric.Basic

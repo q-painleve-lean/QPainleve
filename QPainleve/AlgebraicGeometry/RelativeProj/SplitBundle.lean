@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.SymmetricAlgebra
-public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Splitting
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Splitting.Basic
 public import QPainleve.AlgebraicGeometry.RelativeProj.Isomorphism
 public import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.GradedAlgebra.SymmetricAlgebra.Basic
 public import TauCeti.AlgebraicGeometry.VectorBundle.Quasicoherent
