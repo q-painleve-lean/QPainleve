@@ -14,7 +14,6 @@ import TauCeti.Algebra.Module.LinearMap.Defs
 import TauCeti.LinearAlgebra.Projection.LeftInverse
 import TauCeti.RingTheory.LocalRing.Module
 import Mathlib.LinearAlgebra.Dual.BaseChange
-import TauCeti.RingTheory.Flat.LocalCriterion
 import TauCeti.RingTheory.LocalRing.ResidueField.Ideal
 
 /-!
