@@ -27,6 +27,12 @@ theorem graph_eq_span_one (f : R →ₗ[R] M) : f.graph = R ∙ ((1 : R), f 1) :
     rw [← h]
     simp [← map_smul]
 
+/-- The graph of the map sending one to x is the line of slope x. -/
+@[simp] theorem graph_toSpanSingleton (x : M) :
+    (toSpanSingleton R M x).graph = R ∙ ((1 : R), x) := by
+  rw [graph_eq_span_one]
+  simp
+
 variable {N : Type*} [AddCommGroup N] [Module R N]
 
 /-- The intersection is the graph restricted to the kernel of the difference. -/
