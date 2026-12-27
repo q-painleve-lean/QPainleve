@@ -8,6 +8,7 @@ module
 public import Mathlib.Algebra.Module.Torsion.Basic
 public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
 public import Mathlib.LinearAlgebra.PerfectPairing.Basic
+public import TauCeti.Algebra.Module.Submodule.Saturation
 
 import Mathlib.GroupTheory.FiniteAbelian.Basic
 import Mathlib.LinearAlgebra.FreeModule.Finite.Quotient
@@ -105,5 +106,26 @@ theorem finrank_add_finrank_orthogonal_int (A : LinearMap.BilinForm ℤ M)
   have hrank := P.subtype.dualMap.range.finiteQuotient_iff.mp hfinite
   have h := f.finrank_range_add_finrank_ker
   rwa [hker, hrange, hrank, TauCeti.Module.dual_finrank_eq] at h
+
+/-- Passing to the orthogonal complement saturates the original radical. -/
+theorem orthogonal_inf_flip_orthogonal_eq_saturation
+    [IsDomain R] [IsPrincipalIdealRing R] [Module.Finite R L] :
+    B.orthogonal S ⊓ B.flip.orthogonal (B.orthogonal S) =
+      Submodule.saturation (nonZeroDivisors R) (S ⊓ B.orthogonal S) := by
+  ext x
+  rw [Submodule.mem_inf, mem_flip_orthogonal_orthogonal_iff_quotient_mem_torsion,
+    Submodule.mem_torsion_iff, Submodule.mem_saturation_iff]
+  constructor
+  · rintro ⟨hx, a, ha⟩
+    rw [Submonoid.smul_def, ← Submodule.Quotient.mk_smul, Submodule.Quotient.mk_eq_zero] at ha
+    exact ⟨a.val, a.property, ha, Submodule.smul_mem _ _ hx⟩
+  · rintro ⟨a, ha, haS, haP⟩
+    refine ⟨?_, ⟨a, ha⟩, ?_⟩
+    · intro y hy
+      have hh := mem_orthogonal_iff.mp haP y hy
+      rw [map_smul, smul_eq_mul] at hh
+      exact (mul_eq_zero.mp hh).resolve_left (nonZeroDivisors.ne_zero ha)
+    · rw [Submonoid.smul_def, ← Submodule.Quotient.mk_smul, Submodule.Quotient.mk_eq_zero]
+      exact haS
 
 end LinearMap.BilinForm
