@@ -7,6 +7,7 @@ module
 
 public import QPainleve.RingTheory.AdicCompletion.Coefficients
 public import Mathlib.LinearAlgebra.Pi
+import TauCeti.RingTheory.Ideal.Operations
 
 /-!
 # Principal adic completion from shifted blocks of coefficients
@@ -37,8 +38,7 @@ theorem mem_pow_smul_top_iff_coefficients
     (hz : ∀ i s x, c i (s + b i) (z • x) = 0 ↔ c i s x = 0) (n : ℕ) (x : M) :
     x ∈ (Ideal.span {z} ^ n • ⊤ : Submodule S M) ↔
       ∀ i, ∀ s < n * b i, c i s x = 0 := by
-  simp only [Ideal.span_singleton_pow, ideal_span_singleton_smul,
-    mem_smul_pointwise_iff_exists, mem_top, true_and]
+  rw [Ideal.span_singleton_pow, Submodule.mem_span_singleton_smul_top_iff]
   induction n generalizing x with
   | zero => simp
   | succ n ih =>
@@ -109,5 +109,51 @@ def shiftedCoefficientsEquiv (hb : ∀ i, 0 < b i)
   simp only [shiftedCoefficientsEquiv, LinearEquiv.trans_apply, LinearEquiv.piCurry_apply,
     Sigma.curry]
   erw [coefficientsEquiv_apply, coefficients_of]
+
+/-- A representative at order `n` determines all coefficients in the first
+`n` blocks, with a separate width at each label. -/
+theorem shiftedCoefficientsEquiv_eq_of_val_eq
+    {x : AdicCompletion (Ideal.span {z}) M} {n : ℕ} {y : M}
+    (hy : x.val n = Submodule.Quotient.mk y) {i : ι} {s : ℕ} (h : s < n * b i) :
+    shiftedCoefficientsEquiv hb hk e he hs x i s = c i s y := by
+  simp only [shiftedCoefficientsEquiv, LinearEquiv.trans_apply, LinearEquiv.piCurry_apply,
+    Sigma.curry]
+  erw [coefficientsEquiv_apply]
+  exact coefficients_eq_of_eval_eq _ _ hy h
+
+/-- An order-`n` residue of a reconstructed element is prescribed precisely by
+agreement on its first `n` blocks. -/
+theorem shiftedCoefficientsEquiv_symm_val_eq_iff (v : ∀ i s, V i s) (x : M) (n : ℕ) :
+    ((shiftedCoefficientsEquiv hb hk e he hs).symm v).val n = Submodule.Quotient.mk x ↔
+      ∀ i, ∀ s < n * b i, v i s = c i s x := by
+  rw [shiftedCoefficientsEquiv, LinearEquiv.trans_symm, LinearEquiv.trans_apply]
+  erw [coefficientsEquiv_symm_val_eq_iff]
+  exact ⟨fun h i s hs ↦ h ⟨i, s⟩ hs, fun h p hp ↦ h p.1 p.2 hp⟩
+
+/-- Multiplication by the parameter shifts a coefficient forward one block
+and applies the given transition isomorphism. -/
+@[simp] theorem shiftedCoefficientsEquiv_smul_add (x : AdicCompletion (Ideal.span {z}) M)
+    (i : ι) (s : ℕ) :
+    shiftedCoefficientsEquiv hb hk e he hs (z • x) i (s + b i) =
+      e i s (shiftedCoefficientsEquiv hb hk e he hs x i s) := by
+  let n := s + b i + 1
+  have hn : s + b i < n * b i :=
+    lt_of_lt_of_le (Nat.lt_succ_self _) (Nat.le_mul_of_pos_right _ (hb i))
+  obtain ⟨y, hy⟩ := Submodule.Quotient.mk_surjective _ (x.val n)
+  have hz : (z • x).val n = Submodule.Quotient.mk (z • y) := by
+    rw [val_smul_apply, ← hy, Submodule.Quotient.mk_smul]
+  rw [shiftedCoefficientsEquiv_eq_of_val_eq hk e he hs hb hz hn, he,
+    shiftedCoefficientsEquiv_eq_of_val_eq hk e he hs hb hy.symm (by omega)]
+
+/-- The first block of a multiple of the parameter vanishes, also for
+elements of the completion with infinitely many nonzero coefficients. -/
+@[simp] theorem shiftedCoefficientsEquiv_smul_of_lt (x : AdicCompletion (Ideal.span {z}) M)
+    (i : ι) {s : ℕ} (h : s < b i) :
+    shiftedCoefficientsEquiv hb hk e he hs (z • x) i s = 0 := by
+  obtain ⟨y, hy⟩ := Submodule.Quotient.mk_surjective _ (x.val 1)
+  have hz : (z • x).val 1 = Submodule.Quotient.mk (z • y) := by
+    rw [val_smul_apply, ← hy, Submodule.Quotient.mk_smul]
+  rw [shiftedCoefficientsEquiv_eq_of_val_eq hk e he hs hb hz (i := i) (s := s) (by simpa using h)]
+  exact (hk _).mp ⟨y, rfl⟩ i s h
 
 end AdicCompletion

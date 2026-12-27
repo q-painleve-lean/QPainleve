@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.RingTheory.AdicCompletion.Basic
-import Mathlib.LinearAlgebra.Isomorphisms
+import TauCeti.RingTheory.AdicCompletion.Basic
 
 /-!
 # Coordinates on a completion from finite precision data
@@ -43,9 +43,7 @@ theorem coefficient_eq_of_eval_eq {N : Type*} [AddCommGroup N] [Module R N]
     {x : AdicCompletion I M} {y : M} (h : n ≤ m)
     (hy : x.val m = Submodule.Quotient.mk y) :
     coefficient f n hf x = f y := by
-  have he : x.val n = Submodule.Quotient.mk y := by
-    rw [← transitionMap_comp_eval_apply I M h x, hy]
-    rfl
+  have he := val_eq_mk_of_le I h hy
   exact congrArg (((I ^ n • ⊤ : Submodule S M).restrictScalars R).liftQ f
     (fun _ hx ↦ hf _ hx)) he
 
@@ -54,7 +52,8 @@ theorem coefficient_eq {N : Type*} [AddCommGroup N] [Module R N]
     {f : M →ₗ[R] N} {n m : ℕ} (hf : ∀ x ∈ (I ^ n • ⊤ : Submodule S M), f x = 0)
     (hg : ∀ x ∈ (I ^ m • ⊤ : Submodule S M), f x = 0) :
     coefficient f n hf = coefficient f m hg := by
-  ext x
+  apply LinearMap.ext
+  intro x
   obtain ⟨y, hy⟩ := Submodule.Quotient.mk_surjective _ (x.val (max n m))
   exact (coefficient_eq_of_eval_eq hf (le_max_left _ _) hy.symm).trans
     (coefficient_eq_of_eval_eq hg (le_max_right _ _) hy.symm).symm
@@ -106,13 +105,11 @@ theorem coefficients_surjective_iff (hm : Monotone J) :
     exact ⟨y, fun i hi ↦ (coefficients_eq_of_eval_eq hex hk hy.symm hi).symm⟩
   · intro hs v
     choose y hy using fun n ↦ hs n v
-    have hc {m n : ℕ} (hmn : m ≤ n) :
-        transitionMap I M hmn (Submodule.Quotient.mk (y n)) = Submodule.Quotient.mk (y m) := by
-      change Submodule.Quotient.mk (y n) = _
-      rw [Submodule.Quotient.eq, hk]
+    have hc (n : ℕ) : y n ≡ y (n + 1) [SMOD (I ^ n • ⊤ : Submodule S M)] := by
+      rw [SModEq.sub_mem, hk]
       intro i hi
-      rw [map_sub, hy n i (hm hmn hi), hy m i hi, sub_self]
-    let x : AdicCompletion I M := ⟨fun n ↦ Submodule.Quotient.mk (y n), hc⟩
+      rw [map_sub, hy n i hi, hy _ i (hm (Nat.le_succ n) hi), sub_self]
+    let x := AdicCompletion.mk I M (AdicCauchySequence.mk I M y hc)
     refine ⟨x, funext fun i ↦ ?_⟩
     obtain ⟨n, hn⟩ := hex i
     exact (coefficients_eq_of_eval_eq hex hk (x := x) (y := y n) rfl hn).trans (hy n i hn)
@@ -129,29 +126,6 @@ def coefficientsEquiv (hex : ∀ i, ∃ n, i ∈ J n)
 @[simp] theorem coefficientsEquiv_apply (hm : Monotone J)
     (hs : ∀ n (v : ∀ i, V i), ∃ x, ∀ i ∈ J n, c i x = v i) (x) :
     coefficientsEquiv hex hk hm hs x = coefficients hex hk x := by rfl
-
-/-- The order-`n` quotient already has the indicated product coordinates,
-without hypotheses at any other precision. -/
-def quotientCoefficientsEquiv {W : Set ι} (n : ℕ)
-    (hk : ∀ x, x ∈ (I ^ n • ⊤ : Submodule S M) ↔ ∀ i ∈ W, c i x = 0)
-    (hs : ∀ v : ∀ i, V i, ∃ x, ∀ i ∈ W, c i x = v i) :
-    (M ⧸ (I ^ n • ⊤ : Submodule S M)) ≃ₗ[R] ∀ i : W, V i.val := by
-  classical
-  let f := LinearMap.pi fun i : W ↦ c i.val
-  have he : LinearMap.ker f = (I ^ n • ⊤ : Submodule S M).restrictScalars R := by
-    ext x
-    simp [f, funext_iff, Subtype.forall, hk]
-  have hf : Function.Surjective f := by
-    intro v
-    obtain ⟨x, hx⟩ := hs fun i ↦ if hi : i ∈ W then v ⟨i, hi⟩ else 0
-    exact ⟨x, funext fun i ↦ by simpa [f, i.property] using hx i.val i.property⟩
-  exact (Submodule.quotEquivOfEq _ _ he.symm).trans (f.quotKerEquivOfSurjective hf)
-
-@[simp] theorem quotientCoefficientsEquiv_mk {W : Set ι} (n : ℕ)
-    (hk : ∀ x, x ∈ (I ^ n • ⊤ : Submodule S M) ↔ ∀ i ∈ W, c i x = 0)
-    (hs : ∀ v : ∀ i, V i, ∃ x, ∀ i ∈ W, c i x = v i) (x : M) (i : W) :
-    quotientCoefficientsEquiv n hk hs (Submodule.Quotient.mk x) i = c i.val x := by
-  rfl
 
 /-- The order-`n` value of the inverse is the unique residue class with
 the specified visible coordinates. -/
