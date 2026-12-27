@@ -8,8 +8,7 @@ module
 public import QPainleve.RingTheory.LaurentSeries.EndpointBlock.Basic
 import QPainleve.LinearAlgebra.Submodule.DiagonalInvariant
 import Mathlib.Data.ZMod.Units
-import Mathlib.Tactic.LinearCombination
-import Mathlib.LinearAlgebra.StdBasis
+import QPainleve.RingTheory.LaurentSeries.Rescale
 
 /-!
 # Simplicity of a cyclic endpoint block
@@ -30,22 +29,6 @@ namespace QPainleve.EndpointBlock
 variable {R : Type*} [CommSemiring R] {m : ℕ} [NeZero m]
   (p τ : Rˣ) (a ℓ n : ℤ)
 
-/-- Two distinct residues give distinct dilation orbits. This uses only
-multiplicative cancellation and infinite order of the dilation. -/
-private theorem eq_zero_of_rescale_residue [IsCancelMulZero R]
-    (hp : Function.Injective fun k : ℤ ↦ p ^ k) {i j : ZMod m}
-    (hij : i ≠ j) (x : R⸨X⸩)
-    (hx : rescale (p ^ m) x = (↑(p ^ ((j.val : ℤ) - i.val)) : R) • x) : x = 0 := by
-  ext k
-  apply coeff_eq_zero_of_rescale_eq_smul hx
-  intro he
-  have he' := Units.ext he
-  rw [← zpow_natCast, ← zpow_mul] at he'
-  have hz : (m : ℤ) * k = (j.val : ℤ) - i.val := hp he'
-  have := congrArg (fun t : ℤ ↦ (t : ZMod m)) hz
-  simp at this
-  exact hij (sub_eq_zero.mp this.symm).symm
-
 /-- Remove the common scalar and power of the uniformizer from the full turn. -/
 private theorem mem_rescale_of_stable (h : (m : ℤ) * ℓ + a * n = 1)
     {W : Submodule R⸨X⸩ (ZMod m → R⸨X⸩)}
@@ -60,7 +43,7 @@ private theorem mem_rescale_of_stable (h : (m : ℤ) * ℓ + a * n = 1)
     rfl
   have hm := W.smul_mem (↑(unitX ^ (-a) : R⸨X⸩ˣ) : R⸨X⸩) (hw.iterate m hx)
   rw [← Units.smul_def, he] at hm
-  simpa only [← mul_smul, Units.inv_mul, one_smul] using W.smul_of_tower_mem (↑c⁻¹ : R) hm
+  exact (W.smul_mem_iff' c).mp hm
 
 /-- Each residue vector generates the cyclic block under forward shifts and
 Laurent scalar multiplication, even over a ring with zero divisors. -/
@@ -88,10 +71,8 @@ theorem eq_top_of_single_mem_of_stable (h : (m : ℤ) * ℓ + a * n = 1)
       exact hw hmem
   have ha := (ZMod.isUnit_intCast_iff_isCoprime a m).mpr ⟨ℓ, n, by linear_combination h⟩
   refine (Submodule.eq_top_iff_forall_basis_mem (Pi.basisFun R⸨X⸩ (ZMod m))).mpr fun j ↦ ?_
-  obtain ⟨u, hu⟩ := ha
-  have hb : ((j - i) * (↑u⁻¹ : ZMod m)) * a = j - i := by
-    rw [← hu, mul_assoc, Units.inv_mul, mul_one]
-  simpa [Pi.basisFun_apply, hb] using hall ((j - i) * (↑u⁻¹ : ZMod m)).val
+  obtain ⟨r, hr⟩ := (IsUnit.isUnit_iff_mulRight_bijective.mp ha).surjective (j - i)
+  simpa [Pi.basisFun_apply, hr] using hall r.val
 
 variable {K : Type*} [Field K] {p τ : Kˣ} {a ℓ n : ℤ}
   {W : Submodule K⸨X⸩ (ZMod m → K⸨X⸩)}

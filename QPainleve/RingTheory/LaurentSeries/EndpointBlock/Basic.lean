@@ -155,7 +155,7 @@ theorem iterate_frobenius_monomial (h : (m : ℤ) * ℓ + a * n = 1) (s : ℤ) :
 
 omit [NeZero m] in
 /-- Each iteration dilates the scalar by another factor of `p`. -/
-theorem iterate_frobenius_smul (k : ℕ) (t : R⸨X⸩) (x : ZMod m → R⸨X⸩) :
+@[simp] theorem iterate_frobenius_smul (k : ℕ) (t : R⸨X⸩) (x : ZMod m → R⸨X⸩) :
     (frobenius m p τ a ℓ n)^[k] (t • x) =
       rescale (p ^ k) t • (frobenius m p τ a ℓ n)^[k] x := by
   rw [TauCeti.iterate_smul_of_equivariant (frobenius_smul p τ a ℓ n) t x k,
@@ -169,16 +169,10 @@ theorem iterate_frobenius_apply (h : (m : ℤ) * ℓ + a * n = 1)
         rescale (p ^ m) (x i) := by
   have hx : x = ∑ j : ZMod m, x j • monomial m τ n j.val := by
     simp only [monomial_val, ← Pi.single_smul, smul_eq_mul, mul_one, Finset.univ_sum_single]
-  conv_lhs => rw [hx, ← pow_apply_eq_iterate, map_sum, Finset.smul_sum, Finset.sum_apply]
-  rw [Finset.sum_eq_single i]
-  · rw [pow_apply_eq_iterate, iterate_frobenius_smul, smul_comm,
-      iterate_frobenius_monomial p τ a ℓ n h, monomial_val]
-    simp
-  · intro j _ hj
-    rw [pow_apply_eq_iterate, iterate_frobenius_smul, smul_comm,
-      iterate_frobenius_monomial p τ a ℓ n h, monomial_val]
-    simp [Ne.symm hj]
-  · simp
+  conv_lhs => rw [hx, ← pow_apply_eq_iterate, map_sum, Finset.smul_sum]
+  simp_rw [pow_apply_eq_iterate, iterate_frobenius_smul, smul_comm (unitX ^ (-a) : R⸨X⸩ˣ),
+    iterate_frobenius_monomial p τ a ℓ n h, monomial_val, ← Pi.single_smul, smul_eq_mul]
+  simp
 
 /-- The product of arrow constants recovers the endpoint label by Bézout. -/
 theorem prod_weight {G : Type*} [CommGroup G] (τ : G) (a ℓ n : ℤ)

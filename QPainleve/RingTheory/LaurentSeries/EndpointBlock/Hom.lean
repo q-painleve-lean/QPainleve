@@ -7,7 +7,6 @@ module
 
 public import QPainleve.RingTheory.LaurentSeries.EndpointBlock.Simple
 import TauCeti.LinearAlgebra.Matrix.SemilinearMap
-import TauCeti.Algebra.Group.Pi.Lemmas
 
 /-!
 # Horizontal morphisms between endpoint blocks
