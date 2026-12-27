@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.Prod.Graph
+public import QPainleve.LinearAlgebra.TensorProduct.Submodule
 public import Mathlib.LinearAlgebra.TensorProduct.Prod
 public import Mathlib.LinearAlgebra.TensorProduct.RightExactness
 public import Mathlib.LinearAlgebra.Dimension.Finrank
@@ -62,15 +63,11 @@ theorem LinearMap.baseChange_graph_eq {f g : M →ₗ[R] N}
 /-- Lines with slopes that agree after scalar extension have the same image. -/
 theorem Submodule.baseChange_line_eq {s t : R} (h : algebraMap R A s = algebraMap R A t) :
     (R ∙ ((1 : R), s)).baseChange A = (R ∙ ((1 : R), t)).baseChange A := by
-  rw [← graph_toSpanSingleton, ← graph_toSpanSingleton]
-  have he (r : R) : toSpanSingleton R R r = r • toSpanSingleton R R 1 := by
-    rw [← toSpanSingleton_smul, smul_eq_mul, mul_one]
-  rw [he s, he t]
-  apply baseChange_graph_eq
-  apply LinearMap.ext
-  intro x
-  rw [baseChange_smul, baseChange_smul, LinearMap.smul_apply, LinearMap.smul_apply,
-    ← algebraMap_smul A s, h, algebraMap_smul]
+  apply Submodule.baseChange_span_singleton_eq
+  apply (TensorProduct.prodRight R A A R R).injective
+  simp only [TensorProduct.prodRight_tmul, Prod.mk.injEq, true_and]
+  apply (TensorProduct.AlgebraTensorModule.rid R A A).injective
+  simpa [Algebra.smul_def] using h
 
 end
 

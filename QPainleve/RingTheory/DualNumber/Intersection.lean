@@ -7,7 +7,7 @@ module
 
 public import QPainleve.LinearAlgebra.TensorProduct.Graph
 public import TauCeti.Algebra.DualNumber.Basic
-import QPainleve.LinearAlgebra.TensorProduct.Submodule
+public import Mathlib.LinearAlgebra.InvariantBasisNumber
 import Mathlib.LinearAlgebra.Dimension.StrongRankCondition
 import Mathlib.RingTheory.DualNumber
 
@@ -53,17 +53,23 @@ theorem baseChange_line_add_eps (t : R[ε]) (h : algebraMap R[ε] A ε = 0) :
     (R[ε] ∙ ((1 : R[ε]), t + ε)).baseChange A = (R[ε] ∙ ((1 : R[ε]), t)).baseChange A := by
   exact baseChange_line_eq A (by rw [map_add, h, add_zero])
 
+/-- After any specialization killing ε into a semiring satisfying the
+strong rank condition, the intersection of the images has rank one. -/
+theorem finrank_inf_baseChange_line_add_eps [StrongRankCondition A]
+    (t : R[ε]) (h : algebraMap R[ε] A ε = 0) :
+    Module.finrank A ((R[ε] ∙ ((1 : R[ε]), t + ε)).baseChange A ⊓
+      (R[ε] ∙ ((1 : R[ε]), t)).baseChange A : Submodule A _) = 1 := by
+  rw [baseChange_line_add_eps t h, inf_idem]
+  rw [← graph_toSpanSingleton, finrank_baseChange_graph,
+    (TensorProduct.AlgebraTensorModule.rid R[ε] A A).finrank_eq, Module.finrank_self]
+
 /-- For every specialization to a division ring the two lines have
 one-dimensional intersection, whereas the old intersection has zero image. -/
 theorem reduction_inf_line_add_eps (t : R[ε]) (K : Type*) [DivisionRing K] [Algebra R[ε] K] :
     (R[ε] ∙ ((1 : R[ε]), t + ε) ⊓ R[ε] ∙ ((1 : R[ε]), t)).baseChange K = ⊥ ∧
     Module.finrank K ((R[ε] ∙ ((1 : R[ε]), t + ε)).baseChange K ⊓
       (R[ε] ∙ ((1 : R[ε]), t)).baseChange K : Submodule K _) = 1 := by
-  have h : algebraMap R[ε] K ε = 0 :=
-    (isNilpotent_eps.map (algebraMap R[ε] K)).eq_zero
-  refine ⟨baseChange_inf_line_add_eps t h, ?_⟩
-  rw [baseChange_line_add_eps t h, inf_idem]
-  rw [← graph_toSpanSingleton, finrank_baseChange_graph,
-    (TensorProduct.AlgebraTensorModule.rid R[ε] K K).finrank_eq, Module.finrank_self]
+  have h := (isNilpotent_eps.map (algebraMap R[ε] K)).eq_zero
+  exact ⟨baseChange_inf_line_add_eps t h, finrank_inf_baseChange_line_add_eps t h⟩
 
 end DualNumber
