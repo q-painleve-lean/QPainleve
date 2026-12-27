@@ -22,7 +22,8 @@ import TauCeti.RingTheory.HahnSeries.Addition
 
 Use the residue basis of the punctured lattice with relation `u^m = τ^n z`. The
 matrix below is the linear factor of Frobenius, i.e. the **inverse** connection
-matrix. All coefficients are taken over an arbitrary commutative ring.
+matrix. A shear of the second coordinate multiplies Frobenius by a power of z.
+All coefficients are taken over an arbitrary commutative ring.
 -/
 
 public noncomputable section
@@ -167,6 +168,22 @@ theorem monomial_add_mul (m : ℕ) [NeZero m] (s k : ℤ) :
   rw [Units.smul_def, val_unitX_zpow, smul_eq_mul, single_mul_single, one_mul,
     ← TauCeti.hahnSeries_single_smul, smul_eq_mul, mul_add, zpow_add, Units.val_mul,
     add_comm k, mul_comm]
+
+/-- The ramified parameter is unchanged by a shear. The extra turns are
+exactly multiplication by z^k, including negative k. -/
+theorem shear_frobenius (p τ : Rˣ) (a ℓ n k : ℤ) (x : ZMod m → R⸨X⸩) :
+    frobenius m p τ (a + k * m) (ℓ - k * n) n x =
+      (unitX ^ k : R⸨X⸩ˣ) • frobenius m p τ a ℓ n x := by
+  have he : ((a + k * m : ℤ) : ZMod m) = (a : ZMod m) := by simp
+  funext j
+  obtain ⟨i, rfl⟩ := (Equiv.addRight (a : ZMod m)).surjective j
+  rw [Equiv.coe_addRight, Pi.smul_apply, frobenius_apply_add]
+  conv_lhs => rw [← he, frobenius_apply_add]
+  have hd : (a + k * m + i.val) / (m : ℤ) = (a + i.val) / m + k := by
+    rw [add_right_comm, Int.add_mul_ediv_right _ _ (by exact_mod_cast NeZero.ne m)]
+  rw [weight_apply, weight_apply, hd, show ℓ - k * n + n * ((a + i.val) / (m : ℤ) + k) =
+    ℓ + n * ((a + i.val) / (m : ℤ)) by ring, Units.smul_def, val_unitX_zpow,
+    smul_eq_mul, ← mul_assoc, single_mul_single, one_mul, add_comm k]
 
 /-- After removing `z^a`, the full turn has eigenvalue `τ p^(s+(a−1)(m−1)/2)` on `u^s`. -/
 theorem iterate_frobenius_monomial (h : (m : ℤ) * ℓ + a * n = 1) (s : ℤ) :
