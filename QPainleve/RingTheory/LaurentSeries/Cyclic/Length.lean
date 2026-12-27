@@ -11,9 +11,8 @@ import all TauCeti.RingTheory.LaurentSeries.WeightedLattice
 import TauCeti.Algebra.BigOperators.Ring.Int
 import TauCeti.LinearAlgebra.Pi
 import TauCeti.LinearAlgebra.Dimension.Pi
-import Mathlib.LinearAlgebra.Quotient.Pi
+import QPainleve.LinearAlgebra.Quotient.Pi
 import QPainleve.Data.ZMod.IntCast
-import Mathlib.Algebra.Order.Floor.BigOperators
 
 /-!
 # Length of a shifted cyclic matrix filtration
@@ -30,8 +29,8 @@ open TauCeti Finset Module
 
 namespace TauCeti.LaurentSeries
 
-variable (R V : Type*) [CommRing R] [AddCommGroup V] [Module R V]
-  {m n : ℕ} [NeZero m] [NeZero n]
+variable (R V : Type*) [Ring R] [AddCommGroup V] [Module R V]
+  {m n : ℕ}
 
 /-- The subquotient of the cyclic matrix filtration between cutoffs `c` and `d`.
 It vanishes if `d ≤ c`. -/
@@ -41,7 +40,7 @@ abbrev cyclicMatrixLatticeQuotient (m n : ℕ) (c d : ℚ) :=
 
 /-- Finite jets in a cyclic matrix block are independent scalar jets with
 cutoffs shifted by the fractional weight of each entry. -/
-def cyclicMatrixLatticeQuotientEquiv (m n : ℕ) [NeZero m] [NeZero n] (c d : ℚ) :
+def cyclicMatrixLatticeQuotientEquiv (m n : ℕ) (c d : ℚ) :
     cyclicMatrixLatticeQuotient R V m n c d ≃ₗ[R]
       ∀ p : ZMod m × ZMod n, latticeQuotient R V
         ⌈c - cyclicWeight m n p⌉ ⌈d - cyclicWeight m n p⌉ := by
@@ -50,7 +49,7 @@ def cyclicMatrixLatticeQuotientEquiv (m n : ℕ) [NeZero m] [NeZero n] (c d : �
   let e := (f.ofSubmodule' (Submodule.pi Set.univ u)).trans (Submodule.piEquiv u)
   let v (p : ZMod m × ZMod n) := (lattice R V ⌈d - cyclicWeight m n p⌉).comap (u p).subtype
   refine (Submodule.Quotient.equiv _ (Submodule.pi Set.univ v) e ?_).trans
-    (Submodule.quotientPi v)
+    (Submodule.quotientPiEquiv v)
   change Submodule.map e.toLinearMap ((cyclicMatrixLattice R V m n d).comap
     ((Submodule.pi Set.univ u).comap f.toLinearMap).subtype) = Submodule.pi Set.univ v
   rw [Submodule.map_equiv_eq_comap_symm]
@@ -73,13 +72,17 @@ def cyclicMatrixLatticeQuotientEquiv (m n : ℕ) [NeZero m] [NeZero n] (c d : �
             lattice R V ⌈c - cyclicWeight m n p⌉) := by
   let f := (curryMatrixLinearEquiv R (V := HahnSeries ℤ V) (ZMod m) (ZMod n)).symm
   let u (p : ZMod m × ZMod n) := lattice R V ⌈c - cyclicWeight m n p⌉
+  let v (p : ZMod m × ZMod n) := (lattice R V ⌈d - cyclicWeight m n p⌉).comap (u p).subtype
   let y : (Submodule.pi Set.univ u).comap f.toLinearMap := x
-  change Submodule.Quotient.mk
-    (((f.ofSubmodule' (Submodule.pi Set.univ u)).trans (Submodule.piEquiv u)) y p) = _
+  change Submodule.quotientPiEquiv v (Submodule.Quotient.mk
+    (((f.ofSubmodule' (Submodule.pi Set.univ u)).trans (Submodule.piEquiv u)) y)) p = _
+  rw [Submodule.quotientPiEquiv_mk]
   congr 1
   apply Subtype.ext
   rw [LinearEquiv.trans_apply, Submodule.coe_piEquiv_apply, LinearEquiv.ofSubmodule'_apply]
   simp [f, Function.uncurry, y]
+
+variable [NeZero m] [NeZero n]
 
 instance [Module.Free R V] (c d : ℚ) :
     Module.Free R (cyclicMatrixLatticeQuotient R V m n c d) :=
@@ -155,8 +158,6 @@ theorem finrank_cyclicMatrixLatticeQuotient_add_reverse [StrongRankCondition R]
       finrank R (cyclicMatrixLatticeQuotient R V n m d (d + ((b : ℚ) / n - (a : ℚ) / m))) =
         (a * n - b * m).natAbs * finrank R V := by
   rw [finrank_cyclicMatrixLatticeQuotient_shift, finrank_cyclicMatrixLatticeQuotient_shift,
-    ← add_mul, ← neg_sub]
-  congr 1
-  omega
+    ← add_mul, ← neg_sub (a * n) (b * m), Int.toNat_add_toNat_neg_eq_natAbs]
 
 end TauCeti.LaurentSeries

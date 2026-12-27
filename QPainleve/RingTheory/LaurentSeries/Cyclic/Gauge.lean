@@ -9,7 +9,6 @@ public import TauCeti.RingTheory.LaurentSeries.DifferenceEquation.CyclicBlock
 import QPainleve.Data.ZMod.CyclicGauge
 import TauCeti.Algebra.BigOperators.ZPow
 import QPainleve.Data.ZMod.IntCast
-import Mathlib.Algebra.Order.Floor.BigOperators
 
 /-!
 # Shifting the lattice of a cyclic block

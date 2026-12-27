@@ -13,7 +13,6 @@ import TauCeti.Algebra.BigOperators.ZPow
 import TauCeti.Algebra.Group.Action.CyclicShift
 import Mathlib.Data.ZMod.Units
 import TauCeti.Data.ZMod.Basic
-import Mathlib.Algebra.Order.Floor.BigOperators
 import QPainleve.Data.ZMod.IntCast
 import TauCeti.RingTheory.HahnSeries.Addition
 import Mathlib.Tactic.LinearCombination
