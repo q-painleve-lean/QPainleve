@@ -8,7 +8,6 @@ module
 public import QPainleve.Algebra.Module.Filtration.Coefficient
 public import QPainleve.Algebra.Module.Filtration.Intersection
 import QPainleve.LinearAlgebra.End.CoefficientSeparation
-import Mathlib.Data.Int.Interval
 
 /-!
 # Recovering intermediate invariant lattices from finite coefficients
@@ -125,7 +124,6 @@ def invariantWindowOrderIso :
       exact (mem_iff_forall_windowCoeff_mem_map ha hx hd hs P.property.2.2 hsep
         P.property.1 P.property.2.1 x).symm
     right_inv A := by
-      classical
       let E := LinearMap.pi (windowCoeff ha hx hd hs)
       let B := Submodule.pi Set.univ (fun p ↦ (A p).val)
       have hB : B ≤ (intersectionStep F l).map E := by
@@ -140,12 +138,9 @@ def invariantWindowOrderIso :
         ((LinearMap.proj p).comp E) = (A p).val
       rw [← hb, Submodule.map_comp,
         ← Submodule.map_inf_eq_map_inf_comap, inf_eq_right.mpr hB]
-      refine le_antisymm (map_le_iff_le_comap.mpr ?_) ?_
-      · exact fun _ hy ↦ hy p (Set.mem_univ _)
-      have hm := Submodule.map_mono (f := LinearMap.proj p)
-        (map_le_iff_le_comap.mpr (le_comap_single_pi (I := Set.univ) (i := p)
-          (fun q ↦ (A q).val)))
-      rwa [← Submodule.map_comp, proj_comp_single_same, Submodule.map_id] at hm
+      apply SetLike.ext'
+      rw [Submodule.map_coe]
+      exact Set.eval_image_univ_pi (i := p) (t := fun q ↦ (A q).val.carrier) B.nonempty
   }
   exact e.toOrderIso (fun _ _ h _ ↦ Submodule.map_mono h) fun _ _ h ↦
     inf_le_inf_left _ (iInf_mono fun p ↦ Submodule.comap_mono (h p))
@@ -163,14 +158,5 @@ def invariantWindowOrderIso :
     (A : ∀ p, Set.Iic ((intersectionStep F l).map (windowCoeff ha hx hd hs p))) :
     ((invariantWindowOrderIso ha hx hd hs hsep hl hst).symm A).val =
       intersectionStep F l ⊓ ⨅ p, (A p).val.comap (windowCoeff ha hx hd hs p) := by rfl
-
-/-- The inverse classification imposes precisely the requested coefficient
-conditions inside the lower step. -/
-theorem mem_invariantWindowOrderIso_symm
-    (A : ∀ p, Set.Iic ((intersectionStep F l).map (windowCoeff ha hx hd hs p))) (x : M) :
-    x ∈ ((invariantWindowOrderIso ha hx hd hs hsep hl hst).symm A).val ↔
-      x ∈ intersectionStep F l ∧ ∀ p, windowCoeff ha hx hd hs p x ∈ (A p).val := by
-  rw [invariantWindowOrderIso_symm_apply]
-  simp only [mem_inf, mem_iInf, mem_comap]
 
 end Module.End

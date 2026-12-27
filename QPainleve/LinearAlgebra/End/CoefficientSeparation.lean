@@ -70,19 +70,16 @@ include hP he
 /-- Separate one coefficient by subtracting scalar multiples of the identity from
 the operators. Different competing indices can be excluded by different operators.
 All coefficient zeros of the input are preserved. -/
-theorem exists_isolating_vector (i : ι) (x : M) (hx : x ∈ P)
+theorem exists_isolating_vector [DecidableEq ι] (i : ι) (x : M) (hx : x ∈ P)
     (hfin : {k | e k x ≠ 0}.Finite)
     (hs : ∀ k, k ≠ i → e k x ≠ 0 → ∃ j, IsUnit (c j i - c j k)) :
-    ∃ y ∈ P, e i y = e i x ∧ ∀ k, k ≠ i → e k y = 0 := by
-  classical
+    ∃ y ∈ P, LinearMap.pi e y = Pi.single i (e i x) := by
   have hp (j : J) : ∀ y ∈ P.map (LinearMap.pi e), (fun k ↦ c j k • y k) ∈
       P.map (LinearMap.pi e) := by
     rintro _ ⟨y, hy, rfl⟩
     exact ⟨_, hP j y hy, funext fun k ↦ he j k y hy⟩
-  obtain ⟨y, hy, h⟩ := Submodule.single_mem_of_diagonal hp
+  exact Submodule.single_mem_of_diagonal hp
     (Submodule.mem_map_of_mem (f := LinearMap.pi e) hx) i hfin hs
-  exact ⟨y, hy, (congrFun h i).trans (Pi.single_eq_same ..),
-    fun k hk ↦ (congrFun h k).trans (Pi.single_eq_of_ne hk _)⟩
 
 /-- An invariant submodule projects onto the full product of its coordinate
 images whenever every pair of indices can be separated by one of the operators.
@@ -97,13 +94,7 @@ theorem map_pi_eq_pi_of_separated [Finite ι]
   rw [← Submodule.iSup_map_single]
   refine iSup_le fun i ↦ Submodule.map_le_iff_le_comap.mpr ?_
   rintro _ ⟨x, hx, rfl⟩
-  obtain ⟨y, hy, hi, hz⟩ := exists_isolating_vector hP he i x hx
-    (Set.toFinite _) (fun k hk _ ↦ hs i k hk)
-  refine ⟨y, hy, funext fun k ↦ ?_⟩
-  by_cases hk : k = i
-  · subst k
-    exact hi.trans (Pi.single_eq_same i _).symm
-  exact (hz k hk).trans (Pi.single_eq_of_ne hk _).symm
+  exact exists_isolating_vector hP he i x hx (Set.toFinite _) (fun k hk _ ↦ hs i k hk)
 
 /-- Reconstruct membership in an invariant submodule from the individual
 coefficient images inside a bound containing it, provided their common
