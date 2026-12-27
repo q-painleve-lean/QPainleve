@@ -23,8 +23,7 @@ variable {R n : Type*} [CommSemiring R] [Fintype n] [DecidableEq n]
 scaled by `q` and the frame changed by `A`. -/
 def localAdjointTransport (q : Rˣ) (A : (Matrix n n R⸨X⸩)ˣ) :
     Matrix n n R⸨X⸩ ≃ₐ[R] Matrix n n R⸨X⸩ := by
-  let : SMulCommClass (ConjAct (Matrix n n R⸨X⸩)ˣ) R (Matrix n n R⸨X⸩) :=
-    ⟨fun g t Y ↦ by simp [ConjAct.units_smul_def]⟩
+  letI : SMulCommClass (Matrix n n R⸨X⸩) R (Matrix n n R⸨X⸩) := SMulCommClass.symm _ _ _
   exact (rescale q).mapMatrix.trans
     (MulSemiringAction.toAlgEquiv R _ (ConjAct.toConjAct A⁻¹))
 
