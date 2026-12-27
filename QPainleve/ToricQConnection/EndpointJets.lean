@@ -8,6 +8,7 @@ module
 public import QPainleve.Algebra.Module.Filtration.PolynomialShift
 public import QPainleve.LinearAlgebra.Quotient.Separated
 import TauCeti.LinearAlgebra.Submodule.CompleteFiltration
+import Mathlib.Data.Fintype.Order
 public import QPainleve.Algebra.Module.Filtration.Intersection
 
 /-!
@@ -32,6 +33,9 @@ def jetStep (H : Submodule R M) (P : ι → ℤ → Submodule R M) (b : ι → �
 
 variable {H : Submodule R M} {P : ι → ℤ → Submodule R M} {b : ι → ℤ}
 
+theorem jetStep_def (n : ℕ) :
+    jetStep H P b n = H ⊓ intersectionStep P (fun i ↦ n * |b i|) := by rfl
+
 @[simp] theorem mem_jetStep {n : ℕ} {x : M} :
     x ∈ jetStep H P b n ↔ x ∈ H ∧ ∀ i, x ∈ P i (n * |b i|) := by
   rw [jetStep, mem_inf, mem_intersectionStep]
@@ -50,13 +54,14 @@ theorem antitone_jetStep (H : Submodule R M) (b : ι → ℤ) (ha : ∀ i, Antit
 theorem iInf_jetStep_eq_bot (H : Submodule R M) {j : ι} (ha : Antitone (P j))
     (hs : ⨅ s, P j s = ⊥) (hb : b j ≠ 0) : ⨅ n, jetStep H P b n = ⊥ := by
   refine eq_bot_iff.mpr ?_
+  simp only [jetStep_def]
   rw [← hs]
   apply le_iInf
   intro s
   refine (iInf_le _ s.toNat).trans (inf_le_right.trans
     ((intersectionStep_le P j).trans (ha ?_)))
-  exact (show s ≤ (s.toNat : ℤ) by omega).trans (le_mul_of_one_le_right (Int.natCast_nonneg _)
-    (show 1 ≤ |b j| by have := abs_pos.mpr hb; omega))
+  exact (Int.self_le_toNat s).trans (le_mul_of_one_le_right (Int.natCast_nonneg _)
+    (Int.one_le_abs hb))
 
 /-- For a fixed injective clearing operator, agreement of the induced maps
 on all jets recovers the original action on the chart. -/
@@ -76,13 +81,11 @@ theorem eqOn_of_cleared_jets {j : ι} (ha : Antitone (P j)) (hs : ⨅ s, P j s =
 The degree bound can be taken to be the number of linear factors. -/
 theorem exists_jet_clearing_bound [Finite ι] (a b : ι → ℤ) (hb : ∀ i, b i ≠ 0) (d : ℕ) :
     ∃ N : ℕ, ∀ i, |a i| ≤ ((N : ℤ) - d) * |b i| := by
-  obtain ⟨k, hk⟩ := (Set.finite_range fun i ↦ (a i).natAbs).bddAbove
+  obtain ⟨k, hk⟩ := Finite.exists_le fun i ↦ (a i).natAbs
   refine ⟨k + d, fun i ↦ ?_⟩
-  have he : (a i).natAbs ≤ k := hk (Set.mem_range_self i)
-  have hp := abs_pos.mpr (hb i)
   rw [Nat.cast_add, add_sub_cancel_right]
-  exact (show |a i| ≤ (k : ℤ) by simpa using Int.ofNat_le.mpr he).trans
-    (le_mul_of_one_le_right (Int.natCast_nonneg _) (by omega))
+  exact (show |a i| ≤ (k : ℤ) by simpa using Int.ofNat_le.mpr (hk i)).trans
+    (le_mul_of_one_le_right (Int.natCast_nonneg _) (Int.one_le_abs (hb i)))
 
 variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
   {H : Submodule R M} {P : ι → ℤ → Submodule R M}
