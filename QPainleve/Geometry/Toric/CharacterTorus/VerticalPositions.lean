@@ -101,6 +101,7 @@ theorem shiftedPosition_shift (h : ι → ℤ) :
   simp [shiftedPosition, verticalPosition_zpow_mul, zpow_add, mul_assoc]
 
 /-- Orbit separation is unchanged by any integral shifts of the labelled centres. -/
+@[simp]
 theorem injective_shiftedPosition_shift_iff (h : ι → ℤ) :
     Function.Injective (shiftedPosition x y v (fun i ↦ q ^ h i * t i) q) ↔
       Function.Injective (shiftedPosition x y v t q) := by

@@ -5,8 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Dual.Defs
-public import Mathlib.GroupTheory.Index
+public import TauCeti.LinearAlgebra.Dual.FiniteIndex
 import TauCeti.Algebra.Order.BigOperators.Sum.PosPart
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 
@@ -98,12 +97,10 @@ theorem projectionRank_pos (h : ∑ i, w i • v i = 0)
     apply hx
     have hker : Submodule.span ℤ (Set.range v) ≤ LinearMap.ker x :=
       Submodule.span_le.mpr (by rintro _ ⟨i, rfl⟩; exact hzero i)
-    apply LinearMap.ext
-    intro u
-    obtain ⟨n, hn, _, hnu⟩ := AddSubgroup.exists_nsmul_mem_of_index_ne_zero hs u
-    have hu : x (n • u) = 0 := hker hnu
-    rw [map_nsmul] at hu
-    exact (smul_eq_zero.mp hu).resolve_left hn.ne'
+    let P := Submodule.span ℤ (Set.range v)
+    let : P.toAddSubgroup.FiniteIndex := AddSubgroup.finiteIndex_iff.mpr hs
+    apply P.dualRestrict_injective_of_finiteIndex
+    exact LinearMap.ext fun u ↦ hker u.property
   obtain ⟨i, hi⟩ := he
   exact (projectionRank_pos_iff_of_sum_eq_zero x (sum_projection_eq_zero x h)).mpr ⟨i, hi, hw i⟩
 
