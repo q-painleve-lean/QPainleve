@@ -120,7 +120,7 @@ def baseChange (hr : algebraMap R S (q : R) = (r : S)) :
         one_mul, Z_mul, Z_mul, ← TensorProduct.smul_tmul, Algebra.smul_def, hh,
         ← smul_eq_mul, ← TensorProduct.smul_tmul', map_smul, extendLinear_Z]
 
-@[simp] theorem baseChange_one_tmul_Z (m : ℤ × ℤ) :
+theorem baseChange_one_tmul_Z (m : ℤ × ℤ) :
     baseChange q r hr (1 ⊗ₜ[R] Z q m) = Z r m := extendLinear_Z q r m
 
 @[simp] theorem baseChange_tmul_Z (s : S) (m : ℤ × ℤ) :
