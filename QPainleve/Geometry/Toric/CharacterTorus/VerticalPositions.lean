@@ -85,12 +85,12 @@ theorem map_shiftedPosition {H F : Type*} [DivisionMonoid H] [FunLike F G H] [Mo
 
 end Map
 
-variable [CommGroup G] (t : ι → G) (q : G)
-
 /-- Shifting a centre by `q^h` moves the position by `q^(-a h)`. -/
-theorem verticalPosition_zpow_mul (u : N) (t : G) (h : ℤ) :
+theorem verticalPosition_zpow_mul [DivisionCommMonoid G] (q : G) (u : N) (t : G) (h : ℤ) :
     verticalPosition y u (q ^ h * t) = q ^ (-y u * h) * verticalPosition y u t := by
   rw [verticalPosition, verticalPosition, mul_zpow, ← zpow_mul, mul_comm h]
+
+variable [CommGroup G] (t : ι → G) (q : G)
 
 /-- Centre shifts reindex each orbit by the signed change of the index. -/
 theorem shiftedPosition_shift (h : ι → ℤ) :
