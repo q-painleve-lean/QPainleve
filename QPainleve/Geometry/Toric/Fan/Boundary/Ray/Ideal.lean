@@ -13,6 +13,7 @@ public import TauCeti.Geometry.Toric.Algebraic.DualSemigroup.Regular
 public import Mathlib.RingTheory.Ideal.Height
 public import TauCeti.RingTheory.Smooth.Regular
 
+import all TauCeti.Geometry.Toric.Algebraic.BaseChange.RayIdeal
 import Mathlib.Algebra.MvPolynomial.Equiv
 import QPainleve.Algebra.MonoidAlgebra.Face
 import QPainleve.Geometry.Toric.Cone.Regularity
@@ -42,10 +43,8 @@ cutting out a toric ray on any affine chart. -/
 theorem rayChartIdeal_map_charTwist
     (χ : Multiplicative (dualSemigroup hi σ) →* Rˣ) (ρ : ToricRay σ) :
     (rayChartIdeal hi hσ R ρ).map (AddMonoidAlgebra.charTwist χ : affineChartRing R hi σ →+* _) =
-      rayChartIdeal hi hσ R ρ := by
-  have h : rayChartIdeal hi hσ R ρ = (rayCharacterFace hi hσ ρ).faceIdeal R := by
-    simpa using biSup_rayChartIdeal_eq_faceIdeal hi hσ R {ρ}
-  rw [h, AddSubmonoid.faceIdeal_map_charTwist]
+      rayChartIdeal hi hσ R ρ :=
+  AddSubmonoid.faceIdeal_map_charTwist (rayCharacterFace hi hσ ρ) χ
 
 section RegularCoordinates
 
