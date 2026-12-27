@@ -6,11 +6,10 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Morphisms.Modification.Intersection
-public import TauCeti.AlgebraicGeometry.IntersectionNumber.ExceptionalCurve.Disjoint
+public import QPainleve.AlgebraicGeometry.IntersectionNumber.ExceptionalCurve.Disjoint
 
 import TauCeti.AlgebraicGeometry.Cohomology.Trivial
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.GenericPoint
-import TauCeti.AlgebraicGeometry.IdealSheaf.IsoLocus
 
 /-!
 # Picard descent of exceptional curves
@@ -32,7 +31,7 @@ namespace AlgebraicGeometry.Scheme.IdealSheafData.IsExceptionalCurveOfFirstKind
 
 variable (k : Type u) [Field k] {X Y : Scheme.{u}}
   [X.Over (Spec (.of k))] [X.IsProjectiveOver k] [IsIntegral X]
-  [IsLocallyNoetherian X] [∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x)]
+  [∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x)]
   [IsIntegral Y] [IsNormalScheme Y] [IsLocallyNoetherian Y] (f : X ⟶ Y)
   [IsModification f] {E : X.IdealSheafData}
 
@@ -46,6 +45,7 @@ theorem disjoint_centre_iff_mem_range_pullback
     Disjoint (E.support : Set X) (f ⁻¹' f.centre) ↔
       (LineBundleClass.mk hE.isEffectiveCartier.toInvertibleSheaf)⁻¹ ∈
         Set.range (pullback f) := by
+  have : IsNoetherian X := isNoetherian_of_finiteType (X ↘ Spec (.of k))
   have := hE.isIntegral_subscheme
   let p : CodimensionOnePoint X :=
     ⟨E.subschemeι (genericPoint E.subscheme),
@@ -62,7 +62,7 @@ theorem disjoint_centre_iff_mem_range_pullback
   have hs : closure {p.val} = (E.support : Set X) :=
     E.support_eq_closure_subschemeι_genericPoint.symm
   rw [← hc, ← hs]
-  exact f.disjoint_centre_iff_primeDivisorClass_mem_range_pullback k hX p hp
+  exact f.disjoint_centre_iff_primeDivisorClass_mem_range_pullback k hX p (fun _ ↦ hp)
 
 /-- For a disjoint family of exceptional curves whose classes descend, the
 scheme-theoretic images are disjoint exceptional curves of the first kind.
@@ -74,10 +74,8 @@ theorem map_pairwise_disjoint_of_mem_range_pullback
     (ha : ∀ i, (LineBundleClass.mk (hC i).isEffectiveCartier.toInvertibleSheaf)⁻¹ ∈
       Set.range (pullback f)) :
     (∀ i, ((C i).map f).IsExceptionalCurveOfFirstKind ∧ ((C i).map f).comap f = C i) ∧
-      Pairwise fun i j ↦ Disjoint (((C i).map f).support : Set Y) ((C j).map f).support := by
-  have h i := ((hC i).disjoint_centre_iff_mem_range_pullback k f hX).mpr (ha i)
-  exact ⟨fun i ↦ ⟨(hC i).map_of_disjoint_centre f (h i),
-      (C i).comap_map_of_disjoint_centre f (h i)⟩,
-    fun i j hij ↦ (C i).disjoint_support_map (C j) f (h i) (h j) (hd hij)⟩
+      Pairwise fun i j ↦ Disjoint (((C i).map f).support : Set Y) ((C j).map f).support :=
+  map_pairwise_disjoint_of_disjoint_centre f C hC
+    (fun i ↦ ((hC i).disjoint_centre_iff_mem_range_pullback k f hX).mpr (ha i)) hd
 
 end AlgebraicGeometry.Scheme.IdealSheafData.IsExceptionalCurveOfFirstKind
