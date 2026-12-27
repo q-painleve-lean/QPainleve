@@ -29,18 +29,11 @@ private theorem relationNorm_reflect :
     simp [c, Module.Basis.detDualEquiv_apply, Module.Basis.det_unitsSMul, Fin.prod_univ_two]
   have hp (x : N) (hx : x ≠ 0) : chargeAngle c x =
       if chargeAngle b x = 0 then 0 else 2 * Real.pi - chargeAngle b x := by
-    have hc : x = c.equivFun x 0 • b 0 - c.equivFun x 1 • b 1 := by
-      simpa only [Fin.sum_univ_two, c, Module.Basis.unitsSMul_apply, Matrix.cons_val_zero,
-        Matrix.cons_val_one, Units.smul_def, Units.val_one, Units.val_neg, one_smul,
-        neg_smul, smul_neg, sub_eq_add_neg] using (c.sum_equivFun x).symm
     rw [chargeAngle_def, chargeAngle_def]
     refine polarAngle_reflection ?_ ?_ ?_
     · intro he
       exact hx (b.equivFun.injective (by ext j; simpa using congrFun he j))
-    · have h := congrArg (fun z ↦ b.equivFun z 0) hc
-      simpa [Function.comp_apply] using (congrArg (Int.castRingHom ℝ) h.symm)
-    · have h := congrArg (fun z ↦ b.equivFun z 1) hc
-      simpa [Function.comp_apply] using (congrArg (fun z : ℤ ↦ -(z : ℝ)) h.symm)
+    all_goals simp [c, Module.Basis.equivFun_apply, Module.Basis.repr_unitsSMul, Units.smul_def]
   -- Negated angles reverse the order. The ray at zero is now last.
   let p (i : ι) := -chargeAngle b (v i)
   have he : orderedRelationNorm c v p = orderedRelationNorm b v (chargeAngle b ∘ v) := by
