@@ -210,7 +210,7 @@ including for pairs of periods with a common factor. -/
 
 /-- For arbitrary coefficient modules, the quotient recording excess modes
 has one copy of the module per unit of negative cross product. -/
-def cyclicMatrixLatticeExcessEquiv (a b : ℤ) (c : ℚ) :
+def cyclicMatrixLatticeExcessEquiv (m n : ℕ) [NeZero m] [NeZero n] (a b : ℤ) (c : ℚ) :
     cyclicMatrixLatticeQuotient R V m n (c + min 0 ((a : ℚ) / m - (b : ℚ) / n)) c ≃ₗ[R]
       (Fin (b * m - a * n).toNat → V) :=
   (cyclicMatrixLatticeQuotientEquiv R V m n _ c).trans <|
@@ -225,7 +225,7 @@ def cyclicMatrixLatticeExcessEquiv (a b : ℤ) (c : ℚ) :
     (p : ZMod m × ZMod n)
     (k : Finset.Ico ⌈c + min 0 ((a : ℚ) / m - (b : ℚ) / n) - cyclicWeight m n p⌉
       ⌈c - cyclicWeight m n p⌉) :
-    cyclicMatrixLatticeExcessEquiv R V a b c (Submodule.Quotient.mk Y)
+    cyclicMatrixLatticeExcessEquiv R V m n a b c (Submodule.Quotient.mk Y)
       (Fintype.equivFinOfCardEq (card_cyclicMatrixShiftExcessWindow m n a b c) ⟨p, k⟩) =
         (Y.val p.1 p.2).coeff k := by
   simp only [cyclicMatrixLatticeExcessEquiv, LinearEquiv.trans_apply,
@@ -237,7 +237,7 @@ def cyclicMatrixLatticeExcessEquiv (a b : ℤ) (c : ℚ) :
 arbitrary module coefficients. -/
 @[simp] theorem cyclicMatrixLatticeExcessEquiv_symm_apply (a b : ℤ) (c : ℚ)
     (Y : cyclicMatrixLattice R V m n (c + min 0 ((a : ℚ) / m - (b : ℚ) / n))) :
-    (cyclicMatrixLatticeExcessEquiv R V a b c).symm
+    (cyclicMatrixLatticeExcessEquiv R V m n a b c).symm
       (fun i ↦
         let z := (Fintype.equivFinOfCardEq (card_cyclicMatrixShiftExcessWindow m n a b c)).symm i
         (Y.val z.1.1 z.1.2).coeff z.2) = Submodule.Quotient.mk Y := by

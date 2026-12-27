@@ -34,7 +34,7 @@ def cyclicMatrixShiftExcessEquiv :
     (D ⊔ D.map (cyclicMatrixShift a b u v q).toLinearMap).Subquotient D ≃ₗ[S]
       (Fin (b * m - a * n).toNat → S) :=
   (subquotientEquivOfEq _ _ _ _ rfl (sup_map_cyclicMatrixShift a b u v q c)).trans <|
-    cyclicMatrixLatticeExcessEquiv S S a b c
+    cyclicMatrixLatticeExcessEquiv S S m n a b c
 
 /-- Each slot of the excess equivalence reads its corresponding Laurent coefficient. -/
 @[simp] theorem cyclicMatrixShiftExcessEquiv_mk
