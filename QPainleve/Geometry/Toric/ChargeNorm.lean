@@ -1,0 +1,205 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import QPainleve.LinearAlgebra.Determinant.Dual
+public import QPainleve.LinearAlgebra.QuadraticForm.Radical
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import QPainleve.Algebra.Cluster.ChargeKernel.Index
+
+/-!
+# The quadratic form of ordered toric charges
+
+The positions are read in positive cyclic order starting at a chosen cut.
+The determinant term counts each ordered pair once. Moving the cut past a
+block changes this term by pairings with the total charge, hence has no effect
+on relations. Neither the construction nor the cut calculation needs a fan.
+-/
+
+public noncomputable section
+
+namespace QPainleve.Toric
+
+open QuadraticMap
+
+variable {ι N α : Type*} [Fintype ι] [AddCommGroup N] [LinearOrder α]
+  (b : Module.Basis (Fin 2) ℤ N) (v : ι → N) (p : ι → α)
+
+local notation "D" => b.detDualEquiv
+local notation "V" => Fintype.linearCombination ℤ v
+
+/-- The sum of squares minus the positive-order determinant contribution. -/
+def chargeNorm : QuadraticForm ℤ (ι → ℤ) :=
+  ∑ i, linMulLin (LinearMap.proj i) (LinearMap.proj i) -
+    ∑ i, ∑ j with p i < p j,
+      D (v i) (v j) • linMulLin (LinearMap.proj i) (LinearMap.proj j)
+
+/-- Evaluation with each pair counted once in increasing order of position. -/
+@[simp] theorem chargeNorm_apply (x : ι → ℤ) :
+    chargeNorm b v p x = (∑ i, x i ^ 2) -
+      ∑ i, ∑ j with p i < p j, D (v i) (v j) * x i * x j := by
+  simp only [chargeNorm, sub_apply, sum_apply, smul_apply, linMulLin_apply,
+    LinearMap.proj_apply, _root_.sq, smul_eq_mul, mul_assoc]
+
+/-- The intrinsic form on the kernel of the charge map. -/
+def relationNorm : QuadraticForm ℤ (LinearMap.ker V) :=
+  (chargeNorm b v p).comp (LinearMap.ker V).subtype
+
+/-- The intrinsic norm evaluates on the underlying coefficient vector. -/
+@[simp] theorem relationNorm_apply (x : LinearMap.ker V) :
+    relationNorm b v p x = chargeNorm b v p x.val := (rfl)
+
+/-- Reading the opposite order and reversing the orientation cancel. -/
+theorem chargeNorm_reverse (x : ι → ℤ) :
+    chargeNorm b v p x = (∑ i, x i ^ 2) +
+      ∑ i, ∑ j with p j < p i, D (v i) (v j) * x i * x j := by
+  rw [chargeNorm_apply, sub_eq_add_neg, ← Finset.sum_neg_distrib]
+  simp only [Finset.sum_filter]
+  rw [Finset.sum_comm (f := fun i j ↦ if p j < p i then D (v i) (v j) * x i * x j else 0)]
+  congr 1
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  rw [← Finset.sum_neg_distrib]
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
+  rw [b.detDualEquiv_swap (v i)]
+  split <;> ring
+
+/-- If the supported charges are collinear, only the diagonal terms survive. -/
+theorem chargeNorm_of_det_eq_zero_on_support (x : ι → ℤ)
+    (h : ∀ i j, x i ≠ 0 → x j ≠ 0 → D (v i) (v j) = 0) :
+    chargeNorm b v p x = ∑ i, x i ^ 2 := by
+  rw [chargeNorm_apply, sub_eq_self]
+  refine Finset.sum_eq_zero fun i _ ↦ Finset.sum_eq_zero fun j _ ↦ ?_
+  by_cases hi : x i = 0
+  · rw [hi, mul_zero, zero_mul]
+  by_cases hj : x j = 0
+  · rw [hj, mul_zero]
+  rw [h i j hi hj, zero_mul, zero_mul]
+
+/-- An infinite-index image forces all charges to be collinear. -/
+theorem chargeNorm_of_index_eq_zero
+    (h : (V).range.toAddSubgroup.index = 0) (x : ι → ℤ) :
+    chargeNorm b v p x = ∑ i, x i ^ 2 := by
+  classical
+  have he := ((V).chargeExchangeMatrix_eq_zero_iff_index_range_eq_zero b
+    b.detDualEquiv_self b.detDualEquiv_apply_basis_zero_one).mpr h
+  have hd (i j : ι) : D (v i) (v j) = 0 := by
+    simpa using congrArg (fun M : Matrix ι ι ℤ ↦ M i j) he
+  exact chargeNorm_of_det_eq_zero_on_support b v p x fun i j _ _ ↦ hd i j
+
+/-- A nonzero isotropic vector forces the rays to span a finite-index lattice. -/
+theorem index_ne_zero_of_chargeNorm_eq_zero {x : ι → ℤ} (hx : x ≠ 0)
+    (h : chargeNorm b v p x = 0) : (V).range.toAddSubgroup.index ≠ 0 := by
+  intro hi
+  rw [chargeNorm_of_index_eq_zero b v p hi, Finset.sum_sq_eq_zero_iff] at h
+  exact hx (funext fun i ↦ h i (Finset.mem_univ _))
+
+/-- The order on pairs with nonzero determinant is the only order data used by the form. -/
+theorem chargeNorm_congr {β : Type*} [LinearOrder β] (q : ι → β)
+    (h : ∀ i j, D (v i) (v j) ≠ 0 → (p i < p j ↔ q i < q j)) :
+    chargeNorm b v p = chargeNorm b v q := by
+  ext x
+  rw [chargeNorm_apply, chargeNorm_apply]
+  simp only [Finset.sum_filter]
+  congr 1
+  refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
+  by_cases hd : D (v i) (v j) = 0
+  · simp [hd]
+  · simp only [h i j hd]
+
+/-- Difference of two cuts as a pairing of partial charge with total charge.
+The integer `c` records which labels cross the cut. -/
+theorem chargeNorm_sub_of_cut {β : Type*} [LinearOrder β] (q : ι → β) (c : ι → ℤ)
+    (h : ∀ i j, D (v i) (v j) ≠ 0 →
+      (if p i < p j then (1 : ℤ) else 0) - (if q i < q j then 1 else 0) = c i - c j)
+    (x : ι → ℤ) :
+    chargeNorm b v q x - chargeNorm b v p x =
+      2 * D (V (c * x)) (V x) := by
+  have aux (a d : ι → ℤ) :
+      D (V a) (V d) = ∑ i, ∑ j, D (v i) (v j) * a i * d j := by
+    classical
+    let ω : LinearMap.BilinForm ℤ N := (D).toLinearMap
+    have h := Matrix.toBilin'_apply (ω.comp V V).toMatrix' a d
+    rw [Matrix.toBilin'_toMatrix'] at h
+    simpa only [LinearMap.BilinForm.toMatrix'_apply, LinearMap.BilinForm.comp_apply,
+      Fintype.linearCombination_apply_single, one_smul, mul_comm (a _), ω,
+      LinearEquiv.coe_toLinearMap] using h
+  rw [two_mul, ← sub_neg_eq_add, ← b.detDualEquiv_swap, aux, aux,
+    chargeNorm_apply, chargeNorm_apply, sub_sub_sub_cancel_left]
+  simp only [Finset.sum_filter, ← Finset.sum_sub_distrib, Pi.mul_apply]
+  refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
+  by_cases hd : D (v i) (v j) = 0
+  · simp [hd]
+  · have hh := h i j hd
+    rw [show c i = ((if p i < p j then (1 : ℤ) else 0) -
+      (if q i < q j then 1 else 0)) + c j from eq_add_of_sub_eq hh.symm]
+    split_ifs <;> ring
+
+/-- Starting the order at `a` preserves the norm of every relation. Positions
+before `a` come last, in their original order. -/
+theorem relationNorm_rotate {β : Type*} [LinearOrder β] (q : ι → β) (a : α)
+    (hq : ∀ i j, D (v i) (v j) ≠ 0 →
+      (q i < q j ↔ if (p i < a ↔ p j < a) then p i < p j else p j < a)) :
+    relationNorm b v q = relationNorm b v p := by
+  ext x
+  rw [relationNorm_apply, relationNorm_apply, ← sub_eq_zero,
+    chargeNorm_sub_of_cut b v p q (fun i ↦ if p i < a then 1 else 0)]
+  · rw [LinearMap.mem_ker.mp x.property, map_zero, mul_zero]
+  · intro i j hd
+    have := hq i j hd
+    split_ifs <;> grind
+
+section Pairs
+
+variable [DecidableEq ι]
+
+/-- Independent of the cut, the norm along two collinear labels is diagonal. -/
+theorem chargeNorm_pair_of_det_eq_zero {i j : ι} (hij : i ≠ j) (h : D (v i) (v j) = 0)
+    (a d : ℤ) :
+    chargeNorm b v p (Pi.single i a + Pi.single j d) = a ^ 2 + d ^ 2 := by
+  have hs (k : ι) :
+      ((Pi.single i a + Pi.single j d : ι → ℤ) k) ^ 2 =
+        (if k = i then a ^ 2 else 0) + (if k = j then d ^ 2 else 0) := by
+    by_cases hki : k = i
+    · simp [hki, hij]
+    · simp [Pi.single_apply, hki, ite_pow]
+  rw [chargeNorm_of_det_eq_zero_on_support]
+  · simp only [hs, Finset.sum_add_distrib]
+    simp
+  · have hs' (k : ι) (hk : (Pi.single i a + Pi.single j d : ι → ℤ) k ≠ 0) : k = i ∨ k = j := by
+      by_contra! hne
+      simp [hne] at hk
+    intro k l hk hl
+    rcases hs' k hk with rfl | rfl <;> rcases hs' l hl with rfl | rfl <;>
+      first | exact b.detDualEquiv_self _ | exact h | rw [b.detDualEquiv_swap, h, neg_zero]
+
+/-- Different labels on the same ray give a root by subtraction. -/
+theorem sub_single_root_of_eq {i j : ι} (hij : i ≠ j) (h : v i = v j) :
+    Pi.single i 1 - Pi.single j 1 ∈ (V).ker ∧
+      chargeNorm b v p (Pi.single i 1 - Pi.single j 1) = 2 := by
+  refine ⟨by simp [LinearMap.mem_ker, h], ?_⟩
+  have hd : D (v i) (v j) = 0 := h.symm ▸ b.detDualEquiv_self (v i)
+  simpa [sub_eq_add_neg, Pi.single_neg] using chargeNorm_pair_of_det_eq_zero b v p hij hd 1 (-1)
+
+/-- Distinct labels on opposite rays give a root by addition. -/
+theorem add_single_root_of_neg {i j : ι} (hij : i ≠ j) (h : v i = -v j) :
+    Pi.single i 1 + Pi.single j 1 ∈ (V).ker ∧
+      chargeNorm b v p (Pi.single i 1 + Pi.single j 1) = 2 := by
+  refine ⟨by simp [LinearMap.mem_ker, h], ?_⟩
+  have hd : D (v i) (v j) = 0 := by
+    rw [h, map_neg, LinearMap.neg_apply, b.detDualEquiv_self, neg_zero]
+  simpa using chargeNorm_pair_of_det_eq_zero b v p hij hd 1 1
+
+end Pairs
+
+/-- A nonzero radical class provides the finite-index hypothesis for the
+finite free cover of a period fiber. -/
+theorem finite_quotient_of_mem_polar_ker {d : (V).ker} (hne : d ≠ 0)
+    (hd : d ∈ (relationNorm b v p).polarBilin.ker) : Finite (N ⧸ (V).range) := by
+  rw [← radical_eq_ker_polarBilin_of_isAddTorsionFree] at hd
+  exact Nat.finite_of_card_ne_zero (index_ne_zero_of_chargeNorm_eq_zero b v p
+    (x := d.val) (fun h ↦ hne (Subtype.ext h)) hd.1)
+
+end QPainleve.Toric
