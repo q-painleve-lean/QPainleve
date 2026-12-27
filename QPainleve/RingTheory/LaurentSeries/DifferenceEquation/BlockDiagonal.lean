@@ -85,7 +85,7 @@ theorem submatrix_cyclic_conjugation_symm (X : Matrix I I R⸨X⸩) (i j : ι) :
     submatrix_blockDiagonal'_mul]
 
 variable (ha : ∀ i, IsUnit (a i : ZMod (m i))) (d : ι → ι → ℚ)
-  (h : ∀ i j, NonresonantPair (a i) (a j) (u i) (u j) q (d i j))
+  (h : ∀ i j, NonresonantPair (ha i) (ha j) (u i) (u j) q (d i j))
 
 include ha h
 
@@ -100,7 +100,7 @@ theorem bijOn_sub_cyclic_conjugation :
   · intro X i j
     rw [← submatrix_cyclic_conjugation]; rfl
   · intro i j
-    simpa using (h i j).bijOn_sub (ha i) (ha j) 0
+    simpa using (h i j).bijOn_sub 0
 
 /-- Solve the reverse difference on the entire block diagonal model. -/
 theorem bijOn_cyclic_conjugation_symm_sub :
@@ -112,18 +112,18 @@ theorem bijOn_cyclic_conjugation_symm_sub :
   · intro X i j
     rw [← submatrix_cyclic_conjugation_symm]; rfl
   · intro i j
-    simpa using (h i j).bijOn_symm_sub (ha i) (ha j) 0
+    simpa using (h i j).bijOn_symm_sub 0
 
 /-- The two reverse-difference solutions agree even when the two systems
 of block bounds are not globally comparable. In particular this applies
 to the offsets zero and one. -/
 theorem eq_of_cyclic_conjugation_symm_sub {e : ι → ι → ℚ}
-    (he : ∀ i j, NonresonantPair (a i) (a j) (u i) (u j) q (e i j))
+    (he : ∀ i j, NonresonantPair (ha i) (ha j) (u i) (u j) q (e i j))
     {X Y : Matrix I I R⸨X⸩} (hx : X ∈ blockCutoffs R m d) (hy : Y ∈ blockCutoffs R m e)
     (hxy : (D⁻¹ * X * D).map (rescale q⁻¹) - X = (D⁻¹ * Y * D).map (rescale q⁻¹) - Y) :
     X = Y := by
-  have hm (i j : ι) : NonresonantPair (a i) (a j) (u i) (u j) q ((d ⊓ e) i j) := by
-    change NonresonantPair _ _ _ _ _ (min (d i j) (e i j))
+  have hm (i j : ι) : NonresonantPair (ha i) (ha j) (u i) (u j) q ((d ⊓ e) i j) := by
+    change NonresonantPair (ha i) (ha j) _ _ _ (min (d i j) (e i j))
     rcases min_choice (d i j) (e i j) with hh | hh
     · rw [hh]; exact h i j
     · rw [hh]; exact he i j
