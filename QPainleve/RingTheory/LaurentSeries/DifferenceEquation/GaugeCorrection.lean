@@ -24,12 +24,13 @@ namespace TauCeti.LaurentSeries
 
 variable {Γ : Type*} [Ring Γ] [LinearOrder Γ] [IsOrderedAddMonoid Γ] [FloorRing Γ]
     [Archimedean Γ] {ι : Type*}
-variable {S : Type*} [CommRing S] [Fintype ι] [DecidableEq ι]
+variable {S : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- For entry weights given by differences of offsets, a bounded loss in the
 target of the difference operator can be absorbed by an error of sufficiently
 high weight. The corrected factor is invertible over the Laurent ring. -/
-theorem existsUnique_weighted_gauge_correction (u : ι → Γ) (w : ι × ι → Γ)
+theorem existsUnique_weighted_gauge_correction [Ring S]
+    (u : ι → Γ) (w : ι × ι → Γ)
     {b c : Γ} (hc : 0 < c)
     (hw : ∀ i, u i.1 - u i.2 ≤ w i ∧ w i ≤ u i.1 - u i.2 + b)
     (T : Matrix ι ι S⸨X⸩ →+ Matrix ι ι S⸨X⸩) {e : Matrix ι ι S⸨X⸩}
@@ -67,7 +68,7 @@ theorem existsUnique_weighted_gauge_correction (u : ι → Γ) (w : ι × ι →
 
 /-- For a single primitive block the nonresonance test on its allowed degrees
 suffices, with no loss of precision. -/
-theorem existsUnique_cyclic_gauge_correction {m : ℕ} [NeZero m] {a : ℤ}
+theorem existsUnique_cyclic_gauge_correction [CommRing S] {m : ℕ} [NeZero m] {a : ℤ}
     (ha : IsUnit (a : ZMod m)) (u : ZMod m → Sˣ) (q : Sˣ) {c : ℚ} (hc : 0 < c)
     (h : ∀ d : ℤ, (m : ℚ) * c ≤ d → IsUnit (↑(q ^ d) - (1 : S)))
     {e : Matrix (ZMod m) (ZMod m) S⸨X⸩} (he : e ∈ cyclicMatrixLattice S S m m c) :
