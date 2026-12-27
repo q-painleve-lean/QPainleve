@@ -1,0 +1,223 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import TauCeti.RingTheory.PowerSeries.Cartier
+public import TauCeti.RingTheory.AdjoinRoot.Basic
+
+/-!
+# Power series in a ramified parameter
+
+Over any commutative coefficient ring the formal disc with coordinate `u` is the
+finite free chart `u^m = c z` over the formal disc with coordinate `z`, for any
+positive `m` and unit `c`. Cartier operators recover the coefficients of the
+power basis even if the ramification index vanishes in the coefficient ring.
+
+For a toric endpoint the unit is `c = τ^n`. The construction commutes with changing
+coefficients and requires no choice of a root of the coefficient unit.
+-/
+
+public noncomputable section
+
+namespace PowerSeries
+
+variable {R S : Type*} [CommRing R] [CommRing S] (m : ℕ) [NeZero m] (c : Rˣ)
+
+/-- The base parameter maps to `c⁻¹ u^m` in the formal coordinate `u`. -/
+def ramifiedExpansion : R⟦X⟧ →ₐ[R] R⟦X⟧ :=
+  (expand m (NeZero.ne m)).comp (rescaleAlgHom (↑c⁻¹ : R))
+
+theorem ramifiedExpansion_apply (f : R⟦X⟧) :
+    ramifiedExpansion m c f = expand m (NeZero.ne m) (rescale (↑c⁻¹ : R) f) := by
+  rw [ramifiedExpansion, AlgHom.comp_apply]
+  exact congrArg _ (RingHom.congr_fun (coe_rescaleAlgHom _) _)
+
+@[simp]
+theorem ramifiedExpansion_X : ramifiedExpansion m c X = C (↑c⁻¹ : R) * X ^ m := by
+  simp [ramifiedExpansion_apply, expand_C]
+
+@[simp]
+theorem ramifiedExpansion_C (r : R) : ramifiedExpansion m c (C r) = C r := by
+  exact (ramifiedExpansion m c).commutes r
+
+/-- Formation of the power-series extension is natural in the coefficient ring. -/
+@[simp]
+theorem map_ramifiedExpansion (f : R →+* S) (u : R⟦X⟧) :
+    map f (ramifiedExpansion m c u) =
+      ramifiedExpansion m (Units.map (f : R →* S) c) (map f u) := by
+  simp [ramifiedExpansion_apply, map_expand, rescale_map]
+
+/-- The degree-`i` coefficient of the ramified power basis is the `i`-th Cartier
+component with the unit rescaling undone. -/
+theorem rescale_cartier_sum_ramifiedExpansion (p : Fin m → R⟦X⟧) (i : Fin m) :
+    rescale (c : R) (cartier R m i
+      (∑ j : Fin m, ramifiedExpansion m c (p j) * X ^ (j : ℕ))) = p i := by
+  rw [map_sum, Finset.sum_eq_single i]
+  · rw [mul_comm, ramifiedExpansion_apply,
+      cartier_X_pow_mul_expand (NeZero.ne m) i.isLt i.isLt, ite_eq_left rfl]
+    simp [rescale_rescale]
+  · intro j _ hji
+    rw [mul_comm, ramifiedExpansion_apply,
+      cartier_X_pow_mul_expand (NeZero.ne m) i.isLt j.isLt, ite_eq_right (Fin.val_ne_of_ne hji)]
+  · simp
+
+/-- Unit rescaling is invertible over an arbitrary commutative coefficient ring. -/
+theorem bijective_rescale_unit {T : Type*} [CommSemiring T] (u : Tˣ) :
+    Function.Bijective (rescale (u : T)) := by
+  refine Function.bijective_iff_has_inverse.mpr ⟨rescale (↑u⁻¹ : T), ?_, ?_⟩ <;>
+    intro f <;> simp [rescale_rescale]
+
+/-- The basis map for a unit twist of the ramified power-series extension is bijective. -/
+theorem bijective_sum_ramifiedExpansion_mul_X_pow :
+    Function.Bijective (fun p : Fin m → R⟦X⟧ ↦
+      ∑ j : Fin m, ramifiedExpansion m c (p j) * X ^ (j : ℕ)) := by
+  simpa only [Function.comp_def, Pi.map_apply, ramifiedExpansion_apply, mul_comm] using
+    (bijective_sum_X_pow_mul_expand (R := R) m (NeZero.ne m)).comp
+      (Function.Bijective.piMap fun _ : Fin m ↦ bijective_rescale_unit c⁻¹)
+
+/-- The power basis reconstructs every series from the explicitly rescaled Cartier sections. -/
+theorem sum_ramifiedExpansion_cartier_mul_X_pow (f : R⟦X⟧) :
+    (∑ i : Fin m, ramifiedExpansion m c (rescale (c : R) (cartier R m i f)) * X ^ (i : ℕ)) = f := by
+  obtain ⟨p, rfl⟩ := (bijective_sum_ramifiedExpansion_mul_X_pow m c).surjective f
+  simp only [rescale_cartier_sum_ramifiedExpansion]
+
+/-- The formal base embeds in the ramified disc, over arbitrary coefficient rings. -/
+theorem ramifiedExpansion_injective : Function.Injective (ramifiedExpansion m c) :=
+  by simpa only [Function.comp_def, ramifiedExpansion_apply] using
+    (expand_injective (R := R) m (NeZero.ne m)).comp (bijective_rescale_unit c⁻¹).injective
+
+/-- Linear combinations of powers of the ramified variable over the image of the
+base give every power series uniquely. -/
+theorem bijective_linearCombination_ramifiedExpansion :
+    Function.Bijective (Fintype.linearCombination (ramifiedExpansion m c).range
+      (fun i : Fin m ↦ (X : R⟦X⟧) ^ (i : ℕ))) := by
+  let e := AlgEquiv.ofInjective (ramifiedExpansion m c) (ramifiedExpansion_injective m c)
+  apply (Function.Bijective.of_comp_iff _ (Function.Bijective.piMap
+    (fun _ : Fin m ↦ e.bijective))).mp
+  simpa only [Function.comp_def, Fintype.linearCombination_apply, Pi.map_apply, Subalgebra.smul_def,
+    smul_eq_mul, e, AlgEquiv.ofInjective_apply] using bijective_sum_ramifiedExpansion_mul_X_pow m c
+
+/-- The free basis of the ramified extension, descending the scalar ring to the image
+of the base parameter map. -/
+def ramifiedBasis :
+    Module.Basis (Fin m) (ramifiedExpansion m c).range R⟦X⟧ :=
+  Module.Basis.ofEquivFun (LinearEquiv.ofBijective _
+    (bijective_linearCombination_ramifiedExpansion m c)).symm
+
+@[simp]
+theorem ramifiedBasis_apply (i : Fin m) : ramifiedBasis m c i = X ^ (i : ℕ) := by
+  simp [ramifiedBasis, Module.Basis.coe_ofEquivFun, LinearEquiv.ofBijective_apply,
+    Fintype.linearCombination_apply, Pi.single_apply]
+
+/-- The power basis has an explicit inverse: its coordinates are computed by the
+Cartier sections, transported through the base parameter map. -/
+theorem ramifiedBasis_repr (f : R⟦X⟧) (i : Fin m) :
+    ↑((ramifiedBasis m c).repr f i) =
+      ramifiedExpansion m c (rescale (c : R) (cartier R m i f)) := by
+  obtain ⟨p, rfl⟩ := (bijective_sum_ramifiedExpansion_mul_X_pow m c).surjective f
+  rw [rescale_cartier_sum_ramifiedExpansion]
+  let e := AlgEquiv.ofInjective (ramifiedExpansion m c) (ramifiedExpansion_injective m c)
+  change ↑((ramifiedBasis m c).repr (∑ j, (e (p j)) • X ^ (j : ℕ)) i) = _
+  rw [← (ramifiedBasis m c).equivFun_symm_apply (fun j ↦ e (p j))]
+  simp [Module.Basis.equivFun_apply]
+
+/-- The equation of the finite chart for the parameter `X` on the base. -/
+abbrev ramifiedEquation (m : ℕ) (c : Rˣ) : Polynomial (PowerSeries R) :=
+  Polynomial.X ^ m - Polynomial.C (C (c : R) * X)
+
+omit [NeZero m] in
+theorem ramifiedEquation_def :
+    ramifiedEquation m c = Polynomial.X ^ m - Polynomial.C (C (c : R) * X) := (rfl)
+
+theorem eval₂_ramifiedEquation :
+    (ramifiedEquation m c).eval₂ (ramifiedExpansion m c : R⟦X⟧ →+* R⟦X⟧) X = 0 := by
+  simp [ramifiedEquation_def]
+  rw [← mul_assoc, ← map_mul]
+  simp
+
+/-- Send the formal root of `U^m - c z` to the variable in the ramified chart. -/
+def ramifiedLift : AdjoinRoot (ramifiedEquation m c) →ₐ[R] R⟦X⟧ :=
+  AdjoinRoot.liftAlgHom _ (ramifiedExpansion m c) X (eval₂_ramifiedEquation m c)
+
+@[simp]
+theorem ramifiedLift_root :
+    ramifiedLift m c (AdjoinRoot.root (ramifiedEquation m c)) = X :=
+  by rw [ramifiedLift, AdjoinRoot.liftAlgHom_root]
+
+@[simp]
+theorem ramifiedLift_of (f : R⟦X⟧) :
+    ramifiedLift m c (AdjoinRoot.of (ramifiedEquation m c) f) = ramifiedExpansion m c f :=
+  by rw [ramifiedLift, AdjoinRoot.liftAlgHom_of]
+
+/-- The truncated powers give the same coefficient coordinates in the quotient and in
+the power-series ring. This proves bijectivity without division by the degree. -/
+theorem ramifiedLift_bijective : Function.Bijective (ramifiedLift m c) := by
+  cases subsingleton_or_nontrivial R with
+  | inl hs =>
+    have := Module.subsingleton R (AdjoinRoot (ramifiedEquation m c))
+    have := Module.subsingleton R (PowerSeries R)
+    exact ⟨fun _ _ _ ↦ Subsingleton.elim _ _, fun _ ↦ ⟨0, Subsingleton.elim _ _⟩⟩
+  | inr ht =>
+    let b := AdjoinRoot.basisXPowSubC m (C (c : R) * X)
+    exact (Function.Bijective.of_comp_iff (ramifiedLift m c) b.equivFun.symm.bijective).mp (by
+      convert bijective_sum_ramifiedExpansion_mul_X_pow m c using 1
+      funext p
+      rw [Function.comp_apply, Module.Basis.equivFun_symm_apply, map_sum]
+      refine Finset.sum_congr rfl fun i _ ↦ ?_
+      rw [Algebra.smul_def, AdjoinRoot.algebraMap_eq, map_mul, ramifiedLift_of]
+      rw [show b i = AdjoinRoot.root (ramifiedEquation m c) ^ (i : ℕ) from
+        AdjoinRoot.basisXPowSubC_apply _ _ _, map_pow, ramifiedLift_root])
+
+/-- The finite root chart on a power-series disc is itself a power-series disc. -/
+def ramifiedEquiv : AdjoinRoot (ramifiedEquation m c) ≃ₐ[R] R⟦X⟧ :=
+  AlgEquiv.ofBijective (ramifiedLift m c) (ramifiedLift_bijective m c)
+
+@[simp]
+theorem ramifiedEquiv_root :
+    ramifiedEquiv m c (AdjoinRoot.root (ramifiedEquation m c)) = X := by
+  exact ramifiedLift_root m c
+
+@[simp]
+theorem ramifiedEquiv_of (f : R⟦X⟧) :
+    ramifiedEquiv m c (AdjoinRoot.of (ramifiedEquation m c) f) = ramifiedExpansion m c f := by
+  exact ramifiedLift_of m c f
+
+@[simp]
+theorem ramifiedEquiv_symm_X :
+    (ramifiedEquiv m c).symm X = AdjoinRoot.root (ramifiedEquation m c) :=
+  (AlgEquiv.symm_apply_eq _).mpr (ramifiedEquiv_root _ _).symm
+
+@[simp]
+theorem ramifiedEquiv_symm_ramifiedExpansion (f : R⟦X⟧) :
+    (ramifiedEquiv m c).symm (ramifiedExpansion m c f) =
+      AdjoinRoot.of (ramifiedEquation m c) f :=
+  (AlgEquiv.symm_apply_eq _).mpr (ramifiedEquiv_of _ _ _).symm
+
+omit [NeZero m] in
+/-- A change of coefficients sends the finite chart equation to the corresponding equation. -/
+@[simp]
+theorem map_ramifiedEquation (f : R →+* S) :
+    (ramifiedEquation m c).map (map f) = ramifiedEquation m (Units.map (f : R →* S) c) := by
+  simp [ramifiedEquation_def]
+
+/-- The transformation from the quotient presentation to the ramified coordinate
+commutes with coefficient maps over arbitrary rings. -/
+theorem map_ramifiedEquiv (f : R →+* S) (u : AdjoinRoot (ramifiedEquation m c)) :
+    map f (ramifiedEquiv m c u) =
+      ramifiedEquiv m (Units.map (f : R →* S) c)
+        (AdjoinRoot.map (map f) _ _
+          (dvd_of_eq (map_ramifiedEquation m c f).symm) u) := by
+  have he : (map f).comp (ramifiedEquiv m c).toRingEquiv.toRingHom =
+      (ramifiedEquiv m (Units.map (f : R →* S) c)).toRingEquiv.toRingHom.comp
+        (AdjoinRoot.map (map f) _ _ (dvd_of_eq (map_ramifiedEquation m c f).symm)) := by
+    refine AdjoinRoot.ringHom_ext ?_ ?_
+    · apply RingHom.ext
+      intro r
+      simp
+    · simp
+  exact DFunLike.congr_fun he u
+
+end PowerSeries
