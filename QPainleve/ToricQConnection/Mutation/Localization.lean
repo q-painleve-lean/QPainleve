@@ -79,7 +79,12 @@ theorem isUnit_sub_mutation (i : ℤ) :
 
 /-- The cocycle law in actual localizations. The coordinate change need
 only translate the ratio, and the two localizations may be different models.
-On underlying elements this transports the q-Pochhammer concatenation law. -/
+
+Writing P(C, n) = (q • C; q)ₙ, the underlying identity is
+P(D, u + v) = P(D, u) * g(P(C, v)) for the induced map g. Use
+`coe_mutationFactor` to obtain this form, whose scalar concatenation
+and transport laws are `TauCeti.qPochhammerInt_add` and
+`TauCeti.map_qPochhammerInt`. -/
 theorem mutationFactor_add_localization {B : Type*} [CommRing B] [Algebra R B]
     (D : B) (T : Type*) [CommRing T] [Algebra R T] [Algebra B T] [IsScalarTower R B T]
     [IsLocalization (mutationSubmonoid q D) T] (e : A ≃ₐ[R] B)
@@ -94,23 +99,8 @@ theorem mutationFactor_add_localization {B : Type*} [CommRing B] [Algebra R B]
     unfold g
     rw [IsLocalization.algEquivOfAlgEquiv_eq, he]
     exact map_smul (IsScalarTower.toAlgHom R B T) (↑(q ^ u) : R) D
-  let Q := Units.map (algebraMap R T : R →* T) q
-  have hq : Units.map (g : S →* T) (Units.map (algebraMap R S : R →* S) q) = Q :=
-    Units.ext (g.commutes _)
-  have hc : g (q • algebraMap A S C) = q • algebraMap B T D * ↑(Q ^ u) := by
-    dsimp only [Q]
-    rw [Units.smul_def, map_smul, hg, ← map_zpow, Units.coe_map, mul_comm,
-      Units.smul_def, Algebra.smul_def (↑(q ^ u) : R)]
-    simp [Units.smul_def, Algebra.smul_def, mul_left_comm]
-  apply Units.ext
-  rw [Units.val_mul, Units.coe_map]
-  change _ = _ * g (mutationFactor (isUnit_sub_mutation q C S) v : S)
-  rw [coe_mutationFactor, coe_mutationFactor, coe_mutationFactor, TauCeti.map_qPochhammerInt]
-  have hm := TauCeti.map_mem_qPochhammerIntDomain g
-    (mem_qPochhammerIntDomain_of_mutation (isUnit_sub_mutation q C S) v)
-  rw [hq, hc] at hm
-  simpa only [hq, hc] using TauCeti.qPochhammerInt_add
-    (mem_qPochhammerIntDomain_of_mutation (isUnit_sub_mutation q D T) u) hm
-    (mem_qPochhammerIntDomain_of_mutation (isUnit_sub_mutation q D T) (u + v))
+  rw [mutationFactor_add]
+  exact congrArg (_ * ·) (map_mutationFactor (isUnit_sub_mutation q C S) g v hg
+    (isUnit_sub_shift (isUnit_sub_mutation q D T) u)).symm
 
 end QPainleve.ToricQConnection
