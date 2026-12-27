@@ -16,7 +16,7 @@ import QPainleve.Algebra.Cluster.ChargeKernel.Index
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Numerical
 import QPainleve.AlgebraicGeometry.Chow.Isomorphism
 import QPainleve.Geometry.Toric.Fan.Picard.Norm.Congruence
-import TauCeti.LinearAlgebra.Matrix.Dual.Basic
+import QPainleve.LinearAlgebra.BilinearForm.Prod
 
 /-!
 # The boundary orthogonal lattice of a toric presentation
@@ -217,11 +217,7 @@ include hJ hT he in
 on the toric Picard marking of its nodal refinement. -/
 theorem isPerfPair_internal_markedForm : (B₁).IsPerfPair := by
   have hneg : (negDot d).IsPerfPair := by
-    convert LinearMap.IsPerfPair.compl₁₂
-      (dotProductBilin ℤ ℤ : LinearMap.BilinForm ℤ (Fin d → ℤ))
-      (LinearEquiv.neg ℤ) (LinearEquiv.refl ℤ _) using 1
-    ext x y
-    simp
+    exact LinearMap.BilinForm.isPerfPair_neg_dotProductBilin
   let : (B₀).IsPerfPair := LinearMap.BilinForm.isPerfPair_prod_iff.mpr ⟨inferInstance, hneg⟩
   apply LinearMap.IsPerfPair.congr B₀ (E).symm (E).symm B₁
   apply LinearMap.ext₂

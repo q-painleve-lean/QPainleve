@@ -29,7 +29,9 @@ namespace LinearMap.BilinForm
 variable {ι R M : Type*} [Fintype ι] [CommRing R] [LinearOrder R] [IsStrictOrderedRing R]
   [AddCommGroup M] [Module R M] {B : BilinForm R M} {D : ι → M} {a : ι → R}
 
-private theorem pairing_pos_of_zero_coeff_of_neighbor
+/-- A zero coefficient next to a positive one forces positive pairing with the
+total combination when the coefficients and off-diagonal entries are nonnegative. -/
+theorem pairing_pos_of_zero_coeff_of_neighbor
     (hoff : ∀ i j, i ≠ j → 0 ≤ B (D i) (D j))
     (ha : ∀ i, 0 ≤ a i) {i j : ι} (hi : a i = 0) (hj : 0 < a j) (hij : 0 < B (D i) (D j)) :
     0 < B (D i) (∑ j, a j • D j) := by
@@ -43,7 +45,7 @@ private theorem pairing_pos_of_zero_coeff_of_neighbor
     exact mul_pos hj hij
 
 /-- In a connected family with nonnegative off-diagonal pairings, consider
-a combination of positive square and nonnegative degrees. Suppose a positive
+a combination with some positive coefficient and nonnegative degrees. Suppose a positive
 degree forces a positive coefficient and the orthogonal to the total has
 negative square away from the radical. Then every coefficient is positive. -/
 theorem pos_coeff_of_connected_of_nonneg_pairings
@@ -52,17 +54,10 @@ theorem pos_coeff_of_connected_of_nonneg_pairings
       ∃ i ∈ S, ∃ j ∉ S, 0 < B (D i) (D j))
     (hdeg : ∀ i, 0 ≤ B (D i) (∑ j, a j • D j))
     (hpos : ∀ i, 0 < B (D i) (∑ j, a j • D j) → 0 < a i)
-    (hsq : 0 < B (∑ j, a j • D j) (∑ j, a j • D j))
+    (hex : ∃ k, 0 < a k)
     (hindex : ∀ x, B x (∑ j, a j • D j) = 0 → 0 ≤ B x x → ∀ i, B (D i) x = 0)
     (i : ι) : 0 < a i := by
   let δ := ∑ j, a j • D j
-  have hex : ∃ k, 0 < a k := by
-    by_contra! h
-    apply hsq.not_ge
-    rw [BilinForm.sum_left]
-    exact Finset.sum_nonpos fun k _ ↦ by
-      rw [BilinForm.smul_left]
-      exact mul_nonpos_of_nonpos_of_nonneg (h k) (hdeg k)
   obtain ⟨k, hk⟩ := hex
   let u := fun j ↦ max (-a j) 0
   let E := ∑ j, u j • D j

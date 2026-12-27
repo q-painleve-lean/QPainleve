@@ -9,9 +9,9 @@ public import QPainleve.Geometry.Toric.Fan.Picard.ChargeKernel
 public import QPainleve.Geometry.Toric.Fan.Boundary.SelfIntersection
 import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Orthogonal
 import QPainleve.LinearAlgebra.BilinearForm.PositiveCoefficients
+import QPainleve.LinearAlgebra.BilinearForm.Prod
 import QPainleve.Geometry.Toric.Fan.Rationality
 import TauCeti.Data.ZMod.Induction
-import TauCeti.LinearAlgebra.Matrix.Dual.Basic
 
 /-!
 # Positive boundary coefficients of a radical class
@@ -66,7 +66,14 @@ theorem pos_ray_coeff_of_positive_square (hrank : Module.finrank ℤ N = 2)
     simp [D]
   have hsq' := hsq
   rw [he] at hdeg hpos hsq
-  apply BilinForm.pos_coeff_of_connected_of_nonneg_pairings (D := D) _ _ hdeg hpos hsq
+  have hex : ∃ ρ, 0 < a ρ := by
+    by_contra! h
+    apply hsq.not_ge
+    rw [BilinForm.sum_left]
+    exact Finset.sum_nonpos fun ρ _ ↦ by
+      rw [BilinForm.smul_left]
+      exact mul_nonpos_of_nonpos_of_nonneg (h ρ) (hdeg ρ)
+  apply BilinForm.pos_coeff_of_connected_of_nonneg_pairings (D := D) _ _ hdeg hpos hex
   · intro x hx hxx ρ
     rw [← he] at hx
     have hx0 : x = 0 := by
@@ -105,11 +112,7 @@ theorem exists_pos_boundary_multiple_of_mem_radical [Nonempty ι]
   let : Module.Finite ℤ (Additive (LineBundleClass X)) := (X).finite_picard_of_isRationalOver K
   let : (A).IsPerfPair := Chow.isPerfPair_intersectionBilinForm_of_isRationalOver K X
   let : (-(dotProductBilin ℤ ℤ : BilinForm ℤ (ι → ℤ))).IsPerfPair := by
-    convert LinearMap.IsPerfPair.compl₁₂
-      (dotProductBilin ℤ ℤ : BilinForm ℤ (ι → ℤ))
-      (LinearEquiv.neg ℤ) (LinearEquiv.refl ℤ _) using 1
-    ext x y
-    simp
+    exact LinearMap.BilinForm.isPerfPair_neg_dotProductBilin
   have hm : y.val ∈ (B).flip.orthogonal ((B).orthogonal M) :=
     BilinForm.mem_orthogonal_iff.mpr fun z hz ↦ hrad ⟨z, hz⟩
   obtain ⟨m, c, hm, hc⟩ :=
@@ -127,9 +130,8 @@ theorem exists_pos_boundary_multiple_of_mem_radical [Nonempty ι]
   apply pos_ray_coeff_of_positive_square K hΦ u hu hrank c
   · intro ρ
     rw [hd]
-    refine Finset.sum_nonneg fun j _ ↦ mul_nonneg ?_ (hp j).le
-    simp [Pi.single_apply]
-    split <;> simp
+    exact Finset.sum_nonneg fun j _ ↦ mul_nonneg
+      ((Pi.single_nonneg.mpr zero_le_one : (0 : Φ.Ray → ℤ) ≤ Pi.single ρ 1) (s j)) (hp j).le
   · intro ρ hρ
     by_contra! h
     have hne (j) : s j ≠ ρ := fun he ↦ (hp j).not_ge (he.symm ▸ h)
@@ -169,10 +171,8 @@ theorem exists_pos_boundary_weights_of_mem_radical [Nonempty ι]
     Φ.intersectionBilinForm_rayChartDivisorToPicard_single K hΦ b hc c hprev (hu k)] at ht
   have he' : (∑ j ∈ Finset.univ.filter (fun j ↦ s j = u k), -c (s j)) =
       -(↑(Finset.univ.filter fun j ↦ s j = u k).card * c (u k)) := by
-    rw [Finset.sum_neg_distrib, ← nsmul_eq_mul, ← Finset.sum_const]
-    congr 1
-    refine Finset.sum_congr rfl fun j hj ↦ ?_
-    rw [(Finset.mem_filter.mp hj).2]
+    rw [Finset.sum_neg_distrib, ← nsmul_eq_mul, neg_inj]
+    exact Finset.sum_eq_card_nsmul fun j hj ↦ congrArg c (Finset.mem_filter.mp hj).2
   rw [he'] at ht
   rw [sub_mul]
   linear_combination ht
