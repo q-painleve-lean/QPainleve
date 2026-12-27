@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Module.Filtration.Orbit.Basic
-public import Mathlib.Algebra.Polynomial.AlgebraMap
+public import Mathlib.Algebra.Polynomial.Module.AEval
 
 /-! # Cancellation of split denominators on a shifted filtration -/
 
@@ -43,14 +43,9 @@ theorem injective_aeval_prod_X_sub_C_of_shift
     (hex : ⨆ s, P s = ⊤) (hs : ⨅ s, P s = ⊥) (hb : b ≠ 0)
     (s : Finset ι) (u : ι → Rˣ) :
     Function.Injective (aeval D (∏ i ∈ s, (X - C (u i : R)))) := by
-  let : Module R[X] M := Module.compHom M (aeval D).toRingHom
-  let : IsScalarTower R R[X] M := IsScalarTower.of_algebraMap_smul fun r x ↦ by
-    change aeval D (algebraMap R R[X] r) x = r • x
-    rw [AlgHom.commutes]
-    rfl
-  have he (x : M) : (X : R[X]) • x = D x := by
-    change aeval D X x = _
-    rw [aeval_X]
+  let : Module R[X] M := inferInstanceAs (Module R[X] (Module.AEval' D))
+  let : IsScalarTower R R[X] M := inferInstanceAs (IsScalarTower R R[X] (Module.AEval' D))
+  have he (x : M) : (X : R[X]) • x = D x := by simpa using! Module.AEval'.X_smul_of D x
   have h := Submonoid.closure_X_sub_C_le_nonZeroSMulDivisors_of_shift
     (by simpa only [he] using hpos) (by simpa only [he] using hneg) ha hex hs hb
   exact isSMulRegular_iff_mem_nonZeroSMulDivisors.mpr

@@ -25,7 +25,9 @@ open Polynomial Submodule
 
 namespace QPainleve.ToricQConnection
 
-variable {R M ι : Type*} [Ring R] [AddCommGroup M] [Module R M]
+section
+
+variable {R M ι : Type*} [Semiring R] [AddCommMonoid M] [Module R M]
 
 /-- The order-n jet kernel in a chart, including the vertical conditions. -/
 def jetStep (H : Submodule R M) (P : ι → ℤ → Submodule R M) (b : ι → ℤ) (n : ℕ) :=
@@ -60,20 +62,6 @@ theorem iInf_jetStep_eq_bot (H : Submodule R M) {j : ι} (ha : Antitone (P j))
   exact (Int.self_le_toNat s).trans (le_mul_of_one_le_right (Int.natCast_nonneg _)
     (Int.one_le_abs hb))
 
-/-- For a fixed injective clearing operator, agreement of the induced maps
-on all jets recovers the original action on the chart. -/
-theorem eqOn_of_cleared_jets {j : ι} (ha : Antitone (P j)) (hs : ⨅ s, P j s = ⊥)
-    (hb : b j ≠ 0) {C F G : Module.End R M} (hi : Function.Injective C)
-    (hf : ∀ n, jetStep H P b n ≤ (jetStep H P b n).comap (C * F))
-    (hg : ∀ n, jetStep H P b n ≤ (jetStep H P b n).comap (C * G))
-    (he : ∀ n, Subquotient.map (C * F) (hf 0) (hf n) =
-      Subquotient.map (C * G) (hg 0) (hg n)) :
-    Set.EqOn F G (jetStep H P b 0) := by
-  intro x hx
-  apply hi
-  exact Subquotient.eqOn_of_map_eq (hf 0) (hg 0) hf hg
-    (by rw [iInf_jetStep_eq_bot H ha hs hb]; exact disjoint_bot_right) he hx
-
 /-- A common power works for any finite set of nonvertical labels.
 The degree bound can be taken to be the number of linear factors. -/
 theorem exists_jet_clearing_bound [Finite ι] (a b : ι → ℤ) (hb : ∀ i, b i ≠ 0) (d : ℕ) :
@@ -84,10 +72,7 @@ theorem exists_jet_clearing_bound [Finite ι] (a b : ι → ℤ) (hb : ∀ i, b 
   exact (show |a i| ≤ (k : ℤ) by simpa using Int.ofNat_le.mpr (hk i)).trans
     (le_mul_of_one_le_right (Int.natCast_nonneg _) (Int.one_le_abs (hb i)))
 
-section
-
-variable {R M ι : Type*} [Ring R] [AddCommGroup M] [Module R M]
-  {H : Submodule R M} {P : ι → ℤ → Submodule R M} {b : ι → ℤ} {Z : Module.End R M}
+variable {Z : Module.End R M}
 
 /-- A common power moves a section into the specified jet kernel, even when
 the shifts of the different endpoint filtrations have different sizes. -/
@@ -102,6 +87,27 @@ theorem exists_pow_mem_jetStep [Finite ι] (ha : ∀ i, Antitone (P i)) (hex : �
   have h := (neg_le_abs (s i)).trans (hk i)
   rw [sub_mul] at h
   omega
+
+end
+
+section
+
+variable {R M ι : Type*} [Ring R] [AddCommGroup M] [Module R M]
+  {H : Submodule R M} {P : ι → ℤ → Submodule R M} {b : ι → ℤ} {Z : Module.End R M}
+
+/-- For a fixed injective clearing operator, agreement of the induced maps
+on all jets recovers the original action on the chart. -/
+theorem eqOn_of_cleared_jets {j : ι} (ha : Antitone (P j)) (hs : ⨅ s, P j s = ⊥)
+    (hb : b j ≠ 0) {C F G : Module.End R M} (hi : Function.Injective C)
+    (hf : ∀ n, jetStep H P b n ≤ (jetStep H P b n).comap (C * F))
+    (hg : ∀ n, jetStep H P b n ≤ (jetStep H P b n).comap (C * G))
+    (he : ∀ n, Subquotient.map (C * F) (hf 0) (hf n) =
+      Subquotient.map (C * G) (hg 0) (hg n)) :
+    Set.EqOn F G (jetStep H P b 0) := by
+  intro x hx
+  apply hi
+  exact Subquotient.eqOn_of_map_eq (hf 0) (hg 0) hf hg
+    (by rw [iInf_jetStep_eq_bot H ha hs hb]; exact disjoint_bot_right) he hx
 
 /-- Equality on H can be tested after clearing poles and passing to all jets
 of a single chart. Only one endpoint needs to be separated. The target shift
@@ -130,9 +136,11 @@ theorem eqOn_iff_cleared_jets {j : ι} (ha : Antitone (P j))
 
 end
 
+variable {ι : Type*}
+
 section
 
-variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
+variable {R M : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
   {H : Submodule R M} {P : ι → ℤ → Submodule R M}
   {D Z F : Module.End R M} {a : ι → ℤ} {p : R[X]} {N : ℕ}
 
@@ -174,7 +182,13 @@ theorem clear_jetStep {X : Module.End R M} (ha : ∀ i, Antitone (P i))
   have := neg_le_abs (a i)
   omega
 
-variable {κ : Type*}
+end
+
+section
+
+variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
+  {H : Submodule R M} {P : ι → ℤ → Submodule R M}
+  {D Z : Module.End R M} {a : ι → ℤ} {N : ℕ} {κ : Type*}
 
 /-- The number of linear factors bounds the extra loss at either endpoint,
 including repeated roots and the empty product. -/
