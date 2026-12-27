@@ -7,7 +7,8 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Twist.Basic
 public import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Colimits
-public import QPainleve.CategoryTheory.GradedObject.TotalComparison
+public import QPainleve.CategoryTheory.GradedObject.Total.Comparison
+public import QPainleve.CategoryTheory.GradedObject.Total.Twist
 
 /-!
 # Twisted direct sums of families of modules
@@ -50,12 +51,8 @@ theorem twistedTotal_X : (twistedTotal F a).X = F.totalMon.X :=
 /-- The identification of the coproducts preserves every inclusion. -/
 @[reassoc (attr := simp)] theorem ιTwistedTotal_eqToHom (i : M) :
     ιTwistedTotal F a i ≫ eqToHom (twistedTotal_X F a) = F.ιTotalMon i := by
-  have H (U V : GradedObject M Y.Modules) (e : U = V) :
-      GradedObject.ιTotal U i ≫ eqToHom (congrArg (GradedObject.total M _).obj e) =
-        eqToHom (congrFun e i) ≫ GradedObject.ιTotal V i := by
-    subst V
-    simp
-  exact (H (twist F a).gradedMon.X F.gradedMon.X rfl).trans (Category.id_comp _)
+  exact (eqToHom_naturality (fun U : GradedObject M Y.Modules ↦ GradedObject.ιTotal U i)
+    (j := (twist F a).gradedMon.X) (j' := F.gradedMon.X) rfl).trans (Category.id_comp _)
 
 /-- Normalization leaves the unit in degree zero unchanged. -/
 theorem twistedTotal_one :
@@ -128,8 +125,7 @@ def twistedTotalMap : twistedTotal F a ⟶ twistedTotal G a :=
 
 instance [IsIso τ] : IsIso (twistedTotalMap a τ) := by
   let t := τ.twist (globalSectionsAction (𝟙_ Y.Modules)).toMonoidHom a
-  let : NatTrans.IsMonoidal (asIso t).hom := inferInstanceAs (NatTrans.IsMonoidal t)
-  exact inferInstanceAs (IsIso (Functor.totalMonMapIso (asIso t)).hom)
+  exact inferInstanceAs (IsIso (Functor.totalMonMap t))
 
 /-- The comparison commutes with transport of families. -/
 @[reassoc] theorem pullbackTwistedTotalIso_naturality :
@@ -159,12 +155,6 @@ variable {N : Type} [AddCommMonoid N] [DecidableEq N]
     (H : Discrete (Multiplicative N) ⥤ Y.Modules) [H.LaxBraided]
     (α : Multiplicative N → Multiplicative N → Γ(Y, ⊤)ˣ) [IsFactorSet α]
 
-@[reassoc] private theorem map_ιTwistedTotal {i j : N}
-    (e : Discrete.mk (ofAdd i) ⟶ Discrete.mk (ofAdd j)) :
-    H.map e ≫ ιTwistedTotal H α j = ιTwistedTotal H α i := by
-  obtain rfl : i = j := ofAdd.injective (Discrete.eq_of_hom e)
-  rw [Subsingleton.elim e (𝟙 _), H.map_id, Category.id_comp]
-
 /-- If the original product respects the braiding, the ratio of the two
 twisting factors gives the commutation scalar on the corresponding summands. -/
 theorem ιTwistedTotal_mul_comm (i j : N) (c : Γ(Y, ⊤)ˣ)
@@ -172,16 +162,9 @@ theorem ιTwistedTotal_mul_comm (i j : N) (c : Γ(Y, ⊤)ˣ)
     (ιTwistedTotal H α i ⊗ₘ ιTwistedTotal H α j) ≫ MonObj.mul (X := (twistedTotal H α).X) =
       (β_ _ _).hom ≫ (ιTwistedTotal H α j ⊗ₘ ιTwistedTotal H α i) ≫
         MonObj.mul (X := (twistedTotal H α).X) ≫ (twistedTotal H α).X.globalSectionsSmul c := by
-  let m := Discrete.mk (ofAdd i)
-  let n := Discrete.mk (ofAdd j)
-  rw [← Category.assoc (ιTwistedTotal H α j ⊗ₘ ιTwistedTotal H α i),
-    ιTwistedTotal_tensorHom_ιTwistedTotal_mul, ιTwistedTotal_tensorHom_ιTwistedTotal_mul]
-  erw [globalSectionsSmul_naturality (ιTwistedTotal H α (i + j)),
-    globalSectionsSmul_naturality (ιTwistedTotal H α (j + i)), hc, Units.val_mul,
-    globalSectionsSmul_mul]
-  simp only [Category.assoc]
-  erw [← Functor.LaxBraided.braided_assoc (F := H) m n,
-    map_ιTwistedTotal_assoc H α (i := i + j) (j := j + i)]
+  have h := H.ιTotalMon_twist_mul_comm (globalSectionsAction (𝟙_ Y.Modules)).toMonoidHom α i j c hc
+  erw [scalarRightHom_globalSectionsAction] at h
+  exact h
 
 end Commutation
 

@@ -34,6 +34,7 @@ and `n` by the scalar `a m n`. -/
 /-- The twist preserves each homogeneous object. -/
 @[simp] theorem twist_obj (m : Discrete M) : (F.twist ρ a).obj m = F.obj m := rfl
 
+section Multiplication
 variable [Monoid M] [BraidedCategory C] [IsFactorSet a]
 
 -- For strong functors, prefer the projection of the monoidal structure below.
@@ -106,6 +107,53 @@ instance [F.Monoidal] : (twist F ρ a).Monoidal := by
     ← End.mul_asHom, ← map_mul, ← map_mul, Units.inv_mul, map_one, map_one, End.one_asHom,
     Category.id_comp, Monoidal.μ_δ]
   rfl
+
+end Multiplication
+
+section Rescale
+
+variable (b : M → M → Rˣ) (c : M → Rˣ)
+
+/-- Rescale each weight by the action of the prescribed unit. -/
+def twistRescale : F.twist ρ a ≅ F.twist ρ b :=
+  Discrete.natIso fun i ↦
+    { hom := (scalarRightHom (F.obj i) (ρ ↑(c i.as))).asHom
+      inv := (scalarRightHom (F.obj i) (ρ ↑(c i.as)⁻¹)).asHom
+      hom_inv_id := by
+        erw [← End.mul_asHom, ← map_mul, ← map_mul, Units.inv_mul, map_one, map_one,
+          End.one_asHom]
+      inv_hom_id := by
+        erw [← End.mul_asHom, ← map_mul, ← map_mul, Units.mul_inv, map_one, map_one,
+          End.one_asHom] }
+
+@[simp] theorem twistRescale_hom_app (i : Discrete M) :
+    (F.twistRescale ρ a b c).hom.app i =
+      (scalarRightHom (F.obj i) (ρ ↑(c i.as))).asHom := by rfl
+
+@[simp] theorem twistRescale_inv_app (i : Discrete M) :
+    (F.twistRescale ρ a b c).inv.app i =
+      (scalarRightHom (F.obj i) (ρ ↑(c i.as)⁻¹)).asHom := by rfl
+
+variable [Monoid M] [BraidedCategory C] [IsFactorSet a]
+
+/-- A coboundary between the two factor sets makes the rescaling monoidal. -/
+theorem twistRescale_isMonoidal [F.LaxMonoidal] [IsFactorSet b]
+    (hc : ∀ i j, a i j * c (i * j) = b i j * (c i * c j)) :
+    NatTrans.IsMonoidal (F.twistRescale ρ a b c).hom where
+  unit := by
+    erw [twistRescale_hom_app, twist_ε, twist_ε, show (𝟙_ (Discrete M)).as = 1 from rfl,
+      TwistedMonoidAlgebra.eq_one_of_coboundary b a c hc, Units.val_one, map_one, map_one,
+      End.one_asHom, Category.comp_id]
+  tensor i j := by
+    erw [twistRescale_hom_app, twistRescale_hom_app, twistRescale_hom_app, twist_μ, twist_μ,
+      tensorHom_def, End.scalarRightHom_whiskerRight, End.whiskerLeft_scalarRightHom,
+      ← End.mul_asHom, ← map_mul, ← map_mul, mul_comm (c j.as : R), Category.assoc,
+      End.scalarRightHom_naturality_assoc, ← End.mul_asHom, ← End.mul_asHom,
+      ← map_mul, ← map_mul, ← map_mul, ← map_mul, mul_comm (c (i ⊗ j).as : R)]
+    exact congrArg (fun u : Rˣ ↦ μ F i j ≫
+      (scalarRightHom (F.obj (i ⊗ j)) (ρ ↑u)).asHom) (hc i.as j.as)
+
+end Rescale
 
 end Functor
 

@@ -77,7 +77,7 @@ lemma gradedMon_mul (i j : M) : F.gradedMon.mul i j = μ F (deg i) (deg j) :=
 variable {F} {G : Discrete (Multiplicative M) ⥤ C} [G.LaxMonoidal]
 
 /-- A monoidal transformation acts on the graded monoid by its components. -/
-@[expose] def gradedMonMap (τ : F ⟶ G) [NatTrans.IsMonoidal τ] : F.gradedMon ⟶ G.gradedMon := by
+def gradedMonMap (τ : F ⟶ G) [NatTrans.IsMonoidal τ] : F.gradedMon ⟶ G.gradedMon := by
   let f : F.gradedMon.X ⟶ G.gradedMon.X := fun i ↦ τ.app (deg i)
   haveI : IsMonHom f := isMonHom_of_homogeneous f
     (by
@@ -93,7 +93,7 @@ variable {F} {G : Discrete (Multiplicative M) ⥤ C} [G.LaxMonoidal]
 /-- The graded monoid morphism is the given transformation in each weight. -/
 @[simp]
 lemma gradedMonMap_hom_apply (τ : F ⟶ G) [NatTrans.IsMonoidal τ] (i : M) :
-    (gradedMonMap τ).hom i = τ.app (deg i) := rfl
+    (gradedMonMap τ).hom i = τ.app (deg i) := (rfl)
 
 end Graded
 
@@ -156,7 +156,7 @@ def totalMonMap (τ : F ⟶ G) [NatTrans.IsMonoidal τ] : F.totalMon ⟶ G.total
 @[reassoc (attr := simp)]
 lemma ιTotalMon_totalMonMap_hom (τ : F ⟶ G) [NatTrans.IsMonoidal τ] (i : M) :
     F.ιTotalMon i ≫ (totalMonMap τ).hom = τ.app (deg i) ≫ G.ιTotalMon i :=
-  ιTotal_total_map (gradedMonMap τ).hom i
+  (ιTotal_total_map (gradedMonMap τ).hom i).trans (by rw [gradedMonMap_hom_apply]; rfl)
 
 @[simp] lemma totalMonMap_id : totalMonMap (𝟙 F) = 𝟙 F.totalMon := by
   ext1
@@ -173,12 +173,24 @@ lemma ιTotalMon_totalMonMap_hom (τ : F ⟶ G) [NatTrans.IsMonoidal τ] (i : M)
   simp
 
 /-- A monoidal isomorphism of the homogeneous pieces identifies the total algebras. -/
-@[expose, simps] def totalMonMapIso (e : F ≅ G) [NatTrans.IsMonoidal e.hom] :
+def totalMonMapIso (e : F ≅ G) [NatTrans.IsMonoidal e.hom] :
     F.totalMon ≅ G.totalMon where
   hom := totalMonMap e.hom
   inv := totalMonMap e.inv
   hom_inv_id := by ext1; apply F.totalMon_hom_ext; intro i; simp
   inv_hom_id := by ext1; apply G.totalMon_hom_ext; intro i; simp
+
+@[simp] lemma totalMonMapIso_hom (e : F ≅ G) [NatTrans.IsMonoidal e.hom] :
+    (totalMonMapIso e).hom = totalMonMap e.hom := (rfl)
+
+@[simp] lemma totalMonMapIso_inv (e : F ≅ G) [NatTrans.IsMonoidal e.hom] :
+    (totalMonMapIso e).inv = totalMonMap e.inv := (rfl)
+
+instance (τ : F ⟶ G) [NatTrans.IsMonoidal τ] [IsIso τ] : IsIso (totalMonMap τ) := by
+  let : NatTrans.IsMonoidal (asIso τ).hom := inferInstanceAs (NatTrans.IsMonoidal τ)
+  rw [show totalMonMap τ = (totalMonMapIso (asIso τ)).hom from
+    (totalMonMapIso_hom (asIso τ)).symm]
+  infer_instance
 
 end Total
 
