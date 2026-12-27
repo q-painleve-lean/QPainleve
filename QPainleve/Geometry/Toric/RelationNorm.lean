@@ -46,6 +46,10 @@ variable [Fintype ι] (v : ι → N)
 def relationNorm : QuadraticForm ℤ (Fintype.linearCombination ℤ v).ker :=
   orderedRelationNorm b v (chargeAngle b ∘ v)
 
+/-- The intrinsic relation form is the restriction in positive angular order. -/
+theorem relationNorm_def :
+    relationNorm b v = orderedRelationNorm b v (chargeAngle b ∘ v) := (rfl)
+
 /-- Evaluate the relation norm using the angular positions of the charges. -/
 @[simp] theorem relationNorm_apply (x : (Fintype.linearCombination ℤ v).ker) :
     relationNorm b v x = chargeNorm b v (chargeAngle b ∘ v) x.val :=

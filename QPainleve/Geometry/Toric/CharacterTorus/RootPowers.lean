@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.RelationNorm
-public import TauCeti.Geometry.Toric.Algebraic.Surface.Period.Map
+public import QPainleve.Geometry.Toric.CharacterTorus.PeriodMap
 
 /-!
 # Root periods of pairs of toric centers
@@ -17,32 +17,6 @@ into a ratio and addition on opposite rays into an inverse product.
 
 public section
 
-namespace TauCeti.SplitTorus
-
-open TauCeti Multiplicative
-
-variable {ι N : Type*} [Fintype ι] [AddCommGroup N] (v : ι → N)
-
-local notation "V" => Fintype.linearCombination ℤ v
-
-variable {R : Type*} [CommRing R] (t : ι → Rˣ) [DecidableEq ι]
-
-/-- The signed period for a difference on coincident rays. -/
-theorem periodMap_sub_single {i j : ι}
-    (h : Pi.single i 1 - Pi.single j 1 ∈ (V).ker) :
-    periodMap v t (ofAdd ⟨Pi.single i 1 - Pi.single j 1, h⟩) = t j / t i := by
-  rw [periodMap_apply, toAdd_ofAdd, torusCharacter_sub, torusCharacter_single,
-    torusCharacter_single, zpow_one, zpow_one, neg_div_neg_eq, inv_div_inv]
-
-/-- The signed period for a sum on opposite rays. -/
-theorem periodMap_add_single {i j : ι}
-    (h : Pi.single i 1 + Pi.single j 1 ∈ (V).ker) :
-    periodMap v t (ofAdd ⟨Pi.single i 1 + Pi.single j 1, h⟩) = (t i * t j)⁻¹ := by
-  rw [periodMap_apply, toAdd_ofAdd, torusCharacter_add, torusCharacter_single,
-    torusCharacter_single, zpow_one, zpow_one, neg_mul_neg, mul_inv]
-
-end TauCeti.SplitTorus
-
 namespace QPainleve.Toric
 
 open TauCeti.SplitTorus Multiplicative
@@ -52,19 +26,33 @@ variable {N ι : Type*} [AddCommGroup N] [Fintype ι]
 
 local notation "A" => Fintype.linearCombination ℤ v
 
-variable {K : Type*} [Field K] (t : ι → Kˣ) (q : Kˣ)
+variable {R : Type*} [CommRing R] (t : ι → Rˣ) (q : Rˣ)
 
-/-- The root condition at a field-valued point, in positive cyclic order. -/
+/-- The geometric root condition in positive cyclic order. Requiring a unit
+difference tests avoidance on every field fiber. -/
 def AvoidsRootPowers : Prop :=
   ∀ x : (A).ker, relationNorm b v x = 2 →
-    ∀ n : ℤ, periodMap v t (ofAdd x) ≠ q ^ n
+    ∀ n : ℤ, IsUnit (((periodMap v t (ofAdd x) : Rˣ) : R) - ↑(q ^ n : Rˣ))
 
 /-- Test avoidance on each norm-two relation and each integer power. -/
 theorem avoidsRootPowers_iff :
     AvoidsRootPowers b v t q ↔ ∀ x : (A).ker, relationNorm b v x = 2 →
-      ∀ n : ℤ, periodMap v t (ofAdd x) ≠ q ^ n := Iff.rfl
+      ∀ n : ℤ, IsUnit (((periodMap v t (ofAdd x) : Rˣ) : R) - ↑(q ^ n : Rˣ)) := Iff.rfl
 
-variable {b v t q}
+/-- Over a field the geometric condition is ordinary inequality of signed periods. -/
+theorem avoidsRootPowers_iff_of_field {K : Type*} [Field K] (t : ι → Kˣ) (q : Kˣ) :
+    AvoidsRootPowers b v t q ↔ ∀ x : (A).ker, relationNorm b v x = 2 →
+      ∀ n : ℤ, periodMap v t (ofAdd x) ≠ q ^ n := by
+  simp only [avoidsRootPowers_iff, isUnit_iff_ne_zero, sub_ne_zero, ne_eq, Units.val_inj]
+
+variable {b v t q} [Nontrivial R]
+
+/-- At every nontrivial point a unit difference excludes equality of periods. -/
+theorem AvoidsRootPowers.ne_zpow (h : AvoidsRootPowers b v t q) (x : (A).ker)
+    (hx : relationNorm b v x = 2) (n : ℤ) :
+    periodMap v t (ofAdd x) ≠ q ^ n := by
+  intro he
+  exact (h x hx n).ne_zero (sub_eq_zero.mpr (congrArg Units.val he))
 
 /-- On one ray the centers are in distinct `q`-orbits. -/
 theorem AvoidsRootPowers.div_ne_zpow (h : AvoidsRootPowers b v t q)
@@ -73,7 +61,7 @@ theorem AvoidsRootPowers.div_ne_zpow (h : AvoidsRootPowers b v t q)
   classical
   obtain ⟨hk, hx⟩ := sub_single_root_of_eq b v (chargeAngle b ∘ v) hij hv
   rw [← periodMap_sub_single v t hk]
-  exact h ⟨_, hk⟩ (by rw [relationNorm_apply]; exact hx) n
+  exact h.ne_zpow ⟨_, hk⟩ (by rw [relationNorm_apply]; exact hx) n
 
 /-- On opposite rays one center avoids the `q`-orbit of the inverse of the other. -/
 theorem AvoidsRootPowers.mul_ne_zpow (h : AvoidsRootPowers b v t q)
@@ -82,7 +70,7 @@ theorem AvoidsRootPowers.mul_ne_zpow (h : AvoidsRootPowers b v t q)
   classical
   obtain ⟨hk, hx⟩ := add_single_root_of_neg b v (chargeAngle b ∘ v) hij hv
   intro he
-  apply h ⟨_, hk⟩ (by rw [relationNorm_apply]; exact hx) (-n)
+  apply h.ne_zpow ⟨_, hk⟩ (by rw [relationNorm_apply]; exact hx) (-n)
   rw [periodMap_add_single v t hk, he, zpow_neg]
 
 end QPainleve.Toric

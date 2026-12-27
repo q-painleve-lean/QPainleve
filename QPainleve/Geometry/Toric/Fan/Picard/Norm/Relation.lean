@@ -8,7 +8,6 @@ module
 public import QPainleve.Geometry.Toric.Fan.RelationNorm
 public import QPainleve.Geometry.Toric.Fan.Picard.Norm.Formula
 
-import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
 
 /-!
 # The relation form in marked Picard coordinates
@@ -30,13 +29,6 @@ universe u
 
 variable {N : Type u} {V ι : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {Φ : Fan i} [Fintype ι]
-
-/-- Express the fan charge map as the linear combination of the chosen generators. -/
-theorem rayChargeMap_eq_linearCombination (s : ι → Φ.Ray) :
-    rayChargeMap s = Fintype.linearCombination ℤ (Ray.primitiveGenerator (Phi := Φ) ∘ s) := by
-  classical
-  ext j
-  simp
 
 variable (K : Type u) [Field K]
   [Nonempty Φ.cones] [(Φ.finiteFanScheme K).IsProjectiveOver K]

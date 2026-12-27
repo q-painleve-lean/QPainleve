@@ -9,12 +9,13 @@ public import QPainleve.LinearAlgebra.Determinant.Dual
 public import QPainleve.LinearAlgebra.QuadraticForm.Radical
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import QPainleve.Algebra.Cluster.ChargeKernel.Index
+import TauCeti.LinearAlgebra.QuadraticForm.Diagonal.Basic
 
 /-!
 # The quadratic form of ordered toric charges
 
 The ordered form is algebraic and allows arbitrary positions. For a fan the
-positions must be read in positive cyclic order, as in `Fan.relationNorm`.
+positions must be read in positive cyclic order, as in `relationNorm`.
 The determinant term counts each ordered pair once. Moving the cut past a
 block changes this term by pairings with the total charge, hence has no effect
 on relations. Neither the construction nor the cut calculation needs a fan.
@@ -34,20 +35,30 @@ local notation "V" => Fintype.linearCombination ℤ v
 
 /-- The sum of squares minus the positive-order determinant contribution. -/
 def chargeNorm : QuadraticForm ℤ (ι → ℤ) :=
-  ∑ i, linMulLin (LinearMap.proj i) (LinearMap.proj i) -
+  weightedSumSquares ℤ (fun _ : ι ↦ (1 : ℤ)) -
     ∑ i, ∑ j with p i < p j,
-      D (v i) (v j) • linMulLin (LinearMap.proj i) (LinearMap.proj j)
+      D (v i) (v j) • proj i j
+
+/-- Express the ordered form as the diagonal form minus the mixed terms. -/
+theorem chargeNorm_def :
+    chargeNorm b v p =
+      weightedSumSquares ℤ (fun _ : ι ↦ (1 : ℤ)) -
+        ∑ i, ∑ j with p i < p j, D (v i) (v j) • proj i j := (rfl)
 
 /-- Evaluation with each pair counted once in increasing order of position. -/
 @[simp] theorem chargeNorm_apply (x : ι → ℤ) :
     chargeNorm b v p x = (∑ i, x i ^ 2) -
       ∑ i, ∑ j with p i < p j, D (v i) (v j) * x i * x j := by
-  simp only [chargeNorm, sub_apply, sum_apply, smul_apply, linMulLin_apply,
-    LinearMap.proj_apply, _root_.sq, smul_eq_mul, mul_assoc]
+  simp only [chargeNorm, sub_apply, sum_apply, smul_apply, proj_apply,
+    weightedSumSquares_apply, one_mul, _root_.sq, smul_eq_mul, mul_assoc]
 
 /-- Restrict the ordered form to the charge kernel, with the supplied order. -/
 def orderedRelationNorm : QuadraticForm ℤ (LinearMap.ker V) :=
   (chargeNorm b v p).comp (LinearMap.ker V).subtype
+
+/-- Restrict the full coefficient form along the kernel inclusion. -/
+theorem orderedRelationNorm_def :
+    orderedRelationNorm b v p = (chargeNorm b v p).comp (V).ker.subtype := (rfl)
 
 /-- The ordered restriction evaluates on the underlying coefficient vector. -/
 @[simp] theorem orderedRelationNorm_apply (x : LinearMap.ker V) :
@@ -97,19 +108,6 @@ theorem index_ne_zero_of_chargeNorm_eq_zero {x : ι → ℤ} (hx : x ≠ 0)
   rw [chargeNorm_of_index_eq_zero b v p hi, Finset.sum_sq_eq_zero_iff] at h
   exact hx (funext fun i ↦ h i (Finset.mem_univ _))
 
-/-- The order on pairs with nonzero determinant is the only order data used by the form. -/
-theorem chargeNorm_congr {β : Type*} [LinearOrder β] (q : ι → β)
-    (h : ∀ i j, D (v i) (v j) ≠ 0 → (p i < p j ↔ q i < q j)) :
-    chargeNorm b v p = chargeNorm b v q := by
-  ext x
-  rw [chargeNorm_apply, chargeNorm_apply]
-  simp only [Finset.sum_filter]
-  congr 1
-  refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
-  by_cases hd : D (v i) (v j) = 0
-  · simp [hd]
-  · simp only [h i j hd]
-
 /-- Difference of two cuts as a pairing of partial charge with total charge.
 The integer `c` records which labels cross the cut. -/
 theorem chargeNorm_sub_of_cut {β : Type*} [LinearOrder β] (q : ι → β) (c : ι → ℤ)
@@ -138,6 +136,16 @@ theorem chargeNorm_sub_of_cut {β : Type*} [LinearOrder β] (q : ι → β) (c :
       (if q i < q j then 1 else 0)) + c j from eq_add_of_sub_eq hh.symm]
     split_ifs <;> ring
 
+/-- The order on pairs with nonzero determinant is the only order data used by the form. -/
+theorem chargeNorm_congr {β : Type*} [LinearOrder β] (q : ι → β)
+    (h : ∀ i j, D (v i) (v j) ≠ 0 → (p i < p j ↔ q i < q j)) :
+    chargeNorm b v p = chargeNorm b v q := by
+  ext x
+  symm
+  apply sub_eq_zero.mp
+  rw [chargeNorm_sub_of_cut b v p q 0 (by intro i j hd; simp [h i j hd])]
+  simp
+
 /-- Starting the order at `a` preserves the norm of every relation. Positions
 before `a` come last, in their original order. -/
 theorem orderedRelationNorm_rotate {β : Type*} [LinearOrder β] (q : ι → β) (a : α)
@@ -160,15 +168,11 @@ variable [DecidableEq ι]
 theorem chargeNorm_pair_of_det_eq_zero {i j : ι} (hij : i ≠ j) (h : D (v i) (v j) = 0)
     (a d : ℤ) :
     chargeNorm b v p (Pi.single i a + Pi.single j d) = a ^ 2 + d ^ 2 := by
-  have hs (k : ι) :
-      ((Pi.single i a + Pi.single j d : ι → ℤ) k) ^ 2 =
-        (if k = i then a ^ 2 else 0) + (if k = j then d ^ 2 else 0) := by
-    by_cases hki : k = i
-    · simp [hki, hij]
-    · simp [Pi.single_apply, hki, ite_pow]
   rw [chargeNorm_of_det_eq_zero_on_support]
-  · simp only [hs, Finset.sum_add_distrib]
-    simp
+  · have ho := isOrtho_weightedSumSquares_single (fun _ : ι ↦ (1 : ℤ)) hij a d
+    rw [isOrtho_def, weightedSumSquares_apply_single, weightedSumSquares_apply_single,
+      weightedSumSquares_apply] at ho
+    simpa only [one_smul, _root_.sq] using ho
   · have hs' (k : ι) (hk : (Pi.single i a + Pi.single j d : ι → ℤ) k ≠ 0) : k = i ∨ k = j := by
       by_contra! hne
       simp [hne] at hk

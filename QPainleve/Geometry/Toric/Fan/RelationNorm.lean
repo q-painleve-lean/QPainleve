@@ -9,7 +9,7 @@ public import QPainleve.Geometry.Toric.RelationNorm
 public import QPainleve.Geometry.Toric.Fan.Adjacency
 
 import TauCeti.Data.ZMod.Basic
-import TauCeti.Data.ZMod.Periodic
+import TauCeti.LinearAlgebra.Determinant.Cons
 
 /-!
 # Comparing angular order with a fan marking
@@ -68,23 +68,14 @@ private theorem chargeAngle_lt_succ_of_ne_min {k : ZMod n} (hk : ∀ j, a(k) ≤
       intro he
       simp only [he, b.detDualEquiv_self] at hd
       contradiction
-    obtain ⟨c, hc₀, hc₁⟩ := exists_basis_of_ray_ne_of_le hreg hN hne' hp hq
-    have hx : r(k) = c.repr (r(k)) 0 • r(j) + c.repr (r(k)) 1 • r(j + 1) := by
-      simpa only [Fin.sum_univ_two, hc₀, hc₁] using (c.sum_repr (r(k))).symm
-    have hh₀ : 0 ≤ c.repr (r(k)) 0 := by
-      simpa only [map_add, map_zsmul, LinearMap.add_apply, LinearMap.smul_apply, hd,
-        b.detDualEquiv_self, smul_zero, Int.smul_one_eq_cast, Int.cast_id, add_zero]
-        using (hx ▸ h₁ : 0 ≤ b.detDualEquiv
-          (c.repr (r(k)) 0 • r(j) + c.repr (r(k)) 1 • r(j + 1)) (r(j + 1)))
-    have hh₁ : 0 ≤ c.repr (r(k)) 1 := by
-      rw [hx] at h₀
-      simpa only [map_add, map_zsmul, hd, b.detDualEquiv_self, smul_zero, Int.smul_one_eq_cast,
-        Int.cast_id, zero_add] using h₀
+    have hx := b.det_vecCons_fin_two_smul_eq_sub (r(j)) (r(j + 1)) (r(k))
+    rw [← b.detDualEquiv_apply, ← b.detDualEquiv_apply, ← b.detDualEquiv_apply,
+      hd, one_smul, b.detDualEquiv_swap (r(k)) (r(j)), neg_smul, sub_neg_eq_add] at hx
     have hmem : (u k).toCone ≤ σ := by
       rw [Ray.toCone_le_iff, hx, map_add, map_zsmul, map_zsmul, ← Int.cast_smul_eq_zsmul ℝ,
         ← Int.cast_smul_eq_zsmul ℝ]
-      exact σ.val.add_mem (σ.val.smul_mem (by positivity) (((u j).toCone_le_iff σ).mp hp))
-        (σ.val.smul_mem (by positivity) (((u (j + 1)).toCone_le_iff σ).mp hq))
+      exact σ.val.add_mem (σ.val.smul_mem (by exact_mod_cast h₁) (((u j).toCone_le_iff σ).mp hp))
+        (σ.val.smul_mem (by exact_mod_cast h₀) (((u (j + 1)).toCone_le_iff σ).mp hq))
     have hjk := (ray_eq_or_eq_of_le hreg hN hne' hp hq hmem).resolve_right
       (u.injective.ne hne.symm)
     have he := hk (j + 1)
