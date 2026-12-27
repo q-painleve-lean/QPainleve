@@ -62,7 +62,9 @@ end TauCeti.HasFiltrationJump
 
 namespace LinearEquiv
 
-variable {R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
+section Powers
+
+variable {R M : Type*} [Semiring R] [AddCommMonoid M] [Module R M]
   {F : ℤ → Submodule R M} {b : ℤ} {T : M ≃ₗ[R] M}
   (ht : ∀ n x, T x ∈ F (n + b) ↔ x ∈ F n)
 
@@ -85,6 +87,14 @@ theorem hasFiltrationJump_zpow_iff (n m : ℤ) (x : M) :
     HasFiltrationJump F ((T ^ m) x) (n + m * b) ↔ HasFiltrationJump F x n := by
   rw [hasFiltrationJump_iff, hasFiltrationJump_iff, add_right_comm n, zpow_mem_step_iff ht,
     zpow_mem_step_iff ht]
+
+end Powers
+
+variable {R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
+  {F : ℤ → Submodule R M} {b : ℤ} {T : M ≃ₗ[R] M}
+  (ht : ∀ n x, T x ∈ F (n + b) ↔ x ∈ F n)
+
+include ht
 
 /-- A family with distinct leading degrees modulo the shift yields a
 linearly independent family of Laurent translates. -/
@@ -127,9 +137,18 @@ theorem injective_sum_zpow {s : Finset ℤ} {m : ℤ} (hm : m ∈ s)
   apply (hasFiltrationJump_sum_zpow ht hF hn hm hl hc).ne_zero
   simp only [map_sub, smul_sub, Finset.sum_sub_distrib, he, sub_self]
 
+end LinearEquiv
+
+namespace LinearMap
+
+variable {R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
+  {F : ℤ → Submodule R M} {b : ℤ} {T : M →ₗ[R] M}
+
 /-- At a nonvertical endpoint every difference from an invertible scalar
 is injective, for either sign of the nonzero shift. -/
-theorem injective_sub_smul_of_shift (hb : b ≠ 0) (u : Rˣ) :
+theorem injective_sub_smul_of_shift (ht : ∀ n x, T x ∈ F (n + b) ↔ x ∈ F n)
+    (hF : Antitone F) (hex : ⨆ n, F n = ⊤) (hsep : ⨅ n, F n = ⊥)
+    (hb : b ≠ 0) (u : Rˣ) :
     Function.Injective (fun x ↦ T x - (u : R) • x) := by
   intro x y he
   by_contra hne
@@ -137,12 +156,14 @@ theorem injective_sub_smul_of_shift (hb : b ≠ 0) (u : Rˣ) :
   have heq : T (x - y) = (u : R) • (x - y) := by
     rw [map_sub, smul_sub]
     exact sub_eq_sub_iff_sub_eq_sub.mp he
-  have hh := (hasFiltrationJump_zpow_iff ht n 1 _).mpr hn
-  rw [zpow_one, one_mul, heq] at hh
+  have hh : HasFiltrationJump F (T (x - y)) (n + b) := by
+    rw [hasFiltrationJump_iff, add_right_comm, ht, ht]
+    exact hasFiltrationJump_iff.mp hn
+  rw [heq] at hh
   have := HasFiltrationJump.unique hF hh ((hasFiltrationJump_smul_iff' u).mpr hn)
   omega
 
-end LinearEquiv
+end LinearMap
 
 namespace LinearEquiv
 

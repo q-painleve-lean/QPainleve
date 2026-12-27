@@ -72,10 +72,10 @@ variable {R M N : Type*} [CommRing R] [AddCommGroup M] [Module R M] [Module R[X]
 /-- Inverting linear factors at arbitrary unit positions embeds the original
 module whenever X shifts an exhaustive separated endpoint filtration by a
 nonzero degree. -/
-theorem injective_of_nonzero_shift {F : ℤ → Submodule R M} {b : ℤ} {T : M ≃ₗ[R] M}
+theorem injective_of_nonzero_shift {F : ℤ → Submodule R M} {b : ℤ}
     (hF : Antitone F) (hex : ⨆ n, F n = ⊤) (hsep : ⨅ n, F n = ⊥)
-    (ht : ∀ n x, T x ∈ F (n + b) ↔ x ∈ F n) (hb : b ≠ 0)
-    (hx : ∀ x : M, (X : R[X]) • x = T x) (S : Submonoid R[X])
+    (ht : ∀ n x, (X : R[X]) • x ∈ F (n + b) ↔ x ∈ F n) (hb : b ≠ 0)
+    (S : Submonoid R[X])
     (hs : S ≤ Submonoid.closure (Set.range fun u : Rˣ ↦ X - C (u : R)))
     (f : M →ₗ[R[X]] N)
     [IsLocalizedModule S f] :
@@ -86,8 +86,9 @@ theorem injective_of_nonzero_shift {F : ℤ → Submodule R M} {b : ℤ} {T : M 
   refine isSMulRegular_iff_mem_nonZeroSMulDivisors.mpr (hs.trans (Submonoid.closure_le.mpr ?_) hp)
   rintro _ ⟨u, rfl⟩
   refine IsSMulRegular.mem_nonZeroSMulDivisors fun x y he ↦ ?_
-  apply LinearEquiv.injective_sub_smul_of_shift ht hF hex hsep hb u
-  simpa only [sub_smul, hx, ← Polynomial.algebraMap_eq, IsScalarTower.algebraMap_smul] using he
+  apply LinearMap.injective_sub_smul_of_shift
+    (T := Algebra.lsmul R R M (X : R[X])) ht hF hex hsep hb u
+  simpa only [sub_smul, ← Polynomial.algebraMap_eq, IsScalarTower.algebraMap_smul] using! he
 
 /-- If X acts on each vertical grade by a scalar whose linear factor
 is inverted, the restriction of the localization map to any finite

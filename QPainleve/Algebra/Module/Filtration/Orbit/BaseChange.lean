@@ -55,7 +55,8 @@ theorem injective_baseChange_sub_smul_of_shift (S : Type*) [Ring S] [Algebra R S
     (hsep : ⨅ n, (F n).baseChange S = ⊥) (u : Rˣ) :
     Function.Injective ((T.toLinearMap - (u : R) • LinearMap.id).baseChange S) := by
   rw [LinearMap.baseChange_sub, LinearMap.baseChange_smul, LinearMap.baseChange_id]
-  have hi := injective_sub_smul_of_shift (baseChange_mem_step_iff ht S)
+  have hi := LinearMap.injective_sub_smul_of_shift
+    (T := (T.baseChange R S M M).toLinearMap) (baseChange_mem_step_iff ht S)
     (fun _ _ h ↦ Submodule.baseChange_mono _ (hF h))
     (by rw [← Submodule.baseChange_iSup, hex, Submodule.baseChange_top]) hsep hb
     (Units.map (algebraMap R S).toMonoidHom u)
