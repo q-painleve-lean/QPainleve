@@ -7,7 +7,7 @@ module
 
 public import QPainleve.Geometry.Toric.Period.Shift
 public import QPainleve.Algebra.Module.Filtration.Shift
-public import QPainleve.ToricQConnection.Filtration
+public import QPainleve.ToricQConnection.Filtration.Defs
 
 /-!
 # Integral shifts of affine toric filtrations
