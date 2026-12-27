@@ -8,8 +8,8 @@ module
 public import Mathlib.LinearAlgebra.BilinearForm.Basic
 public import Mathlib.Algebra.Order.Ring.Defs
 
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.LinearAlgebra.BilinearForm.Hom
+import TauCeti.LinearAlgebra.Matrix.ZMatrix
 
 /-!
 # Positive coefficients in a connected intersection configuration
@@ -59,49 +59,42 @@ theorem pos_coeff_of_connected_of_nonneg_pairings
     (i : ι) : 0 < a i := by
   let δ := ∑ j, a j • D j
   obtain ⟨k, hk⟩ := hex
-  let u := fun j ↦ max (-a j) 0
-  let E := ∑ j, u j • D j
+  let E := ∑ j, (a j)⁻ • D j
   have hE : B E δ = 0 := by
     rw [BilinForm.sum_left]
     apply Finset.sum_eq_zero
     intro j _
     rw [BilinForm.smul_left]
     rcases le_total 0 (a j) with hh | hh
-    · rw [show u j = 0 from max_eq_right (neg_nonpos.mpr hh), zero_mul]
+    · rw [negPart_eq_zero.mpr hh, zero_mul]
     · have hzero := le_antisymm (le_of_not_gt (mt (hpos j) hh.not_gt)) (hdeg j)
       exact mul_eq_zero_of_right _ hzero
   have hEE : 0 ≤ B E E := by
     have hh : 0 ≤ B E (δ + E) := by
-      have hsum : δ + E = ∑ j, max (a j) 0 • D j := by
+      let A := Matrix.of fun i j ↦ B (D i) (D j)
+      have hh := Matrix.posPart_dotProduct_mulVec_negPart_nonpos (A := -A)
+        (fun i j h ↦ neg_nonpos.mpr (hoff i j h)) (-a)
+      rw [posPart_neg, negPart_neg, Matrix.neg_mulVec, dotProduct_neg, neg_nonpos] at hh
+      have hsum : δ + E = ∑ j, (a j)⁺ • D j := by
         dsimp only [δ, E]
         rw [← Finset.sum_add_distrib]
         refine Finset.sum_congr rfl fun j _ ↦ ?_
-        rw [← add_smul]
-        have he : a j + u j = max (a j) 0 := by
-          simp only [u, ← max_add_add_left, add_neg_cancel, add_zero, max_comm]
-        rw [he]
+        rw [← add_smul, eq_sub_iff_add_eq.mp (posPart_sub_negPart (a j)).symm]
       rw [hsum, BilinForm.sum_left]
-      refine Finset.sum_nonneg fun j _ ↦ ?_
-      rw [BilinForm.smul_left]
-      by_cases hj : 0 ≤ a j
-      · simp [u, hj]
-      apply mul_nonneg (le_max_right _ _)
-      rw [BilinForm.sum_right]
-      refine Finset.sum_nonneg fun l _ ↦ ?_
-      by_cases hl : j = l
-      · simp [← hl, max_eq_right (le_of_not_ge hj)]
-      rw [map_smul, smul_eq_mul]
-      exact mul_nonneg (le_max_right _ _) (hoff j l hl)
+      simp_rw [BilinForm.smul_left]
+      simpa only [BilinForm.sum_right,
+        BilinForm.smul_right, dotProduct, Matrix.mulVec, A, Matrix.of_apply,
+        Pi.posPart_apply, Pi.negPart_apply, mul_comm] using hh
     rwa [BilinForm.add_right, hE, zero_add] at hh
   have h0 := hindex E hE hEE
   have ha (j) : 0 ≤ a j := by
     by_contra! hj
     obtain ⟨p, hp, q, hq, hpq⟩ := hconn {i | 0 ≤ a i} ⟨k, hk.le⟩
       (fun he ↦ hj.not_ge (show j ∈ {i | 0 ≤ a i} from he.symm ▸ Set.mem_univ j))
-    have hu : u p = 0 := max_eq_right (neg_nonpos.mpr hp)
-    have hv : 0 < u q := lt_of_lt_of_le (neg_pos.mpr (not_le.mp hq)) (le_max_left _ _)
-    exact (pairing_pos_of_zero_coeff_of_neighbor (a := u) (hoff p)
-      (fun _ ↦ le_max_right _ _) hu hv hpq).ne (h0 p).symm
+    have hu : (a p)⁻ = 0 := negPart_eq_zero.mpr hp
+    have hv : 0 < (a q)⁻ := negPart_pos (not_le.mp hq)
+    exact (pairing_pos_of_zero_coeff_of_neighbor (a := fun j ↦ (a j)⁻) (hoff p)
+      (fun _ ↦ negPart_nonneg _) hu hv hpq).ne (h0 p).symm
   by_contra! hi
   obtain ⟨p, hp, q, hq, hpq⟩ := hconn {i | a i = 0} ⟨i, le_antisymm hi (ha i)⟩
     (fun he ↦ hk.ne (show a k = 0 from show k ∈ {i | a i = 0} from he.symm ▸ Set.mem_univ k).symm)
