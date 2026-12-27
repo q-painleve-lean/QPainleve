@@ -66,14 +66,19 @@ theorem inf_map_iInf_shift {F : ι → ℤ → Submodule R M} {T : M ≃ₗ[R] M
     intersectionStep_def, iInf_inf_iInf_eq_iInf_max_of_antitone ha l (l + b)]
   simp [add_max]
 
+/-- A section in the union of each filtration has simultaneous lower bounds. -/
+theorem exists_mem_intersectionStep_of_mem_iSup {P : ι → ℤ → Submodule R M}
+    (ha : ∀ i, Antitone (P i)) {x : M} (hx : ∀ i, x ∈ ⨆ n, P i n) :
+    ∃ h : ι → ℤ, x ∈ intersectionStep P h := by
+  simp only [mem_intersectionStep]
+  exact Classical.axiomOfChoice fun i ↦
+    (mem_iSup_of_directed _ (ha i).directed_le).mp (hx i)
+
 /-- Exhaustive filtrations give simultaneous lower bounds for every element. -/
 theorem exists_mem_intersectionStep_of_iSup_eq_top {P : ι → ℤ → Submodule R M}
     (ha : ∀ i, Antitone (P i)) (hex : ∀ i, ⨆ n, P i n = ⊤) (x : M) :
-    ∃ h : ι → ℤ, x ∈ intersectionStep P h := by
-  simp only [mem_intersectionStep]
-  exact
-    Classical.axiomOfChoice fun i ↦
-      (mem_iSup_of_directed _ (ha i).directed_le).mp (by rw [hex]; exact mem_top)
+    ∃ h : ι → ℤ, x ∈ intersectionStep P h :=
+  exists_mem_intersectionStep_of_mem_iSup ha (x := x) fun i ↦ by rw [hex]; exact mem_top
 
 end
 

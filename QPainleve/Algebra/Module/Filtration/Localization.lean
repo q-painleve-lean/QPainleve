@@ -5,9 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Module.Filtration.Orbit.Basic
+public import QPainleve.Algebra.Module.Filtration.Orbit.Denominator
 public import Mathlib.Algebra.Module.LocalizedModule.Submodule
-public import Mathlib.Algebra.Polynomial.AlgebraMap
 import Mathlib.Data.Fintype.Lattice
 
 /-!
@@ -95,12 +94,9 @@ theorem injective_of_nonzero_shift {F : ℤ → Submodule R M} {b : ℤ}
   apply (injective_iff_isRegular S f).mpr
   rintro ⟨p, hp⟩
   change IsSMulRegular M p
-  refine isSMulRegular_iff_mem_nonZeroSMulDivisors.mpr (hs.trans (Submonoid.closure_le.mpr ?_) hp)
-  rintro _ ⟨u, rfl⟩
-  refine IsSMulRegular.mem_nonZeroSMulDivisors fun x y he ↦ ?_
-  apply LinearMap.injective_sub_smul_of_shift
-    (T := Algebra.lsmul R R M (X : R[X])) ht hF hex hsep hb u
-  simpa only [sub_smul, ← Polynomial.algebraMap_eq, IsScalarTower.algebraMap_smul] using! he
+  apply isSMulRegular_iff_mem_nonZeroSMulDivisors.mpr
+  exact (hs.trans (Submonoid.closure_X_sub_C_le_nonZeroSMulDivisors_of_shift
+    (fun _ n x ↦ (ht n x).mpr) (fun _ n x ↦ (ht n x).mp) hF hex hsep hb)) hp
 
 /-- If X acts on each vertical grade by a scalar whose linear factor
 is inverted, the restriction of the localization map to any finite
