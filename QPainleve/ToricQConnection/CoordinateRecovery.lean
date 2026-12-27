@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.LinearAlgebra.ProjectedPencil
 public import QPainleve.RingTheory.Flat.CokernelPoint
 public import QPainleve.RingTheory.TensorProduct.LiftEquiv
 import TauCeti.LinearAlgebra.Quotient.MapQ
@@ -44,8 +43,10 @@ theorem bijective_algebraMap_of_projected_pencil
     (h : ∀ a ∈ s, ∀ z : Q, (1 ⊗ₜ[K] a : T) • z = (p a ⊗ₜ[K] (1 : A)) • z) :
     Bijective (algebraMap K L) := by
   refine p.bijective_algebraMap_of_cokernel_annihilator f ?_ hg
-  rw [hf, projected_pencil_eq]
   let D := e.symm.toLinearMap - y • LinearMap.id
+  rw [hf, show ρ - y • (ρ ∘ₗ e.toLinearMap) = (ρ ∘ₗ D) ∘ₗ e.toLinearMap by
+    ext x
+    simp [D]]
   have he : (range D).map ρ = range ((ρ ∘ₗ D) ∘ₗ e.toLinearMap) := by
     rw [range_comp_of_range_eq_top _ e.range, range_comp]
   exact (p.ker_liftEquiv_eq_annihilator_of_smul hs h).trans
