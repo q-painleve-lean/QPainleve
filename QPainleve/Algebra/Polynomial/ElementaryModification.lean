@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.RingTheory.Polynomial.Projective
-import Mathlib.RingTheory.Polynomial.Quotient
 
 /-!
 # Lattice modifications on the affine line

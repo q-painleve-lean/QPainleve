@@ -7,7 +7,7 @@ module
 
 public import QPainleve.Algebra.Module.Projective.SectionKernel
 public import TauCeti.Algebra.Module.Submodule.Modification.Basic
-import Mathlib.Algebra.Module.Torsion.Basic
+import TauCeti.Algebra.Module.Projective.Regular
 import QPainleve.Algebra.Module.Projective.Subquotient
 
 /-!
@@ -23,7 +23,7 @@ public section
 
 namespace Submodule
 
-open scoped Pointwise TensorProduct
+open scoped Pointwise
 
 variable {R A M : Type*} [CommRing R] [CommRing A] [Algebra R A]
     [AddCommGroup M] [Module A M] [Module R M] [IsScalarTower R A M]
@@ -37,26 +37,9 @@ theorem projective_of_section_quotient (L : Submodule A M)
     (hs : Function.Surjective ((Ideal.Quotient.mk (Ideal.span {t})).comp (algebraMap R A)))
     (ht : ∀ x : M, t ^ k • x ∈ L) : Module.Projective A L := by
   have ht' := (Module.isTorsionBy_quotient_iff L _).mpr ht
-  have hi : IsSMulRegular (A ⊗[R] (M ⧸ L)) t := by
-    have hc := Module.Flat.rTensor_preserves_injective_linearMap (M := M ⧸ L)
-      (LinearMap.mulLeft R t) hr
-    intro x y he
-    apply hc
-    change ((Algebra.lsmul R R A t).rTensor (M ⧸ L)) x =
-      ((Algebra.lsmul R R A t).rTensor (M ⧸ L)) y
-    simpa only [TensorProduct.AlgebraTensorModule.smul_eq_lsmul_rTensor] using he
   exact TauCeti.projective_of_koszulDiff_injective
-    (LinearMap.koszulDiff_injective_of_pow_smul_eq_zero hi ht')
+    (LinearMap.koszulDiff_injective_of_pow_smul_eq_zero hr.isSMulRegular_of_projective ht')
     (LinearMap.range_koszulDiff_of_section hs ht')
-
-/-- Projectivity passes down an inclusion with projective section quotient. -/
-theorem projective_of_le_section {N L : Submodule A M} (h : N ≤ L)
-    [Module.Projective A L] [Module.Projective R (L ⧸ N.comap L.subtype)]
-    (hr : IsLeftRegular t)
-    (hs : Function.Surjective ((Ideal.Quotient.mk (Ideal.span {t})).comp (algebraMap R A)))
-    (ht : ∀ x ∈ L, t ^ k • x ∈ N) : Module.Projective A N := by
-  let := projective_of_section_quotient (N.comap L.subtype) hr hs (fun x ↦ ht x x.property)
-  exact Module.Projective.of_equiv (comapSubtypeEquivOfLe h)
 
 /-- A submodule of a finite projective module with projective section quotient is
 again finite projective. This is the one-step negative modification. -/
@@ -69,9 +52,12 @@ theorem finite_projective_of_section_quotient (L : Submodule A M)
     Module.Finite A L ∧ Module.Projective A L := by
   have ht' := (Module.isTorsionBy_quotient_iff L _).mpr ht
   let := Module.Finite.of_surjective (Algebra.linearMap R (A ⧸ Ideal.span {t})) hs
-  let := Module.finite_of_section (R := R) ht'
+  have hI : Module.IsTorsionBySet A (M ⧸ L) (Ideal.span {t} ^ k : Ideal A) := by
+    rw [Ideal.span_singleton_pow, Module.isTorsionBySet_span_singleton_iff]
+    exact ht'
+  let := Module.finite_of_section (R := R) _ hI
   let := Module.finitePresentation_of_projective R (M ⧸ L)
-  have := Module.finitePresentation_of_section (R := R) ht'
+  have := Module.finitePresentation_of_section (R := R) _ hI
   have hfg := Module.FinitePresentation.fg_ker L.mkQ L.mkQ_surjective
   rw [ker_mkQ] at hfg
   exact ⟨Module.Finite.iff_fg.mpr hfg, projective_of_section_quotient L hr hs ht⟩

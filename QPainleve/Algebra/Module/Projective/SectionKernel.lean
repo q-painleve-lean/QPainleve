@@ -6,9 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.LinearAlgebra.TensorProduct.KoszulDiff
-import TauCeti.LinearAlgebra.LinearMap.BaseChange
 import TauCeti.RingTheory.AdicCompletion.PolynomialApproximation
-import TauCeti.Algebra.Module.Torsion.Finite
+public import Mathlib.Algebra.Module.Torsion.Basic
 import TauCeti.LinearAlgebra.End.Basic
 import TauCeti.RingTheory.Ideal.Quotient.Finite
 public import TauCeti.Algebra.Module.FinitePresentation
@@ -20,7 +19,8 @@ Let `A` be an `R`-algebra and `t` a non-zero-divisor such that every element of
 `A` is congruent to a scalar modulo `t`. A quotient supported on a thickening of
 this section has a Koszul presentation. We prove injectivity for flat families
 by comparing multiplication by the parameter with its nilpotent action on the
-quotient factor.
+quotient factor. The finiteness argument works for arbitrary finitely generated
+ideals with module-finite quotient, including nonprincipal support.
 -/
 
 public section
@@ -73,33 +73,37 @@ theorem koszulDiff_injective_of_pow_smul_eq_zero
   dsimp only
   rw [smul_zero, hp, hg, LinearMap.zero_apply]
 
-/-- If the parameter cuts out a finite algebra, every finite module killed by
-a power of the parameter is finite over the base. -/
-theorem _root_.Module.finite_of_section {R : Type*} [CommSemiring R] [Algebra R A]
-    [Module R Q] [IsScalarTower R A Q] [Module.Finite A Q]
-    [Module.Finite R (A ⧸ Ideal.span {t})]
-    (ht : ∀ w : Q, t ^ k • w = 0) : Module.Finite R Q := by
-  have : Module.Finite R (A ⧸ Ideal.span {t ^ k}) := by
-    rw [← Ideal.span_singleton_pow]
-    exact Ideal.moduleFinite_quotient_pow (Ideal.span {t}) k
-  exact Module.IsTorsionBy.finite_of_finite_quotient (f := t ^ k) ht
-
-/-- A finitely presented family supported on a thickening of a finite divisor
-is finitely presented over the ambient algebra, even for a nonregular equation. -/
-theorem _root_.Module.finitePresentation_of_section [Module.FinitePresentation R Q]
-    [Module.Finite R (A ⧸ Ideal.span {t})] (ht : ∀ w : Q, t ^ k • w = 0) :
-    Module.FinitePresentation A Q := by
-  let I := Ideal.span {t ^ k}
-  have : Module.Finite R (A ⧸ I) := by
-    rw [show I = Ideal.span {t} ^ k from (Ideal.span_singleton_pow t k).symm]
-    exact Ideal.moduleFinite_quotient_pow _ _
-  have : Module.FinitePresentation A (A ⧸ I) :=
-    Module.FinitePresentation.quotient (Submodule.fg_span_singleton (t ^ k))
-  have hI := (Module.isTorsionBySet_span_singleton_iff (M := Q) (t ^ k)).mpr ht
-  let := hI.module
-  have : IsScalarTower R (A ⧸ I) Q := hI.isScalarTower
-  have : Module.FinitePresentation (A ⧸ I) Q :=
-    Module.FinitePresentation.of_restrictScalars_finitePresentation R (A ⧸ I) Q
-  exact Module.FinitePresentation.trans A Q (A ⧸ I)
-
 end LinearMap
+
+namespace Module
+
+variable {R A Q : Type*} [CommRing A] [AddCommGroup Q] [Module A Q] {k : ℕ}
+
+/-- A finite module supported on a thickening of a finite closed subscheme
+is finite over the base, provided the defining ideal is finitely generated. -/
+theorem finite_of_section [CommSemiring R] [Algebra R A]
+    [Module R Q] [IsScalarTower R A Q] [Module.Finite A Q]
+    (I : Ideal A) [Module.Finite A I] [Module.Finite R (A ⧸ I)]
+    (ht : Module.IsTorsionBySet A Q (I ^ k : Ideal A)) : Module.Finite R Q := by
+  let := ht.module
+  have : IsScalarTower R (A ⧸ I ^ k) Q := ht.isScalarTower
+  have : Module.Finite R (A ⧸ I ^ k) := Ideal.moduleFinite_quotient_pow I k
+  have : Module.Finite (A ⧸ I ^ k) Q := Module.Finite.of_restrictScalars_finite A _ Q
+  exact Module.Finite.trans (A ⧸ I ^ k) Q
+
+/-- A finitely presented family supported on a thickening of a finite closed
+subscheme is finitely presented over the ambient algebra. -/
+theorem finitePresentation_of_section [CommRing R] [Algebra R A]
+    [Module R Q] [IsScalarTower R A Q] [Module.FinitePresentation R Q]
+    (I : Ideal A) [Module.Finite A I] [Module.Finite R (A ⧸ I)]
+    (ht : Module.IsTorsionBySet A Q (I ^ k : Ideal A)) : Module.FinitePresentation A Q := by
+  have : Module.Finite R (A ⧸ I ^ k) := Ideal.moduleFinite_quotient_pow I k
+  have : Module.FinitePresentation A (A ⧸ I ^ k) :=
+    Module.FinitePresentation.quotient (Ideal.FG.pow (Module.Finite.iff_fg.mp ‹_›))
+  let := ht.module
+  have : IsScalarTower R (A ⧸ I ^ k) Q := ht.isScalarTower
+  have : Module.FinitePresentation (A ⧸ I ^ k) Q :=
+    Module.FinitePresentation.of_restrictScalars_finitePresentation R _ Q
+  exact Module.FinitePresentation.trans A Q (A ⧸ I ^ k)
+
+end Module
