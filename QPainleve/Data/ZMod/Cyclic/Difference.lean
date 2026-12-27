@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.Data.ZMod.Basic
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 import Mathlib.Algebra.Ring.Periodic
 

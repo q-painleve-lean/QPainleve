@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.Curves.DualGraph.Gluing
-import QPainleve.Data.ZMod.CyclicGauge
+import QPainleve.Data.ZMod.Cyclic.Gauge
 
 /-!
 # Gluing constants around an oriented cycle

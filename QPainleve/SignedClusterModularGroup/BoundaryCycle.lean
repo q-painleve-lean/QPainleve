@@ -10,7 +10,7 @@ public import Mathlib.GroupTheory.Torsion
 public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
 public import Mathlib.LinearAlgebra.BilinearForm.TensorProduct
 public import TauCeti.Algebra.Module.Primitive.Basic
-import QPainleve.Data.ZMod.CyclicDifference
+import QPainleve.Data.ZMod.Cyclic.Difference
 import QPainleve.LinearAlgebra.BilinearForm.Cycle.Pairing
 import Mathlib.LinearAlgebra.Dimension.Localization
 import Mathlib.RingTheory.Flat.Localization

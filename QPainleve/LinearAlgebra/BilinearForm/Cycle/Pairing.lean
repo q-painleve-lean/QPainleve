@@ -8,7 +8,7 @@ module
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.LinearAlgebra.BilinearForm.Hom
 
-import QPainleve.Data.ZMod.CyclicDifference
+import QPainleve.Data.ZMod.Cyclic.Difference
 import Mathlib.Tactic.Ring
 import QPainleve.LinearAlgebra.BilinearForm.Cycle.Basic
 
