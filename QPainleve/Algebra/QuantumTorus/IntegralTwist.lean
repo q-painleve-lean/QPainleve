@@ -8,6 +8,7 @@ module
 public import TauCeti.Algebra.QuantumTorus.Basic
 public import QPainleve.Algebra.MonoidAlgebra.Twisted.BaseChange
 import QPainleve.Algebra.Group.Commute
+import QPainleve.RingTheory.Coprime.Lemmas
 import Mathlib.Algebra.Divisibility.Prod
 import TauCeti.LinearAlgebra.Determinant.Prod
 public import QPainleve.LinearAlgebra.Determinant.Dual.Basic
@@ -55,14 +56,9 @@ theorem ε_of_not_even {v : ℤ × ℤ} (h : ¬ Even v) : ε v = 1 := by
   rw [← ε_eq_zero_iff, ε_def] at h
   rw [ε_def, ite_eq_right (fun he ↦ h (ite_eq_left he))]
 
-private theorem not_even_of_isCoprime {a m : ℤ} (h : IsCoprime a m) : ¬ Even (a, m) := by
-  rw [even_iff_two_dvd, prod_dvd_iff]
-  rintro ⟨ha, hm⟩
-  exact (by decide : ¬IsUnit (2 : ℤ)) (h.isUnit_of_dvd' ha hm)
-
 /-- The parity correction is one on a primitive character. -/
 theorem ε_of_isCoprime {a m : ℤ} (h : IsCoprime a m) : ε (a, m) = 1 :=
-  ε_of_not_even (not_even_of_isCoprime h)
+  ε_of_not_even (h.not_even_prod (by decide))
 
 /-- Power of the multiplier in the ordered expression for a normalized monomial. -/
 def weight (m : ℤ × ℤ) : ℤ := (m.1 * m.2 - m.1 + m.2 - ε m) / 2
@@ -106,7 +102,7 @@ theorem weight_of_not_even {a m : ℤ} (h : ¬ Even (a, m)) :
 /-- The weight of a primitive character at infinity. -/
 theorem weight_of_isCoprime {a m : ℤ} (h : IsCoprime a m) :
     weight (a, m) = (a - 1) * (m - 1) / 2 + m - 1 :=
-  weight_of_not_even (not_even_of_isCoprime h)
+  weight_of_not_even (h.not_even_prod (by decide))
 
 @[simp] theorem weight_neg (m : ℤ × ℤ) :
     weight (-m) = weight m + m.1 - m.2 := by

@@ -7,7 +7,6 @@ module
 
 public import QPainleve.Algebra.Module.Filtration.Coefficient
 import QPainleve.LinearAlgebra.Quotient.Coefficients
-import Mathlib.LinearAlgebra.Isomorphisms
 import Mathlib.Order.SuccPred.Int
 import TauCeti.Algebra.Module.Submodule.Map
 
