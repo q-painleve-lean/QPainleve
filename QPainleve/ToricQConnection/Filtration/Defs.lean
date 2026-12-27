@@ -38,20 +38,25 @@ structure WindowCondition (S : Type*) [CommRing S] [Algebra R S] (χ : ℤ)
   comparison : 0 < χ → (⨅ i, U i).baseChange S = ⨅ i, (U i).baseChange S
   vanish : χ < 0 → (⨅ i, (U i).baseChange S) = ⊥
 
-/-- Conditions on a filtration of a fixed module with given homogeneous
-operators and center operators, in a trivialization over an affine base.
-Relations between operators are independent of these filtration conditions. -/
-structure HasToricFiltration {Λ : Type*} (A : Λ → Module.End R M) (wgt : Λ → ι → ℤ)
-    (Z : ι → Module.End R M) (d : ι → ℤ) (q : Rˣ) (t : ι → Rˣ)
-    (P : ι → ℤ → Submodule R M) : Prop where
+/-- The universal conditions on the steps alone are shared by the intrinsic
+filtration and its description in a trivialization. -/
+structure UniversalSteps (d : ι → ℤ) (P : ι → ℤ → Submodule R M) : Prop where
   antitone : ∀ i, Antitone (P i)
   injective : ∀ i n, (P i n).subtype.IsPure
   exhaustive : ∀ i, (⨆ n, P i n) = ⊤
   separated : ∀ (S : Type w) [CommRing S] [Algebra R S] i,
     (⨅ n, (P i n).baseChange S) = ⊥
-  homogeneous : ∀ l i n, (P i n).map (A l) = P i (n + wgt l i)
-  scalar : ∀ i (n : ℤ), ∀ x ∈ P i n, Z i x - (↑(t i * q ^ n) : R) • x ∈ P i (n + 1)
   windows : ∀ (S : Type w) [CommRing S] [Algebra R S] (u : ι → ℤ),
     WindowCondition S (1 - u ⬝ᵥ d) (fun i ↦ P i (u i))
+
+/-- Conditions on a filtration of a fixed module with given homogeneous
+operators and center operators, in a trivialization over an affine base.
+Relations between operators are independent of these filtration conditions. -/
+structure HasToricFiltration {Λ : Type*} (A : Λ → Module.End R M) (wgt : Λ → ι → ℤ)
+    (Z : ι → Module.End R M) (d : ι → ℤ) (q : Rˣ) (t : ι → Rˣ)
+    (P : ι → ℤ → Submodule R M) : Prop
+    extends UniversalSteps.{w} d P where
+  homogeneous : ∀ l i n, (P i n).map (A l) = P i (n + wgt l i)
+  scalar : ∀ i (n : ℤ), ∀ x ∈ P i n, Z i x - (↑(t i * q ^ n) : R) • x ∈ P i (n + 1)
 
 end QPainleve.ToricQConnection

@@ -48,11 +48,9 @@ variable {Λ : Type*} {A : Λ → Module.End R M} {wgt : Λ → ι → ℤ}
   {Z : ι → Module.End R M} {d h : ι → ℤ} {q : Rˣ} {t : ι → Rˣ}
   {P : ι → ℤ → Submodule R M}
 
-/-- Orthogonal shifts preserve all the affine filtration conditions, including
-the comparison of positive intersections after arbitrary base change. -/
-theorem HasToricFiltration.shift (hp : HasToricFiltration.{w} A wgt Z d q t P)
-    (hh : h ⬝ᵥ d = 0) :
-    HasToricFiltration.{w} A wgt Z d q (shiftCenters q h t) (shiftSteps h P) where
+/-- Shifting perpendicular to the normal class leaves the window ranks unchanged. -/
+theorem UniversalSteps.shift (hp : UniversalSteps.{w} d P) (hh : h ⬝ᵥ d = 0) :
+    UniversalSteps.{w} d (shiftSteps h P) where
   antitone i := by
     intro j k he
     rw [shiftSteps_apply, shiftSteps_apply]
@@ -67,11 +65,18 @@ theorem HasToricFiltration.shift (hp : HasToricFiltration.{w} A wgt Z d q t P)
     simp only [shiftSteps_apply]
     exact (Equiv.iInf_comp (g := fun n ↦ (P i n).baseChange S) (Equiv.addRight (h i))).trans
       (hp.separated S i)
-  homogeneous l := shiftSteps_map h P (hp.homogeneous l)
-  scalar := shiftSteps_scalar h P hp.scalar
   windows S _ _ u := by
     simpa only [shiftSteps_apply, Pi.add_apply, add_dotProduct, hh, add_zero]
       using hp.windows S (u + h)
+
+/-- Orthogonal shifts preserve all the affine filtration conditions, including
+the comparison of positive intersections after arbitrary base change. -/
+theorem HasToricFiltration.shift (hp : HasToricFiltration.{w} A wgt Z d q t P)
+    (hh : h ⬝ᵥ d = 0) :
+    HasToricFiltration.{w} A wgt Z d q (shiftCenters q h t) (shiftSteps h P) where
+  toUniversalSteps := hp.toUniversalSteps.shift hh
+  homogeneous l := shiftSteps_map h P (hp.homogeneous l)
+  scalar := shiftSteps_scalar h P hp.scalar
 
 /-- The filtered objects on a fixed module over two shifted center tuples
 correspond by inverse reindexings. -/
