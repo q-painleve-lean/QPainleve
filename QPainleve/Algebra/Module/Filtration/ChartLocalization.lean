@@ -8,11 +8,10 @@ module
 public import QPainleve.Algebra.Module.Filtration.Intersection
 public import Mathlib.Algebra.Module.LocalizedModule.Away
 public import Mathlib.RingTheory.AdicCompletion.Basic
-public import Mathlib.Algebra.Module.Submodule.Pointwise
-public import QPainleve.Algebra.Module.Filtration.Localization
+import Mathlib.Algebra.Module.Submodule.Pointwise
+import QPainleve.Algebra.Module.Filtration.Localization
 import TauCeti.Algebra.Module.LocalizedModule.Away.Basic
 import TauCeti.RingTheory.Ideal.Operations
-import TauCeti.LinearAlgebra.Submodule.CompleteFiltration
 
 /-!
 # Localizing a chart defined by simultaneous endpoint bounds
@@ -49,7 +48,9 @@ theorem isLocalizedModule_away_iInf_of_exhaustive [Finite ι]
 
 end
 
-variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
+section
+
+variable {R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
   {F : ι → ℤ → Submodule R M} {b : ι → ℤ} {z : R}
 
 /-- Multiplication by a parameter of weight `b i` raises the simultaneous
@@ -63,6 +64,11 @@ theorem pow_smul_mem_intersectionStep_iff
   | succ n ih =>
     rw [pow_succ', mul_smul, succ_nsmul, ← add_assoc, ← ih]
     simp only [mem_intersectionStep, Pi.add_apply, hs]
+
+end
+
+variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
+  {F : ι → ℤ → Submodule R M} {b : ι → ℤ} {z : R}
 
 /-- The parameter-adic filtration equals the filtration by weighted bounds.
 This identity also applies to an infinite family of endpoints. -/
@@ -90,30 +96,23 @@ theorem span_pow_smul_top_intersectionStep
       (intersectionStep F (h + n • b)).comap (intersectionStep F h).subtype := by
   rw [← comap_subtype_smul, span_pow_smul_intersectionStep hz hs]
 
-/-- A single separated filtration with positive shift forces adic separation
-on every submodule bounded below for that filtration. In particular any one
-endpoint suffices for the chart. -/
-theorem isHausdorff_of_le_step {G : ℤ → Submodule R M} {P : Submodule R M} {s : ℤ}
-    (hP : P ≤ G s) (ha : Antitone G) (hsep : ⨅ m, G m = ⊥)
-    (hs : ∀ m, ∀ x ∈ G m, z • x ∈ G (m + 1)) :
-    IsHausdorff (Ideal.span {z}) P := by
+/-- If an ideal raises a separated filtration by one step, every submodule
+bounded below for this filtration is adically separated. -/
+theorem isHausdorff_of_le_step
+    {I : Ideal R} {G : ℤ → Submodule R M} {P : Submodule R M}
+    {s : ℤ} (hP : P ≤ G s) (ha : Antitone G) (hsep : ⨅ m, G m = ⊥)
+    (hs : ∀ m, I • G m ≤ G (m + 1)) : IsHausdorff I P := by
+  have hb (n : ℕ) : I ^ n • P ≤ G (s + n) := by
+    induction n with
+    | zero => simpa using hP
+    | succ n ih =>
+      rw [pow_succ', Submodule.mul_smul, Nat.cast_succ, ← add_assoc]
+      exact (smul_mono le_rfl ih).trans (hs _)
   refine isHausdorff_iff.mpr fun x hx ↦ Subtype.ext (show (x : M) = 0 from ?_)
   rw [← mem_bot R, ← hsep, mem_iInf]
   intro m
   let n := (m - s).toNat
-  have he := SModEq.zero.mp (hx n)
-  rw [Ideal.span_singleton_pow, mem_span_singleton_smul_top_iff] at he
-  obtain ⟨y, rfl⟩ := he
-  let T := algebraMap R (Module.End R M) z
-  let H := fun k : ℕ ↦ G (s + k)
-  have ht (k : ℕ) : (H k).map T ≤ H (k + 1) := by
-    rintro _ ⟨v, hv, rfl⟩
-    simpa only [T, Module.algebraMap_end_apply, H, Nat.cast_add, Nat.cast_one, ← add_assoc] using
-      hs (s + k) v hv
-  have hy : (y : M) ∈ H 0 := by simpa [H] using hP y.property
-  have hn := Module.End.pow_apply_mem_of_map_le ht hy n
-  unfold T H at hn
-  rw [← map_pow, Module.algebraMap_end_apply, zero_add] at hn
-  exact ha (by unfold n; omega) hn
+  exact ha (show m ≤ s + n by unfold n; omega) (hb n
+    ((mem_smul_top_iff _ _ _).mp (SModEq.zero.mp (hx n))))
 
 end Submodule
