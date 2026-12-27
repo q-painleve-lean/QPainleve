@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.LinearAlgebra.BilinearForm.Properties
-public import Mathlib.LinearAlgebra.Span.Basic
 import Mathlib.Tactic.Ring
 
 /-! # From ruled generators to plane generators
@@ -35,8 +34,7 @@ private theorem normalize_section (hs : B.IsSymm)
   have hfC := (hs.eq f C).trans hCf
   have hEC := (hs.eq E C).trans hCE
   have hEf := (hs.eq E f).trans hfE
-  obtain ⟨t, ht⟩ : ∃ t : ℤ, k = 2 * t ∨ k = 2 * t + 1 := ⟨k / 2, by omega⟩
-  rcases ht with rfl | rfl
+  obtain ⟨t, rfl | rfl⟩ := Int.even_or_odd' k
   · refine ⟨C + t • f - E, f - E, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
     case refine_8 =>
       intro P h
