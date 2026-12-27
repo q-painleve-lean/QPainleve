@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Fan.Boundary.Component
-public import QPainleve.LinearAlgebra.Determinant.Dual
+public import QPainleve.LinearAlgebra.Determinant.Dual.Basic
 
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import TauCeti.AlgebraicGeometry.IdealSheaf.Section

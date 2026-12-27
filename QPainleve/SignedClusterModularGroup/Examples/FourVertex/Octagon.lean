@@ -10,7 +10,7 @@ public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Factorization
 public import QPainleve.Geometry.Toric.BaseChange.Boundary.RayDivisor
 public import QPainleve.Geometry.Toric.BaseChange.Boundary.StrictTransform
 public import QPainleve.Geometry.Toric.Fan.StarSubdivision.Tower.Nodal
-public import QPainleve.LinearAlgebra.Determinant.Dual
+public import QPainleve.LinearAlgebra.Determinant.Dual.Basic
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Picard
 import QPainleve.Geometry.Toric.Cone.Coordinates
