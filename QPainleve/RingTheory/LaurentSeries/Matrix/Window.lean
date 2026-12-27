@@ -7,6 +7,7 @@ module
 
 public import TauCeti.RingTheory.LaurentSeries.Lattice
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Matrix
+import TauCeti.LinearAlgebra.Pi
 
 /-!
 # Laurent matrix windows
@@ -42,12 +43,14 @@ def matrixJetEquiv (R V m n : Type*) [Ring R] [AddCommGroup V] [Module R V] (a b
         exact (Matrix.single_mem_matrix (lattice S V a).zero_mem).2
           (single_mem_lattice (R := S) (Finset.mem_Ico.mp k.property).1 v)⟩ :
         (lattice S V a).matrix (m := m) (n := n)) := by
-  apply (matrixJetEquiv S V m n a b).injective
-  rw [LinearEquiv.apply_symm_apply]
-  funext r s d
-  rw [matrixJetEquiv_mk]
+  rw [matrixJetEquiv, LinearEquiv.trans_symm, LinearEquiv.trans_apply,
+    LinearEquiv.symm_apply_eq, LinearEquiv.piCongrRight_symm, LinearEquiv.piCongrRight_single,
+    LinearEquiv.piCongrRight_symm, LinearEquiv.piCongrRight_single,
+    latticeQuotientEquiv_symm_single]
+  funext r s
+  erw [Subquotient.matrixEquiv_mk]
+  symm
   by_cases hr : r = i <;> by_cases hs : s = j <;>
-    simp [Pi.single_apply, hr, hs, Ne.symm, HahnSeries.coeff_single,
-      eq_comm]
+    simp [hr, hs, Matrix.single_apply] <;> simp_all [eq_comm]
 
 end TauCeti.LaurentSeries
