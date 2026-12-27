@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.Flat.FaithfullyFlat.Noncommutative
+import TauCeti.LinearAlgebra.TensorProduct.Kernel
 
 /-!
 # Descent along pure ring maps
@@ -42,6 +43,17 @@ theorem LinearMap.isPure_baseChange_iff_of_isPure (hs : (Algebra.linearMap R S).
   apply IsPure.of_comp (g := TensorProduct.mk R S N 1)
   rw [he]
   exact (h.restrictScalars (R := R)).comp hs.mk_one
+
+/-- A pure extension detects membership by tensoring a vector with one. -/
+theorem Submodule.one_tmul_mem_baseChange_iff_of_isPure {A : Type*} [Ring A] [Algebra R A]
+    (hp : (Algebra.linearMap R A).IsPure) (U : Submodule R M) (x : M) :
+    (1 : A) ⊗ₜ[R] x ∈ U.baseChange A ↔ x ∈ U := by
+  have he := LinearMap.ker_baseChange_of_surjective A _ U.mkQ_surjective
+  rw [ker_mkQ] at he
+  rw [← he, LinearMap.mem_ker, LinearMap.baseChange_tmul]
+  refine ⟨fun h ↦ (Quotient.mk_eq_zero U).mp ?_, fun h ↦ ?_⟩
+  · exact (injective_iff_map_eq_zero _).mp (hp.mk_one (M := M ⧸ U)).injective _ h
+  · rw [mkQ_apply, (Quotient.mk_eq_zero U).mpr h, tmul_zero]
 
 variable [Module.FaithfullyFlat R S]
 

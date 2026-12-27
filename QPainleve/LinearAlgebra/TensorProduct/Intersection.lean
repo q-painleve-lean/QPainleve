@@ -42,8 +42,23 @@ theorem map_cancelBaseChange_iInf_baseChange (U : ι → Submodule R M) :
 
 end
 
-variable {R S T M : Type*} [CommRing R] [CommRing S] [CommRing T] [AddCommGroup M]
+variable {R S T M : Type*} [CommSemiring R] [CommRing S] [CommRing T] [AddCommMonoid M]
     [Module R M] [Algebra R S] [Algebra S T] [Algebra R T] [IsScalarTower R S T]
+
+/-- A pure extension detects containment of a recomputed intersection in an
+extended submodule. The family need not be finite. -/
+theorem iInf_baseChange_le_of_tower {ι : Sort*} (hp : (Algebra.linearMap S T).IsPure)
+    {U : ι → Submodule R M} {W : Submodule R M}
+    (h : (⨅ i, (U i).baseChange T) ≤ W.baseChange T) :
+    (⨅ i, (U i).baseChange S) ≤ W.baseChange S := by
+  have he : (⨅ i, ((U i).baseChange S).baseChange T) ≤ (W.baseChange S).baseChange T := by
+    apply (map_le_map_iff_of_injective
+      (AlgebraTensorModule.cancelBaseChange R S T T M).injective _ _).mp
+    rw [map_cancelBaseChange_iInf_baseChange, map_cancelBaseChange_baseChange_baseChange]
+    exact h
+  intro x hx
+  apply (one_tmul_mem_baseChange_iff_of_isPure hp _ x).mp
+  exact he ((mem_iInf _).mpr fun i ↦ tmul_mem_baseChange_of_mem 1 ((mem_iInf _).mp hx i))
 
 /-- If the intersection vanishes over a pure extension of S, then
 it already vanishes over S. The index set can be infinite. -/
@@ -52,15 +67,9 @@ theorem iInf_baseChange_eq_bot_of_tower {ι : Sort*}
     {U : ι → Submodule R M} (h : (⨅ i, (U i).baseChange T) = ⊥) :
     (⨅ i, (U i).baseChange S) = ⊥ := by
   apply eq_bot_iff.mpr
-  intro x hx
-  have he : (⨅ i, ((U i).baseChange S).baseChange T) = ⊥ := by
-    apply map_injective_of_injective
-      (AlgebraTensorModule.cancelBaseChange R S T T M).injective
-    rw [map_cancelBaseChange_iInf_baseChange, h, Submodule.map_bot]
-  have hx' : (1 : T) ⊗ₜ[S] x ∈ ⨅ i, ((U i).baseChange S).baseChange T :=
-    (mem_iInf _).mpr fun i ↦ tmul_mem_baseChange_of_mem 1 ((mem_iInf _).mp hx i)
-  rw [he, mem_bot] at hx'
-  exact (injective_iff_map_eq_zero _).mp (hp.mk_one (M := S ⊗[R] M)).injective _ hx'
+  rw [← baseChange_bot (R := R) (M := M) S]
+  apply iInf_baseChange_le_of_tower hp
+  rw [baseChange_bot, h]
 
 /-- Compatibility of a finite intersection with extension to S may be
 checked after any faithfully flat extension of S. -/
@@ -68,9 +77,14 @@ theorem baseChange_iInf_eq_iff_of_tower {ι : Type*} [Finite ι] [Module.Faithfu
     (U : ι → Submodule R M) :
     (⨅ i, U i).baseChange S = ⨅ i, (U i).baseChange S ↔
       (⨅ i, U i).baseChange T = ⨅ i, (U i).baseChange T := by
-  rw [← baseChange_inj (A := T), baseChange_iInf_of_flat T]
-  have hi := map_injective_of_injective
-    (AlgebraTensorModule.cancelBaseChange R S T T M).injective
-  rw [← hi.eq_iff, map_cancelBaseChange_baseChange_baseChange, map_cancelBaseChange_iInf_baseChange]
+  constructor
+  · intro h
+    have he := congrArg (Submodule.baseChange T) h
+    rw [baseChange_iInf_of_flat T] at he
+    rw [← map_cancelBaseChange_baseChange_baseChange (K := S),
+      ← map_cancelBaseChange_iInf_baseChange (S := S), he]
+  · intro h
+    exact le_antisymm (le_iInf fun i ↦ baseChange_mono S (iInf_le _ i))
+      (iInf_baseChange_le_of_tower (Module.FaithfullyFlat.isPure_linearMap S T) h.ge)
 
 end Submodule

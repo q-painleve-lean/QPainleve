@@ -30,10 +30,10 @@ variable {ι R M S : Type*} [CommRing R] [AddCommGroup M] [Module R M]
     [CommRing S] [Algebra R S] [Module.FaithfullyFlat R S]
 
 /-- Descend the window conditions from a cover of the base and a compatible
-cover of the test ring. -/
+pure extension of the test ring. -/
 theorem WindowCondition.of_baseChange [Finite ι] {T B : Type*}
     [CommRing T] [Algebra R T] [CommRing B] [Algebra R B] [Algebra S B] [Algebra T B]
-    [IsScalarTower R S B] [IsScalarTower R T B] [Module.FaithfullyFlat T B]
+    [IsScalarTower R S B] [IsScalarTower R T B] (hb : (Algebra.linearMap T B).IsPure)
     {χ : ℤ} {U : ι → Submodule R M}
     (hs : WindowCondition B χ (fun i ↦ (U i).baseChange S)) : WindowCondition T χ U := by
   let e : (S ⊗[R] ↥(⨅ i, U i)) ≃ₗ[S] ↥(⨅ i, (U i).baseChange S) :=
@@ -54,14 +54,15 @@ theorem WindowCondition.of_baseChange [Finite ι] {T B : Type*}
     rw [baseChange_iInf_of_flat S]
     exact hs.injective h
   · intro h
-    apply (baseChange_iInf_eq_iff_of_tower (S := T) (T := B) U).mpr
+    refine le_antisymm (le_iInf fun i ↦ baseChange_mono T (iInf_le _ i)) ?_
+    apply iInf_baseChange_le_of_tower hb
     have he := congrArg (Submodule.map
       (AlgebraTensorModule.cancelBaseChange R S B B M).toLinearMap) (hs.comparison h)
     rw [← baseChange_iInf_of_flat S, map_cancelBaseChange_baseChange_baseChange,
       map_cancelBaseChange_iInf_baseChange] at he
-    exact he
+    exact he.ge
   · intro h
-    apply iInf_baseChange_eq_bot_of_tower (Module.FaithfullyFlat.isPure_linearMap T B)
+    apply iInf_baseChange_eq_bot_of_tower hb
     rw [← map_cancelBaseChange_iInf_baseChange (S := S), hs.vanish h, Submodule.map_bot]
 
 universe w z
@@ -100,6 +101,7 @@ theorem HasToricFiltration.of_baseChange {S : Type z} [CommRing S] [Algebra R S]
     rwa [tmul_sub, tmul_smul]
   windows T _ _ u := by
     let : Algebra S (T ⊗[R] S) := Algebra.TensorProduct.rightAlgebra
-    exact WindowCondition.of_baseChange (hp.windows (T ⊗[R] S) u)
+    exact WindowCondition.of_baseChange (Module.FaithfullyFlat.isPure_linearMap T (T ⊗[R] S))
+      (hp.windows (T ⊗[R] S) u)
 
 end QPainleve.ToricQConnection
