@@ -6,6 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.RingTheory.Flat.FaithfullyFlat.Basic
+public import QPainleve.RingTheory.Pure.Algebra
+import TauCeti.LinearAlgebra.TensorProduct.Divisible
 
 /-!
 # Scalar actions of faithfully flat modules
@@ -41,11 +43,7 @@ theorem surjective_smul_iff_isUnit {r : R} :
   refine ⟨fun h ↦ ?_, fun h ↦ h.smul_bijective.surjective⟩
   have hs : Function.Surjective (r • (LinearMap.id : R →ₗ[R] R)) := by
     rw [← lTensor_surjective_iff_surjective R M, lTensor_smul, lTensor_id]
-    intro x
-    obtain ⟨y, hy⟩ := h (TensorProduct.rid R M x)
-    change r • y = _ at hy
-    refine ⟨(TensorProduct.rid R M).symm y, ?_⟩
-    rw [LinearMap.smul_apply, LinearMap.id_apply, ← map_smul, hy, LinearEquiv.symm_apply_apply]
+    exact TensorProduct.surjective_smul_of_surjective_left (N := R) h
   obtain ⟨x, hx⟩ := hs 1
   exact isUnit_of_dvd_one ⟨x, hx.symm⟩
 
@@ -54,6 +52,16 @@ Expose the module instance along that path for typeclass inference. -/
 instance faithfulSMul_of_algebra (A : Type*) [Ring A] [Algebra R A] [Module.FaithfullyFlat R A] :
     FaithfulSMul R A :=
   faithfulSMul_of_module R A
+
+/-- Faithfully flat algebras have pure structure map even if the target ring
+is noncommutative. -/
+theorem isPure_linearMap (R A : Type*) [CommRing R] [Ring A] [Algebra R A]
+    [Module.FaithfullyFlat R A] : (Algebra.linearMap R A).IsPure := by
+  rw [LinearMap.isPure_iff]
+  intro P _ _
+  rw [LinearMap.lTensor_inj_iff_rTensor_inj, ← TensorProduct.injective_mk_one_iff]
+  exact (injective_iff_map_eq_zero _).mpr fun x hx ↦
+    (Module.FaithfullyFlat.one_tmul_eq_zero_iff R P (A := A) x).mp hx
 
 /-- The structure map of a faithfully flat algebra reflects units, including
 when the algebra is noncommutative. -/
