@@ -69,9 +69,8 @@ theorem period_avoidance_shift_iff (x : LinearMap.ker (Fintype.linearCombination
   have he (n : ℤ) :
       ((periodMap v (shiftCenters q h t) (ofAdd x) : R) - ↑(q ^ n)) * ↑(q ^ k) =
         (periodMap v t (ofAdd x) : R) - ↑(q ^ (n + k)) := by
-    rw [shiftCenters_def, periodMap_zpow_mul, sub_mul, Units.val_mul, mul_assoc,
-      ← Units.val_mul, ← zpow_add, neg_add_cancel, zpow_zero, Units.val_one, mul_one,
-      zpow_add, Units.val_mul]
+    rw [shiftCenters_def, periodMap_zpow_mul, sub_mul, Units.val_mul, zpow_neg,
+      Units.inv_mul_cancel_right, zpow_add, Units.val_mul]
   refine (Equiv.addRight k).forall_congr fun n ↦ ?_
   rw [Equiv.coe_addRight, ← he, (q ^ k).isUnit.mul_right_iff]
 
