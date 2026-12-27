@@ -10,6 +10,10 @@ import TauCeti.LinearAlgebra.TensorProduct.Quotient
 import TauCeti.RingTheory.Ideal.Operations
 import TauCeti.RingTheory.LocalProperties.Fiber.Splitting
 import TauCeti.Algebra.Module.Projective.Complement
+import TauCeti.Algebra.Module.LinearMap.Defs
+import TauCeti.LinearAlgebra.Projection.LeftInverse
+import TauCeti.RingTheory.LocalRing.Module
+import Mathlib.LinearAlgebra.Dual.BaseChange
 import TauCeti.RingTheory.Flat.LocalCriterion
 import TauCeti.RingTheory.LocalRing.ResidueField.Ideal
 
@@ -49,7 +53,7 @@ theorem surjective_of_lTensor_residueField_maximal {R M N : Type*} [CommRing R]
       Ideal.smul_top_ne_top_of_le_ker_algebraMap m.ker_algebraMap_residueField.ge⟩) f).mpr ?_
   exact fun m ↦ @h m.val m.property
 
-open IsLocalRing Module Function
+open IsLocalRing Module Function TensorProduct
 
 /-- A map from a finite module to a projective module over a local ring is
 bijective if its closed fiber is bijective. The target need not be finite. -/
@@ -67,27 +71,22 @@ theorem bijective_of_bijective_lTensor_residueField {R M N : Type*} [CommRing R]
   refine ⟨injective_of_comp_eq_id _ _ hr, fun x ↦ ⟨r x, ?_⟩⟩
   let p := (LinearMap.id : N →ₗ[R] N) - f ∘ₗ r
   have hp : p.lTensor (ResidueField R) = 0 := by
-    refine LinearMap.ext fun z ↦ ?_
-    obtain ⟨y, rfl⟩ := h.surjective z
-    unfold p
-    rw [lTensor_sub, lTensor_id, lTensor_comp, LinearMap.sub_apply,
-      id_apply, comp_apply, ← comp_apply (r.lTensor _), ← lTensor_comp, hr, lTensor_id,
-      id_apply, sub_self, LinearMap.zero_apply]
-  -- Projectivity lets us detect a fixed vector of the complement in a finite free module.
-  let y := p x
-  have hy : p y = y := by
-    have hz : r (f (r x)) = r x := DFunLike.congr_fun hr _
-    simp [p, y, hz]
-  obtain ⟨n, b, a, hab⟩ := (toSpanSingleton R N y).exists_comp_comp_eq_self_of_projective
-  have hz : a (b y) = y := by simpa using DFunLike.congr_fun hab 1
-  let g := LinearMap.id - b ∘ₗ p ∘ₗ a
-  have hg : Injective g := by
-    apply g.injective_of_lTensor_residueField_injective
-    simp only [g, lTensor_sub, lTensor_comp, hp, zero_comp, comp_zero, lTensor_id]
-    exact fun _ _ he ↦ by simpa using he
-  have he : b y = 0 := hg (by simp [g, hz, hy])
-  have hy0 : y = 0 := hz.symm.trans (by rw [he, map_zero])
-  exact (sub_eq_zero.mp hy0).symm
+    apply (comp_eq_zero_iff_of_surjective h.surjective _).mp
+    rw [← lTensor_comp, show p ∘ₗ f = 0 from id_sub_comp_comp_of_comp_eq_id hr, lTensor_zero]
+  have hi : IsIdempotentElem p := isIdempotentElem_id_sub_comp_of_comp_eq_id hr
+  have hp0 : p = 0 := by
+    by_contra hn
+    -- A nonzero projective complement has a linear form taking the value one.
+    have := LinearMap.IsIdempotentElem.projective_range hi
+    have : Nontrivial (range p) := Submodule.nontrivial_iff_ne_bot.mpr (range_eq_bot.not.mpr hn)
+    obtain ⟨⟨_, z, rfl⟩, d, hd⟩ := Projective.exists_dual_apply_eq_one_of_isLocalRing
+      (R := R) (M := range p)
+    have hz : p.rangeRestrict (p z) = p.rangeRestrict z := Subtype.ext congr($hi.eq z)
+    change d (p.rangeRestrict z) = 1 at hd
+    have he := congrArg (Dual.baseChange (ResidueField R) (d ∘ₗ p.rangeRestrict))
+      (DFunLike.congr_fun hp (1 ⊗ₜ[R] z))
+    simp [hz, hd] at he
+  exact DFunLike.congr_fun (sub_eq_zero.mp hp0).symm x
 
 end LinearMap
 
