@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.RingTheory.LaurentSeries.DifferenceEquation.CyclicBlock
+public import QPainleve.RingTheory.LaurentSeries.Cyclic.Gauge
 import QPainleve.Data.ZMod.IntCast
 public import QPainleve.LinearAlgebra.Basis.CoefficientFlag
 
@@ -39,9 +39,12 @@ private theorem rowCoeff_step (a : ℤ) (u : ZMod m → Kˣ) (q : Kˣ)
       s / (m : ℤ) := by
     exact sub_eq_iff_eq_add'.mpr (by
       simpa using (ZMod.ediv_add_val_add_ediv a s (0 : ZMod m)).symm)
-  simp only [rowCoeff, Matrix.mul_apply, cyclicMonomialMatrix_apply, Int.cast_add,
-    add_left_inj, ite_mul, zero_mul, Fintype.sum_ite_eq, Matrix.map_apply,
-    coeff_single_mul, he, coeff_rescale, Units.val_mul, Pi.smul_apply, smul_eq_mul, mul_assoc]
+  unfold rowCoeff
+  rw [Int.cast_add, ← Matrix.col_apply (A := cyclicMonomialMatrix a u * Y.map (rescale q)),
+    Matrix.col_mul_eq_mulVec_col,
+    cyclicMonomialMatrix_mulVec_apply_add, coeff_single_mul, he]
+  simp only [Matrix.col_apply, Matrix.map_apply, coeff_rescale, Units.val_mul,
+    Pi.smul_apply, smul_eq_mul, mul_assoc]
 
 private theorem rowCoeff_iterate (a : ℤ) (u : ZMod m → Kˣ) (q : Kˣ)
     (Y : Matrix (ZMod m) ι K⸨X⸩) (s : ℤ) (i : ℕ) :
