@@ -6,13 +6,12 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.RingTheory.LaurentSeries.DifferenceEquation.CyclicBlock
-public import TauCeti.RingTheory.LaurentSeries.Rescale
+import all TauCeti.RingTheory.LaurentSeries.DifferenceEquation.CyclicBlock
 import QPainleve.Data.ZMod.CyclicGauge
 import TauCeti.Algebra.BigOperators.ZPow
 import TauCeti.Data.ZMod.FinEquiv
-import TauCeti.Data.ZMod.IntCast
+import QPainleve.Data.ZMod.IntCast
 import Mathlib.Algebra.Order.Floor.BigOperators
-import Mathlib.Tactic.LinearCombination
 
 /-!
 # Shifting the lattice of a cyclic block
@@ -29,28 +28,45 @@ open scoped LaurentSeries
 
 namespace QPainleve.LaurentSeries
 
-variable {R : Type*} [CommSemiring R] {m : ℕ} [NeZero m]
+variable {m : ℕ} [NeZero m]
 
-variable (p : Rˣ) (a h : ℤ) (u v g : ZMod m → Rˣ)
+section
+
+variable {G : Type*} [CommGroup G] (p : G) (a h : ℤ) (u : ZMod m → G)
 
 /-- The unit factors in the consecutive basis starting at the signed exponent `h`.
 The original weights are translated, and each wrap contributes one dilation factor. -/
-def shiftedWeights (p : Rˣ) (h : ℤ) (u : ZMod m → Rˣ) (i : ZMod m) : Rˣ :=
+def shiftedWeights (p : G) (h : ℤ) (u : ZMod m → G) (i : ZMod m) : G :=
   u (i + h) * p ^ ((h + i.val) / m)
 
 /-- The cyclic product, hence the endpoint label, is multiplied by `p^h`. -/
-theorem prod_shiftedWeights :
+@[simp] theorem prod_shiftedWeights :
     ∏ i, shiftedWeights p h u i = (∏ i, u i) * p ^ h := by
   simp only [shiftedWeights, Finset.prod_mul_distrib, Finset.prod_zpow_eq_zpow_sum]
   rw [show ∏ i, u (i + h) = ∏ i, u i from Equiv.prod_comp (Equiv.addRight (h : ZMod m)) u,
     ZMod.sum_val_eq_sum_range (fun i ↦ (h + i) / (m : ℤ)),
     Int.sum_range_add_ediv h (NeZero.pos m)]
 
-private theorem carry_add (i : ZMod m) :
-    (a + (i + h).val) / (m : ℤ) + (h + i.val) / m = (h + a + i.val) / m := by
-  rw [← Int.add_mul_ediv_left _ _ (Int.natCast_ne_zero.mpr (NeZero.ne m))]
-  congr 1
-  linear_combination ZMod.val_add_intCast_add_mul_ediv h i
+omit [NeZero m] in
+/-- The arrow out of `i` acquires one factor of `p` per wrap. -/
+theorem shiftedWeights_apply (i : ZMod m) :
+    shiftedWeights p h u i = u (i + h) * p ^ ((h + i.val) / m) := by rfl
+
+@[simp] theorem shiftedWeights_zero : shiftedWeights p 0 u = u := by
+  funext i
+  have hi : (i.val : ℤ) / m = 0 :=
+    Int.ediv_eq_zero_of_lt (by omega) (by exact_mod_cast i.val_lt)
+  rw [shiftedWeights_apply, Int.cast_zero, add_zero, zero_add, hi, zpow_zero, mul_one]
+
+theorem shiftedWeights_shiftedWeights :
+    shiftedWeights p h (shiftedWeights p a u) = shiftedWeights p (h + a) u := by
+  funext i
+  simp only [shiftedWeights_apply, ← zpow_add, mul_assoc, ZMod.ediv_add_val_add_ediv,
+    Int.cast_add, add_assoc]
+
+end
+
+variable {R : Type*} [CommSemiring R] (p : Rˣ) (a h : ℤ) (u v g : ZMod m → Rˣ)
 
 /-- Composition adds lattice shifts. Dilation acts on the second factor before the
 two shifts are composed. -/
@@ -61,7 +77,8 @@ theorem mul_map_cyclicMonomialMatrix :
   simp only [Matrix.mul_apply, cyclicMonomialMatrix_apply, Matrix.map_apply,
     apply_ite (rescale p), map_zero, mul_ite, mul_zero, Finset.sum_ite_eq',
     Finset.mem_univ, ite_true, rescale_single, ite_mul, zero_mul, single_mul_single,
-    carry_add, Int.cast_add, add_assoc, shiftedWeights, Pi.mul_apply, Units.val_mul, mul_assoc]
+    ZMod.ediv_add_val_add_ediv, Int.cast_add, add_assoc, shiftedWeights, Pi.mul_apply,
+    Units.val_mul, mul_assoc]
 
 /-- A cyclic matrix remembers each individual arrow weight. -/
 theorem cyclicMonomialMatrix_injective :
@@ -104,10 +121,12 @@ theorem bijOn_cyclicMonomialMatrix_mulVec (c : ℚ) :
   have he : (cyclicMonomialMatrix h g).mulVec =
       ⇑((Equiv.addRight (h : ZMod m)).monomialRescaleEquiv
         (fun i ↦ (h + i.val) / m) g (fun _ ↦ 1)) := by
-    funext x j
+    funext x
+    rw [cyclicMonomialMatrix, LinearMap.toMatrix'_mulVec]
+    funext j
     obtain ⟨i, rfl⟩ := (Equiv.addRight (h : ZMod m)).surjective j
     rw [Equiv.monomialRescaleEquiv_apply_apply]
-    simp [Matrix.mulVec, dotProduct, cyclicMonomialMatrix_apply]
+    simp [val_unitX_zpow, C_apply, single_mul_single]
   rw [he]
   apply Equiv.bijOn_monomialRescaleEquiv
   exact ZMod.ediv_add_val_div h
