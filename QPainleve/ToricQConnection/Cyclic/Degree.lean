@@ -86,11 +86,7 @@ theorem twice_slopeSpread (r : ℕ) (s : ℕ → R) :
   simp only [sub_self, abs_zero, sum_const_zero, zero_add, Prod.fst_swap, Prod.snd_swap]
   rw [slopeSpread, mul_sum]
   refine sum_congr rfl fun i hi ↦ ?_
-  have h : {j ∈ range r | j < i} = range i := by
-    ext j
-    simp only [mem_filter, mem_range, and_iff_right_iff_imp]
-    exact fun hj ↦ hj.trans (mem_range.mp hi)
-  rw [← sum_filter, h, mul_sum]
+  rw [Finset.sum_range_ite_lt _ (mem_range.mp hi).le, mul_sum]
   exact sum_congr rfl fun j _ ↦ by rw [abs_sub_comm (s i), two_mul]
 
 end Slopes
