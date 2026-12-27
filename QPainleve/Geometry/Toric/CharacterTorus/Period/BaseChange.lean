@@ -7,7 +7,6 @@ module
 
 public import Mathlib.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
 public import QPainleve.Geometry.Toric.CharacterTorus.TorusLocalization
-import Mathlib.Algebra.Ring.GeomSum
 import QPainleve.Geometry.Toric.CharacterTorus.Period.Map
 import TauCeti.Algebra.MonoidAlgebra.Eigenvector
 import TauCeti.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
@@ -121,8 +120,13 @@ def coordTensorEquiv {a₁ : Multiplicative K →* (A B)ˣ} (ha : changeA = a₁
     (T := denominators d roots a₁) (C ⊗[k] B) (Coord d roots a₁)
     (AddMonoidAlgebra.tensorAlgEquiv k B L) ?_
   rw [← ha, ← denominators_map d roots a (algebraMap (A k) (A B))]
-  ext x
-  simp only [Algebra.algebraMapSubmonoid, Submonoid.mem_map]
+  unfold Algebra.algebraMapSubmonoid
+  change ((den).map ((algebraMap (A k) (A k ⊗[k] B)) : A k →* A k ⊗[k] B)).map
+    ((AddMonoidAlgebra.tensorAlgEquiv k B L).toAlgHom.toRingHom.toMonoidHom) =
+      (den).map ((algebraMap (A k) (A B)) : A k →* A B)
+  rw [Submonoid.map_map]
+  congr 1
+  ext x : 1
   simp [AddMonoidAlgebra.algebraMap_def]
   rfl
 
@@ -159,6 +163,15 @@ theorem coordTensorEquiv_algebraMap_tmul {a₁ : Multiplicative K →* (A B)ˣ}
   simpa only [Algebra.TensorProduct.map_tmul, AddMonoidAlgebra.tensorAlgEquiv_tmul] using!
     coordTensorEquiv_map k B d roots a ha (x ⊗ₜ[k] s)
 
+/-- The comparison preserves the inclusion of the new coefficient ring. -/
+@[simp]
+theorem coordTensorEquiv_one_tmul {a₁ : Multiplicative K →* (A B)ˣ}
+    (ha : changeA = a₁) (s : B) :
+    coordTensorEquiv k B d roots a ha (1 ⊗ₜ[k] s) =
+      algebraMap B (Coord d roots a₁) s := by
+  simpa only [map_one, Algebra.smul_def, mul_one, ← IsScalarTower.algebraMap_apply] using
+    coordTensorEquiv_algebraMap_tmul k B d roots a ha 1 s
+
 /-- The universal period character is compatible with every change of coefficients. -/
 theorem map_periodCharacter (k B : Type*) [CommSemiring k] [CommSemiring B] [Algebra k B] :
     (Units.map ((algebraMap (AddMonoidAlgebra k K) (AddMonoidAlgebra B K)) :
@@ -182,6 +195,7 @@ theorem map_periodMap_centers {N ι : Type*} [AddCommGroup N] [Fintype ι] (v : 
   simp [AddMonoidAlgebra.algebraMap_def]
 
 /-- The admissible period ring commutes with arbitrary coefficient changes. -/
+@[simp]
 def periodRingTensorEquiv :
     PeriodRing k d roots ⊗[k] B ≃ₐ[k] PeriodRing B d roots :=
   coordTensorEquiv k B d roots _ (map_periodCharacter k B)
@@ -190,6 +204,7 @@ variable {N ι : Type*} [AddCommGroup N] [Fintype ι] (v : ι → N)
     (d : (Fintype.linearCombination ℤ v).ker) (roots : Set (Fintype.linearCombination ℤ v).ker)
 
 /-- The admissible center ring commutes with arbitrary coefficient changes. -/
+@[simp]
 def centerRingTensorEquiv :
     CenterRing k v d roots ⊗[k] B ≃ₐ[k] CenterRing B v d roots :=
   coordTensorEquiv k B d roots _ (map_periodMap_centers k B v)
