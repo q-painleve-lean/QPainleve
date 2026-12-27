@@ -107,18 +107,16 @@ theorem sup_iInf_eq_iInf_min [Finite ι] (l r : ι → ℤ)
   obtain ⟨hy, hz⟩ := hp x hx
   exact Submodule.mem_sup.mpr ⟨_, hy, _, hz, add_sub_cancel _ _⟩
 
-/-- For an exhaustive family one can correct a single prescribed value
-without affecting any other label modulo its specified step. -/
-theorem exists_single_approximation [Finite ι]
-    (hex : ∀ i, ⨆ n, P i n = ⊤)
-    (i : ι) (hs : ∀ j, j ≠ i → ∀ m n, IsUnit (e j m - e i n))
-    (r : ι → ℤ) (x : M) :
+/-- Correct one component of a vector with a known lower bound there. Only
+the grades crossed at that component need to separate from the other labels. -/
+theorem exists_single_approximation_of_mem [Finite ι]
+    {b : ι → ℤ} (i : ι) (r : ι → ℤ) {t : ℤ} {x : M}
+    (ht : x ∈ P i t) (hb : ∀ j, j ≠ i → x ∈ P j (b j))
+    (hs : ∀ j, j ≠ i → ∀ m ∈ Set.Ico (b j) (r j), ∀ n ∈ Set.Ico t (r i), IsUnit (e j m - e i n)) :
     ∃ y, x - y ∈ P i (r i) ∧ ∀ j, j ≠ i → y ∈ P j (r j) := by
   classical
-  obtain ⟨b, hb⟩ := Submodule.exists_mem_intersectionStep_of_iSup_eq_top ha hex x
-  rw [Submodule.mem_intersectionStep] at hb
   let low (j : ι) := min (b j) (r j)
-  let l (j : ι) := if j = i then low j else r j
+  let l (j : ι) := if j = i then t else r j
   let u (j : ι) := if j = i then r j else low j
   have hx : x ∈ (⨅ j, P j (l j)) ⊔ ⨅ j, P j (u j) := by
     rw [sup_iInf_eq_iInf_min ha hc l u (by
@@ -126,13 +124,32 @@ theorem exists_single_approximation [Finite ι]
       simp only [Set.mem_Ico, l, u, low] at hm hn
       have hk : k = i := by by_contra h; simp [h] at hn; omega
       subst k
-      exact hs j (by intro h; simp [h] at hm; omega) m n)]
-    refine (Submodule.mem_iInf _).mpr fun j ↦ ha j ?_ (hb j)
-    by_cases hj : j = i <;> simp [l, u, low, hj]
+      have hj : j ≠ i := by intro h; simp [h] at hm; omega
+      simp only [ite_eq_right hj] at hm
+      exact hs j hj m ⟨by omega, hm.2⟩ n (by simpa using hn))]
+    refine (Submodule.mem_iInf _).mpr fun j ↦ ?_
+    by_cases hj : j = i
+    · subst j
+      simp only [l, u, ite_true]
+      exact ha i (min_le_left _ _) ht
+    · refine ha j ?_ (hb j hj)
+      simp [l, u, low, hj]
   obtain ⟨y, hy, z, hz, rfl⟩ := Submodule.mem_sup.mp hx
   refine ⟨y, ?_, fun j hj ↦ ?_⟩
   · simpa [u] using (Submodule.mem_iInf _).mp hz i
   · simpa [l, hj] using (Submodule.mem_iInf _).mp hy j
+
+/-- For an exhaustive family one can correct a single prescribed value
+without affecting any other label modulo its specified step. -/
+theorem exists_single_approximation [Finite ι]
+    (hex : ∀ i, ⨆ n, P i n = ⊤)
+    (i : ι) (hs : ∀ j, j ≠ i → ∀ m n, IsUnit (e j m - e i n))
+    (r : ι → ℤ) (x : M) :
+    ∃ y, x - y ∈ P i (r i) ∧ ∀ j, j ≠ i → y ∈ P j (r j) := by
+  obtain ⟨b, hb⟩ := Submodule.exists_mem_intersectionStep_of_iSup_eq_top ha hex x
+  exact exists_single_approximation_of_mem ha hc (b := b) i r
+    (Submodule.intersectionStep_le P i hb) (fun j _ ↦ Submodule.intersectionStep_le P j hb)
+    (fun j hj m _ n _ ↦ hs j hj m n)
 
 /-- Weak approximation to arbitrary precision at every label at once. -/
 theorem exists_simultaneous_approximation [Finite ι]
