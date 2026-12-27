@@ -36,12 +36,14 @@ theorem HasCyclePairings.exists_smul_of_self_eq_zero {z : M}
     ∃ c : ℤ, z = c • ∑ i, D i := by
   obtain ⟨a, rfl⟩ := (mem_span_range_iff_exists_fun ℤ).mp hz
   rw [h.pairing_sum_sum hd, neg_eq_zero] at hz'
-  have he (i j : ZMod n) : a i ≤ a j := by
-    have := two_mul_sub_le_dotProduct_cyclicLaplacian a i j
-    omega
-  refine ⟨a 0, ?_⟩
-  rw [Finset.smul_sum]
-  exact Finset.sum_congr rfl fun i _ ↦ by rw [le_antisymm (he i 0) (he 0 i)]
+  rw [dotProduct_cyclicLaplacian_mulVec] at hz'
+  have he (i : ZMod n) : a i = a (i + 1) :=
+    sub_eq_zero.mp (mul_self_eq_zero.mp
+      ((Finset.sum_eq_zero_iff_of_nonneg fun j _ ↦ mul_self_nonneg _).mp hz' i
+        (Finset.mem_univ _)))
+  have hp (i : ZMod n) : B (D i) (∑ j, a j • D j) = 0 := by
+    rw [h.boundary_pairing hd, ← he i, he (i - 1), sub_add_cancel, sub_self]
+  exact ⟨a 0, by simp only [h.coeff_eq_const_of_pairing_eq_zero hd a hp, Finset.smul_sum]⟩
 
 include h hd in
 /-- An effective boundary contribution to a degree-one class of square

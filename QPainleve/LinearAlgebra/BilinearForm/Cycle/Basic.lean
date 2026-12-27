@@ -9,7 +9,8 @@ public import Mathlib.Data.ZMod.Basic
 public import TauCeti.LinearAlgebra.Matrix.CyclicLaplacian
 
 import Mathlib.LinearAlgebra.Matrix.Block
-import TauCeti.LinearAlgebra.BilinearMap.Sum
+import TauCeti.LinearAlgebra.Matrix.BilinearForm.Rank
+import TauCeti.Data.ZMod.Torsor
 
 /-!
 # Cyclic pairings and independence in a cycle of vectors
@@ -81,7 +82,8 @@ theorem HasCyclePairings.pairing_sum_smul (a : ZMod n → R) (k : ZMod n) :
   simp only [Matrix.sub_mulVec, Matrix.mulVec_diagonal, Pi.sub_apply,
     cyclicLaplacian_mulVec_apply] at hrow
   rw [← hrow]
-  simp [Matrix.mulVec, dotProduct, mul_comm]
+  rw [← Fintype.linearCombination_apply, ← toMatrixAux_mulVec_apply]
+  rfl
 
 include h in
 /-- The unweighted total is null exactly when the Gram matrix is the negative
@@ -100,21 +102,46 @@ variable (hd : ∀ i, B (D i) (∑ j, D j) = 0)
 
 include h hd
 
+private theorem HasCyclePairings.pairing_row (a : ZMod n → R) (i : ZMod n) :
+    B (D i) (∑ j, a j • D j) = -((cyclicLaplacian n R *ᵥ a) i) := by
+  have he : toMatrixAux D B = -cyclicLaplacian n R :=
+    h.gram_eq_neg_cyclicLaplacian_iff.mpr hd
+  rw [← Fintype.linearCombination_apply, ← toMatrixAux_mulVec_apply, he, neg_mulVec, Pi.neg_apply]
+
 /-- Pairing two combinations on a null cycle gives the negative Laplacian form. -/
 theorem HasCyclePairings.pairing_sum_sum (a b : ZMod n → R) :
     B (∑ i, a i • D i) (∑ j, b j • D j) = -(a ⬝ᵥ (cyclicLaplacian n R *ᵥ b)) := by
-  have he := h.gram_eq_neg_cyclicLaplacian_iff.mpr hd
-  rw [← dotProduct_neg, ← neg_mulVec, ← he]
-  simp only [LinearMap.apply_sum_smul_sum_smul, smul_eq_mul, dotProduct, mulVec,
-    Matrix.of_apply, Finset.mul_sum, mul_comm]
+  simp only [BilinForm.sum_left, BilinForm.smul_left,
+    h.pairing_row hd, mul_neg, Finset.sum_neg_distrib, dotProduct]
 
 /-- Pairing with one component of a null cycle takes a cyclic second difference. -/
 theorem HasCyclePairings.boundary_pairing (a : ZMod n → R) (i : ZMod n) :
     B (D i) (∑ j, a j • D j) = a (i + 1) - a i - (a i - a (i - 1)) := by
-  have he := congrFun (congrFun (h.gram_eq_neg_cyclicLaplacian_iff.mpr hd) i) i
-  simp only [Matrix.of_apply, Matrix.neg_apply] at he
-  rw [h.pairing_sum_smul, he]
+  rw [h.pairing_row hd, cyclicLaplacian_mulVec_apply]
   ring
+
+/-- On a null cycle over an additively torsion-free ring, a combination
+orthogonal to every component has constant coefficients. -/
+theorem HasCyclePairings.coeff_eq_const_of_pairing_eq_zero [IsAddTorsionFree R]
+    (a : ZMod n → R) (ha : ∀ j, B (D j) (∑ i, a i • D i) = 0) (i : ZMod n) :
+    a i = a 0 := by
+  let d (j : ZMod n) := a j - a (j - 1)
+  have he (j : ZMod n) : d ((1 : ZMod n) +ᵥ j) = d j := by
+    have hj := ha j
+    rw [h.boundary_pairing hd] at hj
+    simpa only [vadd_eq_add, add_comm 1 j, d, add_sub_cancel_right, sub_eq_zero] using hj
+  have hc := eq_of_forall_vadd_one_eq he 0
+  have hz : d 0 = 0 := by
+    have hsum : ∑ j, d j = 0 := by
+      simp only [d, Finset.sum_sub_distrib]
+      exact sub_eq_zero.mpr (Equiv.sum_comp (Equiv.subRight 1) a).symm
+    simp only [hc, Finset.sum_const, Finset.card_univ, ZMod.card] at hsum
+    exact eq_of_nsmul_eq_nsmul_of_addCommute (NeZero.ne n) (AddCommute.all _ _)
+      (hsum.trans (nsmul_zero n).symm)
+  refine eq_of_forall_vadd_one_eq (n := n) (f := a) ?_ 0 i
+  intro j
+  simpa only [vadd_eq_add, add_comm 1 j, d, add_sub_cancel_right, sub_eq_zero] using
+    (hc (j + 1)).trans hz
 
 end Gram
 

@@ -387,7 +387,7 @@ theorem exists_cycle_reversing_involution
       (eq_comm : j + 1 = i ↔ i = j + 1)]
   have hd (i : ZMod n) : B (D i) (∑ j, D j) = 0 := by
     rw [hSymm.eq, BoundaryCycle.pairing_sum hIntersection]
-  let j₀ := ∑ i, i * (B (D i) (B.toPerfPair.symm ℓ) : ZMod n)
+  let j₀ := hp.degreeMoment hd (Submodule.Quotient.mk (B.toPerfPair.symm ℓ))
   obtain ⟨f, ⟨-, hff, hpD⟩, -⟩ := hp.existsUnique_degree_one_at_residue hd hSymm
     hCharacteristic (B.toPerfPair.symm ℓ) (by rwa [hSymm.eq])
   have hfD (j : ZMod n) : B f (D j) = if j = j₀ then 1 else 0 := by
