@@ -7,7 +7,7 @@ module
 
 public import Mathlib.LinearAlgebra.Quotient.Defs
 public import Mathlib.LinearAlgebra.TensorProduct.Tower
-import TauCeti.LinearAlgebra.TensorProduct.Subquotient
+import Mathlib.LinearAlgebra.TensorProduct.RightExactness
 
 /-! # Tensoring submodule inclusions and cyclic submodules -/
 
@@ -25,16 +25,23 @@ theorem Submodule.injective_lTensor_inclusion {R M A : Type*} [CommSemiring R]
 
 open TensorProduct
 
-/-- If the numerator embeds after base change, the tensor projection to a
-subquotient kills precisely the tensors that land in the extended denominator. -/
-theorem Submodule.mkQ_lTensor_eq_zero_iff {R M S : Type*} [CommRing R] [Ring S] [Algebra R S]
-    [AddCommGroup M] [Module R M] {P Q : Submodule R M} (h : Q ≤ P)
+/-- If the numerator stays embedded after tensoring, the tensor projection to a
+subquotient kills precisely the tensors that come from the denominator. -/
+theorem Submodule.mkQ_lTensor_eq_zero_iff {R M S : Type*} [CommRing R]
+    [AddCommGroup S] [Module R S] [AddCommGroup M] [Module R M]
+    {P Q : Submodule R M} (h : Q ≤ P)
     (hi : Function.Injective (P.subtype.lTensor S)) (y : S ⊗[R] P) :
-    (Q.comap P.subtype).mkQ.lTensor S y = 0 ↔ P.subtype.lTensor S y ∈ Q.baseChange S := by
-  rw [← baseChangeSubquotientMap_baseChangeEquivOfInjective hi Q,
-    ← LinearMap.mem_ker, ker_baseChangeSubquotientMap hi (Or.inl h), mem_comap, subtype_apply,
-    baseChangeEquivOfInjective_apply]
-  rfl
+    (Q.comap P.subtype).mkQ.lTensor S y = 0 ↔
+      P.subtype.lTensor S y ∈ LinearMap.range (Q.subtype.lTensor S) := by
+  let e := comapSubtypeEquivOfLe h
+  have he : P.subtype ∘ₗ (Q.comap P.subtype).subtype = Q.subtype ∘ₗ e.toLinearMap := rfl
+  have hr : LinearMap.range (P.subtype.lTensor S ∘ₗ (Q.comap P.subtype).subtype.lTensor S) =
+      LinearMap.range (Q.subtype.lTensor S) := by
+    rw [← LinearMap.lTensor_comp, he, LinearMap.lTensor_comp,
+      LinearMap.range_comp_of_range_eq_top _ (LinearMap.range_eq_top.mpr
+        (LinearMap.lTensor_surjective S e.surjective))]
+  rw [← LinearMap.mem_ker, lTensor_mkQ, ← hr, LinearMap.range_comp, ← mem_comap,
+    comap_map_eq_of_injective hi]
 
 variable {R M : Type*} (A : Type*) [CommSemiring R] [Semiring A] [Algebra R A]
   [AddCommMonoid M] [Module R M]
