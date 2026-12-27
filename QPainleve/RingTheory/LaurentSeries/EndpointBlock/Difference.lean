@@ -135,32 +135,6 @@ theorem bijOn_symm_sub_weight_iff (c ν : ℚ) :
     (ZMod.isUnit_intCast_of_bezout hb)).trans
     (fullProductCondition_weight_iff q τ σ ha hb c ν)
 
-/-- At q = 1 the reverse difference tests separation of the two parameters
-at equal slope, with the reverse cutoff at unequal slopes. -/
-theorem bijOn_symm_sub_weight_one_iff (c ν : ℚ) :
-    Set.BijOn (fun X ↦ (cyclicMatrixShift a b (weight τ a ℓ r : ZMod m → Rˣ)
-      (weight σ b s t : ZMod n → Rˣ) 1).symm X - X)
-      (cyclicMatrixLattice R R m n (c + (ν / n - ν / m)))
-      (cyclicMatrixLattice R R m n
-        (c + (ν / n - ν / m) + min 0 ((b : ℚ) / n - (a : ℚ) / m))) ↔
-      ((a : ℚ) / m = (b : ℚ) / n → IsUnit ((τ : R) - (σ : R))) :=
-  (bijOn_symm_sub_weight_iff 1 τ σ ha hb c ν).trans
-    ((bijOn_sub_weight_iff 1 τ σ ha hb c ν).symm.trans (bijOn_sub_weight_one_iff τ σ ha hb c ν))
-
-omit hb in
-/-- The reverse diagonal difference is bijective on positive weights exactly
-when every positive power of q is separated from one. -/
-theorem bijOn_symm_sub_weight_self_iff :
-    Set.BijOn (fun X ↦ (cyclicMatrixShift a a (weight τ a ℓ r : ZMod m → Rˣ)
-      (weight τ a ℓ r : ZMod m → Rˣ) q).symm X - X)
-      (cyclicMatrixLattice R R m m (1 / (m : ℚ)))
-      (cyclicMatrixLattice R R m m (1 / (m : ℚ))) ↔
-      ∀ k : ℕ, 0 < k → IsUnit ((q : R) ^ k - 1) := by
-  have he := (bijOn_symm_sub_weight_iff q τ τ ha ha (1 / (m : ℚ)) 0).trans
-    (bijOn_sub_weight_iff q τ τ ha ha (1 / (m : ℚ)) 0).symm
-  simp only [sub_self, add_zero, min_self] at he
-  exact he.trans (bijOn_sub_weight_self_iff q τ ha)
-
 /-- A single nonresonance test starting at the input cutoff suffices for
 a solution preserving every weight bound, including both endpoint offsets. -/
 theorem existsUnique_solution_of_weight
