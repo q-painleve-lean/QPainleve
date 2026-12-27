@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.RingTheory.LaurentSeries.DifferenceEquation.CyclicBlock
-import QPainleve.Data.ZMod.CyclicGauge
+import QPainleve.Data.ZMod.Cyclic.Gauge
 import TauCeti.Algebra.BigOperators.ZPow
 import QPainleve.Data.ZMod.IntCast
 
