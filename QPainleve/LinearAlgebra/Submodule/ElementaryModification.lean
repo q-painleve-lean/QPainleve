@@ -7,6 +7,8 @@ module
 
 public import QPainleve.LinearAlgebra.Basis.Lifting
 import TauCeti.LinearAlgebra.LinearMap.Ker
+import TauCeti.Algebra.Algebra.Hom
+import TauCeti.Algebra.Module.LinearMap.CompHom
 import TauCeti.LinearAlgebra.Basis.SMul
 import TauCeti.LinearAlgebra.LinearMap.Range
 import TauCeti.Algebra.Module.Submodule.Quotient.Basic
@@ -125,13 +127,10 @@ theorem quotient_of_diagonal :
     intro j
     simp
   let f : M →ₗ[R] J →₀ R :=
-    { (blockProjection ε c).toAddMonoidHom with
-      map_smul' := fun r y ↦ by
-        change blockProjection ε c (r • y) = r • blockProjection ε c y
-        rw [← IsScalarTower.algebraMap_smul S r y, map_smulₛₗ]
-        simp }
-  have hf (y : M) (j : J) : f y j = ε (c.repr y (.inl j)) :=
-    blockProjection_apply ε c y j
+    (blockProjection ε c).toLinearMapOfMapAlgebraMap ε.commutes
+  have hf (y : M) (j : J) : f y j = ε (c.repr y (.inl j)) := by
+    rw [show ⇑f = _ from LinearMap.coe_toLinearMapOfMapAlgebraMap _ ε.commutes]
+    exact blockProjection_apply ε c y j
   have hs (j : J) : f (c (.inl j)) = Finsupp.basisSingleOne (R := R) (ι := J) j := by
     ext i
     simp [hf, Basis.repr_self, Finsupp.single_apply, apply_ite ε]
@@ -160,8 +159,7 @@ theorem elementary_iff_diagonal [IsLocalRing R] (hreg : IsRightRegular x)
   constructor
   · rintro ⟨hn, ⟨q⟩⟩
     obtain ⟨k, B, D, -, hl, hr⟩ := exists_diagonal_of_section ε e N x hx hreg hn q
-    have : Nontrivial S :=
-      (show Function.Surjective ε from fun r ↦ ⟨algebraMap R S r, by simp⟩).nontrivial
+    have : Nontrivial S := ε.augmentation_surjective.nontrivial
     have hcard : r = w + k := by
       simpa using Fintype.card_congr (e.indexEquiv B)
     have he : r - w = k := by omega

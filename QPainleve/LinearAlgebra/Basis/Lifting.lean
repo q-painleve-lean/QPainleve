@@ -7,6 +7,8 @@ module
 
 public import Mathlib.RingTheory.LocalRing.Module
 import TauCeti.LinearAlgebra.Basis.Exact
+import TauCeti.LinearAlgebra.Basis.Basic
+import TauCeti.Algebra.Algebra.Hom
 import TauCeti.Algebra.Module.Projective.Schanuel
 
 /-!
@@ -60,11 +62,11 @@ theorem exists_basis_lifting_section [IsLocalRing R] (q : Basis J R Q)
   let := Fintype.ofFinite ι
   let g := Fintype.linearCombination R fun i ↦ f (b i)
   have hsurj : Function.Surjective g := by
-    intro x
-    obtain ⟨y, rfl⟩ := hf x
-    refine ⟨fun i ↦ ε (b.repr y i), ?_⟩
-    rw [Fintype.linearCombination_apply]
-    simpa only [map_sum, hε] using congrArg f (b.sum_repr y)
+    let F : M →ₛₗ[ε.toRingHom] Q := { f.toAddMonoidHom with map_smul' := hε }
+    let : RingHomSurjective ε.toRingHom := ⟨ε.augmentation_surjective⟩
+    unfold g
+    rw [← LinearMap.range_eq_top, Fintype.range_linearCombination]
+    exact (b.range_eq_span_comp F).symm.trans (LinearMap.range_eq_top.mpr hf)
   obtain ⟨k, d, hd, hd'⟩ := exists_basis_lifting q g hsurj
   let c := (d.baseChange S).map ((TensorProduct.piScalarRight R S S ι).trans b.equivFun.symm)
   have hc (j) : f (c j) = g (d j) := by
