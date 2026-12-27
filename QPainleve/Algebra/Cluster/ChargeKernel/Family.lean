@@ -62,10 +62,6 @@ variable (d : (Fintype.linearCombination ℤ v).ker)
   rw [mutationRelations, LinearEquiv.symm_trans_apply, LinearEquiv.ofEq_symm,
     LinearEquiv.coe_ofEq_apply, coe_chargeKernelMutation_symm_apply]
 
-theorem mutationRelations_symm_apply_of_ne {i : ι} (hi : i ≠ k) :
-    ((mutationRelations ω v k).symm d).val i = d.val i := by
-  rw [coe_mutationRelations_symm, chargeMutationEquiv_apply_of_ne _ hi]
-
 /-- At the chosen label the new weight is the positive transverse degree
 minus the old weight. -/
 @[simp↓] theorem mutationRelations_symm_apply_self (hω : ω.IsAlt) :
