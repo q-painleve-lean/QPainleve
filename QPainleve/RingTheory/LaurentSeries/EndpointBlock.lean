@@ -6,7 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.LaurentSeries.CyclicDeterminant
-public import TauCeti.RingTheory.LaurentSeries.Rescale
+import all TauCeti.RingTheory.LaurentSeries.DifferenceEquation.CyclicBlock
+import all TauCeti.RingTheory.LaurentSeries.Rescale
 import TauCeti.Algebra.BigOperators.ZPow
 import TauCeti.Algebra.Group.Action.CyclicShift
 import Mathlib.Data.ZMod.Units
@@ -78,10 +79,8 @@ omit [NeZero m] in
 theorem frobenius_eq_mulVec (x : ZMod m → R⸨X⸩) :
     frobenius m p τ a ℓ n x =
       (cyclicMonomialMatrix a (weight τ a ℓ n)).mulVec (rescale p ∘ x) := by
-  funext j
-  obtain ⟨i, rfl⟩ := (Equiv.addRight (a : ZMod m)).surjective j
-  rw [Equiv.coe_addRight, frobenius_apply_add]
-  simp [Matrix.mulVec, dotProduct, cyclicMonomialMatrix_apply]
+  rw [cyclicMonomialMatrix, LinearMap.toMatrix'_mulVec]
+  rfl
 
 omit [NeZero m] in
 /-- Semilinearity over the punctured disc. -/
@@ -124,14 +123,13 @@ theorem monomial_val (i : ZMod m) :
 theorem monomial_add_mul (m : ℕ) [NeZero m] (s k : ℤ) :
     monomial m τ n (s + m * k) =
       (↑(τ ^ (n * k)) : R) • (unitX ^ k : R⸨X⸩ˣ) • monomial m τ n s := by
-  funext i
   simp only [monomial, Int.add_mul_ediv_left _ _ (Int.natCast_ne_zero.mpr (NeZero.ne m)),
     Int.cast_add, Int.cast_mul, Int.cast_natCast, ZMod.natCast_self, zero_mul, add_zero,
-    Pi.smul_apply, Units.smul_def, val_unitX_zpow, smul_eq_mul, Pi.single_apply]
-  split
-  · rw [single_mul_single, one_mul, ← TauCeti.hahnSeries_single_smul, smul_eq_mul,
-      mul_add, zpow_add, Units.val_mul, add_comm k, mul_comm]
-  · simp
+    ← Pi.single_smul']
+  apply congrArg (Pi.single (s : ZMod m))
+  rw [Units.smul_def, val_unitX_zpow, smul_eq_mul, single_mul_single, one_mul,
+    ← TauCeti.hahnSeries_single_smul, smul_eq_mul, mul_add, zpow_add, Units.val_mul,
+    add_comm k, mul_comm]
 
 /-- After removing `z^a`, the full turn has eigenvalue `τ p^(s+(a−1)(m−1)/2)` on `u^s`. -/
 theorem iterate_frobenius_monomial (h : (m : ℤ) * ℓ + a * n = 1) (s : ℤ) :
