@@ -36,11 +36,10 @@ theorem sup_map_iInf_shift [Finite ι] (ha : ∀ i, Antitone (P i))
     (l : ι → ℤ) :
     (⨅ i, P i (l i)) ⊔ (⨅ i, P i (l i)).map F.toLinearMap =
       ⨅ i, P i (l i + min 0 (a i)) := by
-  rw [Submodule.map_iInf_shift hf, Module.End.sup_iInf_eq_iInf_min ha hc l (l + a)]
-  · simp [add_min]
-  · intro i j m hm n hn
-    simp only [Set.mem_Ico, Pi.add_apply] at hm hn
-    exact Units.isUnit_sub_of_orbit_separation (hs i j (by omega) (by omega)) _ _
+  apply Submodule.sup_map_iInf_shift_of_separated hf ha hc
+  intro i j m hm n hn
+  simp only [Set.mem_Ico] at hm hn
+  exact Units.isUnit_sub_of_orbit_separation (hs i j (by omega) (by omega)) _ _
 
 /-- For a signed elementary modification only the shifted centers must be separated.
 At bound zero there is one
@@ -56,17 +55,16 @@ theorem sup_map_iInf_signed [Finite ι] (ha : ∀ i, Antitone (P i))
       IsUnit ((↑(q ^ l i) : R) * ξ i - (↑(q ^ (-l j)) : R) * ξ j)) :
     (⨅ i, P i (l i)) ⊔ (⨅ i, P i (l i)).map F.toLinearMap =
       ⨅ i, P i (l i + min 0 (a i)) := by
-  rw [Submodule.map_iInf_shift hf, Module.End.sup_iInf_eq_iInf_min ha hc l (l + a)]
-  · simp [add_min]
-  · intro i j m hm n hn
-    simp only [Set.mem_Ico, Pi.add_apply] at hm hn
-    have si := hsign i
-    have sj := hsign j
-    have hi : a i = -1 := by omega
-    have hj : a j = 1 := by omega
-    have hm' : (1 - a i) / 2 - a i * m = l i := by rw [hi]; omega
-    have hn' : (1 - a j) / 2 - a j * n = -l j := by rw [hj]; omega
-    rw [hm', hn']
-    exact hs i j hi hj
+  apply Submodule.sup_map_iInf_shift_of_separated hf ha hc
+  intro i j m hm n hn
+  simp only [Set.mem_Ico] at hm hn
+  have si := hsign i
+  have sj := hsign j
+  have hi : a i = -1 := by omega
+  have hj : a j = 1 := by omega
+  have hm' : (1 - a i) / 2 - a i * m = l i := by rw [hi]; omega
+  have hn' : (1 - a j) / 2 - a j * n = -l j := by rw [hj]; omega
+  rw [hm', hn']
+  exact hs i j hi hj
 
 end QPainleve.ToricQConnection

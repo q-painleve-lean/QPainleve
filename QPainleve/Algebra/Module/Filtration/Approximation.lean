@@ -7,6 +7,7 @@ module
 
 public import TauCeti.LinearAlgebra.End.Preserving
 public import Mathlib.Data.Int.Interval
+import QPainleve.Algebra.Module.Filtration.Shift
 import Mathlib.Order.SuccPred.Int
 import Mathlib.Algebra.Polynomial.RingDivision
 
@@ -169,3 +170,26 @@ theorem iInf_le_iInf_iff_of_separated_spectra [Finite ι]
     ((Submodule.mem_iInf _).mp (h hm) i)
 
 end Module.End
+
+namespace Submodule
+
+variable {R M ι : Type*} [CommRing R] [AddCommGroup M] [Module R M]
+  {P : ι → ℤ → Submodule R M} {F : M ≃ₗ[R] M} {a : ι → ℤ}
+  (hf : ∀ i k, (P i k).map F.toLinearMap = P i (k + a i))
+
+include hf
+
+/-- The sum with a translate only needs separation between eigenvalues on the
+two finite intervals crossed in opposite directions by the shift. -/
+theorem sup_map_iInf_shift_of_separated [Finite ι] (ha : ∀ i, Antitone (P i))
+    {D : Module.End R M} {e : ι → ℤ → R}
+    (hc : ∀ i k, ∀ x ∈ P i k, D x - e i k • x ∈ P i (k + 1))
+    (l : ι → ℤ)
+    (hs : ∀ i j, ∀ m ∈ Set.Ico (l i + a i) (l i), ∀ n ∈ Set.Ico (l j) (l j + a j),
+      IsUnit (e i m - e j n)) :
+    (⨅ i, P i (l i)) ⊔ (⨅ i, P i (l i)).map F.toLinearMap =
+      ⨅ i, P i (l i + min 0 (a i)) := by
+  rw [map_iInf_shift hf, Module.End.sup_iInf_eq_iInf_min ha hc l (l + a) hs]
+  simp [add_min]
+
+end Submodule
