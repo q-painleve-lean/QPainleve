@@ -8,8 +8,6 @@ module
 public import QPainleve.Geometry.Toric.Fan.Picard.Contraction.Boundary
 public import QPainleve.LinearAlgebra.BilinearForm.NegOneProjection
 
-import TauCeti.LinearAlgebra.Matrix.Dual.Basic
-
 /-!
 # Ordered boundary updates in the contracted Picard marking
 
@@ -85,10 +83,8 @@ theorem contractedPicardMarking_symm_boundaryPrime_eq_projectOffNegOnes
     congr 1
     ext a
     simp only [classes, ρ, Set.mem_ofPred_eq, List.mem_map, Set.mem_image, Set.mem_compl_iff, hrays]
-  have hsymm : (B).IsSymm := by
-    refine LinearMap.BilinForm.isSymm_prod_iff.mpr
-      ⟨⟨fun a b ↦ ?_⟩, (TauCeti.isSymm_dotProductBilin (R := ℤ) (ι := Fin n)).neg⟩
-    simp only [Chow.intersectionBilinForm_apply, Chow.classIntersectionNumber_comm]
+  have hsymm : (B).IsSymm :=
+    Chow.isSymm_intersectionBilinForm_prod_neg_dotProductBilin k Z
   have hprojection (Q : Submodule ℤ _) (hQ : Submodule.span ℤ {a | a ∈ classes} = Q)
       (hcompl : IsCompl ((B).orthogonal Q) Q) :
       (B).projectOffNegOnes classes = ((B).orthogonal Q).projection Q hcompl := by

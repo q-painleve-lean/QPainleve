@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.LaurentSeries.CyclicDeterminant
+public import QPainleve.RingTheory.LaurentSeries.Multiplicity
 import all TauCeti.RingTheory.LaurentSeries.DifferenceEquation.CyclicBlock
 import all TauCeti.RingTheory.LaurentSeries.Rescale
 import TauCeti.Algebra.BigOperators.ZPow
@@ -197,5 +198,28 @@ theorem det_cyclicMonomialMatrix_weight {S : Type*} [CommRing S] (t : Sˣ)
   have ha := (ZMod.isUnit_intCast_iff_isCoprime a m).mpr ⟨ℓ, n, by linear_combination h⟩
   rw [det_cyclicMonomialMatrix, ZMod.sign_addRight_of_isUnit ha, prod_weight t a ℓ n h]
   simp
+
+section Multiplicity
+
+variable {K α : Type*} [CommSemiring K] {ι : α → Type*}
+    {m : α → ℕ} {W : Submodule K⸨X⸩ (∀ t, ι t → ZMod (m t) → K⸨X⸩)}
+    {V : ∀ t, Submodule K (ι t → K)}
+
+/-- The Frobenius of a family of endpoint blocks preserves each multiplicity
+constraint. Within one label the arrow multiplier is independent of the copy,
+even when the ranks and primitive pairs vary across labels. -/
+theorem stable_of_multiplicity (p : Kˣ) (v : α → Kˣ) (a ℓ n : α → ℤ)
+    (h : HasMultiplicity W V) :
+    Set.MapsTo (AddMonoidHom.piMap fun t ↦ AddMonoidHom.piMap fun _ : ι t ↦
+      (frobenius (m t) p (v t) (a t) (ℓ t) (n t)).toLinearMap.toAddMonoidHom) W W := by
+  intro x hx
+  apply (h.mem_iff _).mpr
+  intro t j k
+  change (fun i ↦ (frobenius (m t) p (v t) (a t) (ℓ t) (n t) (x t i) j).coeff k) ∈ V t
+  simp only [frobenius_apply, coeff_single_mul, coeff_rescale, ← mul_assoc]
+  exact (V t).smul_mem _ ((h.mem_iff x).mp hx t (j - a t)
+    (k - ((a t + (j - (a t : ZMod (m t))).val) / m t)))
+
+end Multiplicity
 
 end QPainleve.EndpointBlock
