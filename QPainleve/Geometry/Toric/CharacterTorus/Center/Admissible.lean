@@ -9,7 +9,6 @@ public import QPainleve.Geometry.Toric.CharacterTorus.Noncollision
 public import QPainleve.Geometry.Toric.CharacterTorus.RootPowers
 public import QPainleve.Geometry.Toric.CharacterTorus.TorusLocalization
 import QPainleve.Algebra.Ring.Units
-import QPainleve.Geometry.Toric.CharacterTorus.Basic
 
 /-!
 # Separation of the admissible center families
@@ -57,14 +56,6 @@ theorem isUnit_sub_translates (h : Admissible d roots (periodMap v t))
   have ha := (avoidsRootPowers_iff b v t q).mpr hr
   exact Units.isUnit_mul_zpow_sub_mul_zpow
     (ha.isUnit_div_sub_zpow (Ne.symm hij) hv.symm (n - m))
-
-/-- Inverting the coordinate on an opposite ray also separates all translates. -/
-theorem AvoidsRootPowers.isUnit_sub_translates_inv {z : Rˣ} (h : AvoidsRootPowers b v t z)
-    {i j : ι} (hij : i ≠ j) (hv : v i = -v j) (m n : ℤ) :
-    IsUnit ((↑(t i * z ^ m) : R) - ↑((t j)⁻¹ * z ^ n)) := by
-  apply Units.isUnit_mul_zpow_sub_mul_zpow
-  rw [div_inv_eq_mul]
-  exact h.isUnit_mul_sub_zpow hij hv (n - m)
 
 section Families
 

@@ -7,6 +7,7 @@ module
 
 public import QPainleve.Geometry.Toric.RelationNorm
 public import QPainleve.Geometry.Toric.CharacterTorus.PeriodMap
+import QPainleve.Algebra.Ring.Units
 
 /-!
 # Root periods of pairs of toric centers
@@ -100,6 +101,14 @@ theorem AvoidsRootPowers.isUnit_mul_sub_zpow (h : AvoidsRootPowers b v t q)
   have he := ((t i * t j).isUnit.mul hh).mul (q ^ n).isUnit
   rw [mul_sub, Units.mul_inv, sub_mul, one_mul, mul_assoc, Units.inv_mul, mul_one] at he
   simpa only [neg_sub] using he.neg
+
+/-- Inverting the coordinate on an opposite ray also separates all translates. -/
+theorem AvoidsRootPowers.isUnit_sub_translates_inv {z : Rˣ} (h : AvoidsRootPowers b v t z)
+    {i j : ι} (hij : i ≠ j) (hv : v i = -v j) (m n : ℤ) :
+    IsUnit ((↑(t i * z ^ m) : R) - ↑((t j)⁻¹ * z ^ n)) := by
+  apply Units.isUnit_mul_zpow_sub_mul_zpow
+  rw [div_inv_eq_mul]
+  exact h.isUnit_mul_sub_zpow hij hv (n - m)
 
 variable [Nontrivial R]
 
