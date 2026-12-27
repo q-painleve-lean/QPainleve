@@ -8,7 +8,6 @@ module
 public import QPainleve.RingTheory.LocalRing.Cyclic
 import QPainleve.Algebra.Module.Cyclic
 public import TauCeti.LinearAlgebra.TensorProduct.Dual
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
 /-!
 # A single coordinate on the kernel of a family of linear equations
@@ -31,18 +30,27 @@ variable {R M N : Type*} [CommRing R] [AddCommGroup M] [Module R M]
 
 local notation "Q" => Dual R M ⧸ range d.dualMap
 
+omit [Projective R N] in
 /-- A generator of the dual cokernel separates solutions with values in
 every module. -/
 theorem injective_ker_rTensor_coordinate {T : Type*} [AddCommGroup T] [Module R T]
     (hc : span R {(range d.dualMap).mkQ c} = ⊤) :
     Function.Injective (fun x : ker (d.rTensor T) ↦ tensorEquivDualHom R M T x.val c) := by
   intro x y he
-  apply (kerRTensorEquivHomDualCokernel T d).injective
-  have hs : Function.Surjective (toSpanSingleton R _ ((range d.dualMap).mkQ c)) := by
-    rw [← range_eq_top, range_toSpanSingleton, hc]
-  apply (LinearMap.cancel_right hs).mp
-  simp only [comp_toSpanSingleton, mkQ_apply, kerRTensorEquivHomDualCokernel_apply_mk]
-  rw [show tensorEquivDualHom R M T x.val c = tensorEquivDualHom R M T y.val c from he]
+  have h (z : ker (d.rTensor T)) :
+      range d.dualMap ≤ LinearMap.ker (tensorEquivDualHom R M T z.val) := by
+    rintro _ ⟨φ, rfl⟩
+    have hz : (φ.comp d).rTensor T z.val = 0 := by
+      rw [rTensor_comp, comp_apply, LinearMap.mem_ker.mp z.property, map_zero]
+    have he := tensorEquivDualHom_rTensor T (φ.comp d) z.val
+    rw [hz, map_zero] at he
+    exact (LinearMap.congr_fun he LinearMap.id).symm
+  have heq : (range d.dualMap).liftQ _ (h x) = (range d.dualMap).liftQ _ (h y) := by
+    apply LinearMap.ext_on hc
+    simpa only [Set.eqOn_singleton, mkQ_apply, liftQ_apply] using he
+  apply Subtype.ext
+  apply (tensorEquivDualHom R M T).injective
+  exact LinearMap.ext fun φ ↦ LinearMap.congr_fun heq ((range d.dualMap).mkQ φ)
 
 /-- A coordinate detects all closed-fiber solutions exactly when its class
 generates the dual cokernel over the local base. -/

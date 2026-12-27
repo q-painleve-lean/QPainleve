@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.TensorProduct.KernelLine.Basic
-public import Mathlib.RingTheory.Ideal.Quotient.Operations
+public import QPainleve.LinearAlgebra.TensorProduct.Kernel
 
 /-!
 # The closed locus of normalized solutions
@@ -66,24 +66,26 @@ theorem existsUnique_universal_normalized :
     ∃! x : ker (d.rTensor (R ⧸ I)), tensorEquivDualHom R M (R ⧸ I) x.val c = 1 := by
   rw [existsUnique_normalized_iff d c hc, Ideal.Quotient.algebraMap_eq, Ideal.mk_ker]
 
-omit [Projective R N] [Module.Finite R M] [Module.Projective R M] in
-private theorem lTensor_mem {T : Type*} [AddCommGroup T] [Module R T] (f : S →ₗ[R] T)
-    (x : ker (d.rTensor S)) : f.lTensor M x.val ∈ ker (d.rTensor T) := by
-  rw [mem_ker, ← comp_apply, rTensor_comp_lTensor, ← lTensor_comp_rTensor,
-    comp_apply, mem_ker.mp x.property, map_zero]
+section
 
-omit [Projective R N] in
+variable {A U V : Type*} [CommSemiring A] [AddCommMonoid U] [Module A U]
+    [Module.Finite A U] [Module.Projective A U] [AddCommMonoid V] [Module A V]
+    (d : U →ₗ[A] V) (c : Dual A U) (B : Type*) [Semiring B] [Algebra A B]
+
 /-- Pulling a normalized solution along any algebra map preserves both
 the equations and the specified coordinate. -/
-theorem normalized_map {T : Type*} [Ring T] [Algebra R T] (f : S →ₐ[R] T)
-    (x : ker (d.rTensor S)) (hx : tensorEquivDualHom R M S x.val c = 1) :
-    f.toLinearMap.lTensor M x.val ∈ ker (d.rTensor T) ∧
-      tensorEquivDualHom R M T (f.toLinearMap.lTensor M x.val) c = 1 := by
+theorem normalized_map {T : Type*} [Semiring T] [Algebra A T] (f : B →ₐ[A] T)
+    (x : ker (d.rTensor B)) (hx : tensorEquivDualHom A U B x.val c = 1) :
+    f.toLinearMap.lTensor U x.val ∈ ker (d.rTensor T) ∧
+      tensorEquivDualHom A U T (f.toLinearMap.lTensor U x.val) c = 1 := by
   constructor
-  · exact lTensor_mem d S _ x
+  · exact d.lTensor_mem_ker_rTensor _ x.property
   · rw [tensorEquivDualHom_lTensor, comp_apply, hx, AlgHom.toLinearMap_apply, map_one]
 
+end
+
 include hc in
+omit [Projective R N] in
 /-- Once a normalized section exists, every solution is its multiple by its
 coordinate, even over an algebra with nilpotents. -/
 theorem eq_lTensor_mul_normalized (x : ker (d.rTensor S))
@@ -91,7 +93,7 @@ theorem eq_lTensor_mul_normalized (x : ker (d.rTensor S))
     y.val = (Algebra.lmul R S (tensorEquivDualHom R M S y.val c)).lTensor M x.val := by
   let u := tensorEquivDualHom R M S y.val c
   let f : S →ₗ[R] S := Algebra.lmul R S u
-  let z : ker (d.rTensor S) := ⟨_, lTensor_mem d S f x⟩
+  let z : ker (d.rTensor S) := ⟨_, d.lTensor_mem_ker_rTensor f x.property⟩
   suffices y = z from congrArg Subtype.val this
   apply d.injective_ker_rTensor_coordinate c hc
   change u = tensorEquivDualHom R M S (f.lTensor M x.val) c

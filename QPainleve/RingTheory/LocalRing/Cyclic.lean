@@ -7,7 +7,6 @@ module
 
 public import Mathlib.RingTheory.LocalRing.Module
 import Mathlib.LinearAlgebra.Dual.Lemmas
-import Mathlib.LinearAlgebra.TensorProduct.Lift
 
 /-!
 # Detecting generators over a local ring
