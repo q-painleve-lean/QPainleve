@@ -256,15 +256,6 @@ theorem torusTranslationIso_symm (χ : Chars) :
     (Φ.torusTranslationIso R χ).symm = Φ.torusTranslationIso R χ⁻¹ :=
   Iso.ext rfl
 
-/-- Translation on the toric model restricts to translation on its marking. -/
-@[reassoc]
-theorem zeroConeChartι_comp_torusTranslationIso_hom [Nonempty Φ.cones] (χ : Chars) :
-    Φ.zeroConeChartι R ≫ (Φ.torusTranslationIso R χ).hom =
-      (Φ.lattice.affineChartTranslationIso R ⊥ χ).hom ≫ Φ.zeroConeChartι R := by
-  obtain ⟨σ⟩ := ‹Nonempty Φ.cones›
-  rw [Φ.zeroConeChartι_def R (Φ.bot_mem σ.property)]
-  exact Φ.affineChartι_comp_torusTranslationIso_hom R χ _
-
 section FunctionField
 
 variable [IsDomain R] [Nonempty Φ.cones]
