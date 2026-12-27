@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Filtration.Grade
-public import Mathlib.LinearAlgebra.TensorProduct.Tower
 import QPainleve.LinearAlgebra.TensorProduct.Directed
 
 /-!
@@ -23,17 +22,18 @@ open Submodule
 
 namespace QPainleve.ToricQConnection.Filtration
 
-variable {ι R M : Type*} [Fintype ι] [Ring R] [AddCommGroup M] [Module R M]
+variable {ι R M : Type*} [Fintype ι] [Semiring R] [AddCommMonoid M] [Module R M]
   {F : ι → ℤ → Submodule R M} {d : ι → ℤ} {j : ι}
 
-/-- Lowering all the other bounds computes an individual step. -/
+/-- Admissible intersections exhaust a step if every tuple with that coordinate
+admits a refinement by an admissible tuple. -/
 theorem iSup_intersectionStep (ha : ∀ i, Antitone (F i)) (hex : ∀ i, ⨆ n, F i n = ⊤)
-    (hk : ∃ k, k ≠ j ∧ 0 < d k) (s : ℤ) :
-    ⨆ b : Bounds d j s, intersectionStep F b.val = F j s := by
+    (s : ℤ) {δ : ℤ} (href : ∀ a : ι → ℤ, a j = s → ∃ b : Bounds d j s δ, b.val ≤ a) :
+    ⨆ b : Bounds d j s δ, intersectionStep F b.val = F j s := by
   refine le_antisymm (iSup_le fun b ↦ ?_) fun x hx ↦ ?_
   · simpa only [b.property.1] using intersectionStep_le F (h := b.val) j
-  · obtain ⟨b, hb⟩ := exists_mem_intersectionStep ha hex hk hx
-    exact le_iSup (fun b : Bounds d j s ↦ intersectionStep F b.val) b hb
+  · obtain ⟨b, hb⟩ := exists_mem_intersectionStep ha hex href hx
+    exact le_iSup (fun b : Bounds d j s δ ↦ intersectionStep F b.val) b hb
 
 /-- A positive weight permits raising one lower bound beyond any prescribed
 degree while keeping all other bounds fixed. -/
@@ -53,28 +53,26 @@ theorem iInf_eq_bot_of_vanishing (ha : ∀ i, Antitone (F i)) (hex : ∀ i, ⨆ 
   rw [← and_forall_ne j]
   exact ⟨(mem_iInf _).mp hx _, fun i e ↦ by simpa [e] using hh i⟩
 
-variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
+variable {R M : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
   {F : ι → ℤ → Submodule R M}
 
 /-- Tensor injectivity on the positive intersections suffices for tensor
-injectivity on the whole step, even for a nonflat coefficient module. -/
+injectivity on the whole step when admissible tuples refine all bounds fixing it. -/
 theorem injective_lTensor_step (ha : ∀ i, Antitone (F i)) (hex : ∀ i, ⨆ n, F i n = ⊤)
-    (hd : 0 ≤ d) (hk : ∃ k, k ≠ j ∧ 0 < d k)
     {A : Type*} [AddCommMonoid A] [Module R A]
     (hi : ∀ h, h ⬝ᵥ d < 1 → Function.Injective ((intersectionStep F h).subtype.lTensor A))
-    (s : ℤ) : Function.Injective ((F j s).subtype.lTensor A) := by
-  obtain ⟨b, _⟩ := exists_bounds_le hk (h := fun _ ↦ s) rfl
-  have : Nonempty (Bounds d j s) := ⟨b⟩
-  refine injective_lTensor_subtype_of_directed ?_ ?_ (iSup_intersectionStep ha hex hk s)
-  · exact (directed_bounds hd).mono_comp (· ≥ ·) (g := intersectionStep F)
+    (s : ℤ) (href : ∀ a : ι → ℤ, a j = s → ∃ b : Bounds d j s 0, b.val ≤ a) :
+    Function.Injective ((F j s).subtype.lTensor A) := by
+  have : Nonempty (Bounds d j s 0) := (href (fun _ ↦ s) rfl).nonempty
+  refine injective_lTensor_subtype_of_directed ?_ ?_ (iSup_intersectionStep ha hex s href)
+  · exact (directed_bounds href).mono_comp (· ≥ ·) (g := intersectionStep F)
       (fun _ _ h ↦ antitone_intersectionStep F ha h)
-  · intro a
-    exact hi _ (lt_of_le_of_lt (le_add_of_nonneg_right (hd j)) a.property.2)
+  · exact fun a ↦ hi _ (by simpa only [add_zero] using a.property.2)
 
 /-- After changing the base, vanishing of the recomputed intersections of
 negative expected rank forces separatedness of each positive-weight filtration. -/
 theorem iInf_baseChange_eq_bot (ha : ∀ i, Antitone (F i)) (hex : ∀ i, ⨆ n, F i n = ⊤)
-    (hj : 0 < d j) {S : Type*} [Ring S] [Algebra R S]
+    (hj : 0 < d j) {S : Type*} [Semiring S] [Algebra R S]
     (hz : ∀ h, 1 < h ⬝ᵥ d → (⨅ i, (F i (h i)).baseChange S) = ⊥) :
     ⨅ n, (F j n).baseChange S = ⊥ := by
   refine iInf_eq_bot_of_vanishing (F := fun i n ↦ (F i n).baseChange S)

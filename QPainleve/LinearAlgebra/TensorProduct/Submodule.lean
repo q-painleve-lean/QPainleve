@@ -5,11 +5,40 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import Mathlib.LinearAlgebra.Quotient.Defs
 public import Mathlib.LinearAlgebra.TensorProduct.Tower
+import Mathlib.LinearAlgebra.TensorProduct.RightExactness
 
-/-! # Scalar extension of cyclic submodules -/
+/-! # Tensoring submodule inclusions and cyclic submodules -/
 
 public section
+
+/-- If the inclusion of `P` in the ambient module remains injective after
+tensoring by `A`, its inclusion in any intermediate submodule does as well. -/
+theorem Submodule.injective_lTensor_inclusion {R M A : Type*} [CommSemiring R]
+    [AddCommMonoid M] [Module R M] [AddCommMonoid A] [Module R A]
+    {P Q : Submodule R M} (h : P ≤ Q) (hi : Function.Injective (P.subtype.lTensor A)) :
+    Function.Injective ((inclusion h).lTensor A) := by
+  apply Function.Injective.of_comp (f := Q.subtype.lTensor A)
+  rw [← LinearMap.coe_comp, ← LinearMap.lTensor_comp, subtype_comp_inclusion]
+  exact hi
+
+open TensorProduct
+
+/-- If the numerator stays embedded after tensoring, the tensor projection to a
+subquotient kills precisely the tensors that come from the denominator. -/
+theorem Submodule.mkQ_lTensor_eq_zero_iff {R M S : Type*} [CommRing R]
+    [AddCommGroup S] [Module R S] [AddCommGroup M] [Module R M]
+    {P Q : Submodule R M} (h : Q ≤ P)
+    (hi : Function.Injective (P.subtype.lTensor S)) (y : S ⊗[R] P) :
+    (Q.comap P.subtype).mkQ.lTensor S y = 0 ↔
+      P.subtype.lTensor S y ∈ LinearMap.range (Q.subtype.lTensor S) := by
+  have hr : LinearMap.range (P.subtype.lTensor S ∘ₗ (Q.comap P.subtype).subtype.lTensor S) =
+      LinearMap.range (Q.subtype.lTensor S) := by
+    rw [← LinearMap.lTensor_comp, LinearMap.lTensor_range, LinearMap.range_comp,
+      range_subtype, map_comap_subtype, inf_eq_right.mpr h]
+  rw [← LinearMap.mem_ker, lTensor_mkQ, ← hr, LinearMap.range_comp, ← mem_comap,
+    comap_map_eq_of_injective hi]
 
 variable {R M : Type*} (A : Type*) [CommSemiring R] [Semiring A] [Algebra R A]
   [AddCommMonoid M] [Module R M]
