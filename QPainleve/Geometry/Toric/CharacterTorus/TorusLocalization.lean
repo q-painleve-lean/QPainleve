@@ -7,7 +7,6 @@ module
 
 public import QPainleve.Geometry.Toric.CharacterTorus.Basic
 public import QPainleve.Geometry.Toric.CharacterTorus.PeriodLocalization
-public import TauCeti.Algebra.Group.FreeAbelianCharacter
 public import QPainleve.Geometry.Toric.Period.Map
 import TauCeti.Algebra.MonoidAlgebra.IntegrallyClosed
 public import TauCeti.Algebra.MonoidAlgebra.Units
