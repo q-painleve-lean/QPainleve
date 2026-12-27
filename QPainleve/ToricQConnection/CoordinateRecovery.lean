@@ -36,7 +36,7 @@ theorem bijective_algebraMap_of_projected_pencil
     (f : M →ₗ[A] N) [Module.Finite A (N ⧸ range f)]
     (ρ : V →ₗ[T] W) (hρ : Surjective ρ) (e : V ≃ₗ[T] V) (y : T)
     (hf : f.baseChange T = ρ - y • (ρ ∘ₗ e.toLinearMap))
-    {Q : Type*} [AddCommGroup Q] [Module T Q] [Nontrivial Q]
+    {Q : Type*} [AddCommMonoid Q] [Module T Q] [Nontrivial Q]
     (i : let D := e.symm.toLinearMap - y • LinearMap.id
          ((V ⧸ range D) ⧸ range (D.kerToCoker ρ)) ≃ₗ[T] Q)
     {s : Set A} (hs : Algebra.adjoin K s = ⊤)
