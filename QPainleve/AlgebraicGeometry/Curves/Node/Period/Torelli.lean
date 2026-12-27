@@ -84,12 +84,10 @@ variable
 
 include hclass hcanD hcanE hrootD hrootE hperiod
 
-/-- Signed Torelli for anticanonical pairs without internal `(-2)`-curves.
-A Picard isometry sending one ample class to an ample class, matching the
-specified boundary components and intertwining the signed periods is induced
-by a pair isomorphism with the given action on the ordered branches. -/
-theorem exists_pair_iso_of_root_free_signed_boundary_period
-    {H : LineBundleClass Y} (hH : H.IsAmple) (hGH : (G (Additive.ofMul H)).toMul.IsAmple) :
+private theorem signedTorelli_of_ample_or_nef
+    (hpos : (∃ H : LineBundleClass Y, H.IsAmple ∧ (G (Additive.ofMul H)).toMul.IsAmple) ∨
+      ((K(X))⁻¹.IsNef k₀ g(X) ∧ (K(Y))⁻¹.IsNef k₀ g(Y) ∧
+        Chow.classIntersectionNumber k₀ Y (K(Y))⁻¹ (K(Y))⁻¹ = 0)) :
     Nonempty (SignedTorelliPairIso (D := D) (E := E) A C
       (fun L ↦ (G (Additive.ofMul L)).toMul) act) :=
   withRationalSurface[k₀,X,withRationalSurface[k₀,Y,by
@@ -99,11 +97,24 @@ theorem exists_pair_iso_of_root_free_signed_boundary_period
   have gE := hE.genus_blowupComponent_eq_zero_of_anticanonical C hcanE
   rw [hE.anticanonicalBoundaryPeriod_eq_boundaryPeriod C hcanE gE,
     hD.anticanonicalBoundaryPeriod_eq_boundaryPeriod A hcanD gD] at hperiod
-  exact D.exists_pair_iso_of_root_free_signed_boundary_period_of_toric_presentation
-    k₀ A C hD hE act G hclass hcanD hcanE
-    (Chow.prime_self_intersection_ne_neg_two_off_boundary k₀ hD hcanD hrootD)
-    (Chow.prime_self_intersection_ne_neg_two_off_boundary k₀ hE hcanE hrootE)
-    gD gE hperiod hpres hH hGH]]
+  have hrD := Chow.prime_self_intersection_ne_neg_two_off_boundary k₀ hD hcanD hrootD
+  have hrE := Chow.prime_self_intersection_ne_neg_two_off_boundary k₀ hE hcanE hrootE
+  rcases hpos with ⟨H, hH, hGH⟩ | ⟨hnefD, hnefE, hsq⟩
+  · exact D.exists_pair_iso_of_root_free_signed_boundary_period_of_toric_presentation
+      k₀ A C hD hE act G hclass hcanD hcanE hrD hrE gD gE hperiod hpres hH hGH
+  · exact D.exists_pair_iso_of_root_free_signed_boundary_period_of_toric_presentation_of_nef
+      k₀ A C hD hE act G hclass hcanD hcanE hrD hrE gD gE hperiod hpres hnefD hnefE hsq]]
+
+/-- Signed Torelli for anticanonical pairs without internal `(-2)`-curves.
+A Picard isometry sending one ample class to an ample class, matching the
+specified boundary components and intertwining the signed periods is induced
+by a pair isomorphism with the given action on the ordered branches. -/
+theorem exists_pair_iso_of_root_free_signed_boundary_period
+    {H : LineBundleClass Y} (hH : H.IsAmple) (hGH : (G (Additive.ofMul H)).toMul.IsAmple) :
+    Nonempty (SignedTorelliPairIso (D := D) (E := E) A C
+      (fun L ↦ (G (Additive.ofMul L)).toMul) act) :=
+  signedTorelli_of_ample_or_nef D A C hD hE act G hclass hcanD hcanE hrootD hrootE hperiod
+    (Or.inl ⟨H, hH, hGH⟩)
 
 /-- For root-free pairs with nef anticanonical boundary of square zero,
 compatibility of the boundary classes and signed periods suffices to realize
@@ -113,17 +124,7 @@ theorem exists_pair_iso_of_root_free_signed_boundary_period_of_nef
     (hsq : Chow.classIntersectionNumber k₀ Y (K(Y))⁻¹ (K(Y))⁻¹ = 0) :
     Nonempty (SignedTorelliPairIso (D := D) (E := E) A C
       (fun L ↦ (G (Additive.ofMul L)).toMul) act) :=
-  withRationalSurface[k₀,X,withRationalSurface[k₀,Y,by
-  have hpres := D.hasToricPresentation_of_anticanonical_cycle k₀ (Pi.basisFun ℤ (Fin 2))
-    (isIntegralLattice_intCast 2) A hD hcanD
-  have gD := hpres.genus_blowupComponent_eq_zero hD
-  have gE := hE.genus_blowupComponent_eq_zero_of_anticanonical C hcanE
-  rw [hE.anticanonicalBoundaryPeriod_eq_boundaryPeriod C hcanE gE,
-    hD.anticanonicalBoundaryPeriod_eq_boundaryPeriod A hcanD gD] at hperiod
-  exact D.exists_pair_iso_of_root_free_signed_boundary_period_of_toric_presentation_of_nef
-    k₀ A C hD hE act G hclass hcanD hcanE
-    (Chow.prime_self_intersection_ne_neg_two_off_boundary k₀ hD hcanD hrootD)
-    (Chow.prime_self_intersection_ne_neg_two_off_boundary k₀ hE hcanE hrootE)
-    gD gE hperiod hpres hnefD hnefE hsq]]
+  signedTorelli_of_ample_or_nef D A C hD hE act G hclass hcanD hcanE hrootD hrootE hperiod
+    (Or.inr ⟨hnefD, hnefE, hsq⟩)
 
 end AlgebraicGeometry.Scheme.IdealSheafData
