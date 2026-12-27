@@ -44,16 +44,11 @@ def normalizedCongr (e : L ≃ₗ[R] L') (f : M ≃ₗ[R] M') :
 
 @[simp] theorem normalizedCongr_refl :
     normalizedCongr (.refl R L) (.refl R M) = .refl R _ := by
-  exact LinearEquiv.toLinearMap_injective (TensorProduct.ext' fun _ _ ↦ rfl)
+  simp only [normalizedCongr, LinearEquiv.refl_symm, LinearEquiv.dualMap_refl,
+    TensorProduct.congr_refl_refl]
 
 @[simp] theorem normalizedCongr_symm (e : L ≃ₗ[R] L') (f : M ≃ₗ[R] M') :
     (normalizedCongr e f).symm = normalizedCongr e.symm f.symm := by rfl
-
-theorem normalizedCongr_trans (e : L ≃ₗ[R] L') (f : M ≃ₗ[R] M')
-    (e' : L' ≃ₗ[R] L'') (f' : M' ≃ₗ[R] M'') :
-    (normalizedCongr e f).trans (normalizedCongr e' f') =
-      normalizedCongr (e.trans e') (f.trans f') := by
-  exact (TensorProduct.congr_trans e'.symm.dualMap f' e.symm.dualMap f).symm
 
 /-- Simultaneous scalar ambiguity disappears on the normalized module. -/
 @[simp] theorem normalizedCongr_smul (e : L ≃ₗ[R] L') (f : M ≃ₗ[R] M') (u : Rˣ) :
@@ -72,7 +67,9 @@ theorem normalizedCongr_cocycle (e : L ≃ₗ[R] L') (f : M ≃ₗ[R] M')
     (e' : L' ≃ₗ[R] L'') (f' : M' ≃ₗ[R] M'') (e'' : L ≃ₗ[R] L'') (f'' : M ≃ₗ[R] M'')
     (u : Rˣ) (he : e.trans e' = u • e'') (hf : f.trans f' = u • f'') :
     (normalizedCongr e f).trans (normalizedCongr e' f') = normalizedCongr e'' f'' := by
-  rw [normalizedCongr_trans, he, hf, normalizedCongr_smul]
+  refine (TensorProduct.congr_trans e'.symm.dualMap f' e.symm.dualMap f).symm.trans ?_
+  change normalizedCongr (e.trans e') (f.trans f') = _
+  rw [he, hf, normalizedCongr_smul]
 
 /-- The canonical map to Hom intertwines normalized transitions and conjugation. -/
 @[simp]
