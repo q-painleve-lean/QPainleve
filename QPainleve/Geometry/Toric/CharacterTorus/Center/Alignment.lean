@@ -36,13 +36,13 @@ open Multiplicative TauCeti
 
 namespace QPainleve.CharacterTorus
 
-variable (k : Type*) {A N : Type*} [CommMonoid k] [AddCommGroup A] [AddCommGroup N]
+variable (k : Type*) {A N : Type*} [CommGroup k] [AddCommGroup A] [AddCommGroup N]
 
 /-- The translations fixing the center coordinates are the characters trivial on the
 charge image. -/
 theorem translationKernel_eq (v : A →+ N) :
-    (v.toMultiplicative.compHom' (P := kˣ)).ker =
-      (MonoidHom.domRestrictHom v.range.toSubgroup kˣ).ker := by
+    (v.toMultiplicative.compHom' (P := k)).ker =
+      (MonoidHom.domRestrictHom v.range.toSubgroup k).ker := by
   ext z
   rw [MonoidHom.mem_ker, MonoidHom.mem_ker, MonoidHom.domRestrictHom_apply,
     MonoidHom.domRestrict_eq_one_iff]
@@ -50,23 +50,23 @@ theorem translationKernel_eq (v : A →+ N) :
 
 /-- With a reference translation `z₀`, all translations having the same action on the centers
 form a torsor for the characters of the charge quotient. -/
-def translationFiberEquiv (v : A →+ N) (z₀ : Multiplicative N →* kˣ) :
-    {z : Multiplicative N →* kˣ // z.comp v.toMultiplicative = z₀.comp v.toMultiplicative} ≃
-      (Multiplicative (N ⧸ v.range) →* kˣ) :=
-  ((v.toMultiplicative.compHom' (P := kˣ)).fiberEquivKer z₀).trans
+def translationFiberEquiv (v : A →+ N) (z₀ : Multiplicative N →* k) :
+    {z : Multiplicative N →* k // z.comp v.toMultiplicative = z₀.comp v.toMultiplicative} ≃
+      (Multiplicative (N ⧸ v.range) →* k) :=
+  ((v.toMultiplicative.compHom' (P := k)).fiberEquivKer z₀).trans
     ((MulEquiv.subgroupCongr (translationKernel_eq k v)).toEquiv.trans
-      (MonoidHom.domRestrictHomKerEquiv kˣ v.range.toSubgroup).toEquiv)
+      (MonoidHom.domRestrictHomKerEquiv k v.range.toSubgroup).toEquiv)
 
 @[simp]
-theorem translationFiberEquiv_apply (v : A →+ N) (z₀ : Multiplicative N →* kˣ)
-    (z : {z : Multiplicative N →* kˣ // z.comp v.toMultiplicative = z₀.comp v.toMultiplicative})
+theorem translationFiberEquiv_apply (v : A →+ N) (z₀ : Multiplicative N →* k)
+    (z : {z : Multiplicative N →* k // z.comp v.toMultiplicative = z₀.comp v.toMultiplicative})
     (x : N) :
     translationFiberEquiv k v z₀ z (ofAdd (x : N ⧸ v.range)) =
       (z₀ (ofAdd x))⁻¹ * z.val (ofAdd x) := (rfl)
 
 @[simp]
-theorem translationFiberEquiv_symm_apply (v : A →+ N) (z₀ : Multiplicative N →* kˣ)
-    (j : Multiplicative (N ⧸ v.range) →* kˣ) (x : N) :
+theorem translationFiberEquiv_symm_apply (v : A →+ N) (z₀ : Multiplicative N →* k)
+    (j : Multiplicative (N ⧸ v.range) →* k) (x : N) :
     ((translationFiberEquiv k v z₀).symm j).val (ofAdd x) =
       z₀ (ofAdd x) * j (ofAdd (x : N ⧸ v.range)) := (rfl)
 
@@ -146,11 +146,11 @@ theorem exists_center_translation_iff {G : Type*} [CommGroup G] [IsRootableBy G 
     exact (DFunLike.congr_fun hz (ofAdd (v.rangeRestrict a.toAdd))).trans (hχ a.toAdd)
 
 variable {N : Type*} [AddCommGroup N] {ι : Type*} [Fintype ι] (v : ι → N)
-  {R : Type*} [CommMonoid R]
+  {R : Type*} [CommGroup R]
 
 local notation "V" => Fintype.linearCombination ℤ v
 
-variable (s t : ι → Rˣ)
+variable (s t : ι → R)
 
 private theorem eq_translation_iff_on_vectors {G H : Type*} [CommGroup G] [CommGroup H]
     (x y : ι → G) (f : G →* H) (z : Multiplicative N →* H) :
@@ -160,35 +160,35 @@ private theorem eq_translation_iff_on_vectors {G H : Type*} [CommGroup G] [CommG
   classical
   simpa using eq_translation_iff V x y f z
 
-variable (z₀ : Multiplicative N →* Rˣ) (hz₀ : ∀ i, s i * z₀ (ofAdd (v i)) = t i)
+variable (z₀ : Multiplicative N →* R) (hz₀ : ∀ i, s i * z₀ (ofAdd (v i)) = t i)
 
 /-- After choosing one alignment, the possible alignments are exactly the points
 of the diagonalizable group of the charge quotient. -/
 def centerAlignmentEquiv (hz₀ : ∀ i, s i * z₀ (ofAdd (v i)) = t i) :
-    {z : Multiplicative N →* Rˣ // ∀ i, s i * z (ofAdd (v i)) = t i} ≃
-      (Multiplicative (N ⧸ (V).range) →* Rˣ) :=
+    {z : Multiplicative N →* R // ∀ i, s i * z (ofAdd (v i)) = t i} ≃
+      (Multiplicative (N ⧸ (V).range) →* R) :=
   (Equiv.subtypeEquivRight fun z ↦ by
-    refine (eq_translation_iff_on_vectors v s t (MonoidHom.id Rˣ) z).symm.trans ?_
-    rw [← (eq_translation_iff_on_vectors v s t (MonoidHom.id Rˣ) z₀).mpr hz₀, mul_right_inj]).trans
+    refine (eq_translation_iff_on_vectors v s t (MonoidHom.id R) z).symm.trans ?_
+    rw [← (eq_translation_iff_on_vectors v s t (MonoidHom.id R) z₀).mpr hz₀, mul_right_inj]).trans
     (translationFiberEquiv R (V).toAddMonoidHom z₀)
 
 @[simp] theorem centerAlignmentEquiv_apply
-    (z : {z : Multiplicative N →* Rˣ // ∀ i, s i * z (ofAdd (v i)) = t i}) (n : N) :
+    (z : {z : Multiplicative N →* R // ∀ i, s i * z (ofAdd (v i)) = t i}) (n : N) :
     centerAlignmentEquiv v s t z₀ hz₀ z (ofAdd (Submodule.Quotient.mk n : N ⧸ (V).range)) =
       (z₀ (ofAdd n))⁻¹ * z.val (ofAdd n) := by
   unfold centerAlignmentEquiv
   exact translationFiberEquiv_apply R (V).toAddMonoidHom z₀ _ n
 
 @[simp] theorem centerAlignmentEquiv_symm_apply
-    (χ : Multiplicative (N ⧸ (V).range) →* Rˣ) (n : N) :
+    (χ : Multiplicative (N ⧸ (V).range) →* R) (n : N) :
     ((centerAlignmentEquiv v s t z₀ hz₀).symm χ).val (ofAdd n) =
       z₀ (ofAdd n) * χ (ofAdd (Submodule.Quotient.mk n : N ⧸ (V).range)) :=
     translationFiberEquiv_symm_apply R (V).toAddMonoidHom z₀ χ n
 
 /-- The quotient character of an alignment commutes with changing the coefficients of
 both centers and both translations. -/
-theorem centerAlignmentEquiv_map {S : Type*} [CommMonoid S] (f : Rˣ →* Sˣ)
-    (z : {z : Multiplicative N →* Rˣ // ∀ i, s i * z (ofAdd (v i)) = t i}) :
+theorem centerAlignmentEquiv_map {S : Type*} [CommGroup S] (f : R →* S)
+    (z : {z : Multiplicative N →* R // ∀ i, s i * z (ofAdd (v i)) = t i}) :
     centerAlignmentEquiv v (f ∘ s) (f ∘ t) (f.comp z₀)
       (fun i ↦ by simpa using congrArg f (hz₀ i))
       ⟨f.comp z.val, fun i ↦ by simpa using congrArg f (z.property i)⟩ =

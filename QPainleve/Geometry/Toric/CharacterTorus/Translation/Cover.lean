@@ -8,7 +8,7 @@ module
 public import QPainleve.Geometry.Toric.CharacterTorus.Center.Alignment
 public import Mathlib.RingTheory.Finiteness.ModuleFinitePresentation
 public import Mathlib.RingTheory.RingHom.FaithfullyFlat
-import QPainleve.Algebra.AlgebraicGroup.DiagonalizableGroup.Fiber
+import TauCeti.Algebra.AlgebraicGroup.DiagonalizableGroup.Fiber
 import Mathlib.Algebra.Algebra.Shrink
 import Mathlib.RingTheory.Finiteness.Small
 
@@ -42,14 +42,19 @@ theorem exists_center_translation_with_basis
         (Units.map (algebraMap R S).toMonoidHom).comp c₁ * z.comp v.toMultiplicative =
         (Units.map (algebraMap R S).toMonoidHom).comp c₂ := by
   obtain ⟨χ, hχ, _⟩ := exists_ratio_on_image v c₁ c₂ h
-  obtain ⟨S, _, _, ⟨b⟩, z, hz⟩ := exists_extension_with_coset_basis v.range.toSubgroup χ
+  let H := v.range.toSubgroup
+  let S := MonoidAlgebra R (Multiplicative N) ⧸ fiberIdeal H.subtype χ
+  let b := (basisQuotientFiberIdeal χ H.subtype_injective).reindex
+    (Subgroup.quotientEquivOfEq H.range_subtype)
+  obtain ⟨z, hz⟩ := fiberPointsEquiv H.subtype χ S (AlgHom.id R S)
   refine ⟨S, inferInstance, inferInstance, ⟨b⟩, z, ?_⟩
   apply MonoidHom.ext
   intro a
-  rw [_root_.mul_apply]
-  apply mul_eq_of_eq_div'
-  rw [MonoidHom.comp_apply, MonoidHom.comp_apply, MonoidHom.comp_apply, ← map_div]
-  exact (hz (ofAdd (v.rangeRestrict a.toAdd))).trans (congrArg _ (hχ a.toAdd))
+  change Units.map (algebraMap R S) (c₁ a) * z (ofAdd (v a.toAdd)) =
+    Units.map (algebraMap R S) (c₂ a)
+  have he : z (ofAdd (v a.toAdd)) = Units.map (algebraMap R S) (c₂ a / c₁ a) :=
+    (hz (ofAdd (v.rangeRestrict a.toAdd))).trans (congrArg _ (hχ a.toAdd))
+  rw [he, ← map_mul, mul_div_cancel]
 
 /-- For a finite-index charge image the translating cover is finite free and fppf.
 Its basis gives the degree even over rings of positive characteristic. -/

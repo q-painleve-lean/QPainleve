@@ -42,7 +42,7 @@ def translationKernelPointsMulEquiv (v : A →+ N) :
     (T ⟶ (kernel (chargeMap v)).X) ≃* (v.toMultiplicative.compHom' (P := kˣ)).ker :=
   (kernelSchemePointsMulEquiv k (FGCommGrpCat.ofHom v.toMultiplicative) k).trans
     ((MonoidHom.domRestrictHomKerEquiv kˣ v.range.toSubgroup).symm.trans
-      (MulEquiv.subgroupCongr (translationKernel_eq k v).symm))
+      (MulEquiv.subgroupCongr (translationKernel_eq kˣ v).symm))
 
 /-- The stabilizing character is the ambient torus point obtained by the kernel inclusion. -/
 @[simp]

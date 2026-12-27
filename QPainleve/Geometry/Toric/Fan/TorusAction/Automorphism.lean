@@ -332,7 +332,7 @@ private theorem liftTranslation_bijective (hc : Φ.IsComplete) :
 
 private def chargeQuotientCharacterEquiv :
     Stabilizer ≃* (Multiplicative (N ⧸ (rayChargeMap s).range) →* Kˣ) :=
-  (MulEquiv.subgroupCongr (QPainleve.CharacterTorus.translationKernel_eq K Charge)).trans
+  (MulEquiv.subgroupCongr (QPainleve.CharacterTorus.translationKernel_eq Kˣ Charge)).trans
     (MonoidHom.domRestrictHomKerEquiv Kˣ (AddMonoidHom.range Charge).toSubgroup)
 
 /-- The character group of the quotient of the ray lattice by the charge image is
