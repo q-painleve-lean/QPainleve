@@ -6,6 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.DenseOpen
+public import QPainleve.AlgebraicGeometry.Blowup.Tower.IsoLocus.Basic
+public import QPainleve.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
 public import QPainleve.Geometry.Toric.BaseChange.DenseTorus
 public import QPainleve.Geometry.Toric.BaseChange.Subfan
 
@@ -40,12 +42,17 @@ variable (P : BlowupTower (Φ.finiteFanScheme R) n Y)
 /-- The marked torus inclusion on the top of a toric blowup tower whose centers
 lie off the torus. Its domain uses the same character lattice as the initial fan. -/
 def liftedTorusι : T ⟶ Y :=
-  P.toBase.liftOfRangeSubsetIsoLocus (Φ.zeroConeChartι R) (P.range_subset_isoLocus_toBase _ hp)
+  P.toBase.liftOfRangeSubsetIsoLocus (Φ.zeroConeChartι R) (P.subset_isoLocus_toBase hp)
 
 /-- The original torus chart is recovered under projection. -/
 @[reassoc (attr := simp)]
 theorem liftedTorusι_toBase : liftedTorusι R P hp ≫ P.toBase = (Φ.zeroConeChartι R) :=
   P.toBase.liftOfRangeSubsetIsoLocus_comp _ _
+
+/-- The marking is uniquely determined by its projection to the fan scheme. -/
+theorem eq_liftedTorusι (j : T ⟶ Y) (hj : j ≫ P.toBase = Φ.zeroConeChartι R) :
+    j = liftedTorusι R P hp :=
+  P.toBase.eq_liftOfRangeSubsetIsoLocus _ _ hj
 
 /-- For the empty tower the marking is the original chart. -/
 @[simp]
@@ -63,7 +70,7 @@ theorem liftedTorusι_snoc_blowupToBase (I : Y.IdealSheafData)
       liftedTorusι R P (h.mono_right (by
         rw [projectedCenterSupports_snoc]
         exact Set.subset_union_left)) := by
-  apply P.toBase.eq_liftOfRangeSubsetIsoLocus
+  apply eq_liftedTorusι
   rw [Category.assoc, ← toBase_snoc, liftedTorusι_toBase]
 
 instance isOpenImmersion_liftedTorusι : IsOpenImmersion (liftedTorusι R P hp) := by
@@ -95,7 +102,7 @@ even over a nonreduced base. -/
 theorem IsSubdivision.liftedTorusι_comp (h : Φ.IsSubdivision Ψ)
     (f : Y ⟶ Z) (hf : f ≫ Q.toBase = P.toBase ≫ h.toFanHom.finiteFanSchemeHom R) :
     liftedTorusι R P hp ≫ f = liftedTorusι R Q hq := by
-  refine Q.toBase.eq_liftOfRangeSubsetIsoLocus (Q.range_subset_isoLocus_toBase _ hq) _ ?_
+  apply eq_liftedTorusι
   rw [Category.assoc, hf, liftedTorusι_toBase_assoc]
   obtain ⟨σ⟩ := ‹Nonempty Φ.cones›
   obtain ⟨τ⟩ := ‹Nonempty Ψ.cones›
@@ -143,14 +150,8 @@ theorem isIso_of_liftedTorusι_comparisons {W W' S : Scheme.{u}}
     (h₁ : liftedTorusι R P hp ≫ p ≫ f = liftedTorusι R Q hq ≫ q)
     (h₂ : liftedTorusι R Q hq ≫ q ≫ g = liftedTorusι R P hp ≫ p) :
     IsIso f := by
-  refine ⟨g, ?_, ?_⟩
-  · apply hom_ext_of_liftedTorusι R P hp p s
-    · rw [Category.assoc, hg, hf, Category.id_comp]
-    rw [← Category.assoc p, ← Category.assoc, h₁, Category.assoc, h₂,
-      Category.comp_id]
-  · apply hom_ext_of_liftedTorusι R Q hq q t
-    · rw [Category.assoc, hf, hg, Category.id_comp]
-    rw [← Category.assoc q, ← Category.assoc, h₂, Category.assoc, h₁,
-      Category.comp_id]
+  exact isIso_of_isSchemeTheoreticallyDominant_comparisons
+    (liftedTorusι R P hp ≫ p) (liftedTorusι R Q hq ≫ q) s t f g hf hg
+    (by rw [Category.assoc, h₁]) (by rw [Category.assoc, h₂])
 
 end TauCeti.Toric.Fan
