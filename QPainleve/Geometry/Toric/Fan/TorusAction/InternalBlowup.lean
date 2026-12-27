@@ -11,7 +11,6 @@ public import QPainleve.Geometry.Toric.Fan.TorusAction.Center
 
 import QPainleve.Geometry.Toric.CharacterTorus.CenterAlignment
 import QPainleve.Geometry.Toric.Fan.Picard.Translation
-import TauCeti.Algebra.Group.FreeAbelianCharacter
 
 /-!
 # Center alignment on marked toric blowups
@@ -126,24 +125,18 @@ theorem exists_translation_lift_internalBlowupTower_iff [IsRootableBy Kˣ ℕ] :
     (∃ (χ : Chars) (g : Y c ≅ Y d),
       IsLift (Φ.torusTranslationIso K χ) (T c) (T d) g) ↔
       ∀ x ∈ (rayChargeMap s).ker, (∏ j, c j ^ x j) = ∏ j, d j ^ x j := by
-  let e := Finsupp.linearEquivFunOnFinite ℤ ℤ (α := Fin n)
-  let v := ((rayChargeMap s).comp e.toLinearMap).toAddMonoidHom
-  let κ := freeAbelianCharEquiv (σ := Fin n) (M := Kˣ)
+  let v := (rayChargeMap s).toAddMonoidHom
+  let κ := freeAbelianPiCharEquiv (σ := Fin n) (M := Kˣ)
   let B := ((b.detDualEquiv).trans (addMonoidHomLequivInt ℤ).symm).toAddEquiv.toMultiplicative
-  have hv (j : Fin n) : v (Finsupp.single j 1) = (s j).primitiveGenerator := by
-    simp [v, e]
   have hcoord (χ : Chars) :
       κ.symm d * (χ.comp B.toMonoidHom).comp v.toMultiplicative = κ.symm c ↔
         ∀ j, d j * χ (ofAdd (m j)) = c j := by
-    rw [← κ.injective.eq_iff, funext_iff]
-    simp [κ, B, hv, freeAbelianCharEquiv_apply]
+    simpa [B, κ, v] using QPainleve.CharacterTorus.eq_translation_iff
+      (rayChargeMap s) d c (MonoidHom.id Kˣ) (χ.comp B.toMonoidHom)
   have hker :
       (∀ x ∈ v.ker, κ.symm d (ofAdd x) = κ.symm c (ofAdd x)) ↔
         ∀ x ∈ (rayChargeMap s).ker, (∏ j, c j ^ x j) = ∏ j, d j ^ x j := by
-    refine Iff.trans ?_ (e.surjective.forall (p := fun x ↦ x ∈ (rayChargeMap s).ker →
-      (∏ j, c j ^ x j) = ∏ j, d j ^ x j)).symm
-    simp [κ, v, e, AddMonoidHom.mem_ker, LinearMap.mem_ker,
-      freeAbelianCharEquiv_symm_apply_ofAdd, Finsupp.prod_fintype, eq_comm]
+    simp [κ, v, AddMonoidHom.mem_ker, LinearMap.mem_ker, eq_comm]
   rw [← hker, ← QPainleve.CharacterTorus.exists_center_translation_iff]
   constructor
   · rintro ⟨χ, g, hg⟩

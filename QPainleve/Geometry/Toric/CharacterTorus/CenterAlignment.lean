@@ -7,7 +7,9 @@ module
 
 public import Mathlib.GroupTheory.QuotientGroup.Basic
 public import TauCeti.FieldTheory.IsAlgClosed.Units
-import Mathlib.Algebra.Category.Grp.Injective
+public import TauCeti.Algebra.Group.FreeAbelianCharacter
+import TauCeti.Algebra.Group.Hom.Lift
+import TauCeti.GroupTheory.Divisible.Extension
 
 /-!
 # Center alignment for character tori
@@ -22,13 +24,13 @@ Mathlib's `MonoidHom.domRestrictHomKerEquiv` identifies the stabilizer with thes
 quotient characters.
 
 The ratio of two center characters agreeing on the charge kernel descends to the charge image
-by `AddMonoidHom.liftOfSurjective`. Mathlib's Baer criterion extends it to the ambient group,
+by `MonoidHom.existsUnique_comp_eq_iff_ker_le`. It extends to the ambient group
 using Tau Ceti's divisibility of units for algebraically closed fields.
 -/
 
 public noncomputable section
 
-open Multiplicative
+open Multiplicative TauCeti
 
 namespace QPainleve.CharacterTorus
 
@@ -72,27 +74,32 @@ theorem existsUnique_center_translation_iff {G : Type*} [CommGroup G]
     (v : A →+ N) (hv : Function.Surjective v) (c₁ c₂ : Multiplicative A →* G) :
     (∃! z : Multiplicative N →* G, c₁ * z.comp v.toMultiplicative = c₂) ↔
       ∀ a ∈ v.ker, c₁ (ofAdd a) = c₂ (ofAdd a) := by
-  constructor
-  · rintro ⟨z, rfl, _⟩ a ha
-    simp [AddMonoidHom.mem_ker.mp ha]
-  · intro h
-    let ratio := (c₂ / c₁).toAdditiveRight
-    have hker : v.ker ≤ ratio.ker := by
-      intro a ha
-      simp [ratio, h a ha]
-    let u := v.liftOfSurjective hv ⟨ratio, hker⟩
-    have hu : c₁ * (MonoidHom.toAdditiveRight.symm u).comp v.toMultiplicative = c₂ := by
-      apply MonoidHom.ext
-      intro a
-      apply mul_eq_of_eq_div'
-      change (u (v a.toAdd)).toMul = _
-      simp [u, AddMonoidHom.liftOfSurjective, ratio]
-    refine ⟨_, hu, fun z hz ↦ ?_⟩
-    have hcomp := mul_left_cancel (hz.trans hu.symm)
-    apply MonoidHom.ext
-    intro n
+  have hs : Function.Surjective v.toMultiplicative := fun n ↦ by
     obtain ⟨a, ha⟩ := hv n.toAdd
-    simpa [ha] using DFunLike.congr_fun hcomp (ofAdd a)
+    exact ⟨ofAdd a, congrArg ofAdd ha⟩
+  refine (existsUnique_congr fun z : Multiplicative N →* G ↦
+    (eq_div_iff_mul_eq'' (a := z.comp v.toMultiplicative) (b := c₂) (c := c₁)).symm).trans ?_
+  rw [MonoidHom.existsUnique_comp_eq_iff_ker_le _ _ hs]
+  constructor
+  · intro h a ha
+    exact (div_eq_one.mp (show c₂ (ofAdd a) / c₁ (ofAdd a) = 1 from h ha)).symm
+  · intro h a ha
+    exact div_eq_one.mpr (h a.toAdd ha).symm
+
+/-- Coordinate form of translating a tuple after applying a coefficient homomorphism. -/
+theorem eq_translation_iff {ι G H : Type*} [Finite ι] [DecidableEq ι] [CommGroup G]
+    [CommGroup H] (v : (ι → ℤ) →ₗ[ℤ] N) (s t : ι → G) (f : G →* H)
+    (z : Multiplicative N →* H) :
+    f.comp (freeAbelianPiCharEquiv.symm s) * z.comp v.toAddMonoidHom.toMultiplicative =
+      f.comp (freeAbelianPiCharEquiv.symm t) ↔
+    ∀ i, f (s i) * z (ofAdd (v (Pi.single i 1))) = f (t i) := by
+  rw [← freeAbelianPiCharEquiv.injective.eq_iff, funext_iff]
+  have hx (x : ι → G) (i : ι) :
+      freeAbelianPiCharEquiv.symm x (ofAdd (Pi.single i 1)) = x i := by
+    rw [← freeAbelianPiCharEquiv_apply, MulEquiv.apply_symm_apply]
+  simp only [freeAbelianPiCharEquiv_apply, mul_apply, MonoidHom.comp_apply, hx,
+    AddMonoidHom.coe_toMultiplicative, Function.comp_apply, toAdd_ofAdd,
+    LinearMap.toAddMonoidHom_coe]
 
 /-- Equal periods give a canonical ratio on the image of the charge map. -/
 theorem exists_ratio_on_image {G : Type*} [CommGroup G]
@@ -119,16 +126,9 @@ theorem exists_center_translation_iff {G : Type*} [CommGroup G] [IsRootableBy G 
     simp [AddMonoidHom.mem_ker.mp ha]
   · intro h
     obtain ⟨χ, hχ⟩ := exists_ratio_on_image v c₁ c₂ h
-    have : IsDivisibleBy (Additive G) ℕ :=
-      ⟨fun a _ hn ↦ (IsRootableBy.exists_root a.toMul hn).imp fun _ h ↦ congrArg Additive.ofMul h⟩
-    obtain ⟨u, hu⟩ :=
-      (Module.Baer.of_isDivisibleBy (A := Additive G)).extension_property_addMonoidHom
-      v.range.subtype Subtype.val_injective χ.toAdditiveRight
-    refine ⟨MonoidHom.toAdditiveRight.symm u, ?_⟩
-    apply MonoidHom.ext
-    intro a
-    apply mul_eq_of_eq_div'
-    exact (congrArg Additive.toMul (DFunLike.congr_fun hu (v.rangeRestrict a.toAdd))).trans
-      (hχ a.toAdd)
+    obtain ⟨z, hz⟩ := MonoidHom.exists_comp_eq_of_injective_of_isRootableBy
+      (f := v.range.subtype.toMultiplicative) (fun _ _ h ↦ Subtype.ext h) χ
+    refine ⟨z, MonoidHom.ext fun a ↦ mul_eq_of_eq_div' ?_⟩
+    exact (DFunLike.congr_fun hz (ofAdd (v.rangeRestrict a.toAdd))).trans (hχ a.toAdd)
 
 end QPainleve.CharacterTorus
