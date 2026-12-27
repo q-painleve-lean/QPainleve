@@ -137,6 +137,17 @@ noncomputable def weightedLatticeQuotientEquiv :
   apply Subtype.ext
   rw [Submodule.coe_piEquiv_apply]
 
+/-- Assemble a family of component jets using any representatives of its entries. -/
+@[simp] theorem weightedLatticeQuotientEquiv_symm_apply
+    (x : ∀ i, lattice R V ⌈c - w i⌉) :
+    (weightedLatticeQuotientEquiv R V w c d).symm (fun i ↦ Submodule.Quotient.mk (x i)) =
+      Submodule.Quotient.mk
+        (⟨fun i ↦ (x i).val, (mem_weightedLattice_iff_forall_mem_lattice ..).mpr
+          fun i ↦ (x i).property⟩ : weightedLattice R V w c) := by
+  rw [LinearEquiv.symm_apply_eq]
+  funext i
+  rw [weightedLatticeQuotientEquiv_mk]
+
 instance [Finite ι] [Module.Free R V] :
     Module.Free R (weightedLatticeQuotient R V w c d) := by
   let := Fintype.ofFinite ι

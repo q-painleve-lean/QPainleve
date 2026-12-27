@@ -37,4 +37,12 @@ noncomputable def quotientPiEquiv (p : ∀ i, Submodule R (M i)) :
   simp only [quotientPiEquiv, LinearEquiv.trans_apply, Submodule.quotEquivOfEq_mk,
     LinearMap.cokerPiMapEquiv_mk, LinearEquiv.piCongrRight_apply]
 
+/-- The inverse assembles any family of representatives into its product class. -/
+@[simp] theorem quotientPiEquiv_symm_apply (p : ∀ i, Submodule R (M i)) (x : ∀ i, M i) :
+    (quotientPiEquiv p).symm (fun i ↦ Submodule.Quotient.mk (x i)) =
+      Submodule.Quotient.mk x := by
+  rw [LinearEquiv.symm_apply_eq]
+  funext i
+  rw [quotientPiEquiv_mk]
+
 end Submodule

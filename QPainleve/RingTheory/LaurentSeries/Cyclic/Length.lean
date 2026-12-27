@@ -58,6 +58,16 @@ def cyclicMatrixLatticeQuotientUncurry (m n : ℕ) (c d : ℚ) :
   apply Subtype.ext
   exact curryMatrixLinearEquiv_symm_apply ..
 
+/-- The inverse transport curries an array representative. -/
+@[simp] theorem cyclicMatrixLatticeQuotientUncurry_symm_mk (c d : ℚ)
+    (y : weightedLattice R V (cyclicWeight m n) c) :
+    (cyclicMatrixLatticeQuotientUncurry R V m n c d).symm (Submodule.Quotient.mk y) =
+      Submodule.Quotient.mk
+        (⟨fun i j ↦ y.val (i, j), (mem_cyclicMatrixLattice_iff_uncurry R c _).mpr y.property⟩ :
+          cyclicMatrixLattice R V m n c) := by
+  rw [LinearEquiv.symm_apply_eq, cyclicMatrixLatticeQuotientUncurry_mk]
+  rfl
+
 /-- Finite jets in a cyclic matrix block are independent scalar jets with
 cutoffs shifted by the fractional weight of each entry. -/
 def cyclicMatrixLatticeQuotientEquiv (m n : ℕ) (c d : ℚ) :
@@ -78,6 +88,18 @@ def cyclicMatrixLatticeQuotientEquiv (m n : ℕ) (c d : ℚ) :
   simp only [cyclicMatrixLatticeQuotientEquiv, LinearEquiv.trans_apply,
     cyclicMatrixLatticeQuotientUncurry_mk, weightedLatticeQuotientEquiv_mk]
   rfl
+
+/-- Any representatives of the entry jets assemble to the indicated matrix class. -/
+@[simp] theorem cyclicMatrixLatticeQuotientEquiv_symm_apply (c d : ℚ)
+    (x : ∀ p : ZMod m × ZMod n, lattice R V ⌈c - cyclicWeight m n p⌉) :
+    (cyclicMatrixLatticeQuotientEquiv R V m n c d).symm (fun p ↦ Submodule.Quotient.mk (x p)) =
+      Submodule.Quotient.mk
+        (⟨fun i j ↦ (x (i, j)).val, (mem_cyclicMatrixLattice_iff_uncurry R c _).mpr
+          ((mem_weightedLattice_iff_forall_mem_lattice ..).mpr fun p ↦ (x p).property)⟩ :
+            cyclicMatrixLattice R V m n c) := by
+  rw [LinearEquiv.symm_apply_eq]
+  funext p
+  rw [cyclicMatrixLatticeQuotientEquiv_mk]
 
 variable [NeZero m] [NeZero n]
 
