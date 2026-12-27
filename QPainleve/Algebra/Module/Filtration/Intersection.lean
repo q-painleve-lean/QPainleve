@@ -1,0 +1,156 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import Mathlib.LinearAlgebra.TensorProduct.RightExactness
+public import TauCeti.LinearAlgebra.Quotient.Subquotient
+
+/-!
+# Simultaneous lower bounds on decreasing filtrations
+
+Increasing a single bound gives an exact pair with the projection to the grade.
+The last lemma tests exactness of this pair after tensoring.
+-/
+
+public section
+
+open Module TensorProduct LinearMap
+
+namespace Submodule
+
+variable {R M ι : Type*} [Ring R] [AddCommGroup M] [Module R M]
+  (F : ι → ℤ → Submodule R M)
+
+/-- Impose a separate lower bound on each filtration. -/
+def intersectionStep (h : ι → ℤ) : Submodule R M := ⨅ i, F i (h i)
+
+@[simp] theorem mem_intersectionStep {h : ι → ℤ} {x : M} :
+    x ∈ intersectionStep F h ↔ ∀ i, x ∈ F i (h i) := mem_iInf _
+
+theorem intersectionStep_le {h : ι → ℤ} (i : ι) :
+    intersectionStep F h ≤ F i (h i) := iInf_le _ i
+
+theorem le_intersectionStep_iff {h : ι → ℤ} {N : Submodule R M} :
+    N ≤ intersectionStep F h ↔ ∀ i, N ≤ F i (h i) := le_iInf_iff
+
+/-- Raising lower bounds shrinks the intersection. -/
+theorem antitone_intersectionStep (ha : ∀ i, Antitone (F i)) :
+    Antitone (intersectionStep F) :=
+  fun _ _ h ↦ iInf_mono fun i ↦ ha i (h i)
+
+namespace IntersectionStep
+
+variable {F} {j : ι} {s : ℤ} {h : ι → ℤ}
+
+/-- The projection of an intersection to one of the grades. -/
+def toGrade (F : ι → ℤ → Submodule R M) (hj : h j = s) :
+    intersectionStep F h →ₗ[R] (F j s).Subquotient (F j (s + 1)) :=
+  ((F j (s + 1)).comap (F j s).subtype).mkQ ∘ₗ inclusion
+    (show intersectionStep F h ≤ F j s by rw [← hj]; exact intersectionStep_le F j)
+
+@[simp] theorem toGrade_apply (hj : h j = s) (x : intersectionStep F h) :
+    toGrade F hj x = Submodule.Quotient.mk
+      (⟨x.val, hj ▸ (mem_intersectionStep F).mp x.property j⟩ : F j s) := by rfl
+
+/-- Lowering the other bounds enlarges the image in the fixed grade. -/
+theorem range_toGrade_mono (ha : ∀ i, Antitone (F i)) {k : ι → ℤ}
+    (hj : h j = s) (kj : k j = s) (hk : k ≤ h) :
+    range (toGrade F hj) ≤ range (toGrade F kj) := by
+  rintro _ ⟨x, rfl⟩
+  exact ⟨inclusion (antitone_intersectionStep F ha hk) x, rfl⟩
+
+section
+variable [DecidableEq ι]
+
+/-- Raising a single bound cuts out just one further filtration condition. -/
+theorem add_single_eq_inf (ha : Antitone (F j)) (h : ι → ℤ) :
+    intersectionStep F (h + Pi.single j 1) = intersectionStep F h ⊓ F j (h j + 1) := by
+  ext x
+  simp only [mem_intersectionStep, mem_inf, Pi.add_apply]
+  constructor
+  · intro hx
+    have hj := hx j
+    rw [Pi.single_eq_same] at hj
+    refine ⟨fun i ↦ ?_, hj⟩
+    by_cases e : i = j
+    · subst i
+      exact ha (by omega : h j ≤ h j + 1) hj
+    · simpa [e] using hx i
+  · rintro ⟨hx, hj⟩ i
+    by_cases e : i = j
+    · subst i
+      simpa using hj
+    · simpa [e] using hx i
+
+/-- Inclusion when one lower bound increases by one. -/
+def nextInclusion (ha : Antitone (F j)) (h : ι → ℤ) :
+    intersectionStep F (h + Pi.single j 1) →ₗ[R] intersectionStep F h :=
+  inclusion (by rw [add_single_eq_inf ha]; exact inf_le_left)
+
+@[simp] theorem coe_nextInclusion (ha : Antitone (F j))
+    (x : intersectionStep F (h + Pi.single j 1)) :
+    (nextInclusion ha h x : M) = x := by rfl
+
+/-- The kernel of projection is the intersection with one raised bound. -/
+theorem exact_toGrade (ha : Antitone (F j)) (hj : h j = s) :
+    Function.Exact (nextInclusion ha h) (toGrade F hj) := by
+  subst s
+  intro x
+  rw [toGrade_apply, Subquotient.mk_eq_zero_iff]
+  constructor
+  · intro hx
+    exact ⟨⟨x.val, by rw [add_single_eq_inf ha]; exact ⟨x.property, hx⟩⟩, rfl⟩
+  · rintro ⟨y, rfl⟩
+    exact ((show y.val ∈ intersectionStep F h ⊓ F j (h j + 1) by
+      rw [← add_single_eq_inf ha]; exact y.property)).2
+
+section
+variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
+  {F : ι → ℤ → Submodule R M}
+
+/-- Tensoring preserves exactness if the old intersection embeds and the new one
+contains every common image after tensoring. -/
+theorem exact_lTensor_toGrade (ha : Antitone (F j)) (hj : h j = s)
+    (K : Type*) [AddCommGroup K] [Module R K]
+    (hi : Function.Injective ((intersectionStep F h).subtype.lTensor K))
+    (he : range ((intersectionStep F h).subtype.lTensor K) ⊓
+      range ((F j (s + 1)).subtype.lTensor K) ≤
+      range ((intersectionStep F (h + Pi.single j 1)).subtype.lTensor K)) :
+    Function.Exact ((nextInclusion ha h).lTensor K) ((toGrade F hj).lTensor K) := by
+  subst s
+  let L := F j (h j)
+  let N := (F j (h j + 1)).comap L.subtype
+  let u := inclusion (show intersectionStep F h ≤ L from intersectionStep_le F j)
+  have hc : L.subtype ∘ₗ u = (intersectionStep F h).subtype := rfl
+  have hn : (intersectionStep F h).subtype ∘ₗ nextInclusion ha h =
+      (intersectionStep F (h + Pi.single j 1)).subtype := rfl
+  intro x
+  constructor
+  · intro hx
+    change ((N.mkQ ∘ₗ u).lTensor K) x = 0 at hx
+    rw [lTensor_comp, comp_apply] at hx
+    obtain ⟨z, hz⟩ := (lTensor_exact K (exact_subtype_mkQ N) N.mkQ_surjective _).mp hx
+    let t := L.subtype.comp N.subtype
+    let r := t.codRestrict (F j (h j + 1)) (fun y ↦ y.property)
+    have ht : (F j (h j + 1)).subtype ∘ₗ r = t := rfl
+    have hm : (intersectionStep F h).subtype.lTensor K x ∈
+        range ((F j (h j + 1)).subtype.lTensor K) := by
+      refine ⟨r.lTensor K z, ?_⟩
+      rw [← comp_apply, ← lTensor_comp, ht]
+      simp only [t, lTensor_comp, comp_apply, hz, ← hc]
+    obtain ⟨w, hw⟩ := he (show _ ∈ _ ⊓ _ from ⟨⟨x, rfl⟩, hm⟩)
+    exact ⟨w, hi (by rw [← comp_apply, ← lTensor_comp, hn]; exact hw)⟩
+  · rintro ⟨y, rfl⟩
+    rw [← comp_apply, ← lTensor_comp, (exact_toGrade ha rfl).linearMap_comp_eq_zero]
+    simp
+
+
+end
+
+end
+
+end IntersectionStep
+end Submodule
