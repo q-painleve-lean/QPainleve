@@ -66,9 +66,9 @@ jobs:
     # secrets, so a floating @main would be a supply-chain risk.
     # Re-pin together with the other two callers and .github/actions/checkout-merge-policy
     # (scripts/test_workflow_pins.py checks they agree). Pass the same pin to the runner checkout.
-    uses: q-painleve-lean/TauCetiReview/.github/workflows/merge-sweep.yml@0059289bbcc70f1662edf22ef2d9703919ee8c68
+    uses: q-painleve-lean/TauCetiReview/.github/workflows/merge-sweep.yml@3cc9d0ac780f35d7d173562f7886dfff997c2a09
     with:
-      review_ref: 0059289bbcc70f1662edf22ef2d9703919ee8c68
+      review_ref: 3cc9d0ac780f35d7d173562f7886dfff997c2a09
       tools_repository: q-painleve-lean/TauCetiTools
       tools_ref: 87ac8f418f355a02e3416026c6159caf31927168
       dry_run: ${{ inputs.dry-run || false }}
