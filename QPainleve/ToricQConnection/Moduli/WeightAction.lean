@@ -82,6 +82,15 @@ theorem normalized_mul_weightAction (i : ι) (m : Dual ℤ N) (b : R) :
   congr 1
   ac_rfl
 
+/-- Shifting each step by its label's index rescales the normalized operator
+by the inverse power of the quantum parameter. -/
+@[simp] theorem shift_obj_normalized {h : ι → ℤ} {s : ι → Rˣ}
+    (hh : h ⬝ᵥ d = 0) (hs : SplitTorus.shiftCenters q h t = s) (i : ι) :
+    ((shift hh hs).obj X).normalized i = (q ^ (-h i) : Rˣ).val • X.normalized i := by
+  subst s
+  rw [normalized_eq_smul, shift_obj_action, normalized_eq_smul, SplitTorus.shiftCenters_apply,
+    mul_inv, Units.val_mul, mul_smul, zpow_neg]
+
 variable {X} {Y : FilteredModule.{w, u} o hN v d q t}
 
 /-- A filtered intertwiner respects every homogeneous section. -/

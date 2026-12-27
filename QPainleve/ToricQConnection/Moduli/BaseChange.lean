@@ -82,9 +82,4 @@ using the image of the centre coordinate. -/
 @[simp] theorem baseChange_map_equiv (f : X ⟶ Y) :
     ((baseChange S).map f).equiv = LinearEquiv.baseChange R S _ _ f.equiv := (rfl)
 
-/-- Scalar extension of an arrow on pure tensors. -/
-@[simp↓] theorem baseChange_map_tmul (f : X ⟶ Y) (s : S) (x : X.carrier) :
-    ((baseChange S).map f).equiv (s ⊗ₜ[R] x) = s ⊗ₜ[R] f.equiv x :=
-  (LinearEquiv.baseChange_tmul R S _ _ (e := f.equiv) s x)
-
 end QPainleve.ToricQConnection.FilteredModule

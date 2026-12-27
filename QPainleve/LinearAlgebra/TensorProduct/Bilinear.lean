@@ -31,12 +31,12 @@ def baseChange₂ (f : L →ₗ[R] M →ₗ[R] N) :
   (baseChangeHom R S M N ∘ₗ f).liftBaseChange S
 
 /-- A pure first argument gives the scalar multiple of the extended partial map. -/
-theorem baseChange₂_tmul (f : L →ₗ[R] M →ₗ[R] N) (s : S) (x : L) :
+@[simp] theorem baseChange₂_tmul (f : L →ₗ[R] M →ₗ[R] N) (s : S) (x : L) :
     f.baseChange₂ S (s ⊗ₜ[R] x) = s • (f x).baseChange S := by
   simp [baseChange₂]
 
 /-- Evaluate the extended bilinear map on two pure tensors. -/
-@[simp] theorem baseChange₂_tmul_tmul (f : L →ₗ[R] M →ₗ[R] N) (s t : S) (x : L) (y : M) :
+@[simp↓] theorem baseChange₂_tmul_tmul (f : L →ₗ[R] M →ₗ[R] N) (s t : S) (x : L) (y : M) :
     f.baseChange₂ S (s ⊗ₜ[R] x) (t ⊗ₜ[R] y) = (s * t) ⊗ₜ[R] f x y := by
   rw [baseChange₂_tmul, LinearMap.smul_apply, baseChange_tmul, TensorProduct.smul_tmul',
     smul_eq_mul]

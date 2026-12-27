@@ -8,7 +8,7 @@ module
 public import QPainleve.ToricQConnection.Filtration.Weight.Basic
 public import QPainleve.LinearAlgebra.TensorProduct.Bilinear
 public import Mathlib.LinearAlgebra.Dual.BaseChange
-public import Mathlib.RingTheory.Flat.FaithfullyFlat.Basic
+public import QPainleve.RingTheory.Pure.BaseChange
 import QPainleve.ToricQConnection.Filtration.ScalarExtension
 import QPainleve.ToricQConnection.Filtration.Descent
 
@@ -65,15 +65,17 @@ end Scalar
 variable {A : Type*} [CommRing A] (B : Type*) [CommRing B] [Algebra A B]
     {U V : Type*} [AddCommMonoid U] [Module A U] [AddCommGroup V] [Module A V]
 
-/-- A faithfully flat extension detects the scalar condition on all sections. -/
-theorem scalarDefect_le_baseChange_iff [Module.FaithfullyFlat A B]
+/-- A pure extension detects the scalar condition on all sections. -/
+theorem scalarDefect_le_baseChange_iff (hp : (Algebra.linearMap A B).IsPure)
     (a : U →ₗ[A] Module.End A V) (p : Module.Dual A U) (c : A) (P Q : Submodule A V) :
     (∀ x ∈ P.baseChange B, ∀ b : B ⊗[A] U,
       a.baseChange₂ B b x - (Module.Dual.baseChange B p b * algebraMap A B c) • x ∈
         Q.baseChange B) ↔
     ∀ x ∈ P, ∀ b : U, a b x - (p b * c) • x ∈ Q := by
   rw [← scalarDefect_le_iff, ← scalarDefect_le_iff, ← scalarDefect_baseChange,
-    ← baseChange_top (A := B) (R := A) (M := U), ← baseChange_map₂, baseChange_le_iff]
+    ← baseChange_top (A := B) (R := A) (M := U), ← baseChange_map₂]
+  exact ⟨fun h x hx ↦ (one_tmul_mem_baseChange_iff_of_isPure hp Q x).mp
+    (h (tmul_mem_baseChange_of_mem 1 hx)), baseChange_mono B⟩
 
 variable {R : Type*} [CommRing R] {M : Type*} [AddCommGroup M] [Module R M]
     {ι Λ : Type*} [Fintype ι] {L : Λ → Type*}
@@ -109,7 +111,8 @@ theorem of_baseChange {S : Type z} [CommRing S] [Algebra R S]
     apply baseChange_injective (A := S)
     rw [baseChange_map₂, baseChange_top, hp.homogeneous]
   scalar i n := by
-    apply (scalarDefect_le_baseChange_iff S _ _ _ _ _).mp
+    apply (scalarDefect_le_baseChange_iff S (Module.FaithfullyFlat.isPure_linearMap R S)
+      _ _ _ _ _).mp
     simpa only [← map_zpow, Units.coe_map] using! hp.scalar i n
 
 end HasWeightFiltration

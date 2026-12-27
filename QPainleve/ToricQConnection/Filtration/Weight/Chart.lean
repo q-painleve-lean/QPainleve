@@ -5,9 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.LinearAlgebra.Dual.BaseChange
 public import QPainleve.ToricQConnection.Filtration.Weight.ScalarExtension
 import TauCeti.Algebra.Module.Equiv.SpanSingleton
-import TauCeti.Algebra.Module.LinearMap.End
 
 /-!
 # Local frames over a faithfully flat cover
@@ -24,14 +24,6 @@ open TensorProduct
 namespace HasWeightFiltration
 
 universe w
-
-/-- On a trivializing cover the coordinate of the boundary evaluation is a unit. -/
-theorem isUnit_eval_one {R S : Type*} [CommSemiring R] [CommSemiring S] [Algebra R S]
-    {V : Type*} [AddCommMonoid V] [Module R V]
-    (e : S ≃ₗ[S] S ⊗[R] V) (p : V ≃ₗ[R] R) :
-    IsUnit (Module.Dual.baseChange S p.toLinearMap (e 1)) :=
-  ((e.trans (LinearEquiv.baseChange R S _ _ p)).trans
-    (AlgebraTensorModule.rid R S S)).isUnit_apply_one
 
 variable {R : Type*} [CommRing R] {M : Type*} [AddCommGroup M] [Module R M]
     {ι Λ : Type*} [Fintype ι] {L : Λ → Type*}
@@ -64,10 +56,10 @@ theorem iff_of_frame {S : Type w} [CommRing S] [Algebra R S]
     HasWeightFiltration.{w} a wgt β (fun i ↦ (ev i).toLinearMap) d q P ↔
       HasToricFiltration.{w} (fun l ↦ (a l).baseChange₂ S (e l 1)) wgt
         (fun i ↦ (a (β i)).baseChange₂ S (e (β i) 1)) d (Units.map (algebraMap R S) q)
-        (fun i ↦ (isUnit_eval_one (e (β i)) (ev i)).unit)
+        (fun i ↦ (Module.Dual.isUnit_eval_one (e (β i)) (ev i)).unit)
         (fun i n ↦ (P i n).baseChange S) := by
   refine iff_chart_of_faithfullyFlat (fun l ↦ e l 1) (fun l ↦ ?_) _
-    (fun i ↦ (isUnit_eval_one (e (β i)) (ev i)).unit_spec.symm)
+    (fun i ↦ (Module.Dual.isUnit_eval_one (e (β i)) (ev i)).unit_spec.symm)
   exact (e l).span_singleton_apply_eq_top_iff.mpr Ideal.span_singleton_one
 
 end HasWeightFiltration
