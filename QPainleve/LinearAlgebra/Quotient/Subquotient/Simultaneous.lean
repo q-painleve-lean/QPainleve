@@ -108,6 +108,13 @@ section BaseChange
 variable {R S M : Type*} [CommRing R] [Ring S] [Algebra R S]
     [AddCommGroup M] [Module R M] {P Q : ι → Submodule R M}
 
+variable (S) in
+/-- Specify the canonical quotient module structure when the recomputed grades
+occur in a dependent product. -/
+scoped instance recomputedGradeModule (P Q : Submodule R M) :
+    Module S ((P.baseChange S).Subquotient (Q.baseChange S)) :=
+  Submodule.Quotient.module _
+
 /-- For a finite family with independent lifts, scalar extension commutes with
 the intersection of the numerators as soon as it commutes with that of the
 denominators. The denominator intersection need only lie in the numerator

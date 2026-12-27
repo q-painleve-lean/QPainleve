@@ -11,6 +11,7 @@ import QPainleve.LinearAlgebra.TensorProduct.Directed
 import Mathlib.Order.Preorder.Finite
 import Mathlib.Data.Pi.Interval
 import Mathlib.Data.Int.Interval
+import TauCeti.Algebra.Module.Submodule.Finite
 import TauCeti.LinearAlgebra.TensorProduct.Directed
 
 /-!
@@ -39,8 +40,7 @@ theorem injective_lTensor_intersectionStep (A : Type*) [AddCommMonoid A] [Module
     Function.Injective ((intersectionStep F r).subtype.lTensor A) := by
   apply injective_lTensor_subtype_of_fg (Module.Finite.iff_fg.mp (hf.finite r hr))
   intro Q hPQ hQ
-  obtain ⟨_, ⟨h, rfl⟩, hh⟩ := (fg_iff_compact Q).mp hQ _ _ (Set.range_nonempty _)
-    (antitone_intersectionStep F ha).directed_le.directedOn_range isLUB_iSup
+  obtain ⟨h, hh⟩ := hQ.exists_le_of_le_iSup (antitone_intersectionStep F ha).directed_le
     (by rw [iSup_intersectionStep_eq_top ha hex]; exact le_top)
   let i := h ⊓ r
   have hle : Q ≤ intersectionStep F i :=

@@ -139,12 +139,6 @@ def intervalEquivBaseChange (ha : ∀ i, Antitone (F i)) (hl : l ≤ r) (h : Has
 
 section Recomputed
 
-/-- Specify the canonical quotient module structure when the recomputed grades
-occur in a dependent product. -/
-scoped instance recomputedGradeModule (P Q : Submodule R M) :
-    Module S ((P.baseChange S).Subquotient (Q.baseChange S)) :=
-  Submodule.Quotient.module _
-
 variable (hp : Function.Injective ((⨅ i, F i (l i)).subtype.lTensor S))
     (hg : ∀ i, ∀ n ∈ Set.Ico (l i) (r i), Function.Injective ((F i n).subtype.lTensor S))
     (hrc : (⨅ i, F i (r i)).baseChange S = ⨅ i, (F i (r i)).baseChange S)
