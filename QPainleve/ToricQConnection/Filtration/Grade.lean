@@ -63,7 +63,8 @@ theorem exists_mem_intersectionStep (ha : ∀ i, Antitone (F i)) (hex : ∀ i, �
     (hk : ∃ k, k ≠ j ∧ 0 < d k) {x : M} (hx : x ∈ F j s) :
     ∃ b : Bounds d j s, x ∈ intersectionStep F b.val := by
   classical
-  obtain ⟨a, ha'⟩ := exists_intersectionStep_lower_bounds ha hex x
+  obtain ⟨a, ha'⟩ := exists_mem_intersectionStep_of_iSup_eq_top ha hex x
+  rw [mem_intersectionStep] at ha'
   obtain ⟨b, hb⟩ := exists_bounds_le hk (Function.update_self j s a)
   refine ⟨b, ?_⟩
   apply antitone_intersectionStep F ha hb

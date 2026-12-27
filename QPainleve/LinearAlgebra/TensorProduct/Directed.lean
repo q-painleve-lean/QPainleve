@@ -26,13 +26,13 @@ passes to a directed union. No flatness is needed. -/
 theorem injective_lTensor_subtype_of_directed [Nonempty ι] {P : ι → Submodule R M}
     (hd : Directed (· ≤ ·) P) (hi : ∀ i, Function.Injective ((P i).subtype.lTensor A))
     {Q : Submodule R M} (hQ : ⨆ i, P i = Q) : Function.Injective (Q.subtype.lTensor A) := by
+  have he : ⨆ i, (P i).comap Q.subtype = ⊤ := by
+    have hS : Q = ⨆ i ∈ (Set.univ : Set ι), P i := by simp [← hQ]
+    subst hS
+    simpa using biSup_comap_subtype_eq_top Set.univ P
   let U (i : ι) := (P i).comap Q.subtype
   have hu : Directed (· ≤ ·) U :=
     hd.mono_comp (· ≤ ·) (g := comap Q.subtype) (fun _ _ h ↦ comap_mono h)
-  have he : ⨆ i, U i = ⊤ := by
-    refine eq_top_iff.mpr fun x _ ↦ ?_
-    obtain ⟨i, hi⟩ := (mem_iSup_of_directed _ hd).mp (hQ.symm ▸ x.property : x.val ∈ ⨆ i, P i)
-    exact le_iSup U i (show x ∈ U i from hi)
   intro x y h
   obtain ⟨i, hi'⟩ := exists_subset_range_lTensor_subtype_of_directed U hu he {x, y} (by simp)
   obtain ⟨u, hu⟩ := hi' (show x ∈ ({x, y} : Set _) by simp)
