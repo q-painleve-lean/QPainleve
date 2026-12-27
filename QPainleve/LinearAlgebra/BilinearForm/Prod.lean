@@ -62,12 +62,7 @@ theorem dualAnnihilator_pi_le_range_flip
     exact le_comap_single_pi L hx
   choose Y hY using fun i ↦ show ∃ y, (C i).flip y = φ.comp (LinearMap.single R V i) from
     h i (he i)
-  refine ⟨Y, LinearMap.ext fun X ↦ ?_⟩
-  change LinearMap.BilinForm.pi C X Y = φ X
-  rw [LinearMap.BilinForm.pi_apply]
-  have hxy (i : ι) : C i (X i) (Y i) = φ (Pi.single i (X i)) :=
-    LinearMap.congr_fun (hY i) (X i)
-  simp_rw [hxy]
-  rw [← map_sum, LinearMap.sum_single_apply]
+  refine ⟨Y, LinearMap.pi_ext fun i x ↦ ?_⟩
+  exact (LinearMap.BilinForm.pi_apply_single_left C i x Y).trans (LinearMap.congr_fun (hY i) x)
 
 end Submodule

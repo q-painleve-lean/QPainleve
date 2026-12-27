@@ -22,13 +22,15 @@ open Matrix HahnSeries
 
 namespace TauCeti.LaurentSeries
 
-variable {R : Type*} [CommRing R] {m n : Type*} [Fintype m] [Fintype n]
+variable {m n : Type*} [Fintype m] [Fintype n]
 
 /-- Matrix units detect the transpose entries of a trace residue. -/
-theorem coeff_trace_single_mul [DecidableEq m] [DecidableEq n] (w : R⸨X⸩) (i : m) (j : n) (x : R⸨X⸩)
-    (G : Matrix n m R⸨X⸩) :
+theorem coeff_trace_single_mul {R : Type*} [CommSemiring R] [DecidableEq m] [DecidableEq n]
+    (w : R⸨X⸩) (i : m) (j : n) (x : R⸨X⸩) (G : Matrix n m R⸨X⸩) :
     (w * (Matrix.single i j x * G).trace).coeff (-1) = residueForm R (w * G j i) x := by
   rw [trace_single_mul, smul_eq_mul, residueForm_apply, mul_assoc, mul_comm x]
+
+variable {R : Type*} [CommRing R]
 
 /-- A functional on a rectangular Laurent matrix space vanishing on an entrywise
 lattice is represented by a unique trace residue with any prescribed unit weight. -/

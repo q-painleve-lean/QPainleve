@@ -26,8 +26,25 @@ open LinearMap Module Submodule Matrix HahnSeries
 
 namespace TauCeti.LaurentSeries
 
-variable {R : Type*} [CommRing R] {ι : Type*} [Fintype ι]
+variable {ι : Type*} [Fintype ι]
     {n : ι → Type*} [∀ i, Fintype (n i)]
+
+/-- The sum of weighted local trace residues detects the second argument. -/
+theorem separatingRight_pi_of_trace {R : Type*} [CommSemiring R] (w : ι → R⸨X⸩ˣ)
+    (B : ∀ i, LinearMap.BilinForm R (Matrix (n i) (n i) R⸨X⸩))
+    (hB : ∀ i F G, B i F G = ((w i).val * (F * G).trace).coeff (-1)) :
+    (LinearMap.BilinForm.pi B).SeparatingRight := by
+  apply LinearMap.BilinForm.separatingRight_pi_iff.mpr
+  intro i G hG
+  classical
+  refine Matrix.ext fun j k ↦ ?_
+  rw [← Units.mul_right_inj (w i), Matrix.zero_apply, mul_zero]
+  apply residueForm_nondegenerate.1
+  intro x
+  rw [← coeff_trace_single_mul, ← hB]
+  exact hG _
+
+variable {R : Type*} [CommRing R]
     (w : ι → R⸨X⸩ˣ)
     (B : ∀ i, LinearMap.BilinForm R (Matrix (n i) (n i) R⸨X⸩))
     (hB : ∀ i F G, B i F G = ((w i).val * (F * G).trace).coeff (-1))
@@ -35,22 +52,7 @@ variable {R : Type*} [CommRing R] {ι : Type*} [Fintype ι]
     {a : ι → ℤ}
     (hS : Submodule.pi Set.univ (fun i ↦ (lattice R R (a i)).matrix) ≤ S)
 
-include hB
-
-/-- The sum of weighted local trace residues detects the second argument. -/
-theorem separatingRight_pi_of_trace :
-    (LinearMap.BilinForm.pi B).SeparatingRight := by
-  apply LinearMap.BilinForm.separatingRight_pi_iff.mpr
-  intro i G hG
-  let φ := (0 : Module.Dual R (Matrix (n i) (n i) R⸨X⸩))
-  have he := existsUnique_coeff_trace_mul_eq_of_matrix_le_ker (a := 0) (w i) φ
-    (by rw [LinearMap.ker_zero]; exact le_top)
-  apply he.unique
-  · exact fun F ↦ (hB i F G).symm.trans (hG F)
-  · intro F
-    simp [φ]
-
-include hS
+include hB hS
 
 /-- Every functional killing the local relations is represented in the second
 slot of the sum of weighted trace residues. -/

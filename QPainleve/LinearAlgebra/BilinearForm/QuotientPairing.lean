@@ -40,9 +40,8 @@ theorem surjective_flip_quotientPairing_iff :
   have hm : y ∈ S.orthogonalBilin B := by
     rw [← comap_dualAnnihilator_eq_orthogonalBilin, mem_comap, hy]
     exact (S.dualQuotEquivDualAnnihilator φ).property
-  refine ⟨⟨y, hm⟩, LinearMap.ext fun x ↦ ?_⟩
-  obtain ⟨z, rfl⟩ := S.mkQ_surjective x
-  rw [flip_apply, mkQ_apply, quotientPairing_mk_apply]
+  refine ⟨⟨y, hm⟩, S.quot_hom_ext _ _ fun z ↦ ?_⟩
+  rw [flip_apply, quotientPairing_mk_apply]
   exact LinearMap.congr_fun hy z
 
 /-- A right-separating pairing identifies the orthogonal with the dual of
@@ -63,13 +62,8 @@ theorem orthogonalBilinEquivDualQuotient_symm_apply_eq_iff (hi : B.SeparatingRig
     (hs : S.dualAnnihilator ≤ B.flip.range) (φ : Dual R (M ⧸ S)) (y : S.orthogonalBilin B) :
     (S.orthogonalBilinEquivDualQuotient B hi hs).symm φ = y ↔
       ∀ x : M, B x y = φ (Quotient.mk x) := by
-  rw [LinearEquiv.symm_apply_eq, eq_comm, LinearMap.ext_iff]
-  constructor
-  · intro h x
-    rw [← orthogonalBilinEquivDualQuotient_apply_mk S B hi hs, h]
-  intro h y
-  obtain ⟨x, rfl⟩ := S.mkQ_surjective y
-  rw [mkQ_apply, orthogonalBilinEquivDualQuotient_apply_mk, h]
+  rw [LinearEquiv.symm_apply_eq, eq_comm, LinearMap.ext_iff, S.mkQ_surjective.forall]
+  simp only [mkQ_apply, orthogonalBilinEquivDualQuotient_apply_mk]
 
 /-- For an adjoint pair, orthogonality to a sum of two ranges imposes the
 first orthogonality condition and the vanishing of the adjoint of the second map. -/
@@ -80,6 +74,6 @@ theorem orthogonalBilin_range_coprod_eq_inf_ker {R A M N : Type*} [CommSemiring 
     (range (f.coprod d)).orthogonalBilin B = (range f).orthogonalBilin B ⊓ ker d' := by
   rw [range_coprod, orthogonalBilin_sup, ← Submodule.map_top d,
     orthogonalBilin_map_eq_comap_orthogonalBilin hd, orthogonalBilin_top_eq_ker,
-    ker_eq_bot'.mpr (fun y hy ↦ hB y fun x ↦ LinearMap.congr_fun hy x), comap_bot]
+    LinearMap.separatingRight_iff_flip_ker_eq_bot.mp hB, comap_bot]
 
 end Submodule
