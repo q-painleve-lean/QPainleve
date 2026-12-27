@@ -8,6 +8,7 @@ module
 public import QPainleve.LinearAlgebra.Submodule.InvariantComplement
 public import Mathlib.RingTheory.LaurentSeries
 public import Mathlib.LinearAlgebra.Matrix.ToLin
+import TauCeti.Algebra.Module.Equiv.Basic
 
 /-!
 # Multiplicity spaces of invariant Laurent subspaces
@@ -132,14 +133,9 @@ theorem existsUnique_multiplicity_of_stable [Finite α] [∀ t, Fintype (ι t)]
     (fun p ↦ hs p.1 p.2) (W.comap e.toLinearMap) (fun _ hx ↦ hw hx)
   let Q := e.conj P
   have hQ : IsIdempotentElem Q := by
-    refine LinearMap.ext fun x ↦ ?_
-    change e (P (e.symm (e (P (e.symm x))))) = e (P (e.symm x))
-    rw [e.symm_apply_apply]
-    exact congrArg e (DFunLike.congr_fun hp.eq (e.symm x))
+    simpa only [LinearEquiv.conjRingEquiv_apply_eq_conj] using hp.map e.conjRingEquiv
   have hW : LinearMap.range Q = W := by
-    rw [show Q = e.toLinearMap ∘ₗ P ∘ₗ e.symm.toLinearMap by rfl, LinearMap.range_comp,
-      LinearMap.range_comp_of_range_eq_top _ (LinearMap.range_eq_top.mpr e.symm.surjective),
-      hr, Submodule.map_comap_eq_of_surjective e.surjective W]
+    rw [LinearEquiv.range_conj, hr, Submodule.map_comap_eq_of_surjective e.surjective W]
   obtain ⟨D, hd⟩ := hc Q (fun x ↦ congrArg e (hcP (e.symm x)))
   have h := HasMultiplicity.of_projection hQ hd
   rw [hW] at h
