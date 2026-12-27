@@ -5,9 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.RingTheory.LaurentSeries.EndpointBlock
+public import QPainleve.RingTheory.LaurentSeries.EndpointBlock.Basic
 public import QPainleve.RingTheory.LaurentSeries.Cyclic.Dual
-public import TauCeti.RingTheory.LaurentSeries.Lattice
+public import TauCeti.RingTheory.LaurentSeries.WeightedLattice
 import QPainleve.Data.ZMod.Reflection
 import TauCeti.LinearAlgebra.Monomial
 import TauCeti.RingTheory.LaurentSeries.Rescale
@@ -74,7 +74,7 @@ def dualPairing (m : ℕ) [NeZero m] :
     (Equiv.subLeft (-1))).trans (dotProductEquiv _ _)
 
 /-- Pair residue i with m-1-i, multiplying by the correction for k turns. -/
-theorem dualPairing_apply (x y : ZMod m → R⸨X⸩) :
+@[simp] theorem dualPairing_apply (x y : ZMod m → R⸨X⸩) :
     dualPairing τ k m x y =
       ∑ i, C (↑(τ ^ (k * i.val)) : R) * x i * y (-1 - i) := by
   rw [dualPairing, LinearEquiv.trans_apply]
@@ -84,6 +84,13 @@ theorem dualPairing_apply (x y : ZMod m → R⸨X⸩) :
   apply Fintype.sum_equiv (Equiv.subLeft (-1))
   intro i
   rw [TauCeti.monomialEquiv_apply, Equiv.symm_apply_apply]
+  rfl
+
+/-- Recover a dual coordinate by testing on the reflected basis vector. -/
+@[simp] theorem dualPairing_symm_apply (f : Module.Dual R⸨X⸩ (ZMod m → R⸨X⸩)) (i : ZMod m) :
+    (dualPairing τ k m).symm f i =
+      C (↑(τ ^ (k * i.val))⁻¹ : R) * f (Pi.single (-1 - i) 1) := by
+  rw [dualPairing, LinearEquiv.symm_trans_apply, TauCeti.monomialEquiv_symm_apply]
   rfl
 
 /-- The perfect pairing is horizontal for opposite shifts, including the
@@ -117,31 +124,44 @@ theorem dual_bezout_normalized {a ℓ n : ℤ} (h : (m : ℤ) * ℓ + a * n = 1)
   refine ⟨dual_bezout h _, ?_⟩
   split <;> simp only [zero_mul, one_mul] <;> omega
 
-/-- Testing against the integral lattice in the original block detects each
-Laurent bound on the dual block, including over a nonreduced base. -/
-theorem dualPairing_mem_lattice_iff (y : ZMod m → R⸨X⸩) (s : ℤ) :
-    (∀ x : ZMod m → R⸨X⸩, (∀ i, x i ∈ lattice R R 0) →
-      dualPairing τ k m x y ∈ lattice R R s) ↔ ∀ i, y i ∈ lattice R R s := by
+/-- The dual of a lattice with independent coordinate bounds is obtained
+by subtracting each bound from the target order and reflecting the index. -/
+theorem dualPairing_mem_lattice_iff (y : ZMod m → R⸨X⸩) (s : ℤ) (e : ZMod m → ℤ) :
+    (∀ x : ZMod m → R⸨X⸩, (∀ i, x i ∈ lattice R R (e i)) →
+      dualPairing τ k m x y ∈ lattice R R s) ↔
+      ∀ i, y (-1 - i) ∈ lattice R R (s - e i) := by
   constructor
-  · intro h j
-    obtain ⟨i, rfl⟩ := (Equiv.subLeft (-1 : ZMod m)).surjective j
+  · intro h i
     let u := τ ^ (k * (i.val : ℤ))
-    have hx (l : ZMod m) : (Pi.single i (C (↑u⁻¹ : R)) : ZMod m → R⸨X⸩) l ∈ lattice R R 0 := by
-      rw [Pi.single_apply]
-      split
-      · exact single_mem_lattice le_rfl _
-      · exact Submodule.zero_mem _
+    have hx (l : ZMod m) : (Pi.single i (single (e i) (↑u⁻¹ : R)) : ZMod m → R⸨X⸩) l ∈
+        lattice R R (e l) := by
+      by_cases hl : l = i
+      · subst l
+        rw [Pi.single_eq_same]
+        exact single_mem_lattice le_rfl _
+      · rw [Pi.single_eq_of_ne hl]
+        exact Submodule.zero_mem _
     have ht := h _ hx
     simp only [dualPairing_apply, Pi.single_apply, mul_ite, ite_mul, mul_zero, zero_mul,
       Finset.sum_ite_eq', Finset.mem_univ, ite_true] at ht
-    rw [← map_mul, show (↑(τ ^ (k * i.val)) : R) * ↑u⁻¹ = 1 from
-      Units.mul_inv u, map_one, one_mul] at ht
-    exact ht
+    rw [C_apply, single_mul_single, zero_add, show (↑(τ ^ (k * i.val)) : R) * ↑u⁻¹ = 1 from
+      Units.mul_inv u, mem_lattice_iff] at ht
+    rw [mem_lattice_iff]
+    intro n hn
+    simpa only [coeff_single_mul, add_sub_cancel_right, one_mul] using
+      ht (n + e i) (lt_sub_iff_add_lt.mp hn)
   · intro h x hx
     rw [dualPairing_apply]
     apply Submodule.sum_mem
     intro i _
     have hu : C (↑(τ ^ (k * i.val)) : R) ∈ lattice R R 0 := single_mem_lattice le_rfl _
-    simpa only [zero_add] using mul_mem_lattice (mul_mem_lattice hu (hx i)) (h (-1 - i))
+    simpa only [zero_add, add_sub_cancel] using mul_mem_lattice (mul_mem_lattice hu (hx i)) (h i)
+
+/-- Dual bounds for a shifted ramified lattice. -/
+theorem dualPairing_weightedLattice_iff (y : ZMod m → R⸨X⸩) (s : ℤ) (c : ℚ) :
+    (∀ x ∈ weightedLattice R R (fun i : ZMod m ↦ (i.val : ℚ) / m) c,
+      dualPairing τ k m x y ∈ lattice R R s) ↔
+      ∀ i : ZMod m, y (-1 - i) ∈ lattice R R (s - ⌈c - (i.val : ℚ) / m⌉) := by
+  simp only [mem_weightedLattice_iff_forall_mem_lattice, dualPairing_mem_lattice_iff]
 
 end QPainleve.EndpointBlock
