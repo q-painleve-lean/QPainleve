@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.RelationNorm
+public import QPainleve.Geometry.Toric.RelationNorm.Roots
 public import QPainleve.Geometry.Toric.CharacterTorus.Period.Localization
 public import QPainleve.Geometry.Toric.CharacterTorus.Period.Map
 import QPainleve.Algebra.Ring.Units
@@ -54,11 +54,11 @@ open QPainleve.CharacterTorus.Period in
 /-- On the norm-two locus the character localization encodes precisely
 infinite order of the null period and avoidance of all its powers. -/
 theorem admissible_iff_avoidsRootPowers (d : (A).ker) {K : Type*} [Field K] (t : ι → Kˣ) :
-    Admissible d (Set.ofPred fun x ↦ relationNorm b v x = 2) (periodMap v t) ↔
+    Admissible d (relationRoots (hN := ⟨b⟩) v) (periodMap v t) ↔
       ¬ IsOfFinOrder (periodMap v t (ofAdd d)) ∧
         AvoidsRootPowers b v t (periodMap v t (ofAdd d)) := by
   rw [admissible_iff, avoidsRootPowers_iff_of_field]
-  simp only [Set.mem_ofPred_eq, Subgroup.mem_zpowers_iff, not_exists, ne_comm]
+  simp only [mem_relationRoots_iff (hN := ⟨b⟩) v b, Subgroup.mem_zpowers_iff, not_exists, ne_comm]
 
 variable {b v t q}
 

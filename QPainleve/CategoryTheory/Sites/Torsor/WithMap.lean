@@ -19,9 +19,23 @@ equivalences for the group and its action.
 
 public section
 
-open Opposite
+open CategoryTheory Opposite
 
 universe w v u
+
+/-- Restricting the section represented by a site morphism is precomposition. -/
+theorem CategoryTheory.GrothendieckTopology.uliftYonedaMulActionSheafSectionEquiv_symm_map
+    {C : Type u} [Category.{v} C] [CartesianMonoidalCategory C]
+    {J : GrothendieckTopology C} [J.Subcanonical] (G : Grp C) (X : C) [ModObj G.X X]
+    {U V : C} (a : V ⟶ U) (x : U ⟶ X) :
+    (J.uliftYonedaMulActionSheaf.{w} G X).sheaf.obj.map a.op
+      ((GrothendieckTopology.uliftYonedaMulActionSheafSectionEquiv.{w} (J := J)
+          G X (op U)).symm x) =
+        (GrothendieckTopology.uliftYonedaMulActionSheafSectionEquiv.{w} (J := J)
+          G X (op V)).symm (a ≫ x) := by
+  simpa only [GrothendieckTopology.uliftYonedaMulActionSheafRepresentableBy_homEquiv] using
+    ((GrothendieckTopology.uliftYonedaMulActionSheafRepresentableBy.{w}
+      (J := J) G X).homEquiv_comp a x).symm
 
 namespace CategoryTheory.Sheaf.MulActionSheaf.TorsorWithMap
 
@@ -103,9 +117,9 @@ theorem trivialHomTrivialEquivOfRepresentable_pullback
     {V : C} (a : V ⟶ U) {x y : U ⟶ X} :
     let Y := J.uliftYonedaMulActionSheaf.{w} G X
     let e (T : C) := uliftYonedaMulActionSheafSectionEquiv.{w} (J := J) G X (op T)
-    ∀ (hx : Y.sheaf.obj.map a.op ((e U).symm x) = (e V).symm (a ≫ x))
-      (hy : Y.sheaf.obj.map a.op ((e U).symm y) = (e V).symm (a ≫ y))
-      (φ : trivial Y (U := U) ((e U).symm x) ⟶ trivial Y (U := U) ((e U).symm y)),
+    let hx := uliftYonedaMulActionSheafSectionEquiv_symm_map.{w} (J := J) G X a x
+    let hy := uliftYonedaMulActionSheafSectionEquiv_symm_map.{w} (J := J) G X a y
+    ∀ φ : trivial Y (U := U) ((e U).symm x) ⟶ trivial Y (U := U) ((e U).symm y),
     (trivialHomTrivialEquivOfRepresentable.{w} J G X (a ≫ x) (a ≫ y)
       ((trivialOverMapPullbackIso a _ _ hx).hom ≫ (overMapPullback a).map φ ≫
         (trivialOverMapPullbackIso a _ _ hy).inv)).val =
@@ -121,5 +135,19 @@ theorem trivialHomTrivialEquivOfRepresentable_pullback
   simp only [sec, trivialHomTrivialEquiv_symm_apply, trivialHomTrivialEquiv_trivialHom]
   rw [← Category.assoc, ← trivialHom_comp_trivialOverMapPullbackIso_hom a hx hy g hg,
     Category.assoc, Iso.hom_inv_id, Category.comp_id, trivialHomTrivialEquiv_trivialHom]
+
+/-- The arrow defined by a transporter acts on any local torsor section
+by right multiplication by the restriction of its inverse. -/
+@[simp] theorem trivialHomTrivialEquivOfRepresentable_symm_apply_left_hom_hom_app
+    {x y : U ⟶ X} (g : {g : U ⟶ G.X // g • x = y}) (T : (Over U)ᵒᵖ)
+    (b : (J.uliftYonedaGrp.{w}.obj G).obj.obj (op T.unop.left)) :
+    ((trivialHomTrivialEquivOfRepresentable.{w} J G X x y).symm g).left.hom.hom.app T b =
+      b * (J.uliftYonedaGrp.{w}.obj G).obj.map T.unop.hom.op
+        ((uliftYonedaGrpObjEquiv.{w} (J := J) G (op U)).symm g.val)⁻¹ := by
+  let Y := J.uliftYonedaMulActionSheaf.{w} G X
+  let e := uliftYonedaMulActionSheafSectionEquiv.{w} (J := J) G X (op U)
+  change ((trivialHomTrivialEquiv Y (U := U) (e.symm x) (e.symm y)).symm _).left.hom.hom.app T b = _
+  rw [trivialHomTrivialEquiv_symm_apply, trivialHom_left_hom_hom_app]
+  rfl
 
 end CategoryTheory.Sheaf.MulActionSheaf.TorsorWithMap

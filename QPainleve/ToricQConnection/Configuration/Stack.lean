@@ -71,29 +71,34 @@ namespace configurationStack
 variable {U : Over (Spec (CommRingCat.of k))}
 
 /-- The configuration at a point of the atlas, with the trivial torsor. -/
-@[expose] def chart (x : U ⟶ centerScheme k v d roots) :=
+def chart (x : U ⟶ centerScheme k v d roots) :=
   letI := centerAction k v d roots o.intersectionForm.toAddMonoidHom
   let e := GrothendieckTopology.uliftYonedaMulActionSheafSectionEquiv.{u+1}
     (J := Scheme.fppfTopology.over (Spec (CommRingCat.of k)))
     (configurationTorus k N) (centerScheme k v d roots) (op U)
   TorsorWithMap.trivial (configurationAction k o v d roots) (U := U) (e.symm x)
 
-private theorem restrict_chart_section {V : Over (Spec (CommRingCat.of k))}
-    (f : V ⟶ U) (x : U ⟶ centerScheme k v d roots) :
+/-- The sections of the chart torsor are the points of the configuration torus. -/
+def chartSectionEquiv (x : U ⟶ centerScheme k v d roots) (T : (Over U)ᵒᵖ) :
+    (((Scheme.fppfTopology.over (Spec (CommRingCat.of k))).uliftYonedaGrp.{u + 1}).obj
+      (configurationTorus k N)).obj.obj (op T.unop.left) ≃
+        (chart k o v d roots x).left.sheaf.obj.obj T :=
+  Equiv.refl _
+
+/-- In this trivialization the map to the center scheme is the orbit map. -/
+@[simp] theorem chart_hom_app (x : U ⟶ centerScheme k v d roots) (T : (Over U)ᵒᵖ)
+    (g : (((Scheme.fppfTopology.over (Spec (CommRingCat.of k))).uliftYonedaGrp.{u + 1}).obj
+      (configurationTorus k N)).obj.obj (op T.unop.left)) :
     letI := centerAction k v d roots o.intersectionForm.toAddMonoidHom
     let J := Scheme.fppfTopology.over (Spec (CommRingCat.of k))
-    let G := configurationTorus k N
-    let X := centerScheme k v d roots
-    let e (T : Over (Spec (CommRingCat.of k))) :=
-      GrothendieckTopology.uliftYonedaMulActionSheafSectionEquiv.{u+1} (J := J) G X (op T)
-    (J.uliftYonedaMulActionSheaf.{u+1} G X).sheaf.obj.map f.op ((e U).symm x) =
-      (e V).symm (f ≫ x) := by
+    let e := GrothendieckTopology.uliftYonedaMulActionSheafSectionEquiv.{u+1}
+      (J := J) (configurationTorus k N) (centerScheme k v d roots) (op U)
+    (chart k o v d roots x).hom.hom.hom.app T (chartSectionEquiv k o v d roots x T g) =
+      g • (configurationAction k o v d roots).sheaf.obj.map T.unop.hom.op (e.symm x) := by
   let := centerAction k v d roots o.intersectionForm.toAddMonoidHom
-  intro J G X e
-  apply (e V).injective
-  dsimp only [e]
-  rw [GrothendieckTopology.uliftYonedaMulActionSheafSectionEquiv_map]
-  simp
+  intro J e
+  exact TorsorWithMap.trivial_hom_hom_hom_app (X := configurationAction k o v d roots)
+    (e.symm x) T g
 
 /-- Restricting a chart along a morphism agrees with the chart of the restricted point. -/
 def chartOverMapPullbackIso {V : Over (Spec (CommRingCat.of k))}
@@ -106,7 +111,54 @@ def chartOverMapPullbackIso {V : Over (Spec (CommRingCat.of k))}
       (J := Scheme.fppfTopology.over (Spec (CommRingCat.of k)))
       (configurationTorus k N) (centerScheme k v d roots) (op W)
   exact TorsorWithMap.trivialOverMapPullbackIso f ((e U).symm x) ((e V).symm (f ≫ x))
-    (restrict_chart_section k o v d roots f x)
+    (GrothendieckTopology.uliftYonedaMulActionSheafSectionEquiv_symm_map.{u+1}
+      (J := Scheme.fppfTopology.over (Spec (CommRingCat.of k))) _ _ f x)
+
+private theorem chart_eqToHom {x y : U ⟶ centerScheme k v d roots} (h : x = y) :
+    letI := centerAction k v d roots o.intersectionForm.toAddMonoidHom
+    let e := GrothendieckTopology.uliftYonedaMulActionSheafSectionEquiv.{u+1}
+      (J := Scheme.fppfTopology.over (Spec (CommRingCat.of k)))
+      (configurationTorus k N) (centerScheme k v d roots) (op U)
+    eqToHom (congrArg (chart k o v d roots) h) =
+      TorsorWithMap.trivialHom (X := configurationAction k o v d roots)
+        (U := U) (x := e.symm x) (y := e.symm y) 1 (by rw [one_smul, h]) := by
+  subst y
+  intro e
+  exact (TorsorWithMap.trivialHom_one (X := configurationAction k o v d roots)
+    (U := U) (e.symm x)).symm
+
+/-- Comparison with the chart of the identity restriction. -/
+theorem chartOverMapPullbackIso_id (x : U ⟶ centerScheme k v d roots) :
+    (chartOverMapPullbackIso k o v d roots (𝟙 U) x).hom ≫
+      (TorsorWithMap.overMapPullbackId (configurationAction k o v d roots) U).hom.app
+        (chart k o v d roots x) =
+      eqToHom (congrArg (chart k o v d roots) (Category.id_comp x)) := by
+  let := centerAction k v d roots o.intersectionForm.toAddMonoidHom
+  rw [chart_eqToHom k o v d roots (Category.id_comp x)]
+  exact TorsorWithMap.trivialOverMapPullbackIso_hom_comp_overMapPullbackId_hom_app
+    (X := configurationAction k o v d roots) (U := U) _ _
+    (GrothendieckTopology.uliftYonedaMulActionSheafSectionEquiv_symm_map.{u+1}
+      (J := Scheme.fppfTopology.over (Spec (CommRingCat.of k))) _ _ (𝟙 U) x)
+
+/-- One restriction along a composite agrees with the two successive comparisons. -/
+theorem chartOverMapPullbackIso_comp {V W : Over (Spec (CommRingCat.of k))}
+    (a : V ⟶ U) (b : W ⟶ V) (x : U ⟶ centerScheme k v d roots) :
+    (chartOverMapPullbackIso k o v d roots (b ≫ a) x).hom ≫
+      (TorsorWithMap.overMapPullbackCompSymm (configurationAction k o v d roots)
+        a b (b ≫ a) rfl).hom.app (chart k o v d roots x) =
+      eqToHom (congrArg (chart k o v d roots) (Category.assoc b a x)) ≫
+        (chartOverMapPullbackIso k o v d roots b (a ≫ x)).hom ≫
+        (TorsorWithMap.overMapPullback b).map (chartOverMapPullbackIso k o v d roots a x).hom := by
+  let := centerAction k v d roots o.intersectionForm.toAddMonoidHom
+  let H {S T : Over (Spec (CommRingCat.of k))} (f : S ⟶ T) (y : T ⟶ centerScheme k v d roots) :=
+    GrothendieckTopology.uliftYonedaMulActionSheafSectionEquiv_symm_map.{u+1}
+      (J := Scheme.fppfTopology.over (Spec (CommRingCat.of k))) (configurationTorus k N)
+      (centerScheme k v d roots) f y
+  rw [chart_eqToHom k o v d roots (Category.assoc b a x)]
+  exact TorsorWithMap.trivialOverMapPullbackIso_hom_comp_overMapPullbackCompSymm_hom_app
+    (X := configurationAction k o v d roots) a b _ _ _ _
+    (H a x) (H (b ≫ a) x) (H b (a ≫ x))
+
 
 /-- The comparison preserves every torsor section, including the origin. -/
 @[simp] theorem chartOverMapPullbackIso_hom_left_hom_hom_app
@@ -114,18 +166,23 @@ def chartOverMapPullbackIso {V : Over (Spec (CommRingCat.of k))}
     (T : (Over V)ᵒᵖ)
     (g : (((Scheme.fppfTopology.over (Spec (CommRingCat.of k))).uliftYonedaGrp.{u + 1}).obj
       (configurationTorus k N)).obj.obj (op T.unop.left)) :
-    (chartOverMapPullbackIso k o v d roots f x).hom.left.hom.hom.app T g = g := by
-  unfold chartOverMapPullbackIso
+    (chartOverMapPullbackIso k o v d roots f x).hom.left.hom.hom.app T
+      (chartSectionEquiv k o v d roots (f ≫ x) T g) =
+        chartSectionEquiv k o v d roots x (op ((Over.map f).obj T.unop)) g := by
+  unfold chartSectionEquiv chartOverMapPullbackIso
   exact TorsorWithMap.trivialOverMapPullbackIso_hom_left_hom_hom_app _ _ _ _ _ _
 
 /-- The inverse comparison preserves every torsor section, including the origin. -/
-@[simp] theorem chartOverMapPullbackIso_inv_left_hom_hom_app
+-- Apply the comparison before simp reduces the underlying object of Over.map.
+@[simp↓] theorem chartOverMapPullbackIso_inv_left_hom_hom_app
     {V : Over (Spec (CommRingCat.of k))} (f : V ⟶ U) (x : U ⟶ centerScheme k v d roots)
     (T : (Over V)ᵒᵖ)
     (g : (((Scheme.fppfTopology.over (Spec (CommRingCat.of k))).uliftYonedaGrp.{u + 1}).obj
       (configurationTorus k N)).obj.obj (op T.unop.left)) :
-    (chartOverMapPullbackIso k o v d roots f x).inv.left.hom.hom.app T g = g := by
-  unfold chartOverMapPullbackIso
+    (chartOverMapPullbackIso k o v d roots f x).inv.left.hom.hom.app T
+      (chartSectionEquiv k o v d roots x (op ((Over.map f).obj T.unop)) g) =
+        chartSectionEquiv k o v d roots (f ≫ x) T g := by
+  unfold chartSectionEquiv chartOverMapPullbackIso
   exact TorsorWithMap.trivialOverMapPullbackIso_inv_left_hom_hom_app _ _ _ _ _ _
 
 /-- Every configuration has an origin locally for the fppf topology. -/
@@ -156,6 +213,30 @@ def chartHomEquiv (x y : U ⟶ centerScheme k v d roots) :
   exact forall_congr' fun i ↦ iff_of_eq (congrArg (· = (coordinatesEquiv k v d roots U y).val i)
     (coordinatesEquiv_smul k v d roots o.intersectionForm.toAddMonoidHom g x i))
 
+/-- In local chart coordinates the arrow built from a character acts by
+right multiplication by the restricted inverse character. -/
+@[simp] theorem chartHomEquiv_symm_apply_left_hom_hom_app
+    {x y : U ⟶ centerScheme k v d roots}
+    (z : { z : (Multiplicative (Module.Dual ℤ N) →* Γ(U.left, ⊤)ˣ) //
+      ∀ i, z (ofAdd (o.intersectionForm (v i))) * (coordinatesEquiv k v d roots U x).val i =
+        (coordinatesEquiv k v d roots U y).val i }) (T : (Over U)ᵒᵖ) :
+    let J := Scheme.fppfTopology.over (Spec (CommRingCat.of k))
+    let G := configurationTorus k N
+    let eG := GrothendieckTopology.uliftYonedaGrpObjEquiv.{u+1} (J := J) G (op U)
+    let e := schemePointsAlgΓMulEquiv (configurationCharacters N) U
+    ∀ g : (J.uliftYonedaGrp.{u+1}.obj G).obj.obj (op T.unop.left),
+      ((chartHomEquiv k o v d roots x y).symm z).left.hom.hom.app T
+          (chartSectionEquiv k o v d roots x T g) =
+        chartSectionEquiv k o v d roots y T
+          (g * (J.uliftYonedaGrp.{u+1}.obj G).obj.map T.unop.hom.op
+            (eG.symm (e.symm z.val))⁻¹) := by
+  intro J G eG e g
+  let := centerAction k v d roots o.intersectionForm.toAddMonoidHom
+  change ((TorsorWithMap.trivialHomTrivialEquivOfRepresentable.{u+1} J G
+    (centerScheme k v d roots) x y).symm _).left.hom.hom.app T g = _
+  rw [TorsorWithMap.trivialHomTrivialEquivOfRepresentable_symm_apply_left_hom_hom_app]
+  rfl
+
 /-- In left-action coordinates the source origin maps to the inverse of the
 transporting character, including for a translation fixing all centers. -/
 theorem chartHomEquiv_apply_one {x y : U ⟶ centerScheme k v d roots}
@@ -164,8 +245,9 @@ theorem chartHomEquiv_apply_one {x y : U ⟶ centerScheme k v d roots}
     let G := configurationTorus k N
     let eG := GrothendieckTopology.uliftYonedaGrpObjEquiv.{u+1} (J := J) G (op U)
     schemePointsAlgΓMulEquiv (configurationCharacters N) U
-      (eG (f.left.hom.hom.app (op (Over.mk (𝟙 U)))
-        (1 : (J.uliftYonedaGrp.{u+1}.obj G).obj.obj (op U)))) =
+      (eG ((chartSectionEquiv k o v d roots y (op (Over.mk (𝟙 U)))).symm
+        (f.left.hom.hom.app (op (Over.mk (𝟙 U)))
+          (chartSectionEquiv k o v d roots x (op (Over.mk (𝟙 U))) 1)))) =
       (chartHomEquiv k o v d roots x y f).val⁻¹ := by
   intro J G eG
   let := centerAction k v d roots o.intersectionForm.toAddMonoidHom
@@ -215,8 +297,7 @@ value of its character by the induced map on global units. -/
   let L := configurationCharacters N
   refine (congrArg (fun g ↦ schemePointsAlgΓMulEquiv L V g m)
     (TorsorWithMap.trivialHomTrivialEquivOfRepresentable_pullback.{u+1}
-      J G X f (x := x) (y := y) (restrict_chart_section k o v d roots f x)
-        (restrict_chart_section k o v d roots f y) φ)).trans ?_
+      J G X f (x := x) (y := y) φ)).trans ?_
   rw [schemePointsAlgΓMulEquiv_precomp]
   rfl
 

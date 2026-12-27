@@ -8,7 +8,6 @@ module
 import Mathlib.GroupTheory.GroupAction.SubMulAction
 public import QPainleve.Geometry.Toric.CharacterTorus.TorusLocalization
 public import TauCeti.Algebra.AlgebraicGroup.DiagonalizableGroup.Scheme.Points
-import QPainleve.Geometry.Toric.CharacterTorus.Center.Period
 public import TauCeti.CategoryTheory.Monoidal.Cartesian.Mod
 
 /-!
@@ -77,20 +76,26 @@ local notation "G" => FGCommGrpCat.of (Multiplicative M)
 @[instance_reducible]
 private def centerTranslation (U : Over (Spec (CommRingCat.of k))) :
     MulAction (U ⟶ (groupScheme k G).X) ((centerPresheaf k v d roots).obj (op U)) := by
-  let eval : (U ⟶ (groupScheme k G).X) →* (I → Γ(U.left, ⊤)ˣ) :=
-    MonoidHom.pi fun i ↦ (MonoidHom.eval (ofAdd (β (v i)))).comp
-      (schemePointsAlgΓMulEquiv G U).toMonoidHom
-  letI := MulAction.compHom (I → Γ(U.left, ⊤)ˣ) eval
+  let weight := β.comp (Fintype.linearCombination ℤ v).range.subtype.toAddMonoidHom
+  let restrict := (MonoidHom.compHom' weight.toMultiplicative).comp
+    (schemePointsAlgΓMulEquiv G U).toMonoidHom
+  letI := MulAction.compHom (I → Γ(U.left, ⊤)ˣ) ((imagePointsMap v).comp restrict)
   let admissible : SubMulAction (U ⟶ (groupScheme k G).X) (I → Γ(U.left, ⊤)ˣ) :=
     { carrier := {t | Admissible d roots (periodMap v t)}
       smul_mem' := by
         intro g x hx
-        have e := periodMap_eq_of_translate v x (g • x)
-          ((schemePointsAlgΓMulEquiv G U g).comp β.toMultiplicative) (fun i ↦ mul_comm _ _)
-        change Admissible d roots (periodMap v (g • x))
-        rw [← e]
+        change Admissible d roots (periodMap v (imagePointsMap v (restrict g) * x))
+        rw [periodMap_imagePointsMap_mul]
         exact hx }
   exact SubMulAction.mulAction admissible
+
+private theorem centerTranslation_apply {U : Over (Spec (CommRingCat.of k))}
+    (g : U ⟶ (groupScheme k G).X) (x : (centerPresheaf k v d roots).obj (op U)) (i : I) :
+    letI := centerTranslation k v d roots β
+    (g • x).val i = schemePointsAlgΓMulEquiv G U g (ofAdd (β (v i))) * x.val i := by
+  change imagePointsMap v _ i * x.val i = _
+  rw [imagePointsMap_apply]
+  rfl
 
 private theorem restriction_translation :
     letI := centerTranslation k v d roots β
@@ -98,12 +103,14 @@ private theorem restriction_translation :
       (x : (centerPresheaf k v d roots).obj (op V)),
       (centerPresheaf k v d roots).map f.op (g • x) =
         (f ≫ g) • (centerPresheaf k v d roots).map f.op x := by
+  let := centerTranslation k v d roots β
   intro V U f g x
   apply Subtype.ext
   funext i
-  change Units.map f.left.appTop.hom (schemePointsAlgΓMulEquiv G V g (ofAdd (β (v i))) * x.val i) =
-    schemePointsAlgΓMulEquiv G U (f ≫ g) (ofAdd (β (v i))) * Units.map f.left.appTop.hom (x.val i)
-  rw [map_mul, schemePointsAlgΓMulEquiv_precomp]
+  change Units.map f.left.appTop.hom ((g • x).val i) =
+    ((f ≫ g) • (centerPresheaf k v d roots).map f.op x).val i
+  rw [centerTranslation_apply k v d roots β, centerTranslation_apply k v d roots β,
+    map_mul, schemePointsAlgΓMulEquiv_precomp]
   rfl
 
 /-- The diagonalizable group with character group M acts through the boundary map β. -/
@@ -142,8 +149,9 @@ theorem coordinatesEquiv_apply (x : U ⟶ centerScheme k v d roots) :
       schemePointsAlgΓMulEquiv G U g (ofAdd (β (v i))) *
         (coordinatesEquiv k v d roots U x).val i := by
   let := centerTranslation k v d roots β
-  exact congrArg (fun t ↦ t.val i) (TauCeti.ModObj.homEquiv_smul_ofRepresentableBy
+  refine (congrArg (fun t ↦ t.val i) (TauCeti.ModObj.homEquiv_smul_ofRepresentableBy
     (F := centerPresheaf k v d roots) (restriction_translation k v d roots β)
-    (centerRepresentation k v d roots) g x)
+    (centerRepresentation k v d roots) g x)).trans ?_
+  exact centerTranslation_apply k v d roots β g _ i
 
 end QPainleve.CharacterTorus.Period
