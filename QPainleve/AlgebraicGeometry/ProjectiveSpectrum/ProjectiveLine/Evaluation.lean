@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Pushforward.EvaluationBaseChange
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Basic
-import TauCeti.AlgebraicGeometry.Cohomology.ProjectiveLine.Basic
+import all TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Affine
 import TauCeti.AlgebraicGeometry.Morphisms.Flat.StructureSheaf
 
 /-!
@@ -37,22 +37,9 @@ include H
 /-- After an arbitrary affine change of base the only global functions on the
 projective line come from the base. -/
 theorem isIso_appTop_of_isPullback [IsAffine S] : IsIso p.appTop := by
-  let e := S.isoSpec
-  have H' : IsPullback i (p ≫ e.hom) (projectiveLine R ↘ Spec (.of R)) (e.inv ≫ h) :=
-    H.of_iso (Iso.refl _) (Iso.refl _) e (Iso.refl _)
-    (by simp) (by simp) (by simp) (by simp)
-  have Ha := (isPullback_baseChangeProjection_of_spec R (e.inv ≫ h)).flip
-  let j := Ha.isoIsPullback _ _ H'
-  have hj : j.hom ≫ p ≫ e.hom = (projectiveLine Γ(S, ⊤) ↘ Spec (.of Γ(S, ⊤))) :=
-    Ha.isoIsPullback_hom_snd _ _ H'
-  have : IsIso ((p ≫ e.hom).appTop ≫ j.hom.appTop) := by
-    rw [← Scheme.Hom.comp_appTop, hj]
-    exact isIso_appTop_over Γ(S, ⊤)
-  have : IsIso j.hom.appTop := Scheme.Γ.map_isIso j.hom.op
-  have hc : IsIso (p ≫ e.hom).appTop := IsIso.of_isIso_comp_right _ j.hom.appTop
-  rw [Scheme.Hom.comp_appTop] at hc
-  have : IsIso e.hom.appTop := Scheme.Γ.map_isIso e.hom.op
-  exact IsIso.of_isIso_comp_left e.hom.appTop p.appTop
+  exact TauCeti.AlgebraicGeometry.Scheme.isIso_appTop_of_isPullback_projectiveLine
+    (H.paste_horiz (isPullback_baseChangeProjection_of_spec (ULift.{u} ℤ)
+      (specULiftZIsTerminal.from (Spec (.of R)))).flip)
 
 /-- Universally over a commutative ring the direct image of the structure
 sheaf on the projective line is the structure sheaf, on all opens. -/
@@ -61,11 +48,10 @@ theorem isIso_app_of_isPullback (U : S.Opens) : IsIso (p.app U) := by
     (by simpa using S.isBasis_affineOpens) (fun V ↦ ?_) U
   have : IsAffine V.val.toScheme := V.property
   have ht := isIso_appTop_of_isPullback ((isPullback_morphismRestrict p V.val).flip.paste_horiz H)
-  rw [Scheme.Hom.appTop, morphismRestrict_app'] at ht
-  rw [← Scheme.Hom.appLE_eq_app]
-  exact (p.appLE_congr _ V.val.ι_image_top
-    ((image_morphismRestrict_preimage p V.val ⊤).trans (congrArg _ V.val.ι_image_top))
-    (fun {_ _} a ↦ IsIso a)).mp ht
+  rw [morphismRestrict_appTop] at ht
+  have h := (isIso_comp_right_iff (p.app (V.val.ι ''ᵁ ⊤))
+    (X.presheaf.map (eqToHom (image_morphismRestrict_preimage p V.val ⊤)).op)).mp ht
+  rwa [Scheme.Opens.ι_image_top] at h
 
 /-- A bundle trivial on the residue fibers of a relative projective line is
 recovered by evaluation from its finite locally free direct image, if the
@@ -73,7 +59,8 @@ comparison on sections is invertible there. No rank formula is required. -/
 theorem isIso_counit_of_isIso_fiberBaseChange
     (E : FiniteLocallyFreeSheaf X)
     (hP : isFiniteLocallyFree S ((pushforward p).obj E.obj))
-    (hb : ∀ s : S, IsIso ((pushforwardBaseChange (p.fiberCommSq s)).app E.obj))
+    (hb : ∀ s : S, IsIso ((pushforwardBaseChange
+      (IsPullback.of_hasPullback p (S.fromSpecResidueField s)).toCommSq).app E.obj))
     (ht : ∀ s : S, ∃ V : FiniteLocallyFreeSheaf (Spec (S.residueField s)),
       Nonempty ((pullback (p.fiberToSpecResidueField s)).obj V.obj ≅
         (pullback (p.fiberι s)).obj E.obj)) :

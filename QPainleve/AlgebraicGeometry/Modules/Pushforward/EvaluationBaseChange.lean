@@ -36,24 +36,16 @@ theorem isIso_counit_of_iso_pullback_of_isIso_app (hf : ∀ U, IsIso (f.app U))
     IsIso ((pullbackPushforwardAdjunction f).counit.app M) := by
   let adj := pullbackPushforwardAdjunction f
   have := f.isIso_unit_app_of_isFiniteLocallyFree hf V
-  have : IsIso (adj.counit.app ((pullback f).obj V.obj)) := by
-    have : IsIso ((pullback f).map (adj.unit.app V.obj) ≫
-        adj.counit.app ((pullback f).obj V.obj)) := by
-      rw [adj.left_triangle_components V.obj]
-      infer_instance
-    exact IsIso.of_isIso_comp_left ((pullback f).map (adj.unit.app V.obj)) _
-  have : IsIso ((pullback f).map ((pushforward f).map e.hom) ≫ adj.counit.app M) := by
-    rw [adj.counit_naturality e.hom]
-    infer_instance
-  exact IsIso.of_isIso_comp_left ((pullback f).map ((pushforward f).map e.hom))
-    (adj.counit.app M)
+  have := IsIso.of_isIso_fac_left (adj.left_triangle_components V.obj)
+  exact IsIso.of_isIso_fac_left (adj.counit_naturality e.hom)
 
 /-- Fiberwise pullbacks give relative evaluation for a bundle and a finite
 locally free direct image, provided sections commute with passage to fibers
 and the structure maps of the fibers preserve functions. -/
 theorem isIso_counit_of_isIso_fiberBaseChange (E : FiniteLocallyFreeSheaf X)
     (hP : isFiniteLocallyFree S ((pushforward f).obj E.obj))
-    (hb : ∀ s : S, IsIso ((pushforwardBaseChange (f.fiberCommSq s)).app E.obj))
+    (hb : ∀ s : S, IsIso ((pushforwardBaseChange
+      (IsPullback.of_hasPullback f (S.fromSpecResidueField s)).toCommSq).app E.obj))
     (hf : ∀ s : S, ∀ U, IsIso ((f.fiberToSpecResidueField s).app U))
     (ht : ∀ s : S, ∃ V : FiniteLocallyFreeSheaf (Spec (S.residueField s)),
       Nonempty ((pullback (f.fiberToSpecResidueField s)).obj V.obj ≅
@@ -62,8 +54,10 @@ theorem isIso_counit_of_isIso_fiberBaseChange (E : FiniteLocallyFreeSheaf X)
   have he := isFiniteLocallyFree_pullback f hP
   apply (Hom.isIso_iff_forall_isIso_pullback_fiberι (E := ⟨_, he⟩) (F := E) _ f).mpr
   intro s
-  have := hb s
-  apply (Arrow.isIso_iff_isIso_of_isIso (pullbackCounitArrowIso (f.fiberCommSq s) E.obj).hom).mpr
+  let w : CommSq (f.fiberι s) (f.fiberToSpecResidueField s) f (S.fromSpecResidueField s) :=
+    (IsPullback.of_hasPullback f (S.fromSpecResidueField s)).toCommSq
+  have : IsIso ((pushforwardBaseChange w).app E.obj) := hb s
+  apply (Arrow.isIso_iff_isIso_of_isIso (pullbackCounitArrowIso w E.obj).hom).mpr
   obtain ⟨V, ⟨e⟩⟩ := ht s
   exact isIso_counit_of_iso_pullback_of_isIso_app _ (hf s) V e
 

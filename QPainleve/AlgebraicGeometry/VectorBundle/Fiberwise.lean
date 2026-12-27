@@ -48,22 +48,14 @@ theorem Hom.isIso_iff_forall_isIso_pullback_of_jointlySurjective (φ : E.obj ⟶
   have hf := isFiniteLocallyFree_pullback (p i) F.property
   rw [← FiniteLocallyFreeSheaf.rank_mk_pullback_obj_apply _ E he,
     ← FiniteLocallyFreeSheaf.rank_mk_pullback_obj_apply _ F hf]
-  exact Hom.rank_le_of_epi (E := ⟨_, hf⟩) (F := ⟨_, he⟩) (inv ((pullback (p i)).map φ)) y
-
-/-- Scheme-theoretic fibers cover their source, even without any
-flatness or surjectivity assumption on the structure map. -/
-theorem _root_.AlgebraicGeometry.Scheme.Hom.jointlySurjective_fiberι (f : X ⟶ S) :
-    ∀ x : X, ∃ s, ∃ y : f.fiber s, f.fiberι s y = x := by
-  intro x
-  refine ⟨f x, ?_⟩
-  change x ∈ Set.range (f.fiberι (f x))
-  rw [Scheme.Hom.range_fiberι]
-  exact rfl
+  exact (DFunLike.congr_fun (FiniteLocallyFreeSheaf.rank_eq_of_iso
+    (E := ⟨_, he⟩) (F := ⟨_, hf⟩) (asIso ((pullback (p i)).map φ))) y).le
 
 /-- Fiberwise invertibility detects isomorphisms of finite locally free sheaves.
 Scheme-theoretic fibers suffice, even for a nonreduced base. -/
 theorem Hom.isIso_iff_forall_isIso_pullback_fiberι (φ : E.obj ⟶ F.obj) (f : X ⟶ S) :
     IsIso φ ↔ ∀ s : S, IsIso ((pullback (f.fiberι s)).map φ) :=
-  Hom.isIso_iff_forall_isIso_pullback_of_jointlySurjective φ _ f.jointlySurjective_fiberι
+  Hom.isIso_iff_forall_isIso_pullback_of_jointlySurjective φ f.fiberι
+    fun x ↦ ⟨f x, f.asFiber x, f.fiberι_asFiber x⟩
 
 end AlgebraicGeometry.Scheme.Modules

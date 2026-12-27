@@ -55,10 +55,8 @@ variable {M N : X.Modules} [M.IsQuasicoherent] [N.IsQuasicoherent] [N.IsFiniteTy
 /-- The cokernel's zeroth Fitting ideal detects surjectivity of a sheaf map. -/
 theorem Hom.fittingIdeal_cokernel_zero_eq_top_iff (φ : M ⟶ N) :
     (cokernel φ).fittingIdeal (fun U ↦ finite_sections_of_isAffineOpen _ U.val U.property) 0 =
-      ⊤ ↔ Epi φ := by
-  rw [fittingIdeal_zero_eq_top_iff]
-  exact ⟨fun h ↦ Abelian.epi_of_cokernel_π_eq_zero φ (h.eq_of_tgt _ _),
-    fun _ ↦ IsZero.of_epi_eq_zero _ (cokernel.π_of_epi φ)⟩
+      ⊤ ↔ Epi φ :=
+  (fittingIdeal_zero_eq_top_iff _).trans (Preadditive.epi_iff_isZero_cokernel φ).symm
 
 /-- Generation of a finite-type quasi-coherent sheaf can be tested after
 any jointly surjective family of pullbacks. Neither flatness nor finiteness
