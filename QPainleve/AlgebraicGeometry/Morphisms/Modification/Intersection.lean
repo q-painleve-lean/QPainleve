@@ -7,9 +7,8 @@ module
 
 public import TauCeti.AlgebraicGeometry.Chow.SurfaceIntersection.ProperIntersection
 public import QPainleve.AlgebraicGeometry.Morphisms.Modification.Fiber
+import QPainleve.AlgebraicGeometry.Chow.SurfaceIntersection
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Pullback
-import TauCeti.AlgebraicGeometry.IntersectionNumber.CurveImage
-import TauCeti.AlgebraicGeometry.Chow.SurfaceIntersection.Bilinear
 
 /-!
 # Picard descent of prime divisors on a surface modification
@@ -30,21 +29,9 @@ universe u
 namespace AlgebraicGeometry.Scheme.Hom
 
 variable (k : Type u) [Field k] {X Y : Scheme.{u}}
-  [X.Over (Spec (.of k))] [IsIntegral X]
+  [X.Over (Spec (.of k))] [X.IsProjectiveOver k] [IsIntegral X]
   [IsLocallyNoetherian X] [∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x)]
-  (f : X ⟶ Y)
-
-variable [IsProper (X ↘ Spec (.of k))] in
-/-- A prime divisor mapping to a closed point is orthogonal to every pullback. -/
-theorem classIntersectionNumber_pullback_primeDivisorClass_eq_zero_of_isClosed
-    (hX : topologicalKrullDim X ≤ 2)
-    (q : CodimensionOnePoint X) (hq : IsClosed ({f q.val} : Set Y)) (a : LineBundleClass Y) :
-    Chow.classIntersectionNumber k X (pullback f a) (primeDivisorClass q) = 0 := by
-  rw [Chow.classIntersectionNumber_primeDivisorClass_right k hX]
-  exact intersectionNumber_pullback_eq_zero_of_height_eq_zero k f q.val
-    (Scheme.height_of_isClosed hq) a
-
-variable [X.IsProjectiveOver k] [IsIntegral Y] [IsNormalScheme Y] [IsModification f]
+  [IsIntegral Y] [IsNormalScheme Y] (f : X ⟶ Y) [IsModification f]
 
 /-- A prime orthogonal to every contracted curve avoids the exceptional locus
 provided that, if contracted, it has nonzero square. -/
