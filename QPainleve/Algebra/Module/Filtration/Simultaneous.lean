@@ -10,6 +10,8 @@ public import QPainleve.LinearAlgebra.TensorProduct.Pi
 public import Mathlib.LinearAlgebra.Dimension.Constructions
 public import TauCeti.LinearAlgebra.TensorProduct.Subquotient
 import TauCeti.Algebra.Module.Submodule.Quotient.Basic
+import TauCeti.LinearAlgebra.LinearMap.Ker
+import TauCeti.LinearAlgebra.TensorProduct.Kernel
 import Mathlib.Data.Int.Interval
 import Mathlib.Order.SuccPred.Int
 
@@ -136,14 +138,76 @@ def intervalEquivBaseChange (ha : ∀ i, Antitone (F i)) (hl : l ≤ r) (h : Has
 
 section Recomputed
 
-variable (hp : Function.Injective ((⨅ i, F i (l i)).subtype.lTensor S))
-    (hg : ∀ i, ∀ n ∈ Set.Ico (l i) (r i), Function.Injective ((F i n).subtype.lTensor S))
+variable (hg : ∀ i, ∀ n ∈ Set.Ico (l i) (r i), Function.Injective ((F i n).subtype.lTensor S))
     (hrc : (⨅ i, F i (r i)).baseChange S = ⨅ i, (F i (r i)).baseChange S)
 
-/-- Recompute both intersections and each grade in the extended module. The lower
-intersection and the visible grade numerators must embed after tensoring with `S`.
-Comparison at the upper endpoint implies comparison at the lower endpoint by
-independent lifting. -/
+open LinearMap (ker comp_apply baseChange_tmul lTensor_tmul mem_ker lTensor_comp
+  ker_baseChange_of_surjective)
+local notation "L" => (⨅ i, F i (l i))
+local notation "U" => (⨅ i, F i (r i))
+
+/- A class mapping to zero vanishes at every nonempty coordinate. The lower
+step at such a coordinate is itself a visible grade numerator. -/
+include ha hl h e hg hrc in
+private theorem ker_recomputedProjection :
+    letI : AddCommGroup (S ⊗[R] M) := TensorProduct.addCommGroup
+    ker ((((U).baseChange S).comap ((L).baseChange S).subtype).mkQ ∘ₗ (L).toBaseChange S) =
+      ker (((U).comap (L).subtype).mkQ.baseChange S) := by
+  apply le_antisymm
+  · intro y hy
+    rw [mem_ker, comp_apply, mkQ_apply, Quotient.mk_eq_zero, mem_comap, subtype_apply,
+      show ((L).toBaseChange S y).val = (L).subtype.baseChange S y from rfl, hrc] at hy
+    rw [mem_ker]
+    apply (intervalEquivBaseChange ha hl h e S).injective
+    rw [_root_.map_zero]
+    funext i s
+    let u := inclusion (iInf_le (fun k ↦ F k (l k)) i)
+    let N := (F i (r i)).comap (F i (l i)).subtype
+    have hc : intervalEquivBaseChange ha hl h e S (((U).comap (L).subtype).mkQ.baseChange S y) i =
+        piRightBaseChange R S _ (LinearEquiv.baseChange R S _ _ (e i)
+          (N.mkQ.lTensor S (u.lTensor S y))) := by
+      clear hy
+      induction y using TensorProduct.inductionOn with
+      | tmul a x =>
+        funext t
+        rw [baseChange_tmul, mkQ_apply, intervalEquivBaseChange_tmul, intervalEquiv_mk,
+          lTensor_tmul, lTensor_tmul, LinearEquiv.baseChange_tmul, piRightBaseChange_tmul]
+        rfl
+      | add a b ah bh => simp only [_root_.map_add, Pi.add_apply, ah, bh]
+    have hi := hg i (l i) ⟨le_rfl, (s.property.1.trans_lt s.property.2)⟩
+    have hz : N.mkQ.lTensor S (u.lTensor S y) = 0 := by
+      rw [← baseChangeSubquotientMap_baseChangeEquivOfInjective hi (F i (r i)),
+        ← mem_ker, ker_baseChangeSubquotientMap hi (Or.inl (ha i (hl i))),
+        mem_comap, subtype_apply, baseChangeEquivOfInjective_apply]
+      change (F i (l i)).subtype.lTensor S (u.lTensor S y) ∈ (F i (r i)).baseChange S
+      rw [← comp_apply, ← lTensor_comp, subtype_comp_inclusion]
+      exact (mem_iInf _).mp hy i
+    rw [hc, hz, _root_.map_zero, _root_.map_zero]
+    rfl
+  · rw [ker_baseChange_of_surjective S _ ((U).comap (L).subtype).mkQ_surjective, ker_mkQ,
+      baseChange_le_iff_le_comap]
+    intro x hx
+    rw [mem_comap, restrictScalars_mem, mem_ker, comp_apply, mkQ_apply,
+      Quotient.mk_eq_zero, mem_comap, subtype_apply, TensorProduct.mk_apply, coe_toBaseChange_tmul]
+    exact tmul_mem_baseChange_of_mem 1 hx
+
+private def recomputedComparison :
+    letI : AddCommGroup (S ⊗[R] M) := TensorProduct.addCommGroup
+    ((L).baseChange S).Subquotient ((U).baseChange S) ≃ₗ[S] S ⊗[R] (L).Subquotient (U) :=
+  letI : AddCommGroup (S ⊗[R] M) := TensorProduct.addCommGroup
+  let f := (((U).baseChange S).comap ((L).baseChange S).subtype).mkQ ∘ₗ (L).toBaseChange S
+  let g := ((U).comap (L).subtype).mkQ.baseChange S
+  have hf : Function.Surjective f :=
+    (((U).baseChange S).comap ((L).baseChange S).subtype).mkQ_surjective.comp
+      ((L).toBaseChange_surjective S)
+  have hg' : Function.Surjective g :=
+    LinearMap.baseChange_surjective S ((U).comap (L).subtype).mkQ_surjective
+  f.equivOfSurjectiveOfKerEq g hf hg' (ker_recomputedProjection ha hl h e S hg hrc)
+
+/-- Recompute both intersections and each grade in the extended module. Only the visible
+grade numerators must embed after tensoring. The upper endpoint comparison and the
+grade coordinates detect the kernel on the common quotient, even if the tensor
+of the lower intersection fails to embed. -/
 def intervalEquivRecomputed :
     (⨅ i, (F i (l i)).baseChange S).Subquotient
         (⨅ i, (F i (r i)).baseChange S) ≃ₗ[S]
@@ -152,8 +216,7 @@ def intervalEquivRecomputed :
   let hlc : (⨅ i, F i (l i)).baseChange S = ⨅ i, (F i (l i)).baseChange S :=
     (h.independentLifts ha hl).baseChange_iInf (iInf_mono fun i ↦ ha i (hl i)) hrc
   ((subquotientEquivOfEq _ _ _ _ hrc hlc).symm.trans
-    (baseChangeSubquotientEquiv hp
-      (Or.inl (iInf_mono fun i ↦ ha i (hl i)))).symm).trans <|
+    (recomputedComparison ha hl h e S hg hrc)).trans <|
     (intervalEquivBaseChange ha hl h e S).trans <|
       LinearEquiv.piCongrRight fun i ↦ LinearEquiv.piCongrRight fun s ↦
         baseChangeSubquotientEquiv (hg i s s.property)
@@ -163,7 +226,7 @@ def intervalEquivRecomputed :
 agrees with scalar extension and the canonical base change of the grade. -/
 @[simp] theorem intervalEquivRecomputed_mk_tmul (a : S) (x : ↥(⨅ i, F i (l i)))
     (i : ι) (s : Set.Ico (l i) (r i)) :
-    intervalEquivRecomputed ha hl h e S hp hg hrc
+    intervalEquivRecomputed ha hl h e S hg hrc
       (Submodule.Quotient.mk
         (⟨a ⊗ₜ[R] x.val, (mem_iInf _).mpr fun j ↦
           baseChange_mono S (iInf_le (fun k ↦ F k (l k)) j)
@@ -174,8 +237,10 @@ agrees with scalar extension and the canonical base change of the grade. -/
         (intervalEquivBaseChange ha hl h e S
           (a ⊗ₜ[R] Submodule.Quotient.mk x) i s) := by
   simp only [intervalEquivRecomputed, LinearEquiv.trans_apply, LinearEquiv.piCongrRight_apply]
-  rw [subquotientEquivOfEq_symm_mk, ← baseChangeSubquotientEquiv_tmul_mk hp
-    (Or.inl (iInf_mono fun i ↦ ha i (hl i))) a x, LinearEquiv.symm_apply_apply]
+  rw [subquotientEquivOfEq_symm_mk]
+  simp only [recomputedComparison]
+  erw [LinearMap.equivOfSurjectiveOfKerEq_apply _ _ _ _ _ (a ⊗ₜ[R] x),
+    baseChange_tmul, mkQ_apply]
 
 end Recomputed
 

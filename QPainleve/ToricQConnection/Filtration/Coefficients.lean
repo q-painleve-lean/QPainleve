@@ -66,15 +66,13 @@ open scoped Submodule.Subquotient
 
 /-- Recompute the coefficient equivalence over any base algebra. The expected
 fiber hypotheses ensure that positive intersections commute with scalar extension
-and remain embedded, as do the visible grade numerators. -/
+and the visible grade numerators remain embedded. -/
 def coefficientEquivRecomputed :
     (intersectionStep (fun i n ↦ (F i n).baseChange S) l).Subquotient
         (intersectionStep (fun i n ↦ (F i n).baseChange S) r) ≃ₗ[S]
       ∀ i, ∀ s : Set.Ico (l i) (r i),
         ((F i s).baseChange S).Subquotient ((F i (s + 1)).baseChange S) :=
   Subquotient.intervalEquivRecomputed ha hl lifts splitAt S
-    (hf.injective_lTensor_intersectionStep ha hex hd
-      (lt_of_le_of_lt (dotProduct_le_dotProduct_of_nonneg_right hl hd) hr) S)
     (fun i _ h ↦ hf.injective_lTensor_step_of_le ha hex hd hr S i h.2.le)
     (hf.baseChange_intersectionStep ha hex hd hr S)
 
@@ -92,8 +90,6 @@ agrees with scalar extension and the canonical base change of the grade. -/
         (coefficientEquivBaseChange hf ha hex hd hr hl hc hs S
           (a ⊗ₜ[R] Submodule.Quotient.mk x) i s) :=
   Subquotient.intervalEquivRecomputed_mk_tmul ha hl lifts splitAt S
-    (hf.injective_lTensor_intersectionStep ha hex hd
-      (lt_of_le_of_lt (dotProduct_le_dotProduct_of_nonneg_right hl hd) hr) S)
     (fun i _ h ↦ hf.injective_lTensor_step_of_le ha hex hd hr S i h.2.le)
     (hf.baseChange_intersectionStep ha hex hd hr S) a x i s
 
