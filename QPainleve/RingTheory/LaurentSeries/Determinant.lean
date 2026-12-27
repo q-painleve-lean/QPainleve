@@ -62,6 +62,12 @@ theorem det_mem_lattice_of_weights (A : Matrix ι ι R⸨X⸩) (u v : ι → ℚ
   simpa only [smul_zero, zero_add, Pi.neg_apply, sum_neg_distrib, sub_neg_eq_add]
     using! Matrix.det_mem_of_mem_entryFiltration he
 
+/-- A Laurent matrix with integral entries has integral determinant. -/
+theorem det_mem_lattice_zero {A : Matrix ι ι R⸨X⸩} (h : ∀ i j, A i j ∈ lattice R R 0) :
+    A.det ∈ lattice R R 0 := by
+  simpa using det_mem_lattice_of_weights A (fun _ ↦ 0) (fun _ ↦ 0)
+    (fun i j ↦ by simpa using h i j)
+
 /-- A constant invertible row operation on each coefficient vector preserves
 every lower bound on the Laurent order of the determinant. -/
 theorem exists_matrix_of_coeff_change

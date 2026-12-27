@@ -243,14 +243,15 @@ private theorem rayBoundarySelfIntersection_mutation (hc : Φ.IsComplete)
   · exact (hm h).elim
 
 local notation "Pic[" Ξ "]" => Additive (LineBundleClass (Fan.finiteFanScheme K Ξ))
-local notation "A[" Ξ "," hΞ "," hProjective "]" =>
-  (@intersectionBilinForm K _ (Fan.finiteFanScheme K Ξ)
-    (Fan.finiteFanSchemeOver K Ξ) hProjective _
+local notation "smoothSurface[" Ξ "," hΞ "]" =>
     (Eq.mpr (congrArg (SmoothOfRelativeDimension 2) (Fan.finiteFanScheme_over K Ξ))
       (Eq.mp (congrArg
         (fun n ↦ SmoothOfRelativeDimension n (Fan.finiteFanSchemeToSpec K Ξ))
         (Eq.trans (Module.finrank_eq_card_basis b) (Fintype.card_fin 2)))
-        (Fan.IsRegular.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΞ))))
+        (Fan.IsRegular.smoothOfRelativeDimension_finiteFanSchemeToSpec K hΞ)))
+local notation "A[" Ξ "," hΞ "," hProjective "]" =>
+  (@intersectionBilinForm K _ (Fan.finiteFanScheme K Ξ)
+    (Fan.finiteFanSchemeOver K Ξ) hProjective _ smoothSurface[Ξ,hΞ])
 local notation "D[" hΞ "," ρ "]" =>
   (Fan.rayChartDivisorToPicard K _ hΞ (@Pi.single _ (fun _ ↦ ℤ) _ (Classical.decEq _) ρ 1))
 local notation "F" => mutationFiberClass K b p hΦ
@@ -395,15 +396,6 @@ private theorem markedForm_apply {Ξ : Fan i} [Nonempty Ξ.cones]
     B[Ξ,hΞ,hProjective] x y = A[Ξ,hΞ,hProjective] x.1 y.1 - x.2 ⬝ᵥ y.2 := by
   simp [BilinForm.prod_apply, dotProductBilin_apply_apply, sub_eq_add_neg]
 
-omit [DecidableEq ι] in
-private theorem markedForm_comm {Ξ : Fan i} [Nonempty Ξ.cones]
-    [hProjective : (Ξ.finiteFanScheme K).IsProjectiveOver K] (hΞ : Ξ.IsRegular)
-    (x y : Pic[Ξ] × (ι → ℤ)) :
-    B[Ξ,hΞ,hProjective] x y = B[Ξ,hΞ,hProjective] y x := by
-  rw [markedForm_apply (K := K) b hΞ x y, markedForm_apply (K := K) b hΞ y x]
-  simp only [intersectionBilinForm_apply]
-  rw [classIntersectionNumber_comm x.1.toMul y.1.toMul, dotProduct_comm x.2 y.2]
-
 open Classical in
 private theorem mutationPicardEquiv_map_ray_pair (hc : Φ.IsComplete)
     [hTarget : @Scheme.IsProjectiveOver K _ (Fan.finiteFanScheme K Φ₁)
@@ -503,7 +495,14 @@ def mutationPicardIsometry (hc : Φ.IsComplete)
       exact mutationPicardEquiv_map_ray_exceptional (K := K) b hΦ s k hOpposite hc
         (hTarget := hTarget) ρ l
     · obtain ⟨τ, rfl⟩ := (r₁).surjective τ
-      rw [markedForm_comm (K := K) b hΦ, markedForm_comm (K := K) (hProjective := hTarget) b h₁]
+      let : SmoothOfRelativeDimension 2 (Φ.finiteFanScheme K ↘ Spec (.of K)) :=
+        smoothSurface[Φ,hΦ]
+      let : SmoothOfRelativeDimension 2 ((Φ₁).finiteFanScheme K ↘ Spec (.of K)) :=
+        smoothSurface[Φ₁,h₁]
+      rw [(isSymm_intersectionBilinForm_prod_neg_dotProductBilin K
+        (Φ.finiteFanScheme K) (ι := ι)).eq,
+        (isSymm_intersectionBilinForm_prod_neg_dotProductBilin K
+          ((Φ₁).finiteFanScheme K) (ι := ι)).eq]
       exact mutationPicardEquiv_map_ray_exceptional (K := K) b hΦ s k hOpposite hc
         (hTarget := hTarget) τ j
     · exact mutationPicardEquiv_map_exceptional_pair (K := K) b hΦ s k hOpposite hc

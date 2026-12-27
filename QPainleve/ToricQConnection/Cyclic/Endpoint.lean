@@ -6,8 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.LaurentSeries.Cyclic.Row
-public import QPainleve.ToricQConnection.CyclicDegree
-import QPainleve.ToricQConnection.CyclicOrder
+public import QPainleve.ToricQConnection.Cyclic.Degree
+import QPainleve.ToricQConnection.Cyclic.Order
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
