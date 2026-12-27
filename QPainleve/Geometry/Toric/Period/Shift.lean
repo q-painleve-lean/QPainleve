@@ -23,18 +23,19 @@ namespace TauCeti.SplitTorus
 variable {ι : Type*} {R : Type*} [CommRing R]
 
 /-- Translation of the centers in a fixed trivialization. -/
-def shiftCenters {G : Type*} [Group G] (q : G) (h : ι → ℤ) (t : ι → G) : ι → G :=
+def shiftCenters {G : Type*} [Mul G] [Pow G ℤ] (q : G) (h : ι → ℤ) (t : ι → G) : ι → G :=
   (fun i ↦ q ^ h i) * t
 
 /-- As a tuple, the shift is multiplication by the coordinatewise powers of
 the parameter. This form rewrites directly under `periodMap`. -/
-theorem shiftCenters_def {G : Type*} [Group G] (q : G) (h : ι → ℤ) (t : ι → G) :
+theorem shiftCenters_def {G : Type*} [Mul G] [Pow G ℤ] (q : G) (h : ι → ℤ) (t : ι → G) :
     shiftCenters q h t = (fun i ↦ q ^ h i) * t := by rfl
 
-@[simp] theorem shiftCenters_apply {G : Type*} [Group G] (q : G) (h : ι → ℤ) (t : ι → G) (i : ι) :
+@[simp] theorem shiftCenters_apply {G : Type*} [Mul G] [Pow G ℤ] (q : G) (h : ι → ℤ)
+    (t : ι → G) (i : ι) :
     shiftCenters q h t i = q ^ h i * t i := by rfl
 
-@[simp] theorem shiftCenters_zero {G : Type*} [Group G] (q : G) (t : ι → G) :
+@[simp] theorem shiftCenters_zero {G : Type*} [DivInvMonoid G] (q : G) (t : ι → G) :
     shiftCenters q 0 t = t := by funext i; simp
 
 @[simp] theorem shiftCenters_add {G : Type*} [Group G] (q : G) (h k : ι → ℤ) (t : ι → G) :
@@ -85,10 +86,10 @@ theorem periodMap_shiftCenters_eq_iff (hq : Function.Injective fun n : ℤ ↦ q
 end Period
 
 /-- Scalar extension of centers commutes with the shift. -/
-theorem map_shiftCenters {G G' : Type*} [Group G] [Group G'] (f : G →* G') (q : G)
-    (t : ι → G) (h : ι → ℤ) :
+theorem map_shiftCenters {G G' F : Type*} [Group G] [DivisionMonoid G']
+    [FunLike F G G'] [MonoidHomClass F G G'] (f : F) (q : G) (t : ι → G) (h : ι → ℤ) :
     f ∘ shiftCenters q h t = shiftCenters (f q) h (f ∘ t) := by
   funext i
-  simp
+  simp only [Function.comp_apply, shiftCenters_apply, map_mul, map_zpow]
 
 end TauCeti.SplitTorus
