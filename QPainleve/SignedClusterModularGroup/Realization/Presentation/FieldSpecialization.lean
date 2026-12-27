@@ -71,7 +71,7 @@ private theorem injective_signedSpecialization
   let := Q.complete.nonempty_cones
   let := Q.prestable
   let := Q.neZero
-  obtain ⟨p, hp⟩ := href.exists_isNodalContraction cartier
+  obtain ⟨p, hp⟩ := href.exists_isNodalContraction
   have hinput : Q.IsSignedLoopComparisonInput p E (p.numberedBoundaryOrders cartier) :=
     ⟨hE, rfl⟩
   exact (hinput.xPullback_eq_iff_xPullback_eq k K hp hprim hnef hsq w.asHom v.asHom).mp hg

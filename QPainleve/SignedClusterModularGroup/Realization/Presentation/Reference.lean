@@ -17,7 +17,6 @@ import QPainleve.Geometry.Toric.Fan.Boundary.Numbering
 import QPainleve.Geometry.Toric.Fan.Boundary.Prestable
 import QPainleve.Geometry.Toric.Fan.CyclicOrder.Basic
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
-import QPainleve.SignedClusterModularGroup.Realization.Boundary
 import QPainleve.SignedClusterModularGroup.Realization.NodalFiber
 
 /-!
@@ -362,8 +361,7 @@ theorem exists_marked_reference_fiber_of_numbered_model
   have hnodal : IsNodalBoundaryTower M.pair.hom.left.ker (M.surface ↘ S) (𝟙 M.surface) T := by
     dsimp only [M]
     rwa [MarkedSurface.ofBoundary_ker]
-  have hp := Q.isNodalContraction_of_tower (c := c) p M.isEffectiveCartier_boundaryIdeal
-    T e.symm hnodal rfl
+  have hp := Q.isNodalContraction_of_tower (c := c) p T e.symm hnodal rfl
   exact ⟨⟨Q, c, f, p, hp⟩, rfl, rfl, rfl, rfl⟩
 
 include hΦ in

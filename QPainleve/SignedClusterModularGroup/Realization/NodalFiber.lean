@@ -136,7 +136,6 @@ theorem HasNodalModel.exchangeMatrix_ne_zero (h : Q.HasNodalModel c M)
 /-- The given projection of an ordered nodal tower is a nodal contraction.
 The toric model supplies genus zero for the boundary normalization. -/
 theorem isNodalContraction_of_tower (p : Fiber)
-    (hD : M.pair.hom.left.ker.IsEffectiveCartier)
     {Y : Scheme} {l : ℕ} (T : BlowupTower M.surface l Y)
     (e : Y ≅ (Fan.internalBlowupTower k b Q.rays (fun j ↦ χ (ofAdd (Pi.single j 1)))).1)
     (hT : BlowupTower.IsNodalBoundaryTower M.pair.hom.left.ker (M.surface ↘ S) (𝟙 _) T)
@@ -148,19 +147,19 @@ theorem isNodalContraction_of_tower (p : Fiber)
   let : PrestableFamily ((Scheme.Hom.ker (Over.Hom.left (Arrow.hom M.pair))).subscheme ↘ S) :=
     M.prestable_boundaryImage
   have h : Q.HasNodalModel c M := (Q.hasNodalModel_iff c M).mpr ⟨p, Y, l, T, e, hT, hp⟩
-  exact ⟨hD, h.hasToricPresentation.genus_blowupComponent_eq_zero hD, l, Y, T, hT, e, hp.symm⟩
+  exact ⟨cartier, h.hasToricPresentation.genus_blowupComponent_eq_zero cartier,
+    l, Y, T, hT, e, hp.symm⟩
 
 variable {Q} in
-/-- With Cartier boundary, an ordered nodal model gives a nodal contraction,
+/-- An ordered nodal model gives a nodal contraction,
 including genus zero for every component of the boundary normalization. -/
-theorem HasNodalModel.exists_isNodalContraction (h : Q.HasNodalModel c M)
-    (hD : (Scheme.Hom.ker (Over.Hom.left (Arrow.hom M.pair))).IsEffectiveCartier) :
+theorem HasNodalModel.exists_isNodalContraction (h : Q.HasNodalModel c M) :
     let := Q.complete.nonempty_cones
     letI := Q.prestable
     letI := Q.neZero
     ∃ p : Fiber, p.IsNodalContraction := by
   obtain ⟨p, Y, l, T, e, hT, hp⟩ := (Q.hasNodalModel_iff c M).mp h
-  exact ⟨p, Q.isNodalContraction_of_tower p hD T e hT hp⟩
+  exact ⟨p, Q.isNodalContraction_of_tower p T e hT hp⟩
 
 end CompleteToricPresentation
 

@@ -140,12 +140,10 @@ theorem exchangeKernelEquiv_toLinearMap_eq_smul_picard_pullback
       Q₁.rayOrder (fun j ↦ (Q₁.cycle.component_apply j).symm.trans (Q₁.component_eq j))
       (fun j ↦ (Q₁.positive j).1) Q₁.exists_cone_of_numbered_node
       (fun q ↦ by
-        obtain ⟨P, hP⟩ :=
-          (models₀ q).exists_isNodalContraction (M₀ _).isEffectiveCartier_boundaryIdeal
+        obtain ⟨P, hP⟩ := (models₀ q).exists_isNodalContraction
         exact ⟨⟨P⟩, hP.genus_zero⟩)
       (fun q ↦ by
-        obtain ⟨P, hP⟩ :=
-          (models₁ q).exists_isNodalContraction (M₁ _).isEffectiveCartier_boundaryIdeal
+        obtain ⟨P, hP⟩ := (models₁ q).exists_isNodalContraction
         exact ⟨⟨P⟩, hP.genus_zero⟩) x
   apply LinearMap.ext
   intro x
