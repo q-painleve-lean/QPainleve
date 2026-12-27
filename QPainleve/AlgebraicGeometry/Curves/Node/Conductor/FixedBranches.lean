@@ -43,7 +43,7 @@ def FixesNodalBranches : Prop :=
   letI : SyntomicOfRelativeDimension 1 (C ↘ Spec (.of k)) := hN.syntomic
   ∀ y : (C.singularLocus k).blowup,
     (C.singularLocus k).blowupToBase y ∈ (C.singularLocus k).support →
-      (a.singularLocusBlowupIso (R := k)).hom y = y
+      (Scheme.singularLocusBlowupIso (R := k) a (comp_over _ _)).hom y = y
 
 /-- The normalization-point criterion for branch fixation. -/
 theorem fixesNodalBranches_iff :
@@ -53,7 +53,7 @@ theorem fixesNodalBranches_iff :
       letI : SyntomicOfRelativeDimension 1 (C ↘ Spec (.of k)) := hN.syntomic
       ∀ y : (C.singularLocus k).blowup,
         (C.singularLocus k).blowupToBase y ∈ (C.singularLocus k).support →
-          (a.singularLocusBlowupIso (R := k)).hom y = y :=
+          (Scheme.singularLocusBlowupIso (R := k) a (comp_over _ _)).hom y = y :=
   Iff.rfl
 
 /-- Branch fixation is the pointwise identity on the branch scheme. -/
@@ -75,7 +75,7 @@ theorem fixesNodalBranches_iff_branchScheme :
     exact Scheme.Pullback.range_snd_of_isPullback p
   have hcomm (q : C.branchScheme k) :
       i ((a.branchSchemeIso (R := k)).hom q) =
-        (a.singularLocusBlowupIso (R := k)).hom (i q) :=
+        (Scheme.singularLocusBlowupIso (R := k) a (comp_over _ _)).hom (i q) :=
     congrArg (fun v : C.branchScheme k ⟶ (C.singularLocus k).blowup ↦ v q)
       (a.branchSchemeIso_hom_branchSchemeToBlowup (R := k))
   rw [fixesNodalBranches_iff]
@@ -169,7 +169,7 @@ variable {k : Type u} [Field k] {C : Scheme.{u}}
 local notation "S" => Scheme.singularLocus k C
 local notation "N" => Scheme.IdealSheafData.blowup S
 local notation "ν" => Scheme.IdealSheafData.blowupToBase S
-local notation "gν" => Iso.hom (g.singularLocusBlowupIso (R := k))
+local notation "gν" => Iso.hom (Scheme.singularLocusBlowupIso (R := k) g (comp_over _ _))
 
 private theorem disjoint_closures_preimage_of_disjoint_opens (U V : C.Opens)
     (hUV : Disjoint U V) :
@@ -241,7 +241,7 @@ private theorem mapsTo_closure_preimage (U : C.Opens) (hU : Set.MapsTo g.hom U U
   intro z hz
   have hw : ν (gν z) = g.hom (ν z) := by
     simpa only [Scheme.Hom.comp_apply] using congrArg (fun f : N ⟶ C ↦ f z)
-      (g.singularLocusBlowupIso_hom_blowupToBase (R := k))
+      (Scheme.singularLocusBlowupIso_hom_blowupToBase (R := k) g (comp_over _ _))
   exact Set.mem_preimage.mpr (hw.symm ▸ hU hz)
 
 /-- If a fixed point is approached by two disjoint invariant open subsets of a
@@ -268,7 +268,7 @@ theorem singularLocusBlowupIso_fixes_over_of_mem_closure [IsSepClosed k]
     intro z hz
     have hw : ν (gν z) = g.hom (ν z) := by
       simpa only [Scheme.Hom.comp_apply] using congrArg (fun f : N ⟶ C ↦ f z)
-        (g.singularLocusBlowupIso_hom_blowupToBase (R := k))
+        (Scheme.singularLocusBlowupIso_hom_blowupToBase (R := k) g (comp_over _ _))
     exact hw.trans ((congrArg g.hom hz).trans hx)
   have hfa : gν a = a := by
     simpa only [hF, Set.mem_insert_iff, Set.mem_singleton_iff, or_iff_left

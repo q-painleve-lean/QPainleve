@@ -43,7 +43,7 @@ base, via a standard coordinate open. -/
 theorem birationalOver_affineSpace [IsDomain R] :
     Scheme.BirationalOver (toSpecCoeff (MvPolynomial.homogeneousSubmodule (Fin (d + 1)) R))
       (𝔸(ULift.{u} (Fin d); Spec (.of R)) ↘ _) := by
-  have := isIntegral_polynomialProj (R := R) (σ := Fin (d + 1))
+  have := isIntegral_of_isDomain _ (polynomial_irrelevant_ne_bot R (Fin (d + 1)))
   let b := Pi.basisFun R (Fin (d + 1))
   let i : Fin (d + 1) := 0
   let e := (b.symmetricAlgebraAwayEquiv i).trans

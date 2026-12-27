@@ -38,9 +38,6 @@ variable (X : Scheme.{u}) [X.Over (Spec (.of k))]
   [PrestableFamily (X ↘ Spec (.of k))]
 variable {ι : Type v} (p : ι → (X ↘ Spec (.of k)).smoothLocus)
 
-private instance : IsRegular (X.singularLocus k).blowup :=
-  X.isRegular_blowup_singularLocus PrestableFamily.atWorstNodalOfRelativeDimensionOne
-
 private instance : IsClosedImmersion (X.branchSchemeToBlowup k) :=
   MorphismProperty.of_isPullback (X.isPullback_branchScheme k) inferInstance
 

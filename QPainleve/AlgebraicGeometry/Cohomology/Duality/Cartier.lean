@@ -34,7 +34,7 @@ variable {X : Scheme.{u}} {I : X.IdealSheafData} (R : Type u) [CommRing R]
 
 local notation "i" => I.subschemeι
 local notation "F" => Scheme.Modules.pullback i
-local notation "incl[" M "]" => tensorIdealInclusion I M
+local notation "incl[" M "]" => tensorSheafι I M
 local notation "twist[" hI ", " W "]" =>
   InvertibleSheaf.tensorProduct W (InvertibleSheaf.dual (IsEffectiveCartier.toInvertibleSheaf hI))
 

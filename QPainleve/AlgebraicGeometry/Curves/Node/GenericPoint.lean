@@ -143,7 +143,7 @@ theorem apply_componentGenericPoint (e : X ≅ Y) [e.hom.IsOver (Spec (.of k))]
     (A : NodalCycleNumbering p n) (B : NodalCycleNumbering q n) (j : ZMod n) :
     e.hom (A.componentGenericPoint j) =
       B.componentGenericPoint (cycleVertexPerm (e.boundaryCycleAction A B) j) := by
-  let t := e.singularLocusBlowupIso (R := k)
+  let t := Scheme.singularLocusBlowupIso (R := k) e (comp_over _ _)
   let l := cycleVertexPerm (e.boundaryCycleAction A B) j
   have h := (genericPoints.isGenericPoint_ofComponent (A.component j)).image t.hom.continuous
   have hγ : t.hom (η (A.component j)) = η (B.component l) := by
@@ -153,6 +153,6 @@ theorem apply_componentGenericPoint (e : X ≅ Y) [e.hom.IsOver (Spec (.of k))]
   rw [A.componentGenericPoint_def, B.componentGenericPoint_def, ← hγ]
   simpa only [Scheme.Hom.comp_apply] using
     congrArg (fun f : (X.singularLocus k).blowup ⟶ Y ↦ f (η (A.component j)))
-      (e.singularLocusBlowupIso_hom_blowupToBase (R := k)).symm
+      (Scheme.singularLocusBlowupIso_hom_blowupToBase (R := k) e (comp_over _ _)).symm
 
 end CategoryTheory.Iso

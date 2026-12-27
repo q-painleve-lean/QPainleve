@@ -7,7 +7,8 @@ module
 
 public import TauCeti.AlgebraicGeometry.IntersectionNumber.Ample
 public import TauCeti.AlgebraicGeometry.LineBundle.Semiample.Basic
-public import QPainleve.AlgebraicGeometry.Curves.Degree.Basic
+public import TauCeti.AlgebraicGeometry.Curves.Basic
+public import TauCeti.AlgebraicGeometry.LineBundle.Degree
 public import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef.Basic
 public import TauCeti.AlgebraicGeometry.Curves.Degree.Ample
 

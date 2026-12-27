@@ -11,10 +11,10 @@ public import TauCeti.AlgebraicGeometry.CartierDivisor.Factorial
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.Basic
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.SymmetricAlgebra.Basic
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
+public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Ample
 public import Mathlib.AlgebraicGeometry.Morphisms.Proper
 import QPainleve.AlgebraicGeometry.CartierDivisor.ZeroDivisor
 import TauCeti.AlgebraicGeometry.Morphisms.RelativeDimension
-import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Ample
 
 /-!
 # Positive powers of ample line bundles
@@ -98,13 +98,3 @@ theorem exists_effectiveWeilDivisor_pow_eq {k : Type u} [Field k] {X : Scheme.{u
     exact hI.toLineBundleClass_toCartierDivisor.trans hclass
 
 end TauCeti.AlgebraicGeometry.LineBundleClass.IsAmple
-
-namespace AlgebraicGeometry.Scheme
-
-/-- A scheme projective over an affine base has an ample line bundle class. -/
-theorem exists_isAmple_of_isProjectiveOver (X : Scheme.{u}) (R : Type u) [CommRing R]
-    [X.Over (Spec (.of R))] [X.IsProjectiveOver R] :
-    ∃ A : LineBundleClass X, A.IsAmple :=
-  (IsProjectiveOver.exists_isAmple R X).imp' _ fun _ ↦ id
-
-end AlgebraicGeometry.Scheme

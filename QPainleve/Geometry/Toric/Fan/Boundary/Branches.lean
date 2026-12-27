@@ -75,7 +75,7 @@ variable [PrestableFamily ((Φ.boundaryIdealSheaf k).subscheme ↘ Spec (.of k))
     (Φ.boundaryIdealSheaf k).subschemeι ≫ e.hom)
   (he : ∀ ρ, (Φ.rayIdealSheaf k ρ).comap e.hom = Φ.rayIdealSheaf k ρ)
 
-local notation "l" => Iso.hom (d.singularLocusBlowupIso (R := k))
+local notation "l" => Iso.hom (Scheme.singularLocusBlowupIso (R := k) d (comp_over _ _))
 
 include hΦ hd he in
 private theorem mapsTo_normalizedRay_of_comap_rayBoundaryIdeal_eq (ρ : Φ.Ray) :
@@ -93,7 +93,7 @@ private theorem mapsTo_normalizedRay_of_comap_rayBoundaryIdeal_eq (ρ : Φ.Ray) 
       (ρ.boundaryNormalizationComponentIso k hΦ).hom.surjective.range_comp,
       range_subschemeι, Φ.coe_support_rayIdealSheaf k]
   have hcomm : l ≫ ν ≫ (D).subschemeι = ν ≫ (D).subschemeι ≫ e.hom := by
-    rw [Iso.singularLocusBlowupIso_hom_blowupToBase_assoc, hd]
+    rw [Scheme.singularLocusBlowupIso_hom_blowupToBase_assoc, hd]
   have hfix : l x = x := by
     have hp : ν (l x) = ν x := by
       apply (D).subschemeι.injective
@@ -141,7 +141,7 @@ private theorem branchSchemeIso_apply_eq_self_of_comap_rayBoundaryIdeal_eq
   have hxl := mapsTo_normalizedRay_of_comap_rayBoundaryIdeal_eq k hΦ e d hd he ρ hx
   have hl : l x = x := by
     apply ρ.injOn_blowupToBase_boundaryNormalizationComponent k hΦ hxl hx
-    rw [← Scheme.Hom.comp_apply, Iso.singularLocusBlowupIso_hom_blowupToBase,
+    rw [← Scheme.Hom.comp_apply, Scheme.singularLocusBlowupIso_hom_blowupToBase,
       Scheme.Hom.comp_apply]
     exact hfix
   have : IsClosedImmersion (j) := MorphismProperty.of_isPullback ((C).isPullback_branchScheme k)

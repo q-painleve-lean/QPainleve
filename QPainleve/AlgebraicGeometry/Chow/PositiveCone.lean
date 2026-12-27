@@ -173,7 +173,8 @@ theorem classIntersectionNumber_pos_iff_of_isNef
     (hxx : 0 < classIntersectionNumber k X x x) :
     0 < classIntersectionNumber k X a x ↔ 0 < classIntersectionNumber k X b x := by
   let : TopologicalSpace V(X) := moduleTopology ℝ V(X)
-  obtain ⟨h, hh⟩ := X.exists_isAmple_of_isProjectiveOver k
+  obtain ⟨h₀, hh⟩ := Scheme.IsProjectiveOver.exists_isAmple k X
+  let h := LineBundleClass.mk h₀
   have hpos {y : LineBundleClass X} (hy : 0 < classIntersectionNumber k X y y) : 0 < Q (ι y) := by
     simpa only [LinearMap.BilinMap.toQuadraticMap_apply, realIntersectionBilinForm_tmul, mul_one,
       one_mul, toMul_ofMul, Int.cast_pos] using hy

@@ -273,7 +273,8 @@ theorem exists_nonneg_closedCurveCone_eq_zero_iff_mem_hull_singleton
     (hB : (B).Nondegenerate) (p : CodimensionOnePoint X) (hp : B (c p) (c p) < 0) :
     ∃ l : V(X) →L[ℝ] ℝ, (∀ x ∈ closedCurveCone k, 0 ≤ l x) ∧
       ∀ x ∈ closedCurveCone k, l x = 0 ↔ x ∈ PointedCone.hull ℝ {c p} := by
-  obtain ⟨a, ha⟩ := X.exists_isAmple_of_isProjectiveOver k
+  obtain ⟨a₀, ha⟩ := Scheme.IsProjectiveOver.exists_isAmple k X
+  let a := LineBundleClass.mk a₀
   let A := (B (ι a)).toContinuousLinearMap
   let P := (B (c p)).toContinuousLinearMap
   let l := A - (A (c p) / P (c p)) • P

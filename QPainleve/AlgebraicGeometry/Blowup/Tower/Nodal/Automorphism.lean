@@ -62,7 +62,7 @@ private theorem fixes_node_of_fixesBranches {C : Scheme.{u}} {s : C ⟶ Spec (.o
     ((s.isNodeAt_iff_notMem_smoothLocus hN _).mp hp)
   have hh := (d.fixesNodalBranches_iff s hN hd).mp hbranches y hy
   have hcomm := congrArg (fun f : (C.singularLocus k).blowup ⟶ C ↦ f y)
-    (d.singularLocusBlowupIso_hom_blowupToBase (R := k))
+    (Scheme.singularLocusBlowupIso_hom_blowupToBase (R := k) d (comp_over _ _))
   simpa only [Scheme.Hom.comp_apply, hh] using hcomm.symm
 
 section Step
@@ -198,7 +198,7 @@ theorem IsNodalBoundaryTower.exists_isLift_of_fixes_nodal_branches
       letI : SyntomicOfRelativeDimension 1 (D.subscheme ↘ Spec (.of k)) := hN.syntomic
       ∀ y : (D.subscheme.singularLocus k).blowup,
         (D.subscheme.singularLocus k).blowupToBase y ∈ (D.subscheme.singularLocus k).support →
-          (d.singularLocusBlowupIso (R := k)).hom y = y) :
+          (Scheme.singularLocusBlowupIso (R := k) d (comp_over _ _)).hom y = y) :
     ∃! g : Y ≅ Y, IsLift e T T g := by
   have : Smooth (X ↘ Spec (.of k)) := SmoothOfRelativeDimension.smooth 2 _
   have : IsNoetherian X := isNoetherian_of_finiteType (X ↘ Spec (.of k))

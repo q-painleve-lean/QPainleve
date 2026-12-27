@@ -47,14 +47,15 @@ private theorem fixes_singularLocusBlowup_over_open_iff
       (V.singularLocus R).blowupToBase z ∈ (V.singularLocus R).support →
         (g.singularLocusBlowupMap (R := R)) z = z) ↔
     (∀ x : (C.singularLocus R).blowup, ν x ∈ (C.singularLocus R).support →
-      ν x ∈ U → (a.singularLocusBlowupIso (R := R)).hom x = x) := by
+      ν x ∈ U → (Scheme.singularLocusBlowupIso (R := R) a (comp_over _ _)).hom x = x) := by
   have hcomp : (g ≫ i).singularLocusBlowupMap (R := R) =
       (i ≫ a.hom).singularLocusBlowupMap (R := R) := by congr
   simp only [Scheme.Hom.singularLocusBlowupMap_comp,
     Scheme.Hom.singularLocusBlowupMap_iso_hom] at hcomp
   have hpoint (z : (V.singularLocus R).blowup) :
       (i.singularLocusBlowupMap (R := R)) ((g.singularLocusBlowupMap (R := R)) z) =
-        (a.singularLocusBlowupIso (R := R)).hom ((i.singularLocusBlowupMap (R := R)) z) :=
+        (Scheme.singularLocusBlowupIso (R := R) a (comp_over _ _)).hom
+          ((i.singularLocusBlowupMap (R := R)) z) :=
     congrArg (fun m : (V.singularLocus R).blowup ⟶ (C.singularLocus R).blowup ↦ m z) hcomp
   have hsing (z : (V.singularLocus R).blowup) :
       ν ((i.singularLocusBlowupMap (R := R)) z) ∈ (C.singularLocus R).support ↔
@@ -82,9 +83,9 @@ theorem singularLocusBlowupIso_fixes_over_isIso_restrict_iff
     (f : C' ⟶ C) [f.IsOver (Spec (.of R))] (U : C.Opens) [IsIso (f ∣_ U)]
     (hU : Set.MapsTo a.hom U U) (hf : b.hom ≫ f = f ≫ a.hom) :
     (∀ y : (C'.singularLocus R).blowup, ν' y ∈ (C'.singularLocus R).support →
-      f (ν' y) ∈ U → (b.singularLocusBlowupIso (R := R)).hom y = y) ↔
+      f (ν' y) ∈ U → (Scheme.singularLocusBlowupIso (R := R) b (comp_over _ _)).hom y = y) ↔
     (∀ x : (C.singularLocus R).blowup, ν x ∈ (C.singularLocus R).support →
-      ν x ∈ U → (a.singularLocusBlowupIso (R := R)).hom x = x) := by
+      ν x ∈ U → (Scheme.singularLocusBlowupIso (R := R) a (comp_over _ _)).hom x = x) := by
   -- Restrict the source automorphism to the open that embeds in both curves.
   let V := f ⁻¹ᵁ U
   let j := V.ι

@@ -113,7 +113,8 @@ instance [IsOpenImmersion f] : IsOpenImmersion (f.singularLocusBlowupMap (R := R
 
 @[simp]
 theorem singularLocusBlowupMap_iso_hom (e : X ≅ Y) [e.hom.IsOver (Spec (.of R))] :
-    e.hom.singularLocusBlowupMap (R := R) = (e.singularLocusBlowupIso (R := R)).hom := by
+    e.hom.singularLocusBlowupMap (R := R) =
+      (Scheme.singularLocusBlowupIso (R := R) e (comp_over _ _)).hom := by
   apply (Y.singularLocus R).blowup_hom_ext
   · simp
   · rw [singularLocusBlowupMap_blowupToBase, IdealSheafData.comap_comp,
@@ -126,7 +127,7 @@ theorem singularLocusBlowupMap_id :
   have : (Iso.refl X).hom.IsOver (Spec (.of R)) := by
     rw [Iso.refl_hom]
     infer_instance
-  simpa only [Iso.refl_hom, Iso.singularLocusBlowupIso_refl] using
+  simpa only [Iso.refl_hom, Scheme.singularLocusBlowupIso_refl] using
     (singularLocusBlowupMap_iso_hom (R := R) (Iso.refl X))
 
 variable [Z.Over (Spec (.of R))]

@@ -11,7 +11,6 @@ public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Basic
 
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.BoundaryPrimes
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
-import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Integral
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Smooth
 import QPainleve.Geometry.Toric.Fan.StarSubdivision.ProjectivePlane
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
@@ -277,7 +276,6 @@ theorem exists_plane_internalBlowdown_of_hirzebruch_one_anticanonical_bisection
     rw [hf, Category.assoc, over_polynomial, Fan.projectivePlaneIso_hom_toSpecCoeff,
       FanHom.finiteFanSchemeHom_comp_finiteFanSchemeToSpec, Fan.finiteFanScheme_over]
   have : f.IsOver S := ⟨hover⟩
-  have : IsIntegral Plane := Proj.isIntegral_polynomialProj
   have : IsNoetherian Plane := isNoetherian_of_finiteType (Plane ↘ S)
   have : AlgebraicGeometry.IsReduced D.subscheme := hnodal.isReduced
   have hnot : ¬ (E).support ≤ D.support := by

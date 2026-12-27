@@ -135,7 +135,7 @@ private theorem strictTransform_degree_of_triangle
   obtain ⟨e, -⟩ := hT.exists_iso_strictTransform_regularCurve hdim
   let : IsIntegral (T.strictTransform C).subscheme := IsIntegral.of_isIso e.inv
   obtain ⟨j, hj⟩ := exists_coordinateLine_comap_le hDC htriangle
-  let := Proj.isIntegral_polynomialProj (R := k) (σ := Fin 3)
+  let := Proj.isIntegral_of_isDomain _ (Proj.polynomial_irrelevant_ne_bot k (Fin 3))
   have hJ := (Proj.isEffectiveCartier_coordinateHyperplaneIdeal (k := k) j).comap_of_isDominant
     (g ≫ Iso.inv polyIso)
   have hdimY := topologicalKrullDim_eq_of_smoothOfRelativeDimension (Y ↘ S) (n := 2)

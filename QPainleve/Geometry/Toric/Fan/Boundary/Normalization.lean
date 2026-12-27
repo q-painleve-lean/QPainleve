@@ -337,7 +337,7 @@ local notation "C₂" => Scheme.IdealSheafData.subscheme D₂
 local notation "I₁" => Scheme.singularLocus k C₁
 local notation "I₂" => Scheme.singularLocus k C₂
 local notation "g" => e.boundaryIso k hΦ₀ hΨ₀
-local notation "gν" => Iso.hom (Iso.singularLocusBlowupIso (R := k) g)
+local notation "gν" => Iso.hom (Scheme.singularLocusBlowupIso (R := k) g (comp_over _ _))
 
 /-- The isomorphism of normalizations carries the component indexed by a ray
 onto the component indexed by its image ray. -/
@@ -350,7 +350,7 @@ theorem image_singularLocusBlowupIso_boundaryNormalizationComponent
   let G := (I₁).blowupToBase ≫ (D₁).subschemeι
   let I := gν
   have hI : I ≫ F = G ≫ e.toFanHom.finiteFanSchemeHom k := by
-    simp only [I, F, G, Category.assoc, Iso.singularLocusBlowupIso_hom_blowupToBase_assoc,
+    simp only [I, F, G, Category.assoc, Scheme.singularLocusBlowupIso_hom_blowupToBase_assoc,
       boundaryIso_hom_subschemeι k e]
   have him : I '' (w : Set _) ∈ irreducibleComponents (I₂).blowup := by
     apply image_mem_irreducibleComponents_of_isPreirreducible_fiber I I.continuous

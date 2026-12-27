@@ -12,9 +12,7 @@ import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 # Kernel ideals on affine schemes
 
 If a morphism from an affine scheme factors through an affine open, its kernel ideal
-is computed by the ring map on that open. In an affine pullback of a closed immersion,
-the kernel is the extension of the original kernel. These compare the ring ideals with
-Tau Ceti's ideal-sheaf base change theorems.
+is computed by the ring map on that open.
 -/
 
 public section
@@ -35,20 +33,3 @@ theorem ideal_ker_eq_of_SpecMap_comp_fromSpec_eq {Y : Scheme} {U : Y.Opens} (hU 
   exact (ofIdealSpec_injective h).symm
 
 end AlgebraicGeometry.IsAffineOpen
-
-namespace CategoryTheory.IsPullback
-
-open AlgebraicGeometry
-
-/-- In a cartesian square of affine schemes, the ring ideal of the pulled-back closed
-immersion is the extension of the ring ideal of the original closed immersion. -/
-theorem ker_eq_map_of_SpecMap {R R' B B' : CommRingCat}
-    {f : R ⟶ R'} {i : R ⟶ B} {f' : B ⟶ B'} {i' : R' ⟶ B'}
-    [IsClosedImmersion (Spec.map i)]
-    (H : IsPullback (Spec.map i') (Spec.map f') (Spec.map f) (Spec.map i)) :
-    RingHom.ker i'.hom = (RingHom.ker i.hom).map f.hom := by
-  have h := ker_eq_comap_of_isPullback (Spec.map i) H
-  rw [Scheme.Hom.ker_Spec_map, Scheme.Hom.ker_Spec_map, comap_ofIdealSpec] at h
-  exact ofIdealSpec_injective h
-
-end CategoryTheory.IsPullback

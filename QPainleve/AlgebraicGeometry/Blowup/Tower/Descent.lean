@@ -8,8 +8,6 @@ module
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Point
 
 import QPainleve.AlgebraicGeometry.Blowup.Descent
-import QPainleve.AlgebraicGeometry.Blowup.Point.Cohomology
-import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import TauCeti.AlgebraicGeometry.Descent.Contraction.Basic
 import TauCeti.AlgebraicGeometry.Morphisms.Epi
 import TauCeti.AlgebraicGeometry.Morphisms.Smooth.Regular
@@ -37,36 +35,17 @@ namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
 
 open QPainleve
 
-variable {k : Type u} [Field k] [PerfectField k]
+variable {k : Type u} [Field k]
 variable {X Y Z S : Scheme.{u}} {n : ℕ} {T : BlowupTower X n Y}
 variable (hT : IsClosedPointTower X T) (f : X ⟶ Spec (.of k)) [SmoothOfRelativeDimension 2 f]
 
 include hT f
 
-/-- Pullback along a closed point blowup tower of a smooth surface identifies sections
-of the structure sheaf on any open with sections on its inverse image. -/
-theorem isIso_app_toBase (U : X.Opens) : IsIso (T.toBase.app U) := by
-  induction hT with
-  | nil =>
-    rw [toBase_nil, Scheme.Hom.id_app]
-    exact (inferInstance : IsIso (𝟙 Γ(X, U)))
-  | @snoc _ W R I hR p hp hI ih =>
-    subst I
-    rw [toBase_snoc, Scheme.ker_fromSpecResidueField_eq_vanishingIdeal]
-    have := hR.smoothOfRelativeDimension f
-    obtain ⟨hsmooth, hdim⟩ :=
-      (smoothOfRelativeDimension_iff_ringKrullDim_stalk_eq (R.toBase ≫ f) 2).mp inferInstance
-    have := LocallyOfFiniteType.isLocallyNoetherian (R.toBase ≫ f)
-    have := isRegularLocalRing_stalk_of_smooth (R.toBase ≫ f) p
-    rw [Scheme.Hom.comp_app]
-    exact IsIso.comp_isIso' ih
-      (Scheme.IdealSheafData.isIso_app_blowupToBase_vanishingIdeal_closure_singleton hp
-        (hdim p hp) (R.toBase ⁻¹ᵁ U))
-
 private theorem isContraction_toBase : IsContraction T.toBase := by
   have : Smooth f := SmoothOfRelativeDimension.smooth 2 f
   have := LocallyOfFiniteType.isLocallyNoetherian f
-  exact { toIsProper := T.isProper_toBase, isIso_app := hT.isIso_app_toBase f }
+  exact { toIsProper := T.isProper_toBase,
+          isIso_app := (hT.isRegularPointTower f).isIso_app_toBase }
 
 /-- The projection of a closed point blowup tower of a smooth surface is an epimorphism. -/
 theorem epi_toBase : Epi T.toBase := by
@@ -78,7 +57,8 @@ descends uniquely to the base of the tower. -/
 theorem existsUnique_comp_eq_toBase (g : Y ⟶ Z) (hg : Function.FactorsThrough g T.toBase) :
     ∃! h : X ⟶ Z, T.toBase ≫ h = g := by
   have := hT.isContraction_toBase f
-  exact T.toBase.existsUnique_comp_eq_of_universallyClosed (hT.isIso_app_toBase f) g hg
+  exact T.toBase.existsUnique_comp_eq_of_universallyClosed
+    (IsContraction.isIso_app (f := T.toBase)) g hg
 
 /-- On an open of the base of a closed point blowup tower, a morphism that is
 constant on the fibers over that open descends uniquely. -/

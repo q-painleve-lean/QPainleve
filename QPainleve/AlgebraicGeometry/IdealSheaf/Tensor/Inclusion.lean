@@ -30,21 +30,12 @@ universe u
 
 variable {X : Scheme.{u}}
 
-/-- The morphism from the ideal-sheaf twist of a module to the module itself. -/
-def tensorIdealInclusion (I : X.IdealSheafData) (M : X.Modules) : M ⊗ I.sheaf ⟶ M :=
-  M ◁ I.sheafι ≫ (ρ_ M).hom
-
-/-- The tensor ideal inclusion is induced by the inclusion into the structure sheaf. -/
-theorem tensorIdealInclusion_def (I : X.IdealSheafData) (M : X.Modules) :
-    I.tensorIdealInclusion M = M ◁ I.sheafι ≫ (ρ_ M).hom :=
-  (rfl)
-
 /-- A morphism into a line bundle restricts to zero on a closed subscheme exactly
 when it factors through the ideal-sheaf twist of its target. -/
-theorem pullback_map_eq_zero_iff_exists_comp_tensorIdealInclusion
+theorem pullback_map_eq_zero_iff_exists_comp_tensorSheafι
     (I : X.IdealSheafData) {M : X.Modules} (N : InvertibleSheaf X) (b : M ⟶ N.obj) :
     (Scheme.Modules.pullback I.subschemeι).map b = 0 ↔
-      ∃ a : M ⟶ N.obj ⊗ I.sheaf, b = a ≫ I.tensorIdealInclusion N.obj := by
+      ∃ a : M ⟶ N.obj ⊗ I.sheaf, b = a ≫ I.tensorSheafι N.obj := by
   let S := (ShortComplex.mk _ _ I.sheafι_toPushforwardSubscheme).map (tensorLeft N.obj)
   have hS : S.ShortExact := I.shortExact_tensor_toPushforwardSubscheme N.obj
   have hIso : IsIso (I.tensorPushforwardSubschemeHom N.obj) :=
@@ -70,30 +61,14 @@ theorem pullback_map_eq_zero_iff_exists_comp_tensorIdealInclusion
     have ha : a ≫ S.f = b ≫ (ρ_ N.obj).inv :=
       hS.fIsKernel.fac (KernelFork.ofι (b ≫ (ρ_ N.obj).inv) h) WalkingParallelPair.zero
     refine ⟨a, ?_⟩
+    rw [tensorSheafι_def]
     exact (by rw [← Category.assoc, ha, Category.assoc, Iso.inv_hom_id, Category.comp_id] :
       a ≫ S.f ≫ (ρ_ N.obj).hom = b).symm
   · rintro ⟨a, rfl⟩
     calc
-      (a ≫ I.tensorIdealInclusion N.obj ≫ (ρ_ N.obj).inv) ≫ S.g = a ≫ S.f ≫ S.g := by
-        simp only [tensorIdealInclusion_def, Category.assoc, Iso.hom_inv_id_assoc]
+      (a ≫ I.tensorSheafι N.obj ≫ (ρ_ N.obj).inv) ≫ S.g = a ≫ S.f ≫ S.g := by
+        simp only [tensorSheafι_def, Category.assoc, Iso.hom_inv_id_assoc]
         rfl
       _ = 0 := by simp only [S.zero, comp_zero]
-
-/-- The inclusion from the ideal-sheaf twist is natural in the coefficient module. -/
-@[reassoc]
-theorem tensorIdealInclusion_naturality (I : X.IdealSheafData) {M N : X.Modules} (b : M ⟶ N) :
-    I.tensorIdealInclusion M ≫ b = b ▷ I.sheaf ≫ I.tensorIdealInclusion N := by
-  simp only [tensorIdealInclusion_def]
-  calc
-    (M ◁ I.sheafι ≫ (ρ_ M).hom) ≫ b = M ◁ I.sheafι ≫ b ▷ (𝟙_ X.Modules) ≫ (ρ_ N).hom :=
-      (Category.assoc _ _ _).trans (congrArg (M ◁ I.sheafι ≫ ·) (rightUnitor_naturality b).symm)
-    _ = b ▷ I.sheaf ≫ N ◁ I.sheafι ≫ (ρ_ N).hom := whisker_exchange_assoc b I.sheafι _
-
-/-- For a finite locally free module the tensor ideal inclusion is a monomorphism. -/
-theorem mono_tensorIdealInclusion (I : X.IdealSheafData) (M : X.Modules)
-    [M.IsLocallyFree] [M.IsFiniteType] : Mono (I.tensorIdealInclusion M) := by
-  have : Mono (M ◁ I.sheafι) := (I.shortExact_tensor_toPushforwardSubscheme M).mono_f
-  rw [tensorIdealInclusion_def]
-  infer_instance
 
 end AlgebraicGeometry.Scheme.IdealSheafData

@@ -188,7 +188,8 @@ private theorem primeClass_eq_fiber_of_le (p : CodimensionOnePoint X)
     simpa only [Fin.sum_univ_two, hp, zero_smul, add_zero] using ((C).sum_repr (P p)).symm
   have hs : cl (Finsupp.single p 1) = P p := by
     rw [Scheme.CartierDivisor.weilToLineBundleClassHom_single, one_smul, ← primeDivisorClass_def]
-  obtain ⟨A, hA⟩ := Scheme.exists_isAmple_of_isProjectiveOver X K
+  obtain ⟨A₀, hA⟩ := Scheme.IsProjectiveOver.exists_isAmple K X
+  let A := LineBundleClass.mk A₀
   have hdim := topologicalKrullDim_eq_of_smoothOfRelativeDimension (X ↘ S) (n := 2)
   let B := Chow.classIntersectionForm K hdim.le (Additive.ofMul A)
   have hpos (a : CodimensionOnePoint X) : 0 < B (P a) := by

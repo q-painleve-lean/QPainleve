@@ -441,7 +441,8 @@ include rational in
 Picard class of negative canonical degree. -/
 theorem exists_effectiveClass_of_canonical_degree_neg (hK : B K K ≤ 0) :
     ∃ a : Pic, a ∈ E ∧ B a K < 0 := by
-  obtain ⟨H, hH⟩ := X.exists_isAmple_of_isProjectiveOver k
+  obtain ⟨H₀, hH⟩ := Scheme.IsProjectiveOver.exists_isAmple k X
+  let H := LineBundleClass.mk H₀
   let h : Pic := Additive.ofMul H
   have hh : 0 < B h h := by
     simpa only [h, intersectionBilinForm_apply, toMul_ofMul] using

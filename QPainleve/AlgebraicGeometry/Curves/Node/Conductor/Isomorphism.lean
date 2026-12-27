@@ -6,8 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.Curves.Node.Blowup
-
-import QPainleve.AlgebraicGeometry.Blowup.Isomorphism
+public import TauCeti.AlgebraicGeometry.Curves.SingularLocus.Blowup
 import TauCeti.AlgebraicGeometry.Curves.SingularLocus.Etale
 
 /-!
@@ -49,24 +48,14 @@ theorem singularLocusIso_hom_subschemeι :
       (X.singularLocus R).subschemeι ≫ e.hom := by
   simp [singularLocusIso]
 
-/-- An isomorphism of relative curves identifies their blowups along the singular locus. -/
-def singularLocusBlowupIso : (X.singularLocus R).blowup ≅ (Y.singularLocus R).blowup :=
-  Scheme.IdealSheafData.blowupIso e (Scheme.singularLocus_eq_comap_of_etale (R := R) e.hom)
-
-/-- The isomorphism of blowups lies over the original curve isomorphism. -/
-@[reassoc (attr := simp)]
-theorem singularLocusBlowupIso_hom_blowupToBase :
-    (e.singularLocusBlowupIso (R := R)).hom ≫ (Y.singularLocus R).blowupToBase =
-      (X.singularLocus R).blowupToBase ≫ e.hom := by
-  simp [singularLocusBlowupIso]
-
 /-- An isomorphism of relative curves identifies their branch schemes. -/
 def branchSchemeIso : X.branchScheme R ≅ Y.branchScheme R :=
   (X.isPullback_branchScheme R).isoPullback ≪≫
     asIso (pullback.map _ _ _ _
-      (e.singularLocusIso (R := R)).hom (e.singularLocusBlowupIso (R := R)).hom e.hom
+      (e.singularLocusIso (R := R)).hom
+      (Scheme.singularLocusBlowupIso (R := R) e (comp_over _ _)).hom e.hom
       (e.singularLocusIso_hom_subschemeι (R := R)).symm
-      (e.singularLocusBlowupIso_hom_blowupToBase (R := R)).symm) ≪≫
+      (Scheme.singularLocusBlowupIso_hom_blowupToBase (R := R) e (comp_over _ _)).symm) ≪≫
     (Y.isPullback_branchScheme R).isoPullback.symm
 
 /-- The isomorphism of branch schemes covers the isomorphism of singular subschemes. -/
@@ -80,7 +69,8 @@ theorem branchSchemeIso_hom_branchSchemeToSingularLocus :
 @[reassoc (attr := simp)]
 theorem branchSchemeIso_hom_branchSchemeToBlowup :
     (e.branchSchemeIso (R := R)).hom ≫ Y.branchSchemeToBlowup R =
-      X.branchSchemeToBlowup R ≫ (e.singularLocusBlowupIso (R := R)).hom := by
+      X.branchSchemeToBlowup R ≫
+        (Scheme.singularLocusBlowupIso (R := R) e (comp_over _ _)).hom := by
   simp [branchSchemeIso]
 
 local instance : (Iso.refl X).hom.IsOver (Spec (.of R)) := by
@@ -94,12 +84,6 @@ theorem singularLocusIso_refl :
   apply Iso.ext
   rw [← cancel_mono (X.singularLocus R).subschemeι]
   simp
-
-/-- The identity curve isomorphism induces the identity on the blowup of the singular locus. -/
-@[simp]
-theorem singularLocusBlowupIso_refl :
-    (Iso.refl X).singularLocusBlowupIso (R := R) = Iso.refl (X.singularLocus R).blowup := by
-  simp [singularLocusBlowupIso]
 
 /-- The identity curve isomorphism induces the identity on the branch scheme. -/
 @[simp]
@@ -125,20 +109,12 @@ theorem singularLocusIso_trans :
   rw [← cancel_mono (Z.singularLocus R).subschemeι]
   simp
 
-/-- Induced isomorphisms of blowups of singular subschemes compose. -/
-@[simp]
-theorem singularLocusBlowupIso_trans :
-    (e ≪≫ f).singularLocusBlowupIso (R := R) =
-      e.singularLocusBlowupIso (R := R) ≪≫ f.singularLocusBlowupIso := by
-  unfold singularLocusBlowupIso
-  rw [← Scheme.IdealSheafData.blowupIso_trans]
-
 /-- Induced branch isomorphisms compose. -/
 @[simp]
 theorem branchSchemeIso_trans :
     (e ≪≫ f).branchSchemeIso (R := R) =
       e.branchSchemeIso (R := R) ≪≫ f.branchSchemeIso := by
   apply Iso.ext
-  apply (Z.isPullback_branchScheme R).hom_ext <;> simp
+  apply (Z.isPullback_branchScheme R).hom_ext <;> simp [Scheme.singularLocusBlowupIso_trans]
 
 end CategoryTheory.Iso

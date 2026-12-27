@@ -19,7 +19,7 @@ import QPainleve.AlgebraicGeometry.Curves.Node.CycleAction
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Picard
-import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Integral
+import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Basic
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Smooth
 import QPainleve.Geometry.Toric.Fan.StarSubdivision.ClosedPoint
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
@@ -74,7 +74,6 @@ private theorem complexity_drop_of_bisection_replacement
     (hp : IsClosed ({p} : Set Plane)) (hA : A.IsEffectiveCartier) (hD : D.IsEffectiveCartier)
     (hT : IsNodalBoundaryTower A (Plane ↘ S) (𝟙 Plane) T[q]) :
     (R[A,q]).boundaryComplexity + 1 = D.boundaryComplexity := by
-  let : IsIntegral Plane := Proj.isIntegral_polynomialProj
   let : IsNoetherian Plane := isNoetherian_of_finiteType (Plane ↘ S)
   let : Module.Finite ℤ (Additive (LineBundleClass Plane)) :=
     Module.Finite.equiv ((LineBundleClass.pullbackEquiv
@@ -244,7 +243,6 @@ private theorem exists_numbered_hirzebruch_model_of_bisection_plane
   have hbase : v.hom ≫ (RN[A,q]).subscheme ↘ S = E.subscheme ↘ S := by
     simp only [over_eq_subschemeι_comp, reassoc_of% hv, hfOver]
   let : v.hom.IsOver S := ⟨hbase⟩
-  let : IsIntegral Plane := Proj.isIntegral_polynomialProj
   let : IsNoetherian Plane := isNoetherian_of_finiteType (Plane ↘ S)
   let : PrestableFamily ((RN[A,q]).subscheme ↘ S) := hT.prestableFamily_radical_comap_toBase hA
   let hPre : PrestableFamily (E.subscheme ↘ S) :=

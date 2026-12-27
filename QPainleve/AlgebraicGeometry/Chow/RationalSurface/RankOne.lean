@@ -73,7 +73,9 @@ private theorem exists_ample_picard_basis_of_finrank_eq_one
     ∃ b : Module.Basis Unit ℤ Pic, (b ()).toMul.IsAmple := by
   have : Module.Free ℤ Pic := X.free_picard_of_isRationalOver k
   let b := Module.basisUnique Unit hrank
-  obtain ⟨A, hA⟩ := X.exists_isAmple_of_isProjectiveOver k
+  obtain ⟨A₀, hA⟩ := Scheme.IsProjectiveOver.exists_isAmple k X
+  let A := LineBundleClass.mk A₀
+  change A.IsAmple at hA
   let n := b.repr (Additive.ofMul A) ()
   have hnA : n • b () = Additive.ofMul A := by
     simpa only [Fintype.sum_unique] using b.sum_repr (Additive.ofMul A)

@@ -12,8 +12,7 @@ public import TauCeti.RingTheory.IntegralClosure.IntegrallyClosed
 /-!
 # Function field maps of integral schemes
 
-Pullback on the generic stalks of affine integral schemes extends the map on
-their coordinate rings. An isomorphism on function fields preserves the exact constant field.
+An isomorphism on function fields preserves the exact constant field.
 -/
 
 public section
@@ -29,14 +28,6 @@ theorem functionFieldMap_congr {X Y : Scheme.{u}} [IrreducibleSpace X] [Irreduci
     {f g : X ⟶ Y} [IsDominant f] [IsDominant g] (h : f = g) :
     f.functionFieldMap = g.functionFieldMap := by
   simp only [h]
-
-/-- Pullback of a regular affine function agrees with the map on coordinate rings. -/
-@[simp]
-theorem functionFieldMap_SpecMap_algebraMap {R S : CommRingCat.{u}} [IsDomain R] [IsDomain S]
-    (f : R ⟶ S) [IsDominant (Spec.map f)] (x : R) :
-    (Spec.map f).functionFieldMap (algebraMap R (Spec R).functionField x) =
-      algebraMap S (Spec S).functionField (f x) :=
-  TauCeti.functionFieldMap_specMap_algebraMap R f.hom x
 
 /-- A dominant morphism inducing an isomorphism of function fields preserves the exact
 constant field of the target. -/

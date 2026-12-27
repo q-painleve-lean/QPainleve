@@ -209,7 +209,8 @@ theorem exists_eq_vanishingIdeal_of_isNef_of_self_eq_zero
     by_contra! h
     linarith [mul_pos hp' h]
   obtain ⟨hp₀, hp₂⟩ := square_eq_zero_and_canonical_degree_eq_neg_two hX hmin p hpK hle
-  obtain ⟨H, hH⟩ := X.exists_isAmple_of_isProjectiveOver k
+  obtain ⟨H₀, hH⟩ := Scheme.IsProjectiveOver.exists_isAmple k X
+  let H := LineBundleClass.mk H₀
   have horth' : B (P p) (cl X W).toMul = 0 := by
     rwa [Chow.classIntersectionNumber_comm]
   have ha := eq_of_square_zero_of_orthogonal_of_canonical_degree_eq (k := k) hp₀

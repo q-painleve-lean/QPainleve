@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.IdealSheaf.Over
+public import TauCeti.AlgebraicGeometry.IdealSheaf.Over
 public import QPainleve.Geometry.Toric.BaseChange.Boundary.Basic
 public import QPainleve.Geometry.Toric.BaseChange.Fan.Integral
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Stalk

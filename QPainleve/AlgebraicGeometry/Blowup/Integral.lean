@@ -20,10 +20,7 @@ import TauCeti.AlgebraicGeometry.Scheme.GenericPoint.Basic
 /-!
 # Integrality of blowups
 
-A blowup of a locally Noetherian integral scheme along a center with nonempty complement is
-integral. The isomorphism off the center identifies a schematically dense open of the
-blowup with an integral open of the base.
-In particular, this applies to the blowup of a closed point on a smooth integral surface.
+The blowup of a closed point on a smooth integral surface over a field is integral.
 -/
 
 public section
@@ -50,17 +47,3 @@ theorem isIntegral_blowup_closed_point {k : Type*} [Field k] [IsIntegral X]
       |>.isIntegral
 
 end AlgebraicGeometry.Scheme.IdealSheafData
-
-namespace AlgebraicGeometry.Scheme
-
-/-- Blowing up the reduced closure of a non-generic point of an integral scheme gives an
-integral scheme. -/
-theorem isIntegral_pointBlowup (X : Scheme) [IsIntegral X]
-    (p : X) (hp : p ≠ genericPoint X) : IsIntegral (X.fromSpecResidueField p).ker.blowup := by
-  refine (X.fromSpecResidueField p).ker.isIntegral_blowup fun h ↦ ?_
-  have hη : genericPoint X ∈ ((X.fromSpecResidueField p).ker.support : Set X) :=
-    h ▸ Set.mem_univ _
-  rw [Scheme.Hom.support_ker, range_fromSpecResidueField, ← specializes_iff_mem_closure] at hη
-  exact hp (hη.antisymm (genericPoint_specializes p)).eq
-
-end AlgebraicGeometry.Scheme

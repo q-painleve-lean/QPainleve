@@ -160,7 +160,7 @@ theorem ncard_exceptional_divisors_eq_zero_iff [IsNoetherian X] (hX : topologica
     {x : X | f x ∈ f.centre ∧ coheight x = 1}.ncard = 0 ↔ IsIso f := by
   have : IrreducibleSpace X := (IsModification.birational f).irreducibleSpace
   have hfinite : {x : X | f x ∈ f.centre ∧ coheight x = 1}.Finite :=
-    f.finite_coheight_one_preimage_centre
+    f.finite_setOf_mem_preimage_centre_coheight_eq_one
   rw [← f.centre_eq_empty_iff, Set.ncard_eq_zero hfinite]
   constructor
   · intro h

@@ -175,7 +175,7 @@ variable {k : Type u} [Field k] [IsSepClosed k] {X Y Z : Scheme.{u}}
 
 local notation "fN" => Iso.hom (singularLocusIso (R := k) f)
 local notation "fB" => Iso.hom (branchSchemeIso (R := k) f)
-local notation "fV" => Iso.hom (singularLocusBlowupIso (R := k) f)
+local notation "fV" => Iso.hom (Scheme.singularLocusBlowupIso (R := k) f (comp_over _ _))
 local notation "π[" Z "]" => Scheme.branchSchemeToSingularLocus k Z
 
 omit [IsSepClosed k] in
@@ -289,7 +289,7 @@ private theorem numberedBranchEquiv_fst {D : NodalCycleNumbering q m} (j : ZMod 
       using h
 
 private theorem image_component_mem_irreducibleComponents (j : ZMod n) :
-    (f.singularLocusBlowupIso (R := k)).hom ''
+    (Scheme.singularLocusBlowupIso (R := k) f (comp_over _ _)).hom ''
         (C.component j : Set (X.singularLocus k).blowup) ∈
       irreducibleComponents (Y.singularLocus k).blowup := by
   exact (mappedComponent f (C.component j)).property
@@ -298,11 +298,11 @@ private theorem image_component_endpoint {D : NodalCycleNumbering q m}
     (j : ZMod n) (b : Fin 2) :
     let a := numberedBranchEquiv f C (D := D) (j, b)
     (D.component ((DualGraph.cycle m).endpoint a.1 a.2) : Set (Y.singularLocus k).blowup) =
-      (f.singularLocusBlowupIso (R := k)).hom ''
+      (Scheme.singularLocusBlowupIso (R := k) f (comp_over _ _)).hom ''
         (C.component ((DualGraph.cycle n).endpoint j b) : Set (X.singularLocus k).blowup) := by
   intro a
   let V := C.component ((DualGraph.cycle n).endpoint j b)
-  let A := (f.singularLocusBlowupIso (R := k)).hom
+  let A := (Scheme.singularLocusBlowupIso (R := k) f (comp_over _ _)).hom
   let W : irreducibleComponents (Y.singularLocus k).blowup :=
     ⟨A '' (V : Set (X.singularLocus k).blowup),
       image_component_mem_irreducibleComponents f C _⟩
@@ -325,7 +325,8 @@ theorem existsUnique_boundaryCycleAction :
   let F := numberedBranchEquiv f C (D := D)
   let e (j : ZMod n) := D.node.symm ((f.singularLocusIso (R := k)).hom (C.node j))
   let v (j : ZMod n) := D.component.symm
-    ⟨(f.singularLocusBlowupIso (R := k)).hom '' (C.component j : Set (X.singularLocus k).blowup),
+    ⟨(Scheme.singularLocusBlowupIso (R := k) f (comp_over _ _)).hom ''
+      (C.component j : Set (X.singularLocus k).blowup),
       image_component_mem_irreducibleComponents f C j⟩
   have hv (j : ZMod n) (b : Fin 2) : (DualGraph.cycle n).endpoint (F (j, b)).1 (F (j, b)).2 =
       v ((DualGraph.cycle n).endpoint j b) := by
@@ -376,7 +377,7 @@ of the same dihedral element. -/
 theorem component_boundaryCycleAction (j : ZMod n) :
     (D.component (cycleVertexPerm (f.boundaryCycleAction C D) j) :
         Set (Y.singularLocus k).blowup) =
-      (f.singularLocusBlowupIso (R := k)).hom ''
+      (Scheme.singularLocusBlowupIso (R := k) f (comp_over _ _)).hom ''
         (C.component j : Set (X.singularLocus k).blowup) := by
   have hzero : (DualGraph.cycle n).endpoint j 0 = j := by simp [DualGraph.cycle]
   have hv := cycle_endpoint_cycleBranchPerm (f.boundaryCycleAction C D) j 0

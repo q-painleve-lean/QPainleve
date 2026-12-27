@@ -5,7 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Curves.Degree.Basic
+public import TauCeti.AlgebraicGeometry.Curves.Basic
+public import TauCeti.AlgebraicGeometry.LineBundle.Degree
 public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Invertible
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Stalk
 
@@ -14,6 +15,7 @@ import QPainleve.AlgebraicGeometry.IntersectionNumber.ClosedPoint
 import TauCeti.AlgebraicGeometry.Curves.Normalization
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Subtraction
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.TensorProduct
+import TauCeti.AlgebraicGeometry.Curves.Degree.Power
 
 /-!
 # Multiplicity and degree of a divisor on a curve
@@ -55,7 +57,7 @@ theorem mul_residueDegree_le_eulerDegree_of_le_stalkOrder
   rw [mk_toInvertibleSheaf_congr hD (isEffectiveCartier_mul hF hPn) hfactor,
     mk_toInvertibleSheaf_mul hF hPn, mk_toInvertibleSheaf_pow hP n, mul_inv_rev,
     eulerDegree_mul_of_isIntegral, ← inv_pow, ← zpow_natCast,
-    eulerDegree_zpow_of_isCurveOver, eulerDegree_inv_of_isIntegral,
+    eulerDegree_zpow_of_isIntegral, eulerDegree_inv_of_isIntegral,
     eulerDegree_mk_ker_fromSpecResidueField hp hP, neg_neg]
   omega
 

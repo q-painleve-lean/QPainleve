@@ -24,6 +24,7 @@ import QPainleve.AlgebraicGeometry.Scheme.ClosedPoint
 import TauCeti.AlgebraicGeometry.Blowup.Pullback
 import TauCeti.AlgebraicGeometry.Blowup.Restriction
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Subtraction
+import TauCeti.AlgebraicGeometry.Curves.Degree.Power
 
 /-!
 # Orders after a point blowup
@@ -99,7 +100,7 @@ private theorem stalkOrder_residual_le_of_cartier {D : X.IdealSheafData} (hD : D
     rw [← hR.pullback_mk_toInvertibleSheaf hC, ← pullback_inv,
       hD.toLineBundleClass_comap_blowupToBase_colon_exceptional_pow p hp hdim m hm',
       pullback_mul, pullback_comp, htriv, one_mul, pullback_pow, ← zpow_natCast,
-      eulerDegree_zpow_of_isCurveOver, pullback_mk, eulerDegree_mk, hEdeg, mul_one]
+      eulerDegree_zpow_of_isIntegral, pullback_mk, eulerDegree_mk, hEdeg, mul_one]
   refine ENat.forall_natCast_le_iff_le.mp fun n hn ↦ ENat.natCast_le_natCast.mpr ?_
   have hqOrder := (R.stalkOrder_le_stalkOrder_comap j q)
   rw [hq] at hqOrder

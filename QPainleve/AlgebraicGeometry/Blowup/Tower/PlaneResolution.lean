@@ -83,7 +83,8 @@ private theorem exists_moving_plane_presentation (hT : IsClosedPointTower X T)
     dsimp only
     rw [← Scheme.RationalMap.comp_compHom, hq, Scheme.Hom.toRationalMap_compHom, hover,
       Scheme.RationalMap.comp_toRationalMap, Scheme.Hom.toRationalMap_compHom]
-  obtain ⟨A, hA⟩ := X.exists_isAmple_of_isProjectiveOver k
+  obtain ⟨A₀, hA⟩ := Scheme.IsProjectiveOver.exists_isAmple k X
+  let A := LineBundleClass.mk A₀
   obtain ⟨L, s, i, hi, hs⟩ := q.exists_projective_section_presentation f hA
   obtain ⟨M, t, hd, ht, hbase⟩ := L.exists_moving_projective_presentation f s hi
   refine ⟨M, t ∘ ULift.up, i.down, hd, ?_, ?_⟩

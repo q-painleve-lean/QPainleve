@@ -132,7 +132,7 @@ variable (hw : ∀ i b, (X.dualGraph p).endpoint (e i) (o (e i) b) =
 include hw in
 private theorem cycleRatios_appTop_normalization (u : Γ(Y, ⊤)ˣ) (i : ZMod n) :
     cycleRatios X p o (Units.map (j).appTop.hom u) (X.dualGraphNodeEquiv p (e i)) =
-      (DualGraph.cycle n).gluingCoboundary kˣ (X.normalizationGlobalUnitsEquiv p u ∘ w) i := by
+      (DualGraph.cycle n).reverseMulCoboundary (X.normalizationGlobalUnitsEquiv p u ∘ w) i := by
   have he (b : Fin 2) :
       X.branchSchemeGlobalUnitsEquiv nodal (Units.map (j).appTop.hom u)
         (X.dualGraphBranchEquiv p (e i, o (e i) b)) =
@@ -141,7 +141,7 @@ private theorem cycleRatios_appTop_normalization (u : Γ(Y, ⊤)ˣ) (i : ZMod n)
     apply X.branchSchemeGlobalUnitsEquiv_appTop_normalization
     rw [branchSchemeToBlowup_dualGraphBranchEquiv]
     exact X.branchPointEquiv_mem_dualGraph_endpoint p (e i) (o (e i) b)
-  rw [DualGraph.gluingCoboundary_cycle_apply]
+  rw [DualGraph.reverseMulCoboundary_cycle_apply]
   simp [cycleRatios, he]
 
 include hw in
@@ -151,7 +151,7 @@ theorem ker_nodalConductorCycleProduct :
     (X.nodalConductorCycleProduct p e o).ker = ((j).lineGluingCoboundary π).range := by
   ext a
   rw [MonoidHom.mem_ker, nodalConductorCycleProduct_eq_prod,
-    ← DualGraph.mem_range_gluingCoboundary_cycle_iff]
+    ← DualGraph.mem_range_reverseMulCoboundary_cycle_iff]
   constructor
   · rintro ⟨c, hc⟩
     let u := (X.normalizationGlobalUnitsEquiv p).symm (c ∘ w.symm)

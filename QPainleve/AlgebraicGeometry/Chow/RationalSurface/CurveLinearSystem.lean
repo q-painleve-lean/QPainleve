@@ -218,7 +218,8 @@ theorem exists_minimal_rational_curve_linear_system
   have : ∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x) :=
     (X ↘ S).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
   have : IsNormalScheme X := IsNormalScheme.of_uniqueFactorizationMonoid_stalk
-  obtain ⟨H, hH⟩ := X.exists_isAmple_of_isProjectiveOver k
+  obtain ⟨H₀, hH⟩ := Scheme.IsProjectiveOver.exists_isAmple k X
+  let H := LineBundleClass.mk H₀
   have hex : ∃ p : CodimensionOnePoint X, 0 ≤ N(P(p),P(p)) ∧
       ∃ e : I(p).subscheme ≅ projectiveLine k, e.hom.IsOver S := by
     have : IsIntegral I.subscheme := IsIntegral.of_isIso e.inv

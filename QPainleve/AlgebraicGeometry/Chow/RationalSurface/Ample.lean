@@ -64,7 +64,9 @@ theorem IsNef.classIntersectionNumber_self_nonneg {a : LineBundleClass X}
     (ha : a.IsNef k f) : 0 ≤ B a a := by
   have : Smooth f := SmoothOfRelativeDimension.smooth 2 _
   have : IsIntegral X := rational.isIntegral_of_smooth
-  obtain ⟨h, hh⟩ := X.exists_isAmple_of_isProjectiveOver k
+  obtain ⟨h₀, hh⟩ := Scheme.IsProjectiveOver.exists_isAmple k X
+  let h := LineBundleClass.mk h₀
+  change h.IsAmple at hh
   have hX := topologicalKrullDim_eq_of_smoothOfRelativeDimension f (n := 2)
   have (x : X) : UniqueFactorizationMonoid (X.presheaf.stalk x) :=
     (f).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two x
@@ -137,7 +139,9 @@ theorem IsNef.classIntersectionNumber_nonneg {a b : LineBundleClass X}
     (ha : a.IsNef k f) (hb : b.IsNef k f) : 0 ≤ B a b := by
   have : Smooth f := SmoothOfRelativeDimension.smooth 2 _
   have : IsIntegral X := rational.isIntegral_of_smooth
-  obtain ⟨h, hh⟩ := X.exists_isAmple_of_isProjectiveOver k
+  obtain ⟨h₀, hh⟩ := Scheme.IsProjectiveOver.exists_isAmple k X
+  let h := LineBundleClass.mk h₀
+  change h.IsAmple at hh
   have hX := topologicalKrullDim_eq_of_smoothOfRelativeDimension f (n := 2)
   have (x : X) : UniqueFactorizationMonoid (X.presheaf.stalk x) :=
     (f).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two x
@@ -215,7 +219,8 @@ private theorem ample_of_effective_preimage
     rintro rfl
     have h := congrArg Additive.toMul hm
     simp only [map_zero, toMul_zero, toMul_ofMul] at h
-    obtain ⟨H, hH⟩ := Y.exists_isAmple_of_isProjectiveOver k
+    obtain ⟨H₀, hH⟩ := Scheme.IsProjectiveOver.exists_isAmple k Y
+    let H := LineBundleClass.mk H₀
     have hy : 0 < B(Y) H (P r) :=
       by simpa only [classIntersectionNumber_comm] using
         classIntersectionNumber_primeDivisorClass_pos_of_isAmple k hY r hH

@@ -115,7 +115,7 @@ on the diagonalizable group scheme. -/
 theorem algEquivToSchemeIso_charTwist (χ : G →* kˣ) :
     algEquivToSchemeIso (MonoidAlgebra.charTwist χ) =
       leftTranslation (pointOfCharacter χ) := by
-  let p := groupSchemeUniversalPoint (k := k) G
+  let p := (groupSchemeIsoSpec (R := k) G).inv
   apply Iso.ext
   apply (cancel_epi p).mp
   apply (schemePointsMulEquiv G).injective
@@ -136,7 +136,7 @@ the exponent isomorphism. -/
 theorem algEquivToSchemeIso_domCongr_hom (σ : G ≃* H) :
     (algEquivToSchemeIso (MonoidAlgebra.domCongr k k σ)).hom =
       (groupSchemeMap k (FGCommGrpCat.ofHom σ.toMonoidHom)).hom.hom := by
-  let p := groupSchemeUniversalPoint (k := k) H
+  let p := (groupSchemeIsoSpec (R := k) H).inv
   apply (cancel_epi p).mp
   apply (schemePointsMulEquiv G).injective
   apply MonoidHom.ext

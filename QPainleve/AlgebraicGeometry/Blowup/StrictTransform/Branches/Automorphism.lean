@@ -138,7 +138,7 @@ theorem singularLocusBlowupIso_fixes_over_attachment [IsSepClosed k] [PerfectFie
       letI := hN.syntomic
       z ∈ ((B).singularLocus k).support ∧
         ∀ {y : ((B).singularLocus k).blowup}, ((B).singularLocus k).blowupToBase y = z →
-          (r.singularLocusBlowupIso (R := k)).hom y = y := by
+          (Scheme.singularLocusBlowupIso (R := k) r (comp_over _ _)).hom y = y := by
   have := hnodal.syntomic
   have : IsReduced D.subscheme := hnodal.isReduced
   have hpNode : D.IsNodeOfReducedBoundary s (D.subschemeι p) := by
@@ -190,11 +190,11 @@ private theorem fixes_over_compl_exceptional_iff
     (∀ y : ((B).singularLocus k).blowup,
       ((B).singularLocus k).blowupToBase y ∈ ((B).singularLocus k).support →
       (j) (((B).singularLocus k).blowupToBase y) ∉ (E).support →
-      (r.singularLocusBlowupIso (R := k)).hom y = y) ↔
+      (Scheme.singularLocusBlowupIso (R := k) r (comp_over _ _)).hom y = y) ↔
     (∀ y : ((C).singularLocus k).blowup,
       ((C).singularLocus k).blowupToBase y ∈ ((C).singularLocus k).support →
       ((C).singularLocus k).blowupToBase y ≠ p →
-      (d.singularLocusBlowupIso (R := k)).hom y = y) := by
+      (Scheme.singularLocusBlowupIso (R := k) d (comp_over _ _)).hom y = y) := by
   have := hnodal.syntomic
   have := hN.syntomic
   have : IsReduced D.subscheme := hnodal.isReduced
@@ -241,11 +241,11 @@ theorem singularLocusBlowupIso_fixes_over_nodeBlowup [IsSepClosed k] [PerfectFie
     (hbranches : letI := hnodal.syntomic
       ∀ y : ((C).singularLocus k).blowup,
         ((C).singularLocus k).blowupToBase y ∈ ((C).singularLocus k).support →
-          (d.singularLocusBlowupIso (R := k)).hom y = y) :
+          (Scheme.singularLocusBlowupIso (R := k) d (comp_over _ _)).hom y = y) :
     letI := hN.syntomic
       ∀ y : ((B).singularLocus k).blowup,
         ((B).singularLocus k).blowupToBase y ∈ ((B).singularLocus k).support →
-          (r.singularLocusBlowupIso (R := k)).hom y = y := by
+          (Scheme.singularLocusBlowupIso (R := k) r (comp_over _ _)).hom y = y := by
   have := hnodal.syntomic
   have := hN.syntomic
   intro y hy
@@ -288,7 +288,7 @@ private theorem fixes_branches_over_center
     (hbranches : letI := hN.syntomic
       ∀ y : ((B).singularLocus k).blowup,
         ((B).singularLocus k).blowupToBase y ∈ ((B).singularLocus k).support →
-          (r.singularLocusBlowupIso (R := k)).hom y = y) :
+          (Scheme.singularLocusBlowupIso (R := k) r (comp_over _ _)).hom y = y) :
     letI := hnodal.syntomic
     ∀ q : (C).branchScheme k,
       ((C).branchSchemeToSingularLocus k ≫ ((C).singularLocus k).subschemeι) q = p →
@@ -320,7 +320,7 @@ private theorem fixes_branches_over_center
     (B).surjective_blowupToBase_singularLocus hN
   obtain ⟨w, rfl⟩ := ((B).singularLocus k).blowupToBase.surjective z
   have hfixed := congrArg (fun a : ((B).singularLocus k).blowup ⟶ B ↦ a w)
-    (r.singularLocusBlowupIso_hom_blowupToBase (R := k))
+    (Scheme.singularLocusBlowupIso_hom_blowupToBase (R := k) r (comp_over _ _))
   simp only [Scheme.Hom.comp_apply, hbranches w hzSing] at hfixed
   have h := congrArg (fun a : B ⟶ (I).blowup ↦ a ((B).singularLocus k |>.blowupToBase w)) hr
   simpa only [Scheme.Hom.comp_apply, ← hfixed, hz] using h.symm
@@ -336,11 +336,11 @@ theorem singularLocusBlowupIso_fixes_over_of_nodeBlowup
     (hbranches : letI := hN.syntomic
       ∀ y : ((B).singularLocus k).blowup,
         ((B).singularLocus k).blowupToBase y ∈ ((B).singularLocus k).support →
-          (r.singularLocusBlowupIso (R := k)).hom y = y) :
+          (Scheme.singularLocusBlowupIso (R := k) r (comp_over _ _)).hom y = y) :
     letI := hnodal.syntomic
     ∀ y : ((C).singularLocus k).blowup,
       ((C).singularLocus k).blowupToBase y ∈ ((C).singularLocus k).support →
-        (d.singularLocusBlowupIso (R := k)).hom y = y := by
+        (Scheme.singularLocusBlowupIso (R := k) d (comp_over _ _)).hom y = y := by
   have := hnodal.syntomic
   have := hN.syntomic
   intro y hy
