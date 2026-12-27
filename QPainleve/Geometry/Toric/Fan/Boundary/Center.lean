@@ -445,15 +445,19 @@ theorem exists_closedPoint_ker_binomialCenterOnBoundary (hdim : Module.finrank �
 
 end
 
-variable [CommRing k] [Nontrivial k]
+variable [CommRing k]
 
-/-- Two binomial centers can coincide only if their rays agree. Distinct ray charts
-intersect in the dense torus, whereas these centers lie on the boundary. -/
-theorem eq_of_binomialCenter_eq {τ : Φ.Ray} {m' : N →+ ℤ} (hdim : Module.finrank ℤ N = 2)
+/-- Binomial centers constructed from independent characters can meet over a prime
+only on the same ray. Distinct ray charts intersect in the dense torus, whereas these
+centers lie on the boundary. -/
+theorem eq_of_binomialCenter_apply_eq {τ : Φ.Ray} {m' : N →+ ℤ} (hdim : Module.finrank ℤ N = 2)
     (hm : m v = 0) (hprim : Function.Surjective m) (c : kˣ)
     (hm' : m' τ.primitiveGenerator = 0) (hprim' : Function.Surjective m') (d : kˣ)
-    (h : ρ.binomialCenter k hdim hm hprim c = τ.binomialCenter k hdim hm' hprim' d) : ρ = τ := by
-  obtain ⟨pt⟩ : Nonempty (Spec (.of k)) := inferInstance
+    (x : PrimeSpectrum k)
+    (h : ρ.binomialCenter k hdim hm hprim c x = τ.binomialCenter k hdim hm' hprim' d x) :
+    ρ = τ := by
+  let pt : Spec (.of k) := x
+  change ρ.binomialCenter k hdim hm hprim c pt = τ.binomialCenter k hdim hm' hprim' d pt at h
   let p := ρ.binomialCenter k hdim hm hprim c pt
   let σ := ρ.toCone ⊓ τ.toCone
   have hpρ : p ∈ Set.range (Φ.affineChartι k ρ.toCone) := by
@@ -490,7 +494,16 @@ theorem eq_of_binomialCenter_eq {τ : Φ.Ray} {m' : N →+ ℤ} (hdim : Module.f
     ((hτ.eq_bot_or_eq_of_hull_singleton _).resolve_left hσ |>.trans
       τ.toCone_eq_hull_primitiveGenerator.symm)
 
-omit [Nontrivial k] in
+/-- Equal binomial sections over a nontrivial ring have the same ray. -/
+theorem eq_of_binomialCenter_eq [Nontrivial k] {τ : Φ.Ray} {m' : N →+ ℤ}
+    (hdim : Module.finrank ℤ N = 2)
+    (hm : m v = 0) (hprim : Function.Surjective m) (c : kˣ)
+    (hm' : m' τ.primitiveGenerator = 0) (hprim' : Function.Surjective m') (d : kˣ)
+    (h : ρ.binomialCenter k hdim hm hprim c = τ.binomialCenter k hdim hm' hprim' d) : ρ = τ := by
+  obtain ⟨pt⟩ : Nonempty (Spec (.of k)) := inferInstance
+  exact ρ.eq_of_binomialCenter_apply_eq k hdim hm hprim c hm' hprim' d pt
+    (congrArg (fun f : Spec (.of k) ⟶ Φ.finiteFanScheme k ↦ f pt) h)
+
 /-- Two binomial sections meet exactly over the vanishing locus of their parameter difference
 on the same ray. -/
 theorem binomialCenter_apply_eq_iff (hdim : Module.finrank ℤ N = 2)
@@ -509,16 +522,18 @@ theorem binomialCenter_apply_eq_iff (hdim : Module.finrank ℤ N = 2)
     (Spec.algebraMap k K) (IsLocalRing.closedPoint K)
   rw [show (Spec.algebraMap k K) (IsLocalRing.closedPoint K) = x from
     Spec.map_algebraMap_residueField_closedPoint x] at h
-  rw [← h, ← Ideal.algebraMap_residueField_eq_zero, map_sub, sub_eq_zero,
+  have hray := ρ.eq_of_binomialCenter_apply_eq k hdim (hm ρ) (hprim ρ) c (hm τ) (hprim τ) d x
+  rw [← Ideal.algebraMap_residueField_eq_zero, map_sub, sub_eq_zero]
+  rw [← h,
     ← (ρ.isPullback_binomialCenter k K hdim (hm ρ) (hprim ρ) c).w,
-    ← (τ.isPullback_binomialCenter k K hdim (hm τ) (hprim τ) d).w]
+    ← (τ.isPullback_binomialCenter k K hdim (hm τ) (hprim τ) d).w] at hray ⊢
   constructor
   · intro he
     have hh : p ρ (u c) = p τ (u d) :=
       (Φ.isPullback_finiteFanSchemeMap k K).hom_ext he
         ((ρ.binomialCenter_comp_structureMap K _ _ _ _).trans
           (τ.binomialCenter_comp_structureMap K _ _ _ _).symm)
-    have hρ := ρ.eq_of_binomialCenter_eq K hdim (hm ρ) (hprim ρ) (u c) (hm τ) (hprim τ) (u d) hh
+    have hρ := hray he
     subst τ
     exact ⟨rfl, congrArg Units.val (ρ.binomialCenter_injective K _ _ _ hh)⟩
   rintro ⟨rfl, he⟩
