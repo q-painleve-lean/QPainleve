@@ -72,7 +72,8 @@ theorem mutationFactor_add (u v : ℤ) :
   apply Units.ext
   simp [add_comm u, zpow_add, mul_smul]
 
-variable {R A : Type*} [CommSemiring R] [Ring A] [Algebra R A]
+variable {R A : Type*} [Monoid R] [Ring A] [MulAction R A]
+    [SMulCommClass R A A] [IsScalarTower R A A]
     {q : Rˣ} {C : A} (h : ∀ i : ℤ, IsUnit (1 - q ^ i • C))
 
 /-- If F shifts X to qX, its inverse conjugates C to qC. The new
@@ -85,6 +86,9 @@ theorem zpow_mutation (F : Aˣ) (hf : (↑F⁻¹ : A) * C * F = q • C) (n : �
       Units.smul_def, mul_smul_comm, smul_mul_assoc, hf, zpow_add_one, Units.val_mul, mul_smul]
   rw [mutationFactor, shiftProduct_of_conj hc, inv_zpow, zpow_neg, inv_inv,
     mul_assoc, zpow_neg, inv_mul_cancel, mul_one, ← inv_zpow, mul_inv_rev, inv_inv]
+
+variable {R A : Type*} [CommSemiring R] [Ring A] [Algebra R A]
+    {q : Rˣ} {C : A} (h : ∀ i : ℤ, IsUnit (1 - q ^ i • C))
 
 /-- Transport of the factors along an algebra homomorphism, in particular
 under specialization to a local Laurent chart. -/
