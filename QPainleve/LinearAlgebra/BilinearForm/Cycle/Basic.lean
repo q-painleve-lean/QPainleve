@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+import QPainleve.Algebra.BigOperators.Finset.Equiv
 public import Mathlib.Data.ZMod.Basic
 public import TauCeti.LinearAlgebra.Matrix.CyclicLaplacian
 
@@ -132,9 +133,7 @@ theorem HasCyclePairings.coeff_eq_const_of_pairing_eq_zero [IsAddTorsionFree R]
     simpa only [vadd_eq_add, add_comm 1 j, d, add_sub_cancel_right, sub_eq_zero] using hj
   have hc := eq_of_forall_vadd_one_eq he 0
   have hz : d 0 = 0 := by
-    have hsum : ∑ j, d j = 0 := by
-      simp only [d, Finset.sum_sub_distrib]
-      exact sub_eq_zero.mpr (Equiv.sum_comp (Equiv.subRight 1) a).symm
+    have hsum : ∑ j, d j = 0 := Equiv.sum_sub_comp_eq_zero (Equiv.subRight 1) a
     simp only [hc, Finset.sum_const, Finset.card_univ, ZMod.card] at hsum
     exact eq_of_nsmul_eq_nsmul_of_addCommute (NeZero.ne n) (AddCommute.all _ _)
       (hsum.trans (nsmul_zero n).symm)

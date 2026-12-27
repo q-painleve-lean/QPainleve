@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+import QPainleve.Algebra.BigOperators.Finset.Equiv
 public import QPainleve.LinearAlgebra.BilinearForm.Cycle.Basic
 public import Mathlib.LinearAlgebra.Quotient.Basic
 import TauCeti.Data.ZMod.Torsor
@@ -33,8 +34,8 @@ noncomputable def degreeMoment (h : B.HasCyclePairings D)
       obtain ⟨a, rfl⟩ := (mem_span_range_iff_exists_fun ℤ).mp hz
       let b (i : ZMod n) := a (i + 1) - a i
       have hb : ∑ i, b i = 0 := by
-        simp only [b, Finset.sum_sub_distrib]
-        exact sub_eq_zero.mpr (Equiv.sum_comp (Equiv.addRight 1) a)
+        simpa [b] using Equiv.sum_sub_comp_eq_zero (Equiv.subRight (1 : ZMod n))
+          (fun i ↦ a (i + 1))
       have hv (i : ZMod n) : B (D i) (∑ j, a j • D j) = b i - b (i - 1) := by
         rw [h.boundary_pairing hd]
         simp [b]

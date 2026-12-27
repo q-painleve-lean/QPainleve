@@ -5,6 +5,7 @@ Authors: Yuma Mizuno
 -/
 module
 
+import QPainleve.Algebra.BigOperators.Finset.Equiv
 public import Mathlib.GroupTheory.SpecificGroups.Cyclic
 public import Mathlib.GroupTheory.Torsion
 public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
@@ -51,12 +52,6 @@ private theorem eq_zero_index_of_add_one {A : Type*} (a : ZMod n → A)
     (ha : ∀ i, a (i + 1) = a i) (i : ZMod n) : a i = a 0 := by
   have h : Function.Periodic a 1 := ha
   simpa only [mul_one, ZMod.natCast_zmod_val] using h.nat_mul_eq i.val
-
-private theorem sum_sub_prev {A : Type*} [AddCommGroup A] (a : ZMod n → A) :
-    ∑ i, (a i - a (i - 1)) = 0 := by
-  have h : ∑ i : ZMod n, a (i - 1) = ∑ i, a i :=
-    Equiv.sum_comp (Equiv.subRight (1 : ZMod n)) a
-  rw [Finset.sum_sub_distrib, h, sub_self]
 
 section IntegralGram
 
@@ -302,7 +297,9 @@ private theorem mul_sum_val_mul_pairing {x : L} {k : ℕ} {a : ZMod n → ℤ}
         simpa [d] using mul_pairing_eq_sub_differences hGram ha j
       rw [← hj]
       ring
-    _ = _ := by rw [sum_val_mul_sub_next, sum_sub_prev a, sub_zero]
+    _ = _ := by
+      have hz : ∑ i, d i = 0 := Equiv.sum_sub_comp_eq_zero (Equiv.subRight 1) a
+      rw [sum_val_mul_sub_next, hz, sub_zero]
 
 include hGram in
 private theorem difference_cast_eq_const {x : L} {k : ℕ} {a : ZMod n → ℤ}
@@ -426,7 +423,7 @@ private theorem sq_dvd_length_mul_difference_sq {x : L} {k : ℕ} {a : ZMod n �
       _ = ∑ j, (d 0 + (k : ℤ) * b j) := by
         simp [Finset.sum_add_distrib, Finset.mul_sum]
       _ = ∑ j, d j := Finset.sum_congr rfl fun j _ ↦ (hd j).symm
-      _ = 0 := sum_sub_prev a
+      _ = 0 := Equiv.sum_sub_comp_eq_zero (Equiv.subRight (1 : ZMod n)) a
   have hnorm : (k : ℤ) ^ 2 * B x x = -∑ j, d j ^ 2 := by
     have h := pairing_sum_smul_self hGram a
     rw [← Fintype.linearCombination_apply, ha] at h
