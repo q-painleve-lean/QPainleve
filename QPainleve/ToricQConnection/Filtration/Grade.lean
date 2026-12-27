@@ -7,7 +7,6 @@ module
 
 public import QPainleve.Algebra.Module.Filtration.Intersection
 public import QPainleve.RingTheory.LocalProperties.Fiber.Exhaustion
-public import Mathlib.LinearAlgebra.Matrix.DotProduct
 import QPainleve.LinearAlgebra.TensorProduct.Submodule
 
 /-!

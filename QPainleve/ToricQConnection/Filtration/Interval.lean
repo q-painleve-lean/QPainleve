@@ -7,6 +7,7 @@ module
 
 public import QPainleve.ToricQConnection.Filtration.Grade
 public import QPainleve.Algebra.Module.Filtration.Simultaneous
+public import Mathlib.LinearAlgebra.Matrix.DotProduct
 import QPainleve.LinearAlgebra.Exact.BaseChange
 import QPainleve.LinearAlgebra.TensorProduct.Submodule
 import TauCeti.RingTheory.LocalProperties.Fiber.Splitting

@@ -12,7 +12,6 @@ import Mathlib.Data.Pi.Interval
 import Mathlib.Data.Int.Interval
 import TauCeti.Algebra.Module.Submodule.Finite
 import TauCeti.LinearAlgebra.TensorProduct.Directed
-import TauCeti.LinearAlgebra.TensorProduct.Subquotient
 
 /-!
 # Scalar extension of positive toric intersections

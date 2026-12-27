@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Filtration.Grade
-public import Mathlib.LinearAlgebra.TensorProduct.Tower
 import QPainleve.LinearAlgebra.TensorProduct.Directed
 
 /-!

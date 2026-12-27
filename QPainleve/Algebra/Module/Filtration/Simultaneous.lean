@@ -7,7 +7,6 @@ module
 
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Simultaneous
 public import Mathlib.LinearAlgebra.TensorProduct.Pi
-import Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 public import Mathlib.LinearAlgebra.Dimension.Constructions
 public import TauCeti.LinearAlgebra.TensorProduct.Subquotient
 import TauCeti.Algebra.Module.Submodule.Quotient.Basic
