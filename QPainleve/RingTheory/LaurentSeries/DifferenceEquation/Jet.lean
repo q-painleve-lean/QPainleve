@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Kernel
-public import QPainleve.RingTheory.LaurentSeries.DifferenceEquation.Gauge
+public import QPainleve.RingTheory.LaurentSeries.DifferenceEquation.Gauge.Basic
 import TauCeti.Algebra.Module.Submodule.Quotient.Basic
 import Mathlib.LinearAlgebra.Matrix.Bilinear
 
