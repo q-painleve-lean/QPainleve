@@ -92,6 +92,25 @@ theorem projectOffNegOnes_exceptional_eq_self_of_notMem [DecidableEq ι]
     dotProductBilin_apply_apply, single_dotProduct, Pi.single_eq_of_ne he]
 
 open Classical in
+/-- A legal contraction order fixes an exceptional coordinate exactly when it
+avoids the ray through the corresponding center. -/
+theorem projectOffNegOnes_exceptional_eq_self_iff_notMem [DecidableEq ι]
+    (t : ι) (l : List Φ.Ray)
+    (hl : ∀ c ∈ (B).orthogonalizeNegOnes (l.map fun ρ ↦ R (Pi.single ρ 1)), B c c = -1) :
+    (B).projectOffNegOnes (l.map fun ρ ↦ R (Pi.single ρ 1)) (0, Pi.single t 1) =
+      (0, Pi.single t 1) ↔ s t ∉ l := by
+  refine ⟨?_, projectOffNegOnes_exceptional_eq_self_of_notMem K hΦ s t l⟩
+  intro h ht
+  have hsymm : (B).IsSymm :=
+    Chow.isSymm_intersectionBilinForm_prod_neg_dotProductBilin K (Φ.finiteFanScheme K)
+  have H := ((B).isProj_projectOffNegOnes hsymm.isRefl _ hl).map_mem (0, Pi.single t 1)
+  rw [h] at H
+  have hh := BilinForm.mem_orthogonal_iff.mp H (R (Pi.single (s t) 1))
+    (Submodule.subset_span (List.mem_map.mpr ⟨s t, ht, rfl⟩))
+  simp [BilinForm.prod_apply, markedBoundaryMap_apply, dotProductBilin_apply_apply,
+    dotProduct_single] at hh
+
+open Classical in
 /-- Every legal order fixes the total exceptional coordinate at each label of
 minimum weight. In particular this holds at all labels of weight one. -/
 theorem projectOffNegOnes_exceptional_eq_self_of_min_weight [DecidableEq ι]

@@ -16,8 +16,8 @@ public import TauCeti.AlgebraicGeometry.Morphisms.Modification.FunctionField
 public import TauCeti.AlgebraicGeometry.Morphisms.Modification.IsoLocus
 public import TauCeti.AlgebraicGeometry.Scheme.Normal
 
+import QPainleve.Geometry.Toric.BaseChange.Boundary.Translation
 import TauCeti.AlgebraicGeometry.WeilDivisor.Scheme.Order
-import QPainleve.Geometry.Toric.Fan.Boundary.Automorphism
 
 /-!
 # Boundary orders on contracted toric models
@@ -210,7 +210,7 @@ theorem apply_internalBlowupBoundaryPrimeEquiv_of_isLift_torusTranslation
   let x := (internalBlowupBoundaryPrimeEquiv K hΦ b s a ρ).val
   let y := (internalBlowupBoundaryPrimeEquiv K hΦ b s a' ρ).val
   have hfix := (Φ.comap_rayIdealSheaf_eq_iff K (Φ.torusTranslationIso K χ) ρ).mp
-    (Φ.comap_rayBoundaryIdeal_torusTranslation_hom K χ ρ)
+    (Φ.comap_rayIdealSheaf_torusTranslationIso_hom K χ ρ)
   have hx : (π₁) (t.hom x) = (Φ.rayGenericPoint K ρ).val := by
     have h := congrArg (fun f : (M a).1 ⟶ F ↦ f x) ht.hom_toBase
     simpa only [x, Scheme.Hom.comp_apply, toBase_internalBlowupBoundaryPrimeEquiv, hfix]
