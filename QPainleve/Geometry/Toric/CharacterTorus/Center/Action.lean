@@ -122,6 +122,12 @@ def coordinatesEquiv (U : Over (Spec (CommRingCat.of k))) :
       {t : I → Γ(U.left, ⊤)ˣ // Admissible d roots (periodMap v t)} :=
   (centerRepresentation k v d roots).homEquiv
 
+/-- Coordinate evaluation agrees with the ring-level description of the center scheme. -/
+theorem coordinatesEquiv_apply (x : U ⟶ centerScheme k v d roots) :
+    coordinatesEquiv k v d roots U x =
+      centerPointsEquiv k v d roots (schemePointsAlgΓEquiv (CenterRing k v d roots) U x) := by
+  rfl
+
 @[simp] theorem coordinatesEquiv_precomp {V : Over (Spec (CommRingCat.of k))}
     (f : U ⟶ V) (x : V ⟶ centerScheme k v d roots) (i : I) :
     (coordinatesEquiv k v d roots U (f ≫ x)).val i =

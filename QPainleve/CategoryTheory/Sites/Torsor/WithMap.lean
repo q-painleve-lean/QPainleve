@@ -82,4 +82,44 @@ the second morphism multiplied on the right by that of the first. -/
   simp only [secEquiv, trivialHomTrivialEquiv_symm_apply, trivialHom_comp,
     trivialHomTrivialEquiv_trivialHom]
 
+/-- For left actions, the image of the source origin in the target torsor
+is the inverse of the transporter carrying `x` to `y`. -/
+theorem trivialHomTrivialEquivOfRepresentable_apply_one {x y : U ⟶ X} :
+    let Y := J.uliftYonedaMulActionSheaf.{w} G X
+    let e := uliftYonedaMulActionSheafSectionEquiv.{w} (J := J) G X (op U)
+    let eG := uliftYonedaGrpObjEquiv.{w} (J := J) G (op U)
+    let t := fun a : U ⟶ X ↦ trivial Y (U := U) (e.symm a)
+    ∀ f : t x ⟶ t y,
+      eG (f.left.hom.hom.app (op (Over.mk (𝟙 U)))
+        (1 : (J.uliftYonedaGrp.{w}.obj G).obj.obj (op U))) =
+        (trivialHomTrivialEquivOfRepresentable.{w} J G X x y f).val⁻¹ := by
+  intro Y e eG t f
+  change _ = (eG (trivialHomTrivialEquiv Y (U := U) (e.symm x) (e.symm y) f).val)⁻¹
+  rw [trivialHomTrivialEquiv_apply_coe, map_inv, inv_inv]
+
+/-- Under the canonical trivializations, pulling back an arrow restricts its
+transporter by precomposition. -/
+theorem trivialHomTrivialEquivOfRepresentable_pullback
+    {V : C} (a : V ⟶ U) {x y : U ⟶ X} :
+    let Y := J.uliftYonedaMulActionSheaf.{w} G X
+    let e (T : C) := uliftYonedaMulActionSheafSectionEquiv.{w} (J := J) G X (op T)
+    ∀ (hx : Y.sheaf.obj.map a.op ((e U).symm x) = (e V).symm (a ≫ x))
+      (hy : Y.sheaf.obj.map a.op ((e U).symm y) = (e V).symm (a ≫ y))
+      (φ : trivial Y (U := U) ((e U).symm x) ⟶ trivial Y (U := U) ((e U).symm y)),
+    (trivialHomTrivialEquivOfRepresentable.{w} J G X (a ≫ x) (a ≫ y)
+      ((trivialOverMapPullbackIso a _ _ hx).hom ≫ (overMapPullback a).map φ ≫
+        (trivialOverMapPullbackIso a _ _ hy).inv)).val =
+      a ≫ (trivialHomTrivialEquivOfRepresentable.{w} J G X x y φ).val := by
+  intro Y e hx hy φ
+  let sec (T : C) (x y : T ⟶ X) :=
+    trivialHomTrivialEquiv Y (U := T) ((e T).symm x) ((e T).symm y)
+  let eG (T : C) := uliftYonedaGrpObjEquiv.{w} (J := J) G (op T)
+  change eG V (sec V (a ≫ x) (a ≫ y) _).val = a ≫ eG U (sec U x y φ).val
+  refine (congrArg (eG V) ?_).trans
+    (uliftYonedaGrpObjEquiv_map.{w} (J := J) G a.op (sec U x y φ).val)
+  obtain ⟨⟨g, hg⟩, rfl⟩ := (sec U x y).symm.surjective φ
+  simp only [sec, trivialHomTrivialEquiv_symm_apply, trivialHomTrivialEquiv_trivialHom]
+  rw [← Category.assoc, ← trivialHom_comp_trivialOverMapPullbackIso_hom a hx hy g hg,
+    Category.assoc, Iso.hom_inv_id, Category.comp_id, trivialHomTrivialEquiv_trivialHom]
+
 end CategoryTheory.Sheaf.MulActionSheaf.TorsorWithMap

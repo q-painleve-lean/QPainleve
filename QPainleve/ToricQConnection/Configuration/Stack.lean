@@ -46,9 +46,14 @@ local instance : AddGroup.FG (Module.Dual ℤ N) := by
   have := Module.Free.of_basis b
   exact Module.Finite.iff_addGroup_fg.mp inferInstance
 
+/-- The character lattice of the configuration torus, bundled with finite generation. -/
+abbrev configurationCharacters (N : Type u) [AddCommGroup N]
+    [Nonempty (Module.Basis (Fin 2) ℤ N)] :=
+  FGCommGrpCat.of (Multiplicative (Module.Dual ℤ N))
+
 /-- The diagonalizable group with the dual lattice as its characters. -/
 abbrev configurationTorus (N : Type u) [AddCommGroup N] [Nonempty (Module.Basis (Fin 2) ℤ N)] :=
-  groupScheme k (FGCommGrpCat.of (Multiplicative (Module.Dual ℤ N)))
+  groupScheme k (configurationCharacters N)
 
 /-- The sheaf of admissible tuples with its translation action. -/
 abbrev configurationAction :=
@@ -66,12 +71,29 @@ namespace configurationStack
 variable {U : Over (Spec (CommRingCat.of k))}
 
 /-- The configuration at a point of the atlas, with the trivial torsor. -/
-def chart (x : U ⟶ centerScheme k v d roots) :=
+@[expose] def chart (x : U ⟶ centerScheme k v d roots) :=
   letI := centerAction k v d roots o.intersectionForm.toAddMonoidHom
   let e := GrothendieckTopology.uliftYonedaMulActionSheafSectionEquiv.{u+1}
     (J := Scheme.fppfTopology.over (Spec (CommRingCat.of k)))
     (configurationTorus k N) (centerScheme k v d roots) (op U)
   TorsorWithMap.trivial (configurationAction k o v d roots) (U := U) (e.symm x)
+
+private theorem restrict_chart_section {V : Over (Spec (CommRingCat.of k))}
+    (f : V ⟶ U) (x : U ⟶ centerScheme k v d roots) :
+    letI := centerAction k v d roots o.intersectionForm.toAddMonoidHom
+    let J := Scheme.fppfTopology.over (Spec (CommRingCat.of k))
+    let G := configurationTorus k N
+    let X := centerScheme k v d roots
+    let e (T : Over (Spec (CommRingCat.of k))) :=
+      GrothendieckTopology.uliftYonedaMulActionSheafSectionEquiv.{u+1} (J := J) G X (op T)
+    (J.uliftYonedaMulActionSheaf.{u+1} G X).sheaf.obj.map f.op ((e U).symm x) =
+      (e V).symm (f ≫ x) := by
+  let := centerAction k v d roots o.intersectionForm.toAddMonoidHom
+  intro J G X e
+  apply (e V).injective
+  dsimp only [e]
+  rw [GrothendieckTopology.uliftYonedaMulActionSheafSectionEquiv_map]
+  simp
 
 /-- Restricting a chart along a morphism agrees with the chart of the restricted point. -/
 def chartOverMapPullbackIso {V : Over (Spec (CommRingCat.of k))}
@@ -83,11 +105,8 @@ def chartOverMapPullbackIso {V : Over (Spec (CommRingCat.of k))}
     GrothendieckTopology.uliftYonedaMulActionSheafSectionEquiv.{u+1}
       (J := Scheme.fppfTopology.over (Spec (CommRingCat.of k)))
       (configurationTorus k N) (centerScheme k v d roots) (op W)
-  refine TorsorWithMap.trivialOverMapPullbackIso f ((e U).symm x) ((e V).symm (f ≫ x)) ?_
-  apply (e V).injective
-  dsimp only [e]
-  rw [GrothendieckTopology.uliftYonedaMulActionSheafSectionEquiv_map]
-  simp
+  exact TorsorWithMap.trivialOverMapPullbackIso f ((e U).symm x) ((e V).symm (f ≫ x))
+    (restrict_chart_section k o v d roots f x)
 
 /-- Every configuration has an origin locally for the fppf topology. -/
 theorem exists_covering_chart (A : TorsorWithMap (configurationAction k o v d roots) U) :
@@ -111,16 +130,33 @@ def chartHomEquiv (x y : U ⟶ centerScheme k v d roots) :
     (Scheme.fppfTopology.over (Spec (CommRingCat.of k))) (configurationTorus k N)
     (centerScheme k v d roots) x y).trans ?_
   refine Equiv.subtypeEquiv
-    (schemePointsAlgΓMulEquiv (FGCommGrpCat.of (Multiplicative (Module.Dual ℤ N))) U).toEquiv
+    (schemePointsAlgΓMulEquiv (configurationCharacters N) U).toEquiv
     fun g ↦ ?_
   rw [← (coordinatesEquiv k v d roots U).injective.eq_iff, Subtype.ext_iff, funext_iff]
   exact forall_congr' fun i ↦ iff_of_eq (congrArg (· = (coordinatesEquiv k v d roots U y).val i)
     (coordinatesEquiv_smul k v d roots o.intersectionForm.toAddMonoidHom g x i))
 
+/-- In left-action coordinates the source origin maps to the inverse of the
+transporting character, including for a translation fixing all centers. -/
+theorem chartHomEquiv_apply_one {x y : U ⟶ centerScheme k v d roots}
+    (f : chart k o v d roots x ⟶ chart k o v d roots y) :
+    let J := Scheme.fppfTopology.over (Spec (CommRingCat.of k))
+    let G := configurationTorus k N
+    let eG := GrothendieckTopology.uliftYonedaGrpObjEquiv.{u+1} (J := J) G (op U)
+    schemePointsAlgΓMulEquiv (configurationCharacters N) U
+      (eG (f.left.hom.hom.app (op (Over.mk (𝟙 U)))
+        (1 : (J.uliftYonedaGrp.{u+1}.obj G).obj.obj (op U)))) =
+      (chartHomEquiv k o v d roots x y f).val⁻¹ := by
+  intro J G eG
+  let := centerAction k v d roots o.intersectionForm.toAddMonoidHom
+  let e := schemePointsAlgΓMulEquiv (configurationCharacters N) U
+  exact (congrArg e (TorsorWithMap.trivialHomTrivialEquivOfRepresentable_apply_one.{u+1}
+    J G (centerScheme k v d roots) (x := x) (y := y) f)).trans (map_inv e _)
+
 @[simp] theorem chartHomEquiv_id (x : U ⟶ centerScheme k v d roots) :
     (chartHomEquiv k o v d roots x x (𝟙 _)).val = 1 := by
   let := centerAction k v d roots o.intersectionForm.toAddMonoidHom
-  let e := schemePointsAlgΓMulEquiv (FGCommGrpCat.of (Multiplicative (Module.Dual ℤ N))) U
+  let e := schemePointsAlgΓMulEquiv (configurationCharacters N) U
   change e (TorsorWithMap.trivialHomTrivialEquivOfRepresentable.{u+1}
     (Scheme.fppfTopology.over (Spec (CommRingCat.of k))) (configurationTorus k N)
     (centerScheme k v d roots) x x (𝟙 _)).val = 1
@@ -132,7 +168,7 @@ def chartHomEquiv (x y : U ⟶ centerScheme k v d roots) :
     (chartHomEquiv k o v d roots x z (f ≫ g)).val =
       (chartHomEquiv k o v d roots y z g).val * (chartHomEquiv k o v d roots x y f).val := by
   let := centerAction k v d roots o.intersectionForm.toAddMonoidHom
-  let e := schemePointsAlgΓMulEquiv (FGCommGrpCat.of (Multiplicative (Module.Dual ℤ N))) U
+  let e := schemePointsAlgΓMulEquiv (configurationCharacters N) U
   let a := TorsorWithMap.trivialHomTrivialEquivOfRepresentable.{u+1}
     (Scheme.fppfTopology.over (Spec (CommRingCat.of k))) (configurationTorus k N)
     (centerScheme k v d roots) (U := U)
@@ -141,6 +177,28 @@ def chartHomEquiv (x y : U ⟶ centerScheme k v d roots) :
   exact congrArg e (TorsorWithMap.trivialHomTrivialEquivOfRepresentable_comp.{u+1}
     (Scheme.fppfTopology.over (Spec (CommRingCat.of k))) (configurationTorus k N)
     (centerScheme k v d roots) (x := x) (y := y) (z := z) f g)
+
+/-- Pulling a chart arrow back along a change of base restricts every
+value of its character by the induced map on global units. -/
+@[simp] theorem chartHomEquiv_overMapPullback {V : Over (Spec (CommRingCat.of k))}
+    (f : V ⟶ U) {x y : U ⟶ centerScheme k v d roots}
+    (φ : chart k o v d roots x ⟶ chart k o v d roots y) (m : Multiplicative (Module.Dual ℤ N)) :
+    (chartHomEquiv k o v d roots (f ≫ x) (f ≫ y)
+      ((chartOverMapPullbackIso k o v d roots f x).hom ≫
+        (TorsorWithMap.overMapPullback f).map φ ≫
+        (chartOverMapPullbackIso k o v d roots f y).inv)).val m =
+      Units.map f.left.appTop.hom ((chartHomEquiv k o v d roots x y φ).val m) := by
+  let := centerAction k v d roots o.intersectionForm.toAddMonoidHom
+  let J := Scheme.fppfTopology.over (Spec (CommRingCat.of k))
+  let G := configurationTorus k N
+  let X := centerScheme k v d roots
+  let L := configurationCharacters N
+  refine (congrArg (fun g ↦ schemePointsAlgΓMulEquiv L V g m)
+    (TorsorWithMap.trivialHomTrivialEquivOfRepresentable_pullback.{u+1}
+      J G X f (x := x) (y := y) (restrict_chart_section k o v d roots f x)
+        (restrict_chart_section k o v d roots f y) φ)).trans ?_
+  rw [schemePointsAlgΓMulEquiv_precomp]
+  rfl
 
 /-- Every arrow between points of the chart preserves the signed inverse periods. -/
 theorem periodMap_eq_of_hom {x y : U ⟶ centerScheme k v d roots}
