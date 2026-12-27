@@ -7,6 +7,7 @@ module
 
 public import QPainleve.RingTheory.LaurentSeries.EndpointBlock.Basic
 import TauCeti.LinearAlgebra.Pi.Blocks
+import QPainleve.LinearAlgebra.Pi.Semiconj
 import TauCeti.RingTheory.LaurentSeries.DifferenceEquation.Horizontal.Basic
 import TauCeti.LinearAlgebra.Matrix.SemilinearMap
 
@@ -97,36 +98,17 @@ theorem eq_constant_of_semiconj :
     simp [B, ha' x]
   apply sub_eq_zero.mp
   apply eq_zero_of_apply_single_eq_zero h hb 0
-  let Y : Matrix Unit (ZMod m) R⸨X⸩ := fun _ j ↦ B (Pi.single 0 1) j
-  have hr (j : ZMod m) (k : ℤ) (hk : k ≠ 0 ∨ j ≠ 0) :
-      IsLeftRegular (↑((p ^ m) ^ k) * (↑(p ^ j.val) * (τ : R)) - τ) := by
-    have hn : (m : ℤ) * k + j.val ≠ 0 := by
-      intro e
-      have hj : j = 0 := by simpa using congrArg (fun t : ℤ ↦ (t : ZMod m)) e
-      subst j
-      simp [show k = 0 by simpa [NeZero.ne m] using e] at hk
-    rw [← mul_assoc, ← Units.val_mul, ← zpow_natCast, ← zpow_mul,
-      ← zpow_natCast, ← zpow_add, ← sub_one_mul]
-    exact (hp _ hn).mul τ.isUnit.isRegular.left
-  obtain ⟨D, hD⟩ := (map_rescale_mul_diagonal_single_eq_iff_of_nonresonant
-    (Y := Y) (p := p ^ m) (A := fun _ ↦ (τ : R)) (B := fun j ↦ ↑(p ^ j.val) * (τ : R))
-    (u := fun _ ↦ 0) (v := fun _ ↦ 0)
-    (fun _ _ h ↦ (lt_irrefl _ h).elim) (fun _ _ h ↦ (lt_irrefl _ h).elim)
-    (fun _ _ ↦ 0) (fun _ j _ k hk ↦ hr j k (.inl hk))).mp (by
-      apply Matrix.ext
-      intro i j
-      rw [Matrix.mul_diagonal, Matrix.diagonal_mul]
-      exact full_turn_row h h hb j)
-  funext j
-  obtain ⟨he, -, hz⟩ := hD () j
-  change Y () j = 0
-  rw [he]
-  by_cases hj : j = 0
-  · subst j
-    have hc := congrArg (fun x : R⸨X⸩ ↦ x.coeff 0) he
-    simp [Y, B, C_apply, r] at hc
-    simp [← hc]
-  · simp [(hr j 0 (.inr hj)).mul_left_eq_zero_iff.mp hz]
+  ext j k
+  by_cases e : (m : ℤ) * k + j.val = 0
+  · have hj : j = 0 := by
+      simpa using congrArg (fun t : ℤ ↦ (t : ZMod m)) e
+    subst j
+    have hk : k = 0 := by simpa [NeZero.ne m] using e
+    subst k
+    simp [B, C_apply, r]
+  · have he := resonance_mul_coeff_eq_zero h h hb j k
+    rw [← sub_one_mul] at he
+    exact ((hp _ e).mul τ.isUnit.isRegular.left).mul_left_eq_zero_iff.mp he
 
 include hp in
 /-- The horizontal endomorphisms are exactly the constants, uniquely, on
@@ -159,10 +141,8 @@ theorem semiconj_iff_existsUnique_matrix
   · intro hB
     let A (i : κ) (j : ι) := (LinearMap.proj i) ∘ₗ B ∘ₗ (LinearMap.single _ _ j)
     have hA (i : κ) (j : ι) : Function.Semiconj (A i j)
-        (frobenius m p (u j) a ℓ n) (frobenius m p (v i) a ℓ n) := by
-      intro x
-      have he := Pi.single_op (fun i ↦ ⇑(frobenius m p (u i) a ℓ n)) (fun _ ↦ map_zero _) j x
-      exact congrFun ((congrArg B he).trans (hB (Pi.single j x))) i
+        (frobenius m p (u j) a ℓ n) (frobenius m p (v i) a ℓ n) :=
+      hB.block (fun _ ↦ map_zero _) i j
     let D : Matrix κ ι R := fun i j ↦ (A i j (Pi.single 0 1) 0).coeff 0
     have hz (i j) (hne : v i ≠ u j) := eq_zero_of_separated h h (hA i j) (hs i j hne)
     have hd (i j) (hne : v i ≠ u j) : D i j = 0 := by simp [D, hz i j hne]

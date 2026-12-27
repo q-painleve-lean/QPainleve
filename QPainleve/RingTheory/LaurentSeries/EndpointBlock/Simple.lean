@@ -31,18 +31,14 @@ variable {K : Type*} [Field K] {m : ℕ} [NeZero m] {p τ : Kˣ} {a ℓ n : ℤ}
 theorem eq_bot_or_eq_top_of_stable
     (h : (m : ℤ) * ℓ + a * n = 1) (hw : Set.MapsTo (frobenius m p τ a ℓ n) W W) :
     W = ⊥ ∨ W = ⊤ := by
-  let e := LinearEquiv.piCongrLeft' K⸨X⸩ (fun _ ↦ K⸨X⸩) (ZMod.finEquiv m).toEquiv
+  let e := LinearEquiv.funCongrLeft K⸨X⸩ K⸨X⸩ (ZMod.finEquiv m).toEquiv.symm
   let D : AddMonoid.End (Fin m → K⸨X⸩) := e.symm.toLinearMap.toAddMonoidHom.comp
     ((frobenius m p τ a ℓ n).toAddMonoidHom.comp e.toLinearMap.toAddMonoidHom)
   have hc : IsCoprime a (m : ℤ) := ⟨n, ℓ, by linear_combination h⟩
   let u (i : Fin m) : K⸨X⸩ :=
     single ((a + i.val) / m) (↑(weight τ a ℓ n (ZMod.finEquiv m i)) : K)
   have hd (x) (i : Fin m) : D x (i + a) = u i * rescale p (x i) := by
-    change e.symm (frobenius m p τ a ℓ n (e x)) (i + a) = _
-    rw [show ∀ y i, e.symm y i = y (ZMod.finEquiv m i) from fun y i ↦ by
-      obtain ⟨z, rfl⟩ := e.surjective y
-      rw [e.symm_apply_apply]
-      exact (congrArg z ((ZMod.finEquiv m).symm_apply_apply i)).symm]
+    change frobenius m p τ a ℓ n (e x) (ZMod.finEquiv m (i + a)) = _
     rw [map_add, map_intCast, frobenius_apply_add]
     change _ * rescale p (x ((ZMod.finEquiv m).symm (ZMod.finEquiv m i))) = _
     rw [RingEquiv.symm_apply_apply]
