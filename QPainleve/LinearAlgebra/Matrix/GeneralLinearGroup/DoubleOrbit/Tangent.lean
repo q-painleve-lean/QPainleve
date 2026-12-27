@@ -36,6 +36,10 @@ variable [CommSemiring K] [Semiring R] [Semiring S] [Algebra K R] [Algebra K S]
 def regularDirections (n : Type*) : Submodule K (Matrix n n S) :=
   f.toLinearMap.mapMatrix.range
 
+/-- Rewrite the submodule of regular variations as the range of the entrywise map. -/
+theorem regularDirections_def (n : Type*) :
+    regularDirections f n = f.toLinearMap.mapMatrix.range := by rfl
+
 /-- A regular variation lifts entrywise over the source ring. -/
 theorem mem_regularDirections_iff (M : Matrix n n S) :
     M ∈ regularDirections f n ↔ ∃ V : Matrix n n R, V.map f = M := Iff.rfl
@@ -52,6 +56,10 @@ def leftFrameMap : Matrix n n R →ₗ[K] Matrix n n S :=
 /-- Left and right infinitesimal changes of frame in right-frame coordinates. -/
 def doubleOrbitTangent : Submodule K (Matrix n n S) :=
   regularDirections f n ⊔ (leftFrameMap f A).range
+
+/-- Decompose the tangent space as the sum of right- and left-frame directions. -/
+theorem doubleOrbitTangent_def :
+    doubleOrbitTangent f A = regularDirections f n ⊔ (leftFrameMap f A).range := by rfl
 
 /-- The right-frame changes are admissible variations of the double orbit. -/
 theorem regularDirections_le_doubleOrbitTangent :
@@ -76,6 +84,12 @@ theorem mem_doubleOrbitTangent_iff (F : Matrix n n S) :
 /-- Regular infinitesimal directions inside the double-orbit tangent space. -/
 def regularInDoubleOrbit : Submodule K (doubleOrbitTangent f A) :=
   (regularDirections f n).comap (doubleOrbitTangent f A).subtype
+
+/-- The regular part is the inverse image of the right-frame directions
+along the inclusion of the tangent space. -/
+theorem regularInDoubleOrbit_def :
+    regularInDoubleOrbit f A =
+      (regularDirections f n).comap (doubleOrbitTangent f A).subtype := by rfl
 
 @[simp] theorem mem_regularInDoubleOrbit_iff (F : doubleOrbitTangent f A) :
     F ∈ regularInDoubleOrbit f A ↔ F.val ∈ regularDirections f n := Iff.rfl
@@ -166,7 +180,7 @@ private theorem rightFrameChange_leftFrameMap (X : Matrix n n B) :
   rw [show A' = φ L * A * φ R from Units.ext hA']
   change ConjAct.toConjAct (φ R)⁻¹ • leftFrameMap f A X = _
   simp only [ConjAct.units_smul_def, ConjAct.ofConjAct_toConjAct, inv_inv]
-  have hu (P : GL n B) : f.mapMatrix P.val = (φ P).val := rfl
+  have hu (P : GL n B) : f.mapMatrix P.val = (φ P).val := by rfl
   simp only [leftFrameMap_apply, _root_.mul_inv_rev, Units.val_mul, _root_.map_mul, hu, map_inv,
     _root_.mul_assoc, Units.inv_mul_cancel_left]
 
