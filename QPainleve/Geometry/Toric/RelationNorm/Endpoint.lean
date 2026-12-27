@@ -28,6 +28,12 @@ local notation "D" => b.detDualEquiv
 private noncomputable def shiftedAngle (x : N) : ℝ :=
   if chargeAngle b x ≤ Real.pi then chargeAngle b x + 2 * Real.pi else chargeAngle b x
 
+private theorem shiftedAngle_lt_two_pi_iff (x : N) :
+    shiftedAngle b x < 2 * Real.pi ↔ ¬ chargeAngle b x ≤ Real.pi := by
+  have hx := chargeAngle_bounds b x
+  unfold shiftedAngle
+  split_ifs <;> grind
+
 private theorem shiftedAngle_lt_iff (x y : N) :
     shiftedAngle b x < shiftedAngle b y ↔
       if (chargeAngle b x ≤ Real.pi ↔ chargeAngle b y ≤ Real.pi) then
@@ -70,10 +76,7 @@ theorem twice_relationNorm_eq_sum_abs_det (w : (Fintype.linearCombination ℤ v)
   have hcut : orderedRelationNorm b v p = orderedRelationNorm b v q := by
     apply orderedRelationNorm_rotate b v q p (2 * Real.pi)
     intro i j _
-    have hi := chargeAngle_bounds b (v i)
-    have hj := chargeAngle_bounds b (v j)
-    simp only [p, q, Function.comp_apply, shiftedAngle_lt_iff]
-    unfold shiftedAngle
+    simp only [p, q, Function.comp_apply, shiftedAngle_lt_iff, shiftedAngle_lt_two_pi_iff]
     split_ifs <;> grind
   have hw := DFunLike.congr_fun hcut.symm w
   rw [orderedRelationNorm_apply, orderedRelationNorm_apply] at hw
@@ -87,34 +90,6 @@ theorem twice_relationNorm_eq_sum_abs_det (w : (Fintype.linearCombination ℤ v)
   refine sum_congr rfl fun i _ ↦ sum_congr rfl fun j _ ↦ ?_
   simpa only [add_mul, ite_mul, zero_mul, mul_right_comm (D (v j) (v i)) (w.val j)] using
     congrArg (fun z : ℤ ↦ z * w.val i * w.val j) (ordered_det_add_swap b (v i) (v j))
-
-private theorem endpoint_pair (x y : N) :
-    (if (0 ≤ b.equivFun x 1 ↔ 0 ≤ b.equivFun y 1) then |D x y| else 0) =
-      (if 0 < b.equivFun x 1 * b.equivFun y 1 then |D x y| else 0) +
-      (if b.equivFun x 1 = 0 then |b.equivFun x 0| else 0) *
-        (if 0 < b.equivFun y 1 then b.equivFun y 1 else 0) +
-      (if b.equivFun y 1 = 0 then |b.equivFun y 0| else 0) *
-        (if 0 < b.equivFun x 1 then b.equivFun x 1 else 0) := by
-  have he : D x y = b.equivFun x 0 * b.equivFun y 1 - b.equivFun x 1 * b.equivFun y 0 := by
-    simpa only [Module.Basis.detDualEquiv_pi_basisFun, RingHom.id_apply, Function.comp_apply]
-      using (b.detDualEquiv_map_equivFun (RingHom.id ℤ) x y).symm
-  rw [he]
-  generalize b.equivFun x 1 = sx, b.equivFun y 1 = sy
-  rcases lt_trichotomy sx 0 with hx | hx | hx <;>
-    rcases lt_trichotomy sy 0 with hy | hy | hy
-  · rw [ite_eq_left (mul_pos_of_neg_of_neg hx hy)]
-    simp [hx.not_ge, hy.not_ge, hx.ne, hy.ne]
-  · simp [hx.not_ge, hx.ne, hx.not_gt, hy]
-  · rw [ite_eq_right (not_lt.mpr (mul_nonpos_of_nonpos_of_nonneg hx.le hy.le))]
-    simp [hx.not_ge, hx.ne, hy.le, hy.ne']
-  · simp [hx, hy.not_ge, hy.not_gt]
-  · simp [hx, hy]
-  · simp [hx, hy, hy.le, abs_mul, abs_of_pos hy]
-  · rw [ite_eq_right (not_lt.mpr (mul_nonpos_of_nonneg_of_nonpos hx.le hy.le))]
-    simp [hy.not_ge, hy.ne, hx.le, hx.ne']
-  · simp [hy, hx, hx.le, abs_mul, abs_of_pos hx, mul_comm]
-  · rw [ite_eq_left (mul_pos hx hy)]
-    simp [hx.le, hy.le, hx.ne', hy.ne']
 
 /-- Twice the relation norm is the doubled diagonal contribution, less the
 two ordered endpoint sums and twice the finite-orbit correction. The first
@@ -148,7 +123,8 @@ theorem twice_relationNorm_eq_endpoint_terms (w : (Fintype.linearCombination ℤ
   refine sum_congr rfl fun i _ ↦ sum_congr rfl fun j _ ↦ ?_
   unfold g r
   simpa only [add_mul, ite_mul, zero_mul, add_assoc] using
-    congrArg (fun z : ℤ ↦ z * w.val i * w.val j) (endpoint_pair b (v i) (v j))
+    congrArg (fun z : ℤ ↦ z * w.val i * w.val j)
+      (b.detDualEquiv_abs_split_of_coord_sign (v i) (v j))
 
 /-- Local index expression for primitive horizontal labels. Every nonhorizontal label
 contributes its square, and each unordered pair at the same endpoint contributes

@@ -99,6 +99,39 @@ theorem detDualEquiv_swap (b : Basis (Fin 2) R N) (v w : N) :
   simpa only [h, detDualEquiv_apply] using
     b.det.map_swap ![w, v] (by decide : (0 : Fin 2) ≠ 1)
 
+/-- Splitting by the signs of the second coordinates separates the absolute determinant
+into a strict same-sign term and two horizontal-axis contributions.
+Both horizontal rays belong to the closed upper half-plane. -/
+theorem detDualEquiv_abs_split_of_coord_sign [LinearOrder R] [IsStrictOrderedRing R]
+    (b : Basis (Fin 2) R N) (x y : N) :
+    (if (0 ≤ b.equivFun x 1 ↔ 0 ≤ b.equivFun y 1) then |b.detDualEquiv x y| else 0) =
+      (if 0 < b.equivFun x 1 * b.equivFun y 1 then |b.detDualEquiv x y| else 0) +
+      (if b.equivFun x 1 = 0 then |b.equivFun x 0| else 0) *
+        (if 0 < b.equivFun y 1 then b.equivFun y 1 else 0) +
+      (if b.equivFun y 1 = 0 then |b.equivFun y 0| else 0) *
+        (if 0 < b.equivFun x 1 then b.equivFun x 1 else 0) := by
+  have he : b.detDualEquiv x y =
+      b.equivFun x 0 * b.equivFun y 1 - b.equivFun x 1 * b.equivFun y 0 := by
+    simpa only [detDualEquiv_pi_basisFun, RingHom.id_apply, Function.comp_apply]
+      using (b.detDualEquiv_map_equivFun (RingHom.id R) x y).symm
+  rw [he]
+  generalize b.equivFun x 1 = sx, b.equivFun y 1 = sy
+  rcases lt_trichotomy sx 0 with hx | hx | hx <;>
+    rcases lt_trichotomy sy 0 with hy | hy | hy
+  · rw [ite_eq_left (mul_pos_of_neg_of_neg hx hy)]
+    simp [hx.not_ge, hy.not_ge, hx.ne, hy.ne]
+  · simp [hx.not_ge, hx.ne, hx.not_gt, hy]
+  · rw [ite_eq_right (not_lt.mpr (mul_nonpos_of_nonpos_of_nonneg hx.le hy.le))]
+    simp [hx.not_ge, hx.ne, hy.le, hy.ne']
+  · simp [hx, hy.not_ge, hy.not_gt]
+  · simp [hx, hy]
+  · simp [hx, hy, hy.le, abs_mul, abs_of_pos hy]
+  · rw [ite_eq_right (not_lt.mpr (mul_nonpos_of_nonneg_of_nonpos hx.le hy.le))]
+    simp [hy.not_ge, hy.ne, hx.le, hx.ne']
+  · simp [hy, hx, hx.le, abs_mul, abs_of_pos hx, mul_comm]
+  · rw [ite_eq_left (mul_pos hx hy)]
+    simp [hx.le, hy.le, hx.ne', hy.ne']
+
 /-- Swapping the two basis vectors negates the determinant functional. -/
 @[simp]
 theorem detDualEquiv_reindex_swap (b : Basis (Fin 2) R N) (v : N) :
