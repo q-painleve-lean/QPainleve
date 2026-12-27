@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.RingTheory.PicardGroup.Contraction
+public import QPainleve.RingTheory.PicardGroup.Contraction
 import Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
 
 /-!
@@ -75,6 +75,7 @@ theorem normalizedCongr_cocycle (e : L ≃ₗ[R] L') (f : M ≃ₗ[R] M')
   rw [normalizedCongr_trans, he, hf, normalizedCongr_smul]
 
 /-- The canonical map to Hom intertwines normalized transitions and conjugation. -/
+@[simp]
 theorem dualTensorHom_normalizedCongr (e : L ≃ₗ[R] L') (f : M ≃ₗ[R] M') (z : Dual R L ⊗[R] M) :
     dualTensorHom R L' M' (normalizedCongr e f z) = e.arrowCongr f (dualTensorHom R L M z) := by
   rw [← LinearEquiv.coe_toLinearMap (normalizedCongr e f), toLinearMap_normalizedCongr]
@@ -83,6 +84,7 @@ theorem dualTensorHom_normalizedCongr (e : L ≃ₗ[R] L') (f : M ≃ₗ[R] M') 
   rfl
 
 /-- For finite projective sources, the Hom equivalence conjugates the transition. -/
+@[simp]
 theorem dualTensorHomEquiv_normalizedCongr [Module.Finite R L] [Projective R L]
     [Module.Finite R L'] [Projective R L'] (e : L ≃ₗ[R] L') (f : M ≃ₗ[R] M')
     (z : Dual R L ⊗[R] M) :
@@ -174,18 +176,13 @@ theorem normalizedCongr_eq_iff (e e' : L ≃ₗ[R] L') (f f' : M ≃ₗ[R] M') :
 normalized image by applying the inclusion to the inverse image of one. -/
 theorem lTensor_linearEquiv_symm_one (i : L →ₗ[R] M) :
     i.lTensor (Dual R L) ((linearEquiv R L).symm 1) = (dualTensorHomEquiv R L M).symm i := by
-  have he (z : Dual R L ⊗[R] L) (x : L) :
-      dualTensorHom R L L z x = linearEquiv R L z • x := by
-    induction z using TensorProduct.inductionOn with
-    | add _ _ h h' => simp only [map_add, LinearMap.add_apply, h, h', add_smul]
-    | tmul ξ y => rw [dualTensorHom_apply, linearEquiv_tmul, apply_smul_comm]
   apply (dualTensorHomEquiv R L M).injective
   rw [LinearEquiv.apply_symm_apply]
   change dualTensorHom R L M (i.lTensor (Dual R L) _) = _
   rw [← LinearMap.comp_apply, dualTensorHom_comp_lTensor]
   ext x
   change i (dualTensorHom R L L ((linearEquiv R L).symm 1) x) = _
-  rw [he, LinearEquiv.apply_symm_apply, one_smul]
+  rw [dualTensorHom_apply_eq_linearEquiv_smul, LinearEquiv.apply_symm_apply, one_smul]
 
 /-- Compatibility with the line inclusion is exactly preservation of the
 canonical vector obtained after tensoring by the dual line. -/
