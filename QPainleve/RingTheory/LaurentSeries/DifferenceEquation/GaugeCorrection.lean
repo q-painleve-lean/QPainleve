@@ -55,19 +55,14 @@ theorem existsUnique_weighted_gauge_correction (u : ι → Γ) (w : ι × ι →
   · intro n x hx y hy
     simp only [Nat.cast_zero, zero_mul, add_zero] at hx
     rw [Nat.cast_succ, add_mul, one_mul, ← add_assoc]
-    exact ⟨by rw [add_comm]; exact mul_mem_weightedMatrixLattice u u u hx hy,
-      mul_mem_weightedMatrixLattice u u u hy hx⟩
+    exact ⟨mul_mem_weightedMatrixLattice hx hy fun _ _ _ ↦ le_of_eq (by unfold a; abel),
+      mul_mem_weightedMatrixLattice hy hx fun _ _ _ ↦ le_of_eq (by unfold a; abel)⟩
   · intro n x hx
-    have hx' : x ∈ weightedMatrixLattice S S a (c + n * c - b) :=
-      weightedMatrixLattice_le (fun i ↦ by
-        rw [sub_sub, add_comm b]
-        exact sub_le_sub_left (hw i).2 _) hx
     apply hle
-    have ht : c + (↑(n + 1) : Γ) * c = (c + b) + (c + n * c - b) := by
-      rw [Nat.cast_succ, add_mul, one_mul]
-      abel
-    rw [ht]
-    exact mul_mem_weightedMatrixLattice u u u he hx'
+    refine mul_mem_weightedMatrixLattice he hx fun i j t ↦ ?_
+    rw [Nat.cast_succ, add_mul, one_mul]
+    refine le_trans ?_ (add_le_add le_rfl (sub_le_sub_left (hw (t, j)).2 _))
+    exact le_of_eq (by unfold a; abel)
 
 /-- For a single primitive block the nonresonance test on its allowed degrees
 suffices, with no loss of precision. -/

@@ -67,24 +67,6 @@ theorem bijective_weightedLattice_of_diagonal {ι : Type*} (w : ι → Γ) (c : 
     · simp [(mem_weightedLattice_iff ..).mp y.property i k hk]
     rw [← mul_smul, Ring.mul_inverse_cancel _ (hd i k hk), one_smul]
 
-/-- A rectangular product adds the weight cutoffs. The intermediate offset
-cancels even when the row and column offsets are arbitrary. -/
-theorem mul_mem_weightedLattice {S ι κ μ : Type*} [Semiring S] [Fintype κ]
-    {Γ : Type*} [Ring Γ] [LinearOrder Γ] [IsOrderedAddMonoid Γ] [FloorRing Γ]
-    (u : ι → Γ) (v : κ → Γ) (w : μ → Γ) {c d : Γ}
-    {X : Matrix ι κ S⸨X⸩} {Y : Matrix κ μ S⸨X⸩}
-    (hx : Function.uncurry X ∈ weightedLattice S S (fun p ↦ u p.1 - v p.2) c)
-    (hy : Function.uncurry Y ∈ weightedLattice S S (fun p ↦ v p.1 - w p.2) d) :
-    Function.uncurry (X * Y) ∈ weightedLattice S S (fun p ↦ u p.1 - w p.2) (c + d) := by
-  simp only [mem_weightedLattice_iff_forall_mem_lattice] at hx hy ⊢
-  rintro ⟨i, j⟩
-  simp only [Function.uncurry, Matrix.mul_apply]
-  apply Submodule.sum_mem
-  intro t _
-  apply lattice_antitone _ (mul_mem_lattice (hx (i, t)) (hy (t, j)))
-  rw [show c + d - (u i - w j) = (c - (u i - v t)) + (d - (v t - w j)) by abel]
-  exact Int.ceil_add_le ..
-
 /-- The order bound on a single row adds to the common order bound on a vector.
 Other rows may have unrelated bounds. -/
 theorem mulVec_mem_lattice {R ι κ : Type*} [Semiring R] [Fintype κ]
@@ -191,18 +173,37 @@ theorem isCompleteFiltration_weightedMatrixLattice [Archimedean Γ] {d : Γ} (hd
   (isCompleteFiltration_weightedLattice hd w c).comap_linearEquiv
     (curryMatrixLinearEquiv R ι κ).symm
 
-/-- Compatible intermediate offsets cancel when multiplying rectangular matrices. -/
+/-- Each path through an intermediate index must meet the requested output
+cutoff. The three weight tables need not be differences of offsets. -/
 theorem mul_mem_weightedMatrixLattice {S μ : Type*} [Semiring S] [Fintype κ]
-    (u : ι → Γ) (v : κ → Γ) (w : μ → Γ) {c d : Γ}
+    {u : ι × κ → Γ} {v : κ × μ → Γ} {w : ι × μ → Γ} {c d e : Γ}
     {X : Matrix ι κ S⸨X⸩} {Y : Matrix κ μ S⸨X⸩}
-    (hx : X ∈ weightedMatrixLattice S S (fun p ↦ u p.1 - v p.2) c)
-    (hy : Y ∈ weightedMatrixLattice S S (fun p ↦ v p.1 - w p.2) d) :
-    X * Y ∈ weightedMatrixLattice S S (fun p ↦ u p.1 - w p.2) (c + d) := by
+    (hx : X ∈ weightedMatrixLattice S S u c) (hy : Y ∈ weightedMatrixLattice S S v d)
+    (h : ∀ i j t, e - w (i, j) ≤ (c - u (i, t)) + (d - v (t, j))) :
+    X * Y ∈ weightedMatrixLattice S S w e := by
   rw [mem_weightedMatrixLattice_iff] at hx hy ⊢
-  exact mul_mem_weightedLattice u v w hx hy
+  simp only [mem_weightedLattice_iff_forall_mem_lattice] at hx hy ⊢
+  rintro ⟨i, j⟩
+  simp only [Function.uncurry, Matrix.mul_apply]
+  apply Submodule.sum_mem
+  intro t _
+  apply lattice_antitone _ (mul_mem_lattice (hx (i, t)) (hy (t, j)))
+  exact (Int.ceil_le_ceil (h i j t)).trans (Int.ceil_add_le ..)
 
 end
 
 end Matrix
+
+/-- A rectangular product adds the weight cutoffs. The intermediate offset
+cancels even when the row and column offsets are arbitrary. -/
+theorem mul_mem_weightedLattice {S ι κ μ : Type*} [Semiring S] [Fintype κ]
+    {Γ : Type*} [Ring Γ] [LinearOrder Γ] [IsOrderedAddMonoid Γ] [FloorRing Γ]
+    (u : ι → Γ) (v : κ → Γ) (w : μ → Γ) {c d : Γ}
+    {X : Matrix ι κ S⸨X⸩} {Y : Matrix κ μ S⸨X⸩}
+    (hx : Function.uncurry X ∈ weightedLattice S S (fun p ↦ u p.1 - v p.2) c)
+    (hy : Function.uncurry Y ∈ weightedLattice S S (fun p ↦ v p.1 - w p.2) d) :
+    Function.uncurry (X * Y) ∈ weightedLattice S S (fun p ↦ u p.1 - w p.2) (c + d) := by
+  rw [← mem_weightedMatrixLattice_iff] at hx hy ⊢
+  exact mul_mem_weightedMatrixLattice hx hy fun _ _ _ ↦ le_of_eq (by abel)
 
 end TauCeti.LaurentSeries
