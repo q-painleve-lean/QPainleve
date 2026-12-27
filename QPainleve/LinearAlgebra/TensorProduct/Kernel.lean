@@ -7,8 +7,7 @@ module
 
 public import TauCeti.LinearAlgebra.TensorProduct.ScalarExtension
 
-import QPainleve.LinearAlgebra.Quotient.Subquotient
-import Mathlib.LinearAlgebra.TensorProduct.RightExactness
+import TauCeti.LinearAlgebra.Exact
 
 /-!
 # Base change of a kernel with relatively flat quotient
@@ -68,20 +67,3 @@ theorem kerBaseChangeEquivOfRestrictFlat_symm_apply_eq
   rw [LinearEquiv.symm_apply_eq, Subtype.ext_iff, kerBaseChangeEquivOfRestrictFlat_apply]
 
 end Function.Exact
-
-namespace Submodule
-
-variable {R A M : Type*} [CommRing R] [CommRing A] [Algebra R A]
-    [AddCommGroup M] [Module A M] [Module R M] [IsScalarTower R A M]
-    (S : Type*) [Ring S] [Algebra R S]
-
-/-- An inclusion with relatively flat quotient stays injective after an arbitrary
-change of ground ring, even if the new algebra is nonflat. -/
-theorem baseChange_inclusion_injective_of_flat {N L : Submodule A M} (h : N ≤ L)
-    [Module.Flat R (L ⧸ N.comap L.subtype)] :
-    Function.Injective ((inclusion h).baseChange (A ⊗[R] S)) := by
-  have he : Function.Exact (inclusion h) (N.comap L.subtype).mkQ := by
-    rw [LinearMap.exact_iff, ker_mkQ, range_inclusion]
-  exact he.baseChange_injective_of_surjective_of_flat (inclusion_injective h) (mkQ_surjective _) S
-
-end Submodule
