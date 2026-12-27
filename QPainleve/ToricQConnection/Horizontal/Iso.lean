@@ -47,7 +47,7 @@ theorem exists_isomorphism_of_horizontal
       (G' * LocalFrames.ofRational (IsFunctionField.ratFunc K) U * G⁻¹).singularSupport = ∅ := by
   have hi := Function.Semiconj.bijective_of_semilinear (F := F.toLinearMap)
     (H := H.toLinearMap) (f := A.mulVecLin) h hs rfl
-    (fun hz ↦ hA (Matrix.mulVecLin_injective (hz.trans Matrix.mulVecLin_zero.symm)))
+    (Matrix.toLin'.map_ne_zero_iff.mpr hA)
   obtain ⟨U, rfl⟩ := Matrix.mulVec_injective_iff_isUnit.mp hi.injective
   exact ⟨U, rfl, LocalFrames.singularSupport_eq_empty_of_regular
     (IsFunctionField.ratFunc K) G G' U hd hreg⟩
@@ -62,12 +62,10 @@ theorem horizontal_iff_existsUnique_scalar [IsAlgClosed K] (hq : ¬IsOfFinOrder 
   have hB := Function.Semiconj.iff_existsUnique_smul_of_semilinear (F := F)
     (H := H.toLinearMap) (f := A.mulVecLin) (g := B.mulVecLin) RatFunc.C
     (RatFunc.rescale_eq_self_iff_mem_range_C hq) hs rfl h
-    (fun hz ↦ hA (Matrix.mulVecLin_injective (hz.trans Matrix.mulVecLin_zero.symm)))
+    (Matrix.toLin'.map_ne_zero_iff.mpr hA)
   have he (c : K) : B.mulVecLin = RatFunc.C c • A.mulVecLin ↔ B = RatFunc.C c • A := by
-    have hsm : (RatFunc.C c • A).mulVecLin = RatFunc.C c • A.mulVecLin := by
-      refine LinearMap.ext fun x ↦ ?_
-      rw [Matrix.mulVecLin_apply, LinearMap.smul_apply, Matrix.mulVecLin_apply, Matrix.smul_mulVec]
-    rw [← hsm, Matrix.mulVecLin_inj]
+    rw [← Matrix.toLin'_apply', ← Matrix.toLin'_apply', ← map_smul,
+      Matrix.toLin'.injective.eq_iff]
   simp only [he] at hB
   exact hB
 

@@ -32,11 +32,10 @@ theorem singularSupport_eq_empty_of_degree_nonpos (hF : IsFunctionField k F)
     rw [coeff_detDivisor, P.sum_cartanExponents_eq_ord_det]
   have he : 0 ≤ G.detDivisor := by
     refine (WeilDivisor.nonneg_iff _).mpr fun P ↦ ?_
-    rw [hc, ← P.mem_integers_iff_ord_nonneg]
-    let M := Matrix.of fun i j ↦ (⟨_, hG P i j⟩ : P.integers)
-    have hM : (M.det : F) = (G P).val.det := RingHom.map_det P.integers.subtype M
-    rw [← hM]
-    exact M.det.property
+    rw [coeff_detDivisor]
+    have hn := (Matrix.GeneralLinearGroup.cartanExponents_nonneg_iff
+      (R := P.integers) (G P)).mpr (fun i j ↦ ⟨⟨_, hG P i j⟩, rfl⟩)
+    exact Finset.sum_nonneg fun i _ ↦ hn i
   have hz := (Divisor.degree_eq_zero_iff hF he).mp (hd.antisymm (Divisor.degree_nonneg he))
   refine Finset.eq_empty_iff_forall_notMem.mpr fun P ↦ ?_
   rw [mem_singularSupport, not_not]
