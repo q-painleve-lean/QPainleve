@@ -22,9 +22,8 @@ formula therefore applies with trivial residual Cartier factor.
 
 The universal property gives uniqueness of comparison maps over the ambient
 scheme. This applies to reordering the disjoint centers, changing the ambient
-scheme by an isomorphism, and restricting to charts. A map over a compatible
-boundary morphism respects the strict boundary embeddings whenever that
-morphism pulls each target center back to a Cartier divisor.
+scheme by an isomorphism, and restricting to charts. The strict boundary comparison follows from
+`eq_comp_boundaryι_of_comp_toBase_eq`, which also covers repeated target centers.
 -/
 
 public section
@@ -101,14 +100,10 @@ theorem existsUnique_comp_toBase_alongBoundary {Z : Scheme.{u}} (p : Z ⟶ X)
     rw [comap_prod, isEffectiveCartier_prod_iff]
     exact fun a _ ↦ hc a
   obtain ⟨e, he⟩ := exists_iso_alongBoundary_blowup_prod i J hd
-  refine ⟨I.blowupLift p hp ≫ e.inv, ?_, ?_⟩
-  · rw [← he]
-    simp only [Category.assoc, Iso.inv_hom_id_assoc]
-    exact I.blowupLift_blowupToBase p hp
-  · intro q hq
-    apply (cancel_mono e.hom).mp
-    rw [Category.assoc, e.inv_hom_id, Category.comp_id]
-    exact I.eq_blowupLift hp (by rw [Category.assoc, he, hq])
+  refine (e.homToEquiv.existsUnique_congr ?_).mpr
+    (I.existsUnique_comp_blowupToBase_eq_of_isEffectiveCartier hp)
+  intro q
+  rw [Iso.homToEquiv_apply, Category.assoc, he]
 
 variable {X' D' : Scheme.{u}}
     (i' : D' ⟶ X') [IsClosedImmersion i'] {m : ℕ}
@@ -167,22 +162,5 @@ theorem isPullback_alongBoundary_of_prod_eq
   simp only [Category.id_comp, Category.comp_id] at h
   have heq := (existsUnique_map_alongBoundary_of_prod_eq i J hd i' K hk e he).unique hg h.w.symm
   exact heq.symm ▸ h
-
-omit hd in
-/-- If the original square commutes and the projected target center ideals
-remain Cartier on the source boundary, the lifted boundary square commutes. -/
-theorem boundaryι_comp_of_toBase_eq
-    (e : X ⟶ X') (u : D ⟶ D') (hu : i ≫ e = u ≫ i')
-    (hc : ∀ b, ((K b).val.comap u).IsEffectiveCartier)
-    (g : A.1 ⟶ (alongBoundary i' K).1)
-    (hg : g ≫ (alongBoundary i' K).2.toTower.toBase = A.2.toTower.toBase ≫ e) :
-    A.2.boundaryι ≫ g = u ≫ (alongBoundary i' K).2.boundaryι := by
-  have hcart : ∀ b, (((K b).val.map i').comap (u ≫ i')).IsEffectiveCartier := by
-    intro b
-    rw [comap_comp, comap_map_of_isClosedImmersion_comp]
-    exact hc b
-  apply (existsUnique_comp_toBase_alongBoundary i' K hk _ hcart).unique
-  · rw [Category.assoc, hg, ← Category.assoc, WithBoundary.boundaryι_toBase, hu]
-  · rw [Category.assoc, WithBoundary.boundaryι_toBase]
 
 end TauCeti.AlgebraicGeometry.BlowupTower
