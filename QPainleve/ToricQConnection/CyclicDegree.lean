@@ -8,6 +8,7 @@ module
 public import QPainleve.Algebra.BigOperators.Finset.Range
 import TauCeti.Algebra.Order.BigOperators.Sum.Min
 import Mathlib.Tactic.Linarith
+import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 
 /-!
@@ -73,6 +74,48 @@ theorem sub_slopeSpread_eq_iff (r : ℕ) (s : ℕ → R) :
     have hji := mem_range.mp hj
     rw [abs_of_nonneg (sub_nonneg.mpr (hs (hji.trans (mem_range.mp hi)) (mem_range.mp hi) hji)),
       neg_sub]
+
+/-- Twice the slope spread is the double sum over all ordered pairs.
+The diagonal contributes zero. -/
+theorem twice_slopeSpread (r : ℕ) (p : ℕ → R) :
+    2 * slopeSpread r p = ∑ i ∈ range r, ∑ j ∈ range r, |p j - p i| := by
+  induction r with
+  | zero => simp
+  | succ r ih =>
+    rw [slopeSpread_def] at ih ⊢
+    rw [sum_range_succ, mul_add, ih, sum_range_succ]
+    simp only [sum_range_succ, sum_add_distrib, sub_self, abs_zero, add_zero]
+    rw [show (∑ i ∈ range r, |p r - p i|) = ∑ i ∈ range r, |p i - p r| from
+      sum_congr rfl fun _ _ ↦ abs_sub_comm ..]
+    rw [two_mul, add_assoc]
+
+/-- The order-independent slope bound applies to each assignment of slopes
+to columns, including repeated or negative slopes. -/
+theorem sub_slopeSpread_le_perm (r : ℕ) (p : ℕ → R) (σ : Equiv.Perm (Fin r)) :
+    (r - 1 : R) * ∑ i ∈ range r, p i - slopeSpread r p ≤
+      2 * ∑ i : Fin r, (i.val : R) * p (σ i) := by
+  let s (i : ℕ) := if h : i < r then p (σ ⟨i, h⟩) else 0
+  have hs (i : Fin r) : s i = p (σ i) := dite_eq_left i.isLt
+  have hsum : ∑ i ∈ range r, s i = ∑ i ∈ range r, p i := by
+    rw [← Fin.sum_univ_eq_sum_range, ← Fin.sum_univ_eq_sum_range]
+    simp only [hs]
+    exact Equiv.sum_comp σ (fun i ↦ p i.val)
+  have he (f : ℕ → R) : 2 * slopeSpread r f =
+      ∑ i : Fin r, ∑ j : Fin r, |f j - f i| := by
+    rw [twice_slopeSpread, ← Fin.sum_univ_eq_sum_range]
+    exact sum_congr rfl fun i _ ↦ (Fin.sum_univ_eq_sum_range (fun j ↦ |f j - f i|) r).symm
+  have ht : slopeSpread r s = slopeSpread r p := by
+    have hh : 2 * slopeSpread r s = 2 * slopeSpread r p := by
+      rw [he, he]
+      simp only [hs]
+      exact Fintype.sum_equiv σ _ _ fun i ↦ Equiv.sum_comp σ (fun j ↦ |p j.val - p (σ i)|)
+    rw [two_mul, two_mul] at hh
+    exact le_antisymm (le_of_not_gt fun h ↦ (add_lt_add h h).ne hh.symm)
+      (le_of_not_gt fun h ↦ (add_lt_add h h).ne hh)
+  have h := sub_slopeSpread_le r s
+  rw [hsum, ht] at h
+  conv_rhs at h => rw [← Fin.sum_univ_eq_sum_range]
+  simpa only [hs] using h
 
 end Slopes
 /-- Local determinant estimate for a finite defect. The summation uses the
