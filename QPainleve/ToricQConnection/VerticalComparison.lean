@@ -6,6 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Module.Filtration.Approximation
+public import QPainleve.Algebra.Module.Filtration.Shift
+import QPainleve.Algebra.Ring.Units
 
 /-!
 # Comparing a vertical lattice with its translate
@@ -19,39 +21,9 @@ public section
 
 namespace QPainleve.ToricQConnection
 
-section
-
-variable {R M ι : Type*} [Semiring R] [AddCommMonoid M] [Module R M]
-  {P : ι → ℤ → Submodule R M} {F : M ≃ₗ[R] M} {a : ι → ℤ}
-  (hf : ∀ i k, (P i k).map F.toLinearMap = P i (k + a i))
-
-include hf
-
-/-- An empty collection of vertical conditions is allowed. -/
-theorem map_iInf_shift (l : ι → ℤ) :
-    (⨅ i, P i (l i)).map F.toLinearMap = ⨅ i, P i ((l + a) i) := by
-  simp_rw [Pi.add_apply, ← hf]
-  exact (Submodule.orderIsoMapComap F).map_iInf _
-
-/-- The smaller lattice imposes the stronger bound at every label. -/
-theorem inf_map_iInf_shift (ha : ∀ i, Antitone (P i)) (l : ι → ℤ) :
-    (⨅ i, P i (l i)) ⊓ (⨅ i, P i (l i)).map F.toLinearMap =
-      ⨅ i, P i (l i + max 0 (a i)) := by
-  rw [map_iInf_shift hf, iInf_inf_iInf_eq_iInf_max_of_antitone ha l (l + a)]
-  simp [add_max]
-
-end
-
 variable {R M ι : Type*} [CommRing R] [AddCommGroup M] [Module R M]
   {P : ι → ℤ → Submodule R M} {F : M ≃ₗ[R] M} {a : ι → ℤ}
   (hf : ∀ i k, (P i k).map F.toLinearMap = P i (k + a i))
-
-/-- Translating two separated orbits by independent powers preserves separation. -/
-theorem isUnit_sub_of_orbit_separation {q : Rˣ} {x y : R}
-    (hs : ∀ k : ℤ, IsUnit (x - (↑(q ^ k) : R) * y)) (m n : ℤ) :
-    IsUnit ((↑(q ^ m) : R) * x - (↑(q ^ n) : R) * y) := by
-  have hh := (q ^ m).isUnit.mul (hs (n - m))
-  rwa [mul_sub, ← mul_assoc, ← Units.val_mul, ← zpow_add, add_sub_cancel] at hh
 
 include hf
 
@@ -64,11 +36,11 @@ theorem sup_map_iInf_shift [Finite ι] (ha : ∀ i, Antitone (P i))
     (l : ι → ℤ) :
     (⨅ i, P i (l i)) ⊔ (⨅ i, P i (l i)).map F.toLinearMap =
       ⨅ i, P i (l i + min 0 (a i)) := by
-  rw [map_iInf_shift hf, Module.End.sup_iInf_eq_iInf_min ha hc l (l + a)]
+  rw [Submodule.map_iInf_shift hf, Module.End.sup_iInf_eq_iInf_min ha hc l (l + a)]
   · simp [add_min]
   · intro i j m hm n hn
     simp only [Set.mem_Ico, Pi.add_apply] at hm hn
-    exact isUnit_sub_of_orbit_separation (hs i j (by omega) (by omega)) _ _
+    exact Units.isUnit_sub_of_orbit_separation (hs i j (by omega) (by omega)) _ _
 
 /-- For a signed elementary modification only the shifted centers must be separated.
 At bound zero there is one
@@ -84,7 +56,7 @@ theorem sup_map_iInf_signed [Finite ι] (ha : ∀ i, Antitone (P i))
       IsUnit ((↑(q ^ l i) : R) * ξ i - (↑(q ^ (-l j)) : R) * ξ j)) :
     (⨅ i, P i (l i)) ⊔ (⨅ i, P i (l i)).map F.toLinearMap =
       ⨅ i, P i (l i + min 0 (a i)) := by
-  rw [map_iInf_shift hf, Module.End.sup_iInf_eq_iInf_min ha hc l (l + a)]
+  rw [Submodule.map_iInf_shift hf, Module.End.sup_iInf_eq_iInf_min ha hc l (l + a)]
   · simp [add_min]
   · intro i j m hm n hn
     simp only [Set.mem_Ico, Pi.add_apply] at hm hn

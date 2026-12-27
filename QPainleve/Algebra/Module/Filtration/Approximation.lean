@@ -8,9 +8,7 @@ module
 public import TauCeti.LinearAlgebra.End.Preserving
 public import Mathlib.Data.Int.Interval
 import Mathlib.Order.SuccPred.Int
-import Mathlib.Algebra.Order.BigOperators.Group.LocallyFinite
 import Mathlib.Algebra.Polynomial.RingDivision
-import Mathlib.RingTheory.Coprime.Lemmas
 
 /-!
 # Approximation for filtrations with disjoint spectra
@@ -113,24 +111,26 @@ theorem sup_iInf_eq_iInf_min [Finite ι] (l r : ι → ℤ)
 without affecting any other label modulo its specified step. -/
 theorem exists_single_approximation [Finite ι]
     (hex : ∀ i, ⨆ n, P i n = ⊤)
-    (hs : ∀ i j, i ≠ j → ∀ m n, IsUnit (e i m - e j n))
-    (r : ι → ℤ) (i : ι) (x : M) :
+    (i : ι) (hs : ∀ j, j ≠ i → ∀ m n, IsUnit (e j m - e i n))
+    (r : ι → ℤ) (x : M) :
     ∃ y, x - y ∈ P i (r i) ∧ ∀ j, j ≠ i → y ∈ P j (r j) := by
   classical
   have hm (j : ι) : ∃ n, x ∈ P j n := by
     rw [← Submodule.mem_iSup_of_directed _ (ha j).directed_le, hex]
     exact Submodule.mem_top
   choose b hb using hm
-  let l (j : ι) := if j = i then b j else r j
-  let u (j : ι) := if j = i then r j else b j
+  let low (j : ι) := min (b j) (r j)
+  let l (j : ι) := if j = i then low j else r j
+  let u (j : ι) := if j = i then r j else low j
   have hx : x ∈ (⨅ j, P j (l j)) ⊔ ⨅ j, P j (u j) := by
     rw [sup_iInf_eq_iInf_min ha hc l u (by
       intro j k m hm n hn
-      apply hs j k _ m n
-      rintro rfl
-      exact (not_lt_of_ge (hm.1.trans hm.2.le)) (hn.1.trans_lt hn.2))]
+      simp only [Set.mem_Ico, l, u, low] at hm hn
+      have hk : k = i := by by_contra h; simp [h] at hn; omega
+      subst k
+      exact hs j (by intro h; simp [h] at hm; omega) m n)]
     refine (Submodule.mem_iInf _).mpr fun j ↦ ha j ?_ (hb j)
-    by_cases hj : j = i <;> simp [l, u, hj]
+    by_cases hj : j = i <;> simp [l, u, low, hj]
   obtain ⟨y, hy, z, hz, rfl⟩ := Submodule.mem_sup.mp hx
   refine ⟨y, ?_, fun j hj ↦ ?_⟩
   · simpa [u] using (Submodule.mem_iInf _).mp hz i
@@ -144,7 +144,7 @@ theorem exists_simultaneous_approximation [Finite ι]
     ∃ y, ∀ i, x i - y ∈ P i (r i) := by
   classical
   let _ := Fintype.ofFinite ι
-  choose z hz ho using fun i ↦ exists_single_approximation ha hc hex hs r i (x i)
+  choose z hz ho using fun i ↦ exists_single_approximation ha hc hex i (fun j ↦ hs j i) r (x i)
   refine ⟨∑ i, z i, fun i ↦ ?_⟩
   rw [← Finset.add_sum_erase _ z (Finset.mem_univ i), ← sub_sub]
   exact (P i (r i)).sub_mem (hz i) ((P i (r i)).sum_mem fun j hj ↦
@@ -158,7 +158,7 @@ theorem iInf_le_iInf_iff_of_separated_spectra [Finite ι]
     (l r : ι → ℤ) :
     (⨅ i, P i (l i)) ≤ (⨅ i, P i (r i)) ↔ ∀ i, P i (l i) ≤ P i (r i) := by
   refine ⟨fun h i x hx ↦ ?_, iInf_mono⟩
-  obtain ⟨y, hy, ho⟩ := exists_single_approximation ha hc hex hs (l ⊔ r) i x
+  obtain ⟨y, hy, ho⟩ := exists_single_approximation ha hc hex i (fun j ↦ hs j i) (l ⊔ r) x
   have hm : y ∈ ⨅ j, P j (l j) := by
     refine (Submodule.mem_iInf _).mpr fun j ↦ ?_
     by_cases hj : j = i
@@ -169,13 +169,3 @@ theorem iInf_le_iInf_iff_of_separated_spectra [Finite ι]
     ((Submodule.mem_iInf _).mp (h hm) i)
 
 end Module.End
-
-/-- Componentwise maxima give intersections for arbitrary decreasing families. -/
-theorem iInf_inf_iInf_eq_iInf_max_of_antitone {ι α β : Type*} [LinearOrder α]
-    [CompleteLattice β] {P : ι → α → β} (ha : ∀ i, Antitone (P i)) (l r : ι → α) :
-    (⨅ i, P i (l i)) ⊓ (⨅ i, P i (r i)) = ⨅ i, P i (max (l i) (r i)) := by
-  rw [← iInf_inf_eq]
-  refine iInf_congr fun i ↦ ?_
-  rcases le_total (l i) (r i) with h | h
-  · rw [max_eq_right h, inf_eq_right.mpr (ha i h)]
-  · rw [max_eq_left h, inf_eq_left.mpr (ha i h)]

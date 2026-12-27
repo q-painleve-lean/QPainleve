@@ -25,3 +25,10 @@ theorem Units.isUnit_zpow_sub_zpow_of_lt [Ring R] {q : Rˣ}
   rw [sub_mul, one_mul, ← Units.val_pow_eq_pow_val, ← Units.val_mul, ← zpow_natCast,
     Int.toNat_of_nonneg (by omega : 0 ≤ j - i), ← zpow_add, show j - i + i = j by omega] at h
   exact h
+
+/-- Translating two separated orbits by independent powers preserves separation. -/
+theorem Units.isUnit_sub_of_orbit_separation [Ring R] {q : Rˣ} {x y : R}
+    (hs : ∀ k : ℤ, IsUnit (x - (↑(q ^ k) : R) * y)) (m n : ℤ) :
+    IsUnit ((↑(q ^ m) : R) * x - (↑(q ^ n) : R) * y) := by
+  have hh := (q ^ m).isUnit.mul (hs (n - m))
+  rwa [mul_sub, ← mul_assoc, ← Units.val_mul, ← zpow_add, show m + (n - m) = n by omega] at hh
