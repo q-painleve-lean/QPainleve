@@ -24,10 +24,9 @@ variable {m n l : Type*} {a b : ℤ}
 
 private theorem zeroWeight_iff {R : Type*} [Semiring R]
     {ι κ : Type*} (Z : Matrix ι κ R⸨X⸩) (c : ℤ) :
-    Function.uncurry Z ∈ weightedLattice R R (fun _ ↦ (0 : ℤ) - 0) c ↔
+    Z ∈ weightedMatrixLattice R R (fun _ ↦ 0) c ↔
       Z ∈ (lattice R R c).matrix := by
-  simp only [mem_weightedLattice_iff_forall_mem_lattice, sub_zero,
-    Prod.forall]
+  simp only [mem_weightedMatrixLattice_iff_forall_mem_lattice, sub_zero]
   rfl
 
 /-- Multiplication adds the entrywise lower bounds on Laurent degrees. -/
@@ -35,8 +34,8 @@ theorem mul_mem_matrix_lattice {R : Type*} [Semiring R]
     [Fintype n] {X : Matrix m n R⸨X⸩} {Y : Matrix n l R⸨X⸩}
     (hx : X ∈ (lattice R R a).matrix) (hy : Y ∈ (lattice R R b).matrix) :
     X * Y ∈ (lattice R R (a + b)).matrix := by
-  exact (zeroWeight_iff _ _).mp (mul_mem_weightedLattice (X := X) (Y := Y) (fun _ ↦ (0 : ℤ))
-    (fun _ ↦ 0) (fun _ ↦ 0) ((zeroWeight_iff X a).mpr hx) ((zeroWeight_iff Y b).mpr hy))
+  rw [← zeroWeight_iff] at hx hy ⊢
+  exact mul_mem_weightedMatrixLattice hx hy fun _ _ _ ↦ by simp
 
 /-- Dilation preserves each entrywise order condition. -/
 @[simp] theorem map_rescale_mem_matrix_lattice_iff {R : Type*} [CommSemiring R]
