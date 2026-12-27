@@ -20,7 +20,7 @@ attribute [local instance low] Algebra.TensorProduct.rightAlgebra
 namespace QPainleve.ToricQConnection
 
 variable {K L A M N : Type*} [Field K] [Field L] [CommRing A] [Algebra K L] [Algebra K A]
-    [AddCommGroup M] [AddCommGroup N] [Module A M] [Module A N]
+    [AddCommMonoid M] [AddCommGroup N] [Module A M] [Module A N]
 
 local notation "T" => L ⊗[K] A
 local notation "V" => (L ⊗[K] A) ⊗[A] M

@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.LinearAlgebra.Exact
-import TauCeti.LinearAlgebra.Quotient.Basic
 
 /-! # Presentations after projecting the codomain -/
 
@@ -16,7 +15,7 @@ open Function Submodule
 
 namespace LinearMap
 
-variable {A M N P : Type*} [Ring A] [AddCommGroup M] [Module A M]
+variable {A M N P : Type*} [Ring A] [AddCommMonoid M] [Module A M]
     [AddCommGroup N] [Module A N] [AddCommGroup P] [Module A P]
 
 /-- A surjective change of target induces a surjection on cokernels. -/
@@ -27,7 +26,7 @@ theorem cokerToCokerComp_surjective (f : M →ₗ[A] N) (g : N →ₗ[A] P) (hg 
   obtain ⟨z, rfl⟩ := hg y
   exact ⟨Submodule.Quotient.mk z, cokerToCokerComp_mk f g z⟩
 
-variable {W : Type*} [AddCommGroup W] [Module A W]
+variable {W : Type*} [AddCommMonoid W] [Module A W]
 
 /-- When a presentation is followed by a surjection, its cokernel is
 the quotient of the old cokernel by the image of the projection kernel.
@@ -56,7 +55,7 @@ theorem projectedCokernelEquiv_symm_mk (D : M →ₗ[A] N) (π : N →ₗ[A] P) 
 
 section Pencil
 
-variable {B V W : Type*} [CommRing B] [AddCommGroup V] [AddCommGroup W]
+variable {B V W : Type*} [CommSemiring B] [AddCommGroup V] [AddCommGroup W]
   [Module B V] [Module B W]
 
 /-- Pulling a projected pencil back through an invertible change in its

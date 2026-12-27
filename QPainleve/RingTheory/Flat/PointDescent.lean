@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.RingTheory.Flat.FaithfullyFlat.Descent
-public import Mathlib.RingTheory.TensorProduct.Quotient
 import TauCeti.Algebra.Algebra.Hom
 
 /-! # Descent of a point defined by an extended ideal -/

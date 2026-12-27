@@ -7,7 +7,6 @@ module
 
 public import QPainleve.RingTheory.Flat.PointDescent
 public import TauCeti.RingTheory.Flat.Annihilator
-public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
 
 /-! # Recovering coordinates from a finite cokernel -/
 
@@ -20,7 +19,7 @@ namespace AlgHom
 
 variable {R S A M N : Type*} [CommRing R] [CommRing S] [CommRing A]
     [Algebra R S] [Algebra R A] [Module.FaithfullyFlat R S]
-    [AddCommGroup M] [AddCommGroup N] [Module A M] [Module A N]
+    [AddCommMonoid M] [AddCommGroup N] [Module A M] [Module A N]
 
 /-- If a point is cut out by the annihilator of a base changed finite
 cokernel, then its coordinates descend simultaneously. Only the cokernel
@@ -32,6 +31,7 @@ theorem existsUnique_of_cokernel_annihilator (p : A →ₐ[R] S)
     ∃! q : A →ₐ[R] R, (Algebra.ofId R S).comp q = p := by
   have : Module.Flat A (S ⊗[R] A) :=
     Module.Flat.of_linearEquiv (Algebra.TensorProduct.commRight R A S).symm.toLinearEquiv
+  let := Module.addCommMonoidToAddCommGroup A (M := M)
   rw [cokernel_annihilator_flat_baseChange] at h
   exact p.existsUnique_of_ker_liftEquiv (Module.annihilator A (N ⧸ range f)) h
 

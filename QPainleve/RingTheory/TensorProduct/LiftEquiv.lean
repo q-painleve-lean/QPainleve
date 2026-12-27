@@ -15,8 +15,8 @@ open TensorProduct
 
 namespace AlgHom
 
-variable {B F C Q : Type*} [CommRing B] [CommRing F] [CommRing C] [Algebra B C] [Algebra B F]
-    [AddCommMonoid Q] [Module (F ⊗[B] C) Q]
+variable {B F C Q : Type*} [CommSemiring B] [CommRing F] [CommSemiring C]
+    [Algebra B C] [Algebra B F] [AddCommMonoid Q] [Module (F ⊗[B] C) Q]
 
 /-- It suffices to check scalar action on algebra generators. The module, faithful over `F`,
 need not be finite or cyclic. -/
@@ -40,8 +40,8 @@ theorem ker_liftEquiv_eq_annihilator_of_smul_of_faithful (p : C →ₐ[B] F)
   rw [sub_sub_cancel] at hm
   exact Module.mem_annihilator.mp hm
 
-variable {B F C Q : Type*} [CommRing B] [Field F] [CommRing C] [Algebra B C] [Algebra B F]
-    [AddCommMonoid Q] [Module (F ⊗[B] C) Q] [Nontrivial Q]
+variable {B F C Q : Type*} [CommSemiring B] [Field F] [CommSemiring C]
+    [Algebra B C] [Algebra B F] [AddCommMonoid Q] [Module (F ⊗[B] C) Q] [Nontrivial Q]
 
 /-- It suffices to check scalar action on algebra generators. The nonzero
 need not be finite or cyclic. -/
