@@ -5,10 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.RingTheory.TensorProduct.CentralBaseChange.Basic
+public import QPainleve.RingTheory.TensorProduct.CentralBaseChange.Basic
 public import QPainleve.LinearAlgebra.Dual.Transfer.Basic
-public import TauCeti.LinearAlgebra.PerfectPairing.BaseChange
-import QPainleve.LinearAlgebra.PerfectPairing.BaseChange
+public import QPainleve.LinearAlgebra.PerfectPairing.BaseChange
 
 /-!
 # Scalar extension of duals over a finite algebra with perfect trace
@@ -28,42 +27,6 @@ variable {R S A M : Type*} [CommSemiring R] [CommSemiring S] [CommSemiring A] [A
 attribute [local instance low] TauCeti.CentralBaseChange.module
 
 open TauCeti.Module.Dual TauCeti.CentralBaseChange
-
--- On the regular module the central action and ring multiplication agree propositionally.
-private def centralHomEquivDual :
-    (letI := TauCeti.CentralBaseChange.module R S A A
-     S ⊗[R] M →ₗ[S ⊗[R] A] S ⊗[R] A) ≃ₗ[S] Dual (S ⊗[R] A) (S ⊗[R] M) := by
-  have hm (r x : S ⊗[R] A) : TauCeti.CentralBaseChange.lsmul R S A A r x = r * x := by
-    induction r using TensorProduct.inductionOn with
-    | add r s hr hs => rw [map_add, LinearMap.add_apply, hr, hs, add_mul]
-    | tmul s a =>
-      induction x using TensorProduct.inductionOn with
-      | add x y hx hy => rw [map_add, hx, hy, mul_add]
-      | tmul u b =>
-        rw [lsmul_tmul, LinearMap.smul_apply, LinearMap.baseChange_tmul,
-          Algebra.TensorProduct.tmul_mul_tmul, TensorProduct.smul_tmul']
-        rfl
-  exact {
-    toFun := fun f ↦ by
-      have hf : ∀ r x, f (r • x) = r * f x := by
-        let := TauCeti.CentralBaseChange.module R S A A
-        exact fun r x ↦ (f.map_smul r x).trans (hm _ _)
-      exact { toFun := f, map_add' := f.map_add', map_smul' := hf }
-    invFun := fun f ↦ by
-      have hf (r : S ⊗[R] A) (x : S ⊗[R] M) :
-          f (r • x) = TauCeti.CentralBaseChange.lsmul R S A A r (f x) :=
-        (f.map_smul r x).trans (hm _ _).symm
-      let := TauCeti.CentralBaseChange.module R S A A
-      exact { toFun := f, map_add' := f.map_add', map_smul' := hf }
-    left_inv := fun _ ↦ rfl
-    right_inv := fun _ ↦ rfl
-    map_add' := fun _ _ ↦ rfl
-    map_smul' := fun _ _ ↦ rfl }
-
-private theorem centralHomEquivDual_apply
-    (f : letI := TauCeti.CentralBaseChange.module R S A A
-         S ⊗[R] M →ₗ[S ⊗[R] A] S ⊗[R] A) (x : S ⊗[R] M) :
-    centralHomEquivDual f x = f x := (rfl)
 
 variable [Module.Finite R A] [Projective R A] [Module.Finite R M] [Projective R M]
   (h : ∃ t : A →ₗ[R] R, ((mul R A).compr₂ t).IsPerfPair)

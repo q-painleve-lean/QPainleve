@@ -7,8 +7,7 @@ module
 
 public import QPainleve.Algebra.Algebra.Frobenius.Product
 public import QPainleve.Algebra.Algebra.Frobenius.Socle
-public import Mathlib.RingTheory.Spectrum.Prime.Topology
-import Mathlib.RingTheory.QuasiFinite.Basic
+public import Mathlib.RingTheory.QuasiFinite.Basic
 
 /-!
 # Frobenius functionals and local socles of Artin algebras

@@ -90,3 +90,25 @@ theorem bijective_of_bijective_lTensor_residueField {R M N : Type*} [CommRing R]
   exact (sub_eq_zero.mp hy0).symm
 
 end LinearMap
+
+open IsLocalRing TensorProduct
+
+/-- A projective module over a local ring is finite if its closed fiber is finite. -/
+theorem Module.Finite.of_finite_residueField_tensorProduct {R N : Type*} [CommRing R]
+    [IsLocalRing R] [AddCommGroup N] [Module R N] [Module.Projective R N]
+    [Module.Finite (ResidueField R) (ResidueField R ⊗[R] N)] : Module.Finite R N := by
+  let k := ResidueField R
+  let b := Module.finBasis k (k ⊗[R] N)
+  let c := Pi.basisFun R (Fin (Module.finrank k (k ⊗[R] N)))
+  choose v hv using fun i ↦ TensorProduct.mk_surjective R N k residue_surjective (b i)
+  let f := c.constr R v
+  have he : f.baseChange k = ((c.baseChange k).equiv b (Equiv.refl _)).toLinearMap := by
+    apply (c.baseChange k).ext
+    intro i
+    rw [LinearEquiv.coe_toLinearMap, Module.Basis.equiv_apply, Module.Basis.baseChange_apply,
+      LinearMap.baseChange_tmul, Module.Basis.constr_basis]
+    exact hv i
+  apply Module.Finite.of_surjective f
+  apply (f.bijective_of_bijective_lTensor_residueField ?_).surjective
+  rw [← LinearMap.baseChange_eq_lTensor, he]
+  exact LinearEquiv.bijective _
