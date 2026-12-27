@@ -20,7 +20,7 @@ namespace QPainleve
 
 /-- A graded family with invertible translations whose composition is twisted
 by fixed scalar units. -/
-structure GradedTranslations {G I : Type*} [AddGroup G] [AddGroup I]
+@[ext] structure GradedTranslations {G I : Type*} [AddGroup G] [AddGroup I]
     {R : Type*} [Semiring R] (d : G →+ I) (c : G → G → Rˣ)
     (V : I → Type*) [∀ i, AddCommMonoid (V i)] [∀ i, Module R (V i)] where
   /-- Translation along a character of the specified degree. -/

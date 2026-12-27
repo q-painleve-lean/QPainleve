@@ -7,7 +7,7 @@ module
 
 public import QPainleve.Algebra.QuantumTorus.IntegralTwist
 public import QPainleve.Algebra.MonoidAlgebra.Twisted.Transport
-public import QPainleve.LinearAlgebra.Pi
+import QPainleve.LinearAlgebra.Pi
 
 /-!
 # Reconstructing the completed torus action from one grade
@@ -36,46 +36,26 @@ abbrev GradedAction (q : Rˣ) (v : ℤ × ℤ) (V : ℤ → Type*) [∀ i, AddCo
 
 variable (A : GradedAction q v V) (B : GradedAction q v W)
 
-/-- The algebra acts on the entire product of the grades. -/
-def productAction (A : GradedAction q v V) : Torus q →ₐ[R] Module.End R (∀ i, V i) :=
-  TwistedMonoidAlgebra.lift (fun g ↦ (A.productShift g.toAdd).toLinearMap)
-    (LinearMap.ext A.productShift_zero)
-    (fun g h ↦ LinearMap.ext (A.productShift_add g.toAdd h.toAdd))
-
-@[simp] theorem productAction_Z (g : ℤ × ℤ) (x : ∀ i, V i) :
-    productAction A (Z q g) x = A.productShift g x := by
-  rw [productAction, Z_def, TwistedMonoidAlgebra.lift_of]
+@[simp] theorem productAction_Z (g : ℤ × ℤ) :
+    A.productAction (Z q g) = (A.productShift g).toLinearMap := by
+  rw [Z_def, GradedTranslations.productAction_of]
   rfl
 
-/-- For a primitive ray it suffices to intertwine one boundary character
-at a single grade. -/
-theorem existsUnique_graded_extension {u : ℤ × ℤ} (hu : degree v u = 1)
-    {o : ℤ} (f : V o ≃ₗ[R] W o)
-    (hf : A.Intertwines B f.toLinearMap f.toLinearMap (-v.2, v.1) (by simp)) :
-    ∃! e : ∀ i, V i ≃ₗ[R] W i, e o = f ∧ A.Compatible B e := by
-  apply GradedTranslations.existsUnique_extension (degree_surjective hu)
+private theorem intertwines_stabilizer {u : ℤ × ℤ} (hu : degree v u = 1)
+    {o : ℤ} {f : V o →ₗ[R] W o} (hf : A.Intertwines B f f (-v.2, v.1) (by simp)) :
+    ∀ g, ∀ h : degree v g + o = o, A.Intertwines B f f g h := by
   intro g h
   obtain ⟨k, rfl⟩ := (degree_eq_zero_iff hu g).mp (add_right_cancel (h.trans (zero_add o).symm))
   exact hf.zsmul k h
 
-/-- Fiberwise transport intertwines every element of the torus algebra,
-including arbitrary finite linear combinations of characters. -/
-theorem semiconj_productAction {e : ∀ i, V i ≃ₗ[R] W i} (he : A.Compatible B e) (z : Torus q) :
-    Function.Semiconj (LinearEquiv.piCongrRight e) (productAction A z) (productAction B z) := by
-  intro x
-  let E := LinearEquiv.piCongrRight e
-  let L : Torus q →ₗ[R] (∀ i, W i) :=
-    E.toLinearMap.comp ((productAction A).toLinearMap.flip x)
-  let K : Torus q →ₗ[R] (∀ i, W i) :=
-    (productAction B).toLinearMap.flip (E x)
-  have hh : L = K := by
-    apply (basis q).ext
-    intro g
-    rw [basis_apply]
-    change E (productAction A (Z q g) x) = productAction B (Z q g) (E x)
-    rw [productAction_Z, productAction_Z]
-    exact he.semiconj g x
-  exact LinearMap.congr_fun hh z
+/-- For a primitive ray it suffices to intertwine one boundary character
+at a single grade. -/
+theorem existsUnique_graded_extension {u : ℤ × ℤ} (hu : degree v u = 1)
+    {o : ℤ} (f : V o →ₗ[R] W o)
+    (hf : A.Intertwines B f f (-v.2, v.1) (by simp)) :
+    ∃! e : ∀ i, V i →ₗ[R] W i, e o = f ∧ A.Compatible B e :=
+  GradedTranslations.existsUnique_extension (degree_surjective hu)
+    (intertwines_stabilizer A B hu hf)
 
 /-- Matching the boundary operator on one grade yields an equivariant
 isomorphism of the full products preserving all lower bounds. -/
@@ -83,11 +63,12 @@ theorem exists_product_equiv {u : ℤ × ℤ} (hu : degree v u = 1)
     {o : ℤ} (f : V o ≃ₗ[R] W o)
     (hf : A.Intertwines B f.toLinearMap f.toLinearMap (-v.2, v.1) (by simp)) :
     ∃ E : (∀ i, V i) ≃ₗ[R] (∀ i, W i), (∀ x, E x o = f (x o)) ∧
-      (∀ z, Function.Semiconj E (productAction A z) (productAction B z)) ∧
+      (∀ z, Function.Semiconj E (A.productAction z) (B.productAction z)) ∧
       ∀ k : ℤ, Set.BijOn E {x | ∀ i < k, x i = 0} {y | ∀ i < k, y i = 0} := by
-  obtain ⟨e, ⟨ho, he⟩, _⟩ := existsUnique_graded_extension A B hu f hf
+  obtain ⟨e, ⟨ho, he⟩, _⟩ := GradedTranslations.existsUnique_equiv_extension
+    (degree_surjective hu) (f := f) (intertwines_stabilizer A B hu hf)
   exact ⟨LinearEquiv.piCongrRight e, fun x ↦ by rw [LinearEquiv.piCongrRight_apply, ho],
-    semiconj_productAction A B he, fun k ↦
+    he.semiconj_productAction, fun k ↦
       LinearEquiv.bijOn_piCongrRight_zero e (Set.Iio k)⟩
 
 /-- If the boundary acts by the same scalar at the chosen grade, every
@@ -98,7 +79,7 @@ theorem exists_product_equiv_of_scalar {u : ℤ × ℤ} (hu : degree v u = 1)
     (hA : ∀ x : V o, A.shift (-v.2, v.1) (show degree v _ + o = o by simp) x = t • x)
     (hB : ∀ x : W o, B.shift (-v.2, v.1) (show degree v _ + o = o by simp) x = t • x) :
     ∃ E : (∀ i, V i) ≃ₗ[R] (∀ i, W i), (∀ x, E x o = f (x o)) ∧
-      (∀ z, Function.Semiconj E (productAction A z) (productAction B z)) ∧
+      (∀ z, Function.Semiconj E (A.productAction z) (B.productAction z)) ∧
       ∀ k : ℤ, Set.BijOn E {x | ∀ i < k, x i = 0} {y | ∀ i < k, y i = 0} := by
   apply exists_product_equiv A B hu f
   rw [GradedTranslations.intertwines_iff]

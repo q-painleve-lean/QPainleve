@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.LinearAlgebra.Pi
+import QPainleve.Data.Set.Prod
 
 /-!
 # Coordinatewise equivalences on products of modules
@@ -23,8 +24,8 @@ variable {I R : Type*} [Semiring R] {V W : I → Type*}
 for the tails corresponding to regular lattices and their shifts. -/
 theorem bijOn_piCongrRight_zero (e : ∀ i, V i ≃ₗ[R] W i) (s : Set I) :
     Set.BijOn (LinearEquiv.piCongrRight e) {x | ∀ i ∈ s, x i = 0} {y | ∀ i ∈ s, y i = 0} := by
-  apply (LinearEquiv.piCongrRight e).toEquiv.bijOn
-  intro x
-  simp
+  apply Equiv.bijOn_piCongrRight (fun i ↦ (e i).toEquiv) s (fun _ ↦ {0}) (fun _ ↦ {0})
+  intro i _
+  exact (e i).toEquiv.bijOn fun x ↦ by simp
 
 end LinearEquiv
