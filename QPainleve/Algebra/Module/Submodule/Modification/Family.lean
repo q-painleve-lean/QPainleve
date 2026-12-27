@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.Algebra.Module.Submodule.Modification.Glue
+import Mathlib.RingTheory.Coprime.Lemmas
 
 /-!
 # Simultaneous disjoint modifications of a submodule
@@ -33,14 +34,9 @@ variable {ι R V : Type*} [CommSemiring R] [AddCommMonoid V] [Module R V]
 is a modification along each of them. -/
 theorem isModificationAlong_finset_sup :
     IsModificationAlong (s.sup I) L N ↔ ∀ i ∈ s, IsModificationAlong (I i) L N := by
-  classical
   refine ⟨fun h i hi ↦ h.anti (le_sup hi), ?_⟩
-  induction s using Finset.induction_on with
-  | empty => exact fun _ ↦ isModificationAlong_bot
-  | insert i s hi ih =>
-    intro h
-    rw [sup_insert]
-    exact (h i (mem_insert_self ..)).sup (ih fun j hj ↦ h j (mem_insert_of_mem hj))
+  exact Finset.sup_induction (p := fun J ↦ IsModificationAlong J L N) isModificationAlong_bot
+    (fun _ ha _ hb ↦ ha.sup hb)
 
 variable [DecidableEq ι] {M : ι → Submodule R V}
 
@@ -54,24 +50,20 @@ structure GluesModifications (I : ι → Ideal R) (s : Finset ι) (L : Submodule
   /-- At one site only the ideals at the other sites can be discarded. -/
   site : ∀ i ∈ s, IsModificationAlong (∏ j ∈ s.erase i, I j) N (M i)
 
-private theorem coprime_erase_prod
-    (hc : Set.Pairwise (↑s : Set ι) (fun i j ↦ IsCoprime (I i) (I j))) (i : ι) (hi : i ∈ s) :
-    IsCoprime (I i) (∏ j ∈ s.erase i, I j) := by
-  refine IsCoprime.prod_right fun j hj ↦ ?_
-  exact hc hi (mem_erase.mp hj).2 (mem_erase.mp hj).1.symm
-
 namespace GluesModifications
 
 /-- Two families agreeing on all sites and off their union agree globally. -/
 theorem unique (h : GluesModifications I s L M N) (h' : GluesModifications I s L M P)
     (hc : Set.Pairwise (↑s : Set ι) (fun i j ↦ IsCoprime (I i) (I j))) :
     N = P := by
+  rw [← Finset.pairwise_subtype_iff_pairwise_finset', pairwise_coprime_iff_coprime_prod] at hc
+  simp only [sdiff_singleton_eq_erase] at hc
   let J := fun i ↦ ∏ j ∈ s.erase i, I j
   have ht : IsModificationAlong (s.sup J) N P :=
     isModificationAlong_finset_sup.mpr fun i hi ↦ (h.site i hi).trans (h'.site i hi).symm
   apply (h.total.symm.trans h'.total).eq_of_isCoprime ht
   refine Ideal.isCoprime_iff_sup_eq.mpr (Ideal.prod_sup_eq_top fun i hi ↦ ?_)
-  exact top_unique ((Ideal.isCoprime_iff_sup_eq.mp (coprime_erase_prod hc i hi)).ge.trans
+  exact top_unique ((Ideal.isCoprime_iff_sup_eq.mp (hc i hi)).ge.trans
     (sup_le_sup_left (Finset.le_sup (f := J) hi) _))
 
 /-- The modification at a single site is recovered from the global submodule
@@ -79,8 +71,10 @@ and the reference by the two-piece gluing construction. -/
 theorem recover (h : GluesModifications I s L M N)
     (hc : Set.Pairwise (↑s : Set ι) (fun i j ↦ IsCoprime (I i) (I j)))
     (hm : ∀ i ∈ s, IsModificationAlong (I i) L (M i)) (i : ι) (hi : i ∈ s) :
-    glue (I i) (∏ j ∈ s.erase i, I j) L N = M i :=
-  glue_eq_of_isModificationAlong (coprime_erase_prod hc i hi) (hm i hi) (h.site i hi).symm
+    glue (I i) (∏ j ∈ s.erase i, I j) L N = M i := by
+  rw [← Finset.pairwise_subtype_iff_pairwise_finset', pairwise_coprime_iff_coprime_prod] at hc
+  simp only [sdiff_singleton_eq_erase] at hc
+  exact glue_eq_of_isModificationAlong (hc i hi) (hm i hi) (h.site i hi).symm
 
 /-- With no sites the lattice is unchanged. -/
 @[simp] theorem empty : GluesModifications I ∅ L M N ↔ L = N := by
@@ -253,16 +247,19 @@ noncomputable def modificationFamilyEquiv (hc : Pairwise fun i j ↦ IsCoprime (
       (∀ i, {U : Submodule R V // IsModificationAlong (I i) L U}) := by
   have hc' : Set.Pairwise (↑(univ : Finset ι) : Set ι)
       (fun i j ↦ IsCoprime (I i) (I j)) := fun _ _ _ _ he ↦ hc he
+  have hprod := hc'
+  rw [← Finset.pairwise_subtype_iff_pairwise_finset', pairwise_coprime_iff_coprime_prod] at hprod
+  simp only [sdiff_singleton_eq_erase] at hprod
   let split (N : {N : Submodule R V // IsModificationAlong (∏ i, I i) L N}) (i : ι) :
       {U : Submodule R V // IsModificationAlong (I i) L U} :=
     ⟨glue (I i) (∏ j ∈ univ.erase i, I j) L N, by
       have h := modification_mul_erase L N.property i
-      exact h.glue_left (coprime_erase_prod hc' i (mem_univ i))⟩
+      exact h.glue_left (hprod i (mem_univ i))⟩
   have hs (N : {N : Submodule R V // IsModificationAlong (∏ i, I i) L N}) :
       GluesModifications I univ L (fun i ↦ (split N i).val) N := by
     refine ⟨N.property, fun i hi ↦ ?_⟩
     have h := modification_mul_erase L N.property i
-    exact (h.glue_right (coprime_erase_prod hc' i hi)).symm
+    exact (h.glue_right (hprod i hi)).symm
   have hex (U : ∀ i, {U : Submodule R V // IsModificationAlong (I i) L U}) :=
     existsUnique_gluesModifications hc' (M := fun j ↦ (U j).val) (fun i _ ↦ (U i).property)
   refine
@@ -282,7 +279,7 @@ noncomputable def modificationFamilyEquiv (hc : Pairwise fun i j ↦ IsCoprime (
 
 /-- The local component of the order isomorphism is gluing against the reference
 at all complementary sites. -/
-theorem modificationFamilyEquiv_apply (N : {N : Submodule R V //
+@[simp] theorem modificationFamilyEquiv_apply (N : {N : Submodule R V //
     IsModificationAlong (∏ i, I i) L N}) (i : ι) :
     (modificationFamilyEquiv I L hc N i).val =
       glue (I i) (∏ j ∈ univ.erase i, I j) L N := by rfl
@@ -292,16 +289,8 @@ theorem gluesModifications_modificationFamilyEquiv_symm
     (U : ∀ i, {U : Submodule R V // IsModificationAlong (I i) L U}) :
     GluesModifications I univ L (fun i ↦ (U i).val)
       ((modificationFamilyEquiv I L hc).symm U).val := by
-  have hx := (modificationFamilyEquiv I L hc).apply_symm_apply U
-  refine ⟨((modificationFamilyEquiv I L hc).symm U).property, fun i hi ↦ ?_⟩
-  have he : glue (I i) (∏ j ∈ univ.erase i, I j) L
-      ((modificationFamilyEquiv I L hc).symm U).val = (U i).val := by
-    rw [← modificationFamilyEquiv_apply I L hc, hx]
-  have h := modification_mul_erase L ((modificationFamilyEquiv I L hc).symm U).property i
-  have hc' : IsCoprime (I i) (∏ j ∈ univ.erase i, I j) :=
-    IsCoprime.prod_right fun j hj ↦ hc (mem_erase.mp hj).1.symm
-  rw [← he]
-  exact (h.glue_right hc').symm
+  exact (existsUnique_gluesModifications (hc.set_pairwise ↑(univ : Finset ι))
+    (M := fun j ↦ (U j).val) (fun i _ ↦ (U i).property)).choose_spec.1
 
 end Decomposition
 
