@@ -7,6 +7,7 @@ module
 
 public import TauCeti.RingTheory.PowerSeries.Cartier
 public import TauCeti.RingTheory.AdjoinRoot.Basic
+import TauCeti.RingTheory.PowerSeries.Expand
 
 /-!
 # Power series in a ramified parameter
@@ -50,6 +51,22 @@ theorem map_ramifiedExpansion (f : R →+* S) (u : R⟦X⟧) :
       ramifiedExpansion m (Units.map (f : R →* S) c) (map f u) := by
   simp [ramifiedExpansion_apply, map_expand, rescale_map]
 
+/-- Changing the parameter by a unit rescales the relation by the inverse of its
+`m`-th power. In particular two twists in the same power class give isomorphic charts. -/
+theorem rescale_ramifiedExpansion (b : Rˣ) (f : R⟦X⟧) :
+    rescale (b : R) (ramifiedExpansion m c f) =
+      ramifiedExpansion m (c * (b ^ m)⁻¹) f := by
+  rw [ramifiedExpansion_apply, ramifiedExpansion_apply, rescale_expand, rescale_rescale]
+  simp [mul_comm]
+
+/-- Shifting a Bézout coefficient `n` by `m k` rescales the ramified parameter by
+`t^k` over the same base. -/
+theorem rescale_ramifiedExpansion_zpow (k n : ℤ) (f : R⟦X⟧) :
+    rescale (↑(c ^ k) : R) (ramifiedExpansion m (c ^ (n + m * k)) f) =
+      ramifiedExpansion m (c ^ n) f := by
+  rw [rescale_ramifiedExpansion, zpow_add, mul_comm (m : ℤ), zpow_mul, zpow_natCast,
+    mul_inv_cancel_right]
+
 /-- The degree-`i` coefficient of the ramified power basis is the `i`-th Cartier
 component with the unit rescaling undone. -/
 theorem rescale_cartier_sum_ramifiedExpansion (p : Fin m → R⟦X⟧) (i : Fin m) :
@@ -86,8 +103,10 @@ theorem sum_ramifiedExpansion_cartier_mul_X_pow (f : R⟦X⟧) :
 
 /-- The formal base embeds in the ramified disc, over arbitrary coefficient rings. -/
 theorem ramifiedExpansion_injective : Function.Injective (ramifiedExpansion m c) :=
-  by simpa only [Function.comp_def, ramifiedExpansion_apply] using
-    (expand_injective (R := R) m (NeZero.ne m)).comp (bijective_rescale_unit c⁻¹).injective
+  by
+    intro f g he
+    rw [ramifiedExpansion_apply, ramifiedExpansion_apply] at he
+    exact (bijective_rescale_unit c⁻¹).injective (expand_injective _ _ he)
 
 /-- Linear combinations of powers of the ramified variable over the image of the
 base give every power series uniquely. -/
@@ -120,9 +139,12 @@ theorem ramifiedBasis_repr (f : R⟦X⟧) (i : Fin m) :
   obtain ⟨p, rfl⟩ := (bijective_sum_ramifiedExpansion_mul_X_pow m c).surjective f
   rw [rescale_cartier_sum_ramifiedExpansion]
   let e := AlgEquiv.ofInjective (ramifiedExpansion m c) (ramifiedExpansion_injective m c)
-  change ↑((ramifiedBasis m c).repr (∑ j, (e (p j)) • X ^ (j : ℕ)) i) = _
-  rw [← (ramifiedBasis m c).equivFun_symm_apply (fun j ↦ e (p j))]
-  simp [Module.Basis.equivFun_apply]
+  have he : (∑ j : Fin m, ramifiedExpansion m c (p j) * X ^ (j : ℕ)) =
+      (ramifiedBasis m c).equivFun.symm (fun j ↦ e (p j)) := by
+    simp [Module.Basis.equivFun_symm_apply, Subalgebra.smul_def, e]
+  dsimp only
+  rw [he, ← Module.Basis.equivFun_apply, LinearEquiv.apply_symm_apply]
+  exact AlgEquiv.ofInjective_apply _ _ _
 
 /-- The equation of the finite chart for the parameter `X` on the base. -/
 abbrev ramifiedEquation (m : ℕ) (c : Rˣ) : Polynomial (PowerSeries R) :=
@@ -134,7 +156,9 @@ theorem ramifiedEquation_def :
 
 theorem eval₂_ramifiedEquation :
     (ramifiedEquation m c).eval₂ (ramifiedExpansion m c : R⟦X⟧ →+* R⟦X⟧) X = 0 := by
-  simp [ramifiedEquation_def]
+  simp only [ramifiedEquation_def, Polynomial.eval₂_sub, Polynomial.eval₂_X_pow, map_mul,
+    Polynomial.eval₂_mul, Polynomial.eval₂_C, RingHom.coe_coe, ramifiedExpansion_C,
+    ramifiedExpansion_X]
   rw [← mul_assoc, ← map_mul]
   simp
 
@@ -219,5 +243,51 @@ theorem map_ramifiedEquiv (f : R →+* S) (u : AdjoinRoot (ramifiedEquation m c)
       simp
     · simp
   exact DFunLike.congr_fun he u
+
+/-- Maps on the ramified disc are determined by their restriction to the base
+together with the image of the ramified parameter. -/
+theorem ramifiedExpansion_ext {F G : R⟦X⟧ →+* S}
+    (h : ∀ f, F (ramifiedExpansion m c f) = G (ramifiedExpansion m c f))
+    (hX : F X = G X) : F = G := by
+  apply RingHom.ext
+  intro u
+  obtain ⟨p, rfl⟩ := (bijective_sum_ramifiedExpansion_mul_X_pow m c).surjective u
+  simp only [map_sum, map_mul, map_pow, h, hX]
+
+/-- Points over a fixed base point correspond to roots of the ramified equation.
+In particular, this works for maps into arbitrary test rings. -/
+def ramifiedFiberEquiv (g : R⟦X⟧ →+* S) :
+    {F : R⟦X⟧ →+* S // ∀ f, F (ramifiedExpansion m c f) = g f} ≃
+      {u : S // u ^ m = g (C (c : R) * X)} where
+  toFun F := ⟨F.val X, by
+    rw [← F.property, map_mul (ramifiedExpansion m c), ramifiedExpansion_C, ramifiedExpansion_X,
+      ← mul_assoc, ← map_mul, Units.mul_inv, map_one, one_mul, map_pow]⟩
+  invFun u :=
+    let h : (ramifiedEquation m c).eval₂ g u.val = 0 := by
+      simp [ramifiedEquation_def, u.property]
+    ⟨(AdjoinRoot.lift g u.val h).comp (ramifiedEquiv m c).symm.toRingEquiv.toRingHom,
+      fun f ↦ by
+        change AdjoinRoot.lift g u.val h ((ramifiedEquiv m c).symm _) = _
+        rw [ramifiedEquiv_symm_ramifiedExpansion, AdjoinRoot.lift_of]⟩
+  left_inv F := by
+    apply Subtype.ext
+    apply ramifiedExpansion_ext m c
+    · intro f
+      simp [F.property, AdjoinRoot.lift_of]
+    · simp [AdjoinRoot.lift_root]
+  right_inv u := by
+    apply Subtype.ext
+    simp [AdjoinRoot.lift_root]
+
+@[simp]
+theorem ramifiedFiberEquiv_apply (g : R⟦X⟧ →+* S)
+    (F : {F : R⟦X⟧ →+* S // ∀ f, F (ramifiedExpansion m c f) = g f}) :
+    (ramifiedFiberEquiv m c g F).val = F.val X := by rfl
+
+/-- The preimage of the punctured base is the punctured ramified disc. -/
+theorem isUnit_ramifiedExpansion_X_iff (F : R⟦X⟧ →+* S) :
+    IsUnit (F (ramifiedExpansion m c X)) ↔ IsUnit (F X) := by
+  rw [ramifiedExpansion_X, map_mul, map_pow, IsUnit.mul_iff, isUnit_pow_iff (NeZero.ne m)]
+  exact and_iff_right (c⁻¹.isUnit.map (F.comp C))
 
 end PowerSeries
