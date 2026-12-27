@@ -9,6 +9,7 @@ public import QPainleve.AlgebraicGeometry.Blowup.Pullback
 public import TauCeti.AlgebraicGeometry.Blowup.Product
 
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Pullback
+import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.AlgebraicGeometry.IdealSheaf.Product
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import TauCeti.AlgebraicGeometry.Blowup.Composition
@@ -54,16 +55,22 @@ theorem exists_comap_ker_fromSpecResidueField_blowupToBase (J : X.IdealSheafData
 
 variable (I J : X.IdealSheafData)
 
+/-- A blowup is an isomorphism near every disjoint closed subscheme. -/
+theorem support_subset_isoLocus_blowupToBase_of_disjoint
+    (h : Disjoint (I.support : Set X) (J.support : Set X)) :
+    (I.support : Set X) ⊆ J.blowupToBase.isoLocus := by
+  have hIJ : (I.support : Set X) ⊆ J.support.compl := fun _ hx ↦ Set.disjoint_left.mp h hx
+  exact hIJ.trans
+    (J.blowupToBase.le_isoLocus_iff.mpr J.isIso_blowupToBase_restrict_compl_support)
+
 /-- If the centers are disjoint, blowing up the inverse image of the first center on
 the blowup of the second is the fiber product of their blowups over the original scheme. -/
 theorem isPullback_blowupMap_of_disjoint
     (h : Disjoint (I.support : Set X) (J.support : Set X)) :
     IsPullback (I.comap J.blowupToBase).blowupToBase (I.blowupMap J.blowupToBase)
       J.blowupToBase I.blowupToBase := by
-  refine I.isPullback_blowupMap_of_support_subset_isoLocus J.blowupToBase ?_
-  have hIJ : (I.support : Set X) ⊆ J.support.compl := fun _ hx ↦ Set.disjoint_left.mp h hx
-  exact hIJ.trans
-    (J.blowupToBase.le_isoLocus_iff.mpr J.isIso_blowupToBase_restrict_compl_support)
+  exact I.isPullback_blowupMap_of_support_subset_isoLocus J.blowupToBase
+    (I.support_subset_isoLocus_blowupToBase_of_disjoint J h)
 
 /-- The canonical interchange of the two orders of blowup at disjoint centers. -/
 def blowupCommOfDisjoint (h : Disjoint (I.support : Set X) (J.support : Set X)) :
@@ -129,8 +136,8 @@ private theorem isEffectiveCartier_comap_comap_mul_fst
   apply Set.Subset.trans _ (Scheme.Hom.preimage_isoLocus_le_of_isPullback _
     (I.isPullback_blowupMulFst_of_disjoint J hd))
   rw [support_comap]
-  exact Set.preimage_mono (f := I.blowupToBase) (hd.subset_compl_right.trans
-    (J.blowupToBase.le_isoLocus_iff.mpr J.isIso_blowupToBase_restrict_compl_support))
+  exact Set.preimage_mono (f := I.blowupToBase)
+    (I.support_subset_isoLocus_blowupToBase_of_disjoint J hd)
 
 /-- For disjoint supports, compatibility of each blowup with a given base change
 implies compatibility of the blowup of the product with the same base change. -/
@@ -174,22 +181,7 @@ theorem isIso_subschemeMap_blowupToBase_of_disjoint
     (h : Disjoint (I.support : Set X) (J.support : Set X)) :
     IsIso (subschemeMap (I.comap J.blowupToBase) I J.blowupToBase
       (I.le_map_comap _)) := by
-  let U : X.Opens := J.support.compl
-  have hrange : Set.range I.subschemeι ⊆ Set.range U.ι := by
-    rw [range_subschemeι, Scheme.Opens.range_ι]
-    exact fun _ hx hxJ ↦ Set.disjoint_left.mp h hx hxJ
-  let i := IsOpenImmersion.lift U.ι I.subschemeι hrange
-  have hi : i ≫ U.ι = I.subschemeι := IsOpenImmersion.lift_fac _ _ _
-  have hrest : IsIso (J.blowupToBase ∣_ U) := J.isIso_blowupToBase_restrict_compl_support
-  have hp := IsPullback.of_hasPullback (J.blowupToBase ∣_ U) i
-  have : IsIso (pullback.snd (J.blowupToBase ∣_ U) i) :=
-    hp.isIso_snd_of_isIso
-  have hsmall := hp.paste_horiz (isPullback_morphismRestrict J.blowupToBase U).flip
-  rw [hi] at hsmall
-  set m := subschemeMap (I.comap J.blowupToBase) I J.blowupToBase (I.le_map_comap _)
-  have hbig : IsPullback (I.comap J.blowupToBase).subschemeι m J.blowupToBase I.subschemeι :=
-    isPullback_of_isClosedImmersion _ _ _ _ (subschemeMap_subschemeι _ _ _ _).symm (by simp)
-  rw [← IsPullback.isoIsPullback_hom_snd _ _ hbig hsmall]
-  infer_instance
+  exact I.isIso_subschemeMap_comap_of_support_subset_isoLocus J.blowupToBase
+    (I.support_subset_isoLocus_blowupToBase_of_disjoint J h)
 
 end AlgebraicGeometry.Scheme.IdealSheafData

@@ -17,7 +17,6 @@ import QPainleve.AlgebraicGeometry.IdealSheaf.ClosedImmersion
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.IntersectionNumber.ExceptionalCurve.Comparison
 import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus
-import TauCeti.AlgebraicGeometry.Blowup.Restriction
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.TensorProduct
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 
@@ -98,10 +97,7 @@ private theorem exceptionalCurveOfFirstKind_class_snoc_castSucc {Y : Scheme.{u}}
       (LineBundleClass.mk h.isEffectiveCartier.toInvertibleSheaf)⁻¹ =
         (P.snoc A).exceptionalClass j.castSucc := by
   let π := A.blowupToBase
-  have hsub : (F.support : Set Y) ⊆ (A.support.compl : Set Y) :=
-    fun _ hx ↦ Set.disjoint_left.mp hd hx
-  have hlocal : (F.support : Set Y) ⊆ π.isoLocus :=
-    hsub.trans (π.le_isoLocus_iff.mpr A.isIso_blowupToBase_restrict_compl_support)
+  have hlocal := F.support_subset_isoLocus_blowupToBase_of_disjoint A hd
   have := F.isIso_subschemeMap_blowupToBase_of_disjoint A hd
   let hE := hF.comap_of_isIso_subschemeMap π
     (hF.isEffectiveCartier.comap_of_support_subset_isoLocus π hlocal)

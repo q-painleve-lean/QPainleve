@@ -1,0 +1,70 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import QPainleve.RingTheory.LaurentSeries.Cyclic.Filtration
+
+/-!
+# Signed interval coordinates on a cyclic Laurent block
+
+Every finite interval of the residue filtration has one independent scalar
+per degree. Interpolation uses single Laurent coefficients in the corresponding residues.
+-/
+
+public noncomputable section
+
+open HahnSeries Submodule
+open LinearMap (vanishingStep mem_vanishingStep)
+open scoped LaurentSeries
+
+namespace QPainleve.LaurentSeries
+
+variable {m : ℕ} {R : Type*} [Ring R]
+
+private theorem exists_mem_step_coeff (R : Type*) [Semiring R] (m : ℕ) (s t : ℤ)
+    (v : ℤ → R) :
+    ∃ x ∈ vanishingStep (degreeCoeff R m) s, ∀ i ∈ Set.Ico s t, degreeCoeff R m i x = v i := by
+  let x : ZMod m → R⸨X⸩ := ∑ i ∈ Finset.Ico s t,
+    Pi.single (i : ZMod m) (single (i / m) (v i))
+  have hx : x ∈ vanishingStep (degreeCoeff R m) s := by
+    refine (mem_vanishingStep _).mpr fun k hk ↦ ?_
+    unfold x
+    rw [map_sum]
+    simp only [degreeCoeff_pi_single_single, Finset.sum_ite_eq, Finset.mem_Ico]
+    simp [hk.not_ge]
+  refine ⟨x, hx, fun k hk ↦ ?_⟩
+  unfold x
+  rw [map_sum]
+  simp only [degreeCoeff_pi_single_single, Finset.sum_ite_eq, Finset.mem_Ico]
+  simp [hk.1, hk.2]
+
+/-- Every window, including an empty one, has one copy of R per degree. -/
+def intervalEquiv (R : Type*) [Ring R] (m : ℕ) (s t : ℤ) :
+    (vanishingStep (degreeCoeff R m) s).Subquotient (vanishingStep (degreeCoeff R m) t) ≃ₗ[R]
+      (Set.Ico s t → R) :=
+  LinearMap.vanishingIntervalEquiv (degreeCoeff R m) s t (exists_mem_step_coeff R m s t)
+
+@[simp] theorem intervalEquiv_mk {s t : ℤ} (x : vanishingStep (degreeCoeff R m) s)
+    (i : Set.Ico s t) :
+    intervalEquiv R m s t (Submodule.Quotient.mk x) i = degreeCoeff R m i x.val := by
+  rw [intervalEquiv, LinearMap.vanishingIntervalEquiv_mk]
+
+variable {A : Module.End R (ZMod m → R⸨X⸩)} {c : ℤ → R}
+
+/-- The diagonal action descends to interval coordinates without choosing a lift.
+The scalar at each degree is the same on the quotient. -/
+theorem intervalEquiv_map_of_diagonal
+    (ha : ∀ i x, degreeCoeff R m i (A x) = c i * degreeCoeff R m i x)
+    {s t : ℤ}
+    (x : (vanishingStep (degreeCoeff R m) s).Subquotient (vanishingStep (degreeCoeff R m) t))
+    (i : Set.Ico s t) :
+    intervalEquiv R m s t (Subquotient.map A
+      (LinearMap.step_le_comap_of_diagonal ha s) (LinearMap.step_le_comap_of_diagonal ha t) x) i =
+      c i * intervalEquiv R m s t x i :=
+  LinearMap.vanishingIntervalEquiv_map_of_diagonal (degreeCoeff R m) s t
+    (exists_mem_step_coeff R m s t) ha x i
+
+end QPainleve.LaurentSeries

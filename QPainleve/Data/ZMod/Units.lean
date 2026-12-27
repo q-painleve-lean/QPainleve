@@ -8,9 +8,14 @@ module
 public import TauCeti.Data.ZMod.Units
 public import Mathlib.Data.Rat.Lemmas
 
-/-! # Uniqueness of reduced fractions with unit residue numerators -/
+/-! # Unit residues and reduced fractions -/
 
 public section
+
+/-- A Bézout identity with the modulus gives a unit residue. -/
+theorem ZMod.isUnit_intCast_of_bezout {m : ℕ} {a ℓ r : ℤ}
+    (h : (m : ℤ) * ℓ + a * r = 1) : IsUnit (a : ZMod m) :=
+  (ZMod.isUnit_intCast_iff_isCoprime a m).mpr ⟨ℓ, r, by rwa [mul_comm ℓ, mul_comm r]⟩
 
 /-- Two fractions with positive denominators and invertible residue
 numerators agree only when both numerators and denominators agree. -/

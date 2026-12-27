@@ -8,7 +8,7 @@ module
 public import Mathlib.RingTheory.Coprime.Lemmas
 
 /-!
-# Coprimality with complementary products
+# Coprimality of pairs and complementary products
 -/
 
 public section
@@ -23,3 +23,10 @@ theorem Set.Pairwise.isCoprime_prod_erase {ι R : Type*} [DecidableEq ι] [CommS
     ∀ i ∈ s, IsCoprime (f i) (∏ j ∈ s.erase i, f j) := by
   rw [← Finset.pairwise_subtype_iff_pairwise_finset', pairwise_coprime_iff_coprime_prod] at hc
   simpa only [sdiff_singleton_eq_erase] using hc
+
+/-- When two is not a unit, a coprime pair cannot belong to twice the product module. -/
+theorem IsCoprime.not_even_prod {R : Type*} [CommSemiring R] {a b : R} (h : IsCoprime a b)
+    (h₂ : ¬ IsUnit (2 : R)) : ¬ Even (a, b) := by
+  rintro ⟨⟨x, y⟩, he⟩
+  exact h₂ (h.isUnit_of_dvd' (even_iff_two_dvd.mp ⟨x, congrArg Prod.fst he⟩)
+    (even_iff_two_dvd.mp ⟨y, congrArg Prod.snd he⟩))

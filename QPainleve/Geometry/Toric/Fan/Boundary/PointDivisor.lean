@@ -107,8 +107,8 @@ theorem Ray.eulerDegree_pullback_internalCenter (ρ : Φ.Ray)
   rw [mk_toInvertibleSheaf_congr _ hI hJ, ← intersectionNumber_def,
     intersectionNumber_mk_ker_fromSpecResidueField (τ.rayDivisorToBoundary k) hq hI]
   have hmem : q ∈ Set.range (τ.rayDivisorToBoundary k) ↔ ρ = τ :=
-    ρ.binomialCenterOnBoundary_mem_range_rayDivisorToBoundary_iff k hdim
-      (b.detDualEquiv_self _) (ρ.surjective_detCharacter b) c τ
+    ρ.binomialCenterOnBoundary_apply_mem_range_rayDivisorToBoundary_iff hdim
+      (b.detDualEquiv_self _) (ρ.surjective_detCharacter b) k c τ (IsLocalRing.closedPoint k)
   simp only [hmem]
 
 end TauCeti.Toric.Fan
