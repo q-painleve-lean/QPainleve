@@ -20,9 +20,11 @@ public noncomputable section
 
 open CategoryTheory MonoidalCategory Functor.LaxMonoidal Functor.OplaxMonoidal TauCeti
 
+universe u
+
 namespace AlgebraicGeometry.Scheme.Modules
 
-variable {M : Type*} {X Y : Scheme}
+variable {M : Type*} {X Y : Scheme.{u}}
 
 /-- The categorical action of a scalar on the tensor unit recovers
 multiplication by the given global section on every module. -/

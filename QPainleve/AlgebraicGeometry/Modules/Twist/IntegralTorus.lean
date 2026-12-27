@@ -21,9 +21,11 @@ public noncomputable section
 open CategoryTheory MonoidalCategory Multiplicative TauCeti AlgebraicGeometry
 open AlgebraicGeometry.Scheme.Modules
 
+universe u
+
 namespace QPainleve.IntegralTorus
 
-variable {X Y : Scheme} (q : Γ(Y, ⊤)ˣ)
+variable {X Y : Scheme.{u}} (q : Γ(Y, ⊤)ˣ)
     (F : Discrete (Multiplicative (ℤ × ℤ)) ⥤ Y.Modules)
 
 section Lax

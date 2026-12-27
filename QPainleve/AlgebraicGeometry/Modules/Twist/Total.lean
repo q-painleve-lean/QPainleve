@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Twist.Basic
+public import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Colimits
 public import QPainleve.CategoryTheory.GradedObject.TotalComparison
 
 /-!
@@ -18,11 +19,13 @@ The comparison with pullback is an isomorphism of algebras even for nonflat maps
 
 public noncomputable section
 
-open CategoryTheory MonoidalCategory Functor.LaxMonoidal Multiplicative TauCeti
+open CategoryTheory Limits MonoidalCategory Functor.LaxMonoidal Multiplicative TauCeti
+
+universe u
 
 namespace AlgebraicGeometry.Scheme.Modules
 
-variable {M : Type} [AddMonoid M] [DecidableEq M] {X Y : Scheme}
+variable {M : Type} [AddMonoid M] [DecidableEq M] {X Y : Scheme.{u}}
     (F : Discrete (Multiplicative M) ⥤ Y.Modules) [F.LaxMonoidal]
     (a : Multiplicative M → Multiplicative M → Γ(Y, ⊤)ˣ) [IsFactorSet a]
 
@@ -30,6 +33,10 @@ local notation "deg" => (fun i : M ↦ Discrete.mk (ofAdd i))
 
 /-- The algebra with the prescribed factor set on the original direct sum. -/
 abbrev twistedTotal : Mon Y.Modules := (twist F a).totalMon
+
+/-- A direct sum of quasicoherent weight spaces remains quasicoherent after twisting. -/
+instance [∀ m, (F.obj m).IsQuasicoherent] : (twistedTotal F a).X.IsQuasicoherent :=
+  inferInstanceAs (∐ fun i : M ↦ F.obj (deg i)).IsQuasicoherent
 
 /-- Inclusion of the unchanged degree-i summand in the twisted algebra. -/
 abbrev ιTwistedTotal (i : M) : F.obj (deg i) ⟶ (twistedTotal F a).X :=

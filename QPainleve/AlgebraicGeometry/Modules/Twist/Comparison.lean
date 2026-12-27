@@ -19,9 +19,11 @@ public noncomputable section
 
 open CategoryTheory MonoidalCategory Functor.LaxMonoidal Multiplicative TauCeti
 
+universe u
+
 namespace AlgebraicGeometry.Scheme.Modules
 
-variable {X : Scheme}
+variable {X : Scheme.{u}}
 
 section Family
 
