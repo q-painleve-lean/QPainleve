@@ -33,7 +33,7 @@ variable {ι : Type*} [Fintype ι] {R : Type r} [CommRing R]
 variable (X : FilteredModule.{w, u} o hN v d q t)
 
 /-- Scalar automorphisms of the filtered representation. -/
-@[expose] def scalar : Rˣ →* Aut X where
+def scalar : Rˣ →* Aut X where
   toFun a := .of <| (Groupoid.isoEquivHom _ _).symm (show X ⟶ X from
     ⟨LinearEquiv.smulOfUnit a, fun b x ↦ ((X.action b).map_smul (a : R) x).symm,
       fun i n ↦ Submodule.smul_eq_self_of_isUnit (N := X.step i n) (Group.isUnit a)⟩)
@@ -51,7 +51,7 @@ variable (X : FilteredModule.{w, u} o hN v d q t)
     exact mul_smul (a : R) (b : R) x
 
 @[simp] theorem scalar_apply (a : Rˣ) (x : X.carrier) :
-    (X.scalar a).asIso.hom.equiv x = (a : R) • x := rfl
+    (X.scalar a).asIso.hom.equiv x = (a : R) • x := (rfl)
 
 /-- Scalar automorphisms commute with every arrow in the fibre. -/
 theorem scalar_naturality {X Y : FilteredModule.{w, u} o hN v d q t} (f : X ⟶ Y) (a : Rˣ) :

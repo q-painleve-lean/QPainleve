@@ -57,7 +57,8 @@ private theorem translate_filtration (X : FilteredModule.{w, u} o hN v d q t)
     exact (X.step i (n + 1)).smul_mem _ (X.filtration.scalar i n x hx)
 
 /-- Restrict the action along a translation while keeping every step fixed. -/
-@[expose] def translate (hs : ∀ i, γ (ofAdd (o.intersectionForm (v i))) * t i = s i) :
+@[expose, implicit_reducible]
+def translate (hs : ∀ i, γ (ofAdd (o.intersectionForm (v i))) * t i = s i) :
     FilteredModule.{w, u} o hN v d q t ⥤ FilteredModule.{w, u} o hN v d q s where
   obj X := ⟨X.carrier, X.action.comp (characterAction (orientedFactor o hN q) γ).toAlgHom,
     X.step, by exact translate_filtration γ X hs⟩
@@ -103,7 +104,8 @@ def translateMul {ρ : Multiplicative (Dual ℤ N) →* Rˣ}
     (by intros; apply hom_ext; intro; rfl)
 
 /-- Translation gives an equivalence even when it fixes every centre. -/
-@[expose] def translateEquivalence (hs : ∀ i, γ (ofAdd (o.intersectionForm (v i))) * t i = s i) :
+@[expose, implicit_reducible]
+def translateEquivalence (hs : ∀ i, γ (ofAdd (o.intersectionForm (v i))) * t i = s i) :
     FilteredModule.{w, u} o hN v d q t ≌ FilteredModule.{w, u} o hN v d q s :=
   have ht : ∀ i, γ⁻¹ (ofAdd (o.intersectionForm (v i))) * s i = t i := fun i ↦ by
     rw [← hs, inv_apply, inv_mul_cancel_left]
@@ -141,6 +143,22 @@ variable (hs : ∀ i, γ (ofAdd (o.intersectionForm (v i))) * t i = s i)
     ((translate γ hs).map f).equiv = f.equiv := (rfl)
 
 variable {Y : FilteredModule.{w, u} o hN v d q s}
+
+@[simp] theorem translateEquivalence_functor :
+    (translateEquivalence.{w, u} (q := q) (hN := hN) (d := d) γ hs).functor = translate γ hs :=
+  (rfl)
+
+@[simp] theorem translateEquivalence_inverse :
+    (translateEquivalence.{w, u} (q := q) (hN := hN) (d := d) γ hs).inverse =
+      translate γ⁻¹ (fun i ↦ by rw [← hs, inv_apply, inv_mul_cancel_left]) :=
+  (rfl)
+
+-- Rewriting the functor alone changes the type of the steps, which depends on the carrier.
+@[simp↓] theorem translateEquivalence_functor_obj_step (X : FilteredModule.{w, u} o hN v d q t) :
+    ((translateEquivalence γ hs).functor.obj X).step = X.step := (rfl)
+
+@[simp↓] theorem translateEquivalence_inverse_obj_step (Y : FilteredModule.{w, u} o hN v d q s) :
+    ((translateEquivalence γ hs).inverse.obj Y).step = Y.step := (rfl)
 
 @[simp↓] theorem translateEquivalence_unitIso_hom_app_equiv_apply
     (x : X.carrier) :

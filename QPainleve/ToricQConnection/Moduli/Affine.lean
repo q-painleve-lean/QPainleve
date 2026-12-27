@@ -97,7 +97,8 @@ variable {h : ι → ℤ} {s : ι → Rˣ}
 
 /-- Reindex the entire fibre along an orthogonal shift. Specifying the target
 centres by equality allows inverse shifts without transporting the carrier. -/
-@[expose] def shift (hh : h ⬝ᵥ d = 0) (hs : shiftCenters q h t = s) :
+@[expose, implicit_reducible]
+def shift (hh : h ⬝ᵥ d = 0) (hs : shiftCenters q h t = s) :
     FilteredModule.{w, u} o hN v d q t ⥤ FilteredModule.{w, u} o hN v d q s where
   obj X := ⟨X.carrier, X.action, shiftSteps h X.step, hs ▸ X.filtration.shift hh⟩
   map f := ⟨f.equiv, f.intertwine, (map_shiftSteps_iff h _ _).mpr f.map_step⟩
@@ -129,7 +130,8 @@ def shiftAdd {k l : ι → ℤ} {r : ι → Rˣ}
       rw [shiftSteps_add, he, Submodule.map_id]⟩)) (by intros; apply hom_ext; intro; rfl)
 
 /-- Orthogonal shifts give equivalences of groupoids, with inverse the negative shift. -/
-@[expose] def shiftEquivalence (hh : h ⬝ᵥ d = 0) (hs : shiftCenters q h t = s) :
+@[expose, implicit_reducible]
+def shiftEquivalence (hh : h ⬝ᵥ d = 0) (hs : shiftCenters q h t = s) :
     FilteredModule.{w, u} o hN v d q t ≌ FilteredModule.{w, u} o hN v d q s :=
   have hn : -h ⬝ᵥ d = 0 := by rw [neg_dotProduct, hh, neg_zero]
   have ht : shiftCenters q (-h) s = t := by rw [← hs, shiftCenters_add, neg_add_cancel,
@@ -175,6 +177,28 @@ variable (hh : h ⬝ᵥ d = 0) (hs : shiftCenters q h t = s)
 
 @[simp] theorem shift_map_equiv {Z : FilteredModule.{w, u} o hN v d q t} (f : X ⟶ Z) :
     ((shift hh hs).map f).equiv = f.equiv := (rfl)
+
+@[simp] theorem shiftEquivalence_functor :
+    (shiftEquivalence.{w, u} (o := o) (hN := hN) (v := v) hh hs).functor = shift hh hs :=
+  (rfl)
+
+@[simp] theorem shiftEquivalence_inverse :
+    (shiftEquivalence.{w, u} (o := o) (hN := hN) (v := v) hh hs).inverse =
+      shift (h := -h) (by rw [neg_dotProduct, hh, neg_zero])
+        (by rw [← hs, shiftCenters_add, neg_add_cancel, shiftCenters_zero]) :=
+  (rfl)
+
+-- Rewriting the functor alone changes the type of the steps, which depends on the carrier.
+@[simp↓] theorem shiftEquivalence_functor_obj_step
+    (X : FilteredModule.{w, u} o hN v d q t) (i : ι) (n : ℤ) :
+    ((shiftEquivalence hh hs).functor.obj X).step i n = X.step i (n + h i) :=
+  shift_obj_step hh hs X i n
+
+@[simp↓] theorem shiftEquivalence_inverse_obj_step
+    (Y : FilteredModule.{w, u} o hN v d q s) (i : ι) (n : ℤ) :
+    ((shiftEquivalence hh hs).inverse.obj Y).step i n = Y.step i (n - h i) := by
+  rw [sub_eq_add_neg]
+  exact shiftSteps_apply (-h) Y.step i n
 
 @[simp↓] theorem shiftEquivalence_unitIso_hom_app_equiv_apply
     (x : X.carrier) :

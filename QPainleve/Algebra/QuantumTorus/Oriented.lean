@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.QuantumTorus.IntegralTwist
-public import TauCeti.LinearAlgebra.Orientation.IntersectionForm
+public import QPainleve.LinearAlgebra.Orientation.IntersectionForm
 
 /-!
 # Integral quantum torus of an oriented lattice
@@ -25,14 +25,6 @@ namespace QPainleve.IntegralTorus
 
 variable {N : Type*} [AddCommGroup N] [Free ℤ N] (o : Orientation ℤ N (Fin 2))
     (h : finrank ℤ N = 2)
-
-/-- The determinant identifies each ray with its boundary character. -/
-def boundaryEquiv : N ≃ₗ[ℤ] Dual ℤ N :=
-  LinearEquiv.ofBijective o.intersectionForm (o.bijective_intersectionForm h)
-
-@[simp] theorem boundaryEquiv_apply (v : N) :
-    boundaryEquiv o h v = o.intersectionForm v := by
-  rw [boundaryEquiv, LinearEquiv.ofBijective_apply]
 
 section
 
@@ -67,7 +59,7 @@ open Classical in
 /-- The integral exponent of the product on the character lattice. -/
 def orientedTwist (m n : Dual ℤ N) : ℤ :=
   let parity (x : Dual ℤ N) : ℤ := if Even x then 0 else 1
-  (n ((boundaryEquiv o h).symm m) - parity m - parity n + parity (m + n)) / 2
+  (n ((o.intersectionFormEquiv h).symm m) - parity m - parity n + parity (m + n)) / 2
 
 omit [Free ℤ N] in
 private theorem parity_coordinates (b : Basis (Fin 2) ℤ N) (m : Dual ℤ N) [Decidable (Even m)] :
@@ -83,9 +75,10 @@ private theorem parity_coordinates (b : Basis (Fin 2) ℤ N) (m : Dual ℤ N) [D
 on the inverse image of the first under the boundary pairing. -/
 theorem skew_characterCoordinates (hb : b.orientation = o) (m n : Dual ℤ N) :
     skew (characterCoordinates b m) (characterCoordinates b n) =
-      n ((boundaryEquiv o h).symm m) := by
-  obtain ⟨v, rfl⟩ := (boundaryEquiv o h).surjective m
-  rw [LinearEquiv.symm_apply_apply, boundaryEquiv_apply, characterCoordinates_boundary hb,
+      n ((o.intersectionFormEquiv h).symm m) := by
+  obtain ⟨v, rfl⟩ := (o.intersectionFormEquiv h).surjective m
+  rw [LinearEquiv.symm_apply_apply, Orientation.intersectionFormEquiv_apply,
+    characterCoordinates_boundary hb,
     skew_apply, ← degree_characterCoordinates b v n, degree_apply]
   ring
 
@@ -99,7 +92,7 @@ theorem orientedTwist_eq (hb : b.orientation = o) (m n : Dual ℤ N) :
 open Classical in
 /-- The parity correction makes the numerator exactly divisible by two. -/
 theorem twice_orientedTwist (m n : Dual ℤ N) :
-    2 * orientedTwist o h m n = n ((boundaryEquiv o h).symm m) -
+    2 * orientedTwist o h m n = n ((o.intersectionFormEquiv h).symm m) -
       (if Even m then 0 else 1) - (if Even n then 0 else 1) +
         (if Even (m + n) then 0 else 1) := by
   have := Module.finite_of_finrank_eq_succ h
