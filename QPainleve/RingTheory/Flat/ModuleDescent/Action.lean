@@ -6,10 +6,9 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.Flat.ModuleDescent.Canonical
+public import QPainleve.RingTheory.TensorProduct.CentralBaseChange.Action
 public import TauCeti.RingTheory.Flat.EffectiveDescent
-import TauCeti.Algebra.Algebra.Tower
 import TauCeti.LinearAlgebra.End.Restrict
-import TauCeti.RingTheory.TensorProduct.CentralBaseChange.Basic
 
 /-!
 # Descent of algebra actions
@@ -22,47 +21,9 @@ algebra. The two comparison isomorphisms recover the original action.
 
 public noncomputable section
 
-open Module TensorProduct
+open Module TensorProduct TauCeti.CentralBaseChange
 
 namespace QPainleve.ModuleDescent
-
-section Scalars
-
-variable (R S : Type*) [CommSemiring R] [CommSemiring S] [Algebra R S]
-    {B M : Type*} [Semiring B] [Algebra R B] [AddCommMonoid M] [Module R M]
-
-/-- Extend an action to the scalar extensions of both the algebra and the module. -/
-def baseChangeAction (ρ : B →ₐ[R] Module.End R M) :
-    S ⊗[R] B →ₐ[S] Module.End S (S ⊗[R] M) :=
-  letI := Module.compHom M ρ.toRingHom
-  letI := ρ.isScalarTower_compHom (M := M)
-  TauCeti.CentralBaseChange.lsmul R S B M
-
-/-- The action of a pure algebra tensor on the entire scalar extension. -/
-theorem baseChangeAction_tmul_eq_smul (ρ : B →ₐ[R] Module.End R M) (s : S) (b : B) :
-    baseChangeAction R S ρ (s ⊗ₜ[R] b) = s • (ρ b).baseChange S := by
-  let := Module.compHom M ρ.toRingHom
-  let := ρ.isScalarTower_compHom (M := M)
-  exact TauCeti.CentralBaseChange.lsmul_tmul (M := M) s b
-
-@[simp] theorem baseChangeAction_tmul (ρ : B →ₐ[R] Module.End R M)
-    (s : S) (b : B) (t : S) (x : M) :
-    baseChangeAction R S ρ (s ⊗ₜ[R] b) (t ⊗ₜ[R] x) = (s * t) ⊗ₜ[R] ρ b x := by
-  let := Module.compHom M ρ.toRingHom
-  let := ρ.isScalarTower_compHom (M := M)
-  exact TauCeti.CentralBaseChange.tmul_smul_tmul s t b x
-
-variable [Algebra S B] [IsScalarTower R S B] [Module S M] [IsScalarTower R S M]
-
-/-- Restrict both the algebra and the endomorphisms of a representation to the ground ring. -/
-def restrictAction (ρ : B →ₐ[S] Module.End S M) : B →ₐ[R] Module.End R M :=
-  AlgHom.ofLinearMap ((LinearMap.restrictScalarsₗ R S M M R).comp
-    (ρ.restrictScalars R).toLinearMap) (by ext x; simp) (by intros; ext x; simp)
-
-@[simp] theorem restrictAction_apply (ρ : B →ₐ[S] Module.End S M) (b : B) (x : M) :
-    restrictAction R S ρ b x = ρ b x := by rfl
-
-end Scalars
 
 section Semiring
 
@@ -93,7 +54,9 @@ theorem Compatible.mem_descended {A : TauCeti.Algebra.DescentDatum R S B}
 /-- Restrict a compatible representation to the descended algebra and module. -/
 def descendedAction : A.descended →ₐ[R] Module.End R D.descended :=
   ((restrictAction R S ρ).comp A.descended.val).restrictEnd D.descended
-    (fun b x hx ↦ h.mem_descended b ⟨x, hx⟩)
+    (fun b x hx ↦ by
+      rw [AlgHom.comp_apply, restrictAction_apply]
+      exact h.mem_descended b ⟨x, hx⟩)
 
 @[simp] theorem coe_descendedAction_apply (b : A.descended) (x : D.descended) :
     (descendedAction A D ρ h b x : M) = ρ b x := by
