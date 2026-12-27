@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.RelationNorm
-public import TauCeti.Algebra.Module.Primitive.Basic
 import QPainleve.Geometry.Toric.Fan.Picard.Norm.Relation
 import QPainleve.Geometry.Toric.Fan.StarSubdivision.RayInsertion
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
@@ -14,8 +13,6 @@ import TauCeti.Geometry.Toric.Algebraic.Fan.ProjectiveSpace.Basic
 import QPainleve.Geometry.Toric.Fan.Rationality
 import QPainleve.AlgebraicGeometry.Chow.RationalSurface.HodgeIndex
 import QPainleve.LinearAlgebra.PerfectPairing.Neg
-import TauCeti.Data.Matrix.DotProduct
-import TauCeti.LinearAlgebra.BilinearForm.Basic
 import TauCeti.LinearAlgebra.Matrix.Dual.Basic
 import Mathlib.Algebra.Field.ULift
 
