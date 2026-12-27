@@ -9,9 +9,16 @@ public import Mathlib.RingTheory.Spectrum.Prime.FreeLocus
 import TauCeti.LinearAlgebra.TensorProduct.Quotient
 import TauCeti.RingTheory.Ideal.Operations
 import TauCeti.RingTheory.LocalProperties.Fiber
+import TauCeti.RingTheory.LocalRing.SplitExact
+import TauCeti.Algebra.Module.Projective.Complement
+import TauCeti.Algebra.Module.LinearMap.Defs
+import TauCeti.LinearAlgebra.Projection.LeftInverse
+import TauCeti.LinearAlgebra.End.Idempotent
+import TauCeti.RingTheory.LocalRing.Module
+import Mathlib.LinearAlgebra.Dual.BaseChange
 
 /-!
-# Surjectivity from fibers at maximal ideals
+# Detecting surjectivity and bijectivity on closed fibers
 
 For a map into a finite module, surjectivity can be checked over the residue
 fields at maximal ideals. This is the closed-point form of the fiber criterion
@@ -46,4 +53,63 @@ theorem surjective_of_lTensor_residueField_maximal {R M N : Type*} [CommRing R]
       Ideal.smul_top_ne_top_of_le_ker_algebraMap m.ker_algebraMap_residueField.ge⟩) f).mpr ?_
   exact fun m ↦ @h m.val m.property
 
+open IsLocalRing Module Function TensorProduct
+
+/-- A map from a finite module to a projective module over a local ring is
+bijective if its closed fiber is bijective. The target need not be finite. -/
+theorem bijective_of_bijective_lTensor_residueField {R M N : Type*} [CommRing R] [IsLocalRing R]
+    [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
+    [Module.Finite R M] [Projective R N] (f : M →ₗ[R] N)
+    (h : Bijective (f.lTensor (ResidueField R))) : Bijective f := by
+  obtain ⟨s, hs⟩ := exists_comp_liftQ_eq_id_of_exact_lTensor_residueField
+    (f := (0 : M →ₗ[R] M)) (g := f) (by simp) (by
+      rw [lTensor_zero]
+      exact (LinearMap.exact_zero_iff_injective _ _).mpr h.1)
+  let r := (Submodule.quotEquivOfEqBot _ range_zero).toLinearMap ∘ₗ s
+  have hr : r ∘ₗ f = id := by
+    ext x
+    have hx := DFunLike.congr_fun hs (Submodule.Quotient.mk x)
+    simp only [comp_apply, Submodule.liftQ_apply, id_apply] at hx
+    simp [r, hx]
+  refine ⟨injective_of_comp_eq_id _ _ hr, fun x ↦ ⟨r x, ?_⟩⟩
+  let p := (LinearMap.id : N →ₗ[R] N) - f ∘ₗ r
+  have hp : p.lTensor (ResidueField R) = 0 := by
+    apply (comp_eq_zero_iff_of_surjective h.surjective _).mp
+    rw [← lTensor_comp, show p ∘ₗ f = 0 from id_sub_comp_comp_of_comp_eq_id hr, lTensor_zero]
+  have hi : IsIdempotentElem p := isIdempotentElem_id_sub_comp_of_comp_eq_id hr
+  have hp0 : p = 0 := by
+    by_contra hn
+    -- A nonzero projective complement has a linear form taking the value one.
+    have := LinearMap.IsIdempotentElem.projective_range hi
+    have : Nontrivial (range p) := Submodule.nontrivial_iff_ne_bot.mpr (range_eq_bot.not.mpr hn)
+    obtain ⟨⟨_, z, rfl⟩, d, hd⟩ := Projective.exists_dual_apply_eq_one_of_isLocalRing
+      (R := R) (M := range p)
+    change d (p.rangeRestrict z) = 1 at hd
+    have he := congrArg (Dual.baseChange (ResidueField R) (d ∘ₗ p.rangeRestrict))
+      (DFunLike.congr_fun hp (1 ⊗ₜ[R] z))
+    simp [LinearMap.IsIdempotentElem.rangeRestrict_apply_self hi, hd] at he
+  exact DFunLike.congr_fun (sub_eq_zero.mp hp0).symm x
+
 end LinearMap
+
+open IsLocalRing TensorProduct
+
+/-- A projective module over a local ring is finite if its closed fiber is finite. -/
+theorem Module.Finite.of_finite_residueField_tensorProduct {R N : Type*} [CommRing R]
+    [IsLocalRing R] [AddCommGroup N] [Module R N] [Module.Projective R N]
+    [Module.Finite (ResidueField R) (ResidueField R ⊗[R] N)] : Module.Finite R N := by
+  let k := ResidueField R
+  let b := Module.finBasis k (k ⊗[R] N)
+  let c := Pi.basisFun R (Fin (Module.finrank k (k ⊗[R] N)))
+  choose v hv using fun i ↦ TensorProduct.mk_surjective R N k residue_surjective (b i)
+  let f := c.constr R v
+  have he : f.baseChange k = ((c.baseChange k).equiv b (Equiv.refl _)).toLinearMap := by
+    apply (c.baseChange k).ext
+    intro i
+    rw [LinearEquiv.coe_toLinearMap, Module.Basis.equiv_apply, Module.Basis.baseChange_apply,
+      LinearMap.baseChange_tmul, Module.Basis.constr_basis]
+    exact hv i
+  apply Module.Finite.of_surjective f
+  apply (f.bijective_of_bijective_lTensor_residueField ?_).surjective
+  rw [← LinearMap.baseChange_eq_lTensor, he]
+  exact LinearEquiv.bijective _

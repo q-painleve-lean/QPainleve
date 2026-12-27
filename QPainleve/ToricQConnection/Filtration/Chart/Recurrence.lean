@@ -22,7 +22,7 @@ open Submodule
 
 namespace QPainleve.ToricQConnection.Filtration
 
-variable {ι R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
+variable {ι R M : Type*} [Semiring R] [AddCommMonoid M] [Module R M]
   {F : ι → ℤ → Submodule R M} {b : ι → ℤ} {T : M ≃ₗ[R] M}
 
 /-- The bound allowing n poles at the opposite end, with multiplicities. -/
@@ -46,6 +46,12 @@ theorem monotone_intersectionStep_poleBound (ha : ∀ i, Antitone (F i)) (b : ι
     Monotone fun n ↦ intersectionStep F (poleBound b n) :=
   (antitone_intersectionStep F ha).comp (antitone_poleBound b)
 
+/-- A nonnegative label stays at its original bound in every pole window. -/
+theorem iSup_poleBound_le {i : ι} (hi : 0 ≤ b i) :
+    (⨆ n, intersectionStep F (poleBound b n)) ≤ F i 0 := by
+  refine iSup_le fun n ↦ ?_
+  simpa [min_eq_right hi] using intersectionStep_le F (h := poleBound b n) i
+
 /-- The increasing pole windows exhaust precisely the chart cut out by
 the vertical and positive labels. Only the negative labels need exhaustion. -/
 theorem mem_iSup_poleBound_iff [Finite ι] (ha : ∀ i, Antitone (F i))
@@ -53,9 +59,7 @@ theorem mem_iSup_poleBound_iff [Finite ι] (ha : ∀ i, Antitone (F i))
     x ∈ ⨆ n, intersectionStep F (poleBound b n) ↔ ∀ i, 0 ≤ b i → x ∈ F i 0 := by
   constructor
   · intro hx i hi
-    refine (show (⨆ n, intersectionStep F (poleBound b n)) ≤ F i 0 from
-      iSup_le fun n ↦ ?_) hx
-    simpa [min_eq_right hi] using intersectionStep_le F (h := poleBound b n) i
+    exact iSup_poleBound_le hi hx
   · intro hx
     have he (i : ι) : ∃ n : ℕ, x ∈ F i (poleBound b n i) := by
       rcases lt_or_ge (b i) 0 with hi | hi

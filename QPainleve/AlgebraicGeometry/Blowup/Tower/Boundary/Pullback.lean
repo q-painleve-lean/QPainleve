@@ -8,6 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Blowup.Boundary
 public import TauCeti.AlgebraicGeometry.Morphisms.IsoLocus
 
+import QPainleve.AlgebraicGeometry.Blowup.Disjoint
 import QPainleve.AlgebraicGeometry.Blowup.Pullback
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Pullback
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
@@ -55,9 +56,7 @@ theorem WithBoundary.map_center_snoc_of_disjoint (T : WithBoundary i n Y)
       support_map_of_isClosedImmersion]
   have hlocal : Set.range (J.subschemeι ≫ T.boundaryι) ⊆ π.isoLocus := by
     rw [hrange]
-    exact fun _ hx ↦ (π.le_isoLocus_iff.mpr
-      (I.map T.boundaryι).isIso_blowupToBase_restrict_compl_support)
-      (Set.disjoint_right.mp h hx)
+    exact support_subset_isoLocus_blowupToBase_of_disjoint _ _ h.symm
   have hp : IsPullback (J.subschemeι ≫ (T.snoc I hI).boundaryι) (𝟙 _) π
       (J.subschemeι ≫ T.boundaryι) := by
     apply π.isPullback_of_isIso_of_range_subset_isoLocus

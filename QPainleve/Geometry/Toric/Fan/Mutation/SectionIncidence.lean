@@ -140,9 +140,10 @@ theorem Ray.strictTransformCenterIndices_mutation_pivot
       ((h.mem_strictTransformCenterIndices _ k).mp hm)
     change (h₁.append hU').baseCenter (Fin.castAdd n (0 : Fin 1)) ∈ _ at hs
     rw [hreverse] at hs
-    have heq := ((reverseRay).binomialCenter_mem_support_rayBoundaryIdeal_iff K rankTwo
+    have heq := ((reverseRay).binomialCenter_apply_mem_support_rayBoundaryIdeal_iff K rankTwo
       (b.detDualEquiv_self (Ray.primitiveGenerator reverseRay))
-      (Ray.surjective_detCharacter reverseRay b) c⁻¹ (r ρ)).mp hs
+      (Ray.surjective_detCharacter reverseRay b) c⁻¹ (r ρ)
+        (IsLocalRing.closedPoint K)).mp hs
     rw [mutationFanCenterRays_self] at heq
     have hneg := congrArg Ray.primitiveGenerator ((r).injective heq)
     rw [Ray.primitiveGenerator_ofPrimitiveGenerator] at hneg

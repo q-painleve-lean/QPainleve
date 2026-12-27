@@ -8,6 +8,7 @@ module
 public import Mathlib.Algebra.Group.Basic
 public import Mathlib.Algebra.Group.Int.Defs
 public import Mathlib.Logic.Equiv.Defs
+public import Mathlib.Data.ZMod.Basic
 
 /-!
 # Monomial fibres of a primitive character
@@ -70,6 +71,12 @@ theorem rayFiberEquiv_symm_apply (h : m * ℓ + a * n = 1) (τ z : G)
     (y : {y : G // z ^ (-a) * y ^ m = τ}) :
     ((rayFiberEquiv h τ z).symm y).val = z ^ ℓ * y.val ^ n := by rfl
 
+/-- Shearing the second coordinate preserves the Bézout relation. -/
+theorem shear_bezout (h : m * ℓ + a * n = 1) (k : ℤ) :
+    m * (ℓ - k * n) + (a + k * m) * n = 1 := by
+  rw [mul_sub, add_mul, mul_comm k m, mul_assoc m k n, add_comm (a * n), ← add_assoc,
+    sub_add_cancel, h]
+
 /-- Shifting the Bézout coefficients rescales the inverse parameter by `τ^k`. -/
 theorem parameter_shift (k : ℤ) {y : G} (hy : z ^ (-a) * y ^ m = τ) :
     z ^ (ℓ - a * k) * y ^ (n + m * k) = τ ^ k * (z ^ ℓ * y ^ n) := by
@@ -81,5 +88,12 @@ theorem parameter_shift (k : ℤ) {y : G} (hy : z ^ (-a) * y ^ m = τ) :
 theorem character_shift (a ℓ k : ℤ) (τ u : G) :
     τ ^ (ℓ - a * k) * (τ ^ k * u) ^ a = τ ^ ℓ * u ^ a := by
   rw [mul_zpow, ← mul_assoc, ← zpow_mul', ← zpow_add, sub_add_cancel]
+
+/-- Reassemble a signed power from its residue and the contribution from whole turns. -/
+theorem residue_mul_turns_eq_zpow {m : ℕ} [NeZero m] (α γ : G) {δ : G}
+    (hc : γ ^ (m : ℤ) = α * δ ^ n) (s : ℤ) :
+    γ ^ (s : ZMod m).val * α ^ (s / m) * δ ^ (n * (s / m)) = γ ^ s := by
+  rw [mul_assoc, zpow_mul, ← mul_zpow, ← hc, ← zpow_mul, ← zpow_natCast,
+    ZMod.val_intCast, ← zpow_add, Int.emod_add_mul_ediv]
 
 end MonomialFiber

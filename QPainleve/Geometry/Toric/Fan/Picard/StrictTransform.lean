@@ -117,8 +117,8 @@ private theorem strictTransformCoefficients_rayBoundaryIdeal [DecidableEq Φ.Ray
   simp only [Ray.rayDivisorToBoundary_subschemeι, ker_subschemeι] at h
   refine h.trans ?_
   funext j
-  have hmem := (s j).binomialCenterOnBoundary_mem_range_rayDivisorToBoundary_iff k hdim
-    (hm j) (hprim j) (c j) ρ
+  have hmem := (s j).binomialCenterOnBoundary_apply_mem_range_rayDivisorToBoundary_iff hdim
+    (hm j) (hprim j) k (c j) ρ (IsLocalRing.closedPoint k)
   by_cases hs : s j = ρ
   · simp only [ite_eq_left hs,
       ite_eq_left (hmem.mpr hs)]

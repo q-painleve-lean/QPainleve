@@ -70,6 +70,15 @@ variable {R M : Type*} [Semiring R] [AddCommMonoid M] [Module R M]
 
 include ht
 
+/-- An equivalence transporting membership exactly by a fixed step
+maps each step back by the opposite shift. -/
+theorem map_symm_of_mem_step_iff (n : ℤ) :
+    (F n).map T.symm.toLinearMap = F (n + -b) := by
+  rw [← Submodule.comap_equiv_eq_map_symm]
+  ext x
+  simpa only [Submodule.mem_comap, LinearEquiv.coe_toLinearMap, neg_add_cancel_right] using
+    ht (n + -b) x
+
 /-- All integral powers move the filtration by the corresponding multiple. -/
 theorem zpow_mem_step_iff (n m : ℤ) (x : M) :
     (T ^ m) x ∈ F (n + m * b) ↔ x ∈ F n := by
@@ -144,9 +153,11 @@ namespace LinearMap
 variable {R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
   {F : ℤ → Submodule R M} {b : ℤ} {T : M →ₗ[R] M}
 
-/-- At a nonvertical endpoint every difference from an invertible scalar
-is injective, for either sign of the nonzero shift. -/
-theorem injective_sub_smul_of_shift (ht : ∀ n x, T x ∈ F (n + b) ↔ x ∈ F n)
+/-- A nonzero shift has no unit eigenvalue. For positive shifts only forward
+transport is needed, and for negative shifts only reflection of membership. -/
+theorem injective_sub_smul_of_one_sided_shift
+    (hpos : 0 < b → ∀ n x, x ∈ F n → T x ∈ F (n + b))
+    (hneg : b < 0 → ∀ n x, T x ∈ F (n + b) → x ∈ F n)
     (hF : Antitone F) (hex : ⨆ n, F n = ⊤) (hsep : ⨅ n, F n = ⊥)
     (hb : b ≠ 0) (u : Rˣ) :
     Function.Injective (fun x ↦ T x - (u : R) • x) := by
@@ -156,12 +167,23 @@ theorem injective_sub_smul_of_shift (ht : ∀ n x, T x ∈ F (n + b) ↔ x ∈ F
   have heq : T (x - y) = (u : R) • (x - y) := by
     rw [map_sub, smul_sub]
     exact sub_eq_sub_iff_sub_eq_sub.mp he
-  have hh : HasFiltrationJump F (T (x - y)) (n + b) := by
-    rw [hasFiltrationJump_iff, add_right_comm, ht, ht]
-    exact hasFiltrationJump_iff.mp hn
-  rw [heq] at hh
-  have := HasFiltrationJump.unique hF hh ((hasFiltrationJump_smul_iff' u).mpr hn)
-  omega
+  have hu := (hasFiltrationJump_smul_iff' u).mpr hn
+  rcases lt_or_gt_of_ne hb with h | h
+  · apply (hasFiltrationJump_iff.mp hn).2
+    exact hneg h (n + 1) _ (by rw [heq]; exact hF (by omega : n + 1 + b ≤ n) hu.mem)
+  · apply (hasFiltrationJump_iff.mp hu).2
+    change (u : R) • (x - y) ∈ _
+    rw [← heq]
+    exact hF (by omega : n + 1 ≤ n + b) (hpos h n _ hn.mem)
+
+/-- At a nonvertical endpoint every difference from an invertible scalar
+is injective, for either sign of the nonzero shift. -/
+theorem injective_sub_smul_of_shift (ht : ∀ n x, T x ∈ F (n + b) ↔ x ∈ F n)
+    (hF : Antitone F) (hex : ⨆ n, F n = ⊤) (hsep : ⨅ n, F n = ⊥)
+    (hb : b ≠ 0) (u : Rˣ) :
+    Function.Injective (fun x ↦ T x - (u : R) • x) :=
+  injective_sub_smul_of_one_sided_shift (fun _ n x ↦ (ht n x).mpr)
+    (fun _ n x ↦ (ht n x).mp) hF hex hsep hb u
 
 end LinearMap
 

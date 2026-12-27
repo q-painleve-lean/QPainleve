@@ -7,7 +7,7 @@ module
 
 public import QPainleve.Geometry.Toric.Fan.Logarithmic.StarFactorization
 public import QPainleve.Geometry.Toric.Fan.Mutation.Resolution
-public import QPainleve.Geometry.Toric.BaseChange.Translation
+public import QPainleve.Geometry.Toric.BaseChange.Translation.Basic
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.IdealSheaf.VanishingIdeal

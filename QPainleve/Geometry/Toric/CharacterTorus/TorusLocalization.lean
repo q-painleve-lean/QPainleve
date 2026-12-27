@@ -7,8 +7,7 @@ module
 
 public import QPainleve.Geometry.Toric.CharacterTorus.Basic
 public import QPainleve.Geometry.Toric.CharacterTorus.Period.Localization
-public import TauCeti.Algebra.Group.FreeAbelianCharacter
-public import TauCeti.Geometry.Toric.Algebraic.Surface.Period.Map
+public import QPainleve.Geometry.Toric.Period.Map
 import TauCeti.Algebra.MonoidAlgebra.IntegrallyClosed
 public import TauCeti.Algebra.MonoidAlgebra.Units
 
@@ -54,6 +53,18 @@ theorem val_periodPointsEquiv (f : PeriodRing k d roots →ₐ[k] A) (x : K) :
       f (algebraMap (AddMonoidAlgebra k K) _ (AddMonoidAlgebra.single x 1)) := by
   change Units.val (algHomCharEquiv k K (algHomEquiv k d roots _ f).val (ofAdd x)) = _
   rw [val_algHomCharEquiv, algHomEquiv_apply]
+
+/-- Composition transports an admissible period by applying the coefficient map. -/
+theorem periodPointsEquiv_comp {R : Type*} [CommRing R] [Algebra k R]
+    (g : A →ₐ[k] R) (f : PeriodRing k d roots →ₐ[k] A) :
+    (periodPointsEquiv k d roots (g.comp f)).val =
+      (Units.map g.toMonoidHom).comp (periodPointsEquiv k d roots f).val := by
+  apply MonoidHom.ext
+  intro x
+  apply Units.ext
+  obtain ⟨x, rfl⟩ := ofAdd.surjective x
+  rw [val_periodPointsEquiv, MonoidHom.comp_apply, Units.coe_map, val_periodPointsEquiv]
+  rfl
 
 @[simp]
 theorem periodPointsEquiv_symm_single
@@ -183,6 +194,67 @@ theorem centerPointsEquiv_symm_apply
         AddMonoidAlgebra k (ι → ℤ) →* CenterRing k v d roots)
         (centers k ι i)) = t.val i := by
   rw [← centerPointsEquiv_apply, Equiv.apply_symm_apply]
+
+local notation "V" => Fintype.linearCombination ℤ v
+local notation "P" => PeriodRing k d roots
+local notation "C" => CenterRing k v d roots
+
+/-- Pull an admissible period function back to the marked center torus. -/
+def periodPullback : P →ₐ[k] C :=
+  let c := centerPointsEquiv k v d roots (AlgHom.id k C)
+  (periodPointsEquiv k d roots).symm ⟨periodMap v c.val, c.property⟩
+
+/-- The pullback carries a tuple of centers to its signed inverse period character. -/
+@[simp] theorem periodPointsEquiv_comp_periodPullback (f : C →ₐ[k] A) :
+    (periodPointsEquiv k d roots (f.comp (periodPullback k v d roots))).val =
+      periodMap v (centerPointsEquiv k v d roots f).val := by
+  rw [periodPointsEquiv_comp, periodPullback, Equiv.apply_symm_apply]
+  let c := centerPointsEquiv k v d roots (AlgHom.id k C)
+  have hs : (centerPointsEquiv k v d roots f).val =
+      fun i ↦ Units.map f.toMonoidHom (c.val i) := by
+    funext j
+    apply Units.ext
+    simp [c]
+  rw [hs]
+  exact (periodMap_map v _ f.toRingHom).symm
+
+/-- Pulling back a localized period monomial evaluates its signed inverse
+character in the localized center ring. -/
+@[simp] theorem periodPullback_single (x : L) :
+    periodPullback k v d roots (algebraMap (AddMonoidAlgebra k L) P
+      (AddMonoidAlgebra.single x 1)) =
+      algebraMap (AddMonoidAlgebra k (ι → ℤ)) C (periodMap v (centers k ι) (ofAdd x)) := by
+  let i := algebraMap (AddMonoidAlgebra k (ι → ℤ)) C
+  have hc : (centerPointsEquiv k v d roots (AlgHom.id k C)).val =
+      fun j ↦ Units.map i (centers k ι j) := by
+    funext j
+    apply Units.ext
+    simp [i]
+  have h := periodPointsEquiv_comp_periodPullback k v d roots (AlgHom.id k C)
+  rw [AlgHom.id_comp, hc, periodMap_map] at h
+  rw [← val_periodPointsEquiv, h]
+  rfl
+
+/-- Two admissible tuples lie over the same base point exactly when their periods agree. -/
+theorem comp_periodPullback_eq_iff (x y : C →ₐ[k] A) :
+    x.comp (periodPullback k v d roots) = y.comp (periodPullback k v d roots) ↔
+      periodMap v (centerPointsEquiv k v d roots x).val =
+        periodMap v (centerPointsEquiv k v d roots y).val := by
+  rw [← (periodPointsEquiv k d roots).injective.eq_iff, Subtype.ext_iff,
+    periodPointsEquiv_comp_periodPullback, periodPointsEquiv_comp_periodPullback]
+
+/-- Every admissible period has a lift to centers, functorially in the test algebra. -/
+theorem exists_section_periodPullback [Module.IsTorsionFree ℤ (V).range] :
+    ∃ σ : C →ₐ[k] P, σ.comp (periodPullback k v d roots) = AlgHom.id k P := by
+  let a := periodPointsEquiv k d roots (AlgHom.id k P)
+  obtain ⟨s, hs⟩ := periodMap_surjective v a.val
+  let c : {t : ι → Pˣ // Admissible d roots (periodMap v t)} :=
+    ⟨s, by rw [hs]; exact a.property⟩
+  refine ⟨(centerPointsEquiv k v d roots).symm c, ?_⟩
+  apply (periodPointsEquiv k d roots).injective
+  apply Subtype.ext
+  rw [periodPointsEquiv_comp_periodPullback, Equiv.apply_symm_apply]
+  exact hs
 
 end Centers
 

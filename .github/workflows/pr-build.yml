@@ -31,11 +31,11 @@ permissions:
   id-token: write  # reusable build job uses a telemetry-only OIDC audience
 jobs:
   validate:
-    uses: q-painleve-lean/TauCetiTools/.github/workflows/pr-build.yml@477a6f3cc803587398ebcfe43f91ba5c469f76a0
+    uses: q-painleve-lean/TauCetiTools/.github/workflows/pr-build.yml@96453fcac4be24d13c0fe4b094d7cb262a5eba50
     with:
       pr: ${{ inputs.pr || '' }}
       tools_repository: q-painleve-lean/TauCetiTools
-      tools_ref: 477a6f3cc803587398ebcfe43f91ba5c469f76a0
+      tools_ref: 96453fcac4be24d13c0fe4b094d7cb262a5eba50
       project_ref: ${{ github.workflow_sha }}
       lean_root: QPainleve
       roadmap_dir: QPainleveRoadmap

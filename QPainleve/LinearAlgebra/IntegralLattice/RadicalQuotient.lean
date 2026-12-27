@@ -7,6 +7,7 @@ module
 
 public import TauCeti.LinearAlgebra.IntegralLattice.RadicalQuotient
 public import TauCeti.LinearAlgebra.IntegralLattice.Rationalization
+import TauCeti.LinearAlgebra.Span.Basic
 import Mathlib.RingTheory.Flat.TorsionFree
 import TauCeti.LinearAlgebra.Dual.BaseChange
 import TauCeti.LinearAlgebra.TensorProduct.Kernel
@@ -86,3 +87,26 @@ theorem radicalQuotientIsometry_mk (P : Submodule ℤ M) (hP : P = B.ker) (x : M
   simp [radicalQuotientIsometry]
 
 end TauCeti.IntegralLattice.ofIntegralForm
+
+namespace TauCeti.IntegralLattice
+
+variable {V : Type*} [AddCommGroup V] [Module ℚ V] {L : IntegralLattice V}
+
+/-- Generation by vectors of a given square passes from a submodule to
+the quotient of its restriction by the radical. -/
+theorem span_vectorsOfNorm_radicalQuotient_restrict {S : Submodule ℤ L} {a : ℤ}
+    (h : S = span ℤ {x : L | x ∈ S ∧ L.integralForm x x = a}) :
+    span ℤ ((L.restrict S).radicalQuotient.vectorsOfNorm a) = ⊤ := by
+  let T := {x : S | L.integralForm x.val x.val = a}
+  have ht : span ℤ T = ⊤ := by
+    apply (Submodule.span_val_image_eq_iff S T).mp
+    exact (congrArg (span ℤ) (Subtype.image_preimage_val (S : Set L)
+      {x : L | L.integralForm x x = a})).trans h.symm
+  apply top_unique
+  rw [← Submodule.span_image_eq_top_of_surjective ht (L.restrictRadicalQuotientMap_surjective S)]
+  apply span_mono
+  rintro _ ⟨x, hx, rfl⟩
+  rw [mem_vectorsOfNorm_intCast, integralNorm_apply, integralForm_restrictRadicalQuotientMap]
+  exact hx
+
+end TauCeti.IntegralLattice

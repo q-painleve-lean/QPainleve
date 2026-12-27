@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Module.Filtration.Coefficient
-import Mathlib.LinearAlgebra.Isomorphisms
+import QPainleve.LinearAlgebra.Quotient.Coefficients
 import Mathlib.Order.SuccPred.Int
 import TauCeti.Algebra.Module.Submodule.Map
 
@@ -66,6 +66,59 @@ theorem iSup_vanishingStep_eq_top_iff :
   simp only [mem_vanishingStep, bddBelow_iff_subset_Ici, Function.support_subset_iff',
     Set.mem_Ici, not_le]
 
+section Diagonal
+
+variable {e : ℤ → M →ₗ[R] V} {A : Module.End R M} {c : ℤ → R}
+
+/-- A coefficientwise scalar action preserves every lower bound. -/
+theorem step_le_comap_of_diagonal (ha : ∀ i x, e i (A x) = c i • e i x) (s : ℤ) :
+    vanishingStep e s ≤ (vanishingStep e s).comap A := by
+  intro x hx
+  exact (mem_vanishingStep _).mpr fun i hi ↦ by
+    rw [ha, (mem_vanishingStep _).mp hx i hi, smul_zero]
+
+end Diagonal
+
+section Interval
+
+variable {R M V : Type*} [Ring R] [AddCommGroup M] [Module R M] [AddCommGroup V] [Module R V]
+    (e : ℤ → M →ₗ[R] V) (s t : ℤ)
+    (hs : ∀ v : ℤ → V, ∃ x ∈ vanishingStep e s, ∀ i ∈ Set.Ico s t, e i x = v i)
+
+/-- If arbitrary coefficients on an interval can be realized without earlier terms,
+these coefficients give coordinates on the corresponding subquotient. -/
+noncomputable def vanishingIntervalEquiv :
+    (vanishingStep e s).Subquotient (vanishingStep e t) ≃ₗ[R] (Set.Ico s t → V) := by
+  refine Submodule.quotientEquivPi (c := fun i ↦
+    (e i).comp (vanishingStep e s).subtype) _ ?_ ?_
+  · intro x
+    change x.val ∈ vanishingStep e t ↔ ∀ i ∈ Set.Ico s t, e i x.val = 0
+    rw [mem_vanishingStep]
+    refine ⟨fun h i hi ↦ h i hi.2, fun h i hit ↦ ?_⟩
+    exact (lt_or_ge i s).elim (fun hi ↦ (mem_vanishingStep _).mp x.property i hi)
+      fun hi ↦ h i ⟨hi, hit⟩
+  · intro v
+    obtain ⟨x, hx, h⟩ := hs v
+    exact ⟨⟨x, hx⟩, h⟩
+
+@[simp] theorem vanishingIntervalEquiv_mk (x : vanishingStep e s) (i : Set.Ico s t) :
+    vanishingIntervalEquiv e s t hs (Submodule.Quotient.mk x) i = e i x.val := by
+  rw [vanishingIntervalEquiv, Submodule.quotientEquivPi_mk]
+  rfl
+
+/-- Coefficientwise scalar actions descend diagonally in the interval coordinates. -/
+theorem vanishingIntervalEquiv_map_of_diagonal {A : Module.End R M} {c : ℤ → R}
+    (ha : ∀ i x, e i (A x) = c i • e i x)
+    (x : (vanishingStep e s).Subquotient (vanishingStep e t)) (i : Set.Ico s t) :
+    vanishingIntervalEquiv e s t hs (Submodule.Subquotient.map A
+      (step_le_comap_of_diagonal ha s) (step_le_comap_of_diagonal ha t) x) i =
+      c i • vanishingIntervalEquiv e s t hs x i := by
+  obtain ⟨y, rfl⟩ := Submodule.Quotient.mk_surjective _ x
+  rw [Submodule.Subquotient.map_mk, vanishingIntervalEquiv_mk, vanishingIntervalEquiv_mk]
+  exact ha i y.val
+
+end Interval
+
 section Grade
 
 variable {R M V : Type*} [Ring R] [AddCommGroup M] [Module R M]
@@ -87,8 +140,8 @@ noncomputable def vanishingGradeEquiv (s : ℤ) :
 
 end Grade
 
-/-- Transporting coefficients by injective maps shifts all vanishing conditions. -/
-theorem mem_vanishingStep_shift {T : M →ₗ[R] M} {b : ℤ}
+/-- A function shifting the zero conditions on coefficients shifts the filtration steps. -/
+theorem mem_vanishingStep_shift {T : M → M} {b : ℤ}
     (ht : ∀ n x, e n (T x) = 0 ↔ e (n - b) x = 0) (s : ℤ) (x : M) :
     T x ∈ vanishingStep e (s + b) ↔ x ∈ vanishingStep e s := by
   simp only [mem_vanishingStep, ht]
@@ -101,7 +154,7 @@ theorem map_vanishingStep_shift {T : M ≃ₗ[R] M} {b : ℤ}
     (ht : ∀ n x, e n (T x) = 0 ↔ e (n - b) x = 0) (s : ℤ) :
     (vanishingStep e s).map T.toLinearMap = vanishingStep e (s + b) := by
   rw [Submodule.map_equiv_eq_iff]
-  exact mem_vanishingStep_shift e (T := T.toLinearMap) ht s
+  exact mem_vanishingStep_shift e (T := T) ht s
 
 open Module.End
 

@@ -6,9 +6,10 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.Algebra.Algebra.Defs
+import TauCeti.Algebra.Group.Units.Basic
 
 /-!
-# Centrality of scalar units
+# Centrality and powers of scalar units
 -/
 
 public section
@@ -25,3 +26,10 @@ theorem Algebra.mul_eq_smul_of_units_mul_eq {R A : Type*} [CommSemiring R] [Semi
     (F : A) * X = q • ((X : A) * F) := by
   rw [Units.smul_def, Algebra.smul_def, ← mul_assoc]
   exact congrArg Units.val h
+
+/-- Left multiplication by a signed power of the image of a scalar unit
+is the action of that power of the original unit. -/
+theorem Units.coe_map_algebraMap_zpow_mul {R A : Type*} [CommSemiring R] [Semiring A]
+    [Algebra R A] (q : Rˣ) (i : ℤ) (x : A) :
+    ↑((Units.map (algebraMap R A : R →* A) q) ^ i) * x = q ^ i • x := by
+  rw [← Units.map_val_zpow (g := algebraMap R A) (u := q) rfl, Units.smul_def, Algebra.smul_def]

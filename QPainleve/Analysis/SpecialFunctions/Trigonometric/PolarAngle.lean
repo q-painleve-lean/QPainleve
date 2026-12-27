@@ -178,6 +178,16 @@ theorem polarAngle_step {x y : Fin 2 → ℝ} (hxy : 0 < det₂ x y) :
         ((le_of_not_gt hyx).trans ((polarAngle_le_pi_iff y).mpr hy'))
     simp [hn, hgap]
 
+/-- For vectors in the same angular half-turn, increasing polar angle
+gives nonnegative determinant. The horizontal axes belong to the upper half. -/
+theorem det₂_nonneg_of_polarAngle_le {x y : Fin 2 → ℝ} (hs : 0 ≤ x 1 ↔ 0 ≤ y 1)
+    (h : polarAngle x ≤ polarAngle y) : 0 ≤ det₂ x y := by
+  by_contra! hneg
+  have hp : 0 < det₂ y x := by rw [Module.Basis.detDualEquiv_swap]; exact neg_pos.mpr hneg
+  have hstep := polarAngle_step hp
+  rw [ite_eq_right (fun hw ↦ hw.1.not_ge (hs.mp hw.2))] at hstep
+  exact h.not_gt (sub_pos.mp hstep.1)
+
 /-- Between two directions less than a half-turn apart, the closed angular interval is
 characterized by two nonnegative determinants. -/
 theorem det₂_nonneg_iff_mem_angleInterval {x y v : Fin 2 → ℝ}

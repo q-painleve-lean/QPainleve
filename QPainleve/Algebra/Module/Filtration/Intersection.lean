@@ -7,6 +7,7 @@ module
 
 public import Mathlib.LinearAlgebra.TensorProduct.RightExactness
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
+import TauCeti.Algebra.Group.Action.Pow
 import QPainleve.Order.CompleteLattice
 
 /-!
@@ -56,6 +57,16 @@ theorem map_intersectionStep {F} {T : M ≃ₗ[R] M} {b : ι → ℤ}
   simpa only [intersectionStep, orderIsoMapComap_apply, ht, Pi.add_apply] using
     (Submodule.orderIsoMapComap T).map_iInf (fun i ↦ F i (h i))
 
+/-- Translate every bound by the degree of the kth power. -/
+theorem map_pow_intersectionStep {F} {T : M ≃ₗ[R] M} {b : ι → ℤ}
+    (ht : ∀ i s, (F i s).map T.toLinearMap = F i (s + b i)) (a : ι → ℤ) (k : ℕ) :
+    (intersectionStep F a).map (T.toLinearMap ^ k) = intersectionStep F (a + k • b) := by
+  induction k with
+  | zero => simp [Module.End.one_eq_id]
+  | succ k ih =>
+    rw [pow_succ', Module.End.mul_eq_comp, Submodule.map_comp, ih, map_intersectionStep ht,
+      succ_nsmul, add_assoc]
+
 /-- The intersection with a translate imposes the stronger bound at each label. -/
 theorem inf_map_iInf_shift {F : ι → ℤ → Submodule R M} {T : M ≃ₗ[R] M} {b : ι → ℤ}
     (ht : ∀ i s, (F i s).map T.toLinearMap = F i (s + b i))
@@ -66,14 +77,19 @@ theorem inf_map_iInf_shift {F : ι → ℤ → Submodule R M} {T : M ≃ₗ[R] M
     intersectionStep_def, iInf_inf_iInf_eq_iInf_max_of_antitone ha l (l + b)]
   simp [add_max]
 
+/-- A section in the union of each filtration has simultaneous lower bounds. -/
+theorem exists_mem_intersectionStep_of_mem_iSup {P : ι → ℤ → Submodule R M}
+    (ha : ∀ i, Antitone (P i)) {x : M} (hx : ∀ i, x ∈ ⨆ n, P i n) :
+    ∃ h : ι → ℤ, x ∈ intersectionStep P h := by
+  simp only [mem_intersectionStep]
+  exact Classical.axiomOfChoice fun i ↦
+    (mem_iSup_of_directed _ (ha i).directed_le).mp (hx i)
+
 /-- Exhaustive filtrations give simultaneous lower bounds for every element. -/
 theorem exists_mem_intersectionStep_of_iSup_eq_top {P : ι → ℤ → Submodule R M}
     (ha : ∀ i, Antitone (P i)) (hex : ∀ i, ⨆ n, P i n = ⊤) (x : M) :
-    ∃ h : ι → ℤ, x ∈ intersectionStep P h := by
-  simp only [mem_intersectionStep]
-  exact
-    Classical.axiomOfChoice fun i ↦
-      (mem_iSup_of_directed _ (ha i).directed_le).mp (by rw [hex]; exact mem_top)
+    ∃ h : ι → ℤ, x ∈ intersectionStep P h :=
+  exists_mem_intersectionStep_of_mem_iSup ha (x := x) fun i ↦ by rw [hex]; exact mem_top
 
 end
 
@@ -241,4 +257,31 @@ end
 end
 
 end IntersectionStep
+
+open scoped Pointwise
+
+section
+
+variable {ι R M : Type*} [Semiring R] [AddCommMonoid M] [Module R M]
+  {P : ι → ℤ → Submodule R M} {F : M ≃ₗ[R] M} {a : ι → ℤ}
+  (hf : ∀ i k, (P i k).map F.toLinearMap = P i (k + a i))
+
+include hf
+
+/-- Integer powers simultaneously translate the bounds by the degrees of the action. -/
+theorem zpow_smul_intersectionStep (l : ι → ℤ) (k : ℤ) :
+    F ^ k • intersectionStep P l = intersectionStep P (l + k • a) :=
+  TauCeti.zpow_smul_eq_add_zsmul (g := F) (c := intersectionStep P)
+    (fun h ↦ map_intersectionStep hf h) k l
+
+omit hf in
+/-- Intersecting two systems of bounds imposes their pointwise maximum. -/
+theorem intersectionStep_inf (ha : ∀ i, Antitone (P i)) (u v : ι → ℤ) :
+    intersectionStep P u ⊓ intersectionStep P v = intersectionStep P (u ⊔ v) := by
+  rw [intersectionStep_def, intersectionStep_def, intersectionStep_def,
+    iInf_inf_iInf_eq_iInf_max_of_antitone ha u v]
+  rfl
+
+end
+
 end Submodule
