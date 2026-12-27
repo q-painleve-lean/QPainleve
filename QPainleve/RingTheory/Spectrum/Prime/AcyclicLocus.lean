@@ -114,6 +114,7 @@ theorem isOpen_acyclicLocus [Projective R N] : IsOpen f.acyclicLocus := by
 
 /-- Global acyclicity of a map of finite modules with projective target
 is detected by its fibres over all primes. -/
+@[simp]
 theorem acyclicLocus_eq_univ_iff [Projective R N] : f.acyclicLocus = Set.univ ↔ Bijective f := by
   rw [Set.eq_univ_iff_forall, bijective_iff_forall_bijective_lTensor_residueField]
   rfl
