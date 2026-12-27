@@ -155,6 +155,19 @@ def basis : Module.Basis (ℤ × ℤ) R (Torus q) :=
 @[simp] theorem basis_apply (m : ℤ × ℤ) : basis q m = Z q m := by
   simp [basis, Z]
 
+@[simp] theorem basis_repr_Z (m : ℤ × ℤ) :
+    (basis q).repr (Z q m) = Finsupp.single m 1 := by
+  rw [← basis_apply, Module.Basis.repr_self]
+
+@[simp] theorem basis_repr_one : (basis q).repr 1 = Finsupp.single 0 1 := by
+  rw [← Z_zero q, basis_repr_Z]
+
+/-- The coefficient of an additive character in the twisted monoid basis. -/
+theorem basis_repr_apply (x : Torus q) (m : ℤ × ℤ) :
+    (basis q).repr x m =
+      (TwistedMonoidAlgebra.basis R _ (factor q)).repr x (ofAdd m) := by
+  simp only [basis, Module.Basis.repr_reindex_apply, Multiplicative.toAdd_symm_eq]
+
 @[simp] theorem Z_mul (m n : ℤ × ℤ) :
     Z q m * Z q n = ((q ^ twist m n : Rˣ) : R) • Z q (m + n) :=
   TwistedMonoidAlgebra.of_mul_of ..
@@ -247,6 +260,20 @@ def squareEquiv (u : Rˣ) (hu : q = u ^ 2) :
       ((u ^ ε m : Rˣ) : R) • Z q m := by
   apply (squareEquiv q u hu).injective
   simp [smul_smul, ← Units.val_mul]
+
+/-- Ring maps from the integral torus agree if they agree on scalars and characters. -/
+theorem ringHom_ext {B : Type*} [Semiring B] {f g : Torus q →+* B}
+    (hr : ∀ a, f (algebraMap R _ a) = g (algebraMap R _ a))
+    (hz : ∀ m, f (Z q m) = g (Z q m)) : f = g := by
+  have he : f.comp (orderedEquiv q).symm.toRingEquiv.toRingHom =
+      g.comp (orderedEquiv q).symm.toRingEquiv.toRingHom := by
+    apply QuantumTorus.ringHom_ext
+    · intro a
+      simpa using hr a
+    · intro m
+      simp [Algebra.smul_def, hr, hz]
+  exact RingHom.ext fun x ↦ by
+    simpa using DFunLike.congr_fun he (orderedEquiv q x)
 
 variable {A : Type*} [Semiring A] [Algebra R A]
 
@@ -357,7 +384,7 @@ def operatorEquiv : (Torus q →ₐ[R] A) ≃ Operators q A where
   operatorEquiv.symm_apply_apply f
 
 /-- The two coordinate characters suffice to determine an algebra action. -/
-theorem algHom_ext_of_generators {f g : Torus q →ₐ[R] A}
+@[ext] theorem algHom_ext_of_generators {f g : Torus q →ₐ[R] A}
     (hx : f (Z q (1, 0)) = g (Z q (1, 0))) (hf : f (Z q (0, 1)) = g (Z q (0, 1))) :
     f = g := by
   have h : f.comp (orderedEquiv q).symm.toAlgHom = g.comp (orderedEquiv q).symm.toAlgHom := by

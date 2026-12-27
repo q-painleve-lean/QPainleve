@@ -82,16 +82,12 @@ theorem change_symm :
       change q e.symm (γ.comp (AddEquiv.toMultiplicative e.symm).toMonoidHom)⁻¹
         (fun m n ↦ by simpa using (he (e.symm m) (e.symm n)).symm) := by
   apply AlgEquiv.coe_toAlgHom_injective
-  apply TwistedMonoidAlgebra.algHom_ext
-  intro i
-  rw [← ofAdd_toAdd i, ← Z_def]
-  simp
+  apply algHom_ext_of_generators <;> simp
 
 @[simp] theorem change_refl :
     change q (AddEquiv.refl _) 1 (fun _ _ ↦ rfl) = AlgEquiv.refl := by
   suffices h : ∀ m, change q (AddEquiv.refl _) 1 (fun _ _ ↦ rfl) (Z q m) = Z q m from
-    AlgEquiv.coe_toAlgHom_injective <| TwistedMonoidAlgebra.algHom_ext fun a ↦ by
-      simpa [Z_def] using h a.toAdd
+    AlgEquiv.coe_toAlgHom_injective (algHom_ext_of_generators (h _) (h _))
   intro m
   erw [change_Z]
   simp
@@ -105,8 +101,7 @@ theorem change_trans (d : (ℤ × ℤ) ≃+ (ℤ × ℤ)) (hd : ∀ m n, skew (d
   suffices h : ∀ m, ((change q e γ he).trans (change q d δ hd)) (Z q m) =
       change q (e.trans d) (γ * δ.comp (AddEquiv.toMultiplicative e).toMonoidHom)
         (fun m n ↦ (hd _ _).trans (he m n)) (Z q m) from
-    AlgEquiv.coe_toAlgHom_injective <| TwistedMonoidAlgebra.algHom_ext fun a ↦ by
-      simpa [Z_def] using h a.toAdd
+    AlgEquiv.coe_toAlgHom_injective (algHom_ext_of_generators (h _) (h _))
   intro m
   refine Eq.trans ?_ (change_Z q (e.trans d) (fun m n ↦ (hd _ _).trans (he m n))
     (γ * δ.comp (AddEquiv.toMultiplicative e).toMonoidHom) m).symm
@@ -268,10 +263,7 @@ theorem baseChange_tmul {S : Type*} [CommSemiring S] [Algebra R S] (r : Sˣ)
     Algebra.smul_def, mul_comm]
 
 @[simp] theorem mapCoeffs_id : mapCoeffs q q (RingHom.id R) rfl = RingHom.id _ := by
-  apply RingHom.ext
-  intro x
-  apply (orderedEquiv q).injective
-  simp [mapCoeffs_ordered]
+  apply ringHom_ext q <;> simp
 
 theorem mapCoeffs_comp (ψ : S →+* T) (hψ : ψ (r : S) = (t : T)) :
     (mapCoeffs r t ψ hψ).comp (mapCoeffs q r φ hφ) =
