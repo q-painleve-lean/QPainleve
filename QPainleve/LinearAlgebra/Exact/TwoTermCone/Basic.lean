@@ -59,13 +59,17 @@ def fromKernel : ker s →ₗ[R] Middle f r s g :=
   rw [fromKernel, LinearMap.comp_apply, mkQ_apply]
   exact congrArg Submodule.Quotient.mk (Subtype.ext (LinearMap.coe_fiberProductInlOfComp_apply ..))
 
+private theorem comap_range_prod_le_comap_range :
+    (range (f.prod r)).comap (ker (s.coprod (-g))).subtype ≤ (range r).comap
+      ((LinearMap.snd R B U).comp (ker (s.coprod (-g))).subtype) := by
+  rw [Submodule.comap_comp]
+  exact Submodule.comap_mono (LinearMap.range_le_comap_range_of_comp_eq
+    (f := LinearMap.id) (LinearMap.snd_comp_prod f r))
+
 /-- Project a cycle to the cokernel of the first row. -/
 def toCokernel : Middle f r s g →ₗ[R] U ⧸ range r :=
   ((range (f.prod r)).comap (ker (s.coprod (-g))).subtype).mapQ (range r)
-    ((LinearMap.snd R B U).comp (ker (s.coprod (-g))).subtype) (by
-      rw [Submodule.comap_comp]
-      exact Submodule.comap_mono (LinearMap.range_le_comap_range_of_comp_eq
-        (f := LinearMap.id) (LinearMap.snd_comp_prod f r)))
+    ((LinearMap.snd R B U).comp (ker (s.coprod (-g))).subtype) (comap_range_prod_le_comap_range ..)
 
 @[simp] theorem toCokernel_mk (x : ker (s.coprod (-g))) :
     toCokernel f r s g (Submodule.Quotient.mk x) = Submodule.Quotient.mk x.val.2 := by
@@ -116,25 +120,20 @@ theorem exact_onKernels_fromKernel :
 supported entirely on the second row. -/
 theorem exact_fromKernel_toCokernel (h : s.comp f = g.comp r) :
     Exact (fromKernel f r s g) (toCokernel f r s g) := by
-  intro z
-  induction z using Submodule.Quotient.induction_on with
-  | _ x =>
-    rw [toCokernel_mk, Quotient.mk_eq_zero]
-    constructor
-    · rintro ⟨a, ha⟩
-      have hb : x.val.1 - f a ∈ ker s := by
-        have hx := mem_ker.mp x.property
-        rw [coprod_apply, LinearMap.neg_apply, ← sub_eq_add_neg, sub_eq_zero] at hx
-        rw [mem_ker, map_sub, ← comp_apply, h, comp_apply, ha, hx, sub_self]
-      refine ⟨⟨_, hb⟩, ?_⟩
-      rw [fromKernel_apply, Submodule.Subquotient.mk_eq_mk_iff]
-      refine ⟨-a, Prod.ext ?_ ?_⟩
-      · simp
-      simp [ha]
-    · rintro ⟨x', he⟩
-      rw [fromKernel_apply, Submodule.Subquotient.mk_eq_mk_iff] at he
-      obtain ⟨a, ha⟩ := he
-      exact ⟨-a, by simpa using congrArg (fun p ↦ -p.2) ha⟩
+  let K := ker (s.coprod (-g))
+  let q := (range (f.prod r)).comap K.subtype
+  have he := LinearMap.exact_fiberProductInlOfComp g (LinearMap.exact_subtype_ker_map s)
+  let π := (LinearMap.snd R B U).comp K.subtype
+  have hm := he.exact_mapQ_iff (p := ⊥) bot_le (comap_range_prod_le_comap_range f r s g)
+  have hmap : range r ≤ q.map π := by
+    dsimp only [π, q]
+    rw [Submodule.map_comp, Submodule.map_comap_subtype,
+      inf_eq_right.mpr (range_prod_le_ker_coprod_neg f r s g h), ← LinearMap.range_comp,
+      LinearMap.snd_comp_prod]
+  have hx := hm.mpr (inf_le_right.trans hmap)
+  have heq := (Submodule.mkQ_surjective (⊥ : Submodule R (ker s))).comp_exact_iff_exact.mpr hx
+  rw [Submodule.mapQ_mkQ] at heq
+  exact heq
 
 theorem exact_toCokernel_onCokernels :
     Exact (toCokernel f r s g) (onCokernels f r s g h) := by

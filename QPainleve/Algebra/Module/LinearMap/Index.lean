@@ -34,12 +34,6 @@ theorem finite_quotient_range_coprod [Module.Finite K (U ⧸ range r)] :
   exact Module.Finite.of_surjective _ (Submodule.factor_surjective
     (show range r ≤ range r ⊔ range t from le_sup_left))
 
-private noncomputable def quotientRangeInlEquiv (K A H : Type*) [Ring K]
-    [AddCommGroup A] [Module K A] [AddCommGroup H] [Module K H] :
-    ((A × H) ⧸ range (inl K A H)) ≃ₗ[K] H :=
-  (Submodule.quotEquivOfEq _ _ (by rw [range_inl, ker_snd])).trans
-    ((snd K A H).quotKerEquivOfSurjective snd_surjective)
-
 /-- Adding a Noetherian module to the source of a linear map with finite kernel
 preserves finiteness of the kernel. -/
 theorem finite_ker_coprod [Module.Finite K (ker r)] [IsNoetherian K H] :
@@ -51,9 +45,10 @@ theorem finite_ker_coprod [Module.Finite K (ker r)] [IsNoetherian K H] :
     infer_instance
   let u := i.kerCompToKer p
   have : Module.Finite K (range u) := Module.Finite.of_surjective _ u.surjective_rangeRestrict
+  let e := (Function.Exact.inl_snd (R := K) (M := A) (N := H)).linearEquivOfSurjective
+    snd_surjective
   have : IsNoetherian K ((A × H) ⧸ range i) :=
-    isNoetherian_of_injective (quotientRangeInlEquiv K A H).toLinearMap
-      (quotientRangeInlEquiv K A H).injective
+    isNoetherian_of_injective e.toLinearMap e.injective
   exact (i.exact_kerCompToKer_kerToCoker p).moduleFinite
 
 end Ring
@@ -64,12 +59,13 @@ variable {K A H U : Type*} [DivisionRing K] [AddCommGroup A] [Module K A]
 
 /-- The extra domain contributes exactly its dimension to the index. The map
 out of it can be arbitrary, including zero and maps landing in the old range. -/
-theorem index_coprod [FiniteDimensional K (ker r)] [FiniteDimensional K (U ⧸ range r)]
+@[simp] theorem index_coprod [FiniteDimensional K (ker r)] [FiniteDimensional K (U ⧸ range r)]
     [FiniteDimensional K H] :
     (r.coprod t).index = r.index + finrank K H := by
   let i := inl K A H
   have hi : ker i = ⊥ := ker_inl
-  let e := quotientRangeInlEquiv K A H
+  let e := (Function.Exact.inl_snd (R := K) (M := A) (N := H)).linearEquivOfSurjective
+    snd_surjective
   let := Module.Finite.of_surjective _ e.symm.surjective
   have : Module.Finite K (ker i) := by rw [hi]; infer_instance
   let := finite_ker_coprod r t
