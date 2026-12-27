@@ -39,6 +39,15 @@ local notation "ℒ" => fun d : ℤ ↦
 
 variable {n : ℕ} {a : ℤ} {V Q : (projectiveLine k).Modules}
 
+private theorem degree_le_of_hom_eq_zero {J : Type*} [Finite J] (d : J → ℤ)
+    (e : Q ≅ ⨁ fun j ↦ 𝒪(d j)) (h : ∀ f : 𝒪(a + 1) ⟶ Q, f = 0) (j : J) : d j ≤ a := by
+  by_contra! hlt
+  obtain ⟨g, hg⟩ := @exists_ne _
+    ((nontrivial_hom_twistingSheaf_iff k (m := a + 1) (n := d j)).mpr (by omega)) 0
+  let D := fun j ↦ 𝒪(d j)
+  apply hg
+  simpa using congrArg (· ≫ e.hom ≫ biproduct.π D j) (h (g ≫ biproduct.ι D j ≫ e.inv))
+
 /-- A maximal line splits off whenever the quotient is already split, and its
 degree bounds every summand of that quotient. -/
 theorem splitting_of_maximal_of_split_quotient
@@ -53,13 +62,11 @@ theorem splitting_of_maximal_of_split_quotient
     hS.surjective_comp_of_subsingleton_cohomology_tensor_dual (ℒ b)
       (subsingleton_cohomology_one_tensor_dual k (A := ℒ a) (B := ℒ b)
         (by simpa only [eulerDegree_twistingSheaf] using hb))
-  have hd (j : J) : d j ≤ a := by
-    by_contra! h
-    obtain ⟨g, hg⟩ := @exists_ne _
-      ((nontrivial_hom_twistingSheaf_iff k (m := a + 1) (n := d j)).mpr (by omega)) 0
-    obtain ⟨f, hf⟩ := lift (a + 1) le_rfl (g ≫ biproduct.ι D j ≫ e.inv)
-    apply hg
-    simpa [hmax f] using congrArg (· ≫ e.hom ≫ biproduct.π D j) hf.symm
+  have hd : ∀ j, d j ≤ a := by
+    apply degree_le_of_hom_eq_zero d e
+    intro g
+    obtain ⟨f, rfl⟩ := lift (a + 1) le_rfl g
+    simp [hmax f]
   refine ⟨hd, ?_⟩
   choose s hs using fun j ↦ lift (d j) (by have := hd j; omega) (biproduct.ι D j ≫ e.inv)
   have ht : biproduct.desc (f := D) s ≫ p = e.inv := by
@@ -117,10 +124,18 @@ theorem exists_iso_biproduct_twistingSheaf (E : FiniteLocallyFreeSheaf.FixedRank
 degrees bounded by its degree and in nonincreasing order. -/
 theorem exists_iso_biproduct_twistingSheaf_of_maximal
     (E : FiniteLocallyFreeSheaf.FixedRank P (n + 1)) (i : 𝒪(a) ⟶ E.obj.obj)
-    (hi : ∀ x : P, (Scheme.Modules.pullback ((projectiveLine k).fromSpecResidueField x)).map i ≠ 0)
+    (hi : i ≠ 0)
     (hmax : ∀ f : 𝒪(a + 1) ⟶ E.obj.obj, f = 0) :
     ∃ (d : Fin n → ℤ) (e : E.obj.obj ≅ 𝒪(a) ⊞ ⨁ fun j ↦ 𝒪(d j)),
-      Antitone d ∧ (∀ j, d j ≤ a) ∧ i ≫ e.hom = biprod.inl :=
-  splitMaximal exists_iso_biproduct_twistingSheaf E i hi hmax
+      Antitone d ∧ (∀ j, d j ≤ a) ∧ i ≫ e.hom = biprod.inl := by
+  refine splitMaximal exists_iso_biproduct_twistingSheaf E i
+    (pullback_twisting_hom_ne_zero_of_maximal k E.obj i hi ?_) hmax
+  obtain ⟨d, _, ⟨e⟩⟩ := exists_iso_biproduct_twistingSheaf E
+  have hd := degree_le_of_hom_eq_zero d e hmax
+  intro b hb g
+  apply (cancel_mono e.hom).mp
+  refine biproduct.hom_ext _ _ fun j ↦ ?_
+  rw [zero_comp, zero_comp]
+  exact hom_twistingSheaf_eq_zero_of_lt k ((hd j).trans_lt hb) _
 
 end TauCeti.AlgebraicGeometry.projectiveLine
