@@ -7,6 +7,7 @@ module
 
 public import QPainleve.Algebra.QuantumTorus.IntegralTwist
 import Mathlib.LinearAlgebra.Basis.Bilinear
+import TauCeti.Algebra.QuantumTorus.Map
 import TauCeti.Algebra.Group.Units.Basic
 
 /-!
@@ -52,13 +53,11 @@ def change (he : ∀ m n, skew (e m) (e n) = skew m n) : Torus q ≃ₐ[R] Torus
   apply (change q e γ he).injective
   simp [smul_smul]
 
-theorem equiv_ext {f g : Torus q ≃ₐ[R] Torus q} (h : ∀ m, f (Z q m) = g (Z q m)) :
-    f = g :=
-  AlgEquiv.coe_toAlgHom_injective <| algHom_ext h
-
 @[simp] theorem change_refl :
     change q (AddEquiv.refl _) 1 (fun _ _ ↦ rfl) = AlgEquiv.refl := by
-  apply equiv_ext
+  suffices h : ∀ m, change q (AddEquiv.refl _) 1 (fun _ _ ↦ rfl) (Z q m) = Z q m from
+    AlgEquiv.coe_toAlgHom_injective <| TwistedMonoidAlgebra.algHom_ext fun a ↦ by
+      simpa [Z_def] using h a.toAdd
   intro m
   erw [change_Z]
   simp
@@ -69,30 +68,17 @@ theorem change_trans (d : (ℤ × ℤ) ≃+ (ℤ × ℤ)) (hd : ∀ m n, skew (d
     (change q e γ he).trans (change q d δ hd) =
       change q (e.trans d) (γ * δ.comp (AddEquiv.toMultiplicative e).toMonoidHom)
         (fun m n ↦ (hd _ _).trans (he m n)) := by
-  apply equiv_ext
+  suffices h : ∀ m, ((change q e γ he).trans (change q d δ hd)) (Z q m) =
+      change q (e.trans d) (γ * δ.comp (AddEquiv.toMultiplicative e).toMonoidHom)
+        (fun m n ↦ (hd _ _).trans (he m n)) (Z q m) from
+    AlgEquiv.coe_toAlgHom_injective <| TwistedMonoidAlgebra.algHom_ext fun a ↦ by
+      simpa [Z_def] using h a.toAdd
   intro m
   refine Eq.trans ?_ (change_Z q (e.trans d) (fun m n ↦ (hd _ _).trans (he m n))
     (γ * δ.comp (AddEquiv.toMultiplicative e).toMonoidHom) m).symm
   rw [AlgEquiv.trans_apply, change_Z, map_smul, change_Z, mul_apply,
     Units.val_mul, mul_smul]
   rfl
-
-/-- Translation with the basis fixed. -/
-def translate : Torus q ≃ₐ[R] Torus q := change q (AddEquiv.refl _) γ fun _ _ ↦ rfl
-
-theorem translate_def :
-    translate q γ = change q (AddEquiv.refl _) γ (fun _ _ ↦ rfl) := (rfl)
-
-@[simp] theorem translate_one : translate q 1 = AlgEquiv.refl := change_refl q
-
-@[simp] theorem translate_Z (m : ℤ × ℤ) :
-    translate q γ (Z q m) = (γ (ofAdd m) : R) • Z q m :=
-  change_Z q _ _ _ _
-
-theorem translate_mul (δ : Multiplicative (ℤ × ℤ) →* Rˣ) :
-    translate q (γ * δ) = (translate q γ).trans (translate q δ) := by
-  exact (change_trans q (AddEquiv.refl _) (fun _ _ ↦ rfl) γ
-    (AddEquiv.refl _) (fun _ _ ↦ rfl) δ).symm
 
 section Scalars
 
@@ -119,16 +105,14 @@ def baseChange (hr : algebraMap R S (q : R) = (r : S)) :
         one_mul, Z_mul, Z_mul, TensorProduct.tmul_smul, algebra_compatible_smul S,
         map_smul, Units.map_val_zpow hr, extendLinear_Z]
 
-theorem baseChange_one_tmul_Z (m : ℤ × ℤ) :
-    baseChange q r hr (1 ⊗ₜ[R] Z q m) = Z r m := extendLinear_Z q r m
-
-@[simp] theorem baseChange_symm_Z (m : ℤ × ℤ) :
-    (baseChange q r hr).symm (Z r m) = 1 ⊗ₜ[R] Z q m :=
-  (baseChange q r hr).symm_apply_eq.mpr (baseChange_one_tmul_Z q r hr m).symm
-
 @[simp] theorem baseChange_tmul_Z (s : S) (m : ℤ × ℤ) :
     baseChange q r hr (s ⊗ₜ[R] Z q m) = s • Z r m := by
-  rw [TensorProduct.tmul_eq_smul_one_tmul, map_smul, baseChange_one_tmul_Z]
+  rw [TensorProduct.tmul_eq_smul_one_tmul, map_smul]
+  exact congrArg (s • ·) (extendLinear_Z q r m)
+
+@[simp] theorem baseChange_symm_Z (m : ℤ × ℤ) :
+    (baseChange q r hr).symm (Z r m) = 1 ⊗ₜ[R] Z q m := by
+  simp [AlgEquiv.symm_apply_eq]
 
 /-- The transition between two trivializations pulls back to the transition
 with the same lattice map and the scalar extension of the translation. -/
@@ -147,7 +131,7 @@ theorem baseChange_change :
     exact h m
   intro m
   rw [change_Z, TensorProduct.tmul_smul, algebra_compatible_smul S, map_smul,
-    baseChange_one_tmul_Z, baseChange_one_tmul_Z, change_Z]
+    baseChange_tmul_Z, baseChange_tmul_Z, one_smul, one_smul, change_Z]
   rfl
 
 end Scalars
@@ -156,53 +140,67 @@ variable {S T : Type*} [CommSemiring S] [CommSemiring T] (r : Sˣ) (t : Tˣ)
   (φ : R →+* S) (hφ : φ (q : R) = (r : S))
 
 /-- The map of integral tori induced by a coefficient homomorphism. -/
-def mapCoeffs : Torus q →+* Torus r :=
-  letI := φ.toAlgebra
-  (baseChange q r hφ).toRingEquiv.toRingHom.comp
-    Algebra.TensorProduct.includeRight.toRingHom
+noncomputable def mapCoeffs : Torus q →+* Torus r :=
+  (orderedEquiv r).symm.toRingEquiv.toRingHom.comp
+    ((QuantumTorus.mapRingHom ordered φ hφ).comp (orderedEquiv q).toRingEquiv.toRingHom)
 
 @[simp] theorem mapCoeffs_Z (m : ℤ × ℤ) :
     mapCoeffs q r φ hφ (Z q m) = Z r m := by
-  let _ := φ.toAlgebra
-  exact baseChange_one_tmul_Z q r hφ m
+  simp [mapCoeffs, QuantumTorus.mapRingHom_smul, Units.map_val_zpow hφ, smul_smul]
 
 @[simp] theorem mapCoeffs_smul (a : R) (x : Torus q) :
     mapCoeffs q r φ hφ (a • x) = φ a • mapCoeffs q r φ hφ x := by
-  let _ := φ.toAlgebra
-  change baseChange q r hφ (1 ⊗ₜ[R] (a • x)) =
-    φ a • baseChange q r hφ (1 ⊗ₜ[R] x)
-  rw [TensorProduct.tmul_smul, algebra_compatible_smul S, map_smul]
-  rfl
+  simp [mapCoeffs, QuantumTorus.mapRingHom_smul]
 
 /-- The images of all normalized monomials characterize extension of coefficients. -/
 theorem eq_mapCoeffs (f : Torus q →+* Torus r)
     (hs : ∀ a x, f (a • x) = φ a • f x) (hz : ∀ m, f (Z q m) = Z r m) :
     f = mapCoeffs q r φ hφ := by
-  let F : Torus q →ₛₗ[φ] Torus r := { f.toAddMonoidHom with map_smul' := hs }
-  let G : Torus q →ₛₗ[φ] Torus r :=
-    { (mapCoeffs q r φ hφ).toAddMonoidHom with map_smul' := mapCoeffs_smul q r φ hφ }
-  have h : F = G := (basis q).ext fun m ↦ by
-    rw [basis_apply]
-    exact (hz m).trans (mapCoeffs_Z q r φ hφ m).symm
-  exact RingHom.ext fun x ↦ LinearMap.congr_fun h x
+  have he : f.comp (orderedEquiv q).symm.toRingEquiv.toRingHom =
+      (mapCoeffs q r φ hφ).comp (orderedEquiv q).symm.toRingEquiv.toRingHom := by
+    apply QuantumTorus.ringHom_ext
+    · intro a
+      simp [Algebra.algebraMap_eq_smul_one, hs]
+    · intro m
+      simp [hs, hz]
+  exact RingHom.ext fun x ↦ by
+    simpa using DFunLike.congr_fun he (orderedEquiv q x)
 
-@[simp] theorem mapCoeffs_id : mapCoeffs q q (RingHom.id R) rfl = RingHom.id _ :=
-  (eq_mapCoeffs q q _ rfl _ (fun _ _ ↦ rfl) (fun _ ↦ rfl)).symm
+@[simp] theorem mapCoeffs_id : mapCoeffs q q (RingHom.id R) rfl = RingHom.id _ := by
+  ext x
+  simp [mapCoeffs]
 
 theorem mapCoeffs_comp (ψ : S →+* T) (hψ : ψ (r : S) = (t : T)) :
     (mapCoeffs r t ψ hψ).comp (mapCoeffs q r φ hφ) =
       mapCoeffs q t (ψ.comp φ) ((congrArg ψ hφ).trans hψ) := by
+  ext x
+  have h := DFunLike.congr_fun (QuantumTorus.mapRingHom_comp ordered ψ hψ φ hφ)
+    (orderedEquiv q x)
+  simp only [RingHom.comp_apply] at h
+  simp [mapCoeffs, h]
+
+/-- On a pure tensor with coefficient one, base change gives the transported coefficient map. -/
+theorem mapCoeffs_eq_baseChange :
+  mapCoeffs q r φ hφ =
+    letI := φ.toAlgebra
+    (baseChange q r hφ).toRingEquiv.toRingHom.comp
+      Algebra.TensorProduct.includeRight.toRingHom := by
+  symm
   apply eq_mapCoeffs
-  · intro a x
-    simp only [RingHom.comp_apply, mapCoeffs_smul]
+  · intro a y
+    let _ := φ.toAlgebra
+    change baseChange q r hφ (1 ⊗ₜ[R] (a • y)) = φ a • baseChange q r hφ (1 ⊗ₜ[R] y)
+    rw [TensorProduct.tmul_smul, algebra_compatible_smul S, map_smul]
+    rfl
   · intro m
-    simp
+    let _ := φ.toAlgebra
+    exact extendLinear_Z q r m
 
 theorem mapCoeffs_change (x : Torus q) :
     mapCoeffs q r φ hφ (change q e γ he x) =
       change r e ((Units.map φ.toMonoidHom).comp γ) he (mapCoeffs q r φ hφ x) := by
+  rw [mapCoeffs_eq_baseChange]
   let _ := φ.toAlgebra
-  have h := DFunLike.congr_fun (baseChange_change q e he γ r hφ) (1 ⊗ₜ[R] x)
-  exact h
+  exact DFunLike.congr_fun (baseChange_change q e he γ r hφ) (1 ⊗ₜ[R] x)
 
 end QPainleve.IntegralTorus

@@ -6,7 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.Algebra.QuantumTorus.Basic
-import QPainleve.Algebra.Algebra.Units
+import TauCeti.LinearAlgebra.Determinant.Prod
+import TauCeti.LinearAlgebra.BilinearMap.Multilinear
 
 /-!
 # Integral twist of the plane quantum torus
@@ -83,9 +84,11 @@ def ordered : LinearMap.BilinForm ℤ (ℤ × ℤ) :=
 theorem ordered_apply (m n : ℤ × ℤ) : ordered m n = m.2 * n.1 := (rfl)
 
 /-- Negative determinant in positive coordinates. -/
-def skew : LinearMap.BilinForm ℤ (ℤ × ℤ) := ordered - ordered.flip
+def skew : LinearMap.BilinForm ℤ (ℤ × ℤ) :=
+  -((Module.Basis.finTwoProd ℤ).det.toMultilinearMap.toBilinMap)
 
-theorem skew_apply (m n : ℤ × ℤ) : skew m n = m.2 * n.1 - n.2 * m.1 := (rfl)
+theorem skew_apply (m n : ℤ × ℤ) : skew m n = m.2 * n.1 - n.2 * m.1 := by
+  simp [skew, MultilinearMap.toBilinMap_apply, Module.Basis.det_finTwoProd_apply, mul_comm]
 
 /-- Integral multiplication exponent. -/
 def twist (m n : ℤ × ℤ) : ℤ := ordered m n + weight m + weight n - weight (m + n)
@@ -145,10 +148,6 @@ def basis : Module.Basis (ℤ × ℤ) R (Torus q) :=
     (basis q).repr (Z q m) = Finsupp.single m 1 := by
   rw [← basis_apply, Module.Basis.repr_self]
 
-theorem basis_repr_apply (x : Torus q) (m : ℤ × ℤ) :
-    (basis q).repr x m = (TwistedMonoidAlgebra.basis R _ (factor q)).repr x (ofAdd m) :=
-  Module.Basis.repr_reindex_apply ..
-
 @[simp] theorem Z_mul (m n : ℤ × ℤ) :
     Z q m * Z q n = ((q ^ twist m n : Rˣ) : R) • Z q (m + n) :=
   TwistedMonoidAlgebra.of_mul_of ..
@@ -176,18 +175,15 @@ theorem Z_boundary_mul (v m : ℤ × ℤ) :
 
 /-- Invertible normalized character with its explicit inverse. -/
 def ZUnit (m : ℤ × ℤ) : (Torus q)ˣ :=
-  have h : Z q m * (((q ^ ε m : Rˣ) : R) • Z q (-m)) = 1 := by
-    rw [mul_smul_comm, Z_mul, twist_neg, add_neg_cancel, smul_smul, ← Units.val_mul]
-    simp
-  ⟨Z q m, ((q ^ ε m : Rˣ) : R) • Z q (-m), h, by
-    have hu : IsUnit (Z q m) := TwistedMonoidAlgebra.isUnit_of (ofAdd m)
-    apply hu.mul_eq_left.mp
-    rw [← mul_assoc, h, one_mul]⟩
+  (TwistedMonoidAlgebra.isUnit_of (α := factor q) (ofAdd m)).unit
 
 @[simp] theorem val_ZUnit (m : ℤ × ℤ) : (ZUnit q m : Torus q) = Z q m := (rfl)
 
 @[simp] theorem val_inv_ZUnit (m : ℤ × ℤ) :
-    (↑(ZUnit q m)⁻¹ : Torus q) = ((q ^ ε m : Rˣ) : R) • Z q (-m) := (rfl)
+    (↑(ZUnit q m)⁻¹ : Torus q) = ((q ^ ε m : Rˣ) : R) • Z q (-m) := by
+  apply Units.inv_eq_of_mul_eq_one_right
+  rw [val_ZUnit, mul_smul_comm, Z_mul, twist_neg, add_neg_cancel, smul_smul, ← Units.val_mul]
+  simp
 
 /-- The inverse character in the unit group, including the parity correction. -/
 theorem ZUnit_inv_eq_map_mul (m : ℤ × ℤ) :
@@ -262,11 +258,12 @@ theorem zpow_comm (i j : ℤ) :
   let c : Aˣ := Units.map (algebraMap R A) q
   have h : SemiconjBy p.F p.X (c * p.X) := p.relation
   have hj := (h.zpow_right j).eq
-  rw [(Algebra.commute_map_unit_left q p.X).mul_zpow] at hj
+  rw [(Commute.units_of_val (Algebra.commute_algebraMap_left (q : R) (p.X : A))).mul_zpow] at hj
   have h' : SemiconjBy (p.X ^ j) p.F ((c ^ j)⁻¹ * p.F) := by
     rw [SemiconjBy, mul_assoc, hj, ← mul_assoc, inv_mul_cancel_left]
   have hi := (h'.zpow_right i).eq
-  rw [((Algebra.commute_map_unit_left q p.F).zpow_left j).inv_left.mul_zpow,
+  have hqc : Commute c p.F := Commute.units_of_val (Algebra.commute_algebraMap_left _ _)
+  rw [(hqc.zpow_left j).inv_left.mul_zpow,
     inv_zpow, mul_assoc] at hi
   rw [map_zpow, mul_comm i j, zpow_mul, mul_assoc, hi, mul_inv_cancel_left]
 
@@ -276,10 +273,13 @@ def orderedHom : QuantumTorus R (ℤ × ℤ) q ordered →ₐ[R] A :=
     have h : (p.X ^ m.1 * p.F ^ m.2) * (p.X ^ n.1 * p.F ^ n.2) =
         Units.map (algebraMap R A) (q ^ ordered m n) *
           (p.X ^ (m + n).1 * p.F ^ (m + n).2) := by
+      have hq : Commute (Units.map (algebraMap R A) (q ^ (m.2 * n.1))) (p.X ^ m.1) :=
+        Commute.units_of_val (Algebra.commute_algebraMap_left _ _)
       rw [ordered_apply, Prod.fst_add, Prod.snd_add, zpow_add, zpow_add,
         mul_assoc, ← mul_assoc (p.F ^ m.2), p.zpow_comm,
         mul_assoc _ (p.X ^ n.1), mul_assoc _ (p.X ^ n.1 * _),
-        ← mul_assoc (p.X ^ m.1), (Algebra.commute_map_unit_left _ _).symm.eq]
+        ← mul_assoc (p.X ^ m.1),
+        hq.symm.eq]
       simp only [mul_assoc]
     exact (congrArg Units.val h).trans (Algebra.smul_def _ _).symm
 
@@ -297,11 +297,6 @@ def lift : Torus q →ₐ[R] A := p.orderedHom.comp (orderedEquiv q).toAlgHom
 end Operators
 
 variable {q}
-
-/-- Algebra maps are determined by their values on the normalized characters. -/
-@[ext] theorem algHom_ext {f g : Torus q →ₐ[R] A} (h : ∀ m, f (Z q m) = g (Z q m)) :
-    f = g :=
-  TwistedMonoidAlgebra.algHom_ext fun a ↦ h a.toAdd
 
 /-- Read off X and F in ordered coordinates. -/
 def operators (f : Torus q →ₐ[R] A) : Operators q A :=
@@ -336,7 +331,7 @@ def operatorEquiv : (Torus q →ₐ[R] A) ≃ Operators q A where
       fin_cases i
       all_goals simp [operators]
     ext a
-    simp [Operators.lift, h, smul_smul]
+    simp [Operators.lift, h]
   right_inv p := by
     apply Operators.ext <;> apply Units.ext <;> simp [operators, Operators.lift, smul_smul]
 
