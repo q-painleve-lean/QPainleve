@@ -7,7 +7,6 @@ module
 
 public import Mathlib.LinearAlgebra.TensorProduct.RightExactness
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
-public import Mathlib.Algebra.Module.Submodule.Pointwise
 import TauCeti.Algebra.Group.Action.Pow
 import QPainleve.Order.CompleteLattice
 

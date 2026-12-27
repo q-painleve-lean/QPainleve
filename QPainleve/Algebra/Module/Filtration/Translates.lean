@@ -7,6 +7,7 @@ module
 
 public import QPainleve.Algebra.Module.Filtration.Intersection
 import QPainleve.Algebra.Module.Filtration.Approximation
+import QPainleve.LinearAlgebra.Submodule.IntervalGluing
 
 /-!
 # Recovering the ambient module from vertical translates
@@ -148,5 +149,17 @@ theorem iSup_zpow_smul_eq_top (hne : ∀ i, a i ≠ 0) (hex : ∀ i, ⨆ k, P i 
   obtain ⟨n, y, hy, z, hz, rfl⟩ := exists_eq_zpow_add_zpow hf ha hc hs hne hex l x
   exact add_mem (mem_iSup_of_mem (-(n : ℤ)) ⟨y, hy, rfl⟩)
     (mem_iSup_of_mem (n : ℤ) ⟨z, hz, rfl⟩)
+
+/-- A semilinear map from one intersection step extends uniquely to the full
+module if it intertwines the shift on the single overlap where it is defined.
+The target needs only an automorphism, with no chosen filtrations. -/
+theorem existsUnique_semiconj_of_intersectionStep {S N : Type*} [Ring S] [AddCommGroup N]
+    [Module S N] {σ : R →+* S} (hne : ∀ i, a i ≠ 0) (hex : ∀ i, ⨆ k, P i k = ⊤)
+    (l : ι → ℤ) (G : N ≃ₗ[S] N) (f : intersectionStep P l →ₛₗ[σ] N)
+    (h : ∀ x y : intersectionStep P l, F x = y.val → f y = G (f x)) :
+    ∃! g : M →ₛₗ[σ] N, (∀ x : intersectionStep P l, g x.val = f x) ∧ Function.Semiconj g F G :=
+  existsUnique_semiconj_of_zpow _ F G (iSup_zpow_smul_eq_top hf ha hc hs hne hex l)
+    (fun _ _ _ hij hjk ↦ (zpow_smul_eq_sup_inf hf ha hc hs l hij hjk).le)
+    (fun _ _ _ hij hjk ↦ inf_zpow_smul_le hf ha l hij hjk) f h
 
 end Submodule

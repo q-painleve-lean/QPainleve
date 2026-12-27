@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.LinearAlgebra.LinearPMap
-public import Mathlib.Algebra.Module.Submodule.Pointwise
 public import Mathlib.Order.SuccPred.Archimedean
 import Mathlib.Order.SuccPred.Int
 import TauCeti.Algebra.Group.Action.Pow
