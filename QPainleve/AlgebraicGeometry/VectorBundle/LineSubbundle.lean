@@ -10,10 +10,9 @@ public import TauCeti.AlgebraicGeometry.VectorBundle.FixedRank
 
 import TauCeti.Algebra.Homology.ShortComplex.ShortExact
 import TauCeti.AlgebraicGeometry.LineBundle.Dual
-import TauCeti.AlgebraicGeometry.LineBundle.Pullback
-import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Cokernels
 import TauCeti.AlgebraicGeometry.Modules.Tensor.Product
-import TauCeti.AlgebraicGeometry.VectorBundle.Affine.Basic
+import TauCeti.AlgebraicGeometry.VectorBundle.Retract
+import TauCeti.AlgebraicGeometry.VectorBundle.ShortExact
 
 /-!
 # Line subbundles of vector bundles
@@ -34,8 +33,6 @@ namespace TauCeti.AlgebraicGeometry.FiniteLocallyFreeSheaf
 universe u
 
 variable {X : Scheme.{u}}
-
-attribute [local instance] preservesBinaryBiproducts_of_preservesBinaryProducts
 
 local notation "𝟙ₘ" => 𝟙_ X.Modules
 
@@ -166,6 +163,46 @@ theorem exists_retraction_pullback_of_fiberwise_ne_zero
       rw [← Category.assoc, hr, Category.id_comp]
       exact (Category.comp_id a.hom).symm
 
+/-- A split subobject of a vector bundle has locally free quotient. -/
+theorem isFiniteLocallyFree_cokernel_of_retraction
+    (E : FiniteLocallyFreeSheaf X) {A : X.Modules} (i : A ⟶ E.obj)
+    {r : E.obj ⟶ A} (hr : i ≫ r = 𝟙 _) :
+    isFiniteLocallyFree X (cokernel i) := by
+  have : Mono i := mono_of_mono_fac hr
+  let S := ShortComplex.cokernelSequence i
+  have hS : S.ShortExact := TauCeti.cokernelSequence_shortExact i
+  let split := ShortComplex.Splitting.ofExactOfRetraction S hS.exact r hr hS.epi_g
+  exact (isFiniteLocallyFree X).prop_of_retract ⟨split.s, S.g, split.s_g⟩ E.property
+
+/-- A line mapping nontrivially on every fibre is a subbundle in any rank. -/
+theorem mono_and_isFiniteLocallyFree_cokernel_of_fiberwise_ne_zero
+    (E : FiniteLocallyFreeSheaf X) (L : InvertibleSheaf X) (i : L.obj ⟶ E.obj)
+    (hi : ∀ x : X, (Scheme.Modules.pullback (X.fromSpecResidueField x)).map i ≠ 0) :
+    Mono i ∧ isFiniteLocallyFree X (cokernel i) := by
+  refine ⟨(mono_iff_of_isOpenCover X.isBasis_affineOpens.isOpenCover i).mpr fun U ↦ ?_,
+    (isFiniteLocallyFree_iff_forall_pullback X.affineCover _).mpr fun j ↦ ?_⟩
+  · let : IsAffine (U.val : Scheme) := U.property
+    obtain ⟨r, hr⟩ := E.exists_retraction_pullback_of_fiberwise_ne_zero L i hi
+      (Scheme.Opens.ι (X := X) U.val)
+    exact mono_of_mono_fac hr
+  · let f := X.affineCover.f j
+    let P := Scheme.Modules.pullback f
+    obtain ⟨r, hr⟩ := E.exists_retraction_pullback_of_fiberwise_ne_zero L i hi f
+    let B : FiniteLocallyFreeSheaf _ := ⟨P.obj E.obj, isFiniteLocallyFree_pullback f E.property⟩
+    exact (isFiniteLocallyFree _).prop_of_iso (PreservesCokernel.iso P i).symm
+      (B.isFiniteLocallyFree_cokernel_of_retraction (P.map i) hr)
+
+/-- Removing a line subbundle decreases the rank by one at every point. -/
+theorem rank_cokernel_add_one (E : FiniteLocallyFreeSheaf X) (L : InvertibleSheaf X)
+    (i : L.obj ⟶ E.obj) [Mono i] (hQ : isFiniteLocallyFree X (cokernel i)) (x : X) :
+    rank (X := X) ⟨cokernel i, hQ⟩ x + 1 = E.rank x := by
+  let A := (InvertibleSheaf.toFiniteLocallyFree X).obj L
+  let Q : FiniteLocallyFreeSheaf X := ⟨cokernel i, hQ⟩
+  have h := rank_apply_of_shortExact (E := A) (F := E) (G := Q)
+    (f := i) (g := cokernel.π i) (hz := cokernel.condition i)
+    (TauCeti.cokernelSequence_shortExact i) x
+  rw [h, Nat.add_comm, InvertibleSheaf.rank_toFiniteLocallyFree_apply]
+
 namespace FixedRank
 
 /-- The cokernel of a split inclusion of a line bundle into a rank-two bundle
@@ -175,32 +212,11 @@ theorem isInvertible_cokernel_of_retraction
     {r : E.obj.obj ⟶ L.obj} (hr : i ≫ r = 𝟙 _) :
     SheafOfModules.isInvertible X (cokernel i) := by
   have : Mono i := mono_of_mono_fac hr
-  let S := ShortComplex.cokernelSequence i
-  have hS : S.ShortExact := TauCeti.cokernelSequence_shortExact i
-  let split := ShortComplex.Splitting.ofExactOfRetraction S hS.exact r hr hS.epi_g
-  have : (cokernel i).IsQuasicoherent := Scheme.Modules.isQuasicoherent_cokernel i
-  have hQ : isFiniteLocallyFree X (cokernel i) := by
-    apply (isFiniteLocallyFree_iff_forall_isAffineOpen _).mpr
-    intro U hU
-    obtain ⟨hFin, hProj⟩ := (isFiniteLocallyFree_iff_forall_isAffineOpen _).mp E.obj.property U hU
-    let : Module.Finite Γ(X, U) Γ(E.obj.obj, U) := hFin
-    let : Module.Projective Γ(X, U) Γ(E.obj.obj, U) := hProj
-    let G := sectionsFunctor U
-    let a : Γ(cokernel i, U) →ₗ[Γ(X, U)] Γ(E.obj.obj, U) := (G.map split.s).hom
-    let b : Γ(E.obj.obj, U) →ₗ[Γ(X, U)] Γ(cokernel i, U) := (G.map S.g).hom
-    have hG : G.map split.s ≫ G.map S.g = 𝟙 (G.obj S.X₃) :=
-      (G.map_comp _ _).symm.trans ((congrArg G.map split.s_g).trans (G.map_id _))
-    have hcomp : b.comp a = LinearMap.id := congrArg ModuleCat.Hom.hom hG
-    exact ⟨Module.Finite.of_surjective b (Function.RightInverse.surjective
-      (fun x ↦ DFunLike.congr_fun hcomp x)), Module.Projective.of_split a b hcomp⟩
+  have hQ := E.obj.isFiniteLocallyFree_cokernel_of_retraction i hr
   let Q : FiniteLocallyFreeSheaf X := ⟨cokernel i, hQ⟩
-  let A := (InvertibleSheaf.toFiniteLocallyFree X).obj L
-  let e : E.obj.obj ≅ (A ⊞ Q).obj :=
-    split.isoBinaryBiproduct ≪≫ ((isFiniteLocallyFree X).ι.mapBiprod A Q).symm
   apply Q.isInvertible_iff_forall_rank_eq_one.mpr
   intro x
-  have h := DFunLike.congr_fun (rank_eq_of_iso e) x
-  rw [rank_biprod_apply, InvertibleSheaf.rank_toFiniteLocallyFree_apply, FixedRank.rank_apply] at h
+  have h : Q.rank x + 1 = 2 := (E.obj.rank_cokernel_add_one L i hQ x).trans (E.rank_apply x)
   omega
 
 /-- A line bundle map into a rank-two vector bundle that is nonzero in every
@@ -209,38 +225,11 @@ theorem mono_and_isInvertible_cokernel_of_fiberwise_ne_zero
     (E : FixedRank X 2) (L : InvertibleSheaf X) (i : L.obj ⟶ E.obj.obj)
     (hi : ∀ x : X, (Scheme.Modules.pullback (X.fromSpecResidueField x)).map i ≠ 0) :
     Mono i ∧ SheafOfModules.isInvertible X (cokernel i) := by
-  have h (U : X.affineOpens) :
-      ∃ r : (Scheme.Modules.pullback U.val.ι).obj E.obj.obj ⟶
-        (Scheme.Modules.pullback U.val.ι).obj L.obj,
-        (Scheme.Modules.pullback U.val.ι).map i ≫ r = 𝟙 _ := by
-    let : IsAffine (U.val : Scheme) := U.property
-    exact E.obj.exists_retraction_pullback_of_fiberwise_ne_zero L i hi U.val.ι
-  refine ⟨(mono_iff_of_isOpenCover X.isBasis_affineOpens.isOpenCover i).mpr fun U ↦ ?_, ?_⟩
-  · obtain ⟨r, hr⟩ := h U
-    exact mono_of_mono_fac hr
-  · let 𝒰 := X.openCoverOfIsOpenCover (fun U : X.affineOpens ↦ U.val)
-        X.isBasis_affineOpens.isOpenCover
-    refine (SheafOfModules.isInvertible_iff_forall_restrict 𝒰 _).mpr ?_
-    suffices hloc : ∀ U : X.affineOpens, SheafOfModules.isInvertible (U.val : Scheme)
-        ((cokernel i).restrict U.val.ι) from hloc
-    intro U
-    let f := U.val.ι
-    let P := Scheme.Modules.pullback f
-    obtain ⟨r, hr⟩ := h U
-    let A := (InvertibleSheaf.pullback f).obj L
-    let B : FiniteLocallyFreeSheaf (U.val : Scheme) :=
-      ⟨P.obj E.obj.obj, Scheme.Modules.isLocallyFree_pullback f E.obj.obj,
-        Scheme.Modules.isFinitePresentation_pullback f E.obj.obj⟩
-    have hB (x : U.val) : B.rank x = 2 := by
-      let e : B.obj ≅ ((FiniteLocallyFreeSheaf.pullback f).obj E.obj).obj :=
-        eqToIso (FiniteLocallyFreeSheaf.pullback_obj_obj f E.obj).symm
-      exact (DFunLike.congr_fun (rank_eq_of_iso e) x).trans
-        ((rank_pullback_apply f E.obj x).trans (E.rank_apply (f x)))
-    let V : FixedRank (U.val : Scheme) 2 := ⟨B, (isConstantRank_iff B 2).mpr hB⟩
-    have hQ := isInvertible_cokernel_of_retraction V A (P.map i) hr
-    let e := (PreservesCokernel.iso P i).symm ≪≫
-      ((restrictFunctorIsoPullback f).app (cokernel i)).symm
-    exact (SheafOfModules.isInvertible _).prop_of_iso e hQ
+  obtain ⟨hi', hQ⟩ := E.obj.mono_and_isFiniteLocallyFree_cokernel_of_fiberwise_ne_zero L i hi
+  let Q : FiniteLocallyFreeSheaf X := ⟨cokernel i, hQ⟩
+  refine ⟨hi', Q.isInvertible_iff_forall_rank_eq_one.mpr fun x ↦ ?_⟩
+  have h : Q.rank x + 1 = 2 := (E.obj.rank_cokernel_add_one L i hQ x).trans (E.rank_apply x)
+  omega
 
 end FixedRank
 
