@@ -53,4 +53,9 @@ def centralHomEquivDual :
   rw [centralHomEquivDual, LinearEquiv.homCongrRight_apply]
   rfl
 
+@[simp] theorem centralHomEquivDual_symm_apply
+    (g : Dual (S ⊗[R] A) (S ⊗[R] M)) (x : S ⊗[R] M) :
+    centralHomEquivDual.symm g x = g x := by
+  rw [← centralHomEquivDual_apply, LinearEquiv.apply_symm_apply]
+
 end TauCeti.CentralBaseChange

@@ -7,7 +7,8 @@ module
 
 public import QPainleve.RingTheory.TensorProduct.CentralBaseChange.Basic
 public import QPainleve.LinearAlgebra.Dual.Transfer.Basic
-public import QPainleve.LinearAlgebra.PerfectPairing.BaseChange
+import TauCeti.LinearAlgebra.Dual.BaseChange
+import TauCeti.Algebra.Algebra.Frobenius.Coalgebra.Transport
 
 /-!
 # Scalar extension of duals over a finite algebra with perfect trace
@@ -38,9 +39,6 @@ No flatness of the scalar extension or projectivity over the algebra is required
 theorem isBaseChange_mapHom_of_perfectTrace :
     IsBaseChange S (mapHom R S A M A) := by
   obtain ⟨t, htrace⟩ := h
-  have ht : ((mul S (S ⊗[R] A)).compr₂ (Module.Dual.baseChange S t)).IsPerfPair := by
-    rw [← baseChangePairing_mul_compr₂]
-    infer_instance
   let e : S ⊗[R] Dual A M ≃ₗ[S] Dual (S ⊗[R] A) (S ⊗[R] M) :=
     (LinearEquiv.baseChange R S _ _ (dualTransferEquiv t)).trans
       (baseChangeEvaluationEquiv.trans (dualTransferEquiv (Module.Dual.baseChange S t)).symm)
@@ -67,5 +65,11 @@ def dualBaseChangeOfPerfectTrace (S : Type*) [CommSemiring S] [Algebra R S] :
   rw [map_smul, LinearMap.smul_apply]
   rw [centralHomEquivDual_apply, mapHom_apply, TauCeti.CentralBaseChange.map_tmul]
   rw [TensorProduct.smul_tmul', smul_eq_mul]
+
+@[simp] theorem dualBaseChangeOfPerfectTrace_symm_map (f : Dual A M) :
+    (dualBaseChangeOfPerfectTrace h S).symm (centralHomEquivDual (map S f)) =
+      1 ⊗ₜ[R] f := by
+  rw [dualBaseChangeOfPerfectTrace, LinearEquiv.symm_apply_eq, LinearEquiv.trans_apply,
+    IsBaseChange.equiv_tmul, one_smul, mapHom_apply]
 
 end LinearMap
