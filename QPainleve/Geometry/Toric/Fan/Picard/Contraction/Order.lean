@@ -98,19 +98,21 @@ theorem projection_exceptional_eq_self_iff_notMem [DecidableEq ι]
     {α : Type*} (v : α → Φ.Ray)
     (P : (B).NegOneContraction (fun j ↦ R (Pi.single (v j) 1))) (t : ι) :
     P.projection (0, Pi.single t 1) = (0, Pi.single t 1) ↔ s t ∉ v '' P.eliminated := by
-  have hsymm : (B).IsSymm :=
-    Chow.isSymm_intersectionBilinForm_prod_neg_dotProductBilin K (Φ.finiteFanScheme K)
-  rw [← (P.isProj hsymm.isRefl).mem_iff_map_id, BilinForm.orthogonal,
-    Submodule.mem_orthogonalBilin_span]
   constructor
-  · rintro h ⟨j, hj, he⟩
+  · intro h
+    have hsymm : (B).IsSymm :=
+      Chow.isSymm_intersectionBilinForm_prod_neg_dotProductBilin K (Φ.finiteFanScheme K)
+    rw [← (P.isProj hsymm.isRefl).mem_iff_map_id, BilinForm.orthogonal,
+      Submodule.mem_orthogonalBilin_span] at h
+    rintro ⟨j, hj, he⟩
     have hh := h (Set.mem_image_of_mem _ hj)
     simp [he, BilinForm.prod_apply, markedBoundaryMap_apply, dotProductBilin_apply_apply,
       dotProduct_single] at hh
-  · rintro h _ ⟨j, hj, rfl⟩
-    have he : s t ≠ v j := fun he ↦ h ⟨j, hj, he.symm⟩
-    simp [BilinForm.prod_apply, markedBoundaryMap_apply, dotProductBilin_apply_apply,
-      dotProduct_single, Pi.single_eq_of_ne he]
+  · intro h
+    obtain ⟨l, _, he, hp⟩ := P.exists_order
+    rw [hp]
+    simpa only [List.map_map, Function.comp_def] using
+      projectOffNegOnes_exceptional_eq_self_of_notMem K hΦ s t (l.map v) (by simpa [he] using h)
 
 open Classical in
 /-- Every contraction fixes the total exceptional coordinate at each label of
