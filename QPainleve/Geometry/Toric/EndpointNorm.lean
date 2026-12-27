@@ -23,47 +23,28 @@ namespace QPainleve.Toric
 
 variable {N ι : Type*} [AddCommGroup N] (b : Module.Basis (Fin 2) ℤ N)
 
-local notation "coord" x => (Int.castRingHom ℝ) ∘ b.equivFun x
 local notation "D" => b.detDualEquiv
 
-/-- The polar angle belongs to the closed first half-turn precisely for
-a nonnegative second coordinate. -/
-theorem chargeAngle_le_pi_iff (z : N) : chargeAngle b z ≤ Real.pi ↔ 0 ≤ b.equivFun z 1 := by
-  rw [chargeAngle_def, polarAngle_le_pi_iff]
-  simp
+private noncomputable def shiftedAngle (x : N) : ℝ :=
+  if chargeAngle b x ≤ Real.pi then chargeAngle b x + 2 * Real.pi else chargeAngle b x
 
-/-- Within either half-turn, the angular order gives the nonnegative
-determinant orientation. Both horizontal axes lie in the closed upper half. -/
-theorem detDualEquiv_nonneg_of_chargeAngle_le {x y : N}
-    (hs : 0 ≤ b.equivFun x 1 ↔ 0 ≤ b.equivFun y 1)
-    (h : chargeAngle b x ≤ chargeAngle b y) : 0 ≤ D x y := by
-  have he := det₂_eq_sin (coord x) (coord y)
-  rw [← chargeAngle_def, ← chargeAngle_def, b.detDualEquiv_map_equivFun,
-    Int.coe_castRingHom] at he
-  have hd : chargeAngle b y - chargeAngle b x ≤ Real.pi := by
-    by_cases h₁ : 0 ≤ b.equivFun x 1
-    · have h₂ := (chargeAngle_le_pi_iff b y).mpr (hs.mp h₁)
-      have h₀ : 0 ≤ chargeAngle b x := by rw [chargeAngle_def]; exact (polarAngle_bounds _).1
-      linarith
-    · have h₂ := lt_of_not_ge (mt (chargeAngle_le_pi_iff b x).mp h₁)
-      have hu : chargeAngle b y < 2 * Real.pi := by
-        rw [chargeAngle_def]
-        exact (polarAngle_bounds _).2
-      linarith
-  have hh : 0 ≤ ((D x y : ℤ) : ℝ) := by
-    rw [he]
-    exact mul_nonneg (mul_nonneg (norm_nonneg _) (norm_nonneg _))
-      (Real.sin_nonneg_of_nonneg_of_le_pi (sub_nonneg.mpr h) hd)
-  exact_mod_cast hh
+private theorem shiftedAngle_lt_iff (x y : N) :
+    shiftedAngle b x < shiftedAngle b y ↔
+      if (chargeAngle b x ≤ Real.pi ↔ chargeAngle b y ≤ Real.pi) then
+        chargeAngle b x < chargeAngle b y else chargeAngle b y ≤ Real.pi := by
+  have hx := chargeAngle_bounds b x
+  have hy := chargeAngle_bounds b y
+  unfold shiftedAngle
+  split_ifs <;> grind
 
 private theorem ordered_det_add_swap (x y : N) :
     (if chargeAngle b x < chargeAngle b y then D x y else 0) +
-      (if chargeAngle b y < chargeAngle b x then D y x else 0) =
-      (if (0 ≤ b.equivFun x 1 ↔ 0 ≤ b.equivFun y 1) then |D x y| else 0) +
-        ((if 0 ≤ b.equivFun x 1 then 1 else 0) -
-          (if 0 ≤ b.equivFun y 1 then 1 else 0)) * D x y := by
+      (if shiftedAngle b y < shiftedAngle b x then D y x else 0) =
+      (if (0 ≤ b.equivFun x 1 ↔ 0 ≤ b.equivFun y 1) then |D x y| else 0) := by
+  simp only [shiftedAngle_lt_iff, chargeAngle_le_pi_iff]
   by_cases hs : 0 ≤ b.equivFun x 1 ↔ 0 ≤ b.equivFun y 1
-  · simp only [hs, iff_self, ite_true, sub_self, zero_mul, add_zero]
+  · rw [ite_eq_left hs]
+    simp only [hs.symm, ite_true]
     rcases lt_trichotomy (chargeAngle b x) (chargeAngle b y) with h | h | h
     · rw [ite_eq_left h, ite_eq_right h.not_gt, add_zero,
         abs_of_nonneg (detDualEquiv_nonneg_of_chargeAngle_le b hs h.le)]
@@ -71,60 +52,39 @@ private theorem ordered_det_add_swap (x y : N) :
     · have hd := detDualEquiv_nonneg_of_chargeAngle_le b hs.symm h.le
       rw [ite_eq_right h.not_gt, ite_eq_left h, zero_add, ← abs_of_nonneg hd,
         b.detDualEquiv_swap, abs_neg]
-  · by_cases hx : 0 ≤ b.equivFun x 1
-    · have hy : ¬0 ≤ b.equivFun y 1 := fun hy ↦ hs (iff_of_true hx hy)
-      have h := ((chargeAngle_le_pi_iff b x).mpr hx).trans_lt
-        (lt_of_not_ge (mt (chargeAngle_le_pi_iff b y).mp hy))
-      rw [ite_eq_left h, ite_eq_right h.not_gt, ite_eq_right hs, ite_eq_left hx, ite_eq_right hy]
-      simp
-    · have hy : 0 ≤ b.equivFun y 1 := of_not_not fun h ↦ hs (iff_of_false hx h)
-      have h := ((chargeAngle_le_pi_iff b y).mpr hy).trans_lt
-        (lt_of_not_ge (mt (chargeAngle_le_pi_iff b x).mp hx))
-      rw [ite_eq_left h, ite_eq_right h.not_gt, ite_eq_right hs, ite_eq_right hx, ite_eq_left hy,
-        b.detDualEquiv_swap y x]
-      simp
+  · rw [ite_eq_right hs, b.detDualEquiv_swap y x]
+    simp only [← chargeAngle_le_pi_iff]
+    rw [← chargeAngle_le_pi_iff, ← chargeAngle_le_pi_iff] at hs
+    split_ifs <;> grind
 
 variable [Fintype ι] (v : ι → N)
 
 /-- The absolute determinant expression for a relation. Cross terms vanish
-because the two partial sums of weighted vectors are opposite. -/
+by invariance under the cut just after the negative horizontal axis. -/
 theorem twice_relationNorm_eq_sum_abs_det (w : (Fintype.linearCombination ℤ v).ker) :
     2 * relationNorm b v w = 2 * ∑ i, w.val i ^ 2 -
       ∑ i, ∑ j, if (0 ≤ b.equivFun (v i) 1 ↔ 0 ≤ b.equivFun (v j) 1)
         then |D (v i) (v j)| * w.val i * w.val j else 0 := by
-  let c (i : ι) := if 0 ≤ b.equivFun (v i) 1 then (1 : ℤ) else 0
-  let F (i j : ι) :=
-    if chargeAngle b (v i) < chargeAngle b (v j) then D (v i) (v j) * w.val i * w.val j else 0
-  have hz (x : ι → ℤ) : ∑ i, ∑ j, D (v i) (v j) * x i * w.val j = 0 := by
-    refine sum_eq_zero fun i _ ↦ ?_
-    have ht := congrArg (D (v i)) (LinearMap.mem_ker.mp w.property)
-    rw [Fintype.linearCombination_apply, map_sum, map_zero] at ht
-    simpa only [map_smul, smul_eq_mul, mul_sum, sum_mul, zero_mul, mul_zero, mul_left_comm,
-      mul_assoc, mul_comm]
-      using congrArg (· * x i) ht
-  have hz' : (∑ i, ∑ j, (c i - c j) * D (v i) (v j) * w.val i * w.val j) = 0 := by
-    have hz₁ := hz (c * w.val)
-    have hz₂ := hz (c * w.val)
-    rw [sum_comm] at hz₂
-    have h := congrArg₂ (· + ·) hz₁ hz₂
-    rw [zero_add] at h
-    refine Eq.trans ?_ h
-    simp only [← sum_add_distrib, Pi.mul_apply]
-    refine sum_congr rfl fun i _ ↦ sum_congr rfl fun j _ ↦ ?_
-    rw [b.detDualEquiv_swap (v j) (v i)]
-    ring
-  rw [relationNorm_apply, chargeNorm_apply, mul_sub, sub_right_inj, two_mul]
-  simp only [sum_filter, Function.comp_apply]
-  change (∑ i, ∑ j, F i j) + (∑ i, ∑ j, F i j) = _
+  let p := chargeAngle b ∘ v
+  let q := shiftedAngle b ∘ v
+  have hcut : orderedRelationNorm b v p = orderedRelationNorm b v q := by
+    apply orderedRelationNorm_rotate b v q p (2 * Real.pi)
+    intro i j _
+    have hi := chargeAngle_bounds b (v i)
+    have hj := chargeAngle_bounds b (v j)
+    simp only [p, q, Function.comp_apply, shiftedAngle_lt_iff]
+    unfold shiftedAngle
+    split_ifs <;> grind
+  have hw := DFunLike.congr_fun hcut.symm w
+  rw [orderedRelationNorm_apply, orderedRelationNorm_apply] at hw
+  rw [relationNorm_apply, two_mul, two_mul]
+  change chargeNorm b v p w.val + chargeNorm b v p w.val = _
+  conv_lhs => rhs; rw [← hw, chargeNorm_apply]
+  rw [chargeNorm_apply, sub_add_sub_comm, sub_right_inj]
+  simp only [sum_filter, p, q, Function.comp_apply]
   conv_lhs => rhs; rw [sum_comm]
-  conv_rhs =>
-    rw [← add_zero (∑ i, ∑ j, if (0 ≤ b.equivFun (v i) 1 ↔ 0 ≤ b.equivFun (v j) 1)
-      then |D (v i) (v j)| * w.val i * w.val j else 0)]
-    rhs
-    rw [← hz']
   simp only [← sum_add_distrib]
   refine sum_congr rfl fun i _ ↦ sum_congr rfl fun j _ ↦ ?_
-  unfold F c
   simpa only [add_mul, ite_mul, zero_mul, mul_right_comm (D (v j) (v i)) (w.val j)] using
     congrArg (fun z : ℤ ↦ z * w.val i * w.val j) (ordered_det_add_swap b (v i) (v j))
 
