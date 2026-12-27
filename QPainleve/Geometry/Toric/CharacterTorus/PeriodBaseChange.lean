@@ -202,8 +202,8 @@ theorem centerRingTensorEquiv_tmul (x : AddMonoidAlgebra k (ι → ℤ)) (s : B)
   coordTensorEquiv_algebraMap_tmul k B d roots _ (map_periodMap_centers k B v) x s
 
 end BaseChange
-variable {K L : Type u} [AddCommGroup K] [AddCommGroup L]
-  (k B : Type u) [CommRing k] [CommRing B] [Algebra k B]
+variable {K L : Type*} [AddCommGroup K] [AddCommGroup L]
+  (k B : Type*) [CommRing k] [CommRing B] [Algebra k B]
   (d : K) (roots : Set K) (a : Multiplicative K →* (AddMonoidAlgebra k L)ˣ)
 
 local notation "A" t:arg => AddMonoidAlgebra t L
@@ -245,7 +245,7 @@ theorem isSchemeTheoreticallyDominant_periodRing_tensor [Module.IsTorsionFree �
   isSchemeTheoreticallyDominant_SpecMap_tensorCoord k B d roots _ (map_periodCharacter k B)
     (periodRing_denominators_le_nonZeroDivisors B h)
 
-variable {N ι : Type u} [AddCommGroup N] [Fintype ι] (v : ι → N)
+variable {N ι : Type*} [AddCommGroup N] [Fintype ι] (v : ι → N)
     (d : (Fintype.linearCombination ℤ v).ker) (roots : Set (Fintype.linearCombination ℤ v).ker)
 
 /-- The admissible center locus remains schematically dense in its torus under arbitrary
