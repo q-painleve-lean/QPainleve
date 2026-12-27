@@ -59,7 +59,7 @@ theorem IsEffectiveCartier.genus_blowupComponent_eq_zero_of_anticanonical
 
 /-- The oriented period of a numbered anticanonical cycle on a smooth projective
 rational surface. The numbering fixes the order of the branches. -/
-noncomputable def IsEffectiveCartier.anticanonicalBoundaryPeriod
+@[expose] noncomputable def IsEffectiveCartier.anticanonicalBoundaryPeriod
     (hK : LineBundleClass.mk hD.toInvertibleSheaf = K(X)) :
     withRationalSurface[k₀,X,Multiplicative (D.boundaryOrthogonal k₀) →* k₀ˣ] :=
   withRationalSurface[k₀,X,hD.boundaryPeriod
@@ -85,13 +85,8 @@ theorem IsEffectiveCartier.anticanonicalBoundaryPeriod_eq_boundaryPeriod
     rw [hD.anticanonicalBoundaryPeriod_eq_boundaryPeriod (A.rotate a) hK g,
       hD.anticanonicalBoundaryPeriod_eq_boundaryPeriod A hK g,
       IsEffectiveCartier.boundaryPeriod_apply, IsEffectiveCartier.boundaryPeriod_apply]
-    let : (Iso.refl D.subscheme).hom.IsOver S := by rw [Iso.refl_hom]; infer_instance
-    have h := (Iso.refl D.subscheme).nodalPicardCycleMulEquiv_pullback_boundaryCycleAction
-      (A.reindex (.r a)) A (hD.restrictBoundaryOrthogonal g x)
-    rw [A.boundaryCycleAction_refl_reindex, DihedralGroup.cycleOrientationSign_r,
-      Units.val_one, zpow_one, A.reindex_r] at h
-    refine Eq.trans (congrArg _ (Subtype.ext ?_)) h
-    simp]
+    exact Scheme.nodalPicardCycleMulEquiv_rotate A.endpoint_eq a
+      (hD.restrictBoundaryOrthogonal g x)]
 
 /-- Reversing the branch order inverts the period. -/
 @[simp] theorem IsEffectiveCartier.anticanonicalBoundaryPeriod_reverse

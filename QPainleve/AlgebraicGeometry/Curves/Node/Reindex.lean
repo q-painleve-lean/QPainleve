@@ -31,7 +31,7 @@ variable {k : Type u} [Field k] [IsSepClosed k] {X : Scheme.{u}} [X.Over (Spec (
   (A : NodalCycleNumbering p n)
 
 /-- Start the cycle at the old component `a`, keeping its branch orientation. -/
-def rotate (a : ZMod n) : NodalCycleNumbering p n where
+@[expose] def rotate (a : ZMod n) : NodalCycleNumbering p n where
   vertex := (Equiv.addRight a).trans A.vertex
   edge := (Equiv.addRight a).trans A.edge
   order := A.order

@@ -82,20 +82,6 @@ variable
     hE.anticanonicalBoundaryPeriod C hcanE (ofAdd x) =
       hD.anticanonicalBoundaryPeriod A hcanD (ofAdd y) ^ (cycleOrientationSign act : ℤ)]])
 
-variable {D A C hD hE act G hcanD hcanE} in
-include hperiod in
-private theorem signed_boundaryPeriod_of_anticanonical
-    (gD : ∀ v : irreducibleComponents (D.subscheme.singularLocus k₀).blowup,
-      (D.subscheme.blowupComponent (K := k₀) v).toScheme.genus k₀ = 0)
-    (gE : ∀ v : irreducibleComponents (E.subscheme.singularLocus k₀).blowup,
-      (E.subscheme.blowupComponent (K := k₀) v).toScheme.genus k₀ = 0) :
-    withRationalSurface[k₀,X,withRationalSurface[k₀,Y,∀ (x : E.boundaryOrthogonal k₀)
-      (y : D.boundaryOrthogonal k₀), G x.val = y.val →
-      hE.boundaryPeriod gE C.endpoint_eq (ofAdd x) =
-        hD.boundaryPeriod gD A.endpoint_eq (ofAdd y) ^ (cycleOrientationSign act : ℤ)]] := by
-  simpa only [hE.anticanonicalBoundaryPeriod_eq_boundaryPeriod C hcanE gE,
-    hD.anticanonicalBoundaryPeriod_eq_boundaryPeriod A hcanD gD] using hperiod
-
 include hclass hcanD hcanE hrootD hrootE hperiod
 
 /-- Signed Torelli for anticanonical pairs without internal `(-2)`-curves.
@@ -115,7 +101,7 @@ theorem exists_pair_iso_of_root_free_signed_boundary_period
     k₀ A C hD hE act G hclass hcanD hcanE
     (Chow.prime_self_intersection_ne_neg_two_off_boundary k₀ hD hcanD hrootD)
     (Chow.prime_self_intersection_ne_neg_two_off_boundary k₀ hE hcanE hrootE)
-    gD gE (signed_boundaryPeriod_of_anticanonical hperiod gD gE) hpres hH hGH]]
+    gD gE hperiod hpres hH hGH]]
 
 /-- For root-free pairs with nef anticanonical boundary of square zero,
 compatibility of the boundary classes and signed periods suffices to realize
@@ -134,6 +120,6 @@ theorem exists_pair_iso_of_root_free_signed_boundary_period_of_nef
     k₀ A C hD hE act G hclass hcanD hcanE
     (Chow.prime_self_intersection_ne_neg_two_off_boundary k₀ hD hcanD hrootD)
     (Chow.prime_self_intersection_ne_neg_two_off_boundary k₀ hE hcanE hrootE)
-    gD gE (signed_boundaryPeriod_of_anticanonical hperiod gD gE) hpres hnefD hnefE hsq]]
+    gD gE hperiod hpres hnefD hnefE hsq]]
 
 end AlgebraicGeometry.Scheme.IdealSheafData
