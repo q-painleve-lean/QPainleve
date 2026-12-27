@@ -7,7 +7,6 @@ module
 
 public import TauCeti.LinearAlgebra.End.Preserving
 import QPainleve.Algebra.Polynomial.Roots
-import Mathlib.Algebra.Polynomial.RingDivision
 import TauCeti.LinearAlgebra.Submodule.CompleteFiltration
 
 /-!
