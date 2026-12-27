@@ -10,7 +10,6 @@ public import Mathlib.RingTheory.Finiteness.ModuleFinitePresentation
 public import Mathlib.RingTheory.RingHom.FaithfullyFlat
 import TauCeti.Algebra.AlgebraicGroup.DiagonalizableGroup.Fiber
 import Mathlib.Algebra.Algebra.Shrink
-import Mathlib.Data.DFinsupp.Small
 
 /-!
 # Free covers for translating toric centers
