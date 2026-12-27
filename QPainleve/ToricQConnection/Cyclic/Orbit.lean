@@ -5,8 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.CyclicOrder
-public import QPainleve.ToricQConnection.CyclicDegree
+public import QPainleve.ToricQConnection.Cyclic.Order
+public import QPainleve.ToricQConnection.Cyclic.Degree
+public import QPainleve.RingTheory.LaurentSeries.WeightedLattice
 import Mathlib.Algebra.BigOperators.WithTop
 
 /-!
@@ -29,20 +30,6 @@ namespace QPainleve.ToricQConnection
 
 variable {R : Type*} [CommRing R] {r : ℕ}
 
-private theorem det_mem_lattice_zero {A : Matrix (Fin r) (Fin r) R⸨X⸩}
-    (h : ∀ i j, A i j ∈ lattice R R 0) : A.det ∈ lattice R R 0 := by
-  simpa using det_mem_lattice_of_weights A (fun _ ↦ 0) (fun _ ↦ 0)
-    (fun i j ↦ by simpa using h i j)
-
-private theorem mulVec_mem_lattice {A : Matrix (Fin r) (Fin r) R⸨X⸩}
-    {v : Fin r → R⸨X⸩} {i : Fin r} {a : ℤ}
-    (hA : ∀ j, A i j ∈ lattice R R a) (hv : ∀ j, v j ∈ lattice R R 0) :
-    (A *ᵥ v) i ∈ lattice R R a := by
-  rw [Matrix.mulVec_apply, dotProduct]
-  apply Submodule.sum_mem
-  intro j _
-  simpa using mul_mem_lattice (hA j) (hv j)
-
 variable {V : Type*} {F : V → V} {ev : ℤ → V → Fin r → R⸨X⸩}
   {M : ℤ → Matrix (Fin r) (Fin r) R⸨X⸩} {s : V}
 
@@ -56,7 +43,7 @@ private theorem iterate_mem
   | zero => exact hs k i
   | succ j ih =>
     rw [Function.iterate_succ_apply', hF]
-    exact mulVec_mem_lattice (hM k (by omega) i) (ih (k + 1) (by omega))
+    simpa only [add_zero] using mulVec_mem_lattice (hM k (by omega) i) (ih (k + 1) (by omega))
 
 -- The backward transport is integral. Keep an integral inverse to its determinant
 -- so that we can descend a lattice bound without any domain assumption.
@@ -83,8 +70,9 @@ private theorem exists_transport
     · simpa using mul_mem_lattice (det_mem_lattice_zero (hM (-(l.succ : ℤ)) (by omega))) hb
     · rw [Matrix.det_mul, mul_assoc, ← mul_assoc b, hi, one_mul, mul_comm, ← Matrix.det_mul,
         hU, Matrix.det_one]
-    · rw [Matrix.mul_apply]
-      exact Submodule.sum_mem _ fun k _ ↦ by simpa using mul_mem_lattice (ht i k) (hu k j)
+    · simpa only [add_zero, Matrix.mul_apply, Matrix.mulVec_apply, Matrix.row_apply,
+        dotProduct] using
+        mulVec_mem_lattice (ht i) (fun k ↦ hu k j)
     · rw [Function.iterate_succ_apply', hF, ← Matrix.mulVec_mulVec, Matrix.mulVec_mulVec _ U,
         hU, Matrix.one_mulVec, show -(l.succ : ℤ) + 1 = -(l : ℤ) by omega, hT]
 
@@ -109,11 +97,12 @@ theorem det_iterate_mem_lattice_at_cut
     simp only [mem_Iic]
     by_cases hj : j ≤ l
     · simp only [hj, not_true_eq_false, and_false, ite_false]
-      exact mulVec_mem_lattice (ht i) (iterate_mem hF hM hs _ _ (by omega))
+      simpa only [add_zero] using mulVec_mem_lattice (ht i) (iterate_mem hF hM hs _ _ (by omega))
     · obtain ⟨n, hn⟩ : ∃ n : ℕ, j.val = l.val + (n + 1) := ⟨j.val - (l.val + 1), by omega⟩
       rw [hn, Function.iterate_add_apply, hT, Function.iterate_succ_apply', hF]
       simp only [zero_add, hj, not_false_eq_true, and_true]
-      exact mulVec_mem_lattice (hdef i) (iterate_mem hF hM hs n 1 (.inl (by decide)))
+      simpa only [add_zero] using
+        mulVec_mem_lattice (hdef i) (iterate_mem hF hM hs n 1 (.inl (by decide)))
   have hc := det_mem_lattice_of_modification (T * A) S (Iic l) ha he
   rw [Matrix.det_mul, Fin.card_Iic, Fintype.card_fin] at hc
   simpa only [← mul_assoc, hi, one_mul, zero_add] using mul_mem_lattice hb hc
