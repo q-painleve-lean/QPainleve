@@ -47,7 +47,7 @@ theorem finite_projective_of_le {N L : Submodule R⟦X⟧ M} (h : N ≤ L) {k : 
       IsModificationAlong (Ideal.span {(X : R⟦X⟧)}) L N := by
   obtain ⟨hr, hs⟩ := section_parameter R
   have hb (x : M) (hx : x ∈ L) : (X : R⟦X⟧) ^ k • x ∈ N :=
-    ht (smul_mem_pointwise_smul _ _ _ hx)
+    Submodule.map_le_iff_le_comap.mp ht hx
   obtain ⟨hf, hp⟩ := finite_projective_of_le_section h hr hs hb
   exact ⟨hf, hp, isModificationAlong_span_singleton_iff.mpr
     ⟨k, hb, fun x hx ↦ L.smul_mem _ (h hx)⟩⟩

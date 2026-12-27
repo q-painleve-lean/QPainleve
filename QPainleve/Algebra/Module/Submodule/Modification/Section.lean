@@ -71,7 +71,7 @@ theorem finite_projective_of_section_quotient (L : Submodule A M)
   let := Module.Finite.of_surjective (Algebra.linearMap R (A ⧸ Ideal.span {t})) hs
   let := Module.finite_of_section (R := R) ht'
   let := Module.finitePresentation_of_projective R (M ⧸ L)
-  have := Module.finitePresentation_of_section hs ht'
+  have := Module.finitePresentation_of_section (R := R) ht'
   have hfg := Module.FinitePresentation.fg_ker L.mkQ L.mkQ_surjective
   rw [ker_mkQ] at hfg
   exact ⟨Module.Finite.iff_fg.mpr hfg, projective_of_section_quotient L hr hs ht⟩
@@ -111,11 +111,9 @@ theorem finite_projective_of_section_flag (L : ℕ → Submodule A M) (d : ℕ)
   obtain ⟨hl, hp'⟩ := projective_subquotient_flag L d hle hp
   obtain ⟨hF, hP⟩ := finite_projective_of_le_section hl hr hs
     (fun x hx ↦ hb x hx d le_rfl)
-  refine ⟨hF, hP, isModificationAlong_span_singleton_iff.mpr ⟨d,
-    (fun x hx ↦ hb x hx _ le_rfl), fun x hx ↦ (L 0).smul_mem _ (hl hx)⟩, hl, ?_⟩
-  intro x hx
-  obtain ⟨y, hy, rfl⟩ := (mem_smul_pointwise_iff_exists _ _ _).mp hx
-  exact hb y hy _ le_rfl
+  exact ⟨hF, hP, isModificationAlong_span_singleton_iff.mpr ⟨d,
+    (fun x hx ↦ hb x hx _ le_rfl), fun x hx ↦ (L 0).smul_mem _ (hl hx)⟩, hl,
+    Submodule.map_le_iff_le_comap.mpr fun _ hx ↦ hb _ hx d le_rfl⟩
 
 /-- A positive modification can be tested after multiplying the enlarged lattice
 by the section parameter. Its complementary section quotient has to be a vector
@@ -157,14 +155,12 @@ theorem finite_projective_of_section_enlargement_flag (L : ℕ → Submodule A M
       exact hp d hd
     obtain ⟨hF, hP⟩ := finite_projective_of_section_enlargement (hle d hd) hr
       (k := 1) (by simpa using hreg) hs (by simpa using ht d hd)
-    have hpow (x : M) (hx : x ∈ L (d + 1)) : t ^ (d + 1) • x ∈ L 0 := by
+    have hpow : t ^ (d + 1) • L (d + 1) ≤ L 0 := by
       rw [pow_succ, mul_smul]
-      exact hb (smul_mem_pointwise_smul _ _ _ (ht d hd (smul_mem_pointwise_smul _ _ _ hx)))
+      exact (smul_mono_right _ (ht d hd)).trans hb
     have hh := hinc.trans (hle d hd)
-    refine ⟨hF, hP, isModificationAlong_span_singleton_iff.mpr ⟨d + 1,
-      fun x hx ↦ (L (d + 1)).smul_mem _ (hh hx), hpow⟩, hh, ?_⟩
-    intro x hx
-    obtain ⟨y, hy, rfl⟩ := (mem_smul_pointwise_iff_exists _ _ _).mp hx
-    exact hpow y hy
+    exact ⟨hF, hP, isModificationAlong_span_singleton_iff.mpr ⟨d + 1,
+      fun x hx ↦ (L (d + 1)).smul_mem _ (hh hx),
+      fun _ hx ↦ Submodule.map_le_iff_le_comap.mp hpow hx⟩, hh, hpow⟩
 
 end Submodule

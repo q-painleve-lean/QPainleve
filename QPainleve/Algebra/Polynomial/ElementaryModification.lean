@@ -28,16 +28,6 @@ open Submodule
 variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] [Module R[X] M]
     [IsScalarTower R R[X] M]
 
-/-- The parameter of a marked section is regular and the base surjects
-onto its residue algebra. -/
-theorem section_parameter (ξ : R) :
-    IsLeftRegular (X - C ξ) ∧ Function.Surjective
-      ((Ideal.Quotient.mk (Ideal.span {X - C ξ})).comp (algebraMap R R[X])) := by
-  refine ⟨(monic_X_sub_C ξ).isRegular.left, ?_⟩
-  intro y
-  obtain ⟨x, rfl⟩ := (quotientSpanXSubCAlgEquiv ξ).symm.surjective y
-  exact ⟨x, (quotientSpanXSubCAlgEquiv_symm_apply ξ x).symm⟩
-
 /-- A polynomial lattice with finite projective quotient over the base
 is finite projective over the polynomial ring, independently of support. -/
 theorem finite_projective_of_le {N L : Submodule R[X] M} (h : N ≤ L)

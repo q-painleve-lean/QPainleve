@@ -7,7 +7,6 @@ module
 
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
 public import TauCeti.LinearAlgebra.Exact
-import Mathlib.RingTheory.Finiteness.Finsupp
 
 /-!
 # Finite projectivity of successive subquotients

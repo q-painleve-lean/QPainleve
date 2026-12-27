@@ -11,7 +11,7 @@ import TauCeti.RingTheory.AdicCompletion.PolynomialApproximation
 import TauCeti.Algebra.Module.Torsion.Finite
 import TauCeti.LinearAlgebra.End.Basic
 import TauCeti.RingTheory.Ideal.Quotient.Finite
-public import Mathlib.Algebra.Module.FinitePresentation
+public import TauCeti.Algebra.Module.FinitePresentation
 
 /-!
 # Elementary modifications along a relative parameter
@@ -75,7 +75,8 @@ theorem koszulDiff_injective_of_pow_smul_eq_zero
 
 /-- If the parameter cuts out a finite algebra, every finite module killed by
 a power of the parameter is finite over the base. -/
-theorem _root_.Module.finite_of_section [Module.Finite A Q]
+theorem _root_.Module.finite_of_section {R : Type*} [CommSemiring R] [Algebra R A]
+    [Module R Q] [IsScalarTower R A Q] [Module.Finite A Q]
     [Module.Finite R (A ⧸ Ideal.span {t})]
     (ht : ∀ w : Q, t ^ k • w = 0) : Module.Finite R Q := by
   have : Module.Finite R (A ⧸ Ideal.span {t ^ k}) := by
@@ -83,15 +84,22 @@ theorem _root_.Module.finite_of_section [Module.Finite A Q]
     exact Ideal.moduleFinite_quotient_pow (Ideal.span {t}) k
   exact Module.IsTorsionBy.finite_of_finite_quotient (f := t ^ k) ht
 
-/-- A finitely presented family supported on a section thickening stays finitely
-presented over the ambient algebra, even for a nonregular equation. -/
+/-- A finitely presented family supported on a thickening of a finite divisor
+is finitely presented over the ambient algebra, even for a nonregular equation. -/
 theorem _root_.Module.finitePresentation_of_section [Module.FinitePresentation R Q]
-    (hs : Function.Surjective ((Ideal.Quotient.mk (Ideal.span {t})).comp (algebraMap R A)))
-    (ht : ∀ w : Q, t ^ k • w = 0) : Module.FinitePresentation A Q := by
-  refine Module.finitePresentation_of_surjective _
-    (LinearMap.liftBaseChange_surjective A (l := (LinearMap.id : Q →ₗ[R] Q))
-      Function.surjective_id) ?_
-  rw [← range_koszulDiff_of_section hs ht]
-  exact Submodule.fg_range _
+    [Module.Finite R (A ⧸ Ideal.span {t})] (ht : ∀ w : Q, t ^ k • w = 0) :
+    Module.FinitePresentation A Q := by
+  let I := Ideal.span {t ^ k}
+  have : Module.Finite R (A ⧸ I) := by
+    rw [show I = Ideal.span {t} ^ k from (Ideal.span_singleton_pow t k).symm]
+    exact Ideal.moduleFinite_quotient_pow _ _
+  have : Module.FinitePresentation A (A ⧸ I) :=
+    Module.FinitePresentation.quotient (Submodule.fg_span_singleton (t ^ k))
+  have hI := (Module.isTorsionBySet_span_singleton_iff (M := Q) (t ^ k)).mpr ht
+  let := hI.module
+  have : IsScalarTower R (A ⧸ I) Q := hI.isScalarTower
+  have : Module.FinitePresentation (A ⧸ I) Q :=
+    Module.FinitePresentation.of_restrictScalars_finitePresentation R (A ⧸ I) Q
+  exact Module.FinitePresentation.trans A Q (A ⧸ I)
 
 end LinearMap
