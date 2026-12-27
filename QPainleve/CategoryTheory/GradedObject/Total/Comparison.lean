@@ -45,10 +45,11 @@ variable {M : Type} [AddMonoid M] {C : Type*} [Category* C] [MonoidalCategory C]
   [∀ A : D, PreservesColimitsOfShape (Discrete M) (tensorLeft A)]
   [∀ A : D, PreservesColimitsOfShape (Discrete M) (tensorRight A)]
 variable (F : Discrete (Multiplicative M) ⥤ C) [F.LaxMonoidal]
-    (G : C ⥤ D) [G.LaxMonoidal] [PreservesColimitsOfShape (Discrete M) G]
+    (G : C ⥤ D) [G.LaxMonoidal]
+    [PreservesColimit (Discrete.functor (fun i : M ↦ F.obj (Discrete.mk (ofAdd i)))) G]
 
 /-- Passing to the total algebra commutes with any lax monoidal functor
-preserving coproducts indexed by the grading monoid. -/
+preserving the coproduct of these homogeneous objects. -/
 def totalMonCompIso : (F ⋙ G).totalMon ≅ G.mapMon.obj F.totalMon := by
   let X (i : M) := F.obj (Discrete.mk (ofAdd i))
   refine Mon.mkIso (PreservesCoproduct.iso G X).symm ?_ ?_
@@ -84,6 +85,7 @@ def totalMonCompIso : (F ⋙ G).totalMon ≅ G.mapMon.obj F.totalMon := by
 /-- The comparison is natural in monoidal maps of the family of summands. -/
 @[reassoc] theorem totalMonCompIso_naturality
     {F' : Discrete (Multiplicative M) ⥤ C} [F'.LaxMonoidal]
+    [PreservesColimit (Discrete.functor (fun i : M ↦ F'.obj (Discrete.mk (ofAdd i)))) G]
     (τ : F ⟶ F') [NatTrans.IsMonoidal τ] :
     totalMonMap (whiskerRight τ G) ≫ (F'.totalMonCompIso G).hom =
       (F.totalMonCompIso G).hom ≫ G.mapMon.map (totalMonMap τ) := by

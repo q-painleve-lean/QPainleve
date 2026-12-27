@@ -35,12 +35,6 @@ variable {M : Type} [AddCommMonoid M] {C : Type*} [Category* C] [MonoidalCategor
 
 local notation "T" => (F.twist ρ a)
 
-@[reassoc] private theorem map_ιTotalMon_twist {i j : M}
-    (e : Discrete.mk (ofAdd i) ⟶ Discrete.mk (ofAdd j)) :
-    (T).map e ≫ (T).ιTotalMon j = (T).ιTotalMon i := by
-  obtain rfl : i = j := ofAdd.injective (Discrete.eq_of_hom e)
-  rw [Subsingleton.elim e (𝟙 _), (T).map_id, Category.id_comp]
-
 /-- For a braided family, the ratio of the two factors gives the commutation
 scalar on each pair of homogeneous summands in the twisted total algebra. -/
 theorem ιTotalMon_twist_mul_comm (i j : M) (c : Rˣ)
@@ -57,7 +51,7 @@ theorem ιTotalMon_twist_mul_comm (i j : M) (c : Rˣ)
     End.scalarRightHom_naturality_assoc _ ((T).ιTotalMon (j + i)), hc, Units.val_mul,
     map_mul, map_mul, End.mul_asHom]
   erw [← LaxBraided.braided_assoc (F := F) m n,
-    map_ιTotalMon_twist_assoc F ρ a (i := i + j) (j := j + i)]
+    map_ιTotalMon_assoc (T) (i := i + j) (j := j + i)]
   rfl
 
 end CategoryTheory.Functor

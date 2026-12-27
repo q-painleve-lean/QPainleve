@@ -122,6 +122,13 @@ local notation "deg" => (fun i : M ↦ Discrete.mk (ofAdd i))
 /-- Inclusion of weight `i` into the underlying coproduct of the total monoid. -/
 abbrev ιTotalMon (i : M) : F.obj (deg i) ⟶ F.totalMon.X := ιTotal F.gradedMon.X i
 
+/-- Reindexing a homogeneous object along equality of degrees preserves its inclusion. -/
+@[reassoc (attr := simp)] theorem map_ιTotalMon {i j : M}
+    (e : Discrete.mk (ofAdd i) ⟶ Discrete.mk (ofAdd j)) :
+    F.map e ≫ F.ιTotalMon j = F.ιTotalMon i := by
+  obtain rfl : i = j := ofAdd.injective (Discrete.eq_of_hom e)
+  rw [Subsingleton.elim e (𝟙 _), F.map_id, Category.id_comp]
+
 /-- Maps out of the total monoid are determined on its summands. -/
 lemma totalMon_hom_ext {Y : C} {f g : F.totalMon.X ⟶ Y}
     (h : ∀ i, F.ιTotalMon i ≫ f = F.ιTotalMon i ≫ g) : f = g :=

@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.CategoryTheory.Monoidal.FactorSet
-public import TauCeti.AlgebraicGeometry.Modules.Tensor.GlobalSections
+public import QPainleve.AlgebraicGeometry.Modules.Tensor.GlobalSections
 
 /-!
 # Twisting graded sheaves by global units
@@ -25,15 +25,6 @@ universe u
 namespace AlgebraicGeometry.Scheme.Modules
 
 variable {M : Type*} {X Y : Scheme.{u}}
-
-/-- The categorical action of a scalar on the tensor unit recovers
-multiplication by the given global section on every module. -/
-theorem scalarRightHom_globalSectionsAction (L : X.Modules) (r : Γ(X, ⊤)) :
-    (scalarRightHom L (globalSectionsAction (𝟙_ X.Modules) r)).asHom = L.globalSectionsSmul r := by
-  rw [scalarRightHom_apply_asHom]
-  rw [globalSectionsAction_apply]
-  change (ρ_ L).inv ≫ L ◁ globalSectionsSmul _ r ≫ _ = _
-  rw [whiskerLeft_globalSectionsSmul, globalSectionsSmul_naturality, Iso.inv_hom_id_assoc]
 
 variable (F : Discrete M ⥤ Y.Modules) (a : M → M → Γ(Y, ⊤)ˣ)
 

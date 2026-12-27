@@ -117,14 +117,7 @@ variable (b : M → M → Rˣ) (c : M → Rˣ)
 /-- Rescale each weight by the action of the prescribed unit. -/
 def twistRescale : F.twist ρ a ≅ F.twist ρ b :=
   Discrete.natIso fun i ↦
-    { hom := (scalarRightHom (F.obj i) (ρ ↑(c i.as))).asHom
-      inv := (scalarRightHom (F.obj i) (ρ ↑(c i.as)⁻¹)).asHom
-      hom_inv_id := by
-        erw [← End.mul_asHom, ← map_mul, ← map_mul, Units.inv_mul, map_one, map_one,
-          End.one_asHom]
-      inv_hom_id := by
-        erw [← End.mul_asHom, ← map_mul, ← map_mul, Units.mul_inv, map_one, map_one,
-          End.one_asHom] }
+    (Aut.unitsEndEquivAut (F.obj i) (Units.map ((scalarRightHom (F.obj i)).comp ρ) (c i.as))).asIso
 
 @[simp] theorem twistRescale_hom_app (i : Discrete M) :
     (F.twistRescale ρ a b c).hom.app i =
