@@ -5,8 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.Algebra.Module.Filtration.Approximation
 public import QPainleve.Algebra.Module.Filtration.Intersection
-import QPainleve.Algebra.Module.Filtration.Approximation
 import QPainleve.LinearAlgebra.Submodule.IntervalGluing
 
 /-!
@@ -125,20 +125,6 @@ variable (hs : ∀ i j, a i < 0 → 0 < a j → ∀ m n, IsUnit (e i m - e j n))
 
 include hs
 
-omit hf ha hc [Finite ι] in
-private theorem sep_of_opposite (l : ι → ℤ) {r s : ℤ} (hrs : r ≤ s) :
-    ∀ i j, ∀ m ∈ Set.Ico ((l + s • a) i) ((l + r • a) i),
-      ∀ n ∈ Set.Ico ((l + r • a) j) ((l + s • a) j), IsUnit (e i m - e j n) := by
-  intro i j m hm n hn
-  simp only [Set.mem_Ico, Pi.add_apply, Pi.smul_apply, smul_eq_mul] at hm hn
-  refine hs i j ?_ ?_ m n
-  · by_contra! hi
-    have := mul_le_mul_of_nonneg_right hrs hi
-    omega
-  · by_contra! hj
-    have := mul_le_mul_of_nonpos_right hrs hj
-    omega
-
 /-- Every vector is the sum of two translates at opposite exponents of
 equal magnitude. The degrees need only be nonzero. -/
 theorem exists_eq_zpow_add_zpow (hne : ∀ i, a i ≠ 0) (hex : ∀ i, ⨆ k, P i k = ⊤)
@@ -148,7 +134,8 @@ theorem exists_eq_zpow_add_zpow (hne : ∀ i, a i ≠ 0) (hex : ∀ i, ⨆ k, P 
   obtain ⟨h, hx⟩ := exists_mem_intersectionStep_of_iSup_eq_top ha hex x
   obtain ⟨n, hn⟩ := (Set.finite_range fun i ↦ (l i - h i).toNat).bddAbove
   have hm : x ∈ F ^ (-(n : ℤ)) • intersectionStep P l ⊔ F ^ (n : ℤ) • intersectionStep P l := by
-    rw [sup_zpow_smul_intersectionStep hf ha hc l (sep_of_opposite hs l (by omega))]
+    rw [sup_zpow_smul_intersectionStep hf ha hc l
+      (isUnit_sub_of_opposite_translates hs l (by omega))]
     refine antitone_intersectionStep P ha (fun i ↦ ?_) hx
     have hi : (l i - h i).toNat ≤ n := hn (Set.mem_range_self i)
     simp only [Pi.inf_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul, neg_mul]
@@ -179,7 +166,7 @@ theorem existsUnique_semiconj_of_intersectionStep {S N : Type*} [Ring S] [AddCom
     ∃! g : M →ₛₗ[σ] N, (∀ x : intersectionStep P l, g x.val = f x) ∧ Function.Semiconj g F G :=
   existsUnique_semiconj_of_zpow _ F G (iSup_zpow_smul_eq_top hf ha hc hs hne hex l)
     (fun _ _ _ hij hjk ↦ (zpow_smul_eq_sup_inf hf ha hc l hij hjk
-      (sep_of_opposite hs l (hij.trans hjk))).le)
+      (isUnit_sub_of_opposite_translates hs l (hij.trans hjk))).le)
     (fun _ _ _ hij hjk ↦ inf_zpow_smul_le hf ha l hij hjk) f h
 
 end Submodule

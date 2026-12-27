@@ -170,6 +170,24 @@ end Module.End
 
 namespace Submodule
 
+/-- Separation of all grades for negative and positive degrees implies separation
+on the finite intervals traversed in opposite directions between two translates.
+In particular, labels of degree zero impose no condition. -/
+theorem isUnit_sub_of_opposite_translates {ι R : Type*} [Ring R] {a : ι → ℤ} {e : ι → ℤ → R}
+    (hs : ∀ i j, a i < 0 → 0 < a j → ∀ m n, IsUnit (e i m - e j n))
+    (l : ι → ℤ) {r s : ℤ} (hrs : r ≤ s) :
+    ∀ i j, ∀ m ∈ Set.Ico ((l + s • a) i) ((l + r • a) i),
+      ∀ n ∈ Set.Ico ((l + r • a) j) ((l + s • a) j), IsUnit (e i m - e j n) := by
+  intro i j m hm n hn
+  simp only [Set.mem_Ico, Pi.add_apply, Pi.smul_apply, smul_eq_mul] at hm hn
+  refine hs i j ?_ ?_ m n
+  · by_contra! hi
+    have := mul_le_mul_of_nonneg_right hrs hi
+    omega
+  · by_contra! hj
+    have := mul_le_mul_of_nonpos_right hrs hj
+    omega
+
 variable {R M ι : Type*} [CommRing R] [AddCommGroup M] [Module R M]
   {P : ι → ℤ → Submodule R M} {F : M ≃ₗ[R] M} {a : ι → ℤ}
   (hf : ∀ i k, (P i k).map F.toLinearMap = P i (k + a i))
