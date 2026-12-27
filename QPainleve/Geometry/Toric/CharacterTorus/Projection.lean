@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.LinearAlgebra.Dual.Defs
-public import Mathlib.LinearAlgebra.Span.Basic
 public import Mathlib.GroupTheory.Index
 import TauCeti.Algebra.Order.BigOperators.Sum.PosPart
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
@@ -30,6 +29,20 @@ variable {ι N : Type*} [Fintype ι] [AddCommGroup N] (v : ι → N)
 /-- The rank at the zero end, counting copies of each endpoint block. -/
 def projectionRank : ℕ := ∑ i, (x (v i)).toNat * w i
 
+theorem projectionRank_def :
+    projectionRank v w x = ∑ i, (x (v i)).toNat * w i := (rfl)
+
+/-- Positivity requires just one positive-degree label with positive weight. -/
+theorem projectionRank_pos_iff :
+    0 < projectionRank v w x ↔ ∃ i, 0 < x (v i) ∧ 0 < w i := by
+  rw [projectionRank, sum_pos_iff_of_nonneg (fun _ _ ↦ Nat.zero_le _)]
+  simp
+
+/-- The rank is the sum of the positive parts of the weighted projections. -/
+theorem projectionRank_eq_sum_max :
+    (projectionRank v w x : ℤ) = ∑ i, max (x (v i) * w i) 0 := by
+  simp [projectionRank, Int.ofNat_toNat, max_mul_of_nonneg]
+
 /-- The rank sums include only labels whose projection is positive. -/
 theorem projectionRank_eq_sum :
     (projectionRank v w x : ℤ) = ∑ i with 0 < x (v i), x (v i) * w i := by
@@ -48,24 +61,21 @@ theorem sum_projection_eq_zero (h : ∑ i, w i • v i = 0) :
   simpa [map_nsmul, nsmul_eq_mul, mul_comm] using congrArg x h
 
 /-- Twice the rank equals the sum of all endpoint block sizes. -/
-theorem two_mul_projectionRank (h : ∑ i, w i • v i = 0) :
+theorem two_mul_projectionRank (h : ∑ i, x (v i) * w i = 0) :
     2 * projectionRank v w x = ∑ i, (x (v i)).natAbs * w i := by
-  have he := two_nsmul_sum_filter_eq_sum_abs univ (p := fun i ↦ 0 < x (v i))
-    (fun i ↦ x (v i) * w i) (sum_projection_eq_zero x h)
-    (fun _ _ hp ↦ mul_nonneg hp.le (Int.natCast_nonneg _))
-    (fun _ _ hn ↦ mul_nonpos_of_nonpos_of_nonneg (le_of_not_gt hn) (Int.natCast_nonneg _))
   apply Int.ofNat_injective
-  simpa [projectionRank_eq_sum, abs_mul, two_mul] using he
+  simpa [projectionRank_eq_sum_max, abs_mul, two_mul] using
+    two_nsmul_sum_max_eq_sum_abs univ _ h
 
-/-- Equality of the two endpoint ranks for a balanced weight. -/
-theorem projectionRank_neg (h : ∑ i, w i • v i = 0) :
+/-- Equality of the endpoint ranks already follows from the projected balance. -/
+@[simp]
+theorem projectionRank_neg (h : ∑ i, x (v i) * w i = 0) :
     projectionRank v w (-x) = projectionRank v w x := by
-  have hs := two_mul_projectionRank (-x) h
-  simp only [LinearMap.neg_apply, Int.natAbs_neg, ← two_mul_projectionRank x h] at hs
-  omega
+  apply Int.ofNat_injective
+  simpa [projectionRank_eq_sum_max] using sum_max_neg_eq_sum_max univ _ h
 
 /-- The signed sum at infinity agrees with the rank at zero. -/
-theorem projectionRank_eq_neg_sum (h : ∑ i, w i • v i = 0) :
+theorem projectionRank_eq_neg_sum (h : ∑ i, x (v i) * w i = 0) :
     (projectionRank v w x : ℤ) = -(∑ i with x (v i) < 0, x (v i) * w i) := by
   rw [← projectionRank_neg x h, projectionRank_eq_sum]
   simp
@@ -88,10 +98,9 @@ theorem projectionRank_pos (h : ∑ i, w i • v i = 0)
     rw [map_nsmul] at hu
     exact (smul_eq_zero.mp hu).resolve_left hn.ne'
   obtain ⟨i, hi⟩ := he
-  have hpos : 0 < ∑ j, (x (v j)).natAbs * w j :=
-    sum_pos' (fun _ _ ↦ Nat.zero_le _) ⟨i, mem_univ _, Nat.mul_pos
-      (Int.natAbs_pos.mpr hi) (hw i)⟩
-  rw [← two_mul_projectionRank x h] at hpos
-  omega
+  rcases lt_or_gt_of_ne hi with hn | hp
+  · rw [← projectionRank_neg x (sum_projection_eq_zero x h)]
+    exact (projectionRank_pos_iff ..).mpr ⟨i, by simpa using hn, hw i⟩
+  · exact (projectionRank_pos_iff ..).mpr ⟨i, hp, hw i⟩
 
 end QPainleve.Toric

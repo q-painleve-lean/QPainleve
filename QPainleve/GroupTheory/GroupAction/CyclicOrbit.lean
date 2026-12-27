@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.GroupTheory.OrderOfElement
+import Mathlib.GroupTheory.Coset.Basic
 public import TauCeti.GroupTheory.GroupAction.Orbit.Basic
 import Mathlib.GroupTheory.GroupAction.Blocks
 
@@ -23,41 +24,52 @@ namespace MulAction
 
 variable {G : Type*} [Group G] {q a b : G}
 
-/-- Two orbits under left multiplication by powers of `q` meet precisely when the
-right quotient of their base points belongs to the cyclic subgroup. -/
-theorem disjoint_orbit_zpowers_iff :
-    Disjoint (orbit (Subgroup.zpowers q) a) (orbit (Subgroup.zpowers q) b) ↔
-      a / b ∉ Subgroup.zpowers q := by
-  have he : a ∈ orbit (Subgroup.zpowers q) b ↔ a / b ∈ Subgroup.zpowers q := by
-    simp only [mem_orbit_zpowers_iff, smul_eq_mul, Subgroup.mem_zpowers_iff]
-    exact exists_congr fun _ ↦ eq_div_iff_mul_eq'.symm
+/-- Two left multiplication orbits meet exactly when the quotient of their base
+points belongs to the subgroup. -/
+theorem disjoint_orbit_subgroup_iff (H : Subgroup G) :
+    Disjoint (orbit H a) (orbit H b) ↔ a / b ∉ H := by
+  have he : a ∈ orbit H b ↔ a / b ∈ H := by
+    rw [orbit_subgroup_eq_rightCoset, mem_rightCoset_iff, div_eq_mul_inv, SetLike.mem_coe]
   constructor
   · exact fun h hm ↦ Set.disjoint_left.mp h (mem_orbit_self a) (he.mpr hm)
   · intro hn
     exact (orbit.eq_or_disjoint a b).resolve_left (fun h ↦ hn (he.mp (orbit_eq_iff.mp h)))
 
+variable {ι X : Type*} [MulAction G X]
+
+/-- Joint injectivity of integer translates consists of disjointness between labels and
+injectivity on the individual labelled orbits. -/
+theorem injective_zpow_smul_iff (t : ι → X) :
+    Function.Injective (fun p : ι × ℤ ↦ q ^ p.2 • t p.1) ↔
+      Pairwise (fun i j ↦ Disjoint (orbit (Subgroup.zpowers q) (t i))
+        (orbit (Subgroup.zpowers q) (t j))) ∧
+      ∀ i, Function.Injective (fun n : ℤ ↦ q ^ n • t i) := by
+  have he (i : ι) : orbit (Subgroup.zpowers q) (t i) =
+      Set.range (fun n : ℤ ↦ q ^ n • t i) :=
+    Set.ext fun _ ↦ mem_orbit_zpowers_iff
+  simp only [he, Set.disjoint_range_iff, Pairwise]
+  constructor
+  · exact fun h ↦
+      ⟨fun i j hij m n hmn ↦ hij (congrArg Prod.fst
+        (h (a₁ := (i, m)) (a₂ := (j, n)) hmn)),
+       fun i m n hmn ↦ congrArg Prod.snd (h (a₁ := (i, m)) (a₂ := (i, n)) hmn)⟩
+  · rintro ⟨hp, ht⟩ ⟨i, m⟩ ⟨j, n⟩ (heq : q ^ m • t i = q ^ n • t j)
+    by_cases hij : i = j
+    · subst j
+      exact Prod.ext rfl (ht i heq)
+    exact (hp hij m n heq).elim
+
 /-- Distinct labels and distinct translates index distinct points for a free cyclic
 action with disjoint orbits. -/
-theorem injective_zpow_smul_iff {ι X : Type*} [MulAction G X] [IsCancelSMul (Subgroup.zpowers q) X]
+theorem injective_zpow_smul_iff_pairwise [IsCancelSMul (Subgroup.zpowers q) X]
     (t : ι → X) (hq : ¬IsOfFinOrder q) :
     Function.Injective (fun p : ι × ℤ ↦ q ^ p.2 • t p.1) ↔
       Pairwise (fun i j ↦ Disjoint (orbit (Subgroup.zpowers q) (t i))
         (orbit (Subgroup.zpowers q) (t j))) := by
-  constructor
-  · intro h i j hij
-    apply Set.disjoint_left.mpr
-    intro z hi hj
-    obtain ⟨m, hm⟩ := mem_orbit_zpowers_iff.mp hi
-    obtain ⟨n, hn⟩ := mem_orbit_zpowers_iff.mp hj
-    exact hij (congrArg Prod.fst (h (a₁ := (i, m)) (a₂ := (j, n)) (hm.trans hn.symm)))
-  · rintro h ⟨i, m⟩ ⟨j, n⟩ (he : q ^ m • t i = q ^ n • t j)
-    by_cases hij : i = j
-    · subst j
-      exact Prod.ext rfl (injective_zpow_iff_not_isOfFinOrder.mpr hq
-        (congrArg Subtype.val (IsCancelSMul.right_cancel
-          (⟨_, Subgroup.zpow_mem_zpowers q m⟩ : Subgroup.zpowers q)
-          ⟨_, Subgroup.zpow_mem_zpowers q n⟩ (t i) he)))
-    exact (Set.disjoint_iff_forall_ne.mp (h hij)
-      (mem_orbit_zpowers_iff.mpr ⟨m, rfl⟩) (mem_orbit_zpowers_iff.mpr ⟨n, rfl⟩) he).elim
+  rw [injective_zpow_smul_iff]
+  refine and_iff_left fun i m n he ↦ injective_zpow_iff_not_isOfFinOrder.mpr hq ?_
+  exact congrArg Subtype.val (IsCancelSMul.right_cancel
+    (⟨_, Subgroup.zpow_mem_zpowers q m⟩ : Subgroup.zpowers q)
+    ⟨_, Subgroup.zpow_mem_zpowers q n⟩ (t i) he)
 
 end MulAction
