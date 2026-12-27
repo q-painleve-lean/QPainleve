@@ -8,7 +8,7 @@ module
 public import Mathlib.LinearAlgebra.Quotient.Basic
 public import Mathlib.LinearAlgebra.Basis.Defs
 import TauCeti.LinearAlgebra.Basis.Exact
-import TauCeti.LinearAlgebra.Quotient.Basic
+import TauCeti.LinearAlgebra.Exact
 
 /-!
 # Bases modulo powers of an injective endomorphism
@@ -39,17 +39,9 @@ theorem exists_basis_quotient_range_pow (hu : Function.Injective U)
     exact ⟨Basis.empty _, fun j ↦ Fin.elim0 j⟩
   | succ m ih =>
     obtain ⟨B, hB⟩ := ih
-    have hr : range (U ^ (m + 1)) = (range (U ^ m)).map U :=
-      LinearMap.iterateRange_succ
-    have hc : range (U ^ m) = (range (U ^ (m + 1))).comap U := by
-      rw [hr, comap_map_eq_of_injective hu]
-    have hl : range (U ^ (m + 1)) ≤ range U := by rw [hr]; exact map_le_range
-    let f := (range (U ^ m)).mapQ (range (U ^ (m + 1))) U hc.le
-    let g := (range (U ^ (m + 1))).mapQ (range U) LinearMap.id hl
-    have hf : Function.Injective f := (mapQ_injective_iff ..).mpr hc.ge
-    have he : Function.Exact f g := by
-      rw [LinearMap.exact_iff, ker_mapQ, range_mapQ, comap_id]
-    let c := Basis.ofExactLift hf he B b ((range (U ^ (m + 1))).mkQ ∘ v) (fun i ↦ hv i)
+    rw [show U ^ (m + 1) = U ∘ₗ U ^ m from pow_succ' U m]
+    let c := Basis.ofExactLift ((U ^ m).cokerToCokerComp_injective U hu)
+      ((U ^ m).exact_cokerToCokerComp_factor U) B b ((range (U ∘ₗ U ^ m)).mkQ ∘ v) hv
     let e : Fin (m + 1) × ι ≃ (Fin m × ι) ⊕ ι :=
       (((finSuccEquiv m).prodCongr (Equiv.refl ι)).trans optionProdEquiv).trans (Equiv.sumComm _ _)
     refine ⟨c.reindex e.symm, ?_⟩
@@ -59,8 +51,9 @@ theorem exists_basis_quotient_range_pow (hu : Function.Injective U)
     | zero => exact Basis.ofExactLift_inr ..
     | succ j =>
       change c (.inl (j, i)) = _
-      rw [show c (.inl (j, i)) = f (B (j, i)) from Basis.ofExactLift_inl .., hB,
-        Fin.val_succ, pow_succ' U j.val, mul_apply_eq_comp]
+      rw [show c (.inl (j, i)) = (U ^ m).cokerToCokerComp U (B (j, i))
+        from Basis.ofExactLift_inl .., hB, mkQ_apply, cokerToCokerComp_mk, Fin.val_succ,
+        pow_succ' U j.val, mul_apply_eq_comp]
       rfl
 
 end Module.End
