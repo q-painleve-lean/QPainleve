@@ -80,19 +80,50 @@ theorem mem_range_iff_first_constantCoeff_eq_zero [NeZero m]
   simpa [Nat.lt_one_iff, Fin.val_eq_zero_iff, X_dvd_iff] using h
 
 /-- Modulo X, the kernel of the ramified parameter consists exactly of
-the last block. Its lifts are the numerators allowed for a simple pole. -/
-theorem apply_mem_X_smul_iff_last_block (hu : Function.Injective U)
+the last block. Its lifts are the numerators allowed for a simple pole.
+This description also holds when `U` has a kernel on the original module. -/
+theorem apply_mem_X_smul_iff_last_block
     (hm : range (U ^ (m + 1)) = (X : R⟦X⟧) • (⊤ : Submodule R⟦X⟧ M))
     (B : Basis (Fin (m + 1) × ι) R⟦X⟧ M) (v : ι → M)
     (hB : ∀ j i, B (j, i) = (U ^ (j : Fin (m + 1)).val) (v i)) (y : M) :
     U y ∈ (X : R⟦X⟧) • (⊤ : Submodule R⟦X⟧ M) ↔
       ∀ j : Fin (m + 1), j ≠ Fin.last m → ∀ i, constantCoeff (B.repr y (j, i)) = 0 := by
+  classical
+  -- Modulo X the last block dies and every other block moves one step forward.
+  have shift (j : Fin m) (i : ι) :
+      constantCoeff (B.repr (U y) (j.succ, i)) =
+        constantCoeff (B.repr y (j.castSucc, i)) := by
+    let c := (constantCoeff (R := R)).toSemilinearMap
+    suffices (c.comp (B.coord (j.succ, i))).comp U = c.comp (B.coord (j.castSucc, i)) from
+      LinearMap.congr_fun this y
+    apply B.ext
+    rintro ⟨k, a⟩
+    change constantCoeff (B.repr (U (B (k, a))) (j.succ, i)) =
+      constantCoeff (B.repr (B (k, a)) (j.castSucc, i))
+    cases k using Fin.lastCases with
+    | last =>
+      have hy : U (B (Fin.last m, a)) ∈ (X : R⟦X⟧) • (⊤ : Submodule R⟦X⟧ M) := by
+        rw [← hm, hB, Fin.val_last, ← mul_apply_eq_comp, ← pow_succ']
+        exact mem_range_self _ _
+      obtain ⟨z, _, hz⟩ := hy
+      rw [← hz]
+      simp
+    | cast k =>
+      rw [show U (B (k.castSucc, a)) = B (k.succ, a) by
+        rw [hB, hB, Fin.val_succ, Fin.val_castSucc, pow_succ']; rfl]
+      simp [Finsupp.single_apply]
+  constructor
+  · intro hy j hj i
+    obtain ⟨k, rfl⟩ := Fin.exists_castSucc_eq.mpr hj
+    rw [← shift, ← X_dvd_iff]
+    rw [← hm, Module.End.mem_range_pow_iff_dvd_repr hm B v hB le_rfl] at hy
+    exact hy k.succ k.succ.isLt i
+  intro h
   have hr : range (U ^ (m + 1)) = (range (U ^ m)).map U :=
     LinearMap.iterateRange_succ
-  rw [← hm, hr, ← Submodule.mem_comap, comap_map_eq_of_injective hu,
-    Module.End.mem_range_pow_iff_dvd_repr hm B v hB (Nat.le_succ m)]
-  simp_rw [X_dvd_iff]
-  refine forall_congr' fun j ↦ imp_congr ?_ Iff.rfl
-  exact Fin.lt_last_iff_ne_last (a := j)
+  rw [← hm, hr]
+  apply Submodule.mem_map_of_mem
+  rw [Module.End.mem_range_pow_iff_dvd_repr hm B v hB (Nat.le_succ m)]
+  exact fun j hj i ↦ X_dvd_iff.mpr (h j (Fin.lt_last_iff_ne_last.mp hj) i)
 
 end PowerSeries
