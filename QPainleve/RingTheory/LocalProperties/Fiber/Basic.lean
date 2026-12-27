@@ -7,6 +7,8 @@ module
 
 public import Mathlib.RingTheory.Spectrum.Prime.FreeLocus
 import TauCeti.LinearAlgebra.TensorProduct.Quotient
+import TauCeti.RingTheory.Ideal.Operations
+import TauCeti.RingTheory.LocalProperties.Fiber
 
 /-!
 # Surjectivity from fibers at maximal ideals
@@ -37,12 +39,11 @@ theorem surjective_of_lTensor_residueField_maximal {R M N : Type*} [CommRing R]
     (f : M →ₗ[R] N) (h : ∀ (m : Ideal R) [m.IsMaximal],
       Function.Surjective (f.lTensor m.ResidueField)) :
     Function.Surjective f := by
-  rw [← range_eq_top, ← Submodule.Quotient.subsingleton_iff,
-    ← Module.support_eq_empty_iff (R := R)]
-  refine Set.eq_empty_iff_forall_notMem.mpr fun p hp ↦ ?_
-  obtain ⟨m, hm, hpm⟩ := p.asIdeal.exists_le_maximal p.isPrime.ne_top
-  let q : PrimeSpectrum R := ⟨m, hm.isPrime⟩
-  apply (f.notMem_support_cokernel_iff_surjective_baseChange q).mpr (h m)
-  exact Module.mem_support_mono (M := N ⧸ range f) (q := q) hpm hp
+  let (m : {m : Ideal R // m.IsMaximal}) : m.val.IsMaximal := m.property
+  refine (surjective_iff_forall_surjective_lTensor
+    (P := fun m : {m : Ideal R // m.IsMaximal} ↦ m.val.ResidueField)
+    (fun m hm ↦ ⟨⟨m, hm⟩,
+      Ideal.smul_top_ne_top_of_le_ker_algebraMap m.ker_algebraMap_residueField.ge⟩) f).mpr ?_
+  exact fun m ↦ @h m.val m.property
 
 end LinearMap

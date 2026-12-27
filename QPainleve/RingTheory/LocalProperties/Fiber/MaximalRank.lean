@@ -31,7 +31,7 @@ fiber map. No condition on the other fibers is required. -/
 theorem maximalRank_fiber_of_rankAtStalk_cokernel
     {R M N : Type*} [CommRing R] [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
     {f : M →ₗ[R] N} [Module.Finite R M] [Module.Finite R N]
-    [Projective R M] [Projective R N] [Projective R (N ⧸ range f)] (p : PrimeSpectrum R)
+    [Module.Flat R M] [Module.Flat R N] [Module.Flat R (N ⧸ range f)] (p : PrimeSpectrum R)
     (hc : rankAtStalk (N ⧸ range f) p = rankAtStalk N p - rankAtStalk M p) :
     Injective (f.baseChange p.asIdeal.ResidueField) ∨
       Surjective (f.baseChange p.asIdeal.ResidueField) := by
@@ -62,12 +62,12 @@ variable {f} [Module.Finite R N]
 
 namespace HasMaximalRankOnClosedFibers
 
-variable [Module.Finite R M] [Projective R N] (h : f.HasMaximalRankOnClosedFibers)
+variable [Module.Finite R M] (h : f.HasMaximalRankOnClosedFibers)
 include h
 
 /-- The maximal-rank condition supplies the kernel comparison criterion at each closed
 point. This feeds the projectivity and arbitrary tensor comparison theorems. -/
-theorem surjective_tensorKer_residueField (m : Ideal R) [hm : m.IsMaximal] :
+theorem surjective_tensorKer_residueField [Module.Flat R N] (m : Ideal R) [hm : m.IsMaximal] :
     Surjective (f.tensorKer m.ResidueField m.ResidueField) := by
   rcases h m with hi | hs
   · have : Subsingleton (ker (f.baseChange m.ResidueField)) :=
@@ -80,20 +80,25 @@ theorem surjective_tensorKer_residueField (m : Ideal R) [hm : m.IsMaximal] :
       ((f.notMem_support_cokernel_iff_surjective_baseChange p).mpr hs)
     infer_instance
 
+variable [Projective R N]
+
 /-- The cokernel is projective, even if the source need not be projective. -/
 theorem projective_cokernel : Module.Projective R (N ⧸ range f) :=
   f.projective_quotient_range_of_forall_surjective_tensorKer_residueField
     h.surjective_tensorKer_residueField
 
-/-- Kernel formation commutes with arbitrary scalar extension at maximal rank. -/
-noncomputable def kerBaseChangeEquiv (S : Type*) [CommRing S] [Algebra R S] :
-    S ⊗[R] ker f ≃ₗ[S] ker (f.baseChange S) :=
+/-- The kernel comparison is an equivalence after tensoring with any module.
+Taking P = S gives the scalar extension comparison. -/
+noncomputable def kerBaseChangeEquiv (S P : Type*) [CommRing S] [Algebra R S]
+    [AddCommGroup P] [Module R P] [Module S P] [IsScalarTower R S P] :
+    P ⊗[R] ker f ≃ₗ[S] ker (TensorProduct.AlgebraTensorModule.lTensor S P f) :=
   LinearEquiv.ofBijective _ (f.bijective_tensorKer_of_forall_surjective_tensorKer_residueField
-    h.surjective_tensorKer_residueField S S)
+    h.surjective_tensorKer_residueField S P)
 
 /-- The comparison is the canonical map from the tensor product of the kernel. -/
-@[simp] theorem kerBaseChangeEquiv_apply (S : Type*) [CommRing S] [Algebra R S]
-    (x : S ⊗[R] ker f) : h.kerBaseChangeEquiv S x = f.tensorKer S S x := (rfl)
+@[simp] theorem kerBaseChangeEquiv_apply (S P : Type*) [CommRing S] [Algebra R S]
+    [AddCommGroup P] [Module R P] [Module S P] [IsScalarTower R S P]
+    (x : P ⊗[R] ker f) : h.kerBaseChangeEquiv S P x = f.tensorKer S P x := (rfl)
 
 /-- Finiteness of the kernel needs no Noetherian hypothesis. -/
 theorem finite_ker : Module.Finite R (ker f) := by
@@ -146,7 +151,7 @@ theorem ranks_baseChange {S : Type*} [CommRing S] [Algebra R S] (p : PrimeSpectr
   have := h.finite_ker
   have := h.projective_ker
   have := h.projective_cokernel
-  rw [← rankAtStalk_eq_of_equiv (h.kerBaseChangeEquiv S),
+  rw [← rankAtStalk_eq_of_equiv (h.kerBaseChangeEquiv S S),
     ← rankAtStalk_eq_of_equiv (f.cokernelBaseChangeEquiv (S := S)),
     rankAtStalk_baseChange, rankAtStalk_baseChange]
   obtain ⟨hk, hc⟩ := h.ranks (p.comap (algebraMap R S))
