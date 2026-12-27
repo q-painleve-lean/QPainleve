@@ -36,6 +36,11 @@ theorem compatibleHom_iff (f : M →ₗ[S] N) :
     D.CompatibleHom E f ↔
       ∀ x, E.coaction (f x) = (f.restrictScalars R).lTensor S (D.coaction x) := Iff.rfl
 
+theorem compatibleHom_id : D.CompatibleHom D LinearMap.id := by
+  intro x
+  change D.coaction x = (LinearMap.id : M →ₗ[R] M).lTensor S (D.coaction x)
+  rw [LinearMap.lTensor_id, LinearMap.id_apply]
+
 variable {D E} {F : ModuleDescent R S L} {f : M →ₗ[S] N} {g : N →ₗ[S] L}
 
 theorem CompatibleHom.comp (hg : E.CompatibleHom F g) (hf : D.CompatibleHom E f) :
@@ -53,6 +58,9 @@ def CompatibleHom.descend (hf : D.CompatibleHom E f) : D.descended →ₗ[R] E.d
 
 @[simp] theorem CompatibleHom.coe_descend (hf : D.CompatibleHom E f) (x : D.descended) :
     (hf.descend x : N) = f x := by rfl
+
+@[simp] theorem CompatibleHom.descend_id (D : ModuleDescent R S M) :
+    D.compatibleHom_id.descend = LinearMap.id := by rfl
 
 theorem CompatibleHom.descend_comp (hg : E.CompatibleHom F g) (hf : D.CompatibleHom E f) :
     (hg.comp hf).descend = hg.descend ∘ₗ hf.descend := by rfl
@@ -81,6 +89,9 @@ def CompatibleHom.descendEquiv (he : D.CompatibleHom E e.toLinearMap) :
 
 @[simp] theorem CompatibleHom.coe_descendEquiv (he : D.CompatibleHom E e.toLinearMap)
     (x : D.descended) : (he.descendEquiv x : N) = e x := by rfl
+
+@[simp] theorem CompatibleHom.coe_descendEquiv_symm (he : D.CompatibleHom E e.toLinearMap)
+    (y : E.descended) : (he.descendEquiv.symm y : M) = e.symm y := by rfl
 
 @[simp] theorem CompatibleHom.descendEquiv_toLinearMap (he : D.CompatibleHom E e.toLinearMap) :
     he.descendEquiv.toLinearMap = he.descend := by rfl

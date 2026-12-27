@@ -7,6 +7,9 @@ module
 
 public import QPainleve.RingTheory.Flat.ModuleDescent.Canonical
 public import TauCeti.RingTheory.Flat.EffectiveDescent
+import TauCeti.Algebra.Algebra.Tower
+import TauCeti.LinearAlgebra.End.Restrict
+import TauCeti.RingTheory.TensorProduct.CentralBaseChange.Basic
 
 /-!
 # Descent of algebra actions
@@ -31,13 +34,16 @@ variable (R S : Type*) [CommSemiring R] [CommSemiring S] [Algebra R S]
 /-- Extend an action to the scalar extensions of both the algebra and the module. -/
 def baseChangeAction (ρ : B →ₐ[R] Module.End R M) :
     S ⊗[R] B →ₐ[S] Module.End S (S ⊗[R] M) :=
-  AlgHom.liftEquiv R S _ _ ((Module.End.baseChangeHom R S M).comp ρ)
+  letI := Module.compHom M ρ.toRingHom
+  letI := ρ.isScalarTower_compHom (M := M)
+  TauCeti.CentralBaseChange.lsmul R S B M
 
 @[simp] theorem baseChangeAction_tmul (ρ : B →ₐ[R] Module.End R M)
     (s : S) (b : B) (t : S) (x : M) :
     baseChangeAction R S ρ (s ⊗ₜ[R] b) (t ⊗ₜ[R] x) = (s * t) ⊗ₜ[R] ρ b x := by
-  rw [baseChangeAction, AlgHom.liftEquiv_tmul, LinearMap.smul_apply]
-  rfl
+  let := Module.compHom M ρ.toRingHom
+  let := ρ.isScalarTower_compHom (M := M)
+  exact TauCeti.CentralBaseChange.tmul_smul_tmul s t b x
 
 variable [Algebra S B] [IsScalarTower R S B] [Module S M] [IsScalarTower R S M]
 
@@ -78,18 +84,13 @@ theorem Compatible.mem_descended {A : TauCeti.Algebra.DescentDatum R S B}
     baseChangeAction_tmul, one_mul, restrictAction_apply]
 
 /-- Restrict a compatible representation to the descended algebra and module. -/
-def descendedAction : A.descended →ₐ[R] Module.End R D.descended where
-  toFun b := ((ρ b).restrictScalars R).restrict (fun x hx ↦ h.mem_descended b ⟨x, hx⟩)
-  map_one' := by ext x; simp
-  map_mul' := by intros; ext x; simp; rfl
-  map_zero' := by ext x; simp
-  map_add' := by intros; ext x; simp; rfl
-  commutes' r := by
-    ext x
-    simp [IsScalarTower.algebraMap_apply R S B, algebraMap_smul]
+def descendedAction : A.descended →ₐ[R] Module.End R D.descended :=
+  ((restrictAction R S ρ).comp A.descended.val).restrictEnd D.descended
+    (fun b x hx ↦ h.mem_descended b ⟨x, hx⟩)
 
 @[simp] theorem coe_descendedAction_apply (b : A.descended) (x : D.descended) :
-    (descendedAction A D ρ h b x : M) = ρ b x := by rfl
+    (descendedAction A D ρ h b x : M) = ρ b x := by
+  exact (AlgHom.coe_restrictEnd_apply _ _ _ b x).trans (restrictAction_apply R S ρ b x)
 
 end Semiring
 
