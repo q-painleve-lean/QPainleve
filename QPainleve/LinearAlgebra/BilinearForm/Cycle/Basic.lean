@@ -111,10 +111,9 @@ theorem HasCyclePairings.pairing_sum_sum (a b : ZMod n → R) :
 /-- Pairing with one component of a null cycle takes a cyclic second difference. -/
 theorem HasCyclePairings.boundary_pairing (a : ZMod n → R) (i : ZMod n) :
     B (D i) (∑ j, a j • D j) = a (i + 1) - a i - (a i - a (i - 1)) := by
-  have he := h.pairing_sum_smul (fun _ ↦ 1) i
-  simp only [one_smul, hd, mul_one, ← one_add_one_eq_two, add_sub_cancel_right,
-    sub_self, sub_zero] at he
-  rw [h.pairing_sum_smul, ← he]
+  have he := congrFun (congrFun (h.gram_eq_neg_cyclicLaplacian_iff.mpr hd) i) i
+  simp only [Matrix.of_apply, Matrix.neg_apply] at he
+  rw [h.pairing_sum_smul, he]
   ring
 
 end Gram
