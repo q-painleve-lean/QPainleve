@@ -7,7 +7,7 @@ module
 
 public import QPainleve.LinearAlgebra.BilinearForm.NegOneProjection
 public import QPainleve.LinearAlgebra.BilinearForm.Cycle.Basic
-public import QPainleve.Data.ZMod.CyclicOrder
+public import QPainleve.Data.ZMod.Cyclic.Order
 
 /-!
 # Contracting a cycle with a positive null combination

@@ -7,7 +7,7 @@ module
 
 public import TauCeti.RingTheory.LaurentSeries.Lattice
 public import TauCeti.RingTheory.LaurentSeries.Rescale
-import QPainleve.RingTheory.LaurentSeries.WeightedLattice
+import QPainleve.RingTheory.LaurentSeries.WeightedLattice.Basic
 
 /-!
 # Laurent matrix lattice bounds

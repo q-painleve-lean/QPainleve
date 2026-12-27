@@ -29,6 +29,21 @@ theorem exists_le_le_succ_of_le_endpoints {α : Type*} [LinearOrder α]
     ⟨n - 1, by simpa [Nat.sub_add_cancel hn], by omega⟩
   exact ⟨k + 1, hk'.2, le_of_not_ge (fun hle ↦ hk ⟨hle, by omega⟩), hk'.1⟩
 
+/-- A property of nested pairs that holds on the diagonal and composes along
+descending triples holds between the endpoints if it holds at each step. -/
+theorem descending_flag_induction {α : Type*} [Preorder α] {P : α → α → Prop}
+    (init : ∀ U, P U U)
+    (step : ∀ {U L N}, L ≤ U → N ≤ L → P U L → P L N → P U N)
+    (L : ℕ → α) (d : ℕ) (hle : ∀ i < d, L (i + 1) ≤ L i)
+    (hp : ∀ i < d, P (L i) (L (i + 1))) :
+    L d ≤ L 0 ∧ P (L 0) (L d) := by
+  induction d with
+  | zero => exact ⟨le_rfl, init _⟩
+  | succ d ih =>
+    have hd := Nat.lt_succ_self d
+    obtain ⟨hl, hp'⟩ := ih (fun i hi ↦ hle i (hi.trans hd)) (fun i hi ↦ hp i (hi.trans hd))
+    exact ⟨(hle d hd).trans hl, step hl (hle d hd) hp' (hp d hd)⟩
+
 end QPainleve
 
 /-- In a monotone sequence spanning one period, if representatives `s` and `t` of a value

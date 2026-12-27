@@ -7,7 +7,7 @@ module
 
 public import QPainleve.ToricQConnection.Cyclic.Order
 public import QPainleve.ToricQConnection.Cyclic.Degree
-public import QPainleve.RingTheory.LaurentSeries.WeightedLattice
+public import QPainleve.RingTheory.LaurentSeries.WeightedLattice.Basic
 import Mathlib.Algebra.BigOperators.WithTop
 
 /-!
