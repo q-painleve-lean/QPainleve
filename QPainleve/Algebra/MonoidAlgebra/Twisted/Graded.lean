@@ -67,14 +67,14 @@ theorem Intertwines.of_add (h : A.Intertwines B e l (a + b)
   rw [h' x, A.comp, B.comp, map_smul, h x]
 
 /-- If two translations out of the same source have the same target, the
-intertwining condition agrees provided it holds for their difference. -/
+intertwining condition transfers from the first to the second when their
+left difference intertwines at the source. -/
 theorem Intertwines.of_sub {g : G} {hg : d g + i = j} {a : G} (ha : d a + i = j)
     (h : A.Intertwines B e f g hg)
-    (hk : ∀ t, ∀ ht : d t + i = i, A.Intertwines B e e t ht) :
+    (hk : A.Intertwines B e e (-g + a)
+      (by rw [map_add, map_neg, add_assoc, ha, ← hg, neg_add_cancel_left])) :
     A.Intertwines B e f a ha := by
-  have hd : d g = d a := add_right_cancel (hg.trans ha.symm)
-  have he := h.add (hk (-g + a) (by rw [map_add, map_neg, hd, neg_add_cancel, zero_add]))
-  simpa only [add_neg_cancel_left] using he
+  simpa only [add_neg_cancel_left] using h.add hk
 
 /-- It suffices to check a single generator of the stabilizer. -/
 theorem Intertwines.zsmul {g : G} {hg : d g + i = i} (h : A.Intertwines B e e g hg)

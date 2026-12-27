@@ -45,7 +45,7 @@ theorem existsUnique_extension (hd : Function.Surjective d)
     simp [e]
   have hall (i) (g : G) (h : d g + o = i) :
       A.Intertwines B f.toLinearMap (e i).toLinearMap g h :=
-    (hs i).of_sub h hf
+    (hs i).of_sub h (hf _ _)
   refine ⟨e, ⟨?_, ?_⟩, ?_⟩
   · ext x
     simpa [A.zero, B.zero] using hall o 0 (by simp) x
