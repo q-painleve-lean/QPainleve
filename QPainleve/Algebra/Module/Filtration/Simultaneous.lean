@@ -9,6 +9,8 @@ public import QPainleve.LinearAlgebra.Quotient.Subquotient.Simultaneous
 public import Mathlib.LinearAlgebra.TensorProduct.Pi
 import Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 public import Mathlib.LinearAlgebra.Dimension.Constructions
+public import TauCeti.LinearAlgebra.TensorProduct.Subquotient
+import TauCeti.Algebra.Module.Submodule.Quotient.Basic
 import Mathlib.Data.Int.Interval
 import Mathlib.Order.SuccPred.Int
 
@@ -134,6 +136,57 @@ def intervalEquivBaseChange (ha : ∀ i, Antitone (F i)) (hl : l ≤ r) (h : Has
     intervalEquivBaseChange ha hl h e S (a ⊗ₜ[R] x) i s =
       a ⊗ₜ[R] intervalEquiv ha hl h e x i s := by
   simp [intervalEquivBaseChange, piRight_apply]
+
+section Recomputed
+
+/-- Specify the canonical quotient module structure when the recomputed grades
+occur in a dependent product. -/
+scoped instance recomputedGradeModule (P Q : Submodule R M) :
+    Module S ((P.baseChange S).Subquotient (Q.baseChange S)) :=
+  Submodule.Quotient.module _
+
+variable (hp : Function.Injective ((⨅ i, F i (l i)).subtype.lTensor S))
+    (hg : ∀ i, ∀ n ∈ Set.Ico (l i) (r i), Function.Injective ((F i n).subtype.lTensor S))
+    (hrc : (⨅ i, F i (r i)).baseChange S = ⨅ i, (F i (r i)).baseChange S)
+
+/-- Recompute both intersections and each grade in the extended module. The lower
+intersection and the visible grade numerators must embed after tensoring with `S`.
+Comparison at the upper endpoint implies comparison at the lower endpoint by
+independent lifting. -/
+def intervalEquivRecomputed :
+    (⨅ i, (F i (l i)).baseChange S).Subquotient
+        (⨅ i, (F i (r i)).baseChange S) ≃ₗ[S]
+      ∀ i, ∀ s : Set.Ico (l i) (r i),
+        ((F i s).baseChange S).Subquotient ((F i (s + 1)).baseChange S) :=
+  let hlc : (⨅ i, F i (l i)).baseChange S = ⨅ i, (F i (l i)).baseChange S :=
+    (h.independentLifts ha hl).baseChange_iInf (iInf_mono fun i ↦ ha i (hl i)) hrc
+  ((subquotientEquivOfEq _ _ _ _ hrc hlc).symm.trans
+    (baseChangeSubquotientEquiv hp
+      (Or.inl (iInf_mono fun i ↦ ha i (hl i)))).symm).trans <|
+    (intervalEquivBaseChange ha hl h e S).trans <|
+      LinearEquiv.piCongrRight fun i ↦ LinearEquiv.piCongrRight fun s ↦
+        baseChangeSubquotientEquiv (hg i s s.property)
+          (Or.inl (ha i (by omega : (s : ℤ) ≤ s + 1)))
+
+/-- On the class of a pure tensor in the recomputed window, coefficient extraction
+agrees with scalar extension and the canonical base change of the grade. -/
+@[simp] theorem intervalEquivRecomputed_mk_tmul (a : S) (x : ↥(⨅ i, F i (l i)))
+    (i : ι) (s : Set.Ico (l i) (r i)) :
+    intervalEquivRecomputed ha hl h e S hp hg hrc
+      (Submodule.Quotient.mk
+        (⟨a ⊗ₜ[R] x.val, (mem_iInf _).mpr fun j ↦
+          baseChange_mono S (iInf_le (fun k ↦ F k (l k)) j)
+            (tmul_mem_baseChange_of_mem a x.property)⟩ :
+          ↥(⨅ i, (F i (l i)).baseChange S))) i s =
+      baseChangeSubquotientEquiv (hg i s s.property)
+        (Or.inl (ha i (by omega : (s : ℤ) ≤ s + 1)))
+        (intervalEquivBaseChange ha hl h e S
+          (a ⊗ₜ[R] Submodule.Quotient.mk x) i s) := by
+  simp only [intervalEquivRecomputed, LinearEquiv.trans_apply, LinearEquiv.piCongrRight_apply]
+  rw [subquotientEquivOfEq_symm_mk, ← baseChangeSubquotientEquiv_tmul_mk hp
+    (Or.inl (iInf_mono fun i ↦ ha i (hl i))) a x, LinearEquiv.symm_apply_apply]
+
+end Recomputed
 
 omit [Finite ι] in
 include ha hl h e in

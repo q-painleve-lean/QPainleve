@@ -8,7 +8,6 @@ module
 public import QPainleve.ToricQConnection.Filtration.Interval
 public import QPainleve.Algebra.Module.Filtration.Coefficient.Basic
 public import TauCeti.LinearAlgebra.TensorProduct.Subquotient
-import TauCeti.Algebra.Module.Submodule.Quotient.Basic
 import all QPainleve.Algebra.Module.Filtration.Intersection
 
 /-! # Simultaneous coefficients of a positive filtration interval -/
@@ -64,35 +63,22 @@ coefficient of the original quotient class. -/
       a ⊗ₜ[R] coefficientEquiv hf ha hex hd hr hl hc hs q i s :=
   Subquotient.intervalEquivBaseChange_tmul ha hl lifts splitAt S a q i s
 
-/-- Fix the quotient module structure for the dependent product of recomputed grades. -/
-local instance recomputedGradeModule (P Q : Submodule R M) :
-    Module S ((P.baseChange S).Subquotient (Q.baseChange S)) :=
-  Submodule.Quotient.module _
+open scoped Submodule.Subquotient
 
 variable (hp : Function.Injective ((intersectionStep F l).subtype.lTensor S))
     (hg : ∀ i, ∀ n ∈ Set.Ico (l i) (r i), Function.Injective ((F i n).subtype.lTensor S))
     (hrc : (intersectionStep F r).baseChange S =
       intersectionStep (fun i n ↦ (F i n).baseChange S) r)
 
-/-- Recompute both intersections and each grade in the extended module. The lower
-intersection and the visible grade numerators must embed after tensoring with `S`.
-Comparison at the upper endpoint implies comparison at the lower endpoint by
-independent lifting. -/
+/-- Recompute the coefficient equivalence from the extended filtration.
+The window supplies independent lifts, so only the upper intersection must
+commute with this scalar extension. -/
 def coefficientEquivRecomputed :
     (intersectionStep (fun i n ↦ (F i n).baseChange S) l).Subquotient
         (intersectionStep (fun i n ↦ (F i n).baseChange S) r) ≃ₗ[S]
       ∀ i, ∀ s : Set.Ico (l i) (r i),
         ((F i s).baseChange S).Subquotient ((F i (s + 1)).baseChange S) :=
-  let hlc : (intersectionStep F l).baseChange S =
-      intersectionStep (fun i n ↦ (F i n).baseChange S) l :=
-    ((lifts).independentLifts ha hl).baseChange_iInf (antitone_intersectionStep F ha hl) hrc
-  ((subquotientEquivOfEq _ _ _ _ hrc hlc).symm.trans
-    (baseChangeSubquotientEquiv hp
-      (Or.inl (antitone_intersectionStep F ha hl))).symm).trans <|
-    (coefficientEquivBaseChange hf ha hex hd hr hl hc hs S).trans <|
-      LinearEquiv.piCongrRight fun i ↦ LinearEquiv.piCongrRight fun s ↦
-        baseChangeSubquotientEquiv (hg i s s.property)
-          (Or.inl (ha i (by omega : (s : ℤ) ≤ s + 1)))
+  Subquotient.intervalEquivRecomputed ha hl lifts splitAt S hp hg hrc
 
 /-- On the class of a pure tensor in the recomputed window, coefficient extraction
 agrees with scalar extension and the canonical base change of the grade. -/
@@ -106,10 +92,8 @@ agrees with scalar extension and the canonical base change of the grade. -/
       baseChangeSubquotientEquiv (hg i s s.property)
         (Or.inl (ha i (by omega : (s : ℤ) ≤ s + 1)))
         (coefficientEquivBaseChange hf ha hex hd hr hl hc hs S
-          (a ⊗ₜ[R] Submodule.Quotient.mk x) i s) := by
-  simp only [coefficientEquivRecomputed, LinearEquiv.trans_apply, LinearEquiv.piCongrRight_apply]
-  erw [subquotientEquivOfEq_symm_mk, ← baseChangeSubquotientEquiv_tmul_mk hp
-    (Or.inl (antitone_intersectionStep F ha hl)) a x, LinearEquiv.symm_apply_apply]
+          (a ⊗ₜ[R] Submodule.Quotient.mk x) i s) :=
+  Subquotient.intervalEquivRecomputed_mk_tmul ha hl lifts splitAt S hp hg hrc a x i s
 
 /-- The natural map from a higher pair of bounds to a lower one
 retains the common coefficients and inserts zeros below the source interval. -/
