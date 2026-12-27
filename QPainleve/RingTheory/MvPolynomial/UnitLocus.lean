@@ -8,7 +8,7 @@ module
 public import Mathlib.RingTheory.Spectrum.Prime.Polynomial
 public import Mathlib.RingTheory.Flat.FaithfullyFlat.Algebra
 public import Mathlib.RingTheory.Smooth.Basic
-import Mathlib.Algebra.MvPolynomial.Funext
+import TauCeti.Algebra.MvPolynomial.Funext
 import Mathlib.RingTheory.Flat.Localization
 
 /-!
@@ -30,6 +30,9 @@ variable {R S σ : Type*} [CommRing R] [CommRing S]
 /-- The open image of the principal open of a polynomial in affine space. -/
 def unitLocus (p : MvPolynomial σ R) : Set (PrimeSpectrum R) :=
   comap (C (σ := σ)) '' basicOpen p
+
+theorem unitLocus_def (p : MvPolynomial σ R) :
+    unitLocus p = comap (C (σ := σ)) '' basicOpen p := by rfl
 
 theorem mem_unitLocus_iff (p : MvPolynomial σ R) (x : PrimeSpectrum R) :
     x ∈ unitLocus p ↔ ∃ i, p.coeff i ∉ x.asIdeal :=
@@ -58,8 +61,9 @@ theorem ker_mem_unitLocus_iff_exists {K : Type*} [Field K] [Infinite K]
       ∃ v, IsUnit (eval₂ f v p) := by
   rw [ker_mem_unitLocus_iff]
   simp only [isUnit_iff_ne_zero, ← eval_map]
-  contrapose!
-  exact ⟨fun h x ↦ by rw [h, map_zero], fun h ↦ MvPolynomial.funext fun x ↦ by rw [h, map_zero]⟩
+  refine ⟨fun h ↦ exists_eval_ne_zero h, ?_⟩
+  rintro ⟨v, hv⟩ he
+  exact hv (by rw [he, map_zero])
 
 /-- The universal algebra of unit values has precisely the indicated image. -/
 theorem range_comap_away (p : MvPolynomial σ R) :
@@ -88,12 +92,9 @@ theorem unitLocus_eq_univ_of_isUnit [Algebra R S] [Module.FaithfullyFlat R S]
   intro x
   obtain ⟨y, rfl⟩ := comap_surjective_of_faithfullyFlat (A := R) (B := S) x
   refine ⟨comap (aeval v).toRingHom y, ?_, ?_⟩
-  · exact fun h ↦ y.isPrime.ne_top (Ideal.eq_top_of_isUnit_mem _ h hv)
+  · exact Ideal.notMem_of_isUnit y.asIdeal hv
   · rw [← comap_comp_apply]
-    have h : (aeval v).toRingHom.comp (C (σ := σ)) = algebraMap R S := by
-      ext r
-      exact aeval_C v r
-    rw [h]
+    exact congrArg (fun f ↦ comap f y) (aeval v).comp_algebraMap
 
 /-- The images of the variables in the universal localization give a unit value. -/
 theorem isUnit_aeval_away (p : MvPolynomial σ R) :

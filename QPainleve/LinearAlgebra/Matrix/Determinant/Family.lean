@@ -6,9 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.Matrix.Determinant.UnitLocus
-public import Mathlib.LinearAlgebra.TensorProduct.Lift
+public import QPainleve.LinearAlgebra.Matrix.BaseChange
 import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
-import TauCeti.LinearAlgebra.TensorProduct.Submodule.Basic
 
 /-!
 # Invertibility for linear matrix evaluations after scalar extension
@@ -19,35 +18,14 @@ tested by one polynomial, even when the generators satisfy relations.
 
 public noncomputable section
 
-open MvPolynomial PrimeSpectrum Matrix TensorProduct
+open MvPolynomial PrimeSpectrum Matrix
 
 namespace LinearMap
 
 universe u v
 
-variable {R : Type u} [CommRing R] {M n : Type*} [AddCommGroup M] [Module R M]
-    {σ : Type v} {S : Type*} [CommRing S] [Algebra R S]
-
-variable {m : Type*}
-
-/-- Extend the domain by tensor product and the entries in the target by the algebra map. -/
-def matrixBaseChange (S : Type*) [CommRing S] [Algebra R S] (E : M →ₗ[R] Matrix m n R) :
-    S ⊗[R] M →ₗ[S] Matrix m n S :=
-  ((Algebra.linearMap R S).mapMatrix.comp E).liftBaseChange S
-
-theorem matrixBaseChange_tmul (E : M →ₗ[R] Matrix m n R) (s : S) (x : M) :
-    E.matrixBaseChange S (s ⊗ₜ[R] x) = s • (E x).map (algebraMap R S) := by
-  rw [matrixBaseChange, liftBaseChange_tmul]
-  rfl
-
-/-- Under any base change the image is spanned by the evaluations of generators. -/
-theorem range_matrixBaseChange (S : Type*) [CommRing S] [Algebra R S]
-    (E : M →ₗ[R] Matrix m n R) {v : σ → M} (hv : Submodule.span R (Set.range v) = ⊤) :
-    range (E.matrixBaseChange S) =
-      Submodule.span S (Set.range fun i ↦ (E (v i)).map (algebraMap R S)) := by
-  rw [range_eq_map, ← TauCeti.span_one_tmul_eq_top (A := S) hv, Submodule.map_span,
-    ← Set.range_comp]
-  simp only [Function.comp_def, matrixBaseChange_tmul, one_smul]
+variable {R : Type u} [CommRing R] {M n : Type*} [AddCommMonoid M] [Module R M]
+    {σ : Type v}
 
 variable [Fintype n] [DecidableEq n] [Fintype σ] (E : M →ₗ[R] Matrix n n R)
     {v : σ → M} (hv : Submodule.span R (Set.range v) = ⊤)
@@ -74,8 +52,9 @@ theorem unitLocus_eq_univ_iff_exists_smooth :
   constructor
   · intro h
     let T := Localization.Away (detLinearCombination (E ∘ v))
-    obtain ⟨hs, hf, G, hG, hu⟩ := exists_isUnit_span_away (E ∘ v)
-    refine ⟨T, inferInstance, inferInstance, hs, hf.mpr h, ?_⟩
+    refine ⟨T, inferInstance, inferInstance, smooth_away _, (faithfullyFlat_away_iff _).mpr h, ?_⟩
+    obtain ⟨G, hG, hu⟩ := (exists_isUnit_span_iff (algebraMap R T) (E ∘ v)).mpr
+      ⟨_, isUnit_aeval_away _⟩
     have hg : G ∈ range (E.matrixBaseChange T) := by
       rw [range_matrixBaseChange T E hv]
       exact hG
