@@ -155,13 +155,22 @@ namespace NatTrans
 variable {F} {G : Discrete M ⥤ C}
 
 /-- Apply the same factor set to both graded functors, keeping all components. -/
-@[expose] def twist (τ : F ⟶ G) (ρ : R →* End (𝟙_ C)) (a : M → M → Rˣ) :
+def twist (τ : F ⟶ G) (ρ : R →* End (𝟙_ C)) (a : M → M → Rˣ) :
     F.twist ρ a ⟶ G.twist ρ a := τ
 
 variable (τ : F ⟶ G)
 
 /-- Twisting preserves the component in every degree. -/
 @[simp] theorem twist_app (m : Discrete M) : (τ.twist ρ a).app m = τ.app m := by rfl
+
+@[simp] theorem twist_id : twist (𝟙 F) ρ a = 𝟙 (F.twist ρ a) := by
+  ext i
+  simp
+
+@[simp] theorem twist_comp {H : Discrete M ⥤ C} (σ : G ⟶ H) :
+    twist (τ ≫ σ) ρ a = τ.twist ρ a ≫ σ.twist ρ a := by
+  ext i
+  simp
 
 instance [IsIso τ] : IsIso (τ.twist ρ a) := inferInstanceAs (IsIso τ)
 

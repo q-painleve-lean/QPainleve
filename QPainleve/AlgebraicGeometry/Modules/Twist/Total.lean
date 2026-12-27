@@ -45,14 +45,14 @@ abbrev ιTwistedTotal (i : M) : F.obj (deg i) ⟶ (twistedTotal F a).X :=
 
 /-- Twisting changes only the multiplication on the underlying coproduct. -/
 theorem twistedTotal_X : (twistedTotal F a).X = F.totalMon.X :=
-  congrArg (GradedObject.total M Y.Modules).obj
-    (show (twist F a).gradedMon.X = F.gradedMon.X from rfl)
+  (twist F a).totalMon_X.trans F.totalMon_X.symm
 
 /-- The identification of the coproducts preserves every inclusion. -/
 @[reassoc (attr := simp)] theorem ιTwistedTotal_eqToHom (i : M) :
     ιTwistedTotal F a i ≫ eqToHom (twistedTotal_X F a) = F.ιTotalMon i := by
-  exact (eqToHom_naturality (fun U : GradedObject M Y.Modules ↦ GradedObject.ιTotal U i)
-    (j := (twist F a).gradedMon.X) (j' := F.gradedMon.X) rfl).trans (Category.id_comp _)
+  apply (cancel_mono (eqToHom F.totalMon_X)).mp
+  rw [Category.assoc, eqToHom_trans, F.ιTotalMon_eqToHom]
+  exact (twist F a).ιTotalMon_eqToHom i
 
 /-- Normalization leaves the unit in degree zero unchanged. -/
 theorem twistedTotal_one :
@@ -109,19 +109,18 @@ def twistedTotalMap : twistedTotal F a ⟶ twistedTotal G a :=
 
 @[reassoc (attr := simp)] theorem ιTwistedTotal_twistedTotalMap_hom (i : M) :
     ιTwistedTotal F a i ≫ (twistedTotalMap a τ).hom =
-      τ.app (deg i) ≫ ιTwistedTotal G a i :=
-  Functor.ιTotalMon_totalMonMap_hom
-    (τ.twist (globalSectionsAction (𝟙_ Y.Modules)).toMonoidHom a) i
+      τ.app (deg i) ≫ ιTwistedTotal G a i := by
+  erw [twistedTotalMap, Functor.ιTotalMon_totalMonMap_hom, NatTrans.twist_app]
+  rfl
 
 @[simp] theorem twistedTotalMap_id :
-    twistedTotalMap a (𝟙 F) = 𝟙 (twistedTotal F a) :=
-  Functor.totalMonMap_id (F := twist F a)
+    twistedTotalMap a (𝟙 F) = 𝟙 (twistedTotal F a) := by
+  simp only [twistedTotalMap, NatTrans.twist_id, Functor.totalMonMap_id]
 
 @[simp] theorem twistedTotalMap_comp {H : Discrete (Multiplicative M) ⥤ Y.Modules}
     [H.LaxMonoidal] (σ : G ⟶ H) [NatTrans.IsMonoidal σ] :
-    twistedTotalMap a (τ ≫ σ) = twistedTotalMap a τ ≫ twistedTotalMap a σ :=
-  Functor.totalMonMap_comp (τ.twist (globalSectionsAction (𝟙_ Y.Modules)).toMonoidHom a)
-    (σ.twist (globalSectionsAction (𝟙_ Y.Modules)).toMonoidHom a)
+    twistedTotalMap a (τ ≫ σ) = twistedTotalMap a τ ≫ twistedTotalMap a σ := by
+  simp only [twistedTotalMap, NatTrans.twist_comp, Functor.totalMonMap_comp]
 
 instance [IsIso τ] : IsIso (twistedTotalMap a τ) := by
   let t := τ.twist (globalSectionsAction (𝟙_ Y.Modules)).toMonoidHom a

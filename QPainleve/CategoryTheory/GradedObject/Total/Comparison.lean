@@ -48,32 +48,43 @@ variable (F : Discrete (Multiplicative M) ⥤ C) [F.LaxMonoidal]
     (G : C ⥤ D) [G.LaxMonoidal]
     [PreservesColimit (Discrete.functor (fun i : M ↦ F.obj (Discrete.mk (ofAdd i)))) G]
 
+private def totalComp : (F ⋙ G).totalMon.X ≅ G.obj F.totalMon.X :=
+  eqToIso (F ⋙ G).totalMon_X ≪≫
+    (PreservesCoproduct.iso G (fun i : M ↦ F.obj (Discrete.mk (ofAdd i)))).symm ≪≫
+    eqToIso (congrArg G.obj F.totalMon_X.symm)
+
+@[reassoc] private theorem ι_totalComp_hom (i : M) :
+    (F ⋙ G).ιTotalMon i ≫ (totalComp F G).hom = G.map (F.ιTotalMon i) := by
+  let X (i : M) := F.obj (Discrete.mk (ofAdd i))
+  change (F ⋙ G).ιTotalMon i ≫ eqToHom (F ⋙ G).totalMon_X ≫
+    (PreservesCoproduct.iso G X).inv ≫ eqToHom (congrArg G.obj F.totalMon_X.symm) = _
+  erw [← Category.assoc, ιTotalMon_eqToHom, PreservesCoproduct.iso_inv,
+    ι_comp_sigmaComparison_assoc G X i, ← eqToHom_map G F.totalMon_X.symm, ← G.map_comp]
+  change G.map (ιTotal X i ≫ eqToHom F.totalMon_X.symm) = _
+  erw [
+    ← F.ιTotalMon_eqToHom i, Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id]
+
 /-- Passing to the total algebra commutes with any lax monoidal functor
 preserving the coproduct of these homogeneous objects. -/
 def totalMonCompIso : (F ⋙ G).totalMon ≅ G.mapMon.obj F.totalMon := by
-  let X (i : M) := F.obj (Discrete.mk (ofAdd i))
-  refine Mon.mkIso (PreservesCoproduct.iso G X).symm ?_ ?_
-  · change MonObj.one (X := (F ⋙ G).totalMon.X) ≫ (PreservesCoproduct.iso G X).inv =
+  refine Mon.mkIso (totalComp F G) ?_ ?_
+  · change MonObj.one (X := (F ⋙ G).totalMon.X) ≫ (totalComp F G).hom =
       ε G ≫ G.map (MonObj.one (X := F.totalMon.X))
-    erw [PreservesCoproduct.iso_inv, totalMon_one, totalMon_one, comp_ε,
-      Category.assoc, Category.assoc]
-    erw [ι_comp_sigmaComparison G X, G.map_comp]
-    rfl
-  · change MonObj.mul (X := (F ⋙ G).totalMon.X) ≫ (PreservesCoproduct.iso G X).inv =
-      ((PreservesCoproduct.iso G X).inv ⊗ₘ (PreservesCoproduct.iso G X).inv) ≫
-        μ G _ _ ≫ G.map (MonObj.mul (X := F.totalMon.X))
-    rw [PreservesCoproduct.iso_inv]
-    let Y (i : M) := G.obj (X i)
+    rw [totalMon_one, totalMon_one, comp_ε, Category.assoc, Category.assoc,
+      ι_totalComp_hom, G.map_comp]
+  · change MonObj.mul (X := (F ⋙ G).totalMon.X) ≫ (totalComp F G).hom =
+      ((totalComp F G).hom ⊗ₘ (totalComp F G).hom) ≫ μ G _ _ ≫
+        G.map (MonObj.mul (X := F.totalMon.X))
+    let Y (i : M) := (F ⋙ G).obj (Discrete.mk (ofAdd i))
     refine total_tensor_hom_ext (X := Y) (Y := Y) fun i j ↦ ?_
     erw [← Category.assoc, (F ⋙ G).ιTotalMon_tensorHom_ιTotalMon_mul i j,
-      Category.assoc, ι_comp_sigmaComparison G X, comp_μ, tensorHom_comp_tensorHom_assoc,
-      ι_comp_sigmaComparison G X, ι_comp_sigmaComparison G X, μ_natural_assoc, ← G.map_comp,
+      Category.assoc, ι_totalComp_hom, comp_μ, tensorHom_comp_tensorHom_assoc,
+      ι_totalComp_hom F G i, ι_totalComp_hom F G j, μ_natural_assoc, ← G.map_comp,
       F.ιTotalMon_tensorHom_ιTotalMon_mul i j, G.map_comp, Category.assoc]
-    rfl
 
 @[reassoc (attr := simp)] theorem ιTotalMon_totalMonCompIso_hom (i : M) :
     (F ⋙ G).ιTotalMon i ≫ (F.totalMonCompIso G).hom.hom = G.map (F.ιTotalMon i) :=
-  ι_comp_sigmaComparison G (fun j ↦ F.obj (Discrete.mk (ofAdd j))) i
+  ι_totalComp_hom F G i
 
 @[reassoc, simp] theorem map_ιTotalMon_totalMonCompIso_inv (i : M) :
     G.map (F.ιTotalMon i) ≫ (F.totalMonCompIso G).inv.hom = (F ⋙ G).ιTotalMon i := by

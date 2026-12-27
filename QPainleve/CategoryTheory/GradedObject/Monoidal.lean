@@ -64,6 +64,9 @@ local notation "V" => ((fun i : M ↦ F.obj (deg i)) : GradedObject M C)
             (associativity F (deg i) (deg j) (deg k)))
   exact Mon.mk V
 
+/-- The graded object is the family of values indexed by additive degrees. -/
+theorem gradedMon_X : F.gradedMon.X = V := rfl
+
 /-- The homogeneous unit comes from the unit constraint of the functor. -/
 @[simp]
 lemma gradedMon_one : F.gradedMon.one = ε F :=
@@ -119,8 +122,20 @@ local notation "deg" => (fun i : M ↦ Discrete.mk (ofAdd i))
 /-- The monoid on the coproduct of the values of a discrete lax monoidal functor. -/
 @[expose] def totalMon : Mon C := (total M C).mapMon.obj F.gradedMon
 
+local notation "V" => ((fun i : M ↦ F.obj (deg i)) : GradedObject M C)
+
+/-- The underlying object of the total algebra is the coproduct of the values. -/
+theorem totalMon_X : F.totalMon.X = ∐ V :=
+  congrArg (total M C).obj F.gradedMon_X
+
 /-- Inclusion of weight `i` into the underlying coproduct of the total monoid. -/
 abbrev ιTotalMon (i : M) : F.obj (deg i) ⟶ F.totalMon.X := ιTotal F.gradedMon.X i
+
+/-- The coproduct identification sends the homogeneous inclusions to the coprojections. -/
+@[reassoc (attr := simp)] theorem ιTotalMon_eqToHom (i : M) :
+    F.ιTotalMon i ≫ eqToHom F.totalMon_X = ιTotal V i :=
+  (eqToHom_naturality (fun U : GradedObject M C ↦ ιTotal U i) F.gradedMon_X).trans
+    (Category.id_comp _)
 
 /-- Reindexing a homogeneous object along equality of degrees preserves its inclusion. -/
 @[reassoc (attr := simp)] theorem map_ιTotalMon {i j : M}
@@ -184,8 +199,8 @@ def totalMonMapIso (e : F ≅ G) [NatTrans.IsMonoidal e.hom] :
     F.totalMon ≅ G.totalMon where
   hom := totalMonMap e.hom
   inv := totalMonMap e.inv
-  hom_inv_id := by ext1; apply F.totalMon_hom_ext; intro i; simp
-  inv_hom_id := by ext1; apply G.totalMon_hom_ext; intro i; simp
+  hom_inv_id := by simp only [← totalMonMap_comp, e.hom_inv_id, totalMonMap_id]
+  inv_hom_id := by simp only [← totalMonMap_comp, e.inv_hom_id, totalMonMap_id]
 
 @[simp] lemma totalMonMapIso_hom (e : F ≅ G) [NatTrans.IsMonoidal e.hom] :
     (totalMonMapIso e).hom = totalMonMap e.hom := (rfl)
