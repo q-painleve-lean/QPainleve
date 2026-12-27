@@ -60,10 +60,11 @@ theorem boundaryOrthogonalEquivChargeKernel_symm_norm :
       exact hN ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K
     ∀ [LinearMap.IsPerfPair Q] (x : (rayChargeMap s).ker),
       let y := (boundaryOrthogonalEquivChargeKernel K hΦ s Q).symm x
-      (Q) y.val y.val = -relationNorm b u s hu
+      (Q) y.val y.val = -relationNorm b (Ray.primitiveGenerator (Phi := Φ) ∘ s)
         ⟨x.val, by rw [← rayChargeMap_eq_linearCombination]; exact x.property⟩ := by
   intro _ _ x
-  rw [relationNorm_apply, chargeNorm_reverse, neg_add]
+  rw [relationNorm_eq_of_cyclicRayNumbering b hΦ u hu s, orderedRelationNorm_apply,
+    chargeNorm_reverse, neg_add]
   simpa only [Function.comp_apply, boundaryOrthogonalEquivChargeKernel_symm_snd,
     Pi.neg_apply, neg_sq, mul_neg,
     neg_mul, neg_neg, sub_eq_add_neg] using boundary_orthogonal_norm_eq_sum_det K b hΦ hc u hu s

@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Fan.RelationNorm
+public import QPainleve.Geometry.Toric.RelationNorm
 public import TauCeti.Geometry.Toric.Algebraic.Surface.Period.Map
 
 /-!
@@ -43,52 +43,46 @@ theorem periodMap_add_single {i j : ι}
 
 end TauCeti.SplitTorus
 
-namespace TauCeti.Toric.Fan
+namespace QPainleve.Toric
 
-open TauCeti.SplitTorus Multiplicative QPainleve.Toric
+open TauCeti.SplitTorus Multiplicative
 
-variable {N V ι : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
-  {i : N →+ V} {Φ : Fan i} [Fintype ι]
-  (b : Module.Basis (Fin 2) ℤ N) {n : ℕ} [NeZero n] (u : ZMod n ≃ Φ.Ray)
-  (hu : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
-    ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ)
-  (s : ι → Φ.Ray)
+variable {N ι : Type*} [AddCommGroup N] [Fintype ι]
+  (b : Module.Basis (Fin 2) ℤ N) (v : ι → N)
 
-local notation "v" => Ray.primitiveGenerator (Phi := Φ) ∘ s
-local notation "p" => ZMod.val ∘ Equiv.symm u ∘ s
-local notation "A" => Fintype.linearCombination ℤ (v)
+local notation "A" => Fintype.linearCombination ℤ v
 
 variable {K : Type*} [Field K] (t : ι → Kˣ) (q : Kˣ)
 
 /-- The root condition at a field-valued point, in positive cyclic order. -/
 def AvoidsRootPowers : Prop :=
-  ∀ x : (A).ker, relationNorm b u s hu x = 2 →
-    ∀ n : ℤ, periodMap (v) t (ofAdd x) ≠ q ^ n
+  ∀ x : (A).ker, relationNorm b v x = 2 →
+    ∀ n : ℤ, periodMap v t (ofAdd x) ≠ q ^ n
 
 /-- Test avoidance on each norm-two relation and each integer power. -/
 theorem avoidsRootPowers_iff :
-    AvoidsRootPowers b u hu s t q ↔ ∀ x : (A).ker, relationNorm b u s hu x = 2 →
-      ∀ n : ℤ, periodMap (v) t (ofAdd x) ≠ q ^ n := Iff.rfl
+    AvoidsRootPowers b v t q ↔ ∀ x : (A).ker, relationNorm b v x = 2 →
+      ∀ n : ℤ, periodMap v t (ofAdd x) ≠ q ^ n := Iff.rfl
 
-variable {b u hu s t q}
+variable {b v t q}
 
 /-- On one ray the centers are in distinct `q`-orbits. -/
-theorem AvoidsRootPowers.div_ne_zpow (h : AvoidsRootPowers b u hu s t q)
-    {i j : ι} (hij : i ≠ j) (hv : (s i).primitiveGenerator = (s j).primitiveGenerator) (n : ℤ) :
+theorem AvoidsRootPowers.div_ne_zpow (h : AvoidsRootPowers b v t q)
+    {i j : ι} (hij : i ≠ j) (hv : v i = v j) (n : ℤ) :
     t j / t i ≠ q ^ n := by
   classical
-  obtain ⟨hk, hx⟩ := sub_single_root_of_eq b (v) (p) hij hv
-  rw [← periodMap_sub_single (v) t hk]
+  obtain ⟨hk, hx⟩ := sub_single_root_of_eq b v (chargeAngle b ∘ v) hij hv
+  rw [← periodMap_sub_single v t hk]
   exact h ⟨_, hk⟩ (by rw [relationNorm_apply]; exact hx) n
 
 /-- On opposite rays one center avoids the `q`-orbit of the inverse of the other. -/
-theorem AvoidsRootPowers.mul_ne_zpow (h : AvoidsRootPowers b u hu s t q)
-    {i j : ι} (hij : i ≠ j) (hv : (s i).primitiveGenerator = -(s j).primitiveGenerator) (n : ℤ) :
+theorem AvoidsRootPowers.mul_ne_zpow (h : AvoidsRootPowers b v t q)
+    {i j : ι} (hij : i ≠ j) (hv : v i = -v j) (n : ℤ) :
     t i * t j ≠ q ^ n := by
   classical
-  obtain ⟨hk, hx⟩ := add_single_root_of_neg b (v) (p) hij hv
+  obtain ⟨hk, hx⟩ := add_single_root_of_neg b v (chargeAngle b ∘ v) hij hv
   intro he
   apply h ⟨_, hk⟩ (by rw [relationNorm_apply]; exact hx) (-n)
-  rw [periodMap_add_single (v) t hk, he, zpow_neg]
+  rw [periodMap_add_single v t hk, he, zpow_neg]
 
-end TauCeti.Toric.Fan
+end QPainleve.Toric
