@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Disjoint
+public import TauCeti.AlgebraicGeometry.Blowup.Projective
 public import TauCeti.AlgebraicGeometry.Blowup.Section.Basic
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 
@@ -14,6 +15,7 @@ import QPainleve.AlgebraicGeometry.Morphisms.Pullback.IsoLocus
 import TauCeti.AlgebraicGeometry.Blowup.Ample
 import TauCeti.AlgebraicGeometry.Blowup.Composition
 import TauCeti.AlgebraicGeometry.Blowup.Restriction
+import TauCeti.AlgebraicGeometry.IdealSheaf.FiniteType
 import TauCeti.AlgebraicGeometry.Morphisms.ClosedImmersion.FinitePresentation
 import TauCeti.AlgebraicGeometry.Morphisms.FinitePresentation.Basic
 import TauCeti.CategoryTheory.Limits.Shapes.Pullback.Lift
@@ -80,6 +82,18 @@ variable {X S : Scheme.{u}} {ι : Type*} {f : X ⟶ S}
   (hcl : ∀ i ∈ t, IsClosedImmersion (s i))
   (hd : (t : Set ι).Pairwise fun i j ↦ Disjoint (Set.range (s i)) (Set.range (s j)))
 
+include hcl hd in
+private theorem pairwiseDisjoint_support_ker :
+    (t : Set ι).PairwiseDisjoint (fun i ↦ ((s i).ker.support : Set X)) := by
+  intro i hi j hj hij
+  have := hcl i hi
+  have := hcl j hj
+  change Disjoint ((s i).ker.support : Set X) (s j).ker.support
+  rw [Scheme.Hom.support_ker (s i), Scheme.Hom.support_ker (s j),
+    (s i).isClosedEmbedding.isClosed_range.closure_eq,
+    (s j).isClosedEmbedding.isClosed_range.closure_eq]
+  exact hd hi hj hij
+
 include hs hcl hd
 
 /-- The simultaneous blowup of a smooth family along finitely many
@@ -88,6 +102,7 @@ theorem smoothOfRelativeDimension_blowupToBase_prod_ker_comp
     {d : ℕ} [SmoothOfRelativeDimension d f] :
     SmoothOfRelativeDimension d ((∏ i ∈ t, (s i).ker).blowupToBase ≫ f) := by
   classical
+  replace hd := pairwiseDisjoint_support_ker s t hcl hd
   induction t using Finset.induction_on with
   | empty =>
     rw [Finset.prod_empty, Scheme.IdealSheafData.one_eq_top]
@@ -97,19 +112,15 @@ theorem smoothOfRelativeDimension_blowupToBase_prod_ker_comp
   | @insert a t ha ih =>
     have ia := Finset.mem_insert_self a t
     have sub := Finset.coe_subset.mpr (Finset.subset_insert a t)
-    have := ih (fun i hi ↦ hs i (sub hi)) (fun i hi ↦ hcl i (sub hi)) (hd.mono sub)
+    rw [Finset.coe_insert, Set.pairwiseDisjoint_insert_of_notMem (Finset.mem_coe.not.mpr ha)] at hd
+    have := ih (fun i hi ↦ hs i (sub hi)) (fun i hi ↦ hcl i (sub hi)) hd.1
     have := hcl a ia
     rw [Finset.prod_insert ha, mul_comm]
     apply Scheme.IdealSheafData.smoothOfRelativeDimension_blowupToBase_mul_ker_comp
       _ f _ (hs a ia)
     symm
     rw [← (s a).isClosedEmbedding.isClosed_range.closure_eq, ← Scheme.Hom.support_ker]
-    apply Scheme.IdealSheafData.disjoint_support_prod_of_forall
-    intro i hi
-    have hci := hcl i (sub hi)
-    rw [Scheme.Hom.support_ker (s i), (s i).isClosedEmbedding.isClosed_range.closure_eq,
-      Scheme.Hom.support_ker, (s a).isClosedEmbedding.isClosed_range.closure_eq]
-    exact hd ia (sub hi) (by rintro rfl; contradiction)
+    exact Scheme.IdealSheafData.disjoint_support_prod_of_forall _ (fun i ↦ (s i).ker) hd.2
 
 /-- The simultaneous blowup of disjoint closed sections in a smooth family
 commutes with arbitrary changes of the parameter scheme. -/
@@ -121,27 +132,21 @@ theorem isIso_blowupBaseChangeHom_prod_ker [Smooth f]
   let e := pullback.fst f g
   have hp : IsPullback (I.comap e).blowupToBase (I.blowupMap e) e I.blowupToBase := by
     refine Scheme.IdealSheafData.isPullback_blowupMap_prod_of_pairwise_disjoint
-      (fun i ↦ (s i).ker) (t := t) ?_ e ?_
-    · intro i hi j hj hij
-      have := hcl i hi
-      have := hcl j hj
-      rw [Scheme.Hom.support_ker (s i), Scheme.Hom.support_ker (s j),
-        (s i).isClosedEmbedding.isClosed_range.closure_eq,
-        (s j).isClosedEmbedding.isClosed_range.closure_eq]
-      exact hd hi hj hij
-    · intro i hi
-      have := hcl i hi
-      exact Scheme.Hom.isPullback_blowupMap_ker_of_comp_eq_id (f := f) (s i) (hs i hi) g
+      (fun i ↦ (s i).ker) (t := t) (pairwiseDisjoint_support_ker s t hcl hd) e ?_
+    intro i hi
+    have := hcl i hi
+    exact Scheme.Hom.isPullback_blowupMap_ker_of_comp_eq_id (f := f) (s i) (hs i hi) g
   change IsIso (I.blowupBaseChangeHom e)
   convert hp.isIso_pullbackLift using 1
   apply pullback.hom_ext <;> simp
 
 omit hd in
 /-- For a family locally of finite type, blowing up the product of the ideals
-of closed sections is proper over the family, even if the sections meet. -/
-theorem isProper_blowupToBase_prod_ker [LocallyOfFiniteType f] :
-    IsProper (∏ i ∈ t, (s i).ker).blowupToBase := by
-  apply Scheme.IdealSheafData.isProper_blowupToBase
+of closed sections is projective over the family, even if the sections meet. -/
+theorem isProjective_blowupToBase_prod_ker [LocallyOfFiniteType f] :
+    IsProjective (∏ i ∈ t, (s i).ker).blowupToBase := by
+  refine @Scheme.IdealSheafData.isProjective_blowupToBase _ _ ?_
+  rw [Scheme.IdealSheafData.isFiniteType_sheaf_iff]
   intro U
   refine Finset.prod_induction (fun i ↦ (s i).ker)
     (fun I : X.IdealSheafData ↦ (I.ideal U).FG) ?_ ?_ ?_
@@ -155,6 +160,14 @@ theorem isProper_blowupToBase_prod_ker [LocallyOfFiniteType f] :
     have : LocallyOfFinitePresentation (s i ≫ f) := by rw [hs i hi]; infer_instance
     have := locallyOfFinitePresentation_of_comp (s i) f
     exact IsClosedImmersion.fg_ideal_ker U
+
+omit hd in
+/-- The simultaneous blowup of finitely many closed sections is proper over
+a family locally of finite type, including when the sections meet. -/
+theorem isProper_blowupToBase_prod_ker [LocallyOfFiniteType f] :
+    IsProper (∏ i ∈ t, (s i).ker).blowupToBase := by
+  have := isProjective_blowupToBase_prod_ker s t hs hcl
+  infer_instance
 
 omit hs hcl hd in
 /-- Blowing up the product of the ideals of sections in a projective family

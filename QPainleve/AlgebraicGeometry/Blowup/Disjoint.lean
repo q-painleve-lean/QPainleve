@@ -150,8 +150,7 @@ variable {ι : Type*}
 as soon as the individual comparisons are cartesian. -/
 theorem isPullback_blowupMap_prod_of_pairwise_disjoint {t : Finset ι}
     (K : ι → X.IdealSheafData)
-    (hd : Set.Pairwise (t : Set ι) fun a b ↦
-      Disjoint ((K a).support : Set X) ((K b).support : Set X))
+    (hd : (t : Set ι).PairwiseDisjoint fun i ↦ ((K i).support : Set X))
     (g : Y ⟶ X)
     (hp : ∀ i ∈ t, IsPullback ((K i).comap g).blowupToBase ((K i).blowupMap g)
       g (K i).blowupToBase) :
@@ -164,12 +163,10 @@ theorem isPullback_blowupMap_prod_of_pairwise_disjoint {t : Finset ι}
     simp [one_eq_top, isEffectiveCartier_top]
   | @insert a t ha ih =>
     rw [Finset.prod_insert ha]
-    have hh := disjoint_support_prod_of_forall (K a) K (t := t) fun j hj ↦
-      hd (Finset.mem_insert_self _ _) (Finset.mem_insert_of_mem hj) (by rintro rfl; contradiction)
-    exact isPullback_blowupMap_mul_of_disjoint _ _ hh g
-      (hp a (Finset.mem_insert_self _ _))
-      (ih (hd.mono (Finset.coe_subset.mpr (Finset.subset_insert _ _)))
-        (fun i hi ↦ hp i (Finset.mem_insert_of_mem hi)))
+    rw [Finset.coe_insert, Set.pairwiseDisjoint_insert_of_notMem (Finset.mem_coe.not.mpr ha)] at hd
+    exact isPullback_blowupMap_mul_of_disjoint _ _
+      (disjoint_support_prod_of_forall (K a) K hd.2) g (hp a (Finset.mem_insert_self _ _))
+      (ih hd.1 (fun i hi ↦ hp i (Finset.mem_insert_of_mem hi)))
 
 /-- A center disjoint from the blowup center lifts isomorphically, with the closed
 subscheme structure given by the inverse-image ideal. -/
