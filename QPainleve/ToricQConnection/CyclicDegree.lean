@@ -93,7 +93,8 @@ private theorem sum_lost (r w : ℕ) (hw : w ≤ r) :
   cases w <;> simp
 
 /-- Twice the signed contribution of a complete finite orbit. At a pole the
-remaining columns all contribute, giving `-w * (2*r - w - 1)`. -/
+possible pole count at each cut is the smaller of the multiplicity and the
+number of remaining columns, giving a doubled bound of `-w * (2*r - w - 1)`. -/
 theorem twice_finiteOrbitContribution {r w : ℕ} (hw : w ≤ r)
     {a : ℤ} (ha : a = 1 ∨ a = -1) :
     2 * finiteOrbitContribution r w a =
@@ -117,12 +118,14 @@ theorem twice_finiteOrbitContribution {r w : ℕ} (hw : w ≤ r)
       rwa [sum_range_succ, Nat.sub_eq_zero_of_le hw, Nat.cast_zero, add_zero, Nat.sub_zero] at h
     rw [hx, mul_add, sum_lost r w hw]
     ring
+
 /-- Cyclic degree estimate from endpoint and orbit orders. `p` and `n` are the two
 lists of slopes, including repetitions, in their actual column orders. The constants
 `P` and `N` are the endpoint sums of squares of the multiplicities. At infinity
 the extra `r` in the doubled bound records the twist by minus infinity.
 
-The right hand side is the length formula of §3.2, hence `Q(w)` in cyclic order.
+The left side specializes to the length expression of §3.2. Identifying that
+expression with `Q(w)` needs the geometric comparison with the cyclic order.
 The integer `shift` accommodates arbitrary lattice modifications. -/
 theorem cyclic_degree_bound {ι : Type*} [Fintype ι] (r : ℕ) (p n : ℕ → ℚ)
     (w : ι → ℕ) (a : ι → ℤ) (hw : ∀ i, w i ≤ r) (ha : ∀ i, a i = 1 ∨ a i = -1)
