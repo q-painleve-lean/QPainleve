@@ -27,6 +27,9 @@ variable {R M ι : Type*} [Ring R] [AddCommGroup M] [Module R M]
 /-- Impose a separate lower bound on each filtration. -/
 def intersectionStep (h : ι → ℤ) : Submodule R M := ⨅ i, F i (h i)
 
+/-- Expand simultaneous bounds into the infimum of the individual steps. -/
+theorem intersectionStep_def (h : ι → ℤ) : intersectionStep F h = ⨅ i, F i (h i) := by rfl
+
 @[simp] theorem mem_intersectionStep {h : ι → ℤ} {x : M} :
     x ∈ intersectionStep F h ↔ ∀ i, x ∈ F i (h i) := mem_iInf _
 
@@ -49,6 +52,15 @@ theorem map_intersectionStep {F} {T : M ≃ₗ[R] M} {b : ι → ℤ}
     (intersectionStep F h).map T.toLinearMap = intersectionStep F (h + b) := by
   simpa only [intersectionStep, orderIsoMapComap_apply, ht, Pi.add_apply] using
     (Submodule.orderIsoMapComap T).map_iInf (fun i ↦ F i (h i))
+
+/-- Exhaustive filtrations give simultaneous lower bounds for every element. -/
+theorem exists_mem_intersectionStep_of_iSup_eq_top {P : ι → ℤ → Submodule R M}
+    (ha : ∀ i, Antitone (P i)) (hex : ∀ i, ⨆ n, P i n = ⊤) (x : M) :
+    ∃ h : ι → ℤ, x ∈ intersectionStep P h := by
+  simp only [mem_intersectionStep]
+  exact
+    Classical.axiomOfChoice fun i ↦
+      (mem_iSup_of_directed _ (ha i).directed_le).mp (by rw [hex]; exact mem_top)
 
 namespace IntersectionStep
 

@@ -54,6 +54,12 @@ theorem Ray.isPrimitiveGenerator (ρ : Φ.Ray) :
 theorem Ray.primitiveGenerator_ne_zero (ρ : Φ.Ray) : ρ.primitiveGenerator ≠ 0 :=
   ρ.isPrimitiveGenerator.ne_zero
 
+/-- A nonzero determinant of primitive generators separates the corresponding rays. -/
+theorem Ray.ne_of_detDualEquiv_ne_zero (b : Module.Basis (Fin 2) ℤ N) {ρ τ : Φ.Ray}
+    (hd : b.detDualEquiv ρ.primitiveGenerator τ.primitiveGenerator ≠ 0) : ρ ≠ τ := by
+  rintro rfl
+  exact hd (b.detDualEquiv_self _)
+
 /-- A character lies in the dual semigroup of a ray exactly when it pairs nonnegatively
 with the primitive generator. -/
 theorem Ray.mem_rayDualSemigroup_iff (ρ : Φ.Ray) (a : N →+ ℤ) :
@@ -115,6 +121,18 @@ theorem Ray.toCone_le_iff (ρ : Φ.Ray) (σ : Φ.cones) :
   rw [← Subtype.coe_le_coe, ρ.toCone_eq_hull_primitiveGenerator, Submodule.span_le,
     Set.singleton_subset_iff]
   rfl
+
+/-- A nonnegative integral combination of two rays of a cone defines a ray of
+the same cone whenever the sum is a primitive generator. -/
+theorem ray_toCone_le_of_eq_nonneg_smul_add (r : Φ.Ray) (σ : Φ.cones)
+    {p q : Φ.Ray} (hp : p.toCone ≤ σ) (hq : q.toCone ≤ σ) {x y : ℤ}
+    (hx : 0 ≤ x) (hy : 0 ≤ y)
+    (hr : r.primitiveGenerator = x • p.primitiveGenerator + y • q.primitiveGenerator) :
+    r.toCone ≤ σ := by
+  rw [r.toCone_le_iff, hr, map_add, map_zsmul, map_zsmul,
+    ← Int.cast_smul_eq_zsmul ℝ, ← Int.cast_smul_eq_zsmul ℝ]
+  exact σ.val.add_mem (σ.val.smul_mem (by exact_mod_cast hx) (hp p.primitiveGenerator_mem))
+    (σ.val.smul_mem (by exact_mod_cast hy) (hq q.primitiveGenerator_mem))
 
 /-- A primitive lattice vector lying in a ray is its canonical generator. -/
 theorem Ray.primitiveGenerator_eq_of_mem_of_isPrimitive (ρ : Φ.Ray) {v : N}

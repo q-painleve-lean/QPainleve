@@ -91,10 +91,7 @@ abbrev Points :=
 def pointsEquiv : Points k B ≃ (Multiplicative B →* kˣ) := by
   have h : Spec.algebraMap k k = 𝟙 (Spec (CommRingCat.of k)) := Spec.map_id _
   exact (Equiv.subtypeEquivProp (by rw [h])).trans <|
-    Spec.homEquivAlgHom.trans <|
-      (AlgEquiv.arrowCongr (AddMonoidAlgebra.toMultiplicativeAlgEquiv k k B)
-        (AlgEquiv.refl : k ≃ₐ[k] k)).trans
-        DiagonalizableGroup.pointEquiv
+    Spec.homEquivAlgHom.trans (algHomCharEquiv k B)
 
 /-- The point attached to a character is evaluation of each monomial at that character. -/
 theorem pointsEquiv_symm_apply_val (c : Multiplicative B →* kˣ) :
@@ -102,11 +99,8 @@ theorem pointsEquiv_symm_apply_val (c : Multiplicative B →* kˣ) :
       Spec.map (CommRingCat.ofHom
         ((DiagonalizableGroup.point c).comp
           (AddMonoidAlgebra.toMultiplicativeAlgEquiv k k B).toAlgHom).toRingHom) := by
-  simp only [pointsEquiv, Equiv.symm_trans_apply, DiagonalizableGroup.pointEquiv_symm_apply]
-  change (Spec.homEquivAlgHom.symm _).val = _
-  rw [Spec.homEquivAlgHom_symm_apply_val, AlgEquiv.arrowCongr_symm]
-  simp only [AlgEquiv.arrowCongr_apply, AlgEquiv.symm_symm, AlgEquiv.refl_symm,
-    AlgEquiv.refl_toAlgHom, AlgHom.id_comp]
+  simp only [pointsEquiv, Equiv.symm_trans_apply, algHomCharEquiv_symm_apply]
+  exact Spec.homEquivAlgHom_symm_apply_val _
 
 section CenterPoints
 

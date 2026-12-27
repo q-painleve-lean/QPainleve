@@ -1,0 +1,111 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import QPainleve.Algebra.Module.Filtration.Orbit.Basic
+public import Mathlib.Algebra.Module.LocalizedModule.Submodule
+public import Mathlib.Algebra.Polynomial.AlgebraMap
+import Mathlib.Data.Fintype.Lattice
+
+/-!
+# Localizing filtered modules away from finite positions
+
+A denominator raising a filtration step identifies consecutive steps
+after localization. For an exhaustive filtration every step then
+localizes to the whole module. A separate nonzero shift at an endpoint
+ensures the localization map itself is injective.
+-/
+
+public section
+
+open Polynomial
+
+namespace Submodule
+
+variable {R M N ι : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
+  [AddCommMonoid N] [Module R N] (S : Submonoid R) (f : M →ₗ[R] N)
+  [IsLocalizedModule S f]
+
+/-- Every step of an exhaustive decreasing filtration localizes to the
+whole module if elements of the multiplicative set raise each step.
+The denominator may depend on the vector. -/
+theorem localized₀_eq_top_of_exhaustive {F : ℤ → Submodule R M}
+    (ha : Antitone F) (hex : ⨆ n, F n = ⊤)
+    (hs : ∀ n, ∀ x ∈ F n, ∃ s : S, s • x ∈ F (n + 1)) (l : ℤ) :
+    (F l).localized₀ S f = ⊤ := by
+  have hm : Monotone fun n ↦ (F n).localized₀ S f := by
+    apply monotone_int_of_le_succ
+    rintro n _ ⟨x, hx, t, rfl⟩
+    obtain ⟨s, h⟩ := hs n x hx
+    exact ⟨_, h, s * t, IsLocalizedModule.mk'_cancel_left f x s t⟩
+  apply top_unique
+  have he : ⨆ n, (F n).localized₀ S f = ⊤ := by
+    rw [← localized₀_iSup, hex, localized₀_top]
+  rw [← he]
+  refine iSup_le fun n ↦ ?_
+  rcases le_total n l with h | h
+  · exact hm h
+  · exact OrderHomClass.mono (localized₀FrameHom S f) (ha h)
+
+/-- Finitely many simultaneous bounds still disappear after localization,
+including the empty intersection. -/
+theorem localized₀_iInf_eq_top_of_exhaustive [Finite ι] {P : ι → ℤ → Submodule R M}
+    (ha : ∀ i, Antitone (P i)) (hex : ∀ i, ⨆ n, P i n = ⊤)
+    (hs : ∀ i n, ∀ x ∈ P i n, ∃ s : S, s • x ∈ P i (n + 1)) (l : ι → ℤ) :
+    (⨅ i, P i (l i)).localized₀ S f = ⊤ := by
+  let _ := Fintype.ofFinite ι
+  change localized₀FrameHom S f _ = _
+  rw [← Finset.inf_univ_eq_iInf, map_finset_inf, Finset.inf_univ_eq_iInf]
+  exact top_unique (le_iInf fun i ↦
+    (localized₀_eq_top_of_exhaustive S f (ha i) (hex i) (hs i) (l i)).ge)
+
+end Submodule
+
+namespace IsLocalizedModule
+
+variable {R M N : Type*} [CommRing R] [AddCommGroup M] [Module R M] [Module R[X] M]
+  [IsScalarTower R R[X] M] [AddCommGroup N] [Module R[X] N]
+
+/-- Inverting linear factors at arbitrary unit positions embeds the original
+module whenever X shifts an exhaustive separated endpoint filtration by a
+nonzero degree. -/
+theorem injective_of_nonzero_shift {F : ℤ → Submodule R M} {b : ℤ}
+    (hF : Antitone F) (hex : ⨆ n, F n = ⊤) (hsep : ⨅ n, F n = ⊥)
+    (ht : ∀ n x, (X : R[X]) • x ∈ F (n + b) ↔ x ∈ F n) (hb : b ≠ 0)
+    (S : Submonoid R[X])
+    (hs : S ≤ Submonoid.closure (Set.range fun u : Rˣ ↦ X - C (u : R)))
+    (f : M →ₗ[R[X]] N)
+    [IsLocalizedModule S f] :
+    Function.Injective f := by
+  apply (injective_iff_isRegular S f).mpr
+  rintro ⟨p, hp⟩
+  change IsSMulRegular M p
+  refine isSMulRegular_iff_mem_nonZeroSMulDivisors.mpr (hs.trans (Submonoid.closure_le.mpr ?_) hp)
+  rintro _ ⟨u, rfl⟩
+  refine IsSMulRegular.mem_nonZeroSMulDivisors fun x y he ↦ ?_
+  apply LinearMap.injective_sub_smul_of_shift
+    (T := Algebra.lsmul R R M (X : R[X])) ht hF hex hsep hb u
+  simpa only [sub_smul, ← Polynomial.algebraMap_eq, IsScalarTower.algebraMap_smul] using! he
+
+/-- If X acts on each vertical grade by a scalar whose linear factor
+is inverted, the restriction of the localization map to any finite
+system of lower bounds is itself a localization at the same set. -/
+theorem of_scalar_grades {ι : Type*} [Finite ι] {P : ι → ℤ → Submodule R[X] M}
+    (ha : ∀ i, Antitone (P i)) (hex : ∀ i, ⨆ n, P i n = ⊤)
+    {c : ι → ℤ → R} (hc : ∀ i n, ∀ x ∈ P i n, (X : R[X]) • x - c i n • x ∈ P i (n + 1))
+    (S : Submonoid R[X]) (hs : ∀ i n, X - C (c i n) ∈ S)
+    (f : M →ₗ[R[X]] N) [IsLocalizedModule S f] (l : ι → ℤ) :
+    IsLocalizedModule S (f.comp (⨅ i, P i (l i)).subtype) := by
+  have he : (⨅ i, P i (l i)).localized₀ S f = ⊤ := by
+    refine Submodule.localized₀_iInf_eq_top_of_exhaustive S f ha hex ?_ l
+    intro i n x hx
+    refine ⟨⟨_, hs i n⟩, ?_⟩
+    change (X - C (c i n)) • x ∈ _
+    rw [sub_smul, ← Polynomial.algebraMap_eq, IsScalarTower.algebraMap_smul]
+    exact hc i n x hx
+  exact of_linearEquiv S ((⨅ i, P i (l i)).toLocalized₀ S f) (LinearEquiv.ofTop _ he)
+
+end IsLocalizedModule
