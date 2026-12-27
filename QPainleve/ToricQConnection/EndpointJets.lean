@@ -9,7 +9,7 @@ public import QPainleve.Algebra.Module.Filtration.PolynomialShift
 public import QPainleve.LinearAlgebra.Quotient.Separated
 public import QPainleve.Algebra.Module.Filtration.Intersection
 import Mathlib.Data.Fintype.Order
-import Mathlib.Algebra.Polynomial.BigOperators
+import TauCeti.Algebra.Polynomial.Degree.Operations
 
 /-!
 # Clearing a rational action on endpoint jets
@@ -204,8 +204,9 @@ theorem clear_split_jetStep {F : Module.End R M}
   refine clear_jetStep_of_signed_bound ha hf hd hz
     (map_le_iff_le_comap.mpr fun {x} hx ↦ hh x hx) hu ?_ n
   have hdg : (∏ j ∈ t, (X - C (u j))).natDegree ≤ t.card := by
-    refine (Polynomial.natDegree_prod_le _ _).trans ?_
-    simpa using Finset.sum_le_sum (s := t) fun j _ ↦ Polynomial.natDegree_X_sub_C_le (u j)
+    simpa only [Finset.prod_eq_multiset_prod, Multiset.map_map, Function.comp_def,
+      Multiset.card_map, Finset.card_def] using
+      Polynomial.natDegree_multiset_prod_X_sub_C_le (t.val.map u)
   intro i
   have := hn i
   rcases le_total (b i) 0 with hi | hi
