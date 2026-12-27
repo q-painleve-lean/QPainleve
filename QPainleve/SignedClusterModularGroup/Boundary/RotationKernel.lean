@@ -9,7 +9,7 @@ public import Mathlib.LinearAlgebra.PerfectPairing.Basic
 public import QPainleve.SignedClusterModularGroup.Boundary.Restriction
 public import QPainleve.SignedClusterModularGroup.BoundaryCycle
 
-import QPainleve.LinearAlgebra.BilinearForm.Quotient.Dual
+import QPainleve.LinearAlgebra.BilinearForm.Orthogonal
 import QPainleve.SignedClusterModularGroup.Faithfulness
 import TauCeti.LinearAlgebra.SesquilinearForm.TorsionFree
 

@@ -10,7 +10,7 @@ public import QPainleve.Geometry.Toric.Fan.Boundary.SelfIntersection
 import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Orthogonal
 import QPainleve.LinearAlgebra.BilinearForm.PositiveCoefficients
 import QPainleve.LinearAlgebra.BilinearForm.Prod
-import QPainleve.LinearAlgebra.BilinearForm.Quotient.Dual
+import QPainleve.LinearAlgebra.BilinearForm.Orthogonal
 import QPainleve.LinearAlgebra.PerfectPairing.Neg
 import TauCeti.LinearAlgebra.Matrix.Dual.Basic
 import QPainleve.Geometry.Toric.Fan.Rationality
