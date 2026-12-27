@@ -6,8 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.Algebra.QuantumTorus.Basic
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.FinCases
+import QPainleve.Algebra.Algebra.Units
 
 /-!
 # Integral twist of the plane quantum torus
@@ -24,10 +23,37 @@ open TauCeti Multiplicative
 namespace QPainleve.IntegralTorus
 
 /-- The parity correction, zero precisely on twice the lattice. -/
-@[expose] def ε (m : ℤ × ℤ) : ℤ := if m.1 % 2 = 0 ∧ m.2 % 2 = 0 then 0 else 1
+def ε (m : ℤ × ℤ) : ℤ := if m.1 % 2 = 0 ∧ m.2 % 2 = 0 then 0 else 1
+
+theorem ε_def (m : ℤ × ℤ) :
+    ε m = if m.1 % 2 = 0 ∧ m.2 % 2 = 0 then 0 else 1 := (rfl)
+
+theorem ε_eq_zero_iff (m : ℤ × ℤ) : ε m = 0 ↔ Even m := by
+  rw [ε_def]
+  simp only [ite_eq_left_iff, one_ne_zero, imp_false, not_not, ← Int.even_iff]
+  constructor
+  · rintro ⟨⟨a, ha⟩, ⟨b, hb⟩⟩
+    exact ⟨(a, b), Prod.ext ha hb⟩
+  · rintro ⟨a, rfl⟩
+    exact ⟨⟨a.1, rfl⟩, ⟨a.2, rfl⟩⟩
+
+@[simp] theorem ε_zero : ε 0 = 0 := by decide
+
+@[simp] theorem ε_neg (m : ℤ × ℤ) : ε (-m) = ε m := by
+  simp only [ε, Prod.fst_neg, Prod.snd_neg]
+  split_ifs <;> omega
 
 /-- Power of the multiplier in the ordered expression for a normalized monomial. -/
-@[expose] def weight (m : ℤ × ℤ) : ℤ := (m.1 * m.2 - m.1 + m.2 - ε m) / 2
+def weight (m : ℤ × ℤ) : ℤ := (m.1 * m.2 - m.1 + m.2 - ε m) / 2
+
+theorem weight_def (m : ℤ × ℤ) :
+    weight m = (m.1 * m.2 - m.1 + m.2 - ε m) / 2 := (rfl)
+
+@[simp] theorem weight_zero : weight 0 = 0 := by decide
+
+@[simp] theorem weight_x : weight (1, 0) = -1 := by decide
+
+@[simp] theorem weight_y : weight (0, 1) = 0 := by decide
 
 theorem twice_weight (m : ℤ × ℤ) :
     2 * weight m = m.1 * m.2 - m.1 + m.2 - ε m := by
@@ -36,6 +62,13 @@ theorem twice_weight (m : ℤ × ℤ) :
   rcases show m.1 % 2 = 0 ∨ m.1 % 2 = 1 by omega with h₁ | h₁ <;>
     rcases show m.2 % 2 = 0 ∨ m.2 % 2 = 1 by omega with h₂ | h₂ <;>
     simp only [h₁, h₂] at h ⊢ <;> norm_num at h ⊢ <;> omega
+
+@[simp] theorem weight_neg (m : ℤ × ℤ) :
+    weight (-m) = weight m + m.1 - m.2 := by
+  have h := twice_weight (-m)
+  rw [Prod.fst_neg, Prod.snd_neg, neg_mul_neg, ε_neg] at h
+  have := twice_weight m
+  omega
 
 /-- Form for multiplication in the order X then F. -/
 def ordered : LinearMap.BilinForm ℤ (ℤ × ℤ) :=
@@ -49,7 +82,14 @@ def skew : LinearMap.BilinForm ℤ (ℤ × ℤ) := ordered - ordered.flip
 theorem skew_apply (m n : ℤ × ℤ) : skew m n = m.2 * n.1 - n.2 * m.1 := (rfl)
 
 /-- Integral multiplication exponent. -/
-@[expose] def twist (m n : ℤ × ℤ) : ℤ := ordered m n + weight m + weight n - weight (m + n)
+def twist (m n : ℤ × ℤ) : ℤ := ordered m n + weight m + weight n - weight (m + n)
+
+theorem twist_def (m n : ℤ × ℤ) :
+    twist m n = ordered m n + weight m + weight n - weight (m + n) := (rfl)
+
+@[simp] theorem twist_zero (m : ℤ × ℤ) : twist m 0 = 0 := by simp [twist]
+
+@[simp] theorem zero_twist (m : ℤ × ℤ) : twist 0 m = 0 := by simp [twist]
 
 theorem twice_twist (m n : ℤ × ℤ) :
     2 * twist m n = skew m n - ε m - ε n + ε (m + n) := by
@@ -62,10 +102,13 @@ theorem twist_eq (m n : ℤ × ℤ) :
   rw [← twice_twist]
   omega
 
-variable {R : Type*} [CommRing R] (q : Rˣ)
+variable {R : Type*} [CommSemiring R] (q : Rˣ)
 
-/-- The normalized factor set over the original coefficient ring. -/
+/-- The normalized factor set over the original coefficient semiring. -/
 def factor (m n : Multiplicative (ℤ × ℤ)) : Rˣ := q ^ twist m.toAdd n.toAdd
+
+@[simp] theorem factor_apply (m n : Multiplicative (ℤ × ℤ)) :
+    factor q m n = q ^ twist m.toAdd n.toAdd := (rfl)
 
 instance : IsFactorSet (factor q) where
   cocycle a b c := by
@@ -73,14 +116,15 @@ instance : IsFactorSet (factor q) where
     congr 1
     omega
   one_left a := by
-    have h : weight 0 = 0 := by decide
-    simp [factor, twist, h]
+    simp
 
 /-- The split toric q-connection algebra in a positive basis. -/
 abbrev Torus := twistedMonoidAlgebra R (Multiplicative (ℤ × ℤ)) (factor q)
 
 /-- Normalized character of weight m. -/
 def Z (m : ℤ × ℤ) : Torus q := TwistedMonoidAlgebra.of (ofAdd m)
+
+theorem Z_def (m : ℤ × ℤ) : Z q m = TwistedMonoidAlgebra.of (ofAdd m) := (rfl)
 
 @[simp] theorem Z_zero : Z q 0 = 1 := TwistedMonoidAlgebra.of_one
 
@@ -91,7 +135,7 @@ def basis : Module.Basis (ℤ × ℤ) R (Torus q) :=
 @[simp] theorem basis_apply (m : ℤ × ℤ) : basis q m = Z q m := by
   simp [basis, Z]
 
-theorem Z_mul (m n : ℤ × ℤ) :
+@[simp] theorem Z_mul (m n : ℤ × ℤ) :
     Z q m * Z q n = ((q ^ twist m n : Rˣ) : R) • Z q (m + n) :=
   TwistedMonoidAlgebra.of_mul_of ..
 
@@ -110,31 +154,25 @@ theorem Z_boundary_mul (v m : ℤ × ℤ) :
   rw [Z_comm, skew_apply]
   simp [mul_comm, sub_eq_add_neg]
 
-private theorem twist_neg (m : ℤ × ℤ) : twist m (-m) = -ε m := by
-  have he : ε (-m) = ε m := by
-    simp only [ε, Prod.fst_neg, Prod.snd_neg]
-    split_ifs <;> omega
+@[simp] theorem twist_neg (m : ℤ × ℤ) : twist m (-m) = -ε m := by
   have h := twice_twist m (-m)
-  rw [he, add_neg_cancel, show ε 0 = 0 by decide, skew_apply, Prod.fst_neg,
+  rw [ε_neg, add_neg_cancel, ε_zero, skew_apply, Prod.fst_neg,
     Prod.snd_neg, neg_mul, mul_neg, sub_self] at h
   omega
 
 /-- Invertible normalized character with its explicit inverse. -/
-def ZUnit (m : ℤ × ℤ) : (Torus q)ˣ where
-  val := Z q m
-  inv := ((q ^ ε m : Rˣ) : R) • Z q (-m)
-  val_inv := by
+def ZUnit (m : ℤ × ℤ) : (Torus q)ˣ :=
+  have h : Z q m * (((q ^ ε m : Rˣ) : R) • Z q (-m)) = 1 := by
     rw [mul_smul_comm, Z_mul, twist_neg, add_neg_cancel, smul_smul, ← Units.val_mul]
     simp
-  inv_val := by
-    rw [smul_mul_assoc, Z_comm, skew_apply, Prod.fst_neg, Prod.snd_neg, neg_mul, mul_neg,
-      sub_self, zpow_zero, Units.val_one, one_smul, Z_mul, twist_neg, add_neg_cancel,
-      smul_smul, ← Units.val_mul]
-    simp
+  ⟨Z q m, ((q ^ ε m : Rˣ) : R) • Z q (-m), h, by
+    have hu : IsUnit (Z q m) := TwistedMonoidAlgebra.isUnit_of (ofAdd m)
+    apply hu.mul_eq_left.mp
+    rw [← mul_assoc, h, one_mul]⟩
 
 @[simp] theorem val_ZUnit (m : ℤ × ℤ) : (ZUnit q m : Torus q) = Z q m := (rfl)
 
-theorem val_inv_ZUnit (m : ℤ × ℤ) :
+@[simp] theorem val_inv_ZUnit (m : ℤ × ℤ) :
     (↑(ZUnit q m)⁻¹ : Torus q) = ((q ^ ε m : Rˣ) : R) • Z q (-m) := (rfl)
 
 /-- Change to the ordered monomials, without adjoining a square root. -/
@@ -145,7 +183,7 @@ def orderedEquiv : Torus q ≃ₐ[R] QuantumTorus R (ℤ × ℤ) q ordered :=
       congr 1
       omega
 
-theorem orderedEquiv_Z (m : ℤ × ℤ) :
+@[simp] theorem orderedEquiv_Z (m : ℤ × ℤ) :
     orderedEquiv q (Z q m) =
       ((q ^ weight m : Rˣ) : R) • QuantumTorus.monomial q ordered m :=
   by simp [orderedEquiv, Z, TwistedMonoidAlgebra.equivOfCoboundary_of, QuantumTorus.monomial_def]
@@ -161,15 +199,15 @@ def squareEquiv (u : Rˣ) (hu : q = u ^ 2) :
       congr 1
       omega
 
-theorem squareEquiv_Z (u : Rˣ) (hu : q = u ^ 2) (m : ℤ × ℤ) :
+@[simp] theorem squareEquiv_Z (u : Rˣ) (hu : q = u ^ 2) (m : ℤ × ℤ) :
     squareEquiv q u hu (Z q m) =
       ((u ^ (-ε m) : Rˣ) : R) • QuantumTorus.monomial u skew m :=
   by simp [squareEquiv, Z, TwistedMonoidAlgebra.equivOfCoboundary_of, QuantumTorus.monomial_def]
 
-variable {A : Type*} [Ring A] [Algebra R A]
+variable {A : Type*} [Semiring A] [Algebra R A]
 
 /-- An invertible coordinate and shift with multiplier q. -/
-@[ext] structure Operators (A : Type*) [Ring A] [Algebra R A] where
+@[ext] structure Operators (A : Type*) [Semiring A] [Algebra R A] where
   /-- Multiplication by the coordinate, normalized as q times the first character. -/
   X : Aˣ
   /-- The shift operator associated to the second character. -/
@@ -180,20 +218,17 @@ namespace Operators
 
 variable {q} (p : Operators q A)
 
-private theorem central (a : Rˣ) (b : Aˣ) :
-    Commute (Units.map (algebraMap R A) a) b :=
-  Units.ext (Algebra.commutes (a : R) (b : A))
-
 theorem zpow_comm (i j : ℤ) :
     p.F ^ i * p.X ^ j = Units.map (algebraMap R A) (q ^ (i * j)) * p.X ^ j * p.F ^ i := by
   let c : Aˣ := Units.map (algebraMap R A) q
   have h : SemiconjBy p.F p.X (c * p.X) := p.relation
   have hj := (h.zpow_right j).eq
-  rw [(central q p.X).mul_zpow] at hj
+  rw [(Algebra.commute_map_unit_left q p.X).mul_zpow] at hj
   have h' : SemiconjBy (p.X ^ j) p.F ((c ^ j)⁻¹ * p.F) := by
     rw [SemiconjBy, mul_assoc, hj, ← mul_assoc, inv_mul_cancel_left]
   have hi := (h'.zpow_right i).eq
-  rw [((central q p.F).zpow_left j).inv_left.mul_zpow, inv_zpow, mul_assoc] at hi
+  rw [((Algebra.commute_map_unit_left q p.F).zpow_left j).inv_left.mul_zpow,
+    inv_zpow, mul_assoc] at hi
   rw [map_zpow, mul_comm i j, zpow_mul, mul_assoc, hi, mul_inv_cancel_left]
 
 /-- The ordered torus acts via the given coordinate and shift. -/
@@ -205,7 +240,7 @@ def orderedHom : QuantumTorus R (ℤ × ℤ) q ordered →ₐ[R] A :=
       rw [ordered_apply, Prod.fst_add, Prod.snd_add, zpow_add, zpow_add,
         mul_assoc, ← mul_assoc (p.F ^ m.2), p.zpow_comm,
         mul_assoc _ (p.X ^ n.1), mul_assoc _ (p.X ^ n.1 * _),
-        ← mul_assoc (p.X ^ m.1), (central _ _).symm.eq]
+        ← mul_assoc (p.X ^ m.1), (Algebra.commute_map_unit_left _ _).symm.eq]
       simp only [mul_assoc]
     exact (congrArg Units.val h).trans (Algebra.smul_def _ _).symm
 
@@ -216,7 +251,7 @@ def orderedHom : QuantumTorus R (ℤ × ℤ) q ordered →ₐ[R] A :=
 /-- Reconstruction of the algebra action from the two operators. -/
 def lift : Torus q →ₐ[R] A := p.orderedHom.comp (orderedEquiv q).toAlgHom
 
-theorem lift_Z (m : ℤ × ℤ) :
+@[simp] theorem lift_Z (m : ℤ × ℤ) :
     p.lift (Z q m) = ((q ^ weight m : Rˣ) : R) • (↑(p.X ^ m.1 * p.F ^ m.2) : A) := by
   simp [lift, orderedEquiv_Z]
 
@@ -236,29 +271,29 @@ def operators (f : Torus q →ₐ[R] A) : Operators q A :=
         QuantumTorus.monomial_mul_monomial, add_comm]
       simp [ordered_apply, Algebra.smul_def] }
 
-theorem operators_X (f : Torus q →ₐ[R] A) :
+@[simp] theorem operators_X (f : Torus q →ₐ[R] A) :
     ((operators f).X : A) = (q : R) • f (Z q (1, 0)) := by
   simp only [operators, Units.coe_map, QuantumTorus.val_monomialUnit]
   change f ((orderedEquiv q).symm _) = _
   rw [← map_smul]
   congr 1
   apply (orderedEquiv q).injective
-  rw [AlgEquiv.apply_symm_apply, map_smul, orderedEquiv_Z, show weight (1, 0) = -1 by decide,
+  rw [AlgEquiv.apply_symm_apply, map_smul, orderedEquiv_Z, weight_x,
     smul_smul]
   simp
 
-theorem operators_F (f : Torus q →ₐ[R] A) :
+@[simp] theorem operators_F (f : Torus q →ₐ[R] A) :
     ((operators f).F : A) = f (Z q (0, 1)) := by
   simp only [operators, Units.coe_map, QuantumTorus.val_monomialUnit]
   change f ((orderedEquiv q).symm _) = _
   congr 1
   apply (orderedEquiv q).injective
-  rw [AlgEquiv.apply_symm_apply, orderedEquiv_Z, show weight (0, 1) = 0 by decide]
+  rw [AlgEquiv.apply_symm_apply, orderedEquiv_Z, weight_y]
   simp
 
 /-- Giving an algebra action (take A to be the endomorphism ring) is equivalent
 to giving an invertible q-commuting pair. -/
-@[expose] def operatorEquiv : (Torus q →ₐ[R] A) ≃ Operators q A where
+def operatorEquiv : (Torus q →ₐ[R] A) ≃ Operators q A where
   toFun := operators
   invFun := Operators.lift
   left_inv f := by
@@ -271,14 +306,12 @@ to giving an invertible q-commuting pair. -/
     ext a
     simp [Operators.lift, h]
   right_inv p := by
-    have hx : (operators p.lift).X = p.X := by
-      apply Units.ext
-      rw [operators_X, Operators.lift_Z, show weight (1, 0) = -1 by decide, smul_smul]
-      simp
-    have hf : (operators p.lift).F = p.F := by
-      apply Units.ext
-      rw [operators_F, Operators.lift_Z, show weight (0, 1) = 0 by decide]
-      simp
-    exact Operators.ext hx hf
+    apply Operators.ext <;> apply Units.ext <;> simp [operators, Operators.lift]
+
+@[simp] theorem operatorEquiv_apply (f : Torus q →ₐ[R] A) :
+    operatorEquiv f = operators f := (rfl)
+
+@[simp] theorem operatorEquiv_symm_apply (p : Operators q A) :
+    operatorEquiv.symm p = p.lift := (rfl)
 
 end QPainleve.IntegralTorus

@@ -6,9 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.QuantumTorus.IntegralTwist
-public import Mathlib.RingTheory.TensorProduct.Maps
-import Mathlib.LinearAlgebra.TensorProduct.Basis
-import Mathlib.LinearAlgebra.Basis.SMul
+import Mathlib.LinearAlgebra.Basis.Bilinear
 
 /-!
 # Changes of coordinates for the integral quantum torus
@@ -20,42 +18,18 @@ of scalars, including along non-flat maps.
 
 public noncomputable section
 
-open Multiplicative TensorProduct
+open TauCeti Multiplicative TensorProduct
 
 namespace QPainleve.IntegralTorus
 
-variable {R : Type*} [CommRing R] (q : Rˣ)
-
-private theorem map_mul_of_basis {A B ι : Type*} [Ring A] [Ring B] [Algebra R A] [Algebra R B]
-    (b : Module.Basis ι R A) (f : A ≃ₗ[R] B)
-    (h : ∀ i j, f (b i * b j) = f (b i) * f (b j)) (x y : A) :
-    f (x * y) = f x * f y := by
-  have aux (a : A) (ha : ∀ j, f (a * b j) = f a * f (b j)) :
-      f (a * y) = f a * f y := by
-    have e : f.toLinearMap.comp (LinearMap.mul R A a) =
-        (LinearMap.mul R B (f a)).comp f.toLinearMap := b.ext ha
-    exact LinearMap.congr_fun e y
-  have e : f.toLinearMap.comp ((LinearMap.mul R A).flip y) =
-      ((LinearMap.mul R B).flip (f y)).comp f.toLinearMap :=
-    b.ext fun i ↦ aux _ (h i)
-  exact LinearMap.congr_fun e x
+variable {R : Type*} [CommSemiring R] (q : Rˣ)
 
 theorem ε_map (e : (ℤ × ℤ) ≃+ (ℤ × ℤ)) (m : ℤ × ℤ) : ε (e m) = ε m := by
-  have he (n : ℤ × ℤ) : n.1 % 2 = 0 ∧ n.2 % 2 = 0 ↔ ∃ a, n = a + a := by
-    rw [← Int.even_iff, ← Int.even_iff]
-    constructor
-    · rintro ⟨⟨a, ha⟩, ⟨b, hb⟩⟩
-      exact ⟨(a, b), Prod.ext ha hb⟩
-    · rintro ⟨a, rfl⟩
-      exact ⟨⟨a.1, rfl⟩, ⟨a.2, rfl⟩⟩
-  unfold ε
-  refine if_congr ?_ rfl rfl
-  rw [he, he]
-  constructor
-  · rintro ⟨a, ha⟩
-    exact ⟨e.symm a, by rw [← map_add, ← ha, e.symm_apply_apply]⟩
-  · rintro ⟨a, rfl⟩
-    exact ⟨e a, map_add e _ _⟩
+  have h : ε (e m) = 0 ↔ ε m = 0 := by
+    rw [ε_eq_zero_iff, ε_eq_zero_iff]
+    exact ⟨fun hm ↦ by simpa using hm.map e.symm, fun hm ↦ hm.map e⟩
+  rw [ε_def, ε_def] at h ⊢
+  split_ifs at * <;> omega
 
 theorem twist_map (e : (ℤ × ℤ) ≃+ (ℤ × ℤ)) (he : ∀ m n, skew (e m) (e n) = skew m n)
     (m n : ℤ × ℤ) : twist (e m) (e n) = twist m n := by
@@ -64,27 +38,19 @@ theorem twist_map (e : (ℤ × ℤ) ≃+ (ℤ × ℤ)) (he : ∀ m n, skew (e m)
 variable (e : (ℤ × ℤ) ≃+ (ℤ × ℤ)) (he : ∀ m n, skew (e m) (e n) = skew m n)
   (γ : Multiplicative (ℤ × ℤ) →* Rˣ)
 
-private def changeLinear : Torus q ≃ₗ[R] Torus q :=
-  (basis q).equiv (((basis q).reindex e.symm.toEquiv).unitsSMul
-    (fun m ↦ γ (ofAdd m))) (Equiv.refl _)
-
-private theorem changeLinear_Z (m : ℤ × ℤ) :
-    changeLinear q e γ (Z q m) = (γ (ofAdd m) : R) • Z q (e m) := by
-  rw [← basis_apply, changeLinear, Module.Basis.equiv_apply]
-  simp [Module.Basis.unitsSMul_apply, Units.smul_def]
-
 /-- Pullback under a change of positive coordinates and origin. -/
 def change (he : ∀ m n, skew (e m) (e n) = skew m n) : Torus q ≃ₐ[R] Torus q :=
-  AlgEquiv.ofLinearEquiv (changeLinear q e γ) <| map_mul_of_basis (basis q) _ fun m n ↦ by
-    rw [basis_apply, basis_apply, Z_mul, map_smul, changeLinear_Z, changeLinear_Z, changeLinear_Z,
-      smul_mul_assoc, mul_smul_comm, Z_mul, twist_map e he, map_add e, ofAdd_add, map_mul,
-      Units.val_mul, mul_smul]
-    rw [smul_comm (↑(q ^ twist m n) : R) (γ (ofAdd m) : R),
-      smul_comm (↑(q ^ twist m n) : R) (γ (ofAdd n) : R)]
+  (TwistedMonoidAlgebra.equivOfCoboundary (factor q) (factor q) γ
+    (fun a b ↦ by rw [map_mul γ])).trans
+    (TwistedMonoidAlgebra.domCongr (AddEquiv.toMultiplicative e) fun a b ↦ by
+      rw [factor_apply, factor_apply]
+      exact congrArg (fun i : ℤ ↦ q ^ i) (twist_map e he a.toAdd b.toAdd).symm)
 
-theorem change_Z (m : ℤ × ℤ) :
-    change q e γ he (Z q m) = (γ (ofAdd m) : R) • Z q (e m) :=
-  changeLinear_Z q e γ m
+@[simp] theorem change_Z (m : ℤ × ℤ) :
+    change q e γ he (Z q m) = (γ (ofAdd m) : R) • Z q (e m) := by
+  rw [change, Z_def, AlgEquiv.trans_apply, TwistedMonoidAlgebra.equivOfCoboundary_of,
+    map_smul, TwistedMonoidAlgebra.domCongr_of, Z_def]
+  rfl
 
 theorem equiv_ext {f g : Torus q ≃ₐ[R] Torus q} (h : ∀ m, f (Z q m) = g (Z q m)) :
     f = g := by
@@ -122,13 +88,12 @@ def translate : Torus q ≃ₐ[R] Torus q := change q (AddEquiv.refl _) γ fun _
 
 theorem translate_mul (δ : Multiplicative (ℤ × ℤ) →* Rˣ) :
     translate q (γ * δ) = (translate q γ).trans (translate q δ) := by
-  apply equiv_ext
-  intro m
-  simp [mul_smul]
+  exact (change_trans q (AddEquiv.refl _) (fun _ _ ↦ rfl) γ
+    (AddEquiv.refl _) (fun _ _ ↦ rfl) δ).symm
 
 section Scalars
 
-variable {S : Type*} [CommRing S] [Algebra R S] (r : Sˣ)
+variable {S : Type*} [CommSemiring S] [Algebra R S] (r : Sˣ)
   (hr : algebraMap R S (q : R) = (r : S))
 
 private def extendLinear : S ⊗[R] Torus q ≃ₗ[S] Torus r :=
@@ -143,7 +108,9 @@ private theorem extendLinear_Z (m : ℤ × ℤ) :
 def baseChange (hr : algebraMap R S (q : R) = (r : S)) :
     S ⊗[R] Torus q ≃ₐ[S] Torus r :=
   AlgEquiv.ofLinearEquiv (extendLinear q r) <|
-    map_mul_of_basis ((basis q).baseChange S) _ fun m n ↦ by
+    (LinearMap.map_mul_iff (extendLinear q r).toLinearMap).mpr <|
+    LinearMap.ext_basis ((basis q).baseChange S) ((basis q).baseChange S) fun m n ↦ by
+      change extendLinear q r (_ * _) = extendLinear q r _ * extendLinear q r _
       have h : Units.map (algebraMap R S).toMonoidHom q = r := Units.ext hr
       have hh (i : ℤ) : algebraMap R S (↑(q ^ i) : R) = ↑(r ^ i) :=
         congrArg Units.val
@@ -156,7 +123,7 @@ def baseChange (hr : algebraMap R S (q : R) = (r : S)) :
 @[simp] theorem baseChange_one_tmul_Z (m : ℤ × ℤ) :
     baseChange q r hr (1 ⊗ₜ[R] Z q m) = Z r m := extendLinear_Z q r m
 
-theorem baseChange_tmul_Z (s : S) (m : ℤ × ℤ) :
+@[simp] theorem baseChange_tmul_Z (s : S) (m : ℤ × ℤ) :
     baseChange q r hr (s ⊗ₜ[R] Z q m) = s • Z r m := by
   rw [← baseChange_one_tmul_Z q r hr m, ← map_smul, TensorProduct.smul_tmul', smul_eq_mul,
     mul_one]
@@ -183,7 +150,7 @@ theorem baseChange_change :
 
 end Scalars
 
-variable {S T : Type*} [CommRing S] [CommRing T] (r : Sˣ) (t : Tˣ)
+variable {S T : Type*} [CommSemiring S] [CommSemiring T] (r : Sˣ) (t : Tˣ)
   (φ : R →+* S) (hφ : φ (q : R) = (r : S))
 
 /-- The map of integral tori induced by a coefficient homomorphism. -/
@@ -197,7 +164,7 @@ def mapCoeffs : Torus q →+* Torus r :=
   let _ := φ.toAlgebra
   exact baseChange_one_tmul_Z q r hφ m
 
-theorem mapCoeffs_smul (a : R) (x : Torus q) :
+@[simp] theorem mapCoeffs_smul (a : R) (x : Torus q) :
     mapCoeffs q r φ hφ (a • x) = φ a • mapCoeffs q r φ hφ x := by
   let _ := φ.toAlgebra
   change baseChange q r hφ (1 ⊗ₜ[R] (a • x)) =
