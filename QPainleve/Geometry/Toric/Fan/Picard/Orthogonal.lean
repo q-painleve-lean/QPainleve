@@ -8,14 +8,11 @@ module
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Orthogonal
 public import QPainleve.Geometry.Toric.Fan.Picard.NodalDescent
 public import QPainleve.Geometry.Toric.Fan.Picard.Norm.Relation
-public import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
 
 import Mathlib.Data.Fin.Tuple.Reflection
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Numerical
 import QPainleve.AlgebraicGeometry.Chow.Isomorphism
-import QPainleve.LinearAlgebra.BilinearForm.Prod
 import QPainleve.LinearAlgebra.PerfectPairing.Neg
-import TauCeti.LinearAlgebra.Matrix.Dual.Basic
 
 /-!
 # The boundary orthogonal lattice of a toric presentation

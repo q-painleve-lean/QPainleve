@@ -12,7 +12,6 @@ public import QPainleve.Geometry.Toric.Fan.Rationality
 
 import QPainleve.LinearAlgebra.BilinearForm.Radical.Basic
 import QPainleve.SignedClusterModularGroup.BoundaryCycle
-import TauCeti.LinearAlgebra.QuadraticForm.Radical
 
 /-!
 # The primitive relation marked by a boundary cycle

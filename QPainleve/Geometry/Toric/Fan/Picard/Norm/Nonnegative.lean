@@ -12,7 +12,6 @@ import TauCeti.Geometry.Toric.Algebraic.Fan.ProjectiveSpace.Basic
 import QPainleve.Geometry.Toric.Fan.Rationality
 import QPainleve.AlgebraicGeometry.Chow.RationalSurface.HodgeIndex
 import QPainleve.LinearAlgebra.PerfectPairing.Neg
-import TauCeti.LinearAlgebra.Matrix.Dual.Basic
 import Mathlib.Algebra.Field.ULift
 
 /-!

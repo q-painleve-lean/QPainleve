@@ -7,8 +7,9 @@ module
 
 public import QPainleve.Geometry.Toric.RelationNorm
 public import TauCeti.LinearAlgebra.Finsupp.LinearCombination
+public import TauCeti.Order.Extension.Refine
+
 import TauCeti.LinearAlgebra.BilinearForm.Basic
-import TauCeti.Order.Extension.Refine
 
 /-!
 # The intersection pairing of a charge family
@@ -34,9 +35,17 @@ def relationIntersectionForm : BilinForm ℤ K :=
   let := TauCeti.refineLinearOrder (chargeAngle b ∘ v)
   (-((BilinForm.orderedForm (-b.detDualEquiv.toLinearMap) v).restrict K))
 
+/-- The angular order gives the intersection pairing by restricting the negative
+of the ordered form to the charge kernel. -/
+theorem relationIntersectionForm_def :
+    letI := TauCeti.refineLinearOrder (chargeAngle b ∘ v)
+    relationIntersectionForm b v =
+      -((BilinForm.orderedForm (-b.detDualEquiv.toLinearMap) v).restrict K) := (rfl)
+
 /-- The alternating part of the ordered pairing vanishes on relations. -/
 theorem isSymm_relationIntersectionForm : (relationIntersectionForm b v).IsSymm := by
   let := TauCeti.refineLinearOrder (chargeAngle b ∘ v)
+  rw [relationIntersectionForm_def]
   have h := BilinForm.isSymm_orderedForm_restrict_ker (ω := -b.detDualEquiv.toLinearMap)
     (fun z ↦ by simp [b.detDualEquiv_self]) v
   exact h.neg
@@ -48,7 +57,8 @@ theorem relationIntersectionForm_apply (x y : K) :
       ∑ i, ∑ j with chargeAngle b (v i) < chargeAngle b (v j),
         b.detDualEquiv (v i) (v j) * x.val i * y.val j := by
   let := TauCeti.refineLinearOrder (chargeAngle b ∘ v)
-  change -BilinForm.orderedForm (-b.detDualEquiv.toLinearMap) v x.val y.val = _
+  rw [relationIntersectionForm_def, BilinForm.neg_apply, BilinForm.restrict_apply,
+    LinearMap.domRestrict_apply]
   rw [orderedForm_apply_of_det_ne_zero b v (chargeAngle b ∘ v), neg_sub, sub_eq_neg_add]
   · rfl
   · intro i j h
@@ -112,20 +122,17 @@ theorem relationIntersectionForm_reindex {κ : Type*} [Fintype κ] (e : κ ≃ �
     BilinForm.congr (Fintype.kerLinearCombinationCompEquiv ℤ e v)
       (relationIntersectionForm b (v ∘ e)) = relationIntersectionForm b v := by
   ext x y
-  rw [BilinForm.congr_apply]
-  let f := (Fintype.kerLinearCombinationCompEquiv ℤ e v).symm
   let := TauCeti.refineLinearOrder (chargeAngle b ∘ v)
   let := TauCeti.refineLinearOrder (chargeAngle b ∘ (v ∘ e))
-  let ω := -b.detDualEquiv.toLinearMap
-  change -BilinForm.orderedForm ω (v ∘ e) (f x).val (f y).val =
-    -BilinForm.orderedForm ω v x.val y.val
-  simp only [f, Fintype.coe_kerLinearCombinationCompEquiv_symm_apply]
+  simp only [BilinForm.congr_apply, relationIntersectionForm_def, BilinForm.neg_apply,
+    BilinForm.restrict_apply, LinearMap.domRestrict_apply,
+    Fintype.coe_kerLinearCombinationCompEquiv_symm_apply]
   apply congrArg Neg.neg
   apply BilinForm.orderedForm_comp_equiv
   intro i j h
   have hne : chargeAngle b (v (e i)) ≠ chargeAngle b (v (e j)) := by
     intro he
-    exact h (by simp [ω, detDualEquiv_eq_zero_of_chargeAngle_eq b he])
+    exact h (by simp [detDualEquiv_eq_zero_of_chargeAngle_eq b he])
   simp [TauCeti.refineLinearOrder_lt_iff, hne]
 
 end QPainleve.Toric
