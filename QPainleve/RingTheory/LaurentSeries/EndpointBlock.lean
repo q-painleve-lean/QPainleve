@@ -173,24 +173,24 @@ theorem det_cyclicMonomialMatrix_weight {S : Type*} [CommRing S] (t : Sˣ)
 
 section Multiplicity
 
-variable {K ι : Type*} [CommSemiring K]
+variable {K α : Type*} [CommSemiring K] {ι : α → Type*}
+    {m : α → ℕ} {W : Submodule K⸨X⸩ (∀ t, ι t → ZMod (m t) → K⸨X⸩)}
+    {V : ∀ t, Submodule K (ι t → K)}
 
-variable {m : ℕ} {W : Submodule K⸨X⸩ (ι → ZMod m → K⸨X⸩)}
-    {V : Submodule K (ι → K)} {v : ι → Kˣ}
-
-/-- Conversely the coefficient constraints are invariant, as the weight at
-each residue depends on the copy only through its label. -/
-theorem stable_of_multiplicity (p : Kˣ) (a ℓ n : ℤ)
-    (h : HasMultiplicity W V) (hv : RespectsLabels v V) :
-    Set.MapsTo (fun (x : ι → ZMod m → K⸨X⸩) i ↦ frobenius m p (v i) a ℓ n (x i)) W W := by
+/-- The Frobenius of a family of endpoint blocks preserves each multiplicity
+constraint. Within one label the arrow multiplier is independent of the copy,
+even when the ranks and primitive pairs vary across labels. -/
+theorem stable_of_multiplicity (p : Kˣ) (v : α → Kˣ) (a ℓ n : α → ℤ)
+    (h : HasMultiplicity W V) :
+    Set.MapsTo (AddMonoidHom.piMap fun t ↦ AddMonoidHom.piMap fun _ : ι t ↦
+      (frobenius (m t) p (v t) (a t) (ℓ t) (n t)).toLinearMap.toAddMonoidHom) W W := by
   intro x hx
   apply (h.mem_iff _).mpr
-  intro j k
+  intro t j k
+  change (fun i ↦ (frobenius (m t) p (v t) (a t) (ℓ t) (n t) (x t i) j).coeff k) ∈ V t
   simp only [frobenius_apply, coeff_single_mul, coeff_rescale, ← mul_assoc]
-  exact (respectsLabels_iff.mp hv) _
-    ((h.mem_iff x).mp hx (j - a) (k - ((a + (j - (a : ZMod m)).val) / m)))
-    (fun t ↦ (weight t a ℓ n (j - (a : ZMod m)) : Kˣ).val *
-      (p ^ (k - ((a + (j - (a : ZMod m)).val) / m)) : Kˣ).val)
+  exact (V t).smul_mem _ ((h.mem_iff x).mp hx t (j - a t)
+    (k - ((a t + (j - (a t : ZMod (m t))).val) / m t)))
 
 end Multiplicity
 

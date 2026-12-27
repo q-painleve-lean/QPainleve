@@ -49,13 +49,11 @@ theorem exists_invariant_complement_of_iSup_eq_top
   let s := {V : Submodule R M | Disjoint W V ∧ ∀ a, Set.MapsTo (F a) V V}
   have hub (c : Set (Submodule R M)) (hc : c ⊆ s) (h : IsChain (· ≤ ·) c)
       (y : Submodule R M) (hy : y ∈ c) : ∃ V ∈ s, ∀ z ∈ c, z ≤ V := by
-    refine ⟨sSup c, ⟨disjoint_def.mpr ?_, ?_⟩, fun _ hz ↦ le_sSup hz⟩
-    · intro x hx hv
-      obtain ⟨z, hz, hxz⟩ := (mem_sSup_of_directed ⟨y, hy⟩ h.directedOn).mp hv
-      exact disjoint_def.mp (hc hz).1 x hx hxz
-    · intro a x hx
-      obtain ⟨z, hz, hxz⟩ := (mem_sSup_of_directed ⟨y, hy⟩ h.directedOn).mp hx
-      exact le_sSup hz ((hc hz).2 a hxz)
+    refine ⟨sSup c, ⟨h.directedOn.disjoint_sSup_right.mpr (fun _ hz ↦ (hc hz).1), ?_⟩,
+      fun _ hz ↦ le_sSup hz⟩
+    intro a x hx
+    obtain ⟨z, hz, hxz⟩ := (mem_sSup_of_directed ⟨y, hy⟩ h.directedOn).mp hx
+    exact le_sSup hz ((hc hz).2 a hxz)
   obtain ⟨V, hDV, ⟨hv, hv'⟩, hmax⟩ := zorn_le_nonempty₀ s hub D ⟨hwD, hd⟩
   refine ⟨V, hDV, ⟨hv, ?_⟩, hv'⟩
   rw [codisjoint_iff, eq_top_iff, ← he]
