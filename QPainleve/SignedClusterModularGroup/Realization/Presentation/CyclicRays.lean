@@ -115,7 +115,7 @@ private theorem exists_signed_comparison_with_survivors
     (fun k ↦ hcoord (ρ (o k)))
   subst v
   have h := exists_signedLoopSubstitutions_mulEquiv_of_numbered_contraction hΦ hc A C hD
-    o ρ c hT e he hker g hg hsub hv' B
+    o ρ c hT e he hker g hg hsub (by simpa using (hv' 0).1) B
     (by simpa only [hcoord] using hR) (by simpa only [hcoord] using hB) l j
     (fun k ↦ by simpa only [not_not] using (not_congr (hrange k)).symm)
     hj' (SkewExchangeMatrix.ofChargeCoordinates (u ∘ ρ)) hE

@@ -15,7 +15,6 @@ import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Subdivision
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.Geometry.Toric.Fan.Boundary.Numbering
 import QPainleve.Geometry.Toric.Fan.Boundary.Prestable
-import QPainleve.Geometry.Toric.Fan.CyclicOrder.Basic
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 
 /-!
@@ -174,31 +173,6 @@ private theorem exists_boundary_subdivision (hD : D.IsEffectiveCartier)
     (a.isOrientedCycleSubdivision_of_cycleOrientationSign_eq_one C' C hsign).comp hsub⟩
   rw [Category.assoc, subschemeMap_subschemeι, ← Category.assoc, ha]
 
-omit h₀ in
-include hΦ in
-private theorem exists_positive_boundary_subdivision (hD : D.IsEffectiveCartier)
-    (hT : IsNodalBoundaryTower D (X ↘ S) (𝟙 X) T)
-    (e : U.1 ≅ W) (hbase : e.hom ≫ T.toBase ≫ (X ↘ S) =
-      U.2.toTower.toBase ≫ (Φ.finiteFanSchemeToSpec k₀))
-    (hker : ((D.comap T.toBase).radical).comap e.hom = U.2.boundaryι.ker)
-    (hc : Φ.IsComplete)
-    [PrestableFamily (TorBoundary ↘ S)] [NeZero (n + k)] :
-    ∃ (C : Scheme.NodalCycleNumbering (X := TorBoundary)
-        (Empty.elim : Empty → (TorBoundary ↘ S).smoothLocus) (n + k))
-      (g : TorBoundary ⟶ D.subscheme) (a : Module.Basis (Fin 2) ℤ N),
-      g ≫ D.subschemeι = U.2.boundaryι ≫ e.hom ≫ T.toBase ∧
-        g.IsOver S ∧ g.IsOrientedCycleSubdivision C A ∧
-        (a = b ∨ a = b.reindex (Equiv.swap 0 1)) ∧
-        ∀ j, let v := Φ.rayEquivOfNodalCycleNumbering k₀ C
-          a.detDualEquiv (v j).primitiveGenerator (v (j + 1)).primitiveGenerator = 1 ∧
-            ∃ σ : Φ.cones, (v j).toCone ≤ σ ∧ (v (j + 1)).toCone ≤ σ := by
-  obtain ⟨C, g, hg, hgOver, hsub⟩ := exists_boundary_subdivision A s c hD hT e hbase hker
-  obtain ⟨a, ha, hpos, hnodes⟩ :=
-    Φ.exists_positive_ray_numbering_of_nodalCycleNumbering k₀ b hΦ hc C
-  refine ⟨C, g, a, hg, hgOver, hsub, ha, fun j ↦ ?_⟩
-  obtain ⟨σ, h₀, h₁, _⟩ := hnodes j
-  exact ⟨hpos j, σ.val, h₀, h₁⟩
-
 omit h₀ [IsIntegral X] [X.IsProjectiveOver k₀] [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k₀))] in
 private theorem exists_boundary_origin [PrestableFamily (TorBoundary ↘ S)] [NeZero (n + k)]
     (C : Scheme.NodalCycleNumbering (X := TorBoundary)
@@ -234,9 +208,8 @@ theorem exists_marked_reference_fiber_of_numbered_model
     (g : TorBoundary ⟶ D.subscheme) [g.IsOver S]
     (hg : g ≫ D.subschemeι = U.2.boundaryι ≫ e.hom ≫ T.toBase)
     (hsub : g.IsOrientedCycleSubdivision C A)
-    (hpos : ∀ j, let u := Φ.rayEquivOfNodalCycleNumbering k₀ C
-      b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
-        ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ) :
+    (hpos : let u := Φ.rayEquivOfNodalCycleNumbering k₀ C
+      b.detDualEquiv (u 0).primitiveGenerator (u 1).primitiveGenerator = 1) :
     ∃ R : MarkedReferenceFiber k₀ i b r A μ,
       R.center = c ∧ ∃ hfan : R.presentation.fan = Φ, hfan ▸ R.presentation.rays = s := by
   let π := e.hom ≫ T.toBase
@@ -260,10 +233,7 @@ theorem exists_marked_reference_fiber_of_numbered_model
     cycle := C
     origin := o
     inclusion := ι
-    rayOrder := Φ.rayEquivOfNodalCycleNumbering k₀ C
-    component_eq := fun j ↦
-      (Fan.boundaryNormalizationComponentEquiv_rayEquivOfNodalCycleNumbering k₀ C j).symm
-    positive := hpos }
+    det_zero_one := hpos }
   let f := Fan.contractedXEvaluation k₀ b s χ[c] hΦ π
   let M := MarkedSurface.ofBoundary D A μ f
   let p : ContractedToricFiber b s hΦ C o ι χ[c] M := {
@@ -303,10 +273,9 @@ private theorem exists_reference_with_swapped_basis
     (g : TorBoundary ⟶ D.subscheme) [g.IsOver S]
     (hg : g ≫ D.subschemeι = U.2.boundaryι ≫ e.hom ≫ T.toBase)
     (hsub : g.IsOrientedCycleSubdivision C A)
-    (hpositive : ∀ j, let v := Φ.rayEquivOfNodalCycleNumbering k₀ C
-      (b.reindex (Equiv.swap 0 1)).detDualEquiv (v j).primitiveGenerator
-        (v (j + 1)).primitiveGenerator = 1 ∧
-          ∃ σ : Φ.cones, (v j).toCone ≤ σ ∧ (v (j + 1)).toCone ≤ σ) :
+    (hpositive : let v := Φ.rayEquivOfNodalCycleNumbering k₀ C
+      (b.reindex (Equiv.swap 0 1)).detDualEquiv (v 0).primitiveGenerator
+        (v 1).primitiveGenerator = 1) :
     ∃ R : MarkedReferenceFiber k₀ i (b.reindex (Equiv.swap 0 1)) r A μ,
       param[R.center] = param[c]⁻¹ ∧
         (∃ hfan : R.presentation.fan = Φ, hfan ▸ R.presentation.rays = s) := by
@@ -391,38 +360,28 @@ private theorem exists_marked_reference_fibers :
     ⟨centerPoint u, centerPoint_parameters u⟩
   subst u
   let : NeZero (n + k) := ⟨by have := NeZero.ne n; omega⟩
-  obtain ⟨C, g, a, hg, hgOver, hsub, ha, hpositive⟩ :=
-    exists_positive_boundary_subdivision A hΦ s c hD hT e hbase hker hc
+  obtain ⟨C, g, hg, hgOver, hsub⟩ := exists_boundary_subdivision A s c hD hT e hbase hker
+  obtain ⟨a, ha, hpositive, _⟩ :=
+    Φ.exists_positive_ray_numbering_of_nodalCycleNumbering k₀ b hΦ hc C
   let := hgOver
   rcases ha with ha | ha
   · subst a
     obtain ⟨R, hcenter, hrays⟩ :=
       exists_marked_reference_fiber_of_numbered_model A μ hΦ s c hc hT e hbase hker
-        C g hg hsub hpositive
+        C g hg hsub (by simpa using hpositive 0)
     refine ⟨⟨b, R, Or.inl ⟨rfl, ?_⟩, hrays⟩, ⟨A, R, Or.inl rfl, ?_, hrays⟩⟩ <;>
       rw [hcenter]
   · subst a
-    have hray (j : ZMod (n + k)) :
-        Φ.rayEquivOfNodalCycleNumbering k₀ C.reverse j =
-          Φ.rayEquivOfNodalCycleNumbering k₀ C (-j) := by
-      apply (Φ.boundaryNormalizationComponentEquiv k₀).injective
-      simp only [Fan.boundaryNormalizationComponentEquiv_rayEquivOfNodalCycleNumbering,
-        NodalCycleNumbering.reverse_component]
-    have hswap : (b.reindex (Equiv.swap 0 1)).reindex (Equiv.swap 0 1) = b := by
-      apply DFunLike.ext
-      intro j
-      simp only [Module.Basis.reindex_apply, Equiv.symm_swap, Equiv.swap_apply_self]
-    have hpositive' (j : ZMod (n + k)) :
-        let u := Φ.rayEquivOfNodalCycleNumbering k₀ C.reverse
-        b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
-          ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ := by
-      simpa only [hray, hswap] using
-        Fan.cyclicRayNumbering_neg (b.reindex (Equiv.swap 0 1)) _ hpositive j
+    -- Reversing the cycle exchanges the two rays of the preceding edge.
+    have hrev := hpositive (-1)
+    rw [neg_add_cancel, Module.Basis.detDualEquiv_reindex_swap, LinearMap.neg_apply,
+      ← b.detDualEquiv_swap] at hrev
     obtain ⟨R, hparam, hrays⟩ :=
-      exists_reference_with_swapped_basis A μ hΦ s c hc hT e hbase hker C g hg hsub hpositive
+      exists_reference_with_swapped_basis A μ hΦ s c hc hT e hbase hker C g hg hsub
+        (by simpa using hpositive 0)
     obtain ⟨R', hcenter', hrays'⟩ :=
       exists_marked_reference_fiber_of_numbered_model A.reverse μ hΦ s c hc hT e hbase hker
-        C.reverse g hg hsub.reverse hpositive'
+        C.reverse g hg hsub.reverse (by simpa using hrev)
     exact ⟨⟨_, R, Or.inr ⟨rfl, hparam⟩, hrays⟩,
       ⟨_, R', Or.inr rfl, by rw [hcenter'], hrays'⟩⟩
 

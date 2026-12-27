@@ -67,9 +67,7 @@ variable [PrestableFamily ((Φ.boundaryIdealSheaf k₀).subscheme ↘ Spec (.of 
 local notation "aux" => (LinearEquiv.symm (Fan.boundaryOrthogonalEquivChargeKernel k₀ hΦ s Qform))
 
 variable (u : ZMod m ≃ Φ.Ray)
-  (hvertices : ∀ j, Scheme.dualGraphVertexEquiv (Φ.boundaryIdealSheaf k₀).subscheme a
-    (T.vertex j) =
-    Φ.boundaryNormalizationComponentEquiv k₀ (u j))
+  (hcomp : ∀ j, T.component j = Φ.boundaryNormalizationComponentEquiv k₀ (u j))
   (hdet : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1)
   (hnodes : ∀ j, ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ ∧
     (Φ.boundaryIdealSheaf k₀).subschemeι
@@ -84,7 +82,7 @@ variable {P : Point (Over.mk (structureMap k₀ (Fin r → ℤ))) →
 local notation "Orth" => LinearMap.BilinForm.orthogonal B (Submodule.span ℤ (Set.range D))
 local notation "ρ" => signedOrthogonalRestriction B D
 
-include hvertices hdet hnodes in
+include hcomp hdet hnodes in
 /-- In the charge coordinates of a fixed ordered presentation, a realized signed
 loop acts on the charge kernel by the restriction of its Picard pullback times
 its branch sign. The center map is the loop's monomial center map restricted to
@@ -118,7 +116,7 @@ theorem chargeKernelAction_eq_signedOrthogonalRestriction
       LinearMap.BilinForm.coe_isometryGroupEquivIsometryEquiv_symm, Units.smul_def,
       Submodule.coe_smul, coe_boundaryOrthogonalEquiv_apply]
   have h := R.exponentEquiv_eq_signed_picard_pullback hmark hmark e e he he hC
-    u hvertices hdet hnodes u hvertices hdet hnodes
+    u hcomp hdet hnodes u hcomp hdet hnodes
     (fun p ↦ ⟨hmodel _ (hends p).1, hgenus _ (hends p).1⟩)
     (fun p ↦ ⟨hmodel _ (hends p).2, hgenus _ (hends p).2⟩) (e.symm x)
   rw [LinearEquiv.apply_symm_apply, ← hv] at h

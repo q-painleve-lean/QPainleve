@@ -143,13 +143,8 @@ theorem xPullback_eq_iff_signedLoopInvariants_eq {k : Type*} [Field k] [CharZero
     (hE : E.matrix = chargeExchangeMatrix b.detDualEquiv.toLinearMap (Fan.rayChargeMap s))
     (hindex : (Fan.rayChargeMap s).range.toAddSubgroup.index ≠ 0)
     (u : ZMod m ≃ Φ.Ray)
-    (hvertices : ∀ j, (Φ.boundaryIdealSheaf k₀).subscheme.dualGraphVertexEquiv a (τ.vertex j) =
-      Φ.boundaryNormalizationComponentEquiv k₀ (u j))
-    (hdet : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1)
-    (hnodes : ∀ j, ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ ∧
-      (Φ.boundaryIdealSheaf k₀).subschemeι
-        ((Φ.boundaryIdealSheaf k₀).subscheme.dualGraphEdgeEquiv a (τ.edge j)).val =
-        (Φ.distinguishedSection (R := k₀) σ) (IsLocalRing.closedPoint k₀))
+    (hcomp : ∀ j, τ.component j = Φ.boundaryNormalizationComponentEquiv k₀ (u j))
+    (hfirst : b.detDualEquiv (u 0).primitiveGenerator (u 1).primitiveGenerator = 1)
     (e : Orth ≃ₗ[ℤ] Charge)
     (he : ∀ x : Charge, ι (e.symm x).val =
       ((Fan.boundaryOrthogonalEquivChargeKernel k₀ hΦ s Qform).symm x).val)
@@ -175,10 +170,12 @@ theorem xPullback_eq_iff_signedLoopInvariants_eq {k : Type*} [Field k] [CharZero
   have hker : E.matrix.mulVecLin.ker = Q.charge.ker := by
     rw [hE, hcharge]
     exact Fan.ker_chargeExchangeMatrix_rayChargeMap b s hindex
-  have hcharge₁ := chargeKernelAction_eq_signedOrthogonalRestriction u hvertices hdet hnodes
+  have hdet := Fan.det_succ_of_nodalCycleNumbering k₀ b hΦ hcΦ τ hcomp hfirst
+  have hnodes := Fan.exists_cone_of_numbered_node k₀ b hΦ hcΦ τ hcomp
+  have hcharge₁ := chargeKernelAction_eq_signedOrthogonalRestriction u hcomp hdet hnodes
     D hD hmark w R hC Q hcharge hker e he hU (fun t ht ↦ (hnodal t ht).genus_zero)
     (fun t ht ↦ ⟨p t ht⟩)
-  have hcharge₂ := chargeKernelAction_eq_signedOrthogonalRestriction u hvertices hdet hnodes
+  have hcharge₂ := chargeKernelAction_eq_signedOrthogonalRestriction u hcomp hdet hnodes
     D hD hmark v R' hC' Q hcharge hker e he hU' (fun t ht ↦ (hnodal t ht).genus_zero)
     (fun t ht ↦ ⟨p t ht⟩)
   -- Read the geometric boundary permutations from the same integer table.
@@ -200,7 +197,7 @@ theorem xPullback_eq_iff_signedLoopInvariants_eq {k : Type*} [Field k] [CharZero
     hSymm hB.1 (BoundaryCycle.span_sup_orthogonal_rat hGram hSymm hB)
     horient ((LinearEquiv.autCongr e).injective hres) hj
   exact (Path.xRationalMap_eq_iff k₀ w v).mp
-    (R.xMap_eq_of_marked_actions_on_center_domains R' hcΦ u hvertices hdet hnodes
+    (R.xMap_eq_of_marked_actions_on_center_domains R' hcΦ u hcomp hfirst
       (fun x ↦ p _ (hU x).1) (Set.range p₀.boundaryRayEmbedding)
       (.of_nodalContractions hsep p₀ hnodal₀ p hnodal (fun x ↦ (hU x).2))
       (.of_nodalContractions hsep p₀ hnodal₀ p hnodal (fun x ↦ (hU' x).2)) hpic hboundary)

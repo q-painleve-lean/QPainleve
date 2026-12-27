@@ -104,8 +104,7 @@ private theorem exists_compatible_ordered_periods
   obtain ⟨t₀, t₁, hi₀, hi₁, hper, hword⟩ :=
     exists_ordered_boundary_periods_mem_all_center_opens k₀ Q.regular b Q.rays Q.cycle Q.rayOrder
       (fun j ↦ (Q.cycle.component_apply j).symm.trans (Q.component_eq j))
-      (fun j ↦ (Q.positive j).1)
-      Q.exists_cone_of_numbered_node P hcharge f 1
+      Q.det_succ Q.exists_cone_of_numbered_node P hcharge f 1
   refine ⟨centerPoint t₀, centerPoint t₁, ?_, ?_, ?_, fun _ w ↦ hword w⟩
   · simpa only [centerPoint_parameters] using hi₀
   · simpa only [centerPoint_parameters] using hi₁

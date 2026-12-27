@@ -173,8 +173,7 @@ theorem exists_signedLoopSubstitutions_mulEquiv_of_numbered_contraction
     (g : (Φ.boundaryIdealSheaf k₀).subscheme ⟶ D.subscheme) [g.IsOver S]
     (hg : g ≫ D.subschemeι = (U).2.boundaryι ≫ e.hom ≫ T.toBase)
     (hsub : g.IsOrientedCycleSubdivision C A)
-    (hv : ∀ j, b.detDualEquiv (v j).primitiveGenerator (v (j + 1)).primitiveGenerator = 1 ∧
-      ∃ σ : Φ.cones, (v j).toCone ≤ σ ∧ (v (j + 1)).toCone ≤ σ)
+    (hfirst : b.detDualEquiv (v 0).primitiveGenerator (v 1).primitiveGenerator = 1)
     {R : Submodule ℤ V₀} (B : LinearMap.BilinForm ℤ (V₀ ⧸ R))
     (hR : R = Submodule.span ℤ (Set.range fun a : Fin 2 ↦
       Sum.elim (fun j ↦ b.repr (v j).primitiveGenerator a) 0))
@@ -212,6 +211,11 @@ theorem exists_signedLoopSubstitutions_mulEquiv_of_numbered_contraction
     rw [hl k, ← heq]
     simp only [Function.comp_def, hprime, Set.mem_range, Equiv.apply_eq_iff_eq]
   obtain ⟨hs', hpro⟩ := map_updated_boundary_coefficients ρ B l hs
+  have hcomp (k) := (Fan.boundaryNormalizationComponentEquiv_rayEquivOfNodalCycleNumbering
+    k₀ C k).symm
+  have hv (k) := And.intro (Fan.det_succ_of_nodalCycleNumbering k₀ b hΦ hc C hcomp hfirst k)
+    (Exists.imp (fun _ h ↦ And.intro h.1 h.2.1)
+      (Fan.exists_cone_of_numbered_node k₀ b hΦ hc C hcomp k))
   obtain ⟨μ, hμ⟩ := Fan.exists_numberedContractedPicardIsometry k₀ b hΦ hc v o ρ u
     hT e he hsupp hv B hR hB l hsurv hs'
   let a' := fun k ↦ μ.symm (Additive.ofMul (primeDivisorClass (D.boundaryPrimeEmbedding
@@ -228,7 +232,8 @@ theorem exists_signedLoopSubstitutions_mulEquiv_of_numbered_contraction
     ⟨centerPoint u, centerPoint_parameters u⟩
   subst u
   obtain ⟨P₀, _, hfan, hrays⟩ :=
-    exists_marked_reference_fiber_of_numbered_model A μ hΦ s z hc hT e he hker C g hg hsub hv
+    exists_marked_reference_fiber_of_numbered_model A μ hΦ s z hc hT e he hker C g hg hsub
+      hfirst
   have hmat := hE.trans (eq_rayExchangeMatrix_of_reference_rays A P₀ s hfan hrays).symm
   let : (Chow.intersectionBilinForm k₀ X).IsPerfPair :=
     Chow.isPerfPair_intersectionBilinForm_of_isRationalOver k₀ X

@@ -68,16 +68,10 @@ structure CompleteToricPresentation (b : Basis (Fin 2) ℤ N) (r : ℕ)
   origin : ZMod length
   /-- The fixed pullback of the Picard marking in auxiliary toric coordinates. -/
   inclusion : L →ₗ[ℤ] Additive (LineBundleClass (fan.finiteFanScheme k)) × (Fin r → ℤ)
-  /-- The rays in the order of the toric boundary numbering. -/
-  rayOrder : ZMod length ≃ fan.Ray
-  /-- The ray order agrees with the numbering of the normalized curve. -/
-  component_eq (j : ZMod length) :
-    letI := complete.nonempty_cones
-    cycle.component j = fan.boundaryNormalizationComponentEquiv k (rayOrder j)
-  /-- Consecutive rays in the positive order span regular two-dimensional cones. -/
-  positive (j : ZMod length) :
-    b.detDualEquiv (rayOrder j).primitiveGenerator (rayOrder (j + 1)).primitiveGenerator = 1 ∧
-      ∃ σ : fan.cones, (rayOrder j).toCone ≤ σ ∧ (rayOrder (j + 1)).toCone ≤ σ
+  /-- The first oriented edge agrees with the orientation of the lattice frame. -/
+  det_zero_one :
+    let u := fan.rayEquivOfNodalCycleNumbering k cycle
+    b.detDualEquiv (u 0).primitiveGenerator (u 1).primitiveGenerator = 1
 
 variable {b : Basis (Fin 2) ℤ N} {r n : ℕ} [NeZero n] {L : Type}
   [AddCommGroup L] {H : LinearMap.BilinForm ℤ L} {γ : Type*}
@@ -133,18 +127,20 @@ theorem HasNodalModel.nonempty_contractedToricFiber
   obtain ⟨p, _⟩ := (Q.hasNodalModel_iff c M).mp h
   exact ⟨p⟩
 
-/-- Reading rays from the numbered toric boundary gives the recorded ray order. -/
-theorem rayEquivOfNodalCycleNumbering_eq_rayOrder
-    (Q : CompleteToricPresentation k i b r L γ) :
-    letI := Q.complete.nonempty_cones
+/-- The ray order is read directly from the numbered boundary components. -/
+abbrev rayOrder (Q : CompleteToricPresentation k i b r L γ) : ZMod Q.length ≃ Q.fan.Ray :=
+  letI := Q.prestable
+  letI := Q.neZero
+  Q.fan.rayEquivOfNodalCycleNumbering k Q.cycle
+
+/-- Each numbered component is the normalization component of its ray. -/
+theorem component_eq (Q : CompleteToricPresentation k i b r L γ) (j : ZMod Q.length) :
     letI := Q.prestable
     letI := Q.neZero
-    Q.fan.rayEquivOfNodalCycleNumbering k Q.cycle = Q.rayOrder := by
-  let := Q.complete.nonempty_cones
+    Q.cycle.component j = Q.fan.boundaryNormalizationComponentEquiv k (Q.rayOrder j) := by
   let := Q.prestable
   let := Q.neZero
-  refine Equiv.ext fun j ↦ (Q.fan.boundaryNormalizationComponentEquiv k).injective ?_
-  rw [Fan.boundaryNormalizationComponentEquiv_rayEquivOfNodalCycleNumbering, Q.component_eq]
+  exact (boundaryNormalizationComponentEquiv_rayEquivOfNodalCycleNumbering k Q.cycle j).symm
 
 /-- The numbered node is the toric fixed point of the cone between its consecutive rays. -/
 theorem exists_cone_of_numbered_node (Q : CompleteToricPresentation k i b r L γ)
@@ -157,14 +153,37 @@ theorem exists_cone_of_numbered_node (Q : CompleteToricPresentation k i b r L γ
         ((Q.fan.boundaryIdealSheaf k).subscheme.dualGraphEdgeEquiv
           Q.marks (Q.cycle.edge j)).val =
         (Q.fan.distinguishedSection (R := k) σ) (IsLocalRing.closedPoint k) := by
-  let := Q.complete.nonempty_cones
   let := Q.prestable
   let := Q.neZero
-  obtain ⟨_, -, _, hnodes⟩ :=
-    Q.fan.exists_positive_ray_numbering_of_nodalCycleNumbering k b Q.regular Q.complete Q.cycle
-  rw [Q.rayEquivOfNodalCycleNumbering_eq_rayOrder] at hnodes
-  obtain ⟨σ, h₀, h₁, hpoint⟩ := hnodes j
-  exact ⟨σ.val, h₀, h₁, hpoint⟩
+  exact Fan.exists_cone_of_numbered_node k b Q.regular Q.complete Q.cycle Q.component_eq j
+
+/-- The first edge determines the orientation of every consecutive pair. -/
+@[simp high] theorem det_succ (Q : CompleteToricPresentation k i b r L γ) (j : ZMod Q.length) :
+    b.detDualEquiv (Q.rayOrder j).primitiveGenerator
+      (Q.rayOrder (j + 1)).primitiveGenerator = 1 := by
+  let := Q.prestable
+  let := Q.neZero
+  exact Fan.det_succ_of_nodalCycleNumbering k b Q.regular Q.complete Q.cycle Q.component_eq
+    Q.det_zero_one j
+
+/-- The numbered rays form a positive cyclic order in the chosen frame. -/
+theorem positive (Q : CompleteToricPresentation k i b r L γ) (j : ZMod Q.length) :
+    b.detDualEquiv (Q.rayOrder j).primitiveGenerator
+      (Q.rayOrder (j + 1)).primitiveGenerator = 1 ∧
+      ∃ σ : Q.fan.cones, (Q.rayOrder j).toCone ≤ σ ∧ (Q.rayOrder (j + 1)).toCone ≤ σ := by
+  obtain ⟨σ, h₀, h₁, _⟩ := Q.exists_cone_of_numbered_node j
+  exact ⟨Q.det_succ j, σ, h₀, h₁⟩
+
+/-- Starting the numbering at any chosen ray preserves positivity. -/
+theorem rotatedRayOrder_positive (Q : CompleteToricPresentation k i b r L γ)
+    (o j : ZMod Q.length) :
+    letI := Q.prestable
+    letI := Q.neZero
+    let u := Q.fan.rayEquivOfNodalCycleNumbering k (Q.cycle.rotate o)
+    b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
+      ∃ σ : Q.fan.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ := by
+  simpa only [rayEquivOfNodalCycleNumbering_rotate_apply, add_right_comm j 1 o] using
+    Q.positive (j + o)
 
 /-- A nodal contraction of a marked toric fiber supplies a nodal model at its center. -/
 theorem hasNodalModel_of_contraction (Q : CompleteToricPresentation k i b r L γ)
@@ -221,7 +240,7 @@ theorem inclusion_injective (Q : CompleteToricPresentation k i b r L γ)
 /-- Read the same ordered toric presentation in the reversed lattice frame.
 The numbered boundary is read from the same geometric origin in reverse order. -/
 -- The fan and the length reduce in the types of dependent projections of the reverse.
-@[expose]
+@[expose, implicit_reducible]
 def invert (Q : CompleteToricPresentation k i b r L γ) :
     CompleteToricPresentation k i (b.reindex (Equiv.swap 0 1)) r L γ := by
   letI := Q.prestable
@@ -238,11 +257,9 @@ def invert (Q : CompleteToricPresentation k i b r L γ) :
       cycle := Q.cycle.reverse
       origin := -Q.origin
       inclusion := Q.inclusion
-      rayOrder := (Equiv.neg _).trans Q.rayOrder
-      component_eq j := by
-        rw [NodalCycleNumbering.reverse_component]
-        exact Q.component_eq (-j)
-      positive j := cyclicRayNumbering_neg b Q.rayOrder Q.positive j }
+      det_zero_one := by
+        simpa only [rayEquivOfNodalCycleNumbering_reverse_apply, rayOrder, zero_add] using
+          (cyclicRayNumbering_neg b Q.rayOrder Q.positive 0).1 }
 
 /-- The ordered centers lie on the same rays in the reversed frame. -/
 @[simp]
@@ -256,7 +273,10 @@ theorem invert_origin (Q : CompleteToricPresentation k i b r L γ) :
 /-- The reversal of the numbered rays acts by negation on component numbers. -/
 @[simp]
 theorem invert_rayOrder (Q : CompleteToricPresentation k i b r L γ) (j : ZMod Q.length) :
-    Q.invert.rayOrder j = Q.rayOrder (-j) := (rfl)
+    Q.invert.rayOrder j = Q.rayOrder (-j) := by
+  let := Q.prestable
+  let := Q.neZero
+  exact rayEquivOfNodalCycleNumbering_reverse_apply k Q.cycle j
 
 /-- At the image of a center under inversion, the reversed presentation uses the
 original nodal tower and the reversed marked pair. -/
