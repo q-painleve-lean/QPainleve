@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.RelationNorm
-public import QPainleve.Geometry.Toric.CharacterTorus.PeriodMap
+public import QPainleve.Geometry.Toric.CharacterTorus.Period.Map
 import QPainleve.Algebra.Ring.Units
 import TauCeti.LinearAlgebra.QuadraticForm.Basic
 
