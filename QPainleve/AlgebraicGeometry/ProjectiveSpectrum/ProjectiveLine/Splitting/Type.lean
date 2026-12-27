@@ -10,7 +10,7 @@ public import TauCeti.AlgebraicGeometry.Cohomology.Biproduct
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.TensorProduct
 public import TauCeti.AlgebraicGeometry.Modules.Biprod
 public import TauCeti.AlgebraicGeometry.VectorBundle.FixedRank
-import TauCeti.AlgebraicGeometry.VectorBundle.Free.Basic
+public import TauCeti.AlgebraicGeometry.VectorBundle.Free.Basic
 
 import TauCeti.Algebra.Order.BigOperators.Group.Finset
 import TauCeti.Data.Fintype.Fiber.Basic
@@ -37,6 +37,34 @@ noncomputable def freeIsoBiproductZero (R : Type u) [CommRing R] (n : ℕ) :
   biproduct.uniqueUpToIso _
     (FiniteLocallyFreeSheaf.isBilimitFreeBicone (projectiveLine R) (ULift.{u} (Fin n))) ≪≫
       biproduct.whiskerEquiv Equiv.ulift fun _ ↦ (Proj.unitIsoTwistingSheafZero _).symm
+
+section
+
+variable (R : Type u) [CommRing R] (n : ℕ) (i : Fin n)
+local notation "𝒜" => TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R)
+
+@[reassoc (attr := simp)]
+theorem freeIsoBiproductZero_hom_π :
+    (freeIsoBiproductZero R n).hom ≫ biproduct.π _ i =
+      (FiniteLocallyFreeSheaf.freeBicone (projectiveLine R) (ULift.{u} (Fin n))).π ⟨i⟩ ≫
+        (Proj.unitIsoTwistingSheafZero 𝒜).hom := by
+  unfold freeIsoBiproductZero
+  erw [Iso.trans_hom, Category.assoc, biproduct.whiskerEquiv_hom_eq_lift,
+    biproduct.lift_π, biproduct.uniqueUpToIso_hom, biproduct.lift_π_assoc]
+  rfl
+
+@[reassoc (attr := simp)]
+theorem ι_freeIsoBiproductZero_inv :
+    biproduct.ι _ i ≫ (freeIsoBiproductZero R n).inv =
+      (Proj.unitIsoTwistingSheafZero 𝒜).inv ≫
+        (FiniteLocallyFreeSheaf.freeBicone (projectiveLine R) (ULift.{u} (Fin n))).ι ⟨i⟩ := by
+  unfold freeIsoBiproductZero
+  erw [Iso.trans_inv, biproduct.whiskerEquiv_inv, biproduct.ι_desc_assoc,
+    eqToHom_refl, Category.id_comp, Category.assoc, biproduct.uniqueUpToIso_inv,
+    biproduct.ι_desc]
+  rfl
+
+end
 
 variable {R : Type*} [CommRing R] {J : Type*}
 local notation "𝒜" => TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R)
