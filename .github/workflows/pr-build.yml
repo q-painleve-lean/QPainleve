@@ -1,6 +1,6 @@
 name: pr-build
 # GitHub evaluates the caller title; recovery associates dispatches on main with their PR.
-run-name: ${{ github.event_name == 'repository_dispatch' && github.event.action == 'tauceti-source-candidate-v2' && format('source request={0}', github.event.client_payload.request.request_id) || github.event_name == 'repository_dispatch' && github.event.action == 'tauceti-bors-staging' && format('bors branch={0} batch={1} head={2} base={3}', github.event.client_payload.base_ref || 'unknown', github.event.client_payload.batch_id, github.event.client_payload.head_sha, github.event.client_payload.base_sha) || format('pr-build {0}', github.event.pull_request.number || inputs.pr || github.event.client_payload.pr || github.event.merge_group.head_sha || github.run_id) }}
+run-name: ${{ github.event_name == 'repository_dispatch' && github.event.action == 'tauceti-source-candidate-v2' && format('source request={0}', github.event.client_payload.request.request_id) || github.event_name == 'repository_dispatch' && (github.event.action == 'tauceti-bors-staging' || github.event.action == 'tauceti-bors-attested') && format('bors branch={0} batch={1} head={2} base={3}', github.event.client_payload.base_ref || 'unknown', github.event.client_payload.batch_id, github.event.client_payload.head_sha, github.event.client_payload.base_sha) || format('pr-build {0}', github.event.pull_request.number || inputs.pr || github.event.client_payload.pr || github.event.merge_group.head_sha || github.run_id) }}
 on:
   pull_request_target:
     types: [opened, synchronize, reopened]
@@ -15,7 +15,9 @@ on:
   # default-branch workflow definition, not a candidate's .github/ files. A human
   # approval also requests ordinary PR CI; that dispatch carries no authority.
   repository_dispatch:
-    types: [tauceti-bors-staging, tauceti-bors-pr-approved, tauceti-source-candidate-v2]
+    # `tauceti-bors-attested`: the queue lands a batch its trusted repair worker already verified, without
+    # rebuilding it (decision 200); the callee confirms the attestation with the queue first.
+    types: [tauceti-bors-staging, tauceti-bors-attested, tauceti-bors-pr-approved, tauceti-source-candidate-v2]
   workflow_dispatch:
     inputs:
       pr: { description: "PR number to build", required: true, type: string }
@@ -29,15 +31,16 @@ permissions:
   id-token: write  # reusable build job uses a telemetry-only OIDC audience
 jobs:
   validate:
-    uses: q-painleve-lean/TauCetiTools/.github/workflows/pr-build.yml@87ac8f418f355a02e3416026c6159caf31927168
+    uses: q-painleve-lean/TauCetiTools/.github/workflows/pr-build.yml@e3bf7df46a85dbf5edd830a5f4f2d3e3d5a29298
     with:
       pr: ${{ inputs.pr || '' }}
       tools_repository: q-painleve-lean/TauCetiTools
-      tools_ref: 87ac8f418f355a02e3416026c6159caf31927168
+      tools_ref: e3bf7df46a85dbf5edd830a5f4f2d3e3d5a29298
       project_ref: ${{ github.workflow_sha }}
       lean_root: QPainleve
       roadmap_dir: QPainleveRoadmap
       source_candidate_enabled: ${{ vars.FORGEJO_SOURCE_CI_ENABLED == 'true' }}
+      repair_bot_login: qpainleve-automation[bot]
     secrets:
       CI_SOURCE_READ_TOKEN: ${{ secrets.CI_SOURCE_READ_TOKEN }}
       APP_ID: ${{ secrets.APP_ID }}
