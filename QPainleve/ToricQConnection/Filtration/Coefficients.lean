@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.Filtration.Interval
+public import QPainleve.ToricQConnection.Filtration.BaseChange
 public import QPainleve.Algebra.Module.Filtration.Coefficient.Basic
 import all QPainleve.Algebra.Module.Filtration.Intersection
 
@@ -64,35 +64,38 @@ coefficient of the original quotient class. -/
 
 open scoped Submodule.Subquotient
 
-variable (hp : Function.Injective ((intersectionStep F l).subtype.lTensor S))
-    (hg : ∀ i, ∀ n ∈ Set.Ico (l i) (r i), Function.Injective ((F i n).subtype.lTensor S))
-    (hrc : (intersectionStep F r).baseChange S =
-      intersectionStep (fun i n ↦ (F i n).baseChange S) r)
-
-/-- Recompute the coefficient equivalence from the extended filtration.
-The window supplies independent lifts, so only the upper intersection must
-commute with this scalar extension. -/
+/-- Recompute the coefficient equivalence over any base algebra. The expected
+fiber hypotheses ensure that positive intersections commute with scalar extension
+and remain embedded, as do the visible grade numerators. -/
 def coefficientEquivRecomputed :
     (intersectionStep (fun i n ↦ (F i n).baseChange S) l).Subquotient
         (intersectionStep (fun i n ↦ (F i n).baseChange S) r) ≃ₗ[S]
       ∀ i, ∀ s : Set.Ico (l i) (r i),
         ((F i s).baseChange S).Subquotient ((F i (s + 1)).baseChange S) :=
-  Subquotient.intervalEquivRecomputed ha hl lifts splitAt S hp hg hrc
+  Subquotient.intervalEquivRecomputed ha hl lifts splitAt S
+    (hf.injective_lTensor_intersectionStep ha hex hd
+      (lt_of_le_of_lt (dotProduct_le_dotProduct_of_nonneg_right hl hd) hr) S)
+    (fun i _ h ↦ hf.injective_lTensor_step_of_le ha hex hd hr S i h.2.le)
+    (hf.baseChange_intersectionStep ha hex hd hr S)
 
 /-- On the class of a pure tensor in the recomputed window, coefficient extraction
 agrees with scalar extension and the canonical base change of the grade. -/
 @[simp] theorem coefficientEquivRecomputed_mk_tmul (a : S) (x : intersectionStep F l)
     (i : ι) (s : Set.Ico (l i) (r i)) :
-    coefficientEquivRecomputed hf ha hex hd hr hl hc hs S hp hg hrc
+    coefficientEquivRecomputed hf ha hex hd hr hl hc hs S
       (Submodule.Quotient.mk
         (⟨a ⊗ₜ[R] x.val, (mem_intersectionStep _).mpr fun j ↦
           baseChange_mono S (intersectionStep_le F j) (tmul_mem_baseChange_of_mem a x.property)⟩ :
           intersectionStep (fun i n ↦ (F i n).baseChange S) l)) i s =
-      baseChangeSubquotientEquiv (hg i s s.property)
+      baseChangeSubquotientEquiv (hf.injective_lTensor_step_of_le ha hex hd hr S i s.property.2.le)
         (Or.inl (ha i (by omega : (s : ℤ) ≤ s + 1)))
         (coefficientEquivBaseChange hf ha hex hd hr hl hc hs S
           (a ⊗ₜ[R] Submodule.Quotient.mk x) i s) :=
-  Subquotient.intervalEquivRecomputed_mk_tmul ha hl lifts splitAt S hp hg hrc a x i s
+  Subquotient.intervalEquivRecomputed_mk_tmul ha hl lifts splitAt S
+    (hf.injective_lTensor_intersectionStep ha hex hd
+      (lt_of_le_of_lt (dotProduct_le_dotProduct_of_nonneg_right hl hd) hr) S)
+    (fun i _ h ↦ hf.injective_lTensor_step_of_le ha hex hd hr S i h.2.le)
+    (hf.baseChange_intersectionStep ha hex hd hr S) a x i s
 
 omit hr hc in
 /-- The natural map from a higher pair of bounds to a lower one
