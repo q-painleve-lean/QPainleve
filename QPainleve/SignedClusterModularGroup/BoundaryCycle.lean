@@ -277,9 +277,7 @@ private theorem mul_sum_val_mul_pairing {x : L} {k : ℕ} {a : ZMod n → ℤ}
         simpa [d] using mul_pairing_eq_sub_differences hGram ha j
       rw [← hj]
       ring
-    _ = _ := by
-      have hz : ∑ i, d i = 0 := Equiv.sum_sub_comp_eq_zero (Equiv.subRight 1) a
-      rw [sum_val_mul_sub_next, hz, sub_zero]
+    _ = _ := by rw [sum_val_mul_sub_next, sum_sub_prev a, sub_zero]
 
 include hGram in
 private theorem difference_cast_eq_const {x : L} {k : ℕ} {a : ZMod n → ℤ}

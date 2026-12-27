@@ -34,7 +34,7 @@ noncomputable def degreeMoment (h : B.HasCyclePairings D)
       obtain ⟨a, rfl⟩ := (mem_span_range_iff_exists_fun ℤ).mp hz
       let b (i : ZMod n) := a (i + 1) - a i
       have hb : ∑ i, b i = 0 := by
-        simpa [b] using ZMod.sum_sub_prev
+        simpa only [b, sub_add_cancel] using ZMod.sum_sub_prev (n := n)
           (fun i ↦ a (i + 1))
       have hv (i : ZMod n) : B (D i) (∑ j, a j • D j) = b i - b (i - 1) := by
         rw [h.boundary_pairing hd]

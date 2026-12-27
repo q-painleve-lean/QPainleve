@@ -36,8 +36,8 @@ theorem HasCyclePairings.exists_mem_span_pairing_iff (v : ZMod n → ℤ) :
   · rintro ⟨z, hz, he⟩
     obtain ⟨a, rfl⟩ := (mem_span_range_iff_exists_fun ℤ).mp hz
     constructor
-    · simpa [← he, h.boundary_pairing hd] using
-        ZMod.sum_sub_prev (fun i ↦ a (i + 1) - a i)
+    · simpa only [← he, h.boundary_pairing hd, sub_add_cancel] using
+        ZMod.sum_sub_prev (n := n) (fun i ↦ a (i + 1) - a i)
     · have hq := congrArg (h.degreeMoment hd) ((Submodule.Quotient.mk_eq_zero _).mpr hz)
       simpa only [HasCyclePairings.degreeMoment_mk, he, map_zero] using hq
   · rintro ⟨hs, hw⟩
