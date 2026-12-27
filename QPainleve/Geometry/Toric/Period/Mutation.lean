@@ -40,13 +40,14 @@ theorem transportCenters_mutation_of_ne {i : ι} (hi : i ≠ k) :
 
 @[simp↓] theorem transportShift_mutation_self :
     (B).symm.dotProductContragredient h k = -h k := by
-  rw [transportShift_apply]
-  simp [dotProduct_neg]
+  simpa [dotProduct_neg] using
+    (B).symm.dotProductContragredient_apply_dotProduct h (Pi.single k 1)
 
 theorem transportShift_mutation_of_ne {i : ι} (hi : i ≠ k) :
     (B).symm.dotProductContragredient h i = h i + (-E k i)⁺ * h k := by
-  rw [transportShift_apply, chargeMutationEquiv_single_of_ne _ _ hi, dotProduct_add,
-    dotProduct_smul, dotProduct_single, dotProduct_single, mul_one, mul_one, smul_eq_mul]
+  simpa only [dotProduct_single, mul_one, LinearEquiv.symm_symm,
+    chargeMutationEquiv_single_of_ne _ _ hi, dotProduct_add, dotProduct_smul, smul_eq_mul] using
+    (B).symm.dotProductContragredient_apply_dotProduct h (Pi.single i 1)
 
 variable {N : Type*} [AddCommGroup N] (ω : LinearMap.BilinForm ℤ N) (v : ι → N)
 

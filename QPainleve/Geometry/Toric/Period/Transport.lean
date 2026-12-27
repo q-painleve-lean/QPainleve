@@ -20,10 +20,6 @@ namespace QPainleve.Toric
 variable {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq ι] [DecidableEq κ]
   {R : Type*} [CommRing R] (e : (κ → ℤ) ≃ₗ[ℤ] (ι → ℤ)) (t : ι → Rˣ)
 
-theorem transportShift_apply (h : ι → ℤ) (i : κ) :
-    e.symm.dotProductContragredient h i = h ⬝ᵥ e (Pi.single i 1) := by
-  simpa using e.symm.dotProductContragredient_apply_dotProduct h (Pi.single i 1)
-
 /-- The center coordinates use the negative of the torus coordinates.
 Pull back their characters along the given integral equivalence. -/
 def transportCenters : κ → Rˣ :=
@@ -43,8 +39,8 @@ omit [DecidableEq ι] in
 
 @[simp] theorem transportCenters_symm :
     transportCenters e.symm (transportCenters e t) = t := by
-  funext i
-  simp [transportCenters_apply, torusCharacter_single]
+  rw [transportCenters, transportCenters, neg_neg, ← MonoidHom.comp_apply,
+    ← torusPointMap_comp, LinearEquiv.comp_symm, torusPointMap_id, MonoidHom.id_apply, neg_neg]
 
 @[simp] theorem transportCenters_apply_symm (s : κ → Rˣ) :
     transportCenters e (transportCenters e.symm s) = s :=
@@ -64,16 +60,23 @@ transports by the pullback of that point. -/
 theorem transportCenters_mul (s : ι → Rˣ) :
     transportCenters e (s * t) = (fun j ↦ torusCharacter s (e (Pi.single j 1))) *
       transportCenters e t := by
+  rw [transportCenters, ← mul_neg, map_mul, transportCenters, ← mul_neg]
+  congr 1
   funext j
-  rw [transportCenters_apply, ← mul_neg, torusCharacter_mul, Pi.mul_apply,
-    transportCenters_apply, mul_neg]
+  rw [torusPointMap_apply]
+  rfl
 
 /-- A one-parameter shift of the original centers becomes the dual shift. -/
 theorem transportCenters_zpow_mul (q : Rˣ) (h : ι → ℤ) :
     transportCenters e ((fun i ↦ q ^ h i) * t) =
       (fun j ↦ q ^ e.symm.dotProductContragredient h j) * transportCenters e t := by
   rw [transportCenters_mul]
-  simp only [torusCharacter_zpow, transportShift_apply, dotProduct]
+  congr 1
+  funext j
+  rw [torusCharacter_zpow]
+  congr 1
+  change h ⬝ᵥ e (Pi.single j 1) = _
+  simpa using (e.symm.dotProductContragredient_apply_dotProduct h (Pi.single j 1)).symm
 
 omit [DecidableEq ι] in
 /-- Any corresponding pair of relations has the same signed period. -/
