@@ -31,7 +31,7 @@ variable {k : Type u} [Field k] [IsSepClosed k] {X : Scheme.{u}} [X.Over (Spec (
   (A : NodalCycleNumbering p n)
 
 /-- Start the cycle at the old component `a`, keeping its branch orientation. -/
-@[expose] def rotate (a : ZMod n) : NodalCycleNumbering p n where
+def rotate (a : ZMod n) : NodalCycleNumbering p n where
   vertex := (Equiv.addRight a).trans A.vertex
   edge := (Equiv.addRight a).trans A.edge
   order := A.order
@@ -39,6 +39,14 @@ variable {k : Type u} [Field k] [IsSepClosed k] {X : Scheme.{u}} [X.Over (Spec (
     simpa only [Equiv.trans_apply, Equiv.coe_addRight, cycleBranchPerm_r_apply,
       cycleVertexPerm_r_apply, A.endpoint_eq] using
       congrArg A.vertex (cycle_endpoint_cycleBranchPerm (.r a) j b)
+
+@[simp] theorem rotate_vertex (a : ZMod n) :
+    (A.rotate a).vertex = (Equiv.addRight a).trans A.vertex := (rfl)
+
+@[simp] theorem rotate_edge (a : ZMod n) :
+    (A.rotate a).edge = (Equiv.addRight a).trans A.edge := (rfl)
+
+@[simp] theorem rotate_order (a : ZMod n) : (A.rotate a).order = A.order := (rfl)
 
 /-- Precompose the numbering with a dihedral symmetry of the labelled cycle. -/
 def reindex : DihedralGroup n → NodalCycleNumbering p n

@@ -97,6 +97,8 @@ theorem exists_pair_iso_of_root_free_signed_boundary_period
     (isIntegralLattice_intCast 2) A hD hcanD
   have gD := hpres.genus_blowupComponent_eq_zero hD
   have gE := hE.genus_blowupComponent_eq_zero_of_anticanonical C hcanE
+  rw [hE.anticanonicalBoundaryPeriod_eq_boundaryPeriod C hcanE gE,
+    hD.anticanonicalBoundaryPeriod_eq_boundaryPeriod A hcanD gD] at hperiod
   exact D.exists_pair_iso_of_root_free_signed_boundary_period_of_toric_presentation
     k₀ A C hD hE act G hclass hcanD hcanE
     (Chow.prime_self_intersection_ne_neg_two_off_boundary k₀ hD hcanD hrootD)
@@ -116,6 +118,8 @@ theorem exists_pair_iso_of_root_free_signed_boundary_period_of_nef
     (isIntegralLattice_intCast 2) A hD hcanD
   have gD := hpres.genus_blowupComponent_eq_zero hD
   have gE := hE.genus_blowupComponent_eq_zero_of_anticanonical C hcanE
+  rw [hE.anticanonicalBoundaryPeriod_eq_boundaryPeriod C hcanE gE,
+    hD.anticanonicalBoundaryPeriod_eq_boundaryPeriod A hcanD gD] at hperiod
   exact D.exists_pair_iso_of_root_free_signed_boundary_period_of_toric_presentation_of_nef
     k₀ A C hD hE act G hclass hcanD hcanE
     (Chow.prime_self_intersection_ne_neg_two_off_boundary k₀ hD hcanD hrootD)
