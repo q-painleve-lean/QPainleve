@@ -7,6 +7,8 @@ module
 
 public import QPainleve.Algebra.Module.Filtration.Denominator
 import Mathlib.Algebra.Polynomial.Div
+import TauCeti.LinearAlgebra.Submodule.Filtration
+import TauCeti.LinearAlgebra.Submodule.CompleteFiltration
 
 /-!
 # Denominators of vertical shifts
@@ -41,10 +43,8 @@ theorem iterate_mem_relaxed (ht : ∀ i ∈ s, ∀ k : ℤ, ∀ x ∈ P i k, T x
     (ht' : ∀ i ∉ s, ∀ x ∈ P i 0, T x ∈ P i 0) {x : M}
     (hx : x ∈ ⨅ i, P i 0) (n : ℕ) :
     (T ^ n) x ∈ ⨅ i, relaxed P s n i := by
-  induction n with
-  | zero => simpa using hx
-  | succ n ih =>
-    rw [pow_succ', mul_apply_eq_comp]
+  have he (n : ℕ) : (⨅ i, relaxed P s n i).map T ≤ ⨅ i, relaxed P s (n + 1) i := by
+    rintro _ ⟨y, ih, rfl⟩
     apply (Submodule.mem_iInf _).mpr
     intro i
     have h := (Submodule.mem_iInf _).mp ih i
@@ -53,6 +53,8 @@ theorem iterate_mem_relaxed (ht : ∀ i ∈ s, ∀ k : ℤ, ∀ x ∈ P i k, T x
       simpa only [sub_eq_add_neg, add_comm] using ht i hi _ _ h
     · simp only [relaxed, ite_eq_right hi] at h ⊢
       exact ht' i hi _ h
+  simpa only [zero_add] using Module.End.pow_apply_mem_of_map_le
+    (F := fun m ↦ ⨅ i, relaxed P s m i) he (m := 0) (y := x) (by simpa using hx) n
 
 /-- Clear all negative degrees in a finite collection of filtrations.
 The factors are indexed by depth, starting with the degree -1 quotient. -/
@@ -91,13 +93,6 @@ variable {a : ι → ℤ} {q : Rˣ} {ξ : ι → R}
   (hc : ∀ i (k : ℤ), ∀ x ∈ P i k,
     D x - ((↑(q ^ ((1 - a i) / 2 - a i * k)) : R) * ξ i) • x ∈ P i (k + 1))
 
-include ha hc in
-private theorem preserves (i : ι) (k : ℤ) : D ∈ (P i k).endPreserving R := by
-  rw [Submodule.mem_endPreserving]
-  intro y hy
-  simpa using (P i k).add_mem (ha i (by omega : k ≤ k + 1) (hc i k y hy))
-    ((P i k).smul_mem ((↑(q ^ ((1 - a i) / 2 - a i * k)) : R) * ξ i) hy)
-
 variable [Fintype ι]
 
 include ha hs hf hc
@@ -109,7 +104,9 @@ theorem clear_forward (n : ℕ) {x : M} (hx : x ∈ ⨅ i, P i 0) :
       (X - C ((↑(q ^ (-(k : ℤ))) : R) * ξ i))) ((F.toLinearMap ^ n) x) ∈ ⨅ i, P i 0 := by
   refine clear_relaxed (s := Finset.univ.filter fun i ↦ a i = -1)
     (e := fun i k ↦ (↑(q ^ (-(k : ℤ))) : R) * ξ i)
-    ha (fun i _ ↦ preserves ha hc i 0) ?_ n (iterate_mem_relaxed ?_ ?_ hx n)
+    ha (fun i _ ↦ (Submodule.mem_endPreserving R).mpr fun _ hy ↦
+      D.le_comap_of_scalar (ha i (by decide : (0 : ℤ) ≤ 0 + 1)) _ (hc i 0) hy)
+    ?_ n (iterate_mem_relaxed ?_ ?_ hx n)
   · intro i hi k y hy
     have hi' := (Finset.mem_filter.mp hi).2
     simpa [hi'] using hc i (-(k : ℤ) - 1) y hy
@@ -130,7 +127,9 @@ theorem clear_backward (n : ℕ) {x : M} (hx : x ∈ ⨅ i, P i 0) :
     exact hy
   refine clear_relaxed (s := Finset.univ.filter fun i ↦ a i = 1)
     (e := fun i k ↦ (↑(q ^ (k + 1)) : R) * ξ i)
-    ha (fun i _ ↦ preserves ha hc i 0) ?_ n (iterate_mem_relaxed ?_ ?_ hx n)
+    ha (fun i _ ↦ (Submodule.mem_endPreserving R).mpr fun _ hy ↦
+      D.le_comap_of_scalar (ha i (by decide : (0 : ℤ) ≤ 0 + 1)) _ (hc i 0) hy)
+    ?_ n (iterate_mem_relaxed ?_ ?_ hx n)
   · intro i hi k y hy
     have hi' := (Finset.mem_filter.mp hi).2
     simpa [hi', sub_eq_add_neg, add_comm, ← zpow_natCast] using hc i (-(k : ℤ) - 1) y hy

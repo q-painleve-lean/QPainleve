@@ -8,6 +8,7 @@ module
 public import TauCeti.LinearAlgebra.End.Preserving
 import Mathlib.RingTheory.Coprime.Lemmas
 import Mathlib.Algebra.Polynomial.RingDivision
+import TauCeti.LinearAlgebra.Submodule.Filtration
 
 /-!
 # Clearing denominators on a family of filtrations
@@ -29,10 +30,8 @@ variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
 theorem aeval_sub_eval_smul_mem (hle : Q ≤ P)
     (h : ∀ x ∈ P, D x - c • x ∈ Q) (p : R[X]) {x : M} (hx : x ∈ P) :
     aeval D p x - p.eval c • x ∈ Q := by
-  have hd : D ∈ P.endPreserving R := by
-    rw [Submodule.mem_endPreserving]
-    intro y hy
-    simpa using P.add_mem (hle (h y hy)) (P.smul_mem c hy)
+  have hd : D ∈ P.endPreserving R := (Submodule.mem_endPreserving R).mpr
+    fun _ hx ↦ D.le_comap_of_scalar hle c h hx
   obtain ⟨r, hr⟩ := X_sub_C_dvd_sub_C_eval (p := p) (a := c)
   have he := h _ ((Submodule.mem_endPreserving R).mp
     (Submodule.aeval_mem_endPreserving R hd r) x hx)
