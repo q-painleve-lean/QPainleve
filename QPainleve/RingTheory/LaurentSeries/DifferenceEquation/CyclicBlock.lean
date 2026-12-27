@@ -7,7 +7,8 @@ module
 
 public import TauCeti.RingTheory.LaurentSeries.DifferenceEquation.CyclicBlock
 public import QPainleve.Data.Set.Function
-public import TauCeti.RingTheory.LaurentSeries.DifferenceEquation.CyclicBlock
+public import QPainleve.RingTheory.LaurentSeries.WeightedLattice
+public import TauCeti.Algebra.Module.Equiv.AutCongr
 
 /-!
 # Weighted matrix estimates and inverse shifts of cyclic blocks
@@ -25,24 +26,6 @@ namespace TauCeti.LaurentSeries
 section Semiring
 
 variable {R : Type*} [CommSemiring R] {m n l : ℕ} [NeZero m] [NeZero n]
-
-omit [NeZero m] [NeZero n] in
-/-- A rectangular product adds the weight cutoffs. The intermediate offset
-cancels even when the row and column offsets are arbitrary. -/
-theorem mul_mem_weightedLattice {S ι κ μ : Type*} [Semiring S] [Fintype κ]
-    (u : ι → ℚ) (v : κ → ℚ) (w : μ → ℚ) {c d : ℚ}
-    {X : Matrix ι κ S⸨X⸩} {Y : Matrix κ μ S⸨X⸩}
-    (hx : Function.uncurry X ∈ weightedLattice S S (fun p ↦ u p.1 - v p.2) c)
-    (hy : Function.uncurry Y ∈ weightedLattice S S (fun p ↦ v p.1 - w p.2) d) :
-    Function.uncurry (X * Y) ∈ weightedLattice S S (fun p ↦ u p.1 - w p.2) (c + d) := by
-  simp only [mem_weightedLattice_iff_forall_mem_lattice] at hx hy ⊢
-  rintro ⟨i, j⟩
-  simp only [Function.uncurry, Matrix.mul_apply]
-  apply Submodule.sum_mem
-  intro t _
-  apply lattice_antitone _ (mul_mem_lattice (hx (i, t)) (hy (t, j)))
-  rw [show c + d - (u i - w j) = (c - (u i - v t)) + (d - (v t - w j)) by abel]
-  exact Int.ceil_add_le ..
 
 omit [NeZero m] in
 /-- Two matrices of weights at least `c` and `d` have product of weight at least
@@ -74,33 +57,11 @@ theorem mem_cyclicMatrixLattice_offset_iff (S : Type*) [Semiring S]
 
 /-- Twisted conjugation on the rectangular Hom block, acting by the cyclic
 monomial matrices on the target and source. -/
-noncomputable def cyclicMatrixShift (a b : ℤ)
+@[expose] noncomputable def cyclicMatrixShift (a b : ℤ)
     (u : ZMod m → Rˣ) (v : ZMod n → Rˣ) (q : Rˣ) :
     Matrix (ZMod m) (ZMod n) R⸨X⸩ ≃ₗ[R] Matrix (ZMod m) (ZMod n) R⸨X⸩ :=
   let e := curryMatrixLinearEquiv R (V := R⸨X⸩) (ZMod m) (ZMod n)
-  e.symm.trans ((cyclicBlockShift a b (fun p ↦ u p.1 * (v p.2)⁻¹) (fun _ ↦ q)).trans e)
-
-omit [NeZero m] [NeZero n] in
-/-- The matrix action is the array shift in curried coordinates. -/
-theorem cyclicMatrixShift_def (a b : ℤ)
-    (u : ZMod m → Rˣ) (v : ZMod n → Rˣ) (q : Rˣ) :
-    let e := curryMatrixLinearEquiv R (V := R⸨X⸩) (ZMod m) (ZMod n)
-    cyclicMatrixShift a b u v q = e.symm.trans
-      ((cyclicBlockShift a b (fun p ↦ u p.1 * (v p.2)⁻¹) (fun _ ↦ q)).trans e) := (rfl)
-
-end Semiring
-
-variable {R : Type*} [CommRing R] {m n : ℕ} [NeZero m] [NeZero n]
-
-/-- Matrix formula for twisted conjugation. -/
-@[simp] theorem cyclicMatrixShift_apply (a b : ℤ)
-    (u : ZMod m → Rˣ) (v : ZMod n → Rˣ) (q : Rˣ)
-    (X : Matrix (ZMod m) (ZMod n) R⸨X⸩) :
-    cyclicMatrixShift a b u v q X =
-      cyclicMonomialMatrix a u * X.map (rescale q) * (cyclicMonomialMatrix b v)⁻¹ := by
-  simp only [cyclicMatrixShift, LinearEquiv.trans_apply, curryMatrixLinearEquiv_apply,
-    curryMatrixLinearEquiv_symm_apply, of_curry_cyclicBlockShift]
-  rfl
+  e.autCongr (cyclicBlockShift a b (fun p ↦ u p.1 * (v p.2)⁻¹) (fun _ ↦ q))
 
 omit [NeZero m] [NeZero n] in
 /-- Transfer a filtered bijection from arrays to matrices. -/
@@ -114,13 +75,10 @@ theorem bijOn_matrix_of_block {c d : ℚ}
   intro e
   have he (z : ℚ) : Set.BijOn e.symm.toEquiv (cyclicMatrixLattice R R m n z)
       (weightedLattice R R (cyclicWeight m n) z) := by
-    have hh : (cyclicMatrixLattice R R m n z : Set _) =
-        e.symm ⁻¹' (weightedLattice R R (cyclicWeight m n) z : Set _) := by
-      ext
-      simp only [SetLike.mem_coe, Set.mem_preimage, mem_cyclicMatrixLattice_iff_uncurry, e,
-        curryMatrixLinearEquiv_symm_apply]
-    rw [hh]
-    exact e.symm.bijective.bijOn_preimage
+    apply Equiv.bijOn
+    intro X
+    simp only [SetLike.mem_coe, LinearEquiv.coe_toEquiv, mem_cyclicMatrixLattice_iff_uncurry, e,
+      curryMatrixLinearEquiv_symm_apply]
   exact (he d).equiv_symm.comp (h.comp (he c))
 
 /-- Twisted conjugation is a filtered equivalence of degree equal to
@@ -129,11 +87,29 @@ theorem bijOn_cyclicMatrixShift (a b : ℤ)
     (u : ZMod m → Rˣ) (v : ZMod n → Rˣ) (q : Rˣ) (c : ℚ) :
     Set.BijOn (cyclicMatrixShift a b u v q) (cyclicMatrixLattice R R m n c)
       (cyclicMatrixLattice R R m n (c + ((a : ℚ) / m - (b : ℚ) / n))) :=
-  bijOn_matrix_of_block (bijOn_cyclicBlockShift a b (fun p ↦ u p.1 * (v p.2)⁻¹) (fun _ ↦ q) c)
+  by
+    refine (bijOn_matrix_of_block
+      (bijOn_cyclicBlockShift a b (fun p ↦ u p.1 * (v p.2)⁻¹) (fun _ ↦ q) c)).congr ?_
+    intro X _
+    rw [cyclicMatrixShift, LinearEquiv.autCongr_apply_apply]
+
+end Semiring
+
+variable {R : Type*} [CommRing R] {m n : ℕ} [NeZero m] [NeZero n]
+
+/-- Matrix formula for twisted conjugation. -/
+theorem cyclicMatrixShift_apply (a b : ℤ)
+    (u : ZMod m → Rˣ) (v : ZMod n → Rˣ) (q : Rˣ)
+    (X : Matrix (ZMod m) (ZMod n) R⸨X⸩) :
+    cyclicMatrixShift a b u v q X =
+      cyclicMonomialMatrix a u * X.map (rescale q) * (cyclicMonomialMatrix b v)⁻¹ := by
+  simp only [cyclicMatrixShift, LinearEquiv.autCongr_apply_apply, curryMatrixLinearEquiv_apply,
+    curryMatrixLinearEquiv_symm_apply, of_curry_cyclicBlockShift]
+  rfl
 
 /-- Inverting twisted conjugation removes the source and target monomial
 factors before undoing the dilation. -/
-@[simp] theorem cyclicMatrixShift_symm_apply (a b : ℤ)
+theorem cyclicMatrixShift_symm_apply (a b : ℤ)
     (u : ZMod m → Rˣ) (v : ZMod n → Rˣ) (q : Rˣ)
     (X : Matrix (ZMod m) (ZMod n) R⸨X⸩) :
     (cyclicMatrixShift a b u v q).symm X =
@@ -141,8 +117,8 @@ factors before undoing the dilation. -/
   apply (cyclicMatrixShift a b u v q).injective
   rw [LinearEquiv.apply_symm_apply, cyclicMatrixShift_apply, Matrix.map_map]
   have hr : (rescale q) ∘ (rescale q⁻¹) = id := by
-    ext x k
-    simp
+    funext x
+    simp only [Function.comp_apply, map_inv, AlgEquiv.aut_inv, AlgEquiv.apply_symm_apply, id_eq]
   rw [hr, Matrix.map_id, ← Matrix.mul_assoc, Matrix.mul_nonsing_inv_cancel_right _ _
     ((Matrix.isUnit_iff_isUnit_det _).mp (isUnit_cyclicMonomialMatrix b v)),
     Matrix.mul_nonsing_inv_cancel_left _ _
@@ -176,7 +152,7 @@ theorem bijOn_symm_sub_cyclicMatrixShift_of_ne (a b : ℤ) (u : ZMod m → Rˣ) 
   apply (bijOn_matrix_of_block (bijOn_symm_sub_cyclicBlockShift_of_ne a b
     (fun p ↦ u p.1 * (v p.2)⁻¹) (fun _ ↦ q) hne c)).congr
   intro X _
-  simp only [cyclicMatrixShift, LinearEquiv.symm_trans_apply,
-    LinearEquiv.symm_symm, map_sub, LinearEquiv.apply_symm_apply]
+  simp only [cyclicMatrixShift, ← LinearEquiv.coe_inv, ← map_inv, LinearEquiv.autCongr_apply_apply,
+    map_sub, LinearEquiv.apply_symm_apply]
 
 end TauCeti.LaurentSeries
