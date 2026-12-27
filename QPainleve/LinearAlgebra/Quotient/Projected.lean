@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.LinearAlgebra.Exact
+import TauCeti.LinearAlgebra.Quotient.Basic
 
 /-! # Presentations after projecting the codomain -/
 
@@ -18,14 +19,6 @@ namespace LinearMap
 variable {A M N P : Type*} [Ring A] [AddCommMonoid M] [Module A M]
     [AddCommGroup N] [Module A N] [AddCommGroup P] [Module A P]
 
-/-- A surjective change of target induces a surjection on cokernels. -/
-theorem cokerToCokerComp_surjective (f : M →ₗ[A] N) (g : N →ₗ[A] P) (hg : Surjective g) :
-    Surjective (f.cokerToCokerComp g) := by
-  intro x
-  obtain ⟨y, rfl⟩ := (range (g ∘ₗ f)).mkQ_surjective x
-  obtain ⟨z, rfl⟩ := hg y
-  exact ⟨Submodule.Quotient.mk z, cokerToCokerComp_mk f g z⟩
-
 variable {W : Type*} [AddCommMonoid W] [Module A W]
 
 /-- When a presentation is followed by a surjection, its cokernel is
@@ -36,7 +29,11 @@ def projectedCokernelEquiv (D : M →ₗ[A] N) (π : N →ₗ[A] P) (hπ : Surje
     (P ⧸ range ((π ∘ₗ D) ∘ₗ u)) ≃ₗ[A] ((N ⧸ range D) ⧸ range (D.kerToCoker π)) :=
   (quotEquivOfEq _ _ (range_comp_of_range_eq_top _ (range_eq_top_of_surjective _ hu))).trans
     ((D.exact_kerToCoker_cokerToCokerComp π).linearEquivOfSurjective
-      (D.cokerToCokerComp_surjective π hπ)).symm
+      (by
+        have hle : range D ≤ (range (π ∘ₗ D)).comap π := by
+          rw [← map_le_iff_le_comap, ← range_comp]
+        rw [← mapQ_eq_of_mkQ_apply_eq (fun x ↦ (D.cokerToCokerComp_mk π x).symm) hle]
+        exact mapQ_surjective _ _ π hle hπ)).symm
 
 @[simp]
 theorem projectedCokernelEquiv_mk (D : M →ₗ[A] N) (π : N →ₗ[A] P) (hπ : Surjective π)

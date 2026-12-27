@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.RingTheory.TensorProduct.LiftEquiv
+import TauCeti.RingTheory.Ideal.IsAugmentation
 
 /-! # The annihilator of a module acted on through a point -/
 
@@ -32,10 +33,7 @@ theorem ker_liftEquiv_eq_annihilator_of_smul_of_faithful (p : C →ₐ[B] F)
     let := Module.addCommMonoidToAddCommGroup (F ⊗[B] C) (M := Q)
     exact Module.mem_annihilator.mpr fun z ↦ by simp only [sub_smul, h a ha, sub_self]
   refine le_antisymm hi fun x hx ↦ hQ (f x) ?_
-  have he : x - algebraMap F (F ⊗[B] C) (f x) ∈ RingHom.ker f.toRingHom := by
-    rw [RingHom.mem_ker]
-    change f _ = 0
-    rw [map_sub, f.commutes, Algebra.algebraMap_self_apply, sub_self]
+  have he := f.sub_algebraMap_apply_mem_ker x
   have hm := (Module.annihilator (F ⊗[B] C) Q).sub_mem hx (hi he)
   rw [sub_sub_cancel] at hm
   exact Module.mem_annihilator.mp hm
