@@ -47,7 +47,7 @@ local notation "π" a:arg => toBase (WithBoundary.toTower (Sigma.snd (M a)))
 local notation "ι" a:arg => WithBoundary.boundaryι (Sigma.snd (M a))
 local notation "prime[" a "]" => internalBlowupBoundaryPrimeEquiv k hΦ b s (center a)
 
-omit [IsAlgClosed k] in
+omit [IsAlgClosed k] h₀ in
 /-- A lift of a torus translation that descends to the two surfaces induces
 a commuting square on their specified boundary restrictions. -/
 theorem commSq_boundaryTranslation_of_isLift
