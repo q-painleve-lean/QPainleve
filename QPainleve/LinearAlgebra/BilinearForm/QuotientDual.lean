@@ -10,14 +10,13 @@ public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
 public import Mathlib.LinearAlgebra.PerfectPairing.Basic
 public import TauCeti.Algebra.Module.Submodule.Saturation
 
-import Mathlib.LinearAlgebra.BilinearForm.TensorProduct
 import Mathlib.RingTheory.Localization.BaseChange
 import Mathlib.RingTheory.Localization.FractionRing
+import TauCeti.LinearAlgebra.BilinearForm.BaseChange
 import TauCeti.LinearAlgebra.BilinearForm.Orthogonal
 import Mathlib.GroupTheory.FiniteAbelian.Basic
 import Mathlib.LinearAlgebra.FreeModule.Finite.Quotient
 import QPainleve.LinearAlgebra.Dual.Cokernel
-import TauCeti.LinearAlgebra.BilinearForm.Basic
 import TauCeti.LinearAlgebra.Dual.Basis
 
 /-!
@@ -98,19 +97,8 @@ theorem flip_orthogonal_orthogonal_eq_saturation
   let i := TensorProduct.mk R K L 1
   let C := B.baseChange K
   have he (x y : L) : C (i x) (i y) = algebraMap R K (B x y) := by
-    simp [C, i, baseChange_tmul, Algebra.smul_def]
-  have hC : C.SeparatingLeft := by
-    intro x hx
-    obtain ⟨⟨y, a⟩, ha⟩ := IsLocalizedModule.surj (nonZeroDivisors R) i x
-    change (a : R) • x = i y at ha
-    have hy : y = 0 := by
-      apply hB
-      intro z
-      apply IsFractionRing.injective R K
-      rw [← he, ← ha, ← IsScalarTower.algebraMap_smul K, map_smul,
-        LinearMap.smul_apply, hx, smul_zero, map_zero]
-    rw [hy, map_zero, ← IsScalarTower.algebraMap_smul K] at ha
-    exact (smul_eq_zero.mp ha).resolve_left (IsLocalization.map_units K a).ne_zero
+    exact B.baseChange_one_tmul_one_tmul x y
+  have hC : C.SeparatingLeft := hB.baseChange_of_isLocalization K (nonZeroDivisors R)
   apply le_antisymm
   · intro x hx
     let j := TensorProduct.mk R K (L ⧸ S) 1
@@ -144,13 +132,14 @@ theorem flip_orthogonal_orthogonal_eq_saturation
       (Submodule.isClosed_saturation_nonZeroDivisors_iff.mpr inferInstance) a ha x
       (fun y hy ↦ hy _ hm)
 
+omit [B.IsPerfPair] in
 /-- Over a domain, the left orthogonal of the right orthogonal consists
 of the vectors whose classes in the quotient are torsion. -/
 theorem mem_flip_orthogonal_orthogonal_iff_quotient_mem_torsion
-    [IsDomain R] [Module.Finite R L] {x : L} :
+    [IsDomain R] [Module.Finite R L] (hB : B.SeparatingLeft) {x : L} :
     x ∈ B.flip.orthogonal (B.orthogonal S) ↔
       Submodule.Quotient.mk x ∈ Submodule.torsion R (L ⧸ S) := by
-  rw [flip_orthogonal_orthogonal_eq_saturation B S (IsPerfPair.separatingLeft inferInstance),
+  rw [flip_orthogonal_orthogonal_eq_saturation B S hB,
     Submodule.saturation_eq_comap_torsion', Submodule.mem_comap, Submodule.mkQ_apply]
 
 omit [B.IsPerfPair] in

@@ -12,6 +12,7 @@ public import Mathlib.LinearAlgebra.QuadraticForm.Radical
 import TauCeti.Algebra.Module.Submodule.Map
 import QPainleve.LinearAlgebra.QuadraticForm.Radical
 import TauCeti.LinearAlgebra.BilinearForm.Basic
+import TauCeti.LinearAlgebra.BilinearForm.Orthogonal
 import TauCeti.LinearAlgebra.SesquilinearForm.TorsionFree
 
 /-!
@@ -69,13 +70,15 @@ theorem radical_eq_span_of_orthogonal_marking
       rw [Submodule.map_span_singleton, show (B.orthogonal S).subtype z = δ from rfl,
         ← orthogonal_inf_flip_orthogonal_eq_span hBsep hS hp,
         QuadraticMap.radical_eq_ker_polarBilin_of_isAddTorsionFree]
+      have hk : P.polarBilin.ker = (B.restrict (B.orthogonal S)).ker := by
+        ext x
+        simp only [LinearMap.mem_ker, LinearMap.ext_iff, LinearMap.zero_apply, P,
+          QuadraticMap.polarBilin_apply_apply, hB.polar_toQuadraticMap, mul_eq_zero,
+          OfNat.ofNat_ne_zero, false_or]
+      rw [hk]
       ext x
-      simp only [Submodule.mem_map, LinearMap.mem_ker, LinearMap.ext_iff,
-        LinearMap.zero_apply, P, QuadraticMap.polarBilin_apply_apply, hB.polar_toQuadraticMap,
-        mul_eq_zero, OfNat.ofNat_ne_zero, false_or, Submodule.subtype_apply,
-        Subtype.exists, exists_and_right, exists_eq_right, Submodule.mem_inf,
-        mem_orthogonal_iff, BilinForm.flip_apply, Subtype.forall, restrict_apply, domRestrict_apply,
-        exists_prop]
+      rw [mem_map_subtype_ker_restrict_iff, Submodule.mem_inf, mem_orthogonal_iff]
+      rfl
     let e : P.IsometryEquiv Q := ⟨q, fun x ↦ by
       change Q (q x) = P x
       rw [hQ, LinearEquiv.symm_apply_apply]
