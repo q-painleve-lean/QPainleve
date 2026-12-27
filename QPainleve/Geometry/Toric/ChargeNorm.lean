@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.LinearAlgebra.Determinant.Dual
+public import QPainleve.LinearAlgebra.Determinant.Dual.Basic
 public import QPainleve.LinearAlgebra.QuadraticForm.Radical
 public import TauCeti.LinearAlgebra.BilinearForm.OrderedForm
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset

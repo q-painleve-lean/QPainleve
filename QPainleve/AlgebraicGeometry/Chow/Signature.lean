@@ -63,8 +63,7 @@ theorem realIntersectionBilinForm_tmul (r s : ℝ) (x y : Pic(X)) :
 
 /-- The real intersection form of a smooth integral projective surface is symmetric. -/
 theorem isSymm_realIntersectionBilinForm : (realIntersectionBilinForm k X).IsSymm := by
-  have h : (intersectionBilinForm k X).IsSymm :=
-    ⟨fun _ _ ↦ by simp only [intersectionBilinForm_apply, classIntersectionNumber_comm]⟩
+  have h := isSymm_intersectionBilinForm k X
   exact LinearMap.BilinForm.isSymm_iff.mpr
     (LinearMap.BilinForm.IsSymm.baseChange ℝ (LinearMap.BilinForm.isSymm_iff.mp h))
 

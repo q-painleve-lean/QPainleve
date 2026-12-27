@@ -22,7 +22,7 @@ lattice modulo another one gives a product of scalar jet spaces.
 
 public section
 
-open scoped LaurentSeries
+open scoped LaurentSeries Matrix
 open HahnSeries
 
 namespace TauCeti.LaurentSeries
@@ -85,6 +85,15 @@ theorem mul_mem_weightedLattice {S ι κ μ : Type*} [Semiring S] [Fintype κ]
   apply lattice_antitone _ (mul_mem_lattice (hx (i, t)) (hy (t, j)))
   rw [show c + d - (u i - w j) = (c - (u i - v t)) + (d - (v t - w j)) by abel]
   exact Int.ceil_add_le ..
+
+/-- The order bound on a single row adds to the common order bound on a vector.
+Other rows may have unrelated bounds. -/
+theorem mulVec_mem_lattice {R ι κ : Type*} [Semiring R] [Fintype κ]
+    {A : Matrix ι κ R⸨X⸩} {v : κ → R⸨X⸩} {i : ι} {a b : ℤ}
+    (hA : ∀ j, A i j ∈ lattice R R a) (hv : ∀ j, v j ∈ lattice R R b) :
+    (A *ᵥ v) i ∈ lattice R R (a + b) := by
+  rw [Matrix.mulVec_apply, dotProduct]
+  exact Submodule.sum_mem _ fun j _ ↦ mul_mem_lattice (hA j) (hv j)
 
 section Quotient
 
