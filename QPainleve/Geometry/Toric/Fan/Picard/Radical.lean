@@ -116,7 +116,8 @@ theorem exists_pos_boundary_multiple_of_mem_radical [Nonempty ι]
   have hm : y.val ∈ (B).flip.orthogonal ((B).orthogonal M) :=
     BilinForm.mem_orthogonal_iff.mpr fun z hz ↦ hrad ⟨z, hz⟩
   obtain ⟨m, c, hm, hc⟩ :=
-    ((B).mem_flip_orthogonal_orthogonal_range_iff (LinearMap.IsPerfPair.separatingLeft inferInstance)
+    ((B).mem_flip_orthogonal_orthogonal_range_iff
+      (LinearMap.IsPerfPair.separatingLeft inferInstance)
       (markedBoundaryMap K hΦ s)).mp hm
   have hlabel (j) : c (s j) = m * (-y.val.2 j) := by
     have h := congrArg (fun q ↦ q.2 j) hc
