@@ -41,6 +41,13 @@ theorem chargeAngle_bounds (x : N) :
     0 ≤ chargeAngle b x ∧ chargeAngle b x < 2 * Real.pi :=
   polarAngle_bounds _
 
+/-- The polar angle belongs to the closed first half-turn precisely for
+a nonnegative second coordinate. -/
+@[simp]
+theorem chargeAngle_le_pi_iff (z : N) : chargeAngle b z ≤ Real.pi ↔ 0 ≤ b.equivFun z 1 := by
+  rw [chargeAngle_def, polarAngle_le_pi_iff]
+  simp
+
 /-- Ties of charge angles have determinant zero, including zero vectors. -/
 theorem detDualEquiv_eq_zero_of_chargeAngle_eq {x y : N} (h : chargeAngle b x = chargeAngle b y) :
     b.detDualEquiv x y = 0 := by
@@ -48,6 +55,16 @@ theorem detDualEquiv_eq_zero_of_chargeAngle_eq {x y : N} (h : chargeAngle b x = 
   rw [← chargeAngle_def, ← chargeAngle_def, h, sub_self, Real.sin_zero, mul_zero,
     b.detDualEquiv_map_equivFun, Int.coe_castRingHom] at he
   exact_mod_cast he
+
+/-- Within either half-turn, the angular order gives the nonnegative
+determinant orientation. Both horizontal axes lie in the closed upper half. -/
+theorem detDualEquiv_nonneg_of_chargeAngle_le {x y : N}
+    (hs : 0 ≤ b.equivFun x 1 ↔ 0 ≤ b.equivFun y 1)
+    (h : chargeAngle b x ≤ chargeAngle b y) : 0 ≤ b.detDualEquiv x y := by
+  have hd : 0 ≤ (Pi.basisFun ℝ (Fin 2)).detDualEquiv (coord x) (coord y) :=
+    det₂_nonneg_of_polarAngle_le (by simpa using hs) h
+  rw [b.detDualEquiv_map_equivFun, Int.coe_castRingHom] at hd
+  exact_mod_cast hd
 
 /-- The first basis vector gives the starting angle. -/
 @[simp] theorem chargeAngle_basis_zero : chargeAngle b (b 0) = 0 := by
