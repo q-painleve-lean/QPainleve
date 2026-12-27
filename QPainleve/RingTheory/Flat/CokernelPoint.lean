@@ -8,6 +8,7 @@ module
 public import QPainleve.RingTheory.Flat.PointDescent
 public import TauCeti.RingTheory.Flat.Annihilator
 import TauCeti.RingTheory.TensorProduct.LiftEquiv
+import TauCeti.Algebra.Algebra.Hom
 public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
 
 /-! # Recovering coordinates from a finite cokernel -/
@@ -67,8 +68,7 @@ theorem ker_liftEquiv_eq_annihilator_of_smul (p : C →ₐ[B] F)
     (h : ∀ a ∈ s, ∀ z : Q, (1 ⊗ₜ[B] a : F ⊗[B] C) • z = (p a ⊗ₜ[B] (1 : C)) • z) :
     RingHom.ker (liftEquiv B F C F p).toRingHom = Module.annihilator (F ⊗[B] C) Q := by
   let f := liftEquiv B F C F p
-  have hf : Surjective f := fun t ↦ ⟨algebraMap F _ t, f.commutes t⟩
-  apply (RingHom.ker_isMaximal_of_surjective f.toRingHom hf).eq_of_le
+  apply (AlgHom.ker_isMaximal f).eq_of_le
   · rw [Ne, Module.annihilator_eq_top_iff]
     exact not_subsingleton _
   refine (p.ker_liftEquiv_eq_span_of_adjoin_eq_top hs).le.trans (Ideal.span_le.mpr ?_)

@@ -7,6 +7,7 @@ module
 
 public import Mathlib.RingTheory.Flat.FaithfullyFlat.Descent
 public import Mathlib.RingTheory.TensorProduct.Quotient
+import TauCeti.Algebra.Algebra.Hom
 
 /-! # Descent of a point defined by an extended ideal -/
 
@@ -33,7 +34,7 @@ theorem bijective_algebraMap_quotient_of_ker_liftEquiv (p : A →ₐ[R] S) (I : 
     (show _ ≃ₗ[S] S from ?_)).symm
   rw [← h]
   exact (Ideal.quotientKerAlgEquivOfSurjective (f := liftEquiv R S A S p)
-    (fun s ↦ ⟨algebraMap S _ s, (liftEquiv R S A S p).commutes s⟩)).toLinearEquiv
+    (liftEquiv R S A S p).augmentation_surjective).toLinearEquiv
 
 /-- A point with an extended defining ideal descends uniquely. -/
 theorem existsUnique_of_ker_liftEquiv (p : A →ₐ[R] S) (I : Ideal A)
