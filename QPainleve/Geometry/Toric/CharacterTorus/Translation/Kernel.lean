@@ -5,11 +5,11 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.GroupTheory.PGroup
 public import QPainleve.Algebra.AlgebraicGroup.DiagonalizableGroup.Scheme.Kernel
 public import QPainleve.Geometry.Toric.CharacterTorus.Center.Alignment
 
 import TauCeti.Algebra.CharP.Unipotent
+import TauCeti.GroupTheory.PGroup.Basic
 
 /-!
 # The translation stabilizer of a charge map
@@ -72,14 +72,11 @@ is congruent to the identity modulo nilpotents in exponential characteristic
 theorem isNilpotent_sub_one_of_translationKernel (h : IsPGroup p Q)
     (χ : (v.toMultiplicative.compHom' (P := Rˣ)).ker) (m : Multiplicative M) :
     IsNilpotent ((χ.val m : R) - 1) := by
-  obtain ⟨n, hn⟩ := h (QuotientGroup.mk' v.range.toSubgroup m)
-  rw [← map_pow, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hn
-  obtain ⟨a, ha⟩ := hn
-  change v.toMultiplicative a = m ^ p ^ n at ha
-  have he : χ.val (v.toMultiplicative a) = 1 :=
-    DFunLike.congr_fun (MonoidHom.mem_ker.mp χ.property) a
-  apply TauCeti.isNilpotent_sub_one_of_pow_expChar_pow_eq_one (p := p) (n := n)
-  rw [← Units.val_pow_eq_pow_val, ← map_pow, ← ha, he, Units.val_one]
+  let ψ := QuotientGroup.lift v.range.toSubgroup χ.val
+    ((MonoidHom.range_le_ker_iff _ _).mpr (MonoidHom.mem_ker.mp χ.property))
+  obtain ⟨n, hn⟩ := h.exists_pow_pow_eq_one_map ((Units.coeHom R).comp ψ)
+    (QuotientGroup.mk' v.range.toSubgroup m)
+  exact TauCeti.isNilpotent_sub_one_of_pow_expChar_pow_eq_one (p := p) (n := n) hn
 
 /-- Stabilizer points of a `p`-primary charge quotient over a reduced test ring
 of exponential characteristic `p` are trivial. -/
