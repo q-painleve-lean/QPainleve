@@ -5,9 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.RingTheory.LaurentSeries.WeightedLattice
+public import QPainleve.RingTheory.LaurentSeries.WeightedLattice
 public import TauCeti.Algebra.Module.Lattice.LengthIndex
-public import QPainleve.LinearAlgebra.Quotient.Subquotient.Pi
 
 /-!
 # Finite coefficient intervals for weighted Laurent series
@@ -17,16 +16,16 @@ interval. The signed index keeps track of the difference of the rounded cutoffs,
 no ordering assumption on the two lattices.
 -/
 
-public noncomputable section
+public section
 
-open HahnSeries Submodule
+open Submodule
 
 namespace TauCeti.LaurentSeries
 
 variable {Γ ι : Type*} [Ring Γ] [LinearOrder Γ] [FloorRing Γ]
-    (R V : Type*) [Ring R] [AddCommGroup V] [Module R V]
     (u v : ι → Γ) (c d : Γ)
 
+variable (R V : Type*) [Semiring R] [AddCommMonoid V] [Module R V] in
 /-- The weighted filtration is the product of ordinary filtrations at the
 coordinatewise rounded cutoffs. -/
 theorem weightedLattice_eq_pi :
@@ -34,45 +33,17 @@ theorem weightedLattice_eq_pi :
   ext x
   simp only [mem_weightedLattice_iff_forall_mem_lattice, mem_pi, Set.mem_univ, forall_true_left]
 
-/-- A subquotient of weighted lattices records exactly the coefficients between
-the two shifted cutoffs. The interval is empty in components where the inclusion
-runs the other way. -/
-def weightedLatticeQuotientEquiv :
-    (weightedLattice R V u c).Subquotient (weightedLattice R V v d) ≃ₗ[R]
-      ((Σ i, ↥(Finset.Ico ⌈c - u i⌉ ⌈d - v i⌉)) → V) :=
-  (Submodule.Subquotient.congr (LinearEquiv.refl R _)
-    (by rw [LinearEquiv.refl_toLinearMap, map_id, weightedLattice_eq_pi])
-    (by rw [LinearEquiv.refl_toLinearMap, map_id, weightedLattice_eq_pi])).trans <|
-  ((Submodule.Subquotient.piEquiv (fun i ↦ lattice R V ⌈c - u i⌉)
-    (fun i ↦ lattice R V ⌈d - v i⌉)).trans
-    (LinearEquiv.piCongrRight fun i ↦ latticeQuotientEquiv R V ⌈c - u i⌉ ⌈d - v i⌉)).trans
-    (LinearEquiv.piCurry R (fun i (_ : Finset.Ico ⌈c - u i⌉ ⌈d - v i⌉) ↦ V)).symm
-
-@[simp]
-theorem weightedLatticeQuotientEquiv_mk (x : weightedLattice R V u c) (i : ι)
-    (k : Finset.Ico ⌈c - u i⌉ ⌈d - v i⌉) :
-    weightedLatticeQuotientEquiv R V u v c d (Submodule.Quotient.mk x) ⟨i, k⟩ =
-      (x.val i).coeff k := by
-  simp [weightedLatticeQuotientEquiv, Sigma.uncurry]
-
-/-- The inverse comparison reconstructs a class whose specified coefficients
-are exactly the supplied data. -/
-theorem coeff_eq_of_weightedLatticeQuotientEquiv_symm
-    (f : (Σ i, ↥(Finset.Ico ⌈c - u i⌉ ⌈d - v i⌉)) → V)
-    (x : weightedLattice R V u c)
-    (hx : Submodule.Quotient.mk x = (weightedLatticeQuotientEquiv R V u v c d).symm f)
-    (i : ι) (k : Finset.Ico ⌈c - u i⌉ ⌈d - v i⌉) :
-    (x.val i).coeff k = f ⟨i, k⟩ := by
-  rw [← weightedLatticeQuotientEquiv_mk R V u v c d x i k, hx, LinearEquiv.apply_symm_apply]
+variable (R V : Type*) [Ring R] [AddCommGroup V] [Module R V]
 
 /-- Count coefficients over a general ring. Each surviving exponent contributes
 a copy of the coefficient module. -/
 theorem length_weightedLattice_subquotient [Fintype ι] :
     Module.length R ((weightedLattice R V u c).Subquotient (weightedLattice R V v d)) =
       ((∑ i, (⌈d - v i⌉ - ⌈c - u i⌉).toNat : ℕ) : ℕ∞) * Module.length R V := by
-  rw [(weightedLatticeQuotientEquiv R V u v c d).length_eq, Module.length_pi]
-  rw [ENat.card_eq_coe_fintype_card, Fintype.card_sigma]
-  simp only [Fintype.card_coe, Int.card_Ico]
+  rw [weightedLattice_eq_pi, weightedLattice_eq_pi,
+    (Subquotient.piEquiv _ _).length_eq, Module.length_pi_of_fintype]
+  simp only [(latticeQuotientEquiv R V _ _).length_eq, Module.length_pi,
+    ENat.card_eq_coe_fintype_card, Fintype.card_coe, Int.card_Ico, Finset.sum_mul, Nat.cast_sum]
 
 /-- Signed index of two weighted lattices. The two sets of weights may differ.
 The coefficient length is read with the convention of `Submodule.lengthIndex`. -/

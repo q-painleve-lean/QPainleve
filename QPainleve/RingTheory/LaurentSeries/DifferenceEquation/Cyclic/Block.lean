@@ -79,6 +79,17 @@ theorem cyclicMatrixShift_symm_eq_curry (a b : ℤ)
   rw [cyclicMatrixShift, ← LinearEquiv.coe_inv, ← map_inv, LinearEquiv.autCongr_apply_apply]
   rfl
 
+/-- Passing between arrays and matrices preserves both weighted bounds. -/
+theorem map_weightedLattice_curryMatrixLinearEquiv (S V : Type*) [Semiring S] [AddCommMonoid V]
+    [Module S V] (m n : ℕ) (c : ℚ) :
+    (weightedLattice S V (cyclicWeight m n) c).map
+      (curryMatrixLinearEquiv S (ZMod m) (ZMod n)).toLinearMap =
+        cyclicMatrixLattice S V m n c := by
+  rw [Submodule.map_equiv_eq_comap_symm]
+  ext X
+  rw [mem_cyclicMatrixLattice_iff_uncurry, Submodule.mem_comap, LinearEquiv.coe_toLinearMap,
+    curryMatrixLinearEquiv_symm_apply]
+
 /-- Transfer a filtered bijection from arrays to matrices. -/
 theorem bijOn_matrix_of_block {S V : Type*} [Semiring S] [AddCommMonoid V] [Module S V]
     {c d : ℚ}
@@ -108,6 +119,25 @@ theorem bijOn_cyclicMatrixShift [NeZero m] [NeZero n] (a b : ℤ)
       (bijOn_cyclicBlockShift a b (fun p ↦ u p.1 * (v p.2)⁻¹) (fun _ ↦ q) c)).congr ?_
     intro X _
     exact (cyclicMatrixShift_eq_curry a b u v q X).symm
+
+/-- The image of the high-weight lattice under the matrix transport is the
+shifted lattice, as an equality of submodules. -/
+theorem map_cyclicMatrixLattice_cyclicMatrixShift [NeZero m] [NeZero n] (a b : ℤ)
+    (u : ZMod m → Rˣ) (v : ZMod n → Rˣ) (q : Rˣ) (c : ℚ) :
+    (cyclicMatrixLattice R R m n c).map (cyclicMatrixShift a b u v q).toLinearMap =
+      cyclicMatrixLattice R R m n (c + ((a : ℚ) / m - (b : ℚ) / n)) := by
+  apply SetLike.coe_injective
+  exact (bijOn_cyclicMatrixShift a b u v q c).image_eq
+
+/-- Summing the source and transported matrix lattices selects the smaller cutoff. -/
+theorem sup_map_cyclicMatrixShift [NeZero m] [NeZero n] (a b : ℤ)
+    (u : ZMod m → Rˣ) (v : ZMod n → Rˣ) (q : Rˣ) (c : ℚ) :
+    let D := cyclicMatrixLattice R R m n c
+    D ⊔ D.map (cyclicMatrixShift a b u v q).toLinearMap =
+      cyclicMatrixLattice R R m n (c + min 0 ((a : ℚ) / m - (b : ℚ) / n)) := by
+  dsimp only
+  rw [map_cyclicMatrixLattice_cyclicMatrixShift, add_min, add_zero,
+    (cyclicMatrixLattice_antitone R).map_inf]
 
 end Semiring
 
