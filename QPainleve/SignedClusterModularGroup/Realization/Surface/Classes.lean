@@ -6,10 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.CartierDivisor.Support
-public import QPainleve.AlgebraicGeometry.Curves.Node.GenericPoint
 public import QPainleve.AlgebraicGeometry.Curves.Node.NumberedPrime
-public import QPainleve.AlgebraicGeometry.IdealSheaf.Boundary.Primes
-public import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef.Basic
 public import QPainleve.SignedClusterModularGroup.Realization.Surface
 public import TauCeti.Algebra.Module.Primitive.Basic
 
@@ -18,7 +15,6 @@ import QPainleve.AlgebraicGeometry.Chow.Nef.Boundary
 import QPainleve.AlgebraicGeometry.Curves.Node.BoundaryRestriction
 import QPainleve.AlgebraicGeometry.Curves.Node.Cartier
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Dimension
-import TauCeti.AlgebraicGeometry.IdealSheaf.Over
 import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef.Pullback
 import QPainleve.LinearAlgebra.BilinearForm.Isometry
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
@@ -47,43 +43,6 @@ local notation "S" => Spec (CommRingCat.of k)
 local notation "classOf(" h ")" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 
 namespace SurfacePair
-
-variable (P : SurfacePair k)
-
-/-- The specified closed boundary identifies with the subscheme cut out by its ideal. -/
-def boundaryImageIso : P.boundary ≅ P.boundaryIdeal.subscheme :=
-  asIso P.pair.hom.left.toImage
-
-@[reassoc]
-theorem boundaryImageIso_hom_comp :
-    P.boundaryImageIso.hom ≫ P.boundaryIdeal.subschemeι = P.pair.hom.left :=
-  P.pair.hom.left.toImage_imageι
-
-instance :
-    P.boundaryImageIso.hom.IsOver (Spec (.of k)) := by
-  constructor
-  rw [over_eq_subschemeι_comp, boundaryImageIso_hom_comp_assoc]
-  exact Over.w P.pair.hom
-
-variable {P} {Q : SurfacePair k}
-
-/-- A surface pair isomorphism induces an isomorphism of the subschemes cut out by the
-boundary ideals. -/
-def imagePairIso (e : P.pair ≅ Q.pair) : P.boundaryIdeal.subscheme ≅ Q.boundaryIdeal.subscheme :=
-  P.boundaryImageIso.symm ≪≫ (boundaryIso e ≪≫ Q.boundaryImageIso)
-
-instance (e : P.pair ≅ Q.pair) : (imagePairIso e).hom.IsOver S :=
-  inferInstanceAs ((P.boundaryImageIso.inv ≫ (boundaryIso e).hom ≫
-    Q.boundaryImageIso.hom).IsOver S)
-
-/-- The induced isomorphism commutes with the inclusions into the ambient surfaces. -/
-theorem imagePairIso_hom_comp (e : P.pair ≅ Q.pair) :
-    (imagePairIso e).hom ≫ Q.boundaryIdeal.subschemeι
-      = P.boundaryIdeal.subschemeι ≫ (surfaceIso e).hom := by
-  apply (cancel_epi P.boundaryImageIso.hom).mp
-  simpa only [imagePairIso, Iso.trans_hom, Iso.symm_hom, Category.assoc, Iso.hom_inv_id_assoc,
-    boundaryImageIso_hom_comp_assoc, boundaryImageIso_hom_comp] using
-      boundaryIso_hom_comp e
 
 variable {M N : SurfacePair k}
 
@@ -135,64 +94,6 @@ theorem isEffectiveCartier_boundaryIdeal : M.boundaryIdeal.IsEffectiveCartier :=
   rw [comp_over]
   exact PrestableFamily.atWorstNodalOfRelativeDimensionOne
 
-/-- The ambient codimension-one point of the numbered component of a Cartier boundary. -/
-def boundaryPrime (hM : M.boundaryIdeal.IsEffectiveCartier) (j : ZMod n) :
-    CodimensionOnePoint M.surface := by
-  let f := M.pair.hom.left
-  let x := M.cycle.componentGenericPoint j
-  have hx : coheight x = 0 := by
-    dsimp only [x]
-    rw [M.cycle.componentGenericPoint_def]
-    exact M.boundary.coheight_blowupComponentGeneric (M.cycle.component j)
-  have hxi : coheight (f.toImage x) = 0 :=
-    (coheight_eq_of_isOpenImmersion f.toImage (x := x)).trans hx
-  have hf : f.imageι (f.toImage x) = f x := by
-    rw [← Scheme.Hom.comp_apply, Scheme.Hom.toImage_imageι]
-  exact ⟨f x, hf ▸ hM.coheight_subschemeι_of_isMax (coheight_eq_zero.mp hxi)⟩
-
-/-- On underlying points the boundary prime is the image of the component's generic point. -/
-@[simp]
-theorem coe_boundaryPrime (hM : M.boundaryIdeal.IsEffectiveCartier) (j : ZMod n) :
-    (M.boundaryPrime hM j : M.surface) = M.pair.hom.left (M.cycle.componentGenericPoint j) :=
-  (rfl)
-
-/-- Each numbered boundary prime belongs to the set of primes of the boundary ideal. -/
-theorem boundaryPrime_mem_boundaryPrimes (hP : M.boundaryIdeal.IsEffectiveCartier) (j : ZMod n) :
-    (M.boundaryPrime hP j : M.surface) ∈ M.boundaryIdeal.boundaryPrimes := by
-  refine mem_boundaryPrimes.mpr ⟨?_, (M.boundaryPrime hP j).property⟩
-  have hs : (M.boundaryIdeal.support : Set M.surface) = Set.range M.pair.hom.left :=
-    M.pair.hom.left.support_ker.trans M.pair.hom.left.isClosedEmbedding.isClosed_range.closure_eq
-  rw [M.coe_boundaryPrime]
-  rw [← SetLike.mem_coe, hs]
-  exact Set.mem_range_self _
-
-/-- The numbering of a marked Cartier boundary as an embedding into its ambient primes. -/
-def numberedBoundaryPrimes (hM : M.boundaryIdeal.IsEffectiveCartier) :
-    ZMod n ↪ M.boundaryIdeal.boundaryPrimes where
-  toFun j := ⟨M.boundaryPrime hM j, M.boundaryPrime_mem_boundaryPrimes hM j⟩
-  inj' := by
-    intro j l h
-    apply M.cycle.componentGenericPoint_injective
-    apply M.pair.hom.left.isClosedEmbedding.injective
-    simpa only [coe_boundaryPrime] using congrArg Subtype.val h
-
-/-- The prime at a numbered component is the ambient image of its generic point. -/
-@[simp]
-theorem numberedBoundaryPrimes_apply_val (hM : M.boundaryIdeal.IsEffectiveCartier) (j : ZMod n) :
-    (M.numberedBoundaryPrimes hM j).val = (M.boundaryPrime hM j : M.surface) :=
-  (rfl)
-
-/-- Under a pair isomorphism, the ambient prime follows the forward dihedral action. -/
-theorem map_boundaryPrime (hM : M.boundaryIdeal.IsEffectiveCartier)
-    (hN : N.boundaryIdeal.IsEffectiveCartier) (e : M.pair ≅ N.pair) (j : ZMod n) :
-    CodimensionOnePoint.mapOfIsOpenImmersion (surfaceIso e).hom (M.boundaryPrime hM j) =
-      N.boundaryPrime hN
-        (cycleVertexPerm ((boundaryIso e).boundaryCycleAction M.cycle N.cycle) j) := by
-  apply Subtype.ext
-  simp only [CodimensionOnePoint.coe_mapOfIsOpenImmersion, coe_boundaryPrime]
-  rw [← Scheme.Hom.comp_apply, ← boundaryIso_hom_comp, Scheme.Hom.comp_apply]
-  exact congrArg N.pair.hom.left ((boundaryIso e).apply_componentGenericPoint M.cycle N.cycle j)
-
 variable (P : NumberedSurfacePair k n)
 
 /-- The subscheme cut out by the ideal of a numbered boundary is prestable. -/
@@ -211,11 +112,7 @@ def imageCycle :
 @[simp]
 theorem boundaryCycleAction_boundaryImageIso :
     P.boundaryImageIso.boundaryCycleAction P.cycle (imageCycle P) = 1 := by
-  refine (P.boundaryImageIso.existsUnique_boundaryCycleAction P.cycle
-    (D := imageCycle P)).unique (Iso.branch_boundaryCycleAction _ _ _) ?_
-  intro j l
-  simpa only [map_one, Equiv.Perm.one_apply, imageCycle] using
-    (P.boundaryImageIso.branch_mapNodalCycleNumbering P.cycle j l)
+  exact P.boundaryImageIso.boundaryCycleAction_mapNodalCycleNumbering P.cycle
 
 /-- The transported component has the same generic point in the ambient surface. -/
 theorem imageCycle_genericPoint (j : ZMod n) :
@@ -225,30 +122,59 @@ theorem imageCycle_genericPoint (j : ZMod n) :
   rw [boundaryCycleAction_boundaryImageIso, map_one, Equiv.Perm.one_apply] at h
   rw [← h, ← Scheme.Hom.comp_apply, boundaryImageIso_hom_comp]
 
+/-- The numbering of a Cartier boundary as an embedding into its ambient primes. -/
+def numberedBoundaryPrimes (hM : M.boundaryIdeal.IsEffectiveCartier) :
+    ZMod n ↪ M.boundaryIdeal.boundaryPrimes :=
+  (M.imageCycle.boundaryPrimeEquiv hM).toEmbedding
+
+/-- The ambient codimension-one point of the numbered component of a Cartier boundary. -/
+def boundaryPrime (hM : M.boundaryIdeal.IsEffectiveCartier) (j : ZMod n) :
+    CodimensionOnePoint M.surface :=
+  M.boundaryIdeal.boundaryPrimeEmbedding (M.numberedBoundaryPrimes hM j)
+
+/-- On underlying points the boundary prime is the image of the component's generic point. -/
+@[simp]
+theorem coe_boundaryPrime (hM : M.boundaryIdeal.IsEffectiveCartier) (j : ZMod n) :
+    (M.boundaryPrime hM j : M.surface) = M.pair.hom.left (M.cycle.componentGenericPoint j) := by
+  rw [boundaryPrime, coe_boundaryPrimeEmbedding, numberedBoundaryPrimes, Equiv.toEmbedding_apply,
+    NodalCycleNumbering.boundaryPrimeEquiv_apply_val, M.imageCycle_genericPoint]
+
+/-- Each numbered boundary prime belongs to the set of primes of the boundary ideal. -/
+theorem boundaryPrime_mem_boundaryPrimes (hP : M.boundaryIdeal.IsEffectiveCartier) (j : ZMod n) :
+    (M.boundaryPrime hP j : M.surface) ∈ M.boundaryIdeal.boundaryPrimes := by
+  rw [boundaryPrime, coe_boundaryPrimeEmbedding]
+  exact (M.numberedBoundaryPrimes hP j).property
+
+/-- The prime at a numbered component is the ambient image of its generic point. -/
+@[simp]
+theorem numberedBoundaryPrimes_apply_val (hM : M.boundaryIdeal.IsEffectiveCartier) (j : ZMod n) :
+    (M.numberedBoundaryPrimes hM j).val = (M.boundaryPrime hM j : M.surface) := by
+  rw [boundaryPrime, coe_boundaryPrimeEmbedding]
+
+/-- Under a pair isomorphism, the ambient prime follows the forward dihedral action. -/
+theorem map_boundaryPrime (hM : M.boundaryIdeal.IsEffectiveCartier)
+    (hN : N.boundaryIdeal.IsEffectiveCartier) (e : M.pair ≅ N.pair) (j : ZMod n) :
+    CodimensionOnePoint.mapOfIsOpenImmersion (surfaceIso e).hom (M.boundaryPrime hM j) =
+      N.boundaryPrime hN
+        (cycleVertexPerm ((boundaryIso e).boundaryCycleAction M.cycle N.cycle) j) := by
+  apply Subtype.ext
+  simp only [CodimensionOnePoint.coe_mapOfIsOpenImmersion, coe_boundaryPrime]
+  rw [← Scheme.Hom.comp_apply, ← boundaryIso_hom_comp, Scheme.Hom.comp_apply]
+  exact congrArg N.pair.hom.left ((boundaryIso e).apply_componentGenericPoint M.cycle N.cycle j)
+
 /-- The two numberings of the ambient boundary primes agree after identifying the
 numbered boundary with its image subscheme. -/
 @[simp]
 theorem boundaryPrimeEmbedding_imageCycle (hD : P.boundaryIdeal.IsEffectiveCartier)
     (j : ZMod n) :
     P.boundaryIdeal.boundaryPrimeEmbedding (P.imageCycle.boundaryPrimeEquiv hD j)
-      = P.boundaryPrime hD j := by
-  apply Subtype.ext
-  rw [coe_boundaryPrimeEmbedding, NodalCycleNumbering.boundaryPrimeEquiv_apply_val,
-    P.imageCycle_genericPoint, P.coe_boundaryPrime]
+      = P.boundaryPrime hD j :=
+  (rfl)
 
 /-- Every ambient boundary prime is the generic point of a numbered component. -/
 theorem numberedBoundaryPrimes_surjective (hP : P.boundaryIdeal.IsEffectiveCartier) :
-    Function.Surjective (P.numberedBoundaryPrimes hP) := by
-  intro x
-  let p := P.boundaryIdeal.boundaryPrimeEmbedding x
-  have hp : (p : P.surface) ∈ P.boundaryIdeal.support := by
-    simpa only [p, coe_boundaryPrimeEmbedding] using (mem_boundaryPrimes.mp x.property).1
-  obtain ⟨v, hv⟩ := hP.exists_subschemeι_blowupComponentGeneric_eq (k := k) hp
-  obtain ⟨j, hj⟩ := P.imageCycle.component.surjective v
-  refine ⟨j, Subtype.ext ?_⟩
-  rw [← hj, ← NodalCycleNumbering.componentGenericPoint_def, P.imageCycle_genericPoint] at hv
-  simpa only [numberedBoundaryPrimes_apply_val, coe_boundaryPrime, p, coe_boundaryPrimeEmbedding]
-    using hv
+    Function.Surjective (P.numberedBoundaryPrimes hP) :=
+  (P.imageCycle.boundaryPrimeEquiv hP).surjective
 
 /-- The numbering enumerates exactly the prime divisors supported on the boundary. -/
 theorem mem_range_boundaryPrime_iff (P : NumberedSurfacePair k n)
@@ -341,53 +267,6 @@ theorem boundaryClass_injective_of_nef_square_zero (M : MarkedPair k n B₀)
   apply (M.numberedBoundaryPrimes hD).injective
   apply Subtype.ext
   rw [M.numberedBoundaryPrimes_apply_val, M.numberedBoundaryPrimes_apply_val, hp]
-
-/-- Equal numbered classes in a common Picard marking transport primitivity,
-nefness and square zero of the total reduced boundary class. -/
-theorem primitive_nef_square_zero_iff_of_boundaryClass_eq
-    (M : MarkedPair k n B₀) (N : MarkedPair k n B₀)
-    (hD : M.boundaryIdeal.IsEffectiveCartier) (hE : N.boundaryIdeal.IsEffectiveCartier)
-    (hclass : ∀ j, M.boundaryClass hD j = N.boundaryClass hE j) :
-    (TauCeti.IsPrimitive (Additive.ofMul classOf(hD)) ∧
-      LineBundleClass.IsNef k (M.surface ↘ S) classOf(hD) ∧
-      Chow.classIntersectionNumber k M.surface classOf(hD) classOf(hD) = 0) ↔
-    (TauCeti.IsPrimitive (Additive.ofMul classOf(hE)) ∧
-      LineBundleClass.IsNef k (N.surface ↘ S) classOf(hE) ∧
-      Chow.classIntersectionNumber k N.surface classOf(hE) classOf(hE) = 0) := by
-  let : IsReduced M.boundaryIdeal.subscheme :=
-    (PrestableFamily.atWorstNodalOfRelativeDimensionOne
-      (f := M.boundaryIdeal.subscheme ↘ S)).isReduced
-  let : IsReduced N.boundaryIdeal.subscheme :=
-    (PrestableFamily.atWorstNodalOfRelativeDimensionOne
-      (f := N.boundaryIdeal.subscheme ↘ S)).isReduced
-  let p := (M.numberedBoundaryPrimes hD).trans M.boundaryIdeal.boundaryPrimeEmbedding
-  let q := (N.numberedBoundaryPrimes hE).trans N.boundaryIdeal.boundaryPrimeEmbedding
-  have hp (j : ZMod n) : p j = M.boundaryPrime hD j := Subtype.ext (by simp [p])
-  have hq (j : ZMod n) : q j = N.boundaryPrime hE j := Subtype.ext (by simp [q])
-  let g : (Chow.intersectionBilinForm k M.surface).IsometryEquiv
-      (Chow.intersectionBilinForm k N.surface) := M.marking.symm.trans N.marking
-  have hdimM := topologicalKrullDim_eq_of_smoothOfRelativeDimension (M.surface ↘ S) (n := 2)
-  have hdimN := topologicalKrullDim_eq_of_smoothOfRelativeDimension (N.surface ↘ S) (n := 2)
-  let g' : (Chow.classIntersectionForm k hdimM.le).IsometryEquiv
-      (Chow.classIntersectionForm k hdimN.le) :=
-    { g.toLinearEquiv with
-      map_app' := fun x y ↦ by
-        simpa only [Chow.classIntersectionForm_apply, Chow.intersectionBilinForm_apply,
-          LinearMap.toFun_eq_coe, LinearEquiv.coe_toLinearMap,
-          LinearMap.BilinForm.IsometryEquiv.coe_toLinearEquiv] using g.map_app y x }
-  refine hD.primitive_nef_square_zero_iff_of_picardIsometry hE hdimM hdimN g' p q ?_ ?_ ?_
-  · intro x
-    rw [funext hp]
-    exact (M.mem_range_boundaryPrime_iff hD x).symm
-  · intro y
-    rw [funext hq]
-    exact (N.mem_range_boundaryPrime_iff hE y).symm
-  · intro j
-    rw [hp, hq, ← M.picardMarking_boundaryClass, ← N.picardMarking_boundaryClass, ← hclass]
-    have hg' (a : Additive (LineBundleClass M.surface)) : g' a = g a := rfl
-    simp only [hg', g, MarkedPair.picardMarking_apply,
-      LinearMap.BilinForm.IsometryEquiv.trans_apply,
-      LinearMap.BilinForm.IsometryEquiv.symm_apply_apply]
 
 /-- The Picard marking identifies the orthogonal to the numbered boundary classes with
 the geometric boundary orthogonal. -/

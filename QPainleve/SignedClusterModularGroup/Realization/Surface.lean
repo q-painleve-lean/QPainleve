@@ -14,6 +14,7 @@ public import Mathlib.LinearAlgebra.PerfectPairing.Basic
 
 import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Basic
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
+import TauCeti.LinearAlgebra.BilinearForm.Isometry.Basic
 
 /-!
 # Marked surfaces with numbered nodal boundary
@@ -132,6 +133,44 @@ theorem comap_boundaryIdeal_surfaceIso (e : M.pair ≅ N.pair) :
 instance (e : M.pair ≅ N.pair) : (boundaryIso e).hom.IsOver S :=
   ⟨Over.w e.hom.left⟩
 
+variable (P : SurfacePair k)
+
+/-- The specified closed boundary identifies with the subscheme cut out by its ideal. -/
+def boundaryImageIso : P.boundary ≅ P.boundaryIdeal.subscheme :=
+  asIso P.pair.hom.left.toImage
+
+@[reassoc]
+theorem boundaryImageIso_hom_comp :
+    P.boundaryImageIso.hom ≫ P.boundaryIdeal.subschemeι = P.pair.hom.left :=
+  P.pair.hom.left.toImage_imageι
+
+instance :
+    P.boundaryImageIso.hom.IsOver (Spec (.of k)) := by
+  constructor
+  rw [Scheme.IdealSheafData.over_eq_subschemeι_comp, boundaryImageIso_hom_comp_assoc]
+  exact Over.w P.pair.hom
+
+variable {P} {Q : SurfacePair k}
+
+/-- A surface pair isomorphism induces an isomorphism of the subschemes cut out by the
+boundary ideals. -/
+@[expose]
+def imagePairIso (e : P.pair ≅ Q.pair) : P.boundaryIdeal.subscheme ≅ Q.boundaryIdeal.subscheme :=
+  P.boundaryImageIso.symm ≪≫ (boundaryIso e ≪≫ Q.boundaryImageIso)
+
+instance (e : P.pair ≅ Q.pair) : (imagePairIso e).hom.IsOver S :=
+  inferInstanceAs ((P.boundaryImageIso.inv ≫ (boundaryIso e).hom ≫
+    Q.boundaryImageIso.hom).IsOver S)
+
+/-- The induced isomorphism commutes with the inclusions into the ambient surfaces. -/
+theorem imagePairIso_hom_comp (e : P.pair ≅ Q.pair) :
+    (imagePairIso e).hom ≫ Q.boundaryIdeal.subschemeι
+      = P.boundaryIdeal.subschemeι ≫ (surfaceIso e).hom := by
+  apply (cancel_epi P.boundaryImageIso.hom).mp
+  simpa only [imagePairIso, Iso.trans_hom, Iso.symm_hom, Category.assoc, Iso.hom_inv_id_assoc,
+    boundaryImageIso_hom_comp_assoc, boundaryImageIso_hom_comp] using
+      boundaryIso_hom_comp e
+
 @[simp]
 theorem surfaceIso_refl : surfaceIso (M := M) (N := M) (Iso.refl M.pair) =
     Iso.refl M.surface :=
@@ -233,8 +272,7 @@ theorem classIntersectionNumber_picardMarking (x y : L) :
 include M in
 /-- The form of a marked pair is symmetric. -/
 theorem isSymm : B.IsSymm :=
-  ⟨fun x y ↦ (M.classIntersectionNumber_picardMarking x y).symm.trans
-    ((Chow.classIntersectionNumber_comm _ _).trans (M.classIntersectionNumber_picardMarking y x))⟩
+  M.marking.isSymm_iff.mp (Chow.isSymm_intersectionBilinForm k M.surface)
 
 /-- A perfect pairing on the marked lattice gives a perfect Picard intersection pairing. -/
 theorem isPerfPair_intersectionForm [B.IsPerfPair] :
@@ -275,6 +313,19 @@ def withEvaluation {Y : Scheme.{u}} (f : M.surface ⤏ Y) : MarkedSurface k n B 
 @[expose, simps! toMarkedPair evaluation]
 def compEvaluation {Y : Scheme.{u}} (g : X ⟶ Y) : MarkedSurface k n B Y :=
   M.withEvaluation (M.evaluation.compHom g)
+
+/-- Postcomposition by the identity preserves the marked surface. -/
+@[simp] theorem compEvaluation_id : M.compEvaluation (𝟙 X) = M := by
+  rw [compEvaluation, Scheme.RationalMap.compHom_id]
+  rfl
+
+/-- Successive changes of evaluation compose in the target category. -/
+@[simp] theorem compEvaluation_compEvaluation {Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z) :
+    (M.compEvaluation f).compEvaluation g = M.compEvaluation (f ≫ g) := by
+  have h : (M.evaluation.compHom f).compHom g = M.evaluation.compHom (f ≫ g) :=
+    Scheme.RationalMap.eq_of_fromFunctionField_eq _ _ (by
+      simp only [Scheme.RationalMap.fromFunctionField_compHom, Category.assoc])
+  exact congrArg M.withEvaluation h
 
 end MarkedSurface
 

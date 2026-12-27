@@ -14,6 +14,7 @@ import QPainleve.SignedClusterModularGroup.Realization.Anticanonical
 import QPainleve.SignedClusterModularGroup.Realization.NodalFiber
 import QPainleve.SignedClusterModularGroup.Realization.Presentation.Group
 import QPainleve.SignedClusterModularGroup.Realization.Surjectivity.Periods
+import QPainleve.SignedClusterModularGroup.Realization.Surface.Numerics
 
 /-!
 # Cremona comparison on a root-free fiber

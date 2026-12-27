@@ -9,7 +9,6 @@ public import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Basic
 public import QPainleve.SignedClusterModularGroup.Boundary.Isometry
 public import QPainleve.SignedClusterModularGroup.Realization.Surface.Classes
 
-import QPainleve.AlgebraicGeometry.Curves.Node.NumberedPrime
 import QPainleve.SignedClusterModularGroup.Boundary.Intersection
 
 /-!

@@ -10,9 +10,8 @@ public import QPainleve.Geometry.Toric.Fan.Picard.Contraction.Numbered
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation.Reference
 
 import QPainleve.Algebra.Cluster.Word.Reindex
-import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Basic
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
-import QPainleve.Geometry.Toric.Fan.Boundary.Numbering
+import QPainleve.SignedClusterModularGroup.Realization.NodalFiber
 import QPainleve.SignedClusterModularGroup.Realization.Presentation.Group
 import QPainleve.SignedClusterModularGroup.Realization.Surface.Numerics
 import QPainleve.SignedClusterModularGroup.Realization.Surface.PrimeClass
@@ -70,7 +69,7 @@ isometry group of the numbered boundary classes. The seed labels can be any type
 identified with the ordered centers. The numerical tests take place on representatives
 of the boundary classes in an ambient bilinear presentation. -/
 theorem nonempty_signedLoopSubstitutions_mulEquiv_of_isometry
-    [B.IsPerfPair] [Uncountable k₀] [CharZero k₀]
+    [Uncountable k₀] [CharZero k₀]
     {ι : Type*} [DecidableEq ι] (o : Fin r ≃ ι) (E : SkewExchangeMatrix ι)
     (hE : E.reindex o.symm = R.exchangeMatrix)
     {U W : Type*} [AddCommGroup U] [AddCommGroup W] {F : LinearMap.BilinForm ℤ U}
@@ -80,6 +79,8 @@ theorem nonempty_signedLoopSubstitutions_mulEquiv_of_isometry
     (hsq : F (∑ j, a j) (∑ j, a j) = 0) :
     Nonempty (signedLoopSubstitutions E ≃* signedBoundaryIsometryGroup B d) := by
   let M := R.markedSurface
+  let : Scheme.IsRationalOver (M.surface ↘ S) := R.hasNodalModel.isRationalOver
+  let : B.IsPerfPair := M.isPerfPair_of_isRationalOver
   let hM := M.isEffectiveCartier_boundaryIdeal
   have hclass : M.boundaryClass hM = d :=
     funext (MarkedPair.boundaryClass_ofBoundary D A μ hD)
@@ -105,7 +106,7 @@ section OrderedTowers
 variable {N V ι : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   [Fintype ι] [DecidableEq ι] {i : N →+ V} {b : Module.Basis (Fin 2) ℤ N}
   {X W : Scheme} [X.Over (Spec (.of k₀))] [IsIntegral X] [X.IsProjectiveOver k₀]
-  [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k₀))] [Scheme.IsRationalOver (X ↘ Spec (.of k₀))]
+  [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k₀))]
   {D : X.IdealSheafData} [PrestableFamily (D.subscheme ↘ Spec (.of k₀))]
   {n d r : ℕ} [NeZero n] [NeZero (n + d)] {T : BlowupTower X d W}
   {Φ : Fan i} [h₀ : Nonempty Φ.cones]
@@ -124,7 +125,6 @@ local notation "U" => Fan.internalBlowupTower k₀ b s u
 local notation "V₀" => (ZMod (n + d) ⊕ ι → ℤ)
 local notation "strict" j:arg => Fan.numberedStrictBoundaryCoefficients ρ j
 
-omit [Scheme.IsRationalOver (X ↘ S)] in
 private theorem eq_rayExchangeMatrix_of_reference_rays
     {L : Type} [AddCommGroup L] {H : LinearMap.BilinForm ℤ L}
     {μ : H.IsometryEquiv (Chow.intersectionBilinForm k₀ X)}
@@ -230,12 +230,6 @@ theorem exists_signedLoopSubstitutions_mulEquiv_of_numbered_contraction
   obtain ⟨P₀, _, hfan, hrays⟩ :=
     exists_marked_reference_fiber_of_numbered_model A μ hΦ s z hc hT e he hker C g hg hsub hv
   have hmat := hE.trans (eq_rayExchangeMatrix_of_reference_rays A P₀ s hfan hrays).symm
-  let : (Chow.intersectionBilinForm k₀ X).IsPerfPair :=
-    Chow.isPerfPair_intersectionBilinForm_of_isRationalOver k₀ X
-  let : (B.restrict P).IsPerfPair :=
-    LinearMap.IsPerfPair.congr (Chow.intersectionBilinForm k₀ X)
-      μ.toLinearEquiv μ.toLinearEquiv (B.restrict P)
-      (LinearMap.ext₂ fun x y ↦ (LinearMap.compl₁₂_apply ..).trans (μ.symm.map_app y x))
   let inc : B.restrict P →bᵢ B := ⟨P.subtype, fun _ _ ↦ rfl⟩
   let q : F →bᵢ B := ⟨R.mkQ, fun _ _ ↦ LinearMap.compl₁₂_apply ..⟩
   exact P₀.nonempty_signedLoopSubstitutions_mulEquiv_of_isometry hD o E hmat

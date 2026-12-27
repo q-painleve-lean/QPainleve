@@ -63,6 +63,23 @@ theorem primitive_nef_square_zero_iff :
   rw [M.isNef_iff_nonneg_boundaryClass hD, hsq, ← M.picardMarking_sum_boundaryClass hD,
     M.picardMarking.isPrimitive_iff]
 
+local notation "classOf(" h ")" =>
+  (LineBundleClass.mk (Scheme.IdealSheafData.IsEffectiveCartier.toInvertibleSheaf h))⁻¹
+
+/-- Equal numbered classes in a common Picard marking transport primitivity,
+nefness and square zero of the total reduced boundary class. -/
+theorem primitive_nef_square_zero_iff_of_boundaryClass_eq
+    (M : MarkedPair k n B) (N : MarkedPair k n B)
+    (hD : M.boundaryIdeal.IsEffectiveCartier) (hE : N.boundaryIdeal.IsEffectiveCartier)
+    (hclass : ∀ j, M.boundaryClass hD j = N.boundaryClass hE j) :
+    (TauCeti.IsPrimitive (Additive.ofMul classOf(hD)) ∧
+      LineBundleClass.IsNef k (M.surface ↘ S) classOf(hD) ∧
+      Chow.classIntersectionNumber k M.surface classOf(hD) classOf(hD) = 0) ↔
+    (TauCeti.IsPrimitive (Additive.ofMul classOf(hE)) ∧
+      LineBundleClass.IsNef k (N.surface ↘ S) classOf(hE) ∧
+      Chow.classIntersectionNumber k N.surface classOf(hE) classOf(hE) = 0) := by
+  rw [M.primitive_nef_square_zero_iff hD, N.primitive_nef_square_zero_iff hE, funext hclass]
+
 /-- Given an isometry into an ambient bilinear space and a surjective
 bilinear presentation of that space, the target conditions for the reduced
 boundary can be checked on any lifts of its numbered components. The pairing

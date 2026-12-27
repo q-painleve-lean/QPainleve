@@ -8,15 +8,11 @@ module
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Numbering
-import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Canonical
-import QPainleve.AlgebraicGeometry.Curves.Node.Reindex
-import TauCeti.AlgebraicGeometry.IdealSheaf.Over
 import QPainleve.AlgebraicGeometry.IdealSheaf.VanishingIdeal
 import QPainleve.Geometry.Toric.Fan.Boundary.Canonical
 import QPainleve.Geometry.Toric.Fan.Logarithmic.InternalBlowup
 import QPainleve.Geometry.Toric.Fan.Picard.Contraction.Marking
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
-import QPainleve.SignedClusterModularGroup.Realization.Boundary
 import QPainleve.SignedClusterModularGroup.Realization.Surface.Boundary
 
 /-!
@@ -284,8 +280,7 @@ private theorem exists_anchored_numbering [PrestableFamily (E.subscheme ↘ Spec
   let er := (Equiv.ofInjective re re.injective).trans
     ((Set.equivOfEq hrange).trans (Equiv.ofInjective rd rd.injective).symm)
   let er' := (C.boundaryPrimeEquiv hCart).trans
-    (er.trans (Equiv.ofBijective _ ⟨(M.numberedBoundaryPrimes hD).injective,
-      M.numberedBoundaryPrimes_surjective hD⟩).symm)
+    (er.trans (M.imageCycle.boundaryPrimeEquiv hD).symm)
   have hkn : k = n := by simpa only [Nat.card_zmod] using Nat.card_congr er'
   subst k
   let ρ := Q.rayOrder Q.origin

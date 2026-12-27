@@ -20,7 +20,7 @@ public section
 open AlgebraicGeometry TauCeti.AlgebraicGeometry
 open Scheme Scheme.IdealSheafData
 
-namespace QPainleve.SignedClusterModularGroup.MarkedPair
+namespace QPainleve.SignedClusterModularGroup
 
 universe u
 
@@ -33,9 +33,29 @@ variable {X : Scheme.{u}} [X.Over (Spec (CommRingCat.of K))] [IsIntegral X]
   {n : ℕ} [NeZero n]
   {L : Type u} [AddCommGroup L] {B : LinearMap.BilinForm ℤ L}
 
+/-- Packaging a numbered Cartier boundary preserves each ambient prime. -/
+@[simp] theorem NumberedSurfacePair.boundaryPrime_ofBoundary (D : X.IdealSheafData)
+    [PrestableFamily (D.subscheme ↘ S)]
+    (A : Scheme.NodalCycleNumbering (X := D.subscheme)
+      (Empty.elim : Empty → (D.subscheme ↘ S).smoothLocus) n)
+    (hD : D.IsEffectiveCartier) (j : ZMod n) :
+    letI : IsNoetherian X := isNoetherian_of_finiteType (X ↘ S)
+    let M := NumberedSurfacePair.ofBoundary D A
+    M.boundaryPrime M.isEffectiveCartier_boundaryIdeal j =
+      D.boundaryPrimeEmbedding (A.boundaryPrimeEquiv hD j) := by
+  let : IsNoetherian X := isNoetherian_of_finiteType (X ↘ S)
+  intro M
+  apply Subtype.ext
+  rw [M.coe_boundaryPrime, coe_boundaryPrimeEmbedding,
+    NodalCycleNumbering.boundaryPrimeEquiv_apply_val]
+  rfl
+
+open MarkedPair
+
 /-- The boundary class obtained by packaging a numbered Cartier divisor is the inverse
 marking of the class of the original numbered prime divisor. -/
-theorem boundaryClass_ofBoundary (D : X.IdealSheafData) [PrestableFamily (D.subscheme ↘ S)]
+theorem MarkedPair.boundaryClass_ofBoundary (D : X.IdealSheafData)
+    [PrestableFamily (D.subscheme ↘ S)]
     (A : Scheme.NodalCycleNumbering (X := D.subscheme)
       (Empty.elim : Empty → (D.subscheme ↘ S).smoothLocus) n)
     (μ : B.IsometryEquiv (Chow.intersectionBilinForm K X))
@@ -48,16 +68,10 @@ theorem boundaryClass_ofBoundary (D : X.IdealSheafData) [PrestableFamily (D.subs
         (D.boundaryPrimeEmbedding (A.boundaryPrimeEquiv hD j)))) := by
   let : IsNoetherian X := isNoetherian_of_finiteType (X ↘ S)
   let M := ofBoundary D A μ
-  -- Both primes are the image of the same numbered component's generic point.
-  have hp : M.boundaryPrime M.isEffectiveCartier_boundaryIdeal j =
-      D.boundaryPrimeEmbedding (A.boundaryPrimeEquiv hD j) := by
-    apply Subtype.ext
-    rw [M.coe_boundaryPrime, coe_boundaryPrimeEmbedding,
-      NodalCycleNumbering.boundaryPrimeEquiv_apply_val]
-    rfl
   apply μ.injective
   simp only [LinearMap.BilinForm.IsometryEquiv.coe_toLinearEquiv]
-  rw [← ofBoundary_picardMarking D A μ, M.picardMarking_boundaryClass, hp]
+  rw [← ofBoundary_picardMarking D A μ, M.picardMarking_boundaryClass,
+    NumberedSurfacePair.boundaryPrime_ofBoundary D A hD j]
   exact (μ.apply_symm_apply _).symm
 
-end QPainleve.SignedClusterModularGroup.MarkedPair
+end QPainleve.SignedClusterModularGroup
