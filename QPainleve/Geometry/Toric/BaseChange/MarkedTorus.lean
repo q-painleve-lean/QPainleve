@@ -42,7 +42,9 @@ variable (P : BlowupTower (Φ.finiteFanScheme R) n Y)
 /-- The marked torus inclusion on the top of a toric blowup tower whose centers
 lie off the torus. Its domain uses the same character lattice as the initial fan. -/
 def liftedTorusι : T ⟶ Y :=
-  P.toBase.liftOfRangeSubsetIsoLocus (Φ.zeroConeChartι R) (P.subset_isoLocus_toBase hp)
+  P.toBase.liftOfRangeSubsetIsoLocus (Φ.zeroConeChartι R)
+    (fun _ hx ↦ P.toBase.mem_isoLocus_iff_notMem_centre.mpr fun hc ↦
+      Set.disjoint_left.mp hp hx (P.centre_toBase_subset_projectedCenterSupports hc))
 
 /-- The original torus chart is recovered under projection. -/
 @[reassoc (attr := simp)]
@@ -75,7 +77,7 @@ theorem liftedTorusι_snoc_blowupToBase (I : Y.IdealSheafData)
 
 instance isOpenImmersion_liftedTorusι : IsOpenImmersion (liftedTorusι R P hp) := by
   unfold liftedTorusι
-  infer_instance
+  apply Scheme.Hom.isOpenImmersion_liftOfRangeSubsetIsoLocus
 
 instance quasiCompact_liftedTorusι : QuasiCompact (liftedTorusι R P hp) := by
   have : QuasiCompact (liftedTorusι R P hp ≫ P.toBase) := by

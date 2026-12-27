@@ -39,14 +39,6 @@ theorem centre_toBase_subset_projectedCenterSupports {X Y : Scheme.{u}} {n : ℕ
     exact (Scheme.Hom.centre_comp_subset I.blowupToBase U.toBase).trans
       (Set.union_subset_union ih (Set.image_mono I.centre_blowupToBase_subset))
 
-/-- Every set missing the projected centers lies in the isomorphism locus. -/
-theorem subset_isoLocus_toBase {X Y : Scheme.{u}} {n : ℕ}
-    (T : BlowupTower X n Y) {s : Set X} (hj : Disjoint s T.projectedCenterSupports) :
-    s ⊆ T.toBase.isoLocus := by
-  intro x hx
-  exact T.toBase.mem_isoLocus_iff_notMem_centre.mpr fun hc ↦
-    Set.disjoint_left.mp hj hx (T.centre_toBase_subset_projectedCenterSupports hc)
-
 /-- The restriction of a tower projection to an open disjoint from all projected center
 supports is an isomorphism. -/
 theorem isIso_morphismRestrict_of_disjoint_projectedCenterSupports {X Y : Scheme.{u}} {n : ℕ}
