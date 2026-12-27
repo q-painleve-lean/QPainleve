@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Group.MonomialFiber
+public import QPainleve.Algebra.Group.Units.PowEq
 public import QPainleve.RingTheory.PowerSeries.Ramified
 
 /-!
@@ -25,17 +26,6 @@ open PowerSeries MonomialFiber
 variable {a ℓ n : ℤ}
 variable {R S : Type*} [CommRing R] [CommRing S]
 
-private def unitRootEquiv {T : Type*} [Monoid T] (d : ℕ) [NeZero d] (v : Tˣ) :
-    {u : T // u ^ d = ↑v} ≃ {u : Tˣ // u ^ (d : ℤ) = v} where
-  toFun u :=
-    let hu := (isUnit_pow_iff (a := u.val) (NeZero.ne d)).mp (u.property.symm ▸ v.isUnit)
-    ⟨hu.unit, by
-      apply Units.ext
-      rw [zpow_natCast, Units.val_pow_eq_pow_val, hu.unit_spec, u.property]⟩
-  invFun u := ⟨u.val, by rw [← Units.val_pow_eq_pow_val, ← zpow_natCast, u.property]⟩
-  left_inv u := by apply Subtype.ext; rfl
-  right_inv y := by apply Subtype.ext; apply Units.ext; rfl
-
 /-- On the punctured disc the root parameter and the character describe the same
 fibre. No invertibility of the integer degree in the coefficient ring is required. -/
 def puncturedFiberEquiv {d : ℕ} [NeZero d] (h : (d : ℤ) * ℓ + a * n = 1)
@@ -46,8 +36,11 @@ def puncturedFiberEquiv {d : ℕ} [NeZero d] (h : (d : ℤ) * ℓ + a * n = 1)
   have he : g (C (↑(t ^ n) : R) * X) = ↑(τ ^ n * hz.unit) := by
     simp [τ, ← map_zpow]
   refine (ramifiedFiberEquiv d (t ^ n) g).trans ?_
+  let ez : {u : Sˣ // u ^ d = τ ^ n * hz.unit} ≃
+      {u : Sˣ // u ^ (d : ℤ) = τ ^ n * hz.unit} :=
+    Equiv.subtypeEquivRight (fun _ ↦ by rw [zpow_natCast])
   exact (Equiv.subtypeEquivRight (fun u ↦ by rw [he])).trans
-    ((unitRootEquiv d (τ ^ n * hz.unit)).trans (rayFiberEquiv h τ hz.unit))
+    ((Units.powEqEquiv d (τ ^ n * hz.unit)).trans (ez.trans (rayFiberEquiv h τ hz.unit)))
 
 /-- The toric character at a lifted point is `τ^ℓ u^a` with `u` the image of the
 ramified parameter. This covers negative as well as positive values of `a`. -/
@@ -59,15 +52,16 @@ theorem puncturedFiberEquiv_apply {d : ℕ} [NeZero d] (h : (d : ℤ) * ℓ + a 
   simp only [puncturedFiberEquiv, Equiv.trans_apply, rayFiberEquiv_apply]
   congr 2
   apply Units.ext
-  exact (ramifiedFiberEquiv_apply d (t ^ n) g F).trans hu.symm
+  simp only [Equiv.subtypeEquivRight_apply, Units.powEqEquiv_apply, ramifiedFiberEquiv_apply, hu]
 
 /-- The inverse chart sends the signed ray character to the parameter `z^ℓ y^n`. -/
+@[simp]
 theorem puncturedFiberEquiv_symm_X {d : ℕ} [NeZero d] (h : (d : ℤ) * ℓ + a * n = 1)
     (t : Rˣ) (g : R⟦X⟧ →+* S) (hz : IsUnit (g X))
     (y : {y : Sˣ // hz.unit ^ (-a) * y ^ (d : ℤ) = Units.map (g.comp C : R →* S) t}) :
     ((puncturedFiberEquiv h t g hz).symm y).val X = ↑(hz.unit ^ ℓ * y.val ^ n) := by
-  rw [← ramifiedFiberEquiv_apply d (t ^ n) g]
-  simp only [puncturedFiberEquiv, Equiv.symm_trans_apply, Equiv.apply_symm_apply]
-  exact congrArg Units.val (rayFiberEquiv_symm_apply h _ hz.unit y)
+  simp only [puncturedFiberEquiv, Equiv.symm_trans_apply, ramifiedFiberEquiv_symm_apply_X]
+  simp only [Equiv.subtypeEquivRight_symm_apply, Units.powEqEquiv_symm_apply,
+    rayFiberEquiv_symm_apply]
 
 end QPainleve.ToricEndpoint
