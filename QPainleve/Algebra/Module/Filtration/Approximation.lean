@@ -7,6 +7,7 @@ module
 
 public import TauCeti.LinearAlgebra.End.Preserving
 public import Mathlib.Data.Int.Interval
+import TauCeti.LinearAlgebra.Submodule.Filtration
 import QPainleve.Algebra.Module.Filtration.Intersection
 import Mathlib.Order.SuccPred.Int
 import Mathlib.Algebra.Polynomial.RingDivision
@@ -85,10 +86,8 @@ theorem exists_aeval_separating_bounds [Finite ι] (l r : ι → ℤ)
       (hx : x ∈ ⨅ i, P i ((l ⊓ r) i)) : aeval D (b * Q a) x ∈ ⨅ i, P i (a i) := by
     refine aeval_mem_iInf_of_prod_dvd hle ?_ (fun i n _ ↦ hc i n) ?_ hx
     · intro i
-      rw [Submodule.mem_endPreserving]
-      intro y hy
-      simpa using (P i (a i)).add_mem
-        (ha i (by omega : a i ≤ a i + 1) (hc i _ y hy)) ((P i (a i)).smul_mem (e i (a i)) hy)
+      exact (Submodule.mem_endPreserving R).mpr fun _ hy ↦
+        D.le_comap_of_scalar (ha i (by omega : a i ≤ a i + 1)) _ (hc i (a i)) hy
     · exact fun i ↦ dvd_mul_of_dvd_right (Finset.dvd_prod_of_mem _ (Finset.mem_univ i)) _
   refine ⟨u * Q l, fun x hx ↦ ⟨hmem l inf_le_left u hx, ?_⟩⟩
   have he := DFunLike.congr_fun (congrArg (aeval D) huv) x
@@ -116,10 +115,8 @@ theorem exists_single_approximation [Finite ι]
     (r : ι → ℤ) (x : M) :
     ∃ y, x - y ∈ P i (r i) ∧ ∀ j, j ≠ i → y ∈ P j (r j) := by
   classical
-  have hm (j : ι) : ∃ n, x ∈ P j n := by
-    rw [← Submodule.mem_iSup_of_directed _ (ha j).directed_le, hex]
-    exact Submodule.mem_top
-  choose b hb using hm
+  obtain ⟨b, hb⟩ := Submodule.exists_mem_intersectionStep_of_iSup_eq_top ha hex x
+  rw [Submodule.mem_intersectionStep] at hb
   let low (j : ι) := min (b j) (r j)
   let l (j : ι) := if j = i then low j else r j
   let u (j : ι) := if j = i then r j else low j
