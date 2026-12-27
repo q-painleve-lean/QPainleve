@@ -12,7 +12,7 @@ public import QPainleve.Geometry.Toric.Fan.Picard.Norm.Relation
 public import QPainleve.Geometry.Toric.Fan.Rationality
 public import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 
-import QPainleve.LinearAlgebra.BilinearForm.Radical
+import QPainleve.LinearAlgebra.BilinearForm.Radical.Basic
 import QPainleve.SignedClusterModularGroup.BoundaryCycle
 import TauCeti.LinearAlgebra.QuadraticForm.Radical
 

@@ -9,7 +9,7 @@ public import QPainleve.SignedClusterModularGroup.Examples.FourVertex.Basic
 
 import Mathlib.LinearAlgebra.RootSystem.OfBilinear
 import Mathlib.LinearAlgebra.Transvection.Basic
-import QPainleve.LinearAlgebra.BilinearForm.RadicalGenerator
+import QPainleve.LinearAlgebra.BilinearForm.Radical.Generator
 
 /-!
 # Generators of the four-vertex boundary isometry groups
