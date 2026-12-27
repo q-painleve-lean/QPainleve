@@ -8,7 +8,9 @@ module
 public import Mathlib.Data.ZMod.Basic
 
 import Mathlib.Algebra.BigOperators.Ring.Finset
-import TauCeti.Data.ZMod.FinEquiv
+public import TauCeti.Data.ZMod.FinEquiv
+public import TauCeti.Logic.Equiv.Fin.Basic
+import TauCeti.Data.ZMod.Basic
 
 /-!
 # Order of representatives of a cyclic map
@@ -82,5 +84,119 @@ theorem strictMono_val_sub_of_succ_eq_add_ite
     rw [ZMod.finEquiv_apply, ZMod.val_natCast_of_lt j.isLt]
   simp only [hvalFin] at hle
   exact (not_le_of_gt hjl) hle
+
+open TauCeti
+
+/-- Enumerate the surviving indices in cyclic order, starting just after `t`.
+This uses `Fin.succAbove` through Tau Ceti's `finSuccAboveEquiv`. -/
+def survivingIndices {n : ℕ} [NeZero n] (t : ZMod (n + 1)) :
+    ZMod n ≃ {j : ZMod (n + 1) // j ≠ t} :=
+  (ZMod.finEquiv n).symm.toEquiv.trans <|
+    (finSuccAboveEquiv (Fin.last n)).trans <|
+      ((ZMod.finEquiv (n + 1)).toEquiv.trans (Equiv.addRight (t + 1))).subtypeEquiv (by
+        intro j
+        have hsum : (n : ZMod (n + 1)) + 1 = 0 := by
+          exact_mod_cast ZMod.natCast_self (n + 1)
+        have hlast : (ZMod.finEquiv (n + 1)) (Fin.last n) + (t + 1) = t := by
+          rw [ZMod.finEquiv_apply, Fin.val_last, add_left_comm, hsum, add_zero]
+        let e := (ZMod.finEquiv (n + 1)).toEquiv.trans (Equiv.addRight (t + 1))
+        have he : e (Fin.last n) = t := hlast
+        exact not_congr (e.injective.eq_iff.symm.trans (by rw [he])))
+
+/-- Integer representatives in the deletion numbering. -/
+theorem survivingIndices_val {n : ℕ} [NeZero n] (t : ZMod (n + 1)) (j : ZMod n) :
+    (survivingIndices t j).val = (j.val : ZMod (n + 1)) + (t + 1) := by
+  simp [survivingIndices, add_assoc]
+
+/-- Read the predecessor at the seam in the old numbering. -/
+theorem survivingIndices_succ_sub_one {n : ℕ} [NeZero n]
+    (t : ZMod (n + 1)) (j : ZMod n) :
+    (survivingIndices t (j + 1)).val - 1 =
+      if j.val + 1 = n then t else (survivingIndices t j).val := by
+  have hj := ZMod.val_lt j
+  have hcast : j + 1 = ((j.val + 1 : ℕ) : ZMod n) := by
+    rw [Nat.cast_add, ZMod.natCast_zmod_val, Nat.cast_one]
+  rw [hcast]
+  by_cases h : j.val + 1 = n
+  · rw [ite_eq_left h, survivingIndices_val, h, ZMod.natCast_self, ZMod.val_zero, Nat.cast_zero,
+      zero_add, add_sub_cancel_right]
+  · rw [ite_eq_right h, survivingIndices_val, ZMod.val_natCast_of_lt (by omega),
+      survivingIndices_val, Nat.cast_succ]
+    ring
+
+/-- The final survivor is immediately before the removed position. -/
+theorem survivingIndices_eq_pred_of_last {n : ℕ} [NeZero n] (t : ZMod (n + 1))
+    (j : ZMod n) (hj : j.val + 1 = n) :
+    (survivingIndices t j).val = t - 1 := by
+  have h : (j.val : ZMod (n + 1)) + 1 + 1 = 0 := by
+    have hh : j.val + 1 + 1 = n + 1 := by omega
+    have hh' : ((j.val + 1 + 1 : ℕ) : ZMod (n + 1)) = 0 := by rw [hh, ZMod.natCast_self]
+    simpa only [Nat.cast_add, Nat.cast_one] using hh'
+  rw [survivingIndices_val]
+  rw [eq_sub_iff_add_eq]
+  calc
+    _ = (j.val : ZMod (n + 1)) + 1 + 1 + t := by ac_rfl
+    _ = t := by rw [h, zero_add]
+/-- The embedding of the remaining cycle after deleting `t`. -/
+def skip (t : ZMod (n + 1)) : ZMod n ↪ ZMod (n + 1) :=
+  (survivingIndices t).toEmbedding.trans (Function.Embedding.subtype _)
+
+/-- The embedding just forgets that the survivor avoids `t`. -/
+@[simp] theorem skip_apply (t : ZMod (n + 1)) (j : ZMod n) :
+    skip t j = (survivingIndices t j).val := (rfl)
+
+/-- No surviving index maps to the deleted position. -/
+theorem skip_ne (t : ZMod (n + 1)) (j : ZMod n) : skip t j ≠ t :=
+  (survivingIndices t j).property
+
+/-- All indices other than the deleted position survive. -/
+theorem range_skip (t : ZMod (n + 1)) : Set.range (skip t) = {j | j ≠ t} := by
+  ext j
+  refine ⟨by rintro ⟨i, rfl⟩; exact skip_ne t i, fun hj ↦ ?_⟩
+  exact ⟨_, congrArg Subtype.val ((survivingIndices t).apply_symm_apply ⟨j, hj⟩)⟩
+
+/-- The surviving successor skips over the deleted position exactly once. -/
+theorem skip_next (t : ZMod (n + 1)) (j : ZMod n) :
+    skip t (j + 1) = if skip t j + 1 = t then t + 1 else skip t j + 1 := by
+  have he := survivingIndices_succ_sub_one t j
+  rw [skip_apply, skip_apply]
+  by_cases hj : j.val + 1 = n
+  · rw [ite_eq_left hj] at he
+    rw [survivingIndices_eq_pred_of_last t j hj, sub_add_cancel, ite_eq_left rfl,
+      sub_eq_iff_eq_add.mp he]
+  · have hh : (survivingIndices t j).val + 1 ≠ t := by
+      intro hh
+      rw [ite_eq_right hj, sub_eq_iff_eq_add, hh] at he
+      exact (survivingIndices t _).property he
+    rw [ite_eq_right hh]
+    rw [ite_eq_right hj] at he
+    exact sub_eq_iff_eq_add.mp he
+
+/-- Count a successor incidence either directly or along the path through the deleted index. -/
+theorem skip_incidence {R : Type*} [NonAssocSemiring R] (k : ZMod (n + 1)) (i j : ZMod n) :
+    (if skip k j = skip k i + 1 then (1 : R) else 0) +
+      (if k = skip k i + 1 then (1 : R) else 0) * (if skip k j = k + 1 then (1 : R) else 0) =
+        if j = i + 1 then 1 else 0 := by
+  simp only [← (skip k).injective.eq_iff (a := j) (b := i + 1), skip_next]
+  by_cases h : skip k i + 1 = k
+  · simp only [h, skip_ne, ite_true, ite_false, one_mul, zero_add]
+  · simp only [h, Ne.symm h, ite_false, zero_mul, add_zero]
+
+/-- Cyclically ordered labels remain cyclically ordered after a deletion embedding. -/
+theorem strictMono_val_sub_skip {l : ℕ} [NeZero l] (t : ZMod (n + 1))
+    (e : ZMod l → ZMod n)
+    (he : StrictMono fun j : Fin l ↦ (e (finEquiv l j) - e 0).val) :
+    StrictMono fun j : Fin l ↦ (skip t (e (finEquiv l j)) - skip t (e 0)).val := by
+  intro i j hij
+  have hh := he hij
+  have hi := (e (finEquiv l i)).val_lt
+  have hj := (e (finEquiv l j)).val_lt
+  have h₀ := (e 0).val_lt
+  simp only [skip_apply, survivingIndices_val, add_sub_add_right_eq_sub,
+    ZMod.val_sub_eq_ite, ZMod.val_natCast_of_lt (by omega :
+      (e (finEquiv l i)).val < n + 1), ZMod.val_natCast_of_lt (by omega :
+      (e (finEquiv l j)).val < n + 1), ZMod.val_natCast_of_lt (by omega :
+      (e 0).val < n + 1)] at *
+  split_ifs at hh ⊢ <;> omega
 
 end ZMod

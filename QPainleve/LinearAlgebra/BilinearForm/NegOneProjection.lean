@@ -143,6 +143,7 @@ theorem apply_projectOffNegOne_eq_zero {c : M} (hc : B c c = -1) (x : M) :
   simp [hc]
 
 /-- Projecting off a class of square `-1` adds the product of the two incidence numbers. -/
+@[simp↓]
 theorem projectOffNegOne_pairing {c : M} (x y : M) (hc : B c c = -1) :
     B (B.projectOffNegOne c x) (B.projectOffNegOne c y) =
       B x y + B x c * B c y := by
