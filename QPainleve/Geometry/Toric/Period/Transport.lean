@@ -99,20 +99,9 @@ theorem transportCenters_comp [Fintype κ] {ν : Type*} [DecidableEq ν]
   rw [transportCenters, torusPointMap_comp, MonoidHom.comp_apply, transportCenters,
     transportCenters, neg_neg]
 
-/-- Pulling back centers along a composite marking acts in reverse order. -/
-theorem transportCenters_trans [Fintype κ] {ν : Type*} [DecidableEq ν]
-    (e₁ : (ν → ℤ) ≃ₗ[ℤ] (κ → ℤ)) (e₂ : (κ → ℤ) ≃ₗ[ℤ] (ι → ℤ)) (t : ι → Rˣ) :
-    transportCenters (e₁.trans e₂).toLinearMap t =
-      transportCenters e₁.toLinearMap (transportCenters e₂.toLinearMap t) :=
-  transportCenters_comp e₂.toLinearMap e₁.toLinearMap t
-
 section
 
 variable [Fintype κ] [DecidableEq ι] (e : (κ → ℤ) ≃ₗ[ℤ] (ι → ℤ)) (t : ι → Rˣ)
-
-@[simp↓] theorem transportCenters_refl :
-    transportCenters (LinearEquiv.refl ℤ (ι → ℤ)).toLinearMap t = t :=
-  transportCenters_id t
 
 @[simp] theorem transportCenters_symm :
     transportCenters e.symm.toLinearMap (transportCenters e.toLinearMap t) = t := by
