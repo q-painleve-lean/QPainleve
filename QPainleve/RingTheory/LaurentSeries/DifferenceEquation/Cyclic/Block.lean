@@ -7,7 +7,7 @@ module
 
 public import TauCeti.RingTheory.LaurentSeries.DifferenceEquation.CyclicBlock
 public import QPainleve.Data.Set.Function
-public import QPainleve.RingTheory.LaurentSeries.WeightedLattice
+public import QPainleve.RingTheory.LaurentSeries.WeightedLattice.Basic
 public import TauCeti.Algebra.Module.Equiv.AutCongr
 
 /-!
@@ -108,6 +108,25 @@ theorem bijOn_cyclicMatrixShift [NeZero m] [NeZero n] (a b : ℤ)
       (bijOn_cyclicBlockShift a b (fun p ↦ u p.1 * (v p.2)⁻¹) (fun _ ↦ q) c)).congr ?_
     intro X _
     exact (cyclicMatrixShift_eq_curry a b u v q X).symm
+
+/-- The image of the high-weight lattice under the matrix transport is the
+shifted lattice, as an equality of submodules. -/
+theorem map_cyclicMatrixLattice_cyclicMatrixShift [NeZero m] [NeZero n] (a b : ℤ)
+    (u : ZMod m → Rˣ) (v : ZMod n → Rˣ) (q : Rˣ) (c : ℚ) :
+    (cyclicMatrixLattice R R m n c).map (cyclicMatrixShift a b u v q).toLinearMap =
+      cyclicMatrixLattice R R m n (c + ((a : ℚ) / m - (b : ℚ) / n)) := by
+  apply SetLike.coe_injective
+  exact (bijOn_cyclicMatrixShift a b u v q c).image_eq
+
+/-- Summing the source and transported matrix lattices selects the smaller cutoff. -/
+theorem sup_map_cyclicMatrixShift [NeZero m] [NeZero n] (a b : ℤ)
+    (u : ZMod m → Rˣ) (v : ZMod n → Rˣ) (q : Rˣ) (c : ℚ) :
+    let D := cyclicMatrixLattice R R m n c
+    D ⊔ D.map (cyclicMatrixShift a b u v q).toLinearMap =
+      cyclicMatrixLattice R R m n (c + min 0 ((a : ℚ) / m - (b : ℚ) / n)) := by
+  dsimp only
+  rw [map_cyclicMatrixLattice_cyclicMatrixShift, add_min, add_zero,
+    (cyclicMatrixLattice_antitone R).map_inf]
 
 end Semiring
 

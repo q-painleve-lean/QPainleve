@@ -93,6 +93,15 @@ theorem mulVec_mem_lattice {R ι κ : Type*} [Semiring R] [Fintype κ]
   rw [Matrix.mulVec_apply, dotProduct]
   exact Submodule.sum_mem _ fun j _ ↦ mul_mem_lattice (hA j) (hv j)
 
+/-- The weighted filtration is the product of ordinary filtrations at the
+coordinatewise rounded cutoffs. -/
+theorem weightedLattice_eq_pi {Γ ι : Type*} [Ring Γ] [LinearOrder Γ] [FloorRing Γ]
+    (u : ι → Γ) (c : Γ) (R V : Type*) [Semiring R] [AddCommMonoid V] [Module R V] :
+    weightedLattice R V u c = Submodule.pi Set.univ (fun i ↦ lattice R V ⌈c - u i⌉) := by
+  ext x
+  simp only [mem_weightedLattice_iff_forall_mem_lattice, Submodule.mem_pi, Set.mem_univ,
+    forall_true_left]
+
 section Quotient
 
 variable {Γ ι : Type*} [Ring Γ] [LinearOrder Γ] [FloorRing Γ]
@@ -129,6 +138,35 @@ noncomputable def weightedLatticeQuotientEquiv :
   Submodule.Subquotient.piEquiv_symm_apply
     (fun i ↦ lattice R V ⌈c - w i⌉) (fun i ↦ lattice R V ⌈d - w i⌉) x
 
+/-- The subquotient for two independently weighted cutoffs records exactly the
+visible coefficients, with no finiteness assumption on the index type. -/
+noncomputable def weightedLatticeCoeffEquiv (u v : ι → Γ) (c d : Γ) :
+    (weightedLattice R V u c).Subquotient (weightedLattice R V v d) ≃ₗ[R]
+      ((Σ i, ↥(Finset.Ico ⌈c - u i⌉ ⌈d - v i⌉)) → V) :=
+  (Submodule.Subquotient.piEquiv (fun i ↦ lattice R V ⌈c - u i⌉)
+    (fun i ↦ lattice R V ⌈d - v i⌉)).trans <|
+    (LinearEquiv.piCongrRight fun _ ↦ latticeQuotientEquiv R V _ _).trans
+      (LinearEquiv.piCurry R fun _ (_ : Finset.Ico _ _) ↦ V).symm
+
+/-- Each slot reads one coefficient from a weighted series representative. -/
+@[simp] theorem weightedLatticeCoeffEquiv_mk (u v : ι → Γ) (c d : Γ)
+    (x : weightedLattice R V u c) (z : Σ i, ↥(Finset.Ico ⌈c - u i⌉ ⌈d - v i⌉)) :
+    weightedLatticeCoeffEquiv R V u v c d (Submodule.Quotient.mk x) z =
+      (x.val z.1).coeff z.2 := by
+  erw [weightedLatticeCoeffEquiv, LinearEquiv.trans_apply, LinearEquiv.trans_apply,
+    LinearEquiv.piCurry_symm_apply, Sigma.uncurry, LinearEquiv.piCongrRight_apply,
+    Submodule.Subquotient.piEquiv_mk, latticeQuotientEquiv_mk]
+
+/-- Reading all the visible coefficients of a representative and assembling them
+again recovers its class, even when some coordinate intervals are empty. -/
+@[simp] theorem weightedLatticeCoeffEquiv_symm_apply (u v : ι → Γ) (c d : Γ)
+    (x : weightedLattice R V u c) :
+    (weightedLatticeCoeffEquiv R V u v c d).symm (fun z ↦ (x.val z.1).coeff z.2) =
+      Submodule.Quotient.mk x := by
+  rw [LinearEquiv.symm_apply_eq]
+  funext z
+  rw [weightedLatticeCoeffEquiv_mk]
+
 instance [Finite ι] [Module.Free R V] :
     Module.Free R (weightedLatticeQuotient R V w c d) := by
   let := Fintype.ofFinite ι
@@ -144,10 +182,8 @@ coefficient module. The upper and lower cutoffs may occur in either order. -/
 theorem finrank_weightedLatticeQuotient [Fintype ι] [StrongRankCondition R] [Module.Free R V] :
     Module.finrank R (weightedLatticeQuotient R V w c d) =
       (∑ i, (⌈d - w i⌉ - ⌈c - w i⌉).toNat) * Module.finrank R V := by
-  let f := LinearEquiv.piCongrRight fun i : ι ↦ latticeQuotientEquiv R V ⌈c - w i⌉ ⌈d - w i⌉
-  let g := LinearEquiv.piCurry R fun (i : ι) (_ : Finset.Ico ⌈c - w i⌉ ⌈d - w i⌉) ↦ V
-  rw [(weightedLatticeQuotientEquiv R V w c d).finrank_eq, f.finrank_eq, ← g.finrank_eq,
-    Module.finrank_fun_eq_nat_card_mul, Nat.card_eq_fintype_card, Fintype.card_sigma]
+  rw [(weightedLatticeCoeffEquiv R V w w c d).finrank_eq, Module.finrank_fun_eq_nat_card_mul,
+    Nat.card_eq_fintype_card, Fintype.card_sigma]
   simp only [Fintype.card_coe, Int.card_Ico]
 
 end Quotient
