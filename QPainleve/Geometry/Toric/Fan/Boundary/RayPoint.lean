@@ -63,12 +63,14 @@ theorem mem_support_rayBoundaryIdeal_iff (ρ : Φ.Ray) {p : (Φ.finiteFanScheme 
         Φ.existsUnique_internalCenter_of_mem_boundary_of_not_isNode k b hΦ hc hp hD hn
       rw [Ray.map_internalCenter_subschemeι, Scheme.Hom.ker_eq_ker_fromSpecResidueField,
         Scheme.ker_fromSpecResidueField_inj] at hτ
-      have heq : τ = ρ := (τ.binomialCenter_mem_support_rayBoundaryIdeal_iff k rankTwo
-        (b.detDualEquiv_self _) (τ.surjective_detCharacter b) c ρ).mp (hτ.symm ▸ hmem)
+      have heq : τ = ρ := (τ.binomialCenter_apply_mem_support_rayBoundaryIdeal_iff k rankTwo
+        (b.detDualEquiv_self _) (τ.surjective_detCharacter b) c ρ
+          (IsLocalRing.closedPoint k)).mp (hτ.symm ▸ hmem)
       exact Or.inl ⟨c, heq ▸ hτ.symm⟩
   · rintro (⟨c, rfl⟩ | ⟨σ, -, hρ, rfl⟩)
-    · exact (ρ.binomialCenter_mem_support_rayBoundaryIdeal_iff k rankTwo
-        (b.detDualEquiv_self _) (ρ.surjective_detCharacter b) c ρ).mpr rfl
+    · exact (ρ.binomialCenter_apply_mem_support_rayBoundaryIdeal_iff k rankTwo
+        (b.detDualEquiv_self _) (ρ.surjective_detCharacter b) c ρ
+          (IsLocalRing.closedPoint k)).mpr rfl
     · exact (Φ.distinguishedPoint_mem_support_rayDivisor_iff k σ ρ _).mpr hρ
 
 end TauCeti.Toric.Fan

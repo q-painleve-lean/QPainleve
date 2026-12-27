@@ -111,10 +111,10 @@ theorem HirzebruchPlaneResolution.exists_positiveSectionMarking
     apply (A.fan.mem_support_rayBoundaryIdeal_hirzebruch_coordinateFiber_iff k₀ M.basis e
       A.isRegular M.rays M.rays_eq (fiber j) _).mp
     rw [he]
-    exact ((fiberRay[M.rays,fiber j]).binomialCenter_mem_support_rayBoundaryIdeal_iff k₀
+    exact ((fiberRay[M.rays,fiber j]).binomialCenter_apply_mem_support_rayBoundaryIdeal_iff k₀
       rankTwo[M.basis] (M.basis.detDualEquiv_self _)
       ((fiberRay[M.rays,fiber j]).surjective_detCharacter M.basis)
-      c (fiberRay[M.rays,fiber j])).mpr rfl
+      c (fiberRay[M.rays,fiber j]) (IsLocalRing.closedPoint k₀)).mpr rfl
   · simpa only [Finset.sum_coe_sort, Fintype.card_coe] using
       (hbound M.order (fun _ _ ↦ le_rfl)).1
 

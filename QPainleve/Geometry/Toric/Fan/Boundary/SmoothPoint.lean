@@ -68,7 +68,7 @@ theorem exists_internalCenter_eq_ker_fromSpecResidueField
       Set.range (Φ.affineChartι k ρ.toCone) := by
     rw [show f (IsLocalRing.closedPoint k) = p from pointOfClosedPoint_apply s p hp _]
     exact hρ
-  obtain ⟨a, ha⟩ := ρ.exists_binomialCenterOnBoundary_eq_of_mem_rayChart k rankTwo hm
+  obtain ⟨a, ha, _⟩ := ρ.exists_binomialCenterOnBoundary_eq_of_mem_rayChart k rankTwo hm
     (ρ.surjective_detCharacter b) f (pointOfClosedPoint_comp s p hp) hf
   refine ⟨ρ, a, ?_⟩
   rw [Ray.internalCenter_val, ha, f.ker_eq_ker_fromSpecResidueField]

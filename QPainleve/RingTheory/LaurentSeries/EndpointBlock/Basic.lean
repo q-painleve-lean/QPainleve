@@ -12,7 +12,7 @@ import all TauCeti.RingTheory.LaurentSeries.Rescale
 import TauCeti.Algebra.BigOperators.ZPow
 import TauCeti.GroupTheory.GroupAction.Hom
 import TauCeti.Algebra.Group.Action.CyclicShift
-import Mathlib.Data.ZMod.Units
+import QPainleve.Data.ZMod.Units
 import TauCeti.Data.ZMod.Basic
 import QPainleve.Data.ZMod.IntCast
 import TauCeti.RingTheory.HahnSeries.Addition
@@ -108,7 +108,7 @@ theorem eq_top_of_single_mem_of_stable (h : (m : ℤ) * ℓ + a * n = 1)
       change y ∈ W
       rw [← F.apply_symm_apply y]
       exact hw hmem
-  have ha := (ZMod.isUnit_intCast_iff_isCoprime a m).mpr ⟨ℓ, n, by linear_combination h⟩
+  have ha := ZMod.isUnit_intCast_of_bezout h
   refine (Submodule.eq_top_iff_forall_basis_mem (Pi.basisFun R⸨X⸩ (ZMod m))).mpr fun j ↦ ?_
   obtain ⟨r, hr⟩ := (IsUnit.isUnit_iff_mulRight_bijective.mp ha).surjective (j - i)
   simpa [Pi.basisFun_apply, hr] using hall r.val
@@ -189,7 +189,7 @@ theorem shear_frobenius (p τ : Rˣ) (a ℓ n k : ℤ) (x : ZMod m → R⸨X⸩)
 theorem iterate_frobenius_monomial (h : (m : ℤ) * ℓ + a * n = 1) (s : ℤ) :
     (unitX ^ (-a) : R⸨X⸩ˣ) • (frobenius m p τ a ℓ n)^[m] (monomial m τ n s) =
       (↑(p ^ (s + (a - 1) * (m - 1 : ℤ) / 2)) * (τ : R)) • monomial m τ n s := by
-  have ha := (ZMod.isUnit_intCast_iff_isCoprime a m).mpr ⟨ℓ, n, by linear_combination h⟩
+  have ha := ZMod.isUnit_intCast_of_bezout h
   rw [ha.iterate_eq_of_shift_ediv p (fun _ ↦ (↑(τ ^ ℓ) : R))
     (frobenius m p τ a ℓ n) (monomial m τ n) (frobenius_monomial p τ a ℓ n m) s,
     monomial_add_mul, Finset.prod_const, Finset.card_univ, ZMod.card, smul_comm,
@@ -232,7 +232,7 @@ theorem det_cyclicMonomialMatrix_weight {S : Type*} [CommRing S] (t : Sˣ)
     (h : (m : ℤ) * ℓ + a * n = 1) :
     (cyclicMonomialMatrix a (weight t a ℓ n : ZMod m → Sˣ)).det =
       (-1) ^ (m - 1) * single a (t : S) := by
-  have ha := (ZMod.isUnit_intCast_iff_isCoprime a m).mpr ⟨ℓ, n, by linear_combination h⟩
+  have ha := ZMod.isUnit_intCast_of_bezout h
   rw [det_cyclicMonomialMatrix, ZMod.sign_addRight_of_isUnit ha, prod_weight t a ℓ n h]
   simp
 

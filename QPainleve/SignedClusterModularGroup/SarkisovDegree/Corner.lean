@@ -286,7 +286,7 @@ theorem exists_sarkisov_decrease_of_toric_corner
     obtain ⟨z, hs, ht⟩ := hpts l
     rw [← ht, hhead]
     exact s.finiteFanSchemeHom_eq_distinguishedSection_of_binomialCenter K
-      t b hF τ (r 1) hcontract c
+      t b τ (r 1) hcontract c
       (hs.trans hl)
   have hshared : (r 3).primitiveGenerator = (r' 3).primitiveGenerator := by
     simp [congrFun hr 3, congrFun hr' 3, hd₀, hd₁, add_zsmul]
