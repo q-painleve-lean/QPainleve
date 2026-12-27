@@ -33,7 +33,7 @@ the chart generators followed by the translate. The chart generators
 number exactly the rank jump from the initial line to the first window. -/
 theorem exists_chart_frame (U : Submodule R M) [Module.Finite R U] [Module.Flat R U]
     (T : Module.End R M) (e : M) (h₀ : e ∈ U) (h₁ : T e ∈ U)
-    (he : π e ≠ 0) (ht : ∀ a : k, (T.baseChange k) (π e) ≠ a • π e)
+    (ht : ∀ a : k, (T.baseChange k) (π e) ≠ a • π e)
     (p : κ → U) (hp : span R (Set.range p) = ⊤) :
     ∃ (s : Set κ) (v : Unit ⊕ s → M),
       Finite s ∧ v (.inl ()) = e ∧ (∀ j : s, v (.inr j) = p j) ∧
@@ -41,6 +41,7 @@ theorem exists_chart_frame (U : Submodule R M) [Module.Finite R U] [Module.Flat 
       LinearIndependent R (Sum.elim v (fun _ : Unit ↦ T e)) ∧
       Nat.card (Unit ⊕ s) + 1 = finrank R U := by
   classical
+  have he : π e ≠ 0 := fun h ↦ ht 0 (by rw [h, map_zero, smul_zero])
   let w : Option Unit → U := fun i ↦ i.elim ⟨T e, h₁⟩ (fun _ ↦ ⟨e, h₀⟩)
   have hw : LinearIndependent k (TensorProduct.mk R k U 1 ∘ w) := by
     apply LinearIndependent.of_comp (U.subtype.baseChange k)
