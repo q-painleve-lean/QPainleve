@@ -7,6 +7,7 @@ module
 
 public import QPainleve.Algebra.Module.Filtration.Intersection
 import TauCeti.Algebra.Module.Submodule.Quotient.Basic
+import TauCeti.LinearAlgebra.Pi
 import QPainleve.Algebra.Module.Filtration.Approximation
 import QPainleve.LinearAlgebra.Quotient.Subquotient.Simultaneous
 
@@ -34,24 +35,24 @@ private def risingGrades (ha : ∀ i, Antitone (F i)) :
 
 private theorem risingGrades_bijective (hk : ∀ i, k i ≤ h i + 1) :
     Function.Bijective (risingGrades F h k ha) := by
-  classical
-  constructor
-  · intro x y he
-    funext i
-    rcases lt_or_ge (h i) (k i) with hi | hi
-    · exact (map_injective_iff ..).mpr
-        (by rw [comap_id]; exact inf_le_of_right_le (ha i (hk i)))
-        (congrFun he ⟨i, hi⟩)
-    · have := (Subquotient.subsingleton_iff ..).mpr (ha i hi)
-      exact Subsingleton.elim _ _
-  · intro y
-    have hl (i : {j // h j < k j}) : ∃ x : (F i (h i)).Subquotient (F i (k i)),
-        Subquotient.map LinearMap.id le_rfl (ha i (Int.add_one_le_of_lt i.property)) x = y i :=
-      (map_surjective_iff ..).mpr (by rw [Submodule.map_id]; exact le_sup_left) _
-    choose x hx using hl
-    refine ⟨fun i ↦ if hi : h i < k i then x ⟨i, hi⟩ else 0, ?_⟩
-    funext i
-    simpa [risingGrades, i.property] using hx i
+  have (i : {j // ¬h j < k j}) : Unique ((F i (h i)).Subquotient (F i (k i))) := by
+    have := (Subquotient.subsingleton_iff ..).mpr (ha i (le_of_not_gt i.property))
+    exact _root_.uniqueOfSubsingleton 0
+  let e (i : {j // h j < k j}) :
+      (F i (h i)).Subquotient (F i (k i)) ≃ₗ[R] (F i (h i)).Subquotient (F i (h i + 1)) :=
+    LinearEquiv.ofBijective
+      (Subquotient.map LinearMap.id le_rfl (ha i (Int.add_one_le_of_lt i.property)))
+      ⟨(map_injective_iff ..).mpr
+          (by rw [comap_id]; exact inf_le_of_right_le (ha i (hk i))),
+        (map_surjective_iff ..).mpr (by rw [Submodule.map_id]; exact le_sup_left)⟩
+  let E := ((LinearEquiv.piEquivPiSubtypeProd R (fun j ↦ h j < k j)
+    fun i ↦ (F i (h i)).Subquotient (F i (k i))).trans
+      (LinearEquiv.prodUnique.trans (LinearEquiv.piCongrRight e)))
+  suffices he : ⇑(risingGrades F h k ha) = ⇑E by rw [he]; exact E.bijective
+  funext x i
+  simp only [E, LinearEquiv.trans_apply, LinearEquiv.piEquivPiSubtypeProd_apply,
+    LinearEquiv.prodUnique_apply, LinearEquiv.piCongrRight_apply]
+  rfl
 
 /-- Restrict a class to the grades at the indices where the bound increased. -/
 def gradeRestriction (ha : ∀ i, Antitone (F i)) :
