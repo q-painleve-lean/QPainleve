@@ -279,6 +279,7 @@ theorem characterFrameIso_naturality (f : P ⟶ Q) :
 
 /-- Applying the induced line isomorphism to a frame agrees with transporting
 the section in the original torsor. -/
+@[simp]
 theorem characterFrame_naturality (f : P ⟶ Q) (T : Over S) (p : P.sheaf.obj.obj (op T)) :
     characterFrame hZ φ P T p ≪≫ (pullback T.hom).mapIso (characterLineIso hZ φ f) =
       characterFrame hZ φ Q T (f.hom.hom.app (op T) p) := by
@@ -299,5 +300,12 @@ theorem characterFrame_naturality (f : P ⟶ Q) (T : Over S) (p : P.sheaf.obj.ob
   erw [frameTorsorFunctor_map_hom_app] at hu
   erw [characterFrame, characterFrame, hu, frameSheafObjEquiv_frameMapOfIso]
   rfl
+
+/-- The morphism of character lines takes a local frame to the transported frame. -/
+@[reassoc (attr := simp)]
+theorem characterFrame_naturality_hom (f : P ⟶ Q) (T : Over S) (p : P.sheaf.obj.obj (op T)) :
+    (characterFrame hZ φ P T p).hom ≫ (pullback T.hom).map (characterLineIso hZ φ f).hom =
+      (characterFrame hZ φ Q T (f.hom.hom.app (op T) p)).hom :=
+  congrArg Iso.hom (characterFrame_naturality hZ φ f T p)
 
 end AlgebraicGeometry.Scheme.Modules

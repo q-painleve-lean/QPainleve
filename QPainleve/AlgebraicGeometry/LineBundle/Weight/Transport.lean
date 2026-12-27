@@ -57,7 +57,7 @@ theorem frame_transport (m : Discrete M) (T : Over S) (p : P.sheaf.obj.obj (op T
         (NatTrans.app (F := χ.weightFunctor hJ hZ P) (G := χ.weightFunctor hJ hZ Q)
           ((χ.transport hJ hZ).map f) m) =
         (χ.weightFrame hJ hZ m.as Q T (f.hom.hom.app (op T) p)).hom :=
-  congrArg Iso.hom (characterFrame_naturality hZ (χ.character hJ m.as) f T p)
+  characterFrame_naturality_hom hZ (χ.character hJ m.as) f T p
 
 /-- Component form of frame transport with an explicit weight. -/
 @[reassoc (attr := simp)]
