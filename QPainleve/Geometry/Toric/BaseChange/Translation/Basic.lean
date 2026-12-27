@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.Algebra.Group.Hom.Instances
 public import QPainleve.AlgebraicGeometry.Scheme.CharacterTwist
 public import QPainleve.Geometry.Toric.BaseChange.FunctionField
 
