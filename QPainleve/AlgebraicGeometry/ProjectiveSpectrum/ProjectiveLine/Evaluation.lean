@@ -65,7 +65,8 @@ theorem isIso_counit_of_isIso_fiberBaseChange
       Nonempty ((pullback (p.fiberToSpecResidueField s)).obj V.obj ≅
         (pullback (p.fiberι s)).obj E.obj)) :
     IsIso ((pullbackPushforwardAdjunction p).counit.app E.obj) := by
-  apply Scheme.Modules.isIso_counit_of_isIso_fiberBaseChange p E hP hb _ ht
+  apply Scheme.Modules.isIso_counit_of_isIso_fiberBaseChange p E
+    (isFiniteLocallyFree_pullback p hP) hb _ ht
   intro s U
   have hs : IsPullback (p.fiberι s) (p.fiberToSpecResidueField s) p (S.fromSpecResidueField s) :=
     IsPullback.of_hasPullback p (S.fromSpecResidueField s)

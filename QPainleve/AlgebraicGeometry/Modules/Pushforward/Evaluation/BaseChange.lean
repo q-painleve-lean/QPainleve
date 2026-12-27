@@ -42,14 +42,13 @@ theorem isIso_counit_of_iso_pullback_of_isIso_app (hf : ∀ U, IsIso (f.app U))
 /-- When sections commute with passage to fibers, the evaluation map is
 invertible exactly when evaluation on each fiber is invertible. -/
 theorem isIso_counit_iff_of_isIso_fiberBaseChange (E : FiniteLocallyFreeSheaf X)
-    (hP : isFiniteLocallyFree S ((pushforward f).obj E.obj))
+    (hP : isFiniteLocallyFree X ((pullback f).obj ((pushforward f).obj E.obj)))
     (hb : ∀ s : S, IsIso ((pushforwardBaseChange
       (IsPullback.of_hasPullback f (S.fromSpecResidueField s)).toCommSq).app E.obj)) :
     IsIso ((pullbackPushforwardAdjunction f).counit.app E.obj) ↔
       ∀ s : S, IsIso ((pullbackPushforwardAdjunction (f.fiberToSpecResidueField s)).counit.app
         ((pullback (f.fiberι s)).obj E.obj)) := by
-  have he := isFiniteLocallyFree_pullback f hP
-  rw [Hom.isIso_iff_forall_isIso_pullback_fiberι (E := ⟨_, he⟩) (F := E) _ f]
+  rw [Hom.isIso_iff_forall_isIso_pullback_fiberι (E := ⟨_, hP⟩) (F := E) _ f]
   apply forall_congr'
   intro s
   let w : CommSq (f.fiberι s) (f.fiberToSpecResidueField s) f (S.fromSpecResidueField s) :=
@@ -57,11 +56,11 @@ theorem isIso_counit_iff_of_isIso_fiberBaseChange (E : FiniteLocallyFreeSheaf X)
   have : IsIso ((pushforwardBaseChange w).app E.obj) := hb s
   exact Arrow.isIso_iff_isIso_of_isIso (pullbackCounitArrowIso w E.obj).hom
 
-/-- Fiberwise pullbacks give relative evaluation for a bundle and a finite
-locally free direct image, provided sections commute with passage to fibers
+/-- Fiberwise pullbacks give relative evaluation for a bundle whose
+pulled-back direct image is finite locally free, provided sections commute with passage to fibers
 and the structure maps of the fibers preserve functions. -/
 theorem isIso_counit_of_isIso_fiberBaseChange (E : FiniteLocallyFreeSheaf X)
-    (hP : isFiniteLocallyFree S ((pushforward f).obj E.obj))
+    (hP : isFiniteLocallyFree X ((pullback f).obj ((pushforward f).obj E.obj)))
     (hb : ∀ s : S, IsIso ((pushforwardBaseChange
       (IsPullback.of_hasPullback f (S.fromSpecResidueField s)).toCommSq).app E.obj))
     (hf : ∀ s : S, ∀ U, IsIso ((f.fiberToSpecResidueField s).app U))
