@@ -8,11 +8,11 @@ module
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Orthogonal
 public import QPainleve.Geometry.Toric.Fan.Picard.ChargeKernel
 public import QPainleve.Geometry.Toric.Fan.Picard.NodalDescent
+public import QPainleve.Geometry.Toric.Fan.Picard.Norm.Relation
 public import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
 
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.Data.Fin.Tuple.Reflection
-import QPainleve.Algebra.Cluster.ChargeKernel.Index
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Numerical
 import QPainleve.AlgebraicGeometry.Chow.Isomorphism
 import QPainleve.Geometry.Toric.Fan.Picard.Norm.Congruence
@@ -410,56 +410,19 @@ theorem chargeKernelIntersectionForm_eq_classIntersectionNumber_sub_dotProduct
     Pi.neg_apply, neg_mul_neg, Pi.zero_apply, zero_mul, Finset.sum_const_zero, neg_zero,
     add_zero, sub_eq_add_neg, chargeKernelIntersectionForm_apply] using hp.symm
 
-section Isotropic
-
-variable (hc : Φ.IsComplete)
-
-local notation "v" => rayChargeMap s
-local notation "Q" => chargeKernelIntersectionForm k hΦ hdim s m hm hprim c J hJ hT e he hD
-
-include hΦ hc hJ hT he hD in
-/-- The sum of the squared coordinates of an isotropic charge relation is divisible by the
-charge index. For infinite index, whose index is zero, the sum itself vanishes. -/
-theorem chargeIndex_dvd_sum_sq_of_isotropic (x : (v).ker) (hx : Q x x = 0) :
-    ((v).range.toAddSubgroup.index : ℤ) ∣ ∑ j, x.val j ^ 2 := by
-  have := Φ.lattice.free
-  have := Φ.lattice.finite
-  let b := Module.finBasisOfFinrankEq ℤ N hdim
-  let ω : LinearMap.BilinForm ℤ N := b.detDualEquiv.toLinearMap
-  have hω : ω.IsAlt := b.detDualEquiv_self
-  have hb : ω (b 0) (b 1) = 1 := b.detDualEquiv_apply_basis_zero_one
-  have hindex := (v).index_range_eq_gcd_chargeExchangeMatrix b hω hb
-  have hd (j k : Fin n) :
-      ((v).range.toAddSubgroup.index : ℤ) ∣
-        b.detDualEquiv (s j).primitiveGenerator (s k).primitiveGenerator := by
-    rw [← Int.natAbs_dvd_natAbs, Int.natAbs_natCast, hindex]
-    simpa only [QPainleve.Cluster.chargeExchangeMatrix_apply, rayChargeMap_single, ω,
-      LinearEquiv.coe_toLinearMap] using
-      (Finset.gcd_dvd (f := fun jk : Fin n × Fin n ↦
-        (QPainleve.Cluster.chargeExchangeMatrix ω v jk.1 jk.2).natAbs)
-        (Finset.mem_univ (j, k)))
-  have hnorm := chargeKernelIntersectionForm_norm_modEq k hΦ hdim s m hm hprim c J hJ
-    hT e he hD b hc x hd
-  rw [hx, Int.modEq_comm, Int.modEq_zero_iff_dvd, dvd_neg] at hnorm
-  exact hnorm
-
-include hΦ hc hJ hT he hD in
-/-- A nonzero isotropic class in the transported Picard form forces the charge image to
-have rank two. This applies without assuming that the boundary classes form a cycle. -/
-theorem finrank_rayChargeMap_range_of_isotropic {x : (v).ker} (hx : x ≠ 0) (hxx : Q x x = 0) :
-    Module.finrank ℤ (v).range = 2 := by
-  have := Φ.lattice.free
-  have := Φ.lattice.finite
-  have hindex : (v).range.toAddSubgroup.index ≠ 0 := by
-    intro hz
-    have hs := chargeIndex_dvd_sum_sq_of_isotropic k hΦ hdim s m hm hprim c J hJ hT e he hD hc x hxx
-    rw [hz, Nat.cast_zero, zero_dvd_iff] at hs
-    exact hx (Subtype.ext (funext fun j ↦
-      (Finset.sum_sq_eq_zero_iff _ _).mp hs j (Finset.mem_univ j)))
-  have hfinite := AddSubgroup.index_ne_zero_iff_finite.mp hindex
-  exact ((v).range.finiteQuotient_iff.mp hfinite).trans hdim
-
-end Isotropic
+include hJ hT he hD in
+/-- The pairing transported from the original surface agrees on all pairs of
+relations with the form of the labeled charges. The comparison uses the identity
+on label coordinates and requires no choice of cyclic ray numbering. -/
+theorem chargeKernelIntersectionForm_eq_relationIntersectionForm
+    (b : Module.Basis (Fin 2) ℤ N) (hc : Φ.IsComplete) :
+    LinearMap.BilinForm.congr (rayChargeKernelEquiv s)
+      (chargeKernelIntersectionForm k hΦ hdim s m hm hprim c J hJ hT e he hD) =
+      QPainleve.Toric.relationIntersectionForm b (Ray.primitiveGenerator (Phi := Φ) ∘ s) := by
+  let := isPerfPair_internal_markedForm k hΦ hdim s m hm hprim c J hJ hT e he
+  ext x y
+  rw [LinearMap.BilinForm.congr_apply, chargeKernelIntersectionForm_eq_internal]
+  exact boundaryOrthogonalEquivChargeKernel_symm_intersection k b hΦ hc s x y
 
 end TauCeti.Toric.Fan
 

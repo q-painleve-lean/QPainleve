@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.RelationNorm
+public import QPainleve.Geometry.Toric.Fan.Charge
 public import QPainleve.Geometry.Toric.Fan.CyclicOrder.Basic
 
 import TauCeti.Data.ZMod.Basic
@@ -31,6 +32,25 @@ variable {N V ι : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {n : ℕ} [NeZero n] (u : ZMod n ≃ Φ.Ray)
   (hu : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
     ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ)
+
+section
+
+variable (s : ι → Φ.Ray)
+
+local notation "W" =>
+  LinearMap.ker (Fintype.linearCombination ℤ (Ray.primitiveGenerator (Phi := Φ) ∘ s))
+
+/-- The charge kernel of a fan marking is the relation module on the same labels. -/
+noncomputable def rayChargeKernelEquiv : (rayChargeMap s).ker ≃ₗ[ℤ] W :=
+  LinearEquiv.ofEq _ _ (congrArg LinearMap.ker (rayChargeMap_eq_linearCombination s))
+
+@[simp] theorem rayChargeKernelEquiv_apply (x : (rayChargeMap s).ker) :
+    (rayChargeKernelEquiv s x).val = x.val := (rfl)
+
+@[simp] theorem rayChargeKernelEquiv_symm_apply (x : W) :
+    ((rayChargeKernelEquiv s).symm x).val = x.val := (rfl)
+
+end
 
 local notation "r(" j ")" => Ray.primitiveGenerator (Phi := Φ) (u j)
 local notation "a(" j ")" => chargeAngle b (r(j))

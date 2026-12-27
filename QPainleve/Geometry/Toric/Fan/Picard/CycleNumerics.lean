@@ -15,8 +15,8 @@ import QPainleve.SignedClusterModularGroup.BoundaryCycle
 /-!
 # Charge rank and index of a square-zero anticanonical cycle
 
-The norm congruence at modulus zero shows that a nonzero isotropic boundary-orthogonal
-class forces the toric charges to span the ray lattice rationally. When the boundary
+An isotropic boundary-orthogonal class gives a charge vector of norm zero.
+A nonzero such vector forces the toric charges to span the ray lattice rationally. When the boundary
 classes form a primitive anticanonical cycle, the Picard boundary quotient then
 bounds the charge index. The charge relation of the total boundary is primitive, and
 its sum of coordinate squares is divisible by the charge index.
@@ -28,6 +28,7 @@ open AlgebraicGeometry CategoryTheory TauCeti.AlgebraicGeometry.BlowupTower Topo
 open TauCeti.AlgebraicGeometry LineBundleClass
 open Scheme.IdealSheafData
 open LinearMap (BilinForm)
+open QPainleve.Toric
 
 namespace TauCeti.Toric.Fan
 
@@ -127,8 +128,22 @@ theorem chargeIndex_bounds_of_anticanonical_cycle
   have hxx : Q x x = 0 := by
     simpa only [chargeKernelIntersectionForm_apply, x, LinearEquiv.symm_apply_apply] using
       QPainleve.BoundaryCycle.pairing_sum_sum hGram
-  have hrange := finrank_rayChargeMap_range_of_isotropic F hΦ hdim s m hm hprim c J hJ hT e he hD
-    hc hx hxx
+  have := Φ.lattice.free
+  have := Φ.lattice.finite
+  let b := Module.finBasisOfFinrankEq ℤ N hdim
+  let a := Ray.primitiveGenerator (Phi := Φ) ∘ s
+  have hnorm : chargeNorm b a (chargeAngle b ∘ a) x.val = 0 := by
+    have h := LinearMap.congr_fun₂ (chargeKernelIntersectionForm_eq_relationIntersectionForm
+      F hΦ hdim s m hm hprim c J hJ hT e he hD b hc) (rayChargeKernelEquiv s x)
+        (rayChargeKernelEquiv s x)
+    simpa only [BilinForm.congr_apply, LinearEquiv.symm_apply_apply, hxx,
+      relationIntersectionForm_self, relationNorm_apply, rayChargeKernelEquiv_apply,
+      eq_neg_iff_add_eq_zero, zero_add] using h
+  have hrange : Module.finrank ℤ (v).range = 2 := by
+    rw [rayChargeMap_eq_linearCombination]
+    have hi := index_ne_zero_of_chargeNorm_eq_zero b a _ (fun h ↦ hx (Subtype.ext h)) hnorm
+    exact ((Fintype.linearCombination ℤ a).range.finiteQuotient_iff.mp
+      (AddSubgroup.index_ne_zero_iff_finite.mp hi)).trans hdim
   have hrank := finrank_picard_eq_ten_of_anticanonical_cycle F C hGram hcan
   have hM : Module.finrank ℤ M = k := by
     rw [hspan, finrank_span_eq_card (QPainleve.BoundaryCycle.linearIndependent hGram hδ.ne_zero),
@@ -155,6 +170,8 @@ theorem chargeIndex_bounds_of_anticanonical_cycle
   · obtain ⟨f, hf⟩ := TauCeti.isPrimitive_def.mp hδ
     apply (q).isPrimitive_iff.mpr
     exact TauCeti.isPrimitive_def.mpr ⟨f.comp ((A).orthogonal M).subtype, hf⟩
-  · exact chargeIndex_dvd_sum_sq_of_isotropic F hΦ hdim s m hm hprim c J hJ hT e he hD hc x hxx
+  · have hd := index_dvd_sum_sq_sub_chargeNorm b a (chargeAngle b ∘ a) x.val
+    rw [hnorm, sub_zero, ← rayChargeMap_eq_linearCombination] at hd
+    exact hd
 
 end TauCeti.Toric.Fan

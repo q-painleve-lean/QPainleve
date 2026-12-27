@@ -123,16 +123,27 @@ theorem chargeNorm_of_det_eq_zero_on_support (x : ι → ℤ)
   · rw [hj, mul_zero]
   rw [h i j hi hj, zero_mul, zero_mul]
 
+/-- The charge index divides the mixed part of the norm in every order.
+For an infinite-index image this says that the mixed part vanishes. -/
+theorem index_dvd_sum_sq_sub_chargeNorm (x : ι → ℤ) :
+    ((V).range.toAddSubgroup.index : ℤ) ∣ (∑ i, x i ^ 2) - chargeNorm b v p x := by
+  classical
+  rw [chargeNorm_apply, sub_sub_cancel]
+  refine Finset.dvd_sum fun i _ ↦ Finset.dvd_sum fun j _ ↦
+    dvd_mul_of_dvd_left (dvd_mul_of_dvd_left ?_ _) _
+  rw [← Int.natAbs_dvd_natAbs, Int.natAbs_natCast, (V).index_range_eq_gcd_chargeExchangeMatrix b
+    b.detDualEquiv_self b.detDualEquiv_apply_basis_zero_one]
+  simpa using (Finset.gcd_dvd (f := fun ij : ι × ι ↦
+    (QPainleve.Cluster.chargeExchangeMatrix (D).toLinearMap V ij.1 ij.2).natAbs)
+    (Finset.mem_univ (i, j)))
+
 /-- An infinite-index image forces all charges to be collinear. -/
 theorem chargeNorm_of_index_eq_zero
     (h : (V).range.toAddSubgroup.index = 0) (x : ι → ℤ) :
     chargeNorm b v p x = ∑ i, x i ^ 2 := by
-  classical
-  have he := ((V).chargeExchangeMatrix_eq_zero_iff_index_range_eq_zero b
-    b.detDualEquiv_self b.detDualEquiv_apply_basis_zero_one).mpr h
-  have hd (i j : ι) : D (v i) (v j) = 0 := by
-    simpa using congrArg (fun M : Matrix ι ι ℤ ↦ M i j) he
-  exact chargeNorm_of_det_eq_zero_on_support b v p x fun i j _ _ ↦ hd i j
+  symm
+  simpa only [h, Nat.cast_zero, zero_dvd_iff, sub_eq_zero] using
+    index_dvd_sum_sq_sub_chargeNorm b v p x
 
 /-- A nonzero isotropic vector forces the rays to span a finite-index lattice. -/
 theorem index_ne_zero_of_chargeNorm_eq_zero {x : ι → ℤ} (hx : x ≠ 0)
