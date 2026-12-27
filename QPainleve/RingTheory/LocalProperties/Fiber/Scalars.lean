@@ -6,8 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.RingTheory.LocalProperties.Fiber.Homology
-public import Mathlib.RingTheory.Flat.FaithfullyFlat.Basic
-import QPainleve.RingTheory.Flat.FaithfullyFlat.Noncommutative
+public import QPainleve.RingTheory.Flat.FaithfullyFlat.Noncommutative
+import QPainleve.LinearAlgebra.TensorProduct.Basic
 import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 import TauCeti.LinearAlgebra.Submodule.Quotient
 
@@ -29,12 +29,6 @@ namespace LinearMap
 
 variable {R : Type*} [CommRing R] {M N : Type*} [AddCommGroup M] [Module R M] [Module.Finite R M]
   [AddCommGroup N] [Module R N] [Module.Flat R N]
-
-omit [Module.Finite R M] in
-private theorem range_baseChange_toSpanSingleton (e : M) (T : Type*) [CommRing T] [Algebra R T] :
-    range ((toSpanSingleton R M e).baseChange T) = Submodule.span T {(1 : T) ⊗ₜ[R] e} := by
-  rw [range_baseChange, range_toSpanSingleton, Submodule.baseChange_span]
-  simp
 
 /-- A fibrewise nonvanishing solution spans the kernel after arbitrary base change
 when the kernels on all closed fibres have dimension at most one. -/
@@ -88,7 +82,7 @@ theorem baseChange_eq_zero_iff_existsUnique_smul (x : S ⊗[R] M) :
       exact one_ne_zero hh) hd, Submodule.mem_span_singleton]
   constructor
   · rintro ⟨c, hc⟩
-    refine ⟨c, hc.symm, fun y hy ↦ Module.FaithfullyFlat.algebraMap_injective S (S ⊗[R] A) ?_⟩
+    refine ⟨c, hc.symm, fun y hy ↦ FaithfulSMul.algebraMap_injective S (S ⊗[R] A) ?_⟩
     rw [← hscalar, ← hscalar, ← hy, hc]
   · rintro ⟨c, rfl, _⟩
     exact ⟨c, rfl⟩
@@ -102,11 +96,11 @@ theorem baseChange_eq_zero_and_isUnit_iff_existsUnique_units_smul (x : S ⊗[R] 
   constructor
   · rintro ⟨⟨c, rfl, huniq⟩, hx⟩
     rw [map_smul, baseChange_tmul, hev, ← Algebra.TensorProduct.one_def,
-      ← Algebra.algebraMap_eq_smul_one, Module.FaithfullyFlat.isUnit_algebraMap_iff] at hx
+      ← Algebra.algebraMap_eq_smul_one, isUnit_map_iff] at hx
     exact ⟨hx.unit, rfl, fun y hy ↦ Units.ext (huniq _ hy)⟩
   · rintro ⟨c, rfl, _⟩
     rw [map_smul, baseChange_tmul, hev, ← Algebra.TensorProduct.one_def,
-      ← Algebra.algebraMap_eq_smul_one, Module.FaithfullyFlat.isUnit_algebraMap_iff]
+      ← Algebra.algebraMap_eq_smul_one, isUnit_map_iff]
     refine ⟨?_, c.isUnit⟩
     rw [← baseChange_eq_zero_iff_existsUnique_smul he hd hev]
     rw [map_smul, baseChange_tmul, he, TensorProduct.tmul_zero, smul_zero]
