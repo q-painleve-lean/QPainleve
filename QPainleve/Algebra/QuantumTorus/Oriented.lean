@@ -156,4 +156,30 @@ def coordinateEquiv (hb : b.orientation = o) :
       TwistedMonoidAlgebra.of (ofAdd ((characterCoordinates b).symm p)) := by
   rw [AlgEquiv.symm_apply_eq, coordinateEquiv_of, LinearEquiv.apply_symm_apply]
 
+open Classical in
+@[simp] theorem orientedTwist_neg (m : Dual ℤ N) :
+    orientedTwist o h m (-m) = -(if Even m then 0 else 1) := by
+  have := Module.finite_of_finrank_eq_succ h
+  obtain ⟨e, he⟩ := o.exists_basis_orientation_eq ⟨finBasisOfFinrankEq ℤ N h⟩
+  rw [orientedTwist_eq o h he, map_neg, twist_neg, parity_coordinates]
+
+open TwistedMonoidAlgebra
+
+/-- Commutation of two characters expressed through the oriented pairing. -/
+theorem oriented_comm (m n : Dual ℤ N) :
+    (of (ofAdd m) : OrientedTorus o h q) * of (ofAdd n) =
+      ((q ^ n ((o.intersectionFormEquiv h).symm m) : Rˣ) : R) •
+        (of (ofAdd n) * of (ofAdd m)) := by
+  have := Module.finite_of_finrank_eq_succ h
+  obtain ⟨e, he⟩ := o.exists_basis_orientation_eq ⟨finBasisOfFinrankEq ℤ N h⟩
+  apply (coordinateEquiv o h q he).injective
+  rw [map_mul, map_smul, map_mul, coordinateEquiv_of, coordinateEquiv_of, Z_comm,
+    skew_characterCoordinates o h he]
+
+/-- The boundary character acts with commutation exponent given by evaluation on the ray. -/
+theorem oriented_boundary_mul (v : N) (m : Dual ℤ N) :
+    (of (ofAdd (o.intersectionForm v)) : OrientedTorus o h q) * of (ofAdd m) =
+      ((q ^ m v : Rˣ) : R) • (of (ofAdd m) * of (ofAdd (o.intersectionForm v))) := by
+  rw [oriented_comm, Orientation.intersectionFormEquiv_symm_intersectionForm]
+
 end QPainleve.IntegralTorus
