@@ -70,20 +70,6 @@ theorem rescale_ramifiedExpansion_zpow (k n : ℤ) (f : R⟦X⟧) :
   rw [rescale_ramifiedExpansion, zpow_add, zpow_mul' c (m : ℤ) k, zpow_natCast,
     mul_inv_cancel_right]
 
-/-- The degree-`i` coefficient of the ramified power basis is the `i`-th Cartier
-component with the unit rescaling undone. -/
-theorem rescale_cartier_sum_ramifiedExpansion (p : Fin m → R⟦X⟧) (i : Fin m) :
-    rescale (c : R) (cartier R m i
-      (∑ j : Fin m, ramifiedExpansion m c (p j) * X ^ (j : ℕ))) = p i := by
-  rw [map_sum, Finset.sum_eq_single i]
-  · rw [mul_comm, ramifiedExpansion_apply,
-      cartier_X_pow_mul_expand (NeZero.ne m) i.isLt i.isLt, ite_eq_left rfl]
-    simp [rescale_rescale]
-  · intro j _ hji
-    rw [mul_comm, ramifiedExpansion_apply,
-      cartier_X_pow_mul_expand (NeZero.ne m) i.isLt j.isLt, ite_eq_right (Fin.val_ne_of_ne hji)]
-  · simp
-
 /-- The basis map for a unit twist of the ramified power-series extension is bijective. -/
 theorem bijective_sum_ramifiedExpansion_mul_X_pow :
     Function.Bijective (fun p : Fin m → R⟦X⟧ ↦
@@ -97,8 +83,21 @@ theorem bijective_sum_ramifiedExpansion_mul_X_pow :
 /-- The power basis reconstructs every series from the explicitly rescaled Cartier sections. -/
 theorem sum_ramifiedExpansion_cartier_mul_X_pow (f : R⟦X⟧) :
     (∑ i : Fin m, ramifiedExpansion m c (rescale (c : R) (cartier R m i f)) * X ^ (i : ℕ)) = f := by
-  obtain ⟨p, rfl⟩ := (bijective_sum_ramifiedExpansion_mul_X_pow m c).surjective f
-  simp only [rescale_cartier_sum_ramifiedExpansion]
+  simp only [ramifiedExpansion_apply, rescale_rescale, Units.mul_inv, rescale_one]
+  have hs := (sum_X_pow_mul_expand_cartier m (NeZero.ne m) f).symm
+  rw [← Fin.sum_univ_eq_sum_range] at hs
+  simpa only [RingHom.id_apply, mul_comm] using hs
+
+/-- The degree-`i` coefficient of the ramified power basis is the `i`-th Cartier
+component with the unit rescaling undone. -/
+theorem rescale_cartier_sum_ramifiedExpansion (p : Fin m → R⟦X⟧) (i : Fin m) :
+    rescale (c : R) (cartier R m i
+      (∑ j : Fin m, ramifiedExpansion m c (p j) * X ^ (j : ℕ))) = p i := by
+  have hr : Function.RightInverse (fun f (i : Fin m) ↦ rescale (c : R) (cartier R m i f))
+      (fun p : Fin m → R⟦X⟧ ↦ ∑ j : Fin m, ramifiedExpansion m c (p j) * X ^ (j : ℕ)) :=
+    sum_ramifiedExpansion_cartier_mul_X_pow m c
+  exact congrFun (hr.leftInverse_of_injective
+    (bijective_sum_ramifiedExpansion_mul_X_pow m c).injective p) i
 
 /-- The formal base embeds in the ramified disc, over arbitrary coefficient rings. -/
 theorem ramifiedExpansion_injective : Function.Injective (ramifiedExpansion m c) :=
