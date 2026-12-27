@@ -8,6 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Splitting.Type
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Splitting.Grothendieck
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.RiemannRoch
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.Free
 
 /-! # Detecting the trivial and degree-one bundles on the projective line -/
 
@@ -36,7 +37,7 @@ theorem nonempty_iso_free_iff (E : FiniteLocallyFreeSheaf.FixedRank P n) :
   constructor
   · rintro ⟨e⟩
     simp [finrank_cohomology_tensor_of_split (fun _ : Fin n ↦ 0)
-      (e ≪≫ freeIsoBiproductZero k n), twistingSheafCohomologyRankFormula_zero,
+      (e ≪≫ Proj.freeIsoBiproductZero 𝒜 n), twistingSheafCohomologyRankFormula_zero,
       twistingSheafCohomologyRankFormula_one]
   · obtain ⟨d, _, ⟨e⟩⟩ := exists_iso_biproduct_twistingSheaf E
     simp only [finrank_cohomology_tensor_of_split d e, twistingSheafCohomologyRankFormula_zero,
@@ -48,12 +49,12 @@ theorem nonempty_iso_free_iff (E : FiniteLocallyFreeSheaf.FixedRank P n) :
       have := hm i
       omega
     subst d
-    exact ⟨e ≪≫ (freeIsoBiproductZero k n).symm⟩
+    exact ⟨e ≪≫ (Proj.freeIsoBiproductZero 𝒜 n).symm⟩
 
 variable (k) in
 private noncomputable def positiveModel (n : ℕ) :
     𝒪(1) ⊞ (Fr n).obj.obj ≅ ⨁ fun i : Option (Fin n) ↦ 𝒪(i.elim 1 (fun _ ↦ 0)) :=
-  biprod.mapIso (Iso.refl _) (freeIsoBiproductZero k n) ≪≫
+  biprod.mapIso (Iso.refl _) (Proj.freeIsoBiproductZero 𝒜 n) ≪≫
     (TauCeti.biproductOptionIso (fun i : Option (Fin n) ↦ 𝒪(i.elim 1 (fun _ ↦ 0)))).symm
 
 /-- The two ranks (1, 0) characterize one positive summand and a trivial complement. -/
