@@ -8,7 +8,7 @@ module
 public import QPainleve.Geometry.Toric.Fan.Picard.Homaloidal
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.Plane.Link
 
-import QPainleve.SignedClusterModularGroup.SarkisovDegree.PositiveSection.Basic
+public import QPainleve.SignedClusterModularGroup.SarkisovDegree.PositiveSection.Basic
 
 /-!
 # Positive-section preparation for a marked plane resolution
@@ -58,7 +58,7 @@ sum of retained orders gives the hypothesis for the prepared quadric exit.
 The degree formulas for the one-center plane link and the two-center quadric
 link give a strictly smaller bidegree for any transported high orders at least
 as large as the original ones. -/
-theorem exists_positiveSection_pivots_with_bidegree_drop
+theorem positiveSection_pivots_bidegree_drop
     (hT : IsClosedPointTower X T) (g : Y ⟶ P) (hg : g ≫ (P ↘ S) = T.toBase ≫ f)
     (hbir : Scheme.BirationalOver g (𝟙 P)) (sectionCenters : Finset (Fin n)) :
     let : Nonempty Φ.cones := hc.nonempty_cones
@@ -75,16 +75,15 @@ theorem exists_positiveSection_pivots_with_bidegree_drop
     (high.card = 1 ∨ high.card = 2) →
     (∀ j ∈ high, order j ≤ d) →
     Disjoint sectionCenters high → (a - 1 ≤ ∑ j ∈ sectionCenters, order j) →
-    ∃ top ⊆ positive, top.card = min e positive.card ∧
-      (∀ i ∈ top, ∀ j ∈ sectionCenters, j < i → order i ≤ order j → j ∈ top) ∧
-      (∀ i ∈ top, ∀ j ∈ sectionCenters, j ∉ top → order j ≤ order i) ∧
-      ∀ μ : Fin n → ℤ, (∀ j ∈ high, order j ≤ μ j) →
-        let remaining := a - (∑ j ∈ top, order j) - (∑ j ∈ high, μ j)
-        2 * remaining < (2 - (high.card : ℤ)) * d ∧
-          let degree := a - (∑ j ∈ top, order j) + d - (∑ j ∈ high, μ j)
-          let old := hirzebruchSarkisovBidegree d.toNat (∑ j, order j).toNat
-          ∀ M' : ℕ, if high.card = 1 then planeSarkisovBidegree degree.toNat M' < old
-            else hirzebruchSarkisovBidegree degree.toNat M' < old := by
+    IsPositiveSectionSelection sectionCenters order (min e positive.card)
+      (positiveSectionSelection positive order e) ∧
+    ∀ μ : Fin n → ℤ, (∀ j ∈ high, order j ≤ μ j) →
+      let remaining := preparedFiberCoefficient positive order e a - (∑ j ∈ high, μ j)
+      2 * remaining < (2 - (high.card : ℤ)) * d ∧
+        let degree := preparedFiberCoefficient positive order e a + d - (∑ j ∈ high, μ j)
+        let old := hirzebruchSarkisovBidegree d.toNat (∑ j, order j).toNat
+        ∀ M' : ℕ, if high.card = 1 then planeSarkisovBidegree degree.toNat M' < old
+          else hirzebruchSarkisovBidegree degree.toNat M' < old := by
   intro hcones hdim hnoeth v a d order high positive hcard hcap hdisj hline
   let := hcones
   let := hdim
@@ -106,18 +105,11 @@ theorem exists_positiveSection_pivots_with_bidegree_drop
   have hhigh : ∀ j ∈ high, d < 2 * order j ∧ order j ≤ d :=
     fun j hj ↦ ⟨(hmem j).mp hj, hcap j hj⟩
   have hnonempty : high.Nonempty := Finset.card_pos.mp (by omega)
-  obtain ⟨top, hsub, hsize, hclosed, hlargest, hdrop⟩ :=
-    exists_preparation_with_degree_drop positive high order e (a := a) hd' ha hm' hhigh
+  have hdrop := positiveSectionSelection_degree_drop positive high order e (a := a) hd' ha hm' hhigh
       (fun j hj ↦ le_of_not_gt (fun h ↦ hj ((hmem j).mpr h)))
       (hdisj.mono_left (Finset.filter_subset ..)) hnonempty (hpositive.symm ▸ hline)
       (by simpa only [order, neg_sq] using hsq) hsum
-  refine ⟨top, hsub, hsize, ?_, ?_, ?_⟩
-  · intro i hi j hj hji horder
-    exact hclosed i hi j ((hp j).mpr ⟨hj, ((hp i).mp (hsub hi)).2.trans_le horder⟩) hji horder
-  · intro i hi j hj hj'
-    by_cases hjpos : 0 < order j
-    · exact hlargest i hi j ((hp j).mpr ⟨hj, hjpos⟩) hj'
-    · exact (le_of_not_gt hjpos).trans (hm' i)
+  refine ⟨(isPositiveSectionSelection positive order e).of_filter_lt, ?_⟩
   intro μ hμ remaining
   have h := hdrop μ hμ
   refine ⟨h, ?_⟩

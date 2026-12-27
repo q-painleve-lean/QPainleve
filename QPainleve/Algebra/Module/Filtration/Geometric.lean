@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Ring.Units
-public import QPainleve.Algebra.Module.Filtration.Coefficient
+public import QPainleve.Algebra.Module.Filtration.Coefficient.Basic
 
 /-!
 # Graded eigenvalues in a geometric progression

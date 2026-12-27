@@ -1,0 +1,63 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import QPainleve.ToricQConnection.Moduli.Affine
+import QPainleve.ToricQConnection.Filtration.Invertible
+
+/-!
+# Scalar automorphisms in the affine fibre
+
+The window at the zero bound is a line. Its faithful scalar action separates
+the scalar automorphisms of a filtered module without any field assumption.
+-/
+
+public noncomputable section
+
+open Module
+open CategoryTheory
+
+namespace QPainleve.ToricQConnection.FilteredModule
+
+universe w u r
+
+variable {N : Type*} [AddCommGroup N] [Free ℤ N]
+variable {ι : Type*} [Fintype ι] {R : Type r} [CommRing R]
+  {o : Orientation ℤ N (Fin 2)} {hN : finrank ℤ N = 2}
+  {v : ι → N} {d : ι → ℤ} {q : Rˣ} {t : ι → Rˣ}
+
+variable (X : FilteredModule.{w, u} o hN v d q t)
+
+/-- Scalar automorphisms of the filtered representation. -/
+def scalar : Rˣ →* Aut X :=
+  MonoidHom.mk' (fun a ↦ .of <| (Groupoid.isoEquivHom _ _).symm (show X ⟶ X from
+    ⟨LinearEquiv.smulOfUnit a, fun b x ↦ ((X.action b).map_smul (a : R) x).symm,
+      fun i n ↦ Submodule.smul_eq_self_of_isUnit (N := X.step i n) (Group.isUnit a)⟩)) fun a b ↦ by
+    apply Aut.ext
+    apply Iso.ext
+    apply hom_ext
+    intro x
+    exact mul_smul (a : R) (b : R) x
+
+@[simp] theorem scalar_apply (a : Rˣ) (x : X.carrier) :
+    (X.scalar a).asIso.hom.equiv x = (a : R) • x := (rfl)
+
+/-- Scalar automorphisms commute with every arrow in the fibre. -/
+theorem scalar_naturality {X Y : FilteredModule.{w, u} o hN v d q t} (f : X ⟶ Y) (a : Rˣ) :
+    (X.scalar a).asIso.hom ≫ f = f ≫ (Y.scalar a).asIso.hom :=
+  hom_ext fun x ↦ f.equiv.map_smul (a : R) x
+
+/-- The line at zero detects equality of scalar automorphisms. -/
+theorem scalar_injective (X : FilteredModule.{w, u} o hN v d q t) :
+    Function.Injective X.scalar := by
+  have := X.filtration.invertible_of_orthogonal (zero_dotProduct d)
+  intro a b he
+  apply Units.ext
+  apply eq_of_smul_eq_smul (α := ↥(⨅ i, X.step i 0))
+  intro x
+  exact Subtype.ext (congrArg (fun f : Aut X ↦ f.asIso.hom.equiv x.val) he)
+
+end QPainleve.ToricQConnection.FilteredModule

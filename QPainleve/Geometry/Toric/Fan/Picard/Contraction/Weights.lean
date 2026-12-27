@@ -31,7 +31,7 @@ variable (K : Type u) [Field K] {N : Type u} {V ι : Type*}
   [(Φ.finiteFanScheme K).IsProjectiveOver K]
   [SmoothOfRelativeDimension 2 ((Φ.finiteFanScheme K) ↘ Spec (CommRingCat.of K))]
   (hΦ : Φ.IsRegular)
-  {n : ℕ} [NeZero n] (u : ZMod n ≃ Φ.Ray) (s : ι → Φ.Ray)
+  {α : Type*} [Fintype α] (u : α ≃ Φ.Ray) (s : ι → Φ.Ray)
 
 local notation "A" => Chow.intersectionBilinForm K (Φ.finiteFanScheme K)
 local notation "B" => BilinForm.prod A (-(dotProductBilin ℤ ℤ : BilinForm ℤ (ι → ℤ)))
@@ -40,29 +40,21 @@ local notation "R" => markedBoundaryMap K hΦ s
 open Classical in
 /-- In a normalized marked cycle, an exceptional coordinate is fixed by
 contraction precisely when its center has multiplicity one. -/
-theorem projectOffNegOnes_exceptional_eq_self_iff_weight_one [DecidableEq ι]
-    {w : ZMod n → ℤ}
+theorem projection_exceptional_eq_self_iff_weight_one [DecidableEq ι]
+    {w : α → ℤ}
     (hw : (B).HasPositiveNullWeights (fun j ↦ R (Pi.single (u j) 1)) w)
     (hp : IsPrimitive (fun t ↦ w (u.symm (s t))))
-    {l : List (ZMod n)}
-    (hl : ∀ c ∈ (B).orthogonalizeNegOnes (l.map fun j ↦ R (Pi.single (u j) 1)), B c c = -1)
-    {r : ℕ} [NeZero r] (e : ZMod r ≃ {i : ZMod n // i ∉ l})
-    (hGram : let D := fun j ↦ R (Pi.single (u j) 1)
-             let C := fun j ↦ (B).projectOffNegOnes (l.map D) (D (e j).val)
-             ∀ i j : ZMod r, B (C i) (C j) =
-               (-2 : ℤ) * (if i = j then 1 else 0) +
-                 (if j = i + 1 then 1 else 0) + (if j = i - 1 then 1 else 0))
+    (P : (B).NegOneContraction (fun j ↦ R (Pi.single (u j) 1)))
+    {r : ℕ} [NeZero r] (e : ZMod r ≃ ↥(P.eliminatedᶜ))
+    (hGram : ∀ i j : ZMod r, B (P.boundary (e i)).val (P.boundary (e j)).val =
+      (-2 : ℤ) * (if i = j then 1 else 0) +
+        (if j = i + 1 then 1 else 0) + (if j = i - 1 then 1 else 0))
     (t : ι) :
-    (B).projectOffNegOnes (l.map fun j ↦ R (Pi.single (u j) 1)) (0, Pi.single t 1) =
-      (0, Pi.single t 1) ↔ w (u.symm (s t)) = 1 := by
+    P.projection (0, Pi.single t 1) = (0, Pi.single t 1) ↔ w (u.symm (s t)) = 1 := by
   have hsymm : (B).IsSymm :=
     Chow.isSymm_intersectionBilinForm_prod_neg_dotProductBilin K (Φ.finiteFanScheme K)
-  have he := projectOffNegOnes_exceptional_eq_self_iff_notMem K hΦ s t (l.map u)
-    (by simpa only [List.map_map, Function.comp_def] using hl)
-  simp only [List.map_map, Function.comp_def] at he
-  have hm : s t ∉ l.map u ↔ u.symm (s t) ∉ l := by
-    simp [List.mem_map, ← u.eq_symm_apply]
-  refine (he.trans hm).trans (hw.notMem_iff_eq_one_of_primitive hsymm hl e hGram ?_ _)
+  rw [projection_exceptional_eq_self_iff_notMem K hΦ s u P, Equiv.image_eq_preimage_symm]
+  refine hw.notMem_iff_eq_one_of_primitive hsymm P e hGram ?_ (u.symm (s t))
   apply TauCeti.IsPrimitive.of_map (g := LinearMap.snd ℤ _ _)
   convert hp.neg using 1
   ext j

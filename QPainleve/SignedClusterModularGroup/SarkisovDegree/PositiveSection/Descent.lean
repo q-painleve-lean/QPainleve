@@ -53,7 +53,8 @@ private theorem PositiveSectionMarking.exists_sarkisov_step
     {M : HirzebruchPlaneResolution A B b' hi e n}
     {ι : Type} [Fintype ι] [Nonempty ι] (s : PositiveSectionMarking M ι)
     (hD : D.IsEffectiveCartier) (hNode : AtWorstNodalOfRelativeDimensionOne (D.subschemeι ≫ X ↘ S))
-    (hbound : 2 * (s.remainingCoefficient - ∑ a, M.order (s.index a)) <
+    (hbound : 2 * (preparedFiberCoefficient M.positiveCenters M.order e M.fiberCoefficient -
+        ∑ a, M.order (s.index a)) <
       (2 - (Fintype.card ι : ℤ)) * M.fiberDegree) :
     HasPlaneTargetDecrease A B rankTwo[M.basis] hD hNode
       (hirzebruchSarkisovBidegree M.fiberDegree.toNat 0) := by
@@ -66,11 +67,8 @@ private theorem PositiveSectionMarking.exists_sarkisov_step
     rw [hcoef, hdegree]
     omega
   let : Nonempty C.fan.cones := C.isComplete.nonempty_cones
-  let : SmoothOfRelativeDimension 2 f[C] := by
-    rw [← rankTwo[W.basis], Fan.finiteFanScheme_over k₀]
-    exact C.isRegular.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
-  let : Smooth f[C] := SmoothOfRelativeDimension.smooth 2 _
-  let : IsNoetherian (C.fan.finiteFanScheme k₀) := isNoetherian_of_finiteType f[C]
+  let : SmoothOfRelativeDimension 2 f[C] := W.smooth
+  let : IsNoetherian (C.fan.finiteFanScheme k₀) := W.noetherian
   have hexit := exists_sarkisov_step_of_prepared_quadric_ruling_values W.rays W.rays_eq
     W.closed W.planeMap hD hNode W.target_fan W.iso W.source_hom W.target_hom
     W.planeMap_over W.planeMap_birational u.fiber u.index u.first
@@ -108,29 +106,8 @@ theorem HirzebruchPlaneResolution.exists_sarkisov_step_of_high_fibers
     HasPlaneTargetDecrease A B rankTwo[M.basis] hD hNode
       (hirzebruchSarkisovBidegree M.fiberDegree.toNat 0) := by
   intro high hhigh hcenters
-  let : Nonempty A.fan.cones := A.isComplete.nonempty_cones
-  let : SmoothOfRelativeDimension 2 f[A] := by
-    rw [← rankTwo[M.basis], Fan.finiteFanScheme_over k₀]
-    exact A.isRegular.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
-  let : Smooth f[A] := SmoothOfRelativeDimension.smooth 2 _
-  let : IsNoetherian (A.fan.finiteFanScheme k₀) := isNoetherian_of_finiteType f[A]
-  have hinit := exists_positiveSection_selection_of_marked_high_fibers M.rays M.rays_eq
-    M.closed M.planeMap M.target_fan M.iso M.source_hom M.target_hom
-    M.planeMap_over M.planeMap_birational
-  simp only [high, M.fiberDegree_def, M.order_def, M.lineClass_def] at hhigh hcenters
-  obtain ⟨-, ⟨fiber, hmarks⟩, selected, hselect, hcard, hbound⟩ := hinit hhigh hcenters
-  simp only [← M.lineClass_def, ← M.order_def, ← M.sectionCenters_def] at hselect
-  have hpositive : M.sectionCenters.filter (fun j ↦ 0 < M.order j) = M.positiveCenters := by
-    ext j
-    simp
-  rw [hpositive] at hselect
-  let s : PositiveSectionMarking M _ :=
-    ⟨selected, hselect, hcard, fiber, Subtype.val, fun j ↦ (hmarks j).2.1,
-      fun j ↦ by simpa only [M.ruling_def] using (hmarks j).2.2.1,
-      fun j ↦ by simpa only [M.sectionCenters_def] using (hmarks j).2.2.2⟩
+  obtain ⟨-, -, s, -, hbound⟩ := M.exists_positiveSectionMarking hhigh hcenters
   let := hhigh.to_subtype
-  apply s.exists_sarkisov_step hD hNode
-  simpa only [s, PositiveSectionMarking.remainingCoefficient_def, M.fiberDegree_def,
-    M.fiberCoefficient_def, M.order_def, M.lineClass_def] using hbound
+  exact s.exists_sarkisov_step hD hNode hbound
 
 end TauCeti.Toric.Fan.LogarithmicProjection

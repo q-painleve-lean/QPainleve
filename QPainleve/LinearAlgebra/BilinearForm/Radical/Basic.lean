@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.LinearAlgebra.BilinearForm.QuotientDual
+public import QPainleve.LinearAlgebra.BilinearForm.Orthogonal
 public import TauCeti.Algebra.Module.Primitive.Basic
 public import Mathlib.LinearAlgebra.QuadraticForm.Radical
 

@@ -6,10 +6,12 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.LinearAlgebra.TensorProduct.Map
+public import Mathlib.RingTheory.Finiteness.Defs
 import TauCeti.LinearAlgebra.TensorProduct.Directed
+import Mathlib.RingTheory.TensorProduct.DirectLimitFG
 
 /-!
-# Tensoring the inclusion of a directed union
+# Tensoring inclusions and directed unions
 -/
 
 public section
@@ -42,5 +44,17 @@ theorem injective_lTensor_subtype_of_directed [Nonempty ι] {P : ι → Submodul
   rw [← LinearMap.comp_apply, ← LinearMap.comp_apply (Q.subtype.lTensor A),
     ← lTensor_comp, hc, lTensor_comp] at h
   exact congrArg _ ((e.lTensor A).injective (hi i h))
+
+/-- For a finitely generated submodule, tensor injectivity can be tested inside
+each finitely generated intermediate submodule. A tensor equality involves
+only a finite system of relations in the ambient module. -/
+theorem injective_lTensor_subtype_of_fg {P : Submodule R M} (hp : P.FG)
+    (hi : ∀ (Q : Submodule R M) (h : P ≤ Q), Q.FG →
+      Function.Injective ((inclusion h).lTensor A)) :
+    Function.Injective (P.subtype.lTensor A) := by
+  simp_rw [lTensor_inj_iff_rTensor_inj] at hi ⊢
+  intro x y heq
+  obtain ⟨Q, hPQ, hQ, hqq⟩ := TensorProduct.eq_of_fg_of_subtype_eq hp heq
+  exact hi Q hPQ hQ hqq
 
 end Submodule

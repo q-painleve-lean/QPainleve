@@ -14,7 +14,6 @@ public import QPainleve.Geometry.Toric.Fan.ProjectiveSpace.Plane
 public import QPainleve.Geometry.Toric.Fan.Ruling.Hirzebruch
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.PositiveSection.Selection
 
-import QPainleve.AlgebraicGeometry.Modules.Differentials.PoleIdeal
 import QPainleve.Geometry.Toric.Fan.Hirzebruch.Corner
 import QPainleve.Geometry.Toric.Fan.Logarithmic.Factorization.Iso
 import QPainleve.Geometry.Toric.Fan.Ruling.Hirzebruch.Marking
@@ -113,11 +112,13 @@ variable {A B : LogarithmicProjection k₀ i D} {b' : Basis (Fin 2) ℤ N}
   {hi : IsIntegralLattice i} {e n : ℕ} (M : HirzebruchPlaneResolution A B b' hi e n)
 
 include M in
-private theorem smooth : SmoothOfRelativeDimension 2 f[A] :=
+/-- The Hirzebruch source is a smooth surface over the base field. -/
+theorem smooth : SmoothOfRelativeDimension 2 f[A] :=
   rankTwo[M.basis] ▸ A.isRegular.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
 
 include M in
-private theorem noetherian : IsNoetherian (A.fan.finiteFanScheme k₀) :=
+/-- The Hirzebruch source is Noetherian. -/
+theorem noetherian : IsNoetherian (A.fan.finiteFanScheme k₀) :=
   let : SmoothOfRelativeDimension 2 f[A] := M.smooth
   let : Smooth f[A] := SmoothOfRelativeDimension.smooth 2 _
   isNoetherian_of_finiteType f[A]
@@ -184,6 +185,9 @@ theorem sectionCenters_def :
 /-- The strictly positive orders among the stages on the marked section. -/
 def positiveCenters : Finset (Fin n) := M.sectionCenters.filter (fun j ↦ 0 < M.order j)
 
+theorem positiveCenters_def :
+    M.positiveCenters = M.sectionCenters.filter (fun j ↦ 0 < M.order j) := (rfl)
+
 /-- The selected candidates are the section stages with strictly positive order. -/
 @[simp]
 theorem mem_positiveCenters (j : Fin n) :
@@ -235,18 +239,13 @@ theorem exists_first_max_of_positiveCenters_nonempty (h : M.positiveCenters.None
 
 end HirzebruchPlaneResolution
 
-/-- The marks carried through positive-section preparation. The selected set
-fills the remaining pivot slots, and each retained center is first over its
-point on its own invariant fiber, off the marked section. -/
+/-- The retained centers are first over their points on distinct invariant fibers,
+off the marked section. The resolution determines all remaining pivot orders. -/
 structure PositiveSectionMarking {A B : LogarithmicProjection k₀ i D} {b' : Basis (Fin 2) ℤ N}
     {hi : IsIntegralLattice i} {e n : ℕ}
     (M : HirzebruchPlaneResolution A B b' hi e n) (ι : Type*) where
-  /-- The remaining selected positive-section stages. -/
-  selected : Finset (Fin n)
-  /-- They are the largest positive section orders, with earlier stages first in ties. -/
-  selection : IsPositiveSectionSelection M.positiveCenters M.order e selected
-  /-- Every remaining slot has a positive pivot. -/
-  card_selected : selected.card = e
+  /-- There are enough positive centers to reach index zero. -/
+  le_card_positiveCenters : e ≤ M.positiveCenters.card
   /-- The invariant fiber of each retained mark. -/
   fiber : ι ↪ Fin 2
   /-- The stage of each retained mark in the current tower. -/
@@ -258,69 +257,6 @@ structure PositiveSectionMarking {A B : LogarithmicProjection k₀ i D} {b' : Ba
   /-- The retained point is off the marked section in the tower. -/
   off_section : ∀ a, index a ∉ M.sectionCenters
 
-namespace PositiveSectionMarking
-
-variable {A B : LogarithmicProjection k₀ i D} {b' : Basis (Fin 2) ℤ N}
-  {hi : IsIntegralLattice i} {e n : ℕ} {ι : Type*}
-  {M : HirzebruchPlaneResolution A B b' hi e n}
-
-/-- The fiber coefficient left after the remaining selected pivots. -/
-def remainingCoefficient (s : PositiveSectionMarking M ι) : ℤ :=
-  M.fiberCoefficient - ∑ j ∈ s.selected, M.order j
-
-/-- The remaining coefficient subtracts exactly the orders in the current selection. -/
-theorem remainingCoefficient_def (s : PositiveSectionMarking M ι) :
-    s.remainingCoefficient = M.fiberCoefficient - ∑ j ∈ s.selected, M.order j := (rfl)
-
-/-- At index zero no selected pivot contributes to the remaining coefficient. -/
-@[simp]
-theorem remainingCoefficient_zero {M : HirzebruchPlaneResolution A B b' hi 0 n}
-    (s : PositiveSectionMarking M ι) : s.remainingCoefficient = M.fiberCoefficient := by
-  rw [remainingCoefficient, Finset.card_eq_zero.mp s.card_selected, Finset.sum_empty, sub_zero]
-
-/-- Transport the selected stages through a resolved pivot. The reverse center
-contributes no positive section order, and the retained section stages
-keep their orders and incidence. The remaining coefficient is invariant, and
-the transported marking records the specified retained first centers. -/
-private theorem exists_of_pivot {C : LogarithmicProjection k₀ i D}
-    {M : HirzebruchPlaneResolution A B b' hi (e + 1) (n + 1)}
-    (s : PositiveSectionMarking M ι) {M' : HirzebruchPlaneResolution C B b' hi e (1 + n)}
-    (j : Fin (n + 1)) (hj : j ∈ M.positiveCenters)
-    (hmax : ∀ l ∈ M.positiveCenters, M.order l ≤ M.order j)
-    (hearly : ∀ l ∈ M.positiveCenters, l < j → M.order l < M.order j)
-    (hhead : Fin.castAdd n (0 : Fin 1) ∉ M'.positiveCenters)
-    (hsection : ∀ l : Fin n, l.natAdd 1 ∈ M'.sectionCenters ↔ j.succAbove l ∈ M.sectionCenters)
-    (horder : ∀ l : Fin n, j.succAbove l ∈ M.sectionCenters →
-      M'.order (l.natAdd 1) = M.order (j.succAbove l))
-    (hcoef : M'.fiberCoefficient = M.fiberCoefficient - M.order j)
-    (fiber : ι ↪ Fin 2) (index : ι → Fin (1 + n))
-    (hfirst : ∀ a, ∀ l < index a, M'.closed.baseCenter l ≠ M'.closed.baseCenter (index a))
-    (hvalue : ∀ a, M'.ruling (M'.closed.baseCenter (index a)) = coordPoint[fiber a] pt)
-    (hoff : ∀ a, index a ∉ M'.sectionCenters) :
-    ∃ s' : PositiveSectionMarking M' ι, s'.index = index ∧
-      s'.remainingCoefficient = s.remainingCoefficient := by
-  have hstages (l : Fin n) :
-      l.natAdd 1 ∈ M'.positiveCenters ↔ j.succAbove l ∈ M.positiveCenters := by
-    simp only [HirzebruchPlaneResolution.mem_positiveCenters, hsection]
-    exact and_congr_right (fun hl ↦ by rw [horder l hl])
-  obtain ⟨selected, hs, -, hsum⟩ := s.selection.of_pivot hj hmax hearly hhead hstages
-    (fun l hl ↦ horder l ((M.mem_positiveCenters _).mp hl).1)
-  have hcard : selected.card = e := by
-    rw [hs.card_eq, min_eq_left]
-    have hsub := s.selection.subset
-    have hp := s.selection.mem_of_earliest_max hj hmax hearly
-    have hle : (s.selected.erase j).card ≤ M'.positiveCenters.card := by
-      refine Finset.card_le_card_of_surjOn (Fin.addCases (fun _ : Fin 1 ↦ j) j.succAbove) ?_
-      intro l hl
-      obtain ⟨hne, hl⟩ := Finset.mem_erase.mp hl
-      obtain ⟨t, rfl⟩ := Fin.exists_succAbove_eq_iff.mpr hne
-      exact ⟨t.natAdd 1, (hstages t).mpr (hsub hl), Fin.addCases_right ..⟩
-    rwa [Finset.card_erase_of_mem hp, s.card_selected, Nat.add_sub_cancel] at hle
-  refine ⟨⟨selected, hs, hcard, fiber, index, hfirst, hvalue, hoff⟩, rfl, ?_⟩
-  rw [remainingCoefficient, hcoef, hsum, remainingCoefficient]
-
-end PositiveSectionMarking
-
 section Pivot
 
 variable [IsAlgClosed k₀]
@@ -330,7 +266,8 @@ variable {A B : LogarithmicProjection k₀ i D} {b' : Basis (Fin 2) ℤ N}
 local notation "head" => Fin.castAdd n (0 : Fin 1)
 
 omit [IsAlgClosed k₀] in
-private theorem HirzebruchPlaneResolution.iso_isOver
+/-- The identification with the resolving tower respects the base field. -/
+theorem HirzebruchPlaneResolution.iso_isOver
     (M : HirzebruchPlaneResolution A B b' hi e n) :
     let : M.top.Over S := ⟨M.tower.toBase ≫ f[A]⟩
     M.iso.hom.IsOver S := by
@@ -339,7 +276,8 @@ private theorem HirzebruchPlaneResolution.iso_isOver
   exact ⟨(Category.assoc M.iso.hom M.tower.toBase f[A]).symm.trans
     (M.source_hom ▸ comp_over A.hom S)⟩
 
-private theorem HirzebruchPlaneResolution.source_pole
+/-- The source boundary pulls back to the marked pole divisor times the ramification ideal. -/
+theorem HirzebruchPlaneResolution.source_pole
     (M : HirzebruchPlaneResolution A B b' hi e n) :
     let : SmoothOfRelativeDimension 2 f[A] := M.smooth
     (A.fan.boundaryIdealSheaf k₀).comap M.tower.toBase =
@@ -350,15 +288,9 @@ private theorem HirzebruchPlaneResolution.source_pole
   let : M.tower.toBase.IsOver S := ⟨rfl⟩
   let : SmoothOfRelativeDimension 2 (M.top ↘ S) := M.closed.smoothOfRelativeDimension f[A]
   let : M.iso.hom.IsOver S := M.iso_isOver
-  let : Smooth (X ↘ S) := SmoothOfRelativeDimension.smooth 2 _
-  have h := comap_eq_mul_ramificationIdealSheaf_comp_iff_of_isIso k₀ M.iso.hom M.tower.toBase 2
-    (D := A.fan.boundaryIdealSheaf k₀) (Q := D)
-  rw [IsIso.inv_eq_of_hom_inv_id M.iso.hom_inv_id] at h
   rw [M.closed.ramificationIdealSheafToBase_def k₀]
-  have hcomap := congrArg (A.fan.boundaryIdealSheaf k₀).comap
-    M.source_hom
-  exact h.mp (hcomap.symm.trans (A.comap_boundaryIdeal.trans
-    (congrArg (D * ·) (ramificationIdealSheaf_congr k₀ M.source_hom))))
+  exact A.comap_boundaryIdeal_of_eq_iso_comp rankTwo[M.basis] M.iso A.isComplete
+    M.tower.toBase rfl (heq_of_eq M.source_hom)
 
 private theorem HirzebruchPlaneResolution.exists_lift_pivot_path [PreirreducibleSpace X]
     (M : HirzebruchPlaneResolution A B b' hi e n)
@@ -611,21 +543,20 @@ theorem exists_marked_quadric_of_positive_section_pivots [PreirreducibleSpace X]
     (M : HirzebruchPlaneResolution A B b' hi e n) (s : PositiveSectionMarking M ι) :
     ∃ (C : LogarithmicProjection k₀ i D) (m : ℕ) (W : HirzebruchPlaneResolution C B b' hi 0 m)
       (u : PositiveSectionMarking W ι), Nonempty (SarkisovPath A C) ∧ m = n ∧
-      W.fiberDegree = M.fiberDegree ∧ W.fiberCoefficient = s.remainingCoefficient ∧
+      W.fiberDegree = M.fiberDegree ∧
+      W.fiberCoefficient = preparedFiberCoefficient M.positiveCenters M.order e M.fiberCoefficient ∧
       ∀ a, M.order (s.index a) ≤ W.order (u.index a) := by
   induction e generalizing A n with
   | zero =>
-    exact ⟨A, n, M, s, ⟨Quiver.Path.nil⟩, rfl, rfl, s.remainingCoefficient_zero.symm,
+    exact ⟨A, n, M, s, ⟨Quiver.Path.nil⟩, rfl, rfl, (preparedFiberCoefficient_zero ..).symm,
       fun _ ↦ le_rfl⟩
   | succ k ih =>
-    have hnonempty : s.selected.Nonempty :=
-      Finset.card_pos.mp (s.card_selected.symm ▸ Nat.succ_pos k : 0 < s.selected.card)
-    obtain ⟨j, hj⟩ := hnonempty
+    have hnonempty := Finset.card_pos.mp ((Nat.succ_pos k).trans_le s.le_card_positiveCenters)
     cases n with
-    | zero => exact Fin.elim0 j
+    | zero => exact Fin.elim0 hnonempty.choose
     | succ l =>
       obtain ⟨p, hp, hmax, hearly, hfirst, hcase⟩ :=
-        M.exists_first_max_of_positiveCenters_nonempty ⟨j, s.selection.subset hj⟩
+        M.exists_first_max_of_positiveCenters_nonempty hnonempty
       have hpsec := ((M.mem_positiveCenters p).mp hp).1
       obtain ⟨pivot⟩ : Nonempty (PositiveSectionPivot M s p) := by
         rcases hcase with ⟨σ, _, hσ, hsec, _, hc⟩ | ⟨c, hc⟩
@@ -634,11 +565,19 @@ theorem exists_marked_quadric_of_positive_section_pivots [PreirreducibleSpace X]
       choose index hfirst' hvalue hoff hretained using pivot.retained
       have hhead : Fin.castAdd l (0 : Fin 1) ∉ pivot.resolution.positiveCenters :=
         fun h ↦ pivot.reverse_off_section ((pivot.resolution.mem_positiveCenters _).mp h).1
-      obtain ⟨t, ht, hremain⟩ := s.exists_of_pivot p hp hmax hearly hhead pivot.section_iff
-        (fun q _ ↦ pivot.order q) pivot.coefficient pivot.fiber index hfirst' hvalue hoff
+      have hstages (q : Fin l) :
+          q.natAdd 1 ∈ pivot.resolution.positiveCenters ↔ p.succAbove q ∈ M.positiveCenters := by
+        simp only [HirzebruchPlaneResolution.mem_positiveCenters, pivot.section_iff, pivot.order]
+      obtain ⟨hcard, -, hsum⟩ := positiveSectionSelection_pivot k hp hmax hearly hhead hstages
+        (fun q _ ↦ pivot.order q)
+      have hremain := hsum M.fiberCoefficient
+      rw [← pivot.coefficient] at hremain
+      let t : PositiveSectionMarking pivot.resolution ι :=
+        ⟨by rw [hcard]; exact Nat.le_sub_one_of_lt s.le_card_positiveCenters,
+          pivot.fiber, index, hfirst', hvalue, hoff⟩
       obtain ⟨E, m, W, u, ⟨w⟩, hm, hdeg', hcoef', hretained'⟩ := ih pivot.resolution t
       refine ⟨E, m, W, u, ⟨Quiver.Path.comp pivot.path w⟩, hm.trans (Nat.add_comm 1 l),
         hdeg'.trans pivot.degree, hcoef'.trans hremain, fun a ↦ (hretained a).trans ?_⟩
-      simpa only [ht] using hretained' a
+      exact hretained' a
 
 end TauCeti.Toric.Fan.LogarithmicProjection

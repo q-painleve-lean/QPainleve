@@ -31,17 +31,13 @@ namespace QPainleve.Toric
 universe u
 
 variable {N : Type*} {ι : Type u} [AddCommGroup N] [Fintype ι]
-  (b : Module.Basis (Fin 2) ℤ N) (v : ι → N)
-local notation "L" => Fintype.linearCombination ℤ v
-local notation "roots" => Set.ofPred (fun x : (L).ker ↦ relationNorm b v x = 2)
-
-variable {b v} {d : (Fintype.linearCombination ℤ v).ker}
+  [hN : Nonempty (Module.Basis (Fin 2) ℤ N)] {v : ι → N} {d : (Fintype.linearCombination ℤ v).ker}
 variable {R : Type*} [CommRing R] {t : ι → Rˣ}
 local notation "q" => periodMap v t (ofAdd d)
 
 /-- Distinct labels and integral translates on a common ray remain apart over
 every base ring. This includes two different translates of the same label. -/
-theorem isUnit_sub_translates (h : Admissible d roots (periodMap v t))
+theorem isUnit_sub_translates (h : Admissible d (relationRoots v) (periodMap v t))
     {i j : ι} (hv : v i = v j) {m n : ℤ} (hne : (i, m) ≠ (j, n)) :
     IsUnit ((↑(t i * q ^ m) : R) - ↑(t j * q ^ n)) := by
   rw [admissible_iff_isUnit_sub] at h
@@ -53,6 +49,8 @@ theorem isUnit_sub_translates (h : Admissible d roots (periodMap v t))
     rcases hmn.lt_or_gt with hlt | hgt
     · exact IsUnit.sub_iff.mpr (Units.isUnit_zpow_mul_sub_zpow_mul_of_lt hq (t i) n m hlt)
     exact Units.isUnit_zpow_mul_sub_zpow_mul_of_lt hq (t i) m n hgt
+  have ⟨b⟩ := hN
+  simp only [mem_relationRoots_iff v b] at hr
   have ha := (avoidsRootPowers_iff b v t q).mpr hr
   exact Units.isUnit_mul_zpow_sub_mul_zpow
     (ha.isUnit_div_sub_zpow (Ne.symm hij) hv.symm (n - m))
@@ -67,7 +65,7 @@ local notation "Q" => periodMap v c (ofAdd d)
 /-- Any finite injective selection of label and exponent pairs defines a family of
 centers in the distinct-center open, even on a nonreduced base. -/
 theorem range_translatedCenters_subset_distinctCentersOpen
-    (hc : Admissible d roots (periodMap v c)) (a : J → ι × ℤ)
+    (hc : Admissible d (relationRoots v) (periodMap v c)) (a : J → ι × ℤ)
     (ha : Function.Injective a) :
     let t (j : J) := c (a j).1 * Q ^ (a j).2
     let pt := (pointsEquiv B (J → ℤ)).symm (freeAbelianPiCharEquiv.symm t)
@@ -90,14 +88,14 @@ end Families
 
 section Universal
 
-variable (b v d) (k : Type u) [CommRing k] [DecidableEq ι]
+variable (v d) (k : Type u) [CommRing k] [DecidableEq ι]
 
-local notation "C" => CenterRing k v d roots
+local notation "C" => CenterRing k v d (relationRoots v)
 
 /-- The universal admissible center family takes values in the noncollision open. -/
 theorem range_centerRing_subset_distinctCentersOpen :
     Set.range (Spec.algebraMap (AddMonoidAlgebra k (ι → ℤ)) C) ⊆ distinctCentersOpen k v := by
-  let p := centerPointsEquiv k v d roots (AlgHom.id k C)
+  let p := centerPointsEquiv k v d (relationRoots v) (AlgHom.id k C)
   apply range_map_subset_distinctCentersOpen_of_isUnit_sub k v
     (algebraMap (AddMonoidAlgebra k (ι → ℤ)) C)
   intro i j hij hs
