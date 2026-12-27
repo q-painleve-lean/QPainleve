@@ -83,6 +83,13 @@ theorem periodDenominators_le_nonZeroDivisors [IsDomain k] [Module.IsTorsionFree
   denominators_le_nonZeroDivisors (fun _ _ he ↦ AddMonoidAlgebra.of_injective
     (congrArg Units.val he)) h
 
+/-- The admissible period ring is a normal domain over every normal domain. -/
+theorem periodRing_normal [IsDomain k] [IsIntegrallyClosed k] [Module.IsTorsionFree ℤ K]
+    (h : 0 ∉ excluded d roots) :
+    IsDomain (PeriodRing k d roots) ∧ IsIntegrallyClosed (PeriodRing k d roots) :=
+  have hs := periodDenominators_le_nonZeroDivisors k d roots h
+  ⟨IsLocalization.isDomain_localization hs, isIntegrallyClosed_of_isLocalization _ _ hs⟩
+
 /-- Admissible periods are represented on the relation lattice itself. -/
 def periodPointsEquiv :
     (PeriodRing k d roots →ₐ[k] A) ≃
@@ -132,9 +139,7 @@ theorem map_centers {ι : Type*} [Finite ι] (f : AddMonoidAlgebra k (ι → ℤ
       freeAbelianPiCharEquiv (algHomCharEquiv k (ι → ℤ) f) := by
   classical
   funext i
-  rw [centers_apply, freeAbelianPiCharEquiv_apply]
-  apply Units.ext
-  rw [val_algHomCharEquiv, Units.coe_map, val_groupAlgebraUnit]
+  rw [centers, algHomCharEquiv_eq, freeAbelianPiCharEquiv_apply, freeAbelianPiCharEquiv_apply]
   rfl
 
 /-- The universal signed period has the signed inverse Laurent monomial as its value. -/
@@ -146,14 +151,9 @@ theorem periodMap_centers_apply (x : Multiplicative L) :
 /-- The universal signed periods of distinct relations are distinct, in all characteristics. -/
 theorem periodMap_centers_injective [Nontrivial k] :
     Function.Injective (periodMap v (centers k ι)) := by
-  classical
   intro x y he
   rw [periodMap_centers_apply, periodMap_centers_apply] at he
-  apply toAdd.injective
-  apply Subtype.ext
-  by_contra hn
-  have hc := congrArg (fun u ↦ (u : AddMonoidAlgebra k (ι → ℤ)).coeff (-x.toAdd.val))
-    (congrArg Units.val he)
+  have hc := congrArg Units.val he
   have hsign (z : Multiplicative L) :
       (signChar v (A := AddMonoidAlgebra k (ι → ℤ)) z : AddMonoidAlgebra k (ι → ℤ)) =
         algebraMap k _ (signChar v (A := k) z : k) := by
@@ -165,8 +165,11 @@ theorem periodMap_centers_injective [Nontrivial k] :
       (map_torusCharacter (algebraMap k (AddMonoidAlgebra k (ι → ℤ)))
         (fun _ ↦ (-1 : kˣ)) z.toAdd.val).symm)
   simp only [Units.val_mul, hsign, val_inv_groupAlgebraUnit, AddMonoidAlgebra.coe_algebraMap,
-    Function.comp_apply, AddMonoidAlgebra.single_mul_single] at hc
-  simp [hn] at hc
+    Function.comp_apply, AddMonoidAlgebra.single_mul_single, zero_add, mul_one,
+    Algebra.algebraMap_self_apply] at hc
+  have hne := (signChar v (A := k) x).ne_zero
+  have hxy := (AddMonoidAlgebra.single_inj.mp hc).resolve_right fun he ↦ hne he.1
+  exact toAdd.injective (Subtype.ext (neg_injective hxy.1))
 
 variable (d : LinearMap.ker (Fintype.linearCombination ℤ v))
     (roots : Set (LinearMap.ker (Fintype.linearCombination ℤ v)))
@@ -179,6 +182,12 @@ theorem centerDenominators_le_nonZeroDivisors [IsDomain k] (h : 0 ∉ excluded d
     denominators d roots (periodMap v (centers k ι)) ≤
       nonZeroDivisors (AddMonoidAlgebra k (ι → ℤ)) :=
   denominators_le_nonZeroDivisors (periodMap_centers_injective k v) h
+
+/-- The centre ring is a normal domain over every normal domain. -/
+theorem centerRing_normal [IsDomain k] [IsIntegrallyClosed k] (h : 0 ∉ excluded d roots) :
+    IsDomain (CenterRing k v d roots) ∧ IsIntegrallyClosed (CenterRing k v d roots) :=
+  have hs := centerDenominators_le_nonZeroDivisors k v d roots h
+  ⟨IsLocalization.isDomain_localization hs, isIntegrallyClosed_of_isLocalization _ _ hs⟩
 
 /-- Coordinates on the admissible centre torus over any coefficient algebra. -/
 def centerPointsEquiv :
@@ -220,26 +229,6 @@ theorem centerPointsEquiv_symm_apply
   rw [← centerPointsEquiv_apply, Equiv.apply_symm_apply]
 
 end Centers
-
-section Normality
-
-variable [IsDomain k]
-
-/-- The localization of a lattice algebra at period binomials is a domain as soon as the
-denominators are regular. This applies to the two tori independently of the rank. -/
-theorem coord_isDomain {M : Type*} [AddCommGroup M] [Module.IsTorsionFree ℤ M]
-    {a : Multiplicative K →* (AddMonoidAlgebra k M)ˣ}
-    (h : denominators d roots a ≤ nonZeroDivisors _) : IsDomain (Coord d roots a) :=
-  IsLocalization.isDomain_of_le_nonZeroDivisors _ h
-
-/-- Integral closedness survives the infinite localization of either character algebra. -/
-theorem coord_isIntegrallyClosed [IsIntegrallyClosed k]
-    {M : Type*} [AddCommGroup M] [Module.IsTorsionFree ℤ M]
-    {a : Multiplicative K →* (AddMonoidAlgebra k M)ˣ}
-    (h : denominators d roots a ≤ nonZeroDivisors _) : IsIntegrallyClosed (Coord d roots a) :=
-  isIntegrallyClosed_of_isLocalization _ _ h
-
-end Normality
 
 /-- Finite rank is enough for the ascending chain condition, even with infinitely many
 excluded exponents. -/
