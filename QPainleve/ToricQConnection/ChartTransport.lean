@@ -9,6 +9,7 @@ public import QPainleve.GroupTheory.Commutator.IntegralPowers
 public import QPainleve.Algebra.Module.Submodule.Pointwise
 public import QPainleve.Algebra.Algebra.Units
 import Mathlib.GroupTheory.OrderOfElement
+import TauCeti.Algebra.Group.Action.SemiconjBy
 
 /-!
 # Coordinate changes for transport of finite-site lattices
@@ -31,28 +32,17 @@ section Coordinate
 
 variable {R A : Type*} [CommSemiring R] [Semiring A] [Algebra R A]
     {F : Aˣ} {X : A} {q : Rˣ}
-    (h : (F : A) * X = algebraMap R A (↑q) * X * (F : A))
+    (h : (F : A) * X = q • (X * (F : A)))
 
 include h
-
-/-- Signed iterates multiply an arbitrary base coordinate by the corresponding
-power of `q`. This includes the formal parameter at the origin. -/
-theorem zpow_coordinate (i : ℤ) :
-    (↑(F ^ i) : A) * X = algebraMap R A (↑(q ^ i)) * X * (↑(F ^ i) : A) := by
-  have hs : SemiconjBy X (↑(Units.map (algebraMap R A : R →* A) q * F) : A) (F : A) := by
-    change X * (algebraMap R A (↑q) * (F : A)) = _
-    rw [← mul_assoc, ← Algebra.commutes, h]
-  have hi := (hs.units_zpow_right i).eq
-  rw [(Algebra.commute_units_map_left q F).mul_zpow, ← map_zpow] at hi
-  change X * (algebraMap R A (↑(q ^ i)) * (↑(F ^ i) : A)) = _ at hi
-  rw [← mul_assoc, ← Algebra.commutes] at hi
-  exact hi.symm
 
 /-- Transport by a signed power preserves invariance under the coordinate. -/
 theorem coordinate_smul_zpow {M : Type*} [AddCommMonoid M] [Module R M] [Module A M]
     [IsScalarTower R A M] {L : Submodule R M} (hL : X • L = L) (i : ℤ) :
     X • F ^ i • L = F ^ i • L := by
-  have he := congrArg (fun g ↦ g • L) (zpow_coordinate h i)
+  have hi := TauCeti.zpow_mul_eq_smul_of_mul_eq_smul_left h i
+  rw [Units.smul_def, Algebra.smul_def, ← mul_assoc] at hi
+  have he := congrArg (fun g ↦ g • L) hi
   rw [mul_smul, hL, mul_smul, mul_smul] at he
   exact (Submodule.units_map_algebraMap_smul (A := A) (q ^ i) _).symm.trans he.symm
 
@@ -114,7 +104,8 @@ theorem zpow_shear_smul (u : Rˣ) (k i : ℤ) {L : Submodule R M} (hL : X • L 
     (C u * X ^ k * F) ^ i • L = F ^ i • L := by
   rw [zpow_twisted_shear h, mul_smul, mul_smul, Submodule.units_map_algebraMap_smul]
   exact smul_eq_self_of_mem_zpowers (Subgroup.zpow_mem_zpowers X (k * i))
-    (coordinate_smul_zpow (X := X.val) (congrArg Units.val h) hL i)
+    (coordinate_smul_zpow (X := X.val) (F := F) (q := q)
+      (by rw [Units.smul_def, Algebra.smul_def, ← mul_assoc]; exact congrArg Units.val h) hL i)
 
 end Submodule
 
@@ -129,16 +120,18 @@ local notation "C" => Units.map (algebraMap R A : R →* A)
 /-- Pulling the local equation at `q^i ξ` back to the original chart multiplies it
 by the unit `q^i`. This calculation is in the coefficient algebra, before taking
 any quotient or completion. -/
-theorem zpow_sub_coordinate (h : (F : A) * X = algebraMap R A (↑q) * X * (F : A)) (ξ : R) (i : ℤ) :
+theorem zpow_sub_coordinate (h : (F : A) * X = q • (X * (F : A))) (ξ : R) (i : ℤ) :
     (↑(F ^ i) : A) * (X - algebraMap R A (↑(q ^ i) * ξ)) =
       (↑(q ^ i) : R) • (X - algebraMap R A ξ) * ↑(F ^ i) := by
-  rw [mul_sub, zpow_coordinate h, ← Algebra.commutes, map_mul,
+  have hi := TauCeti.zpow_mul_eq_smul_of_mul_eq_smul_left h i
+  rw [Units.smul_def, Algebra.smul_def, ← mul_assoc] at hi
+  rw [mul_sub, hi, ← Algebra.commutes, map_mul,
     Algebra.smul_def, mul_sub, sub_mul]
 
 /-- Simultaneous rescaling of the coordinate and its centre changes the local
-equation by the same coefficient unit. -/
-theorem rescale_sub_coordinate (X : A) (ξ : R) (u : Rˣ) :
-    algebraMap R A ↑u * X - algebraMap R A (↑u * ξ) = (u : R) • (X - algebraMap R A ξ) := by
+equation by the same scalar. -/
+theorem rescale_sub_coordinate (X : A) (ξ u : R) :
+    algebraMap R A u * X - algebraMap R A (u * ξ) = u • (X - algebraMap R A ξ) := by
   rw [map_mul, Algebra.smul_def, mul_sub]
 
 variable {M : Type*} [AddCommGroup M] [Module R M] [Module A M] [IsScalarTower R A M]
@@ -154,7 +147,7 @@ theorem rescale_sub_coordinate_pow_smul (X : A) (ξ : R) (u : Rˣ) (n : ℕ)
 /-- Transport respects each power of the local parameter on every submodule.
 Consequently any pair of prescribed powers bounding a lattice transports to the
 same pair of powers at the new centre. -/
-theorem zpow_sub_coordinate_pow_smul (h : (F : A) * X = algebraMap R A (↑q) * X * (F : A))
+theorem zpow_sub_coordinate_pow_smul (h : (F : A) * X = q • (X * (F : A)))
     (ξ : R) (i : ℤ) (n : ℕ) (L : Submodule R M) :
     F ^ i • ((X - algebraMap R A (↑(q ^ i) * ξ)) ^ n • L) =
       (X - algebraMap R A ξ) ^ n • F ^ i • L := by
@@ -178,7 +171,8 @@ theorem zpow_chart_parameter_smul {X : Aˣ} (h : F * X = C q * X * F)
       Algebra.mul_sub_algebraMap_pow_commutes X.val (↑(q ^ i) * ξ) n, mul_smul]
     exact congrArg (_ • ·) hL
   rw [rescale_sub_coordinate_pow_smul, zpow_shear_smul h v k i hi,
-    zpow_sub_coordinate_pow_smul (X := X.val) (congrArg Units.val h)]
+    zpow_sub_coordinate_pow_smul (X := X.val) (F := F) (q := q)
+      (by rw [Units.smul_def, Algebra.smul_def, ← mul_assoc]; exact congrArg Units.val h)]
 
 end Parameters
 
