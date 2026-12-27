@@ -6,10 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.LocalProperties.Fiber.Basic
-import TauCeti.LinearAlgebra.Exact
-import TauCeti.RingTheory.LocalProperties.Fiber.Splitting
+public import QPainleve.RingTheory.LocalProperties.Fiber.Exact
 import TauCeti.LinearAlgebra.TensorProduct.TensorKer
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
 /-!
 # Stabilization of a directed family on residue fields
@@ -67,22 +65,6 @@ theorem surjective_of_directed_range_of_injective_fibers
   obtain ⟨k, hik, hjk⟩ := hd i j
   exact hjk.trans (range_eq_of_le_of_injective_fibers hik (hi k) (hf i) (hr i k)).ge
 
-/-- The fiber dimension of a cokernel when the presentation stays injective after
-base change to an arbitrary field. Unlike
-`LinearMap.finrank_fiber_quotient_range_add_finrank_fiber`, this does not need
-a finite source. -/
-theorem finrank_baseChange_quotient_range_add [Module.Finite R B] (f : A →ₗ[R] B)
-    (K : Type*) [Field K] [Algebra R K] (hf : Function.Injective (f.lTensor K)) :
-    finrank K (K ⊗[R] (B ⧸ range f)) + finrank K (K ⊗[R] A) = finrank K (K ⊗[R] B) := by
-  let q := (range f).mkQ
-  have he : Function.Exact (f.baseChange K) (q.baseChange K) := by
-    rw [baseChange_eq_lTensor, baseChange_eq_lTensor]
-    exact lTensor_exact K f.exact_map_mkQ_range (Submodule.mkQ_surjective _)
-  have hs : Function.Surjective (q.baseChange K) := by
-    rw [baseChange_eq_lTensor]
-    exact lTensor_surjective K (Submodule.mkQ_surjective _)
-  exact (add_comm _ _).trans (he.finrank_eq_add hf hs).symm
-
 section
 
 variable {ι : Type*} {U V : ι → Type*} [∀ i, AddCommGroup (U i)] [∀ i, Module R (U i)]
@@ -139,18 +121,9 @@ theorem finite_projective_of_directed_range_of_exact_fibers
   have hs := surjective_of_directed_range_of_exact_fibers (d := d) f g hd hex he
     hi hf hr i
   have hleft := (f i).exists_leftInverse_iff_forall_injective_lTensor_residueField.mpr (hi i)
-  obtain ⟨t, ht⟩ := hleft
-  have hinj := injective_of_comp_eq_id _ _ ht
-  have hright := ((he i).split_tfae hinj hs).out 2 1
-  obtain ⟨s, hsg⟩ := hright.mp ⟨t, ht⟩
-  refine ⟨Module.Finite.of_surjective _ hs, Module.Projective.of_split _ _ hsg, fun p ↦ ?_⟩
-  let e := (he i).linearEquivOfSurjective hs
-  rw [← (LinearEquiv.baseChange R p.asIdeal.ResidueField _ _ e).finrank_eq]
-  have hi' : Function.Injective ((f i).lTensor p.asIdeal.ResidueField) := by
-    apply injective_of_comp_eq_id _ (t.lTensor p.asIdeal.ResidueField)
-    rw [← lTensor_comp, ht, lTensor_id]
-  exact Nat.add_right_cancel ((finrank_baseChange_quotient_range_add (f i)
-    p.asIdeal.ResidueField hi').trans (hri p))
+  obtain ⟨hfin, hproj, hrank⟩ := finite_projective_of_split_exact (he i) hs hleft
+  refine ⟨hfin, hproj, fun p ↦ ?_⟩
+  exact Nat.add_right_cancel ((hrank p.asIdeal.ResidueField).trans (hri p))
 
 end
 

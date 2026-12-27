@@ -7,7 +7,7 @@ module
 
 public import QPainleve.ToricQConnection.Filtration.Grade
 public import QPainleve.Algebra.Module.Filtration.Simultaneous
-public import QPainleve.Algebra.Module.Filtration.Coefficient
+public import QPainleve.Algebra.Module.Filtration.Coefficient.Basic
 import all QPainleve.Algebra.Module.Filtration.Intersection
 
 /-! # Simultaneous coefficients of a positive filtration interval -/
@@ -21,7 +21,7 @@ namespace QPainleve.ToricQConnection.Filtration
 variable {ι R M : Type*} [Fintype ι] [CommRing R] [AddCommGroup M] [Module R M]
   {F : ι → ℤ → Submodule R M} {d l r : ι → ℤ}
   (hf : HasExpectedFibers F d) (ha : ∀ i, Antitone (F i)) (hex : ∀ i, ⨆ n, F i n = ⊤)
-  (hd : 0 ≤ d) (hk : ∀ i, ∃ k, k ≠ i ∧ 0 < d k) (hr : r ⬝ᵥ d < 1)
+  (hd : 0 ≤ d) (hk : ∀ i, l i < r i → ∃ k, k ≠ i ∧ 0 < d k) (hr : r ⬝ᵥ d < 1)
 
 include hf ha hex hd hk hr in
 /-- Each grade below the upper bound lifts while retaining the other upper bounds. -/
@@ -39,7 +39,7 @@ theorem HasExpectedFibers.hasGradeLifts : Subquotient.HasGradeLifts F l r := by
     · simp [b, h]
   have hlt := lt_of_le_of_lt (dotProduct_le_dotProduct_of_nonneg_right he hd) hr
   rw [add_dotProduct, single_dotProduct, one_mul] at hlt
-  obtain ⟨y, hy⟩ := (finite_projective_grade ha hex hd (hk i) hf s).2.2.2
+  obtain ⟨y, hy⟩ := (finite_projective_grade ha hex hd (hk i (hs.1.trans_lt hs.2)) hf s).2.2.2
     ⟨b, hb, hlt⟩ (Submodule.Quotient.mk (⟨x, hx⟩ : F i s))
   have hm := (mem_intersectionStep F).mp y.property
   refine ⟨y.val, by simpa only [hb] using hm i, fun j h ↦ ?_, ?_⟩
@@ -79,18 +79,27 @@ def coefficientEquivBaseChange (S : Type*) [CommRing S] [Algebra R S] :
       ∀ i, ∀ s : Set.Ico (l i) (r i), S ⊗[R] (F i s).Subquotient (F i (s + 1)) :=
   Subquotient.intervalEquivBaseChange ha hl lifts splitAt S
 
-@[simp] theorem coefficientEquivBaseChange_tmul_mk (a : S) (x : intersectionStep F l)
+/-- On a pure tensor, each coefficient is the scalar extension of the corresponding
+coefficient of the original quotient class. -/
+@[simp] theorem coefficientEquivBaseChange_tmul (a : S)
+    (q : (intersectionStep F l).Subquotient (intersectionStep F r)) (i : ι)
+    (s : Set.Ico (l i) (r i)) :
+    coefficientEquivBaseChange hf ha hex hd hk hr hl hc hs S (a ⊗ₜ[R] q) i s =
+      a ⊗ₜ[R] coefficientEquiv hf ha hex hd hk hr hl hc hs q i s :=
+  Subquotient.intervalEquivBaseChange_tmul ha hl lifts splitAt S a q i s
+
+theorem coefficientEquivBaseChange_tmul_mk (a : S) (x : intersectionStep F l)
     (i : ι) (s : Set.Ico (l i) (r i)) :
     coefficientEquivBaseChange hf ha hex hd hk hr hl hc hs S
       (a ⊗ₜ[R] Submodule.Quotient.mk x) i s =
       a ⊗ₜ[R] Module.End.filtrationCoeff (ha i) (hex i)
         (fun n hn ↦ hc i n (hn.trans_lt s.property.2)) (hs i s s.property) x.val := by
-  erw [coefficientEquivBaseChange, Subquotient.intervalEquivBaseChange_tmul,
-    Subquotient.intervalEquiv_mk, Module.End.filtrationIntervalEquiv_mk]
+  rw [coefficientEquivBaseChange_tmul, coefficientEquiv_mk]
 
 /-- The natural map from a higher pair of bounds to a lower one
 retains the common coefficients and inserts zeros below the source interval. -/
 theorem coefficientEquiv_map {l' r' : ι → ℤ}
+    (hk' : ∀ i, l' i < r' i → ∃ k, k ≠ i ∧ 0 < d k)
     (hl' : l' ≤ r') (hr' : r' ⬝ᵥ d < 1) (hl₀ : l ≤ l') (hr₀ : r ≤ r')
     (hc' : ∀ i, ∀ n < r' i, ∀ x ∈ F i n, C i x - c i n • x ∈ F i (n + 1))
     (hs' : ∀ i, ∀ s ∈ Set.Ico (l' i) (r' i), ∀ n < s, IsUnit (c i s - c i n))
@@ -103,7 +112,7 @@ theorem coefficientEquiv_map {l' r' : ι → ℤ}
         (show intersectionStep F r' ≤ (intersectionStep F r).comap LinearMap.id from
           antitone_intersectionStep F ha hr₀) x) i s =
       if h : l' i ≤ s.val then
-        coefficientEquiv hf ha hex hd hk hr' hl' hc' hs' x i
+        coefficientEquiv hf ha hex hd hk' hr' hl' hc' hs' x i
           ⟨s.val, h, s.property.2.trans_le (hr₀ i)⟩
       else 0 := by
   obtain ⟨y, rfl⟩ := Submodule.Quotient.mk_surjective _ x
