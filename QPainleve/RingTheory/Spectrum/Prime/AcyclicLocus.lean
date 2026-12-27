@@ -138,8 +138,8 @@ theorem acyclicLocus_eq_isoLocus [Projective R N] : f.acyclicLocus = f.isoLocus 
   · intro hp q hq
     apply f.isOpen_acyclicLocus.stableUnderGeneralization
       ((PrimeSpectrum.le_iff_specializes q p).mp ?_) hp
-    exact fun x hx ↦ by_contra fun h ↦ Set.disjoint_left.mp hq h hx
-  · exact fun h ↦ h (Set.disjoint_left.mpr fun _ hx hy ↦ hx hy)
+    exact disjoint_compl_left_iff.mp hq
+  · exact fun h ↦ h disjoint_compl_left
 
 omit [Module.Finite R M] in
 /-- For maps between fibrewise lines with a common source, their acyclic
