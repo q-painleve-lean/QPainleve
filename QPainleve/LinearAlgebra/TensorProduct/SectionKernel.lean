@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.LinearAlgebra.TensorProduct.ScalarExtension
+import TauCeti.Algebra.Module.Submodule.LinearMap.Basic
 import TauCeti.LinearAlgebra.TensorProduct.Kernel
 import TauCeti.LinearAlgebra.TensorProduct.Submodule.Basic
 
@@ -44,6 +45,14 @@ theorem kerBaseChangeEquivOfRestrictFlat_tmul (a : A ⊗[R] S) (x : f.ker) :
     ↑(kerBaseChangeEquivOfRestrictFlat f S hf (a ⊗ₜ[A] x)) = a ⊗ₜ[A] (x : M) := by
   simp [kerBaseChangeEquivOfRestrictFlat]
 
+/-- The inverse comparison removes the original inclusion on a kernel tensor. -/
+@[simp]
+theorem kerBaseChangeEquivOfRestrictFlat_symm_tmul (a : A ⊗[R] S) (x : f.ker)
+    (h : a ⊗ₜ[A] (x : M) ∈ (f.baseChange (A ⊗[R] S)).ker) :
+    (kerBaseChangeEquivOfRestrictFlat f S hf).symm ⟨a ⊗ₜ[A] (x : M), h⟩ = a ⊗ₜ[A] x := by
+  apply (kerBaseChangeEquivOfRestrictFlat f S hf).symm_apply_eq.mpr
+  exact Subtype.ext (kerBaseChangeEquivOfRestrictFlat_tmul f hf S a x).symm
+
 end LinearMap
 
 namespace Submodule
@@ -66,5 +75,49 @@ theorem baseChangeQuotientKerEquiv_tmul (a : A ⊗[R] S) (x : N) :
   rw [baseChangeQuotientKerEquiv, LinearEquiv.trans_apply, LinearEquiv.baseChange_tmul,
     LinearMap.kerBaseChangeEquivOfRestrictFlat_tmul]
   rfl
+
+/-- The inverse quotient-kernel comparison on the tensor of a submodule element. -/
+@[simp]
+theorem baseChangeQuotientKerEquiv_symm_tmul (a : A ⊗[R] S) (x : N)
+    (h : a ⊗ₜ[A] (x : M) ∈ (N.mkQ.baseChange (A ⊗[R] S)).ker) :
+    (baseChangeQuotientKerEquiv N S).symm ⟨a ⊗ₜ[A] (x : M), h⟩ = a ⊗ₜ[A] x := by
+  apply (baseChangeQuotientKerEquiv N S).symm_apply_eq.mpr
+  exact Subtype.ext (baseChangeQuotientKerEquiv_tmul N S a x).symm
+
+omit [Module.Flat R (M ⧸ N)] in
+/-- An inclusion with relatively flat quotient stays injective after an arbitrary
+change of ground ring, even if the new algebra is nonflat. -/
+theorem baseChange_inclusion_injective_of_flat {N L : Submodule A M} (h : N ≤ L)
+    [Module.Flat R (L ⧸ N.comap L.subtype)] :
+    Function.Injective ((inclusion h).baseChange (A ⊗[R] S)) := by
+  let e := (comapSubtypeEquivOfLe h).symm
+  have he : inclusion h = (N.comap L.subtype).subtype.comp e.toLinearMap := rfl
+  rw [he, LinearMap.baseChange_comp, LinearMap.coe_comp]
+  have hi := (N.comap L.subtype).mkQ.baseChange_ker_subtype_injective_of_surjective_of_flat
+    (R := R) (N.comap L.subtype).mkQ_surjective S
+  rw [ker_mkQ] at hi
+  exact hi.comp (LinearEquiv.baseChange _ _ _ _ e).injective
+
+omit [Module.Flat R (M ⧸ N)] in
+/-- The composite inclusion along a descending flag remains injective after base
+change when all successive quotients are flat over the ground ring. -/
+theorem baseChange_inclusion_injective_of_flag (L : ℕ → Submodule A M) (d : ℕ)
+    (hle : ∀ i < d, L (i + 1) ≤ L i)
+    (hf : ∀ i < d, Module.Flat R (L i ⧸ (L (i + 1)).comap (L i).subtype))
+    (h : L d ≤ L 0) : Function.Injective ((inclusion h).baseChange (A ⊗[R] S)) := by
+  induction d with
+  | zero =>
+    rw [show inclusion h = LinearMap.id from rfl, LinearMap.baseChange_id]
+    exact Function.injective_id
+  | succ d ih =>
+    have hd := Nat.lt_succ_self d
+    have hl := hle d hd
+    have ha : L d ≤ L 0 := by
+      exact Nat.decreasingInduction (m := 0) (n := d) (motive := fun i _ ↦ L d ≤ L i)
+        (fun i hi h' ↦ h'.trans (hle i (hi.trans hd))) le_rfl (Nat.zero_le _)
+    let := hf d hd
+    rw [← inclusion_comp_inclusion hl ha, LinearMap.baseChange_comp, LinearMap.coe_comp]
+    exact (ih (fun i hi ↦ hle i (hi.trans hd)) (fun i hi ↦ hf i (hi.trans hd)) ha).comp
+      (baseChange_inclusion_injective_of_flat S hl)
 
 end Submodule
