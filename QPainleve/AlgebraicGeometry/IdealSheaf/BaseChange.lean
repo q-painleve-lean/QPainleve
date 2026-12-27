@@ -9,9 +9,10 @@ public import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 public import TauCeti.AlgebraicGeometry.Morphisms.IsoLocus
 import QPainleve.AlgebraicGeometry.Morphisms.Pullback.IsoLocus
 import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
+import TauCeti.AlgebraicGeometry.IdealSheaf.SubschemeMap
 
 /-!
-# Reduced closed subschemes under base change
+# Closed subschemes under base change
 
 A compatible closed subscheme of a pullback is the reduced inverse image if it
 already gives the reduced inverse image in the base. This applies to strict
@@ -25,6 +26,18 @@ open CategoryTheory CategoryTheory.Limits
 namespace AlgebraicGeometry.Scheme.IdealSheafData
 
 universe u
+
+/-- A morphism which is an isomorphism near a closed subscheme induces an
+isomorphism on the scheme-theoretic inverse image. -/
+theorem isIso_subschemeMap_comap_of_support_subset_isoLocus {X Y : Scheme.{u}}
+    (I : X.IdealSheafData)
+    (g : Y ⟶ X) (h : (I.support : Set X) ⊆ g.isoLocus) :
+    IsIso (subschemeMap (I.comap g) I g (I.le_map_comap g)) := by
+  obtain ⟨j, hj⟩ := g.exists_isPullback_id_of_range_subset_isoLocus I.subschemeι
+    (by rwa [I.range_subschemeι])
+  have hp := I.isPullback_comap_subschemeι g
+  rw [← IsPullback.isoIsPullback_hom_snd _ _ hp hj]
+  infer_instance
 
 /-- An ideal sheaf pushes forward along an isomorphism by pullback along its inverse. -/
 theorem map_hom_eq_comap_inv {X Y : Scheme.{u}} (I : X.IdealSheafData) (e : X ≅ Y) :
