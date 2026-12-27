@@ -8,7 +8,7 @@ module
 public import QPainleve.Geometry.Toric.BaseChange.Translation
 public import TauCeti.AlgebraicGeometry.LineBundle.Functoriality
 
-import QPainleve.Geometry.Toric.Fan.Boundary.Automorphism
+import QPainleve.Geometry.Toric.BaseChange.Boundary.Translation
 import QPainleve.Geometry.Toric.Fan.Picard.FiniteFanScheme
 
 /-!
@@ -45,7 +45,7 @@ theorem pullback_torusTranslation_hom (hΦ : Φ.IsRegular) (χ : Multiplicative 
       pullback t (primeDivisorClass (Φ.rayGenericPoint K ρ)) =
         primeDivisorClass (Φ.rayGenericPoint K ρ) := by
     let hD := Φ.isEffectiveCartier_rayIdealSheaf K hΦ ρ
-    have hfix := Φ.comap_rayBoundaryIdeal_torusTranslation_hom K χ ρ
+    have hfix := Φ.comap_rayIdealSheaf_torusTranslationIso_hom K χ ρ
     have hbase : primeDivisorClass (Φ.rayGenericPoint K ρ) =
         (LineBundleClass.mk hD.toInvertibleSheaf)⁻¹ := by
       rw [primeDivisorClass_def, mk_toInvertibleSheaf_congr _ hD
