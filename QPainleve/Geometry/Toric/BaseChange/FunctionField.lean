@@ -17,7 +17,7 @@ import QPainleve.AlgebraicGeometry.Scheme.FunctionField
 import QPainleve.AlgebraicGeometry.Scheme.Factorial
 import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
 import QPainleve.Geometry.Toric.RegularChart
-import QPainleve.LinearAlgebra.Determinant.Dual
+import QPainleve.LinearAlgebra.Determinant.Dual.Basic
 import TauCeti.Algebra.Group.UniqueProds.Submonoid
 import TauCeti.Algebra.Group.UniqueProds.TorsionFree
 import TauCeti.Algebra.Module.Torsion.Hom
