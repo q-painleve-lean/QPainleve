@@ -94,15 +94,14 @@ def gaugeJetKerEquiv (N : ℤ) (ha : A ∈ (lattice R R (-M)).matrix)
     (gaugeSolutions q A B N).Subquotient (lattice R R (N + M)).matrix ≃ₗ[R]
       LinearMap.ker (gaugeJetMap q N ha hb) := by
   unfold gaugeJetMap
-  exact (subquotientEquivOfEq _ _ _ _ rfl (gaugeSolutions_eq q N)).trans
-    (Subquotient.kerMapEquiv ..)
+  exact Subquotient.kerMapEquiv ..
 
 @[simp] theorem gaugeJetKerEquiv_mk (X : gaugeSolutions q A B N) :
     (gaugeJetKerEquiv q N ha hb (Submodule.Quotient.mk X)).val =
       Submodule.Quotient.mk (⟨X.val, ((mem_gaugeSolutions_iff q X.val).mp X.property).1⟩ :
         (lattice R R 0).matrix (m := m) (n := n)) := by
   unfold gaugeJetKerEquiv gaugeJetMap
-  rw [id_eq, LinearEquiv.trans_apply, subquotientEquivOfEq_mk, Subquotient.kerMapEquiv_mk]
+  exact Subquotient.kerMapEquiv_mk ..
 
 end Truncation
 

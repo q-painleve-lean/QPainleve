@@ -51,13 +51,9 @@ theorem gaugeDifference_mem_of_mem (ha : A ∈ (lattice R R (-M)).matrix)
   · simpa only [add_neg_cancel_right] using mul_mem_matrix_lattice hg hb
 
 /-- Regular matrices solving the equation through orders strictly below N. -/
-def gaugeSolutions (A : Matrix m m R⸨X⸩) (B : Matrix n n R⸨X⸩) (N : ℤ) :
+@[expose] def gaugeSolutions (A : Matrix m m R⸨X⸩) (B : Matrix n n R⸨X⸩) (N : ℤ) :
     Submodule R (Matrix m n R⸨X⸩) :=
   (lattice R R 0).matrix ⊓ (lattice R R N).matrix.comap (gaugeDifference q A B)
-
-theorem gaugeSolutions_eq (N : ℤ) :
-    gaugeSolutions q A B N =
-      (lattice R R 0).matrix ⊓ (lattice R R N).matrix.comap (gaugeDifference q A B) := by rfl
 
 @[simp] theorem mem_gaugeSolutions_iff (G : Matrix m n R⸨X⸩) :
     G ∈ gaugeSolutions q A B N ↔ G ∈ (lattice R R 0).matrix ∧
