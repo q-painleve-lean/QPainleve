@@ -251,20 +251,19 @@ variable (B D) (hB : B.IsSymm) (hw : ∃ w, B.HasPositiveNullWeights D w)
 /-- The unique complete lattice contraction. Its remaining module is the range
 of its projection, and `NegOneContraction.boundary` gives the surviving classes. -/
 noncomputable def completeNegOneContraction : B.NegOneContraction D :=
-  (existsUnique_completeNegOneContraction hB hw).exists.choose
+  (existsUnique_completeNegOneContraction hB hw).choose
 
 @[simp]
 theorem isComplete_completeNegOneContraction :
     (B.completeNegOneContraction D hB hw).IsComplete :=
-  (existsUnique_completeNegOneContraction hB hw).exists.choose_spec
+  (existsUnique_completeNegOneContraction hB hw).choose_spec.1
 
 variable {B D}
 
 /-- Identify the canonical result without choosing an order. -/
 theorem NegOneContraction.isComplete_iff_eq (C : B.NegOneContraction D) :
     C.IsComplete ↔ C = B.completeNegOneContraction D hB hw :=
-  ⟨fun h ↦ (existsUnique_completeNegOneContraction hB hw).unique h
-    (B.isComplete_completeNegOneContraction D hB hw), by rintro rfl; simp⟩
+  (existsUnique_completeNegOneContraction hB hw).choose_eq_iff.symm.trans eq_comm
 
 /-- Any complete order computes the canonical eliminated set and projection together. -/
 theorem IsCompleteNegOneOrder.completeNegOneContraction_eq {l : List ι}
