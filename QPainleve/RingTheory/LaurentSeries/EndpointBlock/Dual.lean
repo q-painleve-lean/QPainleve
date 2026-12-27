@@ -7,12 +7,9 @@ module
 
 public import QPainleve.RingTheory.LaurentSeries.EndpointBlock.Basic
 public import QPainleve.RingTheory.LaurentSeries.Cyclic.Dual
-public import TauCeti.RingTheory.LaurentSeries.WeightedLattice
 import QPainleve.Data.ZMod.Reflection
 import TauCeti.LinearAlgebra.Monomial
-import TauCeti.RingTheory.LaurentSeries.Rescale
 import Mathlib.LinearAlgebra.Matrix.Dual
-import Mathlib.Tactic.LinearCombination
 
 /-!
 # Duality of local endpoint models
@@ -95,6 +92,7 @@ def dualPairing (m : ℕ) [NeZero m] :
 
 /-- The perfect pairing is horizontal for opposite shifts, including the
 diagonal correction needed to use normalized Bézout representatives. -/
+@[simp↓]
 theorem dualPairing_frobenius (p : Rˣ) (a ℓ n : ℤ) (x y : ZMod m → R⸨X⸩) :
     dualPairing τ k m (frobenius m p τ a ℓ n x)
       (frobenius m p τ⁻¹ (-a) (ℓ + k * a) (-n + k * m) y) =
