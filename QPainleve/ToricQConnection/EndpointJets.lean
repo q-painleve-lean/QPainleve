@@ -7,7 +7,6 @@ module
 
 public import QPainleve.Algebra.Module.Filtration.PolynomialShift
 public import QPainleve.LinearAlgebra.Quotient.Separated
-import TauCeti.LinearAlgebra.Submodule.CompleteFiltration
 import Mathlib.Data.Fintype.Order
 public import QPainleve.Algebra.Module.Filtration.Intersection
 
@@ -105,7 +104,7 @@ theorem clear_jetStep (ha : ∀ i, Antitone (P i))
   rw [mem_comap, mem_jetStep]
   constructor
   · have he := hh (mem_map_of_mem h₀)
-    exact Module.End.pow_apply_mem_of_map_le (F := fun _ ↦ H) (fun _ ↦ hu) (m := 0) he N
+    exact H.le_comap_pow_of_le_comap (map_le_iff_le_comap.mp hu) N he
   · intro i
     have hni := hn i
     rw [sub_mul] at hni
