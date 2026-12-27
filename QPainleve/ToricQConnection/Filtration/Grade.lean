@@ -26,16 +26,18 @@ variable {R M ι : Type*} [Ring R] [AddCommGroup M] [Module R M]
   {F : ι → ℤ → Submodule R M} {j : ι} {s : ℤ} {h : ι → ℤ}
 variable [Fintype ι] {d : ι → ℤ}
 
-/-- Bounds for which both consecutive intersections have positive expected rank. -/
-abbrev Bounds (d : ι → ℤ) (j : ι) (s : ℤ) :=
-  {h : ι → ℤ // h j = s ∧ h ⬝ᵥ d + d j < 1}
+/-- Tuples fixing the step at `j` that retain positive expected rank after a degree
+shift of `δ`. The default `δ = d j` tests the next intersection as needed for a
+grade. Use `δ = 0` for an individual step. -/
+abbrev Bounds (d : ι → ℤ) (j : ι) (s : ℤ) (δ : ℤ := d j) :=
+  {h : ι → ℤ // h j = s ∧ h ⬝ᵥ d + δ < 1}
 
 /-- A second positive weight lets us lower the degree while keeping one bound fixed. -/
-theorem exists_bounds_le (hk : ∃ k, k ≠ j ∧ 0 < d k) (hj : h j = s) :
-    ∃ b : Bounds d j s, b.val ≤ h := by
+theorem exists_bounds_le (hk : ∃ k, k ≠ j ∧ 0 < d k) (hj : h j = s)
+    (δ : ℤ := d j) : ∃ b : Bounds d j s δ, b.val ≤ h := by
   classical
   obtain ⟨k, hkj, hk⟩ := hk
-  obtain ⟨n, hn⟩ := exists_lt_nsmul hk (h ⬝ᵥ d + d j)
+  obtain ⟨n, hn⟩ := exists_lt_nsmul hk (h ⬝ᵥ d + δ)
   rw [nsmul_eq_mul] at hn
   refine ⟨⟨h - Pi.single k (n : ℤ), ?_, ?_⟩, sub_le_self _ ?_⟩
   · simp [Ne.symm hkj, hj]
@@ -43,10 +45,12 @@ theorem exists_bounds_le (hk : ∃ k, k ≠ j ∧ 0 < d k) (hj : h j = s) :
     omega
   · exact Pi.single_nonneg.mpr (Int.natCast_nonneg _)
 
+variable {δ : ℤ}
+
 /-- A single admissible bound at the chosen index suffices to refine every
 tuple specifying this index. The other coordinates may decrease independently. -/
-theorem exists_bounds_le_of_nonempty (hd : 0 ≤ d) (hb : Nonempty (Bounds d j s))
-    (hj : h j = s) : ∃ b : Bounds d j s, b.val ≤ h := by
+theorem exists_bounds_le_of_nonempty (hd : 0 ≤ d) (hb : Nonempty (Bounds d j s δ))
+    (hj : h j = s) : ∃ b : Bounds d j s δ, b.val ≤ h := by
   obtain ⟨b⟩ := hb
   have he : (b.val ⊓ h) j = s := by simp [b.property.1, hj]
   have hl := dotProduct_le_dotProduct_of_nonneg_right
@@ -55,7 +59,7 @@ theorem exists_bounds_le_of_nonempty (hd : 0 ≤ d) (hb : Nonempty (Bounds d j s
 
 /-- Admissible bounds admit common refinements by lowering coordinates. -/
 theorem directed_bounds (hd : 0 ≤ d) :
-    Directed (· ≥ ·) (fun b : Bounds d j s ↦ b.val) := by
+    Directed (· ≥ ·) (fun b : Bounds d j s δ ↦ b.val) := by
   intro b c
   obtain ⟨e, he⟩ := exists_bounds_le_of_nonempty hd ⟨b⟩
     (show (b.val ⊓ c.val) j = s by simp [b.property.1, c.property.1])
@@ -63,9 +67,9 @@ theorem directed_bounds (hd : 0 ≤ d) :
 
 /-- Each element of a fixed step lies in a positive intersection at that step. -/
 theorem exists_mem_intersectionStep (ha : ∀ i, Antitone (F i)) (hex : ∀ i, ⨆ n, F i n = ⊤)
-    (href : ∀ a : ι → ℤ, a j = s → ∃ b : Bounds d j s, b.val ≤ a)
+    (href : ∀ a : ι → ℤ, a j = s → ∃ b : Bounds d j s δ, b.val ≤ a)
     {x : M} (hx : x ∈ F j s) :
-    ∃ b : Bounds d j s, x ∈ intersectionStep F b.val := by
+    ∃ b : Bounds d j s δ, x ∈ intersectionStep F b.val := by
   classical
   obtain ⟨a, ha'⟩ := exists_mem_intersectionStep_of_iSup_eq_top ha hex x
   rw [mem_intersectionStep] at ha'

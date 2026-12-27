@@ -29,12 +29,12 @@ variable {ι R M : Type*} [Fintype ι] [Ring R] [AddCommGroup M] [Module R M]
 /-- Admissible intersections exhaust a step if every tuple with that coordinate
 admits a refinement by an admissible tuple. -/
 theorem iSup_intersectionStep (ha : ∀ i, Antitone (F i)) (hex : ∀ i, ⨆ n, F i n = ⊤)
-    (s : ℤ) (href : ∀ a : ι → ℤ, a j = s → ∃ b : Bounds d j s, b.val ≤ a) :
-    ⨆ b : Bounds d j s, intersectionStep F b.val = F j s := by
+    (s : ℤ) {δ : ℤ} (href : ∀ a : ι → ℤ, a j = s → ∃ b : Bounds d j s δ, b.val ≤ a) :
+    ⨆ b : Bounds d j s δ, intersectionStep F b.val = F j s := by
   refine le_antisymm (iSup_le fun b ↦ ?_) fun x hx ↦ ?_
   · simpa only [b.property.1] using intersectionStep_le F (h := b.val) j
   · obtain ⟨b, hb⟩ := exists_mem_intersectionStep ha hex href hx
-    exact le_iSup (fun b : Bounds d j s ↦ intersectionStep F b.val) b hb
+    exact le_iSup (fun b : Bounds d j s δ ↦ intersectionStep F b.val) b hb
 
 /-- A positive weight permits raising one lower bound beyond any prescribed
 degree while keeping all other bounds fixed. -/
@@ -58,18 +58,20 @@ variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
   {F : ι → ℤ → Submodule R M}
 
 /-- Tensor injectivity on the positive intersections suffices for tensor
-injectivity on the whole step, even for a nonflat coefficient module. -/
+injectivity on the whole step. Only the step itself needs an admissible tuple. -/
 theorem injective_lTensor_step (ha : ∀ i, Antitone (F i)) (hex : ∀ i, ⨆ n, F i n = ⊤)
     (hd : 0 ≤ d)
     {A : Type*} [AddCommMonoid A] [Module R A]
     (hi : ∀ h, h ⬝ᵥ d < 1 → Function.Injective ((intersectionStep F h).subtype.lTensor A))
-    (s : ℤ) (hb : Nonempty (Bounds d j s)) : Function.Injective ((F j s).subtype.lTensor A) := by
+    (s : ℤ) (hb : ∃ h : ι → ℤ, h j = s ∧ h ⬝ᵥ d < 1) :
+    Function.Injective ((F j s).subtype.lTensor A) := by
+  obtain ⟨h, hj, hh⟩ := hb
+  have hb : Nonempty (Bounds d j s 0) := ⟨⟨h, hj, by simpa only [add_zero] using hh⟩⟩
   refine injective_lTensor_subtype_of_directed ?_ ?_ (iSup_intersectionStep ha hex s
     (fun _ ↦ exists_bounds_le_of_nonempty hd hb))
   · exact (directed_bounds hd).mono_comp (· ≥ ·) (g := intersectionStep F)
       (fun _ _ h ↦ antitone_intersectionStep F ha h)
-  · intro a
-    exact hi _ (lt_of_le_of_lt (le_add_of_nonneg_right (hd j)) a.property.2)
+  · exact fun a ↦ hi _ (by simpa only [add_zero] using a.property.2)
 
 /-- After changing the base, vanishing of the recomputed intersections of
 negative expected rank forces separatedness of each positive-weight filtration. -/
