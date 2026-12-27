@@ -7,7 +7,7 @@ module
 
 public import QPainleve.Algebra.Algebra.Frobenius.Socle
 public import Mathlib.RingTheory.Spectrum.Prime.Topology
-import Mathlib.RingTheory.Artinian.Ring
+import TauCeti.LinearAlgebra.BilinearForm.Prod
 import Mathlib.RingTheory.Spectrum.Prime.Noetherian
 
 /-!
@@ -22,27 +22,20 @@ namespace LinearMap
 
 variable {k A B : Type*} [CommSemiring k] [Semiring A] [Semiring B] [Algebra k A] [Algebra k B]
 
+private theorem frobenius_iff_nondegenerate_mul (φ : A →ₗ[k] k) :
+    φ.IsFrobeniusFunctional ↔ ((mul k A).compr₂ φ).Nondegenerate := by
+  simp [isFrobeniusFunctional_iff, Nondegenerate, SeparatingLeft, SeparatingRight]
+
 /-- Pull a Frobenius functional back through an algebra isomorphism. -/
 theorem IsFrobeniusFunctional.comp_algEquiv {φ : B →ₗ[k] k} (h : φ.IsFrobeniusFunctional)
     (e : A ≃ₐ[k] B) : (φ.comp e.toLinearMap).IsFrobeniusFunctional := by
-  rw [isFrobeniusFunctional_iff]
-  constructor
-  · intro a ha
-    apply e.injective
-    rw [map_zero]
-    apply h.eq_zero_of_forall_left
-    intro b
-    obtain ⟨b, rfl⟩ := e.surjective b
-    rw [← map_mul]
-    exact ha b
-  · intro b hb
-    apply e.injective
-    rw [map_zero]
-    apply h.eq_zero_of_forall_right
-    intro a
-    obtain ⟨a, rfl⟩ := e.surjective a
-    rw [← map_mul]
-    exact hb a
+  have he : (mul k A).compr₂ (φ.comp e.toLinearMap) =
+      BilinForm.congr e.symm.toLinearEquiv ((mul k B).compr₂ φ) := by
+    ext x y
+    simp
+  rw [frobenius_iff_nondegenerate_mul] at h
+  rw [frobenius_iff_nondegenerate_mul, he]
+  exact BilinForm.Nondegenerate.congr e.symm.toLinearEquiv h
 
 /-- Frobenius functionals exist on a finite product precisely when they
 exist on each factor. -/
@@ -51,35 +44,14 @@ theorem exists_isFrobeniusFunctional_pi_iff {ι : Type*} [Finite ι] (k : Type*)
     (∃ φ : ((i : ι) → C i) →ₗ[k] k, φ.IsFrobeniusFunctional) ↔
       ∀ i, ∃ φ : C i →ₗ[k] k, φ.IsFrobeniusFunctional := by
   classical
-  constructor
-  · rintro ⟨φ, h⟩ i
-    refine ⟨φ.comp (single k C i), isFrobeniusFunctional_iff.mpr ⟨?_, ?_⟩⟩
-    · intro a ha
-      have he : Pi.single i a = (0 : ∀ i, C i) := h.eq_zero_of_forall_left fun b ↦ by
-        rw [← Pi.single_mul_left]
-        exact ha (b i)
-      simpa using congrFun he i
-    · intro b hb
-      have he : Pi.single i b = (0 : ∀ i, C i) := h.eq_zero_of_forall_right fun a ↦ by
-        rw [← Pi.single_mul_right]
-        exact hb (a i)
-      simpa using congrFun he i
-  · intro h
-    choose φ hφ using h
-    let := Fintype.ofFinite ι
-    let f : ((i : ι) → C i) →ₗ[k] k := ∑ i, (φ i).comp (proj i)
-    have hs (i : ι) (x : C i) : f (Pi.single i x) = φ i x := by
-      simp only [coe_sum, coe_comp, coe_proj, Finset.sum_apply, Function.comp_apply,
-        Function.eval, f]
-      rw [Finset.sum_eq_single i (fun j _ hj ↦ by simp [Pi.single_eq_of_ne hj]) (by simp)]
-      simp
-    refine ⟨f, isFrobeniusFunctional_iff.mpr ⟨?_, ?_⟩⟩
-    · intro a ha
-      funext i
-      exact (hφ i).eq_zero_of_forall_left fun b ↦ by rw [← hs, Pi.single_mul_right, ha]
-    · intro b hb
-      funext i
-      exact (hφ i).eq_zero_of_forall_right fun a ↦ by rw [← hs, Pi.single_mul_left, hb]
+  let := Fintype.ofFinite ι
+  rw [(lsum k C k).surjective.exists, Classical.skolem]
+  refine exists_congr fun f ↦ ?_
+  have he : (mul k (∀ i, C i)).compr₂ (lsum k C k f) =
+      BilinForm.pi fun i ↦ (mul k (C i)).compr₂ (f i) := by
+    ext x y
+    simp [LinearMap.sum_apply]
+  simp only [frobenius_iff_nondegenerate_mul, he, BilinForm.nondegenerate_pi_iff]
 
 /-- For an arbitrary commutative finite-dimensional algebra, test the
 socle at every local factor, including those with larger residue fields. -/

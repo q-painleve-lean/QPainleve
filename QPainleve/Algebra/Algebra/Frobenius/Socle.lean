@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Algebra.Algebra.Frobenius.Basic
 public import TauCeti.RingTheory.LocalRing.Socle
+import TauCeti.Order.Superfluous
 
 /-!
 # Frobenius functionals on local algebras
@@ -35,11 +36,9 @@ theorem isFrobeniusFunctional_iff_of_isEssential {R A : Type*}
   · rintro ⟨z, hz, hz0⟩
     have sep (a : A) (ha : ∀ b, φ (a * b) = 0) : a = 0 := by
       by_contra h
-      have hn := TauCeti.isEssential_iff_forall_inf_ne_bot.mp hi (Ideal.span {a})
-        (mt Ideal.span_singleton_eq_bot.mp h)
-      have he := (hat.le_iff.mp inf_le_left).resolve_left hn
-      obtain ⟨b, hb⟩ := Ideal.mem_span_singleton.mp ((show I ≤ Ideal.span {a} from
-        inf_eq_left.mp he) hz)
+      have hle := (TauCeti.isLeast_ne_bot_iff_isAtom_and_isEssential.mpr
+        ⟨hat, hi⟩).2 (mt Ideal.span_singleton_eq_bot.mp h)
+      obtain ⟨b, hb⟩ := Ideal.mem_span_singleton.mp (hle hz)
       exact hz0 (hb ▸ ha b)
     exact isFrobeniusFunctional_iff.mpr ⟨sep, fun b h ↦ sep b fun a ↦ by rw [mul_comm, h]⟩
 

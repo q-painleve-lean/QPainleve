@@ -7,7 +7,8 @@ module
 
 public import QPainleve.Algebra.Algebra.Frobenius.Product
 public import QPainleve.LinearAlgebra.PerfectPairing.ResidueField
-public import QPainleve.LinearAlgebra.Dual.TransferBaseChange
+import QPainleve.LinearAlgebra.Dual.BaseChange
+import QPainleve.LinearAlgebra.PerfectPairing.BaseChange
 
 /-!
 # Lifting a perfect multiplication pairing from the closed fiber
@@ -19,7 +20,7 @@ open IsLocalRing Module Submodule TensorProduct
 
 namespace LinearMap
 
-variable {R A : Type*} [CommRing R] [CommRing A] [Algebra R A]
+variable {R A : Type*} [CommRing R] [Ring A] [Algebra R A]
 
 variable [IsLocalRing R] [Module.Finite R A] [Projective R A]
 
@@ -33,14 +34,13 @@ theorem isPerfPair_mul_compr₂_iff (t : A →ₗ[R] R) :
 
 /-- A perfect trace exists over the local base if and only if its closed
 fiber admits a Frobenius functional. The fiber need not be local. -/
-theorem exists_isPerfPair_mul_compr₂_iff (R A : Type*) [CommRing R] [CommRing A] [Algebra R A]
+theorem exists_isPerfPair_mul_compr₂_iff (R A : Type*) [CommRing R] [Ring A] [Algebra R A]
     [IsLocalRing R] [Module.Finite R A] [Projective R A] :
     (∃ t : A →ₗ[R] R, ((mul R A).compr₂ t).IsPerfPair) ↔
       ∃ φ : Dual (ResidueField R) (ResidueField R ⊗[R] A), φ.IsFrobeniusFunctional := by
   simp_rw [isPerfPair_mul_compr₂_iff]
   exact (Dual.baseChange_surjective_of_surjective (M := A) (R := R)
     (S := ResidueField R) residue_surjective).exists.symm
-
 
 /-- A finite projective algebra over a local ring has a perfect trace
 precisely when each local factor of the closed fiber has simple socle. -/
