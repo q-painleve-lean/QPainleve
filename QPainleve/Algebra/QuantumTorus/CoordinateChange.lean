@@ -7,7 +7,6 @@ module
 
 public import QPainleve.Algebra.QuantumTorus.IntegralTwist
 import TauCeti.LinearAlgebra.Determinant.Basic
-import Mathlib.LinearAlgebra.Basis.Bilinear
 public import TauCeti.Algebra.QuantumTorus.Map
 import TauCeti.Algebra.Group.Units.Basic
 
@@ -200,37 +199,45 @@ def mapCoeffs : Torus q →+* Torus r :=
   exact TwistedMonoidAlgebra.repr_mapRingHom (factor q) (factor r) φ
     (map_factor q hφ) x (ofAdd m)
 
-/-- Comparison with the ordered model commutes with every coefficient map. -/
-theorem mapCoeffs_ordered (x : Torus q) :
-    orderedEquiv r (mapCoeffs q r φ hφ x) =
-      QuantumTorus.mapRingHom ordered φ hφ (orderedEquiv q x) := by
-  have he : (orderedEquiv r).toRingEquiv.toRingHom.comp (mapCoeffs q r φ hφ) =
-      (QuantumTorus.mapRingHom ordered φ hφ).comp
-        (orderedEquiv q).toRingEquiv.toRingHom := by
+/-- A monomial comparison commutes with coefficient transport whenever the
+normalizing scalars agree after transport. The target lattice and its pairing
+are arbitrary, and the comparison need not be invertible. -/
+theorem mapCoeffs_normalized {L : Type*} [AddCommGroup L]
+    (Λ : LinearMap.BilinForm ℤ L) (e : ℤ × ℤ → L)
+    {u : Rˣ} {v : Sˣ} (hu : φ (u : R) = (v : S))
+    (f : Torus q →ₐ[R] QuantumTorus R L u Λ) (g : Torus r →ₐ[S] QuantumTorus S L v Λ)
+    (c : ℤ × ℤ → R) (d : ℤ × ℤ → S)
+    (hf : ∀ m, f (Z q m) = c m • QuantumTorus.monomial u Λ (e m))
+    (hg : ∀ m, g (Z r m) = d m • QuantumTorus.monomial v Λ (e m))
+    (hc : ∀ m, φ (c m) = d m) (x : Torus q) :
+    g (mapCoeffs q r φ hφ x) = QuantumTorus.mapRingHom Λ φ hu (f x) := by
+  have he : g.toRingHom.comp (mapCoeffs q r φ hφ) =
+      (QuantumTorus.mapRingHom Λ φ hu).comp f.toRingHom := by
     apply ringHom_ext q
     · intro a
       simp
     · intro m
-      simp [QuantumTorus.mapRingHom_smul, Units.map_val_zpow hφ]
+      simp [hf, hg, QuantumTorus.mapRingHom_smul, hc]
   exact DFunLike.congr_fun he x
+
+/-- Comparison with the ordered model commutes with every coefficient map. -/
+theorem mapCoeffs_ordered (x : Torus q) :
+    orderedEquiv r (mapCoeffs q r φ hφ x) =
+      QuantumTorus.mapRingHom ordered φ hφ (orderedEquiv q x) :=
+  mapCoeffs_normalized q r φ hφ ordered id hφ
+    (orderedEquiv q).toAlgHom (orderedEquiv r).toAlgHom
+    (fun m ↦ ↑(q ^ weight m)) (fun m ↦ ↑(r ^ weight m))
+    (orderedEquiv_Z q) (orderedEquiv_Z r) (fun _ ↦ Units.map_val_zpow hφ _) x
 
 /-- Transport through the square-root comparison on the chosen root and its image. -/
 theorem mapCoeffs_square (u : Rˣ) (hu : q = u ^ 2)
     (v : Sˣ) (hv : r = v ^ 2) (hφu : φ (u : R) = (v : S)) (x : Torus q) :
     squareEquiv r v hv (mapCoeffs q r φ hφ x) =
-      QuantumTorus.mapRingHom skew φ hφu (squareEquiv q u hu x) := by
-  have he : (squareEquiv r v hv).toRingEquiv.toRingHom.comp (mapCoeffs q r φ hφ) =
-      (QuantumTorus.mapRingHom skew φ hφu).comp
-        (squareEquiv q u hu).toRingEquiv.toRingHom := by
-    apply ringHom_ext q
-    · intro a
-      simp
-    · intro m
-      change squareEquiv r v hv (mapCoeffs q r φ hφ (Z q m)) =
-        QuantumTorus.mapRingHom skew φ hφu (squareEquiv q u hu (Z q m))
-      rw [mapCoeffs_Z, squareEquiv_Z, squareEquiv_Z, QuantumTorus.mapRingHom_smul,
-        QuantumTorus.mapRingHom_monomial, Units.map_val_zpow hφu]
-  exact DFunLike.congr_fun he x
+      QuantumTorus.mapRingHom skew φ hφu (squareEquiv q u hu x) :=
+  mapCoeffs_normalized q r φ hφ skew id hφu
+    (squareEquiv q u hu).toAlgHom (squareEquiv r v hv).toAlgHom
+    (fun m ↦ ↑(u ^ (-ε m))) (fun m ↦ ↑(v ^ (-ε m)))
+    (squareEquiv_Z q u hu) (squareEquiv_Z r v hv) (fun _ ↦ Units.map_val_zpow hφu _) x
 
 /-- A pure tensor is evaluated by mapping coefficients, then scaling. -/
 theorem baseChange_tmul {S : Type*} [CommSemiring S] [Algebra R S] (r : Sˣ)
