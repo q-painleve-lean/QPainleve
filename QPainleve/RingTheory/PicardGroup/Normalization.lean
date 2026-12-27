@@ -34,6 +34,10 @@ def normalizedCongr (e : L ≃ₗ[R] L') (f : M ≃ₗ[R] M') :
     Dual R L ⊗[R] M ≃ₗ[R] Dual R L' ⊗[R] M' :=
   TensorProduct.congr e.symm.dualMap f
 
+@[simp] theorem toLinearMap_normalizedCongr (e : L ≃ₗ[R] L') (f : M ≃ₗ[R] M') :
+    (normalizedCongr e f).toLinearMap =
+      TensorProduct.map e.symm.toLinearMap.dualMap f.toLinearMap := by rfl
+
 @[simp] theorem normalizedCongr_tmul (e : L ≃ₗ[R] L') (f : M ≃ₗ[R] M')
     (ξ : Dual R L) (x : M) :
     normalizedCongr e f (ξ ⊗ₜ[R] x) = e.symm.dualMap ξ ⊗ₜ[R] f x := by rfl
@@ -73,8 +77,7 @@ theorem normalizedCongr_cocycle (e : L ≃ₗ[R] L') (f : M ≃ₗ[R] M')
 /-- The canonical map to Hom intertwines normalized transitions and conjugation. -/
 theorem dualTensorHom_normalizedCongr (e : L ≃ₗ[R] L') (f : M ≃ₗ[R] M') (z : Dual R L ⊗[R] M) :
     dualTensorHom R L' M' (normalizedCongr e f z) = e.arrowCongr f (dualTensorHom R L M z) := by
-  change dualTensorHom R L' M'
-    (TensorProduct.map e.symm.toLinearMap.dualMap f.toLinearMap z) = _
+  rw [← LinearEquiv.coe_toLinearMap (normalizedCongr e f), toLinearMap_normalizedCongr]
   rw [← LinearMap.lTensor_comp_rTensor, ← LinearMap.comp_apply, ← LinearMap.comp_assoc,
     dualTensorHom_comp_lTensor, LinearMap.comp_assoc, dualTensorHom_comp_rTensor_dualMap]
   rfl
