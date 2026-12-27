@@ -154,13 +154,6 @@ private theorem boundaryIdeal_comap_rayChart (hdim : Module.finrank ℤ N = 2)
   let : Nonempty (ToricRay ρ.toCone.val) := ⟨ρ.toToricRay Φ ρ.toCone le_rfl⟩
   simp only [h, iInf_const]
 
-private theorem boundaryIdeal_le_ker_orbit_comp (hdim : Module.finrank ℤ N = 2)
-    (hm : m v = 0) (hprim : Function.Surjective m) :
-    Φ.boundaryIdealSheaf k ≤
-      (ρ.orbitToRayChart (k := k) hdim hm hprim ≫ Φ.affineChartι k ρ.toCone).ker := by
-  rw [Scheme.Hom.ker_comp, Scheme.IdealSheafData.le_map_iff_comap_le,
-    ρ.boundaryIdeal_comap_rayChart k hdim hm hprim]
-
 /-- The orbit is a chart of the relative boundary, obtained by restricting the affine ray chart. -/
 def orbitToBoundary (hdim : Module.finrank ℤ N = 2)
     (hm : m v = 0) (hprim : Function.Surjective m) :
@@ -168,8 +161,8 @@ def orbitToBoundary (hdim : Module.finrank ℤ N = 2)
   IsClosedImmersion.lift (Φ.boundaryIdealSheaf k).subschemeι
     (ρ.orbitToRayChart (k := k) hdim hm hprim ≫ Φ.affineChartι k ρ.toCone)
     (by
-      rw [Scheme.IdealSheafData.ker_subschemeι]
-      exact boundaryIdeal_le_ker_orbit_comp ρ k hdim hm hprim)
+      rw [Scheme.IdealSheafData.ker_subschemeι, Scheme.Hom.ker_comp,
+        Scheme.IdealSheafData.le_map_iff_comap_le, ρ.boundaryIdeal_comap_rayChart k hdim hm hprim])
 
 /-- The ray orbit in the boundary has its original inclusion into the fan scheme. -/
 @[reassoc, simp]
@@ -439,63 +432,49 @@ end
 
 variable [CommRing k]
 
-/-- Binomial centers constructed from independent characters can meet over a prime
-only on the same ray. Distinct ray charts intersect in the dense torus, whereas these
-centers lie on the boundary. -/
+open Scheme.IdealSheafData in
+/-- Over any prime of the coefficient ring, the section lies on exactly one ray divisor. -/
+theorem binomialCenter_apply_mem_support_rayBoundaryIdeal_iff (hdim : Module.finrank ℤ N = 2)
+    (hm : m v = 0) (hprim : Function.Surjective m) (c : kˣ) (τ : Φ.Ray) (x : PrimeSpectrum k) :
+    ρ.binomialCenter k hdim hm hprim c x ∈ (Φ.rayIdealSheaf k τ).support ↔ ρ = τ := by
+  let j := Φ.affineChartι k ρ.toCone
+  let pt : Spec (.of k) := x
+  let p := ρ.binomialCenterToRayChart hdim hm hprim c pt
+  change p ∈ j ⁻¹' ((Φ.rayIdealSheaf k τ).support : Set _) ↔ _
+  rw [← Closeds.coe_preimage _ (f := j) j.continuous, ← support_comap]
+  constructor
+  · intro hx
+    by_contra hne
+    have hle : ¬ τ.toCone ≤ ρ.toCone := by
+      intro h
+      have heq : τ.toToricRay Φ ρ.toCone h = ρ.toToricRay Φ ρ.toCone le_rfl := by
+        apply ToricRay.eq_of_toPointedCone_le (Φ.isToricCone ρ.toCone.property).salient
+        simpa only [Ray.toPointedCone_toToricRay] using Subtype.coe_le_coe.mpr h
+      exact hne (Subtype.ext (Subtype.ext
+        (by simpa only [Ray.toPointedCone_toToricRay] using
+          (congrArg ToricRay.toPointedCone heq).symm)))
+    rw [Φ.comap_affineChartι_rayIdealSheaf_of_not_le k τ ρ.toCone hle] at hx
+    simp at hx
+  · rintro rfl
+    rw [Φ.comap_affineChartι_rayIdealSheaf_of_le k ρ ρ.toCone le_rfl,
+      ← ρ.ker_orbitToRayChart (k := k) hdim hm hprim, Scheme.Hom.support_ker]
+    apply subset_closure
+    dsimp only [p]
+    rw [binomialCenterToRayChart_eq_comp, Scheme.Hom.comp_apply]
+    exact Set.mem_range_self _
+
+/-- Two binomial centers defined by independent characters can meet only on the same ray. -/
 theorem eq_of_binomialCenter_apply_eq {τ : Φ.Ray} {m' : N →+ ℤ} (hdim : Module.finrank ℤ N = 2)
     (hm : m v = 0) (hprim : Function.Surjective m) (c : kˣ)
     (hm' : m' τ.primitiveGenerator = 0) (hprim' : Function.Surjective m') (d : kˣ)
     (x : PrimeSpectrum k)
     (h : ρ.binomialCenter k hdim hm hprim c x = τ.binomialCenter k hdim hm' hprim' d x) :
     ρ = τ := by
-  let pt : Spec (.of k) := x
-  change ρ.binomialCenter k hdim hm hprim c pt = τ.binomialCenter k hdim hm' hprim' d pt at h
-  let p := ρ.binomialCenter k hdim hm hprim c pt
-  let σ := ρ.toCone ⊓ τ.toCone
-  have hpρ : p ∈ Set.range (Φ.affineChartι k ρ.toCone) := by
-    dsimp only [p]
-    rw [binomialCenter_def, Scheme.Hom.comp_apply]
-    exact Set.mem_range_self _
-  have hpτ : p ∈ Set.range (Φ.affineChartι k τ.toCone) := by
-    dsimp only [p]
-    rw [h, binomialCenter_def, Scheme.Hom.comp_apply]
-    exact Set.mem_range_self _
-  have hp : p ∈ Set.range (Φ.affineChartι k σ) := by
-    rw [← Φ.range_affineChartι_inter k]
-    exact ⟨hpρ, hpτ⟩
-  have hD : p ∈ ((Φ.boundaryIdealSheaf k).support : Set (Φ.finiteFanScheme k)) := by
-    dsimp only [p]
-    rw [← (Φ.boundaryIdealSheaf k).range_subschemeι,
-      ← binomialCenterOnBoundary_comp_subschemeι, Scheme.Hom.comp_apply]
-    exact Set.mem_range_self _
-  have hσ : σ.val ≠ ⊥ := by
-    intro hbot
-    have heq : σ = ⟨⊥, Φ.bot_mem ρ.toCone.property⟩ := Subtype.ext hbot
-    rw [heq] at hp
-    exact (Φ.coe_support_boundaryIdealSheaf k (h₀ := ⟨ρ.toCone⟩) ▸ hD) hp
-  have hρ : σ.val.IsFaceOf ρ.toCone.val :=
-    Φ.isFaceOf_of_le ρ.toCone.property σ.property inf_le_left
-  have hτ : σ.val.IsFaceOf τ.toCone.val :=
-    Φ.isFaceOf_of_le τ.toCone.property σ.property inf_le_right
-  rw [ρ.toCone_eq_hull_primitiveGenerator] at hρ
-  rw [τ.toCone_eq_hull_primitiveGenerator] at hτ
-  apply Subtype.ext
-  apply Subtype.ext
-  exact ((hρ.eq_bot_or_eq_of_hull_singleton _).resolve_left hσ |>.trans
-    ρ.toCone_eq_hull_primitiveGenerator.symm).symm.trans
-    ((hτ.eq_bot_or_eq_of_hull_singleton _).resolve_left hσ |>.trans
-      τ.toCone_eq_hull_primitiveGenerator.symm)
+  apply (ρ.binomialCenter_apply_mem_support_rayBoundaryIdeal_iff k hdim hm hprim c τ x).mp
+  rw [h]
+  exact (τ.binomialCenter_apply_mem_support_rayBoundaryIdeal_iff k hdim hm' hprim' d τ x).mpr rfl
 
-/-- Equal binomial sections over a nontrivial ring have the same ray. -/
-theorem eq_of_binomialCenter_eq [Nontrivial k] {τ : Φ.Ray} {m' : N →+ ℤ}
-    (hdim : Module.finrank ℤ N = 2)
-    (hm : m v = 0) (hprim : Function.Surjective m) (c : kˣ)
-    (hm' : m' τ.primitiveGenerator = 0) (hprim' : Function.Surjective m') (d : kˣ)
-    (h : ρ.binomialCenter k hdim hm hprim c = τ.binomialCenter k hdim hm' hprim' d) : ρ = τ := by
-  obtain ⟨pt⟩ : Nonempty (Spec (.of k)) := inferInstance
-  exact ρ.eq_of_binomialCenter_apply_eq k hdim hm hprim c hm' hprim' d pt
-    (congrArg (fun f : Spec (.of k) ⟶ Φ.finiteFanScheme k ↦ f pt) h)
-
+open MonoidalCategory in
 /-- Two binomial sections meet exactly over the vanishing locus of their parameter difference
 on the same ray. -/
 theorem binomialCenter_apply_eq_iff (hdim : Module.finrank ℤ N = 2)
@@ -506,29 +485,35 @@ theorem binomialCenter_apply_eq_iff (hdim : Module.finrank ℤ N = 2)
       ρ = τ ∧ (c : k) - d ∈ x.asIdeal := by
   let K := x.asIdeal.ResidueField
   let u := Units.map (RingHom.toMonoidHom (algebraMap k K))
-  let p (ν : Φ.Ray) (a : Kˣ) :=
-    ν.binomialCenter K hdim (m := m ν) (hm ν) (hprim ν) a
-  have h := TauCeti.AlgebraicGeometry.comp_eq_comp_iff_of_section
-    (ρ.binomialCenter_comp_structureMap k hdim (hm ρ) (hprim ρ) c)
-    (τ.binomialCenter_comp_structureMap k hdim (hm τ) (hprim τ) d)
-    (Spec.algebraMap k K) (IsLocalRing.closedPoint K)
-  rw [show (Spec.algebraMap k K) (IsLocalRing.closedPoint K) = x from
-    Spec.map_algebraMap_residueField_closedPoint x] at h
-  have hray := ρ.eq_of_binomialCenter_apply_eq k hdim (hm ρ) (hprim ρ) c (hm τ) (hprim τ) d x
+  let sec (ν : Φ.Ray) (a : kˣ) :
+      𝟙_ (Over (Spec (.of k))) ⟶ Over.mk (Φ.finiteFanSchemeToSpec k) :=
+    Over.homMk (ν.binomialCenter k hdim (hm ν) (hprim ν) a)
+      (ν.binomialCenter_comp_structureMap k hdim (hm ν) (hprim ν) a)
+  let secK (ν : Φ.Ray) (a : Kˣ) :
+      𝟙_ (Over (Spec (.of K))) ⟶ Over.mk (Φ.finiteFanSchemeToSpec K) :=
+    Over.homMk (ν.binomialCenter K hdim (hm ν) (hprim ν) a)
+      (ν.binomialCenter_comp_structureMap K hdim (hm ν) (hprim ν) a)
+  let y : Spec (.of K) := IsLocalRing.closedPoint K
+  have he := (TauCeti.AlgebraicGeometry.left_apply_eq_iff_eq (secK ρ (u c))
+    (secK τ (u d)) y).symm.trans
+      (TauCeti.AlgebraicGeometry.left_apply_eq_iff_of_isPullback
+        (G := Over.mk (Φ.finiteFanSchemeToSpec k)) (y := sec τ d) (y' := secK τ (u d))
+        (Φ.isPullback_finiteFanSchemeMap k K) (secK ρ (u c))
+        (τ.isPullback_binomialCenter k K hdim (hm τ) (hprim τ) d).w y)
+  have hx : (Spec.algebraMap k K) y = x := Spec.map_algebraMap_residueField_closedPoint x
+  rw [← Scheme.Hom.comp_apply,
+    show (secK ρ (u c)).left ≫ Φ.finiteFanSchemeMap k K =
+      Spec.algebraMap k K ≫ (sec ρ c).left from
+        (ρ.isPullback_binomialCenter k K hdim (hm ρ) (hprim ρ) c).w,
+    Scheme.Hom.comp_apply, hx] at he
   rw [← Ideal.algebraMap_residueField_eq_zero, map_sub, sub_eq_zero]
-  rw [← h,
-    ← (ρ.isPullback_binomialCenter k K hdim (hm ρ) (hprim ρ) c).w,
-    ← (τ.isPullback_binomialCenter k K hdim (hm τ) (hprim τ) d).w] at hray ⊢
   constructor
-  · intro he
-    have hh : p ρ (u c) = p τ (u d) :=
-      (Φ.isPullback_finiteFanSchemeMap k K).hom_ext he
-        ((ρ.binomialCenter_comp_structureMap K _ _ _ _).trans
-          (τ.binomialCenter_comp_structureMap K _ _ _ _).symm)
-    have hρ := hray he
+  · intro h
+    have hray := ρ.eq_of_binomialCenter_apply_eq k hdim (hm ρ) (hprim ρ) c (hm τ) (hprim τ) d x h
     subst τ
-    exact ⟨rfl, congrArg Units.val (ρ.binomialCenter_injective K _ _ _ hh)⟩
-  rintro ⟨rfl, he⟩
-  exact congrArg (fun z ↦ p ρ z ≫ Φ.finiteFanSchemeMap k K) (show u c = u d from Units.ext he)
+    exact ⟨rfl, congrArg Units.val (ρ.binomialCenter_injective K _ _ _
+      (congrArg (fun f ↦ f.left) (he.mpr h)))⟩
+  rintro ⟨rfl, h⟩
+  exact he.mp (congrArg (secK ρ) (show u c = u d from Units.ext h))
 
 end TauCeti.Toric.Fan.Ray

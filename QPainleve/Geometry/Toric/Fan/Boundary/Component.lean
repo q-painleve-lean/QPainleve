@@ -173,56 +173,20 @@ private theorem isEffectiveCartier_ker_binomialCenterOnComponent (c : kˣ) :
     exact smoothOfRelativeDimension_orbitToComponent k ρ hdim hm hprim
   exact Scheme.Hom.isEffectiveCartier_ker_of_comp_eq_id t hf U hU
 
-private theorem binomialCenter_notMem_range_rayDivisorToBoundary {τ : Φ.Ray} (hne : ρ ≠ τ)
-    (c : kˣ) :
-    ρ.binomialCenterOnBoundary k hdim hm hprim c (IsLocalRing.closedPoint k) ∉
-      Set.range (τ.rayDivisorToBoundary k) := by
-  have hle : ¬ τ.toCone ≤ ρ.toCone := by
-    intro h
-    have heq : τ.toToricRay Φ ρ.toCone h = ρ.toToricRay Φ ρ.toCone le_rfl := by
-      apply ToricRay.eq_of_toPointedCone_le (Φ.isToricCone ρ.toCone.property).salient
-      simpa only [Ray.toPointedCone_toToricRay] using Subtype.coe_le_coe.mpr h
-    exact hne (Subtype.ext (Subtype.ext
-      (by simpa only [Ray.toPointedCone_toToricRay] using
-        (congrArg ToricRay.toPointedCone heq).symm)))
-  let a := Φ.affineChartι k ρ.toCone
-  let z : Spec (.of k) := IsLocalRing.closedPoint k
-  have hdisj : a ⁻¹ᵁ (Φ.rayIdealSheaf k τ).support.compl = ⊤ :=
-    (comap_eq_top_iff _ _).mp (Φ.comap_affineChartι_rayIdealSheaf_of_not_le k τ ρ.toCone hle)
-  have hpre (x : affineChart k Φ.lattice ρ.toCone.val) :
-      x ∈ a ⁻¹ᵁ (Φ.rayIdealSheaf k τ).support.compl := by
-    rw [hdisj]
-    trivial
-  have hpt : ρ.binomialCenter k hdim hm hprim c z ∈
-      (Φ.rayIdealSheaf k τ).support.compl := by
-    rw [Ray.binomialCenter_def, Scheme.Hom.comp_apply]
-    exact hpre _
-  rintro ⟨q, hq⟩
-  have heq := congrArg (fun x ↦ (D).subschemeι x) hq
-  simp only [← Scheme.Hom.comp_apply, Ray.rayDivisorToBoundary_subschemeι] at heq
-  have hcenter := congrArg (fun g : Spec (.of k) ⟶ (Φ.finiteFanScheme k) ↦ g z)
-    (ρ.binomialCenterOnBoundary_comp_subschemeι k hdim hm hprim c)
-  rw [Scheme.Hom.comp_apply] at hcenter
-  have hqmem : (Φ.rayIdealSheaf k τ).subschemeι q ∈
-      ((Φ.rayIdealSheaf k τ).support : Set (Φ.finiteFanScheme k)) :=
-    (Φ.rayIdealSheaf k τ).range_subschemeι ▸ Set.mem_range_self q
-  exact hpt ((heq.trans hcenter) ▸ hqmem)
 variable (c : kˣ) (τ : Φ.Ray)
 
 local notation "center" => Ray.binomialCenterOnBoundary ρ k hdim hm hprim c
 local notation "z" => (IsLocalRing.closedPoint k : Spec (CommRingCat.of k))
 
+/-- In the ambient toric surface a binomial center belongs exactly to its own ray divisor. -/
+theorem Ray.binomialCenter_mem_support_rayBoundaryIdeal_iff :
+    ρ.binomialCenter k hdim hm hprim c z ∈ (Φ.rayIdealSheaf k τ).support ↔ ρ = τ :=
+  ρ.binomialCenter_apply_mem_support_rayBoundaryIdeal_iff k hdim hm hprim c τ z
+
 /-- A binomial center lies on precisely the boundary component of its ray. -/
 theorem Ray.binomialCenterOnBoundary_mem_range_rayDivisorToBoundary_iff :
     center z ∈ Set.range (τ.rayDivisorToBoundary k) ↔ ρ = τ := by
-  refine ⟨fun h ↦ of_not_not (fun hn ↦
-    binomialCenter_notMem_range_rayDivisorToBoundary k ρ hdim hm hprim hn c h), ?_⟩
-  rintro rfl
-  exact ⟨_, rayDivisorToBoundary_binomialCenterOnComponent_apply k ρ hdim hm hprim c z⟩
-
-/-- In the ambient toric surface a binomial center belongs exactly to its own ray divisor. -/
-theorem Ray.binomialCenter_mem_support_rayBoundaryIdeal_iff :
-    ρ.binomialCenter k hdim hm hprim c z ∈ (Φ.rayIdealSheaf k τ).support ↔ ρ = τ := by
+  rw [← ρ.binomialCenter_mem_support_rayBoundaryIdeal_iff k hdim hm hprim c τ]
   let q : Spec (.of k) := z
   have h : (D).subschemeι (center q) = ρ.binomialCenter k hdim hm hprim c q :=
     (Scheme.Hom.comp_apply (center) (D).subschemeι q).symm.trans
@@ -235,7 +199,6 @@ theorem Ray.binomialCenter_mem_support_rayBoundaryIdeal_iff :
       (D).subschemeι))
   rw [← SetLike.mem_coe, ← range_subschemeι, ← τ.rayDivisorToBoundary_subschemeι k, hrange,
     ← h, (D).subschemeι.isClosedEmbedding.injective.mem_set_image]
-  exact ρ.binomialCenterOnBoundary_mem_range_rayDivisorToBoundary_iff k hdim hm hprim c τ
 
 include hΦ in
 /-- A binomial point lies on its ray divisor away from the residual toric boundary. -/
