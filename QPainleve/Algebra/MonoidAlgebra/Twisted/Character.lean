@@ -21,14 +21,8 @@ variable {R G : Type*} [CommSemiring R] [Monoid G] (α : G → G → Rˣ) [IsFac
 
 /-- Diagonal algebra automorphisms given by unit-valued characters. -/
 def characterAction :
-    (G →* Rˣ) →* (twistedMonoidAlgebra R G α ≃ₐ[R] twistedMonoidAlgebra R G α) where
-  toFun χ := equivOfCoboundary α α χ (fun g h ↦ by rw [map_mul χ])
-  map_one' := by
-    apply AlgEquiv.coe_toAlgHom_injective
-    apply algHom_ext
-    intro x
-    simp
-  map_mul' χ ψ := by
+    (G →* Rˣ) →* (twistedMonoidAlgebra R G α ≃ₐ[R] twistedMonoidAlgebra R G α) :=
+  MonoidHom.mk' (fun χ ↦ equivOfCoboundary α α χ (fun g h ↦ by rw [map_mul χ])) fun χ ψ ↦ by
     apply AlgEquiv.coe_toAlgHom_injective
     apply algHom_ext
     intro x

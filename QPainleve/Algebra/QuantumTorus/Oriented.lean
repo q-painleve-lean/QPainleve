@@ -7,6 +7,7 @@ module
 
 public import QPainleve.Algebra.QuantumTorus.IntegralTwist
 public import QPainleve.LinearAlgebra.Orientation.IntersectionForm
+import TauCeti.LinearAlgebra.Dual.Basis
 
 /-!
 # Integral quantum torus of an oriented lattice
@@ -58,8 +59,8 @@ theorem characterCoordinates_boundary (hb : b.orientation = o) (v : N) :
 /-- Evaluation on a ray recovers the degree used in plane coordinates. -/
 theorem degree_characterCoordinates (b : Basis (Fin 2) ℤ N) (v : N) (m : Dual ℤ N) :
     degree (b.repr v 0, b.repr v 1) (characterCoordinates b m) = m v := by
-  have he := congrArg m (b.sum_repr v)
-  simpa [-Basis.sum_repr, degree_apply, Fin.sum_univ_two, mul_comm, zsmul_eq_mul] using he
+  simpa only [degree_apply, characterCoordinates_apply, Fin.sum_univ_two, mul_comm] using
+    b.sum_repr_mul_apply m v
 
 end
 

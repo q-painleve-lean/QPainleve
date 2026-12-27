@@ -32,17 +32,10 @@ variable {ι : Type*} [Fintype ι] {R : Type r} [CommRing R]
 variable (X : FilteredModule.{w, u} o hN v d q t)
 
 /-- Scalar automorphisms of the filtered representation. -/
-def scalar : Rˣ →* Aut X where
-  toFun a := .of <| (Groupoid.isoEquivHom _ _).symm (show X ⟶ X from
+def scalar : Rˣ →* Aut X :=
+  MonoidHom.mk' (fun a ↦ .of <| (Groupoid.isoEquivHom _ _).symm (show X ⟶ X from
     ⟨LinearEquiv.smulOfUnit a, fun b x ↦ ((X.action b).map_smul (a : R) x).symm,
-      fun i n ↦ Submodule.smul_eq_self_of_isUnit (N := X.step i n) (Group.isUnit a)⟩)
-  map_one' := by
-    apply Aut.ext
-    apply Iso.ext
-    apply hom_ext
-    intro x
-    exact one_smul R x
-  map_mul' a b := by
+      fun i n ↦ Submodule.smul_eq_self_of_isUnit (N := X.step i n) (Group.isUnit a)⟩)) fun a b ↦ by
     apply Aut.ext
     apply Iso.ext
     apply hom_ext
