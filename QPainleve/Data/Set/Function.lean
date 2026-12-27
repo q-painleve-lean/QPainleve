@@ -26,4 +26,16 @@ theorem InjOn.eq_of_apply_eq_of_mem_imp {α β : Type*} {γ : Sort*} {f : α →
   · exact hs hx
   · exact congrArg g (hf hx (show f y ∉ s from hxy ▸ hx) hxy)
 
+/-- Bijections with the same map on two nested domains agree over the
+intersection of their targets. -/
+theorem BijOn.inter_of_subset_or_subset {α β : Type*} {f : α → β} {s t : Set α} {u v : Set β}
+    (hs : BijOn f s u) (ht : BijOn f t v) (h : s ⊆ t ∨ t ⊆ s) :
+    BijOn f (s ∩ t) (u ∩ v) := by
+  apply hs.inter ht
+  rcases h with h | h
+  · rw [union_eq_right.mpr h]
+    exact ht.injOn
+  · rw [union_eq_left.mpr h]
+    exact hs.injOn
+
 end Set
