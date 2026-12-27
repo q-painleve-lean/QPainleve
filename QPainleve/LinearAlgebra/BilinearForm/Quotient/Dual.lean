@@ -11,7 +11,7 @@ public import Mathlib.LinearAlgebra.PerfectPairing.Basic
 
 import Mathlib.GroupTheory.FiniteAbelian.Basic
 import Mathlib.LinearAlgebra.FreeModule.Finite.Quotient
-import QPainleve.LinearAlgebra.BilinearForm.QuotientPairing
+import QPainleve.LinearAlgebra.BilinearForm.Quotient.Pairing
 import QPainleve.LinearAlgebra.Dual.Cokernel
 import TauCeti.LinearAlgebra.Dual.Basis
 

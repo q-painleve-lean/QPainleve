@@ -7,7 +7,7 @@ module
 
 public import QPainleve.Geometry.Toric.Fan.Picard.BoundaryQuotient
 public import QPainleve.LinearAlgebra.BilinearForm.Prod
-public import QPainleve.LinearAlgebra.BilinearForm.QuotientPairing
+public import QPainleve.LinearAlgebra.BilinearForm.Quotient.Pairing
 
 import QPainleve.LinearAlgebra.Dual.Kernel
 

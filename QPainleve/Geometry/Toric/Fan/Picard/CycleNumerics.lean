@@ -9,7 +9,7 @@ public import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Basic
 public import QPainleve.Geometry.Toric.Fan.Picard.Orthogonal
 public import TauCeti.Algebra.Module.Primitive.Basic
 
-import QPainleve.LinearAlgebra.BilinearForm.QuotientDual
+import QPainleve.LinearAlgebra.BilinearForm.Quotient.Dual
 import QPainleve.SignedClusterModularGroup.BoundaryCycle
 
 /-!

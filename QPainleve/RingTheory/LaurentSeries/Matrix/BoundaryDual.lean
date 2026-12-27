@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.LinearAlgebra.BilinearForm.QuotientPairing
+public import QPainleve.LinearAlgebra.BilinearForm.Quotient.Pairing
 public import QPainleve.LinearAlgebra.BilinearForm.Prod
 public import QPainleve.RingTheory.LaurentSeries.Matrix.ResidueFunctional
 
