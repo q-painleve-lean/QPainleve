@@ -21,7 +21,9 @@ open Module TensorProduct LinearMap
 
 namespace Submodule
 
-variable {R M ι : Type*} [Ring R] [AddCommGroup M] [Module R M]
+section
+
+variable {R M ι : Type*} [Semiring R] [AddCommMonoid M] [Module R M]
   (F : ι → ℤ → Submodule R M)
 
 /-- Impose a separate lower bound on each filtration. -/
@@ -61,6 +63,11 @@ theorem exists_mem_intersectionStep_of_iSup_eq_top {P : ι → ℤ → Submodule
   exact
     Classical.axiomOfChoice fun i ↦
       (mem_iSup_of_directed _ (ha i).directed_le).mp (by rw [hex]; exact mem_top)
+
+end
+
+variable {R M ι : Type*} [Ring R] [AddCommGroup M] [Module R M]
+  (F : ι → ℤ → Submodule R M)
 
 namespace IntersectionStep
 

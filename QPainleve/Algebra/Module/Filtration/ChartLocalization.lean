@@ -50,7 +50,7 @@ end
 
 section
 
-variable {R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
+variable {R M : Type*} [Semiring R] [AddCommMonoid M] [Module R M]
   {F : ι → ℤ → Submodule R M} {b : ι → ℤ} {z : R}
 
 /-- Multiplication by a parameter of weight `b i` raises the simultaneous
@@ -67,7 +67,9 @@ theorem pow_smul_mem_intersectionStep_iff
 
 end
 
-variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
+section
+
+variable {R M : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
   {F : ι → ℤ → Submodule R M} {b : ι → ℤ} {z : R}
 
 /-- The parameter-adic filtration equals the filtration by weighted bounds.
@@ -95,6 +97,10 @@ theorem span_pow_smul_top_intersectionStep
     Ideal.span {z} ^ n • (⊤ : Submodule R (intersectionStep F h)) =
       (intersectionStep F (h + n • b)).comap (intersectionStep F h).subtype := by
   rw [← comap_subtype_smul, span_pow_smul_intersectionStep hz hs]
+
+end
+
+variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
 
 /-- If an ideal raises a separated filtration by one step, every submodule
 bounded below for this filtration is adically separated. -/
