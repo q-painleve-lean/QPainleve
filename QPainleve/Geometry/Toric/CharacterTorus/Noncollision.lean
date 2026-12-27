@@ -49,6 +49,20 @@ theorem mem_distinctCentersOpen_iff (s : ι → R) (x : scheme k A) :
     Subtype.forall, Prod.forall, and_imp]
   rfl
 
+/-- An affine family lands in the distinct-center locus if each same-ray
+coordinate difference becomes a unit. -/
+theorem range_map_subset_distinctCentersOpen_of_isUnit_sub
+    {B : Type u} [CommRing B] (s : ι → R)
+    (f : AddMonoidAlgebra k (ι → ℤ) →+* B)
+    (h : ∀ i j, i ≠ j → s i = s j → IsUnit (f (X i - X j))) :
+    Set.range (Spec.map (CommRingCat.ofHom f)) ⊆ distinctCentersOpen k s := by
+  rw [Set.range_subset_iff]
+  intro y
+  rw [SetLike.mem_coe, mem_distinctCentersOpen_iff]
+  intro i j hij hs
+  have := y.isPrime
+  exact Ideal.notMem_of_isUnit y.asIdeal (h i j hij hs)
+
 /-- Injectively changing the component labels preserves the distinct-center open. -/
 theorem distinctCentersOpen_comp_of_injective {S : Type*} (s : ι → R) {f : R → S}
     (hf : Function.Injective f) : distinctCentersOpen k (f ∘ s) = distinctCentersOpen k s := by

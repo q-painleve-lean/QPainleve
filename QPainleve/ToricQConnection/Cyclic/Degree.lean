@@ -6,9 +6,11 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.BigOperators.Finset.Range
+import TauCeti.Algebra.BigOperators.Finset.Pairs
 import TauCeti.Algebra.Order.BigOperators.Sum.Min
 import Mathlib.Tactic.Linarith
-import Mathlib.Data.Fintype.BigOperators
+import Mathlib.Tactic.FieldSimp
+public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 
 /-!
@@ -75,19 +77,16 @@ theorem sub_slopeSpread_eq_iff (r : ℕ) (s : ℕ → R) :
     rw [abs_of_nonneg (sub_nonneg.mpr (hs (hji.trans (mem_range.mp hi)) (mem_range.mp hi) hji)),
       neg_sub]
 
-/-- Twice the slope spread is the double sum over all ordered pairs.
-The diagonal contributes zero. -/
-theorem twice_slopeSpread (r : ℕ) (p : ℕ → R) :
-    2 * slopeSpread r p = ∑ i ∈ range r, ∑ j ∈ range r, |p j - p i| := by
-  induction r with
-  | zero => simp
-  | succ r ih =>
-    rw [slopeSpread_def] at ih ⊢
-    rw [sum_range_succ, mul_add, ih, sum_range_succ]
-    simp only [sum_range_succ, sum_add_distrib, sub_self, abs_zero, add_zero]
-    rw [show (∑ i ∈ range r, |p r - p i|) = ∑ i ∈ range r, |p i - p r| from
-      sum_congr rfl fun _ _ ↦ abs_sub_comm ..]
-    rw [two_mul, add_assoc]
+/-- Twice the slope spread is the sum of absolute differences over all ordered pairs. -/
+theorem twice_slopeSpread (r : ℕ) (s : ℕ → R) :
+    2 * slopeSpread r s = ∑ i ∈ range r, ∑ j ∈ range r, |s i - s j| := by
+  rw [← sum_product', TauCeti.sum_product_self_eq_sum_diag_add_sum_lt_add_swap,
+    sum_filter, sum_product_right]
+  simp only [sub_self, abs_zero, sum_const_zero, zero_add, Prod.fst_swap, Prod.snd_swap]
+  rw [slopeSpread, mul_sum]
+  refine sum_congr rfl fun i hi ↦ ?_
+  rw [Finset.sum_range_ite_lt _ (mem_range.mp hi).le, mul_sum]
+  exact sum_congr rfl fun j _ ↦ by rw [abs_sub_comm (s i), two_mul]
 
 /-- The order-independent slope bound applies to each assignment of slopes
 to columns, including repeated or negative slopes. -/
@@ -101,23 +100,77 @@ theorem sub_slopeSpread_le_perm (r : ℕ) (p : ℕ → R) (σ : Equiv.Perm (Fin 
     simp only [hs]
     exact Equiv.sum_comp σ (fun i ↦ p i.val)
   have he (f : ℕ → R) : 2 * slopeSpread r f =
-      ∑ i : Fin r, ∑ j : Fin r, |f j - f i| := by
+      ∑ i : Fin r, ∑ j : Fin r, |f i - f j| := by
     rw [twice_slopeSpread, ← Fin.sum_univ_eq_sum_range]
-    exact sum_congr rfl fun i _ ↦ (Fin.sum_univ_eq_sum_range (fun j ↦ |f j - f i|) r).symm
+    exact sum_congr rfl fun i _ ↦ (Fin.sum_univ_eq_sum_range (fun j ↦ |f i - f j|) r).symm
   have ht : slopeSpread r s = slopeSpread r p := by
-    have hh : 2 * slopeSpread r s = 2 * slopeSpread r p := by
-      rw [he, he]
-      simp only [hs]
-      exact Fintype.sum_equiv σ _ _ fun i ↦ Equiv.sum_comp σ (fun j ↦ |p j.val - p (σ i)|)
-    rw [two_mul, two_mul] at hh
-    exact le_antisymm (le_of_not_gt fun h ↦ (add_lt_add h h).ne hh.symm)
-      (le_of_not_gt fun h ↦ (add_lt_add h h).ne hh)
+    rw [← nsmul_right_inj (show (2 : ℕ) ≠ 0 by decide), two_smul, two_smul,
+      ← two_mul, ← two_mul, he, he]
+    simp only [hs]
+    exact Fintype.sum_equiv σ _ _ fun i ↦ Equiv.sum_comp σ (fun j ↦ |p (σ i) - p j.val|)
   have h := sub_slopeSpread_le r s
   rw [hsum, ht] at h
   conv_rhs at h => rw [← Fin.sum_univ_eq_sum_range]
   simpa only [hs] using h
 
 end Slopes
+
+section CyclicBlocks
+
+variable {B F : Type*} [Fintype B] {r : ℕ} (m w : B → ℕ)
+  {s : ℕ → F}
+
+/-- Group a statistic of arbitrary block labels by the number of copies of each label. -/
+theorem sum_apply_slopes_of_cyclic_blocks (v : B → F)
+    (e : Fin r ≃ Σ i, Fin (m i) × Fin (w i)) (hs : ∀ i : Fin r, s i = v (e i).1)
+    {N : Type*} [AddCommMonoid N] (f : F → N) :
+    ∑ i ∈ range r, f (s i) = ∑ i, (m i * w i) • f (v i) := by
+  rw [← Fin.sum_univ_eq_sum_range (fun i ↦ f (s i))]
+  simp_rw [hs]
+  rw [Equiv.sum_comp e (fun x ↦ f (v x.1)), Fintype.sum_sigma]
+  simp
+
+variable [Field F] [∀ i, NeZero (m i)] (a : B → ℤ)
+    (e : Fin r ≃ Σ i, Fin (m i) × Fin (w i))
+    (hs : ∀ i : Fin r, s i = (a (e i).1 : F) / m (e i).1)
+
+include hs
+
+/-- The expanded list sums to the total exponent, weighted by the
+number of copies of each block. -/
+theorem sum_slopes_of_cyclic_blocks [CharZero F] :
+    ∑ j ∈ range r, s j = ∑ i, (a i : F) * w i := by
+  refine (sum_apply_slopes_of_cyclic_blocks m w (fun i ↦ (a i : F) / m i) e hs id).trans ?_
+  refine sum_congr rfl fun i _ ↦ ?_
+  have hi : (m i : F) ≠ 0 := by exact_mod_cast NeZero.ne (m i)
+  simp only [nsmul_eq_mul, Nat.cast_mul, id_eq]
+  field_simp
+
+/-- Any ordering of the rows of the cyclic blocks gives the same spread:
+each ordered pair contributes the absolute slope determinant times the
+two multiplicities. Empty multiplicity spaces are allowed. -/
+theorem twice_slopeSpread_of_cyclic_blocks [LinearOrder F] [IsStrictOrderedRing F] :
+    2 * slopeSpread r s =
+      ∑ i, ∑ j, (↑(|a i * (m j : ℤ) - m i * a j| * w i * w j) : F) := by
+  rw [twice_slopeSpread]
+  rw [sum_apply_slopes_of_cyclic_blocks m w (fun i ↦ (a i : F) / m i) e hs
+    (fun x ↦ ∑ j ∈ range r, |x - s j|)]
+  refine sum_congr rfl fun i _ ↦ ?_
+  rw [sum_apply_slopes_of_cyclic_blocks m w (fun i ↦ (a i : F) / m i) e hs
+    (fun y ↦ |(a i : F) / m i - y|)]
+  simp only [nsmul_eq_mul, Nat.cast_mul, mul_sum]
+  refine sum_congr rfl fun j _ ↦ ?_
+  have hi : 0 < (m i : F) := by exact_mod_cast NeZero.pos (m i)
+  have hj : 0 < (m j : F) := by exact_mod_cast NeZero.pos (m j)
+  have hab : |(a i : F) / m i - a j / m j| =
+      |(a i : F) * m j - m i * a j| / (m i * m j : F) := by
+    rw [div_sub_div _ _ hi.ne' hj.ne', abs_div, abs_of_pos (mul_pos hi hj)]
+  rw [hab, Int.cast_mul, Int.cast_mul, Int.cast_abs, Int.cast_sub, Int.cast_mul, Int.cast_mul]
+  simp only [Int.cast_natCast]
+  field_simp
+
+end CyclicBlocks
+
 /-- Local determinant estimate for a finite defect. The summation uses the
 first `l + 1` columns in the old lattice, with the remaining columns transported.
 The last summand is zero for `w ≤ r`. -/

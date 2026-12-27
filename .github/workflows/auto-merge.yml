@@ -83,19 +83,25 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
+          EVENT_NAME: ${{ github.event_name }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          RUN_PR_NUMBER: ${{ github.event.workflow_run.pull_requests[0].number }}
+          RUN_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           set -euo pipefail
-          case "${{ github.event_name }}" in
+          case "$EVENT_NAME" in
             issue_comment)
-              pr="${{ github.event.issue.number }}" ;;
+              pr="$ISSUE_NUMBER" ;;
             pull_request_target)
-              pr="${{ github.event.pull_request.number }}" ;;
+              pr="$PR_NUMBER" ;;
             *)
-              pr="${{ github.event.workflow_run.pull_requests[0].number }}"
-              if [ -z "$pr" ]; then
-                pr=$(gh api "repos/$REPO/commits/${{ github.event.workflow_run.head_sha }}/pulls" --jq '.[0].number // empty')
+              pr="$RUN_PR_NUMBER"
+              if [ -z "$pr" ] && [[ "$RUN_HEAD_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+                pr=$(gh api "repos/$REPO/commits/$RUN_HEAD_SHA/pulls" --jq '.[0].number // empty')
               fi ;;
           esac
+          [[ -z "$pr" || "$pr" =~ ^[1-9][0-9]*$ ]] || { echo "::error::invalid PR number"; exit 1; }
           echo "pr=$pr" >> "$GITHUB_OUTPUT"
 
   merge:
@@ -106,11 +112,11 @@ jobs:
     # secrets, so a floating @main would be a supply-chain risk.
     # Re-pin together with the other two callers and .github/actions/checkout-merge-policy
     # (scripts/test_workflow_pins.py checks they agree). Pass the same pin to the runner checkout.
-    uses: q-painleve-lean/TauCetiReview/.github/workflows/merge-only.yml@3cc9d0ac780f35d7d173562f7886dfff997c2a09
+    uses: q-painleve-lean/TauCetiReview/.github/workflows/merge-only.yml@2cf148c9052936fd4f72afed3b859fe661818ab3
     with:
-      review_ref: 3cc9d0ac780f35d7d173562f7886dfff997c2a09
+      review_ref: 2cf148c9052936fd4f72afed3b859fe661818ab3
       tools_repository: q-painleve-lean/TauCetiTools
-      tools_ref: 87ac8f418f355a02e3416026c6159caf31927168
+      tools_ref: 477a6f3cc803587398ebcfe43f91ba5c469f76a0
       pr: ${{ needs.resolve.outputs.pr }}
       merge_backend: ${{ vars.MERGE_BACKEND || 'queue' }}
     # Pass only the App credentials merge-only needs, not all of QPainleve's secrets.

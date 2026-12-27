@@ -23,6 +23,14 @@ namespace LinearMap
 variable {R M P Q : Type*} [Ring R] [AddCommGroup M] [Module R M]
   [AddCommGroup P] [Module R P] [AddCommGroup Q] [Module R Q]
 
+/-- The kernel of projection onto the quotient of the second factor is the
+image of the denominator under the second inclusion. -/
+theorem ker_prodMap_mkQ_eq_image {B : Type*} [AddCommMonoid B] [Module R B]
+    {L : Submodule R M} :
+    (ker ((id : B →ₗ[R] B).prodMap L.mkQ) : Set (B × M)) = (inr R B M) '' (L : Set M) := by
+  rw [ker_prodMap, ker_id, Submodule.ker_mkQ, ← Submodule.map_inr]
+  rfl
+
 variable (f : M →ₗ[R] P) (g : M →ₗ[R] Q)
 
 local notation "j" =>

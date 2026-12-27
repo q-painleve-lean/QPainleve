@@ -108,20 +108,11 @@ theorem range_marked_pullback_eq_orthogonal :
     Set.range (fun L : LineBundleClass X ↦ (mark c).symm (Additive.ofMul (pullback p L))) =
       ((F).orthogonal P : Set _) := by
   intro _
-  let μ := contractedPicardMarking k hT.isClosedPointTower (hπ c) e he
-  have hcoords (L : LineBundleClass X) :
-      (mark c).symm (Additive.ofMul (pullback p L)) = (μ.symm (Additive.ofMul L)).val := by
-    apply (mark c).injective
-    rw [LinearEquiv.apply_symm_apply, internalBlowupPicardMarking_apply]
-    exact (picardHom_contractedPicardMarking_symm k hT.isClosedPointTower (hπ c) e he _).symm
   ext a
-  constructor
-  · rintro ⟨L, rfl⟩
-    simpa only [hcoords, SetLike.mem_coe] using (μ.symm (Additive.ofMul L)).property
-  · intro ha
-    refine ⟨(μ ⟨a, ha⟩).toMul, ?_⟩
-    simpa only [hcoords, ofMul_toMul] using
-      congrArg Subtype.val (LinearMap.BilinForm.IsometryEquiv.symm_apply_apply μ ⟨a, ha⟩)
+  simpa only [Set.mem_range, LinearEquiv.symm_apply_eq, internalBlowupPicardMarking_apply,
+    SetLike.mem_coe] using
+    (exists_pullback_eq_picardHom_iff_mem_orthogonal_markedExceptionalSpan k
+      hT.isClosedPointTower (hπ c) e he a)
 
 variable {X' Y' : Scheme} [X'.Over (Spec (.of k))] [X'.IsProjectiveOver k] [IsIntegral X']
   [SmoothOfRelativeDimension 2 (X' ↘ Spec (.of k))] {D' : X'.IdealSheafData}

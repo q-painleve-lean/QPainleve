@@ -2,7 +2,8 @@ name: Claims Access
 
 # Admits contributors to the shared claim namespace, q-painleve-lean/QPainleve-claims, so that workers
 # run by different people do not spend two subscriptions on the same job. The rule is: anyone whose
-# pull request has been merged here. See scripts/claims_access.py for why, and for what `sweep` does.
+# pull request has landed here, on GitHub or (as the merge queue reports at GET /claims/forgejo-landers)
+# on Forgejo. See TauCetiTools' claims_access.py for why, and for what `sweep` does.
 #
 # The claim repository holds leases and nothing else. It is separate from this one on purpose —
 # coordinating workers must never need write access to the library — and its Actions are disabled,
@@ -20,7 +21,10 @@ name: Claims Access
 
 on:
   schedule:
-  - cron: "23 * * * *"   # hourly; a new contributor waits at most that long, and claims in their fork meanwhile
+  # The fallback. GitHub starts scheduled runs hours late, so the merge queue's host dispatches this
+  # workflow whenever a new author lands, and hourly otherwise (TauCetiWorker docs/forgejo-worker.md,
+  # "Claim access for contributor fleets"). A new contributor claims in their fork meanwhile.
+  - cron: "23 * * * *"
   workflow_dispatch:
     inputs:
       dry-run:
@@ -84,10 +88,10 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
 
       - name: Prepare pinned shared tools
-        uses: q-painleve-lean/TauCetiTools/.github/actions/setup@87ac8f418f355a02e3416026c6159caf31927168
+        uses: q-painleve-lean/TauCetiTools/.github/actions/setup@477a6f3cc803587398ebcfe43f91ba5c469f76a0
         with:
           tools-repository: q-painleve-lean/TauCetiTools
-          tools-ref: 87ac8f418f355a02e3416026c6159caf31927168
+          tools-ref: 477a6f3cc803587398ebcfe43f91ba5c469f76a0
           project-directory: .
           source-mirror-enabled: false
       - name: Reconcile access and sweep dead leases
