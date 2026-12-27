@@ -163,7 +163,7 @@ theorem bijOn_sub_cyclicMatrixShift_of_isUnit (ha : IsUnit (a : ZMod m))
   intro L
   apply (bijOn_matrix_of_block (bijOn_one_sub_cyclicBlockShift_of_isUnit ha u v q c h)).congr
   intro X _
-  simp only [cyclicMatrixShift, LinearEquiv.autCongr_apply_apply, map_sub,
+  simp only [cyclicMatrixShift_eq_curry, map_sub,
     LinearEquiv.apply_symm_apply]
 
 /-- Inverse difference on a matrix block of equal primitive slope. -/
@@ -176,7 +176,6 @@ theorem bijOn_symm_sub_cyclicMatrixShift_of_isUnit (ha : IsUnit (a : ZMod m))
   intro L
   apply (bijOn_matrix_of_block (bijOn_symm_sub_cyclicBlockShift_of_isUnit ha u v q c h)).congr
   intro X _
-  simp only [cyclicMatrixShift, ← LinearEquiv.coe_inv, ← map_inv, LinearEquiv.autCongr_apply_apply,
-    map_sub, LinearEquiv.apply_symm_apply]
+  simp only [cyclicMatrixShift_symm_eq_curry, map_sub, LinearEquiv.apply_symm_apply]
 
 end TauCeti.LaurentSeries
