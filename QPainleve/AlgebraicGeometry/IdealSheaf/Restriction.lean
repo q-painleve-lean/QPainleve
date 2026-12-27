@@ -12,7 +12,6 @@ public import TauCeti.AlgebraicGeometry.SchemeTheoreticImage.FlatBaseChange
 
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import TauCeti.AlgebraicGeometry.IdealSheaf.VanishingIdeal
-import TauCeti.AlgebraicGeometry.Restrict
 
 /-!
 # Scheme-theoretic images under open restriction
@@ -61,15 +60,6 @@ theorem map_comap_ker_of_isSchemeTheoreticallyDominant {Z X : Scheme.{u}}
     (q.ker.comap U.ι).map U.ι = q.ker := by
   rw [← ker_eq_comap_of_isPullback q (isPullback_morphismRestrict q U), ← Scheme.Hom.ker_comp,
     morphismRestrict_ι, Scheme.Hom.ker_comp_of_isSchemeTheoreticallyDominant]
-
-/-- Restricting a closed subscheme to an open containing its support leaves the
-closed subscheme unchanged, including its scheme structure. -/
-theorem isIso_subschemeMap_comap_of_support_subset {X : Scheme.{u}}
-    (I : X.IdealSheafData) {U : X.Opens} (hU : (I.support : Set X) ⊆ U) :
-    IsIso (subschemeMap (I.comap U.ι) I U.ι (I.le_map_comap U.ι)) := by
-  have h : U ≤ U.ι.isoLocus :=
-    U.ι.le_isoLocus_iff.mpr (U.ι.isIso_morphismRestrict_of_le_opensRange U.opensRange_ι.ge)
-  exact I.isIso_subschemeMap_comap_of_support_subset_isoLocus U.ι (hU.trans h)
 
 /-- If an ideal sheaf pulls back to the unit ideal along a dominant morphism, the
 open complement of its support is dense. -/
