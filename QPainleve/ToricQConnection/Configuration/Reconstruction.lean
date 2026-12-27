@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 import QPainleve.CategoryTheory.Sites.MulActionSheaf
-public import QPainleve.ToricQConnection.Configuration.Period
+public import QPainleve.ToricQConnection.Configuration.Evaluation
 
 /-!
 # Configurations from boundary evaluations
