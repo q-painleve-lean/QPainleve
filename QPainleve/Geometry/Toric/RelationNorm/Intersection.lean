@@ -63,13 +63,18 @@ theorem relationIntersectionForm_apply (x y : K) :
     sub_eq_neg_add]
   simp only [Function.comp_apply, sq]
 
+/-- The diagonal quadratic form is the negative of the integral relation norm. -/
+@[simp] theorem toQuadraticMap_relationIntersectionForm :
+    (relationIntersectionForm b v).toQuadraticMap = -relationNorm b v := by
+  ext x
+  exact relationIntersectionForm_self b v x
+
 /-- The polar form is twice the negative intersection pairing, even when some
 charges are nonprimitive. -/
 @[simp] theorem polarBilin_relationNorm :
     (relationNorm b v).polarBilin = -((2 : ℤ) • relationIntersectionForm b v) := by
   have h : relationNorm b v = (-relationIntersectionForm b v).toQuadraticMap := by
-    ext x
-    simp
+    rw [LinearMap.BilinMap.toQuadraticMap_neg, toQuadraticMap_relationIntersectionForm, neg_neg]
   ext x y
   rw [h, QuadraticMap.polarBilin_apply_apply,
     (isSymm_relationIntersectionForm b v).neg.polar_toQuadraticMap]

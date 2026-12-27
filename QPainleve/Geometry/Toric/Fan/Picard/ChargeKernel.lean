@@ -131,22 +131,14 @@ theorem markedBoundary_orthogonal_fst_pairing
 
 private theorem markedBoundary_orthogonal_neg_snd_mem_ker (y : (A.prod negDot).orthogonal M) :
     -y.val.2 ∈ (rayChargeMap s).ker := by
-  classical
-  rw [LinearMap.mem_ker]
+  rw [LinearMap.mem_ker, rayChargeMap_eq_linearCombination]
   apply charge_dual_eval_injective Φ
   ext m
-  let φ := (rayChargeMap s).dualMap m
-  have hz : (0, fun j ↦ φ (Pi.single j 1)) ∈ M := by
-    rw [← Submodule.Quotient.mk_eq_zero,
-      ← boundaryQuotientEquivDualChargeCokernel_symm_apply_mk R hΦ s φ,
-      (Submodule.Quotient.mk_eq_zero _).mpr (LinearMap.mem_range_self _ m), map_zero]
-  have h := LinearMap.BilinForm.mem_orthogonal_iff.mp y.property _ hz
-  rw [map_zero, LinearMap.zero_apply]
-  change φ (-y.val.2) = 0
-  rw [← (Pi.basisFun ℤ ι).sum_repr (-y.val.2)]
-  simp only [map_sum, map_smul]
-  simpa [LinearMap.BilinForm.prod_apply, dotProductBilin_apply_apply,
-    dotProduct, Finset.sum_neg_distrib, mul_comm] using h
+  have h := markedBoundary_orthogonal_fst_pairing R hΦ s A y
+    (Φ.characterToRayDivisor m.toAddMonoidHom)
+  rw [(Φ.exact_characterToRayDivisor_rayChartDivisorToPicard R hΦ).apply_apply_eq_zero,
+    map_zero, LinearMap.zero_apply] at h
+  simpa [Fintype.linearCombination_apply, map_sum, mul_comm] using h.symm
 
 local notation "W" =>
   LinearMap.ker (Fintype.linearCombination ℤ (Ray.primitiveGenerator (Phi := Φ) ∘ s))

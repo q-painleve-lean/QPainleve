@@ -8,7 +8,6 @@ module
 public import QPainleve.Geometry.Toric.RelationNorm
 import QPainleve.Geometry.Toric.Fan.Picard.Norm.Relation
 import QPainleve.Geometry.Toric.Fan.StarSubdivision.RayInsertion
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 import TauCeti.Geometry.Toric.Algebraic.Fan.ProjectiveSpace.Basic
 import QPainleve.Geometry.Toric.Fan.Rationality
 import QPainleve.AlgebraicGeometry.Chow.RationalSurface.HodgeIndex

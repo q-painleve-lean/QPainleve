@@ -9,7 +9,6 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 public import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Basic
 public import QPainleve.Geometry.Toric.Fan.Picard.Orthogonal
 public import QPainleve.Geometry.Toric.Fan.Rationality
-public import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 
 import QPainleve.LinearAlgebra.BilinearForm.Radical.Basic
 import QPainleve.SignedClusterModularGroup.BoundaryCycle
