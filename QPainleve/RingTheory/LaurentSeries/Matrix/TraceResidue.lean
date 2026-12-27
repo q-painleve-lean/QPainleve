@@ -65,15 +65,8 @@ theorem traceResidue_isSymm (w : R⸨X⸩) (n : Type*) [Fintype n] :
 theorem traceResidue_nondegenerate (w : R⸨X⸩ˣ) (n : Type*) [Fintype n] :
     (traceResidue w.val n).Nondegenerate := by
   refine LinearMap.BilinForm.Nondegenerate.matrixTrace ?_ n
-  constructor
-  · intro a ha
-    apply (residueForm_nondegenerate (R := R)).1
-    intro b
-    simpa [LinearMap.BilinForm.comp_apply] using ha (↑w⁻¹ * b)
-  · intro b hb
-    apply w.isUnit.mul_right_inj.mp
-    rw [mul_zero]
-    exact (residueForm_nondegenerate (R := R)).2 _ hb
+  exact LinearMap.Nondegenerate.congr (LinearEquiv.refl R _)
+    (Units.mulLeftLinearEquiv R R⸨X⸩ w).symm residueForm_nondegenerate
 
 /-- A differential of order `k` dualises the entrywise bound `a` into `−a − k`.
 The two lattice bounds on the weight express its order without a domain hypothesis. -/
