@@ -7,7 +7,7 @@ module
 
 public import QPainleve.RingTheory.LaurentSeries.Matrix.TraceResidue
 public import TauCeti.RingTheory.LaurentSeries.Rescale
-import QPainleve.LinearAlgebra.BilinearForm.Fixed
+import QPainleve.LinearAlgebra.SesquilinearForm.Fixed
 import Mathlib.Algebra.Ring.Action.ConjAct
 
 /-!
