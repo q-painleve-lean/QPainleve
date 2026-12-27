@@ -52,12 +52,9 @@ theorem injective_lTensor_subtype_of_fg {P : Submodule R M} (hp : P.FG)
     (hi : ∀ (Q : Submodule R M) (h : P ≤ Q), Q.FG →
       Function.Injective ((inclusion h).lTensor A)) :
     Function.Injective (P.subtype.lTensor A) := by
+  simp_rw [lTensor_inj_iff_rTensor_inj] at hi ⊢
   intro x y heq
-  have heq' := congrArg (TensorProduct.comm R A M) heq
-  rw [← rTensor_comm, ← rTensor_comm] at heq'
-  obtain ⟨Q, hPQ, hQ, hqq⟩ := TensorProduct.eq_of_fg_of_subtype_eq hp heq'
-  apply hi Q hPQ hQ
-  apply (TensorProduct.comm R A Q).injective
-  rwa [← rTensor_comm, ← rTensor_comm]
+  obtain ⟨Q, hPQ, hQ, hqq⟩ := TensorProduct.eq_of_fg_of_subtype_eq hp heq
+  exact hi Q hPQ hQ hqq
 
 end Submodule
