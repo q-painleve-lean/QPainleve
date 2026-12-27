@@ -38,12 +38,13 @@ theorem transportCenters_mutation_of_ne {i : ι} (hi : i ≠ k) :
     Pi.neg_apply,
     Pi.neg_apply, neg_mul, neg_neg]
 
-@[simp] theorem transportShift_mutation_self :
-    transportShift B h k = -h k := by
-  simp [transportShift_apply, dotProduct_neg]
+@[simp↓] theorem transportShift_mutation_self :
+    (B).symm.dotProductContragredient h k = -h k := by
+  rw [transportShift_apply]
+  simp [dotProduct_neg]
 
 theorem transportShift_mutation_of_ne {i : ι} (hi : i ≠ k) :
-    transportShift B h i = h i + (-E k i)⁺ * h k := by
+    (B).symm.dotProductContragredient h i = h i + (-E k i)⁺ * h k := by
   rw [transportShift_apply, chargeMutationEquiv_single_of_ne _ _ hi, dotProduct_add,
     dotProduct_smul, dotProduct_single, dotProduct_single, mul_one, mul_one, smul_eq_mul]
 
@@ -63,8 +64,9 @@ distinguished weight. -/
     rw [← coe_mutationRelations, LinearEquiv.apply_symm_apply])
 
 @[simp↓] theorem transportShift_dotProduct_mutation :
-    transportShift M h ⬝ᵥ ((mutationRelations ω v k).symm d).val = h ⬝ᵥ d.val := by
-  rw [transportShift_dotProduct, ← coe_mutationRelations, LinearEquiv.apply_symm_apply]
+    (M).symm.dotProductContragredient h ⬝ᵥ ((mutationRelations ω v k).symm d).val = h ⬝ᵥ d.val := by
+  rw [LinearEquiv.dotProductContragredient_apply_dotProduct, LinearEquiv.symm_symm,
+    ← coe_mutationRelations, LinearEquiv.apply_symm_apply]
 
 /-- Changing the torus origin acts by the same character after mutation. -/
 theorem transportCenters_mutation_translate (γ : Multiplicative N →* Rˣ) :

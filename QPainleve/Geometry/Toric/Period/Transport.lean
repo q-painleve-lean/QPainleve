@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Period.Map
-public import Mathlib.LinearAlgebra.Matrix.Dual
+public import TauCeti.LinearAlgebra.Matrix.Dual.Basic
 public import TauCeti.LinearAlgebra.Basis.DiagonalTorus.CharacterMap
 
 /-! # Transport of center coordinates, shifts and periods -/
@@ -20,19 +20,9 @@ namespace QPainleve.Toric
 variable {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq ι] [DecidableEq κ]
   {R : Type*} [CommRing R] (e : (κ → ℤ) ≃ₗ[ℤ] (ι → ℤ)) (t : ι → Rˣ)
 
-/-- Transport shifts by the dual integral change of exponents. -/
-def transportShift : (ι → ℤ) ≃ₗ[ℤ] (κ → ℤ) :=
-  (dotProductEquiv ℤ ι).trans (e.dualMap.trans (dotProductEquiv ℤ κ).symm)
-
-@[simp] theorem transportShift_dotProduct (h : ι → ℤ) (x : κ → ℤ) :
-    transportShift e h ⬝ᵥ x = h ⬝ᵥ e x := by
-  rw [← dotProductEquiv_apply_apply, transportShift, LinearEquiv.trans_apply,
-    LinearEquiv.trans_apply, LinearEquiv.apply_symm_apply, LinearEquiv.dualMap_apply,
-    dotProductEquiv_apply_apply]
-
 theorem transportShift_apply (h : ι → ℤ) (i : κ) :
-    transportShift e h i = h ⬝ᵥ e (Pi.single i 1) := by
-  simpa using transportShift_dotProduct e h (Pi.single i 1)
+    e.symm.dotProductContragredient h i = h ⬝ᵥ e (Pi.single i 1) := by
+  simpa using e.symm.dotProductContragredient_apply_dotProduct h (Pi.single i 1)
 
 /-- The center coordinates use the negative of the torus coordinates.
 Pull back their characters along the given integral equivalence. -/
@@ -81,7 +71,7 @@ theorem transportCenters_mul (s : ι → Rˣ) :
 /-- A one-parameter shift of the original centers becomes the dual shift. -/
 theorem transportCenters_zpow_mul (q : Rˣ) (h : ι → ℤ) :
     transportCenters e ((fun i ↦ q ^ h i) * t) =
-      (fun j ↦ q ^ transportShift e h j) * transportCenters e t := by
+      (fun j ↦ q ^ e.symm.dotProductContragredient h j) * transportCenters e t := by
   rw [transportCenters_mul]
   simp only [torusCharacter_zpow, transportShift_apply, dotProduct]
 
