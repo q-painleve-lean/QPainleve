@@ -34,6 +34,19 @@ variable {S : Scheme.{u}} {J : GrothendieckTopology Scheme.{u}} {hJ : J ≤ fpqc
 local instance : (J.over S).WEqualsLocallyBijective (Type (u + 1)) :=
   GrothendieckTopology.wEqualsLocallyBijective_type_max.{u + 1} _
 
+private def liftedFrameComparison (A : Sheaf.Torsor (GmGrp S J hJ)) :
+    (Sheaf.Torsor.uliftEquivalence.{u + 1} (GmGrp S J hJ)).functor.obj A ≅ A.ulift.{u + 1} :=
+  (eqToIso (Sheaf.Torsor.uliftEquivalence_functor.{u + 1} (GmGrp S J hJ))).app A ≪≫
+    Sheaf.Torsor.uliftFunctorObjIso (GmGrp S J hJ) A
+
+private theorem liftedFrameComparison_naturality {A B : Sheaf.Torsor (GmGrp S J hJ)}
+    (f : A ⟶ B) :
+    (Sheaf.Torsor.uliftEquivalence.{u + 1} (GmGrp S J hJ)).functor.map f ≫
+        (liftedFrameComparison B).hom =
+      (liftedFrameComparison A).hom ≫ Sheaf.Torsor.uliftMap.{u + 1} f := by
+  simp only [liftedFrameComparison, Iso.trans_hom, Iso.app_hom, Category.assoc,
+    NatTrans.naturality_assoc, Sheaf.Torsor.uliftFunctor_map]
+
 /-- Extension along the character followed by the inverse of the frame equivalence. -/
 def characterLineFunctor : Sheaf.Torsor G ⥤ Core (InvertibleSheaf S) :=
   Sheaf.Torsor.mapFunctor φ ⋙
@@ -52,7 +65,7 @@ def characterFrameIso :
     P.map φ ≅ (frameTorsor (characterLine hZ φ P) hJ hZ).ulift.{u + 1} :=
   ((frameTorsorFunctor hJ hZ).asEquivalence.trans
     (Sheaf.Torsor.uliftEquivalence.{u + 1} (GmGrp S J hJ))).counitIso.symm.app (P.map φ) ≪≫
-    Sheaf.Torsor.uliftFunctorObjIso (GmGrp S J hJ) _
+    liftedFrameComparison _
 
 /-- A point of the torsor gives a frame of its character line. -/
 def characterFrameSection (T : Over S) (p : P.sheaf.obj.obj (op T)) :
@@ -258,8 +271,10 @@ theorem characterFrameIso_naturality (f : P ⟶ Q) :
     (Sheaf.Torsor.uliftEquivalence.{u + 1} (GmGrp S J hJ))).counitIso.inv.naturality
       ((Sheaf.Torsor.mapFunctor φ).map f)
   unfold characterFrameIso
-  erw [Iso.trans_hom, Iso.trans_hom, ← Category.assoc, hn, Category.assoc, Category.assoc,
-    Sheaf.Torsor.uliftFunctor_map]
+  erw [Iso.trans_hom, Iso.trans_hom, ← Category.assoc]
+  erw [hn, Category.assoc,
+    liftedFrameComparison_naturality ((frameTorsorFunctor hJ hZ).map
+      ((characterLineFunctor hZ φ).map f))]
   exact (Category.assoc _ _ _).symm
 
 /-- Applying the induced line isomorphism to a frame agrees with transporting

@@ -70,11 +70,11 @@ instance : (uliftFunctor.{w'} G).EssSurj where
 instance : (uliftFunctor.{w'} G).IsEquivalence where
 
 /-- The universe of torsor sections can be changed without losing any objects or arrows. -/
-@[expose] def uliftEquivalence :
+def uliftEquivalence :
     Torsor G ≌ Torsor ((sheafCompose J GrpCat.uliftFunctor.{w', w}).obj G) :=
   (uliftFunctor.{w'} G).asEquivalence
 
 @[simp] theorem uliftEquivalence_functor :
-    (uliftEquivalence.{w'} G).functor = uliftFunctor.{w'} G := rfl
+    (uliftEquivalence.{w'} G).functor = uliftFunctor.{w'} G := (rfl)
 
 end CategoryTheory.Sheaf.Torsor
