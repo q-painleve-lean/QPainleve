@@ -47,19 +47,4 @@ theorem exists_product_equiv {u : ℤ × ℤ} (hu : degree v u = 1)
     he.semiconj_productAction, fun k ↦
       LinearEquiv.bijOn_piCongrRight_zero e (Set.Iio k)⟩
 
-/-- If the boundary acts by the same scalar at the chosen grade, every
-identification there gives an equivariant product isomorphism preserving
-all lower bounds. -/
-theorem exists_product_equiv_of_scalar {u : ℤ × ℤ} (hu : degree v u = 1)
-    {o : ℤ} (f : V o ≃ₗ[R] W o) {t : R}
-    (hA : ∀ x : V o, A.shift (-v.2, v.1) (show degree v _ + o = o by simp) x = t • x)
-    (hB : ∀ x : W o, B.shift (-v.2, v.1) (show degree v _ + o = o by simp) x = t • x) :
-    ∃ E : (∀ i, V i) ≃ₗ[R] (∀ i, W i), (∀ x, E x o = f (x o)) ∧
-      (∀ z, Function.Semiconj E (A.productAction z) (B.productAction z)) ∧
-      ∀ k : ℤ, Set.BijOn E {x | ∀ i < k, x i = 0} {y | ∀ i < k, y i = 0} := by
-  apply exists_product_equiv A B hu f
-  rw [GradedTranslations.intertwines_iff]
-  intro x
-  rw [hA, hB, map_smul]
-
 end QPainleve.IntegralTorus
