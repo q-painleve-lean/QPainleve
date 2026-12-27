@@ -1,0 +1,90 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import QPainleve.Algebra.Group.ShiftProduct
+public import Mathlib.Algebra.Algebra.Hom
+
+/-!
+# Signed mutation factors in the localized algebra
+
+Write C for the invariant ratio p/X. The only required property of the
+localization is that the entire orbit of 1 − C consists of units.
+-/
+
+public noncomputable section
+
+open Int
+
+namespace QPainleve.ToricQConnection
+
+variable {R A : Type*} [Monoid R] [Monoid A] [Sub A] [MulAction R A]
+    {q : Rˣ} {C : A}
+
+/-- The product Gₙ, with exponents running from 1 to n for positive n.
+For n negative the inverted factors start at exponent zero. -/
+def mutationFactor (h : ∀ i : ℤ, IsUnit (1 - q ^ i • C)) (n : ℤ) : Aˣ :=
+  shiftProduct (fun i ↦ (h i).unit) n
+
+variable (h : ∀ i : ℤ, IsUnit (1 - q ^ i • C))
+
+theorem mutationFactor_def (n : ℤ) :
+    mutationFactor h n = shiftProduct (fun i ↦ (h i).unit) n := by rfl
+
+@[simp] theorem mutationFactor_zero : mutationFactor h 0 = 1 :=
+  shiftProduct_zero _
+
+theorem mutationFactor_add_one (n : ℤ) :
+    mutationFactor h (n + 1) = mutationFactor h n * (h (n + 1)).unit :=
+  shiftProduct_add_one _ n
+
+@[simp] theorem mutationFactor_neg_one : mutationFactor h (-1) = (h 0).unit⁻¹ := by
+  simpa [mutationFactor] using shiftProduct_sub_one (fun i ↦ (h i).unit) 0
+
+include h in
+/-- Translating the origin of the orbit preserves invertibility. -/
+theorem isUnit_sub_shift (u i : ℤ) : IsUnit (1 - q ^ i • (q ^ u • C)) := by
+  rw [← mul_smul, ← zpow_add]
+  exact h _
+
+/-- The cocycle law for all signs. Translating C by qᵘ corresponds to
+substituting q⁻ᵘ X in the second factor. -/
+theorem mutationFactor_add (u v : ℤ) :
+    mutationFactor h (u + v) = mutationFactor h u * mutationFactor (isUnit_sub_shift h u) v := by
+  unfold mutationFactor
+  rw [shiftProduct_add]
+  congr 2
+  funext i
+  apply Units.ext
+  simp [add_comm u, zpow_add, mul_smul]
+
+variable {R A : Type*} [CommSemiring R] [Ring A] [Algebra R A]
+    {q : Rˣ} {C : A} (h : ∀ i : ℤ, IsUnit (1 - q ^ i • C))
+
+/-- If F shifts X to qX, its inverse conjugates C to qC. The new
+semilinear operator has this signed power formula in the unit group. -/
+theorem zpow_mutation (F : Aˣ) (hf : (↑F⁻¹ : A) * C * F = q • C) (n : ℤ) :
+    ((h 0).unit⁻¹ * F) ^ n = mutationFactor h (-n) * F ^ n := by
+  have hc (i : ℤ) : F⁻¹ * (h i).unit * (F⁻¹)⁻¹ = (h (i + 1)).unit := by
+    apply Units.ext
+    simp only [Units.val_mul, IsUnit.unit_spec, inv_inv, mul_sub, mul_one, sub_mul, Units.inv_mul,
+      Units.smul_def, mul_smul_comm, smul_mul_assoc, hf, zpow_add_one, Units.val_mul, mul_smul]
+  rw [mutationFactor, shiftProduct_of_conj hc, inv_zpow, zpow_neg, inv_inv,
+    mul_assoc, zpow_neg, inv_mul_cancel, mul_one, ← inv_zpow, mul_inv_rev, inv_inv]
+
+/-- Transport of the factors along an algebra homomorphism, in particular
+under specialization to a local Laurent chart. -/
+theorem map_mutationFactor {B : Type*} [Ring B] [Algebra R B] (f : A →ₐ[R] B) (n : ℤ)
+    {D : B} (hf : f C = D) (h' : ∀ i : ℤ, IsUnit (1 - q ^ i • D)) :
+    Units.map f.toMonoidHom (mutationFactor h n) = mutationFactor h' n := by
+  unfold mutationFactor
+  rw [map_shiftProduct]
+  congr 1
+  funext i
+  apply Units.ext
+  simp [Units.smul_def, hf]
+
+end QPainleve.ToricQConnection
