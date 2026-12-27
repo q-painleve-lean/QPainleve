@@ -26,4 +26,20 @@ theorem InjOn.eq_of_apply_eq_of_mem_imp {α β : Type*} {γ : Sort*} {f : α →
   · exact hs hx
   · exact congrArg g (hf hx (show f y ∉ s from hxy ▸ hx) hxy)
 
+/-- Transport the difference bijection across the inverse of an equivalence. -/
+theorem BijOn.symm_sub_of_sub {α : Type*} [Sub α] {e : α ≃ α} {s t u : Set α}
+    (he : BijOn e s t) (hf : BijOn (fun x ↦ x - e x) s u) :
+    BijOn (fun y ↦ e.symm y - y) t u :=
+  (hf.comp he.equiv_symm).congr fun y _ ↦ by simp
+
+/-- Maps injective on two nested domains have compatible solutions. -/
+theorem InjOn.eq_of_antitone {ι α β : Type*} [LinearOrder ι]
+    {L : ι → Set α} {f : α → β} {c d : ι}
+    (hc : InjOn f (L c)) (hd : InjOn f (L d)) (hL : Antitone L)
+    {x y : α} (hx : x ∈ L c) (hy : y ∈ L d) (he : f x = f y) :
+    x = y := by
+  rcases le_total c d with h | h
+  · exact hc hx (hL h hy) he
+  · exact hd (hL h hx) hy he
+
 end Set

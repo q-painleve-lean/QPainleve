@@ -281,6 +281,16 @@ theorem projectOffNegOnes_eq_projection (hB : B.IsRefl) (l : List M)
   simpa only [hp.range, B.ker_projectOffNegOnes l hsq] using
     IsIdempotentElem.eq_projection hp.isIdempotentElem
 
+/-- Equality of the eliminated spans suffices for equality of the resulting
+linear projections, regardless of how the vectors are listed. -/
+theorem projectOffNegOnes_eq_of_span_eq (hB : B.IsRefl) {l t : List M}
+    (hl : ∀ c ∈ B.orthogonalizeNegOnes l, B c c = -1)
+    (ht : ∀ c ∈ B.orthogonalizeNegOnes t, B c c = -1)
+    (he : Submodule.span R {c | c ∈ l} = Submodule.span R {c | c ∈ t}) :
+    B.projectOffNegOnes l = B.projectOffNegOnes t := by
+  rw [B.projectOffNegOnes_eq_projection hB l hl, B.projectOffNegOnes_eq_projection hB t ht]
+  simp only [he]
+
 variable {C : BilinForm R N} (f : M →ₗ[R] N) (hf : ∀ x y, C (f x) (f y) = B x y)
 
 include hf in

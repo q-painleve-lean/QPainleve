@@ -14,7 +14,7 @@ import Mathlib.AlgebraicGeometry.FunctionField
 import Mathlib.AlgebraicGeometry.Noetherian
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Basic
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.GenericPoint
-import QPainleve.Geometry.Toric.CharacterTorus.CenterAlignment
+import QPainleve.Geometry.Toric.CharacterTorus.Center.Alignment
 import QPainleve.Geometry.Toric.Fan.Boundary.Automorphism
 import QPainleve.Geometry.Toric.Fan.Picard.Translation
 import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
@@ -332,7 +332,7 @@ private theorem liftTranslation_bijective (hc : Φ.IsComplete) :
 
 private def chargeQuotientCharacterEquiv :
     Stabilizer ≃* (Multiplicative (N ⧸ (rayChargeMap s).range) →* Kˣ) :=
-  (MulEquiv.subgroupCongr (QPainleve.CharacterTorus.translationKernel_eq K Charge)).trans
+  (MulEquiv.subgroupCongr (QPainleve.CharacterTorus.translationKernel_eq Kˣ Charge)).trans
     (MonoidHom.domRestrictHomKerEquiv Kˣ (AddMonoidHom.range Charge).toSubgroup)
 
 /-- The character group of the quotient of the ray lattice by the charge image is

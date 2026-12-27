@@ -11,7 +11,6 @@ import QPainleve.AlgebraicGeometry.Chow.Ample
 import QPainleve.AlgebraicGeometry.LineBundle.Ample
 import TauCeti.LinearAlgebra.BilinearForm.Isometry.Basic
 import TauCeti.LinearAlgebra.BilinearForm.Orthogonal
-import TauCeti.LinearAlgebra.Matrix.Dual.Basic
 
 /-!
 # Surviving rays from Picard pullback
@@ -148,10 +147,8 @@ theorem markedExceptionalSpan_eq_of_matching_picard_markings
       (mark d).symm (Additive.ofMul (pullback p' L))) :
     P = P' := by
   let : IsNoetherian Z := isNoetherian_of_finiteType (Z ↘ S)
-  have hsymm : (F).IsSymm := by
-    refine isSymm_prod_iff.mpr
-      ⟨⟨fun a b ↦ ?_⟩, (TauCeti.isSymm_dotProductBilin (R := ℤ) (ι := Fin n)).neg⟩
-    simp only [Chow.intersectionBilinForm_apply, Chow.classIntersectionNumber_comm]
+  have hsymm : (F).IsSymm :=
+    Chow.isSymm_intersectionBilinForm_prod_neg_dotProductBilin k Z
   have hc : IsCompl P ((F).orthogonal P) :=
     (isCompl_orthogonal_markedExceptionalSpan k hT.isClosedPointTower (hπ c) e he).symm
   have hd : IsCompl P' ((F).orthogonal P') :=
