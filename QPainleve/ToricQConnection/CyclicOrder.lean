@@ -6,10 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.LaurentSeries.Determinant
-import Mathlib.Algebra.Order.Ring.Rat
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
+import TauCeti.Algebra.BigOperators.Intervals
 
 /-!
 # Local determinant estimates for cyclic sections
@@ -85,9 +82,8 @@ theorem sum_cyclicRowOffset (m w : ℕ) [NeZero m] (H : ℚ) :
     (∑ p : Fin m × Fin w, (H + p.2.val - p.1.val) / m) =
       (w : ℚ) * H + w * (w - (m : ℚ)) / 2 := by
   have hs (n : ℕ) : (∑ i : Fin n, (i.val : ℚ)) * 2 = n * (n - 1 : ℚ) := by
-    rw [Fin.sum_univ_eq_sum_range (fun k ↦ (k : ℚ)), ← Nat.cast_sum]
-    rw [← Nat.cast_ofNat (R := ℚ) (n := 2), ← Nat.cast_mul, sum_range_id_mul_two, Nat.cast_mul]
-    cases n <;> simp
+    rw [Fin.sum_univ_eq_sum_range (fun k ↦ (k : ℚ))]
+    exact Finset.sum_range_natCast_mul_two n
   simp only [div_eq_mul_inv, ← Finset.sum_mul, Fintype.sum_prod_type]
   simp only [sum_sub_distrib, sum_add_distrib, sum_const, card_univ, Fintype.card_fin,
     nsmul_eq_mul, ← mul_sum]
@@ -99,19 +95,23 @@ theorem sum_cyclicRowOffset (m w : ℕ) [NeZero m] (H : ℚ) :
 
 /-- At one ramified end, the entry bounds imply the lower bound for the
 determinant in the adapted frame. The rows are grouped by arbitrary cyclic
-blocks with possibly different ranks, multiplicities and twists. -/
+blocks with possibly different ranks, multiplicities, twists and slopes.
+The column estimate `hs` applies to every assignment of columns to blocks. -/
 theorem det_mem_lattice_of_cyclicRows {B : Type*} [Fintype B] (m w : B → ℕ)
     [∀ b, NeZero (m b)] (e : ι ≃ Σ b, Fin (m b) × Fin (w b))
-    (A : Matrix ι ι R⸨X⸩) (H : B → ℚ) (s : ι → ℚ)
+    (A : Matrix ι ι R⸨X⸩) (H : B → ℚ) (s : B → ι → ℚ) {L : ℚ}
     (h : ∀ i j, A i j ∈ lattice R R
-      ⌈(H (e i).1 + (e i).2.2.val - (e i).2.1.val) / m (e i).1 + s j⌉) :
+      ⌈(H (e i).1 + (e i).2.2.val - (e i).2.1.val) / m (e i).1 + s (e i).1 j⌉)
+    (hs : ∀ σ : Equiv.Perm ι, L ≤ ∑ j, s (e (σ j)).1 j) :
     A.det ∈ lattice R R
-      ⌈(∑ b, ((w b : ℚ) * H b + w b * (w b - (m b : ℚ)) / 2)) + ∑ j, s j⌉ := by
+      ⌈(∑ b, ((w b : ℚ) * H b + w b * (w b - (m b : ℚ)) / 2)) + L⌉ := by
   let u (p : Σ b, Fin (m b) × Fin (w b)) :=
     (H p.1 + p.2.2.val - p.2.1.val) / m p.1
-  have hh := det_mem_lattice_of_weights A (u ∘ e) s h
-  simp only [Function.comp_apply] at hh
-  rw [Equiv.sum_comp, Fintype.sum_sigma] at hh
-  simpa only [u, sum_cyclicRowOffset] using hh
+  apply det_mem_lattice_of_permutation_bound A (fun i j ↦ u (e i) + s (e i).1 j) h
+  intro σ
+  have hu : ∑ j, u (e (σ j)) = ∑ p, u p := Equiv.sum_comp (σ.trans e) u
+  conv_rhs => rw [sum_add_distrib, hu, Fintype.sum_sigma]
+  simp only [u, sum_cyclicRowOffset]
+  exact add_le_add_right (hs σ) _
 
 end QPainleve.ToricQConnection
