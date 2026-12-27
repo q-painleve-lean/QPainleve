@@ -56,14 +56,14 @@ theorem zpow_shear_smul_completed {X : Aˣ} (h : F * X = C q * X * F)
 
 end
 
-variable {R A M : Type*} [CommRing R] [Ring A] [Algebra R A]
+section
+
+variable {R A M : Type*} [CommSemiring R] [Ring A] [Algebra R A]
     [AddCommGroup M] [Module R M] [Module A M] [IsScalarTower R A M]
-    {N : Type*} [AddCommGroup N] [Module R N]
+    {N : Type*} [AddCommMonoid N] [Module R N]
     [Module (PowerSeries R) N] [IsScalarTower R (PowerSeries R) N] {ι : N →ₗ[R] M}
 
-variable {F : Aˣ} {X : A} {q : Rˣ}
-
-local notation "C" => Units.map (RingHom.toMonoidHom (algebraMap R A))
+variable {X : A}
 
 /-- At an arbitrary centre, including zero, the equation of the marked section
 cuts out the filtration by powers of the formal variable. -/
@@ -82,6 +82,17 @@ theorem parameter_smul_completed {ξ : R}
       algebraMap_smul, map_smul ι ξ, add_sub_cancel_left]
   rw [← smul_iterate_apply, ← smul_iterate_apply]
   exact (he.iterate_right n m).symm
+
+end
+
+variable {R A M : Type*} [CommRing R] [Ring A] [Algebra R A]
+    [AddCommGroup M] [Module R M] [Module A M] [IsScalarTower R A M]
+    {N : Type*} [AddCommGroup N] [Module R N]
+    [Module (PowerSeries R) N] [IsScalarTower R (PowerSeries R) N] {ι : N →ₗ[R] M}
+
+variable {F : Aˣ} {X : A} {q : Rˣ}
+
+local notation "C" => Units.map (RingHom.toMonoidHom (algebraMap R A))
 
 /-- Every successive power of the completed filtration lands on the corresponding
 power at the translated centre. Both the complementary character and the origin of
