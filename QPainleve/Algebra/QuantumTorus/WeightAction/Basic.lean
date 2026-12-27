@@ -31,8 +31,12 @@ variable {R : Type*} [CommSemiring R] {q : Rˣ}
     (ρ : OrientedTorus o hN q →ₐ[R] A)
 
 /-- Action of a section of a trivialized weight line. -/
-@[expose] def weightAction (m : Dual ℤ N) : R →ₗ[R] A :=
+def weightAction (m : Dual ℤ N) : R →ₗ[R] A :=
   TwistedMonoidAlgebra.weightAction ρ (ofAdd m)
+
+/-- The oriented weight action is the one for the underlying twisted monoid algebra. -/
+theorem weightAction_def (m : Dual ℤ N) :
+    weightAction ρ m = TwistedMonoidAlgebra.weightAction ρ (ofAdd m) := by rfl
 
 /-- The coordinate of the section scales the image of its monomial. -/
 theorem weightAction_eq_smul (m : Dual ℤ N) (b : R) :

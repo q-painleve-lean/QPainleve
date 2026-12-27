@@ -47,7 +47,8 @@ the entire bilinear weight action agrees with extension of scalars. -/
 theorem weightAction_baseChange (m : Dual ℤ N) (z : S ⊗[R] R) :
     weightAction (baseChangeAction ρ S) m (AlgebraTensorModule.rid R S S z) =
       (weightAction ρ m).baseChange₂ S z := by
-  unfold weightAction baseChangeAction
+  rw [weightAction_def, weightAction_def]
+  unfold baseChangeAction
   exact TwistedMonoidAlgebra.weightAction_baseChange _ _ _ _
 
 /-- Extending an intertwiner gives an intertwiner for the entire new torus. -/
