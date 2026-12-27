@@ -54,6 +54,13 @@ theorem Submodule.one_tmul_mem_baseChange_iff_of_isPure {A : Type*} [Ring A] [Al
   · exact (injective_iff_map_eq_zero _).mp (hp.mk_one (M := M ⧸ U)).injective _ h
   · rw [mkQ_apply, (Quotient.mk_eq_zero U).mpr h, tmul_zero]
 
+/-- Extension along a pure ring map reflects containment of submodules. -/
+theorem Submodule.baseChange_le_iff_of_isPure {A : Type*} [Ring A] [Algebra R A]
+    (hp : (Algebra.linearMap R A).IsPure) {P Q : Submodule R M} :
+    P.baseChange A ≤ Q.baseChange A ↔ P ≤ Q :=
+  ⟨fun h x hx ↦ (one_tmul_mem_baseChange_iff_of_isPure hp Q x).mp
+    (h (tmul_mem_baseChange_of_mem 1 hx)), baseChange_mono A⟩
+
 variable [Module.FaithfullyFlat R S]
 
 /-- A linear map is pure if and only if its faithfully flat base change is pure. -/

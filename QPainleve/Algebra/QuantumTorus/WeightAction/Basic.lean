@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.QuantumTorus.Oriented
+import QPainleve.Algebra.MonoidAlgebra.Twisted.Intertwiner
 
 /-!
 # Weight actions in a chosen origin
@@ -87,14 +88,9 @@ theorem intertwines_iff_weightAction {M M' : Type*} [AddCommMonoid M] [Module R 
   constructor
   · intro h m b x
     simp only [weightAction_eq_smul, LinearMap.smul_apply, map_smul, h _ x]
-  · intro h a x
-    have he : e ∘ₗ LinearMap.applyₗ x ∘ₗ ρ.toLinearMap =
-        LinearMap.applyₗ (e x) ∘ₗ σ.toLinearMap := by
-      apply (TwistedMonoidAlgebra.basis R _ (orientedFactor o hN q)).ext
-      intro m
-      rw [TwistedMonoidAlgebra.basis_apply]
-      change e (ρ (of m) x) = σ (of m) (e x)
-      simpa only [weightAction_one, ofAdd_toAdd] using h m.toAdd 1 x
-    exact DFunLike.congr_fun he a
+  · intro h
+    apply (TwistedMonoidAlgebra.semiconj_iff_of _ _ _).mpr
+    intro m
+    simpa only [weightAction_one, ofAdd_toAdd] using h m.toAdd 1
 
 end QPainleve.IntegralTorus

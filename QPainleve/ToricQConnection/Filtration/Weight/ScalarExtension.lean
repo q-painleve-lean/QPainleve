@@ -48,9 +48,11 @@ private theorem scalarDefect_apply (a : U →ₗ[A] Module.End A V) (p : Module.
 private theorem scalarDefect_baseChange (a : U →ₗ[A] Module.End A V) (p : Module.Dual A U) (c : A) :
     (scalarDefect a p c).baseChange₂ B =
       scalarDefect (a.baseChange₂ B) (Module.Dual.baseChange B p) (algebraMap A B c) := by
+  unfold scalarDefect
+  rw [LinearMap.baseChange₂_sub]
+  congr 1
   ext u v
-  simp [scalarDefect_apply, Module.Dual.baseChange_apply_tmul, mul_smul, algebraMap_smul,
-    tmul_sub, tmul_smul]
+  simp [Module.Dual.baseChange_apply_tmul, algebraMap_smul]
 
 /-- Express a scalar condition as containment of the image of a bilinear map. -/
 private theorem scalarDefect_le_iff (a : U →ₗ[A] Module.End A V) (p : Module.Dual A U) (c : A)
@@ -75,8 +77,7 @@ private theorem scalarDefect_le_baseChange_iff (hp : (Algebra.linearMap A B).IsP
     ∀ x ∈ P, ∀ b : U, a b x - (p b * c) • x ∈ Q := by
   rw [← scalarDefect_le_iff, ← scalarDefect_le_iff, ← scalarDefect_baseChange,
     ← baseChange_top (A := B) (R := A) (M := U), ← baseChange_map₂]
-  exact ⟨fun h x hx ↦ (one_tmul_mem_baseChange_iff_of_isPure hp Q x).mp
-    (h (tmul_mem_baseChange_of_mem 1 hx)), baseChange_mono B⟩
+  exact baseChange_le_iff_of_isPure hp
 
 variable {R : Type*} [CommRing R] {M : Type*} [AddCommGroup M] [Module R M]
     {ι Λ : Type*} [Fintype ι] {L : Λ → Type*}

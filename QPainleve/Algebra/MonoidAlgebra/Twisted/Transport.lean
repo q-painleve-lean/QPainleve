@@ -7,6 +7,7 @@ module
 
 public import QPainleve.Algebra.MonoidAlgebra.Twisted.Graded
 public import TauCeti.RepresentationTheory.ProjectiveRepresentation.Basic
+import QPainleve.Algebra.MonoidAlgebra.Twisted.Intertwiner
 
 /-!
 # Transport on products of grades
@@ -52,20 +53,9 @@ theorem Compatible.semiconj_productAction
     {e : ∀ i, V i →ₗ[R] W i} (he : A.Compatible B e)
     (z : twistedMonoidAlgebra R (Multiplicative G) α) :
     Function.Semiconj (LinearMap.piMap e) (A.productAction z) (B.productAction z) := by
-  intro x
-  let E := LinearMap.piMap e
-  let L : twistedMonoidAlgebra R (Multiplicative G) α →ₗ[R] (∀ i, W i) :=
-    E.comp (A.productAction.toLinearMap.flip x)
-  let K : twistedMonoidAlgebra R (Multiplicative G) α →ₗ[R] (∀ i, W i) :=
-    B.productAction.toLinearMap.flip (E x)
-  have hh : L = K := by
-    apply (TwistedMonoidAlgebra.basis R _ α).ext
-    intro g
-    rw [TwistedMonoidAlgebra.basis_apply]
-    change E (A.productAction (TwistedMonoidAlgebra.of g) x) =
-      B.productAction (TwistedMonoidAlgebra.of g) (E x)
-    rw [productAction_of, productAction_of]
-    exact he.semiconj g.toAdd x
-  exact LinearMap.congr_fun hh z
+  refine (TwistedMonoidAlgebra.semiconj_iff_of _ _ _).mpr ?_ z
+  intro g
+  rw [productAction_of, productAction_of]
+  exact he.semiconj g.toAdd
 
 end QPainleve.GradedTranslations
