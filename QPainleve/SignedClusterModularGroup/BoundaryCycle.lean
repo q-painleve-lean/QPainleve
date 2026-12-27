@@ -50,8 +50,7 @@ namespace QPainleve.BoundaryCycle
 
 export LinearMap.BilinForm (hasCyclePairings_flip)
 
-/-- Each boundary component pairs to zero with the total class. -/
-alias pairing_sum := LinearMap.BilinForm.pairing_sum_of_cycleGram
+open LinearMap.BilinForm (pairing_sum_of_cycleGram)
 
 variable {n : ℕ} [NeZero n]
 
@@ -135,7 +134,7 @@ first differences. -/
 theorem pairing_sum_smul_self (a : ZMod n → R) :
     B (∑ i, a i • D i) (∑ i, a i • D i) = -∑ i, (a i - a (i - 1)) ^ 2 := by
   rw [← BilinForm.flip_apply B,
-    (hasCyclePairings_flip hGram).pairing_sum_sum (pairing_sum hGram),
+    (hasCyclePairings_flip hGram).pairing_sum_sum (pairing_sum_of_cycleGram hGram),
     TauCeti.dotProduct_cyclicLaplacian_mulVec,
     ← Equiv.sum_comp (Equiv.subRight (1 : ZMod n))]
   congr 1
@@ -148,12 +147,12 @@ include hGram in
 theorem span_le_orthogonal_total : M ≤ B.orthogonal (R ∙ δ) := by
   rw [BilinForm.orthogonal, Submodule.orthogonalBilin_span_singleton, Submodule.span_le]
   rintro _ ⟨i, rfl⟩
-  exact mem_ker.mpr (pairing_sum hGram i)
+  exact mem_ker.mpr (pairing_sum_of_cycleGram hGram i)
 
 include hGram in
 /-- The total boundary class has square zero. -/
 theorem pairing_sum_sum : B δ δ = 0 := by
-  simp only [BilinForm.sum_right, pairing_sum hGram, Finset.sum_const_zero]
+  simp only [BilinForm.sum_right, pairing_sum_of_cycleGram hGram, Finset.sum_const_zero]
 
 include hGram in
 /-- A cycle with nonzero total class is linearly independent over a characteristic-zero domain
@@ -252,13 +251,14 @@ private theorem sum_val_mul_sub_next (d : ZMod n → ℤ) :
   abel
 
 local notation "μ" =>
-  BilinForm.HasCyclePairings.degreeMoment (hasCyclePairings_flip hGram) (pairing_sum hGram)
+  BilinForm.HasCyclePairings.degreeMoment (hasCyclePairings_flip hGram)
+    (pairing_sum_of_cycleGram hGram)
 
 include hGram in
 private theorem mul_pairing_eq_sub_differences {x : L} {k : ℕ} {a : ZMod n → ℤ}
     (ha : Fintype.linearCombination ℤ D a = k • x) (j : ZMod n) :
     (k : ℤ) * B x (D j) = (a (j + 1) - a j) - (a j - a (j - 1)) := by
-  have hj := (hasCyclePairings_flip hGram).boundary_pairing (pairing_sum hGram) a j
+  have hj := (hasCyclePairings_flip hGram).boundary_pairing (pairing_sum_of_cycleGram hGram) a j
   rw [BilinForm.flip_apply] at hj
   rw [← Fintype.linearCombination_apply, ha, map_nsmul] at hj
   simpa using hj
@@ -448,7 +448,7 @@ theorem natCard_torsion_quotient_sq_dvd [IsAddTorsionFree L]
     Nat.card (AddCommGroup.torsion (L ⧸ M)) ^ 2 ∣ n := by
   obtain ⟨r, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (NeZero.ne n)
   let T := AddCommGroup.torsion (L ⧸ Submodule.span ℤ (Set.range D))
-  let μ₀ := (hasCyclePairings_flip hGram).degreeMoment (pairing_sum hGram)
+  let μ₀ := (hasCyclePairings_flip hGram).degreeMoment (pairing_sum_of_cycleGram hGram)
   let f := μ₀.toAddMonoidHom.comp T.subtype
   obtain ⟨t, ht⟩ :=
     isAddCyclic_iff_exists_zmultiples_eq_top.mp (torsion_quotient_cyclic hGram hPrimitive).2.1

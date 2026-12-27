@@ -43,7 +43,7 @@ local notation "K" => B.orthogonal M
 local notation "δ" => ∑ i, D i
 local notation "μ" =>
   BilinForm.HasCyclePairings.degreeMoment (BoundaryCycle.hasCyclePairings_flip hGram)
-    (BoundaryCycle.pairing_sum hGram)
+    (LinearMap.BilinForm.pairing_sum_of_cycleGram hGram)
 local notation "S" => MonoidHom.ker (signedOrthogonalRestriction B D)
 local notation "T" => AddCommGroup.torsion (L ⧸ M)
 local notation "iso[" g "]" => Subtype.val (toIsometry B D (Subtype.val (g : S)))
@@ -56,7 +56,7 @@ private theorem kernel_sign_eq_one (g : S) : sign B D g.val = 1 := by
   have hδ : δ ∈ K := by
     refine mem_orthogonalBilin_span.mpr ?_
     rintro _ ⟨i, rfl⟩
-    exact (hSymm.eq _ _).trans (BoundaryCycle.pairing_sum hGram i)
+    exact (hSymm.eq _ _).trans (LinearMap.BilinForm.pairing_sum_of_cycleGram hGram i)
   exact MonoidHom.mem_ker.mp (ker_signedOrthogonalRestriction_le_ker_sign hδ hprim.ne_zero
     g.property)
 

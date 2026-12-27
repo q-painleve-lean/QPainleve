@@ -54,13 +54,6 @@ theorem pairing_sum_of_cycleGram (j : ZMod n) : B (∑ i, D i) (D j) = 0 := by
   ring
 
 include hGram in
-/-- Pairing a boundary combination with a component takes the second cyclic difference
-of the coefficients. -/
-theorem pairing_sum_smul (a : ZMod n → R) (j : ZMod n) :
-    B (∑ i, a i • D i) (D j) = (a (j + 1) - a j) - (a j - a (j - 1)) :=
-  (hasCyclePairings_flip hGram).boundary_pairing (pairing_sum_of_cycleGram hGram) a j
-
-include hGram in
 /-- A combination orthogonal to every component of a cycle with Laplacian Gram matrix
 has constant coefficients, over any additively torsion-free coefficient ring. -/
 theorem coeff_eq_const_of_pairing_eq_zero [IsAddTorsionFree R] (a : ZMod n → R)

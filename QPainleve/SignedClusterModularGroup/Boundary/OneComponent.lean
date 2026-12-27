@@ -43,7 +43,7 @@ theorem signedOrthogonalRestriction_injective_of_one_component
   have hδ : (∑ i, D i) ∈ B.orthogonal (Submodule.span ℤ (Set.range D)) := by
     refine Submodule.mem_orthogonalBilin_span.mpr ?_
     rintro _ ⟨i, rfl⟩
-    exact (hSymm.eq _ _).trans (BoundaryCycle.pairing_sum hGram i)
+    exact (hSymm.eq _ _).trans (LinearMap.BilinForm.pairing_sum_of_cycleGram hGram i)
   have hδ₀ : (∑ i, D i) ≠ 0 := by
     rw [Fintype.sum_unique]
     exact fun h ↦ hD ((congrArg D (Subsingleton.elim 0 default)).trans h)

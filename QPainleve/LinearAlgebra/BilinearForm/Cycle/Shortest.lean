@@ -7,6 +7,7 @@ module
 
 public import QPainleve.LinearAlgebra.BilinearForm.Cycle.Basic
 public import Mathlib.LinearAlgebra.BilinearForm.Properties
+import QPainleve.Data.ZMod.Cyclic.Difference
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import QPainleve.LinearAlgebra.Matrix.CycleEnergy
 import TauCeti.LinearAlgebra.BilinearForm.Basic
@@ -41,9 +42,8 @@ theorem HasCyclePairings.exists_smul_of_self_eq_zero {z : M}
   have he (i : ZMod n) : a i = a (i + 1) :=
     sub_eq_zero.mp ((Finset.sum_mul_self_eq_zero_iff Finset.univ
       (fun j ↦ a j - a (j + 1))).mp hz' i (Finset.mem_univ _))
-  have hp (i : ZMod n) : B (D i) (∑ j, a j • D j) = 0 := by
-    rw [h.boundary_pairing hd, ← he i, he (i - 1), sub_add_cancel, sub_self]
-  exact ⟨a 0, by simp only [h.coeff_eq_const_of_pairing_eq_zero hd a hp, Finset.smul_sum]⟩
+  have hc := ZMod.eq_zero_index_of_add_one a (fun i ↦ (he i).symm)
+  exact ⟨a 0, by simp only [hc, Finset.smul_sum]⟩
 
 include h hd in
 /-- An effective boundary contribution to a degree-one class of square

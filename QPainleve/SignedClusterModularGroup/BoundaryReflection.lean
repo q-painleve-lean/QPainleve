@@ -248,7 +248,8 @@ private theorem exists_cycle_reversing_isometry_eq (hSymm : B.IsSymm)
     ∃ g : B.IsometryEquiv B, Function.Involutive g ∧ ∀ z, g z = P z + P z - w z := by
   classical
   let δ := ∑ i, D i
-  have hδD (j : ZMod n) : B δ (D j) = 0 := BoundaryCycle.pairing_sum hIntersection j
+  have hδD (j : ZMod n) : B δ (D j) = 0 :=
+    LinearMap.BilinForm.pairing_sum_of_cycleGram hIntersection j
   have hδδ : B δ δ = 0 := BoundaryCycle.pairing_sum_sum hIntersection
   have hfδ : B f δ = 1 := by simp [δ, hfD]
   have hδf : B δ f = 1 := (hSymm.eq _ _).trans hfδ
@@ -300,7 +301,8 @@ private theorem exists_cycle_reversing_isometry_of_cut (hSymm : B.IsSymm)
         g κ = -κ + (2 * B κ f) • (∑ i : ZMod n, D i)) := by
   classical
   let δ := ∑ i, D i
-  have hδD (j : ZMod n) : B δ (D j) = 0 := BoundaryCycle.pairing_sum hIntersection j
+  have hδD (j : ZMod n) : B δ (D j) = 0 :=
+    LinearMap.BilinForm.pairing_sum_of_cycleGram hIntersection j
   have hδδ : B δ δ = 0 := BoundaryCycle.pairing_sum_sum hIntersection
   have hfδ : B f δ = 1 := by simp [δ, hfD]
   have hP (z : L) : boundaryPlaneProjection B (∑ i, D i) f z =
@@ -384,7 +386,7 @@ theorem exists_cycle_reversing_involution
     simpa only [BilinForm.isSymm_iff_flip.mp hSymm] using
       BoundaryCycle.hasCyclePairings_flip hIntersection
   have hd (i : ZMod n) : B (D i) (∑ j, D j) = 0 := by
-    rw [hSymm.eq, BoundaryCycle.pairing_sum hIntersection]
+    rw [hSymm.eq, LinearMap.BilinForm.pairing_sum_of_cycleGram hIntersection]
   let j₀ := hp.degreeMoment hd (Submodule.Quotient.mk (B.toPerfPair.symm ℓ))
   obtain ⟨f, ⟨-, hff, hpD⟩, -⟩ := hp.existsUnique_degree_one_at_residue hd hSymm
     hCharacteristic (B.toPerfPair.symm ℓ) (by rwa [hSymm.eq])
