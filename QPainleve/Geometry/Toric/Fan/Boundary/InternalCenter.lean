@@ -120,6 +120,13 @@ theorem Ray.internalCenter_reindex_swap (ρ : Φ.Ray) (c : kˣ) :
       (ρ.surjective_detCharacter b) c
   exact congrArg Scheme.Hom.ker (h _ hχ _ _)
 
+/-- An internal center restricts to an effective Cartier ideal on every ray divisor. -/
+theorem Ray.isEffectiveCartier_comap_internalCenter (ρ : Φ.Ray) (c : kˣ) (τ : Φ.Ray) :
+    ((ρ.internalCenter k b c).val.comap (τ.rayDivisorToBoundary k)).IsEffectiveCartier := by
+  rw [Ray.internalCenter_val]
+  exact ρ.isEffectiveCartier_comap_ker_binomialCenterOnBoundary k rankTwo
+    (b.detDualEquiv_self _) (ρ.surjective_detCharacter b) c τ
+
 /-- In the original fan scheme, the center ideal is the kernel of the binomial section
 in the primitive determinant character. -/
 theorem Ray.map_internalCenter_subschemeι (ρ : Φ.Ray) (c : kˣ) :
@@ -264,13 +271,6 @@ theorem Ray.isRegularLocalRing_stalk_of_mem_support_internalCenter (ρ : Φ.Ray)
   exact (isRegularLocalRing_stalk_iff_of_isOpenImmersion j q).mpr
     (isRegularLocalRing_stalk_of_smooth (j ≫ (boundary).subschemeι ≫
       Φ.finiteFanSchemeToSpec k) q)
-
-/-- An internal center restricts to an effective Cartier ideal on every ray divisor. -/
-theorem Ray.isEffectiveCartier_comap_internalCenter (ρ : Φ.Ray) (c : kˣ) (τ : Φ.Ray) :
-    ((ρ.internalCenter k b c).val.comap (τ.rayDivisorToBoundary k)).IsEffectiveCartier := by
-  rw [Ray.internalCenter_val]
-  exact ρ.isEffectiveCartier_comap_ker_binomialCenterOnBoundary k rankTwo
-    (b.detDualEquiv_self _) (ρ.surjective_detCharacter b) c τ
 
 /-- Over a field, two centers are disjoint exactly when their labels differ.
 This also applies to the strict transform after any of the preceding internal blowups. -/

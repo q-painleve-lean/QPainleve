@@ -304,7 +304,7 @@ theorem finiteFanSchemeHom_eq_distinguishedSection_of_binomialCenter
   have hqz : q = z := (π[s]).injOn_preimage_isoLocus (by rwa [Set.mem_preimage, hq])
     (by rwa [Set.mem_preimage, hz]) (hq.trans hz.symm)
   have hs := ((s.liftRay ρ).binomialCenter_mem_support_sdiff_colon k hF dim(b)
-    (b.detDualEquiv_self _) ((s.liftRay ρ).surjective_detCharacter b) c).1
+    (b.detDualEquiv_self _) ((s.liftRay ρ).surjective_detCharacter b) c pt).1
   let : IsClosedImmersion (Ψ.distinguishedSection (R := k) τ) :=
     Ψ.isClosedImmersion_distinguishedSection (R := k) τ
   rw [← hcontract, support_comap, Closeds.coe_preimage, Set.mem_preimage,

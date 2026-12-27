@@ -209,7 +209,8 @@ theorem eq_of_high_base_orders_on_hirzebruch_fiber :
   have hjs : hT.baseCenter j ∈ (Φ.rayIdealSheaf k₀ ρ).support := by
     rw [hj]
     exact (ρ.binomialCenter_mem_support_sdiff_colon k₀ hΦ d₂
-      (b.detDualEquiv_self ρ.primitiveGenerator) (ρ.surjective_detCharacter b) c).1
+      (b.detDualEquiv_self ρ.primitiveGenerator) (ρ.surjective_detCharacter b) c
+      (IsLocalRing.closedPoint k₀)).1
   have hp := hT.baseCenter_eq_of_high_base_orders_on_hirzebruch_fiber k₀ b e hΦ hc r hr g hg
     t hjs hk hjhigh hkhigh
   -- Above one open-orbit point the logarithmic bound counts both steps.
@@ -292,7 +293,8 @@ theorem exists_first_high_baseCenter_of_high_base_order_on_hirzebruch_fiber :
   obtain ⟨l, hl, hfirst, hle⟩ := hT.exists_first_baseCenter_ge_of_plane_resolution g hg k
   have hmem (a : k₀ˣ) : p[r 1,a] ∈ (Φ.rayIdealSheaf k₀ (r 1)).support :=
     ((r 1).binomialCenter_mem_support_sdiff_colon k₀ hΦ d₂
-      (b.detDualEquiv_self (r 1).primitiveGenerator) ((r 1).surjective_detCharacter b) a).1
+      (b.detDualEquiv_self (r 1).primitiveGenerator) ((r 1).surjective_detCharacter b) a
+      (IsLocalRing.closedPoint k₀)).1
   have havoid : hT.baseCenter l ∉ (Φ.rayIdealSheaf k₀ (r 1)).support := by
     intro h
     exact hne (hT.eq_of_high_base_orders_on_hirzebruch_fiber k₀ b e hΦ hc r hr g hg
@@ -339,7 +341,8 @@ theorem exists_fiber_embedding_of_hirzebruch_high_base_orders
     let ρ := fiberRay[t j]
     have hs : hT.baseCenter l ∈ (Φ.rayIdealSheaf k₀ ρ).support := h.symm ▸
       (ρ.binomialCenter_mem_support_sdiff_colon k₀ hΦ d₂
-        (b.detDualEquiv_self ρ.primitiveGenerator) (ρ.surjective_detCharacter b) a).1
+        (b.detDualEquiv_self ρ.primitiveGenerator) (ρ.surjective_detCharacter b) a
+        (IsLocalRing.closedPoint k₀)).1
     exact Subtype.ext (hT.eq_of_high_base_orders_on_hirzebruch_fiber k₀ b e hΦ hc r hr g hg
       hlog (t j) (c j) (hp j) hs (hhigh j) (hhigh l))
   refine ⟨⟨t, fun j l h ↦ hunique (h.symm ▸ hp l)⟩, fun j ↦ ?_⟩
