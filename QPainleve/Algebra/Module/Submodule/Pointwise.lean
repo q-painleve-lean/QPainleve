@@ -29,13 +29,7 @@ theorem smul_map_restrictScalars_of_forall {N α β : Type*} [AddCommMonoid N] [
     [SMulCommClass α R N] [SMulCommClass β S M] (ι : M →ₗ[R] N)
     (x : α) (z : β) (h : ∀ m : M, x • ι m = ι (z • m)) (L : Submodule S M) :
     x • (L.restrictScalars R).map ι = ((z • L).restrictScalars R).map ι := by
-  ext n
-  simp only [mem_smul_pointwise_iff_exists, mem_map, restrictScalars_mem]
-  constructor
-  · rintro ⟨_, ⟨m, hm, rfl⟩, rfl⟩
-    exact ⟨_, ⟨m, hm, rfl⟩, (h m).symm⟩
-  · rintro ⟨_, ⟨m, hm, rfl⟩, rfl⟩
-    exact ⟨_, ⟨m, hm, rfl⟩, h m⟩
+  exact SetLike.coe_injective (Set.image_comm h)
 
 section Algebra
 

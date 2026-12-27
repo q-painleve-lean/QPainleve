@@ -59,6 +59,11 @@ variable (h : F * X = Units.map (algebraMap R A : R →* A) q * X * F)
 
 include h
 
+/-- Forget the units in a twisted commutation relation. -/
+theorem mul_eq_smul_of_units_mul_eq : (F : A) * X = q • ((X : A) * F) := by
+  rw [Units.smul_def, Algebra.smul_def, ← mul_assoc]
+  exact congrArg Units.val h
+
 /-- Replacing the complementary character by its product with `X^k` contributes
 the same triangular factor in positive and negative transport. -/
 theorem zpow_shear (k i : ℤ) :
@@ -105,7 +110,7 @@ theorem zpow_shear_smul (u : Rˣ) (k i : ℤ) {L : Submodule R M} (hL : X • L 
   rw [zpow_twisted_shear h, mul_smul, mul_smul, Submodule.units_map_algebraMap_smul]
   exact smul_eq_self_of_mem_zpowers (Subgroup.zpow_mem_zpowers X (k * i))
     (coordinate_smul_zpow (X := X.val) (F := F) (q := q)
-      (by rw [Units.smul_def, Algebra.smul_def, ← mul_assoc]; exact congrArg Units.val h) hL i)
+      (mul_eq_smul_of_units_mul_eq h) hL i)
 
 end Submodule
 
@@ -172,7 +177,7 @@ theorem zpow_chart_parameter_smul {X : Aˣ} (h : F * X = C q * X * F)
     exact congrArg (_ • ·) hL
   rw [rescale_sub_coordinate_pow_smul, zpow_shear_smul h v k i hi,
     zpow_sub_coordinate_pow_smul (X := X.val) (F := F) (q := q)
-      (by rw [Units.smul_def, Algebra.smul_def, ← mul_assoc]; exact congrArg Units.val h)]
+      (mul_eq_smul_of_units_mul_eq h)]
 
 end Parameters
 

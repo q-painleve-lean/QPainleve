@@ -84,6 +84,6 @@ theorem zpow_shear_parameter_completed {X : Aˣ} (h : F * X = C q * X * F)
   rw [zpow_shear_smul_completed h hu hX v k i, rescale_sub_coordinate_pow_smul,
     ← parameter_smul_completed (X := X.val) hX,
     zpow_sub_coordinate_pow_smul (X := X.val) (F := F) (q := q)
-      (by rw [Units.smul_def, Algebra.smul_def, ← mul_assoc]; exact congrArg Units.val h)]
+      (mul_eq_smul_of_units_mul_eq h)]
 
 end QPainleve.ChartTransport
