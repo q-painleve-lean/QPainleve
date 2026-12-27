@@ -24,9 +24,11 @@ open Function Submodule
 
 namespace LinearMap
 
-variable {R M N P Q : Type*} [Ring R]
-    [AddCommGroup M] [Module R M]
-    [AddCommGroup N] [Module R N] [AddCommGroup P] [Module R P]
+section
+
+variable {R M N P Q : Type*} [Semiring R]
+    [AddCommMonoid M] [Module R M]
+    [AddCommGroup N] [Module R N] [AddCommMonoid P] [Module R P]
     [AddCommGroup Q] [Module R Q]
     {d : M →ₗ[R] N} {d' : P →ₗ[R] Q} {q : M →ₗ[R] P} {p : N →ₗ[R] Q}
     (hs : d'.comp q = p.comp d)
@@ -63,6 +65,17 @@ theorem map_ker_eq_of_surjOn_ker (hq : Surjective q)
   have he := (exact_prod_coprod_iff_surjOn_ker hs hq).mpr hd
   obtain ⟨x, hx⟩ := (he (y, 0)).mp (by simpa using hy)
   exact ⟨x, mem_ker.mpr (congrArg Prod.snd hx), congrArg Prod.fst hx⟩
+
+end
+
+variable {R M N P Q : Type*} [Ring R]
+    [AddCommGroup M] [Module R M]
+    [AddCommGroup N] [Module R N] [AddCommGroup P] [Module R P]
+    [AddCommGroup Q] [Module R Q]
+    {d : M →ₗ[R] N} {d' : P →ₗ[R] Q} {q : M →ₗ[R] P} {p : N →ₗ[R] Q}
+    (hs : d'.comp q = p.comp d)
+
+include hs
 
 /-- Discarding an invertible part of a differential preserves the space of
 cycles modulo any boundaries contained in the cycles. -/
