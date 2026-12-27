@@ -7,7 +7,6 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.DenseOpen
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.IsoLocus.Basic
-public import QPainleve.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
 public import QPainleve.Geometry.Toric.BaseChange.DenseTorus
 public import QPainleve.Geometry.Toric.BaseChange.Subfan
 
