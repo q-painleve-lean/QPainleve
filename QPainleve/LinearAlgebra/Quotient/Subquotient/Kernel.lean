@@ -32,10 +32,8 @@ def kerMapEquiv :
     unfold i Submodule.Subquotient.map
     erw [Submodule.range_mapQ, Submodule.ker_mapQ, LinearMap.comap_restrict]
     change (LinearMap.range (Submodule.inclusion (inf_le_left : p ⊓ t.comap f ≤ p))).map _ = _
-    rw [Submodule.range_inclusion, Submodule.map_comap_subtype]
-    congr 1
-    ext x
-    exact ⟨fun hx ↦ ⟨hp hx.1, hx.2⟩, fun hx ↦ ⟨x.property, hx.2⟩⟩
+    simp only [Submodule.range_inclusion, Submodule.map_comap_subtype, Submodule.comap_inf,
+      Submodule.comap_subtype_self, Submodule.comap_subtype_eq_top.mpr hp, top_inf_eq]
   exact (LinearEquiv.ofInjective i hi).trans (LinearEquiv.ofEq _ _ he)
 
 /-- A representative of a kernel class keeps its underlying numerator vector. -/

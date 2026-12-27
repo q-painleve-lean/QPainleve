@@ -7,6 +7,7 @@ module
 
 public import QPainleve.RingTheory.LaurentSeries.Matrix.Lattice
 import Mathlib.LinearAlgebra.Matrix.Bilinear
+import TauCeti.Data.Matrix.Mul
 import QPainleve.Data.Matrix.Twisted
 
 /-!
@@ -93,7 +94,7 @@ theorem inverse_mem_gaugeSolutions (hg : gaugeDifference q A B G ∈ (lattice R 
   have he : gaugeDifference q B A H = -(H * gaugeDifference q A B G * H.map (rescale q)) := by
     rw [gaugeDifference_apply, gaugeDifference_apply, Matrix.mul_sub, Matrix.sub_mul,
       ← Matrix.mul_assoc H G, hg', Matrix.one_mul, Matrix.mul_assoc H (A * _),
-      Matrix.mul_assoc A, ← Matrix.map_mul, gh, Matrix.map_one _ (map_zero _) (map_one _),
+      Matrix.mul_assoc A, Matrix.map_mul_map_eq_one G (rescale q) gh,
       Matrix.mul_one, neg_sub]
   rw [he]
   apply Submodule.neg_mem

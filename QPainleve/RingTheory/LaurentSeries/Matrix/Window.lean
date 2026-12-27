@@ -39,14 +39,9 @@ def matrixJetEquiv (R V m n : Type*) [Ring R] [AddCommGroup V] [Module R V] (a b
     (k : Finset.Ico a b) (v : V) :
     (matrixJetEquiv S V m n a b).symm (Pi.single i (Pi.single j (Pi.single k v))) =
       Submodule.Quotient.mk (⟨Matrix.single i j (HahnSeries.single k.val v), by
-        intro r s
-        by_cases hr : r = i
-        · subst r
-          by_cases hs : s = j
-          · subst s
-            simpa using single_mem_lattice (R := S) (Finset.mem_Ico.mp k.property).1 v
-          · simp [Ne.symm hs]
-        · simp [Ne.symm hr]⟩ : (lattice S V a).matrix (m := m) (n := n)) := by
+        exact (Matrix.single_mem_matrix (lattice S V a).zero_mem).2
+          (single_mem_lattice (R := S) (Finset.mem_Ico.mp k.property).1 v)⟩ :
+        (lattice S V a).matrix (m := m) (n := n)) := by
   apply (matrixJetEquiv S V m n a b).injective
   rw [LinearEquiv.apply_symm_apply]
   funext r s d
