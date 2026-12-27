@@ -10,6 +10,7 @@ public import TauCeti.RingTheory.LocalProperties.Fiber
 import Mathlib.RingTheory.Flat.FaithfullyFlat.Basic
 import TauCeti.RingTheory.Spectrum.Prime.Semicontinuity
 public import QPainleve.LinearAlgebra.TensorProduct.Bijective
+import TauCeti.LinearAlgebra.LinearEquiv.Basic
 import TauCeti.RingTheory.Spectrum.Prime.Point
 import Mathlib.RingTheory.SimpleModule.Rank
 
@@ -75,9 +76,8 @@ theorem acyclicLocus_congr {M' N' : Type*} [AddCommGroup M'] [Module R M']
   have he := congrArg (baseChange k) h
   rw [baseChange_comp, baseChange_comp] at he
   rw [mem_acyclicLocus, mem_acyclicLocus]
-  refine (Equiv.comp_bijective _ (eN.baseChange R k).toEquiv).symm.trans ?_
-  refine Iff.trans ?_ (Equiv.bijective_comp (eM.baseChange R k).toEquiv _)
-  exact iff_of_eq (congrArg (fun g : _ →ₗ[k] _ ↦ Bijective g) he)
+  exact (LinearEquiv.bijective_iff_of_comp_eq (eM.baseChange R k _ _)
+    (eN.baseChange R k _ _) he).symm
 
 variable [Module.Finite R M] [Module.Finite R N]
 

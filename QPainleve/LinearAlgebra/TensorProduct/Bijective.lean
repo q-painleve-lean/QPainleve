@@ -9,6 +9,7 @@ public import Mathlib.LinearAlgebra.TensorProduct.Tower
 public import Mathlib.LinearAlgebra.Dimension.Finrank
 public import Mathlib.RingTheory.Finiteness.Defs
 public import Mathlib.LinearAlgebra.Quotient.Basic
+import TauCeti.LinearAlgebra.LinearEquiv.Basic
 import TauCeti.LinearAlgebra.TensorProduct.Quotient
 import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 
@@ -23,15 +24,15 @@ namespace LinearMap
 
 /-- Extending scalars through an intermediate algebra preserves precisely
 the same bijectivity test as extending directly. -/
-theorem bijective_baseChange_baseChange_iff {R M N : Type*} [CommSemiring R]
+@[simp] theorem bijective_baseChange_baseChange_iff {R M N : Type*} [CommSemiring R]
     [AddCommMonoid M] [Module R M] [AddCommMonoid N] [Module R N]
     (f : M →ₗ[R] N) (S K : Type*) [CommSemiring S] [Semiring K]
     [Algebra R S] [Algebra R K] [Algebra S K] [IsScalarTower R S K] :
     Bijective ((f.baseChange S).baseChange K) ↔ Bijective (f.baseChange K) := by
-  rw [baseChange_baseChange, coe_comp, coe_comp]
-  exact (Equiv.comp_bijective _
-    (TensorProduct.AlgebraTensorModule.cancelBaseChange R S K K N).symm.toEquiv).trans
-    (Equiv.bijective_comp (TensorProduct.AlgebraTensorModule.cancelBaseChange R S K K M).toEquiv _)
+  refine (LinearEquiv.bijective_iff_of_comp_eq
+    (TensorProduct.AlgebraTensorModule.cancelBaseChange R S K K M)
+    (TensorProduct.AlgebraTensorModule.cancelBaseChange R S K K N) ?_).symm
+  rw [baseChange_baseChange, LinearEquiv.comp_symm_cancel_left]
 
 variable {R M N : Type*} [CommRing R] [AddCommGroup M] [Module R M]
     [AddCommGroup N] [Module R N] (f : M →ₗ[R] N) [Module.Finite R N]
