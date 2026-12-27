@@ -31,17 +31,17 @@ theorem single_one_le_of_coeff_pos {X : Type*} {D : WeilDivisor X} (hD : 0 ≤ D
   · simpa only [Finsupp.single_eq_of_ne hq, zero_apply] using hD q
 
 /-- A partial weighted sum bounds the degree from below if the coefficients and
-weights are nonnegative outside the summation set. Both may be signed inside. -/
+weights are nonnegative on the omitted support. Both may be signed inside the set. -/
 theorem sum_coeff_mul_le_weightedDegree {X : Type*} {w : X → ℤ}
-    (D : WeilDivisor X) (s : Finset X) (hw : ∀ x ∉ s, 0 ≤ w x)
+    (D : WeilDivisor X) (s : Finset X) (hw : ∀ x ∈ D.support, x ∉ s → 0 ≤ w x)
     (hout : ∀ x ∉ s, 0 ≤ D.coeff x) :
     ∑ x ∈ s, D.coeff x * w x ≤ weightedDegree w D := by
   classical
   rw [weightedDegree_apply]
   calc
     _ ≤ ∑ x ∈ s ∪ D.support, D x * w x :=
-      Finset.sum_le_sum_of_subset_of_nonneg Finset.subset_union_left fun x _ hx ↦
-        mul_nonneg (hout x hx) (hw x hx)
+      Finset.sum_le_sum_of_subset_of_nonneg Finset.subset_union_left fun x hx hx' ↦
+        mul_nonneg (hout x hx') (hw x ((Finset.mem_union.mp hx).resolve_left hx') hx')
     _ = _ := (Finsupp.sum_of_support_subset D Finset.subset_union_right
       (fun x n ↦ n * w x) (fun _ _ ↦ zero_mul _)).symm
 

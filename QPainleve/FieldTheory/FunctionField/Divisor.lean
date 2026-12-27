@@ -26,7 +26,7 @@ theorem sum_coeff_mul_degree_le_degree (D : Divisor K F) (s : Finset (Place K F)
     (hout : ∀ P ∉ s, 0 ≤ D.coeff P) :
     ∑ P ∈ s, D.coeff P * (P.degree : ℤ) ≤ Divisor.degree D := by
   rw [degree_eq_weightedDegree]
-  exact WeilDivisor.sum_coeff_mul_le_weightedDegree D s (fun _ _ ↦ Int.natCast_nonneg _) hout
+  exact WeilDivisor.sum_coeff_mul_le_weightedDegree D s (fun _ _ _ ↦ Int.natCast_nonneg _) hout
 
 /-- At places of degree one the sum of coefficients is bounded by the degree
 when every coefficient outside the chosen set is nonnegative. Poles inside
