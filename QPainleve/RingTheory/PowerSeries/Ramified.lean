@@ -150,35 +150,31 @@ theorem ramifiedBasis_repr (f : R⟦X⟧) (i : Fin m) :
 abbrev ramifiedEquation (m : ℕ) (c : Rˣ) : Polynomial (PowerSeries R) :=
   Polynomial.X ^ m - Polynomial.C (C (c : R) * X)
 
-omit [NeZero m] in
-theorem ramifiedEquation_def :
-    ramifiedEquation m c = Polynomial.X ^ m - Polynomial.C (C (c : R) * X) := (rfl)
-
-theorem eval₂_ramifiedEquation :
+private theorem eval₂_ramifiedEquation :
     (ramifiedEquation m c).eval₂ (ramifiedExpansion m c : R⟦X⟧ →+* R⟦X⟧) X = 0 := by
-  simp only [ramifiedEquation_def, Polynomial.eval₂_sub, Polynomial.eval₂_X_pow, map_mul,
+  simp only [ramifiedEquation, Polynomial.eval₂_sub, Polynomial.eval₂_X_pow, map_mul,
     Polynomial.eval₂_mul, Polynomial.eval₂_C, RingHom.coe_coe, ramifiedExpansion_C,
     ramifiedExpansion_X]
   rw [← mul_assoc, ← map_mul]
   simp
 
 /-- Send the formal root of `U^m - c z` to the variable in the ramified chart. -/
-def ramifiedLift : AdjoinRoot (ramifiedEquation m c) →ₐ[R] R⟦X⟧ :=
+private def ramifiedLift : AdjoinRoot (ramifiedEquation m c) →ₐ[R] R⟦X⟧ :=
   AdjoinRoot.liftAlgHom _ (ramifiedExpansion m c) X (eval₂_ramifiedEquation m c)
 
 @[simp]
-theorem ramifiedLift_root :
+private theorem ramifiedLift_root :
     ramifiedLift m c (AdjoinRoot.root (ramifiedEquation m c)) = X :=
   by rw [ramifiedLift, AdjoinRoot.liftAlgHom_root]
 
 @[simp]
-theorem ramifiedLift_of (f : R⟦X⟧) :
+private theorem ramifiedLift_of (f : R⟦X⟧) :
     ramifiedLift m c (AdjoinRoot.of (ramifiedEquation m c) f) = ramifiedExpansion m c f :=
   by rw [ramifiedLift, AdjoinRoot.liftAlgHom_of]
 
 /-- The truncated powers give the same coefficient coordinates in the quotient and in
 the power-series ring. This proves bijectivity without division by the degree. -/
-theorem ramifiedLift_bijective : Function.Bijective (ramifiedLift m c) := by
+private theorem ramifiedLift_bijective : Function.Bijective (ramifiedLift m c) := by
   cases subsingleton_or_nontrivial R with
   | inl hs =>
     have := Module.subsingleton R (AdjoinRoot (ramifiedEquation m c))
@@ -222,10 +218,9 @@ theorem ramifiedEquiv_symm_ramifiedExpansion (f : R⟦X⟧) :
 
 omit [NeZero m] in
 /-- A change of coefficients sends the finite chart equation to the corresponding equation. -/
-@[simp]
 theorem map_ramifiedEquation (f : R →+* S) :
     (ramifiedEquation m c).map (map f) = ramifiedEquation m (Units.map (f : R →* S) c) := by
-  simp [ramifiedEquation_def]
+  simp [ramifiedEquation]
 
 /-- The transformation from the quotient presentation to the ramified coordinate
 commutes with coefficient maps over arbitrary rings. -/
@@ -264,7 +259,7 @@ def ramifiedFiberEquiv (g : R⟦X⟧ →+* S) :
       ← mul_assoc, ← map_mul, Units.mul_inv, map_one, one_mul, map_pow]⟩
   invFun u :=
     let h : (ramifiedEquation m c).eval₂ g u.val = 0 := by
-      simp [ramifiedEquation_def, u.property]
+      simp [ramifiedEquation, u.property]
     ⟨(AdjoinRoot.lift g u.val h).comp (ramifiedEquiv m c).symm.toRingEquiv.toRingHom,
       fun f ↦ by
         change AdjoinRoot.lift g u.val h ((ramifiedEquiv m c).symm _) = _
