@@ -36,12 +36,12 @@ variable {R : Type*} [CommSemiring R] {m : ℕ} [NeZero m]
 
 /-- The arrow out of residue `i` carries a constant from `τ^ℓ` and from each wrap
 around the relation `u^m = τ^n z`. -/
-def weight (τ : Rˣ) (a ℓ n : ℤ) (i : ZMod m) : Rˣ :=
+def weight {G : Type*} [Group G] (τ : G) (a ℓ n : ℤ) (i : ZMod m) : G :=
   τ ^ (ℓ + n * ((a + i.val) / m))
 
 /-- The coordinates of `u^s` in the residue basis, for any signed exponent. -/
-def monomial (m : ℕ) (τ : Rˣ) (n s : ℤ) : ZMod m → R⸨X⸩ :=
-  Pi.single (s : ZMod m) (single (s / m) (↑(τ ^ (n * (s / m))) : R))
+def monomial {A : Type*} [Monoid A] [Zero A] (m : ℕ) (τ : Aˣ) (n s : ℤ) : ZMod m → A⸨X⸩ :=
+  Pi.single (s : ZMod m) (single (s / m) (↑(τ ^ (n * (s / m))) : A))
 
 /-- The endpoint Frobenius, viewed as an automorphism over the constant ring. -/
 def frobenius (m : ℕ) (p τ : Rˣ) (a ℓ n : ℤ) :
@@ -53,20 +53,28 @@ variable (p τ : Rˣ) (a ℓ n : ℤ)
 
 omit [NeZero m] in
 /-- The constant multiplier on the arrow out of residue `i`. -/
-theorem weight_apply (i : ZMod m) :
+@[simp] theorem weight_apply {G : Type*} [Group G] (τ : G) (a ℓ n : ℤ) (i : ZMod m) :
     weight τ a ℓ n i = τ ^ (ℓ + n * ((a + i.val) / m)) := by rfl
 
 /-- In residue coordinates only the class of `s` carries a nonzero candidate. -/
-theorem monomial_def (m : ℕ) (s : ℤ) :
+theorem monomial_def {A : Type*} [Monoid A] [Zero A] (τ : Aˣ) (n : ℤ) (m : ℕ) (s : ℤ) :
     monomial m τ n s =
-      Pi.single (s : ZMod m) (single (s / m) (↑(τ ^ (n * (s / m))) : R)) := by rfl
+      Pi.single (s : ZMod m) (single (s / m) (↑(τ ^ (n * (s / m))) : A)) := by rfl
 
 omit [NeZero m] in
 /-- The output at the translated residue comes from rescaling the input at `i`. -/
 @[simp] theorem frobenius_apply_add (x : ZMod m → R⸨X⸩) (i : ZMod m) :
     frobenius m p τ a ℓ n x (i + a) =
-      single ((a + i.val) / m) (weight τ a ℓ n i : R) * rescale p (x i) :=
+      single ((a + i.val) / m) (↑(weight τ a ℓ n i) : R) * rescale p (x i) :=
   Equiv.monomialRescaleEquiv_apply_apply _ _ _ _ _ i
+omit [NeZero m] in
+/-- Read an arbitrary output at the residue obtained by reversing the translation. -/
+theorem frobenius_apply (x : ZMod m → R⸨X⸩) (j : ZMod m) :
+    frobenius m p τ a ℓ n x j =
+      single ((a + (j - (a : ZMod m)).val) / m) (↑(weight τ a ℓ n (j - (a : ZMod m))) : R) *
+        rescale p (x (j - a)) := by
+  simpa only [sub_add_cancel] using frobenius_apply_add p τ a ℓ n x (j - a)
+
 
 omit [NeZero m] in
 /-- Reverse the arrow multiplier before undoing the dilation. -/
@@ -90,7 +98,7 @@ omit [NeZero m] in
   simp [frobenius, Equiv.monomialRescaleEquiv_apply, mul_left_comm]
 
 /-- At the residue representatives the monomials are exactly the standard basis vectors. -/
-theorem monomial_val (i : ZMod m) :
+theorem monomial_val {A : Type*} [Monoid A] [Zero A] (τ : Aˣ) (n : ℤ) (i : ZMod m) :
     monomial m τ n i.val = Pi.single i 1 := by
   have hi : (i.val : ℤ) / m = 0 :=
     Int.ediv_eq_zero_of_lt (by omega) (by exact_mod_cast i.val_lt)
@@ -144,7 +152,8 @@ theorem iterate_frobenius_monomial (h : (m : ℤ) * ℓ + a * n = 1) (s : ℤ) :
     ← zpow_mul, ← zpow_add, mul_comm ℓ, mul_comm n a, h, zpow_one]
 
 /-- The product of arrow constants recovers the endpoint label by Bézout. -/
-theorem prod_weight (h : (m : ℤ) * ℓ + a * n = 1) :
+theorem prod_weight {G : Type*} [CommGroup G] (τ : G) (a ℓ n : ℤ)
+    (h : (m : ℤ) * ℓ + a * n = 1) :
     ∏ i : ZMod m, weight τ a ℓ n i = τ := by
   simp only [weight, Finset.prod_zpow_eq_zpow_sum, Finset.sum_add_distrib, Finset.sum_const,
     Finset.card_univ, ZMod.card, nsmul_eq_mul, ← Finset.mul_sum]
