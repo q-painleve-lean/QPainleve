@@ -11,6 +11,7 @@ public import TauCeti.RingTheory.Spectrum.Prime.IsomorphismLocus
 import TauCeti.Algebra.Module.LocalizedModule.BaseChange
 import Mathlib.RingTheory.Flat.FaithfullyFlat.Basic
 import TauCeti.RingTheory.Spectrum.Prime.Semicontinuity
+import Mathlib.Topology.Semicontinuity.Basic
 public import QPainleve.LinearAlgebra.TensorProduct.Bijective
 import TauCeti.LinearAlgebra.LinearEquiv.Basic
 import TauCeti.RingTheory.Spectrum.Prime.Point
@@ -97,21 +98,19 @@ theorem acyclicLocus_eq [Flat R M] [Flat R N] :
 
 /-- The acyclic locus is open even if the source is merely finite. -/
 theorem isOpen_acyclicLocus [Projective R N] : IsOpen f.acyclicLocus := by
-  have := Module.finitePresentation_of_projective R N
-  refine isOpen_iff_mem_nhds.mpr fun p hp ↦ ?_
-  rw [mem_acyclicLocus, bijective_baseChange_field_iff] at hp
-  change ∀ᶠ q in nhds p, q ∈ f.acyclicLocus
-  filter_upwards [(isLocallyConstant_rankAtStalk (R := R) (M := N)).eventually_eq p,
-    upperSemicontinuous_finrank_fiber M p _ (Nat.lt_succ_self _),
-    upperSemicontinuous_finrank_fiber (N ⧸ range f) p 1 (by exact hp.2.trans_lt zero_lt_one)]
-    with q hn hm hc
-  rw [mem_acyclicLocus]
-  rw [rankAtStalk_eq, rankAtStalk_eq] at hn
-  have hz : finrank q.asIdeal.ResidueField (q.asIdeal.Fiber (N ⧸ range f)) = 0 :=
-    Nat.eq_zero_of_le_zero (Nat.le_of_lt_succ hc)
-  have hs := (f.finrank_baseChange_coker_eq_zero_iff q.asIdeal.ResidueField).mp hz
-  exact OrzechProperty.bijective_of_surjective_of_finrank_le _ hs
-    ((Nat.le_of_lt_succ hm).trans_eq (hp.1.trans hn.symm))
+  have hinj : IsOpen {p : PrimeSpectrum R | Injective (f.baseChange p.asIdeal.ResidueField)} := by
+    convert (upperSemicontinuous_finrank_fiber_homology (0 : M →ₗ[R] M) f
+      (comp_zero _)).isOpen_preimage 1 using 1
+    ext p
+    simp only [Set.mem_ofPred_eq, Set.mem_preimage, Set.mem_Iio, Nat.lt_one_iff,
+      Submodule.finrank_eq_zero,
+      ← le_ker_iff_map, Submodule.ker_mkQ, baseChange_zero, range_zero, le_bot_iff, ker_eq_bot]
+  have hsurj : IsOpen {p : PrimeSpectrum R | Surjective (f.baseChange p.asIdeal.ResidueField)} := by
+    convert (upperSemicontinuous_finrank_fiber (R := R) (N ⧸ range f)).isOpen_preimage 1 using 1
+    ext p
+    simp only [Set.mem_ofPred_eq, Set.mem_preimage, Set.mem_Iio, Nat.lt_one_iff,
+      finrank_baseChange_coker_eq_zero_iff]
+  exact hinj.inter hsurj
 
 /-- Global acyclicity of a map of finite modules with projective target
 is detected by its fibres over all primes. -/
