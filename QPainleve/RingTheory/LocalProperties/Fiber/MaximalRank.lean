@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.RingTheory.Spectrum.Prime.FreeLocus
 public import QPainleve.RingTheory.LocalProperties.Fiber.Basic
 public import TauCeti.RingTheory.LocalProperties.Fiber.KernelBaseChange
 import TauCeti.LinearAlgebra.Determinant.Line
@@ -42,20 +41,6 @@ theorem hasMaximalRankOnClosedFibers_iff :
 
 variable {f} [Module.Finite R N]
 
-private theorem maximalRank_fiber_of_rankAtStalk_cokernel [Module.Finite R M]
-    [Projective R M] [Projective R N] [Projective R (N ⧸ range f)] (p : PrimeSpectrum R)
-    (hc : rankAtStalk (N ⧸ range f) p = rankAtStalk N p - rankAtStalk M p) :
-    Injective (f.baseChange p.asIdeal.ResidueField) ∨
-      Surjective (f.baseChange p.asIdeal.ResidueField) := by
-  by_cases hs : rankAtStalk (N ⧸ range f) p = 0
-  · exact Or.inr ((f.notMem_support_cokernel_iff_surjective_baseChange p).mp
-      ((rankAtStalk_eq_zero_iff_notMem_support p).mp hs))
-  · left
-    rw [← ker_eq_bot, ← Submodule.finrank_eq_zero]
-    have he := f.finrank_fiber_quotient_range_add_finrank_fiber p
-    simp only [rankAtStalk_eq] at hc hs
-    omega
-
 namespace HasMaximalRankOnClosedFibers
 
 variable [Module.Finite R M] [Projective R N] (h : f.HasMaximalRankOnClosedFibers)
@@ -82,14 +67,14 @@ theorem projective_cokernel : Module.Projective R (N ⧸ range f) :=
     h.surjective_tensorKer_residueField
 
 /-- Kernel formation commutes with arbitrary scalar extension at maximal rank. -/
-@[expose] noncomputable def kerBaseChangeEquiv (S : Type*) [CommRing S] [Algebra R S] :
+noncomputable def kerBaseChangeEquiv (S : Type*) [CommRing S] [Algebra R S] :
     S ⊗[R] ker f ≃ₗ[S] ker (f.baseChange S) :=
   LinearEquiv.ofBijective _ (f.bijective_tensorKer_of_forall_surjective_tensorKer_residueField
     h.surjective_tensorKer_residueField S S)
 
 /-- The comparison is the canonical map from the tensor product of the kernel. -/
 @[simp] theorem kerBaseChangeEquiv_apply (S : Type*) [CommRing S] [Algebra R S]
-    (x : S ⊗[R] ker f) : h.kerBaseChangeEquiv S x = f.tensorKer S S x := rfl
+    (x : S ⊗[R] ker f) : h.kerBaseChangeEquiv S x = f.tensorKer S S x := (rfl)
 
 /-- Finiteness of the kernel needs no Noetherian hypothesis. -/
 theorem finite_ker : Module.Finite R (ker f) := by
