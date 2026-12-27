@@ -6,9 +6,9 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Period.Transport
-public import QPainleve.Algebra.Cluster.ChargeKernel.Basic
+public import QPainleve.Algebra.Cluster.ChargeKernel.Family
 public import QPainleve.Geometry.Toric.CharacterTorus.PeriodLocalization
-import TauCeti.LinearAlgebra.Pi
+import QPainleve.LinearAlgebra.Basis.DiagonalTorus
 
 /-! # The elementary mutation of marked parameters -/
 
@@ -52,39 +52,7 @@ variable {N : Type*} [AddCommGroup N] (ω : LinearMap.BilinForm ℤ N) (v : ι �
 local notation "L" => Fintype.linearCombination ℤ v
 local notation "M" => chargeMutationEquiv (chargeExchangeMatrix ω L) k
 
-/-- The mutated list of charges, read on the standard generators. -/
-def mutatedCharges (k i : ι) : N :=
-  chargeMutation ω L k (Pi.single i 1)
-
-@[simp] theorem mutatedCharges_self : mutatedCharges ω v k k = -v k := by
-  simp [mutatedCharges, chargeMutation_single_self]
-
-theorem mutatedCharges_of_ne (hω : ω.IsAlt) {i : ι} (hi : i ≠ k) :
-    mutatedCharges ω v k i = v i + (ω (v i) (v k))⁺ • v k := by
-  simp [mutatedCharges, chargeMutation_single_of_ne ω hω _ hi, chargeExchangeMatrix_apply]
-
-@[simp] theorem linearCombination_mutatedCharges :
-    Fintype.linearCombination ℤ (mutatedCharges ω v k) = chargeMutation ω L k :=
-  (LinearMap.eq_fintypeLinearCombination_single _).symm
-
-/-- Identify the new relation lattice with the old one via the change of marking. -/
-def mutationRelations (k : ι) :
-    (Fintype.linearCombination ℤ (mutatedCharges ω v k)).ker ≃ₗ[ℤ] (L).ker :=
-  (LinearEquiv.ofEq _ _ (congrArg LinearMap.ker (linearCombination_mutatedCharges k ω v))).trans
-    (chargeKernelMutation ω L k)
-
 variable (d : (Fintype.linearCombination ℤ v).ker)
-
-@[simp] theorem coe_mutationRelations
-    (x : (Fintype.linearCombination ℤ (mutatedCharges ω v k)).ker) :
-    (mutationRelations ω v k x).val = M x.val := by
-  rw [mutationRelations, LinearEquiv.trans_apply, coe_chargeKernelMutation_apply,
-    LinearEquiv.coe_ofEq_apply]
-
-@[simp] theorem coe_mutationRelations_symm :
-    ((mutationRelations ω v k).symm d).val = M d.val := by
-  rw [mutationRelations, LinearEquiv.symm_trans_apply, LinearEquiv.ofEq_symm,
-    LinearEquiv.coe_ofEq_apply, coe_chargeKernelMutation_symm_apply]
 
 /-- Mutation preserves the signed period, hence also the multiplier at the
 distinguished weight. -/
@@ -98,35 +66,17 @@ distinguished weight. -/
     transportShift M h ⬝ᵥ ((mutationRelations ω v k).symm d).val = h ⬝ᵥ d.val := by
   rw [transportShift_dotProduct, ← coe_mutationRelations, LinearEquiv.apply_symm_apply]
 
-theorem mutationRelations_symm_apply_of_ne {i : ι} (hi : i ≠ k) :
-    ((mutationRelations ω v k).symm d).val i = d.val i := by
-  rw [coe_mutationRelations_symm, chargeMutationEquiv_apply_of_ne _ hi]
-
-/-- At the chosen label the new weight is the positive transverse degree
-minus the old weight. -/
-@[simp] theorem mutationRelations_symm_apply_self (hω : ω.IsAlt) :
-    ((mutationRelations ω v k).symm d).val k =
-      (∑ i, (ω (v i) (v k))⁺ * d.val i) - d.val k := by
-  rw [coe_mutationRelations_symm, chargeMutationEquiv_apply_self, sub_eq_neg_add,
-    ← Finset.add_sum_erase _ _ (Finset.mem_univ k)]
-  simp [chargeExchangeMatrix_apply, hω.self_eq_zero, hω.neg_eq]
-
 /-- Changing the torus origin acts by the same character after mutation. -/
 theorem transportCenters_mutation_translate (γ : Multiplicative N →* Rˣ) :
     transportCenters M ((fun i ↦ γ (ofAdd (v i))) * t) =
       (fun i ↦ γ (ofAdd (mutatedCharges ω v k i))) * transportCenters M t := by
   let χ := γ.comp (L).toAddMonoidHom.toMultiplicative
-  have he : (fun i ↦ γ (ofAdd (v i))) = freeAbelianPiCharEquiv χ := by
-    funext i
-    rw [freeAbelianPiCharEquiv_apply]
-    change _ = γ (ofAdd (L (Pi.single i 1)))
-    simp
+  rw [transportCenters_mul]
+  congr 1
   funext i
-  rw [he, transportCenters_apply, ← mul_neg, torusCharacter_mul,
-    torusCharacter_def, ← freeAbelianPiCharEquiv_symm_apply_ofAdd,
-    MulEquiv.symm_apply_apply, Pi.mul_apply, transportCenters_apply, mul_neg,
-    mutatedCharges, chargeMutation_apply]
-  rfl
+  have he := torusCharacter_of_pi_single χ (M (Pi.single i 1))
+  simpa [χ, ← chargeMutation_apply, ← linearCombination_mutatedCharges,
+    Fintype.linearCombination_apply_single] using he
 
 open QPainleve.CharacterTorus.Period in
 /-- Admissibility is invariant for any root set transported by the marking. -/

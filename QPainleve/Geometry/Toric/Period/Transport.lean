@@ -7,6 +7,7 @@ module
 
 public import QPainleve.Geometry.Toric.Period.Map
 public import Mathlib.LinearAlgebra.Matrix.Dual
+public import TauCeti.LinearAlgebra.Basis.DiagonalTorus.CharacterMap
 
 /-! # Transport of center coordinates, shifts and periods -/
 
@@ -36,29 +37,19 @@ theorem transportShift_apply (h : ι → ℤ) (i : κ) :
 /-- The center coordinates use the negative of the torus coordinates.
 Pull back their characters along the given integral equivalence. -/
 def transportCenters : κ → Rˣ :=
-  fun i ↦ -torusCharacter (-t) (e (Pi.single i 1))
+  -torusPointMap e.toLinearMap (-t)
 
 omit [Fintype κ] [DecidableEq ι] in
 theorem transportCenters_apply (i : κ) :
-    transportCenters e t i = -torusCharacter (-t) (e (Pi.single i 1)) := by rfl
-
-omit [Fintype κ] [DecidableEq ι] in
-/-- The signed coordinates describe pullback on the full character group. -/
-theorem neg_transportCenters [Finite κ] :
-    -transportCenters e t = freeAbelianPiCharEquiv
-      ((freeAbelianPiCharEquiv.symm (-t)).comp e.toAddEquiv.toAddMonoidHom.toMultiplicative) := by
-  funext i
-  rw [Pi.neg_apply, transportCenters_apply, neg_neg, freeAbelianPiCharEquiv_apply]
-  change _ = freeAbelianPiCharEquiv.symm (-t) (ofAdd (e (Pi.single i 1)))
-  rw [freeAbelianPiCharEquiv_symm_apply_ofAdd, torusCharacter_def]
+    transportCenters e t i = -torusCharacter (-t) (e (Pi.single i 1)) := by
+  rw [transportCenters, Pi.neg_apply, torusPointMap_apply]
+  rfl
 
 omit [DecidableEq ι] in
+/-- The signed coordinates describe pullback on the full character group. -/
 @[simp] theorem torusCharacter_neg_transportCenters (x : κ → ℤ) :
     torusCharacter (-transportCenters e t) x = torusCharacter (-t) (e x) := by
-  rw [neg_transportCenters, torusCharacter_def, ← freeAbelianPiCharEquiv_symm_apply_ofAdd,
-    MulEquiv.symm_apply_apply]
-  change freeAbelianPiCharEquiv.symm (-t) (ofAdd (e x)) = _
-  rw [freeAbelianPiCharEquiv_symm_apply_ofAdd, torusCharacter_def]
+  simp [transportCenters]
 
 @[simp] theorem transportCenters_symm :
     transportCenters e.symm (transportCenters e t) = t := by
@@ -77,14 +68,22 @@ omit [Fintype κ] [DecidableEq ι] in
   simp [transportCenters_apply, Units.map_neg, map_torusCharacter]
   rfl
 
+omit [Fintype κ] [DecidableEq ι] in
+/-- Multiplying the center coordinates by any torus point multiplies their
+transports by the pullback of that point. -/
+theorem transportCenters_mul (s : ι → Rˣ) :
+    transportCenters e (s * t) = (fun j ↦ torusCharacter s (e (Pi.single j 1))) *
+      transportCenters e t := by
+  funext j
+  rw [transportCenters_apply, ← mul_neg, torusCharacter_mul, Pi.mul_apply,
+    transportCenters_apply, mul_neg]
+
 /-- A one-parameter shift of the original centers becomes the dual shift. -/
 theorem transportCenters_zpow_mul (q : Rˣ) (h : ι → ℤ) :
     transportCenters e ((fun i ↦ q ^ h i) * t) =
       (fun j ↦ q ^ transportShift e h j) * transportCenters e t := by
-  funext j
-  rw [transportCenters_apply, Pi.mul_apply, transportCenters_apply, ← mul_neg,
-    torusCharacter_mul, torusCharacter_zpow, transportShift_apply, mul_neg]
-  rfl
+  rw [transportCenters_mul]
+  simp only [torusCharacter_zpow, transportShift_apply, dotProduct]
 
 omit [DecidableEq ι] in
 /-- Any corresponding pair of relations has the same signed period. -/
