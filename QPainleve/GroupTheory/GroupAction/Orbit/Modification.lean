@@ -76,13 +76,16 @@ theorem orbitModification_hasJumpAt (j : ι) {s : ℤ}
   simp only [orbitModification_recenter F d L hinj]
   simpa only [orbitShift_apply, sub_add_cancel] using hj.shift_recenter (d j)
 
+omit hinj in
 /-- Zero displacement is the identity on the complete family. -/
+@[simp]
 theorem orbitModification_zero : orbitModification q ξ F 0 L = L := by
+  classical
   funext x
-  by_cases hx : x ∈ Set.range (fun p : ι × ℤ ↦ q ^ p.2 • ξ p.1)
-  · obtain ⟨⟨j, i⟩, rfl⟩ := hx
-    simp [orbitModification_apply F _ L hinj]
-  exact orbitModification_of_notMem _ _ _ hx
+  simp only [orbitModification, Function.extend, Pi.zero_apply, orbitShift_zero]
+  split
+  · next h => exact congrArg L (Classical.choose_spec h)
+  · rfl
 
 /-- Composition uses the translated centres for the second modification.
 The comparison is an equality of families in the original coordinates. -/
@@ -111,7 +114,7 @@ theorem orbitModification_add :
 /-- Negating the displacement at the translated centres reverses the modification. -/
 theorem orbitModification_neg :
     orbitModification q (fun j ↦ q ^ (-d j) • ξ j) F (-d) (orbitModification q ξ F d L) = L := by
-  rw [← orbitModification_add F d (-d) L hinj, add_neg_cancel, orbitModification_zero F _ hinj]
+  rw [← orbitModification_add F d (-d) L hinj, add_neg_cancel, orbitModification_zero]
 
 omit hinj in
 /-- Equivariant maps on the fibres respect the modification at all sites, including

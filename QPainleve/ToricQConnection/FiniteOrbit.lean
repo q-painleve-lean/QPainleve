@@ -7,7 +7,6 @@ module
 
 public import QPainleve.Algebra.Module.Submodule.OrbitShift
 public import QPainleve.GroupTheory.GroupAction.Orbit.Modification
-import TauCeti.RingTheory.Length.Free
 
 /-!
 # Lattice modification on a finite-position orbit
@@ -32,19 +31,6 @@ open MulAction
 variable {K V G : Type*} [DivisionRing K] [AddCommGroup V] [Module K V] [Group G]
     [DistribMulAction G V] [SMulCommClass G K V]
 
-/-- The signed rank of the jump quotient gives the index of the edge, with the
-current lattice first. -/
-theorem lengthIndex_eq_mul_of_finrank {F : G} {L : ℤ → Submodule K V} {a : ℤ} {w : ℕ}
-    (hw : (a = 1 ∧ F • L 1 ≤ L 0 ∧
-        Module.finrank K (L 0 ⧸ (F • L 1).comap (L 0).subtype) = w) ∨
-      (a = -1 ∧ L 0 ≤ F • L 1 ∧
-        Module.finrank K ((F • L 1 : Submodule K V) ⧸ (L 0).comap (F • L 1).subtype) = w)) :
-    (L 0).lengthIndex (F • L 1) = a * w := by
-  rcases hw with ⟨rfl, hle, hw⟩ | ⟨rfl, hle, hw⟩
-  · rw [Submodule.lengthIndex_of_le hle, Module.toNat_length_eq_finrank, hw, one_mul]
-  · rw [← Submodule.neg_lengthIndex, Submodule.lengthIndex_of_le hle,
-      Module.toNat_length_eq_finrank, hw, neg_one_mul]
-
 /-- For either orientation, the sign cancels between displacement and signed index.
 The formula applies to lattices over any ring. -/
 theorem finsum_lengthIndex_eq_neg_mul {R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
@@ -66,7 +52,7 @@ theorem finsum_lengthIndex_eq_neg_mul_of_finrank {F : G} {L : ℤ → Submodule 
         Module.finrank K ((F • L 1 : Submodule K V) ⧸ (L 0).comap (F • L 1).subtype) = w))
     (h : ℤ) :
     ∑ᶠ i, (orbitShift F (a * h) L i).lengthIndex (L i) = -h * w := by
-  refine finsum_lengthIndex_eq_neg_mul hj ?_ (lengthIndex_eq_mul_of_finrank hw) h
+  refine finsum_lengthIndex_eq_neg_mul hj ?_ (Submodule.lengthIndex_eq_mul_of_finrank hw) h
   rcases hw with ⟨rfl, _⟩ | ⟨rfl, _⟩ <;> simp
 
 /-- Over any finite family of disjoint orbits the total signed contribution is
