@@ -66,6 +66,19 @@ theorem detDualEquiv_map {N' : Type*} [AddCommGroup N'] [Module R N']
   funext j
   fin_cases j <;> simp
 
+/-- Evaluate the determinant after taking coordinates in an ordered basis
+and changing scalars along a ring homomorphism. -/
+theorem detDualEquiv_map_equivFun {S : Type*} [CommRing S]
+    (b : Basis (Fin 2) R N) (f : R →+* S) (x y : N) :
+    (Pi.basisFun S (Fin 2)).detDualEquiv (f ∘ b.equivFun x) (f ∘ b.equivFun y) =
+      f (b.detDualEquiv x y) := by
+  rw [f.map_detDualEquiv_pi_basisFun,
+    ← b.detDualEquiv_map b.equivFun]
+  have hb : b.map b.equivFun = Pi.basisFun R (Fin 2) := by
+    ext i
+    simp [Pi.basisFun_apply, Pi.single_apply, eq_comm]
+  rw [hb]
+
 /-- The determinant pairing has value one on the ordered basis. -/
 theorem detDualEquiv_apply_basis_zero_one (b : Basis (Fin 2) R N) :
     b.detDualEquiv (b 0) (b 1) = 1 := by

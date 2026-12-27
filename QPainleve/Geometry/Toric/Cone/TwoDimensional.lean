@@ -7,7 +7,7 @@ module
 
 public import TauCeti.Geometry.Toric.Algebraic.Regular
 
-public import QPainleve.LinearAlgebra.Determinant.Dual
+public import QPainleve.LinearAlgebra.Determinant.Dual.Basic
 
 import TauCeti.Geometry.Toric.Algebraic.Ray.Face
 import TauCeti.Geometry.Toric.Algebraic.Ray.Generation

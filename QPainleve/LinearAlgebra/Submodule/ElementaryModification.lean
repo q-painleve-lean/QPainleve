@@ -184,6 +184,17 @@ end Submodule
 
 namespace LinearMap
 
+/-- The complementary factor to an injection whose cokernel is killed by x. -/
+theorem exists_mul_factor_of_injective {S U M : Type*} [CommSemiring S]
+    [AddCommMonoid U] [AddCommMonoid M] [Module S U] [Module S M] {f : U →ₗ[S] M} {x : S}
+    (hf : Function.Injective f)
+    (h : ∀ y, x • y ∈ range f) :
+    ∃ g : M →ₗ[S] U, (∀ y, f (g y) = x • y) ∧ ∀ z, g (f z) = x • z := by
+  let g := (x • LinearMap.id : M →ₗ[S] M).codRestrictOfInjective f hf h
+  have hg (y : M) : f (g y) = x • y :=
+    LinearMap.codRestrictOfInjective_comp_apply (x • LinearMap.id : M →ₗ[S] M) f hf h y
+  exact ⟨g, hg, fun z ↦ hf (by rw [hg, map_smul])⟩
+
 variable {R S U M : Type*} [CommRing R] [CommRing S] [Algebra R S] [IsLocalRing R]
   [AddCommGroup U] [AddCommGroup M] [Module S U] [Module S M] [Module R M] [IsScalarTower R S M]
 

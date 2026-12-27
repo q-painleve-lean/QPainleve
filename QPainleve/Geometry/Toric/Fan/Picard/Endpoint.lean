@@ -8,7 +8,7 @@ module
 public import QPainleve.Algebra.Cluster.ChargeKernel.Basic
 public import QPainleve.Geometry.Toric.Fan.InternalBlowup
 public import QPainleve.Geometry.Toric.Fan.Picard.CycleNumerics
-public import QPainleve.LinearAlgebra.Determinant.Dual
+public import QPainleve.LinearAlgebra.Determinant.Dual.Basic
 public import QPainleve.SignedClusterModularGroup.Boundary.Intersection
 
 import QPainleve.AlgebraicGeometry.CartierDivisor.Support

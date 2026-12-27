@@ -17,7 +17,7 @@ runs:
     - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       with:
         repository: q-painleve-lean/TauCetiReview
-        ref: 3cc9d0ac780f35d7d173562f7886dfff997c2a09
+        ref: 2cf148c9052936fd4f72afed3b859fe661818ab3
         path: .tauceti-review
         sparse-checkout: runner
         persist-credentials: false

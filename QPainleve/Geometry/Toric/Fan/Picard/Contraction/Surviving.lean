@@ -11,7 +11,6 @@ import QPainleve.AlgebraicGeometry.Chow.Ample
 import QPainleve.AlgebraicGeometry.LineBundle.Ample
 import TauCeti.LinearAlgebra.BilinearForm.Isometry.Basic
 import TauCeti.LinearAlgebra.BilinearForm.Orthogonal
-import TauCeti.LinearAlgebra.Matrix.Dual.Basic
 
 /-!
 # Surviving rays from Picard pullback
@@ -109,20 +108,11 @@ theorem range_marked_pullback_eq_orthogonal :
     Set.range (fun L : LineBundleClass X ↦ (mark c).symm (Additive.ofMul (pullback p L))) =
       ((F).orthogonal P : Set _) := by
   intro _
-  let μ := contractedPicardMarking k hT.isClosedPointTower (hπ c) e he
-  have hcoords (L : LineBundleClass X) :
-      (mark c).symm (Additive.ofMul (pullback p L)) = (μ.symm (Additive.ofMul L)).val := by
-    apply (mark c).injective
-    rw [LinearEquiv.apply_symm_apply, internalBlowupPicardMarking_apply]
-    exact (picardHom_contractedPicardMarking_symm k hT.isClosedPointTower (hπ c) e he _).symm
   ext a
-  constructor
-  · rintro ⟨L, rfl⟩
-    simpa only [hcoords, SetLike.mem_coe] using (μ.symm (Additive.ofMul L)).property
-  · intro ha
-    refine ⟨(μ ⟨a, ha⟩).toMul, ?_⟩
-    simpa only [hcoords, ofMul_toMul] using
-      congrArg Subtype.val (LinearMap.BilinForm.IsometryEquiv.symm_apply_apply μ ⟨a, ha⟩)
+  simpa only [Set.mem_range, LinearEquiv.symm_apply_eq, internalBlowupPicardMarking_apply,
+    SetLike.mem_coe] using
+    (exists_pullback_eq_picardHom_iff_mem_orthogonal_markedExceptionalSpan k
+      hT.isClosedPointTower (hπ c) e he a)
 
 variable {X' Y' : Scheme} [X'.Over (Spec (.of k))] [X'.IsProjectiveOver k] [IsIntegral X']
   [SmoothOfRelativeDimension 2 (X' ↘ Spec (.of k))] {D' : X'.IdealSheafData}
@@ -148,10 +138,8 @@ theorem markedExceptionalSpan_eq_of_matching_picard_markings
       (mark d).symm (Additive.ofMul (pullback p' L))) :
     P = P' := by
   let : IsNoetherian Z := isNoetherian_of_finiteType (Z ↘ S)
-  have hsymm : (F).IsSymm := by
-    refine isSymm_prod_iff.mpr
-      ⟨⟨fun a b ↦ ?_⟩, (TauCeti.isSymm_dotProductBilin (R := ℤ) (ι := Fin n)).neg⟩
-    simp only [Chow.intersectionBilinForm_apply, Chow.classIntersectionNumber_comm]
+  have hsymm : (F).IsSymm :=
+    Chow.isSymm_intersectionBilinForm_prod_neg_dotProductBilin k Z
   have hc : IsCompl P ((F).orthogonal P) :=
     (isCompl_orthogonal_markedExceptionalSpan k hT.isClosedPointTower (hπ c) e he).symm
   have hd : IsCompl P' ((F).orthogonal P') :=

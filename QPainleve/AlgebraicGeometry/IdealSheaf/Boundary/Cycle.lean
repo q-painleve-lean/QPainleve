@@ -10,7 +10,7 @@ public import QPainleve.AlgebraicGeometry.IdealSheaf.Boundary.Complexity
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 
 import QPainleve.AlgebraicGeometry.Chow.NodalIntersection
-import QPainleve.LinearAlgebra.BilinearForm.Cycle
+import QPainleve.LinearAlgebra.BilinearForm.Cycle.Basic
 
 /-!
 # Nonnegative complexity of nodal boundary cycles
@@ -56,10 +56,9 @@ theorem boundaryComplexity_nonneg_of_nodalCycleNumbering
   let q := D.boundaryPrimeEmbedding ∘ u
   let c : ZMod n → Additive (LineBundleClass X) := fun j ↦
     Additive.ofMul (primeDivisorClass (q j))
-  have hpair (i j : ZMod n) (hij : i ≠ j) :
-      Chow.intersectionBilinForm k X (c i) (c j) =
-        (if j = i + 1 then 1 else 0) + (if i = j + 1 then 1 else 0) :=
-    A.intersectionBilinForm_boundaryPrime_of_ne hD hij
+  have hpair : (Chow.intersectionBilinForm k X).HasCyclePairings c :=
+    LinearMap.BilinForm.hasCyclePairings_iff.mpr fun _ _ hij ↦
+      A.intersectionBilinForm_boundaryPrime_of_ne hD hij
   have hli := (Chow.intersectionBilinForm k X).linearIndependent_cycle_segment c hpair
   have hrank := hli.fintype_card_le_finrank
   rw [Fintype.card_fin] at hrank
