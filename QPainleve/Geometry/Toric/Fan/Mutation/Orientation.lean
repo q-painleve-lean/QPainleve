@@ -334,11 +334,11 @@ omit hN₀ hN₁ in
 /-- On the normalization, mutation maps the entire component of an original ray
 onto the component of the sheared ray. -/
 theorem Ray.image_boundaryNormalizationComponent_mutationBoundaryIso (u : Φ.Ray) :
-    ((E).singularLocusBlowupIso (R := K)).hom ''
+    (Scheme.singularLocusBlowupIso (R := K) (E) (comp_over _ _)).hom ''
       (Φ.boundaryNormalizationComponentEquiv K u : Set (Scheme.singularLocus K C₀).blowup) =
       ((Sheared).boundaryNormalizationComponentEquiv K (s u) :
         Set (Scheme.singularLocus K C₁).blowup) := by
-  let H := Scheme.homeoOfIso ((E).singularLocusBlowupIso (R := K))
+  let H := Scheme.homeoOfIso (Scheme.singularLocusBlowupIso (R := K) (E) (comp_over _ _))
   let A := Φ.boundaryNormalizationComponentEquiv K u
   let B := (Sheared).boundaryNormalizationComponentEquiv K (s u)
   have hW := image_mem_irreducibleComponents_of_isPreirreducible_fiber H H.continuous H.isOpenMap
@@ -348,7 +348,8 @@ theorem Ray.image_boundaryNormalizationComponent_mutationBoundaryIso (u : Φ.Ray
   have hcomp (x : (Scheme.singularLocus K C₀).blowup) :
       ν[C₁] (H x) = (E).hom (ν[C₀] x) := by
     simpa only [Scheme.coe_homeoOfIso, Scheme.Hom.comp_apply, H] using
-      congrArg (fun f : _ ⟶ C₁ ↦ f x) ((E).singularLocusBlowupIso_hom_blowupToBase (R := K))
+      congrArg (fun f : _ ⟶ C₁ ↦ f x)
+        (Scheme.singularLocusBlowupIso_hom_blowupToBase (R := K) E (comp_over _ _))
   have h : Set.range (((C₁).blowupComponent (K := K) W).ι ≫ ν[C₁]) =
       Set.range (((C₁).blowupComponent (K := K) B).ι ≫ ν[C₁]) := by
     calc
@@ -388,7 +389,7 @@ theorem Ray.mutationBoundaryIso_maps_branch
   dsimp only
   constructor
   · simp only [Category.assoc, Iso.branchSchemeIso_hom_branchSchemeToBlowup_assoc,
-      Iso.singularLocusBlowupIso_hom_blowupToBase_assoc]
+      Scheme.singularLocusBlowupIso_hom_blowupToBase_assoc]
     exact pivot.mutationBoundaryIso_comp_distinguishedPointHom b hOpp c hΦ hne hρ hτ
       (p := q ≫ j[C₀] ≫ ν[C₀]) (by simpa only [Category.assoc] using hq)
   · intro x hx

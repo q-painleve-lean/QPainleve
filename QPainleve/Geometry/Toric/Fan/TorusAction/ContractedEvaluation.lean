@@ -149,7 +149,7 @@ theorem comp_contractedXEvaluation_eq_of_fixes_nodal_branches
       letI : SyntomicOfRelativeDimension 1 (D.subscheme ↘ Spec (.of K)) := hN.syntomic
       ∀ y : (D.subscheme.singularLocus K).blowup,
         (D.subscheme.singularLocus K).blowupToBase y ∈ (D.subscheme.singularLocus K).support →
-          (d.singularLocusBlowupIso (R := K)).hom y = y) :
+          (Scheme.singularLocusBlowupIso (R := K) d (comp_over _ _)).hom y = y) :
     let : IsModification U.toBase :=
       hU.isClosedPointTower.isModification_of_smoothOfRelativeDimension_two (X ↘ Spec (.of K))
     a.asIso.hom.toRationalMap.comp (contractedXEvaluation K b s c hΦ (e.inv ≫ U.toBase)) =

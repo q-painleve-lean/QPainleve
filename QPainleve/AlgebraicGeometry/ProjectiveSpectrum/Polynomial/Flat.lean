@@ -46,7 +46,7 @@ variable {k : Type u} [Field k] {X : Scheme.{u}} [IsIntegral X] [IsNormalScheme 
 projective plane is flat. -/
 theorem flat_of_isFinite_to_polynomialPlane (f : X ⟶ P[k]) [IsFinite f]
     (hX : 2 ≤ topologicalKrullDim X) : Flat f := by
-  have : IsIntegral P[k] := Proj.isIntegral_polynomialProj
+  have : IsIntegral P[k] := Proj.isIntegral_of_isDomain _ (Proj.polynomial_irrelevant_ne_bot _ _)
   let s := Proj.toSpecCoeff (MvPolynomial.homogeneousSubmodule (Fin 3) k)
   have : SmoothOfRelativeDimension 2 s := Proj.smoothOfRelativeDimension_toSpecCoeff k 2
   have : Smooth s := SmoothOfRelativeDimension.smooth 2 s

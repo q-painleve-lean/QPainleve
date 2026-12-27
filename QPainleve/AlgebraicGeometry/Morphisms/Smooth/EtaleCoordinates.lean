@@ -10,6 +10,7 @@ public import TauCeti.AlgebraicGeometry.Morphisms.Smooth.EtaleCoordinates
 import Mathlib.RingTheory.Regular.Flat
 import QPainleve.AlgebraicGeometry.IdealSheaf.Affine
 import QPainleve.AlgebraicGeometry.Morphisms.Unramified.Fiber
+import TauCeti.AlgebraicGeometry.Morphisms.ClosedImmersion.SpecPullback
 import TauCeti.AlgebraicGeometry.Morphisms.Etale.Basic
 import TauCeti.RingTheory.MvPolynomial.Ideal
 import TauCeti.RingTheory.MvPolynomial.RegularSequence
@@ -151,11 +152,9 @@ theorem exists_regular_pair_ker_of_smoothOfRelativeDimension_two (p : SpecK ⟶ 
     hg.of_iso' (.refl _) e (.refl _) (.refl _)
       (by simp [hψ]) (by simp) (by simp [hφ]) (by simp)
   have : IsClosedImmersion p := AlgebraicGeometry.isClosedImmersion_of_comp_eq_id π p hp
-  have : IsClosedImmersion q :=
-    IsClosedImmersion.spec_of_surjective _ fun r ↦ ⟨C r, eval_C _⟩
   have hI := hU.ideal_ker_eq_of_SpecMap_comp_fromSpec_eq hψp
-  rw [← Spec.map_id] at hpb
-  have hK := hpb.ker_eq_map_of_SpecMap
+  have hK := hpb.flip.ker_eq_map_of_SpecMap fun r ↦ ⟨C r, eval_C _⟩
+  rw [Spec.preimage_map] at hK
   -- The two polynomial variables give regular parameters by étale flatness.
   have : Etale (Spec.map φ) := hφ ▸ (inferInstance : Etale (e.hom ≫ g))
   have hflat : φ.hom.Flat := Flat.SpecMap_iff.mp (inferInstance : Flat (Spec.map φ))

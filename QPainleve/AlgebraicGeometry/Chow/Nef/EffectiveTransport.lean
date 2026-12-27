@@ -125,8 +125,10 @@ private theorem effective_image_of_prime_of_self_nonneg
     (r : CodimensionOnePoint X) (hr : 0 ≤ B(X) (P r) (P r)) :
     e (Additive.ofMul (P r)) ∈ Y.effectiveClasses := by
   let a := (e (Additive.ofMul (P r))).toMul
-  obtain ⟨h, hh⟩ := X.exists_isAmple_of_isProjectiveOver k
-  obtain ⟨h', hh'⟩ := Y.exists_isAmple_of_isProjectiveOver k
+  obtain ⟨h₀, hh⟩ := Scheme.IsProjectiveOver.exists_isAmple k X
+  let h := LineBundleClass.mk h₀
+  obtain ⟨h'₀, hh'⟩ := Scheme.IsProjectiveOver.exists_isAmple k Y
+  let h' := LineBundleClass.mk h'₀
   have hX := topologicalKrullDim_eq_of_smoothOfRelativeDimension (X ↘ S) (n := 2)
   have hY := topologicalKrullDim_eq_of_smoothOfRelativeDimension (Y ↘ S) (n := 2)
   have hpos : 0 < B(Y) h' a :=
@@ -212,7 +214,8 @@ private theorem mapsTo_effective_of_nef_anticanonical_isometry
     (hroot : ∀ r : CodimensionOnePoint X,
       Disjoint (closure {(r : X)}) D.support → B(X) (P r) (P r) ≠ -2) :
     Set.MapsTo e (X.effectiveClasses : Set Pic(X)) (Y.effectiveClasses : Set Pic(Y)) := by
-  obtain ⟨h, hh⟩ := X.exists_isAmple_of_isProjectiveOver k
+  obtain ⟨h₀, hh⟩ := Scheme.IsProjectiveOver.exists_isAmple k X
+  let h := LineBundleClass.mk h₀
   have hdmap := map_anticanonical k e hD hE p q hp hq hclass hK hK'
   have hdd' : B(Y) (K(Y))⁻¹ (K(Y))⁻¹ = 0 := by
     simpa only [hdmap, toMul_ofMul, hdd] using intersection_map k e (K(X))⁻¹ (K(X))⁻¹

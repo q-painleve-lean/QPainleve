@@ -53,7 +53,7 @@ theorem LineBundleClass.eulerCharBelow_one_projectivePlane :
   omega
 
 local instance planeIntegral : IsIntegral P := by
-  let := Proj.isIntegral_polynomialProj (R := k) (σ := Fin 3)
+  let := Proj.isIntegral_of_isDomain _ (Proj.polynomial_irrelevant_ne_bot k (Fin 3))
   exact IsIntegral.of_isIso (basis).polynomialProjIso.hom
 
 local instance planeRegular : IsRegular P :=

@@ -71,7 +71,8 @@ private theorem three_lt_finrank_globalSections_dual
   have hX := topologicalKrullDim_eq_of_smoothOfRelativeDimension (X ↘ S) (n := 2)
   have hgen : I.subscheme.genus k = 0 :=
     Scheme.genus_eq_zero_iff_exists_iso_projectiveLine.mpr ⟨e, inferInstance⟩
-  obtain ⟨H, hH⟩ := X.exists_isAmple_of_isProjectiveOver k
+  obtain ⟨H₀, hH⟩ := Scheme.IsProjectiveOver.exists_isAmple k X
+  let H := LineBundleClass.mk H₀
   have hdegree : 0 < B H cl(hI) := by
     rw [← inv_mk, Chow.classIntersectionNumber_eq_intersectionNumber_subschemeι k hI hdim]
     exact hH.intersectionNumber_pos (k := k) I.subschemeι hdim

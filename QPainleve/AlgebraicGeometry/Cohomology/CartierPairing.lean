@@ -87,11 +87,11 @@ ideal-sheaf inclusion. -/
 theorem exact_cohomologyRestrictionConnecting_inclusion (M : InvertibleSheaf X)
     (q : ℕ) :
     Function.Exact (I.cohomologyRestrictionConnecting R M q)
-      (cohomologyMapBaseLinear R X (I.tensorIdealInclusion M.obj) (q + 1)) := by
+      (cohomologyMapBaseLinear R X (I.tensorSheafι M.obj) (q + 1)) := by
   let S := (ShortComplex.mk _ _ I.sheafι_toPushforwardSubscheme).map (tensorLeft M.obj)
   have hS : S.ShortExact := I.shortExact_tensor_toPushforwardSubscheme M.obj
   intro x
-  rw [tensorIdealInclusion_def, cohomologyMapBaseLinear_comp, LinearMap.comp_apply,
+  rw [tensorSheafι_def, cohomologyMapBaseLinear_comp, LinearMap.comp_apply,
     ← cohomologyBaseLinearEquivOfIso_apply,
     ← map_zero (cohomologyBaseLinearEquivOfIso R (ρ_ M.obj) (q + 1)),
     (cohomologyBaseLinearEquivOfIso R (ρ_ M.obj) (q + 1)).injective.eq_iff]
@@ -111,7 +111,7 @@ theorem exact_cohomologyRestrictionConnecting_inclusion (M : InvertibleSheaf X)
 of the restricted line bundle vanishes. -/
 theorem surjective_cohomologyMapBaseLinear_inclusion (M : InvertibleSheaf X) (n : ℕ)
     (hvan : Subsingleton (Cohomology ((F).obj M.obj) n)) :
-    Function.Surjective (cohomologyMapBaseLinear R X (I.tensorIdealInclusion M.obj) n) := by
+    Function.Surjective (cohomologyMapBaseLinear R X (I.tensorSheafι M.obj) n) := by
   let S := (ShortComplex.mk _ _ I.sheafι_toPushforwardSubscheme).map (tensorLeft M.obj)
   have hS : S.ShortExact := I.shortExact_tensor_toPushforwardSubscheme M.obj
   have hsub : Subsingleton (Cohomology (M.obj ⊗ I.pushforwardSubscheme) n) :=
@@ -128,7 +128,7 @@ theorem surjective_cohomologyMapBaseLinear_inclusion (M : InvertibleSheaf X) (n 
     intro y
     obtain ⟨x, hx⟩ := he y
     exact ⟨x, (cohomologyBaseLinearEquivOfIso_apply R (ρ_ M.obj) n x).symm.trans hx⟩
-  rw [tensorIdealInclusion_def, cohomologyMapBaseLinear_comp, ← hf]
+  rw [tensorSheafι_def, cohomologyMapBaseLinear_comp, ← hf]
   exact hunit.comp hsurj
 
 /-- The connecting map for a line bundle commutes with a morphism on the ambient twist

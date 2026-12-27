@@ -54,7 +54,7 @@ private theorem range_numberedComponent_of_boundaryIso
     Set.range ((P.subscheme.blowupComponent ((d.mapNodalCycleNumbering W (q := p)).component j)).ι
       ≫ ν[P.subscheme] ≫ P.subschemeι) =
       Set.range (r.rayDivisorToBoundary K ≫ d.hom ≫ P.subschemeι) := by
-  let g := (d.singularLocusBlowupIso (R := K)).hom
+  let g := (Scheme.singularLocusBlowupIso (R := K) d (comp_over _ _)).hom
   let g' := ν[P.subscheme] ≫ P.subschemeι
   have hg : g ≫ g' = ν[C] ≫ d.hom ≫ P.subschemeι := by simp [g, g']
   calc

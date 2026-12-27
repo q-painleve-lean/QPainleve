@@ -135,7 +135,7 @@ theorem isPerfPair_polynomialPlaneCanonicalPairing (L : InvertibleSheaf P) :
       Module.finrank k Γ((ihom L.obj).obj Ω₂, ⊤) :=
     e₂.finrank_eq.trans ((cohomologyTwoTwist_finrank_eq_cohomologyZeroTwist k m).trans
       e₀.finrank_eq.symm)
-  have : IsIntegral P := isIntegral_polynomialProj (R := k) (σ := Fin 3)
+  have : IsIntegral P := isIntegral_of_isDomain _ (polynomial_irrelevant_ne_bot k (Fin 3))
   let b := Pi.basisFun k (Fin 3)
   let eP := b.polynomialProjIso
   have : eP.hom.IsOver (Spec (.of k)) := ⟨by

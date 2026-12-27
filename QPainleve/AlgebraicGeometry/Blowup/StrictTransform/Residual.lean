@@ -13,7 +13,7 @@ public import TauCeti.AlgebraicGeometry.Blowup.Point.Order
 public import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Multiplicity
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Colon
 import QPainleve.AlgebraicGeometry.Blowup.Descent
-import QPainleve.AlgebraicGeometry.Blowup.Integral
+import TauCeti.AlgebraicGeometry.Blowup.Modification
 import QPainleve.AlgebraicGeometry.CartierDivisor.Support
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Pullback
@@ -55,7 +55,7 @@ include hp hdim
 
 private theorem isEffectiveCartier_comap_pointBlowup {D : X.IdealSheafData}
     (hD : D.IsEffectiveCartier) : (D.comap π).IsEffectiveCartier := by
-  have : IsIntegral (P).blowup := X.isIntegral_pointBlowup p (by
+  have : IsIntegral (P).blowup := Scheme.isIntegral_blowup_ker_fromSpecResidueField (p := p) (by
     intro h
     have hg : coheight (genericPoint X) = 0 :=
       coheight_eq_zero.mpr TauCeti.AlgebraicGeometry.Scheme.isMax_genericPoint

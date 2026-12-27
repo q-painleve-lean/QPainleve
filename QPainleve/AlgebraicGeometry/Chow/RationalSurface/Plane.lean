@@ -8,7 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Chow.RationalSurface.RankOne
 public import QPainleve.AlgebraicGeometry.Curves.GenusZero
 public import TauCeti.AlgebraicGeometry.LineBundle.GlobalGeneration.Basic
-public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.CoordinateSection
+public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Coordinate.Section
 
 import QPainleve.AlgebraicGeometry.Chow.PrimeDivisor
 import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Effectivity

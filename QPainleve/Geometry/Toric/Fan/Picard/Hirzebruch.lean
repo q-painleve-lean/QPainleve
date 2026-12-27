@@ -517,7 +517,8 @@ theorem hirzebruch_fiber_coeff_pos_of_degree_zero (he : 0 ≤ e) (p : Codimensio
     apply Finsupp.ext
     intro j
     fin_cases j <;> simp [hz, hp]
-  obtain ⟨L, hL⟩ := (X).exists_isAmple_of_isProjectiveOver K
+  obtain ⟨L₀, hL⟩ := Scheme.IsProjectiveOver.exists_isAmple K (X)
+  let L := LineBundleClass.mk L₀
   have hdim := topologicalKrullDim_eq_of_smoothOfRelativeDimension (X ↘ S) (n := 2)
   have hpos := Chow.classIntersectionNumber_primeDivisorClass_pos_of_isAmple K hdim p hL
   have hvanish : primeDivisorClass p = 1 := Additive.ofMul.injective hzero

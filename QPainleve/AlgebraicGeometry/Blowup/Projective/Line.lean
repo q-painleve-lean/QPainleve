@@ -21,6 +21,7 @@ import TauCeti.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
 import TauCeti.AlgebraicGeometry.SchemeTheoreticImage.FlatBaseChange
 import TauCeti.Data.Fin.Rev
 import TauCeti.RingTheory.Node.CoordinateOpen
+import TauCeti.RingTheory.Node.Flat
 import TauCeti.RingTheory.Node.Reduced
 
 /-!

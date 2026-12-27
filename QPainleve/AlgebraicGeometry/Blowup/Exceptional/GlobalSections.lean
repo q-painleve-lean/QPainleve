@@ -15,7 +15,7 @@ import TauCeti.AlgebraicGeometry.Cohomology.AffinePushforward
 import TauCeti.AlgebraicGeometry.Cohomology.ProjectiveSpace.TwistingSheaf
 import TauCeti.AlgebraicGeometry.Cohomology.ClosedImmersion.Linear
 import TauCeti.AlgebraicGeometry.IdealSheaf.EulerCharacteristic
-import TauCeti.AlgebraicGeometry.IdealSheaf.TensorSequence
+import TauCeti.AlgebraicGeometry.IdealSheaf.Tensor.Sequence
 
 /-!
 # Global sections of nonnegative exceptional twists

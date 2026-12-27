@@ -57,7 +57,7 @@ theorem exists_cartier_fiber_class_eq_pullback_twistingBundle
     apply (projectiveLine.picardDegreeEquiv k).injective
     rw [projectiveLine.picardDegreeEquiv_apply, projectiveLine.picardDegreeEquiv_apply,
       toMul_ofMul, toMul_ofMul,
-      projectiveLine.eulerDegree_inv, eulerDegree_mk_ker_fromSpecResidueField hy,
+      eulerDegree_inv_of_isIntegral, eulerDegree_mk_ker_fromSpecResidueField hy,
       (P ↘ Spec (.of k)).residueDegree_eq_one_of_isClosed hy, Nat.cast_one, neg_neg,
       eulerDegree_mk]
     exact (projectiveLine.eulerDegree_twistingSheaf k 1).symm

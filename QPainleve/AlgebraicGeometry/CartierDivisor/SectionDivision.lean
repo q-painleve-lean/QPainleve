@@ -84,7 +84,8 @@ theorem zeroIdealSheaf_idealTwistInclusion [IsIntegral X] (hI : I.IsEffectiveCar
   let H := hI.toInvertibleSheaf.tensorProduct L
   let s := (L.idealTwistInclusion hI).app ⊤ t
   by_cases hs : s = 0
-  · have ht : t = 0 := L.idealTwistInclusion_app_injective hI (hs.trans (map_zero _).symm)
+  · have ht : t = 0 :=
+      (L.idealTwistInclusion hI).app_injective_of_mono ⊤ (hs.trans (map_zero _).symm)
     have ht' : L.zeroIdealSheaf s = ⊥ := hs ▸ L.zeroIdealSheaf_zero
     calc
       _ = ⊥ := ht'

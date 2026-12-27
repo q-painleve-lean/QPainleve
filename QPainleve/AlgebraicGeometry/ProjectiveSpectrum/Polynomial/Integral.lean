@@ -7,12 +7,13 @@ module
 
 public import Mathlib.RingTheory.MvPolynomial.Homogeneous
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.Integral
+import TauCeti.RingTheory.MvPolynomial.Homogeneous.Basic
 
 /-!
-# Integrality of polynomial projective spectra
+# The irrelevant ideal of a polynomial ring
 
-Over a domain a homogeneous variable witnesses that the irrelevant ideal is nonzero,
-so Tau Ceti's `Proj.isIntegral_of_isDomain` applies for any nonempty coordinate type.
+The coefficient ring and coordinate type may live in different universes.
+In particular, this covers a finite coordinate type over a large field.
 -/
 
 public section
@@ -21,15 +22,13 @@ namespace AlgebraicGeometry.Proj
 
 attribute [local instance] MvPolynomial.gradedAlgebra
 
-/-- Polynomial projective space over a domain with at least one coordinate is integral. -/
-theorem isIntegral_polynomialProj {R σ : Type*} [CommRing R] [IsDomain R] [Nonempty σ] :
-    IsIntegral (Proj (MvPolynomial.homogeneousSubmodule σ R)) := by
-  apply isIntegral_of_isDomain
+/-- A variable witnesses that the irrelevant ideal is nonzero over any nontrivial ring. -/
+theorem polynomial_irrelevant_ne_bot (R σ : Type*) [CommRing R] [Nontrivial R] [Nonempty σ] :
+    HomogeneousIdeal.irrelevant (MvPolynomial.homogeneousSubmodule σ R) ≠ ⊥ := by
   intro h
   obtain ⟨i⟩ := ‹Nonempty σ›
   have hm := HomogeneousIdeal.mem_irrelevant_of_mem
-    (MvPolynomial.homogeneousSubmodule σ R) one_pos
-    ((MvPolynomial.mem_homogeneousSubmodule ..).mpr (MvPolynomial.isHomogeneous_X R i))
+    (MvPolynomial.homogeneousSubmodule σ R) one_pos (MvPolynomial.X_mem_homogeneousSubmodule i)
   rw [h, ← HomogeneousIdeal.mem_iff, HomogeneousIdeal.toIdeal_bot, Ideal.mem_bot] at hm
   exact MvPolynomial.X_ne_zero _ hm
 

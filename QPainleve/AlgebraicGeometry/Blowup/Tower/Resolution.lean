@@ -55,7 +55,8 @@ theorem exists_isClosedPointTower_resolving {k : Type u} [Field k] [IsAlgClosed 
           g.toRationalMap = T.toBase.toRationalMap.comp q := by
   let f := X ↘ Spec (.of k)
   have : IsNoetherian X := isNoetherian_of_finiteType f
-  obtain ⟨A, hA⟩ := X.exists_isAmple_of_isProjectiveOver k
+  obtain ⟨A₀, hA⟩ := Scheme.IsProjectiveOver.exists_isAmple k X
+  let A := LineBundleClass.mk A₀
   obtain ⟨ι, _, L, s, hs, hres⟩ := q.exists_section_family_for_resolution f hA
   obtain ⟨n, Y, T, hT, hI, hrestrict⟩ :=
     L.exists_isClosedPointTower_principalizing_baseIdeal k s hs

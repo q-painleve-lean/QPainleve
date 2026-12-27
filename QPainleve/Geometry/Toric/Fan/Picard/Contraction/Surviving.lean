@@ -88,7 +88,8 @@ theorem markedBoundaryMap_single_mem_markedExceptionalSpan_iff (ρ : Φ.Ray) :
         (isCompl_orthogonal_markedExceptionalSpan k hT.isClosedPointTower (hπ c) e he) h)
     have hz : Additive.ofMul (primeDivisorClass z) = 0 :=
       μ.symm.injective (hzero.trans μ.symm.map_zero.symm)
-    obtain ⟨H, hH⟩ := X.exists_isAmple_of_isProjectiveOver k
+    obtain ⟨H₀, hH⟩ := Scheme.IsProjectiveOver.exists_isAmple k X
+    let H := LineBundleClass.mk H₀
     have hpos : 0 < Chow.intersectionBilinForm k X (Additive.ofMul H)
         (Additive.ofMul (primeDivisorClass z)) := by
       simpa only [Chow.intersectionBilinForm_apply, toMul_ofMul,

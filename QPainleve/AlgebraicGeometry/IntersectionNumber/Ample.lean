@@ -10,7 +10,7 @@ public import TauCeti.AlgebraicGeometry.Curves.Basic
 public import TauCeti.AlgebraicGeometry.IntersectionNumber.Basic
 public import TauCeti.AlgebraicGeometry.LineBundle.Ample
 public import TauCeti.AlgebraicGeometry.LineBundle.GlobalGeneration.Basic
-public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.CoordinateSection
+public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Coordinate.Section
 import QPainleve.AlgebraicGeometry.LineBundle.GlobalGeneration
 import TauCeti.AlgebraicGeometry.LineBundle.ProjectiveMap.Finite
 import TauCeti.AlgebraicGeometry.LineBundle.ProjectiveMap.TwistingSheaf

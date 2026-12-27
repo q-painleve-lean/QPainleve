@@ -154,7 +154,7 @@ private theorem eulerDegree_pullback_blowupComponent_eq_zero_iff
 /-- Restriction to a nodal Cartier boundary with genus-zero normalization components has
 multidegree zero exactly for classes orthogonal to every prime boundary class. -/
 theorem pullback_blowupToBase_comp_subschemeι_eq_one_iff
-    (hD : D.IsEffectiveCartier) [IsAlgClosed k] (hX : topologicalKrullDim X = 2)
+    (hD : D.IsEffectiveCartier) (hX : topologicalKrullDim X = 2)
     (hgenus : ∀ v : V, ((C).blowupComponent v).toScheme.genus k = 0) (a : LineBundleClass X) :
     pullback (ν ≫ D.subschemeι) a = 1 ↔
       ∀ p : CodimensionOnePoint X, (p : X) ∈ D.support →
@@ -171,7 +171,7 @@ end Surface
 
 section SmoothSurface
 
-variable [IsAlgClosed k] [X.IsProjectiveOver k] [IsIntegral X]
+variable [X.IsProjectiveOver k] [IsIntegral X]
   [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]
 
 /-- On a smooth surface with a nodal Cartier boundary of rational components, the inverse

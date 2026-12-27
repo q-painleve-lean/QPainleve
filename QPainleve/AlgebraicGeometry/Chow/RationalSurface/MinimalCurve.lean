@@ -286,7 +286,8 @@ theorem exists_smooth_rational_curve_self_nonneg
   have : IsNoetherian X := isNoetherian_of_finiteType (X ↘ S)
   have : ∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x) :=
     (X ↘ S).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
-  obtain ⟨A, hA⟩ := X.exists_isAmple_of_isProjectiveOver k
+  obtain ⟨A₀, hA⟩ := Scheme.IsProjectiveOver.exists_isAmple k X
+  let A := LineBundleClass.mk A₀
   obtain ⟨a, ha, hka, hnot⟩ : ∃ a ∈ E, B K a < 0 ∧ K + a ∉ E := by
     rcases le_or_gt (B K K) 0 with h | h
     · exact X.exists_mem_effectiveClasses_canonical_neg_of_canonical_square_nonpos k hmin h

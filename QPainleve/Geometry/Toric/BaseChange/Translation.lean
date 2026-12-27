@@ -204,8 +204,8 @@ theorem functionFieldMap_torusTranslationIso_character (χ : Chars)
     by simpa only [j, Φ.zeroConeChartι_def R hb] using
       Φ.functionFieldMap_zeroConeChartι_character R m
   rw [← CommRingCat.comp_apply, hcomp, CommRingCat.comp_apply, map_mul,
-    j.functionFieldMap_algebraMap R, hchar, Scheme.Hom.functionFieldMap_SpecMap_algebraMap]
-  have hbmono : b (single m' (1 : R)) = single m' c := by
+    j.functionFieldMap_algebraMap R, hchar, TauCeti.functionFieldMap_specMap_algebraMap _ b.hom]
+  have hbmono : b.hom (single m' (1 : R)) = single m' c := by
     change twist[χ, σ] (single m' 1) = _
     rw [AddMonoidAlgebra.charTwist_single, mul_one]
     rfl

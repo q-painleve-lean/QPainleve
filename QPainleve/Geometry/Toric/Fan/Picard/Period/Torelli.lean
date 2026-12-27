@@ -292,7 +292,8 @@ theorem exists_pair_iso_of_root_free_signed_boundary_period_of_toric_presentatio
     hcanE hcanD hnefE hnefD hsq G hclass
     (prime_self_intersection_ne_neg_two_of_disjoint k₀ hrootE)
     (prime_self_intersection_ne_neg_two_of_disjoint k₀ hrootD)
-  obtain ⟨H, hH⟩ := Y.exists_isAmple_of_isProjectiveOver k₀
+  obtain ⟨H₀, hH⟩ := Scheme.IsProjectiveOver.exists_isAmple k₀ Y
+  let H := LineBundleClass.mk H₀
   exact D.exists_pair_iso_of_root_free_signed_boundary_period_of_toric_presentation
     k₀ A C hD hE act G hclass hcanD hcanE hrootD hrootE gD gE hperiod hpres hH
     ((Chow.isAmple_iff_of_map_effectiveClasses k₀ H G hEff).mpr hH)]]

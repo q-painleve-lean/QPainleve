@@ -77,7 +77,8 @@ private theorem exists_pos_smul_eq_realPrimeDivisorClass_of_mem_support
     ⟨p, hp⟩ (Int.cast_pos.mpr
       (lt_of_le_of_ne ((WeilDivisor.nonneg_iff D).mp hD p) (Finsupp.mem_support_iff.mp hp).symm))
   obtain ⟨r, hr, hpr⟩ := PointedCone.mem_hull_singleton.mp hmem
-  obtain ⟨a, ha⟩ := X.exists_isAmple_of_isProjectiveOver k
+  obtain ⟨a₀, ha⟩ := Scheme.IsProjectiveOver.exists_isAmple k X
+  let a := LineBundleClass.mk a₀
   have hpos := realIntersectionBilinForm_realPrimeDivisorClass_pos k ha p
   refine ⟨r, lt_of_le_of_ne hr (Ne.symm fun hr₀ ↦ ?_), hpr.symm⟩
   rw [hr₀, zero_smul] at hpr

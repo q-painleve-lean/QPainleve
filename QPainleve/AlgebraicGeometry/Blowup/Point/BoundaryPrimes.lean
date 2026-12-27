@@ -11,7 +11,7 @@ public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Basic
 public import TauCeti.AlgebraicGeometry.Morphisms.Smooth.RelativeDimension
 
 import QPainleve.AlgebraicGeometry.Blowup.Exceptional.FirstKind
-import QPainleve.AlgebraicGeometry.Blowup.Integral
+import TauCeti.AlgebraicGeometry.Blowup.Modification
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.BoundaryPrimes
 import Mathlib.AlgebraicGeometry.FunctionField
 import Mathlib.AlgebraicGeometry.Noetherian
@@ -185,7 +185,8 @@ theorem ncard_boundaryPrimes_of_totalTransform
   have : Smooth f := SmoothOfRelativeDimension.smooth 2 f
   have := isRegularLocalRing_stalk_of_smooth f p
   let : IsIntegral I.blowup :=
-    X.isIntegral_pointBlowup p (fun he ↦ hD.genericPoint_notMem_support (he ▸ hpD))
+    Scheme.isIntegral_blowup_ker_fromSpecResidueField (p := p)
+      (fun he ↦ hD.genericPoint_notMem_support (he ▸ hpD))
   let : IsNoetherian I.blowup := isNoetherian_of_finiteType π
   have hE := isExceptionalCurveOfFirstKind_comap_blowupToBase_of_closedPoint p hp hd
   let : IsIntegral E.subscheme := hE.isIntegral_subscheme

@@ -6,11 +6,11 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Sections.RationalMap
-public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Embedding
+public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Polynomial
 public import QPainleve.AlgebraicGeometry.RationalMap.ClosedImmersion
 public import QPainleve.AlgebraicGeometry.CartierDivisor.ZeroDivisor
 public import TauCeti.AlgebraicGeometry.LineBundle.Functoriality
-public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.CoordinateSection
+public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Coordinate.Section
 
 import QPainleve.AlgebraicGeometry.CartierDivisor.Pullback
 import QPainleve.AlgebraicGeometry.LineBundle.Pullback
@@ -163,7 +163,8 @@ theorem exists_section_family_for_resolution
         ((L.baseIdeal s).comap g).IsEffectiveCartier ↔
           ∃! h : W ⟶ Z, h ≫ (Z ↘ Spec (.of R)) = g ≫ f ∧
             h.toRationalMap = g.toRationalMap.comp q := by
-  obtain ⟨ι, hfin, e, he, he'⟩ := Z.exists_isClosedImmersion_polynomial_of_isProjectiveOver R
+  obtain ⟨ι, hfin, e, he, heR⟩ := IsProjectiveOver.exists_isClosedImmersion_polynomial R (X := Z)
+  have he' : e ≫ Proj.toSpecCoeff _ = Z ↘ Spec (.of R) := heR.comp_over
   have : (q.compHom e).IsOver f (Proj.toSpecCoeff (MvPolynomial.homogeneousSubmodule ι R)) :=
     RationalMap.IsOver.compHom inferInstance he'
   obtain ⟨L, s, i, hi, hq⟩ := (q.compHom e).exists_projective_section_presentation f hA

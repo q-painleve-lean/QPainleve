@@ -10,6 +10,7 @@ public import QPainleve.Geometry.Toric.BaseChange.Boundary.StrictTransform
 public import QPainleve.Geometry.Toric.Fan.Ruling.Laurent
 public import QPainleve.AlgebraicGeometry.Blowup.Projective.Line
 
+import TauCeti.AlgebraicGeometry.IdealSheaf.Flat
 import TauCeti.AlgebraicGeometry.IdealSheaf.Locality
 import QPainleve.AlgebraicGeometry.IdealSheaf.Restriction
 import TauCeti.AlgebraicGeometry.IdealSheaf.VanishingIdeal
@@ -292,7 +293,7 @@ theorem comap_boundaryIdeal_characterRulingLaurentIso :
   have hred : IsReduced B.subscheme := by
     dsimp only [B]
     infer_instance
-  rw [← hv B, hsupport, vanishingIdeal_sup, hv (R 0), hv (R 1), comap_inf_of_isOpenImmersion]
+  rw [← hv B, hsupport, vanishingIdeal_sup, hv (R 0), hv (R 1), comap_inf_of_flat]
   exact congrArg₂ (· ⊓ ·) (hD 0).symm (hD 1).symm
 
 end Fan

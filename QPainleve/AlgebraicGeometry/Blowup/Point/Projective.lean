@@ -53,7 +53,8 @@ theorem of_pointBlowup (p : X) (hp : IsClosed ({p} : Set X)) :
     IdealSheafData.isIntegral_blowup_closed_point (X ↘ S) hp
   have hE := IdealSheafData.isExceptionalCurveOfFirstKind_comap_blowupToBase_of_closedPoint
     p hp hdim
-  obtain ⟨a, ha⟩ := (I[p]).blowup.exists_isAmple_of_isProjectiveOver k
+  obtain ⟨a₀, ha⟩ := Scheme.IsProjectiveOver.exists_isAmple k (I[p]).blowup
+  let a := LineBundleClass.mk a₀
   obtain ⟨Z, c, g, q, _, hZproj, hg, hq, hc, hfib, -, -⟩ :=
     hE.exists_contraction_of_isAmple ((I[p]).blowup ↘ S) ha
   have hfib' : c ⁻¹' {q} = (I[p]).blowupToBase ⁻¹' {p} := by

@@ -51,7 +51,8 @@ theorem pullback_mem_ker_pullback_blowupToBase_singularLocus
   have ha : LineBundleClass.pullback (ν[Y]) a.val = 1 := by
     simpa only [LineBundleClass.pullbackHom_apply] using MonoidHom.mem_ker.mp a.property
   rw [MonoidHom.mem_ker, LineBundleClass.pullbackHom_apply, LineBundleClass.pullback_comp,
-    ← e.singularLocusBlowupIso_hom_blowupToBase (R := k), ← LineBundleClass.pullback_comp, ha,
+    ← Scheme.singularLocusBlowupIso_hom_blowupToBase (R := k) e (comp_over _ _),
+      ← LineBundleClass.pullback_comp, ha,
     LineBundleClass.pullback_one]
 
 /-- Pullback along a curve isomorphism as a homomorphism of the Picard kernels
@@ -84,7 +85,7 @@ local notation "conductorSq[" C "]" =>
   IsPullback.toCommSq (IsPullback.flip (Scheme.isPullback_branchScheme k C))
 
 local notation "normalizationSq" =>
-  CommSq.mk (Eq.symm (singularLocusBlowupIso_hom_blowupToBase (R := k) e))
+  CommSq.mk (Eq.symm (Scheme.singularLocusBlowupIso_hom_blowupToBase (R := k) e (comp_over _ _)))
 local notation "singularLocusSq" =>
   CommSq.mk (Eq.symm (singularLocusIso_hom_subschemeι (R := k) e))
 

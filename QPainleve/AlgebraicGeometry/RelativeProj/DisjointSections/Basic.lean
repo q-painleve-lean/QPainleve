@@ -157,7 +157,8 @@ theorem isIso_biprod_lift_of_disjoint_quotient_sections
     rw [TopologicalSpace.Opens.isBasis_iff_nbhd]
     intro W x hx
     obtain ⟨U, hU, hxU, hUW, hb⟩ :=
-      exists_isAffineOpen_basis_sections_pi bundle hx
+      exists_isAffineOpen_basis_sections_pi (fun i ↦ (bundle i).obj) hx
+    simp only [FixedRank.rank_apply] at hb
     exact ⟨U, ⟨⟨⟨U, hU⟩, fun i ↦ (hb i).map (·.reindex Equiv.ulift.symm)⟩, rfl⟩, hxU, hUW⟩
   let f₁ : E.obj.obj ⟶ L₁.obj.obj := under[q₁]
   let f₂ : E.obj.obj ⟶ L₂.obj.obj := under[q₂]

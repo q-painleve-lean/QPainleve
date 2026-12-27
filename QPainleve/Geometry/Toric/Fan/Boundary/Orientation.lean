@@ -74,7 +74,7 @@ local notation "D[" Φ "]" => Fan.boundaryIdealSheaf Φ K
 local notation "C[" Φ "]" => Scheme.IdealSheafData.subscheme (D[Φ])
 local notation "ν[" Φ "]" => Scheme.IdealSheafData.blowupToBase (Scheme.singularLocus K (C[Φ]))
 local notation "g" => e.boundaryIso K hΦ₀ hΨ₀
-local notation "gν" => Iso.hom (Iso.singularLocusBlowupIso (R := K) g)
+local notation "gν" => Iso.hom (Scheme.singularLocusBlowupIso (R := K) g (comp_over _ _))
 
 variable [PrestableFamily ((Φ.boundaryIdealSheaf K).subscheme ↘ Spec (.of K))]
   [PrestableFamily ((Ψ.boundaryIdealSheaf K).subscheme ↘ Spec (.of K))]

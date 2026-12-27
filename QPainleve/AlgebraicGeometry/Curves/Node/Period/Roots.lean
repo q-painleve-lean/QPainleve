@@ -84,7 +84,8 @@ theorem not_disjoint_primeDivisor_of_boundaryPeriod_injective
   obtain ⟨hqK, hperiod⟩ := hD.boundaryPeriod_eq_one_of_disjoint_primeDivisor hgenus hw q hq
   have heq := hinj (hperiod.trans ((hD.boundaryPeriod hgenus hw).map_one).symm)
   have hclass := congrArg (fun a : Multiplicative (D.boundaryOrthogonal k) ↦ a.toAdd.val.toMul) heq
-  obtain ⟨H, hH⟩ := X.exists_isAmple_of_isProjectiveOver k
+  obtain ⟨H₀, hH⟩ := Scheme.IsProjectiveOver.exists_isAmple k X
+  let H := LineBundleClass.mk H₀
   have hdim := topologicalKrullDim_eq_of_smoothOfRelativeDimension s (n := 2)
   have hpos := Chow.classIntersectionNumber_primeDivisorClass_pos_of_isAmple k hdim q hH
   have hqOne : primeDivisorClass q = 1 := hclass

@@ -59,7 +59,9 @@ theorem one_tmul_mem_interior_nefCone_iff (a : LineBundleClass X) :
     ι(a) ∈ interior (nefCone k (X := X) : Set V(X)) ↔ a.IsAmple := by
   let : Module.Free ℤ Pic(X) := X.free_picard_of_isRationalOver k
   refine ⟨fun ha ↦ ?_, one_tmul_mem_interior_nefCone k⟩
-  obtain ⟨h, hh⟩ := X.exists_isAmple_of_isProjectiveOver k
+  obtain ⟨h₀, hh⟩ := Scheme.IsProjectiveOver.exists_isAmple k X
+  let h := LineBundleClass.mk h₀
+  change h.IsAmple at hh
   -- Subtract a small ample class and clear the denominator to obtain a nef twist.
   have hlim : Tendsto (fun n : ℕ ↦ ι(a) - (n : ℝ)⁻¹ • ι(h)) atTop (𝓝 ι(a)) := by
     simpa only [zero_smul, sub_zero] using

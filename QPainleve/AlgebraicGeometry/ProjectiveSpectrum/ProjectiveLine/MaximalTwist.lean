@@ -111,7 +111,8 @@ private theorem exists_twisting_hom_upper_bound (E : FiniteLocallyFreeSheaf P) :
     (dual_obj D).trans (InvertibleSheaf.dual_obj (L(a))).symm
   obtain ⟨d⟩ : Nonempty ((L(a)).dual.obj ≅ 𝒪(-a)) := by
     apply (nonempty_iso_twistingSheaf_iff k (L(a)).dual (-a)).mpr
-    rw [← LineBundleClass.eulerDegree_mk, ← LineBundleClass.inv_mk, eulerDegree_inv,
+    rw [← LineBundleClass.eulerDegree_mk, ← LineBundleClass.inv_mk,
+      LineBundleClass.eulerDegree_inv_of_isIntegral,
       LineBundleClass.eulerDegree_mk]
     exact congrArg Neg.neg (eulerDegree_twistingSheaf k a)
   let e := F.mapIso (eqToIso hD ≪≫ d) ≪≫ tensorIso (-a) n
@@ -168,7 +169,8 @@ private theorem exists_nonzero_twisting_hom_of_imageIdealSheaf_ne_top
   let d := ((P) ↘ Spec (CommRingCat.of k)).residueDegree p
   have hd : 0 < d := Nat.pos_of_ne_zero (Scheme.Hom.residueDegree_ne_zero_of_isClosed _ hclosed)
   have hdeg : InvertibleSheaf.eulerDegree k hJ.toInvertibleSheaf.dual = d := by
-    rw [← LineBundleClass.eulerDegree_mk, ← LineBundleClass.inv_mk, eulerDegree_inv,
+    rw [← LineBundleClass.eulerDegree_mk, ← LineBundleClass.inv_mk,
+      LineBundleClass.eulerDegree_inv_of_isIntegral,
       LineBundleClass.eulerDegree_mk_ker_fromSpecResidueField hclosed, neg_neg]
   obtain ⟨e⟩ := (nonempty_iso_twistingSheaf_iff k hJ.toInvertibleSheaf.dual d).mpr hdeg
   have hQ : (dual Q).obj = hJ.toInvertibleSheaf.dual.obj :=

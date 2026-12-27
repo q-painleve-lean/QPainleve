@@ -163,8 +163,7 @@ private theorem localizedChart_functionFieldMap_character (a : dualSemigroup Φ.
   rw [Scheme.Hom.functionFieldMap_congr (Φ.mutationComplementChartι_comp_ι b s false hs' c h'),
     Scheme.Hom.functionFieldMap_comp, CommRingCat.comp_apply,
     Φ.functionFieldMap_affineChartι_functionFieldCharacter K s a,
-    Scheme.Hom.functionFieldMap_SpecMap_algebraMap]
-  rfl
+    TauCeti.functionFieldMap_specMap_algebraMap]
 
 omit [Nonempty Φ.cones] [IsDomain K] in
 private theorem localizedChart_isOver : (j ≫ (U).ι).IsOver (Spec (.of K)) := by
@@ -295,7 +294,7 @@ theorem mutationComplementPullback_character (a : N →+ ℤ) :
       ((Ψ).functionFieldCharacter K (ofAdd a₁.val))
   simp only [CommRingCat.comp_apply] at he
   rw [(Ψ).localizedChart_functionFieldMap_character b c τ ht h₁ a₁,
-    Scheme.Hom.functionFieldMap_SpecMap_algebraMap (twRing)] at he
+    TauCeti.functionFieldMap_specMap_algebraMap _ (twRing).hom] at he
   rw [← ha, he, ha]
   simp only [CommRingCat.hom_ofHom, RingHom.coe_coe, AlgHom.toRingHom_eq_coe, AlgEquiv.coe_toAlgHom,
     mutationChartAlgEquiv_single, a₁, AddEquiv.apply_symm_apply, map_mul, map_add, map_one,

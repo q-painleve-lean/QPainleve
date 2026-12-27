@@ -104,7 +104,7 @@ theorem mk_toInvertibleSheaf_boundaryIdeal_projectivePlane
     Proj.smoothOfRelativeDimension_toSpecCoeff k 2
   have : QuasiCompact (P ↘ S) := Proj.quasiCompact_toSpecCoeff 𝒫
   have : Smooth (P ↘ S) := SmoothOfRelativeDimension.smooth 2 _
-  have : IsIntegral P := Proj.isIntegral_polynomialProj
+  have : IsIntegral P := Proj.isIntegral_of_isDomain _ (Proj.polynomial_irrelevant_ne_bot _ _)
   have : IsNoetherian P := isNoetherian_of_finiteType (P ↘ S)
   have := (P ↘ S).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
   let p : Fin 3 ↪ CodimensionOnePoint P :=

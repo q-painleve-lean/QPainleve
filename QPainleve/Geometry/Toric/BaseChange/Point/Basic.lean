@@ -35,20 +35,6 @@ namespace TauCeti.Toric
 variable {N V : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {σ : PointedCone ℝ V} (hi : IsIntegralLattice i) (F : σ.Face)
 
-private theorem vanishesOnFace_add_iff (m n : dualSemigroup hi σ) :
-    (∀ y ∈ F, hi.realCharacter ((m + n : dualSemigroup hi σ) : N →+ ℤ) y = 0) ↔
-      (∀ y ∈ F, hi.realCharacter m.val y = 0) ∧ (∀ y ∈ F, hi.realCharacter n.val y = 0) := by
-  have h (m : dualSemigroup hi σ) (y : V) (hy : y ∈ F) :
-      0 ≤ hi.realCharacter m.val y :=
-    (mem_dualSemigroup hi m.val).mp m.property (F.isFaceOf.le hy)
-  simp only [AddSubmonoid.coe_add, map_add, LinearMap.add_apply]
-  constructor
-  · intro hsum
-    exact ⟨fun y hy ↦ (add_eq_zero_iff_of_nonneg_left (h m y hy) (h n y hy)).mp (hsum y hy) |>.1,
-      fun y hy ↦ (add_eq_zero_iff_of_nonneg_left (h m y hy) (h n y hy)).mp (hsum y hy) |>.2⟩
-  · rintro ⟨hm, hn⟩ y hy
-    simp [hm y hy, hn y hy]
-
 variable (R : Type*) [CommSemiring R]
 
 open Classical in
@@ -58,8 +44,16 @@ def facePointAlgebraHom : affineChartRing R hi σ →ₐ[R] R :=
     { toFun m := if ∀ y ∈ F, hi.realCharacter (toAdd m).val y = 0 then 1 else 0
       map_one' := by simp
       map_mul' m n := by
-        rw [toAdd_mul, vanishesOnFace_add_iff]
-        split_ifs <;> simp_all }
+        simp only [toAdd_mul, AddSubmonoid.coe_add, map_add, LinearMap.add_apply,
+          ite_mul, one_mul, zero_mul, ← ite_and]
+        have hn (a : dualSemigroup hi σ) (y : V) (hy : y ∈ F) :
+            0 ≤ hi.realCharacter a.val y :=
+          (mem_dualSemigroup hi a.val).mp a.property (F.isFaceOf.le hy)
+        congr 1
+        apply propext
+        simp only [← forall_and]
+        exact forall_congr' fun y ↦ forall_congr' fun hy ↦
+          add_eq_zero_iff_of_nonneg_left (hn (toAdd m) y hy) (hn (toAdd n) y hy) }
 
 open Classical in
 /-- Monomials supported on characters vanishing on the face retain their coefficient. -/

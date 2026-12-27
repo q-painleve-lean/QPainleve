@@ -65,7 +65,8 @@ theorem exists_smooth_projective_contraction (hE : E.IsExceptionalCurveOfFirstKi
         ∃ e : X ≅ (Z.fromSpecResidueField p).ker.blowup,
           e.hom ≫ (Z.fromSpecResidueField p).ker.blowupToBase = f := by
   have : IsRegular X := IsRegular.of_smooth (X ↘ Spec (.of k))
-  obtain ⟨a, ha⟩ := X.exists_isAmple_of_isProjectiveOver k
+  obtain ⟨a₀, ha⟩ := Scheme.IsProjectiveOver.exists_isAmple k X
+  let a := LineBundleClass.mk a₀
   obtain ⟨Z, f, t, p, hf, hproj, hft, hp, hc, hF, -, -⟩ :=
     hE.exists_contraction_of_isAmple (X ↘ Spec (.of k)) ha
   let : Z.Over (Spec (.of k)) := ⟨t⟩

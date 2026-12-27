@@ -89,16 +89,16 @@ theorem strictTransformBranchMap_comp_blowupIso :
       ← Category.assoc ((P).blowupMap i), blowupMap_blowupToBase, Category.assoc,
       N, normalizationToStrictTransform_blowupToBase_assoc, ν]
   have hright :
-      ((e.singularLocusBlowupIso (R := k)).hom ≫ N' ≫ (P').blowupMap i') ≫
+      ((Scheme.singularLocusBlowupIso (R := k) e (comp_over _ _)).hom ≫ N' ≫ (P').blowupMap i') ≫
           (P').blowupToBase = ν ≫ i ≫ g.hom := by
     simp only [Category.assoc, blowupMap_blowupToBase, N',
       normalizationToStrictTransform_blowupToBase_assoc,
-      Iso.singularLocusBlowupIso_hom_blowupToBase_assoc, h, ν]
+      Scheme.singularLocusBlowupIso_hom_blowupToBase_assoc, h, ν]
   have hcartier : ((P').comap (ν ≫ i ≫ g.hom)).IsEffectiveCartier := by
     rw [comap_comp, comap_comp, comap_nodeIdeal_eq_of_iso i i' e g h hxx']
     exact isEffectiveCartier_comap_strictTransformCenter i hnodal hx
   have hnorm : N ≫ (P).blowupMap i ≫ E =
-      (e.singularLocusBlowupIso (R := k)).hom ≫ N' ≫ (P').blowupMap i' :=
+      (Scheme.singularLocusBlowupIso (R := k) e (comp_over _ _)).hom ≫ N' ≫ (P').blowupMap i' :=
     (P').blowup_hom_ext (hleft.trans hright.symm) (hleft.symm ▸ hcartier)
   simpa only [strictTransformBranchMap, Category.assoc, E, N, N',
     Iso.branchSchemeIso_hom_branchSchemeToBlowup_assoc] using

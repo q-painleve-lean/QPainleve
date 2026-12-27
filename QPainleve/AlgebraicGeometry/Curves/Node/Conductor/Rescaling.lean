@@ -208,11 +208,11 @@ private theorem range_branchRatio_lineGluingCoboundary_of_sections {n : ℕ} [Ne
     (hone : ∀ i, (b i 1 ≫ j) (IsLocalRing.closedPoint k) ∈ X.blowupComponent (K := k) (a (i + 1))) :
     Set.range (fun r i ↦
       ev[b i 1] ((j).lineGluingCoboundary g r) / ev[b i 0] ((j).lineGluingCoboundary g r)) =
-        (((DualGraph.cycle n).gluingCoboundary kˣ).range : Set (ZMod n → kˣ)) := by
+        (((DualGraph.cycle n).reverseMulCoboundary (M := kˣ)).range : Set (ZMod n → kˣ)) := by
   have h (r : Γ(N, ⊤)ˣ × Γ((X.singularLocus k).subscheme, ⊤)ˣ) (i : ZMod n) :
       ev[b i 1] ((j).lineGluingCoboundary g r) / ev[b i 0] ((j).lineGluingCoboundary g r) =
-        (DualGraph.cycle n).gluingCoboundary kˣ (X.blowupComponentUnits (k := k) r.1 ∘ a) i := by
-    rw [DualGraph.gluingCoboundary_cycle_apply]
+        (DualGraph.cycle n).reverseMulCoboundary (X.blowupComponentUnits (k := k) r.1 ∘ a) i := by
+    rw [DualGraph.reverseMulCoboundary_cycle_apply]
     let a' : Fin 2 → V := Fin.cases (a i) (fun _ ↦ a (i + 1))
     have ha' (t : Fin 2) : (b i t ≫ j) (IsLocalRing.closedPoint k) ∈ X.blowupComponent (a' t) := by
       fin_cases t
@@ -248,7 +248,7 @@ theorem range_branchRatio_lineGluingCoboundary {n : ℕ} [NeZero n]
     Set.range (fun r i ↦
       ev[X.branchRationalPoint hnodal (order i 1).val] ((j).lineGluingCoboundary g r) /
         ev[X.branchRationalPoint hnodal (order i 0).val] ((j).lineGluingCoboundary g r)) =
-          (((DualGraph.cycle n).gluingCoboundary kˣ).range : Set (ZMod n → kˣ)) := by
+          (((DualGraph.cycle n).reverseMulCoboundary (M := kˣ)).range : Set (ZMod n → kˣ)) := by
   let b (i : ZMod n) (t : Fin 2) := X.branchRationalPoint hnodal (order i t).val
   have happ {Y : Scheme.{u}} (f : P ⟶ Y) (i : ZMod n) (t : Fin 2) :
       (b i t ≫ f) (IsLocalRing.closedPoint k) = f (order i t).val :=

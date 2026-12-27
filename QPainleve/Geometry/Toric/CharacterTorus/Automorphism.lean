@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.CharacterTorus.Scheme
-public import TauCeti.CategoryTheory.Monoidal.Grp.Translation
+public import TauCeti.CategoryTheory.Monoidal.Grp.Translation.Basic
 import QPainleve.Algebra.AlgebraicGroup.Hopf.SchemeTranslation
 import QPainleve.Algebra.MonoidAlgebra.MonomialEquiv
 import TauCeti.Algebra.Group.UniqueProds.TorsionFree

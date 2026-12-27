@@ -51,16 +51,13 @@ attribute [local instance] planeOver
 
 private def coordProduct (s : Finset (Fin 3)) : A := ∏ i ∈ s, X i
 
-private def coordExponent (s : Finset (Fin 3)) : Fin 3 →₀ ℕ :=
-  ∑ i ∈ s, Finsupp.single i 1
-
 private theorem coordProduct_mem (s : Finset (Fin 3)) : coordProduct R s ∈ 𝒜 s.card := by
   simpa only [coordProduct, sum_const, nsmul_eq_mul, mul_one, Nat.cast_id] using
     SetLike.prod_mem_graded 𝒜 (fun _ : Fin 3 ↦ 1) (fun i ↦ (X i : A))
       (F := s) fun i _ ↦ (mem_homogeneousSubmodule ..).mpr (isHomogeneous_X R i)
 
 private theorem coordProduct_eq_monomial (s : Finset (Fin 3)) :
-    coordProduct R s = monomial (coordExponent s) 1 :=
+    coordProduct R s = monomial (∑ i ∈ s, Finsupp.single i 1) 1 :=
   (MvPolynomial.monomial_sum_one s _).symm
 
 private theorem basicOpen_coordProduct (s : Finset (Fin 3)) :
@@ -98,7 +95,7 @@ private theorem exists_planeFraction (s : Γ(T, polynomialPlaneOverlap R)) :
   simpa only [sub_eq_add_neg, Finset.card_univ, Fintype.card_fin] using h
 
 private def fractionCoeff (k : ℕ) (p : A) : R :=
-  p.coeff ((k - 1) • coordExponent univ)
+  p.coeff ((k - 1) • (∑ j : Fin 3, Finsupp.single j 1 : Fin 3 →₀ ℕ))
 
 private theorem fractionCoeff_mul_coordProduct_pow (k l : ℕ) (hk : 0 < k) (p : A) :
     fractionCoeff R (k + l) (coordProduct R univ ^ l * p) = fractionCoeff R k p := by
@@ -211,14 +208,10 @@ private theorem overlap_le_face (i : Fin 3) :
   rw [polynomialPlaneOverlap, coordProduct_univ_eq_mul_erase R i, basicOpen_mul]
   exact inf_le_right
 
-private theorem coordExponent_univ_apply (i : Fin 3) : coordExponent univ i = 1 := by
-  simp [coordExponent, Finsupp.single_apply]
-
 private theorem fractionCoeff_X_pow_mul (i : Fin 3) (k : ℕ) (hk : 0 < k) (p : A) :
     fractionCoeff R k (X i ^ k * p) = 0 := by
   have hlt : ¬ k ≤ k - 1 := by omega
-  simp [fractionCoeff, MvPolynomial.X, monomial_pow, coeff_monomial_mul',
-    coordExponent_univ_apply, hlt]
+  simp [fractionCoeff, MvPolynomial.X, monomial_pow, coeff_monomial_mul', hlt]
 
 private theorem overlapResidue_restrict_face (i : Fin 3)
     (s : Γ(T, basicOpen 𝒜 (coordProduct R (univ.erase i)))) :

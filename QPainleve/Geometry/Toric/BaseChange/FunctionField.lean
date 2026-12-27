@@ -202,9 +202,9 @@ theorem functionFieldMap_finiteFanSchemeHom_character (f : FanHom Φ Ψ)
     Scheme.Hom.functionFieldMap_congr hcomp, Scheme.Hom.functionFieldMap_comp,
     CommRingCat.comp_apply, Ψ.functionFieldMap_zeroConeChartι_character R m,
     Φ.functionFieldMap_zeroConeChartι_character R (m.comp f.latticeMap),
-    Scheme.Hom.functionFieldMap_SpecMap_algebraMap]
+    TauCeti.functionFieldMap_specMap_algebraMap]
   congr 1
-  simp only [a, CommRingCat.hom_ofHom, AlgHom.toRingHom_eq_coe,
+  simp only [AlgHom.toRingHom_eq_coe,
     RingHom.coe_coe, AddMonoidAlgebra.mapDomainAlgHom_apply, AddMonoidAlgebra.mapDomain_single]
   exact congrArg (fun t ↦ AddMonoidAlgebra.single t (1 : R))
     (Subtype.ext (coe_dualSemigroupMap Φ.lattice Ψ.lattice _ _ _ hmaps _))

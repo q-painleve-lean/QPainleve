@@ -188,7 +188,8 @@ private theorem primeClass_eq_fiber_of_le (p : CodimensionOnePoint X)
     simpa only [Fin.sum_univ_two, hp, zero_smul, add_zero] using ((C).sum_repr (P p)).symm
   have hs : cl (Finsupp.single p 1) = P p := by
     rw [Scheme.CartierDivisor.weilToLineBundleClassHom_single, one_smul, ← primeDivisorClass_def]
-  obtain ⟨A, hA⟩ := Scheme.exists_isAmple_of_isProjectiveOver X K
+  obtain ⟨A₀, hA⟩ := Scheme.IsProjectiveOver.exists_isAmple K X
+  let A := LineBundleClass.mk A₀
   have hdim := topologicalKrullDim_eq_of_smoothOfRelativeDimension (X ↘ S) (n := 2)
   let B := Chow.classIntersectionForm K hdim.le (Additive.ofMul A)
   have hpos (a : CodimensionOnePoint X) : 0 < B (P a) := by
@@ -228,7 +229,7 @@ theorem hirzebruch_ruling_fiber_of_degree_zero
   have hyH : (LineBundleClass.mk hyC.toInvertibleSheaf)⁻¹ = H := by
     apply Additive.ofMul.injective
     apply (projectiveLine.picardDegreeEquiv K).injective
-    rw [projectiveLine.picardDegreeEquiv_apply, toMul_ofMul, projectiveLine.eulerDegree_inv,
+    rw [projectiveLine.picardDegreeEquiv_apply, toMul_ofMul, eulerDegree_inv_of_isIntegral,
       LineBundleClass.eulerDegree_mk, y.eulerDegree_ker_of_smooth hy]
     simp only [ofMul_toMul, AddEquiv.apply_symm_apply, neg_neg]
   have hclass : (LineBundleClass.mk hI.toInvertibleSheaf)⁻¹ = (Additive.toMul (C 0)) := by
