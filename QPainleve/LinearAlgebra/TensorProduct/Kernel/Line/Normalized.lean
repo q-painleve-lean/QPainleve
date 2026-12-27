@@ -5,8 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.LinearAlgebra.TensorProduct.KernelLine.Basic
-public import QPainleve.LinearAlgebra.TensorProduct.Kernel
+public import QPainleve.LinearAlgebra.TensorProduct.Kernel.Line.Basic
+public import QPainleve.LinearAlgebra.TensorProduct.Kernel.Basic
 
 /-!
 # The closed locus of normalized solutions

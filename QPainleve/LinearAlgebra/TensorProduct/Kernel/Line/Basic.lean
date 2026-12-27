@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.RingTheory.LocalRing.Cyclic
+public import QPainleve.RingTheory.LocalRing.Module
 import QPainleve.Algebra.Module.Cyclic
 import TauCeti.Algebra.Module.SpanRank
 import TauCeti.RingTheory.LocalRing.Module
