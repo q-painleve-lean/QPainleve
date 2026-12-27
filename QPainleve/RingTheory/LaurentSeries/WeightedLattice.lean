@@ -7,7 +7,6 @@ module
 
 public import TauCeti.RingTheory.LaurentSeries.WeightedLattice
 public import Mathlib.Data.Matrix.Mul
-import TauCeti.RingTheory.AffineGrassmannian.Lattice.Bounded
 
 /-!
 # Diagonal operators on weighted lattices
@@ -83,12 +82,11 @@ theorem mul_mem_weightedLattice {S ι κ μ : Type*} [Semiring S] [Fintype κ]
 
 /-- The order bound on a single row adds to the common order bound on a vector.
 Other rows may have unrelated bounds. -/
-theorem mulVec_mem_lattice {R ι κ : Type*} [CommRing R] [Fintype κ]
+theorem mulVec_mem_lattice {R ι κ : Type*} [Semiring R] [Fintype κ]
     {A : Matrix ι κ R⸨X⸩} {v : κ → R⸨X⸩} {i : ι} {a b : ℤ}
     (hA : ∀ j, A i j ∈ lattice R R a) (hv : ∀ j, v j ∈ lattice R R b) :
     (A *ᵥ v) i ∈ lattice R R (a + b) := by
-  exact mem_piLattice_iff.mp
-    (mulVec_mem_piLattice (M := Matrix.of fun (_ : Unit) j ↦ A i j)
-      (fun _ j ↦ hA j) (mem_piLattice_iff.mpr hv)) ()
+  rw [Matrix.mulVec_apply, dotProduct]
+  exact Submodule.sum_mem _ fun j _ ↦ mul_mem_lattice (hA j) (hv j)
 
 end TauCeti.LaurentSeries
