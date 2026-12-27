@@ -74,7 +74,7 @@ the comparison of positive intersections after arbitrary base change. -/
 theorem HasToricFiltration.shift (hp : HasToricFiltration.{w} A wgt Z d q t P)
     (hh : h ⬝ᵥ d = 0) :
     HasToricFiltration.{w} A wgt Z d q (shiftCenters q h t) (shiftSteps h P) where
-  toUniversalSteps := hp.toUniversalSteps.shift hh
+  __ := hp.toUniversalSteps.shift hh
   homogeneous l := shiftSteps_map h P (hp.homogeneous l)
   scalar := shiftSteps_scalar h P hp.scalar
 

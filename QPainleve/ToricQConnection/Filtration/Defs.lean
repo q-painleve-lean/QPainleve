@@ -54,9 +54,23 @@ operators and center operators, in a trivialization over an affine base.
 Relations between operators are independent of these filtration conditions. -/
 structure HasToricFiltration {Λ : Type*} (A : Λ → Module.End R M) (wgt : Λ → ι → ℤ)
     (Z : ι → Module.End R M) (d : ι → ℤ) (q : Rˣ) (t : ι → Rˣ)
-    (P : ι → ℤ → Submodule R M) : Prop
-    extends UniversalSteps.{w} d P where
+    (P : ι → ℤ → Submodule R M) : Prop where
+  antitone : ∀ i, Antitone (P i)
+  injective : ∀ i n, (P i n).subtype.IsPure
+  exhaustive : ∀ i, (⨆ n, P i n) = ⊤
+  separated : ∀ (S : Type w) [CommRing S] [Algebra R S] i,
+    (⨅ n, (P i n).baseChange S) = ⊥
   homogeneous : ∀ l i n, (P i n).map (A l) = P i (n + wgt l i)
   scalar : ∀ i (n : ℤ), ∀ x ∈ P i n, Z i x - (↑(t i * q ^ n) : R) • x ∈ P i (n + 1)
+  windows : ∀ (S : Type w) [CommRing S] [Algebra R S] (u : ι → ℤ),
+    WindowCondition S (1 - u ⬝ᵥ d) (fun i ↦ P i (u i))
+
+/-- Extract the conditions shared with the weight-line formulation.
+The seven arguments of the affine constructor stay in their original order. -/
+theorem HasToricFiltration.toUniversalSteps {Λ : Type*} {A : Λ → Module.End R M}
+    {wgt : Λ → ι → ℤ} {Z : ι → Module.End R M} {d : ι → ℤ} {q : Rˣ} {t : ι → Rˣ}
+    {P : ι → ℤ → Submodule R M} (h : HasToricFiltration.{w} A wgt Z d q t P) :
+    UniversalSteps.{w} d P :=
+  ⟨h.antitone, h.injective, h.exhaustive, h.separated, h.windows⟩
 
 end QPainleve.ToricQConnection

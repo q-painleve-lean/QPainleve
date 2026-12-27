@@ -100,7 +100,7 @@ theorem HasToricFiltration.of_baseChange {S : Type z} [CommRing S] [Algebra R S]
       (fun i ↦ (Z i).baseChange S) d (Units.map (algebraMap R S) q)
       (fun i ↦ Units.map (algebraMap R S) (t i)) (fun i n ↦ (P i n).baseChange S)) :
     HasToricFiltration.{w} A wgt Z d q t P where
-  toUniversalSteps := UniversalSteps.of_baseChange (S := S) hp.toUniversalSteps
+  __ := UniversalSteps.of_baseChange (S := S) hp.toUniversalSteps
   homogeneous l i n := by
     apply baseChange_injective (A := S)
     rw [baseChange_map, hp.homogeneous]

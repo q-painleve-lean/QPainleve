@@ -111,7 +111,7 @@ theorem HasToricFiltration.baseChange (hp : HasToricFiltration.{w} A wgt Z d q t
     HasToricFiltration.{w} (fun l ↦ (A l).baseChange S) wgt (fun i ↦ (Z i).baseChange S) d
       (Units.map (algebraMap R S) q) (fun i ↦ Units.map (algebraMap R S) (t i))
       (fun i n ↦ (P i n).baseChange S) where
-  toUniversalSteps := hp.toUniversalSteps.baseChange S
+  __ := hp.toUniversalSteps.baseChange S
   homogeneous l i n := by rw [← baseChange_map, hp.homogeneous]
   scalar i n x hx := by
     have hs := baseChange_apply_mem_baseChange

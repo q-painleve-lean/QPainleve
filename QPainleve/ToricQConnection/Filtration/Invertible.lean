@@ -21,12 +21,13 @@ namespace QPainleve.ToricQConnection
 
 universe w
 
-variable {ι R M : Type*} [Fintype ι] [CommRing R] [AddCommGroup M] [Module R M]
-  {d : ι → ℤ} {P : ι → ℤ → Submodule R M}
+variable {ι Λ R M : Type*} [Fintype ι] [CommRing R] [AddCommGroup M] [Module R M]
+  {A : Λ → Module.End R M} {wgt : Λ → ι → ℤ} {Z : ι → Module.End R M}
+  {d : ι → ℤ} {q : Rˣ} {t : ι → Rˣ} {P : ι → ℤ → Submodule R M}
 
 /-- Every window of Euler characteristic one is an invertible module. -/
-theorem UniversalSteps.invertible_of_orthogonal
-    (hp : UniversalSteps.{w} d P)
+theorem HasToricFiltration.invertible_of_orthogonal
+    (hp : HasToricFiltration.{w} A wgt Z d q t P)
     {h : ι → ℤ} (hh : h ⬝ᵥ d = 0) :
     Module.Invertible R (↥(⨅ i, P i (h i))) := by
   -- Only the base-ring fields of the window condition are needed.
