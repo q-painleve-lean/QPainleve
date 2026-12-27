@@ -8,14 +8,14 @@ module
 public import Mathlib.RingTheory.Spectrum.Prime.FreeLocus
 import TauCeti.LinearAlgebra.TensorProduct.Quotient
 import TauCeti.RingTheory.Ideal.Operations
-import TauCeti.RingTheory.LocalProperties.Fiber.Splitting
+import TauCeti.RingTheory.LocalProperties.Fiber
+import TauCeti.RingTheory.LocalRing.SplitExact
 import TauCeti.Algebra.Module.Projective.Complement
 import TauCeti.Algebra.Module.LinearMap.Defs
 import TauCeti.LinearAlgebra.Projection.LeftInverse
 import TauCeti.LinearAlgebra.End.Idempotent
 import TauCeti.RingTheory.LocalRing.Module
 import Mathlib.LinearAlgebra.Dual.BaseChange
-import TauCeti.RingTheory.LocalRing.ResidueField.Ideal
 
 /-!
 # Detecting surjectivity and bijectivity on closed fibers
@@ -61,13 +61,16 @@ theorem bijective_of_bijective_lTensor_residueField {R M N : Type*} [CommRing R]
     [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
     [Module.Finite R M] [Projective R N] (f : M →ₗ[R] N)
     (h : Bijective (f.lTensor (ResidueField R))) : Bijective f := by
-  obtain ⟨r, hr⟩ := f.exists_leftInverse_iff_forall_injective_lTensor_residueField.mpr (by
-    intro I hI
-    obtain rfl := IsLocalRing.eq_maximalIdeal hI
-    let e := (TauCeti.IsLocalRing.maximalIdealResidueFieldAlgEquiv R).symm.toLinearEquiv
-    rw [← EquivLike.injective_comp (e.rTensor M), ← LinearEquiv.coe_toLinearMap, ← coe_comp,
-      LinearEquiv.coe_rTensor, lTensor_comp_rTensor, ← rTensor_comp_lTensor, coe_comp]
-    exact (e.rTensor N).injective.comp h.1)
+  obtain ⟨s, hs⟩ := exists_comp_liftQ_eq_id_of_exact_lTensor_residueField
+    (f := (0 : M →ₗ[R] M)) (g := f) (by simp) (by
+      rw [lTensor_zero]
+      exact (LinearMap.exact_zero_iff_injective _ _).mpr h.1)
+  let r := (Submodule.quotEquivOfEqBot _ range_zero).toLinearMap ∘ₗ s
+  have hr : r ∘ₗ f = id := by
+    ext x
+    have hx := DFunLike.congr_fun hs (Submodule.Quotient.mk x)
+    simp only [comp_apply, Submodule.liftQ_apply, id_apply] at hx
+    simp [r, hx]
   refine ⟨injective_of_comp_eq_id _ _ hr, fun x ↦ ⟨r x, ?_⟩⟩
   let p := (LinearMap.id : N →ₗ[R] N) - f ∘ₗ r
   have hp : p.lTensor (ResidueField R) = 0 := by
