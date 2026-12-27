@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.RingTheory.FiniteType
-import Mathlib.RingTheory.Noetherian.Basic
 
 /-!
 # Noetherian group algebras of finitely generated lattices

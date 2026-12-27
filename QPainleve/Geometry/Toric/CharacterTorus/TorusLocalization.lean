@@ -7,12 +7,10 @@ module
 
 public import QPainleve.Geometry.Toric.CharacterTorus.Basic
 public import QPainleve.Geometry.Toric.CharacterTorus.PeriodLocalization
-public import QPainleve.Algebra.MonoidAlgebra.Noetherian
 public import TauCeti.Algebra.Group.FreeAbelianCharacter
 public import TauCeti.Geometry.Toric.Algebraic.Surface.Period.Map
 import TauCeti.Algebra.MonoidAlgebra.IntegrallyClosed
 public import TauCeti.Algebra.MonoidAlgebra.Units
-import Mathlib.RingTheory.Localization.Submodule
 
 /-!
 # The admissible period and centre tori
