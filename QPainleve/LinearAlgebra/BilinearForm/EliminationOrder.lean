@@ -39,7 +39,14 @@ structure IsCompleteNegOneOrder (B : BilinForm R M) (D : ι → M) (l : List ι)
   terminal : ∀ i, let x := B.projectOffNegOnes (l.map D) (D i)
                   B x x ≠ -1
 
+/-- The empty order is complete precisely when no initial square is −1. -/
+@[simp]
+theorem isCompleteNegOneOrder_nil_iff :
+    B.IsCompleteNegOneOrder D [] ↔ ∀ i, B (D i) (D i) ≠ -1 := by
+  simp [isCompleteNegOneOrder_iff]
+
 /-- After checking the first square, update the whole family and check the tail. -/
+@[simp]
 theorem isCompleteNegOneOrder_cons_iff {k : ι} :
     B.IsCompleteNegOneOrder D (k :: l) ↔
       B (D k) (D k) = -1 ∧ B.IsCompleteNegOneOrder (B.projectOffNegOne (D k) ∘ D) l := by
@@ -73,17 +80,7 @@ theorem exists_completeNegOneOrder [Finite ι] [Nontrivial R] (B : BilinForm R M
           have he : i ∉ S := fun hiS ↦ hi (Finset.mem_erase.mpr ⟨hik, hiS⟩)
           simp [hD i he])
       exact ⟨k :: l, isCompleteNegOneOrder_cons_iff.mpr ⟨hk, hl⟩⟩
-    exact ⟨[], by simp [isCompleteNegOneOrder_iff, not_exists.mp h]⟩
-
-/-- Equality of the eliminated spans suffices for equality of the resulting
-linear projections, regardless of how the vectors are listed. -/
-theorem projectOffNegOnes_eq_of_span_eq (hB : B.IsRefl) {l t : List M}
-    (hl : ∀ c ∈ B.orthogonalizeNegOnes l, B c c = -1)
-    (ht : ∀ c ∈ B.orthogonalizeNegOnes t, B c c = -1)
-    (he : Submodule.span R {c | c ∈ l} = Submodule.span R {c | c ∈ t}) :
-    B.projectOffNegOnes l = B.projectOffNegOnes t := by
-  rw [B.projectOffNegOnes_eq_projection hB l hl, B.projectOffNegOnes_eq_projection hB t ht]
-  simp only [he]
+    exact ⟨[], isCompleteNegOneOrder_nil_iff.mpr (not_exists.mp h)⟩
 
 /-- Two consecutive orthogonal eliminations can be performed in the opposite order. -/
 theorem IsCompleteNegOneOrder.swap (hB : B.IsRefl) {i j : ι}
@@ -133,7 +130,7 @@ theorem IsCompleteNegOneOrder.exists_perm_cons (hB : B.IsSymm)
     {l : List ι} (hl : B.IsCompleteNegOneOrder D l) :
     ∃ t, l.Perm (k :: t) ∧ B.IsCompleteNegOneOrder D (k :: t) := by
   induction l generalizing D with
-  | nil => exact False.elim (hl.terminal k (by simpa using hk))
+  | nil => exact False.elim (isCompleteNegOneOrder_nil_iff.mp hl k hk)
   | cons i l ih =>
     by_cases hki : i = k
     · subst i
@@ -156,7 +153,8 @@ theorem IsCompleteNegOneOrder.perm (hB : B.IsSymm) (hw : B.HasPositiveNullWeight
     cases t with
     | nil => exact .nil
     | cons i t =>
-      exact False.elim (hl.terminal i (by simpa using (isCompleteNegOneOrder_cons_iff.mp ht).1))
+      exact False.elim (isCompleteNegOneOrder_nil_iff.mp hl i
+        (isCompleteNegOneOrder_cons_iff.mp ht).1)
   | cons i l ih =>
     obtain ⟨hi, hl⟩ := isCompleteNegOneOrder_cons_iff.mp hl
     obtain ⟨t', ht', he⟩ := ht.exists_perm_cons hB hw hi
@@ -169,7 +167,7 @@ theorem IsCompleteNegOneOrder.projectOffNegOnes_eq (hB : B.IsSymm)
     (hw : B.HasPositiveNullWeights D w) {l t : List ι}
     (hl : B.IsCompleteNegOneOrder D l) (ht : B.IsCompleteNegOneOrder D t) :
     B.projectOffNegOnes (l.map D) = B.projectOffNegOnes (t.map D) := by
-  apply projectOffNegOnes_eq_of_span_eq hB.isRefl hl.legal ht.legal
+  apply B.projectOffNegOnes_eq_of_span_eq hB.isRefl hl.legal ht.legal
   congr 1
   ext c
   exact ((hl.perm hB hw ht).map D).mem_iff
