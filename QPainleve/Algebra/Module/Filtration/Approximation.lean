@@ -7,7 +7,7 @@ module
 
 public import TauCeti.LinearAlgebra.End.Preserving
 public import Mathlib.Data.Int.Interval
-import QPainleve.Algebra.Module.Filtration.Shift
+import QPainleve.Algebra.Module.Filtration.Intersection
 import Mathlib.Order.SuccPred.Int
 import Mathlib.Algebra.Polynomial.RingDivision
 
@@ -189,7 +189,8 @@ theorem sup_map_iInf_shift_of_separated [Finite ι] (ha : ∀ i, Antitone (P i))
       IsUnit (e i m - e j n)) :
     (⨅ i, P i (l i)) ⊔ (⨅ i, P i (l i)).map F.toLinearMap =
       ⨅ i, P i (l i + min 0 (a i)) := by
-  rw [map_iInf_shift hf, Module.End.sup_iInf_eq_iInf_min ha hc l (l + a) hs]
+  rw [← intersectionStep_def, map_intersectionStep hf, intersectionStep_def,
+    intersectionStep_def, Module.End.sup_iInf_eq_iInf_min ha hc l (l + a) hs]
   simp [add_min]
 
 end Submodule

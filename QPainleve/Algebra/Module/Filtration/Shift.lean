@@ -7,9 +7,8 @@ module
 
 public import Mathlib.Algebra.Module.Submodule.Map
 import TauCeti.LinearAlgebra.Submodule.CompleteFiltration
-import QPainleve.Order.CompleteLattice
 
-/-! # Powers and intersections under filtration shifts -/
+/-! # Powers of a filtration-shifting endomorphism -/
 
 public section
 
@@ -28,26 +27,3 @@ theorem pow_mem_shift (h : ∀ s, (P s).map X ≤ P (s + b))
     (m := 0) (y := x) (by simpa using hx) n
 
 end Module.End
-
-namespace Submodule
-
-variable {R M ι : Type*} [Semiring R] [AddCommMonoid M] [Module R M]
-  {P : ι → ℤ → Submodule R M} {F : M ≃ₗ[R] M} {a : ι → ℤ}
-  (hf : ∀ i k, (P i k).map F.toLinearMap = P i (k + a i))
-
-include hf
-
-/-- An equivalence shifts intersections by the componentwise degrees. -/
-theorem map_iInf_shift (l : ι → ℤ) :
-    (⨅ i, P i (l i)).map F.toLinearMap = ⨅ i, P i ((l + a) i) := by
-  simp_rw [Pi.add_apply, ← hf]
-  exact (Submodule.orderIsoMapComap F).map_iInf _
-
-/-- The smaller lattice imposes the stronger bound at every label. -/
-theorem inf_map_iInf_shift (ha : ∀ i, Antitone (P i)) (l : ι → ℤ) :
-    (⨅ i, P i (l i)) ⊓ (⨅ i, P i (l i)).map F.toLinearMap =
-      ⨅ i, P i (l i + max 0 (a i)) := by
-  rw [map_iInf_shift hf, iInf_inf_iInf_eq_iInf_max_of_antitone ha l (l + a)]
-  simp [add_max]
-
-end Submodule
