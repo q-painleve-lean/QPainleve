@@ -7,7 +7,7 @@ module
 
 public import QPainleve.Geometry.Toric.Fan.Picard.Norm.Formula
 
-import Mathlib.Algebra.BigOperators.ModEq
+import QPainleve.Geometry.Toric.ChargeNorm
 import QPainleve.Geometry.Toric.Fan.CyclicOrder.Basic
 import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
 
@@ -65,8 +65,10 @@ theorem boundaryOrthogonal_norm_modEq (s : ι → Φ.Ray) :
   rw [boundary_orthogonal_norm_eq_sum_det k b hΦ hc u hu s y]
   apply Int.modEq_iff_dvd.mpr
   rw [sub_sub_cancel]
-  exact Finset.dvd_sum fun k _ ↦ Finset.dvd_sum fun l _ ↦
-    dvd_mul_of_dvd_left (dvd_mul_of_dvd_left (hd k l) _) _
+  simpa only [QPainleve.Toric.chargeNorm_reverse, sub_add_eq_sub_sub, sub_self, zero_sub,
+    dvd_neg, Function.comp_apply] using
+    QPainleve.Toric.dvd_sum_sq_sub_chargeNorm b (gen ∘ s) (fun j ↦ (u.symm (s j)).val)
+      y.val.2 hd
 
 /-- In charge-kernel coordinates the square of a boundary-orthogonal class is congruent to
 the negative sum of squares of the relation coefficients modulo any common divisor of

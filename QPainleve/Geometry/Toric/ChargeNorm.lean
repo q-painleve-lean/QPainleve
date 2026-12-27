@@ -123,14 +123,19 @@ theorem chargeNorm_of_det_eq_zero_on_support (x : ι → ℤ)
   · rw [hj, mul_zero]
   rw [h i j hi hj, zero_mul, zero_mul]
 
+/-- A common divisor of the charge determinants divides the mixed part in any order. -/
+theorem dvd_sum_sq_sub_chargeNorm (x : ι → ℤ) {d : ℤ}
+    (hd : ∀ i j, d ∣ D (v i) (v j)) : d ∣ (∑ i, x i ^ 2) - chargeNorm b v p x := by
+  rw [chargeNorm_apply, sub_sub_cancel]
+  exact Finset.dvd_sum fun i _ ↦ Finset.dvd_sum fun j _ ↦
+    dvd_mul_of_dvd_left (dvd_mul_of_dvd_left (hd i j) _) _
+
 /-- The charge index divides the mixed part of the norm in every order.
 For an infinite-index image this says that the mixed part vanishes. -/
 theorem index_dvd_sum_sq_sub_chargeNorm (x : ι → ℤ) :
     ((V).range.toAddSubgroup.index : ℤ) ∣ (∑ i, x i ^ 2) - chargeNorm b v p x := by
   classical
-  rw [chargeNorm_apply, sub_sub_cancel]
-  refine Finset.dvd_sum fun i _ ↦ Finset.dvd_sum fun j _ ↦
-    dvd_mul_of_dvd_left (dvd_mul_of_dvd_left ?_ _) _
+  refine dvd_sum_sq_sub_chargeNorm b v p x fun i j ↦ ?_
   rw [← Int.natAbs_dvd_natAbs, Int.natAbs_natCast, (V).index_range_eq_gcd_chargeExchangeMatrix b
     b.detDualEquiv_self b.detDualEquiv_apply_basis_zero_one]
   simpa using (Finset.gcd_dvd (f := fun ij : ι × ι ↦

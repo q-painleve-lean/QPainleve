@@ -39,7 +39,25 @@ theorem isSymm_relationIntersectionForm : (relationIntersectionForm b v).IsSymm 
   let := TauCeti.refineLinearOrder (chargeAngle b ∘ v)
   have h := BilinForm.isSymm_orderedForm_restrict_ker (ω := -b.detDualEquiv.toLinearMap)
     (fun z ↦ by simp [b.detDualEquiv_self]) v
-  exact ⟨fun x y ↦ congrArg Neg.neg (h.eq x y)⟩
+  exact h.neg
+
+/-- Mutual intersection in the labeled charge coordinates. Equal angles contribute
+nothing to the determinant sum, including repeated charges. -/
+theorem relationIntersectionForm_apply (x y : K) :
+    relationIntersectionForm b v x y = -(∑ i, x.val i * y.val i) +
+      ∑ i, ∑ j with chargeAngle b (v i) < chargeAngle b (v j),
+        b.detDualEquiv (v i) (v j) * x.val i * y.val j := by
+  let := TauCeti.refineLinearOrder (chargeAngle b ∘ v)
+  change -BilinForm.orderedForm (-b.detDualEquiv.toLinearMap) v x.val y.val = _
+  rw [BilinForm.orderedForm_apply, neg_add]
+  congr 1
+  rw [← Finset.sum_neg_distrib]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  rw [← Finset.sum_neg_distrib, Finset.sum_filter, Finset.sum_filter]
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
+  by_cases h : chargeAngle b (v i) = chargeAngle b (v j)
+  · simp [detDualEquiv_eq_zero_of_chargeAngle_eq b h]
+  · simp [TauCeti.refineLinearOrder_lt_iff, h, mul_comm, mul_assoc, mul_left_comm]
 
 /-- The diagonal has the intersection sign, opposite to the relation norm. -/
 @[simp] theorem relationIntersectionForm_self (x : K) :
@@ -54,54 +72,60 @@ theorem isSymm_relationIntersectionForm : (relationIntersectionForm b v).IsSymm 
 
 /-- The polar form is twice the negative intersection pairing, even when some
 charges are nonprimitive. -/
-theorem polarBilin_relationNorm (x y : K) :
-    (relationNorm b v).polarBilin x y = -(2 * relationIntersectionForm b v x y) := by
-  have h := (isSymm_relationIntersectionForm b v).apply_add_self x y
-  simp only [relationIntersectionForm_self] at h
-  rw [QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar]
-  omega
-
-/-- A symmetric integral pairing with the prescribed squares is the intersection form.
-This comparison requires no division in the coefficient ring. -/
-theorem eq_relationIntersectionForm {B : BilinForm ℤ K} (hB : B.IsSymm)
-    (h : ∀ x, B x x = -relationNorm b v x) : B = relationIntersectionForm b v := by
+@[simp] theorem polarBilin_relationNorm :
+    (relationNorm b v).polarBilin = -((2 : ℤ) • relationIntersectionForm b v) := by
+  have h : relationNorm b v = (-relationIntersectionForm b v).toQuadraticMap := by
+    ext x
+    simp
   ext x y
-  have hx := hB.apply_add_self x y
-  rw [h, h, h] at hx
-  have hp := polarBilin_relationNorm b v x y
-  rw [QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar] at hp
-  omega
+  rw [h, QuadraticMap.polarBilin_apply_apply,
+    (isSymm_relationIntersectionForm b v).neg.polar_toQuadraticMap]
+  simp
+
+/-- A symmetric integral pairing is the pullback of the relation pairing as soon as
+its squares are the negatives of the corresponding relation norms. -/
+theorem eq_relationIntersectionForm_comp {M : Type*} [AddCommGroup M] [Module ℤ M]
+    {B : BilinForm ℤ M} (hB : B.IsSymm) (f : M →ₗ[ℤ] K)
+    (h : ∀ x, B x x = -relationNorm b v (f x)) :
+    B = (relationIntersectionForm b v).compl₁₂ f f := by
+  apply sub_eq_zero.mp
+  apply TauCeti.BilinForm.eq_zero_of_isSymm_of_isAlt
+    (IsRegular.of_ne_zero (by decide : (2 : ℤ) ≠ 0)).left
+    (hB.sub ((isSymm_relationIntersectionForm b v).compl₁₂ f))
+  intro x
+  change B x x - relationIntersectionForm b v (f x) (f x) = 0
+  rw [h, relationIntersectionForm_self, sub_self]
 
 /-- Changing the integral basis, including reversing orientation, preserves the pairing. -/
 theorem relationIntersectionForm_eq (c : Module.Basis (Fin 2) ℤ N) :
     relationIntersectionForm c v = relationIntersectionForm b v :=
-  eq_relationIntersectionForm b v (isSymm_relationIntersectionForm c v)
-    fun x ↦ by rw [relationIntersectionForm_self, relationNorm_eq b v c]
+  eq_relationIntersectionForm_comp b v (isSymm_relationIntersectionForm c v) LinearMap.id
+    fun x ↦ by rw [relationIntersectionForm_self, relationNorm_eq b v c, LinearMap.id_apply]
 
 /-- The polar radical of the relation norm is the kernel of the integral pairing. -/
 theorem radical_relationNorm :
     (relationNorm b v).radical = (relationIntersectionForm b v).ker := by
   rw [QuadraticMap.radical_eq_ker_polarBilin_of_isAddTorsionFree]
   ext x
-  simp only [LinearMap.mem_ker, LinearMap.ext_iff, LinearMap.zero_apply, polarBilin_relationNorm]
-  exact forall_congr' fun y ↦ by omega
+  simp [LinearMap.mem_ker, LinearMap.ext_iff]
 
 /-- Relabeling the charges gives an isometry through the induced kernel equivalence. -/
 theorem relationIntersectionForm_reindex {κ : Type*} [Fintype κ] (e : κ ≃ ι) (x y : K) :
     let f := (Fintype.kerLinearCombinationCompEquiv ℤ e v).symm
     relationIntersectionForm b (v ∘ e) (f x) (f y) = relationIntersectionForm b v x y := by
   intro f
-  let B := relationIntersectionForm b (v ∘ e)
-  suffices B.compl₁₂ f.toLinearMap f.toLinearMap = relationIntersectionForm b v from
-    LinearMap.congr_fun₂ this x y
-  apply eq_relationIntersectionForm _ _ ((isSymm_relationIntersectionForm b (v ∘ e)).compl₁₂ _)
-  intro z
-  change B (f z) (f z) = _
-  simp only [B, relationIntersectionForm_self, relationNorm_apply, chargeNorm_apply, f,
-    Fintype.coe_kerLinearCombinationCompEquiv_symm_apply, Finset.sum_filter, Function.comp_apply]
-  congr 2
-  · exact e.sum_comp (fun i ↦ z.val i ^ 2)
-  · refine Fintype.sum_equiv e _ _ fun i ↦ ?_
-    exact Fintype.sum_equiv e _ _ fun j ↦ rfl
+  let := TauCeti.refineLinearOrder (chargeAngle b ∘ v)
+  let := TauCeti.refineLinearOrder (chargeAngle b ∘ (v ∘ e))
+  let ω := -b.detDualEquiv.toLinearMap
+  change -BilinForm.orderedForm ω (v ∘ e) (f x).val (f y).val =
+    -BilinForm.orderedForm ω v x.val y.val
+  simp only [f, Fintype.coe_kerLinearCombinationCompEquiv_symm_apply]
+  apply congrArg Neg.neg
+  apply BilinForm.orderedForm_comp_equiv
+  intro i j h
+  have hne : chargeAngle b (v (e i)) ≠ chargeAngle b (v (e j)) := by
+    intro he
+    exact h (by simp [ω, detDualEquiv_eq_zero_of_chargeAngle_eq b he])
+  simp [TauCeti.refineLinearOrder_lt_iff, hne]
 
 end QPainleve.Toric
