@@ -92,12 +92,13 @@ theorem faceAffineChartMap_comp_affineChartTranslationIso_hom (χ : Chars)
       (coneTwist[hi, χ, σ]).toAlgHom).toRingHom =
     ((coneTwist[hi, χ, τ]).toAlgHom.comp (faceAffineChartRingMap R hi h)).toRingHom
   apply congrArg AlgHom.toRingHom
-  apply AddMonoidAlgebra.algHom_ext
-  · intro m
-    simp only [AlgHom.comp_apply, AlgEquiv.coe_toAlgHom,
-      AddMonoidAlgebra.charTwist_single, faceAffineChartRingMap_single]
-    rfl
-  · exact Subsingleton.elim _ _
+  have hmap : faceAffineChartRingMap R hi h =
+      mapDomainAlgHom R R (AddSubmonoid.inclusion (dualSemigroup_anti hi h.le)) :=
+    AlgHom.toRingHom_injective (faceAffineChartRingMap_toRingHom R hi h)
+  rw [hmap, charTwist_toAlgHom, charTwist_toAlgHom]
+  exact AddMonoidAlgebra.mapDomainAlgHom_comp_charTwistAlgHom
+    (AddSubmonoid.inclusion (dualSemigroup_anti hi h.le))
+    ((Units.coeHom R).comp (χ.comp (dualSemigroup hi τ).subtype.toMultiplicative))
 
 /-- The scheme automorphism of the marked torus distinguishes translating
 characters over arbitrary rings, including nilpotent thickenings. -/

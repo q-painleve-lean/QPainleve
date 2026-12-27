@@ -25,4 +25,14 @@ theorem charTwist_injective {R M : Type*} [CommSemiring R] [AddMonoid M] :
   rw [charTwist_single, charTwist_single, mul_one, mul_one] at he
   exact single_right_inj.mp he
 
+/-- Forgetting the inverse of a twist amounts to forgetting that the values are units. -/
+theorem charTwist_toAlgHom {R M : Type*} [CommSemiring R] [AddMonoid M]
+    (χ : Multiplicative M →* Rˣ) :
+    (charTwist χ).toAlgHom = charTwistAlgHom ((Units.coeHom R).comp χ) := by
+  apply AlgHom.ext
+  intro x
+  ext m
+  rw [AlgEquiv.coe_toAlgHom, coeff_charTwist, coeff_charTwistAlgHom]
+  rfl
+
 end AddMonoidAlgebra

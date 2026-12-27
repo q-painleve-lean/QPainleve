@@ -56,10 +56,12 @@ theorem torusTranslationIso_hom_comp_finiteFanSchemeHom (H : Δ.IsSubdivision Ψ
   let tτ := (charTwist (χ.comp (dualSemigroup Ψ.lattice τ.val).subtype.toMultiplicative)).toAlgHom
   change (tσ.comp a).toRingHom = (a.comp tτ).toRingHom
   apply congrArg AlgHom.toRingHom
-  apply AddMonoidAlgebra.algHom_ext
-  · intro m
-    simp [a, tσ, tτ, f, AddMonoidAlgebra.charTwist_single, AddMonoidAlgebra.mapDomainAlgHom_apply,
-      AddMonoidAlgebra.mapDomain_single]
-  · exact Subsingleton.elim _ _
+  unfold tσ tτ
+  rw [charTwist_toAlgHom, charTwist_toAlgHom]
+  unfold a
+  rw [← mapDomainAlgHom_comp_charTwistAlgHom]
+  congr 2
+  ext x
+  simp [f]
 
 end TauCeti.Toric.Fan.IsSubdivision
