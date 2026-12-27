@@ -8,6 +8,9 @@ module
 public import QPainleve.Algebra.BigOperators.Finset.Range
 import TauCeti.Algebra.Order.BigOperators.Sum.Min
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 
 /-!
@@ -74,7 +77,73 @@ theorem sub_slopeSpread_eq_iff (r : ℕ) (s : ℕ → R) :
     rw [abs_of_nonneg (sub_nonneg.mpr (hs (hji.trans (mem_range.mp hi)) (mem_range.mp hi) hji)),
       neg_sub]
 
+/-- Twice the slope spread is the sum of absolute differences over all ordered pairs. -/
+theorem twice_slopeSpread (r : ℕ) (s : ℕ → R) :
+    2 * slopeSpread r s = ∑ i ∈ range r, ∑ j ∈ range r, |s i - s j| := by
+  induction r with
+  | zero => simp
+  | succ r ih =>
+    rw [slopeSpread_def, sum_range_succ, mul_add, ← slopeSpread_def, ih,
+      sum_range_succ (fun i ↦ ∑ j ∈ range (r + 1), |s i - s j|)]
+    simp only [sum_range_succ, sum_add_distrib, sub_self, abs_zero, add_zero]
+    have h : ∑ i ∈ range r, |s r - s i| = ∑ i ∈ range r, |s i - s r| :=
+      sum_congr rfl fun i _ ↦ abs_sub_comm _ _
+    rw [h, two_mul, add_assoc]
+
 end Slopes
+
+section CyclicBlocks
+
+variable {B F : Type*} [Field F]
+  [Fintype B] {r : ℕ} (m w : B → ℕ) (a : B → ℤ)
+  (e : Fin r ≃ Σ i, Fin (m i) × Fin (w i))
+  {s : ℕ → F} (hs : ∀ i : Fin r, s i = (a (e i).1 : F) / m (e i).1)
+
+include hs
+
+/-- Sum a statistic of the repeated slopes by grouping the rows of each cyclic block. -/
+theorem sum_apply_slopes_of_cyclic_blocks {N : Type*} [AddCommMonoid N] (f : F → N) :
+    ∑ i ∈ range r, f (s i) = ∑ i, (m i * w i) • f (a i / (m i : F)) := by
+  rw [← Fin.sum_univ_eq_sum_range (fun i ↦ f (s i))]
+  simp_rw [hs]
+  rw [Equiv.sum_comp e (fun x ↦ f (a x.1 / (m x.1 : F))), Fintype.sum_sigma]
+  simp
+
+variable [∀ i, NeZero (m i)]
+
+/-- The expanded list sums to the total exponent, weighted by the
+number of copies of each block. -/
+theorem sum_slopes_of_cyclic_blocks [CharZero F] :
+    ∑ j ∈ range r, s j = ∑ i, (a i : F) * w i := by
+  refine (sum_apply_slopes_of_cyclic_blocks m w a e hs id).trans ?_
+  refine sum_congr rfl fun i _ ↦ ?_
+  have hi : (m i : F) ≠ 0 := by exact_mod_cast NeZero.ne (m i)
+  simp only [nsmul_eq_mul, Nat.cast_mul, id_eq]
+  field_simp
+
+/-- Any ordering of the rows of the cyclic blocks gives the same spread:
+each ordered pair contributes the absolute slope determinant times the
+two multiplicities. Empty multiplicity spaces are allowed. -/
+theorem twice_slopeSpread_of_cyclic_blocks [LinearOrder F] [IsStrictOrderedRing F] :
+    2 * slopeSpread r s =
+      ∑ i, ∑ j, (↑(|a i * (m j : ℤ) - m i * a j| * w i * w j) : F) := by
+  rw [twice_slopeSpread]
+  rw [sum_apply_slopes_of_cyclic_blocks m w a e hs (fun x ↦ ∑ j ∈ range r, |x - s j|)]
+  refine sum_congr rfl fun i _ ↦ ?_
+  rw [sum_apply_slopes_of_cyclic_blocks m w a e hs (fun y ↦ |(a i : F) / m i - y|)]
+  simp only [nsmul_eq_mul, Nat.cast_mul, mul_sum]
+  refine sum_congr rfl fun j _ ↦ ?_
+  have hi : 0 < (m i : F) := by exact_mod_cast NeZero.pos (m i)
+  have hj : 0 < (m j : F) := by exact_mod_cast NeZero.pos (m j)
+  have hab : |(a i : F) / m i - a j / m j| =
+      |(a i : F) * m j - m i * a j| / (m i * m j : F) := by
+    rw [div_sub_div _ _ hi.ne' hj.ne', abs_div, abs_of_pos (mul_pos hi hj)]
+  rw [hab, Int.cast_mul, Int.cast_mul, Int.cast_abs, Int.cast_sub, Int.cast_mul, Int.cast_mul]
+  simp only [Int.cast_natCast]
+  field_simp
+
+end CyclicBlocks
+
 /-- Local determinant estimate for a finite defect. The summation uses the
 first `l + 1` columns in the old lattice, with the remaining columns transported.
 The last summand is zero for `w ≤ r`. -/
