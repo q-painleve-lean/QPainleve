@@ -84,8 +84,9 @@ theorem disjoint_sectionCenters_of_fiberCenters
     ((hT.mem_strictTransformCenterIndices C j).mp hj)
   obtain ⟨t, c, hp⟩ := hJ j hk
   rw [hp] at hsec
-  have he := ((fiberRay[t]).binomialCenter_mem_support_rayBoundaryIdeal_iff k₀ rankTwo
-    (b.detDualEquiv_self _) ((fiberRay[t]).surjective_detCharacter b) c (r 2)).mp hsec
+  have he := ((fiberRay[t]).binomialCenter_apply_mem_support_rayBoundaryIdeal_iff k₀ rankTwo
+    (b.detDualEquiv_self _) ((fiberRay[t]).surjective_detCharacter b) c (r 2)
+      (IsLocalRing.closedPoint k₀)).mp hsec
   have he' := r.injective he
   fin_cases t <;> contradiction
 

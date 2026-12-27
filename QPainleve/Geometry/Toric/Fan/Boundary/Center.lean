@@ -434,6 +434,7 @@ variable [CommRing k]
 
 open Scheme.IdealSheafData in
 /-- Over any prime of the coefficient ring, the section lies on exactly one ray divisor. -/
+@[simp↓]
 theorem binomialCenter_apply_mem_support_rayBoundaryIdeal_iff (hdim : Module.finrank ℤ N = 2)
     (hm : m v = 0) (hprim : Function.Surjective m) (c : kˣ) (τ : Φ.Ray) (x : PrimeSpectrum k) :
     ρ.binomialCenter k hdim hm hprim c x ∈ (Φ.rayIdealSheaf k τ).support ↔ ρ = τ := by
