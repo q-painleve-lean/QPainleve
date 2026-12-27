@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.RingTheory.LaurentSeries.Lattice
+public import QPainleve.RingTheory.LaurentSeries.Lattice
 public import TauCeti.LinearAlgebra.Matrix.EntryFiltration
 
 /-!
@@ -31,8 +31,7 @@ private instance : SetLike.GradedMonoid (rationalLattice R) where
   one_mem := by
     change (1 : R⸨X⸩) ∈ lattice R R ⌈(0 : ℚ)⌉
     simpa using coe_powerSeries_mem_lattice_zero (1 : PowerSeries R)
-  mul_mem := fun {i j _ _} hx hy ↦
-    lattice_antitone (Int.ceil_add_le i j) (mul_mem_lattice hx hy)
+  mul_mem := fun {i j _ _} hx hy ↦ mul_mem_lattice_ceil (i := i) (j := j) hx hy
 
 /-- If every matching of rows to columns has total weight at least `L`, the
 determinant has Laurent order at least `⌈L⌉`. -/

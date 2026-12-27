@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.LinearAlgebra.Submodule.CompleteFiltration
+import Mathlib.Data.Set.Lattice.Image
 
 /-!
 # Perturbations of filtered isomorphisms
@@ -29,14 +30,16 @@ theorem bijOn_sub_of_bijOn (hF : IsCompleteFiltration F) {f g : M →+ N}
     (hg : ∀ n, Set.MapsTo g (F n) (G (n + 1))) :
     Set.BijOn (f - g) (F 0) (G 0) := by
   have ha : Antitone G := by
-    intro m n h y hy
-    obtain ⟨x, hx, rfl⟩ := (hf n).surjOn hy
-    exact (hf m).mapsTo (hF.antitone h hx)
+    intro m n h
+    change (G n : Set N) ⊆ G m
+    rw [← (hf n).image_eq, ← (hf m).image_eq]
+    exact Set.image_mono (hF.antitone h)
   have hs (y : N) (hy : ∀ n, y ∈ G n) : y = 0 := by
-    obtain ⟨x, hx, rfl⟩ := (hf 0).surjOn (hy 0)
-    have h : x = 0 := hF.eq_zero_of_forall_mem x fun n ↦
-      (hf 0).injOn.mem_of_mem_image (hF.antitone (Nat.zero_le n)) hx ((hf n).surjOn (hy n))
-    rw [h, map_zero]
+    have hinj := (hf 0).injOn.mono (Set.iUnion_subset fun n ↦
+      show (F n : Set M) ⊆ F 0 from hF.antitone (Nat.zero_le n))
+    obtain ⟨x, hx, rfl⟩ := Set.surjOn_iInter_iInter (fun n ↦ (hf n).surjOn) hinj
+      (Set.mem_iInter.mpr hy)
+    rw [hF.eq_zero_of_forall_mem x (Set.mem_iInter.mp hx), map_zero]
   refine (hF.restrictScalars ℤ).bijOn_of_graded (G := fun n ↦ (G n).restrictScalars ℤ)
     hs (f - g).toIntLinearMap (fun n x hx ↦
     (G n).sub_mem ((hf n).mapsTo hx) (ha (Nat.le_succ n) (hg n hx))) ?_ ?_

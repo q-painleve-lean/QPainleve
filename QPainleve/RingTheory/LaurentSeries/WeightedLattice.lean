@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.RingTheory.LaurentSeries.WeightedLattice
+import QPainleve.RingTheory.LaurentSeries.Lattice
 public import Mathlib.Data.Matrix.Mul
 public import TauCeti.Data.Matrix.Basic
 public import QPainleve.LinearAlgebra.Quotient.Pi
@@ -215,8 +216,7 @@ theorem mul_mem_weightedMatrixLattice {S μ : Type*} [Semiring S] [Fintype κ]
   rw [Matrix.mul_apply]
   apply Submodule.sum_mem
   intro t _
-  apply lattice_antitone _ (mul_mem_lattice (hx i t) (hy t j))
-  exact (Int.ceil_le_ceil (h i j t)).trans (Int.ceil_add_le ..)
+  exact lattice_antitone (Int.ceil_le_ceil (h i j t)) (mul_mem_lattice_ceil (hx i t) (hy t j))
 
 end
 
