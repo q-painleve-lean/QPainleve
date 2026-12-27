@@ -5,11 +5,10 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Differentials.Canonical
+public import QPainleve.AlgebraicGeometry.Curves.Node.Period.Anticanonical
 public import QPainleve.Geometry.Toric.Fan.Picard.Period.Torelli
 
 import QPainleve.AlgebraicGeometry.Chow.NegativeCurve
-import QPainleve.Geometry.Toric.Fan.Presentation.Genus
 import QPainleve.Geometry.Toric.Fan.Presentation.Induction
 
 /-!
@@ -69,43 +68,6 @@ variable {X Y : Scheme} [X.Over (Spec (.of k₀))] [Y.Over (Spec (.of k₀))] [X
   (hD : D.IsEffectiveCartier) (hE : E.IsEffectiveCartier)
   (act : DihedralGroup n)
 
-section Anticanonical
-
-variable {D} (hD : D.IsEffectiveCartier) (A : Scheme.NodalCycleNumbering p n)
-
-include A in
-/-- Every normalized component of a numbered anticanonical cycle on a smooth
-projective rational surface has genus zero. -/
-theorem IsEffectiveCartier.genus_blowupComponent_eq_zero_of_anticanonical
-    (hK : LineBundleClass.mk hD.toInvertibleSheaf = K(X))
-    (v : irreducibleComponents (D.subscheme.singularLocus k₀).blowup) :
-    (D.subscheme.blowupComponent (K := k₀) v).toScheme.genus k₀ = 0 := by
-  let : Smooth g(X) := SmoothOfRelativeDimension.smooth 2 _
-  let : IsIntegral X := (inferInstance : Scheme.IsRationalOver g(X)).isIntegral_of_smooth
-  have hpres := D.hasToricPresentation_of_anticanonical_cycle k₀ (Pi.basisFun ℤ (Fin 2))
-    (isIntegralLattice_intCast 2) A hD hK
-  exact hpres.genus_blowupComponent_eq_zero hD v
-
-/-- The oriented period of a numbered anticanonical cycle on a smooth projective
-rational surface. The numbering fixes the order of the branches. -/
-noncomputable def IsEffectiveCartier.anticanonicalBoundaryPeriod
-    (hK : LineBundleClass.mk hD.toInvertibleSheaf = K(X)) :
-    withRationalSurface[k₀,X,Multiplicative (D.boundaryOrthogonal k₀) →* k₀ˣ] :=
-  withRationalSurface[k₀,X,hD.boundaryPeriod
-    (hD.genus_blowupComponent_eq_zero_of_anticanonical A hK) A.endpoint_eq]
-
-/-- The anticanonical character agrees with the general boundary period for any
-proof of genus zero of the normalized components. -/
-theorem IsEffectiveCartier.anticanonicalBoundaryPeriod_eq_boundaryPeriod
-    (hK : LineBundleClass.mk hD.toInvertibleSheaf = K(X))
-    (gD : ∀ v : irreducibleComponents (D.subscheme.singularLocus k₀).blowup,
-      (D.subscheme.blowupComponent (K := k₀) v).toScheme.genus k₀ = 0) :
-    withRationalSurface[k₀,X,
-      hD.anticanonicalBoundaryPeriod A hK = hD.boundaryPeriod gD A.endpoint_eq] :=
-  (rfl)
-
-end Anticanonical
-
 variable
   (G : withRationalSurface[k₀,X,withRationalSurface[k₀,Y,LinearMap.BilinForm.IsometryEquiv
       (Chow.intersectionBilinForm k₀ Y) (Chow.intersectionBilinForm k₀ X)]])
@@ -144,7 +106,7 @@ theorem exists_pair_iso_of_root_free_signed_boundary_period
     k₀ A C hD hE act G hclass hcanD hcanE
     (Chow.prime_self_intersection_ne_neg_two_off_boundary k₀ hD hcanD hrootD)
     (Chow.prime_self_intersection_ne_neg_two_off_boundary k₀ hE hcanE hrootE)
-    (hD.genus_blowupComponent_eq_zero_of_anticanonical A hcanD)
+    (hpres.genus_blowupComponent_eq_zero hD)
     (hE.genus_blowupComponent_eq_zero_of_anticanonical C hcanE) hperiod hpres hH hGH]]
 
 /-- For root-free pairs with nef anticanonical boundary of square zero,
@@ -162,7 +124,7 @@ theorem exists_pair_iso_of_root_free_signed_boundary_period_of_nef
     k₀ A C hD hE act G hclass hcanD hcanE
     (Chow.prime_self_intersection_ne_neg_two_off_boundary k₀ hD hcanD hrootD)
     (Chow.prime_self_intersection_ne_neg_two_off_boundary k₀ hE hcanE hrootE)
-    (hD.genus_blowupComponent_eq_zero_of_anticanonical A hcanD)
+    (hpres.genus_blowupComponent_eq_zero hD)
     (hE.genus_blowupComponent_eq_zero_of_anticanonical C hcanE) hperiod hpres hnefD hnefE hsq]]
 
 end AlgebraicGeometry.Scheme.IdealSheafData
