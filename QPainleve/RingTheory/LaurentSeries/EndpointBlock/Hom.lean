@@ -5,7 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.RingTheory.LaurentSeries.EndpointSimple
+public import QPainleve.RingTheory.LaurentSeries.EndpointBlock.Simple
+import TauCeti.LinearAlgebra.Matrix.SemilinearMap
 import TauCeti.Algebra.Group.Pi.Lemmas
 
 /-!
@@ -175,18 +176,14 @@ theorem eq_zero_of_slope_ne {d : ℕ} [NeZero d] {b r s : ℤ}
   let U := cyclicMonomialMatrix (m := m) a (weight υ a ℓ n)
   let V := cyclicMonomialMatrix (m := d) b (weight τ b r s)
   have he : X * V = U * X.map (rescale p) := by
-    apply Matrix.ext_of_mulVec_single
-    intro i
-    have hh := hL (Pi.single i 1)
-    rw [frobenius_eq_mulVec, frobenius_eq_mulVec] at hh
-    simp only [← Matrix.mulVec_mulVec]
-    change X.mulVec (V.mulVec _) = U.mulVec ((X.map (rescale p)).mulVec _)
-    have ht : rescale p ∘ (Pi.single i (1 : R⸨X⸩) : ZMod d → R⸨X⸩) = Pi.single i 1 := by
-      rw [TauCeti.map_comp_single, map_one]
-    rw [ht] at hh
-    unfold X V U
-    rw [LinearMap.toMatrix'_mulVec, hh, Matrix.mulVec_single_one]
-    congr 1
+    let σ := (rescale p : R⸨X⸩ →+* R⸨X⸩)
+    have ht := (LinearMap.forall_map_apply_eq_iff_toMatrix_mul_eq
+      (Φ := V.mulVecSemilinear σ) (Ψ := U.mulVecSemilinear σ)
+      (e := Pi.basisFun _ _) (f := Pi.basisFun _ _) L).mp (fun x ↦ by
+        rw [Matrix.mulVecSemilinear_apply, Matrix.mulVecSemilinear_apply]
+        simpa only [frobenius_eq_mulVec] using! hL x)
+    simpa only [Matrix.toMatrix_basisFun_mulVecSemilinear, LinearMap.toMatrix_eq_toMatrix']
+      using! ht
   have hV : IsUnit V := isUnit_cyclicMonomialMatrix _ _
   apply LinearMap.toMatrix'.injective
   rw [map_zero]

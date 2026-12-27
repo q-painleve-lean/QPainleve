@@ -9,6 +9,7 @@ public import QPainleve.RingTheory.LaurentSeries.CyclicDeterminant
 import all TauCeti.RingTheory.LaurentSeries.DifferenceEquation.CyclicBlock
 import all TauCeti.RingTheory.LaurentSeries.Rescale
 import TauCeti.Algebra.BigOperators.ZPow
+import TauCeti.GroupTheory.GroupAction.Hom
 import TauCeti.Algebra.Group.Action.CyclicShift
 import Mathlib.Data.ZMod.Units
 import TauCeti.Data.ZMod.Basic
@@ -150,6 +151,33 @@ theorem iterate_frobenius_monomial (h : (m : ℤ) * ℓ + a * n = 1) (s : ℤ) :
     smul_comm (unitX ^ (-a) : R⸨X⸩ˣ), ← mul_smul, zpow_neg, inv_smul_smul,
     mul_assoc, ← Units.val_pow_eq_pow_val, ← Units.val_mul, ← zpow_natCast,
     ← zpow_mul, ← zpow_add, mul_comm ℓ, mul_comm n a, h, zpow_one]
+
+omit [NeZero m] in
+/-- Each iteration dilates the scalar by another factor of `p`. -/
+theorem iterate_frobenius_smul (k : ℕ) (t : R⸨X⸩) (x : ZMod m → R⸨X⸩) :
+    (frobenius m p τ a ℓ n)^[k] (t • x) =
+      rescale (p ^ k) t • (frobenius m p τ a ℓ n)^[k] x := by
+  rw [TauCeti.iterate_smul_of_equivariant (frobenius_smul p τ a ℓ n) t x k,
+    ← AlgEquiv.coe_pow, ← map_pow]
+
+/-- Coordinate formula for the normalized full turn, on arbitrary Laurent series. -/
+theorem iterate_frobenius_apply (h : (m : ℤ) * ℓ + a * n = 1)
+    (x : ZMod m → R⸨X⸩) (i : ZMod m) :
+    ((unitX ^ (-a) : R⸨X⸩ˣ) • (frobenius m p τ a ℓ n)^[m] x) i =
+      (↑(p ^ ((i.val : ℤ) + (a - 1) * (m - 1 : ℤ) / 2)) * (τ : R)) •
+        rescale (p ^ m) (x i) := by
+  have hx : x = ∑ j : ZMod m, x j • monomial m τ n j.val := by
+    simp only [monomial_val, ← Pi.single_smul, smul_eq_mul, mul_one, Finset.univ_sum_single]
+  conv_lhs => rw [hx, ← pow_apply_eq_iterate, map_sum, Finset.smul_sum, Finset.sum_apply]
+  rw [Finset.sum_eq_single i]
+  · rw [pow_apply_eq_iterate, iterate_frobenius_smul, smul_comm,
+      iterate_frobenius_monomial p τ a ℓ n h, monomial_val]
+    simp
+  · intro j _ hj
+    rw [pow_apply_eq_iterate, iterate_frobenius_smul, smul_comm,
+      iterate_frobenius_monomial p τ a ℓ n h, monomial_val]
+    simp [Ne.symm hj]
+  · simp
 
 /-- The product of arrow constants recovers the endpoint label by Bézout. -/
 theorem prod_weight {G : Type*} [CommGroup G] (τ : G) (a ℓ n : ℤ)

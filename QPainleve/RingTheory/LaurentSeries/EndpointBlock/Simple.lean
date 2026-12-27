@@ -5,8 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.RingTheory.LaurentSeries.EndpointBlock
-import TauCeti.GroupTheory.GroupAction.Hom
+public import QPainleve.RingTheory.LaurentSeries.EndpointBlock.Basic
 import QPainleve.LinearAlgebra.Submodule.DiagonalInvariant
 import Mathlib.Data.ZMod.Units
 import Mathlib.Tactic.LinearCombination
@@ -31,36 +30,9 @@ namespace QPainleve.EndpointBlock
 variable {R : Type*} [CommSemiring R] {m : ℕ} [NeZero m]
   (p τ : Rˣ) (a ℓ n : ℤ)
 
-omit [NeZero m] in
-/-- Each iteration dilates the scalar by another factor of `p`. -/
-theorem iterate_frobenius_smul (k : ℕ) (t : R⸨X⸩) (x : ZMod m → R⸨X⸩) :
-    (frobenius m p τ a ℓ n)^[k] (t • x) =
-      rescale (p ^ k) t • (frobenius m p τ a ℓ n)^[k] x := by
-  rw [TauCeti.iterate_smul_of_equivariant (frobenius_smul p τ a ℓ n) t x k,
-    ← AlgEquiv.coe_pow, ← map_pow]
-
-/-- Coordinate formula for the normalized full turn, on arbitrary Laurent series. -/
-theorem iterate_frobenius_apply (h : (m : ℤ) * ℓ + a * n = 1)
-    (x : ZMod m → R⸨X⸩) (i : ZMod m) :
-    ((unitX ^ (-a) : R⸨X⸩ˣ) • (frobenius m p τ a ℓ n)^[m] x) i =
-      (↑(p ^ ((i.val : ℤ) + (a - 1) * (m - 1 : ℤ) / 2)) * (τ : R)) •
-        rescale (p ^ m) (x i) := by
-  have hx : x = ∑ j : ZMod m, x j • monomial m τ n j.val := by
-    simp only [monomial_val, ← Pi.single_smul, smul_eq_mul, mul_one, Finset.univ_sum_single]
-  conv_lhs => rw [hx, ← pow_apply_eq_iterate, map_sum, Finset.smul_sum, Finset.sum_apply]
-  rw [Finset.sum_eq_single i]
-  · rw [pow_apply_eq_iterate, iterate_frobenius_smul, smul_comm,
-      iterate_frobenius_monomial p τ a ℓ n h, monomial_val]
-    simp
-  · intro j _ hj
-    rw [pow_apply_eq_iterate, iterate_frobenius_smul, smul_comm,
-      iterate_frobenius_monomial p τ a ℓ n h, monomial_val]
-    simp [Ne.symm hj]
-  · simp
-
 /-- Two distinct residues give distinct dilation orbits. This uses only
 multiplicative cancellation and infinite order of the dilation. -/
-theorem eq_zero_of_rescale_residue [IsCancelMulZero R]
+private theorem eq_zero_of_rescale_residue [IsCancelMulZero R]
     (hp : Function.Injective fun k : ℤ ↦ p ^ k) {i j : ZMod m}
     (hij : i ≠ j) (x : R⸨X⸩)
     (hx : rescale (p ^ m) x = (↑(p ^ ((j.val : ℤ) - i.val)) : R) • x) : x = 0 := by
@@ -75,7 +47,7 @@ theorem eq_zero_of_rescale_residue [IsCancelMulZero R]
   exact hij (sub_eq_zero.mp this.symm).symm
 
 /-- Remove the common scalar and power of the uniformizer from the full turn. -/
-theorem mem_rescale_of_stable (h : (m : ℤ) * ℓ + a * n = 1)
+private theorem mem_rescale_of_stable (h : (m : ℤ) * ℓ + a * n = 1)
     {W : Submodule R⸨X⸩ (ZMod m → R⸨X⸩)}
     (hw : Set.MapsTo (frobenius m p τ a ℓ n) W W) (x : ZMod m → R⸨X⸩) (hx : x ∈ W) :
     (fun i : ZMod m ↦ (↑(p ^ i.val) : R) • rescale (p ^ m) (x i)) ∈ W := by
@@ -115,8 +87,7 @@ theorem eq_top_of_single_mem_of_stable (h : (m : ℤ) * ℓ + a * n = 1)
       rw [← F.apply_symm_apply y]
       exact hw hmem
   have ha := (ZMod.isUnit_intCast_iff_isCoprime a m).mpr ⟨ℓ, n, by linear_combination h⟩
-  rw [eq_top_iff, ← (Pi.basisFun R⸨X⸩ (ZMod m)).span_eq, Submodule.span_le]
-  rintro _ ⟨j, rfl⟩
+  refine (Submodule.eq_top_iff_forall_basis_mem (Pi.basisFun R⸨X⸩ (ZMod m))).mpr fun j ↦ ?_
   obtain ⟨u, hu⟩ := ha
   have hb : ((j - i) * (↑u⁻¹ : ZMod m)) * a = j - i := by
     rw [← hu, mul_assoc, Units.inv_mul, mul_one]
