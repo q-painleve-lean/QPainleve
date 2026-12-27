@@ -7,7 +7,7 @@ module
 
 public import QPainleve.Geometry.Toric.Fan.Picard.BoundaryQuotient
 public import QPainleve.LinearAlgebra.BilinearForm.Prod
-public import QPainleve.LinearAlgebra.BilinearForm.QuotientDual
+public import QPainleve.LinearAlgebra.BilinearForm.QuotientPairing
 
 import QPainleve.LinearAlgebra.Dual.Kernel
 
@@ -54,7 +54,10 @@ The pairing on the whole marking is perfect, and the restriction to the compleme
 degenerate. The charge map can have any rank. -/
 def boundaryOrthogonalEquivChargeKernel (B : LinearMap.BilinForm ℤ Mark)
     [LinearMap.IsPerfPair B] : B.orthogonal M ≃ₗ[ℤ] (rayChargeMap s).ker :=
-  (B.orthogonalEquivDualQuotient M).trans
+  ((M).orthogonalBilinEquivDualQuotient B (LinearMap.IsPerfPair.separatingRight inferInstance)
+    (by
+      rw [LinearMap.range_eq_top.mpr (LinearMap.IsPerfPair.bijective_right B).surjective]
+      exact le_top)).trans
     ((boundaryQuotientEquivDualChargeCokernel R hΦ s).symm.dualMap.trans
       ((rayChargeMap s).kerEquivDualCokerDualMap (charge_dual_eval_injective Φ)).symm)
 
@@ -67,12 +70,12 @@ theorem boundaryOrthogonalEquivChargeKernel_symm_pairing
       Submodule.Quotient.mk φ) :
     B z ((boundaryOrthogonalEquivChargeKernel R hΦ s B).symm x : Mark) = φ x := by
   let e := (rayChargeMap s).kerEquivDualCokerDualMap (charge_dual_eval_injective Φ)
-  have h := congrArg (fun y ↦ e y (Submodule.Quotient.mk φ))
-    ((boundaryOrthogonalEquivChargeKernel R hΦ s B).apply_symm_apply x)
-  simp only [boundaryOrthogonalEquivChargeKernel, LinearEquiv.trans_apply, e.apply_symm_apply,
+  let q : (M).orthogonalBilin B ≃ₗ[ℤ] (rayChargeMap s).ker :=
+    boundaryOrthogonalEquivChargeKernel R hΦ s B
+  have h := congrArg (fun y ↦ e y (Submodule.Quotient.mk φ)) (q.apply_symm_apply x)
+  simp only [q, boundaryOrthogonalEquivChargeKernel, LinearEquiv.trans_apply, e.apply_symm_apply,
     LinearEquiv.dualMap_apply, LinearMap.kerEquivDualCokerDualMap_apply_mk, e] at h
-  rw [← hz, LinearEquiv.symm_apply_apply, LinearMap.BilinForm.orthogonalEquivDualQuotient_apply_mk]
-    at h
+  rw [← hz, LinearEquiv.symm_apply_apply, Submodule.orthogonalBilinEquivDualQuotient_apply_mk] at h
   exact h
 
 /-- Each charge coordinate is obtained by pairing with the corresponding total exceptional
