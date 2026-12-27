@@ -34,9 +34,8 @@ theorem bijOn_sub_of_bijOn (hF : IsCompleteFiltration F) {f g : M →+ N}
     exact (hf m).mapsTo (hF.antitone h hx)
   have hs (y : N) (hy : ∀ n, y ∈ G n) : y = 0 := by
     obtain ⟨x, hx, rfl⟩ := (hf 0).surjOn (hy 0)
-    have h : x = 0 := hF.eq_zero_of_forall_mem x fun n ↦ by
-      obtain ⟨z, hz, he⟩ := (hf n).surjOn (hy n)
-      rwa [← (hf 0).injOn (hF.antitone (Nat.zero_le n) hz) hx he]
+    have h : x = 0 := hF.eq_zero_of_forall_mem x fun n ↦
+      (hf 0).injOn.mem_of_mem_image (hF.antitone (Nat.zero_le n)) hx ((hf n).surjOn (hy n))
     rw [h, map_zero]
   refine (hF.restrictScalars ℤ).bijOn_of_graded (G := fun n ↦ (G n).restrictScalars ℤ)
     hs (f - g).toIntLinearMap (fun n x hx ↦
@@ -44,8 +43,8 @@ theorem bijOn_sub_of_bijOn (hF : IsCompleteFiltration F) {f g : M →+ N}
   · intro n x hx h
     have hu : f x ∈ G (n + 1) := by
       simpa using (G (n + 1)).add_mem h (hg n hx)
-    obtain ⟨y, hy, he⟩ := (hf (n + 1)).surjOn hu
-    rwa [← (hf n).injOn (hF.antitone (Nat.le_succ n) hy) hx he]
+    exact (hf n).injOn.mem_of_mem_image (hF.antitone (Nat.le_succ n)) hx
+      ((hf (n + 1)).surjOn hu)
   · intro n y hy
     obtain ⟨x, hx, rfl⟩ := (hf n).surjOn hy
     exact ⟨x, hx, by simpa using hg n hx⟩
