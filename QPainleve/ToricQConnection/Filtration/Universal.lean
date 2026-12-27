@@ -26,13 +26,14 @@ namespace QPainleve.ToricQConnection.Filtration
 variable {ι R M : Type*} [Fintype ι] [Ring R] [AddCommGroup M] [Module R M]
   {F : ι → ℤ → Submodule R M} {d : ι → ℤ} {j : ι}
 
-/-- Lowering all the other bounds computes an individual step. -/
+/-- Admissible intersections exhaust a step if every tuple with that coordinate
+admits a refinement by an admissible tuple. -/
 theorem iSup_intersectionStep (ha : ∀ i, Antitone (F i)) (hex : ∀ i, ⨆ n, F i n = ⊤)
-    (hk : ∃ k, k ≠ j ∧ 0 < d k) (s : ℤ) :
+    (s : ℤ) (href : ∀ a : ι → ℤ, a j = s → ∃ b : Bounds d j s, b.val ≤ a) :
     ⨆ b : Bounds d j s, intersectionStep F b.val = F j s := by
   refine le_antisymm (iSup_le fun b ↦ ?_) fun x hx ↦ ?_
   · simpa only [b.property.1] using intersectionStep_le F (h := b.val) j
-  · obtain ⟨b, hb⟩ := exists_mem_intersectionStep ha hex (fun _ ↦ exists_bounds_le hk) hx
+  · obtain ⟨b, hb⟩ := exists_mem_intersectionStep ha hex href hx
     exact le_iSup (fun b : Bounds d j s ↦ intersectionStep F b.val) b hb
 
 /-- A positive weight permits raising one lower bound beyond any prescribed
@@ -59,13 +60,12 @@ variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
 /-- Tensor injectivity on the positive intersections suffices for tensor
 injectivity on the whole step, even for a nonflat coefficient module. -/
 theorem injective_lTensor_step (ha : ∀ i, Antitone (F i)) (hex : ∀ i, ⨆ n, F i n = ⊤)
-    (hd : 0 ≤ d) (hk : ∃ k, k ≠ j ∧ 0 < d k)
+    (hd : 0 ≤ d)
     {A : Type*} [AddCommMonoid A] [Module R A]
     (hi : ∀ h, h ⬝ᵥ d < 1 → Function.Injective ((intersectionStep F h).subtype.lTensor A))
-    (s : ℤ) : Function.Injective ((F j s).subtype.lTensor A) := by
-  obtain ⟨b, _⟩ := exists_bounds_le hk (h := fun _ ↦ s) rfl
-  have : Nonempty (Bounds d j s) := ⟨b⟩
-  refine injective_lTensor_subtype_of_directed ?_ ?_ (iSup_intersectionStep ha hex hk s)
+    (s : ℤ) (hb : Nonempty (Bounds d j s)) : Function.Injective ((F j s).subtype.lTensor A) := by
+  refine injective_lTensor_subtype_of_directed ?_ ?_ (iSup_intersectionStep ha hex s
+    (fun _ ↦ exists_bounds_le_of_nonempty hd hb))
   · exact (directed_bounds hd).mono_comp (· ≥ ·) (g := intersectionStep F)
       (fun _ _ h ↦ antitone_intersectionStep F ha h)
   · intro a

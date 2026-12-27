@@ -71,19 +71,21 @@ local instance recomputedGradeModule (P Q : Submodule R M) :
 
 variable (hp : Function.Injective ((intersectionStep F l).subtype.lTensor S))
     (hg : ∀ i, ∀ n ∈ Set.Ico (l i) (r i), Function.Injective ((F i n).subtype.lTensor S))
-    (hlc : (intersectionStep F l).baseChange S =
-      intersectionStep (fun i n ↦ (F i n).baseChange S) l)
     (hrc : (intersectionStep F r).baseChange S =
       intersectionStep (fun i n ↦ (F i n).baseChange S) r)
 
 /-- Recompute both intersections and each grade in the extended module. The lower
 intersection and the visible grade numerators must embed after tensoring with `S`.
-The two endpoint intersections must commute with this scalar extension. -/
+Comparison at the upper endpoint implies comparison at the lower endpoint by
+independent lifting. -/
 def coefficientEquivRecomputed :
     (intersectionStep (fun i n ↦ (F i n).baseChange S) l).Subquotient
         (intersectionStep (fun i n ↦ (F i n).baseChange S) r) ≃ₗ[S]
       ∀ i, ∀ s : Set.Ico (l i) (r i),
         ((F i s).baseChange S).Subquotient ((F i (s + 1)).baseChange S) :=
+  let hlc : (intersectionStep F l).baseChange S =
+      intersectionStep (fun i n ↦ (F i n).baseChange S) l :=
+    ((lifts).independentLifts ha hl).baseChange_iInf (antitone_intersectionStep F ha hl) hrc
   ((subquotientEquivOfEq _ _ _ _ hrc hlc).symm.trans
     (baseChangeSubquotientEquiv hp
       (Or.inl (antitone_intersectionStep F ha hl))).symm).trans <|
@@ -96,17 +98,17 @@ def coefficientEquivRecomputed :
 agrees with scalar extension and the canonical base change of the grade. -/
 @[simp] theorem coefficientEquivRecomputed_mk_tmul (a : S) (x : intersectionStep F l)
     (i : ι) (s : Set.Ico (l i) (r i)) :
-    coefficientEquivRecomputed hf ha hex hd hr hl hc hs S hp hg hlc hrc
+    coefficientEquivRecomputed hf ha hex hd hr hl hc hs S hp hg hrc
       (Submodule.Quotient.mk
-        (⟨a ⊗ₜ[R] x.val, hlc ▸ tmul_mem_baseChange_of_mem a x.property⟩ :
+        (⟨a ⊗ₜ[R] x.val, (mem_intersectionStep _).mpr fun j ↦
+          baseChange_mono S (intersectionStep_le F j) (tmul_mem_baseChange_of_mem a x.property)⟩ :
           intersectionStep (fun i n ↦ (F i n).baseChange S) l)) i s =
       baseChangeSubquotientEquiv (hg i s s.property)
         (Or.inl (ha i (by omega : (s : ℤ) ≤ s + 1)))
         (coefficientEquivBaseChange hf ha hex hd hr hl hc hs S
           (a ⊗ₜ[R] Submodule.Quotient.mk x) i s) := by
   simp only [coefficientEquivRecomputed, LinearEquiv.trans_apply, LinearEquiv.piCongrRight_apply]
-  rw [subquotientEquivOfEq_symm_mk]
-  erw [← baseChangeSubquotientEquiv_tmul_mk hp
+  erw [subquotientEquivOfEq_symm_mk, ← baseChangeSubquotientEquiv_tmul_mk hp
     (Or.inl (antitone_intersectionStep F ha hl)) a x, LinearEquiv.symm_apply_apply]
 
 /-- The natural map from a higher pair of bounds to a lower one

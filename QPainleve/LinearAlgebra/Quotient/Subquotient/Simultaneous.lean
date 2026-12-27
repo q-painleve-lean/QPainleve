@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
+public import Mathlib.LinearAlgebra.TensorProduct.Tower
 
 /-!
 # Simultaneous restriction to a family of subquotients
@@ -101,5 +102,41 @@ theorem simultaneous_natural {N : Type*} [AddCommGroup N] [Module R N]
       map f (hp i) (hq i) (simultaneous P Q x i) := by
   obtain ⟨y, rfl⟩ := Quotient.mk_surjective _ x
   simp only [map_mk, simultaneous_mk]
+
+section BaseChange
+
+variable {R S M : Type*} [CommRing R] [Ring S] [Algebra R S]
+    [AddCommGroup M] [Module R M] {P Q : ι → Submodule R M}
+
+/-- For a finite family with independent lifts, scalar extension commutes with
+the intersection of the numerators as soon as it commutes with that of the
+denominators. The denominator intersection need only lie in the numerator
+intersection. -/
+theorem IndependentLifts.baseChange_iInf [Finite ι] (h : IndependentLifts P Q)
+    (hle : (⨅ i, Q i) ≤ ⨅ i, P i)
+    (hq : (⨅ i, Q i).baseChange S = ⨅ i, (Q i).baseChange S) :
+    (⨅ i, P i).baseChange S = ⨅ i, (P i).baseChange S := by
+  classical
+  let := Fintype.ofFinite ι
+  refine le_antisymm (le_iInf fun i ↦ baseChange_mono S (iInf_le P i)) ?_
+  intro x hx
+  have hi (i : ι) := baseChange_mono S (h i) ((mem_iInf _).mp hx i)
+  simp only [baseChange_sup, mem_sup] at hi
+  choose y hy z hz he using hi
+  have hm : x - ∑ i, y i ∈ (⨅ i, Q i).baseChange S := by
+    rw [hq, mem_iInf]
+    intro i
+    rw [← Finset.add_sum_erase _ y (Finset.mem_univ i), ← sub_sub, ← he i, add_sub_cancel_left]
+    refine ((Q i).baseChange S).sub_mem (hz i) (sum_mem fun j hj ↦ ?_)
+    have hji : i ≠ j := (Finset.mem_erase.mp hj).1.symm
+    have hle' : ((⨅ k, P k) ⊓ ⨅ k, ⨅ _ : k ≠ j, Q k) ≤ Q i :=
+      inf_le_right.trans (iInf₂_le i hji)
+    exact baseChange_mono S hle' (hy j)
+  have hy' : ∑ i, y i ∈ (⨅ i, P i).baseChange S :=
+    sum_mem fun i _ ↦ baseChange_mono S
+      (inf_le_left (a := ⨅ k, P k) (b := ⨅ j, ⨅ _ : j ≠ i, Q j)) (hy i)
+  simpa only [sub_add_cancel] using add_mem (baseChange_mono S hle hm) hy'
+
+end BaseChange
 
 end Submodule.Subquotient
