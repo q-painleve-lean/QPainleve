@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.FieldTheory.RatFunc.Divisor.Orbit
-import TauCeti.FieldTheory.FunctionField.Divisor.ProductFormula
 public import TauCeti.LinearAlgebra.CyclicVector
 
 /-!
@@ -25,6 +24,24 @@ open TauCeti TauCeti.AlgebraicGeometry Polynomial Finset Module
 
 namespace QPainleve.ToricQConnection
 
+section
+
+variable {K L V : Type*} [Field K] [Field L] [Algebra K L] [AddCommGroup V] [Module L V]
+
+/-- Order of the wedge of the first `r` iterates of `s` in the frame `e P`.
+This uses the integer-valued place order, which assigns zero to the zero
+function. Cyclicity ensures the determinant is nonzero. -/
+noncomputable def cyclicOrderAt (F : AddMonoid.End V) (s : V)
+    (e : Place K L → Basis (Fin (finrank L V)) L V) (P : Place K L) : ℤ :=
+  P.ord ((e P).det fun j ↦ F^[j.val] s)
+
+/-- Rewrite the local cyclic order as the order of the determinant of iterates. -/
+theorem cyclicOrderAt_def (F : AddMonoid.End V) (s : V)
+    (e : Place K L → Basis (Fin (finrank L V)) L V) (P : Place K L) :
+    cyclicOrderAt F s e P = P.ord ((e P).det fun j ↦ F^[j.val] s) := (rfl)
+
+end
+
 variable {K ι : Type*} [Field K]
 
 local notation "Pt" => Place K (RatFunc K)
@@ -35,16 +52,6 @@ variable {V : Type*} [AddCommGroup V] [Module (RatFunc K) V]
 
 local notation "r" => finrank (RatFunc K) V
 local notation "Frame" => Basis (Fin r) (RatFunc K) V
-
-/-- Order of the wedge of the first `r` iterates of `s` in the frame `e P`.
-This uses the integer-valued place order, which assigns zero to the zero
-function. Cyclicity ensures the determinant is nonzero. -/
-noncomputable def cyclicOrderAt (F : AddMonoid.End V) (s : V) (e : Pt → Frame) (P : Pt) : ℤ :=
-  P.ord ((e P).det fun j ↦ F^[j.val] s)
-
-/-- Rewrite the local cyclic order as the order of the determinant of iterates. -/
-theorem cyclicOrderAt_def (F : AddMonoid.End V) (s : V) (e : Pt → Frame) (P : Pt) :
-    cyclicOrderAt F s e P = P.ord ((e P).det fun j ↦ F^[j.val] s) := (rfl)
 
 /-- Global divisor estimate in §3.4. The coefficients of `D` are the orders
 of a fixed rational frame `b` in the local frames `e P`. A cyclic vector
@@ -64,14 +71,14 @@ theorem sum_cyclicOrderAt_le_degree_of_isCyclicVector [Fintype ι]
     cyclicOrderAt F s e at₀ + cyclicOrderAt F s e at∞ + ∑ i, ∑ k ∈ I i, cyclicOrderAt F s e
       (Place.adicOfIrreducible (irreducible_X_sub_C ((t i * q ^ k : Kˣ) : K))) ≤
       Divisor.degree D := by
-  let f := Units.mk0 _ (b.isUnit_det c.basis).ne_zero
-  have he (P : Pt) : cyclicOrderAt F s e P =
-      (D + Divisor.principal (IsFunctionField.ratFunc K) f).coeff P := by
-    rw [cyclicOrderAt_def, WeilDivisor.coeff_add, hD, Divisor.coeff_principal, Units.val_mk0,
-      ← P.ord_mul ((e P).isUnit_det b).ne_zero (b.isUnit_det c.basis).ne_zero,
-      Basis.det_mul_det, c.coe_basis_eq_iterate]
-  simp only [he] at hreg ⊢
-  have hd := Divisor.sum_two_ends_orbits_le_degree _ q hq t ht I hreg
-  rwa [map_add, Divisor.degree_principal, add_zero] at hd
+  let E := D + Divisor.principal (IsFunctionField.ratFunc K) (Units.mk0 _
+    (b.isUnit_det c.basis).ne_zero)
+  have he (P : Pt) : E.coeff P = P.ord ((e P).det c.basis) :=
+    (Divisor.ord_det_eq_coeff_add_principal (IsFunctionField.ratFunc K) e b c.basis hD P).symm
+  have hd := Divisor.degree_eq_of_coeff_eq_ord_det (IsFunctionField.ratFunc K) e b c.basis hD he
+  simp only [c.coe_basis_eq_iterate, ← cyclicOrderAt_def] at he
+  simp only [← he] at hreg ⊢
+  rw [← hd]
+  exact Divisor.sum_two_ends_orbits_le_degree _ q hq t ht I hreg
 
 end QPainleve.ToricQConnection
