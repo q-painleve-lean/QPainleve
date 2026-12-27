@@ -56,7 +56,11 @@ end TauCeti.IsCompleteFiltration
 
 namespace TauCeti.IsCompleteFiltration
 
-variable {R A : Type*} [Ring R] [Ring A] [Module R A] {F : ℕ → Submodule R A}
+variable {R A : Type*} [Ring R]
+
+section
+
+variable [NonAssocRing A] [Module R A] {F : ℕ → Submodule R A}
 
 /-- Left multiplication by one plus a filtration-raising element is bijective
 on the initial step. -/
@@ -78,6 +82,25 @@ theorem exists_mul_one_add_eq_one (hF : IsCompleteFiltration F)
   change (1 + x) * y = -x at he
   exact ⟨y, hy, by rw [mul_add, mul_one, he, add_assoc, add_neg_cancel, add_zero]⟩
 
+variable {G : ℕ → Submodule R A} {T : A →+ A} {e : A}
+
+/-- The twisted difference remains bijective after multiplying the twist by
+a perturbation of one which raises the target filtration. -/
+theorem bijOn_twisted_difference (hF : IsCompleteFiltration F)
+    (hle : ∀ n, F n ≤ G n)
+    (hT : ∀ n, Set.BijOn (fun x ↦ x - T x) (F n) (G n))
+    (he : ∀ n, ∀ x ∈ G n, e * x ∈ G (n + 1)) :
+    Set.BijOn (fun x ↦ x - (1 + e) * T x) (F 0) (G 0) := by
+  have hb := hF.bijOn_sub_of_bijOn (G := G)
+    (f := AddMonoidHom.id A - T) (g := (AddMonoidHom.mulLeft e).comp T)
+    hT fun n x hx ↦ he n (T x) (by
+      simpa using (G n).sub_mem (hle n hx) ((hT n).mapsTo hx))
+  exact hb.congr fun x _ ↦ by simp [add_mul, sub_sub]
+
+end
+
+variable [Ring A] [Module R A] {F : ℕ → Submodule R A}
+
 /-- Left multiplication raises the filtration. For a two-sided inverse it suffices
 that right multiplication preserve just the initial step. -/
 theorem isUnit_one_add_of_mul_mem
@@ -93,19 +116,6 @@ theorem isUnit_one_add_of_mul_mem
   exact isUnit_iff_exists_and_exists.mpr ⟨⟨1 + y, he⟩, ⟨1 + y, sub_eq_zero.mp hz⟩⟩
 
 variable {G : ℕ → Submodule R A} {T : A →+ A} {e : A}
-
-/-- The twisted difference remains bijective after multiplying the twist by
-a perturbation of one which raises the target filtration. -/
-theorem bijOn_twisted_difference (hF : IsCompleteFiltration F)
-    (hle : ∀ n, F n ≤ G n)
-    (hT : ∀ n, Set.BijOn (fun x ↦ x - T x) (F n) (G n))
-    (he : ∀ n, ∀ x ∈ G n, e * x ∈ G (n + 1)) :
-    Set.BijOn (fun x ↦ x - (1 + e) * T x) (F 0) (G 0) := by
-  have hb := hF.bijOn_sub_of_bijOn (G := G)
-    (f := AddMonoidHom.id A - T) (g := (AddMonoidHom.mulLeft e).comp T)
-    hT fun n x hx ↦ he n (T x) (by
-      simpa using (G n).sub_mem (hle n hx) ((hT n).mapsTo hx))
-  exact hb.congr fun x _ ↦ by simp [add_mul, sub_sub]
 
 /-- An approximate gauge of error e has a unique correction in the source
 filtration. The corrected factor is a unit if the source filtration is
