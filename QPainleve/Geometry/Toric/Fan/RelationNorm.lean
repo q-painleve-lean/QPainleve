@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.RelationNorm
-public import QPainleve.Geometry.Toric.Fan.Adjacency
+public import QPainleve.Geometry.Toric.Fan.CyclicOrder.Basic
 
 import TauCeti.Data.ZMod.Basic
 import TauCeti.LinearAlgebra.Determinant.Cons
@@ -65,18 +65,11 @@ private theorem chargeAngle_lt_succ_of_ne_min {k : ZMod n} (hk : ∀ j, a(k) ≤
     obtain ⟨σ, hp, hq⟩ := (hu j).2
     have hreg := (isRegular_iff.mp hΦ) _ σ.property
     have hN : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
-    have hne' : u j ≠ u (j + 1) := by
-      intro he
-      simp only [he, b.detDualEquiv_self] at hd
-      contradiction
+    have hne' := cyclicRay_ne_succ u b hu j
     have hx := b.det_vecCons_fin_two_smul_eq_sub (r(j)) (r(j + 1)) (r(k))
     rw [← b.detDualEquiv_apply, ← b.detDualEquiv_apply, ← b.detDualEquiv_apply,
       hd, one_smul, b.detDualEquiv_swap (r(k)) (r(j)), neg_smul, sub_neg_eq_add] at hx
-    have hmem : (u k).toCone ≤ σ := by
-      rw [Ray.toCone_le_iff, hx, map_add, map_zsmul, map_zsmul, ← Int.cast_smul_eq_zsmul ℝ,
-        ← Int.cast_smul_eq_zsmul ℝ]
-      exact σ.val.add_mem (σ.val.smul_mem (by exact_mod_cast h₁) (((u j).toCone_le_iff σ).mp hp))
-        (σ.val.smul_mem (by exact_mod_cast h₀) (((u (j + 1)).toCone_le_iff σ).mp hq))
+    have hmem := ray_toCone_le_of_eq_nonneg_smul_add (u k) σ hp hq h₁ h₀ hx
     have hjk := (ray_eq_or_eq_of_le hreg hN hne' hp hq hmem).resolve_right
       (u.injective.ne hne.symm)
     have he := hk (j + 1)
@@ -113,12 +106,7 @@ theorem relationNorm_eq_of_cyclicRayNumbering (s : ι → Φ.Ray) :
     rw [orderedRelationNorm_apply, relationNorm_apply]
     apply congrArg (fun Q : QuadraticForm ℤ (ι → ℤ) ↦ Q x.val)
     symm
-    refine chargeNorm_congr b _ q _ ?_ fun j l _ ↦ ?_
-    · intro i j he
-      simp only [Function.comp_apply]
-      have he' : u.symm (s i) = u.symm (s j) := by
-        simpa [q] using congrArg (· + k) (ZMod.val_injective n he)
-      rw [u.symm.injective he', b.detDualEquiv_self]
+    refine chargeNorm_congr b _ q _ fun j l _ ↦ ?_
     symm
     simp only [Function.comp_apply, he]
     exact hA.lt_iff_lt (ZMod.val_lt _) (ZMod.val_lt _)

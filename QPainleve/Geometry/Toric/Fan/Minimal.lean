@@ -36,16 +36,6 @@ namespace TauCeti.Toric.Fan
 variable {N V : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {Φ : Fan i}
 
-private theorem ray_toCone_le_of_eq_nonneg_smul_add (r : Φ.Ray) (σ : Φ.cones)
-    {p q : Φ.Ray} (hp : p.toCone ≤ σ) (hq : q.toCone ≤ σ) {x y : ℤ}
-    (hx : 0 ≤ x) (hy : 0 ≤ y)
-    (hr : r.primitiveGenerator = x • p.primitiveGenerator + y • q.primitiveGenerator) :
-    r.toCone ≤ σ := by
-  rw [r.toCone_le_iff, hr, map_add, map_zsmul, map_zsmul,
-    ← Int.cast_smul_eq_zsmul ℝ, ← Int.cast_smul_eq_zsmul ℝ]
-  exact σ.val.add_mem (σ.val.smul_mem (by exact_mod_cast hx) (hp p.primitiveGenerator_mem))
-    (σ.val.smul_mem (by exact_mod_cast hy) (hq q.primitiveGenerator_mem))
-
 section Cyclic
 
 variable {n : ℕ} (u : ZMod n ≃ Φ.Ray)
@@ -56,19 +46,12 @@ variable {n : ℕ} (u : ZMod n ≃ Φ.Ray)
 local notation "v[" j "]" => Ray.primitiveGenerator (u j)
 local notation "a[" j "]" => b.detDualEquiv v[j - 1] v[j + 1]
 
-include hu in
-private theorem succ_ne (j : ZMod n) : u j ≠ u (j + 1) := by
-  intro h
-  have hd := (hu j).1
-  rw [← h, b.detDualEquiv_self] at hd
-  omega
-
 include hΦ hu in
 private theorem exists_basis_of_cyclic_succ (j : ZMod n) :
     ∃ c : Basis (Fin 2) ℤ N, c 0 = v[j] ∧ c 1 = v[j + 1] := by
   obtain ⟨σ, hp, hq⟩ := (hu j).2
   exact exists_basis_of_ray_ne_of_le ((isRegular_iff.mp hΦ) _ σ.property)
-    (by simpa using Module.finrank_eq_card_basis b) (succ_ne u b hu j) hp hq
+    (by simpa using Module.finrank_eq_card_basis b) (cyclicRay_ne_succ u b hu j) hp hq
 
 include hu in
 private theorem det_prev (j : ZMod n) : b.detDualEquiv v[j] v[j - 1] = -1 := by
@@ -287,7 +270,7 @@ private theorem repr_pos_of_outside_triangle {j t : ZMod n} (c : Basis (Fin 2) �
     rintro ⟨hx, hy⟩
     obtain ⟨σ, hp, hr⟩ := (hu (j - 1)).2
     rw [sub_add_cancel] at hr
-    have hne := succ_ne u b hu (j - 1)
+    have hne := cyclicRay_ne_succ u b hu (j - 1)
     rw [sub_add_cancel] at hne
     rcases ray_eq_or_eq_of_le ((isRegular_iff.mp hΦ) _ σ.property) hN hne hp hr
       (ray_toCone_le_of_eq_nonneg_smul_add (u t) σ hp hr hx hy ht) with he | he
@@ -299,7 +282,8 @@ private theorem repr_pos_of_outside_triangle {j t : ZMod n} (c : Basis (Fin 2) �
       rw [ht, htri, sub_smul, smul_sub, smul_neg, neg_smul, neg_smul, neg_neg]
       abel
     obtain ⟨σ, hr, hq⟩ := (hu j).2
-    rcases ray_eq_or_eq_of_le ((isRegular_iff.mp hΦ) _ σ.property) hN (succ_ne u b hu j) hr hq
+    rcases ray_eq_or_eq_of_le ((isRegular_iff.mp hΦ) _ σ.property) hN
+      (cyclicRay_ne_succ u b hu j) hr hq
       (ray_toCone_le_of_eq_nonneg_smul_add (u t) σ hr hq (sub_nonneg.mpr hy)
         (neg_nonneg.mpr hx) ht') with he | he
     · exact ht₁ (u.injective he)

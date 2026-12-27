@@ -24,7 +24,15 @@ variable {ι N : Type*} [Fintype ι] [AddCommGroup N] (v : ι → N)
 
 local notation "V" => Fintype.linearCombination ℤ v
 
-variable {R : Type*} [CommRing R] (t : ι → Rˣ) [DecidableEq ι]
+variable {R : Type*} [CommRing R] (t : ι → Rˣ)
+
+/-- The signed period character commutes with every coefficient change. -/
+theorem map_periodMap {S : Type*} [CommRing S] (f : R →+* S) (x : Multiplicative (V).ker) :
+    Units.map (f : R →* S) (periodMap v t x) =
+      periodMap v (fun j ↦ Units.map (f : R →* S) (t j)) x := by
+  simp only [periodMap_apply, map_torusCharacter, Units.map_neg, map_inv]
+
+variable [DecidableEq ι]
 
 /-- The signed period for a difference on coincident rays. -/
 theorem periodMap_sub_single {i j : ι}

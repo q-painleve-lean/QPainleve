@@ -7,6 +7,7 @@ module
 
 public import QPainleve.Geometry.Toric.RelationNorm
 public import QPainleve.Geometry.Toric.CharacterTorus.PeriodMap
+import Mathlib.RingTheory.Ideal.Quotient.Basic
 
 /-!
 # Root periods of pairs of toric centers
@@ -18,6 +19,8 @@ into a ratio and addition on opposite rays into an inverse product.
 public section
 
 namespace QPainleve.Toric
+
+universe u
 
 open TauCeti.SplitTorus Multiplicative
 
@@ -46,6 +49,36 @@ theorem avoidsRootPowers_iff_of_field {K : Type*} [Field K] (t : ι → Kˣ) (q 
   simp only [avoidsRootPowers_iff, isUnit_iff_ne_zero, sub_ne_zero, ne_eq, Units.val_inj]
 
 variable {b v t q}
+
+/-- Root avoidance is preserved by arbitrary changes of coefficient ring. -/
+theorem AvoidsRootPowers.map (h : AvoidsRootPowers b v t q) {S : Type*} [CommRing S]
+    (f : R →+* S) :
+    AvoidsRootPowers b v (fun j ↦ Units.map (f : R →* S) (t j)) (Units.map (f : R →* S) q) := by
+  intro x hx n
+  have he := (h x hx n).map f
+  rw [map_sub] at he
+  rw [← map_periodMap v t f, ← map_zpow]
+  exact he
+
+/-- It suffices to test the signed root periods at every field-valued point.
+This includes rings with nilpotents and fields of positive characteristic. -/
+theorem avoidsRootPowers_iff_forall_field {R : Type u} [CommRing R] (t : ι → Rˣ) (q : Rˣ) :
+    AvoidsRootPowers b v t q ↔ ∀ (K : Type u) [Field K] (f : R →+* K),
+      ∀ x : (A).ker, relationNorm b v x = 2 → ∀ n : ℤ,
+        periodMap v (fun j ↦ Units.map (f : R →* K) (t j)) (ofAdd x) ≠
+          Units.map (f : R →* K) q ^ n := by
+  refine ⟨fun h K _ f ↦ (avoidsRootPowers_iff_of_field b v _ _).mp (h.map f), ?_⟩
+  intro hf x hx n
+  by_contra hn
+  obtain ⟨m, hm, ha⟩ := exists_max_ideal_of_mem_nonunits hn
+  let := Ideal.Quotient.field m
+  let f := Ideal.Quotient.mk m
+  have he := hf (R ⧸ m) f x hx n
+  apply he
+  rw [← map_periodMap v t f, ← map_zpow, ← Units.val_inj, ← sub_eq_zero]
+  have heq := (Ideal.Quotient.eq_zero_iff_mem.mpr ha)
+  rw [map_sub] at heq
+  exact heq
 
 /-- For centers on the same ray, the ratio differs from each multiplier power by a unit. -/
 theorem AvoidsRootPowers.isUnit_div_sub_zpow (h : AvoidsRootPowers b v t q)
