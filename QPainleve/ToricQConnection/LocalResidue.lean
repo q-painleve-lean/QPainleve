@@ -6,9 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.LaurentSeries.Matrix.TraceResidue
-public import TauCeti.RingTheory.LaurentSeries.Rescale
 import QPainleve.LinearAlgebra.SesquilinearForm.Fixed
-import Mathlib.Algebra.Ring.Action.ConjAct
 
 /-!
 # Local annihilators in the toric tangent complex
@@ -43,39 +41,6 @@ theorem mem_finite_tangent_annihilator_iff {w : R⸨X⸩ˣ}
         ∀ i j, (A.val * G * (A⁻¹).val) i j ∈ lattice R R 0 := by
   simpa using mem_traceResidue_orthogonal_lattice_sup_map hw
     (by simpa using hinv) 0 0 (A⁻¹).val A.val G
-
-/-- Adjoint transport on local endomorphisms, with the variable
-scaled by `q` and the frame changed by `A`. -/
-def localAdjointTransport (q : Rˣ) (A : (Matrix n n R⸨X⸩)ˣ) :
-    Matrix n n R⸨X⸩ ≃ₐ[R] Matrix n n R⸨X⸩ := by
-  let : SMulCommClass (ConjAct (Matrix n n R⸨X⸩)ˣ) R (Matrix n n R⸨X⸩) :=
-    ⟨fun g t Y ↦ by simp [ConjAct.units_smul_def]⟩
-  exact (rescale q).mapMatrix.trans
-    (MulSemiringAction.toAlgEquiv R _ (ConjAct.toConjAct A⁻¹))
-
-@[simp] theorem localAdjointTransport_apply (q : Rˣ) (A : (Matrix n n R⸨X⸩)ˣ)
-    (F : Matrix n n R⸨X⸩) :
-    localAdjointTransport q A F = (A⁻¹).val * F.map (rescale q) * A.val := by
-  simp [localAdjointTransport, ConjAct.units_smul_def]
-
-/-- Inverse transport changes frame back before undoing the rescaling. -/
-@[simp] theorem localAdjointTransport_symm_apply (q : Rˣ) (A : (Matrix n n R⸨X⸩)ˣ)
-    (F : Matrix n n R⸨X⸩) :
-    (localAdjointTransport q A).symm F = (A.val * F * (A⁻¹).val).map (rescale q⁻¹) := by
-  simp [localAdjointTransport, AlgEquiv.mapMatrix_symm, ConjAct.units_smul_def, map_inv,
-    AlgEquiv.aut_inv]
-
-/-- At a logarithmic puncture, the trace residue form is preserved by the
-combined change of coordinate and change of frame. -/
-theorem traceResidue_localAdjointTransport (q : Rˣ) (A : (Matrix n n R⸨X⸩)ˣ)
-    (F G : Matrix n n R⸨X⸩) :
-    traceResidue ((unitX : R⸨X⸩ˣ)⁻¹).val n
-        (localAdjointTransport q A F) (localAdjointTransport q A G) =
-      traceResidue ((unitX : R⸨X⸩ˣ)⁻¹).val n F G := by
-  rw [val_inv_unitX, traceResidue_single_neg_one, traceResidue_single_neg_one,
-    ← map_mul, localAdjointTransport_apply, Matrix.trace_units_conj',
-    ← AddMonoidHom.map_trace, coeff_rescale]
-  simp
 
 variable {R : Type*} [CommRing R]
 

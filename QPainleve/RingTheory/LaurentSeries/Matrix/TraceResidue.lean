@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.RingTheory.LaurentSeries.Matrix.AdjointTransport
 public import QPainleve.LinearAlgebra.Matrix.Trace.Orthogonal
 public import TauCeti.RingTheory.LaurentSeries.CoefficientDuality
 
@@ -120,5 +121,17 @@ theorem traceResidue_single_neg_one (F G : Matrix n n R⸨X⸩) :
   rw [traceResidue_apply]
   simpa using
     (coeff_single_mul_add (r := (1 : R)) (x := (F * G).trace) (b := -1) (a := 0))
+
+/-- At a logarithmic puncture, the trace residue form is preserved by the
+combined change of coordinate and change of frame. -/
+theorem traceResidue_localAdjointTransport [DecidableEq n] (q : Rˣ) (A : (Matrix n n R⸨X⸩)ˣ)
+    (F G : Matrix n n R⸨X⸩) :
+    traceResidue ((unitX : R⸨X⸩ˣ)⁻¹).val n
+        (localAdjointTransport q A F) (localAdjointTransport q A G) =
+      traceResidue ((unitX : R⸨X⸩ˣ)⁻¹).val n F G := by
+  rw [val_inv_unitX, traceResidue_single_neg_one, traceResidue_single_neg_one,
+    ← map_mul, localAdjointTransport_apply, Matrix.trace_units_conj',
+    ← AddMonoidHom.map_trace, coeff_rescale]
+  simp
 
 end TauCeti.LaurentSeries
