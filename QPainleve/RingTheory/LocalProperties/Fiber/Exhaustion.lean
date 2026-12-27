@@ -37,11 +37,8 @@ theorem range_eq_of_le_of_injective_fibers [Module.Finite R A] [Module.Finite R 
     (hr : ∀ (p : Ideal R) [p.IsMaximal], finrank p.ResidueField (p.ResidueField ⊗[R] A) =
       finrank p.ResidueField (p.ResidueField ⊗[R] B)) :
     range f = range g := by
-  let e := LinearEquiv.ofInjective g hg
-  let t := e.symm.toLinearMap ∘ₗ f.codRestrict (range g) (fun x ↦ h ⟨x, rfl⟩)
-  have he : g ∘ₗ t = f := by
-    ext x
-    exact congrArg Subtype.val (e.apply_symm_apply ⟨f x, h ⟨x, rfl⟩⟩)
+  let t := f.codRestrictOfInjective g hg fun x ↦ h ⟨x, rfl⟩
+  have he : g ∘ₗ t = f := f.codRestrictOfInjective_comp g hg _
   have ht : Function.Surjective t := by
     apply surjective_of_lTensor_residueField_maximal t
     intro p _
@@ -129,30 +126,19 @@ theorem surjective_of_directed_range_of_exact_fibers (i : ι) :
   · exact fun j p _ ↦ (exact_lTensor_iff_injective_lTensor_liftQ _
       (he j).linearMap_ker_eq.ge).mp (hf j p)
 
-end
-
-variable
-  (hi : ∀ i (p : PrimeSpectrum R), Function.Injective ((f i).lTensor p.asIdeal.ResidueField))
-  (hf : ∀ i (p : PrimeSpectrum R), Function.Exact ((f i).lTensor p.asIdeal.ResidueField)
-    ((g i).lTensor p.asIdeal.ResidueField))
-  (hr : ∀ i (p : PrimeSpectrum R),
-    finrank p.asIdeal.ResidueField (p.asIdeal.ResidueField ⊗[R] V i) =
-    d p + finrank p.asIdeal.ResidueField (p.asIdeal.ResidueField ⊗[R] U i))
-
-include hi hf hr
-
 /-- If the presenting modules are finite and the middle terms projective, the
 exhausted module is finite projective of the specified rank on every fiber. -/
 theorem finite_projective_of_directed_range_of_exact_fibers
-    (i : ι) [Module.Finite R (U i)] [Module.Projective R (V i)] :
+    (i : ι) [Module.Finite R (U i)] [Module.Projective R (V i)]
+    (hri : ∀ p : PrimeSpectrum R,
+      finrank p.asIdeal.ResidueField (p.asIdeal.ResidueField ⊗[R] V i) =
+      d p + finrank p.asIdeal.ResidueField (p.asIdeal.ResidueField ⊗[R] U i)) :
     Module.Finite R P ∧ Module.Projective R P ∧
       ∀ p : PrimeSpectrum R,
         finrank p.asIdeal.ResidueField (p.asIdeal.ResidueField ⊗[R] P) = d p := by
   have hs := surjective_of_directed_range_of_exact_fibers (d := d) f g hd hex he
-    (fun j m hm ↦ hi j ⟨m, hm.isPrime⟩) (fun j m hm ↦ hf j ⟨m, hm.isPrime⟩)
-    (fun j m hm ↦ hr j ⟨m, hm.isPrime⟩) i
-  have hleft := (f i).exists_leftInverse_iff_forall_injective_lTensor_residueField.mpr
-    (fun I hI ↦ hi i ⟨I, hI.isPrime⟩)
+    hi hf hr i
+  have hleft := (f i).exists_leftInverse_iff_forall_injective_lTensor_residueField.mpr (hi i)
   obtain ⟨t, ht⟩ := hleft
   have hinj := injective_of_comp_eq_id _ _ ht
   have hright := ((he i).split_tfae hinj hs).out 2 1
@@ -160,8 +146,13 @@ theorem finite_projective_of_directed_range_of_exact_fibers
   refine ⟨Module.Finite.of_surjective _ hs, Module.Projective.of_split _ _ hsg, fun p ↦ ?_⟩
   let e := (he i).linearEquivOfSurjective hs
   rw [← (LinearEquiv.baseChange R p.asIdeal.ResidueField _ _ e).finrank_eq]
+  have hi' : Function.Injective ((f i).lTensor p.asIdeal.ResidueField) := by
+    apply injective_of_comp_eq_id _ (t.lTensor p.asIdeal.ResidueField)
+    rw [← lTensor_comp, ht, lTensor_id]
   exact Nat.add_right_cancel ((finrank_baseChange_quotient_range_add (f i)
-    p.asIdeal.ResidueField (hi i p)).trans (hr i p))
+    p.asIdeal.ResidueField hi').trans (hri p))
+
+end
 
 end
 

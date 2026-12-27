@@ -86,15 +86,15 @@ variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
   {F : ι → ℤ → Submodule R M}
 
 /-- A positive intersection has the prescribed rank, and tensoring its inclusion
-identifies it with the intersection of the images in each residue field. -/
+identifies it with the intersection of the images in each maximal residue field. -/
 structure HasExpectedFibers (F : ι → ℤ → Submodule R M) (d : ι → ℤ) : Prop where
   finite : ∀ h, h ⬝ᵥ d < 1 → Module.Finite R (intersectionStep F h)
   projective : ∀ h, h ⬝ᵥ d < 1 → Module.Projective R (intersectionStep F h)
-  injective : ∀ h, h ⬝ᵥ d < 1 → ∀ p : PrimeSpectrum R,
-    Function.Injective ((intersectionStep F h).subtype.lTensor p.asIdeal.ResidueField)
-  intersection : ∀ h, h ⬝ᵥ d < 1 → ∀ p : PrimeSpectrum R,
-    (⨅ i, range ((F i (h i)).subtype.lTensor p.asIdeal.ResidueField)) =
-      range ((intersectionStep F h).subtype.lTensor p.asIdeal.ResidueField)
+  injective : ∀ h, h ⬝ᵥ d < 1 → ∀ (p : Ideal R) [p.IsMaximal],
+    Function.Injective ((intersectionStep F h).subtype.lTensor p.ResidueField)
+  intersection : ∀ h, h ⬝ᵥ d < 1 → ∀ (p : Ideal R) [p.IsMaximal],
+    (⨅ i, range ((F i (h i)).subtype.lTensor p.ResidueField)) =
+      range ((intersectionStep F h).subtype.lTensor p.ResidueField)
   rank : ∀ h, h ⬝ᵥ d < 1 → ∀ p : PrimeSpectrum R,
     finrank p.asIdeal.ResidueField (p.asIdeal.ResidueField ⊗[R] intersectionStep F h) =
       (1 - h ⬝ᵥ d).toNat
@@ -126,15 +126,15 @@ theorem finite_projective_grade (ha : ∀ i, Antitone (F i)) (hex : ∀ i, ⨆ n
       (intersectionStep F (b.val + Pi.single j 1)).subtype := by
     ext x
     simp [f]
-  have hi (b : I) (p : PrimeSpectrum R) :
-      Function.Injective ((f b).lTensor p.asIdeal.ResidueField) := by
+  have hi (b : I) (p : Ideal R) [p.IsMaximal] :
+      Function.Injective ((f b).lTensor p.ResidueField) := by
     apply Function.Injective.of_comp
-      (f := (intersectionStep F b.val).subtype.lTensor p.asIdeal.ResidueField)
+      (f := (intersectionStep F b.val).subtype.lTensor p.ResidueField)
     rw [← coe_comp, ← lTensor_comp, hc]
     exact (hr.injective _ (hn b) p)
-  have hf (b : I) (p : PrimeSpectrum R) :
-      Function.Exact ((f b).lTensor p.asIdeal.ResidueField)
-        ((g b).lTensor p.asIdeal.ResidueField) := by
+  have hf (b : I) (p : Ideal R) [p.IsMaximal] :
+      Function.Exact ((f b).lTensor p.ResidueField)
+        ((g b).lTensor p.ResidueField) := by
     apply exact_lTensor_toGrade (ha j) b.property.1 _ (hr.injective _ (hp b) p)
     rw [← (hr.intersection _ (hn b) p), ← (hr.intersection _ (hp b) p)]
     refine le_iInf fun i ↦ ?_
@@ -155,10 +155,10 @@ theorem finite_projective_grade (ha : ∀ i, Antitone (F i)) (hex : ∀ i, ⨆ n
   have hd' := directed_range_toGrade (j := j) (s := s) ha hd
   have hex' := iSup_range_toGrade ha hex hk s
   obtain ⟨hfin, hproj, hdim⟩ := finite_projective_of_directed_range_of_exact_fibers
-    (d := fun _ ↦ (d j).toNat) f g hd' hex' he hi hf dim i
+    (d := fun _ ↦ (d j).toNat) f g hd' hex' he hi hf (fun b m hm ↦ dim b ⟨m, hm.isPrime⟩) i (dim i)
   exact ⟨hfin, hproj, hdim, surjective_of_directed_range_of_exact_fibers
     (d := fun _ ↦ (d j).toNat) f g hd' hex' he
-      (fun b m hm ↦ hi b ⟨m, hm.isPrime⟩) (fun b m hm ↦ hf b ⟨m, hm.isPrime⟩)
+      hi hf
       (fun b m hm ↦ dim b ⟨m, hm.isPrime⟩)⟩
 
 end QPainleve.ToricQConnection.Filtration
