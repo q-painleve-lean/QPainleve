@@ -8,6 +8,7 @@ module
 public import TauCeti.Algebra.QuantumTorus.Basic
 public import QPainleve.Algebra.MonoidAlgebra.Twisted.BaseChange
 import QPainleve.Algebra.Group.Commute
+import QPainleve.RingTheory.Coprime.Lemmas
 import Mathlib.Algebra.Divisibility.Prod
 import TauCeti.LinearAlgebra.Determinant.Prod
 public import QPainleve.LinearAlgebra.Determinant.Dual.Basic
@@ -50,6 +51,15 @@ theorem ε_eq_zero_iff (m : ℤ × ℤ) : ε m = 0 ↔ Even m := by
 @[simp] theorem ε_neg (m : ℤ × ℤ) : ε (-m) = ε m :=
   ε_map (AddEquiv.neg _) m
 
+/-- The parity correction is one outside the doubled lattice. -/
+theorem ε_of_not_even {v : ℤ × ℤ} (h : ¬ Even v) : ε v = 1 := by
+  rw [← ε_eq_zero_iff, ε_def] at h
+  rw [ε_def, ite_eq_right (fun he ↦ h (ite_eq_left he))]
+
+/-- The parity correction is one on a primitive character. -/
+theorem ε_of_isCoprime {a m : ℤ} (h : IsCoprime a m) : ε (a, m) = 1 :=
+  ε_of_not_even (h.not_even_prod (by decide))
+
 /-- Power of the multiplier in the ordered expression for a normalized monomial. -/
 def weight (m : ℤ × ℤ) : ℤ := (m.1 * m.2 - m.1 + m.2 - ε m) / 2
 
@@ -69,6 +79,30 @@ theorem twice_weight (m : ℤ × ℤ) :
   rcases Int.emod_two_eq_zero_or_one m.1 with h₁ | h₁ <;>
     rcases Int.emod_two_eq_zero_or_one m.2 with h₂ | h₂ <;>
     simp only [h₁, h₂] at h ⊢ <;> norm_num at h ⊢ <;> omega
+
+/-- At the origin the torus normalization cancels the carry in a full turn. -/
+theorem weight_neg_fst (a m : ℤ) :
+    weight (-a, m) = -((a - 1) * (m - 1) / 2) := by
+  have he := twice_weight (-a, m)
+  rw [ε_def] at he
+  dsimp only at he
+  ring_nf at he ⊢
+  split at he <;> omega
+
+/-- At infinity the opposite character contributes the degree shift m − 1
+before taking the normalized inverse. -/
+theorem weight_of_not_even {a m : ℤ} (h : ¬ Even (a, m)) :
+    weight (a, m) = (a - 1) * (m - 1) / 2 + m - 1 := by
+  have he := twice_weight (a, m)
+  rw [ε_of_not_even h] at he
+  dsimp only at he
+  ring_nf at he ⊢
+  omega
+
+/-- The weight of a primitive character at infinity. -/
+theorem weight_of_isCoprime {a m : ℤ} (h : IsCoprime a m) :
+    weight (a, m) = (a - 1) * (m - 1) / 2 + m - 1 :=
+  weight_of_not_even (h.not_even_prod (by decide))
 
 @[simp] theorem weight_neg (m : ℤ × ℤ) :
     weight (-m) = weight m + m.1 - m.2 := by
@@ -254,6 +288,17 @@ theorem ZUnit_inv_eq_map_mul (m : ℤ × ℤ) :
     ZUnit q m * ZUnit q n =
       Units.map (algebraMap R (Torus q)) (q ^ twist m n) * ZUnit q (m + n) :=
   Units.ext <| by simp [Algebra.smul_def, -map_zpow]
+
+/-- The eigenvalue of the opposite character includes the parity correction. -/
+theorem apply_Z_neg_of_eigen {M : Type*} [AddCommMonoid M] [Module R M]
+    {q t : Rˣ} (ρ : Torus q →ₐ[R] Module.End R M) {v : ℤ × ℤ} {x : M}
+    (h : ρ (Z q v) x = (t : R) • x) :
+    ρ (Z q (-v)) x = (↑(q ^ (-ε v) * t⁻¹) : R) • x := by
+  have he := congrArg (fun z ↦ ρ z x) (Z_mul q (-v) (- -v))
+  rw [map_mul, mul_apply_eq_comp, twist_neg, ε_neg, add_neg_cancel, Z_zero, map_smul,
+    map_one, LinearMap.smul_apply, one_apply_eq_self, neg_neg, h, map_smul] at he
+  rw [mul_comm, Units.val_mul, mul_smul, ← he, ← mul_smul, ← Units.val_mul,
+    inv_mul_cancel, Units.val_one, one_smul]
 
 /-- Change to the ordered monomials, without adjoining a square root. -/
 def orderedEquiv : Torus q ≃ₐ[R] QuantumTorus R (ℤ × ℤ) q ordered :=
