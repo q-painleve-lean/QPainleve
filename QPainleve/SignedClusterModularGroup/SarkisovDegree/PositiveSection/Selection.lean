@@ -6,11 +6,12 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Data.Finset.Sort
+public import Mathlib.Data.Finset.Card
 public import Mathlib.Order.Fin.Basic
 public import Mathlib.Order.Prod.Lex.Basic
 
 import QPainleve.Data.Fin.Finset
+import TauCeti.Data.Finset.Max
 
 /-!
 # Selection of successive positive-section pivots
@@ -46,38 +47,39 @@ structure IsPositiveSectionSelection (s : Finset ι) (order : ι → α) (steps 
 The caller supplies the candidate set, so positivity is a separate geometric condition. -/
 def positiveSectionSelection (s : Finset ι) (order : ι → α) (steps : ℕ) : Finset ι :=
   let key (i : ι) := toLex (OrderDual.toDual (order i), i)
-  let r (i j : ι) := key i ≤ key j
-  let : DecidableRel r := fun i j ↦ inferInstanceAs (Decidable (key i ≤ key j))
-  let : IsTrans ι r := ⟨fun _ _ _ ↦ le_trans⟩
-  let : Std.Total r := ⟨fun i j ↦ le_total (key i) (key j)⟩
-  let : Std.Antisymm r := ⟨fun _ _ hij hji ↦
-    congrArg (fun x ↦ (ofLex x).2) (le_antisymm hij hji)⟩
-  ((s.sort r).take steps).toFinset
+  s.filter fun i ↦ (s.filter fun j ↦ key j < key i).card < min steps s.card
 
-/-- Sorting by the two priorities fills exactly the requested number of available slots. -/
+/-- The selected stages form the initial segment of the lexicographic priority order. -/
 theorem isPositiveSectionSelection (s : Finset ι) (order : ι → α) (steps : ℕ) :
     IsPositiveSectionSelection s order steps (positiveSectionSelection s order steps) := by
   unfold positiveSectionSelection
-  extract_lets key r _ _ _ _
-  let ordered := s.sort r
-  let top := (ordered.take steps).toFinset
-  have hsorted : ordered.Pairwise r := s.pairwise_sort r
-  have horder (i) (hi : i ∈ top) (j) (hj : j ∈ s) (hj' : j ∉ top) :
-      order j ≤ order i ∧ (order i = order j → i ≤ j) := by
-    have hm : j ∈ ordered.take steps ++ ordered.drop steps := by
-      rw [List.take_append_drop]
-      exact (Finset.mem_sort r).mpr hj
-    have htail := (List.mem_append.mp hm).resolve_left (mt List.mem_toFinset.mpr hj')
-    exact Prod.Lex.toLex_le_toLex'.mp
-      (hsorted.rel_of_mem_take_of_mem_drop (List.mem_toFinset.mp hi) htail)
-  refine ⟨fun _ hi ↦ (Finset.mem_sort r).mp (List.mem_of_mem_take (List.mem_toFinset.mp hi)),
-    ?_, ?_, fun i hi j hj hj' ↦ (horder i hi j hj hj').1⟩
-  · exact (List.toFinset_card_of_nodup ((s.sort_nodup r).sublist
-      (List.take_sublist steps ordered))).trans (by rw [List.length_take, Finset.length_sort])
-  · intro i hi j hj hji hle
-    by_contra hj'
-    obtain ⟨h, ht⟩ := horder i hi j hj hj'
-    exact hji.not_ge (ht (le_antisymm hle h))
+  extract_lets key
+  obtain ⟨t, hsub, hc, hle⟩ := s.exists_subset_card_eq_forall_le key (min_le_right steps s.card)
+  have he : (s.filter fun i ↦ (s.filter fun j ↦ key j < key i).card < min steps s.card) = t := by
+    ext i
+    rw [Finset.mem_filter, ← hc]
+    constructor
+    · rintro ⟨hi, hlt⟩
+      by_contra ht
+      refine hlt.not_ge (Finset.card_le_card fun j hj ↦ Finset.mem_filter.mpr ⟨hsub hj, ?_⟩)
+      exact lt_of_le_of_ne (hle j hj i hi ht) fun h ↦
+        ht ((show j = i from congrArg (fun x ↦ (ofLex x).2) h) ▸ hj)
+    · intro hi
+      refine ⟨hsub hi, Finset.card_lt_card ⟨?_, fun hs ↦ ?_⟩⟩
+      · intro j hj
+        obtain ⟨hj, hlt⟩ := Finset.mem_filter.mp hj
+        by_contra ht
+        exact hlt.not_ge (hle i hi j hj ht)
+      · exact lt_irrefl _ (Finset.mem_filter.mp (hs hi)).2
+  rw [he]
+  have hp (i) (hi : i ∈ t) (j) (hj : j ∈ s) (hj' : j ∉ t) :
+      order j ≤ order i ∧ (order i = order j → i ≤ j) :=
+    Prod.Lex.toLex_le_toLex'.mp (hle i hi j hj hj')
+  refine ⟨hsub, hc, ?_, fun i hi j hj hj' ↦ (hp i hi j hj hj').1⟩
+  intro i hi j hj hji hij
+  by_contra hj'
+  obtain ⟨h, ht⟩ := hp i hi j hj hj'
+  exact hji.not_ge (ht (le_antisymm hij h))
 
 namespace IsPositiveSectionSelection
 
