@@ -90,15 +90,15 @@ theorem directed_range_toGrade (ha : ∀ i, Antitone (F i)) (hd : 0 ≤ d) :
   obtain ⟨e, hb, hc⟩ := directed_bounds hd b c
   exact ⟨e, range_toGrade_mono ha _ _ hb, range_toGrade_mono ha _ _ hc⟩
 
-/-- Every grade class can be represented inside some positive intersection. -/
+/-- Every grade class has a representative in a positive intersection whenever
+admissible bounds refine all tuples fixing this step, even for signed weights. -/
 theorem iSup_range_toGrade (ha : ∀ i, Antitone (F i)) (hex : ∀ i, ⨆ n, F i n = ⊤)
-    (hd : 0 ≤ d) (s : ℤ) (hb : Nonempty (Bounds d j s)) :
+    (s : ℤ) (href : ∀ a : ι → ℤ, a j = s → ∃ b : Bounds d j s, b.val ≤ a) :
     ⨆ b : Bounds d j s, range (toGrade F b.property.1) = ⊤ := by
   rw [eq_top_iff]
   intro y _
   obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective _ y
-  obtain ⟨b, hb⟩ := exists_mem_intersectionStep ha hex
-    (fun _ ↦ exists_bounds_le_of_nonempty hd hb) x.property
+  obtain ⟨b, hb⟩ := exists_mem_intersectionStep ha hex href x.property
   refine le_iSup (fun c : Bounds d j s ↦ range (toGrade F c.property.1)) b
     (show Submodule.Quotient.mk x ∈ range (toGrade F b.property.1) from
       ⟨⟨x.val, hb⟩, by rw [toGrade_apply]⟩)
@@ -172,7 +172,7 @@ theorem finite_projective_grade (ha : ∀ i, Antitone (F i)) (hex : ∀ i, ⨆ n
     have := b.property.2
     omega
   have hd' := directed_range_toGrade (j := j) (s := s) ha hd
-  have hex' := iSup_range_toGrade ha hex hd s ⟨i⟩
+  have hex' := iSup_range_toGrade ha hex s (fun _ ↦ exists_bounds_le_of_nonempty hd ⟨i⟩)
   obtain ⟨hfin, hproj, hdim⟩ := finite_projective_of_directed_range_of_exact_fibers
     (d := fun _ ↦ (d j).toNat) f g hd' hex' he hi hf (fun b m hm ↦ dim b ⟨m, hm.isPrime⟩) i (dim i)
   exact ⟨hfin, hproj, hdim, surjective_of_directed_range_of_exact_fibers
