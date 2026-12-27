@@ -10,6 +10,7 @@ public import QPainleve.AlgebraicGeometry.Chow.NodalIntersection
 public import QPainleve.AlgebraicGeometry.Chow.Nef.Basic
 import QPainleve.AlgebraicGeometry.CartierDivisor.Support
 import QPainleve.AlgebraicGeometry.Curves.DualGraph.Cycle.Basic
+import QPainleve.LinearAlgebra.BilinearForm.Cycle.Basic
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
 import TauCeti.AlgebraicGeometry.Scheme.DiscreteValuationStalk
 
@@ -90,27 +91,22 @@ theorem intersectionBilinForm_eq_of_nodal_cycle {I : X.IdealSheafData}
     apply (Chow.classIntersectionNumber_weilToLineBundleClassHom_self_eq_zero_iff k hdim hW
       (by simpa only [hclass, toMul_ofMul] using hnef)).mp
       (by simpa only [hclass, toMul_ofMul] using hsq) _ (hmem i)
-  let F (i j : ZMod n) : ℤ := -2 * (if i = j then 1 else 0) +
-    (if j = i + 1 then 1 else 0) + (if j = i - 1 then 1 else 0)
-  have hoff (i j : ZMod n) (hij : i ≠ j) : B (D(p i)) (D(p j)) = F i j := by
+  have hoff : (B).HasCyclePairings (fun i ↦ D(p i)) := by
+    rw [BilinForm.hasCyclePairings_iff]
+    intro i j hij
     rw [Chow.intersectionBilinForm_apply, toMul_ofMul, toMul_ofMul,
       Chow.classIntersectionNumber_eq_ncard_of_nodal hI hnodal (p.injective.ne hij)
         ((hp _).mpr (Set.mem_range_self i)) ((hp _).mpr (Set.mem_range_self j)),
       hinc i j hij, Set.ncard_image_of_injective _ node.injective,
       DualGraph.ncard_cycle_edges_of_ne i j hij]
-    simp [F, hij, apply_ite ((↑) : ℕ → ℤ)]
+    simp only [Nat.cast_add, apply_ite ((↑) : ℕ → ℤ), Nat.cast_zero, Nat.cast_one,
+      eq_sub_iff_add_eq, (eq_comm : j + 1 = i ↔ i = j + 1)]
   intro i j
-  by_cases hij : i = j
-  · subst j
-    -- The off-diagonal entries agree, and both rows sum to zero.
-    have hsumF : ∑ l, F i l = 0 := by
-      simp [F, Finset.sum_add_distrib, Finset.sum_ite_eq, Finset.sum_ite_eq']
-    have hsum : ∑ l, (B (D(p i)) (D(p l)) - F i l) = 0 := by
-      rw [Finset.sum_sub_distrib, ← BilinForm.sum_right, hzero, hsumF, sub_zero]
-    have hsingle := Finset.sum_eq_single i
-      (s := Finset.univ) (f := fun l ↦ B (D(p i)) (D(p l)) - F i l)
-      (fun l _ hli ↦ sub_eq_zero.mpr (hoff i l hli.symm)) (by simp)
-    exact sub_eq_zero.mp (hsingle.symm.trans hsum)
-  · exact hoff i j hij
+  have he := congrFun (congrFun (hoff.gram_eq_neg_cyclicLaplacian_iff.mpr hzero) i) j
+  rw [Matrix.of_apply, Matrix.neg_apply, cyclicLaplacian_apply] at he
+  rw [he]
+  simp only [eq_sub_iff_add_eq, (eq_comm : i + 1 = j ↔ j = i + 1),
+    (eq_comm : j + 1 = i ↔ i = j + 1)]
+  split <;> ring
 
 end QPainleve.BoundaryCycle

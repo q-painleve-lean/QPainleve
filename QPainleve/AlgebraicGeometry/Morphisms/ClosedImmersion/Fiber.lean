@@ -8,7 +8,7 @@ module
 public import TauCeti.AlgebraicGeometry.Fibers.Composition
 
 import QPainleve.AlgebraicGeometry.Fiber
-import QPainleve.RingTheory.LocalProperties.Fiber
+import QPainleve.RingTheory.LocalProperties.Fiber.Basic
 import TauCeti.AlgebraicGeometry.Morphisms.Finite.ContractedCurve
 import TauCeti.AlgebraicGeometry.ResidueField
 

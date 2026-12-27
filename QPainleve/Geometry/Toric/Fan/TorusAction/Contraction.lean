@@ -42,7 +42,7 @@ universe u
 
 variable (K : Type u) [Field K] {N : Type u} {V : Type*}
   [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
-  {i : N →+ V} {Φ : Fan i} [Nonempty Φ.cones]
+  {i : N →+ V} {Φ : Fan i}
   {n : ℕ} (b : Module.Basis (Fin 2) ℤ N) (s : Fin n → Φ.Ray) (c d : Fin n → Kˣ)
 
 local notation "S" => Spec (CommRingCat.of K)
@@ -75,7 +75,6 @@ structure ContractedToricTranslation
   /-- The lift commutes with the projections to the contractions. -/
   commutes : p ≫ e.hom = iso.hom ≫ q
 
-omit [Nonempty Φ.cones] in
 variable {b s c d} in
 /-- The translating character determines its ordered lift. -/
 @[ext]
@@ -125,6 +124,8 @@ theorem ContractedToricTranslation.comap_boundary
     D.isReduced_subscheme_iff_radical_eq.mp ‹IsReduced D.subscheme›,
     D'.isReduced_subscheme_iff_radical_eq.mp ‹IsReduced D'.subscheme›] using
     congrArg (vanishingIdeal (X := X)) hsupport
+
+variable [Nonempty Φ.cones]
 
 variable {b s c d} in
 /-- When a translating lift descends to the base surfaces, its pullback identifies

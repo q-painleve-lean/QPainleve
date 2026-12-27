@@ -8,6 +8,7 @@ module
 public import QPainleve.Geometry.Toric.Fan.CyclicOrder.Basic
 
 import QPainleve.Geometry.Toric.Fan.HalfPlane
+import QPainleve.Data.ZMod.Cyclic.Order
 import TauCeti.Data.ZMod.Induction
 
 /-!
@@ -36,16 +37,6 @@ namespace TauCeti.Toric.Fan
 variable {N V : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {Φ : Fan i}
 
-private theorem ray_toCone_le_of_eq_nonneg_smul_add (r : Φ.Ray) (σ : Φ.cones)
-    {p q : Φ.Ray} (hp : p.toCone ≤ σ) (hq : q.toCone ≤ σ) {x y : ℤ}
-    (hx : 0 ≤ x) (hy : 0 ≤ y)
-    (hr : r.primitiveGenerator = x • p.primitiveGenerator + y • q.primitiveGenerator) :
-    r.toCone ≤ σ := by
-  rw [r.toCone_le_iff, hr, map_add, map_zsmul, map_zsmul,
-    ← Int.cast_smul_eq_zsmul ℝ, ← Int.cast_smul_eq_zsmul ℝ]
-  exact σ.val.add_mem (σ.val.smul_mem (by exact_mod_cast hx) (hp p.primitiveGenerator_mem))
-    (σ.val.smul_mem (by exact_mod_cast hy) (hq q.primitiveGenerator_mem))
-
 section Cyclic
 
 variable {n : ℕ} (u : ZMod n ≃ Φ.Ray)
@@ -56,19 +47,13 @@ variable {n : ℕ} (u : ZMod n ≃ Φ.Ray)
 local notation "v[" j "]" => Ray.primitiveGenerator (u j)
 local notation "a[" j "]" => b.detDualEquiv v[j - 1] v[j + 1]
 
-include hu in
-private theorem succ_ne (j : ZMod n) : u j ≠ u (j + 1) := by
-  intro h
-  have hd := (hu j).1
-  rw [← h, b.detDualEquiv_self] at hd
-  omega
-
 include hΦ hu in
 private theorem exists_basis_of_cyclic_succ (j : ZMod n) :
     ∃ c : Basis (Fin 2) ℤ N, c 0 = v[j] ∧ c 1 = v[j + 1] := by
   obtain ⟨σ, hp, hq⟩ := (hu j).2
   exact exists_basis_of_ray_ne_of_le ((isRegular_iff.mp hΦ) _ σ.property)
-    (by simpa using Module.finrank_eq_card_basis b) (succ_ne u b hu j) hp hq
+    (by simpa using Module.finrank_eq_card_basis b)
+    (Ray.ne_of_detDualEquiv_ne_zero b ((hu j).1.trans_ne one_ne_zero)) hp hq
 
 include hu in
 private theorem det_prev (j : ZMod n) : b.detDualEquiv v[j] v[j - 1] = -1 := by
@@ -137,23 +122,6 @@ private theorem exists_det_between_neg_one_and_one [NeZero n] :
   obtain ⟨hlo, hhi⟩ := abs_lt_of_sq_lt_sq' hsq (by decide)
   exact ⟨j, by omega, by omega⟩
 
--- If the height is nonconstant, some maximum sits just before a lower value.
-private theorem exists_max_succ_lt [NeZero n] (f : Φ.Ray → ℤ)
-    (hn : ∃ j k, f (u j) ≠ f (u k)) :
-    ∃ j, (∀ k, f (u k) ≤ f (u j)) ∧ f (u (j + 1)) < f (u j) := by
-  obtain ⟨j, -, hj⟩ := Finset.exists_max_image (Finset.univ : Finset (ZMod n))
-    (f ∘ u) Finset.univ_nonempty
-  simp only [Function.comp_apply] at hj
-  by_contra! h
-  have hstep (k : ZMod n) (hk : f (u k) = f (u j)) : f (u (k + 1)) = f (u j) :=
-    (hj _ (Finset.mem_univ _)).antisymm (hk ▸ h k fun l ↦ hk ▸ hj l (Finset.mem_univ l))
-  have hconst (k : ZMod n) : f (u k) = f (u j) := by
-    have hshift (t : ZMod n) : f (u (t + j)) = f (u j) :=
-      ZMod.induction_on t (by simp) fun t ht ↦ by simpa only [add_right_comm] using hstep _ ht
-    simpa only [sub_add_cancel] using hshift (k - j)
-  obtain ⟨x, y, hxy⟩ := hn
-  exact hxy ((hconst x).trans (hconst y).symm)
-
 include hΦ hu in
 private theorem eq_zero_of_max_with_nonneg_neighbors (hmin : ∀ j, a[j] ≠ 1)
     (f : N →ₗ[ℤ] ℤ) (j : ZMod n)
@@ -214,7 +182,7 @@ private theorem det_pos_iff_of_opposite [NeZero n] (hmin : ∀ j, a[j] ≠ 1)
       rw [he, map_neg, LinearMap.neg_apply] at hdet
       have hneg : -f v[t + 1] = 1 := hdet
       omega
-  obtain ⟨j, hmax, hlt⟩ := exists_max_succ_lt u (fun r ↦ f r.primitiveGenerator)
+  obtain ⟨j, hmax, hlt⟩ := ZMod.exists_max_succ_lt (fun i ↦ f (u i).primitiveGenerator)
     ⟨l, l + 1, by rw [hl, hnext]; exact zero_ne_one⟩
   have hj : 0 < f v[j] := (show 0 < f v[l + 1] by rw [hnext]; decide).trans_le (hmax _)
   have hp : 0 ≤ f v[j - 1] := by
@@ -287,7 +255,7 @@ private theorem repr_pos_of_outside_triangle {j t : ZMod n} (c : Basis (Fin 2) �
     rintro ⟨hx, hy⟩
     obtain ⟨σ, hp, hr⟩ := (hu (j - 1)).2
     rw [sub_add_cancel] at hr
-    have hne := succ_ne u b hu (j - 1)
+    have hne := Ray.ne_of_detDualEquiv_ne_zero b ((hu (j - 1)).1.trans_ne one_ne_zero)
     rw [sub_add_cancel] at hne
     rcases ray_eq_or_eq_of_le ((isRegular_iff.mp hΦ) _ σ.property) hN hne hp hr
       (ray_toCone_le_of_eq_nonneg_smul_add (u t) σ hp hr hx hy ht) with he | he
@@ -299,7 +267,8 @@ private theorem repr_pos_of_outside_triangle {j t : ZMod n} (c : Basis (Fin 2) �
       rw [ht, htri, sub_smul, smul_sub, smul_neg, neg_smul, neg_smul, neg_neg]
       abel
     obtain ⟨σ, hr, hq⟩ := (hu j).2
-    rcases ray_eq_or_eq_of_le ((isRegular_iff.mp hΦ) _ σ.property) hN (succ_ne u b hu j) hr hq
+    rcases ray_eq_or_eq_of_le ((isRegular_iff.mp hΦ) _ σ.property) hN
+      (Ray.ne_of_detDualEquiv_ne_zero b ((hu j).1.trans_ne one_ne_zero)) hr hq
       (ray_toCone_le_of_eq_nonneg_smul_add (u t) σ hr hq (sub_nonneg.mpr hy)
         (neg_nonneg.mpr hx) ht') with he | he
     · exact ht₁ (u.injective he)
@@ -326,7 +295,7 @@ private theorem range_of_triangle [NeZero n] (hmin : ∀ j, a[j] ≠ 1)
       have := repr_pos_of_outside_triangle u b hΦ hu c hc₀ hc₁ htri h₀ h₁ h₂
       rw [heval]
       omega
-    obtain ⟨k, hk, hlt⟩ := exists_max_succ_lt u (fun r ↦ f r.primitiveGenerator)
+    obtain ⟨k, hk, hlt⟩ := ZMod.exists_max_succ_lt (fun i ↦ f (u i).primitiveGenerator)
       ⟨j - 1, j, by rw [hp, hr]; decide⟩
     have hk₂ : 2 ≤ f v[k] := (hhigh t ht₀ ht₁ ht₂).trans (hk t)
     have hne₀ : k ≠ j - 1 := fun h ↦ by rw [h, hp] at hk₂; omega

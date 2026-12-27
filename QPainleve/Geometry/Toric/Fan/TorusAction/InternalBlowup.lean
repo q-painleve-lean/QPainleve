@@ -37,7 +37,7 @@ universe u
 
 variable (K : Type u) [Field K] {N : Type u} {V : Type*}
   [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
-  {i : N →+ V} {Φ : Fan i} [h₀ : Nonempty Φ.cones]
+  {i : N →+ V} {Φ : Fan i}
 
 local notation "Chars" => (Multiplicative (N →+ ℤ) →* Kˣ)
 local notation "boundary" => Φ.boundaryIdealSheaf K
@@ -96,7 +96,6 @@ theorem boundaryι_comp_of_isLift_internalBlowupTower_torusTranslation (χ : Cha
   intro g hg
   exact (hg.alongBoundary (boundaryTranslation K χ) (boundaryTranslation_hom_subschemeι K χ).symm).2
 
-omit h₀ in
 /-- A translating lift of ordered internal blowups is an isomorphism over the coefficient field. -/
 theorem hom_comp_internalBlowupTower_structureMap_of_isLift_torusTranslation (χ : Chars)
     {g : Y c ≅ Y d} (hg : IsLift (Φ.torusTranslationIso K χ) (T c) (T d) g) :
@@ -107,6 +106,7 @@ theorem hom_comp_internalBlowupTower_structureMap_of_isLift_torusTranslation (χ
     (congrArg ((T c).toBase ≫ ·)
       (HomIsOver.comp_over (f := (Φ.torusTranslationIso K χ).hom) (S := Spec (.of K))))
 
+variable [Nonempty Φ.cones] in
 /-- The pullback by a translating lift sends each marked class to the class with
 the same toric and total exceptional coordinates. -/
 theorem pullback_internalBlowupPicardMarking_of_isLift_torusTranslation
@@ -150,6 +150,8 @@ theorem exists_translation_lift_internalBlowupTower_iff [IsRootableBy Kˣ ℕ] :
     exact ⟨χ, g, hg⟩
 
 end
+
+variable [Nonempty Φ.cones]
 
 /-- A translation with the prescribed effect on the parameters lifts uniquely through the
 ordered internal blowups. The lift matches the strict-transform boundary embeddings and

@@ -179,6 +179,39 @@ theorem affineChartι_comp_torusTranslationIso_hom (χ : Chars) (σ : Φ.cones) 
       (Φ.lattice.affineChartTranslationIso R σ.val χ).hom ≫ Φ.affineChartι R σ :=
   Φ.affineChartι_comp_translateBy R χ σ
 
+section Coefficients
+
+variable (S : Type u) [CommRing S] [Algebra R S]
+
+/-- After a coefficient ring change, the character obtained by mapping the
+units translates the base-changed toric model. -/
+@[reassoc]
+theorem torusTranslationIso_hom_comp_finiteFanSchemeMap (χ : Chars) :
+    (Φ.torusTranslationIso S ((Units.map (algebraMap R S).toMonoidHom).comp χ)).hom
+        ≫ Φ.finiteFanSchemeMap R S =
+      Φ.finiteFanSchemeMap R S ≫ (Φ.torusTranslationIso R χ).hom := by
+  apply Φ.finiteFanScheme_hom_ext S
+  intro σ
+  rw [← Category.assoc, affineChartι_comp_torusTranslationIso_hom, Category.assoc,
+    Φ.affineChartι_finiteFanSchemeMap R S]
+  conv_rhs =>
+    rw [← Category.assoc, Φ.affineChartι_finiteFanSchemeMap R S, Category.assoc,
+      affineChartι_comp_torusTranslationIso_hom]
+  rw [← Category.assoc, ← Category.assoc, Spec.algebraMap, ← Spec.map_comp, ← Spec.map_comp,
+    cancel_mono, Spec.map_inj]
+  apply CommRingCat.hom_ext
+  apply RingHom.ext
+  intro x
+  apply AddMonoidAlgebra.ext
+  apply Finsupp.ext
+  intro m
+  simp only [CommRingCat.hom_comp, CommRingCat.hom_ofHom, RingHom.comp_apply,
+    AddMonoidAlgebra.algebraMap_def, AlgHom.toRingHom_eq_coe, RingHom.coe_coe,
+    coeff_mapRingHom]
+  simp [AlgEquiv.coe_toAlgHom]
+
+end Coefficients
+
 /-- Translation preserves the points of each affine chart. -/
 theorem preimage_range_affineChartι_torusTranslationIso (χ : Chars) (σ : Φ.cones) :
     (Φ.torusTranslationIso R χ).hom ⁻¹' Set.range (Φ.affineChartι R σ) =
