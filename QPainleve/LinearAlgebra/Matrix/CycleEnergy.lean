@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.LinearAlgebra.Matrix.CyclicLaplacian
-import TauCeti.Data.ZMod.FinEquiv
+import TauCeti.Data.ZMod.Torsor
 
 /-! # Integral energy of a cycle
 
@@ -43,8 +43,8 @@ theorem two_mul_sub_le_dotProduct_cyclicLaplacian (x : ZMod n → ℤ) (i j : ZM
       rw [neg_sq] at h
       omega
     _ = _ := by
-      rw [Finset.sum_add_distrib, ht, add_zero, dotProduct_cyclicLaplacian_mulVec,
-        ← ZMod.sum_val_eq_sum_range (fun k ↦ (d k)^2)]
-      exact Fintype.sum_equiv (Equiv.addLeft i) _ _ fun k ↦ by simp [d, sq]
+      rw [Finset.sum_add_distrib, ht, add_zero, dotProduct_cyclicLaplacian_mulVec]
+      simpa [d, sq, vadd_eq_add, add_comm, add_left_comm, add_assoc] using
+        (sum_eq_sum_range_zmod_vadd (fun k : ZMod n ↦ (x k - x (k + 1)) * (x k - x (k + 1))) i).symm
 
 end TauCeti
