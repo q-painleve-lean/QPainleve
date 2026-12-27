@@ -110,10 +110,10 @@ jobs:
           fetch-depth: 100
 
       - name: Prepare pinned shared tools
-        uses: q-painleve-lean/TauCetiTools/.github/actions/setup@10620d6c9e0ee6589f38e4ffe75a4311ea5de644
+        uses: q-painleve-lean/TauCetiTools/.github/actions/setup@477a6f3cc803587398ebcfe43f91ba5c469f76a0
         with:
           tools-repository: q-painleve-lean/TauCetiTools
-          tools-ref: 10620d6c9e0ee6589f38e4ffe75a4311ea5de644
+          tools-ref: 477a6f3cc803587398ebcfe43f91ba5c469f76a0
           project-directory: fresh
           source-mirror-enabled: false
       - name: Resolve the commit under test
@@ -152,10 +152,10 @@ jobs:
       # No bubblewrap version fixes that, because bubblewrap is not involved. So this step stays
       # after the pin moves, unless those two callers are made symlink-safe at the same time.
       - name: Prepare pinned shared tools
-        uses: q-painleve-lean/TauCetiTools/.github/actions/setup@10620d6c9e0ee6589f38e4ffe75a4311ea5de644
+        uses: q-painleve-lean/TauCetiTools/.github/actions/setup@477a6f3cc803587398ebcfe43f91ba5c469f76a0
         with:
           tools-repository: q-painleve-lean/TauCetiTools
-          tools-ref: 10620d6c9e0ee6589f38e4ffe75a4311ea5de644
+          tools-ref: 477a6f3cc803587398ebcfe43f91ba5c469f76a0
           project-directory: reference
           source-mirror-enabled: false
       - name: Normalise the reference tree's .lake before anything touches it
