@@ -45,8 +45,6 @@ theorem exists_independent_centers (k K : Type*) [CommRing k] [Countable k]
   have h : 0 ∉ excluded d roots := zero_notMem_excluded hd (relationNorm b v) hQ
     (fun _ hx ↦ ne_of_eq_of_ne hx (by decide))
   obtain ⟨f, hf⟩ := (exists_injective_centerPoint_iff (k := k) v K).mpr h
-  have : IsDomain k := Function.Injective.isDomain (algebraMap k K)
-    (FaithfulSMul.algebraMap_injective k K)
   obtain ⟨hq, hr⟩ := (admissible_iff_avoidsRootPowers b v d _).mp
     (centerPointsEquiv k v d roots f).property
   exact ⟨_, f, (centerRing_injective_iff v h f).mp hf, hq, hr, hf, rfl⟩

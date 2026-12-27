@@ -7,6 +7,7 @@ module
 
 public import QPainleve.Geometry.Toric.CharacterTorus.TorusLocalization
 public import Mathlib.RingTheory.AlgebraicIndependent.Defs
+import QPainleve.Geometry.Toric.CharacterTorus.Period.BaseChange
 import QPainleve.RingTheory.AlgebraicIndependent.Uncountable
 import TauCeti.Algebra.MvPolynomial.Laurent.Polynomial
 
@@ -62,7 +63,7 @@ variable {d : LinearMap.ker (Fintype.linearCombination ℤ v)}
 /-- An admissible point of the localized centre torus detects equality of
 regular functions precisely when its centres are algebraically independent.
 The condition on exponents guarantees that localization is injective. -/
-theorem centerRing_injective_iff [IsDomain k] (h : 0 ∉ excluded d roots)
+theorem centerRing_injective_iff (h : 0 ∉ excluded d roots)
     (f : CenterRing k v d roots →ₐ[k] A) :
     Function.Injective f ↔
       AlgebraicIndependent k fun i ↦ ((centerPointsEquiv k v d roots f).val i : A) := by
@@ -72,7 +73,7 @@ theorem centerRing_injective_iff [IsDomain k] (h : 0 ∉ excluded d roots)
     rfl
   simp only [he, ← injective_iff_algebraicIndependent_centers]
   have hi := IsLocalization.injective (CenterRing k v d roots)
-    (denominators_le_nonZeroDivisors (periodMap_centers_injective k v) h)
+    (centerRing_denominators_le_nonZeroDivisors k v h)
   refine ⟨fun hf ↦ hf.comp hi, fun hg ↦ ?_⟩
   apply (IsLocalization.injective_iff_map_algebraMap_eq
     (denominators d roots (periodMap v (centers k ι))) f.toRingHom).mpr
@@ -87,7 +88,7 @@ theorem exists_injective_centerPoint (h : 0 ∉ excluded d roots)
     {t : ι → Kˣ} (ht : AlgebraicIndependent k fun i ↦ (t i : K)) :
     ∃ f : CenterRing k v d roots →ₐ[k] K, Function.Injective f ∧
       (centerPointsEquiv k v d roots f).val = t := by
-  have : IsDomain k := Function.Injective.isDomain (algebraMap k K) ht.algebraMap_injective
+  have := (algebraMap k K).domain_nontrivial
   have hp := periodMap_injective_of_algebraicIndependent v ht
   have ha := (admissible_iff_zero_notMem_excluded hp d roots).mpr h
   obtain ⟨f, hf⟩ := (centerPointsEquiv k v d roots).surjective ⟨t, ha⟩
