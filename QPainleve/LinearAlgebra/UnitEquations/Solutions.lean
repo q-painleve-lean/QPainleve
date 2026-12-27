@@ -25,6 +25,9 @@ public noncomputable section
 
 namespace QPainleve.UnitEquations
 
+instance {ι E G : Type*} [Finite ι] (D : UnitEquations ι E G) : Finite D.Component :=
+  Finite.of_surjective D.component fun c ↦ ⟨c.out, component_out c⟩
+
 variable {ι E R : Type*} [CommRing R] (D : UnitEquations ι E Rˣ)
   (M : Type*) [AddCommGroup M] [Module R M]
 
@@ -55,29 +58,27 @@ theorem Walk.apply_eq_smul {i j : ι} {u : Rˣ} (h : D.Walk i j u) (x : D.soluti
 one loop whose multiplier differs from one by a unit. -/
 def Separated (D : UnitEquations ι E Rˣ) : Prop :=
   ∀ c : D.Component, D.IsFree c ∨ (∃ i ∈ D.pinned, D.component i = c) ∨
-    ∃ u : Rˣ, D.Walk c.out c.out u ∧ IsUnit (1 - (u : R))
+    ∃ (i : ι) (u : Rˣ), D.component i = c ∧ D.Walk i i u ∧ IsUnit (1 - (u : R))
 
 theorem separated_iff : D.Separated ↔
     ∀ c : D.Component, D.IsFree c ∨ (∃ i ∈ D.pinned, D.component i = c) ∨
-      ∃ u : Rˣ, D.Walk c.out c.out u ∧ IsUnit (1 - (u : R)) := by rfl
+      ∃ (i : ι) (u : Rˣ), D.component i = c ∧ D.Walk i i u ∧ IsUnit (1 - (u : R)) := by rfl
 
-/-- The representative of a nonfree component has zero value in every solution. -/
+/-- Every coordinate of a nonfree component vanishes in every solution. -/
 theorem Separated.eq_zero (hs : D.Separated) (x : D.solutions M)
-    {c : D.Component} (hc : ¬ D.IsFree c) : x.val c.out = 0 := by
-  rcases (hs c).resolve_left hc with ⟨i, hi, he⟩ | ⟨u, hu, hunit⟩
-  · obtain ⟨v, hv⟩ := component_eq_iff.mp (he.trans (component_out c).symm)
+    {j : ι} (hc : ¬ D.IsFree (D.component j)) : x.val j = 0 := by
+  rcases (hs _).resolve_left hc with ⟨i, hi, he⟩ | ⟨i, u, he, hu, hunit⟩
+  · obtain ⟨v, hv⟩ := component_eq_iff.mp he
     rw [hv.apply_eq_smul x, x.property.2 i hi, smul_zero]
   · apply hunit.smul_left_cancel.mp
-    rw [smul_zero, sub_smul, one_smul, ← hu.apply_eq_smul x, sub_self]
+    rw [smul_zero, sub_smul, one_smul, ← (hu.move_loop he).apply_eq_smul x, sub_self]
 
 /-- Record the values on the chosen representatives of all free components. -/
 def evaluate (D : UnitEquations ι E Rˣ) (M : Type*) [AddCommGroup M] [Module R M] :
-    D.solutions M →ₗ[R] (D.FreeComponent → M) where
-  toFun x c := x.val c.val.out
-  map_add' _ _ := rfl
-  map_smul' _ _ := rfl
+    D.solutions M →ₗ[R] (D.FreeComponent → M) :=
+  LinearMap.funLeft R M (fun c : D.FreeComponent ↦ c.val.out) ∘ₗ (D.solutions M).subtype
 
-theorem evaluate_apply (x : D.solutions M) (c : D.FreeComponent) :
+@[simp] theorem evaluate_apply (x : D.solutions M) (c : D.FreeComponent) :
     D.evaluate M x c = x.val c.val.out := by rfl
 
 /-- A separated system has at most one solution for each tuple of free values. -/
@@ -89,7 +90,8 @@ theorem Separated.injective_evaluate (hs : D.Separated) :
   have hc : x.val c.out = y.val c.out := by
     by_cases h : D.IsFree c
     · exact congrFun he ⟨c, h⟩
-    · rw [hs.eq_zero x h, hs.eq_zero y h]
+    · have h' : ¬ D.IsFree (D.component c.out) := by simpa using h
+      rw [hs.eq_zero x h', hs.eq_zero y h']
   obtain ⟨u, hu⟩ := component_eq_iff.mp
     (show D.component c.out = D.component i from component_out c)
   rw [hu.apply_eq_smul x, hu.apply_eq_smul y, hc]
@@ -107,7 +109,8 @@ theorem surjective_evaluate : Function.Surjective (D.evaluate M) := by
     have hc : c = D.component i := (component_out c).symm.trans hv.component_eq
     subst c
     by_cases h : D.IsFree (D.component i)
-    · rw [h.weight_eq hu hv]
+    · have h' : D.IsFree (D.component (D.component i).out) := by simpa using h
+      rw [h'.weight_eq hu hv]
     · simp [a, h]
   choose x hx using he
   have hx' : x ∈ D.solutions M := by
@@ -139,18 +142,24 @@ theorem separated_of_loop (h : ∀ i u, D.Walk i i u → u = 1 ∨ IsUnit (1 - (
   intro c
   by_cases hp : ∃ i ∈ D.pinned, D.component i = c
   · exact Or.inr (Or.inl hp)
-  by_cases hl : ∃ u : Rˣ, D.Walk c.out c.out u ∧ IsUnit (1 - (u : R))
+  by_cases hl : ∃ (i : ι) (u : Rˣ), D.component i = c ∧ D.Walk i i u ∧ IsUnit (1 - (u : R))
   · exact Or.inr (Or.inr hl)
   exact Or.inl (isFree_iff.mpr ⟨fun i hi hi' ↦ hp ⟨i, hi', hi⟩,
-    fun u hu ↦ (h _ _ hu).resolve_right fun he ↦ hl ⟨_, hu, he⟩⟩)
+    fun u hu ↦ (h _ _ hu).resolve_right fun he ↦ hl ⟨_, _, component_out c, hu, he⟩⟩)
 
 /-- Solutions are functorial in their coefficient module. -/
 def mapSolutions (D : UnitEquations ι E Rˣ) {N : Type*} [AddCommGroup N] [Module R N]
-    (f : M →ₗ[R] N) : D.solutions M →ₗ[R] D.solutions N where
-  toFun x := ⟨fun i ↦ f (x.val i), mem_solutions.mpr
-    ⟨fun e ↦ by rw [x.property.1 e, map_smul], fun i hi ↦ by rw [x.property.2 i hi, map_zero]⟩⟩
-  map_add' x y := Subtype.ext (funext fun i ↦ map_add f (x.val i) (y.val i))
-  map_smul' r x := Subtype.ext (funext fun i ↦ map_smul f r (x.val i))
+    (f : M →ₗ[R] N) : D.solutions M →ₗ[R] D.solutions N :=
+  (f.compLeft ι).restrict fun x hx ↦ mem_solutions.mpr
+    ⟨fun e ↦ by simp [hx.1 e], fun i hi ↦ by simp [hx.2 i hi]⟩
+
+@[simp] theorem mapSolutions_id (D : UnitEquations ι E Rˣ) :
+    D.mapSolutions (LinearMap.id : M →ₗ[R] M) = LinearMap.id := by rfl
+
+theorem mapSolutions_comp (D : UnitEquations ι E Rˣ)
+    {N L : Type*} [AddCommGroup N] [Module R N] [AddCommGroup L] [Module R L]
+    (g : N →ₗ[R] L) (f : M →ₗ[R] N) :
+    D.mapSolutions (g ∘ₗ f) = D.mapSolutions g ∘ₗ D.mapSolutions f := by rfl
 
 @[simp] theorem mapSolutions_apply {N : Type*} [AddCommGroup N] [Module R N]
     (f : M →ₗ[R] N) (x : D.solutions M) (i : ι) :
@@ -179,12 +188,14 @@ def tensorEquiv [Finite D.FreeComponent] (hs : D.Separated) :
     LinearEquiv.apply_symm_apply]
   funext c
   simp [piRight_apply]
+  rfl
 
-/-- Over a nonzero ring the rank of the scalar solution module is the
-number of free components. No finiteness of the set of equations is needed. -/
-theorem finrank_solutions [Finite D.FreeComponent] [Nontrivial R] (hs : D.Separated) :
-    Module.finrank R (D.solutions R) = Nat.card D.FreeComponent := by
+/-- Each free component contributes one copy of the coefficient module to the rank. -/
+theorem finrank_solutions [Finite D.FreeComponent] [Nontrivial R]
+    [Module.Free R M] [Module.Finite R M] (hs : D.Separated) :
+    Module.finrank R (D.solutions M) = Nat.card D.FreeComponent * Module.finrank R M := by
   let := Fintype.ofFinite D.FreeComponent
-  rw [(solutionEquiv hs).finrank_eq, Module.finrank_pi, Nat.card_eq_fintype_card]
+  rw [(solutionEquiv hs).finrank_eq, Module.finrank_pi_fintype, Nat.card_eq_fintype_card]
+  simp
 
 end QPainleve.UnitEquations

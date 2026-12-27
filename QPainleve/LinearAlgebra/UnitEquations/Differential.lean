@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.UnitEquations.Solutions
+import TauCeti.LinearAlgebra.TensorProduct.Pi.Basic
 public import TauCeti.RingTheory.LocalProperties.Fiber.KernelBaseChange
 
 /-!
@@ -46,11 +47,10 @@ variable {M D} {N : Type*} [AddCommGroup N] [Module R N]
 theorem differential_piRightHom (D : UnitEquations ι E Rˣ) (z : N ⊗[R] (ι → M)) :
     D.differential (N ⊗[R] M) (piRightHom R R N _ z) =
       piRightHom R R N _ ((D.differential M).lTensor N z) := by
-  induction z using TensorProduct.inductionOn with
-  | add _ _ h h' => simp only [map_add, h, h']
-  | tmul v x =>
-    funext j
-    cases j <;> simp [tmul_sub, tmul_smul]
+  unfold differential
+  rw [piRightHom_lTensor_pi]
+  funext j
+  cases j <;> simp [piRightHom_apply_eq_lTensor_proj, lTensor_sub, lTensor_smul]
 
 variable [Finite ι]
 
