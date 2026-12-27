@@ -7,6 +7,7 @@ module
 
 public import QPainleve.Algebra.Module.Filtration.Coefficient.Basic
 public import QPainleve.Algebra.Module.Filtration.Intersection
+import QPainleve.Algebra.Module.Filtration.Coefficient.Detection
 import QPainleve.LinearAlgebra.End.CoefficientSeparation
 
 /-!
@@ -54,11 +55,8 @@ inside the looser ones. -/
 theorem mem_intersectionStep_iff_forall_windowCoeff_eq_zero {x : M}
     (h : x ∈ intersectionStep F l) :
     x ∈ intersectionStep F r ↔ ∀ p, windowCoeff ha hx hd hs p x = 0 := by
-  rw [mem_intersectionStep, Sigma.forall]
-  refine forall_congr' fun i ↦ ?_
-  rw [mem_iff_forall_filtrationCoeff_eq_zero (ha i) (hx i) (hd i) (hs i)
-    (intersectionStep_le F i h)]
-  exact ⟨fun h j ↦ h j j.property, fun h j h' ↦ h ⟨j, h'⟩⟩
+  rw [Sigma.forall]
+  exact Submodule.mem_intersectionStep_iff_coeff_eq_zero (C := fun _ ↦ D) ha hx hd hs h
 
 variable [Finite (Σ i, Set.Ico (l i) (r i))] {P : Submodule R M}
     (hD : ∀ x ∈ P, D x ∈ P)

@@ -250,4 +250,27 @@ def filtrationIntervalEquiv (hF : Antitone F) (hex : ⨆ i, F i = ⊤)
   rw [filtrationIntervalEquiv, LinearEquiv.trans_apply, Submodule.quotEquivOfEq_mk,
     LinearMap.quotKerEquivOfSurjective_apply_mk, filtrationCoeffs_apply]
 
+/-- On lowering both bounds, the induced map preserves the shared coefficients
+and inserts zeros at indices below the source. The bounds within each pair
+need not be ordered. -/
+theorem filtrationIntervalEquiv_map {l' r' : ℤ} (hl₀ : l ≤ l') (hr₀ : r ≤ r')
+    (hact' : ∀ i < r', ∀ x ∈ F i, f x - c i • x ∈ F (i + 1))
+    (hs' : ∀ j ∈ Set.Ico l' r', ∀ i < j, IsUnit (c j - c i))
+    (x : (F l').Subquotient (F r')) (j : Set.Ico l r) :
+    filtrationIntervalEquiv hF hex (fun i hi ↦ hact' i (hi.trans_le hr₀)) hs
+      (Submodule.Subquotient.map LinearMap.id
+        (show F l' ≤ (F l).comap LinearMap.id from hF hl₀)
+        (show F r' ≤ (F r).comap LinearMap.id from hF hr₀) x) j =
+      if h : l' ≤ j.val then
+        filtrationIntervalEquiv hF hex hact' hs' x ⟨j.val, h, j.property.2.trans_le hr₀⟩
+      else 0 := by
+  obtain ⟨y, rfl⟩ := Submodule.Quotient.mk_surjective _ x
+  rw [Submodule.Subquotient.map_mk, filtrationIntervalEquiv_mk]
+  split
+  · rw [filtrationIntervalEquiv_mk]
+    rfl
+  · exact (filtrationCoeff_eq_zero_iff hF hex
+      (fun i hi ↦ hact' i (hi.trans_lt (j.property.2.trans_le hr₀))) (hs j j.property)
+      (hF (by omega : j.val ≤ l') y.property)).mpr (hF (by omega) y.property)
+
 end Module.End

@@ -6,8 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.LocalProperties.Fiber.Basic
-public import QPainleve.LinearAlgebra.Exact.BaseChange
-public import TauCeti.RingTheory.LocalProperties.Fiber.Splitting
+import QPainleve.LinearAlgebra.Exact.BaseChange
+import TauCeti.RingTheory.LocalProperties.Fiber.Splitting
 import TauCeti.LinearAlgebra.TensorProduct.TensorKer
 
 /-!
@@ -99,8 +99,8 @@ theorem surjective_of_directed_range_of_exact_fibers (i : ι) :
   have dim (j : ι) (p : Ideal R) [hp : p.IsMaximal] :
       finrank p.ResidueField (p.ResidueField ⊗[R] (V j ⧸ range (f j))) =
         d ⟨p, hp.isPrime⟩ := Nat.add_right_cancel
-          ((finrank_baseChange_quotient_range_add (f j) p.ResidueField (hi j p)).trans
-          (hr j p))
+          ((finrank_baseChange_add_of_exact (f j).exact_map_mkQ_range (Submodule.mkQ_surjective _)
+            p.ResidueField (hi j p)).trans (hr j p))
   rw [← range_eq_top, ← ht, range_eq_top]
   refine surjective_of_directed_range_of_injective_fibers t
     (by simpa only [ht] using hd) (by simpa only [ht] using hex) ?_ ?_

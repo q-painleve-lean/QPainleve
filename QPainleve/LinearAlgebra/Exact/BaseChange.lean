@@ -13,7 +13,8 @@ import TauCeti.RingTheory.TensorProduct.Finite
 /-!
 # Additivity of rank after base change
 
-A split exact sequence remains split under arbitrary scalar extension.
+Right exactness survives arbitrary base change. When the first map
+stays injective, the new sequence is short exact.
 Over an algebra satisfying the strong rank condition and rank-nullity, the
 ranks of the two ends add to the rank of the middle module.
 -/
@@ -29,21 +30,17 @@ universe b v
 variable {R A P : Type*} {B : Type b} [CommRing R] [AddCommGroup A] [Module R A]
   [AddCommGroup B] [Module R B] [AddCommGroup P] [Module R P]
 
-/-- The rank of a cokernel when the presentation stays injective after
-base change to a ring satisfying the strong rank condition and rank-nullity.
-The source need not be finite. -/
-theorem finrank_baseChange_quotient_range_add [Module.Finite R B] (f : A →ₗ[R] B)
+/-- Ranks add in a right exact sequence whose first map becomes injective
+after scalar extension. Only the middle term needs to be finite. -/
+theorem finrank_baseChange_add_of_exact [Module.Finite R B]
+    {f : A →ₗ[R] B} {g : B →ₗ[R] P} (he : Function.Exact f g) (hs : Function.Surjective g)
     (K : Type v) [Ring K] [StrongRankCondition K] [HasRankNullity.{max b v} K] [Algebra R K]
     (hf : Function.Injective (f.lTensor K)) :
-    finrank K (K ⊗[R] (B ⧸ range f)) + finrank K (K ⊗[R] A) = finrank K (K ⊗[R] B) := by
-  let q := (range f).mkQ
-  have he : Function.Exact (f.baseChange K) (q.baseChange K) := by
+    finrank K (K ⊗[R] P) + finrank K (K ⊗[R] A) = finrank K (K ⊗[R] B) := by
+  have he' : Function.Exact (f.baseChange K) (g.baseChange K) := by
     rw [baseChange_eq_lTensor, baseChange_eq_lTensor]
-    exact lTensor_exact K f.exact_map_mkQ_range (Submodule.mkQ_surjective _)
-  have hs : Function.Surjective (q.baseChange K) := by
-    rw [baseChange_eq_lTensor]
-    exact lTensor_surjective K (Submodule.mkQ_surjective _)
-  exact (add_comm _ _).trans (he.finrank_eq_add hf hs).symm
+    exact lTensor_exact K he hs
+  exact (add_comm _ _).trans (he'.finrank_eq_add hf (baseChange_surjective K hs)).symm
 
 /-- In a split short exact sequence with finite projective middle term the
 quotient is finite projective. Ranks add after base change to any algebra
@@ -58,9 +55,7 @@ theorem finite_projective_of_split_exact [Module.Finite R B] [Module.Projective 
   have hr := (he.split_tfae (injective_of_comp_eq_id _ _ ht) hs).out 2 1
   obtain ⟨s, hsg⟩ := hr.mp ⟨t, ht⟩
   refine ⟨Module.Finite.of_surjective _ hs, Module.Projective.of_split _ _ hsg, fun K _ _ _ _ ↦ ?_⟩
-  let e := he.linearEquivOfSurjective hs
-  rw [← (LinearEquiv.baseChange R K _ _ e).finrank_eq]
-  apply finrank_baseChange_quotient_range_add
+  apply finrank_baseChange_add_of_exact he hs
   rw [← baseChange_eq_lTensor]
   exact (baseChange_leftInverse (A := K) ht).injective
 

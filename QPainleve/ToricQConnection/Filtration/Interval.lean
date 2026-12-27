@@ -7,7 +7,8 @@ module
 
 public import QPainleve.ToricQConnection.Filtration.Grade
 public import QPainleve.Algebra.Module.Filtration.Simultaneous
-import all QPainleve.Algebra.Module.Filtration.Intersection
+import QPainleve.LinearAlgebra.Exact.BaseChange
+import TauCeti.RingTheory.LocalProperties.Fiber.Splitting
 
 /-! # Positive intervals of a toric filtration -/
 

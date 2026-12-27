@@ -95,6 +95,7 @@ agrees with scalar extension and the canonical base change of the grade. -/
           (a ⊗ₜ[R] Submodule.Quotient.mk x) i s) :=
   Subquotient.intervalEquivRecomputed_mk_tmul ha hl lifts splitAt S hp hg hrc a x i s
 
+omit hr hc in
 /-- The natural map from a higher pair of bounds to a lower one
 retains the common coefficients and inserts zeros below the source interval. -/
 theorem coefficientEquiv_map {l' r' : ι → ℤ}
@@ -103,7 +104,9 @@ theorem coefficientEquiv_map {l' r' : ι → ℤ}
     (hs' : ∀ i, ∀ s ∈ Set.Ico (l' i) (r' i), ∀ n < s, IsUnit (c i s - c i n))
     (x : (intersectionStep F l').Subquotient (intersectionStep F r')) (i : ι)
     (s : Set.Ico (l i) (r i)) :
-    coefficientEquiv hf ha hex hd hr hl hc hs
+    coefficientEquiv hf ha hex hd
+      (lt_of_le_of_lt (dotProduct_le_dotProduct_of_nonneg_right hr₀ hd) hr') hl
+      (fun j n hn ↦ hc' j n (hn.trans_le (hr₀ j))) hs
       (Subquotient.map LinearMap.id
         (show intersectionStep F l' ≤ (intersectionStep F l).comap LinearMap.id from
           antitone_intersectionStep F ha hl₀)
@@ -114,13 +117,16 @@ theorem coefficientEquiv_map {l' r' : ι → ℤ}
           ⟨s.val, h, s.property.2.trans_le (hr₀ i)⟩
       else 0 := by
   obtain ⟨y, rfl⟩ := Submodule.Quotient.mk_surjective _ x
-  rw [Subquotient.map_mk, coefficientEquiv_mk]
+  rw [Subquotient.map_mk]
+  erw [coefficientEquiv, Subquotient.intervalEquiv_mk]
+  have h := Module.End.filtrationIntervalEquiv_map (ha i) (hex i) (hs i) (hl₀ i) (hr₀ i)
+    (hc' i) (hs' i) (Submodule.Quotient.mk
+      (⟨y.val, (mem_intersectionStep F).mp y.property i⟩ : F i (l' i))) s
+  rw [Subquotient.map_mk] at h
   split
-  · rw [coefficientEquiv_mk]
-    rfl
-  · have hy := (mem_intersectionStep F).mp y.property i
-    exact (Module.End.filtrationCoeff_eq_zero_iff (ha i) (hex i)
-      (fun n hn ↦ hc i n (hn.trans_lt s.property.2)) (hs i s s.property)
-      (ha i (by omega : s.val ≤ l' i) hy)).mpr (ha i (by omega) hy)
+  next hi =>
+    erw [coefficientEquiv, Subquotient.intervalEquiv_mk]
+    simpa only [dite_eq_left hi] using h
+  next hi => simpa only [dite_eq_right hi] using h
 
 end QPainleve.ToricQConnection.Filtration
