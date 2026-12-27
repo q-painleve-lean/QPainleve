@@ -23,11 +23,11 @@ open Polynomial Submodule Module
 
 namespace QPainleve.ToricQConnection
 
-variable {R M ι κ : Type*} [CommRing R] [AddCommGroup M] [Module R M]
-  [Module R[X] M] [IsScalarTower R R[X] M] {U : ℕ → Submodule R M}
-  {v : ι → M} {w : κ → M}
+section
 
-local notation "T" => DistribSMul.toLinearMap R M (X : R[X])
+variable {R M ι κ : Type*} [Semiring R] [AddCommMonoid M] [Module R M]
+  {T : Module.End R M} {U : ℕ → Submodule R M} {v : ι → M} {w : κ → M}
+
 local notation "P" => span R (Set.range v)
 
 /-- A first-step basis breaks into a complement and the image of the initial
@@ -38,13 +38,23 @@ theorem firstStep_decomposition
     (hb : LinearIndependent R (Sum.elim v (T ∘ w)))
     (ht : (U 1).comap T ≤ U 0) :
     LinearIndependent R v ∧ U 1 = P ⊔ (U 0).map T ∧ Disjoint P (LinearMap.range T) := by
-  obtain ⟨hl, _, hd⟩ := linearIndependent_sum.mp hb
+  have hd := hb.disjoint_span_image Set.isCompl_range_inl_range_inr.disjoint
+  rw [← Set.range_comp, ← Set.range_comp] at hd
   have he : U 1 = P ⊔ (U 0).map T := by
     rw [h₁, Set.Sum.elim_range, span_union, h₀, Submodule.map_span, Set.range_comp]
-  refine ⟨hl, he, Module.End.disjoint_range_of_disjoint_map
+  refine ⟨hb.comp Sum.inl Sum.inl_injective, he, Module.End.disjoint_range_of_disjoint_map
     (le_sup_left.trans he.ge) ht ?_⟩
   rw [h₀, Submodule.map_span, ← Set.range_comp]
   exact hd
+
+end
+
+variable {R M ι κ : Type*} [CommRing R] [AddCommGroup M] [Module R M]
+  [Module R[X] M] [IsScalarTower R R[X] M] {U : ℕ → Submodule R M}
+  {v : ι → M} {w : κ → M}
+
+local notation "T" => DistribSMul.toLinearMap R M (X : R[X])
+local notation "P" => span R (Set.range v)
 
 /-- A first-step basis of the form `(v, X w)`, with `w` spanning the initial
 step inside the span of `v`, yields a polynomial basis `v` of the chart.
