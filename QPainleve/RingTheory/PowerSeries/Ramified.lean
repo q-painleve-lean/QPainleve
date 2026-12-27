@@ -67,7 +67,7 @@ theorem rescale_ramifiedExpansion (b : Rˣ) (f : R⟦X⟧) :
 theorem rescale_ramifiedExpansion_zpow (k n : ℤ) (f : R⟦X⟧) :
     rescale (↑(c ^ k) : R) (ramifiedExpansion m (c ^ (n + m * k)) f) =
       ramifiedExpansion m (c ^ n) f := by
-  rw [rescale_ramifiedExpansion, zpow_add, mul_comm (m : ℤ), zpow_mul, zpow_natCast,
+  rw [rescale_ramifiedExpansion, zpow_add, zpow_mul' c (m : ℤ) k, zpow_natCast,
     mul_inv_cancel_right]
 
 /-- The degree-`i` coefficient of the ramified power basis is the `i`-th Cartier
