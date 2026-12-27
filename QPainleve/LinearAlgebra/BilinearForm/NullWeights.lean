@@ -31,6 +31,7 @@ variable {ι M : Type*} [Fintype ι] [AddCommGroup M] {B : BilinForm ℤ M}
 /-- A family with nonnegative off-diagonal entries and even off-diagonal row sums,
 together with a positive integral null weighting of its Gram matrix. We allow
 zero vectors to retain contracted labels. -/
+@[mk_iff]
 structure HasPositiveNullWeights (B : BilinForm ℤ M) (D : ι → M) (w : ι → ℤ) : Prop where
   /-- All multiplicities are strictly positive. -/
   pos : ∀ i, 0 < w i

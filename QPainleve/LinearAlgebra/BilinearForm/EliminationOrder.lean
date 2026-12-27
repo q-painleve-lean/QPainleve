@@ -60,11 +60,6 @@ theorem nodup_of_orthogonalizeNegOnes [Nontrivial R]
     (h : ∀ c ∈ B.orthogonalizeNegOnes (l.map D), B c c = -1) : l.Nodup :=
   (nodup_and_zero_notMem_of_orthogonalizeNegOnes _ h).1.of_map _
 
-/-- Each label occurs at most once in a complete contraction order. -/
-theorem IsCompleteNegOneOrder.nodup [Nontrivial R] (h : B.IsCompleteNegOneOrder D l) :
-    l.Nodup :=
-  nodup_of_orthogonalizeNegOnes h.legal
-
 /-- The empty order is complete precisely when no initial square is −1. -/
 @[simp]
 theorem isCompleteNegOneOrder_nil_iff :
