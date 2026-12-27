@@ -17,7 +17,7 @@ open Submodule TensorProduct
 namespace QPainleve.ToricQConnection.Filtration
 
 section
-variable {ι R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
+variable {ι R M : Type*} [Semiring R] [AddCommMonoid M] [Module R M]
   {F : ι → ℤ → Submodule R M} {b : ι → ℤ} {T : M ≃ₗ[R] M}
   (ha : ∀ i, Antitone (F i)) (ht : ∀ i s, (F i s).map T.toLinearMap = F i (s + b i))
 
@@ -92,7 +92,7 @@ def chartTruncationEquiv (n k : ℕ) :
       (P).Subquotient ((P).map (T.toLinearMap ^ k)) :=
   truncationEquiv (monotone_intersectionStep_poleBound ha b) (map_poleBound_le_succ ha ht)
     (iSup_le_sup_map_of_recurrence (fun j ↦ (hf.pole_recurrence ha hd hb ht j).le)
-      (monotone_intersectionStep_poleBound ha b))
+      (monotone_intersectionStep_poleBound ha b zero_le_one))
     (fun j ↦ (iSup_inf_comap_poleBound ha ht j).le) n k
 
 @[simp] theorem chartTruncationEquiv_mk (n k : ℕ) (x : W (n + k)) :

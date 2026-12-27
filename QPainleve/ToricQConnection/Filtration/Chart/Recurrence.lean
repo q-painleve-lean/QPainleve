@@ -22,7 +22,7 @@ open Submodule
 
 namespace QPainleve.ToricQConnection.Filtration
 
-variable {ι R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
+variable {ι R M : Type*} [Semiring R] [AddCommMonoid M] [Module R M]
   {F : ι → ℤ → Submodule R M} {b : ι → ℤ} {T : M ≃ₗ[R] M}
 
 /-- The bound allowing n poles at the opposite end, with multiplicities. -/

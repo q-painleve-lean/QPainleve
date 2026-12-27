@@ -31,12 +31,12 @@ local notation "H" => (⨆ n, U n)
 /-- A two-term recurrence from the first stage implies generation modulo
 the operator. -/
 theorem iSup_le_sup_map_of_recurrence
-    (hr : ∀ n, U (n + 2) ≤ U (n + 1) ⊔ (U (n + 1)).map T) (hu : Monotone U) :
+    (hr : ∀ n, U (n + 2) ≤ U (n + 1) ⊔ (U (n + 1)).map T) (h₀ : U 0 ≤ U 1) :
     H ≤ U 1 ⊔ (H).map T := by
   apply iSup_le
   intro n
   induction n with
-  | zero => exact (hu (by decide : 0 ≤ 1)).trans le_sup_left
+  | zero => exact h₀.trans le_sup_left
   | succ n ih =>
     cases n with
     | zero => exact le_sup_left
