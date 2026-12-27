@@ -5,13 +5,14 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.RingTheory.LaurentSeries.Cyclic.Gauge
 public import QPainleve.RingTheory.LaurentSeries.ScalarGauge
 
 /-! # The change of local type under elementary mutation -/
 
 public section
 
-open HahnSeries PowerSeries TauCeti.LaurentSeries
+open HahnSeries PowerSeries TauCeti.LaurentSeries QPainleve.LaurentSeries
 open scoped LaurentSeries PowerSeries
 
 namespace QPainleve.ToricQConnection

@@ -8,6 +8,7 @@ module
 public import TauCeti.RingTheory.PowerSeries.Rescale
 public import TauCeti.RingTheory.PowerSeries.Coinvariants
 import TauCeti.RingTheory.AdicCompletion.CompleteFiltration
+import TauCeti.RingTheory.Ideal.Operations
 
 /-! # Inverting a scalar difference operator on power series -/
 
@@ -48,10 +49,7 @@ theorem bijOn_mul_rescale_sub_mul {b : R⟦X⟧} {d : ℕ}
   have hm (n : ℕ) :
       ((I ^ n • (⊤ : Submodule R⟦X⟧ R⟦X⟧)).restrictScalars R : Set R⟦X⟧) =
         {x | X ^ n ∣ x} := by
-    change ((I ^ n * ⊤ : Ideal R⟦X⟧) : Set R⟦X⟧) = _
-    unfold I
-    rw [Ideal.mul_top, Ideal.span_singleton_pow]
-    exact Set.ext fun _ ↦ Ideal.mem_span_singleton
+    exact Set.ext fun x ↦ Ideal.mem_span_singleton_pow_smul_top_iff X x n
   have hi := hF.bijOn_of_unit_scalar B (fun n ↦ (hu (n + d) (Nat.le_add_left _ _)).unit)
   simp only [hm, he, IsUnit.unit_spec, zero_add] at hi
   rw [← show ⇑B = _ from funext he]

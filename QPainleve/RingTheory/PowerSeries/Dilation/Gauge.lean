@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.RingTheory.PowerSeries.Dilation
+public import QPainleve.RingTheory.PowerSeries.Dilation.Basic
 import Mathlib.RingTheory.PowerSeries.Inverse
 
 /-! # The normalized scalar gauge for a dilation -/
