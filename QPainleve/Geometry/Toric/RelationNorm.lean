@@ -43,6 +43,7 @@ theorem chargeAngle_bounds (x : N) :
 
 /-- The polar angle belongs to the closed first half-turn precisely for
 a nonnegative second coordinate. -/
+@[simp]
 theorem chargeAngle_le_pi_iff (z : N) : chargeAngle b z ≤ Real.pi ↔ 0 ≤ b.equivFun z 1 := by
   rw [chargeAngle_def, polarAngle_le_pi_iff]
   simp
