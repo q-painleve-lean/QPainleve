@@ -51,7 +51,7 @@ structure FiniteMarkedReferenceFiber (i : N →+ V) (r : ℕ)
 variable {i : N →+ V} {b : Basis (Fin 2) ℤ N} {r : ℕ}
 
 /-- A specified toric presentation on a surface with finite free Picard group admits a
-reference fiber marked by a finite coordinate lattice. The fan and ray labels are retained.
+reference fiber marked by a finite coordinate lattice. It keeps the projection, fan and ray labels.
 The reference center parameters are inverted if the lattice basis is transposed. -/
 theorem exists_fin_marked_reference_fiber_of_toric_presentation
     [Module.Free ℤ Pic] [Module.Finite ℤ Pic]

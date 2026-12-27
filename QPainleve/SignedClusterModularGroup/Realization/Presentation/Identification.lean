@@ -78,7 +78,7 @@ variable [Scheme.IsRationalOver (X ↘ Spec (.of k₀))]
 anticanonical cycle, the signed and unsigned opposite cluster modular groups
 identify with the signed boundary isometries and rotations of the original
 Picard group. The reference family keeps the original surface and numbering.
-The oriented frame retains the input fan and all ray labels, and in the
+It retains the specified projection, fan and all ray labels. In the
 transposed frame the reference center parameters are inverted. The signed
 equivalence evaluates by geometric Picard pullback and the branch sign. -/
 theorem exists_picardGroupEquivs_of_toric_presentation

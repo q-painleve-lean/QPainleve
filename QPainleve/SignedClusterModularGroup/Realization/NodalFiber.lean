@@ -68,9 +68,10 @@ local instance :
     PrestableFamily ((Q.fan.boundaryIdealSheaf k).subscheme ↘ S) :=
   Q.prestable
 
+local notation "χ" => pointsEquiv k (Fin r → ℤ) (Subtype.mk (Over.Hom.left c) (Over.w c))
 local notation "Fiber" => ContractedToricFiber
   b Q.rays Q.regular Q.cycle Q.origin Q.inclusion
-  (pointsEquiv k (Fin r → ℤ) (Subtype.mk (Over.Hom.left c) (Over.w c))) M
+  χ M
 
 private theorem isRationalOver_fiber (p : Fiber) : IsRationalOver (M.surface ↘ S) := by
   let : IsRationalOver (Q.fan.finiteFanSchemeToSpec k) :=
@@ -132,6 +133,23 @@ theorem HasNodalModel.exchangeMatrix_ne_zero (h : Q.HasNodalModel c M)
     (Fan.rayChargeSeed_form _ _ _) (Fan.rayChargeSeed_charge _ _ _)
     (h.chargeIndex_ne_zero cartier hnef hsq hprim)
 
+/-- The given projection of an ordered nodal tower is a nodal contraction.
+The toric model supplies genus zero for the boundary normalization. -/
+theorem isNodalContraction_of_tower (p : Fiber)
+    (hD : M.pair.hom.left.ker.IsEffectiveCartier)
+    {Y : Scheme} {l : ℕ} (T : BlowupTower M.surface l Y)
+    (e : Y ≅ (Fan.internalBlowupTower k b Q.rays (fun j ↦ χ (ofAdd (Pi.single j 1)))).1)
+    (hT : BlowupTower.IsNodalBoundaryTower M.pair.hom.left.ker (M.surface ↘ S) (𝟙 _) T)
+    (hp : p.projection = e.inv ≫ T.toBase) :
+    p.IsNodalContraction := by
+  let : IsIntegral M.surface := M.integral
+  let : M.surface.IsProjectiveOver k := M.projective
+  let : SmoothOfRelativeDimension 2 (M.surface ↘ S) := M.smooth
+  let : PrestableFamily ((Scheme.Hom.ker (Over.Hom.left (Arrow.hom M.pair))).subscheme ↘ S) :=
+    M.prestable_boundaryImage
+  have h : Q.HasNodalModel c M := (Q.hasNodalModel_iff c M).mpr ⟨p, Y, l, T, e, hT, hp⟩
+  exact ⟨hD, h.hasToricPresentation.genus_blowupComponent_eq_zero hD, l, Y, T, hT, e, hp.symm⟩
+
 variable {Q} in
 /-- With Cartier boundary, an ordered nodal model gives a nodal contraction,
 including genus zero for every component of the boundary normalization. -/
@@ -141,14 +159,8 @@ theorem HasNodalModel.exists_isNodalContraction (h : Q.HasNodalModel c M)
     letI := Q.prestable
     letI := Q.neZero
     ∃ p : Fiber, p.IsNodalContraction := by
-  let : IsIntegral M.surface := M.integral
-  let : M.surface.IsProjectiveOver k := M.projective
-  let : SmoothOfRelativeDimension 2 (M.surface ↘ S) := M.smooth
-  let : PrestableFamily ((Scheme.Hom.ker (Over.Hom.left (Arrow.hom M.pair))).subscheme ↘ S) :=
-    M.prestable_boundaryImage
   obtain ⟨p, Y, l, T, e, hT, hp⟩ := (Q.hasNodalModel_iff c M).mp h
-  exact ⟨p, hD, h.hasToricPresentation.genus_blowupComponent_eq_zero hD,
-    l, Y, T, hT, e, hp.symm⟩
+  exact ⟨p, Q.isNodalContraction_of_tower p hD T e hT hp⟩
 
 end CompleteToricPresentation
 

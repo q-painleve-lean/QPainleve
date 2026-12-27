@@ -42,7 +42,7 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 
 /-- The opposite signed cluster modular group of specified ordered toric and
 nodal blowup towers projects onto the Cremona isometries of the original surface
-without internal `(-2)` curves.
+without internal `(-2)` curves. The reference fiber realizes the given projection.
 For at least three boundary components the projection is an equivalence. For
 one or two components the projection and the sign form a product equivalence,
 with the unsigned group mapping isomorphically to the Cremona factor. On loops
