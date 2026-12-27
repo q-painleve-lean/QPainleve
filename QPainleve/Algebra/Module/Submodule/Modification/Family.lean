@@ -45,6 +45,7 @@ variable [DecidableEq ι] {M : ι → Submodule R V}
 /-- `N` agrees with `L` off the specified sites and realises the prescribed
 submodule `M i` at each site `i ∈ s`. Both conditions use a uniformly bounded
 power of the indicated ideal as in `IsModificationAlong`. -/
+@[mk_iff gluesModifications_iff]
 structure GluesModifications (I : ι → Ideal R) (s : Finset ι) (L : Submodule R V)
     (M : ι → Submodule R V) (N : Submodule R V) : Prop where
   /-- Outside the chosen sites, the family agrees with the reference. -/
@@ -76,21 +77,12 @@ theorem recover (h : GluesModifications I s L M N) (i : ι) (hi : i ∈ s)
 
 /-- With no sites the lattice is unchanged. -/
 @[simp] theorem empty : GluesModifications I ∅ L M N ↔ L = N := by
-  constructor
-  · intro h
-    simpa [Ideal.one_eq_top, isModificationAlong_top] using h.total
-  · rintro rfl
-    exact ⟨.refl _ _, by simp⟩
+  simp [gluesModifications_iff, Ideal.one_eq_top]
 
 /-- For a single site, gluing prescribes exactly its modification. -/
 @[simp] theorem singleton {i : ι} :
     GluesModifications I {i} L M N ↔ IsModificationAlong (I i) L (M i) ∧ N = M i := by
-  constructor
-  · intro h
-    have he : N = M i := by simpa [Ideal.one_eq_top] using h.site i (mem_singleton_self i)
-    exact ⟨by simpa [he] using h.total, he⟩
-  · rintro ⟨hm, rfl⟩
-    exact ⟨by simpa using hm, by simp [Ideal.one_eq_top]⟩
+  simp +contextual [gluesModifications_iff, Ideal.one_eq_top]
 
 /-- Insert one fresh modification. This is the induction step for the simultaneous
 construction and fixes the orientation of the two-piece operation. -/
