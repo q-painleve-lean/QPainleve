@@ -178,6 +178,10 @@ local notation "A'" => Functor.obj (shiftConfiguration k o v d roots hd U) A
 /-- The shift leaves the underlying torsor unchanged. -/
 @[simp] theorem shift_obj_left : (A').left = A.left := rfl
 
+/-- Shifting postcomposes the center map with the restricted shift action. -/
+@[simp] theorem shift_obj_hom :
+    (A').hom = A.hom ≫ (overFunctor U).map (shiftAction k o v d roots hd) := by rfl
+
 /-- The shift does not change the underlying map of torsors. -/
 @[simp] theorem shift_map_left {A C : TorsorWithMap Ω U} (f : A ⟶ C) :
     ((shiftConfiguration k o v d roots hd U).map f).left = f.left := rfl

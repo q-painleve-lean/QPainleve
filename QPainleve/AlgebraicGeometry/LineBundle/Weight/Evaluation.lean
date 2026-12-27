@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.LineBundle.Weight.Transport
+import TauCeti.AlgebraicGeometry.LineBundle.FrameTorsor.Evaluation
 
 /-!
 # Evaluation on weight lines
@@ -95,22 +96,24 @@ private theorem value_spec (T : Over S) (p : P.sheaf.obj.obj (op T)) :
       (χ.weightFrame hJ hZ m P T p).hom ≫ (pullback T.hom).map ev.hom :=
   globalSectionsSmul_unitsGlobalSectionsMulEquivAut_symm _ _
 
+private theorem coe_value (T : Over S) (p : P.sheaf.obj.obj (op T)) :
+    (value χ hJ hZ m P ev T p : Γ(T.left, ⊤)) =
+      ev.hom.frameValue T (characterFrameSection hZ (χ.character hJ m) P T p) := by
+  symm
+  apply Hom.frameValue_eq_of_globalSectionsSmul_eq
+  rw [frameSheafObjEquiv_characterFrameSection]
+  exact value_spec χ hJ hZ m P ev T p
+
 private def coordinates : χ.EquivariantUnit m P where
   app := value χ hJ hZ m P ev
   naturality {T T'} f p := by
     apply Units.ext
-    apply globalSectionsSmul_injective ((pullback T.hom).obj (𝟙_ S.Modules))
-    rw [value_spec, weightFrame, characterFrame_map_hom]
-    refine Eq.trans ?_ (pullHom_globalSectionsSmul T'.hom
-      ↑(value χ hJ hZ m P ev T' p) f.left T.hom (Over.w f))
-    rw [value_spec]
-    exact (pullHom_comp_pullback_map (χ.weightFrame hJ hZ m P T' p).hom ev.hom f.left
-      T.hom T.hom (Over.w f) (Over.w f)).symm
+    rw [Units.coe_map, coe_value, coe_value, characterFrameSection_map, Hom.frameValue_map]
+    rfl
   smul T g p := by
     apply Units.ext
-    apply globalSectionsSmul_injective ((pullback T.hom).obj (𝟙_ S.Modules))
-    rw [value_spec, Units.val_mul, mul_comm, globalSectionsSmul_mul, value_spec,
-      weightFrame_smul, Iso.trans_hom, asIso_hom, Category.assoc]
+    rw [Units.val_mul, coe_value, coe_value, characterFrameSection_smul, character_apply,
+      Hom.frameValue_smul, inv_inv]
 
 end Coordinates
 

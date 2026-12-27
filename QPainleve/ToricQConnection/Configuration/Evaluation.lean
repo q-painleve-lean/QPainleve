@@ -65,6 +65,15 @@ def sectionCoordinates (U : (Over B)ᵒᵖ) : (Ω).sheaf.obj.obj U ≃
 
 local notation "t" => sectionCoordinates k o v d roots
 
+/-- The section represented by a scheme morphism has the coordinates of that morphism. -/
+@[simp] theorem sectionCoordinates_represented (U : (Over B)ᵒᵖ)
+    (x : U.unop ⟶ centerScheme k v d roots) :
+    letI := centerAction k v d roots o.intersectionForm.toAddMonoidHom
+    t U ((uliftYonedaMulActionSheafSectionEquiv.{u+1} (J := site) (configurationTorus k N)
+      (centerScheme k v d roots) U).symm x) = coordinatesEquiv k v d roots U.unop x := by
+  dsimp only [sectionCoordinates, Equiv.trans_apply]
+  rw [Equiv.apply_symm_apply]
+
 /-- Restricting a section pulls back the coordinates on global units. -/
 @[simp] theorem sectionCoordinates_map {U V : (Over B)ᵒᵖ} (f : U ⟶ V)
     (x : (Ω).sheaf.obj.obj U) (i : I) :
@@ -264,12 +273,10 @@ theorem centerTuple_chart :
     centerTuple k o v d roots (chart k o v d roots x) T p =
       coordinatesEquiv k v d roots U x := by
   erw [centerTuple_def, chart_hom_app, one_smul]
-  unfold sectionCoordinates
-  dsimp only [Equiv.trans_apply]
-  erw [uliftYonedaMulActionSheafSectionEquiv_map, Equiv.apply_symm_apply]
   apply Subtype.ext
   funext i
-  erw [coordinatesEquiv_precomp]
+  erw [sectionCoordinates_map, sectionCoordinates_represented, Hom.id_appTop]
+  rfl
 
 end Chart
 

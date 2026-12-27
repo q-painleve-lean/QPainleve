@@ -145,6 +145,10 @@ local notation "A" => ofEvaluations k o v d roots P e he
 /-- The underlying torsor is unchanged by reconstruction. -/
 @[simp] theorem ofEvaluations_left : (A).left = P := by rfl
 
+/-- The reconstructed configuration uses the center map determined by its evaluations. -/
+@[simp] theorem ofEvaluations_hom : (A).hom = centerMapOfEvaluations k o v d roots P e he := by
+  rfl
+
 /-- At every local origin, the reconstructed tuple is obtained by evaluating its frames. -/
 @[simp] theorem centerTuple_ofEvaluations (T : Over U.left) (p : (P₀).sheaf.obj.obj (op T)) :
     (centerTuple k o v d roots A T p).val = t T p := by
