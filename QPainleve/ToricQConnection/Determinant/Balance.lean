@@ -14,7 +14,8 @@ The order of the reciprocal determinant at each endpoint is the sum of the signe
 exponents of the corresponding blocks. At a finite nonzero place the signed
 multiplicities add, even when centres coincide. On the projective line the
 finite orders already determine the principal divisor. Its order at infinity
-then forces the first coordinate balance in §3.3.
+then forces the second coordinate balance `∑ i, a i * w i = 0` in §3.3.
+The rank balance `∑ i, b i * w i = 0` is a separate hypothesis of `determinant_period`.
 -/
 
 public section
@@ -61,7 +62,8 @@ theorem determinant_principal_of_orders :
     (finite_determinant_orders a b w t f h₀ hfin)).1
 
 /-- The orders of the reciprocal determinant at both endpoints and on the
-punctured line imply the first coordinate balance. -/
+punctured line imply the determinant balance `∑ i, a i * w i = 0`. The rank
+balance `∑ i, b i * w i = 0` is independent of this order computation. -/
 theorem determinant_balance_of_orders
     (hinf : (Place.infty K).ord (f : RatFunc K) = ∑ i, if b i < 0 then a i * w i else 0) :
     ∑ i, a i * w i = 0 := by
