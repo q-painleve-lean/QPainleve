@@ -114,18 +114,16 @@ theorem orthogonal_inf_flip_orthogonal_eq_saturation
       Submodule.saturation (nonZeroDivisors R) (S ⊓ B.orthogonal S) := by
   ext x
   rw [Submodule.mem_inf, mem_flip_orthogonal_orthogonal_iff_quotient_mem_torsion,
-    Submodule.mem_torsion_iff, Submodule.mem_saturation_iff]
+    ← Submodule.mkQ_apply, ← Submodule.mem_comap, ← Submodule.saturation_eq_comap_torsion',
+    Submodule.mem_saturation_iff, Submodule.mem_saturation_iff]
   constructor
-  · rintro ⟨hx, a, ha⟩
-    rw [Submonoid.smul_def, ← Submodule.Quotient.mk_smul, Submodule.Quotient.mk_eq_zero] at ha
-    exact ⟨a.val, a.property, ha, Submodule.smul_mem _ _ hx⟩
+  · rintro ⟨hx, a, ha, haS⟩
+    exact ⟨a, ha, haS, Submodule.smul_mem _ _ hx⟩
   · rintro ⟨a, ha, haS, haP⟩
-    refine ⟨?_, ⟨a, ha⟩, ?_⟩
-    · intro y hy
-      have hh := mem_orthogonal_iff.mp haP y hy
-      rw [map_smul, smul_eq_mul] at hh
-      exact (mul_eq_zero.mp hh).resolve_left (nonZeroDivisors.ne_zero ha)
-    · rw [Submonoid.smul_def, ← Submodule.Quotient.mk_smul, Submodule.Quotient.mk_eq_zero]
-      exact haS
+    refine ⟨?_, a, ha, haS⟩
+    intro y hy
+    have hh := mem_orthogonal_iff.mp haP y hy
+    rw [map_smul, smul_eq_mul] at hh
+    exact (mul_eq_zero.mp hh).resolve_left (nonZeroDivisors.ne_zero ha)
 
 end LinearMap.BilinForm

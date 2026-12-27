@@ -9,7 +9,8 @@ public import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Basic
 public import QPainleve.Geometry.Toric.Fan.Picard.Orthogonal
 public import QPainleve.Geometry.Toric.Fan.RelationNorm
 
-import QPainleve.SignedClusterModularGroup.Boundary.Radical
+import QPainleve.LinearAlgebra.BilinearForm.Radical
+import QPainleve.SignedClusterModularGroup.BoundaryCycle
 
 /-!
 # The primitive relation marked by a boundary cycle
@@ -129,21 +130,18 @@ theorem exists_primitive_radical_relation_of_cycle
       F hΦ hdim s m hm hprim c J hJ hT e he hD b hc y
     rw [chargeKernelIntersectionForm_apply] at hh
     exact (neg_eq_iff_eq_neg.mp hh.symm)
+  have hB := Chow.isSymm_intersectionBilinForm F X
+  have hrad : M ⊓ (A).orthogonal M = ℤ ∙ δ := by
+    rw [hspan]
+    exact QPainleve.BoundaryCycle.span_inf_orthogonal hGram hB
   obtain ⟨d, hd, hp, hr⟩ :=
-    QPainleve.BoundaryCycle.radical_eq_span_of_orthogonal_marking hGram
-      (Chow.isSymm_intersectionBilinForm F X) hδ hspan p hnorm
+    LinearMap.BilinForm.radical_eq_span_of_orthogonal_marking hrad hB hδ p hnorm
   refine ⟨d, ?_, hr, p.symm d, hd, ?_⟩
-  · have : Module.Free ℤ N := Module.Free.of_basis b
+  · have : IsAddTorsionFree N :=
+      Function.Injective.isAddTorsionFree b.equivFun.toLinearMap.toAddMonoidHom b.equivFun.injective
     apply hp.map_of_saturated (f := (K).subtype.toAddMonoidHom) Subtype.val_injective
-    rintro n x ⟨z, hz⟩
-    refine or_iff_not_imp_left.mpr fun hn ↦ ?_
-    have hx : x ∈ K := by
-      have hn' : (n : ℤ) ≠ 0 := by exact_mod_cast hn
-      refine LinearMap.mem_ker.mpr (smul_right_injective N hn' ?_)
-      dsimp only
-      rw [natCast_zsmul, ← map_nsmul, smul_zero, ← hz]
-      exact z.property
-    exact ⟨⟨x, hx⟩, rfl⟩
+    rw [← LinearMap.range_toAddSubgroup, Submodule.range_subtype, LinearMap.ker_toAddSubgroup]
+    exact AddSubmonoid.ker_saturated _
   · exact congrArg Subtype.val (p.apply_symm_apply d)
 
 end TauCeti.Toric.Fan
