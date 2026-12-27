@@ -7,11 +7,8 @@ module
 
 public import TauCeti.RingTheory.LaurentSeries.DifferenceEquation.CyclicBlock
 import all TauCeti.RingTheory.LaurentSeries.DifferenceEquation.CyclicBlock
-import all TauCeti.RingTheory.LaurentSeries.WeightedLattice
+public import QPainleve.RingTheory.LaurentSeries.WeightedLattice
 import TauCeti.Algebra.BigOperators.Ring.Int
-import TauCeti.LinearAlgebra.Pi
-import TauCeti.LinearAlgebra.Dimension.Pi
-import QPainleve.LinearAlgebra.Quotient.Pi
 import QPainleve.Data.ZMod.IntCast
 
 /-!
@@ -35,62 +32,62 @@ variable (R V : Type*) [Ring R] [AddCommGroup V] [Module R V]
 /-- The subquotient of the cyclic matrix filtration between cutoffs `c` and `d`.
 It vanishes if `d ≤ c`. -/
 abbrev cyclicMatrixLatticeQuotient (m n : ℕ) (c d : ℚ) :=
-  cyclicMatrixLattice R V m n c ⧸
-    (cyclicMatrixLattice R V m n d).comap (cyclicMatrixLattice R V m n c).subtype
+  (cyclicMatrixLattice R V m n c).Subquotient (cyclicMatrixLattice R V m n d)
+
+/-- Uncurrying transports a matrix subquotient to its weighted array subquotient. -/
+def cyclicMatrixLatticeQuotientUncurry (m n : ℕ) (c d : ℚ) :
+    cyclicMatrixLatticeQuotient R V m n c d ≃ₗ[R]
+      weightedLatticeQuotient R V (cyclicWeight m n) c d := by
+  let f := (curryMatrixLinearEquiv R (V := HahnSeries ℤ V) (ZMod m) (ZMod n)).symm
+  have he (z : ℚ) :
+      (cyclicMatrixLattice R V m n z).map f.toLinearMap =
+        weightedLattice R V (cyclicWeight m n) z :=
+    Submodule.map_comap_eq_of_surjective f.surjective _
+  exact Submodule.Subquotient.congr f (he c) (he d)
+
+/-- On representatives this transport uncurries the underlying matrix. -/
+@[simp] theorem cyclicMatrixLatticeQuotientUncurry_mk (c d : ℚ)
+    (x : cyclicMatrixLattice R V m n c) :
+    cyclicMatrixLatticeQuotientUncurry R V m n c d (Submodule.Quotient.mk x) =
+      Submodule.Quotient.mk
+        (⟨Function.uncurry x.val, (mem_cyclicMatrixLattice_iff_uncurry R c _).mp x.property⟩ :
+          weightedLattice R V (cyclicWeight m n) c) := by
+  unfold cyclicMatrixLatticeQuotientUncurry
+  erw [Submodule.Subquotient.congr_mk]
+  congr 1
+  apply Subtype.ext
+  exact curryMatrixLinearEquiv_symm_apply ..
 
 /-- Finite jets in a cyclic matrix block are independent scalar jets with
 cutoffs shifted by the fractional weight of each entry. -/
 def cyclicMatrixLatticeQuotientEquiv (m n : ℕ) (c d : ℚ) :
     cyclicMatrixLatticeQuotient R V m n c d ≃ₗ[R]
       ∀ p : ZMod m × ZMod n, latticeQuotient R V
-        ⌈c - cyclicWeight m n p⌉ ⌈d - cyclicWeight m n p⌉ := by
-  let f := (curryMatrixLinearEquiv R (V := HahnSeries ℤ V) (ZMod m) (ZMod n)).symm
-  let u (p : ZMod m × ZMod n) := lattice R V ⌈c - cyclicWeight m n p⌉
-  let e := (f.ofSubmodule' (Submodule.pi Set.univ u)).trans (Submodule.piEquiv u)
-  let v (p : ZMod m × ZMod n) := (lattice R V ⌈d - cyclicWeight m n p⌉).comap (u p).subtype
-  refine (Submodule.Quotient.equiv _ (Submodule.pi Set.univ v) e ?_).trans
-    (Submodule.quotientPiEquiv v)
-  change Submodule.map e.toLinearMap ((cyclicMatrixLattice R V m n d).comap
-    ((Submodule.pi Set.univ u).comap f.toLinearMap).subtype) = Submodule.pi Set.univ v
-  rw [Submodule.map_equiv_eq_comap_symm]
-  ext x
-  simp only [Submodule.mem_comap, Submodule.mem_pi, Set.mem_univ, forall_true_left,
-    LinearEquiv.coe_toLinearMap, Submodule.subtype_apply, mem_cyclicMatrixLattice_iff_uncurry,
-    mem_weightedLattice_iff_forall_mem_lattice]
-  simp only [e, f, LinearEquiv.symm_trans_apply, LinearEquiv.ofSubmodule'_symm_apply,
-    LinearEquiv.symm_symm, curryMatrixLinearEquiv_apply, Submodule.coe_piEquiv_symm_apply,
-    Function.uncurry, v, Submodule.mem_comap]
-  rfl
+        ⌈c - cyclicWeight m n p⌉ ⌈d - cyclicWeight m n p⌉ :=
+  (cyclicMatrixLatticeQuotientUncurry R V m n c d).trans
+    (weightedLatticeQuotientEquiv R V (cyclicWeight m n) c d)
 
 /-- On representatives the equivalence takes the indicated matrix entry. -/
-@[simp] theorem cyclicMatrixLatticeQuotientEquiv_mk (c d : ℚ)
+@[simp↓] theorem cyclicMatrixLatticeQuotientEquiv_mk (c d : ℚ)
     (x : cyclicMatrixLattice R V m n c) (p : ZMod m × ZMod n) :
     cyclicMatrixLatticeQuotientEquiv R V m n c d (Submodule.Quotient.mk x) p =
       Submodule.Quotient.mk
         (⟨x.val p.1 p.2, ((mem_weightedLattice_iff_forall_mem_lattice ..).mp
           ((mem_cyclicMatrixLattice_iff_uncurry R c _).mp x.property)) p⟩ :
             lattice R V ⌈c - cyclicWeight m n p⌉) := by
-  let f := (curryMatrixLinearEquiv R (V := HahnSeries ℤ V) (ZMod m) (ZMod n)).symm
-  let u (p : ZMod m × ZMod n) := lattice R V ⌈c - cyclicWeight m n p⌉
-  let v (p : ZMod m × ZMod n) := (lattice R V ⌈d - cyclicWeight m n p⌉).comap (u p).subtype
-  let y : (Submodule.pi Set.univ u).comap f.toLinearMap := x
-  change Submodule.quotientPiEquiv v (Submodule.Quotient.mk
-    (((f.ofSubmodule' (Submodule.pi Set.univ u)).trans (Submodule.piEquiv u)) y)) p = _
-  rw [Submodule.quotientPiEquiv_mk]
-  congr 1
-  apply Subtype.ext
-  rw [LinearEquiv.trans_apply, Submodule.coe_piEquiv_apply, LinearEquiv.ofSubmodule'_apply]
-  simp [f, Function.uncurry, y]
+  simp only [cyclicMatrixLatticeQuotientEquiv, LinearEquiv.trans_apply,
+    cyclicMatrixLatticeQuotientUncurry_mk, weightedLatticeQuotientEquiv_mk]
+  rfl
 
 variable [NeZero m] [NeZero n]
 
 instance [Module.Free R V] (c d : ℚ) :
     Module.Free R (cyclicMatrixLatticeQuotient R V m n c d) :=
-  .of_equiv (cyclicMatrixLatticeQuotientEquiv R V m n c d).symm
+  .of_equiv (cyclicMatrixLatticeQuotientUncurry R V m n c d).symm
 
 instance [Module.Finite R V] (c d : ℚ) :
     Module.Finite R (cyclicMatrixLatticeQuotient R V m n c d) :=
-  .equiv (cyclicMatrixLatticeQuotientEquiv R V m n c d).symm
+  .equiv (cyclicMatrixLatticeQuotientUncurry R V m n c d).symm
 
 /-- The total change of the integral coefficient cutoffs under a simultaneous
 cyclic shift is independent of the initial level. -/
@@ -120,13 +117,7 @@ theorem finrank_cyclicMatrixLatticeQuotient [StrongRankCondition R]
     finrank R (cyclicMatrixLatticeQuotient R V m n c d) =
       (∑ p : ZMod m × ZMod n,
         (⌈d - cyclicWeight m n p⌉ - ⌈c - cyclicWeight m n p⌉).toNat) * finrank R V := by
-  let f := LinearEquiv.piCongrRight fun p : ZMod m × ZMod n ↦
-    latticeQuotientEquiv R V ⌈c - cyclicWeight m n p⌉ ⌈d - cyclicWeight m n p⌉
-  let g := LinearEquiv.piCurry R (fun (p : ZMod m × ZMod n)
-    (_ : Finset.Ico ⌈c - cyclicWeight m n p⌉ ⌈d - cyclicWeight m n p⌉) ↦ V)
-  rw [(cyclicMatrixLatticeQuotientEquiv R V m n c d).finrank_eq, f.finrank_eq, ← g.finrank_eq,
-    finrank_fun_eq_nat_card_mul, Nat.card_eq_fintype_card, Fintype.card_sigma]
-  simp only [Fintype.card_coe, Int.card_Ico]
+  rw [(cyclicMatrixLatticeQuotientUncurry R V m n c d).finrank_eq, finrank_weightedLatticeQuotient]
 
 /-- The positive part of the signed determinant counts the coefficients lost
 under a cyclic block shift. The initial rational cutoff is arbitrary. -/

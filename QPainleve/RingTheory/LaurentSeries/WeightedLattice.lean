@@ -7,11 +7,17 @@ module
 
 public import TauCeti.RingTheory.LaurentSeries.WeightedLattice
 public import Mathlib.Data.Matrix.Mul
+public import TauCeti.LinearAlgebra.Quotient.Subquotient
+import all TauCeti.RingTheory.LaurentSeries.WeightedLattice
+import QPainleve.LinearAlgebra.Quotient.Pi
+import TauCeti.LinearAlgebra.Pi
+import TauCeti.LinearAlgebra.Dimension.Pi
 
 /-!
-# Diagonal operators on weighted lattices
+# Operators and quotients of weighted lattices
 
-The inverse coefficient multipliers need only be units in the allowed degrees.
+Diagonal operators only require units in the allowed degrees. Reducing a weighted
+lattice modulo another one gives a product of scalar jet spaces.
 -/
 
 public section
@@ -79,5 +85,70 @@ theorem mul_mem_weightedLattice {S ι κ μ : Type*} [Semiring S] [Fintype κ]
   apply lattice_antitone _ (mul_mem_lattice (hx (i, t)) (hy (t, j)))
   rw [show c + d - (u i - w j) = (c - (u i - v t)) + (d - (v t - w j)) by abel]
   exact Int.ceil_add_le ..
+
+section Quotient
+
+variable {Γ ι : Type*} [Ring Γ] [LinearOrder Γ] [FloorRing Γ]
+    (R V : Type*) [Ring R] [AddCommGroup V] [Module R V] (w : ι → Γ) (c d : Γ)
+
+/-- The subquotient of two weighted lattices. It vanishes when `d ≤ c`. -/
+abbrev weightedLatticeQuotient :=
+  (weightedLattice R V w c).Subquotient (weightedLattice R V w d)
+
+/-- Each coordinate contributes its own interval of Laurent coefficients,
+even for an infinite family of weights. -/
+noncomputable def weightedLatticeQuotientEquiv :
+    weightedLatticeQuotient R V w c d ≃ₗ[R]
+      ∀ i, latticeQuotient R V ⌈c - w i⌉ ⌈d - w i⌉ := by
+  let u (i : ι) := lattice R V ⌈c - w i⌉
+  let v (i : ι) := (lattice R V ⌈d - w i⌉).comap (u i).subtype
+  refine (Submodule.Quotient.equiv _ (Submodule.pi Set.univ v) (Submodule.piEquiv u) ?_).trans
+    (Submodule.quotientPiEquiv v)
+  change Submodule.map (Submodule.piEquiv u).toLinearMap
+    ((weightedLattice R V w d).comap (Submodule.pi Set.univ u).subtype) = Submodule.pi Set.univ v
+  rw [Submodule.map_equiv_eq_comap_symm]
+  ext x
+  simp only [Submodule.mem_comap, Submodule.mem_pi, Set.mem_univ, forall_true_left,
+    LinearEquiv.coe_toLinearMap, Submodule.subtype_apply, Submodule.coe_piEquiv_symm_apply,
+    mem_weightedLattice_iff_forall_mem_lattice, v]
+
+/-- On representatives the equivalence takes the indicated component. -/
+@[simp↓] theorem weightedLatticeQuotientEquiv_mk
+    (x : weightedLattice R V w c) (i : ι) :
+    weightedLatticeQuotientEquiv R V w c d (Submodule.Quotient.mk x) i =
+      Submodule.Quotient.mk
+        (⟨x.val i, (mem_weightedLattice_iff_forall_mem_lattice ..).mp x.property i⟩ :
+          lattice R V ⌈c - w i⌉) := by
+  let u (i : ι) := lattice R V ⌈c - w i⌉
+  let v (i : ι) := (lattice R V ⌈d - w i⌉).comap (u i).subtype
+  let y : Submodule.pi Set.univ u := x
+  change Submodule.quotientPiEquiv v (Submodule.Quotient.mk (Submodule.piEquiv u y)) i = _
+  rw [Submodule.quotientPiEquiv_mk]
+  congr 1
+  apply Subtype.ext
+  rw [Submodule.coe_piEquiv_apply]
+
+instance [Finite ι] [Module.Free R V] :
+    Module.Free R (weightedLatticeQuotient R V w c d) := by
+  let := Fintype.ofFinite ι
+  exact .of_equiv (weightedLatticeQuotientEquiv R V w c d).symm
+
+instance [Finite ι] [Module.Finite R V] :
+    Module.Finite R (weightedLatticeQuotient R V w c d) := by
+  let := Fintype.ofFinite ι
+  exact .equiv (weightedLatticeQuotientEquiv R V w c d).symm
+
+/-- Each shifted interval contributes its length times the rank of the
+coefficient module. The upper and lower cutoffs may occur in either order. -/
+theorem finrank_weightedLatticeQuotient [Fintype ι] [StrongRankCondition R] [Module.Free R V] :
+    Module.finrank R (weightedLatticeQuotient R V w c d) =
+      (∑ i, (⌈d - w i⌉ - ⌈c - w i⌉).toNat) * Module.finrank R V := by
+  let f := LinearEquiv.piCongrRight fun i : ι ↦ latticeQuotientEquiv R V ⌈c - w i⌉ ⌈d - w i⌉
+  let g := LinearEquiv.piCurry R fun (i : ι) (_ : Finset.Ico ⌈c - w i⌉ ⌈d - w i⌉) ↦ V
+  rw [(weightedLatticeQuotientEquiv R V w c d).finrank_eq, f.finrank_eq, ← g.finrank_eq,
+    Module.finrank_fun_eq_nat_card_mul, Nat.card_eq_fintype_card, Fintype.card_sigma]
+  simp only [Fintype.card_coe, Int.card_Ico]
+
+end Quotient
 
 end TauCeti.LaurentSeries

@@ -5,14 +5,13 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Isomorphisms
 public import TauCeti.LinearAlgebra.Pi.Map
 
 /-!
 # Products of quotients of left modules
 
-The kernel of the coordinatewise projection is the product of the
-submodules. This gives the quotient equivalence over arbitrary rings
+We specialize `LinearMap.cokerPiMapEquiv` to the coordinate inclusions.
+This extends Mathlib's `Submodule.quotientPi` to noncommutative rings
 and arbitrary index types.
 -/
 
@@ -26,21 +25,16 @@ variable {R ι : Type*} [Ring R] {M : ι → Type*} [∀ i, AddCommGroup (M i)]
 /-- Coordinatewise reduction identifies the quotient of a product by the product
 of submodules with the product of the quotients, for arbitrary left modules. -/
 noncomputable def quotientPiEquiv (p : ∀ i, Submodule R (M i)) :
-    ((∀ i, M i) ⧸ Submodule.pi Set.univ p) ≃ₗ[R] ∀ i, M i ⧸ p i := by
-  let f := LinearMap.piMap fun i ↦ (p i).mkQ
-  have hk : LinearMap.ker f = Submodule.pi Set.univ p := by
-    simp only [f, LinearMap.ker_piMap, Submodule.ker_mkQ]
-  have hs : Function.Surjective f := by
-    unfold f
-    rw [← LinearMap.range_eq_top, LinearMap.range_piMap]
-    simp
-  exact (Submodule.quotEquivOfEq _ _ hk.symm).trans (f.quotKerEquivOfSurjective hs)
+    ((∀ i, M i) ⧸ Submodule.pi Set.univ p) ≃ₗ[R] ∀ i, M i ⧸ p i :=
+  (Submodule.quotEquivOfEq _ _ (by
+    simp only [LinearMap.range_piMap, Submodule.range_subtype])).trans
+    ((LinearMap.cokerPiMapEquiv fun i ↦ (p i).subtype).trans
+      (LinearEquiv.piCongrRight fun i ↦ Submodule.quotEquivOfEq _ _ (p i).range_subtype))
 
 /-- Coordinatewise reduction on representatives. -/
 @[simp] theorem quotientPiEquiv_mk (p : ∀ i, Submodule R (M i)) (x : ∀ i, M i) (j : ι) :
     quotientPiEquiv p (Submodule.Quotient.mk x) j = Submodule.Quotient.mk (x j) := by
   simp only [quotientPiEquiv, LinearEquiv.trans_apply, Submodule.quotEquivOfEq_mk,
-    LinearMap.quotKerEquivOfSurjective_apply_mk]
-  rfl
+    LinearMap.cokerPiMapEquiv_mk, LinearEquiv.piCongrRight_apply]
 
 end Submodule
