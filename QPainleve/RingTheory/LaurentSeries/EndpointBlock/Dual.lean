@@ -159,25 +159,6 @@ theorem dualPairing_weightedLattice_iff {Γ : Type*} [Ring Γ] [LinearOrder Γ]
       ∀ i, y (-1 - i) ∈ lattice R R (s - ⌈c - w i⌉) := by
   simp only [mem_weightedLattice_iff_forall_mem_lattice, dualPairing_mem_lattice_iff]
 
-private theorem reflected_cutoff (i : ZMod m) (c : ℚ) (s : ℤ) :
-    s - ⌈c - (i.val : ℚ) / m⌉ =
-      ⌈(s : ℚ) - (⌈(m : ℚ) * c⌉ : ℚ) / m - ((-1 - i).val : ℚ) / m⌉ := by
-  have hm : 0 < (m : ℚ) := by exact_mod_cast NeZero.pos m
-  have hi : ((-1 - i).val : ℚ) = m - 1 - i.val := by exact_mod_cast ZMod.val_neg_one_sub i
-  apply eq_of_forall_lt_iff
-  intro l
-  rw [lt_sub_comm, ← Int.le_sub_one_iff, Int.ceil_le, Int.lt_ceil, hi]
-  have h := Int.ceil_le (z := (m : ℤ) * (s - l - 1) + i.val) (a := (m : ℚ) * c)
-  push_cast at h ⊢
-  refine Iff.trans ?_ (Iff.trans h.symm ?_)
-  · field_simp
-    constructor <;> intro <;> linarith
-  · rw [← Int.lt_add_one_iff]
-    rw [← Int.cast_lt (R := ℚ)]
-    push_cast
-    field_simp
-    constructor <;> intro <;> linarith
-
 /-- For the residue weights, duality preserves the filtration and reflects
 its level after rounding up to the nearest multiple of 1/m. -/
 theorem dualPairing_residueLattice_iff (y : ZMod m → R⸨X⸩) (s : ℤ) (c : ℚ) :
@@ -187,7 +168,7 @@ theorem dualPairing_residueLattice_iff (y : ZMod m → R⸨X⸩) (s : ℤ) (c : 
         (s - (⌈(m : ℚ) * c⌉ : ℚ) / m) := by
   rw [dualPairing_weightedLattice_iff, mem_weightedLattice_iff_forall_mem_lattice]
   conv_rhs => rw [(Equiv.subLeft (-1 : ZMod m)).surjective.forall]
-  simp only [Equiv.subLeft_apply, reflected_cutoff]
+  simp only [Equiv.subLeft_apply, ZMod.reflected_cutoff]
 
 /-- At integral ramified levels no rounding is needed. -/
 theorem dualPairing_residueLattice_div_iff (y : ZMod m → R⸨X⸩) (s h : ℤ) :
