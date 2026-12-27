@@ -20,7 +20,7 @@ with the integral twist in a positive basis.
 
 public noncomputable section
 
-open Module Multiplicative TauCeti
+open Module Module.Basis Multiplicative TauCeti
 
 namespace QPainleve.IntegralTorus
 
@@ -30,31 +30,6 @@ variable {N : Type*} [AddCommGroup N] [Free ℤ N] (o : Orientation ℤ N (Fin 2
 section
 
 omit [Free ℤ N]
-
-/-- Character coordinates in the basis dual to a basis of rays. -/
-def characterCoordinates (b : Basis (Fin 2) ℤ N) : Dual ℤ N ≃ₗ[ℤ] ℤ × ℤ :=
-  b.dualBasis.equivFun.trans (LinearEquiv.finTwoArrow ℤ ℤ)
-
-@[simp] theorem characterCoordinates_apply (b : Basis (Fin 2) ℤ N) (m : Dual ℤ N) :
-    characterCoordinates b m = (m (b 0), m (b 1)) := by
-  simp [characterCoordinates, LinearEquiv.finTwoArrow_apply, Basis.dualBasis_repr]
-
-@[simp] theorem characterCoordinates_symm_apply_zero (b : Basis (Fin 2) ℤ N) (p : ℤ × ℤ) :
-    (characterCoordinates b).symm p (b 0) = p.1 := by
-  simpa only [characterCoordinates_apply] using
-    congrArg Prod.fst ((characterCoordinates b).apply_symm_apply p)
-
-@[simp] theorem characterCoordinates_symm_apply_one (b : Basis (Fin 2) ℤ N) (p : ℤ × ℤ) :
-    (characterCoordinates b).symm p (b 1) = p.2 := by
-  simpa only [characterCoordinates_apply] using
-    congrArg Prod.snd ((characterCoordinates b).apply_symm_apply p)
-
-variable {o} {b : Basis (Fin 2) ℤ N}
-
-/-- The coordinates of the boundary character have the signs dictated by the orientation. -/
-theorem characterCoordinates_boundary (hb : b.orientation = o) (v : N) :
-    characterCoordinates b (o.intersectionForm v) = (-b.repr v 1, b.repr v 0) := by
-  simp [o.intersectionForm_apply_of_orientation_eq hb]
 
 /-- Evaluation on a ray recovers the degree used in plane coordinates. -/
 theorem degree_characterCoordinates (b : Basis (Fin 2) ℤ N) (v : N) (m : Dual ℤ N) :
@@ -73,7 +48,7 @@ def orientedTwist (m n : Dual ℤ N) : ℤ :=
   (n ((o.intersectionFormEquiv h).symm m) - parity m - parity n + parity (m + n)) / 2
 
 omit [Free ℤ N] in
-private theorem parity_coordinates (b : Basis (Fin 2) ℤ N) (m : Dual ℤ N) [Decidable (Even m)] :
+theorem ε_characterCoordinates (b : Basis (Fin 2) ℤ N) (m : Dual ℤ N) [Decidable (Even m)] :
     ε (characterCoordinates b m) = if Even m then 0 else 1 := by
   have he : ε (characterCoordinates b m) = 0 ↔ Even m := by
     rw [ε_eq_zero_iff]
@@ -98,7 +73,7 @@ theorem orientedTwist_eq (hb : b.orientation = o) (m n : Dual ℤ N) :
     orientedTwist o h m n = twist (characterCoordinates b m) (characterCoordinates b n) := by
   classical
   rw [orientedTwist, twist_eq, ← map_add, skew_characterCoordinates o h hb,
-    parity_coordinates, parity_coordinates, parity_coordinates]
+    ε_characterCoordinates, ε_characterCoordinates, ε_characterCoordinates]
 
 open Classical in
 /-- The parity correction makes the numerator exactly divisible by two. -/
@@ -109,7 +84,7 @@ theorem twice_orientedTwist (m n : Dual ℤ N) :
   have := Module.finite_of_finrank_eq_succ h
   obtain ⟨e, he⟩ := o.exists_basis_orientation_eq ⟨finBasisOfFinrankEq ℤ N h⟩
   rw [orientedTwist_eq o h he, twice_twist, ← map_add, skew_characterCoordinates o h he,
-    parity_coordinates, parity_coordinates, parity_coordinates]
+    ε_characterCoordinates, ε_characterCoordinates, ε_characterCoordinates]
 
 @[simp] theorem orientedTwist_zero (m : Dual ℤ N) : orientedTwist o h m 0 = 0 := by
   have he := twice_orientedTwist o h m 0
@@ -172,7 +147,7 @@ open Classical in
     orientedTwist o h m (-m) = -(if Even m then 0 else 1) := by
   have := Module.finite_of_finrank_eq_succ h
   obtain ⟨e, he⟩ := o.exists_basis_orientation_eq ⟨finBasisOfFinrankEq ℤ N h⟩
-  rw [orientedTwist_eq o h he, map_neg, twist_neg, parity_coordinates]
+  rw [orientedTwist_eq o h he, map_neg, twist_neg, ε_characterCoordinates]
 
 open TwistedMonoidAlgebra
 

@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.LinearAlgebra.Dual.Basis
 public import TauCeti.LinearAlgebra.Orientation.IntersectionForm
 
 /-!
@@ -39,3 +40,14 @@ def intersectionFormEquiv : N ≃ₗ[ℤ] Dual ℤ N :=
   rw [← intersectionFormEquiv_apply o h, LinearEquiv.symm_apply_apply]
 
 end Orientation
+
+namespace Module.Basis
+
+variable {N : Type*} [AddCommGroup N] {o : Orientation ℤ N (Fin 2)} {b : Basis (Fin 2) ℤ N}
+
+/-- The coordinates of the boundary character have the signs dictated by the orientation. -/
+theorem characterCoordinates_boundary (hb : b.orientation = o) (v : N) :
+    characterCoordinates b (o.intersectionForm v) = (-b.repr v 1, b.repr v 0) := by
+  simp [o.intersectionForm_apply_of_orientation_eq hb]
+
+end Module.Basis

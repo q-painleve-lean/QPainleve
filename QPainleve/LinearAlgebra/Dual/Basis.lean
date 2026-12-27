@@ -6,11 +6,10 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.Algebra.Module.Primitive.Basic
-
-import Mathlib.LinearAlgebra.Basis.SMul
+public import Mathlib.LinearAlgebra.Dual.Lemmas
 
 /-!
-# Bases adapted to integral functionals in rank two
+# Rank-two dual coordinates and bases adapted to integral functionals
 
 A surjective integral functional can serve as the second coordinate of a basis whose
 first vector is a specified primitive vector in its kernel.
@@ -56,5 +55,25 @@ theorem exists_basis_zero_eq_coord_one_eq (b₀ : Basis (Fin 2) ℤ N)
       simpa [Basis.coord_apply] using h₀
     · simpa [Basis.coord_apply] using hd₁
   exact ⟨d, hd, he⟩
+
+variable {R : Type*} [CommRing R] [Module R N]
+
+/-- Character coordinates in the basis dual to a basis of rays. -/
+noncomputable def characterCoordinates (b : Basis (Fin 2) R N) : Dual R N ≃ₗ[R] R × R :=
+  b.dualBasis.equivFun.trans (LinearEquiv.finTwoArrow R R)
+
+@[simp] theorem characterCoordinates_apply (b : Basis (Fin 2) R N) (m : Dual R N) :
+    characterCoordinates b m = (m (b 0), m (b 1)) := by
+  simp [characterCoordinates, LinearEquiv.finTwoArrow_apply, Basis.dualBasis_repr]
+
+@[simp] theorem characterCoordinates_symm_apply_zero (b : Basis (Fin 2) R N) (p : R × R) :
+    (characterCoordinates b).symm p (b 0) = p.1 := by
+  simpa only [characterCoordinates_apply] using
+    congrArg Prod.fst ((characterCoordinates b).apply_symm_apply p)
+
+@[simp] theorem characterCoordinates_symm_apply_one (b : Basis (Fin 2) R N) (p : R × R) :
+    (characterCoordinates b).symm p (b 1) = p.2 := by
+  simpa only [characterCoordinates_apply] using
+    congrArg Prod.snd ((characterCoordinates b).apply_symm_apply p)
 
 end Module.Basis
