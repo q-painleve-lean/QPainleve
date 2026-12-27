@@ -22,22 +22,6 @@ namespace Module.End
 variable {S M ι : Type*} [CommSemiring S] [AddCommMonoid M] [Module S M]
   {U : End S M} {m k : ℕ} {x : S}
 
-/-- A scalar multiple of a surjective endomorphism has image the full scalar multiple
-of the ambient module. No regularity of the scalar is needed. -/
-theorem range_pow_of_eq_smul_of_surjective (f : End S M) (hf : Function.Surjective f)
-    (he : U ^ m = x • f) :
-    range (U ^ m) = x • (⊤ : Submodule S M) := by
-  rw [he]
-  apply SetLike.coe_injective
-  change Set.range (fun y : M ↦ x • f y) = x • (Set.univ : Set M)
-  rw [Set.range_smul, Set.range_eq_univ.mpr hf]
-
-/-- A positive power acting as an injection times a regular scalar
-forces the endomorphism itself to be injective. -/
-theorem injective_of_pow_eq_smul_of_injective (hm : 0 < m) (hx : IsSMulRegular M x)
-    (f : End S M) (hf : Function.Injective f) (he : U ^ m = x • f) : Function.Injective U :=
-  Module.End.injective_of_iterate_injective hm.ne' (by rw [he]; exact hx.comp hf)
-
 /-- In a consecutive frame, membership in the k-th image means divisibility
 of the first k blocks by the base parameter. -/
 theorem mem_range_pow_iff_dvd_repr

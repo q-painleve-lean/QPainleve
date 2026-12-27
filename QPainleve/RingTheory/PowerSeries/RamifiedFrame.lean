@@ -57,11 +57,14 @@ theorem exists_basis_of_pow_eq_X_smul [Module.Finite R⟦X⟧ M]
     (hv : ∀ i, (range (U.restrictScalars R)).mkQ (v i) = b i) :
     ∃ B : Basis (Fin m × ι) R⟦X⟧ M, ∀ j i, B (j, i) = (U ^ (j : Fin m).val) (v i) := by
   have hu : Function.Injective (U.restrictScalars R) :=
-    Module.End.injective_of_pow_eq_smul_of_injective (U := U) hm hx e.toLinearMap e.injective he
+    Module.End.injective_of_iterate_injective (f' := U) hm.ne'
+      (by rw [he]; exact hx.comp e.injective)
   have hr : range (U.restrictScalars R ^ m : Module.End R M) =
       ((X : R⟦X⟧) • (⊤ : Submodule R⟦X⟧ M)).restrictScalars R := by
-    rw [← Module.End.restrictScalars_pow, range_restrictScalars,
-      Module.End.range_pow_of_eq_smul_of_surjective e.toLinearMap e.surjective he]
+    rw [← Module.End.restrictScalars_pow, range_restrictScalars, he]
+    apply SetLike.coe_injective
+    change Set.range (fun y : M ↦ (X : R⟦X⟧) • e y) = (X : R⟦X⟧) • (Set.univ : Set M)
+    rw [Set.range_smul, Set.range_eq_univ.mpr e.surjective]
   obtain ⟨B, hB⟩ := exists_basis_ramified hu hx hr b v hv
   exact ⟨B, fun j i ↦ by rw [hB, ← Module.End.restrictScalars_pow]; rfl⟩
 
