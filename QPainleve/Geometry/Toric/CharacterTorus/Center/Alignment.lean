@@ -26,8 +26,8 @@ Mathlib's `MonoidHom.domRestrictHomKerEquiv` identifies the stabilizer with thes
 quotient characters.
 
 The ratio of two center characters agreeing on the charge kernel descends to the charge image
-by `MonoidHom.existsUnique_comp_eq_iff_ker_le`. It extends to the ambient group
-using Tau Ceti's divisibility of units for algebraically closed fields.
+by `MonoidHom.existsUnique_comp_eq_iff_ker_le`. For rootable values the full translation
+criterion uses `MonoidHom.exists_comp_eq_iff_ker_le_ker_of_isRootableBy` directly.
 -/
 
 public noncomputable section
@@ -83,6 +83,16 @@ end
 section
 variable {N : Type*} [AddGroup N]
 
+private theorem ker_le_ratio_iff {G : Type*} [CommGroup G]
+    (v : A →+ N) (c₁ c₂ : Multiplicative A →* G) :
+    v.toMultiplicative.ker ≤ (c₂ / c₁).ker ↔
+      ∀ a ∈ v.ker, c₁ (ofAdd a) = c₂ (ofAdd a) := by
+  constructor
+  · intro h a ha
+    exact (div_eq_one.mp (show c₂ (ofAdd a) / c₁ (ofAdd a) = 1 from h ha)).symm
+  · intro h a ha
+    exact div_eq_one.mpr (h a.toAdd ha).symm
+
 /-- If the charges generate the ambient group, equality of periods determines
 a unique translation over the original group of values. -/
 theorem existsUnique_center_translation_iff {G : Type*} [CommGroup G]
@@ -95,11 +105,7 @@ theorem existsUnique_center_translation_iff {G : Type*} [CommGroup G]
   refine (existsUnique_congr fun z : Multiplicative N →* G ↦
     (eq_div_iff_mul_eq'' (a := z.comp v.toMultiplicative) (b := c₂) (c := c₁)).symm).trans ?_
   rw [MonoidHom.existsUnique_comp_eq_iff_ker_le _ _ hs]
-  constructor
-  · intro h a ha
-    exact (div_eq_one.mp (show c₂ (ofAdd a) / c₁ (ofAdd a) = 1 from h ha)).symm
-  · intro h a ha
-    exact div_eq_one.mpr (h a.toAdd ha).symm
+  exact ker_le_ratio_iff v c₁ c₂
 
 /-- Coordinate form of translating a tuple after applying a coefficient homomorphism. -/
 theorem eq_translation_iff {N : Type*} [AddCommGroup N] {ι G H : Type*} [Finite ι] [DecidableEq ι]
@@ -153,15 +159,10 @@ theorem exists_center_translation_iff {G : Type*} [CommGroup G] [IsRootableBy G 
     (v : A →+ N) (c₁ c₂ : Multiplicative A →* G) :
     (∃ z : Multiplicative N →* G, c₁ * z.comp v.toMultiplicative = c₂) ↔
       ∀ a ∈ v.ker, c₁ (ofAdd a) = c₂ (ofAdd a) := by
-  constructor
-  · rintro ⟨z, hz⟩
-    exact periods_eq_of_center_translation v c₁ c₂ (MonoidHom.id G) Function.injective_id z hz
-  · intro h
-    obtain ⟨χ, hχ, _⟩ := exists_ratio_on_image v c₁ c₂ h
-    obtain ⟨z, hz⟩ := MonoidHom.exists_comp_eq_of_injective_of_isRootableBy
-      (f := v.range.subtype.toMultiplicative) (fun _ _ h ↦ Subtype.ext h) χ
-    refine ⟨z, MonoidHom.ext fun a ↦ mul_eq_of_eq_div' ?_⟩
-    exact (DFunLike.congr_fun hz (ofAdd (v.rangeRestrict a.toAdd))).trans (hχ a.toAdd)
+  refine (exists_congr fun z : Multiplicative N →* G ↦
+    (eq_div_iff_mul_eq'' (a := z.comp v.toMultiplicative) (b := c₂) (c := c₁)).symm).trans ?_
+  rw [MonoidHom.exists_comp_eq_iff_ker_le_ker_of_isRootableBy]
+  exact ker_le_ratio_iff v c₁ c₂
 
 variable {N : Type*} [AddCommGroup N] {ι : Type*} [Fintype ι] (v : ι → N)
   {R : Type*} [CommGroup R]
