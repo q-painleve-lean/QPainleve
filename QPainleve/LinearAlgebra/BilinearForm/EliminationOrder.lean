@@ -15,7 +15,9 @@ ends when there are none left. Under positive null weights and even incidences
 any candidate for the first step stays unchanged until it is contracted.
 One can therefore move it to the front of any complete order by swapping
 orthogonal steps. Induction gives equality up to permutation and identical
-projections of the whole module.
+projections of the whole module. Consequently `completeNegOneContraction`
+depends only on the form and family. Any complete order computes its two
+outputs by `IsCompleteNegOneOrder.completeNegOneContraction_eq`.
 -/
 
 public section
@@ -38,6 +40,31 @@ structure IsCompleteNegOneOrder (B : BilinForm R M) (D : ι → M) (l : List ι)
   /-- There are no further legal steps. Eliminated vectors already map to zero. -/
   terminal : ∀ i, let x := B.projectOffNegOnes (l.map D) (D i)
                   B x x ≠ -1
+
+/-- A contraction is complete when none of the projected classes has square −1. -/
+def NegOneContraction.IsComplete (C : B.NegOneContraction D) : Prop :=
+  ∀ i, B (C.projection (D i)) (C.projection (D i)) ≠ -1
+
+theorem NegOneContraction.isComplete_iff (C : B.NegOneContraction D) :
+    C.IsComplete ↔ ∀ i, B (C.projection (D i)) (C.projection (D i)) ≠ -1 := Iff.rfl
+
+/-- Over a nontrivial ring it suffices to test the surviving boundary classes. -/
+theorem NegOneContraction.isComplete_iff_forall_boundary [Nontrivial R]
+    (C : B.NegOneContraction D) :
+    C.IsComplete ↔ ∀ i, B (C.boundary i).val (C.boundary i).val ≠ -1 := by
+  simp only [isComplete_iff, coe_boundary]
+  refine ⟨fun h i ↦ h i.val, fun h i ↦ ?_⟩
+  by_cases hi : i ∈ C.eliminated
+  · simp [hi]
+  · exact h ⟨i, hi⟩
+
+/-- Completeness of a legal computation is exactly completeness of its result. -/
+@[simp]
+theorem NegOneContraction.isComplete_ofOrder_iff
+    (hl : ∀ c ∈ B.orthogonalizeNegOnes (l.map D), B c c = -1) :
+    (NegOneContraction.ofOrder hl).IsComplete ↔ B.IsCompleteNegOneOrder D l := by
+  rw [isComplete_iff, ofOrder_projection]
+  exact ⟨fun h ↦ ⟨hl, h⟩, fun h ↦ h.terminal⟩
 
 private theorem nodup_and_zero_notMem_of_orthogonalizeNegOnes [Nontrivial R]
     (t : List M) (h : ∀ c ∈ B.orthogonalizeNegOnes t, B c c = -1) :
@@ -126,12 +153,13 @@ end General
 variable {ι M : Type*} [Fintype ι] [AddCommGroup M] {B : BilinForm ℤ M}
   {D : ι → M} {w : ι → ℤ}
 
-/-- A label of minimum weight survives every legal sequence, including all
-initial segments. This applies in particular to every label of weight one. -/
-theorem notMem_of_min_weight_of_square_neg_one (hB : B.IsSymm)
-    (hw : B.HasPositiveNullWeights D w) {i : ι} (hi : ∀ j, w i ≤ w j)
-    {l : List ι} (hl : ∀ c ∈ B.orthogonalizeNegOnes (l.map D), B c c = -1) :
-    i ∉ l := by
+/-- All labels of minimum weight survive a contraction, even a partial one. -/
+theorem NegOneContraction.notMem_eliminated_of_min_weight (C : B.NegOneContraction D)
+    (hB : B.IsSymm) (hw : B.HasPositiveNullWeights D w) {i : ι} (hi : ∀ j, w i ≤ w j) :
+    i ∉ C.eliminated := by
+  obtain ⟨l, hl, he, -⟩ := C.exists_order
+  rw [he, Set.mem_ofPred_eq]
+  clear he C
   induction l generalizing D with
   | nil => simp
   | cons k l ih =>
@@ -192,5 +220,49 @@ theorem IsCompleteNegOneOrder.projectOffNegOnes_eq (hB : B.IsSymm)
   congr 1
   ext c
   exact ((hl.perm hB hw ht).map D).mem_iff
+
+/-- The eliminated set and the ambient projection are jointly unique. No
+normalization or choice of positive null weighting is needed. -/
+theorem existsUnique_completeNegOneContraction (hB : B.IsSymm)
+    (hw : ∃ w, B.HasPositiveNullWeights D w) :
+    ∃! C : B.NegOneContraction D, C.IsComplete := by
+  obtain ⟨w, hw⟩ := hw
+  obtain ⟨l, hl⟩ := B.exists_completeNegOneOrder D
+  refine ⟨NegOneContraction.ofOrder hl.legal,
+    (NegOneContraction.isComplete_ofOrder_iff _).mpr hl, fun C hC ↦ ?_⟩
+  obtain ⟨t, ht, he, hp⟩ := C.exists_order
+  have ht' : B.IsCompleteNegOneOrder D t :=
+    ⟨ht, by rw [← hp]; exact hC⟩
+  apply NegOneContraction.ext
+  · rw [he, NegOneContraction.ofOrder_eliminated]
+    exact Set.ext fun _ ↦ (ht'.perm hB hw hl).mem_iff
+  · rw [hp, NegOneContraction.ofOrder_projection]
+    exact ht'.projectOffNegOnes_eq hB hw hl
+
+variable (B D) (hB : B.IsSymm) (hw : ∃ w, B.HasPositiveNullWeights D w)
+
+/-- The unique complete lattice contraction. Its remaining module is the range
+of its projection, and `NegOneContraction.boundary` gives the surviving classes. -/
+noncomputable def completeNegOneContraction : B.NegOneContraction D :=
+  (existsUnique_completeNegOneContraction hB hw).choose
+
+@[simp]
+theorem isComplete_completeNegOneContraction :
+    (B.completeNegOneContraction D hB hw).IsComplete :=
+  (existsUnique_completeNegOneContraction hB hw).choose_spec.1
+
+variable {B D}
+
+/-- Identify the canonical result without choosing an order. -/
+theorem NegOneContraction.isComplete_iff_eq (C : B.NegOneContraction D) :
+    C.IsComplete ↔ C = B.completeNegOneContraction D hB hw :=
+  (existsUnique_completeNegOneContraction hB hw).choose_eq_iff.symm.trans eq_comm
+
+/-- Any complete order computes the canonical eliminated set and projection together. -/
+theorem IsCompleteNegOneOrder.completeNegOneContraction_eq {l : List ι}
+    (hl : B.IsCompleteNegOneOrder D l) :
+    B.completeNegOneContraction D hB hw = NegOneContraction.ofOrder hl.legal :=
+  ((NegOneContraction.isComplete_iff_eq hB hw _).mp
+    ((NegOneContraction.isComplete_ofOrder_iff _).mpr hl)).symm
 
 end LinearMap.BilinForm
