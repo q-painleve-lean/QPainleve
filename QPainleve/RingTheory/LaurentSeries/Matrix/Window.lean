@@ -6,11 +6,10 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.RingTheory.LaurentSeries.Lattice
-public import TauCeti.RingTheory.LaurentSeries.Rescale
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Matrix
 
 /-!
-# Laurent matrix windows and order bounds
+# Laurent matrix windows
 -/
 
 public noncomputable section
@@ -29,26 +28,31 @@ def matrixJetEquiv (R V m n : Type*) [Ring R] [AddCommGroup V] [Module R V] (a b
   (Subquotient.matrixEquiv m n _ _).trans (LinearEquiv.piCongrRight fun _ ↦
     LinearEquiv.piCongrRight fun _ ↦ latticeQuotientEquiv R V a b)
 
-theorem matrixJetEquiv_mk {S V : Type*} [Ring S] [AddCommGroup V] [Module S V] (a b : ℤ)
+@[simp] theorem matrixJetEquiv_mk {S V : Type*} [Ring S] [AddCommGroup V] [Module S V] (a b : ℤ)
     (X : (lattice S V a).matrix (m := m) (n := n)) (i : m) (j : n) (k : Finset.Ico a b) :
     matrixJetEquiv S V m n a b (Submodule.Quotient.mk X) i j k = (X.val i j).coeff k := by
   simp only [matrixJetEquiv, LinearEquiv.trans_apply, LinearEquiv.piCongrRight_apply]
   erw [Subquotient.matrixEquiv_mk, latticeQuotientEquiv_mk]
 
-/-- Multiplication adds the entrywise lower bounds on Laurent degrees. -/
-theorem mul_mem_matrix_lattice {R : Type*} [Semiring R]
-    [Fintype n] {X : Matrix m n R⸨X⸩} {Y : Matrix n l R⸨X⸩}
-    (hx : X ∈ (lattice R R a).matrix) (hy : Y ∈ (lattice R R b).matrix) :
-    X * Y ∈ (lattice R R (a + b)).matrix := by
-  intro i j
-  rw [Matrix.mul_apply]
-  exact Submodule.sum_mem _ fun k _ ↦ mul_mem_lattice (hx i k) (hy k j)
-
-/-- Dilation preserves each entrywise order condition. -/
-theorem map_rescale_mem_matrix_lattice_iff {R : Type*} [CommSemiring R]
-    (q : Rˣ) (X : Matrix m n R⸨X⸩) :
-    X.map (rescale q) ∈ (lattice R R a).matrix ↔ X ∈ (lattice R R a).matrix := by
-  change (∀ i j, rescale q (X i j) ∈ lattice R R a) ↔ ∀ i j, X i j ∈ lattice R R a
-  simp only [mem_lattice_iff_le_orderTop, orderTop_rescale]
+@[simp] theorem matrixJetEquiv_symm_single {S V : Type*} [Ring S] [AddCommGroup V]
+    [Module S V] [DecidableEq m] [DecidableEq n] (a b : ℤ) (i : m) (j : n)
+    (k : Finset.Ico a b) (v : V) :
+    (matrixJetEquiv S V m n a b).symm (Pi.single i (Pi.single j (Pi.single k v))) =
+      Submodule.Quotient.mk (⟨Matrix.single i j (HahnSeries.single k.val v), by
+        intro r s
+        by_cases hr : r = i
+        · subst r
+          by_cases hs : s = j
+          · subst s
+            simpa using single_mem_lattice (R := S) (Finset.mem_Ico.mp k.property).1 v
+          · simp [Ne.symm hs]
+        · simp [Ne.symm hr]⟩ : (lattice S V a).matrix (m := m) (n := n)) := by
+  apply (matrixJetEquiv S V m n a b).injective
+  rw [LinearEquiv.apply_symm_apply]
+  funext r s d
+  rw [matrixJetEquiv_mk]
+  by_cases hr : r = i <;> by_cases hs : s = j <;>
+    simp [Pi.single_apply, hr, hs, Ne.symm, HahnSeries.coeff_single,
+      eq_comm]
 
 end TauCeti.LaurentSeries

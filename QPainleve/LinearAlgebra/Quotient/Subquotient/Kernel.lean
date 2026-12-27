@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
+import all TauCeti.LinearAlgebra.Quotient.Subquotient
 
 /-!
 # Kernels of induced maps on subquotients
@@ -28,22 +29,17 @@ def kerMapEquiv :
   have hi : Function.Injective i :=
     (map_injective_iff ..).mpr inf_le_right
   have he : LinearMap.range i = LinearMap.ker (map f hp hq) := by
+    unfold i Submodule.Subquotient.map
+    erw [Submodule.range_mapQ, Submodule.ker_mapQ, LinearMap.comap_restrict]
+    change (LinearMap.range (Submodule.inclusion (inf_le_left : p ⊓ t.comap f ≤ p))).map _ = _
+    rw [Submodule.range_inclusion, Submodule.map_comap_subtype]
+    congr 1
     ext x
-    obtain ⟨x, rfl⟩ := Quotient.mk_surjective _ x
-    rw [LinearMap.mem_ker]
-    constructor
-    · rintro ⟨y, hy⟩
-      obtain ⟨y, rfl⟩ := Quotient.mk_surjective _ y
-      rw [← hy]
-      unfold i
-      rw [map_mk, map_mk, mk_eq_zero_iff]
-      exact y.property.2
-    · intro hx
-      rw [map_mk, mk_eq_zero_iff] at hx
-      exact ⟨Quotient.mk (⟨x, x.property, hx⟩ : ↥(p ⊓ t.comap f)), by simp [i]⟩
+    exact ⟨fun hx ↦ ⟨hp hx.1, hx.2⟩, fun hx ↦ ⟨x.property, hx.2⟩⟩
   exact (LinearEquiv.ofInjective i hi).trans (LinearEquiv.ofEq _ _ he)
 
-theorem kerMapEquiv_mk (x : ↥(p ⊓ t.comap f)) :
+/-- A representative of a kernel class keeps its underlying numerator vector. -/
+@[simp] theorem kerMapEquiv_mk (x : ↥(p ⊓ t.comap f)) :
     (kerMapEquiv f hp hq (Quotient.mk x)).val =
       (Quotient.mk (⟨x.val, x.property.1⟩ : p) : p.Subquotient q) := by
   simp [kerMapEquiv]

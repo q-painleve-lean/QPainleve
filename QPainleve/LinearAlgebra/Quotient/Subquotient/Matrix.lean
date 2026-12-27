@@ -5,14 +5,18 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.LinearAlgebra.Quotient.Subquotient
+public import QPainleve.LinearAlgebra.Quotient.Pi
 public import Mathlib.Data.Matrix.Basic
+import TauCeti.Algebra.Module.Submodule.Quotient.Basic
+import TauCeti.Data.Matrix.Basic
 
 /-!
 # Entrywise subquotients of matrices
 -/
 
 public noncomputable section
+
+open TauCeti
 
 namespace Submodule.Subquotient
 
@@ -23,35 +27,29 @@ variable {R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
 subquotient in each entry, with no finiteness assumption on the indices. -/
 def matrixEquiv :
     (p.matrix (m := m) (n := n)).Subquotient q.matrix ≃ₗ[R] (m → n → p.Subquotient q) := by
-  let e : (p.matrix (m := m) (n := n)).Subquotient q.matrix →ₗ[R] (m → n → p.Subquotient q) :=
-    LinearMap.pi fun i ↦ LinearMap.pi fun j ↦
-      map (Matrix.entryLinearMap R M i j) (fun _ hx ↦ hx i j) (fun _ hx ↦ hx i j)
-  refine LinearEquiv.ofBijective e ⟨?_, ?_⟩
-  · rw [injective_iff_map_eq_zero]
-    intro x hx
-    obtain ⟨x, rfl⟩ := Quotient.mk_surjective _ x
-    rw [mk_eq_zero_iff]
-    intro i j
-    exact (mk_eq_zero_iff (q := q) (⟨x.val i j, x.property i j⟩ : p)).mp
-      (by
-        have h := congrFun (congrFun hx i) j
-        simp only [e, LinearMap.pi_apply, Pi.zero_apply] at h
-        erw [map_mk] at h
-        exact h)
-  · intro y
-    choose X hX using fun i j ↦ Quotient.mk_surjective (q.comap p.subtype) (y i j)
-    exact ⟨Quotient.mk (⟨Matrix.of fun i j ↦ (X i j).val, fun i j ↦ (X i j).property⟩ :
-      p.matrix (m := m) (n := n)), funext fun i ↦ funext fun j ↦ by
-        simp only [e, LinearMap.pi_apply]
-        erw [map_mk]
-        exact hX i j⟩
+  let f := (curryMatrixLinearEquiv R (V := M) m n).symm
+  let P (p : Submodule R M) := Submodule.pi Set.univ (fun _ : m × n ↦ p)
+  have he (r : Submodule R M) : r.matrix = (P r).comap f.toLinearMap := by
+    ext X
+    simp only [Submodule.mem_comap, Submodule.mem_pi, Set.mem_univ, forall_true_left,
+      LinearEquiv.coe_toLinearMap, curryMatrixLinearEquiv_symm_apply, Prod.forall,
+      Function.uncurry, f, P]
+    rfl
+  exact (Submodule.subquotientEquivOfEq _ _ _ _ (he q) (he p)).trans <|
+    (f.toLinearMap.comapSubquotientEquivOfSurjective f.surjective (P q) (P p)).trans <|
+      (piEquiv (fun _ : m × n ↦ p) (fun _ ↦ q)).trans
+        (LinearEquiv.curry R _ _ _)
 
-theorem matrixEquiv_mk (X : p.matrix (m := m) (n := n)) (i : m) (j : n) :
+/-- The entry at each index pair is represented by that entry of the original matrix. -/
+@[simp] theorem matrixEquiv_mk (X : p.matrix (m := m) (n := n)) (i : m) (j : n) :
     matrixEquiv m n p q (Quotient.mk X) i j =
       Quotient.mk (⟨X.val i j, X.property i j⟩ : p) := by
-  unfold matrixEquiv
-  erw [LinearEquiv.ofBijective_apply, LinearMap.pi_apply, LinearMap.pi_apply]
-  erw [map_mk]
-  rfl
+  simp only [matrixEquiv, LinearEquiv.trans_apply, Submodule.subquotientEquivOfEq_mk,
+    LinearMap.comapSubquotientEquivOfSurjective_apply, LinearEquiv.coe_curry,
+    Function.curry_apply]
+  erw [piEquiv_mk]
+  congr 1
+  apply Subtype.ext
+  simp [Function.uncurry]
 
 end Submodule.Subquotient
