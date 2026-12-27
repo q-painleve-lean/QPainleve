@@ -9,7 +9,6 @@ public import QPainleve.LinearAlgebra.BilinearForm.Cycle.Basic
 public import Mathlib.LinearAlgebra.BilinearForm.Properties
 import QPainleve.Data.ZMod.Cyclic.Difference
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-import Mathlib.Tactic.Linarith
 import QPainleve.LinearAlgebra.Matrix.CycleEnergy
 import TauCeti.LinearAlgebra.BilinearForm.Basic
 

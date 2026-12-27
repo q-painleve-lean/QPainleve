@@ -47,6 +47,7 @@ theorem HasCyclePairings.existsUnique_degree_one_at_residue (x : M) (hx : B (∑
   have hδ : B (∑ i, D i) (∑ i, D i) = 0 := by
     simp only [map_sum B, LinearMap.sum_apply, hd, Finset.sum_const_zero]
   obtain ⟨k, hk, hu⟩ := hc.existsUnique_add_smul_self_eq_neg_one hs hδ hy'
+    (IsRegular.of_ne_zero (by decide : (2 : ℤ) ≠ 0)).left
   refine ⟨y + k • ∑ i, D i, ⟨?_, hk, ?_⟩, ?_⟩
   · rw [add_sub_right_comm, show y - x = z from add_sub_cancel_left x z]
     exact add_mem hz (smul_mem _ _ (sum_mem fun i _ ↦ subset_span (Set.mem_range_self i)))
