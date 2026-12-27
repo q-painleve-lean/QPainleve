@@ -145,14 +145,6 @@ theorem evaluationEquiv_symm_app (ev : χ.weightLine hJ hZ m P ≅ 𝟙_ S.Modul
       (unitsGlobalSectionsMulEquivAut ((pullback T.hom).obj (𝟙_ S.Modules))).symm
         (.of (χ.weightFrame hJ hZ m P T p ≪≫ (pullback T.hom).mapIso ev)) := by rfl
 
-/-- The equivariant function associated to an evaluation reads its scalar in every frame. -/
-theorem evaluationEquiv_symm_spec (ev : χ.weightLine hJ hZ m P ≅ 𝟙_ S.Modules)
-    (T : Over S) (p : P.sheaf.obj.obj (op T)) :
-    globalSectionsSmul ((pullback T.hom).obj (𝟙_ S.Modules))
-      ↑(((χ.evaluationEquiv hJ hZ m P).symm ev).app T p) =
-      (χ.weightFrame hJ hZ m P T p).hom ≫ (pullback T.hom).map ev.hom :=
-  value_spec χ hJ hZ m P ev T p
-
 /-- The section evaluating to one has local coefficient the reciprocal of the coordinate. -/
 theorem pullback_map_evaluation_inv (ev : χ.weightLine hJ hZ m P ≅ 𝟙_ S.Modules)
     (T : Over S) (p : P.sheaf.obj.obj (op T)) :
@@ -160,8 +152,10 @@ theorem pullback_map_evaluation_inv (ev : χ.weightLine hJ hZ m P ≅ 𝟙_ S.Mo
       globalSectionsSmul ((pullback T.hom).obj (𝟙_ S.Modules))
         ↑(((χ.evaluationEquiv hJ hZ m P).symm ev).app T p)⁻¹ ≫
       (χ.weightFrame hJ hZ m P T p).hom := by
+  have he := χ.frame_evaluationEquiv hJ hZ m P ((χ.evaluationEquiv hJ hZ m P).symm ev) T p
+  rw [Equiv.apply_symm_apply] at he
   apply (cancel_mono ((pullback T.hom).map ev.hom)).mp
-  rw [Category.assoc, ← evaluationEquiv_symm_spec, globalSectionsSmul_units_inv_comp,
+  rw [Category.assoc, he, globalSectionsSmul_units_inv_comp,
     ← Functor.map_comp, Iso.inv_hom_id, CategoryTheory.Functor.map_id]
 
 section Transport

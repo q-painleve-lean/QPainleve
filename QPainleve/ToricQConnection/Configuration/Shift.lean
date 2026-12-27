@@ -121,6 +121,15 @@ def shiftActionIso : Ω ≅ Ω where
     rw [shiftAction_add]
     simp
 
+/-- The forward map is the shift by the given exponents. -/
+@[simp] theorem shiftActionIso_hom :
+    (shiftActionIso k o v d roots hd).hom = shiftAction k o v d roots hd := by rfl
+
+/-- The inverse map shifts by the negative exponents. -/
+@[simp] theorem shiftActionIso_inv :
+    (shiftActionIso k o v d roots hd).inv =
+      shiftAction k o v d roots (h := -h) (by rw [neg_dotProduct, hd, neg_zero]) := by rfl
+
 end Sheaf
 
 variable {U : Over (Spec (CommRingCat.of k))}

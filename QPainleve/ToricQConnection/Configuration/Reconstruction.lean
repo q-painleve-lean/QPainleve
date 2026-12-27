@@ -69,6 +69,12 @@ def EvaluationsAdmissible : Prop :=
   ∀ (T : Over U.left) (p : (P₀).sheaf.obj.obj (op T)),
     Admissible d roots (SplitTorus.periodMap v (evaluationTuple k o v P e T p))
 
+/-- Admissibility is equivalent to the ring-level exclusions at every local origin. -/
+theorem evaluationsAdmissible_def :
+    EvaluationsAdmissible k o v d roots P e ↔
+      ∀ (T : Over U.left) (p : (P₀).sheaf.obj.obj (op T)),
+        Admissible d roots (SplitTorus.periodMap v (evaluationTuple k o v P e T p)) := Iff.rfl
+
 /-- The exclusions at each origin can equivalently be tested after mapping to every
 algebraically closed field. -/
 theorem evaluationsAdmissible_iff_geometric :
@@ -79,7 +85,7 @@ theorem evaluationsAdmissible_iff_geometric :
           (SplitTorus.periodMap v (evaluationTuple k o v P e T p))
         ¬ IsOfFinOrder (a (ofAdd d)) ∧
           ∀ α ∈ roots, a (ofAdd α) ∉ Subgroup.zpowers (a (ofAdd d)) := by
-  unfold EvaluationsAdmissible
+  rw [evaluationsAdmissible_def]
   refine forall_congr' fun T ↦ forall_congr' fun p ↦ ?_
   rw [admissible_iff_geometric]
   exact forall_congr' fun _ ↦ forall_congr' fun _ ↦ forall_congr' fun _ ↦
@@ -159,14 +165,6 @@ local notation "A" => ofEvaluations k o v d roots P e he
   erw [boundaryEvaluation_coordinate k o v d roots A i, centerUnit_app k o v d roots A i,
     centerTuple_ofEvaluations k o v d roots P e he]
   rfl
-
-/-- The descended period character of the reconstructed configuration is computed by
-the signed inverse monomials in the evaluation coordinates. -/
-theorem periods_ofEvaluations (T : Over U.left) (p : (P₀).sheaf.obj.obj (op T)) :
-    (Units.map T.hom.appTop.hom.toMonoidHom).comp (periods k o v d roots A) =
-      SplitTorus.periodMap v (t T p) := by
-  rw [← centerTuple_ofEvaluations k o v d roots P e he T p]
-  exact periods_spec k o v d roots A T p
 
 end Reconstruction
 
