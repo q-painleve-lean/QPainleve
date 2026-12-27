@@ -75,14 +75,15 @@ namespace AlgebraicGeometry.Scheme.Hom
 
 universe u
 
-variable {X S : Scheme.{u}} {ι : Type*} {f : X ⟶ S} [IsSeparated f]
+variable {X S : Scheme.{u}} {ι : Type*} {f : X ⟶ S}
   (s : ι → (S ⟶ X)) (t : Finset ι) (hs : ∀ i ∈ t, s i ≫ f = 𝟙 S)
+  (hcl : ∀ i ∈ t, IsClosedImmersion (s i))
   (hd : (t : Set ι).Pairwise fun i j ↦ Disjoint (Set.range (s i)) (Set.range (s j)))
 
-include hs hd
+include hs hcl hd
 
-/-- The simultaneous blowup of a separated smooth family along finitely many
-disjoint sections is smooth of the original relative dimension. -/
+/-- The simultaneous blowup of a smooth family along finitely many
+disjoint closed sections is smooth of the original relative dimension. -/
 theorem smoothOfRelativeDimension_blowupToBase_prod_ker_comp
     {d : ℕ} [SmoothOfRelativeDimension d f] :
     SmoothOfRelativeDimension d ((∏ i ∈ t, (s i).ker).blowupToBase ≫ f) := by
@@ -96,8 +97,7 @@ theorem smoothOfRelativeDimension_blowupToBase_prod_ker_comp
   | @insert a t ha ih =>
     have ia := Finset.mem_insert_self a t
     have sub := Finset.coe_subset.mpr (Finset.subset_insert a t)
-    have hcl i hi := (s i).isClosedImmersion_of_comp_eq_id (hs i hi)
-    have := ih (fun i hi ↦ hs i (sub hi)) (hd.mono sub)
+    have := ih (fun i hi ↦ hs i (sub hi)) (fun i hi ↦ hcl i (sub hi)) (hd.mono sub)
     have := hcl a ia
     rw [Finset.prod_insert ha, mul_comm]
     apply Scheme.IdealSheafData.smoothOfRelativeDimension_blowupToBase_mul_ker_comp
@@ -111,13 +111,12 @@ theorem smoothOfRelativeDimension_blowupToBase_prod_ker_comp
       Scheme.Hom.support_ker, (s a).isClosedEmbedding.isClosed_range.closure_eq]
     exact hd ia (sub hi) (by rintro rfl; contradiction)
 
-/-- The simultaneous blowup of disjoint sections in a smooth family commutes
-with arbitrary changes of the parameter scheme. -/
+/-- The simultaneous blowup of disjoint closed sections in a smooth family
+commutes with arbitrary changes of the parameter scheme. -/
 theorem isIso_blowupBaseChangeHom_prod_ker [Smooth f]
     {T : Scheme.{u}} (g : T ⟶ S) :
     let I := ∏ i ∈ t, (s i).ker
     IsIso (I.blowupBaseChangeHom (pullback.fst f g)) := by
-  have hcl i hi := (s i).isClosedImmersion_of_comp_eq_id (hs i hi)
   let I := ∏ i ∈ t, (s i).ker
   let e := pullback.fst f g
   have hp : IsPullback (I.comap e).blowupToBase (I.blowupMap e) e I.blowupToBase := by
@@ -138,26 +137,26 @@ theorem isIso_blowupBaseChangeHom_prod_ker [Smooth f]
   apply pullback.hom_ext <;> simp
 
 omit hd in
-/-- For a separated family locally of finite type, the blowup along a product
-of section ideals is proper over the family, even if the sections meet. -/
+/-- For a family locally of finite type, blowing up the product of the ideals
+of closed sections is proper over the family, even if the sections meet. -/
 theorem isProper_blowupToBase_prod_ker [LocallyOfFiniteType f] :
     IsProper (∏ i ∈ t, (s i).ker).blowupToBase := by
   apply Scheme.IdealSheafData.isProper_blowupToBase
   intro U
-  classical
-  induction t using Finset.induction_on with
-  | empty =>
-    rw [Finset.prod_empty, Scheme.IdealSheafData.one_eq_top]
+  refine Finset.prod_induction (fun i ↦ (s i).ker)
+    (fun I : X.IdealSheafData ↦ (I.ideal U).FG) ?_ ?_ ?_
+  · intro I J hi hj
+    rw [Scheme.IdealSheafData.ideal_mul]
+    exact hi.mul hj
+  · rw [Scheme.IdealSheafData.one_eq_top]
     simpa using Ideal.fg_top _
-  | @insert a t ha ih =>
-    have hsa := hs a (Finset.mem_insert_self _ _)
-    have := (s a).isClosedImmersion_of_comp_eq_id hsa
-    have : LocallyOfFinitePresentation (s a ≫ f) := by rw [hsa]; infer_instance
-    have := locallyOfFinitePresentation_of_comp (s a) f
-    rw [Finset.prod_insert ha, Scheme.IdealSheafData.ideal_mul]
-    exact (IsClosedImmersion.fg_ideal_ker U).mul (ih fun i hi ↦ hs i (Finset.mem_insert_of_mem hi))
+  · intro i hi
+    have := hcl i hi
+    have : LocallyOfFinitePresentation (s i ≫ f) := by rw [hs i hi]; infer_instance
+    have := locallyOfFinitePresentation_of_comp (s i) f
+    exact IsClosedImmersion.fg_ideal_ker U
 
-omit [IsSeparated f] hs hd in
+omit hs hcl hd in
 /-- Blowing up the product of the ideals of sections in a projective family
 over an affine base gives a projective family over the same base. -/
 theorem isProjectiveOver_blowup_prod_ker {R : Type u} [CommRing R] {Z : Scheme.{u}}
@@ -169,6 +168,7 @@ theorem isProjectiveOver_blowup_prod_ker {R : Type u} [CommRing R] {Z : Scheme.{
   intro I _
   let : I.blowupToBase.IsOver (Spec (.of R)) := ⟨rfl⟩
   have : IsProper I.blowupToBase := isProper_blowupToBase_prod_ker x t hx
+    (fun i hi ↦ (x i).isClosedImmersion_of_comp_eq_id (hx i hi))
   exact I.isProjectiveOver_blowup R
 
 end AlgebraicGeometry.Scheme.Hom
@@ -179,25 +179,24 @@ open AlgebraicGeometry.Scheme.IdealSheafData
 
 universe u
 
-variable {X S T : Scheme.{u}} {f : X ⟶ S} [IsSeparated f] [Smooth f]
+variable {X S T : Scheme.{u}} {f : X ⟶ S} [Smooth f]
 
 /-- The simultaneous blowup of the pulled-back sections is the base change
 of the simultaneous blowup over the original parameter scheme. -/
 theorem isPullback_blowupToBase_comp_prod_ker_pullback_section
-    {ι : Type*} (h : ι → SplitEpi f)
+    {ι : Type*} (h : ι → SplitEpi f) [∀ i, IsClosedImmersion (h i).section_]
     (t : Finset ι) (hd : (t : Set ι).Pairwise fun i j ↦
       Disjoint (Set.range (h i).section_) (Set.range (h j).section_))
     (g : T ⟶ S) :
-    let _ i := (h i).section_.isClosedImmersion_of_comp_eq_id (h i).id
     let I := ∏ i ∈ t, (h i).section_.ker
     let J := ∏ i ∈ t, ((h i).pullback g).section_.ker
     IsPullback (J.blowupToBase ≫ pullback.snd f g)
       (I.blowupMapOfEq (prod_ker_pullback_section t h g))
       g (I.blowupToBase ≫ f) := by
-  intro _ I J
+  intro I J
   have : IsIso (I.blowupBaseChangeHom (pullback.fst f g)) :=
     Scheme.Hom.isIso_blowupBaseChangeHom_prod_ker (fun i ↦ (h i).section_) t
-      (fun i _ ↦ (h i).id) hd g
+      (fun i _ ↦ (h i).id) (fun i _ ↦ inferInstance) hd g
   exact (I.isPullback_blowupMapOfEq_of_isIso (prod_ker_pullback_section t h g)).paste_horiz
     (IsPullback.of_hasPullback f g).flip
 

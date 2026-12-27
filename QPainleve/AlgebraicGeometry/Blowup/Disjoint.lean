@@ -112,20 +112,18 @@ private theorem isEffectiveCartier_comap_comap_mul_fst
     ((I.comap g).comap (pullback.fst g (I * J).blowupToBase)).IsEffectiveCartier := by
   let a := pullback.fst g (I * J).blowupToBase
   let b := pullback.snd g (I * J).blowupToBase
-  have hw : a ≫ g = b ≫ (I * J).blowupToBase := pullback.condition
-  have ha : a ≫ g = (b ≫ I.blowupMulFst J) ≫ I.blowupToBase := by
-    rw [hw, Category.assoc, blowupMulFst_blowupToBase]
-  let v := hi.lift a (b ≫ I.blowupMulFst J) ha
-  have hv : IsPullback v b (I.blowupMap g) (I.blowupMulFst J) := by
-    refine IsPullback.of_right ?_ (hi.lift_snd _ _ ha) hi
-    rw [show v ≫ (I.comap g).blowupToBase = a from hi.lift_fst _ _ ha,
-      blowupMulFst_blowupToBase]
+  have outer : IsPullback a b g (I.blowupMulFst J ≫ I.blowupToBase) := by
+    rw [blowupMulFst_blowupToBase]
     exact .of_hasPullback _ _
+  have ha : a ≫ g = (b ≫ I.blowupMulFst J) ≫ I.blowupToBase := by
+    rw [outer.w, Category.assoc]
+  let v := hi.lift a (b ≫ I.blowupMulFst J) ha
+  have hv : IsPullback v b (I.blowupMap g) (I.blowupMulFst J) := outer.of_right' hi
   change ((I.comap g).comap a).IsEffectiveCartier
   rw [← show v ≫ (I.comap g).blowupToBase = a from hi.lift_fst _ _ ha, comap_comp]
   apply (I.comap g).isEffectiveCartier_comap_blowupToBase.comap_of_support_subset_isoLocus
   apply Set.Subset.trans _ (Scheme.Hom.preimage_isoLocus_le_of_isPullback _ hv)
-  rw [← comap_comp, hi.w, comap_comp, support_comap, TopologicalSpace.Closeds.coe_preimage,
+  rw [← I.comap_comap_blowupMap g I, support_comap, TopologicalSpace.Closeds.coe_preimage,
     Scheme.Hom.coe_preimage]
   apply Set.preimage_mono
   apply Set.Subset.trans _ (Scheme.Hom.preimage_isoLocus_le_of_isPullback _
