@@ -22,32 +22,35 @@ namespace Submodule
 
 open Subquotient
 
-variable {R A M : Type*} [Ring R] [Ring A] [SMul R A] [AddCommGroup M]
-    [Module R M] [Module A M] [IsScalarTower R A M] {L N : Submodule A M}
+variable {A M : Type*} [Ring A] [AddCommGroup M] [Module A M] {L N : Submodule A M}
+
+private theorem subquotient_short_exact (R : Type*) [Semiring R] [SMul R A] [Module R M]
+    [IsScalarTower R A M] {U : Submodule A M} (h : L ≤ U) (hn : N ≤ L) :
+    ∃ (f : (L ⧸ N.comap L.subtype) →ₗ[R] (U ⧸ N.comap U.subtype))
+      (g : (U ⧸ N.comap U.subtype) →ₗ[R] (U ⧸ L.comap U.subtype)),
+      Function.Exact f g ∧ Function.Injective f ∧ Function.Surjective g := by
+  let f := Subquotient.map (p := L) (q := N) (p' := U) (q' := N) LinearMap.id h le_rfl
+  let g := Subquotient.map (p := U) (q := N) (p' := U) (q' := L) LinearMap.id le_rfl hn
+  exact ⟨f.restrictScalars R, g.restrictScalars R, exact_map_id_map_id h hn,
+    (map_injective_iff ..).2 (by simp), (map_surjective_iff ..).2 (by simp)⟩
+
+variable {R : Type*} [Ring R] [SMul R A] [Module R M] [IsScalarTower R A M]
 
 /-- Finiteness of two consecutive subquotients gives finiteness of the total quotient. -/
 theorem finite_subquotient_trans {U : Submodule A M} (h : L ≤ U) (hn : N ≤ L)
     [Module.Finite R (U ⧸ L.comap U.subtype)] [Module.Finite R (L ⧸ N.comap L.subtype)] :
     Module.Finite R (U ⧸ N.comap U.subtype) := by
-  let f := Subquotient.map (p := L) (q := N) (p' := U) (q' := N) LinearMap.id h le_rfl
-  let g := Subquotient.map (p := U) (q := N) (p' := U) (q' := L) LinearMap.id le_rfl hn
-  have hs : Function.Surjective g := (map_surjective_iff ..).2 (by simp)
-  have he : Function.Exact (f.restrictScalars R) (g.restrictScalars R) :=
-    exact_map_id_map_id h hn
+  obtain ⟨_, _, he, -, hs⟩ := subquotient_short_exact R h hn
   exact Module.Finite.of_exact he hs
 
 /-- Two consecutive projective subquotients give a projective total quotient
 by splitting the sequence over the ground ring. -/
-theorem projective_subquotient_trans {U : Submodule A M} (h : L ≤ U) (hn : N ≤ L)
+theorem projective_subquotient_trans {R : Type*} [Semiring R] [SMul R A] [Module R M]
+    [IsScalarTower R A M] {U : Submodule A M} (h : L ≤ U) (hn : N ≤ L)
     [Module.Projective R (U ⧸ L.comap U.subtype)]
     [Module.Projective R (L ⧸ N.comap L.subtype)] :
     Module.Projective R (U ⧸ N.comap U.subtype) := by
-  let f := Subquotient.map (p := L) (q := N) (p' := U) (q' := N) LinearMap.id h le_rfl
-  let g := Subquotient.map (p := U) (q := N) (p' := U) (q' := L) LinearMap.id le_rfl hn
-  have hs : Function.Surjective g := (map_surjective_iff ..).2 (by simp)
-  have he : Function.Exact (f.restrictScalars R) (g.restrictScalars R) :=
-    exact_map_id_map_id h hn
-  have hi : Function.Injective f := (map_injective_iff ..).2 (by simp)
+  obtain ⟨_, _, he, hi, hs⟩ := subquotient_short_exact R h hn
   obtain ⟨e, _, _⟩ := he.exists_linearEquiv_prod_of_projective hi hs
   exact Module.Projective.of_equiv e.symm
 
@@ -76,7 +79,8 @@ theorem finite_subquotient_flag (L : ℕ → Submodule A M) (d : ℕ)
 
 /-- If the successive quotients of a descending flag are projective over the base,
 then so is the total quotient. -/
-theorem projective_subquotient_flag (L : ℕ → Submodule A M) (d : ℕ)
+theorem projective_subquotient_flag {R : Type*} [Semiring R] [SMul R A] [Module R M]
+    [IsScalarTower R A M] (L : ℕ → Submodule A M) (d : ℕ)
     (hle : ∀ i < d, L (i + 1) ≤ L i)
     (hp : ∀ i < d, Module.Projective R (L i ⧸ (L (i + 1)).comap (L i).subtype)) :
     L d ≤ L 0 ∧ Module.Projective R (L 0 ⧸ (L d).comap (L 0).subtype) :=
@@ -92,12 +96,7 @@ variable {R : Type*} [CommRing R] [SMul R A] [Module R M] [IsScalarTower R A M]
 theorem flat_subquotient_trans {U : Submodule A M} (h : L ≤ U) (hn : N ≤ L)
     [Module.Flat R (U ⧸ L.comap U.subtype)] [Module.Flat R (L ⧸ N.comap L.subtype)] :
     Module.Flat R (U ⧸ N.comap U.subtype) := by
-  let f := Subquotient.map (p := L) (q := N) (p' := U) (q' := N) LinearMap.id h le_rfl
-  let g := Subquotient.map (p := U) (q := N) (p' := U) (q' := L) LinearMap.id le_rfl hn
-  have he : Function.Exact (f.restrictScalars R) (g.restrictScalars R) :=
-    exact_map_id_map_id h hn
-  have hi : Function.Injective f := (map_injective_iff ..).2 (by simp)
-  have hs : Function.Surjective g := (map_surjective_iff ..).2 (by simp)
+  obtain ⟨_, _, he, hi, hs⟩ := subquotient_short_exact R h hn
   exact he.flat_of_injective_of_surjective hi hs
 
 /-- If the successive quotients of a descending flag are flat over the base,

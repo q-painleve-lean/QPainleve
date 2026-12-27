@@ -10,7 +10,7 @@ import TauCeti.RingTheory.Finiteness.Projective
 import Mathlib.LinearAlgebra.TensorProduct.Projective
 public import TauCeti.Algebra.Module.Submodule.Modification.Basic
 import TauCeti.Algebra.Module.Projective.Regular
-public import QPainleve.Algebra.Module.Projective.Subquotient
+public import QPainleve.LinearAlgebra.Quotient.Subquotient
 
 /-!
 # Lattice modification by section quotients
@@ -18,7 +18,7 @@ public import QPainleve.Algebra.Module.Projective.Subquotient
 A section supports a finite sequence of elementary modifications of either sign.
 Each elementary quotient is projective over the base and killed by a
 local parameter. Finiteness and projectivity pass from the upper lattice to the
-lower lattice. The power bound makes the quotient torsion over the ambient ring.
+lower lattice. Elementwise power bounds make the quotient torsion over the ambient ring.
 -/
 
 public section
@@ -31,14 +31,21 @@ variable {R A M : Type*} [CommRing R] [CommRing A] [Algebra R A]
     [AddCommGroup M] [Module A M] [Module R M] [IsScalarTower R A M]
     {t : A} {L N : Submodule A M} {k : ℕ}
 
+private theorem quotient_pow_smul_eq_zero (L : Submodule A M)
+    (ht : ∀ x : M, ∃ k : ℕ, t ^ k • x ∈ L) (q : M ⧸ L) :
+    ∃ k : ℕ, t ^ k • q = 0 := by
+  obtain ⟨x, rfl⟩ := L.mkQ_surjective q
+  obtain ⟨k, hk⟩ := ht x
+  exact ⟨k, by rw [← map_smul]; exact Quotient.mk_eq_zero L |>.mpr hk⟩
+
 /-- Projectivity passes to the kernel of a projective section quotient,
 including for infinitely generated lattices. -/
 theorem projective_of_section_quotient (L : Submodule A M)
     [Module.Projective A M] [Module.Projective R (M ⧸ L)]
     (hr : IsLeftRegular t)
     (hs : Function.Surjective ((Ideal.Quotient.mk (Ideal.span {t})).comp (algebraMap R A)))
-    (ht : ∀ x : M, t ^ k • x ∈ L) : Module.Projective A L := by
-  have ht' := (Module.isTorsionBy_quotient_iff L _).mpr ht
+    (ht : ∀ x : M, ∃ k : ℕ, t ^ k • x ∈ L) : Module.Projective A L := by
+  have ht' := quotient_pow_smul_eq_zero L ht
   exact TauCeti.projective_of_koszulDiff_injective
     (LinearMap.koszulDiff_injective_of_pow_smul_eq_zero hr.isSMulRegular_of_projective ht')
     (LinearMap.range_koszulDiff_of_section hs ht')
@@ -50,13 +57,14 @@ theorem finite_projective_of_section_quotient (L : Submodule A M)
     [Module.Projective R (M ⧸ L)]
     (hr : IsLeftRegular t)
     (hs : Function.Surjective ((Ideal.Quotient.mk (Ideal.span {t})).comp (algebraMap R A)))
-    (ht : ∀ x : M, t ^ k • x ∈ L) :
+    (ht : ∀ x : M, ∃ k : ℕ, t ^ k • x ∈ L) :
     Module.Finite A L ∧ Module.Projective A L := by
   have := projective_of_section_quotient L hr hs ht
-  have ht' := (Module.isTorsionBy_quotient_iff L _).mpr ht
+  have ht' := quotient_pow_smul_eq_zero L ht
   refine ⟨Module.Finite.of_projective_submodule_of_isTorsion_quotient L ?_, ‹_›⟩
-  exact fun {x} ↦
-    ⟨⟨t ^ k, pow_mem (isLeftRegular_iff_isRegular.mp hr).mem_nonZeroDivisors k⟩, @ht' x⟩
+  intro x
+  obtain ⟨k, hk⟩ := ht' x
+  exact ⟨⟨t ^ k, pow_mem (isLeftRegular_iff_isRegular.mp hr).mem_nonZeroDivisors k⟩, hk⟩
 
 /-- A step between submodules in a common ambient space preserves finite
 projectivity by testing just the section quotient. -/
@@ -65,9 +73,9 @@ theorem finite_projective_of_le_section {N L : Submodule A M} (h : N ≤ L)
     [Module.Projective R (L ⧸ N.comap L.subtype)]
     (hr : IsLeftRegular t)
     (hs : Function.Surjective ((Ideal.Quotient.mk (Ideal.span {t})).comp (algebraMap R A)))
-    (ht : ∀ x ∈ L, t ^ k • x ∈ N) :
+    (ht : ∀ x ∈ L, ∃ k : ℕ, t ^ k • x ∈ N) :
     Module.Finite A N ∧ Module.Projective A N := by
-  have hg (x : L) : t ^ k • x ∈ N.comap L.subtype := ht x x.property
+  have hg (x : L) : ∃ k : ℕ, t ^ k • x ∈ N.comap L.subtype := ht x x.property
   obtain ⟨hfin, hp⟩ := finite_projective_of_section_quotient _ hr hs hg
   have he := Submodule.comapSubtypeEquivOfLe h
   exact ⟨Module.Finite.equiv he, Module.Projective.of_equiv he⟩
@@ -92,7 +100,7 @@ theorem finite_projective_of_section_flag (L : ℕ → Submodule A M) (d : ℕ)
       exact ht i hi _ (ih (Nat.le_of_succ_le hi))
   obtain ⟨hl, hp'⟩ := projective_subquotient_flag L d hle hp
   obtain ⟨hF, hP⟩ := finite_projective_of_le_section hl hr hs
-    (fun x hx ↦ hb x hx d le_rfl)
+    (fun x hx ↦ ⟨d, hb x hx d le_rfl⟩)
   exact ⟨hF, hP, isModificationAlong_span_singleton_iff.mpr ⟨d,
     (fun x hx ↦ hb x hx _ le_rfl), fun x hx ↦ (L 0).smul_mem _ (hl hx)⟩, hl,
     Submodule.map_le_iff_le_comap.mpr fun _ hx ↦ hb _ hx d le_rfl⟩
@@ -107,7 +115,7 @@ theorem finite_projective_of_section_enlargement (hle : L ≤ N)
     (hs : Function.Surjective ((Ideal.Quotient.mk (Ideal.span {t})).comp (algebraMap R A)))
     (ht : t ^ k • N ≤ L) : Module.Finite A N ∧ Module.Projective A N := by
   obtain ⟨hf, hp⟩ := finite_projective_of_le_section ht hr hs
-    (fun x hx ↦ smul_mem_pointwise_smul x (t ^ k) _ (hle hx))
+    (fun x hx ↦ ⟨k, smul_mem_pointwise_smul x (t ^ k) _ (hle hx)⟩)
   let f := DistribSMul.toLinearMap A M (t ^ k)
   let he := LinearEquiv.ofBijective (f.submoduleMap N)
     ⟨LinearMap.submoduleMap_injective_of_injOn hreg, f.submoduleMap_surjective N⟩

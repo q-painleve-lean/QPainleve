@@ -40,7 +40,8 @@ theorem finite_projective_of_le {N L : Submodule R⟦X⟧ M} (h : N ≤ L) {k : 
     Submodule.map_le_iff_le_comap.mp ht hx
   obtain ⟨hf, hp⟩ := finite_projective_of_le_section h X_mul_injective (by
     rw [← ker_constantCoeffAlgHom (A := R) (S := R)]
-    exact (constantCoeffAlgHom R).mk_ker_comp_algebraMap_bijective.surjective) hb
+    exact (constantCoeffAlgHom R).mk_ker_comp_algebraMap_bijective.surjective)
+      (fun x hx ↦ ⟨k, hb x hx⟩)
   exact ⟨hf, hp, isModificationAlong_span_singleton_iff.mpr
     ⟨k, hb, fun x hx ↦ L.smul_mem _ (h hx)⟩⟩
 
