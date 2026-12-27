@@ -7,6 +7,7 @@ module
 
 public import QPainleve.RingTheory.LaurentSeries.DifferenceEquation.PrimitivePair
 import QPainleve.Data.ZMod.Units
+import TauCeti.Data.ZMod.Ico
 import TauCeti.LinearAlgebra.End.CyclicNorm
 
 /-!
@@ -44,9 +45,8 @@ private theorem pow_eq_at_of_sub_eq_single (ha : IsUnit (a : ZMod m))
         intro he
         have hv : (r : ZMod m) * a = 0 := by
           simpa [z] using congrArg Prod.fst he
-        have hdiv := (ZMod.natCast_eq_zero_iff r m).mp
+        exact ZMod.natCast_ne_zero_of_mem_Ico (Finset.mem_Ico.mpr ⟨by omega, by omega⟩)
           (ha.mul_left_inj.mp (hv.trans (zero_mul _).symm))
-        exact (Nat.not_dvd_of_pos_of_lt (by omega) (by omega)) hdiv
       have hh := congrFun h (z r)
       rw [Pi.sub_apply, Pi.single_eq_of_ne hn, sub_eq_zero] at hh
       have hprev : (T ^ r) x (z r) = x (z r) := (ih (by omega) (by omega)).trans hh.symm

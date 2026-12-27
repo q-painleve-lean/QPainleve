@@ -7,7 +7,6 @@ module
 
 public import QPainleve.RingTheory.LaurentSeries.DifferenceEquation.PositiveWeight
 import QPainleve.Data.ZMod.Units
-import QPainleve.Data.Set.Function
 
 /-!
 # Twisted differences for pairs of primitive cyclic blocks
