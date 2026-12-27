@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: The QPainleve contributors
 -/
 module
+import TauCeti.LinearAlgebra.Basis.Fin
 
 public import TauCeti.RingTheory.FittingIdeal.Matrix
 import TauCeti.RingTheory.FittingIdeal.Projective.Basic
@@ -30,7 +31,7 @@ theorem TauCeti.nonempty_basis_iff_fittingIdeal [Module.Finite R M] (w : ℕ) :
   constructor
   · rintro ⟨e⟩
     let := Free.of_basis e
-    have he : finrank R M = w := by rw [finrank_eq_card_basis e, Fintype.card_fin]
+    have he := e.finrank_eq_of_fin
     exact ⟨fittingIdeal_eq_top_iff_finrank_le.mpr he.le,
       fun k hk ↦ fittingIdeal_eq_bot_of_lt_finrank (hk.trans_eq he.symm)⟩
   · rintro ⟨hw, h⟩
@@ -59,9 +60,7 @@ theorem Function.Exact.nonempty_basis_iff_minorsIdeal {ι κ : Type*} [Fintype �
   · rintro ⟨hw, hk⟩
     have hl : w ≤ Fintype.card ι := by
       by_contra! hlt
-      have hh := hk _ hlt
-      rw [he, Nat.sub_self, Submodule.minorsIdeal_zero] at hh
-      exact top_ne_bot hh
+      exact bot_ne_top ((hk _ hlt).symm.trans (fittingIdeal_eq_top_of_surjective hq (by simp)))
     refine ⟨hl, hw, ?_⟩
     by_cases hz : w = 0
     · refine eq_bot_iff.mpr ((Submodule.minorsIdeal_mono le_top _).trans ?_)

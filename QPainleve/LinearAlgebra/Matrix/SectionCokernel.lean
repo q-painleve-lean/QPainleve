@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Matrix.ToLin
 public import QPainleve.RingTheory.FittingIdeal.Presentation
 public import QPainleve.LinearAlgebra.Submodule.ElementaryModification
 import TauCeti.LinearAlgebra.Matrix.Nonsingular.Basic
@@ -24,35 +23,31 @@ open LinearMap Module
 namespace Matrix
 
 variable {R S ι κ : Type*} [CommRing R] [CommRing S] [Algebra R S] [Fintype κ]
-  (ε : S →ₐ[R] R) (A : Matrix ι κ S) {x : S}
+  (ε : S →ₐ[R] R) (A : Matrix ι κ S)
 
 /-- Present the ambient cokernel by constant columns. -/
 def sectionProjection :
     (ι → R) →ₗ[R] ((ι → S) ⧸ range A.mulVecLin) :=
   ((range A.mulVecLin).mkQ.restrictScalars R).comp ((Algebra.linearMap R S).compLeft ι)
 
-theorem sectionProjection_apply (y : ι → R) :
+@[simp] theorem sectionProjection_apply (y : ι → R) :
     sectionProjection (R := R) A y =
       (range A.mulVecLin).mkQ (algebraMap R S ∘ y) := by rfl
 
-/-- If the defining equation annihilates the cokernel, evaluation on the
-section does not change the class of a vector. -/
-theorem sectionProjection_comp (hx : ∀ s, ε s = 0 → x ∣ s)
-    (h : ∀ y, x • y ∈ range A.mulVecLin) (z : ι → S) :
+variable (h : ∀ z : ι → S, ε ∘ z = 0 → z ∈ range A.mulVecLin)
+include h
+
+/-- If vectors vanishing on the section lie in the image, evaluation
+on the section preserves the cokernel class. -/
+theorem sectionProjection_comp (z : ι → S) :
     sectionProjection A (ε ∘ z) = (range A.mulVecLin).mkQ z := by
   rw [sectionProjection_apply, Submodule.mkQ_apply, Submodule.mkQ_apply, Submodule.Quotient.eq]
-  choose y hy using fun i ↦ hx (algebraMap R S (ε (z i)) - z i) (by simp)
-  have he : algebraMap R S ∘ ε ∘ z - z = x • y := funext hy
-  rw [he]
-  exact h y
-
-variable (hx : ∀ s, ε s = 0 → x ∣ s) (h : ∀ y, x • y ∈ range A.mulVecLin)
-include hx h
+  exact h _ (by ext i; simp)
 
 theorem surjective_sectionProjection : Function.Surjective (sectionProjection (R := R) A) := by
   intro t
   obtain ⟨z, rfl⟩ := (range A.mulVecLin).mkQ_surjective t
-  exact ⟨ε ∘ z, sectionProjection_comp ε A hx h z⟩
+  exact ⟨ε ∘ z, sectionProjection_comp ε A h z⟩
 
 /-- An exact presentation of the original cokernel by the evaluated matrix. -/
 theorem exact_sectionProjection :
@@ -69,7 +64,7 @@ theorem exact_sectionProjection :
     exact funext fun i ↦ ε.commutes (y i)
   · rintro ⟨z, rfl⟩
     have hz : ε ∘ algebraMap R S ∘ z = z := funext fun i ↦ ε.commutes (z i)
-    rw [← hz, he, sectionProjection_comp ε A hx h, Submodule.mkQ_apply,
+    rw [← hz, he, sectionProjection_comp ε A h, Submodule.mkQ_apply,
       Submodule.Quotient.mk_eq_zero]
     exact mem_range_self _ _
 
@@ -79,10 +74,10 @@ theorem nonempty_basis_cokernel_iff_minorsIdeal [IsLocalRing R] [Fintype ι] (w 
     Nonempty (Basis (Fin w) R ((ι → S) ⧸ range A.mulVecLin)) ↔ w ≤ Fintype.card ι ∧
       (range (A.map ε).mulVecLin).minorsIdeal (Fintype.card ι - w) = ⊤ ∧
       (range (A.map ε).mulVecLin).minorsIdeal (Fintype.card ι - w + 1) = ⊥ :=
-  (exact_sectionProjection ε A hx h).nonempty_basis_iff_minorsIdeal
-    (surjective_sectionProjection ε A hx h) w
+  (exact_sectionProjection ε A h).nonempty_basis_iff_minorsIdeal
+    (surjective_sectionProjection ε A h) w
 
-omit hx h in
+omit h in
 /-- If the inverse has at most a simple pole, the Smith type with w simple
 factors is equivalent to exact rank r − w after evaluation on the section. -/
 theorem elementary_iff_minorsIdeal [IsLocalRing R] {r : ℕ} (x : S)
@@ -98,8 +93,11 @@ theorem elementary_iff_minorsIdeal [IsLocalRing R] {r : ℕ} (x : S)
     rw [mulVecLin_apply, mulVec_mulVec, hAB, smul_mulVec, one_mulVec]
   have eq := LinearMap.elementary_iff_diagonal ε x hx hr.right (Pi.basisFun S (Fin r))
     A.mulVecLin hi w
-  rw [and_iff_right ht, nonempty_basis_cokernel_iff_minorsIdeal ε A
-    (fun s ↦ (hx s).mpr) ht, Fintype.card_fin] at eq
+  have hv (z : Fin r → S) (hz : ε ∘ z = 0) : z ∈ range A.mulVecLin := by
+    choose y hy using fun i ↦ (hx (z i)).mpr (congrFun hz i)
+    rw [show z = x • y from funext hy]
+    exact ht y
+  rw [and_iff_right ht, nonempty_basis_cokernel_iff_minorsIdeal ε A hv, Fintype.card_fin] at eq
   exact eq.symm
 
 end Matrix
