@@ -14,7 +14,7 @@ import Mathlib.AlgebraicGeometry.FunctionField
 import Mathlib.AlgebraicGeometry.Noetherian
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Basic
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.GenericPoint
-import QPainleve.Geometry.Toric.CharacterTorus.CenterAlignment
+import QPainleve.Geometry.Toric.CharacterTorus.Center.Alignment
 import QPainleve.Geometry.Toric.Fan.Boundary.Automorphism
 import QPainleve.Geometry.Toric.Fan.Picard.Translation
 import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced

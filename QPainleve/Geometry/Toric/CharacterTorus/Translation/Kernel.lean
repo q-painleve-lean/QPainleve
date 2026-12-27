@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.AlgebraicGroup.DiagonalizableGroup.Scheme.Kernel
-public import QPainleve.Geometry.Toric.CharacterTorus.CenterAlignment
+public import QPainleve.Geometry.Toric.CharacterTorus.Center.Alignment
 
 /-!
 # The translation stabilizer of a charge map

@@ -9,7 +9,7 @@ public import QPainleve.Geometry.Toric.Fan.InternalBlowup
 public import QPainleve.Geometry.Toric.Fan.Picard.BoundaryQuotient
 public import QPainleve.Geometry.Toric.Fan.TorusAction.Center
 
-import QPainleve.Geometry.Toric.CharacterTorus.CenterAlignment
+import QPainleve.Geometry.Toric.CharacterTorus.Center.Alignment
 import QPainleve.Geometry.Toric.Fan.Picard.Translation
 
 /-!

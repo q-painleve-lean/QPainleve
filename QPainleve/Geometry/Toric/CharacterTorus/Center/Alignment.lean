@@ -6,7 +6,9 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.GroupTheory.QuotientGroup.Basic
-public import TauCeti.FieldTheory.IsAlgClosed.Units
+public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
+public import Mathlib.LinearAlgebra.Quotient.Basic
+public import Mathlib.GroupTheory.Divisible
 public import TauCeti.Algebra.Group.FreeAbelianCharacter
 import TauCeti.Algebra.Group.Hom.Lift
 import TauCeti.GroupTheory.Divisible.Extension
@@ -105,14 +107,26 @@ theorem eq_translation_iff {ι G H : Type*} [Finite ι] [DecidableEq ι] [CommGr
 theorem exists_ratio_on_image {G : Type*} [CommGroup G]
     (v : A →+ N) (c₁ c₂ : Multiplicative A →* G)
     (h : ∀ a ∈ v.ker, c₁ (ofAdd a) = c₂ (ofAdd a)) :
-    ∃ χ : Multiplicative v.range →* G,
+    ∃! χ : Multiplicative v.range →* G,
       ∀ a : A, χ (ofAdd (v.rangeRestrict a)) = c₂ (ofAdd a) / c₁ (ofAdd a) := by
-  obtain ⟨χ, hχ, _⟩ := (existsUnique_center_translation_iff v.rangeRestrict
+  obtain ⟨χ, hχ, hu⟩ := (existsUnique_center_translation_iff v.rangeRestrict
     v.rangeRestrict_surjective c₁ c₂).mpr (by rwa [AddMonoidHom.ker_rangeRestrict])
-  refine ⟨χ, fun a ↦ ?_⟩
-  apply eq_div_of_mul_eq'
-  rw [mul_comm]
-  exact DFunLike.congr_fun hχ (ofAdd a)
+  refine ⟨χ, fun a ↦ ?_, fun ψ hψ ↦ hu ψ ?_⟩
+  · apply eq_div_of_mul_eq'
+    rw [mul_comm]
+    exact DFunLike.congr_fun hχ (ofAdd a)
+  · exact MonoidHom.ext fun a ↦ mul_eq_of_eq_div' (hψ a.toAdd)
+
+/-- An alignment over any injective change of coefficient groups determines
+the periods in the original group. -/
+theorem periods_eq_of_center_translation {G H : Type*} [CommGroup G] [CommGroup H]
+    (v : A →+ N) (c₁ c₂ : Multiplicative A →* G) (f : G →* H) (hf : Function.Injective f)
+    (z : Multiplicative N →* H)
+    (hz : f.comp c₁ * z.comp v.toMultiplicative = f.comp c₂) :
+    ∀ a ∈ v.ker, c₁ (ofAdd a) = c₂ (ofAdd a) := by
+  intro a ha
+  apply hf
+  simpa [AddMonoidHom.mem_ker.mp ha] using DFunLike.congr_fun hz (ofAdd a)
 
 /-- Two centers are related by a translation exactly when their characters agree on the
 charge kernel. The existence direction extends their ratio from the charge image to the
@@ -122,13 +136,67 @@ theorem exists_center_translation_iff {G : Type*} [CommGroup G] [IsRootableBy G 
     (∃ z : Multiplicative N →* G, c₁ * z.comp v.toMultiplicative = c₂) ↔
       ∀ a ∈ v.ker, c₁ (ofAdd a) = c₂ (ofAdd a) := by
   constructor
-  · rintro ⟨z, rfl⟩ a ha
-    simp [AddMonoidHom.mem_ker.mp ha]
+  · rintro ⟨z, hz⟩
+    exact periods_eq_of_center_translation v c₁ c₂ (MonoidHom.id G) Function.injective_id z hz
   · intro h
-    obtain ⟨χ, hχ⟩ := exists_ratio_on_image v c₁ c₂ h
+    obtain ⟨χ, hχ, _⟩ := exists_ratio_on_image v c₁ c₂ h
     obtain ⟨z, hz⟩ := MonoidHom.exists_comp_eq_of_injective_of_isRootableBy
       (f := v.range.subtype.toMultiplicative) (fun _ _ h ↦ Subtype.ext h) χ
     refine ⟨z, MonoidHom.ext fun a ↦ mul_eq_of_eq_div' ?_⟩
     exact (DFunLike.congr_fun hz (ofAdd (v.rangeRestrict a.toAdd))).trans (hχ a.toAdd)
+
+variable {N : Type*} [AddCommGroup N] {ι : Type*} [Fintype ι] (v : ι → N)
+  {R : Type*} [CommMonoid R]
+
+local notation "V" => Fintype.linearCombination ℤ v
+
+variable (s t : ι → Rˣ)
+
+private theorem eq_translation_iff_on_vectors {G H : Type*} [CommGroup G] [CommGroup H]
+    (x y : ι → G) (f : G →* H) (z : Multiplicative N →* H) :
+    f.comp (freeAbelianPiCharEquiv.symm x) * z.comp (V).toAddMonoidHom.toMultiplicative =
+      f.comp (freeAbelianPiCharEquiv.symm y) ↔
+    ∀ i, f (x i) * z (ofAdd (v i)) = f (y i) := by
+  classical
+  simpa using eq_translation_iff V x y f z
+
+variable (z₀ : Multiplicative N →* Rˣ) (hz₀ : ∀ i, s i * z₀ (ofAdd (v i)) = t i)
+
+/-- After choosing one alignment, the possible alignments are exactly the points
+of the diagonalizable group of the charge quotient. -/
+def centerAlignmentEquiv (hz₀ : ∀ i, s i * z₀ (ofAdd (v i)) = t i) :
+    {z : Multiplicative N →* Rˣ // ∀ i, s i * z (ofAdd (v i)) = t i} ≃
+      (Multiplicative (N ⧸ (V).range) →* Rˣ) :=
+  (Equiv.subtypeEquivRight fun z ↦ by
+    refine (eq_translation_iff_on_vectors v s t (MonoidHom.id Rˣ) z).symm.trans ?_
+    rw [← (eq_translation_iff_on_vectors v s t (MonoidHom.id Rˣ) z₀).mpr hz₀, mul_right_inj]).trans
+    (translationFiberEquiv R (V).toAddMonoidHom z₀)
+
+@[simp] theorem centerAlignmentEquiv_apply
+    (z : {z : Multiplicative N →* Rˣ // ∀ i, s i * z (ofAdd (v i)) = t i}) (n : N) :
+    centerAlignmentEquiv v s t z₀ hz₀ z (ofAdd (Submodule.Quotient.mk n : N ⧸ (V).range)) =
+      (z₀ (ofAdd n))⁻¹ * z.val (ofAdd n) := by
+  unfold centerAlignmentEquiv
+  exact translationFiberEquiv_apply R (V).toAddMonoidHom z₀ _ n
+
+@[simp] theorem centerAlignmentEquiv_symm_apply
+    (χ : Multiplicative (N ⧸ (V).range) →* Rˣ) (n : N) :
+    ((centerAlignmentEquiv v s t z₀ hz₀).symm χ).val (ofAdd n) =
+      z₀ (ofAdd n) * χ (ofAdd (Submodule.Quotient.mk n : N ⧸ (V).range)) :=
+    translationFiberEquiv_symm_apply R (V).toAddMonoidHom z₀ χ n
+
+/-- The quotient character of an alignment commutes with changing the coefficients of
+both centers and both translations. -/
+theorem centerAlignmentEquiv_map {S : Type*} [CommMonoid S] (f : Rˣ →* Sˣ)
+    (z : {z : Multiplicative N →* Rˣ // ∀ i, s i * z (ofAdd (v i)) = t i}) :
+    centerAlignmentEquiv v (f ∘ s) (f ∘ t) (f.comp z₀)
+      (fun i ↦ by simpa using congrArg f (hz₀ i))
+      ⟨f.comp z.val, fun i ↦ by simpa using congrArg f (z.property i)⟩ =
+      f.comp (centerAlignmentEquiv v s t z₀ hz₀ z) := by
+  apply MonoidHom.ext
+  intro x
+  obtain ⟨n, hn⟩ := Submodule.mkQ_surjective (V).range x.toAdd
+  rw [← ofAdd_toAdd x, ← hn]
+  simp [Submodule.mkQ_apply]
 
 end QPainleve.CharacterTorus

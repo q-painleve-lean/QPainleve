@@ -7,7 +7,7 @@ module
 
 public import Mathlib.RingTheory.RootsOfUnity.EnoughRootsOfUnity
 public import QPainleve.Geometry.Toric.CharacterTorus.Evaluation
-import QPainleve.Geometry.Toric.CharacterTorus.TranslationKernel
+import QPainleve.Geometry.Toric.CharacterTorus.Translation.Kernel
 import TauCeti.Algebra.AlgebraicGroup.DiagonalizableGroup.Scheme.Isogeny
 import TauCeti.Algebra.MonoidAlgebra.FaithfullyFlat
 import TauCeti.AlgebraicGeometry.GroupScheme.Rank
