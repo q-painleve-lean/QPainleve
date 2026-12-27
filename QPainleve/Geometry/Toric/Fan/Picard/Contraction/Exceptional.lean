@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Fan.Picard.Contraction.Marking
-import QPainleve.LinearAlgebra.BilinearForm.NegativeSummand
 
 /-!
 # Exceptional labels on a contracted toric model
@@ -119,7 +118,8 @@ theorem exists_pullback_eq_picardHom_exceptional_iff (j : Fin n) :
   let : IsNoetherian Z := isNoetherian_of_finiteType fZ
   exact he.trans (exceptional_mem_orthogonal_markedExceptionalSpan_iff k hΦ b s c hT u hD j)
 
-/-- All surviving exceptional labels retain their pairings downstairs. -/
+/-- A surviving exceptional label retains its pairing downstairs with every label,
+including those on contracted rays. -/
 theorem intersectionBilinForm_exceptional_of_notMem_contractedRaySet (j l : Fin n)
     (hj : s j ∉ R) :
     let : SmoothOfRelativeDimension 2 fZ := smoothZ
@@ -127,15 +127,10 @@ theorem intersectionBilinForm_exceptional_of_notMem_contractedRaySet (j l : Fin 
       if j = l then -1 else 0 := by
   intro _
   let : IsNoetherian Z := isNoetherian_of_finiteType fZ
-  let : IsNoetherian X := isNoetherian_of_finiteType (X ↘ S)
-  have hz : ((I).symm.toIsometry E(j)).2 = 0 := by
-    change ((I).symm E(j)).2 = 0
-    rw [picardIsometryOfCommonResolution_symm_apply,
-      ← mem_orthogonal_markedExceptionalSpan_iff k hT.isClosedPointTower hU u hu]
-    exact (exceptional_mem_orthogonal_markedExceptionalSpan_iff k hΦ b s c hT u hD j).mpr hj
-  have heq := (I).symm.toIsometry.apply_fst_prod_neg_dotProductBilin E(j) E(l)
-  rw [hz, zero_dotProduct, add_zero] at heq
-  rw [show intersectionBilinForm k X ((I).symm E(j)).1 ((I).symm E(l)).1 = _ from heq]
+  have hx := (exceptional_mem_orthogonal_markedExceptionalSpan_iff k hΦ b s c hT u hD j).mpr hj
+  rw [picardIsometryOfCommonResolution_symm_apply, picardIsometryOfCommonResolution_symm_apply,
+    intersectionBilinForm_fst_picardEquivOfCommonResolution_symm_of_mem_orthogonal k
+      hT.isClosedPointTower hU u hu E(j) E(l) hx]
   simp [LinearMap.BilinForm.prod_apply, dotProductBilin_apply_apply, Pi.single_apply, eq_comm,
     neg_ite]
 
