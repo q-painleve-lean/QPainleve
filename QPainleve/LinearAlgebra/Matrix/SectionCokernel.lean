@@ -1,0 +1,105 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import Mathlib.LinearAlgebra.Matrix.ToLin
+public import QPainleve.RingTheory.FittingIdeal.Presentation
+public import QPainleve.LinearAlgebra.Submodule.ElementaryModification
+import TauCeti.LinearAlgebra.Matrix.Nonsingular.Basic
+
+/-!
+# Presenting a matrix cokernel along a section
+
+When the local equation kills the cokernel, the matrix evaluated on the
+section presents the same module over the base ring.
+-/
+
+public noncomputable section
+
+open LinearMap Module
+
+namespace Matrix
+
+variable {R S ι κ : Type*} [CommRing R] [CommRing S] [Algebra R S] [Fintype κ]
+  (ε : S →ₐ[R] R) (A : Matrix ι κ S) {x : S}
+
+/-- Present the ambient cokernel by constant columns. -/
+def sectionProjection :
+    (ι → R) →ₗ[R] ((ι → S) ⧸ range A.mulVecLin) :=
+  ((range A.mulVecLin).mkQ.restrictScalars R).comp ((Algebra.linearMap R S).compLeft ι)
+
+theorem sectionProjection_apply (y : ι → R) :
+    sectionProjection (R := R) A y =
+      (range A.mulVecLin).mkQ (algebraMap R S ∘ y) := by rfl
+
+/-- If the defining equation annihilates the cokernel, evaluation on the
+section does not change the class of a vector. -/
+theorem sectionProjection_comp (hx : ∀ s, ε s = 0 → x ∣ s)
+    (h : ∀ y, x • y ∈ range A.mulVecLin) (z : ι → S) :
+    sectionProjection A (ε ∘ z) = (range A.mulVecLin).mkQ z := by
+  rw [sectionProjection_apply, Submodule.mkQ_apply, Submodule.mkQ_apply, Submodule.Quotient.eq]
+  choose y hy using fun i ↦ hx (algebraMap R S (ε (z i)) - z i) (by simp)
+  have he : algebraMap R S ∘ ε ∘ z - z = x • y := funext hy
+  rw [he]
+  exact h y
+
+variable (hx : ∀ s, ε s = 0 → x ∣ s) (h : ∀ y, x • y ∈ range A.mulVecLin)
+include hx h
+
+theorem surjective_sectionProjection : Function.Surjective (sectionProjection (R := R) A) := by
+  intro t
+  obtain ⟨z, rfl⟩ := (range A.mulVecLin).mkQ_surjective t
+  exact ⟨ε ∘ z, sectionProjection_comp ε A hx h z⟩
+
+/-- An exact presentation of the original cokernel by the evaluated matrix. -/
+theorem exact_sectionProjection :
+    Function.Exact (A.map ε).mulVecLin (sectionProjection (R := R) A) := by
+  have he (z : κ → S) : (A.map ε).mulVecLin (ε ∘ z) = ε ∘ A.mulVecLin z :=
+    funext fun i ↦ (ε.toRingHom.map_mulVec A z i).symm
+  intro y
+  constructor
+  · intro hy
+    rw [sectionProjection_apply, Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero] at hy
+    obtain ⟨z, hz⟩ := hy
+    refine ⟨ε ∘ z, ?_⟩
+    rw [he, hz]
+    exact funext fun i ↦ ε.commutes (y i)
+  · rintro ⟨z, rfl⟩
+    have hz : ε ∘ algebraMap R S ∘ z = z := funext fun i ↦ ε.commutes (z i)
+    rw [← hz, he, sectionProjection_comp ε A hx h, Submodule.mkQ_apply,
+      Submodule.Quotient.mk_eq_zero]
+    exact mem_range_self _ _
+
+/-- The order conditions on the evaluated minors detect freeness of the
+original cokernel over a local base. -/
+theorem nonempty_basis_cokernel_iff_minorsIdeal [IsLocalRing R] [Fintype ι] (w : ℕ) :
+    Nonempty (Basis (Fin w) R ((ι → S) ⧸ range A.mulVecLin)) ↔ w ≤ Fintype.card ι ∧
+      (range (A.map ε).mulVecLin).minorsIdeal (Fintype.card ι - w) = ⊤ ∧
+      (range (A.map ε).mulVecLin).minorsIdeal (Fintype.card ι - w + 1) = ⊥ :=
+  (exact_sectionProjection ε A hx h).nonempty_basis_iff_minorsIdeal
+    (surjective_sectionProjection ε A hx h) w
+
+omit hx h in
+/-- If the inverse has at most a simple pole, the Smith type with w simple
+factors is equivalent to exact rank r − w after evaluation on the section. -/
+theorem elementary_iff_minorsIdeal [IsLocalRing R] {r : ℕ} (x : S)
+    (hx : ∀ s, x ∣ s ↔ ε s = 0) (hr : IsRegular x) {A B : Matrix (Fin r) (Fin r) S}
+    (hAB : A * B = x • (1 : Matrix (Fin r) (Fin r) S)) (w : ℕ) :
+    (w ≤ r ∧ ∃ (e f : Basis (Fin w ⊕ Fin (r - w)) S (Fin r → S)),
+      (∀ j, A *ᵥ f (.inl j) = x • e (.inl j)) ∧ ∀ i, A *ᵥ f (.inr i) = e (.inr i)) ↔
+      w ≤ r ∧ (range (A.map ε).mulVecLin).minorsIdeal (r - w) = ⊤ ∧
+        (range (A.map ε).mulVecLin).minorsIdeal (r - w + 1) = ⊥ := by
+  have hi : Function.Injective A.mulVecLin := mulVec_injective_of_mul_eq_smul_one hr.left hAB
+  have ht (y : Fin r → S) : x • y ∈ range A.mulVecLin := by
+    refine ⟨B *ᵥ y, ?_⟩
+    rw [mulVecLin_apply, mulVec_mulVec, hAB, smul_mulVec, one_mulVec]
+  have eq := LinearMap.elementary_iff_diagonal ε x hx hr.right (Pi.basisFun S (Fin r))
+    A.mulVecLin hi w
+  rw [and_iff_right ht, nonempty_basis_cokernel_iff_minorsIdeal ε A
+    (fun s ↦ (hx s).mpr) ht, Fintype.card_fin] at eq
+  exact eq.symm
+
+end Matrix
