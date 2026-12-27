@@ -7,7 +7,6 @@ module
 
 public import TauCeti.LinearAlgebra.Matrix.CyclicLaplacian
 import TauCeti.Data.ZMod.FinEquiv
-import Mathlib.Algebra.Order.Group.Unbundled.Int
 
 /-! # Integral energy of a cycle
 

@@ -8,6 +8,8 @@ module
 public import QPainleve.LinearAlgebra.BilinearForm.Cycle.Shortest
 public import QPainleve.LinearAlgebra.BilinearForm.Characteristic
 import TauCeti.Data.ZMod.Torsor
+import TauCeti.Algebra.BigOperators.Ring.Int
+import TauCeti.Algebra.Order.BigOperators.Group.Finset
 
 /-! # Degree-one representatives modulo a null cycle -/
 
@@ -23,14 +25,6 @@ variable {M : Type*} [AddCommGroup M] {B : LinearMap.BilinForm ℤ M}
 
 include h hd
 
-private theorem boundary_pairing (a : ZMod n → ℤ) (i : ZMod n) :
-    B (D i) (∑ j, a j • D j) = a (i + 1) - a i - (a i - a (i - 1)) := by
-  have he := h.pairing_sum_smul (fun _ ↦ 1) i
-  simp only [one_smul, hd, mul_one] at he
-  rw [h.pairing_sum_smul]
-  rw [show B (D i) (D i) + cyclicLaplacian n ℤ i i = 0 by omega, zero_mul]
-  omega
-
 /-- A multidegree is obtained from the boundary precisely when both its
 total and its cyclic weighted residue vanish. -/
 theorem HasCyclePairings.exists_mem_span_pairing_iff (v : ZMod n → ℤ) :
@@ -41,7 +35,7 @@ theorem HasCyclePairings.exists_mem_span_pairing_iff (v : ZMod n → ℤ) :
     obtain ⟨a, rfl⟩ := (mem_span_range_iff_exists_fun ℤ).mp hz
     let b (i : ZMod n) := a (i + 1) - a i
     have hv (i : ZMod n) : v i = b i - b (i - 1) := by
-      rw [← he, boundary_pairing h hd]
+      rw [← he, h.boundary_pairing hd]
       simp [b]
     have hb : ∑ i, b i = 0 := by
       simp only [b, Finset.sum_sub_distrib]
@@ -60,7 +54,7 @@ theorem HasCyclePairings.exists_mem_span_pairing_iff (v : ZMod n → ℤ) :
     refine ⟨_, (mem_span_range_iff_exists_fun ℤ).mpr ⟨a, rfl⟩, fun i ↦ ?_⟩
     have he := hdiff (i - 1)
     rw [sub_add_cancel] at he
-    rw [boundary_pairing h hd, hdiff, he, hv]
+    rw [h.boundary_pairing hd, hdiff, he, hv]
 
 variable (hs : B.IsSymm) (hc : B.IsCharacteristic (∑ i, D i))
 
@@ -125,17 +119,11 @@ theorem HasCyclePairings.existsUnique_degree_one (x : M) (hx : B (∑ i, D i) x 
       ⟨_, hy, fun _ ↦ rfl⟩).1
     rw [map_sum, LinearMap.sum_apply] at hx
     simpa [Finset.sum_sub_distrib, hx, sub_eq_zero] using hz
-  obtain ⟨j, hj, hj'⟩ := Finset.exists_ne_zero_of_sum_ne_zero (heq.trans_ne one_ne_zero)
-  rw [← Finset.add_sum_erase _ _ hj] at heq
-  have hz := Finset.sum_nonneg (s := Finset.univ.erase j) (fun i _ ↦ hy'' i)
-  have hn := hy'' j
+  obtain ⟨j, hj⟩ := Fintype.exists_eq_ite_of_sum_eq_one (f := fun i ↦ (B (D i) y).toNat)
+    (by rw [← Int.toNat_sum_of_nonneg (fun i _ ↦ hy'' i), heq]; rfl)
   have hv (i : ZMod n) : B (D i) y = if i = j then 1 else 0 := by
-    split
-    · subst i
-      omega
-    · have hzero := (Finset.sum_eq_zero_iff_of_nonneg (s := Finset.univ.erase j)
-        (fun k _ ↦ hy'' k)).mp (by omega)
-      exact hzero i (Finset.mem_erase.mpr ⟨‹_›, Finset.mem_univ _⟩)
+    rw [← Int.toNat_of_nonneg (hy'' i), hj]
+    split <;> rfl
   exact hu y ⟨hy, hy', (h.eq_residue_of_sub_mem_span hd hy hv) ▸ hv⟩
 
 end LinearMap.BilinForm

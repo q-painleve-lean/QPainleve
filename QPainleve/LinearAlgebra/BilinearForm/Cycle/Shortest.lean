@@ -7,7 +7,6 @@ module
 
 public import QPainleve.LinearAlgebra.BilinearForm.Cycle.Basic
 public import Mathlib.LinearAlgebra.BilinearForm.Properties
-public import Mathlib.LinearAlgebra.Quotient.Basic
 import QPainleve.LinearAlgebra.Matrix.CycleEnergy
 
 /-!
@@ -27,18 +26,6 @@ namespace LinearMap.BilinForm
 variable {M : Type*} [AddCommGroup M] {B : LinearMap.BilinForm ℤ M}
   {n : ℕ} [NeZero n] {D : ZMod n → M} (h : B.HasCyclePairings D)
   (hd : ∀ i, B (D i) (∑ j, D j) = 0)
-
-include h hd in
-/-- The pairing on integral combinations of boundary components is the
-negative of the energy pairing. -/
-theorem HasCyclePairings.pairing_sum_sum (a b : ZMod n → ℤ) :
-    B (∑ i, a i • D i) (∑ j, b j • D j) = -(a ⬝ᵥ (cyclicLaplacian n ℤ *ᵥ b)) := by
-  have he := h.gram_eq_neg_cyclicLaplacian_iff.mpr hd
-  rw [← dotProduct_neg, ← neg_mulVec, ← he]
-  simp only [dotProduct, mulVec, map_sum, LinearMap.sum_apply, map_smul, LinearMap.smul_apply,
-    smul_eq_mul, Matrix.of_apply, Finset.mul_sum]
-  rw [Finset.sum_comm]
-  simp only [mul_comm, mul_left_comm]
 
 include h hd in
 /-- Within the boundary span the only isotropic classes are integral

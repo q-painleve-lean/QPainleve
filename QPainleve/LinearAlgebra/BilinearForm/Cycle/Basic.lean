@@ -9,6 +9,7 @@ public import Mathlib.Data.ZMod.Basic
 public import TauCeti.LinearAlgebra.Matrix.CyclicLaplacian
 
 import Mathlib.LinearAlgebra.Matrix.Block
+import TauCeti.LinearAlgebra.BilinearMap.Sum
 
 /-!
 # Cyclic pairings and independence in a cycle of vectors
@@ -94,6 +95,27 @@ theorem HasCyclePairings.gram_eq_neg_cyclicLaplacian_iff :
   simp only [one_smul, mul_one, ← one_add_one_eq_two, add_sub_cancel_right, sub_self,
     sub_zero] at hrow
   simp only [hrow, Pi.zero_apply]
+
+variable (hd : ∀ i, B (D i) (∑ j, D j) = 0)
+
+include h hd
+
+/-- Pairing two combinations on a null cycle gives the negative Laplacian form. -/
+theorem HasCyclePairings.pairing_sum_sum (a b : ZMod n → R) :
+    B (∑ i, a i • D i) (∑ j, b j • D j) = -(a ⬝ᵥ (cyclicLaplacian n R *ᵥ b)) := by
+  have he := h.gram_eq_neg_cyclicLaplacian_iff.mpr hd
+  rw [← dotProduct_neg, ← neg_mulVec, ← he]
+  simp only [LinearMap.apply_sum_smul_sum_smul, smul_eq_mul, dotProduct, mulVec,
+    Matrix.of_apply, Finset.mul_sum, mul_comm]
+
+/-- Pairing with one component of a null cycle takes a cyclic second difference. -/
+theorem HasCyclePairings.boundary_pairing (a : ZMod n → R) (i : ZMod n) :
+    B (D i) (∑ j, a j • D j) = a (i + 1) - a i - (a i - a (i - 1)) := by
+  have he := h.pairing_sum_smul (fun _ ↦ 1) i
+  simp only [one_smul, hd, mul_one, ← one_add_one_eq_two, add_sub_cancel_right,
+    sub_self, sub_zero] at he
+  rw [h.pairing_sum_smul, ← he]
+  ring
 
 end Gram
 
