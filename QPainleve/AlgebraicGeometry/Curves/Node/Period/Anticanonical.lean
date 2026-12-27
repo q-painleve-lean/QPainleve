@@ -8,6 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Notation
 public import QPainleve.AlgebraicGeometry.Curves.Node.Period.CycleAction
 public import QPainleve.AlgebraicGeometry.Curves.Node.Period.Restriction
+public import QPainleve.AlgebraicGeometry.Curves.Node.Reindex
 public import QPainleve.AlgebraicGeometry.Modules.Differentials.Canonical
 public import QPainleve.Geometry.Toric.Fan.Presentation.Genus
 
@@ -73,6 +74,24 @@ theorem IsEffectiveCartier.anticanonicalBoundaryPeriod_eq_boundaryPeriod
     withRationalSurface[k₀,X,
       hD.anticanonicalBoundaryPeriod A hK = hD.boundaryPeriod gD A.endpoint_eq] :=
   (rfl)
+
+/-- Changing the initial component of a numbered boundary preserves the period. -/
+@[simp] theorem IsEffectiveCartier.anticanonicalBoundaryPeriod_rotate
+    (hK : LineBundleClass.mk hD.toInvertibleSheaf = K(X)) (a : ZMod n) :
+    withRationalSurface[k₀,X,∀ x : Multiplicative (D.boundaryOrthogonal k₀),
+      hD.anticanonicalBoundaryPeriod (A.rotate a) hK x = hD.anticanonicalBoundaryPeriod A hK x] :=
+  withRationalSurface[k₀,X,fun x ↦ by
+    have g := hD.genus_blowupComponent_eq_zero_of_anticanonical A hK
+    rw [hD.anticanonicalBoundaryPeriod_eq_boundaryPeriod (A.rotate a) hK g,
+      hD.anticanonicalBoundaryPeriod_eq_boundaryPeriod A hK g,
+      IsEffectiveCartier.boundaryPeriod_apply, IsEffectiveCartier.boundaryPeriod_apply]
+    let : (Iso.refl D.subscheme).hom.IsOver S := by rw [Iso.refl_hom]; infer_instance
+    have h := (Iso.refl D.subscheme).nodalPicardCycleMulEquiv_pullback_boundaryCycleAction
+      (A.reindex (.r a)) A (hD.restrictBoundaryOrthogonal g x)
+    rw [A.boundaryCycleAction_refl_reindex, DihedralGroup.cycleOrientationSign_r,
+      Units.val_one, zpow_one, A.reindex_r] at h
+    refine Eq.trans (congrArg _ (Subtype.ext ?_)) h
+    simp]
 
 /-- Reversing the branch order inverts the period. -/
 @[simp] theorem IsEffectiveCartier.anticanonicalBoundaryPeriod_reverse
