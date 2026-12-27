@@ -92,10 +92,10 @@ theorem inverse_mem_gaugeSolutions (hg : gaugeDifference q A B G ∈ (lattice R 
   rw [mem_gaugeSolutions_iff]
   refine ⟨hh, ?_⟩
   have he : gaugeDifference q B A H = -(H * gaugeDifference q A B G * H.map (rescale q)) := by
-    rw [gaugeDifference_apply, gaugeDifference_apply, Matrix.mul_sub, Matrix.sub_mul,
-      ← Matrix.mul_assoc H G, hg', Matrix.one_mul, Matrix.mul_assoc H (A * _),
-      Matrix.mul_assoc A, Matrix.map_mul_map_eq_one G (rescale q) gh,
-      Matrix.mul_one, neg_sub]
+    rw [gaugeDifference_apply, gaugeDifference_apply, Matrix.mul_sub, ← Matrix.mul_assoc H A,
+      ← Matrix.mul_assoc H G, hg', Matrix.one_mul]
+    rw [← neg_sub]
+    exact congrArg Neg.neg ((rescale q).toRingHom.mul_map_sub_mul_map_cancel gh (H * A) B).symm
   rw [he]
   apply Submodule.neg_mem
   simpa only [zero_add, add_zero] using mul_mem_matrix_lattice

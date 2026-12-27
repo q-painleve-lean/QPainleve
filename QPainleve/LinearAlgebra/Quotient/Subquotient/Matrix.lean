@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.Quotient.Pi
-public import Mathlib.Data.Matrix.Basic
 import TauCeti.Algebra.Module.Submodule.Quotient.Basic
 import TauCeti.Data.Matrix.Basic
 

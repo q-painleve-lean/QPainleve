@@ -8,7 +8,6 @@ module
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Kernel
 public import QPainleve.RingTheory.LaurentSeries.DifferenceEquation.Gauge
 import TauCeti.Algebra.Module.Submodule.Quotient.Basic
-import TauCeti.Algebra.Module.Submodule.Map
 import Mathlib.LinearAlgebra.Matrix.Bilinear
 
 /-!
@@ -43,8 +42,8 @@ def gaugeJetEquiv (C : Matrix l l R⸨X⸩) (D : ℤ)
       (gaugeSolutions q A C N).Subquotient (lattice R R D).matrix := by
   let e : Matrix n l R⸨X⸩ ≃ₗ[R] Matrix m l R⸨X⸩ :=
     LinearEquiv.ofLinearMap (mulLeftLinearMap l R G) (mulLeftLinearMap l R H)
-      (by ext X : 1; simp [← Matrix.mul_assoc, gh])
-      (by ext X : 1; simp [← Matrix.mul_assoc, hg'])
+      (by rw [← mulLeftLinearMap_mul, gh, mulLeftLinearMap_one])
+      (by rw [← mulLeftLinearMap_mul, hg', mulLeftLinearMap_one])
   refine Subquotient.congr e ((map_equiv_eq_iff_mapsTo e _ _).mpr ⟨?_, ?_⟩)
     ((map_equiv_eq_iff_mapsTo e _ _).mpr ⟨?_, ?_⟩)
   · exact fun _ hy ↦ mul_mem_gaugeSolutions hg hy
