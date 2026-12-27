@@ -24,21 +24,23 @@ open scoped LaurentSeries
 
 namespace QPainleve.EndpointBlock
 
-variable {R : Type*} [CommSemiring R] {m : ℕ} [NeZero m]
-local notation "V" => (ZMod m → R⸨X⸩)
+section Monomial
 
-variable (p τ : Rˣ) (a ℓ n : ℤ)
+variable {R : Type*} [Semiring R] {m : ℕ} (τ : Rˣ) (n : ℤ)
 
-omit [NeZero m] in
 @[simp] theorem degreeCoeff_monomial (m : ℕ) (s : ℤ) :
     degreeCoeff R m s (monomial m τ n s) = (↑(τ ^ (n * (s / m))) : R) := by
   simp [monomial_def]
 
-omit [NeZero m] in
 /-- A signed monomial has no coefficient away from its own degree. -/
 @[simp] theorem degreeCoeff_monomial_of_ne (τ : Rˣ) (n : ℤ) {s k : ℤ} (h : k ≠ s) :
     degreeCoeff R m k (monomial m τ n s) = 0 := by
   simp [monomial_def, h]
+
+end Monomial
+
+variable {R : Type*} [CommSemiring R] {m : ℕ} [NeZero m] (p τ : Rˣ) (a ℓ n : ℤ)
+local notation "V" => (ZMod m → R⸨X⸩)
 
 theorem degreeCoeff_frobenius (s : ℤ) (x : V) :
     degreeCoeff R m (s + a) (frobenius m p τ a ℓ n x) =

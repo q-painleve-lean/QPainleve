@@ -17,12 +17,14 @@ open scoped LaurentSeries
 
 namespace QPainleve.LaurentSeries
 
-variable {R : Type*} [CommSemiring R] {m : ℕ} [NeZero m]
+section Coefficients
+
+variable {R : Type*} [Semiring R] {m : ℕ} [NeZero m]
 local notation "V" => (ZMod m → R⸨X⸩)
 
 omit [NeZero m] in
 /-- Coefficient at degree s in the cyclic residue basis. -/
-def degreeCoeff (R : Type*) [CommSemiring R] (m : ℕ) (s : ℤ) :
+def degreeCoeff (R : Type*) [Semiring R] (m : ℕ) (s : ℤ) :
     (ZMod m → R⸨X⸩) →ₗ[R] R :=
   (HahnSeries.coeff.linearMap (s / (m : ℤ))).comp (LinearMap.proj (s : ZMod m))
 
@@ -72,10 +74,12 @@ theorem degreeCoeff_unitX (s k : ℤ) (x : V) :
   simp [degreeCoeff_apply, Units.smul_def, val_unitX_zpow, coeff_single_mul,
     Int.add_mul_ediv_left _ _ (Int.natCast_ne_zero.mpr (NeZero.ne m))]
 
+end Coefficients
+
 /-- A cyclic monomial matrix shifts the degree by `a`. Rescaling contributes the
 corresponding power of the Laurent exponent. -/
-theorem degreeCoeff_cyclicMonomialMatrix_mulVec (a : ℤ) (u : ZMod m → Rˣ) (p : Rˣ)
-    (s : ℤ) (x : V) :
+theorem degreeCoeff_cyclicMonomialMatrix_mulVec {R : Type*} [CommSemiring R] {m : ℕ} [NeZero m]
+    (a : ℤ) (u : ZMod m → Rˣ) (p : Rˣ) (s : ℤ) (x : ZMod m → R⸨X⸩) :
     degreeCoeff R m (s + a) ((cyclicMonomialMatrix a u).mulVec (rescale p ∘ x)) =
       (↑(u s * p ^ (s / m : ℤ)) : R) * degreeCoeff R m s x := by
   have hd : (s + a) / (m : ℤ) = (a + (s : ZMod m).val) / m + s / m := by

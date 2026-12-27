@@ -141,8 +141,8 @@ noncomputable def vanishingGradeEquiv (s : ℤ) :
 
 end Grade
 
-/-- Transporting coefficients by injective maps shifts all vanishing conditions. -/
-theorem mem_vanishingStep_shift {T : M →ₗ[R] M} {b : ℤ}
+/-- A function shifting the zero conditions on coefficients shifts the filtration steps. -/
+theorem mem_vanishingStep_shift {T : M → M} {b : ℤ}
     (ht : ∀ n x, e n (T x) = 0 ↔ e (n - b) x = 0) (s : ℤ) (x : M) :
     T x ∈ vanishingStep e (s + b) ↔ x ∈ vanishingStep e s := by
   simp only [mem_vanishingStep, ht]
@@ -155,7 +155,7 @@ theorem map_vanishingStep_shift {T : M ≃ₗ[R] M} {b : ℤ}
     (ht : ∀ n x, e n (T x) = 0 ↔ e (n - b) x = 0) (s : ℤ) :
     (vanishingStep e s).map T.toLinearMap = vanishingStep e (s + b) := by
   rw [Submodule.map_equiv_eq_iff]
-  exact mem_vanishingStep_shift e (T := T.toLinearMap) ht s
+  exact mem_vanishingStep_shift e (T := T) ht s
 
 open Module.End
 

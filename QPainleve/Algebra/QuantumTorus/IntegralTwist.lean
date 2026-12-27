@@ -50,12 +50,19 @@ theorem ε_eq_zero_iff (m : ℤ × ℤ) : ε m = 0 ↔ Even m := by
 @[simp] theorem ε_neg (m : ℤ × ℤ) : ε (-m) = ε m :=
   ε_map (AddEquiv.neg _) m
 
-/-- The parity correction is one on a primitive character. -/
-theorem ε_of_isCoprime {a m : ℤ} (h : IsCoprime a m) : ε (a, m) = 1 := by
-  rw [ε_def, ite_eq_right]
+/-- The parity correction is one outside the doubled lattice. -/
+theorem ε_of_not_even {v : ℤ × ℤ} (h : ¬ Even v) : ε v = 1 := by
+  rw [← ε_eq_zero_iff, ε_def] at h
+  rw [ε_def, ite_eq_right (fun he ↦ h (ite_eq_left he))]
+
+private theorem not_even_of_isCoprime {a m : ℤ} (h : IsCoprime a m) : ¬ Even (a, m) := by
+  rw [even_iff_two_dvd, prod_dvd_iff]
   rintro ⟨ha, hm⟩
-  have hd := h.isUnit_of_dvd' (Int.dvd_of_emod_eq_zero ha) (Int.dvd_of_emod_eq_zero hm)
-  exact (by decide : ¬IsUnit (2 : ℤ)) hd
+  exact (by decide : ¬IsUnit (2 : ℤ)) (h.isUnit_of_dvd' ha hm)
+
+/-- The parity correction is one on a primitive character. -/
+theorem ε_of_isCoprime {a m : ℤ} (h : IsCoprime a m) : ε (a, m) = 1 :=
+  ε_of_not_even (not_even_of_isCoprime h)
 
 /-- Power of the multiplier in the ordered expression for a normalized monomial. -/
 def weight (m : ℤ × ℤ) : ℤ := (m.1 * m.2 - m.1 + m.2 - ε m) / 2
@@ -88,13 +95,18 @@ theorem weight_neg_fst (a m : ℤ) :
 
 /-- At infinity the opposite character contributes the degree shift m − 1
 before taking the normalized inverse. -/
-theorem weight_of_isCoprime {a m : ℤ} (h : IsCoprime a m) :
+theorem weight_of_not_even {a m : ℤ} (h : ¬ Even (a, m)) :
     weight (a, m) = (a - 1) * (m - 1) / 2 + m - 1 := by
   have he := twice_weight (a, m)
-  rw [ε_of_isCoprime h] at he
+  rw [ε_of_not_even h] at he
   dsimp only at he
   ring_nf at he ⊢
   omega
+
+/-- The weight of a primitive character at infinity. -/
+theorem weight_of_isCoprime {a m : ℤ} (h : IsCoprime a m) :
+    weight (a, m) = (a - 1) * (m - 1) / 2 + m - 1 :=
+  weight_of_not_even (not_even_of_isCoprime h)
 
 @[simp] theorem weight_neg (m : ℤ × ℤ) :
     weight (-m) = weight m + m.1 - m.2 := by

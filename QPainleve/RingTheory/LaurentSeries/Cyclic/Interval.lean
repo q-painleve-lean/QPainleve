@@ -22,9 +22,9 @@ open scoped LaurentSeries
 
 namespace QPainleve.LaurentSeries
 
-variable {m : ℕ} {R : Type*} [CommRing R]
+variable {m : ℕ} {R : Type*} [Ring R]
 
-private theorem exists_mem_step_coeff (R : Type*) [CommRing R] (m : ℕ) (s t : ℤ)
+private theorem exists_mem_step_coeff (R : Type*) [Semiring R] (m : ℕ) (s t : ℤ)
     (v : ℤ → R) :
     ∃ x ∈ vanishingStep (degreeCoeff R m) s, ∀ i ∈ Set.Ico s t, degreeCoeff R m i x = v i := by
   let x : ZMod m → R⸨X⸩ := ∑ i ∈ Finset.Ico s t,
@@ -42,7 +42,7 @@ private theorem exists_mem_step_coeff (R : Type*) [CommRing R] (m : ℕ) (s t : 
   simp [hk.1, hk.2]
 
 /-- Every window, including an empty one, has one copy of R per degree. -/
-def intervalEquiv (R : Type*) [CommRing R] (m : ℕ) (s t : ℤ) :
+def intervalEquiv (R : Type*) [Ring R] (m : ℕ) (s t : ℤ) :
     (vanishingStep (degreeCoeff R m) s).Subquotient (vanishingStep (degreeCoeff R m) t) ≃ₗ[R]
       (Set.Ico s t → R) :=
   LinearMap.vanishingIntervalEquiv (degreeCoeff R m) s t (exists_mem_step_coeff R m s t)

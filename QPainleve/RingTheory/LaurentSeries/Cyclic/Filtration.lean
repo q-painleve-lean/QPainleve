@@ -18,12 +18,12 @@ open scoped LaurentSeries
 
 namespace QPainleve.LaurentSeries
 
-variable {R : Type*} [CommSemiring R] {m : ℕ} [NeZero m]
+variable {R : Type*} [Semiring R] {m : ℕ} [NeZero m]
 local notation "V" => (ZMod m → R⸨X⸩)
 
 /-- The cutoff at cyclic degree s is the weighted Laurent lattice at s/m.
 Component i carries fractional weight i/m. -/
-theorem vanishingStep_degreeCoeff_eq_weightedLattice (R : Type*) [CommSemiring R]
+theorem vanishingStep_degreeCoeff_eq_weightedLattice (R : Type*) [Semiring R]
     (m : ℕ) [NeZero m] (s : ℤ) :
     vanishingStep (degreeCoeff R m) s =
       weightedLattice R R (fun i : ZMod m ↦ (i.val : ℚ) / m) ((s : ℚ) / m) := by
@@ -46,13 +46,12 @@ theorem unitX_smul_mem_step_iff (s k : ℤ) (x : V) :
     (unitX ^ k : R⸨X⸩ˣ) • x ∈ vanishingStep (degreeCoeff R m) (s + m * k) ↔
       x ∈ vanishingStep (degreeCoeff R m) s := by
   refine LinearMap.mem_vanishingStep_shift (degreeCoeff R m) (b := m * k)
-    (T := Algebra.lsmul R R V (unitX ^ k : R⸨X⸩ˣ).val) ?_ s x
+    (T := fun y ↦ (unitX ^ k : R⸨X⸩ˣ) • y) ?_ s x
   intro i y
   rw [← degreeCoeff_unitX (i - m * k) k y, sub_add_cancel]
-  rfl
 
 /-- The residue filtration is separated, even with nilpotents in the base. -/
-theorem iInf_step_eq_bot (R : Type*) [CommSemiring R] (m : ℕ) [NeZero m] :
+theorem iInf_step_eq_bot (R : Type*) [Semiring R] (m : ℕ) [NeZero m] :
     ⨅ s, vanishingStep (degreeCoeff R m) s = ⊥ := by
   rw [LinearMap.iInf_vanishingStep, Submodule.eq_bot_iff]
   intro x hx
@@ -63,7 +62,7 @@ theorem iInf_step_eq_bot (R : Type*) [CommSemiring R] (m : ℕ) [NeZero m] :
   exact (Submodule.mem_iInf _).mp hx s
 
 /-- Every finite family of Laurent series has a common lower degree bound. -/
-theorem iSup_step_eq_top (R : Type*) [CommSemiring R] (m : ℕ) [NeZero m] :
+theorem iSup_step_eq_top (R : Type*) [Semiring R] (m : ℕ) [NeZero m] :
     ⨆ s, vanishingStep (degreeCoeff R m) s = ⊤ := by
   rw [LinearMap.iSup_vanishingStep_eq_top_iff]
   intro x
