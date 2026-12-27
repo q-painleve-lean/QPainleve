@@ -8,10 +8,10 @@ module
 public import Mathlib.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
 public import QPainleve.Geometry.Toric.CharacterTorus.TorusLocalization
 import Mathlib.Algebra.Ring.GeomSum
-import QPainleve.Geometry.Toric.CharacterTorus.PeriodMap
+import QPainleve.Geometry.Toric.CharacterTorus.Period.Map
 import TauCeti.Algebra.MonoidAlgebra.Eigenvector
 import TauCeti.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
-import TauCeti.RingTheory.TensorProduct.MonoidAlgebra
+public import TauCeti.RingTheory.TensorProduct.MonoidAlgebra
 import TauCeti.RingTheory.Localization.TensorProduct
 
 /-!
@@ -111,12 +111,6 @@ local notation "den" => denominators d roots a
 local notation "C" => Coord d roots a
 local notation "changeA" => MonoidHom.comp (Units.map ((algebraMap (A k) (A B)) : A k →* A B)) a
 
-/-- Changing the coefficient ring transports the entire multiplicative system. -/
-theorem denominators_map_algebraMap :
-    Submonoid.map (algebraMap (A k) (A B)) den = denominators d roots changeA := by
-  rw [denominators_def, denominators_def, MonoidHom.map_mclosure, Set.image_image]
-  simp only [binomial_map]
-
 /-- Base extension of a period localization along the coefficient map. The target
 character can be given independently, subject to the coefficient compatibility `ha`. -/
 def coordTensorEquiv {a₁ : Multiplicative K →* (A B)ˣ} (ha : changeA = a₁) :
@@ -127,11 +121,34 @@ def coordTensorEquiv {a₁ : Multiplicative K →* (A B)ˣ} (ha : changeA = a₁
   refine IsLocalization.algEquivOfAlgEquiv (M := Algebra.algebraMapSubmonoid (A k ⊗[k] B) den)
     (T := denominators d roots a₁) (C ⊗[k] B) (Coord d roots a₁)
     (AddMonoidAlgebra.tensorAlgEquiv k B L) ?_
-  rw [← ha, ← denominators_map_algebraMap k B d roots a]
+  rw [← ha, ← denominators_map d roots a (algebraMap (A k) (A B))]
   ext x
   simp only [Algebra.algebraMapSubmonoid, Submonoid.mem_map]
   simp [AddMonoidAlgebra.algebraMap_def]
   rfl
+
+/-- The comparison extends the coefficient map on all ambient tensors. -/
+@[simp]
+theorem coordTensorEquiv_map {a₁ : Multiplicative K →* (A B)ˣ}
+    (ha : changeA = a₁) (x : A k ⊗[k] B) :
+    coordTensorEquiv k B d roots a ha
+      (Algebra.TensorProduct.map (IsScalarTower.toAlgHom k (A k) C) (AlgHom.id k B) x) =
+        algebraMap (A B) (Coord d roots a₁) (AddMonoidAlgebra.tensorAlgEquiv k B L x) := by
+  let : Algebra (A k ⊗[k] B) (C ⊗[k] B) := Algebra.TensorProduct.map
+    (IsScalarTower.toAlgHom k (A k) C) (AlgHom.id k B) |>.toAlgebra
+  have := TauCeti.IsLocalization.tensorProduct_tensorProduct_of_algebraMap_eq k B den C rfl
+  unfold coordTensorEquiv
+  exact IsLocalization.algEquivOfAlgEquiv_eq _ x
+
+/-- The inverse comparison lifts an ambient element through the tensor equivalence. -/
+@[simp]
+theorem coordTensorEquiv_symm_algebraMap {a₁ : Multiplicative K →* (A B)ˣ}
+    (ha : changeA = a₁) (x : A B) :
+    (coordTensorEquiv k B d roots a ha).symm (algebraMap (A B) (Coord d roots a₁) x) =
+      Algebra.TensorProduct.map (IsScalarTower.toAlgHom k (A k) C) (AlgHom.id k B)
+        ((AddMonoidAlgebra.tensorAlgEquiv k B L).symm x) := by
+  apply (coordTensorEquiv k B d roots a ha).injective
+  simp
 
 /-- On a tensor from the ambient character algebra, the comparison extends coefficients
 and multiplies by the new scalar. -/
@@ -140,17 +157,11 @@ theorem coordTensorEquiv_algebraMap_tmul {a₁ : Multiplicative K →* (A B)ˣ}
     (ha : changeA = a₁) (x : A k) (s : B) :
     coordTensorEquiv k B d roots a ha (algebraMap (A k) C x ⊗ₜ[k] s) =
       algebraMap (A B) (Coord d roots a₁) (s • algebraMap (A k) (A B) x) := by
-  let : Algebra (A k ⊗[k] B) (C ⊗[k] B) := Algebra.TensorProduct.map
-    (IsScalarTower.toAlgHom k (A k) C) (AlgHom.id k B) |>.toAlgebra
-  have := TauCeti.IsLocalization.tensorProduct_tensorProduct_of_algebraMap_eq k B den C rfl
-  have he : algebraMap (A k ⊗[k] B) (C ⊗[k] B) (x ⊗ₜ[k] s) =
-      algebraMap (A k) C x ⊗ₜ[k] s := rfl
-  rw [← he, coordTensorEquiv, IsLocalization.algEquivOfAlgEquiv_eq,
-    AddMonoidAlgebra.tensorAlgEquiv_tmul]
-  rfl
+  simpa only [Algebra.TensorProduct.map_tmul, AddMonoidAlgebra.tensorAlgEquiv_tmul] using!
+    coordTensorEquiv_map k B d roots a ha (x ⊗ₜ[k] s)
 
 /-- The universal period character is compatible with every change of coefficients. -/
-theorem map_periodCharacter :
+theorem map_periodCharacter (k B : Type*) [CommSemiring k] [CommSemiring B] [Algebra k B] :
     (Units.map ((algebraMap (AddMonoidAlgebra k K) (AddMonoidAlgebra B K)) :
       AddMonoidAlgebra k K →* AddMonoidAlgebra B K)).comp
       (AddMonoidAlgebra.of k K).toHomUnits = (AddMonoidAlgebra.of B K).toHomUnits := by
@@ -184,6 +195,26 @@ theorem periodRingTensorEquiv_tmul (x : AddMonoidAlgebra k K) (s : B) :
       algebraMap _ (PeriodRing B d roots) (s • algebraMap _ (AddMonoidAlgebra B K) x) :=
   coordTensorEquiv_algebraMap_tmul k B d roots _ (map_periodCharacter k B) x s
 
+/-- The period comparison carries the ambient localization map to the new base. -/
+@[simp]
+theorem periodRingTensorEquiv_map (x : AddMonoidAlgebra k K ⊗[k] B) :
+    periodRingTensorEquiv k B d roots
+      (Algebra.TensorProduct.map
+        (IsScalarTower.toAlgHom k (AddMonoidAlgebra k K) (PeriodRing k d roots))
+        (AlgHom.id k B) x) =
+      algebraMap _ (PeriodRing B d roots) (AddMonoidAlgebra.tensorAlgEquiv k B K x) :=
+  coordTensorEquiv_map k B d roots _ (map_periodCharacter k B) x
+
+/-- Compute the inverse period comparison on ambient polynomials. -/
+@[simp]
+theorem periodRingTensorEquiv_symm_algebraMap (x : AddMonoidAlgebra B K) :
+    (periodRingTensorEquiv k B d roots).symm (algebraMap _ (PeriodRing B d roots) x) =
+      Algebra.TensorProduct.map
+        (IsScalarTower.toAlgHom k (AddMonoidAlgebra k K) (PeriodRing k d roots))
+        (AlgHom.id k B)
+        ((AddMonoidAlgebra.tensorAlgEquiv k B K).symm x) :=
+  coordTensorEquiv_symm_algebraMap k B d roots _ (map_periodCharacter k B) x
+
 variable {N ι : Type*} [AddCommGroup N] [Fintype ι] (v : ι → N)
     (d : (Fintype.linearCombination ℤ v).ker) (roots : Set (Fintype.linearCombination ℤ v).ker)
 
@@ -201,7 +232,28 @@ theorem centerRingTensorEquiv_tmul (x : AddMonoidAlgebra k (ι → ℤ)) (s : B)
         (s • algebraMap _ (AddMonoidAlgebra B (ι → ℤ)) x) :=
   coordTensorEquiv_algebraMap_tmul k B d roots _ (map_periodMap_centers k B v) x s
 
+/-- The center comparison carries the ambient localization map to the new base. -/
+@[simp]
+theorem centerRingTensorEquiv_map (x : AddMonoidAlgebra k (ι → ℤ) ⊗[k] B) :
+    centerRingTensorEquiv k B v d roots
+      (Algebra.TensorProduct.map
+        (IsScalarTower.toAlgHom k (AddMonoidAlgebra k (ι → ℤ)) (CenterRing k v d roots))
+        (AlgHom.id k B) x) =
+      algebraMap _ (CenterRing B v d roots) (AddMonoidAlgebra.tensorAlgEquiv k B (ι → ℤ) x) :=
+  coordTensorEquiv_map k B d roots _ (map_periodMap_centers k B v) x
+
+/-- Compute the inverse center comparison on ambient polynomials. -/
+@[simp]
+theorem centerRingTensorEquiv_symm_algebraMap (x : AddMonoidAlgebra B (ι → ℤ)) :
+    (centerRingTensorEquiv k B v d roots).symm (algebraMap _ (CenterRing B v d roots) x) =
+      Algebra.TensorProduct.map
+        (IsScalarTower.toAlgHom k (AddMonoidAlgebra k (ι → ℤ)) (CenterRing k v d roots))
+        (AlgHom.id k B)
+        ((AddMonoidAlgebra.tensorAlgEquiv k B (ι → ℤ)).symm x) :=
+  coordTensorEquiv_symm_algebraMap k B d roots _ (map_periodMap_centers k B v) x
+
 end BaseChange
+
 variable {K L : Type*} [AddCommGroup K] [AddCommGroup L]
   (k B : Type*) [CommRing k] [CommRing B] [Algebra k B]
   (d : K) (roots : Set K) (a : Multiplicative K →* (AddMonoidAlgebra k L)ˣ)
@@ -220,18 +272,10 @@ theorem isSchemeTheoreticallyDominant_SpecMap_tensorCoord
         (AlgHom.id k B)).toRingHom)) := by
   apply (isSchemeTheoreticallyDominant_SpecMap_iff _).mpr
   let e := coordTensorEquiv k B d roots a ha
-  have he (x : A k ⊗[k] B) :
-      e (Algebra.TensorProduct.map (IsScalarTower.toAlgHom k (A k) D) (AlgHom.id k B) x) =
-        algebraMap (A B) (Coord d roots a₁) (AddMonoidAlgebra.tensorAlgEquiv k B L x) := by
-    induction x using TensorProduct.inductionOn with
-    | add x y hx hy => rw [map_add, map_add, hx, hy, map_add, map_add]
-    | tmul x y =>
-      rw [Algebra.TensorProduct.map_tmul, AddMonoidAlgebra.tensorAlgEquiv_tmul]
-      exact coordTensorEquiv_algebraMap_tmul k B d roots a ha x y
   intro x y heq
   apply (AddMonoidAlgebra.tensorAlgEquiv k B L).injective
   apply IsLocalization.injective (Coord d roots a₁) h
-  rw [← he, ← he]
+  rw [← coordTensorEquiv_map k B d roots a ha, ← coordTensorEquiv_map k B d roots a ha]
   exact congrArg e heq
 
 /-- The admissible period locus remains schematically dense in its torus under arbitrary
