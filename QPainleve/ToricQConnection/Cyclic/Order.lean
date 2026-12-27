@@ -44,8 +44,8 @@ theorem det_mem_lattice_of_modification (A : Matrix ι ι R⸨X⸩) (S T : Finse
   · rw [ite_eq_left zero_lt_one]
     rcases le_total S.card T.card with ht | ht
     · rw [Nat.sub_eq_zero_of_le ht, Nat.cast_zero]
-      simpa using det_mem_lattice_of_weights A (fun _ ↦ 0) (fun _ ↦ 0) (fun i j ↦
-        lattice_antitone (by split <;> norm_num) (h i j))
+      exact det_mem_lattice_zero fun i j ↦
+        lattice_antitone (by split <;> norm_num) (h i j)
     · have hp := det_mem_lattice_of_weights A u (fun j ↦ -v j) (fun i j ↦ by
         apply lattice_antitone _ (h i j)
         simp only [u, v]

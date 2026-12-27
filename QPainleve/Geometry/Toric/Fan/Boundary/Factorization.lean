@@ -8,6 +8,7 @@ module
 public import QPainleve.Geometry.Toric.Fan.Boundary.Automorphism
 public import QPainleve.Geometry.Toric.Fan.Boundary.Equiv
 
+import QPainleve.Geometry.Toric.BaseChange.Boundary.Translation
 import QPainleve.Geometry.Toric.Fan.Equiv
 import QPainleve.Geometry.Toric.Fan.Picard.Rank
 import QPainleve.Geometry.Toric.Fan.TwoDimensional
@@ -254,7 +255,7 @@ theorem existsUnique_toric_factorization_of_boundary_iso
       rw [Scheme.Hom.comp_apply, g.finiteFanSchemeHom_rayGenericPoint k, hr] at hp
       rw [← hp]
       exact ((Ψ.comap_rayIdealSheaf_eq_iff k (Ψ.torusTranslationIso k ψ) (g.rayEquiv ρ)).mp
-        (Ψ.comap_rayBoundaryIdeal_torusTranslation_hom k ψ (g.rayEquiv ρ))).symm
+        (Ψ.comap_rayIdealSheaf_torusTranslationIso_hom k ψ (g.rayEquiv ρ))).symm
     have hgf := FanEquiv.eq_of_rayEquiv_eq hc (hg.trans hfr.symm)
     subst g
     congr 1

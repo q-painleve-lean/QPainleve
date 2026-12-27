@@ -10,13 +10,12 @@ public import QPainleve.RingTheory.LaurentSeries.Multiplicity
 import all TauCeti.RingTheory.LaurentSeries.DifferenceEquation.CyclicBlock
 import all TauCeti.RingTheory.LaurentSeries.Rescale
 import TauCeti.Algebra.BigOperators.ZPow
+import TauCeti.GroupTheory.GroupAction.Hom
 import TauCeti.Algebra.Group.Action.CyclicShift
 import Mathlib.Data.ZMod.Units
 import TauCeti.Data.ZMod.Basic
-import Mathlib.Algebra.Order.Floor.BigOperators
-import TauCeti.Data.ZMod.FinEquiv
+import QPainleve.Data.ZMod.IntCast
 import TauCeti.RingTheory.HahnSeries.Addition
-import Mathlib.Tactic.LinearCombination
 
 /-!
 # Local endpoint blocks of toric q-connections
@@ -83,6 +82,35 @@ omit [NeZero m] in
     (frobenius m p τ a ℓ n).symm y i =
       rescale p⁻¹ (single (-((a + i.val) / m)) (↑(weight τ a ℓ n i)⁻¹ : R) * y (i + a)) :=
   Equiv.monomialRescaleEquiv_symm_apply _ _ _ _ _ i
+
+/-- Each residue vector generates the cyclic block under forward shifts and
+Laurent scalar multiplication, even over a ring with zero divisors. -/
+theorem eq_top_of_single_mem_of_stable (h : (m : ℤ) * ℓ + a * n = 1)
+    {W : Submodule R⸨X⸩ (ZMod m → R⸨X⸩)}
+    (hw : Set.MapsTo (frobenius m p τ a ℓ n) W W)
+    {i : ZMod m} (hi : Pi.single i (1 : R⸨X⸩) ∈ W) : W = ⊤ := by
+  have hall (r : ℕ) : Pi.single (i + (r : ZMod m) * a) (1 : R⸨X⸩) ∈ W := by
+    induction r with
+    | zero => simpa using hi
+    | succ r ih =>
+      rw [Nat.cast_succ, add_mul, one_mul, ← add_assoc]
+      let j := i + (r : ZMod m) * a
+      let F := frobenius m p τ a ℓ n
+      let y : ZMod m → R⸨X⸩ := Pi.single (j + a) 1
+      have hy : F.symm y = F.symm y j • Pi.single j (1 : R⸨X⸩) := by
+        funext k
+        by_cases e : k = j
+        · subst k
+          simp
+        · simp [F, frobenius_symm_apply, y, e]
+      have hmem : F.symm y ∈ W := hy.symm ▸ W.smul_mem (F.symm y j) ih
+      change y ∈ W
+      rw [← F.apply_symm_apply y]
+      exact hw hmem
+  have ha := (ZMod.isUnit_intCast_iff_isCoprime a m).mpr ⟨ℓ, n, by linear_combination h⟩
+  refine (Submodule.eq_top_iff_forall_basis_mem (Pi.basisFun R⸨X⸩ (ZMod m))).mpr fun j ↦ ?_
+  obtain ⟨r, hr⟩ := (IsUnit.isUnit_iff_mulRight_bijective.mp ha).surjective (j - i)
+  simpa [Pi.basisFun_apply, hr] using hall r.val
 
 /-- The linear factor after rescaling is the cyclic monomial matrix. -/
 theorem frobenius_eq_mulVec (x : ZMod m → R⸨X⸩) :
@@ -152,14 +180,34 @@ theorem iterate_frobenius_monomial (h : (m : ℤ) * ℓ + a * n = 1) (s : ℤ) :
     mul_assoc, ← Units.val_pow_eq_pow_val, ← Units.val_mul, ← zpow_natCast,
     ← zpow_mul, ← zpow_add, mul_comm ℓ, mul_comm n a, h, zpow_one]
 
+omit [NeZero m] in
+/-- Each iteration dilates the scalar by another factor of `p`. -/
+@[simp] theorem iterate_frobenius_smul (k : ℕ) (t : R⸨X⸩) (x : ZMod m → R⸨X⸩) :
+    (frobenius m p τ a ℓ n)^[k] (t • x) =
+      rescale (p ^ k) t • (frobenius m p τ a ℓ n)^[k] x := by
+  rw [TauCeti.iterate_smul_of_equivariant (frobenius_smul p τ a ℓ n) t x k,
+    ← AlgEquiv.coe_pow, ← map_pow]
+
+/-- Coordinate formula for the normalized full turn, on arbitrary Laurent series. -/
+@[simp↓] theorem iterate_frobenius_apply (h : (m : ℤ) * ℓ + a * n = 1)
+    (x : ZMod m → R⸨X⸩) (i : ZMod m) :
+    ((unitX ^ (-a) : R⸨X⸩ˣ) • (frobenius m p τ a ℓ n)^[m] x) i =
+      (↑(p ^ ((i.val : ℤ) + (a - 1) * (m - 1 : ℤ) / 2)) * (τ : R)) •
+        rescale (p ^ m) (x i) := by
+  have hx : x = ∑ j : ZMod m, x j • monomial m τ n j.val := by
+    simp only [monomial_val, ← Pi.single_smul, smul_eq_mul, mul_one, Finset.univ_sum_single]
+  conv_lhs => rw [hx, ← pow_apply_eq_iterate, map_sum, Finset.smul_sum]
+  simp_rw [pow_apply_eq_iterate, iterate_frobenius_smul, smul_comm (unitX ^ (-a) : R⸨X⸩ˣ),
+    iterate_frobenius_monomial p τ a ℓ n h, monomial_val, ← Pi.single_smul, smul_eq_mul]
+  simp
+
 /-- The product of arrow constants recovers the endpoint label by Bézout. -/
 theorem prod_weight {G : Type*} [CommGroup G] (τ : G) (a ℓ n : ℤ)
     (h : (m : ℤ) * ℓ + a * n = 1) :
     ∏ i : ZMod m, weight τ a ℓ n i = τ := by
   simp only [weight, Finset.prod_zpow_eq_zpow_sum, Finset.sum_add_distrib, Finset.sum_const,
     Finset.card_univ, ZMod.card, nsmul_eq_mul, ← Finset.mul_sum]
-  rw [ZMod.sum_val_eq_sum_range (fun i ↦ (a + i) / (m : ℤ)),
-    Int.sum_range_add_ediv a (NeZero.pos m), mul_comm n a, h, zpow_one]
+  rw [ZMod.sum_add_val_ediv, mul_comm n a, h, zpow_one]
 
 /-- The determinant of the inverse connection matrix, with the cyclic sign retained
 in all characteristics. -/
