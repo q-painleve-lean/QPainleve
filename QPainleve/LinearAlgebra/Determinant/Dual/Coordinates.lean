@@ -68,12 +68,12 @@ theorem detDualEquiv_eq_of_dual_det_one (h : e.dualBasis.det ![x, y] = 1) (v : N
     e.detDualEquiv v = (-y v) • x + (x v) • y := by
   rw [← e.dual_det_smul_detDualEquiv x y v, h, one_smul]
 
-/-- The second coordinate distinguishes vectors in the kernel of the first. -/
-theorem eq_of_vertical_of_apply_eq (h : IsUnit (e.dualBasis.det ![x, y]))
-    {v w : N} (hv : x v = 0) (hw : x w = 0) (he : y v = y w) : v = w := by
+/-- A pair of characters with unit determinant separates all vectors. -/
+theorem eq_of_dual_det_isUnit (h : IsUnit (e.dualBasis.det ![x, y]))
+    {v w : N} (hx : x v = x w) (hy : y v = y w) : v = w := by
   apply e.detDualEquiv.injective
   rw [← h.smul_left_cancel, e.dual_det_smul_detDualEquiv, e.dual_det_smul_detDualEquiv,
-    hv, hw, he]
+    hx, hy]
 
 end Coordinates
 

@@ -116,10 +116,10 @@ theorem disjoint_vertical_orbit_iff (h : IsUnit (e.dualBasis.det ![x, y])) {u z 
     Disjoint (orbit (Subgroup.zpowers q) (verticalPosition y u s))
       (orbit (Subgroup.zpowers q) (verticalPosition y z t)) ↔
       (u = z → s / t ∉ Subgroup.zpowers q) ∧ (u = -z → s * t ∉ Subgroup.zpowers q) := by
-  have heq : u = z ↔ y u = y z := ⟨congrArg y, e.eq_of_vertical_of_apply_eq h hu₀ hz₀⟩
+  have heq : u = z ↔ y u = y z := ⟨congrArg y, e.eq_of_dual_det_isUnit h (hu₀.trans hz₀.symm)⟩
   have hneg : u = -z ↔ y u = -y z := by
     rw [← map_neg]
-    exact ⟨congrArg y, e.eq_of_vertical_of_apply_eq h hu₀ (by simp [hz₀])⟩
+    exact ⟨congrArg y, e.eq_of_dual_det_isUnit h (by simp [hu₀, hz₀])⟩
   have hinv (a b : G) : a⁻¹ * b ∈ Subgroup.zpowers q ↔ a * b⁻¹ ∈ Subgroup.zpowers q := by
     rw [inv_mul_eq_div, ← div_eq_mul_inv, Subgroup.div_mem_comm_iff]
   rw [disjoint_orbit_subgroup_iff, heq, hneg]
