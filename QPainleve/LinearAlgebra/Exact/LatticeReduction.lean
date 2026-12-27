@@ -29,10 +29,13 @@ open Function Submodule
 
 namespace LinearMap
 
-variable {R A B M N : Type*} [Ring R]
-    [AddCommMonoid A] [Module R A] [AddCommGroup B] [Module R B]
+variable {R A B M N : Type*} [Ring R] [AddCommMonoid A] [Module R A]
     [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
-    (f : B →ₗ[R] N) {g : M →ₗ[R] N} {L : Submodule R M} {L' : Submodule R N}
+    {g : M →ₗ[R] N} {L : Submodule R M} {L' : Submodule R N}
+
+section
+
+variable [AddCommMonoid B] [Module R B] (f : B →ₗ[R] N)
 
 /-- The truncated second differential. -/
 def coprodMapQ (h : Set.MapsTo g L L') : (B × (M ⧸ L)) →ₗ[R] (N ⧸ L') :=
@@ -76,7 +79,13 @@ theorem ker_prodMap_mkQ_comp_eq (hi : Set.InjOn g L) (ha : range a ≤ ker (f.co
     rw [ker_prodMap_mkQ_eq_image, ← Set.InjOn.comp_iff inr_injective.injOn, ← coe_comp,
       coprod_inr]
     exact hi
-  exact ker_comp_eq_ker_of_disjoint ((disjoint_ker_iff_injOn.mpr h).symm.mono_left ha)
+  apply ker_comp_eq_ker_of_disjoint
+  refine Disjoint.mono_left ha (Disjoint.symm (disjoint_ker.mpr ?_))
+  exact fun x hx hzero ↦ h hx (Submodule.zero_mem _) (hzero.trans (map_zero _).symm)
+
+end
+
+variable [AddCommGroup B] [Module R B] (f : B →ₗ[R] N) {a : A →ₗ[R] B × M}
 
 /-- Project the class of a cycle to its class modulo the two lattices. -/
 def coprodMapQH1Equiv (hg : Set.BijOn g L L') (ha : range a ≤ ker (f.coprod g)) :
