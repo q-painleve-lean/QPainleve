@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.RingTheory.LaurentSeries.CyclicDeterminant
+public import QPainleve.RingTheory.LaurentSeries.Cyclic.Determinant
 public import QPainleve.RingTheory.LaurentSeries.Multiplicity
 import all TauCeti.RingTheory.LaurentSeries.DifferenceEquation.CyclicBlock
 import all TauCeti.RingTheory.LaurentSeries.Rescale
