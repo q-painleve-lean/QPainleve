@@ -41,8 +41,15 @@ theorem mutationFactor_add_one (n : ℤ) :
     mutationFactor h (n + 1) = mutationFactor h n * (h (n + 1)).unit :=
   shiftProduct_add_one _ n
 
-@[simp] theorem mutationFactor_neg_one : mutationFactor h (-1) = (h 0).unit⁻¹ := by
-  simpa [mutationFactor] using shiftProduct_sub_one (fun i ↦ (h i).unit) 0
+theorem mutationFactor_sub_one (n : ℤ) :
+    mutationFactor h (n - 1) = mutationFactor h n * (h n).unit⁻¹ :=
+  shiftProduct_sub_one _ n
+
+@[simp] theorem mutationFactor_one : mutationFactor h 1 = (h 1).unit :=
+  shiftProduct_one _
+
+@[simp] theorem mutationFactor_neg_one : mutationFactor h (-1) = (h 0).unit⁻¹ :=
+  shiftProduct_neg_one _
 
 include h in
 /-- Translating the origin of the orbit preserves invertibility. -/

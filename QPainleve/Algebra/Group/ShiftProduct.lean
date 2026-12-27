@@ -42,6 +42,12 @@ theorem shiftProduct_sub_one (a : ℤ → G) (n : ℤ) :
   rw [eq_mul_inv_iff_mul_eq]
   simpa using (shiftProduct_add_one a (n - 1)).symm
 
+@[simp] theorem shiftProduct_one (a : ℤ → G) : shiftProduct a 1 = a 1 := by
+  simpa using shiftProduct_add_one a 0
+
+@[simp] theorem shiftProduct_neg_one (a : ℤ → G) : shiftProduct a (-1) = (a 0)⁻¹ := by
+  simpa using shiftProduct_sub_one a 0
+
 /-- Product over consecutive signed intervals, with the second interval
 computed in the translated sequence. -/
 theorem shiftProduct_add (a : ℤ → G) (u v : ℤ) :

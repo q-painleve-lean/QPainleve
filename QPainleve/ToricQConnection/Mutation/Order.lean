@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.MutationFactor
+public import QPainleve.ToricQConnection.Mutation.Factor
 public import TauCeti.RingTheory.LaurentSeries.Basic
 import QPainleve.RingTheory.HahnSeries.Order
 
@@ -20,6 +20,15 @@ namespace QPainleve.ToricQConnection
 
 variable {R : Type*} [CommRing R] [IsDomain R] {q : Rˣ} {C : R⸨X⸩}
   (h : ∀ i : ℤ, IsUnit (1 - q ^ i • C))
+
+/-- Away from the orbit, every factor has order zero, so the signed product
+has order zero in both directions. -/
+theorem order_mutationFactor_eq_zero
+    (h₀ : ∀ i : ℤ, (1 - q ^ i • C).order = 0) (n : ℤ) :
+    (mutationFactor h n).val.order = 0 := by
+  apply Multiplicative.ofAdd.injective
+  rw [← unitOrderHom_apply, mutationFactor_def, Int.map_shiftProduct]
+  simp [unitOrderHom_apply, h₀]
 
 /-- Away from order zero the endpoint order is n times the smaller
 of the orders of the two terms. In particular it is −n at zero and
