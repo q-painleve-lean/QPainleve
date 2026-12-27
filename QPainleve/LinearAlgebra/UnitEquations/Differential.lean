@@ -50,11 +50,15 @@ theorem bijective_tensorKer (hs : D.Separated) (S N : Type*) [CommRing S] [Algeb
   let p := piRight R R N (fun _ : ι ↦ M)
   let f := (D.differential M).tensorKer S N
   have he (z : N ⊗[R] ker (D.differential M)) : p (f z).val = (t z).val := by
-    induction z using TensorProduct.inductionOn with
-    | add _ _ h h' => simp only [map_add, Submodule.coe_add, h, h']
-    | tmul v x =>
-      funext i
-      simp [p, f, t, e, piRight_apply]
+    rw [show t z = tensorEquiv hs (e z) from rfl, tensorEquiv_val]
+    have hsub : (D.solutions M).subtype ∘ₗ
+        (LinearEquiv.ofEq _ _ (D.ker_differential M)).toLinearMap =
+        (ker (D.differential M)).subtype := rfl
+    change p (f z).val = piRightHom R R N _ (((D.solutions M).subtype.lTensor N ∘ₗ
+      (LinearEquiv.ofEq _ _ (D.ker_differential M)).toLinearMap.lTensor N) z)
+    rw [← LinearMap.lTensor_comp, hsub]
+    rw [show (f z).val = _ from LinearMap.tensorKer_coe S N (D.differential M) z]
+    rfl
   let K := ker (TensorProduct.AlgebraTensorModule.lTensor S N (D.differential M))
   have hy (y : K) : p y.val ∈ D.solutions (N ⊗[R] M) := by
     rw [← ker_differential, mem_ker]

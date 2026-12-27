@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Combinatorics.Quiver.ConnectedComponent
 public import TauCeti.Combinatorics.Quiver.Path.Weight
+import TauCeti.Combinatorics.Quiver.Reachable
 public import Mathlib.Data.Fintype.EquivFin
 public import Mathlib.Algebra.Group.Action.Defs
 
@@ -78,7 +79,7 @@ theorem Walk.edge (e : E) : D.Walk (D.src e) (D.dst e) (D.weight e) := by
   let a : Quiver.Hom (V := Symmetrify D.Vertex) (D.src e) (D.dst e) := .inl ⟨e, rfl, rfl⟩
   exact ⟨a.toPath, Path.weight_toPath D.stepWeight a⟩
 
-theorem Walk.refl (i : ι) : D.Walk i i 1 := ⟨Path.nil, Path.weight_nil D.stepWeight _⟩
+@[simp] theorem Walk.refl (i : ι) : D.Walk i i 1 := ⟨Path.nil, Path.weight_nil D.stepWeight _⟩
 
 theorem Walk.trans (h : D.Walk i j u) (h' : D.Walk j k v) : D.Walk i k (v * u) := by
   obtain ⟨p, rfl⟩ := h
@@ -111,7 +112,7 @@ omit [CommGroup G] in
 @[simp] theorem component_out (c : D.Component) : D.component c.out = c := Quotient.out_eq c
 
 instance {ι E G : Type*} [Finite ι] (D : UnitEquations ι E G) : Finite D.Component :=
-  Finite.of_surjective D.component fun c ↦ ⟨c.out, component_out c⟩
+  Finite.of_surjective D.component (WeaklyConnectedComponent.mk_surjective (V := D.Vertex))
 
 theorem Walk.component_eq (h : D.Walk i j u) : D.component i = D.component j :=
   component_eq_iff.mpr ⟨u, h⟩

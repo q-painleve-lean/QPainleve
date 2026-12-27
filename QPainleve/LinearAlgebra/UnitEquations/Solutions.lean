@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.UnitEquations.Walk
-import Mathlib.Algebra.Module.Submodule.EqLocus
+import TauCeti.LinearAlgebra.Dimension.Pi
 public import Mathlib.LinearAlgebra.TensorProduct.Pi
 public import Mathlib.LinearAlgebra.Dimension.Constructions
 import Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
@@ -127,7 +127,7 @@ def differential : (ι → M) →ₗ[R] (E ⊕ D.pinned → M) := D.lhs M - D.rh
     D.differential M x (.inr i) = x i.val := by
   simp [differential, lhs, rhs]
 
-theorem ker_differential : ker (D.differential M) = D.solutions M :=
+@[simp] theorem ker_differential : ker (D.differential M) = D.solutions M :=
   (eqLocus_eq_ker_sub (D.lhs M) (D.rhs M)).symm
 
 variable {D M}
@@ -215,12 +215,17 @@ def tensorEquiv [Finite D.FreeComponent] (hs : D.Separated) :
   simp [piRight_apply]
   rfl
 
+/-- Tensoring the solution inclusion agrees with coordinatewise evaluation on every tensor. -/
+theorem tensorEquiv_val [Finite D.FreeComponent] (hs : D.Separated) (z : N ⊗[R] D.solutions M) :
+    (tensorEquiv hs z).val = piRightHom R R N _ ((D.solutions M).subtype.lTensor N z) := by
+  induction z using TensorProduct.inductionOn with
+  | add _ _ h h' => simp only [map_add, Submodule.coe_add, h, h']
+  | tmul v x => funext i; simp
+
 /-- Each free component contributes one copy of the coefficient module to the rank. -/
-theorem finrank_solutions [Finite D.FreeComponent] [Nontrivial R]
+theorem finrank_solutions [Nontrivial R]
     [Module.Free R M] (hs : D.Separated) :
     Module.finrank R (D.solutions M) = Nat.card D.FreeComponent * Module.finrank R M := by
-  let := Fintype.ofFinite D.FreeComponent
-  rw [(solutionEquiv hs).finrank_eq, Module.finrank, rank_fun_eq_lift_mul]
-  simp [Module.finrank, Nat.card]
+  rw [(solutionEquiv hs).finrank_eq, Module.finrank_fun_eq_nat_card_mul]
 
 end QPainleve.UnitEquations
