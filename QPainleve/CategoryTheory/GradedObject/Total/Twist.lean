@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.CategoryTheory.GradedObject.Monoidal
+public import QPainleve.CategoryTheory.Monoidal.Discrete
 public import QPainleve.CategoryTheory.Monoidal.FactorSet
 
 /-!
@@ -30,7 +31,7 @@ variable {M : Type} [AddCommMonoid M] {C : Type*} [Category* C] [MonoidalCategor
   [HasCoproducts.{0} C]
   [∀ A : C, PreservesColimitsOfShape (Discrete M) (tensorLeft A)]
   [∀ A : C, PreservesColimitsOfShape (Discrete M) (tensorRight A)]
-  {R : Type*} [CommSemiring R] (F : Discrete (Multiplicative M) ⥤ C) [F.LaxBraided]
+  {R : Type*} [CommSemiring R] (F : Discrete M ⥤ C) [F.LaxBraided]
   (ρ : R →* End (𝟙_ C)) (a : Multiplicative M → Multiplicative M → Rˣ) [IsFactorSet a]
 
 local notation "T" => (F.twist ρ a)
@@ -42,8 +43,8 @@ theorem ιTotalMon_twist_mul_comm (i j : M) (c : Rˣ)
     ((T).ιTotalMon i ⊗ₘ (T).ιTotalMon j) ≫ MonObj.mul (X := (T).totalMon.X) =
       (β_ _ _).hom ≫ ((T).ιTotalMon j ⊗ₘ (T).ιTotalMon i) ≫ MonObj.mul (X := (T).totalMon.X) ≫
         (scalarRightHom (T).totalMon.X (ρ c)).asHom := by
-  let m := Discrete.mk (ofAdd i)
-  let n := Discrete.mk (ofAdd j)
+  let m := Discrete.mk i
+  let n := Discrete.mk j
   rw [← Category.assoc ((T).ιTotalMon j ⊗ₘ (T).ιTotalMon i),
     ιTotalMon_tensorHom_ιTotalMon_mul, ιTotalMon_tensorHom_ιTotalMon_mul, twist_μ, twist_μ]
   erw [Category.assoc, Category.assoc, Category.assoc,

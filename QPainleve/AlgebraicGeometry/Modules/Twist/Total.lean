@@ -27,10 +27,10 @@ universe u
 namespace AlgebraicGeometry.Scheme.Modules
 
 variable {M : Type} [AddMonoid M] [DecidableEq M] {X Y : Scheme.{u}}
-    (F : Discrete (Multiplicative M) ⥤ Y.Modules) [F.LaxMonoidal]
+    (F : Discrete M ⥤ Y.Modules) [F.LaxMonoidal]
     (a : Multiplicative M → Multiplicative M → Γ(Y, ⊤)ˣ) [IsFactorSet a]
 
-local notation "deg" => (fun i : M ↦ Discrete.mk (ofAdd i))
+local notation "deg" => (fun i : M ↦ Discrete.mk i)
 
 /-- The algebra with the prescribed factor set on the original direct sum. -/
 abbrev twistedTotal : Mon Y.Modules := (twist F a).totalMon
@@ -62,7 +62,7 @@ theorem twistedTotal_one :
 
 /-- On homogeneous summands the multiplication is the original product
 followed by multiplication by the factor of the two weights. -/
-@[reassoc] theorem ιTwistedTotal_tensorHom_ιTwistedTotal_mul (i j : M) :
+@[reassoc (attr := simp)] theorem ιTwistedTotal_tensorHom_ιTwistedTotal_mul (i j : M) :
     (ιTwistedTotal F a i ⊗ₘ ιTwistedTotal F a j) ≫ MonObj.mul (X := (twistedTotal F a).X) =
       μ F (deg i) (deg j) ≫ (F.obj (deg (i + j))).globalSectionsSmul (a (ofAdd i) (ofAdd j)) ≫
         ιTwistedTotal F a (i + j) := by
@@ -81,7 +81,7 @@ def pullbackTwistedTotalIso :
     Functor.totalMonMapIso (pullbackTwistIso F a f b)
 
 /-- The comparison sends each pulled-back summand to the same weight. -/
-@[reassoc, simp] theorem map_ιTwistedTotal_pullbackTwistedTotalIso_hom (i : M) :
+@[simp] theorem map_ιTwistedTotal_pullbackTwistedTotalIso_hom (i : M) :
     (pullback f).map (ιTwistedTotal F a i) ≫ (pullbackTwistedTotalIso F a f b h).hom.hom =
       ιTwistedTotal (F ⋙ pullback f) b i := by
   let := pullbackTwistIso_isMonoidal F a f b h
@@ -90,6 +90,13 @@ def pullbackTwistedTotalIso :
     (twist F a).map_ιTotalMon_totalMonCompIso_inv (pullback f) i,
     Functor.totalMonMapIso_hom, Functor.ιTotalMon_totalMonMap_hom, pullbackTwistIso_hom_app,
     Category.id_comp]
+
+-- Here `reassoc` leaves the left side left-associated, duplicating the base simp rule.
+@[simp] theorem map_ιTwistedTotal_pullbackTwistedTotalIso_hom_assoc (i : M) {Z : X.Modules}
+    (g : (twistedTotal (F ⋙ pullback f) b).X ⟶ Z) :
+    (pullback f).map (ιTwistedTotal F a i) ≫ (pullbackTwistedTotalIso F a f b h).hom.hom ≫ g =
+      ιTwistedTotal (F ⋙ pullback f) b i ≫ g := by
+  erw [← Category.assoc, map_ιTwistedTotal_pullbackTwistedTotalIso_hom]
 
 /-- The inverse comparison includes each summand by the pulled-back inclusion. -/
 @[reassoc (attr := simp)] theorem ιTwistedTotal_pullbackTwistedTotalIso_inv (i : M) :
@@ -100,7 +107,7 @@ def pullbackTwistedTotalIso :
   erw [Iso.comp_inv_eq]
   exact (map_ιTwistedTotal_pullbackTwistedTotalIso_hom F a f b h i).symm
 
-variable {F} {G : Discrete (Multiplicative M) ⥤ Y.Modules} [G.LaxMonoidal]
+variable {F} {G : Discrete M ⥤ Y.Modules} [G.LaxMonoidal]
     (τ : F ⟶ G) [NatTrans.IsMonoidal τ]
 
 /-- Twisting both families by the same factor set transports monoidal maps. -/
@@ -117,7 +124,7 @@ def twistedTotalMap : twistedTotal F a ⟶ twistedTotal G a :=
     twistedTotalMap a (𝟙 F) = 𝟙 (twistedTotal F a) := by
   simp only [twistedTotalMap, NatTrans.twist_id, Functor.totalMonMap_id]
 
-@[simp] theorem twistedTotalMap_comp {H : Discrete (Multiplicative M) ⥤ Y.Modules}
+@[simp] theorem twistedTotalMap_comp {H : Discrete M ⥤ Y.Modules}
     [H.LaxMonoidal] (σ : G ⟶ H) [NatTrans.IsMonoidal σ] :
     twistedTotalMap a (τ ≫ σ) = twistedTotalMap a τ ≫ twistedTotalMap a σ := by
   simp only [twistedTotalMap, NatTrans.twist_comp, Functor.totalMonMap_comp]
@@ -151,7 +158,7 @@ instance [IsIso τ] : IsIso (twistedTotalMap a τ) := by
 section Commutation
 
 variable {N : Type} [AddCommMonoid N] [DecidableEq N]
-    (H : Discrete (Multiplicative N) ⥤ Y.Modules) [H.LaxBraided]
+    (H : Discrete N ⥤ Y.Modules) [H.LaxBraided]
     (α : Multiplicative N → Multiplicative N → Γ(Y, ⊤)ˣ) [IsFactorSet α]
 
 /-- If the original product respects the braiding, the ratio of the two

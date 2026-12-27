@@ -30,7 +30,7 @@ local notation "act" => RingHom.toMonoidHom (globalSectionsAction (𝟙_ X.Modul
 section Total
 
 variable {M : Type} [AddMonoid M] [DecidableEq M]
-    (F : Discrete (Multiplicative M) ⥤ X.Modules) [F.LaxMonoidal]
+    (F : Discrete M ⥤ X.Modules) [F.LaxMonoidal]
     (a b : Multiplicative M → Multiplicative M → Γ(X, ⊤)ˣ) [IsFactorSet a] [IsFactorSet b]
     (c : Multiplicative M → Γ(X, ⊤)ˣ)
     (hc : ∀ i j, a i j * c (i * j) = b i j * (c i * c j))
@@ -42,7 +42,7 @@ def twistedTotalIsoOfCoboundary : twistedTotal F a ≅ twistedTotal F b := by
 
 @[reassoc (attr := simp)] theorem ιTwistedTotal_isoOfCoboundary_hom (i : M) :
     ιTwistedTotal F a i ≫ (twistedTotalIsoOfCoboundary F a b c hc).hom.hom =
-      (F.obj (Discrete.mk (ofAdd i))).globalSectionsSmul (c (ofAdd i)) ≫ ιTwistedTotal F b i := by
+      (F.obj (Discrete.mk i)).globalSectionsSmul (c (ofAdd i)) ≫ ιTwistedTotal F b i := by
   let := F.twistRescale_isMonoidal act a b c hc
   unfold twistedTotalIsoOfCoboundary
   erw [Functor.totalMonMapIso_hom, Functor.ιTotalMon_totalMonMap_hom,
@@ -51,13 +51,26 @@ def twistedTotalIsoOfCoboundary : twistedTotal F a ≅ twistedTotal F b := by
 
 @[reassoc (attr := simp)] theorem ιTwistedTotal_isoOfCoboundary_inv (i : M) :
     ιTwistedTotal F b i ≫ (twistedTotalIsoOfCoboundary F a b c hc).inv.hom =
-      (F.obj (Discrete.mk (ofAdd i))).globalSectionsSmul ↑(c (ofAdd i))⁻¹ ≫
+      (F.obj (Discrete.mk i)).globalSectionsSmul ↑(c (ofAdd i))⁻¹ ≫
         ιTwistedTotal F a i := by
   let := F.twistRescale_isMonoidal act a b c hc
   unfold twistedTotalIsoOfCoboundary
   erw [Functor.totalMonMapIso_inv, Functor.ιTotalMon_totalMonMap_hom,
     Functor.twistRescale_inv_app, scalarRightHom_globalSectionsAction]
   rfl
+
+/-- Rescaling by a fixed cochain commutes with monoidal transformations of families. -/
+@[reassoc] theorem twistedTotalIsoOfCoboundary_naturality
+    {G : Discrete M ⥤ X.Modules} [G.LaxMonoidal]
+    (τ : F ⟶ G) [NatTrans.IsMonoidal τ] :
+    twistedTotalMap a τ ≫ (twistedTotalIsoOfCoboundary G a b c hc).hom =
+      (twistedTotalIsoOfCoboundary F a b c hc).hom ≫ twistedTotalMap b τ := by
+  ext1
+  apply (twist F a).totalMon_hom_ext
+  intro i
+  erw [Mon.comp_hom, Mon.comp_hom, ιTwistedTotal_twistedTotalMap_hom_assoc,
+    ιTwistedTotal_isoOfCoboundary_hom, ιTwistedTotal_isoOfCoboundary_hom_assoc,
+    ιTwistedTotal_twistedTotalMap_hom, globalSectionsSmul_naturality_assoc]
 
 end Total
 

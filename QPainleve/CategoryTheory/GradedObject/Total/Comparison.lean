@@ -16,7 +16,7 @@ of the total monoid to those computed on the image of each summand.
 
 public noncomputable section
 
-open CategoryTheory Limits MonoidalCategory GradedObject Multiplicative
+open CategoryTheory Limits MonoidalCategory GradedObject
 
 namespace CategoryTheory.Functor
 
@@ -44,18 +44,18 @@ variable {M : Type} [AddMonoid M] {C : Type*} [Category* C] [MonoidalCategory C]
   [HasCoproducts.{0} D]
   [∀ A : D, PreservesColimitsOfShape (Discrete M) (tensorLeft A)]
   [∀ A : D, PreservesColimitsOfShape (Discrete M) (tensorRight A)]
-variable (F : Discrete (Multiplicative M) ⥤ C) [F.LaxMonoidal]
+variable (F : Discrete M ⥤ C) [F.LaxMonoidal]
     (G : C ⥤ D) [G.LaxMonoidal]
-    [PreservesColimit (Discrete.functor (fun i : M ↦ F.obj (Discrete.mk (ofAdd i)))) G]
+    [PreservesColimit (Discrete.functor (fun i : M ↦ F.obj (Discrete.mk i))) G]
 
 private def totalComp : (F ⋙ G).totalMon.X ≅ G.obj F.totalMon.X :=
   eqToIso (F ⋙ G).totalMon_X ≪≫
-    (PreservesCoproduct.iso G (fun i : M ↦ F.obj (Discrete.mk (ofAdd i)))).symm ≪≫
+    (PreservesCoproduct.iso G (fun i : M ↦ F.obj (Discrete.mk i))).symm ≪≫
     eqToIso (congrArg G.obj F.totalMon_X.symm)
 
 @[reassoc] private theorem ι_totalComp_hom (i : M) :
     (F ⋙ G).ιTotalMon i ≫ (totalComp F G).hom = G.map (F.ιTotalMon i) := by
-  let X (i : M) := F.obj (Discrete.mk (ofAdd i))
+  let X (i : M) := F.obj (Discrete.mk i)
   change (F ⋙ G).ιTotalMon i ≫ eqToHom (F ⋙ G).totalMon_X ≫
     (PreservesCoproduct.iso G X).inv ≫ eqToHom (congrArg G.obj F.totalMon_X.symm) = _
   erw [← Category.assoc, ιTotalMon_eqToHom, PreservesCoproduct.iso_inv,
@@ -75,8 +75,7 @@ def totalMonCompIso : (F ⋙ G).totalMon ≅ G.mapMon.obj F.totalMon := by
   · change MonObj.mul (X := (F ⋙ G).totalMon.X) ≫ (totalComp F G).hom =
       ((totalComp F G).hom ⊗ₘ (totalComp F G).hom) ≫ μ G _ _ ≫
         G.map (MonObj.mul (X := F.totalMon.X))
-    let Y (i : M) := (F ⋙ G).obj (Discrete.mk (ofAdd i))
-    refine total_tensor_hom_ext (X := Y) (Y := Y) fun i j ↦ ?_
+    refine (F ⋙ G).totalMon_tensor_hom_ext (F ⋙ G) fun i j ↦ ?_
     erw [← Category.assoc, (F ⋙ G).ιTotalMon_tensorHom_ιTotalMon_mul i j,
       Category.assoc, ι_totalComp_hom, comp_μ, tensorHom_comp_tensorHom_assoc,
       ι_totalComp_hom F G i, ι_totalComp_hom F G j, μ_natural_assoc, ← G.map_comp,
@@ -86,17 +85,23 @@ def totalMonCompIso : (F ⋙ G).totalMon ≅ G.mapMon.obj F.totalMon := by
     (F ⋙ G).ιTotalMon i ≫ (F.totalMonCompIso G).hom.hom = G.map (F.ιTotalMon i) :=
   ι_totalComp_hom F G i
 
-@[reassoc, simp] theorem map_ιTotalMon_totalMonCompIso_inv (i : M) :
+@[simp] theorem map_ιTotalMon_totalMonCompIso_inv (i : M) :
     G.map (F.ιTotalMon i) ≫ (F.totalMonCompIso G).inv.hom = (F ⋙ G).ιTotalMon i := by
   let e := (Mon.forget D).mapIso (F.totalMonCompIso G)
   change G.map (F.ιTotalMon i) ≫ e.inv = _
   erw [Iso.comp_inv_eq]
   exact (F.ιTotalMon_totalMonCompIso_hom G i).symm
 
+-- Here `reassoc` leaves the left side left-associated, duplicating the base simp rule.
+@[simp] theorem map_ιTotalMon_totalMonCompIso_inv_assoc (i : M) {Z : D}
+    (g : (F ⋙ G).totalMon.X ⟶ Z) :
+    G.map (F.ιTotalMon i) ≫ (F.totalMonCompIso G).inv.hom ≫ g = (F ⋙ G).ιTotalMon i ≫ g := by
+  erw [← Category.assoc, map_ιTotalMon_totalMonCompIso_inv]
+
 /-- The comparison is natural in monoidal maps of the family of summands. -/
 @[reassoc] theorem totalMonCompIso_naturality
-    {F' : Discrete (Multiplicative M) ⥤ C} [F'.LaxMonoidal]
-    [PreservesColimit (Discrete.functor (fun i : M ↦ F'.obj (Discrete.mk (ofAdd i)))) G]
+    {F' : Discrete M ⥤ C} [F'.LaxMonoidal]
+    [PreservesColimit (Discrete.functor (fun i : M ↦ F'.obj (Discrete.mk i))) G]
     (τ : F ⟶ F') [NatTrans.IsMonoidal τ] :
     totalMonMap (whiskerRight τ G) ≫ (F'.totalMonCompIso G).hom =
       (F.totalMonCompIso G).hom ≫ G.mapMon.map (totalMonMap τ) := by

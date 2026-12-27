@@ -24,7 +24,7 @@ variable {X : Scheme.{u}}
 
 /-- The categorical action of a scalar on the tensor unit recovers
 multiplication by the given global section on every module. -/
-theorem scalarRightHom_globalSectionsAction (L : X.Modules) (r : Γ(X, ⊤)) :
+@[simp↓] theorem scalarRightHom_globalSectionsAction (L : X.Modules) (r : Γ(X, ⊤)) :
     (scalarRightHom L (globalSectionsAction (𝟙_ X.Modules) r)).asHom = L.globalSectionsSmul r := by
   rw [scalarRightHom_apply_asHom]
   rw [globalSectionsAction_apply]
