@@ -8,6 +8,7 @@ module
 public import QPainleve.LinearAlgebra.BilinearForm.Cycle.Basic
 public import Mathlib.LinearAlgebra.BilinearForm.Properties
 import QPainleve.LinearAlgebra.Matrix.CycleEnergy
+import TauCeti.LinearAlgebra.BilinearForm.Basic
 
 /-!
 # Shortest representatives modulo a null cycle
@@ -49,7 +50,8 @@ theorem HasCyclePairings.eq_zero_of_add_self_eq_neg_one {e z : M} (hs : B.IsSymm
     (hz : z ∈ span ℤ (Set.range D)) (he : B e (∑ i, D i) = 1)
     (he' : -1 ≤ B e e) (hez : 0 ≤ B e z) (hz' : 0 ≤ B (e + z) z)
     (hsq : B (e + z) (e + z) = -1) : z = 0 := by
-  simp only [map_add, LinearMap.add_apply, hs.eq z e] at hz' hsq
+  rw [map_add, LinearMap.add_apply] at hz'
+  rw [hs.apply_add_self] at hsq
   have hez' : B e z = 0 := by omega
   obtain ⟨c, rfl⟩ := h.exists_smul_of_self_eq_zero hd hz (by omega)
   simp [he] at hez'
@@ -68,8 +70,7 @@ theorem HasCyclePairings.self_le_of_sub_mem_span
   have hz : B x z = a i - a j := by
     simp [z, hx, mul_sub, Finset.sum_sub_distrib]
   have hzz : B z z = -(a ⬝ᵥ (cyclicLaplacian n ℤ *ᵥ a)) := h.pairing_sum_sum hd a a
-  rw [show y = x + z from (sub_eq_iff_eq_add'.mp ha.symm), map_add B, LinearMap.add_apply,
-    map_add, map_add, hs.eq z x, hz, hzz]
+  rw [show y = x + z from (sub_eq_iff_eq_add'.mp ha.symm), hs.apply_add_self, hz, hzz]
   have := two_mul_sub_le_dotProduct_cyclicLaplacian a i j
   omega
 
@@ -84,7 +85,8 @@ theorem HasCyclePairings.isLeast_neg_self_sub (he : B E E = -1) (ho : B O O = -1
     IsLeast {q : ℤ | ∃ y : M, (Submodule.Quotient.mk y : M ⧸ span ℤ (Set.range D)) =
       Submodule.Quotient.mk (E - O) ∧ -B y y = q} (2 + 2 * B E O) := by
   have heq : -B (E - O) (E - O) = 2 + 2 * B E O := by
-    simp only [map_sub, LinearMap.sub_apply, he, ho, hs.eq O E]
+    rw [sub_eq_add_neg, hs.apply_add_self]
+    simp only [map_neg, LinearMap.neg_apply, neg_neg, he, ho]
     omega
   refine ⟨⟨E - O, rfl, heq⟩, ?_⟩
   rintro _ ⟨y, hy, rfl⟩
