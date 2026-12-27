@@ -7,6 +7,7 @@ module
 
 public import QPainleve.Geometry.Toric.Fan.Boundary.SelfIntersection
 public import QPainleve.Geometry.Toric.Fan.Picard.Orthogonal
+public import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 
 import QPainleve.Geometry.Toric.Fan.Picard.Boundary.Degree
 import QPainleve.Geometry.Toric.Fan.Picard.WeightedBoundary
@@ -45,10 +46,8 @@ private theorem picardHom_of_transport_presentation {X Y : Scheme}
   simpa only [eqToIso_refl, Iso.trans_refl, ofMul_toMul] using
     (congrArg Additive.ofMul hx).symm
 
-variable [IsAlgClosed k] [Nonempty Φ.cones]
+variable [IsAlgClosed k]
   (hΦ : Φ.IsRegular) (b : Module.Basis (Fin 2) ℤ N) (s : Fin n → Φ.Ray)
-
-variable [(Φ.finiteFanScheme k).IsProjectiveOver k]
 
 variable {c : Fin n → kˣ}
   {X Y : Scheme} [X.Over (Spec (.of k))] [X.IsProjectiveOver k] [IsIntegral X]
@@ -56,6 +55,10 @@ variable {c : Fin n → kˣ}
   [LinearMap.IsPerfPair (Chow.intersectionBilinForm k X)]
   {D : X.IdealSheafData} {d : ℕ} {T : TauCeti.AlgebraicGeometry.BlowupTower X d Y}
   (hT : IsNodalBoundaryTower D (X ↘ (Spec (.of k))) (𝟙 X) T)
+
+section
+
+variable [Nonempty Φ.cones] [(Φ.finiteFanScheme k).IsProjectiveOver k]
   {a : Y ≅ (internalBlowupTower k b s c).1}
   (ha : a.inv ≫ T.toBase ≫ (X ↘ (Spec (.of k))) =
     (internalBlowupTower k b s c).2.toTower.toBase ≫
@@ -97,6 +100,8 @@ theorem exists_positive_boundary_weights_of_total_pullback
     rw [hm, markedBoundaryMap_apply] at hh
     exact neg_injective (congrFun hh j)
 
+end
+
 local notation "rankTwo" => (Eq.trans (Module.finrank_eq_card_basis b) (Fintype.card_fin 2))
 local notation "m" =>
   (fun j ↦ LinearMap.toAddMonoidHom (Module.Basis.detDualEquiv b (Ray.primitiveGenerator (s j))))
@@ -106,16 +111,25 @@ local notation "J[" c "]" => (fun j ↦ Ray.internalCenter k b (s j) (c j))
 local notation "hJ[" c "]" => (fun j ↦ Ray.internalCenter_val k b (s j) (c j))
 local notation "fZ" => (Fan.finiteFanScheme k Φ ↘ Spec (CommRingCat.of k))
 
-include hΦ hT ha hb in
+include hΦ hT in
 open Classical in
 /-- The total boundary has positive weights solving the strict intersection recurrence.
 Every label on a ray contributes once, including labels with the same center. -/
-theorem exists_positive_boundary_weights_recurrence
+theorem exists_positive_boundary_weights_recurrence (hc : Φ.IsComplete) :
+    letI : Nonempty Φ.cones := hc.nonempty_cones
+    letI : (Φ.finiteFanScheme k).IsProjectiveOver k :=
+      Φ.isProjectiveOver_finiteFanScheme_of_isComplete k hΦ hc b
+    ∀ {a : Y ≅ (internalBlowupTower k b s c).1}
+    (ha : a.inv ≫ T.toBase ≫ (X ↘ (Spec (.of k))) =
+      (internalBlowupTower k b s c).2.toTower.toBase ≫
+        ((Φ.finiteFanScheme k) ↘ (Spec (.of k))))
+    (hb : ((D.comap T.toBase).comap a.inv).support =
+      (internalBlowupTower k b s c).2.boundaryι.ker.support)
     (hCart : D.IsEffectiveCartier) (z : D.boundaryOrthogonal k)
-    (hz : z.val = Additive.ofMul (LineBundleClass.mk hCart.toInvertibleSheaf)⁻¹)
-    (hc : Φ.IsComplete) {r : ℕ} (u : ZMod r ≃ Φ.Ray)
-    (hu : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
-      ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ) :
+    (_ : z.val = Additive.ofMul (LineBundleClass.mk hCart.toInvertibleSheaf)⁻¹)
+    {r : ℕ} (u : ZMod r ≃ Φ.Ray)
+    (_ : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
+      ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ),
     let h := internalBlowupTower_eq_alongBoundary k b s c
     let a' := a ≪≫ eqToIso (congrArg Sigma.fst h)
     let hp := transport_boundaryPresentation k h.symm a ha hb
@@ -123,6 +137,10 @@ theorem exists_positive_boundary_weights_recurrence
     ∃ w : Φ.Ray → ℤ, (∀ ρ, 0 < w ρ) ∧ (∀ j, w (s j) = v.val j) ∧
       ∀ l, w (u (l - 1)) + (Φ.rayBoundarySelfIntersection k hΦ (u l) -
         ↑(Finset.univ.filter fun j ↦ s j = u l).card) * w (u l) + w (u (l + 1)) = 0 := by
+  let : Nonempty Φ.cones := hc.nonempty_cones
+  let : (Φ.finiteFanScheme k).IsProjectiveOver k :=
+    Φ.isProjectiveOver_finiteFanScheme_of_isComplete k hΦ hc b
+  intro a ha hb hCart z hz r u hu
   let : SmoothOfRelativeDimension 2 fZ := by
     rw [Φ.finiteFanScheme_over k]
     exact rankTwo ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k
