@@ -7,39 +7,41 @@ module
 
 public import QPainleve.LinearAlgebra.TensorProduct.Graph
 public import QPainleve.LinearAlgebra.TensorProduct.Submodule
-public import TauCeti.Algebra.DualNumber.Basic
 public import Mathlib.LinearAlgebra.InvariantBasisNumber
+public import Mathlib.RingTheory.DualNumber
+
 import Mathlib.LinearAlgebra.Dimension.StrongRankCondition
-import Mathlib.RingTheory.DualNumber
+import Mathlib.RingTheory.Nilpotent.Defs
 
 /-!
 # Reduction of two intersecting lines over the dual numbers
 
-The lines through (1, 0) and (1, ε) have a common complement. The image
-of their intersection under reduction is zero, while the two reduced
-lines coincide and still have rank one.
+Over an additively cancellative commutative semiring, the lines of slopes
+t and t + ε meet in ε times the first line. Reduction kills that intersection,
+while the two reduced lines coincide and still have rank one.
 -/
 
 public section
 
-open scoped TensorProduct DualNumber
+open scoped DualNumber
 open LinearMap Submodule
-
 
 namespace DualNumber
 
-variable {R : Type*} [CommRing R]
+variable {R : Type*} [CommSemiring R] [IsCancelAdd R]
 
 /-- The two lines of slopes t and t+ε meet in ε times the first line. -/
 theorem inf_line_add_eps (t : R[ε]) :
     R[ε] ∙ ((1 : R[ε]), t + ε) ⊓ R[ε] ∙ ((1 : R[ε]), t) =
       R[ε] ∙ ((ε : R[ε]), ε * t) := by
-  have hk := (TauCeti.dualNumber_mul_eps_exact (R := R)).linearMap_ker_eq.trans
-    (LinearMap.range_toSpanSingleton _)
-  rw [← graph_toSpanSingleton, ← graph_toSpanSingleton, graph_inf_graph, eqLocus_eq_ker_sub,
-    toSpanSingleton_add, add_sub_cancel_left, hk,
-    Submodule.map_span, Set.image_singleton]
-  simp
+  have he : (toSpanSingleton R[ε] R[ε] (t + ε)).eqLocus
+      (toSpanSingleton R[ε] R[ε] t) = R[ε] ∙ ε := by
+    ext x
+    rw [mem_eqLocus, Ideal.mem_span_singleton, ← fst_eq_zero_iff_eps_dvd]
+    simp [TrivSqZeroExt.ext_iff, mul_add]
+  rw [← graph_toSpanSingleton, ← graph_toSpanSingleton, graph_inf_graph, he, Submodule.map_span,
+    Set.image_singleton]
+  simp [mul_add, eps_mul_eps]
 
 variable {A : Type*} [Semiring A] [Algebra R[ε] A]
 
