@@ -6,9 +6,10 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.QuantumTorus.IntegralTwist
-public import TauCeti.LinearAlgebra.Determinant.Prod
+import TauCeti.LinearAlgebra.Determinant.Basic
+public import TauCeti.Algebra.TensorProduct.BaseChange
 import Mathlib.LinearAlgebra.Basis.Bilinear
-import TauCeti.Algebra.QuantumTorus.Map
+public import TauCeti.Algebra.QuantumTorus.Map
 import TauCeti.Algebra.Group.Units.Basic
 
 /-!
@@ -31,23 +32,22 @@ variable {R : Type*} [CommSemiring R] (q : Rˣ)
 theorem skew_map_iff_det_eq_one (e : (ℤ × ℤ) ≃+ (ℤ × ℤ)) :
     (∀ m n, skew (e m) (e n) = skew m n) ↔
       LinearMap.det e.toIntLinearEquiv.toLinearMap = 1 := by
+  let b := Module.Basis.finTwoProd ℤ
+  let f := e.toIntLinearEquiv.toLinearMap
+  have ha : LinearMap.IsAlt skew := skew_isAlt
   constructor
   · intro h
-    rw [LinearMap.det_finTwoProd]
-    have he := h (1, 0) (0, 1)
-    simp only [skew_apply] at he
-    change (e (1, 0)).1 * (e (0, 1)).2 - (e (1, 0)).2 * (e (0, 1)).1 = 1
-    simp [mul_comm] at he
-    linarith
+    have hn : skew ≠ 0 := by
+      intro hz
+      have hh := skew_apply (1, 0) (0, 1)
+      simp [hz] at hh
+    apply LinearMap.det_eq_of_compl₁₂_self_eq_smul b ha hn
+    rw [one_smul]
+    exact LinearMap.ext fun m ↦ LinearMap.ext fun n ↦ h m n
   · intro h m n
-    have hh := (Module.Basis.finTwoProd ℤ).det_comp e.toIntLinearEquiv.toLinearMap ![m, n]
-    rw [h, one_mul, Module.Basis.det_finTwoProd_apply] at hh
-    have hv : e.toIntLinearEquiv.toLinearMap ∘ ![m, n] = ![e m, e n] := by
-      funext i
-      fin_cases i <;> rfl
-    rw [hv, Module.Basis.det_finTwoProd_apply] at hh
-    rw [skew_apply, skew_apply, mul_comm (e n).2, mul_comm n.2]
-    exact (neg_sub ..).symm.trans ((congrArg Neg.neg hh).trans (neg_sub ..))
+    have he := ha.compl₁₂_self_eq_det_smul b f
+    rw [show LinearMap.det f = 1 from h, one_smul] at he
+    exact DFunLike.congr_fun (DFunLike.congr_fun he m) n
 
 theorem twist_map (e : (ℤ × ℤ) ≃+ (ℤ × ℤ)) (he : ∀ m n, skew (e m) (e n) = skew m n)
     (m n : ℤ × ℤ) : twist (e m) (e n) = twist m n := by
@@ -160,9 +160,10 @@ def baseChange (hr : algebraMap R S (q : R) = (r : S)) :
 theorem baseChange_tower {T : Type*} [CommSemiring T] [Algebra R T] [Algebra S T]
     [IsScalarTower R S T] (t : Tˣ) (ht : algebraMap S T (r : S) = (t : T)) :
     (Algebra.TensorProduct.congr (AlgEquiv.refl (R := T) (A₁ := T))
-      (baseChange q r hr)).toLinearEquiv.trans (baseChange r t ht).toLinearEquiv =
-      (TensorProduct.AlgebraTensorModule.cancelBaseChange R S T T (Torus q)).trans
-        (baseChange q t (by rw [IsScalarTower.algebraMap_apply R S T, hr, ht])).toLinearEquiv := by
+      (baseChange q r hr)).trans (baseChange r t ht) =
+      (TauCeti.Algebra.TensorProduct.baseChangeTowerAlgEquiv R S (Torus q) T).trans
+        (baseChange q t (by rw [IsScalarTower.algebraMap_apply R S T, hr, ht])) := by
+  apply AlgEquiv.toLinearEquiv_injective
   apply (((basis q).baseChange S).baseChange T).ext'
   intro m
   rw [Module.Basis.baseChange_apply, Module.Basis.baseChange_apply, basis_apply]
@@ -217,28 +218,54 @@ def mapCoeffs : Torus q →+* Torus r :=
 /-- Every coefficient of a finite expansion is transported by the coefficient map. -/
 @[simp] theorem basis_repr_mapCoeffs (x : Torus q) (m : ℤ × ℤ) :
     (basis r).repr (mapCoeffs q r φ hφ x) m = φ ((basis q).repr x m) := by
-  obtain ⟨y, rfl⟩ := (basis q).repr.symm.surjective x
-  induction y using Finsupp.induction_linear with
-  | zero => simp
-  | add x y hx hy => simp only [map_add, add_apply, hx, hy]
-  | single i a =>
-    rw [Module.Basis.repr_symm_apply, Finsupp.linearCombination_single]
-    simp only [basis_apply, mapCoeffs_smul, mapCoeffs_Z, map_smul]
-    rw [← basis_apply, ← basis_apply, Module.Basis.repr_self, Module.Basis.repr_self]
-    by_cases h : i = m
-    · subst i; simp
-    · simp [h]
+  let _ := φ.toAlgebra
+  change (basis r).repr (extendLinear q r (1 ⊗ₜ[R] x)) m = _
+  simp [extendLinear, Module.Basis.equiv, Module.Basis.baseChange_repr_tmul, Algebra.smul_def]
+  rfl
 
-private theorem mapCoeffs_ordered (x : Torus q) :
+/-- Comparison with the ordered model commutes with every coefficient map. -/
+theorem mapCoeffs_ordered (x : Torus q) :
     orderedEquiv r (mapCoeffs q r φ hφ x) =
       QuantumTorus.mapRingHom ordered φ hφ (orderedEquiv q x) := by
-  obtain ⟨y, rfl⟩ := (basis q).repr.symm.surjective x
-  induction y using Finsupp.induction_linear with
-  | zero => simp
-  | add x y hx hy => simp only [map_add, hx, hy]
-  | single i a =>
-    rw [Module.Basis.repr_symm_apply, Finsupp.linearCombination_single]
-    simp [QuantumTorus.mapRingHom_smul, Units.map_val_zpow hφ]
+  have he : (orderedEquiv r).toRingEquiv.toRingHom.comp
+      ((mapCoeffs q r φ hφ).comp (orderedEquiv q).symm.toRingEquiv.toRingHom) =
+      QuantumTorus.mapRingHom ordered φ hφ := by
+    apply QuantumTorus.ringHom_ext
+    · intro a
+      simp
+    · intro m
+      change orderedEquiv r (mapCoeffs q r φ hφ ((orderedEquiv q).symm _)) = _
+      rw [orderedEquiv_symm_monomial, mapCoeffs_smul, mapCoeffs_Z, map_smul,
+        orderedEquiv_Z, QuantumTorus.mapRingHom_monomial]
+      rw [Units.map_val_zpow hφ]
+      simp [smul_smul]
+  simpa using DFunLike.congr_fun he (orderedEquiv q x)
+
+/-- Transport through the square-root comparison on the chosen root and its image. -/
+theorem mapCoeffs_square (u : Rˣ) (hu : q = u ^ 2)
+    (v : Sˣ) (hv : r = v ^ 2) (hφu : φ (u : R) = (v : S)) (x : Torus q) :
+    squareEquiv r v hv (mapCoeffs q r φ hφ x) =
+      QuantumTorus.mapRingHom skew φ hφu (squareEquiv q u hu x) := by
+  have he : (squareEquiv r v hv).toRingEquiv.toRingHom.comp
+      ((mapCoeffs q r φ hφ).comp (squareEquiv q u hu).symm.toRingEquiv.toRingHom) =
+      QuantumTorus.mapRingHom skew φ hφu := by
+    apply QuantumTorus.ringHom_ext
+    · intro a
+      simp
+    · intro m
+      simp [Units.map_val_zpow hφu, smul_smul]
+  simpa using DFunLike.congr_fun he (squareEquiv q u hu x)
+
+/-- A pure tensor is evaluated by mapping coefficients, then scaling. -/
+theorem baseChange_tmul {S : Type*} [CommSemiring S] [Algebra R S] (r : Sˣ)
+    (hr : algebraMap R S (q : R) = (r : S)) (s : S) (x : Torus q) :
+    baseChange q r hr (s ⊗ₜ[R] x) = s • mapCoeffs q r (algebraMap R S) hr x := by
+  apply (basis r).repr.injective
+  ext m
+  rw [map_smul, smul_apply, basis_repr_mapCoeffs]
+  change (basis r).repr (extendLinear q r (s ⊗ₜ[R] x)) m = _
+  simp [extendLinear, Module.Basis.equiv, Module.Basis.baseChange_repr_tmul,
+    Algebra.smul_def, mul_comm]
 
 @[simp] theorem mapCoeffs_id : mapCoeffs q q (RingHom.id R) rfl = RingHom.id _ := by
   apply RingHom.ext

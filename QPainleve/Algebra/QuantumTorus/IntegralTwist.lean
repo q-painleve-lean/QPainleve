@@ -8,7 +8,7 @@ module
 public import TauCeti.Algebra.QuantumTorus.Basic
 import Mathlib.Algebra.Divisibility.Prod
 import TauCeti.LinearAlgebra.Determinant.Prod
-import TauCeti.LinearAlgebra.BilinearMap.Multilinear
+public import QPainleve.LinearAlgebra.Determinant.Dual
 
 /-!
 # Integral twist of the plane quantum torus
@@ -83,18 +83,26 @@ theorem ordered_apply (m n : ℤ × ℤ) : ordered m n = m.2 * n.1 := (rfl)
 
 /-- Negative determinant in positive coordinates. -/
 def skew : LinearMap.BilinForm ℤ (ℤ × ℤ) :=
-  -((Module.Basis.finTwoProd ℤ).det.toMultilinearMap.toBilinMap)
+  -((Module.Basis.finTwoProd ℤ).detDualEquiv.toLinearMap)
 
 theorem skew_apply (m n : ℤ × ℤ) : skew m n = m.2 * n.1 - n.2 * m.1 := by
-  simp [skew, MultilinearMap.toBilinMap_apply, Module.Basis.det_finTwoProd_apply, mul_comm]
+  change -((Module.Basis.finTwoProd ℤ).detDualEquiv m n) = _
+  rw [Module.Basis.detDualEquiv_apply, Module.Basis.det_finTwoProd_apply, neg_sub, mul_comm m.1]
 
 /-- The alternating commutator pairing used by the normalized quantum torus. -/
 theorem skew_isAlt : skew.IsAlt := by
-  intro m
-  rw [skew_apply, sub_self]
+  exact fun m ↦ neg_eq_zero.mpr ((Module.Basis.finTwoProd ℤ).detDualEquiv_self m)
 
 /-- Integral multiplication exponent. -/
 def twist (m n : ℤ × ℤ) : ℤ := ordered m n + weight m + weight n - weight (m + n)
+
+@[simp] theorem ε_X : ε (1, 0) = 1 := by decide
+
+@[simp] theorem ε_F : ε (0, 1) = 1 := by decide
+
+@[simp] theorem twist_X_F : twist (1, 0) (0, 1) = -1 := by decide
+
+@[simp] theorem twist_F_X : twist (0, 1) (1, 0) = 0 := by decide
 
 theorem twist_def (m n : ℤ × ℤ) :
     twist m n = ordered m n + weight m + weight n - weight (m + n) := (rfl)
@@ -168,8 +176,8 @@ theorem Z_boundary_mul (v m : ℤ × ℤ) :
 
 @[simp] theorem twist_neg (m : ℤ × ℤ) : twist m (-m) = -ε m := by
   have h := twice_twist m (-m)
-  rw [ε_neg, add_neg_cancel, ε_zero, skew_apply, Prod.fst_neg,
-    Prod.snd_neg, neg_mul, mul_neg, sub_self] at h
+  rw [ε_neg, add_neg_cancel, ε_zero, map_neg,
+    skew_isAlt.self_eq_zero, neg_zero] at h
   omega
 
 /-- Invertible normalized character with its explicit inverse. -/
