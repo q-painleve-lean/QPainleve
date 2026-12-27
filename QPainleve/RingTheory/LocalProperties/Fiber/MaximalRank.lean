@@ -7,7 +7,7 @@ module
 
 public import Mathlib.RingTheory.Spectrum.Prime.FreeLocus
 public import TauCeti.RingTheory.LocalProperties.Fiber.KernelBaseChange
-import TauCeti.LinearAlgebra.TensorProduct.Quotient
+import TauCeti.RingTheory.Flat.Reduced.ConstantRank
 import TauCeti.RingTheory.LocalProperties.Fiber.Surjectivity
 
 /-!
@@ -31,6 +31,12 @@ variable {R M N : Type*} [CommRing R] [AddCommGroup M] [Module R M]
 def HasMaximalRankOnClosedFibers : Prop :=
   ∀ (m : Ideal R) [m.IsMaximal], Injective (f.baseChange m.ResidueField) ∨
     Surjective (f.baseChange m.ResidueField)
+
+/-- The closed-fiber condition can be checked directly on the residue-field maps. -/
+theorem hasMaximalRankOnClosedFibers_iff :
+    f.HasMaximalRankOnClosedFibers ↔ ∀ (m : Ideal R) [m.IsMaximal],
+      Injective (f.baseChange m.ResidueField) ∨ Surjective (f.baseChange m.ResidueField) :=
+  Iff.rfl
 
 variable {f} [Module.Finite R N]
 
@@ -73,9 +79,9 @@ theorem projective_cokernel : Projective R (N ⧸ range f) :=
 
 /-- Finiteness of the kernel needs no Noetherian hypothesis. -/
 theorem finite_ker : Module.Finite R (ker f) := by
-  have := f.projective_range_of_forall_surjective_tensorKer_residueField h.surj
-  have := Module.finitePresentation_of_projective R (range f)
-  exact .of_fg (by simpa using FinitePresentation.fg_ker f.rangeRestrict f.surjective_rangeRestrict)
+  have := h.projective_cokernel
+  obtain ⟨_, hq⟩ := f.isComplemented_ker_of_projective_quotient
+  exact Module.Finite.of_isCompl hq
 
 /-- With projective source, the zeroth cohomology module is projective as well. -/
 theorem projective_ker [Projective R M] : Projective R (ker f) :=
@@ -97,22 +103,19 @@ theorem ranks (p : PrimeSpectrum R) :
     rankAtStalk_eq_of_le_of_finite_of_flat' M hpm,
     rankAtStalk_eq_of_le_of_finite_of_flat' N hpm,
     rankAtStalk_eq_of_le_of_finite_of_flat' (N ⧸ range f) hpm]
-  let k := m.ResidueField
-  let d := f.baseChange k
-  let e : k ⊗[R] ker f ≃ₗ[k] ker d :=
-    LinearEquiv.ofBijective _ (h.bijective_tensorKer k k)
-  simp only [rankAtStalk_eq]
-  change finrank k (k ⊗[R] ker f) = finrank k (k ⊗[R] M) - finrank k (k ⊗[R] N) ∧
-    finrank k (k ⊗[R] (N ⧸ range f)) = finrank k (k ⊗[R] N) - finrank k (k ⊗[R] M)
-  rw [e.finrank_eq, (f.cokernelBaseChangeEquiv (S := k)).finrank_eq]
-  change _ ∧ finrank k ((k ⊗[R] N) ⧸ range d) = _
-  have hr := d.finrank_range_add_finrank_ker
-  have hc := (range d).finrank_quotient_add_finrank
+  let q : PrimeSpectrum R := ⟨m, hm.isPrime⟩
+  have hc := f.finrank_fiber_quotient_range_add_finrank_fiber q
+  have hk := f.finrank_fiber_ker_add_finrank_fiber q
+  change rankAtStalk (ker f) q = rankAtStalk M q - rankAtStalk N q ∧
+    rankAtStalk (N ⧸ range f) q = rankAtStalk N q - rankAtStalk M q
   rcases h m with hi | hs
-  · have hz : finrank k (ker d) = 0 := Submodule.finrank_eq_zero.mpr (ker_eq_bot.mpr hi)
+  · have hz : finrank q.asIdeal.ResidueField (ker (f.baseChange q.asIdeal.ResidueField)) = 0 :=
+      Submodule.finrank_eq_zero.mpr (ker_eq_bot.mpr hi)
+    simp only [rankAtStalk_eq]
     omega
-  · have hz : finrank k (range d) = finrank k (k ⊗[R] N) := by
-      rw [range_eq_top.mpr (show Surjective d from hs), finrank_top]
+  · have hz := (rankAtStalk_eq_zero_iff_notMem_support q).mpr
+      (notMem_support_cokernel_of_surjective_baseChange q hs)
+    simp only [rankAtStalk_eq] at hz ⊢
     omega
 
 /-- For any base change the cohomology ranks are given by the Euler characteristic
