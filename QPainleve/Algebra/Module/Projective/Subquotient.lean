@@ -7,7 +7,7 @@ module
 
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
 public import TauCeti.LinearAlgebra.Exact
-import Mathlib.RingTheory.Finiteness.Prod
+import Mathlib.RingTheory.Finiteness.Finsupp
 
 /-!
 # Finite projectivity of successive subquotients
@@ -25,39 +25,63 @@ open Subquotient
 variable {R A M : Type*} [Ring R] [Ring A] [SMul R A] [AddCommGroup M]
     [Module R M] [Module A M] [IsScalarTower R A M] {L N : Submodule A M}
 
-/-- Finite projectivity of two successive relative quotients gives finite projectivity
-of the full quotient. The two quotients split over the base. -/
-theorem finite_projective_subquotient_trans {U : Submodule A M} (h : L ≤ U) (hn : N ≤ L)
-    [Module.Finite R (U ⧸ L.comap U.subtype)] [Module.Projective R (U ⧸ L.comap U.subtype)]
-    [Module.Finite R (L ⧸ N.comap L.subtype)] [Module.Projective R (L ⧸ N.comap L.subtype)] :
-    Module.Finite R (U ⧸ N.comap U.subtype) ∧ Module.Projective R (U ⧸ N.comap U.subtype) := by
+/-- Finiteness of two consecutive subquotients gives finiteness of the total quotient. -/
+theorem finite_subquotient_trans {U : Submodule A M} (h : L ≤ U) (hn : N ≤ L)
+    [Module.Finite R (U ⧸ L.comap U.subtype)] [Module.Finite R (L ⧸ N.comap L.subtype)] :
+    Module.Finite R (U ⧸ N.comap U.subtype) := by
   let f := Subquotient.map (p := L) (q := N) (p' := U) (q' := N) LinearMap.id h le_rfl
   let g := Subquotient.map (p := U) (q := N) (p' := U) (q' := L) LinearMap.id le_rfl hn
-  have hi : Function.Injective f := (map_injective_iff ..).2 (by simp)
   have hs : Function.Surjective g := (map_surjective_iff ..).2 (by simp)
   have he : Function.Exact (f.restrictScalars R) (g.restrictScalars R) :=
     exact_map_id_map_id h hn
-  obtain ⟨e, _, _⟩ := he.exists_linearEquiv_prod_of_projective hi hs
-  exact ⟨Module.Finite.equiv e.symm, Module.Projective.of_equiv e.symm⟩
+  exact Module.Finite.of_exact he hs
 
-/-- The total quotient of a finite descending flag with finite projective
-successive quotients is finite projective over the ground ring. -/
-theorem finite_projective_subquotient_flag (L : ℕ → Submodule A M) (d : ℕ)
-    (hle : ∀ i < d, L (i + 1) ≤ L i)
-    (hf : ∀ i < d, Module.Finite R (L i ⧸ (L (i + 1)).comap (L i).subtype))
-    (hp : ∀ i < d, Module.Projective R (L i ⧸ (L (i + 1)).comap (L i).subtype)) :
-    L d ≤ L 0 ∧ Module.Finite R (L 0 ⧸ (L d).comap (L 0).subtype) ∧
-      Module.Projective R (L 0 ⧸ (L d).comap (L 0).subtype) := by
+/-- Two consecutive projective subquotients give a projective total quotient
+by splitting the sequence over the ground ring. -/
+theorem projective_subquotient_trans {U : Submodule A M} (h : L ≤ U) (hn : N ≤ L)
+    [Module.Projective R (U ⧸ L.comap U.subtype)]
+    [Module.Projective R (L ⧸ N.comap L.subtype)] :
+    Module.Projective R (U ⧸ N.comap U.subtype) := by
+  let f := Subquotient.map (p := L) (q := N) (p' := U) (q' := N) LinearMap.id h le_rfl
+  let g := Subquotient.map (p := U) (q := N) (p' := U) (q' := L) LinearMap.id le_rfl hn
+  have hs : Function.Surjective g := (map_surjective_iff ..).2 (by simp)
+  have he : Function.Exact (f.restrictScalars R) (g.restrictScalars R) :=
+    exact_map_id_map_id h hn
+  have hi : Function.Injective f := (map_injective_iff ..).2 (by simp)
+  obtain ⟨e, _, _⟩ := he.exists_linearEquiv_prod_of_projective hi hs
+  exact Module.Projective.of_equiv e.symm
+
+private theorem subquotient_flag_induction {P : Submodule A M → Submodule A M → Prop}
+    (init : ∀ U, P U U)
+    (step : ∀ {U L N}, L ≤ U → N ≤ L → P U L → P L N → P U N)
+    (L : ℕ → Submodule A M) (d : ℕ) (hle : ∀ i < d, L (i + 1) ≤ L i)
+    (hp : ∀ i < d, P (L i) (L (i + 1))) :
+    L d ≤ L 0 ∧ P (L 0) (L d) := by
   induction d with
-  | zero =>
-    rw [comap_subtype_self]
-    exact ⟨le_rfl, inferInstance, inferInstance⟩
+  | zero => exact ⟨le_rfl, init _⟩
   | succ d ih =>
     have hd := Nat.lt_succ_self d
-    obtain ⟨hl, hf', hp'⟩ := ih (fun i hi ↦ hle i (hi.trans hd))
-      (fun i hi ↦ hf i (hi.trans hd)) (fun i hi ↦ hp i (hi.trans hd))
-    let := hf d hd
-    let := hp d hd
-    exact ⟨(hle d hd).trans hl, finite_projective_subquotient_trans hl (hle d hd)⟩
+    obtain ⟨hl, hp'⟩ := ih (fun i hi ↦ hle i (hi.trans hd)) (fun i hi ↦ hp i (hi.trans hd))
+    exact ⟨(hle d hd).trans hl, step hl (hle d hd) hp' (hp d hd)⟩
+
+/-- If the successive quotients of a descending flag are finitely generated over the base,
+then so is the total quotient. -/
+theorem finite_subquotient_flag (L : ℕ → Submodule A M) (d : ℕ)
+    (hle : ∀ i < d, L (i + 1) ≤ L i)
+    (hp : ∀ i < d, Module.Finite R (L i ⧸ (L (i + 1)).comap (L i).subtype)) :
+    L d ≤ L 0 ∧ Module.Finite R (L 0 ⧸ (L d).comap (L 0).subtype) :=
+  subquotient_flag_induction (P := fun U N ↦ Module.Finite R (U ⧸ N.comap U.subtype))
+    (fun U ↦ by rw [comap_subtype_self]; infer_instance)
+    (fun h hn _ _ ↦ finite_subquotient_trans h hn) L d hle hp
+
+/-- If the successive quotients of a descending flag are projective over the base,
+then so is the total quotient. -/
+theorem projective_subquotient_flag (L : ℕ → Submodule A M) (d : ℕ)
+    (hle : ∀ i < d, L (i + 1) ≤ L i)
+    (hp : ∀ i < d, Module.Projective R (L i ⧸ (L (i + 1)).comap (L i).subtype)) :
+    L d ≤ L 0 ∧ Module.Projective R (L 0 ⧸ (L d).comap (L 0).subtype) :=
+  subquotient_flag_induction (P := fun U N ↦ Module.Projective R (U ⧸ N.comap U.subtype))
+    (fun U ↦ by rw [comap_subtype_self]; infer_instance)
+    (fun h hn _ _ ↦ projective_subquotient_trans h hn) L d hle hp
 
 end Submodule

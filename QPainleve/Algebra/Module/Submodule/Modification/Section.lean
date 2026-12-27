@@ -8,7 +8,7 @@ module
 public import QPainleve.Algebra.Module.Projective.SectionKernel
 public import TauCeti.Algebra.Module.Submodule.Modification.Basic
 import Mathlib.Algebra.Module.Torsion.Basic
-public import QPainleve.Algebra.Module.Projective.Subquotient
+import QPainleve.Algebra.Module.Projective.Subquotient
 
 /-!
 # Lattice modification by section quotients
@@ -108,16 +108,9 @@ theorem finite_projective_of_section_flag (L : ℕ → Submodule A M) (d : ℕ)
     | succ i ih =>
       rw [pow_succ', mul_smul]
       exact ht i hi _ (ih (Nat.le_of_succ_le hi))
-  have hi : ∀ i ≤ d, L i ≤ L 0 ∧ Module.Finite A (L i) ∧ Module.Projective A (L i) := by
-    intro i hi
-    induction i with
-    | zero => exact ⟨le_rfl, inferInstance, inferInstance⟩
-    | succ i ih =>
-      obtain ⟨hi', hf, hP⟩ := ih (Nat.le_of_succ_le hi)
-      let := hp i hi
-      refine ⟨(hle i hi).trans hi', finite_projective_of_le_section (hle i hi) hr hs (k := 1) ?_⟩
-      simpa only [pow_one] using ht i hi
-  obtain ⟨hl, hF, hP⟩ := hi d le_rfl
+  obtain ⟨hl, hp'⟩ := projective_subquotient_flag L d hle hp
+  obtain ⟨hF, hP⟩ := finite_projective_of_le_section hl hr hs
+    (fun x hx ↦ hb x hx d le_rfl)
   refine ⟨hF, hP, isModificationAlong_span_singleton_iff.mpr ⟨d,
     (fun x hx ↦ hb x hx _ le_rfl), fun x hx ↦ (L 0).smul_mem _ (hl hx)⟩, hl, ?_⟩
   intro x hx
