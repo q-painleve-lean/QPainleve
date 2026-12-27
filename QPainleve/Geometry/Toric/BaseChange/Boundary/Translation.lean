@@ -46,7 +46,8 @@ theorem comap_rayIdealSheaf_torusTranslationIso_hom (χ : Chars) (ρ : Φ.Ray) :
   intro σ
   rw [← comap_comp, affineChartι_comp_torusTranslationIso_hom, comap_comp]
   by_cases h : ρ.toCone ≤ σ
-  · rw [Φ.comap_affineChartι_rayIdealSheaf_of_le R ρ σ h, comap_ofIdealSpec,
+  · rw [Φ.comap_affineChartι_rayIdealSheaf_of_le R ρ σ h,
+      IsIntegralLattice.affineChartTranslationIso_hom, comap_ofIdealSpec,
       CommRingCat.hom_ofHom]
     simp [AlgHom.toRingHom_eq_coe]
   rw [Φ.comap_affineChartι_rayIdealSheaf_of_not_le R ρ σ h, comap_top]

@@ -197,7 +197,9 @@ theorem torusTranslationIso_hom_comp_finiteFanSchemeMap (χ : Chars) :
   conv_rhs =>
     rw [← Category.assoc, Φ.affineChartι_finiteFanSchemeMap R S, Category.assoc,
       affineChartι_comp_torusTranslationIso_hom]
-  rw [← Category.assoc, ← Category.assoc, Spec.algebraMap, ← Spec.map_comp, ← Spec.map_comp,
+  rw [← Category.assoc, ← Category.assoc, IsIntegralLattice.affineChartTranslationIso_hom,
+    IsIntegralLattice.affineChartTranslationIso_hom, Spec.algebraMap,
+    ← Spec.map_comp, ← Spec.map_comp,
     cancel_mono, Spec.map_inj]
   apply CommRingCat.hom_ext
   apply RingHom.ext
