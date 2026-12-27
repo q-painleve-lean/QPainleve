@@ -6,10 +6,9 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.Basis.Lifting
-public import Mathlib.LinearAlgebra.Quotient.Basic
 import TauCeti.LinearAlgebra.LinearMap.Ker
-import TauCeti.LinearAlgebra.Basis.Basic
 import TauCeti.LinearAlgebra.Basis.SMul
+import TauCeti.LinearAlgebra.LinearMap.Range
 import TauCeti.Algebra.Module.Submodule.Quotient.Basic
 
 /-!
@@ -35,17 +34,25 @@ variable (ε : S →ₐ[R] R) (b : Basis ι S M)
 variable [IsScalarTower R S M] (N : Submodule S M) (x : S)
   (hx : ∀ s, x ∣ s ↔ ε s = 0)
 
-include hx in
 /-- If the quotient is killed by the local equation of the section, the action
 of the ambient algebra on it factors through evaluation on the section. -/
-theorem mkQ_smul_of_section (hn : ∀ y, x • y ∈ N) (s : S) (y : M) :
+theorem mkQ_smul_of_section (hx : ∀ s, ε s = 0 → x ∣ s)
+    (hn : ∀ y, x • y ∈ N) (s : S) (y : M) :
     N.mkQ (s • y) = ε s • N.mkQ y := by
-  obtain ⟨z, hz⟩ := (hx (s - algebraMap R S (ε s))).mpr (by simp)
+  obtain ⟨z, hz⟩ := hx (s - algebraMap R S (ε s)) (by simp)
   rw [← IsScalarTower.algebraMap_smul S (ε s), ← map_smul, ← sub_eq_zero, ← map_sub,
     ← sub_smul, hz, mul_smul]
   exact (Submodule.Quotient.mk_eq_zero N).mpr (hn _)
 
 variable {K : Type*}
+
+private def blockProjection (c : Basis (J ⊕ K) S M) : M →ₛₗ[ε.toRingHom] J →₀ R :=
+  (Finsupp.mapRange.linearMap ε.toRingHom.toSemilinearMap).comp
+    ((Finsupp.lcomapDomain Sum.inl Sum.inl_injective).comp c.repr.toLinearMap)
+
+omit [Module R M] [IsScalarTower R S M] in
+private theorem blockProjection_apply (c : Basis (J ⊕ K) S M) (y : M) (j : J) :
+    blockProjection ε c y j = ε (c.repr y (.inl j)) := by rfl
 
 include hx in
 /-- In a basis fitted to the quotient, the smaller lattice is obtained by multiplying
@@ -55,18 +62,18 @@ theorem span_eq_of_basis_lifting (hn : ∀ y, x • y ∈ N) (q : Basis J R (M �
     (hr : ∀ i, N.mkQ (c (.inr i)) = 0) :
     Submodule.span S (Set.range fun i ↦ Sum.elim (fun _ ↦ x) (fun _ ↦ (1 : S)) i • c i) = N := by
   classical
-  have he (y : M) (j : J) : q.repr (N.mkQ y) j = ε (c.repr y (.inl j)) := by
-    have hy : y ∈ Submodule.span S (Set.range c) := by simp
-    induction hy using Submodule.span_induction with
-    | zero => simp
-    | add y z _ _ hy hz => simp only [map_add, _root_.add_apply, hy, hz]
-    | smul a y _ hy =>
-      rw [mkQ_smul_of_section ε N x hx hn, map_smul, map_smul, _root_.smul_apply,
-        _root_.smul_apply, hy, smul_eq_mul, smul_eq_mul, map_mul]
-    | mem y hy =>
-      obtain ⟨i, rfl⟩ := hy
-      cases i <;> simp only [hl, hr, Basis.repr_self, Finsupp.single_apply, Sum.inl.injEq,
-        reduceCtorEq, ↓reduceIte, map_zero, _root_.zero_apply, apply_ite ε, map_one]
+  let g : M →ₛₗ[ε.toRingHom] M ⧸ N :=
+    { N.mkQ.toAddMonoidHom with
+      map_smul' := mkQ_smul_of_section ε N x (fun s ↦ (hx s).mpr) hn }
+  have eq : q.repr.toLinearMap.comp g = blockProjection ε c := by
+    apply LinearMap.ext_on_range c.span_eq
+    intro a
+    ext l
+    change q.repr (N.mkQ (c a)) l = ε (c.repr (c a) (.inl l))
+    cases a <;> simp only [hl, hr, Basis.repr_self, Finsupp.single_apply, Sum.inl.injEq,
+      reduceCtorEq, ↓reduceIte, map_zero, _root_.zero_apply, apply_ite ε, map_one]
+  have he (y : M) (j : J) : q.repr (N.mkQ y) j = ε (c.repr y (.inl j)) :=
+    DFunLike.congr_fun (DFunLike.congr_fun eq y) j
   ext y
   rw [Basis.mem_span_range_smul_iff, ← Submodule.Quotient.mk_eq_zero]
   change _ ↔ N.mkQ y = 0
@@ -83,7 +90,7 @@ theorem exists_diagonal_of_section [IsLocalRing R] (hreg : IsRightRegular x)
       (∀ j, N.mkQ (c (.inl j)) = q j) ∧
       (∀ j, (d (.inl j) : M) = x • c (.inl j)) ∧ ∀ i, (d (.inr i) : M) = c (.inr i) := by
   obtain ⟨k, c, hl, hr⟩ := LinearMap.exists_basis_lifting_section ε b q (N.mkQ.restrictScalars R)
-    N.mkQ_surjective (mkQ_smul_of_section ε N x hx hn)
+    N.mkQ_surjective (mkQ_smul_of_section ε N x (fun s ↦ (hx s).mpr) hn)
   have he := span_eq_of_basis_lifting ε N x hx hn q c hl hr
   let w : J ⊕ Fin k → S := Sum.elim (fun _ ↦ x) (fun _ ↦ 1)
   have hw : ∀ i, IsRightRegular (w i) := by
@@ -118,17 +125,18 @@ theorem quotient_of_diagonal :
     intro j
     simp
   let f : M →ₗ[R] J →₀ R :=
-    Finsupp.mapRange.linearMap ε.toLinearMap ∘ₗ Finsupp.lcomapDomain Sum.inl Sum.inl_injective ∘ₗ
-      c.repr.toLinearMap.restrictScalars R
-  have hf (y : M) (j : J) : f y j = ε (c.repr y (.inl j)) := rfl
+    { (blockProjection ε c).toAddMonoidHom with
+      map_smul' := fun r y ↦ by
+        change blockProjection ε c (r • y) = r • blockProjection ε c y
+        rw [← IsScalarTower.algebraMap_smul S r y, map_smulₛₗ]
+        simp }
+  have hf (y : M) (j : J) : f y j = ε (c.repr y (.inl j)) :=
+    blockProjection_apply ε c y j
   have hs (j : J) : f (c (.inl j)) = Finsupp.basisSingleOne (R := R) (ι := J) j := by
     ext i
     simp [hf, Basis.repr_self, Finsupp.single_apply, apply_ite ε]
-  have hsurj : Function.Surjective f := by
-    rw [← LinearMap.range_eq_top, eq_top_iff, ← (Finsupp.basisSingleOne (R := R) (ι := J)).span_eq]
-    apply Submodule.span_le.mpr
-    rintro _ ⟨j, rfl⟩
-    exact ⟨_, hs j⟩
+  have hsurj := f.surjective_of_span_range_eq_top
+    (Finsupp.basisSingleOne (R := R) (ι := J)).span_eq fun j ↦ ⟨_, hs j⟩
   let g := N.mkQ.restrictScalars R
   have hk : LinearMap.ker f = LinearMap.ker g := by
     ext y

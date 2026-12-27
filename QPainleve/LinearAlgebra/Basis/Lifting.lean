@@ -6,9 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.RingTheory.LocalRing.Module
-public import Mathlib.LinearAlgebra.Basis.Basic
-import Mathlib.LinearAlgebra.TensorProduct.Pi
-import Mathlib.LinearAlgebra.TensorProduct.Basis
 import TauCeti.LinearAlgebra.Basis.Exact
 import TauCeti.Algebra.Module.Projective.Schanuel
 
