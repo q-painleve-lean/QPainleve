@@ -76,9 +76,8 @@ theorem unitLocus_detLinearCombination_eq_univ [Algebra R S] [Module.FaithfullyF
     {A : σ → Matrix n n R}
     (h : ∃ G ∈ Submodule.span S (Set.range fun i ↦ (A i).map (algebraMap R S)), IsUnit G) :
     unitLocus (detLinearCombination A) = Set.univ := by
-  apply Set.eq_univ_of_univ_subset
-  rw [← Set.range_eq_univ.mpr (comap_surjective_of_faithfullyFlat (A := R) (B := S))]
-  exact range_comap_subset_unitLocus_detLinearCombination _ h
+  obtain ⟨v, hv⟩ := (exists_isUnit_span_iff _ _).mp h
+  exact unitLocus_eq_univ_of_isUnit (p := detLinearCombination A) (v := v) hv
 
 variable {τ : Type*} [Fintype τ] {A : σ → Matrix n n R} {B : τ → Matrix n n R}
 
