@@ -33,3 +33,14 @@ theorem Units.isUnit_zpow_mul_sub_zpow_mul_of_lt [Ring R] {q : Rˣ}
     IsUnit ((↑(q ^ j * t) : R) - ↑(q ^ i * t)) := by
   rw [Units.val_mul, Units.val_mul, ← sub_mul]
   exact (Units.isUnit_zpow_sub_zpow_of_lt hq j i hij).mul t.isUnit
+
+/-- A unit difference of ratios becomes a unit difference of the corresponding translates
+after multiplication by the common invertible factor. -/
+theorem Units.isUnit_mul_zpow_sub_mul_zpow {S : Type*} [CommRing S]
+    {x y q : Sˣ} {m n : ℤ}
+    (h : IsUnit ((↑(x / y) : S) - ↑(q ^ (n - m) : Sˣ))) :
+    IsUnit ((↑(x * q ^ m) : S) - ↑(y * q ^ n)) := by
+  have he := h.mul (y * q ^ m).isUnit
+  rw [sub_mul, ← Units.val_mul, ← Units.val_mul, ← mul_assoc, div_mul_cancel,
+    mul_left_comm (q ^ (n - m)), ← zpow_add, Int.sub_add_cancel] at he
+  exact he
