@@ -70,39 +70,49 @@ private theorem baseChange_eval_smul (t : S) :
   rw [map_smul, baseChange_tmul, hev, ← Algebra.TensorProduct.one_def,
     Algebra.algebraMap_eq_smul_one]
 
-include he hd hev
+omit [Module.Finite R M] in
+private theorem injective_tmul_of_pure_span (hp : (toSpanSingleton R M e).IsPure)
+    (T : Type*) [CommRing T] [Algebra R T] :
+    Function.Injective fun t : T ↦ t ⊗ₜ[R] e := by
+  have hi := (hp.baseChange T).injective.comp (TensorProduct.rid R T).symm.injective
+  simpa only [Function.comp_def, TensorProduct.rid_symm_apply, baseChange_tmul,
+    toSpanSingleton_apply, one_smul] using hi
 
-/-- If a distinguished solution evaluates to the identity and the closed fibre
-solution spaces have dimension at most one, the solutions after arbitrary scalar
-extension are precisely the multiples of that solution, uniquely so. It suffices
-that the structure map of the evaluation algebra is pure. -/
+include he hd
+
+/-- If the distinguished solution generates a pure copy of the ground ring and
+closed fibre kernels have dimension at most one, every solution after arbitrary
+base change is a unique scalar multiple of the distinguished one. -/
 theorem baseChange_eq_zero_iff_existsUnique_smul_of_isPure
-    (hp : (Algebra.linearMap R A).IsPure) (x : S ⊗[R] M) :
+    (hp : (toSpanSingleton R M e).IsPure) (x : S ⊗[R] M) :
     d.baseChange S x = 0 ↔ ∃! c : S, x = c • ((1 : S) ⊗ₜ[R] e) := by
   rw [← mem_ker, ker_baseChange_eq_span_singleton_of_finrank_le_one he
     (fun I _ ↦ by
       intro hz
-      have hh := congrArg (ev.baseChange I.ResidueField) hz
-      rw [baseChange_tmul, hev, ← Algebra.TensorProduct.one_def, map_zero] at hh
-      exact one_ne_zero ((hp.algebraMap_tensorProduct I.ResidueField).injective
-        (by simpa only [Algebra.linearMap_apply, map_one, map_zero] using hh))) hd,
+      exact one_ne_zero (injective_tmul_of_pure_span hp I.ResidueField
+        (hz.trans (TensorProduct.zero_tmul I.ResidueField e).symm))) hd,
     Submodule.mem_span_singleton]
   constructor
   · rintro ⟨c, hc⟩
-    refine ⟨c, hc.symm, fun y hy ↦ (hp.algebraMap_tensorProduct S).injective ?_⟩
-    change algebraMap S (S ⊗[R] A) y = algebraMap S (S ⊗[R] A) c
-    rw [← baseChange_eval_smul hev, ← baseChange_eval_smul hev, ← hy, hc]
+    refine ⟨c, hc.symm, fun y hy ↦ injective_tmul_of_pure_span hp S ?_⟩
+    simpa only [TensorProduct.smul_tmul', smul_eq_mul, mul_one] using hy.symm.trans hc.symm
   · rintro ⟨c, rfl, _⟩
     exact ⟨c, rfl⟩
 
+include hev in
 /-- On every test algebra the solutions with invertible evaluation are precisely
 the unique unit multiples of the distinguished solution. -/
 theorem baseChange_eq_zero_and_isUnit_iff_existsUnique_units_smul_of_isPure
     (hp : (Algebra.linearMap R A).IsPure) (x : S ⊗[R] M) :
     d.baseChange S x = 0 ∧ IsUnit (ev.baseChange S x) ↔
       ∃! c : Sˣ, x = c.val • ((1 : S) ⊗ₜ[R] e) := by
+  have hp' : (toSpanSingleton R M e).IsPure := by
+    apply IsPure.of_comp (g := ev)
+    rwa [comp_toSpanSingleton, hev, show toSpanSingleton R A 1 = Algebra.linearMap R A by
+      ext
+      simp]
   let := (hp.algebraMap_tensorProduct S).isLocalHom_algebraMap
-  rw [baseChange_eq_zero_iff_existsUnique_smul_of_isPure he hd hev hp]
+  rw [baseChange_eq_zero_iff_existsUnique_smul_of_isPure he hd hp']
   constructor
   · rintro ⟨⟨c, rfl, huniq⟩, hx⟩
     rw [baseChange_eval_smul hev, isUnit_map_iff] at hx
@@ -110,7 +120,7 @@ theorem baseChange_eq_zero_and_isUnit_iff_existsUnique_units_smul_of_isPure
   · rintro ⟨c, rfl, _⟩
     rw [baseChange_eval_smul hev, isUnit_map_iff]
     refine ⟨?_, c.isUnit⟩
-    rw [← baseChange_eq_zero_iff_existsUnique_smul_of_isPure he hd hev hp]
+    rw [← baseChange_eq_zero_iff_existsUnique_smul_of_isPure he hd hp']
     rw [map_smul, baseChange_tmul, he, TensorProduct.tmul_zero, smul_zero]
 
 end LinearMap
