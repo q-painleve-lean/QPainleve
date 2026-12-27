@@ -6,7 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.LocalProperties.Fiber.Basic
-public import QPainleve.RingTheory.LocalProperties.Fiber.Exact
+public import QPainleve.LinearAlgebra.Exact.BaseChange
+public import TauCeti.RingTheory.LocalProperties.Fiber.Splitting
 import TauCeti.LinearAlgebra.TensorProduct.TensorKer
 
 /-!

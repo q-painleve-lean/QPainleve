@@ -32,7 +32,7 @@ theorem iSup_intersectionStep (ha : ∀ i, Antitone (F i)) (hex : ∀ i, ⨆ n, 
     ⨆ b : Bounds d j s, intersectionStep F b.val = F j s := by
   refine le_antisymm (iSup_le fun b ↦ ?_) fun x hx ↦ ?_
   · simpa only [b.property.1] using intersectionStep_le F (h := b.val) j
-  · obtain ⟨b, hb⟩ := exists_mem_intersectionStep ha hex hk hx
+  · obtain ⟨b, hb⟩ := exists_mem_intersectionStep ha hex (fun _ ↦ exists_bounds_le hk) hx
     exact le_iSup (fun b : Bounds d j s ↦ intersectionStep F b.val) b hb
 
 /-- A positive weight permits raising one lower bound beyond any prescribed
