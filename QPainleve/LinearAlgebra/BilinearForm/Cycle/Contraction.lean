@@ -55,24 +55,18 @@ theorem HasCyclePairings.contract_pairings {D : ZMod (n + 1) → M} (h : HasCycl
   rw [add_mul, mul_add, mul_add, h₁, h₂]
   ring
 
-/-- The weighted sum is unchanged after one contraction and cyclic reindexing. -/
-theorem HasCyclePairings.sum_skip {D : ZMod (n + 1) → M} {w : ZMod (n + 1) → R}
-    (h : HasCyclePairings B D) (k : ZMod (n + 1))
-    (hnull : B (D k) (∑ j, w j • D j) = 0) (hk : B (D k) (D k) = -1) :
+/-- If a weighted sum pairs to zero with a vector of square `-1`, it is the
+corresponding sum of projections of the remaining vectors after cyclic deletion. -/
+theorem sum_skip {D : ZMod (n + 1) → M} {w : ZMod (n + 1) → R}
+    (k : ZMod (n + 1))
+    (hnull : B (∑ j, w j • D j) (D k) = 0) (hk : B (D k) (D k) = -1) :
     ∑ i : ZMod n, w ((survivingIndices k).asEmbedding i) •
         B.projectOffNegOne (D k) (D ((survivingIndices k).asEmbedding i)) =
       ∑ i, w i • D i := by
-  rw [hasCyclePairings_iff] at h
   let P := B.projectOffNegOne (D k)
-  have he : B (∑ j, w j • D j) (D k) = 0 := by
-    rw [← hnull, BilinForm.sum_left, BilinForm.sum_right]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    by_cases hi : i = k
-    · simp [hi]
-    rw [map_smul, LinearMap.smul_apply, map_smul, h i k hi, h k i (Ne.symm hi), add_comm]
   have hP : P (∑ i, w i • D i) = ∑ i, w i • D i := by
     dsimp only [P]
-    rw [BilinForm.projectOffNegOne_apply, he, zero_smul, add_zero]
+    rw [BilinForm.projectOffNegOne_apply, hnull, zero_smul, add_zero]
   have hh := (Fintype.sum_eq_add_sum_subtype_ne (fun j ↦ w j • D j) k).symm
   rw [← Equiv.sum_comp (survivingIndices k) (fun j ↦ w j.val • D j.val)] at hh
   have hc : P (D k) = 0 := by simp [P, hk]
@@ -159,12 +153,20 @@ theorem HasCyclePairings.exists_contraction_to_constant
       rintro rfl
       exact hc fun i j ↦ congrArg w (@Subsingleton.elim _ (ZMod.subsingleton_iff.mpr rfl) i j)
     let : NeZero n := ⟨hne⟩
+    have htotal : B (∑ j, (w j : ℤ) • D j) (D k) = 0 := by
+      have hh : B (D k) (∑ j, (w j : ℤ) • D j) = 0 := by
+        simpa only [Nat.cast_smul_eq_nsmul] using hnull k
+      rw [hasCyclePairings_iff] at h
+      rw [← hh, BilinForm.sum_left, BilinForm.sum_right]
+      refine Finset.sum_congr rfl fun i _ ↦ ?_
+      by_cases hi : i = k
+      · simp [hi]
+      rw [map_smul, LinearMap.smul_apply, map_smul, h i k hi, h k i (Ne.symm hi), add_comm]
     let f := (survivingIndices k).asEmbedding
     let C : ZMod n → M := fun i ↦ B.projectOffNegOne (D k) (D (f i))
     have he : ∑ i, (w ∘ f) i • C i = ∑ i, w i • D i := by
       simpa only [Nat.cast_smul_eq_nsmul, Function.comp_apply, f, C] using
-        h.sum_skip (w := fun i ↦ (w i : ℤ)) k
-          (by simpa only [Nat.cast_smul_eq_nsmul] using hnull k) hk
+        B.sum_skip (w := fun i ↦ (w i : ℤ)) k htotal hk
     have hn' (i) : B (C i) (∑ j, (w ∘ f) j • C j) = 0 := by
       rw [he]
       simp only [C, BilinForm.projectOffNegOne_apply, BilinForm.add_left, BilinForm.smul_left,

@@ -28,7 +28,9 @@ open LinearMap (BilinForm)
 
 namespace LinearMap.BilinForm
 
-variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] {B : BilinForm R M}
+section Incidence
+
+variable {R M : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M] {B : BilinForm R M}
   {n : ℕ} {D : ZMod n → M}
 
 /-- Boundary classes with the cyclic incidences away from the diagonal.
@@ -42,7 +44,12 @@ theorem hasCyclePairings_iff : B.HasCyclePairings D ↔
     ∀ i j, i ≠ j → B (D i) (D j) =
       (if j = i + 1 then 1 else 0) + (if i = j + 1 then 1 else 0) := Iff.rfl
 
+end Incidence
+
 section Gram
+
+variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] {B : BilinForm R M}
+  {n : ℕ} {D : ZMod n → M}
 
 open TauCeti Matrix
 

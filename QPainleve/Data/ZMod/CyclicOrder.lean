@@ -178,7 +178,8 @@ theorem skip_next (t : ZMod (n + 1)) (j : ZMod n) :
     exact sub_eq_iff_eq_add.mp he
 
 /-- Count a successor incidence either directly or along the path through the deleted index. -/
-theorem skip_incidence {R : Type*} [NonAssocSemiring R] (k : ZMod (n + 1)) (i j : ZMod n) :
+theorem skip_incidence {R : Type*} [MulZeroOneClass R] [Add R]
+    [Std.LawfulIdentity (· + ·) (0 : R)] (k : ZMod (n + 1)) (i j : ZMod n) :
     (if (survivingIndices k).asEmbedding j = (survivingIndices k).asEmbedding i + 1 then
         (1 : R) else 0) +
       (if k = (survivingIndices k).asEmbedding i + 1 then (1 : R) else 0) *
@@ -187,8 +188,8 @@ theorem skip_incidence {R : Type*} [NonAssocSemiring R] (k : ZMod (n + 1)) (i j 
   simp only [← (survivingIndices k).asEmbedding.injective.eq_iff (a := j) (b := i + 1), skip_next]
   by_cases h : (survivingIndices k).asEmbedding i + 1 = k
   · have hj : (survivingIndices k).asEmbedding j ≠ k := (survivingIndices k j).property
-    simp only [h, hj, ite_true, ite_false, one_mul, zero_add]
-  · simp only [h, Ne.symm h, ite_false, zero_mul, add_zero]
+    simp only [h, hj, ite_true, ite_false, Std.LawfulLeftIdentity.left_id]
+  · simp only [h, Ne.symm h, ite_false, zero_mul, Std.LawfulRightIdentity.right_id]
 
 /-- Cyclically ordered labels remain cyclically ordered after a deletion embedding. -/
 theorem strictMono_val_sub_skip {α : Type*} [Preorder α] (t : ZMod (n + 1))
