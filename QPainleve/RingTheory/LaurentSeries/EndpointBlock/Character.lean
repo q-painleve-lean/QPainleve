@@ -103,10 +103,8 @@ by the label times q^s. -/
 theorem action_Z_zero_monomial (h : (m : ℤ) * ℓ + a * n = 1) (s : ℤ) :
     action m t a ℓ n q (zpow_one q) (Z q (-a, m)) (monomial m t n s) =
       (↑(q ^ s * t) : R) • monomial m t n s := by
-  have hc : IsCoprime a (m : ℤ) := ⟨n, ℓ, by linear_combination h⟩
   rw [action_Z_natCast, one_mul, iterate_frobenius_monomial q t a ℓ n h,
-    weight_neg_fst_of_isCoprime hc, ← mul_smul, ← mul_assoc, ← Units.val_mul, ← zpow_add,
-    Units.val_mul]
+    weight_neg_fst, ← mul_smul, ← mul_assoc, ← Units.val_mul, ← zpow_add, Units.val_mul]
   ring_nf
 
 /-- At infinity the ambient degree of the monomial is s − m. -/

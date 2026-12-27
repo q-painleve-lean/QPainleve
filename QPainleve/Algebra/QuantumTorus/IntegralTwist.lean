@@ -78,13 +78,13 @@ theorem twice_weight (m : ℤ × ℤ) :
     simp only [h₁, h₂] at h ⊢ <;> norm_num at h ⊢ <;> omega
 
 /-- At the origin the torus normalization cancels the carry in a full turn. -/
-theorem weight_neg_fst_of_isCoprime {a m : ℤ} (h : IsCoprime a m) :
+theorem weight_neg_fst (a m : ℤ) :
     weight (-a, m) = -((a - 1) * (m - 1) / 2) := by
   have he := twice_weight (-a, m)
-  rw [ε_of_isCoprime h.neg_left] at he
+  rw [ε_def] at he
   dsimp only at he
   ring_nf at he ⊢
-  omega
+  split at he <;> omega
 
 /-- At infinity the opposite character contributes the degree shift m − 1
 before taking the normalized inverse. -/
