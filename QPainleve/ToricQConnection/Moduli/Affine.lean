@@ -8,7 +8,7 @@ module
 public import Mathlib.Algebra.Category.ModuleCat.Basic
 public import Mathlib.CategoryTheory.Groupoid
 public import Mathlib.CategoryTheory.Equivalence
-public import QPainleve.Algebra.QuantumTorus.IntegralTwist
+public import QPainleve.Algebra.QuantumTorus.Oriented
 public import QPainleve.ToricQConnection.Filtration.Shift
 
 /-!
@@ -22,35 +22,40 @@ over the identity of the configuration and retain scalar automorphisms.
 
 public noncomputable section
 
+open Module TauCeti TwistedMonoidAlgebra Multiplicative
 open CategoryTheory TauCeti.SplitTorus QPainleve.IntegralTorus
 
 namespace QPainleve.ToricQConnection
 
 universe w u
 
+variable {N : Type*} [AddCommGroup N] [Free ℤ N]
 variable {ι R : Type*} [Fintype ι] [CommRing R]
 
 /-- A filtered left module over the quantum torus at a fixed affine configuration.
 The test rings for the universal conditions live in universe `w`. -/
-structure FilteredModule (v : ι → ℤ × ℤ) (d : ι → ℤ) (q : Rˣ) (t : ι → Rˣ) where
+structure FilteredModule (o : Orientation ℤ N (Fin 2)) (hN : finrank ℤ N = 2)
+    (v : ι → N) (d : ι → ℤ) (q : Rˣ) (t : ι → Rˣ) where
   /-- The underlying module on the base. -/
   carrier : ModuleCat.{u} R
   /-- The left action in the chosen trivialization. -/
-  action : Torus q →ₐ[R] Module.End R carrier
+  action : OrientedTorus o hN q →ₐ[R] Module.End R carrier
   /-- The steps at each label. -/
   step : ι → ℤ → Submodule R carrier
-  /-- The boundary character at the ray (a,b) is (-b,a). -/
-  filtration : HasToricFiltration.{w} (fun m ↦ action (Z q m))
-    (fun m i ↦ degree (v i) m) (fun i ↦ action (Z q (-(v i).2, (v i).1))) d q t step
+  /-- Each boundary character is the determinant pairing with its ray. -/
+  filtration : HasToricFiltration.{w} (fun m ↦ action (of (ofAdd m)))
+    (fun (m : Dual ℤ N) i ↦ m (v i))
+    (fun i ↦ action (of (ofAdd (o.intersectionForm (v i))))) d q t step
 
 namespace FilteredModule
 
-variable {v : ι → ℤ × ℤ} {d : ι → ℤ} {q : Rˣ} {t : ι → Rˣ}
+variable {o : Orientation ℤ N (Fin 2)} {hN : finrank ℤ N = 2}
+  {v : ι → N} {d : ι → ℤ} {q : Rˣ} {t : ι → Rˣ}
 
 /-- Filtered intertwiners that are isomorphisms on the ambient modules
 and carry each step onto the corresponding step. -/
 @[ext]
-structure Arrow (X Y : FilteredModule.{w, u} v d q t) where
+structure Arrow (X Y : FilteredModule.{w, u} o hN v d q t) where
   /-- Underlying linear equivalence. -/
   equiv : X.carrier ≃ₗ[R] Y.carrier
   /-- Compatibility with the full torus action. -/
@@ -58,10 +63,10 @@ structure Arrow (X Y : FilteredModule.{w, u} v d q t) where
   /-- Both the map and its inverse preserve the filtration. -/
   map_step : ∀ i n, (X.step i n).map equiv.toLinearMap = Y.step i n
 
-variable {X Y : FilteredModule.{w, u} v d q t}
+variable {X Y : FilteredModule.{w, u} o hN v d q t}
 
 /-- The fibre groupoid, before taking isomorphism classes. -/
-instance : Groupoid (FilteredModule.{w, u} v d q t) where
+instance : Groupoid (FilteredModule.{w, u} o hN v d q t) where
   Hom := Arrow
   id X := ⟨LinearEquiv.refl R X.carrier, fun _ _ ↦ rfl, fun _ _ ↦ Submodule.map_id _⟩
   comp f g := ⟨f.equiv.trans g.equiv, fun a ↦ (g.intertwine a).comp_left (f.intertwine a),
@@ -81,11 +86,11 @@ theorem hom_ext {f g : X ⟶ Y} (h : ∀ x, f.equiv x = g.equiv x) : f = g :=
   Arrow.ext (LinearEquiv.ext h)
 
 /-- Forget the action and all the steps, retaining the underlying linear maps. -/
-@[expose] def forget : FilteredModule.{w, u} v d q t ⥤ ModuleCat.{u} R where
+@[expose] def forget : FilteredModule.{w, u} o hN v d q t ⥤ ModuleCat.{u} R where
   obj X := X.carrier
   map f := ModuleCat.ofHom f.equiv.toLinearMap
 
-instance : (forget (v := v) (d := d) (q := q) (t := t)).Faithful where
+instance : (forget (o := o) (hN := hN) (v := v) (d := d) (q := q) (t := t)).Faithful where
   map_injective h := hom_ext fun x ↦ DFunLike.congr_fun (ModuleCat.hom_ext_iff.mp h) x
 
 variable {h : ι → ℤ} {s : ι → Rˣ}
@@ -93,13 +98,13 @@ variable {h : ι → ℤ} {s : ι → Rˣ}
 /-- Reindex the entire fibre along an orthogonal shift. Specifying the target
 centres by equality allows inverse shifts without transporting the carrier. -/
 @[expose] def shift (hh : h ⬝ᵥ d = 0) (hs : shiftCenters q h t = s) :
-    FilteredModule.{w, u} v d q t ⥤ FilteredModule.{w, u} v d q s where
+    FilteredModule.{w, u} o hN v d q t ⥤ FilteredModule.{w, u} o hN v d q s where
   obj X := ⟨X.carrier, X.action, shiftSteps h X.step, hs ▸ X.filtration.shift hh⟩
   map f := ⟨f.equiv, f.intertwine, (map_shiftSteps_iff h _ _).mpr f.map_step⟩
 
 /-- Shifting by zero acts by the identity. -/
 def shiftZero :
-    shift.{w, u} (v := v) (d := d) (by simp) (shiftCenters_zero q t) ≅ 𝟭 _ :=
+    shift.{w, u} (o := o) (hN := hN) (v := v) (d := d) (by simp) (shiftCenters_zero q t) ≅ 𝟭 _ :=
   NatIso.ofComponents (fun X ↦ (Groupoid.isoEquivHom _ _).symm (show (shift (d := d) (by simp)
       (shiftCenters_zero q t)).obj X ⟶ X from
     ⟨LinearEquiv.refl R X.carrier, fun _ _ ↦ rfl, fun i n ↦ by
@@ -110,12 +115,13 @@ def shiftZero :
 def shiftAdd {k l : ι → ℤ} {r : ι → Rˣ}
     (hh : h ⬝ᵥ d = 0) (hs : shiftCenters q h t = s)
     (hk : k ⬝ᵥ d = 0) (hr : shiftCenters q k s = r) (he : k + h = l) :
-    shift.{w, u} (v := v) hh hs ⋙ shift hk hr ≅
+    shift.{w, u} (o := o) (hN := hN) (v := v) hh hs ⋙ shift hk hr ≅
       shift (h := l) (by rw [← he, add_dotProduct, hk, hh, add_zero])
         (by rw [← he, ← shiftCenters_add, hs, hr]) :=
   NatIso.ofComponents (fun X ↦ (Groupoid.isoEquivHom _ _).symm
     (show (shift hk hr).obj ((shift hh hs).obj X) ⟶
-      (shift (v := v) (d := d) (h := l) (by rw [← he, add_dotProduct, hk, hh, add_zero])
+      (shift (o := o) (hN := hN) (v := v) (d := d) (h := l)
+        (by rw [← he, add_dotProduct, hk, hh, add_zero])
         (s := r) (by rw [← he, ← shiftCenters_add, hs, hr])).obj X from
     ⟨LinearEquiv.refl R X.carrier, fun _ _ ↦ rfl, fun i n ↦ by
       change (shiftSteps k (shiftSteps h X.step) i n).map LinearMap.id =
@@ -124,7 +130,7 @@ def shiftAdd {k l : ι → ℤ} {r : ι → Rˣ}
 
 /-- Orthogonal shifts give equivalences of groupoids, with inverse the negative shift. -/
 @[expose] def shiftEquivalence (hh : h ⬝ᵥ d = 0) (hs : shiftCenters q h t = s) :
-    FilteredModule.{w, u} v d q t ≌ FilteredModule.{w, u} v d q s :=
+    FilteredModule.{w, u} o hN v d q t ≌ FilteredModule.{w, u} o hN v d q s :=
   have hn : -h ⬝ᵥ d = 0 := by rw [neg_dotProduct, hh, neg_zero]
   have ht : shiftCenters q (-h) s = t := by rw [← hs, shiftCenters_add, neg_add_cancel,
     shiftCenters_zero]
@@ -133,6 +139,71 @@ def shiftAdd {k l : ι → ℤ} {r : ι → Rˣ}
     unitIso := (shiftAdd hh hs hn ht (neg_add_cancel h) ≪≫ shiftZero).symm
     counitIso := shiftAdd hn ht hh hs (add_neg_cancel h) ≪≫ shiftZero
     functor_unitIso_comp := fun _ ↦ by apply hom_ext; intro; rfl }
+
+@[simp] theorem id_equiv_apply (x : X.carrier) : (𝟙 X : X ⟶ X).equiv x = x := (rfl)
+
+@[simp] theorem comp_equiv_apply {Z : FilteredModule.{w, u} o hN v d q t}
+    (f : X ⟶ Y) (g : Y ⟶ Z) (x : X.carrier) :
+    (f ≫ g).equiv x = g.equiv (f.equiv x) := (rfl)
+
+@[simp] theorem inv_equiv (f : X ⟶ Y) : (CategoryTheory.inv f).equiv = f.equiv.symm := by
+  rw [← Groupoid.inv_eq_inv]
+  rfl
+
+@[simp] theorem forget_map_apply (f : X ⟶ Y) (x : X.carrier) :
+    (forget.map f) x = f.equiv x := (rfl)
+
+@[simp↓] theorem shiftZero_hom_app_equiv_apply
+    (x : X.carrier) :
+    (shiftZero.hom.app X).equiv x = x := (rfl)
+
+@[simp↓] theorem shiftZero_inv_app_equiv_apply
+    (x : X.carrier) :
+    (shiftZero.inv.app X).equiv x = x := (rfl)
+
+section
+
+variable (hh : h ⬝ᵥ d = 0) (hs : shiftCenters q h t = s)
+    {Y : FilteredModule.{w, u} o hN v d q s}
+
+@[simp] theorem shift_obj_action (X : FilteredModule.{w, u} o hN v d q t) :
+    ((shift hh hs).obj X).action = X.action := (rfl)
+
+@[simp] theorem shift_obj_step (X : FilteredModule.{w, u} o hN v d q t) (i : ι) (n : ℤ) :
+    ((shift hh hs).obj X).step i n = X.step i (n + h i) :=
+  shiftSteps_apply h X.step i n
+
+@[simp] theorem shift_map_equiv {Z : FilteredModule.{w, u} o hN v d q t} (f : X ⟶ Z) :
+    ((shift hh hs).map f).equiv = f.equiv := (rfl)
+
+@[simp↓] theorem shiftEquivalence_unitIso_hom_app_equiv_apply
+    (x : X.carrier) :
+    ((shiftEquivalence hh hs).unitIso.hom.app X).equiv x = x := (rfl)
+
+@[simp↓] theorem shiftEquivalence_unitIso_inv_app_equiv_apply
+    (x : X.carrier) :
+    ((shiftEquivalence hh hs).unitIso.inv.app X).equiv x = x := (rfl)
+
+@[simp↓] theorem shiftEquivalence_counitIso_hom_app_equiv_apply
+    (x : Y.carrier) :
+    ((shiftEquivalence hh hs).counitIso.hom.app Y).equiv x = x := (rfl)
+
+@[simp↓] theorem shiftEquivalence_counitIso_inv_app_equiv_apply
+    (x : Y.carrier) :
+    ((shiftEquivalence hh hs).counitIso.inv.app Y).equiv x = x := (rfl)
+
+variable {k l : ι → ℤ} {r : ι → Rˣ}
+    (hk : k ⬝ᵥ d = 0) (hr : shiftCenters q k s = r) (he : k + h = l)
+
+@[simp↓] theorem shiftAdd_hom_app_equiv_apply
+    (x : X.carrier) :
+    ((shiftAdd hh hs hk hr he).hom.app X).equiv x = x := (rfl)
+
+@[simp↓] theorem shiftAdd_inv_app_equiv_apply
+    (x : X.carrier) :
+    ((shiftAdd hh hs hk hr he).inv.app X).equiv x = x := (rfl)
+
+end
 
 end FilteredModule
 

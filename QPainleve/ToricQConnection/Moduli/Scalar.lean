@@ -7,7 +7,7 @@ module
 
 public import Mathlib.CategoryTheory.Endomorphism
 public import QPainleve.ToricQConnection.Moduli.Affine
-public import TauCeti.RingTheory.PicardGroup.RankOne
+import QPainleve.ToricQConnection.Filtration.Invertible
 
 /-!
 # Scalar automorphisms in the affine fibre
@@ -18,27 +18,19 @@ the scalar automorphisms of a filtered module without any field assumption.
 
 public noncomputable section
 
+open Module
 open CategoryTheory
 
 namespace QPainleve.ToricQConnection.FilteredModule
 
 universe w u r
 
+variable {N : Type*} [AddCommGroup N] [Free ℤ N]
 variable {ι : Type*} [Fintype ι] {R : Type r} [CommRing R]
-  {v : ι → ℤ × ℤ} {d : ι → ℤ} {q : Rˣ} {t : ι → Rˣ}
+  {o : Orientation ℤ N (Fin 2)} {hN : finrank ℤ N = 2}
+  {v : ι → N} {d : ι → ℤ} {q : Rˣ} {t : ι → Rˣ}
 
-/-- Every window of Euler characteristic one is an invertible module. -/
-theorem invertible_of_orthogonal (X : FilteredModule.{w, u} v d q t)
-    {h : ι → ℤ} (hh : h ⬝ᵥ d = 0) :
-    Module.Invertible R (↥(⨅ i, X.step i (h i))) := by
-  -- Only the base-ring fields of the window condition are needed.
-  have hw := X.filtration.windows (PUnit.{w+1}) h
-  simp only [hh, sub_zero] at hw
-  have := hw.finite (by decide)
-  have := hw.projective (by decide)
-  exact Module.Invertible.of_rankAtStalk_eq_one (hw.rank (by decide))
-
-variable (X : FilteredModule.{w, u} v d q t)
+variable (X : FilteredModule.{w, u} o hN v d q t)
 
 /-- Scalar automorphisms of the filtered representation. -/
 @[expose] def scalar : Rˣ →* Aut X where
@@ -62,13 +54,14 @@ variable (X : FilteredModule.{w, u} v d q t)
     (X.scalar a).asIso.hom.equiv x = (a : R) • x := rfl
 
 /-- Scalar automorphisms commute with every arrow in the fibre. -/
-theorem scalar_naturality {X Y : FilteredModule.{w, u} v d q t} (f : X ⟶ Y) (a : Rˣ) :
+theorem scalar_naturality {X Y : FilteredModule.{w, u} o hN v d q t} (f : X ⟶ Y) (a : Rˣ) :
     (X.scalar a).asIso.hom ≫ f = f ≫ (Y.scalar a).asIso.hom :=
   hom_ext fun x ↦ f.equiv.map_smul (a : R) x
 
 /-- The line at zero detects equality of scalar automorphisms. -/
-theorem scalar_injective (X : FilteredModule.{w, u} v d q t) : Function.Injective X.scalar := by
-  have := X.invertible_of_orthogonal (zero_dotProduct d)
+theorem scalar_injective (X : FilteredModule.{w, u} o hN v d q t) :
+    Function.Injective X.scalar := by
+  have := X.filtration.invertible_of_orthogonal (zero_dotProduct d)
   intro a b he
   apply Units.ext
   apply eq_of_smul_eq_smul (α := ↥(⨅ i, X.step i 0))
