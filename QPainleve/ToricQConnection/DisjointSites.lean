@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Module.Submodule.Modification.Family
-public import TauCeti.RingTheory.Jacobson.Basic
 import QPainleve.Algebra.Ring.Units
 import Mathlib.Algebra.Polynomial.RingDivision
 
@@ -74,7 +73,7 @@ theorem siteIdeal_def :
   rw [siteIdeal_def, Ideal.mem_span_singleton]
 
 /-- Scalar extension carries each section ideal to the ideal at the same label. -/
-theorem map_siteIdeal {B : Type*} [CommRing B] [Algebra R B] [Algebra A B]
+@[simp] theorem map_siteIdeal {B : Type*} [CommRing B] [Algebra R B] [Algebra A B]
     [IsScalarTower R A B] :
     Ideal.map (algebraMap A B) (siteIdeal x q ξ p) =
       siteIdeal (algebraMap A B x) q ξ p := by
@@ -108,14 +107,7 @@ theorem span_image_eq_site {s : Finset (ι × ℤ)} {L N : Submodule A V} {M : �
     {B W : Type*} [CommRing B] [Algebra A B] [AddCommMonoid W] [Module A W] [Module B W]
     [IsScalarTower A B W] (f : V →ₗ[A] W)
     (hx : (siteIdeal x q ξ p).map (algebraMap A B) ≤ Ring.jacobson B) :
-    span B (f '' N) = span B (f '' M p) := by
-  refine h.span_image_eq_site f p hp fun j _ hj ↦ ?_
-  have hu := isUnit_sub_translate hq hξ (show (p.1, p.2) ≠ (j.1, j.2) from hj.symm)
-  rw [siteIdeal_def, Ideal.map_span, Set.image_singleton, Ideal.span_singleton_le_iff_mem] at hx
-  rw [siteIdeal_def, Ideal.map_span, Set.image_singleton, Ideal.span_singleton_eq_top, map_sub]
-  rw [map_sub] at hx
-  rw [← sub_add_sub_cancel (algebraMap A B x) (algebraMap A B (algebraMap R A ↑(q ^ p.2 * ξ p.1))),
-    add_comm, TauCeti.Ring.isUnit_add_iff_of_mem_jacobson hx, ← map_sub, ← map_sub]
-  exact (hu.map (algebraMap R A)).map (algebraMap A B)
+    span B (f '' N) = span B (f '' M p) :=
+  h.span_image_eq_site_of_le_jacobson f hp (fun _ _ hj ↦ pairwise_siteIdeal x hq hξ hj.symm) hx
 
 end QPainleve.FiniteOrbit

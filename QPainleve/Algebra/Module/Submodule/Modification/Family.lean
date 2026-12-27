@@ -5,7 +5,10 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.RingTheory.Coprime.Lemmas
 public import TauCeti.Algebra.Module.Submodule.Modification.Glue
+public import Mathlib.RingTheory.Jacobson.Ideal
+import TauCeti.RingTheory.Ideal.Maps
 
 /-!
 # Simultaneous disjoint modifications of a submodule
@@ -31,7 +34,7 @@ variable {ι R V : Type*} [CommSemiring R] [AddCommMonoid V] [Module R V]
 
 /-- A modification is supported along a finite supremum of ideals exactly when it
 is a modification along each of them. -/
-theorem isModificationAlong_finset_sup :
+@[simp] theorem isModificationAlong_finset_sup :
     IsModificationAlong (s.sup I) L N ↔ ∀ i ∈ s, IsModificationAlong (I i) L N := by
   refine ⟨fun h i hi ↦ h.anti (le_sup hi), ?_⟩
   exact Finset.sup_induction (p := fun J ↦ IsModificationAlong J L N) isModificationAlong_bot
@@ -49,19 +52,13 @@ structure GluesModifications (I : ι → Ideal R) (s : Finset ι) (L : Submodule
   /-- At one site only the ideals at the other sites can be discarded. -/
   site : ∀ i ∈ s, IsModificationAlong (∏ j ∈ s.erase i, I j) N (M i)
 
-private theorem coprime_prod_erase_of_pairwise
-    (hc : Set.Pairwise (↑s : Set ι) (fun i j ↦ IsCoprime (I i) (I j))) :
-    ∀ i ∈ s, IsCoprime (I i) (∏ j ∈ s.erase i, I j) := by
-  rw [← Finset.pairwise_subtype_iff_pairwise_finset', pairwise_coprime_iff_coprime_prod] at hc
-  simpa only [sdiff_singleton_eq_erase] using hc
-
 namespace GluesModifications
 
 /-- Two families agreeing on all sites and off their union agree globally. -/
 theorem unique (h : GluesModifications I s L M N) (h' : GluesModifications I s L M P)
     (hc : Set.Pairwise (↑s : Set ι) (fun i j ↦ IsCoprime (I i) (I j))) :
     N = P := by
-  have hprod := coprime_prod_erase_of_pairwise hc
+  have hprod := hc.isCoprime_prod_erase
   let J := fun i ↦ ∏ j ∈ s.erase i, I j
   have ht : IsModificationAlong (s.sup J) N P :=
     isModificationAlong_finset_sup.mpr fun i hi ↦ (h.site i hi).trans (h'.site i hi).symm
@@ -76,7 +73,7 @@ theorem recover (h : GluesModifications I s L M N)
     (hc : Set.Pairwise (↑s : Set ι) (fun i j ↦ IsCoprime (I i) (I j)))
     (hm : ∀ i ∈ s, IsModificationAlong (I i) L (M i)) (i : ι) (hi : i ∈ s) :
     glue (I i) (∏ j ∈ s.erase i, I j) L N = M i := by
-  have hprod := coprime_prod_erase_of_pairwise hc
+  have hprod := hc.isCoprime_prod_erase
   exact glue_eq_of_isModificationAlong (hprod i hi) (hm i hi) (h.site i hi).symm
 
 /-- With no sites the lattice is unchanged. -/
@@ -191,9 +188,9 @@ theorem span_image (h : GluesModifications I s L M N) (f : V →ₗ[R] W) :
     GluesModifications (fun i ↦ (I i).map (algebraMap R A)) s
       (span A (f '' L)) (fun i ↦ span A (f '' M i)) (span A (f '' N)) := by
   constructor
-  · simpa only [← Ideal.mapHom_apply, ← map_prod] using h.total.span_image (A := A) f
+  · simpa only [Ideal.map_finset_prod] using h.total.span_image (A := A) f
   · intro i hi
-    simpa only [← Ideal.mapHom_apply, ← map_prod] using (h.site i hi).span_image (A := A) f
+    simpa only [Ideal.map_finset_prod] using (h.site i hi).span_image (A := A) f
 
 /-- In a chart inverting all the other sites, the simultaneous modification
 generates exactly the prescribed submodule. -/
@@ -201,10 +198,23 @@ theorem span_image_eq_site (h : GluesModifications I s L M N) (f : V →ₗ[R] W
     (i : ι) (hi : i ∈ s) (hI : ∀ j ∈ s, j ≠ i → (I j).map (algebraMap R A) = ⊤) :
     span A (f '' N) = span A (f '' M i) := by
   refine (h.site i hi).span_image_eq ?_ f
-  rw [← Ideal.mapHom_apply, map_prod]
+  rw [Ideal.map_finset_prod]
   exact (Finset.prod_eq_one fun j hj ↦
     (hI j (mem_of_mem_erase hj) (ne_of_mem_erase hj)).trans Ideal.one_eq_top.symm).trans
       Ideal.one_eq_top
+
+/-- A chart sending one site ideal into its Jacobson radical recovers the prescribed
+submodule there, provided that site is coprime to every other selected site. -/
+theorem span_image_eq_site_of_le_jacobson {B : Type*} [CommRing B] [Algebra R B]
+    [Module B W] [IsScalarTower R B W] (h : GluesModifications I s L M N)
+    (f : V →ₗ[R] W) {i : ι} (hi : i ∈ s)
+    (hc : ∀ j ∈ s, j ≠ i → IsCoprime (I i) (I j))
+    (hI : (I i).map (algebraMap R B) ≤ Ring.jacobson B) :
+    span B (f '' N) = span B (f '' M i) := by
+  refine h.span_image_eq_site f i hi fun j hj hji ↦ ?_
+  have hmap := (hc j hj hji).map (Ideal.mapHom (algebraMap R B))
+  exact Ideal.jacobson_eq_top_iff.mp (eq_top_mono
+    (sup_le (hI.trans Ideal.ringJacobson_le_jacobson) Ideal.le_jacobson) hmap.sup_eq)
 
 section Order
 
@@ -250,7 +260,7 @@ noncomputable def modificationFamilyEquiv (hc : Pairwise fun i j ↦ IsCoprime (
       (∀ i, {U : Submodule R V // IsModificationAlong (I i) L U}) := by
   have hc' : Set.Pairwise (↑(univ : Finset ι) : Set ι)
       (fun i j ↦ IsCoprime (I i) (I j)) := fun _ _ _ _ he ↦ hc he
-  have hprod := coprime_prod_erase_of_pairwise hc'
+  have hprod := hc'.isCoprime_prod_erase
   let split (N : {N : Submodule R V // IsModificationAlong (∏ i, I i) L N}) (i : ι) :
       {U : Submodule R V // IsModificationAlong (I i) L U} :=
     ⟨glue (I i) (∏ j ∈ univ.erase i, I j) L N, by
