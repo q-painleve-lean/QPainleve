@@ -222,45 +222,47 @@ def mapCoeffs : Torus q →+* Torus r :=
 theorem mapCoeffs_ordered (x : Torus q) :
     orderedEquiv r (mapCoeffs q r φ hφ x) =
       QuantumTorus.mapRingHom ordered φ hφ (orderedEquiv q x) := by
-  have he : (orderedEquiv r).toRingEquiv.toRingHom.comp
-      ((mapCoeffs q r φ hφ).comp (orderedEquiv q).symm.toRingEquiv.toRingHom) =
-      QuantumTorus.mapRingHom ordered φ hφ := by
-    apply QuantumTorus.ringHom_ext
+  have he : (orderedEquiv r).toRingEquiv.toRingHom.comp (mapCoeffs q r φ hφ) =
+      (QuantumTorus.mapRingHom ordered φ hφ).comp
+        (orderedEquiv q).toRingEquiv.toRingHom := by
+    apply ringHom_ext q
     · intro a
       simp
     · intro m
-      change orderedEquiv r (mapCoeffs q r φ hφ ((orderedEquiv q).symm _)) = _
-      rw [orderedEquiv_symm_monomial, mapCoeffs_smul, mapCoeffs_Z, map_smul,
-        orderedEquiv_Z, QuantumTorus.mapRingHom_monomial]
-      rw [Units.map_val_zpow hφ]
-      simp [smul_smul]
-  simpa using DFunLike.congr_fun he (orderedEquiv q x)
+      simp [QuantumTorus.mapRingHom_smul, Units.map_val_zpow hφ]
+  exact DFunLike.congr_fun he x
 
 /-- Transport through the square-root comparison on the chosen root and its image. -/
 theorem mapCoeffs_square (u : Rˣ) (hu : q = u ^ 2)
     (v : Sˣ) (hv : r = v ^ 2) (hφu : φ (u : R) = (v : S)) (x : Torus q) :
     squareEquiv r v hv (mapCoeffs q r φ hφ x) =
       QuantumTorus.mapRingHom skew φ hφu (squareEquiv q u hu x) := by
-  have he : (squareEquiv r v hv).toRingEquiv.toRingHom.comp
-      ((mapCoeffs q r φ hφ).comp (squareEquiv q u hu).symm.toRingEquiv.toRingHom) =
-      QuantumTorus.mapRingHom skew φ hφu := by
-    apply QuantumTorus.ringHom_ext
+  have he : (squareEquiv r v hv).toRingEquiv.toRingHom.comp (mapCoeffs q r φ hφ) =
+      (QuantumTorus.mapRingHom skew φ hφu).comp
+        (squareEquiv q u hu).toRingEquiv.toRingHom := by
+    apply ringHom_ext q
     · intro a
       simp
     · intro m
-      simp [Units.map_val_zpow hφu, smul_smul]
-  simpa using DFunLike.congr_fun he (squareEquiv q u hu x)
+      change squareEquiv r v hv (mapCoeffs q r φ hφ (Z q m)) =
+        QuantumTorus.mapRingHom skew φ hφu (squareEquiv q u hu (Z q m))
+      rw [mapCoeffs_Z, squareEquiv_Z, squareEquiv_Z, QuantumTorus.mapRingHom_smul,
+        QuantumTorus.mapRingHom_monomial, Units.map_val_zpow hφu]
+  exact DFunLike.congr_fun he x
 
 /-- A pure tensor is evaluated by mapping coefficients, then scaling. -/
 theorem baseChange_tmul {S : Type*} [CommSemiring S] [Algebra R S] (r : Sˣ)
     (hr : algebraMap R S (q : R) = (r : S)) (s : S) (x : Torus q) :
     baseChange q r hr (s ⊗ₜ[R] x) = s • mapCoeffs q r (algebraMap R S) hr x := by
-  apply (basis r).repr.injective
-  ext m
-  rw [map_smul, smul_apply, basis_repr_mapCoeffs]
-  change (basis r).repr (extendLinear q r (s ⊗ₜ[R] x)) m = _
-  simp [extendLinear, Module.Basis.equiv, Module.Basis.baseChange_repr_tmul,
-    Algebra.smul_def, mul_comm]
+  rw [TensorProduct.tmul_eq_smul_one_tmul, map_smul]
+  let J := ‹Algebra R S›
+  have hi : ∀ (i : Algebra R S), i = J →
+      ∀ h : @algebraMap R S _ _ i (q : R) = (r : S),
+      (letI := J; baseChange q r hr (1 ⊗ₜ[R] x)) =
+        (letI := i; baseChange q r h (1 ⊗ₜ[R] x)) := by
+    rintro _ rfl _
+    rfl
+  exact congrArg (s • ·) (hi (algebraMap R S).toAlgebra toAlgebra_algebraMap hr)
 
 @[simp] theorem mapCoeffs_id : mapCoeffs q q (RingHom.id R) rfl = RingHom.id _ := by
   apply ringHom_ext q <;> simp

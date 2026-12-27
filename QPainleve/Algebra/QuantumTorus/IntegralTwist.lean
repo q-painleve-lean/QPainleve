@@ -38,7 +38,7 @@ theorem ε_eq_zero_iff (m : ℤ × ℤ) : ε m = 0 ↔ Even m := by
 
 @[simp] theorem ε_zero : ε 0 = 0 := by decide
 
-theorem ε_map (e : (ℤ × ℤ) ≃+ (ℤ × ℤ)) (m : ℤ × ℤ) : ε (e m) = ε m := by
+@[simp] theorem ε_map (e : (ℤ × ℤ) ≃+ (ℤ × ℤ)) (m : ℤ × ℤ) : ε (e m) = ε m := by
   have h : ε (e m) = 0 ↔ ε m = 0 := by
     rw [ε_eq_zero_iff, ε_eq_zero_iff]
     exact IsSquare.map_iff (a := ofAdd m) (AddEquiv.toMultiplicative e)
@@ -387,11 +387,7 @@ def operatorEquiv : (Torus q →ₐ[R] A) ≃ Operators q A where
 @[ext] theorem algHom_ext_of_generators {f g : Torus q →ₐ[R] A}
     (hx : f (Z q (1, 0)) = g (Z q (1, 0))) (hf : f (Z q (0, 1)) = g (Z q (0, 1))) :
     f = g := by
-  have h : f.comp (orderedEquiv q).symm.toAlgHom = g.comp (orderedEquiv q).symm.toAlgHom := by
-    apply QuantumTorus.algHom_ext_of_basis (Module.Basis.finTwoProd ℤ)
-    intro i
-    fin_cases i <;> simp [hx, hf]
-  exact AlgHom.ext fun x ↦ by
-    simpa using DFunLike.congr_fun h (orderedEquiv q x)
+  apply operatorEquiv.injective
+  apply Operators.ext <;> apply Units.ext <;> simp [hx, hf]
 
 end QPainleve.IntegralTorus
