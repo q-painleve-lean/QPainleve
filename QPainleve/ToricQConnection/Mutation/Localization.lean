@@ -31,7 +31,7 @@ theorem mutationSubmonoid_def :
   Submonoid.subset_closure (Set.mem_range_self i)
 
 /-- Containment of the mutation submonoid can be checked on the orbit factors. -/
-theorem mutationSubmonoid_le_iff {M : Submonoid A} :
+@[simp] theorem mutationSubmonoid_le_iff {M : Submonoid A} :
     mutationSubmonoid q C ≤ M ↔ ∀ i : ℤ, 1 - q ^ i • C ∈ M :=
   Submonoid.closure_le.trans Set.range_subset_iff
 
@@ -42,6 +42,16 @@ theorem mem_mutationSubmonoid_iff {x : A} :
   ⟨fun hx _ hM ↦ (mutationSubmonoid_le_iff q C).mpr hM hx,
     fun hx ↦ hx _ (sub_mem_mutationSubmonoid q C)⟩
 
+/-- Shifting the starting ratio along its orbit preserves the generated submonoid. -/
+@[simp] theorem mutationSubmonoid_zpow_smul {R A : Type*} [Monoid R] [Monoid A] [Sub A]
+    [MulAction R A] (q : Rˣ) (C : A) (u : ℤ) :
+    mutationSubmonoid q (q ^ u • C) = mutationSubmonoid q C := by
+  unfold mutationSubmonoid
+  congr 1
+  convert (Equiv.addRight u).surjective.range_comp (fun i : ℤ ↦ 1 - q ^ i • C) using 2
+  funext i
+  simp only [Function.comp_apply, Equiv.coe_addRight, zpow_add, mul_smul]
+
 end Generators
 
 section Map
@@ -49,17 +59,20 @@ section Map
 variable {R A : Type*} [CommSemiring R] [Ring A] [Algebra R A]
   (q : Rˣ) (C : A)
 
-/-- An algebra map carrying C to any translate of D maps the two
-multiplicative sets onto one another. -/
-theorem map_mutationSubmonoid {B : Type*} [Ring B] [Algebra R B]
+/-- An algebra map takes the mutation submonoid onto that of the image ratio. -/
+@[simp] theorem map_mutationSubmonoid {B : Type*} [Ring B] [Algebra R B]
+    {F : Type*} [FunLike F A B] [AlgHomClass F R A B] (f : F) :
+    (mutationSubmonoid q C).map f = mutationSubmonoid q (f C) := by
+  rw [mutationSubmonoid, mutationSubmonoid, MonoidHom.map_mclosure, ← Set.range_comp]
+  simp only [Function.comp_def, map_sub, map_one, Units.smul_def, map_smul]
+
+/-- A map taking the ratio to a translate identifies the corresponding
+multiplicative sets used by the two localizations. -/
+theorem map_mutationSubmonoid_of_shift {B : Type*} [Ring B] [Algebra R B]
     {F : Type*} [FunLike F A B] [AlgHomClass F R A B] (f : F) {D : B} {u : ℤ}
     (hf : f C = q ^ u • D) :
     (mutationSubmonoid q C).map f = mutationSubmonoid q D := by
-  rw [mutationSubmonoid, mutationSubmonoid, MonoidHom.map_mclosure, ← Set.range_comp]
-  congr 1
-  convert (Equiv.addRight u).surjective.range_comp (fun i : ℤ ↦ 1 - q ^ i • D) using 2
-  funext i
-  simp [Units.smul_def, hf, zpow_add, mul_smul]
+  rw [map_mutationSubmonoid, hf, mutationSubmonoid_zpow_smul]
 
 end Map
 
@@ -92,9 +105,9 @@ theorem mutationFactor_add_localization {B : Type*} [CommRing B] [Algebra R B]
     mutationFactor (isUnit_sub_mutation q D T) (u + v) =
       mutationFactor (isUnit_sub_mutation q D T) u *
         Units.map (IsLocalization.algEquivOfAlgEquiv S T e
-          (map_mutationSubmonoid q C e he)).toMonoidHom
+          (map_mutationSubmonoid_of_shift q C e he)).toMonoidHom
           (mutationFactor (isUnit_sub_mutation q C S) v) := by
-  let g := IsLocalization.algEquivOfAlgEquiv S T e (map_mutationSubmonoid q C e he)
+  let g := IsLocalization.algEquivOfAlgEquiv S T e (map_mutationSubmonoid_of_shift q C e he)
   have hg : g (algebraMap A S C) = q ^ u • algebraMap B T D := by
     unfold g
     rw [IsLocalization.algEquivOfAlgEquiv_eq, he]
