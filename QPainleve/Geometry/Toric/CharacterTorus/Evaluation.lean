@@ -7,7 +7,7 @@ module
 
 public import Mathlib.LinearAlgebra.Basis.Prod
 public import QPainleve.Geometry.Toric.CharacterTorus.Product
-public import TauCeti.CategoryTheory.Monoidal.Grp.Translation
+public import TauCeti.CategoryTheory.Monoidal.Grp.Translation.Basic
 
 /-!
 # Evaluation with variable centers
@@ -151,7 +151,7 @@ private theorem eval_eq_mul (v : A →+ N) :
         ((AddMonoidHom.inr A N).comp v).toMultiplicative := by
     exact MonoidHom.ext fun a ↦
       Prod.ext (add_zero a.toAdd).symm (zero_add (v a.toAdd)).symm
-  rw [evaluation_def, h, groupSchemeMap_mul (k := k)
+  rw [evaluation_def, h, groupSchemeMap_mul (R := k)
     (G := FGCommGrpCat.of (Multiplicative A)) (H := FGCommGrpCat.of (Multiplicative (A × N)))
     (AddMonoidHom.inl A N).toMultiplicative
     ((AddMonoidHom.inr A N).comp v).toMultiplicative,

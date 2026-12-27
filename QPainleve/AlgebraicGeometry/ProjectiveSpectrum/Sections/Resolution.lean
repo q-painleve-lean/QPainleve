@@ -10,7 +10,7 @@ public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Embeddin
 public import QPainleve.AlgebraicGeometry.RationalMap.ClosedImmersion
 public import QPainleve.AlgebraicGeometry.CartierDivisor.ZeroDivisor
 public import TauCeti.AlgebraicGeometry.LineBundle.Functoriality
-public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.CoordinateSection
+public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Coordinate.Section
 
 import QPainleve.AlgebraicGeometry.CartierDivisor.Pullback
 import QPainleve.AlgebraicGeometry.LineBundle.Pullback

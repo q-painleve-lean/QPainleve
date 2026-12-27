@@ -10,7 +10,7 @@ public import Mathlib.LinearAlgebra.Matrix.BilinearForm
 public import QPainleve.Algebra.Cluster.XMutation.Monomial
 
 import Mathlib.GroupTheory.IndexNSmul
-import TauCeti.LinearAlgebra.Submodule.Quotient
+import TauCeti.LinearAlgebra.LinearMap.Ker
 
 /-!
 # Charge kernels under cluster mutation

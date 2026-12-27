@@ -9,7 +9,7 @@ public import TauCeti.AlgebraicGeometry.ProjectiveBundle.BaseChange
 public import TauCeti.AlgebraicGeometry.ProjectiveBundle.Map
 
 import QPainleve.AlgebraicGeometry.Modules.GradedAlgebra.Sections
-import QPainleve.AlgebraicGeometry.Modules.GradedAlgebra.SymmetricAlgebraPullback
+import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.GradedAlgebra.SymmetricAlgebra.GradedPullback
 
 /-!
 # Projectivization under base change
@@ -93,12 +93,8 @@ theorem mapOfEpi_pullback_comp_pullbackHom (q : F ⟶ F') [Epi q.hom]
   have hg := projectiveBundle.irrelevant_le_map_of_epi q.hom
   have hg' := projectiveBundle.irrelevant_le_map_of_epi ((pullback f).map q).hom
   have hc : (pullbackGradedSymmetricAlgebraIso f F).hom ≫ g' =
-      p ≫ (pullbackGradedSymmetricAlgebraIso f F').hom := by
-    have h := (pullbackGradedSymmetricAlgebraNatIso f).hom.naturality q
-    simp only [Functor.comp_map, ← Iso.app_hom, pullbackGradedSymmetricAlgebraNatIso_app,
-      Iso.symm_hom] at h
-    rw [Iso.comp_inv_eq, Category.assoc] at h
-    exact (Iso.eq_inv_comp _).mp h
+      p ≫ (pullbackGradedSymmetricAlgebraIso f F').hom :=
+    (pullbackGradedSymmetricAlgebraIso_hom_naturality f F q).symm
   have hc' : (s F).hom ≫ g'.hom = p.hom ≫ (s F').hom := congrArg ι.map hc
   have hgs (U : X.Opens) (hU : IsAffineOpen U) :
       HomogeneousIdeal.irrelevant (A[(pullback f).obj F'].obj.gradedSectionsGrading U) ≤

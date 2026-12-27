@@ -11,7 +11,7 @@ public import QPainleve.AlgebraicGeometry.Chow.SurfaceIntersection
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Flat
 public import TauCeti.AlgebraicGeometry.Chow.SurfaceIntersection.ProperIntersection
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Basic
-public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.CoordinateSection
+public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Coordinate.Section
 public import TauCeti.AlgebraicGeometry.Scheme.Normal
 
 import TauCeti.AlgebraicGeometry.Chow.SurfaceIntersection.FiniteFlat

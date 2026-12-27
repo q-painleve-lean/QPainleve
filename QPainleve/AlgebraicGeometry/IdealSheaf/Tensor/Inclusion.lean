@@ -7,7 +7,7 @@ module
 
 public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Invertible
 public import TauCeti.AlgebraicGeometry.IdealSheaf.QuotientSequence
-public import TauCeti.AlgebraicGeometry.IdealSheaf.TensorSequence
+public import TauCeti.AlgebraicGeometry.IdealSheaf.Tensor.Sequence
 public import TauCeti.AlgebraicGeometry.VectorBundle.ProjectionFormula
 
 /-!

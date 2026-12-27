@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.CartierDivisor.SectionDivision
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Sections.RationalMap
-public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.CoordinateSection
+public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Coordinate.Section
 import QPainleve.AlgebraicGeometry.LineBundle.NonvanishingLocus
 import QPainleve.AlgebraicGeometry.RationalMap.Composition.Basic
 import TauCeti.AlgebraicGeometry.LineBundle.ProjectiveMap.TwistingSheaf

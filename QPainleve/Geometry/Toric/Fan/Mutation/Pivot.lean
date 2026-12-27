@@ -22,6 +22,7 @@ import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
 import QPainleve.LinearAlgebra.Dual.Basis
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 import TauCeti.AlgebraicGeometry.IdealSheaf.Comap
+import TauCeti.AlgebraicGeometry.IdealSheaf.Flat
 
 /-!
 # Toric mutation at the pivot fiber
@@ -539,7 +540,7 @@ private theorem comap_restrictedBoundaryIdeal_mutationPivotIso :
     projectiveLine.isReduced_subscheme_coordinateSectionCenter_zero 0
   have : IsReduced (D(1)).subscheme :=
     projectiveLine.isReduced_subscheme_coordinateSectionCenter_zero 1
-  rw [ker_blowupMap_subschemeι_inf, ker_blowupMap_subschemeι_inf, comap_inf_of_isOpenImmersion]
+  rw [ker_blowupMap_subschemeι_inf, ker_blowupMap_subschemeι_inf, comap_inf_of_flat]
   exact congrArg₂ (· ⊓ ·)
     (projectiveLine.comap_ker_blowupMap_coordinateSectionCenter_elementaryTransform
       f 0 (pivotBinomial_ne_zero c) 0)

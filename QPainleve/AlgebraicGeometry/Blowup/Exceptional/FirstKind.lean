@@ -53,7 +53,8 @@ theorem exists_iso_projectiveLine_pullback_exceptionalIdeal_of_closedPoint
         Nonempty (L.dual.obj ≅ Proj.twistingSheaf 𝒜 (-1)) := by
   obtain ⟨e, he, hL⟩ := exists_blowupExceptionalIsoProjectiveLine_of_closedPoint p hp hdim
   refine ⟨e, he, hL, (projectiveLine.nonempty_iso_twistingSheaf_iff _ _ (-1)).mpr ?_⟩
-  rw [← LineBundleClass.eulerDegree_mk, ← LineBundleClass.inv_mk, projectiveLine.eulerDegree_inv,
+  rw [← LineBundleClass.eulerDegree_mk, ← LineBundleClass.inv_mk,
+    LineBundleClass.eulerDegree_inv_of_isIntegral,
     LineBundleClass.eulerDegree_mk, (projectiveLine.nonempty_iso_twistingSheaf_iff _ _ 1).mp hL]
 
 end AlgebraicGeometry.Scheme.IdealSheafData

@@ -97,7 +97,7 @@ theorem hirzebruchPicardBasis_zero_eq_pullback_characterRuling :
   have hH : (LineBundleClass.mk hP.toInvertibleSheaf)⁻¹ = rulingLineClass := by
     apply Additive.ofMul.injective
     apply (projectiveLine.picardDegreeEquiv k₀).injective
-    rw [projectiveLine.picardDegreeEquiv_apply, toMul_ofMul, projectiveLine.eulerDegree_inv,
+    rw [projectiveLine.picardDegreeEquiv_apply, toMul_ofMul, eulerDegree_inv_of_isIntegral,
       LineBundleClass.eulerDegree_mk, p.eulerDegree_ker_of_smooth hp]
     simp only [ofMul_toMul, AddEquiv.apply_symm_apply, neg_neg]
   rw [← hH, ← hFC, pullback_inv,

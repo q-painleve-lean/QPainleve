@@ -12,7 +12,7 @@ public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 public import QPainleve.AlgebraicGeometry.Blowup.Exceptional.Class
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Cohomology
 import TauCeti.AlgebraicGeometry.Blowup.Point.EulerCharacteristic
-import TauCeti.AlgebraicGeometry.Cohomology.ProjectiveLine.NegativeTwist
+import TauCeti.AlgebraicGeometry.Cohomology.ProjectiveLine.TwistingSheaf.NegativeTwist
 import TauCeti.AlgebraicGeometry.IdealSheaf.EulerCharacteristic
 import TauCeti.AlgebraicGeometry.IdealSheaf.ResidueField
 import TauCeti.AlgebraicGeometry.Morphisms.Smooth.Regular

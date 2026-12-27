@@ -228,7 +228,7 @@ theorem hirzebruch_ruling_fiber_of_degree_zero
   have hyH : (LineBundleClass.mk hyC.toInvertibleSheaf)⁻¹ = H := by
     apply Additive.ofMul.injective
     apply (projectiveLine.picardDegreeEquiv K).injective
-    rw [projectiveLine.picardDegreeEquiv_apply, toMul_ofMul, projectiveLine.eulerDegree_inv,
+    rw [projectiveLine.picardDegreeEquiv_apply, toMul_ofMul, eulerDegree_inv_of_isIntegral,
       LineBundleClass.eulerDegree_mk, y.eulerDegree_ker_of_smooth hy]
     simp only [ofMul_toMul, AddEquiv.apply_symm_apply, neg_neg]
   have hclass : (LineBundleClass.mk hI.toInvertibleSheaf)⁻¹ = (Additive.toMul (C 0)) := by

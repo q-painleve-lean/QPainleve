@@ -461,7 +461,8 @@ theorem exists_relativeProjPolynomialChart {X : Scheme.{u}} {r : ℕ} (E : Fixed
         IsPullback (toSpecCoeff P ≫ U.property.isoSpec.inv) j U.toOpens.ι A.relativeProjToBase ∧
         ∀ n : ℤ, Nonempty ((Scheme.Modules.pullback j).obj (A.relativeProjTwistingSheaf n) ≅
           twistingSheaf P n) := by
-  obtain ⟨V, hV, hxV, hVW, ⟨b⟩⟩ := E.exists_isAffineOpen_basis_sections hx
+  obtain ⟨V, hV, hxV, hVW, ⟨b⟩⟩ := E.obj.exists_isAffineOpen_basis_sections hx
+  rw [E.rank_apply] at b
   let U : X.AffineZariskiSite := ⟨V, hV⟩
   let F := (FiniteLocallyFreeSheaf.toQuasicoherent X).obj E.obj
   have b' : Module.Basis (ULift.{u} (Fin r)) Γ(X, V)

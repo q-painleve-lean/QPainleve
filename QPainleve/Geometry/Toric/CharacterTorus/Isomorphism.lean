@@ -9,7 +9,7 @@ import Mathlib.CategoryTheory.HomCongr
 import QPainleve.Algebra.AlgebraicGroup.DiagonalizableGroup.Scheme.Basic
 public import QPainleve.Algebra.MonoidAlgebra.Isomorphism
 public import TauCeti.Algebra.AlgebraicGroup.DiagonalizableGroup.Scheme.Points
-public import TauCeti.CategoryTheory.Monoidal.Grp.Translation
+public import TauCeti.CategoryTheory.Monoidal.Grp.Translation.Basic
 
 /-!
 # Isomorphisms of split tori

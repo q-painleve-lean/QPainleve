@@ -86,17 +86,4 @@ instance (G : FGCommGrpCat.{u}) : IsIso (groupSchemeUniversalPoint (k := k) G) :
   simp only [AlgHom.id_toRingHom, CommRingCat.ofHom_id, Spec.map_id, Category.id_comp]
   exact (eqToIso (groupScheme_X_left k G).symm).isIso_hom
 
-/-- Pointwise multiplication of character homomorphisms induces pointwise multiplication
-of the corresponding morphisms of diagonalizable schemes. -/
-theorem groupSchemeMap_mul (f g : G →* H) :
-    (groupSchemeMap k (FGCommGrpCat.ofHom (f * g))).hom.hom =
-      (groupSchemeMap k (FGCommGrpCat.ofHom f)).hom.hom *
-        (groupSchemeMap k (FGCommGrpCat.ofHom g)).hom.hom := by
-  let p := groupSchemeUniversalPoint (k := k) H
-  apply (cancel_epi p).mp
-  apply (schemePointsMulEquiv G).injective
-  simp only [MonObj.comp_mul, map_mul, schemePointsMulEquiv_groupSchemeMap,
-    FGCommGrpCat.hom_hom_ofHom]
-  exact MonoidHom.ext fun a ↦ map_mul (schemePointsMulEquiv H p) (f a) (g a)
-
 end TauCeti.DiagonalizableGroup

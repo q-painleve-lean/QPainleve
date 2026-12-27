@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus
-public import TauCeti.AlgebraicGeometry.Descent.Contraction
+public import TauCeti.AlgebraicGeometry.Descent.Contraction.Basic
 
 import QPainleve.Data.Set.Function
 
