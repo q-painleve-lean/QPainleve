@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.Algebra.QuantumTorus.Basic
+import Mathlib.Algebra.Divisibility.Prod
 import TauCeti.LinearAlgebra.Determinant.Prod
 import TauCeti.LinearAlgebra.BilinearMap.Multilinear
 
@@ -32,11 +33,8 @@ theorem ε_def (m : ℤ × ℤ) :
 theorem ε_eq_zero_iff (m : ℤ × ℤ) : ε m = 0 ↔ Even m := by
   rw [ε_def]
   simp only [ite_eq_left_iff, one_ne_zero, imp_false, not_not, ← Int.even_iff]
-  constructor
-  · rintro ⟨⟨a, ha⟩, ⟨b, hb⟩⟩
-    exact ⟨(a, b), Prod.ext ha hb⟩
-  · rintro ⟨a, rfl⟩
-    exact ⟨⟨a.1, rfl⟩, ⟨a.2, rfl⟩⟩
+  rw [even_iff_two_dvd, even_iff_two_dvd, even_iff_two_dvd, prod_dvd_iff]
+  rfl
 
 @[simp] theorem ε_zero : ε 0 = 0 := by decide
 
@@ -89,6 +87,11 @@ def skew : LinearMap.BilinForm ℤ (ℤ × ℤ) :=
 
 theorem skew_apply (m n : ℤ × ℤ) : skew m n = m.2 * n.1 - n.2 * m.1 := by
   simp [skew, MultilinearMap.toBilinMap_apply, Module.Basis.det_finTwoProd_apply, mul_comm]
+
+/-- The alternating commutator pairing used by the normalized quantum torus. -/
+theorem skew_isAlt : skew.IsAlt := by
+  intro m
+  rw [skew_apply, sub_self]
 
 /-- Integral multiplication exponent. -/
 def twist (m n : ℤ × ℤ) : ℤ := ordered m n + weight m + weight n - weight (m + n)
@@ -144,10 +147,6 @@ def basis : Module.Basis (ℤ × ℤ) R (Torus q) :=
 @[simp] theorem basis_apply (m : ℤ × ℤ) : basis q m = Z q m := by
   simp [basis, Z]
 
-@[simp] theorem basis_repr_Z (m : ℤ × ℤ) :
-    (basis q).repr (Z q m) = Finsupp.single m 1 := by
-  rw [← basis_apply, Module.Basis.repr_self]
-
 @[simp] theorem Z_mul (m n : ℤ × ℤ) :
     Z q m * Z q n = ((q ^ twist m n : Rˣ) : R) • Z q (m + n) :=
   TwistedMonoidAlgebra.of_mul_of ..
@@ -178,6 +177,8 @@ def ZUnit (m : ℤ × ℤ) : (Torus q)ˣ :=
   (TwistedMonoidAlgebra.isUnit_of (α := factor q) (ofAdd m)).unit
 
 @[simp] theorem val_ZUnit (m : ℤ × ℤ) : (ZUnit q m : Torus q) = Z q m := (rfl)
+
+@[simp] theorem isUnit_Z (m : ℤ × ℤ) : IsUnit (Z q m) := (ZUnit q m).isUnit
 
 @[simp] theorem val_inv_ZUnit (m : ℤ × ℤ) :
     (↑(ZUnit q m)⁻¹ : Torus q) = ((q ^ ε m : Rˣ) : R) • Z q (-m) := by
@@ -351,7 +352,11 @@ def operatorEquiv : (Torus q →ₐ[R] A) ≃ Operators q A where
 theorem algHom_ext_of_generators {f g : Torus q →ₐ[R] A}
     (hx : f (Z q (1, 0)) = g (Z q (1, 0))) (hf : f (Z q (0, 1)) = g (Z q (0, 1))) :
     f = g := by
-  apply operatorEquiv.injective
-  apply Operators.ext <;> apply Units.ext <;> simp [hx, hf]
+  have h : f.comp (orderedEquiv q).symm.toAlgHom = g.comp (orderedEquiv q).symm.toAlgHom := by
+    apply QuantumTorus.algHom_ext_of_basis (Module.Basis.finTwoProd ℤ)
+    intro i
+    fin_cases i <;> simp [hx, hf]
+  exact AlgHom.ext fun x ↦ by
+    simpa using DFunLike.congr_fun h (orderedEquiv q x)
 
 end QPainleve.IntegralTorus
