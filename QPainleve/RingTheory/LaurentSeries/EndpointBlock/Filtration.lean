@@ -7,7 +7,7 @@ module
 
 public import QPainleve.RingTheory.LaurentSeries.EndpointBlock.Character
 public import QPainleve.Algebra.Module.Filtration.Vanishing
-import QPainleve.Data.ZMod.IntCast
+public import QPainleve.RingTheory.LaurentSeries.Cyclic.Coefficient
 
 /-!
 # Endpoint coefficients and their transport
@@ -18,7 +18,7 @@ threshold defines the filtration even for a nonreduced coefficient ring.
 
 public noncomputable section
 
-open HahnSeries TauCeti.LaurentSeries
+open HahnSeries TauCeti.LaurentSeries QPainleve.LaurentSeries
 open LinearMap (vanishingStep mem_vanishingStep)
 open scoped LaurentSeries
 
@@ -26,16 +26,6 @@ namespace QPainleve.EndpointBlock
 
 variable {R : Type*} [CommSemiring R] {m : ℕ} [NeZero m]
 local notation "V" => (ZMod m → R⸨X⸩)
-
-omit [NeZero m] in
-/-- Coefficient at degree s in the residue basis, before normalizing by τ. -/
-def degreeCoeff (R : Type*) [CommSemiring R] (m : ℕ) (s : ℤ) :
-    (ZMod m → R⸨X⸩) →ₗ[R] R :=
-  (HahnSeries.coeff.linearMap (s / (m : ℤ))).comp (LinearMap.proj (s : ZMod m))
-
-omit [NeZero m] in
-theorem degreeCoeff_apply (s : ℤ) (x : V) :
-    degreeCoeff R m s x = (x (s : ZMod m)).coeff (s / m) := by rfl
 
 variable (p τ : Rˣ) (a ℓ n : ℤ)
 
@@ -46,7 +36,7 @@ omit [NeZero m] in
 
 omit [NeZero m] in
 /-- A signed monomial has no coefficient away from its own degree. -/
-theorem degreeCoeff_monomial_of_ne (τ : Rˣ) (n : ℤ) {s k : ℤ} (h : k ≠ s) :
+@[simp] theorem degreeCoeff_monomial_of_ne (τ : Rˣ) (n : ℤ) {s k : ℤ} (h : k ≠ s) :
     degreeCoeff R m k (monomial m τ n s) = 0 := by
   rw [degreeCoeff_apply, monomial_def]
   by_cases he : (k : ZMod m) = s
@@ -63,10 +53,7 @@ theorem degreeCoeff_unitX (s k : ℤ) (x : V) :
 theorem degreeCoeff_frobenius (s : ℤ) (x : V) :
     degreeCoeff R m (s + a) (frobenius m p τ a ℓ n x) =
       (↑(weight τ a ℓ n (s : ZMod m) * p ^ (s / m)) : R) * degreeCoeff R m s x := by
-  have hd : (s + a) / (m : ℤ) = (a + (s : ZMod m).val) / m + s / m := by
-    simpa using (ZMod.ediv_add_val_add_ediv a s (0 : ZMod m)).symm
-  rw [degreeCoeff_apply, Int.cast_add, frobenius_apply_add, coeff_single_mul,
-    hd, add_sub_cancel_left, coeff_rescale, Units.val_mul, mul_assoc, degreeCoeff_apply]
+  rw [frobenius_eq_mulVec, degreeCoeff_cyclicMonomialMatrix_mulVec]
 
 /-- On arbitrary Laurent series a full turn followed by removal of the local
 coordinate power is diagonal on every coefficient. -/
@@ -88,9 +75,9 @@ private theorem degreeCoeff_positive_turn {p τ : Rˣ} {r i : ℤ} (hq : p ^ r =
       c • monomial m τ n s) :
     degreeCoeff R m s (action m τ a ℓ n q hq (Z q (i, m)) x) = c * degreeCoeff R m s x := by
   have hh := congrArg (degreeCoeff R m s) he
-  rw [action_Z, hi, map_smul, degreeCoeff_full_turn p τ a ℓ n h, map_smul, smul_eq_mul,
+  rw [action_Z_natCast, hi, map_smul, degreeCoeff_full_turn p τ a ℓ n h, map_smul, smul_eq_mul,
     smul_eq_mul, ← mul_assoc, degreeCoeff_monomial] at hh
-  rw [action_Z, hi, map_smul, degreeCoeff_full_turn p τ a ℓ n h, smul_eq_mul,
+  rw [action_Z_natCast, hi, map_smul, degreeCoeff_full_turn p τ a ℓ n h, smul_eq_mul,
     ← mul_assoc, (τ ^ (n * (s / m))).isUnit.mul_left_inj.mp hh]
 
 /-- At zero the coefficient at degree s intertwines the boundary character
@@ -162,15 +149,16 @@ theorem iInf_step_eq_bot (R : Type*) [CommSemiring R] (m : ℕ) [NeZero m] :
   rw [Pi.zero_apply, coeff_zero, ← degreeCoeff_val_add_mul]
   exact (Submodule.mem_iInf _).mp hx _
 
-variable {A : Module.End R (ZMod m → R⸨X⸩)} {c : ℤ → R}
-
-omit [NeZero m] in
-/-- A coefficientwise scalar action preserves every lower bound. -/
-theorem step_le_comap_of_diagonal
-    (ha : ∀ i x, degreeCoeff R m i (A x) = c i * degreeCoeff R m i x) (s : ℤ) :
-    vanishingStep (degreeCoeff R m) s ≤ (vanishingStep (degreeCoeff R m) s).comap A := by
-  intro x hx
-  exact (mem_vanishingStep _).mpr fun i hi ↦ by
-    rw [ha, (mem_vanishingStep _).mp hx i hi, mul_zero]
+/-- Every finite family of Laurent series has a common lower degree bound. -/
+theorem iSup_step_eq_top (R : Type*) [CommSemiring R] (m : ℕ) [NeZero m] :
+    ⨆ s, vanishingStep (degreeCoeff R m) s = ⊤ := by
+  rw [LinearMap.iSup_vanishingStep_eq_top_iff]
+  intro x
+  obtain ⟨N, hN⟩ := exists_forall_mem_lattice R x
+  refine ⟨m * N, fun s hs ↦ le_of_not_gt fun h ↦ hs ?_⟩
+  change degreeCoeff R m s x = 0
+  rw [degreeCoeff_apply]
+  exact (mem_lattice_iff ..).mp (hN _) _ <|
+    (Int.ediv_lt_iff_lt_mul (by exact_mod_cast NeZero.pos m)).mpr (by rwa [mul_comm N])
 
 end QPainleve.EndpointBlock

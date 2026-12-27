@@ -51,12 +51,21 @@ theorem operators_X_zpow (k : ℤ) (x : V) :
   simp only [operators, ← map_zpow, ← zpow_mul]
   rfl
 
+/-- Signed powers of the second generator act by integer powers of the
+Frobenius automorphism. -/
+theorem operators_F_zpow (k : ℤ) (x : V) :
+    (↑((operators m p τ a ℓ n r).F ^ k) : Module.End R V) x =
+      (frobenius m p τ a ℓ n ^ k) x := by
+  change (LinearMap.GeneralLinearGroup.generalLinearEquiv R V
+    ((operators m p τ a ℓ n r).F ^ k)) x = _
+  rw [map_zpow]
+  rfl
+
 /-- Natural powers of the second generator act by iterated Frobenius. -/
 theorem operators_F_pow (k : ℕ) (x : V) :
     (↑((operators m p τ a ℓ n r).F ^ k) : Module.End R V) x =
       (frobenius m p τ a ℓ n)^[k] x := by
-  rw [Units.val_pow_eq_pow_val, pow_apply_eq_iterate]
-  rfl
+  rw [← zpow_natCast, operators_F_zpow, zpow_natCast, pow_apply_eq_iterate]
 
 variable {p r} (q : Rˣ)
 
@@ -64,13 +73,19 @@ variable {p r} (q : Rˣ)
 def action (h : p ^ r = q) : IntegralTorus.Torus q →ₐ[R] Module.End R V :=
   h ▸ (operators m p τ a ℓ n r).lift
 
-theorem action_Z (h : p ^ r = q) (i : ℤ) (j : ℕ) (x : V) :
+@[simp] theorem action_Z (h : p ^ r = q) (i : ℤ) (j : ℤ) (x : V) :
+    action m τ a ℓ n q h (IntegralTorus.Z q (i, j)) x =
+      (↑(q ^ IntegralTorus.weight (i, j)) : R) •
+        (unitX ^ (r * i) : R⸨X⸩ˣ) • (frobenius m p τ a ℓ n ^ j) x := by
+  subst q
+  rw [action, IntegralTorus.Operators.lift_Z, Units.val_mul, LinearMap.smul_apply,
+    mul_apply_eq_comp, operators_X_zpow, operators_F_zpow]
+
+theorem action_Z_natCast (h : p ^ r = q) (i : ℤ) (j : ℕ) (x : V) :
     action m τ a ℓ n q h (IntegralTorus.Z q (i, j)) x =
       (↑(q ^ IntegralTorus.weight (i, j)) : R) •
         (unitX ^ (r * i) : R⸨X⸩ˣ) • (frobenius m p τ a ℓ n)^[j] x := by
-  subst q
-  rw [action, IntegralTorus.Operators.lift_Z, Units.val_mul, LinearMap.smul_apply,
-    mul_apply_eq_comp, operators_X_zpow, zpow_natCast, operators_F_pow]
+  rw [action_Z, zpow_natCast, pow_apply_eq_iterate]
 
 end QPainleve.EndpointBlock
 
@@ -86,8 +101,9 @@ theorem action_Z_zero_monomial (h : (m : ℤ) * ℓ + a * n = 1) (s : ℤ) :
     action m t a ℓ n q (zpow_one q) (Z q (-a, m)) (monomial m t n s) =
       (↑(q ^ s * t) : R) • monomial m t n s := by
   have hc : IsCoprime a (m : ℤ) := ⟨n, ℓ, by linear_combination h⟩
-  rw [action_Z, one_mul, iterate_frobenius_monomial q t a ℓ n h, weight_neg_fst_of_isCoprime hc,
-    ← mul_smul, ← mul_assoc, ← Units.val_mul, ← zpow_add, Units.val_mul]
+  rw [action_Z_natCast, one_mul, iterate_frobenius_monomial q t a ℓ n h,
+    weight_neg_fst_of_isCoprime hc, ← mul_smul, ← mul_assoc, ← Units.val_mul, ← zpow_add,
+    Units.val_mul]
   ring_nf
 
 /-- At infinity the ambient degree of the monomial is s − m. -/
@@ -100,8 +116,9 @@ theorem action_Z_infty_monomial (h : (m : ℤ) * ℓ + a * n = 1) (s : ℤ) :
   have he : ρ (Z q (a, m)) (monomial m t⁻¹ n s) =
       (↑(q ^ ((m : ℤ) - 1 - s) * t⁻¹) : R) • monomial m t⁻¹ n s := by
     unfold ρ
-    rw [action_Z, neg_one_mul, iterate_frobenius_monomial q⁻¹ t⁻¹ a ℓ n h, weight_of_isCoprime hc,
-      ← mul_smul, ← mul_assoc, ← Units.val_mul, inv_zpow, ← zpow_neg, ← zpow_add, Units.val_mul]
+    rw [action_Z_natCast, neg_one_mul, iterate_frobenius_monomial q⁻¹ t⁻¹ a ℓ n h,
+      weight_of_isCoprime hc, ← mul_smul, ← mul_assoc, ← Units.val_mul, inv_zpow, ← zpow_neg,
+      ← zpow_add, Units.val_mul]
     ring_nf
   have hh := apply_Z_neg_of_eigen ρ he
   rw [ε_of_isCoprime hc, mul_inv, inv_inv, ← mul_assoc, ← zpow_neg, ← zpow_add] at hh

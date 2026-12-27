@@ -255,6 +255,17 @@ theorem ZUnit_inv_eq_map_mul (m : ℤ × ℤ) :
       Units.map (algebraMap R (Torus q)) (q ^ twist m n) * ZUnit q (m + n) :=
   Units.ext <| by simp [Algebra.smul_def, -map_zpow]
 
+/-- The eigenvalue of the opposite character includes the parity correction. -/
+theorem apply_Z_neg_of_eigen {M : Type*} [AddCommMonoid M] [Module R M]
+    {q t : Rˣ} (ρ : Torus q →ₐ[R] Module.End R M) {v : ℤ × ℤ} {x : M}
+    (h : ρ (Z q v) x = (t : R) • x) :
+    ρ (Z q (-v)) x = (↑(q ^ (-ε v) * t⁻¹) : R) • x := by
+  have he := congrArg (fun z ↦ ρ z x) (Z_mul q (-v) (- -v))
+  rw [map_mul, mul_apply_eq_comp, twist_neg, ε_neg, add_neg_cancel, Z_zero, map_smul,
+    map_one, LinearMap.smul_apply, one_apply_eq_self, neg_neg, h, map_smul] at he
+  rw [mul_comm, Units.val_mul, mul_smul, ← he, ← mul_smul, ← Units.val_mul,
+    inv_mul_cancel, Units.val_one, one_smul]
+
 /-- Change to the ordered monomials, without adjoining a square root. -/
 def orderedEquiv : Torus q ≃ₐ[R] QuantumTorus R (ℤ × ℤ) q ordered :=
   TwistedMonoidAlgebra.equivOfCoboundary (QuantumTorus.factorSet q ordered) (factor q)
