@@ -62,7 +62,9 @@ def CompatibleHom.descend (hf : D.CompatibleHom E f) : D.descended →ₗ[R] E.d
 @[simp] theorem CompatibleHom.descend_id (D : ModuleDescent R S M) :
     D.compatibleHom_id.descend = LinearMap.id := by rfl
 
-theorem CompatibleHom.descend_comp (hg : E.CompatibleHom F g) (hf : D.CompatibleHom E f) :
+-- Only this direction exposes the middle descent datum to simp. In the other
+-- direction it occurs solely inside the proof of compatibility.
+@[simp ←] theorem CompatibleHom.descend_comp (hg : E.CompatibleHom F g) (hf : D.CompatibleHom E f) :
     (hg.comp hf).descend = hg.descend ∘ₗ hf.descend := by rfl
 
 variable {e : M ≃ₗ[S] N}
@@ -146,6 +148,15 @@ def extendEquiv (u : D.descended ≃ₗ[R] E.descended) : M ≃ₗ[S] N :=
 
 @[simp] theorem extendEquiv_coe (u : D.descended ≃ₗ[R] E.descended) (x : D.descended) :
     D.extendEquiv E u x = u x := D.extendHom_coe E u.toLinearMap x
+
+@[simp] theorem extendEquiv_symm_coe (u : D.descended ≃ₗ[R] E.descended) (y : E.descended) :
+    (D.extendEquiv E u).symm y = u.symm y := E.extendHom_coe D u.symm.toLinearMap y
+
+@[simp] theorem extendEquiv_toLinearMap (u : D.descended ≃ₗ[R] E.descended) :
+    (D.extendEquiv E u).toLinearMap = D.extendHom E u.toLinearMap := by rfl
+
+@[simp] theorem extendEquiv_symm_toLinearMap (u : D.descended ≃ₗ[R] E.descended) :
+    (D.extendEquiv E u).symm.toLinearMap = E.extendHom D u.symm.toLinearMap := by rfl
 
 /-- Isomorphisms of the fixed modules correspond to compatible local isomorphisms. -/
 def isoEquiv : {e : M ≃ₗ[S] N // D.CompatibleHom E e.toLinearMap} ≃
