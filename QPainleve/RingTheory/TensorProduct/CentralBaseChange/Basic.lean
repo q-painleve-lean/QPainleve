@@ -33,7 +33,7 @@ attribute [local instance low] TauCeti.CentralBaseChange.module
   rw [he]
   rfl
 
-variable {A M : Type*} [CommSemiring A] [Algebra R A]
+variable {A M : Type*} [Semiring A] [Algebra R A]
   [AddCommMonoid M] [Module R M] [Module A M] [IsScalarTower R A M]
 
 /-- View maps into the centrally extended regular module as linear forms
