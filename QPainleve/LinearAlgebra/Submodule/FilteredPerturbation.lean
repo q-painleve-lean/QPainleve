@@ -19,12 +19,12 @@ public section
 namespace TauCeti.IsCompleteFiltration
 
 variable {R S M N : Type*} [Ring R] [Ring S] [AddCommGroup M] [Module R M]
-  [AddCommGroup N] [Module S N] {σ : R →+* S}
+  [AddCommGroup N] [Module S N]
   {F : ℕ → Submodule R M} {G : ℕ → Submodule S N}
 
 /-- A perturbation of strictly higher filtration degree preserves bijectivity between
 the initial steps of a complete source and its filtered image. -/
-theorem bijOn_sub_of_bijOn (hF : IsCompleteFiltration F) {f g : M →ₛₗ[σ] N}
+theorem bijOn_sub_of_bijOn (hF : IsCompleteFiltration F) {f g : M →+ N}
     (hf : ∀ n, Set.BijOn f (F n) (G n))
     (hg : ∀ n, Set.MapsTo g (F n) (G (n + 1))) :
     Set.BijOn (f - g) (F 0) (G 0) := by
@@ -38,7 +38,8 @@ theorem bijOn_sub_of_bijOn (hF : IsCompleteFiltration F) {f g : M →ₛₗ[σ] 
       obtain ⟨z, hz, he⟩ := (hf n).surjOn (hy n)
       rwa [← (hf 0).injOn (hF.antitone (Nat.zero_le n) hz) hx he]
     rw [h, map_zero]
-  refine hF.bijOn_of_graded hs _ (fun n x hx ↦
+  refine (hF.restrictScalars ℤ).bijOn_of_graded (G := fun n ↦ (G n).restrictScalars ℤ)
+    hs (f - g).toIntLinearMap (fun n x hx ↦
     (G n).sub_mem ((hf n).mapsTo hx) (ha (Nat.le_succ n) (hg n hx))) ?_ ?_
   · intro n x hx h
     have hu : f x ∈ G (n + 1) := by
@@ -98,8 +99,8 @@ theorem bijOn_twisted_difference (hF : IsCompleteFiltration F)
     (hT : ∀ n, Set.BijOn (fun x ↦ x - T x) (F n) (G n))
     (he : ∀ n, ∀ x ∈ G n, e * x ∈ G (n + 1)) :
     Set.BijOn (fun x ↦ x - (1 + e) * T x) (F 0) (G 0) := by
-  have hb := (hF.restrictScalars ℤ).bijOn_sub_of_bijOn (G := fun n ↦ (G n).restrictScalars ℤ)
-    (f := 1 - T.toIntLinearMap) (g := (LinearMap.mulLeft ℤ e).comp T.toIntLinearMap)
+  have hb := hF.bijOn_sub_of_bijOn (G := G)
+    (f := AddMonoidHom.id A - T) (g := (AddMonoidHom.mulLeft e).comp T)
     hT fun n x hx ↦ he n (T x) (by
       simpa using (G n).sub_mem (hle n hx) ((hT n).mapsTo hx))
   exact hb.congr fun x _ ↦ by simp [add_mul, sub_sub]
