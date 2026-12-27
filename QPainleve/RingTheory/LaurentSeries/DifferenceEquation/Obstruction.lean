@@ -166,9 +166,8 @@ theorem bijOn_sub_cyclicMatrixShift_iff :
       FullProductCondition a b u v q c := by
   refine ⟨fun h ↦ fullProductCondition_of_subset_range_sub ha hb fun Y hy ↦ ?_,
     fun h ↦ h.bijOn_sub ha hb⟩
-  obtain ⟨X, _, he⟩ := h.surjOn (cyclicMatrixLattice_antitone R
+  exact h.subset_range (cyclicMatrixLattice_antitone R
     (add_le_of_nonpos_right (min_le_left _ _)) hy)
-  exact ⟨X, he⟩
 
 /-- The same obstruction detects bijectivity of the reverse difference,
 with its own slope loss in the target. -/
@@ -179,7 +178,7 @@ theorem bijOn_symm_sub_cyclicMatrixShift_iff :
       FullProductCondition a b u v q c := by
   refine ⟨fun h ↦ fullProductCondition_of_subset_range_sub ha hb fun Y hy ↦ ?_,
     fun h ↦ h.bijOn_symm_sub ha hb⟩
-  obtain ⟨X, _, he⟩ := h.surjOn (cyclicMatrixLattice_antitone R
+  obtain ⟨X, he⟩ := h.subset_range (cyclicMatrixLattice_antitone R
     (add_le_of_nonpos_right (min_le_left _ _)) hy)
   exact ⟨(cyclicMatrixShift a b u v q).symm X, by simpa using he⟩
 
