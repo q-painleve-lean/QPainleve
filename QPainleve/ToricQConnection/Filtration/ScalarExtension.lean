@@ -7,7 +7,7 @@ module
 
 public import QPainleve.ToricQConnection.Filtration.Defs
 import QPainleve.LinearAlgebra.TensorProduct.Intersection
-import QPainleve.RingTheory.Pure.BaseChange
+import QPainleve.RingTheory.Pure.Basic
 import TauCeti.LinearAlgebra.TensorProduct.Submodule.Basic
 import TauCeti.LinearAlgebra.TensorProduct.Tower
 import TauCeti.LinearAlgebra.TensorProduct.ScalarExtension.Submodule
@@ -67,7 +67,7 @@ theorem WindowCondition.baseChange {χ : ℤ} {U : ι → Submodule R M}
     exact hs.rank h _
   · intro h
     rw [← hs.comparison h]
-    exact ((hs.injective h).baseChange S).range_subtype
+    exact isPure_subtype_baseChange S (hs.injective h)
   · intro h
     apply hi
     rw [← hs.comparison h, map_cancelBaseChange_baseChange_baseChange,
@@ -96,7 +96,7 @@ theorem HasToricFiltration.baseChange (hp : HasToricFiltration.{w} A wgt Z d q t
       (Units.map (algebraMap R S) q) (fun i ↦ Units.map (algebraMap R S) (t i))
       (fun i n ↦ (P i n).baseChange S) where
   antitone i _ _ h := baseChange_mono S (hp.antitone i h)
-  injective i n := ((hp.injective i n).baseChange S).range_subtype
+  injective i n := isPure_subtype_baseChange S (hp.injective i n)
   exhaustive i := by rw [← baseChange_iSup, hp.exhaustive, baseChange_top]
   separated T _ _ i := by
     let : Algebra R T := ((algebraMap S T).comp (algebraMap R S)).toAlgebra

@@ -7,7 +7,7 @@ module
 
 public import QPainleve.ToricQConnection.Filtration.ScalarExtension
 public import Mathlib.RingTheory.Flat.FaithfullyFlat.Basic
-import QPainleve.RingTheory.LocalProperties.Fiber.ProjectiveDescent
+import QPainleve.RingTheory.Flat.ProjectiveDescent
 import QPainleve.RingTheory.Pure.BaseChange
 import QPainleve.LinearAlgebra.TensorProduct.Intersection
 import TauCeti.LinearAlgebra.TensorProduct.Tower
@@ -51,7 +51,7 @@ theorem WindowCondition.of_baseChange [Finite ι] {T B : Type*}
     exact hs.rank h
   refine ⟨fun h ↦ (hp h).1, fun h ↦ (hp h).2.1, fun h ↦ (hp h).2.2, ?_, ?_, ?_⟩
   · intro h
-    apply isPure_subtype_of_baseChange (S := S)
+    apply (isPure_subtype_baseChange_iff (S := S)).mp
     rw [baseChange_iInf_of_flat S]
     exact hs.injective h
   · intro h
@@ -80,7 +80,7 @@ theorem HasToricFiltration.of_baseChange {S : Type z} [CommRing S] [Algebra R S]
       (fun i ↦ Units.map (algebraMap R S) (t i)) (fun i n ↦ (P i n).baseChange S)) :
     HasToricFiltration.{w} A wgt Z d q t P where
   antitone i _ _ h := (baseChange_le_iff (A := S)).mp (hp.antitone i h)
-  injective i n := isPure_subtype_of_baseChange (hp.injective i n)
+  injective i n := (isPure_subtype_baseChange_iff (S := S)).mp (hp.injective i n)
   exhaustive i := by
     apply baseChange_injective (A := S)
     rw [baseChange_top, baseChange_iSup, hp.exhaustive]
