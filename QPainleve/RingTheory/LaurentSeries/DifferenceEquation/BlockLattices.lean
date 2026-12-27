@@ -7,8 +7,8 @@ module
 
 public import QPainleve.RingTheory.LaurentSeries.DifferenceEquation.PositiveWeight
 public import Mathlib.LinearAlgebra.Pi
-import Mathlib.Data.ZMod.Units
-import Mathlib.RingTheory.Int.Basic
+import QPainleve.Data.Set.Prod
+import TauCeti.Data.ZMod.Units
 
 /-!
 # Lattice bijections for families of cyclic Hom blocks
@@ -41,10 +41,8 @@ theorem bijOn_cyclicMatrixShift_sub_id {m n : ℕ} [NeZero m] [NeZero n] {a b : 
       (cyclicMatrixLattice R R m n c)
       (cyclicMatrixLattice R R m n (c + min 0 ((a : ℚ) / m - (b : ℚ) / n))) := by
   let L := cyclicMatrixLattice R R m n (c + min 0 ((a : ℚ) / m - (b : ℚ) / n))
-  have hn : Set.BijOn (fun X : Matrix (ZMod m) (ZMod n) R⸨X⸩ ↦ -X) L L := by
-    refine ⟨fun _ hx ↦ L.neg_mem hx, fun _ _ _ _ he ↦ neg_inj.mp he, ?_⟩
-    intro y hy
-    exact ⟨-y, L.neg_mem hy, neg_neg y⟩
+  have hn : Set.BijOn (fun X : Matrix (ZMod m) (ZMod n) R⸨X⸩ ↦ -X) L L :=
+    (Equiv.neg _).bijOn fun _ ↦ L.neg_mem_iff
   have hd : Set.BijOn (fun X ↦ X - cyclicMatrixShift a b u v q X)
       (cyclicMatrixLattice R R m n c) L := by
     unfold L
@@ -55,13 +53,9 @@ theorem bijOn_cyclicMatrixShift_sub_id {m n : ℕ} [NeZero m] [NeZero n] {a b : 
       obtain rfl := Int.ofNat_injective hmn
       rw [sub_self, min_self, add_zero]
       exact bijOn_sub_cyclicMatrixShift_of_isUnit
-        ((ZMod.isUnit_intCast_iff_isCoprime _ _).mpr (by
-          rw [isCoprime_comm, Int.isCoprime_iff_nat_coprime, Int.natAbs_natCast]
-          exact ha)) u v q c (h rfl)
-    apply (bijOn_matrix_of_block (bijOn_one_sub_cyclicBlockShift a b
-      (fun p ↦ u p.1 * (v p.2)⁻¹) (fun _ ↦ q) he c)).congr
-    intro X _
-    simp only [cyclicMatrixShift_eq_curry, map_sub, LinearEquiv.apply_symm_apply]
+        (Int.isUnit_intCast_iff_gcd_eq_one.mpr ha) u v q c (h rfl)
+    exact (bijOn_sub_cyclicMonomialMatrix_mul_map_rescale_mul_inv a b u v q he c).congr
+      fun X _ ↦ by rw [cyclicMatrixShift_apply]
   exact (hn.comp hd).congr fun _ _ ↦ neg_sub _ _
 
 /-- For a collection of local Hom blocks, indexed for instance by an end and an
@@ -77,13 +71,8 @@ theorem bijOn_piMap_cyclicMatrixShift_sub_id {ι : Type*} {m n : ι → ℕ}
       (cyclicMatrixShift (a i) (b i) (u i) (v i) (q i)).toLinearMap - LinearMap.id)
       (Submodule.pi Set.univ fun i ↦ cyclicMatrixLattice R R (m i) (n i) (c i))
       (Submodule.pi Set.univ fun i ↦ cyclicMatrixLattice R R (m i) (n i)
-        (c i + min 0 ((a i : ℚ) / m i - (b i : ℚ) / n i))) := by
-  have hb' (i : ι) := bijOn_cyclicMatrixShift_sub_id (ha i) (hb i) (u i) (v i) (q i) (c i) (h i)
-  refine ⟨fun _ hx i hi ↦ (hb' i).mapsTo (hx i hi), ?_, ?_⟩
-  · intro X hX Y hY he
-    exact funext fun i ↦ (hb' i).injOn (hX i trivial) (hY i trivial) (congrFun he i)
-  intro Y hY
-  choose X hx he using fun i ↦ (hb' i).surjOn (hY i trivial)
-  exact ⟨X, fun i _ ↦ hx i, funext he⟩
+        (c i + min 0 ((a i : ℚ) / m i - (b i : ℚ) / n i))) :=
+  Set.BijOn.piMap fun i ↦
+    bijOn_cyclicMatrixShift_sub_id (ha i) (hb i) (u i) (v i) (q i) (c i) (h i)
 
 end TauCeti.LaurentSeries

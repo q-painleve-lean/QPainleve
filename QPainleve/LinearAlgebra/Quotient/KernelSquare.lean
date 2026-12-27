@@ -64,14 +64,6 @@ theorem map_ker_eq_of_surjOn_ker (hq : Surjective q)
   obtain ⟨x, hx⟩ := (he (y, 0)).mp (by simpa using hy)
   exact ⟨x, mem_ker.mpr (congrArg Prod.snd hx), congrArg Prod.fst hx⟩
 
-omit hs in
-/-- Nothing in the kernel of the first map changes if discarded variables
-are detected by the second map. -/
-theorem ker_comp_eq_of_injOn_ker {A : Type*} [AddCommGroup A]
-    [Module R A] {f : A →ₗ[R] M} (hf : range f ≤ ker d)
-    (hd : Set.InjOn d (ker q)) : ker (q.comp f) = ker f :=
-  ker_comp_eq_ker_of_disjoint ((disjoint_ker_iff_injOn.mpr hd).symm.mono_left hf)
-
 /-- Discarding an invertible part of a differential preserves the space of
 cycles modulo any boundaries contained in the cycles. -/
 def subquotientKerEquivOfBijOn (hq : Surjective q)

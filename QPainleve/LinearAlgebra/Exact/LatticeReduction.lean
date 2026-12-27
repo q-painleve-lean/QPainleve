@@ -30,7 +30,7 @@ open Function Submodule
 namespace LinearMap
 
 variable {R A B M N : Type*} [Ring R]
-    [AddCommGroup A] [Module R A] [AddCommGroup B] [Module R B]
+    [AddCommMonoid A] [Module R A] [AddCommGroup B] [Module R B]
     [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
     (f : B →ₗ[R] N) {g : M →ₗ[R] N} {L : Submodule R M} {L' : Submodule R N}
 
@@ -70,11 +70,13 @@ theorem range_prodMap_mkQ_comp_le_ker_coprodMapQ (h : Set.MapsTo g L L')
 
 /-- The truncated complex has the same degree-zero cycles. -/
 theorem ker_prodMap_mkQ_comp_eq (hi : Set.InjOn g L) (ha : range a ≤ ker (f.coprod g)) :
-    ker ((id.prodMap L.mkQ).comp a) = ker a :=
-  ker_comp_eq_of_injOn_ker (d := f.coprod g) ha (by
+    ker ((id.prodMap L.mkQ).comp a) = ker a := by
+  have h : Set.InjOn (f.coprod g)
+      (ker ((id : B →ₗ[R] B).prodMap L.mkQ)) := by
     rw [ker_prodMap_mkQ_eq_image, ← Set.InjOn.comp_iff inr_injective.injOn, ← coe_comp,
       coprod_inr]
-    exact hi)
+    exact hi
+  exact ker_comp_eq_ker_of_disjoint ((disjoint_ker_iff_injOn.mpr h).symm.mono_left ha)
 
 /-- Project the class of a cycle to its class modulo the two lattices. -/
 def coprodMapQH1Equiv (hg : Set.BijOn g L L') (ha : range a ≤ ker (f.coprod g)) :
