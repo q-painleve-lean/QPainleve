@@ -153,28 +153,18 @@ theorem exists_cone_of_numbered_node (Q : CompleteToricPresentation k i b r L γ
         ((Q.fan.boundaryIdealSheaf k).subscheme.dualGraphEdgeEquiv
           Q.marks (Q.cycle.edge j)).val =
         (Q.fan.distinguishedSection (R := k) σ) (IsLocalRing.closedPoint k) := by
-  let := Q.complete.nonempty_cones
   let := Q.prestable
   let := Q.neZero
-  obtain ⟨_, -, _, hnodes⟩ :=
-    Q.fan.exists_positive_ray_numbering_of_nodalCycleNumbering k b Q.regular Q.complete Q.cycle
-  obtain ⟨σ, h₀, h₁, hpoint⟩ := hnodes j
-  exact ⟨σ.val, h₀, h₁, hpoint⟩
+  exact Fan.exists_cone_of_numbered_node k b Q.regular Q.complete Q.cycle Q.component_eq j
 
 /-- The first edge determines the orientation of every consecutive pair. -/
-theorem det_succ (Q : CompleteToricPresentation k i b r L γ) (j : ZMod Q.length) :
+@[simp high] theorem det_succ (Q : CompleteToricPresentation k i b r L γ) (j : ZMod Q.length) :
     b.detDualEquiv (Q.rayOrder j).primitiveGenerator
       (Q.rayOrder (j + 1)).primitiveGenerator = 1 := by
   let := Q.prestable
   let := Q.neZero
-  obtain ⟨b', hb, hd, _⟩ :=
-    Q.fan.exists_positive_ray_numbering_of_nodalCycleNumbering k b Q.regular Q.complete Q.cycle
-  rcases hb with rfl | rfl
-  · exact hd j
-  · have h := hd 0
-    rw [zero_add, Module.Basis.detDualEquiv_reindex_swap, LinearMap.neg_apply,
-      Q.det_zero_one] at h
-    contradiction
+  exact Fan.det_succ_of_nodalCycleNumbering k b Q.regular Q.complete Q.cycle Q.component_eq
+    Q.det_zero_one j
 
 /-- The numbered rays form a positive cyclic order in the chosen frame. -/
 theorem positive (Q : CompleteToricPresentation k i b r L γ) (j : ZMod Q.length) :
