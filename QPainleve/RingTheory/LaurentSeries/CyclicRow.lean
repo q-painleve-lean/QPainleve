@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.RingTheory.LaurentSeries.DifferenceEquation.CyclicBlock
-import TauCeti.Data.ZMod.IntCast
+import QPainleve.Data.ZMod.IntCast
 public import QPainleve.LinearAlgebra.Basis.CoefficientFlag
 
 /-!
@@ -23,7 +23,7 @@ public section
 open scoped LaurentSeries
 open HahnSeries TauCeti.LaurentSeries Module
 
-namespace QPainleve.ToricQConnection
+namespace QPainleve.LaurentSeries
 
 variable {K : Type*} [Field K] {m : ℕ} [NeZero m] {ι : Type*}
 
@@ -37,9 +37,8 @@ private theorem rowCoeff_step (a : ℤ) (u : ZMod m → Kˣ) (q : Kˣ)
   funext j
   have he : (s + a) / (m : ℤ) - (a + (s : ZMod m).val) / (m : ℤ) =
       s / (m : ℤ) := by
-    have hh := Int.emod_add_mul_ediv s (m : ℤ)
-    rw [ZMod.val_intCast, sub_eq_iff_eq_add', ← Int.add_mul_ediv_left _ _
-      (Int.natCast_ne_zero.mpr (NeZero.ne m)), add_assoc, hh, add_comm]
+    exact sub_eq_iff_eq_add'.mpr (by
+      simpa using (ZMod.ediv_add_val_add_ediv a s (0 : ZMod m)).symm)
   simp only [rowCoeff, Matrix.mul_apply, cyclicMonomialMatrix_apply, Int.cast_add,
     add_left_inj, ite_mul, zero_mul, Fintype.sum_ite_eq, Matrix.map_apply,
     coeff_single_mul, he, coeff_rescale, Units.val_mul, Pi.smul_apply, smul_eq_mul, mul_assoc]
@@ -56,7 +55,6 @@ private theorem rowCoeff_iterate (a : ℤ) (u : ZMod m → Kˣ) (q : Kˣ)
     rw [Function.iterate_succ_apply', Nat.cast_succ, add_mul, one_mul, ← add_assoc,
       rowCoeff_step, hc, smul_smul]
     exact ⟨_ * c, rfl⟩
-
 
 /-- Suppose a vector of split block coefficients vanishes below order `H`.
 One constant basis of its multiplicity space puts every column `F^i X`
@@ -109,4 +107,4 @@ theorem exists_basis_cyclicRow_bound {w : ℕ} (a : ℤ)
     simp only [f, Int.toNat_of_nonneg (sub_nonneg.mpr hs'), add_sub_cancel] at h
     exact h
 
-end QPainleve.ToricQConnection
+end QPainleve.LaurentSeries

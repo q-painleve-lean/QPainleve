@@ -56,11 +56,10 @@ theorem Module.Basis.exists_repr_eq_zero_of_lt (K : Type*) [DivisionRing K] [Mod
     b.repr_support_subset_of_mem_span _ hmem (Finsupp.mem_support_iff.mpr hn)
   have hlo : i.val + 1 ≤ finrank K ↥(A (k + 1)) := by
     rw [hp, b.linearIndependent.finrank_span_image, Set.ncard_eq_toFinset_card']
-    rw [← Fin.card_Iic]
-    apply card_le_card_of_injOn e _ e.injective.injOn
-    intro j hj
-    simp only [Set.mem_toFinset, Set.mem_ofPred_eq, Finset.mem_coe]
-    exact (Tuple.monotone_sort p (mem_Iic.mp hj)).trans hs
+    have hc : #{j | p (e j) ≤ k + 1} = #{j | p j ≤ k + 1}.toFinset :=
+      card_equiv e (by simp)
+    rw [← hc]
+    exact (Tuple.lt_card_le_iff_apply_le_of_monotone (Tuple.monotone_sort p)).mpr hs
   have hhi : finrank K ↥(A (k + 1)) ≤ k + 1 := by
     rw [he]
     exact (finrank_span_le_card _).trans (by simpa only
