@@ -43,4 +43,22 @@ theorem singularSupport_eq_empty_of_degree_nonpos (hF : IsFunctionField k F)
   apply P.cartanExponents_eq_zero_of_mem_integers_of_ord_det_eq_zero _ (hG P)
   rw [← hc, hz, WeilDivisor.coeff_zero]
 
+/-- A rational isomorphism integral from the source frames to target frames of
+at most the same degree is an isomorphism at every place. -/
+theorem singularSupport_eq_empty_of_regular (hF : IsFunctionField k F)
+    (G G' : LocalFrames k F n) (U : GL (Fin n) F)
+    (hd : Divisor.degree G'.detDivisor ≤ Divisor.degree G.detDivisor)
+    (hreg : ∀ (P : Place k F) i j,
+      ((G' P).val * U.val * ((G P)⁻¹).val) i j ∈ P.integers) :
+    (G' * ofRational hF U * G⁻¹).singularSupport = ∅ := by
+  refine singularSupport_eq_empty_of_degree_nonpos hF _ ?_ ?_
+  · intro P i j
+    rw [RestrictedProduct.mul_apply, RestrictedProduct.mul_apply, RestrictedProduct.inv_apply,
+      ofRational_apply]
+    exact hreg P i j
+  · rw [detDivisor_mul, detDivisor_mul, detDivisor_ofRational, detDivisor_inv,
+      Divisor.degree_add, Divisor.degree_add, Divisor.degree_principal, Divisor.degree_neg,
+      add_zero, ← sub_eq_add_neg, sub_nonpos]
+    exact hd
+
 end TauCeti.LocalFrames
