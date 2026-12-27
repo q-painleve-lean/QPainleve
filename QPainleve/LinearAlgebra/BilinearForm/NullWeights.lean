@@ -106,8 +106,7 @@ theorem projectOffNegOne (hB : B.IsSymm) {k : ι} (hk : B (D k) (D k) = -1) :
     B.HasPositiveNullWeights (B.projectOffNegOne (D k) ∘ D) w := by
   have update (i j) : B (B.projectOffNegOne (D k) (D i)) (B.projectOffNegOne (D k) (D j)) =
       B (D i) (D j) + B (D i) (D k) * B (D k) (D j) := by
-    simp [BilinForm.add_right, hk]
-    ring
+    exact B.projectOffNegOne_pairing _ _ hk
   refine ⟨h.pos, ?_, ?_, ?_⟩
   · intro i j hij
     rw [Function.comp_apply, Function.comp_apply, update]
