@@ -8,6 +8,7 @@ module
 public import Mathlib.Algebra.Polynomial.AlgebraMap
 public import Mathlib.LinearAlgebra.Basis.Basic
 
+import TauCeti.LinearAlgebra.Basis.Basic
 import TauCeti.LinearAlgebra.LinearIndependent.Polynomial
 
 /-!
@@ -64,12 +65,9 @@ def ofPolynomialFiltration (b : Basis ι R P) (hi : Function.Injective T)
     (hd : Disjoint P (range T)) (hex : ⨆ n, U n = ⊤)
     (hu : U 0 ≤ P) (hs : ∀ n, U (n + 1) ≤ P ⊔ (U n).map T) :
     Basis ι R[X] M := by
-  let v : ι → M := P.subtype ∘ b
-  have he : span R (Set.range v) = P := by
-    rw [show Set.range v = P.subtype '' Set.range b from Set.range_comp _ _,
-      ← Submodule.map_span, b.span_eq, map_subtype_top]
-  have hv : LinearIndependent R v :=
-    b.linearIndependent.map' _ P.ker_subtype
+  let v : ι → M := fun i ↦ b i
+  have he : span R (Set.range v) = P := b.span_range_coe
+  have hv : LinearIndependent R v := b.linearIndependent_coe_basis
   have hl : LinearIndependent R[X] v := by
     apply hv.polynomial
     · exact fun x _ hx ↦ hi (hx.trans (map_zero T).symm)
