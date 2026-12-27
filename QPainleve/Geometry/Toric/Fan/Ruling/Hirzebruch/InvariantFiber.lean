@@ -89,8 +89,9 @@ theorem hirzebruch_ruling_eq_coordinatePoint_and_notMem_section_iff
     refine ⟨hfib.mp (hclass.mpr (h.imp id (fun ⟨σ, hσ, hf, _, hp⟩ ↦ ⟨σ, hσ, hf, hp⟩))), ?_⟩
     rcases h with ⟨c, rfl⟩ | ⟨σ, _, _, hs, rfl⟩
     · intro hmem
-      have he := ((fib[j]).binomialCenter_mem_support_rayBoundaryIdeal_iff K rankTwo
-        (b.detDualEquiv_self _) ((fib[j]).surjective_detCharacter b) c (sec[s.rev])).mp hmem
+      have he := ((fib[j]).binomialCenter_apply_mem_support_rayBoundaryIdeal_iff K rankTwo
+        (b.detDualEquiv_self _) ((fib[j]).surjective_detCharacter b) c (sec[s.rev])
+          (IsLocalRing.closedPoint K)).mp hmem
       have he' := r.injective he
       fin_cases j <;> fin_cases s <;> contradiction
     · obtain ⟨f, _, hf, hdisj, _⟩ :=

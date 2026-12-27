@@ -140,9 +140,9 @@ theorem exists_positiveSection_selection_of_marked_high_fibers
     apply (A.fan.mem_support_rayBoundaryIdeal_hirzebruch_coordinateFiber_iff k₀ b e A.isRegular
       r hr (fiber j) _).mp
     rw [he]
-    exact ((fiberRay[r,fiber j]).binomialCenter_mem_support_rayBoundaryIdeal_iff k₀
+    exact ((fiberRay[r,fiber j]).binomialCenter_apply_mem_support_rayBoundaryIdeal_iff k₀
       rankTwo[b] (b.detDualEquiv_self _) ((fiberRay[r,fiber j]).surjective_detCharacter b)
-      c (fiberRay[r,fiber j])).mpr rfl
+      c (fiberRay[r,fiber j]) (IsLocalRing.closedPoint k₀)).mpr rfl
   · simpa only [Finset.sum_coe_sort, Fintype.card_coe] using (hbound order (fun _ _ ↦ le_rfl)).1
 
 end TauCeti.Toric.Fan.LogarithmicProjection

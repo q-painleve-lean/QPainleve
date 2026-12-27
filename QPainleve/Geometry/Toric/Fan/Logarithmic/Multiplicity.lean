@@ -82,8 +82,9 @@ theorem sum_base_orders_le_ray_degree {Y : Scheme} {n : ℕ} {T : BlowupTower X 
     intro j hj
     obtain ⟨c, hcenter⟩ := hs j hj
     rw [Finset.mem_filter, hcenter]
-    exact ⟨Finset.mem_univ _, ρ.binomialCenter_mem_support_sdiff_colon K hΦ d₂
-      (b.detDualEquiv_self ρ.primitiveGenerator) (ρ.surjective_detCharacter b) c⟩
+    exact ⟨Finset.mem_univ _, ρ.binomialCenter_mem_support_sdiff_colon K d₂
+      (b.detDualEquiv_self ρ.primitiveGenerator) (ρ.surjective_detCharacter b) c
+      (IsLocalRing.closedPoint K)⟩
   refine (Finset.sum_le_sum_of_subset_of_nonneg hsub (fun j _ _ ↦ hm j)).trans ?_
   have := hΦ.uniqueFactorizationMonoid_stalk K
   rw [intersectionBilinForm_apply, Fan.rayChartDivisorToPicard_single, one_zsmul, toMul_ofMul,

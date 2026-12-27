@@ -211,8 +211,9 @@ private theorem edge_point_ne_vertex (hE : (J[p₀]).comap π = (Φ).rayIdealShe
         (congrArg (fun f : S ⟶ X[k₀,Φ] ↦ f (IsLocalRing.closedPoint k₀))
           ((ρ).binomialCenterOnBoundary_comp_subschemeι k₀ (m := m) rankTwo hm hs c))
     rw [hz, ← Scheme.Hom.comp_apply, Fan.Ray.rayDivisorToBoundary_subschemeι, hy]
-  have hray := ((ρ).binomialCenterOnBoundary_mem_range_rayDivisorToBoundary_iff k₀ rankTwo
-    (b.detDualEquiv_self v) (Fan.Ray.surjective_detCharacter ρ b) c (r 0)).mp ⟨y, h⟩
+  have hray := ((ρ).binomialCenterOnBoundary_apply_mem_range_rayDivisorToBoundary_iff
+    rankTwo (b.detDualEquiv_self v) (Fan.Ray.surjective_detCharacter ρ b) k₀ c (r 0)
+      (IsLocalRing.closedPoint k₀)).mp ⟨y, h⟩
   exact (by decide : (2 : Fin 4) ≠ 0) (r.injective hray)
 
 include hp₀ in
