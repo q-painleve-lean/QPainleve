@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.LinearAlgebra.Pi
-public import Mathlib.LinearAlgebra.Prod
+
 import TauCeti.LinearAlgebra.Projection.ProdEquiv
 
 /-!
@@ -22,7 +22,9 @@ open Submodule LinearMap
 
 namespace Module.End
 
-variable {R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
+section
+
+variable {R M : Type*} [Semiring R] [AddCommMonoid M] [Module R M]
   {T : Module.End R M} {U : ℕ → Submodule R M} {P : Submodule R M}
 
 /-- If the preimage of the first step lies in the initial step, disjointness
@@ -49,6 +51,11 @@ theorem eq_sup_map_of_succ (hm : U 0 ≤ U 1) (h₁ : U 1 = P ⊔ (U 0).map T)
     exact le_antisymm (sup_le (ih.le.trans (sup_le_sup_left (map_mono hu) _)) le_sup_right)
       (sup_le ((le_sup_left.trans ih.ge).trans le_sup_left) le_sup_right)
 
+end
+
+variable {R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
+  {T : Module.End R M} {U : ℕ → Submodule R M} {P : Submodule R M}
+
 variable (hi : Function.Injective T) (hd : Disjoint P (range T))
   (hu : ∀ n, U (n + 1) = P ⊔ (U n).map T)
 
@@ -61,7 +68,7 @@ def shiftExpansion (hi : Function.Injective T) (hd : Disjoint P (range T))
   | n + 1 =>
     let e := (shiftExpansion hi hd hu n).trans (equivMapOfInjective T hi (U n))
     let ha : Disjoint P ((U n).map T) :=
-      hd.mono_right (by rw [← Submodule.map_top]; exact map_mono le_top)
+      hd.mono_right LinearMap.map_le_range
     ((LinearEquiv.prodCongr (Fin.consLinearEquiv R fun _ : Fin (n + 1) ↦ P).symm
       (LinearEquiv.refl R (U 0))).trans (LinearEquiv.prodAssoc R _ _ _)).trans
       ((LinearEquiv.prodCongr (LinearEquiv.refl R P) e).trans

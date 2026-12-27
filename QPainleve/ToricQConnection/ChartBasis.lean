@@ -47,25 +47,33 @@ theorem firstStep_decomposition
   exact hd
 
 /-- A first-step basis of the form `(v, X w)`, with `w` spanning the initial
-step inside the span of `v`, yields a polynomial basis `v` of the chart. -/
-def chartBasis (hi : Function.Injective T) (hex : ⨆ n, U n = ⊤)
+step inside the span of `v`, yields a polynomial basis `v` of the chart.
+The preimage bound puts the kernel of multiplication by `X` in the initial step,
+where independence of the shifted family forces it to vanish. -/
+def chartBasis (hex : ⨆ n, U n = ⊤)
     (h₀ : U 0 = span R (Set.range w)) (hv : U 0 ≤ P)
     (h₁ : U 1 = span R (Set.range (Sum.elim v (T ∘ w))))
     (hb : LinearIndependent R (Sum.elim v (T ∘ w)))
     (ht : (U 1).comap T ≤ U 0)
     (hs : ∀ n, U (n + 2) = U (n + 1) ⊔ (U (n + 1)).map T) :
-    Basis ι R[X] M :=
+    Basis ι R[X] M := by
+  have hi : Function.Injective T := by
+    rw [← LinearMap.ker_eq_bot]
+    have hk : LinearMap.ker T ≤ U 0 := (LinearMap.ker_le_comap T).trans ht
+    apply (disjoint_of_le_iff_left_eq_bot hk).mp
+    rw [h₀]
+    exact (Submodule.range_ker_disjoint (linearIndependent_sum.mp hb).2.1).symm
   let h := firstStep_decomposition h₀ h₁ hb ht
   let hu := Module.End.eq_sup_map_of_succ (hv.trans (le_sup_left.trans h.2.1.ge)) h.2.1 hs
-  (Basis.span h.1).ofPolynomialFiltration hi h.2.2 hex hv (fun n ↦ (hu n).le)
+  exact (Basis.span h.1).ofPolynomialFiltration hi h.2.2 hex hv (fun n ↦ (hu n).le)
 
-@[simp] theorem chartBasis_apply (hi : Function.Injective T) (hex : ⨆ n, U n = ⊤)
+@[simp] theorem chartBasis_apply (hex : ⨆ n, U n = ⊤)
     (h₀ : U 0 = span R (Set.range w)) (hv : U 0 ≤ P)
     (h₁ : U 1 = span R (Set.range (Sum.elim v (T ∘ w))))
     (hb : LinearIndependent R (Sum.elim v (T ∘ w)))
     (ht : (U 1).comap T ≤ U 0)
     (hs : ∀ n, U (n + 2) = U (n + 1) ⊔ (U (n + 1)).map T) (i : ι) :
-    chartBasis hi hex h₀ hv h₁ hb ht hs i = v i := by
+    chartBasis hex h₀ hv h₁ hb ht hs i = v i := by
   simp [chartBasis]
 
 end QPainleve.ToricQConnection
