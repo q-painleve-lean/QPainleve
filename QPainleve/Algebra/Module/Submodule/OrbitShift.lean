@@ -6,8 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Module.Submodule.Pointwise.Transport
-public import QPainleve.GroupTheory.GroupAction.OrbitJump
-public import TauCeti.Algebra.Module.Lattice.LengthIndex
+public import QPainleve.GroupTheory.GroupAction.Orbit.Jump
+public import QPainleve.Algebra.Module.Lattice.LengthIndex
 public import Mathlib.Algebra.BigOperators.Finprod
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
 
@@ -31,11 +31,6 @@ section Index
 variable {R M G : Type*} [Ring R] [AddCommGroup M] [Module R M] [Group G]
     [DistribMulAction G M] [SMulCommClass G R M]
 
-/-- A common linear transport preserves the signed submodule index. -/
-theorem _root_.Submodule.lengthIndex_smul (g : G) (U V : Submodule R M) :
-    (g • U).lengthIndex (g • V) = U.lengthIndex V :=
-  Submodule.lengthIndex_map (f := DistribSMul.toLinearMap R M g) (MulAction.injective g) U V
-
 /-- Recentring carries the quotient of the current lattice by its intersection with
 the transported next lattice to the corresponding quotient at the new jump. -/
 def orbitShiftQuotientEquiv (F : G) (L : ℤ → Submodule R M) (d s : ℤ) :
@@ -43,7 +38,7 @@ def orbitShiftQuotientEquiv (F : G) (L : ℤ → Submodule R M) (d s : ℤ) :
       ((orbitShift F d L (s - d) : Submodule R M) ⧸ (F • orbitShift F d L (s - d + 1)).comap
         (orbitShift F d L (s - d)).subtype) :=
   Submodule.Subquotient.congr (DistribMulAction.toLinearEquiv R M (F ^ d))
-    (by rw [orbitShift, sub_add_cancel]; rfl) (by rw [smul_orbitShift_sub_add_one]; rfl)
+    (by rw [orbitShift_apply, sub_add_cancel]; rfl) (by rw [smul_orbitShift_sub_add_one]; rfl)
 
 /-- For the opposite sign, transport identifies the reverse quotient of the
 transported next lattice by its intersection with the current one. -/
@@ -52,7 +47,55 @@ def orbitShiftReverseQuotientEquiv (F : G) (L : ℤ → Submodule R M) (d s : �
       ((F • orbitShift F d L (s - d + 1) : Submodule R M) ⧸
         (orbitShift F d L (s - d)).comap (F • orbitShift F d L (s - d + 1)).subtype) :=
   Submodule.Subquotient.congr (DistribMulAction.toLinearEquiv R M (F ^ d))
-    (by rw [smul_orbitShift_sub_add_one]; rfl) (by rw [orbitShift, sub_add_cancel]; rfl)
+    (by rw [smul_orbitShift_sub_add_one]; rfl) (by rw [orbitShift_apply, sub_add_cancel]; rfl)
+
+section
+
+variable (F : G) (L : ℤ → Submodule R M) (d s : ℤ)
+
+@[simp]
+theorem orbitShiftQuotientEquiv_mk (x : L s) :
+    orbitShiftQuotientEquiv F L d s (Submodule.Quotient.mk x) =
+      Submodule.Quotient.mk ⟨F ^ d • (x : M), by
+        rw [orbitShift_apply, sub_add_cancel]
+        exact Submodule.smul_mem_pointwise_smul _ _ _ x.property⟩ :=
+  Submodule.Subquotient.congr_mk _ _ _ _
+
+@[simp]
+theorem orbitShiftQuotientEquiv_symm_mk
+    (x : (orbitShift F d L (s - d) : Submodule R M)) :
+    (orbitShiftQuotientEquiv F L d s).symm (Submodule.Quotient.mk x) =
+      Submodule.Quotient.mk ⟨(F ^ d)⁻¹ • (x : M), by
+        have hx := x.property
+        simp only [orbitShift_apply, sub_add_cancel] at hx
+        simpa only [inv_smul_smul] using
+          Submodule.smul_mem_pointwise_smul _ (F ^ d)⁻¹ _ hx⟩ := by
+  rw [orbitShiftQuotientEquiv, Submodule.Subquotient.congr_symm,
+    Submodule.Subquotient.congr_mk]
+  rfl
+
+@[simp]
+theorem orbitShiftReverseQuotientEquiv_mk (x : (F • L (s + 1) : Submodule R M)) :
+    orbitShiftReverseQuotientEquiv F L d s (Submodule.Quotient.mk x) =
+      Submodule.Quotient.mk ⟨F ^ d • (x : M), by
+        rw [smul_orbitShift_sub_add_one]
+        exact Submodule.smul_mem_pointwise_smul _ _ _ x.property⟩ :=
+  Submodule.Subquotient.congr_mk _ _ _ _
+
+@[simp]
+theorem orbitShiftReverseQuotientEquiv_symm_mk
+    (x : (F • orbitShift F d L (s - d + 1) : Submodule R M)) :
+    (orbitShiftReverseQuotientEquiv F L d s).symm (Submodule.Quotient.mk x) =
+      Submodule.Quotient.mk ⟨(F ^ d)⁻¹ • (x : M), by
+        have hx := x.property
+        simp only [smul_orbitShift_sub_add_one] at hx
+        simpa only [inv_smul_smul] using
+          Submodule.smul_mem_pointwise_smul _ (F ^ d)⁻¹ _ hx⟩ := by
+  rw [orbitShiftReverseQuotientEquiv, Submodule.Subquotient.congr_symm,
+    Submodule.Subquotient.congr_mk]
+  rfl
+
+end
 
 namespace HasJumpAt
 
@@ -66,8 +109,7 @@ theorem lengthIndex_shift_of_le {i d : ℤ} (hi : i ≤ s) (hi' : s < i + d) :
     (orbitShift F d L i).lengthIndex (L i) = (F • L (s + 1)).lengthIndex (L s) := by
   rw [← Submodule.lengthIndex_smul (F ^ i), ← Submodule.lengthIndex_smul (F ^ s) (F • L (s + 1)),
     ← mul_smul, ← zpow_add_one]
-  change (orbitTransport F (orbitShift F d L) i).lengthIndex (orbitTransport F L i) =
-    (orbitTransport F L (s + 1)).lengthIndex (orbitTransport F L s)
+  simp only [← orbitTransport_apply]
   rw [orbitTransport_orbitShift, h.transport_eq_of_lt hi', h.transport_eq_of_le hi]
 
 /-- At each site crossed by a negative translation the two sides exchange roles. -/
@@ -75,8 +117,7 @@ theorem lengthIndex_shift_of_lt {i d : ℤ} (hi : s < i) (hi' : i + d ≤ s) :
     (orbitShift F d L i).lengthIndex (L i) = -(F • L (s + 1)).lengthIndex (L s) := by
   rw [← Submodule.lengthIndex_smul (F ^ i), ← Submodule.lengthIndex_smul (F ^ s) (F • L (s + 1)),
     ← mul_smul, ← zpow_add_one]
-  change (orbitTransport F (orbitShift F d L) i).lengthIndex (orbitTransport F L i) =
-    -(orbitTransport F L (s + 1)).lengthIndex (orbitTransport F L s)
+  simp only [← orbitTransport_apply]
   rw [orbitTransport_orbitShift, h.transport_eq_of_le hi', h.transport_eq_of_lt hi,
     Submodule.neg_lengthIndex]
 

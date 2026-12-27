@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.GroupTheory.GroupAction.OrbitJump
+public import QPainleve.GroupTheory.GroupAction.Orbit.Jump
 import Mathlib.Data.Set.Finite.Lattice
 
 /-!
@@ -36,8 +36,10 @@ variable {q ξ} (hinj : Function.Injective (fun p : ι × ℤ ↦ q ^ p.2 • ξ
 /-- The orbit coordinate formula of a simultaneous modification. -/
 theorem orbitModification_apply (hinj : Function.Injective (fun p : ι × ℤ ↦ q ^ p.2 • ξ p.1))
     (j : ι) (i : ℤ) :
-    orbitModification q ξ F d L (q ^ i • ξ j) = F j ^ d j • L (q ^ (i + d j) • ξ j) :=
-  hinj.extend_apply _ _ (j, i)
+    orbitModification q ξ F d L (q ^ i • ξ j) = F j ^ d j • L (q ^ (i + d j) • ξ j) := by
+  refine Eq.trans (hinj.extend_apply
+    (fun p ↦ orbitShift (F p.1) (d p.1) (fun n ↦ L (q ^ n • ξ p.1)) p.2) L (j, i)) ?_
+  exact orbitShift_apply (F j) (fun n ↦ L (q ^ n • ξ j)) (d j) i
 
 /-- A site away from all labelled orbits is untouched. -/
 theorem orbitModification_of_notMem {x : X}
@@ -46,6 +48,11 @@ theorem orbitModification_of_notMem {x : X}
   Function.extend_apply' _ _ _ hx
 
 include hinj
+
+theorem orbitModification_apply_eq_orbitShift (j : ι) (i : ℤ) :
+    orbitModification q ξ F d L (q ^ i • ξ j) =
+      orbitShift (F j) (d j) (fun n ↦ L (q ^ n • ξ j)) i := by
+  rw [orbitModification_apply _ _ _ hinj, orbitShift_apply]
 
 /-- Recentring the labelled orbits preserves the disjointness and freeness
 assumption needed for subsequent modifications. -/
@@ -67,7 +74,7 @@ theorem orbitModification_hasJumpAt (j : ι) {s : ℤ}
     HasJumpAt (F j) (fun i : ℤ ↦
       orbitModification q ξ F d L (q ^ i • (q ^ (-d j) • ξ j))) s := by
   simp only [orbitModification_recenter F d L hinj]
-  simpa only [orbitShift, sub_add_cancel] using hj.shift_recenter (d j)
+  simpa only [orbitShift_apply, sub_add_cancel] using hj.shift_recenter (d j)
 
 /-- Zero displacement is the identity on the complete family. -/
 theorem orbitModification_zero : orbitModification q ξ F 0 L = L := by
@@ -101,33 +108,37 @@ theorem orbitModification_add :
     rw [orbitModification_of_notMem _ _ _ hx,
       orbitModification_of_notMem _ _ _ hn, orbitModification_of_notMem _ _ _ hx]
 
+/-- Negating the displacement at the translated centres reverses the modification. -/
+theorem orbitModification_neg :
+    orbitModification q (fun j ↦ q ^ (-d j) • ξ j) F (-d) (orbitModification q ξ F d L) = L := by
+  rw [← orbitModification_add F d (-d) L hinj, add_neg_cancel, orbitModification_zero F _ hinj]
+
+omit hinj in
 /-- Equivariant maps on the fibres respect the modification at all sites, including
 the ones outside the chosen orbits. -/
 theorem orbitModification_map {T Y : Type*} [Group T] [MulAction T Y] {D : ι → T}
     (f : α → Y) (hf : ∀ j x, f (F j • x) = D j • f x) :
     f ∘ orbitModification q ξ F d L = orbitModification q ξ D d (f ∘ L) := by
   funext x
-  by_cases hx : x ∈ Set.range (fun p : ι × ℤ ↦ q ^ p.2 • ξ p.1)
-  · obtain ⟨⟨j, i⟩, rfl⟩ := hx
-    dsimp only [Function.comp_apply]
-    rw [orbitModification_apply F _ _ hinj, orbitModification_apply D _ _ hinj]
-    exact congrFun (orbitShift_map f (hf j) (d j) (fun n : ℤ ↦ L (q ^ n • ξ j))) i
-  simp only [Function.comp_apply, orbitModification_of_notMem _ _ _ hx]
+  unfold orbitModification
+  rw [Function.comp_apply, Function.apply_extend f]
+  exact congrArg (fun g ↦ Function.extend (fun p : ι × ℤ ↦ q ^ p.2 • ξ p.1) g (f ∘ L) x)
+    (funext fun p ↦ congrFun (orbitShift_map f (hf p.1) (d p.1) _) p.2)
 
 /-- With finitely many single-jump orbits only finitely many sites change. -/
-theorem finite_orbitModification [Finite ι]
-    (hj : ∀ j, HasJumpAt (F j) (fun i : ℤ ↦ L (q ^ i • ξ j)) 0) :
+theorem finite_orbitModification [Finite ι] {s : ι → ℤ}
+    (hj : ∀ j, HasJumpAt (F j) (fun i : ℤ ↦ L (q ^ i • ξ j)) (s j)) :
     Set.Finite {x | orbitModification q ξ F d L x ≠ L x} := by
   apply (Set.finite_iUnion (fun j ↦
-    ((Finset.Ioc (min 0 (-d j)) (max 0 (-d j))).finite_toSet.image
+    ((Finset.Ioc (min (s j) (s j - d j)) (max (s j) (s j - d j))).finite_toSet.image
       (fun i : ℤ ↦ q ^ i • ξ j)))).subset
   intro x hx
   by_cases hm : x ∈ Set.range (fun p : ι × ℤ ↦ q ^ p.2 • ξ p.1)
   · obtain ⟨⟨j, i⟩, rfl⟩ := hm
     refine Set.mem_iUnion.mpr ⟨j, i, ?_, rfl⟩
     by_contra hn
-    have hu := (hj j).shift_eq_of_notMem (d j) (i := i) (by simpa using hn)
-    exact hx ((orbitModification_apply F _ L hinj j i).trans hu)
+    have hu := (hj j).shift_eq_of_notMem (d j) (i := i) hn
+    exact hx ((orbitModification_apply_eq_orbitShift F _ L hinj j i).trans hu)
   exact (hx (orbitModification_of_notMem F d L hm)).elim
 
 end MulAction

@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Algebra.Group.Action.End
 public import Mathlib.Data.Int.Interval
-import TauCeti.GroupTheory.Perm.Basic
+import TauCeti.Algebra.Group.Action.Pow
 
 /-!
 # Transport along an integer orbit with a single jump
@@ -28,45 +28,58 @@ namespace MulAction
 variable {G H α β : Type*} [Group G] [Group H] [MulAction G α] [MulAction H β]
 
 /-- Pull entries back to the origin of the orbit. -/
-@[expose] def orbitTransport (F : G) (L : ℤ → α) (i : ℤ) := F ^ i • L i
+def orbitTransport (F : G) (L : ℤ → α) (i : ℤ) := F ^ i • L i
 
 /-- Translate by `d` in transported coordinates and return to the original coordinates. -/
-@[expose] def orbitShift (F : G) (d : ℤ) (L : ℤ → α) (i : ℤ) := F ^ d • L (i + d)
+def orbitShift (F : G) (d : ℤ) (L : ℤ → α) (i : ℤ) := F ^ d • L (i + d)
 
 /-- Horizontal transport identifies adjacent entries except possibly at the edge
 from `s` to `s + 1`. The jump is allowed to be trivial. -/
-@[expose] def HasJumpAt (F : G) (L : ℤ → α) (s : ℤ) : Prop :=
+def HasJumpAt (F : G) (L : ℤ → α) (s : ℤ) : Prop :=
   ∀ i, i ≠ s → F • L (i + 1) = L i
 
 variable (F : G) (L : ℤ → α) (s d e : ℤ)
 
+theorem orbitTransport_apply (i : ℤ) : orbitTransport F L i = F ^ i • L i := by rfl
+
+theorem orbitShift_apply (i : ℤ) : orbitShift F d L i = F ^ d • L (i + d) := by rfl
+
+theorem hasJumpAt_iff : HasJumpAt F L s ↔ ∀ i, i ≠ s → F • L (i + 1) = L i := by rfl
+
 @[simp]
 theorem orbitShift_zero : orbitShift F 0 L = L := by
   funext i
-  simp [orbitShift]
+  simp only [orbitShift_apply, add_zero, zpow_zero, one_smul]
 
 /-- Transport translations compose by addition, including for negative shifts. -/
 theorem orbitShift_add : orbitShift F (d + e) L = orbitShift F e (orbitShift F d L) := by
   funext i
-  rw [orbitShift, orbitShift, orbitShift, ← mul_smul, ← zpow_add, add_assoc, add_comm e]
+  rw [orbitShift_apply, orbitShift_apply, orbitShift_apply, ← mul_smul, ← zpow_add,
+    add_assoc, add_comm e]
+
+@[simp]
+theorem orbitShift_neg : orbitShift F (-d) (orbitShift F d L) = L := by
+  rw [← orbitShift_add, add_neg_cancel, orbitShift_zero]
 
 /-- In a common chart, a modification is ordinary translation. -/
+@[simp]
 theorem orbitTransport_orbitShift (i : ℤ) :
     orbitTransport F (orbitShift F d L) i = orbitTransport F L (i + d) := by
-  rw [orbitTransport, orbitShift, ← mul_smul, ← zpow_add, orbitTransport]
+  rw [orbitTransport_apply, orbitShift_apply, ← mul_smul, ← zpow_add, orbitTransport_apply]
 
 /-- The transported next entry at a translated edge is the common translate
 of the original transported next entry. -/
 theorem smul_orbitShift_sub_add_one :
     F • orbitShift F d L (s - d + 1) = F ^ d • (F • L (s + 1)) := by
-  rw [orbitShift, add_right_comm, sub_add_cancel, ← mul_smul,
+  rw [orbitShift_apply, add_right_comm, sub_add_cancel, ← mul_smul,
     ((Commute.refl F).zpow_right d).eq, mul_smul]
 
 /-- Moving a jump changes its position from `s` to `s-d` in the old numbering. -/
 theorem HasJumpAt.shift {F : G} {L : ℤ → α} {s : ℤ} (h : HasJumpAt F L s) (d : ℤ) :
     HasJumpAt F (orbitShift F d L) (s - d) := by
+  rw [hasJumpAt_iff] at h ⊢
   intro i hi
-  rw [orbitShift, orbitShift, add_right_comm i, ← mul_smul,
+  rw [orbitShift_apply, orbitShift_apply, add_right_comm i, ← mul_smul,
     (Commute.refl F).zpow_right d |>.eq, mul_smul, h (i + d) (by omega)]
 
 /-- A map intertwining transport carries a modification to the same modification
@@ -74,25 +87,22 @@ of the image family. This includes changes of coefficients and restrictions. -/
 theorem orbitShift_map {F : G} {E : H} (f : α → β)
     (hf : ∀ x, f (F • x) = E • f x) (d : ℤ) (L : ℤ → α) :
     f ∘ orbitShift F d L = orbitShift E d (f ∘ L) := by
-  have hs : Function.Semiconj f ((MulAction.toPermHom G α) F)
-      ((MulAction.toPermHom H β) E) := hf
   funext i
-  have he := hs.perm_zpow_right d (L (i + d))
-  rw [← map_zpow, ← map_zpow] at he
-  exact he
+  exact TauCeti.apply_zpow_smul hf d (L (i + d))
 
 /-- The modified family again has a single jump after centring coordinates at
 the new position. -/
 theorem HasJumpAt.shift_recenter {F : G} {L : ℤ → α} {s : ℤ} (h : HasJumpAt F L s) (d : ℤ) :
     HasJumpAt F (fun i ↦ orbitShift F d L (i - d)) s := by
+  rw [hasJumpAt_iff]
   intro i hi
-  dsimp only
   rw [add_sub_right_comm]
   exact h.shift d (i - d) (by omega)
 
 /-- A morphism compatible with the shift preserves the allowed jump condition. -/
 theorem HasJumpAt.map {F : G} {E : H} {L : ℤ → α} {s : ℤ} (h : HasJumpAt F L s)
     (f : α → β) (hf : ∀ x, f (F • x) = E • f x) : HasJumpAt E (f ∘ L) s := by
+  rw [hasJumpAt_iff] at h ⊢
   intro i hi
   rw [Function.comp_apply, Function.comp_apply, ← hf, h i hi]
 
@@ -108,15 +118,17 @@ theorem transport_eq_of_le {i : ℤ} (hi : i ≤ s) :
   | zero => rfl
   | succ i hsi _ => omega
   | pred i his ih =>
-    rw [← ih his, orbitTransport, ← h (i - 1) (by omega), sub_add_cancel,
-      ← mul_smul, ← zpow_add_one, sub_add_cancel, orbitTransport]
+    rw [← ih his, orbitTransport_apply, ← (hasJumpAt_iff ..).mp h (i - 1) (by omega),
+      sub_add_cancel,
+      ← mul_smul, ← zpow_add_one, sub_add_cancel, orbitTransport_apply]
 
 theorem transport_eq_of_lt {i : ℤ} (hi : s < i) :
     orbitTransport F L i = orbitTransport F L (s + 1) := by
   induction i using Int.inductionOn' (b := s + 1) with
   | zero => rfl
   | succ i hsi ih =>
-    rw [← ih (by omega), orbitTransport, zpow_add_one, mul_smul, h i (by omega), orbitTransport]
+    rw [← ih (by omega), orbitTransport_apply, zpow_add_one, mul_smul,
+      (hasJumpAt_iff ..).mp h i (by omega), orbitTransport_apply]
   | pred i his _ => omega
 
 /-- The support lies in the interval open at the smaller edge and closed at the
@@ -140,7 +152,7 @@ theorem shift_ne_iff (hj : F • L (s + 1) ≠ L s) (i : ℤ) :
   refine ⟨fun hne ↦ by_contra fun hn ↦ hne (h.shift_eq_of_notMem d hn), ?_⟩
   intro hi he
   have hne : orbitTransport F L (s + 1) ≠ orbitTransport F L s := by
-    rw [orbitTransport, orbitTransport, zpow_add_one, mul_smul]
+    rw [orbitTransport_apply, orbitTransport_apply, zpow_add_one, mul_smul]
     exact (MulAction.injective _).ne hj
   have ht := congrArg (fun x ↦ F ^ i • x) he
   change orbitTransport F (orbitShift F d L) i = orbitTransport F L i at ht
