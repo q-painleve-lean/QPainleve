@@ -58,18 +58,15 @@ variable {R M : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
   {F : ι → ℤ → Submodule R M}
 
 /-- Tensor injectivity on the positive intersections suffices for tensor
-injectivity on the whole step. Only the step itself needs an admissible tuple. -/
+injectivity on the whole step when admissible tuples refine all bounds fixing it. -/
 theorem injective_lTensor_step (ha : ∀ i, Antitone (F i)) (hex : ∀ i, ⨆ n, F i n = ⊤)
-    (hd : 0 ≤ d)
     {A : Type*} [AddCommMonoid A] [Module R A]
     (hi : ∀ h, h ⬝ᵥ d < 1 → Function.Injective ((intersectionStep F h).subtype.lTensor A))
-    (s : ℤ) (hb : ∃ h : ι → ℤ, h j = s ∧ h ⬝ᵥ d < 1) :
+    (s : ℤ) (href : ∀ a : ι → ℤ, a j = s → ∃ b : Bounds d j s 0, b.val ≤ a) :
     Function.Injective ((F j s).subtype.lTensor A) := by
-  obtain ⟨h, hj, hh⟩ := hb
-  have hb : Nonempty (Bounds d j s 0) := ⟨⟨h, hj, by simpa only [add_zero] using hh⟩⟩
-  refine injective_lTensor_subtype_of_directed ?_ ?_ (iSup_intersectionStep ha hex s
-    (fun _ ↦ exists_bounds_le_of_nonempty hd hb))
-  · exact (directed_bounds hd).mono_comp (· ≥ ·) (g := intersectionStep F)
+  have : Nonempty (Bounds d j s 0) := (href (fun _ ↦ s) rfl).nonempty
+  refine injective_lTensor_subtype_of_directed ?_ ?_ (iSup_intersectionStep ha hex s href)
+  · exact (directed_bounds href).mono_comp (· ≥ ·) (g := intersectionStep F)
       (fun _ _ h ↦ antitone_intersectionStep F ha h)
   · exact fun a ↦ hi _ (by simpa only [add_zero] using a.property.2)
 

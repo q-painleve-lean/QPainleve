@@ -22,14 +22,13 @@ namespace QPainleve.ToricQConnection.Filtration.HasExpectedFibers
 variable {ι R M : Type*} [Fintype ι] [CommRing R] [AddCommGroup M] [Module R M]
   {F : ι → ℤ → Submodule R M} {d l r : ι → ℤ}
   (hf : HasExpectedFibers F d) (ha : ∀ i, Antitone (F i))
-  (hd : 0 ≤ d) (hr : r ⬝ᵥ d < 1) (hl : l ≤ r)
+  (hd : 0 ≤ d) (ht : l ⬝ᵥ d < 1) (hr : r ⬝ᵥ d < 1) (hl : l ≤ r)
 
-include hf hd hr in
+include hf ht hr in
 /-- In a positive interval the inclusion of intersections is split.
 Only injectivity on closed fibers is needed for the splitting. -/
 theorem exists_leftInverse_inclusion :
     ∃ t, t ∘ₗ inclusion (antitone_intersectionStep F ha hl) = LinearMap.id := by
-  have ht := lt_of_le_of_lt (dotProduct_le_dotProduct_of_nonneg_right hl hd) hr
   have := hf.finite l ht
   have := hf.projective l ht
   have := hf.finite r hr
@@ -37,7 +36,7 @@ theorem exists_leftInverse_inclusion :
   exact f.exists_leftInverse_iff_forall_injective_lTensor_residueField.mpr fun p _ ↦
     injective_lTensor_inclusion (antitone_intersectionStep F ha hl) (hf.injective r hr p)
 
-include hf ha hd hr hl in
+include hf ha ht hr hl in
 /-- The window quotient is finite projective even without scalar operators
 or exhaustiveness. Its rank is the weighted length of the interval. -/
 theorem finite_projective_interval :
@@ -46,14 +45,13 @@ theorem finite_projective_interval :
     ∀ p : PrimeSpectrum R, finrank p.asIdeal.ResidueField
       (p.asIdeal.ResidueField ⊗[R] (intersectionStep F l).Subquotient (intersectionStep F r)) =
       ((r - l) ⬝ᵥ d).toNat := by
-  have ht := lt_of_le_of_lt (dotProduct_le_dotProduct_of_nonneg_right hl hd) hr
   have := hf.finite l ht
   have := hf.projective l ht
   let f := inclusion (antitone_intersectionStep F ha hl)
   unfold Subquotient
   rw [← range_inclusion _ _ (antitone_intersectionStep F ha hl)]
   obtain ⟨hfin, hproj, hrank⟩ := finite_projective_of_split_exact
-    f.exact_map_mkQ_range (Submodule.mkQ_surjective _) (hf.exists_leftInverse_inclusion ha hd hr hl)
+    f.exact_map_mkQ_range (Submodule.mkQ_surjective _) (hf.exists_leftInverse_inclusion ha ht hr hl)
   refine ⟨hfin, hproj, fun p ↦ ?_⟩
   have heq := hrank p.asIdeal.ResidueField
   rw [hf.rank r hr p, hf.rank l ht p] at heq
@@ -76,8 +74,8 @@ theorem hasGradeLifts (hex : ∀ i, ⨆ n, F i n = ⊤) : Subquotient.HasGradeLi
     · simp [b, h]
   have hlt := lt_of_le_of_lt (dotProduct_le_dotProduct_of_nonneg_right he hd) hr
   rw [add_dotProduct, single_dotProduct, one_mul] at hlt
-  obtain ⟨y, hy⟩ := (finite_projective_grade ha hex hd hf s
-    ⟨⟨b, hb, hlt⟩⟩).2.2.2
+  obtain ⟨y, hy⟩ := (finite_projective_grade ha hex (hd i) hf s
+    (fun _ ↦ exists_bounds_le_of_nonempty (fun k _ ↦ hd k) ⟨⟨b, hb, hlt⟩⟩)).2.2.2
     ⟨b, hb, hlt⟩ (Submodule.Quotient.mk (⟨x, hx⟩ : F i s))
   have hm := (mem_intersectionStep F).mp y.property
   refine ⟨y.val, by simpa only [hb] using hm i, fun j h ↦ ?_, ?_⟩

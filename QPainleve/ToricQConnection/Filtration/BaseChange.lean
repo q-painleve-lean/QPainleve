@@ -45,7 +45,9 @@ theorem injective_lTensor_intersectionStep (A : Type*) [AddCommMonoid A] [Module
   let i := h ⊓ r
   have hle : Q ≤ intersectionStep F i :=
     hh.trans (antitone_intersectionStep F ha inf_le_left)
-  obtain ⟨g, hg⟩ := hf.exists_leftInverse_inclusion ha hd hr (show i ≤ r from inf_le_right)
+  obtain ⟨g, hg⟩ := hf.exists_leftInverse_inclusion ha
+    (lt_of_le_of_lt (dotProduct_le_dotProduct_of_nonneg_right (show i ≤ r from inf_le_right) hd) hr)
+    hr (show i ≤ r from inf_le_right)
   have hc : (g ∘ₗ inclusion hle) ∘ₗ inclusion hPQ = LinearMap.id := hg
   apply Function.Injective.of_comp (f := (g ∘ₗ inclusion hle).lTensor A)
   rw [← LinearMap.coe_comp, ← lTensor_comp, hc, lTensor_id]
@@ -55,10 +57,13 @@ theorem injective_lTensor_intersectionStep (A : Type*) [AddCommMonoid A] [Module
 theorem injective_lTensor_step_of_le (A : Type*) [AddCommMonoid A] [Module R A]
     (j : ι) {s : ℤ} (hs : s ≤ r j) : Function.Injective ((F j s).subtype.lTensor A) := by
   classical
-  refine injective_lTensor_step ha hex hd
+  refine injective_lTensor_step ha hex
     (fun _ h ↦ hf.injective_lTensor_intersectionStep ha hex hd h A) s ?_
-  refine ⟨r ⊓ Function.update r j s, by simp [hs], ?_⟩
-  exact lt_of_le_of_lt (dotProduct_le_dotProduct_of_nonneg_right inf_le_left hd) hr
+  have hb : Nonempty (Bounds d j s 0) := by
+    refine ⟨r ⊓ Function.update r j s, by simp [hs], ?_⟩
+    rw [add_zero]
+    exact lt_of_le_of_lt (dotProduct_le_dotProduct_of_nonneg_right inf_le_left hd) hr
+  exact fun _ ↦ exists_bounds_le_of_nonempty (fun i _ ↦ hd i) hb
 
 variable (S : Type*) [Ring S] [Algebra R S]
 
@@ -73,7 +78,8 @@ private theorem mem_baseChange_next [DecidableEq ι] {j : ι}
   let u := inclusion (show intersectionStep F r ≤ L from intersectionStep_le F j)
   have hi := hf.injective_lTensor_step_of_le ha hex hd hr S j le_rfl
   obtain ⟨y, rfl⟩ := hx
-  have hg := (finite_projective_grade ha hex hd hf (r j) ⟨b⟩).2.2.2 b
+  have hg := (finite_projective_grade ha hex (hd j) hf (r j)
+    (fun _ ↦ exists_bounds_le_of_nonempty (fun i _ ↦ hd i) ⟨b⟩)).2.2.2 b
   have he' : (toGrade F (rfl : r j = r j)).lTensor S y = 0 := by
     rw [show toGrade F (rfl : r j = r j) = N.mkQ ∘ₗ u by ext x; rw [toGrade_apply]; rfl]
     rw [lTensor_comp, comp_apply, ← baseChangeSubquotientMap_baseChangeEquivOfInjective hi]

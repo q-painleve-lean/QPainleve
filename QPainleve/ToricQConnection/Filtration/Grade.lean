@@ -48,21 +48,26 @@ theorem exists_bounds_le (hk : ∃ k, k ≠ j ∧ 0 < d k) (hj : h j = s)
 
 variable {δ : ℤ}
 
-/-- A single admissible bound at the chosen index suffices to refine every
-tuple specifying this index. The other coordinates may decrease independently. -/
-theorem exists_bounds_le_of_nonempty (hd : 0 ≤ d) (hb : Nonempty (Bounds d j s δ))
+/-- When all other weights are nonnegative, one admissible bound suffices
+to refine every tuple at the chosen step. Its own weight is unrestricted. -/
+theorem exists_bounds_le_of_nonempty (hd : ∀ i, i ≠ j → 0 ≤ d i)
+    (hb : Nonempty (Bounds d j s δ))
     (hj : h j = s) : ∃ b : Bounds d j s δ, b.val ≤ h := by
   obtain ⟨b⟩ := hb
   have he : (b.val ⊓ h) j = s := by simp [b.property.1, hj]
-  have hl := dotProduct_le_dotProduct_of_nonneg_right
-    (show b.val ⊓ h ≤ b.val from inf_le_left) hd
+  have hl : (b.val ⊓ h) ⬝ᵥ d ≤ b.val ⬝ᵥ d := by
+    refine Finset.sum_le_sum fun i _ ↦ ?_
+    by_cases hi : i = j
+    · simp [hi, he, b.property.1]
+    · exact mul_le_mul_of_nonneg_right inf_le_left (hd i hi)
   exact ⟨⟨_, he, lt_of_le_of_lt (add_le_add_left hl _) b.property.2⟩, inf_le_right⟩
 
 /-- Admissible bounds admit common refinements by lowering coordinates. -/
-theorem directed_bounds (hd : 0 ≤ d) :
+theorem directed_bounds
+    (href : ∀ a : ι → ℤ, a j = s → ∃ b : Bounds d j s δ, b.val ≤ a) :
     Directed (· ≥ ·) (fun b : Bounds d j s δ ↦ b.val) := by
   intro b c
-  obtain ⟨e, he⟩ := exists_bounds_le_of_nonempty hd ⟨b⟩
+  obtain ⟨e, he⟩ := href _
     (show (b.val ⊓ c.val) j = s by simp [b.property.1, c.property.1])
   exact ⟨e, he.trans inf_le_left, he.trans inf_le_right⟩
 
@@ -83,11 +88,12 @@ theorem exists_mem_intersectionStep (ha : ∀ i, Antitone (F i)) (hex : ∀ i, �
 variable {R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
   {F : ι → ℤ → Submodule R M}
 
-/-- Pointwise minima give upper bounds for pairs of images in the grade. -/
-theorem directed_range_toGrade (ha : ∀ i, Antitone (F i)) (hd : 0 ≤ d) :
+/-- Common refinements give upper bounds for pairs of images in the grade. -/
+theorem directed_range_toGrade (ha : ∀ i, Antitone (F i))
+    (href : ∀ a : ι → ℤ, a j = s → ∃ b : Bounds d j s, b.val ≤ a) :
     Directed (· ≤ ·) fun b : Bounds d j s ↦ range (toGrade F b.property.1) := by
   intro b c
-  obtain ⟨e, hb, hc⟩ := directed_bounds hd b c
+  obtain ⟨e, hb, hc⟩ := directed_bounds href b c
   exact ⟨e, range_toGrade_mono ha _ _ hb, range_toGrade_mono ha _ _ hc⟩
 
 /-- Every grade class has a representative in a positive intersection whenever
@@ -124,7 +130,8 @@ structure HasExpectedFibers (F : ι → ℤ → Submodule R M) (d : ι → ℤ) 
 positive intersections at this grade presents it. No finiteness is imposed on
 individual filtration steps, their quotients, or the ambient module. -/
 theorem finite_projective_grade (ha : ∀ i, Antitone (F i)) (hex : ∀ i, ⨆ n, F i n = ⊤)
-    (hd : 0 ≤ d) (hr : HasExpectedFibers F d) (s : ℤ) (hb : Nonempty (Bounds d j s)) :
+    (hj : 0 ≤ d j) (hr : HasExpectedFibers F d) (s : ℤ)
+    (href : ∀ a : ι → ℤ, a j = s → ∃ b : Bounds d j s, b.val ≤ a) :
     Module.Finite R ((F j s).Subquotient (F j (s + 1))) ∧
     Module.Projective R ((F j s).Subquotient (F j (s + 1))) ∧
     (∀ p : PrimeSpectrum R, finrank p.asIdeal.ResidueField
@@ -132,11 +139,10 @@ theorem finite_projective_grade (ha : ∀ i, Antitone (F i)) (hex : ∀ i, ⨆ n
     ∀ b : Bounds d j s, Function.Surjective (toGrade F b.property.1) := by
   classical
   let I := Bounds d j s
-  have hj : 0 ≤ d j := hd j
   have hp (b : I) : b.val ⬝ᵥ d < 1 := by have := b.property.2; omega
   have hn (b : I) : (b.val + Pi.single j 1) ⬝ᵥ d < 1 := by
     simpa [add_dotProduct, single_dotProduct] using b.property.2
-  obtain ⟨i⟩ := hb
+  obtain ⟨i, _⟩ := href (fun _ ↦ s) rfl
   have : ∀ b : I, Module.Finite R (intersectionStep F b.val) := fun b ↦ hr.finite _ (hp b)
   have := hr.projective _ (hp i)
   have := hr.finite _ (hn i)
@@ -171,8 +177,8 @@ theorem finite_projective_grade (ha : ∀ i, Antitone (F i)) (hex : ∀ i, ⨆ n
       add_dotProduct, single_dotProduct, one_mul]
     have := b.property.2
     omega
-  have hd' := directed_range_toGrade (j := j) (s := s) ha hd
-  have hex' := iSup_range_toGrade ha hex s (fun _ ↦ exists_bounds_le_of_nonempty hd ⟨i⟩)
+  have hd' := directed_range_toGrade ha href
+  have hex' := iSup_range_toGrade ha hex s href
   obtain ⟨hfin, hproj, hdim⟩ := finite_projective_of_directed_range_of_exact_fibers
     (d := fun _ ↦ (d j).toNat) f g hd' hex' he hi hf (fun b m hm ↦ dim b ⟨m, hm.isPrime⟩) i (dim i)
   exact ⟨hfin, hproj, hdim, surjective_of_directed_range_of_exact_fibers
