@@ -447,12 +447,9 @@ theorem binomialCenter_apply_mem_support_rayBoundaryIdeal_iff (hdim : Module.fin
     by_contra hne
     have hle : ¬ τ.toCone ≤ ρ.toCone := by
       intro h
-      have heq : τ.toToricRay Φ ρ.toCone h = ρ.toToricRay Φ ρ.toCone le_rfl := by
-        apply ToricRay.eq_of_toPointedCone_le (Φ.isToricCone ρ.toCone.property).salient
-        simpa only [Ray.toPointedCone_toToricRay] using Subtype.coe_le_coe.mpr h
-      exact hne (Subtype.ext (Subtype.ext
-        (by simpa only [Ray.toPointedCone_toToricRay] using
-          (congrArg ToricRay.toPointedCone heq).symm)))
+      exact hne (Ray.primitiveGenerator_injective
+        (τ.primitiveGenerator_eq_of_toCone_le_hull ρ.toCone_eq_hull_primitiveGenerator
+          ρ.primitiveGenerator_isPrimitive h).symm)
     rw [Φ.comap_affineChartι_rayIdealSheaf_of_not_le k τ ρ.toCone hle] at hx
     simp at hx
   · rintro rfl
