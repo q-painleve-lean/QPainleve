@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.Data.Set.Function
-public import Mathlib.Data.Set.Prod
 
 /-! # Bijections of dependent products of sets -/
 

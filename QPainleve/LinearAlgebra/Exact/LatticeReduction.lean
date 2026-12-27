@@ -8,6 +8,7 @@ module
 public import QPainleve.LinearAlgebra.Quotient.KernelSquare
 public import TauCeti.LinearAlgebra.LinearMap.Ker
 import TauCeti.LinearAlgebra.Prod
+import QPainleve.LinearAlgebra.Quotient.Prod
 import TauCeti.LinearAlgebra.Exact
 
 /-!
@@ -41,20 +42,19 @@ variable [AddCommMonoid B] [Module R B] (f : B →ₗ[R] N)
 def coprodMapQ (h : Set.MapsTo g L L') : (B × (M ⧸ L)) →ₗ[R] (N ⧸ L') :=
   (L'.mkQ.comp f).coprod (L.mapQ L' g h)
 
+theorem coprodMapQ_def (h : Set.MapsTo g L L') :
+    coprodMapQ f h = (L'.mkQ.comp f).coprod (L.mapQ L' g h) := by rfl
+
 @[simp] theorem coprodMapQ_apply_mk (h : Set.MapsTo g L L') (x : B) (y : M) :
     coprodMapQ f h (x, Submodule.Quotient.mk y) = Submodule.Quotient.mk (f x + g y) := by
+  rw [coprodMapQ_def]
   change L ≤ L'.comap g at h
-  simp only [coprodMapQ, coprod_apply, comp_apply, mkQ_apply, mapQ_apply, Quotient.mk_add]
+  simp only [coprod_apply, comp_apply, mkQ_apply, mapQ_apply, Quotient.mk_add]
 
 /-- Passing to the two quotients commutes with the second differential. -/
 theorem coprodMapQ_comp_prodMap_mkQ (h : Set.MapsTo g L L') :
     (coprodMapQ f h).comp (id.prodMap L.mkQ) = L'.mkQ.comp (f.coprod g) :=
   LinearMap.ext fun ⟨x, y⟩ ↦ coprodMapQ_apply_mk f h x y
-
-private theorem ker_prodMap_mkQ_eq_image :
-    (ker ((id : B →ₗ[R] B).prodMap L.mkQ) : Set (B × M)) = (inr R B M) '' (L : Set M) := by
-  rw [ker_prodMap, ker_id, ker_mkQ, ← Submodule.map_inr]
-  rfl
 
 /-- On the kernels of projection, the differential is precisely the lattice bijection. -/
 theorem bijOn_coprod_ker_prodMap_mkQ (hg : Set.BijOn g L L') :

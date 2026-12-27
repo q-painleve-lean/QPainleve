@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
-public import Mathlib.LinearAlgebra.Prod
 import TauCeti.LinearAlgebra.LinearMap.Ker
 
 /-!

@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.LaurentSeries.DifferenceEquation.PositiveWeight
-public import Mathlib.LinearAlgebra.Pi
 import QPainleve.Data.Set.Prod
 import TauCeti.Data.ZMod.Units
 
