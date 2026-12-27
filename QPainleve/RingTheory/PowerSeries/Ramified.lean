@@ -129,13 +129,8 @@ theorem ramifiedBasis_repr (f : R⟦X⟧) (i : Fin m) :
   let : Module R⟦X⟧ R⟦X⟧ := (ramifiedExpansion m c).toRingHom.toAlgebra.toModule
   obtain ⟨p, rfl⟩ := (bijective_sum_ramifiedExpansion_mul_X_pow m c).surjective f
   rw [rescale_cartier_sum_ramifiedExpansion]
-  have he : (∑ j : Fin m, ramifiedExpansion m c (p j) * X ^ (j : ℕ)) =
-      (ramifiedBasis m c).equivFun.symm p := by
-    rw [Module.Basis.equivFun_symm_apply]
-    simp only [ramifiedBasis_apply, RingHom.smul_toAlgebra]
-    rfl
-  dsimp only
-  rw [he, ← Module.Basis.equivFun_apply, LinearEquiv.apply_symm_apply]
+  simpa only [ramifiedBasis_apply, RingHom.smul_toAlgebra] using!
+    congrFun ((ramifiedBasis m c).repr_sum_self p) i
 
 /-- The equation of the finite chart for the parameter `X` on the base. -/
 abbrev ramifiedEquation (m : ℕ) (c : Rˣ) : Polynomial (PowerSeries R) :=
@@ -170,7 +165,7 @@ private theorem ramifiedLift_bijective : Function.Bijective (ramifiedLift m c) :
   | inl hs =>
     have := Module.subsingleton R (AdjoinRoot (ramifiedEquation m c))
     have := Module.subsingleton R (PowerSeries R)
-    exact ⟨fun _ _ _ ↦ Subsingleton.elim _ _, fun _ ↦ ⟨0, Subsingleton.elim _ _⟩⟩
+    exact Function.bijective_of_subsingleton' _
   | inr ht =>
     let b := AdjoinRoot.basisXPowSubC m (C (c : R) * X)
     exact (Function.Bijective.of_comp_iff (ramifiedLift m c) b.equivFun.symm.bijective).mp (by
