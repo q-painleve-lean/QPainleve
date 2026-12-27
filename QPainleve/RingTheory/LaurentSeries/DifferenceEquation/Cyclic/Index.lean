@@ -60,12 +60,9 @@ original matrix class. -/
       (fun i ↦
         let z := (Fintype.equivFinOfCardEq (card_cyclicMatrixShiftExcessWindow m n a b c)).symm i
         (Y.val z.1.1 z.1.2).coeff z.2) = Submodule.Quotient.mk Y := by
-  rw [LinearEquiv.symm_apply_eq]
-  funext i
-  obtain ⟨⟨p, k⟩, rfl⟩ :=
-    (Fintype.equivFinOfCardEq (card_cyclicMatrixShiftExcessWindow m n a b c)).surjective i
-  rw [cyclicMatrixShiftExcessEquiv_mk]
-  dsimp only
-  rw [Equiv.symm_apply_apply]
+  have h := cyclicMatrixLatticeExcessEquiv_symm_apply S S (m := m) (n := n) a b c
+    ⟨Y.val, (sup_map_cyclicMatrixShift a b u v q c) ▸ Y.property⟩
+  rw [cyclicMatrixShiftExcessEquiv, LinearEquiv.symm_trans_apply, h,
+    subquotientEquivOfEq_symm_mk]
 
 end TauCeti.LaurentSeries

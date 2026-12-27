@@ -7,7 +7,6 @@ module
 
 import TauCeti.Algebra.Order.Floor.BigOperators
 public import QPainleve.RingTheory.LaurentSeries.DifferenceEquation.Cyclic.Block
-public import QPainleve.RingTheory.LaurentSeries.WeightedLattice.Basic
 import TauCeti.Data.ZMod.Torsor
 import TauCeti.Data.ZMod.IntCast
 import TauCeti.Algebra.Module.LinearMap.End
