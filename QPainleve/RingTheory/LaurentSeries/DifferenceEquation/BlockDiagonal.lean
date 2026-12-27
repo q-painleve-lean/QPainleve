@@ -24,45 +24,54 @@ open Matrix HahnSeries
 
 namespace TauCeti.LaurentSeries
 
-variable {ι R : Type*} [CommRing R] {m : ι → ℕ}
+variable {ι : Type*} {m : ι → ℕ}
 
 local notation "I" => (Σ i, ZMod (m i))
 local notation "ιₘ" => @Sigma.mk ι (fun k ↦ ZMod (m k))
 
+section Cutoffs
+
+variable {S V : Type*} [Semiring S] [AddCommMonoid V] [Module S V]
+
 /-- Entrywise lattice conditions for a sum of blocks, with a threshold
 specified separately for every source and target. -/
-def blockCutoffs (R : Type*) [CommRing R] (m : ι → ℕ) (d : ι → ι → ℚ) :
-    Set (Matrix (Σ i, ZMod (m i)) (Σ i, ZMod (m i)) R⸨X⸩) :=
-  {X | ∀ i j, X.submatrix (Sigma.mk i) (Sigma.mk j) ∈ cyclicMatrixLattice R R (m i) (m j) (d i j)}
+def blockCutoffs (S V : Type*) [Semiring S] [AddCommMonoid V] [Module S V]
+    (m : ι → ℕ) (d : ι → ι → ℚ) :
+    Submodule S (Matrix (Σ i, ZMod (m i)) (Σ i, ZMod (m i)) (HahnSeries ℤ V)) where
+  carrier := {X | ∀ i j,
+    X.submatrix (Sigma.mk i) (Sigma.mk j) ∈ cyclicMatrixLattice S V (m i) (m j) (d i j)}
+  zero_mem' := fun i j ↦ (cyclicMatrixLattice S V (m i) (m j) (d i j)).zero_mem
+  add_mem' hx hy i j := Submodule.add_mem _ (hx i j) (hy i j)
+  smul_mem' r _ hx i j := Submodule.smul_mem _ r (hx i j)
 
-theorem mem_blockCutoffs_iff {d : ι → ι → ℚ} {X : Matrix I I R⸨X⸩} :
-    X ∈ blockCutoffs R m d ↔ ∀ i j,
-      X.submatrix (Sigma.mk i) (Sigma.mk j) ∈ cyclicMatrixLattice R R (m i) (m j) (d i j) :=
+theorem mem_blockCutoffs_iff {d : ι → ι → ℚ} {X : Matrix I I (HahnSeries ℤ V)} :
+    X ∈ blockCutoffs S V m d ↔ ∀ i j,
+      X.submatrix (Sigma.mk i) (Sigma.mk j) ∈ cyclicMatrixLattice S V (m i) (m j) (d i j) :=
   Iff.rfl
 
+theorem blockCutoffs_antitone : Antitone (blockCutoffs S V m) :=
+  fun _ _ h _ hx i j ↦ cyclicMatrixLattice_antitone S (h i j) (hx i j)
+
 /-- Two systems of cutoffs hold at once precisely at their pointwise maximum. -/
-theorem blockCutoffs_sup (R : Type*) [CommRing R] (m : ι → ℕ) (d e : ι → ι → ℚ) :
-    blockCutoffs R m (d ⊔ e) = blockCutoffs R m d ∩ blockCutoffs R m e := by
+theorem blockCutoffs_sup (S V : Type*) [Semiring S] [AddCommMonoid V] [Module S V]
+    (m : ι → ℕ) (d e : ι → ι → ℚ) :
+    blockCutoffs S V m (d ⊔ e) = blockCutoffs S V m d ⊓ blockCutoffs S V m e := by
   ext X
-  rw [Set.mem_inter_iff, mem_blockCutoffs_iff, mem_blockCutoffs_iff, mem_blockCutoffs_iff]
-  constructor
-  · intro h
-    exact ⟨fun i j ↦ cyclicMatrixLattice_antitone R le_sup_left (h i j),
-      fun i j ↦ cyclicMatrixLattice_antitone R le_sup_right (h i j)⟩
-  · rintro ⟨h, k⟩ i j
-    change _ ∈ cyclicMatrixLattice R R (m i) (m j) (max (d i j) (e i j))
-    rcases le_total (d i j) (e i j) with hle | hle
-    · rw [max_eq_right hle]; exact k i j
-    · rw [max_eq_left hle]; exact h i j
+  simp only [Submodule.mem_inf, mem_blockCutoffs_iff, Pi.sup_apply,
+    (cyclicMatrixLattice_antitone S).map_sup, forall_and]
 
 /-- Interpret the shifted block cutoffs in the original coefficient convention. -/
-theorem mem_blockCutoffs_offset_iff (ν : ℚ) (d : ι → ι → ℚ) (X : Matrix I I R⸨X⸩) :
-    X ∈ blockCutoffs R m (fun i j ↦ d i j + (ν / m j - ν / m i)) ↔
+theorem mem_blockCutoffs_offset_iff (S : Type*) [Semiring S] [Module S V]
+    (ν : ℚ) (d : ι → ι → ℚ) (X : Matrix I I (HahnSeries ℤ V)) :
+    X ∈ blockCutoffs S V m (fun i j ↦ d i j + (ν / m j - ν / m i)) ↔
       ∀ i j (s : ZMod (m i)) (t : ZMod (m j)) (k : ℤ),
         (k : ℚ) + ((s.val + ν) / m i - (t.val + ν) / m j) < d i j →
           (X ⟨i, s⟩ ⟨j, t⟩).coeff k = 0 := by
   simp only [mem_blockCutoffs_iff, mem_cyclicMatrixLattice_offset_iff, submatrix_apply]
 
+end Cutoffs
+
+variable {R : Type*} [CommRing R]
 variable [∀ i, NeZero (m i)] [Fintype ι] [DecidableEq ι] (a : ι → ℤ)
     (u : ∀ i, ZMod (m i) → Rˣ) (q : Rˣ)
 
@@ -85,7 +94,7 @@ theorem submatrix_cyclic_conjugation_symm (X : Matrix I I R⸨X⸩) (i j : ι) :
     submatrix_blockDiagonal'_mul]
 
 variable (ha : ∀ i, IsUnit (a i : ZMod (m i))) (d : ι → ι → ℚ)
-  (h : ∀ i j, NonresonantPair (ha i) (ha j) (u i) (u j) q (d i j))
+  (h : ∀ i j, FullProductCondition (a i) (a j) (u i) (u j) q (d i j))
 
 include ha h
 
@@ -93,42 +102,38 @@ include ha h
 Each pair has its own cutoff and its own loss of precision. -/
 theorem bijOn_sub_cyclic_conjugation :
     Set.BijOn (fun X : Matrix I I R⸨X⸩ ↦ X - D * X.map (rescale q) * D⁻¹)
-      (blockCutoffs R m d) (blockCutoffs R m fun i j ↦
+      (blockCutoffs R R m d) (blockCutoffs R R m fun i j ↦
         d i j + min 0 ((a i : ℚ) / m i - (a j : ℚ) / m j)) := by
   apply Matrix.bijOn_of_submatrix
     (f := fun i j X ↦ X - cyclicMatrixShift (a i) (a j) (u i) (u j) q X)
   · intro X i j
     rw [← submatrix_cyclic_conjugation]; rfl
   · intro i j
-    simpa using (h i j).bijOn_sub 0
+    exact (h i j).bijOn_sub (ha i) (ha j)
 
 /-- Solve the reverse difference on the entire block diagonal model. -/
 theorem bijOn_cyclic_conjugation_symm_sub :
     Set.BijOn (fun X : Matrix I I R⸨X⸩ ↦ (D⁻¹ * X * D).map (rescale q⁻¹) - X)
-      (blockCutoffs R m d) (blockCutoffs R m fun i j ↦
+      (blockCutoffs R R m d) (blockCutoffs R R m fun i j ↦
         d i j + min 0 ((a j : ℚ) / m j - (a i : ℚ) / m i)) := by
   apply Matrix.bijOn_of_submatrix
     (f := fun i j X ↦ (cyclicMatrixShift (a i) (a j) (u i) (u j) q).symm X - X)
   · intro X i j
     rw [← submatrix_cyclic_conjugation_symm]; rfl
   · intro i j
-    simpa using (h i j).bijOn_symm_sub 0
+    exact (h i j).bijOn_symm_sub (ha i) (ha j)
 
 /-- The two reverse-difference solutions agree even when the two systems
 of block bounds are not globally comparable. In particular this applies
 to the offsets zero and one. -/
 theorem eq_of_cyclic_conjugation_symm_sub {e : ι → ι → ℚ}
-    (he : ∀ i j, NonresonantPair (ha i) (ha j) (u i) (u j) q (e i j))
-    {X Y : Matrix I I R⸨X⸩} (hx : X ∈ blockCutoffs R m d) (hy : Y ∈ blockCutoffs R m e)
+    (he : ∀ i j, FullProductCondition (a i) (a j) (u i) (u j) q (e i j))
+    {X Y : Matrix I I R⸨X⸩} (hx : X ∈ blockCutoffs R R m d) (hy : Y ∈ blockCutoffs R R m e)
     (hxy : (D⁻¹ * X * D).map (rescale q⁻¹) - X = (D⁻¹ * Y * D).map (rescale q⁻¹) - Y) :
     X = Y := by
-  have hm (i j : ι) : NonresonantPair (ha i) (ha j) (u i) (u j) q ((d ⊓ e) i j) := by
-    change NonresonantPair (ha i) (ha j) _ _ _ (min (d i j) (e i j))
-    rcases min_choice (d i j) (e i j) with hh | hh
-    · rw [hh]; exact h i j
-    · rw [hh]; exact he i j
+  have hm (i j : ι) : FullProductCondition (a i) (a j) (u i) (u j) q ((d ⊓ e) i j) :=
+    min_rec' (fun c ↦ FullProductCondition (a i) (a j) (u i) (u j) q c) (h i j) (he i j)
   exact (bijOn_cyclic_conjugation_symm_sub a u q ha _ hm).injOn
-    (fun i j ↦ cyclicMatrixLattice_antitone R inf_le_left (hx i j))
-    (fun i j ↦ cyclicMatrixLattice_antitone R inf_le_right (hy i j)) hxy
+    (blockCutoffs_antitone inf_le_left hx) (blockCutoffs_antitone inf_le_right hy) hxy
 
 end TauCeti.LaurentSeries
