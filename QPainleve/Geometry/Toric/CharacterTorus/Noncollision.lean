@@ -9,6 +9,7 @@ public import QPainleve.Geometry.Toric.CharacterTorus.Scheme
 
 import QPainleve.AlgebraicGeometry.Scheme.BasicOpen
 import QPainleve.Data.Set.Image
+import QPainleve.RingTheory.Spectrum.Prime.Topology
 import TauCeti.Algebra.MonoidAlgebra.Eigenvector
 import TauCeti.Algebra.MonoidAlgebra.Units
 import TauCeti.RingTheory.Spectrum.Prime.Topology

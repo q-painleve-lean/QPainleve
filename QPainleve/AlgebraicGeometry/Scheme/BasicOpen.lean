@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.AlgebraicGeometry.Scheme
-public import QPainleve.RingTheory.Spectrum.Prime.Topology
 
 import QPainleve.Topology.Sets.Opens
 import TauCeti.AlgebraicGeometry.Scheme.SectionValue
