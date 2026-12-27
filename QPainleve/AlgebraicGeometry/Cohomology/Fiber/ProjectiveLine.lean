@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Cohomology.Fiber.Generation
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Basic
+import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.BaseChange
 import TauCeti.AlgebraicGeometry.LineBundle.ProjectiveLine.Cohomology
 import TauCeti.AlgebraicGeometry.VectorBundle.Stalk
 
@@ -20,7 +21,7 @@ fibers and the existence of enough sections there are specified.
 
 public section
 
-open CategoryTheory CategoryTheory.Limits AlgebraicGeometry MonoidalCategory
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
 open AlgebraicGeometry.Scheme.Modules
 open TauCeti.AlgebraicGeometry TauCeti.AlgebraicGeometry.Scheme.Modules
 
@@ -33,12 +34,11 @@ no first cohomology. The isomorphism need not respect a given base. -/
 theorem subsingleton_cohomology_one_unit_of_iso {K : Type u} [Field K]
     {Y : Scheme.{u}} (e : projectiveLine K ≅ Y) :
     Subsingleton (Cohomology (SheafOfModules.unit Y.ringCatSheaf) 1) := by
-  let := overOfIso e
-  have := isOver_hom_of_iso e
-  have h : Subsingleton (Cohomology (𝟙_ (projectiveLine K).Modules) 1) :=
-    (trivialCohomologyBaseLinearEquiv K _ 1).symm.injective.subsingleton
-  exact (e.hom.cohomologyPullbackBaseLinearEquivOfIsIso K _ 1).toEquiv.subsingleton_congr.mp
-    ((subsingleton_cohomology_congr (pullbackObjUnitIso e.hom) 1).mpr h)
+  apply (subsingleton_cohomology_congr (InvertibleSheaf.trivialObjIsoUnit Y) 1).mp
+  apply projectiveLine.subsingleton_cohomology_one_of_iso e (InvertibleSheaf.trivial Y)
+  rw [InvertibleSheaf.eulerDegree_congr K (InvertibleSheaf.pullbackTrivialObjIso e.hom),
+    InvertibleSheaf.eulerDegree_trivial]
+  exact neg_nonpos.mpr zero_le_one
 
 /-- A trivial bundle of rank indexed by I on a projective line has
 precisely that many independent sections. -/
@@ -79,14 +79,6 @@ theorem fiberCohomologyFinrank_zero_of_iso_free_projectiveLine (E : FiniteLocall
     hG, FiniteLocallyFreeSheaf.rank_free_apply]
 
 include hP
-
-/-- An abstract projective-line description on each residue fiber implies
-relative dimension at most one. -/
-theorem relativeDimensionLE_one_of_projectiveLine_fibers : RelativeDimensionLE 1 f := by
-  refine ⟨fun s ↦ ?_⟩
-  obtain ⟨e⟩ := hP s
-  rw [← e.hom.homeomorph.isHomeomorph.topologicalKrullDim_eq]
-  exact (projectiveLine.isCurveOver (S.residueField s)).topologicalKrullDim_eq_one.le
 
 variable [IsProper f] [Flat f] [IsLocallyNoetherian S] (E : FiniteLocallyFreeSheaf X)
     (hgen : ∀ s : S, ∃ σ : ((Scheme.Modules.pullback (f.fiberι s)).obj E.obj).GeneratingSections,

@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Cohomology.Fiber.ProjectiveLine
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.BaseChange
 
 /-!
 # Sections of a bundle on the affine-base projective line
@@ -27,21 +28,6 @@ namespace TauCeti.AlgebraicGeometry.projectiveLine
 variable (R : Type u) [CommRing R]
 
 local notation "π" => (projectiveLine R ↘ Spec (CommRingCat.of R))
-
-/-- The projective line over the residue field represents the scheme fiber.
-Both projections are specified, to transport coefficient sheaves and the
-residue-field action on sections. -/
-theorem exists_fiber_iso (s : Spec (.of R)) :
-    let := (Spec (.of R)).fromSpecResidueField s
-    let A := (Spec (.of R)).residueField s
-    let : Algebra R A := (Spec.preimage this).hom.toAlgebra
-    ∃ e : projectiveLine A ≅ (π).fiber s,
-      e.hom ≫ (π).fiberι s = baseChangeProjection R A ∧
-      e.hom ≫ (π).fiberToSpecResidueField s = (projectiveLine A ↘ Spec (.of A)) := by
-  intro t A _
-  let H := (isPullback_baseChangeProjection_of_spec R t).flip
-  let W := IsPullback.of_hasPullback π t
-  exact ⟨H.isoIsPullback _ _ W, H.isoIsPullback_hom_fst _ _ W, H.isoIsPullback_hom_snd _ _ W⟩
 
 /-- On the projective line over a Noetherian ring, fiberwise triviality
 makes the direct image finite locally free of the same rank, and its
