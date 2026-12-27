@@ -17,7 +17,7 @@ namespace LinearMap
 
 /-- Subtracting the component along a section from each generator gives
 generators of the kernel. Neither freeness nor finiteness is needed. -/
-theorem ker_eq_span_image_of_comp_eq_id {R M P : Type*} [Ring R]
+theorem ker_eq_span_image_of_comp_eq_id {R M P : Type*} [Semiring R]
     [AddCommGroup M] [Module R M] [AddCommGroup P] [Module R P]
     (p : M →ₗ[R] P) (g : P →ₗ[R] M) (hg : p ∘ₗ g = .id) {s : Set M} (hs : span R s = ⊤) :
     ker p = span R (((LinearMap.id : M →ₗ[R] M) - g ∘ₗ p) '' s) := by
