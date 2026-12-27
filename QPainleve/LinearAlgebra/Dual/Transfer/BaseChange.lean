@@ -47,20 +47,14 @@ theorem isBaseChange_mapHom_of_perfectTrace :
   refine IsBaseChange.of_equiv (e.trans centralHomEquivDual.symm) fun f ↦ ?_
   apply centralHomEquivDual.injective
   rw [LinearEquiv.trans_apply, LinearEquiv.apply_symm_apply]
-  ext x
-  rw [centralHomEquivDual_apply, mapHom_apply, TauCeti.CentralBaseChange.map_tmul]
-  apply eq_of_forall_apply_mul_eq (Module.Dual.baseChange S t) ht.bijective_left.injective
-  intro y
-  rw [mul_comm _ y, mul_comm _ y]
-  induction y using TensorProduct.inductionOn with
-  | add y z hy hz => simp only [add_mul, map_add, hy, hz]
-  | tmul r a =>
-    simp only [e, LinearEquiv.trans_apply, LinearEquiv.baseChange_tmul,
-      apply_mul_dualTransferEquiv_symm_apply, TauCeti.CentralBaseChange.tmul_smul_tmul,
-      baseChangeEvaluationEquiv_apply, baseChangeEvaluation_tmul, dualTransferEquiv_apply,
-      Algebra.TensorProduct.tmul_mul_tmul, Module.Dual.baseChange_apply_tmul, map_smul, one_mul,
-      smul_eq_mul, Algebra.smul_def]
-    ac_rfl
+  apply (dualTransferEquiv (Module.Dual.baseChange S t)).injective
+  unfold e
+  rw [LinearEquiv.trans_apply, LinearEquiv.trans_apply, LinearEquiv.apply_symm_apply]
+  refine TensorProduct.AlgebraTensorModule.ext fun r x ↦ ?_
+  rw [LinearEquiv.baseChange_tmul, baseChangeEvaluationEquiv_apply, baseChangeEvaluation_tmul,
+    dualTransferEquiv_apply, dualTransferEquiv_apply, centralHomEquivDual_apply,
+    mapHom_apply, TauCeti.CentralBaseChange.map_tmul, Module.Dual.baseChange_apply_tmul,
+    one_mul, Algebra.smul_def, mul_comm]
 
 /-- The canonical comparison for a perfect-trace algebra. -/
 def dualBaseChangeOfPerfectTrace (S : Type*) [CommSemiring S] [Algebra R S] :
