@@ -6,7 +6,9 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.LinearAlgebra.IntegralLattice.SquareZeroCycle.Rank
-public import QPainleve.LinearAlgebra.BilinearForm.PlaneRoots
+import QPainleve.LinearAlgebra.BilinearForm.PlaneRoots
+import QPainleve.LinearAlgebra.IntegralLattice.RadicalQuotient
+import TauCeti.LinearAlgebra.Span.Basic
 
 /-! # Nonzero root classes modulo a square-zero cycle -/
 
@@ -17,25 +19,6 @@ open Submodule
 namespace TauCeti.IntegralLattice
 
 variable {V : Type*} [AddCommGroup V] [Module ℚ V] {L : IntegralLattice V}
-
-/-- Generation by vectors of a given square passes from a submodule to
-the quotient of its restriction by the radical. -/
-theorem span_vectorsOfNorm_radicalQuotient_restrict {S : Submodule ℤ L} {a : ℤ}
-    (h : S = span ℤ {x : L | x ∈ S ∧ L.integralForm x x = a}) :
-    span ℤ ((L.restrict S).radicalQuotient.vectorsOfNorm a) = ⊤ := by
-  let T := {x : S | L.integralForm x.val x.val = a}
-  have ht : span ℤ T = ⊤ := by
-    apply Submodule.map_injective_of_injective S.injective_subtype
-    rw [map_span, map_subtype_top]
-    exact (congrArg (span ℤ) (show S.subtype '' T =
-      {x : L | x ∈ S ∧ L.integralForm x x = a} by ext; simp [T, and_comm])).trans h.symm
-  apply top_unique
-  rw [← LinearMap.range_eq_top.mpr (L.restrictRadicalQuotientMap_surjective S),
-    ← Submodule.map_top, ← ht, map_span]
-  refine span_mono ?_
-  rintro _ ⟨x, hx, rfl⟩
-  rw [mem_vectorsOfNorm_intCast, integralNorm_apply, integralForm_restrictRadicalQuotientMap]
-  exact hx
 
 namespace SquareZeroCycle
 
@@ -75,18 +58,8 @@ theorem span_nonzero_root_classes_of_plane {ι : Type*} [DecidableEq ι]
         (S := L.integralForm.orthogonal (ℤ ∙ C.nullClass)) (a := -2) (by
           simp only [LinearMap.BilinForm.mem_orthogonal_span_singleton_iff]
           exact hp))
-  rw [span_sdiff_singleton_zero, span_image, hq, Submodule.map_top]
-  exact LinearMap.range_eq_top.mpr (mkQ_surjective _)
-
-/-- Any generating family in the quotient by the boundary contains a
-nonzero class for a unimodular lattice of rank greater than two. -/
-theorem nonempty_sdiff_zero_of_span_eq_top (hL : L.IsUnimodular) (hr : 2 < Module.finrank ℤ L)
-    {s : Set ((Q) ⧸ C.isotropicQuotientCycle)} (h : span ℤ s = ⊤) :
-    (s \ {0}).Nonempty := by
-  have := Submodule.Quotient.nontrivial_iff.mpr (C.isotropicQuotientCycle_ne_top hL hr)
-  by_contra! he
-  rw [← span_sdiff_singleton_zero (s := s), he, span_empty] at h
-  exact bot_ne_top h
+  rw [span_sdiff_singleton_zero]
+  exact Submodule.span_image_eq_top_of_surjective hq (mkQ_surjective _)
 
 end SquareZeroCycle
 

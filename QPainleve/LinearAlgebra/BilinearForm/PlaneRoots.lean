@@ -40,8 +40,7 @@ theorem IsSymm.orthogonal_eq_span_roots_of_plane {M ι : Type*} [AddCommGroup M]
     simp [map_sub, hd, hdH, hH, hE, hHE, hEH, hij, hik, hjk,
       hij.symm, hik.symm, hjk.symm]
   refine le_antisymm ?_ (span_le.mpr fun x hx ↦ mem_orthogonal_span_singleton_iff.mpr hx.1)
-  rw [show B.orthogonal (ℤ ∙ δ) = ker (B δ) from
-    Submodule.ext fun _ ↦ mem_orthogonal_span_singleton_iff,
+  rw [BilinForm.orthogonal, Submodule.orthogonalBilin_span_singleton,
     ker_eq_span_image_sub_smul (B δ) (hd i) hgen]
   apply span_le.mpr
   rintro _ ⟨x, hx, rfl⟩

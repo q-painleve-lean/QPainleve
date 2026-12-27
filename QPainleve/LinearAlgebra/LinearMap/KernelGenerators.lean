@@ -23,11 +23,8 @@ theorem ker_eq_span_image_sub_smul {R M : Type*} [Ring R] [AddCommGroup M] [Modu
   let f := LinearMap.id - toSpanSingleton R M v ∘ₗ p
   change _ = span R (f '' s)
   rw [span_image, hs, Submodule.map_top]
-  ext x
-  constructor
-  · intro hx
-    exact ⟨x, by simp [f, mem_ker.mp hx]⟩
-  · rintro ⟨y, rfl⟩
-    simp [f, hv]
+  apply LinearMap.ker_eq_range_of_comp_eq_id (g := toSpanSingleton R M v)
+  ext
+  simp [hv]
 
 end LinearMap
