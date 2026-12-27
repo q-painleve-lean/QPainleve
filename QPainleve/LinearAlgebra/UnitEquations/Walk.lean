@@ -53,18 +53,27 @@ abbrev Component := WeaklyConnectedComponent D.Vertex
 /-- Component of an original coordinate. -/
 abbrev component (i : ι) : D.Component := WeaklyConnectedComponent.mk (V := D.Vertex) i
 
-variable [CommGroup G]
-
 /-- An edge traversed in reverse contributes its inverse multiplier. -/
-def stepWeight {i j : Symmetrify D.Vertex} : (i ⟶ j) → G
+def stepWeight [Inv G] {i j : Symmetrify D.Vertex} : (i ⟶ j) → G
   | .inl e => D.weight e.val
   | .inr e => (D.weight e.val)⁻¹
 
-@[simp] theorem stepWeight_inl {i j : D.Vertex} (e : i ⟶ j) :
+@[simp] theorem stepWeight_inl [Inv G] {i j : D.Vertex} (e : i ⟶ j) :
     D.stepWeight (i := i) (j := j) (.inl e) = D.weight e.val := by rfl
 
-@[simp] theorem stepWeight_inr {i j : D.Vertex} (e : j ⟶ i) :
+@[simp] theorem stepWeight_inr [Inv G] {i j : D.Vertex} (e : j ⟶ i) :
     D.stepWeight (i := i) (j := j) (.inr e) = (D.weight e.val)⁻¹ := by rfl
+
+@[simp↓] theorem stepWeight_reverse [InvolutiveInv G] {D : UnitEquations ι E G}
+    {i j : Symmetrify D.Vertex} (e : i ⟶ j) :
+    D.stepWeight (reverse e) = (D.stepWeight e)⁻¹ := by
+  cases e with
+  | inl => rfl
+  | inr => exact (inv_inv _).symm
+
+section
+
+variable [Group G]
 
 /-- The multiplier of a zigzag path from i to j. -/
 def Walk (i j : ι) (u : G) : Prop :=
@@ -80,17 +89,6 @@ theorem Walk.edge (e : E) : D.Walk (D.src e) (D.dst e) (D.weight e) := by
   exact ⟨a.toPath, Path.weight_toPath D.stepWeight a⟩
 
 @[simp] theorem Walk.refl (i : ι) : D.Walk i i 1 := ⟨Path.nil, Path.weight_nil D.stepWeight _⟩
-
-theorem Walk.trans (h : D.Walk i j u) (h' : D.Walk j k v) : D.Walk i k (v * u) := by
-  obtain ⟨p, rfl⟩ := h
-  obtain ⟨q, rfl⟩ := h'
-  exact ⟨p.comp q, (Path.weight_comp D.stepWeight p q).trans (mul_comm _ _)⟩
-
-@[simp↓] theorem stepWeight_reverse {i j : Symmetrify D.Vertex} (e : i ⟶ j) :
-    D.stepWeight (reverse e) = (D.stepWeight e)⁻¹ := by
-  cases e with
-  | inl => rfl
-  | inr => exact (inv_inv _).symm
 
 @[simp] theorem weight_reverse {i j : Symmetrify D.Vertex} (p : Path i j) :
     p.reverse.weight D.stepWeight = (p.weight D.stepWeight)⁻¹ := by
@@ -108,7 +106,7 @@ theorem component_eq_iff : D.component i = D.component j ↔ ∃ u, D.Walk i j u
   exact (WeaklyConnectedComponent.eq _ _).trans
     ⟨fun ⟨p⟩ ↦ ⟨_, p, rfl⟩, fun ⟨_, p, _⟩ ↦ ⟨p⟩⟩
 
-omit [CommGroup G] in
+omit [Group G] in
 @[simp] theorem component_out (c : D.Component) : D.component c.out = c := Quotient.out_eq c
 
 instance {ι E G : Type*} [Finite ι] (D : UnitEquations ι E G) : Finite D.Component :=
@@ -117,12 +115,6 @@ instance {ι E G : Type*} [Finite ι] (D : UnitEquations ι E G) : Finite D.Comp
 theorem Walk.component_eq (h : D.Walk i j u) : D.component i = D.component j :=
   component_eq_iff.mpr ⟨u, h⟩
 
-/-- In a commutative group moving the basepoint does not alter the loop weight. -/
-theorem Walk.move_loop (h : D.Walk i i u) (he : D.component i = D.component j) :
-    D.Walk j j u := by
-  obtain ⟨v, hv⟩ := component_eq_iff.mp he
-  simpa [mul_left_comm] using (hv.symm.trans h).trans hv
-
 /-- A component is free if no coordinate is pinned and every closed walk
 has identity multiplier. It suffices to test loops at one representative. -/
 def IsFree (D : UnitEquations ι E G) (c : D.Component) : Prop :=
@@ -130,6 +122,24 @@ def IsFree (D : UnitEquations ι E G) (c : D.Component) : Prop :=
 
 theorem isFree_iff {c : D.Component} : D.IsFree c ↔
     (∀ i, D.component i = c → i ∉ D.pinned) ∧ ∀ u, D.Walk c.out c.out u → u = 1 := by rfl
+
+/-- The free components index the independent values of a solution. -/
+abbrev FreeComponent (D : UnitEquations ι E G) := {c : D.Component // D.IsFree c}
+
+end
+
+variable [CommGroup G] {D} {i j k : ι} {u v : G}
+
+theorem Walk.trans (h : D.Walk i j u) (h' : D.Walk j k v) : D.Walk i k (v * u) := by
+  obtain ⟨p, rfl⟩ := h
+  obtain ⟨q, rfl⟩ := h'
+  exact ⟨p.comp q, (Path.weight_comp D.stepWeight p q).trans (mul_comm _ _)⟩
+
+/-- In a commutative group moving the basepoint does not alter the loop weight. -/
+theorem Walk.move_loop (h : D.Walk i i u) (he : D.component i = D.component j) :
+    D.Walk j j u := by
+  obtain ⟨v, hv⟩ := component_eq_iff.mp he
+  simpa [mul_left_comm] using (hv.symm.trans h).trans hv
 
 /-- Test freeness at any vertex of the component. -/
 theorem isFree_iff_of_component_eq {c : D.Component} (hi : D.component i = c) :
@@ -143,9 +153,6 @@ on a free component. -/
 theorem IsFree.weight_eq (hc : D.IsFree (D.component i))
     (hu : D.Walk i j u) (hv : D.Walk i j v) : u = v :=
   (inv_mul_eq_one.mp (((isFree_iff_of_component_eq rfl).mp hc).2 _ (hu.trans hv.symm))).symm
-
-/-- The free components index the independent values of a solution. -/
-abbrev FreeComponent (D : UnitEquations ι E G) := {c : D.Component // D.IsFree c}
 
 /-- Edge equations on one component propagate along all walks in that component. -/
 theorem Walk.transport {A : Type*} [MulAction G A] (h : D.Walk i j u)
