@@ -30,23 +30,16 @@ open Scheme Scheme.IdealSheafData TauCeti TauCeti.AlgebraicGeometry TauCeti.Tori
 
 namespace QPainleve.SignedClusterModularGroup
 
-variable {k₀ : Type} [Field k₀] [IsAlgClosed k₀]
+variable {k₀ : Type} [Field k₀] {n : ℕ} [NeZero n]
 
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "classOf(" h ")" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
-
-variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
-  {n : ℕ} [NeZero n]
-
-variable {X : Scheme} [X.Over (Spec (.of k₀))] [X.IsProjectiveOver k₀]
-  [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k₀))]
-  {D : X.IdealSheafData} [PrestableFamily (D.subscheme ↘ Spec (.of k₀))]
 
 local notation "cartier[" M "]" => MarkedSurface.isEffectiveCartier_boundaryIdeal M
 
 /-- Numerical hypotheses on the boundary for the integer comparison of signed loops.
 The reference fiber already fixes the projection and the numbered boundary orders. -/
-structure OrderedToricRelationCriterion {L : Type} [AddCommGroup L]
+structure OrderedToricRelationCriterion [IsSepClosed k₀] {L : Type} [AddCommGroup L]
     {B : LinearMap.BilinForm ℤ L} {Y : Scheme} (M : MarkedSurface k₀ n B Y) : Prop where
   /-- The total boundary class is primitive. -/
   boundary_primitive : IsPrimitive (Additive.ofMul classOf(cartier[M]))
@@ -56,6 +49,12 @@ structure OrderedToricRelationCriterion {L : Type} [AddCommGroup L]
   boundary_square_zero :
     let δ := classOf(cartier[M])
     Chow.classIntersectionNumber k₀ M.surface δ δ = 0
+
+variable [IsAlgClosed k₀] {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
+
+variable {X : Scheme} [X.Over (Spec (.of k₀))] [X.IsProjectiveOver k₀]
+  [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k₀))]
+  {D : X.IdealSheafData} [PrestableFamily (D.subscheme ↘ Spec (.of k₀))]
 
 section Comparison
 
