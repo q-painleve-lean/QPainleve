@@ -34,6 +34,13 @@ theorem Units.isUnit_zpow_mul_sub_zpow_mul_of_lt [Ring R] {q : Rˣ}
   rw [Units.val_mul, Units.val_mul, ← sub_mul]
   exact (Units.isUnit_zpow_sub_zpow_of_lt hq j i hij).mul t.isUnit
 
+/-- Translating two separated orbits by independent powers preserves separation. -/
+theorem Units.isUnit_sub_of_orbit_separation [Ring R] {q : Rˣ} {x y : R}
+    (hs : ∀ k : ℤ, IsUnit (x - (↑(q ^ k) : R) * y)) (m n : ℤ) :
+    IsUnit ((↑(q ^ m) : R) * x - (↑(q ^ n) : R) * y) := by
+  have hh := (q ^ m).isUnit.mul (hs (n - m))
+  rwa [mul_sub, ← mul_assoc, ← Units.val_mul, ← zpow_add, show m + (n - m) = n by omega] at hh
+
 /-- A unit difference of ratios becomes a unit difference of the corresponding translates
 after multiplication by the common invertible factor. -/
 theorem Units.isUnit_mul_zpow_sub_mul_zpow {S : Type*} [CommRing S]
