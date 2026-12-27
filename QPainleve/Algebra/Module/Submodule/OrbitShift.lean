@@ -5,10 +5,10 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.Algebra.Module.Submodule.Pointwise
 public import QPainleve.GroupTheory.GroupAction.OrbitJump
 public import TauCeti.Algebra.Module.Lattice.LengthIndex
 public import Mathlib.Algebra.BigOperators.Finprod
-public import QPainleve.Algebra.Module.Submodule.Pointwise
 import TauCeti.Algebra.Module.Submodule.Quotient.Basic
 
 /-!
@@ -39,7 +39,7 @@ theorem _root_.Submodule.lengthIndex_smul (g : G) (U V : Submodule R M) :
 /-- Recentring the jump transports both original submodules by the same linear
 automorphism. Thus the quotient in either order is preserved and any local freeness
 of the quotient carries over to the new site. -/
-def orbitShift_quotientEquiv (F : G) (L : ℤ → Submodule R M) (d i j : ℤ) :
+def orbitShiftQuotientEquiv (F : G) (L : ℤ → Submodule R M) (d i j : ℤ) :
     (L i ⧸ (L j).comap (L i).subtype) ≃ₗ[R]
       ((orbitShift F d L (i - d) : Submodule R M) ⧸ (orbitShift F d L (j - d)).comap
         (orbitShift F d L (i - d)).subtype) :=
