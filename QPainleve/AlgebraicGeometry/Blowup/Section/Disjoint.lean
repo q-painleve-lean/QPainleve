@@ -6,26 +6,19 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Disjoint
-public import TauCeti.AlgebraicGeometry.Blowup.Projective
 public import TauCeti.AlgebraicGeometry.Blowup.Section.Basic
-public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 
+import QPainleve.AlgebraicGeometry.IdealSheaf.ClosedImmersion
 import QPainleve.AlgebraicGeometry.IdealSheaf.Product
 import QPainleve.AlgebraicGeometry.Morphisms.Pullback.IsoLocus
-import TauCeti.AlgebraicGeometry.Blowup.Ample
 import TauCeti.AlgebraicGeometry.Blowup.Composition
 import TauCeti.AlgebraicGeometry.Blowup.Restriction
-import TauCeti.AlgebraicGeometry.IdealSheaf.FiniteType
-import TauCeti.AlgebraicGeometry.Morphisms.ClosedImmersion.FinitePresentation
-import TauCeti.AlgebraicGeometry.Morphisms.FinitePresentation.Basic
 
 /-!
 # Simultaneous blowups of disjoint sections
 
 Blowing up the product of the ideals of disjoint sections of a smooth family
 commutes with arbitrary changes of base and preserves the relative dimension.
-Projectivity over affine bases follows by finite presentation of the
-section ideals, without a Noetherian assumption on the coefficient ring.
 -/
 
 public section
@@ -81,18 +74,6 @@ variable {X S : Scheme.{u}} {ι : Type*} {f : X ⟶ S}
   (hcl : ∀ i ∈ t, IsClosedImmersion (s i))
   (hd : (t : Set ι).Pairwise fun i j ↦ Disjoint (Set.range (s i)) (Set.range (s j)))
 
-include hcl hd in
-private theorem pairwiseDisjoint_support_ker :
-    (t : Set ι).PairwiseDisjoint (fun i ↦ ((s i).ker.support : Set X)) := by
-  intro i hi j hj hij
-  have := hcl i hi
-  have := hcl j hj
-  change Disjoint ((s i).ker.support : Set X) (s j).ker.support
-  rw [Scheme.Hom.support_ker (s i), Scheme.Hom.support_ker (s j),
-    (s i).isClosedEmbedding.isClosed_range.closure_eq,
-    (s j).isClosedEmbedding.isClosed_range.closure_eq]
-  exact hd hi hj hij
-
 include hs hcl hd
 
 /-- The simultaneous blowup of a smooth family along finitely many
@@ -136,42 +117,6 @@ theorem isIso_blowupBaseChangeHom_prod_ker [Smooth f]
     have := hcl i hi
     exact Scheme.Hom.isPullback_blowupMap_ker_of_comp_eq_id (f := f) (s i) (hs i hi) g
   exact (I.isIso_blowupBaseChangeHom_iff_isPullback e).mpr hp
-
-omit hd in
-/-- For a family locally of finite type, blowing up the product of the ideals
-of closed sections is projective over the family, even if the sections meet. -/
-theorem isProjective_blowupToBase_prod_ker [LocallyOfFiniteType f] :
-    IsProjective (∏ i ∈ t, (s i).ker).blowupToBase := by
-  refine @Scheme.IdealSheafData.isProjective_blowupToBase _ _ ?_
-  rw [Scheme.IdealSheafData.isFiniteType_sheaf_iff]
-  intro U
-  refine Finset.prod_induction (fun i ↦ (s i).ker)
-    (fun I : X.IdealSheafData ↦ (I.ideal U).FG) ?_ ?_ ?_
-  · intro I J hi hj
-    rw [Scheme.IdealSheafData.ideal_mul]
-    exact hi.mul hj
-  · rw [Scheme.IdealSheafData.one_eq_top]
-    simpa using Ideal.fg_top _
-  · intro i hi
-    have := hcl i hi
-    have : LocallyOfFinitePresentation (s i ≫ f) := by rw [hs i hi]; infer_instance
-    have := locallyOfFinitePresentation_of_comp (s i) f
-    exact IsClosedImmersion.fg_ideal_ker U
-
-omit hs hcl hd in
-/-- Blowing up the product of the ideals of sections in a projective family
-over an affine base gives a projective family over the same base. -/
-theorem isProjectiveOver_blowup_prod_ker {R : Type u} [CommRing R] {Z : Scheme.{u}}
-    [Z.Over (Spec (.of R))] [Z.IsProjectiveOver R] {ι : Type*} (x : ι → (Spec (.of R) ⟶ Z))
-    (t : Finset ι) (hx : ∀ i ∈ t, x i ≫ (Z ↘ Spec (.of R)) = 𝟙 _) :
-    let I := ∏ i ∈ t, (x i).ker
-    let : I.blowup.Over (Spec (.of R)) := ⟨I.blowupToBase ≫ (Z ↘ Spec (.of R))⟩
-    I.blowup.IsProjectiveOver R := by
-  intro I _
-  let : I.blowupToBase.IsOver (Spec (.of R)) := ⟨rfl⟩
-  have := isProjective_blowupToBase_prod_ker x t hx
-    (fun i hi ↦ (x i).isClosedImmersion_of_comp_eq_id (hx i hi))
-  exact I.isProjectiveOver_blowup R
 
 end AlgebraicGeometry.Scheme.Hom
 
