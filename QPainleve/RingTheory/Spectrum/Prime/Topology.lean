@@ -8,7 +8,6 @@ module
 public import Mathlib.RingTheory.Spectrum.Prime.Topology
 import QPainleve.Topology.Sets.Opens
 
-import Mathlib.Algebra.Regular.Pow
 import TauCeti.RingTheory.Spectrum.Prime.Topology
 
 /-!
