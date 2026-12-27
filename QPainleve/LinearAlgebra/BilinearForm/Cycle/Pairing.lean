@@ -8,8 +8,9 @@ module
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.LinearAlgebra.BilinearForm.Hom
 
-import Mathlib.Algebra.Ring.Periodic
+import QPainleve.Data.ZMod.CyclicDifference
 import Mathlib.Tactic.Ring
+import QPainleve.LinearAlgebra.BilinearForm.Cycle.Basic
 
 /-!
 # Pairing on a cycle
@@ -24,23 +25,6 @@ public section
 open LinearMap
 
 variable {n : ℕ} [NeZero n]
-
-namespace ZMod
-
-/-- A function on a cyclic group invariant under a one-step shift is constant. -/
-theorem eq_zero_index_of_add_one {A : Type*} (a : ZMod n → A)
-    (ha : ∀ i, a (i + 1) = a i) (i : ZMod n) : a i = a 0 := by
-  have h : Function.Periodic a 1 := ha
-  simpa only [mul_one, ZMod.natCast_zmod_val] using h.nat_mul_eq i.val
-
-/-- First differences along a cycle sum to zero. -/
-theorem sum_sub_prev {A : Type*} [AddCommGroup A] (a : ZMod n → A) :
-    ∑ i, (a i - a (i - 1)) = 0 := by
-  have h : ∑ i : ZMod n, a (i - 1) = ∑ i, a i :=
-    Equiv.sum_comp (Equiv.subRight (1 : ZMod n)) a
-  rw [Finset.sum_sub_distrib, h, sub_self]
-
-end ZMod
 
 namespace LinearMap.BilinForm
 
@@ -57,14 +41,16 @@ include hGram in
 of the coefficients. -/
 theorem pairing_sum_smul (a : ZMod n → R) (j : ZMod n) :
     B (∑ i, a i • D i) (D j) = (a (j + 1) - a j) - (a j - a (j - 1)) := by
-  classical
-  simp only [BilinForm.sum_left, BilinForm.smul_left, hGram, mul_add,
-    Finset.sum_add_distrib, mul_ite, mul_one, mul_zero]
-  have hplus (i : ZMod n) : j = i + 1 ↔ i = j - 1 := by
-    rw [eq_comm, eq_sub_iff_add_eq]
-  have hminus (i : ZMod n) : j = i - 1 ↔ i = j + 1 := by
-    exact ⟨fun h ↦ sub_eq_iff_eq_add.mp h.symm, fun h ↦ (sub_eq_iff_eq_add.mpr h).symm⟩
-  simp only [hplus, hminus, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+  have h : B.flip.HasCyclePairings D := by
+    rw [BilinForm.hasCyclePairings_iff]
+    intro i k hik
+    rw [BilinForm.flip_apply, hGram k i, ite_eq_right hik.symm, mul_zero, zero_add]
+    simp only [eq_sub_iff_add_eq, (eq_comm : i + 1 = k ↔ k = i + 1), add_comm]
+  have hdiag : B (D j) (D j) + TauCeti.cyclicLaplacian n R j j = 0 := by
+    rw [hGram, TauCeti.cyclicLaplacian_apply]
+    simp only [ite_true, mul_one]
+    ring
+  rw [← BilinForm.flip_apply B, h.pairing_sum_smul, BilinForm.flip_apply, hdiag]
   ring
 
 include hGram in
