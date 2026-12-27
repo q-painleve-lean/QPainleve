@@ -8,6 +8,7 @@ module
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
 public import TauCeti.LinearAlgebra.Exact
 public import TauCeti.RingTheory.Flat.Extensions
+import QPainleve.Order.Sequence
 
 /-!
 # Finiteness, projectivity and flatness of successive subquotients
@@ -54,26 +55,14 @@ theorem projective_subquotient_trans {R : Type*} [Semiring R] [SMul R A] [Module
   obtain ⟨e, _, _⟩ := he.exists_linearEquiv_prod_of_projective hi hs
   exact Module.Projective.of_equiv e.symm
 
-private theorem subquotient_flag_induction {P : Submodule A M → Submodule A M → Prop}
-    (init : ∀ U, P U U)
-    (step : ∀ {U L N}, L ≤ U → N ≤ L → P U L → P L N → P U N)
-    (L : ℕ → Submodule A M) (d : ℕ) (hle : ∀ i < d, L (i + 1) ≤ L i)
-    (hp : ∀ i < d, P (L i) (L (i + 1))) :
-    L d ≤ L 0 ∧ P (L 0) (L d) := by
-  induction d with
-  | zero => exact ⟨le_rfl, init _⟩
-  | succ d ih =>
-    have hd := Nat.lt_succ_self d
-    obtain ⟨hl, hp'⟩ := ih (fun i hi ↦ hle i (hi.trans hd)) (fun i hi ↦ hp i (hi.trans hd))
-    exact ⟨(hle d hd).trans hl, step hl (hle d hd) hp' (hp d hd)⟩
-
 /-- If the successive quotients of a descending flag are finitely generated over the base,
 then so is the total quotient. -/
 theorem finite_subquotient_flag (L : ℕ → Submodule A M) (d : ℕ)
     (hle : ∀ i < d, L (i + 1) ≤ L i)
     (hp : ∀ i < d, Module.Finite R (L i ⧸ (L (i + 1)).comap (L i).subtype)) :
     L d ≤ L 0 ∧ Module.Finite R (L 0 ⧸ (L d).comap (L 0).subtype) :=
-  subquotient_flag_induction (P := fun U N ↦ Module.Finite R (U ⧸ N.comap U.subtype))
+  QPainleve.descending_flag_induction (α := Submodule A M)
+    (P := fun U N ↦ Module.Finite R (U ⧸ N.comap U.subtype))
     (fun U ↦ by rw [comap_subtype_self]; infer_instance)
     (fun h hn _ _ ↦ finite_subquotient_trans h hn) L d hle hp
 
@@ -84,7 +73,8 @@ theorem projective_subquotient_flag {R : Type*} [Semiring R] [SMul R A] [Module 
     (hle : ∀ i < d, L (i + 1) ≤ L i)
     (hp : ∀ i < d, Module.Projective R (L i ⧸ (L (i + 1)).comap (L i).subtype)) :
     L d ≤ L 0 ∧ Module.Projective R (L 0 ⧸ (L d).comap (L 0).subtype) :=
-  subquotient_flag_induction (P := fun U N ↦ Module.Projective R (U ⧸ N.comap U.subtype))
+  QPainleve.descending_flag_induction (α := Submodule A M)
+    (P := fun U N ↦ Module.Projective R (U ⧸ N.comap U.subtype))
     (fun U ↦ by rw [comap_subtype_self]; infer_instance)
     (fun h hn _ _ ↦ projective_subquotient_trans h hn) L d hle hp
 
@@ -105,7 +95,8 @@ theorem flat_subquotient_flag (L : ℕ → Submodule A M) (d : ℕ)
     (hle : ∀ i < d, L (i + 1) ≤ L i)
     (hp : ∀ i < d, Module.Flat R (L i ⧸ (L (i + 1)).comap (L i).subtype)) :
     L d ≤ L 0 ∧ Module.Flat R (L 0 ⧸ (L d).comap (L 0).subtype) :=
-  subquotient_flag_induction (P := fun U N ↦ Module.Flat R (U ⧸ N.comap U.subtype))
+  QPainleve.descending_flag_induction (α := Submodule A M)
+    (P := fun U N ↦ Module.Flat R (U ⧸ N.comap U.subtype))
     (fun U ↦ by rw [comap_subtype_self]; infer_instance)
     (fun h hn _ _ ↦ flat_subquotient_trans h hn) L d hle hp
 
