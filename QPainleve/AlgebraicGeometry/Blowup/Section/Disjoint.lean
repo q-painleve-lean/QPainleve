@@ -13,13 +13,11 @@ public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 import QPainleve.AlgebraicGeometry.IdealSheaf.Product
 import QPainleve.AlgebraicGeometry.Morphisms.Pullback.IsoLocus
 import TauCeti.AlgebraicGeometry.Blowup.Ample
-import all TauCeti.AlgebraicGeometry.Blowup.Pullback
 import TauCeti.AlgebraicGeometry.Blowup.Composition
 import TauCeti.AlgebraicGeometry.Blowup.Restriction
 import TauCeti.AlgebraicGeometry.IdealSheaf.FiniteType
 import TauCeti.AlgebraicGeometry.Morphisms.ClosedImmersion.FinitePresentation
 import TauCeti.AlgebraicGeometry.Morphisms.FinitePresentation.Basic
-import TauCeti.CategoryTheory.Limits.Shapes.Pullback.Lift
 
 /-!
 # Simultaneous blowups of disjoint sections
@@ -137,7 +135,7 @@ theorem isIso_blowupBaseChangeHom_prod_ker [Smooth f]
     intro i hi
     have := hcl i hi
     exact Scheme.Hom.isPullback_blowupMap_ker_of_comp_eq_id (f := f) (s i) (hs i hi) g
-  exact hp.isIso_pullbackLift
+  exact (I.isIso_blowupBaseChangeHom_iff_isPullback e).mpr hp
 
 omit hd in
 /-- For a family locally of finite type, blowing up the product of the ideals
