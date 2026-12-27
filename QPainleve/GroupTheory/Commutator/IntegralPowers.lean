@@ -22,20 +22,20 @@ open scoped commutatorElement
 
 variable {G : Type*} [Group G] {a b : G}
 
+/-- A prescribed commutator is equivalent to the corresponding twisted product rule. -/
+theorem commutatorElement_eq_iff_mul_eq {c : G} :
+    ⁅a, b⁆ = c ↔ a * b = c * b * a := by
+  rw [commutatorElement_def, mul_inv_eq_iff_eq_mul, mul_inv_eq_iff_eq_mul]
+
 namespace Commute
 
 /-- If the commutator commutes with the right entry, its dependence on that entry
 is multiplicative along all integer powers of the entry. -/
 theorem commutatorElement_zpow_right (ha : Commute a ⁅b, a⁆) (k : ℤ) :
     ⁅b, a ^ k⁆ = ⁅b, a⁆ ^ k := by
-  obtain ⟨n, rfl | rfl⟩ := Int.eq_nat_or_neg k
-  · rw [zpow_natCast, zpow_natCast, ha.commutatorElement_pow_right]
-  · have he : ⁅b, a⁻¹⁆ = ⁅b, a⁆⁻¹ := by
-      rw [commutatorElement_inv_right, ← commutatorElement_inv, ha.inv_right.inv_left.eq,
-        inv_mul_cancel_right]
-    have hc : Commute a⁻¹ ⁅b, a⁻¹⁆ := he.symm ▸ ha.inv_inv
-    rw [zpow_neg, zpow_neg, zpow_natCast, zpow_natCast, ← inv_pow,
-      ← hc.commutatorElement_pow_right, he, inv_pow]
+  apply mul_right_cancel (b := a ^ k)
+  rw [← conj_eq_commutatorElement_mul, map_zpow, conj_eq_commutatorElement_mul,
+    ha.symm.mul_zpow]
 
 /-- The left commutator obeys the corresponding power law for signed exponents. -/
 theorem commutatorElement_zpow_left (hb : Commute b ⁅b, a⁆) (k : ℤ) :
@@ -54,18 +54,14 @@ theorem mul_zpow_eq_zpow_mul_zpow_mul_commutatorElement_zpow {a b : G}
       ha.mul_pow_eq_pow_mul_pow_mul_commutatorElement_pow_choose_two hb]
   · have hswap : (b ^ n)⁻¹ * (a ^ n)⁻¹ =
         (a ^ n)⁻¹ * (b ^ n)⁻¹ * ⁅b, a⁆ ^ (n * n) := by
-      have hb' : Commute b ⁅b, a ^ (-(n : ℤ))⁆ := by
-        rw [ha.commutatorElement_zpow_right]
-        exact hb.zpow_right _
-      have hcomm : ⁅(b ^ n)⁻¹, (a ^ n)⁻¹⁆ = ⁅b, a⁆ ^ (n * n) := by
-        rw [← zpow_natCast, ← zpow_natCast, ← zpow_neg, ← zpow_neg,
-          hb'.commutatorElement_zpow_left, ha.commutatorElement_zpow_right, ← zpow_mul,
-          neg_mul_neg, ← Int.natCast_mul, zpow_natCast]
-      have hc : Commute ((a ^ n)⁻¹ * (b ^ n)⁻¹) ⁅(b ^ n)⁻¹, (a ^ n)⁻¹⁆ := by
-        rw [hcomm]
-        exact (ha.pow_left n).inv_left.mul_left (hb.pow_left n).inv_left |>.pow_right _
-      rw [← hcomm, hc.eq, commutatorElement_def]
-      group
+      have hb' : Commute b ⁅a, b⁆ := commutatorElement_inv b a ▸ hb.inv_right
+      have ha' : Commute a ⁅a, b⁆ := commutatorElement_inv b a ▸ ha.inv_right
+      have he := congrArg Inv.inv
+        (hb'.inv_pow_mul_pow_mul_pow_eq_commutatorElement_pow_mul_pow ha' n n)
+      rw [mul_inv_rev, mul_inv_rev, inv_inv, mul_inv_rev, ← inv_pow ⁅a, b⁆, commutatorElement_inv,
+        ← mul_assoc] at he
+      rw [mul_assoc, ((hb.pow_left n).inv_left.pow_right (n * n)).eq, ← mul_assoc,
+        ← he, mul_inv_cancel_right]
     have hex : -(n : ℤ) * (-n - 1) / 2 = n * ((n : ℤ) + 1) / 2 := by
       rw [show -(n : ℤ) - 1 = -(n + 1) by omega, neg_mul_neg]
     rw [hex, Int.mul_add_one_ediv_two_eq, ← Int.natCast_choose_two, zpow_neg, zpow_neg, zpow_neg,
@@ -75,8 +71,8 @@ theorem mul_zpow_eq_zpow_mul_zpow_mul_commutatorElement_zpow {a b : G}
         (n.choose 2) |>.inv_left |>.eq, mul_assoc]
     rw [← zpow_natCast ⁅b, a⁆, ← zpow_neg, ← zpow_natCast ⁅b, a⁆, ← zpow_add, Int.natCast_mul]
     congr 2
-    have hc := Int.two_mul_mul_sub_one_ediv_two n
-    rw [← Int.natCast_choose_two, mul_sub, mul_one] at hc
-    omega
+    rw [← sq, ← Int.mul_add_one_ediv_two_add_mul_sub_one_ediv_two,
+      ← Int.natCast_choose_two, ← add_assoc, neg_add_cancel_comm,
+      Int.mul_add_one_ediv_two_eq, ← Int.natCast_choose_two]
 
 end Commute
