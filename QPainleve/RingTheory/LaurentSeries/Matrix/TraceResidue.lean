@@ -41,12 +41,6 @@ theorem traceResidue_apply (w : R⸨X⸩) (F G : Matrix n n R⸨X⸩) :
     traceResidue w n F G = (w * (F * G).trace).coeff (-1) := by
   exact LinearMap.BilinForm.matrixTrace_eq_trace_mul _ (residueForm_comp_mulLeft_apply w) F G
 
-/-- The adjoint of two-sided multiplication exchanges the two factors for
-every residue weight, including weights that are not units. -/
-theorem traceResidue_mulLeftRight (w : R⸨X⸩) (P Q F G : Matrix n n R⸨X⸩) :
-    traceResidue w n (P * F * Q) G = traceResidue w n F (Q * G * P) := by
-  exact LinearMap.BilinForm.matrixTrace_mulLeftRight _ (residueForm_comp_mulLeft_apply w) P Q F G
-
 /-- The residue annihilator of the two-sided image is the inverse image
 under multiplication by the exchanged factors. -/
 @[simp] theorem traceResidue_orthogonal_map_mulLeftRight (w : R⸨X⸩) (P Q : Matrix n n R⸨X⸩)
