@@ -8,6 +8,7 @@ module
 public import QPainleve.LinearAlgebra.Submodule.ElementaryModification
 public import Mathlib.LinearAlgebra.Dual.Defs
 public import Mathlib.Algebra.Module.Projective
+import TauCeti.LinearAlgebra.Dual.Divisibility
 
 /-!
 # Duality along a principal divisor
@@ -40,10 +41,9 @@ theorem injective_dualMap_of_comp_smul (h : ∀ y, f (g y) = x • y)
 theorem exists_mul_factor_of_injective (hf : Function.Injective f)
     (h : ∀ y, x • y ∈ range f) :
     ∃ g : M →ₗ[S] U, (∀ y, f (g y) = x • y) ∧ ∀ z, g (f z) = x • z := by
-  let g := (LinearEquiv.ofInjective f hf).symm.toLinearMap.comp
-    ((x • LinearMap.id : M →ₗ[S] M).codRestrict (range f) h)
-  have hg (y : M) : f (g y) = x • y := by
-    exact congrArg Subtype.val ((LinearEquiv.ofInjective f hf).apply_symm_apply ⟨_, h y⟩)
+  let g := (x • LinearMap.id : M →ₗ[S] M).codRestrictOfInjective f hf h
+  have hg (y : M) : f (g y) = x • y :=
+    LinearMap.codRestrictOfInjective_comp_apply (x • LinearMap.id : M →ₗ[S] M) f hf h y
   exact ⟨g, hg, fun z ↦ hf (by rw [hg, map_smul])⟩
 
 variable [Module R M] [IsScalarTower R S M]
@@ -67,15 +67,6 @@ def divisorPairing (hx : ε x = 0) (hg : ∀ z, g (f z) = x • z) :
 @[simp] theorem divisorPairing_apply_mk (l : Dual S U) (m : M) :
     divisorPairing ε hx hg l (Submodule.Quotient.mk m) = ε (l (g m)) := by rfl
 
-private theorem exists_div_of_regular {l : Dual S U} (hr : IsLeftRegular x)
-    (h : ∀ z, x ∣ l z) : ∃ r : Dual S U, ∀ z, x * r z = l z := by
-  choose r he using h
-  refine ⟨{ toFun := r
-            map_add' := fun a b ↦ hr (by dsimp only; rw [mul_add, ← he, ← he, ← he, map_add])
-            map_smul' := fun s z ↦ hr (by
-              change x * r (s • z) = x * (s * r z)
-              rw [mul_left_comm, ← he, ← he, map_smul, smul_eq_mul]) }, fun z ↦ (he z).symm⟩
-
 variable (hdiv : ∀ s, x ∣ s ↔ ε s = 0) (hr : IsLeftRegular x)
   (hf : ∀ y, f (g y) = x • y)
 
@@ -85,7 +76,7 @@ theorem divisorPairing_eq_zero_iff (l : Dual S U) :
     divisorPairing ε hx hg l = 0 ↔ l ∈ range f.dualMap := by
   constructor
   · intro h
-    obtain ⟨r, he⟩ := exists_div_of_regular (l := l.comp g) hr fun y ↦
+    obtain ⟨r, he⟩ := exists_smul_eq_of_forall_dvd (f := l.comp g) hr fun y ↦
       (hdiv _).mpr (by
         rw [comp_apply, ← divisorPairing_apply_mk ε hx hg, h]
         rfl)
@@ -93,7 +84,8 @@ theorem divisorPairing_eq_zero_iff (l : Dual S U) :
     ext z
     apply hr
     change x * r (f z) = x * l z
-    rw [he, comp_apply, hg, map_smul, smul_eq_mul]
+    rw [show x * r (f z) = _ from LinearMap.congr_fun he (f z), comp_apply, hg,
+      map_smul, smul_eq_mul]
   · rintro ⟨r, rfl⟩
     apply LinearMap.ext
     intro m
@@ -123,7 +115,7 @@ theorem surjective_divisorPairing [Module.Projective S M] :
   obtain ⟨r, he⟩ := Module.projective_lifting_property p q
     (fun t ↦ ⟨algebraMap R S t, ε.commutes t⟩)
   have he' (y : M) : ε (r y) = l ((range f).mkQ y) := LinearMap.congr_fun he y
-  obtain ⟨t, ht⟩ := exists_div_of_regular (l := r.comp f) hr fun z ↦ (hdiv _).mpr (by
+  obtain ⟨t, ht⟩ := exists_smul_eq_of_forall_dvd (f := r.comp f) hr fun z ↦ (hdiv _).mpr (by
     rw [comp_apply, he', Submodule.mkQ_apply, (Submodule.Quotient.mk_eq_zero _).mpr
       (mem_range_self f z), map_zero])
   refine ⟨t, ?_⟩
@@ -131,7 +123,10 @@ theorem surjective_divisorPairing [Module.Projective S M] :
   intro m
   obtain ⟨y, rfl⟩ := (range f).mkQ_surjective m
   rw [Submodule.mkQ_apply, divisorPairing_apply_mk]
-  have ht' : t (g y) = r y := hr (by dsimp only; rw [ht, comp_apply, hf, map_smul, smul_eq_mul])
+  have ht' : t (g y) = r y := hr (by
+    change x * t (g y) = x * r y
+    rw [show x * t (g y) = _ from LinearMap.congr_fun ht (g y), comp_apply, hf,
+      map_smul, smul_eq_mul])
   change ε (t (g y)) = l ((range f).mkQ y)
   rw [ht', he']
 
