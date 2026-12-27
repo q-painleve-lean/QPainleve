@@ -6,10 +6,12 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.Cohomology.ProjectiveLine.TwistingSheaf.Basic
-public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Points
 public import TauCeti.AlgebraicGeometry.Cohomology.Biproduct
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.TensorProduct
 public import TauCeti.AlgebraicGeometry.Modules.Biprod
+
+import TauCeti.Algebra.Order.BigOperators.Group.Finset
+import TauCeti.Data.Fintype.Fiber.Basic
 
 /-!
 # Detecting the splitting type by cohomology on the projective line
@@ -25,7 +27,7 @@ open AlgebraicGeometry.Scheme.Modules TauCeti.AlgebraicGeometry.Scheme.Modules M
 
 namespace TauCeti.AlgebraicGeometry.projectiveLine
 
-variable {R : Type*} [CommRing R] {J : Type}
+variable {R : Type*} [CommRing R] {J : Type*}
 local notation "𝒜" => TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R)
 local notation "𝒪(" n ")" => Proj.twistingSheaf 𝒜 n
 
@@ -65,7 +67,7 @@ theorem card_degree_eq_of_split [Fintype J] (d : J → ℤ) (e : E ≅ ⨁ fun j
     split <;> omega
   omega
 
-variable {K : Type} [Finite J] [Finite K]
+variable {K : Type*} [Finite J] [Finite K]
 
 /-- On split bundles, the section ranks of all twists determine the degrees
 up to a reindexing, including when the base ring has nilpotents. -/
@@ -76,10 +78,12 @@ theorem exists_equiv_of_finrank_twists_eq {E' : (projectiveLine R).Modules}
     ∃ σ : J ≃ K, ∀ j, d' (σ j) = d j := by
   let := Fintype.ofFinite J
   let := Fintype.ofFinite K
-  have he (a : ℤ) : Nonempty ({j // d j = a} ≃ {j // d' j = a}) :=
-    Fintype.card_eq.mp (by rw [card_degree_eq_of_split d e, card_degree_eq_of_split d' e', h, h, h])
-  let g := fun a ↦ (he a).some
-  exact ⟨Equiv.ofFiberEquiv g, Equiv.ofFiberEquiv_map g⟩
+  obtain ⟨σ, hσ⟩ := Function.exists_equiv_of_occCount_eq (u := d) (v := d') (by
+    intro a
+    rw [Function.occCount_def, Function.occCount_def, Nat.card_eq_fintype_card,
+      Nat.card_eq_fintype_card, card_degree_eq_of_split d e, card_degree_eq_of_split d' e',
+      h, h, h])
+  exact ⟨σ, congrFun hσ⟩
 
 variable (R) in
 /-- Two direct sums of twists are isomorphic exactly when their degree
@@ -92,8 +96,7 @@ theorem nonempty_iso_biproduct_twistingSheaf_iff
   · rintro ⟨e⟩
     exact exists_equiv_of_finrank_twists_eq (d := d) (d' := d') (Iso.refl _) e fun _ ↦ rfl
   · rintro ⟨σ, h⟩
-    exact ⟨biproduct.mapIso (fun j ↦ eqToIso (congrArg (fun n ↦ 𝒪(n)) (h j).symm)) ≪≫
-      biproduct.reindex σ (fun j ↦ 𝒪(d' j))⟩
+    exact ⟨biproduct.whiskerEquiv σ (fun j ↦ eqToIso (congrArg (fun n ↦ 𝒪(n)) (h j)))⟩
 
 /-- If the twist by `-1` has cohomology ranks `(1, 0)`, the only nontrivial
 summand has degree one. The index type need not be ordered. -/
@@ -107,12 +110,14 @@ theorem exists_degree_one_of_split (d : J → ℤ) (e : E ≅ ⨁ fun j ↦ 𝒪
   simp only [twistingSheafCohomologyRankFormula_zero, neg_add_cancel_right] at h₀
   simp only [twistingSheafCohomologyRankFormula_one, Finset.sum_eq_zero_iff,
     Finset.mem_univ, forall_const] at h₁
-  obtain ⟨j, hj, hj'⟩ := Finset.exists_ne_zero_of_sum_ne_zero (h₀.trans_ne one_ne_zero)
-  rw [← Finset.add_sum_erase _ _ hj] at h₀
-  have hz : ∑ i ∈ Finset.univ.erase j, (d i).toNat = 0 := by omega
-  refine ⟨j, by omega, fun i hi ↦ ?_⟩
-  have := Finset.sum_eq_zero_iff.mp hz i (Finset.mem_erase.mpr ⟨hi, Finset.mem_univ _⟩)
-  have := h₁ i
-  omega
+  obtain ⟨j, hj⟩ := Fintype.exists_eq_ite_of_sum_eq_one h₀
+  refine ⟨j, ?_, fun i hi ↦ ?_⟩
+  · have h := hj j
+    rw [ite_eq_left rfl] at h
+    omega
+  · have h := hj i
+    rw [ite_eq_right hi] at h
+    have := h₁ i
+    omega
 
 end TauCeti.AlgebraicGeometry.projectiveLine
