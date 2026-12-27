@@ -27,7 +27,7 @@ namespace TauCeti.Toric.Fan
 
 universe u
 
-variable (k : Type u) [Field k] [IsAlgClosed k]
+variable (k : Type u) [Field k] [PerfectField k]
   {N : Type u} {V : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {Φ : Fan i} [h₀ : Nonempty Φ.cones] {n : ℕ}
   (hΦ : Φ.IsRegular) (b : Basis (Fin 2) ℤ N) (s : Fin n → Φ.Ray)
@@ -83,7 +83,7 @@ theorem mem_contractedRaySet_iff (ρ : Φ.Ray) :
   let : IsModification p := hp
   rw [contractedRaySet, Set.mem_compl_iff, mem_range_contractedBoundaryRayEmbedding_iff]
 
-variable [(Φ.finiteFanScheme k).IsProjectiveOver k]
+variable [IsAlgClosed k] [(Φ.finiteFanScheme k).IsProjectiveOver k]
 
 open Classical in
 /-- A contraction with prescribed contracted rays has a marking by the lattice
