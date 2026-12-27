@@ -60,10 +60,9 @@ theorem HasToricFiltration.shift (hp : HasToricFiltration.{w} A wgt Z d q t P)
   injective i n := by
     rw [shiftSteps_apply]
     exact hp.injective i (n + h i)
-  exhaustive S _ _ i := by
+  exhaustive i := by
     simp only [shiftSteps_apply]
-    exact (Equiv.iSup_comp (g := fun n ↦ (P i n).baseChange S) (Equiv.addRight (h i))).trans
-      (hp.exhaustive S i)
+    exact (Equiv.iSup_comp (g := P i) (Equiv.addRight (h i))).trans (hp.exhaustive i)
   separated S _ _ i := by
     simp only [shiftSteps_apply]
     exact (Equiv.iInf_comp (g := fun n ↦ (P i n).baseChange S) (Equiv.addRight (h i))).trans

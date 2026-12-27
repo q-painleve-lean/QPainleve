@@ -46,8 +46,7 @@ structure HasToricFiltration {Λ : Type*} (A : Λ → Module.End R M) (wgt : Λ 
     (P : ι → ℤ → Submodule R M) : Prop where
   antitone : ∀ i, Antitone (P i)
   injective : ∀ i n, (P i n).subtype.IsPure
-  exhaustive : ∀ (S : Type w) [CommRing S] [Algebra R S] i,
-    (⨆ n, (P i n).baseChange S) = ⊤
+  exhaustive : ∀ i, (⨆ n, P i n) = ⊤
   separated : ∀ (S : Type w) [CommRing S] [Algebra R S] i,
     (⨅ n, (P i n).baseChange S) = ⊥
   homogeneous : ∀ l i n, (P i n).map (A l) = P i (n + wgt l i)

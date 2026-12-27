@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.TensorProduct.Tower
+public import Mathlib.Algebra.Module.Submodule.Map
 import TauCeti.Algebra.Group.Surjective
 import TauCeti.LinearAlgebra.Graded.Shift
 
@@ -13,7 +13,7 @@ import TauCeti.LinearAlgebra.Graded.Shift
 # Independent shifts of a family of filtrations
 
 Translate each indexing set by a separate integer. This preserves homogeneous
-degrees, commutes with scalar extension and reflects preservation of the steps.
+degrees and reflects preservation of the steps.
 -/
 
 public section
