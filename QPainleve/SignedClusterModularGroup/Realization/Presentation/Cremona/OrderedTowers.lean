@@ -36,7 +36,7 @@ local notation "δ[" h "]" => (LineBundleClass.mk (IsEffectiveCartier.toInvertib
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {b : Basis (Fin 2) ℤ N}
   {X : Scheme} [X.Over (Spec (.of k₀))] [X.IsProjectiveOver k₀]
-  [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k₀))] [Scheme.IsRationalOver (X ↘ Spec (.of k₀))]
+  [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k₀))] [IsIntegral X]
   {D : X.IdealSheafData} [PrestableFamily (D.subscheme ↘ Spec (.of k₀))]
   {n r : ℕ} [NeZero n]
 
@@ -54,8 +54,6 @@ theorem exists_cluster_cremona_equivs_of_toric_presentation
     (hD : D.IsEffectiveCartier)
     (hprim : IsPrimitive (Additive.ofMul δ[hD])) (hnef : δ[hD].IsNef k₀ (X ↘ S))
     (hsq : Chow.classIntersectionNumber k₀ X δ[hD] δ[hD] = 0) :
-    letI : Smooth (X ↘ S) := SmoothOfRelativeDimension.smooth 2 _
-    letI : IsIntegral X := (inferInstance : Scheme.IsRationalOver (X ↘ S)).isIntegral_of_smooth
     letI : IsNoetherian X := isNoetherian_of_finiteType (X ↘ S)
     letI := (X ↘ S).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
     (∀ p : CodimensionOnePoint X, Disjoint (closure {(p : X)}) D.support →
@@ -63,8 +61,6 @@ theorem exists_cluster_cremona_equivs_of_toric_presentation
         (LineBundleClass.primeDivisorClass p) ≠ -2) →
     ∃ R : FiniteMarkedReferenceFiber i r A,
       R.reference.HasToricData P ∧ Nonempty (CremonaGroupIdentification R hD) := by
-  let : Smooth (X ↘ S) := SmoothOfRelativeDimension.smooth 2 _
-  let : IsIntegral X := (inferInstance : Scheme.IsRationalOver (X ↘ S)).isIntegral_of_smooth
   let : IsNoetherian X := isNoetherian_of_finiteType (X ↘ S)
   let := (X ↘ S).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
   intro hroot
