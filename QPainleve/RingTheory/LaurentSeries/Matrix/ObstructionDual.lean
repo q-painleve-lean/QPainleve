@@ -7,6 +7,8 @@ module
 
 public import QPainleve.RingTheory.LaurentSeries.Matrix.BoundaryDual
 
+import QPainleve.LinearAlgebra.SesquilinearForm.Orthogonal
+
 /-!
 # The dual of a difference obstruction module
 

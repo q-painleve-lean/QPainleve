@@ -66,6 +66,27 @@ theorem mem_flip_orthogonal_orthogonal_iff_quotient_mem_torsion
       Submodule.orthogonalBilinEquivDualQuotient_apply_mk, smul_eq_mul] at hz
     exact (mul_eq_zero.mp hz).resolve_left (nonZeroDivisors.coe_ne_zero a)
 
+/-- Over a linearly ordered PID, a class belongs to the double orthogonal of a
+family precisely when a positive multiple is a linear combination of the family. -/
+theorem mem_flip_orthogonal_orthogonal_range_iff {Q : Type*}
+    [LinearOrder R] [IsStrictOrderedRing R] [IsPrincipalIdealRing R] [Module.Finite R L]
+    [AddCommGroup Q] [Module R Q] (f : Q →ₗ[R] L) {y : L} :
+    y ∈ B.flip.orthogonal (B.orthogonal f.range) ↔
+      ∃ (m : R) (x : Q), 0 < m ∧ f x = m • y := by
+  rw [mem_flip_orthogonal_orthogonal_iff_quotient_mem_torsion, Submodule.mem_torsion_iff]
+  constructor
+  · rintro ⟨m, hm⟩
+    have hm' : m.val • y ∈ f.range := by
+      apply (Submodule.Quotient.mk_eq_zero _).mp
+      exact hm
+    obtain ⟨x, hx⟩ := hm'
+    rcases lt_or_gt_of_ne (nonZeroDivisors.coe_ne_zero m) with h | h
+    · exact ⟨-m.val, -x, neg_pos.mpr h, by rw [map_neg, hx, neg_smul]⟩
+    exact ⟨m.val, x, h, hx⟩
+  · rintro ⟨m, x, hm, hx⟩
+    exact ⟨⟨m, mem_nonZeroDivisors_of_ne_zero hm.ne'⟩,
+      (Submodule.Quotient.mk_eq_zero _).mpr ⟨x, hx⟩⟩
+
 variable {M : Type*} [AddCommGroup M] [Module.Finite ℤ M]
 
 /-- In a perfectly paired finite free integer module, a submodule and its right
