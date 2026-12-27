@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.LinearAlgebra.Pi
-import QPainleve.Data.Set.Prod
+import QPainleve.Data.Set.Function
 
 /-!
 # Coordinatewise equivalences on products of modules
