@@ -25,12 +25,13 @@ variable {R A : Type*} [Ring R] [Ring A] [Module R A] [SMulCommClass R A A]
 /-- The twisted difference remains bijective after multiplying the twist by
 a perturbation of one which raises the target filtration. -/
 theorem bijOn_twisted_difference (hF : IsCompleteFiltration F)
-    (hG : IsCompleteFiltration G) (hle : ∀ n, F n ≤ G n)
+    (ha : Antitone G)
+    (hs : ∀ y, (∀ n, y ∈ G n) → y = 0) (hle : ∀ n, F n ≤ G n)
     (hT : ∀ n, Set.BijOn (fun x ↦ x - T x) (F n) (G n))
     (he : ∀ n, ∀ x ∈ G n, e * x ∈ G (n + 1)) :
     Set.BijOn (fun x ↦ x - (1 + e) * T x) (F 0) (G 0) := by
   have hb := hF.bijOn_sub_of_bijOn (f := 1 - T) (g := (LinearMap.mulLeft R e).comp T)
-    hG.antitone hG.eq_zero_of_forall_mem hT fun n x hx ↦ he n (T x) (by
+    ha hs hT fun n x hx ↦ he n (T x) (by
       simpa using (G n).sub_mem (hle n hx) ((hT n).mapsTo hx))
   exact hb.congr fun x _ ↦ by simp [add_mul, sub_sub]
 
@@ -38,13 +39,14 @@ theorem bijOn_twisted_difference (hF : IsCompleteFiltration F)
 filtration. The corrected factor is a unit if the source filtration is
 multiplicative with a gain of one step. -/
 theorem existsUnique_gauge_correction [IsScalarTower R A A]
-    (hF : IsCompleteFiltration F) (hG : IsCompleteFiltration G)
+    (hF : IsCompleteFiltration F) (ha : Antitone G)
+    (hs : ∀ y, (∀ n, y ∈ G n) → y = 0)
     (hle : ∀ n, F n ≤ G n) (hm : ∀ n, ∀ x ∈ F 0, ∀ y ∈ F n,
       x * y ∈ F (n + 1) ∧ y * x ∈ F (n + 1))
     (hT : ∀ n, Set.BijOn (fun x ↦ x - T x) (F n) (G n))
     (he : e ∈ G 0) (hmul : ∀ n, ∀ x ∈ G n, e * x ∈ G (n + 1)) :
     ∃! v, v ∈ F 0 ∧ IsUnit (1 + v) ∧ 1 + v = (1 + e) * (1 + T v) := by
-  have hb := hF.bijOn_twisted_difference hG hle hT hmul
+  have hb := hF.bijOn_twisted_difference ha hs hle hT hmul
   have hi (v : A) : v - (1 + e) * T v = e ↔ 1 + v = (1 + e) * (1 + T v) := by
     rw [mul_add, mul_one, add_assoc, add_right_inj, sub_eq_iff_eq_add]
   obtain ⟨v, hv, heq⟩ := hb.surjOn he

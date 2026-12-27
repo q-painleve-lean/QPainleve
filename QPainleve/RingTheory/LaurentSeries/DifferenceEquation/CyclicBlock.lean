@@ -23,6 +23,13 @@ open HahnSeries Matrix
 
 namespace TauCeti.LaurentSeries
 
+/-- Cyclic block lattices are weighted matrix lattices for the cyclic offsets. -/
+theorem cyclicMatrixLattice_eq_weightedMatrixLattice (R V : Type*) [Semiring R]
+    [AddCommMonoid V] [Module R V] (m n : ℕ) (c : ℚ) :
+    cyclicMatrixLattice R V m n c = weightedMatrixLattice R V (cyclicWeight m n) c := by
+  ext X
+  rw [mem_cyclicMatrixLattice_iff_uncurry, mem_weightedMatrixLattice_iff]
+
 section Semiring
 
 variable {R : Type*} [CommSemiring R] {m n l : ℕ}

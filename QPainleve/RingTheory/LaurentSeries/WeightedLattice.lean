@@ -7,6 +7,7 @@ module
 
 public import TauCeti.RingTheory.LaurentSeries.WeightedLattice
 public import Mathlib.Data.Matrix.Mul
+public import TauCeti.Data.Matrix.Basic
 public import QPainleve.LinearAlgebra.Quotient.Pi
 import all TauCeti.RingTheory.LaurentSeries.WeightedLattice
 import TauCeti.LinearAlgebra.Dimension.Pi
@@ -151,5 +152,57 @@ theorem finrank_weightedLatticeQuotient [Fintype ι] [StrongRankCondition R] [Mo
   simp only [Fintype.card_coe, Int.card_Ico]
 
 end Quotient
+
+section Matrix
+
+noncomputable section
+
+variable {Γ : Type*} [Ring Γ] [LinearOrder Γ] [IsOrderedAddMonoid Γ] [FloorRing Γ]
+  {ι κ : Type*} (R V : Type*) [Semiring R] [AddCommMonoid V] [Module R V]
+
+/-- Matrix lattice for an arbitrary table of entry weights. -/
+def weightedMatrixLattice (w : ι × κ → Γ) (c : Γ) :
+    Submodule R (Matrix ι κ (HahnSeries ℤ V)) :=
+  (weightedLattice R V w c).comap (curryMatrixLinearEquiv R ι κ).symm.toLinearMap
+
+variable {R V}
+
+omit [IsOrderedAddMonoid Γ] in
+theorem mem_weightedMatrixLattice_iff {w : ι × κ → Γ} {c : Γ}
+    {X : Matrix ι κ (HahnSeries ℤ V)} :
+    X ∈ weightedMatrixLattice R V w c ↔ Function.uncurry X ∈ weightedLattice R V w c := by
+  rw [weightedMatrixLattice, Submodule.mem_comap, LinearEquiv.coe_toLinearMap,
+    curryMatrixLinearEquiv_symm_apply]
+
+/-- Comparison allowing simultaneous changes of weights and threshold. -/
+theorem weightedMatrixLattice_le {w w' : ι × κ → Γ} {c d : Γ}
+    (h : ∀ i, d - w' i ≤ c - w i) :
+    weightedMatrixLattice R V w c ≤ weightedMatrixLattice R V w' d := by
+  intro X hx
+  rw [mem_weightedMatrixLattice_iff, mem_weightedLattice_iff] at hx ⊢
+  exact fun i k hk ↦ hx i k (lt_sub_iff_add_lt.mp ((lt_sub_iff_add_lt.mpr hk).trans_le (h i)))
+
+variable {R V : Type*} [Ring R] [AddCommGroup V] [Module R V]
+
+/-- Completeness along any increasing arithmetic progression of thresholds. -/
+theorem isCompleteFiltration_weightedMatrixLattice [Archimedean Γ] {d : Γ} (hd : 0 < d)
+    (w : ι × κ → Γ) (c : Γ) :
+    IsCompleteFiltration fun n ↦ weightedMatrixLattice R V w (c + n * d) :=
+  (isCompleteFiltration_weightedLattice hd w c).comap_linearEquiv
+    (curryMatrixLinearEquiv R ι κ).symm
+
+/-- Compatible intermediate offsets cancel when multiplying rectangular matrices. -/
+theorem mul_mem_weightedMatrixLattice {S μ : Type*} [Semiring S] [Fintype κ]
+    (u : ι → Γ) (v : κ → Γ) (w : μ → Γ) {c d : Γ}
+    {X : Matrix ι κ S⸨X⸩} {Y : Matrix κ μ S⸨X⸩}
+    (hx : X ∈ weightedMatrixLattice S S (fun p ↦ u p.1 - v p.2) c)
+    (hy : Y ∈ weightedMatrixLattice S S (fun p ↦ v p.1 - w p.2) d) :
+    X * Y ∈ weightedMatrixLattice S S (fun p ↦ u p.1 - w p.2) (c + d) := by
+  rw [mem_weightedMatrixLattice_iff] at hx hy ⊢
+  exact mul_mem_weightedLattice u v w hx hy
+
+end
+
+end Matrix
 
 end TauCeti.LaurentSeries
