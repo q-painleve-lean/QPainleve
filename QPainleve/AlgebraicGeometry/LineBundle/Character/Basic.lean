@@ -262,6 +262,11 @@ def characterLineIso (f : P ⟶ Q) : characterLine hZ φ P ≅ characterLine hZ 
     characterLineIso hZ φ (f ≫ g) = characterLineIso hZ φ f ≪≫ characterLineIso hZ φ g := by
   simp [characterLineIso, characterLine]
 
+/-- Forgetting invertibility sends the functorial map to the induced line isomorphism. -/
+@[simp] theorem characterLineFunctor_map_iso (f : P ⟶ Q) :
+    (SheafOfModules.isInvertible S).ι.mapIso ((characterLineFunctor hZ φ).map f).iso =
+      characterLineIso hZ φ f := (rfl)
+
 /-- A morphism of torsors transports the associated frame torsors naturally. -/
 theorem characterFrameIso_naturality (f : P ⟶ Q) :
     (Sheaf.Torsor.mapFunctor φ).map f ≫ (characterFrameIso hZ φ Q).hom =
