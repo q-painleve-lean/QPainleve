@@ -10,6 +10,7 @@ import TauCeti.RingTheory.Finiteness.Projective
 import Mathlib.LinearAlgebra.TensorProduct.Projective
 public import TauCeti.Algebra.Module.Submodule.Modification.Basic
 import TauCeti.Algebra.Module.Projective.Regular
+import TauCeti.Algebra.Module.Torsion.Basic
 public import QPainleve.LinearAlgebra.Quotient.Subquotient
 
 /-!
@@ -31,13 +32,6 @@ variable {R A M : Type*} [CommRing R] [CommRing A] [Algebra R A]
     [AddCommGroup M] [Module A M] [Module R M] [IsScalarTower R A M]
     {t : A} {L N : Submodule A M} {k : ℕ}
 
-private theorem quotient_pow_smul_eq_zero (L : Submodule A M)
-    (ht : ∀ x : M, ∃ k : ℕ, t ^ k • x ∈ L) (q : M ⧸ L) :
-    ∃ k : ℕ, t ^ k • q = 0 := by
-  obtain ⟨x, rfl⟩ := L.mkQ_surjective q
-  obtain ⟨k, hk⟩ := ht x
-  exact ⟨k, by rw [← map_smul]; exact Quotient.mk_eq_zero L |>.mpr hk⟩
-
 /-- Projectivity passes to the kernel of a projective section quotient,
 including for infinitely generated lattices. -/
 theorem projective_of_section_quotient (L : Submodule A M)
@@ -45,7 +39,9 @@ theorem projective_of_section_quotient (L : Submodule A M)
     (hr : IsLeftRegular t)
     (hs : Function.Surjective ((Ideal.Quotient.mk (Ideal.span {t})).comp (algebraMap R A)))
     (ht : ∀ x : M, ∃ k : ℕ, t ^ k • x ∈ L) : Module.Projective A L := by
-  have ht' := quotient_pow_smul_eq_zero L ht
+  have htor := (L.isTorsion'_quotient_iff (Submonoid.powers t)).mpr (by
+    simpa only [Submonoid.mem_powers_iff, exists_exists_eq_and] using ht)
+  have ht' := (isTorsion'_powers_iff t).mp htor
   exact TauCeti.projective_of_koszulDiff_injective
     (LinearMap.koszulDiff_injective_of_pow_smul_eq_zero hr.isSMulRegular_of_projective ht')
     (LinearMap.range_koszulDiff_of_section hs ht')
@@ -60,11 +56,10 @@ theorem finite_projective_of_section_quotient (L : Submodule A M)
     (ht : ∀ x : M, ∃ k : ℕ, t ^ k • x ∈ L) :
     Module.Finite A L ∧ Module.Projective A L := by
   have := projective_of_section_quotient L hr hs ht
-  have ht' := quotient_pow_smul_eq_zero L ht
-  refine ⟨Module.Finite.of_projective_submodule_of_isTorsion_quotient L ?_, ‹_›⟩
-  intro x
-  obtain ⟨k, hk⟩ := ht' x
-  exact ⟨⟨t ^ k, pow_mem (isLeftRegular_iff_isRegular.mp hr).mem_nonZeroDivisors k⟩, hk⟩
+  have htor := (L.isTorsion'_quotient_iff (Submonoid.powers t)).mpr (by
+    simpa only [Submonoid.mem_powers_iff, exists_exists_eq_and] using ht)
+  have hd := Submonoid.powers_le.mpr (isLeftRegular_iff_isRegular.mp hr).mem_nonZeroDivisors
+  exact ⟨Module.Finite.of_projective_submodule_of_isTorsion_quotient L (htor.mono hd), ‹_›⟩
 
 /-- A step between submodules in a common ambient space preserves finite
 projectivity by testing just the section quotient. -/

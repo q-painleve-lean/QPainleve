@@ -84,13 +84,4 @@ theorem baseChange_inclusion_injective_of_flat {N L : Submodule A M} (h : N ≤ 
     rw [LinearMap.exact_iff, ker_mkQ, range_inclusion]
   exact he.baseChange_injective_of_surjective_of_flat (inclusion_injective h) (mkQ_surjective _) S
 
-/-- The composite inclusion along a descending flag remains injective after base
-change when all successive quotients are flat over the ground ring. -/
-theorem baseChange_inclusion_injective_of_flag (L : ℕ → Submodule A M) (d : ℕ)
-    (hle : ∀ i < d, L (i + 1) ≤ L i)
-    (hf : ∀ i < d, Module.Flat R (L i ⧸ (L (i + 1)).comap (L i).subtype))
-    : ∃ h : L d ≤ L 0, Function.Injective ((inclusion h).baseChange (A ⊗[R] S)) := by
-  obtain ⟨hl, hflat⟩ := flat_subquotient_flag L d hle hf
-  exact ⟨hl, baseChange_inclusion_injective_of_flat S hl⟩
-
 end Submodule
