@@ -60,11 +60,14 @@ private theorem nonneg_of_rays (K : Type u) [Field K] [IsAlgClosed K]
     (Fan.boundaryOrthogonalEquivChargeKernel K hΦ s Q).symm
   have hL (z w : (Fintype.linearCombination ℤ v).ker) :
       B (L z).val.1 (L w).val.1 - z.val ⬝ᵥ w.val = relationIntersectionForm b v z w := by
-    have hh := Fan.boundaryOrthogonalEquivChargeKernel_symm_intersection K b hΦ hc s z w
-    simpa only [L, LinearEquiv.trans_apply, LinearMap.BilinForm.prod_apply,
-      LinearMap.BilinForm.neg_apply, dotProductBilin_apply_apply,
-      Fan.boundaryOrthogonalEquivChargeKernel_symm_snd, Fan.rayChargeKernelEquiv_symm_apply,
-      neg_dotProduct, dotProduct_neg, neg_neg, sub_eq_add_neg] using hh
+    have hh := LinearMap.congr_fun₂
+      (Fan.boundaryOrthogonalEquivChargeKernel_symm_intersection K b hΦ hc s) z w
+    change Q (L z).val (L w).val = relationIntersectionForm b v z w at hh
+    have hs (x : (Fintype.linearCombination ℤ v).ker) : (L x).val.2 = -x.val :=
+      (Fan.boundaryOrthogonalEquivChargeKernel_symm_snd K hΦ s B _).trans
+        (congrArg Neg.neg (Fan.rayChargeKernelEquiv_symm_apply s x))
+    simpa only [Q, E, LinearMap.BilinForm.prod_apply, LinearMap.BilinForm.neg_apply, hs,
+      dotProductBilin_apply_apply, neg_dotProduct, dotProduct_neg, neg_neg, sub_eq_add_neg] using hh
   rw [radical_relationNorm] at hr
   obtain ⟨d, hd, hdne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hr
   have horth (z : (Fintype.linearCombination ℤ v).ker) :

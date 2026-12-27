@@ -49,26 +49,19 @@ theorem relationIntersectionForm_apply (x y : K) :
         b.detDualEquiv (v i) (v j) * x.val i * y.val j := by
   let := TauCeti.refineLinearOrder (chargeAngle b ∘ v)
   change -BilinForm.orderedForm (-b.detDualEquiv.toLinearMap) v x.val y.val = _
-  rw [BilinForm.orderedForm_apply, neg_add]
-  congr 1
-  rw [← Finset.sum_neg_distrib]
-  refine Finset.sum_congr rfl fun i _ ↦ ?_
-  rw [← Finset.sum_neg_distrib, Finset.sum_filter, Finset.sum_filter]
-  refine Finset.sum_congr rfl fun j _ ↦ ?_
-  by_cases h : chargeAngle b (v i) = chargeAngle b (v j)
-  · simp [detDualEquiv_eq_zero_of_chargeAngle_eq b h]
-  · simp [TauCeti.refineLinearOrder_lt_iff, h, mul_comm, mul_assoc, mul_left_comm]
-
-/-- The diagonal has the intersection sign, opposite to the relation norm. -/
-@[simp] theorem relationIntersectionForm_self (x : K) :
-    relationIntersectionForm b v x x = -relationNorm b v x := by
-  let := TauCeti.refineLinearOrder (chargeAngle b ∘ v)
-  rw [relationNorm_apply, chargeNorm_eq_orderedForm]
+  rw [orderedForm_apply_of_det_ne_zero b v (chargeAngle b ∘ v), neg_sub, sub_eq_neg_add]
   · rfl
   · intro i j h
     have hne : chargeAngle b (v i) ≠ chargeAngle b (v j) :=
       mt (detDualEquiv_eq_zero_of_chargeAngle_eq b) h
     simp [TauCeti.refineLinearOrder_lt_iff, hne]
+
+/-- The diagonal has the intersection sign, opposite to the relation norm. -/
+@[simp] theorem relationIntersectionForm_self (x : K) :
+    relationIntersectionForm b v x x = -relationNorm b v x := by
+  rw [relationIntersectionForm_apply, relationNorm_apply, chargeNorm_apply, neg_sub,
+    sub_eq_neg_add]
+  simp only [Function.comp_apply, sq]
 
 /-- The polar form is twice the negative intersection pairing, even when some
 charges are nonprimitive. -/
@@ -110,10 +103,12 @@ theorem radical_relationNorm :
   simp [LinearMap.mem_ker, LinearMap.ext_iff]
 
 /-- Relabeling the charges gives an isometry through the induced kernel equivalence. -/
-theorem relationIntersectionForm_reindex {κ : Type*} [Fintype κ] (e : κ ≃ ι) (x y : K) :
-    let f := (Fintype.kerLinearCombinationCompEquiv ℤ e v).symm
-    relationIntersectionForm b (v ∘ e) (f x) (f y) = relationIntersectionForm b v x y := by
-  intro f
+theorem relationIntersectionForm_reindex {κ : Type*} [Fintype κ] (e : κ ≃ ι) :
+    BilinForm.congr (Fintype.kerLinearCombinationCompEquiv ℤ e v)
+      (relationIntersectionForm b (v ∘ e)) = relationIntersectionForm b v := by
+  ext x y
+  rw [BilinForm.congr_apply]
+  let f := (Fintype.kerLinearCombinationCompEquiv ℤ e v).symm
   let := TauCeti.refineLinearOrder (chargeAngle b ∘ v)
   let := TauCeti.refineLinearOrder (chargeAngle b ∘ (v ∘ e))
   let ω := -b.detDualEquiv.toLinearMap

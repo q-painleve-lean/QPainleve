@@ -68,15 +68,14 @@ theorem orderedRelationNorm_def :
 @[simp] theorem orderedRelationNorm_apply (x : LinearMap.ker V) :
     orderedRelationNorm b v p x = chargeNorm b v p x.val := (rfl)
 
-/-- At compatible positions the charge norm is the diagonal of the ordered pairing
-with the negative determinant. Labels at one position can be ordered arbitrarily. -/
-theorem chargeNorm_eq_orderedForm [LinearOrder ι]
-    (hp : ∀ i j, D (v i) (v j) ≠ 0 → (p i < p j ↔ i < j)) :
-    chargeNorm b v p = (LinearMap.BilinForm.orderedForm (-(D).toLinearMap) v).toQuadraticMap := by
-  ext x
-  rw [chargeNorm_apply, LinearMap.BilinMap.toQuadraticMap_apply,
-    LinearMap.BilinForm.orderedForm_apply, sub_eq_add_neg, ← Finset.sum_neg_distrib]
-  simp only [Finset.sum_filter, _root_.sq]
+/-- Evaluate the negative-determinant ordered form using any positions that
+agree with the label order on pairs with nonzero determinant. -/
+theorem orderedForm_apply_of_det_ne_zero [LinearOrder ι]
+    (hp : ∀ i j, D (v i) (v j) ≠ 0 → (p i < p j ↔ i < j)) (x y : ι → ℤ) :
+    LinearMap.BilinForm.orderedForm (-(D).toLinearMap) v x y = (∑ i, x i * y i) -
+      ∑ i, ∑ j with p i < p j, D (v i) (v j) * x i * y j := by
+  rw [LinearMap.BilinForm.orderedForm_apply, sub_eq_add_neg, ← Finset.sum_neg_distrib]
+  simp only [Finset.sum_filter]
   congr 1
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [← Finset.sum_neg_distrib]
@@ -84,6 +83,16 @@ theorem chargeNorm_eq_orderedForm [LinearOrder ι]
   by_cases hd : D (v i) (v j) = 0
   · simp [hd]
   simp [hp i j hd, mul_comm, mul_assoc, mul_left_comm, neg_ite]
+
+/-- At compatible positions the charge norm is the diagonal of the ordered pairing
+with the negative determinant. Labels at one position can be ordered arbitrarily. -/
+theorem chargeNorm_eq_orderedForm [LinearOrder ι]
+    (hp : ∀ i j, D (v i) (v j) ≠ 0 → (p i < p j ↔ i < j)) :
+    chargeNorm b v p = (LinearMap.BilinForm.orderedForm (-(D).toLinearMap) v).toQuadraticMap := by
+  ext x
+  rw [chargeNorm_apply, LinearMap.BilinMap.toQuadraticMap_apply,
+    orderedForm_apply_of_det_ne_zero b v p hp]
+  simp only [_root_.sq]
 
 /-- Nonzero charges modulo two give even norm on the relation kernel for any
 order in which charges tied in position are collinear. -/
@@ -111,31 +120,33 @@ theorem chargeNorm_reverse (x : ι → ℤ) :
   refine Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun i _ ↦ ?_
   rw [b.detDualEquiv_swap (v i), neg_mul, neg_mul, neg_neg, mul_right_comm]
 
+/-- A divisor common to the determinants of the contributing pairs divides
+the mixed part of the charge norm. Ties and vanishing coordinates can be ignored. -/
+theorem dvd_sum_sq_sub_chargeNorm (x : ι → ℤ) {d : ℤ}
+    (hd : ∀ i j, p i < p j → x i ≠ 0 → x j ≠ 0 → d ∣ D (v i) (v j)) :
+    d ∣ (∑ i, x i ^ 2) - chargeNorm b v p x := by
+  rw [chargeNorm_apply, sub_sub_cancel]
+  refine Finset.dvd_sum fun i _ ↦ Finset.dvd_sum fun j hj ↦ ?_
+  by_cases hi : x i = 0
+  · simp [hi]
+  by_cases hx : x j = 0
+  · simp [hx]
+  exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_left (hd i j (Finset.mem_filter.mp hj).2 hi hx) _) _
+
 /-- If the supported charges are collinear, only the diagonal terms survive. -/
 theorem chargeNorm_of_det_eq_zero_on_support (x : ι → ℤ)
     (h : ∀ i j, x i ≠ 0 → x j ≠ 0 → D (v i) (v j) = 0) :
     chargeNorm b v p x = ∑ i, x i ^ 2 := by
-  rw [chargeNorm_apply, sub_eq_self]
-  refine Finset.sum_eq_zero fun i _ ↦ Finset.sum_eq_zero fun j _ ↦ ?_
-  by_cases hi : x i = 0
-  · rw [hi, mul_zero, zero_mul]
-  by_cases hj : x j = 0
-  · rw [hj, mul_zero]
-  rw [h i j hi hj, zero_mul, zero_mul]
-
-/-- A common divisor of the charge determinants divides the mixed part in any order. -/
-theorem dvd_sum_sq_sub_chargeNorm (x : ι → ℤ) {d : ℤ}
-    (hd : ∀ i j, d ∣ D (v i) (v j)) : d ∣ (∑ i, x i ^ 2) - chargeNorm b v p x := by
-  rw [chargeNorm_apply, sub_sub_cancel]
-  exact Finset.dvd_sum fun i _ ↦ Finset.dvd_sum fun j _ ↦
-    dvd_mul_of_dvd_left (dvd_mul_of_dvd_left (hd i j) _) _
+  symm
+  simpa only [zero_dvd_iff, sub_eq_zero] using
+    dvd_sum_sq_sub_chargeNorm b v p x (d := 0) fun i j _ hi hj ↦ zero_dvd_iff.mpr (h i j hi hj)
 
 /-- The charge index divides the mixed part of the norm in every order.
 For an infinite-index image this says that the mixed part vanishes. -/
 theorem index_dvd_sum_sq_sub_chargeNorm (x : ι → ℤ) :
     ((V).range.toAddSubgroup.index : ℤ) ∣ (∑ i, x i ^ 2) - chargeNorm b v p x := by
   classical
-  refine dvd_sum_sq_sub_chargeNorm b v p x fun i j ↦ ?_
+  refine dvd_sum_sq_sub_chargeNorm b v p x fun i j _ _ _ ↦ ?_
   rw [← Int.natAbs_dvd_natAbs, Int.natAbs_natCast, (V).index_range_eq_gcd_chargeExchangeMatrix b
     b.detDualEquiv_self b.detDualEquiv_apply_basis_zero_one]
   simpa using (Finset.gcd_dvd (f := fun ij : ι × ι ↦

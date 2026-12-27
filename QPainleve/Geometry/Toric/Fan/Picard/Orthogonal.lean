@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Orthogonal
-public import QPainleve.Geometry.Toric.Fan.Picard.ChargeKernel
 public import QPainleve.Geometry.Toric.Fan.Picard.NodalDescent
 public import QPainleve.Geometry.Toric.Fan.Picard.Norm.Relation
 public import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
@@ -376,19 +375,51 @@ theorem chargeKernelIntersectionForm_eq_classIntersectionNumber_sub_dotProduct
     Pi.neg_apply, neg_mul_neg, Pi.zero_apply, zero_mul, Finset.sum_const_zero, neg_zero,
     add_zero, sub_eq_add_neg, chargeKernelIntersectionForm_apply] using hp.symm
 
+open QPainleve.Toric
+
+local notation "a" => (Ray.primitiveGenerator (Phi := Φ) ∘ s)
+
+omit [Nonempty Φ.cones] [(Φ.finiteFanScheme k).IsProjectiveOver k] in
 include hJ hT he hD in
 /-- The pairing transported from the original surface agrees on all pairs of
 relations with the form of the labeled charges. The comparison uses the identity
 on label coordinates and requires no choice of cyclic ray numbering. -/
 theorem chargeKernelIntersectionForm_eq_relationIntersectionForm
     (b : Module.Basis (Fin 2) ℤ N) (hc : Φ.IsComplete) :
+    letI := hc.nonempty_cones
+    letI := Φ.isProjectiveOver_finiteFanScheme_of_isComplete k hΦ hc b
     LinearMap.BilinForm.congr (rayChargeKernelEquiv s)
       (chargeKernelIntersectionForm k hΦ hdim s m hm hprim c J hJ hT e he hD) =
-      QPainleve.Toric.relationIntersectionForm b (Ray.primitiveGenerator (Phi := Φ) ∘ s) := by
+      relationIntersectionForm b a := by
+  let := hc.nonempty_cones
+  let := Φ.isProjectiveOver_finiteFanScheme_of_isComplete k hΦ hc b
   let := isPerfPair_internal_markedForm k hΦ hdim s m hm hprim c J hJ hT e he
   ext x y
   rw [LinearMap.BilinForm.congr_apply, chargeKernelIntersectionForm_eq_internal]
-  exact boundaryOrthogonalEquivChargeKernel_symm_intersection k b hΦ hc s x y
+  exact LinearMap.congr_fun₂
+    (boundaryOrthogonalEquivChargeKernel_symm_intersection k b hΦ hc s) x y
+
+omit [Nonempty Φ.cones] [(Φ.finiteFanScheme k).IsProjectiveOver k] in
+include hJ hT he hD in
+/-- The square of a relation lifted to the original surface is the negative sum of
+squares modulo every common divisor of the determinants on its support. -/
+theorem markedChargeKernelLift_square_modEq
+    (b : Module.Basis (Fin 2) ℤ N) (hc : Φ.IsComplete)
+    (x : LinearMap.ker (Fintype.linearCombination ℤ a)) {l : ℤ}
+    (hl : ∀ i j, x.val i ≠ 0 → x.val j ≠ 0 → l ∣ b.detDualEquiv (a i) (a j)) :
+    letI := hc.nonempty_cones
+    letI := Φ.isProjectiveOver_finiteFanScheme_of_isComplete k hΦ hc b
+    let y := (q).symm ((rayChargeKernelEquiv s).symm x)
+    A₀ y.val y.val ≡ -(∑ i, x.val i ^ 2) [ZMOD l] := by
+  intro y
+  have H := LinearMap.congr_fun₂
+    (chargeKernelIntersectionForm_eq_relationIntersectionForm k hΦ hdim s m hm hprim c
+      J hJ hT e he hD b hc) x x
+  rw [LinearMap.BilinForm.congr_apply, chargeKernelIntersectionForm_apply,
+    relationIntersectionForm_self, relationNorm_apply] at H
+  rw [H]
+  apply Int.ModEq.neg
+  exact Int.modEq_iff_dvd.mpr (dvd_sum_sq_sub_chargeNorm b a _ x.val fun i j _ ↦ hl i j)
 
 end TauCeti.Toric.Fan
 
