@@ -52,11 +52,8 @@ theorem iInf_eq_bot_of_vanishing (ha : ∀ i, Antitone (F i)) (hex : ∀ i, ⨆ 
     unfold n
     omega
   rw [← hz _ hn, mem_iInf]
-  intro i
-  by_cases e : i = j
-  · subst i
-    exact (mem_iInf _).mp hx _
-  · simpa [e] using hh i
+  rw [← and_forall_ne j]
+  exact ⟨(mem_iInf _).mp hx _, fun i e ↦ by simpa [e] using hh i⟩
 
 variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
   {F : ι → ℤ → Submodule R M}

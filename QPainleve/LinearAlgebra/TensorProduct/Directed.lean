@@ -35,8 +35,7 @@ theorem injective_lTensor_subtype_of_directed [Nonempty ι] {P : ι → Submodul
     hd.mono_comp (· ≤ ·) (g := comap Q.subtype) (fun _ _ h ↦ comap_mono h)
   intro x y h
   obtain ⟨i, hi'⟩ := exists_subset_range_lTensor_subtype_of_directed U hu he {x, y} (by simp)
-  obtain ⟨u, hu⟩ := hi' (show x ∈ ({x, y} : Set _) by simp)
-  obtain ⟨v, hv⟩ := hi' (show y ∈ ({x, y} : Set _) by simp)
+  obtain ⟨⟨u, hu⟩, ⟨v, hv⟩⟩ := Set.pair_subset_iff.mp hi'
   subst x y
   let e := comapSubtypeEquivOfLe (show P i ≤ Q from hQ ▸ le_iSup P i)
   have hc : Q.subtype ∘ₗ (U i).subtype = (P i).subtype ∘ₗ e.toLinearMap := rfl

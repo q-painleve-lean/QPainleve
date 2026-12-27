@@ -69,11 +69,7 @@ theorem exists_mem_intersectionStep (ha : ∀ i, Antitone (F i)) (hex : ∀ i, �
   refine ⟨b, ?_⟩
   apply antitone_intersectionStep F ha hb
   rw [mem_intersectionStep]
-  intro i
-  by_cases e : i = j
-  · subst i
-    simpa using hx
-  · simpa [e] using ha' i
+  exact (Function.forall_update_iff a (fun i n ↦ x ∈ F i n)).2 ⟨hx, fun i _ ↦ ha' i⟩
 
 /-- Pointwise minima give upper bounds for pairs of images in the grade. -/
 theorem directed_range_toGrade (ha : ∀ i, Antitone (F i)) (hd : 0 ≤ d) :
