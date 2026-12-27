@@ -50,7 +50,8 @@ theorem unitLocus_map (f : R →+* S) (p : MvPolynomial σ R) :
   rfl
 
 /-- Description by nonvanishing after any map to a field. -/
-theorem ker_mem_unitLocus_iff {K : Type*} [Field K] (f : R →+* K) (p : MvPolynomial σ R) :
+theorem ker_mem_unitLocus_iff {K : Type*} [CommRing K] [IsDomain K]
+    (f : R →+* K) (p : MvPolynomial σ R) :
     (⟨RingHom.ker f, RingHom.ker_isPrime f⟩ : PrimeSpectrum R) ∈ unitLocus p ↔ p.map f ≠ 0 := by
   rw [mem_unitLocus_iff]
   simp [MvPolynomial.ext_iff, coeff_map, RingHom.mem_ker]
