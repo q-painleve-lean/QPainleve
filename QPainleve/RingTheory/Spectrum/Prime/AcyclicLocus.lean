@@ -7,6 +7,8 @@ module
 
 public import Mathlib.RingTheory.Spectrum.Prime.FreeLocus
 public import TauCeti.RingTheory.LocalProperties.Fiber
+public import TauCeti.RingTheory.Spectrum.Prime.IsomorphismLocus
+import TauCeti.Algebra.Module.LocalizedModule.BaseChange
 import Mathlib.RingTheory.Flat.FaithfullyFlat.Basic
 import TauCeti.RingTheory.Spectrum.Prime.Semicontinuity
 public import QPainleve.LinearAlgebra.TensorProduct.Bijective
@@ -18,7 +20,9 @@ import Mathlib.RingTheory.SimpleModule.Rank
 # The acyclic locus of a two-term complex
 
 The locus of fibres where a differential is bijective commutes with arbitrary
-base change. For finite projective terms it is open and represents the condition
+base change. For finite modules with projective target it agrees with
+`LinearMap.isoLocus` by `LinearMap.acyclicLocus_eq_isoLocus`. It is then open
+and represents the condition
 that the pulled-back complex is acyclic.
 -/
 
@@ -122,6 +126,20 @@ theorem bijective_baseChange_iff_range_subset_acyclicLocus [Projective R N]
     Bijective (f.baseChange S) ↔
       Set.range (PrimeSpectrum.comap (algebraMap R S)) ⊆ f.acyclicLocus := by
   rw [← Set.preimage_eq_univ_iff, ← acyclicLocus_baseChange, acyclicLocus_eq_univ_iff]
+
+/-- For finite modules with projective target, testing on residue fields
+detects exactly where the map on stalks is an isomorphism. -/
+theorem acyclicLocus_eq_isoLocus [Projective R N] : f.acyclicLocus = f.isoLocus := by
+  ext p
+  rw [mem_isoLocus, ← IsLocalization.baseChange_bijective_iff p.asIdeal.primeCompl
+    (Localization.AtPrime p.asIdeal), bijective_baseChange_iff_range_subset_acyclicLocus,
+    PrimeSpectrum.localization_comap_range _ p.asIdeal.primeCompl]
+  constructor
+  · intro hp q hq
+    apply f.isOpen_acyclicLocus.stableUnderGeneralization
+      ((PrimeSpectrum.le_iff_specializes q p).mp ?_) hp
+    exact fun x hx ↦ by_contra fun h ↦ Set.disjoint_left.mp hq h hx
+  · exact fun h ↦ h (Set.disjoint_left.mpr fun _ hx hy ↦ hx hy)
 
 omit [Module.Finite R M] in
 /-- For maps between fibrewise lines with a common source, their acyclic
