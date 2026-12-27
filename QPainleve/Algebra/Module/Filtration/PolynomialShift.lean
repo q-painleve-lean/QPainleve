@@ -46,7 +46,7 @@ theorem pow_aeval_apply_mem (ha : Antitone P) (hf : ∀ s, (P s).map F ≤ P (s 
   rw [LinearMap.smul_apply, map_smul]
   apply Submodule.smul_mem
   apply ha _ (pow_mem_shift hz (pow_mem_shift hx (hf s (Submodule.mem_map_of_mem hs)) i) N)
-  have hi' : (i : ℤ) ≤ p.natDegree := by simp at hi; omega
+  have hi' : (i : ℤ) ≤ p.natDegree := Int.ofNat_le.mpr (Finset.mem_range_succ_iff.mp hi)
   rcases le_total b 0 with hb | hb
   · have := mul_le_mul_of_nonpos_right hi' hb
     omega
