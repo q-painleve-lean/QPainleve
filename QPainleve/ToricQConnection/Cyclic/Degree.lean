@@ -10,7 +10,6 @@ import TauCeti.Algebra.BigOperators.Finset.Pairs
 import TauCeti.Algebra.Order.BigOperators.Sum.Min
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.FieldSimp
-import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 
