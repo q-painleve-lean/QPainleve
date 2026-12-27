@@ -38,6 +38,19 @@ def normalizedCongr (e : L ≃ₗ[R] L') (f : M ≃ₗ[R] M') :
     (ξ : Dual R L) (x : M) :
     normalizedCongr e f (ξ ⊗ₜ[R] x) = e.symm.dualMap ξ ⊗ₜ[R] f x := by rfl
 
+@[simp] theorem normalizedCongr_refl :
+    normalizedCongr (.refl R L) (.refl R M) = .refl R _ := by
+  exact LinearEquiv.toLinearMap_injective (TensorProduct.ext' fun _ _ ↦ rfl)
+
+@[simp] theorem normalizedCongr_symm (e : L ≃ₗ[R] L') (f : M ≃ₗ[R] M') :
+    (normalizedCongr e f).symm = normalizedCongr e.symm f.symm := by rfl
+
+theorem normalizedCongr_trans (e : L ≃ₗ[R] L') (f : M ≃ₗ[R] M')
+    (e' : L' ≃ₗ[R] L'') (f' : M' ≃ₗ[R] M'') :
+    (normalizedCongr e f).trans (normalizedCongr e' f') =
+      normalizedCongr (e.trans e') (f.trans f') := by
+  exact (TensorProduct.congr_trans e'.symm.dualMap f' e.symm.dualMap f).symm
+
 /-- Simultaneous scalar ambiguity disappears on the normalized module. -/
 @[simp] theorem normalizedCongr_smul (e : L ≃ₗ[R] L') (f : M ≃ₗ[R] M') (u : Rˣ) :
     normalizedCongr (u • e) (u • f) = normalizedCongr e f := by
@@ -55,22 +68,30 @@ theorem normalizedCongr_cocycle (e : L ≃ₗ[R] L') (f : M ≃ₗ[R] M')
     (e' : L' ≃ₗ[R] L'') (f' : M' ≃ₗ[R] M'') (e'' : L ≃ₗ[R] L'') (f'' : M ≃ₗ[R] M'')
     (u : Rˣ) (he : e.trans e' = u • e'') (hf : f.trans f' = u • f'') :
     (normalizedCongr e f).trans (normalizedCongr e' f') = normalizedCongr e'' f'' := by
-  refine (TensorProduct.congr_trans e'.symm.dualMap f' e.symm.dualMap f).symm.trans ?_
-  change normalizedCongr (e.trans e') (f.trans f') = _
-  rw [he, hf, normalizedCongr_smul]
+  rw [normalizedCongr_trans, he, hf, normalizedCongr_smul]
 
-/-- In Hom coordinates the normalized map is conjugation. This description
-requires only finite projectivity of the two source modules. -/
-theorem dualTensorHomEquiv_normalizedCongr [Module.Finite R L] [Projective R L]
-    [Module.Finite R L'] [Projective R L'] (e : L ≃ₗ[R] L') (f : M ≃ₗ[R] M')
-    (z : Dual R L ⊗[R] M) :
-    dualTensorHomEquiv R L' M' (normalizedCongr e f z) =
-      e.arrowCongr f (dualTensorHomEquiv R L M z) := by
+/-- The canonical map to Hom intertwines normalized transitions and conjugation. -/
+theorem dualTensorHom_normalizedCongr (e : L ≃ₗ[R] L') (f : M ≃ₗ[R] M') (z : Dual R L ⊗[R] M) :
+    dualTensorHom R L' M' (normalizedCongr e f z) = e.arrowCongr f (dualTensorHom R L M z) := by
   change dualTensorHom R L' M'
     (TensorProduct.map e.symm.toLinearMap.dualMap f.toLinearMap z) = _
   rw [← LinearMap.lTensor_comp_rTensor, ← LinearMap.comp_apply, ← LinearMap.comp_assoc,
     dualTensorHom_comp_lTensor, LinearMap.comp_assoc, dualTensorHom_comp_rTensor_dualMap]
   rfl
+
+/-- For finite projective sources, the Hom equivalence conjugates the transition. -/
+theorem dualTensorHomEquiv_normalizedCongr [Module.Finite R L] [Projective R L]
+    [Module.Finite R L'] [Projective R L'] (e : L ≃ₗ[R] L') (f : M ≃ₗ[R] M')
+    (z : Dual R L ⊗[R] M) :
+    dualTensorHomEquiv R L' M' (normalizedCongr e f z) =
+      e.arrowCongr f (dualTensorHomEquiv R L M z) := by
+  exact dualTensorHom_normalizedCongr e f z
+
+@[simp] theorem contractLeft_normalizedCongr (e : L ≃ₗ[R] L') (z : Dual R L ⊗[R] L) :
+    contractLeft R L' (normalizedCongr e e z) = contractLeft R L z := by
+  induction z using TensorProduct.inductionOn with
+  | add _ _ h h' => simp only [map_add, h, h']
+  | tmul ξ x => simp
 
 end LinearEquiv
 
@@ -90,6 +111,13 @@ def unitsEquivAut (R L : Type*) [CommSemiring R] [AddCommMonoid L] [Module R L]
 @[simp] theorem unitsEquivAut_apply (u : Rˣ) (x : L) :
     unitsEquivAut R L u x = (u : R) • x := by rfl
 
+@[simp] theorem unitsEquivAut_symm_smul (e : L ≃ₗ[R] L) (x : L) :
+    ((unitsEquivAut R L).symm e : R) • x = e x := by
+  rw [← unitsEquivAut_apply, MulEquiv.apply_symm_apply]
+
+@[simp] theorem unitsEquivAut_apply_symm (u : Rˣ) (x : L) :
+    (unitsEquivAut R L u).symm x = (↑u⁻¹ : R) • x := by rfl
+
 /-- There is a unique scalar adjustment realizing a prescribed transition on the line. -/
 theorem existsUnique_smul_linearEquiv (e e' : L ≃ₗ[R] L') :
     ∃! u : Rˣ, u • e = e' := by
@@ -106,14 +134,12 @@ variable [Module.Invertible R L']
 
 /-- The normalized line has a canonical trivialization, preserved by every
 transition of the original line. -/
-theorem linearEquiv_normalizedCongr (e : L ≃ₗ[R] L') (z : Dual R L ⊗[R] L) :
+@[simp] theorem linearEquiv_normalizedCongr (e : L ≃ₗ[R] L') (z : Dual R L ⊗[R] L) :
     linearEquiv R L' (normalizedCongr e e z) = linearEquiv R L z := by
-  induction z using TensorProduct.inductionOn with
-  | add _ _ h h' => simp only [map_add, h, h']
-  | tmul ξ x => simp
+  exact LinearEquiv.contractLeft_normalizedCongr e z
 
 /-- Tensoring back with the line recovers the original transition. -/
-theorem leftCancelDualEquiv_normalizedCongr (e : L ≃ₗ[R] L') (f : M ≃ₗ[R] M')
+@[simp] theorem leftCancelDualEquiv_normalizedCongr (e : L ≃ₗ[R] L') (f : M ≃ₗ[R] M')
     (z : L ⊗[R] (Dual R L ⊗[R] M)) :
     leftCancelDualEquiv R L' M' (TensorProduct.congr e (normalizedCongr e f) z) =
       f (leftCancelDualEquiv R L M z) := by
@@ -123,6 +149,7 @@ theorem leftCancelDualEquiv_normalizedCongr (e : L ≃ₗ[R] L') (f : M ≃ₗ[R
   refine TensorProduct.ext_threefold' fun ℓ ξ x ↦ ?_
   simp
 
+omit [Module.Invertible R L'] in
 /-- Normalization forgets exactly simultaneous scalar multiplication.
 In particular, two lifts inducing the same transition on the line are equal. -/
 theorem normalizedCongr_eq_iff (e e' : L ≃ₗ[R] L') (f f' : M ≃ₗ[R] M') :
@@ -130,6 +157,7 @@ theorem normalizedCongr_eq_iff (e e' : L ≃ₗ[R] L') (f f' : M ≃ₗ[R] M') :
       ∃! u : Rˣ, u • e = e' ∧ u • f = f' := by
   constructor
   · intro h
+    have : Module.Invertible R L' := .congr e
     obtain ⟨u, hu, hun⟩ := existsUnique_smul_linearEquiv e e'
     refine ⟨u, ⟨hu, ?_⟩, fun v hv ↦ hun v hv.1⟩
     ext x
