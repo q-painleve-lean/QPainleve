@@ -20,20 +20,20 @@ namespace QPainleve.Toric
 
 variable {N I : Type*} [AddCommGroup N] [Fintype I] (v : I → N)
 
-/-- Relations of norm two in an integral plane lattice. -/
+variable [hN : Nonempty (Module.Basis (Fin 2) ℤ N)]
+
+/-- Relations of norm two. The auxiliary basis is immaterial by `mem_relationRoots_iff`. -/
 def relationRoots : Set (Fintype.linearCombination ℤ v).ker :=
-  {x | ∃ b : Module.Basis (Fin 2) ℤ N, relationNorm b v x = 2}
+  {x | relationNorm (Classical.choice hN) v x = 2}
 
 /-- Any basis computes the intrinsic root set, even after reversing orientation. -/
 theorem mem_relationRoots_iff (b : Module.Basis (Fin 2) ℤ N)
     (x : (Fintype.linearCombination ℤ v).ker) :
     x ∈ relationRoots v ↔ relationNorm b v x = 2 := by
-  refine ⟨?_, fun h ↦ ⟨b, h⟩⟩
-  rintro ⟨c, hc⟩
-  rwa [relationNorm_eq b v c] at hc
+  change relationNorm (Classical.choice hN) v x = 2 ↔ _
+  rw [relationNorm_eq b v]
 
 @[simp] theorem zero_notMem_relationRoots : 0 ∉ relationRoots v := by
-  rintro ⟨b, hb⟩
-  simp at hb
+  simp [relationRoots]
 
 end QPainleve.Toric

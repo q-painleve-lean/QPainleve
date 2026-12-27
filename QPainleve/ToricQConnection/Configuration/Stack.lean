@@ -37,14 +37,17 @@ namespace QPainleve.ToricQConnection
 universe u
 
 variable (k : Type u) [CommRing k] {I N : Type u} [Fintype I] [AddCommGroup N]
-    [Module.Finite ℤ (Module.Dual ℤ N)] (o : Orientation ℤ N (Fin 2)) (v : I → N)
+    [Nonempty (Module.Basis (Fin 2) ℤ N)] (o : Orientation ℤ N (Fin 2)) (v : I → N)
     (d : (Fintype.linearCombination ℤ v).ker) (roots : Set (Fintype.linearCombination ℤ v).ker)
 
-local instance : AddGroup.FG (Module.Dual ℤ N) :=
-  Module.Finite.iff_addGroup_fg.mp inferInstance
+local instance : AddGroup.FG (Module.Dual ℤ N) := by
+  obtain ⟨b⟩ := ‹Nonempty (Module.Basis (Fin 2) ℤ N)›
+  have := Module.Finite.of_basis b
+  have := Module.Free.of_basis b
+  exact Module.Finite.iff_addGroup_fg.mp inferInstance
 
 /-- The diagonalizable group with the dual lattice as its characters. -/
-abbrev configurationTorus (N : Type u) [AddCommGroup N] [Module.Finite ℤ (Module.Dual ℤ N)] :=
+abbrev configurationTorus (N : Type u) [AddCommGroup N] [Nonempty (Module.Basis (Fin 2) ℤ N)] :=
   groupScheme k (FGCommGrpCat.of (Multiplicative (Module.Dual ℤ N)))
 
 /-- The sheaf of admissible tuples with its translation action. -/

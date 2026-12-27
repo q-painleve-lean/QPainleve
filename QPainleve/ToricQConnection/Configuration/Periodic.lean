@@ -31,12 +31,13 @@ variable {N I : Type u} [AddCommGroup N] [Fintype I] (v : I → N)
 /-- The periodic configuration stack for the normal class d. The construction
 makes sense before imposing the radical and primitivity conditions on d. -/
 abbrev periodicConfigurationStack (k : Type u) [CommRing k]
-    [Module.Finite ℤ (Module.Dual ℤ N)] (o : Orientation ℤ N (Fin 2)) :=
+    [Nonempty (Module.Basis (Fin 2) ℤ N)] (o : Orientation ℤ N (Fin 2)) :=
   configurationStack k o v d (relationRoots v)
 
 /-- Over any coefficient ring the conditions on the tuple are equivalent to
 infinite order of q and avoidance of its powers by all roots at geometric points. -/
-theorem admissible_relationRoots_iff {I N : Type*} [Fintype I] [AddCommGroup N] (v : I → N)
+theorem admissible_relationRoots_iff {I N : Type*} [Fintype I] [AddCommGroup N]
+    [Nonempty (Module.Basis (Fin 2) ℤ N)] (v : I → N)
     (d : (Fintype.linearCombination ℤ v).ker) {R : Type w} [CommRing R] (t : I → Rˣ) :
     Admissible d (relationRoots v) (periodMap v t) ↔
       ∀ (F : Type w) [Field F] [IsAlgClosed F] (f : R →+* F),
