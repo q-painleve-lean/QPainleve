@@ -81,6 +81,7 @@ theorem bijective_sum_ramifiedExpansion_mul_X_pow :
       (Function.Bijective.piMap fun _ : Fin m ↦ hb)
 
 /-- The power basis reconstructs every series from the explicitly rescaled Cartier sections. -/
+@[simp]
 theorem sum_ramifiedExpansion_cartier_mul_X_pow (f : R⟦X⟧) :
     (∑ i : Fin m, ramifiedExpansion m c (rescale (c : R) (cartier R m i f)) * X ^ (i : ℕ)) = f := by
   simp only [ramifiedExpansion_apply, rescale_rescale, Units.mul_inv, rescale_one]
@@ -90,6 +91,7 @@ theorem sum_ramifiedExpansion_cartier_mul_X_pow (f : R⟦X⟧) :
 
 /-- The degree-`i` coefficient of the ramified power basis is the `i`-th Cartier
 component with the unit rescaling undone. -/
+@[simp↓]
 theorem rescale_cartier_sum_ramifiedExpansion (p : Fin m → R⟦X⟧) (i : Fin m) :
     rescale (c : R) (cartier R m i
       (∑ j : Fin m, ramifiedExpansion m c (p j) * X ^ (j : ℕ))) = p i := by
@@ -123,6 +125,7 @@ theorem ramifiedBasis_apply (i : Fin m) :
   rw [ramifiedBasis, RingHom.basisOfBijectiveSumMul_apply]
 
 /-- The power basis coordinates are the Cartier sections with the rescaling undone. -/
+@[simp]
 theorem ramifiedBasis_repr (f : R⟦X⟧) (i : Fin m) :
     letI : Module R⟦X⟧ R⟦X⟧ := (ramifiedExpansion m c).toRingHom.toAlgebra.toModule
     (ramifiedBasis m c).repr f i = rescale (c : R) (cartier R m i f) := by
