@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.BigOperators.Finset.Range
+import TauCeti.Algebra.BigOperators.Finset.Pairs
 import TauCeti.Algebra.Order.BigOperators.Sum.Min
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.FieldSimp
@@ -80,42 +81,46 @@ theorem sub_slopeSpread_eq_iff (r : ℕ) (s : ℕ → R) :
 /-- Twice the slope spread is the sum of absolute differences over all ordered pairs. -/
 theorem twice_slopeSpread (r : ℕ) (s : ℕ → R) :
     2 * slopeSpread r s = ∑ i ∈ range r, ∑ j ∈ range r, |s i - s j| := by
-  induction r with
-  | zero => simp
-  | succ r ih =>
-    rw [slopeSpread_def, sum_range_succ, mul_add, ← slopeSpread_def, ih,
-      sum_range_succ (fun i ↦ ∑ j ∈ range (r + 1), |s i - s j|)]
-    simp only [sum_range_succ, sum_add_distrib, sub_self, abs_zero, add_zero]
-    have h : ∑ i ∈ range r, |s r - s i| = ∑ i ∈ range r, |s i - s r| :=
-      sum_congr rfl fun i _ ↦ abs_sub_comm _ _
-    rw [h, two_mul, add_assoc]
+  rw [← sum_product', TauCeti.sum_product_self_eq_sum_diag_add_sum_lt_add_swap,
+    sum_filter, sum_product_right]
+  simp only [sub_self, abs_zero, sum_const_zero, zero_add, Prod.fst_swap, Prod.snd_swap]
+  rw [slopeSpread, mul_sum]
+  refine sum_congr rfl fun i hi ↦ ?_
+  have h : {j ∈ range r | j < i} = range i := by
+    ext j
+    simp only [mem_filter, mem_range, and_iff_right_iff_imp]
+    exact fun hj ↦ hj.trans (mem_range.mp hi)
+  rw [← sum_filter, h, mul_sum]
+  exact sum_congr rfl fun j _ ↦ by rw [abs_sub_comm (s i), two_mul]
 
 end Slopes
 
 section CyclicBlocks
 
-variable {B F : Type*} [Field F]
-  [Fintype B] {r : ℕ} (m w : B → ℕ) (a : B → ℤ)
-  (e : Fin r ≃ Σ i, Fin (m i) × Fin (w i))
-  {s : ℕ → F} (hs : ∀ i : Fin r, s i = (a (e i).1 : F) / m (e i).1)
+variable {B F : Type*} [Fintype B] {r : ℕ} (m w : B → ℕ)
+  {s : ℕ → F}
 
-include hs
-
-/-- Sum a statistic of the repeated slopes by grouping the rows of each cyclic block. -/
-theorem sum_apply_slopes_of_cyclic_blocks {N : Type*} [AddCommMonoid N] (f : F → N) :
-    ∑ i ∈ range r, f (s i) = ∑ i, (m i * w i) • f (a i / (m i : F)) := by
+/-- Group a statistic of arbitrary block labels by the number of copies of each label. -/
+theorem sum_apply_slopes_of_cyclic_blocks (v : B → F)
+    (e : Fin r ≃ Σ i, Fin (m i) × Fin (w i)) (hs : ∀ i : Fin r, s i = v (e i).1)
+    {N : Type*} [AddCommMonoid N] (f : F → N) :
+    ∑ i ∈ range r, f (s i) = ∑ i, (m i * w i) • f (v i) := by
   rw [← Fin.sum_univ_eq_sum_range (fun i ↦ f (s i))]
   simp_rw [hs]
-  rw [Equiv.sum_comp e (fun x ↦ f (a x.1 / (m x.1 : F))), Fintype.sum_sigma]
+  rw [Equiv.sum_comp e (fun x ↦ f (v x.1)), Fintype.sum_sigma]
   simp
 
-variable [∀ i, NeZero (m i)]
+variable [Field F] [∀ i, NeZero (m i)] (a : B → ℤ)
+    (e : Fin r ≃ Σ i, Fin (m i) × Fin (w i))
+    (hs : ∀ i : Fin r, s i = (a (e i).1 : F) / m (e i).1)
+
+include hs
 
 /-- The expanded list sums to the total exponent, weighted by the
 number of copies of each block. -/
 theorem sum_slopes_of_cyclic_blocks [CharZero F] :
     ∑ j ∈ range r, s j = ∑ i, (a i : F) * w i := by
-  refine (sum_apply_slopes_of_cyclic_blocks m w a e hs id).trans ?_
+  refine (sum_apply_slopes_of_cyclic_blocks m w (fun i ↦ (a i : F) / m i) e hs id).trans ?_
   refine sum_congr rfl fun i _ ↦ ?_
   have hi : (m i : F) ≠ 0 := by exact_mod_cast NeZero.ne (m i)
   simp only [nsmul_eq_mul, Nat.cast_mul, id_eq]
@@ -128,9 +133,11 @@ theorem twice_slopeSpread_of_cyclic_blocks [LinearOrder F] [IsStrictOrderedRing 
     2 * slopeSpread r s =
       ∑ i, ∑ j, (↑(|a i * (m j : ℤ) - m i * a j| * w i * w j) : F) := by
   rw [twice_slopeSpread]
-  rw [sum_apply_slopes_of_cyclic_blocks m w a e hs (fun x ↦ ∑ j ∈ range r, |x - s j|)]
+  rw [sum_apply_slopes_of_cyclic_blocks m w (fun i ↦ (a i : F) / m i) e hs
+    (fun x ↦ ∑ j ∈ range r, |x - s j|)]
   refine sum_congr rfl fun i _ ↦ ?_
-  rw [sum_apply_slopes_of_cyclic_blocks m w a e hs (fun y ↦ |(a i : F) / m i - y|)]
+  rw [sum_apply_slopes_of_cyclic_blocks m w (fun i ↦ (a i : F) / m i) e hs
+    (fun y ↦ |(a i : F) / m i - y|)]
   simp only [nsmul_eq_mul, Nat.cast_mul, mul_sum]
   refine sum_congr rfl fun j _ ↦ ?_
   have hi : 0 < (m i : F) := by exact_mod_cast NeZero.pos (m i)
