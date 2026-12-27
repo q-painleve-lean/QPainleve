@@ -49,6 +49,24 @@ theorem epi_counit_of_epi_fibers (M : X.Modules) [M.IsFiniteType] [M.IsQuasicohe
       have := he s
       exact epi_of_epi_fac (pullback_map_pushforwardBaseChange_app_comp_counit w M).symm
 
+/-- Fiberwise generation and surjective specialization of sections make evaluation
+an isomorphism when the rank of the direct image does not exceed the bundle rank. -/
+theorem isIso_counit_of_epi_fibers_of_rank_le (E : FiniteLocallyFreeSheaf X)
+    (hP : isFiniteLocallyFree S ((pushforward f).obj E.obj))
+    (hr : ∀ x : X, FiniteLocallyFreeSheaf.rank ⟨_, hP⟩ (f x) ≤ E.rank x)
+    (hb : ∀ s : S, Epi ((pushforwardBaseChange
+      (IsPullback.of_hasPullback f (S.fromSpecResidueField s)).toCommSq).app E.obj))
+    (hepi : ∀ s : S, Epi ((pullbackPushforwardAdjunction (f.fiberToSpecResidueField s)).counit.app
+      ((pullback (f.fiberι s)).obj E.obj))) :
+    IsIso ((pullbackPushforwardAdjunction f).counit.app E.obj) := by
+  have : ((pushforward f).obj E.obj).IsQuasicoherent := isQuasicoherent_of_isFiniteLocallyFree _ hP
+  have := epi_counit_of_epi_fibers f E.obj hb hepi
+  have he := isFiniteLocallyFree_pullback f hP
+  apply Hom.isIso_of_epi_of_rank_le (E := ⟨_, he⟩) (F := E)
+  intro x
+  rw [FiniteLocallyFreeSheaf.rank_mk_pullback_obj_apply f ⟨_, hP⟩ he x]
+  exact hr x
+
 /-- If sections specialize onto sections of the fibers, a fiberwise trivial
 bundle is recovered by the canonical evaluation map as soon as the rank of
 the direct image is bounded above by that of the bundle. -/
@@ -61,15 +79,9 @@ theorem isIso_counit_of_fiberwise_pullback (E : FiniteLocallyFreeSheaf X)
       Nonempty ((pullback (f.fiberToSpecResidueField s)).obj V ≅
         (pullback (f.fiberι s)).obj E.obj)) :
     IsIso ((pullbackPushforwardAdjunction f).counit.app E.obj) := by
-  have : ((pushforward f).obj E.obj).IsQuasicoherent := isQuasicoherent_of_isFiniteLocallyFree _ hP
-  have := epi_counit_of_epi_fibers f E.obj hb fun s ↦ by
-    obtain ⟨V, ⟨e⟩⟩ := ht s
-    let adj := pullbackPushforwardAdjunction (f.fiberToSpecResidueField s)
-    exact adj.epiCounit_iff.mp (adj.epiCounit_iff_exists_epi.mpr ⟨V, e.hom, inferInstance⟩)
-  have he := isFiniteLocallyFree_pullback f hP
-  apply Hom.isIso_of_epi_of_rank_le (E := ⟨_, he⟩) (F := E)
-  intro x
-  rw [FiniteLocallyFreeSheaf.rank_mk_pullback_obj_apply f ⟨_, hP⟩ he x]
-  exact hr x
+  refine isIso_counit_of_epi_fibers_of_rank_le f E hP hr hb fun s ↦ ?_
+  obtain ⟨V, ⟨e⟩⟩ := ht s
+  let adj := pullbackPushforwardAdjunction (f.fiberToSpecResidueField s)
+  exact adj.epiCounit_iff.mp (adj.epiCounit_iff_exists_epi.mpr ⟨V, e.hom, inferInstance⟩)
 
 end AlgebraicGeometry.Scheme.Modules

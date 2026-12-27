@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Pushforward.Evaluation
+public import QPainleve.AlgebraicGeometry.Modules.Pushforward.Evaluation.Basic
 import QPainleve.AlgebraicGeometry.Modules.Pullback.FiniteLocallyFree
 
 /-!

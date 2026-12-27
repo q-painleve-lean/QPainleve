@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Pushforward.EvaluationBaseChange
+public import QPainleve.AlgebraicGeometry.Modules.Pushforward.Evaluation.BaseChange
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Basic
 import all TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Affine
 import TauCeti.AlgebraicGeometry.Morphisms.Flat.StructureSheaf

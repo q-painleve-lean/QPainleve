@@ -29,6 +29,7 @@ variable {X : Scheme.{u}}
 
 /-- A finite-type quasi-coherent module vanishes precisely when its zeroth
 Fitting ideal is the unit ideal. -/
+@[simp]
 theorem fittingIdeal_zero_eq_top_iff (M : X.Modules) [M.IsQuasicoherent] [M.IsFiniteType] :
     M.fittingIdeal (fun U ↦ finite_sections_of_isAffineOpen _ U.val U.property) 0 = ⊤ ↔
       IsZero M := by
@@ -53,6 +54,7 @@ theorem fittingIdeal_zero_eq_top_iff (M : X.Modules) [M.IsQuasicoherent] [M.IsFi
 variable {M N : X.Modules} [M.IsQuasicoherent] [N.IsQuasicoherent] [N.IsFiniteType]
 
 /-- The cokernel's zeroth Fitting ideal detects surjectivity of a sheaf map. -/
+@[simp high]
 theorem Hom.fittingIdeal_cokernel_zero_eq_top_iff (φ : M ⟶ N) :
     (cokernel φ).fittingIdeal (fun U ↦ finite_sections_of_isAffineOpen _ U.val U.property) 0 =
       ⊤ ↔ Epi φ :=
