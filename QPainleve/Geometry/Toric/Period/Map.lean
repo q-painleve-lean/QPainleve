@@ -34,15 +34,9 @@ theorem periodMap_eq_iff :
         freeAbelianPiCharEquiv.symm s (ofAdd a) = freeAbelianPiCharEquiv.symm t (ofAdd a) := by
   rw [periodMap_eq_signChar_mul_inv, periodMap_eq_signChar_mul_inv, mul_right_inj]
   refine Iff.trans (b := relationCharHom v s = relationCharHom v t)
-    ⟨fun h ↦ inv_injective h, congrArg Inv.inv⟩ ?_
-  constructor
-  · intro h a ha
-    have heq := DFunLike.congr_fun h (ofAdd (⟨a, ha⟩ : (V).ker))
-    simpa [torusCharacter_def] using heq
-  · intro h
-    apply MonoidHom.ext
-    intro a
-    simpa [torusCharacter_def] using h a.toAdd.val a.toAdd.property
+    (inv_inj (a := relationCharHom v s)) ?_
+  rw [MonoidHom.ext_iff, Multiplicative.forall, Subtype.forall]
+  simp [torusCharacter_def]
 
 /-- Period evaluation is compatible with every change of coefficients. -/
 @[simp] theorem periodMap_map {S : Type*} [CommRing S] (f : R →+* S) :

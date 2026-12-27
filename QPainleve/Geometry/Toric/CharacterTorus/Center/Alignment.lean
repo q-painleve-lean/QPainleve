@@ -36,7 +36,10 @@ open Multiplicative TauCeti
 
 namespace QPainleve.CharacterTorus
 
-variable (k : Type*) {A N : Type*} [CommGroup k] [AddCommGroup A] [AddCommGroup N]
+variable (k : Type*) {A : Type*} [CommGroup k] [AddGroup A]
+
+section
+variable {N : Type*} [AddGroup N]
 
 /-- The translations fixing the center coordinates are the characters trivial on the
 charge image. -/
@@ -47,6 +50,11 @@ theorem translationKernel_eq (v : A →+ N) :
   rw [MonoidHom.mem_ker, MonoidHom.mem_ker, MonoidHom.domRestrictHom_apply,
     MonoidHom.domRestrict_eq_one_iff]
   exact (MonoidHom.range_le_ker_iff v.toMultiplicative z).symm
+
+end
+
+section
+variable {N : Type*} [AddCommGroup N]
 
 /-- With a reference translation `z₀`, all translations having the same action on the centers
 form a torsor for the characters of the charge quotient. -/
@@ -70,6 +78,11 @@ theorem translationFiberEquiv_symm_apply (v : A →+ N) (z₀ : Multiplicative N
     ((translationFiberEquiv k v z₀).symm j).val (ofAdd x) =
       z₀ (ofAdd x) * j (ofAdd (x : N ⧸ v.range)) := (rfl)
 
+end
+
+section
+variable {N : Type*} [AddGroup N]
+
 /-- If the charges generate the ambient group, equality of periods determines
 a unique translation over the original group of values. -/
 theorem existsUnique_center_translation_iff {G : Type*} [CommGroup G]
@@ -89,7 +102,8 @@ theorem existsUnique_center_translation_iff {G : Type*} [CommGroup G]
     exact div_eq_one.mpr (h a.toAdd ha).symm
 
 /-- Coordinate form of translating a tuple after applying a coefficient homomorphism. -/
-theorem eq_translation_iff {ι G H : Type*} [Finite ι] [DecidableEq ι] [CommGroup G]
+theorem eq_translation_iff {N : Type*} [AddCommGroup N] {ι G H : Type*} [Finite ι] [DecidableEq ι]
+    [CommGroup G]
     [CommGroup H] (v : (ι → ℤ) →ₗ[ℤ] N) (s t : ι → G) (f : G →* H)
     (z : Multiplicative N →* H) :
     f.comp (freeAbelianPiCharEquiv.symm s) * z.comp v.toAddMonoidHom.toMultiplicative =
@@ -127,6 +141,10 @@ theorem periods_eq_of_center_translation {G H : Type*} [CommGroup G] [CommGroup 
   intro a ha
   apply hf
   simpa [AddMonoidHom.mem_ker.mp ha] using DFunLike.congr_fun hz (ofAdd a)
+
+end
+
+variable {N : Type*} [AddCommGroup N]
 
 /-- Two centers are related by a translation exactly when their characters agree on the
 charge kernel. The existence direction extends their ratio from the charge image to the
@@ -187,7 +205,7 @@ def centerAlignmentEquiv (hz₀ : ∀ i, s i * z₀ (ofAdd (v i)) = t i) :
 
 /-- The quotient character of an alignment commutes with changing the coefficients of
 both centers and both translations. -/
-theorem centerAlignmentEquiv_map {S : Type*} [CommGroup S] (f : R →* S)
+@[simp] theorem centerAlignmentEquiv_map {S : Type*} [CommGroup S] (f : R →* S)
     (z : {z : Multiplicative N →* R // ∀ i, s i * z (ofAdd (v i)) = t i}) :
     centerAlignmentEquiv v (f ∘ s) (f ∘ t) (f.comp z₀)
       (fun i ↦ by simpa using congrArg f (hz₀ i))

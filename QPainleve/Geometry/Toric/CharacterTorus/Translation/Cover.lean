@@ -29,7 +29,7 @@ universe u v w
 
 namespace QPainleve.CharacterTorus
 
-variable {R : Type u} [CommRing R] {A : Type w} {N : Type v} [AddCommGroup A] [AddCommGroup N]
+variable {R : Type u} [CommRing R] {A : Type w} {N : Type v} [AddGroup A] [AddCommGroup N]
   (v : A →+ N) (c₁ c₂ : Multiplicative A →* Rˣ)
 
 /-- Over any ring, equality of periods is sufficient for alignment over a free
