@@ -63,11 +63,6 @@ distinguished weight. -/
   periodMap_transportCenters M t ((mutationRelations ω v k).symm d) d (by
     rw [← coe_mutationRelations, LinearEquiv.apply_symm_apply])
 
-@[simp↓] theorem transportShift_dotProduct_mutation :
-    (M).symm.dotProductContragredient h ⬝ᵥ ((mutationRelations ω v k).symm d).val = h ⬝ᵥ d.val := by
-  rw [LinearEquiv.dotProductContragredient_apply_dotProduct, LinearEquiv.symm_symm,
-    ← coe_mutationRelations, LinearEquiv.apply_symm_apply]
-
 /-- Changing the torus origin acts by the same character after mutation. -/
 theorem transportCenters_mutation_translate (γ : Multiplicative N →* Rˣ) :
     transportCenters M ((fun i ↦ γ (ofAdd (v i))) * t) =
