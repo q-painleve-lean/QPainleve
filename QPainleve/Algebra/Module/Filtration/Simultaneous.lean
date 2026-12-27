@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Simultaneous
-public import Mathlib.LinearAlgebra.TensorProduct.Pi
+public import QPainleve.LinearAlgebra.TensorProduct.Pi
 public import Mathlib.LinearAlgebra.Dimension.Constructions
 public import TauCeti.LinearAlgebra.TensorProduct.Subquotient
 import TauCeti.Algebra.Module.Submodule.Quotient.Basic
@@ -116,25 +116,23 @@ variable {R M ι : Type*} [CommRing R] [AddCommGroup M] [Module R M]
 variable [Finite ι] (ha : ∀ i, Antitone (F i)) (hl : l ≤ r) (h : HasGradeLifts F l r)
   (e : ∀ i, (F i (l i)).Subquotient (F i (r i)) ≃ₗ[R]
     ∀ s : Set.Ico (l i) (r i), (F i s).Subquotient (F i (s + 1)))
-  (S : Type*) [CommRing S] [Algebra R S]
+  (S : Type*) [Ring S] [Algebra R S]
 
 /-- Base change the simultaneous interval splitting to any algebra. The tensor
 factor distributes across both finite products without a flatness assumption. -/
 def intervalEquivBaseChange (ha : ∀ i, Antitone (F i)) (hl : l ≤ r) (h : HasGradeLifts F l r)
     (e : ∀ i, (F i (l i)).Subquotient (F i (r i)) ≃ₗ[R]
       ∀ s : Set.Ico (l i) (r i), (F i s).Subquotient (F i (s + 1)))
-    (S : Type*) [CommRing S] [Algebra R S] :
+    (S : Type*) [Ring S] [Algebra R S] :
     S ⊗[R] (⨅ i, F i (l i)).Subquotient (⨅ i, F i (r i)) ≃ₗ[S]
-      ∀ i, ∀ s : Set.Ico (l i) (r i), S ⊗[R] (F i s).Subquotient (F i (s + 1)) := by
-  classical
-  let := Fintype.ofFinite ι
-  exact (LinearEquiv.baseChange R S _ _ (intervalEquiv ha hl h e)).trans
-    ((piRight R S S _).trans (LinearEquiv.piCongrRight fun _ ↦ piRight R S S _))
+      ∀ i, ∀ s : Set.Ico (l i) (r i), S ⊗[R] (F i s).Subquotient (F i (s + 1)) :=
+  (LinearEquiv.baseChange R S _ _ (intervalEquiv ha hl h e)).trans
+    ((piRightBaseChange R S _).trans (LinearEquiv.piCongrRight fun _ ↦ piRightBaseChange R S _))
 
 @[simp] theorem intervalEquivBaseChange_tmul (a : S) (x) (i : ι) (s : Set.Ico (l i) (r i)) :
     intervalEquivBaseChange ha hl h e S (a ⊗ₜ[R] x) i s =
       a ⊗ₜ[R] intervalEquiv ha hl h e x i s := by
-  simp [intervalEquivBaseChange, piRight_apply]
+  simp [intervalEquivBaseChange]
 
 section Recomputed
 
@@ -185,7 +183,7 @@ omit [Finite ι] in
 include ha hl h e in
 /-- When all base-changed grades are finite free, the rank is the sum of the
 interval lengths weighted by their grades’ ranks. -/
-theorem finrank_interval_baseChange [Fintype ι] (K : Type*) [CommRing K] [Nontrivial K]
+theorem finrank_interval_baseChange [Fintype ι] (K : Type*) [Ring K] [StrongRankCondition K]
     [Algebra R K]
     [∀ i, ∀ s : Set.Ico (l i) (r i),
       Module.Finite K (K ⊗[R] (F i s).Subquotient (F i (s + 1)))]

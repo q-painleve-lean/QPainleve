@@ -44,11 +44,11 @@ def coefficientEquiv :
         (fun n hn ↦ hc i n (hn.trans_lt s.property.2)) (hs i s s.property) x.val := by
   erw [coefficientEquiv, Subquotient.intervalEquiv_mk, Module.End.filtrationIntervalEquiv_mk]
 
-variable (S : Type*) [CommRing S] [Algebra R S]
+variable (S : Type*) [Ring S] [Algebra R S]
 
 /-- After any scalar extension the same coefficients split the interval.
 No flatness is needed. -/
-def coefficientEquivBaseChange (S : Type*) [CommRing S] [Algebra R S] :
+def coefficientEquivBaseChange (S : Type*) [Ring S] [Algebra R S] :
     S ⊗[R] (intersectionStep F l).Subquotient (intersectionStep F r) ≃ₗ[S]
       ∀ i, ∀ s : Set.Ico (l i) (r i), S ⊗[R] (F i s).Subquotient (F i (s + 1)) :=
   Subquotient.intervalEquivBaseChange ha hl lifts splitAt S
