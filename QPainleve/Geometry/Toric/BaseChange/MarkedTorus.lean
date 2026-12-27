@@ -22,6 +22,7 @@ models are unique and satisfy the cocycle condition whenever they exist.
 public noncomputable section
 
 open AlgebraicGeometry CategoryTheory TauCeti.AlgebraicGeometry
+open TauCeti.AlgebraicGeometry.BlowupTower
 
 namespace TauCeti.Toric.Fan
 
@@ -46,6 +47,25 @@ def liftedTorusι : T ⟶ Y :=
 theorem liftedTorusι_toBase : liftedTorusι R P hp ≫ P.toBase = (Φ.zeroConeChartι R) :=
   P.toBase.liftOfRangeSubsetIsoLocus_comp _ _
 
+/-- For the empty tower the marking is the original chart. -/
+@[simp]
+theorem liftedTorusι_nil
+    (h : Disjoint (Set.range (Φ.zeroConeChartι R))
+      (BlowupTower.nil (X := Φ.finiteFanScheme R)).projectedCenterSupports) :
+    liftedTorusι R .nil h = Φ.zeroConeChartι R := by
+  simpa only [toBase_nil, Category.comp_id] using liftedTorusι_toBase R .nil h
+
+/-- Projecting through the last blowup recovers the marking at the preceding stage. -/
+@[reassoc (attr := simp)]
+theorem liftedTorusι_snoc_blowupToBase (I : Y.IdealSheafData)
+    (h : Disjoint (Set.range (Φ.zeroConeChartι R)) (P.snoc I).projectedCenterSupports) :
+    liftedTorusι R (P.snoc I) h ≫ I.blowupToBase =
+      liftedTorusι R P (h.mono_right (by
+        rw [projectedCenterSupports_snoc]
+        exact Set.subset_union_left)) := by
+  apply P.toBase.eq_liftOfRangeSubsetIsoLocus
+  rw [Category.assoc, ← toBase_snoc, liftedTorusι_toBase]
+
 instance isOpenImmersion_liftedTorusι : IsOpenImmersion (liftedTorusι R P hp) := by
   unfold liftedTorusι
   infer_instance
@@ -64,7 +84,7 @@ instance isSchemeTheoreticallyDominant_liftedTorusι :
   have : IsSchemeTheoreticallyDominant (liftedTorusι R P hp ≫ P.toBase) := by
     rw [liftedTorusι_toBase]
     infer_instance
-  exact P.isSchemeTheoreticallyDominant_of_comp_toBase _ (by rwa [liftedTorusι_toBase])
+  exact P.isSchemeTheoreticallyDominant_of_comp_toBase _
 
 variable (Q : BlowupTower (Ψ.finiteFanScheme R) m Z)
   (hq : Disjoint (Set.range (Ψ.zeroConeChartι R)) Q.projectedCenterSupports)
@@ -110,7 +130,11 @@ theorem liftedTorusι_comp_of_commonSubdivision {W W' : Scheme.{u}}
     Category.assoc, hf, Category.assoc]
 
 /-- Comparison maps on separated marked contractions that preserve the torus
-in both directions are inverse, including over a nilpotent thickening. -/
+in both directions are inverse, including over a nilpotent thickening.
+Both directions matter. Take the source to be a toric surface over a field
+and the target the base point, with the structure map and a rational point
+as the two comparison maps. The forward marking equation is automatic, but
+the structure map is not invertible. -/
 theorem isIso_of_liftedTorusι_comparisons {W W' S : Scheme.{u}}
     (p : Y ⟶ W) [IsSchemeTheoreticallyDominant p]
     (q : Z ⟶ W') [IsSchemeTheoreticallyDominant q]

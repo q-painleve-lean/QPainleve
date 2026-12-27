@@ -6,16 +6,16 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.IsoLocus.Basic
-public import TauCeti.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
 
-import TauCeti.AlgebraicGeometry.Blowup.ExceptionalDivisor
+import TauCeti.AlgebraicGeometry.Blowup.Restriction
+import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.SchematicDensity
 
 /-!
 # Scheme-theoretic density throughout a blowup tower
 
-An open avoiding every projected center lifts uniquely through a blowup tower.
-For a quasi-compact schematically dense open, the lifted open stays schematically
-dense. No reducedness hypothesis is needed.
+Any lift of a quasi-compact schematically dominant morphism through a blowup
+tower is schematically dominant. The source may meet any of the centers.
+The proof restricts to the complement of the center at each step.
 -/
 
 public section
@@ -27,60 +27,37 @@ universe u
 
 namespace TauCeti.AlgebraicGeometry.BlowupTower
 
-variable {X Y Z U : Scheme.{u}} {n : ℕ}
+variable {X Y U : Scheme.{u}} {n : ℕ}
 
-/-- The projections of arbitrary ideal-sheaf blowups are separated, so a
-lift of a quasi-compact map through a tower is again quasi-compact. -/
-instance isSeparated_toBase (T : BlowupTower X n Y) : IsSeparated T.toBase := by
-  induction T with
-  | nil => rw [toBase_nil]; infer_instance
-  | snoc T I ih => rw [toBase_snoc]; infer_instance
-
-/-- A morphism missing the projected centers lands in the isomorphism locus
-of the tower. -/
-theorem range_subset_isoLocus_toBase (T : BlowupTower X n Y) (j : U ⟶ X)
-    (hj : Disjoint (Set.range j) T.projectedCenterSupports) :
-    Set.range j ⊆ T.toBase.isoLocus := by
-  intro x hx
-  exact T.toBase.mem_isoLocus_iff_notMem_centre.mpr fun hc ↦
-    Set.disjoint_left.mp hj hx (T.centre_toBase_subset_projectedCenterSupports hc)
-
-/-- A marking disjoint from all projected centers has exactly one lift.
-The input map need not be an open immersion. -/
-theorem existsUnique_lift_of_disjoint_projectedCenterSupports (T : BlowupTower X n Y)
-    (j : U ⟶ X) (hj : Disjoint (Set.range j) T.projectedCenterSupports) :
-    ∃! k : U ⟶ Y, k ≫ T.toBase = j := by
-  have hr := T.range_subset_isoLocus_toBase j hj
-  exact ⟨_, T.toBase.liftOfRangeSubsetIsoLocus_comp j hr,
-    fun k hk ↦ T.toBase.eq_liftOfRangeSubsetIsoLocus hr k hk⟩
-
-/-- A quasi-compact schematically dense marking stays schematically dense on
-lifting through a tower whose projected centers it avoids. -/
+/-- A lift through a blowup tower of a quasi-compact schematically dominant
+morphism is schematically dominant, even if its image meets the centers. -/
 theorem isSchemeTheoreticallyDominant_of_comp_toBase (T : BlowupTower X n Y)
-    (k : U ⟶ Y) [QuasiCompact (k ≫ T.toBase)] [IsSchemeTheoreticallyDominant (k ≫ T.toBase)]
-    (hk : Disjoint (Set.range (k ≫ T.toBase)) T.projectedCenterSupports) :
+    (k : U ⟶ Y) [QuasiCompact (k ≫ T.toBase)] [IsSchemeTheoreticallyDominant (k ≫ T.toBase)] :
     IsSchemeTheoreticallyDominant k := by
   induction T with
   | nil =>
     simp only [toBase_nil, Category.comp_id] at *
     assumption
   | snoc T I ih =>
-    rw [projectedCenterSupports_snoc, toBase_snoc, ← Category.assoc, Set.disjoint_union_right] at hk
     have hq : QuasiCompact ((k ≫ I.blowupToBase) ≫ T.toBase) := by
       rw [Category.assoc, ← toBase_snoc]
       infer_instance
     have hd : IsSchemeTheoreticallyDominant ((k ≫ I.blowupToBase) ≫ T.toBase) := by
       rw [Category.assoc, ← toBase_snoc]
       infer_instance
-    have := ih (k ≫ I.blowupToBase) hk.1
+    have := ih (k ≫ I.blowupToBase)
     have := QuasiCompact.of_comp (k ≫ I.blowupToBase) T.toBase
-    have he : (I.comap (k ≫ I.blowupToBase)).IsEffectiveCartier := by
-      rw [(comap_eq_top_iff I _).mpr ?_]
-      · exact isEffectiveCartier_top U
-      rw [eq_top_iff]
-      intro x _
-      exact fun hx ↦ Set.disjoint_left.mp hk.2 ⟨x, rfl⟩ ⟨_, hx, rfl⟩
-    rw [I.eq_blowupLift he (g := k) rfl]
-    exact I.isSchemeTheoreticallyDominant_blowupLift _ he
+    let p := k ≫ I.blowupToBase
+    let V := I.support.compl
+    have : IsSchemeTheoreticallyDominant (p ∣_ V) :=
+      .of_isPullback (isPullback_morphismRestrict p V).flip
+    have : IsSchemeTheoreticallyDominant (I.blowupToBase ⁻¹ᵁ V).ι := by
+      dsimp only [V]
+      rw [← I.compl_support_comap]
+      exact I.isEffectiveCartier_comap_blowupToBase.isSchemeTheoreticallyDominant_support_compl_ι
+    refine @IsSchemeTheoreticallyDominant.of_comp _ _ _ (p ⁻¹ᵁ V).ι k ?_
+    rw [I.eq_comp_inv_blowupToBase_restrict_compl_support ((p ⁻¹ᵁ V).ι ≫ k)
+      (p ∣_ V) (by rw [Category.assoc]; exact (morphismRestrict_ι p V).symm)]
+    infer_instance
 
 end TauCeti.AlgebraicGeometry.BlowupTower
