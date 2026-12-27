@@ -6,7 +6,9 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Module.Filtration.Intersection
+import TauCeti.Algebra.Module.Submodule.Quotient.Basic
 import QPainleve.Algebra.Module.Filtration.Approximation
+import QPainleve.LinearAlgebra.Quotient.Subquotient.Simultaneous
 
 /-!
 # Comparing simultaneous bounds one step apart
@@ -24,31 +26,55 @@ open Subquotient
 variable {R M ι : Type*} [Ring R] [AddCommGroup M] [Module R M]
     (F : ι → ℤ → Submodule R M) (h k : ι → ℤ) (ha : ∀ i, Antitone (F i))
 
+private def risingGrades (ha : ∀ i, Antitone (F i)) :
+    (∀ i, (F i (h i)).Subquotient (F i (k i))) →ₗ[R]
+      ∀ i : {j // h j < k j}, (F i (h i)).Subquotient (F i (h i + 1)) :=
+  LinearMap.pi fun i ↦ (Subquotient.map LinearMap.id le_rfl
+    (ha i (Int.add_one_le_of_lt i.property))).comp (LinearMap.proj i.val)
+
+private theorem risingGrades_bijective (hk : ∀ i, k i ≤ h i + 1) :
+    Function.Bijective (risingGrades F h k ha) := by
+  classical
+  constructor
+  · intro x y he
+    funext i
+    rcases lt_or_ge (h i) (k i) with hi | hi
+    · exact (map_injective_iff ..).mpr
+        (by rw [comap_id]; exact inf_le_of_right_le (ha i (hk i)))
+        (congrFun he ⟨i, hi⟩)
+    · have := (Subquotient.subsingleton_iff ..).mpr (ha i hi)
+      exact Subsingleton.elim _ _
+  · intro y
+    have hl (i : {j // h j < k j}) : ∃ x : (F i (h i)).Subquotient (F i (k i)),
+        Subquotient.map LinearMap.id le_rfl (ha i (Int.add_one_le_of_lt i.property)) x = y i :=
+      (map_surjective_iff ..).mpr (by rw [Submodule.map_id]; exact le_sup_left) _
+    choose x hx using hl
+    refine ⟨fun i ↦ if hi : h i < k i then x ⟨i, hi⟩ else 0, ?_⟩
+    funext i
+    simpa [risingGrades, i.property] using hx i
+
 /-- Restrict a class to the grades at the indices where the bound increased. -/
 def gradeRestriction (ha : ∀ i, Antitone (F i)) :
     (intersectionStep F h).Subquotient (intersectionStep F k) →ₗ[R]
       ∀ i : {j // h j < k j}, (F i (h i)).Subquotient (F i (h i + 1)) :=
-  LinearMap.pi fun i ↦ Subquotient.map LinearMap.id (intersectionStep_le F (h := h) i)
-    ((intersectionStep_le F (h := k) i).trans (ha i (Int.add_one_le_of_lt i.property)))
+  (risingGrades F h k ha).comp ((simultaneous (fun i ↦ F i (h i)) (fun i ↦ F i (k i))).comp
+    (subquotientEquivOfEq _ _ _ _ (intersectionStep_def F k)
+      (intersectionStep_def F h)).toLinearMap)
 
 @[simp] theorem gradeRestriction_mk (x : intersectionStep F h) (i : {j // h j < k j}) :
     gradeRestriction F h k ha (Quotient.mk x) i = toGrade F (j := i.val) rfl x := by
-  simp [gradeRestriction]
+  rw [gradeRestriction, LinearMap.comp_apply, risingGrades, LinearMap.pi_apply,
+    LinearMap.comp_apply, LinearMap.proj_apply, LinearMap.comp_apply,
+    LinearEquiv.coe_toLinearMap, subquotientEquivOfEq_mk,
+    simultaneous_mk, map_mk, toGrade_apply]
+  rfl
 
 /-- At most one step may be lost at any index. There is no lower bound on
 the change in the opposite direction. -/
 theorem gradeRestriction_injective (hk : ∀ i, k i ≤ h i + 1) :
     Function.Injective (gradeRestriction F h k ha) := by
-  rw [injective_iff_map_eq_zero]
-  intro x hx
-  obtain ⟨y, rfl⟩ := Quotient.mk_surjective _ x
-  rw [mk_eq_zero_iff, mem_intersectionStep]
-  intro i
-  rcases le_or_gt (k i) (h i) with hi | hi
-  · exact ha i hi (intersectionStep_le F i y.property)
-  have he := congrFun hx ⟨i, hi⟩
-  rw [gradeRestriction_mk, toGrade_apply, Pi.zero_apply, mk_eq_zero_iff] at he
-  exact ha i (hk i) he
+  exact (risingGrades_bijective F h k ha hk).1.comp ((simultaneous_injective _ _).comp
+    (subquotientEquivOfEq _ _ _ _ (intersectionStep_def F k) (intersectionStep_def F h)).injective)
 
 /-- Each component sees the scalar on its own grade. The grades need not
 be separated for this intertwining identity. -/
@@ -90,7 +116,7 @@ theorem exists_toGrade_eq (h r : ι → ℤ) (i : ι)
       intro j hj m hm n hn
       simp only [Set.mem_Ico, ite_true] at hn
       obtain rfl : h i = n := by omega
-      exact hs j hj m (by simpa [hj] using hm))
+      exact hs j hj m (by simpa [hj] using hm.2))
   simp only [ite_true] at hz
   have hoff (j : ι) (hj : j ≠ i) : z ∈ P j (r j) := by simpa [hj] using ho j hj
   have hm : z ∈ intersectionStep P h := by
@@ -112,20 +138,23 @@ theorem gradeRestriction_bijective_of_separated (h k : ι → ℤ)
     (hs : ∀ i, h i < k i → ∀ j, j ≠ i → ∀ m < max (h j) (k j),
       IsUnit (e j m - e i (h i))) :
     Function.Bijective (gradeRestriction P h k hp) := by
-  classical
-  let _ := Fintype.ofFinite {i // h i < k i}
-  refine ⟨gradeRestriction_injective P h k hp hk, fun y ↦ ?_⟩
-  choose x he ho using fun i : {i // h i < k i} ↦
-    exists_toGrade_eq hp hx hc h (fun j ↦ max (h j) (k j)) i
-      (fun _ _ ↦ le_max_left ..) (hs i i.property) (y i)
-  refine ⟨Quotient.mk (∑ i, x i), ?_⟩
-  funext i
-  rw [gradeRestriction_mk, map_sum, Finset.sum_eq_single i, he]
-  · intro j _ hj
-    rw [toGrade_apply, mk_eq_zero_iff]
-    exact hp i (le_max_of_le_right (Int.add_one_le_of_lt i.property))
-      (ho j i fun h ↦ hj (Subtype.ext h.symm))
-  · simp
+  suffices hi : IndependentLifts (fun i ↦ P i (h i)) (fun i ↦ P i (k i)) by
+    have he := (subquotientEquivOfEq _ _ _ _ (intersectionStep_def P k)
+      (intersectionStep_def P h)).surjective
+    exact ⟨gradeRestriction_injective P h k hp hk, (risingGrades_bijective P h k hp hk).2.comp
+      (((simultaneous_surjective_iff _ _).mpr hi).comp he)⟩
+  rw [independentLifts_iff]
+  intro i
+  rcases le_or_gt (k i) (h i) with hi | hi
+  · exact (hp i hi).trans le_sup_right
+  intro x hx'
+  obtain ⟨y, hy, ho⟩ := exists_toGrade_eq hp hx hc h (fun j ↦ max (h j) (k j)) i
+    (fun _ _ ↦ le_max_left ..) (hs i hi) (Quotient.mk ⟨x, hx'⟩)
+  rw [toGrade_apply, eq_comm, mk_eq_mk_iff] at hy
+  refine mem_sup.mpr ⟨y.val, ⟨(intersectionStep_def P h) ▸ y.property, ?_⟩,
+    x - y.val, hp i (hk i) hy, by abel⟩
+  exact (mem_iInf _).mpr fun j ↦ (mem_iInf _).mpr fun hj ↦
+    hp j (le_max_right ..) (ho j hj)
 
 end Exhaustive
 

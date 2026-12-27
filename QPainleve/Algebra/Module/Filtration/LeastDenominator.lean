@@ -7,6 +7,8 @@ module
 
 public import QPainleve.Algebra.Module.Filtration.Intersection
 public import QPainleve.Algebra.Module.Filtration.Denominator
+import QPainleve.Algebra.Module.Filtration.GradeRestriction
+import TauCeti.LinearAlgebra.Submodule.Filtration
 
 /-! # Least denominators for changes of filtration bounds -/
 
@@ -53,5 +55,24 @@ theorem mapsTo_intersectionStep_iff_prod_dvd [Fintype ι] {e : ι → R}
     rw [← heq]
     exact hp i (Int.add_one_le_of_lt hi') (hr z hz)
   · simpa using he
+
+/-- For exhaustive filtrations, separation from the other lower grades
+provides the required lifts. Only the rising grades must detect scalars. -/
+theorem mapsTo_iff_prod_dvd [Fintype ι] {e : ι → ℤ → R}
+    (hp : ∀ i, Antitone (P i)) (hx : ∀ i, ⨆ n, P i n = ⊤)
+    (ht : H.map T = intersectionStep P h) (hk : ∀ i, k i ≤ h i + 1)
+    (hc : ∀ i n, ∀ x ∈ P i n, D x - e i n • x ∈ P i (n + 1))
+    (hs : ∀ i, h i < k i → ∀ j, j ≠ i → ∀ m < h j, IsUnit (e j m - e i (h i)))
+    (hr : {i | h i < k i}.Pairwise fun i j ↦ IsRegular (e i (h i) - e j (h j)))
+    (hf : ∀ i, h i < k i → FaithfulSMul R ((P i (h i)).Subquotient (P i (h i + 1)))) (p : R[X]) :
+    Set.MapsTo (aeval D p ∘ₗ T) H (intersectionStep P k) ↔
+      (∏ i with h i < k i, (X - C (e i (h i)))) ∣ p := by
+  refine mapsTo_intersectionStep_iff_prod_dvd hp hk ht ?_ (fun i _ ↦ hc i (h i)) ?_ hf hr p
+  · intro i _
+    exact (mem_endPreserving R).mpr fun _ hx ↦
+      D.le_comap_of_scalar (hp i (by omega : k i ≤ k i + 1)) _ (hc i (k i)) hx
+  · intro i hi y
+    obtain ⟨x, hxy, _⟩ := exists_toGrade_eq hp hx hc h h i (fun _ _ ↦ le_rfl) (hs i hi) y
+    exact ⟨x, hxy⟩
 
 end Module.End

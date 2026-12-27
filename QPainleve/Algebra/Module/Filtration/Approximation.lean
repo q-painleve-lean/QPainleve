@@ -112,7 +112,7 @@ the grades crossed at that component need to separate from the other labels. -/
 theorem exists_single_approximation_of_mem [Finite ι]
     {b : ι → ℤ} (i : ι) (r : ι → ℤ) {t : ℤ} {x : M}
     (ht : x ∈ P i t) (hb : ∀ j, j ≠ i → x ∈ P j (b j))
-    (hs : ∀ j, j ≠ i → ∀ m < r j, ∀ n ∈ Set.Ico t (r i), IsUnit (e j m - e i n)) :
+    (hs : ∀ j, j ≠ i → ∀ m ∈ Set.Ico (b j) (r j), ∀ n ∈ Set.Ico t (r i), IsUnit (e j m - e i n)) :
     ∃ y, x - y ∈ P i (r i) ∧ ∀ j, j ≠ i → y ∈ P j (r j) := by
   classical
   let low (j : ι) := min (b j) (r j)
@@ -125,7 +125,8 @@ theorem exists_single_approximation_of_mem [Finite ι]
       have hk : k = i := by by_contra h; simp [h] at hn; omega
       subst k
       have hj : j ≠ i := by intro h; simp [h] at hm; omega
-      exact hs j hj m (by simpa [hj] using hm.2) n (by simpa using hn))]
+      simp only [ite_eq_right hj] at hm
+      exact hs j hj m ⟨by omega, hm.2⟩ n (by simpa using hn))]
     refine (Submodule.mem_iInf _).mpr fun j ↦ ?_
     by_cases hj : j = i
     · subst j
