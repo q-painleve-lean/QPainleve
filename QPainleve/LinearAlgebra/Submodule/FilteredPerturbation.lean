@@ -57,10 +57,10 @@ variable {R A : Type*} [Ring R] [Ring A] [Module R A] {F : ℕ → Submodule R A
 
 /-- Left multiplication by one plus a filtration-raising element is bijective
 on the initial step. -/
-theorem bijOn_mul_one_add [SMulCommClass R A A] (hF : IsCompleteFiltration F)
+theorem bijOn_mul_one_add (hF : IsCompleteFiltration F)
     {x : A} (hl : ∀ n, ∀ y ∈ F n, x * y ∈ F (n + 1)) :
     Set.BijOn (fun y ↦ (1 + x) * y) (F 0) (F 0) := by
-  refine (hF.bijOn_one_sub (T := -LinearMap.mulLeft R x) (by
+  refine ((hF.restrictScalars ℤ).bijOn_one_sub (T := -LinearMap.mulLeft ℤ x) (by
     rintro n _ ⟨y, hy, rfl⟩
     exact (F (n + 1)).neg_mem (hl n y hy))).congr ?_
   intro y _
@@ -68,7 +68,7 @@ theorem bijOn_mul_one_add [SMulCommClass R A A] (hF : IsCompleteFiltration F)
 
 /-- A right inverse congruent to one for a perturbation raising the filtration
 by left multiplication. -/
-theorem exists_mul_one_add_eq_one [SMulCommClass R A A] (hF : IsCompleteFiltration F)
+theorem exists_mul_one_add_eq_one (hF : IsCompleteFiltration F)
     {x : A} (hx : x ∈ F 0) (hl : ∀ n, ∀ y ∈ F n, x * y ∈ F (n + 1)) :
     ∃ y ∈ F 0, (1 + x) * (1 + y) = 1 := by
   obtain ⟨y, hy, he⟩ := (hF.bijOn_mul_one_add hl).surjOn ((F 0).neg_mem hx)
@@ -77,7 +77,7 @@ theorem exists_mul_one_add_eq_one [SMulCommClass R A A] (hF : IsCompleteFiltrati
 
 /-- Left multiplication raises the filtration. For a two-sided inverse it suffices
 that right multiplication preserve just the initial step. -/
-theorem isUnit_one_add_of_mul_mem [SMulCommClass R A A]
+theorem isUnit_one_add_of_mul_mem
     (hF : IsCompleteFiltration F) {x : A} (hx : x ∈ F 0)
     (hl : ∀ n, ∀ y ∈ F n, x * y ∈ F (n + 1))
     (hr : ∀ y ∈ F 0, y * x ∈ F 0) : IsUnit (1 + x) := by
@@ -89,8 +89,7 @@ theorem isUnit_one_add_of_mul_mem [SMulCommClass R A A]
     rw [mul_sub, ← mul_assoc, he, one_mul, mul_one, sub_self, mul_zero])
   exact isUnit_iff_exists_and_exists.mpr ⟨⟨1 + y, he⟩, ⟨1 + y, sub_eq_zero.mp hz⟩⟩
 
-variable [SMulCommClass R A A]
-  {G : ℕ → Submodule R A} {T : Module.End R A} {e : A}
+variable {G : ℕ → Submodule R A} {T : A →+ A} {e : A}
 
 /-- The twisted difference remains bijective after multiplying the twist by
 a perturbation of one which raises the target filtration. -/
@@ -99,7 +98,8 @@ theorem bijOn_twisted_difference (hF : IsCompleteFiltration F)
     (hT : ∀ n, Set.BijOn (fun x ↦ x - T x) (F n) (G n))
     (he : ∀ n, ∀ x ∈ G n, e * x ∈ G (n + 1)) :
     Set.BijOn (fun x ↦ x - (1 + e) * T x) (F 0) (G 0) := by
-  have hb := hF.bijOn_sub_of_bijOn (f := 1 - T) (g := (LinearMap.mulLeft R e).comp T)
+  have hb := (hF.restrictScalars ℤ).bijOn_sub_of_bijOn (G := fun n ↦ (G n).restrictScalars ℤ)
+    (f := 1 - T.toIntLinearMap) (g := (LinearMap.mulLeft ℤ e).comp T.toIntLinearMap)
     hT fun n x hx ↦ he n (T x) (by
       simpa using (G n).sub_mem (hle n hx) ((hT n).mapsTo hx))
   exact hb.congr fun x _ ↦ by simp [add_mul, sub_sub]

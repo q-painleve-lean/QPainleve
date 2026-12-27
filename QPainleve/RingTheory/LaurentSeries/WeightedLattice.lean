@@ -147,13 +147,19 @@ def weightedMatrixLattice (w : ι × κ → Γ) (c : Γ) :
     Submodule R (Matrix ι κ (HahnSeries ℤ V)) :=
   (weightedLattice R V w c).comap (curryMatrixLinearEquiv R ι κ).symm.toLinearMap
 
+omit [IsOrderedAddMonoid Γ] in
+/-- The matrix lattice is the preimage of the product lattice under uncurrying. -/
+theorem weightedMatrixLattice_def (w : ι × κ → Γ) (c : Γ) :
+    weightedMatrixLattice R V w c =
+      (weightedLattice R V w c).comap (curryMatrixLinearEquiv R ι κ).symm.toLinearMap := by rfl
+
 variable {R V}
 
 omit [IsOrderedAddMonoid Γ] in
 theorem mem_weightedMatrixLattice_iff_uncurry {w : ι × κ → Γ} {c : Γ}
     {X : Matrix ι κ (HahnSeries ℤ V)} :
     X ∈ weightedMatrixLattice R V w c ↔ Function.uncurry X ∈ weightedLattice R V w c := by
-  rw [weightedMatrixLattice, Submodule.mem_comap, LinearEquiv.coe_toLinearMap,
+  rw [weightedMatrixLattice_def, Submodule.mem_comap, LinearEquiv.coe_toLinearMap,
     curryMatrixLinearEquiv_symm_apply]
 
 theorem mem_weightedMatrixLattice_iff {w : ι × κ → Γ} {c : Γ}

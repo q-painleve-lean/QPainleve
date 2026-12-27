@@ -32,7 +32,7 @@ high weight. The corrected factor is invertible over the Laurent ring. -/
 theorem existsUnique_weighted_gauge_correction (u : ι → Γ) (w : ι × ι → Γ)
     {b c : Γ} (hc : 0 < c)
     (hw : ∀ i, u i.1 - u i.2 ≤ w i ∧ w i ≤ u i.1 - u i.2 + b)
-    (T : Module.End S (Matrix ι ι S⸨X⸩)) {e : Matrix ι ι S⸨X⸩}
+    (T : Matrix ι ι S⸨X⸩ →+ Matrix ι ι S⸨X⸩) {e : Matrix ι ι S⸨X⸩}
     (he : e ∈ weightedMatrixLattice S S (fun i ↦ u i.1 - u i.2) (c + b))
     (hT : ∀ d ≥ c, Set.BijOn (fun X ↦ X - T X)
       (weightedMatrixLattice S S (fun i ↦ u i.1 - u i.2) d)
@@ -82,7 +82,7 @@ theorem existsUnique_cyclic_gauge_correction {m : ℕ} [NeZero m] {a : ℤ}
   rw [cyclicMatrixLattice_eq_weightedMatrixLattice] at he
   have ht := existsUnique_weighted_gauge_correction f (cyclicWeight m m) hc
     (b := 0) (fun i ↦ by simp [cyclicWeight_apply, f])
-    (cyclicMatrixShift a a u u q).toLinearMap (e := e) (by rwa [heq, add_zero])
+    (cyclicMatrixShift a a u u q).toLinearMap.toAddMonoidHom (e := e) (by rwa [heq, add_zero])
     (fun d hd ↦ by rw [heq, ← cyclicMatrixLattice_eq_weightedMatrixLattice]; exact hh d hd)
   rw [heq, ← cyclicMatrixLattice_eq_weightedMatrixLattice] at ht
   exact ht
