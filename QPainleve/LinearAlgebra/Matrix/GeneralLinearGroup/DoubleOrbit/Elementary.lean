@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.Matrix.GeneralLinearGroup.DoubleOrbit.Tangent
+import QPainleve.LinearAlgebra.Matrix.Submatrix.Surjective
 import TauCeti.LinearAlgebra.Matrix.Divisibility
 import TauCeti.LinearAlgebra.Matrix.Defs
 import TauCeti.LinearAlgebra.LinearMap.Ker
@@ -83,9 +84,8 @@ private theorem residueBlock_surjective (he : Function.Surjective e) :
     Function.Surjective (residueBlock s e) := by
   have hs : Function.Surjective (fun M : Matrix n n R ↦
       M.submatrix (Subtype.val : s → n) (Subtype.val : ↥(sᶜ) → n)) :=
-    (Function.Injective.surjective_comp_right (Subtype.val_injective (p := (· ∈ s)))).comp
-      (Function.Surjective.piMap fun _ ↦
-        Function.Injective.surjective_comp_right (Subtype.val_injective (p := (· ∈ sᶜ))))
+    Matrix.submatrix_surjective (Subtype.val_injective (p := (· ∈ s)))
+      (Subtype.val_injective (p := (· ∈ sᶜ)))
   intro Y
   obtain ⟨U, hU⟩ := (Matrix.map_surjective he).comp hs Y
   refine ⟨U, ?_⟩

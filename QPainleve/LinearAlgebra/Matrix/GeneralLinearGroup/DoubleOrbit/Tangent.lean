@@ -5,9 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Isomorphisms
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
-public import Mathlib.Data.Matrix.Basic
+import TauCeti.LinearAlgebra.LinearMap.Range
+import Mathlib.Algebra.Ring.Action.ConjAct
 
 /-!
 # Tangent directions for independent changes of matrix frames
@@ -119,38 +119,41 @@ section Transport
 variable {K B S n : Type*} [CommRing K] [Semiring B] [Ring S] [Algebra K B] [Algebra K S]
     [Fintype n] [DecidableEq n] (f : B →ₐ[K] S) (A : GL n S) (L R : GL n B)
 
-local notation "φ" => Units.map f.mapMatrix.toMonoidHom
+local notation "φ" => Units.map (MonoidHom.ofClass (RingHom.mapMatrix (f : B →+* S)))
 local notation "A'" => φ L * A * φ R
 
 private def rightFrameChange :
     Matrix n n S ≃ₗ[K] Matrix n n S :=
-  ((Units.mulLeftLinearEquiv K _) (φ R)⁻¹).trans ((φ R).mulRightLinearEquiv K)
+  DistribMulAction.toLinearEquiv K _ (ConjAct.toConjAct (φ R)⁻¹)
 
 private theorem map_rightFrameChange_regular :
     (regularDirections f n).map (rightFrameChange f R).toLinearMap = regularDirections f n := by
-  let e := ((Units.mulLeftLinearEquiv K _) R⁻¹).trans (R.mulRightLinearEquiv K)
+  let e := DistribMulAction.toLinearEquiv K (Matrix n n B) (ConjAct.toConjAct R⁻¹)
   have he : (rightFrameChange f R).toLinearMap.comp f.toLinearMap.mapMatrix =
       f.toLinearMap.mapMatrix.comp e.toLinearMap := by
     refine LinearMap.ext fun X ↦ ?_
-    change ((φ R)⁻¹).val * f.mapMatrix X * (φ R).val = f.mapMatrix ((R⁻¹).val * X * R.val)
-    rw [← map_inv, Units.coe_map, Units.coe_map, _root_.map_mul, _root_.map_mul]
+    change ConjAct.toConjAct (φ R)⁻¹ • f.mapMatrix X =
+      f.mapMatrix (ConjAct.toConjAct R⁻¹ • X)
+    simp only [ConjAct.units_smul_def, ConjAct.ofConjAct_toConjAct, inv_inv,
+      ← map_inv, Units.coe_map, _root_.map_mul]
     rfl
-  rw [regularDirections, ← LinearMap.range_comp, he,
-    LinearMap.range_comp_of_range_eq_top _ e.range]
+  unfold regularDirections
+  exact LinearMap.map_range_eq_range_of_comp_eq _ e.surjective he.symm
 
 private theorem map_rightFrameChange_left :
     (leftFrameMap f A).range.map (rightFrameChange f R).toLinearMap =
       (leftFrameMap f (A')).range := by
-  let e := ((Units.mulLeftLinearEquiv K _) L).trans (Units.mulRightLinearEquiv K L⁻¹)
+  let e := DistribMulAction.toLinearEquiv K (Matrix n n B) (ConjAct.toConjAct L)
   have he : (rightFrameChange f R).toLinearMap.comp (leftFrameMap f A) =
       (leftFrameMap f (A')).comp e.toLinearMap := by
     refine LinearMap.ext fun X ↦ ?_
-    change ((φ R)⁻¹).val * leftFrameMap f A X * (φ R).val =
-      leftFrameMap f (A') (L.val * X * (L⁻¹).val)
+    change ConjAct.toConjAct (φ R)⁻¹ • leftFrameMap f A X =
+      leftFrameMap f (A') (ConjAct.toConjAct L • X)
+    simp only [ConjAct.units_smul_def, ConjAct.ofConjAct_toConjAct, inv_inv]
     have hu (P : GL n B) : f.mapMatrix P.val = (φ P).val := rfl
     simp only [leftFrameMap_apply, _root_.mul_inv_rev, Units.val_mul, _root_.map_mul, hu, map_inv,
       _root_.mul_assoc, Units.inv_mul_cancel_left]
-  rw [← LinearMap.range_comp, he, LinearMap.range_comp_of_range_eq_top _ e.range]
+  exact LinearMap.map_range_eq_range_of_comp_eq _ e.surjective he.symm
 
 /-- Changing regular frames preserves the quotient of the orbit tangent by
 regular variations, including for changes to Smith coordinates. -/
@@ -168,7 +171,7 @@ def tangentQuotientEquivOfFrames :
   exact (Submodule.mem_map_equiv _).symm.trans (by rw [map_rightFrameChange_regular])
 
 /-- On representatives, transport is conjugation by the inverse right frame. -/
-theorem tangentQuotientEquivOfFrames_mk (X : doubleOrbitTangent f A) :
+@[simp] theorem tangentQuotientEquivOfFrames_mk (X : doubleOrbitTangent f A) :
     tangentQuotientEquivOfFrames f A L R (Submodule.Quotient.mk X) =
       Submodule.Quotient.mk (p := regularInDoubleOrbit f (A'))
         ⟨((φ R)⁻¹).val * X.val * (φ R).val, by

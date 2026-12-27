@@ -21,7 +21,9 @@ namespace Matrix.GeneralLinearGroup
 variable {K R S n : Type*} [CommSemiring K] [CommRing R] [CommRing S] [Algebra K R] [Algebra K S]
     [Fintype n] [DecidableEq n] (f : R →ₐ[K] S) (A : GL n S)
 
-private theorem framed_eq_iff (F : Matrix n n S) (U V : Matrix n n R) :
+/-- For prescribed left and right infinitesimal frames, equality of the lifted
+matrices is equivalent to the corresponding signed variation formula. -/
+theorem framed_eq_iff (F : Matrix n n S) (U V : Matrix n n R) :
     dualNumberMatrix A (-(A : Matrix n n S) * F) =
       f.dualNumberMap.mapMatrix (firstOrderMatrix 1 U : Matrix n n (DualNumber R)) *
         dualNumberMatrix A 0 *
