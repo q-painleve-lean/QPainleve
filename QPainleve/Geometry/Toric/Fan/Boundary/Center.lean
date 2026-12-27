@@ -259,18 +259,21 @@ theorem exists_binomialCenterOnBoundary_eq_of_range_subset_rayChart
     rw [Scheme.Pullback.range_snd_of_isPullback (ρ.isPullback_orbitToBoundary k hdim hm hprim)]
     rintro _ ⟨x, rfl⟩
     exact hx (Set.mem_range_self x)
-  let l := IsOpenImmersion.lift o p hmem
-  have hl : l ≫ o = p := IsOpenImmersion.lift_fac _ _ _
-  have hbase : l ≫ Spec.map (CommRingCat.ofHom (algebraMap k (LaurentPolynomial k))) = 𝟙 _ := by
-    rw [← ρ.orbitToBoundary_comp_finiteFanSchemeToSpec k hdim hm hprim,
-      ← Category.assoc l o, hl, hp]
-  have hl' : l ≫ Spec.algebraMap k (LaurentPolynomial k) = Spec.algebraMap k k := by
+  have : p.IsOver (Spec (.of k)) := by
+    rw [Scheme.Hom.isOver_iff, Scheme.IdealSheafData.over_eq_subschemeι_comp,
+      Φ.finiteFanScheme_over k]
+    change _ = Spec.algebraMap k k
     simpa only [Spec.algebraMap, Algebra.algebraMap_self, CommRingCat.ofHom_id, Spec.map_id]
-      using hbase
-  obtain ⟨f, hf⟩ := TauCeti.AlgebraicGeometry.exists_algHom_SpecMap_eq l hl'
+      using hp
+  have : o.IsOver (Spec (.of k)) := by
+    rw [Scheme.Hom.isOver_iff, Scheme.IdealSheafData.over_eq_subschemeι_comp,
+      Φ.finiteFanScheme_over k]
+    exact ρ.orbitToBoundary_comp_finiteFanSchemeToSpec k hdim hm hprim
+  obtain ⟨f, hf, _⟩ := TauCeti.AlgebraicGeometry.existsUnique_spec_map_comp_eq_of_range_subset
+    («R» := k) o p hmem
   obtain ⟨u, rfl⟩ := laurentEvalEquiv.surjective f
   have hu : ρ.binomialCenterOnBoundary k hdim hm hprim (-u)⁻¹ = p := by
-    rw [binomialCenterOnBoundary_def, ← hl, ← hf, laurentEvalEquiv_apply]
+    rw [binomialCenterOnBoundary_def, ← hf, laurentEvalEquiv_apply]
     simp [o]
   refine ⟨(-u)⁻¹, hu, fun d hd ↦ ρ.binomialCenter_injective k hdim hm hprim ?_⟩
   rw [← binomialCenterOnBoundary_comp_subschemeι,
