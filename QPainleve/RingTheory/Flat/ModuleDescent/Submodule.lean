@@ -24,21 +24,29 @@ open TensorProduct Submodule
 
 namespace QPainleve.ModuleDescent
 
-variable {R S M : Type*} [CommRing R] [CommRing S] [Algebra R S]
-    [AddCommGroup M] [Module R M] [Module S M] [IsScalarTower R S M]
+section Semiring
+
+variable {R S M : Type*} [CommSemiring R] [CommSemiring S] [Algebra R S]
+    [AddCommMonoid M] [Module R M] [Module S M] [IsScalarTower R S M]
     (D : ModuleDescent R S M)
 
 /-- The coaction takes the submodule into the image of its scalar extension. -/
-@[expose] def Stable (P : Submodule S M) : Prop :=
+def Stable (P : Submodule S M) : Prop :=
   ∀ x ∈ P, D.coaction x ∈ (P.restrictScalars R).baseChange S
+
+theorem stable_iff (P : Submodule S M) :
+    D.Stable P ↔ ∀ x ∈ P, D.coaction x ∈ (P.restrictScalars R).baseChange S := Iff.rfl
 
 /-- The descended elements lying in a given submodule. -/
 def contract (P : Submodule S M) : Submodule R D.descended :=
   (P.restrictScalars R).comap D.descended.subtype
 
 /-- The submodule generated over the larger ring by a submodule of descended elements. -/
-@[expose] def extend (N : Submodule R D.descended) : Submodule S M :=
+def extend (N : Submodule R D.descended) : Submodule S M :=
   span S (D.descended.subtype '' N)
+
+theorem extend_eq_span (N : Submodule R D.descended) :
+    D.extend N = span S (D.descended.subtype '' N) := by rfl
 
 @[simp] theorem mem_contract {P : Submodule S M} {x : D.descended} :
     x ∈ D.contract P ↔ (x : M) ∈ P := Iff.rfl
@@ -46,13 +54,13 @@ def contract (P : Submodule S M) : Submodule R D.descended :=
 /-- Extension and contraction are adjoint for any descent datum. -/
 theorem gc_extend_contract : GaloisConnection D.extend D.contract := by
   intro N P
-  rw [extend, span_le, Set.image_subset_iff]
+  rw [extend_eq_span, span_le, Set.image_subset_iff]
   rfl
 
 /-- An extended submodule is stable since the coaction is trivial on its generators. -/
 @[simp] theorem stable_extend (N : Submodule R D.descended) : D.Stable (D.extend N) := by
   change D.extend N ≤ (((D.extend N).restrictScalars R).baseChange S).comap D.coaction
-  rw [extend, span_le]
+  rw [extend_eq_span, span_le]
   rintro _ ⟨x, hx, rfl⟩
   rw [SetLike.mem_coe, mem_comap, subtype_apply, D.mem_descended_iff.mp x.property]
   exact tmul_mem_baseChange_of_mem _ (subset_span (Set.mem_image_of_mem _ hx))
@@ -63,6 +71,12 @@ def contractMap (P : Submodule S M) : D.contract P →ₗ[R] P :=
 
 @[simp] theorem contractMap_apply (P : Submodule S M) (x : D.contract P) :
     (D.contractMap P x : M) = (x : D.descended) := by rfl
+
+end Semiring
+
+variable {R S M : Type*} [CommRing R] [CommRing S] [Algebra R S]
+    [AddCommGroup M] [Module R M] [Module S M] [IsScalarTower R S M]
+    (D : ModuleDescent R S M)
 
 section Flat
 
@@ -99,7 +113,7 @@ variable [Module.FaithfullyFlat R S]
 
 @[simp] theorem extend_le_extend_iff {N N' : Submodule R D.descended} :
     D.extend N ≤ D.extend N' ↔ N ≤ N' := by
-  simp only [extend, D.isBaseChange.span_image_eq_map_baseChange,
+  simp only [extend_eq_span, D.isBaseChange.span_image_eq_map_baseChange,
     map_le_map_iff_of_injective D.isBaseChange.equiv.injective, baseChange_le_iff]
 
 @[simp] theorem contract_extend (N : Submodule R D.descended) : D.contract (D.extend N) = N :=

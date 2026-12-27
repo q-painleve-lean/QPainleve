@@ -20,15 +20,21 @@ open TensorProduct
 
 namespace QPainleve.ModuleDescent
 
-variable {R S M N L : Type*} [CommRing R] [CommRing S] [Algebra R S]
-  [AddCommGroup M] [Module R M] [Module S M] [IsScalarTower R S M]
-  [AddCommGroup N] [Module R N] [Module S N] [IsScalarTower R S N]
-  [AddCommGroup L] [Module R L] [Module S L] [IsScalarTower R S L]
+section Semiring
+
+variable {R S M N L : Type*} [CommSemiring R] [CommSemiring S] [Algebra R S]
+  [AddCommMonoid M] [Module R M] [Module S M] [IsScalarTower R S M]
+  [AddCommMonoid N] [Module R N] [Module S N] [IsScalarTower R S N]
+  [AddCommMonoid L] [Module R L] [Module S L] [IsScalarTower R S L]
   (D : ModuleDescent R S M) (E : ModuleDescent R S N)
 
 /-- Compatibility of a linear map with gluing. -/
-@[expose] def CompatibleHom (f : M →ₗ[S] N) : Prop :=
+def CompatibleHom (f : M →ₗ[S] N) : Prop :=
   ∀ x, E.coaction (f x) = (f.restrictScalars R).lTensor S (D.coaction x)
+
+theorem compatibleHom_iff (f : M →ₗ[S] N) :
+    D.CompatibleHom E f ↔
+      ∀ x, E.coaction (f x) = (f.restrictScalars R).lTensor S (D.coaction x) := Iff.rfl
 
 variable {D E} {F : ModuleDescent R S L} {f : M →ₗ[S] N} {g : N →ₗ[S] L}
 
@@ -68,7 +74,7 @@ theorem CompatibleHom.symm (he : D.CompatibleHom E e.toLinearMap) :
   rw [h, LinearMap.lTensor_id, LinearMap.id_apply]
 
 /-- Restrict a compatible isomorphism and its inverse to the two fixed modules. -/
-@[expose] def CompatibleHom.descendEquiv (he : D.CompatibleHom E e.toLinearMap) :
+def CompatibleHom.descendEquiv (he : D.CompatibleHom E e.toLinearMap) :
     D.descended ≃ₗ[R] E.descended :=
   LinearEquiv.ofLinearMap he.descend he.symm.descend
     (by ext; simp) (by ext; simp)
@@ -76,7 +82,20 @@ theorem CompatibleHom.symm (he : D.CompatibleHom E e.toLinearMap) :
 @[simp] theorem CompatibleHom.coe_descendEquiv (he : D.CompatibleHom E e.toLinearMap)
     (x : D.descended) : (he.descendEquiv x : N) = e x := by rfl
 
-variable (D E) [Module.Flat R S]
+@[simp] theorem CompatibleHom.descendEquiv_toLinearMap (he : D.CompatibleHom E e.toLinearMap) :
+    he.descendEquiv.toLinearMap = he.descend := by rfl
+
+@[simp] theorem CompatibleHom.descendEquiv_symm_toLinearMap (he : D.CompatibleHom E e.toLinearMap) :
+    he.descendEquiv.symm.toLinearMap = he.symm.descend := by rfl
+
+end Semiring
+
+variable {R S M N : Type*} [CommRing R] [CommRing S] [Algebra R S]
+  [AddCommGroup M] [Module R M] [Module S M] [IsScalarTower R S M]
+  [AddCommGroup N] [Module R N] [Module S N] [IsScalarTower R S N]
+  (D : ModuleDescent R S M) (E : ModuleDescent R S N)
+
+variable [Module.Flat R S]
 
 /-- Extend a map on the fixed modules to the local modules. -/
 def extendHom (u : D.descended →ₗ[R] E.descended) : M →ₗ[S] N :=

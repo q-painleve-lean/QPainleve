@@ -21,8 +21,10 @@ open TensorProduct
 
 namespace QPainleve.ModuleDescent
 
-variable (R S M : Type*) [CommRing R] [CommRing S] [Algebra R S]
-  [AddCommGroup M] [Module R M]
+section Semiring
+
+variable (R S M : Type*) [CommSemiring R] [CommSemiring S] [Algebra R S]
+  [AddCommMonoid M] [Module R M]
 
 /-- The canonical descent datum on the extension of scalars of an `R`-module. -/
 noncomputable def baseChange : ModuleDescent R S (S ⊗[R] M) where
@@ -39,6 +41,11 @@ noncomputable def baseChange : ModuleDescent R S (S ⊗[R] M) where
 @[simp] theorem baseChange_coaction_tmul (s : S) (m : M) :
     (baseChange R S M).coaction (s ⊗ₜ[R] m) = s ⊗ₜ[R] (1 ⊗ₜ[R] m) :=
   (rfl)
+
+end Semiring
+
+variable (R S M : Type*) [CommRing R] [CommRing S] [Algebra R S]
+  [AddCommGroup M] [Module R M]
 
 variable [Module.FaithfullyFlat R S]
 

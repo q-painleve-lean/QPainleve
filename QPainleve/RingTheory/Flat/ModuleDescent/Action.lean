@@ -51,17 +51,22 @@ def restrictAction (ρ : B →ₐ[S] Module.End S M) : B →ₐ[R] Module.End R 
 
 end Scalars
 
-variable {R S M B : Type*} [CommRing R] [CommRing S] [Algebra R S]
-    [AddCommGroup M] [Module R M] [Module S M] [IsScalarTower R S M]
-    [Ring B] [Algebra R B] [Algebra S B] [IsScalarTower R S B]
+section Semiring
+
+variable {R S M B : Type*} [CommSemiring R] [CommSemiring S] [Algebra R S]
+    [AddCommMonoid M] [Module R M] [Module S M] [IsScalarTower R S M]
+    [Semiring B] [Algebra R B] [Algebra S B] [IsScalarTower R S B]
     (A : TauCeti.Algebra.DescentDatum R S B) (D : ModuleDescent R S M)
     (ρ : B →ₐ[S] Module.End S M)
 
 /-- The module coaction intertwines the action with the extended action pulled
 back along the algebra coaction. The algebra may be noncommutative. -/
-@[expose] def Compatible : Prop :=
+def Compatible : Prop :=
   ∀ b x, D.coaction (ρ b x) =
     baseChangeAction R S (restrictAction R S ρ) (A.coaction b) (D.coaction x)
+
+theorem compatible_iff : Compatible A D ρ ↔ ∀ b x, D.coaction (ρ b x) =
+    baseChangeAction R S (restrictAction R S ρ) (A.coaction b) (D.coaction x) := Iff.rfl
 
 variable (h : Compatible A D ρ)
 
@@ -86,6 +91,14 @@ def descendedAction : A.descended →ₐ[R] Module.End R D.descended where
 @[simp] theorem coe_descendedAction_apply (b : A.descended) (x : D.descended) :
     (descendedAction A D ρ h b x : M) = ρ b x := by rfl
 
+end Semiring
+
+variable {R S M B : Type*} [CommRing R] [CommRing S] [Algebra R S]
+    [AddCommGroup M] [Module R M] [Module S M] [IsScalarTower R S M]
+    [Ring B] [Algebra R B] [Algebra S B] [IsScalarTower R S B]
+    (A : TauCeti.Algebra.DescentDatum R S B) (D : ModuleDescent R S M)
+    (ρ : B →ₐ[S] Module.End S M) (h : Compatible A D ρ)
+
 variable [Module.Flat R S]
 
 /-- After extension of scalars the comparison isomorphisms intertwine the
@@ -102,8 +115,8 @@ theorem baseChangeEquiv_descendedAction (b : S ⊗[R] A.descended) (x : S ⊗[R]
       simp [TauCeti.Algebra.DescentDatum.baseChangeEquiv_tmul, mul_smul, smul_comm s t]
 
 /-- A representation extended from the ground ring respects the two canonical coactions. -/
-theorem compatible_baseChangeAction (R S : Type*) [CommRing R] [CommRing S] [Algebra R S]
-    {B M : Type*} [Ring B] [Algebra R B] [AddCommGroup M] [Module R M]
+theorem compatible_baseChangeAction (R S : Type*) [CommSemiring R] [CommSemiring S] [Algebra R S]
+    {B M : Type*} [Semiring B] [Algebra R B] [AddCommMonoid M] [Module R M]
     (ρ : B →ₐ[R] Module.End R M) :
     Compatible (TauCeti.Algebra.DescentDatum.baseChange R S B) (baseChange R S M)
       (baseChangeAction R S ρ) := by

@@ -21,9 +21,11 @@ public noncomputable section
 
 namespace QPainleve.ModuleDescent
 
-variable {R S M N : Type*} [CommRing R] [CommRing S] [Algebra R S]
-  [AddCommGroup M] [Module R M] [Module S M] [IsScalarTower R S M]
-  [AddCommGroup N] [Module R N] [Module S N] [IsScalarTower R S N]
+section Semiring
+
+variable {R S M N : Type*} [CommSemiring R] [CommSemiring S] [Algebra R S]
+  [AddCommMonoid M] [Module R M] [Module S M] [IsScalarTower R S M]
+  [AddCommMonoid N] [Module R N] [Module S N] [IsScalarTower R S N]
   {D : ModuleDescent R S M} {E : ModuleDescent R S N}
   {f : M →ₗ[S] N} {e : M ≃ₗ[S] N}
 
@@ -35,6 +37,14 @@ theorem CompatibleHom.map_extend (hf : D.CompatibleHom E f) (P : Submodule R D.d
     Submodule.map_le_iff_le_comap]
   simp only [IsMemLE.le_iff_mem_imp_mem, mem_contract, Submodule.mem_comap, hf.coe_descend]
 
+end Semiring
+
+variable {R S M N : Type*} [CommRing R] [CommRing S] [Algebra R S]
+  [AddCommGroup M] [Module R M] [Module S M] [IsScalarTower R S M]
+  [AddCommGroup N] [Module R N] [Module S N] [IsScalarTower R S N]
+  {D : ModuleDescent R S M} {E : ModuleDescent R S N}
+  {f : M →ₗ[S] N} {e : M ≃ₗ[S] N}
+
 /-- An isomorphism identifies stable steps exactly when its descent identifies
 their contractions. -/
 theorem CompatibleHom.map_eq_iff [Module.Flat R S] (he : D.CompatibleHom E e.toLinearMap)
@@ -43,9 +53,9 @@ theorem CompatibleHom.map_eq_iff [Module.Flat R S] (he : D.CompatibleHom E e.toL
   constructor
   · rintro rfl
     ext x
-    change x ∈ (D.contract P).map he.descendEquiv.toLinearMap ↔ _
+    rw [← he.descendEquiv_toLinearMap]
     rw [Submodule.mem_map_equiv, mem_contract, mem_contract, Submodule.mem_map_equiv]
-    change (he.symm.descend x : M) ∈ P ↔ _
+    rw [← LinearEquiv.coe_toLinearMap, he.descendEquiv_symm_toLinearMap]
     simp
   · intro h
     calc
@@ -85,7 +95,8 @@ def filteredIsoEquiv [Module.Flat R S] (hρ : Compatible A D ρ) (hσ : Compatib
       ∀ i, (D.contract (P i)).map u.toLinearMap = E.contract (Q i)} := by
   refine (Equiv.subtypeSubtypeEquivSubtypeInter _ _).symm.trans
     ((D.isoEquiv E).subtypeEquiv fun e ↦ ?_)
-  rw [isoEquiv_apply]
+  simp only [isoEquiv_apply, ← LinearEquiv.coe_toLinearMap,
+    e.property.descendEquiv_toLinearMap]
   exact and_congr (e.property.intertwines_iff hρ hσ)
     (forall_congr' fun i ↦ e.property.map_eq_iff (hP i) (hQ i))
 

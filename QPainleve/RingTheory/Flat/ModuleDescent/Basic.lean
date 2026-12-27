@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+import Mathlib.RingTheory.Flat.Equalizer
 public import TauCeti.RingTheory.TensorProduct.IsBaseChange
 
 /-!
@@ -21,8 +22,10 @@ open TensorProduct
 
 namespace QPainleve
 
-variable (R S M : Type*) [CommRing R] [CommRing S] [Algebra R S]
-  [AddCommGroup M] [Module R M] [Module S M] [IsScalarTower R S M]
+section Semiring
+
+variable (R S M : Type*) [CommSemiring R] [CommSemiring S] [Algebra R S]
+  [AddCommMonoid M] [Module R M] [Module S M] [IsScalarTower R S M]
 
 /-- Descent data for an `S`-module along `R → S`, expressed by a coaction.
 The action of `S` on the tensor product is on the left factor. -/
@@ -64,6 +67,16 @@ private theorem coaction_liftBaseChange (x : S ⊗[R] D.descended) :
     simp [D.mem_descended_iff.mp y.property]
   exact LinearMap.congr_fun h x
 
+end ModuleDescent
+
+end Semiring
+
+namespace ModuleDescent
+
+variable {R S M : Type*} [CommRing R] [CommRing S] [Algebra R S]
+  [AddCommGroup M] [Module R M] [Module S M] [IsScalarTower R S M]
+  (D : ModuleDescent R S M)
+
 /-- Over a flat algebra, extending the descended module recovers the original module. -/
 theorem isBaseChange [Module.Flat R S] : IsBaseChange S D.descended.subtype := by
   apply IsBaseChange.iff_liftBaseChange_bijective.mpr
@@ -73,11 +86,12 @@ theorem isBaseChange [Module.Flat R S] : IsBaseChange S D.descended.subtype := b
       D.descended.injective_subtype
     rw [← D.coaction_liftBaseChange, ← D.coaction_liftBaseChange, he]
   · intro x
-    have hex := (D.coaction.restrictScalars R - TensorProduct.mk R S M 1).exact_subtype_ker_map
-    rw [← LinearMap.eqLocus_eq_ker_sub] at hex
-    change Function.Exact D.descended.subtype _ at hex
-    obtain ⟨y, hy⟩ := (Module.Flat.lTensor_exact S hex (D.coaction x)).mp (by
-      rw [LinearMap.lTensor_sub, LinearMap.sub_apply, D.coassoc, sub_self])
+    have h : D.coaction x ∈ LinearMap.range
+        (AlgebraTensorModule.lTensor S S D.descended.subtype) := by
+      unfold descended
+      rw [← Module.Flat.eqLocus_lTensor_eq]
+      exact D.coassoc x
+    obtain ⟨y, hy⟩ := LinearMap.mem_range.mp h
     exact ⟨y, D.coaction_injective ((D.coaction_liftBaseChange y).trans hy)⟩
 
 /-- The comparison isomorphism furnished by effective descent. -/
