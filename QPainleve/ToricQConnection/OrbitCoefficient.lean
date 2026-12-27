@@ -76,16 +76,11 @@ theorem map_F_step (s : ℤ) :
   exact (mem_vanishingStep_shift _ (T := F.toLinearMap)
     (fun n z ↦ by rw [LinearEquiv.coe_toLinearMap, coefficient_apply_F]) s x).symm
 
-/-- Finite support on the orbit gives exhaustivity. -/
-theorem exhaustive (h : ∀ x, (Function.support fun l : ℤ ↦ E ((F ^ l) x)).Finite) :
-    ⨆ n, vanishingStep (coefficient ha F E) n = ⊤ := by
-  apply (iSup_vanishingStep_eq_top_iff _).mpr
-  intro x
-  apply Set.Finite.bddBelow
-  refine ((h x).image (degreeEquiv a ha)).subset ?_
-  intro n hn
-  obtain ⟨l, rfl⟩ := (degreeEquiv a ha).surjective n
-  exact ⟨l, by simpa [Function.mem_support] using hn, rfl⟩
+/-- A lower bound on the degrees of nonzero orbit coefficients gives exhaustivity.
+The nonnegative tail may have infinitely many nonzero entries. -/
+theorem exhaustive (h : ∀ x, BddBelow (Function.support fun n ↦ coefficient ha F E n x)) :
+    ⨆ n, vanishingStep (coefficient ha F E) n = ⊤ :=
+  (iSup_vanishingStep_eq_top_iff _).mpr h
 
 /-- Separation is precisely joint detection by all transported origin values. -/
 theorem separated_iff :
@@ -190,7 +185,8 @@ theorem quotient_apply_X_iff (L₀ L₁ : Submodule R V) (g : M →ₗ[R] ↥(L�
 
 /-- If the q-powers are separated, every origin value can be attained at
 any specified degree with all earlier coefficients zero. -/
-theorem range_coefficient_step (hfin : ∀ x, (Function.support fun l : ℤ ↦ E ((F ^ l) x)).Finite)
+theorem range_coefficient_step
+    (hex : ⨆ n, vanishingStep (coefficient ha F E) n = ⊤)
     (hq : ∀ n : ℕ, 0 < n → IsUnit ((q : R) ^ n - 1)) (s : ℤ) :
     range ((coefficient ha F E s).domRestrict (vanishingStep (coefficient ha F E) s)) =
       range E := by
@@ -205,22 +201,23 @@ theorem range_coefficient_step (hfin : ∀ x, (Function.support fun l : ℤ ↦ 
   have hu (i : ℤ) (hi : i < s) : IsUnit ((↑(q ^ s * t) : R) - ↑(q ^ i * t)) := by
     rw [Units.val_mul, Units.val_mul, ← sub_mul]
     exact (Units.isUnit_zpow_sub_zpow_of_lt hq s i hi).mul t.isUnit
-  rw [range_domRestrict_vanishingStep hz (exhaustive ha F E hfin) s hu]
+  rw [range_domRestrict_vanishingStep hz hex s hu]
   rw [coefficient, range_comp_of_range_eq_top _ (range_eq_top.mpr (LinearEquiv.surjective _))]
 
 /-- All vertical grades identify with the image of the one origin coefficient. -/
-noncomputable def gradeEquivRange (hfin : ∀ x, (Function.support fun l : ℤ ↦ E ((F ^ l) x)).Finite)
+noncomputable def gradeEquivRange
+    (hex : ⨆ n, vanishingStep (coefficient ha F E) n = ⊤)
     (hq : ∀ n : ℕ, 0 < n → IsUnit ((q : R) ^ n - 1)) (s : ℤ) :
     (vanishingStep (coefficient ha F E) s).Subquotient
       (vanishingStep (coefficient ha F E) (s + 1)) ≃ₗ[R] range E :=
   (vanishingGradeEquiv _ _).trans
-    (LinearEquiv.ofEq _ _ (range_coefficient_step ha hw he hfin hq s))
+    (LinearEquiv.ofEq _ _ (range_coefficient_step ha hw he hex hq s))
 
 @[simp] theorem gradeEquivRange_mk
-    (hfin : ∀ x, (Function.support fun l : ℤ ↦ E ((F ^ l) x)).Finite)
+    (hex : ⨆ n, vanishingStep (coefficient ha F E) n = ⊤)
     (hq : ∀ n : ℕ, 0 < n → IsUnit ((q : R) ^ n - 1)) (s : ℤ)
     (x : vanishingStep (coefficient ha F E) s) :
-    (gradeEquivRange ha hw he hfin hq s (Submodule.Quotient.mk x)).val =
+    (gradeEquivRange ha hw he hex hq s (Submodule.Quotient.mk x)).val =
       coefficient ha F E s x := by
   exact vanishingGradeEquiv_mk _ _ _
 
