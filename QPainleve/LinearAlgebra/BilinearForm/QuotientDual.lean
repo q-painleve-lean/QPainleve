@@ -159,4 +159,21 @@ theorem orthogonal_inf_flip_orthogonal_eq_saturation
       (Submodule.isClosed_saturation_nonZeroDivisors_iff.mpr inferInstance) a ha x haP,
       a, ha, haS⟩
 
+omit [B.IsPerfPair] in
+/-- Over a linearly ordered domain, a class belongs to the double orthogonal of a
+family precisely when a positive multiple is a linear combination of the family. -/
+theorem mem_flip_orthogonal_orthogonal_range_iff {Q : Type*}
+    [LinearOrder R] [IsStrictOrderedRing R] [Module.Finite R L] (hB : B.SeparatingLeft)
+    [AddCommGroup Q] [Module R Q] (f : Q →ₗ[R] L) {y : L} :
+    y ∈ B.flip.orthogonal (B.orthogonal f.range) ↔
+      ∃ (m : R) (x : Q), 0 < m ∧ f x = m • y := by
+  rw [flip_orthogonal_orthogonal_eq_saturation B _ hB, Submodule.mem_saturation_iff]
+  constructor
+  · rintro ⟨m, hm, x, hx⟩
+    rcases lt_or_gt_of_ne (nonZeroDivisors.ne_zero hm) with h | h
+    · exact ⟨-m, -x, neg_pos.mpr h, by rw [map_neg, hx, neg_smul]⟩
+    exact ⟨m, x, h, hx⟩
+  · rintro ⟨m, x, hm, hx⟩
+    exact ⟨m, mem_nonZeroDivisors_of_ne_zero hm.ne', x, hx⟩
+
 end LinearMap.BilinForm

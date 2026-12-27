@@ -16,6 +16,8 @@ import QPainleve.Algebra.Cluster.ChargeKernel.Index
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Numerical
 import QPainleve.AlgebraicGeometry.Chow.Isomorphism
 import QPainleve.Geometry.Toric.Fan.Picard.Norm.Congruence
+import QPainleve.LinearAlgebra.BilinearForm.Prod
+import QPainleve.LinearAlgebra.PerfectPairing.Neg
 import TauCeti.LinearAlgebra.Matrix.Dual.Basic
 
 /-!
@@ -216,13 +218,8 @@ include hJ hT he in
 /-- The perfect intersection pairing of the original surface gives a perfect pairing
 on the toric Picard marking of its nodal refinement. -/
 theorem isPerfPair_internal_markedForm : (B₁).IsPerfPair := by
-  have hneg : (negDot d).IsPerfPair := by
-    convert LinearMap.IsPerfPair.compl₁₂
-      (dotProductBilin ℤ ℤ : LinearMap.BilinForm ℤ (Fin d → ℤ))
-      (LinearEquiv.neg ℤ) (LinearEquiv.refl ℤ _) using 1
-    ext x y
-    simp
-  let : (B₀).IsPerfPair := LinearMap.BilinForm.isPerfPair_prod_iff.mpr ⟨inferInstance, hneg⟩
+  let : (B₀).IsPerfPair :=
+    LinearMap.BilinForm.isPerfPair_prod_iff.mpr ⟨inferInstance, inferInstance⟩
   apply LinearMap.IsPerfPair.congr B₀ (E).symm (E).symm B₁
   apply LinearMap.ext₂
   intro a b
