@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Algebra.Frobenius.Product
+public import QPainleve.Algebra.Algebra.Frobenius.Artinian
 public import QPainleve.LinearAlgebra.PerfectPairing.ResidueField
 import QPainleve.LinearAlgebra.Dual.BaseChange
 import QPainleve.LinearAlgebra.PerfectPairing.BaseChange

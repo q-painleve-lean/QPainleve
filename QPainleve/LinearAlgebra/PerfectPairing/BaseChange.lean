@@ -18,7 +18,7 @@ open Module TensorProduct
 namespace LinearMap
 
 /-- Extending a multiplication pairing extends its defining functional. -/
-theorem baseChangePairing_mul_compr₂ {R A : Type*} [CommSemiring R] [Semiring A]
+@[simp] theorem baseChangePairing_mul_compr₂ {R A : Type*} [CommSemiring R] [Semiring A]
     [Algebra R A] (S : Type*) [CommSemiring S] [Algebra R S]
     (t : A →ₗ[R] R) :
     ((mul R A).compr₂ t).baseChangePairing S =

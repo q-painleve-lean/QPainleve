@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.Algebra.Algebra.Frobenius.Basic
+public import QPainleve.Algebra.Algebra.Frobenius.Basic
 public import TauCeti.RingTheory.LocalRing.Socle
 import TauCeti.Order.Superfluous
 

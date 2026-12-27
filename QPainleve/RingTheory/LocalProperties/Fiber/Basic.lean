@@ -8,10 +8,13 @@ module
 public import Mathlib.RingTheory.Spectrum.Prime.FreeLocus
 import TauCeti.LinearAlgebra.TensorProduct.Quotient
 import TauCeti.RingTheory.Ideal.Operations
-import TauCeti.RingTheory.LocalProperties.Fiber
+import TauCeti.RingTheory.LocalProperties.Fiber.Splitting
+import TauCeti.Algebra.Module.Projective.Complement
+import TauCeti.RingTheory.Flat.LocalCriterion
+import TauCeti.RingTheory.LocalRing.ResidueField.Ideal
 
 /-!
-# Surjectivity from fibers at maximal ideals
+# Detecting surjectivity and bijectivity on closed fibers
 
 For a map into a finite module, surjectivity can be checked over the residue
 fields at maximal ideals. This is the closed-point form of the fiber criterion
@@ -45,5 +48,45 @@ theorem surjective_of_lTensor_residueField_maximal {R M N : Type*} [CommRing R]
     (fun m hm ↦ ⟨⟨m, hm⟩,
       Ideal.smul_top_ne_top_of_le_ker_algebraMap m.ker_algebraMap_residueField.ge⟩) f).mpr ?_
   exact fun m ↦ @h m.val m.property
+
+open IsLocalRing Module Function
+
+/-- A map from a finite module to a projective module over a local ring is
+bijective if its closed fiber is bijective. The target need not be finite. -/
+theorem bijective_of_bijective_lTensor_residueField {R M N : Type*} [CommRing R] [IsLocalRing R]
+    [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
+    [Module.Finite R M] [Projective R N] (f : M →ₗ[R] N)
+    (h : Bijective (f.lTensor (ResidueField R))) : Bijective f := by
+  obtain ⟨r, hr⟩ := f.exists_leftInverse_iff_forall_injective_lTensor_residueField.mpr (by
+    intro I hI
+    obtain rfl := IsLocalRing.eq_maximalIdeal hI
+    let e := (TauCeti.IsLocalRing.maximalIdealResidueFieldAlgEquiv R).symm.toLinearEquiv
+    rw [← EquivLike.injective_comp (e.rTensor M), ← LinearEquiv.coe_toLinearMap, ← coe_comp,
+      LinearEquiv.coe_rTensor, lTensor_comp_rTensor, ← rTensor_comp_lTensor, coe_comp]
+    exact (e.rTensor N).injective.comp h.1)
+  refine ⟨injective_of_comp_eq_id _ _ hr, fun x ↦ ⟨r x, ?_⟩⟩
+  let p := (LinearMap.id : N →ₗ[R] N) - f ∘ₗ r
+  have hp : p.lTensor (ResidueField R) = 0 := by
+    refine LinearMap.ext fun z ↦ ?_
+    obtain ⟨y, rfl⟩ := h.surjective z
+    unfold p
+    rw [lTensor_sub, lTensor_id, lTensor_comp, LinearMap.sub_apply,
+      id_apply, comp_apply, ← comp_apply (r.lTensor _), ← lTensor_comp, hr, lTensor_id,
+      id_apply, sub_self, LinearMap.zero_apply]
+  -- Projectivity lets us detect a fixed vector of the complement in a finite free module.
+  let y := p x
+  have hy : p y = y := by
+    have hz : r (f (r x)) = r x := DFunLike.congr_fun hr _
+    simp [p, y, hz]
+  obtain ⟨n, b, a, hab⟩ := (toSpanSingleton R N y).exists_comp_comp_eq_self_of_projective
+  have hz : a (b y) = y := by simpa using DFunLike.congr_fun hab 1
+  let g := LinearMap.id - b ∘ₗ p ∘ₗ a
+  have hg : Injective g := by
+    apply g.injective_of_lTensor_residueField_injective
+    simp only [g, lTensor_sub, lTensor_comp, hp, zero_comp, comp_zero, lTensor_id]
+    exact fun _ _ he ↦ by simpa using he
+  have he : b y = 0 := hg (by simp [g, hz, hy])
+  have hy0 : y = 0 := hz.symm.trans (by rw [he, map_zero])
+  exact (sub_eq_zero.mp hy0).symm
 
 end LinearMap
