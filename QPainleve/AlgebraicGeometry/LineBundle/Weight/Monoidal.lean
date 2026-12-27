@@ -6,8 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.CategoryTheory.Monoidal.Discrete
-public import QPainleve.AlgebraicGeometry.LineBundle.WeightMultiplication
-import QPainleve.AlgebraicGeometry.LineBundle.FrameCoherence
+public import QPainleve.AlgebraicGeometry.LineBundle.Weight.Multiplication
+import QPainleve.AlgebraicGeometry.LineBundle.Frame.Coherence
 
 /-!
 # The monoidal functor of weight lines
@@ -44,20 +44,6 @@ private theorem frame_map {m n : Discrete M} (f : m ⟶ n) (T : Over S)
   rw [Subsingleton.elim f (𝟙 _)]
   erw [CategoryTheory.Functor.map_id, Category.comp_id]
 
-private theorem frame_whiskerRight {L N K : S.Modules} (T : Over S)
-    (a : (pullback T.hom).obj (𝟙_ S.Modules) ⟶ (pullback T.hom).obj L)
-    (b : (pullback T.hom).obj (𝟙_ S.Modules) ⟶ (pullback T.hom).obj N) (f : L ⟶ K) :
-    frameTensor T.hom a b ≫ (pullback T.hom).map (f ▷ N) =
-      frameTensor T.hom (a ≫ (pullback T.hom).map f) b := by
-  simpa using (frameTensor_comp_pullback_map T.hom a b f (𝟙 N)).symm
-
-private theorem frame_whiskerLeft {L N K : S.Modules} (T : Over S)
-    (a : (pullback T.hom).obj (𝟙_ S.Modules) ⟶ (pullback T.hom).obj L)
-    (b : (pullback T.hom).obj (𝟙_ S.Modules) ⟶ (pullback T.hom).obj N) (f : N ⟶ K) :
-    frameTensor T.hom a b ≫ (pullback T.hom).map (L ◁ f) =
-      frameTensor T.hom a (b ≫ (pullback T.hom).map f) := by
-  simpa using (frameTensor_comp_pullback_map T.hom a b (𝟙 L) f).symm
-
 instance : (W).Monoidal := Functor.CoreMonoidal.toMonoidal {
   εIso := χ.unitIso hJ hZ P
   μIso m n := χ.mulIso hJ hZ P m.as n.as
@@ -74,22 +60,22 @@ instance : (W).Monoidal := Functor.CoreMonoidal.toMonoidal {
     let a (x : M) := (χ.weightFrame hJ hZ x P T p).hom
     apply (cancel_epi (frameTensor T.hom (frameTensor T.hom (a m.as) (a n.as)) (a l.as))).mp
     simp only [Functor.map_comp, a]
-    erw [← Category.assoc, frame_whiskerRight, frame_mul, ← Category.assoc, frame_mul,
-      ← Category.assoc, frameTensor_assoc, ← Category.assoc, frame_whiskerLeft,
+    erw [← Category.assoc, frameTensor_whiskerRight, frame_mul, ← Category.assoc, frame_mul,
+      ← Category.assoc, frameTensor_assoc, ← Category.assoc, frameTensor_whiskerLeft,
       frame_mul, frame_mul]
     exact χ.frame_map hJ hZ P (α_ m n l).hom T p
   left_unitality m := by
     refine Hom.ext_of_coversTop hJ _ _ P.coversTop fun ⟨T, ⟨p⟩⟩ ↦ ?_
     apply (cancel_epi (frameTensor T.hom (𝟙 _) (χ.weightFrame hJ hZ m.as P T p).hom)).mp
     simp only [Functor.map_comp]
-    erw [frameTensor_leftUnitor, ← Category.assoc, frame_whiskerRight, Category.id_comp,
+    erw [frameTensor_leftUnitor, ← Category.assoc, frameTensor_whiskerRight, Category.id_comp,
       χ.frame_one hJ hZ P T p, ← Category.assoc, frame_mul]
     exact (χ.frame_map hJ hZ P (λ_ m).hom T p).symm
   right_unitality m := by
     refine Hom.ext_of_coversTop hJ _ _ P.coversTop fun ⟨T, ⟨p⟩⟩ ↦ ?_
     apply (cancel_epi (frameTensor T.hom (χ.weightFrame hJ hZ m.as P T p).hom (𝟙 _))).mp
     simp only [Functor.map_comp]
-    erw [frameTensor_rightUnitor, ← Category.assoc, frame_whiskerLeft, Category.id_comp,
+    erw [frameTensor_rightUnitor, ← Category.assoc, frameTensor_whiskerLeft, Category.id_comp,
       χ.frame_one hJ hZ P T p, ← Category.assoc, frame_mul]
     exact (χ.frame_map hJ hZ P (ρ_ m).hom T p).symm
 

@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.LineBundle.WeightMonoidal
+public import QPainleve.AlgebraicGeometry.LineBundle.Weight.Monoidal
 
 /-!
 # Monoidal transport of weight lines along maps of torsors

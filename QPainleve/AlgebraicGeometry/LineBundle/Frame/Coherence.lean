@@ -39,15 +39,27 @@ private lemma frameTensor_eq :
   rw [← tensorHom_comp_tensorHom_assoc, tensorHom_def'_assoc (ε _) (ε _),
     ← leftUnitor_inv_naturality_assoc, Functor.Monoidal.η_ε_assoc]
 
+/-- Mapping the first factor of a tensor frame postcomposes the first frame. -/
+@[reassoc] theorem frameTensor_whiskerRight (f : M ⟶ L) :
+    frameTensor h a b ≫ (pullback h).map (f ▷ N) =
+      frameTensor h (a ≫ (pullback h).map f) b := by
+  simpa using (frameTensor_comp_pullback_map h a b f (𝟙 N)).symm
+
+/-- Mapping the second factor of a tensor frame postcomposes the second frame. -/
+@[reassoc] theorem frameTensor_whiskerLeft (f : N ⟶ L) :
+    frameTensor h a b ≫ (pullback h).map (M ◁ f) =
+      frameTensor h a (b ≫ (pullback h).map f) := by
+  simpa using (frameTensor_comp_pullback_map h a b (𝟙 M) f).symm
+
 /-- The identity frame acts on the left through the left unitor. -/
-@[reassoc] theorem frameTensor_leftUnitor :
+@[reassoc (attr := simp)] theorem frameTensor_leftUnitor :
     frameTensor h (𝟙 _) a ≫ (pullback h).map (λ_ M).hom = a := by
   simp only [frameTensor_eq, Category.assoc, Category.comp_id,
     ← tensorUnit_whiskerLeft_comp_leftUnitor_hom, leftUnitor_naturality,
     Iso.inv_hom_id_assoc, Functor.Monoidal.η_ε_assoc]
 
 /-- The identity frame acts on the right through the right unitor. -/
-@[reassoc] theorem frameTensor_rightUnitor :
+@[reassoc (attr := simp)] theorem frameTensor_rightUnitor :
     frameTensor h a (𝟙 _) ≫ (pullback h).map (ρ_ M).hom = a := by
   simp only [frameTensor_eq, Category.assoc, Category.comp_id,
     ← whiskerRight_tensorUnit_comp_rightUnitor_hom, rightUnitor_naturality,

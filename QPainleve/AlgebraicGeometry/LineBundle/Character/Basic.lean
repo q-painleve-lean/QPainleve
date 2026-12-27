@@ -137,6 +137,14 @@ section to the lift of its associated frame. -/
         (ULift.up (characterFrameSection hZ φ P T p)) := by
   simp only [characterFrameSection, ULift.up_down, Equiv.apply_symm_apply]
 
+/-- Maps from the character line are determined on torsor frames. -/
+theorem characterLine_hom_ext {L : S.Modules} (f g : characterLine hZ φ P ⟶ L)
+    (h : ∀ (T : Over S) (p : P.sheaf.obj.obj (op T)),
+      (characterFrame hZ φ P T p).hom ≫ (pullback T.hom).map f =
+      (characterFrame hZ φ P T p).hom ≫ (pullback T.hom).map g) : f = g := by
+  refine Hom.ext_of_coversTop hJ f g P.coversTop fun ⟨T, ⟨p⟩⟩ ↦ ?_
+  exact (cancel_epi (characterFrame hZ φ P T p).hom).mp (h T p)
+
 variable {P} {Q : Sheaf.Torsor G}
 
 /-- A morphism of torsors transports the associated frame torsors naturally. -/

@@ -5,15 +5,16 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.LineBundle.Character
+public import QPainleve.AlgebraicGeometry.LineBundle.Character.Basic
 public import TauCeti.AlgebraicGeometry.LineBundle.FrameTorsor.Tensor
 
 /-!
-# Multiplication of character lines
+# The unit and multiplication of character lines
 
 An equivariant family of frames over a torsor identifies a line bundle with the
 one attached to the character. Applying this to tensor products of frames gives
-the multiplication isomorphism without any choice of origin.
+the multiplication isomorphism. The identity frame also gives the unit
+isomorphism for any trivial character. Neither construction requires an origin.
 -/
 
 public noncomputable section
@@ -108,7 +109,53 @@ theorem characterFrame_comp_isoOfFrames (T : Over S) (p : P.sheaf.obj.obj (op T)
       (congrArg (frameSheafObjEquiv L T) (hc.symm.trans
         (frameComparison_apply hZ φ P e hn he T p)))
 
+/-- The prescribed values on the frames determine the comparison uniquely. -/
+theorem characterLineIsoOfFrames_unique (i : characterLine hZ φ P ≅ L)
+    (hi : ∀ (T : Over S) (p : P.sheaf.obj.obj (op T)),
+      characterFrame hZ φ P T p ≪≫ (pullback T.hom).mapIso i = frameSheafObjEquiv L T (e T p)) :
+    i = characterLineIsoOfFrames hZ φ P e hn he := by
+  apply Iso.ext
+  refine characterLine_hom_ext hZ φ P _ _ fun T p ↦ ?_
+  exact congrArg Iso.hom ((hi T p).trans
+    (characterFrame_comp_isoOfFrames hZ φ P e hn he T p).symm)
+
 end Frames
+
+section Unit
+
+variable {φ} (h : ∀ (T : Over S) (g : G.obj.obj (op T)), φ.hom.app (op T) g = 1)
+
+private def unitFrame (T : Over S) (_ : P.sheaf.obj.obj (op T)) :=
+  (frameSheafObjEquiv (hJ := hJ) (𝟙_ S.Modules) T).symm (Iso.refl _)
+
+include h in
+private theorem unitFrame_smul (T : Over S) (g : G.obj.obj (op T)) (p : P.sheaf.obj.obj (op T)) :
+    unitFrame (hJ := hJ) P T (g • p) = (show (GmGrp S J hJ).obj.obj (op T) from
+      (φ.hom.app (op T) g).down) • unitFrame (hJ := hJ) P T p := by
+  rw [h]
+  exact (one_smul _ _).symm
+
+/-- A trivial character canonically identifies the structure sheaf with its character line. -/
+def characterLineUnitIso : 𝟙_ S.Modules ≅ characterLine hZ φ P :=
+  (characterLineIsoOfFrames hZ φ P (unitFrame (hJ := hJ) P)
+    (fun f _ ↦ (frameSheaf_map_frameSheafObjEquiv_symm_refl f.op).symm)
+    (unitFrame_smul P h)).symm
+
+/-- Every local section gives the same frame for a trivial character. -/
+theorem pullback_map_characterLineUnitIso_hom (T : Over S) (p : P.sheaf.obj.obj (op T)) :
+    (pullback T.hom).map (characterLineUnitIso hZ P h).hom =
+      (characterFrame hZ φ P T p).hom := by
+  have he := characterFrame_comp_isoOfFrames hZ φ P (unitFrame (hJ := hJ) P)
+    (fun f _ ↦ (frameSheaf_map_frameSheafObjEquiv_symm_refl f.op).symm)
+    (unitFrame_smul P h) T p
+  rw [unitFrame, Equiv.apply_symm_apply] at he
+  have hh := congrArg Iso.hom he
+  change (characterFrame hZ φ P T p).hom ≫ (pullback T.hom).map (characterLineUnitIso hZ P h).inv =
+    𝟙 _ at hh
+  rw [← cancel_mono ((pullback T.hom).map (characterLineUnitIso hZ P h).inv), hh,
+    ← Functor.map_comp, Iso.hom_inv_id, CategoryTheory.Functor.map_id]
+
+end Unit
 
 section Tensor
 

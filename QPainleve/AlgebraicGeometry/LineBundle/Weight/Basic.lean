@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.LineBundle.Character
+public import QPainleve.AlgebraicGeometry.LineBundle.Character.Basic
 public import TauCeti.Algebra.AlgebraicGroup.DiagonalizableGroup.Scheme.Points
 public import TauCeti.CategoryTheory.Sites.NonabelianCohomology.GrpObj
 
@@ -31,7 +31,7 @@ variable {S : Scheme.{u}} {J : GrothendieckTopology Scheme.{u}}
     {G : Sheaf (J.over S) GrpCat.{u + 1}} {M : Type*} [Monoid M]
 
 /-- Multiplicative evaluation of weights at sections, compatible with restriction. -/
-structure WeightEvaluation (G : Sheaf (J.over S) GrpCat.{u + 1}) (M : Type*) [Monoid M] where
+@[ext] structure WeightEvaluation (G : Sheaf (J.over S) GrpCat.{u + 1}) (M : Type*) [Monoid M] where
   /-- Evaluation on each test scheme is multiplicative in both arguments. -/
   eval : ∀ T : Over S, G.obj.obj (op T) →* (M →* Γ(T.left, ⊤)ˣ)
   naturality : ∀ {T T' : Over S} (f : T ⟶ T') (g : G.obj.obj (op T')) (m : M),

@@ -8,7 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.CartierDivisor.LocalEquation
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Sections.RationalMap
 public import QPainleve.AlgebraicGeometry.WeilDivisor.LinearSystem.BaseIdeal
-import QPainleve.AlgebraicGeometry.LineBundle.Frame
+import QPainleve.AlgebraicGeometry.LineBundle.Frame.Basic
 import QPainleve.AlgebraicGeometry.WeilDivisor.LinearSystem.MovingSections
 import TauCeti.AlgebraicGeometry.LineBundle.Germ
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Dimension
