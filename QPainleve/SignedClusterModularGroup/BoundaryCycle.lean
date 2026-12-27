@@ -133,20 +133,22 @@ local notation "M" => Submodule.span R (Set.range D)
 local notation "δ" => ∑ i, D i
 
 include hGram in
-/-- Pairing a boundary combination with a component takes the second cyclic difference
-of the coefficients. -/
-theorem pairing_sum_smul (a : ZMod n → R) (j : ZMod n) :
-    B (∑ i, a i • D i) (D j) = (a (j + 1) - a j) - (a j - a (j - 1)) := by
-  have h : B.flip.HasCyclePairings D := by
-    rw [BilinForm.hasCyclePairings_iff]
-    intro i k hik
-    rw [BilinForm.flip_apply, hGram k i, ite_eq_right hik.symm, mul_zero, zero_add]
-    simp only [eq_sub_iff_add_eq, (eq_comm : i + 1 = k ↔ k = i + 1), add_comm]
-  have hdiag : B (D j) (D j) + TauCeti.cyclicLaplacian n R j j = 0 := by
-    rw [hGram, TauCeti.cyclicLaplacian_apply]
-    simp only [ite_true, mul_one]
-    ring
-  rw [← BilinForm.flip_apply B, h.pairing_sum_smul, BilinForm.flip_apply, hdiag]
+omit [NeZero n] in
+private theorem hasCyclePairings_flip : B.flip.HasCyclePairings D := by
+  rw [BilinForm.hasCyclePairings_iff]
+  intro i k hik
+  rw [BilinForm.flip_apply, hGram k i, ite_eq_right hik.symm, mul_zero, zero_add]
+  simp only [eq_sub_iff_add_eq, (eq_comm : i + 1 = k ↔ k = i + 1), add_comm]
+
+include hGram in
+/-- Each boundary component pairs to zero with the total class. -/
+theorem pairing_sum (j : ZMod n) : B δ (D j) = 0 := by
+  apply (hasCyclePairings_flip hGram).gram_eq_neg_cyclicLaplacian_iff.mp _ j
+  rw [(hasCyclePairings_flip hGram).gram_eq_diagonal_sub, sub_eq_iff_eq_add,
+    neg_add_cancel, Matrix.diagonal_eq_zero]
+  funext i
+  rw [Pi.zero_apply, BilinForm.flip_apply, hGram, TauCeti.cyclicLaplacian_apply]
+  simp only [ite_true, mul_one]
   ring
 
 include hGram in
@@ -154,21 +156,14 @@ include hGram in
 first differences. -/
 theorem pairing_sum_smul_self (a : ZMod n → R) :
     B (∑ i, a i • D i) (∑ i, a i • D i) = -∑ i, (a i - a (i - 1)) ^ 2 := by
-  let d (j : ZMod n) := a j - a (j - 1)
-  have hshift : ∑ i, a i * d (i + 1) = ∑ i, a (i - 1) * d i := by
-    simpa using (Equiv.sum_comp (Equiv.subRight (1 : ZMod n))
-      (fun i ↦ a i * d (i + 1))).symm
-  simp only [BilinForm.sum_right, BilinForm.smul_right, pairing_sum_smul hGram]
-  have hd (j : ZMod n) : a (j + 1) - a j = d (j + 1) := by simp [d]
-  have hp (j : ZMod n) : a j - a (j - 1) = d j := rfl
-  simp only [hd, hp, mul_sub, Finset.sum_sub_distrib, hshift, ← Finset.sum_neg_distrib]
-  rw [← Finset.sum_sub_distrib]
-  exact Finset.sum_congr rfl fun i _ ↦ by dsimp [d]; ring
-
-include hGram in
-/-- Each boundary component pairs to zero with the total class. -/
-theorem pairing_sum (j : ZMod n) : B δ (D j) = 0 := by
-  simpa using pairing_sum_smul hGram (fun _ ↦ 1) j
+  rw [← BilinForm.flip_apply B,
+    (hasCyclePairings_flip hGram).pairing_sum_sum (pairing_sum hGram),
+    TauCeti.dotProduct_cyclicLaplacian_mulVec,
+    ← Equiv.sum_comp (Equiv.subRight (1 : ZMod n))]
+  congr 1
+  apply Finset.sum_congr rfl
+  intro i _
+  simp only [Equiv.subRight_apply, sub_add_cancel, ← sq, sub_sq_comm (a i)]
 
 include hGram in
 /-- The span of the boundary components is orthogonal to their sum. -/
@@ -188,7 +183,8 @@ private theorem coeff_eq_const_of_pairing_eq_zero [IsAddTorsionFree R] (a : ZMod
   let d (j : ZMod n) := a j - a (j - 1)
   have hd (j : ZMod n) : d (j + 1) = d j := by
     have hj := ha j
-    rw [pairing_sum_smul hGram] at hj
+    rw [← BilinForm.flip_apply B,
+      (hasCyclePairings_flip hGram).boundary_pairing (pairing_sum hGram)] at hj
     simpa only [d, add_sub_cancel_right, sub_eq_zero] using hj
   have hconst := eq_zero_index_of_add_one d hd
   have hzero : d 0 = 0 := by
@@ -321,7 +317,8 @@ include hGram in
 private theorem mul_pairing_eq_sub_differences {x : L} {k : ℕ} {a : ZMod n → ℤ}
     (ha : Fintype.linearCombination ℤ D a = k • x) (j : ZMod n) :
     (k : ℤ) * B x (D j) = (a (j + 1) - a j) - (a j - a (j - 1)) := by
-  have hj := pairing_sum_smul hGram a j
+  have hj := (hasCyclePairings_flip hGram).boundary_pairing (pairing_sum hGram) a j
+  rw [BilinForm.flip_apply] at hj
   rw [← Fintype.linearCombination_apply, ha, map_nsmul] at hj
   simpa using hj
 

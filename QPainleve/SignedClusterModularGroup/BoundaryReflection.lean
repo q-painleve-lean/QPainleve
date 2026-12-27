@@ -10,7 +10,7 @@ public import Mathlib.Data.ZMod.Basic
 public import TauCeti.Algebra.Module.Primitive.Basic
 public import TauCeti.LinearAlgebra.BilinearForm.Characteristic
 import Mathlib.Data.Fin.Rev
-import Mathlib.LinearAlgebra.Quotient.Basic
+import QPainleve.LinearAlgebra.BilinearForm.Cycle.DegreeOne
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Ring
 import QPainleve.SignedClusterModularGroup.BoundaryCycle
@@ -35,83 +35,6 @@ open LinearMap LinearMap.BilinForm
 variable {L : Type*} [AddCommGroup L]
 variable {n : ℕ} [NeZero n]
 variable {B : LinearMap.BilinForm ℤ L} {D : ZMod n → L}
-
-private theorem exists_boundary_unit_pairing
-    (hIntersection : ∀ i j : ZMod n,
-      B (D i) (D j) = (-2 : ℤ) * (if i = j then 1 else 0) +
-        (if j = i + 1 then 1 else 0) + (if j = i - 1 then 1 else 0))
-    {x : L} (hx : B x (∑ i, D i) = 1) :
-    ∃ j₀ : ZMod n, ∃ y : L, ∀ j : ZMod n, B y (D j) = if j = j₀ then 1 else 0 := by
-  classical
-  -- In the cokernel of the degree map, the classes of the unit vectors form an
-  -- arithmetic progression. A degree vector of total degree one then represents
-  -- the same class as the unit vector at its moment modulo n.
-  let degrees : L →ₗ[ℤ] (ZMod n → ℤ) := LinearMap.pi fun j ↦ B.flip (D j)
-  let q := degrees.range.mkQ
-  let e : ZMod n → (ZMod n → ℤ) := fun j ↦ Pi.single j 1
-  let v := q ∘ e
-  have hdegrees (y : L) (j : ZMod n) : degrees y j = B y (D j) := rfl
-  have hrel (i : ZMod n) : (-2 : ℤ) • v i + v (i + 1) + v (i - 1) = 0 := by
-    have heq : degrees (D i) = (-2 : ℤ) • e i + e (i + 1) + e (i - 1) := by
-      ext j
-      by_cases h : i = j <;> simp [hdegrees, hIntersection, e, Pi.single_apply, h, eq_comm]
-    have hzero := DFunLike.congr_fun (LinearMap.range_mkQ_comp degrees) (D i)
-    simpa only [v, q, Function.comp_apply, LinearMap.comp_apply, LinearMap.zero_apply, heq,
-      map_add, map_zsmul] using hzero
-  have hstep (i : ZMod n) : v (i + 1) - v i = v i - v (i - 1) := by
-    have h := hrel i
-    rw [neg_smul, two_smul] at h
-    calc
-      v (i + 1) - v i = (-(v i + v i) + v (i + 1) + v (i - 1)) + (v i - v (i - 1)) := by abel
-      _ = _ := by rw [h, zero_add]
-  let d := v 1 - v 0
-  have hdiff (k : ℕ) : v ((k : ZMod n) + 1) - v k = d := by
-    induction k with
-    | zero => simp [d]
-    | succ k ih =>
-      rw [Nat.cast_succ]
-      exact (hstep ((k : ZMod n) + 1)).trans (by simpa using ih)
-  have hval (k : ℕ) : v (k : ZMod n) = v 0 + k • d := by
-    induction k with
-    | zero => simp
-    | succ k ih =>
-      rw [Nat.cast_succ, ← sub_add_cancel (v ((k : ZMod n) + 1)) (v k), hdiff, ih, succ_nsmul]
-      abel
-  have hn : (n : ℤ) • d = 0 := by
-    have h := hval n
-    rw [ZMod.natCast_self] at h
-    have hcancel : v 0 + n • d = v 0 + 0 := h.symm.trans (add_zero _).symm
-    simpa using add_left_cancel hcancel
-  let l : ZMod n →+ _ := ZMod.lift n
-    ⟨(LinearMap.toSpanSingleton ℤ _ d).toAddMonoidHom, hn⟩
-  have hv (i : ZMod n) : v i = v 0 + l i := by
-    have hl := ZMod.lift_coe n
-      ⟨(LinearMap.toSpanSingleton ℤ _ d).toAddMonoidHom, hn⟩ (i.val : ℤ)
-    rw [Int.cast_natCast, ZMod.natCast_zmod_val] at hl
-    dsimp only [l]
-    rw [hl]
-    simpa only [ZMod.natCast_zmod_val, LinearMap.toAddMonoidHom_coe,
-      LinearMap.toSpanSingleton_apply, natCast_zsmul] using hval i.val
-  have hsum : ∑ i : ZMod n, degrees x i = 1 := by
-    simpa only [hdegrees, map_sum] using hx
-  have hcoords : (∑ i : ZMod n, degrees x i • e i) = degrees x := by
-    simpa only [e, ← Pi.single_smul, smul_eq_mul, mul_one] using Finset.univ_sum_single (degrees x)
-  let j₀ : ZMod n := ∑ i : ZMod n, degrees x i • i
-  have hq : q (e j₀) = 0 := calc
-    q (e j₀) = v 0 + l j₀ := hv _
-    _ = ∑ i : ZMod n, degrees x i • v i := by
-      calc
-        _ = ∑ i : ZMod n, degrees x i • (v 0 + l i) := by
-          simp only [smul_add, Finset.sum_add_distrib, ← Finset.sum_smul, hsum, one_smul,
-            j₀, map_sum, map_zsmul]
-        _ = _ := Finset.sum_congr rfl fun i _ ↦ congrArg (degrees x i • ·) (hv i).symm
-    _ = q (degrees x) := by
-      simpa only [map_sum, map_smul, v, Function.comp_apply] using congrArg q hcoords
-    _ = 0 := DFunLike.congr_fun (LinearMap.range_mkQ_comp degrees) x
-  rw [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero] at hq
-  obtain ⟨y, hy⟩ := hq
-  refine ⟨j₀, y, fun j ↦ ?_⟩
-  simpa [hdegrees, e, Pi.single_apply, eq_comm] using congrFun hy j
 
 /-- The sum of the first `k` components after cutting the cycle at `j₀`. -/
 private def boundaryPrefix (D : ZMod n → L) (j₀ : ZMod n) (k : ℕ) : L :=
@@ -313,35 +236,6 @@ private theorem boundaryPlaneProjection_selfAdjoint (δ f : L) (hSymm : B.IsSymm
   rw [hSymm.eq f y, hSymm.eq δ y]
   ring
 
-private theorem exists_boundary_square_neg_one (hSymm : B.IsSymm)
-    (hIntersection : ∀ i j : ZMod n,
-      B (D i) (D j) = (-2 : ℤ) * (if i = j then 1 else 0) +
-        (if j = i + 1 then 1 else 0) + (if j = i - 1 then 1 else 0))
-    (hCharacteristic : B.IsCharacteristic (∑ i, D i))
-    {x : L} (hx : B x (∑ i, D i) = 1) :
-    ∃ j₀ : ZMod n, ∃ f : L, B f f = -1 ∧
-      ∀ j : ZMod n, B f (D j) = if j = j₀ then 1 else 0 := by
-  classical
-  let δ := ∑ i, D i
-  obtain ⟨j₀, y, hy⟩ := exists_boundary_unit_pairing hIntersection hx
-  have hδD (j : ZMod n) : B δ (D j) = 0 := BoundaryCycle.pairing_sum hIntersection j
-  have hδδ : B δ δ = 0 := BoundaryCycle.pairing_sum_sum hIntersection
-  have hyδ : B y δ = 1 := by simp [δ, hy]
-  have heven : Even (B y y - B y δ) := by
-    rw [even_iff_two_dvd, dvd_sub_comm, hSymm.eq y δ]
-    exact (isCharacteristic_iff.mp hCharacteristic) y
-  obtain ⟨a, ha⟩ := heven
-  let f := y - (a + 1) • δ
-  have hfD (j : ZMod n) : B f (D j) = if j = j₀ then 1 else 0 := by
-    simp [f, hδD, hy]
-  have hff : B f f = -1 := by
-    have hya : B y y - B y δ = a + a := ha
-    rw [hyδ] at hya
-    simp only [f, map_sub, map_smul, LinearMap.sub_apply, LinearMap.smul_apply, smul_eq_mul,
-      hδδ, hyδ, hSymm.eq δ y, mul_zero, mul_one, sub_zero]
-    omega
-  exact ⟨j₀, f, hff, hfD⟩
-
 private theorem exists_cycle_reversing_isometry_eq (hSymm : B.IsSymm)
     (hIntersection : ∀ i j : ZMod n,
       B (D i) (D j) = (-2 : ℤ) * (if i = j then 1 else 0) +
@@ -486,7 +380,19 @@ theorem exists_cycle_reversing_involution
   obtain ⟨ℓ, hℓ⟩ := TauCeti.isPrimitive_def.mp hPrimitive
   have hx : B (B.toPerfPair.symm ℓ) (∑ i, D i) = 1 := by
     rw [B.apply_symm_toPerfPair_self, hℓ]
-  obtain ⟨j₀, f, hff, hfD⟩ := exists_boundary_square_neg_one hSymm hIntersection hCharacteristic hx
+  have hp : B.HasCyclePairings D := by
+    rw [hasCyclePairings_iff]
+    intro i j hij
+    simp only [hIntersection, ite_eq_right hij, mul_zero, zero_add, eq_sub_iff_add_eq,
+      (eq_comm : j + 1 = i ↔ i = j + 1)]
+  have hd (i : ZMod n) : B (D i) (∑ j, D j) = 0 := by
+    rw [hSymm.eq, BoundaryCycle.pairing_sum hIntersection]
+  let j₀ := ∑ i, i * (B (D i) (B.toPerfPair.symm ℓ) : ZMod n)
+  obtain ⟨f, ⟨-, hff, hpD⟩, -⟩ := hp.existsUnique_degree_one_at_residue hd hSymm
+    hCharacteristic (B.toPerfPair.symm ℓ) (by rwa [hSymm.eq])
+  have hfD (j : ZMod n) : B f (D j) = if j = j₀ then 1 else 0 := by
+    rw [hSymm.eq]
+    exact hpD j
   obtain ⟨g, hinv, hfix, hsum, hboundary, horthogonal⟩ :=
     exists_cycle_reversing_isometry_of_cut hSymm hIntersection hff hfD
   refine ⟨j₀, f, g, hff, hfD, hinv, hfix, hsum, hboundary, fun x hx ↦ horthogonal x ?_⟩
