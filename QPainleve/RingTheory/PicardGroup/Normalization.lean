@@ -38,14 +38,6 @@ def normalizedCongr (e : L ≃ₗ[R] L') (f : M ≃ₗ[R] M') :
     (ξ : Dual R L) (x : M) :
     normalizedCongr e f (ξ ⊗ₜ[R] x) = e.symm.dualMap ξ ⊗ₜ[R] f x := by rfl
 
-/-- Composing transitions before or after normalization gives the same map. -/
-theorem normalizedCongr_trans (e : L ≃ₗ[R] L') (f : M ≃ₗ[R] M')
-    (e' : L' ≃ₗ[R] L'') (f' : M' ≃ₗ[R] M'') :
-    normalizedCongr (e.trans e') (f.trans f') =
-      (normalizedCongr e f).trans (normalizedCongr e' f') := by
-  refine LinearEquiv.toLinearMap_injective (TensorProduct.ext' fun ξ x ↦ ?_)
-  rfl
-
 /-- Simultaneous scalar ambiguity disappears on the normalized module. -/
 @[simp] theorem normalizedCongr_smul (e : L ≃ₗ[R] L') (f : M ≃ₗ[R] M') (u : Rˣ) :
     normalizedCongr (u • e) (u • f) = normalizedCongr e f := by
@@ -63,7 +55,9 @@ theorem normalizedCongr_cocycle (e : L ≃ₗ[R] L') (f : M ≃ₗ[R] M')
     (e' : L' ≃ₗ[R] L'') (f' : M' ≃ₗ[R] M'') (e'' : L ≃ₗ[R] L'') (f'' : M ≃ₗ[R] M'')
     (u : Rˣ) (he : e.trans e' = u • e'') (hf : f.trans f' = u • f'') :
     (normalizedCongr e f).trans (normalizedCongr e' f') = normalizedCongr e'' f'' := by
-  rw [← normalizedCongr_trans, he, hf, normalizedCongr_smul]
+  refine (TensorProduct.congr_trans e'.symm.dualMap f' e.symm.dualMap f).symm.trans ?_
+  change normalizedCongr (e.trans e') (f.trans f') = _
+  rw [he, hf, normalizedCongr_smul]
 
 /-- In Hom coordinates the normalized map is conjugation. This description
 requires only finite projectivity of the two source modules. -/
@@ -72,9 +66,11 @@ theorem dualTensorHomEquiv_normalizedCongr [Module.Finite R L] [Projective R L]
     (z : Dual R L ⊗[R] M) :
     dualTensorHomEquiv R L' M' (normalizedCongr e f z) =
       e.arrowCongr f (dualTensorHomEquiv R L M z) := by
-  induction z using TensorProduct.inductionOn with
-  | add _ _ h h' => simp only [map_add, h, h']
-  | tmul ξ x => ext y; simp
+  change dualTensorHom R L' M'
+    (TensorProduct.map e.symm.toLinearMap.dualMap f.toLinearMap z) = _
+  rw [← LinearMap.lTensor_comp_rTensor, ← LinearMap.comp_apply, ← LinearMap.comp_assoc,
+    dualTensorHom_comp_lTensor, LinearMap.comp_assoc, dualTensorHom_comp_rTensor_dualMap]
+  rfl
 
 end LinearEquiv
 
@@ -148,15 +144,17 @@ normalized image by applying the inclusion to the inverse image of one. -/
 theorem lTensor_linearEquiv_symm_one (i : L →ₗ[R] M) :
     i.lTensor (Dual R L) ((linearEquiv R L).symm 1) = (dualTensorHomEquiv R L M).symm i := by
   have he (z : Dual R L ⊗[R] L) (x : L) :
-      dualTensorHomEquiv R L M (i.lTensor (Dual R L) z) x = linearEquiv R L z • i x := by
+      dualTensorHom R L L z x = linearEquiv R L z • x := by
     induction z using TensorProduct.inductionOn with
     | add _ _ h h' => simp only [map_add, LinearMap.add_apply, h, h', add_smul]
-    | tmul ξ y =>
-      rw [LinearMap.lTensor_tmul, dualTensorHomEquiv_tmul, linearEquiv_tmul,
-        ← map_smul, apply_smul_comm, map_smul]
+    | tmul ξ y => rw [dualTensorHom_apply, linearEquiv_tmul, apply_smul_comm]
   apply (dualTensorHomEquiv R L M).injective
+  rw [LinearEquiv.apply_symm_apply]
+  change dualTensorHom R L M (i.lTensor (Dual R L) _) = _
+  rw [← LinearMap.comp_apply, dualTensorHom_comp_lTensor]
   ext x
-  rw [he, LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply, one_smul]
+  change i (dualTensorHom R L L ((linearEquiv R L).symm 1) x) = _
+  rw [he, LinearEquiv.apply_symm_apply, one_smul]
 
 /-- Compatibility with the line inclusion is exactly preservation of the
 canonical vector obtained after tensoring by the dual line. -/
