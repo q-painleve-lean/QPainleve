@@ -45,7 +45,7 @@ theorem mkQ_smul_of_section (hn : ∀ y, x • y ∈ N) (s : S) (y : M) :
     ← sub_smul, hz, mul_smul]
   exact (Submodule.Quotient.mk_eq_zero N).mpr (hn _)
 
-variable {K : Type*} [Finite K] [Finite J]
+variable {K : Type*}
 
 include hx in
 /-- In a basis fitted to the quotient, the smaller lattice is obtained by multiplying
@@ -55,17 +55,24 @@ theorem span_eq_of_basis_lifting (hn : ∀ y, x • y ∈ N) (q : Basis J R (M �
     (hr : ∀ i, N.mkQ (c (.inr i)) = 0) :
     Submodule.span S (Set.range fun i ↦ Sum.elim (fun _ ↦ x) (fun _ ↦ (1 : S)) i • c i) = N := by
   classical
-  let := Fintype.ofFinite J
-  let := Fintype.ofFinite K
-  have he (y : M) : N.mkQ y = ∑ j, ε (c.repr y (.inl j)) • q j := by
-    conv_lhs => rw [← c.sum_repr y]
-    rw [map_sum, Fintype.sum_sum_type]
-    simp only [mkQ_smul_of_section ε N x hx hn, hl, hr, smul_zero, Finset.sum_const_zero, add_zero]
+  have he (y : M) (j : J) : q.repr (N.mkQ y) j = ε (c.repr y (.inl j)) := by
+    have hy : y ∈ Submodule.span S (Set.range c) := by simp
+    induction hy using Submodule.span_induction with
+    | zero => simp
+    | add y z _ _ hy hz => simp only [map_add, _root_.add_apply, hy, hz]
+    | smul a y _ hy =>
+      rw [mkQ_smul_of_section ε N x hx hn, map_smul, map_smul, _root_.smul_apply,
+        _root_.smul_apply, hy, smul_eq_mul, smul_eq_mul, map_mul]
+    | mem y hy =>
+      obtain ⟨i, rfl⟩ := hy
+      cases i <;> simp only [hl, hr, Basis.repr_self, Finsupp.single_apply, Sum.inl.injEq,
+        reduceCtorEq, ↓reduceIte, map_zero, _root_.zero_apply, apply_ite ε, map_one]
   ext y
   rw [Basis.mem_span_range_smul_iff, ← Submodule.Quotient.mk_eq_zero]
   change _ ↔ N.mkQ y = 0
-  rw [he, ← q.equivFun_symm_apply, map_eq_zero_iff _ q.equivFun.symm.injective]
-  simp [Sum.forall, hx, funext_iff]
+  rw [← map_eq_zero_iff _ q.repr.injective, Finsupp.ext_iff]
+  simp only [he]
+  simp [Sum.forall, hx]
 
 include b hx in
 /-- Over a local base, lift the given basis of the quotient and diagonalize the inclusion
@@ -94,20 +101,6 @@ variable (c : Basis (J ⊕ K) S M) (d : Basis (J ⊕ K) S N)
   (hl : ∀ j, (d (.inl j) : M) = x • c (.inl j))
   (hr : ∀ i, (d (.inr i) : M) = c (.inr i))
 
-omit [Finite K] [Finite J] in
-include hl hr in
-/-- Membership in an elementary modification tests divisibility only in the first block. -/
-theorem mem_of_diagonal_iff (y : M) : y ∈ N ↔ ∀ j, x ∣ c.repr y (.inl j) := by
-  let w : J ⊕ K → S := Sum.elim (fun _ ↦ x) (fun _ ↦ 1)
-  have he : (fun i ↦ w i • c i) = fun i ↦ (d i : M) := by
-    funext i
-    cases i <;> simp [w, hl, hr]
-  have hspan : Submodule.span S (Set.range fun i ↦ w i • c i) = N := by
-    rw [he, d.span_range_coe]
-  rw [← hspan, c.mem_span_range_smul_iff]
-  simp [Sum.forall, w]
-
-omit [Finite K] in
 include hl hr hx in
 /-- The diagonal inclusion has quotient freely generated on the section by the
 classes of the first block. This direction needs neither locality nor regularity. -/
@@ -115,32 +108,35 @@ theorem quotient_of_diagonal :
     (∀ y, x • y ∈ N) ∧
       ∃ q : Basis J R (M ⧸ N), ∀ j, q j = N.mkQ (c (.inl j)) := by
   classical
-  let := Fintype.ofFinite J
-  have hm := mem_of_diagonal_iff N x c d hl hr
+  have hm (y : M) : y ∈ N ↔ ∀ j, x ∣ c.repr y (.inl j) := by
+    rw [N.mem_iff_dvd_repr_of_diagonal_basis c d (a := Sum.elim (fun _ ↦ x) fun _ ↦ 1)
+      (by rintro (j | i) <;> simp [hl, hr])]
+    simp [Sum.forall]
   constructor
   · intro y
     rw [hm]
     intro j
     simp
-  let f : M →ₗ[R] J → R :=
-    LinearMap.pi fun j ↦ ε.toLinearMap ∘ₗ ((c.coord (.inl j)).restrictScalars R)
+  let f : M →ₗ[R] J →₀ R :=
+    Finsupp.mapRange.linearMap ε.toLinearMap ∘ₗ Finsupp.lcomapDomain Sum.inl Sum.inl_injective ∘ₗ
+      c.repr.toLinearMap.restrictScalars R
   have hf (y : M) (j : J) : f y j = ε (c.repr y (.inl j)) := rfl
-  have hs (j : J) : f (c (.inl j)) = Pi.basisFun R J j := by
+  have hs (j : J) : f (c (.inl j)) = Finsupp.basisSingleOne (R := R) (ι := J) j := by
     ext i
-    simp [hf, Basis.repr_self, Finsupp.single_apply, Pi.single_apply, apply_ite ε]
+    simp [hf, Basis.repr_self, Finsupp.single_apply, apply_ite ε]
   have hsurj : Function.Surjective f := by
-    rw [← LinearMap.range_eq_top, eq_top_iff, ← (Pi.basisFun R J).span_eq]
+    rw [← LinearMap.range_eq_top, eq_top_iff, ← (Finsupp.basisSingleOne (R := R) (ι := J)).span_eq]
     apply Submodule.span_le.mpr
     rintro _ ⟨j, rfl⟩
     exact ⟨_, hs j⟩
   let g := N.mkQ.restrictScalars R
   have hk : LinearMap.ker f = LinearMap.ker g := by
     ext y
-    rw [LinearMap.mem_ker, LinearMap.mem_ker, funext_iff]
+    rw [LinearMap.mem_ker, LinearMap.mem_ker, Finsupp.ext_iff]
     change (∀ j, f y j = 0) ↔ Submodule.Quotient.mk y = (0 : M ⧸ N)
     simp only [hf, Submodule.Quotient.mk_eq_zero, hm, hx]
   let e := f.equivOfSurjectiveOfKerEq g hsurj N.mkQ_surjective hk
-  refine ⟨(Pi.basisFun R J).map e, fun j ↦ ?_⟩
+  refine ⟨(Finsupp.basisSingleOne (R := R) (ι := J)).map e, fun j ↦ ?_⟩
   rw [Basis.map_apply, ← hs]
   exact LinearMap.equivOfSurjectiveOfKerEq_apply _ _ _ _ _ _
 
@@ -168,3 +164,38 @@ theorem elementary_iff_diagonal [IsLocalRing R] (hreg : IsRightRegular x)
     exact ⟨hn, ⟨q⟩⟩
 
 end Submodule
+
+namespace LinearMap
+
+variable {R S U M : Type*} [CommRing R] [CommRing S] [Algebra R S] [IsLocalRing R]
+  [AddCommGroup U] [AddCommGroup M] [Module S U] [Module S M] [Module R M] [IsScalarTower R S M]
+
+/-- Diagonalize an injection along any split principal divisor, using bases of
+the source and target themselves. -/
+theorem elementary_iff_diagonal (ε : S →ₐ[R] R) (x : S)
+    (hx : ∀ s, x ∣ s ↔ ε s = 0) (hreg : IsRightRegular x)
+    {r : ℕ} (e : Basis (Fin r) S M)
+    (f : U →ₗ[S] M) (hf : Function.Injective f) (w : ℕ) :
+    ((∀ y, x • y ∈ LinearMap.range f) ∧
+      Nonempty (Basis (Fin w) R (M ⧸ LinearMap.range f))) ↔
+      w ≤ r ∧ ∃ (B : Basis (Fin w ⊕ Fin (r - w)) S M)
+        (D : Basis (Fin w ⊕ Fin (r - w)) S U),
+        (∀ j, f (D (.inl j)) = x • B (.inl j)) ∧
+        ∀ i, f (D (.inr i)) = B (.inr i) := by
+  rw [Submodule.elementary_iff_diagonal ε (LinearMap.range f) x hx hreg e w]
+  let g := LinearEquiv.ofInjective f hf
+  refine and_congr_right fun _ ↦ exists_congr fun B ↦ ?_
+  constructor
+  · rintro ⟨D, hl, hr⟩
+    refine ⟨D.map g.symm, ?_, ?_⟩
+    · intro j
+      rw [Basis.map_apply, ← hl]
+      exact congrArg Subtype.val (g.apply_symm_apply _)
+    · intro i
+      rw [Basis.map_apply, ← hr]
+      exact congrArg Subtype.val (g.apply_symm_apply _)
+  · rintro ⟨D, hl, hr⟩
+    exact ⟨D.map g, fun j ↦ by rw [Basis.map_apply]; exact hl j,
+      fun i ↦ by rw [Basis.map_apply]; exact hr i⟩
+
+end LinearMap

@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.LinearAlgebra.ElementaryModification
+public import QPainleve.LinearAlgebra.Submodule.ElementaryModification
 public import TauCeti.RingTheory.PowerSeries.Basic
 
 /-!
@@ -37,21 +37,7 @@ theorem elementary_iff_diagonal {r : ℕ} (e : Basis (Fin r) R⟦X⟧ M)
         (D : Basis (Fin w ⊕ Fin (r - w)) R⟦X⟧ U),
         (∀ j, f (D (.inl j)) = (X : R⟦X⟧) • B (.inl j)) ∧
         ∀ i, f (D (.inr i)) = B (.inr i) := by
-  rw [Submodule.elementary_iff_diagonal (constantCoeffAlgHom R) (LinearMap.range f) X
-    (fun _ ↦ by rw [constantCoeffAlgHom_apply, X_dvd_iff]) mul_X_injective e w]
-  let g := LinearEquiv.ofInjective f hf
-  refine and_congr_right fun _ ↦ exists_congr fun B ↦ ?_
-  constructor
-  · rintro ⟨D, hl, hr⟩
-    refine ⟨D.map g.symm, ?_, ?_⟩
-    · intro j
-      rw [Basis.map_apply, ← hl]
-      exact congrArg Subtype.val (g.apply_symm_apply _)
-    · intro i
-      rw [Basis.map_apply, ← hr]
-      exact congrArg Subtype.val (g.apply_symm_apply _)
-  · rintro ⟨D, hl, hr⟩
-    exact ⟨D.map g, fun j ↦ by rw [Basis.map_apply]; exact hl j,
-      fun i ↦ by rw [Basis.map_apply]; exact hr i⟩
+  exact LinearMap.elementary_iff_diagonal (constantCoeffAlgHom R) X
+    (fun _ ↦ by rw [constantCoeffAlgHom_apply, X_dvd_iff]) mul_X_injective e f hf w
 
 end PowerSeries

@@ -9,7 +9,8 @@ public import Mathlib.RingTheory.LocalRing.Module
 public import Mathlib.LinearAlgebra.Basis.Basic
 import Mathlib.LinearAlgebra.TensorProduct.Pi
 import Mathlib.LinearAlgebra.TensorProduct.Basis
-import TauCeti.LinearAlgebra.Projection
+import TauCeti.LinearAlgebra.Basis.Exact
+import TauCeti.Algebra.Module.Projective.Schanuel
 
 /-!
 # Lifting a basis along a surjection over a local ring
@@ -35,21 +36,18 @@ theorem exists_basis_lifting [IsLocalRing R] {P : Type*} [AddCommGroup P] [Modul
     ∃ (k : ℕ) (b : Basis (J ⊕ Fin k) R P),
       (∀ j, f (b (.inl j)) = q j) ∧ ∀ i, f (b (.inr i)) = 0 := by
   have := Module.Free.of_basis q
-  obtain ⟨s, hs⟩ := f.exists_rightInverse_of_surjective (LinearMap.range_eq_top.mpr hf)
-  have hr : Function.RightInverse s f := fun y ↦ DFunLike.congr_fun hs y
-  let e := f.equivProdKerOfRightInverse s hr
-  let π := (LinearMap.snd R Q (LinearMap.ker f)) ∘ₗ e.toLinearMap
-  have hπ : π ∘ₗ (LinearMap.ker f).subtype = LinearMap.id := by
-    ext x
-    simp [π, e]
-  have := Module.Projective.of_split _ _ hπ
-  have := Module.Finite.of_surjective π (fun x ↦ ⟨x.val, DFunLike.congr_fun hπ x⟩)
-  have : Module.Free R (LinearMap.ker f) := Module.free_of_flat_of_isLocalRing
-  refine ⟨_, (q.prod (Module.finBasis R (LinearMap.ker f))).map e.symm, ?_, ?_⟩
+  have := Module.Finite.of_surjective f hf
+  have := Module.finitePresentation_of_projective R Q
+  have := Module.Finite.of_fg (Module.FinitePresentation.fg_ker f hf)
+  have := f.projective_ker_of_surjective hf
+  have : Module.Free R (ker f) := Module.free_of_flat_of_isLocalRing
+  let d := Basis.ofExactLift (ker f).injective_subtype f.exact_subtype_ker_map
+    (Module.finBasis R (ker f)) q (Function.surjInv hf ∘ q) (fun _ ↦ Function.surjInv_eq hf _)
+  refine ⟨_, d.reindex (Equiv.sumComm _ _), ?_, ?_⟩
   · intro j
-    simp [e, Basis.prod_apply, hr _]
+    simp [d, Function.surjInv_eq hf]
   · intro i
-    simp [e, Basis.prod_apply]
+    simp [d]
 
 variable (ε : S →ₐ[R] R) (b : Basis ι S M)
 
@@ -63,19 +61,17 @@ theorem exists_basis_lifting_section [IsLocalRing R] (q : Basis J R Q)
       (∀ j, f (c (.inl j)) = q j) ∧ ∀ i, f (c (.inr i)) = 0 := by
   classical
   let := Fintype.ofFinite ι
-  let g : (ι → R) →ₗ[R] Q := ∑ i, (LinearMap.proj i).smulRight (f (b i))
-  have hg (x : ι → R) : g x = ∑ i, x i • f (b i) := by
-    simp [g, LinearMap.sum_apply]
+  let g := Fintype.linearCombination R fun i ↦ f (b i)
   have hsurj : Function.Surjective g := by
     intro x
     obtain ⟨y, rfl⟩ := hf x
     refine ⟨fun i ↦ ε (b.repr y i), ?_⟩
-    rw [hg]
+    rw [Fintype.linearCombination_apply]
     simpa only [map_sum, hε] using congrArg f (b.sum_repr y)
   obtain ⟨k, d, hd, hd'⟩ := exists_basis_lifting q g hsurj
   let c := (d.baseChange S).map ((TensorProduct.piScalarRight R S S ι).trans b.equivFun.symm)
   have hc (j) : f (c j) = g (d j) := by
-    rw [hg]
+    rw [Fintype.linearCombination_apply]
     simp only [c, Basis.map_apply, Basis.baseChange_apply, LinearEquiv.trans_apply,
       Basis.equivFun_symm_apply, map_sum, hε]
     simp
