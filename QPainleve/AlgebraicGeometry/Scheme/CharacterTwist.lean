@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.AlgebraicGeometry.GammaSpecAdjunction
-public import TauCeti.Algebra.MonoidAlgebra.CharacterTwist
+public import QPainleve.Algebra.MonoidAlgebra.CharacterTwist
 
 /-!
 # Character twists on affine monoid schemes
@@ -39,12 +39,7 @@ theorem specMap_charTwist_injective {R M : Type*} [CommRing R] [AddCommMonoid M]
       Spec.map (CommRingCat.ofHom (charTwist χ).toAlgHom.toRingHom)) := by
   intro χ ψ h
   rw [Spec.map_inj] at h
-  apply MonoidHom.ext
-  intro m
-  apply Units.ext
-  have he : charTwist χ (single m.toAdd 1) = charTwist ψ (single m.toAdd 1) :=
-    congrArg (fun f ↦ f.hom (single m.toAdd 1)) h
-  rw [charTwist_single, charTwist_single, mul_one, mul_one] at he
-  exact single_right_inj.mp he
+  apply charTwist_injective
+  exact AlgEquiv.ext fun x ↦ congrArg (fun f ↦ f.hom x) h
 
 end AddMonoidAlgebra

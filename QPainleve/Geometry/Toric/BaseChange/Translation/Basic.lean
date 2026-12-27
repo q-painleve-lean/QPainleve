@@ -111,6 +111,28 @@ theorem affineChartTranslationIso_bot_injective :
   intro m
   exact DFunLike.congr_fun he (ofAdd (⟨m.toAdd, by simp⟩ : dualSemigroup hi ⊥))
 
+open scoped AlgebraMonoidAlgebra in
+/-- Translation on a cone chart commutes with extension of the coefficient ring. -/
+@[reassoc]
+theorem affineChartTranslationIso_hom_comp_algebraMap (S : Type u) [CommRing S] [Algebra R S]
+    (χ : Chars) :
+    (hi.affineChartTranslationIso S σ ((Units.map (algebraMap R S).toMonoidHom).comp χ)).hom ≫
+        Spec.algebraMap (affineChartRing R hi σ) (affineChartRing S hi σ) =
+      Spec.algebraMap (affineChartRing R hi σ) (affineChartRing S hi σ) ≫
+        (hi.affineChartTranslationIso R σ χ).hom := by
+  rw [affineChartTranslationIso_hom, affineChartTranslationIso_hom, Spec.algebraMap,
+    ← Spec.map_comp, ← Spec.map_comp, Spec.map_inj]
+  apply CommRingCat.hom_ext
+  apply RingHom.ext
+  intro x
+  apply AddMonoidAlgebra.ext
+  apply Finsupp.ext
+  intro m
+  simp only [CommRingCat.hom_comp, CommRingCat.hom_ofHom, RingHom.comp_apply,
+    AddMonoidAlgebra.algebraMap_def, AlgHom.toRingHom_eq_coe, RingHom.coe_coe,
+    coeff_mapRingHom]
+  simp [AlgEquiv.coe_toAlgHom]
+
 end IsIntegralLattice
 
 namespace Fan
@@ -197,20 +219,7 @@ theorem torusTranslationIso_hom_comp_finiteFanSchemeMap (χ : Chars) :
   conv_rhs =>
     rw [← Category.assoc, Φ.affineChartι_finiteFanSchemeMap R S, Category.assoc,
       affineChartι_comp_torusTranslationIso_hom]
-  rw [← Category.assoc, ← Category.assoc, IsIntegralLattice.affineChartTranslationIso_hom,
-    IsIntegralLattice.affineChartTranslationIso_hom, Spec.algebraMap,
-    ← Spec.map_comp, ← Spec.map_comp,
-    cancel_mono, Spec.map_inj]
-  apply CommRingCat.hom_ext
-  apply RingHom.ext
-  intro x
-  apply AddMonoidAlgebra.ext
-  apply Finsupp.ext
-  intro m
-  simp only [CommRingCat.hom_comp, CommRingCat.hom_ofHom, RingHom.comp_apply,
-    AddMonoidAlgebra.algebraMap_def, AlgHom.toRingHom_eq_coe, RingHom.coe_coe,
-    coeff_mapRingHom]
-  simp [AlgEquiv.coe_toAlgHom]
+  rw [IsIntegralLattice.affineChartTranslationIso_hom_comp_algebraMap_assoc]
 
 end Coefficients
 
