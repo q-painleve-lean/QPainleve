@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Fan.Boundary.InternalCenter
-public import QPainleve.Geometry.Toric.BaseChange.Translation
+public import QPainleve.Geometry.Toric.BaseChange.Translation.Basic
 
 import TauCeti.Algebra.Algebra.Hom.Ker
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange

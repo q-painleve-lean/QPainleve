@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.CharacterTorus.Translation.Kernel
-public import QPainleve.Geometry.Toric.BaseChange.Translation
+public import QPainleve.Geometry.Toric.BaseChange.Translation.Basic
 
 /-!
 # Translation inertia obstructs descent of a marked surface
@@ -49,7 +49,7 @@ theorem eq_one_of_zeroConeTranslationIso_of_isPullback {Y X B : Scheme.{u}}
   rw [Category.assoc, hq]
   exact HomIsOver.comp_over (S := Spec (.of R)) (f := (Φ.zeroConeTranslationIso R χ).hom)
 
-variable {A : Type u} [AddGroup A] (v : A →+ (N →+ ℤ))
+variable {A : Type*} [AddGroup A] (v : A →+ (N →+ ℤ))
 
 local notation "S" => MonoidAlgebra R (Multiplicative (N →+ ℤ) ⧸ v.range.toSubgroup)
 local notation "Tₛ" => affineChart S Φ.lattice (⊥ : PointedCone ℝ V)

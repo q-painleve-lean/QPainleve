@@ -89,23 +89,24 @@ private theorem translateBy_one : Φ.translateBy R (1 : Chars) = 𝟙 (Φ.finite
   rw [h]
   simp
 
+private theorem specMap_charTwist_comp {M : Type u} [AddCommMonoid M]
+    (χ ψ : Multiplicative M →* Rˣ) :
+    Spec.map (CommRingCat.ofHom (charTwist χ).toAlgHom.toRingHom) ≫
+        Spec.map (CommRingCat.ofHom (charTwist ψ).toAlgHom.toRingHom) =
+      Spec.map (CommRingCat.ofHom (charTwist (χ * ψ)).toAlgHom.toRingHom) := by
+  rw [← Spec.map_comp, Spec.map_inj]
+  apply CommRingCat.hom_ext
+  apply RingHom.ext
+  intro x
+  exact charTwist_charTwist _ _ x
+
 private theorem translateBy_comp (χ ψ : Chars) :
     Φ.translateBy R χ ≫ Φ.translateBy R ψ = Φ.translateBy R (χ * ψ) := by
   apply Φ.finiteFanScheme_hom_ext R
   intro σ
   rw [← Category.assoc, affineChartι_comp_translateBy, Category.assoc,
     affineChartι_comp_translateBy, ← Category.assoc, affineChartι_comp_translateBy,
-    ← Spec.map_comp]
-  congr 2
-  apply CommRingCat.hom_ext
-  change ((twist[χ, σ]).toAlgHom.comp
-      (twist[ψ, σ]).toAlgHom).toRingHom =
-    (twist[(χ * ψ), σ]).toAlgHom.toRingHom
-  apply congrArg AlgHom.toRingHom
-  apply AddMonoidAlgebra.algHom_ext
-  · intro m
-    simp
-  · exact Subsingleton.elim _ _
+    specMap_charTwist_comp]
 
 /-- The translation automorphism defined by a character with values in coefficient units. -/
 def torusTranslationIso (χ : Chars) : Φ.finiteFanScheme R ≅ Φ.finiteFanScheme R where
@@ -176,6 +177,12 @@ local notation "torusTwist[" χ "]" => coneTwist[χ, (⊥ : PointedCone ℝ V)]
 def zeroConeTranslationIso (χ : Chars) : T₀ ≅ T₀ :=
   Scheme.Spec.mapIso (torusTwist[χ]).toRingEquiv.toCommRingCatIso.op
 
+/-- On the marked torus translation is the spectrum map of the character twist. -/
+theorem zeroConeTranslationIso_hom (χ : Chars) :
+    (Φ.zeroConeTranslationIso R χ).hom =
+      Spec.map (CommRingCat.ofHom (torusTwist[χ]).toAlgHom.toRingHom) := by
+  rfl
+
 /-- Translation on the toric model restricts to translation on its marking. -/
 @[reassoc]
 theorem zeroConeChartι_comp_torusTranslationIso_hom [Nonempty Φ.cones] (χ : Chars) :
@@ -190,9 +197,7 @@ characters over arbitrary rings, including nilpotent thickenings. -/
 theorem zeroConeTranslationIso_injective : Function.Injective (Φ.zeroConeTranslationIso R) := by
   intro χ ψ h
   have hh := congrArg Iso.hom h
-  change Spec.map (CommRingCat.ofHom (torusTwist[χ]).toAlgHom.toRingHom) =
-    Spec.map (CommRingCat.ofHom (torusTwist[ψ]).toAlgHom.toRingHom) at hh
-  rw [Spec.map_inj] at hh
+  rw [zeroConeTranslationIso_hom, zeroConeTranslationIso_hom, Spec.map_inj] at hh
   apply MonoidHom.ext
   intro m
   apply Units.ext
@@ -209,9 +214,26 @@ theorem zeroConeTranslationIso_one :
   simpa only [zeroConeTranslationIso, AddMonoidAlgebra.charTwist_one, MonoidHom.one_comp,
     Scheme.Spec.mapIso_hom] using! Spec.map_id (CommRingCat.of (affineChartRing R Φ.lattice ⊥))
 
+/-- Composing translations on the marked torus multiplies their characters. -/
+theorem zeroConeTranslationIso_trans (χ ψ : Chars) :
+    Φ.zeroConeTranslationIso R χ ≪≫ Φ.zeroConeTranslationIso R ψ =
+      Φ.zeroConeTranslationIso R (χ * ψ) := by
+  apply Iso.ext
+  rw [Iso.trans_hom, zeroConeTranslationIso_hom, zeroConeTranslationIso_hom,
+    zeroConeTranslationIso_hom, specMap_charTwist_comp]
+
+/-- The inverse translation on the marking uses the inverse character. -/
+@[simp]
+theorem zeroConeTranslationIso_symm (χ : Chars) :
+    (Φ.zeroConeTranslationIso R χ).symm = Φ.zeroConeTranslationIso R χ⁻¹ := by
+  apply Iso.ext
+  apply Iso.inv_ext
+  rw [← Iso.trans_hom, zeroConeTranslationIso_trans, (mul_inv_cancel χ : χ * χ⁻¹ = 1),
+    zeroConeTranslationIso_one, Iso.refl_hom]
+
 instance isOver_zeroConeTranslationIso_hom (χ : Chars) :
     (Φ.zeroConeTranslationIso R χ).hom.IsOver (Spec (.of R)) := by
-  change (Spec.map (CommRingCat.ofHom (torusTwist[χ]).toAlgHom.toRingHom)).IsOver (Spec (.of R))
+  rw [zeroConeTranslationIso_hom]
   infer_instance
 
 section FunctionField

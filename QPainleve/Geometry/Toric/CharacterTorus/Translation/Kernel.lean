@@ -9,7 +9,7 @@ public import Mathlib.GroupTheory.PGroup
 public import QPainleve.Algebra.AlgebraicGroup.DiagonalizableGroup.Scheme.Kernel
 public import QPainleve.Geometry.Toric.CharacterTorus.Center.Alignment
 
-import Mathlib.Algebra.CharP.Lemmas
+import TauCeti.Algebra.CharP.Unipotent
 
 /-!
 # The translation stabilizer of a charge map
@@ -38,14 +38,14 @@ universe u
 section Detection
 
 variable {A M : Type*} [AddGroup A] [AddCommGroup M] (v : A →+ M)
-variable (R : Type*) [CommRing R]
+variable (R : Type*)
 
 local notation "Q" => Multiplicative M ⧸ v.range.toSubgroup
 
 /-- The kernel of the center translations is detected by one test algebra:
 the group algebra of the quotient lattice. Its tautological character separates
 all classes, including torsion of order divisible by the characteristic. -/
-theorem nontrivial_translationKernel_iff [Nontrivial R] :
+theorem nontrivial_translationKernel_iff [CommSemiring R] [Nontrivial R] :
     Nontrivial (v.toMultiplicative.compHom' (P := (MonoidAlgebra R Q)ˣ)).ker ↔
       ¬Function.Surjective v := by
   rw [translationKernel_eq, (MonoidHom.domRestrictHomKerEquiv
@@ -57,15 +57,14 @@ theorem nontrivial_translationKernel_iff [Nontrivial R] :
   · intro hn
     by_contra ht
     have := not_nontrivial_iff_subsingleton.mp ht
-    refine not_subsingleton_iff_nontrivial.mpr hn ⟨fun χ ψ ↦ MonoidHom.ext fun x ↦ ?_⟩
-    rw [Subsingleton.elim x 1, map_one, map_one]
+    exact not_subsingleton_iff_nontrivial.mpr hn inferInstance
   · intro hn
     let ψ := (MonoidAlgebra.of R Q).toHomUnits
     refine ⟨ψ, 1, fun h ↦ not_subsingleton_iff_nontrivial.mpr hn ?_⟩
     refine ⟨fun x y ↦ MonoidAlgebra.of_injective (R := R) ?_⟩
     exact congrArg Units.val ((DFunLike.congr_fun h x).trans (DFunLike.congr_fun h y).symm)
 
-variable {p : ℕ} [ExpChar R p]
+variable [CommRing R] {p : ℕ} [ExpChar R p]
 
 /-- When the charge quotient is a `p`-group, every stabilizing translation
 is congruent to the identity modulo nilpotents in exponential characteristic
@@ -79,16 +78,14 @@ theorem isNilpotent_sub_one_of_translationKernel (h : IsPGroup p Q)
   change v.toMultiplicative a = m ^ p ^ n at ha
   have he : χ.val (v.toMultiplicative a) = 1 :=
     DFunLike.congr_fun (MonoidHom.mem_ker.mp χ.property) a
-  refine ⟨p ^ n, ?_⟩
-  rw [sub_pow_expChar_pow _ _ n (p := p), one_pow, ← Units.val_pow_eq_pow_val, ← map_pow, ← ha,
-    he, Units.val_one, sub_self]
+  apply TauCeti.isNilpotent_sub_one_of_pow_expChar_pow_eq_one (p := p) (n := n)
+  rw [← Units.val_pow_eq_pow_val, ← map_pow, ← ha, he, Units.val_one]
 
 /-- Stabilizer points of a `p`-primary charge quotient over a reduced test ring
 of exponential characteristic `p` are trivial. -/
 theorem subsingleton_translationKernel_of_isReduced [IsReduced R] (h : IsPGroup p Q) :
     Subsingleton (v.toMultiplicative.compHom' (P := Rˣ)).ker := by
-  suffices hh : ∀ χ : (v.toMultiplicative.compHom' (P := Rˣ)).ker, χ = 1 from
-    ⟨fun χ ψ ↦ (hh χ).trans (hh ψ).symm⟩
+  apply subsingleton_of_forall_eq 1
   intro χ
   exact Subtype.ext (MonoidHom.ext fun m ↦ Units.ext (sub_eq_zero.mp
     (isNilpotent_iff_eq_zero.mp (isNilpotent_sub_one_of_translationKernel v R h χ m))))
