@@ -10,6 +10,7 @@ public import TauCeti.FieldTheory.FunctionField.Place.Map
 import TauCeti.FieldTheory.FunctionField.Place.Zeros
 import TauCeti.LinearAlgebra.Matrix.BaseChange
 import TauCeti.LinearAlgebra.Matrix.Compound
+import TauCeti.LinearAlgebra.Matrix.Range
 import Mathlib.Algebra.BigOperators.Finprod
 import Mathlib.Algebra.FiniteSupport.Basic
 
@@ -121,14 +122,8 @@ private theorem finsum_ord_det_bounds_of_intertwiner
   let r := Fintype.card n
   let H := E.compound r
   have hH : H ≠ 0 := by
-    obtain ⟨L, hL⟩ := E.mulVecLin.exists_leftInverse_of_injective
-      (LinearMap.ker_eq_bot.mpr hE)
-    obtain ⟨C, hC⟩ := Matrix.toLin'.surjective L
-    have hc : C * E = 1 := by
-      apply Matrix.mulVecLin_injective
-      rw [mulVecLin_mul, mulVecLin_one]
-      rw [← hC] at hL
-      exact hL
+    obtain ⟨C, hc⟩ := Matrix.exists_mul_eq_one_of_linearIndependent_col
+      (Matrix.mulVec_injective_iff.mp hE)
     let j : Set.powersetCard n r := ⟨univ, card_univ⟩
     intro hz
     have h1 := Matrix.compound_mul C E r
@@ -153,11 +148,11 @@ private theorem finsum_ord_det_bounds_of_intertwiner
     rw [← hu, Matrix.compound_map, Matrix.higherAdjugate_map]
     exact ⟨fun i j ↦ (U.compound r i j).property,
       fun i j ↦ (U.higherAdjugate r i j).property⟩
-  have he : H.map e ≠ 0 := fun hz ↦ hH (Matrix.ext fun i j ↦
-    (map_eq_zero e).mp (congrArg (fun M ↦ M i j) hz))
+  have he : H.map e ≠ 0 := (e.toRingEquiv.toAddEquiv.mapMatrix.map_ne_zero_iff).mpr hH
   have hb := finsum_ord_nonneg_of_integral_transport hF e.symm s (stable_symm hs) he
     (fun P hp ↦ (ha P hp).2)
-    (by rw [show (H.map e).map e.symm = H from by ext; simp]; exact hr)
+    (by rw [show (H.map e).map e.symm = H from
+      e.toRingEquiv.toAddEquiv.mapMatrix.symm_apply_apply H]; exact hr)
   refine ⟨finsum_ord_nonneg_of_integral_transport hF e s hs hH
     (fun P hp ↦ (ha P hp).1) hc, sub_nonneg.mp ?_⟩
   rw [← finsum_sub_distrib (hasFiniteSupport_ord_subtype hF s _)
@@ -193,7 +188,8 @@ theorem signed_finsum_ord_det_bounds_of_intertwiner
       let : Algebra F F := e.toRingEquiv.toRingHom.toAlgebra
       exact (Matrix.injective_mulVecLin_map_algebraMap_iff (S := F) (A := E)).mpr hE
     have hh : (A⁻¹).val * E.map e = (E.map e).map e.symm * (B⁻¹).val := by
-      rw [show (E.map e).map e.symm = E from by ext; simp]
+      rw [show (E.map e).map e.symm = E from
+        e.toRingEquiv.toAddEquiv.mapMatrix.symm_apply_apply E]
       rw [← Matrix.mul_one ((A⁻¹).val * _), ← B.mul_inv, Matrix.mul_assoc,
         ← Matrix.mul_assoc (E.map e), ← h, ← Matrix.mul_assoc, ← Matrix.mul_assoc,
         A.inv_mul, Matrix.one_mul]
