@@ -7,8 +7,8 @@ module
 
 public import QPainleve.RingTheory.LaurentSeries.DifferenceEquation.PrimitivePair
 import QPainleve.Data.ZMod.Units
-import TauCeti.Data.ZMod.Ico
-import TauCeti.LinearAlgebra.End.CyclicNorm
+import TauCeti.LinearAlgebra.ExtendByZero
+import TauCeti.LinearAlgebra.WeightedCycle.Orbit
 
 /-!
 # Detecting resonance by one coefficient on a primitive orbit
@@ -25,50 +25,40 @@ open HahnSeries Matrix
 
 namespace TauCeti.LaurentSeries
 
+/-- A single input tests only the return map at its own orbit representative. -/
+private theorem single_mem_range_sub_shift_iff
+    {G K V : Type*} [AddGroup G] [Ring K] [DecidableEq G] [AddCommGroup V] [Module K V]
+    (t : G) (ht : IsOfFinAddOrder t) (T : Module.End K (G → V))
+    (hT : ∀ i, ∃ A : Module.End K V, ∀ x, T x (i + t) = A (x i))
+    (S : G → Module.End K V) (hS : ∀ x i, (T ^ addOrderOf t) x i = S i (x i))
+    (p : G) (y : V) :
+    Pi.single p y ∈ Set.range (fun x ↦ x - T x) ↔ y ∈ LinearMap.range (S p - 1) := by
+  classical
+  let Q := G ⧸ AddSubgroup.zmultiples t
+  let j : Q := p
+  let σ : Q → G := Function.update Quotient.out j p
+  have hσ : Function.LeftInverse (fun i : G ↦ (i : Q)) σ := by
+    intro k
+    simp only [σ, Function.update_apply]
+    split
+    · exact Eq.symm (by assumption : k = j)
+    · exact Quotient.out_eq k
+  have he := Module.End.orbitCokerEquiv_symm_apply t ht σ hσ T hT (S ∘ σ)
+    (fun x k ↦ hS x (σ k)) (Pi.single j y)
+  rw [Function.ExtendByZero.linearMap_single K hσ.injective, show σ j = p by simp [σ]] at he
+  change Pi.single p y ∈ LinearMap.range (1 - T) ↔ _
+  rw [← neg_sub T 1, LinearMap.range_neg, ← Submodule.Quotient.mk_eq_zero, ← he,
+    LinearEquiv.map_eq_zero_iff, funext_iff]
+  constructor
+  · intro h
+    simpa [Function.comp_def, σ] using h j
+  · intro h k
+    by_cases hk : k = j
+    · subst k
+      simpa [Function.comp_def, σ] using (Submodule.Quotient.mk_eq_zero _).mpr h
+    · simp [Pi.single_eq_of_ne hk]
+
 variable {R : Type*} [CommRing R] {m : ℕ} [NeZero m] {a : ℤ}
-
-private theorem pow_eq_at_of_sub_eq_single (ha : IsUnit (a : ZMod m))
-    (u q : ZMod m × ZMod m → Rˣ) (x : ZMod m × ZMod m → R⸨X⸩)
-    (i j : ZMod m) (y : R⸨X⸩)
-    (h : x - cyclicBlockShift a a u q x = Pi.single (i, j) y) :
-    ((cyclicBlockShift a a u q).toLinearMap ^ m) x (i, j) =
-      cyclicBlockShift a a u q x (i, j) := by
-  let T := (cyclicBlockShift a a u q).toLinearMap
-  let z (r : ℕ) := (i + r * (a : ZMod m), j + r * (a : ZMod m))
-  have hs (r : ℕ) (hr : 0 < r) (hrm : r ≤ m) : (T ^ r) x (z r) = T x (z r) := by
-    induction r with
-    | zero => omega
-    | succ r ih =>
-      by_cases h0 : r = 0
-      · simp [h0]
-      have hn : z r ≠ (i, j) := by
-        intro he
-        have hv : (r : ZMod m) * a = 0 := by
-          simpa [z] using congrArg Prod.fst he
-        exact ZMod.natCast_ne_zero_of_mem_Ico (Finset.mem_Ico.mpr ⟨by omega, by omega⟩)
-          (ha.mul_left_inj.mp (hv.trans (zero_mul _).symm))
-      have hh := congrFun h (z r)
-      rw [Pi.sub_apply, Pi.single_eq_of_ne hn, sub_eq_zero] at hh
-      have hprev : (T ^ r) x (z r) = x (z r) := (ih (by omega) (by omega)).trans hh.symm
-      rw [pow_succ', mul_apply_eq_comp]
-      simp only [z, Nat.cast_add, Nat.cast_one, add_mul, one_mul, ← add_assoc,
-        T, LinearEquiv.coe_toLinearMap, cyclicBlockShift_apply_add] at hprev ⊢
-      rw [hprev]
-  simpa [z, T] using hs m (NeZero.pos m) le_rfl
-
-/-- If the forcing term is confined to one position, the multiplier defect
-divides each of its coefficients, with no bound assumed on the solution. -/
-private theorem dvd_coeff_of_sub_cyclicBlockShift_eq_single (ha : IsUnit (a : ZMod m))
-    (u v : ZMod m → Rˣ) (q : Rˣ) {x : ZMod m × ZMod m → R⸨X⸩}
-    {i j : ZMod m} {y : R⸨X⸩}
-    (h : x - cyclicBlockShift a a (fun p ↦ u p.1 * (v p.2)⁻¹) (fun _ ↦ q) x =
-      Pi.single (i, j) y) (k : ℤ) :
-    (↑((∏ h, u h) * (∏ h, v h)⁻¹ * q ^ ((m : ℤ) * k + i.val - j.val)) - (1 : R)) ∣
-      y.coeff k := by
-  have he := congrFun h (i, j)
-  rw [Pi.sub_apply, Pi.single_eq_same, ← pow_eq_at_of_sub_eq_single ha _ _ _ _ _ _ h] at he
-  refine ⟨-(x (i, j)).coeff k, ?_⟩
-  rw [← he, coeff_sub, coeff_cyclicBlockShift_pow_rank ha, mul_neg, sub_mul, one_mul, neg_sub]
 
 /-- For a Laurent input supported in a single entry, the coefficient
 divisibilities are also sufficient. This works over rings with zero divisors,
@@ -79,32 +69,47 @@ theorem single_mem_range_sub_cyclicBlockShift_iff (ha : IsUnit (a : ZMod m))
       (fun p ↦ u p.1 * (v p.2)⁻¹) (fun _ ↦ q) x) ↔
       ∀ k : ℤ, (↑((∏ h, u h) * (∏ h, v h)⁻¹ *
         q ^ ((m : ℤ) * k + i.val - j.val)) - (1 : R)) ∣ y.coeff k := by
-  classical
-  constructor
-  · rintro ⟨x, hx⟩
-    exact dvd_coeff_of_sub_cyclicBlockShift_eq_single ha u v q hx
-  · intro hd
-    choose z hz using hd
-    let w : R⸨X⸩ :=
-      ⟨fun k ↦ if y.coeff k = 0 then 0 else -z k,
-        y.isPWO_support.mono fun k hk h ↦ hk (by simp [h])⟩
-    let T := (cyclicBlockShift a a (fun p ↦ u p.1 * (v p.2)⁻¹) (fun _ ↦ q)).toLinearMap
-    let b : ZMod m × ZMod m → R⸨X⸩ := Pi.single (i, j) w
-    refine ⟨∑ r ∈ Finset.range m, (T ^ r) b,
-      (Module.End.one_sub_apply_sum_pow_apply T m b).trans ?_⟩
-    funext p
-    rcases p with ⟨s, t⟩
+  let T := (cyclicBlockShift a a (fun p ↦ u p.1 * (v p.2)⁻¹) (fun _ ↦ q)).toLinearMap
+  let t : ZMod m × ZMod m := (a, a)
+  have ho : addOrderOf t = m := by
+    have hu := (AddAut.mulRight ha.unit).addOrderOf_eq (1 : ZMod m)
+    rw [AddAut.mulRight_apply, one_mul, ha.unit_spec, ZMod.addOrderOf_one] at hu
+    simp [t, Prod.addOrderOf, hu]
+  have hT (p : ZMod m × ZMod m) :
+      ∃ A : Module.End R R⸨X⸩, ∀ x, T x (p + t) = A (x p) := by
+    refine ⟨(LinearMap.proj (p + t)).comp (T.comp (LinearMap.single R (fun _ ↦ R⸨X⸩) p)), ?_⟩
+    intro x
+    rcases p with ⟨i, j⟩
+    simp [T, t, Prod.mk_add_mk, cyclicBlockShift_apply_add]
+  -- Read the return map by inserting one position and projecting there after a full turn.
+  let S (p : ZMod m × ZMod m) : Module.End R R⸨X⸩ :=
+    (LinearMap.proj p).comp ((T ^ m).comp (LinearMap.single R (fun _ ↦ R⸨X⸩) p))
+  have hS (x : ZMod m × ZMod m → R⸨X⸩) (p : ZMod m × ZMod m) :
+      (T ^ addOrderOf t) x p = S p (x p) := by
+    rw [ho]
     apply HahnSeries.ext
     funext k
-    rw [Pi.sub_apply, coeff_sub, coeff_cyclicBlockShift_pow_rank ha]
-    by_cases h : (s, t) = (i, j)
-    · obtain ⟨rfl, rfl⟩ := Prod.mk.inj h
-      rw [show b (s, t) = w from Pi.single_eq_same _ _, Pi.single_eq_same]
-      by_cases hy : y.coeff k = 0
-      · simp [w, hy]
-      · simp only [w, ite_eq_right hy, mul_neg, sub_neg_eq_add]
-        rw [add_comm, ← sub_eq_add_neg, hz k, sub_mul, one_mul]
-    · simp [b, Pi.single_eq_of_ne h]
+    simp [S, T, coeff_cyclicBlockShift_pow_rank ha]
+  refine (single_mem_range_sub_shift_iff t (isOfFinAddOrder_of_finite t) T hT S hS
+    (i, j) y).trans ?_
+  constructor
+  · rintro ⟨x, rfl⟩ k
+    refine ⟨x.coeff k, ?_⟩
+    simp [S, T, coeff_cyclicBlockShift_pow_rank ha, sub_mul]
+  · intro hd
+    classical
+    choose z hz using hd
+    let w : R⸨X⸩ :=
+      ⟨fun k ↦ if y.coeff k = 0 then 0 else z k,
+        y.isPWO_support.mono fun k hk h ↦ hk (by simp [h])⟩
+    refine ⟨w, HahnSeries.ext ?_⟩
+    funext k
+    simp only [LinearMap.sub_apply, one_apply_eq_self, S, LinearMap.comp_apply,
+      LinearMap.proj_apply, LinearMap.single_apply, coeff_sub, T,
+      coeff_cyclicBlockShift_pow_rank ha, Pi.single_eq_same]
+    by_cases h : y.coeff k = 0
+    · simp [w, h]
+    · simpa only [w, ite_eq_right h, sub_mul, one_mul] using (hz k).symm
 
 /-- Every allowed integral weight is realized by a single Laurent coefficient
 in column zero. Solvability for all such inputs forces nonresonance. -/
