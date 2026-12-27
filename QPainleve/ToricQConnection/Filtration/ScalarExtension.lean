@@ -7,7 +7,6 @@ module
 
 public import QPainleve.ToricQConnection.Filtration.Defs
 import QPainleve.LinearAlgebra.TensorProduct.Intersection
-import QPainleve.RingTheory.Pure.Basic
 import TauCeti.LinearAlgebra.TensorProduct.Submodule.Basic
 import TauCeti.LinearAlgebra.TensorProduct.Tower
 import TauCeti.LinearAlgebra.TensorProduct.ScalarExtension.Submodule

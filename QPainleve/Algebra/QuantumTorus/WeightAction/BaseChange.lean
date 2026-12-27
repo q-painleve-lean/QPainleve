@@ -7,8 +7,7 @@ module
 
 public import QPainleve.Algebra.QuantumTorus.WeightAction.Basic
 public import QPainleve.LinearAlgebra.TensorProduct.Bilinear
-import QPainleve.Algebra.MonoidAlgebra.Twisted.BaseChange
-import TauCeti.RingTheory.TensorProduct.Maps
+import QPainleve.RingTheory.TensorProduct.CentralBaseChange.Action
 
 /-! # Scalar extension of representations of the oriented quantum torus -/
 
@@ -27,12 +26,12 @@ variable {R : Type*} [CommSemiring R] {q : Rˣ}
 
 variable (S : Type*) [CommSemiring S] [Algebra R S]
 
-local notation "qS" => Units.map (RingHom.toMonoidHom (algebraMap R S)) q
+local notation "qS" => Units.map (algebraMap R S : R →* S) q
 
 /-- Scalar extension on representations uses the canonical comparison of
-twisted algebras and the tensor product of endomorphisms. -/
+twisted algebras and central scalar extension of the original action. -/
 def baseChangeAction : OrientedTorus o hN qS →ₐ[S] Module.End S (S ⊗[R] M) :=
-  ((LinearMap.tensorProductEnd R S M).comp (Algebra.TensorProduct.map (AlgHom.id S S) ρ)).comp
+  (CentralBaseChange.baseChangeAction R S ρ).comp
     (TwistedMonoidAlgebra.baseChange (orientedFactor o hN q) (orientedFactor o hN qS)
       (fun a b ↦ by
         rw [orientedFactor_apply, orientedFactor_apply, ← map_zpow]
@@ -42,8 +41,8 @@ def baseChangeAction : OrientedTorus o hN qS →ₐ[S] Module.End S (S ⊗[R] M)
 @[simp] theorem baseChangeAction_of (m : Multiplicative (Dual ℤ N)) :
     baseChangeAction ρ S (of m) = (ρ (of m)).baseChange S := by
   simp only [baseChangeAction, AlgEquiv.toAlgHom_apply, AlgHom.comp_apply,
-    TwistedMonoidAlgebra.baseChange_symm_of, Algebra.TensorProduct.map_tmul, AlgHom.id_apply,
-    LinearMap.tensorProductEnd_tmul, one_smul]
+    TwistedMonoidAlgebra.baseChange_symm_of, CentralBaseChange.baseChangeAction_tmul_eq_smul,
+    one_smul]
 
 /-- After identifying the extended line with the new coefficient ring,
 the entire bilinear weight action agrees with extension of scalars. -/

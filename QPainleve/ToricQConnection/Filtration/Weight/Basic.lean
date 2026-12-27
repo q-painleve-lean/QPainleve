@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Filtration.Defs
-public import Mathlib.Algebra.Module.Submodule.Bilinear
 import TauCeti.Algebra.Module.Equiv.SpanSingleton
 
 /-!
