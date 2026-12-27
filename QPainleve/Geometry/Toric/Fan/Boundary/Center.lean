@@ -316,14 +316,6 @@ theorem isPullback_binomialCenter :
     ← Spec.map_comp, ← Spec.map_comp, ← CommRingCat.ofHom_comp, ← CommRingCat.ofHom_comp,
     binomialCenterEval_comp_algebraMap]
 
-open Scheme.IdealSheafData in
-/-- The ideal defining the ambient section commutes with arbitrary coefficient changes. -/
-@[simp]
-theorem comap_ker_binomialCenter_finiteFanSchemeMap :
-    (ρ.binomialCenter k hdim hm hprim c).ker.comap (Φ.finiteFanSchemeMap k K) =
-      (ρ.binomialCenter K hdim hm hprim d).ker :=
-  (ker_eq_comap_of_isPullback _ (ρ.isPullback_binomialCenter k K hdim hm hprim c)).symm
-
 end BaseChange
 
 /-- The ray chart of the relative boundary is a smooth relative curve over the coefficient ring. -/
