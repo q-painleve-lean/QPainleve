@@ -43,8 +43,8 @@ cutting out a toric ray on any affine chart. -/
 theorem rayChartIdeal_map_charTwist
     (χ : Multiplicative (dualSemigroup hi σ) →* Rˣ) (ρ : ToricRay σ) :
     (rayChartIdeal hi hσ R ρ).map (AddMonoidAlgebra.charTwist χ : affineChartRing R hi σ →+* _) =
-      rayChartIdeal hi hσ R ρ :=
-  AddSubmonoid.faceIdeal_map_charTwist (rayCharacterFace hi hσ ρ) χ
+      rayChartIdeal hi hσ R ρ := by
+  rw [rayChartIdeal, AddSubmonoid.faceIdeal_def, AddMonoidAlgebra.map_span_of'_charTwist]
 
 section RegularCoordinates
 
