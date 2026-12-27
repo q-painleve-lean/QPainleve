@@ -281,17 +281,17 @@ theorem exists_binomialCenterOnBoundary_eq_of_range_subset_rayChart
 
 variable [IsLocalRing k] in
 /-- Over a local ring the ray chart containing the closed fiber of a section
-already contains the entire section. Its parameter is a unit. -/
+already contains the entire section. Its unit parameter is unique. -/
 theorem exists_binomialCenterOnBoundary_eq_of_mem_rayChart
     (hdim : Module.finrank ℤ N = 2) (hm : m v = 0) (hprim : Function.Surjective m)
     (p : Spec (.of k) ⟶ (Φ.boundaryIdealSheaf k).subscheme)
     (hp : p ≫ (Φ.boundaryIdealSheaf k).subschemeι ≫ Φ.finiteFanSchemeToSpec k = 𝟙 _)
     (hx : (Φ.boundaryIdealSheaf k).subschemeι (p (IsLocalRing.closedPoint k)) ∈
       Set.range (Φ.affineChartι k ρ.toCone)) :
-    ∃ c : kˣ, ρ.binomialCenterOnBoundary k hdim hm hprim c = p := by
-  exact (ρ.exists_binomialCenterOnBoundary_eq_of_range_subset_rayChart k hdim hm hprim p hp
+    ∃! c : kˣ, ρ.binomialCenterOnBoundary k hdim hm hprim c = p :=
+  ρ.exists_binomialCenterOnBoundary_eq_of_range_subset_rayChart k hdim hm hprim p hp
     (Scheme.range_subset_range_of_closedPoint_mem (p ≫ (Φ.boundaryIdealSheaf k).subschemeι)
-      (Φ.affineChartι k ρ.toCone) hx)).exists
+      (Φ.affineChartι k ρ.toCone) hx)
 
 section BaseChange
 
