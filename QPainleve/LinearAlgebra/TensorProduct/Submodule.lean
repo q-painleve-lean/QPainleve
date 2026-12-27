@@ -7,9 +7,19 @@ module
 
 public import Mathlib.LinearAlgebra.TensorProduct.Tower
 
-/-! # Scalar extension of cyclic submodules -/
+/-! # Tensoring submodule inclusions and cyclic submodules -/
 
 public section
+
+/-- If the inclusion of `P` in the ambient module remains injective after
+tensoring by `A`, its inclusion in any intermediate submodule does as well. -/
+theorem Submodule.injective_lTensor_inclusion {R M A : Type*} [CommSemiring R]
+    [AddCommMonoid M] [Module R M] [AddCommMonoid A] [Module R A]
+    {P Q : Submodule R M} (h : P ≤ Q) (hi : Function.Injective (P.subtype.lTensor A)) :
+    Function.Injective ((inclusion h).lTensor A) := by
+  apply Function.Injective.of_comp (f := Q.subtype.lTensor A)
+  rw [← LinearMap.coe_comp, ← LinearMap.lTensor_comp, subtype_comp_inclusion]
+  exact hi
 
 variable {R M : Type*} (A : Type*) [CommSemiring R] [Semiring A] [Algebra R A]
   [AddCommMonoid M] [Module R M]

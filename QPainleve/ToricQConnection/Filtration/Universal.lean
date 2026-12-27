@@ -23,7 +23,7 @@ open Submodule
 
 namespace QPainleve.ToricQConnection.Filtration
 
-variable {ι R M : Type*} [Fintype ι] [Ring R] [AddCommGroup M] [Module R M]
+variable {ι R M : Type*} [Fintype ι] [Semiring R] [AddCommMonoid M] [Module R M]
   {F : ι → ℤ → Submodule R M} {d : ι → ℤ} {j : ι}
 
 /-- Admissible intersections exhaust a step if every tuple with that coordinate
@@ -54,7 +54,7 @@ theorem iInf_eq_bot_of_vanishing (ha : ∀ i, Antitone (F i)) (hex : ∀ i, ⨆ 
   rw [← and_forall_ne j]
   exact ⟨(mem_iInf _).mp hx _, fun i e ↦ by simpa [e] using hh i⟩
 
-variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
+variable {R M : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
   {F : ι → ℤ → Submodule R M}
 
 /-- Tensor injectivity on the positive intersections suffices for tensor
@@ -76,7 +76,7 @@ theorem injective_lTensor_step (ha : ∀ i, Antitone (F i)) (hex : ∀ i, ⨆ n,
 /-- After changing the base, vanishing of the recomputed intersections of
 negative expected rank forces separatedness of each positive-weight filtration. -/
 theorem iInf_baseChange_eq_bot (ha : ∀ i, Antitone (F i)) (hex : ∀ i, ⨆ n, F i n = ⊤)
-    (hj : 0 < d j) {S : Type*} [Ring S] [Algebra R S]
+    (hj : 0 < d j) {S : Type*} [Semiring S] [Algebra R S]
     (hz : ∀ h, 1 < h ⬝ᵥ d → (⨅ i, (F i (h i)).baseChange S) = ⊥) :
     ⨅ n, (F j n).baseChange S = ⊥ := by
   refine iInf_eq_bot_of_vanishing (F := fun i n ↦ (F i n).baseChange S)

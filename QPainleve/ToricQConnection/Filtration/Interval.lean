@@ -8,6 +8,7 @@ module
 public import QPainleve.ToricQConnection.Filtration.Grade
 public import QPainleve.Algebra.Module.Filtration.Simultaneous
 import QPainleve.LinearAlgebra.Exact.BaseChange
+import QPainleve.LinearAlgebra.TensorProduct.Submodule
 import TauCeti.RingTheory.LocalProperties.Fiber.Splitting
 
 /-! # Positive intervals of a toric filtration -/
@@ -23,14 +24,6 @@ variable {ι R M : Type*} [Fintype ι] [CommRing R] [AddCommGroup M] [Module R M
   (hf : HasExpectedFibers F d) (ha : ∀ i, Antitone (F i))
   (hd : 0 ≤ d) (hr : r ⬝ᵥ d < 1) (hl : l ≤ r)
 
-include hf hr in
-private theorem injective_lTensor_inclusion (p : Ideal R) [p.IsMaximal] :
-    Function.Injective
-      ((inclusion (antitone_intersectionStep F ha hl)).lTensor p.ResidueField) := by
-  apply Function.Injective.of_comp (f := (intersectionStep F l).subtype.lTensor p.ResidueField)
-  rw [← LinearMap.coe_comp, ← lTensor_comp, subtype_comp_inclusion]
-  exact hf.injective r hr p
-
 include hf hd hr in
 /-- In a positive interval the inclusion of intersections is split.
 Only injectivity on closed fibers is needed for the splitting. -/
@@ -42,7 +35,7 @@ theorem exists_leftInverse_inclusion :
   have := hf.finite r hr
   let f := inclusion (antitone_intersectionStep F ha hl)
   exact f.exists_leftInverse_iff_forall_injective_lTensor_residueField.mpr fun p _ ↦
-    hf.injective_lTensor_inclusion ha hr hl p
+    injective_lTensor_inclusion (antitone_intersectionStep F ha hl) (hf.injective r hr p)
 
 include hf ha hd hr hl in
 /-- The window quotient is finite projective even without scalar operators

@@ -8,6 +8,7 @@ module
 public import QPainleve.Algebra.Module.Filtration.Intersection
 public import QPainleve.RingTheory.LocalProperties.Fiber.Exhaustion
 public import Mathlib.LinearAlgebra.Matrix.DotProduct
+import QPainleve.LinearAlgebra.TensorProduct.Submodule
 
 /-!
 # Grade ranks of toric filtrations
@@ -22,7 +23,7 @@ open Module TensorProduct LinearMap Submodule Submodule.IntersectionStep
 
 namespace QPainleve.ToricQConnection.Filtration
 
-variable {R M ι : Type*} [Ring R] [AddCommGroup M] [Module R M]
+variable {R M ι : Type*} [Semiring R] [AddCommMonoid M] [Module R M]
   {F : ι → ℤ → Submodule R M} {j : ι} {s : ℤ} {h : ι → ℤ}
 variable [Fintype ι] {d : ι → ℤ}
 
@@ -78,6 +79,9 @@ theorem exists_mem_intersectionStep (ha : ∀ i, Antitone (F i)) (hex : ∀ i, �
   apply antitone_intersectionStep F ha hb
   rw [mem_intersectionStep]
   exact (Function.forall_update_iff a (fun i n ↦ x ∈ F i n)).2 ⟨hx, fun i _ ↦ ha' i⟩
+
+variable {R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
+  {F : ι → ℤ → Submodule R M}
 
 /-- Pointwise minima give upper bounds for pairs of images in the grade. -/
 theorem directed_range_toGrade (ha : ∀ i, Antitone (F i)) (hd : 0 ≤ d) :
@@ -139,16 +143,14 @@ theorem finite_projective_grade (ha : ∀ i, Antitone (F i)) (hex : ∀ i, ⨆ n
   let f (b : I) := nextInclusion (ha j) b.val
   let g (b : I) := toGrade F b.property.1
   have he (b : I) := exact_toGrade (ha j) b.property.1
-  have hc (b : I) : (intersectionStep F b.val).subtype ∘ₗ f b =
-      (intersectionStep F (b.val + Pi.single j 1)).subtype := by
-    ext x
-    simp [f]
   have hi (b : I) (p : Ideal R) [p.IsMaximal] :
       Function.Injective ((f b).lTensor p.ResidueField) := by
-    apply Function.Injective.of_comp
-      (f := (intersectionStep F b.val).subtype.lTensor p.ResidueField)
-    rw [← coe_comp, ← lTensor_comp, hc]
-    exact (hr.injective _ (hn b) p)
+    have hle : intersectionStep F (b.val + Pi.single j 1) ≤ intersectionStep F b.val := by
+      rw [add_single_eq_inf (ha j)]
+      exact inf_le_left
+    have heq : f b = inclusion hle := by ext x; simp [f]
+    rw [heq]
+    exact injective_lTensor_inclusion hle (hr.injective _ (hn b) p)
   have hf (b : I) (p : Ideal R) [p.IsMaximal] :
       Function.Exact ((f b).lTensor p.ResidueField)
         ((g b).lTensor p.ResidueField) := by

@@ -7,7 +7,6 @@ module
 
 public import QPainleve.ToricQConnection.Filtration.Interval
 public import QPainleve.Algebra.Module.Filtration.Coefficient.Basic
-public import TauCeti.LinearAlgebra.TensorProduct.Subquotient
 import all QPainleve.Algebra.Module.Filtration.Intersection
 
 /-! # Simultaneous coefficients of a positive filtration interval -/
