@@ -7,7 +7,6 @@ module
 
 public import QPainleve.LinearAlgebra.Matrix.Determinant.UnitLocus
 public import QPainleve.LinearAlgebra.Matrix.BaseChange
-import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 
 /-!
 # Invertibility for linear matrix evaluations after scalar extension
@@ -70,14 +69,7 @@ theorem unitLocus_eq_univ_iff_exists_smooth :
 theorem unitLocus_detLinearCombination_eq {τ : Type*} [Fintype τ] {w : τ → M}
     (hw : Submodule.span R (Set.range w) = ⊤) :
     unitLocus (detLinearCombination (E ∘ v)) = unitLocus (detLinearCombination (E ∘ w)) := by
-  ext x
-  let K := AlgebraicClosure x.asIdeal.ResidueField
-  have he : x = (⟨RingHom.ker (algebraMap R K), RingHom.ker_isPrime _⟩ : PrimeSpectrum R) := by
-    apply PrimeSpectrum.ext
-    change x.asIdeal = RingHom.ker (algebraMap R K)
-    rw [IsScalarTower.algebraMap_eq R x.asIdeal.ResidueField K,
-      RingHom.ker_comp_of_injective _ (algebraMap x.asIdeal.ResidueField K).injective,
-      Ideal.ker_algebraMap_residueField]
-  rw [he, ker_mem_detLinearCombination_iff E hv, ker_mem_detLinearCombination_iff E hw]
+  apply unitLocus_detLinearCombination_eq_of_span_eq
+  rw [Set.range_comp, Set.range_comp, ← Submodule.map_span, ← Submodule.map_span, hv, hw]
 
 end LinearMap

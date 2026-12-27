@@ -7,6 +7,7 @@ module
 
 public import QPainleve.RingTheory.MvPolynomial.UnitLocus
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+import TauCeti.LinearAlgebra.Matrix.MvPolynomial.Basic
 
 /-!
 # Invertible elements in a linear family of matrices
@@ -33,11 +34,8 @@ theorem detLinearCombination_def (A : σ → Matrix n n R) :
 @[simp]
 theorem eval₂_detLinearCombination (f : R →+* S) (v : σ → S) (A : σ → Matrix n n R) :
     eval₂ f v (detLinearCombination A) = (∑ i, v i • (A i).map f).det := by
-  change eval₂Hom f v _ = _
-  rw [detLinearCombination, RingHom.map_det]
-  congr 1
-  ext i j
-  simp [Matrix.sum_apply]
+  let := f.toAlgebra
+  exact Matrix.aeval_det_sum_X_smul_map_C A v
 
 @[simp]
 theorem map_detLinearCombination (f : R →+* S) (A : σ → Matrix n n R) :
@@ -64,13 +62,48 @@ theorem ker_mem_unitLocus_detLinearCombination_iff {K : Type*} [Field K] [Infini
       ∃ G ∈ Submodule.span K (Set.range fun i ↦ (A i).map f), IsUnit G := by
   rw [ker_mem_unitLocus_iff_exists, exists_isUnit_span_iff]
 
+/-- An invertible combination over any ring places its spectrum over the open. -/
+theorem range_comap_subset_unitLocus_detLinearCombination (f : R →+* S)
+    {A : σ → Matrix n n R}
+    (h : ∃ G ∈ Submodule.span S (Set.range fun i ↦ (A i).map f), IsUnit G) :
+    Set.range (comap f) ⊆ unitLocus (detLinearCombination A) := by
+  obtain ⟨v, hv⟩ := (exists_isUnit_span_iff _ _).mp h
+  exact range_comap_subset_unitLocus f (v := v) hv
+
 /-- An invertible combination over any faithfully flat extension forces
 the determinant open to cover the base. -/
 theorem unitLocus_detLinearCombination_eq_univ [Algebra R S] [Module.FaithfullyFlat R S]
     {A : σ → Matrix n n R}
     (h : ∃ G ∈ Submodule.span S (Set.range fun i ↦ (A i).map (algebraMap R S)), IsUnit G) :
     unitLocus (detLinearCombination A) = Set.univ := by
-  obtain ⟨v, hv⟩ := (exists_isUnit_span_iff _ _).mp h
-  exact unitLocus_eq_univ_of_isUnit (p := detLinearCombination A) (v := v) hv
+  apply Set.eq_univ_of_univ_subset
+  rw [← Set.range_eq_univ.mpr (comap_surjective_of_faithfullyFlat (A := R) (B := S))]
+  exact range_comap_subset_unitLocus_detLinearCombination _ h
+
+variable {τ : Type*} [Fintype τ] {A : σ → Matrix n n R} {B : τ → Matrix n n R}
+
+/-- Enlarging the span preserves invertibility on the original open. -/
+theorem unitLocus_detLinearCombination_mono
+    (h : Submodule.span R (Set.range A) ≤ Submodule.span R (Set.range B)) :
+    unitLocus (detLinearCombination A) ⊆ unitLocus (detLinearCombination B) := by
+  let T := Localization.Away (detLinearCombination A)
+  rw [← range_comap_away]
+  apply range_comap_subset_unitLocus_detLinearCombination
+  obtain ⟨G, hG, hu⟩ := (exists_isUnit_span_iff (algebraMap R T) A).mpr
+    ⟨_, isUnit_aeval_away _⟩
+  refine ⟨G, ?_, hu⟩
+  suffices Submodule.span T (Set.range fun i ↦ (A i).map (algebraMap R T)) ≤
+      Submodule.span T (Set.range fun i ↦ (B i).map (algebraMap R T)) from this hG
+  have hm := Submodule.map_mono (f := (Algebra.linearMap R T).mapMatrix) h
+  rw [Submodule.map_span, Submodule.map_span, ← Set.range_comp, ← Set.range_comp] at hm
+  exact Submodule.span_le.mpr
+    ((Submodule.subset_span.trans hm).trans (Submodule.span_le_restrictScalars R T _))
+
+/-- The determinant open depends only on the span of the matrices. -/
+theorem unitLocus_detLinearCombination_eq_of_span_eq
+    (h : Submodule.span R (Set.range A) = Submodule.span R (Set.range B)) :
+    unitLocus (detLinearCombination A) = unitLocus (detLinearCombination B) :=
+  Set.Subset.antisymm (unitLocus_detLinearCombination_mono h.le)
+    (unitLocus_detLinearCombination_mono h.ge)
 
 end Matrix

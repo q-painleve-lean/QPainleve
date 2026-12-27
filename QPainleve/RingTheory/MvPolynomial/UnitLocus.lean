@@ -84,17 +84,22 @@ theorem faithfullyFlat_away_iff (p : MvPolynomial σ R) :
   rw [← range_comap_away, Set.range_eq_univ]
   exact ⟨fun _ ↦ comap_surjective_of_faithfullyFlat, Module.FaithfullyFlat.of_comap_surjective⟩
 
+/-- A unit value places the entire image of the coefficient morphism in the open. -/
+theorem range_comap_subset_unitLocus (f : R →+* S) {p : MvPolynomial σ R} {v : σ → S}
+    (hv : IsUnit (eval₂ f v p)) : Set.range (comap f) ⊆ unitLocus p := by
+  rintro _ ⟨y, rfl⟩
+  refine ⟨comap (eval₂Hom f v) y, ?_, ?_⟩
+  · exact Ideal.notMem_of_isUnit y.asIdeal hv
+  · rw [← comap_comp_apply]
+    exact congrArg (fun g ↦ comap g y) (RingHom.ext (eval₂Hom_C f v))
+
 /-- A unit value over a faithfully flat algebra forces the open to cover the base. -/
 theorem unitLocus_eq_univ_of_isUnit [Algebra R S] [Module.FaithfullyFlat R S]
     {p : MvPolynomial σ R} {v : σ → S} (hv : IsUnit (aeval v p)) :
     unitLocus p = Set.univ := by
-  apply Set.eq_univ_of_forall
-  intro x
-  obtain ⟨y, rfl⟩ := comap_surjective_of_faithfullyFlat (A := R) (B := S) x
-  refine ⟨comap (aeval v).toRingHom y, ?_, ?_⟩
-  · exact Ideal.notMem_of_isUnit y.asIdeal hv
-  · rw [← comap_comp_apply]
-    exact congrArg (fun f ↦ comap f y) (aeval v).comp_algebraMap
+  apply Set.eq_univ_of_univ_subset
+  rw [← Set.range_eq_univ.mpr (comap_surjective_of_faithfullyFlat (A := R) (B := S))]
+  exact range_comap_subset_unitLocus _ (v := v) hv
 
 /-- The images of the variables in the universal localization give a unit value. -/
 theorem isUnit_aeval_away (p : MvPolynomial σ R) :
