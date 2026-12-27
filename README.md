@@ -42,8 +42,11 @@ lake build
 
 ## Merging
 
-Workers submit finished PRs. Review runs only four rubrics (`[review]` in
-[tauceti.toml](tauceti.toml)): `correctness`, `reuse`, `scope` and `placement`. Once all four
-are green on the current head and CI passes, [auto-merge.yml](.github/workflows/auto-merge.yml)
-enqueues the PR and the merge queue builds the combined commit before it lands. Changes outside
-`QPainleve/` (workflows, scripts, Lake configuration) always need a human merge.
+Workers submit independent PRs against `main`. See [AGENTS.md](AGENTS.md) for the
+pre-push checks and review guidance. [tauceti.toml](tauceti.toml) lists the active review
+rubrics under `[review]` and the required CI checks under `[merge]`.
+
+Once every configured rubric approves the current head and CI passes,
+[auto-merge.yml](.github/workflows/auto-merge.yml) enqueues eligible PRs. The merge queue
+builds the combined commit before it lands. Changes outside `QPainleve/` (including workflows,
+scripts, Lake configuration and repository instructions) require a human merge.
