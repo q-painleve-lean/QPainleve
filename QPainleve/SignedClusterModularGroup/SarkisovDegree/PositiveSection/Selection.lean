@@ -6,9 +6,10 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Data.Finset.Sort
 public import Mathlib.Order.Fin.Basic
+public import Mathlib.Order.Prod.Lex.Basic
 
-import Mathlib.Data.Finset.Preimage
 import QPainleve.Data.Fin.Finset
 
 /-!
@@ -26,11 +27,11 @@ public section
 
 namespace QPainleve
 
-variable {ι ι' κ : Type*} [LinearOrder ι] [LinearOrder ι'] [LinearOrder κ]
+variable {ι κ α : Type*} [LinearOrder ι] [LinearOrder κ] [LinearOrder α]
 
-/-- A selection of up to `steps` stages from the positive-order section stages `s`.
+/-- A selection of up to `steps` stages from the candidate stages `s`.
 Larger base orders take priority, with earlier stages taking priority in a tie. -/
-structure IsPositiveSectionSelection (s : Finset ι) (order : ι → ℤ) (steps : ℕ)
+structure IsPositiveSectionSelection (s : Finset ι) (order : ι → α) (steps : ℕ)
     (selected : Finset ι) : Prop where
   /-- The selected stages belong to the section. -/
   subset : selected ⊆ s
@@ -41,32 +42,89 @@ structure IsPositiveSectionSelection (s : Finset ι) (order : ι → ℤ) (steps
   /-- All unselected stages have order bounded by each selected order. -/
   order_le : ∀ i ∈ selected, ∀ j ∈ s, j ∉ selected → order j ≤ order i
 
+/-- The first `steps` candidates in decreasing order, breaking ties by increasing stage.
+The caller supplies the candidate set, so positivity is a separate geometric condition. -/
+def positiveSectionSelection (s : Finset ι) (order : ι → α) (steps : ℕ) : Finset ι :=
+  let key (i : ι) := toLex (OrderDual.toDual (order i), i)
+  let r (i j : ι) := key i ≤ key j
+  let : DecidableRel r := fun i j ↦ inferInstanceAs (Decidable (key i ≤ key j))
+  let : IsTrans ι r := ⟨fun _ _ _ ↦ le_trans⟩
+  let : Std.Total r := ⟨fun i j ↦ le_total (key i) (key j)⟩
+  let : Std.Antisymm r := ⟨fun _ _ hij hji ↦
+    congrArg (fun x ↦ (ofLex x).2) (le_antisymm hij hji)⟩
+  ((s.sort r).take steps).toFinset
+
+/-- Sorting by the two priorities fills exactly the requested number of available slots. -/
+theorem isPositiveSectionSelection (s : Finset ι) (order : ι → α) (steps : ℕ) :
+    IsPositiveSectionSelection s order steps (positiveSectionSelection s order steps) := by
+  unfold positiveSectionSelection
+  extract_lets key r _ _ _ _
+  let ordered := s.sort r
+  let top := (ordered.take steps).toFinset
+  have hsorted : ordered.Pairwise r := s.pairwise_sort r
+  have horder (i) (hi : i ∈ top) (j) (hj : j ∈ s) (hj' : j ∉ top) :
+      order j ≤ order i ∧ (order i = order j → i ≤ j) := by
+    have hm : j ∈ ordered.take steps ++ ordered.drop steps := by
+      rw [List.take_append_drop]
+      exact (Finset.mem_sort r).mpr hj
+    have htail := (List.mem_append.mp hm).resolve_left (mt List.mem_toFinset.mpr hj')
+    exact Prod.Lex.toLex_le_toLex'.mp
+      (hsorted.rel_of_mem_take_of_mem_drop (List.mem_toFinset.mp hi) htail)
+  refine ⟨fun _ hi ↦ (Finset.mem_sort r).mp (List.mem_of_mem_take (List.mem_toFinset.mp hi)),
+    ?_, ?_, fun i hi j hj hj' ↦ (horder i hi j hj hj').1⟩
+  · exact (List.toFinset_card_of_nodup ((s.sort_nodup r).sublist
+      (List.take_sublist steps ordered))).trans (by rw [List.length_take, Finset.length_sort])
+  · intro i hi j hj hji hle
+    by_contra hj'
+    obtain ⟨h, ht⟩ := horder i hi j hj hj'
+    exact hji.not_ge (ht (le_antisymm hle h))
+
 namespace IsPositiveSectionSelection
 
-variable {s selected : Finset ι} {order : ι → ℤ} {steps : ℕ}
+variable {s selected : Finset ι} {order : ι → α} {steps : ℕ}
 
-/-- With no positive section stages, the selection is empty for any number of steps. -/
-@[simp]
-theorem empty_iff : IsPositiveSectionSelection ∅ order steps selected ↔ selected = ∅ := by
-  refine ⟨fun h ↦ Finset.subset_empty.mp h.subset, ?_⟩
-  rintro rfl
-  exact ⟨Finset.Subset.rfl, by simp, by simp, by simp⟩
+/-- The two priorities and the cardinality determine the selected set uniquely. -/
+theorem iff_eq :
+    IsPositiveSectionSelection s order steps selected ↔
+      selected = positiveSectionSelection s order steps := by
+  have h := isPositiveSectionSelection s order steps
+  refine ⟨fun g ↦ ?_, fun he ↦ he.symm ▸ h⟩
+  have hc := g.card_eq.trans h.card_eq.symm
+  by_contra hne
+  obtain ⟨i, hi, hi'⟩ := Finset.not_subset.mp fun hs ↦
+    hne (Finset.eq_of_subset_of_card_le hs hc.ge)
+  obtain ⟨j, hj, hj'⟩ := Finset.not_subset.mp fun hs ↦
+    hne (Finset.eq_of_subset_of_card_le hs hc.le).symm
+  rcases lt_or_ge i j with hij | hij
+  · exact hi' (h.mem_of_lt_of_le j hj i (g.subset hi) hij (g.order_le i hi j (h.subset hj) hj'))
+  · have hji := lt_of_le_of_ne hij (fun he ↦ hj' (he.symm ▸ hi))
+    exact hj' (g.mem_of_lt_of_le i hi j (h.subset hj) hji (h.order_le j hj i (g.subset hi) hi'))
 
-/-- If no further pivot is required, the selection is empty. -/
-@[simp]
-theorem zero_iff : IsPositiveSectionSelection s order 0 selected ↔ selected = ∅ := by
-  refine ⟨fun h ↦ Finset.card_eq_zero.mp (by simpa using h.card_eq), ?_⟩
-  rintro rfl
-  exact ⟨Finset.empty_subset _, by simp, by simp, by simp⟩
+/-- A lower cutoff restricts only the number of slots. The selected stages still
+have priority among all candidates, including those below the cutoff. -/
+theorem of_filter_lt {c : α}
+    (h : IsPositiveSectionSelection (s.filter fun i ↦ c < order i) order steps selected) :
+    IsPositiveSectionSelection s order
+      (min steps (s.filter fun i ↦ c < order i).card) selected where
+  subset := h.subset.trans (Finset.filter_subset ..)
+  card_eq :=
+    h.card_eq.trans (min_eq_left ((min_le_right ..).trans (Finset.card_filter_le ..))).symm
+  mem_of_lt_of_le i hi j hj hji hle :=
+    h.mem_of_lt_of_le i hi j (Finset.mem_filter.mpr
+      ⟨hj, ((Finset.mem_filter.mp (h.subset hi)).2).trans_le hle⟩) hji hle
+  order_le i hi j hj hj' := by
+    by_cases hpos : c < order j
+    · exact h.order_le i hi j (Finset.mem_filter.mpr ⟨hj, hpos⟩) hj'
+    · exact (le_of_not_gt hpos).trans (Finset.mem_filter.mp (h.subset hi)).2.le
 
 /-- The earliest stage of maximal order belongs to every selection with a positive slot count. -/
-theorem mem_of_earliest_max (h : IsPositiveSectionSelection s order (steps + 1) selected)
-    {p : ι} (hp : p ∈ s) (hmax : ∀ i ∈ s, order i ≤ order p)
+theorem mem_of_earliest_max (h : IsPositiveSectionSelection s order steps selected)
+    (hsteps : 0 < steps) {p : ι} (hp : p ∈ s) (hmax : ∀ i ∈ s, order i ≤ order p)
     (hearly : ∀ i ∈ s, i < p → order i < order p) : p ∈ selected := by
   by_contra hmissing
   have hcard : 0 < selected.card := by
     rw [h.card_eq]
-    exact lt_min (Nat.zero_lt_succ _) (Finset.card_pos.mpr ⟨p, hp⟩)
+    exact lt_min hsteps (Finset.card_pos.mpr ⟨p, hp⟩)
   obtain ⟨i, hi⟩ := Finset.card_pos.mp hcard
   have heq := le_antisymm (hmax i (h.subset hi)) (h.order_le i hi p hp hmissing)
   have hpi : p < i := lt_of_le_of_ne (le_of_not_gt fun hlt ↦
@@ -91,72 +149,74 @@ theorem erase (h : IsPositiveSectionSelection s order (steps + 1) selected)
     exact h.order_le i (Finset.mem_of_mem_erase hi) j hjs
       (fun hmem ↦ hj' (Finset.mem_erase.mpr ⟨hne, hmem⟩))
 
-/-- An increasing reindexing preserves the selection when it preserves the section orders. -/
-theorem map_iff (e : κ ↪o ι) (s selected : Finset κ) (order' : κ → ℤ)
-    (horder : ∀ i ∈ s, order (e i) = order' i) :
-    IsPositiveSectionSelection (s.map e.toEmbedding) order steps (selected.map e.toEmbedding) ↔
-      IsPositiveSectionSelection s order' steps selected := by
-  constructor
-  · intro h
-    have hsub : selected ⊆ s := Finset.map_subset_map.mp h.subset
-    refine ⟨hsub, by simpa only [Finset.card_map] using h.card_eq, ?_, ?_⟩
-    · intro i hi j hj hji hle
-      apply (Finset.mem_map' e.toEmbedding).mp
-      refine h.mem_of_lt_of_le _ (Finset.mem_map_of_mem _ hi) _ (Finset.mem_map_of_mem _ hj)
-        (e.strictMono hji) ?_
-      simpa only [RelEmbedding.coe_toEmbedding, horder i (hsub hi), horder j hj] using hle
-    · intro i hi j hj hj'
-      rw [← horder j hj, ← horder i (hsub hi)]
-      exact h.order_le _ (Finset.mem_map_of_mem _ hi) _ (Finset.mem_map_of_mem _ hj)
-        (fun hm ↦ hj' ((Finset.mem_map' _).mp hm))
-  · intro h
-    refine ⟨Finset.map_subset_map.mpr h.subset, ?_, ?_, ?_⟩
-    · simpa only [Finset.card_map] using h.card_eq
-    · intro i hi j hj hji hle
-      obtain ⟨i₀, hi₀, rfl⟩ := Finset.mem_map.mp hi
-      obtain ⟨j₀, hj₀, rfl⟩ := Finset.mem_map.mp hj
-      refine Finset.mem_map_of_mem _ (h.mem_of_lt_of_le i₀ hi₀ j₀ hj₀ (e.lt_iff_lt.mp hji) ?_)
-      simpa only [RelEmbedding.coe_toEmbedding, horder i₀ (h.subset hi₀), horder j₀ hj₀] using hle
-    · intro i hi j hj hj'
-      obtain ⟨i₀, hi₀, rfl⟩ := Finset.mem_map.mp hi
-      obtain ⟨j₀, hj₀, rfl⟩ := Finset.mem_map.mp hj
-      simpa only [RelEmbedding.coe_toEmbedding, horder i₀ (h.subset hi₀), horder j₀ hj₀] using
-        h.order_le i₀ hi₀ j₀ hj₀ (fun hjmem ↦ hj' (Finset.mem_map_of_mem _ hjmem))
+end IsPositiveSectionSelection
 
-/-- Transport a selection between two copies of the retained stages, with the same orders and
-relative stage order. The transported selection has the same sum of orders. -/
-theorem exists_reindex (h : IsPositiveSectionSelection s order steps selected)
-    (source : κ ↪o ι) (target : κ ↪o ι') (retained : Finset κ)
-    (hs : s = retained.map source.toEmbedding) (order' : ι' → ℤ)
-    (horder : ∀ i ∈ retained, order' (target i) = order (source i)) :
-    ∃ indices ⊆ retained, selected = indices.map source.toEmbedding ∧
-      IsPositiveSectionSelection (retained.map target.toEmbedding) order' steps
-        (indices.map target.toEmbedding) ∧
-      (∑ i ∈ indices.map target.toEmbedding, order' i) = ∑ i ∈ selected, order i := by
-  subst s
-  obtain ⟨indices, hsub, rfl⟩ := Finset.subset_map_iff.mp h.subset
-  refine ⟨indices, hsub, rfl, ?_, ?_⟩
-  · exact (map_iff target retained indices (order ∘ source) horder).mpr
-      ((map_iff source retained indices (order ∘ source) (fun _ _ ↦ rfl)).mp h)
-  · simp only [Finset.sum_map, RelEmbedding.coe_toEmbedding]
-    exact Finset.sum_congr rfl (fun i hi ↦ horder i (hsub hi))
+variable {order : ι → α} {steps : ℕ}
+
+@[simp]
+theorem positiveSectionSelection_zero (s : Finset ι) (order : ι → α) :
+    positiveSectionSelection s order 0 = ∅ :=
+  Finset.card_eq_zero.mp (by simpa using (isPositiveSectionSelection s order 0).card_eq)
+
+@[simp]
+theorem positiveSectionSelection_empty (order : ι → α) (steps : ℕ) :
+    positiveSectionSelection ∅ order steps = ∅ :=
+  Finset.subset_empty.mp (isPositiveSectionSelection ∅ order steps).subset
+
+/-- Selection commutes with increasing reindexings preserving the orders on the candidates. -/
+theorem positiveSectionSelection_map (e : κ ↪o ι) (t : Finset κ) (order' : κ → α)
+    (horder : ∀ i ∈ t, order (e i) = order' i) :
+    positiveSectionSelection (t.map e.toEmbedding) order steps =
+      (positiveSectionSelection t order' steps).map e.toEmbedding := by
+  symm
+  apply IsPositiveSectionSelection.iff_eq.mp
+  have h := isPositiveSectionSelection t order' steps
+  refine ⟨Finset.map_subset_map.mpr h.subset, ?_, ?_, ?_⟩
+  · simpa only [Finset.card_map] using h.card_eq
+  · intro i hi j hj hji hle
+    obtain ⟨i₀, hi₀, rfl⟩ := Finset.mem_map.mp hi
+    obtain ⟨j₀, hj₀, rfl⟩ := Finset.mem_map.mp hj
+    refine Finset.mem_map_of_mem _ (h.mem_of_lt_of_le i₀ hi₀ j₀ hj₀ (e.lt_iff_lt.mp hji) ?_)
+    simpa only [RelEmbedding.coe_toEmbedding, horder i₀ (h.subset hi₀), horder j₀ hj₀] using hle
+  · intro i hi j hj hj'
+    obtain ⟨i₀, hi₀, rfl⟩ := Finset.mem_map.mp hi
+    obtain ⟨j₀, hj₀, rfl⟩ := Finset.mem_map.mp hj
+    simpa only [RelEmbedding.coe_toEmbedding, horder i₀ (h.subset hi₀), horder j₀ hj₀] using
+      h.order_le i₀ hi₀ j₀ hj₀ (fun hjmem ↦ hj' (Finset.mem_map_of_mem _ hjmem))
+
+/-- The fiber coefficient after subtracting the orders of the selected pivots.
+Both the candidates and their orders are read on the original tower. -/
+def preparedFiberCoefficient (s : Finset ι) (order : ι → ℤ) (steps : ℕ) (a : ℤ) : ℤ :=
+  a - ∑ i ∈ positiveSectionSelection s order steps, order i
+
+theorem preparedFiberCoefficient_def (s : Finset ι) (order : ι → ℤ) (steps : ℕ) (a : ℤ) :
+    preparedFiberCoefficient s order steps a =
+      a - ∑ i ∈ positiveSectionSelection s order steps, order i := (rfl)
+
+@[simp]
+theorem preparedFiberCoefficient_zero (s : Finset ι) (order : ι → ℤ) (a : ℤ) :
+    preparedFiberCoefficient s order 0 a = a := by
+  simp [preparedFiberCoefficient]
 
 /-- Transport the selection through a pivot at the earliest maximal stage `p` when the
 reverse center is off the positive section and the remaining stages retain their orders.
 If the new fiber coefficient is `a - order p`, subtracting the remaining selected orders
 gives the same final coefficient as subtracting all originally selected orders from `a`. -/
-theorem of_pivot {n k : ℕ} {s selected : Finset (Fin (n + 1))}
+theorem positiveSectionSelection_pivot {n : ℕ} {s : Finset (Fin (n + 1))}
     {order : Fin (n + 1) → ℤ} {s' : Finset (Fin (1 + n))}
-    {order' : Fin (1 + n) → ℤ} (h : IsPositiveSectionSelection s order (k + 1) selected)
+    {order' : Fin (1 + n) → ℤ} (k : ℕ)
     {p : Fin (n + 1)} (hp : p ∈ s)
     (hmax : ∀ i ∈ s, order i ≤ order p)
     (hearly : ∀ i ∈ s, i < p → order i < order p)
     (hhead : Fin.castAdd n (0 : Fin 1) ∉ s')
     (hstages : ∀ i : Fin n, i.natAdd 1 ∈ s' ↔ p.succAbove i ∈ s)
     (horder : ∀ i : Fin n, p.succAbove i ∈ s → order' (i.natAdd 1) = order (p.succAbove i)) :
-    ∃ selected', IsPositiveSectionSelection s' order' k selected' ∧
+    let selected := positiveSectionSelection s order (k + 1)
+    let selected' := positiveSectionSelection s' order' k
+    s'.card = s.card - 1 ∧
       (∀ i : Fin n, i.natAdd 1 ∈ selected' ↔ p.succAbove i ∈ selected) ∧
-      ∀ a : ℤ, a - order p - (∑ i ∈ selected', order' i) = a - ∑ i ∈ selected, order i := by
+      ∀ a : ℤ, preparedFiberCoefficient s' order' k (a - order p) =
+        preparedFiberCoefficient s order (k + 1) a := by
   let retained := Finset.univ.filter (fun i : Fin n ↦ p.succAbove i ∈ s)
   have hs : s.erase p = retained.map (Fin.succAboveOrderEmb p).toEmbedding := by
     ext i
@@ -171,11 +231,21 @@ theorem of_pivot {n k : ℕ} {s selected : Finset (Fin (n + 1))}
   have hs' : s' = retained.map (Fin.natAddOrderEmb 1).toEmbedding :=
     s'.eq_map_natAddEmb_of_mem (fun l ↦ p.succAbove l ∈ s)
       (fun j ↦ Subsingleton.elim j 0 ▸ hhead) hstages
-  have hmem := h.mem_of_earliest_max hp hmax hearly
-  obtain ⟨indices, -, hindices, hselected', hsum⟩ := (h.erase hmem).exists_reindex
-    (Fin.succAboveOrderEmb p) (Fin.natAddOrderEmb 1) retained hs order'
-    (fun i hi ↦ horder i (Finset.mem_filter.mp hi).2)
-  refine ⟨indices.map (Fin.natAddOrderEmb 1).toEmbedding, hs'.symm ▸ hselected', ?_, fun a ↦ ?_⟩
+  let selected := positiveSectionSelection s order (k + 1)
+  have h := isPositiveSectionSelection s order (k + 1)
+  have hmem := h.mem_of_earliest_max (Nat.succ_pos k) hp hmax hearly
+  let indices := positiveSectionSelection retained (order ∘ p.succAbove) k
+  have hindices : selected.erase p = indices.map (Fin.succAboveOrderEmb p).toEmbedding := by
+    rw [IsPositiveSectionSelection.iff_eq.mp (h.erase hmem), hs]
+    exact positiveSectionSelection_map _ _ _ (fun _ _ ↦ rfl)
+  have htarget : positiveSectionSelection s' order' k =
+      indices.map (Fin.natAddOrderEmb 1).toEmbedding := by
+    rw [hs']
+    exact positiveSectionSelection_map _ _ _ (fun i hi ↦ horder i (Finset.mem_filter.mp hi).2)
+  dsimp only [preparedFiberCoefficient]
+  rw [htarget]
+  refine ⟨?_, ?_, fun a ↦ ?_⟩
+  · rw [hs', Finset.card_map, ← Finset.card_erase_of_mem hp, hs, Finset.card_map]
   · intro i
     simp only [Fin.natAddOrderEmb_toEmbedding, ← Fin.natAddEmb_apply, Finset.mem_map']
     have hi : p.succAbove i ∈ selected.erase p ↔ i ∈ indices := by
@@ -183,8 +253,10 @@ theorem of_pivot {n k : ℕ} {s selected : Finset (Fin (n + 1))}
     rw [Finset.mem_erase, and_iff_right (Fin.succAbove_ne p i)] at hi
     exact hi.symm
   · have hpivot := Finset.add_sum_erase selected order hmem
-    omega
-
-end IsPositiveSectionSelection
+    rw [hindices, Finset.sum_map] at hpivot
+    rw [Finset.sum_map, ← hpivot, sub_add_eq_sub_sub]
+    congr 1
+    exact Finset.sum_congr rfl fun i hi ↦
+      horder i (Finset.mem_filter.mp ((isPositiveSectionSelection _ _ _).subset hi)).2
 
 end QPainleve

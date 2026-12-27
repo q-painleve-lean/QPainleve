@@ -5,12 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Fan.Logarithmic.StarFactorization
-public import QPainleve.Geometry.Toric.Fan.Ruling.Basic
-public import QPainleve.Geometry.Toric.Fan.Ruling.Hirzebruch
-public import QPainleve.SignedClusterModularGroup.SarkisovDegree.PositiveSection.HighFibers
-public import QPainleve.SignedClusterModularGroup.SarkisovDegree.PositiveSection.Selection
+public import QPainleve.SignedClusterModularGroup.SarkisovDegree.PositiveSection.Iteration
 
+import QPainleve.SignedClusterModularGroup.SarkisovDegree.PositiveSection.HighFibers
 import QPainleve.Geometry.Toric.Fan.Hirzebruch.CoordinateBoundary
 
 /-!
@@ -38,111 +35,87 @@ variable {k₀ : Type} [Field k₀] [IsAlgClosed k₀]
 attribute [local instance] MvPolynomial.gradedAlgebra
 
 local notation "S" => Spec (CommRingCat.of k₀)
-local notation "P" => Proj (homogeneousSubmodule k₀ (Fin 3 → k₀))
-local notation "H" => LineBundleClass.mk (Proj.symmetricAlgebraTwistingBundle k₀ (Fin 3 → k₀) 1)
 local notation "plane[" b "," hi "]" => Fan.projectiveSpace b hi
 local notation "planeIso[" b "," hi "]" =>
   (Fan.projectivePlaneIso k₀ b hi ≪≫ Basis.polynomialProjIso (Pi.basisFun k₀ (Fin 3)))
 local notation "rankTwo[" b "]" => Eq.trans (finrank_eq_card_basis b) (Fintype.card_fin 2)
 local notation "fiberRay[" r "," t "]" => r ((![1, 3] : Fin 2 → Fin 4) t)
-local notation "coordPoint[" t "]" =>
-  projectiveLine.polynomialPoint k₀ (RingHom.id k₀) t 0 (IsLocalRing.closedPoint k₀ : S)
 local notation "center[" b "," ρ "," c "]" =>
   Fan.Ray.binomialCenter ρ k₀ rankTwo[b] (Basis.detDualEquiv_self b (Fan.Ray.primitiveGenerator ρ))
     (Fan.Ray.surjective_detCharacter ρ b) c (IsLocalRing.closedPoint k₀)
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
-  {i : N →+ V} {X Y : Scheme} [X.Over (Spec (.of k₀))] [SmoothOfRelativeDimension 2 (X ↘ Spec
+  {i : N →+ V} {X : Scheme} [X.Over (Spec (.of k₀))] [SmoothOfRelativeDimension 2 (X ↘ Spec
     (.of k₀))]
   {D : X.IdealSheafData} {A B : LogarithmicProjection k₀ i D} {n e : ℕ}
-  {b b' : Basis (Fin 2) ℤ N} {hi : IsIntegralLattice i}
-  (r : Fin 4 ≃ A.fan.Ray)
-  (hr : (fun j ↦ (r j).primitiveGenerator) = ![b 0, b 1, -b 0, (e : ℤ) • b 0 - b 1])
-  {T : BlowupTower (A.fan.finiteFanScheme k₀) n Y}
-  (hT : IsClosedPointTower (A.fan.finiteFanScheme k₀) T) (g : Y ⟶ (Proj (homogeneousSubmodule k₀
-    (Fin 3 → k₀))))
+  {b' : Basis (Fin 2) ℤ N} {hi : IsIntegralLattice i}
 
 local notation "f" => ((A.fan.finiteFanScheme k₀) ↘ S)
-local notation "J" => A.fan.rayIdealSheaf k₀ (r 2)
-local notation "C" => A.fan.hirzebruchPicardBasis k₀ b e A.isRegular r hr
-local notation "q" =>
-  Fan.characterRuling k₀ A.fan (LinearMap.toAddMonoidHom (b.coord 1))
-    (Fan.nonneg_or_nonpos_hirzebruch_ruling_character b e r hr)
 
 /-- A marked logarithmic Hirzebruch-to-plane resolution whose high centers lie on
 invariant fiber orbits has an initial selection filling all positive-section pivot
 slots. Its retained centers are first over their base points, lie off the strict
 section, and occupy distinct invariant fibers. The selected pivot orders and original
 high orders satisfy the strict inequality for the prepared quadric exit. -/
-theorem exists_positiveSection_selection_of_marked_high_fibers
-    (hB : B.fan = plane[b',hi]) (k : X ≅ Y)
-    (hAh : A.hom = k.hom ≫ T.toBase) (hBh : B.hom ≍ k.hom ≫ g ≫ (planeIso[b',hi]).inv)
-    (hg : g ≫ (P ↘ S) = T.toBase ≫ f) (hbir : Scheme.BirationalOver g (𝟙 P)) :
-    let : SmoothOfRelativeDimension 2 f :=
-      rankTwo[b] ▸ A.isRegular.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
-    letI : Smooth f := SmoothOfRelativeDimension.smooth 2 f
-    let : IsNoetherian (A.fan.finiteFanScheme k₀) := isNoetherian_of_finiteType f
-    let x := (T.picardMarking hT f).symm (Additive.ofMul (pullback g H))
-    let a := Basis.repr C x.1 0
-    let β := Basis.repr C x.1 1
-    let order := fun j : Fin n ↦ -x.2 j
-    let high := Finset.univ.filter (fun j ↦ β < 2 * order j)
-    let sectionCenters := hT.strictTransformCenterIndices J
+theorem HirzebruchPlaneResolution.exists_positiveSectionMarking
+    (M : HirzebruchPlaneResolution A B b' hi e n) :
+    let high := Finset.univ.filter (fun j ↦ M.fiberDegree < 2 * M.order j)
     high.Nonempty →
-    (∀ j ∈ high, ∃ t : Fin 2, ∃ c : k₀ˣ, hT.baseCenter j = center[b,fiberRay[r,t],c]) →
-    (high.card = 1 ∨ high.card = 2) ∧
-      (∃ fiber : (↑high : Type) ↪ Fin 2, ∀ j : high,
-        order j ≤ β ∧ (∀ l < (j : Fin n), hT.baseCenter l ≠ hT.baseCenter j) ∧
-        q (hT.baseCenter j) = coordPoint[fiber j] ∧ (j : Fin n) ∉ sectionCenters) ∧
-      ∃ selected : Finset (Fin n),
-        IsPositiveSectionSelection (sectionCenters.filter (fun j ↦ 0 < order j)) order e selected ∧
-        selected.card = e ∧
-        2 * (a - (∑ j ∈ selected, order j) - (∑ j : high, order j)) <
-          (2 - (Fintype.card (↑high : Type) : ℤ)) * β := by
-  intro hSmoothA hNoetherianA x a β order high sectionCenters hhigh hcenters
-  let := hSmoothA
-  let : Smooth f := hSmoothA.smooth
-  let := hNoetherianA
-  let : Y.Over S := ⟨T.toBase ≫ f⟩
-  let : SmoothOfRelativeDimension 2 (Y ↘ S) := hT.smoothOfRelativeDimension f
-  let : T.toBase.IsOver S := ⟨rfl⟩
-  let : g.IsOver S := ⟨hg⟩
-  let : k.hom.IsOver S := ⟨(Category.assoc k.hom T.toBase f).symm.trans
-    (hAh ▸ comp_over A.hom S)⟩
+    (∀ j ∈ high, ∃ t : Fin 2, ∃ c : k₀ˣ,
+      M.closed.baseCenter j = center[M.basis,fiberRay[M.rays,t],c]) →
+    (high.card = 1 ∨ high.card = 2) ∧ (∀ j ∈ high, M.order j ≤ M.fiberDegree) ∧
+      ∃ s : PositiveSectionMarking M (↑high : Type), s.index = Subtype.val ∧
+        2 * (preparedFiberCoefficient M.positiveCenters M.order e M.fiberCoefficient -
+            ∑ j : high, M.order (s.index j)) <
+          (2 - (Fintype.card (↑high : Type) : ℤ)) * M.fiberDegree := by
+  intro high hhigh hcenters
+  let : Nonempty A.fan.cones := A.isComplete.nonempty_cones
+  let : SmoothOfRelativeDimension 2 f := M.smooth
+  let : Smooth f := SmoothOfRelativeDimension.smooth 2 _
+  let : IsNoetherian (A.fan.finiteFanScheme k₀) := M.noetherian
+  let : M.top.Over S := ⟨M.tower.toBase ≫ f⟩
+  let : SmoothOfRelativeDimension 2 (M.top ↘ S) := M.closed.smoothOfRelativeDimension f
+  let : M.tower.toBase.IsOver S := ⟨rfl⟩
+  let : M.planeMap.IsOver S := ⟨M.planeMap_over⟩
+  let : M.iso.hom.IsOver S := M.iso_isOver
   let := Fan.projectivePlaneIso_trans_polynomialProjIso_hom_isOver k₀ b' hi (Pi.basisFun k₀ (Fin 3))
   let : SmoothOfRelativeDimension 2 ((Fan.finiteFanScheme k₀ (plane[b',hi])) ↘ S) := by
     let := (Fan.isComplete_projectiveSpace b' hi).nonempty_cones
     simpa only [rankTwo[b'], Fan.finiteFanScheme_over k₀] using
       (Fan.isRegular_projectiveSpace b' hi).smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
-  let : Smooth (Y ↘ S) := SmoothOfRelativeDimension.smooth 2 _
-  have hsource := A.comap_boundaryIdeal_of_eq_iso_comp rankTwo[b] k A.isComplete T.toBase rfl
-    (heq_of_eq hAh)
-  rw [← hT.ramificationIdealSheafToBase_def k₀] at hsource
-  have htarget := B.comap_boundaryIdeal_of_eq_iso_comp rankTwo[b] k
-    (Fan.isComplete_projectiveSpace b' hi) (g ≫ (planeIso[b',hi]).inv) hB hBh
-  rw [ramificationIdealSheaf_comp k₀ g (planeIso[b',hi]).inv 2,
+  let : Smooth (M.top ↘ S) := SmoothOfRelativeDimension.smooth 2 _
+  have htarget := B.comap_boundaryIdeal_of_eq_iso_comp rankTwo[M.basis] M.iso
+    (Fan.isComplete_projectiveSpace b' hi) (M.planeMap ≫ (planeIso[b',hi]).inv)
+    M.target_fan M.target_hom
+  rw [ramificationIdealSheaf_comp k₀ M.planeMap (planeIso[b',hi]).inv 2,
     ramificationIdealSheaf_eq_top_of_isOpenImmersion k₀ (planeIso[b',hi]).inv,
     comap_top, mul_top] at htarget
-  obtain ⟨hsize, -, ⟨fiber, hmarks⟩, selected, hsub, hcard, hpriority, hlargest, -, hbound⟩ :=
-    hT.exists_positiveSection_preparation_of_high_fiber_centers k₀ b e
-      A.isRegular A.isComplete r hr
-      b' hi g hg hbir (D.comap k.inv) hsource htarget hhigh hcenters
-  have hdisj :=
-    hT.disjoint_sectionCenters_of_fiberCenters k₀ b A.isRegular A.isComplete r high hcenters
-  have hcount : e ≤ (sectionCenters.filter (fun j ↦ 0 < order j)).card :=
-    hcard ▸ Finset.card_le_card hsub
-  refine ⟨hsize, ⟨fiber, ?_⟩, selected, ⟨hsub, hcard.trans (min_eq_left hcount).symm,
-    fun j hj l hl ↦ hpriority j hj l (Finset.mem_filter.mp hl).1,
-    fun j hj l hl ↦ hlargest j hj l (Finset.mem_filter.mp hl).1⟩, hcard, ?_⟩
+  have hprep := M.closed.exists_positiveSection_preparation_of_high_fiber_centers k₀ M.basis e
+    A.isRegular A.isComplete M.rays M.rays_eq b' hi M.planeMap M.planeMap_over
+    M.planeMap_birational (D.comap M.iso.inv) M.source_pole htarget
+  dsimp only at hprep
+  rw [← M.lineClass_def, ← M.fiberDegree_def, ← M.fiberCoefficient_def,
+    show Finset.univ.filter (fun j ↦ M.fiberDegree < 2 * -M.lineClass.2 j) = high by
+      simp only [high, M.order_def]] at hprep
+  simp only [← M.order_def, ← M.sectionCenters_def, ← M.positiveCenters_def] at hprep
+  obtain ⟨hsize, -, ⟨fiber, hmarks⟩, hcount, -, -, hbound⟩ := hprep hhigh hcenters
+  have hdisj := M.closed.disjoint_sectionCenters_of_fiberCenters k₀ M.basis A.isRegular
+    A.isComplete M.rays high hcenters
+  rw [← M.sectionCenters_def] at hdisj
+  refine ⟨hsize, fun j hj ↦ (hmarks ⟨j, hj⟩).1,
+    ⟨hcount, fiber, Subtype.val, fun j ↦ (hmarks j).2.1, ?_,
+      fun j hj ↦ Finset.disjoint_left.mp hdisj hj j.property⟩, rfl, ?_⟩
   · intro j
-    obtain ⟨hcap, hfirst, c, he⟩ := hmarks j
-    refine ⟨hcap, hfirst, ?_, fun hj ↦ Finset.disjoint_left.mp hdisj hj j.property⟩
-    apply (A.fan.mem_support_rayBoundaryIdeal_hirzebruch_coordinateFiber_iff k₀ b e A.isRegular
-      r hr (fiber j) _).mp
+    obtain ⟨c, he⟩ := (hmarks j).2.2
+    rw [M.ruling_def]
+    apply (A.fan.mem_support_rayBoundaryIdeal_hirzebruch_coordinateFiber_iff k₀ M.basis e
+      A.isRegular M.rays M.rays_eq (fiber j) _).mp
     rw [he]
-    exact ((fiberRay[r,fiber j]).binomialCenter_mem_support_rayBoundaryIdeal_iff k₀
-      rankTwo[b] (b.detDualEquiv_self _) ((fiberRay[r,fiber j]).surjective_detCharacter b)
-      c (fiberRay[r,fiber j])).mpr rfl
-  · simpa only [Finset.sum_coe_sort, Fintype.card_coe] using (hbound order (fun _ _ ↦ le_rfl)).1
+    exact ((fiberRay[M.rays,fiber j]).binomialCenter_mem_support_rayBoundaryIdeal_iff k₀
+      rankTwo[M.basis] (M.basis.detDualEquiv_self _)
+      ((fiberRay[M.rays,fiber j]).surjective_detCharacter M.basis)
+      c (fiberRay[M.rays,fiber j])).mpr rfl
+  · simpa only [Finset.sum_coe_sort, Fintype.card_coe] using
+      (hbound M.order (fun _ _ ↦ le_rfl)).1
 
 end TauCeti.Toric.Fan.LogarithmicProjection

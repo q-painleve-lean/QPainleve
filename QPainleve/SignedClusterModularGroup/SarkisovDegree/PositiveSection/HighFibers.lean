@@ -16,7 +16,6 @@ import QPainleve.Geometry.Toric.Fan.Boundary.PlanePivot
 import QPainleve.Geometry.Toric.Fan.Hirzebruch.Corner
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 import QPainleve.SignedClusterModularGroup.SarkisovDegree.Pivots
-import QPainleve.SignedClusterModularGroup.SarkisovDegree.PositiveSection.Basic
 import QPainleve.SignedClusterModularGroup.SarkisovDegree.PositiveSection.PivotCount
 
 /-!
@@ -130,9 +129,9 @@ theorem exists_positiveSection_preparation_of_high_fiber_centers
       (∃ fiber : (↑high : Type) ↪ Fin 2, ∀ j : high,
         order j ≤ β ∧ (∀ l < (j : Fin n), hT.baseCenter l ≠ hT.baseCenter j) ∧
         ∃ c : k₀ˣ, hT.baseCenter j = center[fiberRay[fiber j],c]) ∧
-      ∃ top ⊆ positive, top.card = e ∧
-        (∀ j ∈ top, ∀ l ∈ sectionCenters, l < j → order j ≤ order l → l ∈ top) ∧
-        (∀ j ∈ top, ∀ l ∈ sectionCenters, l ∉ top → order l ≤ order j) ∧
+      let top := positiveSectionSelection positive order e
+      e ≤ positive.card ∧
+        IsPositiveSectionSelection sectionCenters order e top ∧
         (0 < e →
           ∃ j ∈ top, (∀ l ∈ sectionCenters, order l ≤ order j) ∧
             (∀ l ∈ sectionCenters, l < j → order l < order j) ∧
@@ -142,9 +141,9 @@ theorem exists_positiveSection_preparation_of_high_fiber_centers
                 (Φ.distinguishedSection (R := k₀) σ) z = hT.baseCenter j) ∨
               ∃ c : k₀ˣ, hT.baseCenter j = center[r 2,c])) ∧
         ∀ μ : Fin n → ℤ, (∀ j ∈ high, order j ≤ μ j) →
-          let remaining := a - (∑ j ∈ top, order j) - (∑ j ∈ high, μ j)
+          let remaining := preparedFiberCoefficient positive order e a - (∑ j ∈ high, μ j)
           2 * remaining < (2 - (high.card : ℤ)) * β ∧
-            let degree := a - (∑ j ∈ top, order j) + β - (∑ j ∈ high, μ j)
+            let degree := preparedFiberCoefficient positive order e a + β - (∑ j ∈ high, μ j)
             let old := hirzebruchSarkisovBidegree β.toNat (∑ j, order j).toNat
             ∀ M' : ℕ, if high.card = 1 then planeSarkisovBidegree degree.toNat M' < old
               else hirzebruchSarkisovBidegree degree.toNat M' < old := by
@@ -181,25 +180,21 @@ theorem exists_positiveSection_preparation_of_high_fiber_centers
       (fun j hj ↦ hlow j (Finset.disjoint_left.mp hdisj hj))
       ⟨j, (Finset.mem_filter.mp hj).2⟩ hline.1 hsq'
   have heCard : e ≤ positive.card := by omega
-  obtain ⟨top, hsub, hcount, hpriority, horder, hdrop⟩ :=
-    hT.exists_positiveSection_pivots_with_bidegree_drop k₀ b e hΦ hc r hr g hg hbir
+  obtain ⟨hselection, hdrop⟩ :=
+    hT.positiveSection_pivots_bidegree_drop k₀ b e hΦ hc r hr g hg hbir
       sectionCenters hsize hcap hdisj hline.1
-  rw [min_eq_left heCard] at hcount
-  refine ⟨hsize, hindex, ⟨fiber, hfiber⟩, top, hsub, hcount, hpriority, horder, ?_, hdrop⟩
+  rw [min_eq_left heCard] at hselection
+  refine ⟨hsize, hindex, ⟨fiber, hfiber⟩, heCard, hselection, ?_, hdrop⟩
   intro he
   have hcoeff (j : Fin n) : j ∈ sectionCenters ↔ hT.strictTransformCoefficients C j ≠ 0 :=
     hT.mem_strictTransformCenterIndices C j
-  obtain ⟨l, hl⟩ := Finset.card_pos.mp (hcount.symm ▸ he)
-  obtain ⟨hlsec, hlpos⟩ := Finset.mem_filter.mp (hsub hl)
+  obtain ⟨l, hl⟩ := Finset.card_pos.mp (he.trans_le heCard)
+  obtain ⟨hlsec, hlpos⟩ := Finset.mem_filter.mp hl
   obtain ⟨j, hj, -, hmax, hleast, hfirst, hp⟩ :=
     Fan.exists_first_max_base_order_on_ray k₀ b hΦ hc (r 2) hT g hg ⟨l, (hcoeff l).mp hlsec, hlpos⟩
-  have hjsec := (hcoeff j).mpr hj
-  have hmem : j ∈ top := by
-    by_contra hj'
-    have hle := horder l hl j hjsec hj'
-    have hjl : j ≤ l := le_of_not_gt fun h ↦ (not_lt_of_ge hle) (hleast l h ((hcoeff l).mp hlsec))
-    exact hj' (hpriority l hl j hjsec (lt_of_le_of_ne hjl fun h ↦ hj' (h.symm ▸ hl))
-      (hmax l ((hcoeff l).mp hlsec)))
+  have hmem := hselection.mem_of_earliest_max he ((hcoeff j).mpr hj)
+    (fun l hl ↦ hmax l ((hcoeff l).mp hl))
+    (fun l hl hlj ↦ hleast l hlj ((hcoeff l).mp hl))
   refine ⟨j, hmem, fun l hl ↦ hmax l ((hcoeff l).mp hl),
     fun l hl hlj ↦ hleast l hlj ((hcoeff l).mp hl), hfirst, ?_⟩
   refine hp.imp (fun ⟨σ, hσ, hle, hp⟩ ↦ ?_) id
