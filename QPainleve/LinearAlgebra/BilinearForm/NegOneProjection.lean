@@ -363,7 +363,7 @@ theorem isIdempotentElem_projection : IsIdempotentElem C.projection := by
   apply LinearMap.ext
   intro x
   change C.projection (C.projection x) = C.projection x
-  rw [eq_comm, ← sub_eq_zero, ← map_sub, ← LinearMap.mem_ker, C.ker_projection]
+  rw [eq_comm, ← LinearMap.sub_mem_ker_iff, C.ker_projection]
   exact C.sub_projection_mem_span x
 
 /-- For reflexive orthogonality the updates project onto the orthogonal complement
@@ -388,13 +388,11 @@ theorem projection_sum_smul_compl [Fintype ι] [Fintype κ] (w : ι → R)
     (e : κ ≃ ↥(C.eliminatedᶜ)) :
     C.projection (∑ i, w i • D i) = ∑ j, w (e j).val • (C.boundary (e j)).val := by
   rw [map_sum]
-  refine Eq.symm (Fintype.sum_of_injective (fun j ↦ (e j).val)
+  refine Eq.symm (Fintype.sum_of_injective (Subtype.val ∘ e)
     (Subtype.val_injective.comp e.injective) _ _ ?_ (fun _ ↦ (map_smul _ _ _).symm))
   intro i hi
   have hm : i ∈ C.eliminated := by
-    by_contra hn
-    obtain ⟨j, hj⟩ := e.surjective ⟨i, hn⟩
-    exact hi ⟨j, congrArg Subtype.val hj⟩
+    simpa only [EquivLike.range_comp, Subtype.range_val, Set.mem_compl_iff, not_not] using hi
   rw [map_smul, C.projection_eq_zero_of_mem hm, smul_zero]
 
 end NegOneContraction
