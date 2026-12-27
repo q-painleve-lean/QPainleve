@@ -7,6 +7,7 @@ module
 
 public import QPainleve.RingTheory.PowerSeries.Dilation.Basic
 import Mathlib.RingTheory.PowerSeries.Inverse
+import TauCeti.RingTheory.PowerSeries.Basic
 
 /-! # The normalized scalar gauge for a dilation -/
 

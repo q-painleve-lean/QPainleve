@@ -7,6 +7,7 @@ module
 
 public import QPainleve.RingTheory.LaurentSeries.Cyclic.Gauge
 public import QPainleve.RingTheory.LaurentSeries.ScalarGauge
+import QPainleve.Algebra.Ring.Units
 
 /-! # The change of local type under elementary mutation -/
 
@@ -29,9 +30,9 @@ theorem exists_mutationGauge_infty {M : Type*} [MulAction R⸨X⸩ M]
     ∃ x : R⟦X⟧ˣ, constantCoeff x.val = 1 ∧
       TauCeti.LaurentSeries.rescale q⁻¹ x.val • D' = (x.val : R⸨X⸩) • D := by
   have hi (n : ℕ) (hn : 0 < n) : IsUnit ((↑q⁻¹ : R) ^ n - 1) := by
-    have hu := (q⁻¹ ^ n).isUnit.mul (hq n hn).neg
-    rw [← Units.val_pow_eq_pow_val, inv_pow, neg_sub, mul_sub, mul_one, Units.inv_mul] at hu
-    simpa only [← Units.val_pow_eq_pow_val, inv_pow] using hu
+    simpa only [neg_sub, zpow_neg, zpow_natCast, zpow_zero, Units.val_one,
+      ← inv_pow, Units.val_pow_eq_pow_val] using
+      (Units.isUnit_zpow_sub_zpow_of_lt hq 0 (-n) (by omega)).neg
   let a := 1 - PowerSeries.C p * X
   have ha : constantCoeff a = 1 := by simp [a]
   refine ⟨dilationGauge hi ha, constantCoeff_dilationGauge .., ?_⟩
