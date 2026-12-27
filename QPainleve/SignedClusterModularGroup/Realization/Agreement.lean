@@ -71,7 +71,7 @@ structure ContractedToricFiber (c : Multiplicative (Fin r → ℤ) →* kˣ)
       (Model[b,s,c]).2.toTower.toBase ≫ Φ.finiteFanSchemeToSpec k
   /-- The inverse image of the boundary has the support of the strict toric boundary. -/
   support_comap :
-    (P.pair.hom.left.ker.comap projection).support = (Model[b,s,c]).2.boundaryι.ker.support
+    (P.boundaryIdeal.comap projection).support = (Model[b,s,c]).2.boundaryι.ker.support
   /-- The map on the strict boundary, identified with the original toric boundary. -/
   boundaryMap : Dtor[Φ] ⟶ P.boundary
   /-- The boundary map is the restriction of the projection. -/
@@ -136,8 +136,7 @@ theorem ContractedToricFiber.marked_actions_of_comp_evaluation_eq
     (heval : (surfaceIso e).hom.toRationalMap.comp Q.evaluation = P.evaluation) :
     (∀ a, LineBundleClass.pullback (surfaceIso e).hom (Q.picardMarking a).toMul =
       (P.picardMarking a).toMul) ∧
-    (let : PrestableFamily (P.boundary ↘ S) := P.prestable
-     (boundaryIso e).boundaryCycleAction P.cycle Q.cycle = 1) := by
+    ((boundaryIso e).boundaryCycleAction P.cycle Q.cycle = 1) := by
   rw [p.evaluation_eq, q.evaluation_eq] at heval
   obtain ⟨lift⟩ :=
     Fan.existsUnique_contractedToricTranslation_of_comp_contractedXEvaluation_eq k b s c d hΦ
@@ -169,8 +168,7 @@ theorem FiberRealization.marked_actions_eq_of_compOfDefined
       (surfaceIso e).hom.toRationalMap.comp Q.evaluation) :
     (∀ a, M.picardMarking (I a) =
       Additive.ofMul (LineBundleClass.pullback (surfaceIso e).hom (Q.picardMarking a).toMul)) ∧
-    (letI : PrestableFamily (M.boundary ↘ S) := M.prestable
-     (boundaryIso e).boundaryCycleAction M.cycle Q.cycle = g) := by
+    ((boundaryIso e).boundaryCycleAction M.cycle Q.cycle = g) := by
   obtain ⟨hpic, hbranch⟩ := p.marked_actions_of_comp_evaluation_eq q (R.targetIso e) hc hι hindex
     (R.comp_targetEvaluation_of_evaluation_eq e he)
   exact ⟨fun a ↦ (R.pullback_picardMarking_targetIso_eq_iff e a).mp (hpic a),

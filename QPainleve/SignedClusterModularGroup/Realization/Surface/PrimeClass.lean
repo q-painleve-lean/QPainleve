@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.SignedClusterModularGroup.Realization.Boundary
+public import QPainleve.SignedClusterModularGroup.Realization.Surface.Classes
 public import QPainleve.SignedClusterModularGroup.Realization.Surface.Boundary
 
 /-!
@@ -56,8 +56,8 @@ theorem boundaryClass_ofBoundary (D : X.IdealSheafData) [PrestableFamily (D.subs
       NodalCycleNumbering.boundaryPrimeEquiv_apply_val]
     rfl
   apply μ.injective
-  simp only [LinearMap.BilinForm.IsometryEquiv.coe_toLinearEquiv, μ.apply_symm_apply]
+  simp only [LinearMap.BilinForm.IsometryEquiv.coe_toLinearEquiv]
   rw [← ofBoundary_picardMarking D A μ, M.picardMarking_boundaryClass, hp]
-  rfl
+  exact (μ.apply_symm_apply _).symm
 
 end QPainleve.SignedClusterModularGroup.MarkedPair

@@ -135,7 +135,7 @@ theorem ContractedToricFiber.exists_reindex (hc : centers(d) = centers(c) ∘ σ
     rw [p.boundary_comp, ← Category.assoc, hβ]
   have hk : ((A).2.boundaryι.ker).comap e.inv = (A').2.boundaryι.ker := by
     rw [← hβ, Scheme.Hom.comap_ker_comp_of_isClosedImmersion]
-  have hs : (M.pair.hom.left.ker.comap (e.inv ≫ p.projection)).support =
+  have hs : (M.boundaryIdeal.comap (e.inv ≫ p.projection)).support =
       (A').2.boundaryι.ker.support := by
     rw [comap_comp, Scheme.IdealSheafData.support_comap, p.support_comap,
       ← Scheme.IdealSheafData.support_comap, hk]

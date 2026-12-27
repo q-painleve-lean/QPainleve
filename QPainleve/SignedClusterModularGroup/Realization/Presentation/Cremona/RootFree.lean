@@ -73,7 +73,7 @@ theorem NodalPicardGroupIdentification.exists_root_free_cremonaComparison
       (∀ ⦃F : SkewExchangeMatrix (Fin r)⦄ (w : Word E F),
         a.left (default : S) ∈ w.centerOpen k₀ (Fan.rayChargeSeed b Q.rays hE)) ∧
       (∀ p : CodimensionOnePoint M.surface,
-        ¬Disjoint (closure {(p : M.surface)}) (M.pair.hom.left.ker.support : Set M.surface)) ∧
+        ¬Disjoint (closure {(p : M.surface)}) (M.boundaryIdeal.support : Set M.surface)) ∧
       IsPrimitive (Additive.ofMul δ[M]) ∧ δ[M].IsNef k₀ (M.surface ↘ S) ∧
       Chow.classIntersectionNumber k₀ M.surface δ[M] δ[M] = 0 ∧
       ∃ P : ClusterCremonaComparison (k := k) E n (Chow.cremonaIsometryGroup k₀ M.surface),
@@ -121,7 +121,7 @@ theorem exists_cluster_cremona_comparison_of_root_free_fiber
         (∀ ⦃F : SkewExchangeMatrix (Fin r)⦄ (w : Word E F),
           a.left (default : S) ∈ w.centerOpen k₀ (Fan.rayChargeSeed b Q.rays hE)) ∧
         (∀ p : CodimensionOnePoint M.surface,
-          ¬Disjoint (closure {(p : M.surface)}) (M.pair.hom.left.ker.support : Set M.surface)) ∧
+          ¬Disjoint (closure {(p : M.surface)}) (M.boundaryIdeal.support : Set M.surface)) ∧
         IsPrimitive (Additive.ofMul δ[M]) ∧ δ[M].IsNef k₀ (M.surface ↘ S) ∧
         Chow.classIntersectionNumber k₀ M.surface δ[M] δ[M] = 0 ∧
         ∃ P : ClusterCremonaComparison (k := k₀) E n (Chow.cremonaIsometryGroup k₀ M.surface),

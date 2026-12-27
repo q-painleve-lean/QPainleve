@@ -7,6 +7,7 @@ module
 
 public import QPainleve.SignedClusterModularGroup.Realization.Surjectivity.Periods
 
+import QPainleve.SignedClusterModularGroup.Realization.Anticanonical
 import QPainleve.SignedClusterModularGroup.Realization.NodalFiber
 import QPainleve.SignedClusterModularGroup.Realization.PairIso.Torelli
 
@@ -81,8 +82,7 @@ theorem exists_root_free_pair_iso_of_signed_boundary_isometry
         ¬Disjoint (closure {(z : (M c₁).surface)})
           ((M c₁).boundaryIdeal.support : Set (M c₁).surface)) ∧
       ∃ e : (M c₀).pair ≅ (M c₁).pair,
-        (letI : PrestableFamily ((M c₀).boundary ↘ S) := (M c₀).prestable
-         (boundaryIso e).boundaryCycleAction (M c₀).cycle (M c₁).cycle =
+        ((boundaryIso e).boundaryCycleAction (M c₀).cycle (M c₁).cycle =
            boundaryAction B d hd (op g)) ∧
         ∀ z, (M c₀).picardMarking ((toIsometry B d g).val z) =
           Additive.ofMul
@@ -97,8 +97,12 @@ theorem exists_root_free_pair_iso_of_signed_boundary_isometry
       (fun j ↦ congrFun ((hmark c).trans (hmark c').symm) j)).mp ⟨hprim, hnef, hsq⟩
   obtain ⟨hprim₀, hnef₀, hsq₀⟩ := hnum c₀
   obtain ⟨_, hnef₁, hsq₁⟩ := hnum c₁
+  let := hm₀.isRationalOver
+  let := hm₁.isRationalOver
   exact ⟨c₀, c₁, hm₀, hm₁, fun _ w ↦ hword w, hprim₀, hnef₀, hsq₀, hroot₀, hroot₁,
-    Q.exists_marked_pair_iso_of_signed_boundary_isometry hm₀ hm₁ (hD c₀) (hD c₁)
+    MarkedPair.exists_pairIso_of_signed_boundary_isometry
+      (P₀ := (M c₀).toMarkedPair) (P₁ := (M c₁).toMarkedPair)
+      hm₀.hasToricPresentation (hD c₀) (hD c₁) (hm₁.canonicalClass (hD c₁))
       (hmark c₀) (hmark c₁) hnef₀ hnef₁ hsq₁ g hg₀ hg₁
       (fun z hz ↦ (hroot₀ z hz).elim) (fun z hz ↦ (hroot₁ z hz).elim) hperiod⟩
 

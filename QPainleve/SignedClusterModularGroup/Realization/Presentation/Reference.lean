@@ -267,14 +267,12 @@ theorem exists_marked_reference_fiber_of_numbered_model
     positive := hpos }
   let f := Fan.contractedXEvaluation k₀ b s χ[c] hΦ π
   let M := MarkedSurface.mk (MarkedPair.ofBoundary D A μ) f
+  have hD : M.boundaryIdeal = D := SurfacePair.ofBoundary_boundaryIdeal (K := k₀) D
   let p : ContractedToricFiber b s hΦ C o ι χ[c] M := {
     projection := π
     modification := hπ
     projection_over := (Category.assoc _ _ _).trans hbase
-    support_comap := by
-      dsimp only [M]
-      rw [MarkedPair.ofBoundary_ker]
-      exact hsupp
+    support_comap := by rwa [hD]
     boundaryMap := g
     boundary_comp := hg
     boundary_over := inferInstanceAs (g.IsOver S)
@@ -284,12 +282,9 @@ theorem exists_marked_reference_fiber_of_numbered_model
       dsimp only [M]
       rw [MarkedPair.ofBoundary_picardMarking]
       simp [ι]
-      rfl
     evaluation_eq := rfl }
   have hmodel : Q.HasNodalModel c M := (Q.hasNodalModel_iff c M).mpr
-    ⟨p, W, k, T, e.symm, by
-      dsimp only [M]
-      rwa [SurfacePair.boundaryIdeal, MarkedPair.ofBoundary_ker], rfl⟩
+    ⟨p, W, k, T, e.symm, by rwa [hD], rfl⟩
   exact ⟨⟨Q, c, f, hmodel⟩, rfl, rfl, rfl⟩
 
 include hΦ in

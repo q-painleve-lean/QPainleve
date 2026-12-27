@@ -158,8 +158,8 @@ theorem exists_mutate
       (r₁ (j + 1)).primitiveGenerator = 1)
     (I : B₁.IsometryEquiv B₀)
     (hI : ∀ x, J₀ (I x) = mutationPicardEquiv k₀ b s k hOpp hΦ (J₁ x))
-    (hD₀ : ∀ c : DomainPoint, (M(c)).pair.hom.left.ker.IsEffectiveCartier)
-    (hD₁ : ∀ c : DomainPoint, (M′(c)).pair.hom.left.ker.IsEffectiveCartier)
+    (hD₀ : ∀ c : DomainPoint, (M(c)).boundaryIdeal.IsEffectiveCartier)
+    (hD₁ : ∀ c : DomainPoint, (M′(c)).boundaryIdeal.IsEffectiveCartier)
     (hnef₀ : ∀ c, IsNef k₀ ((M(c)).surface ↘ S) classOf(hD₀ c))
     (hnef₁ : ∀ c, IsNef k₀ ((M′(c)).surface ↘ S) classOf(hD₁ c))
     (hsq₀ : ∀ c, Chow.classIntersectionNumber k₀ (M(c)).surface
@@ -168,11 +168,11 @@ theorem exists_mutate
       classOf(hD₁ c) classOf(hD₁ c) = 0)
     (hmodel₀ : ∀ c : DomainPoint, ∃ p : Models₀(c), ∃ (Y : Scheme) (a : ℕ)
         (T : BlowupTower (M(c)).surface a Y) (e : Y ≅ Aux₀(c)),
-      IsNodalBoundaryTower (M(c)).pair.hom.left.ker ((M(c)).surface ↘ S) (𝟙 _) T ∧
+      IsNodalBoundaryTower (M(c)).boundaryIdeal ((M(c)).surface ↘ S) (𝟙 _) T ∧
         p.projection = e.inv ≫ T.toBase)
     (hmodel₁ : ∀ c : DomainPoint, ∃ q : Models₁(c), ∃ (Y : Scheme) (a : ℕ)
         (T : BlowupTower (M′(c)).surface a Y) (e : Y ≅ Aux₁(c)),
-      IsNodalBoundaryTower (M′(c)).pair.hom.left.ker ((M′(c)).surface ↘ S) (𝟙 _) T ∧
+      IsNodalBoundaryTower (M′(c)).boundaryIdeal ((M′(c)).surface ↘ S) (𝟙 _) T ∧
         q.projection = e.inv ≫ T.toBase)
     (D₀ : L₀) (D₁ : ZMod m → L₁)
     (hmark₀ : ∀ c, (M(c)).boundaryClass (hD₀ c) 0 = D₀)

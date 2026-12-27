@@ -85,21 +85,20 @@ theorem exists_realize_signed_word_with_pair_iso_action
     (hmark₁ : ∀ c j, (M₁ c).boundaryClass (M₁ c).isEffectiveCartier_boundaryIdeal j = d₁ j)
     (hcenter : c₀.left (default : S) ∈ w.centerOpen k₀ P₀)
     (e : (M₀ c₀).pair ≅ (M₁ c₁).pair)
-    (heval : letI : IsIntegral (M₀ c₀).surface := (M₀ c₀).integral
-      ∃ h, (M₀ c₀).evaluation.compOfDefined (w.xRationalMap k₀) h =
+    (heval : ∃ h, (M₀ c₀).evaluation.compOfDefined (w.xRationalMap k₀) h =
         (surfaceIso e).hom.toRationalMap.comp (M₁ c₁).evaluation) :
     ∃ R : GeometricRealization M₀ M₁ Cw[w,P₀] (w.xRationalMap k₀),
       (∀ a, (M₀ c₀).picardMarking (R.picard a) =
         Additive.ofMul
           (LineBundleClass.pullback (surfaceIso e).hom ((M₁ c₁).picardMarking a).toMul)) ∧
-      (letI : PrestableFamily ((M₀ c₀).boundary ↘ S) := (M₀ c₀).prestable
-       let act := (boundaryIso e).boundaryCycleAction (M₀ c₀).cycle (M₁ c₁).cycle
+      (let act := (boundaryIso e).boundaryCycleAction (M₀ c₀).cycle (M₁ c₁).cycle
        act = R.boundaryAction ∧ cycleOrientationSign act = (-1 : ℤˣ) ^ w.inversionCount) ∧
       ∀ c : CenterPoint (U := Centers[r]) (V := Centers[r]) Cw[w,P₀],
         Q₁.HasNodalModel (dst(Cw[w,P₀],c)) (M₁ (dst(Cw[w,P₀],c))) := by
-  obtain ⟨hD₁, hnef₁, hsq₁⟩ := NumberedSurfacePair.exists_nef_square_zero_boundary_of_pairIso
+  obtain ⟨hD₁, hnef₁, hsq₁⟩ := SurfacePair.exists_nef_square_zero_boundary_of_pairIso
     e (M₀ c₀).isEffectiveCartier_boundaryIdeal hnef₀ hsq₀
-  have hpull := NumberedSurfacePair.pullback_boundaryLineBundleClass e.symm
+  have hpull := SurfacePair.pullback_boundaryLineBundleClass e.symm hD₁
+    (M₀ c₀).isEffectiveCartier_boundaryIdeal
   have hprim₁ : IsPrimitive (Additive.ofMul boundaryClassOf[M₁ c₁]) := by
     let f : Additive (LineBundleClass (M₀ c₀).surface) ≃ₗ[ℤ]
         Additive (LineBundleClass (M₁ c₁).surface) :=

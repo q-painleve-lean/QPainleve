@@ -79,8 +79,7 @@ theorem exists_cluster_cremona_equivs_of_nodal_model
     (hnef : (classOf(M₀.isEffectiveCartier_boundaryIdeal)).IsNef k₀ (M₀.surface ↘ S))
     (hsq : Chow.classIntersectionNumber k₀ M₀.surface classOf(M₀.isEffectiveCartier_boundaryIdeal)
       classOf(M₀.isEffectiveCartier_boundaryIdeal) = 0)
-    (hroot : letI : SmoothOfRelativeDimension 2 (M₀.surface ↘ S) := M₀.smooth
-      ∀ x : CodimensionOnePoint M₀.surface,
+    (hroot : ∀ x : CodimensionOnePoint M₀.surface,
         Disjoint (closure {(x : M₀.surface)}) M₀.boundaryIdeal.support →
         let p := primeDivisorClass x
         Chow.classIntersectionNumber k₀ M₀.surface p p ≠ -2) :

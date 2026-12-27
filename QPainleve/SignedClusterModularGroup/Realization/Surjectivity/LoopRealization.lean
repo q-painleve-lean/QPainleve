@@ -70,7 +70,7 @@ structure PresentationPicardLoopRealization (M : Point Centers[k,r] → MarkedSu
   /-- The center of the target fiber. -/
   targetCenter : Point Centers[k,r]
   /-- The isomorphism of pairs over the two centers with the prescribed signed Picard action. -/
-  pairIso : SignedPicardPairIso (M sourceCenter) (M targetCenter) g
+  pairIso : SignedPicardPairIso (M sourceCenter).toMarkedPair (M targetCenter).toMarkedPair g
   /-- The loop with the prescribed Picard action and fixed-center evaluation. -/
   loop :
     PicardLoopRealization ρ g (M sourceCenter).evaluation

@@ -93,7 +93,7 @@ def refl : FiberRealization M M (Scheme.RationalMap.id X₀) (.refl B₀) 1 wher
   picard_eq a := by
     have ha : LinearMap.BilinForm.IsometryEquiv.refl B₀ a = a := rfl
     simp [ha]
-  boundaryAction_eq := M.boundaryCycleAction_refl
+  boundaryAction_eq := by simp
   evaluation_eq := by
     obtain ⟨h, he⟩ := M.evaluation.compOfDefined_toRationalMap (𝟙 X₀)
     refine ⟨h, he.trans ?_⟩
@@ -138,10 +138,12 @@ def withEvaluation (M : MarkedSurface k n B₀ X₀) (F : X₀ ⤏ X₁) (ev : M
     FiberRealization M (M.withEvaluation ev) F (.refl B₀) 1 :=
   { iso := Iso.refl M.pair
     picard_eq := (FiberRealization.refl M).picard_eq
-    boundaryAction_eq := M.boundaryCycleAction_refl
+    boundaryAction_eq := (FiberRealization.refl M).boundaryAction_eq
     evaluation_eq := by
       obtain ⟨h, he⟩ := h
-      exact ⟨h, he.trans (RationalMap.id_comp ev).symm⟩ }
+      refine ⟨h, he.trans ?_⟩
+      erw [SurfacePair.surfaceIso_refl (M := M.toSurfacePair)]
+      exact (RationalMap.id_comp ev).symm }
 
 omit [IsIntegral X₁] in
 /-- Changing the evaluation realizes the X map by the identity of the pair. -/

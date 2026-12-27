@@ -30,14 +30,11 @@ open SignedBoundaryIsometryGroup (sign toIsometry)
 
 variable {k : Type u} [Field k] [IsSepClosed k] {n : ℕ} [NeZero n]
   {L : Type u} [AddCommGroup L] {B : LinearMap.BilinForm ℤ L} {d : ZMod n → L}
-  {X Y : Scheme.{u}}
-
-local notation "S" => Spec (CommRingCat.of k)
 
 /-- An isomorphism of marked pairs inducing a specified Picard pullback and branch sign.
 The ordered-branch action distinguishes both signs even for one or two components. -/
 @[ext]
-structure SignedPicardPairIso (M : MarkedSurface k n B X) (N : MarkedSurface k n B Y)
+structure SignedPicardPairIso (M N : MarkedPair k n B)
     (g : signedBoundaryIsometryGroup B d) where
   /-- The isomorphism of surface pairs over the ground field. -/
   iso : M.pair ≅ N.pair

@@ -168,7 +168,7 @@ theorem exists_comp_marked_toric_endpoint_comparison
   refine exists_comp_fiber_rotations R d₀ d hd hcart₀ hcart₂ hmark₀ hmark₂ _ fun c ↦ ?_
   obtain ⟨p, _, _, _, u, hp, hpu⟩ := (Q.hasNodalModel_iff _ _).mp (hmodel₁ c)
   obtain ⟨q, _, _, _, v, hq, hqv⟩ := (Q'.hasNodalModel_iff _ _).mp (hmodel₂ c)
-  obtain ⟨hcart₁, hnef₁, hsq₁⟩ := NumberedSurfacePair.exists_nef_square_zero_boundary_of_pairIso
+  obtain ⟨hcart₁, hnef₁, hsq₁⟩ := SurfacePair.exists_nef_square_zero_boundary_of_pairIso
     (R.fiber c).iso (hcart₀ c) (hnef₀ c) (hsq₀ c)
   obtain ⟨comparison⟩ := p.nonempty_markedToricEndpointComparison q e hΔQ hΔQ' hΔ
     (Equiv.refl _) (Function.comp_id _) (fun j ↦ hcharge j) hdet

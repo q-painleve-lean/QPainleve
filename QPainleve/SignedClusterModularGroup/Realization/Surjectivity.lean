@@ -99,7 +99,7 @@ theorem signedPicardHom_apply_of_pair_iso_on_resolution
     {c₁ : Point Centers[r]} (p : Model[dst[C,x]]) (q : Model[c₁])
     (hι : Function.Injective Q.inclusion)
     (hindex : (Fan.rayChargeMap Q.rays).range.toAddSubgroup.index ≠ 0)
-    (e : SignedPicardPairIso (M (src[C,x])) (M c₁) g)
+    (e : SignedPicardPairIso (M (src[C,x])).toMarkedPair (M c₁).toMarkedPair g)
     (π : Z ⤏ (M (src[C,x])).surface) [π.IsDominant]
     (he : ∃ h, (π.comp (M (src[C,x])).evaluation).compOfDefined (w.xRationalMap k₀) h =
       π.comp ((surfaceIso e.iso).hom.toRationalMap.comp (M c₁).evaluation)) :
@@ -131,7 +131,8 @@ theorem exists_picardLoopRealization_of_pair_iso_on_resolution
     (hp : Models[Cw[w,P]])
     (q : Model[c₁]) (hι : Function.Injective Q.inclusion)
     (hindex : (Fan.rayChargeMap Q.rays).range.toAddSubgroup.index ≠ 0)
-    (e : SignedPicardPairIso (M c₀) (M c₁) g) (π : Z ⤏ (M c₀).surface) [π.IsDominant]
+    (e : SignedPicardPairIso (M c₀).toMarkedPair (M c₁).toMarkedPair g)
+    (π : Z ⤏ (M c₀).surface) [π.IsDominant]
     (he : ∃ h, (π.comp (M c₀).evaluation).compOfDefined (w.xRationalMap k₀) h =
       π.comp ((surfaceIso e.iso).hom.toRationalMap.comp (M c₁).evaluation)) :
     ∃ v : PicardLoopRealization ρ g (π.comp (M c₀).evaluation)
@@ -182,7 +183,8 @@ theorem nonempty_picardLoopRealization_of_resolved_sarkisov_path
     (hρ : ∀ (v : Word E E) (R : GeometricRealization M M Cw[v,P] (v.xRationalMap k₀)),
       Models[Cw[v,P]] → ρ eval[E,v] = R.toSignedBoundaryIsometry d hD hmark)
     (hparity : ∀ v : Word E E, sign B d (ρ eval[E,v]) = (-1 : ℤˣ) ^ v.inversionCount)
-    (e : SignedPicardPairIso (M c₀) (M c₁) g) (π : Z ⤏ (M c₀).surface) [π.IsDominant]
+    (e : SignedPicardPairIso (M c₀).toMarkedPair (M c₁).toMarkedPair g)
+    (π : Z ⤏ (M c₀).surface) [π.IsDominant]
     (hev₀ : U.xEvaluation = π.comp (M c₀).evaluation)
     (hev₁ : U'.xEvaluation = π.comp ((surfaceIso e.iso).hom.toRationalMap.comp
       (M c₁).evaluation)) :
@@ -222,10 +224,9 @@ theorem nonempty_picardLoopRealization_of_comp_evaluation_eq
     (ρ : (SignedClusterModularGroup k₀ E)ᵐᵒᵖ →* signedBoundaryIsometryGroup B d)
     (hρ : ∀ (w : Word E E) (R : GeometricRealization M M Cw[w,P] (w.xRationalMap k₀)),
       Models[Cw[w,P]] → ρ eval[E,w] = R.toSignedBoundaryIsometry d hD hmark)
-    (e : SignedPicardPairIso (M c₀) (M c₁) g) (w : Word E E)
+    (e : SignedPicardPairIso (M c₀).toMarkedPair (M c₁).toMarkedPair g) (w : Word E E)
     (hc₀ : c₀.left (default : S) ∈ w.centerOpen k₀ P)
-    (heval : letI : IsIntegral (M c₀).surface := (M c₀).integral
-      ∃ h, (M c₀).evaluation.compOfDefined (w.xRationalMap k₀) h =
+    (heval : ∃ h, (M c₀).evaluation.compOfDefined (w.xRationalMap k₀) h =
         (surfaceIso e.iso).hom.toRationalMap.comp (M c₁).evaluation) :
     Nonempty (PicardLoopRealization ρ g (M c₀).evaluation
       ((surfaceIso e.iso).hom.toRationalMap.comp (M c₁).evaluation)) := by

@@ -41,8 +41,8 @@ variable {k : Type} [Field k] [IsSepClosed k] [Infinite k]
   {C : T₀.left.PartialMap T₁.left} [IsDominant C.hom] [C.IsOver T₀.hom T₁.hom]
   {F : X ⤏ Y} [F.IsDominant]
   (R : GeometricRealization P₀ P₁ C F)
-  {h₀ : ∀ c, (P₀ c).pair.hom.left.ker.IsEffectiveCartier}
-  {h₁ : ∀ c, (P₁ c).pair.hom.left.ker.IsEffectiveCartier}
+  {h₀ : ∀ c, (P₀ c).boundaryIdeal.IsEffectiveCartier}
+  {h₁ : ∀ c, (P₁ c).boundaryIdeal.IsEffectiveCartier}
   (hd₀ : ∀ c j, (P₀ c).boundaryClass (h₀ c) j = d₀ j)
   (hd₁ : ∀ c j, (P₁ c).boundaryClass (h₁ c) j = d₁ j)
 
@@ -115,8 +115,8 @@ variable {r : ℕ} {E₀ E₁ : SkewExchangeMatrix (Fin r)}
   {P₀ : Point T₀ → MarkedSurface k₀ n B₀ X[k₀,r]} {P₁ : Point T₁ → MarkedSurface k₀ n B₁ X[k₀,r]}
   {C : T₀.left.PartialMap T₁.left} [IsDominant C.hom] [C.IsOver T₀.hom T₁.hom]
   {w : Word E₀ E₁} (R : GeometricRealization P₀ P₁ C (w.xRationalMap k₀))
-  {h₀ : ∀ c, (P₀ c).pair.hom.left.ker.IsEffectiveCartier}
-  {h₁ : ∀ c, (P₁ c).pair.hom.left.ker.IsEffectiveCartier}
+  {h₀ : ∀ c, (P₀ c).boundaryIdeal.IsEffectiveCartier}
+  {h₁ : ∀ c, (P₁ c).boundaryIdeal.IsEffectiveCartier}
   (hd₀ : ∀ c j, (P₀ c).boundaryClass (h₀ c) j = d₀ j)
   (hd₁ : ∀ c j, (P₁ c).boundaryClass (h₁ c) j = d₁ j)
 

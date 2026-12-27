@@ -84,7 +84,6 @@ instance : IsNormalScheme M.surface := by
 variable {M} {N O : SurfacePair k}
 
 /-- The surface isomorphism underlying an isomorphism of surface pairs. -/
-@[expose]
 def surfaceIso (e : M.pair ≅ N.pair) : M.surface ≅ N.surface :=
   (Arrow.rightFunc ⋙ Over.forget S).mapIso e
 
@@ -93,7 +92,7 @@ variable (M N) in
 the source boundary ideal lifts to an isomorphism of pairs. -/
 theorem exists_pairIso_of_boundaryIdeal (g : M.surface ≅ N.surface)
     (hover : g.hom ≫ (N.surface ↘ S) = M.surface ↘ S)
-    (hker : N.pair.hom.left.ker.comap g.hom = M.pair.hom.left.ker) :
+    (hker : N.boundaryIdeal.comap g.hom = M.boundaryIdeal) :
     ∃ e : M.pair ≅ N.pair, (surfaceIso e).hom = g.hom := by
   obtain ⟨d, hd⟩ := N.pair.hom.left.ker.exists_iso_of_comap_eq_ker g M.pair.hom.left hker
   let d' := d ≪≫ (asIso N.pair.hom.left.toImage).symm
@@ -109,7 +108,6 @@ theorem exists_pairIso_of_boundaryIdeal (g : M.surface ≅ N.surface)
   exact ⟨e, rfl⟩
 
 /-- The boundary isomorphism underlying an isomorphism of surface pairs. -/
-@[expose]
 def boundaryIso (e : M.pair ≅ N.pair) : M.boundary ≅ N.boundary :=
   (Arrow.leftFunc ⋙ Over.forget S).mapIso e
 
@@ -126,8 +124,9 @@ theorem boundaryIso_hom_comp (e : M.pair ≅ N.pair) :
 the ideal of the source boundary. -/
 @[simp]
 theorem comap_boundaryIdeal_surfaceIso (e : M.pair ≅ N.pair) :
-    N.pair.hom.left.ker.comap (surfaceIso e).hom = M.pair.hom.left.ker := by
-  rw [← Scheme.Hom.comap_ker_comp_of_isClosedImmersion M.pair.hom.left (surfaceIso e).hom,
+    N.boundaryIdeal.comap (surfaceIso e).hom = M.boundaryIdeal := by
+  rw [boundaryIdeal, boundaryIdeal,
+    ← Scheme.Hom.comap_ker_comp_of_isClosedImmersion M.pair.hom.left (surfaceIso e).hom,
     ← boundaryIso_hom_comp, Scheme.Hom.ker_comp_of_isIso]
 
 instance (e : M.pair ≅ N.pair) : (boundaryIso e).hom.IsOver S :=
@@ -187,33 +186,14 @@ attribute [instance] prestable
 /-- The closed subscheme defined by the boundary ideal is at worst nodal over the ground field. -/
 theorem boundaryIdeal_nodal :
     AtWorstNodalOfRelativeDimensionOne
-      (M.pair.hom.left.ker.subschemeι ≫ (M.surface ↘ S)) := by
-  have : PrestableFamily M.pair.left.hom := M.prestable
+      (M.boundaryIdeal.subschemeι ≫ (M.surface ↘ S)) := by
   have hi : M.pair.hom.left.toImage ≫ M.pair.hom.left.ker.subschemeι = M.pair.hom.left :=
     M.pair.hom.left.toImage_imageι
   have hOver : M.pair.hom.left ≫ (M.surface ↘ S) = M.pair.left.hom := Over.w M.pair.hom
-  rw [← MorphismProperty.cancel_left_of_respectsIso (P := @AtWorstNodalOfRelativeDimensionOne)
+  rw [boundaryIdeal,
+    ← MorphismProperty.cancel_left_of_respectsIso (P := @AtWorstNodalOfRelativeDimensionOne)
     M.pair.hom.left.toImage, ← Category.assoc, hi, hOver]
-  exact PrestableFamily.atWorstNodalOfRelativeDimensionOne
-
-/-- The identity on a numbered pair preserves its numbered branches. -/
-theorem boundaryCycleAction_refl (M : NumberedSurfacePair k n) :
-    (boundaryIso (Iso.refl M.pair)).boundaryCycleAction M.cycle M.cycle = 1 := by
-  let : (Iso.refl M.boundary).hom.IsOver S := by
-    rw [Iso.refl_hom]
-    infer_instance
-  exact (Iso.boundaryCycleAction_congr _ M.cycle M.cycle _
-    boundaryIso_refl).trans (Iso.boundaryCycleAction_refl M.cycle)
-
-/-- The identity induces the reflection fixing zero when the numbering is reversed. -/
-theorem boundaryCycleAction_reverse_refl :
-    (boundaryIso (Iso.refl M.pair)).boundaryCycleAction M.cycle M.cycle.reverse =
-      DihedralGroup.sr 0 := by
-  have hf : (Iso.refl M.boundary).hom.IsOver (Spec (.of k)) := by
-    rw [Iso.refl_hom]
-    infer_instance
-  exact (Iso.boundaryCycleAction_congr _ M.cycle M.cycle.reverse _ boundaryIso_refl).trans
-    (Iso.boundaryCycleAction_refl_reverse (X := M.boundary) M.cycle)
+  exact PrestableFamily.atWorstNodalOfRelativeDimensionOne (f := M.boundary ↘ S)
 
 end NumberedSurfacePair
 

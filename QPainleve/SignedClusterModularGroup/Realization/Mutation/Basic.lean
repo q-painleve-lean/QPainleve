@@ -168,11 +168,11 @@ theorem FiberRealization.exists_mutate
     (hopp : ∀ j, j ≠ k → (s j).primitiveGenerator = -Ray.primitiveGenerator ρ → (d) j * c ≠ 1)
     {Y Y' : Scheme} {a a' : ℕ}
     {P : BlowupTower M.surface a Y} {Q : BlowupTower N'.surface a' Y'}
-    (hP : IsNodalBoundaryTower M.pair.hom.left.ker (M.surface ↘ S) (𝟙 M.surface) P)
-    (hQ : IsNodalBoundaryTower N'.pair.hom.left.ker (N'.surface ↘ S) (𝟙 N'.surface) Q)
+    (hP : IsNodalBoundaryTower M.boundaryIdeal (M.surface ↘ S) (𝟙 M.surface) P)
+    (hQ : IsNodalBoundaryTower N'.boundaryIdeal (N'.surface ↘ S) (𝟙 N'.surface) Q)
     (e₀ : Y ≅ (A).1) (e₁ : Y' ≅ (B).1)
     (hp₀ : p.projection = e₀.inv ≫ P.toBase) (hq₁ : q.projection = e₁.inv ≫ Q.toBase)
-    (hD : M.pair.hom.left.ker.IsEffectiveCartier) (hD' : N'.pair.hom.left.ker.IsEffectiveCartier)
+    (hD : M.boundaryIdeal.IsEffectiveCartier) (hD' : N'.boundaryIdeal.IsEffectiveCartier)
     (hnef : IsNef k₀ (M.surface ↘ S) classOf(hD))
     (hnef' : IsNef k₀ (N'.surface ↘ S) classOf(hD'))
     (hsq : Chow.classIntersectionNumber k₀ M.surface classOf(hD) classOf(hD) = 0)
@@ -184,11 +184,11 @@ theorem FiberRealization.exists_mutate
       p.projection ≫ (surfaceIso R.iso).hom = e.hom ≫ q.projection ∧
       q.boundaryMap (T₁.componentGenericPoint (r₁.symm (shear (r₀ o₀)))) =
         N'.cycle.componentGenericPoint j := by
-  have : PrestableFamily M.pair.left.hom := M.prestable
   let : ConnectedSpace M.boundary :=
-    GeometricallyConnected.connectedSpace_of_subsingleton (f := M.pair.left.hom)
-  have hconn : _root_.IsConnected (M.pair.hom.left.ker.support : Set M.surface) := by
-    rw [M.pair.hom.left.support_ker, M.pair.hom.left.isClosedEmbedding.isClosed_range.closure_eq]
+    GeometricallyConnected.connectedSpace_of_subsingleton (f := M.boundary ↘ S)
+  have hconn : _root_.IsConnected (M.boundaryIdeal.support : Set M.surface) := by
+    rw [SurfacePair.boundaryIdeal, M.pair.hom.left.support_ker,
+      M.pair.hom.left.isClosedEmbedding.isClosed_range.closure_eq]
     exact isConnected_range M.pair.hom.left.continuous
   have hpOver := congrArg (e₀.hom ≫ ·) p.projection_over.symm
   have hqOver := congrArg (e₁.hom ≫ ·) q.projection_over.symm

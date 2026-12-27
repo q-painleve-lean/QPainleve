@@ -58,7 +58,7 @@ theorem FiniteMarkedReferenceFiber.nonempty_picardGroupIdentification [IsIntegra
     Nonempty (PicardGroupIdentification R hD) := by
   let M₀ := R.reference.markedSurface
   have hδ : δ[M₀.isEffectiveCartier_boundaryIdeal] = δ[hD] :=
-    MarkedPair.ofBoundary_boundaryIdeal_class D A R.marking
+    SurfacePair.ofBoundary_boundaryIdeal_class (K := k₀) D
       M₀.isEffectiveCartier_boundaryIdeal hD
   have hE := Fan.rayExchangeMatrix_matrix R.basis R.reference.presentation.rays
   let : IsNoetherian X := isNoetherian_of_finiteType (X ↘ S)

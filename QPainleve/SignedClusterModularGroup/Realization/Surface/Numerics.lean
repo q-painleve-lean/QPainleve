@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.SignedClusterModularGroup.Realization.Boundary
+public import QPainleve.SignedClusterModularGroup.Realization.Surface.Classes
 
 import QPainleve.AlgebraicGeometry.Chow.Nef.Boundary
 import QPainleve.LinearAlgebra.BilinearForm.Primitive
@@ -33,7 +33,7 @@ universe u
 
 variable {k : Type u} [Field k] [IsSepClosed k] {n : ℕ} [NeZero n]
   {L : Type u} [AddCommGroup L] {B : LinearMap.BilinForm ℤ L}
-  (M : MarkedPair k n B) (hD : M.pair.hom.left.ker.IsEffectiveCartier)
+  (M : MarkedPair k n B) (hD : M.boundaryIdeal.IsEffectiveCartier)
 
 local notation "S" => Spec (CommRingCat.of k)
 local notation "δ" => (LineBundleClass.mk hD.toInvertibleSheaf)⁻¹

@@ -23,33 +23,56 @@ namespace QPainleve.SignedClusterModularGroup
 
 universe u
 
-variable {K : Type u} [Field K] [IsSepClosed K]
+variable {K : Type u} [Field K]
 
 local notation "S" => Spec (CommRingCat.of K)
 
 variable {X : Scheme.{u}} [X.Over (Spec (CommRingCat.of K))] [IsIntegral X] [X.IsProjectiveOver K]
-  [SmoothOfRelativeDimension 2 (X ↘ Spec (CommRingCat.of K))] {n : ℕ} [NeZero n]
-  {L : Type u} [AddCommGroup L] {B : LinearMap.BilinForm ℤ L}
+  [SmoothOfRelativeDimension 2 (X ↘ Spec (CommRingCat.of K))] (D : X.IdealSheafData)
 
-variable (D : X.IdealSheafData)
-  [PrestableFamily (D.subscheme ↘ Spec (.of K))]
-  (A : Scheme.NodalCycleNumbering (X := D.subscheme)
-    (Empty.elim : Empty → (D.subscheme ↘ Spec (.of K)).smoothLocus) n)
-  (μ : B.IsometryEquiv (Chow.intersectionBilinForm K X))
-
-/-- Package a numbered closed boundary and a Picard marking on the original surface. -/
--- The underlying surface and boundary must reduce to their given schemes.
-@[expose]
-def MarkedPair.ofBoundary : MarkedPair K n B where
+/-- A closed boundary in its original ambient surface. -/
+@[expose, implicit_reducible, simps pair]
+def SurfacePair.ofBoundary : SurfacePair K where
   pair := Arrow.mk (Over.homMk (U := Over.mk (D.subscheme ↘ S)) (V := Over.mk (X ↘ S))
     D.subschemeι (D.over_eq_subschemeι_comp.symm))
   closedImmersion := inferInstanceAs (IsClosedImmersion D.subschemeι)
   integral := inferInstanceAs (IsIntegral X)
   smooth := inferInstanceAs (SmoothOfRelativeDimension 2 (X ↘ S))
   projective := inferInstanceAs (X.IsProjectiveOver K)
+
+/-- The defining ideal of the packaged boundary is the original ideal. -/
+@[simp]
+theorem SurfacePair.ofBoundary_boundaryIdeal :
+    (SurfacePair.ofBoundary (K := K) D).boundaryIdeal = D :=
+  D.ker_subschemeι
+
+/-- Packaging a Cartier boundary preserves its divisor class. -/
+theorem SurfacePair.ofBoundary_boundaryIdeal_class
+    (hD' : (SurfacePair.ofBoundary (K := K) D).boundaryIdeal.IsEffectiveCartier)
+    (hD : D.IsEffectiveCartier) :
+    (LineBundleClass.mk hD'.toInvertibleSheaf)⁻¹ = (LineBundleClass.mk hD.toInvertibleSheaf)⁻¹ :=
+  congrArg Inv.inv (LineBundleClass.mk_toInvertibleSheaf_congr _ _
+    (SurfacePair.ofBoundary_boundaryIdeal (K := K) D))
+
+variable [IsSepClosed K] [PrestableFamily (D.subscheme ↘ Spec (.of K))]
+  {n : ℕ} [NeZero n]
+  (A : Scheme.NodalCycleNumbering (X := D.subscheme)
+    (Empty.elim : Empty → (D.subscheme ↘ Spec (.of K)).smoothLocus) n)
+
+/-- Give the original boundary its specified cycle numbering. -/
+@[simps toSurfacePair cycle]
+abbrev NumberedSurfacePair.ofBoundary : NumberedSurfacePair K n where
+  toSurfacePair := SurfacePair.ofBoundary D
   prestable := inferInstanceAs (PrestableFamily (D.subscheme ↘ S))
   cycle := A
-  marking := μ
+
+variable {L : Type u} [AddCommGroup L] {B : LinearMap.BilinForm ℤ L}
+  (μ : B.IsometryEquiv (Chow.intersectionBilinForm K X))
+
+/-- Mark the Picard lattice of a numbered boundary without choosing an evaluation. -/
+@[simps toNumberedSurfacePair marking]
+abbrev MarkedPair.ofBoundary : MarkedPair K n B :=
+  ⟨NumberedSurfacePair.ofBoundary D A, μ⟩
 
 /-- The Picard marking of a packaged boundary is the supplied isometry. -/
 @[simp]
@@ -57,25 +80,5 @@ theorem MarkedPair.ofBoundary_picardMarking (x : L) :
     (MarkedPair.ofBoundary D A μ).picardMarking x = μ x := by
   rw [MarkedPair.picardMarking_apply]
   rfl
-
-/-- The defining ideal of the packaged boundary is the original ideal. -/
-@[simp]
-theorem MarkedPair.ofBoundary_ker :
-    (MarkedPair.ofBoundary D A μ).pair.hom.left.ker = D :=
-  D.ker_subschemeι
-
-/-- The line bundle of the packaged boundary has the class of the original Cartier divisor. -/
-theorem MarkedPair.ofBoundary_boundaryIdeal_class
-    (hD' : (MarkedPair.ofBoundary D A μ).pair.hom.left.ker.IsEffectiveCartier)
-    (hD : D.IsEffectiveCartier) :
-    (LineBundleClass.mk hD'.toInvertibleSheaf)⁻¹ = (LineBundleClass.mk hD.toInvertibleSheaf)⁻¹ :=
-  congrArg Inv.inv (LineBundleClass.mk_toInvertibleSheaf_congr _ _
-    (MarkedPair.ofBoundary_ker D A μ))
-
-/-- The packaged cycle retains the specified numbering on the closed boundary. -/
-@[simp]
-theorem MarkedPair.ofBoundary_cycle :
-    (MarkedPair.ofBoundary D A μ).cycle = A :=
-  (rfl)
 
 end QPainleve.SignedClusterModularGroup

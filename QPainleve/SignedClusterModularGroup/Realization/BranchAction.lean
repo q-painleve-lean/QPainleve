@@ -47,8 +47,8 @@ with one or two components. -/
 theorem exists_of_fiber_boundary_actions
     (I : B₁.IsometryEquiv B₀) (η : ℤˣ) (d₀ : L₀) (d₁ : ZMod n → L₁)
     (hinj : Function.Injective d₁)
-    (h₀ : ∀ c : CenterPoint C, (P₀ (c ≫ C.domainSource)).pair.hom.left.ker.IsEffectiveCartier)
-    (h₁ : ∀ c : CenterPoint C, (P₁ (c ≫ C.domainTarget)).pair.hom.left.ker.IsEffectiveCartier)
+    (h₀ : ∀ c : CenterPoint C, (P₀ (c ≫ C.domainSource)).boundaryIdeal.IsEffectiveCartier)
+    (h₁ : ∀ c : CenterPoint C, (P₁ (c ≫ C.domainTarget)).boundaryIdeal.IsEffectiveCartier)
     (hmark₀ : ∀ c, (P₀ (c ≫ C.domainSource)).boundaryClass (h₀ c) 0 = d₀)
     (hmark₁ : ∀ c j, (P₁ (c ≫ C.domainTarget)).boundaryClass (h₁ c) j = d₁ j)
     (hf : ∀ c : CenterPoint C, ∃ g : DihedralGroup n, cycleOrientationSign g = η ∧ Nonempty
@@ -90,8 +90,8 @@ variable {k : Type u} [Field k] [IsSepClosed k] [Infinite k] {n : ℕ} [NeZero n
   {F G : X₀ ⤏ X₁} [F.IsDominant] [G.IsDominant]
   (R : GeometricRealization P₀ P₁ C F) (R' : GeometricRealization P₀ P₁ C' G)
   {D₀ : ZMod n → L₀} {D₁ : ZMod n → L₁}
-  {h₀ : ∀ c, (P₀ c).pair.hom.left.ker.IsEffectiveCartier}
-  {h₁ : ∀ c, (P₁ c).pair.hom.left.ker.IsEffectiveCartier}
+  {h₀ : ∀ c, (P₀ c).boundaryIdeal.IsEffectiveCartier}
+  {h₁ : ∀ c, (P₁ c).boundaryIdeal.IsEffectiveCartier}
 
 omit [Infinite k] in
 /-- Equal Picard pullbacks give the same component permutation when the boundary

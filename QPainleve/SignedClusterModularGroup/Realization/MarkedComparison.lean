@@ -72,8 +72,6 @@ variable [PrestableFamily ((Φ.boundaryIdealSheaf k).subscheme ↘ Spec (.of k))
 
 namespace ContractedToricFiber
 
-private instance : PrestableFamily (P.boundaryIdeal.subscheme ↘ S) := P.prestable_boundaryImage
-
 /-- The toric boundary projection remains an oriented subdivision after identifying the
 marked boundary with the closed subscheme cut out by its ideal. -/
 theorem isOrientedCycleSubdivision_comp_boundaryImage :
@@ -112,8 +110,7 @@ theorem comp_evaluation_eq_of_marked_actions
     (e : P.pair ≅ Q.pair)
     (hPic : ∀ a, LineBundleClass.pullback (surfaceIso e).hom (Q.picardMarking a).toMul =
       (P.picardMarking a).toMul)
-    (hact : letI : PrestableFamily (P.boundary ↘ S) := P.prestable
-            (boundaryIso e).boundaryCycleAction P.cycle Q.cycle = 1) :
+    (hact : (boundaryIso e).boundaryCycleAction P.cycle Q.cycle = 1) :
     (surfaceIso e).hom.toRationalMap.comp Q.evaluation = P.evaluation := by
   let := P.isPerfPair_intersectionForm
   let := Q.isPerfPair_intersectionForm

@@ -181,10 +181,10 @@ variable {w : Word E₀ E₁} (R : GeometricRealization P₀ P₁ C (w.xRational
 include he₀ he₁ in
 private theorem period_eq_of_signedPicard (p : DomainPoint)
     (M : fiber₀[src[p]]) (N : fiber₁[dst[p]])
-    (gM : letI := (P₀ (src[p])).prestable_boundaryImage
+    (gM :
       ∀ v : irreducibleComponents ((P₀ (src[p])).boundaryIdeal.subscheme.singularLocus k₀).blowup,
         ((P₀ (src[p])).boundaryIdeal.subscheme.blowupComponent (K := k₀) v).toScheme.genus k₀ = 0)
-    (gN : letI := (P₁ (dst[p])).prestable_boundaryImage
+    (gN :
       ∀ v : irreducibleComponents ((P₁ (dst[p])).boundaryIdeal.subscheme.singularLocus k₀).blowup,
         ((P₁ (dst[p])).boundaryIdeal.subscheme.blowupComponent (K := k₀) v).toScheme.genus k₀ = 0)
     (x : Orth₁) :
@@ -240,13 +240,11 @@ theorem exponentEquiv_eq_signed_picard_pullback
         ((Φ₁.boundaryIdealSheaf k₀).subscheme.dualGraphEdgeEquiv a₁ (T₁.edge j)).val =
       (Φ₁.distinguishedSection (R := k₀) σ) (IsLocalRing.closedPoint k₀))
     (models₀ : ∀ p : DomainPoint, Nonempty (fiber₀[src[p]]) ∧
-      (letI := (P₀ (src[p])).prestable_boundaryImage
-        ∀ v : irreducibleComponents ((P₀ (src[p])).boundaryIdeal.subscheme.singularLocus k₀).blowup,
+      (∀ v : irreducibleComponents ((P₀ (src[p])).boundaryIdeal.subscheme.singularLocus k₀).blowup,
           ((P₀ (src[p])).boundaryIdeal.subscheme.blowupComponent
             (K := k₀) v).toScheme.genus k₀ = 0))
     (models₁ : ∀ p : DomainPoint, Nonempty (fiber₁[dst[p]]) ∧
-      (letI := (P₁ (dst[p])).prestable_boundaryImage
-        ∀ v : irreducibleComponents ((P₁ (dst[p])).boundaryIdeal.subscheme.singularLocus k₀).blowup,
+      (∀ v : irreducibleComponents ((P₁ (dst[p])).boundaryIdeal.subscheme.singularLocus k₀).blowup,
           ((P₁ (dst[p])).boundaryIdeal.subscheme.blowupComponent
             (K := k₀) v).toScheme.genus k₀ = 0))
     (x : Orth₁) :

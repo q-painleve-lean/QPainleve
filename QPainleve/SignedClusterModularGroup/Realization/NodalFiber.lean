@@ -140,8 +140,6 @@ theorem HasNodalModel.exists_isNodalContraction (h : Q.HasNodalModel c M)
     letI := Q.prestable
     letI := Q.neZero
     ∃ p : Fiber, p.IsNodalContraction := by
-  let : PrestableFamily ((Scheme.Hom.ker (Over.Hom.left (Arrow.hom M.pair))).subscheme ↘ S) :=
-    M.prestable_boundaryImage
   obtain ⟨p, Y, l, T, e, hT, hp⟩ := (Q.hasNodalModel_iff c M).mp h
   exact ⟨p, hD, h.hasToricPresentation.genus_blowupComponent_eq_zero hD,
     l, Y, T, hT, e, hp.symm⟩

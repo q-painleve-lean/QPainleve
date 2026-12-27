@@ -101,7 +101,7 @@ theorem nonempty_planePicardIdentification (u : Fin 11 → k₀ˣ) :
       planeCenterRay u hR a hbase hker hD A' μ
   let M := MarkedSurface.mk (MarkedPair.ofBoundary D A'' μ) f
   have hclass : classOf(cartier[M]) = classOf(hD) :=
-    MarkedPair.ofBoundary_boundaryIdeal_class D A'' μ cartier[M] hD
+    SurfacePair.ofBoundary_boundaryIdeal_class (K := k₀) D cartier[M] hD
   obtain ⟨p, hp⟩ := hm.exists_isNodalContraction cartier[M]
   have hE : exchangeMatrix.matrix =
       chargeExchangeMatrix (b).detDualEquiv.toLinearMap (Fan.rayChargeMap Q.rays) := by

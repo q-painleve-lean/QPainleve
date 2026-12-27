@@ -38,8 +38,8 @@ variable {r n : ℕ} [NeZero n] {E₀ E₁ : SkewExchangeMatrix (Fin r)} {w : Wo
   {M₀ : Point T₀ → MarkedSurface k₀ n B₀ (QPainleve.CharacterTorus.scheme k₀ (Fin r →₀ ℤ))}
   {M₁ : Point T₁ → MarkedSurface k₀ n B₁ (QPainleve.CharacterTorus.scheme k₀ (Fin r →₀ ℤ))}
   {d₀ : ZMod n → L₀} {d₁ : ZMod n → L₁}
-  {hD₀ : ∀ c, (M₀ c).pair.hom.left.ker.IsEffectiveCartier}
-  {hD₁ : ∀ c, (M₁ c).pair.hom.left.ker.IsEffectiveCartier}
+  {hD₀ : ∀ c, (M₀ c).boundaryIdeal.IsEffectiveCartier}
+  {hD₁ : ∀ c, (M₁ c).boundaryIdeal.IsEffectiveCartier}
 
 /-- A realization of a connecting word that intertwines the two signed Picard equivalences
 and whose ordered branch sign is the inversion parity of the word. -/

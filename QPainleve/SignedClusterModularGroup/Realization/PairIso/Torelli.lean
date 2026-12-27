@@ -5,23 +5,23 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Curves.Node.Period.PairIso
 public import QPainleve.AlgebraicGeometry.Curves.Node.Period.Restriction
-public import QPainleve.SignedClusterModularGroup.Realization.Boundary
-public import QPainleve.SignedClusterModularGroup.Realization.Presentation
+public import QPainleve.Geometry.Toric.Fan.Presentation.Basic
+public import QPainleve.SignedClusterModularGroup.Boundary.Isometry
+public import QPainleve.SignedClusterModularGroup.Realization.Surface.Classes
 
 import QPainleve.AlgebraicGeometry.Chow.NegativeCurve
 import QPainleve.Geometry.Toric.Fan.Picard.Period.Torelli
-import QPainleve.SignedClusterModularGroup.Realization.Anticanonical
-import QPainleve.SignedClusterModularGroup.Realization.NodalFiber
+import QPainleve.Geometry.Toric.Fan.Presentation.Canonical
+import QPainleve.SignedClusterModularGroup.Realization.Surface.Torelli
 
 /-!
-# Signed Torelli in a fixed toric marking
+# Signed Torelli for marked surface pairs
 
-Compatible signed geometric periods on two root-free fibers of a fixed
-presentation give a pair isomorphism with prescribed marked Picard pullback
-and ordered branch action. This applies [Gross, Hacking and Keel's root-free
-Torelli theorem][GHK] in the same marking used by the cluster-word comparison.
+For root-free marked pairs a signed isometry respecting the periods lifts to
+an isomorphism with the prescribed Picard pullback and branch action. Only
+the source needs a toric presentation. The proof uses the root-free form
+of [Gross, Hacking and Keel's Torelli theorem][GHK].
 
 [GHK]: https://arxiv.org/html/1211.6367v5#S2
 -/
@@ -29,30 +29,13 @@ Torelli theorem][GHK] in the same marking used by the cluster-word comparison.
 public section
 
 open AlgebraicGeometry CategoryTheory DihedralGroup MulOpposite Multiplicative
-open QPainleve.CharacterTorus
 open TauCeti TauCeti.AlgebraicGeometry TauCeti.Toric
 open Scheme Scheme.IdealSheafData LineBundleClass
 
 namespace QPainleve.SignedClusterModularGroup
 
-open GeometricRealization (Point)
 open SurfacePair (surfaceIso boundaryIso)
 open SignedBoundaryIsometryGroup
-
-/-- A signed Torelli isomorphism of the boundary subschemes lifts to the original
-numbered pairs with the same maps on the ambient surfaces and boundary images. -/
-theorem NumberedSurfacePair.exists_pairIso_of_signedTorelli
-    {K : Type*} [Field K] [IsSepClosed K] {n : ℕ} [NeZero n]
-    {P₀ P₁ : NumberedSurfacePair K n}
-    {G : LineBundleClass P₁.surface → LineBundleClass P₀.surface} {act : DihedralGroup n}
-    (e : SignedTorelliPairIso (D := P₀.boundaryIdeal) (E := P₁.boundaryIdeal)
-      P₀.imageCycle P₁.imageCycle G act) :
-    ∃ f : P₀.pair ≅ P₁.pair,
-      (surfaceIso f).hom = e.surfaceIso.hom ∧ SurfacePair.imagePairIso f = e.boundaryIso := by
-  obtain ⟨f, hf⟩ := P₀.exists_pairIso_of_boundaryIdeal P₁.toSurfacePair e.surfaceIso
-    (comp_over e.surfaceIso.hom (Spec (.of K))) e.comap_surfaceIso_hom
-  refine ⟨f, hf, Iso.ext ((cancel_mono P₁.boundaryIdeal.subschemeι).mp ?_)⟩
-  rw [SurfacePair.imagePairIso_hom_comp, e.boundaryIso_hom_comp, hf]
 
 variable {k₀ : Type} [Field k₀] [IsAlgClosed k₀] [NeZero (2 : k₀)]
 
@@ -60,32 +43,21 @@ local notation "S" => Spec (CommRingCat.of k₀)
 local notation "classOf(" h ")" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
-  {i : N →+ V} {b : Module.Basis (Fin 2) ℤ N} {r n : ℕ} [NeZero n]
-  {L γ : Type} [AddCommGroup L] {H : LinearMap.BilinForm ℤ L}
-  (Q : CompleteToricPresentation k₀ i b r L γ)
+  {i : N →+ V} {b : Module.Basis (Fin 2) ℤ N} {n : ℕ} [NeZero n]
+  {L : Type} [AddCommGroup L] {H : LinearMap.BilinForm ℤ L}
+  {d : ZMod n → L}
 
-local notation "Centers" => Over.mk (structureMap k₀ (Fin r → ℤ))
-local notation "XTor" => scheme k₀ (Fin r →₀ ℤ)
-
-local instance : Nonempty Q.fan.cones := Q.complete.nonempty_cones
-local instance : NeZero Q.length := Q.neZero
-local instance : PrestableFamily ((Q.fan.boundaryIdealSheaf k₀).subscheme ↘ S) :=
-  Q.prestable
-
-variable {d : ZMod n → L}
-
-namespace CompleteToricPresentation
-
-/-- For two marked fibers of the same ordered toric presentation, a specified
-signed boundary isometry is induced by a pair isomorphism when the boundaries
-are nef, the target boundary has square zero, there are no internal curves of
-square `-2`, and the geometric periods intertwine the signed marked pullback.
-The isomorphism acts on the ordered branches by the isometry's forward boundary
-action, including for one and two boundary components. -/
-theorem exists_marked_pair_iso_of_signed_boundary_isometry
-    {c₀ c₁ : Point Centers} {P₀ P₁ : MarkedSurface k₀ n H XTor}
-    (hm₀ : Q.HasNodalModel c₀ P₀) (hm₁ : Q.HasNodalModel c₁ P₁)
+/-- A signed boundary isometry respecting the periods of two root-free marked
+rational surfaces with nef anticanonical boundaries and square-zero target
+boundary lifts to an isomorphism. Its action on ordered branches is specified
+even for one and two boundary components. -/
+theorem MarkedPair.exists_pairIso_of_signed_boundary_isometry
+    {P₀ P₁ : MarkedPair k₀ n H}
+    [IsRationalOver (P₀.surface ↘ S)] [IsRationalOver (P₁.surface ↘ S)]
+    (htoric : P₀.boundaryIdeal.HasToricPresentation (P₀.surface ↘ S) b i)
     (hD : P₀.boundaryIdeal.IsEffectiveCartier) (hE : P₁.boundaryIdeal.IsEffectiveCartier)
+    (hk₁ : LineBundleClass.mk hE.toInvertibleSheaf =
+      LineBundleClass.mk (Scheme.canonicalBundle k₀ P₁.surface 2))
     (hP : P₀.boundaryClass hD = d) (hQ : P₁.boundaryClass hE = d)
     (hn₀ : (classOf(hD)).IsNef k₀ (P₀.surface ↘ S))
     (hn₁ : (classOf(hE)).IsNef k₀ (P₁.surface ↘ S))
@@ -108,15 +80,11 @@ theorem exists_marked_pair_iso_of_signed_boundary_isometry
           hD.boundaryPeriod g₀ P₀.imageCycle.endpoint_eq (ofAdd ⟨y, hy⟩) ^ (sign H d g : ℤ)) :
     let hd := hQ ▸ P₁.boundaryClass_injective_of_nef_square_zero hE hn₁ hsq
     ∃ a : P₀.pair ≅ P₁.pair,
-      (letI : PrestableFamily (P₀.boundary ↘ S) := P₀.prestable
-       (boundaryIso a).boundaryCycleAction P₀.cycle P₁.cycle = boundaryAction H d hd (op g)) ∧
+      ((boundaryIso a).boundaryCycleAction P₀.cycle P₁.cycle = boundaryAction H d hd (op g)) ∧
       ∀ z, P₀.picardMarking ((toIsometry H d g).val z) =
         Additive.ofMul (pullback (surfaceIso a).hom (P₁.picardMarking z).toMul) := by
   intro hd
-  let := hm₀.isRationalOver
-  let := hm₁.isRationalOver
-  have hk₀ := hm₀.canonicalClass hD
-  have hk₁ := hm₁.canonicalClass hE
+  have hk₀ := htoric.canonicalClass hD P₀.boundaryIdeal_nodal
   let act := boundaryAction H d hd (op g)
   have hact : cycleOrientationSign act = sign H d g :=
     cycleOrientationSign_boundaryAction H d hd g
@@ -151,7 +119,7 @@ theorem exists_marked_pair_iso_of_signed_boundary_isometry
       k₀ P₀.boundaryIdeal P₀.imageCycle P₁.imageCycle hD hE act G hclass hk₀ hk₁
       (Chow.prime_self_intersection_ne_neg_two_off_boundary k₀ hD hk₀ hroot₀)
       (Chow.prime_self_intersection_ne_neg_two_off_boundary k₀ hE hk₁ hroot₁)
-      g₀ g₁ hperiod hm₀.hasToricPresentation
+      g₀ g₁ hperiod htoric
       (by simpa only [← hk₀] using hn₀) (by simpa only [← hk₁] using hn₁)
       (by simpa only [← hk₁] using hsq)
   obtain ⟨f, hf, hfB⟩ := NumberedSurfacePair.exists_pairIso_of_signedTorelli e
@@ -161,7 +129,5 @@ theorem exists_marked_pair_iso_of_signed_boundary_isometry
       P₀.imageCycle P₁.imageCycle e.boundaryIso hfB).trans e.boundaryCycleAction_eq
   · rw [hf, e.pullback_eq]
     simp only [ofMul_toMul, hG]
-
-end CompleteToricPresentation
 
 end QPainleve.SignedClusterModularGroup

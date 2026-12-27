@@ -165,7 +165,7 @@ theorem exists_nodal_model_of_internalBlowup
       change 𝟙 Y ≫ modelStructure = _
       rw [Category.id_comp, Fan.finiteFanScheme_over]
     support_comap := by
-      have hker : M.boundaryIdeal = D := MarkedPair.ofBoundary_ker ..
+      have hker : M.boundaryIdeal = D := SurfacePair.ofBoundary_boundaryIdeal (K := k₀) D
       -- Unfold the target surface for the identity pullback.
       exact congrArg IdealSheafData.support ((congrArg (fun J : (Y).IdealSheafData ↦
         J.comap (𝟙 Y)) hker).trans (comap_id D))
@@ -197,7 +197,7 @@ theorem exists_nodal_model_of_internalBlowup
   have hD : (D).IsEffectiveCartier :=
     Fan.isEffectiveCartier_internalBlowupBoundary k₀ b Q.rays Q.regular param[c]
       (Q.fan.isEffectiveCartier_boundaryIdealSheaf k₀ Q.regular)
-  have hker : M.boundaryIdeal = D := MarkedPair.ofBoundary_ker ..
+  have hker : M.boundaryIdeal = D := SurfacePair.ofBoundary_boundaryIdeal (K := k₀) D
   have hM : M.boundaryIdeal.IsEffectiveCartier := hker.symm ▸ hD
   have htower : IsNodalBoundaryTower M.boundaryIdeal (M.surface ↘ S) (𝟙 M.surface)
       (BlowupTower.nil : BlowupTower M.surface 0 M.surface) := .nil
@@ -208,6 +208,8 @@ theorem exists_nodal_model_of_internalBlowup
   have hmodel : Q.HasNodalModel c M :=
     (Q.hasNodalModel_iff c M).mpr ⟨p, Y, 0, .nil, Iso.refl _, htower, hprojection⟩
   have hnodal : p.IsNodalContraction := by
+    -- The concrete constructor reduces the boundary ideal before instance search.
+    let := M.prestable_boundaryImage
     exact ⟨hM, hmodel.hasToricPresentation.genus_blowupComponent_eq_zero hM,
       0, Y, .nil, htower, Iso.refl _, hprojection.symm⟩
   refine ⟨M, p, hmodel, inferInstanceAs (IsIso (𝟙 Y)), hnodal, hM, fun j ↦ ⟨?_, ?_⟩⟩

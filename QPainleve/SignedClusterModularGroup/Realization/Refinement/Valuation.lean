@@ -50,7 +50,7 @@ variable [PrestableFamily (D[k₀,Φ] ↘ Spec (.of k₀))] [PrestableFamily (D[
   (p : ContractedToricFiber b s hΦ T o J c M) (h : Ψ.IsSubdivision Φ)
   (q : ContractedToricFiber b (h.liftRay ∘ s) hΨ U o' J' c M)
   (hq : q.boundaryMap = h.boundaryMap k₀ ≫ p.boundaryMap)
-  (hM : M.pair.hom.left.ker.IsEffectiveCartier)
+  (hM : M.boundaryIdeal.IsEffectiveCartier)
 
 include hq in
 /-- The ray representing any numbered component of the contracted surface is

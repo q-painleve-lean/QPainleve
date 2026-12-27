@@ -112,7 +112,7 @@ private theorem xPullback_eq_iff_columns (w v : Word B B) :
   let M := R.markedSurface
   have hcls : (LineBundleClass.mk M.isEffectiveCartier_boundaryIdeal.toInvertibleSheaf)⁻¹ =
       (LineBundleClass.mk hD.toInvertibleSheaf)⁻¹ :=
-    MarkedPair.ofBoundary_boundaryIdeal_class D A' μ
+    SurfacePair.ofBoundary_boundaryIdeal_class («K» := K₀) D
       M.isEffectiveCartier_boundaryIdeal hD
   have criterion {E : SkewExchangeMatrix (Fin 11)}
       (hE : E.matrix = chargeExchangeMatrix b'.detDualEquiv.toLinearMap (Fan.rayChargeMap Q.rays))

@@ -137,7 +137,7 @@ local instance (w : Loops[E]) : xMap[E,w].IsDominant :=
 
 variable {T₀ : Over (Spec (.of k₀))} [Nonempty T₀.left] [Smooth T₀.hom]
   {P : Point T₀ → MarkedSurface k₀ n B X[k₀,r]}
-  (D : ZMod n → L) (hD : ∀ c, (P c).pair.hom.left.ker.IsEffectiveCartier)
+  (D : ZMod n → L) (hD : ∀ c, (P c).boundaryIdeal.IsEffectiveCartier)
   (hmark : ∀ c j, (P c).boundaryClass (hD c) j = D j)
 
 variable {b : Module.Basis (Fin 2) ℤ N} {s : Fin r → Φ.Ray} {hΦ : Φ.IsRegular}

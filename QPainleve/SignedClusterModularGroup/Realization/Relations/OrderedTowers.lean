@@ -232,7 +232,7 @@ theorem FiniteMarkedReferenceFiber.nonempty_orderedToricRelationCriterion [IsInt
   let hD' := cartier[R.reference.markedSurface]
   obtain ⟨p₀, hnodal₀⟩ := R.reference.hasNodalModel.exists_isNodalContraction hD'
   have hδ : classOf(hD') = classOf(hD) :=
-    MarkedPair.ofBoundary_boundaryIdeal_class D A R.marking hD' hD
+    SurfacePair.ofBoundary_boundaryIdeal_class (K := k₀) D hD' hD
   exact ⟨⟨p₀, hnodal₀, by rwa [hδ], by rwa [hδ], by rwa [hδ]⟩⟩
 
 variable [Scheme.IsRationalOver (X ↘ Spec (.of k₀))]

@@ -80,7 +80,8 @@ theorem nonempty_picardLoopRealization_of_pair_iso
     (ρ : (SignedClusterModularGroup k₀ E)ᵐᵒᵖ →* signedBoundaryIsometryGroup B d)
     (hρ : ∀ (w : Word E E) (R : GeometricRealization M M Cw[w,P] (w.xRationalMap k₀)),
       Models[Cw[w,P]] → ρ eval[E,w] = R.toSignedBoundaryIsometry d hD hmark)
-    {g : signedBoundaryIsometryGroup B d} (e : SignedPicardPairIso (M c₀) (M c₁) g) :
+    {g : signedBoundaryIsometryGroup B d}
+    (e : SignedPicardPairIso (M c₀).toMarkedPair (M c₁).toMarkedPair g) :
     Nonempty (PicardLoopRealization ρ g (M c₀).evaluation
       ((surfaceIso e.iso).hom.toRationalMap.comp (M c₁).evaluation)) := by
   have hM := models c₀ (hgeneric Quiver.Path.nil)

@@ -6,7 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Basic
-public import QPainleve.SignedClusterModularGroup.Realization.Boundary
+public import QPainleve.SignedClusterModularGroup.Boundary.Isometry
+public import QPainleve.SignedClusterModularGroup.Realization.Surface.Classes
 
 import QPainleve.AlgebraicGeometry.Curves.Node.NumberedPrime
 import QPainleve.SignedClusterModularGroup.Boundary.Intersection
@@ -29,15 +30,15 @@ open Scheme Scheme.IdealSheafData LinearMap
 
 universe u
 
-namespace QPainleve.SignedClusterModularGroup.MarkedSurface
+namespace QPainleve.SignedClusterModularGroup.MarkedPair
 
 variable {k : Type u} [Field k] [IsAlgClosed k] {n : ℕ} [NeZero n] {L : Type u}
-  [AddCommGroup L] {B : LinearMap.BilinForm ℤ L} {X : Scheme.{u}}
-  (M : MarkedSurface k n B X)
+  [AddCommGroup L] {B : LinearMap.BilinForm ℤ L}
+  (M : MarkedPair k n B)
 
 local notation "S" => Spec (CommRingCat.of k)
 local notation "f" => (M.surface ↘ S)
-local notation "D" => M.pair.hom.left.ker
+local notation "D" => M.boundaryIdeal
 local notation "classOf(" h ")" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 local notation "K" => LineBundleClass.mk (Scheme.canonicalBundle k M.surface 2)
 
@@ -50,8 +51,6 @@ theorem intersectionForm_boundaryClass (hD : (D).IsEffectiveCartier)
     B (M.boundaryClass hD i) (M.boundaryClass hD j) =
       (-2 : ℤ) * (if i = j then 1 else 0) +
         (if j = i + 1 then 1 else 0) + (if j = i - 1 then 1 else 0) := by
-  let : SmoothOfRelativeDimension 2 f := M.smooth
-  let : PrestableFamily ((D).subscheme ↘ S) := M.prestable_boundaryImage
   let A := M.imageCycle
   let p := (A.boundaryPrimeEquiv hD).toEmbedding.trans (D).boundaryPrimeEmbedding
   have hp (a : ZMod n) : p a = M.boundaryPrime hD a := by
@@ -83,12 +82,9 @@ local notation "δ[" h "]" => ∑ j, d[h] j
 
 /-- The sum of the marked anticanonical cycle classes is characteristic. -/
 theorem isCharacteristic_sum_boundaryClass (hD : (D).IsEffectiveCartier)
-    (hcan : letI : SmoothOfRelativeDimension 2 f := M.smooth
-      classOf(hD) = K⁻¹) :
+    (hcan : classOf(hD) = K⁻¹) :
     B.IsCharacteristic (δ[hD]) := by
-  let : SmoothOfRelativeDimension 2 f := M.smooth
   let : Smooth f := SmoothOfRelativeDimension.smooth 2 f
-  let := (f).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
   have hform : Chow.intersectionBilinForm k M.surface = Chow.classIntersectionForm k
       (topologicalKrullDim_eq_of_smoothOfRelativeDimension f (n := 2)).le := by
     ext x y
@@ -109,13 +105,11 @@ signed Picard involution that reflects the numbered components about a component
 total cycle and a square `-1` class meeting that component once. On the orthogonal complement
 the involution is negation corrected in the direction of the total cycle. -/
 theorem nonempty_cycleReversingInvolution
-    (hcan : letI : SmoothOfRelativeDimension 2 f := M.smooth
-      classOf(cartier) = K⁻¹) (hnef : (classOf(cartier)).IsNef k f)
+    (hcan : classOf(cartier) = K⁻¹) (hnef : (classOf(cartier)).IsNef k f)
     (hsq : Chow.classIntersectionNumber k M.surface classOf(cartier) classOf(cartier) = 0)
     (hprim : IsPrimitive (Additive.ofMul classOf(cartier))) :
     Nonempty (CycleReversingInvolution B d[cartier]) := by
   let hD := cartier
-  let : SmoothOfRelativeDimension 2 f := M.smooth
   let : B.IsPerfPair := M.isPerfPair_of_isRationalOver
   let : Module.Free ℤ (Additive (LineBundleClass M.surface)) :=
     M.surface.free_picard_of_isRationalOver k
@@ -129,4 +123,4 @@ theorem nonempty_cycleReversingInvolution
     (M.intersectionForm_boundaryClass hD hnef hsq) hprimitive
     (M.isCharacteristic_sum_boundaryClass hD hcan)
 
-end QPainleve.SignedClusterModularGroup.MarkedSurface
+end QPainleve.SignedClusterModularGroup.MarkedPair

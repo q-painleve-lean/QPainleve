@@ -97,7 +97,7 @@ theorem nonempty_presentationPicardLoopRealization
       DihedralGroup.cycleOrientationSign ((boundaryIso e).boundaryCycleAction
         (M c₀).cycle (M c₁).cycle) = sign B d g := by
     rw [hact, cycleOrientationSign_boundaryAction]
-  let signedIso : SignedPicardPairIso (M c₀) (M c₁) g := ⟨e, hsgn, hpic⟩
+  let signedIso : SignedPicardPairIso (M c₀).toMarkedPair (M c₁).toMarkedPair g := ⟨e, hsgn, hpic⟩
   obtain ⟨R⟩ := nonempty_picardLoopRealization_of_pair_iso P hform hcharge
     models hm₁ hnef₀ hsq₀ hprim₀ (fun w ↦ (hword w).1) ρ hρ signedIso
   exact ⟨⟨c₀, c₁, signedIso, R, (hword R.word).1⟩⟩

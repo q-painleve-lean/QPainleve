@@ -8,7 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Chow.Cremona
 public import QPainleve.LinearAlgebra.BilinearForm.Conjugation
 public import QPainleve.SignedClusterModularGroup.Boundary.Isometry
-public import QPainleve.SignedClusterModularGroup.Realization.Boundary
+public import QPainleve.SignedClusterModularGroup.Realization.Surface.Classes
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation.Cremona.Comparison
 
 import QPainleve.SignedClusterModularGroup.Boundary.Conjugation
@@ -42,7 +42,7 @@ variable {k : Type u} [Field k] [IsAlgClosed k] {n : ℕ} [NeZero n] {L : Type u
   [AddCommGroup L] {B : LinearMap.BilinForm ℤ L}
   (M : MarkedPair k n B)
 
-local notation "D" => M.pair.hom.left.ker
+local notation "D" => M.boundaryIdeal
 local notation "hD" => M.isEffectiveCartier_boundaryIdeal
 local notation "d" => M.boundaryClass hD
 local notation "Cr" => Chow.cremonaIsometryGroup k M.surface
@@ -57,7 +57,7 @@ variable [IsRationalOver (M.surface ↘ Spec (CommRingCat.of k))]
     Chow.classIntersectionNumber k M.surface a a = 0)
   (hroot :
     ∀ r : CodimensionOnePoint M.surface,
-      Disjoint (closure {(r : M.surface)}) M.pair.hom.left.ker.support →
+      Disjoint (closure {(r : M.surface)}) M.boundaryIdeal.support →
       Chow.classIntersectionNumber k M.surface (primeDivisorClass r) (primeDivisorClass r) ≠ -2)
 
 local notation "a" =>
@@ -175,7 +175,7 @@ variable [IsRationalOver (M.surface ↘ Spec (CommRingCat.of K))]
   (hsq : let a := (LineBundleClass.mk M.isEffectiveCartier_boundaryIdeal.toInvertibleSheaf)⁻¹
     Chow.classIntersectionNumber K M.surface a a = 0)
   (hroot : ∀ p : CodimensionOnePoint M.surface, Disjoint (closure {(p : M.surface)})
-    M.pair.hom.left.ker.support →
+    M.boundaryIdeal.support →
     Chow.classIntersectionNumber K M.surface (primeDivisorClass p) (primeDivisorClass p) ≠ -2)
   {d' : ZMod n → L} (hd : M.boundaryClass M.isEffectiveCartier_boundaryIdeal = d')
   (Θ : (SignedClusterModularGroup k E)ᵐᵒᵖ ≃* signedBoundaryIsometryGroup B d')
