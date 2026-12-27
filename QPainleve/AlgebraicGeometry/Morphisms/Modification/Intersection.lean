@@ -30,10 +30,11 @@ universe u
 namespace AlgebraicGeometry.Scheme.Hom
 
 variable (k : Type u) [Field k] {X Y : Scheme.{u}}
-  [X.Over (Spec (.of k))] [X.IsProjectiveOver k] [IsIntegral X]
+  [X.Over (Spec (.of k))] [IsIntegral X]
   [IsLocallyNoetherian X] [∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x)]
   (f : X ⟶ Y)
 
+variable [IsProper (X ↘ Spec (.of k))] in
 /-- A prime divisor mapping to a closed point is orthogonal to every pullback. -/
 theorem classIntersectionNumber_pullback_primeDivisorClass_eq_zero_of_isClosed
     (hX : topologicalKrullDim X ≤ 2)
@@ -43,7 +44,7 @@ theorem classIntersectionNumber_pullback_primeDivisorClass_eq_zero_of_isClosed
   exact intersectionNumber_pullback_eq_zero_of_height_eq_zero k f q.val
     (Scheme.height_of_isClosed hq) a
 
-variable [IsIntegral Y] [IsNormalScheme Y] [IsModification f]
+variable [X.IsProjectiveOver k] [IsIntegral Y] [IsNormalScheme Y] [IsModification f]
 
 /-- A prime orthogonal to every contracted curve avoids the exceptional locus
 provided that, if contracted, it has nonzero square. -/
