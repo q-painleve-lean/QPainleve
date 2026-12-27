@@ -7,9 +7,7 @@ module
 
 import Mathlib.Data.Fintype.Pi
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.IsoLocus.Basic
-public import TauCeti.AlgebraicGeometry.Blowup.Section.Basic
-import TauCeti.AlgebraicGeometry.Blowup.Pullback
-import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
+public import QPainleve.AlgebraicGeometry.Blowup.Section
 
 /-!
 # Ordered blowups of sections in a family
@@ -52,6 +50,29 @@ namespace IsSectionTower
 
 variable {f : X ⟶ S} {s : Fin n → (S ⟶ X)} {T : BlowupTower X n Y}
 
+/-- A nonempty section tower consists of its prefix and a closed section of the
+last stage, with the specified ideal and projection to the starting scheme. -/
+theorem snoc_iff {s : Fin (n + 1) → (S ⟶ X)} {I : Y.IdealSheafData} :
+    IsSectionTower f s (T.snoc I) ↔ IsSectionTower f (Fin.init s) T ∧
+      ∃ (t : S ⟶ Y), IsClosedImmersion t ∧ t ≫ T.toBase ≫ f = 𝟙 S ∧
+        I = t.ker ∧ s (Fin.last n) = t ≫ T.toBase := by
+  constructor
+  · have step {d : ℕ} {W : Scheme.{u}} {U : BlowupTower X d W} {r : Fin d → (S ⟶ X)}
+        (hU : IsSectionTower f r U) :
+        match U, r with
+        | .nil, _ => True
+        | .snoc V J, a => IsSectionTower f (Fin.init a) V ∧
+            ∃ (t : S ⟶ _), IsClosedImmersion t ∧ t ≫ V.toBase ≫ f = 𝟙 S ∧
+              J = t.ker ∧ a (Fin.last _) = t ≫ V.toBase := by
+      cases hU with
+      | nil => trivial
+      | snoc hV t ht => simp only [Fin.init_snoc, Fin.snoc_last]; exact ⟨hV, t, ‹_›, ht, rfl, rfl⟩
+    exact fun h ↦ step h
+  · rintro ⟨hT, t, _, ht, rfl, hlast⟩
+    have h := hT.snoc t ht
+    rw [← hlast, Fin.snoc_init_self] at h
+    exact h
+
 /-- Blowing up sections preserves smoothness and the relative dimension. -/
 theorem smoothOfRelativeDimension {d : ℕ} [SmoothOfRelativeDimension d f]
     (hT : IsSectionTower f s T) : SmoothOfRelativeDimension d (T.toBase ≫ f) := by
@@ -82,23 +103,23 @@ theorem range_subset_isoLocus_of_disjoint {U : Scheme.{u}} (hT : IsSectionTower 
   rw [hT.projectedCenterSupports]
   exact Set.disjoint_iUnion_right.mpr hd
 
-/-- Disjoint sections of a separated family admit an ordered tower of blowups. -/
-theorem exists_of_pairwise_disjoint [IsSeparated f]
+/-- Pairwise disjoint closed sections admit an ordered tower of blowups. -/
+theorem exists_of_pairwise_disjoint_of_isClosedImmersion
     (s : Fin n → (S ⟶ X)) (hs : ∀ i, s i ≫ f = 𝟙 S)
-    (hd : Pairwise fun i j ↦ Disjoint (Set.range (s i)) (Set.range (s j))) :
+    (hd : Pairwise fun i j ↦ Disjoint (Set.range (s i)) (Set.range (s j)))
+    (hcl : ∀ i, IsClosedImmersion (s i)) :
     ∃ (Y : Scheme.{u}) (T : BlowupTower X n Y), IsSectionTower f s T := by
   induction n with
   | zero => exact ⟨X, .nil, .nil _⟩
   | succ n ih =>
     obtain ⟨Y, T, hT⟩ := ih (Fin.init s) (fun i ↦ hs _)
-      (hd.comp_of_injective (Fin.castSucc_injective _))
+      (hd.comp_of_injective (Fin.castSucc_injective _)) (fun i ↦ hcl i.castSucc)
     have hdis := hT.range_subset_isoLocus_of_disjoint (s (Fin.last n)) fun i ↦
       hd (Fin.castSucc_ne_last i).symm
     let t := T.toBase.liftOfRangeSubsetIsoLocus _ hdis
     have ht : t ≫ T.toBase = s (Fin.last n) := T.toBase.liftOfRangeSubsetIsoLocus_comp _ hdis
     have hsec : t ≫ T.toBase ≫ f = 𝟙 S := by rw [← Category.assoc, ht, hs]
-    have : IsClosedImmersion (s (Fin.last n) ≫ f) := by rw [hs]; infer_instance
-    have := IsClosedImmersion.of_comp (s (Fin.last n)) f
+    have := hcl (Fin.last n)
     have hpb := T.toBase.isPullback_of_isIso_of_range_subset_isoLocus
       (i := t) (e := 𝟙 S) (by simpa using ht) hdis
     have : IsClosedImmersion t := MorphismProperty.of_isPullback hpb.flip inferInstance
@@ -106,6 +127,14 @@ theorem exists_of_pairwise_disjoint [IsSeparated f]
     have h := hT.snoc t hsec
     rw [ht, Fin.snoc_init_self] at h
     exact h
+
+/-- Pairwise disjoint sections of a separated family admit an ordered tower of blowups. -/
+theorem exists_of_pairwise_disjoint [IsSeparated f]
+    (s : Fin n → (S ⟶ X)) (hs : ∀ i, s i ≫ f = 𝟙 S)
+    (hd : Pairwise fun i j ↦ Disjoint (Set.range (s i)) (Set.range (s j))) :
+    ∃ (Y : Scheme.{u}) (T : BlowupTower X n Y), IsSectionTower f s T :=
+  exists_of_pairwise_disjoint_of_isClosedImmersion s hs hd fun i ↦
+    (s i).isClosedImmersion_of_comp_eq_id (hs i)
 
 /-- Every projected label is a section of the original family. -/
 theorem comp_eq_id (hT : IsSectionTower f s T) (i : Fin n) : s i ≫ f = 𝟙 S := by
@@ -115,33 +144,6 @@ theorem comp_eq_id (hT : IsSectionTower f s T) (i : Fin n) : s i ≫ f = 𝟙 S 
     refine Fin.lastCases ?_ (fun j ↦ ?_) i
     · simpa using ht
     · simpa using ih j
-
--- Tau Ceti treats the chosen categorical pullback. To iterate, transport
--- its blowup comparison along the isomorphism from a given pullback square.
-private theorem exists_section_blowup_pullback {S' X' : Scheme.{u}}
-    [Smooth f] {g : S' ⟶ S} {π : X' ⟶ X} {f' : X' ⟶ S'}
-    (h : IsPullback π f' f g) (t : S ⟶ X) [IsClosedImmersion t] (ht : t ≫ f = 𝟙 S) :
-    ∃ (t' : S' ⟶ X') (_ : IsClosedImmersion t') (σ : t'.ker.blowup ⟶ t.ker.blowup),
-      t' ≫ f' = 𝟙 S' ∧ t' ≫ π = g ≫ t ∧
-        IsPullback t'.ker.blowupToBase σ π t.ker.blowupToBase := by
-  let t' := h.lift (g ≫ t) (𝟙 S') (by simp [ht])
-  have ht' : t' ≫ f' = 𝟙 S' := h.lift_snd _ _ _
-  have hcomm : t' ≫ π = g ≫ t := h.lift_fst _ _ _
-  have hp : IsPullback t' g π t :=
-    IsPullback.of_right (by rw [ht', ht]; exact .id_horiz g) hcomm h.flip
-  have : IsClosedImmersion t' := MorphismProperty.of_isPullback hp.flip inferInstance
-  have hk := h.ker_eq_comap_of_comp_eq_id ht ht' hcomm
-  let e := h.isoPullback
-  let a := SplitEpi.mk t ht
-  have hker : t'.ker = (a.pullback g).section_.ker.comap e.hom := by
-    rw [a.ker_pullback_section, ← comap_comp, h.isoPullback_hom_fst]
-    exact hk
-  let u := (a.pullback g).section_.ker.blowupMapOfEq hker
-  let v := t.ker.blowupMapOfEq (a.ker_pullback_section g)
-  refine ⟨t', ‹_›, u ≫ v, ht', hcomm, ?_⟩
-  have ha := (a.pullback g).section_.ker.isPullback_blowupMapOfEq_of_flat hker
-  have hb := a.isPullback_blowupMapOfEq_ker_pullback_section g
-  simpa only [e, h.isoPullback_hom_fst] using ha.paste_vert hb
 
 /-- Any base change of a section tower in a smooth family is a tower with
 the pulled-back labels. Both the top and the marked sections are cartesian. -/
@@ -161,7 +163,7 @@ theorem exists_baseChange {S' X' : Scheme.{u}} {g : S' ⟶ S} {e : X' ⟶ X}
     have := hT.smoothOfRelativeDimension (d := d)
     have := SmoothOfRelativeDimension.smooth d (T.toBase ≫ f)
     obtain ⟨t', hcl, σ, ht', hcomm, hpb⟩ :=
-      exists_section_blowup_pullback (hπ.paste_horiz he.flip).flip t ht
+      (hπ.paste_horiz he.flip).flip.exists_section_blowup_pullback t ht
     refine ⟨_, U.snoc t'.ker, σ, _, hU.snoc t' ht', ?_, ?_⟩
     · simpa only [toBase_snoc] using hpb.paste_horiz hπ
     intro i
