@@ -97,7 +97,8 @@ def boundary (hr : τ.comp r = r.comp σ)
       apply LinearMap.ext
       intro v
       change r.mapMatrix (twistedDifference A σ v.1) = δ (r.mapMatrix v.1.val - v.2.val)
-      rw [map_twistedDifference A σ τ r hr, map_sub, hH _ v.2.property, sub_zero])
+      rw [map_twistedDifference A σ τ r hr, map_sub, hH _ v.2.property, sub_zero]
+      rfl)
 
 /-- Components of an infinitesimal change of frames in cocycle coordinates. -/
 @[simp]
@@ -152,7 +153,7 @@ namespace GaugeEquivalent
 variable {L L' L'' : GL n (DualNumber R)} {U U' U'' : GL n (DualNumber S)}
 
 /-- Both identity changes belong to the allowed infinitesimal spaces. -/
-theorem refl (L : GL n (DualNumber R)) (U : GL n (DualNumber S)) :
+@[simp] theorem refl (L : GL n (DualNumber R)) (U : GL n (DualNumber S)) :
     GaugeEquivalent σ r P H L L U U :=
   ⟨0, 0, by simp, by simp⟩
 
@@ -180,6 +181,41 @@ theorem trans (h : GaugeEquivalent σ r P H L L' U U')
     simpa [firstOrderMatrix_mul] using he
 
 end GaugeEquivalent
+
+include hr hJ hH in
+private theorem boundary_add_eq_iff (b : P) (l : H) (x y : Cocycles A τ r J) :
+    boundary A σ τ r J P H hr hJ hH (b, l) + x = y ↔
+      σ₁ (firstOrderMatrix 1 b.val) * rightLift A x.val.1 =
+        rightLift A y.val.1 * firstOrderMatrix 1 b.val ∧
+      firstOrderMatrix 1 y.val.2 * firstOrderMatrix 1 l.val =
+        r₁ (firstOrderMatrix 1 b.val) * firstOrderMatrix 1 x.val.2 := by
+  rw [rightLift_gauge_iff, map_firstOrderMatrix, map_one, firstOrderMatrix_mul,
+    firstOrderMatrix_mul, one_mul, inv_one, Units.val_one, one_mul, mul_one, one_mul, mul_one,
+    (firstOrderMatrix_injective _).eq_iff]
+  rw [← Subtype.val_inj, Submodule.coe_add, boundary_apply, Prod.ext_iff, ← Subtype.val_inj]
+  change twistedDifference A σ b + x.val.1.val = y.val.1.val ∧
+    r.mapMatrix b.val - l.val + x.val.2 = y.val.2 ↔ _
+  rw [sub_add_eq_add_sub, sub_eq_iff_eq_add, eq_comm (a := r.mapMatrix b.val + _),
+    sub_eq_iff_eq_add, eq_comm]
+
+section
+
+variable {A σ τ r J P H} {L L' : GL n (DualNumber R)} {U U' : GL n (DualNumber S)}
+
+/-- Admissible changes of global and local frames transport compatible lifts.
+In cocycle coordinates their effect is addition of the boundary. -/
+theorem GaugeEquivalent.isFramedLift (h : GaugeEquivalent σ r P H L L' U U')
+    (hr : τ.comp r = r.comp σ)
+    (hJ : ∀ b ∈ P, twistedDifference A σ b ∈ J) (hH : ∀ l ∈ H, δ l = 0)
+    (hL : IsFramedLift A τ r J L U) : IsFramedLift A τ r J L' U' := by
+  obtain ⟨x, ⟨rfl, rfl⟩, _⟩ := existsUnique_cocycle A τ r J L U hL
+  obtain ⟨b, l, hb, hl⟩ := h
+  let y := boundary A σ τ r J P H hr hJ hH (b, l) + x
+  obtain ⟨h₁, h₂⟩ := (boundary_add_eq_iff A σ τ r J P H hr hJ hH b l x y).mp rfl
+  rw [mul_right_cancel (hb.symm.trans h₁), mul_right_cancel (hl.trans h₂.symm)]
+  exact (isFramedLift_iff A τ r J _ _).mpr y.property
+
+end
 
 section Classes
 
@@ -222,26 +258,13 @@ theorem class_eq_iff (x y : Cocycles A τ r J) :
       GaugeEquivalent σ r P H (rightLift A x.val.1) (rightLift A y.val.1)
         (firstOrderMatrix 1 x.val.2) (firstOrderMatrix 1 y.val.2) := by
   rw [Submodule.mkQ_apply, Submodule.mkQ_apply, Submodule.Quotient.eq, LinearMap.mem_range]
-  have he (b : P) (l : H) :
-      boundary A σ τ r J P H hr hJ hH (b, l) = y - x ↔
-        y.val.1.val - x.val.1.val = twistedDifference A σ b ∧
-          firstOrderMatrix 1 y.val.2 * firstOrderMatrix 1 l.val =
-            GeneralLinearGroup.map (r.dualNumberMap : DualNumber R →+* DualNumber S)
-              (firstOrderMatrix 1 b) * firstOrderMatrix 1 x.val.2 := by
-    rw [map_firstOrderMatrix, map_one, firstOrderMatrix_mul, firstOrderMatrix_mul,
-      one_mul, inv_one, Units.val_one, one_mul, mul_one, one_mul, mul_one,
-      (firstOrderMatrix_injective _).eq_iff]
-    rw [← Subtype.val_inj, boundary_apply, Prod.ext_iff,
-      ← Subtype.val_inj]
-    change twistedDifference A σ b = y.val.1.val - x.val.1.val ∧
-      r.mapMatrix b - l.val = y.val.2 - x.val.2 ↔ _
-    rw [eq_comm, sub_eq_sub_iff_add_eq_add, add_comm _ l.val, eq_comm (a := r.mapMatrix b.val + _)]
   constructor
   · rintro ⟨⟨b, l⟩, h⟩
-    obtain ⟨h₁, h₂⟩ := (he b l).mp h
-    exact ⟨b, l, (rightLift_gauge_iff A σ b _ _).mpr h₁, h₂⟩
-  · rintro ⟨b, l, h₁, h₂⟩
-    exact ⟨(b, l), (he b l).mpr ⟨(rightLift_gauge_iff A σ b _ _).mp h₁, h₂⟩⟩
+    exact ⟨b, l, (boundary_add_eq_iff A σ τ r J P H hr hJ hH b l x y).mp
+      (eq_sub_iff_add_eq.mp h)⟩
+  · rintro ⟨b, l, h⟩
+    exact ⟨(b, l), eq_sub_iff_add_eq.mpr
+      ((boundary_add_eq_iff A σ τ r J P H hr hJ hH b l x y).mpr h)⟩
 
 end Classes
 

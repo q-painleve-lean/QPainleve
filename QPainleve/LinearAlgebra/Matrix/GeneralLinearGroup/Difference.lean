@@ -87,6 +87,12 @@ theorem map_rightLift (φ : R →ₐ[K] S) (F : Matrix n n R) :
       rightLift (GeneralLinearGroup.map (φ : R →+* S) A) (φ.mapMatrix F) := by
   rw [rightLift, rightLift, map_inv, map_firstOrderMatrix, map_inv]
 
+section TwistedDifference
+
+variable {K R S n : Type*} [CommSemiring K] [Ring R] [Ring S]
+    [Algebra K R] [Algebra K S] [Fintype n] [DecidableEq n]
+    (A : GL n R) (σ : R →ₐ[K] R)
+
 /-- The differential of a twisted frame change in right-frame coordinates. -/
 def twistedDifference : Module.End K (Matrix n n R) :=
   LinearMap.id - (LinearMap.mulLeftRight K (↑(A⁻¹), ↑A)).comp σ.mapMatrix.toLinearMap
@@ -99,12 +105,14 @@ theorem twistedDifference_apply (b : Matrix n n R) :
 theorem map_twistedDifference (τ : S →ₐ[K] S) (r : R →ₐ[K] S)
     (hr : τ.comp r = r.comp σ) (b : Matrix n n R) :
     r.mapMatrix (twistedDifference A σ b) =
-      twistedDifference (GeneralLinearGroup.map (r : R →+* S) A) τ (r.mapMatrix b) := by
+      twistedDifference (Units.map (r.mapMatrix (m := n)).toMonoidHom A) τ (r.mapMatrix b) := by
   have hi : r.mapMatrix (σ.mapMatrix b) = τ.mapMatrix (r.mapMatrix b) := by
     ext i j
     exact DFunLike.congr_fun hr.symm (b i j)
   rw [twistedDifference_apply, twistedDifference_apply, map_sub, map_mul, map_mul, hi]
   rfl
+
+end TwistedDifference
 
 /-- The two-sided twisted gauge equation on invertible lifts is exactly
 translation by the twisted difference of the infinitesimal gauge. -/
