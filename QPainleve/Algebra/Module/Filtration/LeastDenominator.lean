@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Module.Filtration.GradeRestriction
+public import QPainleve.Algebra.Module.Filtration.Intersection
 public import QPainleve.Algebra.Module.Filtration.Denominator
 
 /-! # Least denominators for changes of filtration bounds -/

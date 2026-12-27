@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Module.Filtration.LeastDenominator
+import QPainleve.Algebra.Module.Filtration.GradeRestriction
 import QPainleve.Algebra.Ring.Units
 import TauCeti.LinearAlgebra.Submodule.Filtration
 
