@@ -7,6 +7,7 @@ module
 
 public import QPainleve.RingTheory.LocalRing.Cyclic
 import QPainleve.Algebra.Module.Cyclic
+import TauCeti.Algebra.Module.Equiv.SpanSingleton
 public import TauCeti.LinearAlgebra.TensorProduct.Dual
 
 /-!
@@ -98,15 +99,13 @@ theorem exists_generator_dualCokernel [IsLocalRing R]
     Module.Free.of_divisionRing k (ker (d.baseChange k))
   obtain ⟨x, hx⟩ := (finrank_le_one_iff (K := k) (V := ker (d.baseChange k))).mp hd
   let v := e.symm x
-  have hv (y : ker (d.rTensor k)) : ∃ r : R, r • v = y := by
-    obtain ⟨u, hu⟩ := hx (e y)
-    obtain ⟨r, rfl⟩ := IsLocalRing.residue_surjective u
-    refine ⟨r, e.injective ?_⟩
-    unfold v
-    erw [map_smul, e.apply_symm_apply x]
-    change r • x = (show ker (d.baseChange k) from e y)
-    rw [← IsScalarTower.algebraMap_smul k r x]
-    exact hu
+  have hs : span R {v} = ⊤ := by
+    apply e.symm.span_singleton_apply_eq_top_iff.mpr
+    change span R {x} = ⊤
+    rw [← restrictScalars_span R k IsLocalRing.residue_surjective, restrictScalars_eq_top_iff,
+      span_singleton_eq_top_iff]
+    exact hx
+  have hv := (span_singleton_eq_top_iff R v).mp hs
   by_cases h : v = 0
   · refine ⟨0, (d.span_dualCokernel_eq_top_iff _).mpr ?_⟩
     intro y z _
@@ -126,10 +125,10 @@ theorem exists_generator_dualCokernel [IsLocalRing R]
   change r • L v.val c = s • L v.val c at he
   rw [Algebra.smul_def, Algebra.smul_def s] at he
   have hrs := mul_right_cancel₀ hc he
-  apply e.injective
-  unfold v
-  erw [map_smul, map_smul, e.apply_symm_apply x]
-  change r • x = s • x
-  rw [← IsScalarTower.algebraMap_smul k r, ← IsScalarTower.algebraMap_smul k s, hrs]
+  have hxrs : r • x = s • x := by
+    rw [← IsScalarTower.algebraMap_smul k r, ← IsScalarTower.algebraMap_smul k s, hrs]
+  have hvs := congrArg e.symm hxrs
+  erw [map_smul, map_smul] at hvs
+  exact hvs
 
 end LinearMap
