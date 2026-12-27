@@ -121,10 +121,7 @@ theorem IsSymm.exists_singleton_of_degree_one (hs : B.IsSymm)
   classical
   have hsum := hdeg
   rw [hx, map_sum B, LinearMap.sum_apply] at hsum
-  obtain ⟨j, hj, hjp⟩ : ∃ j ∈ s, B (p j) (∑ i, D i) ≠ 0 := by
-    by_contra! h
-    rw [sum_eq_zero h] at hsum
-    contradiction
+  obtain ⟨j, hj, hjp⟩ := exists_ne_zero_of_sum_ne_zero (hsum.trans_ne one_ne_zero)
   rw [← add_sum_erase _ _ hj] at hsum
   have hn (l) (hl : l ∈ s.erase j) := hnef l (mem_of_mem_erase hl)
   have ht := sum_nonneg hn
