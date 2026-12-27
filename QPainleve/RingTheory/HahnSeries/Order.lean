@@ -14,15 +14,18 @@ public section
 namespace HahnSeries
 
 /-- Multiplication by a scalar unit preserves the initial exponent,
-including the value at zero. -/
+including the value at zero. Cancellation on coefficients is automatic for
+a monoid action. Stating it separately avoids competing scalar actions on V. -/
 @[simp] theorem orderTop_units_smul {Γ R V : Type*} [PartialOrder Γ] [Monoid R]
-    [AddMonoid V] [DistribMulAction R V] (u : Rˣ) (z : HahnSeries Γ V) :
+    [Zero V] [SMulZeroClass R V] [IsLeftCancelSMul Rˣ V] (u : Rˣ) (z : HahnSeries Γ V) :
     (u • z).orderTop = z.orderTop := by
   classical
-  rw [Units.smul_def]
-  have hs : ((u : R) • z).support = z.support := by
+  have hu (x : V) : u • x = 0 ↔ x = 0 :=
+    ⟨fun h ↦ IsLeftCancelSMul.left_cancel u x 0 (h.trans (smul_zero u).symm),
+      fun h ↦ h.symm ▸ smul_zero u⟩
+  have hs : (u • z).support = z.support := by
     ext i
-    simp only [mem_support, coeff_smul, ne_eq, u.isUnit.smul_eq_zero]
-  simp only [orderTop, hs, u.isUnit.smul_eq_zero]
+    simp only [mem_support, coeff_smul, ne_eq, hu]
+  simp only [orderTop, ← support_eq_empty_iff, hs]
 
 end HahnSeries

@@ -23,6 +23,11 @@ def shiftProduct (a : ℤ → G) (n : ℤ) : G :=
   n.inductionOn' (motive := fun _ ↦ G) 0 1 (fun k _ x ↦ x * a (k + 1))
     (fun k _ x ↦ x * (a k)⁻¹)
 
+/-- Unfold the ordered product at an arbitrary integer index. -/
+theorem shiftProduct_def (a : ℤ → G) (n : ℤ) :
+    shiftProduct a n = n.inductionOn' (motive := fun _ ↦ G) 0 1
+      (fun k _ x ↦ x * a (k + 1)) (fun k _ x ↦ x * (a k)⁻¹) := by rfl
+
 @[simp] theorem shiftProduct_zero (a : ℤ → G) : shiftProduct a 0 = 1 := by
   rw [shiftProduct, inductionOn'_self]
 

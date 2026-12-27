@@ -35,14 +35,23 @@ theorem mutationSubmonoid_le_iff {M : Submonoid A} :
     mutationSubmonoid q C ≤ M ↔ ∀ i : ℤ, 1 - q ^ i • C ∈ M :=
   Submonoid.closure_le.trans Set.range_subset_iff
 
+/-- Test membership by ranging over all submonoids containing the orbit factors. -/
+theorem mem_mutationSubmonoid_iff {x : A} :
+    x ∈ mutationSubmonoid q C ↔
+      ∀ M : Submonoid A, (∀ i : ℤ, 1 - q ^ i • C ∈ M) → x ∈ M :=
+  ⟨fun hx _ hM ↦ (mutationSubmonoid_le_iff q C).mpr hM hx,
+    fun hx ↦ hx _ (sub_mem_mutationSubmonoid q C)⟩
+
 end Generators
 
-variable {R A : Type*} [CommSemiring R] [CommRing A] [Algebra R A]
+section Map
+
+variable {R A : Type*} [CommSemiring R] [Ring A] [Algebra R A]
   (q : Rˣ) (C : A)
 
 /-- An algebra map carrying C to any translate of D maps the two
 multiplicative sets onto one another. -/
-theorem map_mutationSubmonoid {B : Type*} [CommRing B] [Algebra R B]
+theorem map_mutationSubmonoid {B : Type*} [Ring B] [Algebra R B]
     {F : Type*} [FunLike F A B] [AlgHomClass F R A B] (f : F) {D : B} {u : ℤ}
     (hf : f C = q ^ u • D) :
     (mutationSubmonoid q C).map f = mutationSubmonoid q D := by
@@ -51,6 +60,11 @@ theorem map_mutationSubmonoid {B : Type*} [CommRing B] [Algebra R B]
   convert (Equiv.addRight u).surjective.range_comp (fun i : ℤ ↦ 1 - q ^ i • D) using 2
   funext i
   simp [Units.smul_def, hf, zpow_add, mul_smul]
+
+end Map
+
+variable {R A : Type*} [CommSemiring R] [CommRing A] [Algebra R A]
+  (q : Rˣ) (C : A)
 
 variable (S : Type*) [CommRing S] [Algebra R S] [Algebra A S] [IsScalarTower R A S]
     [IsLocalization (mutationSubmonoid q C) S]
