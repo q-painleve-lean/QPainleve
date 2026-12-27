@@ -7,6 +7,7 @@ module
 
 public import QPainleve.RingTheory.LaurentSeries.Matrix.Lattice
 import Mathlib.LinearAlgebra.Matrix.Bilinear
+import QPainleve.Data.Matrix.Twisted
 
 /-!
 # Laurent gauge differences
@@ -21,15 +22,6 @@ public noncomputable section
 
 open scoped LaurentSeries
 open Matrix Submodule
-
-/-- Twisted Leibniz rule for rectangular matrices over any ring. -/
-theorem Matrix.twisted_sub_mul {S m n l : Type*} [Ring S] [Fintype m] [Fintype n] [Fintype l]
-    (σ : S →+* S) (A : Matrix m m S) (B : Matrix n n S) (C : Matrix l l S)
-    (G : Matrix m n S) (H : Matrix n l S) :
-    A * (G * H).map σ - G * H * C =
-      (A * G.map σ - G * B) * H.map σ + G * (B * H.map σ - H * C) := by
-  simp only [Matrix.map_mul, Matrix.sub_mul, Matrix.mul_sub, Matrix.mul_assoc,
-    sub_add_sub_cancel]
 
 namespace TauCeti.LaurentSeries
 
@@ -66,7 +58,7 @@ theorem gaugeSolutions_eq (N : ℤ) :
     gaugeSolutions q A B N =
       (lattice R R 0).matrix ⊓ (lattice R R N).matrix.comap (gaugeDifference q A B) := by rfl
 
-theorem mem_gaugeSolutions_iff (G : Matrix m n R⸨X⸩) :
+@[simp] theorem mem_gaugeSolutions_iff (G : Matrix m n R⸨X⸩) :
     G ∈ gaugeSolutions q A B N ↔ G ∈ (lattice R R 0).matrix ∧
       gaugeDifference q A B G ∈ (lattice R R N).matrix := by rfl
 

@@ -5,10 +5,10 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.RingTheory.LaurentSeries.Matrix.Window
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Kernel
 public import QPainleve.RingTheory.LaurentSeries.DifferenceEquation.Gauge
 import TauCeti.Algebra.Module.Submodule.Quotient.Basic
+import TauCeti.Algebra.Module.Submodule.Map
 import Mathlib.LinearAlgebra.Matrix.Bilinear
 
 /-!
@@ -45,17 +45,15 @@ def gaugeJetEquiv (C : Matrix l l R⸨X⸩) (D : ℤ)
     LinearEquiv.ofLinearMap (mulLeftLinearMap l R G) (mulLeftLinearMap l R H)
       (by ext X : 1; simp [← Matrix.mul_assoc, gh])
       (by ext X : 1; simp [← Matrix.mul_assoc, hg'])
-  refine Subquotient.congr e (le_antisymm ?_ ?_) (le_antisymm ?_ ?_)
-  · exact map_le_iff_le_comap.mpr fun _ hy ↦ mul_mem_gaugeSolutions hg hy
-  · rw [map_equiv_eq_comap_symm]
-    exact fun _ hy ↦ mul_mem_gaugeSolutions (inverse_mem_gaugeSolutions
+  refine Subquotient.congr e ((map_equiv_eq_iff_mapsTo e _ _).mpr ⟨?_, ?_⟩)
+    ((map_equiv_eq_iff_mapsTo e _ _).mpr ⟨?_, ?_⟩)
+  · exact fun _ hy ↦ mul_mem_gaugeSolutions hg hy
+  · exact fun _ hy ↦ mul_mem_gaugeSolutions (inverse_mem_gaugeSolutions
       ((mem_gaugeSolutions_iff q G).mp hg).2 hh gh hg') hy
-  · apply map_le_iff_le_comap.mpr
-    intro Y hy
+  · intro Y hy
     change G * Y ∈ (lattice R R D).matrix
     simpa only [zero_add] using mul_mem_matrix_lattice ((mem_gaugeSolutions_iff q G).mp hg).1 hy
-  · rw [map_equiv_eq_comap_symm]
-    intro Y hy
+  · intro Y hy
     change H * Y ∈ (lattice R R D).matrix
     simpa only [zero_add] using mul_mem_matrix_lattice hh hy
 
