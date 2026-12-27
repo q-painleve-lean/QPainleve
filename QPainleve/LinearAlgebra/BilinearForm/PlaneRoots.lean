@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-import Mathlib.LinearAlgebra.Span.Basic
 public import TauCeti.LinearAlgebra.BilinearForm.Orthogonal
 
 /-! # Root generation in a plane presentation -/
