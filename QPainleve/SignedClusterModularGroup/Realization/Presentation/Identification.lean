@@ -90,7 +90,7 @@ theorem exists_picardGroupEquivs_of_toric_presentation
     (hsq : Chow.classIntersectionNumber k₀ X δ[hD] δ[hD] = 0) :
     ∃ R : FiniteMarkedReferenceFiber i r A,
       R.reference.HasToricData P ∧ Nonempty (PicardGroupIdentification R hD) := by
-  obtain ⟨R, hR⟩ := exists_fin_marked_reference_fiber_of_toric_presentation P hD A
+  obtain ⟨R, hR⟩ := exists_fin_marked_reference_fiber_of_toric_presentation P A
   exact ⟨R, hR, R.nonempty_picardGroupIdentification hD hprim hnef hsq⟩
 
 end QPainleve.SignedClusterModularGroup

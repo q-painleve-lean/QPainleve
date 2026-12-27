@@ -218,7 +218,7 @@ theorem exists_ordered_toric_relation_criterion
     (hsq : Chow.classIntersectionNumber k₀ X classOf(hD) classOf(hD) = 0) :
     ∃ R : FiniteMarkedReferenceFiber i r A,
       R.reference.HasToricData P ∧ OrderedToricRelationCriterion R.reference.markedSurface := by
-  obtain ⟨R, hR⟩ := exists_fin_marked_reference_fiber_of_toric_presentation P hD A
+  obtain ⟨R, hR⟩ := exists_fin_marked_reference_fiber_of_toric_presentation P A
   exact ⟨R, hR, R.reference.orderedToricRelationCriterion hD hprim hnef hsq⟩
 
 /-- An ordered toric presentation of a primitive nef square-zero anticanonical cycle

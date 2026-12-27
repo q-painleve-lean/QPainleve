@@ -98,7 +98,7 @@ private theorem xPullback_eq_iff_columns (w v : Word B B) :
   let P : D.ToricPresentation (X ↘ S) b _ 11 :=
     ⟨_, Fan.isRegular_projectiveSpace b hi, hc, planeCenterRay, fun _ ↦ 1,
       _, Y, T, hT, e, hbase, hker⟩
-  obtain ⟨⟨_, μ, b', R⟩, hR⟩ := exists_fin_marked_reference_fiber_of_toric_presentation P hD A'
+  obtain ⟨⟨_, μ, b', R⟩, hR⟩ := exists_fin_marked_reference_fiber_of_toric_presentation P A'
   let Q := R.presentation
   let chargeOfRays (p : Σ Φ : Fan (AddMonoidHom.compLeft (Int.castAddHom ℝ) (Fin 2)),
       Fin 11 → Φ.Ray) := Fan.rayChargeMap p.2

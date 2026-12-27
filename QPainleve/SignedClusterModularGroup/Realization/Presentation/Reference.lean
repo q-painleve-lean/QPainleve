@@ -12,6 +12,7 @@ public import QPainleve.SignedClusterModularGroup.Realization.Surface.Boundary
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Subdivision
+import QPainleve.AlgebraicGeometry.Curves.Node.Cartier
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.Geometry.Toric.Fan.Boundary.Numbering
 import QPainleve.Geometry.Toric.Fan.Boundary.Prestable
@@ -442,12 +443,11 @@ variable {Φ : Fan i} (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
         (Φ.finiteFanSchemeToSpec k₀))
     (hker : ((D.comap T.toBase).radical).comap e.hom =
       (Fan.internalBlowupTower k₀ b s u).2.boundaryι.ker)
-    (hD : D.IsEffectiveCartier)
     (A : Scheme.NodalCycleNumbering (X := D.subscheme)
       (Empty.elim : Empty → (D.subscheme ↘ Spec (.of k₀)).smoothLocus) n)
     (μ : B.IsometryEquiv (Chow.intersectionBilinForm k₀ X))
 
-include hΦ hc hT e hbase hker hD
+include hΦ hc hT e hbase hker
 
 private theorem exists_marked_reference_fibers :
     (∃ (b' : Module.Basis (Fin 2) ℤ N) (R : MarkedReferenceFiber k₀ i b' r A μ),
@@ -472,6 +472,12 @@ private theorem exists_marked_reference_fibers :
     ⟨centerPoint u, centerPoint_parameters u⟩
   subst u
   let : NeZero (n + k) := ⟨by have := NeZero.ne n; omega⟩
+  have hD : D.IsEffectiveCartier := by
+    let : CompactSpace D.subscheme := QuasiCompact.compactSpace_of_compactSpace (D.subscheme ↘ S)
+    simpa only [D.ker_subschemeι] using
+      D.subschemeι.isEffectiveCartier_ker_of_atWorstNodalOfRelativeDimensionOne (k := k₀)
+        (by rw [← D.over_eq_subschemeι_comp]
+            exact PrestableFamily.atWorstNodalOfRelativeDimensionOne)
   obtain ⟨C, g, a, hg, hgOver, hsub, ha, hpositive⟩ :=
     exists_positive_boundary_subdivision A hΦ s c hD hT e hbase hker hc
   let := hgOver
@@ -517,7 +523,7 @@ theorem exists_marked_reference_fiber_of_ordered_towers_fixed_basis :
       (A' = A ∨ A' = A.reverse) ∧ param[R.center] = u ∧
         Arrow.mk R.projection = Arrow.mk (e.hom ≫ T.toBase) ∧
         (∃ hfan : R.presentation.fan = Φ, hfan ▸ R.presentation.rays = s) :=
-  (exists_marked_reference_fibers hΦ hc s u hT e hbase hker hD A μ).2
+  (exists_marked_reference_fibers hΦ hc s u hT e hbase hker A μ).2
 
 end OrderedTowers
 
@@ -526,7 +532,7 @@ and Picard marking. The contraction is the given projection in either frame.
 Transposing the lattice frame to agree with the numbering inverts all center parameters. -/
 theorem
     _root_.AlgebraicGeometry.Scheme.IdealSheafData.ToricPresentation.exists_marked_reference_fiber
-    {r : ℕ} (P : D.ToricPresentation (X ↘ S) b i r) (hD : D.IsEffectiveCartier)
+    {r : ℕ} (P : D.ToricPresentation (X ↘ S) b i r)
     (A : Scheme.NodalCycleNumbering (X := D.subscheme)
       (Empty.elim : Empty → (D.subscheme ↘ Spec (.of k₀)).smoothLocus) n)
     (μ : B.IsometryEquiv (Chow.intersectionBilinForm k₀ X)) :
@@ -534,7 +540,7 @@ theorem
       R.HasToricData P := by
   obtain ⟨b', R, hframe, hπ, hfan, hrays⟩ :=
     (exists_marked_reference_fibers P.regular P.complete P.rays P.parameters
-      P.isNodal P.iso P.iso_over P.iso_boundary hD A μ).1
+      P.isNodal P.iso P.iso_over P.iso_boundary A μ).1
   exact ⟨b', R, hframe, hfan, hrays, hπ⟩
 
 /-- A toric presentation of a numbered Cartier boundary gives a complete marked
@@ -542,14 +548,14 @@ presentation with a reference fiber on the same surface. The given numbering and
 Picard marking are retained. The construction permits repeated internal centers
 and their corresponding infinitely near blowups. -/
 theorem exists_marked_reference_fiber_of_toric_presentation
-    (hP : D.HasToricPresentation (X ↘ S) b i) (hD : D.IsEffectiveCartier)
+    (hP : D.HasToricPresentation (X ↘ S) b i)
     (A : Scheme.NodalCycleNumbering (X := D.subscheme)
       (Empty.elim : Empty → (D.subscheme ↘ Spec (.of k₀)).smoothLocus) n)
     (μ : B.IsometryEquiv (Chow.intersectionBilinForm k₀ X)) :
     ∃ (b' : Module.Basis (Fin 2) ℤ N) (r : ℕ) (_ : MarkedReferenceFiber k₀ i b' r A μ),
       b' = b ∨ b' = b.reindex (Equiv.swap 0 1) := by
   obtain ⟨r, ⟨P⟩⟩ := (hasToricPresentation_iff ..).mp hP
-  obtain ⟨b', R, hR⟩ := P.exists_marked_reference_fiber hD A μ
+  obtain ⟨b', R, hR⟩ := P.exists_marked_reference_fiber A μ
   exact ⟨b', r, R, hR.basis_parameters.imp And.left And.left⟩
 
 end FromToricPresentation
