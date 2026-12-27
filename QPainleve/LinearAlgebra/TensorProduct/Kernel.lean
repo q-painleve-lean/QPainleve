@@ -35,13 +35,12 @@ include h hf hi in
 stays injective after an arbitrary change of ground ring. -/
 theorem baseChange_injective_of_surjective_of_flat :
     Function.Injective (i.baseChange (A ⊗[R] S)) := by
-  let : Module R K := Module.compHom K (algebraMap R A)
-  let : Module R M := Module.compHom M (algebraMap R A)
-  have : IsScalarTower R A K := IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
-  have : IsScalarTower R A M := IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
-  rw [LinearMap.baseChange_eq_lTensor]
-  exact (LinearMap.injective_lTensor_iff_injective_lTensor_restrictScalars S _).mpr
-    (LinearMap.lTensor_injective_of_exact_of_flat (f.restrictScalars R) hf _ hi h S)
+  let e := h.linearEquivOfInjective hi
+  have he : (LinearMap.ker f).subtype ∘ₗ e.toLinearMap = i :=
+    LinearMap.ext fun x ↦ Function.Exact.coe_linearEquivOfInjective_apply h hi x
+  rw [← he, LinearMap.baseChange_comp]
+  exact (f.baseChange_ker_subtype_injective_of_surjective_of_flat hf S).comp
+    (e.baseChange A (A ⊗[R] S) _ _).injective
 
 /-- Pulling back a short exact sequence ending in a relatively flat module
 identifies its first term with the kernel of the pulled-back surjection.
