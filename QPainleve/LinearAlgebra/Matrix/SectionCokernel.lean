@@ -92,24 +92,25 @@ theorem nonempty_basis_cokernel_iff_minorsIdeal [IsLocalRing R] [Fintype ι] (w 
 omit h in
 /-- If the inverse has at most a simple pole, the Smith type with w simple
 factors is equivalent to exact rank r − w after evaluation on the section. -/
-theorem elementary_iff_minorsIdeal [IsLocalRing R] {r : ℕ} (x : S)
-    (hx : ∀ s, x ∣ s ↔ ε s = 0) (hr : IsRegular x) {A B : Matrix (Fin r) (Fin r) S}
-    (hAB : A * B = x • (1 : Matrix (Fin r) (Fin r) S)) (w : ℕ) :
-    (w ≤ r ∧ ∃ (e f : Basis (Fin w ⊕ Fin (r - w)) S (Fin r → S)),
+theorem elementary_iff_minorsIdeal [IsLocalRing R] [Fintype ι] [DecidableEq ι] (x : S)
+    (hx : ∀ s, x ∣ s ↔ ε s = 0) (hr : IsRegular x) {A B : Matrix ι ι S}
+    (hAB : A * B = x • (1 : Matrix ι ι S)) (w : ℕ) :
+    (w ≤ Fintype.card ι ∧ ∃ (e f : Basis (Fin w ⊕ Fin (Fintype.card ι - w)) S (ι → S)),
       (∀ j, A *ᵥ f (.inl j) = x • e (.inl j)) ∧ ∀ i, A *ᵥ f (.inr i) = e (.inr i)) ↔
-      w ≤ r ∧ (range (A.map ε).mulVecLin).minorsIdeal (r - w) = ⊤ ∧
-        (range (A.map ε).mulVecLin).minorsIdeal (r - w + 1) = ⊥ := by
+      w ≤ Fintype.card ι ∧ (range (A.map ε).mulVecLin).minorsIdeal (Fintype.card ι - w) = ⊤ ∧
+        (range (A.map ε).mulVecLin).minorsIdeal (Fintype.card ι - w + 1) = ⊥ := by
   have hi : Function.Injective A.mulVecLin := mulVec_injective_of_mul_eq_smul_one hr.left hAB
-  have ht (y : Fin r → S) : x • y ∈ range A.mulVecLin := by
+  have ht (y : ι → S) : x • y ∈ range A.mulVecLin := by
     refine ⟨B *ᵥ y, ?_⟩
     rw [mulVecLin_apply, mulVec_mulVec, hAB, smul_mulVec, one_mulVec]
-  have eq := LinearMap.elementary_iff_diagonal ε x hx hr.right (Pi.basisFun S (Fin r))
+  have eq := LinearMap.elementary_iff_diagonal ε x hx hr.right
+    ((Pi.basisFun S ι).reindex (Fintype.equivFin ι))
     A.mulVecLin hi w
-  have hv (z : Fin r → S) (hz : ε ∘ z = 0) : z ∈ range A.mulVecLin := by
+  have hv (z : ι → S) (hz : ε ∘ z = 0) : z ∈ range A.mulVecLin := by
     choose y hy using fun i ↦ (hx (z i)).mpr (congrFun hz i)
     rw [show z = x • y from funext hy]
     exact ht y
-  rw [and_iff_right ht, nonempty_basis_cokernel_iff_minorsIdeal ε A hv, Fintype.card_fin] at eq
+  rw [and_iff_right ht, nonempty_basis_cokernel_iff_minorsIdeal ε A hv] at eq
   exact eq.symm
 
 end Matrix
