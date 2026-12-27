@@ -9,7 +9,9 @@ public import QPainleve.Algebra.Module.Filtration.Intersection
 public import Mathlib.Algebra.Module.LocalizedModule.Away
 public import Mathlib.RingTheory.AdicCompletion.Basic
 public import Mathlib.Algebra.Module.Submodule.Pointwise
-import QPainleve.Algebra.Module.Filtration.Localization
+public import QPainleve.Algebra.Module.Filtration.Localization
+import TauCeti.Algebra.Module.LocalizedModule.Away.Basic
+import TauCeti.RingTheory.Ideal.Operations
 import TauCeti.LinearAlgebra.Submodule.CompleteFiltration
 
 /-!
@@ -41,15 +43,9 @@ theorem isLocalizedModule_away_iInf_of_exhaustive [Finite ι]
     IsLocalizedModule.Away z (⨅ i, F i (h i)).subtype := by
   let S := Submonoid.powers z
   let f := LinearMap.id (R := R) (M := M)
-  have : IsLocalizedModule S f := by
-    refine IsLocalizedModule.Away.mk ((Module.End.isUnit_iff _).mpr hz)
-      (fun x ↦ ⟨0, x, by simp [f]⟩) fun x y hxy ↦ ⟨0, ?_⟩
-    rw [show x = y from hxy]
-  have he : (⨅ i, F i (h i)).localized₀ S f = ⊤ :=
-    localized₀_iInf_eq_top_of_exhaustive S f ha hex
-      (fun i n x hx ↦ ⟨⟨z, Submonoid.mem_powers _⟩, hs i n x hx⟩) h
-  exact IsLocalizedModule.of_linearEquiv S ((⨅ i, F i (h i)).toLocalized₀ S f)
-    (LinearEquiv.ofTop _ he)
+  have : IsLocalizedModule S f := hz.isLocalizedModule_id_powers
+  exact IsLocalizedModule.of_iInf_of_exhaustive S f ha hex
+    (fun i n x hx ↦ ⟨⟨z, Submonoid.mem_powers _⟩, hs i n x hx⟩) h
 
 end
 
@@ -59,22 +55,19 @@ variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
 /-- Multiplication by a parameter of weight `b i` raises the simultaneous
 bounds by the full vector of weights, at every precision. -/
 theorem pow_smul_mem_intersectionStep_iff
-    (hz : Function.Bijective (fun x : M ↦ z • x))
     (hs : ∀ i n x, z • x ∈ F i (n + b i) ↔ x ∈ F i n)
     (h : ι → ℤ) (n : ℕ) (x : M) :
     z ^ n • x ∈ intersectionStep F (h + n • b) ↔ x ∈ intersectionStep F h := by
-  let T := LinearEquiv.ofBijective (algebraMap R (Module.End R M) z) hz
-  rw [mem_intersectionStep, mem_intersectionStep]
-  refine forall_congr' fun i ↦ ?_
-  have hi := LinearEquiv.zpow_mem_step_iff (T := T) (hs i) (h i) n x
-  rw [zpow_natCast, pow_apply_eq_iterate] at hi
-  rw [Pi.add_apply, Pi.smul_apply, nsmul_eq_mul, ← smul_iterate_apply]
-  exact hi
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [pow_succ', mul_smul, succ_nsmul, ← add_assoc, ← ih]
+    simp only [mem_intersectionStep, Pi.add_apply, hs]
 
 /-- The parameter-adic filtration equals the filtration by weighted bounds.
 This identity also applies to an infinite family of endpoints. -/
 theorem span_pow_smul_intersectionStep
-    (hz : Function.Bijective (fun x : M ↦ z • x))
+    (hz : Function.Surjective (fun x : M ↦ z • x))
     (hs : ∀ i n x, z • x ∈ F i (n + b i) ↔ x ∈ F i n)
     (h : ι → ℤ) (n : ℕ) :
     Ideal.span {z} ^ n • intersectionStep F h = intersectionStep F (h + n • b) := by
@@ -83,20 +76,19 @@ theorem span_pow_smul_intersectionStep
   rw [mem_smul_pointwise_iff_exists]
   constructor
   · rintro ⟨x, hx, rfl⟩
-    exact (pow_smul_mem_intersectionStep_iff hz hs h n x).mpr hx
-  · obtain ⟨x, rfl⟩ := hz.surjective.iterate n y
+    exact (pow_smul_mem_intersectionStep_iff hs h n x).mpr hx
+  · obtain ⟨x, rfl⟩ := hz.iterate n y
     rw [smul_iterate_apply]
-    exact fun hx ↦ ⟨x, (pow_smul_mem_intersectionStep_iff hz hs h n x).mp hx, rfl⟩
+    exact fun hx ↦ ⟨x, (pow_smul_mem_intersectionStep_iff hs h n x).mp hx, rfl⟩
 
 /-- The submodule defining an adic quotient is obtained by imposing the
 shifted bounds inside the original chart. -/
 theorem span_pow_smul_top_intersectionStep
-    (hz : Function.Bijective (fun x : M ↦ z • x))
+    (hz : Function.Surjective (fun x : M ↦ z • x))
     (hs : ∀ i n x, z • x ∈ F i (n + b i) ↔ x ∈ F i n) (h : ι → ℤ) (n : ℕ) :
     Ideal.span {z} ^ n • (⊤ : Submodule R (intersectionStep F h)) =
       (intersectionStep F (h + n • b)).comap (intersectionStep F h).subtype := by
-  rw [← comap_map_eq_of_injective (subtype_injective (intersectionStep F h))
-    (Ideal.span {z} ^ n • ⊤), map_smul'', map_subtype_top, span_pow_smul_intersectionStep hz hs]
+  rw [← comap_subtype_smul, span_pow_smul_intersectionStep hz hs]
 
 /-- A single separated filtration with positive shift forces adic separation
 on every submodule bounded below for that filtration. In particular any one
@@ -110,9 +102,8 @@ theorem isHausdorff_of_le_step {G : ℤ → Submodule R M} {P : Submodule R M} {
   intro m
   let n := (m - s).toNat
   have he := SModEq.zero.mp (hx n)
-  rw [Ideal.span_singleton_pow, ideal_span_singleton_smul,
-    mem_smul_pointwise_iff_exists] at he
-  obtain ⟨y, _, rfl⟩ := he
+  rw [Ideal.span_singleton_pow, mem_span_singleton_smul_top_iff] at he
+  obtain ⟨y, rfl⟩ := he
   let T := algebraMap R (Module.End R M) z
   let H := fun k : ℕ ↦ G (s + k)
   have ht (k : ℕ) : (H k).map T ≤ H (k + 1) := by
