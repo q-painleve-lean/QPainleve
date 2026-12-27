@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Module.Filtration.Orbit
+public import QPainleve.Algebra.Module.Filtration.Orbit.Basic
 public import Mathlib.LinearAlgebra.TensorProduct.RightExactness
 
 /-!

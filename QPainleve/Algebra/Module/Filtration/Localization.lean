@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Module.Filtration.Orbit
+public import QPainleve.Algebra.Module.Filtration.Orbit.Basic
 public import Mathlib.Algebra.Module.LocalizedModule.Submodule
 public import Mathlib.Algebra.Polynomial.AlgebraMap
 import Mathlib.Data.Fintype.Lattice
@@ -40,8 +40,7 @@ theorem localized₀_eq_top_of_exhaustive {F : ℤ → Submodule R M}
     apply monotone_int_of_le_succ
     rintro n _ ⟨x, hx, t, rfl⟩
     obtain ⟨s, h⟩ := hs n x hx
-    refine ⟨_, h, s * t, (IsLocalizedModule.mk'_eq_mk'_iff f _ _ _ _).mpr ⟨1, ?_⟩⟩
-    rw [mul_smul, smul_comm s t]
+    exact ⟨_, h, s * t, IsLocalizedModule.mk'_cancel_left f x s t⟩
   apply top_unique
   have he : ⨆ n, (F n).localized₀ S f = ⊤ := by
     rw [← localized₀_iSup, hex, localized₀_top]
@@ -84,16 +83,11 @@ theorem injective_of_nonzero_shift {F : ℤ → Submodule R M} {b : ℤ} {T : M 
   apply (injective_iff_isRegular S f).mpr
   rintro ⟨p, hp⟩
   change IsSMulRegular M p
-  have h := hs hp
-  clear hp
-  induction h using Submonoid.closure_induction with
-  | one => exact IsSMulRegular.one M
-  | mul _ _ _ _ h g => exact h.mul g
-  | mem p hp =>
-    obtain ⟨u, rfl⟩ := hp
-    intro x y he
-    apply LinearEquiv.injective_sub_smul_of_shift ht hF hex hsep hb u
-    simpa only [sub_smul, hx, ← Polynomial.algebraMap_eq, IsScalarTower.algebraMap_smul] using he
+  refine isSMulRegular_iff_mem_nonZeroSMulDivisors.mpr (hs.trans (Submonoid.closure_le.mpr ?_) hp)
+  rintro _ ⟨u, rfl⟩
+  refine IsSMulRegular.mem_nonZeroSMulDivisors fun x y he ↦ ?_
+  apply LinearEquiv.injective_sub_smul_of_shift ht hF hex hsep hb u
+  simpa only [sub_smul, hx, ← Polynomial.algebraMap_eq, IsScalarTower.algebraMap_smul] using he
 
 /-- If X acts on each vertical grade by a scalar whose linear factor
 is inverted, the restriction of the localization map to any finite
