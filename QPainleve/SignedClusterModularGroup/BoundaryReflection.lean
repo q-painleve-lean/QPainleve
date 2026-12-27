@@ -381,10 +381,8 @@ theorem exists_cycle_reversing_involution
   have hx : B (B.toPerfPair.symm ℓ) (∑ i, D i) = 1 := by
     rw [B.apply_symm_toPerfPair_self, hℓ]
   have hp : B.HasCyclePairings D := by
-    rw [hasCyclePairings_iff]
-    intro i j hij
-    simp only [hIntersection, ite_eq_right hij, mul_zero, zero_add, eq_sub_iff_add_eq,
-      (eq_comm : j + 1 = i ↔ i = j + 1)]
+    simpa only [BilinForm.isSymm_iff_flip.mp hSymm] using
+      BoundaryCycle.hasCyclePairings_flip hIntersection
   have hd (i : ZMod n) : B (D i) (∑ j, D j) = 0 := by
     rw [hSymm.eq, BoundaryCycle.pairing_sum hIntersection]
   let j₀ := hp.degreeMoment hd (Submodule.Quotient.mk (B.toPerfPair.symm ℓ))

@@ -11,6 +11,7 @@ public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
 public import Mathlib.LinearAlgebra.BilinearForm.TensorProduct
 public import TauCeti.Algebra.Module.Primitive.Basic
 import Mathlib.Algebra.Ring.Periodic
+public import QPainleve.LinearAlgebra.BilinearForm.Cycle.Basic
 import QPainleve.LinearAlgebra.BilinearForm.Cycle.Moment
 import Mathlib.LinearAlgebra.Dimension.Localization
 import Mathlib.RingTheory.Flat.Localization
@@ -134,7 +135,8 @@ local notation "δ" => ∑ i, D i
 
 include hGram in
 omit [NeZero n] in
-private theorem hasCyclePairings_flip : B.flip.HasCyclePairings D := by
+/-- The signed cycle Gram matrix gives the cycle pairings for the flipped form. -/
+theorem hasCyclePairings_flip : B.flip.HasCyclePairings D := by
   rw [BilinForm.hasCyclePairings_iff]
   intro i k hik
   rw [BilinForm.flip_apply, hGram k i, ite_eq_right hik.symm, mul_zero, zero_add]
