@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.UnitEquations.Solutions
-import TauCeti.LinearAlgebra.TensorProduct.Pi.Basic
 public import TauCeti.RingTheory.LocalProperties.Fiber.KernelBaseChange
 
 /-!
@@ -26,31 +25,17 @@ namespace QPainleve.UnitEquations
 variable {ι E R : Type*} [CommRing R] (D : UnitEquations ι E Rˣ)
   (M : Type*) [AddCommGroup M] [Module R M]
 
-/-- The linear map with an edge difference or a pinned coordinate in each row. -/
-def differential : (ι → M) →ₗ[R] (E ⊕ D.pinned → M) :=
-  LinearMap.pi (Sum.elim (fun e ↦ proj (D.dst e) - (D.weight e : R) • proj (D.src e))
-    (fun i ↦ proj i.val))
-
-@[simp] theorem differential_inl (x : ι → M) (e : E) :
-    D.differential M x (.inl e) = x (D.dst e) - (D.weight e : R) • x (D.src e) := by rfl
-
-@[simp] theorem differential_inr (x : ι → M) (i : D.pinned) :
-    D.differential M x (.inr i) = x i.val := by rfl
-
-theorem ker_differential : ker (D.differential M) = D.solutions M := by
-  ext x
-  simp [mem_ker, mem_solutions, funext_iff, Sum.forall, Subtype.forall, sub_eq_zero]
-
 variable {M D} {N : Type*} [AddCommGroup N] [Module R N]
 
 /-- Row evaluation commutes with tensoring the coefficient module. -/
 theorem differential_piRightHom (D : UnitEquations ι E Rˣ) (z : N ⊗[R] (ι → M)) :
     D.differential (N ⊗[R] M) (piRightHom R R N _ z) =
       piRightHom R R N _ ((D.differential M).lTensor N z) := by
-  unfold differential
-  rw [piRightHom_lTensor_pi]
-  funext j
-  cases j <;> simp [piRightHom_apply_eq_lTensor_proj, lTensor_sub, lTensor_smul]
+  induction z using TensorProduct.inductionOn with
+  | add _ _ h h' => rw [map_add, map_add, h, h', map_add, map_add]
+  | tmul v x =>
+    funext j
+    cases j <;> simp [tmul_sub, TensorProduct.tmul_smul]
 
 variable [Finite ι]
 
@@ -70,19 +55,16 @@ theorem bijective_tensorKer (hs : D.Separated) (S N : Type*) [CommRing S] [Algeb
     | tmul v x =>
       funext i
       simp [p, f, t, e, piRight_apply]
-  constructor
-  · intro x y h
-    apply t.injective
-    apply Subtype.ext
-    rw [← he, ← he, show f x = f y from h]
-  · intro y
-    have hy : p y.val ∈ D.solutions (N ⊗[R] M) := by
-      rw [← ker_differential, mem_ker]
-      change D.differential _ (piRightHom R R N _ y.val) = 0
-      have hy' : (D.differential M).lTensor N y.val = 0 := y.property
-      rw [differential_piRightHom, hy', map_zero]
-    obtain ⟨z, hz⟩ := t.surjective ⟨_, hy⟩
-    exact ⟨z, Subtype.ext (p.injective ((he z).trans (congrArg Subtype.val hz)))⟩
+  let K := ker (TensorProduct.AlgebraTensorModule.lTensor S N (D.differential M))
+  have hy (y : K) : p y.val ∈ D.solutions (N ⊗[R] M) := by
+    rw [← ker_differential, mem_ker]
+    change D.differential _ (piRightHom R R N _ y.val) = 0
+    have hy' : (D.differential M).lTensor N y.val = 0 := y.property
+    rw [differential_piRightHom, hy', map_zero]
+  let g (y : K) : D.solutions (N ⊗[R] M) := ⟨p y.val, hy y⟩
+  have hg : g ∘ f = ⇑t := funext fun z ↦ Subtype.ext (he z)
+  exact Function.Bijective.of_comp_left (f := g) (g := f) (by rw [hg]; exact t.bijective)
+    fun _ _ h ↦ Subtype.ext (p.injective (congrArg Subtype.val h))
 
 /-- For finite systems with projective coefficients the cokernel is projective,
 so the rank condition holds over the coefficient ring itself. -/

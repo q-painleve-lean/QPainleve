@@ -6,10 +6,9 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.UnitEquations.Walk
-public import Mathlib.Algebra.Module.Submodule.Basic
+import Mathlib.Algebra.Module.Submodule.EqLocus
 public import Mathlib.LinearAlgebra.TensorProduct.Pi
 public import Mathlib.LinearAlgebra.Dimension.Constructions
-public import Mathlib.SetTheory.Cardinal.Finite
 import Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 
 /-!
@@ -18,83 +17,51 @@ import Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 A coordinate pinned to zero kills its component. A loop of weight `u` kills
 its component if `1 - u` is a unit. In every remaining component, when all
 loops have weight one, any value at a representative extends uniquely.
-The values can lie in any module over the coefficient ring.
+The solution equalizer and evaluation work for semimodules. Over rings,
+`ker_differential` identifies this equalizer with the kernel of the difference.
 -/
 
 public noncomputable section
 
 namespace QPainleve.UnitEquations
 
-instance {ι E G : Type*} [Finite ι] (D : UnitEquations ι E G) : Finite D.Component :=
-  Finite.of_surjective D.component fun c ↦ ⟨c.out, component_out c⟩
+open LinearMap
 
-variable {ι E R : Type*} [CommRing R] (D : UnitEquations ι E Rˣ)
-  (M : Type*) [AddCommGroup M] [Module R M]
+variable {ι E : Type*}
 
-/-- Simultaneous solutions of the edge equations and the zero conditions. -/
-def solutions : Submodule R (ι → M) where
-  carrier := {x | (∀ e, x (D.dst e) = (D.weight e : R) • x (D.src e)) ∧
-    ∀ i ∈ D.pinned, x i = 0}
-  zero_mem' := by simp
-  add_mem' := by
-    rintro x y ⟨hx, hx'⟩ ⟨hy, hy'⟩
-    exact ⟨fun e ↦ by simp [hx, hy, smul_add], fun i hi ↦ by simp [hx' i hi, hy' i hi]⟩
-  smul_mem' := by
-    rintro r x ⟨hx, hx'⟩
-    exact ⟨fun e ↦ by simp [hx, smul_comm r], fun i hi ↦ by simp [hx' i hi]⟩
+section Semiring
+
+variable {R : Type*} [CommSemiring R] (D : UnitEquations ι E Rˣ)
+  (M : Type*) [AddCommMonoid M] [Module R M]
+
+private def lhs : (ι → M) →ₗ[R] (E ⊕ D.pinned → M) :=
+  LinearMap.pi (Sum.elim (fun e ↦ proj (D.dst e)) (fun i ↦ proj i.val))
+
+private def rhs : (ι → M) →ₗ[R] (E ⊕ D.pinned → M) :=
+  LinearMap.pi (Sum.elim (fun e ↦ (D.weight e : R) • proj (D.src e)) (fun _ ↦ 0))
+
+/-- The equalizer gives simultaneous solutions without requiring subtraction. -/
+def solutions : Submodule R (ι → M) := eqLocus (D.lhs M) (D.rhs M)
 
 variable {D M}
 
 theorem mem_solutions {x : ι → M} : x ∈ D.solutions M ↔
     (∀ e, x (D.dst e) = (D.weight e : R) • x (D.src e)) ∧
-    ∀ i ∈ D.pinned, x i = 0 := by rfl
+    ∀ i ∈ D.pinned, x i = 0 := by
+  simp [solutions, mem_eqLocus, funext_iff, Sum.forall, Subtype.forall, lhs, rhs]
 
 /-- Solutions propagate in both directions along every walk. -/
 theorem Walk.apply_eq_smul {i j : ι} {u : Rˣ} (h : D.Walk i j u) (x : D.solutions M) :
     x.val j = (u : R) • x.val i :=
-  h.transport rfl x.val (fun e _ ↦ x.property.1 e)
-
-/-- A component must either be free, contain a pinned vertex, or have
-one loop whose multiplier differs from one by a unit. -/
-def Separated (D : UnitEquations ι E Rˣ) : Prop :=
-  ∀ c : D.Component, D.IsFree c ∨ (∃ i ∈ D.pinned, D.component i = c) ∨
-    ∃ (i : ι) (u : Rˣ), D.component i = c ∧ D.Walk i i u ∧ IsUnit (1 - (u : R))
-
-theorem separated_iff : D.Separated ↔
-    ∀ c : D.Component, D.IsFree c ∨ (∃ i ∈ D.pinned, D.component i = c) ∨
-      ∃ (i : ι) (u : Rˣ), D.component i = c ∧ D.Walk i i u ∧ IsUnit (1 - (u : R)) := by rfl
-
-/-- Every coordinate of a nonfree component vanishes in every solution. -/
-theorem Separated.eq_zero (hs : D.Separated) (x : D.solutions M)
-    {j : ι} (hc : ¬ D.IsFree (D.component j)) : x.val j = 0 := by
-  rcases (hs _).resolve_left hc with ⟨i, hi, he⟩ | ⟨i, u, he, hu, hunit⟩
-  · obtain ⟨v, hv⟩ := component_eq_iff.mp he
-    rw [hv.apply_eq_smul x, x.property.2 i hi, smul_zero]
-  · apply hunit.smul_left_cancel.mp
-    rw [smul_zero, sub_smul, one_smul, ← (hu.move_loop he).apply_eq_smul x, sub_self]
+  h.transport rfl x.val (fun e _ ↦ (mem_solutions.mp x.property).1 e)
 
 /-- Record the values on the chosen representatives of all free components. -/
-def evaluate (D : UnitEquations ι E Rˣ) (M : Type*) [AddCommGroup M] [Module R M] :
+def evaluate (D : UnitEquations ι E Rˣ) (M : Type*) [AddCommMonoid M] [Module R M] :
     D.solutions M →ₗ[R] (D.FreeComponent → M) :=
   LinearMap.funLeft R M (fun c : D.FreeComponent ↦ c.val.out) ∘ₗ (D.solutions M).subtype
 
 @[simp] theorem evaluate_apply (x : D.solutions M) (c : D.FreeComponent) :
     D.evaluate M x c = x.val c.val.out := by rfl
-
-/-- A separated system has at most one solution for each tuple of free values. -/
-theorem Separated.injective_evaluate (hs : D.Separated) :
-    Function.Injective (D.evaluate M) := by
-  intro x y he
-  ext i
-  let c := D.component i
-  have hc : x.val c.out = y.val c.out := by
-    by_cases h : D.IsFree c
-    · exact congrFun he ⟨c, h⟩
-    · have h' : ¬ D.IsFree (D.component c.out) := by simpa using h
-      rw [hs.eq_zero x h', hs.eq_zero y h']
-  obtain ⟨u, hu⟩ := component_eq_iff.mp
-    (show D.component c.out = D.component i from component_out c)
-  rw [hu.apply_eq_smul x, hu.apply_eq_smul y, hc]
 
 /-- Every tuple of free values extends, even in the presence of other,
 possibly nonseparated, components. -/
@@ -127,6 +94,78 @@ theorem surjective_evaluate : Function.Surjective (D.evaluate M) := by
   rw [hx _ c.val 1 (.refl _)]
   simp [a, c.property]
 
+/-- Solutions are functorial in their coefficient module. -/
+def mapSolutions (D : UnitEquations ι E Rˣ) {N : Type*} [AddCommMonoid N] [Module R N]
+    (f : M →ₗ[R] N) : D.solutions M →ₗ[R] D.solutions N :=
+  (f.compLeft ι).restrict fun x hx ↦ mem_solutions.mpr
+    ⟨fun e ↦ by simp [(mem_solutions.mp hx).1 e], fun i hi ↦ by simp [(mem_solutions.mp hx).2 i hi]⟩
+
+@[simp] theorem mapSolutions_id (D : UnitEquations ι E Rˣ) :
+    D.mapSolutions (LinearMap.id : M →ₗ[R] M) = LinearMap.id := by rfl
+
+theorem mapSolutions_comp (D : UnitEquations ι E Rˣ)
+    {N L : Type*} [AddCommMonoid N] [Module R N] [AddCommMonoid L] [Module R L]
+    (g : N →ₗ[R] L) (f : M →ₗ[R] N) :
+    D.mapSolutions (g ∘ₗ f) = D.mapSolutions g ∘ₗ D.mapSolutions f := by rfl
+
+@[simp] theorem mapSolutions_apply {N : Type*} [AddCommMonoid N] [Module R N]
+    (f : M →ₗ[R] N) (x : D.solutions M) (i : ι) :
+    (D.mapSolutions f x).val i = f (x.val i) := by rfl
+
+end Semiring
+
+variable {R : Type*} [CommRing R] (D : UnitEquations ι E Rˣ)
+  (M : Type*) [AddCommGroup M] [Module R M]
+
+/-- Over a ring the two sides can be subtracted to form the differential. -/
+def differential : (ι → M) →ₗ[R] (E ⊕ D.pinned → M) := D.lhs M - D.rhs M
+
+@[simp] theorem differential_inl (x : ι → M) (e : E) :
+    D.differential M x (.inl e) = x (D.dst e) - (D.weight e : R) • x (D.src e) := by rfl
+
+@[simp] theorem differential_inr (x : ι → M) (i : D.pinned) :
+    D.differential M x (.inr i) = x i.val := by
+  simp [differential, lhs, rhs]
+
+theorem ker_differential : ker (D.differential M) = D.solutions M :=
+  (eqLocus_eq_ker_sub (D.lhs M) (D.rhs M)).symm
+
+variable {D M}
+
+/-- A component must either be free, contain a pinned vertex, or have
+one loop whose multiplier differs from one by a unit. -/
+def Separated (D : UnitEquations ι E Rˣ) : Prop :=
+  ∀ c : D.Component, D.IsFree c ∨ (∃ i ∈ D.pinned, D.component i = c) ∨
+    ∃ (i : ι) (u : Rˣ), D.component i = c ∧ D.Walk i i u ∧ IsUnit (1 - (u : R))
+
+theorem separated_iff : D.Separated ↔
+    ∀ c : D.Component, D.IsFree c ∨ (∃ i ∈ D.pinned, D.component i = c) ∨
+      ∃ (i : ι) (u : Rˣ), D.component i = c ∧ D.Walk i i u ∧ IsUnit (1 - (u : R)) := by rfl
+
+/-- Every coordinate of a nonfree component vanishes in every solution. -/
+theorem Separated.eq_zero (hs : D.Separated) (x : D.solutions M)
+    {j : ι} (hc : ¬ D.IsFree (D.component j)) : x.val j = 0 := by
+  rcases (hs _).resolve_left hc with ⟨i, hi, he⟩ | ⟨i, u, he, hu, hunit⟩
+  · obtain ⟨v, hv⟩ := component_eq_iff.mp he
+    rw [hv.apply_eq_smul x, (mem_solutions.mp x.property).2 i hi, smul_zero]
+  · apply hunit.smul_left_cancel.mp
+    rw [smul_zero, sub_smul, one_smul, ← (hu.move_loop he).apply_eq_smul x, sub_self]
+
+/-- A separated system has at most one solution for each tuple of free values. -/
+theorem Separated.injective_evaluate (hs : D.Separated) :
+    Function.Injective (D.evaluate M) := by
+  intro x y he
+  ext i
+  let c := D.component i
+  have hc : x.val c.out = y.val c.out := by
+    by_cases h : D.IsFree c
+    · exact congrFun he ⟨c, h⟩
+    · have h' : ¬ D.IsFree (D.component c.out) := by simpa using h
+      rw [hs.eq_zero x h', hs.eq_zero y h']
+  obtain ⟨u, hu⟩ := component_eq_iff.mp
+    (show D.component c.out = D.component i from component_out c)
+  rw [hu.apply_eq_smul x, hu.apply_eq_smul y, hc]
+
 /-- A separated system has one independent value per free component. The
 same component set works for all coefficient modules, including nonflat ones. -/
 def solutionEquiv (hs : D.Separated) : D.solutions M ≃ₗ[R] (D.FreeComponent → M) :=
@@ -134,6 +173,10 @@ def solutionEquiv (hs : D.Separated) : D.solutions M ≃ₗ[R] (D.FreeComponent 
 
 @[simp] theorem solutionEquiv_apply (hs : D.Separated) (x : D.solutions M) (c : D.FreeComponent) :
     solutionEquiv hs x c = x.val c.val.out := evaluate_apply x c
+
+@[simp] theorem solutionEquiv_symm_apply (hs : D.Separated) (y : D.FreeComponent → M)
+    (c : D.FreeComponent) : ((solutionEquiv hs).symm y).val c.val.out = y c := by
+  rw [← solutionEquiv_apply hs, LinearEquiv.apply_symm_apply]
 
 /-- If all loop multipliers are either one or separated from one by a unit,
 then the system is separated, regardless of which vertices are pinned. -/
@@ -146,24 +189,6 @@ theorem separated_of_loop (h : ∀ i u, D.Walk i i u → u = 1 ∨ IsUnit (1 - (
   · exact Or.inr (Or.inr hl)
   exact Or.inl (isFree_iff.mpr ⟨fun i hi hi' ↦ hp ⟨i, hi', hi⟩,
     fun u hu ↦ (h _ _ hu).resolve_right fun he ↦ hl ⟨_, _, component_out c, hu, he⟩⟩)
-
-/-- Solutions are functorial in their coefficient module. -/
-def mapSolutions (D : UnitEquations ι E Rˣ) {N : Type*} [AddCommGroup N] [Module R N]
-    (f : M →ₗ[R] N) : D.solutions M →ₗ[R] D.solutions N :=
-  (f.compLeft ι).restrict fun x hx ↦ mem_solutions.mpr
-    ⟨fun e ↦ by simp [hx.1 e], fun i hi ↦ by simp [hx.2 i hi]⟩
-
-@[simp] theorem mapSolutions_id (D : UnitEquations ι E Rˣ) :
-    D.mapSolutions (LinearMap.id : M →ₗ[R] M) = LinearMap.id := by rfl
-
-theorem mapSolutions_comp (D : UnitEquations ι E Rˣ)
-    {N L : Type*} [AddCommGroup N] [Module R N] [AddCommGroup L] [Module R L]
-    (g : N →ₗ[R] L) (f : M →ₗ[R] N) :
-    D.mapSolutions (g ∘ₗ f) = D.mapSolutions g ∘ₗ D.mapSolutions f := by rfl
-
-@[simp] theorem mapSolutions_apply {N : Type*} [AddCommGroup N] [Module R N]
-    (f : M →ₗ[R] N) (x : D.solutions M) (i : ι) :
-    (D.mapSolutions f x).val i = f (x.val i) := by rfl
 
 open TensorProduct TensorProduct.AlgebraTensorModule
 variable {N : Type*} [AddCommGroup N] [Module R N]
@@ -192,10 +217,10 @@ def tensorEquiv [Finite D.FreeComponent] (hs : D.Separated) :
 
 /-- Each free component contributes one copy of the coefficient module to the rank. -/
 theorem finrank_solutions [Finite D.FreeComponent] [Nontrivial R]
-    [Module.Free R M] [Module.Finite R M] (hs : D.Separated) :
+    [Module.Free R M] (hs : D.Separated) :
     Module.finrank R (D.solutions M) = Nat.card D.FreeComponent * Module.finrank R M := by
   let := Fintype.ofFinite D.FreeComponent
-  rw [(solutionEquiv hs).finrank_eq, Module.finrank_pi_fintype, Nat.card_eq_fintype_card]
-  simp
+  rw [(solutionEquiv hs).finrank_eq, Module.finrank, rank_fun_eq_lift_mul]
+  simp [Module.finrank, Nat.card]
 
 end QPainleve.UnitEquations

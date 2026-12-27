@@ -6,8 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.Combinatorics.Quiver.ConnectedComponent
-public import Mathlib.Combinatorics.Quiver.Path.Weight
-public import Mathlib.Algebra.Group.Basic
+public import TauCeti.Combinatorics.Quiver.Path.Weight
+public import Mathlib.Data.Fintype.EquivFin
 public import Mathlib.Algebra.Group.Action.Defs
 
 /-!
@@ -55,9 +55,15 @@ abbrev component (i : ι) : D.Component := WeaklyConnectedComponent.mk (V := D.V
 variable [CommGroup G]
 
 /-- An edge traversed in reverse contributes its inverse multiplier. -/
-@[expose] def stepWeight {i j : Symmetrify D.Vertex} : (i ⟶ j) → G
+def stepWeight {i j : Symmetrify D.Vertex} : (i ⟶ j) → G
   | .inl e => D.weight e.val
   | .inr e => (D.weight e.val)⁻¹
+
+@[simp] theorem stepWeight_inl {i j : D.Vertex} (e : i ⟶ j) :
+    D.stepWeight (i := i) (j := j) (.inl e) = D.weight e.val := by rfl
+
+@[simp] theorem stepWeight_inr {i j : D.Vertex} (e : j ⟶ i) :
+    D.stepWeight (i := i) (j := j) (.inr e) = (D.weight e.val)⁻¹ := by rfl
 
 /-- The multiplier of a zigzag path from i to j. -/
 def Walk (i j : ι) (u : G) : Prop :=
@@ -68,9 +74,9 @@ variable {D} {i j k : ι} {u v : G}
 theorem walk_iff : D.Walk i j u ↔
     ∃ p : Path (V := Symmetrify D.Vertex) i j, p.weight D.stepWeight = u := by rfl
 
-theorem Walk.edge (e : E) : D.Walk (D.src e) (D.dst e) (D.weight e) :=
-  ⟨Path.nil.cons (.inl ⟨e, rfl, rfl⟩), (Path.weight_cons D.stepWeight _ _).trans
-    ((congrArg (· * _) (Path.weight_nil D.stepWeight _)).trans (one_mul _))⟩
+theorem Walk.edge (e : E) : D.Walk (D.src e) (D.dst e) (D.weight e) := by
+  let a : Quiver.Hom (V := Symmetrify D.Vertex) (D.src e) (D.dst e) := .inl ⟨e, rfl, rfl⟩
+  exact ⟨a.toPath, Path.weight_toPath D.stepWeight a⟩
 
 theorem Walk.refl (i : ι) : D.Walk i i 1 := ⟨Path.nil, Path.weight_nil D.stepWeight _⟩
 
@@ -90,8 +96,8 @@ theorem Walk.trans (h : D.Walk i j u) (h' : D.Walk j k v) : D.Walk i k (v * u) :
   induction p with
   | nil => simp [Path.reverse]
   | cons p e ih =>
-    simp only [one_mul, Path.weight_cons, Path.weight_nil, stepWeight_reverse, Path.reverse,
-      Path.weight_comp, Hom.toPath, ih, mul_inv_rev]
+    simp only [Path.weight_cons, stepWeight_reverse, Path.reverse, Path.weight_comp,
+      Path.weight_toPath, ih, mul_inv_rev]
 
 theorem Walk.symm (h : D.Walk i j u) : D.Walk j i u⁻¹ := by
   obtain ⟨p, rfl⟩ := h
@@ -103,6 +109,9 @@ theorem component_eq_iff : D.component i = D.component j ↔ ∃ u, D.Walk i j u
 
 omit [CommGroup G] in
 @[simp] theorem component_out (c : D.Component) : D.component c.out = c := Quotient.out_eq c
+
+instance {ι E G : Type*} [Finite ι] (D : UnitEquations ι E G) : Finite D.Component :=
+  Finite.of_surjective D.component fun c ↦ ⟨c.out, component_out c⟩
 
 theorem Walk.component_eq (h : D.Walk i j u) : D.component i = D.component j :=
   component_eq_iff.mpr ⟨u, h⟩
