@@ -44,7 +44,8 @@ theorem detDualEquiv_eq_zero_of_chargeAngle_eq {x y : N} (h : chargeAngle b x = 
   ext j
   simp [Pi.single_apply, Finsupp.single_apply]
 
-private theorem coord_ne_zero {x : N} (h : x ≠ 0) : (coord x) ≠ 0 := by
+/-- The real basis coordinates of a nonzero charge are nonzero as a pair. -/
+theorem coord_ne_zero {x : N} (h : x ≠ 0) : (coord x) ≠ 0 := by
   intro he
   apply h
   apply b.equivFun.injective

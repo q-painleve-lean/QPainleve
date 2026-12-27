@@ -30,10 +30,8 @@ private theorem relationNorm_reflect :
   have hp (x : N) (hx : x ≠ 0) : chargeAngle c x =
       if chargeAngle b x = 0 then 0 else 2 * Real.pi - chargeAngle b x := by
     rw [chargeAngle_def, chargeAngle_def]
-    refine polarAngle_reflection ?_ ?_ ?_
-    · intro he
-      exact hx (b.equivFun.injective (by ext j; simpa using congrFun he j))
-    all_goals simp [c, Module.Basis.equivFun_apply, Module.Basis.repr_unitsSMul, Units.smul_def]
+    refine polarAngle_reflection (coord_ne_zero b hx) ?_ ?_ <;>
+      simp [c, Module.Basis.equivFun_apply, Module.Basis.repr_unitsSMul, Units.smul_def]
   -- Negated angles reverse the order. The ray at zero is now last.
   let p (i : ι) := -chargeAngle b (v i)
   have he : orderedRelationNorm c v p = orderedRelationNorm b v (chargeAngle b ∘ v) := by
