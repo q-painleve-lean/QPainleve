@@ -161,14 +161,6 @@ theorem isProjective_blowupToBase_prod_ker [LocallyOfFiniteType f] :
     have := locallyOfFinitePresentation_of_comp (s i) f
     exact IsClosedImmersion.fg_ideal_ker U
 
-omit hd in
-/-- The simultaneous blowup of finitely many closed sections is proper over
-a family locally of finite type, including when the sections meet. -/
-theorem isProper_blowupToBase_prod_ker [LocallyOfFiniteType f] :
-    IsProper (∏ i ∈ t, (s i).ker).blowupToBase := by
-  have := isProjective_blowupToBase_prod_ker s t hs hcl
-  infer_instance
-
 omit hs hcl hd in
 /-- Blowing up the product of the ideals of sections in a projective family
 over an affine base gives a projective family over the same base. -/
@@ -180,7 +172,7 @@ theorem isProjectiveOver_blowup_prod_ker {R : Type u} [CommRing R] {Z : Scheme.{
     I.blowup.IsProjectiveOver R := by
   intro I _
   let : I.blowupToBase.IsOver (Spec (.of R)) := ⟨rfl⟩
-  have : IsProper I.blowupToBase := isProper_blowupToBase_prod_ker x t hx
+  have := isProjective_blowupToBase_prod_ker x t hx
     (fun i hi ↦ (x i).isClosedImmersion_of_comp_eq_id (hx i hi))
   exact I.isProjectiveOver_blowup R
 
