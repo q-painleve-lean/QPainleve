@@ -22,7 +22,11 @@ open LinearMap Module
 namespace Submodule
 
 variable {R M N : Type*} [CommRing R] [AddCommGroup M] [Module R M]
-    [AddCommGroup N] [Module R N] (S : Submodule R M) (B : M →ₗ[R] N →ₗ[R] R)
+    (S : Submodule R M)
+
+section
+
+variable [AddCommMonoid N] [Module R N] (B : M →ₗ[R] N →ₗ[R] R)
 
 /-- Every scalar functional on a quotient is represented by the second entry
 of the pairing exactly when every functional killing the relations is represented. -/
@@ -43,6 +47,10 @@ theorem surjective_flip_quotientPairing_iff :
   refine ⟨⟨y, hm⟩, S.quot_hom_ext _ _ fun z ↦ ?_⟩
   rw [flip_apply, quotientPairing_mk_apply]
   exact LinearMap.congr_fun hy z
+
+end
+
+variable [AddCommGroup N] [Module R N] (B : M →ₗ[R] N →ₗ[R] R)
 
 /-- A right-separating pairing identifies the orthogonal with the dual of
 the quotient if the pairing represents the annihilator. -/
