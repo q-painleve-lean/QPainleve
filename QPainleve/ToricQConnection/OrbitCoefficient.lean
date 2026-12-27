@@ -6,9 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Module.Filtration.Vanishing
-public import QPainleve.LinearAlgebra.Quotient.Subquotient
+public import QPainleve.Algebra.Ring.Units
 import QPainleve.LinearAlgebra.End.TwistedCommute
-import QPainleve.Algebra.Ring.Units
 
 /-!
 # Coefficients at a finite orbit
@@ -150,6 +149,17 @@ theorem center_apply (a : ℤ) (q : Rˣ) (X : M ≃ₗ[R] M) (x : M) :
   unfold center
   split <;> rfl
 
+include ha hw in
+/-- The signed center has weight a under the shift. -/
+theorem center_apply_F (x : M) :
+    center a q X (F x) = (↑(q ^ a) : R) • F (center a q X x) := by
+  rw [center_apply, center_apply]
+  rcases ha with rfl | rfl
+  · rw [ite_eq_left rfl, ite_eq_left rfl, zpow_one]
+    apply X.injective
+    rw [LinearEquiv.apply_symm_apply, map_smul, ← hw, LinearEquiv.apply_symm_apply]
+  simp [hw, smul_smul]
+
 include hw he
 
 /-- The signed center operator is X⁻¹ for a positive label and q⁻¹ X
@@ -172,16 +182,14 @@ theorem coefficient_apply_center {t : Rˣ} (ht : ξ = t ^ (-a)) (n : ℤ) (x : M
 
 end Center
 
-/-- For the origin quotient of the sum lattice by the intersection lattice,
-the degree condition selects the large lattice at and above the cutoff,
-and the small lattice strictly below it. -/
+/-- For a quotient of the origin lattice `p`, the degree condition cuts
+out `q` strictly below the cutoff. The finite-site pair uses the sum of
+the two lattices for `p` and their intersection for `q`. -/
 theorem mem_step_quotient_iff {R M V : Type*} [Ring R] [AddCommMonoid M] [Module R M]
-    [AddCommGroup V] [Module R V] (L₀ L₁ : Submodule R V) (g : M →ₗ[R] ↥(L₀ ⊔ L₁))
+    [AddCommGroup V] [Module R V] (p q : Submodule R V) (g : M →ₗ[R] p)
     (F : M ≃ₗ[R] M) (s : ℤ) (x : M) :
-    x ∈ vanishingStep (coefficient ha F
-      (((L₀ ⊓ L₁).comap (L₀ ⊔ L₁).subtype).mkQ ∘ₗ g)) s ↔
-      ∀ l : ℤ, (g ((F ^ l) x) : V) ∈
-        if s ≤ degreeEquiv a ha l then L₀ ⊔ L₁ else L₀ ⊓ L₁ := by
+    x ∈ vanishingStep (coefficient ha F ((q.comap p.subtype).mkQ ∘ₗ g)) s ↔
+      ∀ l : ℤ, (g ((F ^ l) x) : V) ∈ if s ≤ degreeEquiv a ha l then p else q := by
   rw [mem_step_iff]
   refine forall_congr' fun l ↦ ?_
   split
@@ -211,12 +219,11 @@ theorem range_coefficient_step (s : ℤ) :
       range E := by
   have hu (i : ℤ) (hi : i < s) :
       IsUnit ((↑(q ^ ((1 - a) / 2 - a * s)) : R) * ξ - ↑(q ^ ((1 - a) / 2 - a * i)) * ξ) := by
-    rw [← sub_mul]
-    refine IsUnit.mul ?_ ξ.isUnit
+    rw [← Units.val_mul, ← Units.val_mul]
     rcases ha with rfl | rfl
     · rw [← IsUnit.neg_iff, neg_sub]
-      exact Units.isUnit_zpow_sub_zpow_of_lt hq _ _ (by omega)
-    exact Units.isUnit_zpow_sub_zpow_of_lt hq _ _ (by omega)
+      exact Units.isUnit_zpow_mul_sub_zpow_mul_of_lt hq ξ _ _ (by omega)
+    exact Units.isUnit_zpow_mul_sub_zpow_mul_of_lt hq ξ _ _ (by omega)
   rw [range_domRestrict_vanishingStep hex s (fun n _ ↦ coefficient_apply_X ha hw he n) hu]
   rw [coefficient_def, range_comp_of_range_eq_top _ (range_eq_top.mpr (LinearEquiv.surjective _))]
 
@@ -245,15 +252,16 @@ include ht
 
 /-- After identifying the grade with the origin image, the center-equivariant
 coefficient of an arbitrary section is precisely its transported value. -/
-theorem gradeEquivRange_filtrationCoeff (s : ℤ)
-    (hu : ∀ i < s, IsUnit ((↑(q ^ s * t) : R) - ↑(q ^ i * t))) (x : M) :
+theorem gradeEquivRange_filtrationCoeff (s : ℤ) (x : M) :
     (gradeEquivRange (X := X.toLinearMap) ha hwX heX hex hq s
       (Module.End.filtrationCoeff (antitone_vanishingStep (coefficient ha F E)) hex
         (fun _ _ ↦ sub_smul_mem_vanishingStep
-          (fun i _ ↦ coefficient_apply_center ha hwX heX ht i)) hu x)).val =
+          (fun i _ ↦ coefficient_apply_center ha hwX heX ht i))
+        (fun i hi ↦ Units.isUnit_zpow_mul_sub_zpow_mul_of_lt hq t s i hi) x)).val =
         coefficient ha F E s x :=
   vanishingGradeEquiv_filtrationCoeff hex s
-    (fun i _ ↦ coefficient_apply_center ha hwX heX ht i) hu x
+    (fun i _ ↦ coefficient_apply_center ha hwX heX ht i) (fun i hi ↦
+      Units.isUnit_zpow_mul_sub_zpow_mul_of_lt hq t s i hi) x
 
 end Canonical
 
