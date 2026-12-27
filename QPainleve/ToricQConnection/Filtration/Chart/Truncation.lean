@@ -41,8 +41,7 @@ theorem iSup_inf_comap_poleBound (n : ℕ) :
   rintro x ⟨hx, hx'⟩
   apply (mem_poleBound_succ_shift_iff ha ht _ n).mp hx'
   intro i hi
-  refine (show H ≤ F i 0 from iSup_le fun j ↦ ?_) hx
-  simpa [min_eq_right hi.le] using intersectionStep_le F (h := poleBound b j) i
+  exact iSup_poleBound_le hi.le hx
 
 include ht ha in
 /-- The relations at precision k visible in window n+k form the translate
@@ -107,10 +106,8 @@ theorem HasExpectedFibers.truncation_kernel_rank (n k : ℕ) (p : PrimeSpectrum 
     Module.finrank p.asIdeal.ResidueField
       (p.asIdeal.ResidueField ⊗[R] ↥(W (n + k) ⊓ (P).map (T.toLinearMap ^ k))) =
       1 + n * (-((b ⊓ 0) ⬝ᵥ d)).toNat := by
-  have hi : Function.Injective ⇑(T.toLinearMap ^ k) := by
-    rw [FunLike.coe_pow_eq_iterate]
-    exact T.injective.iterate k
-  let e := equivMapOfInjective _ hi (W n)
+  let e := equivMapOfInjective _
+    (Module.End.iterate_injective (f' := T.toLinearMap) T.injective k) (W n)
   rw [inf_poleBound_map_pow ha ht,
     ← (LinearEquiv.baseChange R p.asIdeal.ResidueField _ _ e).finrank_eq]
   exact hf.pole_rank hd b n p
