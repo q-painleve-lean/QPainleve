@@ -56,14 +56,14 @@ theorem HasCyclePairings.contract_pairings {D : ZMod (n + 1) → M} (h : HasCycl
 
 /-- The weighted sum is unchanged after one contraction and cyclic reindexing. -/
 theorem HasCyclePairings.sum_skip {D : ZMod (n + 1) → M} {w : ZMod (n + 1) → R}
-    (h : HasCyclePairings B D) (hnull : ∀ i, B (D i) (∑ j, w j • D j) = 0)
-    (k : ZMod (n + 1)) (hk : B (D k) (D k) = -1) :
+    (h : HasCyclePairings B D) (k : ZMod (n + 1))
+    (hnull : B (D k) (∑ j, w j • D j) = 0) (hk : B (D k) (D k) = -1) :
     ∑ i : ZMod n, w (skip k i) • B.projectOffNegOne (D k) (D (skip k i)) =
       ∑ i, w i • D i := by
   rw [hasCyclePairings_iff] at h
   let P := B.projectOffNegOne (D k)
   have he : B (∑ j, w j • D j) (D k) = 0 := by
-    rw [← hnull k, BilinForm.sum_left, BilinForm.sum_right]
+    rw [← hnull, BilinForm.sum_left, BilinForm.sum_right]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
     by_cases hi : i = k
     · simp [hi]
@@ -71,17 +71,12 @@ theorem HasCyclePairings.sum_skip {D : ZMod (n + 1) → M} {w : ZMod (n + 1) →
   have hP : P (∑ i, w i • D i) = ∑ i, w i • D i := by
     dsimp only [P]
     rw [BilinForm.projectOffNegOne_apply, he, zero_smul, add_zero]
-  have hsum : ∑ i : ZMod n, w (skip k i) • D (skip k i) =
-      ∑ j ∈ Finset.univ.erase k, w j • D j := by
-    simp only [ZMod.skip_apply]
-    rw [Finset.sum_subtype _ (p := fun j ↦ j ≠ k) (by simp)]
-    exact Equiv.sum_comp (survivingIndices k) (fun j ↦ w j.val • D j.val)
-  have hh := Finset.sum_erase_add Finset.univ (fun j ↦ w j • D j) (Finset.mem_univ k)
-  rw [← hsum] at hh
+  have hh := (Fintype.sum_eq_add_sum_subtype_ne (fun j ↦ w j • D j) k).symm
+  rw [← Equiv.sum_comp (survivingIndices k) (fun j ↦ w j.val • D j.val)] at hh
   have hc : P (D k) = 0 := by simp [P, hk]
   have hm := congrArg P hh
-  rw [hP, map_add, map_smul, hc, smul_zero, add_zero, map_sum] at hm
-  simpa only [map_smul] using hm
+  rw [hP, map_add, map_smul, hc, smul_zero, zero_add, map_sum] at hm
+  simpa only [map_smul, ZMod.skip_apply] using hm
 
 end General
 
@@ -96,9 +91,7 @@ theorem HasCyclePairings.exists_maximal_neg_one
     ∃ k, (∀ i, w i ≤ w k) ∧ w (k + 1) < w k ∧ B (D k) (D k) = -1 ∧
       w k = w (k - 1) + w (k + 1) := by
   let A := {i | ∀ j, w j ≤ w i}
-  have hA : A.Nonempty := by
-    obtain ⟨k, _, hk⟩ := Finset.exists_max_image Finset.univ w Finset.univ_nonempty
-    exact ⟨k, fun j ↦ hk j (Finset.mem_univ _)⟩
+  have hA : A.Nonempty := Finite.exists_max w
   have hn : A ≠ Set.univ := by
     intro he
     have hc (i : ZMod n) : ∀ j, w j ≤ w i := show i ∈ A from he.symm ▸ Set.mem_univ i
@@ -175,9 +168,9 @@ theorem HasCyclePairings.exists_contraction_to_constant
     let f := skip k
     let C : ZMod n → M := fun i ↦ B.projectOffNegOne (D k) (D (f i))
     have he : ∑ i, (w ∘ f) i • C i = ∑ i, w i • D i := by
-      simpa only [Nat.cast_smul_eq_nsmul, Function.comp_apply, f, C, ZMod.skip_apply] using
-        h.sum_skip (w := fun i ↦ (w i : ℤ))
-        (by simpa only [Nat.cast_smul_eq_nsmul] using hnull) k hk
+      simpa only [Nat.cast_smul_eq_nsmul, Function.comp_apply, f, C] using
+        h.sum_skip (w := fun i ↦ (w i : ℤ)) k
+          (by simpa only [Nat.cast_smul_eq_nsmul] using hnull k) hk
     have hn' (i) : B (C i) (∑ j, (w ∘ f) j • C j) = 0 := by
       rw [he]
       simp only [C, BilinForm.projectOffNegOne_apply, BilinForm.add_left, BilinForm.smul_left,
@@ -202,25 +195,24 @@ theorem HasCyclePairings.exists_contraction_to_constant
     obtain ⟨l, m, hm, e, hl, hmem, hr, hmono, hsq, hδ, hgram⟩ :=
       ih (h.contract_pairings k hk) (fun i ↦ hw (f i)) hn'
     have hf (i) : f i = skip k i := rfl
-    have hfk (i) : f i ≠ k := skip_ne k i
     have hk' : Finset.univ.gcd w < w k :=
       lt_of_le_of_lt (Nat.le_of_dvd (hw _) (Finset.gcd_dvd (Finset.mem_univ _))) hlt
     rw [hg] at hmem hr hδ
     refine ⟨k :: l.map f, m, hm, e.trans f, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-    · simp [hl.map f.injective, hfk]
+    · simp [hl.map f.injective, f]
     · intro i
       by_cases hi : i = k
       · simp [hi, hk']
       have hm := (hrange i).mpr hi
       obtain ⟨j, rfl⟩ := hm
-      simp [hfk, f.injective.eq_iff, hmem]
+      simp [f.injective.eq_iff, hmem, show f j ≠ k from skip_ne k j]
     · change Set.range (f ∘ e) = _
       rw [Set.range_comp, hr]
       refine Set.image_preimage_eq_of_subset (f := f) (s := {i | w i = Finset.univ.gcd w}) ?_
       intro i hi
       have hh : w i = Finset.univ.gcd w := hi
       exact (hrange i).mpr fun hij ↦ hk'.ne (hh.symm.trans (congrArg w hij))
-    · exact ZMod.strictMono_val_sub_skip k e hmono
+    · exact ZMod.strictMono_val_sub_skip k (e ∘ ZMod.finEquiv m) (e 0) hmono
     · simp only [List.map_cons, List.map_map, BilinForm.orthogonalizeNegOnes_cons, List.mem_cons,
         forall_eq_or_imp]
       exact ⟨hk, hsq⟩

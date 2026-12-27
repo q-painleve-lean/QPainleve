@@ -137,20 +137,25 @@ theorem survivingIndices_eq_pred_of_last {n : ℕ} [NeZero n] (t : ZMod (n + 1))
   calc
     _ = (j.val : ZMod (n + 1)) + 1 + 1 + t := by ac_rfl
     _ = t := by rw [h, zero_add]
+
 /-- The embedding of the remaining cycle after deleting `t`. -/
 def skip (t : ZMod (n + 1)) : ZMod n ↪ ZMod (n + 1) :=
   (survivingIndices t).toEmbedding.trans (Function.Embedding.subtype _)
 
 /-- The embedding just forgets that the survivor avoids `t`. -/
-@[simp] theorem skip_apply (t : ZMod (n + 1)) (j : ZMod n) :
+theorem skip_apply (t : ZMod (n + 1)) (j : ZMod n) :
     skip t j = (survivingIndices t j).val := (rfl)
 
 /-- No surviving index maps to the deleted position. -/
-theorem skip_ne (t : ZMod (n + 1)) (j : ZMod n) : skip t j ≠ t :=
+@[simp] theorem skip_ne (t : ZMod (n + 1)) (j : ZMod n) : skip t j ≠ t :=
   (survivingIndices t j).property
 
+/-- The deleted label differs from every surviving label. -/
+@[simp] theorem ne_skip (t : ZMod (n + 1)) (j : ZMod n) : t ≠ skip t j :=
+  (skip_ne t j).symm
+
 /-- All indices other than the deleted position survive. -/
-theorem range_skip (t : ZMod (n + 1)) : Set.range (skip t) = {j | j ≠ t} := by
+@[simp] theorem range_skip (t : ZMod (n + 1)) : Set.range (skip t) = {j | j ≠ t} := by
   ext j
   refine ⟨by rintro ⟨i, rfl⟩; exact skip_ne t i, fun hj ↦ ?_⟩
   exact ⟨_, congrArg Subtype.val ((survivingIndices t).apply_symm_apply ⟨j, hj⟩)⟩
@@ -183,20 +188,18 @@ theorem skip_incidence {R : Type*} [NonAssocSemiring R] (k : ZMod (n + 1)) (i j 
   · simp only [h, Ne.symm h, ite_false, zero_mul, add_zero]
 
 /-- Cyclically ordered labels remain cyclically ordered after a deletion embedding. -/
-theorem strictMono_val_sub_skip {l : ℕ} [NeZero l] (t : ZMod (n + 1))
-    (e : ZMod l → ZMod n)
-    (he : StrictMono fun j : Fin l ↦ (e (finEquiv l j) - e 0).val) :
-    StrictMono fun j : Fin l ↦ (skip t (e (finEquiv l j)) - skip t (e 0)).val := by
+theorem strictMono_val_sub_skip {α : Type*} [Preorder α] (t : ZMod (n + 1))
+    (f : α → ZMod n) (c : ZMod n) (hf : StrictMono fun j ↦ (f j - c).val) :
+    StrictMono fun j ↦ (skip t (f j) - skip t c).val := by
   intro i j hij
-  have hh := he hij
-  have hi := (e (finEquiv l i)).val_lt
-  have hj := (e (finEquiv l j)).val_lt
-  have h₀ := (e 0).val_lt
+  have hh := hf hij
+  have hi := (f i).val_lt
+  have hj := (f j).val_lt
+  have h₀ := c.val_lt
   simp only [skip_apply, survivingIndices_val, add_sub_add_right_eq_sub,
-    ZMod.val_sub_eq_ite, ZMod.val_natCast_of_lt (by omega :
-      (e (finEquiv l i)).val < n + 1), ZMod.val_natCast_of_lt (by omega :
-      (e (finEquiv l j)).val < n + 1), ZMod.val_natCast_of_lt (by omega :
-      (e 0).val < n + 1)] at *
+    ZMod.val_sub_eq_ite, ZMod.val_natCast_of_lt (by omega : (f i).val < n + 1),
+    ZMod.val_natCast_of_lt (by omega : (f j).val < n + 1),
+    ZMod.val_natCast_of_lt (by omega : c.val < n + 1)] at *
   split_ifs at hh ⊢ <;> omega
 
 end ZMod
