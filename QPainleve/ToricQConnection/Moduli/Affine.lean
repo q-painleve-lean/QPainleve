@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Basic
 public import QPainleve.Algebra.QuantumTorus.Oriented
 public import QPainleve.ToricQConnection.Filtration.Shift
 
