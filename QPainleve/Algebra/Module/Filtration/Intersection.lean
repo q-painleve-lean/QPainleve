@@ -56,6 +56,16 @@ theorem map_intersectionStep {F} {T : M ≃ₗ[R] M} {b : ι → ℤ}
   simpa only [intersectionStep, orderIsoMapComap_apply, ht, Pi.add_apply] using
     (Submodule.orderIsoMapComap T).map_iInf (fun i ↦ F i (h i))
 
+/-- Translate every bound by the degree of the kth power. -/
+theorem map_pow_intersectionStep {F} {T : M ≃ₗ[R] M} {b : ι → ℤ}
+    (ht : ∀ i s, (F i s).map T.toLinearMap = F i (s + b i)) (a : ι → ℤ) (k : ℕ) :
+    (intersectionStep F a).map (T.toLinearMap ^ k) = intersectionStep F (a + k • b) := by
+  induction k with
+  | zero => simp [Module.End.one_eq_id]
+  | succ k ih =>
+    rw [pow_succ', Module.End.mul_eq_comp, Submodule.map_comp, ih, map_intersectionStep ht,
+      succ_nsmul, add_assoc]
+
 /-- The intersection with a translate imposes the stronger bound at each label. -/
 theorem inf_map_iInf_shift {F : ι → ℤ → Submodule R M} {T : M ≃ₗ[R] M} {b : ι → ℤ}
     (ht : ∀ i s, (F i s).map T.toLinearMap = F i (s + b i))
