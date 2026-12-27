@@ -39,6 +39,32 @@ structure IsCompleteNegOneOrder (B : BilinForm R M) (D : ι → M) (l : List ι)
   terminal : ∀ i, let x := B.projectOffNegOnes (l.map D) (D i)
                   B x x ≠ -1
 
+private theorem nodup_and_zero_notMem_of_orthogonalizeNegOnes [Nontrivial R]
+    (t : List M) (h : ∀ c ∈ B.orthogonalizeNegOnes t, B c c = -1) :
+    t.Nodup ∧ (0 : M) ∉ t := by
+  cases t with
+  | nil => simp
+  | cons c t =>
+    simp only [orthogonalizeNegOnes_cons, List.mem_cons, forall_eq_or_imp] at h
+    obtain ⟨hl, hz⟩ := nodup_and_zero_notMem_of_orthogonalizeNegOnes _ h.2
+    rw [List.nodup_cons, List.mem_cons, not_or]
+    refine ⟨⟨fun hc ↦ hz ?_, hl.of_map _⟩, fun hc ↦ ?_, fun h₀ ↦ hz ?_⟩
+    · simpa [h.1] using List.mem_map_of_mem (f := B.projectOffNegOne c) hc
+    · simpa [← hc] using h.1
+    · simpa using List.mem_map_of_mem (f := B.projectOffNegOne c) h₀
+termination_by t.length
+
+/-- A legal list cannot revisit a label, since after its first occurrence
+the corresponding vector is zero for all subsequent steps. -/
+theorem nodup_of_orthogonalizeNegOnes [Nontrivial R]
+    (h : ∀ c ∈ B.orthogonalizeNegOnes (l.map D), B c c = -1) : l.Nodup :=
+  (nodup_and_zero_notMem_of_orthogonalizeNegOnes _ h).1.of_map _
+
+/-- Each label occurs at most once in a complete contraction order. -/
+theorem IsCompleteNegOneOrder.nodup [Nontrivial R] (h : B.IsCompleteNegOneOrder D l) :
+    l.Nodup :=
+  nodup_of_orthogonalizeNegOnes h.legal
+
 /-- The empty order is complete precisely when no initial square is −1. -/
 @[simp]
 theorem isCompleteNegOneOrder_nil_iff :
@@ -144,7 +170,7 @@ theorem IsCompleteNegOneOrder.exists_perm_cons (hB : B.IsSymm)
     exact ⟨i :: t, (ht.cons i).trans (.swap _ _ _),
       (isCompleteNegOneOrder_cons_iff.mpr ⟨hi, hc⟩).swap hB.isRefl hij⟩
 
-/-- All complete contraction orders delete the same labels with the same multiplicities. -/
+/-- All complete contraction orders delete the same labels. Each label occurs at most once. -/
 theorem IsCompleteNegOneOrder.perm (hB : B.IsSymm) (hw : B.HasPositiveNullWeights D w)
     {l t : List ι} (hl : B.IsCompleteNegOneOrder D l) (ht : B.IsCompleteNegOneOrder D t) :
     l.Perm t := by

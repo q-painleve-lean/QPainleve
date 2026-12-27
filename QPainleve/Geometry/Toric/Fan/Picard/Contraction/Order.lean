@@ -85,12 +85,10 @@ theorem projectOffNegOnes_exceptional_eq_self_of_notMem [DecidableEq ι]
     (B).projectOffNegOnes (l.map fun ρ ↦ R (Pi.single ρ 1)) (0, Pi.single t 1) =
       (0, Pi.single t 1) := by
   apply BilinForm.projectOffNegOnes_eq_self_of_mem_orthogonal
-  intro x hx
-  refine (Submodule.span_le (p := LinearMap.ker ((B) (0, Pi.single t 1)))).mpr ?_ hx
-  intro y hy
+  refine Submodule.mem_orthogonalBilin_span.mpr fun y hy ↦ ?_
   obtain ⟨ρ, hρ, rfl⟩ := List.mem_map.mp hy
   have he : s t ≠ ρ := fun h ↦ hnot (h.symm ▸ hρ)
-  simp [LinearMap.mem_ker, BilinForm.prod_apply, markedBoundaryMap_apply,
+  simp [BilinForm.prod_apply, markedBoundaryMap_apply,
     dotProductBilin_apply_apply, single_dotProduct, Pi.single_eq_of_ne he]
 
 open Classical in

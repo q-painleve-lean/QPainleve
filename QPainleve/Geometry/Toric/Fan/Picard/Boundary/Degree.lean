@@ -103,13 +103,9 @@ theorem markedBoundaryMap_single_pairing_markedBoundaryMap
   rw [markedBoundaryMap_single_pairing K hΦ s _ (u k), markedBoundaryMap_apply K hΦ s a,
     Φ.intersectionBilinForm_rayChartDivisorToPicard_single K hΦ b hc a
       (by simpa only [sub_add_cancel] using hu (k - 1)) (hu k)]
-  have he : (∑ j ∈ Finset.univ.filter (fun j ↦ s j = u k), -a (s j)) =
-      -(↑(Finset.univ.filter fun j ↦ s j = u k).card * a (u k)) := by
-    rw [Finset.sum_neg_distrib, ← nsmul_eq_mul, ← Finset.sum_const]
-    congr 1
-    refine Finset.sum_congr rfl fun j hj ↦ ?_
-    rw [(Finset.mem_filter.mp hj).2]
-  rw [he]
+  rw [Finset.sum_eq_card_nsmul (b := -a (u k)) (fun j hj ↦ by
+    change -a (s j) = _
+    rw [(Finset.mem_filter.mp hj).2]), nsmul_eq_mul]
   ring
 
 end TauCeti.Toric.Fan
