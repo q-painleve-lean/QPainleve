@@ -42,10 +42,8 @@ theorem IsFlatOver.of_directed_iSup_eq_top {U : J → Subobject M}
     IsScalarTower.of_compHom _ _ _
   let P := fun j ↦ (stalkSubmodule x (U j)).restrictScalars R
   refine Module.Flat.of_directed_iSup_eq_top (P := P) ?_ ?_ ?_
-  · intro i j
-    obtain ⟨k, hi, hj⟩ := hd i j
-    exact ⟨k, fun _ h ↦ monotone_stalkSubmodule x hi h,
-      fun _ h ↦ monotone_stalkSubmodule x hj h⟩
+  · exact hd.mono_comp (· ≤ ·)
+      ((Submodule.restrictScalars_monotone R A _).comp (monotone_stalkSubmodule x))
   · unfold P
     rw [← Submodule.restrictScalars_iSup, ← stalkSubmodule_iSup, he, stalkSubmodule_top,
       Submodule.restrictScalars_top]

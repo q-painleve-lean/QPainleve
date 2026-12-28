@@ -42,8 +42,8 @@ theorem mem_stalkSubmodule_iff {m : M.presheaf.stalk x} :
 @[simp] theorem stalkSubmodule_mk {N : X.Modules} (f : N ⟶ M) [Mono f] :
     stalkSubmodule x (Subobject.mk f) = LinearMap.range (f.stalkₗ x) := by
   rw [stalkSubmodule_eq_range, ← Subobject.underlyingIso_hom_comp_eq_mk, Hom.stalkₗ_comp,
-    LinearMap.range_comp]
-  rw [LinearMap.range_eq_top.mpr (Hom.stalkₗ_surjective_of_epi _ _), Submodule.map_top]
+    LinearMap.range_comp_of_range_eq_top _
+      (LinearMap.range_eq_top.mpr (Hom.stalkₗ_surjective_of_epi _ _))]
 
 /-- Identify the stalk of a subsheaf with its image in the ambient stalk. -/
 def stalkSubmoduleEquiv :
@@ -91,12 +91,11 @@ theorem le_iff_stalkSubmodule {U V : Subobject M} :
   apply hom_ext_of_stalkₗ
   intro x
   rw [Hom.stalkₗ_comp, Hom.stalkₗ_zero]
-  ext m
-  have hx := h x
-  rw [stalkSubmodule_eq_range, stalkSubmodule_eq_range] at hx
-  obtain ⟨n, hn⟩ := hx (LinearMap.mem_range_self (U.arrow.stalkₗ x) m)
-  rw [LinearMap.comp_apply, ← hn, ← LinearMap.comp_apply, ← Hom.stalkₗ_comp, cokernel.condition,
-    Hom.stalkₗ_zero, LinearMap.zero_apply, LinearMap.zero_apply]
+  apply LinearMap.range_le_ker_iff.mp
+  apply le_trans (show LinearMap.range (U.arrow.stalkₗ x) ≤
+    LinearMap.range (V.arrow.stalkₗ x) from h x)
+  apply LinearMap.range_le_ker_iff.mpr
+  rw [← Hom.stalkₗ_comp, cokernel.condition, Hom.stalkₗ_zero]
 
 variable {I : Type*} (P : I → Subobject M)
 
@@ -113,11 +112,8 @@ private theorem stalkSubmodule_iSup_small [Small.{u} I] :
 Reindexing by the range removes any size condition on the index type. -/
 @[simp] theorem stalkSubmodule_iSup :
     stalkSubmodule x (⨆ i, P i) = ⨆ i, stalkSubmodule x (P i) := by
-  have e : Function.Surjective (Set.rangeFactorization P) := Set.rangeFactorization_surjective
-  have h := stalkSubmodule_iSup_small x (fun p : Set.range P ↦ p.val)
-  rw [← e.iSup_comp (fun p : Set.range P ↦ p.val),
-    ← e.iSup_comp (fun p : Set.range P ↦ stalkSubmodule x p.val)] at h
-  exact h
+  simpa only [iSup_range' (fun p ↦ p) P, iSup_range' (stalkSubmodule x) P] using
+    stalkSubmodule_iSup_small x (fun p : Set.range P ↦ p.val)
 
 /-- A finite intersection commutes with stalks. -/
 @[simp] theorem stalkSubmodule_iInf [Finite I] :
