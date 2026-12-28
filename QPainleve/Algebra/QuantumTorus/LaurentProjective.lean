@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.QuantumTorus.OperatorAction
-public import Mathlib.Algebra.Polynomial.Laurent
+public import TauCeti.Algebra.Polynomial.Laurent.Polynomial
 public import TauCeti.RingTheory.Pure.Basic
 import QPainleve.RingTheory.Flat.Polynomial.Twisted.Quotient
 
@@ -26,11 +26,6 @@ variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
     (hq : ∀ n : ℕ, 0 < n → IsUnit ((q : R) ^ n - 1))
 
 local notation "z" => (algebraMap R[X] R[T;T⁻¹] Polynomial.X)
-
-local instance laurentTower : IsScalarTower R R[X] R[T;T⁻¹] :=
-  IsScalarTower.of_algebraMap_eq fun r ↦ by
-    rw [Polynomial.algebraMap_eq, algebraMap_eq_toLaurent, toLaurent_C]
-    rfl
 
 include hx in
 private theorem shift_algebraMap (x : M) : p.F.val (z • x) = (q : R) • z • p.F.val x := by
