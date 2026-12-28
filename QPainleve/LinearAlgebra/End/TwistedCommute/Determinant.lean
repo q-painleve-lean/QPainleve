@@ -10,8 +10,6 @@ import QPainleve.LinearAlgebra.Basis.Finrank
 import QPainleve.LinearAlgebra.End.TwistedCommute.BaseChange
 import Mathlib.LinearAlgebra.Dimension.Localization
 import Mathlib.RingTheory.Flat.Localization
-import Mathlib.RingTheory.Localization.BaseChange
-import Mathlib.RingTheory.Localization.FractionRing
 
 /-!
 # The dimension obstruction for a pair of twisted commuting endomorphisms
