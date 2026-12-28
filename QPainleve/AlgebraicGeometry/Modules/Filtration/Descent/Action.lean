@@ -50,8 +50,8 @@ theorem scalar_iff_pulled (c : 𝟙_ Y.Modules ⟶ A) (r : Γ(Y, ⊤)) (U V : Su
         (operator (((pullback (f j)).mapMod A).obj W)
           (ε (pullback (f j)) ≫ (pullback (f j)).map c) -
           (((pullback (f j)).mapMod A).obj W).X.globalSectionsSmul ((f j).appTop r))) := by
-  rw [factors_iff_pulled f hf]
-  simp only [Functor.map_sub, pullback_map_globalSectionsSmul, operator_map]
+  rw [factors_sub_smul_iff_pulled f hf]
+  simp only [operator_map]
   rfl
 
 end Filtration.Action

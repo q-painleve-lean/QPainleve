@@ -11,7 +11,6 @@ public import QPainleve.AlgebraicGeometry.Modules.Subobject.Image
 public import TauCeti.AlgebraicGeometry.Modules.Pullback.Flat
 public import TauCeti.AlgebraicGeometry.Modules.Pullback.Fpqc
 public import TauCeti.CategoryTheory.Subobject.Limits
-import QPainleve.CategoryTheory.Subobject.Image
 import TauCeti.AlgebraicGeometry.Descent.QuasicoherentSheaf.Fpqc
 import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Kernels
 import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Cokernels
@@ -106,6 +105,16 @@ theorem factors_iff_pulled {N : Y.Modules} {U : Subobject M} {V : Subobject N} (
     Subobject.exists_eq_imageSubobject, imageSubobject_le_iff_factors]
   exact h j
 
+/-- A scalar equation on a subquotient is local for an fpqc family. -/
+theorem factors_sub_smul_iff_pulled {U V : Subobject M} (b : M ⟶ M)
+    (r : Γ(Y, ⊤)) :
+    V.Factors (U.arrow ≫ (b - M.globalSectionsSmul r)) ↔
+      ∀ j, (pulled (f j) V).Factors ((pulled (f j) U).arrow ≫
+        ((pullback (f j)).map b - ((pullback (f j)).obj M).globalSectionsSmul
+          ((f j).appTop r))) := by
+  rw [factors_iff_pulled f hf]
+  simp only [Functor.map_sub, pullback_map_globalSectionsSmul]
+
 /-- Equality after transport by an isomorphism can be tested locally. -/
 theorem mapIso_iff_pulled {N : Y.Modules} (e : M ≅ N)
     (U : Subobject M) (V : Subobject N) :
@@ -143,13 +152,9 @@ theorem subobjectsAgree_iff :
 theorem subobjectsAgree_pulled (V : Subobject M) :
     SubobjectsAgree f (fun i ↦ img(f i, V)) := by
   intro i j
-  let e := pullbackCompIsoOfCommSq ((H) i j).toCommSq
-  change Subobject.mapIsoToOrderIso (e.app M)
-    (img((p₁) i j, imageSubobject ((pullback (f i)).map V.arrow))) =
-      img((p₂) i j, imageSubobject ((pullback (f j)).map V.arrow))
-  exact (Functor.imageSubobject_map_comp_of_iso e V.arrow).trans
-    (Functor.imageSubobject_map_imageSubobject_arrow (pullback ((p₂) i j))
-      ((pullback (f j)).map V.arrow)).symm
+  have h := pulled_commSq V ((H) i j).toCommSq
+  simp only [pulled_eq_imageSubobject] at h
+  exact h
 
 /-- To match the recomputed intersections it suffices to compare them
 on both projections of every overlap. -/

@@ -66,7 +66,8 @@ theorem step_rank (h : IsScalarFlag b t d ⊥ V L) (i : Fin (n + 1)) :
       (hz.isoZero ≪≫ botCoeIsoZero.symm) F.isVectorBundleOfRank_obj_obj
   | succ i ih =>
     erw [Fin.sum_univ_castSucc (n := i.val)]
-    exact isVectorBundleOfRank_add_of_mono (ofLE _ _ (h.mono i.castSucc_le_succ)) ih (h.rank i)
+    exact isVectorBundleOfRank_X₂_of_shortExact
+      (TauCeti.cokernelSequence_shortExact (ofLE _ _ (h.mono i.castSucc_le_succ))) ih (h.rank i)
 
 /-- The rank of the ambient sheaf follows from the ordered factor ranks. -/
 theorem total_rank (h : IsScalarFlag b t d ⊥ ⊤ L) :

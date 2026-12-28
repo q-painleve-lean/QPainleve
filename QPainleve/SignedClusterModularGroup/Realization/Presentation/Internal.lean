@@ -11,7 +11,6 @@ public import QPainleve.SignedClusterModularGroup.Realization.Tropical
 
 import QPainleve.Geometry.Toric.Fan.Boundary.InternalBlowup
 import QPainleve.Geometry.Toric.BaseChange.Boundary.Node.Basic
-import QPainleve.SignedClusterModularGroup.Realization.NodalFiber
 
 /-!
 # Marked fibers without boundary contractions
@@ -190,7 +189,7 @@ theorem exists_nodal_model_of_internalBlowup
       (BlowupTower.nil : BlowupTower Y 0 Y).toBase := by
     dsimp only [p]
     rw [Iso.refl_inv, Category.id_comp, BlowupTower.toBase_nil]
-  have hnodal := Q.isNodalContraction_of_tower p .nil (Iso.refl _) htower hprojection
+  have hnodal : p.IsNodalContraction := ⟨_, _, .nil, Iso.refl _, htower, hprojection⟩
   refine ⟨M, p, Q.hasNodalModel_of_contraction hnodal, inferInstanceAs (IsIso (𝟙 Y)), hnodal,
     fun j ↦ ⟨?_, ?_⟩⟩
   · rw [← Equiv.symm_apply_apply (Q.fan.boundaryNormalizationComponentEquiv k₀)

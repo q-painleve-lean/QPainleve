@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.CategoryTheory.Bicategory.MonoidFamily.Basic
 public import TauCeti.AlgebraicGeometry.Descent.QuasicoherentSheaf.Monoidal
 
 /-!
@@ -24,6 +25,19 @@ variable {C : Type*} [Category* C] (S : C ⥤ Scheme.{u}) {X Y Z : C}
 /-- Modules on the members of a diagram of schemes with their pullbacks. -/
 abbrev overDiagram : LocallyDiscrete Cᵒᵖ ⥤ᵖ Cat.{u, u + 1} :=
   S.op.toPseudofunctor.comp modulesPseudofunctor
+
+instance (X : LocallyDiscrete Cᵒᵖ) : Balanced ((overDiagram S).obj X) :=
+  inferInstanceAs (Balanced (S.obj X.as.unop).Modules)
+
+instance (X : LocallyDiscrete Cᵒᵖ) : Limits.HasImages ((overDiagram S).obj X) :=
+  inferInstanceAs (Limits.HasImages (S.obj X.as.unop).Modules)
+
+instance (X : LocallyDiscrete Cᵒᵖ) : Limits.HasEqualizers ((overDiagram S).obj X) :=
+  inferInstanceAs (Limits.HasEqualizers (S.obj X.as.unop).Modules)
+
+instance {X Y : LocallyDiscrete Cᵒᵖ} (f : X ⟶ Y) :
+    ((overDiagram S).map f).toFunctor.PreservesEpimorphisms :=
+  inferInstanceAs (pullback (S.map f.as.unop)).PreservesEpimorphisms
 
 /-- Unit comparison at any representative of the identity map. -/
 theorem _root_.TauCeti.AlgebraicGeometry.Descent.modulesPseudofunctor_mapId'_hom_app
@@ -78,5 +92,22 @@ theorem _root_.TauCeti.AlgebraicGeometry.Descent.modulesPseudofunctor_mapId'_inv
   unfold overDiagram
   erw [Pseudofunctor.comp_mapComp_eq_mapComp']
   exact modulesPseudofunctor_mapComp'_inv_toNatTrans_app _ _ _ (S.map_comp f g).symm M
+
+section
+
+open MonoidalCategory CategoryTheory.Functor.LaxMonoidal
+
+variable {S} (A : Pseudofunctor.MonoidFamily (overDiagram S))
+
+local notation "O" X:arg => LocallyDiscrete.mk (op X)
+
+/-- The algebra of scalars over a scheme of the diagram. -/
+abbrev algebraAt (X : C) : Mon (S.obj X).Modules := A.obj (O X)
+
+/-- The comparison of scalars for a morphism in the diagram. -/
+abbrev algebraAtMap (f : X ⟶ Y) : algebraAt A X ⟶ (pullback (S.map f)).mapMon.obj (algebraAt A Y) :=
+  A.map f.op.toLoc
+
+end
 
 end AlgebraicGeometry.Scheme.Modules

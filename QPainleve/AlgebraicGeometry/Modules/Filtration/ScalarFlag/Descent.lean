@@ -58,10 +58,7 @@ theorem isScalarFlag_iff_forall_pulled (L : Fin (n + 1) → Subobject M) :
       (pulledCokernelIso (f j) (hm i.castSucc_le_succ) inferInstance).symm
       ((h j).rank i)
   · intro i
-    rw [factors_iff_pulled f hf]
-    intro j
-    rw [Functor.map_sub, pullback_map_globalSectionsSmul]
-    exact (h j).scalar i
+    exact (factors_sub_smul_iff_pulled f hf _ _).mpr fun j ↦ (h j).scalar i
 
 /-- A matching family of flags comes from exactly one flag. The overlap
 condition concerns the actual subobjects, even when adjacent scalars agree. -/

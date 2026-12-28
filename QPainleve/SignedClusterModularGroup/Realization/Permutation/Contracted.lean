@@ -5,8 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Basic
-public import QPainleve.SignedClusterModularGroup.Realization.Agreement
+public import QPainleve.SignedClusterModularGroup.Realization.Models
 public import QPainleve.SignedClusterModularGroup.Realization.Permutation
 
 import QPainleve.AlgebraicGeometry.RationalMap.Composition.Basic
@@ -244,21 +243,13 @@ theorem exists_permute_contracted (hcharge : P.charge = rayChargeMap s)
     (hU : Dense (U : Set (scheme k₀ (Fin r → ℤ)))) (hle : U ≤ (C).domain)
     (hmodel : ∀ x : CenterPoint (U := Centers[r]) (V := Centers[r]) (C'[hU,hle]),
       ∃ p : ContractedToricFiber b s hΦ T o J χ(src'[hU,hle](x)) (F (src'[hU,hle](x))),
-      ∃ (Y : Scheme) (l : ℕ) (Q : BlowupTower (F (src'[hU,hle](x))).surface l Y)
-        (e : Y ≅ (model[s,χ(src'[hU,hle](x))]).1),
-        IsNodalBoundaryTower (F (src'[hU,hle](x))).boundaryIdeal
-          ((F (src'[hU,hle](x))).surface ↘ S) (𝟙 _) Q ∧
-        p.projection = e.inv ≫ Q.toBase) :
+      p.IsNodalContraction) :
     ∃ R : GeometricRealization (T₀ := Centers[r]) (T₁ := Centers[r]) F (G) (C'[hU,hle])
         ((w).xRationalMap k₀),
       R.picard = .refl B ∧ R.boundaryAction = 1 ∧
       ∀ x : CenterPoint (U := Centers[r]) (V := Centers[r]) (C'[hU,hle]),
         ∃ q : ContractedToricFiber b (s ∘ σ) hΦ T o J' χ(dst'[hU,hle](x)) ((G) (dst'[hU,hle](x))),
-        ∃ (Y : Scheme) (l : ℕ) (Q : BlowupTower ((G) (dst'[hU,hle](x))).surface l Y)
-          (e : Y ≅ (model[s ∘ σ,χ(dst'[hU,hle](x))]).1),
-          IsNodalBoundaryTower ((G) (dst'[hU,hle](x))).boundaryIdeal
-            (((G) (dst'[hU,hle](x))).surface ↘ S) (𝟙 _) Q ∧
-          q.projection = e.inv ≫ Q.toBase := by
+        q.IsNodalContraction := by
   let lift (x : CenterPoint (U := Centers[r]) (V := Centers[r]) (C'[hU,hle])) :
       CenterPoint (U := Centers[r]) (V := Centers[r]) C :=
     x ≫ (C).restrictDomainHom (X := Centers[r]) (Y := Centers[r]) U hU hle

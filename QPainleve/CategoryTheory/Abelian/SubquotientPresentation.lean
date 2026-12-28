@@ -19,6 +19,36 @@ namespace TauCeti.SubquotientPresentation
 variable {C : Type*} [Category* C] [Abelian C] {A A' X X' : C}
     {P : SubquotientPresentation A X} {Q : SubquotientPresentation A' X'}
 
+/-- The identity on the ambient object induces the identity on the presented quotient. -/
+theorem mapsTo_id (P : SubquotientPresentation A X) : P.MapsTo P (𝟙 A) (𝟙 X) :=
+  mapsTo_iff.mpr ⟨𝟙 _, by simp, by simp⟩
+
+/-- Subtracting two compatible pairs of arrows preserves compatibility. -/
+theorem MapsTo.sub {f f' : A ⟶ A'} {g g' : X ⟶ X'}
+    (h : P.MapsTo Q f g) (h' : P.MapsTo Q f' g') : P.MapsTo Q (f - f') (g - g') := by
+  obtain ⟨u, hu, hp⟩ := mapsTo_iff.mp h
+  obtain ⟨v, hv, hq⟩ := mapsTo_iff.mp h'
+  exact mapsTo_iff.mpr ⟨u - v, by rw [Preadditive.sub_comp, hu, hv, Preadditive.comp_sub],
+    by rw [Preadditive.sub_comp, hp, hq, Preadditive.comp_sub]⟩
+
+/-- Two maps induce the same quotient map precisely when their difference
+lowers the numerator into the denominator. -/
+theorem MapsTo.mapsTo_iff_factors_sub {f f' : A ⟶ A'} {g : X ⟶ X'} (h : P.MapsTo Q f' g) :
+    P.MapsTo Q f g ↔ Q.B.Factors (P.Z.arrow ≫ (f - f')) := by
+  obtain ⟨v, hv, hq⟩ := mapsTo_iff.mp h
+  rw [mapsTo_iff]
+  constructor
+  · rintro ⟨u, hu, hp⟩
+    rw [Preadditive.comp_sub, ← hu, ← hv, ← Preadditive.sub_comp, Q.factors_B_iff,
+      Preadditive.sub_comp, hp, hq, sub_self]
+  · intro H
+    let a := Q.B.factorThru _ H
+    refine ⟨a ≫ ofLE _ _ Q.le + v, ?_, ?_⟩
+    · rw [Preadditive.add_comp, Category.assoc, ofLE_arrow, hv]
+      dsimp only [a]
+      rw [factorThru_arrow, Preadditive.comp_sub, sub_add_cancel]
+    · rw [Preadditive.add_comp, Category.assoc, ofLE_π, comp_zero, zero_add, hq]
+
 /-- A fixed ambient map induces at most one map of the given quotients. -/
 theorem MapsTo.unique {f : A ⟶ A'} {g g' : X ⟶ X'}
     (h : P.MapsTo Q f g) (h' : P.MapsTo Q f g') : g = g' :=
@@ -76,6 +106,14 @@ theorem mapsTo_isoInduced : P.MapsTo Q e.hom (P.isoInduced Q e hZ hB).hom :=
 theorem mapsTo_isoInduced_inv : Q.MapsTo P e.inv (P.isoInduced Q e hZ hB).inv :=
   Q.mapsTo_mapInduced P _ _ _
 
+/-- Reversing the endpoint isomorphism reverses the induced comparison. -/
+@[simp] theorem isoInduced_symm :
+    (P.isoInduced Q e hZ hB).symm =
+      Q.isoInduced P e.symm (inv_eq_of_mapIso_eq e hZ) (inv_eq_of_mapIso_eq e hB) := by
+  apply Iso.ext
+  exact (P.mapsTo_isoInduced_inv Q e hZ hB).unique
+    (Q.mapsTo_isoInduced P e.symm (inv_eq_of_mapIso_eq e hZ) (inv_eq_of_mapIso_eq e hB))
+
 /-- Isomorphisms of presenting intervals act functorially on quotients. -/
 theorem isoInduced_trans {A'' X'' : C} (R : SubquotientPresentation A'' X'')
     (e' : A' ≅ A'') (hZ' : mapIsoToOrderIso e' Q.Z = R.Z)
@@ -94,8 +132,7 @@ theorem isoInduced_trans {A'' X'' : C} (R : SubquotientPresentation A'' X'')
     Subobject.map_id P.Z) (hb : mapIsoToOrderIso (Iso.refl A) P.B = P.B := Subobject.map_id P.B) :
     P.isoInduced P (Iso.refl A) hz hb = Iso.refl X := by
   apply Iso.ext
-  exact (P.mapsTo_isoInduced P _ hz hb).unique
-    (mapsTo_iff.mpr ⟨𝟙 _, by simp, by simp⟩)
+  exact (P.mapsTo_isoInduced P _ hz hb).unique P.mapsTo_id
 
 /-- An isomorphism respecting the endpoints identifies intermediate steps
 exactly when its induced isomorphism identifies the given subobjects. -/

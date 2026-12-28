@@ -24,19 +24,6 @@ variable {Y T : Scheme.{u}} (f : T ⟶ Y) {M E : Y.Modules}
 
 namespace AlgebraicGeometry.Scheme.Modules
 
-private def pulledEpi (U : Subobject M) :
-    (pullback f).obj (U : Y.Modules) ⟶ (pulled f U : T.Modules) :=
-  factorThruImageSubobject ((pullback f).map U.arrow) ≫
-    (Subobject.isoOfEq _ _ (pulled_eq_imageSubobject f U).symm).hom
-
-private instance (U : Subobject M) : Epi (pulledEpi f U) := by
-  unfold pulledEpi
-  infer_instance
-
-private theorem pulledEpi_arrow (U : Subobject M) :
-    pulledEpi f U ≫ (pulled f U).arrow = (pullback f).map U.arrow := by
-  simp only [pulledEpi, Category.assoc, Subobject.isoOfEq, ofLE_arrow, imageSubobject_arrow_comp]
-
 /-- Identify the pullback of a quotient with the quotient of pulled
 subobjects when the larger inclusion stays monic. -/
 def pulledCokernelIso {U V : Subobject M} (h : U ≤ V)
@@ -93,7 +80,7 @@ theorem pulledPresentationIso_hom_arrow :
   simp only [Subobject.isoOfEq, ofLE_arrow, pulledIso_hom_arrow]
 
 /-- The projection of the new presentation is the pullback of the old one. -/
-@[reassoc, simp]
+@[reassoc (attr := simp)]
 theorem pulledPresentationIso_hom_π :
     (P.pulledPresentationIso f hz).hom ≫ (P.pulledPresentation f hz).π = (pullback f).map P.π := by
   rw [← cokernel_π_iso_hom, ← P.cokernel_π_iso_hom, Functor.map_comp]
@@ -109,25 +96,23 @@ theorem pulled_preimage (S : Subobject E) :
     pulled f (P.preimage S) = (P.pulledPresentation f hz).preimage (pulled f S) := by
   let Q := P.pulledPresentation f hz
   let L := P.preimage S
-  let R := imageSubobject ((pullback f).map L.arrow)
+  let R := pulled f L
   have hL : R ≤ Q.Z := by
     rw [show Q.Z = _ from pulledPresentation_Z f P hz]
-    rw [show R = pulled f L from (pulled_eq_imageSubobject f L).symm]
     exact pulled_mono f (P.preimage_le_Z S)
-  have he : (factorThruImageSubobject ((pullback f).map L.arrow)) ≫
+  have he : (pulledEpi f L) ≫
       ofLE R Q.Z hL =
       (pullback f).map (ofLE L P.Z (P.preimage_le_Z S)) ≫ (P.pulledPresentationIso f hz).hom := by
     apply (cancel_mono Q.Z.arrow).mp
     rw [Category.assoc, ofLE_arrow, Category.assoc, pulledPresentationIso_hom_arrow,
       ← Functor.map_comp, ofLE_arrow]
-    exact imageSubobject_arrow_comp _
+    exact pulledEpi_arrow f L
   have hi : imageSubobject (ofLE R Q.Z hL ≫ Q.π) = pulled f S := by
-    erw [← imageSubobject_comp_eq_of_epi (factorThruImageSubobject ((pullback f).map L.arrow)),
+    erw [← imageSubobject_comp_eq_of_epi (pulledEpi f L),
       ← Category.assoc, he, Category.assoc, pulledPresentationIso_hom_π, ← Functor.map_comp,
       ← preimageπ_arrow, Functor.map_comp, imageSubobject_comp_eq_of_epi, pulled_eq_imageSubobject]
   have hB : Q.B ≤ R := by
     rw [show Q.B = _ from pulledPresentation_B f P hz]
-    rw [show R = pulled f L from (pulled_eq_imageSubobject f L).symm]
     exact pulled_mono f (P.B_le_preimage S)
   have hR : Q.preimage (Q.image R) = R := Q.preimage_image hB hL
   have heq (D : Subobject ((pullback f).obj E)) {A : Subobject ((pullback f).obj M)}
@@ -135,7 +120,6 @@ theorem pulled_preimage (S : Subobject E) :
       imageSubobject (ofLE A Q.Z hA ≫ Q.π) = D := by
     subst A
     rw [← Q.preimageπ_arrow, imageSubobject_comp_eq_of_epi, imageSubobject_mono, mk_arrow]
-  rw [pulled_eq_imageSubobject]
   exact hR.symm.trans (congrArg Q.preimage ((heq _ hL hR).symm.trans hi))
 
 /-- Pullback carries any commuting pair of ambient and quotient maps to
@@ -164,35 +148,18 @@ end TauCeti.SubquotientPresentation
 
 namespace TauCeti.SubquotientPresentation
 
+/-- Central scalar multiplication intertwines any sheaf presentation. -/
+theorem mapsTo_globalSectionsSmul (P : SubquotientPresentation M E) (r : Γ(Y, ⊤)) :
+    P.MapsTo P (M.globalSectionsSmul r) (E.globalSectionsSmul r) :=
+  mapsTo_iff.mpr ⟨globalSectionsSmul _ r, globalSectionsSmul_naturality _ _,
+    globalSectionsSmul_naturality _ _⟩
+
 /-- A scalar action on a presented quotient is exactly a lowering condition
 on the difference in the ambient module. -/
 theorem mapsTo_globalSectionsSmul_iff (P : SubquotientPresentation M E)
     (b : M ⟶ M) (r : Γ(Y, ⊤)) :
     P.MapsTo P b (E.globalSectionsSmul r) ↔
       P.B.Factors (P.Z.arrow ≫ (b - M.globalSectionsSmul r)) := by
-  rw [mapsTo_iff]
-  constructor
-  · rintro ⟨a, ha, hp⟩
-    rw [Preadditive.comp_sub, ← ha, ← globalSectionsSmul_naturality,
-      ← Preadditive.sub_comp, P.factors_B_iff, Preadditive.sub_comp,
-      globalSectionsSmul_naturality, hp, sub_self]
-  · intro h
-    let a := P.B.factorThru _ h
-    refine ⟨a ≫ ofLE _ _ P.le + globalSectionsSmul _ r, ?_, ?_⟩
-    · rw [Preadditive.add_comp, Category.assoc, ofLE_arrow, globalSectionsSmul_naturality]
-      dsimp only [a]
-      rw [factorThru_arrow, Preadditive.comp_sub, sub_add_cancel]
-    · rw [Preadditive.add_comp, Category.assoc, ofLE_π, comp_zero, zero_add,
-        globalSectionsSmul_naturality]
-
-/-- Subtracting a scalar on both sides preserves the induced action. -/
-theorem MapsTo.sub_globalSectionsSmul {P : SubquotientPresentation M E}
-    {b : M ⟶ M} {a : E ⟶ E} (h : P.MapsTo P b a) (r : Γ(Y, ⊤)) :
-    P.MapsTo P (b - M.globalSectionsSmul r) (a - E.globalSectionsSmul r) := by
-  apply mapsTo_iff.mpr
-  obtain ⟨c, hc, hp⟩ := mapsTo_iff.mp h
-  exact ⟨c - globalSectionsSmul _ r, by rw [Preadditive.sub_comp, hc,
-    globalSectionsSmul_naturality, Preadditive.comp_sub], by rw [Preadditive.sub_comp, hp,
-    globalSectionsSmul_naturality, Preadditive.comp_sub]⟩
+  exact (P.mapsTo_globalSectionsSmul r).mapsTo_iff_factors_sub
 
 end TauCeti.SubquotientPresentation

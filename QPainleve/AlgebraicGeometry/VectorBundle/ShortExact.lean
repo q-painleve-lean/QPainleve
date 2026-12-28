@@ -21,15 +21,14 @@ universe u
 
 variable {Y : Scheme.{u}}
 
-/-- Adding the rank of the new quotient computes the new step rank. -/
-theorem isVectorBundleOfRank_add_of_mono {A B : Y.Modules} (j : A ⟶ B) [Mono j] {r s : ℕ}
-    (hr : isVectorBundleOfRank Y r A) (hs : isVectorBundleOfRank Y s (cokernel j)) :
-    isVectorBundleOfRank Y (r + s) B := by
+/-- Ranks add in a short exact sequence whose outer terms are vector bundles. -/
+theorem isVectorBundleOfRank_X₂_of_shortExact {S : ShortComplex Y.Modules}
+    (hS : S.ShortExact) {r s : ℕ} (hr : isVectorBundleOfRank Y r S.X₁)
+    (hs : isVectorBundleOfRank Y s S.X₃) : isVectorBundleOfRank Y (r + s) S.X₂ := by
   obtain ⟨ha, ha'⟩ := isVectorBundleOfRank_iff.mp hr
   obtain ⟨hc, hc'⟩ := isVectorBundleOfRank_iff.mp hs
   exact (FiniteLocallyFreeSheaf.FixedRank.ofShortExact
-    (E := ⟨⟨A, ha⟩, ha'⟩) (G := ⟨⟨_, hc⟩, hc'⟩) (M := B)
-    (f := j) (g := cokernel.π j) (hz := cokernel.condition j)
-    (TauCeti.cokernelSequence_shortExact j)).isVectorBundleOfRank_obj_obj
+    (E := ⟨⟨_, ha⟩, ha'⟩) (G := ⟨⟨_, hc⟩, hc'⟩) (M := S.X₂)
+    (f := S.f) (g := S.g) (hz := S.zero) hS).isVectorBundleOfRank_obj_obj
 
 end AlgebraicGeometry.Scheme.Modules

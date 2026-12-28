@@ -38,10 +38,7 @@ theorem baseChange (h : IsScalarFlag b t d U V L) (f : T ⟶ Y)
   rank i := (isVectorBundleOfRank T (d i)).prop_of_iso
     (pulledCokernelIso f (h.mono i.castSucc_le_succ) (h.mono_pullback f hv _))
     (isVectorBundleOfRank_pullback f (h.rank i))
-  scalar i := by
-    have H := pulled_factors f (h.scalar i)
-    rw [Functor.map_sub, pullback_map_globalSectionsSmul] at H
-    exact H
+  scalar i := pulled_factors_sub_smul f (h.scalar i)
 
 /-- A flag of the whole module pulls back along an arbitrary morphism. -/
 theorem pullback_flag (h : IsScalarFlag b t d ⊥ ⊤ L) (f : T ⟶ Y) :

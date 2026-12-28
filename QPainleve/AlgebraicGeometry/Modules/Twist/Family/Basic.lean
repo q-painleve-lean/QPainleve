@@ -7,8 +7,6 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Twist.BaseChange
 public import QPainleve.AlgebraicGeometry.Modules.Pullback.Diagram
-public import QPainleve.CategoryTheory.Bicategory.MonoidFamily
-public import QPainleve.CategoryTheory.Bicategory.Monoidal.Composition
 
 /-!
 # Modules over twisted sums of weight spaces in families

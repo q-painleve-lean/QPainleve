@@ -94,13 +94,15 @@ theorem MapsTo.isScalarFlag_preimage_iff (h : P.MapsTo P b a) (t : Fin n → Γ(
     refine ⟨P.preimage_eq_B_iff.mp H.first, P.preimage_eq_Z_iff.mp H.last, m, ?_, ?_⟩
     · exact fun i ↦ (isVectorBundleOfRank Y (d i)).prop_of_iso
         (P.subquotient _ _ (m i.castSucc_le_succ)).iso (H.rank i)
-    · exact fun i ↦ ((h.sub_globalSectionsSmul (t i)).factors_preimage_iff _ _).mp (H.scalar i)
+    · exact fun i ↦
+        ((h.sub (P.mapsTo_globalSectionsSmul (t i))).factors_preimage_iff _ _).mp (H.scalar i)
   · intro H
     refine ⟨P.preimage_eq_B_iff.mpr H.first, P.preimage_eq_Z_iff.mpr H.last,
       P.preimage_monotone.comp H.mono, ?_, ?_⟩
     · exact fun i ↦ (isVectorBundleOfRank Y (d i)).prop_of_iso
         (P.subquotient _ _ (H.mono i.castSucc_le_succ)).iso.symm (H.rank i)
-    · exact fun i ↦ ((h.sub_globalSectionsSmul (t i)).factors_preimage_iff _ _).mpr (H.scalar i)
+    · exact fun i ↦
+        ((h.sub (P.mapsTo_globalSectionsSmul (t i))).factors_preimage_iff _ _).mpr (H.scalar i)
 
 /-- The correspondence between flags on the quotient and intermediate
 chains, with ordered ranks and scalar actions on both sides. -/
