@@ -38,7 +38,7 @@ local notation "p" =>
 /-- After applying a right exact functor preserving the product, the map on
 obstructions still depends only on the requested cuts. In particular neither
 auxiliary intersection needs to be preserved by the functor. -/
-@[reassoc]
+@[reassoc (attr := simp)]
 theorem cokernelMapIntervalRestrictionIso_naturality [Epi (quotientDiagonal V)]
     [Epi (quotientDiagonal V')] :
     cokernel.map _ _ _ _ (F.map_commSq ⟨intervalRestriction_naturality h h' u v⟩).w ≫

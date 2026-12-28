@@ -108,7 +108,7 @@ local notation "p" =>
   ((fun i ↦ Functor.monotone_imageSubobject_map_arrow F M (u i)) : (img U) ≤ (img U'))
 
 /-- Transition on the product of principal parts under preservation of its presentations. -/
-@[reassoc]
+@[reassoc (attr := simp)]
 theorem map_quotientProductProjection :
     F.map (quotientProductProjection u) ≫ (F.mapQuotientProductIso U').hom =
       (F.mapQuotientProductIso U).hom ≫ quotientProductProjection (p) := by
