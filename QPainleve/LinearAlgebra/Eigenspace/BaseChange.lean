@@ -45,4 +45,4 @@ theorem Submodule.baseChange_inf_maxGenEigenspace (S : Type*) [CommRing S] [Alge
   (baseChange_gc R M S).l_inf_of_iSupIndep
     (iSupIndep_maxGenEigenspace_of_isUnit_sub (T.baseChange S)
       (a := fun i ↦ algebraMap R S (a i)) hu) he
-    (fun i ↦ T.baseChange_genEigenspace_le S (a i) ⊤) j
+    (fun i ↦ (baseChange_mono S inf_le_right).trans (T.baseChange_genEigenspace_le S (a i) ⊤)) j

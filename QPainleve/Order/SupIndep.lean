@@ -7,21 +7,34 @@ module
 
 public import TauCeti.Order.SupIndep
 
-/-! # Images of intersections with independent summands -/
+/-! # Images of a decomposition by intersections -/
 
 public section
 
-/-- A left adjoint preserving the indicated summands preserves the
-intersection of a decomposed element with each summand, provided the
-target family is independent. The source family may be dependent. -/
-theorem GaloisConnection.l_inf_of_iSupIndep {ι L K : Type*}
-    [CompleteLattice L] [CompleteLattice K] [IsModularLattice K]
+namespace GaloisConnection
+
+variable {ι L K : Type*} [CompleteLattice L] [CompleteLattice K]
     {f : L → K} {g : K → L} (h : GaloisConnection f g)
-    {A : ι → L} {B : ι → K} {x : L} (hi : iSupIndep B)
-    (hx : (⨆ i, x ⊓ A i) = x) (hf : ∀ i, f (A i) ≤ B i) (j : ι) :
+    {A : ι → L} {B : ι → K} {x : L}
+
+include h
+
+/-- A left adjoint sends a decomposed element below a bound if and only
+if each part maps below the intersection of the bound with the corresponding
+target part. The families may be dependent. -/
+theorem l_le_iff_of_iSup_inf_eq (hx : (⨆ i, x ⊓ A i) = x)
+    (hf : ∀ i, f (x ⊓ A i) ≤ B i) {y : K} :
+    f x ≤ y ↔ ∀ i, f (x ⊓ A i) ≤ y ⊓ B i := by
+  refine ⟨fun hy i ↦ le_inf ((h.monotone_l inf_le_left).trans hy) (hf i), fun hy ↦ ?_⟩
+  rw [← hx, h.l_iSup]
+  exact iSup_le fun i ↦ (hy i).trans inf_le_left
+
+/-- If the target family is independent, a left adjoint carrying each
+part of a decomposition into its target summand preserves the corresponding
+intersection. No independence is needed in the source. -/
+theorem l_inf_of_iSupIndep [IsModularLattice K] (hi : iSupIndep B)
+    (hx : (⨆ i, x ⊓ A i) = x) (hf : ∀ i, f (x ⊓ A i) ≤ B i) (j : ι) :
     f (x ⊓ A j) = f x ⊓ B j := by
-  have he := congrArg f hx
-  rw [h.l_iSup] at he
-  rw [← he]
-  exact (hi.iSup_inf_eq_of_le (f := fun i ↦ f (x ⊓ A i))
-    (fun i ↦ (h.monotone_l inf_le_right).trans (hf i)) j).symm
+  simpa only [← h.l_iSup, hx] using (hi.iSup_inf_eq_of_le hf j).symm
+
+end GaloisConnection
