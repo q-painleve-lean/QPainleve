@@ -60,14 +60,32 @@ theorem effective
       ∃! X : OnObject (RayIndex n) Unit A (M.obj : Y.Modules), ∃ hX : P X.labelled, ∀ l,
         ∃! t : (⟨(Z l).labelled, hZ l⟩ : StableOrdered (k l) w (c l) (s l) d) ⟶
           (F[l]).obj ⟨X.labelled, hX⟩,
-            t.hom.iso.hom.hom = (qcohPullbackIsoOfToDescentDataIso v l).inv := by
-  refine HasDescentStructure.effective_of_property a (Scheme.fppfTopology_le_fpqcTopology _ hf)
-    P (fun l ↦ Q[l]) (fun l M ↦ ((F[l]).obj M).property) Z hZ
-    (fun l ↦ (hZ l).quasi_label) h ?_
-  intro M v X hX
-  have : X.labelled.W.X.IsQuasicoherent := M.property
-  apply (isStableOrdered_iff_forall_baseChange f hf a hp hb ht w d X.labelled
-    (fun h ↦ hg ⟨X.labelled, h⟩)).mpr
-  exact (forall_mapLabelled_iff_restrictDescentStructure a v X (fun l ↦ Q[l])).mpr hX
+            t.hom.iso.hom.hom ≫ eqToHom (congrArg (fun U ↦ U.W.X)
+              (baseChange_obj (w := w) (d := d) (f l) (a l) (hp l) (hb l) (ht l)
+                ⟨X.labelled, hX⟩)) = (qcohPullbackIsoOfToDescentDataIso v l).inv := by
+  have detect (M : QuasicoherentSheaf Y) (v : (qcohPseudofunctor.toDescentData f).obj M ≅ Δ)
+      (X : OnObject (RayIndex n) Unit A (M.obj : Y.Modules))
+      (hX : ∀ l, Q[l] (restrictDescentStructure a v X l).labelled) : P X.labelled := by
+    have : X.labelled.W.X.IsQuasicoherent := M.property
+    apply (isStableOrdered_iff_forall_baseChange f hf a hp hb ht w d X.labelled
+      (fun h ↦ hg ⟨X.labelled, h⟩)).mpr
+    exact (forall_mapLabelled_iff_restrictDescentStructure a v X (fun l ↦ Q[l])).mpr hX
+  obtain ⟨M, v, H⟩ := HasDescentStructure.effective_of_property a
+    (Scheme.fppfTopology_le_fpqcTopology _ hf) P (fun l ↦ Q[l])
+    (fun l M ↦ M.property.baseChange (f l) (a l) (hp l) (hb l) (ht l))
+    Z hZ (fun l ↦ (hZ l).quasi_label) h detect
+  refine ⟨M, v, ?_⟩
+  refine (existsUnique_congr fun X ↦ exists_congr fun hX ↦ forall_congr' fun l ↦ ?_).mpr H
+  let V : StableOrdered (k l) w (c l) (s l) d :=
+    ⟨_, hX.baseChange (f l) (a l) (hp l) (hb l) (ht l)⟩
+  suffices ∀ (U : StableOrdered (k l) w (c l) (s l) d) (he : U.obj = V.obj),
+      (∃! t : (⟨(Z l).labelled, hZ l⟩ : StableOrdered (k l) w (c l) (s l) d) ⟶ U,
+        t.hom.iso.hom.hom ≫ eqToHom (congrArg (fun D ↦ D.W.X) he) =
+          (qcohPullbackIsoOfToDescentDataIso v l).inv) ↔ _ from
+    this _ (baseChange_obj (f l) (a l) (hp l) (hb l) (ht l) ⟨X.labelled, hX⟩)
+  intro U he
+  obtain rfl : U = V := ObjectProperty.FullSubcategory.ext he
+  simp only [eqToHom_refl, Category.comp_id]
+  exact Iff.rfl
 
 end AlgebraicGeometry.Scheme.Modules.Filtration.StableOrdered

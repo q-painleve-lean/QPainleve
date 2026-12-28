@@ -51,7 +51,7 @@ theorem IsStableOrdered.baseChange {X : RayDiagram n A} (h : IsStableOrdered j w
 namespace StableOrdered
 
 /-- Pullback of stable ordered diagrams. -/
-@[expose] def baseChange : StableOrdered j w b t d ⥤ StableOrdered k w c s d :=
+def baseChange : StableOrdered j w b t d ⥤ StableOrdered k w c s d :=
   ObjectProperty.lift (IsStableOrdered k w c s d)
     (forget ⋙ Ordered.baseChange f a hp hb ht ⋙ ObjectProperty.ι (IsOrdered k w c s d))
     (fun X ↦ X.property.baseChange f a hp hb ht)
@@ -63,19 +63,32 @@ theorem baseChange_comp_forget :
 
 local notation "F" => baseChange (w := w) (d := d) f a hp hb ht
 
-@[simp] theorem baseChange_module (X : StableOrdered j w b t d) :
+/-- The underlying diagram is obtained by pulling back its labels and
+restricting the resulting action along the algebra comparison. -/
+@[simp] theorem baseChange_obj (X : StableOrdered j w b t d) :
+    ((F).obj X).obj = ((pullback f).mapLabelled ⋙ Labelled.restrict a).obj X.obj := by rfl
+
+/-- The pullback identification on modules, used to transport the
+filtration and flags to the pulled-back ambient sheaf. -/
+theorem baseChange_module (X : StableOrdered j w b t d) :
     ((F).obj X).obj.W = (Mod.comap a).obj (((pullback f).mapMod A).obj X.obj.W) := by rfl
 
 @[simp] theorem baseChange_filtration (X : StableOrdered j w b t d) (i : I) (r : ℤ) :
-    filtration ((F).obj X).obj i r = pulled f (filtration X.obj i r) :=
-  Ordered.baseChange_filtration f a hp hb ht (forget.obj X) i r
+    (Subobject.map (eqToHom (congrArg Mod.X (baseChange_module f a hp hb ht X)))).obj
+      (filtration ((F).obj X).obj i r) = pulled f (filtration X.obj i r) :=
+  (Subobject.map_id _).trans (Ordered.baseChange_filtration f a hp hb ht (forget.obj X) i r)
 
 @[simp] theorem baseChange_flag (X : StableOrdered j w b t d) (i : I) (r : Fin (n i + 1)) :
-    flag ((F).obj X).obj i r = pulled f (flag X.obj i r) :=
-  Ordered.baseChange_flag f a hp hb ht (forget.obj X) i r
+    (Subobject.map (eqToHom (congrArg Mod.X (baseChange_module f a hp hb ht X)))).obj
+      (flag ((F).obj X).obj i r) = pulled f (flag X.obj i r) :=
+  (Subobject.map_id _).trans (Ordered.baseChange_flag f a hp hb ht (forget.obj X) i r)
 
 @[simp] theorem baseChange_map_hom {X Z : StableOrdered j w b t d} (g : X ⟶ Z) :
-    ((F).map g).hom.iso.hom.hom = (pullback f).map g.hom.iso.hom.hom := by rfl
+    ((F).map g).hom.iso.hom.hom =
+      eqToHom (congrArg Mod.X (baseChange_module f a hp hb ht X)) ≫
+        (pullback f).map g.hom.iso.hom.hom ≫
+          eqToHom (congrArg Mod.X (baseChange_module f a hp hb ht Z)).symm := by
+  exact (Category.id_comp _).symm.trans (congrArg (fun g ↦ 𝟙 _ ≫ g) (Category.comp_id _).symm)
 
 end StableOrdered
 
