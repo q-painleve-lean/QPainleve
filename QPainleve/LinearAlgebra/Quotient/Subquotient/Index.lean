@@ -54,8 +54,8 @@ theorem index_pi_mkQ_eq_add_finrank :
   have he : p ∘ₗ D = E := piMap_factor_comp_pi_mkQ Q P h
   have := finite_pi_of_le h
   have := Module.Finite.equiv (kerPiFactorEquiv Q P h).symm
-  have : FiniteDimensional K (ker D) := Module.Finite.of_injective _
-    (inclusion_injective (show ker D ≤ ker E from he ▸ ker_le_ker_comp D p))
+  have : FiniteDimensional K (ker D) :=
+    Submodule.finiteDimensional_of_le (show ker D ≤ ker E from he ▸ ker_le_ker_comp D p)
   have : FiniteDimensional K ((∀ i, M ⧸ Q i) ⧸ LinearMap.range p) := by
     rw [range_eq_top.mpr hs]
     infer_instance

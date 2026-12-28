@@ -75,7 +75,7 @@ theorem diagonalIndex_ker_add_range :
     exact finiteDimensional_ker₁_of_finiteDimensional_ker₂ (LinearMap.range f).injective_subtype
       (show g ∘ₗ T = (LinearMap.pi fun i ↦ mkQ (Q i)) ∘ₗ j from rfl)
   have hr : FiniteDimensional K (ker R) := by
-    apply Module.Finite.of_injective _ (inclusion_injective (show ker R ≤ ker T from ?_))
+    apply Submodule.finiteDimensional_of_le (show ker R ≤ ker T from ?_)
     rw [← Subquotient.piMap_factor_comp_pi_mkQ _ _ hi]
     exact ker_le_ker_comp _ _
   obtain ⟨hl, hc, hq⟩ := finite_pi_mkQ_of_exact P he (ker f).injective_subtype
