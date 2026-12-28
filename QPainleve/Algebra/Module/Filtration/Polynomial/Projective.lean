@@ -24,7 +24,7 @@ namespace Submodule
 variable {R : Type u} {M ι : Type*} [CommRing R] [AddCommGroup M]
     [Module R M] [Module R[X] M] [IsScalarTower R R[X] M]
     {P : ι → Submodule R[X] M} {V : ℕ → Submodule R M}
-    {q : Rˣ} {F : Module.End R M}
+    {q : R} {F : Module.End R M}
 
 local notation "E" => (⨅ i, P i)
 local notation "z" => (X : R[X])
@@ -37,10 +37,10 @@ theorem finite_projective_iInf_iff_of_band
     [Module.Finite R ↥((V 0).comap ((E).subtype.restrictScalars R))]
     [Projective R ↥((V 0).comap ((E).subtype.restrictScalars R))]
     [IsLocalizedModule (Submonoid.powers z) (E).subtype]
-    (hq : ∀ n : ℕ, 0 < n → IsUnit ((q : R) ^ n - 1))
+    (hq : ∀ n : ℕ, 0 < n → IsUnit (q ^ n - 1))
     (hf : ∀ (K : Type u) [Field K] [IsAlgClosed K] [Algebra R K],
       Function.Injective (F.baseChange K))
-    (h : ∀ x, F (z • x) = (q : R) • z • F x)
+    (h : ∀ x, F (z • x) = q • z • F x)
     (hv : Monotone V) (hex : (E).restrictScalars R ≤ ⨆ k, V k)
     (hs : ∀ k (x : ↥E), z • x.val ∈ V (k + 1) ↔ x.val ∈ V k)
     (hl : ∀ y : ∀ i, P i, ∃ x ∈ V 0, ∀ i, x - (y i).val ∈ z • P i) :

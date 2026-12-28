@@ -20,8 +20,8 @@ universe u
 namespace Module
 
 variable {R : Type u} {M N : Type*} [CommRing R]
-    [AddCommGroup N] [Module R N] {F : Module.End R N} {q : Rˣ}
-    (hq : ∀ n : ℕ, 0 < n → IsUnit ((q : R) ^ n - 1))
+    [AddCommGroup N] [Module R N] {F : Module.End R N} {q : R}
+    (hq : ∀ n : ℕ, 0 < n → IsUnit (q ^ n - 1))
     (hf : ∀ (K : Type u) [Field K] [IsAlgClosed K] [Algebra R K],
       Function.Injective (F.baseChange K))
 
@@ -35,7 +35,7 @@ theorem projective_iff_flat_of_twisted_commute {B : Type*} [CommRing B]
     (S : Submonoid R[X]) [IsLocalization S B]
     [Module B N] [IsScalarTower R B N] [FinitePresentation B N]
     (hu : IsUnit (algebraMap R[X] B X))
-    (h : ∀ x, F (algebraMap R[X] B X • x) = (q : R) • algebraMap R[X] B X • F x) :
+    (h : ∀ x, F (algebraMap R[X] B X • x) = q • algebraMap R[X] B X • F x) :
     Projective B N ↔ Flat R N := by
   rw [projective_iff_of_twisted_commute S hq hf h, and_iff_left_iff_imp]
   intro _
@@ -52,7 +52,7 @@ flat. Only the punctured module needs a shift. No finiteness of the first
 jet or of the punctured module is required separately. -/
 theorem projective_polynomial_iff_of_twisted_localization [FinitePresentation R[X] M]
     (f : M →ₗ[R[X]] N) [IsLocalizedModule (Submonoid.powers (X : R[X])) f]
-    (h : ∀ x, F ((X : R[X]) • x) = (q : R) • (X : R[X]) • F x)
+    (h : ∀ x, F ((X : R[X]) • x) = q • (X : R[X]) • F x)
     {P : Type*} [AddCommGroup P] [Module R P] {g : M →ₗ[R] P}
     (he : Function.Exact (Algebra.lsmul R R M (X : R[X])) g) (hg : Function.Surjective g) :
     Projective R[X] M ↔ Flat R N ∧ IsSMulRegular M (X : R[X]) ∧ Flat R P := by

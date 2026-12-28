@@ -19,7 +19,7 @@ namespace Module.End
 
 variable {R A M : Type*} [CommRing R] [CommRing A] [Algebra R A]
     [AddCommGroup M] [Module R M] [Module A M] [IsScalarTower R A M]
-    {q : Rˣ} {a : A} {F : Module.End R M}
+    {q : R} {a : A} {F : Module.End R M}
     {K : Type*} [Field K] [Algebra R K]
     [IsNoetherian (A ⊗[R] K) ((A ⊗[R] K) ⊗[A] M)]
 
@@ -28,19 +28,26 @@ of multiplication by the shifted coordinate forces the parameter to be
 a root of unity at that point. -/
 theorem HasEigenvalue.isOfFinOrder_fiber_of_twisted_commute {c : K}
     (hc : HasEigenvalue ((Algebra.lsmul R R M a).baseChange K) c) (hc₀ : c ≠ 0)
-    (hf : Function.Injective (F.baseChange K)) (h : ∀ x, F (a • x) = (q : R) • a • F x) :
-    IsOfFinOrder (algebraMap R K (q : R)) := by
-  let u := Units.map (algebraMap R K).toMonoidHom q
+    (hf : Function.Injective (F.baseChange K)) (h : ∀ x, F (a • x) = q • a • F x) :
+    IsOfFinOrder (algebraMap R K q) := by
+  have he := LinearMap.twisted_commute_baseChange (U := Algebra.lsmul R R M a) K h
+  have hq : algebraMap R K q ≠ 0 := by
+    obtain ⟨x, hx⟩ := hc.exists_hasEigenvector
+    have hx' := he x
+    rw [hx.apply_eq_smul, map_smul] at hx'
+    intro hz
+    rw [hz, zero_smul] at hx'
+    exact smul_ne_zero hc₀ ((map_ne_zero_iff _ hf).mpr hx.2) hx'
+  let u := Units.mk0 _ hq
   exact Units.isOfFinOrder_val.mpr (hc.isOfFinOrder_of_twisted_commute (q := u)
     (IsRegular.of_ne_zero hc₀).left
-    (finite_hasEigenvalue_baseChange_lsmul K a) hf
-    (LinearMap.twisted_commute_baseChange (U := Algebra.lsmul R R M a) K h))
+    (finite_hasEigenvalue_baseChange_lsmul K a) hf he)
 
 /-- On a fibre with parameter of infinite order, injectivity of the
 coordinate rules out every scalar eigenvalue. -/
 theorem eq_zero_of_twisted_commute_baseChange
-    (hq : ¬ IsOfFinOrder (algebraMap R K (q : R)))
-    (hf : Function.Injective (F.baseChange K)) (h : ∀ x, F (a • x) = (q : R) • a • F x)
+    (hq : ¬ IsOfFinOrder (algebraMap R K q))
+    (hf : Function.Injective (F.baseChange K)) (h : ∀ x, F (a • x) = q • a • F x)
     (ha : Function.Injective ((Algebra.lsmul R R M a).baseChange K))
     (c : K) (x : K ⊗[R] M) (hx : (Algebra.lsmul R R M a).baseChange K x = c • x) :
     x = 0 := by
