@@ -46,17 +46,6 @@ theorem isVectorBundleOfRank_quotientIntersection [Epi (quotientDiagonal U)] (h 
   (isVectorBundleOfRank Y _).prop_of_iso (quotientIntersectionIso h).symm
     (isVectorBundleOfRank_product hg)
 
-omit [Fintype I] in
-/-- The inclusion of the two kernels remains injective after arbitrary base change.
-This concerns the inclusion into the larger kernel, not into the ambient module. -/
-theorem mono_pullback_ofLE_iInf_of_epi [Finite I] [Epi (quotientDiagonal U)] (h : U ≤ V)
-    (hg : ∀ i, isFiniteLocallyFree Y (cokernel (ofLE _ _ (h i)))) (g : T ⟶ Y) :
-    Mono ((pullback g).map (ofLE _ _ (iInf_mono h))) :=
-  (shortExact_map_pullback_of_isFiniteLocallyFree_X₃ g
-    (TauCeti.cokernelSequence_shortExact _)
-    ((isFiniteLocallyFree Y).prop_of_iso (quotientIntersectionIso h).symm
-      ((isFiniteLocallyFree Y).prop_product hg))).mono_f
-
 /-- Enlarge every subobject by a bundle. The rank of the common kernel
 increases by exactly the total rank added. -/
 theorem HasDiagonalRank.of_le (hu : HasDiagonalRank U r) (h : U ≤ V)
