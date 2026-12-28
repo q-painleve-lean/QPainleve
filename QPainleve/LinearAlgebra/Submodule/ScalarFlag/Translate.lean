@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Intermediate
+import QPainleve.LinearAlgebra.Quotient.Subquotient.Intermediate.Basic
 public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Transport
 public import QPainleve.Algebra.Module.Submodule.Pointwise.Twist
 import QPainleve.LinearAlgebra.End.TwistedCommute
