@@ -32,38 +32,40 @@ section
 variable {D : Type*} {A B : X.Modules} [MonObj A] [MonObj B]
     {L K : D → X.Modules} {j : ∀ m, L m ⟶ A} {k : ∀ m, K m ⟶ B} {w : D → I → ℤ}
     {q : Γ(X, ⊤)ˣ} {c : I → (𝟙_ X.Modules ⟶ A)} {b : I → (𝟙_ X.Modules ⟶ B)}
-    {d : I → ℤ} {e : ℤ} (a : B ≅ A) [IsMonHom a.hom] (p : ∀ m, K m ⟶ L m)
-    [∀ m, Epi (p m)] (hp : ∀ m, k m ≫ a.hom = p m ≫ j m) (hc : ∀ i, b i ≫ a.hom = c i)
+    {d : I → ℤ} {e : ℤ} (s : B ≅ A) [IsMonHom s.hom] (p : ∀ m, K m ⟶ L m)
+    [∀ m, Epi (p m)] (hp : ∀ m, k m ≫ s.hom = p m ≫ j m) (hc : ∀ i, b i ≫ s.hom = c i)
 
-local notation "R" => restrictEquivalence (w := w) (q := q) (d := d) (e := e) a p hp hc
+private theorem unit_hom_of_restrict (V : Filtered j w q c d e)
+    (G : Filtered j w q c d e ≌ Filtered k w q b d e) (hG : G = restrictEquivalence s p hp hc)
+    (hV : V.obj.W.X = (G.inverse.obj (G.functor.obj V)).obj.W.X) :
+    (G.unitIso.hom.app V).hom.iso.hom.hom = eqToHom hV := by
+  subst G
+  rw [restrictEquivalence_unitIso_hom_app_hom]
+  rfl
 
-/-- Keep the carrier and its family of subobjects together, so that comparing
-actions on different algebras does not require reducing the transported module. -/
-def underlyingSteps (V : Filtered j w q c d e) :
-    Σ W : X.Modules, I → ℤ → Subobject W := ⟨V.obj.W.X, V.obj.step⟩
+private theorem unit_inv_of_restrict (V : Filtered j w q c d e)
+    (G : Filtered j w q c d e ≌ Filtered k w q b d e) (hG : G = restrictEquivalence s p hp hc)
+    (hV : (G.inverse.obj (G.functor.obj V)).obj.W.X = V.obj.W.X) :
+    (G.unitIso.inv.app V).hom.iso.hom.hom = eqToHom hV := by
+  subst G
+  rw [restrictEquivalence_unitIso_inv_app_hom]
+  rfl
 
-/-- Recover the carrier and the steps from a filtered object. -/
-theorem underlyingSteps_eq (V : Filtered j w q c d e) :
-    underlyingSteps V = ⟨V.obj.W.X, V.obj.step⟩ := by rfl
+private theorem counit_hom_of_restrict (V : Filtered k w q b d e)
+    (G : Filtered j w q c d e ≌ Filtered k w q b d e) (hG : G = restrictEquivalence s p hp hc)
+    (hV : (G.functor.obj (G.inverse.obj V)).obj.W.X = V.obj.W.X) :
+    (G.counitIso.hom.app V).hom.iso.hom.hom = eqToHom hV := by
+  subst G
+  rw [restrictEquivalence_counitIso_hom_app_hom]
+  rfl
 
-/-- An intersection packaged with its carrier is determined by the steps.
-The statement also applies when two presentations use distinct algebras. -/
-theorem window_of_underlyingSteps {D' : Type*} {H : D' → X.Modules}
-    {l : ∀ m, H m ⟶ B} {w' : D' → I → ℤ} {q' : Γ(X, ⊤)ˣ} {d' : I → ℤ} {e' : ℤ}
-    {V : Filtered j w q c d e} {W : Filtered l w' q' b d' e'}
-    (h : underlyingSteps V = underlyingSteps W) (t : I → ℤ) :
-    (⟨V.obj.W.X, window V t⟩ : Σ T : X.Modules, Subobject T) = ⟨W.obj.W.X, window W t⟩ := by
-  rw [window_eq_iInf, window_eq_iInf]
-  exact congrArg (fun s : Σ T : X.Modules, I → ℤ → Subobject T ↦
-    (⟨s.1, ⨅ i, s.2 i (t i)⟩ : Σ T : X.Modules, Subobject T)) h
-
-/-- Restriction preserves the full system of steps with its carrier. -/
-@[simp] theorem restrictEquivalence_underlyingSteps (V : Filtered j w q c d e) :
-    underlyingSteps ((R).functor.obj V) = underlyingSteps V := by rfl
-
-/-- So does restriction along the inverse. -/
-@[simp] theorem restrictEquivalence_inverse_underlyingSteps (V : Filtered k w q b d e) :
-    underlyingSteps ((R).inverse.obj V) = underlyingSteps V := by rfl
+private theorem counit_inv_of_restrict (V : Filtered k w q b d e)
+    (G : Filtered j w q c d e ≌ Filtered k w q b d e) (hG : G = restrictEquivalence s p hp hc)
+    (hV : V.obj.W.X = (G.functor.obj (G.inverse.obj V)).obj.W.X) :
+    (G.counitIso.inv.app V).hom.iso.hom.hom = eqToHom hV := by
+  subst G
+  rw [restrictEquivalence_counitIso_inv_app_hom]
+  rfl
 
 end
 
@@ -90,6 +92,88 @@ def coboundaryEquivalence : Src ≌ Dst := by
     (ιTwistedTotal_isoOfCoboundary_hom F a b c hc) hr
 
 local notation "E" => coboundaryEquivalence F a b c hc p r hr w q d e
+
+@[simp] theorem coboundaryEquivalence_module (V : Src) :
+    ((E).functor.obj V).obj.W = (Mod.comap (φ).hom.hom).obj V.obj.W := by
+  let s : (twistedTotal F a).X ≅ (twistedTotal F b).X := (Mon.forget _).mapIso φ
+  have : IsMonHom s.hom := (φ).hom.isMonHom_hom
+  exact restrictEquivalence_module s
+    (fun m ↦ globalSectionsSmul (F.obj ⟨m⟩) ↑(c (ofAdd m)))
+    (ιTwistedTotal_isoOfCoboundary_hom F a b c hc) hr V
+
+@[simp] theorem coboundaryEquivalence_map_iso {V W : Src} (f : V ⟶ W) :
+    ((E).functor.map f).hom.iso =
+      eqToIso (coboundaryEquivalence_module F a b c hc p r hr w q d e V) ≪≫
+        (Mod.comap (φ).hom.hom).mapIso f.hom.iso ≪≫
+        (eqToIso (coboundaryEquivalence_module F a b c hc p r hr w q d e W)).symm := by
+  let s : (twistedTotal F a).X ≅ (twistedTotal F b).X := (Mon.forget _).mapIso φ
+  have : IsMonHom s.hom := (φ).hom.isMonHom_hom
+  unfold coboundaryEquivalence
+  erw [eqToIso_refl, Iso.refl_trans, eqToIso_refl, Iso.refl_symm, Iso.trans_refl]
+  exact restrictEquivalence_map_iso s
+    (fun m ↦ globalSectionsSmul (F.obj ⟨m⟩) ↑(c (ofAdd m)))
+    (ιTwistedTotal_isoOfCoboundary_hom F a b c hc) hr f
+
+@[simp] theorem coboundaryEquivalence_inverse_module (V : Dst) :
+    ((E).inverse.obj V).obj.W = (Mod.comap (φ).inv.hom).obj V.obj.W := by
+  let s : (twistedTotal F a).X ≅ (twistedTotal F b).X := (Mon.forget _).mapIso φ
+  have : IsMonHom s.hom := (φ).hom.isMonHom_hom
+  exact restrictEquivalence_inverse_module s
+    (fun m ↦ globalSectionsSmul (F.obj ⟨m⟩) ↑(c (ofAdd m)))
+    (ιTwistedTotal_isoOfCoboundary_hom F a b c hc) hr V
+
+@[simp] theorem coboundaryEquivalence_inverse_map_iso {V W : Dst} (f : V ⟶ W) :
+    ((E).inverse.map f).hom.iso =
+      eqToIso (coboundaryEquivalence_inverse_module F a b c hc p r hr w q d e V) ≪≫
+        (Mod.comap (φ).inv.hom).mapIso f.hom.iso ≪≫
+        (eqToIso (coboundaryEquivalence_inverse_module F a b c hc p r hr w q d e W)).symm := by
+  let s : (twistedTotal F a).X ≅ (twistedTotal F b).X := (Mon.forget _).mapIso φ
+  have : IsMonHom s.hom := (φ).hom.isMonHom_hom
+  unfold coboundaryEquivalence
+  erw [eqToIso_refl, Iso.refl_trans, eqToIso_refl, Iso.refl_symm, Iso.trans_refl]
+  exact restrictEquivalence_inverse_map_iso s
+    (fun m ↦ globalSectionsSmul (F.obj ⟨m⟩) ↑(c (ofAdd m)))
+    (ιTwistedTotal_isoOfCoboundary_hom F a b c hc) hr f
+
+@[simp] theorem coboundaryEquivalence_unitIso_hom_app_hom (V : Src) :
+    ((E).unitIso.hom.app V).hom.iso.hom.hom = eqToHom (by
+      simp only [Functor.id_obj, Functor.comp_obj, coboundaryEquivalence_module,
+        coboundaryEquivalence_inverse_module, Mod.comap_obj_X]) := by
+  let s : (twistedTotal F a).X ≅ (twistedTotal F b).X := (Mon.forget _).mapIso φ
+  have : IsMonHom s.hom := (φ).hom.isMonHom_hom
+  exact unit_hom_of_restrict s
+    (fun m ↦ globalSectionsSmul (F.obj ⟨m⟩) ↑(c (ofAdd m)))
+    (ιTwistedTotal_isoOfCoboundary_hom F a b c hc) hr V E rfl _
+
+@[simp] theorem coboundaryEquivalence_unitIso_inv_app_hom (V : Src) :
+    ((E).unitIso.inv.app V).hom.iso.hom.hom = eqToHom (by
+      simp only [Functor.id_obj, Functor.comp_obj, coboundaryEquivalence_module,
+        coboundaryEquivalence_inverse_module, Mod.comap_obj_X]) := by
+  let s : (twistedTotal F a).X ≅ (twistedTotal F b).X := (Mon.forget _).mapIso φ
+  have : IsMonHom s.hom := (φ).hom.isMonHom_hom
+  exact unit_inv_of_restrict s
+    (fun m ↦ globalSectionsSmul (F.obj ⟨m⟩) ↑(c (ofAdd m)))
+    (ιTwistedTotal_isoOfCoboundary_hom F a b c hc) hr V E rfl _
+
+@[simp] theorem coboundaryEquivalence_counitIso_hom_app_hom (V : Dst) :
+    ((E).counitIso.hom.app V).hom.iso.hom.hom = eqToHom (by
+      simp only [Functor.id_obj, Functor.comp_obj, coboundaryEquivalence_module,
+        coboundaryEquivalence_inverse_module, Mod.comap_obj_X]) := by
+  let s : (twistedTotal F a).X ≅ (twistedTotal F b).X := (Mon.forget _).mapIso φ
+  have : IsMonHom s.hom := (φ).hom.isMonHom_hom
+  exact counit_hom_of_restrict s
+    (fun m ↦ globalSectionsSmul (F.obj ⟨m⟩) ↑(c (ofAdd m)))
+    (ιTwistedTotal_isoOfCoboundary_hom F a b c hc) hr V E rfl _
+
+@[simp] theorem coboundaryEquivalence_counitIso_inv_app_hom (V : Dst) :
+    ((E).counitIso.inv.app V).hom.iso.hom.hom = eqToHom (by
+      simp only [Functor.id_obj, Functor.comp_obj, coboundaryEquivalence_module,
+        coboundaryEquivalence_inverse_module, Mod.comap_obj_X]) := by
+  let s : (twistedTotal F a).X ≅ (twistedTotal F b).X := (Mon.forget _).mapIso φ
+  have : IsMonHom s.hom := (φ).hom.isMonHom_hom
+  exact counit_inv_of_restrict s
+    (fun m ↦ globalSectionsSmul (F.obj ⟨m⟩) ↑(c (ofAdd m)))
+    (ιTwistedTotal_isoOfCoboundary_hom F a b c hc) hr V E rfl _
 
 /-- The comparison preserves the carrier with its whole system of steps. -/
 @[simp] theorem coboundaryEquivalence_steps (V : Src) :

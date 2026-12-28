@@ -83,6 +83,12 @@ namespace Filtered
 @[simp] theorem restrictEquivalence_step (X : Filtered j w q c d e) (i : I) (n : ℤ) :
     ((R).functor.obj X).obj.step i n = X.obj.step i n := by rfl
 
+/-- Restriction preserves the full system of steps with its carrier. -/
+@[simp] theorem restrictEquivalence_underlyingSteps (V : Filtered j w q c d e) :
+    underlyingSteps ((R).functor.obj V) = underlyingSteps V := by
+  rw [underlyingSteps_eq, underlyingSteps_eq]
+  rfl
+
 /-- The forward functor restricts module isomorphisms. -/
 @[simp] theorem restrictEquivalence_map_iso {X Z : Filtered j w q c d e} (f : X ⟶ Z) :
     ((R).functor.map f).hom.iso = (Mod.comap a.hom).mapIso f.hom.iso := by rfl
@@ -100,6 +106,13 @@ namespace Filtered
 /-- The inverse functor keeps each step. -/
 @[simp] theorem restrictEquivalence_inverse_step (X : Filtered k w q b d e) (i : I) (n : ℤ) :
     ((R).inverse.obj X).obj.step i n = X.obj.step i n := by rfl
+
+/-- So does restriction along the inverse. -/
+@[simp] theorem restrictEquivalence_inverse_underlyingSteps (V : Filtered k w q b d e) :
+    underlyingSteps ((R).inverse.obj V) = underlyingSteps V := by
+  rw [underlyingSteps_eq, underlyingSteps_eq]
+  rfl
+
 
 /-- The inverse functor restricts isomorphisms along the inverse algebra map. -/
 @[simp] theorem restrictEquivalence_inverse_map_iso {X Z : Filtered k w q b d e} (f : X ⟶ Z) :

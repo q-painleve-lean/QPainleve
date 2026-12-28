@@ -27,6 +27,20 @@ open TauCeti Multiplicative
 
 namespace QPainleve.IntegralTorus
 
+open Classical in
+/-- The correction is supported on weights that are nonzero modulo two. -/
+def parity {M : Type*} [Add M] (m : M) : ℤ := if Even m then 0 else 1
+
+/-- Compute parity with any decision procedure for divisibility by two. -/
+theorem parity_eq {M : Type*} [Add M] (m : M) [Decidable (Even m)] :
+    parity m = if Even m then 0 else 1 := by unfold parity; split_ifs <;> rfl
+
+@[simp] theorem parity_of_even {M : Type*} [Add M] {m : M} (hm : Even m) :
+    parity m = 0 := by simp [parity, hm]
+
+@[simp] theorem parity_of_not_even {M : Type*} [Add M] {m : M} (hm : ¬ Even m) :
+    parity m = 1 := by simp [parity, hm]
+
 /-- The parity correction, zero precisely on twice the lattice. -/
 def ε (m : ℤ × ℤ) : ℤ := if m.1 % 2 = 0 ∧ m.2 % 2 = 0 then 0 else 1
 
@@ -55,6 +69,13 @@ theorem ε_eq_zero_iff (m : ℤ × ℤ) : ε m = 0 ↔ Even m := by
 theorem ε_of_not_even {v : ℤ × ℤ} (h : ¬ Even v) : ε v = 1 := by
   rw [← ε_eq_zero_iff, ε_def] at h
   rw [ε_def, ite_eq_right (fun he ↦ h (ite_eq_left he))]
+
+/-- The computable correction on a pair of integers is the intrinsic parity. -/
+theorem ε_eq_parity (m : ℤ × ℤ) : ε m = parity m := by
+  by_cases hm : Even m
+  · rw [parity_of_even hm, ε_eq_zero_iff]
+    exact hm
+  · rw [parity_of_not_even hm, ε_of_not_even hm]
 
 /-- The parity correction is one on a primitive character. -/
 theorem ε_of_isCoprime {a m : ℤ} (h : IsCoprime a m) : ε (a, m) = 1 :=

@@ -41,21 +41,18 @@ end
 
 variable {b : Basis (Fin 2) ℤ N}
 
-open Classical in
 /-- The integral exponent of the product on the character lattice. -/
 def orientedTwist (m n : Dual ℤ N) : ℤ :=
-  let parity (x : Dual ℤ N) : ℤ := if Even x then 0 else 1
   (n ((o.intersectionFormEquiv h).symm m) - parity m - parity n + parity (m + n)) / 2
 
 omit [Free ℤ N] in
-theorem ε_characterCoordinates (b : Basis (Fin 2) ℤ N) (m : Dual ℤ N) [Decidable (Even m)] :
-    ε (characterCoordinates b m) = if Even m then 0 else 1 := by
-  have he : ε (characterCoordinates b m) = 0 ↔ Even m := by
-    rw [ε_eq_zero_iff]
-    exact IsSquare.map_iff (a := ofAdd m) (AddEquiv.toMultiplicative
+theorem ε_characterCoordinates (b : Basis (Fin 2) ℤ N) (m : Dual ℤ N) :
+    ε (characterCoordinates b m) = parity m := by
+  classical
+  have he : Even (characterCoordinates b m) ↔ Even m :=
+    IsSquare.map_iff (a := ofAdd m) (AddEquiv.toMultiplicative
       (characterCoordinates b).toAddEquiv)
-  rw [ε_def] at he ⊢
-  split_ifs at * <;> simp_all
+  rw [ε_eq_parity, parity_eq, parity_eq m, he]
 
 /-- The negative determinant of characters evaluates the second character
 on the inverse image of the first under the boundary pairing. -/
@@ -83,12 +80,10 @@ theorem orientedTwist_comm (m n : Dual ℤ N) :
   rw [orientedTwist_eq o h he, orientedTwist_eq o h he, twist_comm,
     skew_characterCoordinates o h he]
 
-open Classical in
 /-- The parity correction makes the numerator exactly divisible by two. -/
 theorem twice_orientedTwist (m n : Dual ℤ N) :
     2 * orientedTwist o h m n = n ((o.intersectionFormEquiv h).symm m) -
-      (if Even m then 0 else 1) - (if Even n then 0 else 1) +
-        (if Even (m + n) then 0 else 1) := by
+      parity m - parity n + parity (m + n) := by
   have := Module.finite_of_finrank_eq_succ h
   obtain ⟨e, he⟩ := o.exists_basis_orientation_eq ⟨finBasisOfFinrankEq ℤ N h⟩
   rw [orientedTwist_eq o h he, twice_twist, ← map_add, skew_characterCoordinates o h he,
@@ -150,9 +145,8 @@ def coordinateEquiv (hb : b.orientation = o) :
       TwistedMonoidAlgebra.of (ofAdd ((characterCoordinates b).symm p)) := by
   rw [AlgEquiv.symm_apply_eq, coordinateEquiv_of, LinearEquiv.apply_symm_apply]
 
-open Classical in
 @[simp] theorem orientedTwist_neg (m : Dual ℤ N) :
-    orientedTwist o h m (-m) = -(if Even m then 0 else 1) := by
+    orientedTwist o h m (-m) = -parity m := by
   have := Module.finite_of_finrank_eq_succ h
   obtain ⟨e, he⟩ := o.exists_basis_orientation_eq ⟨finBasisOfFinrankEq ℤ N h⟩
   rw [orientedTwist_eq o h he, map_neg, twist_neg, ε_characterCoordinates]

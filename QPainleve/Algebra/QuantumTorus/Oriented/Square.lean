@@ -39,19 +39,6 @@ theorem dualSkew_isAlt : (dualSkew o h).IsAlt := by
   omega
 
 variable {R : Type*} [CommSemiring R] (q u : Rˣ) (hu : q = u ^ 2)
-open Classical in
-/-- The correction is supported on weights that are nonzero modulo two. -/
-def parity {M : Type*} [Add M] (m : M) : ℤ := if Even m then 0 else 1
-
-theorem parity_eq {M : Type*} [Add M] (m : M) [Decidable (Even m)] :
-    parity m = if Even m then 0 else 1 := by unfold parity; split_ifs <;> rfl
-
-@[simp] theorem parity_of_even {M : Type*} [Add M] {m : M} (hm : Even m) :
-    parity m = 0 := by simp [parity, hm]
-
-@[simp] theorem parity_of_not_even {M : Type*} [Add M] {m : M} (hm : ¬ Even m) :
-    parity m = 1 := by simp [parity, hm]
-
 include hu in
 /-- The factor on the dual lattice differs from the alternating factor
 by the coboundary of the inverse parity power. -/
@@ -59,7 +46,7 @@ theorem oriented_square_coboundary (m n : Multiplicative (Dual ℤ N)) :
     orientedFactor o h q m n * u ^ (-parity (m * n).toAdd) =
       QuantumTorus.factorSet u (dualSkew o h) m n *
         (u ^ (-parity m.toAdd) * u ^ (-parity n.toAdd)) := by
-  simp only [parity, orientedFactor_apply, QuantumTorus.factorSet_apply, dualSkew_apply, toAdd_mul,
+  simp only [orientedFactor_apply, QuantumTorus.factorSet_apply, dualSkew_apply, toAdd_mul,
     show q = u ^ (2 : ℤ) by simpa using hu, ← zpow_mul, ← zpow_add, twice_orientedTwist]
   congr 1
   omega

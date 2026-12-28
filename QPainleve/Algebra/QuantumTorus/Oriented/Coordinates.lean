@@ -51,7 +51,6 @@ theorem orientedSquareEquiv_coordinate :
   intro m
   obtain ⟨m, rfl⟩ := ofAdd.surjective m
   simp only [AlgEquiv.toAlgHom_apply, AlgEquiv.trans_apply, orientedSquareEquiv_of, map_smul,
-    skewCoordinateEquiv_monomial, coordinateEquiv_of, squareEquiv_Z, ε_characterCoordinates,
-    parity_eq]
+    skewCoordinateEquiv_monomial, coordinateEquiv_of, squareEquiv_Z, ε_characterCoordinates]
 
 end QPainleve.IntegralTorus

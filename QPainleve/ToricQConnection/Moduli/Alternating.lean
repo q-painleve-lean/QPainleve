@@ -97,14 +97,90 @@ open Filtration.Filtered
 
 local notation "E" => squareEquivalence o hN χ hJ hZ q u hu P v ev d e
 
+local notation "Src" => Alternating o hN χ hJ hZ q u P v ev d e
+local notation "Dst" => FilteredFibre o hN χ hJ hZ q P v ev d e
+local notation "φ" => orientedSquareIso o hN F q u hu
+
+@[simp] theorem squareEquivalence_module (V : Src) :
+    ((E).functor.obj V).obj.W = (Mod.comap (φ).hom.hom).obj V.obj.W := by
+  unfold squareEquivalence
+  rw [orientedSquareIso_eq]
+  apply coboundaryEquivalence_module
+
+@[simp] theorem squareEquivalence_map_iso {V W : Src} (f : V ⟶ W) :
+    ((E).functor.map f).hom.iso =
+      eqToIso (squareEquivalence_module o hN χ hJ hZ q u hu P v ev d e V) ≪≫
+        (Mod.comap (φ).hom.hom).mapIso f.hom.iso ≪≫
+        (eqToIso (squareEquivalence_module o hN χ hJ hZ q u hu P v ev d e W)).symm := by
+  suffices ∀ (hV : ((E).functor.obj V).obj.W = (Mod.comap (φ).hom.hom).obj V.obj.W)
+      (hW : ((E).functor.obj W).obj.W = (Mod.comap (φ).hom.hom).obj W.obj.W),
+      ((E).functor.map f).hom.iso = eqToIso hV ≪≫
+        (Mod.comap (φ).hom.hom).mapIso f.hom.iso ≪≫ (eqToIso hW).symm from this _ _
+  unfold squareEquivalence
+  rw [orientedSquareIso_eq]
+  intro hV hW
+  apply coboundaryEquivalence_map_iso
+
+@[simp] theorem squareEquivalence_inverse_module (V : Dst) :
+    ((E).inverse.obj V).obj.W = (Mod.comap (φ).inv.hom).obj V.obj.W := by
+  unfold squareEquivalence
+  rw [orientedSquareIso_eq]
+  apply coboundaryEquivalence_inverse_module
+
+@[simp] theorem squareEquivalence_inverse_map_iso {V W : Dst} (f : V ⟶ W) :
+    ((E).inverse.map f).hom.iso =
+      eqToIso (squareEquivalence_inverse_module o hN χ hJ hZ q u hu P v ev d e V) ≪≫
+        (Mod.comap (φ).inv.hom).mapIso f.hom.iso ≪≫
+        (eqToIso (squareEquivalence_inverse_module o hN χ hJ hZ q u hu P v ev d e W)).symm := by
+  suffices ∀ (hV : ((E).inverse.obj V).obj.W = (Mod.comap (φ).inv.hom).obj V.obj.W)
+      (hW : ((E).inverse.obj W).obj.W = (Mod.comap (φ).inv.hom).obj W.obj.W),
+      ((E).inverse.map f).hom.iso = eqToIso hV ≪≫
+        (Mod.comap (φ).inv.hom).mapIso f.hom.iso ≪≫ (eqToIso hW).symm from this _ _
+  unfold squareEquivalence
+  rw [orientedSquareIso_eq]
+  intro hV hW
+  apply coboundaryEquivalence_inverse_map_iso
+
+@[simp] theorem squareEquivalence_unitIso_hom_app_hom (V : Src) :
+    ((E).unitIso.hom.app V).hom.iso.hom.hom = eqToHom (by
+      simp only [Functor.id_obj, Functor.comp_obj, squareEquivalence_module,
+        squareEquivalence_inverse_module,
+        Mod.comap_obj_X]) := by
+  unfold squareEquivalence
+  apply coboundaryEquivalence_unitIso_hom_app_hom
+
+@[simp] theorem squareEquivalence_unitIso_inv_app_hom (V : Src) :
+    ((E).unitIso.inv.app V).hom.iso.hom.hom = eqToHom (by
+      simp only [Functor.id_obj, Functor.comp_obj, squareEquivalence_module,
+        squareEquivalence_inverse_module,
+        Mod.comap_obj_X]) := by
+  unfold squareEquivalence
+  apply coboundaryEquivalence_unitIso_inv_app_hom
+
+@[simp] theorem squareEquivalence_counitIso_hom_app_hom (V : Dst) :
+    ((E).counitIso.hom.app V).hom.iso.hom.hom = eqToHom (by
+      simp only [Functor.id_obj, Functor.comp_obj, squareEquivalence_module,
+        squareEquivalence_inverse_module,
+        Mod.comap_obj_X]) := by
+  unfold squareEquivalence
+  apply coboundaryEquivalence_counitIso_hom_app_hom
+
+@[simp] theorem squareEquivalence_counitIso_inv_app_hom (V : Dst) :
+    ((E).counitIso.inv.app V).hom.iso.hom.hom = eqToHom (by
+      simp only [Functor.id_obj, Functor.comp_obj, squareEquivalence_module,
+        squareEquivalence_inverse_module,
+        Mod.comap_obj_X]) := by
+  unfold squareEquivalence
+  apply coboundaryEquivalence_counitIso_inv_app_hom
+
 /-- Returning to the integral action preserves the underlying filtered sheaf. -/
-@[simp] theorem squareEquivalence_steps (V : Alternating o hN χ hJ hZ q u P v ev d e) :
+@[simp] theorem squareEquivalence_steps (V : Src) :
     underlyingSteps ((E).functor.obj V) = underlyingSteps V := by
   unfold squareEquivalence
   apply coboundaryEquivalence_steps
 
 /-- Passing to the alternating action also preserves the underlying filtered sheaf. -/
-@[simp] theorem squareEquivalence_inverse_steps (V : FilteredFibre o hN χ hJ hZ q P v ev d e) :
+@[simp] theorem squareEquivalence_inverse_steps (V : Dst) :
     underlyingSteps ((E).inverse.obj V) = underlyingSteps V := by
   unfold squareEquivalence
   apply coboundaryEquivalence_inverse_steps
