@@ -5,9 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.Filtration.Weight.Coefficient
+public import QPainleve.ToricQConnection.Filtration.Weight.Coefficient.Basic
 public import QPainleve.ToricQConnection.Filtration.Weight.Interval
-import QPainleve.Algebra.Module.Filtration.Geometric
+public import QPainleve.Algebra.Module.Filtration.Geometric
 
 /-!
 # Detecting homogeneous operators by coefficients
@@ -56,29 +56,16 @@ theorem coefficient_shift_iff (hsep : ⨅ n, P i n = ⊥) (T : Module.End R M) (
       H.coefficient i hp hq (s + k) ∘ₗ T = g ∘ₗ H.coefficient i hp hq s) ↔
       (∀ n, P i n ≤ (P i (n + k)).comap T) ∧
         ∀ b : L (β i), ∀ x, a (β i) b (T x) = (↑(q ^ k) : R) • T (a (β i) b x) := by
-  constructor
-  · intro h
-    constructor
-    · intro n x hx
-      rw [mem_comap, H.mem_iff_coefficient_eq_zero i hp hq]
-      intro t ht
-      obtain ⟨s, rfl⟩ : ∃ s, s + k = t := ⟨t - k, sub_add_cancel ..⟩
-      obtain ⟨g, hg, _⟩ := h s
-      rw [← LinearMap.comp_apply, hg, LinearMap.comp_apply,
-        (H.mem_iff_coefficient_eq_zero i hp hq n x).mp hx s (by omega), map_zero]
-    · intro b x
-      apply H.ext_of_coefficient i hp hq hsep
-      intro t
-      obtain ⟨s, rfl⟩ : ∃ s, s + k = t := ⟨t - k, sub_add_cancel ..⟩
-      obtain ⟨g, hg, _⟩ := h s
-      have he (z : M) : H.coefficient i hp hq (s + k) (T z) =
-          g (H.coefficient i hp hq s z) := DFunLike.congr_fun hg z
-      rw [coefficient_apply_boundary, he, map_smul, he, coefficient_apply_boundary,
-        map_smul, zpow_add, Units.val_mul, ← mul_smul, ← mul_assoc, mul_comm _ (↑(q ^ k) : R)]
-  · rintro ⟨hf, ht⟩ s
-    refine ⟨_, H.coefficient_shift i hp hq T k ht hf s, fun g hg ↦ ?_⟩
-    exact LinearMap.cancel_right (H.coefficient_surjective i hp hq s) |>.mp
-      (hg.symm.trans (H.coefficient_shift i hp hq T k ht hf s))
+  simp only [coefficient_def]
+  rw [filtrationCoeff_shift_iff (H.antitone i) (H.exhaustive i)
+    (H.normalized_scalar i hp) hq hsep]
+  refine and_congr_right fun _ ↦ ⟨fun ht b x ↦ ?_, fun ht ↦ ht _⟩
+  let ev := LinearEquiv.ofBijective (p i) hp
+  have he : b = p i b • ev.symm 1 := by
+    apply ev.injective
+    rw [map_smul, LinearEquiv.apply_symm_apply, smul_eq_mul, mul_one]
+    rfl
+  rw [he, map_smul, LinearMap.smul_apply, LinearMap.smul_apply, map_smul, ht, smul_comm]
 
 /-- The action intertwines all coefficients with the tensor action on
 grades. The equality is between maps on the full tensor product. -/

@@ -61,7 +61,7 @@ theorem coefficient_def (s : ℤ) :
 
 /-- Every section of the boundary weight acts on the coefficient through
 its evaluation times the prescribed power of q. -/
-theorem coefficient_apply_boundary (s : ℤ) (b : L (β i)) (x : M) :
+@[simp] theorem coefficient_apply_boundary (s : ℤ) (b : L (β i)) (x : M) :
     H.coefficient i hp hq s (a (β i) b x) =
       (p i b * ↑(q ^ s)) • H.coefficient i hp hq s x := by
   have he : b = p i b • unitSection := by

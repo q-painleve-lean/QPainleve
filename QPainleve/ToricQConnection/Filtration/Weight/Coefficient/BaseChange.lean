@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.Filtration.Weight.Coefficient
+public import QPainleve.ToricQConnection.Filtration.Weight.Coefficient.Basic
 public import QPainleve.LinearAlgebra.Dual.BaseChange
 public import QPainleve.ToricQConnection.Filtration.Weight.ScalarExtension
 public import TauCeti.LinearAlgebra.TensorProduct.Subquotient

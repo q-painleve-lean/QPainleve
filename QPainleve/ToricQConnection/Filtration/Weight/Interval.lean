@@ -77,7 +77,7 @@ def intervalEquiv (s : ℤ) {r : ℤ} (hr : 0 ≤ r) :
     (by rw [H.homogeneous, add_right_comm s r]) (H.antitone i (le_add_of_nonneg_right hr))
 
 /-- On a pure tensor the equivalence acts by the corresponding section. -/
-theorem intervalEquiv_tmul (s : ℤ) {r : ℤ} (hr : 0 ≤ r) (b : L l)
+@[simp] theorem intervalEquiv_tmul (s : ℤ) {r : ℤ} (hr : 0 ≤ r) (b : L l)
     (x : (P i s).Subquotient (P i (s + r))) :
     H.intervalEquiv l hi i s hr (b ⊗ₜ[R] x) =
       Subquotient.map (a l b) (H.le_comap_action b i s)
@@ -86,11 +86,5 @@ theorem intervalEquiv_tmul (s : ℤ) {r : ℤ} (hr : 0 ≤ r) (b : L l)
           exact H.le_comap_action b i _) x := by
   let : AddCommGroup (L l) := Module.addCommMonoidToAddCommGroup R
   rw [intervalEquiv, Subquotient.tensorImageEquiv_tmul]
-
-@[simp] theorem intervalEquiv_tmul_mk (s : ℤ) {r : ℤ} (hr : 0 ≤ r) (b : L l) (x : P i s) :
-    H.intervalEquiv l hi i s hr (b ⊗ₜ[R] Submodule.Quotient.mk x) =
-      Submodule.Quotient.mk
-        (⟨a l b x, H.le_comap_action b i s x.property⟩ : P i (s + wgt l i)) := by
-  rw [intervalEquiv_tmul, Subquotient.map_mk]
 
 end QPainleve.ToricQConnection.HasWeightFiltration
