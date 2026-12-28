@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.CategoryTheory.Subobject.Diagonal.Interval
+import QPainleve.CategoryTheory.Subobject.Diagonal.Exact
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Universal.Intersection
 
 /-! # Base change and fpqc detection for a simultaneous quotient of sheaves
@@ -30,17 +31,11 @@ variable {Y T : Scheme.{u}} {M : Y.Modules} {I : Type*} [Finite I]
 local notation "V" g:arg =>
   fun i ↦ imageSubobject (CategoryTheory.Functor.map (pullback g) (Subobject.arrow (U i)))
 
-/-- Recomputing the simultaneous quotient after any base change tests exactly
-the epimorphy of the pullback of the original map. -/
-theorem epi_pullback_quotientDiagonal_iff :
-    Epi ((pullback g).map (quotientDiagonal U)) ↔ Epi (quotientDiagonal (V g)) :=
-  (pullback g).epi_map_quotientDiagonal_iff U
-
 /-- An epic diagonal stays epic for all base changes, even when the pulled
 subobject inclusions have to be replaced by their images. -/
 theorem epi_quotientDiagonal_pulled [Epi (quotientDiagonal U)] :
     Epi (quotientDiagonal (V g)) :=
-  (epi_pullback_quotientDiagonal_iff U g).mp (by infer_instance)
+  ((pullback g).epi_map_quotientDiagonal_iff U).mp (by infer_instance)
 
 /-- All base changes preserve the intersection as an image at a surjective bound. -/
 theorem preservesIntersection_of_epi_quotientDiagonal [Epi (quotientDiagonal U)] :
@@ -59,7 +54,7 @@ include hp
 theorem epi_quotientDiagonal_iff_forall_pulled :
     Epi (quotientDiagonal U) ↔ ∀ j, Epi (quotientDiagonal (V (p j))) := by
   rw [(jointlyFaithful_pullback_of_mem_fpqcTopology p hp).jointlyReflectEpimorphisms.epi_iff]
-  exact forall_congr' fun j ↦ epi_pullback_quotientDiagonal_iff U (p j)
+  exact forall_congr' fun j ↦ (pullback (p j)).epi_map_quotientDiagonal_iff U
 
 /-- The diagonal being epic with kernel a vector bundle of prescribed rank can
 be checked on a flat fpqc family. No quasi-coherence of the individual steps

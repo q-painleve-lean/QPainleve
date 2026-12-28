@@ -20,7 +20,9 @@ variable {C : Type*} [Category* C] [Abelian C] {X Y Z : C}
 
 local notation "r" => kernel.map (f ≫ g) g f (𝟙 _) (by simp)
 
-private theorem restriction_exact :
+/-- Restricting to the kernel of the composite gives an exact sequence ending
+in the original cokernel. -/
+theorem kernelMap_kernelι_cokernelπ_exact :
     (ShortComplex.mk (r) (kernel.ι g ≫ cokernel.π f) (by simp)).Exact := by
   have he := kernelCokernelCompSequence_exact f g
   refine ShortComplex.exact_of_iso (ShortComplex.isoMk
@@ -33,28 +35,31 @@ private theorem restriction_exact :
 
 variable [Epi (f ≫ g)]
 
-private theorem epi_ι_π : Epi (kernel.ι g ≫ cokernel.π f) := by
+/-- The kernel of the second map surjects onto the cokernel of the first
+when the composite is epic. -/
+theorem epi_kernelι_comp_cokernelπ : Epi (kernel.ι g ≫ cokernel.π f) := by
   have h : Epi (kernelCokernelCompSequence.δ f g) :=
     ((kernelCokernelCompSequence_exact f g).exact 2).epi_f
       ((isZero_cokernel_of_epi (f ≫ g)).eq_of_tgt _ _)
   rw [kernelCokernelCompSequence.δ_fac] at h
   simpa only [neg_neg] using (inferInstance : Epi (-(-(kernel.ι g ≫ cokernel.π f))))
 
-private def restrictionIsCokernel :
+/-- For an epic composite, the original cokernel is universal for the restricted map. -/
+def isColimitCokernelCoforkKernelMap :
     IsColimit (CokernelCofork.ofπ (kernel.ι g ≫ cokernel.π f)
       (show (r) ≫ kernel.ι g ≫ cokernel.π f = 0 by simp)) :=
-  letI : Epi (kernel.ι g ≫ cokernel.π f) := epi_ι_π f g
-  (restriction_exact f g).gIsCokernel
+  letI : Epi (kernel.ι g ≫ cokernel.π f) := epi_kernelι_comp_cokernelπ f g
+  (kernelMap_kernelι_cokernelπ_exact f g).gIsCokernel
 
 /-- If the composite is epic then restricting the first map to the preimage
 of the second kernel does not change its cokernel. -/
 def cokernelKernelMapIso : cokernel (r) ≅ cokernel f :=
-  (cokernelIsCokernel _).coconePointUniqueUpToIso (restrictionIsCokernel f g)
+  (cokernelIsCokernel _).coconePointUniqueUpToIso (isColimitCokernelCoforkKernelMap f g)
 
 @[reassoc (attr := simp)]
 theorem π_cokernelKernelMapIso_hom :
     cokernel.π (r) ≫ (cokernelKernelMapIso f g).hom = kernel.ι g ≫ cokernel.π f :=
   (cokernelIsCokernel _).comp_coconePointUniqueUpToIso_hom
-    (restrictionIsCokernel f g) WalkingParallelPair.one
+    (isColimitCokernelCoforkKernelMap f g) WalkingParallelPair.one
 
 end CategoryTheory

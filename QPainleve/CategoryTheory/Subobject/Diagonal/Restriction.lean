@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.CategoryTheory.Subobject.Diagonal.Interval
+import QPainleve.CategoryTheory.Subobject.Diagonal.Exact
 import QPainleve.CategoryTheory.Abelian.KernelCokernelComp
 import TauCeti.Algebra.Homology.ShortComplex.ShortExact
 import TauCeti.CategoryTheory.Subobject.Pullback

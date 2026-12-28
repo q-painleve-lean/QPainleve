@@ -5,52 +5,18 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.CategoryTheory.Subobject.Diagonal.Exact
+public import QPainleve.CategoryTheory.Subobject.Diagonal.Basic
 public import QPainleve.CategoryTheory.Limits.PiKernel
-import TauCeti.Algebra.Homology.ShortComplex.ShortExact
-import TauCeti.CategoryTheory.Subobject.Limits
 
 /-! # The change of simultaneous quotients along a family of inclusions -/
 
 public noncomputable section
 
-open CategoryTheory.Limits TauCeti
+open CategoryTheory.Limits
 
 namespace CategoryTheory.Subobject
 
 variable {C : Type*} [Category* C] [Abelian C] {M : C}
-
-section Single
-
-variable {S T : Subobject M} (h : S ≤ T)
-
-/-- Projection from the quotient by the smaller subobject onto the quotient by the larger. -/
-def quotientProjection : cokernel S.arrow ⟶ cokernel T.arrow :=
-  cokernel.map _ _ (ofLE S T h) (𝟙 M) (by simp)
-
-@[reassoc (attr := simp)]
-theorem π_quotientProjection :
-    cokernel.π S.arrow ≫ quotientProjection h = cokernel.π T.arrow := by
-  simp [quotientProjection]
-
-instance : Epi (quotientProjection h) :=
-  epi_of_epi_fac (π_quotientProjection h)
-
-private theorem eq_ker (S : Subobject M) : S = kernelSubobject (cokernel.π S.arrow) := by
-  rw [kernelSubobject_cokernel_π_of_isNormalMonoCategory, mk_arrow]
-
-/-- The kernel of the quotient projection is the interval subquotient. -/
-def intervalKernelIso : cokernel (ofLE S T h) ≅ kernel (quotientProjection h) :=
-  cokernelOfLEKernelSubobjectIso (cokernel.π S.arrow) (quotientProjection h)
-    (eq_ker S) (by rw [π_quotientProjection]; exact eq_ker T) h
-
-@[reassoc (attr := simp)]
-theorem π_intervalKernelIso_hom_ι :
-    cokernel.π (ofLE S T h) ≫ (intervalKernelIso h).hom ≫ kernel.ι (quotientProjection h) =
-      T.arrow ≫ cokernel.π S.arrow := by
-  rw [intervalKernelIso, π_cokernelOfLEKernelSubobjectIso_hom_ι]
-
-end Single
 
 variable {I : Type*} [HasProductsOfShape I C] {U V : I → Subobject M} (h : U ≤ V)
 
@@ -63,6 +29,18 @@ def quotientProductProjection :
 theorem quotientProductProjection_π (i : I) :
     quotientProductProjection h ≫ Pi.π _ i = Pi.π _ i ≫ quotientProjection (h i) := by
   rw [quotientProductProjection, Pi.map_π]
+
+@[simp] theorem quotientProductProjection_refl (U : I → Subobject M) :
+    quotientProductProjection (le_refl U) = 𝟙 _ := by
+  ext i : 1
+  simp
+
+@[reassoc (attr := simp)]
+theorem quotientProductProjection_comp {W : I → Subobject M} (h' : V ≤ W) :
+    quotientProductProjection h ≫ quotientProductProjection h' =
+      quotientProductProjection (h.trans h') := by
+  ext i : 1
+  simp
 
 @[reassoc (attr := simp)]
 theorem quotientDiagonal_projection :

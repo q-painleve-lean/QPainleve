@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.CategoryTheory.Subobject.Diagonal.Basic
-public import Mathlib.CategoryTheory.Abelian.Exact
 import TauCeti.CategoryTheory.Subobject.Limits
 
 /-! # Intersections for an epimorphic quotient diagonal
@@ -26,25 +25,6 @@ namespace CategoryTheory
 
 variable {C D : Type*} [Category* C] [Category* D] [Abelian C] [Abelian D]
     {M : C} {I : Type*}
-
-namespace Functor
-
-variable (F : C ⥤ D) [F.PreservesZeroMorphisms]
-
-/-- Right exactness at the kernel of an epimorphism, as an equality of subobjects. -/
-theorem imageSubobject_map_kernelSubobject_of_epi {N : C} (f : M ⟶ N) [Epi f]
-    [PreservesColimit (parallelPair (kernelSubobject f).arrow 0) F] :
-    imageSubobject (F.map (kernelSubobject f).arrow) = kernelSubobject (F.map f) := by
-  let S := ShortComplex.mk (kernelSubobject f).arrow f (kernelSubobject_arrow_comp f)
-  have he : S.Exact := by
-    rw [ShortComplex.exact_iff_image_eq_kernel]
-    change imageSubobject (kernelSubobject f).arrow = kernelSubobject f
-    rw [imageSubobject_mono, Subobject.mk_arrow]
-  exact ((S.map F).exact_iff_image_eq_kernel).mp
-    (he.map_of_epi_of_preservesCokernel F (show Epi f by infer_instance)
-      (show PreservesColimit (parallelPair (kernelSubobject f).arrow 0) F by infer_instance))
-
-end Functor
 
 variable [LocallySmall.{w} C] [WellPowered.{w} C] [HasWidePullbacks.{w} C]
     [HasCoproducts.{w} C] [LocallySmall.{w'} D] [WellPowered.{w'} D] [HasWidePullbacks.{w'} D]

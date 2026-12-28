@@ -5,9 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Kernels
+public import QPainleve.CategoryTheory.Subobject.Quotient
 public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Products
-public import Mathlib.CategoryTheory.Subobject.Limits
 
 /-! # The simultaneous quotient map and its comparison under a functor
 
@@ -48,29 +47,6 @@ namespace Functor
 
 variable (F : C ⥤ D) [F.PreservesZeroMorphisms]
 
-section Single
-
-variable (U : Subobject M) [HasCokernel U.arrow] [PreservesColimit (parallelPair U.arrow 0) F]
-    [HasImage (F.map U.arrow)] [Epi (factorThruImage (F.map U.arrow))]
-    [HasCokernel (F.map U.arrow)] [HasCokernel (image.ι (F.map U.arrow))]
-    [HasCokernel (imageSubobject (F.map U.arrow)).arrow]
-
-/-- Applying the functor to a quotient gives the quotient by the image of the
-mapped subobject inclusion. -/
-def mapQuotientIso :
-    F.obj (cokernel U.arrow) ≅ cokernel (imageSubobject (F.map U.arrow)).arrow :=
-  PreservesCokernel.iso F U.arrow ≪≫ (cokernelImageι (F.map U.arrow)).symm ≪≫
-    cokernel.mapIso _ _ (imageSubobjectIso (F.map U.arrow)).symm (Iso.refl _)
-      (by rw [Iso.refl_hom, Category.comp_id, Iso.symm_hom, imageSubobject_arrow'])
-
-@[reassoc (attr := simp)]
-theorem map_π_mapQuotientIso_hom :
-    F.map (cokernel.π U.arrow) ≫ (F.mapQuotientIso U).hom =
-      cokernel.π (imageSubobject (F.map U.arrow)).arrow := by
-  simp [mapQuotientIso, cokernel.mapIso]
-
-end Single
-
 variable [HasCokernels C] [HasCokernels D] [HasImages D] [HasProductsOfShape I D]
     (U : I → Subobject M) [HasProduct fun i ↦ cokernel (U i).arrow]
     [∀ i, Epi (factorThruImage (F.map (U i).arrow))]
@@ -83,14 +59,14 @@ local notation "V" => fun i ↦ imageSubobject (F.map (Subobject.arrow (U i)))
 cokernels and their product. -/
 def mapQuotientProductIso :
     F.obj (∏ᶜ fun i ↦ cokernel (U i).arrow) ≅ ∏ᶜ fun i ↦ cokernel ((V) i).arrow :=
-  PreservesProduct.iso F _ ≪≫ Pi.mapIso (fun i ↦ F.mapQuotientIso (U i))
+  PreservesProduct.iso F _ ≪≫ Pi.mapIso (fun i ↦ F.mapCokernelArrowIso (U i))
 
 @[reassoc (attr := simp)]
 theorem mapQuotientProductIso_hom_π (i : I) :
     (F.mapQuotientProductIso U).hom ≫ Pi.π _ i =
-      F.map (Pi.π (fun j ↦ cokernel (U j).arrow) i) ≫ (F.mapQuotientIso (U i)).hom := by
+      F.map (Pi.π (fun j ↦ cokernel (U j).arrow) i) ≫ (F.mapCokernelArrowIso (U i)).hom := by
   rw [mapQuotientProductIso, Iso.trans_hom, Category.assoc, PreservesProduct.iso_hom]
-  change piComparison F _ ≫ Limits.Pi.map (fun j ↦ (F.mapQuotientIso (U j)).hom) ≫ _ = _
+  change piComparison F _ ≫ Limits.Pi.map (fun j ↦ (F.mapCokernelArrowIso (U j)).hom) ≫ _ = _
   rw [Pi.map_π, ← Category.assoc, piComparison_comp_π]
 
 @[reassoc (attr := simp)]
@@ -99,7 +75,7 @@ theorem map_quotientDiagonal :
       Subobject.quotientDiagonal (V) := by
   ext i
   rw [Category.assoc, mapQuotientProductIso_hom_π, ← Category.assoc, ← F.map_comp,
-    Subobject.quotientDiagonal_π, map_π_mapQuotientIso_hom, Subobject.quotientDiagonal_π]
+    Subobject.quotientDiagonal_π, map_π_mapCokernelArrowIso_hom, Subobject.quotientDiagonal_π]
 
 /-- The comparison tests epimorphy on the recomputed diagonal. -/
 theorem epi_map_quotientDiagonal_iff :
