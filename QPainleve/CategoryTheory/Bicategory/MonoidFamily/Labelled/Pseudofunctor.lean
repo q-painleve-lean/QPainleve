@@ -28,7 +28,7 @@ namespace CategoryTheory.Pseudofunctor.MonoidFamily
 variable {B : Type*} [Category* B] {F : LocallyDiscrete B ⥤ᵖ Cat.{v, u}}
     [∀ X, MonoidalCategory (F.obj X)]
     [∀ {X Y} (f : X ⟶ Y), (F.map f).toFunctor.LaxMonoidal]
-    [∀ X, Balanced (F.obj X)] [∀ X, HasImages (F.obj X)] [∀ X, HasEqualizers (F.obj X)]
+    [∀ X, HasImages (F.obj X)]
     (A : MonoidFamily F) (I G : Type*) {X Y Z : LocallyDiscrete B}
 
 private theorem map_hom (f : X ⟶ Y) {M N : Labelled I G (A.obj X).X} (g : M ⟶ N) :
@@ -43,7 +43,8 @@ private theorem id_hom (M : Labelled I G (A.obj X).X) :
   rw [labelledId_hom_app_iso]
   exact A.reindexId_hom_app_hom M.W
 
-variable [∀ {X Y} (f : X ⟶ Y), (F.map f).toFunctor.PreservesEpimorphisms]
+variable [∀ X, Balanced (F.obj X)] [∀ X, HasEqualizers (F.obj X)]
+    [∀ {X Y} (f : X ⟶ Y), (F.map f).toFunctor.PreservesEpimorphisms]
 
 private theorem comp_hom (f : X ⟶ Y) (g : Y ⟶ Z) (k : X ⟶ Z) (w : f ≫ g = k)
     (M : Labelled I G (A.obj X).X) :

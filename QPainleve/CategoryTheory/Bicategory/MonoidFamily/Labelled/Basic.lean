@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled.Image
+import QPainleve.CategoryTheory.Subobject.Image
 public import QPainleve.CategoryTheory.Bicategory.MonoidFamily
 public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled.Comap
 
@@ -29,7 +30,7 @@ namespace CategoryTheory.Pseudofunctor.MonoidFamily
 variable {B : Type*} [Category* B] {F : LocallyDiscrete B ⥤ᵖ Cat.{v, u}}
     [∀ X, MonoidalCategory (F.obj X)]
     [∀ {X Y} (f : X ⟶ Y), (F.map f).toFunctor.LaxMonoidal]
-    [∀ X, Balanced (F.obj X)] [∀ X, HasImages (F.obj X)] [∀ X, HasEqualizers (F.obj X)]
+    [∀ X, HasImages (F.obj X)]
     (A : MonoidFamily F) (I G : Type*) {X Y Z : LocallyDiscrete B}
 
 /-- Reindex modules and carry all labelled subobjects to pullback images. -/
@@ -79,7 +80,8 @@ variable {I G}
 @[simp] theorem labelledId_inv_app_iso (M : Labelled I G (A.obj X).X) :
     ((A.labelledId I G X).inv.app M).iso = ((A.reindexId X).app M.W).symm := by rfl
 
-variable [∀ {X Y} (f : X ⟶ Y), (F.map f).toFunctor.PreservesEpimorphisms]
+variable [∀ X, Balanced (F.obj X)] [∀ X, HasEqualizers (F.obj X)]
+    [∀ {X Y} (f : X ⟶ Y), (F.map f).toFunctor.PreservesEpimorphisms]
 
 private theorem comp_step (f : X ⟶ Y) (g : Y ⟶ Z) (k : X ⟶ Z) (w : f ≫ g = k)
     (M : Labelled I G (A.obj X).X) (i : I) (n : G) :

@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.CategoryTheory.Subobject.Image
 public import QPainleve.CategoryTheory.Subobject.MapIso
 public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled.Basic
 public import TauCeti.CategoryTheory.Monoidal.Mod.Map
@@ -25,7 +24,7 @@ open scoped CategoryTheory.Obj
 
 namespace CategoryTheory.Functor
 
-variable {C D : Type*} [Category* C] [Category* D] [Balanced D] [HasImages D] [HasEqualizers D]
+variable {C D : Type*} [Category* C] [Category* D] [HasImages D]
     (F : C ⥤ D)
 
 /-- Transport along an isomorphism commutes with forming the image of
@@ -33,11 +32,9 @@ the mapped subobject. -/
 theorem imageSubobject_map_mapIsoToOrderIso {M N : C} (e : M ≅ N) (U : Subobject M) :
     imageSubobject (F.map (Subobject.mapIsoToOrderIso e U).arrow) =
       Subobject.mapIsoToOrderIso (F.mapIso e) (imageSubobject (F.map U.arrow)) := by
-  rw [Subobject.mapIsoToOrderIso_apply, Subobject.mapIsoToOrderIso_apply,
-    ← Subobject.exists_iso_map (F.mapIso e).hom, Subobject.exists_obj_imageSubobject]
-  conv_lhs => rw [← Subobject.mk_arrow U, Subobject.map_mk]
-  rw [imageSubobject_map_mk_arrow, map_comp]
-  rfl
+  symm
+  apply Subobject.map_imageSubobject_of_iso (F.mapIso (Subobject.mapIsoToOrderIsoObjIso e U))
+  rw [mapIso_hom, mapIso_hom, ← map_comp, Subobject.mapIsoToOrderIsoObjIso_hom_arrow, map_comp]
 
 /-- Image of a subobject after applying a functor. -/
 abbrev imageStep {M : C} (U : Subobject M) : Subobject (F.obj M) :=
