@@ -38,12 +38,16 @@ namespace Submodule
 
 /-- Flatness of the quotient follows from flatness of its pieces on
 a directed cover. The denominator need not lie in the covering submodules. -/
-theorem flat_quotient_of_directed {P : ι → Submodule R M} (Q : Submodule R M)
+theorem flat_quotient_of_directed {A : Type*} [Ring A] [SMul R A] [Module A M]
+    [IsScalarTower R A M] {P : ι → Submodule A M} (Q : Submodule A M)
     (hd : Directed (· ≤ ·) P) (he : ⨆ i, P i = ⊤)
     (hf : ∀ i, Module.Flat R ((P i).Subquotient Q)) : Module.Flat R (M ⧸ Q) := by
-  refine Module.Flat.of_directed_iSup_eq_top (P := fun i ↦ (P i).map Q.mkQ)
-    (hd.mono_comp (· ≤ ·) (show Monotone (map Q.mkQ) from fun _ _ h ↦ map_mono h)) ?_ fun i ↦ ?_
-  · rw [← map_iSup, he, map_top, range_mkQ]
-  · exact Module.Flat.of_linearEquiv ((P i).quotientComapSubtypeEquivMapMkQ Q).symm
+  refine Module.Flat.of_directed_iSup_eq_top
+    (P := fun i ↦ ((P i).map Q.mkQ).restrictScalars R)
+    (hd.mono_comp (· ≤ ·) (show Monotone (fun U : Submodule A M ↦
+      (U.map Q.mkQ).restrictScalars R) from fun _ _ h ↦ map_mono h)) ?_ fun i ↦ ?_
+  · rw [← restrictScalars_iSup, restrictScalars_eq_top_iff, ← map_iSup, he, map_top, range_mkQ]
+  · exact Module.Flat.of_linearEquiv
+      (((P i).quotientComapSubtypeEquivMapMkQ Q).restrictScalars R).symm
 
 end Submodule

@@ -23,13 +23,16 @@ open Module LinearMap
 namespace Submodule
 
 variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
-    {F : ℤ → Submodule R M} (ha : Antitone F)
+
+section
+
+variable {A : Type*} [Ring A] [SMul R A] [Module A M] [IsScalarTower R A M]
+    {F : ℤ → Submodule A M} (ha : Antitone F)
 
 variable (hex : ⨆ j, F j = ⊤) {c : ℤ}
     (hp : ∀ j < c, Module.Flat R ((F j).Subquotient (F (j + 1))))
 
-include ha hex hp
-
+include ha hex hp in
 /-- Principal parts are flat if all earlier grades are flat. -/
 theorem flat_quotient_of_flat_grades : Module.Flat R (M ⧸ F c) := by
   refine flat_quotient_of_directed (F c) ha.directed_le hex fun j ↦ ?_
@@ -38,6 +41,12 @@ theorem flat_quotient_of_flat_grades : Module.Flat R (M ⧸ F c) := by
   · have := Subquotient.subsingleton_iff.mpr (ha hj)
     infer_instance
 
+end
+
+variable {F : ℤ → Submodule R M} (ha : Antitone F) (hex : ⨆ j, F j = ⊤) {c : ℤ}
+    (hp : ∀ j < c, Module.Flat R ((F j).Subquotient (F (j + 1))))
+
+include ha hex hp in
 /-- Every step with flat earlier grades embeds universally. -/
 theorem isPure_subtype_of_flat_grades : (F c).subtype.IsPure := by
   have := flat_quotient_of_flat_grades ha hex hp
