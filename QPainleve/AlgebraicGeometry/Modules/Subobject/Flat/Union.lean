@@ -6,8 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Directed
-public import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Flat.Basic
-public import TauCeti.AlgebraicGeometry.VectorBundle.Stalk
+public import QPainleve.AlgebraicGeometry.Modules.Flat.LocallyFree
 import QPainleve.RingTheory.Flat.Directed
 
 /-! # Flatness from a cofinal system of intersections
@@ -70,10 +69,7 @@ any base over which the scheme is flat. -/
 theorem isFlatOver_of_coinitial_isFiniteLocallyFree (π : X ⟶ S) [Flat π]
     (hf : ∀ j, isFiniteLocallyFree X (⨅ i, P i (c j i) : Subobject M)) :
     M.IsFlatOver π := by
-  refine IsFlatOver.of_coinitial_intersections ha he hc hb fun j ↦ ?_
-  let E : TauCeti.AlgebraicGeometry.FiniteLocallyFreeSheaf X := ⟨_, hf j⟩
-  have (x : X) : Module.Free (X.presheaf.stalk x) (E.obj.presheaf.stalk x) :=
-    E.free_stalk x
-  exact IsFlatOver.of_flat (M := E.obj) π
+  exact IsFlatOver.of_coinitial_intersections ha he hc hb fun j ↦
+    isFlatOver_of_isFiniteLocallyFree π (hf j)
 
 end AlgebraicGeometry.Scheme.Modules

@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Descent.Realization
+import QPainleve.AlgebraicGeometry.Modules.Descent.Labelled.Property
 
 /-!
 # Effective fpqc descent of filtered modules
@@ -61,43 +62,32 @@ theorem hasDescentStructure_iff_existsUnique_filtered (Z : LocalStructures I ℤ
     (hZ : ∀ l, Q[l] (Z l).labelled) :
     HasDescentStructure a Z ↔
       ∃! X : S, P X.labelled ∧ Z = restrictDescentStructure a u X := by
-  refine (hasDescentStructure_iff_existsUnique a u Z hf
-    (fun l ↦ (filteredAt_iff.mp (hZ l)).1.universal.quasi)).trans ?_
-  apply existsUnique_congr
-  intro X
-  apply and_congr_left
-  intro h
-  have ht : P X.labelled := by
-    apply (filteredAt_iff_restrictDescentStructure a p hp hq hc w d e u X hf).mpr
-    rw [← h]
-    exact hZ
-  exact ⟨fun _ ↦ ht, fun _ ↦ (filteredAt_iff.mp ht).1.universal.quasi⟩
+  exact hasDescentStructure_iff_existsUnique_of_property a u hf P (fun l ↦ Q[l])
+    (fun X ↦ (filteredAt_iff_restrictDescentStructure a p hp hq hc w d e u X hf).mpr)
+    Z hZ (fun l ↦ (filteredAt_iff.mp (hZ l)).1.universal.quasi)
 
 /-- For a fixed realization, global filtered structures correspond bijectively
 to compatible local filtered structures. -/
 def filteredDescentEquiv :
     {X : S // P X.labelled} ≃
       {Z : LocalStructures I ℤ B Δ // (∀ l, Q[l] (Z l).labelled) ∧ HasDescentStructure a Z} := by
-  refine Equiv.ofBijective (fun X ↦ ⟨restrictDescentStructure a u X.val,
-    (filteredAt_iff_restrictDescentStructure a p hp hq hc w d e u X.val hf).mp X.property,
-    hasDescentStructure_restrict a u X.val⟩) ⟨?_, ?_⟩
-  · intro X X' h
-    exact Subtype.ext (restrictDescentStructure_injective a u hf (congrArg Subtype.val h))
-  · rintro ⟨Z, hZ, h⟩
-    obtain ⟨X, ⟨hX, he⟩, _⟩ :=
-      (hasDescentStructure_iff_existsUnique_filtered a p hp hq hc w d e u hf Z hZ).mp h
-    exact ⟨⟨X, hX⟩, Subtype.ext he.symm⟩
+  exact descentStructureEquiv a u hf P (fun l ↦ Q[l])
+    (fun X ↦ filteredAt_iff_restrictDescentStructure a p hp hq hc w d e u X hf)
+    (fun _ _ h ↦ (filteredAt_iff.mp h).1.universal.quasi)
 
 local notation "Φ" => filteredDescentEquiv a p hp hq hc w d e u hf
 
 @[simp] theorem filteredDescentEquiv_apply (X : {X : S // P X.labelled}) :
-    (Φ X).val = restrictDescentStructure a u X.val := by rfl
+    (Φ X).val = restrictDescentStructure a u X.val := by
+  unfold filteredDescentEquiv
+  exact descentStructureEquiv_apply ..
 
 @[simp] theorem restrictDescentStructure_symm
     (Z : {Z : LocalStructures I ℤ B Δ //
       (∀ l, Q[l] (Z l).labelled) ∧ HasDescentStructure a Z}) :
-    restrictDescentStructure a u ((Φ).symm Z).val = Z.val :=
-  congrArg Subtype.val ((Φ).apply_symm_apply Z)
+    restrictDescentStructure a u ((Φ).symm Z).val = Z.val := by
+  unfold filteredDescentEquiv
+  exact restrictDescentStructure_descentStructureEquiv_symm ..
 
 /-- Descent on a prescribed realization, expressed by unique lifts of the
 underlying identifications to filtered isomorphisms. -/
@@ -106,16 +96,10 @@ theorem hasDescentStructure_iff_filtered_lifts (Z : LocalStructures I ℤ B Δ)
     HasDescentStructure a Z ↔ ∃! X : S, ∃ hX : P X.labelled, ∀ l,
       ∃! t : (⟨(Z l).labelled, hZ l⟩ : Filtered (k l) w (r l) (b l) d e) ⟶
         (F[l]).obj ⟨X.labelled, hX⟩, t.hom.iso.hom.hom = (E[l]).inv := by
-  refine (hasDescentStructure_iff_existsUnique_filtered a p hp hq hc w d e u hf Z hZ).trans ?_
-  apply existsUnique_congr
-  intro X
-  constructor
-  · rintro ⟨hX, h⟩
-    exact ⟨hX, (eq_restrictDescentStructure_iff_filtered_lifts a p hp hq hc w d e u X Z
-      hX hZ).mp h⟩
-  · rintro ⟨hX, h⟩
-    exact ⟨hX, (eq_restrictDescentStructure_iff_filtered_lifts a p hp hq hc w d e u X Z
-      hX hZ).mpr h⟩
+  exact hasDescentStructure_iff_full_lifts a u hf P (fun l ↦ Q[l])
+    (fun X ↦ (filteredAt_iff_restrictDescentStructure a p hp hq hc w d e u X hf).mpr)
+    (fun l M ↦ ((F[l]).obj M).property) Z hZ
+    (fun l ↦ (filteredAt_iff.mp (hZ l)).1.universal.quasi)
 
 /-- Effective descent including the construction of the underlying quasicoherent
 sheaf. The action and the steps are unique on this realization, and the prescribed
@@ -127,8 +111,9 @@ theorem effective_filtered (Z : LocalStructures I ℤ B Δ)
         ∃! t : (⟨(Z l).labelled, hZ l⟩ : Filtered (k l) w (r l) (b l) d e) ⟶
           (F[l]).obj ⟨X.labelled, hX⟩,
             t.hom.iso.hom.hom = (qcohPullbackIsoOfToDescentDataIso v l).inv := by
-  have := Pseudofunctor.isEquivalence_toDescentData qcohPseudofunctor f hf
-  let v := (qcohPseudofunctor.toDescentData f).objObjPreimageIso Δ
-  exact ⟨_, v, (hasDescentStructure_iff_filtered_lifts a p hp hq hc w d e v hf Z hZ).mp h⟩
+  exact HasDescentStructure.effective_of_property a hf P (fun l ↦ Q[l])
+    (fun l M ↦ ((F[l]).obj M).property) Z hZ
+    (fun l ↦ (filteredAt_iff.mp (hZ l)).1.universal.quasi) h
+    (fun _ v X ↦ (filteredAt_iff_restrictDescentStructure a p hp hq hc w d e v X hf).mpr)
 
 end AlgebraicGeometry.Scheme.Modules.Filtration

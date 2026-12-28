@@ -6,8 +6,9 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Action
-public import QPainleve.ToricQConnection.Filtration.Sheaf.Window
-public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled.Basic
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Step
+public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled.Window.Basic
+public import QPainleve.ToricQConnection.Filtration.Sheaf.Window.Basic
 
 /-!
 # Filtered modules over a sheaf of algebras
@@ -82,6 +83,8 @@ theorem filteredAt_iff : filteredAt j w q c d e X ↔
 
 namespace Filtered
 
+export Mod.Labelled.Restricted (window window_eq_iInf)
+
 /-- The faithful projection to the underlying sheaf of modules.
 The map equation compares arrows whose domains and codomains must agree definitionally. -/
 @[expose] def underlying : Filtered j w q c d e ⥤ Y.Modules :=
@@ -97,13 +100,6 @@ instance : (underlying (j := j) (w := w) (q := q) (c := c) (d := d) (e := e)).Fa
 
 @[simp] theorem underlying_map {V W : Filtered j w q c d e} (f : V ⟶ W) :
     underlying.map f = f.hom.iso.hom.hom := by rfl
-
-/-- The intersection at any index, including Euler characteristic zero. -/
-def window (V : Filtered j w q c d e) (t : I → ℤ) : Subobject V.obj.W.X :=
-  ⨅ i, V.obj.step i (t i)
-
-theorem window_eq_iInf (V : Filtered j w q c d e) (t : I → ℤ) :
-    window V t = ⨅ i, V.obj.step i (t i) := by rfl
 
 section
 
@@ -131,13 +127,6 @@ theorem window_of_underlyingSteps {D' : Type*} {H : D' → Y.Modules}
 
 end
 
-/-- Morphisms carry recomputed intersections onto the corresponding intersections. -/
-theorem map_window {V W : Filtered j w q c d e} (f : V ⟶ W) (t : I → ℤ) :
-    Subobject.mapIsoToOrderIso ((Mod.forget _).mapIso f.hom.iso) (window V t) =
-      window W t := by
-  erw [window, window, OrderIso.map_iInf]
-  exact iInf_congr fun i ↦ f.hom.map_step i (t i)
-
 /-- A module isomorphism lifts uniquely to the filtered groupoid precisely when
 it carries every step onto the corresponding step. -/
 theorem existsUnique_hom_iff {X Z : Filtered j w q c d e} (g : X.obj.W ≅ Z.obj.W) :
@@ -148,16 +137,22 @@ theorem existsUnique_hom_iff {X Z : Filtered j w q c d e} (g : X.obj.W ≅ Z.obj
 
 /-- The window of positive Euler characteristic has that rank. -/
 theorem window_rank (V : Filtered j w q c d e) {t : I → ℤ} (ht : 0 < e - t ⬝ᵥ d) :
-    isVectorBundleOfRank Y (e - t ⬝ᵥ d).toNat (window V t : Y.Modules) :=
-  (allWindows_iff.mp V.property.2 t).fixedRank ht
+    isVectorBundleOfRank Y (e - t ⬝ᵥ d).toNat (window V t : Y.Modules) := by
+  rw [window_eq_iInf]
+  exact (allWindows_iff.mp V.property.2 t).fixedRank ht
+
+/-- A window of Euler characteristic one is an invertible sheaf. -/
+theorem window_invertible (V : Filtered j w q c d e) (t : I → ℤ) (ht : e - t ⬝ᵥ d = 1) :
+    TauCeti.AlgebraicGeometry.SheafOfModules.isInvertible Y (window V t) := by
+  rw [← isVectorBundleOfRank_one]
+  have h := window_rank V (t := t) (by omega)
+  rwa [ht, Int.toNat_one] at h
 
 /-- Any intersection with negative Euler characteristic vanishes. -/
 theorem window_eq_bot (V : Filtered j w q c d e) {t : I → ℤ} (ht : e - t ⬝ᵥ d < 0) :
     window V t = ⊥ := by
-  have h := (allWindows_iff.mp V.property.2 t).vanish ht (𝟙 Y)
-  apply_fun Subobject.mapIsoToOrderIso ((pullbackId Y).app V.obj.W.X) at h
-  rw [OrderIso.map_iInf, OrderIso.map_bot] at h
-  simpa only [Subobject.mapIsoToOrderIso_apply, Iso.app_hom, pulled_id, window_eq_iInf] using h
+  rw [window_eq_iInf]
+  exact (allWindows_iff.mp V.property.2 t).iInf_eq_bot ht
 
 end Filtered
 

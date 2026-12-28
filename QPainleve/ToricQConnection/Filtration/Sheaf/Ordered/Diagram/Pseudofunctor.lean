@@ -45,7 +45,7 @@ local notation "F" => E.Fibre w d
 abbrev reindex (f : X ⟶ Y) : F Y ⥤ F X :=
   letI : IsMonHom (N := (pullback (S.map f)).obj (algebraAt A Y).X) (algebraAtMap A f).hom :=
     (algebraAtMap A f).isMonHom_hom
-  Ordered.rescaledBaseChange (S.map f) (algebraAtMap A f).hom (E.map_image f) (E.map_ray f)
+  Ordered.baseChange (S.map f) (algebraAtMap A f).hom (E.map_image f) (E.map_ray f)
 
 /-- Reindexing before imposing the conditions gives the underlying labelled object
 of the ordered base change. -/

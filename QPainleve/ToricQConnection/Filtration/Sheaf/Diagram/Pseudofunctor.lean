@@ -41,12 +41,8 @@ local notation "F" => E.Fibre w d e
 
 /-- The transition functor on each module fibre. -/
 abbrev baseChange (f : X ⟶ Y) : F Y ⥤ F X :=
-  letI : IsMonHom (N := (pullback (S.map f)).obj (algebraAt A Y).X) (algebraAtMap A f).hom :=
-    (algebraAtMap A f).isMonHom_hom
-  let t := fun m ↦ (E.exists_transition f m).choose
-  letI : ∀ m, Epi (t m) := fun m ↦ (E.exists_transition f m).choose_spec.1
-  Filtered.baseChange (S.map f) (algebraAtMap A f).hom t
-    (fun m ↦ (E.exists_transition f m).choose_spec.2) (E.map_q f) (E.map_section f)
+  Filtered.baseChange (S.map f) (algebraAtMap A f).hom (E.transition f)
+    (E.transition_map f) (E.map_q f) (E.map_section f)
 
 /-- Reindexing before imposing the conditions gives the underlying labelled object
 of the filtered base change. -/

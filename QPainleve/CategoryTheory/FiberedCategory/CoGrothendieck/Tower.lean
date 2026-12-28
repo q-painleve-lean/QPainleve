@@ -88,6 +88,12 @@ variable (y : G.obj ⟨op (⟨V, x⟩ : ∫ᶜ F)⟩)
 local notation "pair " x:arg y:arg =>
   Fiber.mk (p := towerForget F G) (a := ⟨⟨_, x⟩, y⟩) rfl
 
+/-- The fibre projection retains the base component of a vertical arrow. -/
+@[simp] theorem fiberInclusion_map_projection_map
+    {X Y : Fiber (towerForget F G) U} (g : X ⟶ Y) :
+    fiberInclusion.map ((Fiber.projection (forget G) (forget F) U).map g) =
+      (fiberInclusion.map g).base := by rfl
+
 /-- The pullback of a pair is computed by the two original pseudofunctors. -/
 @[simp] theorem towerCleavage_obj :
     fiberInclusion.obj ((towerCleavage F G).obj f (pair x y)) =

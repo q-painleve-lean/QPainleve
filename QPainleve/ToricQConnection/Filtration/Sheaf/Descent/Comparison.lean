@@ -64,15 +64,7 @@ theorem existsUnique_comparison
     (hy : ∀ l, (y l).hom.iso.hom.hom = (qcohPullbackIsoOfToDescentDataIso v l).inv) :
     ∃! g : (⟨X.labelled, hX⟩ : Filtered j w q c d e) ⟶ ⟨Y'.labelled, hY⟩,
       ∀ l, x l ≫ (F[l]).map g = y l := by
-  refine ((P).fullyFaithfulι.homEquiv
-    (X := ⟨X.labelled, hX⟩) (Y := ⟨Y'.labelled, hY⟩)).existsUnique_congr
-      (q := fun g ↦ ∀ l, (x l).hom ≫
-        ((pullback (f l)).mapLabelled ⋙ Mod.Labelled.restrict (a l)).map g =
-        (y l).hom) ?_ |>.mpr ?_
-  · intro g
-    exact forall_congr' fun l ↦ ⟨fun h ↦ congrArg (fun z ↦ z.hom) h,
-      fun h ↦ ObjectProperty.hom_ext _ h⟩
-  · exact Filtration.existsUnique_comparison a hf u v X Y' Z
-      (fun l ↦ (x l).hom) (fun l ↦ (y l).hom) hx hy
+  exact existsUnique_comparison_fullSubcategory a P (fun l ↦ Q[l])
+    (fun l M ↦ ((F[l]).obj M).property) hf u v X hX Y' hY Z hZ x y hx hy
 
 end AlgebraicGeometry.Scheme.Modules.Filtration.Filtered

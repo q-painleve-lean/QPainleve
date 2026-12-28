@@ -7,7 +7,6 @@ module
 
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Ordered.Rescaling
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.ScalarFlag.BaseChange
-public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled.Comap
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Pullback
 
 /-! # Base change for ordered ray filtrations -/
@@ -119,7 +118,7 @@ theorem IsOrdered.mapLabelled {X : RayDiagram n A} (h : IsOrdered j w b t d X) :
 include hp hbt in
 /-- Each new ray operator and its eigenvalues can differ from their
 pullbacks by a common scalar. Preservation needs no invertibility. -/
-theorem IsOrdered.baseChange_rescale {X : RayDiagram n A} (h : IsOrdered j w b t d X) :
+theorem IsOrdered.baseChange {X : RayDiagram n A} (h : IsOrdered j w b t d X) :
     IsOrdered k w c s d (((pullback f).mapLabelled ⋙ Labelled.restrict a).obj X) := by
   choose u hu he using hbt
   refine (IsOrdered.restrict_iff (j := fun m ↦ (pullback f).map (j m))
@@ -132,28 +131,28 @@ namespace Ordered
 
 /-- Pull back with independently normalized ray operators. Only the existence
 of the scalar comparisons is needed. -/
-@[expose] def rescaledBaseChange : Ordered j w b t d ⥤ Ordered k w c s d :=
+@[expose] def baseChange : Ordered j w b t d ⥤ Ordered k w c s d :=
   ObjectProperty.lift (IsOrdered k w c s d) (ObjectProperty.ι (IsOrdered j w b t d) ⋙
     (pullback f).mapLabelled ⋙ Labelled.restrict a)
-      fun X ↦ X.property.baseChange_rescale f a hp hbt
+      fun X ↦ X.property.baseChange f a hp hbt
 
-local notation "F" => rescaledBaseChange (w := w) (d := d) f a hp hbt
+local notation "F" => baseChange (w := w) (d := d) f a hp hbt
 
-@[simp] theorem rescaledBaseChange_module (X : Ordered j w b t d) :
+@[simp] theorem baseChange_module (X : Ordered j w b t d) :
     ((F).obj X).obj.W = (Mod.comap a).obj (((pullback f).mapMod A).obj X.obj.W) := by rfl
 
-@[simp] theorem rescaledBaseChange_filtration (X : Ordered j w b t d) (i : I) (r : ℤ) :
+@[simp] theorem baseChange_filtration (X : Ordered j w b t d) (i : I) (r : ℤ) :
     filtration ((F).obj X).obj i r = pulled f (filtration X.obj i r) := by
   change filtration ((Labelled.restrict a).obj ((pullback f).mapLabelled.obj X.obj)) i r = _
   rw [filtration_restrict, filtration_mapLabelled]
 
-@[simp] theorem rescaledBaseChange_flag (X : Ordered j w b t d) (i : I) (r : Fin (n i + 1)) :
+@[simp] theorem baseChange_flag (X : Ordered j w b t d) (i : I) (r : Fin (n i + 1)) :
     flag ((F).obj X).obj i r = pulled f (flag X.obj i r) := by
   change flag ((Labelled.restrict a).obj ((pullback f).mapLabelled.obj X.obj)) i r = _
   rw [flag_restrict, flag_mapLabelled]
   rfl
 
-@[simp] theorem rescaledBaseChange_map_hom {X Z : Ordered j w b t d} (g : X ⟶ Z) :
+@[simp] theorem baseChange_map_hom {X Z : Ordered j w b t d} (g : X ⟶ Z) :
     ((F).map g).hom.iso.hom.hom = (pullback f).map g.hom.iso.hom.hom := by rfl
 
 end Ordered
@@ -161,17 +160,14 @@ end Ordered
 variable (hb : ∀ i, c i ≫ a = ε (pullback f) ≫ (pullback f).map (b i))
     (ht : ∀ i r, f.appTop (t i r) = s i r)
 
-include hp hb ht
-
-/-- The pullback used by strict descent data, with all comparison scalars equal to one. -/
-abbrev Ordered.baseChange : Ordered j w b t d ⥤ Ordered k w c s d :=
-  Ordered.rescaledBaseChange f a hp fun i ↦
-    ⟨1, by rw [globalSectionsSmul_one, Category.id_comp, hb], fun r ↦ by rw [mul_one, ht]⟩
-
-/-- Pullback preserves the conditions when the boundary operators and
-their prescribed scalars agree with their pullbacks. -/
-theorem IsOrdered.baseChange {X : RayDiagram n A} (h : IsOrdered j w b t d X) :
-    IsOrdered k w c s d (((pullback f).mapLabelled ⋙ Labelled.restrict a).obj X) :=
-  ((Ordered.baseChange f a hp hb ht).obj ⟨X, h⟩).property
+omit [MonObj A] [MonObj B] [IsMonHom a] in
+include hb ht in
+/-- Strict comparisons of boundary sections and eigenvalues give the
+scalar-one equalities used both by pullback and by fpqc detection. -/
+theorem rayComparison_one (i : I) :
+    c i ≫ a = globalSectionsSmul _ 1 ≫ ε (pullback f) ≫ (pullback f).map (b i) ∧
+      ∀ r, s i r = f.appTop (t i r) * 1 := by
+  rw [globalSectionsSmul_one, Category.id_comp, hb]
+  exact ⟨rfl, fun r ↦ by rw [mul_one, ht]⟩
 
 end AlgebraicGeometry.Scheme.Modules.Filtration

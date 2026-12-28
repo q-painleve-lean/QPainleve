@@ -29,18 +29,21 @@ theorem range_blockTriangular_sub_left :
     ext x <;> simp [sub_smul]
   rw [he, range_comp_of_range_eq_top _ Submodule.range_snd]
 
+/-- The shifted endomorphism factors through the row and the first inclusion. -/
+theorem blockTriangular_sub_right :
+    T - b • 1 = inl R V W ∘ₗ (((a - b) • LinearMap.id).coprod C) := by
+  ext x <;> simp [sub_smul]
+
 /-- The upper bound for the exchanged step is the kernel of (a−b,C). -/
 theorem ker_blockTriangular_sub_right :
     ker (T - b • 1) = ker (((a - b) • LinearMap.id).coprod C) := by
-  ext x
-  simp [Prod.ext_iff, sub_smul, sub_add_eq_add_sub]
+  rw [blockTriangular_sub_right, ker_comp_of_ker_eq_bot _ (by simp)]
 
 theorem range_blockTriangular_sub_right_of_row
     (hs : Function.Surjective (((a - b) • LinearMap.id).coprod C)) :
     range (T - b • 1) = ker (snd R V W) := by
-  have he : T - b • 1 = inl R V W ∘ₗ (((a - b) • LinearMap.id).coprod C) := by
-    ext x <;> simp [sub_smul]
-  rw [he, range_comp_of_range_eq_top _ (range_eq_top.mpr hs), range_inl, ker_snd]
+  rw [blockTriangular_sub_right, range_comp_of_range_eq_top _ (range_eq_top.mpr hs),
+    range_inl, ker_snd]
 
 end End
 

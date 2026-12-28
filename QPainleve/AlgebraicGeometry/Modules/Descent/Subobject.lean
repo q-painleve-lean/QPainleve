@@ -31,6 +31,30 @@ abbrev SubobjectsCommute {R : Scheme.{u}} {i j : J} {p : R ⟶ T i} {q : R ⟶ T
     (s : CommSq p q (f i) (f j)) : Prop :=
   Subobject.mapIsoToOrderIso (descentTransitionIso D s) (pulled p (U i)) = pulled q (U j)
 
+/-- Compatibility across an overlap is symmetric in its two projections. -/
+theorem SubobjectsCommute.flip {R : Scheme.{u}} {i j : J} {p : R ⟶ T i} {q : R ⟶ T j}
+    {s : CommSq p q (f i) (f j)} (h : SubobjectsCommute D U s) :
+    SubobjectsCommute D U s.flip := by
+  have he : (descentTransitionIso D s).symm = descentTransitionIso D s.flip :=
+    Iso.ext (descentTransitionIso_inv D s)
+  unfold SubobjectsCommute
+  rw [← he]
+  exact Subobject.inv_eq_of_mapIso_eq _ h
+
+/-- Two consecutive overlap identifications also identify the first and last steps. -/
+theorem SubobjectsCommute.trans {R : Scheme.{u}} {i j k : J}
+    {p : R ⟶ T i} {q : R ⟶ T j} {r : R ⟶ T k}
+    {s : CommSq p q (f i) (f j)} {t : CommSq q r (f j) (f k)}
+    (h : SubobjectsCommute D U s) (h' : SubobjectsCommute D U t) :
+    SubobjectsCommute D U (show CommSq p r (f i) (f k) from ⟨s.w.trans t.w⟩) := by
+  have he : descentTransitionIso D s ≪≫ descentTransitionIso D t =
+      descentTransitionIso D (show CommSq p r (f i) (f k) from ⟨s.w.trans t.w⟩) :=
+    Iso.ext (descentTransition_comp D s t)
+  unfold SubobjectsCommute
+  rw [← he]
+  exact (Subobject.map_comp _ _ _).trans ((congrArg
+    (Subobject.mapIsoToOrderIso (descentTransitionIso D t)) h).trans h')
+
 /-- It suffices to check compatibility on the pairwise fibre products. -/
 abbrev HasDescentSubobjects : Prop :=
   ∀ i j, SubobjectsCommute D U (i := i) (j := j) (IsPullback.of_hasPullback (f i) (f j)).toCommSq

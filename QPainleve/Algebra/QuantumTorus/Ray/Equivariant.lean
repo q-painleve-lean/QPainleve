@@ -25,6 +25,37 @@ variable {N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fin 2
     [IsScalarTower R A M] (a : OrientedTorus o h q →ₐ[R] A) {v : N}
     {m : Dual ℤ N} (hm : m v = 1)
 
+/-- Translation of an arbitrary integer-indexed family by the degree on a ray. -/
+def IsRayEquivariant (v : N) (P : ℤ → Submodule R M) : Prop :=
+  ∀ (n : Dual ℤ N) i, a (of (ofAdd n)) • P i = P (i + n v)
+
+theorem isRayEquivariant_def (v : N) (P : ℤ → Submodule R M) :
+    IsRayEquivariant a v P ↔ ∀ (n : Dual ℤ N) i, a (of (ofAdd n)) • P i = P (i + n v) := by
+  rfl
+
+section
+
+variable {a} {P : ℤ → Submodule R M} (hp : IsRayEquivariant a v P)
+
+include hp
+
+/-- A monomial reflects membership in the step it translates. -/
+theorem IsRayEquivariant.smul_mem_iff (m : Dual ℤ N) (n : ℤ) (x : M) :
+    a (of (ofAdd m)) • x ∈ P (n + m v) ↔ x ∈ P n := by
+  rw [← (isRayEquivariant_def _ _ _).mp hp m n]
+  rw [← SetLike.mem_coe, Submodule.coe_pointwise_smul, ← SetLike.mem_coe (p := P n)]
+  have hu := (TwistedMonoidAlgebra.isUnit_of (α := orientedFactor o h q) (ofAdd m)).map a
+  exact Function.Injective.mem_set_image (hu.isSMulRegular M)
+
+/-- Every monomial preserves the intersection of a row. -/
+theorem IsRayEquivariant.smul_mem_iInf (m : Dual ℤ N) {x : M} (hx : x ∈ ⨅ n, P n) :
+    a (of (ofAdd m)) • x ∈ ⨅ n, P n := by
+  refine (Submodule.mem_iInf _).mpr fun n ↦ ?_
+  simpa only [sub_add_cancel] using (hp.smul_mem_iff m (n - m v) x).mpr
+    ((Submodule.mem_iInf _).mp hx _)
+
+end
+
 local notation "p" => rayOperatorEquiv o h q hm a
 local notation "β" => o.intersectionForm v
 
@@ -35,14 +66,6 @@ theorem of_smul_eq_ordered (n : Dual ℤ N) (L : Submodule R M) :
   conv_rhs => rw [← mul_smul]
   exact Submodule.units_map_algebraMap_smul (A := A)
     (q ^ weight (n v, n (o.transverse h m))) (((p).X ^ n v * (p).F ^ n (o.transverse h m)) • L)
-
-/-- Translation of an arbitrary integer-indexed family by the degree on a ray. -/
-def IsRayEquivariant (v : N) (P : ℤ → Submodule R M) : Prop :=
-  ∀ (n : Dual ℤ N) i, a (of (ofAdd n)) • P i = P (i + n v)
-
-theorem isRayEquivariant_def (v : N) (P : ℤ → Submodule R M) :
-    IsRayEquivariant a v P ↔ ∀ (n : Dual ℤ N) i, a (of (ofAdd n)) • P i = P (i + n v) := by
-  rfl
 
 /-- The conditions on all monomials reduce to the shift and one stabilizer. -/
 theorem isRayEquivariant_iff (P : ℤ → Submodule R M) :
