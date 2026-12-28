@@ -170,7 +170,7 @@ theorem not_disjoint_primeDivisor_of_orderedBoundaryPeriod_injective
     (hperiod : markedBoundaryPeriod F hΦ b s hT e he hD hCartier hgenus A₀ = period c)
     (hinj : Function.Injective (period c)) (z : CodimensionOnePoint X) :
     ¬Disjoint (closure {(z : X)}) (D.support : Set X) := by
-  apply hCartier.not_disjoint_primeDivisor_of_boundaryPeriod_injective hgenus A₀.endpoint_eq _ z
+  apply hCartier.not_disjoint_primeDivisor_of_restrictBoundaryOrthogonal_injective hgenus _ z
   exact (markedBoundaryPeriod_injective_iff F hΦ b s hT e he hD hCartier hgenus A₀).mp
     (hperiod.symm ▸ hinj)
 

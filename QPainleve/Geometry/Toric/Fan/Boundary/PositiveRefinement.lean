@@ -40,8 +40,7 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 local notation "S" => Spec (CommRingCat.of K)
 local notation "D[" Φ "]" => Fan.boundaryIdealSheaf Φ K
 local notation "C[" Φ "]" => Scheme.IdealSheafData.subscheme D[Φ]
-local notation "ν[" X "]" => Scheme.IdealSheafData.blowupToBase (Scheme.singularLocus K X)
-local notation "P[" X "]" => MonoidHom.ker (LineBundleClass.pullbackHom ν[X])
+local notation "P[" X "]" => Scheme.nodalPicardKernel K X
 
 variable (b : Basis (Fin 2) ℤ N) (h : Ψ.IsSubdivision Φ)
 
@@ -96,9 +95,7 @@ private theorem preserves_orientation_of_centerRatio
   let e := Iso.refl C[Ψ]
   have : e.hom.IsOver S := inferInstanceAs ((Iso.refl C[Ψ]).hom.IsOver S)
   have ht := e.nodalPicardCycleMulEquiv_pullback_boundaryCycleAction U W y
-  have hy' : (⟨_, e.pullback_mem_ker_pullback_blowupToBase_singularLocus y⟩ : P[C[Ψ]]) = y :=
-    Subtype.ext (by simp [e])
-  rw [hy', hy, hp] at ht
+  rw [Iso.nodalPicardKernelPullback_refl, hy, hp] at ht
   have hsign : cycleOrientationSign (e.boundaryCycleAction U W) = 1 := by
     rcases Int.units_eq_one_or (cycleOrientationSign (e.boundaryCycleAction U W)) with hs | hs
     · exact hs

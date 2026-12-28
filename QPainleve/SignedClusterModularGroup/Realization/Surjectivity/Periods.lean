@@ -120,9 +120,9 @@ theorem exists_root_free_fibers_with_compatible_periods
         (hg₁ : ∀ v : irreducibleComponents ((M c₁).boundaryIdeal.subscheme.singularLocus k₀).blowup,
           ((M c₁).boundaryIdeal.subscheme.blowupComponent v).toScheme.genus k₀ = 0),
         ∀ x : B.orthogonal (Submodule.span ℤ (Set.range d)),
-          (M c₁).isEffectiveCartier_boundaryIdeal.boundaryPeriod hg₁ (M c₁).imageCycle.endpoint_eq
+          (M c₁).isEffectiveCartier_boundaryIdeal.boundaryPeriod hg₁ (M c₁).imageCycle
             (ofAdd ((M c₁).boundaryOrthogonalMarking (hmark c₁) x)) =
-          (M c₀).isEffectiveCartier_boundaryIdeal.boundaryPeriod hg₀ (M c₀).imageCycle.endpoint_eq
+          (M c₀).isEffectiveCartier_boundaryIdeal.boundaryPeriod hg₀ (M c₀).imageCycle
             (ofAdd ((M c₀).boundaryOrthogonalMarking (hmark c₀)
               ((signedOrthogonalRestriction B d g).val x))) := by
   classical
@@ -150,12 +150,10 @@ theorem exists_root_free_fibers_with_compatible_periods
   have hg₁ := hp₁.genus_zero
   refine ⟨c₀, c₁, hm₀, hm₁, fun _ w ↦ hword w, ?_, ?_, hg₀, hg₁, ?_⟩
   · have h := (M c₀).isEffectiveCartier_boundaryIdeal
-    exact h.not_disjoint_primeDivisor_of_boundaryPeriod_injective
-      hg₀ (M c₀).imageCycle.endpoint_eq
+    exact h.not_disjoint_primeDivisor_of_restrictBoundaryOrthogonal_injective hg₀
       ((p₀.orderedBoundaryPeriod_injective_iff hg₀ (hmark c₀) e he).mp hi₀)
   · have h := (M c₁).isEffectiveCartier_boundaryIdeal
-    exact h.not_disjoint_primeDivisor_of_boundaryPeriod_injective
-      hg₁ (M c₁).imageCycle.endpoint_eq
+    exact h.not_disjoint_primeDivisor_of_restrictBoundaryOrthogonal_injective hg₁
       ((p₁.orderedBoundaryPeriod_injective_iff hg₁ (hmark c₁) e he).mp hi₁)
   · exact p₀.boundaryPeriod_eq_of_orderedBoundaryPeriod_eq p₁
       hg₀ hg₁ (hmark c₀) (hmark c₁) e he g (fun x ↦ hperiod x)

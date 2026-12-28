@@ -6,9 +6,9 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Chow.SurfaceIntersection
+public import QPainleve.AlgebraicGeometry.Curves.Node.Conductor.Kernel
 public import QPainleve.AlgebraicGeometry.Curves.Node.Multidegree
 import QPainleve.AlgebraicGeometry.Curves.Degree.Pullback
-import QPainleve.AlgebraicGeometry.Curves.Node.Conductor.Naturality
 import QPainleve.AlgebraicGeometry.Curves.Node.NormalizationComponent
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Dimension
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Pullback
@@ -20,7 +20,7 @@ import TauCeti.AlgebraicGeometry.Morphisms.LocallyQuasiFinite
 # Restricting surface classes to a nodal boundary
 
 For a Cartier boundary with rational normalization components, the surface classes whose
-restriction belongs to `Pic⁰` of the boundary are exactly those orthogonal to the prime
+restriction is trivial on the normalization are exactly those orthogonal to the prime
 boundary classes. This is the domain of the boundary period map in Gross, Hacking and Keel,
 *Moduli of surfaces with an anti-canonical cycle*, §2.
 -/
@@ -200,8 +200,6 @@ theorem pullback_blowupToBase_comp_subschemeι_eq_one_iff_mem_orthogonal
 
 variable (hD : D.IsEffectiveCartier)
 
-local notation "PicZero" => MonoidHom.ker (pullbackHom ν)
-
 local notation "K[" S "," J "]" =>
   Scheme.IdealSheafData.boundaryOrthogonal (X := S) J k
 
@@ -210,10 +208,11 @@ variable (hgenus : ∀ v : irreducibleComponents (D.subscheme.singularLocus k).b
 
 /-- A boundary-orthogonal surface class restricts to a class in the normalization kernel
 of a nodal Cartier boundary with genus-zero normalized components. -/
-noncomputable def restrictBoundaryOrthogonal : Multiplicative K[X,D] →* PicZero :=
+noncomputable def restrictBoundaryOrthogonal :
+    Multiplicative K[X,D] →* D.subscheme.nodalPicardKernel k :=
   let f := (pullbackHom D.subschemeι).comp
     (AddMonoidHom.toMultiplicativeLeft (K[X,D]).subtype.toAddMonoidHom)
-  f.codRestrict PicZero fun a ↦ by
+  f.codRestrict (D.subscheme.nodalPicardKernel k) fun a ↦ by
     rw [MonoidHom.mem_ker, MonoidHom.comp_apply, pullbackHom_apply, pullbackHom_apply,
       pullback_comp]
     exact (hD.pullback_blowupToBase_comp_subschemeι_eq_one_iff_mem_orthogonal
@@ -227,6 +226,13 @@ theorem restrictBoundaryOrthogonal_apply (a : Multiplicative K[X,D]) :
   simp only [restrictBoundaryOrthogonal, MonoidHom.codRestrict_apply]
   exact pullbackHom_apply _ _
 
+/-- A class restricts to the identity of the normalization kernel exactly when
+its underlying line bundle becomes trivial on the boundary. -/
+@[simp] theorem restrictBoundaryOrthogonal_eq_one_iff (a : Multiplicative K[X,D]) :
+    hD.restrictBoundaryOrthogonal hgenus a = 1 ↔ pullback D.subschemeι a.toAdd.val.toMul = 1 := by
+  rw [← Subtype.val_inj, restrictBoundaryOrthogonal_apply]
+  rfl
+
 include hD hgenus in
 /-- The class of an effective Cartier divisor disjoint from the boundary lies in the
 boundary orthogonal. -/
@@ -236,6 +242,16 @@ theorem effectiveCartierClass_mem_orthogonal_of_disjoint {E : X.IdealSheafData}
   apply (hD.pullback_blowupToBase_comp_subschemeι_eq_one_iff_mem_orthogonal hgenus _).mp
   rw [toMul_ofMul, ← pullback_comp, hE.pullback_effectiveCartierClass_eq_one_of_disjoint h,
     pullback_one]
+
+/-- An effective Cartier divisor disjoint from the boundary gives a class in
+the boundary orthogonal whose restriction is trivial. -/
+theorem restrictBoundaryOrthogonal_eq_one_of_disjoint {E : X.IdealSheafData}
+    (hE : E.IsEffectiveCartier) (h : Disjoint (D.support : Set X) (E.support : Set X)) :
+    let a := Additive.ofMul (LineBundleClass.mk hE.toInvertibleSheaf)⁻¹
+    ∃ ha : a ∈ K[X,D], hD.restrictBoundaryOrthogonal hgenus (Multiplicative.ofAdd ⟨a, ha⟩) = 1 :=
+  ⟨hD.effectiveCartierClass_mem_orthogonal_of_disjoint hgenus hE h,
+    (hD.restrictBoundaryOrthogonal_eq_one_iff hgenus _).mpr
+      (hE.pullback_effectiveCartierClass_eq_one_of_disjoint h)⟩
 
 section Pullback
 
@@ -273,6 +289,17 @@ theorem coe_boundaryOrthogonalPullback (b : K[Y,E]) :
   simp only [boundaryOrthogonalPullback, LinearMap.codRestrict_apply, LinearMap.comp_apply,
     Submodule.subtype_apply, AddMonoidHom.coe_toIntLinearMap, MonoidHom.coe_toAdditive,
     Function.comp_apply, toMul_ofMul, pullbackHom_apply]
+
+/-- Boundary restriction commutes with pullback through a morphism of surfaces
+inducing an isomorphism of their boundaries. No cyclic ordering is needed. -/
+@[simp] theorem restrictBoundaryOrthogonal_pullback (a : K[Y,E]) :
+    hD.restrictBoundaryOrthogonal hgenus
+        (Multiplicative.ofAdd (hD.boundaryOrthogonalPullback hgenus hE hgenus' f g hcomm a)) =
+      g.nodalPicardKernelPullback
+        (hE.restrictBoundaryOrthogonal hgenus' (Multiplicative.ofAdd a)) := by
+  apply Subtype.ext
+  simp only [restrictBoundaryOrthogonal_apply, Iso.coe_nodalPicardKernelPullback, toAdd_ofAdd,
+    coe_boundaryOrthogonalPullback, pullback_comp, hcomm]
 
 end Pullback
 

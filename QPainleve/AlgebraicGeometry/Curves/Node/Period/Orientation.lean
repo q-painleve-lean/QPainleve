@@ -5,9 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Curves.Node.Conductor.Subdivision
-public import QPainleve.AlgebraicGeometry.Curves.Node.GenericPoint
-public import QPainleve.AlgebraicGeometry.Curves.Node.Period.CycleAction
 public import QPainleve.AlgebraicGeometry.Curves.Node.Period.Subdivision
 
 /-!
@@ -36,25 +33,6 @@ variable {k : Type u} [Field k] {X Y Z W : Scheme.{u}}
   {pX : ι₀ → (X ↘ Spec (.of k)).smoothLocus} {pY : ι₁ → (Y ↘ Spec (.of k)).smoothLocus}
   {pZ : ι₂ → (Z ↘ Spec (.of k)).smoothLocus} {pW : ι₃ → (W ↘ Spec (.of k)).smoothLocus}
   {n m : ℕ} [NeZero n] [NeZero m]
-
-local notation "ν[" T "]" => Scheme.IdealSheafData.blowupToBase (Scheme.singularLocus k T)
-local notation "P[" T "]" => MonoidHom.ker (LineBundleClass.pullbackHom (ν[T]))
-
-namespace AlgebraicGeometry.Scheme.Hom
-
-/-- Pullback along an oriented subdivision preserves the period of a class in the
-normalization kernel. -/
-theorem IsOrientedCycleSubdivision.period_pullback [IsAlgClosed k] {f : Z ⟶ X}
-    [f.IsOver (Spec (.of k))] {A : NodalCycleNumbering pX n} {C : NodalCycleNumbering pZ m}
-    (h : f.IsOrientedCycleSubdivision C A) (a : P[X]) :
-    ∃ ha : LineBundleClass.pullback f a.val ∈ P[Z],
-      Z.nodalPicardCycleMulEquiv C.endpoint_eq ⟨LineBundleClass.pullback f a.val, ha⟩ =
-        X.nodalPicardCycleMulEquiv A.endpoint_eq a := by
-  obtain ⟨_, hν, hnodes, keep, hkeep, hcollapse⟩ := h
-  exact f.nodalPicardCycleMulEquiv_pullback_of_subdivision
-    hν C.endpoint_eq A.endpoint_eq hnodes keep hkeep hcollapse a
-
-end AlgebraicGeometry.Scheme.Hom
 
 namespace CategoryTheory.Iso
 
@@ -93,18 +71,13 @@ theorem cycleOrientationSign_eq_of_orientedCycleSubdivisions
   apply hsign
   funext x
   obtain ⟨a, rfl⟩ := (Y.nodalPicardCycleMulEquiv B.endpoint_eq).surjective x
-  let eA : P[X] := ⟨LineBundleClass.pullback e.hom a.val,
-    e.pullback_mem_ker_pullback_blowupToBase_singularLocus a⟩
+  let eA := e.nodalPicardKernelPullback a
   obtain ⟨hfa, hpfa⟩ := hf.period_pullback eA
   obtain ⟨hga, hpga⟩ := hg.period_pullback a
-  let gA : P[W] := ⟨LineBundleClass.pullback g a.val, hga⟩
-  have hclass : LineBundleClass.pullback f eA.val =
-      LineBundleClass.pullback t.hom gA.val := by
-    dsimp only [eA, gA]
-    rw [LineBundleClass.pullback_comp, ← h.w, LineBundleClass.pullback_comp]
-  have hclasses : (⟨_, hfa⟩ : P[Z]) =
-      ⟨LineBundleClass.pullback t.hom gA.val,
-        t.pullback_mem_ker_pullback_blowupToBase_singularLocus gA⟩ := Subtype.ext hclass
+  let gA : W.nodalPicardKernel k := ⟨LineBundleClass.pullback g a.val, hga⟩
+  have hclasses : (⟨_, hfa⟩ : Z.nodalPicardKernel k) = t.nodalPicardKernelPullback gA := by
+    apply Subtype.ext
+    simp only [eA, gA, coe_nodalPicardKernelPullback, LineBundleClass.pullback_comp, h.w]
   rw [hclasses] at hpfa
   exact (e.nodalPicardCycleMulEquiv_pullback_boundaryCycleAction A B a).symm.trans
     (hpfa.symm.trans

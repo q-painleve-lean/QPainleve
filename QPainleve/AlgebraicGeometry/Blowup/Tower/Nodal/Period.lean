@@ -97,19 +97,17 @@ private theorem boundaryPeriod_reducedBoundaryOrthogonalEquiv
       {β : Type v₁} {b : β → ((R[D,T]).subscheme ↘ S[k]).smoothLocus} {l : ℕ} [NeZero l]
       (C : Scheme.NodalCycleNumbering b l), (π[D,T]).IsOrientedCycleSubdivision C A →
       ∀ x : K[k,D],
-      hR.boundaryPeriod hgr C.endpoint_eq
+      hR.boundaryPeriod hgr C
         (Multiplicative.ofAdd (reducedBoundaryOrthogonalEquiv hT x)) =
-        hD.boundaryPeriod hg A.endpoint_eq (Multiplicative.ofAdd x) := by
+        hD.boundaryPeriod hg A (Multiplicative.ofAdd x) := by
   intro _ _ _ _ _ _ hR hgr β b l _ C hC x
   let : (π[D,T]).IsOver S[k] := ⟨by
     rw [D.over_eq_subschemeι_comp, ← Category.assoc, subschemeMap_subschemeι, Category.assoc]
     rfl⟩
-  obtain ⟨fν, hν, hnodes, keep, hkeep, hcollapse⟩ := hC
   obtain ⟨hx, hp⟩ := hR.boundaryPeriod_pullback_of_subdivision hD hgr hg
-    C.endpoint_eq A.endpoint_eq T.toBase (subschemeMap_subschemeι ..).symm
-    hν hnodes keep hkeep hcollapse (Multiplicative.ofAdd x)
+    T.toBase (subschemeMap_subschemeι ..).symm hC (Multiplicative.ofAdd x)
   exact (congrArg (fun y : K[k,R[D,T]] ↦
-    hR.boundaryPeriod hgr C.endpoint_eq (Multiplicative.ofAdd y))
+    hR.boundaryPeriod hgr C (Multiplicative.ofAdd y))
     (Subtype.ext (reducedBoundaryOrthogonalEquiv_apply hT x))).trans hp
 
 variable [Z.Over S[k]] [IsIntegral Z] [Z.IsProjectiveOver k]
@@ -170,11 +168,11 @@ theorem boundaryPeriod_congr_iff_of_nodal_towers
       (π[D,T]).IsOrientedCycleSubdivision A' A →
       (π[F,U]).IsOrientedCycleSubdivision C' C →
       ∃ he' : K[k,R[D,T]].map e'.toLinearMap = K[k,R[F,U]],
-        (∀ x : K[k,D], hD.boundaryPeriod hgD A.endpoint_eq (Multiplicative.ofAdd x) =
-          hF.boundaryPeriod hgF C.endpoint_eq
+        (∀ x : K[k,D], hD.boundaryPeriod hgD A (Multiplicative.ofAdd x) =
+          hF.boundaryPeriod hgF C
             (Multiplicative.ofAdd (e.toLinearEquiv.ofSubmodules _ _ he x)) ^ (η : ℤ)) ↔
-        ∀ x : K[k,R[D,T]], hD'.boundaryPeriod hgD' A'.endpoint_eq (Multiplicative.ofAdd x) =
-          hF'.boundaryPeriod hgF' C'.endpoint_eq
+        ∀ x : K[k,R[D,T]], hD'.boundaryPeriod hgD' A' (Multiplicative.ofAdd x) =
+          hF'.boundaryPeriod hgF' C'
             (Multiplicative.ofAdd (e'.toLinearEquiv.ofSubmodules _ _ he' x)) ^ (η : ℤ) := by
   intro _ _ _ _ _ _ _ _ _ _ _ _ hD' hF' hgD' hgF' e' γ δ a' b' l₀ l₁ _ _ A' C' hA' hC'
   let p := reducedBoundaryOrthogonalEquiv hT
@@ -197,17 +195,17 @@ theorem boundaryPeriod_congr_iff_of_nodal_towers
       obtain ⟨x, rfl⟩ := f.surjective z
       exact ⟨(p x).val, (p x).property, (hsquare x).trans (congrArg Subtype.val hz)⟩
   have hperiod (x : K[k,D]) :
-      hD.boundaryPeriod hgD A.endpoint_eq (Multiplicative.ofAdd x) =
-        hF.boundaryPeriod hgF C.endpoint_eq (Multiplicative.ofAdd (f x)) ^ (η : ℤ) ↔
-      hD'.boundaryPeriod hgD' A'.endpoint_eq (Multiplicative.ofAdd (p x)) =
-        hF'.boundaryPeriod hgF' C'.endpoint_eq
+      hD.boundaryPeriod hgD A (Multiplicative.ofAdd x) =
+        hF.boundaryPeriod hgF C (Multiplicative.ofAdd (f x)) ^ (η : ℤ) ↔
+      hD'.boundaryPeriod hgD' A' (Multiplicative.ofAdd (p x)) =
+        hF'.boundaryPeriod hgF' C'
           (Multiplicative.ofAdd (e'.toLinearEquiv.ofSubmodules _ _ he' (p x))) ^ (η : ℤ) := by
     have haux : e'.toLinearEquiv.ofSubmodules _ _ he' (p x) = q (f x) :=
       Subtype.ext ((LinearEquiv.ofSubmodules_apply e'.toLinearEquiv he' (p x)).trans (hsquare x))
     have hleft := boundaryPeriod_reducedBoundaryOrthogonalEquiv hT hD hgD A hD' hgD' A' hA' x
     have hright := boundaryPeriod_reducedBoundaryOrthogonalEquiv hU hF hgF C hF' hgF' C' hC' (f x)
     have hright' := (congrArg (fun z : K[k,R[F,U]] ↦
-      hF'.boundaryPeriod hgF' C'.endpoint_eq (Multiplicative.ofAdd z) ^ (η : ℤ)) haux).trans
+      hF'.boundaryPeriod hgF' C' (Multiplicative.ofAdd z) ^ (η : ℤ)) haux).trans
         (congrArg (· ^ (η : ℤ)) hright)
     exact ⟨fun h ↦ hleft.trans (h.trans hright'.symm),
       fun h ↦ hleft.symm.trans (h.trans hright')⟩

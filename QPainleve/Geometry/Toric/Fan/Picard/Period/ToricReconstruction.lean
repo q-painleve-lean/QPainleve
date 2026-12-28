@@ -151,8 +151,8 @@ theorem exists_iso_of_signed_boundary_period_of_toric_presentations
       (E.subscheme.blowupComponent (K := k₀) w).toScheme.genus k₀ = 0)
     (hOrth : ∀ x : E.boundaryOrthogonal k₀, G x.val ∈ D.boundaryOrthogonal k₀)
     (hperiod : ∀ x : E.boundaryOrthogonal k₀,
-      hCartierE.boundaryPeriod gE A'.endpoint_eq (ofAdd x) =
-        hCartierD.boundaryPeriod gD A.endpoint_eq (ofAdd ⟨G x.val, hOrth x⟩) ^
+      hCartierE.boundaryPeriod gE A' (ofAdd x) =
+        hCartierD.boundaryPeriod gD A (ofAdd ⟨G x.val, hOrth x⟩) ^
           (DihedralGroup.cycleOrientationSign act : ℤ))
     (j : ZMod m)
     (hj : f (C.componentGenericPoint j) = A.componentGenericPoint 0)
