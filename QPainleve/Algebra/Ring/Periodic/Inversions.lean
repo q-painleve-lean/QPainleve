@@ -7,7 +7,6 @@ module
 
 public import QPainleve.Algebra.AddConstMap.Int
 public import Mathlib.Algebra.Field.Periodic
-public import Mathlib.Data.Int.Interval
 
 /-! # Representatives of inversion orbits on the integer line -/
 

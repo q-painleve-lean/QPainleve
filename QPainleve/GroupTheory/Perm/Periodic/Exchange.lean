@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.GroupTheory.Perm.Periodic.Swap
-public import Mathlib.Data.List.Chain
 
 /-! # Periodic adjacent exchanges subject to a relation on labels -/
 
