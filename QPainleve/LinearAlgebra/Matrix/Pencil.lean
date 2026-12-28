@@ -14,15 +14,15 @@ public section
 
 namespace Matrix
 
-variable {R n : Type*} [CommRing R] [Fintype n] [DecidableEq n]
-    {E M N : Matrix n n R}
+variable {R n m : Type*} [CommRing R] [Fintype n] [DecidableEq n]
+    {E : Matrix n n R} {M N : Matrix n m R}
 
 /-- At a regular scalar, a linear pencil annihilated by `x • 1 - E` has value
 `E * M` whenever its constant coefficient is annihilated by `E`. -/
 theorem linear_vanish {x : R} (hx : IsLeftRegular x) (h₀ : E * N = 0)
     (h : (x • 1 - E) * (x • M + N) = 0) : x • M + N = E * M := by
-  rw [sub_mul, Matrix.smul_mul, one_mul, mul_add E, h₀, add_zero, Matrix.mul_smul,
-    sub_eq_zero] at h
+  rw [Matrix.sub_mul, Matrix.smul_mul, Matrix.one_mul, Matrix.mul_add E, h₀, add_zero,
+    Matrix.mul_smul, sub_eq_zero] at h
   exact hx.matrix h
 
 end Matrix
