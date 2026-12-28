@@ -7,6 +7,7 @@ module
 
 public import QPainleve.ToricQConnection.Cyclic.Flag.Basic
 import QPainleve.Algebra.Group.OrderedMonomial.Normalization
+import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Rescale
 
 /-! # Changes of coordinates on the cyclic flag -/
 

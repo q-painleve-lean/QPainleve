@@ -7,6 +7,7 @@ module
 
 public import QPainleve.Algebra.Group.OrderedMonomial.Action
 public import QPainleve.Algebra.Module.Submodule.Pointwise.Intertwine
+public import QPainleve.Algebra.Module.Submodule.Pointwise.Scalar
 import QPainleve.Algebra.Group.Action.Pow
 import QPainleve.Algebra.Group.MonomialFiber
 
@@ -111,7 +112,7 @@ omit c
 variable {H R M N : Type*} [Group H] [Semiring R] [AddCommMonoid M] [Module R M]
     [AddCommMonoid N] [Module R N] [DistribMulAction G M] [SMulCommClass G R M]
     [DistribMulAction H N] {z' F' : H} {P : Submodule R M} {f : M →ₗ[R] N}
-    (d : HasCyclicStep z F m a u v P)
+    (d : HasCyclicStep z F m a u v P) (hP : p • P = P)
     (ez : ∀ x, f (z • x) = z' • f x) (eF : ∀ x, f (F • x) = F' • f x)
 
 include d ez eF
@@ -125,6 +126,28 @@ theorem map [SMulCommClass H R N] :
     (fun S ↦ (Submodule.smul_map_restrictScalars_of_forall f F' F
       (fun x ↦ (eF x).symm) S).symm)
 
+section
+
+variable [SMulCommClass H R N] {u' v' : ℤ} {Q : Submodule R N}
+
+include hz hf h hP
+
+/-- An intertwiner takes the parameter lattice to the parameter translate
+of the image even if the two parameters use different Bézout solutions. -/
+theorem map_parameter_eq (hb : (m : ℤ) * u' + a * v' = 1) :
+    ((z ^ u * F ^ v) • P).map f = (z' ^ u' * F' ^ v') • P.map f := by
+  rw [← d.parameter_eq hz hf h hP hb]
+  exact (Submodule.smul_map_restrictScalars_of_forall f (z' ^ u' * F' ^ v') (z ^ u' * F ^ v')
+    (fun x ↦ (MulAction.apply_ordered_smul ez eF u' v' x).symm) P).symm
+
+/-- Preservation of the numerator implies preservation of the denominator. -/
+theorem le_comap_parameter (hb : (m : ℤ) * u' + a * v' = 1) (hP' : P ≤ Q.comap f) :
+    (z ^ u * F ^ v) • P ≤ ((z' ^ u' * F' ^ v') • Q).comap f := by
+  rw [← Submodule.map_le_iff_le_comap, d.map_parameter_eq hz hf h hP ez eF hb]
+  exact smul_mono_right _ (Submodule.map_le_iff_le_comap.mpr hP')
+
+end
+
 /-- Intersecting with the kernel of an intertwiner preserves the cyclic step. -/
 theorem inf_ker : HasCyclicStep z F m a u v (P ⊓ LinearMap.ker f) :=
   d.transport (f := fun S ↦ S ⊓ LinearMap.ker f) (fun _ _ hle ↦ inf_le_inf hle le_rfl)
@@ -134,5 +157,18 @@ theorem inf_ker : HasCyclicStep z F m a u v (P ⊓ LinearMap.ker f) :=
       (fun _ hx ↦ MulAction.injective F' (hx.trans (smul_zero _).symm)) S).symm)
 
 end HasCyclicStep
+
+open LinearEquiv Submodule in
+/-- Changing the frames of the two operators leaves the cyclic lattice
+conditions unchanged, without requiring the commutation relation. -/
+theorem hasCyclicStep_rescale_iff {S N : Type*} [CommSemiring S] [AddCommMonoid N] [Module S N]
+    {z F : N ≃ₗ[S] N} {m : ℕ} {a u v : ℤ} {L : Submodule S N} (b c : Sˣ) :
+    HasCyclicStep (smulOfUnit b * z) (smulOfUnit c * F) m a u v L ↔
+      HasCyclicStep z F m a u v L := by
+  have e (i j : ℤ) :
+      ((smulOfUnit b * z) ^ i * (smulOfUnit c * F) ^ j) • L = (z ^ i * F ^ j) • L := by
+    simpa only [zpow_one] using ordered_smulOfUnit_zpow_smul b c z F i j 1 L
+  exact ⟨fun h ↦ ⟨h.bezout, (e _ _).symm.trans h.turn, (e _ _).ge.trans h.step⟩,
+    fun h ↦ ⟨h.bezout, (e _ _).trans h.turn, (e _ _).le.trans h.step⟩⟩
 
 end QPainleve.ToricQConnection

@@ -7,6 +7,7 @@ module
 
 public import QPainleve.ToricQConnection.Cyclic.Flag.Basic
 import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Surjectivity
+import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Transport
 
 /-! # Refinement of every degree of a cyclic filtration -/
 

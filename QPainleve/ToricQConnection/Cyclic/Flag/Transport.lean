@@ -7,7 +7,7 @@ module
 
 public import QPainleve.ToricQConnection.Cyclic.Flag.Basic
 import QPainleve.Algebra.Group.Action.Pow
-import QPainleve.ToricQConnection.Cyclic.Flag.Naturality
+import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Transport
 
 /-! # Isomorphisms of cyclic flags -/
 
@@ -47,7 +47,8 @@ theorem map :
     exact congrArg e (DFunLike.congr_fun h.relation x)
   · have H := h.flag.map e (T' := (z' ^ (-a) * F' ^ (m : ℤ)).toLinearMap)
       (u := 1) (fun x ↦ by rw [one_smul]; exact (E _ _ x).symm)
-    rw [← h.cyclic.map_parameter_eq h.relation e.toLinearMap ez eF h.cyclic.bezout]
+    rw [← h.cyclic.map_parameter_eq (f := e.toLinearMap) (smulOfUnit_commute p z)
+      (smulOfUnit_commute p F) h.relation (smulOfUnit_smul p _) ez eF h.cyclic.bezout]
     simpa only [one_mul] using H
 
 /-- The property of refining a cyclic lattice is invariant under
