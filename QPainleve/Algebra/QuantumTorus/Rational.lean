@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.QuantumTorus.Laurent
-public import QPainleve.Algebra.Polynomial.Laurent.InvariantSubmodule
+public import QPainleve.Algebra.Polynomial.Laurent.Invariant.Submodule
 public import TauCeti.Algebra.Polynomial.Laurent.PrincipalIdealRing
 
 /-! # Rational invariant subspaces of an integral torus representation -/
@@ -23,7 +23,7 @@ variable {K M : Type*} [Field K] [AddCommGroup M] [Module K M] {q : Kˣ}
     [Module K[T;T⁻¹] M] [IsScalarTower K K[T;T⁻¹] M] [Module.Finite K[T;T⁻¹] M]
     (hx : Algebra.lsmul K K M (T 1 : K[T;T⁻¹]) = p.X.val)
     (hq : ¬ IsOfFinOrder q)
-    {L N : Type*} [Field L] [Algebra K[T;T⁻¹] L] [IsFractionRing K[T;T⁻¹] L]
+    {L N : Type*} [CommRing L] [Algebra K[T;T⁻¹] L] [IsFractionRing K[T;T⁻¹] L]
     [AddCommGroup N] [Module K[T;T⁻¹] N] [Module L N] [IsScalarTower K[T;T⁻¹] L N]
     {f : M →ₗ[K[T;T⁻¹]] N} [IsLocalizedModule K[T;T⁻¹]⁰ f]
     {τ : L →+* L} {G : N →ₛₗ[τ] N} (he : Function.Semiconj f p.F.val G)
@@ -96,6 +96,7 @@ theorem rationalOrderIso_finrank_iff
     (0 < finrank L (p.rationalOrderIso hx hq he P).val ∧
       finrank L (p.rationalOrderIso hx hq he P).val < finrank L N) ↔
       P.val ≠ ⊥ ∧ P.val ≠ ⊤ := by
+  let : Field L := IsFractionRing.toField K[T;T⁻¹]
   have : Module.Finite L N := Module.Finite.of_isLocalizedModule K[T;T⁻¹]⁰ f
   rw [Nat.pos_iff_ne_zero, ne_eq, Submodule.finrank_eq_zero, rationalOrderIso_eq_bot_iff,
     ne_eq (P.val) ⊤, ← p.rationalOrderIso_eq_top_iff hx hq he P]

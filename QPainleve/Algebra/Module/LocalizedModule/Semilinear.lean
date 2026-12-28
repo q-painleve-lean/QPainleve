@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.RingTheory.Localization.BaseChange
+import QPainleve.RingTheory.Localization.Defs
 import TauCeti.Algebra.Module.LinearMap.CompHom
 import TauCeti.RingTheory.TensorProduct.IsBaseChange
 
@@ -24,11 +25,7 @@ variable {R A M N : Type*} [CommSemiring R] [CommSemiring A] [AddCommMonoid M]
     (f : M →ₗ[R] M') (g : N →ₗ[A] N') [IsLocalizedModule p f]
     {σ : R →+* A} (h : p ≤ q.comap σ) (F : M →ₛₗ[σ] N)
 
-private theorem map_compTriple :
-    RingHomCompTriple (algebraMap R S) (IsLocalization.map B σ h) ((algebraMap A B).comp σ) :=
-  ⟨IsLocalization.map_comp h⟩
-
-attribute [local instance] map_compTriple
+attribute [local instance] IsLocalization.map_compTriple
 
 /-- The extension of a semilinear map to localized modules. -/
 noncomputable def mapSemilinear : M' →ₛₗ[(IsLocalization.map B σ h : S →+* B)] N' :=

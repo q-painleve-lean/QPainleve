@@ -66,17 +66,16 @@ theorem span_T_sub_one_of_period {R : Type*} [CommRing R] [Nontrivial R]
   intro J
   have ht : (T n - 1 : R[T;T⁻¹]) ≠ 0 := by
     simpa only [T_zero] using T_sub_T_ne_zero (R := R) hn
-  refine ⟨?_, ?_, ?_⟩
-  · exact fun he ↦ ht (show T n - 1 ∈ (⊥ : Ideal R[T;T⁻¹]) from
-      he ▸ (show T n - 1 ∈ J from Ideal.mem_span_singleton_self _))
+  refine ⟨Ideal.span_singleton_eq_bot.not.mpr ht, ?_, ?_⟩
   · have hJ : J ≤ RingHom.ker (TauCeti.laurentEval (R := R) (1 : Rˣ)).toRingHom := by
       rw [Ideal.span_singleton_le_iff_mem, RingHom.mem_ker]
       simp
     exact ne_top_of_le_ne_top (RingHom.ker_ne_top _) hJ
-  · intro a ha
-    obtain ⟨b, rfl⟩ := Ideal.mem_span_singleton.mp ha
-    rw [map_mul, map_sub, map_one, rescale_T, hq, Units.val_one, map_one, one_mul]
-    exact Ideal.mem_span_singleton.mpr (dvd_mul_right _ _)
+  · change J ≤ J.comap (rescale R q).toRingHom
+    rw [Ideal.span_singleton_le_iff_mem, Ideal.mem_comap]
+    change rescale R q (T n - 1) ∈ J
+    rw [map_sub, map_one, rescale_T, hq, Units.val_one, map_one, one_mul]
+    exact Ideal.mem_span_singleton_self _
 
 variable {K : Type*} [Field K] {q : Kˣ} {I : Ideal (LaurentPolynomial K)}
 

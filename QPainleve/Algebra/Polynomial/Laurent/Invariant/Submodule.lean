@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Polynomial.Laurent.InvariantIdeal
+public import QPainleve.Algebra.Polynomial.Laurent.Invariant.Ideal
 public import QPainleve.Algebra.Module.LocalizedModule.Invariant
 import QPainleve.Algebra.Module.Submodule.InvariantSaturation
 import QPainleve.RingTheory.Noetherian.Semilinear

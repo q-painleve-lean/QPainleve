@@ -48,18 +48,12 @@ theorem mapsTo_lift_iff (P : Submodule R M) :
     · intro j x hx
       simpa using (h (0, j) x).mp (hp _ hx)
   · rintro ⟨hu, hv⟩ a x hx
-    change p.lift a x ∈ P
-    have ha : a ∈ Submodule.span R (Set.range (basis q)) := by
-      rw [(basis q).span_eq]
-      exact Submodule.mem_top
-    induction ha using Submodule.span_induction with
-    | mem a ha =>
-      obtain ⟨m, rfl⟩ := ha
-      rw [basis_apply]
-      exact (h m x).mpr (hu _ (hv _ hx))
-    | zero => simp
-    | add a b _ _ ha hb => simpa only [map_add, LinearMap.add_apply] using P.add_mem ha hb
-    | smul c a _ ha => simpa only [map_smul, LinearMap.smul_apply] using P.smul_mem c ha
+    have hall : (P.compatibleMaps P).comap p.lift.toLinearMap = ⊤ := by
+      refine (Submodule.eq_top_iff_forall_basis_mem (basis q)).mpr fun m ↦ ?_
+      rw [Submodule.mem_comap, Submodule.mem_compatibleMaps, basis_apply]
+      exact fun _ hy ↦ (h m _).mpr (hu _ (hv _ hy))
+    have ha : a ∈ (P.compatibleMaps P).comap p.lift.toLinearMap := hall.symm ▸ Submodule.mem_top
+    exact ((Submodule.mem_compatibleMaps P P).mp ha) hx
 
 end Operators
 
