@@ -173,9 +173,7 @@ def mapElementsEquivalence :
     apply Quiver.Hom.unop_inj
     apply Functor.Elements.Hom.ext
     apply Quiver.Hom.unop_inj
-    refine Pseudofunctor.CoGrothendieck.Hom.ext _ _ rfl ?_
-    erw [eqToHom_refl, Category.comp_id]
-    exact X.map_torsorWithMapForget_fiber (X.fromMapElements.map f))
+    exact eq_of_heq (Functor.hcongr_hom X.fromMapElements_comp_forget f))
   functor_unitIso_comp A := by
     change X.toMapElements.map (𝟙 A) ≫ 𝟙 _ = 𝟙 _
     rw [Functor.map_id, Category.id_comp]
