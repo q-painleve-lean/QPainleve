@@ -110,6 +110,16 @@ theorem balanced_iff : p.Balanced ↔
 
 @[simp] theorem shift_balanced : p.shift.Balanced ↔ p.Balanced := by rfl
 
+/-- The nonzero spectral product forces both leading coefficients and all four roots
+to be nonzero. -/
+theorem Balanced.factors_ne_zero {p : Parameters R} (hb : p.Balanced) (ht : p.θ₁ * p.θ₂ ≠ 0) :
+    ((p.κ₁ ≠ 0 ∧ p.κ₂ ≠ 0) ∧ (p.a₁ ≠ 0 ∧ p.a₂ ≠ 0)) ∧ (p.a₃ ≠ 0 ∧ p.a₄ ≠ 0) := by
+  rw [← (balanced_iff p).mp hb] at ht
+  obtain ⟨hl, hr⟩ := ne_zero_and_ne_zero_of_mul ht
+  obtain ⟨hk, ha⟩ := ne_zero_and_ne_zero_of_mul hl
+  exact ⟨⟨ne_zero_and_ne_zero_of_mul hk, ne_zero_and_ne_zero_of_mul ha⟩,
+    ne_zero_and_ne_zero_of_mul hr⟩
+
 /-- A cleared description of the coordinate chart for an equation matrix.
 At a common root of both quadratics these equations can leave `Z` undetermined. -/
 structure Presents (A : R → Matrix (Fin 2) (Fin 2) R) (c : Coordinates R) : Prop where

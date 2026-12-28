@@ -59,12 +59,6 @@ theorem b₄_def : p.b₄ = 1 / p.κ₂ := by rfl
 
 variable {p} {E L : Matrix (Fin 2) (Fin 2) K} {c d : Coordinates K}
 
-/-- The nonzero spectral product forces both leading coefficients and all four roots
-to be nonzero. -/
-theorem Balanced.factors_ne_zero (hb : p.Balanced) (ht : p.θ₁ * p.θ₂ ≠ 0) :
-    ((p.κ₁ ≠ 0 ∧ p.κ₂ ≠ 0) ∧ (p.a₁ ≠ 0 ∧ p.a₂ ≠ 0)) ∧ (p.a₃ ≠ 0 ∧ p.a₄ ≠ 0) := by
-  simpa only [← (balanced_iff p).mp hb, mul_ne_zero_iff] using ht
-
 /-- The auxiliary constraint, including the factor of `q` from the last label. -/
 theorem Balanced.ratio (hb : p.Balanced) (hq : p.q ≠ 0)
     (ht : p.θ₁ * p.θ₂ ≠ 0) :
