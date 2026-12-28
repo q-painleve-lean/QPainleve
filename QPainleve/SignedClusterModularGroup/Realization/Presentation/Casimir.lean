@@ -9,6 +9,7 @@ public import QPainleve.SignedClusterModularGroup.Realization.ChargeKernel.Bound
 public import QPainleve.SignedClusterModularGroup.Realization.Endpoint.MonomialImage
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation.NodalPicardGroupIdentification
 
+import QPainleve.AlgebraicGeometry.SurfacePair.Numerics
 import QPainleve.Geometry.Toric.Fan.ExchangeMatrix
 import QPainleve.LinearAlgebra.Reflection
 import QPainleve.SignedClusterModularGroup.Boundary.Reflection
@@ -296,7 +297,7 @@ theorem nonempty_casimirReflection_of_nodal_model [NeZero n]
   obtain ⟨s⟩ := M.nonempty_cycleReversingInvolution
     (congrArg Inv.inv href.canonicalClass) hnef hsq hprim
   have hPrimitive : IsPrimitive (total[M.boundaryClass]) :=
-    M.picardMarking.isPrimitive_iff.mp (by rwa [M.picardMarking_sum_boundaryClass])
+    (M.primitive_nef_square_zero_iff.mp ⟨hprim, hnef, hsq⟩).1
   exact ⟨{
     comparison := A
     involution := s

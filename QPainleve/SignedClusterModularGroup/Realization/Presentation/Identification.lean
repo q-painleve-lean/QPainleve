@@ -7,6 +7,7 @@ module
 
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation.PicardGroupIdentification
 
+import QPainleve.AlgebraicGeometry.SurfacePair.PrimeClass
 import QPainleve.SignedClusterModularGroup.Realization.Presentation.Group
 
 /-!

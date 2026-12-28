@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.AlgebraicGeometry.Curves.Node.Cartier
 public import QPainleve.AlgebraicGeometry.SurfacePair.Classes
 public import QPainleve.AlgebraicGeometry.SurfacePair.Boundary
 
@@ -31,12 +32,6 @@ local notation "S" => Spec (CommRingCat.of K)
 variable {X : Scheme.{u}} [X.Over (Spec (CommRingCat.of K))] [IsIntegral X]
   [X.IsProjectiveOver K] [SmoothOfRelativeDimension 2 (X ↘ Spec (CommRingCat.of K))]
 
-/-- A prestable closed boundary on a smooth projective integral surface is Cartier. -/
-theorem SurfacePair.isEffectiveCartier_of_prestable (D : X.IdealSheafData)
-    [PrestableFamily (D.subscheme ↘ S)] : D.IsEffectiveCartier := by
-  have h := (SurfacePair.ofBoundary (K := K) D).isEffectiveCartier_boundaryIdeal
-  rwa [SurfacePair.ofBoundary_boundaryIdeal] at h
-
 variable [IsSepClosed K]
   {n : ℕ} [NeZero n]
   {L : Type v} [AddCommGroup L] {B : LinearMap.BilinForm ℤ L}
@@ -51,7 +46,7 @@ variable [IsSepClosed K]
     let M := NumberedSurfacePair.ofBoundary D A
     M.boundaryPrime j =
       D.boundaryPrimeEmbedding
-        (A.boundaryPrimeEquiv (SurfacePair.isEffectiveCartier_of_prestable (K := K) D) j) := by
+        (A.boundaryPrimeEquiv (D.isEffectiveCartier_of_prestable (k := K)) j) := by
   let : IsNoetherian X := isNoetherian_of_finiteType (X ↘ S)
   intro M
   apply Subtype.ext
@@ -75,7 +70,7 @@ theorem MarkedPair.boundaryClass_ofBoundary (D : X.IdealSheafData)
     M.boundaryClass j =
       μ.symm (Additive.ofMul (LineBundleClass.primeDivisorClass
         (D.boundaryPrimeEmbedding
-        (A.boundaryPrimeEquiv (SurfacePair.isEffectiveCartier_of_prestable (K := K) D) j)))) := by
+        (A.boundaryPrimeEquiv (D.isEffectiveCartier_of_prestable (k := K)) j)))) := by
   let : IsNoetherian X := isNoetherian_of_finiteType (X ↘ S)
   let M := ofBoundary D A μ
   apply μ.injective

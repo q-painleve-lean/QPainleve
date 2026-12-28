@@ -13,7 +13,7 @@ public import QPainleve.AlgebraicGeometry.SurfacePair.Boundary
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Subdivision
-import QPainleve.AlgebraicGeometry.SurfacePair.PrimeClass
+import QPainleve.AlgebraicGeometry.Curves.Node.Cartier
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.Geometry.Toric.Fan.Boundary.Numbering
 import QPainleve.Geometry.Toric.Fan.Boundary.Prestable
@@ -231,7 +231,7 @@ private theorem exists_boundary_subdivision
         (by rw [Φ.finiteFanScheme_over k₀])).symm)⟩
   obtain ⟨hpre, hnumber⟩ :=
     hT.exists_isOrientedCycleSubdivision_nodalBoundaryTower_of_iso
-      (SurfacePair.isEffectiveCartier_of_prestable (K := k₀) D) A e rfl hπ
+      (D.isEffectiveCartier_of_prestable (k := k₀)) A e rfl hπ
   let := hpre
   let : NeZero (n + k) := ⟨by have := NeZero.ne n; omega⟩
   obtain ⟨C, hβ, hsub⟩ := hnumber (Empty.elim : Empty → (E.subscheme ↘ S).smoothLocus)

@@ -8,6 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.SurfacePair.RationalSurface
 public import QPainleve.SignedClusterModularGroup.Boundary.Isometry
 
+import QPainleve.AlgebraicGeometry.SurfacePair.Numerics
 import QPainleve.SignedClusterModularGroup.Boundary.Intersection
 
 /-!
@@ -62,7 +63,7 @@ theorem nonempty_cycleReversingInvolution
   let : Module.Free ℤ L := Module.Free.of_equiv M.picardMarking.symm
   let : Module.Finite ℤ L := Module.Finite.of_surjective _ M.picardMarking.symm.surjective
   have hprimitive : IsPrimitive δ :=
-    M.picardMarking.isPrimitive_iff.mp (by rwa [M.picardMarking_sum_boundaryClass])
+    (M.primitive_nef_square_zero_iff.mp ⟨hprim, hnef, hsq⟩).1
   exact SignedBoundaryIsometryGroup.nonempty_cycleReversingInvolution B M.boundaryClass M.isSymm
     (M.intersectionForm_boundaryClass hnef hsq) hprimitive
     (M.isCharacteristic_sum_boundaryClass hcan)

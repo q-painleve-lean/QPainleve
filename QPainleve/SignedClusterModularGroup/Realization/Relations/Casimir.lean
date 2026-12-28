@@ -10,6 +10,7 @@ public import QPainleve.Algebra.Cluster.ChargeKernel.Action
 public import QPainleve.SignedClusterModularGroup.Realization.Boundary
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation
 
+import QPainleve.AlgebraicGeometry.SurfacePair.Numerics
 import QPainleve.SignedClusterModularGroup.Boundary.RotationKernel
 import QPainleve.SignedClusterModularGroup.Realization.NodalFiber
 import QPainleve.SignedClusterModularGroup.Realization.Presentation.Casimir
@@ -86,7 +87,7 @@ theorem card_ker_exchangeKernelAction_dvd_boundaryTorsion (k : Type*) [Field k] 
     M.surface.finite_picard_of_isRationalOver k₀
   let : Module.Finite ℤ L := Module.Finite.of_surjective _ M.picardMarking.symm.surjective
   have hδ : IsPrimitive (∑ j, D j) :=
-    M.picardMarking.isPrimitive_iff.mp (by rwa [M.picardMarking_sum_boundaryClass])
+    (M.primitive_nef_square_zero_iff.mp ⟨hprim, hnef, hsq⟩).1
   rw [hcard, A.exchangeKernelAction_eq, MonoidHom.ker_comp_of_injective _ _
     ((LinearEquiv.autCongr A.exchangeKernelEquiv).injective.comp Subtype.val_injective),
     MulEquiv.toMonoidHom_eq_coe, MonoidHom.ker_comp_mulEquiv,
@@ -127,7 +128,7 @@ private theorem card_boundaryTorsion_eq_one_of_squarefree (hn : Squarefree n) :
   let : Module.IsTorsionFree ℤ L := hp.nondegenerate.1.isTorsionFree
   let : HasUniqueDiv L := HasUniqueDiv.of_isTorsionFree ℤ L
   have hδ : IsPrimitive (∑ j, D j) :=
-    M.picardMarking.isPrimitive_iff.mp (by rwa [M.picardMarking_sum_boundaryClass])
+    (M.primitive_nef_square_zero_iff.mp ⟨hprim, hnef, hsq⟩).1
   have hd := BoundaryCycle.natCard_torsion_quotient_sq_dvd
     (M.intersectionForm_boundaryClass hnef hsq) hδ
   exact Nat.isUnit_iff.mp (hn _ (by simpa only [pow_two] using hd))

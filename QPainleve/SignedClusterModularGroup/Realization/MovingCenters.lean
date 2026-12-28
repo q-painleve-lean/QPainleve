@@ -9,8 +9,8 @@ public import QPainleve.AlgebraicGeometry.SurfacePair.Boundary
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Numbering
+import QPainleve.AlgebraicGeometry.Curves.Node.Cartier
 import QPainleve.AlgebraicGeometry.IdealSheaf.VanishingIdeal
-import QPainleve.AlgebraicGeometry.SurfacePair.PrimeClass
 import QPainleve.Geometry.Toric.Fan.Boundary.Canonical
 import QPainleve.Geometry.Toric.Fan.Logarithmic.InternalBlowup
 import QPainleve.Geometry.Toric.Fan.Picard.Contraction.Marking
@@ -191,7 +191,7 @@ private theorem exists_descended_numbering [PrestableFamily (E.subscheme ↘ Spe
       (C : NodalCycleNumbering (Empty.elim : Empty → (E.subscheme ↘ SpecC).smoothLocus) k)
       (v : ToricBoundary ⟶ E.subscheme),
       v ≫ E.subschemeι = ιd ≫ proj ∧ v.IsOrientedCycleSubdivision Q.cycle C := by
-  have hCart := SurfacePair.isEffectiveCartier_of_prestable (K := k₀) E
+  have hCart := E.isEffectiveCartier_of_prestable (k := k₀)
   let : IsModification proj := Fan.isModification_orderedContraction k₀ Q.regular b Q.rays
     centers[k₀,d] hU e
   let : (Z).Over SpecC := ⟨πd ≫ ((Q.fan.finiteFanScheme k₀) ↘ SpecC)⟩
@@ -259,7 +259,7 @@ private theorem exists_anchored_numbering [PrestableFamily (E.subscheme ↘ Spec
     ∃ C' : NodalCycleNumbering (Empty.elim : Empty → (E.subscheme ↘ SpecC).smoothLocus) n,
       v.IsOrientedCycleSubdivision Q.cycle C' ∧
         v (Q.cycle.componentGenericPoint Q.origin) = C'.componentGenericPoint 0 := by
-  have hCart := SurfacePair.isEffectiveCartier_of_prestable (K := k₀) E
+  have hCart := E.isEffectiveCartier_of_prestable (k := k₀)
   let : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian (X ↘ SpecC)
   let : IsNormalScheme X := (X ↘ SpecC).isNormalScheme_of_smoothOfRelativeDimension_two
   let : IsModification proj := Fan.isModification_orderedContraction k₀ Q.regular b Q.rays

@@ -8,7 +8,6 @@ module
 public import QPainleve.LinearAlgebra.BilinearForm.Conjugation
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation.NodalPicardGroupIdentification
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation.Reference.Finite
-public import QPainleve.AlgebraicGeometry.SurfacePair.PrimeClass
 
 import QPainleve.SignedClusterModularGroup.Boundary.Conjugation
 

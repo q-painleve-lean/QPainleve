@@ -76,12 +76,8 @@ theorem exists_nef_square_zero_boundary_of_pairIso
 variable (P : SurfacePair k) [PrestableFamily (P.boundary ↘ Spec (.of k))]
 
 /-- The closed nodal boundary of a surface defines an effective Cartier ideal. -/
-theorem isEffectiveCartier_boundaryIdeal : P.boundaryIdeal.IsEffectiveCartier := by
-  let : CompactSpace P.boundary := QuasiCompact.compactSpace_of_compactSpace (P.boundary ↘ S)
-  apply P.pair.hom.left.isEffectiveCartier_ker_of_atWorstNodalOfRelativeDimensionOne
-    (k := k)
-  rw [comp_over]
-  exact PrestableFamily.atWorstNodalOfRelativeDimensionOne
+theorem isEffectiveCartier_boundaryIdeal : P.boundaryIdeal.IsEffectiveCartier :=
+  P.boundaryIdeal.isEffectiveCartier_of_prestable (k := k)
 
 /-- The line bundle of the total boundary divisor on the ambient surface. -/
 abbrev boundaryLineBundleClass : LineBundleClass P.surface :=

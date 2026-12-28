@@ -13,7 +13,6 @@ import QPainleve.Geometry.Toric.Fan.Boundary.InternalBlowup
 import QPainleve.Geometry.Toric.BaseChange.Boundary.Node.Basic
 import QPainleve.SignedClusterModularGroup.Realization.NodalFiber
 import QPainleve.AlgebraicGeometry.SurfacePair.Boundary
-import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
 
 /-!
 # Marked fibers without boundary contractions
