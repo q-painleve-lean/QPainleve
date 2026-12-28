@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled.Basic
-public import QPainleve.CategoryTheory.Subobject.MapIso
 public import TauCeti.CategoryTheory.Monoidal.Mod.Comap
 
 /-!
@@ -40,13 +39,17 @@ local notation "E" => Mod.comapEquivalence (D := C) a
   inverse := restrict a.inv
   unitIso := NatIso.ofComponents (fun X ↦ (Groupoid.isoEquivHom _ _).symm
     ⟨(E).unitIso.app X.W, fun i n ↦ by
-      exact Subobject.mapIsoToOrderIso_of_hom_eq_id _
-        (Mod.comapEquivalence_unitIso_hom_app_hom a X.W) _⟩)
+      have h : (Mod.forget A).mapIso ((E).unitIso.app X.W) = Iso.refl X.W.X :=
+        Iso.ext (Mod.comapEquivalence_unitIso_hom_app_hom a X.W)
+      exact (congrArg (fun e : X.W.X ≅ X.W.X ↦ Subobject.mapIsoToOrderIso e (X.step i n)) h).trans
+        (Subobject.map_id _)⟩)
     (fun f ↦ Arrow.ext (Iso.ext ((E).unitIso.hom.naturality f.iso.hom)))
   counitIso := NatIso.ofComponents (fun X ↦ (Groupoid.isoEquivHom _ _).symm
     ⟨(E).counitIso.app X.W, fun i n ↦ by
-      exact Subobject.mapIsoToOrderIso_of_hom_eq_id _
-        (Mod.comapEquivalence_counitIso_hom_app_hom a X.W) _⟩)
+      have h : (Mod.forget B).mapIso ((E).counitIso.app X.W) = Iso.refl X.W.X :=
+        Iso.ext (Mod.comapEquivalence_counitIso_hom_app_hom a X.W)
+      exact (congrArg (fun e : X.W.X ≅ X.W.X ↦ Subobject.mapIsoToOrderIso e (X.step i n)) h).trans
+        (Subobject.map_id _)⟩)
     (fun f ↦ Arrow.ext (Iso.ext ((E).counitIso.hom.naturality f.iso.hom)))
   functor_unitIso_comp X := Arrow.ext (Iso.ext ((E).functor_unitIso_comp X.W))
 

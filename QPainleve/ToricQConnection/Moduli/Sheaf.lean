@@ -72,6 +72,28 @@ local notation "Dst" => FilteredFibre o hN χ hJ hZ q P v ev' d
 abbrev shiftEquivalence (hh : h ⬝ᵥ d = 0) : Src ≌ Dst :=
   Filtration.Filtered.shiftEquivalence (shift_normalized he) (by rw [hh, sub_zero])
 
+/-- A zero change of evaluation acts by the identity on the fibre. -/
+def shiftZeroIso :
+    (shiftEquivalence (hN := hN) (ev := ev) (ev' := ev) (h := 0) (d := d) (q := q)
+      (by intro i; simp) (by simp)).functor ≅ 𝟭 Src :=
+  Filtration.Filtered.shiftZeroIso
+
+/-- Two orthogonal translations compare naturally with translation by their sum. -/
+def shiftCompIso {k : I → ℤ}
+    {ev'' : ∀ i, χ.weightLine hJ hZ (ofAdd (o.intersectionForm (v i))) P ≅ 𝟙_ Y.Modules}
+    (hk : ∀ i, (ev'' i).hom = (ev' i).hom ≫ globalSectionsSmul _ ↑(q ^ k i))
+    (hh : h ⬝ᵥ d = 0) (hkd : k ⬝ᵥ d = 0) :
+    (shiftEquivalence (hN := hN) he hh).functor ⋙
+      (shiftEquivalence (hN := hN) hk hkd).functor ≅
+      (shiftEquivalence (hN := hN) (ev := ev) (ev' := ev'') (q := q)
+        (h := k + h) (by
+          intro i
+          rw [hk, he, Category.assoc, ← globalSectionsSmul_mul, ← Units.val_mul,
+            ← zpow_add, Pi.add_apply, add_comm])
+        (by rw [add_dotProduct, hh, hkd, zero_add])).functor :=
+  Filtration.Filtered.shiftCompIso (shift_normalized he) (by rw [hh, sub_zero])
+    (shift_normalized hk) (by rw [hkd, sub_zero])
+
 end FilteredFibre
 
 end QPainleve.ToricQConnection

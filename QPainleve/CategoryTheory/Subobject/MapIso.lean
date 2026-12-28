@@ -28,12 +28,6 @@ theorem mapIsoToOrderIsoObjIso_hom_arrow :
     (mapIsoToOrderIsoObjIso e U).hom ≫ (mapIsoToOrderIso e U).arrow = U.arrow ≫ e.hom := by
   apply ofMkLE_arrow
 
-/-- An automorphism with identity underlying map fixes every subobject. -/
-theorem mapIsoToOrderIso_of_hom_eq_id {M : C} (e : M ≅ M) (h : e.hom = 𝟙 M) (U : Subobject M) :
-    Subobject.mapIsoToOrderIso e U = U := by
-  rw [show e = Iso.refl M from Iso.ext h]
-  exact Subobject.map_id U
-
 end CategoryTheory.Subobject
 
 open CategoryTheory CategoryTheory.Limits

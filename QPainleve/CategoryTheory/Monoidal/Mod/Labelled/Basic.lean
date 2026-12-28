@@ -90,6 +90,31 @@ def shift [Add G] (h : I → G) : Labelled I G B ⥤ Labelled I G B where
   map_id _ := Arrow.ext rfl
   map_comp _ _ := Arrow.ext rfl
 
+/-- The zero shift is the identity functor. -/
+@[simp] theorem shift_zero [AddZeroClass G] :
+    shift (B := B) (0 : I → G) = 𝟭 _ := by
+  refine Functor.ext (fun X ↦ ?_) ?_
+  · change Labelled.mk X.W (shiftSteps 0 X.step) = X
+    simp
+  · intro X Z f
+    apply forget.map_injective
+    rw [Functor.map_comp, Functor.map_comp, eqToHom_map, eqToHom_map]
+    erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
+    rfl
+
+/-- Successive translations act by the sum, with the last shift on the left. -/
+theorem shift_comp [AddSemigroup G] (h k : I → G) :
+    shift (B := B) h ⋙ shift k = shift (k + h) := by
+  refine Functor.ext (fun X ↦ ?_) ?_
+  · change Labelled.mk X.W (shiftSteps k (shiftSteps h X.step)) = _
+    rw [shiftSteps_add]
+    rfl
+  · intro X Z f
+    apply forget.map_injective
+    rw [Functor.map_comp, Functor.map_comp, eqToHom_map, eqToHom_map]
+    erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
+    rfl
+
 /-- Reindexing by the opposite family is inverse to reindexing. -/
 @[expose] def shiftEquivalence [AddGroup G] (h : I → G) : Labelled I G B ≌ Labelled I G B where
   functor := shift h

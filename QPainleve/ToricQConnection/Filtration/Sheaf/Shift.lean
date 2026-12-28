@@ -140,6 +140,29 @@ local notation "S" => shiftEquivalence (j := j) (w := w) hc he
     ((S).counitIso.inv.app X).hom.iso.hom.hom = 𝟙 X.obj.W.X :=
   Labelled.shiftEquivalence_counitIso_inv_app_hom h X.obj
 
+/-- Translation by zero is naturally isomorphic to the identity. -/
+def shiftZeroIso :
+    (shiftEquivalence (j := j) (w := w) (h := 0) (c := c) (c' := c) (q := q)
+      (by intro i; simp)
+      (show e = e - (0 : I → ℤ) ⬝ᵥ d by simp)).functor ≅ 𝟭 _ :=
+  ((filteredAt j w q c d e).fullyFaithfulι.whiskeringRight _).preimageIso
+    (eqToIso (congrArg (fun F ↦ (filteredAt j w q c d e).ι ⋙ F) Labelled.shift_zero))
+
+/-- The comparison of successive translations with their sum. -/
+def shiftCompIso {c'' : I → (𝟙_ Y.Modules ⟶ A)} {k : I → ℤ} {e'' : ℤ}
+    (hk : ∀ i, c'' i = globalSectionsSmul _ ↑(q ^ (-k i)) ≫ c' i)
+    (hek : e'' = e' - k ⬝ᵥ d) :
+    (S).functor ⋙ (shiftEquivalence (j := j) (w := w) hk hek).functor ≅
+      (shiftEquivalence (j := j) (w := w) (h := k + h) (c := c) (c' := c'') (q := q)
+        (by
+          intro i
+          rw [hk, hc, ← Category.assoc, ← globalSectionsSmul_mul, ← Units.val_mul,
+            ← zpow_add, Pi.add_apply, neg_add]
+          simp [add_comm])
+        (by rw [hek, he, add_dotProduct, sub_sub, add_comm (k ⬝ᵥ d)])).functor :=
+  ((filteredAt j w q c'' d e'').fullyFaithfulι.whiskeringRight _).preimageIso
+    (eqToIso (congrArg (fun F ↦ (filteredAt j w q c d e).ι ⋙ F) (Labelled.shift_comp h k)))
+
 end Filtered
 
 end AlgebraicGeometry.Scheme.Modules.Filtration
