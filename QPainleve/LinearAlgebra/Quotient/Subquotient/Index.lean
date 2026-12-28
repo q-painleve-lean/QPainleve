@@ -31,19 +31,19 @@ local notation "E" => (LinearMap.pi fun i ↦ mkQ (Q i))
 
 include h
 
+/-- A finite product of intervals has rank zero precisely when both families agree. -/
+theorem finrank_pi_eq_zero_iff [FiniteDimensional K (∀ i, (Q i).Subquotient (P i))] :
+    finrank K (∀ i, (Q i).Subquotient (P i)) = 0 ↔ P = Q := by
+  rw [Module.finrank_zero_iff]
+  refine ⟨fun _ ↦ le_antisymm h fun i ↦ Subquotient.subsingleton_iff.mp
+    (Function.surjective_eval (β := fun j ↦ (Q j).Subquotient (P j)) i).subsingleton, ?_⟩
+  rintro rfl
+  have : ∀ i, Subsingleton ((P i).Subquotient (P i)) :=
+    fun i ↦ Subquotient.subsingleton_iff.mpr le_rfl
+  infer_instance
+
 variable [FiniteDimensional K (ker (LinearMap.pi fun i ↦ mkQ (Q i)))]
     [FiniteDimensional K ((∀ i, M ⧸ P i) ⧸ LinearMap.range (LinearMap.pi fun i ↦ mkQ (P i)))]
-
-/-- Finiteness of the larger intersection and of the smaller diagonal's
-cokernel already forces the full product of intervals to be finite. -/
-theorem finite_pi_of_le :
-    FiniteDimensional K (∀ i, (Q i).Subquotient (P i)) := by
-  let p := LinearMap.piMap fun i ↦ factor (h i)
-  have : FiniteDimensional K (ker (p ∘ₗ D)) := by
-    rw [show p ∘ₗ D = E from piMap_factor_comp_pi_mkQ Q P h]
-    infer_instance
-  have := ((D).exact_kerCompToKer_kerToCoker p).moduleFinite
-  exact Module.Finite.equiv (kerPiFactorEquiv Q P h)
 
 /-- Without a finiteness assumption on the index set, the index difference
 still measures the whole product of the intervals. -/
@@ -64,12 +64,8 @@ theorem index_pi_mkQ_eq_add_finrank :
 /-- Equality of indices detects equality at every coordinate. -/
 theorem index_pi_mkQ_eq_iff :
     (E).index = (D).index ↔ P = Q := by
-  refine ⟨fun he ↦ ?_, fun h' ↦ h' ▸ rfl⟩
   have := finite_pi_of_le h
-  rw [index_pi_mkQ_eq_add_finrank h, add_eq_left, Nat.cast_eq_zero,
-    Module.finrank_zero_iff] at he
-  exact le_antisymm h fun i ↦ Subquotient.subsingleton_iff.mp
-    (Function.surjective_eval (β := fun j ↦ (Q j).Subquotient (P j)) i).subsingleton
+  rw [index_pi_mkQ_eq_add_finrank h, add_eq_left, Nat.cast_eq_zero, finrank_pi_eq_zero_iff h]
 
 end
 

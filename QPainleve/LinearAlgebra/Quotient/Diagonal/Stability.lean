@@ -117,10 +117,9 @@ theorem map_eq (he : (LinearMap.pi fun i ↦ mkQ (P i)).index =
   obtain ⟨_, hd⟩ := diagonalIndex_ker_add_range P Q f hm
   rw [congrArg (diagonalIndex Q) hs, diagonalIndex_top, ← he] at hd
   have hz : diagonalIndex P (ker f) = 0 := by omega
-  refine ⟨fun i ↦ ?_, hz⟩
   have eq := (diagonalIndex_ker_add_range_eq_iff P Q f hm).mp
-    (by rw [hs, diagonalIndex_top, hz, zero_add, he]) i
-  rwa [hs, inf_top_eq] at eq
+    (by rw [hs, diagonalIndex_top, hz, zero_add, he])
+  exact ⟨eq.map_eq_of_surjective (hp.surjective hq hi hf hc hm), hz⟩
 
 end IsIndexStable
 

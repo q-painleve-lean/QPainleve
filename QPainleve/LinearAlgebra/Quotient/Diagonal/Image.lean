@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import TauCeti.Algebra.Module.Filtration.Basic
 public import QPainleve.LinearAlgebra.Quotient.Diagonal.Induced
 public import QPainleve.LinearAlgebra.Quotient.Diagonal.Exact
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Index
@@ -67,18 +68,18 @@ on each step, i.e. every vector in the image lying in a target step has
 a preimage in the corresponding source step. -/
 theorem diagonalIndex_ker_add_range_eq_iff :
     diagonalIndex P (ker f) + diagonalIndex Q (LinearMap.range f) = (D).index ↔
-      ∀ i, (P i).map f = Q i ⊓ LinearMap.range f := by
+      f.IsStrict P Q := by
   obtain ⟨hd, he⟩ := diagonalIndex_ker_add_range P Q f h
-  rw [he, add_eq_left, Nat.cast_eq_zero, Module.finrank_zero_iff]
-  let R' := LinearMap.range f
-  let V := fun i ↦ ((Q i).comap R'.subtype).Subquotient ((P i).map f.rangeRestrict)
-  have heq (i : ι) : Subsingleton (V i) ↔ (P i).map f = Q i ⊓ R' := by
-    rw [Subquotient.subsingleton_iff,
-      ← map_le_map_iff_of_injective R'.injective_subtype, map_comap_eq,
-      range_subtype, ← Submodule.map_comp, inf_comm]
-    exact ⟨fun hle ↦ le_antisymm (le_inf (h i) (map_le_range ..)) hle, Eq.ge⟩
-  refine ⟨fun ht i ↦ (heq i).mp (surjective_eval (β := V) i).subsingleton, fun ht ↦ ?_⟩
-  have : ∀ i, Subsingleton (V i) := fun i ↦ (heq i).mpr (ht i)
-  exact inferInstanceAs (Subsingleton (∀ i, V i))
+  let L := LinearMap.range f
+  have hi : (fun i ↦ (P i).map f.rangeRestrict) ≤ (fun i ↦ (Q i).comap L.subtype) :=
+    fun i ↦ map_le_iff_le_comap.mpr fun x hx ↦ h i (mem_map_of_mem hx)
+  rw [he, add_eq_left, Nat.cast_eq_zero, Subquotient.finrank_pi_eq_zero_iff hi,
+    LinearMap.isStrict_iff_range_inf_le (fun i ↦ map_le_iff_le_comap.mp (h i))]
+  rw [le_antisymm_iff, and_iff_right hi, Pi.le_def]
+  apply forall_congr'
+  intro i
+  rw [← map_le_map_iff_of_injective L.injective_subtype, map_comap_eq,
+    range_subtype, ← Submodule.map_comp]
+  rfl
 
 end Submodule
