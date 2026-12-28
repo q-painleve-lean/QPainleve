@@ -21,7 +21,7 @@ theorem LinearMap.minorsIdeal_range_comp_eq {R V M N W : Type*} [CommRing R]
     [AddCommMonoid W] [Module R W] {i : V →ₗ[R] M} {g : M →ₗ[R] V} {p : N →ₗ[R] W}
     (hg : LeftInverse g i) (hp : Surjective p) (C : W →ₗ[R] V) (k : ℕ) :
     (range (i ∘ₗ C ∘ₗ p)).minorsIdeal k = (range C).minorsIdeal k := by
-  rw [range_comp, range_comp, range_eq_top.mpr hp, Submodule.map_top,
+  rw [range_comp, range_comp_of_range_eq_top C (range_eq_top.mpr hp),
     Submodule.minorsIdeal_map_of_leftInverse hg]
 
 namespace Function.Exact

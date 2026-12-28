@@ -37,7 +37,7 @@ theorem HasScalarSteps.canExchange_iff_range_eq {P : G(s, M; R)}
   rw [h.canExchange_iff_minorsIdeal_eq_top hd, h.minorsIdeal_sub_eq hd le_rfl,
     min_eq_left hrs, he, range_comp, Submodule.minorsIdeal_map_of_leftInverse hl,
     minorsIdeal_range_eq_top_iff_surjective f (P.rankAtStalk_toSubmodule hd)] at hx
-  rw [he, range_comp, range_eq_top.mpr hx, Submodule.map_top, Submodule.range_subtype]
+  rw [he, range_comp_of_range_eq_top _ (range_eq_top.mpr hx), Submodule.range_subtype]
 
 namespace CanExchange
 
