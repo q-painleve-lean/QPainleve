@@ -53,6 +53,30 @@ theorem X_translate {p : Operators q (Module.End R M)} {a : Rˣ} {v : M}
     Units.val_mul, mul_smul]
   rfl
 
+/-- Torus invariance can be checked on the two families of pure powers.
+The integral normalization uses only units, so this also works over rings. -/
+theorem mapsTo_lift_iff (P : Submodule R M) :
+    (∀ a, Set.MapsTo (p.lift a) P P) ↔
+      (∀ i : ℤ, Set.MapsTo (p.X ^ i).val P P) ∧
+      (∀ j : ℤ, Set.MapsTo (p.F ^ j).val P P) := by
+  have h (m : ℤ × ℤ) (x : M) : p.lift (Z q m) x ∈ P ↔
+      (p.X ^ m.1).val ((p.F ^ m.2).val x) ∈ P := by
+    rw [lift_Z, LinearMap.smul_apply, P.smul_mem_iff_of_isUnit (q ^ weight m).isUnit]
+    rfl
+  constructor
+  · intro hp
+    constructor
+    · intro i x hx
+      simpa using (h (i, 0) x).mp (hp _ hx)
+    · intro j x hx
+      simpa using (h (0, j) x).mp (hp _ hx)
+  · rintro ⟨hu, hv⟩ a x hx
+    have hall : (P.compatibleMaps P).comap p.lift.toLinearMap = ⊤ := by
+      refine (Submodule.eq_top_iff_forall_basis_mem (basis q)).mpr fun m ↦ ?_
+      rw [Submodule.mem_comap, Submodule.mem_compatibleMaps, basis_apply]
+      exact fun _ hy ↦ (h m _).mpr (hu _ (hv _ hy))
+    have ha : a ∈ (P.compatibleMaps P).comap p.lift.toLinearMap := hall.symm ▸ Submodule.mem_top
+    exact ((Submodule.mem_compatibleMaps P P).mp ha) hx
 end Operators
 
 end QPainleve.IntegralTorus
