@@ -17,9 +17,19 @@ submodule over a domain.
 
 public section
 
-namespace LinearMap
-
 open Module
+
+/-- A finite free module vanishes if its rank is an exponent killing
+a scalar of infinite order. -/
+theorem Module.subsingleton_of_pow_finrank_eq_one {R M : Type*} [Semiring R]
+    [StrongRankCondition R] [AddCommMonoid M] [Module R M] [Module.Free R M]
+    [Module.Finite R M] {q : R} (hq : ¬ IsOfFinOrder q) (he : q ^ finrank R M = 1) :
+    Subsingleton M := by
+  rw [← finrank_eq_zero_iff_of_free R]
+  exact Nat.eq_zero_of_not_pos fun hp ↦ hq (isOfFinOrder_iff_pow_eq_one.mpr
+    ⟨_, hp, he⟩)
+
+namespace LinearMap
 
 variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
     {B U : Module.End R M} {q : R}
@@ -49,9 +59,8 @@ free module to vanish. -/
 theorem subsingleton_of_twisted_commute_of_free [Module.Free R M] [Module.Finite R M]
     (hq : ¬ IsOfFinOrder q) (hb : Function.Injective B) (hu : Function.Injective U)
     (h : ∀ x, B (U x) = q • U (B x)) : Subsingleton M := by
-  rw [← finrank_eq_zero_iff_of_free R]
-  exact Nat.eq_zero_of_not_pos fun hp ↦ hq (isOfFinOrder_iff_pow_eq_one.mpr
-    ⟨_, hp, pow_finrank_eq_one_of_twisted_commute hb hu h⟩)
+  exact Module.subsingleton_of_pow_finrank_eq_one hq
+    (pow_finrank_eq_one_of_twisted_commute hb hu h)
 
 variable {P : Submodule R M} (hb : Set.InjOn B P) (hu : Set.InjOn U P)
     (h : ∀ x ∈ P, B (U x) = q • U (B x)) [Module.Free R P]
@@ -70,8 +79,7 @@ theorem pow_finrank_eq_one_of_invariant : q ^ finrank R P = 1 :=
 
 /-- At a scalar of infinite order, such a submodule must vanish. -/
 theorem eq_bot_of_twisted_commute [Module.Finite R P] (hq : ¬ IsOfFinOrder q) : P = ⊥ := by
-  rw [← Submodule.subsingleton_iff_eq_bot, ← finrank_eq_zero_iff_of_free R]
-  exact Nat.eq_zero_of_not_pos fun hp ↦ hq (isOfFinOrder_iff_pow_eq_one.mpr
-    ⟨_, hp, pow_finrank_eq_one_of_invariant hb hu h hB hU⟩)
+  rw [← Submodule.subsingleton_iff_eq_bot]
+  exact Module.subsingleton_of_pow_finrank_eq_one hq (pow_finrank_eq_one_of_invariant hb hu h hB hU)
 
 end LinearMap
