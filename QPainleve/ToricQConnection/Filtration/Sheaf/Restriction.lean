@@ -140,6 +140,56 @@ namespace Filtered
     ((R).counitIso.inv.app X).hom.iso.hom.hom = 𝟙 X.obj.W.X :=
   Labelled.restrictEquivalence_counitIso_inv_app_hom a X.obj
 
+section
+
+variable {D : Type*} {A B : Y.Modules} [MonObj A] [MonObj B]
+    {L K : D → Y.Modules} {j : ∀ m, L m ⟶ A} {k : ∀ m, K m ⟶ B} {w : D → I → ℤ}
+    {q : Γ(Y, ⊤)ˣ} {c : I → (𝟙_ Y.Modules ⟶ A)} {b : I → (𝟙_ Y.Modules ⟶ B)}
+    {d : I → ℤ} {e : ℤ} (s : B ≅ A) [IsMonHom s.hom] (p : ∀ m, K m ⟶ L m)
+    [∀ m, Epi (p m)] (hp : ∀ m, k m ≫ s.hom = p m ≫ j m) (hc : ∀ i, b i ≫ s.hom = c i)
+
+/-- The hom component of the unit of an equivalence identified with restriction
+is the identity after transport along the carrier equality. -/
+theorem restrictEquivalence_unit_hom_of_eq (V : Filtered j w q c d e)
+    (G : Filtered j w q c d e ≌ Filtered k w q b d e) (hG : G = restrictEquivalence s p hp hc)
+    (hV : V.obj.W.X = (G.inverse.obj (G.functor.obj V)).obj.W.X) :
+    (G.unitIso.hom.app V).hom.iso.hom.hom = eqToHom hV := by
+  subst G
+  rw [restrictEquivalence_unitIso_hom_app_hom]
+  rfl
+
+/-- The inv component of the unit of an equivalence identified with restriction
+is the identity after transport along the carrier equality. -/
+theorem restrictEquivalence_unit_inv_of_eq (V : Filtered j w q c d e)
+    (G : Filtered j w q c d e ≌ Filtered k w q b d e) (hG : G = restrictEquivalence s p hp hc)
+    (hV : (G.inverse.obj (G.functor.obj V)).obj.W.X = V.obj.W.X) :
+    (G.unitIso.inv.app V).hom.iso.hom.hom = eqToHom hV := by
+  subst G
+  rw [restrictEquivalence_unitIso_inv_app_hom]
+  rfl
+
+/-- The hom component of the counit of an equivalence identified with restriction
+is the identity after transport along the carrier equality. -/
+theorem restrictEquivalence_counit_hom_of_eq (V : Filtered k w q b d e)
+    (G : Filtered j w q c d e ≌ Filtered k w q b d e) (hG : G = restrictEquivalence s p hp hc)
+    (hV : (G.functor.obj (G.inverse.obj V)).obj.W.X = V.obj.W.X) :
+    (G.counitIso.hom.app V).hom.iso.hom.hom = eqToHom hV := by
+  subst G
+  rw [restrictEquivalence_counitIso_hom_app_hom]
+  rfl
+
+/-- The inv component of the counit of an equivalence identified with restriction
+is the identity after transport along the carrier equality. -/
+theorem restrictEquivalence_counit_inv_of_eq (V : Filtered k w q b d e)
+    (G : Filtered j w q c d e ≌ Filtered k w q b d e) (hG : G = restrictEquivalence s p hp hc)
+    (hV : V.obj.W.X = (G.functor.obj (G.inverse.obj V)).obj.W.X) :
+    (G.counitIso.inv.app V).hom.iso.hom.hom = eqToHom hV := by
+  subst G
+  rw [restrictEquivalence_counitIso_inv_app_hom]
+  rfl
+
+end
+
 end Filtered
 
 end AlgebraicGeometry.Scheme.Modules.Filtration

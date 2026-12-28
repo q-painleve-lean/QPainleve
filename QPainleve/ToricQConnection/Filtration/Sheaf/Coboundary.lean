@@ -27,48 +27,6 @@ universe u
 
 variable {X : Scheme.{u}} {I : Type*} [Fintype I]
 
-section
-
-variable {D : Type*} {A B : X.Modules} [MonObj A] [MonObj B]
-    {L K : D → X.Modules} {j : ∀ m, L m ⟶ A} {k : ∀ m, K m ⟶ B} {w : D → I → ℤ}
-    {q : Γ(X, ⊤)ˣ} {c : I → (𝟙_ X.Modules ⟶ A)} {b : I → (𝟙_ X.Modules ⟶ B)}
-    {d : I → ℤ} {e : ℤ} (s : B ≅ A) [IsMonHom s.hom] (p : ∀ m, K m ⟶ L m)
-    [∀ m, Epi (p m)] (hp : ∀ m, k m ≫ s.hom = p m ≫ j m) (hc : ∀ i, b i ≫ s.hom = c i)
-
-private theorem unit_hom_of_restrict (V : Filtered j w q c d e)
-    (G : Filtered j w q c d e ≌ Filtered k w q b d e) (hG : G = restrictEquivalence s p hp hc)
-    (hV : V.obj.W.X = (G.inverse.obj (G.functor.obj V)).obj.W.X) :
-    (G.unitIso.hom.app V).hom.iso.hom.hom = eqToHom hV := by
-  subst G
-  rw [restrictEquivalence_unitIso_hom_app_hom]
-  rfl
-
-private theorem unit_inv_of_restrict (V : Filtered j w q c d e)
-    (G : Filtered j w q c d e ≌ Filtered k w q b d e) (hG : G = restrictEquivalence s p hp hc)
-    (hV : (G.inverse.obj (G.functor.obj V)).obj.W.X = V.obj.W.X) :
-    (G.unitIso.inv.app V).hom.iso.hom.hom = eqToHom hV := by
-  subst G
-  rw [restrictEquivalence_unitIso_inv_app_hom]
-  rfl
-
-private theorem counit_hom_of_restrict (V : Filtered k w q b d e)
-    (G : Filtered j w q c d e ≌ Filtered k w q b d e) (hG : G = restrictEquivalence s p hp hc)
-    (hV : (G.functor.obj (G.inverse.obj V)).obj.W.X = V.obj.W.X) :
-    (G.counitIso.hom.app V).hom.iso.hom.hom = eqToHom hV := by
-  subst G
-  rw [restrictEquivalence_counitIso_hom_app_hom]
-  rfl
-
-private theorem counit_inv_of_restrict (V : Filtered k w q b d e)
-    (G : Filtered j w q c d e ≌ Filtered k w q b d e) (hG : G = restrictEquivalence s p hp hc)
-    (hV : V.obj.W.X = (G.functor.obj (G.inverse.obj V)).obj.W.X) :
-    (G.counitIso.inv.app V).hom.iso.hom.hom = eqToHom hV := by
-  subst G
-  rw [restrictEquivalence_counitIso_inv_app_hom]
-  rfl
-
-end
-
 variable {M : Type} [AddMonoid M] [DecidableEq M]
     (F : Discrete M ⥤ X.Modules) [F.LaxMonoidal]
     (a b : Multiplicative M → Multiplicative M → Γ(X, ⊤)ˣ) [IsFactorSet a] [IsFactorSet b]
@@ -136,36 +94,24 @@ local notation "E" => coboundaryEquivalence F a b c hc p r hr w q d e
     ((E).unitIso.hom.app V).hom.iso.hom.hom = eqToHom (by
       simp only [Functor.id_obj, Functor.comp_obj, coboundaryEquivalence_module,
         coboundaryEquivalence_inverse_module, Mod.comap_obj_X]) := by
-  exact unit_hom_of_restrict sφ pφ hφ hr V E rfl _
+  exact restrictEquivalence_unit_hom_of_eq sφ pφ hφ hr V E rfl _
 
 @[simp] theorem coboundaryEquivalence_unitIso_inv_app_hom (V : Src) :
     ((E).unitIso.inv.app V).hom.iso.hom.hom = eqToHom (by
       simp only [Functor.id_obj, Functor.comp_obj, coboundaryEquivalence_module,
         coboundaryEquivalence_inverse_module, Mod.comap_obj_X]) := by
-  exact unit_inv_of_restrict sφ pφ hφ hr V E rfl _
+  exact restrictEquivalence_unit_inv_of_eq sφ pφ hφ hr V E rfl _
 
 @[simp] theorem coboundaryEquivalence_counitIso_hom_app_hom (V : Dst) :
     ((E).counitIso.hom.app V).hom.iso.hom.hom = eqToHom (by
       simp only [Functor.id_obj, Functor.comp_obj, coboundaryEquivalence_module,
         coboundaryEquivalence_inverse_module, Mod.comap_obj_X]) := by
-  exact counit_hom_of_restrict sφ pφ hφ hr V E rfl _
+  exact restrictEquivalence_counit_hom_of_eq sφ pφ hφ hr V E rfl _
 
 @[simp] theorem coboundaryEquivalence_counitIso_inv_app_hom (V : Dst) :
     ((E).counitIso.inv.app V).hom.iso.hom.hom = eqToHom (by
       simp only [Functor.id_obj, Functor.comp_obj, coboundaryEquivalence_module,
         coboundaryEquivalence_inverse_module, Mod.comap_obj_X]) := by
-  exact counit_inv_of_restrict sφ pφ hφ hr V E rfl _
-
-@[simp] theorem coboundaryEquivalence_window (V : Src) (t : I → ℤ) :
-    (⟨((E).functor.obj V).obj.W.X, window ((E).functor.obj V) t⟩ :
-      Σ T : X.Modules, Subobject T) = ⟨V.obj.W.X, window V t⟩ := by
-  apply window_of_underlyingSteps
-  apply coboundaryEquivalence_steps
-
-@[simp] theorem coboundaryEquivalence_inverse_window (V : Dst) (t : I → ℤ) :
-    (⟨((E).inverse.obj V).obj.W.X, window ((E).inverse.obj V) t⟩ :
-      Σ T : X.Modules, Subobject T) = ⟨V.obj.W.X, window V t⟩ := by
-  apply window_of_underlyingSteps
-  apply coboundaryEquivalence_inverse_steps
+  exact restrictEquivalence_counit_inv_of_eq sφ pφ hφ hr V E rfl _
 
 end AlgebraicGeometry.Scheme.Modules.Filtration.Filtered
