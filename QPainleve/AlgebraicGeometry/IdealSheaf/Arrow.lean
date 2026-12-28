@@ -9,6 +9,7 @@ public import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Over
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.CategoryTheory.Arrow
+import TauCeti.AlgebraicGeometry.SchemeTheoreticImage.Over
 
 /-!
 # Isomorphisms of closed immersions over a base
@@ -47,15 +48,22 @@ of the closed subscheme defined by its kernel. -/
 noncomputable def imageArrowIso (C : Arrow (Over S))
     [IsClosedImmersion C.hom.left] :
     C ≅ Arrow.mk (C.hom.left.ker.subschemeι.asOver S) := by
-  let i := asIso C.hom.left.toImage
-  exact Arrow.isoMk (Over.isoMk i (comp_over C.hom.left.toImage S))
-    (Iso.refl _) (by ext1; exact C.hom.left.toImage_imageι.trans (Category.comp_id _).symm)
+  have : IsIso C.hom.toImageOver.left := by rw [Over.Hom.toImageOver_left]; infer_instance
+  letI : IsIso C.hom.toImageOver := Over.isIso_of_isIso_left C.hom.toImageOver
+  let e := asIso C.hom.toImageOver
+  have hi : C.hom.left.ker.subschemeι.asOver S = C.hom.imageιOver :=
+    Over.OverMorphism.ext C.hom.imageιOver_left.symm
+  refine Arrow.isoMk e (Iso.refl _) ?_
+  change C.hom.toImageOver ≫ C.hom.left.ker.subschemeι.asOver S = C.hom ≫ 𝟙 _
+  rw [hi]
+  exact C.hom.toImageOver_imageιOver.trans (Category.comp_id _).symm
 
 variable (C : Arrow (Over S)) [IsClosedImmersion C.hom.left]
 
 @[simp]
 theorem imageArrowIso_hom_left_left :
-    (imageArrowIso C).hom.left.left = C.hom.left.toImage := (rfl)
+    (imageArrowIso C).hom.left.left = C.hom.left.toImage :=
+  C.hom.toImageOver_left
 
 @[simp]
 theorem imageArrowIso_hom_right :
@@ -63,7 +71,10 @@ theorem imageArrowIso_hom_right :
 
 @[simp]
 theorem imageArrowIso_inv_left_left :
-    (imageArrowIso C).inv.left.left = inv C.hom.left.toImage := (rfl)
+    (imageArrowIso C).inv.left.left = inv C.hom.left.toImage := by
+  refine IsIso.eq_inv_of_inv_hom_id (f := C.hom.left.toImage) ?_
+  erw [← imageArrowIso_hom_left_left C]
+  exact Over.inv_left_hom_left (Arrow.leftFunc.mapIso (imageArrowIso C))
 
 @[simp]
 theorem imageArrowIso_inv_right :
@@ -72,10 +83,8 @@ theorem imageArrowIso_inv_right :
 /-- A property of the structure map invariant under isomorphism passes between
 a closed immersion over the base and its scheme-theoretic image. -/
 theorem image_over_iff (P : MorphismProperty Scheme.{u}) [P.RespectsIso] :
-    P (C.hom.left.ker.subscheme ↘ S) ↔ P C.left.hom := by
-  rw [← MorphismProperty.cancel_left_of_respectsIso P C.hom.left.toImage,
-    comp_over C.hom.left.toImage S]
-  rfl
+    P (C.hom.left.ker.subscheme ↘ S) ↔ P C.left.hom :=
+  (P.over_iso_iff (Arrow.leftFunc.mapIso (imageArrowIso C))).symm
 
 section
 
