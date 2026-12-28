@@ -73,12 +73,7 @@ theorem classIntersectionNumber_eq_ncard_of_nodal
   · rw [finsum_mem_congr rfl fun x hx ↦ by
       rw [hdeg x (hsupport ▸ hx) (isClosed_singleton_of_mem_support_sup hdimQ hPQ hx),
         Nat.cast_one]]
-    obtain hinf | hfin := ((P ⊔ Q).support : Set X).infinite_or_finite
-    · rw [hinf.ncard, Nat.cast_zero]
-      exact finsum_mem_eq_zero_of_infinite
-        (by simpa [Function.support_const one_ne_zero] using hinf)
-    · rw [finsum_mem_eq_finite_toFinset_sum _ hfin, Set.ncard_eq_toFinset_card _ hfin]
-      simp
+    rw [Set.finsum_mem_const, nsmul_one]
   · intro x hx
     have hx' : x ∈ closure {(p : X)} ∩ closure {(q : X)} :=
       hsupport ▸ (SetLike.mem_coe.mpr hx)
