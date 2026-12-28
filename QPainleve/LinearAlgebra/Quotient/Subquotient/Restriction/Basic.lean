@@ -10,7 +10,6 @@ public import QPainleve.Algebra.Module.LinearMap.Index
 import TauCeti.LinearAlgebra.Submodule.Quotient
 import TauCeti.LinearAlgebra.Pi.Map
 import TauCeti.LinearAlgebra.Exact
-import TauCeti.LinearAlgebra.Quotient.Basic
 
 /-!
 # Comparing simultaneous quotient conditions
@@ -28,16 +27,6 @@ namespace Submodule.Subquotient
 open LinearMap
 
 variable {R M ι : Type*} [Ring R] [AddCommGroup M] [Module R M]
-
-/-- View the class of an element of P modulo Q inside M / Q. -/
-def toQuotient (P Q : Submodule R M) : P.Subquotient Q →ₗ[R] M ⧸ Q :=
-  mapQ _ _ P.subtype le_rfl
-
-@[simp] theorem toQuotient_mk (P Q : Submodule R M) (x : P) :
-    toQuotient P Q (Quotient.mk x) = Quotient.mk x.val := by rfl
-
-theorem toQuotient_injective (P Q : Submodule R M) : Function.Injective (toQuotient P Q) :=
-  (mapQ_injective_iff _ Q P.subtype le_rfl).mpr le_rfl
 
 variable (P Q : ι → Submodule R M)
 
@@ -60,6 +49,7 @@ noncomputable def kerPiFactorEquiv (h : Q ≤ P) :
   let e := (P i).quotientComapSubtypeEquivMapMkQ (Q i)
   have he (z : (P i).Subquotient (Q i)) : toQuotient (P i) (Q i) z = (e z).val := by
     obtain ⟨y, rfl⟩ := Quotient.mk_surjective _ z
+    rw [toQuotient_mk]
     exact (coe_quotientComapSubtypeEquivMapMkQ_mk _ _ y).symm
   rw [he]
   simp [kerPiFactorEquiv, e]
@@ -176,15 +166,5 @@ theorem finite_cokernel_pi_mkQ (h : Q ≤ P)
     exact hq
   exact finite_cokernel_of_comp_surjective _ p
     (Function.Surjective.piMap fun i ↦ factor_surjective (h i))
-
-/-- If the intersection at the tighter bound and the interval target
-are respectively finite and Noetherian then the looser intersection is finite. -/
-theorem finite_iInf_of_subquotient (h : Q ≤ P) [Module.Finite R ↥(⨅ i, Q i)]
-    [IsNoetherian R (∀ i, (P i).Subquotient (Q i))] :
-    Module.Finite R ↥(⨅ i, P i) := by
-  have := Module.Finite.of_injective _ (simultaneous_injective P Q)
-  have := Module.Finite.equiv
-    (comapSubtypeEquivOfLe (show (⨅ i, Q i) ≤ ⨅ i, P i from iInf_mono h)).symm
-  exact Module.Finite.of_submodule_quotient ((⨅ i, Q i).comap (⨅ i, P i).subtype)
 
 end Submodule.Subquotient

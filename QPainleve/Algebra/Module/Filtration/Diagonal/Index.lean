@@ -62,10 +62,8 @@ theorem index_filtrationDiagonal {b : ι → ℤ}
   let l := b ⊓ c
   have hl : l ≤ b := inf_le_left
   have hc : l ≤ c := inf_le_right
-  have ht : Module.Finite K (intersectionStep F l) := by
-    rw [intersectionStep_def] at hb ⊢
-    exact finite_iInf_of_subquotient (fun i ↦ F i (l i)) (fun i ↦ F i (b i))
-      (fun i ↦ ha i (hl i))
+  have ht := finite_intersectionStep_of_le ha hl
+    (fun i ↦ by have := htb i; infer_instance) hb
   let p := LinearMap.piMap fun i ↦ factor (ha i (hl i))
   have he : p ∘ₗ filtrationDiagonal F b = filtrationDiagonal F l := by
     exact piMap_factor_comp_filtrationDiagonal F ha hl

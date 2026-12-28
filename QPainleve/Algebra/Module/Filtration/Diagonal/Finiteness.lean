@@ -32,14 +32,14 @@ theorem finite_filtrationDiagonal_of_le [Finite ι] {l c : ι → ℤ} (h : l �
     finite_cokernel_pi_mkQ (fun i ↦ F i (l i)) (fun i ↦ F i (c i)) (fun i ↦ ha i (h i)) hq⟩
 
 include ha in
-/-- Moving to looser bounds preserves finite generation of the kernel.
-No exhaustivity assumption is needed in this direction. -/
+/-- Moving to looser bounds preserves finite generation of the kernel
+when the comparison intervals are Noetherian. -/
 theorem finite_intersectionStep_of_le [Finite ι] {l c : ι → ℤ} (h : l ≤ c)
     (hn : ∀ i, IsNoetherian K ((F i (l i)).Subquotient (F i (c i))))
     (hc : Module.Finite K (intersectionStep F c)) :
     Module.Finite K (intersectionStep F l) := by
   rw [intersectionStep_def] at hc ⊢
-  exact finite_iInf_of_subquotient (fun i ↦ F i (l i)) (fun i ↦ F i (c i))
-    (fun i ↦ ha i (h i))
+  apply finite_iInf_of_subquotient (fun i ↦ F i (l i)) (fun i ↦ F i (c i))
+  rwa [inf_eq_right.mpr (iInf_mono (fun i ↦ ha i (h i)))]
 
 end Submodule
