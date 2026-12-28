@@ -25,6 +25,44 @@ namespace AlgebraicGeometry.Scheme
 variable {X Y : Scheme.{u}} {J : Type*} {S : J → Scheme.{u}} (p : ∀ j, S j ⟶ X)
     (hp : Sieve.ofArrows S p ∈ fpqcTopology X)
 
+/-- A covering sieve on a quasi-compact scheme contains a finite flat
+cover by affines. The individual arrows of the sieve may be nonflat. -/
+theorem exists_finite_flat_affineCover_of_mem_fpqcTopology [CompactSpace X]
+    {R : Sieve X} (H : R ∈ fpqcTopology X) :
+    ∃ 𝒱 : AffineCover.{u} (@Flat) X, Finite 𝒱.I₀ ∧ ∀ i, R (𝒱.cover.f i) := by
+  rw [Precoverage.mem_toGrothendieck_iff_of_isStableUnderComposition] at H
+  obtain ⟨Q, hQ, hle⟩ := H
+  let P : MorphismProperty Scheme.{u} := @Flat
+  obtain ⟨𝒲, rfl⟩ :=
+    (Precoverage.mem_iff_exists_zeroHypercover (J := propQCPrecoverage P)).mp hQ
+  let 𝒰 : Scheme.Cover.{u} (propQCPrecoverage P) X := 𝒲.restrictIndexOfSmall
+  have : IsZariskiLocalAtSource P :=
+    HasRingHomProperty.instIsZariskiLocalAtSource (Q := @RingHom.Flat)
+  have : MorphismProperty.RespectsLeft P @IsOpenImmersion :=
+    IsZariskiLocalAtSource.respectsLeft_isOpenImmersion
+  obtain ⟨𝒱, φ, h𝒱, -⟩ := QuasiCompactCover.exists_hom.{u} (P := P) 𝒰.forgetQc
+  refine ⟨𝒱, h𝒱, fun i ↦ ?_⟩
+  have H := hle _ _ (Presieve.ofArrows.mk
+    (Precoverage.ZeroHypercover.Small.restrictFun.{u} 𝒲 (φ.s₀ i)))
+  have hg := R.downward_closed
+    (show R (𝒰.forgetQc.f (φ.s₀ i)) from H) (φ.h₀ i)
+  rwa [φ.w₀] at hg
+
+/-- Over an affine scheme one may refine an fpqc sieve by a finite flat
+family of affine schemes that itself generates a covering sieve. -/
+theorem exists_affine_refinement_of_mem_fpqcTopology [IsAffine X]
+    {R : Sieve X} (H : R ∈ fpqcTopology X) :
+    ∃ (I : Type u) (T : I → Scheme.{u}) (g : ∀ i, T i ⟶ X), Finite I ∧
+      (∀ i, IsAffine (T i)) ∧ (∀ i, Flat (g i)) ∧ Sieve.ofArrows T g ∈ fpqcTopology X ∧
+      ∀ i, R (g i) := by
+  let P : MorphismProperty Scheme.{u} := @Flat
+  have hh : ∃ 𝒱 : AffineCover.{u} P X, Finite 𝒱.I₀ ∧ ∀ i, R (𝒱.cover.f i) :=
+    exists_finite_flat_affineCover_of_mem_fpqcTopology H
+  obtain ⟨𝒱, h𝒱, h⟩ := hh
+  have : Finite 𝒱.cover.I₀ := h𝒱
+  exact ⟨_, _, 𝒱.cover.f, this, fun i ↦ by change IsAffine (Spec (𝒱.X i)); infer_instance,
+    fun i ↦ 𝒱.map_prop i, Cover.mem_propQCTopology 𝒱.cover, h⟩
+
 include hp
 
 /-- A finite subfamily of the original arrows suffices after pullback to an affine scheme. -/
@@ -32,28 +70,10 @@ theorem exists_finset_pullback_of_isAffine [IsAffine Y] (f : Y ⟶ X) :
     ∃ t : Finset J, (Sieve.ofArrows (fun j : t ↦ S j) (fun j ↦ p j)).pullback f ∈
       fpqcTopology Y := by
   classical
-  have H := fpqcTopology.pullback_stable f hp
-  rw [Precoverage.mem_toGrothendieck_iff_of_isStableUnderComposition] at H
-  obtain ⟨Q, hQ, hle⟩ := H
-  let P : MorphismProperty Scheme.{u} := @Flat
-  obtain ⟨𝒲, rfl⟩ :=
-    (Precoverage.mem_iff_exists_zeroHypercover (J := propQCPrecoverage P)).mp hQ
-  let 𝒰 : Scheme.Cover.{u} (propQCPrecoverage P) Y := 𝒲.restrictIndexOfSmall
-  have : IsZariskiLocalAtSource P :=
-    HasRingHomProperty.instIsZariskiLocalAtSource (Q := @RingHom.Flat)
-  have : MorphismProperty.RespectsLeft P @IsOpenImmersion :=
-    IsZariskiLocalAtSource.respectsLeft_isOpenImmersion
-  obtain ⟨𝒱, φ, h𝒱, -⟩ := QuasiCompactCover.exists_hom.{u} (P := P) 𝒰.forgetQc
-  have : Finite 𝒱.cover.I₀ := h𝒱
-  have h (i : 𝒱.cover.I₀) : Sieve.ofArrows S p (𝒱.cover.f i ≫ f) := by
-    have H := hle _ _ (Presieve.ofArrows.mk
-      (Precoverage.ZeroHypercover.Small.restrictFun.{u} 𝒲 (φ.s₀ i)))
-    have hg := (Sieve.ofArrows S p).downward_closed
-      (show Sieve.ofArrows S p (𝒰.forgetQc.f (φ.s₀ i) ≫ f) from H) (φ.h₀ i)
-    rwa [← Category.assoc, φ.w₀] at hg
+  obtain ⟨I, T, a, hI, -, -, hc, h⟩ :=
+    exists_affine_refinement_of_mem_fpqcTopology (fpqcTopology.pullback_stable f hp)
   choose idx g hg using fun i ↦ Sieve.ofArrows.exists (h i)
-  refine ⟨(Set.finite_range idx).toFinset, fpqcTopology.superset_covering ?_
-    (Cover.mem_propQCTopology 𝒱.cover)⟩
+  refine ⟨(Set.finite_range idx).toFinset, fpqcTopology.superset_covering ?_ hc⟩
   rw [Sieve.ofArrows, Sieve.generate_le_iff]
   rintro _ _ ⟨i⟩
   exact (Sieve.mem_ofArrows_iff _ _ _).mpr

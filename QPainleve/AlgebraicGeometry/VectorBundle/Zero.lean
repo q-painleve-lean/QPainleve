@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.VectorBundle.FixedRank
+import TauCeti.AlgebraicGeometry.Modules.Sheaf
 
 /-! # The zero sheaf as a vector bundle -/
 
@@ -25,5 +26,13 @@ theorem isVectorBundleOfRank_of_isZero {Y : Scheme.{u}} {M : Y.Modules} (h : IsZ
   have hz := F.obj.isZero_obj_iff_forall_rank_eq_zero.mpr F.rank_apply
   exact (isVectorBundleOfRank Y 0).prop_of_iso
     (hz.isoZero ≪≫ h.isoZero.symm) F.isVectorBundleOfRank_obj_obj
+
+/-- Over an empty scheme any sheaf satisfies every prescribed bundle rank. -/
+theorem isVectorBundleOfRank_of_isEmpty {Y : Scheme.{u}} [IsEmpty Y] {M : Y.Modules} {r : ℕ} :
+    isVectorBundleOfRank Y r M := by
+  let F := FiniteLocallyFreeSheaf.FixedRank.free Y r
+  exact (isVectorBundleOfRank Y r).prop_of_iso
+    ((isZero_of_isEmpty F.obj.obj).isoZero ≪≫ (isZero_of_isEmpty M).isoZero.symm)
+    F.isVectorBundleOfRank_obj_obj
 
 end AlgebraicGeometry.Scheme.Modules
