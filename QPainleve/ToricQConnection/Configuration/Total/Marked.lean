@@ -43,7 +43,9 @@ attribute [local instance] QPainleve.IntegralTorus.dualDecidableEq
 local notation "q" => normalPeriod k o v d roots
 local notation "ev" => boundaryEvaluation k o v d roots
 
-attribute [local instance] latticeFree
+local instance : Module.Free ℤ N := Module.Free.of_nonempty_basis (Fin 2)
+local notation "hRank" =>
+  Eq.trans (finrank_eq_card_of_nonempty_basis (Fin 2) (R := ℤ) (M := N)) (Fintype.card_fin _)
 
 variable (a : V ⟶ U)
 
@@ -55,12 +57,12 @@ are exactly those whose algebra comparison preserves the marked sections. -/
 theorem boundarySection_comparison_iff
     (t : B.left ⟶ (Sheaf.Torsor.overMapPullback a).obj A.left)
     (hq : a.left.appTop ↑(q A) = ↑(q B)) :
-    (∀ i, C ⟨V, B⟩ i ≫ (comparison o latticeRank χ hJ hZ a t hq).hom =
+    (∀ i, C ⟨V, B⟩ i ≫ (comparison o hRank χ hJ hZ a t hq).hom =
         Functor.LaxMonoidal.ε F ≫ (F).map (C ⟨U, A⟩ i)) ↔
       t.hom ≫ ((TorsorWithMap.overMapPullback a).obj A).hom.hom = B.hom.hom := by
   refine Iff.trans ?_ (pullback_boundaryEvaluation_iff k o v d roots A a B t)
   refine forall_congr' fun i ↦ ?_
-  have h := normalized_comparison_iff o latticeRank χ hJ hZ a t hq
+  have h := normalized_comparison_iff o hRank χ hJ hZ a t hq
     (o.intersectionForm (v i)) (ev A i) (ev B i)
   erw [normalized_def, normalized_def, WeightEvaluation.weightsMap_hom_app, Category.assoc] at h
   erw [boundarySection_eq, boundarySection_eq]
@@ -73,7 +75,7 @@ def markedHomEquiv :
     (B ⟶ (TorsorWithMap.overMapPullback a).obj A) ≃
       { g : B.left ⟶ (Sheaf.Torsor.overMapPullback a).obj A.left //
         ∃ h : a.left.appTop ↑(q A) = ↑(q B),
-          ∀ i, C ⟨V, B⟩ i ≫ (comparison o latticeRank χ hJ hZ a g h).hom =
+          ∀ i, C ⟨V, B⟩ i ≫ (comparison o hRank χ hJ hZ a g h).hom =
             Functor.LaxMonoidal.ε F ≫ (F).map (C ⟨U, A⟩ i) } where
   toFun g := by
     let h := normalPeriod_map k o v d roots (X := ⟨V, B⟩) (Y := ⟨U, A⟩) ⟨a, g⟩

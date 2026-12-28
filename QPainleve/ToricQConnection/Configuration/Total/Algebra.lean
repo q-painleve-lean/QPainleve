@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Configuration.Total.Diagram
+public import QPainleve.ToricQConnection.Configuration.Period
 public import QPainleve.AlgebraicGeometry.Modules.Twist.Oriented.Comparison
 import TauCeti.Algebra.Group.Units.Basic
 public import QPainleve.AlgebraicGeometry.Modules.Twist.Family.Integral
@@ -46,21 +47,14 @@ local notation "q" => normalPeriod k o v d roots
 local notation "ev" => boundaryEvaluation k o v d roots
 local notation "L" => weight k o v d roots
 
-/-- The lattice of a configuration is free. -/
-theorem latticeFree : Module.Free ℤ N :=
-  (Module.free_def ℤ N).mpr ⟨Fin 2, inferInstance⟩
-
-attribute [local instance] latticeFree
-
-/-- The rank used by the integral twist. -/
-theorem latticeRank : finrank ℤ N = 2 := by
-  obtain ⟨b⟩ := (inferInstance : Nonempty (Basis (Fin 2) ℤ N))
-  exact (finrank_eq_card_basis b).trans (Fintype.card_fin _)
+local instance : Module.Free ℤ N := Module.Free.of_nonempty_basis (Fin 2)
+local notation "hRank" =>
+  Eq.trans (finrank_eq_card_of_nonempty_basis (Fin 2) (R := ℤ) (M := N)) (Fintype.card_fin _)
 
 /-- The integral quantum algebra of the universal torsor, twisted by the
 normal period. Its algebra maps define restriction of scalars on actions. -/
 abbrev integralAlgebra : Pseudofunctor.MonoidFamily (overDiagram (baseScheme k o v d roots)) :=
-  (D).integralFamily o latticeRank (fun X ↦ q X.fiber)
+  (D).integralFamily o hRank (fun X ↦ q X.fiber)
     (fun f ↦ normalPeriod_map k o v d roots f)
 
 local notation "A" => integralAlgebra k o v d roots
@@ -71,13 +65,13 @@ local notation "P " X:arg => Sheaf.Torsor.restrict (fppfTopology.over
 
 /-- The algebra at a configuration is the integral twist of its torsor. -/
 theorem integralAlgebra_obj (X : ∫ᶜ (configurationStack k o v d roots)) :
-    (A).obj (.mk (op X)) = (family o latticeRank ((χ).overScheme X.base) hJ hZ
+    (A).obj (.mk (op X)) = (family o hRank ((χ).overScheme X.base) hJ hZ
       (q X.fiber)).obj (P X) := by rfl
 
 /-- The algebra comparison is induced by the given arrow of torsors. -/
 theorem integralAlgebra_map :
     (A).map f.op.toLoc =
-      comparison o latticeRank χ hJ hZ f.base f.fiber.left
+      comparison o hRank χ hJ hZ f.base f.fiber.left
         (normalPeriod_map k o v d roots f) := by
   have h := map_torsorWithMapForget_fiber (configurationAction k o v d roots) f
   erw [← h, comparison_eq _ _ _ _ _ _ _ _ (fun i j ↦ by
@@ -88,7 +82,7 @@ theorem integralAlgebra_map :
 /-- The homogeneous inclusion of a weight space. -/
 abbrev inclusion (X : ∫ᶜ (configurationStack k o v d roots)) (m : Dual ℤ N) :
     ((L ⟨ofAdd m⟩).obj X).fiber ⟶ ((A).obj (.mk (op X))).X :=
-  ιTwistedTotal ((D).weight X) (orientedFactor o latticeRank (q X.fiber)) m
+  ιTwistedTotal ((D).weight X) (orientedFactor o hRank (q X.fiber)) m
 
 local notation "j" => inclusion k o v d roots
 
@@ -97,13 +91,13 @@ local notation "j" => inclusion k o v d roots
     j X m ≫ ((A).map f.op.toLoc).hom =
       ((L ⟨ofAdd m⟩).map f).fiber ≫ (pullback f.base.left).map (j Y m) := by
   erw [integralAlgebra_map, weight_map_fiber]
-  exact ι_comparison o latticeRank χ hJ hZ f.base f.fiber.left
+  exact ι_comparison o hRank χ hJ hZ f.base f.fiber.left
     (normalPeriod_map k o v d roots f) m
 
 /-- The section of the boundary summand evaluating to one. -/
 def boundarySection (X : ∫ᶜ (configurationStack k o v d roots)) (i : I) :
     𝟙_ X.base.left.Modules ⟶ ((A).obj (.mk (op X))).X :=
-  normalized o latticeRank ((χ).overScheme X.base) hJ hZ (q X.fiber)
+  normalized o hRank ((χ).overScheme X.base) hJ hZ (q X.fiber)
     (P X) (o.intersectionForm (v i)) (ev X.fiber i)
 
 local notation "C" => boundarySection k o v d roots

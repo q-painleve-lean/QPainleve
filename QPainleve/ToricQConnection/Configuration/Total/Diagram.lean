@@ -6,15 +6,14 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Configuration.Total.Weight
-public import QPainleve.ToricQConnection.Configuration.Period
 public import QPainleve.AlgebraicGeometry.LineBundle.Weight.Diagram
 public import QPainleve.AlgebraicGeometry.Modules.Twist.Family.Precomp
 
 /-!
 # Multiplicative weight lines of configurations
 
-Forget the center map to get the diagram of weight lines. The map is used
-for the compatible normal period and trivializations at the boundary.
+Forgetting the center map gives the diagram of weight lines, with cartesian
+maps for arrows of configurations.
 -/
 
 universe u
@@ -49,7 +48,6 @@ abbrev baseScheme : ∫ᶜ (configurationStack k o v d roots) ⥤ Scheme.{u} :=
   ((χ).weightDiagram (M := Module.Dual ℤ N) hJ hZ).precomp π₀
 
 local notation "D" => weights k o v d roots
-local notation "q" => normalPeriod k o v d roots
 local notation "L" => weight k o v d roots
 
 @[simp] theorem weights_weight (X : ∫ᶜ (configurationStack k o v d roots)) :
@@ -64,12 +62,5 @@ local notation "L" => weight k o v d roots
 
 instance : IsIso ((D).map f) := by
   exact (inferInstance : IsIso (((χ).weightDiagram (M := Module.Dual ℤ N) hJ hZ).map ((π₀).map f)))
-
-/-- Pullback carries the normal period to the normal period. -/
-@[simp] theorem normalPeriod_map :
-    f.base.left.appTop ↑(q Y.fiber) = ↑(q X.fiber) := by
-  unfold normalPeriod
-  rw [periods_map k o v d roots f]
-  rfl
 
 end QPainleve.ToricQConnection.configurationStack

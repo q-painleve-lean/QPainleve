@@ -10,6 +10,7 @@ public import Mathlib.CategoryTheory.Sites.SubcanonicalOver
 import QPainleve.CategoryTheory.Sites.Torsor.LocalChart
 public import QPainleve.CategoryTheory.Sites.Torsor.WithMap
 public import QPainleve.Geometry.Toric.CharacterTorus.Center.Action
+public import QPainleve.LinearAlgebra.Basis.Nonempty
 import QPainleve.Geometry.Toric.CharacterTorus.Center.Period
 public import TauCeti.CategoryTheory.Sites.NonabelianCohomology.Torsor.WithMap.Stack
 public import TauCeti.LinearAlgebra.Orientation.IntersectionForm
@@ -43,7 +44,7 @@ variable (k : Type u) [CommRing k] {I N : Type u} [Fintype I] [AddCommGroup N]
 local instance : AddGroup.FG (Module.Dual ℤ N) := by
   obtain ⟨b⟩ := ‹Nonempty (Module.Basis (Fin 2) ℤ N)›
   have := Module.Finite.of_basis b
-  have := Module.Free.of_basis b
+  have := Module.Free.of_nonempty_basis (Fin 2) (R := ℤ) (M := N)
   exact Module.Finite.iff_addGroup_fg.mp inferInstance
 
 /-- The character lattice of the configuration torus, bundled with finite generation. -/
