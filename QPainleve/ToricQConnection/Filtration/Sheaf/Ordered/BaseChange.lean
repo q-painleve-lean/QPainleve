@@ -35,6 +35,20 @@ variable {Y : Scheme.{u}} {I D : Type*} {n : I → ℕ}
     (p : ∀ m, K m ⟶ L m) [∀ m, Epi (p m)]
     (hp : ∀ m, k m ≫ a = p m ≫ j m) (hb : ∀ i, c i ≫ a = b i)
 
+/-- Restriction of scalars keeps each integer filtration on the underlying module. -/
+@[simp] theorem RayDiagram.filtration_restrict (X : RayDiagram n A) :
+    filtration ((Labelled.restrict a).obj X) = filtration X := by
+  funext i r
+  rw [filtration_def, filtration_def]
+  rfl
+
+/-- Restriction of scalars keeps every labelled flag on the underlying module. -/
+@[simp] theorem RayDiagram.flag_restrict (X : RayDiagram n A) :
+    flag ((Labelled.restrict a).obj X) = flag X := by
+  funext i r
+  rw [flag_def, flag_def]
+  rfl
+
 include hp hb in
 /-- Surjective comparisons on homogeneous parameters and matching boundary
 sections suffice to preserve and reflect compatibility with the action. -/
@@ -46,15 +60,7 @@ theorem IsOrdered.restrict_iff (X : RayDiagram n A) :
     Action.actionImage_restrict X.W a (p m) (hp m) U
   have hs (i : I) : Action.operator W (c i) = Action.operator X.W (b i) :=
     (Action.operator_restrict X.W a (c i)).trans (congrArg (Action.operator X.W) (hb i))
-  have hf : filtration ((Labelled.restrict a).obj X) = filtration X := by
-    funext i r
-    rw [filtration_def, filtration_def]
-    rfl
-  have hl : flag ((Labelled.restrict a).obj X) = flag X := by
-    funext i r
-    rw [flag_def, flag_def]
-    rfl
-  rw [isOrdered_iff, isOrdered_iff, hf, hl]
+  rw [isOrdered_iff, isOrdered_iff, filtration_restrict, flag_restrict]
   refine and_congr Iff.rfl (and_congr Iff.rfl (and_congr Iff.rfl (and_congr ?_ ?_)))
   · refine forall_congr' fun m ↦ forall_congr' fun i ↦ forall_congr' fun r ↦ ?_
     erw [hm]

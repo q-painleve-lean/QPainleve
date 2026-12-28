@@ -73,15 +73,9 @@ theorem existsUnique_hom_iff (g : X.obj.W ≅ Z.obj.W) :
       (∀ i k, mapIsoToOrderIso ((Mod.forget A).mapIso g)
         (filtration X.obj i k) = filtration Z.obj i k) ∧
       (∀ i r, mapIsoToOrderIso ((Mod.forget A).mapIso g) (flag X.obj i r) = flag Z.obj i r) := by
-  constructor
-  · rintro ⟨f, rfl, _⟩
-    exact ⟨map_filtration f.hom, map_flag f.hom⟩
-  · rintro ⟨hp, hl⟩
-    refine ⟨ObjectProperty.homMk ⟨g, ?_⟩, rfl, fun a ha ↦
-      ObjectProperty.hom_ext _ (Labelled.hom_ext ha)⟩
-    rintro (⟨i, k⟩ | ⟨i, r⟩) ⟨⟩
-    · simpa only [filtration_def] using hp i k
-    · simpa only [flag_def] using hl i r
+  rw [Labelled.existsUnique_hom_iff_fullSubcategory (IsOrdered j w b t d)]
+  simp only [RayIndex, Sum.forall, Prod.forall, Sigma.forall, Unique.forall_iff,
+    filtration_def, flag_def]
 
 end Ordered
 

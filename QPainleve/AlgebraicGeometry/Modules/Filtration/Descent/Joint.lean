@@ -42,14 +42,12 @@ theorem jointlySeparated_iff_forall_pulled (hf : ∀ y : Y, ∃ j, y ∈ Set.ran
   let q := a ≫ pullback.snd x (f j)
   have sq : CommSq p q x (f j) :=
     ⟨by simp only [p, q, Category.assoc, pullback.condition]⟩
-  apply bot_unique
-  apply le_of_pulled_le _ p.ofArrows_mem_fpqcTopology
+  rw [iInf_prod']
+  apply iInf_eq_bot_of_pulled_eq_bot _ p.ofArrows_mem_fpqcTopology
   intro _
-  simp only [← pulled_eq_imageSubobject, pulled_bot]
-  apply (Subobject.mapIsoToOrderIso ((pullbackCompIsoOfCommSq sq).app M)).le_iff_le.mp
-  rw [OrderIso.map_bot, ← jointlySeparated_iff.mp (h j) q]
-  refine le_iInf fun i ↦ le_iInf fun n ↦ ?_
-  rw [← pulled_commSq (P i n) sq]
-  exact OrderIso.monotone _ (pulled_mono p (iInf_le_of_le i (iInf_le _ n)))
+  simp only [← pulled_eq_imageSubobject, iInf_prod]
+  apply (Subobject.mapIsoToOrderIso ((pullbackCompIsoOfCommSq sq).app M)).injective
+  simp only [OrderIso.map_iInf, pulled_commSq _ sq, OrderIso.map_bot]
+  exact jointlySeparated_iff.mp (h j) q
 
 end AlgebraicGeometry.Scheme.Modules.Filtration
