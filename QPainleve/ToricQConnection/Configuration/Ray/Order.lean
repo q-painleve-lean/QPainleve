@@ -20,9 +20,11 @@ open AlgebraicGeometry.Scheme.Modules AlgebraicGeometry.Scheme
 open scoped CategoryTheory.Pseudofunctor.CoGrothendieck CategoryTheory.Obj
 open Function (FiberOrder occCount)
 
+universe u
+
 namespace QPainleve.ToricQConnection.configurationStack
 
-variable (k : Type) [CommRing k] {I N : Type} [Fintype I] [AddCommGroup N]
+variable (k : Type u) [CommRing k] {I N : Type u} [Fintype I] [AddCommGroup N]
     [Nonempty (Module.Basis (Fin 2) ℤ N)] (o : Orientation ℤ N (Fin 2)) (v : I → N)
     (d : (Fintype.linearCombination ℤ v).ker) (roots : Set (Fintype.linearCombination ℤ v).ker)
 
