@@ -45,6 +45,9 @@ variable {k₀ : Type} [Field k₀] [IsAlgClosed k₀]
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "Centers[" r "]" => Over.mk (structureMap k₀ (Fin r → ℤ))
 local notation "XTor[" r "]" => scheme k₀ (Fin r →₀ ℤ)
+local notation "D[" M "]" => Scheme.Hom.ker (Over.Hom.left (Arrow.hom (MarkedSurface.pair M)))
+local notation "classOf(" h ")" =>
+  (LineBundleClass.mk (Scheme.IdealSheafData.IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 local notation "χ[" c "]" => pointsEquiv k₀ _
   (Subtype.mk (Over.Hom.left c) (Over.w c))
 local notation "src[" C "," x "]" =>
@@ -54,7 +57,7 @@ local notation "dst[" C "," x "]" =>
 local notation "eval[" E "," w "]" => op (signedClusterModularGroupMap k₀ E (End.of w))
 local notation "Cw[" w "," P "]" => Quiver.Path.centerPartialMap k₀ w P
 
-open SurfacePair (surfaceIso)
+open MarkedSurface (surfaceIso)
 open SignedBoundaryIsometryGroup (sign)
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
@@ -63,8 +66,8 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {E : SkewExchangeMatrix (Fin r)}
   {M : Point (Over.mk (QPainleve.CharacterTorus.structureMap k₀ (Fin r → ℤ))) →
     MarkedSurface k₀ n B (QPainleve.CharacterTorus.scheme k₀ (Fin r →₀ ℤ))}
-  {d : ZMod n → L}
-  {hmark : ∀ c j, (M c).boundaryClass j = d j}
+  {d : ZMod n → L} {hD : ∀ c, D[M c].IsEffectiveCartier}
+  {hmark : ∀ c j, (M c).boundaryClass (hD c) j = d j}
   {Q : CompleteToricPresentation k₀ i b r L γ}
 
 local instance instNonemptySurjectivityCones : Nonempty Q.fan.cones := Q.complete.nonempty_cones
@@ -92,16 +95,18 @@ theorem signedPicardHom_apply_of_pair_iso_on_resolution
     {C : Centers[r].left.PartialMap Centers[r].left} [IsDominant C.hom]
     [C.IsOver Centers[r].hom Centers[r].hom]
     (R : GeometricRealization M M C (w.xRationalMap k₀))
-    (hρ : ρ eval[E,w] = R.toSignedBoundaryIsometry d hmark)
+    (hρ : ρ eval[E,w] = R.toSignedBoundaryIsometry d hD hmark)
     (x : CenterPoint (U := Centers[r]) (V := Centers[r]) C)
     {c₁ : Point Centers[r]} (p : Model[dst[C,x]]) (q : Model[c₁])
     (hι : Function.Injective Q.inclusion)
     (hindex : (Fan.rayChargeMap Q.rays).range.toAddSubgroup.index ≠ 0)
-    (e : SignedPicardPairIso (M (src[C,x])).toMarkedPair (M c₁).toMarkedPair g)
+    (e : SignedPicardPairIso (M (src[C,x])) (M c₁) g)
     (π : Z ⤏ (M (src[C,x])).surface) [π.IsDominant]
     (he : ∃ h, (π.comp (M (src[C,x])).evaluation).compOfDefined (w.xRationalMap k₀) h =
       π.comp ((surfaceIso e.iso).hom.toRationalMap.comp (M c₁).evaluation)) :
     ρ eval[E,w] = g := by
+  let : IsIntegral (M (src[C,x])).surface := (M (src[C,x])).integral
+  let : (M (src[C,x])).surface.IsProjectiveOver k₀ := (M (src[C,x])).projective
   obtain ⟨hI, hbranch⟩ := (R.fiber x).marked_actions_eq_of_compOfDefined p q e.iso Q.complete hι
     hindex ((π.compOfDefined_eq_iff_of_dominant _ _ _).mp he)
   rw [hρ]
@@ -123,14 +128,13 @@ represents the isomorphism's signed Picard action. When that action has positive
 there is an inversion-free representative with the same X pullback. -/
 theorem exists_picardLoopRealization_of_pair_iso_on_resolution
     (P : ChargeSeed E N) (R : GeometricRealization M M Cw[w,P] (w.xRationalMap k₀))
-    (hρ : ρ eval[E,w] = R.toSignedBoundaryIsometry d hmark)
+    (hρ : ρ eval[E,w] = R.toSignedBoundaryIsometry d hD hmark)
     (hparity : sign B d (ρ eval[E,w]) = (-1 : ℤˣ) ^ w.inversionCount)
     {c₀ c₁ : Point Centers[r]} (hc₀ : c₀.left (default : S) ∈ w.centerOpen k₀ P)
     (hp : Models[Cw[w,P]])
     (q : Model[c₁]) (hι : Function.Injective Q.inclusion)
     (hindex : (Fan.rayChargeMap Q.rays).range.toAddSubgroup.index ≠ 0)
-    (e : SignedPicardPairIso (M c₀).toMarkedPair (M c₁).toMarkedPair g)
-    (π : Z ⤏ (M c₀).surface) [π.IsDominant]
+    (e : SignedPicardPairIso (M c₀) (M c₁) g) (π : Z ⤏ (M c₀).surface) [π.IsDominant]
     (he : ∃ h, (π.comp (M c₀).evaluation).compOfDefined (w.xRationalMap k₀) h =
       π.comp ((surfaceIso e.iso).hom.toRationalMap.comp (M c₁).evaluation)) :
     ∃ v : PicardLoopRealization ρ g (π.comp (M c₀).evaluation)
@@ -179,10 +183,9 @@ theorem nonempty_picardLoopRealization_of_resolved_sarkisov_path
     (hreal : ∀ v : Word E E, Nonempty (GeometricRealization M M Cw[v,P] (v.xRationalMap k₀)) ∧
       Models[Cw[v,P]])
     (hρ : ∀ (v : Word E E) (R : GeometricRealization M M Cw[v,P] (v.xRationalMap k₀)),
-      Models[Cw[v,P]] → ρ eval[E,v] = R.toSignedBoundaryIsometry d hmark)
+      Models[Cw[v,P]] → ρ eval[E,v] = R.toSignedBoundaryIsometry d hD hmark)
     (hparity : ∀ v : Word E E, sign B d (ρ eval[E,v]) = (-1 : ℤˣ) ^ v.inversionCount)
-    (e : SignedPicardPairIso (M c₀).toMarkedPair (M c₁).toMarkedPair g)
-    (π : Z ⤏ (M c₀).surface) [π.IsDominant]
+    (e : SignedPicardPairIso (M c₀) (M c₁) g) (π : Z ⤏ (M c₀).surface) [π.IsDominant]
     (hev₀ : U.xEvaluation = π.comp (M c₀).evaluation)
     (hev₁ : U'.xEvaluation = π.comp ((surfaceIso e.iso).hom.toRationalMap.comp
       (M c₁).evaluation)) :
@@ -216,31 +219,33 @@ theorem nonempty_picardLoopRealization_of_comp_evaluation_eq
       Q.HasNodalModel c (M c))
     {c₀ c₁ : Point Centers[r]}
     (hP : Q.HasNodalModel c₁ (M c₁))
-    (hnef : (M c₀).boundaryLineBundleClass.IsNef k₀ ((M c₀).surface ↘ S))
-    (hsq : Chow.classIntersectionNumber k₀ (M c₀).surface
-      (M c₀).boundaryLineBundleClass (M c₀).boundaryLineBundleClass = 0)
-    (hprim : IsPrimitive (Additive.ofMul (M c₀).boundaryLineBundleClass))
+    (hnef : (classOf(hD c₀)).IsNef k₀ ((M c₀).surface ↘ S))
+    (hsq : Chow.classIntersectionNumber k₀ (M c₀).surface classOf(hD c₀) classOf(hD c₀) = 0)
+    (hprim : IsPrimitive (Additive.ofMul classOf(hD c₀)))
     (ρ : (SignedClusterModularGroup k₀ E)ᵐᵒᵖ →* signedBoundaryIsometryGroup B d)
     (hρ : ∀ (w : Word E E) (R : GeometricRealization M M Cw[w,P] (w.xRationalMap k₀)),
-      Models[Cw[w,P]] → ρ eval[E,w] = R.toSignedBoundaryIsometry d hmark)
-    (e : SignedPicardPairIso (M c₀).toMarkedPair (M c₁).toMarkedPair g) (w : Word E E)
+      Models[Cw[w,P]] → ρ eval[E,w] = R.toSignedBoundaryIsometry d hD hmark)
+    (e : SignedPicardPairIso (M c₀) (M c₁) g) (w : Word E E)
     (hc₀ : c₀.left (default : S) ∈ w.centerOpen k₀ P)
-    (heval : ∃ h, (M c₀).evaluation.compOfDefined (w.xRationalMap k₀) h =
+    (heval : letI : IsIntegral (M c₀).surface := (M c₀).integral
+      ∃ h, (M c₀).evaluation.compOfDefined (w.xRationalMap k₀) h =
         (surfaceIso e.iso).hom.toRationalMap.comp (M c₁).evaluation) :
+    letI : IsIntegral (M c₀).surface := (M c₀).integral
     Nonempty (PicardLoopRealization ρ g (M c₀).evaluation
       ((surfaceIso e.iso).hom.toRationalMap.comp (M c₁).evaluation)) := by
+  let : IsIntegral (M c₀).surface := (M c₀).integral
   let := Q.complete.nonempty_cones
   let := Q.neZero
   let := Q.prestable
   have hE := P.matrix_eq.symm.trans (congrArg₂ chargeExchangeMatrix hform hcharge)
   have hM := models c₀ (w.centerOpen_le_centerOpen_nil k₀ P hc₀)
-  have hindex := hM.chargeIndex_ne_zero hnef hsq hprim
+  have hindex := hM.chargeIndex_ne_zero (hD c₀) hnef hsq hprim
   have hker : E.matrix.mulVecLin.ker = P.charge.ker := by
     rw [hE, hcharge]
     exact Fan.ker_chargeExchangeMatrix_rayChargeMap b Q.rays hindex
   obtain ⟨R, hη, _, htarget⟩ := exists_realize_signed_loop w P Q hform hcharge M
     (fun x ↦ models _ (Quiver.Path.nil.centerPoint_endpoints_mem_noncollision P hker x).2)
-    hM hnef hsq hprim d hmark
+    hM hD hnef hsq hprim d hmark
   have htargets : Models[Cw[w,P]] := fun x ↦ (htarget x).nonempty_contractedToricFiber
   obtain ⟨q, _⟩ := (Q.hasNodalModel_iff c₁ (M c₁)).mp hP
   have hvalue := hρ w R htargets

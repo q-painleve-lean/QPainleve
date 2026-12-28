@@ -9,7 +9,7 @@ public import QPainleve.Algebra.Cluster.Word.Center
 public import QPainleve.Algebra.Cluster.Word.ModularGroup
 public import QPainleve.Algebra.Cluster.Word.RationalMap
 public import QPainleve.SignedClusterModularGroup.Realization.Basic
-public import QPainleve.SignedClusterModularGroup.Boundary.PicardAction
+public import QPainleve.SignedClusterModularGroup.Realization.PairIso.PicardAction
 
 /-!
 # Loops realizing signed Picard actions
@@ -70,11 +70,12 @@ structure PresentationPicardLoopRealization (M : Point Centers[k,r] → MarkedSu
   /-- The center of the target fiber. -/
   targetCenter : Point Centers[k,r]
   /-- The isomorphism of pairs over the two centers with the prescribed signed Picard action. -/
-  pairIso : SignedPicardPairIso (M sourceCenter).toMarkedPair (M targetCenter).toMarkedPair g
+  pairIso : SignedPicardPairIso (M sourceCenter) (M targetCenter) g
   /-- The loop with the prescribed Picard action and fixed-center evaluation. -/
   loop :
+    letI : IsIntegral (M sourceCenter).surface := (M sourceCenter).integral
     PicardLoopRealization ρ g (M sourceCenter).evaluation
-      ((SurfacePair.surfaceIso pairIso.iso).hom.toRationalMap.comp (M targetCenter).evaluation)
+      ((MarkedSurface.surfaceIso pairIso.iso).hom.toRationalMap.comp (M targetCenter).evaluation)
   /-- The source center belongs to the loop's noncollision open. -/
   source_mem_centerOpen : sourceCenter.left (default : S[k]) ∈ loop.word.centerOpen k P
 

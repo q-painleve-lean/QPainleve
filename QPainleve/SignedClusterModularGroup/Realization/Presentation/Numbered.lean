@@ -10,12 +10,12 @@ public import QPainleve.Geometry.Toric.Fan.Picard.Contraction.Numbered
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation.Reference
 
 import QPainleve.Algebra.Cluster.Word.Reindex
+import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Basic
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
-import QPainleve.SignedClusterModularGroup.Realization.NodalFiber
+import QPainleve.Geometry.Toric.Fan.Boundary.Numbering
 import QPainleve.SignedClusterModularGroup.Realization.Presentation.Group
-import QPainleve.AlgebraicGeometry.SurfacePair.Numerics
-import QPainleve.AlgebraicGeometry.SurfacePair.PrimeClass
-import QPainleve.AlgebraicGeometry.SurfacePair.RationalSurface
+import QPainleve.SignedClusterModularGroup.Realization.Surface.Numerics
+import QPainleve.SignedClusterModularGroup.Realization.Surface.PrimeClass
 
 /-!
 # Signed loop substitutions in numbered Picard coordinates
@@ -70,7 +70,7 @@ isometry group of the numbered boundary classes. The seed labels can be any type
 identified with the ordered centers. The numerical tests take place on representatives
 of the boundary classes in an ambient bilinear presentation. -/
 theorem nonempty_signedLoopSubstitutions_mulEquiv_of_isometry
-    [Uncountable k₀] [CharZero k₀]
+    [B.IsPerfPair] [Uncountable k₀] [CharZero k₀]
     {ι : Type*} [DecidableEq ι] (o : Fin r ≃ ι) (E : SkewExchangeMatrix ι)
     (hE : E.reindex o.symm = R.exchangeMatrix)
     {U W : Type*} [AddCommGroup U] [AddCommGroup W] {F : LinearMap.BilinForm ℤ U}
@@ -80,15 +80,13 @@ theorem nonempty_signedLoopSubstitutions_mulEquiv_of_isometry
     (hsq : F (∑ j, a j) (∑ j, a j) = 0) :
     Nonempty (signedLoopSubstitutions E ≃* signedBoundaryIsometryGroup B d) := by
   let M := R.markedSurface
-  have href := R.presentation.hasNodalModel_of_contraction R.isNodalContraction
-  let : Scheme.IsRationalOver (M.surface ↘ S) := href.isRationalOver
-  let : B.IsPerfPair := M.isPerfPair_of_isRationalOver
-  have hclass : M.boundaryClass = d :=
-    funext (MarkedPair.boundaryClass_ofBoundary D A μ)
-  obtain ⟨hp, hn, hs⟩ := (M.primitive_nef_square_zero_iff_of_isometry e q hq a
+  let hM := M.isEffectiveCartier_boundaryIdeal
+  have hclass : M.boundaryClass hM = d :=
+    funext (MarkedSurface.boundaryClass_ofBoundary D A μ R.evaluation hD)
+  obtain ⟨hp, hn, hs⟩ := (M.primitive_nef_square_zero_iff_of_isometry hM e q hq a
     (fun j ↦ (ha j).trans (congrArg e (congrFun hclass j).symm))).mpr ⟨hprim, hnef, hsq⟩
   obtain ⟨P, _⟩ := R.presentation.exists_picardGroupEquivs_of_nodal_model
-    href
+    (R.presentation.hasNodalModel_of_contraction R.isNodalContraction)
     (Fan.rayExchangeMatrix_matrix b R.presentation.rays) hp hn hs
   let f := (signedLoopPullbacksQsfMulEquiv k₀ E).symm.trans
     ((signedLoopPullbacksReindex k₀ E o.symm).trans (by rw [hE]))
@@ -241,6 +239,12 @@ theorem exists_signedLoopSubstitutions_mulEquiv_of_numbered_contraction
     exists_marked_reference_fiber_of_numbered_model A hΦ s z hc hT e he hker C g hg hsub
       hfirst μ
   have hmat := hE.trans (eq_rayExchangeMatrix_of_reference_rays A P₀ s hfan hrays).symm
+  let : (Chow.intersectionBilinForm k₀ X).IsPerfPair :=
+    Chow.isPerfPair_intersectionBilinForm_of_isRationalOver k₀ X
+  let : (B.restrict P).IsPerfPair :=
+    LinearMap.IsPerfPair.congr (Chow.intersectionBilinForm k₀ X)
+      μ.toLinearEquiv μ.toLinearEquiv (B.restrict P)
+      (LinearMap.ext₂ fun x y ↦ (LinearMap.compl₁₂_apply ..).trans (μ.symm.map_app y x))
   let inc : B.restrict P →bᵢ B := ⟨P.subtype, fun _ _ ↦ rfl⟩
   let q : F →bᵢ B := ⟨R.mkQ, fun _ _ ↦ LinearMap.compl₁₂_apply ..⟩
   exact P₀.nonempty_signedLoopSubstitutions_mulEquiv_of_isometry hD o E hmat

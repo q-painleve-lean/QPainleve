@@ -143,22 +143,14 @@ variable (k : Type u) [Field k] (X : Scheme.{u})
 /-- The integral Picard intersection form of a smooth integral projective surface. -/
 public noncomputable def intersectionBilinForm :
     LinearMap.BilinForm ℤ (Additive (LineBundleClass X)) :=
+  let f := (X ↘ Spec (CommRingCat.of k))
   letI := (X ↘ Spec (.of k)).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
-  classIntersectionForm k (topologicalKrullDim_eq_of_smoothOfRelativeDimension
-    (X ↘ Spec (.of k)) (n := 2)).le
-
-/-- On a smooth surface the Picard pairing is the class intersection form with the
-dimension bound and local factoriality supplied by smoothness. -/
-public theorem intersectionBilinForm_def :
-    letI := (X ↘ Spec (.of k)).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
-    intersectionBilinForm k X = classIntersectionForm k
-      (topologicalKrullDim_eq_of_smoothOfRelativeDimension (X ↘ Spec (.of k)) (n := 2)).le :=
-  (rfl)
+  classIntersectionForm k (topologicalKrullDim_eq_of_smoothOfRelativeDimension f (n := 2).le)
 
 @[simp]
 public theorem intersectionBilinForm_apply (x y : Additive (LineBundleClass X)) :
     intersectionBilinForm k X x y = classIntersectionNumber k X x.toMul y.toMul := by
-  rw [intersectionBilinForm_def, classIntersectionForm_apply]
+  simp only [intersectionBilinForm, classIntersectionForm_apply]
 
 /-- The integral intersection pairing of a smooth projective surface is symmetric. -/
 public theorem isSymm_intersectionBilinForm : (intersectionBilinForm k X).IsSymm :=

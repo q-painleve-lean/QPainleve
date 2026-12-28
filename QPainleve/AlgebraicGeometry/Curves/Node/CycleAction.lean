@@ -147,11 +147,6 @@ theorem reverse_branch (j : ZMod n) (b : Fin 2) :
     C.reverse.branch (j, b) = C.branch (-1 - j, b.rev) :=
   (rfl)
 
-/-- Reversing twice restores every branch, including at a self-node. -/
-@[simp] theorem reverse_reverse : C.reverse.reverse = C := by
-  ext j b
-  simp
-
 /-- Reversing the cycle exchanges the two ordered branches of each actual node. -/
 @[simp]
 theorem reverse_branchOrderOfDualGraph (z : (X.singularLocus k).subscheme) (b : Fin 2) :

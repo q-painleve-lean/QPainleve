@@ -9,7 +9,7 @@ public import TauCeti.LinearAlgebra.BilinearForm.Isometry.Basic
 
 public import Mathlib.LinearAlgebra.BilinearForm.IsometryEquiv
 public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
-public import Mathlib.LinearAlgebra.PerfectPairing.Basic
+public import Mathlib.Algebra.Module.Submodule.Equiv
 import Mathlib.Tactic.LinearCombination
 
 /-!
@@ -31,17 +31,6 @@ section Restriction
 
 variable {R M N : Type*} [CommSemiring R] [AddCommMonoid M] [AddCommMonoid N]
   [Module R M] [Module R N] {B : LinearMap.BilinForm R M} {C : LinearMap.BilinForm R N}
-
-private theorem isPerfPair_of_isometry [B.IsPerfPair] (e : B.IsometryEquiv C) :
-    C.IsPerfPair := by
-  refine IsPerfPair.congr B e.toLinearEquiv.symm e.toLinearEquiv.symm _
-    (LinearMap.ext₂ fun x y ↦ ?_)
-  simpa only [LinearMap.compl₁₂_apply, LinearEquiv.symm_symm, LinearEquiv.coe_toLinearMap,
-    IsometryEquiv.coe_toLinearEquiv] using e.map_app y x
-
-/-- A bilinear isometry identifies perfect pairings in both directions. -/
-theorem isPerfPair_iff (e : B.IsometryEquiv C) : B.IsPerfPair ↔ C.IsPerfPair :=
-  ⟨fun _ ↦ isPerfPair_of_isometry e, fun _ ↦ isPerfPair_of_isometry e.symm⟩
 
 /-- Taking the inverse twice recovers the original bilinear isometry. -/
 @[simp]

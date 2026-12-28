@@ -54,6 +54,7 @@ theorem mem_survivingRayOffsets {m : ℕ} [NeZero m] {ι : Type*} [Fintype ι]
 namespace ContractedToricFiber
 
 local notation "S" => Spec (CommRingCat.of k₀)
+local notation "D[" M "]" => Scheme.Hom.ker (Over.Hom.left (Arrow.hom (MarkedSurface.pair M)))
 
 variable {N V L : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V] [AddCommGroup L]
   {i : N →+ V} {Φ : Fan i} [h₀ : Nonempty Φ.cones]
@@ -80,7 +81,9 @@ private theorem markedBoundaryMap_pairing_pos_iff_mem_range
     (hp : p.IsNodalContraction) {H : LineBundleClass M.surface} (hH : H.IsAmple) (ρ : Φ.Ray) :
     (0 < (F) (Fan.markedBoundaryMap k₀ hΦ s (Pi.single ρ 1))
         (μ (M.picardMarking.symm (Additive.ofMul H)))) ↔
-      ρ ∈ Set.range (p.numberedBoundaryRays) := by
+      ρ ∈ Set.range (p.numberedBoundaryRays hp.cartier) := by
+  let : M.surface.IsProjectiveOver k₀ := M.projective
+  let : SmoothOfRelativeDimension 2 (M.surface ↘ S) := M.smooth
   obtain ⟨_, _, A, hA, e, he⟩ := hp.exists_tower
   have h := Fan.markedBoundaryMap_single_pairing_pullback_pos_iff k₀ hΦ b s (center) hA e.symm
     (by rw [Iso.symm_hom, reassoc_of% he]; exact p.projection_over)
@@ -88,7 +91,7 @@ private theorem markedBoundaryMap_pairing_pos_iff_mem_range
   rw [Iso.symm_hom, he] at h
   simpa only [← p.marked_pullback (M.picardMarking.symm (Additive.ofMul H)),
     LinearEquiv.apply_symm_apply, toMul_ofMul,
-    p.mem_range_numberedBoundaryRays_iff ρ] using h
+    p.mem_range_numberedBoundaryRays_iff hp.cartier ρ] using h
 
 variable (hp : p.IsNodalContraction) (hc : Φ.IsComplete)
     {H : LineBundleClass M.surface} (hH : H.IsAmple)
@@ -102,10 +105,10 @@ variable (hp : p.IsNodalContraction) (hc : Φ.IsComplete)
       exceptionalCoeff) =
       μ (M.picardMarking.symm (Additive.ofMul H)))
 
-include hp hc hH hself hcenter hcoords in
+include hc hH hself hcenter hcoords in
 private theorem survivingRayOffsets_val_eq :
     survivingRayOffsets selfIntersection toricCoeff centerRay exceptionalCoeff =
-      (p.survivingBoundaryRayOffsets).val := by
+      (p.survivingBoundaryRayOffsets hp.cartier).val := by
   let : (Φ.finiteFanScheme k₀).IsProjectiveOver k₀ :=
     Φ.isProjectiveOver_finiteFanScheme_of_isComplete k₀ hΦ hc b
   let : SmoothOfRelativeDimension 2 ((Φ.finiteFanScheme k₀) ↘ S) :=
@@ -141,7 +144,7 @@ def survivingRayOffsetsOfPolarization : Set.powersetCard (Fin m) n :=
     ((congrArg Finset.card
       (p.survivingRayOffsets_val_eq hp hc hH selfIntersection toricCoeff centerRay
         exceptionalCoeff hself hcenter hcoords)).trans
-      (p.survivingBoundaryRayOffsets).prop)
+      (p.survivingBoundaryRayOffsets hp.cartier).prop)
 
 local notation "offsets" => p.survivingRayOffsetsOfPolarization hp hc hH selfIntersection
   toricCoeff centerRay exceptionalCoeff hself hcenter hcoords
@@ -162,7 +165,7 @@ theorem mem_survivingRayOffsetsOfPolarization (k : Fin m) :
 
 /-- The computed set contains exactly the offsets occurring in the contracted numbering. -/
 theorem survivingRayOffsetsOfPolarization_eq :
-    offsets = p.survivingBoundaryRayOffsets :=
+    offsets = p.survivingBoundaryRayOffsets hp.cartier :=
   Subtype.ext (p.survivingRayOffsets_val_eq hp hc hH selfIntersection toricCoeff centerRay
     exceptionalCoeff hself hcenter hcoords)
 

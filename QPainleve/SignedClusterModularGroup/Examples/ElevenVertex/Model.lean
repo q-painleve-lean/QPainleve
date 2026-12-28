@@ -189,8 +189,10 @@ theorem exists_iso_projectiveLine_planeBlowup_boundary (c : Fin 11 → k₀ˣ) (
   let g := ρ.rayDivisorToBoundary k₀ ≫ ι(c)
   have hg : g.ker = D(c, j) :=
     ker_rayDivisorToBoundary_internalBlowupTower k₀ b planeCenterRay c ρ
-  obtain ⟨e, he⟩ := (D(c, j)).exists_iso_of_comap_eq_ker (Iso.refl _) g
-    (by simpa only [Iso.refl_hom, Scheme.IdealSheafData.comap_id] using hg.symm)
+  obtain ⟨e, he⟩ := IsClosedImmersion.exists_iso_of_comap_ker (Iso.refl _) g
+    (D(c, j)).subschemeι
+    (by simpa only [(D(c, j)).ker_subschemeι, Iso.refl_hom, Scheme.IdealSheafData.comap_id] using
+      hg.symm)
   rw [Iso.refl_hom, Category.comp_id] at he
   have hover : (Y(c) ↘ S) = T(c).toBase ≫ (P ↘ S) := rfl
   have hπ : g ≫ (Y(c) ↘ S) = B.subschemeι ≫ (P ↘ S) := by

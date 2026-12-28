@@ -51,19 +51,12 @@ theorem _root_.AlgebraicGeometry.IsClosedImmersion.exists_iso_of_comap_ker
     {X Y Z W : Scheme.{u}} (e : X ≅ Y) (j : Z ⟶ X) (i : W ⟶ Y)
     [IsClosedImmersion j] [IsClosedImmersion i] (h : i.ker.comap e.hom = j.ker) :
     ∃ d : Z ≅ W, d.hom ≫ i = j ≫ e.hom := by
-  have hker : i.ker = (j ≫ e.hom).ker := by
-    have h' := h.trans (j.comap_ker_comp_of_isClosedImmersion e.hom).symm
-    simpa only [← comap_comp, Iso.inv_hom_id, comap_id] using congrArg (·.comap e.inv) h'
+  have hker : i.ker = (j ≫ e.hom).ker :=
+    comap_injective_of_isIso e.hom
+      (h.trans (j.comap_ker_comp_of_isClosedImmersion e.hom).symm)
   let d := IsClosedImmersion.lift i (j ≫ e.hom) hker.le
   have : IsIso d := IsClosedImmersion.isIso_lift _ _ hker
   exact ⟨asIso d, IsClosedImmersion.lift_fac _ _ _⟩
-
-/-- A closed embedding with the pulled-back ideal of a closed subscheme identifies
-its source with that subscheme along the ambient isomorphism. -/
-theorem exists_iso_of_comap_eq_ker {X Y Z : Scheme.{u}} (D : Y.IdealSheafData)
-    (e : X ≅ Y) (j : Z ⟶ X) [IsClosedImmersion j] (h : D.comap e.hom = j.ker) :
-    ∃ d : Z ≅ D.subscheme, d.hom ≫ D.subschemeι = j ≫ e.hom :=
-  IsClosedImmersion.exists_iso_of_comap_ker e j D.subschemeι (by rwa [ker_subschemeι])
 
 /-- The reduced inverse image of a reduced closed subscheme agrees with that
 subscheme over the isomorphism locus of the ambient morphism. -/

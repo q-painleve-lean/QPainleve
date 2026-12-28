@@ -131,8 +131,8 @@ theorem exists_iso_of_eq_period_of_matching_picard_markings
     apply (mark c).symm.injective
     simpa only [pullbackEquiv_apply, Iso.symm_hom, pullback_comp, Category.assoc] using
       (t.pullback_marking k₀ hΦ L).trans (hPic L).symm
-  obtain ⟨aB, haB⟩ := E.exists_iso_of_comap_eq_ker a D.subschemeι
-    (haD.trans D.ker_subschemeι.symm)
+  obtain ⟨aB, haB⟩ := IsClosedImmersion.exists_iso_of_comap_ker a D.subschemeι E.subschemeι
+    (by rw [E.ker_subschemeι]; exact (haD.trans D.ker_subschemeι.symm))
   let : a.hom.IsOver S := ⟨haOver⟩
   let hover : aB.hom.IsOver S := ⟨by
     rw [E.over_eq_subschemeι_comp, reassoc_of% haB, haOver, D.over_eq_subschemeι_comp]⟩

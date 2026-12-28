@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.CartierDivisor.Support
 public import QPainleve.AlgebraicGeometry.Chow.Nef.Basic
+public import TauCeti.AlgebraicGeometry.WeilDivisor.Scheme.IdealSheaf
 
 /-!
 # Multiplicities of connected nef divisors of square zero

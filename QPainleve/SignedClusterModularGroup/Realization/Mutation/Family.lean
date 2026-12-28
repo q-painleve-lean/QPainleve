@@ -62,6 +62,8 @@ local notation "χ(" c ")" => pointsEquiv k₀ A
 local notation "χ′(" c ")" => MonoidHom.comp χ(c) (AddMonoidHom.toMultiplicative
   (AddEquiv.toAddMonoidHom (LinearEquiv.toAddEquiv (chargeMutationEquiv ε k))))
 local notation "center(" χ ")" => fun j : Fin (n + 1) ↦ (χ) (ofAdd (Pi.single j 1))
+local notation "classOf(" h ")" =>
+  (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 
 variable {E : SkewExchangeMatrix (Fin (n + 1))} (P : ChargeSeed E N)
   (hform : P.form = b.detDualEquiv.toLinearMap) (hcharge : P.charge = rayChargeMap s)
@@ -156,23 +158,25 @@ theorem exists_mutate
       (r₁ (j + 1)).primitiveGenerator = 1)
     (I : B₁.IsometryEquiv B₀)
     (hI : ∀ x, J₀ (I x) = mutationPicardEquiv k₀ b s k hOpp hΦ (J₁ x))
-    (hnef₀ : ∀ c, IsNef k₀ ((M(c)).surface ↘ S) (M(c)).boundaryLineBundleClass)
-    (hnef₁ : ∀ c, IsNef k₀ ((M′(c)).surface ↘ S) (M′(c)).boundaryLineBundleClass)
+    (hD₀ : ∀ c : DomainPoint, (M(c)).pair.hom.left.ker.IsEffectiveCartier)
+    (hD₁ : ∀ c : DomainPoint, (M′(c)).pair.hom.left.ker.IsEffectiveCartier)
+    (hnef₀ : ∀ c, IsNef k₀ ((M(c)).surface ↘ S) classOf(hD₀ c))
+    (hnef₁ : ∀ c, IsNef k₀ ((M′(c)).surface ↘ S) classOf(hD₁ c))
     (hsq₀ : ∀ c, Chow.classIntersectionNumber k₀ (M(c)).surface
-      (M(c)).boundaryLineBundleClass (M(c)).boundaryLineBundleClass = 0)
+      classOf(hD₀ c) classOf(hD₀ c) = 0)
     (hsq₁ : ∀ c, Chow.classIntersectionNumber k₀ (M′(c)).surface
-      (M′(c)).boundaryLineBundleClass (M′(c)).boundaryLineBundleClass = 0)
+      classOf(hD₁ c) classOf(hD₁ c) = 0)
     (hmodel₀ : ∀ c : DomainPoint, ∃ p : Models₀(c), ∃ (Y : Scheme) (a : ℕ)
         (T : BlowupTower (M(c)).surface a Y) (e : Y ≅ Aux₀(c)),
-      IsNodalBoundaryTower (M(c)).boundaryIdeal ((M(c)).surface ↘ S) (𝟙 _) T ∧
+      IsNodalBoundaryTower (M(c)).pair.hom.left.ker ((M(c)).surface ↘ S) (𝟙 _) T ∧
         p.projection = e.inv ≫ T.toBase)
     (hmodel₁ : ∀ c : DomainPoint, ∃ q : Models₁(c), ∃ (Y : Scheme) (a : ℕ)
         (T : BlowupTower (M′(c)).surface a Y) (e : Y ≅ Aux₁(c)),
-      IsNodalBoundaryTower (M′(c)).boundaryIdeal ((M′(c)).surface ↘ S) (𝟙 _) T ∧
+      IsNodalBoundaryTower (M′(c)).pair.hom.left.ker ((M′(c)).surface ↘ S) (𝟙 _) T ∧
         q.projection = e.inv ≫ T.toBase)
     (D₀ : L₀) (D₁ : ZMod m → L₁)
-    (hmark₀ : ∀ c, (M(c)).boundaryClass 0 = D₀)
-    (hmark₁ : ∀ c j, (M′(c)).boundaryClass j = D₁ j)
+    (hmark₀ : ∀ c, (M(c)).boundaryClass (hD₀ c) 0 = D₀)
+    (hmark₁ : ∀ c j, (M′(c)).boundaryClass (hD₁ c) j = D₁ j)
     (hD₁inj : Function.Injective D₁) :
     ∃ (R : GeometricRealization (T₀ := Centers) (T₁ := Centers) P₀ P₁ C F) (j : ZMod m),
       R.picard = I ∧ R.boundaryAction = DihedralGroup.r j ∧ I (D₁ j) = D₀ := by
@@ -187,11 +191,11 @@ theorem exists_mutate
     have hE : E.matrix = ε := by rw [← P.matrix_eq, hform, hcharge]
     obtain ⟨j, R, -, -, -, -⟩ := FiberRealization.exists_mutate b s k hOpp hΦ χ(src(c))
       p q hr₀ hr₁ hAdjacent hPositive I hI hsame hopp hP hQ e₀ e₁ hproj₀ hproj₁
-      (hnef₀ c) (hnef₁ c) (hsq₀ c) (hsq₁ c) E
+      (hD₀ c) (hD₁ c) (hnef₀ c) (hnef₁ c) (hsq₀ c) (hsq₁ c) E
       (fun j ↦ congrFun (congrFun hE j) k)
     exact ⟨DihedralGroup.r j, DihedralGroup.cycleOrientationSign_r j, ⟨R⟩⟩
   obtain ⟨R, hpic, hsign, hfirst⟩ :=
-    exists_of_fiber_boundary_actions I 1 D₀ D₁ hD₁inj hmark₀ hmark₁ hf
+    exists_of_fiber_boundary_actions I 1 D₀ D₁ hD₁inj hD₀ hD₁ hmark₀ hmark₁ hf
   rw [R.orientation_def] at hsign
   exact ⟨R, R.boundaryPerm 0, hpic,
     (DihedralGroup.eq_r_iff_cycleVertexPerm_zero_eq hsign).mpr (by rw [R.boundaryPerm_def]),

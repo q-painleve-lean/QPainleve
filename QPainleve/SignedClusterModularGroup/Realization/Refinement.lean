@@ -131,6 +131,7 @@ theorem exists_subdivision (hΨ : Ψ.IsRegular)
       (π ≫ (Φ.finiteFanSchemeToSpec k₀))
   have : IsModification g := inferInstanceAs (IsModification (e.hom ≫ R.toBase))
   have hβ : (A').2.boundaryι ≫ g = β ≫ (A).2.boundaryι := hboundary
+  let : PrestableFamily (M.boundary ↘ S) := M.prestable
   refine ⟨{
     projection := g ≫ p.projection
     projection_over := by
@@ -151,21 +152,22 @@ theorem exists_subdivision (hΨ : Ψ.IsRegular)
 
 end Numbering
 
+local notation "Dₘ[" M "]" => Scheme.Hom.ker (Over.Hom.left (Arrow.hom (MarkedSurface.pair M)))
+
 private theorem exists_append_nodal_subdivision
     {j k : ℕ} {Y Z : Scheme} {T₀ : BlowupTower M.surface j Y}
     {R : BlowupTower (A).1 k Z} (e₀ : Y ≅ (A).1)
-    (hT₀ : IsNodalBoundaryTower M.boundaryIdeal (M.surface ↘ S) (𝟙 _) T₀)
+    (hT₀ : IsNodalBoundaryTower Dₘ[M] (M.surface ↘ S) (𝟙 _) T₀)
     (he₀ : p.projection = e₀.inv ≫ T₀.toBase)
     (hR : IsNodalBoundaryTower (A).2.boundaryι.ker
       (π ≫ (Φ.finiteFanSchemeToSpec k₀)) (𝟙 _) R) :
     ∃ (W : Scheme) (T₁ : BlowupTower M.surface (j + k) W) (e₁ : W ≅ Z),
-      IsNodalBoundaryTower M.boundaryIdeal (M.surface ↘ S) (𝟙 _) T₁ ∧
+      IsNodalBoundaryTower Dₘ[M] (M.surface ↘ S) (𝟙 _) T₁ ∧
       T₁.toBase = e₁.hom ≫ R.toBase ≫ p.projection := by
   have hs : e₀.hom ≫ π ≫ (Φ.finiteFanSchemeToSpec k₀) =
       T₀.toBase ≫ M.surface ↘ S := by
     simp only [← p.projection_over, he₀, Category.assoc, Iso.hom_inv_id_assoc]
-  have hD : ((A).2.boundaryι.ker.comap e₀.hom).support
-      = (M.boundaryIdeal.comap T₀.toBase).support := by
+  have hD : ((A).2.boundaryι.ker.comap e₀.hom).support = (Dₘ[M].comap T₀.toBase).support := by
     rw [Scheme.IdealSheafData.support_comap, ← p.support_comap,
       ← Scheme.IdealSheafData.support_comap, ← comap_comp, he₀, Iso.hom_inv_id_assoc]
   obtain ⟨W, V, d, hV, he, -⟩ := hT₀.exists_append_of_iso hR e₀ hs hD
@@ -181,7 +183,7 @@ private theorem subdivision_family_of_orientedCycleSubdivision {C : Type*}
     (hΨ : Ψ.IsRegular)
     (hP : ∀ t, ∃ (Y : Scheme) (j : ℕ) (R : BlowupTower (P t).surface j Y)
         (e : Y ≅ (internalBlowupTower k₀ b s (fun j ↦ χ t (ofAdd (Pi.single j 1)))).1),
-      IsNodalBoundaryTower (P t).boundaryIdeal ((P t).surface ↘ S) (𝟙 _) R ∧
+      IsNodalBoundaryTower Dₘ[P t] ((P t).surface ↘ S) (𝟙 _) R ∧
         (p t).projection = e.inv ≫ R.toBase)
     [PrestableFamily (D[k₀,Ψ] ↘ S)] {l : ℕ} [NeZero l]
     {a' : δ → (D[k₀,Ψ] ↘ S).smoothLocus}
@@ -191,7 +193,7 @@ private theorem subdivision_family_of_orientedCycleSubdivision {C : Type*}
     ∀ t, ∃ (q : ContractedToricFiber b (h.liftRay ∘ s) hΨ U o' J' (χ t) (P t))
       (Y : Scheme) (j : ℕ) (R : BlowupTower (P t).surface j Y)
       (e : Y ≅ (internalBlowupTower k₀ b (h.liftRay ∘ s) (fun j ↦ χ t (ofAdd (Pi.single j 1)))).1),
-      IsNodalBoundaryTower (P t).boundaryIdeal ((P t).surface ↘ S) (𝟙 _) R ∧
+      IsNodalBoundaryTower Dₘ[P t] ((P t).surface ↘ S) (𝟙 _) R ∧
       q.projection = e.inv ≫ R.toBase ∧ q.boundaryMap = β ≫ (p t).boundaryMap := by
   intro t
   obtain ⟨q, _, _, R, e, hR, hq, hb⟩ := (p t).exists_subdivision h hΨ hU ho'
@@ -210,7 +212,7 @@ theorem exists_subdivision_family {C : Type*} (χ : C → Multiplicative (Fin r 
     (hΨ : Ψ.IsRegular)
     (hP : ∀ t, ∃ (Y : Scheme) (j : ℕ) (R : BlowupTower (P t).surface j Y)
         (e : Y ≅ (internalBlowupTower k₀ b s (fun j ↦ χ t (ofAdd (Pi.single j 1)))).1),
-      IsNodalBoundaryTower (P t).boundaryIdeal ((P t).surface ↘ S) (𝟙 _) R ∧
+      IsNodalBoundaryTower Dₘ[P t] ((P t).surface ↘ S) (𝟙 _) R ∧
         (p t).projection = e.inv ≫ R.toBase) :
     ∃ (hpre : PrestableFamily (D[k₀,Ψ] ↘ S)) (l : ℕ) (_ : NeZero l),
       letI := hpre
@@ -222,7 +224,7 @@ theorem exists_subdivision_family {C : Type*} (χ : C → Multiplicative (Fin r 
             (Y : Scheme) (j : ℕ) (R : BlowupTower (P t).surface j Y)
             (e : Y ≅ (internalBlowupTower k₀ b (h.liftRay ∘ s) (fun j ↦
               χ t (ofAdd (Pi.single j 1)))).1),
-            IsNodalBoundaryTower (P t).boundaryIdeal ((P t).surface ↘ S) (𝟙 _) R ∧
+            IsNodalBoundaryTower Dₘ[P t] ((P t).surface ↘ S) (𝟙 _) R ∧
             q.projection = e.inv ≫ R.toBase ∧ q.boundaryMap = β ≫ (p t).boundaryMap := by
   have hN := (Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)
   have hD := Φ.isEffectiveCartier_boundaryIdealSheaf k₀ hΦ
@@ -246,7 +248,7 @@ theorem exists_positive_subdivision_family {C : Type*} (χ : C → Multiplicativ
     (hΨ : Ψ.IsRegular) (hc : Φ.IsComplete)
     (hP : ∀ t, ∃ (Y : Scheme) (j : ℕ) (R : BlowupTower (P t).surface j Y)
         (e : Y ≅ (internalBlowupTower k₀ b s (fun j ↦ χ t (ofAdd (Pi.single j 1)))).1),
-      IsNodalBoundaryTower (P t).boundaryIdeal ((P t).surface ↘ S) (𝟙 _) R ∧
+      IsNodalBoundaryTower Dₘ[P t] ((P t).surface ↘ S) (𝟙 _) R ∧
         (p t).projection = e.inv ≫ R.toBase)
     (u : ZMod m ≃ Φ.Ray)
     (hu : ∀ j, T.component j = Φ.boundaryNormalizationComponentEquiv k₀ (u j))
@@ -265,7 +267,7 @@ theorem exists_positive_subdivision_family {C : Type*} (χ : C → Multiplicativ
             (Y : Scheme) (j : ℕ) (R : BlowupTower (P t).surface j Y)
             (e : Y ≅ (internalBlowupTower k₀ b (h.liftRay ∘ s) (fun j ↦
               χ t (ofAdd (Pi.single j 1)))).1),
-            IsNodalBoundaryTower (P t).boundaryIdeal ((P t).surface ↘ S) (𝟙 _) R ∧
+            IsNodalBoundaryTower Dₘ[P t] ((P t).surface ↘ S) (𝟙 _) R ∧
             q.projection = e.inv ≫ R.toBase ∧ q.boundaryMap = β ≫ (p t).boundaryMap := by
   obtain ⟨hpre, l, hl, hnumbering⟩ :=
     h.exists_positive_boundary_subdivision_numbering k₀ b hΦ hΨ hc T u hu hpos (u o)

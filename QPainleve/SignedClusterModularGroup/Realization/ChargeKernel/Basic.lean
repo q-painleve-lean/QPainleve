@@ -27,6 +27,7 @@ namespace QPainleve.SignedClusterModularGroup.GeometricRealization
 variable {k₀ : Type} [Field k₀] [IsAlgClosed k₀]
 
 local notation "S" => Spec (CommRingCat.of k₀)
+local notation "D[" M "]" => Scheme.Hom.ker (Over.Hom.left (Arrow.hom (MarkedSurface.pair M)))
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {Φ : Fan i} [h₀ : Nonempty Φ.cones]
@@ -75,8 +76,8 @@ variable (u : ZMod m ≃ Φ.Ray)
 
 variable {P : Point (Over.mk (structureMap k₀ (Fin r → ℤ))) →
   MarkedSurface k₀ n B (Spec (CommRingCat.of (LaurentRing k₀ (Fin r))))}
-  (D : ZMod n → L)
-  (hmark : ∀ c j, (P c).boundaryClass j = D j)
+  (D : ZMod n → L) (hD : ∀ c, D[P c].IsEffectiveCartier)
+  (hmark : ∀ c j, (P c).boundaryClass (hD c) j = D j)
 
 local notation "Orth" => LinearMap.BilinForm.orthogonal B (Submodule.span ℤ (Set.range D))
 local notation "ρ" => signedOrthogonalRestriction B D
@@ -96,15 +97,16 @@ theorem chargeKernelAction_eq_signedOrthogonalRestriction
     {U : Set (Point Tcent)}
     (hends : ∀ c : CenterPoint (U := Tcent) (V := Tcent) C, src[c] ∈ U ∧ dst[c] ∈ U)
     (hgenus : ∀ t ∈ U,
-      ∀ v : irreducibleComponents ((P t).boundaryIdeal.subscheme.singularLocus k₀).blowup,
-        ((P t).boundaryIdeal.subscheme.blowupComponent (K := k₀) v).toScheme.genus k₀ = 0)
+      letI := (P t).prestable_boundaryImage
+      ∀ v : irreducibleComponents (D[P t].subscheme.singularLocus k₀).blowup,
+        (D[P t].subscheme.blowupComponent (K := k₀) v).toScheme.genus k₀ = 0)
     (hmodel : ∀ t ∈ U,
       Nonempty (ContractedToricFiber (h₀ := h₀) b s hΦ T origin ι (χ[t]) (P t))) :
     LinearEquiv.autCongr
       (LinearEquiv.ofEq Q.charge.ker ChargeKernel (congrArg LinearMap.ker hcharge))
       (chargeKernelAction k₀ Q hker (op (signedClusterModularGroupMap k₀ E (End.of w)))) =
-      LinearEquiv.autCongr e (ρ (R.toSignedBoundaryIsometry D hmark)).val := by
-  let v := (ρ (R.toSignedBoundaryIsometry D hmark)).val
+      LinearEquiv.autCongr e (ρ (R.toSignedBoundaryIsometry D hD hmark)).val := by
+  let v := (ρ (R.toSignedBoundaryIsometry D hD hmark)).val
   apply LinearEquiv.ext
   intro x
   have hv : v (e.symm x) = R.orientation • R.boundaryOrthogonalEquiv hmark hmark (e.symm x) := by

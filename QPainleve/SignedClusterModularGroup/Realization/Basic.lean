@@ -30,13 +30,12 @@ public noncomputable section
 open AlgebraicGeometry CategoryTheory TauCeti.AlgebraicGeometry
 open AlgebraicGeometry.Scheme AlgebraicGeometry.Scheme.PartialMap
 
-universe u v₀ v₁ v₂
+universe u
 
 namespace QPainleve.SignedClusterModularGroup
 
 variable {k : Type u} [Field k] [IsSepClosed k] {n : ℕ} [NeZero n]
-  {L₀ : Type v₀} {L₁ : Type v₁} {L₂ : Type v₂}
-  [AddCommGroup L₀] [AddCommGroup L₁] [AddCommGroup L₂]
+  {L₀ L₁ L₂ : Type u} [AddCommGroup L₀] [AddCommGroup L₁] [AddCommGroup L₂]
   {B₀ : LinearMap.BilinForm ℤ L₀} {B₁ : LinearMap.BilinForm ℤ L₁}
   {B₂ : LinearMap.BilinForm ℤ L₂}
   {X₀ X₁ X₂ : Scheme.{u}} [IsIntegral X₀]
@@ -62,7 +61,7 @@ end GeometricRealization
 
 open GeometricRealization (Point CenterPoint)
 
-open SurfacePair (surfaceIso boundaryIso)
+open MarkedSurface (surfaceIso boundaryIso)
 
 /-- A fixed-center realization records an isomorphism of pairs and its compatibility
 with the marked Picard isometry, numbered branches and rational X evaluation. -/
@@ -77,6 +76,8 @@ structure FiberRealization (M : MarkedSurface k n B₀ X₀) (N : MarkedSurface 
       Additive.ofMul (LineBundleClass.pullback (surfaceIso iso).hom (N.picardMarking a).toMul)
   /-- The action on the actual numbered branches is the specified dihedral element. -/
   boundaryAction_eq :
+    letI : PrestableFamily (M.boundary ↘ S) := M.prestable
+    let : PrestableFamily (N.boundary ↘ S) := N.prestable
     (boundaryIso iso).boundaryCycleAction M.cycle N.cycle = g
   /-- The generic evaluation lies in the domain of `F` and the rational square commutes. -/
   evaluation_eq :
@@ -94,11 +95,15 @@ def refl : FiberRealization M M (Scheme.RationalMap.id X₀) (.refl B₀) 1 wher
   picard_eq a := by
     have ha : LinearMap.BilinForm.IsometryEquiv.refl B₀ a = a := rfl
     simp [ha]
-  boundaryAction_eq := by simp
+  boundaryAction_eq := by
+    dsimp only
+    simp only [MarkedSurface.boundaryIso_refl]
+    let : PrestableFamily (M.boundary ↘ S) := M.prestable
+    exact Iso.boundaryCycleAction_refl M.cycle
   evaluation_eq := by
     obtain ⟨h, he⟩ := M.evaluation.compOfDefined_toRationalMap (𝟙 X₀)
     refine ⟨h, he.trans ?_⟩
-    simp only [SurfacePair.surfaceIso_refl, Iso.refl_hom, RationalMap.id_comp,
+    simp only [MarkedSurface.surfaceIso_refl, Iso.refl_hom, RationalMap.id_comp,
       RationalMap.compHom_id]
 
 variable {M} {N : MarkedSurface k n B₁ X₁} {O : MarkedSurface k n B₂ X₂}
@@ -112,19 +117,23 @@ def comp (R : FiberRealization M N F I g) (R' : FiberRealization N O G J h) :
   iso := R.iso ≪≫ R'.iso
   picard_eq a := by
     have ha : (J.trans I) a = I (J a) := rfl
-    rw [ha, R.picard_eq, SurfacePair.surfaceIso_trans, Iso.trans_hom,
+    rw [ha, R.picard_eq, MarkedSurface.surfaceIso_trans, Iso.trans_hom,
       ← LineBundleClass.pullback_comp]
     exact congrArg (fun b : Additive (LineBundleClass N.surface) ↦
       Additive.ofMul (LineBundleClass.pullback (surfaceIso R.iso).hom b.toMul)) (R'.picard_eq a)
   boundaryAction_eq := by
-    simp only [SurfacePair.boundaryIso_trans]
+    let : PrestableFamily (N.boundary ↘ S) := N.prestable
+    dsimp only
+    simp only [MarkedSurface.boundaryIso_trans]
+    let : PrestableFamily (M.boundary ↘ S) := M.prestable
+    let : PrestableFamily (O.boundary ↘ S) := O.prestable
     exact (Iso.boundaryCycleAction_trans (boundaryIso R.iso) M.cycle N.cycle
       (boundaryIso R'.iso) O.cycle).trans
         (congrArg₂ (· * ·) R'.boundaryAction_eq R.boundaryAction_eq)
   evaluation_eq := by
     obtain ⟨h₀, hR⟩ := R.evaluation_eq
     obtain ⟨h₁, hR'⟩ := R'.evaluation_eq
-    simpa only [SurfacePair.surfaceIso_trans, Iso.trans_hom] using
+    simpa only [MarkedSurface.surfaceIso_trans, Iso.trans_hom] using
       RationalMap.compOfDefined_comp_eq_of_comp_eq M.evaluation N.evaluation O.evaluation
         (surfaceIso R.iso).hom (surfaceIso R'.iso).hom F G h₀ h₁ hR hR'
 
@@ -137,14 +146,19 @@ def withEvaluation (M : MarkedSurface k n B₀ X₀) (F : X₀ ⤏ X₁) (ev : M
     (h : ∃ h : M.evaluation.fromFunctionField (IsLocalRing.closedPoint M.surface.functionField)
         ∈ F.domain, M.evaluation.compOfDefined F h = ev) :
     FiberRealization M (M.withEvaluation ev) F (.refl B₀) 1 :=
+  have hIso : surfaceIso (M := M) (N := M.withEvaluation ev) (Iso.refl M.pair) =
+      Iso.refl M.surface := MarkedSurface.surfaceIso_refl
   { iso := Iso.refl M.pair
-    picard_eq := (FiberRealization.refl M).picard_eq
-    boundaryAction_eq := (FiberRealization.refl M).boundaryAction_eq
+    picard_eq a := by
+      have ha : LinearMap.BilinForm.IsometryEquiv.refl B₀ a = a := rfl
+      rw [ha, hIso, Iso.refl_hom, MarkedSurface.withEvaluation_picardMarking]
+      exact congrArg Additive.ofMul (LineBundleClass.pullback_id (M.picardMarking a).toMul).symm
+    boundaryAction_eq := M.boundaryCycleAction_withEvaluation_refl ev
     evaluation_eq := by
       obtain ⟨h, he⟩ := h
       refine ⟨h, he.trans ?_⟩
-      erw [SurfacePair.surfaceIso_refl (M := M.toSurfacePair)]
-      exact (RationalMap.id_comp ev).symm }
+      simp only [hIso, Iso.refl_hom, MarkedSurface.withEvaluation_evaluation]
+      exact (RationalMap.id_comp _).symm }
 
 omit [IsIntegral X₁] in
 /-- Changing the evaluation realizes the X map by the identity of the pair. -/
@@ -178,7 +192,7 @@ structure GeometricRealization
     [Nonempty T₀.left] [Smooth T₀.hom]
     (P₀ : Point T₀ → MarkedSurface k n B₀ X₀) (P₁ : Point T₁ → MarkedSurface k n B₁ X₁)
     (C : T₀.left.PartialMap T₁.left) [IsDominant C.hom] [C.IsOver T₀.hom T₁.hom]
-    (F : X₀ ⤏ X₁) [F.IsDominant] where
+    (F : X₀ ⤏ X₁) [F.IsDominant] : Type (u + 1) where
   /-- Pullback on the fixed integral Picard lattices. -/
   picard : B₁.IsometryEquiv B₀
   /-- The forward action on the numbered boundary, including its branch orders. -/

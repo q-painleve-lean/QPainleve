@@ -33,6 +33,8 @@ local notation "S" => Spec (CommRingCat.of k₀)
 local notation "Centers[" r "]" => Over.mk (structureMap k₀ (Fin r → ℤ))
 local notation "XTor[" r "]" => scheme k₀ (Fin r →₀ ℤ)
 local notation "χ[" c "]" => pointsEquiv k₀ _ (Subtype.mk (Over.Hom.left c) (Over.w c))
+local notation "cartier[" M "]" => MarkedSurface.isEffectiveCartier_boundaryIdeal M
+local notation "classOf(" h ")" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 local notation "eval[" w "]" => op (signedClusterModularGroupMap k₀ _ (End.of w))
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
@@ -61,15 +63,15 @@ one or two components. -/
 theorem signedLoopInvariants_comp_of_nodal_contraction
     (p₀ : fiber[M₀,c₀]) (hnodal₀ : p₀.IsNodalContraction)
     (hE : E.matrix = chargeExchangeMatrix b.detDualEquiv.toLinearMap (Fan.rayChargeMap Q.rays))
-    (hprim : IsPrimitive (Additive.ofMul M₀.boundaryLineBundleClass))
-    (hnef : M₀.boundaryLineBundleClass.IsNef k₀ (M₀.surface ↘ S))
-    (hsq : Chow.classIntersectionNumber k₀ M₀.surface M₀.boundaryLineBundleClass
-      M₀.boundaryLineBundleClass = 0)
+    (hprim : IsPrimitive (Additive.ofMul classOf(cartier[M₀])))
+    (hnef : (classOf(cartier[M₀])).IsNef k₀ (M₀.surface ↘ S))
+    (hsq : Chow.classIntersectionNumber k₀ M₀.surface classOf(cartier[M₀])
+      classOf(cartier[M₀]) = 0)
     {κ : Type*} [Fintype κ] [DecidableEq κ] (β : Module.Basis κ ℤ K)
     (read : Matrix κ (Fin r) ℤ) (hread : read * Matrix.of (fun i j ↦ (β j : Fin r → ℤ) i) = 1)
     (w v : Word E E) :
     let index := (ZMod.finEquiv n).toEquiv
-    let orders := p₀.numberedBoundaryOrders
+    let orders := p₀.numberedBoundaryOrders cartier[M₀]
     let invariant (u : Word E E) :=
       u.signedLoopInvariants (fun j ↦ (β j : Fin r → ℤ)) orders (orders 0)
     invariant (w.comp v) =
@@ -79,14 +81,14 @@ theorem signedLoopInvariants_comp_of_nodal_contraction
           let k ← (invariant v).boundaryLabel
           pure (index.symm ((invariant v).sign • index j + index k))⟩ := by
   intro index orders invariant
-  let d := M₀.boundaryClass
+  let d := M₀.boundaryClass cartier[M₀]
   obtain ⟨A⟩ := Q.nonempty_signedLoopPicardComparison_of_nodal_contraction
     p₀ hnodal₀ hE hprim hnef hsq
   let Θ := A.identification.signedEquiv
   obtain ⟨j, hj, hw⟩ := A.boundaryLabel_spec w
   obtain ⟨k, hk, hv⟩ := A.boundaryLabel_spec v
   obtain ⟨l, hl, hcomp⟩ := A.boundaryLabel_spec (w.comp v)
-  have hD := M₀.boundaryClass_injective_of_nef_square_zero hnef hsq
+  have hD := M₀.boundaryClass_injective_of_nef_square_zero cartier[M₀] hnef hsq
   let action := boundaryAction B d hD
   have label_eq (u : Word E E) (a : Fin n)
       (ha : ∀ i, (toIsometry B d (Θ eval[u])).val (d i) =

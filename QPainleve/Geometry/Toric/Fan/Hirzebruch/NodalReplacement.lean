@@ -80,7 +80,8 @@ private theorem complexity_drop_of_bisection_replacement
       (Pi.basisFun k₀ (Fin 3)).polynomialProjIso).toAdditive.toIntLinearEquiv)
   let hP : IsClosedPointTower Plane T[p] := .snoc .nil p hp rfl
   let B := D.comap a.inv
-  obtain ⟨v, hv⟩ := D.exists_iso_of_comap_eq_ker a.symm B.subschemeι B.ker_subschemeι.symm
+  obtain ⟨v, hv⟩ := IsClosedImmersion.exists_iso_of_comap_ker a.symm B.subschemeι D.subschemeι
+    (by rw [D.ker_subschemeι]; exact B.ker_subschemeι.symm)
   have hproj : (v ≪≫ u).hom ≫ A.subschemeι = B.subschemeι ≫ T[p].toBase := by
     rw [Iso.trans_hom, Category.assoc, hu, reassoc_of% hv, Iso.symm_hom,
       Iso.inv_hom_id_assoc, toBase_snoc, toBase_nil, Category.comp_id]
@@ -237,7 +238,9 @@ private theorem exists_numbered_hirzebruch_model_of_bisection_plane
     rw [← Category.assoc]
     let : (f.hom ≫ π[q]).IsOver S := hπ
     exact comp_over (f.hom ≫ π[q]) S
-  obtain ⟨v, hv⟩ := (RN[A,q]).exists_iso_of_comap_eq_ker f E.subschemeι E.ker_subschemeι.symm
+  obtain ⟨v, hv⟩ := IsClosedImmersion.exists_iso_of_comap_ker f E.subschemeι
+    (RN[A,q]).subschemeι
+    (by rw [(RN[A,q]).ker_subschemeι]; exact E.ker_subschemeι.symm)
   have hfOver : f.hom ≫ (I[q]).blowup ↘ S = (Ψ.finiteFanScheme k₀) ↘ S :=
     (congrArg (fun g ↦ f.hom ≫ g ≫ Plane ↘ S) hToBase).trans hπ'
   have hbase : v.hom ≫ (RN[A,q]).subscheme ↘ S = E.subscheme ↘ S := by

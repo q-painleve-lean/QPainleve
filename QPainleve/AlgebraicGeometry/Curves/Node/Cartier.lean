@@ -5,9 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.Curves.Prestable
+public import TauCeti.AlgebraicGeometry.Curves.Node.Relative
 public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Basic
-public import TauCeti.AlgebraicGeometry.IdealSheaf.Over
 public import TauCeti.AlgebraicGeometry.Morphisms.Smooth.RelativeDimension
 
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.PureDimension
@@ -55,19 +54,3 @@ theorem isEffectiveCartier_ker_of_atWorstNodalOfRelativeDimensionOne
     (topologicalKrullDim_eq_of_smoothOfRelativeDimension (X ↘ Spec (.of k)) (n := 2)) hpure
 
 end AlgebraicGeometry.Scheme.Hom
-
-namespace AlgebraicGeometry.Scheme.IdealSheafData
-
-/-- A prestable closed curve on a smooth integral surface is an effective Cartier divisor. -/
-theorem isEffectiveCartier_of_prestable {k : Type u} [Field k]
-    {X : Scheme.{u}} [IsIntegral X] [X.Over (Spec (.of k))]
-    [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))] (D : X.IdealSheafData)
-    [PrestableFamily (D.subscheme ↘ Spec (.of k))] : D.IsEffectiveCartier := by
-  let : CompactSpace D.subscheme := QuasiCompact.compactSpace_of_compactSpace
-    (D.subscheme ↘ Spec (.of k))
-  simpa only [D.ker_subschemeι] using
-    D.subschemeι.isEffectiveCartier_ker_of_atWorstNodalOfRelativeDimensionOne (k := k)
-      (by rw [← D.over_eq_subschemeι_comp]
-          exact PrestableFamily.atWorstNodalOfRelativeDimensionOne)
-
-end AlgebraicGeometry.Scheme.IdealSheafData

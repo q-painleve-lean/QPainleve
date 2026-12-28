@@ -35,6 +35,8 @@ variable {k₀ : Type} [Field k₀] {n : ℕ} [NeZero n]
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "classOf(" h ")" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 
+local notation "cartier[" M "]" => MarkedSurface.isEffectiveCartier_boundaryIdeal M
+
 /-- The numerical hypotheses on a divisor class for the integer comparison of signed
 loops. They can be checked on the original surface before choosing a marking. -/
 structure OrderedToricRelationCriterion (k₀ : Type) [Field k₀]
@@ -69,7 +71,7 @@ local instance : NeZero (Q).length := (Q).neZero
 
 namespace OrderedToricRelationCriterion
 
-variable (C : OrderedToricRelationCriterion k₀ R.markedSurface.boundaryLineBundleClass)
+variable (C : OrderedToricRelationCriterion k₀ classOf(cartier[R.markedSurface]))
 
 local notation "rayAt" => Fan.rayFinEquivOfNodalCycleNumbering k₀
   (Φ := CompleteToricPresentation.fan Q)
@@ -201,12 +203,12 @@ theorem exists_ordered_toric_relation_criterion
     let := P.isIntegral
     ∃ R : FiniteMarkedReferenceFiber i r A,
       R.reference.HasToricData P ∧
-        OrderedToricRelationCriterion k₀ R.reference.markedSurface.boundaryLineBundleClass := by
+        OrderedToricRelationCriterion k₀ classOf(cartier[R.reference.markedSurface]) := by
   intro _
   obtain ⟨R, hR⟩ := exists_fin_marked_reference_fiber_of_toric_presentation P A
   refine ⟨R, hR, ?_⟩
-  have hδ : R.reference.markedSurface.boundaryLineBundleClass = classOf(hD) :=
-    SurfacePair.ofBoundary_boundaryIdeal_class (K := k₀) D _ hD
+  have hδ : classOf(cartier[R.reference.markedSurface]) = classOf(hD) :=
+    MarkedSurface.ofBoundary_boundaryIdeal_class D A R.marking R.reference.evaluation _ hD
   rwa [hδ]
 
 /-- An ordered toric presentation of a primitive nef square-zero anticanonical cycle

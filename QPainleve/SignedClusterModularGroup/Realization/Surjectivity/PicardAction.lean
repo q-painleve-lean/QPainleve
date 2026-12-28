@@ -36,12 +36,14 @@ namespace QPainleve.SignedClusterModularGroup.GeometricRealization
 
 variable {k₀ : Type} [Field k₀] [IsAlgClosed k₀] [Uncountable k₀] [NeZero (2 : k₀)]
 
-open SurfacePair (boundaryIso surfaceIso)
+open MarkedSurface (boundaryIso surfaceIso)
 open SignedBoundaryIsometryGroup (sign cycleOrientationSign_boundaryAction)
 
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "Centers[" r "]" => Over.mk (structureMap k₀ (Fin r → ℤ))
 local notation "XTor[" r "]" => scheme k₀ (Fin r →₀ ℤ)
+local notation "D[" M "]" => Scheme.Hom.ker (Over.Hom.left (Arrow.hom (MarkedSurface.pair M)))
+local notation "classOf(" h ")" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 local notation "χ[" c "]" => pointsEquiv k₀ _ (Subtype.mk (Over.Hom.left c) (Over.w c))
 local notation "eval[" E "," w "]" => op (signedClusterModularGroupMap k₀ E (End.of w))
 
@@ -51,8 +53,8 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {E : SkewExchangeMatrix (Fin r)} {Q : CompleteToricPresentation k₀ i b r L γ}
   {M : Point (Over.mk (QPainleve.CharacterTorus.structureMap k₀ (Fin r → ℤ))) →
     MarkedSurface k₀ n B (QPainleve.CharacterTorus.scheme k₀ (Fin r →₀ ℤ))}
-  {d : ZMod n → L}
-  {hmark : ∀ c j, (M c).boundaryClass j = d j}
+  {d : ZMod n → L} {hD : ∀ c, D[M c].IsEffectiveCartier}
+  {hmark : ∀ c j, (M c).boundaryClass (hD c) j = d j}
 
 local instance instSurjectivityNonemptyCones : Nonempty Q.fan.cones := Q.complete.nonempty_cones
 local instance instSurjectivityPrestableBoundary :
@@ -78,26 +80,27 @@ theorem nonempty_presentationPicardLoopRealization
     (models : ∀ c : Point Centers[r], c.left (default : S) ∈ Path.nil.centerOpen k₀ P →
       Q.HasNodalModel c (M c))
     {c : Point Centers[r]} (href : Q.HasNodalModel c (M c))
-    (hprim : IsPrimitive (Additive.ofMul (M c).boundaryLineBundleClass))
-    (hnef : (M c).boundaryLineBundleClass.IsNef k₀ ((M c).surface ↘ S))
-    (hsq : Chow.classIntersectionNumber k₀ (M c).surface
-      (M c).boundaryLineBundleClass (M c).boundaryLineBundleClass = 0)
+    (hprim : IsPrimitive (Additive.ofMul classOf(hD c)))
+    (hnef : (classOf(hD c)).IsNef k₀ ((M c).surface ↘ S))
+    (hsq : Chow.classIntersectionNumber k₀ (M c).surface classOf(hD c) classOf(hD c) = 0)
     (ρ : (SignedClusterModularGroup k₀ E)ᵐᵒᵖ →* signedBoundaryIsometryGroup B d)
     (hρ : ∀ (w : Word E E)
       (R : GeometricRealization M M (w.centerPartialMap k₀ P) (w.xRationalMap k₀)),
-      Models[w.centerPartialMap k₀ P] → ρ eval[E,w] = R.toSignedBoundaryIsometry d hmark)
+      Models[w.centerPartialMap k₀ P] → ρ eval[E,w] = R.toSignedBoundaryIsometry d hD hmark)
     (g : signedBoundaryIsometryGroup B d) :
     Nonempty (PresentationPicardLoopRealization M P ρ g) := by
   have hK : P.charge.ker ≤ (Fan.rayChargeMap Q.rays).ker :=
     le_of_eq (congrArg LinearMap.ker hcharge)
   obtain ⟨c₀, c₁, -, hm₁, hword, hprim₀, hnef₀, hsq₀, -, -, e, hact, hpic⟩ :=
-    Q.exists_root_free_pair_iso_of_signed_boundary_isometry P hK
+    Q.exists_root_free_pair_iso_of_signed_boundary_isometry P hK hD
       (fun c' ↦ funext (hmark c')) href hprim hnef hsq models g
   have hsgn :
+      letI : PrestableFamily ((M c₀).boundary ↘ S) := (M c₀).prestable
+      letI : PrestableFamily ((M c₁).boundary ↘ S) := (M c₁).prestable
       DihedralGroup.cycleOrientationSign ((boundaryIso e).boundaryCycleAction
         (M c₀).cycle (M c₁).cycle) = sign B d g := by
     rw [hact, cycleOrientationSign_boundaryAction]
-  let signedIso : SignedPicardPairIso (M c₀).toMarkedPair (M c₁).toMarkedPair g := ⟨e, hsgn, hpic⟩
+  let signedIso : SignedPicardPairIso (M c₀) (M c₁) g := ⟨e, hsgn, hpic⟩
   obtain ⟨R⟩ := nonempty_picardLoopRealization_of_pair_iso P hform hcharge
     models hm₁ hnef₀ hsq₀ hprim₀ (fun w ↦ (hword w).1) ρ hρ signedIso
   exact ⟨⟨c₀, c₁, signedIso, R, (hword R.word).1⟩⟩
@@ -113,14 +116,13 @@ theorem existsUnique_signedPicardEquiv_of_presentation
     (models : ∀ c : Point Centers[r], c.left (default : S) ∈ Path.nil.centerOpen k₀ P →
       Q.HasNodalModel c (M c))
     {c : Point Centers[r]} (href : Q.HasNodalModel c (M c))
-    (hprim : IsPrimitive (Additive.ofMul (M c).boundaryLineBundleClass))
-    (hnef : (M c).boundaryLineBundleClass.IsNef k₀ ((M c).surface ↘ S))
-    (hsq : Chow.classIntersectionNumber k₀ (M c).surface
-      (M c).boundaryLineBundleClass (M c).boundaryLineBundleClass = 0) :
+    (hprim : IsPrimitive (Additive.ofMul classOf(hD c)))
+    (hnef : (classOf(hD c)).IsNef k₀ ((M c).surface ↘ S))
+    (hsq : Chow.classIntersectionNumber k₀ (M c).surface classOf(hD c) classOf(hD c) = 0) :
     ∃! Θ : (SignedClusterModularGroup k₀ E)ᵐᵒᵖ ≃* signedBoundaryIsometryGroup B d,
-      IsSignedPicardAction Q M hmark Θ.toMonoidHom := by
+      IsSignedPicardAction Q M hD hmark Θ.toMonoidHom := by
   obtain ⟨ρ, ⟨hρ, hker⟩, huniq⟩ := existsUnique_faithful_signedPicardHom_of_presentation
-    Q P hform hcharge M models href hnef hsq hprim d hmark
+    Q P hform hcharge M models href hD hnef hsq hprim d hmark
   have hinj := ρ.ker_eq_bot_iff.mp hker
   have hsurj : Function.Surjective ρ := by
     intro g

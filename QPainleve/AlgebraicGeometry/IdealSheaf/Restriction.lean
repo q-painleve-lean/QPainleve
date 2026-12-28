@@ -108,6 +108,7 @@ theorem exists_radicalComapSubschemeIso {X Y : Scheme.{u}}
   have hR : R.comap g.hom = R := by
     dsimp only [R]
     rw [← radical_comap_of_isOpenImmersion, ← comap_comp, hf, comap_comp, hD]
-  exact R.exists_iso_of_comap_eq_ker g R.subschemeι (by simpa only [ker_subschemeι] using hR)
+  exact IsClosedImmersion.exists_iso_of_comap_ker g R.subschemeι R.subschemeι
+    (by simpa only [ker_subschemeι] using hR)
 
 end AlgebraicGeometry.Scheme.IdealSheafData

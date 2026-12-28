@@ -51,7 +51,8 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {c : Point (Over.mk (QPainleve.CharacterTorus.structureMap k₀ (Fin r →
     ℤ)))} {M₀ : MarkedSurface k₀ n B (QPainleve.CharacterTorus.scheme k₀ (Fin r →₀ ℤ))}
 
-local notation "δ" => M₀.boundaryLineBundleClass
+local notation "cartier" => M₀.isEffectiveCartier_boundaryIdeal
+local notation "δ" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf cartier))⁻¹
 
 variable (K k : Type*) [Field K] [CharZero K] [Field k]
 
@@ -71,7 +72,7 @@ private theorem injective_signedSpecialization
   let := Q.prestable
   let := Q.neZero
   obtain ⟨p, hp⟩ := href.exists_isNodalContraction
-  have hinput : Q.IsSignedLoopComparisonInput p E (p.numberedBoundaryOrders) :=
+  have hinput : Q.IsSignedLoopComparisonInput p E (p.numberedBoundaryOrders cartier) :=
     ⟨hE, rfl⟩
   exact (hinput.xPullback_eq_iff_xPullback_eq k K hp hprim hnef hsq w.asHom v.asHom).mp hg
 
@@ -134,7 +135,7 @@ theorem exists_picardGroupEquivs_over_field_of_nodal_model
     (hprim : IsPrimitive (Additive.ofMul δ))
     (hnef : LineBundleClass.IsNef k₀ (M₀.surface ↘ S) δ)
     (hsq : Chow.classIntersectionNumber k₀ M₀.surface δ δ = 0) :
-    ∃ P : NodalPicardGroupIdentification (B := B) Q k E (M₀.boundaryClass),
+    ∃ P : NodalPicardGroupIdentification (B := B) Q k E (M₀.boundaryClass cartier),
       P.family c = M₀ := by
   obtain ⟨P, hP⟩ := Q.exists_picardGroupEquivs_of_nodal_model href hE hprim hnef hsq
   let e := Q.signedSpecializationEquiv k₀ k href hE hprim hnef hsq

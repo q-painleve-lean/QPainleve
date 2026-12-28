@@ -509,7 +509,8 @@ theorem IsEffectiveCartier.internalBlowdown_of_anticanonical_of_blowupIso [IsInt
   have : e.hom.IsOver S(k) := ⟨hover⟩
   let B' := B.comap e.hom
   have hB' : B'.IsEffectiveCartier := hB.comap e.hom
-  obtain ⟨a, ha⟩ := B.exists_iso_of_comap_eq_ker e B'.subschemeι B'.ker_subschemeι.symm
+  obtain ⟨a, ha⟩ := IsClosedImmersion.exists_iso_of_comap_ker e B'.subschemeι B.subschemeι
+    (by rw [B.ker_subschemeι]; exact B'.ker_subschemeι.symm)
   have ha' : a.hom ≫ B.subschemeι ≫ f = B'.subschemeι ≫ π := by
     rw [← Category.assoc, ha, Category.assoc, he]
   have hcan' : LineBundleClass.mk hB'.toInvertibleSheaf = K(k,(I).blowup) := by

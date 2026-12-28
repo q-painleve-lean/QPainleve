@@ -38,8 +38,9 @@ theorem exists_fiberIso_subscheme_of_isClosed {X C : Scheme.{u}} (f : X ⟶ C) {
   have : IsClosedImmersion (f.fiberι z) :=
     MorphismProperty.of_isPullback
       (IsPullback.of_hasPullback f (C.fromSpecResidueField z)).flip inferInstance
-  obtain ⟨e, he⟩ := F.exists_iso_of_comap_eq_ker (Iso.refl X) (f.fiberι z) (by
-    simpa only [Iso.refl_hom, comap_id] using hker.symm)
+  obtain ⟨e, he⟩ := IsClosedImmersion.exists_iso_of_comap_ker (Iso.refl X) (f.fiberι z)
+    F.subschemeι
+    (by simpa only [F.ker_subschemeι, Iso.refl_hom, comap_id] using hker.symm)
   exact ⟨e, by simpa only [Iso.refl_hom, Category.comp_id] using he⟩
 
 end AlgebraicGeometry.Scheme.Hom

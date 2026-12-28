@@ -68,7 +68,7 @@ variable (hc : Φ.IsComplete) (u : ZMod m ≃ Φ.Ray)
   (hmodels : ∀ c, ∃ p : ContractedToricFiber b s hΦ T origin ι (centers c) (P c),
     p.IsNodalContraction ∧ Set.range p.boundaryRayEmbedding = survives)
   (D : ZMod n → L)
-  (hmark : ∀ c j, (P c).boundaryClass j = D j)
+  (hmark : ∀ c j, (P c).boundaryClass (hmodels c).choose_spec.1.cartier j = D j)
   (e : T[k₀,A].left ≅ X[k₀,r]) (he : e.hom ≫ sX[k₀,r] = T[k₀,A].hom)
   (v : A →+ N₀)
   (hchart : ∀ c : Point T[k₀,A], ∃ (j : T[k₀,N₀].left ⤏ (P c).surface) (_ : j.IsDominant),
@@ -88,7 +88,7 @@ theorem signedPicardHom_ker_eq_bot
         [C.IsOver T[k₀,A].hom T[k₀,A].hom]
         (R : GeometricRealization P P C F[w]),
         ρ (signedEval[w]) =
-          R.toSignedBoundaryIsometry D hmark)
+          R.toSignedBoundaryIsometry D (fun c ↦ (hmodels c).choose_spec.1.cartier) hmark)
     (hreal : ∀ w : inversionFreeLoops E, ∃ (C : T[k₀,A].left.PartialMap T[k₀,A].left)
       (hC : IsDominant C.hom) (hCO : C.IsOver T[k₀,A].hom T[k₀,A].hom),
       letI := hC
@@ -111,10 +111,11 @@ theorem signedPicardHom_ker_eq_bot
   let : F[freeLoop.val].IsDominant := Quiver.Path.instIsDominantXRationalMap k₀ wfree
   let : F[freeLoop.val].IsOver sX[k₀,r] sX[k₀,r] :=
     Quiver.Path.instIsOverXRationalMapStructureMapFinsuppInt k₀ wfree
-  have hR : R.toSignedBoundaryIsometry D hmark = 1 := by
+  let hCartier (c : Point T[k₀,A]) := (hmodels c).choose_spec.1.cartier
+  have hR : R.toSignedBoundaryIsometry D hCartier hmark = 1 := by
     rw [← (hρ loop).2 R, ← hrep, hwρ]
   have hactions := congrArg Subtype.val
-    (hR.trans (toSignedBoundaryIsometry_refl (P := P) D hmark).symm)
+    (hR.trans (toSignedBoundaryIsometry_refl (P := P) D hCartier hmark).symm)
   simp only [coe_toSignedBoundaryIsometry, Prod.mk.injEq, refl_picard] at hactions
   have hI : R.picard = .refl B := B.isometryGroupEquivIsometryEquiv.symm.injective hactions.1
   have hη : R.orientation = 1 := by

@@ -123,6 +123,8 @@ private def transportMutation (e : (A).1 ≅ (B).1)
   let q := qProj(e)
   have hMod : IsModification q := inferInstanceAs (IsModification (qProj(e)))
   let target := M.withEvaluation (eval′(qProj(e)))
+  let : PrestableFamily (target.boundary ↘ S) := target.prestable
+  let : PrestableFamily (M.boundary ↘ S) := M.prestable
   let : (u).symm.hom.IsOver S := by
     rw [Iso.symm_hom]
     infer_instance
@@ -162,6 +164,7 @@ private def transportMutation (e : (A).1 ≅ (B).1)
       exact p.component_zero
     exact hzero
   · intro x
+    rw [MarkedSurface.withEvaluation_picardMarking]
     exact transported_marked_pullback b s k hOpp hΦ χ p e hmark x
 
 /-- A noncolliding mutation constructs a marked target contraction from the source

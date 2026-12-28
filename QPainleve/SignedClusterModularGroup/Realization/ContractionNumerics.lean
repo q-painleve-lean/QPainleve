@@ -5,11 +5,11 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.SurfacePair.Classes
 public import QPainleve.Geometry.Toric.Fan.Picard.Endpoint
 public import QPainleve.SignedClusterModularGroup.Realization.Agreement
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Projective
+import QPainleve.AlgebraicGeometry.Curves.Node.NumberedPrime
 import QPainleve.SignedClusterModularGroup.Realization.Boundary
 
 /-!
@@ -33,10 +33,12 @@ variable {k : Type} [Field k] [IsAlgClosed k]
 local notation "S" => Spec (CommRingCat.of k)
 local notation "Xtor[" r "]" => Spec (CommRingCat.of (LaurentRing k (Fin r)))
 local notation "Dtor[" Φ "]" => Scheme.IdealSheafData.subscheme (Fan.boundaryIdealSheaf Φ k)
+local notation "D[" M "]" => Scheme.Hom.ker (Over.Hom.left (Arrow.hom (MarkedSurface.pair M)))
 local notation "Pic[" Φ "," r "]" =>
   Additive (LineBundleClass (Fan.finiteFanScheme k Φ)) × (Fin r → ℤ)
 local notation "centers(" c ")" => (fun j ↦ c (ofAdd (Pi.single j 1)))
 local notation "model[" b "," s "," c "]" => Fan.internalBlowupTower k b s centers(c)
+local notation "classOf(" h ")" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {Φ : Fan i}
@@ -52,6 +54,10 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {o : ZMod m} {J : L →ₗ[ℤ] Additive (LineBundleClass (Φ.finiteFanScheme k)) × (Fin r → ℤ)}
   {c : Multiplicative (Fin r → ℤ) →* kˣ}
   (p : ContractedToricFiber b s hΦ T o J c M)
+
+local instance : SmoothOfRelativeDimension 2 (M.surface ↘ S) := M.smooth
+local instance : M.surface.IsProjectiveOver k := M.projective
+local instance : PrestableFamily (D[M].subscheme ↘ S) := M.prestable_boundaryImage
 
 include p in
 /-- The toric base of a marked presentation is projective when its contraction
@@ -82,39 +88,41 @@ theorem chargeIndex_bounds_of_anticanonical_cycle
     [Scheme.IsRationalOver (M.surface ↘ S)]
     (hcΦ : Φ.IsComplete)
     {l : ℕ} {Y : Scheme} {A : BlowupTower M.surface l Y}
-    (hA : IsNodalBoundaryTower M.boundaryIdeal (M.surface ↘ S) (𝟙 _) A)
+    (hA : IsNodalBoundaryTower D[M] (M.surface ↘ S) (𝟙 _) A)
     (u : Y ≅ (model[b,s,c]).1) (hu : u.inv ≫ A.toBase = p.projection)
-    (hnefD : IsNef k (M.surface ↘ S) M.boundaryLineBundleClass)
-    (hsqD : Chow.classIntersectionNumber k M.surface
-      M.boundaryLineBundleClass M.boundaryLineBundleClass = 0)
-    (hcan : M.boundaryLineBundleClass =
-      (LineBundleClass.mk (Scheme.canonicalBundle k M.surface 2))⁻¹)
-    (hδ : IsPrimitive (Additive.ofMul M.boundaryLineBundleClass)) :
+    (hD : D[M].IsEffectiveCartier) (hnefD : IsNef k (M.surface ↘ S) classOf(hD))
+    (hsqD : Chow.classIntersectionNumber k M.surface classOf(hD) classOf(hD) = 0)
+    (hcan : classOf(hD) = (LineBundleClass.mk (Scheme.canonicalBundle k M.surface 2))⁻¹)
+    (hδ : IsPrimitive (Additive.ofMul classOf(hD))) :
     r + n = 12 ∧ Module.finrank ℤ (Fan.rayChargeMap s).ker = 10 - n ∧
       Module.finrank ℤ (Fan.rayChargeMap s).range = 2 ∧
       n ≤ 9 ∧ (Fan.rayChargeMap s).range.toAddSubgroup.index ^ 2 ∣ n ∧
       (Fan.rayChargeMap s).range.toAddSubgroup.index ∈ ({1, 2, 3} : Finset ℕ) ∧
       ∃ x : (Fan.rayChargeMap s).ker, TauCeti.IsPrimitive x ∧
         ((Fan.rayChargeMap s).range.toAddSubgroup.index : ℤ) ∣ ∑ j, x.val j ^ 2 := by
+  let : IsNoetherian M.surface := isNoetherian_of_finiteType (M.surface ↘ S)
   let D := M.imageCycle
-  let P : ZMod n ↪ CodimensionOnePoint M.surface :=
-    ⟨M.boundaryPrime, M.boundaryPrime_injective⟩
+  let P := (D.boundaryPrimeEquiv hD).toEmbedding.trans (D[M]).boundaryPrimeEmbedding
   let Q : ZMod n ↪ M.surface := ⟨D.ambientNode, D.ambientNode_injective⟩
   have hp (x : CodimensionOnePoint M.surface) :
-      (x : M.surface) ∈ M.boundaryIdeal.support ↔ x ∈ Set.range P := by
-    exact (M.mem_range_boundaryPrime_iff x).symm
+      (x : M.surface) ∈ D[M].support ↔ x ∈ Set.range P := by
+    simp only [P, Function.Embedding.coe_trans, Equiv.coe_toEmbedding,
+      (D.boundaryPrimeEquiv hD).surjective.range_comp, range_boundaryPrimeEmbedding]
+    rfl
   have hinc (i j : ZMod n) (hij : i ≠ j) :
       closure {(P i : M.surface)} ∩ closure {(P j : M.surface)} =
         Q '' {a | (a = i ∧ j = i + 1) ∨ (a = j ∧ i = j + 1)} := by
-    exact M.closure_boundaryPrime_inter_of_ne hij
-  have hnodal : AtWorstNodalOfRelativeDimensionOne (M.boundaryIdeal.subscheme ↘ S) :=
+    simpa only [P, Q, Function.Embedding.trans_apply, Equiv.toEmbedding_apply,
+      Function.Embedding.coeFn_mk, coe_boundaryPrimeEmbedding] using
+      D.closure_boundaryPrime_inter_of_ne hD hij
+  have hnodal : AtWorstNodalOfRelativeDimensionOne (D[M].subscheme ↘ S) :=
     PrestableFamily.atWorstNodalOfRelativeDimensionOne
   have hprojective : (Φ.finiteFanScheme k).IsProjectiveOver k :=
     p.isProjectiveOver_toricBase u hu
   have he : u.inv ≫ A.toBase ≫ (M.surface ↘ S) =
       (model[b,s,c]).2.toTower.toBase ≫ ((Φ.finiteFanScheme k) ↘ S) := by
     rw [← Category.assoc, hu, p.projection_over, Fan.finiteFanScheme_over]
-  have hs : ((M.boundaryIdeal.comap A.toBase).comap u.inv).support =
+  have hs : ((D[M].comap A.toBase).comap u.inv).support =
       (model[b,s,c]).2.boundaryι.ker.support := by
     rw [← comap_comp, hu, p.support_comap]
   clear hu
@@ -127,6 +135,6 @@ theorem chargeIndex_bounds_of_anticanonical_cycle
     (fun _ ↦ b.detDualEquiv_self _) (fun j ↦ (s j).surjective_detCharacter b) centers(c)
     (fun j ↦ (s j).internalCenter k b (centers(c) j))
     (fun j ↦ (s j).internalCenter_val k b (centers(c) j)) hA u he hs hcΦ
-    M.isEffectiveCartier_boundaryIdeal hnodal hnefD hsqD hcan hδ P Q hp hinc
+    hD hnodal hnefD hsqD hcan hδ P Q hp hinc
 
 end QPainleve.SignedClusterModularGroup.ContractedToricFiber

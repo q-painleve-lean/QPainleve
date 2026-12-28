@@ -23,17 +23,16 @@ public noncomputable section
 open AlgebraicGeometry CategoryTheory TauCeti DiagonalizableGroup
 open Scheme
 
-universe u v₀ v₁
+universe u
 
 namespace QPainleve.SignedClusterModularGroup.GeometricRealization
 
-open SurfacePair (surfaceIso)
+open MarkedSurface (surfaceIso)
 
 variable {k : Type u} [Field k] [IsSepClosed k]
   {A N : Type u} [AddCommGroup A] [AddCommGroup N] [IsAddFG A] [IsAddFG N]
   [Module.Free ℤ A] [Module.Free ℤ N]
-  {n : ℕ} [NeZero n]
-  {L₀ : Type v₀} {L₁ : Type v₁} [AddCommGroup L₀] [AddCommGroup L₁]
+  {n : ℕ} [NeZero n] {L₀ L₁ : Type u} [AddCommGroup L₀] [AddCommGroup L₁]
   {B₀ : LinearMap.BilinForm ℤ L₀} {B₁ : LinearMap.BilinForm ℤ L₁}
 
 local notation "S" => Spec (CommRingCat.of k)

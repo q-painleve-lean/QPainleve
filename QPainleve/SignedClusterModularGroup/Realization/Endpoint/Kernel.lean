@@ -7,6 +7,7 @@ module
 
 public import QPainleve.SignedClusterModularGroup.Realization.Endpoint.PicardAction
 
+import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Basic
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 import QPainleve.SignedClusterModularGroup.Realization.Anticanonical
 import QPainleve.SignedClusterModularGroup.Realization.BranchAction
@@ -15,7 +16,6 @@ import QPainleve.SignedClusterModularGroup.Realization.NumberedRays
 import QPainleve.SignedClusterModularGroup.Realization.PicardAction
 import QPainleve.SignedClusterModularGroup.Realization.Presentation.Boundary
 import QPainleve.SignedClusterModularGroup.SignExtension
-import QPainleve.AlgebraicGeometry.SurfacePair.RationalSurface
 
 /-!
 # The faithful signed Picard action of a toric presentation
@@ -44,6 +44,8 @@ variable {k₀ : Type} [Field k₀] [IsAlgClosed k₀]
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "Centers[" r "]" => Over.mk (structureMap k₀ (Fin r → ℤ))
 local notation "XTor[" r "]" => scheme k₀ (Fin r →₀ ℤ)
+local notation "D[" M "]" => Scheme.Hom.ker (Over.Hom.left (Arrow.hom (MarkedSurface.pair M)))
+local notation "classOf(" h ")" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 local notation "Cw[" w "," P "]" => Path.centerPartialMap k₀ w P
 local notation "Cnil[" P "]" => Path.centerPartialMap k₀ Path.nil P
 local notation "U₀[" P "]" => Path.centerOpen k₀ Path.nil P
@@ -112,7 +114,8 @@ variable {P : ChargeSeed E N} {M : Point (Over.mk (structureMap k₀ (Fin r → 
   (p : ∀ c ∈ U, ContractedToricFiber b Q.rays Q.regular Q.cycle Q.origin Q.inclusion
     (pointsEquiv k₀ _ ⟨c.left, c.w⟩) (M c))
   (hnodal : ∀ c hc, (p c hc).IsNodalContraction)
-  (d : ZMod n → L) (hmark : ∀ c j, (M c).boundaryClass j = d j)
+  (hD : ∀ c, D[M c].IsEffectiveCartier)
+  (d : ZMod n → L) (hmark : ∀ c j, (M c).boundaryClass (hD c) j = d j)
 
 include hnodal hmark in
 private theorem xMap_eq_of_signedBoundaryIsometry_eq
@@ -125,7 +128,7 @@ private theorem xMap_eq_of_signedBoundaryIsometry_eq
       src(Cw[End.asHom w,P],x) ∈ U ∧ dst(Cw[End.asHom w,P],x) ∈ U)
     (hU' : ∀ x : CenterPoint (U := Centers[r]) (V := Centers[r]) Cw[End.asHom v,P],
       dst(Cw[End.asHom v,P],x) ∈ U)
-    (hR : R.toSignedBoundaryIsometry d hmark = R'.toSignedBoundaryIsometry d hmark) :
+    (hR : R.toSignedBoundaryIsometry d hD hmark = R'.toSignedBoundaryIsometry d hD hmark) :
     (End.asHom w).xRationalMap k₀ = (End.asHom v).xRationalMap k₀ := by
   have ha := congrArg Subtype.val hR
   simp only [coe_toSignedBoundaryIsometry, Prod.mk.injEq] at ha
@@ -147,7 +150,7 @@ private theorem ker_eq_bot_of_realized_actions [H.IsPerfPair]
       src(Cw[End.asHom w,P],x) ∈ U ∧ dst(Cw[End.asHom w,P],x) ∈ U)
     (hreal : ∀ w : Loops[E],
       ∃ R : GeometricRealization M M Cw[End.asHom w,P] ((End.asHom w).xRationalMap k₀),
-        ρ (op (loopMap E w)) = R.toSignedBoundaryIsometry d hmark) :
+        ρ (op (loopMap E w)) = R.toSignedBoundaryIsometry d hD hmark) :
     ρ.ker = ⊥ := by
   rw [Subgroup.eq_bot_iff_forall]
   intro g hg
@@ -156,9 +159,9 @@ private theorem ker_eq_bot_of_realized_actions [H.IsPerfPair]
   obtain ⟨R, hR⟩ := hreal w
   obtain ⟨R', hR'⟩ := hreal 1
   have hactions :
-      R.toSignedBoundaryIsometry d hmark = R'.toSignedBoundaryIsometry d hmark := by
+      R.toSignedBoundaryIsometry d hD hmark = R'.toSignedBoundaryIsometry d hD hmark := by
     rw [← hR, hw', MonoidHom.mem_ker.mp hg, ← hR', map_one, op_one, map_one]
-  have hx := xMap_eq_of_signedBoundaryIsometry_eq Q p hnodal d hmark hsep
+  have hx := xMap_eq_of_signedBoundaryIsometry_eq Q p hnodal hD d hmark hsep
     hd hc w 1 R R' (hU w) (fun x ↦ (hU 1 x).2) hactions
   have hgroup : loopMap E w = loopMap E 1 :=
     (signedClusterModularGroupMap_eq_iff k₀ E w 1).mpr
@@ -178,15 +181,15 @@ theorem existsUnique_faithful_signedPicardHom_of_presentation
     (models : ∀ c : Point Centers[r], c.left (default : S) ∈ U₀[P] →
       Q.HasNodalModel c (M c))
     {c₀ : Point Centers[r]} (href : Q.HasNodalModel c₀ (M c₀))
-    (hnef : (M c₀).boundaryLineBundleClass.IsNef k₀ ((M c₀).surface ↘ S))
-    (hsq : Chow.classIntersectionNumber k₀ (M c₀).surface
-      (M c₀).boundaryLineBundleClass (M c₀).boundaryLineBundleClass = 0)
-    (hprim : IsPrimitive (Additive.ofMul (M c₀).boundaryLineBundleClass))
-    (d : ZMod n → L) (hmark : ∀ c j, (M c).boundaryClass j = d j) :
+    (hD : ∀ c, D[M c].IsEffectiveCartier)
+    (hnef : classOf(hD c₀).IsNef k₀ ((M c₀).surface ↘ S))
+    (hsq : Chow.classIntersectionNumber k₀ (M c₀).surface classOf(hD c₀) classOf(hD c₀) = 0)
+    (hprim : IsPrimitive (Additive.ofMul classOf(hD c₀)))
+    (d : ZMod n → L) (hmark : ∀ c j, (M c).boundaryClass (hD c) j = d j) :
     ∃! ρ : (SignedClusterModularGroup k₀ E)ᵐᵒᵖ →* signedBoundaryIsometryGroup H d,
-      IsSignedPicardAction Q M hmark ρ ∧ ρ.ker = ⊥ := by
+      IsSignedPicardAction Q M hD hmark ρ ∧ ρ.ker = ⊥ := by
   let : IsRationalOver ((M c₀).surface ↘ S) := href.isRationalOver
-  have hindex := href.chargeIndex_ne_zero hnef hsq hprim
+  have hindex := href.chargeIndex_ne_zero (hD c₀) hnef hsq hprim
   have hker : E.matrix.mulVecLin.ker = P.charge.ker := by
     rw [← P.matrix_eq, hform, hcharge]
     exact Fan.ker_chargeExchangeMatrix_rayChargeMap b Q.rays hindex
@@ -195,15 +198,15 @@ theorem existsUnique_faithful_signedPicardHom_of_presentation
   -- Descent and faithfulness use the same realizations over the noncollision opens.
   choose R hη _ htarget using fun w : Loops[E] ↦
     exists_realize_signed_loop (End.asHom w) P Q hform hcharge M hmodels
-      href hnef hsq hprim d hmark
+      href hD hnef hsq hprim d hmark
   have htargets (w : Loops[E]) : Models[M,Cw[End.asHom w,P]] :=
     fun x ↦ (htarget w x).nonempty_contractedToricFiber
   let : PreirreducibleSpace Centers[r].left :=
     inferInstanceAs (PreirreducibleSpace (scheme k₀ (Fin r → ℤ)))
-  obtain ⟨ρ, hρ, huniq⟩ := existsUnique_signedPicardHom_of_realizations (E := E) d hmark
+  obtain ⟨ρ, hρ, huniq⟩ := existsUnique_signedPicardHom_of_realizations (E := E) d hD hmark
     Q.complete (Q.inclusion_injective href) hindex (centers := fun c : Point Centers[r] ↦ χ[c])
     (fun w ↦ ⟨_, inferInstance, inferInstance, R w, hη w, htargets w⟩)
-  have haction : IsSignedPicardAction Q M hmark ρ :=
+  have haction : IsSignedPicardAction Q M hD hmark ρ :=
     { sign_apply_word := fun w ↦ (hρ (End.of w)).1
       apply_of_realization := fun w ↦ (hρ (End.of w)).2
       sign_ker_unop := sign_ker_unop_eq_range_of_apply_word ρ (fun w ↦ (hρ (End.of w)).1)
@@ -212,7 +215,7 @@ theorem existsUnique_faithful_signedPicardHom_of_presentation
   · choose p hnodal using fun c hc ↦ (models c hc).exists_isNodalContraction
     have hd : Function.Injective d := by
       rw [← funext (hmark c₀)]
-      exact (M c₀).boundaryClass_injective_of_nef_square_zero hnef hsq
+      exact (M c₀).boundaryClass_injective_of_nef_square_zero (hD c₀) hnef hsq
     let : (Q.fan.finiteFanScheme k₀).IsProjectiveOver k₀ :=
       Q.fan.isProjectiveOver_finiteFanScheme_of_isComplete k₀ Q.regular Q.complete b
     let : SmoothOfRelativeDimension 2 ((Q.fan.finiteFanScheme k₀) ↘ S) := smooth_fan Q
@@ -220,7 +223,7 @@ theorem existsUnique_faithful_signedPicardHom_of_presentation
     obtain ⟨c⟩ := nonempty_centerPoint (T₀ := Centers[r]) (T₁ := Centers[r]) Cnil[P]
     refine ker_eq_bot_of_realized_actions Q
       (U := {c : Point Centers[r] | c.left (default : S) ∈ U₀[P]})
-      p hnodal d hmark Q.isPerfPair_auxiliaryPicardForm.separatingRight hd
+      p hnodal hD d hmark Q.isPerfPair_auxiliaryPicardForm.separatingRight hd
       (Path.nil.centerPoint_endpoints_mem_noncollision P hker c).2 ρ
       (fun w ↦ (End.asHom w).centerPoint_endpoints_mem_noncollision P hker)
       (fun w ↦ ⟨R w, (hρ w).2 (R w) (htargets w)⟩)

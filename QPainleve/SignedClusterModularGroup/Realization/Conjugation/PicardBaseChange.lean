@@ -38,14 +38,16 @@ variable {r n : ℕ} [NeZero n] {E₀ E₁ : SkewExchangeMatrix (Fin r)} {w : Wo
   {M₀ : Point T₀ → MarkedSurface k₀ n B₀ (QPainleve.CharacterTorus.scheme k₀ (Fin r →₀ ℤ))}
   {M₁ : Point T₁ → MarkedSurface k₀ n B₁ (QPainleve.CharacterTorus.scheme k₀ (Fin r →₀ ℤ))}
   {d₀ : ZMod n → L₀} {d₁ : ZMod n → L₁}
+  {hD₀ : ∀ c, (M₀ c).pair.hom.left.ker.IsEffectiveCartier}
+  {hD₁ : ∀ c, (M₁ c).pair.hom.left.ker.IsEffectiveCartier}
 
 /-- A realization of a connecting word that intertwines the two signed Picard equivalences
 and whose ordered branch sign is the inversion parity of the word. -/
 @[ext]
 structure PicardBaseChange (w : Word E₀ E₁)
     (C : T₀.left.PartialMap T₁.left) [IsDominant C.hom] [C.IsOver T₀.hom T₁.hom]
-    (hmark₀ : ∀ c j, (M₀ c).boundaryClass j = d₀ j)
-    (hmark₁ : ∀ c j, (M₁ c).boundaryClass j = d₁ j)
+    (hmark₀ : ∀ c j, (M₀ c).boundaryClass (hD₀ c) j = d₀ j)
+    (hmark₁ : ∀ c j, (M₁ c).boundaryClass (hD₁ c) j = d₁ j)
     (Θ₀ : SignedMaps[k₀,E₀] ≃* signedBoundaryIsometryGroup B₀ d₀)
     (Θ₁ : SignedMaps[k₀,E₁] ≃* signedBoundaryIsometryGroup B₁ d₁) where
   /-- The connecting realization on the marked families. -/
@@ -61,8 +63,8 @@ attribute [simp] PicardBaseChange.orientation_eq
 namespace PicardBaseChange
 
 variable {C : T₀.left.PartialMap T₁.left} [IsDominant C.hom] [C.IsOver T₀.hom T₁.hom]
-  {hmark₀ : ∀ c j, (M₀ c).boundaryClass j = d₀ j}
-  {hmark₁ : ∀ c j, (M₁ c).boundaryClass j = d₁ j}
+  {hmark₀ : ∀ c j, (M₀ c).boundaryClass (hD₀ c) j = d₀ j}
+  {hmark₁ : ∀ c j, (M₁ c).boundaryClass (hD₁ c) j = d₁ j}
   {Θ₀ : SignedMaps[k₀,E₀] ≃* signedBoundaryIsometryGroup B₀ d₀}
   {Θ₁ : SignedMaps[k₀,E₁] ≃* signedBoundaryIsometryGroup B₁ d₁}
   (R : PicardBaseChange w C hmark₀ hmark₁ Θ₀ Θ₁)

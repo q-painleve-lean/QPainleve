@@ -99,6 +99,7 @@ def invert : ContractedToricFiber (h₀ := h₀) (opBasis b) s hΦ T.reverse (-o
   have hboundary_forward : (tower(opBasis b,s,c⁻¹)).2.boundaryι ≫ e.hom =
       (tower(b,s,c)).2.boundaryι := by
     rw [← hboundary_inv, Category.assoc, Iso.inv_hom_id, Category.comp_id]
+  let : PrestableFamily (M.boundary ↘ S) := M.prestable
   refine {
     projection := e.hom ≫ p.projection
     modification := inferInstanceAs (IsModification (e.hom ≫ p.projection))
@@ -176,13 +177,13 @@ theorem exists_invert_contracted
     {Y : Scheme} {j : ℕ}
     (R : BlowupTower (P (y ≫ (invCenters E).inv)).surface j Y)
     (d : Y ≅ (tower(b,s,χ[r](y ≫ (invCenters E).inv))).1)
-    (hR : IsNodalBoundaryTower (P (y ≫ (invCenters E).inv)).boundaryIdeal
+    (hR : IsNodalBoundaryTower (P (y ≫ (invCenters E).inv)).pair.hom.left.ker
       ((P (y ≫ (invCenters E).inv)).surface ↘ S) (𝟙 _) R)
     (hp : p.projection = d.inv ≫ R.toBase) :
     ∃ (q : ContractedToricFiber (h₀ := h₀) (opBasis b) s hΦ T.reverse (-o) J χ[r](y)
         ((P (y ≫ (invCenters E).inv)).invert (ι := Fin r)))
       (d' : Y ≅ (tower(opBasis b,s,χ[r](y))).1),
-      IsNodalBoundaryTower ((P (y ≫ (invCenters E).inv)).invert (ι := Fin r)).boundaryIdeal
+      IsNodalBoundaryTower ((P (y ≫ (invCenters E).inv)).invert (ι := Fin r)).pair.hom.left.ker
         (((P (y ≫ (invCenters E).inv)).invert (ι := Fin r)).surface ↘ S) (𝟙 _) R ∧
       q.projection = d'.inv ≫ R.toBase ∧ q.boundaryMap = p.boundaryMap := by
   rw [← character_comp_invert_inv E y]

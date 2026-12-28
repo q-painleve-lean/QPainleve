@@ -82,8 +82,8 @@ theorem exists_ordered_toric_model_of_boundary_contraction [IsAlgClosed k]
         ∀ j, pullback e.hom (pullback d.hom (T.exceptionalClass j)) =
           M.2.toTower.exceptionalClass j := by
   let := hc.nonempty_cones
-  obtain ⟨u, hu⟩ := (B).exists_iso_of_comap_eq_ker a E.subschemeι
-    (hB.trans E.ker_subschemeι.symm)
+  obtain ⟨u, hu⟩ := IsClosedImmersion.exists_iso_of_comap_ker a E.subschemeι (B).subschemeι
+    (by rw [(B).ker_subschemeι]; exact (hB.trans E.ker_subschemeι.symm))
   let : IsReduced (B).subscheme := inferInstance
   let : IsReduced E.subscheme := isReduced_of_isOpenImmersion u.hom
   let eB := u.symm ≪≫ v.symm

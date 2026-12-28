@@ -36,6 +36,8 @@ open Module (Basis)
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "Centers[" r "]" => Over.mk (structureMap k₀ (Fin r → ℤ))
 local notation "XTor[" r "]" => scheme k₀ (Fin r →₀ ℤ)
+local notation "D[" M "]" => Scheme.Hom.ker (Over.Hom.left (Arrow.hom (MarkedSurface.pair M)))
+local notation "classOf(" h ")" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 local notation "Cnil[" P "]" => Path.centerPartialMap k₀ Path.nil P
 local notation "U₀[" P "]" => Path.centerOpen k₀ Path.nil P
 local notation "dst(" C "," c ")" =>
@@ -74,11 +76,11 @@ theorem existsUnique_picardHom_of_presentation
     (models : ∀ c : Point Centers[r], c.left (default : S) ∈ U₀[P] →
       Q.HasNodalModel c (M c))
     {c₀ : Point Centers[r]} (hmodel : Q.HasNodalModel c₀ (M c₀))
-    (hnef : (M c₀).boundaryLineBundleClass.IsNef k₀ ((M c₀).surface ↘ S))
-    (hsq : Chow.classIntersectionNumber k₀ (M c₀).surface
-      (M c₀).boundaryLineBundleClass (M c₀).boundaryLineBundleClass = 0)
-    (hprim : IsPrimitive (Additive.ofMul (M c₀).boundaryLineBundleClass))
-    (d : ZMod n → L) (hmark : ∀ c j, (M c).boundaryClass j = d j) :
+    (hD : ∀ c, D[M c].IsEffectiveCartier)
+    (hnef : (classOf(hD c₀)).IsNef k₀ ((M c₀).surface ↘ S))
+    (hsq : Chow.classIntersectionNumber k₀ (M c₀).surface classOf(hD c₀) classOf(hD c₀) = 0)
+    (hprim : IsPrimitive (Additive.ofMul classOf(hD c₀)))
+    (d : ZMod n → L) (hmark : ∀ c j, (M c).boundaryClass (hD c) j = d j) :
     letI := Q.complete.nonempty_cones
     letI := Q.prestable
     letI := Q.neZero
@@ -89,19 +91,19 @@ theorem existsUnique_picardHom_of_presentation
         (R : GeometricRealization M M C LoopX[w]),
         Models[M,C] →
         rotationInclusion H d (f (op (clusterModularGroupMap k₀ E w))) =
-          R.toSignedBoundaryIsometry d hmark) ∧ f.ker = ⊥ := by
+          R.toSignedBoundaryIsometry d hD hmark) ∧ f.ker = ⊥ := by
   let := Q.complete.nonempty_cones
   let := Q.prestable
   let := Q.neZero
   obtain ⟨ρ, ⟨hρ, hker⟩, -⟩ := existsUnique_faithful_signedPicardHom_of_presentation
-    Q P hform hcharge M models hmodel hnef hsq hprim d hmark
+    Q P hform hcharge M models hmodel hD hnef hsq hprim d hmark
   let f := picardRotationHom ρ hρ.sign_ker_unop.ge
   have hf (w : inversionFreeLoops E)
       {C : Centers[r].left.PartialMap Centers[r].left} [IsDominant C.hom]
       [C.IsOver Centers[r].hom Centers[r].hom] (R : GeometricRealization M M C LoopX[w])
       (hR : Models[M,C]) :
       rotationInclusion H d (f (op (clusterModularGroupMap k₀ E w))) =
-        R.toSignedBoundaryIsometry d hmark := by
+        R.toSignedBoundaryIsometry d hD hmark := by
     have hw : End.of (End.asHom w.val) = w.val := End.ext rfl
     simp only [f, rotationInclusion_picardRotationHom_apply, MonoidHom.op_apply_apply,
       Function.comp_apply, unop_op, clusterModularGroupInclusion_clusterModularGroupMap]
@@ -122,7 +124,7 @@ theorem existsUnique_picardHom_of_presentation
     obtain ⟨w, hw⟩ := clusterModularGroupMap_surjective k₀ E g.unop
     rw [← op_unop g, ← hw]
     obtain ⟨R, -, -, hR⟩ := exists_realize_signed_loop (End.asHom w.val) P Q
-      hform hcharge M hmodels hmodel hnef hsq hprim d hmark
+      hform hcharge M hmodels hmodel hD hnef hsq hprim d hmark
     let C := Path.centerPartialMap k₀ (End.asHom w.val) P
     let : C.IsOver Centers[r].hom Centers[r].hom :=
       Path.instIsOverCenterPartialMapHomSchemeMkStructureMapForallInt (K := k₀) (End.asHom w.val) P

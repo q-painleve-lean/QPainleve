@@ -40,6 +40,7 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "D[" coeff "," Φ "]" => Scheme.IdealSheafData.subscheme
   (Fan.boundaryIdealSheaf Φ coeff)
+local notation "Dₘ[" M "]" => Scheme.Hom.ker (Over.Hom.left (Arrow.hom (MarkedSurface.pair M)))
 local notation "Pic[" coeff "," Φ "," r "]" =>
   Additive (LineBundleClass (Fan.finiteFanScheme coeff Φ)) × (Fin r → ℤ)
 local notation "centers" c:arg => (fun j : Fin _ ↦ c (ofAdd (Pi.single j 1)))
@@ -60,7 +61,7 @@ theorem exists_subdivision_for_pivot (hc : Φ.IsComplete) (k : Fin r)
     (p : ∀ t, ContractedToricFiber b s hΦ T o J (χ t) (P t))
     (hP : ∀ t, ∃ (Y : Scheme) (j : ℕ) (R : BlowupTower (P t).surface j Y)
       (e : Y ≅ model[b,s,χ t]),
-      IsNodalBoundaryTower (P t).boundaryIdeal ((P t).surface ↘ S) (𝟙 _) R ∧
+      IsNodalBoundaryTower Dₘ[P t] ((P t).surface ↘ S) (𝟙 _) R ∧
         (p t).projection = e.inv ≫ R.toBase) :
     ∃ (Ψ : Fan i) (h : Ψ.IsSubdivision Φ) (hΨ : Ψ.IsRegular) (hc' : Ψ.IsComplete),
       letI := hc'.nonempty_cones
@@ -74,11 +75,11 @@ theorem exists_subdivision_for_pivot (hc : Φ.IsComplete) (k : Fin r)
             ((h.internalBlowupPicardPullback k₀).comp J) (χ t) (P t))
             (Y : Scheme) (j : ℕ) (R : BlowupTower (P t).surface j Y)
             (e : Y ≅ model[b,h.liftRay ∘ s,χ t]),
-            IsNodalBoundaryTower (P t).boundaryIdeal ((P t).surface ↘ S) (𝟙 _) R ∧
+            IsNodalBoundaryTower Dₘ[P t] ((P t).surface ↘ S) (𝟙 _) R ∧
               q.projection = e.inv ≫ R.toBase ∧
               q.boundaryMap = h.boundaryMap k₀ ≫ (p t).boundaryMap ∧
-              ∀ j : ZMod n,
-                q.numberedBoundaryRays j = h.liftRay ((p t).numberedBoundaryRays j) := by
+              ∀ hD : Dₘ[P t].IsEffectiveCartier, ∀ j : ZMod n,
+                q.numberedBoundaryRays hD j = h.liftRay ((p t).numberedBoundaryRays hD j) := by
   have hN := (finrank_eq_card_basis b).trans (Fintype.card_fin 2)
   obtain ⟨Ψ, h, hΨ, hc', hopp⟩ := (s k).exists_regular_subdivision_containing_opposite hΦ hc hN
   let : Nonempty Ψ.cones := hc'.nonempty_cones

@@ -9,10 +9,10 @@ public import QPainleve.Algebra.Cluster.Word.LoopComparison.List
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation.Reference
 public import QPainleve.SignedClusterModularGroup.Realization.Tropical
 
+import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Basic
 import QPainleve.SignedClusterModularGroup.Realization.NodalFiber
+import QPainleve.SignedClusterModularGroup.Realization.Reflection
 import QPainleve.SignedClusterModularGroup.Realization.Relations.PicardAction
-import QPainleve.AlgebraicGeometry.SurfacePair.Numerics
-import QPainleve.AlgebraicGeometry.SurfacePair.RationalSurface
 
 /-!
 # Deciding signed loop relations from a reference contraction
@@ -41,6 +41,8 @@ local notation "S" => Spec (CommRingCat.of k₀)
 local notation "Centers[" r "]" => Over.mk (structureMap k₀ (Fin r → ℤ))
 local notation "XTor[" r "]" => scheme k₀ (Fin r →₀ ℤ)
 local notation "χ[" c "]" => pointsEquiv k₀ _ (Subtype.mk (Over.Hom.left c) (Over.w c))
+local notation "cartier[" M "]" => MarkedSurface.isEffectiveCartier_boundaryIdeal M
+local notation "classOf(" h ")" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {b : Module.Basis (Fin 2) ℤ N} {r n : ℕ} [NeZero n]
@@ -69,7 +71,7 @@ structure IsSignedLoopComparisonInput (p₀ : fiber[M₀,c₀])
   matrix_eq :
     E.matrix = chargeExchangeMatrix b.detDualEquiv.toLinearMap (Fan.rayChargeMap Q.rays)
   /-- The order table is indexed by the original numbering of the surviving boundary. -/
-  orders_eq : orders = p₀.numberedBoundaryOrders
+  orders_eq : orders = p₀.numberedBoundaryOrders cartier[M₀]
 
 namespace IsSignedLoopComparisonInput
 
@@ -82,10 +84,10 @@ contraction may have repeated centers. -/
 theorem xPullback_eq_iff_signedLoopInvariants_eq {p₀ : fiber[M₀,c₀]}
     (h : Q.IsSignedLoopComparisonInput p₀ E orders) (k : Type*) [Field k]
     (hnodal₀ : p₀.IsNodalContraction)
-    (hprim : IsPrimitive (Additive.ofMul M₀.boundaryLineBundleClass))
-    (hnef : M₀.boundaryLineBundleClass.IsNef k₀ (M₀.surface ↘ S))
-    (hsq : Chow.classIntersectionNumber k₀ M₀.surface M₀.boundaryLineBundleClass
-      M₀.boundaryLineBundleClass = 0)
+    (hprim : IsPrimitive (Additive.ofMul classOf(cartier[M₀])))
+    (hnef : (classOf(cartier[M₀])).IsNef k₀ (M₀.surface ↘ S))
+    (hsq : Chow.classIntersectionNumber k₀ M₀.surface classOf(cartier[M₀])
+      classOf(cartier[M₀]) = 0)
     (w v : Word E E) {κ : Type*} (β : Module.Basis κ ℤ E.matrix.mulVecLin.ker) :
     w.xPullback k = v.xPullback k ↔
       w.signedLoopInvariants (fun j ↦ (β j : Fin r → ℤ)) orders (orders 0) =
@@ -97,6 +99,8 @@ theorem xPullback_eq_iff_signedLoopInvariants_eq {p₀ : fiber[M₀,c₀]}
   intro hinvariants
   obtain ⟨A⟩ := Q.nonempty_signedLoopPicardComparison_of_nodal_contraction
     p₀ hnodal₀ h.matrix_eq hprim hnef hsq
+  let : M₀.surface.IsProjectiveOver k₀ := M₀.projective
+  let : SmoothOfRelativeDimension 2 (M₀.surface ↘ S) := M₀.smooth
   let : IsRationalOver (M₀.surface ↘ S) := href.isRationalOver
   let : Module.Free ℤ (Additive (LineBundleClass M₀.surface)) :=
     M₀.surface.free_picard_of_isRationalOver k₀
@@ -106,8 +110,8 @@ theorem xPullback_eq_iff_signedLoopInvariants_eq {p₀ : fiber[M₀,c₀]}
   let : Module.Finite ℤ L := Module.Finite.of_surjective _ M₀.picardMarking.symm.surjective
   have heq := (A.signedEquiv_apply_word_eq_iff_signedLoopInvariants_eq M₀.isSymm
     M₀.isPerfPair_of_isRationalOver.nondegenerate
-    (M₀.intersectionForm_boundaryClass hnef hsq)
-    (M₀.boundaryClass_injective_of_nef_square_zero hnef hsq) w v β).mpr hinvariants
+    (M₀.intersectionForm_boundaryClass cartier[M₀] hnef hsq)
+    (M₀.boundaryClass_injective_of_nef_square_zero cartier[M₀] hnef hsq) w v β).mpr hinvariants
   exact (signedClusterModularGroupMap_eq_iff k₀ E (End.of w) (End.of v)).mp
     (op_injective (A.identification.signedEquiv.injective heq))
 
@@ -116,10 +120,10 @@ integer comparison correct over every coefficient field. -/
 theorem compareSignedLoops_eq_true_iff_xPullback_eq {p₀ : fiber[M₀,c₀]}
     (h : Q.IsSignedLoopComparisonInput p₀ E orders) (k : Type*) [Field k]
     (hnodal₀ : p₀.IsNodalContraction)
-    (hprim : IsPrimitive (Additive.ofMul M₀.boundaryLineBundleClass))
-    (hnef : M₀.boundaryLineBundleClass.IsNef k₀ (M₀.surface ↘ S))
-    (hsq : Chow.classIntersectionNumber k₀ M₀.surface M₀.boundaryLineBundleClass
-      M₀.boundaryLineBundleClass = 0)
+    (hprim : IsPrimitive (Additive.ofMul classOf(cartier[M₀])))
+    (hnef : (classOf(cartier[M₀])).IsNef k₀ (M₀.surface ↘ S))
+    (hsq : Chow.classIntersectionNumber k₀ M₀.surface classOf(cartier[M₀])
+      classOf(cartier[M₀]) = 0)
     (w v : Word E E) :
     E.compareSignedLoops orders w v = true ↔ w.xPullback k = v.xPullback k := by
   exact SkewExchangeMatrix.compareSignedLoops_eq_true_iff_xPullback_eq E k orders w v
@@ -130,10 +134,10 @@ is the same over any two coefficient fields. -/
 theorem xPullback_eq_iff_xPullback_eq {p₀ : fiber[M₀,c₀]}
     (h : Q.IsSignedLoopComparisonInput p₀ E orders) (k k' : Type*) [Field k] [Field k']
     (hnodal₀ : p₀.IsNodalContraction)
-    (hprim : IsPrimitive (Additive.ofMul M₀.boundaryLineBundleClass))
-    (hnef : M₀.boundaryLineBundleClass.IsNef k₀ (M₀.surface ↘ S))
-    (hsq : Chow.classIntersectionNumber k₀ M₀.surface M₀.boundaryLineBundleClass
-      M₀.boundaryLineBundleClass = 0)
+    (hprim : IsPrimitive (Additive.ofMul classOf(cartier[M₀])))
+    (hnef : (classOf(cartier[M₀])).IsNef k₀ (M₀.surface ↘ S))
+    (hsq : Chow.classIntersectionNumber k₀ M₀.surface classOf(cartier[M₀])
+      classOf(cartier[M₀]) = 0)
     (w v : Word E E) :
     w.xPullback k = v.xPullback k ↔ w.xPullback k' = v.xPullback k' :=
   (h.compareSignedLoops_eq_true_iff_xPullback_eq k hnodal₀ hprim hnef hsq w v).symm.trans
@@ -143,10 +147,10 @@ theorem xPullback_eq_iff_xPullback_eq {p₀ : fiber[M₀,c₀]}
 def decidableXPullbackEq {p₀ : fiber[M₀,c₀]}
     (h : Q.IsSignedLoopComparisonInput p₀ E orders) (k : Type*) [Field k]
     (hnodal₀ : p₀.IsNodalContraction)
-    (hprim : IsPrimitive (Additive.ofMul M₀.boundaryLineBundleClass))
-    (hnef : M₀.boundaryLineBundleClass.IsNef k₀ (M₀.surface ↘ S))
-    (hsq : Chow.classIntersectionNumber k₀ M₀.surface M₀.boundaryLineBundleClass
-      M₀.boundaryLineBundleClass = 0)
+    (hprim : IsPrimitive (Additive.ofMul classOf(cartier[M₀])))
+    (hnef : (classOf(cartier[M₀])).IsNef k₀ (M₀.surface ↘ S))
+    (hsq : Chow.classIntersectionNumber k₀ M₀.surface classOf(cartier[M₀])
+      classOf(cartier[M₀]) = 0)
     (w v : Word E E) : Decidable (w.xPullback k = v.xPullback k) :=
   decidable_of_iff (E.compareSignedLoops orders w v = true)
     (h.compareSignedLoops_eq_true_iff_xPullback_eq k hnodal₀ hprim hnef hsq w v)
@@ -156,10 +160,10 @@ is true exactly when their independent X pullbacks agree over the given field. -
 theorem compareSignedLoopLists_eq_some_iff_xPullback_eq {p₀ : fiber[M₀,c₀]}
     (h : Q.IsSignedLoopComparisonInput p₀ E orders) (k : Type*) [Field k]
     (hnodal₀ : p₀.IsNodalContraction)
-    (hprim : IsPrimitive (Additive.ofMul M₀.boundaryLineBundleClass))
-    (hnef : M₀.boundaryLineBundleClass.IsNef k₀ (M₀.surface ↘ S))
-    (hsq : Chow.classIntersectionNumber k₀ M₀.surface M₀.boundaryLineBundleClass
-      M₀.boundaryLineBundleClass = 0)
+    (hprim : IsPrimitive (Additive.ofMul classOf(cartier[M₀])))
+    (hnef : (classOf(cartier[M₀])).IsNef k₀ (M₀.surface ↘ S))
+    (hsq : Chow.classIntersectionNumber k₀ M₀.surface classOf(cartier[M₀])
+      classOf(cartier[M₀]) = 0)
     (gs hs : List (Generator (Fin r))) (result : Bool) :
     E.compareSignedLoopLists orders gs hs = some result ↔
       ∃ w v : Word E E, w.generators = gs ∧ v.generators = hs ∧
@@ -191,7 +195,7 @@ theorem comparisonInput :
     letI := R.presentation.prestable
     letI := R.presentation.neZero
     R.presentation.IsSignedLoopComparisonInput R.contraction R.exchangeMatrix
-      R.contraction.numberedBoundaryOrders :=
+      (R.contraction.numberedBoundaryOrders R.markedSurface.isEffectiveCartier_boundaryIdeal) :=
   ⟨Fan.rayExchangeMatrix_matrix b R.presentation.rays, rfl⟩
 
 end QPainleve.SignedClusterModularGroup.MarkedReferenceFiber

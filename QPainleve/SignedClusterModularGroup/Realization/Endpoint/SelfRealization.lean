@@ -32,6 +32,8 @@ variable {k₀ : Type} [Field k₀] [IsAlgClosed k₀]
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "Centers[" r "]" => Over.mk (structureMap k₀ (Fin r → ℤ))
 local notation "XTor[" r "]" => scheme k₀ (Fin r →₀ ℤ)
+local notation "D[" M "]" => Scheme.Hom.ker (Over.Hom.left (Arrow.hom (MarkedSurface.pair M)))
+local notation "classOf(" h ")" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 local notation "Cw[" w "," P "]" => Quiver.Path.centerPartialMap k₀ w P
 local notation "Cnil[" P "]" => Quiver.Path.centerPartialMap k₀ Quiver.Path.nil P
 local notation "dst(" C "," c ")" =>
@@ -55,17 +57,17 @@ theorem exists_realize_signed_loop
     (models : ∀ c : CenterPoint (U := Centers[r]) (V := Centers[r]) Cnil[P],
       Q.HasNodalModel (dst(Cnil[P],c)) (M (dst(Cnil[P],c))))
     {c₀ : Point Centers[r]} (hmodel : Q.HasNodalModel c₀ (M c₀))
-    (hnef : (M c₀).boundaryLineBundleClass.IsNef k₀ ((M c₀).surface ↘ S))
-    (hsq : Chow.classIntersectionNumber k₀ (M c₀).surface
-      (M c₀).boundaryLineBundleClass (M c₀).boundaryLineBundleClass = 0)
-    (hprim : IsPrimitive (Additive.ofMul (M c₀).boundaryLineBundleClass))
-    (d : ZMod n → L) (hmark : ∀ c j, (M c).boundaryClass j = d j) :
+    (hD : ∀ c, D[M c].IsEffectiveCartier)
+    (hnef : (classOf(hD c₀)).IsNef k₀ ((M c₀).surface ↘ S))
+    (hsq : Chow.classIntersectionNumber k₀ (M c₀).surface classOf(hD c₀) classOf(hD c₀) = 0)
+    (hprim : IsPrimitive (Additive.ofMul classOf(hD c₀)))
+    (d : ZMod n → L) (hmark : ∀ c j, (M c).boundaryClass (hD c) j = d j) :
     ∃ R : GeometricRealization (T₀ := Centers[r]) (T₁ := Centers[r])
         M M Cw[w,P] (w.xRationalMap k₀),
       R.orientation = (-1 : ℤˣ) ^ w.inversionCount ∧ R.picard (d (R.boundaryPerm 0)) = d 0 ∧
       ∀ c : CenterPoint (U := Centers[r]) (V := Centers[r]) Cw[w,P],
         Q.HasNodalModel (dst(Cw[w,P],c)) (M (dst(Cw[w,P],c))) :=
   exists_realize_signed_word_to_presentation w P P Q Q hform hcharge hform hcharge
-    M M models models hmodel hnef hnef hsq hsq hprim d d hmark hmark
+    M M models models hmodel hD hD hnef hnef hsq hsq hprim hprim d d hmark hmark
 
 end QPainleve.SignedClusterModularGroup.GeometricRealization

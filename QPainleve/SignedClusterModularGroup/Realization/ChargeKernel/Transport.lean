@@ -32,6 +32,7 @@ namespace QPainleve.SignedClusterModularGroup.GeometricRealization
 variable {k₀ : Type} [Field k₀] [IsAlgClosed k₀]
 
 local notation "S" => Spec (CommRingCat.of k₀)
+local notation "D[" M "]" => Scheme.Hom.ker (Over.Hom.left (Arrow.hom (MarkedSurface.pair M)))
 
 variable {r n : ℕ} [NeZero n] {E₀ E₁ : SkewExchangeMatrix (Fin r)}
 
@@ -153,8 +154,9 @@ variable {P₀ : Point (Over.mk (structureMap k₀ (Fin r → ℤ))) →
   {P₁ : Point (Over.mk (structureMap k₀ (Fin r → ℤ))) →
     MarkedSurface k₀ n B₁ (Spec (CommRingCat.of (LaurentRing k₀ (Fin r))))}
   {d₀ : ZMod n → L₀} {d₁ : ZMod n → L₁}
-  (hmark₀ : ∀ c j, (P₀ c).boundaryClass j = d₀ j)
-  (hmark₁ : ∀ c j, (P₁ c).boundaryClass j = d₁ j)
+  {hD₀ : ∀ c, D[P₀ c].IsEffectiveCartier} {hD₁ : ∀ c, D[P₁ c].IsEffectiveCartier}
+  (hmark₀ : ∀ c j, (P₀ c).boundaryClass (hD₀ c) j = d₀ j)
+  (hmark₁ : ∀ c j, (P₁ c).boundaryClass (hD₁ c) j = d₁ j)
 
 local notation "Orth₁" => B₁.orthogonal (Submodule.span ℤ (Set.range d₁))
 local notation "fiber₀[" c "]" =>
@@ -177,12 +179,12 @@ variable {w : Word E₀ E₁} (R : GeometricRealization P₀ P₁ C (w.xRational
 include he₀ he₁ in
 private theorem period_eq_of_signedPicard (p : DomainPoint)
     (M : fiber₀[src[p]]) (N : fiber₁[dst[p]])
-    (gM :
-      ∀ v : irreducibleComponents ((P₀ (src[p])).boundaryIdeal.subscheme.singularLocus k₀).blowup,
-        ((P₀ (src[p])).boundaryIdeal.subscheme.blowupComponent (K := k₀) v).toScheme.genus k₀ = 0)
-    (gN :
-      ∀ v : irreducibleComponents ((P₁ (dst[p])).boundaryIdeal.subscheme.singularLocus k₀).blowup,
-        ((P₁ (dst[p])).boundaryIdeal.subscheme.blowupComponent (K := k₀) v).toScheme.genus k₀ = 0)
+    (gM : letI := (P₀ (src[p])).prestable_boundaryImage
+      ∀ v : irreducibleComponents (D[P₀ (src[p])].subscheme.singularLocus k₀).blowup,
+        (D[P₀ (src[p])].subscheme.blowupComponent (K := k₀) v).toScheme.genus k₀ = 0)
+    (gN : letI := (P₁ (dst[p])).prestable_boundaryImage
+      ∀ v : irreducibleComponents (D[P₁ (dst[p])].subscheme.singularLocus k₀).blowup,
+        (D[P₁ (dst[p])].subscheme.blowupComponent (K := k₀) v).toScheme.genus k₀ = 0)
     (x : Orth₁) :
     period₁[χ[dst[p]]] (ofAdd (e₁ x)) =
       period₀[χ[src[p]]]
@@ -191,9 +193,10 @@ private theorem period_eq_of_signedPicard (p : DomainPoint)
   -- Applying the sign to the target class cancels the orientation power in its period.
   let t := (η : ℤ) • x
   let y := e₀ (η • R.boundaryOrthogonalEquiv hmark₀ hmark₁ x)
-  have ht : (P₁ (dst[p])).picardMarking t.val
-      ∈ (P₁ (dst[p])).boundaryIdeal.boundaryOrthogonal k₀ := by
-    rw [(P₁ (dst[p])).picardMarking_mem_boundaryOrthogonal_iff, funext (hmark₁ _)]
+  let : (P₁ (dst[p])).surface.IsProjectiveOver k₀ := (P₁ (dst[p])).projective
+  let : SmoothOfRelativeDimension 2 ((P₁ (dst[p])).surface ↘ S) := (P₁ (dst[p])).smooth
+  have ht : (P₁ (dst[p])).picardMarking t.val ∈ D[P₁ (dst[p])].boundaryOrthogonal k₀ := by
+    rw [(P₁ (dst[p])).picardMarking_mem_boundaryOrthogonal_iff (hD₁ _), funext (hmark₁ _)]
     exact t.property
   have hin := he₁ (e₁ t)
   rw [LinearEquiv.symm_apply_apply] at hin
@@ -203,8 +206,7 @@ private theorem period_eq_of_signedPicard (p : DomainPoint)
     rw [← hout]
     simp only [t, map_smul, Units.smul_def, Submodule.coe_smul,
       coe_boundaryOrthogonalEquiv_apply]
-  have h := M.orderedBoundaryPeriod_apply_of_pullback N
-    gM gN
+  have h := M.orderedBoundaryPeriod_apply_of_pullback N (hD₀ _) (hD₁ _) gM gN
     (R.fiber p) t.val ht (e₁ t) y hin hout'
   have hsq : (R.orientation : ℤ) * (R.orientation : ℤ) = 1 :=
     congrArg Units.val (Int.units_mul_self R.orientation)
@@ -233,13 +235,13 @@ theorem exponentEquiv_eq_signed_picard_pullback
         ((Φ₁.boundaryIdealSheaf k₀).subscheme.dualGraphEdgeEquiv a₁ (T₁.edge j)).val =
       (Φ₁.distinguishedSection (R := k₀) σ) (IsLocalRing.closedPoint k₀))
     (models₀ : ∀ p : DomainPoint, Nonempty (fiber₀[src[p]]) ∧
-      (∀ v : irreducibleComponents ((P₀ (src[p])).boundaryIdeal.subscheme.singularLocus k₀).blowup,
-          ((P₀ (src[p])).boundaryIdeal.subscheme.blowupComponent
-            (K := k₀) v).toScheme.genus k₀ = 0))
+      (letI := (P₀ (src[p])).prestable_boundaryImage
+        ∀ v : irreducibleComponents (D[P₀ (src[p])].subscheme.singularLocus k₀).blowup,
+          (D[P₀ (src[p])].subscheme.blowupComponent (K := k₀) v).toScheme.genus k₀ = 0))
     (models₁ : ∀ p : DomainPoint, Nonempty (fiber₁[dst[p]]) ∧
-      (∀ v : irreducibleComponents ((P₁ (dst[p])).boundaryIdeal.subscheme.singularLocus k₀).blowup,
-          ((P₁ (dst[p])).boundaryIdeal.subscheme.blowupComponent
-            (K := k₀) v).toScheme.genus k₀ = 0))
+      (letI := (P₁ (dst[p])).prestable_boundaryImage
+        ∀ v : irreducibleComponents (D[P₁ (dst[p])].subscheme.singularLocus k₀).blowup,
+          (D[P₁ (dst[p])].subscheme.blowupComponent (K := k₀) v).toScheme.genus k₀ = 0))
     (x : Orth₁) :
     w.exponentEquiv (e₁ x : A) =
       (e₀ (R.orientation • R.boundaryOrthogonalEquiv hmark₀ hmark₁ x) : A) := by

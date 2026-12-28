@@ -71,7 +71,8 @@ local notation "boundary" => Φ.boundaryIdealSheaf R
 
 /-- The restriction of torus translation to the scheme-theoretic toric boundary. -/
 def boundaryTranslation (χ : Chars) : (boundary).subscheme ≅ (boundary).subscheme :=
-  ((boundary).exists_iso_of_comap_eq_ker (Φ.torusTranslationIso R χ) (boundary).subschemeι
+  (IsClosedImmersion.exists_iso_of_comap_ker (Φ.torusTranslationIso R χ) (boundary).subschemeι
+    (boundary).subschemeι
     (by rw [ker_subschemeι, comap_boundaryIdeal_torusTranslation_hom])).choose
 
 /-- Boundary translation agrees with the ambient translation under the closed immersion. -/
@@ -79,7 +80,8 @@ def boundaryTranslation (χ : Chars) : (boundary).subscheme ≅ (boundary).subsc
 theorem boundaryTranslation_hom_subschemeι (χ : Chars) :
     (boundaryTranslation R (Φ := Φ) χ).hom ≫ (boundary).subschemeι =
       (boundary).subschemeι ≫ (Φ.torusTranslationIso R χ).hom :=
-  ((boundary).exists_iso_of_comap_eq_ker (Φ.torusTranslationIso R χ) (boundary).subschemeι
+  (IsClosedImmersion.exists_iso_of_comap_ker (Φ.torusTranslationIso R χ) (boundary).subschemeι
+    (boundary).subschemeι
     (by rw [ker_subschemeι, comap_boundaryIdeal_torusTranslation_hom])).choose_spec
 
 /-- The boundary translation is an isomorphism over the coefficient ring. -/

@@ -137,8 +137,8 @@ local instance (w : Loops[E]) : xMap[E,w].IsDominant :=
 
 variable {T₀ : Over (Spec (.of k₀))} [Nonempty T₀.left] [Smooth T₀.hom]
   {P : Point T₀ → MarkedSurface k₀ n B X[k₀,r]}
-  (D : ZMod n → L)
-  (hmark : ∀ c j, (P c).boundaryClass j = D j)
+  (D : ZMod n → L) (hD : ∀ c, (P c).pair.hom.left.ker.IsEffectiveCartier)
+  (hmark : ∀ c j, (P c).boundaryClass (hD c) j = D j)
 
 variable {b : Module.Basis (Fin 2) ℤ N} {s : Fin r → Φ.Ray} {hΦ : Φ.IsRegular}
   [PrestableFamily (Dtor[k₀,Φ] ↘ Spec (.of k₀))] {γ : Type*} {a : γ →
@@ -167,7 +167,7 @@ private theorem signedAction_eq_of_xMap_eq
     {F F' : X[k₀,r] ⤏ X[k₀,r]} [F.IsDominant] [F'.IsDominant]
     (R : GeometricRealization P P C F) (R' : GeometricRealization P P C' F') (h : F = F')
     (hC : Models[C]) (hC' : Models[C']) :
-    R.toSignedBoundaryIsometry D hmark = R'.toSignedBoundaryIsometry D hmark := by
+    R.toSignedBoundaryIsometry D hD hmark = R'.toSignedBoundaryIsometry D hD hmark := by
   obtain ⟨hpic, hbranch⟩ := R.marked_actions_eq_of_xMap_eq R' h hc hι hindex centers hC hC'
   apply Subtype.ext
   simp only [coe_toSignedBoundaryIsometry, hpic, orientation_def, hbranch]
@@ -184,16 +184,16 @@ private noncomputable def loopSignedAction
     (R : ∀ w : M, GeometricRealization P P (C w) xMap[E,toLoop w])
     (hC : ∀ w, Models[C w]) :
     Mᵐᵒᵖ →* signedBoundaryIsometryGroup B D :=
-  MonoidHom.mk' (fun w ↦ (R w.unop).toSignedBoundaryIsometry D hmark) fun w v ↦ by
+  MonoidHom.mk' (fun w ↦ (R w.unop).toSignedBoundaryIsometry D hD hmark) fun w v ↦ by
     -- Opposite loop multiplication executes the left word first.
     have h : xMap[E,toLoop (v.unop * w.unop)] =
         (xMap[E,toLoop w.unop]).comp (xMap[E,toLoop v.unop]) := by
       rw [map_mul toLoop]
       exact Quiver.Path.xRationalMap_comp k₀ _ _
-    exact (signedAction_eq_of_xMap_eq D hmark hc hι hindex
+    exact (signedAction_eq_of_xMap_eq D hD hmark hc hι hindex
       (R (v.unop * w.unop)) ((R w.unop).comp (R v.unop)) h
         (hC (v.unop * w.unop)) ((hC v.unop).comp (C w.unop))).trans
-      ((R w.unop).toSignedBoundaryIsometry_comp D hmark (R v.unop))
+      ((R w.unop).toSignedBoundaryIsometry_comp D hD hmark (R v.unop))
 
 include hmark hc hι hindex in
 private theorem exists_signedAction_of_loopMap {G : Type} [Monoid G]
@@ -205,14 +205,14 @@ private theorem exists_signedAction_of_loopMap {G : Type} [Monoid G]
     ∃ ρ : Gᵐᵒᵖ →* signedBoundaryIsometryGroup B D, ∀ (w : M),
       ∀ {C' : T₀.left.PartialMap T₀.left} [IsDominant C'.hom] [C'.IsOver T₀.hom T₀.hom]
         (R' : GeometricRealization P P C' xMap[E,toLoop w]), Models[C'] →
-        ρ (op (eval w)) = R'.toSignedBoundaryIsometry D hmark := by
-  let f := loopSignedAction D hmark hc hι hindex toLoop C R hC
+        ρ (op (eval w)) = R'.toSignedBoundaryIsometry D hD hmark := by
+  let f := loopSignedAction D hD hmark hc hι hindex toLoop C R hC
   let q := eval.op
   have hq : Function.Surjective q := op_surjective.comp (heval.comp unop_surjective)
   have hker : Con.ker q ≤ Con.ker f := by
     intro w v hwv
     have he := congrArg unop ((Con.ker_rel q).mp hwv)
-    exact (Con.ker_rel f).mpr (signedAction_eq_of_xMap_eq D hmark hc hι hindex
+    exact (Con.ker_rel f).mpr (signedAction_eq_of_xMap_eq D hD hmark hc hι hindex
       (R w.unop) (R v.unop) (hmap w.unop v.unop he) (hC w.unop) (hC v.unop))
   let e := Con.quotientKerEquivOfSurjective q hq
   refine ⟨((Con.ker q).lift f hker).comp e.symm.toMonoidHom, fun w C' _ _ R' hC' ↦ ?_⟩
@@ -220,7 +220,7 @@ private theorem exists_signedAction_of_loopMap {G : Type} [Monoid G]
     Con.kerLift_mk (f := q) (op w)
   rw [MonoidHom.comp_apply, ← he, MulEquiv.coe_toMonoidHom, MulEquiv.symm_apply_apply,
     Con.lift_coe]
-  exact signedAction_eq_of_xMap_eq D hmark hc hι hindex (R w) R' rfl (hC w) hC'
+  exact signedAction_eq_of_xMap_eq D hD hmark hc hι hindex (R w) R' rfl (hC w) hC'
 
 end LoopMap
 
@@ -243,7 +243,7 @@ theorem existsUnique_picardHom
   choose C hC hCO R horient using hreal
   let : ∀ w : inversionFreeLoops E, IsDominant (C w).hom := hC
   let : ∀ w : inversionFreeLoops E, (C w).IsOver T₀.hom T₀.hom := hCO
-  obtain ⟨ρ, hρ⟩ := exists_signedAction_of_loopMap D hmark hc hι hindex
+  obtain ⟨ρ, hρ⟩ := exists_signedAction_of_loopMap D hD hmark hc hι hindex
     (inversionFreeLoops E).subtype C R (fun _ ↦ HasToricTargetModels.of_forall hmodels)
     evalLoop[E] (clusterModularGroupMap_surjective k₀ E)
     (fun w v h ↦ (Quiver.Path.xRationalMap_eq_iff k₀ word(w.val) word(v.val)).mpr
@@ -253,14 +253,14 @@ theorem existsUnique_picardHom
       (R' : GeometricRealization P P C' xMap[E,w.val]) :
       toIsometry B D (ρ (op (evalLoop[E] w))) = asIsometry[B] R'.picard := by
     calc
-      _ = toIsometry B D (R'.toSignedBoundaryIsometry D hmark) :=
+      _ = toIsometry B D (R'.toSignedBoundaryIsometry D hD hmark) :=
         congrArg (toIsometry B D) (hρ w R' (HasToricTargetModels.of_forall hmodels))
       _ = _ := (toIsometry_apply B D _).trans
-        (congrArg Prod.fst (coe_toSignedBoundaryIsometry R' D hmark))
+        (congrArg Prod.fst (coe_toSignedBoundaryIsometry R' D hD hmark))
   have hmem (g : (PointMaps[E])ᵐᵒᵖ) : toIsometry B D (ρ g) ∈ PicardRotations[B,D] := by
     obtain ⟨w, hw⟩ := clusterModularGroupMap_surjective k₀ E g.unop
     rw [← op_unop g, ← hw, happly w (R w)]
-    exact (R w).picard_mem_boundaryRotationGroup D hmark (horient w)
+    exact (R w).picard_mem_boundaryRotationGroup D hD hmark (horient w)
   refine ⟨((toIsometry B D).comp ρ).codRestrict _ hmem, ?_, ?_⟩
   · intro w C' _ _ R'
     simpa only [MonoidHom.codRestrict_apply, MonoidHom.comp_apply] using happly w R'
@@ -288,21 +288,21 @@ theorem existsUnique_signedPicardHom_of_realizations
       sign B D (ρ (op (evalSignedLoop[E] w))) = (-1 : ℤˣ) ^ (word(w)).inversionCount ∧
       ∀ {C' : T₀.left.PartialMap T₀.left} [IsDominant C'.hom] [C'.IsOver T₀.hom T₀.hom]
         (R' : GeometricRealization P P C' xMap[E,w]), Models[C'] →
-        ρ (op (evalSignedLoop[E] w)) = R'.toSignedBoundaryIsometry D hmark := by
+        ρ (op (evalSignedLoop[E] w)) = R'.toSignedBoundaryIsometry D hD hmark := by
   classical
   choose C hC hCO R horient htarget using hreal
   let : ∀ w : Loops[E], IsDominant (C w).hom := hC
   let : ∀ w : Loops[E], (C w).IsOver T₀.hom T₀.hom := hCO
-  obtain ⟨ρ, hρ⟩ := exists_signedAction_of_loopMap D hmark hc hι hindex
+  obtain ⟨ρ, hρ⟩ := exists_signedAction_of_loopMap D hD hmark hc hι hindex
     (MonoidHom.id _) C R htarget evalSignedLoop[E] (signedClusterModularGroupMap_surjective k₀ E)
     (fun w v h ↦ (Quiver.Path.xRationalMap_eq_iff k₀ word(w) word(v)).mpr
       ((signedClusterModularGroupMap_eq_iff k₀ E w v).mp h))
   refine ⟨ρ, fun w ↦ ⟨?_, hρ w⟩, fun ρ' hρ' ↦ MonoidHom.ext fun g ↦ ?_⟩
   · calc
-      _ = sign B D ((R w).toSignedBoundaryIsometry D hmark) :=
+      _ = sign B D ((R w).toSignedBoundaryIsometry D hD hmark) :=
         congrArg (sign B D) (hρ w (R w) (htarget w))
       _ = (R w).orientation := (sign_apply B D _).trans
-        (congrArg Prod.snd (coe_toSignedBoundaryIsometry (R w) D hmark))
+        (congrArg Prod.snd (coe_toSignedBoundaryIsometry (R w) D hD hmark))
       _ = _ := horient w
   · obtain ⟨w, hw⟩ := signedClusterModularGroupMap_surjective k₀ E g.unop
     rw [← op_unop g, ← hw, (hρ' w).2 (R w) (htarget w), hρ w (R w) (htarget w)]
@@ -326,7 +326,7 @@ theorem existsUnique_signedPicardHom
       sign B D (ρ (op (evalSignedLoop[E] w))) = (-1 : ℤˣ) ^ (word(w)).inversionCount ∧
       ∀ {C' : T₀.left.PartialMap T₀.left} [IsDominant C'.hom] [C'.IsOver T₀.hom T₀.hom]
         (R' : GeometricRealization P P C' xMap[E,w]),
-        ρ (op (evalSignedLoop[E] w)) = R'.toSignedBoundaryIsometry D hmark := by
+        ρ (op (evalSignedLoop[E] w)) = R'.toSignedBoundaryIsometry D hD hmark := by
   have hreal (w : Loops[E]) :=
     exists_of_inversionFree_and_odd
       (fun v hv ↦ hfree ⟨End.of v, (mem_inversionFreeLoops_iff E _).mpr hv⟩) o ho O hO
@@ -340,7 +340,7 @@ theorem existsUnique_signedPicardHom
     obtain ⟨C, hC, hCO, R, hsign⟩ := hreal w
     exact ⟨C, hC, hCO, R, hsign, HasToricTargetModels.of_forall hmodels⟩
   obtain ⟨ρ, hρ, huniq⟩ :=
-    existsUnique_signedPicardHom_of_realizations D hmark hc hι hindex (centers := centers) hreal'
+    existsUnique_signedPicardHom_of_realizations D hD hmark hc hι hindex (centers := centers) hreal'
   refine ⟨ρ, fun w ↦ ⟨(hρ w).1, fun R' ↦ ?_⟩, fun ρ' hρ' ↦ ?_⟩
   · exact (hρ w).2 R' (HasToricTargetModels.of_forall hmodels)
   · exact huniq ρ' (fun w ↦ ⟨(hρ' w).1, fun R' _ ↦ (hρ' w).2 R'⟩)

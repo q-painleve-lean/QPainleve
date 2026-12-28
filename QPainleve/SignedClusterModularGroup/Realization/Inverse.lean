@@ -24,18 +24,18 @@ public noncomputable section
 open AlgebraicGeometry CategoryTheory Limits TauCeti.AlgebraicGeometry
 open AlgebraicGeometry.Scheme
 
-universe u v₀ v₁
+universe u
 
 namespace QPainleve.SignedClusterModularGroup
 
 variable {k : Type u} [Field k] [IsSepClosed k] {n : ℕ} [NeZero n]
-  {L₀ : Type v₀} {L₁ : Type v₁} [AddCommGroup L₀] [AddCommGroup L₁]
+  {L₀ L₁ : Type u} [AddCommGroup L₀] [AddCommGroup L₁]
   {B₀ : LinearMap.BilinForm ℤ L₀} {B₁ : LinearMap.BilinForm ℤ L₁}
   {X₀ X₁ : Scheme.{u}} [IsIntegral X₀] [IsIntegral X₁] [X₀.IsSeparated] [X₁.IsSeparated]
 
 local notation "S" => Spec (CommRingCat.of k)
 
-open SurfacePair (surfaceIso boundaryIso)
+open MarkedSurface (surfaceIso boundaryIso)
 
 namespace FiberRealization
 
@@ -60,16 +60,19 @@ def symm (R : FiberRealization M N F I g) (hFG : F.comp G = RationalMap.id X₀)
     have hh : (N.picardMarking (I.symm a)).toMul = e.symm (M.picardMarking a).toMul :=
       (e.symm_apply_apply _).symm.trans (congrArg e.symm hp.symm)
     apply Additive.toMul.injective
-    simpa only [e, SurfacePair.surfaceIso_symm, toMul_ofMul,
+    simpa only [e, MarkedSurface.surfaceIso_symm, toMul_ofMul,
       LineBundleClass.pullbackEquiv_symm, LineBundleClass.pullbackEquiv_apply] using hh
   boundaryAction_eq := by
-    simpa only [← SurfacePair.boundaryIso_symm] using
+    let : PrestableFamily (M.boundary ↘ S) := M.prestable
+    let : PrestableFamily (N.boundary ↘ S) := N.prestable
+    dsimp only
+    simpa only [← MarkedSurface.boundaryIso_symm] using
       (Iso.boundaryCycleAction_symm (boundaryIso R.iso) M.cycle N.cycle).trans
         (congrArg Inv.inv R.boundaryAction_eq)
   evaluation_eq := by
     obtain ⟨hF, he⟩ := R.evaluation_eq
     refine ⟨hG, ?_⟩
-    simpa only [SurfacePair.surfaceIso_symm, Iso.symm_hom] using
+    simpa only [MarkedSurface.surfaceIso_symm, Iso.symm_hom] using
       RationalMap.compOfDefined_eq_inv_comp_of_comp_eq _ _ _ F G hFG hF hG he
 
 @[simp]

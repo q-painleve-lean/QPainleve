@@ -42,6 +42,7 @@ local notation "S" => Spec (CommRingCat.of k₀)
 local notation "Centers[" r "]" => Over.mk (structureMap k₀ (Fin r → ℤ))
 local notation "XTor[" r "]" => scheme k₀ (Fin r →₀ ℤ)
 local notation "χ[" c "]" => pointsEquiv k₀ _ (Subtype.mk (Over.Hom.left c) (Over.w c))
+local notation "cartier[" M "]" => MarkedSurface.isEffectiveCartier_boundaryIdeal M
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {b : Basis (Fin 2) ℤ N} {r n : ℕ} [NeZero n]
@@ -71,12 +72,12 @@ theorem isSignedLoopComparisonInput_of_rayCoordinates (p₀ : fiber[M₀,c₀])
     (hray : ∀ j, j ∈ survivors ∨ j ∈ Set.range centerRay →
       ray j = b.repr (rayAt j).primitiveGenerator)
     (hcenter : ∀ j, rayAt (centerRay j) = Q.rays j)
-    (hsurvivors : survivors = p₀.survivingBoundaryRayOffsets) :
+    (hsurvivors : survivors = p₀.survivingBoundaryRayOffsets cartier[M₀]) :
     Q.IsSignedLoopComparisonInput p₀ (SkewExchangeMatrix.ofChargeCoordinates (ray ∘ centerRay))
       (boundaryOrderTable (ray ∘ centerRay) ray survivors) := by
   have hcharge (j : Fin r) : (ray ∘ centerRay) j = b.repr (Q.rays j).primitiveGenerator := by
     rw [Function.comp_apply, hray _ (Or.inr (Set.mem_range_self j)), hcenter j]
-  refine ⟨?_, p₀.boundaryOrderTable_eq (Φ := Q.fan) survivors hsurvivors
+  refine ⟨?_, p₀.boundaryOrderTable_eq (Φ := Q.fan) cartier[M₀] survivors hsurvivors
     (ray ∘ centerRay) ray hcharge (fun j hj ↦ hray j (Or.inl hj))⟩
   simpa only [Fan.rayChargeMap_single, funext hcharge] using
     SkewExchangeMatrix.ofChargeCoordinates_matrix_eq_chargeExchangeMatrix b

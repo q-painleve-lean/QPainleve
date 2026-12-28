@@ -14,6 +14,7 @@ import QPainleve.SignedClusterModularGroup.Realization.Anticanonical
 import QPainleve.SignedClusterModularGroup.Realization.Endpoint.SelfRealization
 import QPainleve.SignedClusterModularGroup.Realization.NodalFiber
 import QPainleve.SignedClusterModularGroup.Realization.Presentation.Boundary
+import QPainleve.SignedClusterModularGroup.Realization.Reflection
 import QPainleve.SignedClusterModularGroup.Realization.Relations.Boundary
 
 /-!
@@ -54,13 +55,16 @@ local instance (Q : CompleteToricPresentation k₀ i b r L γ) :
 
 local notation "pointChar(" c ")" => pointsEquiv k₀ _
   (Subtype.mk (Over.Hom.left c) (Over.w c))
+local notation "classOf(" h ")" =>
+  (LineBundleClass.mk (Scheme.IdealSheafData.IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 
+local notation "cartier(" M ")" =>
+  MarkedSurface.isEffectiveCartier_boundaryIdeal M
 local notation "fiber[" Q "," M "," c "]" =>
   ContractedToricFiber b (CompleteToricPresentation.rays Q) (CompleteToricPresentation.regular Q)
     (CompleteToricPresentation.cycle Q) (CompleteToricPresentation.origin Q)
     (CompleteToricPresentation.inclusion Q) (pointChar(c)) (M c)
-local notation "boundaryClasses[" M "," c₀ "]" =>
-  MarkedPair.boundaryClass (MarkedSurface.toMarkedPair (M c₀))
+local notation "boundaryClasses[" M "," c₀ "]" => MarkedSurface.boundaryClass (M c₀) (cartier(M c₀))
 
 /-- In a marked toric presentation of a primitive nef square-zero anticanonical
 cycle, the boundary search succeeds for every signed loop. If it returns the
@@ -74,14 +78,14 @@ theorem exists_realize_signed_loop_with_boundary_label
     (p₀ : fiber[Q,M,c₀]) (hnodal₀ : p₀.IsNodalContraction)
     (p : ∀ (c : Point Centers[r]) (_ : c.left (default : S) ∈ U₀[P]), fiber[Q,M,c])
     (hnodal : ∀ c hc, (p c hc).IsNodalContraction)
-    (hnef : (M c₀).boundaryLineBundleClass.IsNef k₀ ((M c₀).surface ↘ S))
+    (hnef : classOf(cartier(M c₀)).IsNef k₀ ((M c₀).surface ↘ S))
     (hsq : Chow.classIntersectionNumber k₀ (M c₀).surface
-      (M c₀).boundaryLineBundleClass (M c₀).boundaryLineBundleClass = 0)
-    (hprim : IsPrimitive (Additive.ofMul (M c₀).boundaryLineBundleClass))
-    (hmark : ∀ c j, (M c).boundaryClass j = boundaryClasses[M,c₀] j)
+      classOf(cartier(M c₀)) classOf(cartier(M c₀)) = 0)
+    (hprim : IsPrimitive (Additive.ofMul classOf(cartier(M c₀))))
+    (hmark : ∀ c j, (M c).boundaryClass (cartier(M c)) j = boundaryClasses[M,c₀] j)
     (w : Word E E) :
     let C := w.centerPartialMap k₀ P
-    let orders := p₀.numberedBoundaryOrders
+    let orders := p₀.numberedBoundaryOrders (cartier(M c₀))
     let d := boundaryClasses[M,c₀]
     let η := (-1 : ℤˣ) ^ w.inversionCount
     ∃ R : GeometricRealization (T₀ := Centers[r]) (T₁ := Centers[r]) M M C (w.xRationalMap k₀),
@@ -92,11 +96,13 @@ theorem exists_realize_signed_loop_with_boundary_label
       ∃ j : Fin n,
         w.tropicalBoundaryLabel orders (orders 0) = some j ∧
         ∀ l, (SignedBoundaryIsometryGroup.toIsometry H d
-          (R.toSignedBoundaryIsometry d hmark)).val (d l) =
+          (R.toSignedBoundaryIsometry d (fun c ↦ cartier(M c)) hmark)).val (d l) =
             d (η • (l - (ZMod.finEquiv n).toEquiv j)) := by
   dsimp only
   have hreference := Q.hasNodalModel_of_contraction hnodal₀
-  have hindex := hreference.chargeIndex_ne_zero hnef hsq hprim
+  let : (M c₀).surface.IsProjectiveOver k₀ := (M c₀).projective
+  let : SmoothOfRelativeDimension 2 ((M c₀).surface ↘ S) := (M c₀).smooth
+  have hindex := hreference.chargeIndex_ne_zero (cartier(M c₀)) hnef hsq hprim
   have hE := P.matrix_eq.symm.trans (congrArg₂ chargeExchangeMatrix hform hcharge)
   have hker : E.matrix.mulVecLin.ker = P.charge.ker := by
     rw [← P.matrix_eq, hform, hcharge]
@@ -105,7 +111,7 @@ theorem exists_realize_signed_loop_with_boundary_label
     let hx := (Path.nil.centerPoint_endpoints_mem_noncollision P hker x).2
     Q.hasNodalModel_of_contraction (hnodal _ hx)
   obtain ⟨R, hη, -, hmodels⟩ := exists_realize_signed_loop w P Q hform hcharge M models hreference
-    hnef hsq hprim boundaryClasses[M,c₀] hmark
+    (fun c ↦ cartier(M c)) hnef hsq hprim boundaryClasses[M,c₀] hmark
   let : (Q.fan.finiteFanScheme k₀).IsProjectiveOver k₀ :=
     Q.fan.isProjectiveOver_finiteFanScheme_of_isComplete k₀ Q.regular Q.complete b
   let := Q.smoothOfRelativeDimension_fan
@@ -114,11 +120,11 @@ theorem exists_realize_signed_loop_with_boundary_label
   obtain ⟨hx₀, hx₁⟩ := w.centerPoint_endpoints_mem_noncollision P hker x
   have hfind := R.tropicalBoundaryLabel_eq_some
     (LinearMap.IsPerfPair.separatingRight inferInstance) x Q.complete hE hindex
-    p₀ hnodal₀ (p _ hx₀) (p _ hx₁) (hnodal _ hx₁)
+    p₀ hnodal₀ (p _ hx₀) (p _ hx₁) (hnodal _ hx₁) (cartier(M _))
   refine ⟨R, hη, hmodels, (ZMod.finEquiv n).toEquiv.symm (R.boundaryPerm 0), hfind, fun l ↦ ?_⟩
   rw [Equiv.apply_symm_apply, ← hη]
   simpa only [SignedBoundaryIsometryGroup.toIsometry_apply, coe_toSignedBoundaryIsometry,
     LinearMap.BilinForm.coe_isometryGroupEquivIsometryEquiv_symm] using
-    R.picard_apply_boundaryClass boundaryClasses[M,c₀] hmark l
+    R.picard_apply_boundaryClass boundaryClasses[M,c₀] (fun c ↦ cartier(M c)) hmark l
 
 end QPainleve.SignedClusterModularGroup.GeometricRealization

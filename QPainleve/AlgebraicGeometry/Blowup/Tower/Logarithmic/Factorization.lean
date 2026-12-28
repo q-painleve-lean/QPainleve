@@ -413,7 +413,8 @@ private theorem exists_internal (F : OrderedFactorization D s T P c)
     Nonempty (OrderedFactorization D s (T.snoc I) (I.blowupMap P.subschemeι).ker
       (Fin.snoc c (Over.mk (a ≫ P.subschemeι ≫ T.toBase)))) := by
   intro a I
-  obtain ⟨d, hd⟩ := P.exists_iso_of_comap_eq_ker F.iso _ F.comap_boundary_iso_hom
+  obtain ⟨d, hd⟩ := IsClosedImmersion.exists_iso_of_comap_ker F.iso _ P.subschemeι
+    (by rw [P.ker_subschemeι]; exact F.comap_boundary_iso_hom)
   have hd := hd.symm
   let b := F.internalTower.2
   let a' := a ≫ d.inv

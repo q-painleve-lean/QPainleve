@@ -228,8 +228,8 @@ theorem exists_isOrientedCycleSubdivision_nodalBoundaryTower_of_iso
   have hE : R.comap e.hom = E := by
     dsimp only [E, R]
     rw [comap_comp, radical_comap_of_isOpenImmersion (D.comap T.toBase) e.hom]
-  obtain ⟨a, ha⟩ := R.exists_iso_of_comap_eq_ker e E.subschemeι
-    (hE.trans (ker_subschemeι E).symm)
+  obtain ⟨a, ha⟩ := IsClosedImmersion.exists_iso_of_comap_ker e E.subschemeι R.subschemeι
+    (by rw [R.ker_subschemeι]; exact (hE.trans (ker_subschemeι E).symm))
   have he' : e.hom ≫ Y ↘ S = Z ↘ S :=
     (Category.assoc e.hom T.toBase (X ↘ S)).symm.trans he.comp_over
   have hbase : a.hom ≫ R.subscheme ↘ S = E.subscheme ↘ S := by

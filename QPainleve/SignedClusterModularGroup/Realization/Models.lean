@@ -28,6 +28,7 @@ variable {k : Type} [Field k] [IsAlgClosed k]
 
 local notation "S" => Spec (CommRingCat.of k)
 local notation "Xtor[" r "]" => Spec (CommRingCat.of (LaurentRing k (Fin r)))
+local notation "D[" P "]" => Scheme.Hom.ker (Over.Hom.left (Arrow.hom (MarkedSurface.pair P)))
 local notation "center" c:arg => (fun j : Fin _ ↦ c (ofAdd (Pi.single j 1)))
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
@@ -51,18 +52,21 @@ local notation "Model[" b "," s "," c "]" => Fan.internalBlowupTower k b s (cent
 /-- The marked boundary is a Cartier cycle of rational curves and the specified
 projection reverses a tower of blowups at boundary nodes. -/
 structure IsNodalContraction : Prop where
+  /-- The boundary is Cartier. -/
+  cartier : D[P].IsEffectiveCartier
   /-- The boundary normalization has genus zero on every component. -/
   genus_zero :
-    ∀ v : irreducibleComponents (P.boundaryIdeal.subscheme.singularLocus k).blowup,
-      (P.boundaryIdeal.subscheme.blowupComponent (K := k) v).toScheme.genus k = 0
+    letI := P.prestable_boundaryImage
+    ∀ v : irreducibleComponents (D[P].subscheme.singularLocus k).blowup,
+      (D[P].subscheme.blowupComponent (K := k) v).toScheme.genus k = 0
   /-- The nodal tower gives the specified projection from the ordered model. -/
   exists_tower : ∃ (l : ℕ) (W : Scheme) (A : BlowupTower P.surface l W)
-    (_ : IsNodalBoundaryTower P.boundaryIdeal (P.surface ↘ S) (𝟙 P.surface) A)
+    (_ : IsNodalBoundaryTower D[P] (P.surface ↘ S) (𝟙 P.surface) A)
     (e : W ≅ (Model[b,s,c]).1), e.inv ≫ A.toBase = p.projection
 
 /-- The ray of a boundary prime of the marked surface, read from its strict transform
 on the ordered model. -/
-noncomputable def boundaryRayEmbedding : P.boundaryIdeal.boundaryPrimes ↪ Φ.Ray :=
+noncomputable def boundaryRayEmbedding : D[P].boundaryPrimes ↪ Φ.Ray :=
   Fan.contractedBoundaryRayEmbedding k hΦ b s (center c) p.projection p.support_comap
 
 /-- The marked embedding is the toric contraction embedding for the model's projection. -/

@@ -5,13 +5,14 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import Mathlib.Data.ZMod.Basic
 public import QPainleve.AlgebraicGeometry.Chow.NodalIntersection
 public import QPainleve.AlgebraicGeometry.Chow.Nef.Basic
-
 import QPainleve.AlgebraicGeometry.CartierDivisor.Support
 import QPainleve.AlgebraicGeometry.Curves.DualGraph.Cycle.Basic
 import QPainleve.LinearAlgebra.BilinearForm.Cycle.Basic
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
+import TauCeti.AlgebraicGeometry.Scheme.DiscreteValuationStalk
 
 /-!
 # Intersection form of a nef square-zero boundary cycle
@@ -109,46 +110,3 @@ theorem intersectionBilinForm_eq_of_nodal_cycle {I : X.IdealSheafData}
   split <;> ring
 
 end QPainleve.BoundaryCycle
-
-namespace AlgebraicGeometry.Scheme.NodalCycleNumbering
-
-open QPainleve.BoundaryCycle
-
-variable {k : Type u} [Field k] [IsAlgClosed k] {X : Scheme.{u}}
-  [X.Over (Spec (.of k))] {D : X.IdealSheafData}
-  [PrestableFamily (D.subscheme ↘ Spec (.of k))]
-  {ι : Type*} {marks : ι → (D.subscheme ↘ Spec (.of k)).smoothLocus} {n : ℕ} [NeZero n]
-  (A : NodalCycleNumbering marks n) (hD : D.IsEffectiveCartier)
-
-local notation "primes" =>
-  Function.Embedding.trans (Equiv.toEmbedding (A.boundaryPrimeEquiv hD)) D.boundaryPrimeEmbedding
-
-variable [X.IsProjectiveOver k] [IsIntegral X]
-  [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]
-
-local notation "d(" j ")" =>
-  Additive.ofMul (LineBundleClass.primeDivisorClass (D.boundaryPrimeEmbedding
-    (A.boundaryPrimeEquiv hD j)))
-
-/-- The intersection matrix of the numbered components of a nef square-zero
-prestable boundary is the negative cycle Laplacian, including cycles of length one or two. -/
-theorem intersectionBilinForm_numberedPrime
-    (hnef : (LineBundleClass.mk hD.toInvertibleSheaf)⁻¹.IsNef k (X ↘ Spec (.of k)))
-    (hsq : let a := (LineBundleClass.mk hD.toInvertibleSheaf)⁻¹
-      Chow.classIntersectionNumber k X a a = 0)
-    (i j : ZMod n) :
-    letI := isNoetherian_of_finiteType (X ↘ Spec (.of k))
-    letI := (X ↘ Spec (.of k)).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
-    Chow.intersectionBilinForm k X d(i) d(j) = (-2 : ℤ) * (if i = j then 1 else 0) +
-      (if j = i + 1 then 1 else 0) + (if j = i - 1 then 1 else 0) := by
-  let : IsNoetherian X := isNoetherian_of_finiteType (X ↘ Spec (.of k))
-  have hN : AtWorstNodalOfRelativeDimensionOne (D.subscheme ↘ Spec (.of k)) :=
-    PrestableFamily.atWorstNodalOfRelativeDimensionOne
-  exact intersectionBilinForm_eq_of_nodal_cycle hD hN hnef hsq primes
-    ⟨A.ambientNode, A.ambientNode_injective⟩ (A.mem_support_iff_mem_range_numberedPrime hD)
-    (fun _ _ hij ↦ by
-      simpa only [Function.Embedding.trans_apply, Equiv.toEmbedding_apply,
-        coe_boundaryPrimeEmbedding, Function.Embedding.coeFn_mk] using
-        A.closure_boundaryPrime_inter_of_ne hD hij) i j
-
-end AlgebraicGeometry.Scheme.NodalCycleNumbering

@@ -10,13 +10,12 @@ public import QPainleve.Algebra.Cluster.ChargeKernel.Action
 public import QPainleve.SignedClusterModularGroup.Realization.Boundary
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation
 
-import QPainleve.AlgebraicGeometry.SurfacePair.Numerics
 import QPainleve.SignedClusterModularGroup.Boundary.RotationKernel
 import QPainleve.SignedClusterModularGroup.Realization.NodalFiber
 import QPainleve.SignedClusterModularGroup.Realization.Presentation.Casimir
 import QPainleve.SignedClusterModularGroup.Realization.Presentation.FieldSpecialization
+import QPainleve.SignedClusterModularGroup.Realization.Reflection
 import TauCeti.LinearAlgebra.SesquilinearForm.TorsionFree
-import QPainleve.AlgebraicGeometry.SurfacePair.RationalSurface
 
 /-!
 # Casimir detection of signed cluster relations
@@ -47,6 +46,7 @@ open GeometricRealization (Point)
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "Centers[" r "]" => Over.mk (structureMap k₀ (Fin r → ℤ))
 local notation "XTor[" r "]" => scheme k₀ (Fin r →₀ ℤ)
+local notation "classOf(" h ")" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {b : Module.Basis (Fin 2) ℤ N} {r n : ℕ} [NeZero n]
@@ -56,12 +56,12 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
     ℤ)))} {M : MarkedSurface k₀ n B (QPainleve.CharacterTorus.scheme k₀ (Fin r →₀ ℤ))}
   (href : Q.HasNodalModel c M)
   (hE : E.matrix = chargeExchangeMatrix b.detDualEquiv.toLinearMap (Fan.rayChargeMap Q.rays))
-  (hprim : IsPrimitive (Additive.ofMul M.boundaryLineBundleClass))
-  (hnef : M.boundaryLineBundleClass.IsNef k₀ (M.surface ↘ Spec (.of k₀)))
-  (hsq : Chow.classIntersectionNumber k₀ M.surface M.boundaryLineBundleClass
-    M.boundaryLineBundleClass = 0)
+  (hprim : IsPrimitive (Additive.ofMul classOf(M.isEffectiveCartier_boundaryIdeal)))
+  (hnef : (classOf(M.isEffectiveCartier_boundaryIdeal)).IsNef k₀ (M.surface ↘ Spec (.of k₀)))
+  (hsq : Chow.classIntersectionNumber k₀ M.surface classOf(M.isEffectiveCartier_boundaryIdeal)
+    classOf(M.isEffectiveCartier_boundaryIdeal) = 0)
 
-local notation "D" => M.boundaryClass
+local notation "D" => M.boundaryClass M.isEffectiveCartier_boundaryIdeal
 
 include href hE hprim hnef hsq in
 /-- Over any coefficient field the order of the signed Casimir kernel divides the
@@ -82,18 +82,20 @@ theorem card_ker_exchangeKernelAction_dvd_boundaryTorsion (k : Type*) [Field k] 
       Subgroup.card_map_of_injective specialization.symm.injective]
   obtain ⟨A⟩ := Q.nonempty_casimirActionComparison_of_nodal_model href hE hprim hnef hsq
   let : Scheme.IsRationalOver (M.surface ↘ S) := href.isRationalOver
+  let : M.surface.IsProjectiveOver k₀ := M.projective
+  let : SmoothOfRelativeDimension 2 (M.surface ↘ S) := M.smooth
   let : LinearMap.IsPerfPair B := M.isPerfPair_of_isRationalOver
   let : Module.Finite ℤ (Additive (LineBundleClass M.surface)) :=
     M.surface.finite_picard_of_isRationalOver k₀
   let : Module.Finite ℤ L := Module.Finite.of_surjective _ M.picardMarking.symm.surjective
   have hδ : IsPrimitive (∑ j, D j) :=
-    (M.primitive_nef_square_zero_iff.mp ⟨hprim, hnef, hsq⟩).1
+    M.picardMarking.isPrimitive_iff.mp (by rwa [M.picardMarking_sum_boundaryClass])
   rw [hcard, A.exchangeKernelAction_eq, MonoidHom.ker_comp_of_injective _ _
     ((LinearEquiv.autCongr A.exchangeKernelEquiv).injective.comp Subtype.val_injective),
     MulEquiv.toMonoidHom_eq_coe, MonoidHom.ker_comp_mulEquiv,
     Subgroup.card_map_of_injective A.picardEquiv.symm.injective]
   exact card_ker_signedOrthogonalRestriction_dvd M.isSymm
-    (M.intersectionForm_boundaryClass hnef hsq) hδ
+    (M.intersectionForm_boundaryClass M.isEffectiveCartier_boundaryIdeal hnef hsq) hδ
 
 include href hE hprim hnef hsq in
 /-- A saturated marked boundary span gives a faithful action on the integral
@@ -124,13 +126,15 @@ omit [Uncountable k₀] [CharZero k₀] in
 private theorem card_boundaryTorsion_eq_one_of_squarefree (hn : Squarefree n) :
     Nat.card (AddCommGroup.torsion (L ⧸ Submodule.span ℤ (Set.range D))) = 1 := by
   let : Scheme.IsRationalOver (M.surface ↘ S) := href.isRationalOver
+  let : M.surface.IsProjectiveOver k₀ := M.projective
+  let : SmoothOfRelativeDimension 2 (M.surface ↘ S) := M.smooth
   have hp := M.isPerfPair_of_isRationalOver
   let : Module.IsTorsionFree ℤ L := hp.nondegenerate.1.isTorsionFree
   let : HasUniqueDiv L := HasUniqueDiv.of_isTorsionFree ℤ L
   have hδ : IsPrimitive (∑ j, D j) :=
-    (M.primitive_nef_square_zero_iff.mp ⟨hprim, hnef, hsq⟩).1
+    M.picardMarking.isPrimitive_iff.mp (by rwa [M.picardMarking_sum_boundaryClass])
   have hd := BoundaryCycle.natCard_torsion_quotient_sq_dvd
-    (M.intersectionForm_boundaryClass hnef hsq) hδ
+    (M.intersectionForm_boundaryClass M.isEffectiveCartier_boundaryIdeal hnef hsq) hδ
   exact Nat.isUnit_iff.mp (hn _ (by simpa only [pow_two] using hd))
 
 include href hE hprim hnef hsq in
