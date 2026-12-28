@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Cubic.Inverse
+import QPainleve.RingTheory.Flat.FaithfullyFlat.Noncommutative
 import Mathlib.Tactic.Ring
 
 /-!
@@ -81,7 +82,7 @@ theorem surjective_value_iff :
       IsUnit (x * z + (offset (k : R)).eval x) := by
   rw [← (normFiberEquiv k N hd h₀ h₉).symm.surjective_comp,
     value_comp_normFiberEquiv_symm, Equiv.comp_surjective]
-  exact ⟨fun h ↦ isUnit_iff_exists_inv'.mpr (h 1),
-    fun h ↦ (IsUnit.isUnit_iff_mulRight_bijective.mp h).surjective⟩
+  simpa only [smul_eq_mul, mul_comm] using
+    Module.FaithfullyFlat.surjective_smul_iff_isUnit R R (r := x * z + (offset (k : R)).eval x)
 
 end QPainleve.ToricQConnection.Cubic.Equation
