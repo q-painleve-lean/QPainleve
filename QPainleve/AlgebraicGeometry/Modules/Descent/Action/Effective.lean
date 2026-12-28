@@ -104,9 +104,9 @@ theorem actionsCommute_iff :
   · erw [Category.assoc, Category.assoc, ← (pullback q).map_comp, IsIso.inv_hom_id,
       (pullback q).map_id, Category.comp_id]
   · erw [Mod.tensorator_transportActionMap]
-    exact Mod.transportAction_comm (C := Y.Modules) W.obj (F[i]) (a i) (X[i]) (u[i])
+    exact Mod.ofIso_smul_comm (asIso (a i)) (u[i])
   · erw [Mod.tensorator_transportActionMap]
-    exact Mod.transportAction_comm (C := Y.Modules) W.obj (F[j]) (a j) (X[j]) (u[j])
+    exact Mod.ofIso_smul_comm (asIso (a j)) (u[j])
 
 end Square
 
