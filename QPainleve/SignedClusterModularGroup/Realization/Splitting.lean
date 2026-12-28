@@ -11,7 +11,7 @@ public import QPainleve.SignedClusterModularGroup.SignExtension
 import QPainleve.SignedClusterModularGroup.Realization.Anticanonical
 import QPainleve.SignedClusterModularGroup.Realization.NodalFiber
 import QPainleve.SignedClusterModularGroup.Realization.Presentation.FieldSpecialization
-import QPainleve.SignedClusterModularGroup.Realization.Reflection
+import QPainleve.SignedClusterModularGroup.Boundary.Reflection
 
 /-!
 # The sign extension of marked cluster modular groups

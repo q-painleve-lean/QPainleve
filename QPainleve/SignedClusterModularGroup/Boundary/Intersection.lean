@@ -8,7 +8,7 @@ module
 public import Mathlib.Data.ZMod.Basic
 public import QPainleve.AlgebraicGeometry.Chow.NodalIntersection
 public import QPainleve.AlgebraicGeometry.Chow.Nef.Basic
-import QPainleve.AlgebraicGeometry.CartierDivisor.Support
+public import QPainleve.AlgebraicGeometry.SurfacePair.Classes
 import QPainleve.AlgebraicGeometry.Curves.DualGraph.Cycle.Basic
 import QPainleve.LinearAlgebra.BilinearForm.Cycle.Basic
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
@@ -110,3 +110,46 @@ theorem intersectionBilinForm_eq_of_nodal_cycle {I : X.IdealSheafData}
   split <;> ring
 
 end QPainleve.BoundaryCycle
+
+open Scheme LineBundleClass
+
+namespace QPainleve.MarkedPair
+
+variable {k : Type u} [Field k] [IsAlgClosed k] {n : ℕ} [NeZero n] {L : Type u}
+  [AddCommGroup L] {B : LinearMap.BilinForm ℤ L}
+  (M : MarkedPair k n B)
+
+local notation "S" => Spec (CommRingCat.of k)
+local notation "f" => (M.surface ↘ S)
+local notation "D" => M.boundaryIdeal
+local notation "classOf(" h ")" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
+
+/-- The Gram matrix of a marked nef square-zero cycle is the negative cycle Laplacian.
+The two nodes of a two-component boundary contribute separately. -/
+theorem intersectionForm_boundaryClass (hD : (D).IsEffectiveCartier)
+    (hnef : (classOf(hD)).IsNef k f)
+    (hsq : Chow.classIntersectionNumber k M.surface classOf(hD) classOf(hD) = 0)
+    (i j : ZMod n) :
+    B (M.boundaryClass hD i) (M.boundaryClass hD j) =
+      (-2 : ℤ) * (if i = j then 1 else 0) +
+        (if j = i + 1 then 1 else 0) + (if j = i - 1 then 1 else 0) := by
+  let A := M.imageCycle
+  let p := (A.boundaryPrimeEquiv hD).toEmbedding.trans (D).boundaryPrimeEmbedding
+  have hp (a : ZMod n) : p a = M.boundaryPrime hD a := M.boundaryPrimeEmbedding_imageCycle hD a
+  have hprimes : (p : ZMod n → CodimensionOnePoint M.surface) = M.boundaryPrime hD := funext hp
+  have hsupport (q : CodimensionOnePoint M.surface) : (q : M.surface) ∈ (D).support ↔
+      q ∈ Set.range p := by
+    rw [hprimes]
+    exact (M.mem_range_boundaryPrime_iff hD q).symm
+  have hinc (a b : ZMod n) (hab : a ≠ b) :
+      closure {(p a : M.surface)} ∩ closure {(p b : M.surface)} =
+        A.ambientNode '' {e | (e = a ∧ b = a + 1) ∨ (e = b ∧ a = b + 1)} := by
+    simpa only [p, Function.Embedding.trans_apply, Equiv.toEmbedding_apply,
+      coe_boundaryPrimeEmbedding] using A.closure_boundaryPrime_inter_of_ne hD hab
+  rw [← M.intersectionBilinForm_picardMarking, M.picardMarking_boundaryClass,
+    M.picardMarking_boundaryClass, ← hp i, ← hp j]
+  exact BoundaryCycle.intersectionBilinForm_eq_of_nodal_cycle hD
+    PrestableFamily.atWorstNodalOfRelativeDimensionOne hnef hsq p
+    ⟨A.ambientNode, A.ambientNode_injective⟩ hsupport hinc i j
+
+end QPainleve.MarkedPair

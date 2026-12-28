@@ -100,9 +100,10 @@ theorem chargeIndex_bounds_of_anticanonical_cycle
   let Q : ZMod n ↪ M.surface := ⟨D.ambientNode, D.ambientNode_injective⟩
   have hp (x : CodimensionOnePoint M.surface) :
       (x : M.surface) ∈ M.boundaryIdeal.support ↔ x ∈ Set.range P := by
-    simp only [P, Function.Embedding.coe_trans, Equiv.coe_toEmbedding,
-      (D.boundaryPrimeEquiv hD).surjective.range_comp, range_boundaryPrimeEmbedding]
-    rfl
+    have h : (P : ZMod n → CodimensionOnePoint M.surface) = M.boundaryPrime hD :=
+      funext (M.boundaryPrimeEmbedding_imageCycle hD)
+    rw [h]
+    exact (M.mem_range_boundaryPrime_iff hD x).symm
   have hinc (i j : ZMod n) (hij : i ≠ j) :
       closure {(P i : M.surface)} ∩ closure {(P j : M.surface)} =
         Q '' {a | (a = i ∧ j = i + 1) ∨ (a = j ∧ i = j + 1)} := by

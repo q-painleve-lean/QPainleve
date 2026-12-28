@@ -183,10 +183,7 @@ theorem nonempty_markedToricEndpointComparison
     (hleft : (leftBoundary).IsOrientedCycleSubdivision U T)
     (hright : (rightBoundary).IsOrientedCycleSubdivision U T') :
     Nonempty (MarkedToricEndpointComparison p q e hΔΦ hΔΩ σ) := by
-  let : ConnectedSpace M.boundaryIdeal.subscheme :=
-    GeometricallyConnected.connectedSpace_of_subsingleton (M.boundaryIdeal.subscheme ↘ S)
-  have hconn : _root_.IsConnected (M.boundaryIdeal.support : Set M.surface) := by
-    simpa only [range_subschemeι] using isConnected_range M.boundaryIdeal.subschemeι.continuous
+  have hconn := M.isConnected_support_boundaryIdeal
   have hp : u.hom ≫ p.projection = A.toBase := by rw [← hu, Iso.hom_inv_id_assoc]
   have hq : u'.hom ≫ q.projection = A'.toBase := by rw [← hu', Iso.hom_inv_id_assoc]
   obtain ⟨f, hf, hideal, hboundary, heval, hpic⟩ :=

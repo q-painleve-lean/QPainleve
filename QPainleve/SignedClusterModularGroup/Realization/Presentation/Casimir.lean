@@ -11,12 +11,12 @@ public import QPainleve.SignedClusterModularGroup.Realization.Presentation.Nodal
 
 import QPainleve.Geometry.Toric.Fan.ExchangeMatrix
 import QPainleve.LinearAlgebra.Reflection
+import QPainleve.SignedClusterModularGroup.Boundary.Reflection
 import QPainleve.SignedClusterModularGroup.BoundaryCycle
 import QPainleve.SignedClusterModularGroup.Realization.Anticanonical
 import QPainleve.SignedClusterModularGroup.Realization.Endpoint.Casimir
 import QPainleve.SignedClusterModularGroup.Realization.NodalFiber
 import QPainleve.SignedClusterModularGroup.Realization.Presentation.Group
-import QPainleve.SignedClusterModularGroup.Realization.Reflection
 
 /-!
 # Casimir actions of marked toric presentations

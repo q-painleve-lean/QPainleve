@@ -9,10 +9,9 @@ public import QPainleve.Algebra.Cluster.Word.LoopComparison.List
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation
 public import QPainleve.SignedClusterModularGroup.Realization.Tropical
 
-import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Basic
 import QPainleve.SignedClusterModularGroup.Realization.NodalFiber
-import QPainleve.SignedClusterModularGroup.Realization.Reflection
 import QPainleve.SignedClusterModularGroup.Realization.Relations.PicardAction
+import QPainleve.AlgebraicGeometry.SurfacePair.RationalSurface
 
 /-!
 # Deciding signed loop relations from a reference contraction

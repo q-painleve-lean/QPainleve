@@ -5,9 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Basic
+public import QPainleve.AlgebraicGeometry.SurfacePair.RationalSurface
 public import QPainleve.SignedClusterModularGroup.Boundary.Isometry
-public import QPainleve.AlgebraicGeometry.SurfacePair.Classes
 
 import QPainleve.SignedClusterModularGroup.Boundary.Intersection
 
@@ -37,63 +36,13 @@ variable {k : Type u} [Field k] [IsAlgClosed k] {n : ℕ} [NeZero n] {L : Type u
 
 local notation "S" => Spec (CommRingCat.of k)
 local notation "f" => (M.surface ↘ S)
-local notation "D" => M.boundaryIdeal
 local notation "classOf(" h ")" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 local notation "K" => LineBundleClass.mk (Scheme.canonicalBundle k M.surface 2)
-
-/-- The Gram matrix of a marked nef square-zero cycle is the negative cycle Laplacian.
-The two nodes of a two-component boundary contribute separately. -/
-theorem intersectionForm_boundaryClass (hD : (D).IsEffectiveCartier)
-    (hnef : (classOf(hD)).IsNef k f)
-    (hsq : Chow.classIntersectionNumber k M.surface classOf(hD) classOf(hD) = 0)
-    (i j : ZMod n) :
-    B (M.boundaryClass hD i) (M.boundaryClass hD j) =
-      (-2 : ℤ) * (if i = j then 1 else 0) +
-        (if j = i + 1 then 1 else 0) + (if j = i - 1 then 1 else 0) := by
-  let A := M.imageCycle
-  let p := (A.boundaryPrimeEquiv hD).toEmbedding.trans (D).boundaryPrimeEmbedding
-  have hp (a : ZMod n) : p a = M.boundaryPrime hD a := by
-    apply Subtype.ext
-    simp only [p, Function.Embedding.trans_apply, Equiv.toEmbedding_apply,
-      coe_boundaryPrimeEmbedding, NodalCycleNumbering.boundaryPrimeEquiv_apply_val,
-      M.coe_boundaryPrime]
-    exact M.imageCycle_genericPoint a
-  have hprimes : (p : ZMod n → CodimensionOnePoint M.surface) = M.boundaryPrime hD := funext hp
-  have hsupport (q : CodimensionOnePoint M.surface) : (q : M.surface) ∈ (D).support ↔
-      q ∈ Set.range p := by
-    rw [hprimes]
-    exact (M.mem_range_boundaryPrime_iff hD q).symm
-  have hinc (a b : ZMod n) (hab : a ≠ b) :
-      closure {(p a : M.surface)} ∩ closure {(p b : M.surface)} =
-        A.ambientNode '' {e | (e = a ∧ b = a + 1) ∨ (e = b ∧ a = b + 1)} := by
-    simpa only [p, Function.Embedding.trans_apply, Equiv.toEmbedding_apply,
-      coe_boundaryPrimeEmbedding] using A.closure_boundaryPrime_inter_of_ne hD hab
-  rw [← M.intersectionBilinForm_picardMarking, M.picardMarking_boundaryClass,
-    M.picardMarking_boundaryClass, ← hp i, ← hp j]
-  exact BoundaryCycle.intersectionBilinForm_eq_of_nodal_cycle hD
-    PrestableFamily.atWorstNodalOfRelativeDimensionOne hnef hsq p
-    ⟨A.ambientNode, A.ambientNode_injective⟩ hsupport hinc i j
 
 variable [Scheme.IsRationalOver (M.surface ↘ Spec (CommRingCat.of k))]
 
 local notation "d[" h "]" => M.boundaryClass h
 local notation "δ[" h "]" => ∑ j, d[h] j
-
-/-- The sum of the marked anticanonical cycle classes is characteristic. -/
-theorem isCharacteristic_sum_boundaryClass (hD : (D).IsEffectiveCartier)
-    (hcan : classOf(hD) = K⁻¹) :
-    B.IsCharacteristic (δ[hD]) := by
-  let : Smooth f := SmoothOfRelativeDimension.smooth 2 f
-  have hform : Chow.intersectionBilinForm k M.surface = Chow.classIntersectionForm k
-      (topologicalKrullDim_eq_of_smoothOfRelativeDimension f (n := 2)).le := by
-    ext x y
-    simp only [Chow.intersectionBilinForm_apply, Chow.classIntersectionForm_apply]
-  have hchar := Chow.isCharacteristic_canonicalBundle_of_isRationalOver k M.surface
-  have hneg := BilinForm.isCharacteristic_neg_iff.mpr hchar
-  apply M.marking.isCharacteristic_apply_iff.mp
-  have hsum : M.marking (δ[hD]) = -Additive.ofMul K := by
-    rw [← M.picardMarking_apply, M.picardMarking_sum_boundaryClass, hcan, ofMul_inv]
-  exact hsum.symm ▸ hform.symm ▸ hneg
 
 open SignedBoundaryIsometryGroup
 

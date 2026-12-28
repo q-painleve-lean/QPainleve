@@ -9,8 +9,9 @@ public import QPainleve.SignedClusterModularGroup.Realization.Surjectivity.Perio
 
 import QPainleve.SignedClusterModularGroup.Realization.Anticanonical
 import QPainleve.SignedClusterModularGroup.Realization.NodalFiber
-import QPainleve.SignedClusterModularGroup.Realization.PairIso.Torelli
+import QPainleve.SignedClusterModularGroup.Boundary.Torelli
 import QPainleve.AlgebraicGeometry.SurfacePair.Numerics
+import QPainleve.AlgebraicGeometry.SurfacePair.RationalSurface
 
 /-!
 # Realizing signed Picard actions at generic centers
@@ -100,11 +101,14 @@ theorem exists_root_free_pair_iso_of_signed_boundary_isometry
   obtain ⟨_, hnef₁, hsq₁⟩ := hnum c₁
   let := hm₀.isRationalOver
   let := hm₁.isRationalOver
-  exact ⟨c₀, c₁, hm₀, hm₁, fun _ w ↦ hword w, hprim₀, hnef₀, hsq₀, hroot₀, hroot₁,
+  refine ⟨c₀, c₁, hm₀, hm₁, fun _ w ↦ hword w, hprim₀, hnef₀, hsq₀, hroot₀, hroot₁,
     MarkedPair.exists_pairIso_of_signed_boundary_isometry
       (P₀ := (M c₀).toMarkedPair) (P₁ := (M c₁).toMarkedPair)
       (hD c₀) (hD c₁) (hm₀.canonicalClass (hD c₀)) (hm₁.canonicalClass (hD c₁))
-      (hmark c₀) (hmark c₁) hnef₁ hsq₁ g hg₀ hg₁
-      (fun z hz ↦ (hroot₀ z hz).elim) (fun z hz ↦ (hroot₁ z hz).elim) hperiod⟩
+      (hmark c₀) (hmark c₁) hnef₁ hsq₁ g
+      (fun z hz ↦ (hroot₀ z hz).elim) (fun z hz ↦ (hroot₁ z hz).elim) ?_⟩
+  rw [(hD c₁).anticanonicalBoundaryPeriod_eq_boundaryPeriod _ _ hg₁,
+    (hD c₀).anticanonicalBoundaryPeriod_eq_boundaryPeriod _ _ hg₀]
+  exact hperiod
 
 end QPainleve.SignedClusterModularGroup.CompleteToricPresentation

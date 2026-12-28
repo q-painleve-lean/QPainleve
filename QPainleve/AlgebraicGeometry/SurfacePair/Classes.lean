@@ -14,7 +14,6 @@ import QPainleve.AlgebraicGeometry.Chow.Nef.Boundary
 import QPainleve.AlgebraicGeometry.Curves.Node.Cartier
 import QPainleve.AlgebraicGeometry.Curves.Node.Period.Isometry
 import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef.Pullback
-import QPainleve.LinearAlgebra.BilinearForm.Isometry
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
 
 /-!
@@ -90,6 +89,13 @@ instance prestable_boundaryImage : PrestableFamily (P.boundaryIdeal.subscheme �
       (P.boundary ↘ Spec (.of k)) := HomIsOver.comp_over
   exact (MorphismProperty.cancel_left_of_respectsIso (P := @PrestableFamily)
     P.boundaryImageIso.hom _).mp (by rw [h]; infer_instance)
+
+/-- The support of a prestable boundary is connected. -/
+theorem isConnected_support_boundaryIdeal :
+    _root_.IsConnected (P.boundaryIdeal.support : Set P.surface) := by
+  let : ConnectedSpace P.boundaryIdeal.subscheme :=
+    GeometricallyConnected.connectedSpace_of_subsingleton (P.boundaryIdeal.subscheme ↘ S)
+  simpa only [range_subschemeι] using isConnected_range P.boundaryIdeal.subschemeι.continuous
 
 /-- The subscheme of a prestable boundary is at worst nodal over the ground field. -/
 theorem boundaryIdeal_nodal :
@@ -206,6 +212,26 @@ theorem picardMarking_boundaryClass (hM : M.boundaryIdeal.IsEffectiveCartier) (j
       Additive.ofMul (LineBundleClass.primeDivisorClass (M.boundaryPrime hM j)) := by
   simp [boundaryClass]
 
+/-- A marked Picard pullback takes each numbered boundary class to the class
+at the inverse image of that component under the induced action on branches. -/
+theorem picard_boundaryClass {L₁ : Type u} [AddCommGroup L₁] {B₁ : LinearMap.BilinForm ℤ L₁}
+    {N : MarkedPair k n B₁} {I : B₁.IsometryEquiv B₀} (e : M.pair ≅ N.pair)
+    (hpic : ∀ a, M.picardMarking (I a) =
+      Additive.ofMul (LineBundleClass.pullback (SurfacePair.surfaceIso e).hom
+        (N.picardMarking a).toMul))
+    (hM : M.boundaryIdeal.IsEffectiveCartier) (hN : N.boundaryIdeal.IsEffectiveCartier)
+    (j : ZMod n) :
+    I (N.boundaryClass hN j) = M.boundaryClass hM
+      (cycleVertexPerm ((SurfacePair.boundaryIso e).boundaryCycleAction M.cycle N.cycle)⁻¹ j) := by
+  let g := (SurfacePair.boundaryIso e).boundaryCycleAction M.cycle N.cycle
+  have hprime := M.map_boundaryPrime hM hN e (cycleVertexPerm g⁻¹ j)
+  rw [← Equiv.Perm.mul_apply, ← map_mul, mul_inv_cancel, map_one, Equiv.Perm.one_apply] at hprime
+  apply M.picardMarking.injective
+  rw [hpic, N.picardMarking_boundaryClass, M.picardMarking_boundaryClass, toMul_ofMul]
+  exact congrArg Additive.ofMul (hprime ▸
+    LineBundleClass.pullback_primeDivisorClass_mapOfIsOpenImmersion
+      (SurfacePair.surfaceIso e).hom (M.boundaryPrime hM (cycleVertexPerm g⁻¹ j)))
+
 variable {P : MarkedPair k n B₀}
 
 /-- In the Picard marking the sum of the numbered boundary classes is the
@@ -231,11 +257,7 @@ theorem boundaryClass_injective_of_nef_square_zero (M : MarkedPair k n B₀)
     (hnef : LineBundleClass.IsNef k (M.surface ↘ S) classOf(hD))
     (hsq : Chow.classIntersectionNumber k M.surface classOf(hD) classOf(hD) = 0) :
     Function.Injective (M.boundaryClass hD) := by
-  let : ConnectedSpace M.boundaryIdeal.subscheme :=
-    GeometricallyConnected.connectedSpace_of_subsingleton (M.boundaryIdeal.subscheme ↘ S)
-  have hconn : _root_.IsPreconnected (M.boundaryIdeal.support : Set M.surface) := by
-    rw [← range_subschemeι]
-    exact isPreconnected_range M.boundaryIdeal.subschemeι.continuous
+  have hconn := M.isConnected_support_boundaryIdeal.isPreconnected
   intro i j hij
   have hclass := congrArg M.picardMarking hij
   rw [M.picardMarking_boundaryClass, M.picardMarking_boundaryClass] at hclass

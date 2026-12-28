@@ -15,6 +15,7 @@ import QPainleve.SignedClusterModularGroup.Realization.NodalFiber
 import QPainleve.SignedClusterModularGroup.Realization.Presentation.Group
 import QPainleve.AlgebraicGeometry.SurfacePair.Numerics
 import QPainleve.AlgebraicGeometry.SurfacePair.PrimeClass
+import QPainleve.AlgebraicGeometry.SurfacePair.RationalSurface
 
 /-!
 # Signed loop substitutions in numbered Picard coordinates

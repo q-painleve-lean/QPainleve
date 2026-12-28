@@ -241,10 +241,7 @@ private theorem survivingRayOffsetsOfIntersectionMatrix_eq
     rw [← comap_comp, he, p₀.support_comap]
   let enum := (eFin).toEquiv.trans ((u).trans
     (Fan.internalBlowupBoundaryPrimeEquivOfIso k₀ Q.regular b Q.rays center[c₀] e.symm hE))
-  let : ConnectedSpace M₀.boundaryIdeal.subscheme :=
-    GeometricallyConnected.connectedSpace_of_subsingleton (M₀.boundaryIdeal.subscheme ↘ S)
-  have hconn : _root_.IsConnected (M₀.boundaryIdeal.support : Set M₀.surface) := by
-    simpa only [range_subschemeι] using isConnected_range M₀.boundaryIdeal.subschemeι.continuous
+  have hconn := M₀.isConnected_support_boundaryIdeal
   let : Y.Over S := ⟨T.toBase ≫ (M₀.surface ↘ S)⟩
   let : IsIntegral Y := hT.isClosedPointTower.isIntegral (M₀.surface ↘ S)
   let : IsNoetherian Y := T.isNoetherian

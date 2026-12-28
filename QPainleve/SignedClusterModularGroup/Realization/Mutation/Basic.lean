@@ -185,12 +185,7 @@ theorem FiberRealization.exists_mutate
       p.projection ≫ (surfaceIso R.iso).hom = e.hom ≫ q.projection ∧
       q.boundaryMap (T₁.componentGenericPoint (r₁.symm (shear (r₀ o₀)))) =
         N'.cycle.componentGenericPoint j := by
-  let : ConnectedSpace M.boundary :=
-    GeometricallyConnected.connectedSpace_of_subsingleton (f := M.boundary ↘ S)
-  have hconn : _root_.IsConnected (M.boundaryIdeal.support : Set M.surface) := by
-    rw [SurfacePair.boundaryIdeal, M.pair.hom.left.support_ker,
-      M.pair.hom.left.isClosedEmbedding.isClosed_range.closure_eq]
-    exact isConnected_range M.pair.hom.left.continuous
+  have hconn := M.isConnected_support_boundaryIdeal
   have hpOver := congrArg (e₀.hom ≫ ·) p.projection_over.symm
   have hqOver := congrArg (e₁.hom ≫ ·) q.projection_over.symm
   simp only [hp₀, hq₁, Category.assoc, Iso.hom_inv_id_assoc] at hpOver hqOver

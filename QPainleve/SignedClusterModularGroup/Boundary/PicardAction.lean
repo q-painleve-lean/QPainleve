@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.SignedClusterModularGroup.Boundary.Isometry
-public import QPainleve.SignedClusterModularGroup.Realization.Surface
+public import QPainleve.AlgebraicGeometry.SurfacePair.Basic
 
 /-!
 # Pair isomorphisms with a prescribed signed Picard action

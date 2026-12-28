@@ -33,8 +33,8 @@ variable {X : Scheme.{u}} [X.Over (Spec (CommRingCat.of K))] [IsIntegral X] [X.I
 /-- A closed boundary in its original ambient surface. -/
 @[expose, implicit_reducible, simps pair]
 def SurfacePair.ofBoundary : SurfacePair K where
-  pair := Arrow.mk (Over.homMk (U := Over.mk (D.subscheme ↘ S)) (V := Over.mk (X ↘ S))
-    D.subschemeι (D.over_eq_subschemeι_comp.symm))
+  pair := Arrow.mk (X := Over.mk (D.subscheme ↘ S)) (Y := Over.mk (X ↘ S))
+    (D.subschemeι.asOver S)
   closedImmersion := inferInstanceAs (IsClosedImmersion D.subschemeι)
   integral := inferInstanceAs (IsIntegral X)
   smooth := inferInstanceAs (SmoothOfRelativeDimension 2 (X ↘ S))

@@ -8,9 +8,8 @@ module
 public import QPainleve.SignedClusterModularGroup.Examples.ElevenVertex.Relations
 public import QPainleve.SignedClusterModularGroup.Realization.Relations.PicardAction
 
-import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Basic
 import QPainleve.SignedClusterModularGroup.Realization.NodalFiber
-import QPainleve.SignedClusterModularGroup.Realization.Reflection
+import QPainleve.AlgebraicGeometry.SurfacePair.RationalSurface
 
 /-!
 # The eleven-vertex word under Picard pullback

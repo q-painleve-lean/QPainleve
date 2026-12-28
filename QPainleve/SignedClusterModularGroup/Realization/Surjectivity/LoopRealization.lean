@@ -9,7 +9,7 @@ public import QPainleve.Algebra.Cluster.Word.Center
 public import QPainleve.Algebra.Cluster.Word.ModularGroup
 public import QPainleve.Algebra.Cluster.Word.RationalMap
 public import QPainleve.SignedClusterModularGroup.Realization.Basic
-public import QPainleve.SignedClusterModularGroup.Realization.PairIso.PicardAction
+public import QPainleve.SignedClusterModularGroup.Boundary.PicardAction
 
 /-!
 # Loops realizing signed Picard actions

@@ -12,6 +12,7 @@ import QPainleve.Geometry.Toric.Fan.Picard.Contraction.ChargeKernel
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 import QPainleve.SignedClusterModularGroup.Realization.NodalFiber
 import QPainleve.SignedClusterModularGroup.Realization.Presentation.Boundary
+import QPainleve.AlgebraicGeometry.SurfacePair.RationalSurface
 
 /-!
 # Charge coordinates in a fixed Picard marking

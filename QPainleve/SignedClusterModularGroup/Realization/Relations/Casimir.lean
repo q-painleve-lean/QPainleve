@@ -14,8 +14,8 @@ import QPainleve.SignedClusterModularGroup.Boundary.RotationKernel
 import QPainleve.SignedClusterModularGroup.Realization.NodalFiber
 import QPainleve.SignedClusterModularGroup.Realization.Presentation.Casimir
 import QPainleve.SignedClusterModularGroup.Realization.Presentation.FieldSpecialization
-import QPainleve.SignedClusterModularGroup.Realization.Reflection
 import TauCeti.LinearAlgebra.SesquilinearForm.TorsionFree
+import QPainleve.AlgebraicGeometry.SurfacePair.RationalSurface
 
 /-!
 # Casimir detection of signed cluster relations

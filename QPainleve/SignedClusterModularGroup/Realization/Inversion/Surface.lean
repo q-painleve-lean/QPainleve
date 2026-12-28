@@ -16,7 +16,7 @@ Inversion reverses the numbering and inverts the evaluation coordinates.
 
 public noncomputable section
 
-open AlgebraicGeometry
+open AlgebraicGeometry CategoryTheory
 
 universe u
 
@@ -56,6 +56,17 @@ theorem invert_picardMarking (a : L) :
 @[simp]
 theorem invert_cycle :
     M.invert.cycle = M.cycle.reverse := (rfl)
+
+/-- Reversing the cycle and inverting the evaluation twice restores the marked surface. -/
+@[simp] theorem invert_invert : M.invert.invert = M := by
+  have h : invX ≫ invX = 𝟙 _ := by
+    rw [← QPainleve.CharacterTorus.map_comp, ← QPainleve.CharacterTorus.map_id]
+    congr 1
+    ext x
+    exact neg_neg _
+  simp only [invert, compEvaluation, withEvaluation,
+    Scheme.RationalMap.compHom_compHom, h, Scheme.RationalMap.compHom_id]
+  exact congrArg (fun c ↦ { M with cycle := c }) M.cycle.reverse_reverse
 
 end MarkedSurface
 

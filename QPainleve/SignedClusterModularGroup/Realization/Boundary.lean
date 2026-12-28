@@ -53,14 +53,8 @@ theorem picard_boundaryClass (R : FiberRealization M N F I g)
     (hM : M.boundaryIdeal.IsEffectiveCartier) (hN : N.boundaryIdeal.IsEffectiveCartier)
     (j : ZMod n) :
     I (N.boundaryClass hN j) = M.boundaryClass hM (cycleVertexPerm g⁻¹ j) := by
-  have hprime := M.map_boundaryPrime hM hN R.iso (cycleVertexPerm g⁻¹ j)
-  rw [R.boundaryAction_eq, ← Equiv.Perm.mul_apply, ← map_mul, mul_inv_cancel, map_one,
-    Equiv.Perm.one_apply] at hprime
-  apply M.picardMarking.injective
-  rw [R.picard_eq, N.picardMarking_boundaryClass, M.picardMarking_boundaryClass, toMul_ofMul]
-  exact congrArg Additive.ofMul (hprime ▸
-    LineBundleClass.pullback_primeDivisorClass_mapOfIsOpenImmersion
-      (SurfacePair.surfaceIso R.iso).hom (M.boundaryPrime hM (cycleVertexPerm g⁻¹ j)))
+  simpa only [R.boundaryAction_eq] using
+    M.toMarkedPair.picard_boundaryClass (N := N.toMarkedPair) (I := I) R.iso R.picard_eq hM hN j
 
 end FiberRealization
 

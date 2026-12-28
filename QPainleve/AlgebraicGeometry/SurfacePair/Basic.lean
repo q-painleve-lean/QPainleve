@@ -10,9 +10,9 @@ public import QPainleve.AlgebraicGeometry.Curves.Node.CycleAction
 public import Mathlib.LinearAlgebra.BilinearForm.IsometryEquiv
 public import Mathlib.LinearAlgebra.PerfectPairing.Basic
 
-import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Basic
-import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
-import TauCeti.LinearAlgebra.BilinearForm.Isometry.Basic
+import QPainleve.AlgebraicGeometry.IdealSheaf.Arrow
+import QPainleve.CategoryTheory.Arrow
+import QPainleve.LinearAlgebra.BilinearForm.Isometry
 
 /-!
 # Marked surfaces with numbered nodal boundary
@@ -64,9 +64,7 @@ attribute [instance] integral closedImmersion projective
 
 instance : SmoothOfRelativeDimension 2 (M.surface ↘ S) := M.smooth
 
-instance : M.surface.IsSeparated := by
-  rw [Scheme.isSeparated_iff, ← Limits.terminal.comp_from (M.surface ↘ S)]
-  infer_instance
+instance : M.surface.IsSeparated := Scheme.IsSeparated.of_isSeparated (M.surface ↘ S)
 
 instance : IsNoetherian M.surface := isNoetherian_of_finiteType (M.surface ↘ S)
 
@@ -83,16 +81,13 @@ variable {M} {N O : SurfacePair k}
 def surfaceIso (e : M.pair ≅ N.pair) : M.surface ≅ N.surface :=
   (Arrow.rightFunc ⋙ Over.forget S).mapIso e
 
+/-- The ambient map is the right component of the underlying arrow morphism. -/
+theorem surfaceIso_hom (e : M.pair ≅ N.pair) : (surfaceIso e).hom = e.hom.right.left := (rfl)
+
 /-- A pair isomorphism is determined by the map of ambient surfaces. -/
 theorem surfaceIso_injective : Function.Injective (surfaceIso (M := M) (N := N)) := by
   intro e f h
-  have hr : e.hom.right = f.hom.right :=
-    Over.OverMorphism.ext (congrArg Iso.hom h)
-  apply Iso.ext
-  refine Arrow.hom_ext _ _ (Over.OverMorphism.ext ?_) hr
-  apply (cancel_mono N.pair.hom.left).mp
-  exact congrArg Over.Hom.left ((Arrow.w e.hom).trans
-    ((congrArg (M.pair.hom ≫ ·) hr).trans (Arrow.w f.hom).symm))
+  exact Iso.ext (Arrow.right_left_injective (congrArg Iso.hom h))
 
 variable (M N) in
 /-- A surface isomorphism over the ground field that pulls back the target boundary ideal to
@@ -101,22 +96,14 @@ theorem existsUnique_pairIso_of_boundaryIdeal (g : M.surface ≅ N.surface)
     (hover : g.hom ≫ (N.surface ↘ S) = M.surface ↘ S)
     (hker : N.boundaryIdeal.comap g.hom = M.boundaryIdeal) :
     ∃! e : M.pair ≅ N.pair, (surfaceIso e).hom = g.hom := by
-  obtain ⟨d, hd⟩ := N.pair.hom.left.ker.exists_iso_of_comap_eq_ker g M.pair.hom.left hker
-  let d' := d ≪≫ (asIso N.pair.hom.left.toImage).symm
-  have hi : N.pair.hom.left.toImage ≫ N.pair.hom.left.ker.subschemeι = N.pair.hom.left :=
-    N.pair.hom.left.toImage_imageι
-  have hd' : d'.hom ≫ N.pair.hom.left = M.pair.hom.left ≫ g.hom := by
-    simpa only [d', Iso.trans_hom, Iso.symm_hom, ← hi, Category.assoc, asIso_inv,
-      IsIso.inv_hom_id_assoc] using hd
-  have hdOver : d'.hom ≫ N.pair.left.hom = M.pair.left.hom := by
-    have hover' : g.hom ≫ N.pair.right.hom = M.pair.right.hom := hover
-    rw [← Over.w N.pair.hom, ← Category.assoc, hd', Category.assoc, hover', Over.w M.pair.hom]
-  let e := Arrow.isoMk (Over.isoMk d' hdOver) (Over.isoMk g hover) (by ext1; exact hd')
-  exact ⟨e, rfl, fun _ h ↦ surfaceIso_injective (Iso.ext h)⟩
+  exact IsClosedImmersion.existsUnique_arrowIso_of_comap_ker M.pair N.pair g hover hker
 
 /-- The boundary isomorphism underlying an isomorphism of surface pairs. -/
 def boundaryIso (e : M.pair ≅ N.pair) : M.boundary ≅ N.boundary :=
   (Arrow.leftFunc ⋙ Over.forget S).mapIso e
+
+/-- The boundary map is the left component of the underlying arrow morphism. -/
+theorem boundaryIso_hom (e : M.pair ≅ N.pair) : (boundaryIso e).hom = e.hom.left.left := (rfl)
 
 instance (e : M.pair ≅ N.pair) : (surfaceIso e).hom.IsOver S :=
   ⟨Over.w e.hom.right⟩
@@ -235,20 +222,10 @@ theorem existsUnique_pairIso_of_image (M N : SurfacePair k)
       Arrow.mk (N.boundaryIdeal.subschemeι.asOver S)) :
     ∃! f : M.pair ≅ N.pair, (surfaceIso f).hom = e.hom.right.left ∧
       imagePairIso f = (Arrow.leftFunc ⋙ Over.forget S).mapIso e := by
-  let i (P : SurfacePair k) : P.pair ≅ Arrow.mk (P.boundaryIdeal.subschemeι.asOver S) :=
-    Arrow.isoMk (Over.isoMk P.boundaryImageIso (by
-      change P.boundaryImageIso.hom ≫ (P.boundaryIdeal.subscheme ↘ S) = P.boundary ↘ S
-      exact HomIsOver.comp_over)) (Iso.refl _) (by
-      ext1
-      exact P.boundaryImageIso_hom_comp.trans (Category.comp_id _).symm)
-  let f := i M ≪≫ e ≪≫ (i N).symm
-  have hf : (surfaceIso f).hom = e.hom.right.left := by
-    change 𝟙 M.surface ≫ e.hom.right.left ≫ 𝟙 N.surface = _
-    rw [Category.id_comp]
-    exact Category.comp_id _
+  obtain ⟨f, hf, hu⟩ := IsClosedImmersion.existsUnique_arrowIso_of_image M.pair N.pair e
   refine ⟨f, ⟨hf, Iso.ext ((cancel_mono N.boundaryIdeal.subschemeι).mp ?_)⟩,
-    fun _ h ↦ surfaceIso_injective (Iso.ext (h.1.trans hf.symm))⟩
-  rw [imagePairIso_hom_comp, hf]
+    fun _ h ↦ hu _ h.1⟩
+  rw [imagePairIso_hom_comp, surfaceIso_hom, hf]
   exact (congrArg Over.Hom.left (Arrow.w e.hom)).symm
 
 end SurfacePair
@@ -295,6 +272,7 @@ theorem picardMarking_apply (a : L) :
   (rfl)
 
 /-- The Picard marking sends the fixed form to the intersection form on the surface. -/
+@[simp high]
 theorem intersectionBilinForm_picardMarking (x y : L) :
     Chow.intersectionBilinForm k M.surface (M.picardMarking x) (M.picardMarking y) = B x y :=
   M.marking.map_app y x
@@ -314,22 +292,8 @@ theorem isSymm : B.IsSymm :=
 
 /-- A perfect pairing on the marked lattice gives a perfect Picard intersection pairing. -/
 theorem isPerfPair_intersectionForm [B.IsPerfPair] :
-    (Chow.intersectionBilinForm k M.surface).IsPerfPair := by
-  refine LinearMap.IsPerfPair.congr B M.marking.toLinearEquiv.symm
-    M.marking.toLinearEquiv.symm _ (LinearMap.ext₂ fun x y ↦ ?_)
-  simpa only [LinearMap.compl₁₂_apply, LinearEquiv.symm_symm, LinearEquiv.coe_toLinearMap,
-    LinearMap.BilinForm.IsometryEquiv.coe_toLinearEquiv] using M.marking.map_app y x
-
-/-- The marked lattice of a rational surface over an algebraically closed field has a
-perfect pairing. -/
-theorem isPerfPair_of_isRationalOver [IsAlgClosed k] [Scheme.IsRationalOver (M.surface ↘ S)] :
-    B.IsPerfPair := by
-  let := Chow.isPerfPair_intersectionBilinForm_of_isRationalOver k M.surface
-  refine LinearMap.IsPerfPair.congr (Chow.intersectionBilinForm k M.surface)
-    M.picardMarking M.picardMarking B
-    (LinearMap.ext₂ fun x y ↦ ?_)
-  change B (M.marking.symm x) (M.marking.symm y) = _
-  exact M.marking.symm.map_app y x
+    (Chow.intersectionBilinForm k M.surface).IsPerfPair :=
+  M.marking.isPerfPair_iff.mp inferInstance
 
 end MarkedPair
 
