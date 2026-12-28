@@ -10,7 +10,6 @@ public import QPainleve.LinearAlgebra.Matrix.RowImage
 public import QPainleve.RingTheory.Ideal.Section
 public import Mathlib.Algebra.Polynomial.AlgebraMap
 import TauCeti.Data.Fin.Tuple.Basic
-import Mathlib.Tactic.Ring
 
 /-!
 # Recovering the marked spectral point on the torus

@@ -23,23 +23,21 @@ open scoped Matrix
 
 namespace QPainleve.ToricQConnection.Quadratic.Data
 
-variable {R : Type*} [CommRing R] (P : Data R) (ha : P.a.natDegree ≤ 2) (hb : P.b.natDegree ≤ 4)
-
-include ha
+variable {R : Type*} [CommRing R] (P : Data R)
 
 /-- Degree bound for the first diagonal entry. -/
-theorem natDegree_diagonalEntry : P.diagonalEntry.natDegree ≤ 2 := by
+theorem natDegree_diagonalEntry {n : ℕ} (ha : P.a.natDegree ≤ n) (hn : 1 ≤ n) :
+    P.diagonalEntry.natDegree ≤ n := by
   nontriviality R
   rw [diagonalEntry_def]
   apply (natDegree_sub_le _ _).trans
   refine max_le ?_ ha
   apply (natDegree_sub_le _ _).trans
-  exact max_le ((natDegree_mul_C_le _ _).trans (by simp)) (by simp)
-
-include hb
+  exact max_le ((natDegree_mul_C_le _ _).trans (by simpa using hn)) (by simp)
 
 /-- The first monic division gives a polynomial of degree at most three. -/
-theorem natDegree_quotient : P.quotient.natDegree ≤ 3 := by
+theorem natDegree_quotient (ha : P.a.natDegree ≤ 4) (hb : P.b.natDegree ≤ 4) :
+    P.quotient.natDegree ≤ 3 := by
   nontriviality R
   rw [quotient_def, natDegree_divByMonic _ (monic_X_sub_C _), natDegree_X_sub_C]
   apply Nat.sub_le_iff_le_add.mpr
@@ -47,26 +45,30 @@ theorem natDegree_quotient : P.quotient.natDegree ≤ 3 := by
   refine max_le ((natDegree_add_le _ _).trans (max_le ?_ ?_)) hb
   · rw [← map_pow, natDegree_C]
     decide
-  · exact (natDegree_mul_C_le _ _).trans (ha.trans (by decide))
+  · exact (natDegree_mul_C_le _ _).trans ha
 
 /-- The second monic division brings the upper-right entry back to degree two. -/
-theorem natDegree_upper : P.upper.natDegree ≤ 2 := by
+theorem natDegree_upper (ha : P.a.natDegree ≤ 3) (hb : P.b.natDegree ≤ 4) :
+    P.upper.natDegree ≤ 2 := by
   nontriviality R
   rw [upper_def, natDegree_divByMonic _ (monic_X_sub_C _), natDegree_X_sub_C]
   apply Nat.sub_le_iff_le_add.mpr
   apply (natDegree_sub_le _ _).trans
   refine max_le ((natDegree_C_mul_le _ _).trans ((natDegree_sub_le _ _).trans ?_))
-    (P.natDegree_quotient ha hb)
+    (P.natDegree_quotient (ha.trans (by decide)) hb)
   rw [natDegree_C]
-  exact max_le (by decide) ((P.natDegree_diagonalEntry ha).trans (by decide))
+  exact max_le (by decide) (P.natDegree_diagonalEntry ha (by decide))
+
+variable (ha : P.a.natDegree ≤ 2) (hb : P.b.natDegree ≤ 4)
+include ha hb
 
 /-- Every entry has degree at most two. -/
 theorem natDegree_matrix (i j : Fin 2) : (P.matrix i j).natDegree ≤ 2 := by
   nontriviality R
   rw [matrix_def]
   fin_cases i <;> fin_cases j
-  · exact P.natDegree_diagonalEntry ha
-  · exact P.natDegree_upper ha hb
+  · exact P.natDegree_diagonalEntry ha (by decide)
+  · exact P.natDegree_upper (ha.trans (by decide)) hb
   · change ((X - C P.mark) * (X - C P.ξ)).natDegree ≤ 2
     exact natDegree_mul_le.trans (by simp)
   · change (C (P.w : R) - C P.correction * (X - C P.ξ)).natDegree ≤ 2
@@ -84,21 +86,31 @@ theorem natDegree_matrix (i j : Fin 2) : (P.matrix i j).natDegree ≤ 2 := by
     (P.matrix.map (fun f ↦ f.coeff 2)).charpoly =
       X ^ 2 + C (P.a.coeff 2) * X + C (P.b.coeff 4) := by
   nontriviality R
-  have ht := congrArg (fun f : R[X] ↦ f.coeff 2) P.trace_matrix
-  simp only [Matrix.trace_fin_two, coeff_add, coeff_neg] at ht
-  rw [Matrix.charpoly_fin_two, P.det_quadratic ha hb, Matrix.trace_fin_two,
-    Matrix.map_apply, Matrix.map_apply, ht, map_neg, neg_mul, sub_neg_eq_add]
+  have ht := AddMonoidHom.map_trace (lcoeff R 2) P.matrix
+  rw [P.trace_matrix, map_neg] at ht
+  rw [Matrix.charpoly_fin_two, P.det_quadratic ha hb]
+  erw [← ht, map_neg, neg_mul, sub_neg_eq_add]
+  rfl
+
+omit ha hb in
+/-- The characteristic polynomial over the whole base is the spectral equation. -/
+@[simp] theorem charpoly_matrix :
+    P.matrix.charpoly = X ^ 2 + C P.a * X + C P.b := by
+  nontriviality R
+  rw [Matrix.charpoly_fin_two, trace_matrix, det_matrix, map_neg, neg_mul, sub_neg_eq_add]
+
+omit ha hb in
+/-- Arbitrary scalar extension of the matrix carries the entire characteristic polynomial. -/
+theorem charpoly_map {S : Type*} [CommRing S] (φ : R[X] →+* S) :
+    (P.matrix.map φ).charpoly = X ^ 2 + C (φ P.a) * X + C (φ P.b) := by
+  rw [Matrix.charpoly_map, P.charpoly_matrix]
+  simp
 
 omit ha hb in
 /-- Characteristic polynomial of every finite fibre, including zero. -/
 @[simp] theorem charpoly_eval (x : R) :
     (P.matrix.map (eval x)).charpoly =
-      X ^ 2 + C (P.a.eval x) * X + C (P.b.eval x) := by
-  nontriviality R
-  change ((evalRingHom x).mapMatrix P.matrix).charpoly = _
-  rw [Matrix.charpoly_fin_two, ← RingHom.map_det, RingHom.mapMatrix_apply,
-    ← AddMonoidHom.map_trace, trace_matrix,
-    det_matrix, map_neg, map_neg, neg_mul, sub_neg_eq_add]
-  rfl
+      X ^ 2 + C (P.a.eval x) * X + C (P.b.eval x) :=
+  P.charpoly_map (evalRingHom x)
 
 end QPainleve.ToricQConnection.Quadratic.Data

@@ -24,7 +24,7 @@ namespace QPainleve.ToricQConnection.Quadratic
 
 /-- An affine spectral point with invertible second coordinate and a marked
 zero of the constant coefficient. The two base coordinates may coincide. -/
-structure Data (R : Type*) [CommRing R] where
+@[ext] structure Data (R : Type*) [CommRing R] where
   /-- Linear coefficient of the spectral equation. -/
   a : R[X]
   /-- Constant coefficient of the spectral equation. -/
@@ -43,6 +43,13 @@ structure Data (R : Type*) [CommRing R] where
 namespace Data
 
 variable {R : Type*} [CommRing R] (P : Data R)
+
+/-- The point condition gives the value prescribed for the remaining interpolation. -/
+theorem eval_a_at_point (P : Data R) :
+    P.a.eval P.ξ = -(P.w : R) - P.b.eval P.ξ * (↑P.w⁻¹ : R) := by
+  apply P.w.isUnit.mul_left_inj.mp
+  rw [sub_mul, mul_assoc, Units.inv_mul, mul_one]
+  linear_combination P.point
 
 /-- Divided difference of the spectral equation at the second coordinate. -/
 def quotient : R[X] :=
