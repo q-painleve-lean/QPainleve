@@ -5,10 +5,12 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import Mathlib.Algebra.Polynomial.Bivariate
 public import QPainleve.RingTheory.AdjoinRoot.Colon
 public import QPainleve.RingTheory.Ideal.Dual
 public import QPainleve.ToricQConnection.Spectral.Value
 import QPainleve.RingTheory.Ideal.Section
+import Mathlib.RingTheory.Polynomial.Ideal
 import TauCeti.RingTheory.AdjoinRoot.RegularSequence
 
 /-!
@@ -38,39 +40,23 @@ theorem pointIdeal_eq : pointIdeal f ξ w = Ideal.span {u, v} := by rfl
 
 variable {f ξ w} (hp : (f.eval (C w)).eval ξ = 0)
 
-/-- Evaluation at the specified point on the spectral chart. -/
-def pointEvaluation (hp : (f.eval (C w)).eval ξ = 0) : AdjoinRoot f →ₐ[R] R :=
-  liftAlgHom f (aeval ξ) w (by
-    have H := eval₂_at_apply (p := f) (aeval ξ).toRingHom (C w)
-    simpa [hp] using H)
-
-@[simp] theorem pointEvaluation_of (p : R[X]) :
-    pointEvaluation hp (of f p) = p.eval ξ := by
-  simp [pointEvaluation]
-
-@[simp] theorem pointEvaluation_root : pointEvaluation hp (root f) = w := by
-  simp [pointEvaluation]
-
-/-- On polynomial representatives, first evaluate the fibre and then the base variable. -/
-@[simp] theorem pointEvaluation_mk (p : R[X][X]) :
-    pointEvaluation hp (mk f p) = (p.eval (C w)).eval ξ := by
-  simpa [pointEvaluation] using (eval₂_at_apply (p := p) (aeval ξ).toRingHom (C w))
+/-- The point ideal consists of the functions vanishing at the chosen point. -/
+theorem mem_pointIdeal_iff {x : AdjoinRoot f} :
+    x ∈ pointIdeal f ξ w ↔ AdjoinRoot.evalEval hp x = 0 := by
+  obtain ⟨p, rfl⟩ := mk_surjective x
+  have h : Ideal.span {f} ≤ Ideal.span {C (X - C ξ), X - C (C w)} :=
+    (Ideal.span_singleton_le_iff_mem _).mpr
+      (mem_span_C_X_sub_C_X_sub_C_iff_eval_eval_eq_zero.mpr hp)
+  have he : pointIdeal f ξ w = Ideal.map (mk f) (Ideal.span {C (X - C ξ), X - C (C w)}) := by
+    rw [pointIdeal_eq, Ideal.map_span, Set.image_pair, mk_C, map_sub (mk f), mk_X, mk_C]
+  rw [he, AdjoinRoot.evalEval_mk]
+  exact (Ideal.mem_quotient_iff_mem h).trans mem_span_C_X_sub_C_X_sub_C_iff_eval_eval_eq_zero
 
 /-- The two differences cut out the full kernel, with no smoothness hypothesis. -/
 theorem ker_pointEvaluation :
-    RingHom.ker (pointEvaluation hp : AdjoinRoot f →+* R) = pointIdeal f ξ w := by
-  have hs : ∀ {T : Type _} [CommRing T] [Algebra R T] (g h : AdjoinRoot f →ₐ[R] T),
-      (∀ a ∈ ({of f X, root f} : Set (AdjoinRoot f)), g a = h a) → g = h := by
-    intro T _ _ g h he
-    exact algHom_ext' (Polynomial.algHom_ext (he _ (by simp))) (he _ (by simp))
-  rw [(pointEvaluation hp).ker_eq_span_of_ext hs, Set.image_pair, pointIdeal_eq]
-  simp [AdjoinRoot.algebraMap_eq', Polynomial.algebraMap_eq]
-
-/-- The point ideal consists of the functions vanishing at the chosen point. -/
-theorem mem_pointIdeal_iff {x : AdjoinRoot f} :
-    x ∈ pointIdeal f ξ w ↔ pointEvaluation hp x = 0 := by
-  rw [← ker_pointEvaluation hp, RingHom.mem_ker]
-  rfl
+    RingHom.ker (AdjoinRoot.evalEval hp) = pointIdeal f ξ w := by
+  ext x
+  exact (mem_pointIdeal_iff hp).symm
 
 include hp in
 /-- Numerators for maps out of the point ideal, with base difference as denominator. -/
