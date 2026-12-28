@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.Algebra.Module.LinearMap.Index
-import TauCeti.LinearAlgebra.Exact
+public import TauCeti.LinearAlgebra.Exact
 
 /-!
 # Index of a linear map on a binary product
@@ -23,19 +23,15 @@ namespace LinearMap
 
 variable {R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
 
-/-- A surjective comparison with finite kernel transfers finiteness of
-the cokernel from the composite to the original map. -/
-theorem finite_cokernel_of_comp_surjective
+/-- The cokernel is finite when both the comparison kernel and the image
+of the induced map on cokernels are finite. -/
+theorem finite_cokernel_of_comp
     {N W : Type*} [AddCommGroup N] [Module R N] [AddCommGroup W] [Module R W]
-    (f : M →ₗ[R] N) (p : N →ₗ[R] W) (hs : Function.Surjective p)
-    [Module.Finite R (ker p)] [Module.Finite R (W ⧸ LinearMap.range (p ∘ₗ f))] :
+    (f : M →ₗ[R] N) (p : N →ₗ[R] W)
+    [Module.Finite R (ker p)] [Module.Finite R (LinearMap.range (f.cokerToCokerComp p))] :
     Module.Finite R (N ⧸ LinearMap.range f) := by
-  refine Module.Finite.of_exact (f.exact_kerToCoker_cokerToCokerComp p) ?_
-  have : Subsingleton (W ⧸ LinearMap.range p) := by
-    rw [range_eq_top.mpr hs]
-    infer_instance
-  rw [← range_eq_top, ← (f.exact_cokerToCokerComp_factor p).linearMap_ker_eq]
-  exact ker_eq_top.mpr (Subsingleton.elim _ _)
+  exact Module.Finite.of_exact (f.exact_kerToCoker_cokerToCokerComp p).rangeRestrict
+    (surjective_rangeRestrict _)
 
 section Ring
 

@@ -7,9 +7,7 @@ module
 
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.IndependentLifts
 public import QPainleve.Algebra.Module.LinearMap.Index
-import TauCeti.LinearAlgebra.Submodule.Quotient
-import TauCeti.LinearAlgebra.Pi.Map
-import TauCeti.LinearAlgebra.Exact
+public import QPainleve.LinearAlgebra.Quotient.Pi
 
 /-!
 # Comparing simultaneous quotient conditions
@@ -34,25 +32,6 @@ local notation "L" => (⨅ i, P i)
 local notation "U" => (⨅ i, Q i)
 local notation "Δ" => (LinearMap.pi fun i ↦ mkQ (Q i))
 local notation "J" => (LinearMap.piMap fun i ↦ toQuotient (P i) (Q i))
-
-/-- The kernel of the product of quotient projections consists of the
-individual intervals. -/
-noncomputable def kerPiFactorEquiv (h : Q ≤ P) :
-    ↥(ker (LinearMap.piMap fun i ↦ factor (h i))) ≃ₗ[R] ∀ i, (P i).Subquotient (Q i) := by
-  refine (kerPiMapEquiv _).trans (LinearEquiv.piCongrRight fun i ↦
-    (LinearEquiv.ofEq _ _ ?_).trans ((P i).quotientComapSubtypeEquivMapMkQ (Q i)).symm)
-  rw [factor, ker_mapQ, comap_id]
-
-@[simp] theorem toQuotient_kerPiFactorEquiv (h : Q ≤ P)
-    (x : ↥(ker (LinearMap.piMap fun i ↦ factor (h i)))) (i : ι) :
-    toQuotient (P i) (Q i) (kerPiFactorEquiv P Q h x i) = x.val i := by
-  let e := (P i).quotientComapSubtypeEquivMapMkQ (Q i)
-  have he (z : (P i).Subquotient (Q i)) : toQuotient (P i) (Q i) z = (e z).val := by
-    obtain ⟨y, rfl⟩ := Quotient.mk_surjective _ z
-    rw [toQuotient_mk]
-    exact (coe_quotientComapSubtypeEquivMapMkQ_mk _ _ y).symm
-  rw [he]
-  simp [kerPiFactorEquiv, e]
 
 /-- The diagonal on the common numerator, with values in the individual
 subquotients. Passing to the quotient by its kernel gives `simultaneous`. -/
@@ -164,7 +143,16 @@ theorem finite_cokernel_pi_mkQ (h : Q ≤ P)
   have hc : Module.Finite R ((∀ i, M ⧸ P i) ⧸ LinearMap.range (p ∘ₗ Δ)) := by
     rw [piMap_factor_comp_pi_mkQ P Q h]
     exact hq
-  exact finite_cokernel_of_comp_surjective _ p
-    (Function.Surjective.piMap fun i ↦ factor_surjective (h i))
+  have hs : Function.Surjective p := Function.Surjective.piMap fun i ↦ factor_surjective (h i)
+  have he : LinearMap.range ((Δ).cokerToCokerComp p) = ⊤ := by
+    have : Subsingleton ((∀ i, M ⧸ P i) ⧸ LinearMap.range p) := by
+      rw [range_eq_top.mpr hs]
+      infer_instance
+    rw [← ((Δ).exact_cokerToCokerComp_factor p).linearMap_ker_eq]
+    exact ker_eq_top.mpr (Subsingleton.elim _ _)
+  have : Module.Finite R (LinearMap.range ((Δ).cokerToCokerComp p)) := by
+    rw [he]
+    infer_instance
+  exact finite_cokernel_of_comp _ p
 
 end Submodule.Subquotient

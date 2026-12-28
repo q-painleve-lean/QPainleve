@@ -6,8 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.Quotient.Subquotient
-public import Mathlib.RingTheory.Noetherian.Defs
-import Mathlib.RingTheory.Finiteness.Finsupp
 
 /-!
 # Simultaneous restriction to a family of subquotients

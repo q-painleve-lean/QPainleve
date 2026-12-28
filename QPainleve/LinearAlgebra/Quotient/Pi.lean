@@ -6,7 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.LinearAlgebra.Pi.Map
-public import TauCeti.LinearAlgebra.Quotient.Subquotient
+public import QPainleve.LinearAlgebra.Quotient.Subquotient
+import TauCeti.LinearAlgebra.Submodule.Quotient
 import TauCeti.LinearAlgebra.Pi
 
 /-!
@@ -85,6 +86,33 @@ noncomputable def piEquiv :
   rw [LinearEquiv.symm_apply_eq]
   funext i
   rw [piEquiv_mk]
+
+section
+
+open LinearMap
+
+variable {V : Type*} [AddCommGroup V] [Module R V] (P Q : ι → Submodule R V)
+
+/-- The kernel of the product of quotient projections consists of the
+individual intervals. -/
+noncomputable def kerPiFactorEquiv (h : Q ≤ P) :
+    ↥(ker (LinearMap.piMap fun i ↦ factor (h i))) ≃ₗ[R] ∀ i, (P i).Subquotient (Q i) := by
+  refine (kerPiMapEquiv _).trans (LinearEquiv.piCongrRight fun i ↦
+    (LinearEquiv.ofEq _ _ ?_).trans ((P i).quotientComapSubtypeEquivMapMkQ (Q i)).symm)
+  rw [factor, ker_mapQ, comap_id]
+
+@[simp] theorem toQuotient_kerPiFactorEquiv (h : Q ≤ P)
+    (x : ↥(ker (LinearMap.piMap fun i ↦ factor (h i)))) (i : ι) :
+    toQuotient (P i) (Q i) (kerPiFactorEquiv P Q h x i) = x.val i := by
+  let e := (P i).quotientComapSubtypeEquivMapMkQ (Q i)
+  have he (z : (P i).Subquotient (Q i)) : toQuotient (P i) (Q i) z = (e z).val := by
+    obtain ⟨y, rfl⟩ := Quotient.mk_surjective _ z
+    rw [toQuotient_mk]
+    exact (coe_quotientComapSubtypeEquivMapMkQ_mk _ _ y).symm
+  rw [he]
+  simp [kerPiFactorEquiv, e]
+
+end
 
 end Subquotient
 
