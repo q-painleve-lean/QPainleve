@@ -93,7 +93,7 @@ theorem mem_iff_coefficient_eq_zero (s : ℤ) (x : M) :
     x ∈ P i s ↔ ∀ n < s, H.coefficient i hp hq n x = 0 := by
   simp only [coefficient_def]
   exact mem_iff_filtrationCoeff_eq_zero (H.antitone i) (H.exhaustive i)
-    (H.normalized_scalar i hp) sep s x
+    (fun n _ ↦ H.normalized_scalar i hp n) (fun n _ ↦ sep n) x
 
 /-- Each coefficient is onto, already on its defining step. -/
 theorem coefficient_surjective (s : ℤ) : Function.Surjective (H.coefficient i hp hq s) := by

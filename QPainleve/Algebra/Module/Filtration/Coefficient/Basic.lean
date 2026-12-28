@@ -179,19 +179,22 @@ theorem mem_iff_forall_filtrationCoeff_eq_zero
 
 section
 
-variable (ha : ∀ n, ∀ x ∈ F n, f x - c n • x ∈ F (n + 1))
-    (hu' : ∀ j, ∀ i < j, IsUnit (c j - c i))
-
 /-- On an exhaustive filtration, all lower coefficients detect membership in a step. -/
-theorem mem_iff_filtrationCoeff_eq_zero (s : ℤ) (x : M) :
-    x ∈ F s ↔ ∀ n < s, filtrationCoeff hF hex (fun n _ ↦ ha n) (hu' n) x = 0 := by
+theorem mem_iff_filtrationCoeff_eq_zero {s : ℤ}
+    (ha : ∀ i < s, ∀ x ∈ F i, f x - c i • x ∈ F (i + 1))
+    (hu' : ∀ j < s, ∀ i < j, IsUnit (c j - c i)) (x : M) :
+    x ∈ F s ↔ ∀ n (hn : n < s),
+      filtrationCoeff hF hex (fun k hk ↦ ha k (hk.trans_lt hn)) (hu' n hn) x = 0 := by
   obtain ⟨l, hl⟩ := (Submodule.mem_iSup_of_directed _ hF.directed_le).mp
     (show x ∈ ⨆ n, F n by rw [hex]; trivial)
   refine ⟨fun hx n hn ↦ ?_, fun hz ↦ ?_⟩
   · exact (filtrationCoeff_eq_zero_iff _ _ _ _ (hF hn.le hx)).mpr
       (hF (Int.add_one_le_of_lt hn) hx)
   · exact (mem_iff_forall_filtrationCoeff_eq_zero hF hex
-      (fun n _ ↦ ha n) (fun n _ ↦ hu' n) hl).mpr fun n hn ↦ hz n hn.2
+      ha (fun n hn ↦ hu' n hn.2) hl).mpr fun n hn ↦ hz n hn.2
+
+variable (ha : ∀ n, ∀ x ∈ F n, f x - c n • x ∈ F (n + 1))
+    (hu' : ∀ j, ∀ i < j, IsUnit (c j - c i))
 
 /-- All coefficients together separate points on a separated filtration. -/
 theorem ext_of_filtrationCoeff (hsep : ⨅ n, F n = ⊥) {x y : M}
@@ -199,7 +202,7 @@ theorem ext_of_filtrationCoeff (hsep : ⨅ n, F n = ⊥) {x y : M}
       filtrationCoeff hF hex (fun n _ ↦ ha n) (hu' n) y) : x = y := by
   rw [← sub_eq_zero, ← Submodule.mem_bot (R := R), ← hsep, Submodule.mem_iInf]
   intro s
-  rw [mem_iff_filtrationCoeff_eq_zero hF hex ha hu']
+  rw [mem_iff_filtrationCoeff_eq_zero hF hex (fun n _ ↦ ha n) (fun n _ ↦ hu' n)]
   intro n _
   rw [map_sub, h, sub_self]
 

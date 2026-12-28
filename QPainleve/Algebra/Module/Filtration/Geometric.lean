@@ -58,12 +58,14 @@ theorem filtrationCoeff_shift_iff (hsep : ⨅ n, F n = ⊥) (T : Module.End R M)
   · intro h
     constructor
     · intro n x hx
-      rw [Submodule.mem_comap, mem_iff_filtrationCoeff_eq_zero hF hex hc sep]
+      rw [Submodule.mem_comap, mem_iff_filtrationCoeff_eq_zero hF hex
+        (fun n _ ↦ hc n) (fun n _ ↦ sep n)]
       intro t ht
       obtain ⟨s, rfl⟩ : ∃ s, s + k = t := ⟨t - k, sub_add_cancel ..⟩
       obtain ⟨g, hg, _⟩ := h s
       rw [← LinearMap.comp_apply, hg, LinearMap.comp_apply,
-        (mem_iff_filtrationCoeff_eq_zero hF hex hc sep n x).mp hx s (by omega), map_zero]
+        (mem_iff_filtrationCoeff_eq_zero hF hex (s := n)
+          (fun n _ ↦ hc n) (fun n _ ↦ sep n) x).mp hx s (by omega), map_zero]
     · intro x
       apply ext_of_filtrationCoeff hF hex hc sep hsep
       intro t
