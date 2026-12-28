@@ -34,7 +34,7 @@ include ha hex hp
 theorem flat_quotient_of_flat_grades : Module.Flat R (M ⧸ F c) := by
   refine flat_quotient_of_directed (F c) ha.directed_le hex fun j ↦ ?_
   rcases le_total j c with hj | hj
-  · exact flat_filtrationInterval ha hj fun k _ ↦ hp k
+  · exact flat_filtrationInterval (fun _ _ _ ↦ ha (by omega)) hj fun k _ ↦ hp k
   · have := Subquotient.subsingleton_iff.mpr (ha hj)
     infer_instance
 

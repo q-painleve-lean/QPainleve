@@ -5,10 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Module.Filtration.PrincipalParts.Projective
 public import QPainleve.Algebra.Module.Filtration.Intersection
-public import QPainleve.Algebra.Module.Filtration.PrincipalParts.Flat
-import TauCeti.RingTheory.Flat.Pi
+public import TauCeti.RingTheory.Flat.Extensions
+public import TauCeti.LinearAlgebra.Exact
 
 /-!
 # Splitting the diagonal of principal parts
@@ -27,18 +26,6 @@ namespace Submodule
 section Ring
 
 variable {ι R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
-    {F : ι → ℤ → Submodule R M} {b : ι → ℤ}
-    (ha : ∀ i, Antitone (F i)) (hex : ∀ i, ⨆ j, F i j = ⊤)
-    (hp : ∀ i, ∀ j < b i, Projective R ((F i j).Subquotient (F i (j + 1))))
-
-include ha hex hp in
-/-- The module of principal parts at a tuple of levels is projective
-for a finite collection of exhaustive filtrations. -/
-theorem projective_pi_quotient_of_projective_grades [Finite ι] :
-    Projective R (∀ i, M ⧸ F i (b i)) := by
-  have h (i : ι) := projective_quotient_of_projective_grades (ha i) (hex i) (hp i)
-  infer_instance
-
 variable (H : ι → Submodule R M) [Projective R (∀ i, M ⧸ H i)]
     (hs : Function.Surjective (LinearMap.pi fun i ↦ (H i).mkQ))
 
@@ -73,16 +60,6 @@ end Ring
 section CommRing
 
 variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
-
-/-- Finite products of principal parts are flat for exhaustive
-filtrations with flat earlier grades. -/
-theorem flat_pi_quotient_of_flat_grades {ι : Type*} [Finite ι]
-    {F : ι → ℤ → Submodule R M} {b : ι → ℤ}
-    (ha : ∀ i, Antitone (F i)) (hex : ∀ i, ⨆ j, F i j = ⊤)
-    (hp : ∀ i, ∀ j < b i, Module.Flat R ((F i j).Subquotient (F i (j + 1)))) :
-    Module.Flat R (∀ i, M ⧸ F i (b i)) := by
-  have h (i : ι) := flat_quotient_of_flat_grades (ha i) (hex i) (hp i)
-  infer_instance
 
 /-- Flatness of the ambient module can be tested on a surjective
 diagonal as soon as the target of the diagonal is flat. -/

@@ -5,7 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.LinearAlgebra.Quotient.Subquotient.Map
+public import TauCeti.LinearAlgebra.Quotient.Subquotient
+import TauCeti.LinearAlgebra.Submodule.Quotient
 public import Mathlib.RingTheory.Flat.Basic
 import TauCeti.RingTheory.Flat.FiniteSubset
 import TauCeti.Algebra.Module.Submodule.Finite
@@ -43,7 +44,6 @@ theorem flat_quotient_of_directed {P : ι → Submodule R M} (Q : Submodule R M)
   refine Module.Flat.of_directed_iSup_eq_top (P := fun i ↦ (P i).map Q.mkQ)
     (hd.mono_comp (· ≤ ·) (show Monotone (map Q.mkQ) from fun _ _ h ↦ map_mono h)) ?_ fun i ↦ ?_
   · rw [← map_iSup, he, map_top, range_mkQ]
-  · let e := Subquotient.mapEquivOfKerLe (P i) Q.mkQ (ker_mkQ Q).le
-    exact Module.Flat.of_linearEquiv ((quotEquivOfEqBot _ (by simp)).symm.trans e.symm)
+  · exact Module.Flat.of_linearEquiv ((P i).quotientComapSubtypeEquivMapMkQ Q).symm
 
 end Submodule

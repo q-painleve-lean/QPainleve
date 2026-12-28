@@ -17,14 +17,13 @@ open Module
 namespace Submodule
 
 variable {A M : Type*} [Ring A] [AddCommGroup M] [Module A M]
-    {F : ℤ → Submodule A M} (ha : Antitone F)
-
-include ha
+    {F : ℤ → Submodule A M}
 
 /-- An interval of projective grades is projective, also for a
 filtration which is not exhaustive. -/
 theorem projective_filtrationInterval {R : Type*} [Semiring R] [SMul R A]
-    [Module R M] [IsScalarTower R A M] {l r : ℤ} (h : l ≤ r)
+    [Module R M] [IsScalarTower R A M] {l r : ℤ}
+    (ha : ∀ j, l ≤ j → j < r → F (j + 1) ≤ F j) (h : l ≤ r)
     (hp : ∀ j, l ≤ j → j < r → Projective R ((F j).Subquotient (F (j + 1)))) :
     Projective R ((F l).Subquotient (F r)) :=
   QPainleve.interval_of_descending_flag
@@ -34,7 +33,8 @@ theorem projective_filtrationInterval {R : Type*} [Semiring R] [SMul R A]
 /-- An interval of flat grades is flat. Only the grades inside the
 interval matter. -/
 theorem flat_filtrationInterval {R : Type*} [CommRing R] [SMul R A]
-    [Module R M] [IsScalarTower R A M] {l r : ℤ} (h : l ≤ r)
+    [Module R M] [IsScalarTower R A M] {l r : ℤ}
+    (ha : ∀ j, l ≤ j → j < r → F (j + 1) ≤ F j) (h : l ≤ r)
     (hp : ∀ j, l ≤ j → j < r → Module.Flat R ((F j).Subquotient (F (j + 1)))) :
     Module.Flat R ((F l).Subquotient (F r)) :=
   QPainleve.interval_of_descending_flag
