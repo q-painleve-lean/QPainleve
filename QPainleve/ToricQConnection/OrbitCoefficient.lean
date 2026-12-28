@@ -7,7 +7,7 @@ module
 
 public import QPainleve.Algebra.Module.Filtration.Vanishing
 public import QPainleve.Algebra.Ring.Units
-import QPainleve.LinearAlgebra.End.TwistedCommute
+import QPainleve.LinearAlgebra.End.TwistedCommute.Basic
 
 /-!
 # Coefficients at a finite orbit

@@ -5,7 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.QuantumTorus.WeightAction.Finite
+public import QPainleve.Algebra.QuantumTorus.Oriented
+public import QPainleve.Algebra.Module.Filtration.Separation
 public import QPainleve.Algebra.Module.Filtration.GeometricSeparation
 
 /-!
@@ -34,13 +35,28 @@ variable {ι R M : Type*} [CommRing R] {q : Rˣ} [AddCommGroup M] [Module R M]
 order at all maximal ideals, provided one intersection is Noetherian. -/
 theorem iInf_iInf_eq_bot
     (hq : ∀ (m : Ideal R) [m.IsMaximal], ¬ IsOfFinOrder (algebraMap R m.ResidueField (q : R)))
-    (hF : ∀ (m : Dual ℤ N) i j, (F i j).map (ρ (of (ofAdd m))) = F i (j + m (v i)))
+    (hF : ∀ (m : Dual ℤ N) i j, (F i j).map (ρ (of (ofAdd m))) ≤ F i (j + m (v i)))
     (l : ι → ℤ) [IsNoetherian R (intersectionStep F l)] :
     (⨅ i, ⨅ j, F i j) = ⊥ := by
+  have hm (m : Dual ℤ N) := (Module.End.isUnit_iff _).mp
+    ((TwistedMonoidAlgebra.isUnit_of (α := orientedFactor o hN q) (ofAdd m)).map ρ)
   obtain ⟨a, b, hab⟩ := exists_twisted_monomials ρ
+  have he (m : Dual ℤ N) (i : ι) (j : ℤ) :
+      (F i j).map (ρ (of (ofAdd m))) = F i (j + m (v i)) := by
+    refine le_antisymm (hF m i j) ?_
+    have hneg := hF (-m) i (j + m (v i))
+    rw [LinearMap.neg_apply, add_neg_cancel_right] at hneg
+    intro x hx
+    let c := orientedFactor o hN q (ofAdd m) (ofAdd (-m))
+    refine ⟨(c⁻¹ : Rˣ).val • ρ (of (ofAdd (-m))) x,
+      (F i j).smul_mem _ (hneg (mem_map_of_mem hx)), ?_⟩
+    rw [map_smul, ← mul_apply_eq_comp, ← map_mul, TwistedMonoidAlgebra.of_mul_of,
+      ← ofAdd_add, add_neg_cancel, ofAdd_zero, TwistedMonoidAlgebra.of_one, map_smul,
+      map_one, LinearMap.smul_apply, one_apply_eq_self, ← mul_smul]
+    exact (show ((c⁻¹ : Rˣ) : R) * c.val = 1 from c.inv_val).symm ▸ one_smul R x
   exact iInf_iInf_eq_bot_of_twisted_shifts (b := fun i ↦ a (v i)) (u := fun i ↦ b (v i))
-    hq (bijective_monomial ρ a) (bijective_monomial ρ b)
-    (fun x ↦ DFunLike.congr_fun hab x) (hF a) (hF b) l
+    hq (hm a) (hm b)
+    (fun x ↦ DFunLike.congr_fun hab x) (he a) (he b) l
 
 /-- Joint separation at a field-valued point with parameter of infinite
 order and a finite-dimensional intersection at one tuple of bounds.
@@ -50,10 +66,13 @@ theorem iInf_iInf_baseChange_eq_bot {K : Type*} [Field K] [Algebra R K]
     (hF : ∀ (m : Dual ℤ N) i j, (F i j).map (ρ (of (ofAdd m))) ≤ F i (j + m (v i)))
     (l : ι → ℤ) [Module.Finite K (intersectionStep (fun i j ↦ (F i j).baseChange K) l)] :
     (⨅ i, ⨅ j, (F i j).baseChange K) = ⊥ := by
+  have hm (m : Dual ℤ N) := (Module.End.isUnit_iff _).mp
+    ((TwistedMonoidAlgebra.isUnit_of (α := orientedFactor o hN q) (ofAdd m)).map ρ)
   obtain ⟨a, b, hab⟩ := exists_twisted_monomials ρ
   exact iInf_iInf_baseChange_eq_bot_of_twisted_shifts
     (b := fun i ↦ a (v i)) (u := fun i ↦ b (v i))
-    hq (bijective_monomial ρ a) (bijective_monomial ρ b)
+    hq ((LinearEquiv.ofBijective _ (hm a)).baseChange R K M M).injective.injOn
+    ((LinearEquiv.ofBijective _ (hm b)).baseChange R K M M).injective.injOn
     (fun x ↦ DFunLike.congr_fun hab x) (hF a) (hF b) l
 
 end QPainleve.IntegralTorus

@@ -5,9 +5,11 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.LinearAlgebra.End.TwistedDeterminant
-public import QPainleve.RingTheory.LocalProperties.Fiber.Basic
-import Mathlib.LinearAlgebra.TensorProduct.RightExactness
+public import QPainleve.LinearAlgebra.End.TwistedCommute.Determinant
+public import QPainleve.LinearAlgebra.End.TwistedCommute.BaseChange
+public import Mathlib.RingTheory.Spectrum.Prime.FreeLocus
+public import TauCeti.RingTheory.LocalProperties.Fiber
+public import TauCeti.RingTheory.Ideal.Operations
 
 /-!
 # Finite modules with twisted commuting operators over a base ring
@@ -24,13 +26,6 @@ open Module TensorProduct
 
 variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
     {B U : Module.End R M} {q : R}
-
-/-- Twisted commutation persists on the whole extended module. -/
-theorem twisted_commute_baseChange (S : Type*) [Ring S] [Algebra R S]
-    (h : ∀ x, B (U x) = q • U (B x)) (x : S ⊗[R] M) :
-    B.baseChange S (U.baseChange S x) = algebraMap R S q • U.baseChange S (B.baseChange S x) := by
-  rw [algebraMap_smul, ← comp_apply, ← comp_apply, ← baseChange_comp, ← baseChange_comp,
-    show B ∘ₗ U = q • (U ∘ₗ B) from LinearMap.ext h, baseChange_smul, LinearMap.smul_apply]
 
 variable [Module.Finite R M]
 
@@ -52,15 +47,16 @@ theorem subsingleton_of_twisted_commute
     (hq : ∀ (m : Ideal R) [m.IsMaximal], ¬ IsOfFinOrder (algebraMap R m.ResidueField q))
     (hb : Function.Surjective B) (hu : Function.Surjective U)
     (h : ∀ x, B (U x) = q • U (B x)) : Subsingleton M := by
-  rw [← Submodule.subsingleton_iff (R := R), ← subsingleton_iff_bot_eq_top]
-  suffices Function.Surjective (0 : Module.End R M) by
-    rwa [← range_eq_top, range_zero] at this
-  refine surjective_of_lTensor_residueField_maximal _ fun m hm ↦ ?_
-  have h0 : Subsingleton (m.ResidueField ⊗[R] M) := by
-    rw [← finrank_eq_zero_iff_of_free m.ResidueField]
-    exact Nat.eq_zero_of_not_pos fun hp ↦ hq m (isOfFinOrder_iff_pow_eq_one.mpr
-      ⟨_, hp, pow_finrank_fiber_eq_one_of_twisted_commute hb hu h ⟨m, hm.isPrime⟩⟩)
-  exact Function.surjective_to_subsingleton _
+  let (m : {m : Ideal R // m.IsMaximal}) : m.val.IsMaximal := m.property
+  refine (Module.subsingleton_iff_forall_subsingleton_tensorProduct
+    (P := fun m : {m : Ideal R // m.IsMaximal} ↦ m.val.ResidueField) (R := R) ?_).mpr ?_
+  · intro m hm
+    exact ⟨⟨m, hm⟩, Ideal.smul_top_ne_top_of_le_ker_algebraMap m.ker_algebraMap_residueField.ge⟩
+  · rintro ⟨m, hm⟩
+    exact subsingleton_of_twisted_commute_of_free (hq m)
+      (LinearMap.injective_iff_surjective.mpr (baseChange_surjective _ hb))
+      (LinearMap.injective_iff_surjective.mpr (baseChange_surjective _ hu))
+      (twisted_commute_baseChange _ h)
 
 end LinearMap
 

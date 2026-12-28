@@ -5,7 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Module.Filtration.Separation
+public import QPainleve.Algebra.Module.Filtration.Intersection
+public import QPainleve.LinearAlgebra.End.TwistedCommute.BaseChange
+public import QPainleve.LinearAlgebra.End.TwistedCommute.Determinant
 
 /-!
 # Joint separation at a field-valued point
@@ -27,22 +29,26 @@ Only one of the simultaneous bounds needs to be finite-dimensional. -/
 theorem iInf_iInf_eq_bot_of_injective_twisted_shifts
     {V : Type*} [AddCommGroup V] [Module K V]
     {F : ι → ℤ → Submodule K V} {B U : Module.End K V} {q : K} {b u : ι → ℤ}
-    (hq : ¬ IsOfFinOrder q) (hb : Function.Injective B) (hu : Function.Injective U)
+    (hq : ¬ IsOfFinOrder q)
+    (hb : Set.InjOn B (↑(⨅ i, ⨅ j, F i j) : Set V))
+    (hu : Set.InjOn U (↑(⨅ i, ⨅ j, F i j) : Set V))
     (h : ∀ x, B (U x) = q • U (B x))
     (hB : ∀ i j, (F i j).map B ≤ F i (j + b i))
     (hU : ∀ i j, (F i j).map U ≤ F i (j + u i))
     (l : ι → ℤ) [Module.Finite K (intersectionStep F l)] :
     (⨅ i, ⨅ j, F i j) = ⊥ := by
   have := finite_iInf_iInf_of_intersectionStep (F := F) l
-  exact LinearMap.eq_bot_of_twisted_commute hq hb hu h
-    (iInf_iInf_le_comap_of_shift hB) (iInf_iInf_le_comap_of_shift hU)
+  exact LinearMap.eq_bot_of_twisted_commute hb hu h
+    (iInf_iInf_le_comap_of_shift hB) (iInf_iInf_le_comap_of_shift hU) hq
 
 /-- Test separation directly on the extended filtrations at any field-valued point. -/
 theorem iInf_iInf_baseChange_eq_bot_of_twisted_shifts
     {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] [Algebra R K]
     {F : ι → ℤ → Submodule R M} {B U : Module.End R M} {q : R} {b u : ι → ℤ}
-    (hq : ¬ IsOfFinOrder (algebraMap R K q)) (hb : Function.Bijective B)
-    (hu : Function.Bijective U) (h : ∀ x, B (U x) = q • U (B x))
+    (hq : ¬ IsOfFinOrder (algebraMap R K q))
+    (hb : Set.InjOn (B.baseChange K) ↑(⨅ i, ⨅ j, (F i j).baseChange K))
+    (hu : Set.InjOn (U.baseChange K) ↑(⨅ i, ⨅ j, (F i j).baseChange K))
+    (h : ∀ x, B (U x) = q • U (B x))
     (hB : ∀ i j, (F i j).map B ≤ F i (j + b i))
     (hU : ∀ i j, (F i j).map U ≤ F i (j + u i))
     (l : ι → ℤ) [Module.Finite K (intersectionStep (fun i j ↦ (F i j).baseChange K) l)] :
@@ -50,8 +56,7 @@ theorem iInf_iInf_baseChange_eq_bot_of_twisted_shifts
   refine iInf_iInf_eq_bot_of_injective_twisted_shifts
     (F := fun i j ↦ (F i j).baseChange K) (B := B.baseChange K) (U := U.baseChange K)
     (b := b) (u := u) hq
-    ((LinearEquiv.ofBijective B hb).baseChange R K M M).injective
-    ((LinearEquiv.ofBijective U hu).baseChange R K M M).injective
+    hb hu
     (LinearMap.twisted_commute_baseChange K h) ?_ ?_ l
   · intro i j
     rw [← baseChange_map]
