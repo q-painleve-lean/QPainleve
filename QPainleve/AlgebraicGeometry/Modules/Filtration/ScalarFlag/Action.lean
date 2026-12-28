@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.ScalarFlag.Basic
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.ScalarFlag.Interval
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Action.Basic
 
 /-! # Rescaling the section acting on a scalar flag -/
@@ -35,6 +35,18 @@ theorem isScalarFlag_smul_iff (s : Γ(Y, ⊤)ˣ) :
   refine ⟨fun h ↦ ?_, fun h ↦ h.smul ↑s⟩
   simpa only [← Category.assoc, ← globalSectionsSmul_mul, mul_assoc,
     Units.mul_inv, globalSectionsSmul_one, Category.id_comp, mul_one] using h.smul ↑s⁻¹
+
+/-- Rescaling a scalar flag scales the induced operator on its interval,
+including for an empty flag and a noninvertible section. -/
+theorem IsScalarFlag.intervalOperator_smul {E : Y.Modules}
+    (P : TauCeti.SubquotientPresentation M E) (h : IsScalarFlag b t d P.B P.Z L)
+    (s : Γ(Y, ⊤)) :
+    (h.smul s).intervalOperator P = E.globalSectionsSmul s ≫ h.intervalOperator P := by
+  by_cases hn : n = 0
+  · exact (h.isZero_interval P hn).eq_of_src _ _
+  have : NeZero n := ⟨hn⟩
+  exact ((h.smul s).mapsTo_intervalOperator P).unique
+    ((P.mapsTo_globalSectionsSmul s).comp (h.mapsTo_intervalOperator P))
 
 variable {A : Y.Modules} [MonObj A]
 

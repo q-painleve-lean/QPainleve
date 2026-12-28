@@ -14,6 +14,7 @@ public import QPainleve.AlgebraicGeometry.Modules.Filtration.ScalarFlag.Weight
 public noncomputable section
 
 open CategoryTheory MonoidalCategory Subobject
+open CategoryTheory.Functor.LaxMonoidal
 open scoped CategoryTheory.Obj
 open CategoryTheory.Limits hiding pullback
 open TauCeti TauCeti.AlgebraicGeometry
@@ -92,10 +93,11 @@ theorem shiftedFlag_scalar (r : Γ(Y, ⊤))
     {K : D → T.Modules} {k : ∀ m, K m ⟶ B} {c : I → (𝟙_ T.Modules ⟶ B)}
     {s : ∀ i, Fin (n i) → Γ(T, ⊤)}
     (hp : ∀ m, imageSubobject (k m ≫ a) = imageSubobject ((pullback f).map (j m)))
-    (hb : ∀ i, c i ≫ a = Functor.LaxMonoidal.ε (pullback f) ≫ (pullback f).map (b i))
-    (ht : ∀ i r, f.appTop (t i r) = s i r)
+    (hbt : ∀ i, ∃ u : Γ(T, ⊤),
+      c i ≫ a = globalSectionsSmul _ u ≫ ε (pullback f) ≫ (pullback f).map (b i) ∧
+        ∀ r, s i r = f.appTop (t i r) * u)
     (X : Ordered j w b t d) (i : I) (m : D) (r : Fin (n i + 1)) :
-    shiftedFlag ((baseChange (w := w) (d := d) f a hp hb ht).obj X).obj i (k m) r =
+    shiftedFlag ((baseChange (w := w) (d := d) f a hp hbt).obj X).obj i (k m) r =
       pulled f (shiftedFlag X.obj i (j m) r) :=
   congrFun (RayDiagram.shiftedFlag_baseChange X.obj i (j m) f a (k m) (hp m)) r
 

@@ -53,7 +53,8 @@ theorem isStableOrdered_iff_forall_baseChange (X : RayDiagram n A) [X.W.X.IsQuas
       (((pullback (f l)).mapLabelled ⋙ Labelled.restrict (a l)).obj X) := by
   refine ⟨fun h l ↦ h.baseChange (f l) (a l) (hp l) (hb l) (ht l), fun h ↦ ?_⟩
   have hc := Scheme.fppfTopology_le_fpqcTopology _ hf
-  have ho := (isOrdered_iff_forall_baseChange f hc a hp hb ht w d X).mpr
+  have ho := (isOrdered_iff_forall_baseChange f hc a hp
+    (fun l i ↦ ⟨1, rayComparison_one (f l) (a l) (hb l) (ht l) i⟩) w d X).mpr
     (fun l ↦ (h l).toIsOrdered)
   refine ⟨ho, ?_, ?_⟩
   · have he (i) : (⨆ r, filtration X i r) = ⊤ := by

@@ -35,14 +35,16 @@ variable {Y : Scheme.{u}} {J : Type v} {T : J → Scheme.{u}} {f : ∀ l, T l �
     {t : ∀ i, Fin (n i) → Γ(Y, ⊤)} {s : ∀ l i, Fin (n i) → Γ(T l, ⊤)}
     (hp : ∀ l m, imageSubobject (k l m ≫ a l) =
       imageSubobject ((pullback (f l)).map (j m)))
-    (hb : ∀ l i, c l i ≫ a l = ε (pullback (f l)) ≫ (pullback (f l)).map (b i))
-    (ht : ∀ l i r, (f l).appTop (t i r) = s l i r)
+    (hbt : ∀ l i, ∃ u : Γ(T l, ⊤),
+      c l i ≫ a l = globalSectionsSmul _ u ≫ ε (pullback (f l)) ≫ (pullback (f l)).map (b i) ∧
+        ∀ r, s l i r = (f l).appTop (t i r) * u)
     {w : D → I → ℤ} {d : ∀ i, Fin (n i) → ℕ}
     {Δ : qcohPseudofunctor.DescentData f} {W W' : QuasicoherentSheaf Y}
 
 local notation "P" => IsOrdered j w b t d
 local notation "Q[" l "]" => IsOrdered (k l) w (c l) (s l) d
-local notation "F[" l "]" => baseChange (w := w) (d := d) (f l) (a l) (hp l) (hb l) (ht l)
+local notation "F[" l "]" =>
+  baseChange (w := w) (d := d) (f l) (a l) (hp l) (hbt l)
 
 variable [∀ l, Epi (a l)] (hf : Sieve.ofArrows T f ∈ Scheme.fpqcTopology Y)
 

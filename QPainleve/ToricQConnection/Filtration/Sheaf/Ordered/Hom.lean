@@ -13,7 +13,7 @@ public import QPainleve.AlgebraicGeometry.Modules.Filtration.Descent.Hom
 
 It suffices to check agreement of the underlying forward sheaf maps on
 pairwise overlaps. Individual covering maps need not be flat and the
-algebra comparisons need only be epimorphisms.
+algebra comparisons need only be epimorphisms. The ray scalars may vanish.
 -/
 
 public noncomputable section
@@ -37,12 +37,14 @@ variable {Y : Scheme.{u}} {J : Type v} {T : J → Scheme.{u}} {f : ∀ l, T l �
     {t : ∀ i, Fin (n i) → Γ(Y, ⊤)} {s : ∀ l i, Fin (n i) → Γ(T l, ⊤)}
     (hp : ∀ l m, imageSubobject (k l m ≫ a l) =
       imageSubobject ((pullback (f l)).map (j m)))
-    (hb : ∀ l i, c l i ≫ a l = ε (pullback (f l)) ≫ (pullback (f l)).map (b i))
-    (ht : ∀ l i r, (f l).appTop (t i r) = s l i r)
+    (hbt : ∀ l i, ∃ u : Γ(T l, ⊤),
+      c l i ≫ a l = globalSectionsSmul _ u ≫ ε (pullback (f l)) ≫ (pullback (f l)).map (b i) ∧
+        ∀ r, s l i r = (f l).appTop (t i r) * u)
     {w : D → I → ℤ} {d : ∀ i, Fin (n i) → ℕ}
     {X Z : Ordered j w b t d}
 
-local notation "F[" l "]" => baseChange (w := w) (d := d) (f l) (a l) (hp l) (hb l) (ht l)
+local notation "F[" l "]" =>
+  baseChange (w := w) (d := d) (f l) (a l) (hp l) (hbt l)
 
 variable [∀ l, Epi (a l)] (hf : Sieve.ofArrows T f ∈ Scheme.fpqcTopology Y)
 
@@ -68,7 +70,7 @@ def homDescentEquiv (X Z : Ordered j w b t d) :
     (fun l ↦ IsOrdered (k l) w (c l) (s l) d)
     (fun l M ↦ ((F[l]).obj M).property) hf X Z
 
-local notation "Φ" => homDescentEquiv a hp hb ht hf X Z
+local notation "Φ" => homDescentEquiv a hp hbt hf X Z
 
 @[simp] theorem homDescentEquiv_apply (g : X ⟶ Z) (l : J) :
     (Φ g).val l = (F[l]).map g := by
@@ -81,6 +83,6 @@ local notation "Φ" => homDescentEquiv a hp hb ht hf X Z
       MapsAgreeOnOverlaps f (M := X.obj.W.X) (N := Z.obj.W.X)
         (fun l ↦ (t l).hom.iso.hom.hom)}) (l : J) :
     (F[l]).map ((Φ).symm t) = t.val l := by
-  rw [← homDescentEquiv_apply a hp hb ht hf, Equiv.apply_symm_apply]
+  rw [← homDescentEquiv_apply a hp hbt hf, Equiv.apply_symm_apply]
 
 end AlgebraicGeometry.Scheme.Modules.Filtration.Ordered

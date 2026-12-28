@@ -5,9 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.Filtration.Sheaf.Ordered.Basic
+public import QPainleve.ToricQConnection.Filtration.Sheaf.Ordered.Rescaling
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.ScalarFlag.BaseChange
-public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled.Comap
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Pullback
 
 /-! # Base change for ordered ray filtrations -/
@@ -80,8 +79,9 @@ variable {Y T : Scheme.{u}} {I D : Type*} {n : I → ℕ}
     {t : ∀ i, Fin (n i) → Γ(Y, ⊤)} {s : ∀ i, Fin (n i) → Γ(T, ⊤)}
     {d : ∀ i, Fin (n i) → ℕ}
     (hp : ∀ m, imageSubobject (k m ≫ a) = imageSubobject ((pullback f).map (j m)))
-    (hb : ∀ i, c i ≫ a = ε (pullback f) ≫ (pullback f).map (b i))
-    (ht : ∀ i r, f.appTop (t i r) = s i r)
+    (hbt : ∀ i, ∃ u : Γ(T, ⊤),
+      c i ≫ a = globalSectionsSmul _ u ≫ ε (pullback f) ≫ (pullback f).map (b i) ∧
+        ∀ r, s i r = f.appTop (t i r) * u)
 
 @[simp] theorem RayDiagram.filtration_mapLabelled (X : RayDiagram n A) :
     filtration ((pullback f).mapLabelled.obj X) = fun i r ↦ pulled f (filtration X i r) := by
@@ -93,13 +93,12 @@ variable {Y T : Scheme.{u}} {I D : Type*} {n : I → ℕ}
   funext r
   rw [Function.comp_apply, flag_def, flag_def, mapLabelled_step]
 
-include hp hb ht in
-/-- Pullback and restriction of scalars preserve the ordered conditions.
-Only the images of the homogeneous generators need to agree. -/
-theorem IsOrdered.baseChange {X : RayDiagram n A} (h : IsOrdered j w b t d X) :
-    IsOrdered k w c s d (((pullback f).mapLabelled ⋙ Labelled.restrict a).obj X) := by
-  refine (IsOrdered.restrict_iff (j := fun m ↦ (pullback f).map (j m))
-    (b := fun i ↦ ε (pullback f) ≫ (pullback f).map (b i)) a hp hb _).mpr ?_
+/-- Pure pullback of a ray diagram uses the pullbacks of the generator
+maps, boundary sections and eigenvalues, without a change of algebra. -/
+theorem IsOrdered.mapLabelled {X : RayDiagram n A} (h : IsOrdered j w b t d X) :
+    IsOrdered (fun m ↦ (pullback f).map (j m)) w
+      (fun i ↦ ε (pullback f) ≫ (pullback f).map (b i))
+      (fun i r ↦ f.appTop (t i r)) d ((pullback f).mapLabelled.obj X) := by
   constructor
   · have := h.quasi
     exact isQuasicoherent_pullback f X.W.X
@@ -112,35 +111,63 @@ theorem IsOrdered.baseChange {X : RayDiagram n A} (h : IsOrdered j w b t d X) :
     exact (Action.actionImage_map f X.W (j m) (filtration X i r)).trans
       (congrArg (pulled f) (h.homogeneous m i r))
   · intro i
-    rw [filtration_mapLabelled, flag_mapLabelled, ← funext (ht i)]
+    rw [filtration_mapLabelled, flag_mapLabelled]
     erw [Action.operator_map f X.W]
     exact (h.flags i).baseChange f (h.steps.injective f i 0)
 
+include hp hbt in
+/-- Each new ray operator and its eigenvalues can differ from their
+pullbacks by a common scalar. Preservation needs no invertibility. -/
+theorem IsOrdered.baseChange {X : RayDiagram n A} (h : IsOrdered j w b t d X) :
+    IsOrdered k w c s d (((pullback f).mapLabelled ⋙ Labelled.restrict a).obj X) := by
+  choose u hu he using hbt
+  refine (IsOrdered.restrict_iff (j := fun m ↦ (pullback f).map (j m))
+    (b := fun i ↦ globalSectionsSmul _ (u i) ≫ ε (pullback f) ≫ (pullback f).map (b i))
+    a hp hu _).mpr ?_
+  rw [show s = _ from funext fun i ↦ funext (he i)]
+  exact (h.mapLabelled f).rescale u
+
 namespace Ordered
 
-/-- The pullback functor on the full groupoids, including over nonflat maps. -/
+/-- Pull back with independently normalized ray operators. Only the existence
+of the scalar comparisons is needed. -/
 @[expose] def baseChange : Ordered j w b t d ⥤ Ordered k w c s d :=
   ObjectProperty.lift (IsOrdered k w c s d) (ObjectProperty.ι (IsOrdered j w b t d) ⋙
-    (pullback f).mapLabelled ⋙ Labelled.restrict a) fun X ↦ X.property.baseChange f a hp hb ht
+    (pullback f).mapLabelled ⋙ Labelled.restrict a)
+      fun X ↦ X.property.baseChange f a hp hbt
 
-local notation "F" => baseChange (w := w) (d := d) f a hp hb ht
+local notation "F" => baseChange (w := w) (d := d) f a hp hbt
 
 @[simp] theorem baseChange_module (X : Ordered j w b t d) :
     ((F).obj X).obj.W = (Mod.comap a).obj (((pullback f).mapMod A).obj X.obj.W) := by rfl
 
 @[simp] theorem baseChange_filtration (X : Ordered j w b t d) (i : I) (r : ℤ) :
     filtration ((F).obj X).obj i r = pulled f (filtration X.obj i r) := by
-  rw [filtration_def, filtration_def]
-  exact (pulled_eq_imageSubobject f _).symm
+  change filtration ((Labelled.restrict a).obj ((pullback f).mapLabelled.obj X.obj)) i r = _
+  rw [filtration_restrict, filtration_mapLabelled]
 
 @[simp] theorem baseChange_flag (X : Ordered j w b t d) (i : I) (r : Fin (n i + 1)) :
     flag ((F).obj X).obj i r = pulled f (flag X.obj i r) := by
-  rw [flag_def, flag_def]
-  exact (pulled_eq_imageSubobject f _).symm
+  change flag ((Labelled.restrict a).obj ((pullback f).mapLabelled.obj X.obj)) i r = _
+  rw [flag_restrict, flag_mapLabelled]
+  rfl
 
 @[simp] theorem baseChange_map_hom {X Z : Ordered j w b t d} (g : X ⟶ Z) :
     ((F).map g).hom.iso.hom.hom = (pullback f).map g.hom.iso.hom.hom := by rfl
 
 end Ordered
+
+variable (hb : ∀ i, c i ≫ a = ε (pullback f) ≫ (pullback f).map (b i))
+    (ht : ∀ i r, f.appTop (t i r) = s i r)
+
+omit [MonObj A] [MonObj B] [IsMonHom a] in
+include hb ht in
+/-- Strict comparisons of boundary sections and eigenvalues give the
+scalar-one equalities used both by pullback and by fpqc detection. -/
+theorem rayComparison_one (i : I) :
+    c i ≫ a = globalSectionsSmul _ 1 ≫ ε (pullback f) ≫ (pullback f).map (b i) ∧
+      ∀ r, s i r = f.appTop (t i r) * 1 := by
+  rw [globalSectionsSmul_one, Category.id_comp, hb]
+  exact ⟨rfl, fun r ↦ by rw [mul_one, ht]⟩
 
 end AlgebraicGeometry.Scheme.Modules.Filtration
