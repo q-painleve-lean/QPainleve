@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.CategoryTheory.Monoidal.Mod
+public import Mathlib.CategoryTheory.IsoCat
 public import Mathlib.CategoryTheory.Subobject.Basic
 public import QPainleve.Algebra.Module.Filtration.Shift
 
@@ -115,27 +116,22 @@ theorem shift_comp [AddSemigroup G] (h k : I → G) :
     erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
     rfl
 
+/-- A functor equality acts on the carrier by transport along the carrier equality. -/
+theorem forget_map_eqToHom_app {D : Type*} [Category* D] {F H : D ⥤ Labelled I G B}
+    (p : F = H) (X : D) (h : (F.obj X).W.X = (H.obj X).W.X) :
+    ((eqToHom p).app X).iso.hom.hom = eqToHom h := by
+  let U := forget (I := I) (G := G) ⋙ Mod.forget B
+  change U.map ((eqToHom p).app X) = _
+  rw [eqToHom_app, eqToHom_map]
+  rfl
+
 /-- Reindexing by the opposite family is inverse to reindexing. -/
-@[expose] def shiftEquivalence [AddGroup G] (h : I → G) : Labelled I G B ≌ Labelled I G B where
-  functor := shift h
-  inverse := shift (-h)
-  unitIso := NatIso.ofComponents (fun X ↦ (Groupoid.isoEquivHom _ _).symm
-    ⟨Iso.refl X.W, fun i n ↦ (Subobject.map_id _).trans (by
-      change X.step i n = shiftSteps (-h) (shiftSteps h X.step) i n
-      simp)⟩)
-    (fun f ↦ Arrow.ext (Iso.ext ((Category.comp_id f.iso.hom).trans
-      (Category.id_comp _).symm)))
-  counitIso := NatIso.ofComponents (fun X ↦ (Groupoid.isoEquivHom _ _).symm
-    ⟨Iso.refl X.W, fun i n ↦ (Subobject.map_id _).trans (by
-      change shiftSteps h (shiftSteps (-h) X.step) i n = X.step i n
-      simp)⟩)
-    (fun f ↦ Arrow.ext (Iso.ext ((Category.comp_id f.iso.hom).trans
-      (Category.id_comp _).symm)))
-  functor_unitIso_comp X := by
-    apply Arrow.ext
-    apply Iso.ext
-    change 𝟙 X.W ≫ 𝟙 X.W = 𝟙 X.W
-    simp
+@[expose] def shiftEquivalence [AddGroup G] (h : I → G) : Labelled I G B ≌ Labelled I G B :=
+  IsoCat.toEquivalence
+    { functor := shift h
+      inverse := shift (-h)
+      unit_eq := by rw [shift_comp, neg_add_cancel, shift_zero]
+      counit_eq := by rw [shift_comp, add_neg_cancel, shift_zero] }
 
 @[simp] theorem shiftEquivalence_functor [AddGroup G] (h : I → G) :
     (shiftEquivalence (B := B) h).functor = shift h := by rfl
@@ -145,21 +141,25 @@ theorem shift_comp [AddSemigroup G] (h k : I → G) :
 
 @[simp] theorem shiftEquivalence_unitIso_hom_app_hom [AddGroup G] (h : I → G) (X : Labelled I G B) :
     ((shiftEquivalence h).unitIso.hom.app X).iso.hom.hom = 𝟙 X.W.X :=
-  by rfl
+  forget_map_eqToHom_app (F := 𝟭 _) (H := shift h ⋙ shift (-h))
+    (by rw [shift_comp, neg_add_cancel, shift_zero]) X rfl
 
 @[simp] theorem shiftEquivalence_unitIso_inv_app_hom [AddGroup G] (h : I → G) (X : Labelled I G B) :
     ((shiftEquivalence h).unitIso.inv.app X).iso.hom.hom = 𝟙 X.W.X :=
-  by rfl
+  forget_map_eqToHom_app (F := shift h ⋙ shift (-h)) (H := 𝟭 _)
+    (by rw [shift_comp, neg_add_cancel, shift_zero]) X rfl
 
 @[simp] theorem shiftEquivalence_counitIso_hom_app_hom [AddGroup G] (h : I → G)
     (X : Labelled I G B) :
     ((shiftEquivalence h).counitIso.hom.app X).iso.hom.hom = 𝟙 X.W.X :=
-  by rfl
+  forget_map_eqToHom_app (F := shift (-h) ⋙ shift h) (H := 𝟭 _)
+    (by rw [shift_comp, add_neg_cancel, shift_zero]) X rfl
 
 @[simp] theorem shiftEquivalence_counitIso_inv_app_hom [AddGroup G] (h : I → G)
     (X : Labelled I G B) :
     ((shiftEquivalence h).counitIso.inv.app X).iso.hom.hom = 𝟙 X.W.X :=
-  by rfl
+  forget_map_eqToHom_app (F := 𝟭 _) (H := shift (-h) ⋙ shift h)
+    (by rw [shift_comp, add_neg_cancel, shift_zero]) X rfl
 
 end Labelled
 

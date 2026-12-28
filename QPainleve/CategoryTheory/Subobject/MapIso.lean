@@ -36,11 +36,17 @@ namespace CategoryTheory
 
 /-- A natural isomorphism transports the images of corresponding morphisms. -/
 theorem Subobject.map_imageSubobject_of_natIso {C D : Type*} [Category* C] [Category* D]
-    [Balanced D] [HasImages D] [HasEqualizers D]
+    [HasImages D] [HasEqualizers D]
     {F G : C ⥤ D} (e : F ≅ G) {A B : C} (a : A ⟶ B) :
     Subobject.mapIsoToOrderIso (e.app B) (imageSubobject (F.map a)) =
       imageSubobject (G.map a) := by
-  rw [Subobject.mapIsoToOrderIso_apply, ← Subobject.exists_iso_map,
-    Subobject.exists_obj_imageSubobject, Iso.app_hom, e.hom.naturality, imageSubobject_iso_comp]
+  have h : Subobject.mk ((imageSubobject (F.map a)).arrow ≫ e.hom.app B) =
+      imageSubobject (F.map a ≫ e.hom.app B) := by
+    refine Subobject.mk_eq_of_comm _ (imageSubobjectCompIso _ _).symm ?_
+    exact imageSubobjectCompIso_inv_arrow _ _
+  rw [Subobject.mapIsoToOrderIso_apply, ← Subobject.mk_arrow (imageSubobject (F.map a)),
+    Subobject.map_mk]
+  refine h.trans ?_
+  simp only [e.hom.naturality, imageSubobject_iso_comp]
 
 end CategoryTheory

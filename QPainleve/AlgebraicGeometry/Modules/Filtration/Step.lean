@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Image
-public import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Basic
+public import TauCeti.AlgebraicGeometry.Modules.Pullback.Basic
 public import QPainleve.Algebra.Module.Filtration.Shift
 
 /-!

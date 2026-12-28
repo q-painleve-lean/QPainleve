@@ -168,22 +168,16 @@ def shiftCompIso {c'' : I → (𝟙_ Y.Modules ⟶ A)} {k : I → ℤ} {e'' : �
     ((shiftZeroIso (j := j) (w := w) (q := q) (c := c)
       (d := d) (e := e)).hom.app X).hom.iso.hom.hom =
       𝟙 X.obj.W.X := by
-  let F := Labelled.forget (I := I) (G := ℤ) ⋙ Mod.forget A
-  change F.map ((eqToHom (congrArg (fun G ↦ (filteredAt j w q c d e).ι ⋙ G)
-    Labelled.shift_zero)).app X) = _
-  erw [eqToHom_app, eqToHom_map, eqToHom_refl]
-  rfl
+  exact Labelled.forget_map_eqToHom_app (congrArg (fun G ↦ (filteredAt j w q c d e).ι ⋙ G)
+    Labelled.shift_zero) X rfl
 
 @[simp] theorem shiftZeroIso_inv_app_hom
     (X : Filtered j w q c d e) :
     ((shiftZeroIso (j := j) (w := w) (q := q) (c := c)
       (d := d) (e := e)).inv.app X).hom.iso.hom.hom =
       𝟙 X.obj.W.X := by
-  let F := Labelled.forget (I := I) (G := ℤ) ⋙ Mod.forget A
-  change F.map ((eqToHom (congrArg (fun G ↦ (filteredAt j w q c d e).ι ⋙ G)
-    Labelled.shift_zero).symm).app X) = _
-  erw [eqToHom_app, eqToHom_map, eqToHom_refl]
-  rfl
+  exact Labelled.forget_map_eqToHom_app (congrArg (fun G ↦ (filteredAt j w q c d e).ι ⋙ G)
+    Labelled.shift_zero).symm X rfl
 
 @[simp] theorem shiftCompIso_hom_app_hom {c'' : I → (𝟙_ Y.Modules ⟶ A)} {k : I → ℤ}
     {e'' : ℤ} (hk : ∀ i, c'' i = globalSectionsSmul _ ↑(q ^ (-k i)) ≫ c' i)
@@ -191,11 +185,8 @@ def shiftCompIso {c'' : I → (𝟙_ Y.Modules ⟶ A)} {k : I → ℤ} {e'' : �
     (X : Filtered j w q c d e) :
     ((shiftCompIso (j := j) (w := w) hc he hk hek).hom.app X).hom.iso.hom.hom =
       𝟙 X.obj.W.X := by
-  let F := Labelled.forget (I := I) (G := ℤ) ⋙ Mod.forget A
-  change F.map ((eqToHom (congrArg (fun G ↦ (filteredAt j w q c d e).ι ⋙ G)
-    (Labelled.shift_comp h k))).app X) = _
-  erw [eqToHom_app, eqToHom_map, eqToHom_refl]
-  rfl
+  exact Labelled.forget_map_eqToHom_app (congrArg (fun G ↦ (filteredAt j w q c d e).ι ⋙ G)
+    (Labelled.shift_comp h k)) X rfl
 
 @[simp] theorem shiftCompIso_inv_app_hom {c'' : I → (𝟙_ Y.Modules ⟶ A)} {k : I → ℤ}
     {e'' : ℤ} (hk : ∀ i, c'' i = globalSectionsSmul _ ↑(q ^ (-k i)) ≫ c' i)
@@ -203,11 +194,8 @@ def shiftCompIso {c'' : I → (𝟙_ Y.Modules ⟶ A)} {k : I → ℤ} {e'' : �
     (X : Filtered j w q c d e) :
     ((shiftCompIso (j := j) (w := w) hc he hk hek).inv.app X).hom.iso.hom.hom =
       𝟙 X.obj.W.X := by
-  let F := Labelled.forget (I := I) (G := ℤ) ⋙ Mod.forget A
-  change F.map ((eqToHom (congrArg (fun G ↦ (filteredAt j w q c d e).ι ⋙ G)
-    (Labelled.shift_comp h k)).symm).app X) = _
-  erw [eqToHom_app, eqToHom_map, eqToHom_refl]
-  rfl
+  exact Labelled.forget_map_eqToHom_app (congrArg (fun G ↦ (filteredAt j w q c d e).ι ⋙ G)
+    (Labelled.shift_comp h k)).symm X rfl
 
 end Filtered
 
