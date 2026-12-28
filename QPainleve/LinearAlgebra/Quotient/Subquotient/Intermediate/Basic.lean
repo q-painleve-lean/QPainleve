@@ -88,9 +88,8 @@ theorem intermediate_le_comap_iff (f : M →ₗ[R] N)
     ← comap_le_comap_iff_of_surjective (Q.comap P.subtype).mkQ_surjective,
     ← comap_comp, ← comap_comp]
   have hm : (Q'.comap P'.subtype).mkQ ∘ₗ f.restrict hp = map f hp hq ∘ₗ
-      (Q.comap P.subtype).mkQ := by
-    ext x
-    exact (map_mk f hp hq x).symm
+      (Q.comap P.subtype).mkQ :=
+    LinearMap.ext fun x ↦ (map_mk f hp hq x).symm
   rw [hm]
 
 /-- An isomorphism carries one intermediate submodule onto another

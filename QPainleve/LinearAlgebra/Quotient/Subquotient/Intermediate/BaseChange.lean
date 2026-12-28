@@ -47,11 +47,12 @@ theorem baseChange_intermediate (hi : Function.Injective (P.subtype.lTensor S))
     ← comap_comp, ← comap_comp]
   congr 2
   ext x
-  obtain ⟨y, rfl⟩ := (P.baseChangeEquivOfInjective hi).surjective x
   rw [comp_apply, comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap,
-    mkQ_apply, baseChangeSubquotientEquiv_symm_mk,
-    LinearEquiv.symm_apply_apply, baseChangeSubquotientMap_baseChangeEquivOfInjective]
-  rfl
+    mkQ_apply, baseChangeSubquotientEquiv_symm_mk]
+  have heq := baseChangeSubquotientMap_baseChangeEquivOfInjective hi Q
+    ((P.baseChangeEquivOfInjective hi).symm x)
+  rw [LinearEquiv.apply_symm_apply] at heq
+  exact heq.symm
 
 end Subquotient
 

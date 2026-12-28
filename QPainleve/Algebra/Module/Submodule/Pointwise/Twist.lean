@@ -17,7 +17,7 @@ namespace Submodule
 
 open scoped Pointwise
 
-variable {R M : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
+variable {R M : Type*} [Semiring R] [AddCommMonoid M] [Module R M]
 
 /-- A unit rescaling and a power of a stabilizer preserve the image. -/
 theorem smul_eq_of_twist {B U V : M ≃ₗ[R] M} {r : R} (hr : IsUnit r) {k : ℤ}
@@ -26,8 +26,8 @@ theorem smul_eq_of_twist {B U V : M ≃ₗ[R] M} {r : R} (hr : IsUnit r) {k : �
   have hk : B ^ k • L = L := MulAction.mem_fixedBy_zpow (g := B) (a := L) hL k
   conv_rhs => rw [← hk]
   change L.map V.toLinearMap = (L.map (B ^ k).toLinearMap).map U.toLinearMap
-  rw [← map_comp, show V.toLinearMap = r • (U.toLinearMap ∘ₗ (B ^ k).toLinearMap)
-    from LinearMap.ext hv, map_smul_of_isUnit _ _ hr]
+  rw [← map_comp]
+  exact map_eq_of_apply_eq_smul L hr hv
 
 /-- Suppose B and U commute up to a unit. If B maps a submodule onto
 itself, replacing U by r U Bᵏ for any scalar unit r gives the same
@@ -38,8 +38,8 @@ theorem zpow_smul_eq_of_twist {B U V : M ≃ₗ[R] M} {q r : R} (hq : IsUnit q)
     V ^ l • P = U ^ l • P := by
   have hc (L : Submodule R M) : B • U • L = U • B • L := by
     change (L.map U.toLinearMap).map B.toLinearMap = (L.map B.toLinearMap).map U.toLinearMap
-    rw [← map_comp, ← map_comp, show B.toLinearMap ∘ₗ U.toLinearMap =
-      q • (U.toLinearMap ∘ₗ B.toLinearMap) from LinearMap.ext h, map_smul_of_isUnit _ _ hq]
+    rw [← map_comp, ← map_comp]
+    exact map_eq_of_apply_eq_smul L hq h
   have hs (i : ℤ) : V • U ^ i • P = U ^ (i + 1) • P := by
     have hi : B • U ^ i • P = U ^ i • P := by
       rw [TauCeti.apply_zpow_smul (f := (B • ·)) hc, hp]

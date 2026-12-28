@@ -21,12 +21,28 @@ open scoped Pointwise
 namespace Submodule
 
 /-- Multiplication by a target unit preserves the image of a semilinear map. -/
-theorem map_smul_of_isUnit {R S M N : Type*} [Semiring R] [CommSemiring S]
+theorem map_smul_of_isUnit {R S M N C : Type*} [Semiring R] [Semiring S]
     [AddCommMonoid M] [AddCommMonoid N] [Module R M] [Module S N]
     {σ : R →+* S} [RingHomSurjective σ] (P : Submodule R M) (f : M →ₛₗ[σ] N)
-    {r : S} (hr : IsUnit r) : P.map (r • f) = P.map f := by
+    [Monoid C] [DistribMulAction C N] [SMulCommClass S C N] [SMul C S] [IsScalarTower C S N]
+    {r : C} (hr : IsUnit r) : P.map (r • f) = P.map f := by
   rw [← LinearMap.range_domRestrict, ← LinearMap.range_domRestrict]
   exact LinearMap.range_smul_of_isUnit (f.domRestrict P) hr
+
+/-- A pointwise unit multiple has the same image, including for noncentral scalars
+when the two maps are separately linear. -/
+theorem map_eq_of_apply_eq_smul {R M N : Type*} [Semiring R] [AddCommMonoid M]
+    [AddCommMonoid N] [Module R M] [Module R N] (P : Submodule R M)
+    {f g : M →ₗ[R] N} {r : R} (hr : IsUnit r) (h : ∀ x, g x = r • f x) :
+    P.map g = P.map f := by
+  apply le_antisymm
+  · rintro _ ⟨x, hx, rfl⟩
+    rw [h]
+    exact (P.map f).smul_mem _ (mem_map_of_mem hx)
+  · rintro _ ⟨x, hx, rfl⟩
+    have hs := (P.map g).smul_mem (↑hr.unit⁻¹ : R) (mem_map_of_mem hx)
+    rw [h, smul_smul, hr.val_inv_mul, one_smul] at hs
+    exact hs
 
 variable {R S A M : Type*} [Semiring R] [Semiring S] [AddCommMonoid M]
     [Module R M] [Module S M] [SMul R S] [IsScalarTower R S M]
