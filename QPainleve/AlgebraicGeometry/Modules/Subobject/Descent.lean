@@ -118,6 +118,18 @@ theorem mapIso_iff_pulled {N : Y.Modules} (e : M ≅ N)
 
 end Detection
 
+/-- Pulling a subobject around either side of a commutative square gives the same
+subobject under the canonical pullback comparison, without a flatness assumption. -/
+theorem pulled_commSq {Y T U V : Scheme.{u}} {M : Y.Modules} (W : Subobject M)
+    {p : T ⟶ U} {q : T ⟶ V} {g : U ⟶ Y} {h : V ⟶ Y} (s : CommSq p q g h) :
+    Subobject.mapIsoToOrderIso ((pullbackCompIsoOfCommSq s).app M) (pulled p (pulled g W)) =
+      pulled q (pulled h W) := by
+  rw [pulled_eq_imageSubobject g W, pulled_eq_imageSubobject h W,
+    pulled_eq_imageSubobject p, pulled_eq_imageSubobject q]
+  exact (Functor.imageSubobject_map_comp_of_iso (pullbackCompIsoOfCommSq s) W.arrow).trans
+    (Functor.imageSubobject_map_imageSubobject_arrow (pullback q)
+      ((pullback h).map W.arrow)).symm
+
 variable {Y : Scheme.{u}} {M : Y.Modules} {I : Type*} {T : I → Scheme.{u}}
     (f : ∀ i, T i ⟶ Y) (hf : Sieve.ofArrows T f ∈ Scheme.fpqcTopology Y)
     (U : ∀ i, Subobject ((pullback (f i)).obj M))
@@ -143,13 +155,9 @@ theorem subobjectsAgree_iff :
 theorem subobjectsAgree_pulled (V : Subobject M) :
     SubobjectsAgree f (fun i ↦ img(f i, V)) := by
   intro i j
-  let e := pullbackCompIsoOfCommSq ((H) i j).toCommSq
-  change Subobject.mapIsoToOrderIso (e.app M)
-    (img((p₁) i j, imageSubobject ((pullback (f i)).map V.arrow))) =
-      img((p₂) i j, imageSubobject ((pullback (f j)).map V.arrow))
-  exact (Functor.imageSubobject_map_comp_of_iso e V.arrow).trans
-    (Functor.imageSubobject_map_imageSubobject_arrow (pullback ((p₂) i j))
-      ((pullback (f j)).map V.arrow)).symm
+  have h := pulled_commSq V ((H) i j).toCommSq
+  simp only [pulled_eq_imageSubobject] at h
+  exact h
 
 /-- To match the recomputed intersections it suffices to compare them
 on both projections of every overlap. -/

@@ -7,7 +7,6 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Descent.Transition
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Descent
-import QPainleve.CategoryTheory.Subobject.Image
 
 /-!
 # Subobjects compatible with a quasicoherent descent datum
@@ -88,6 +87,18 @@ theorem eq_restrictDescentSubobject_iff (V : Subobject (W.obj : Y.Modules)) :
   exact forall_congr' fun i ↦
     (Subobject.mapIsoToOrderIso u[i]).toEquiv.eq_symm_apply.trans eq_comm
 
+/-- An fpqc covering family detects equality of subobjects in any realization.
+Neither flatness of each arrow nor quasicoherence of the subobjects is required. -/
+theorem restrictDescentSubobject_injective (hf : Sieve.ofArrows T f ∈ Scheme.fpqcTopology Y) :
+    Function.Injective (restrictDescentSubobject e) := by
+  intro V V' h
+  apply eq_of_pulled_eq f hf
+  intro i
+  have H := (eq_restrictDescentSubobject_iff _ e V').mp h i
+  have H' := (eq_restrictDescentSubobject_iff _ e V).mp rfl i
+  exact (pulled_eq_imageSubobject (f i) _).symm.trans
+    ((H'.trans H.symm).trans (pulled_eq_imageSubobject (f i) _))
+
 /-- Restrictions agree with the transition on any commutative square. -/
 theorem subobjectsCommute_restrict (V : Subobject (W.obj : Y.Modules))
     {R : Scheme.{u}} {i j : J} {p : R ⟶ T i} {q : R ⟶ T j}
@@ -95,11 +106,7 @@ theorem subobjectsCommute_restrict (V : Subobject (W.obj : Y.Modules))
     SubobjectsCommute D (restrictDescentSubobject e V) s := by
   have H := (eq_restrictDescentSubobject_iff _ e V).mp rfl
   erw [subobjectsCommute_iff _ _ e, ← H i, ← H j]
-  erw [pulled_eq_imageSubobject (f i) V, pulled_eq_imageSubobject (f j) V,
-    pulled_eq_imageSubobject p, pulled_eq_imageSubobject q]
-  exact (Functor.imageSubobject_map_comp_of_iso (pullbackCompIsoOfCommSq s) V.arrow).trans
-    (Functor.imageSubobject_map_imageSubobject_arrow (pullback q)
-      ((pullback (f j)).map V.arrow)).symm
+  exact pulled_commSq V s
 
 /-- Restriction takes values in compatible families, without flatness or coverage. -/
 theorem hasDescentSubobjects_restrict (V : Subobject (W.obj : Y.Modules)) :

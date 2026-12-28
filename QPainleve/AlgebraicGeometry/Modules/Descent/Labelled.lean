@@ -7,7 +7,6 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Descent.Subobject
 public import QPainleve.AlgebraicGeometry.Modules.Descent.Action.Equiv
-import QPainleve.AlgebraicGeometry.Modules.Descent.Action.Morphism
 public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled.OnObject
 
 /-!
@@ -49,7 +48,13 @@ local notation "S" => OnObject I G A (ObjectProperty.FullSubcategory.obj W : Y.M
 def restrictDescentStructure (X : S) : LocalStructures I G B D :=
   fun l ↦ (restrictDescentAction a u X.1 l, fun i n ↦ restrictDescentSubobject u (X.2 i n) l)
 
-@[simp] theorem restrictDescentStructure_apply (X : S) (l : J) :
+@[simp] theorem restrictDescentStructure_fst (X : S) (l : J) :
+    (restrictDescentStructure a u X l).1 = restrictDescentAction a u X.1 l := by rfl
+
+@[simp] theorem restrictDescentStructure_snd_apply (X : S) (l : J) (i : I) (n : G) :
+    (restrictDescentStructure a u X l).2 i n = restrictDescentSubobject u (X.2 i n) l := by rfl
+
+theorem restrictDescentStructure_apply (X : S) (l : J) :
     restrictDescentStructure a u X l =
       OnObject.restrict (pullback (f l)) (a l) E[l] (pulled (f l)) X := by
   apply Prod.ext
@@ -103,26 +108,9 @@ theorem restrictDescentStructure_injective [∀ l, Epi (a l)]
   intro X X' h
   obtain ⟨hm, hU⟩ := (eq_restrictDescentStructure_iff a u _ X').mp h
   apply Prod.ext
-  · have hlin := (isModHom_iff_exists_local f hf a (W := X.labelled.W)
-        (Z := X'.labelled.W) (𝟙 W.obj)).mpr fun l ↦ by
-      obtain ⟨g, hg⟩ := (eq_restrictDescentAction_iff a u _ X.1).mp rfl l
-      obtain ⟨g', hg'⟩ := (eq_restrictDescentAction_iff a u _ X'.1).mp hm l
-      refine ⟨g.inv ≫ g'.hom, ?_⟩
-      have he : (Mod.forget (B l)).mapIso g = (E[l]).symm := Iso.ext hg
-      exact ((pullback (f l)).map_id _).trans (by
-        change 𝟙 _ = ((Mod.forget (B l)).mapIso g).inv ≫ g'.hom.hom
-        erw [he, hg', Iso.symm_inv, Iso.hom_inv_id])
-    apply ModObj.ext
-    have he := hlin.smul_hom
-    erw [Category.comp_id, MonoidalLeftAction.actionHomRight_id, Category.id_comp] at he
-    exact he
+  · exact restrictDescentAction_injective a u hf hm
   · funext i n
-    apply eq_of_pulled_eq f hf
-    intro l
-    have H := (eq_restrictDescentSubobject_iff _ u (X'.2 i n)).mp (hU i n) l
-    have H' := (eq_restrictDescentSubobject_iff _ u (X.2 i n)).mp rfl l
-    exact (pulled_eq_imageSubobject (f l) _).symm.trans
-      ((H'.trans H.symm).trans (pulled_eq_imageSubobject (f l) _))
+    exact restrictDescentSubobject_injective u hf (hU i n)
 
 variable [∀ l, IsIso (a l)]
 
