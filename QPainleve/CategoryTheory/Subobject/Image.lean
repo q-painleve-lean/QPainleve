@@ -36,6 +36,7 @@ theorem monotone_imageSubobject_map_arrow [HasImages D] (M : C) :
 
 /-- Mapping an image inclusion gives the image of the mapped morphism when
 the functor sends the factor through the image to an epimorphism. -/
+@[simp high]
 theorem imageSubobject_map_imageSubobject_arrow [Balanced D] [HasImages D] [HasEqualizers D]
     {M N : C} (g : M ⟶ N) [HasImage g] [Epi (F.map (factorThruImageSubobject g))] :
     imageSubobject (F.map (imageSubobject g).arrow) = imageSubobject (F.map g) := by

@@ -136,14 +136,11 @@ theorem exists_glue_quotients [(F.toDescentData f).IsEquivalence]
   let ht := fun ⦃Y : C⦄ (q : Y ⟶ S) ⦃i j : ι⦄ ↦
     D.exists_quotient_transition p (H i j) (h i j) q
   obtain ⟨N, ⟨e⟩⟩ := Functor.EssSurj.mem_essImage (F.toDescentData f) (D.quotient p (he := he) ht)
-  obtain ⟨g, hg⟩ := (F.toDescentData f).map_surjective (D.toQuotient p (he := he) ht ≫ e.inv)
-  refine ⟨N, g, fun i ↦ ⟨DescentData.isoApp e i ≪≫ D.quotientObjIso p (he := he) ht i, ?_⟩⟩
-  have hc : (F.toDescentData f).map g ≫ e.hom = D.toQuotient p (he := he) ht := by
-    rw [hg, Category.assoc, Iso.inv_hom_id, Category.comp_id]
-  have hi := congrArg (fun z ↦ z.hom i) hc
-  rw [DescentData.comp_hom, ← DescentData.isoApp_hom] at hi
-  exact (Category.assoc _ _ _).symm.trans <|
-    (congrArg (· ≫ (D.quotientObjIso p (he := he) ht i).hom) hi).trans
-      (D.toQuotient_hom p (he := he) ht i)
+  let hF := Functor.FullyFaithful.ofFullyFaithful (F.toDescentData f)
+  refine ⟨N, hF.preimage (D.toQuotient p (he := he) ht ≫ e.inv), fun i ↦
+    ⟨DescentData.isoApp e i ≪≫ D.quotientObjIso p (he := he) ht i, ?_⟩⟩
+  rw [DescentData.toDescentData_preimage_hom, DescentData.comp_hom, ← DescentData.isoApp_inv]
+  change _ ≫ (DescentData.isoApp e i).hom ≫ (D.quotientObjIso p (he := he) ht i).hom = _
+  erw [Category.assoc, Iso.inv_hom_id_assoc, D.toQuotient_hom]
 
 end CategoryTheory.Pseudofunctor

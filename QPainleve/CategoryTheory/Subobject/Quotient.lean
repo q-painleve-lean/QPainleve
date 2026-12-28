@@ -59,7 +59,7 @@ theorem mono_map_kernelSubobject_arrow {L : C} (g : M ⟶ L) [HasKernel g] [HasK
   infer_instance
 
 /-- Preserving a kernel gives equality with the new kernel as a subobject. -/
-theorem mk_map_kernelSubobject {L : C} (g : M ⟶ L) [HasKernel g] [HasKernel (F.map g)]
+@[simp] theorem mk_map_kernelSubobject {L : C} (g : M ⟶ L) [HasKernel g] [HasKernel (F.map g)]
     [PreservesLimit (parallelPair g 0) F] :
     letI := F.mono_map_kernelSubobject_arrow g
     Subobject.mk (F.map (kernelSubobject g).arrow) = kernelSubobject (F.map g) := by
