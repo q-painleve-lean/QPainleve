@@ -47,13 +47,8 @@ on the slice over its parameter object. -/
     erw [Category.assoc, hc, eqToHom_trans_assoc]
     simp only [Category.assoc, Cat.Hom.inv_hom_id_toNatTrans_app,
       Functor.map_comp, eqToHom_map]
-    have hn (a b : Y.left ⟶ B) (h : a = b) :
-        e f.left a ≫ eqToHom (congrArg (F.map f.left.op.toLoc).toFunctor.obj
-          (congrArg c h)) = eqToHom (congrArg (fun x ↦ c (f.left ≫ x)) h) ≫ e f.left b := by
-      subst b
-      simp
     erw [Category.comp_id, ← Category.assoc (e f.left Y.hom),
-      hn _ _ (Over.w g).symm]
+      eqToHom_naturality (fun a : Y.left ⟶ B ↦ e f.left a) (Over.w g).symm]
     simp only [Category.assoc, eqToHom_trans_assoc]
 
 end CategoryTheory.Pseudofunctor.CoGrothendieck

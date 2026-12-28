@@ -49,12 +49,14 @@ local notation "P" => framedStable k o v d s
 instance framedStable_isGroupoid (U : LocallyDiscrete (Over B)ᵒᵖ) : IsGroupoid ((P).obj U) :=
   inferInstanceAs (IsGroupoid ((stableOver k o v d ∅ s (r)).obj ⟨op ((F).obj U.as.unop)⟩))
 
+/-- Evaluation on the framed chart, also computed by the general
+`OrderedDiagram.stable_obj` simplifier rule for diagrams. -/
 theorem framedStable_obj (U : Over B) :
     (P).obj ⟨op U⟩ = Cat.of ((D).StableFibre (wt) (rk) ((F).obj U)) := by rfl
 
 /-- All labels at once, including the inverse images of the ordered
 flags, pull back by taking the images of their pullbacks. -/
-theorem framedStable_map_step {U V : Over B} (f : U ⟶ V) (M : (P).obj ⟨op V⟩)
+@[simp↓] theorem framedStable_map_step {U V : Over B} (f : U ⟶ V) (M : (P).obj ⟨op V⟩)
     (i : RayIndex (fun ρ : Set.range v ↦ occCount v ρ.val)) :
     (((P).map f.op.toLoc).toFunctor.obj M).obj.step i () =
       pulled f.left.left (M.obj.step i ()) :=

@@ -30,11 +30,13 @@ theorem multiplicity_eq_sum (r : I → ℕ) (ρ : Set.range v)
     s.multiplicity r ρ = ∑ i : {i // v i = ρ.val}, r i.val :=
   (s ρ).sum_comp (fun i ↦ r i.val)
 
-theorem multiplicity_pos (r : I → ℕ) (h : ∀ i, 0 < r i) (ρ : Set.range v) :
+/-- A single positive rank on this ray suffices, even if all other ranks vanish. -/
+theorem multiplicity_pos (r : I → ℕ) (ρ : Set.range v)
+    (h : ∃ i : {i // v i = ρ.val}, 0 < r i.val) :
     0 < s.multiplicity r ρ := by
-  let := s.finiteFiber ρ
-  exact Finset.sum_pos (fun l _ ↦ h (s ρ l).val)
-    ⟨⟨0, (occCount_pos v ρ.val).2 ρ.property⟩, Finset.mem_univ _⟩
+  obtain ⟨i, hi⟩ := h
+  refine Finset.sum_pos' (fun _ _ ↦ Nat.zero_le _) ⟨(s ρ).symm i, Finset.mem_univ _, ?_⟩
+  simpa only [Equiv.apply_symm_apply] using hi
 
 variable [Fintype I] [Fintype (Set.range v)]
 

@@ -60,7 +60,7 @@ local notation "pair" => totalPair Ω x P M
 
 /-- Every step of the new filtration is the image of the corresponding
 pulled-back step. No flatness assumption is imposed on the base map. -/
-theorem windowPair_pullback_step (i : I) (n : ℤ) :
+@[simp↓] theorem windowPair_pullback_step (i : I) (n : ℤ) :
     (Fiber.fiberInclusion.obj (((W).map f.op.toLoc).toFunctor.obj pair)).fiber.obj.step i n =
       pulled f.left (M.obj.step i n) := by
   have hl := totalFamily_map_obj Ω f x P M

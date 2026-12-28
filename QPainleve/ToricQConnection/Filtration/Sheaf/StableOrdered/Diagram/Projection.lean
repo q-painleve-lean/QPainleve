@@ -36,7 +36,7 @@ variable {A} [Fintype I] {n : I → ℕ} (E : OrderedDiagram A n D) (w : D → I
 local notation "P" => E.stable w d
 
 /-- The full inclusion retaining every step and forgetting the index conditions. -/
-@[expose] def stableToOrdered : P ⟶ E.ordered w d :=
+def stableToOrdered : P ⟶ E.ordered w d :=
   (E.property w d).lift (E.stableProperty w d).ι
     (fun _ M ↦ M.property.toIsOrdered)
 
@@ -54,7 +54,21 @@ theorem stableToOrdered_app_toFunctor (X : C) :
 /-- The inclusion leaves each labelled isomorphism unchanged. -/
 @[simp] theorem stableToOrdered_app_map {X : LocallyDiscrete Cᵒᵖ}
     {M N : (E.stableProperty w d).Obj X} (a : M ⟶ N) :
-    (((E.stableToOrdered w d).app X).toFunctor.map a).hom = a.hom := by rfl
+    (((E.stableToOrdered w d).app X).toFunctor.map a).hom =
+      eqToHom (E.stableToOrdered_app_obj w d M) ≫ a.hom ≫
+        eqToHom (E.stableToOrdered_app_obj w d N).symm := by
+  change a.hom = 𝟙 _ ≫ a.hom ≫ 𝟙 _
+  simp
+
+/-- Forgetting stability commutes with reindexing by the canonical identification. -/
+@[simp] theorem stableToOrdered_naturality_hom_app {X Y : LocallyDiscrete Cᵒᵖ}
+    (f : X ⟶ Y) (M : (E.stableProperty w d).Obj X) :
+    ((E.stableToOrdered w d).naturality f).hom.toNatTrans.app M = eqToHom (by rfl) := by rfl
+
+/-- The inverse comparison also acts by the canonical identification. -/
+@[simp] theorem stableToOrdered_naturality_inv_app {X Y : LocallyDiscrete Cᵒᵖ}
+    (f : X ⟶ Y) (M : (E.stableProperty w d).Obj X) :
+    ((E.stableToOrdered w d).naturality f).inv.toNatTrans.app M = eqToHom (by rfl) := by rfl
 
 end OrderedDiagram
 

@@ -55,7 +55,7 @@ local notation "pair" => totalPair Ω x P M
 
 /-- Reindexing carries every step, both the integer filtration and
 the intermediate flag steps, to the image of its pullback. -/
-theorem orderedPair_pullback_step (i : RayIndex (fun ρ : Set.range v ↦ occCount v ρ.val)) :
+@[simp↓] theorem orderedPair_pullback_step (i : RayIndex (fun ρ : Set.range v ↦ occCount v ρ.val)) :
     (Fiber.fiberInclusion.obj (((W).map f.op.toLoc).toFunctor.obj pair)).fiber.obj.step i () =
       pulled f.left (M.obj.step i ()) :=
   (pulled_eq_imageSubobject f.left (M.obj.step i ())).symm

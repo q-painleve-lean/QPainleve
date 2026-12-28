@@ -75,7 +75,7 @@ variable {U V : Over (Spec (CommRingCat.of k))}
 local notation "pair" => totalPair Ω x P M
 
 /-- Pullback of a stable pair pulls back every integer and flag step. -/
-theorem stablePair_pullback_step (i : RayIndex (fun ρ : Set.range v ↦ occCount v ρ.val)) :
+@[simp↓] theorem stablePair_pullback_step (i : RayIndex (fun ρ : Set.range v ↦ occCount v ρ.val)) :
     (Fiber.fiberInclusion.obj (((W).map f.op.toLoc).toFunctor.obj pair)).fiber.obj.step i () =
       pulled f.left (M.obj.step i ()) :=
   (pulled_eq_imageSubobject f.left (M.obj.step i ())).symm
