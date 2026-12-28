@@ -8,6 +8,7 @@ module
 public import QPainleve.RingTheory.Flat.Polynomial.Basic
 public import QPainleve.RingTheory.Flat.GeometricFiber
 import QPainleve.RingTheory.TensorProduct.ScalarAction
+import TauCeti.RingTheory.Localization.TensorProduct
 
 /-! # The eigenvalue test on arbitrary localizations of a relative affine line -/
 
@@ -36,18 +37,8 @@ theorem flat_tensor_localization_polynomial_iff [Module (B ⊗[R] K) M] :
   let ψ : F →ₐ[R] G :=
     Algebra.TensorProduct.map (IsScalarTower.toAlgHom R R[X] B) (AlgHom.id R K)
   let : Algebra F G := ψ.toAlgebra
-  have : IsScalarTower R[X] F G := .of_algebraMap_eq fun p ↦ by
-    change (algebraMap R[X] B p ⊗ₜ[R] (1 : K) : G) = ψ (p ⊗ₜ[R] 1)
-    unfold ψ
-    rw [Algebra.TensorProduct.map_tmul, map_one]
-    rfl
   have : IsLocalization (Algebra.algebraMapSubmonoid F S) G :=
-    IsLocalization.tensorProduct_tensorProduct R K S B (by
-      ext k
-      change ψ (1 ⊗ₜ[R] k) = (1 ⊗ₜ[R] k : G)
-      unfold ψ
-      rw [Algebra.TensorProduct.map_tmul, map_one]
-      rfl)
+    TauCeti.IsLocalization.tensorProduct_tensorProduct_of_algebraMap_eq R K S B rfl
   let : Module F M := Module.compHom M (algebraMap F G)
   have : IsScalarTower F G M := IsScalarTower.of_compHom F G M
   rw [flat_iff_of_isLocalization G (Algebra.algebraMapSubmonoid F S),
