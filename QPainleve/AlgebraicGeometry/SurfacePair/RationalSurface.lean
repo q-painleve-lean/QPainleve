@@ -49,15 +49,11 @@ theorem isCharacteristic_sum_boundaryClass
     (hcan : M.boundaryLineBundleClass = K⁻¹) :
     B.IsCharacteristic δ := by
   let : Smooth f := SmoothOfRelativeDimension.smooth 2 f
-  have hform : Chow.intersectionBilinForm k M.surface = Chow.classIntersectionForm k
-      (topologicalKrullDim_eq_of_smoothOfRelativeDimension f (n := 2)).le := by
-    ext x y
-    simp only [Chow.intersectionBilinForm_apply, Chow.classIntersectionForm_apply]
   have hchar := Chow.isCharacteristic_canonicalBundle_of_isRationalOver k M.surface
   have hneg := BilinForm.isCharacteristic_neg_iff.mpr hchar
   apply M.marking.isCharacteristic_apply_iff.mp
   have hsum : M.marking δ = -Additive.ofMul K := by
     rw [← M.picardMarking_apply, M.picardMarking_sum_boundaryClass, hcan, ofMul_inv]
-  exact hsum.symm ▸ hform.symm ▸ hneg
+  exact hsum.symm ▸ (Chow.intersectionBilinForm_def k M.surface).symm ▸ hneg
 
 end QPainleve.MarkedPair
