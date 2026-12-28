@@ -10,6 +10,7 @@ public import QPainleve.SignedClusterModularGroup.Realization.Presentation
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Numbering
 import QPainleve.AlgebraicGeometry.IdealSheaf.VanishingIdeal
+import QPainleve.AlgebraicGeometry.SurfacePair.PrimeClass
 import QPainleve.Geometry.Toric.Fan.Boundary.Canonical
 import QPainleve.Geometry.Toric.Fan.Logarithmic.InternalBlowup
 import QPainleve.Geometry.Toric.Fan.Picard.Contraction.Marking
@@ -185,12 +186,12 @@ local notation "πd" => toBase (WithBoundary.toTower (Sigma.snd (A[d])))
 
 variable [NeZero (2 : k₀)] in
 include hU he hE in
-private theorem exists_descended_numbering [PrestableFamily (E.subscheme ↘ SpecC)]
-    (hCart : E.IsEffectiveCartier) :
+private theorem exists_descended_numbering [PrestableFamily (E.subscheme ↘ SpecC)] :
     ∃ (k : ℕ) (_ : NeZero k)
       (C : NodalCycleNumbering (Empty.elim : Empty → (E.subscheme ↘ SpecC).smoothLocus) k)
       (v : ToricBoundary ⟶ E.subscheme),
       v ≫ E.subschemeι = ιd ≫ proj ∧ v.IsOrientedCycleSubdivision Q.cycle C := by
+  have hCart := SurfacePair.isEffectiveCartier_of_prestable (K := k₀) E
   let : IsModification proj := Fan.isModification_orderedContraction k₀ Q.regular b Q.rays
     centers[k₀,d] hU e
   let : (Z).Over SpecC := ⟨πd ≫ ((Q.fan.finiteFanScheme k₀) ↘ SpecC)⟩
@@ -247,7 +248,6 @@ private theorem exists_descended_numbering [PrestableFamily (E.subscheme ↘ Spe
 
 include hU hE in
 private theorem exists_anchored_numbering [PrestableFamily (E.subscheme ↘ SpecC)]
-    (hCart : E.IsEffectiveCartier)
     {k : ℕ} [NeZero k]
     (C : NodalCycleNumbering (Empty.elim : Empty → (E.subscheme ↘ SpecC).smoothLocus) k)
     (v : ToricBoundary ⟶ E.subscheme)
@@ -259,6 +259,7 @@ private theorem exists_anchored_numbering [PrestableFamily (E.subscheme ↘ Spec
     ∃ C' : NodalCycleNumbering (Empty.elim : Empty → (E.subscheme ↘ SpecC).smoothLocus) n,
       v.IsOrientedCycleSubdivision Q.cycle C' ∧
         v (Q.cycle.componentGenericPoint Q.origin) = C'.componentGenericPoint 0 := by
+  have hCart := SurfacePair.isEffectiveCartier_of_prestable (K := k₀) E
   let : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian (X ↘ SpecC)
   let : IsNormalScheme X := (X ↘ SpecC).isNormalScheme_of_smoothOfRelativeDimension_two
   let : IsModification proj := Fan.isModification_orderedContraction k₀ Q.regular b Q.rays
@@ -309,7 +310,7 @@ The new boundary has the same number of components, starts at the prescribed
 origin and keeps the orientation of the toric boundary. The marking pulls back
 to the original Picard inclusion. -/
 theorem exists_nodal_model_of_same_contracted_rays
-    [PrestableFamily (E.subscheme ↘ SpecC)] (hCart : E.IsEffectiveCartier)
+    [PrestableFamily (E.subscheme ↘ SpecC)]
     (hrays : ∀ ρ : Q.fan.Ray,
       proj (prime[d,ρ]).val ∈ E.boundaryPrimes ↔
         p.projection (prime[c,ρ]).val ∈ M.boundaryIdeal.boundaryPrimes) :
@@ -317,8 +318,8 @@ theorem exists_nodal_model_of_same_contracted_rays
       (q : ContractedToricFiber b Q.rays Q.regular Q.cycle Q.origin Q.inclusion χ[k₀,d] P),
       Q.HasNodalModel d P ∧
         ∃ j : P.pair ≅ Pair, q.projection ≫ j.hom.right.left = proj := by
-  obtain ⟨k, hk, C, v, hv, hC⟩ := exists_descended_numbering Q hU e he hE hCart
-  obtain ⟨C', hC', hz⟩ := exists_anchored_numbering Q hU e hE p hCart C v hv hC hrays
+  obtain ⟨k, hk, C, v, hv, hC⟩ := exists_descended_numbering Q hU e he hE
+  obtain ⟨C', hC', hz⟩ := exists_anchored_numbering Q hU e hE p C v hv hC hrays
   exact exists_nodal_model_of_numbered_contraction Q hU e he hE p hT a hp C' v hv hC' hz hrays
 
 end QPainleve.SignedClusterModularGroup.CompleteToricPresentation

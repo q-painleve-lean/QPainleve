@@ -70,9 +70,9 @@ private theorem exists_nodal_model_at_center
           (Q.fan.finiteFanSchemeToSpec k₀) := by
     rw [← Category.assoc, Iso.symm_hom, ← hp]
     exact p.projection_over
-  obtain ⟨X, Y, t, D', U, e, hX, hproj, hsmooth, hCart, -, hprestable, -, hU, hbase, hred, hrays⟩ :=
+  obtain ⟨X, Y, t, D', U, e, hX, hproj, hsmooth, -, -, hprestable, -, hU, hbase, hred, hrays⟩ :=
     Q.fan.exists_nodal_contraction_of_same_surviving_rays k₀ b Q.rays Q.regular Q.complete
-      centers[c] centers[d] hD hn (h.canonicalClass) hT a.symm hover (hp ▸ p.support_comap)
+      centers[c] centers[d] hD hn h.canonicalClass hT a.symm hover (hp ▸ p.support_comap)
   let : X.Over S := ⟨t⟩
   let : IsIntegral X := hX
   let : X.IsProjectiveOver k₀ := hproj
@@ -81,7 +81,7 @@ private theorem exists_nodal_model_at_center
   have hsupport := congrArg Scheme.IdealSheafData.support hred
   rw [support_radical] at hsupport
   obtain ⟨P, _, hm, -⟩ :=
-    Q.exists_nodal_model_of_same_contracted_rays hU e hbase hsupport p hT a hp hCart
+    Q.exists_nodal_model_of_same_contracted_rays hU e hbase hsupport p hT a hp
       (fun ρ ↦ by simpa only [Iso.symm_hom, ← hp] using (hrays ρ).symm)
   exact ⟨P, hm⟩
 
