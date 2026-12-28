@@ -7,7 +7,7 @@ module
 
 public import QPainleve.ToricQConnection.Filtration.Grade
 import QPainleve.RingTheory.LocalProperties.Fiber.Submodule
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import Mathlib.LinearAlgebra.Matrix.DotProduct
 
 /-!
 # Sums of positive windows

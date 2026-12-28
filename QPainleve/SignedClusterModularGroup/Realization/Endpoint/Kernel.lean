@@ -135,8 +135,7 @@ private theorem xMap_eq_of_signedBoundaryIsometry_eq
   have hact :=
     R.boundaryAction_eq_of_picard_eq_of_orientation_eq R' hmark hmark hinj hpic ha.2
   exact R.xMap_eq_of_marked_actions_on_center_domains R' Q.complete Q.rayOrder
-    (fun j ↦ (Q.cycle.component_apply j).symm.trans (Q.component_eq j))
-    (fun j ↦ (Q.positive j).1) Q.exists_cone_of_numbered_node
+    Q.component_eq Q.det_zero_one
     (fun x ↦ p _ (hU x).1) (Set.range (p c₀ hc₀).boundaryRayEmbedding)
     (.of_nodalContractions hsep (p c₀ hc₀) (hnodal c₀ hc₀) p hnodal (fun x ↦ (hU x).2))
     (.of_nodalContractions hsep (p c₀ hc₀) (hnodal c₀ hc₀) p hnodal hU') hpic hact

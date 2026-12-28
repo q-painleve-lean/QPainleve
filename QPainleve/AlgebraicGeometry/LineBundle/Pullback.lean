@@ -12,7 +12,7 @@ public import TauCeti.AlgebraicGeometry.LineBundle.NonvanishingLocus
 public import TauCeti.AlgebraicGeometry.Modules.Pullback.Sections
 public import QPainleve.AlgebraicGeometry.LineBundle.Ratio
 public import Mathlib.AlgebraicGeometry.Morphisms.UnderlyingMap
-import QPainleve.AlgebraicGeometry.LineBundle.Frame
+import QPainleve.AlgebraicGeometry.LineBundle.Frame.Basic
 import TauCeti.AlgebraicGeometry.Modules.Pullback.BaseChange
 import Mathlib.RingTheory.TensorProduct.IsBaseChangeFree
 

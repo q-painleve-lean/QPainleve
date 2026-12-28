@@ -92,43 +92,40 @@ theorem projectOffNegOnes_exceptional_eq_self_of_notMem [DecidableEq ι]
     dotProductBilin_apply_apply, single_dotProduct, Pi.single_eq_of_ne he]
 
 open Classical in
-/-- A legal contraction order fixes an exceptional coordinate exactly when it
-avoids the ray through the corresponding center. -/
-theorem projectOffNegOnes_exceptional_eq_self_iff_notMem [DecidableEq ι]
-    (t : ι) (l : List Φ.Ray)
-    (hl : ∀ c ∈ (B).orthogonalizeNegOnes (l.map fun ρ ↦ R (Pi.single ρ 1)), B c c = -1) :
-    (B).projectOffNegOnes (l.map fun ρ ↦ R (Pi.single ρ 1)) (0, Pi.single t 1) =
-      (0, Pi.single t 1) ↔ s t ∉ l := by
-  refine ⟨?_, projectOffNegOnes_exceptional_eq_self_of_notMem K hΦ s t l⟩
-  intro h ht
-  have hsymm : (B).IsSymm :=
-    Chow.isSymm_intersectionBilinForm_prod_neg_dotProductBilin K (Φ.finiteFanScheme K)
-  have H := ((B).isProj_projectOffNegOnes hsymm.isRefl _ hl).map_mem (0, Pi.single t 1)
-  rw [h] at H
-  have hh := BilinForm.mem_orthogonal_iff.mp H (R (Pi.single (s t) 1))
-    (Submodule.subset_span (List.mem_map.mpr ⟨s t, ht, rfl⟩))
-  simp [BilinForm.prod_apply, markedBoundaryMap_apply, dotProductBilin_apply_apply,
-    dotProduct_single] at hh
+/-- A contraction fixes an exceptional coordinate exactly when it avoids the ray
+through the corresponding center. The labels can be any family of rays. -/
+theorem projection_exceptional_eq_self_iff_notMem [DecidableEq ι]
+    {α : Type*} (v : α → Φ.Ray)
+    (P : (B).NegOneContraction (fun j ↦ R (Pi.single (v j) 1))) (t : ι) :
+    P.projection (0, Pi.single t 1) = (0, Pi.single t 1) ↔ s t ∉ v '' P.eliminated := by
+  constructor
+  · intro h
+    have hsymm : (B).IsSymm :=
+      Chow.isSymm_intersectionBilinForm_prod_neg_dotProductBilin K (Φ.finiteFanScheme K)
+    rw [← (P.isProj hsymm.isRefl).mem_iff_map_id, BilinForm.orthogonal,
+      Submodule.mem_orthogonalBilin_span] at h
+    rintro ⟨j, hj, he⟩
+    have hh := h (Set.mem_image_of_mem _ hj)
+    simp [he, BilinForm.prod_apply, markedBoundaryMap_apply, dotProductBilin_apply_apply,
+      dotProduct_single] at hh
+  · intro h
+    obtain ⟨l, _, he, hp⟩ := P.exists_order
+    rw [hp]
+    simpa only [List.map_map, Function.comp_def] using
+      projectOffNegOnes_exceptional_eq_self_of_notMem K hΦ s t (l.map v) (by simpa [he] using h)
 
 open Classical in
-/-- Every legal order fixes the total exceptional coordinate at each label of
+/-- Every contraction fixes the total exceptional coordinate at each label of
 minimum weight. In particular this holds at all labels of weight one. -/
-theorem projectOffNegOnes_exceptional_eq_self_of_min_weight [DecidableEq ι]
-    {w : ZMod n → ℤ}
+theorem projection_exceptional_eq_self_of_min_weight [DecidableEq ι]
+    {α : Type*} [Fintype α] (u : α ≃ Φ.Ray) {w : α → ℤ}
     (hw : (B).HasPositiveNullWeights (fun j ↦ R (Pi.single (u j) 1)) w)
-    (t : ι) (ht : ∀ j, w (u.symm (s t)) ≤ w j) (l : List (ZMod n))
-    (hl : ∀ c ∈ (B).orthogonalizeNegOnes (l.map fun j ↦ R (Pi.single (u j) 1)),
-      B c c = -1) :
-    (B).projectOffNegOnes (l.map fun j ↦ R (Pi.single (u j) 1)) (0, Pi.single t 1) =
-      (0, Pi.single t 1) := by
+    (P : (B).NegOneContraction (fun j ↦ R (Pi.single (u j) 1)))
+    (t : ι) (ht : ∀ j, w (u.symm (s t)) ≤ w j) :
+    P.projection (0, Pi.single t 1) = (0, Pi.single t 1) := by
   have hsymm : (B).IsSymm :=
     Chow.isSymm_intersectionBilinForm_prod_neg_dotProductBilin K (Φ.finiteFanScheme K)
-  have hnot := BilinForm.notMem_of_min_weight_of_square_neg_one hsymm hw ht hl
-  have h : s t ∉ l.map u := by
-    intro hm
-    obtain ⟨j, hj, he⟩ := List.mem_map.mp hm
-    exact hnot (by rwa [← he, u.symm_apply_apply])
-  simpa only [List.map_map, Function.comp_def] using
-    projectOffNegOnes_exceptional_eq_self_of_notMem K hΦ s t (l.map u) h
+  rw [projection_exceptional_eq_self_iff_notMem K hΦ s u P, Equiv.image_eq_preimage_symm]
+  exact P.notMem_eliminated_of_min_weight hsymm hw ht
 
 end TauCeti.Toric.Fan

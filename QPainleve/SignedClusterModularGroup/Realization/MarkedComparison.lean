@@ -9,6 +9,7 @@ public import QPainleve.Geometry.Toric.Fan.Picard.Period.Evaluation
 public import QPainleve.SignedClusterModularGroup.Realization.CenterFibers
 public import QPainleve.SignedClusterModularGroup.Realization.Models
 
+import QPainleve.Geometry.Toric.Fan.Boundary.Numbering
 import QPainleve.Geometry.Toric.Fan.Boundary.NumberedPrime
 import QPainleve.Geometry.Toric.Fan.Evaluation.CenterFiber
 import QPainleve.SignedClusterModularGroup.Realization.Evaluation
@@ -81,26 +82,20 @@ theorem isOrientedCycleSubdivision_comp_boundaryImage :
       (by rw [P.boundaryCycleAction_boundaryImageIso, map_one]))
 
 variable (u : ZMod m ≃ Φ.Ray)
-  (hvertices : ∀ j,
-    (Φ.boundaryIdealSheaf k).subscheme.dualGraphVertexEquiv a (T.vertex j) =
-    Φ.boundaryNormalizationComponentEquiv k (u j))
+  (hcomp : ∀ j, T.component j = Φ.boundaryNormalizationComponentEquiv k (u j))
 
-include p hvertices in
+include p hcomp in
 private theorem projection_prime_origin :
     p.projection (prime[b,s,hΦ,c] (u origin)).val =
       P.pair.hom.left (P.cycle.componentGenericPoint 0) := by
   have hprime := Fan.internalBlowupBoundaryPrime_val k hΦ b s (center c) (u origin)
-  rw [← hvertices origin, ← T.component_apply origin, ← T.componentGenericPoint_def] at hprime
+  rw [← hcomp origin, ← T.componentGenericPoint_def] at hprime
   rw [hprime, ← Hom.comp_apply, ← p.boundary_comp, Hom.comp_apply, p.component_zero]
 
 variable [(Φ.finiteFanScheme k).IsProjectiveOver k] [B₁.IsPerfPair]
-  (hdet : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1)
-  (hnodes : ∀ j, ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ ∧
-    (Φ.boundaryIdealSheaf k).subschemeι
-      ((Φ.boundaryIdealSheaf k).subscheme.dualGraphEdgeEquiv a (T.edge j)).val =
-      (Φ.distinguishedSection (R := k) σ) (IsLocalRing.closedPoint k))
+  (hfirst : b.detDualEquiv (u 0).primitiveGenerator (u 1).primitiveGenerator = 1)
 
-include hvertices hdet hnodes in
+include hcomp hfirst in
 /-- A pair isomorphism preserving both markings and the numbered branches intertwines
 the evaluations in two fibers of a fixed ordered toric presentation. The surviving
 rays are the same in both fibers, and the charge map can have any rank. -/
@@ -128,6 +123,8 @@ theorem comp_evaluation_eq_of_marked_actions
     simpa only [g, Category.assoc, boundaryImageIso_hom_comp] using q.boundary_comp
   let x := P.imageCycle.boundaryPrimeEquiv hp.cartier 0
   let y := Q.imageCycle.boundaryPrimeEquiv hq.cartier 0
+  have hdet := Fan.det_succ_of_nodalCycleNumbering k b hΦ hc T hcomp hfirst
+  have hnodes := Fan.exists_cone_of_numbered_node k b hΦ hc T hcomp
   rw [p.evaluation_eq, q.evaluation_eq]
   simpa only [heP, heQ] using
     (Fan.comp_contractedXEvaluation_eq_of_matching_markings k b s hΦ c d hA hB' eP eQ
@@ -135,7 +132,8 @@ theorem comp_evaluation_eq_of_marked_actions
         (by rw [heP]; exact p.projection_over) (by rw [heQ]; exact q.projection_over)
         (by rw [← comap_comp, heP]; exact p.support_comap)
         (by rw [← comap_comp, heQ]; exact q.support_comap)
-        u hvertices hdet hnodes hp.cartier hq.cartier hp.genus_zero hq.genus_zero f g
+        u (fun j ↦ (T.component_apply j).symm.trans (hcomp j)) hdet hnodes
+        hp.cartier hq.cartier hp.genus_zero hq.genus_zero f g
         (by simpa only [heP] using hf) (by simpa only [heQ] using hg)
         (isOrientedCycleSubdivision_comp_boundaryImage p)
         (isOrientedCycleSubdivision_comp_boundaryImage q)
@@ -153,9 +151,9 @@ theorem comp_evaluation_eq_of_marked_actions
         (by simp only [y, Scheme.NodalCycleNumbering.boundaryPrimeEquiv_apply_val])
         (u origin)
         (by simpa only [heP, x, Scheme.NodalCycleNumbering.boundaryPrimeEquiv_apply_val,
-          P.imageCycle_genericPoint] using p.projection_prime_origin u hvertices)
+          P.imageCycle_genericPoint] using p.projection_prime_origin u hcomp)
         (by simpa only [heQ, y, Scheme.NodalCycleNumbering.boundaryPrimeEquiv_apply_val,
-          Q.imageCycle_genericPoint] using q.projection_prime_origin u hvertices))
+          Q.imageCycle_genericPoint] using q.projection_prime_origin u hcomp))
 
 end ContractedToricFiber
 
@@ -199,14 +197,8 @@ theorem GeometricRealization.xMap_eq_of_marked_actions_eq
         j.comp (P₀ t).evaluation =
           (QPainleve.CharacterTorus.evaluationAtCenter k v t.left (Over.w t)).toRationalMap)
     (hc : Φ.IsComplete) (u : ZMod m ≃ Φ.Ray)
-    (hvertices : ∀ j,
-    (Φ.boundaryIdealSheaf k).subscheme.dualGraphVertexEquiv a (T.vertex j) =
-      Φ.boundaryNormalizationComponentEquiv k (u j))
-    (hdet : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1)
-    (hnodes : ∀ j, ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ ∧
-      (Φ.boundaryIdealSheaf k).subschemeι
-      ((Φ.boundaryIdealSheaf k).subscheme.dualGraphEdgeEquiv a (T.edge j)).val =
-        (Φ.distinguishedSection (R := k) σ) (IsLocalRing.closedPoint k))
+    (hcomp : ∀ j, T.component j = Φ.boundaryNormalizationComponentEquiv k (u j))
+    (hfirst : b.detDualEquiv (u 0).primitiveGenerator (u 1).primitiveGenerator = 1)
     (centers : Point T₁ → (Multiplicative (Fin r → ℤ) →* kˣ)) (survives : Set Φ.Ray)
     (hC : GeometricRealization.HasNodalToricTargetModels (T₀ := (Torus[A]).X) (T₁ := T₁)
       (b := b) (s := s) (hΦ := hΦ) (toricCycle := T) (origin := origin) (ι := ι)
@@ -224,7 +216,7 @@ theorem GeometricRealization.xMap_eq_of_marked_actions_eq
   let realized := R.fiber x
   have hbranch := (realized.boundaryCycleAction_targetIso_eq_one_iff r.iso).mpr
     (r.boundaryAction_eq.trans hact.symm)
-  have heval := p.comp_evaluation_eq_of_marked_actions q u hvertices hdet hnodes hc hp hq
+  have heval := p.comp_evaluation_eq_of_marked_actions q u hcomp hfirst hc hp hq
     (hkeep.trans hkeep'.symm) (realized.targetIso r.iso)
     (fun a ↦ (realized.pullback_picardMarking_targetIso_eq_iff r.iso a).mpr (by
       rw [hI]
@@ -341,13 +333,8 @@ theorem xMap_eq_of_marked_actions_on_center_domains
     (R : GeometricRealization P P C F) (R' : GeometricRealization P P C' G)
     [(Φ.finiteFanScheme k).IsProjectiveOver k] [B.IsPerfPair]
     (hcΦ : Φ.IsComplete) (u : ZMod m ≃ Φ.Ray)
-    (hvertices : ∀ j, (Φ.boundaryIdealSheaf k).subscheme.dualGraphVertexEquiv a (τ.vertex j) =
-      Φ.boundaryNormalizationComponentEquiv k (u j))
-    (hdet : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1)
-    (hnodes : ∀ j, ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ ∧
-      (Φ.boundaryIdealSheaf k).subschemeι
-        ((Φ.boundaryIdealSheaf k).subscheme.dualGraphEdgeEquiv a (τ.edge j)).val =
-        (Φ.distinguishedSection (R := k) σ) (IsLocalRing.closedPoint k))
+    (hcomp : ∀ j, τ.component j = Φ.boundaryNormalizationComponentEquiv k (u j))
+    (hfirst : b.detDualEquiv (u 0).primitiveGenerator (u 1).primitiveGenerator = 1)
     (pSource : ∀ x : CenterPoint (U := T) (V := T) C, fiberAt (src[C,x]))
     (survives : Set Φ.Ray)
     (pTarget : HasNodalToricTargetModels (T₀ := T) (T₁ := T) (b := b) (s := s) (hΦ := hΦ)
@@ -401,7 +388,7 @@ theorem xMap_eq_of_marked_actions_on_center_domains
     (by simpa only [R₀, R₁, precompEvaluation_boundaryAction, precompCenter_boundaryAction]
       using hact)
     (Fan.rayChargeMap s).toAddMonoidHom (structureMap k (Fin l →₀ ℤ)) U inf_le_left inf_le_right
-    ?_ hcΦ u hvertices hdet hnodes (fun c ↦ χ[c]) survives (pTarget.comp f) (qTarget.comp f)
+    ?_ hcΦ u hcomp hfirst (fun c ↦ χ[c]) survives (pTarget.comp f) (qTarget.comp f)
   rintro c ⟨z, hz⟩
   exact exists_precompCenter_chart eOver eX (by rfl) hcoords pSource c
     (z ≫ Scheme.homOfLE _ (inf_le_left : U ≤ (f.comp C).domain))

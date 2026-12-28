@@ -131,6 +131,10 @@ theorem exists_mutated_presentation
       (J := (h.internalBlowupPicardPullback k₀).comp Q.inclusion) (fun c ↦ by
         obtain ⟨q, Y, d, W, e, hW, he, -⟩ := hmodels₀ c
         exact ⟨q, Y, d, W, e, hW, he⟩)
+  let : PrestableFamily (Dtor[Ψ] ↘ S) := hpre'
+  have horder : Ψ.rayEquivOfNodalCycleNumbering k₀ T' =
+      v₀.trans (Ω.mutationFanRayEquiv b hv hp hopp) :=
+    Fan.rayEquivOfNodalCycleNumbering_eq k₀ T' _ hv'
   let Q' : CompleteToricPresentation k₀ i b (n + 1) L Empty :=
     { fan := Ψ
       complete := hcΨ
@@ -144,9 +148,7 @@ theorem exists_mutated_presentation
       origin := o₀
       inclusion := (mutationPicardEquiv k₀ b s₀ k hopp hΩ).symm.toLinearMap.comp
         ((h.internalBlowupPicardPullback k₀).comp Q.inclusion)
-      rayOrder := v₀.trans (Ω.mutationFanRayEquiv b hv hp hopp)
-      component_eq := hv'
-      positive := hpos' }
+      det_zero_one := by simpa only [horder, zero_add, Equiv.trans_apply] using (hpos' 0).1 }
   refine ⟨Q', M', R, hcharge', hpic, hact, ?_, Ω, h, hΩ, hcΩ, hopp, rfl, rfl, rfl⟩
   intro c
   obtain ⟨ev, hM, hIso, hp⟩ := hmodels' c

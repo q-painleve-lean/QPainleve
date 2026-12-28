@@ -85,20 +85,18 @@ local notation "center" c:arg => (fun j : Fin r ↦ c (ofAdd (Pi.single j 1)))
 local notation "period[" c "]" => Fan.orderedBoundaryPeriod k₀ hΦ b s T (center c)
 
 variable (u : ZMod m ≃ Φ.Ray)
-  (hvertices : ∀ j, Scheme.dualGraphVertexEquiv (Φ.boundaryIdealSheaf k₀).subscheme a
-    (T.vertex j) =
-    Φ.boundaryNormalizationComponentEquiv k₀ (u j))
+  (hcomp : ∀ j, T.component j = Φ.boundaryNormalizationComponentEquiv k₀ (u j))
   (hdet : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1)
   (hnodes : ∀ j, ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ ∧
     (Φ.boundaryIdealSheaf k₀).subschemeι
       (Scheme.dualGraphEdgeEquiv (Φ.boundaryIdealSheaf k₀).subscheme a (T.edge j)).val =
       (Φ.distinguishedSection (R := k₀) σ) (IsLocalRing.closedPoint k₀))
 
-include hvertices hdet hnodes in
+include hcomp hdet hnodes in
 private theorem period_mul_centerCharacter (c : Multiplicative A →* k₀ˣ) (x : Charge) :
     period[c] (ofAdd x) * c (ofAdd (x : A)) = period[(1 : Multiplicative A →* k₀ˣ)] (ofAdd x) := by
-  have h := Fan.orderedBoundaryPeriod_mul_torusCharacter k₀ hΦ b s T u hvertices hdet hnodes
-    (center c) 1 x
+  have h := Fan.orderedBoundaryPeriod_mul_torusCharacter k₀ hΦ b s T u
+    (fun j ↦ (T.component_apply j).symm.trans (hcomp j)) hdet hnodes (center c) 1 x
   have hone : (center (1 : Multiplicative A →* k₀ˣ)) = (1 : Fin r → k₀ˣ) := by
     funext j
     simp only [one_apply, Pi.one_apply]
@@ -222,18 +220,14 @@ The ordered toric presentations at the two ends may be chosen independently. -/
 theorem exponentEquiv_eq_signed_picard_pullback
     (hC : C.hom = C.domain.ι ≫ (w.centerIso k₀).hom)
     (u₀ : ZMod m₀ ≃ Φ₀.Ray)
-    (hvertices₀ : ∀ j,
-      (Φ₀.boundaryIdealSheaf k₀).subscheme.dualGraphVertexEquiv a₀ (T₀.vertex j) =
-        Φ₀.boundaryNormalizationComponentEquiv k₀ (u₀ j))
+    (hcomp₀ : ∀ j, T₀.component j = Φ₀.boundaryNormalizationComponentEquiv k₀ (u₀ j))
     (hdet₀ : ∀ j, b₀.detDualEquiv (u₀ j).primitiveGenerator (u₀ (j + 1)).primitiveGenerator = 1)
     (hnodes₀ : ∀ j, ∃ σ : Φ₀.cones, (u₀ j).toCone ≤ σ ∧ (u₀ (j + 1)).toCone ≤ σ ∧
       (Φ₀.boundaryIdealSheaf k₀).subschemeι
         ((Φ₀.boundaryIdealSheaf k₀).subscheme.dualGraphEdgeEquiv a₀ (T₀.edge j)).val =
       (Φ₀.distinguishedSection (R := k₀) σ) (IsLocalRing.closedPoint k₀))
     (u₁ : ZMod m₁ ≃ Φ₁.Ray)
-    (hvertices₁ : ∀ j,
-      (Φ₁.boundaryIdealSheaf k₀).subscheme.dualGraphVertexEquiv a₁ (T₁.vertex j) =
-        Φ₁.boundaryNormalizationComponentEquiv k₀ (u₁ j))
+    (hcomp₁ : ∀ j, T₁.component j = Φ₁.boundaryNormalizationComponentEquiv k₀ (u₁ j))
     (hdet₁ : ∀ j, b₁.detDualEquiv (u₁ j).primitiveGenerator (u₁ (j + 1)).primitiveGenerator = 1)
     (hnodes₁ : ∀ j, ∃ σ : Φ₁.cones, (u₁ j).toCone ≤ σ ∧ (u₁ (j + 1)).toCone ≤ σ ∧
       (Φ₁.boundaryIdealSheaf k₀).subschemeι
@@ -271,8 +265,8 @@ theorem exponentEquiv_eq_signed_picard_pullback
       AddEquiv.coe_toAddMonoidHom, LinearEquiv.coe_toAddEquiv, LinearEquiv.coe_addEquiv_apply]
   have hperiod := R.period_eq_of_signedPicard hmark₀ hmark₁ e₀ e₁ he₀ he₁ p M N gM gN x
   rw [hp] at hperiod
-  have hs := period_mul_centerCharacter (hΦ := hΦ₀) u₀ hvertices₀ hdet₀ hnodes₀ c y
-  have ht := period_mul_centerCharacter (hΦ := hΦ₁) u₁ hvertices₁ hdet₁ hnodes₁ χ[dst[p]] (e₁ x)
+  have hs := period_mul_centerCharacter (hΦ := hΦ₀) u₀ hcomp₀ hdet₀ hnodes₀ c y
+  have ht := period_mul_centerCharacter (hΦ := hΦ₁) u₁ hcomp₁ hdet₁ hnodes₁ χ[dst[p]] (e₁ x)
   rw [hperiod, hz] at ht
   -- The source period cancels from the ratio of the two reference-period values.
   rw [← ht, ← hs, mul_div_mul_left_eq_div, div_mul_cancel]

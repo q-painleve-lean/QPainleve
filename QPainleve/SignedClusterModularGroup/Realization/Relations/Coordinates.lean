@@ -92,14 +92,6 @@ theorem rayBoundarySelfIntersection_eq_of_rayCoordinates
       toricBoundarySelfIntersection (ray ∘ (ZMod.finEquiv Q.length).symm) := by
   let : (Q.fan.finiteFanScheme k₀).IsProjectiveOver k₀ :=
     Q.fan.isProjectiveOver_finiteFanScheme_of_isComplete k₀ Q.regular Q.complete b
-  have hpositive (j : ZMod Q.length) :
-      b.detDualEquiv (raysFromOrigin j).primitiveGenerator
-        (raysFromOrigin (j + 1)).primitiveGenerator = 1 ∧
-      ∃ σ : Q.fan.cones, (raysFromOrigin j).toCone ≤ σ ∧
-        (raysFromOrigin (j + 1)).toCone ≤ σ := by
-    simpa only [Fan.rayEquivOfNodalCycleNumbering_rotate_apply,
-      Q.rayEquivOfNodalCycleNumbering_eq_rayOrder, add_right_comm j 1 Q.origin] using
-      Q.positive (j + Q.origin)
   have hcoords : ray ∘ (ZMod.finEquiv Q.length).symm =
       fun j k ↦ b.repr (raysFromOrigin j).primitiveGenerator k := by
     funext j
@@ -107,7 +99,7 @@ theorem rayBoundarySelfIntersection_eq_of_rayCoordinates
       RingEquiv.apply_symm_apply]
   rw [hcoords]
   exact Q.fan.rayBoundarySelfIntersection_eq_of_positiveRayCoordinates k₀
-    Q.regular Q.complete b (raysFromOrigin) hpositive
+    Q.regular Q.complete b (raysFromOrigin) (Q.rotatedRayOrder_positive Q.origin)
 
 /-- The integer coefficients of a pulled-back ample class determine the surviving ray
 offsets. With the center and surviving ray coordinates, they certify the exchange matrix

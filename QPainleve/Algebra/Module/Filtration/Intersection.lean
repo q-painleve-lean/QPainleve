@@ -91,6 +91,15 @@ theorem exists_mem_intersectionStep_of_iSup_eq_top {P : ι → ℤ → Submodule
     ∃ h : ι → ℤ, x ∈ intersectionStep P h :=
   exists_mem_intersectionStep_of_mem_iSup ha (x := x) fun i ↦ by rw [hex]; exact mem_top
 
+/-- The simultaneous intersections of any family of exhaustive decreasing
+filtrations exhaust the ambient module. -/
+theorem iSup_intersectionStep_eq_top {P : ι → ℤ → Submodule R M}
+    (ha : ∀ i, Antitone (P i)) (hex : ∀ i, ⨆ n, P i n = ⊤) :
+    ⨆ h, intersectionStep P h = ⊤ := by
+  refine eq_top_iff.mpr fun x _ ↦ ?_
+  obtain ⟨h, hx⟩ := exists_mem_intersectionStep_of_iSup_eq_top ha hex x
+  exact le_iSup (intersectionStep P) h hx
+
 end
 
 section

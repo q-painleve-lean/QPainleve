@@ -59,6 +59,24 @@ theorem boundaryNormalizationComponentEquiv_rayEquivOfNodalCycleNumbering
       A.component j :=
   Equiv.apply_symm_apply _ _
 
+/-- The numbered components determine the ray order uniquely. -/
+theorem rayEquivOfNodalCycleNumbering_eq
+    (A : NodalCycleNumbering (k := k) (X := C[Φ]) p n) (v : ZMod n ≃ Φ.Ray)
+    (h : ∀ j, A.component j = Φ.boundaryNormalizationComponentEquiv k (v j)) :
+    Φ.rayEquivOfNodalCycleNumbering k A = v := by
+  refine Equiv.ext fun j ↦ (Φ.boundaryNormalizationComponentEquiv k).injective ?_
+  rw [boundaryNormalizationComponentEquiv_rayEquivOfNodalCycleNumbering, h]
+
+/-- Reversing the numbered boundary negates the ray index. -/
+@[simp]
+theorem rayEquivOfNodalCycleNumbering_reverse_apply
+    (A : NodalCycleNumbering (k := k) (X := C[Φ]) p n) (j : ZMod n) :
+    Φ.rayEquivOfNodalCycleNumbering k A.reverse j =
+      Φ.rayEquivOfNodalCycleNumbering k A (-j) := by
+  apply (Φ.boundaryNormalizationComponentEquiv k).injective
+  simp only [boundaryNormalizationComponentEquiv_rayEquivOfNodalCycleNumbering,
+    NodalCycleNumbering.reverse_component]
+
 /-- Rotating the boundary numbering translates the ray labels by the same offset. -/
 @[simp]
 theorem rayEquivOfNodalCycleNumbering_rotate_apply
@@ -153,5 +171,37 @@ theorem exists_positive_ray_numbering_of_nodalCycleNumbering
       obtain ⟨σ, h₁, h₂, hpoint⟩ := hnode (-1 - j)
       exact ⟨σ, by simpa only [hEq, hj] using h₂, by simpa only [hEq, hj'] using h₁,
         by simpa only [hEg, h, cycleBranchPerm_sr_apply, neg_zero, zero_sub] using hpoint⟩
+
+variable (b : Basis (Fin 2) ℤ N) (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
+  (A : NodalCycleNumbering (k := k) (X := (Φ.boundaryIdealSheaf k).subscheme) p n)
+  {v : ZMod n ≃ Φ.Ray}
+  (hcomp : ∀ j, A.component j = Φ.boundaryNormalizationComponentEquiv k (v j))
+
+include b hΦ hc hcomp in
+/-- Each numbered node is the fixed point of a cone containing both incident rays,
+independently of the orientation of the numbering. -/
+theorem exists_cone_of_numbered_node (j : ZMod n) :
+    ∃ σ : Φ.cones, (v j).toCone ≤ σ ∧ (v (j + 1)).toCone ≤ σ ∧
+      (D[Φ]).subschemeι ((C[Φ]).dualGraphEdgeEquiv p (A.edge j)).val =
+        Φ.distinguishedSection (R := k) σ (IsLocalRing.closedPoint k) := by
+  obtain ⟨_, -, _, hn⟩ :=
+    Φ.exists_positive_ray_numbering_of_nodalCycleNumbering k b hΦ hc A
+  rw [rayEquivOfNodalCycleNumbering_eq k A v hcomp] at hn
+  obtain ⟨σ, h₀, h₁, he⟩ := hn j
+  exact ⟨σ.val, h₀, h₁, he⟩
+
+include hΦ hc hcomp in
+/-- For a numbered toric boundary the first edge determines the orientation of all rays. -/
+theorem det_succ_of_nodalCycleNumbering
+    (h : b.detDualEquiv (v 0).primitiveGenerator (v 1).primitiveGenerator = 1) (j : ZMod n) :
+    b.detDualEquiv (v j).primitiveGenerator (v (j + 1)).primitiveGenerator = 1 := by
+  obtain ⟨b', hb, hd, _⟩ :=
+    Φ.exists_positive_ray_numbering_of_nodalCycleNumbering k b hΦ hc A
+  rw [rayEquivOfNodalCycleNumbering_eq k A v hcomp] at hd
+  rcases hb with rfl | rfl
+  · exact hd j
+  · have h' := hd 0
+    rw [zero_add, Basis.detDualEquiv_reindex_swap, LinearMap.neg_apply, h] at h'
+    contradiction
 
 end TauCeti.Toric.Fan

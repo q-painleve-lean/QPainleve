@@ -62,13 +62,8 @@ variable [Smooth T[k₀,A].hom] [(Φ.finiteFanScheme k₀).IsProjectiveOver k₀
   (centers : Point T[k₀,A] → Multiplicative (Fin r → ℤ) →* k₀ˣ)
 
 variable (hc : Φ.IsComplete) (u : ZMod m ≃ Φ.Ray)
-  (hvertices : ∀ j, Dtor[k₀,Φ].dualGraphVertexEquiv a (T.vertex j) =
-    Φ.boundaryNormalizationComponentEquiv k₀ (u j))
-  (hdet : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1)
-  (hnodes : ∀ j, ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ ∧
-    (Fan.boundaryIdealSheaf Φ k₀).subschemeι (Dtor[k₀,Φ].dualGraphEdgeEquiv a
-      (T.edge j)).val =
-      (Φ.distinguishedSection (R := k₀) σ) (IsLocalRing.closedPoint k₀))
+  (hcomp : ∀ j, T.component j = Φ.boundaryNormalizationComponentEquiv k₀ (u j))
+  (hfirst : b.detDualEquiv (u 0).primitiveGenerator (u 1).primitiveGenerator = 1)
   (survives : Set Φ.Ray)
   (hmodels : ∀ c, ∃ p : ContractedToricFiber b s hΦ T origin ι (centers c) (P c),
     p.IsNodalContraction ∧ Set.range p.boundaryRayEmbedding = survives)
@@ -81,7 +76,7 @@ variable (hc : Φ.IsComplete) (u : ZMod m ≃ Φ.Ray)
 
 open SignedBoundaryIsometryGroup
 
-include hc hvertices hdet hnodes hmodels hmark he hchart in
+include hc hcomp hfirst hmodels hmark he hchart in
 /-- The signed Picard homomorphism of a fixed ordered toric presentation has
 trivial kernel if it evaluates on loop representatives by inversion parity and
 marked pullback, and inversion-free loops admit geometric realizations. -/
@@ -125,7 +120,7 @@ theorem signedPicardHom_ker_eq_bot
   have hI : R.picard = .refl B := B.isometryGroupEquivIsometryEquiv.symm.injective hactions.1
   have hη : R.orientation = 1 := by
     simpa only [orientation_def, refl_boundaryAction, map_one] using hactions.2
-  have hF := xMap_eq_id_of_picard_eq_refl centers hc u hvertices hdet hnodes survives hmodels
+  have hF := xMap_eq_id_of_picard_eq_refl centers hc u hcomp hfirst survives hmodels
     D hmark e he v hchart R hinj hI hη
   have hid : signedClusterModularGroupMap k₀ E loop = signedClusterModularGroupMap k₀ E 1 :=
     (signedClusterModularGroupMap_eq_iff k₀ E _ _).mpr

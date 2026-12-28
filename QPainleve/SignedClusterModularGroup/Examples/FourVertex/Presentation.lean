@@ -75,13 +75,6 @@ theorem exists_four_vertex_marked_presentation
       (Fan.rayChargeMap Q.rays).range.toAddSubgroup.index = 2 ∧
       (∀ j : Fin 8, Fan.rayBoundaryOrders b₂ Q.rays (Q.rayOrder (j.val : ZMod Q.length)) =
         boundaryOrders j) ∧
-      (letI := Q.prestable
-       letI := Q.neZero
-       ∀ j, ∃ σ : Q.fan.cones, (Q.rayOrder j).toCone ≤ σ ∧ (Q.rayOrder (j + 1)).toCone ≤ σ ∧
-         (Q.fan.boundaryIdealSheaf k₀).subschemeι
-           ((Q.fan.boundaryIdealSheaf k₀).subscheme.dualGraphEdgeEquiv
-             Q.marks (Q.cycle.edge j)).val =
-           (Q.fan.distinguishedSection (R := k₀) σ) (IsLocalRing.closedPoint k₀)) ∧
       (letI := Q.complete.nonempty_cones
        letI := Q.prestable
        letI := Q.neZero
@@ -105,9 +98,11 @@ theorem exists_four_vertex_marked_presentation
   let D := Φ.boundaryIdealSheaf k₀
   let : PrestableFamily (D.subscheme ↘ S) := Φ.prestableFamily_boundary k₀ hΦ hc hN
   let marks : Empty → (D.subscheme ↘ S).smoothLocus := Empty.elim
-  obtain ⟨edges, order, vertices, hend, hcomponent, hnodes⟩ :=
+  obtain ⟨edges, order, vertices, hend, hcomponent, -⟩ :=
     Φ.exists_toric_boundary_dualGraph_cycle k₀ hΦ hc marks b₂ v hnext
   let C : Scheme.NodalCycleNumbering marks 8 := ⟨vertices, edges, order, hend⟩
+  have hray := Fan.rayEquivOfNodalCycleNumbering_eq k₀ C v fun j ↦
+    (C.component_apply j).trans (hcomponent j)
   let Q : CompleteToricPresentation k₀ i₂ b₂ 4 L Empty :=
     { fan := Φ
       complete := hc
@@ -118,9 +113,8 @@ theorem exists_four_vertex_marked_presentation
       cycle := C
       origin := 0
       inclusion := e.toLinearEquiv.toLinearMap
-      rayOrder := v
-      component_eq := fun j ↦ (C.component_apply j).trans (hcomponent j)
-      positive := hnext }
+      det_zero_one := by simpa only [hray, zero_add] using (hnext 0).1 }
+  have horder : Q.rayOrder = v := hray
   let P : ChargeSeed exchangeMatrix N :=
     { form := (b₂).detDualEquiv.toLinearMap
       charge := Fan.rayChargeMap (diagonalRay v)
@@ -130,21 +124,20 @@ theorem exists_four_vertex_marked_presentation
     Q.exists_nodal_model_of_internalBlowup c e rfl
   have hcast : ∀ j : Fin 8, (j.val : ZMod 8) = ZMod.finEquiv 8 j := by decide
   refine ⟨Q, P, M, hD, rfl, rfl, ?_, ⟨rfl, rfl⟩, fun _ ↦ rfl, rfl, rfl,
-    chargeIndex_diagonalRay v hv, ?_, ?_, ?_⟩
+    chargeIndex_diagonalRay v hv, ?_, ?_⟩
   · intro j
+    rw [horder]
     exact (hv j).trans (congrArg octagonGenerator (ZMod.natCast_zmod_val j).symm)
   · intro j
     funext k
     have hj : octagonGenerator (j.val : ZMod 8) = boundaryRay j := by
       rw [octagonGenerator_apply, boundaryRay_eq, hcast, RingEquiv.symm_apply_apply]
+    rw [horder]
     simp only [Q, Fan.rayBoundaryOrders_apply_eq_repr, Pi.basisFun_repr,
       primitiveGenerator_diagonalRay v hv, hv, hj, boundaryOrders_apply, Matrix.det_fin_two_of]
-  · intro j
-    obtain ⟨σ, h₀, h₁, he⟩ := hnodes j
-    exact ⟨σ.val, h₀, h₁, he⟩
   · intro c
     refine ⟨hmodel c, ⟨p c, hnodal c, fun j ↦ ?_⟩, fun j ↦ ?_⟩
     · simpa only [Q, add_zero, hcast] using (hclass c (ZMod.finEquiv 8 j)).1
-    · simpa only [Q, add_zero] using (hclass c j).2
+    · simpa only [horder, Q, add_zero] using (hclass c j).2
 
 end QPainleve.FourVertex

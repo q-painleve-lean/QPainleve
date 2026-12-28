@@ -184,13 +184,6 @@ local notation "rayAt" => Q.fan.rayFinEquivOfNodalCycleNumbering k₀ Q.cycle Q.
 local notation "fiber[" M "," c "]" =>
   ContractedToricFiber b Q.rays Q.regular Q.cycle Q.origin Q.inclusion χ[c] M
 
-private theorem rotatedRayOrder_positive (j : ZMod Q.length) :
-    b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
-      ∃ σ : Q.fan.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ := by
-  rw [Fan.rayEquivOfNodalCycleNumbering_rotate_apply,
-    Fan.rayEquivOfNodalCycleNumbering_rotate_apply, Q.rayEquivOfNodalCycleNumbering_eq_rayOrder]
-  simpa only [add_right_comm j 1 Q.origin] using Q.positive (j + Q.origin)
-
 local notation "center[" c "]" => (fun j : Fin r ↦ χ[c] (ofAdd (Pi.single j 1)))
 local notation "Model[" c "]" => Fan.internalBlowupTower k₀ b Q.rays center[c]
 local notation "J[" c "]" => Scheme.Hom.ker (WithBoundary.boundaryι (Sigma.snd Model[c]))
@@ -225,7 +218,7 @@ private theorem transportedBoundaryMatrix_eq {Y : Scheme} [Y.Over S] [IsIntegral
     apply Subtype.ext
     simp [p, Fan.internalBlowupBoundaryPrimeEquivOfIso_apply_val]
   rw [← Fan.primeIntersectionMatrix_internalBlowupBoundaryPrime_eq k₀ b Q.regular Q.complete
-    u Q.rays center[c₀] Q.rotatedRayOrder_positive]
+    u Q.rays center[c₀] (Q.rotatedRayOrder_positive Q.origin)]
   ext j k
   rw [Chow.primeIntersectionMatrix_apply, Chow.primeIntersectionMatrix_apply, ← hp, ← hp]
   symm

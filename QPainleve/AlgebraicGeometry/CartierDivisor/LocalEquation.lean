@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.CartierDivisor.ZeroDivisor
 public import QPainleve.AlgebraicGeometry.LineBundle.Ratio
-import QPainleve.AlgebraicGeometry.LineBundle.Frame
+import QPainleve.AlgebraicGeometry.LineBundle.Frame.Basic
 
 /-!
 # Local equations for zero ideals of line bundle sections

@@ -241,13 +241,15 @@ theorem basis_repr_apply (x : Torus q) (m : ℤ × ℤ) :
     Z q m * Z q n = ((q ^ twist m n : Rˣ) : R) • Z q (m + n) :=
   TwistedMonoidAlgebra.of_mul_of ..
 
+/-- The commutator exponent is the negative determinant. -/
+theorem twist_comm (m n : ℤ × ℤ) : twist m n = skew m n + twist n m := by
+  unfold twist
+  rw [add_comm n m, skew_apply, ordered_apply, ordered_apply]
+  omega
+
 theorem Z_comm (m n : ℤ × ℤ) :
     Z q m * Z q n = ((q ^ skew m n : Rˣ) : R) • (Z q n * Z q m) := by
-  have h : twist m n = skew m n + twist n m := by
-    unfold twist
-    rw [add_comm n m, skew_apply, ordered_apply, ordered_apply]
-    omega
-  rw [Z_mul, Z_mul, h, zpow_add, Units.val_mul, mul_smul, add_comm m n]
+  rw [Z_mul, Z_mul, twist_comm m n, zpow_add, Units.val_mul, mul_smul, add_comm m n]
 
 /-- Commutation with the character det(v, −) at a boundary ray. -/
 theorem Z_boundary_mul (v m : ℤ × ℤ) :
@@ -319,16 +321,21 @@ def orderedEquiv : Torus q ≃ₐ[R] QuantumTorus R (ℤ × ℤ) q ordered :=
   apply (orderedEquiv q).injective
   simp [smul_smul, ← Units.val_mul]
 
+/-- If q has a square root, the parity rescaling identifies the integral
+factor with the factor of the negative determinant. -/
+theorem square_coboundary (u : Rˣ) (hu : q = u ^ 2) (m n : Multiplicative (ℤ × ℤ)) :
+    factor q m n * u ^ (-ε (m * n).toAdd) =
+      QuantumTorus.factorSet u skew m n * (u ^ (-ε m.toAdd) * u ^ (-ε n.toAdd)) := by
+  simp only [factor, QuantumTorus.factorSet_apply, toAdd_mul,
+    show q = u ^ (2 : ℤ) by simpa using hu, ← zpow_mul, ← zpow_add, twice_twist]
+  congr 1
+  omega
+
 /-- Comparison with the based torus for the negative determinant. -/
 def squareEquiv (u : Rˣ) (hu : q = u ^ 2) :
     Torus q ≃ₐ[R] QuantumTorus R (ℤ × ℤ) u skew :=
   TwistedMonoidAlgebra.equivOfCoboundary (QuantumTorus.factorSet u skew) (factor q)
-    (fun m ↦ u ^ (-ε m.toAdd)) fun m n ↦ by
-      simp only [factor, QuantumTorus.factorSet_apply, toAdd_mul,
-        show q = u ^ (2 : ℤ) by simpa using hu,
-        ← zpow_mul, ← zpow_add, twice_twist]
-      congr 1
-      omega
+    (fun m ↦ u ^ (-ε m.toAdd)) (square_coboundary q u hu)
 
 @[simp] theorem squareEquiv_Z (u : Rˣ) (hu : q = u ^ 2) (m : ℤ × ℤ) :
     squareEquiv q u hu (Z q m) =
