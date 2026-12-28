@@ -175,8 +175,8 @@ private theorem exists_nodal_model_of_numbered_contraction
       evaluation_eq := by rfl }
   have hTower : IsNodalBoundaryTower P.boundaryIdeal (P.surface ↘ SpecC) (𝟙 P.surface) U :=
     hker ▸ hU
-  exact ⟨P, q, (Q.hasNodalModel_iff d P).mpr
-    ⟨q, Y, l, U, e.symm, hTower, rfl⟩, Iso.refl Pair, Category.comp_id proj⟩
+  exact ⟨P, q, Q.hasNodalModel_of_contraction (p := q)
+    ⟨Y, l, U, e.symm, hTower, rfl⟩, Iso.refl Pair, Category.comp_id proj⟩
 
 local notation "Z" => Sigma.fst (A[d])
 local notation "ιd" => WithBoundary.boundaryι (Sigma.snd (A[d]))

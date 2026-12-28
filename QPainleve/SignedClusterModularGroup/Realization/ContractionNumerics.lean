@@ -5,12 +5,10 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.SurfacePair.Classes
 public import QPainleve.Geometry.Toric.Fan.Picard.Endpoint
-public import QPainleve.SignedClusterModularGroup.Realization.Agreement
+public import QPainleve.SignedClusterModularGroup.Realization.Models
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Projective
-import QPainleve.SignedClusterModularGroup.Realization.Boundary
 
 /-!
 # Numerical invariants of contracted toric fibers
@@ -81,9 +79,7 @@ number of centers and the rank of the charge kernel are fixed by the cycle lengt
 theorem chargeIndex_bounds_of_anticanonical_cycle
     [Scheme.IsRationalOver (M.surface ↘ S)]
     (hcΦ : Φ.IsComplete)
-    {l : ℕ} {Y : Scheme} {A : BlowupTower M.surface l Y}
-    (hA : IsNodalBoundaryTower M.boundaryIdeal (M.surface ↘ S) (𝟙 _) A)
-    (u : Y ≅ (model[b,s,c]).1) (hu : u.inv ≫ A.toBase = p.projection)
+    (hn : p.IsNodalContraction)
     (hnefD : IsNef k (M.surface ↘ S) M.boundaryLineBundleClass)
     (hsqD : Chow.classIntersectionNumber k M.surface
       M.boundaryLineBundleClass M.boundaryLineBundleClass = 0)
@@ -96,6 +92,8 @@ theorem chargeIndex_bounds_of_anticanonical_cycle
       (Fan.rayChargeMap s).range.toAddSubgroup.index ∈ ({1, 2, 3} : Finset ℕ) ∧
       ∃ x : (Fan.rayChargeMap s).ker, TauCeti.IsPrimitive x ∧
         ((Fan.rayChargeMap s).range.toAddSubgroup.index : ℤ) ∣ ∑ j, x.val j ^ 2 := by
+  obtain ⟨Y, l, A, u, hA, hu⟩ := hn
+  symm at hu
   let D := M.imageCycle
   let P : ZMod n ↪ CodimensionOnePoint M.surface :=
     ⟨M.boundaryPrime, M.boundaryPrime_injective⟩

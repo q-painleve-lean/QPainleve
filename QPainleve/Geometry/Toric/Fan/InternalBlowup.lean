@@ -13,6 +13,7 @@ import Mathlib.Data.List.FinRange
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Reorder
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Split
+import QPainleve.AlgebraicGeometry.IdealSheaf.ClosedImmersion
 import QPainleve.Geometry.Toric.BaseChange.FiniteType
 import TauCeti.AlgebraicGeometry.Morphisms.Smooth.GeometricallyReduced
 
@@ -83,6 +84,20 @@ def internalBlowupTower : Σ Y, WithBoundary (boundary).subschemeι n Y :=
 theorem internalBlowupTower_eq_alongBoundary :
     internalBlowupTower K b s c =
       alongBoundary (boundary).subschemeι (fun j ↦ (s j).internalCenter K b (c j)) := (rfl)
+
+local notation "U" => internalBlowupTower K b s c
+
+/-- An ideal with the same support as the strict boundary of an ordered internal
+model has the pulled-back strict boundary ideal as its radical. -/
+theorem radical_eq_comap_internalBlowupBoundary_of_support_eq
+    {Z : Scheme.{u}} {P : Z.IdealSheafData}
+    (e : Z ≅ (U).1) (hP : P.support = ((U).2.boundaryι.ker.comap e.hom).support) :
+    P.radical = (U).2.boundaryι.ker.comap e.hom := by
+  have hker : ((U).2.boundaryι ≫ e.inv).ker = (U).2.boundaryι.ker.comap e.hom := by
+    rw [← Scheme.Hom.comap_ker_comp_of_isClosedImmersion ((U).2.boundaryι ≫ e.inv) e.hom,
+      Category.assoc, Iso.inv_hom_id, Category.comp_id]
+  rw [← Scheme.IdealSheafData.vanishingIdeal_support, hP, ← hker]
+  exact (Scheme.Hom.ker_eq_vanishingIdeal_support ((U).2.boundaryι ≫ e.inv)).symm
 
 /-- Reversing the ordered basis and inverting the center parameters gives the same
 ordered tower with strict boundary. In particular the equality retains the order of

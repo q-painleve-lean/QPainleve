@@ -8,7 +8,6 @@ module
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation
 
 import QPainleve.Geometry.Toric.Fan.ExchangeMatrix
-import QPainleve.Geometry.Toric.Fan.Presentation.Genus
 import QPainleve.Geometry.Toric.Fan.Presentation.Rationality
 import QPainleve.Geometry.Toric.Fan.Rationality
 import QPainleve.SignedClusterModularGroup.Realization.Anticanonical
@@ -18,9 +17,8 @@ import QPainleve.SignedClusterModularGroup.Realization.Anticanonical
 
 The toric base has a chart isomorphic to the affine plane. The ordered internal
 blowups and the projection to a marked fiber preserve its birational type.
-The presentation also identifies the projection as a nodal contraction
-with rational boundary normalization. For a primitive nef square-zero boundary,
-the ray charges span a finite-index sublattice.
+For a primitive nef square-zero boundary, the ray charges span a finite-index
+sublattice.
 -/
 
 public section
@@ -67,11 +65,6 @@ local instance :
     PrestableFamily ((Q.fan.boundaryIdealSheaf k).subscheme ↘ S) :=
   Q.prestable
 
-local notation "χ" => pointsEquiv k (Fin r → ℤ) (Subtype.mk (Over.Hom.left c) (Over.w c))
-local notation "Fiber" => ContractedToricFiber
-  b Q.rays Q.regular Q.cycle Q.origin Q.inclusion
-  χ M
-
 variable {Q} in
 /-- A marked fiber with a nodal model is rational over the ground field. -/
 theorem HasNodalModel.isRationalOver (h : Q.HasNodalModel c M) :
@@ -79,7 +72,6 @@ theorem HasNodalModel.isRationalOver (h : Q.HasNodalModel c M) :
   obtain ⟨_, ⟨P⟩⟩ := (hasToricPresentation_iff ..).mp h.hasToricPresentation
   exact P.isRationalOver
 
-local notation "cartier" => M.isEffectiveCartier_boundaryIdeal
 local notation "δ" => M.boundaryLineBundleClass
 
 variable {Q} in
@@ -91,11 +83,11 @@ theorem HasNodalModel.chargeIndex_ne_zero (h : Q.HasNodalModel c M)
     (hsq : Chow.classIntersectionNumber k M.surface δ δ = 0)
     (hprim : IsPrimitive (Additive.ofMul δ)) :
     (Fan.rayChargeMap Q.rays).range.toAddSubgroup.index ≠ 0 := by
-  obtain ⟨p, _, _, _, e, hW, hp⟩ := (Q.hasNodalModel_iff c M).mp h
+  obtain ⟨p, hp⟩ := h.exists_isNodalContraction
   let : IsRationalOver (M.surface ↘ S) := h.isRationalOver
   have hcan := congrArg Inv.inv h.canonicalClass
   obtain ⟨_, _, _, _, hdiv, _, _⟩ :=
-    p.chargeIndex_bounds_of_anticanonical_cycle Q.complete hW e hp.symm hnef hsq hcan hprim
+    p.chargeIndex_bounds_of_anticanonical_cycle Q.complete hp hnef hsq hcan hprim
   exact fun hz ↦ ne_zero_of_dvd_ne_zero (NeZero.ne n) hdiv (by simp [hz])
 
 variable {Q} in
@@ -112,29 +104,6 @@ theorem HasNodalModel.exchangeMatrix_ne_zero (h : Q.HasNodalModel c M)
   exact Q.exchangeMatrix_ne_zero_of_chargeIndex_ne_zero P
     (Fan.rayChargeSeed_form _ _ _) (Fan.rayChargeSeed_charge _ _ _)
     (h.chargeIndex_ne_zero hnef hsq hprim)
-
-/-- The given projection of an ordered nodal tower is a nodal contraction.
-The toric model supplies genus zero for the boundary normalization. -/
-theorem isNodalContraction_of_tower (p : Fiber)
-    {Y : Scheme} {l : ℕ} (T : BlowupTower M.surface l Y)
-    (e : Y ≅ (Fan.internalBlowupTower k b Q.rays (fun j ↦ χ (ofAdd (Pi.single j 1)))).1)
-    (hT : BlowupTower.IsNodalBoundaryTower M.boundaryIdeal (M.surface ↘ S) (𝟙 _) T)
-    (hp : p.projection = e.inv ≫ T.toBase) :
-    p.IsNodalContraction := by
-  have h : Q.HasNodalModel c M := (Q.hasNodalModel_iff c M).mpr ⟨p, Y, l, T, e, hT, hp⟩
-  exact ⟨h.hasToricPresentation.genus_blowupComponent_eq_zero cartier,
-    l, Y, T, hT, e, hp.symm⟩
-
-variable {Q} in
-/-- An ordered nodal model gives a nodal contraction,
-including genus zero for every component of the boundary normalization. -/
-theorem HasNodalModel.exists_isNodalContraction (h : Q.HasNodalModel c M) :
-    let := Q.complete.nonempty_cones
-    letI := Q.prestable
-    letI := Q.neZero
-    ∃ p : Fiber, p.IsNodalContraction := by
-  obtain ⟨p, Y, l, T, e, hT, hp⟩ := (Q.hasNodalModel_iff c M).mp h
-  exact ⟨p, Q.isNodalContraction_of_tower p T e hT hp⟩
 
 end CompleteToricPresentation
 

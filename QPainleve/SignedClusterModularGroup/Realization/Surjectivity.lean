@@ -242,7 +242,7 @@ theorem nonempty_picardLoopRealization_of_comp_evaluation_eq
     (fun x ↦ models _ (Quiver.Path.nil.centerPoint_endpoints_mem_noncollision P hker x).2)
     hM hnef hsq hprim d hmark
   have htargets : Models[Cw[w,P]] := fun x ↦ (htarget x).nonempty_contractedToricFiber
-  obtain ⟨q, _⟩ := (Q.hasNodalModel_iff c₁ (M c₁)).mp hP
+  obtain ⟨q, _⟩ := hP.exists_isNodalContraction
   have hvalue := hρ w R htargets
   have hparity : sign B d (ρ eval[E,w]) = (-1 : ℤˣ) ^ w.inversionCount := by
     rw [hvalue, SignedBoundaryIsometryGroup.sign_apply, coe_toSignedBoundaryIsometry, hη]

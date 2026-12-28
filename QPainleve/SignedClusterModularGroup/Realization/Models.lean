@@ -9,6 +9,8 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Basic
 public import QPainleve.Geometry.Toric.Fan.Boundary.Contraction
 public import QPainleve.SignedClusterModularGroup.Realization.Boundary
 
+import QPainleve.Geometry.Toric.Fan.Presentation.Genus
+
 /-!
 # Nodal target models for geometric realizations
 
@@ -48,17 +50,48 @@ variable {c : Multiplicative (Fin r → ℤ) →* kˣ}
 
 local notation "Model[" b "," s "," c "]" => Fan.internalBlowupTower k b s (center c)
 
-/-- The marked boundary is a Cartier cycle of rational curves and the specified
-projection reverses a tower of blowups at boundary nodes. -/
-structure IsNodalContraction : Prop where
-  /-- The boundary normalization has genus zero on every component. -/
-  genus_zero :
-    ∀ v : irreducibleComponents (P.boundaryIdeal.subscheme.singularLocus k).blowup,
-      (P.boundaryIdeal.subscheme.blowupComponent (K := k) v).toScheme.genus k = 0
-  /-- The nodal tower gives the specified projection from the ordered model. -/
-  exists_tower : ∃ (l : ℕ) (W : Scheme) (A : BlowupTower P.surface l W)
-    (_ : IsNodalBoundaryTower P.boundaryIdeal (P.surface ↘ S) (𝟙 P.surface) A)
-    (e : W ≅ (Model[b,s,c]).1), e.inv ≫ A.toBase = p.projection
+/-- The specified projection is the composite of blowups at boundary nodes,
+up to identification of the top surface with the ordered model. -/
+inductive IsNodalContraction : Prop where
+  /-- A tower realizing the projection. -/
+  | intro (Y : Scheme) (d : ℕ) (T : BlowupTower P.surface d Y)
+      (e : Y ≅ (Model[b,s,c]).1)
+      (nodal : IsNodalBoundaryTower P.boundaryIdeal (P.surface ↘ S) (𝟙 _) T)
+      (projection_eq : p.projection = e.inv ≫ T.toBase)
+
+open Scheme.IdealSheafData
+
+/-- On the ordered model the reduced inverse image is the strict toric boundary. -/
+theorem radical_comap_projection :
+    (P.boundaryIdeal.comap p.projection).radical = (Model[b,s,c]).2.boundaryι.ker := by
+  have h := Fan.radical_eq_comap_internalBlowupBoundary_of_support_eq k b s (center c)
+    (Iso.refl _) (by simpa only [Iso.refl_hom, comap_id] using p.support_comap)
+  simpa only [Iso.refl_hom, comap_id] using h
+
+variable {p} in
+/-- Each component of the normalized boundary of a nodal contraction has genus zero.
+The toric boundary is prestable, so the fan need not be assumed complete. -/
+theorem IsNodalContraction.genus_zero (hp : p.IsNodalContraction)
+    (v : irreducibleComponents (P.boundaryIdeal.subscheme.singularLocus k).blowup) :
+    (P.boundaryIdeal.subscheme.blowupComponent (K := k) v).toScheme.genus k = 0 := by
+  obtain ⟨Y, d, T, e, hT, he⟩ := hp
+  refine P.isEffectiveCartier_boundaryIdeal.genus_blowupComponent_eq_zero_of_toric_model
+    (b := b) hΦ s (center c) hT e.symm ?_ ?_ v
+  · rw [Iso.symm_hom, ← Category.assoc, ← he, p.projection_over]
+  · rw [← radical_comap_of_isOpenImmersion, ← comap_comp, Iso.symm_hom, ← he,
+      p.radical_comap_projection]
+
+variable {p} in
+/-- The projection of a nodal contraction is injective on Picard groups by pullback. -/
+theorem IsNodalContraction.injective_pullback (hp : p.IsNodalContraction) :
+    Function.Injective (LineBundleClass.pullback p.projection) := by
+  obtain ⟨_, _, _, e, hT, he⟩ := hp
+  let : Smooth (P.surface ↘ S) := SmoothOfRelativeDimension.smooth 2 _
+  intro x y hxy
+  apply hT.isClosedPointTower.injective_pullback_toBase (P.surface ↘ S)
+  apply (LineBundleClass.pullbackEquiv e.symm).injective
+  simpa only [he, LineBundleClass.pullback_comp, LineBundleClass.pullbackEquiv_apply,
+    Iso.symm_hom] using hxy
 
 /-- The ray of a boundary prime of the marked surface, read from its strict transform
 on the ordered model. -/

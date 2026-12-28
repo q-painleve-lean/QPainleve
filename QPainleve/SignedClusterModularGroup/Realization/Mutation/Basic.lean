@@ -6,9 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Fan.Picard.Mutation.Contracted.Basic
-public import QPainleve.SignedClusterModularGroup.Realization.Agreement
+public import QPainleve.SignedClusterModularGroup.Realization.Models
 
-public import QPainleve.AlgebraicGeometry.SurfacePair.Classes
 import QPainleve.Geometry.Toric.Fan.Mutation.CycleAction
 
 /-!
@@ -165,12 +164,7 @@ theorem FiberRealization.exists_mutate
     (hI : ∀ x, J₀ (I x) = mutationPicardEquiv k₀ b s k hOpp hΦ (J₁ x))
     (hsame : ∀ j, j ≠ k → (s j).primitiveGenerator = Ray.primitiveGenerator ρ → (d) j ≠ c)
     (hopp : ∀ j, j ≠ k → (s j).primitiveGenerator = -Ray.primitiveGenerator ρ → (d) j * c ≠ 1)
-    {Y Y' : Scheme} {a a' : ℕ}
-    {P : BlowupTower M.surface a Y} {Q : BlowupTower N'.surface a' Y'}
-    (hP : IsNodalBoundaryTower M.boundaryIdeal (M.surface ↘ S) (𝟙 M.surface) P)
-    (hQ : IsNodalBoundaryTower N'.boundaryIdeal (N'.surface ↘ S) (𝟙 N'.surface) Q)
-    (e₀ : Y ≅ (A).1) (e₁ : Y' ≅ (B).1)
-    (hp₀ : p.projection = e₀.inv ≫ P.toBase) (hq₁ : q.projection = e₁.inv ≫ Q.toBase)
+    (hn : p.IsNodalContraction) (hn' : q.IsNodalContraction)
     (hnef : IsNef k₀ (M.surface ↘ S) M.boundaryLineBundleClass)
     (hnef' : IsNef k₀ (N'.surface ↘ S) N'.boundaryLineBundleClass)
     (hsq : Chow.classIntersectionNumber k₀ M.surface
@@ -184,6 +178,9 @@ theorem FiberRealization.exists_mutate
       p.projection ≫ (surfaceIso R.iso).hom = e.hom ≫ q.projection ∧
       q.boundaryMap (T₁.componentGenericPoint (r₁.symm (shear (r₀ o₀)))) =
         N'.cycle.componentGenericPoint j := by
+  have hPull := hn.injective_pullback
+  obtain ⟨_, _, _, e₀, hP, hp₀⟩ := hn
+  obtain ⟨_, _, _, e₁, hQ, hq₁⟩ := hn'
   have hconn := M.isConnected_support_boundaryIdeal
   have hpOver := congrArg (e₀.hom ≫ ·) p.projection_over.symm
   have hqOver := congrArg (e₁.hom ≫ ·) q.projection_over.symm
@@ -202,13 +199,7 @@ theorem FiberRealization.exists_mutate
   obtain ⟨j, hAction, hj⟩ :=
     mutation_boundaryAction b s k hOpp hΦ χ p q hr₀ hr₁ hAdjacent hPositive e f he hcomm
   refine ⟨j, ⟨f, ?_, hAction, ?_⟩, e, he, hcomm, hj⟩
-  · have hPull : Function.Injective (pullback p.projection) := by
-      intro x y hxy
-      apply hP.isClosedPointTower.injective_pullback_toBase (M.surface ↘ S)
-      apply (LineBundleClass.pullbackEquiv e₀.symm).injective
-      simpa only [hp₀, LineBundleClass.pullback_comp, LineBundleClass.pullbackEquiv_apply,
-        Iso.symm_hom] using hxy
-    exact mutation_picard_eq b s k hOpp hΦ χ p q I hPull hI f
+  · exact mutation_picard_eq b s k hOpp hΦ χ p q I hPull hI f
       (by simpa only [hp₀, hq₁, hf] using hmark)
   · rw [p.evaluation_eq, q.evaluation_eq]
     simpa only [hp₀, hq₁, hf] using heval

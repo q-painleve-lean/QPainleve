@@ -232,7 +232,8 @@ private theorem survivingRayOffsetsOfIntersectionMatrix_eq
       M₀.boundaryLineBundleClass = 0) :
     survivingRayOffsetsOfIntersectionMatrix canonicalMatrix =
       some (p₀.survivingBoundaryRayOffsets) := by
-  obtain ⟨_, Y, T, hT, e, he⟩ := hnodal₀.exists_tower
+  obtain ⟨Y, _, T, e, hT, he⟩ := hnodal₀
+  symm at he
   let E := (M₀.boundaryIdeal).comap T.toBase
   have hE : (E.comap e.inv).support = (J[c₀]).support := by
     dsimp only [E]

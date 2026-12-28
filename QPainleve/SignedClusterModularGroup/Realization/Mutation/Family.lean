@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.SignedClusterModularGroup.MutationDomain
-public import QPainleve.SignedClusterModularGroup.Realization.Boundary
 public import QPainleve.SignedClusterModularGroup.Realization.Mutation.Basic
 
 import QPainleve.SignedClusterModularGroup.Realization.BranchAction
@@ -133,10 +132,6 @@ variable [PrestableFamily (Dtor[k₀,Φ] ↘ Spec (CommRingCat.of k₀))]
 
 local notation "M(" c ")" => P₀ (src(c))
 local notation "M′(" c ")" => P₁ (dst(c))
-local notation "Aux₀(" c ")" => Sigma.fst (internalBlowupTower k₀ b s
-  center(χ(src(c))))
-local notation "Aux₁(" c ")" => Sigma.fst (internalBlowupTower k₀ b (t)
-  center(χ(dst(c))))
 local notation "Models₀(" c ")" => ContractedToricFiber (h₀ := hΦ₀)
   b s hΦ T₀ o₀ J₀ χ(src(c)) (M(c))
 local notation "Models₁(" c ")" => ContractedToricFiber (h₀ := hΨ₀)
@@ -162,14 +157,8 @@ theorem exists_mutate
       (M(c)).boundaryLineBundleClass (M(c)).boundaryLineBundleClass = 0)
     (hsq₁ : ∀ c, Chow.classIntersectionNumber k₀ (M′(c)).surface
       (M′(c)).boundaryLineBundleClass (M′(c)).boundaryLineBundleClass = 0)
-    (hmodel₀ : ∀ c : DomainPoint, ∃ p : Models₀(c), ∃ (Y : Scheme) (a : ℕ)
-        (T : BlowupTower (M(c)).surface a Y) (e : Y ≅ Aux₀(c)),
-      IsNodalBoundaryTower (M(c)).boundaryIdeal ((M(c)).surface ↘ S) (𝟙 _) T ∧
-        p.projection = e.inv ≫ T.toBase)
-    (hmodel₁ : ∀ c : DomainPoint, ∃ q : Models₁(c), ∃ (Y : Scheme) (a : ℕ)
-        (T : BlowupTower (M′(c)).surface a Y) (e : Y ≅ Aux₁(c)),
-      IsNodalBoundaryTower (M′(c)).boundaryIdeal ((M′(c)).surface ↘ S) (𝟙 _) T ∧
-        q.projection = e.inv ≫ T.toBase)
+    (hmodel₀ : ∀ c : DomainPoint, ∃ p : Models₀(c), p.IsNodalContraction)
+    (hmodel₁ : ∀ c : DomainPoint, ∃ q : Models₁(c), q.IsNodalContraction)
     (D₀ : L₀) (D₁ : ZMod m → L₁)
     (hmark₀ : ∀ c, (M(c)).boundaryClass 0 = D₀)
     (hmark₁ : ∀ c j, (M′(c)).boundaryClass j = D₁ j)
@@ -179,14 +168,14 @@ theorem exists_mutate
   have hf (c : DomainPoint) : ∃ g : DihedralGroup m,
       DihedralGroup.cycleOrientationSign g = 1 ∧
       Nonempty (FiberRealization (M(c)) (M′(c)) F I g) := by
-    obtain ⟨p, _, _, _, e₀, hP, hproj₀⟩ := hmodel₀ c
+    obtain ⟨p, hP⟩ := hmodel₀ c
     have htarget := hmodel₁ c
     rw [mutation_target_character b s k P hform hcharge c] at htarget
-    obtain ⟨q, _, _, _, e₁, hQ, hproj₁⟩ := htarget
+    obtain ⟨q, hQ⟩ := htarget
     obtain ⟨hsame, hopp⟩ := mutation_center_conditions b s k hOpp P hform hcharge c
     have hE : E.matrix = ε := by rw [← P.matrix_eq, hform, hcharge]
     obtain ⟨j, R, -, -, -, -⟩ := FiberRealization.exists_mutate b s k hOpp hΦ χ(src(c))
-      p q hr₀ hr₁ hAdjacent hPositive I hI hsame hopp hP hQ e₀ e₁ hproj₀ hproj₁
+      p q hr₀ hr₁ hAdjacent hPositive I hI hsame hopp hP hQ
       (hnef₀ c) (hnef₁ c) (hsq₀ c) (hsq₁ c) E
       (fun j ↦ congrFun (congrFun hE j) k)
     exact ⟨DihedralGroup.r j, DihedralGroup.cycleOrientationSign_r j, ⟨R⟩⟩

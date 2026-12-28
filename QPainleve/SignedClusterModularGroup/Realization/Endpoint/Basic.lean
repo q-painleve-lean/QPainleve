@@ -6,13 +6,11 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Curves.Node.Period.Orientation
-public import QPainleve.AlgebraicGeometry.SurfacePair.Classes
 public import QPainleve.Geometry.Toric.Fan.Subdivision.Endpoint
-public import QPainleve.SignedClusterModularGroup.Realization.Agreement
+public import QPainleve.SignedClusterModularGroup.Realization.Models
 
 import QPainleve.AlgebraicGeometry.Chow.Isomorphism
 import QPainleve.Geometry.Toric.Fan.Boundary.Refinement
-import QPainleve.SignedClusterModularGroup.Realization.Boundary
 
 /-!
 # Marked comparison at the endpoints of a cluster word
@@ -42,7 +40,6 @@ local notation "Dtor[" coeff "," Φ "]" => Scheme.IdealSheafData.subscheme
 local notation "Pic[" coeff "," Φ "," r "]" =>
   Additive (LineBundleClass (Fan.finiteFanScheme coeff Φ)) × (Fin r → ℤ)
 local notation "centers(" c ")" => (fun j ↦ c (ofAdd (Pi.single j 1)))
-local notation "model[" b "," s "," c "]" => Fan.internalBlowupTower k₀ b s centers(c)
 local notation "renameX(" σ ")" => Spec.map
   (CommRingCat.ofHom (AlgHom.toRingHom (LaurentRing.rename (R := k₀) (Equiv.toFun σ))))
 
@@ -167,12 +164,7 @@ theorem nonempty_markedToricEndpointComparison
     (hdet : ∀ x y, b'.detDualEquiv (e x) (e y) = b.detDualEquiv x y)
     (horder : ∀ j l, j < l → σ l < σ j →
       (s' (σ j), centers(d) (σ j)) ≠ (s' (σ l), centers(d) (σ l)))
-    {l l' : ℕ} {Y Y' : Scheme}
-    {A : BlowupTower M.surface l Y} {A' : BlowupTower M'.surface l' Y'}
-    (hA : IsNodalBoundaryTower M.boundaryIdeal (M.surface ↘ S) (𝟙 _) A)
-    (hA' : IsNodalBoundaryTower M'.boundaryIdeal (M'.surface ↘ S) (𝟙 _) A')
-    (u : Y ≅ (model[b,s,c]).1) (u' : Y' ≅ (model[b',s',d]).1)
-    (hu : u.inv ≫ A.toBase = p.projection) (hu' : u'.inv ≫ A'.toBase = q.projection)
+    (hn : p.IsNodalContraction) (hn' : q.IsNodalContraction)
     (hnefD : IsNef k₀ (M.surface ↘ S) M.boundaryLineBundleClass)
     (hnefE : IsNef k₀ (M'.surface ↘ S) M'.boundaryLineBundleClass)
     (hsqD : Chow.classIntersectionNumber k₀ M.surface
@@ -184,6 +176,9 @@ theorem nonempty_markedToricEndpointComparison
     (hleft : (leftBoundary).IsOrientedCycleSubdivision U T)
     (hright : (rightBoundary).IsOrientedCycleSubdivision U T') :
     Nonempty (MarkedToricEndpointComparison p q e hΔΦ hΔΩ σ) := by
+  obtain ⟨_, _, A, u, hA, hu⟩ := hn
+  obtain ⟨_, _, A', u', hA', hu'⟩ := hn'
+  symm at hu hu'
   have hconn := M.isConnected_support_boundaryIdeal
   have hp : u.hom ≫ p.projection = A.toBase := by rw [← hu, Iso.hom_inv_id_assoc]
   have hq : u'.hom ≫ q.projection = A'.toBase := by rw [← hu', Iso.hom_inv_id_assoc]
