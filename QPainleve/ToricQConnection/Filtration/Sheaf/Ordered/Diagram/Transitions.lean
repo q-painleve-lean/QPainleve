@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Ordered.Diagram.Pseudofunctor
-import QPainleve.CategoryTheory.Bicategory.MonoidFamily.Labelled.FullTransitions
+import QPainleve.CategoryTheory.Bicategory.MonoidFamily.Labelled.Full.Transitions
 
 /-!
 # Pullback on the ordered groupoids

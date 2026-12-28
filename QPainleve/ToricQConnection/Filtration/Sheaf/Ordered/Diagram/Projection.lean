@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Ordered.Diagram.Pseudofunctor
-public import QPainleve.CategoryTheory.Bicategory.MonoidFamily.Labelled.FullForget
+public import QPainleve.CategoryTheory.Bicategory.MonoidFamily.Labelled.Full.Forget
 
 /-!
 # Projection of the ordered groupoids to the modules with action

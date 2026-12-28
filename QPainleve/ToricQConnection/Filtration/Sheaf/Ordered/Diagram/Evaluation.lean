@@ -44,14 +44,14 @@ variable (f : X ⟶ Y)
     flag ((E.reindex w d f).obj M).obj i r = pulled (S.map f) (flag M.obj i r) := by
   let : IsMonHom (N := (pullback (S.map f)).obj (algebraAt A Y).X) (algebraAtMap A f).hom :=
     (algebraAtMap A f).isMonHom_hom
-  exact Ordered.reindex_flag (S.map f) (algebraAtMap A f).hom (E.map_image f) (E.map_ray f) M i r
+  exact Ordered.baseChange_flag (S.map f) (algebraAtMap A f).hom (E.map_image f) (E.map_ray f) M i r
 
 @[simp] theorem reindex_filtration (M : F Y) (i : I) (r : ℤ) :
     filtration ((E.reindex w d f).obj M).obj i r =
       pulled (S.map f) (filtration M.obj i r) := by
   let : IsMonHom (N := (pullback (S.map f)).obj (algebraAt A Y).X) (algebraAtMap A f).hom :=
     (algebraAtMap A f).isMonHom_hom
-  exact Ordered.reindex_filtration (S.map f) (algebraAtMap A f).hom
+  exact Ordered.baseChange_filtration (S.map f) (algebraAtMap A f).hom
     (E.map_image f) (E.map_ray f) M i r
 
 @[simp] theorem reindex_map_hom {M N : F Y} (a : M ⟶ N) :

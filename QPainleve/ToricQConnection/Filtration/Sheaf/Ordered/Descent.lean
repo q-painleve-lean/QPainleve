@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Ordered.BaseChange
+import QPainleve.ToricQConnection.Filtration.Sheaf.Ordered.Normalization
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Descent.Joint
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Descent.Steps
 import QPainleve.AlgebraicGeometry.Modules.Filtration.Descent.Action
@@ -40,8 +41,9 @@ variable {Y : Scheme.{u}} {J : Type*} {T : J → Scheme.{u}}
     {t : ∀ i, Fin (n i) → Γ(Y, ⊤)} {s : ∀ l i, Fin (n i) → Γ(T l, ⊤)}
     (hp : ∀ l m, imageSubobject (k l m ≫ a l) =
       imageSubobject ((pullback (f l)).map (j m)))
-    (hb : ∀ l i, c l i ≫ a l = ε (pullback (f l)) ≫ (pullback (f l)).map (b i))
-    (ht : ∀ l i r, (f l).appTop (t i r) = s l i r)
+    (hbt : ∀ l i, ∃ u : Γ(T l, ⊤)ˣ,
+      c l i ≫ a l = globalSectionsSmul _ ↑u ≫ ε (pullback (f l)) ≫ (pullback (f l)).map (b i) ∧
+        ∀ r, s l i r = (f l).appTop (t i r) * ↑u)
     (w : D → I → ℤ) (d : ∀ i, Fin (n i) → ℕ) (X : RayDiagram n A) [X.W.X.IsQuasicoherent]
 
 include hf in
@@ -78,17 +80,18 @@ theorem isOrdered_iff_forall_mapLabelled :
     erw [Action.operator_map (f l) X.W] at Hi
     exact Hi
 
-include hf hp hb ht
+include hf hp hbt
 
-/-- On a quasicoherent ambient module the entire ordered condition is local.
-Neither the integer steps nor the intermediate steps need to be known to be
-quasicoherent in advance. -/
+/-- Flat fpqc detection allows different boundary normalizations on
+each member of the cover. The units are only required to exist. -/
 theorem isOrdered_iff_forall_baseChange :
     IsOrdered j w b t d X ↔ ∀ l, IsOrdered (k l) w (c l) (s l) d
       (((pullback (f l)).mapLabelled ⋙ Labelled.restrict (a l)).obj X) := by
   rw [isOrdered_iff_forall_mapLabelled f hf]
   refine forall_congr' fun l ↦ ?_
-  rw [show (fun i r ↦ (f l).appTop (t i r)) = s l from funext fun i ↦ funext (ht l i)]
-  exact (IsOrdered.restrict_iff (a l) (hp l) (hb l) _).symm
+  symm
+  refine (IsOrdered.restrict_iff (j := fun m ↦ k l m ≫ a l)
+    (b := fun i ↦ c l i ≫ a l) (a l) (fun _ ↦ rfl) (fun _ ↦ rfl) _).trans ?_
+  exact isOrdered_iff_of_normalization (hp l) (hbt l)
 
 end AlgebraicGeometry.Scheme.Modules.Filtration
