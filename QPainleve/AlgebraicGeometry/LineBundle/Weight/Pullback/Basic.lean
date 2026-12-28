@@ -6,8 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.LineBundle.Weight.Evaluation
-public import TauCeti.CategoryTheory.Sites.NonabelianCohomology.Torsor.Over
-public import TauCeti.CategoryTheory.Comma.Over.IteratedSlice
+public import QPainleve.CategoryTheory.Sites.Torsor.MapOrigin
 import QPainleve.AlgebraicGeometry.LineBundle.Frame.Coherence
 import QPainleve.AlgebraicGeometry.Sites.GlobalUnits
 
@@ -22,6 +21,7 @@ pullback of the old one. This identification respects products and evaluations.
 public noncomputable section
 
 open CategoryTheory AlgebraicGeometry Opposite MonoidalCategory Multiplicative
+open CategoryTheory.Sheaf.Torsor
 open TauCeti.AlgebraicGeometry TauCeti.AlgebraicGeometry.Descent
 open Functor.LaxMonoidal Functor.OplaxMonoidal
 open Pseudofunctor.LocallyDiscreteOpToCat
@@ -117,25 +117,6 @@ local notation "P₂" => Sheaf.Torsor.restrict (J.over V.left) V.iteratedSliceBa
 local notation "cmp" => Over.iteratedSliceBackwardNaturalityIso a
 local notation "D" => Over.map a.left
 
-/-- View an origin over the changed base as an origin over the original base. -/
-def mapOrigin (T : Over V.left) (p : (P₂).sheaf.obj.obj (op T)) :
-    (P₁).sheaf.obj.obj (op ((D).obj T)) :=
-  P.sheaf.obj.map ((cmp).inv.app T).op p
-
-/-- The change of origin is restriction along the comparison of iterated slices. -/
-theorem mapOrigin_def (T : Over V.left) (p : (P₂).sheaf.obj.obj (op T)) :
-    mapOrigin a P T p = P.sheaf.obj.map ((cmp).inv.app T).op p := by rfl
-
-/-- Restricting the origin commutes with changing the test scheme. -/
-theorem mapOrigin_map {T T' : Over V.left} (b : T ⟶ T')
-    (p : (P₂).sheaf.obj.obj (op T')) :
-    mapOrigin a P T ((P₂).sheaf.obj.map b.op p) =
-      (P₁).sheaf.obj.map ((D).map b).op (mapOrigin a P T' p) := by
-  let α := (cmp).inv
-  have h := congrArg (fun z ↦ P.sheaf.obj.map z.op) (α.naturality b).symm
-  simp only [op_comp, Functor.map_comp] at h
-  exact congrArg (fun r ↦ r p) h
-
 local notation "L" => WeightEvaluation.weightLine χ₁ hJ hZ
 local notation "L'" => WeightEvaluation.weightLine χ₂ hJ hZ
 local notation "b₁" => WeightEvaluation.weightFrame χ₁ hJ hZ
@@ -172,14 +153,6 @@ theorem eval_mapOrigin (T : Over V.left) (g : (G₂).obj.obj (op T)) :
   refine (χ.naturality ((cmp).inv.app T).left g m).trans ?_
   erw [Over.iteratedSliceBackwardNaturalityIso_inv_app_left_left, Hom.id_appTop]
   rfl
-
-/-- The comparison of origins is equivariant for the change of slice. -/
-theorem mapOrigin_smul (T : Over V.left) (g : (G₂).obj.obj (op T))
-    (p : (P₂).sheaf.obj.obj (op T)) :
-    mapOrigin a P T (g • p) =
-      (show (G₁).obj.obj (op ((D).obj T)) from (G.over U).obj.map ((cmp).inv.app T).op g) •
-        mapOrigin a P T p :=
-  P.map_smul ((cmp).inv.app T).op g p
 
 /-- Pull a unit of a given weight back to the torsor on the new base. -/
 def pullUnit (t : (χ₁).EquivariantUnit m P₁) : (χ₂).EquivariantUnit m P₂ where
@@ -222,7 +195,7 @@ private theorem frame_comparison (T : Over V.left) (p : (P₂).sheaf.obj.obj (op
 
 /-- In corresponding origins the comparison is just the canonical identification
 of the two pullbacks, with the unit comparisons on the source. -/
-@[reassoc]
+@[reassoc (attr := simp)]
 theorem frame_weightPullbackIso (T : Over V.left) (p : (P₂).sheaf.obj.obj (op T)) :
     (b₂ m P₂ T p).hom ≫ (pullback T.hom).map (weightPullbackIso χ hJ hZ a P m).hom =
       (η (pullback T.hom) ≫ ε (pullback (T.hom ≫ a.left))) ≫
@@ -344,14 +317,6 @@ variable {P} {Q : Sheaf.Torsor (G.over U)} (f : P ⟶ Q)
 local notation "f₁" => Sheaf.Torsor.restrictMap (J.over U.left) U.iteratedSliceBackward f
 local notation "f₂" => Sheaf.Torsor.restrictMap (J.over V.left) V.iteratedSliceBackward
   (CategoryTheory.Functor.map (Sheaf.Torsor.overMapPullback a) f)
-
-/-- The comparison of origins is natural in morphisms of torsors. -/
-theorem mapOrigin_naturality (T : Over V.left) (p : (P₂).sheaf.obj.obj (op T)) :
-    mapOrigin a Q T ((f₂).hom.hom.app (op T) p) =
-      (f₁).hom.hom.app (op ((D).obj T)) (mapOrigin a P T p) := by
-  erw [Sheaf.Torsor.restrictMap_hom_hom_app, Sheaf.Torsor.restrictMap_hom_hom_app,
-    Sheaf.Torsor.restrictMap_hom_hom_app]
-  exact (NatTrans.naturality_apply f.hom.hom ((cmp).inv.app T).op p).symm
 
 /-- Pulling a unit back and precomposing with a torsor map commute. -/
 theorem pullUnit_comp (t : (χ₁).EquivariantUnit m

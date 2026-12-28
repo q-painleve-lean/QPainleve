@@ -6,7 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Configuration.Reconstruction
-public import QPainleve.AlgebraicGeometry.LineBundle.Weight.Pullback
+public import QPainleve.AlgebraicGeometry.LineBundle.Weight.Pullback.Coherence
+import QPainleve.AlgebraicGeometry.Modules.Pullback.Unit
 
 /-!
 # Pulling back boundary evaluations
@@ -62,12 +63,38 @@ omit [Fintype I] in
     e' i = c ((β) i) ≪≫ (F).mapIso (e i) ≪≫ pullbackObjUnitIso a.left := by rfl
 
 omit [Fintype I] in
+/-- Restriction along the identity transports evaluations by the torsor comparison. -/
+theorem pullEvaluations_id (i : I) :
+    (pullEvaluations k o v (𝟙 U) P e i).hom =
+      (((WeightEvaluation.overScheme χ U).transport hJ hZ).map
+        (Sheaf.Torsor.restrictMap (fppfTopology.over U.left) U.iteratedSliceBackward
+          ((Sheaf.Torsor.overMapPullbackId _ U).hom.app P))).app (.mk ((β) i)) ≫ (e i).hom := by
+  erw [pullEvaluations_apply, Iso.trans_hom, Iso.trans_hom, Functor.mapIso_hom,
+    pullbackObjUnitIso_id, (pullbackId U.left).hom.naturality]
+  exact (WeightEvaluation.weightPullbackIso_id_assoc χ hJ hZ P ((β) i) (e i).hom)
+
+omit [Fintype I] in
+/-- Evaluations pulled back twice agree with those along the composite via torsor transport. -/
+theorem pullEvaluations_comp {W : Over (Spec (CommRingCat.of k))} (b : W ⟶ V) (i : I) :
+    (((WeightEvaluation.overScheme χ W).transport hJ hZ).map
+      (Sheaf.Torsor.restrictMap (fppfTopology.over W.left) W.iteratedSliceBackward
+        ((Sheaf.Torsor.overMapPullbackCompSymm _ a b (b ≫ a) rfl).hom.app P))).app (.mk ((β) i)) ≫
+      (pullEvaluations k o v b P' e' i).hom =
+        (pullEvaluations k o v (b ≫ a) P e i).hom := by
+  simp only [pullEvaluations_apply, Iso.trans_hom, Functor.mapIso_hom, Functor.map_comp]
+  rw [← WeightEvaluation.weightPullbackIso_comp χ hJ hZ a b P ((β) i)]
+  erw [← pullbackComp_inv_app_map_toUnit b.left a.left (e i).hom]
+  erw [Category.assoc, Category.assoc, Category.assoc, Category.assoc, Category.assoc,
+    Iso.hom_inv_id_app_assoc, Functor.map_comp, Category.assoc]
+  rfl
+
+omit [Fintype I] in
 /-- On a test scheme the tuple after base change is read at the corresponding origin. -/
-theorem evaluationTuple_pullEvaluations (T : Over V.left)
+@[simp] theorem evaluationTuple_pullEvaluations (T : Over V.left)
     (p : (P₂).sheaf.obj.obj (op T)) :
     evaluationTuple k o v P' e' T p =
       evaluationTuple k o v P e ((Over.map a.left).obj T)
-        (WeightEvaluation.mapOrigin a P T p) := by
+        (Sheaf.Torsor.mapOrigin a P T p) := by
   funext i
   rw [evaluationTuple_apply, evaluationTuple_apply]
   refine ((χ).evaluation_weightPullbackIso_iff hJ hZ a P ((β) i) (e i) (e' i)).mp ?_ T p
@@ -97,13 +124,13 @@ theorem boundaryEvaluation_overMapPullback :
   apply WeightEvaluation.EquivariantUnit.ext
   funext T p
   have H := congrFun (evaluationTuple_pullEvaluations k o v a A.left ev T p) i
-  erw [evaluationTuple_boundaryEvaluation, WeightEvaluation.mapOrigin_def,
+  erw [evaluationTuple_boundaryEvaluation, Sheaf.Torsor.mapOrigin_def,
     evaluationTuple_apply] at H
   erw [boundaryEvaluation_coordinate, centerUnit_app, centerTuple_overMapPullback]
   exact H.symm
 
 /-- Pulling back an evaluation commutes with its map to the tensor unit. -/
-@[reassoc] theorem weightPullbackIso_boundaryEvaluation (i : I) :
+@[reassoc (attr := simp)] theorem weightPullbackIso_boundaryEvaluation (i : I) :
     ((χ).weightPullbackIso hJ hZ a A.left ((β) i)).hom ≫ (F).map (ev i).hom =
       (ev' i).hom ≫ ε F := by
   erw [boundaryEvaluation_overMapPullback, pullEvaluations_apply, Iso.trans_hom,
@@ -112,7 +139,7 @@ theorem boundaryEvaluation_overMapPullback :
   rfl
 
 /-- The comparison takes the new normalized section to the pullback of the old one. -/
-@[reassoc] theorem boundaryEvaluation_inv_weightPullbackIso (i : I) :
+@[reassoc, simp] theorem boundaryEvaluation_inv_weightPullbackIso (i : I) :
     (ev' i).inv ≫ ((χ).weightPullbackIso hJ hZ a A.left ((β) i)).hom =
       ε F ≫ (F).map (ev i).inv := by
   erw [boundaryEvaluation_overMapPullback, pullEvaluations_apply, Iso.trans_inv,
